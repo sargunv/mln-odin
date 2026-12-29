@@ -1,0 +1,1394 @@
+case get as value
+expr ["get","v"]
+options 1 0 0 0 null
+inputs 0 0.0 0.0
+feature {"type":"Feature","id":7,"properties":{"a":1,"b":"two","c":null,"d":[1,2.5,"x"],"e":{"k":true}},"geometry":{"type":"Point","coordinates":[10,20]}}
+create 0
+info 0 1
+evaluate 0 null
+
+case red as value
+expr "red"
+options 1 0 0 0 null
+create 0
+info 1 1
+evaluate 0 "red"
+
+case 5 as value
+expr ["+",2,3]
+options 1 0 0 0 null
+create 0
+info 1 1
+evaluate 0 5.0
+
+case get as number
+expr ["get","v"]
+options 1 1 0 0 null
+inputs 0 0.0 0.0
+feature {"type":"Feature","id":7,"properties":{"a":1,"b":"two","c":null,"d":[1,2.5,"x"],"e":{"k":true}},"geometry":{"type":"Point","coordinates":[10,20]}}
+create 0
+info 0 1
+evaluate -1 expression: Expected value to be of type number, but found null instead.
+
+case red as number
+expr "red"
+options 1 1 0 0 null
+create -1 expression: Expected number but found string instead.
+
+case 5 as number
+expr ["+",2,3]
+options 1 1 0 0 null
+create 0
+info 1 1
+evaluate 0 5.0
+
+case get as string
+expr ["get","v"]
+options 1 2 0 0 null
+inputs 0 0.0 0.0
+feature {"type":"Feature","id":7,"properties":{"a":1,"b":"two","c":null,"d":[1,2.5,"x"],"e":{"k":true}},"geometry":{"type":"Point","coordinates":[10,20]}}
+create 0
+info 0 1
+evaluate 0 ""
+
+case red as string
+expr "red"
+options 1 2 0 0 null
+create 0
+info 1 1
+evaluate 0 "red"
+
+case 5 as string
+expr ["+",2,3]
+options 1 2 0 0 null
+create -1 expression: Expected string but found number instead.
+
+case get as boolean
+expr ["get","v"]
+options 1 3 0 0 null
+inputs 0 0.0 0.0
+feature {"type":"Feature","id":7,"properties":{"a":1,"b":"two","c":null,"d":[1,2.5,"x"],"e":{"k":true}},"geometry":{"type":"Point","coordinates":[10,20]}}
+create 0
+info 0 1
+evaluate -1 expression: Expected value to be of type boolean, but found null instead.
+
+case red as boolean
+expr "red"
+options 1 3 0 0 null
+create -1 expression: Expected boolean but found string instead.
+
+case 5 as boolean
+expr ["+",2,3]
+options 1 3 0 0 null
+create -1 expression: Expected boolean but found number instead.
+
+case get as color
+expr ["get","v"]
+options 1 4 0 0 null
+inputs 0 0.0 0.0
+feature {"type":"Feature","id":7,"properties":{"a":1,"b":"two","c":null,"d":[1,2.5,"x"],"e":{"k":true}},"geometry":{"type":"Point","coordinates":[10,20]}}
+create 0
+info 0 1
+evaluate -1 expression: Could not parse color from value 'null'
+
+case red as color
+expr "red"
+options 1 4 0 0 null
+create 0
+info 1 1
+evaluate 0 ["rgba",255.0,0.0,0.0,1.0]
+
+case 5 as color
+expr ["+",2,3]
+options 1 4 0 0 null
+create -1 expression: Expected color but found number instead.
+
+case get as object
+expr ["get","v"]
+options 1 5 0 0 null
+inputs 0 0.0 0.0
+feature {"type":"Feature","id":7,"properties":{"a":1,"b":"two","c":null,"d":[1,2.5,"x"],"e":{"k":true}},"geometry":{"type":"Point","coordinates":[10,20]}}
+create 0
+info 0 1
+evaluate -1 expression: Expected value to be of type object, but found null instead.
+
+case red as object
+expr "red"
+options 1 5 0 0 null
+create -1 expression: Expected object but found string instead.
+
+case 5 as object
+expr ["+",2,3]
+options 1 5 0 0 null
+create -1 expression: Expected object but found number instead.
+
+case get as formatted
+expr ["get","v"]
+options 1 6 0 0 null
+inputs 0 0.0 0.0
+feature {"type":"Feature","id":7,"properties":{"a":1,"b":"two","c":null,"d":[1,2.5,"x"],"e":{"k":true}},"geometry":{"type":"Point","coordinates":[10,20]}}
+create 0
+info 0 1
+evaluate 0 ["format","",{}]
+
+case red as formatted
+expr "red"
+options 1 6 0 0 null
+create 0
+info 1 1
+evaluate 0 ["format","red",{}]
+
+case 5 as formatted
+expr ["+",2,3]
+options 1 6 0 0 null
+create -1 expression: Expected formatted but found number instead.
+
+case get as image
+expr ["get","v"]
+options 1 7 0 0 null
+inputs 0 0.0 0.0
+feature {"type":"Feature","id":7,"properties":{"a":1,"b":"two","c":null,"d":[1,2.5,"x"],"e":{"k":true}},"geometry":{"type":"Point","coordinates":[10,20]}}
+create 0
+info 0 1
+evaluate 0 {"available":false,"name":""}
+
+case red as image
+expr "red"
+options 1 7 0 0 null
+create 0
+info 1 1
+evaluate 0 {"available":false,"name":"red"}
+
+case 5 as image
+expr ["+",2,3]
+options 1 7 0 0 null
+create -1 expression: Expected resolvedImage but found number instead.
+
+case get as padding
+expr ["get","v"]
+options 1 8 0 0 null
+inputs 0 0.0 0.0
+feature {"type":"Feature","id":7,"properties":{"a":1,"b":"two","c":null,"d":[1,2.5,"x"],"e":{"k":true}},"geometry":{"type":"Point","coordinates":[10,20]}}
+create 0
+info 0 1
+evaluate -1 expression: Could not parse padding from value 'null'
+
+case red as padding
+expr "red"
+options 1 8 0 0 null
+create -1 expression: Expected padding but found string instead.
+
+case 5 as padding
+expr ["+",2,3]
+options 1 8 0 0 null
+create 0
+info 1 1
+evaluate 0 [5.0,5.0,5.0,5.0]
+
+case get as anchors
+expr ["get","v"]
+options 1 9 0 0 null
+inputs 0 0.0 0.0
+feature {"type":"Feature","id":7,"properties":{"a":1,"b":"two","c":null,"d":[1,2.5,"x"],"e":{"k":true}},"geometry":{"type":"Point","coordinates":[10,20]}}
+create 0
+info 0 1
+evaluate -1 expression: Could not parse variableAnchorOffset from 'null'
+
+case red as anchors
+expr "red"
+options 1 9 0 0 null
+create -1 expression: Expected variableAnchorOffsetCollection but found string instead.
+
+case 5 as anchors
+expr ["+",2,3]
+options 1 9 0 0 null
+create -1 expression: Expected variableAnchorOffsetCollection but found number instead.
+
+case number to string coerces
+expr ["get","a"]
+options 1 2 0 0 null
+inputs 0 0.0 0.0
+feature {"type":"Feature","id":7,"properties":{"a":1,"b":"two","c":null,"d":[1,2.5,"x"],"e":{"k":true}},"geometry":{"type":"Point","coordinates":[10,20]}}
+create 0
+info 0 1
+evaluate 0 "1"
+
+case null to string coerces
+expr ["get","c"]
+options 1 2 0 0 null
+inputs 0 0.0 0.0
+feature {"type":"Feature","id":7,"properties":{"a":1,"b":"two","c":null,"d":[1,2.5,"x"],"e":{"k":true}},"geometry":{"type":"Point","coordinates":[10,20]}}
+create 0
+info 0 1
+evaluate 0 ""
+
+case number asserts
+expr ["get","b"]
+options 1 1 0 0 null
+inputs 0 0.0 0.0
+feature {"type":"Feature","id":7,"properties":{"a":1,"b":"two","c":null,"d":[1,2.5,"x"],"e":{"k":true}},"geometry":{"type":"Point","coordinates":[10,20]}}
+create 0
+info 0 1
+evaluate -1 expression: Expected value to be of type number, but found string instead.
+
+case color coerces
+expr ["get","color"]
+options 1 4 0 0 null
+inputs 0 0.0 0.0
+feature {"type":"Feature","properties":{"color":"#102030"},"geometry":null}
+create 0
+info 0 1
+evaluate 0 ["rgba",16.0,32.0,48.0,1.0]
+
+case padding coerces
+expr ["literal",[1,2,3]]
+options 1 8 0 0 null
+create 0
+info 1 1
+evaluate 0 [1.0,2.0,3.0,2.0]
+
+case anchors coerce
+expr ["literal",["top",[1,2],"left",[-1.5,0]]]
+options 1 9 0 0 null
+create 0
+info 1 1
+evaluate 0 ["top",[1.0,2.0],"left",[-1.5,0.0]]
+
+case any array
+expr ["get","d"]
+options 1 10 0 0 null
+inputs 0 0.0 0.0
+feature {"type":"Feature","id":7,"properties":{"a":1,"b":"two","c":null,"d":[1,2.5,"x"],"e":{"k":true}},"geometry":{"type":"Point","coordinates":[10,20]}}
+create 0
+info 0 1
+evaluate 0 [1.0,2.5,"x"]
+
+case array of numbers
+expr ["literal",[1,2,3]]
+options 1 10 1 0 null
+create 0
+info 1 1
+evaluate 0 [1.0,2.0,3.0]
+
+case array of 3
+expr ["literal",[1,2,3]]
+options 1 10 1 3 null
+create 0
+info 1 1
+evaluate 0 [1.0,2.0,3.0]
+
+case array of 2 of 3
+expr ["literal",[1,2,3]]
+options 1 10 1 2 null
+create -1 expression: Expected array<number, 2> but found array<number, 3> instead.
+
+case array of strings of numbers
+expr ["literal",[1,2]]
+options 1 10 2 0 null
+create -1 expression: Expected array<string> but found array<number, 2> instead.
+
+case array from feature
+expr ["get","d"]
+options 1 10 1 3 null
+inputs 0 0.0 0.0
+feature {"type":"Feature","id":7,"properties":{"a":1,"b":"two","c":null,"d":[1,2.5,"x"],"e":{"k":true}},"geometry":{"type":"Point","coordinates":[10,20]}}
+create 0
+info 0 1
+evaluate -1 expression: Expected value to be of type array<number, 3>, but found array<value, 3> instead.
+
+case array of arrays
+expr ["literal",[]]
+options 1 10 10 0 null
+create -1 expected_type.item_kind must not be an array
+
+case array of unknown
+expr ["literal",[]]
+options 1 10 11 2 null
+create -1 expected_type.item_kind is unknown
+
+case unknown kind
+expr 1
+options 1 11 0 0 null
+create -1 expected_type.kind is unknown
+
+case unset kind is unread
+expr ["+",1,2]
+options 0 11 0 0 null
+create 0
+info 1 1
+evaluate 0 3.0
+
+case unknown option bit
+expr 1
+options 4 0 0 0 null
+create -1 mln_style_expression_options.fields has unknown bits 0x4
+
+case unknown and known option bits
+expr 1
+options 2147483649 11 0 0 null
+create -1 mln_style_expression_options.fields has unknown bits 0x80000000
+
+case options before the expression
+expr {
+options 1 11 0 0 null
+create -1 expected_type.kind is unknown
+
+case null registry
+expr ["pitch"]
+options 2 0 0 0 null
+create 0
+info 1 1
+evaluate 0 0.0
+
+case bare registry
+expr ["pitch"]
+options 2 0 0 0 bare
+create -1 expression: [0]: Unknown expression "pitch". If you wanted a literal array, use ["literal", [...]].
+
+case bare registry core function
+expr ["+",1,["zoom"]]
+options 2 0 0 0 bare
+inputs 1 2.5 0.0
+create -1 expression: [0]: Unknown expression "+". If you wanted a literal array, use ["literal", [...]].
+
+case bare registry literal
+expr ["literal",[1,2]]
+options 2 0 0 0 bare
+create 0
+info 1 1
+evaluate 0 [1.0,2.0]
+
+case registry bit unset
+expr ["pitch"]
+options 0 0 0 0 bare
+create 0
+info 1 1
+evaluate 0 0.0
+
+case bare registry and type
+expr ["to-string",["zoom"]]
+options 3 2 0 0 bare
+inputs 1 2.5 0.0
+create -1 expression: [1][0]: Unknown expression "zoom". If you wanted a literal array, use ["literal", [...]].
+
+case bare registry and expected type
+expr "red"
+options 3 4 0 0 bare
+create 0
+info 1 1
+evaluate 0 ["rgba",255.0,0.0,0.0,1.0]
+
+case parse empty
+expr 
+create -1 expression must not be empty
+
+case parse truncated
+expr ["+",1
+create -1 expression is not valid JSON: EOF while parsing a list at line 1 column 6
+
+case parse trailing comma
+expr [1,]
+create -1 expression is not valid JSON: trailing comma at line 1 column 4
+
+case parse trailing
+expr 1 2
+create -1 expression is not valid JSON: trailing characters at line 1 column 3
+
+case parse bad literal
+expr nul
+create -1 expression is not valid JSON: EOF while parsing a value at line 1 column 3
+
+case parse control character
+expr "a	b"
+create -1 expression is not valid JSON: control character (\u0000-\u001F) found while parsing a string at line 1 column 3
+
+case parse lone surrogate
+expr "\ud800"
+create -1 expression is not valid JSON: unexpected end of hex escape at line 1 column 8
+
+case parse big number
+expr 1e999
+create -1 expression is not valid JSON: number out of range at line 1 column 5
+
+case parse unknown function
+expr ["nope",1]
+create -1 expression: [0]: Unknown expression "nope". If you wanted a literal array, use ["literal", [...]].
+
+case parse arity
+expr ["get"]
+create -1 expression: Expected arguments of type (string) | (string, object), but found () instead.
+
+case parse nested errors
+expr ["+",["nope"],["also-nope"],"x"]
+create -1 expression: [1][0]: Unknown expression "nope". If you wanted a literal array, use ["literal", [...]].
+
+case parse empty array
+expr []
+create -1 expression: Expected an array with at least one element. If you wanted a literal array, use ["literal", []].
+
+case parse object
+expr {"a":1}
+create -1 expression: Bare objects invalid. Use ["literal", {...}] instead.
+
+case parse number head
+expr [1,2]
+create -1 expression: [0]: Expression name must be a string, but found number instead. If you wanted a literal array, use ["literal", [...]].
+
+case parse collator
+expr ["collator",{"case-sensitive":true}]
+create -1 expression: a collator result has no JSON form
+
+case parse deep
+expr [[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]
+create -1 expression is not valid JSON: recursion limit exceeded at line 1 column 128
+
+case parse at types
+expr ["+",true,1]
+create -1 expression: [1]: Expected number but found boolean instead.
+
+case parse let
+expr ["let","a",1,["var","b"]]
+create -1 expression: [3][1]: Unknown variable "b". Make sure "b" has been bound in an enclosing "let" expression before using it.
+
+case parse match
+expr ["match",["get","a"],1,"x",1,"y","z"]
+create -1 expression: [4]: Branch labels must be unique.
+
+case parse interpolate order
+expr ["interpolate",["linear"],["zoom"],2,1,1,2]
+create -1 expression: [5]: Input/output pairs for "interpolate" expressions must be arranged with input values in strictly ascending order.
+
+case parse line break
+expr ["+",1,\n
+create -1 expression is not valid JSON: expected value at line 1 column 8
+
+case parse bad escape
+expr "\x"
+create -1 expression is not valid JSON: invalid escape at line 1 column 3
+
+case trailing white space
+expr  ["+",1,2] 	
+create 0
+info 1 1
+evaluate 0 3.0
+
+case null
+expr null
+create 0
+info 1 1
+evaluate 0 null
+
+case collator inside
+expr ["resolved-locale",["collator",{"locale":"en"}]]
+create 0
+info 0 1
+evaluate 0 "en"
+
+case numbers
+expr ["literal",[0,-0.0,1.5,1e21,1e-7,123456789012,0.1]]
+create 0
+info 1 1
+evaluate 0 [0.0,-0.0,1.5,1e+21,1e-7,123456789012.0,0.1]
+
+case infinite
+expr ["/",1,0]
+create 0
+info 1 1
+evaluate 0 null
+
+case nan
+expr ["/",0,0]
+create 0
+info 1 1
+evaluate 0 null
+
+case strings
+expr ["concat","a\"\\\u0001é",1.0,true,null]
+create 0
+info 1 1
+evaluate 0 "a\"\\\u0001é1true"
+
+case color
+expr ["rgba",255,0,0,0.5]
+create 0
+info 1 1
+evaluate 0 ["rgba",255.0,0.0,0.0,0.5]
+
+case wide color
+expr ["to-color","color(display-p3 1 0.5 0)"]
+create 0
+info 1 1
+evaluate 0 ["to-color","color(display-p3 1.0000000432992873 0.5000000011401234 3.009167348196062e-8)"]
+
+case format
+expr ["format","a",{"font-scale":1.5},"\n",{},["image","x"],{}]
+create 0
+info 1 1
+evaluate 0 ["format","a",{"font-scale":1.5},"\n",{},["image","x"]]
+
+case object
+expr ["literal",{"b":[1,{"c":null}],"a":2}]
+create 0
+info 1 1
+evaluate 0 {"a":2.0,"b":[1.0,{"c":null}]}
+
+case typeof
+expr ["typeof",["literal",[1,2]]]
+create 0
+info 1 1
+evaluate 0 "array<number, 2>"
+
+case zoom
+expr ["zoom"]
+inputs 1 3.25 0.0
+create 0
+info 1 0
+evaluate 0 3.25
+
+case zoom missing
+expr ["zoom"]
+create 0
+info 1 0
+evaluate -1 expression: The 'zoom' expression is unavailable in the current evaluation context.
+
+case zoom bit unset
+expr ["zoom"]
+inputs 0 3.25 0.0
+create 0
+info 1 0
+evaluate -1 expression: The 'zoom' expression is unavailable in the current evaluation context.
+
+case interpolate zoom
+expr ["interpolate",["linear"],["zoom"],0,0,10,1]
+inputs 1 2.5 0.0
+create 0
+info 1 0
+evaluate 0 0.25
+
+case zoom inf
+expr 1
+inputs 1 inf 0.0
+create 0
+info 1 1
+evaluate -1 zoom must be finite
+
+case ramp inf
+expr 1
+inputs 2 0.0 inf
+create 0
+info 1 1
+evaluate -1 color_ramp_parameter must be finite
+
+case zoom -inf
+expr 1
+inputs 1 -inf 0.0
+create 0
+info 1 1
+evaluate -1 zoom must be finite
+
+case ramp -inf
+expr 1
+inputs 2 0.0 -inf
+create 0
+info 1 1
+evaluate -1 color_ramp_parameter must be finite
+
+case zoom nan
+expr 1
+inputs 1 nan 0.0
+create 0
+info 1 1
+evaluate -1 zoom must be finite
+
+case ramp nan
+expr 1
+inputs 2 0.0 nan
+create 0
+info 1 1
+evaluate -1 color_ramp_parameter must be finite
+
+case zoom nan with bit unset
+expr 1
+inputs 0 nan 0.0
+create 0
+info 1 1
+evaluate 0 1.0
+
+case ramp heatmap
+expr ["heatmap-density"]
+inputs 2 0.0 0.75
+create 0
+info 1 1
+evaluate 0 0.75
+
+case ramp line-progress
+expr ["line-progress"]
+inputs 2 0.0 0.25
+create 0
+info 1 1
+evaluate 0 0.25
+
+case ramp missing
+expr ["heatmap-density"]
+inputs 1 1.0 0.0
+create 0
+info 1 1
+evaluate -1 expression: The 'heatmap-density' expression is unavailable in the current evaluation context.
+
+case ramp elevation
+expr ["elevation"]
+inputs 2 0.0 -12.5
+create 0
+info 1 1
+evaluate 0 -12.5
+
+case get
+expr ["get","b"]
+inputs 0 0.0 0.0
+feature {"type":"Feature","id":7,"properties":{"a":1,"b":"two","c":null,"d":[1,2.5,"x"],"e":{"k":true}},"geometry":{"type":"Point","coordinates":[10,20]}}
+create 0
+info 0 1
+evaluate 0 "two"
+
+case get without feature
+expr ["get","b"]
+create 0
+info 0 1
+evaluate -1 expression: Feature data is unavailable in the current evaluation context.
+
+case get missing
+expr ["get","zz"]
+inputs 0 0.0 0.0
+feature {"type":"Feature","id":7,"properties":{"a":1,"b":"two","c":null,"d":[1,2.5,"x"],"e":{"k":true}},"geometry":{"type":"Point","coordinates":[10,20]}}
+create 0
+info 0 1
+evaluate 0 null
+
+case get object
+expr ["get","e"]
+inputs 0 0.0 0.0
+feature {"type":"Feature","id":7,"properties":{"a":1,"b":"two","c":null,"d":[1,2.5,"x"],"e":{"k":true}},"geometry":{"type":"Point","coordinates":[10,20]}}
+create 0
+info 0 1
+evaluate 0 {"k":true}
+
+case get null
+expr ["get","c"]
+inputs 0 0.0 0.0
+feature {"type":"Feature","id":7,"properties":{"a":1,"b":"two","c":null,"d":[1,2.5,"x"],"e":{"k":true}},"geometry":{"type":"Point","coordinates":[10,20]}}
+create 0
+info 0 1
+evaluate 0 null
+
+case has
+expr ["has","a"]
+inputs 0 0.0 0.0
+feature {"type":"Feature","id":7,"properties":{"a":1,"b":"two","c":null,"d":[1,2.5,"x"],"e":{"k":true}},"geometry":{"type":"Point","coordinates":[10,20]}}
+create 0
+info 0 1
+evaluate 0 true
+
+case id
+expr ["id"]
+inputs 0 0.0 0.0
+feature {"type":"Feature","id":7,"properties":{"a":1,"b":"two","c":null,"d":[1,2.5,"x"],"e":{"k":true}},"geometry":{"type":"Point","coordinates":[10,20]}}
+create 0
+info 0 1
+evaluate 0 7.0
+
+case string id
+expr ["id"]
+inputs 0 0.0 0.0
+feature {"type":"Feature","id":"seven","properties":null,"geometry":null}
+create 0
+info 0 1
+evaluate 0 "seven"
+
+case geometry type
+expr ["geometry-type"]
+inputs 0 0.0 0.0
+feature {"type":"Feature","id":7,"properties":{"a":1,"b":"two","c":null,"d":[1,2.5,"x"],"e":{"k":true}},"geometry":{"type":"Point","coordinates":[10,20]}}
+create 0
+info 0 1
+evaluate 0 "Point"
+
+case properties
+expr ["properties"]
+inputs 0 0.0 0.0
+feature {"type":"Feature","properties":{"z":1,"a":[2]},"geometry":null}
+create 0
+info 0 1
+evaluate 0 {"a":[2.0],"z":1.0}
+
+case feature type line
+expr ["geometry-type"]
+inputs 0 0.0 0.0
+feature {"type":"Feature","properties":{},"geometry":{"type":"MultiLineString","coordinates":[[[0,0],[1,1]]]}}
+create 0
+info 0 1
+evaluate 0 "LineString"
+
+case feature json
+expr ["get","b"]
+inputs 0 0.0 0.0
+feature {"type":
+create 0
+info 0 1
+evaluate -1 feature is not valid JSON: EOF while parsing a value at line 1 column 8
+
+case feature geometry
+expr ["get","b"]
+inputs 0 0.0 0.0
+feature {"type":"Point","coordinates":[1,2]}
+create 0
+info 0 1
+evaluate -1 feature must contain one GeoJSON Feature
+
+case feature collection
+expr ["get","b"]
+inputs 0 0.0 0.0
+feature {"type":"FeatureCollection","features":[]}
+create 0
+info 0 1
+evaluate -1 feature must contain one GeoJSON Feature
+
+case feature array
+expr ["get","b"]
+inputs 0 0.0 0.0
+feature []
+create 0
+info 0 1
+evaluate -1 feature is invalid: Error while deserializing GeoJSON: invalid type: sequence, expected GeoJson object
+
+case feature number
+expr ["get","b"]
+inputs 0 0.0 0.0
+feature 7
+create 0
+info 0 1
+evaluate -1 feature is invalid: Error while deserializing GeoJSON: invalid type: integer `7`, expected GeoJson object
+
+case feature no type
+expr ["get","b"]
+inputs 0 0.0 0.0
+feature {}
+create 0
+info 0 1
+evaluate -1 feature is invalid: Error while deserializing GeoJSON: missing field `type`
+
+case feature unknown type
+expr ["get","b"]
+inputs 0 0.0 0.0
+feature {"type":"Nope"}
+create 0
+info 0 1
+evaluate -1 feature is invalid: Error while deserializing GeoJSON: unknown variant `Nope`, expected one of `Feature`, `FeatureCollection`, `Point`, `LineString`, `Polygon`, `MultiPoint`, `MultiLineString`, `MultiPolygon`, `GeometryCollection`
+
+case feature no geometry
+expr ["get","b"]
+inputs 0 0.0 0.0
+feature {"type":"Feature","properties":{}}
+create 0
+info 0 1
+evaluate 0 null
+
+case feature bad geometry
+expr ["get","b"]
+inputs 0 0.0 0.0
+feature {"type":"Feature","properties":{},"geometry":{"type":"Point","coordinates":["a"]}}
+create 0
+info 0 1
+evaluate -1 feature is invalid: Error while deserializing GeoJSON: invalid type: string "a", expected a coordinate element (number or array)
+
+case feature short position
+expr ["get","b"]
+inputs 0 0.0 0.0
+feature {"type":"Feature","properties":{},"geometry":{"type":"Point","coordinates":[1]}}
+create 0
+info 0 1
+evaluate -1 feature is invalid: Error while deserializing GeoJSON: A position must contain two or more elements, but got `1`
+
+case feature bad properties
+expr ["get","b"]
+inputs 0 0.0 0.0
+feature {"type":"Feature","properties":[1],"geometry":null}
+create 0
+info 0 1
+evaluate -1 feature is invalid: Error while deserializing GeoJSON: invalid type: sequence, expected a map
+
+case feature bad id
+expr ["get","b"]
+inputs 0 0.0 0.0
+feature {"type":"Feature","id":{},"properties":{},"geometry":null}
+create 0
+info 0 1
+evaluate -1 feature is invalid: Error while deserializing GeoJSON: Feature 'id' must be a string or a number
+
+case feature null geometry
+expr ["get","b"]
+inputs 0 0.0 0.0
+feature {"type":"Feature","properties":{"b":1},"geometry":null}
+create 0
+info 0 1
+evaluate 0 1.0
+
+case feature null properties
+expr ["get","b"]
+inputs 0 0.0 0.0
+feature {"type":"Feature","properties":null,"geometry":null}
+create 0
+info 0 1
+evaluate 0 null
+
+case feature bad geometry type
+expr ["get","b"]
+inputs 0 0.0 0.0
+feature {"type":"Feature","properties":{},"geometry":{"type":"Dot","coordinates":[1,2]}}
+create 0
+info 0 1
+evaluate -1 feature is invalid: Error while deserializing GeoJSON: unknown variant `Dot`, expected one of `Point`, `LineString`, `Polygon`, `MultiPoint`, `MultiLineString`, `MultiPolygon`, `GeometryCollection`
+
+case feature bad bbox
+expr ["get","b"]
+inputs 0 0.0 0.0
+feature {"type":"Feature","bbox":7,"properties":{},"geometry":null}
+create 0
+info 0 1
+evaluate -1 feature is invalid: Error while deserializing GeoJSON: invalid type: integer `7`, expected a sequence
+
+case feature bad and unused
+expr 1
+inputs 0 0.0 0.0
+feature 7
+create 0
+info 1 1
+evaluate -1 feature is invalid: Error while deserializing GeoJSON: invalid type: integer `7`, expected GeoJson object
+
+case state
+expr ["feature-state","hover"]
+inputs 0 0.0 0.0
+feature {"type":"Feature","id":7,"properties":{"a":1,"b":"two","c":null,"d":[1,2.5,"x"],"e":{"k":true}},"geometry":{"type":"Point","coordinates":[10,20]}}
+state {"hover":true}
+create 0
+info 0 1
+evaluate 0 true
+
+case state without feature
+expr ["feature-state","hover"]
+inputs 0 0.0 0.0
+state {"hover":true}
+create 0
+info 0 1
+evaluate 0 true
+
+case state missing
+expr ["feature-state","hover"]
+inputs 0 0.0 0.0
+feature {"type":"Feature","id":7,"properties":{"a":1,"b":"two","c":null,"d":[1,2.5,"x"],"e":{"k":true}},"geometry":{"type":"Point","coordinates":[10,20]}}
+create 0
+info 0 1
+evaluate 0 null
+
+case state array
+expr 1
+inputs 0 0.0 0.0
+state [1]
+create 0
+info 1 1
+evaluate -1 feature_state must contain a JSON object
+
+case state null
+expr 1
+inputs 0 0.0 0.0
+state null
+create 0
+info 1 1
+evaluate -1 feature_state must contain a JSON object
+
+case state json
+expr 1
+inputs 0 0.0 0.0
+state {"a"}
+create 0
+info 1 1
+evaluate -1 feature_state is not valid JSON: expected `:` at line 1 column 5
+
+case global
+expr ["global-state","g"]
+inputs 0 0.0 0.0
+global {"g":[1,"b"]}
+create 0
+info 1 1
+evaluate 0 [1.0,"b"]
+
+case global missing
+expr ["global-state","g"]
+inputs 0 0.0 0.0
+global {}
+create 0
+info 1 1
+evaluate 0 null
+
+case global none
+expr ["global-state","g"]
+create 0
+info 1 1
+evaluate 0 null
+
+case global string
+expr 1
+inputs 0 0.0 0.0
+global "x"
+create 0
+info 1 1
+evaluate -1 global_state must contain a JSON object
+
+case global json
+expr 1
+inputs 0 0.0 0.0
+global {"a":1,}
+create 0
+info 1 1
+evaluate -1 global_state is not valid JSON: trailing comma at line 1 column 8
+
+case feature before state before global
+expr 1
+inputs 0 0.0 0.0
+feature {
+state {
+global {
+create 0
+info 1 1
+evaluate -1 feature is not valid JSON: EOF while parsing an object at line 1 column 1
+
+case state before global
+expr 1
+inputs 0 0.0 0.0
+state []
+global {
+create 0
+info 1 1
+evaluate -1 feature_state must contain a JSON object
+
+case images
+expr ["image","b"]
+inputs 0 0.0 0.0
+images a|b
+create 0
+info 1 1
+evaluate 0 {"available":true,"name":"b"}
+
+case images missing
+expr ["image","c"]
+inputs 0 0.0 0.0
+images a|b
+create 0
+info 1 1
+evaluate 0 {"available":false,"name":"c"}
+
+case images none
+expr ["image","c"]
+create 0
+info 1 1
+evaluate 0 {"available":false,"name":"c"}
+
+case images repeat
+expr ["coalesce",["image","c"],["image","a"]]
+inputs 0 0.0 0.0
+images a|a
+create 0
+info 1 1
+evaluate 0 {"available":true,"name":"a"}
+
+case images empty id
+expr 1
+inputs 0 0.0 0.0
+images a|
+create 0
+info 1 1
+evaluate -1 available image ID must not be empty
+
+case within
+expr ["within",{"type":"Polygon","coordinates":[[[0,0],[30,0],[30,30],[0,30],[0,0]]]}]
+inputs 8 0.0 0.0
+tile 0 0 0
+feature {"type":"Feature","id":7,"properties":{"a":1,"b":"two","c":null,"d":[1,2.5,"x"],"e":{"k":true}},"geometry":{"type":"Point","coordinates":[10,20]}}
+create 0
+info 0 1
+evaluate 0 true
+
+case within tile 3/1/1
+expr ["within",{"type":"Polygon","coordinates":[[[0,0],[30,0],[30,30],[0,30],[0,0]]]}]
+inputs 8 0.0 0.0
+tile 3 1 1
+feature {"type":"Feature","id":7,"properties":{"a":1,"b":"two","c":null,"d":[1,2.5,"x"],"e":{"k":true}},"geometry":{"type":"Point","coordinates":[10,20]}}
+create 0
+info 0 1
+evaluate 0 true
+
+case within without tile
+expr ["within",{"type":"Polygon","coordinates":[[[0,0],[30,0],[30,30],[0,30],[0,0]]]}]
+inputs 0 0.0 0.0
+feature {"type":"Feature","id":7,"properties":{"a":1,"b":"two","c":null,"d":[1,2.5,"x"],"e":{"k":true}},"geometry":{"type":"Point","coordinates":[10,20]}}
+create 0
+info 0 1
+evaluate 0 false
+
+case distance
+expr ["distance",{"type":"Point","coordinates":[11,20]}]
+inputs 8 0.0 0.0
+tile 4 8 7
+feature {"type":"Feature","id":7,"properties":{"a":1,"b":"two","c":null,"d":[1,2.5,"x"],"e":{"k":true}},"geometry":{"type":"Point","coordinates":[10,20]}}
+create 0
+info 0 1
+evaluate 0 104901.59586112604
+
+case tile x
+expr 1
+inputs 8 0.0 0.0
+tile 1 2 0
+create 0
+info 1 1
+evaluate -1 canonical_tile_id: tile coordinates (2, 0) out of range for zoom 1
+
+case tile y
+expr 1
+inputs 8 0.0 0.0
+tile 1 0 2
+create 0
+info 1 1
+evaluate -1 canonical_tile_id: tile coordinates (0, 2) out of range for zoom 1
+
+case tile z
+expr 1
+inputs 8 0.0 0.0
+tile 33 0 0
+create 0
+info 1 1
+evaluate -1 canonical_tile_id: tile zoom 33 exceeds maximum 32
+
+case tile z 32
+expr 1
+inputs 8 0.0 0.0
+tile 32 4294967295 0
+create 0
+info 1 1
+evaluate 0 1.0
+
+case tile bit unset
+expr 1
+inputs 0 0.0 0.0
+tile 1 2 0
+create 0
+info 1 1
+evaluate 0 1.0
+
+case camera pitch
+expr ["pitch"]
+inputs 16 0.0 0.0
+camera 12.0 -15.0 45.0 3.0 36.87 10.0 20.0 100.0 512.0 256.0 1.5 0.0
+create 0
+info 1 1
+evaluate 0 45.0
+
+case camera bearing
+expr ["bearing"]
+inputs 16 0.0 0.0
+camera 12.0 -15.0 45.0 3.0 36.87 10.0 20.0 100.0 512.0 256.0 1.5 0.0
+create 0
+info 1 1
+evaluate 0 -15.0
+
+case camera bare
+expr ["literal",[1,2]]
+options 2 0 0 0 bare
+inputs 16 0.0 0.0
+camera 12.0 -15.0 45.0 3.0 36.87 10.0 20.0 100.0 512.0 256.0 1.5 0.0
+create 0
+info 1 1
+evaluate 0 [1.0,2.0]
+
+case camera bit unset
+expr ["pitch"]
+inputs 0 0.0 0.0
+camera 12.0 -15.0 45.0 3.0 36.87 10.0 20.0 100.0 512.0 256.0 1.5 0.0
+create 0
+info 1 1
+evaluate 0 0.0
+
+case camera zoom nan
+expr 1
+inputs 16 0.0 0.0
+camera nan -15.0 45.0 3.0 36.87 10.0 20.0 100.0 512.0 256.0 1.5 0.0
+create 0
+info 1 1
+evaluate -1 camera.zoom must be finite
+
+case camera zoom inf
+expr 1
+inputs 16 0.0 0.0
+camera inf -15.0 45.0 3.0 36.87 10.0 20.0 100.0 512.0 256.0 1.5 0.0
+create 0
+info 1 1
+evaluate -1 camera.zoom must be finite
+
+case camera bearing nan
+expr 1
+inputs 16 0.0 0.0
+camera 12.0 nan 45.0 3.0 36.87 10.0 20.0 100.0 512.0 256.0 1.5 0.0
+create 0
+info 1 1
+evaluate -1 camera.bearing must be finite
+
+case camera bearing inf
+expr 1
+inputs 16 0.0 0.0
+camera 12.0 inf 45.0 3.0 36.87 10.0 20.0 100.0 512.0 256.0 1.5 0.0
+create 0
+info 1 1
+evaluate -1 camera.bearing must be finite
+
+case camera pitch nan
+expr 1
+inputs 16 0.0 0.0
+camera 12.0 -15.0 nan 3.0 36.87 10.0 20.0 100.0 512.0 256.0 1.5 0.0
+create 0
+info 1 1
+evaluate -1 camera.pitch must be finite
+
+case camera pitch inf
+expr 1
+inputs 16 0.0 0.0
+camera 12.0 -15.0 inf 3.0 36.87 10.0 20.0 100.0 512.0 256.0 1.5 0.0
+create 0
+info 1 1
+evaluate -1 camera.pitch must be finite
+
+case camera roll nan
+expr 1
+inputs 16 0.0 0.0
+camera 12.0 -15.0 45.0 nan 36.87 10.0 20.0 100.0 512.0 256.0 1.5 0.0
+create 0
+info 1 1
+evaluate -1 camera.roll must be finite
+
+case camera roll inf
+expr 1
+inputs 16 0.0 0.0
+camera 12.0 -15.0 45.0 inf 36.87 10.0 20.0 100.0 512.0 256.0 1.5 0.0
+create 0
+info 1 1
+evaluate -1 camera.roll must be finite
+
+case camera field_of_view nan
+expr 1
+inputs 16 0.0 0.0
+camera 12.0 -15.0 45.0 3.0 nan 10.0 20.0 100.0 512.0 256.0 1.5 0.0
+create 0
+info 1 1
+evaluate -1 camera.field_of_view must be finite
+
+case camera field_of_view inf
+expr 1
+inputs 16 0.0 0.0
+camera 12.0 -15.0 45.0 3.0 inf 10.0 20.0 100.0 512.0 256.0 1.5 0.0
+create 0
+info 1 1
+evaluate -1 camera.field_of_view must be finite
+
+case camera latitude nan
+expr 1
+inputs 16 0.0 0.0
+camera 12.0 -15.0 45.0 3.0 36.87 nan 20.0 100.0 512.0 256.0 1.5 0.0
+create 0
+info 1 1
+evaluate -1 latitude must be finite and within [-90, 90], and longitude must be finite
+
+case camera latitude inf
+expr 1
+inputs 16 0.0 0.0
+camera 12.0 -15.0 45.0 3.0 36.87 inf 20.0 100.0 512.0 256.0 1.5 0.0
+create 0
+info 1 1
+evaluate -1 latitude must be finite and within [-90, 90], and longitude must be finite
+
+case camera longitude nan
+expr 1
+inputs 16 0.0 0.0
+camera 12.0 -15.0 45.0 3.0 36.87 10.0 nan 100.0 512.0 256.0 1.5 0.0
+create 0
+info 1 1
+evaluate -1 latitude must be finite and within [-90, 90], and longitude must be finite
+
+case camera longitude inf
+expr 1
+inputs 16 0.0 0.0
+camera 12.0 -15.0 45.0 3.0 36.87 10.0 inf 100.0 512.0 256.0 1.5 0.0
+create 0
+info 1 1
+evaluate -1 latitude must be finite and within [-90, 90], and longitude must be finite
+
+case camera altitude nan
+expr 1
+inputs 16 0.0 0.0
+camera 12.0 -15.0 45.0 3.0 36.87 10.0 20.0 nan 512.0 256.0 1.5 0.0
+create 0
+info 1 1
+evaluate -1 camera.center_altitude must be finite
+
+case camera altitude inf
+expr 1
+inputs 16 0.0 0.0
+camera 12.0 -15.0 45.0 3.0 36.87 10.0 20.0 inf 512.0 256.0 1.5 0.0
+create 0
+info 1 1
+evaluate -1 camera.center_altitude must be finite
+
+case camera width nan
+expr 1
+inputs 16 0.0 0.0
+camera 12.0 -15.0 45.0 3.0 36.87 10.0 20.0 100.0 nan 256.0 1.5 0.0
+create 0
+info 1 1
+evaluate -1 camera.viewport_width must be finite
+
+case camera width inf
+expr 1
+inputs 16 0.0 0.0
+camera 12.0 -15.0 45.0 3.0 36.87 10.0 20.0 100.0 inf 256.0 1.5 0.0
+create 0
+info 1 1
+evaluate -1 camera.viewport_width must be finite
+
+case camera height nan
+expr 1
+inputs 16 0.0 0.0
+camera 12.0 -15.0 45.0 3.0 36.87 10.0 20.0 100.0 512.0 nan 1.5 0.0
+create 0
+info 1 1
+evaluate -1 camera.viewport_height must be finite
+
+case camera height inf
+expr 1
+inputs 16 0.0 0.0
+camera 12.0 -15.0 45.0 3.0 36.87 10.0 20.0 100.0 512.0 inf 1.5 0.0
+create 0
+info 1 1
+evaluate -1 camera.viewport_height must be finite
+
+case camera meters_per_pixel nan
+expr 1
+inputs 16 0.0 0.0
+camera 12.0 -15.0 45.0 3.0 36.87 10.0 20.0 100.0 512.0 256.0 nan 0.0
+create 0
+info 1 1
+evaluate -1 camera.meters_per_pixel must be finite
+
+case camera meters_per_pixel inf
+expr 1
+inputs 16 0.0 0.0
+camera 12.0 -15.0 45.0 3.0 36.87 10.0 20.0 100.0 512.0 256.0 inf 0.0
+create 0
+info 1 1
+evaluate -1 camera.meters_per_pixel must be finite
+
+case camera latitude out of range
+expr 1
+inputs 16 0.0 0.0
+camera 12.0 -15.0 45.0 3.0 36.87 90.5 20.0 100.0 512.0 256.0 1.5 0.0
+create 0
+info 1 1
+evaluate -1 latitude must be finite and within [-90, 90], and longitude must be finite
+
+case camera longitude out of range
+expr 1
+inputs 16 0.0 0.0
+camera 12.0 -15.0 45.0 3.0 36.87 10.0 540.5 100.0 512.0 256.0 1.5 0.0
+create 0
+info 1 1
+evaluate 0 1.0
+
+case camera order
+expr 1
+inputs 16 0.0 0.0
+camera nan nan nan nan nan nan nan nan nan nan nan 0.0
+create 0
+info 1 1
+evaluate -1 camera.zoom must be finite
+
+case unknown input bit
+expr 1
+inputs 4 0.0 0.0
+create 0
+info 1 1
+evaluate -1 mln_style_expression_inputs.fields has unknown bits 0x4
+
+case unknown input bits before zoom
+expr 1
+inputs 97 nan 0.0
+create 0
+info 1 1
+evaluate -1 mln_style_expression_inputs.fields has unknown bits 0x60
+
+case zoom before ramp before tile
+expr 1
+inputs 11 nan nan
+tile 1 9 9
+create 0
+info 1 1
+evaluate -1 zoom must be finite
+
+case ramp before tile
+expr 1
+inputs 10 0.0 nan
+tile 1 9 9
+create 0
+info 1 1
+evaluate -1 color_ramp_parameter must be finite
+
+case tile before images before camera
+expr 1
+inputs 24 0.0 0.0
+tile 1 9 9
+images 
+camera nan nan nan nan nan nan nan nan nan nan nan 0.0
+create 0
+info 1 1
+evaluate -1 canonical_tile_id: tile coordinates (9, 9) out of range for zoom 1
+
+case images before camera
+expr 1
+inputs 16 0.0 0.0
+images 
+camera nan nan nan nan nan nan nan nan nan nan nan 0.0
+create 0
+info 1 1
+evaluate -1 available image ID must not be empty
+
+case evaluate assertion
+expr ["number",["get","b"]]
+inputs 0 0.0 0.0
+feature {"type":"Feature","id":7,"properties":{"a":1,"b":"two","c":null,"d":[1,2.5,"x"],"e":{"k":true}},"geometry":{"type":"Point","coordinates":[10,20]}}
+create 0
+info 0 1
+evaluate -1 expression: Expected value to be of type number, but found string instead.
+
+case evaluate at
+expr ["at",5,["literal",[1,2]]]
+create -1 expression: Array index out of bounds: 5 > 1.
+
+case evaluate error
+expr ["to-number",["get","b"]]
+inputs 0 0.0 0.0
+feature {"type":"Feature","id":7,"properties":{"a":1,"b":"two","c":null,"d":[1,2.5,"x"],"e":{"k":true}},"geometry":{"type":"Point","coordinates":[10,20]}}
+create 0
+info 0 1
+evaluate -1 expression: Could not convert "two" to number.
+
+case evaluate color
+expr ["to-color",["get","b"]]
+inputs 0 0.0 0.0
+feature {"type":"Feature","id":7,"properties":{"a":1,"b":"two","c":null,"d":[1,2.5,"x"],"e":{"k":true}},"geometry":{"type":"Point","coordinates":[10,20]}}
+create 0
+info 0 1
+evaluate -1 expression: Could not parse color from value 'two'

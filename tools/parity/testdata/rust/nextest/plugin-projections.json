@@ -1,0 +1,18 @@
+{
+"package": "mln-rs-projections",
+"binaries": [
+ {"binary_id":"mln-rs-projections","binary_name":"mln_projections","cargo_kind":"lib"},
+ {"binary_id":"mln-rs-projections::integration","binary_name":"integration","cargo_kind":"test"},
+ {"binary_id":"mln-rs-projections::render_tests","binary_name":"render_tests","cargo_kind":"test"}
+],
+"tests": [
+ {"binary_id":"mln-rs-projections","path":"epsg3413::tests::converts_as_proj_does","result":"pass"},
+ {"binary_id":"mln-rs-projections","path":"epsg3413::tests::rejects_south_pole_and_non_finite","result":"pass"},
+ {"binary_id":"mln-rs-projections","path":"epsg3413::tests::round_trips","result":"pass"},
+ {"binary_id":"mln-rs-projections::integration","path":"all_plugins_register_and_validate","result":"pass"},
+ {"binary_id":"mln-rs-projections::integration","path":"epsg4326_wraps_horizontally_and_uses_top_half_valid_bounds","result":"pass"},
+ {"binary_id":"mln-rs-projections::integration","path":"planar_plugin_uses_euclidean_distance_and_meters_per_unit","result":"pass"},
+ {"binary_id":"mln-rs-projections::render_tests","path":"render_tests","result":"pass"},
+ {"binary_id":"mln-rs-projections::render_tests","path":"render_tests_through_the_codec","result":"skipped"}
+]
+}

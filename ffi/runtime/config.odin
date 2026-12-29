@@ -1,0 +1,44 @@
+package mln_ffi_runtime
+
+// The features that a build turns on or off through the defines of the packages
+// that implement them. The groups `default-backends` and `layers` have no
+// define of their own: the first turns on `metal` here, the second builtins'
+// ten layer types.
+
+// The Metal backend, which sessions render with on Apple's platforms.
+FEATURE_METAL :: #config(MLN_ENGINE_METAL, true)
+
+// The ambient cache, offline regions and mbtiles:// sources, in SQLite.
+FEATURE_SQLITE_CACHE :: #config(MLN_ENGINE_SQLITE_CACHE, true)
+
+// An in-memory ambient cache for native builds. Unused when `sqlite-cache` is
+// on too.
+FEATURE_MEMORY_CACHE :: #config(MLN_ENGINE_MEMORY_CACHE, false)
+
+// In-process shaping and rasterization of style font faces (harfrust, skrifa),
+// which `system-fonts` turns on too.
+FEATURE_FONT_FACE_SHAPER :: #config(MLN_ENGINE_FONT_FACE_SHAPER, true) || FEATURE_SYSTEM_FONTS
+
+// Device system font fallback (CoreText).
+FEATURE_SYSTEM_FONTS :: #config(MLN_ENGINE_SYSTEM_FONTS, true)
+
+// Built-in `video` source type and platform video players.
+FEATURE_VIDEO :: #config(MLN_BUILTINS_VIDEO, true)
+
+// The settings of tests that no host has a use for. Not API.
+FEATURE_TESTING :: #config(MLN_TESTING, ODIN_TEST)
+
+// The aliases for the backends available on the target platform and enabled by
+// this package's features.
+
+// Metal, on Apple platforms.
+HAS_METAL :: FEATURE_METAL && ODIN_OS == .Darwin
+// The SQLite cache database, with the ambient cache and offline regions (the
+// `sqlite-cache` feature).
+HAS_CACHE_DATABASE :: FEATURE_SQLITE_CACHE
+
+// The in-memory ambient cache (`memory-cache` without `sqlite-cache`).
+HAS_MEMORY_CACHE :: FEATURE_MEMORY_CACHE && !FEATURE_SQLITE_CACHE
+
+// At least one backend that sessions can render with.
+HAS_ANY_BACKEND :: HAS_METAL

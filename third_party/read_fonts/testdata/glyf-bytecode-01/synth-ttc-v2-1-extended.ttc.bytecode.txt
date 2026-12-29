@@ -1,0 +1,15 @@
+file 510
+font 0
+hint_reliant false
+fpgm missing
+prep missing
+g 0 error An offset was out of bounds
+g 1 error An offset was out of bounds
+g 2 error An offset was out of bounds
+g 3 error An offset was out of bounds
+glyphs 4 instructed=0 errors=4
+font 1
+hint_reliant false
+fpgm missing
+prep missing
+glyf missing

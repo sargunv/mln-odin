@@ -1,0 +1,7 @@
+/target/
+__pycache__/
+.DS_Store
+# The style spec's tests, which `mise run deps:style-spec` downloads.
+/upstream/tools/render-test/testdata/style-spec/
+/upstream/tools/expression-test/testdata/style-spec/
+/upstream/tools/render-test/testdata/.style-spec.lock/

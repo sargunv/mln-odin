@@ -1,0 +1,387 @@
+font axis-tables-01/synth-axes-a.ttf
+  maxima, then maxima
+    coords=[6554,16384,20480,3277,16384] gsub=- gpos=- lookups=false
+  maxima, then first maximum
+    coords=[16384,0,20480,3277,3277] gsub=- gpos=- lookups=false
+  maxima, then no variations
+    coords=[0,0,4096,3277,3277] gsub=- gpos=- lookups=false
+  maxima, then every coordinate
+    coords=[-8192,-8192,-8192,-8192,-8192] gsub=- gpos=- lookups=false
+  maxima, then one coordinate
+    coords=[12288,0,0,0,0] gsub=- gpos=- lookups=false
+  maxima, then no coordinates
+    coords=[] gsub=- gpos=- lookups=false
+  maxima, then named instance
+    coords=[-13653,16384,4096,3277,3277] gsub=- gpos=- lookups=false
+  maxima, then missing instance
+    coords=[0,0,4096,3277,3277] gsub=- gpos=- lookups=false
+  first maximum, then maxima
+    coords=[6554,16384,20480,3277,16384] gsub=- gpos=- lookups=false
+  first maximum, then first maximum
+    coords=[16384,0,20480,3277,3277] gsub=- gpos=- lookups=false
+  first maximum, then no variations
+    coords=[0,0,4096,3277,3277] gsub=- gpos=- lookups=false
+  first maximum, then every coordinate
+    coords=[-8192,-8192,-8192,-8192,-8192] gsub=- gpos=- lookups=false
+  first maximum, then one coordinate
+    coords=[12288,0,0,0,0] gsub=- gpos=- lookups=false
+  first maximum, then no coordinates
+    coords=[] gsub=- gpos=- lookups=false
+  first maximum, then named instance
+    coords=[-13653,16384,4096,3277,3277] gsub=- gpos=- lookups=false
+  first maximum, then missing instance
+    coords=[0,0,4096,3277,3277] gsub=- gpos=- lookups=false
+  no variations, then maxima
+    coords=[6554,16384,20480,3277,16384] gsub=- gpos=- lookups=false
+  no variations, then first maximum
+    coords=[16384,0,20480,3277,3277] gsub=- gpos=- lookups=false
+  no variations, then no variations
+    coords=[0,0,4096,3277,3277] gsub=- gpos=- lookups=false
+  no variations, then every coordinate
+    coords=[-8192,-8192,-8192,-8192,-8192] gsub=- gpos=- lookups=false
+  no variations, then one coordinate
+    coords=[12288,0,0,0,0] gsub=- gpos=- lookups=false
+  no variations, then no coordinates
+    coords=[] gsub=- gpos=- lookups=false
+  no variations, then named instance
+    coords=[-13653,16384,4096,3277,3277] gsub=- gpos=- lookups=false
+  no variations, then missing instance
+    coords=[0,0,4096,3277,3277] gsub=- gpos=- lookups=false
+  every coordinate, then maxima
+    coords=[6554,16384,20480,3277,16384] gsub=- gpos=- lookups=false
+  every coordinate, then first maximum
+    coords=[16384,0,20480,3277,3277] gsub=- gpos=- lookups=false
+  every coordinate, then no variations
+    coords=[0,0,4096,3277,3277] gsub=- gpos=- lookups=false
+  every coordinate, then every coordinate
+    coords=[-8192,-8192,-8192,-8192,-8192] gsub=- gpos=- lookups=false
+  every coordinate, then one coordinate
+    coords=[12288,0,0,0,0] gsub=- gpos=- lookups=false
+  every coordinate, then no coordinates
+    coords=[] gsub=- gpos=- lookups=false
+  every coordinate, then named instance
+    coords=[-13653,16384,4096,3277,3277] gsub=- gpos=- lookups=false
+  every coordinate, then missing instance
+    coords=[0,0,4096,3277,3277] gsub=- gpos=- lookups=false
+  one coordinate, then maxima
+    coords=[6554,16384,20480,3277,16384] gsub=- gpos=- lookups=false
+  one coordinate, then first maximum
+    coords=[16384,0,20480,3277,3277] gsub=- gpos=- lookups=false
+  one coordinate, then no variations
+    coords=[0,0,4096,3277,3277] gsub=- gpos=- lookups=false
+  one coordinate, then every coordinate
+    coords=[-8192,-8192,-8192,-8192,-8192] gsub=- gpos=- lookups=false
+  one coordinate, then one coordinate
+    coords=[12288,0,0,0,0] gsub=- gpos=- lookups=false
+  one coordinate, then no coordinates
+    coords=[] gsub=- gpos=- lookups=false
+  one coordinate, then named instance
+    coords=[-13653,16384,4096,3277,3277] gsub=- gpos=- lookups=false
+  one coordinate, then missing instance
+    coords=[0,0,4096,3277,3277] gsub=- gpos=- lookups=false
+  no coordinates, then maxima
+    coords=[6554,16384,20480,3277,16384] gsub=- gpos=- lookups=false
+  no coordinates, then first maximum
+    coords=[16384,0,20480,3277,3277] gsub=- gpos=- lookups=false
+  no coordinates, then no variations
+    coords=[0,0,4096,3277,3277] gsub=- gpos=- lookups=false
+  no coordinates, then every coordinate
+    coords=[-8192,-8192,-8192,-8192,-8192] gsub=- gpos=- lookups=false
+  no coordinates, then one coordinate
+    coords=[12288,0,0,0,0] gsub=- gpos=- lookups=false
+  no coordinates, then no coordinates
+    coords=[] gsub=- gpos=- lookups=false
+  no coordinates, then named instance
+    coords=[-13653,16384,4096,3277,3277] gsub=- gpos=- lookups=false
+  no coordinates, then missing instance
+    coords=[0,0,4096,3277,3277] gsub=- gpos=- lookups=false
+  named instance, then maxima
+    coords=[6554,16384,20480,3277,16384] gsub=- gpos=- lookups=false
+  named instance, then first maximum
+    coords=[16384,0,20480,3277,3277] gsub=- gpos=- lookups=false
+  named instance, then no variations
+    coords=[0,0,4096,3277,3277] gsub=- gpos=- lookups=false
+  named instance, then every coordinate
+    coords=[-8192,-8192,-8192,-8192,-8192] gsub=- gpos=- lookups=false
+  named instance, then one coordinate
+    coords=[12288,0,0,0,0] gsub=- gpos=- lookups=false
+  named instance, then no coordinates
+    coords=[] gsub=- gpos=- lookups=false
+  named instance, then named instance
+    coords=[-13653,16384,4096,3277,3277] gsub=- gpos=- lookups=false
+  named instance, then missing instance
+    coords=[0,0,4096,3277,3277] gsub=- gpos=- lookups=false
+  missing instance, then maxima
+    coords=[6554,16384,20480,3277,16384] gsub=- gpos=- lookups=false
+  missing instance, then first maximum
+    coords=[16384,0,20480,3277,3277] gsub=- gpos=- lookups=false
+  missing instance, then no variations
+    coords=[0,0,4096,3277,3277] gsub=- gpos=- lookups=false
+  missing instance, then every coordinate
+    coords=[-8192,-8192,-8192,-8192,-8192] gsub=- gpos=- lookups=false
+  missing instance, then one coordinate
+    coords=[12288,0,0,0,0] gsub=- gpos=- lookups=false
+  missing instance, then no coordinates
+    coords=[] gsub=- gpos=- lookups=false
+  missing instance, then named instance
+    coords=[-13653,16384,4096,3277,3277] gsub=- gpos=- lookups=false
+  missing instance, then missing instance
+    coords=[0,0,4096,3277,3277] gsub=- gpos=- lookups=false
+font model-varc-01/fonts/material_symbols_subset.ttf
+  maxima, then maxima
+    coords=[16384,16384,16384,16384] gsub=0 gpos=- lookups=false
+  maxima, then first maximum
+    coords=[16384,0,0,0] gsub=0 gpos=- lookups=false
+  maxima, then no variations
+    coords=[] gsub=- gpos=- lookups=false
+  maxima, then every coordinate
+    coords=[-8192,-8192,-8192,-8192] gsub=- gpos=- lookups=false
+  maxima, then one coordinate
+    coords=[12288,0,0,0] gsub=- gpos=- lookups=false
+  maxima, then no coordinates
+    coords=[] gsub=- gpos=- lookups=false
+  maxima, then named instance
+    coords=[0,0,0,-16384] gsub=- gpos=- lookups=false
+  maxima, then missing instance
+    coords=[] gsub=- gpos=- lookups=false
+  first maximum, then maxima
+    coords=[16384,16384,16384,16384] gsub=0 gpos=- lookups=false
+  first maximum, then first maximum
+    coords=[16384,0,0,0] gsub=0 gpos=- lookups=false
+  first maximum, then no variations
+    coords=[] gsub=- gpos=- lookups=false
+  first maximum, then every coordinate
+    coords=[-8192,-8192,-8192,-8192] gsub=- gpos=- lookups=false
+  first maximum, then one coordinate
+    coords=[12288,0,0,0] gsub=- gpos=- lookups=false
+  first maximum, then no coordinates
+    coords=[] gsub=- gpos=- lookups=false
+  first maximum, then named instance
+    coords=[0,0,0,-16384] gsub=- gpos=- lookups=false
+  first maximum, then missing instance
+    coords=[] gsub=- gpos=- lookups=false
+  no variations, then maxima
+    coords=[16384,16384,16384,16384] gsub=0 gpos=- lookups=false
+  no variations, then first maximum
+    coords=[16384,0,0,0] gsub=0 gpos=- lookups=false
+  no variations, then no variations
+    coords=[] gsub=- gpos=- lookups=false
+  no variations, then every coordinate
+    coords=[-8192,-8192,-8192,-8192] gsub=- gpos=- lookups=false
+  no variations, then one coordinate
+    coords=[12288,0,0,0] gsub=- gpos=- lookups=false
+  no variations, then no coordinates
+    coords=[] gsub=- gpos=- lookups=false
+  no variations, then named instance
+    coords=[0,0,0,-16384] gsub=- gpos=- lookups=false
+  no variations, then missing instance
+    coords=[] gsub=- gpos=- lookups=false
+  every coordinate, then maxima
+    coords=[16384,16384,16384,16384] gsub=0 gpos=- lookups=false
+  every coordinate, then first maximum
+    coords=[16384,0,0,0] gsub=0 gpos=- lookups=false
+  every coordinate, then no variations
+    coords=[] gsub=- gpos=- lookups=false
+  every coordinate, then every coordinate
+    coords=[-8192,-8192,-8192,-8192] gsub=- gpos=- lookups=false
+  every coordinate, then one coordinate
+    coords=[12288,0,0,0] gsub=- gpos=- lookups=false
+  every coordinate, then no coordinates
+    coords=[] gsub=- gpos=- lookups=false
+  every coordinate, then named instance
+    coords=[0,0,0,-16384] gsub=- gpos=- lookups=false
+  every coordinate, then missing instance
+    coords=[] gsub=- gpos=- lookups=false
+  one coordinate, then maxima
+    coords=[16384,16384,16384,16384] gsub=0 gpos=- lookups=false
+  one coordinate, then first maximum
+    coords=[16384,0,0,0] gsub=0 gpos=- lookups=false
+  one coordinate, then no variations
+    coords=[] gsub=- gpos=- lookups=false
+  one coordinate, then every coordinate
+    coords=[-8192,-8192,-8192,-8192] gsub=- gpos=- lookups=false
+  one coordinate, then one coordinate
+    coords=[12288,0,0,0] gsub=- gpos=- lookups=false
+  one coordinate, then no coordinates
+    coords=[] gsub=- gpos=- lookups=false
+  one coordinate, then named instance
+    coords=[0,0,0,-16384] gsub=- gpos=- lookups=false
+  one coordinate, then missing instance
+    coords=[] gsub=- gpos=- lookups=false
+  no coordinates, then maxima
+    coords=[16384,16384,16384,16384] gsub=0 gpos=- lookups=false
+  no coordinates, then first maximum
+    coords=[16384,0,0,0] gsub=0 gpos=- lookups=false
+  no coordinates, then no variations
+    coords=[] gsub=- gpos=- lookups=false
+  no coordinates, then every coordinate
+    coords=[-8192,-8192,-8192,-8192] gsub=- gpos=- lookups=false
+  no coordinates, then one coordinate
+    coords=[12288,0,0,0] gsub=- gpos=- lookups=false
+  no coordinates, then no coordinates
+    coords=[] gsub=- gpos=- lookups=false
+  no coordinates, then named instance
+    coords=[0,0,0,-16384] gsub=- gpos=- lookups=false
+  no coordinates, then missing instance
+    coords=[] gsub=- gpos=- lookups=false
+  named instance, then maxima
+    coords=[16384,16384,16384,16384] gsub=0 gpos=- lookups=false
+  named instance, then first maximum
+    coords=[16384,0,0,0] gsub=0 gpos=- lookups=false
+  named instance, then no variations
+    coords=[] gsub=- gpos=- lookups=false
+  named instance, then every coordinate
+    coords=[-8192,-8192,-8192,-8192] gsub=- gpos=- lookups=false
+  named instance, then one coordinate
+    coords=[12288,0,0,0] gsub=- gpos=- lookups=false
+  named instance, then no coordinates
+    coords=[] gsub=- gpos=- lookups=false
+  named instance, then named instance
+    coords=[0,0,0,-16384] gsub=- gpos=- lookups=false
+  named instance, then missing instance
+    coords=[] gsub=- gpos=- lookups=false
+  missing instance, then maxima
+    coords=[16384,16384,16384,16384] gsub=0 gpos=- lookups=false
+  missing instance, then first maximum
+    coords=[16384,0,0,0] gsub=0 gpos=- lookups=false
+  missing instance, then no variations
+    coords=[] gsub=- gpos=- lookups=false
+  missing instance, then every coordinate
+    coords=[-8192,-8192,-8192,-8192] gsub=- gpos=- lookups=false
+  missing instance, then one coordinate
+    coords=[12288,0,0,0] gsub=- gpos=- lookups=false
+  missing instance, then no coordinates
+    coords=[] gsub=- gpos=- lookups=false
+  missing instance, then named instance
+    coords=[0,0,0,-16384] gsub=- gpos=- lookups=false
+  missing instance, then missing instance
+    coords=[] gsub=- gpos=- lookups=false
+font type1-01/fonts/mm-two-axes-closed.pfa
+  maxima, then maxima
+    coords=[16384,16384] gsub=- gpos=- lookups=false
+  maxima, then first maximum
+    coords=[16384,11469] gsub=- gpos=- lookups=false
+  maxima, then no variations
+    coords=[9830,11469] gsub=- gpos=- lookups=false
+  maxima, then every coordinate
+    coords=[0,0] gsub=- gpos=- lookups=false
+  maxima, then one coordinate
+    coords=[12288,11469] gsub=- gpos=- lookups=false
+  maxima, then no coordinates
+    coords=[9830,11469] gsub=- gpos=- lookups=false
+  maxima, then named instance
+    coords=[] gsub=- gpos=- lookups=false
+  maxima, then missing instance
+    coords=[] gsub=- gpos=- lookups=false
+  first maximum, then maxima
+    coords=[16384,16384] gsub=- gpos=- lookups=false
+  first maximum, then first maximum
+    coords=[16384,11469] gsub=- gpos=- lookups=false
+  first maximum, then no variations
+    coords=[9830,11469] gsub=- gpos=- lookups=false
+  first maximum, then every coordinate
+    coords=[0,0] gsub=- gpos=- lookups=false
+  first maximum, then one coordinate
+    coords=[12288,11469] gsub=- gpos=- lookups=false
+  first maximum, then no coordinates
+    coords=[9830,11469] gsub=- gpos=- lookups=false
+  first maximum, then named instance
+    coords=[] gsub=- gpos=- lookups=false
+  first maximum, then missing instance
+    coords=[] gsub=- gpos=- lookups=false
+  no variations, then maxima
+    coords=[16384,16384] gsub=- gpos=- lookups=false
+  no variations, then first maximum
+    coords=[16384,11469] gsub=- gpos=- lookups=false
+  no variations, then no variations
+    coords=[9830,11469] gsub=- gpos=- lookups=false
+  no variations, then every coordinate
+    coords=[0,0] gsub=- gpos=- lookups=false
+  no variations, then one coordinate
+    coords=[12288,11469] gsub=- gpos=- lookups=false
+  no variations, then no coordinates
+    coords=[9830,11469] gsub=- gpos=- lookups=false
+  no variations, then named instance
+    coords=[] gsub=- gpos=- lookups=false
+  no variations, then missing instance
+    coords=[] gsub=- gpos=- lookups=false
+  every coordinate, then maxima
+    coords=[16384,16384] gsub=- gpos=- lookups=false
+  every coordinate, then first maximum
+    coords=[16384,11469] gsub=- gpos=- lookups=false
+  every coordinate, then no variations
+    coords=[9830,11469] gsub=- gpos=- lookups=false
+  every coordinate, then every coordinate
+    coords=[0,0] gsub=- gpos=- lookups=false
+  every coordinate, then one coordinate
+    coords=[12288,11469] gsub=- gpos=- lookups=false
+  every coordinate, then no coordinates
+    coords=[9830,11469] gsub=- gpos=- lookups=false
+  every coordinate, then named instance
+    coords=[] gsub=- gpos=- lookups=false
+  every coordinate, then missing instance
+    coords=[] gsub=- gpos=- lookups=false
+  one coordinate, then maxima
+    coords=[16384,16384] gsub=- gpos=- lookups=false
+  one coordinate, then first maximum
+    coords=[16384,11469] gsub=- gpos=- lookups=false
+  one coordinate, then no variations
+    coords=[9830,11469] gsub=- gpos=- lookups=false
+  one coordinate, then every coordinate
+    coords=[0,0] gsub=- gpos=- lookups=false
+  one coordinate, then one coordinate
+    coords=[12288,11469] gsub=- gpos=- lookups=false
+  one coordinate, then no coordinates
+    coords=[9830,11469] gsub=- gpos=- lookups=false
+  one coordinate, then named instance
+    coords=[] gsub=- gpos=- lookups=false
+  one coordinate, then missing instance
+    coords=[] gsub=- gpos=- lookups=false
+  no coordinates, then maxima
+    coords=[16384,16384] gsub=- gpos=- lookups=false
+  no coordinates, then first maximum
+    coords=[16384,11469] gsub=- gpos=- lookups=false
+  no coordinates, then no variations
+    coords=[9830,11469] gsub=- gpos=- lookups=false
+  no coordinates, then every coordinate
+    coords=[0,0] gsub=- gpos=- lookups=false
+  no coordinates, then one coordinate
+    coords=[12288,11469] gsub=- gpos=- lookups=false
+  no coordinates, then no coordinates
+    coords=[9830,11469] gsub=- gpos=- lookups=false
+  no coordinates, then named instance
+    coords=[] gsub=- gpos=- lookups=false
+  no coordinates, then missing instance
+    coords=[] gsub=- gpos=- lookups=false
+  named instance, then maxima
+    coords=[16384,16384] gsub=- gpos=- lookups=false
+  named instance, then first maximum
+    coords=[16384,11469] gsub=- gpos=- lookups=false
+  named instance, then no variations
+    coords=[9830,11469] gsub=- gpos=- lookups=false
+  named instance, then every coordinate
+    coords=[0,0] gsub=- gpos=- lookups=false
+  named instance, then one coordinate
+    coords=[12288,11469] gsub=- gpos=- lookups=false
+  named instance, then no coordinates
+    coords=[9830,11469] gsub=- gpos=- lookups=false
+  named instance, then named instance
+    coords=[] gsub=- gpos=- lookups=false
+  named instance, then missing instance
+    coords=[] gsub=- gpos=- lookups=false
+  missing instance, then maxima
+    coords=[16384,16384] gsub=- gpos=- lookups=false
+  missing instance, then first maximum
+    coords=[16384,11469] gsub=- gpos=- lookups=false
+  missing instance, then no variations
+    coords=[9830,11469] gsub=- gpos=- lookups=false
+  missing instance, then every coordinate
+    coords=[0,0] gsub=- gpos=- lookups=false
+  missing instance, then one coordinate
+    coords=[12288,11469] gsub=- gpos=- lookups=false
+  missing instance, then no coordinates
+    coords=[9830,11469] gsub=- gpos=- lookups=false
+  missing instance, then named instance
+    coords=[] gsub=- gpos=- lookups=false
+  missing instance, then missing instance
+    coords=[] gsub=- gpos=- lookups=false

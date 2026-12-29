@@ -1,0 +1,548 @@
+new ok
+name 4d4d
+full_name -
+family_name -
+weight 4d4d
+version -
+notice -
+italic_angle 0
+is_fixed_pitch false
+underline_position 0
+underline_thickness 0
+bbox fff60000 00000000 01f40000 03840000
+num_glyphs 3
+upem 1000
+matrix [00010000 00000000 00000000 00010000 00000000 00000000]
+transform - [00010000 00000000 00000000 00010000 00000000 00000000] -
+transform 0x41800000 [00010000 00000000 00000000 00010000 00000000 00000000] 00010625
+transform 0x42900000 [00010000 00000000 00000000 00010000 00000000 00000000] 00049ba6
+transform 0x41180000 [00010000 00000000 00000000 00010000 00000000 00000000] 00009ba6
+context weight_vector [0000199a 00003333 00004ccd 00006666] build_char_len 8
+unicode_charmap 0
+glyph 0 2e6e6f74646566 remapped 0
+glyph 1 61 remapped 1
+glyph 2 62 remapped 2
+glyph 3 - remapped 3
+glyph 4 - remapped 4
+glyph_names 0 2e6e6f74646566
+glyph_names 1 61
+glyph_names 2 62
+encoding -
+mm masters 4 axes 2 default [0000199a 00003333 00004ccd 00006666]
+axis 0 name 576569676874 min 50 max 1450 map [50:00000000 1450:00010000]
+  d2b -2147483648 00000000
+  d2b 2147483647 00010000
+  d2b 0 00000000
+  d2b 49 00000000
+  d2b 50 00000000
+  d2b 750 00008000
+  d2b 1450 00010000
+  d2b 1451 00010000
+  d2b 49 00000000
+  d2b 50 00000000
+  d2b 51 0000002f
+  d2b 1449 0000ffd1
+  d2b 1450 00010000
+  d2b 1451 00010000
+  b2d ffff0000 50
+  b2d ffffffff 50
+  b2d 00000000 50
+  b2d 00000001 50
+  b2d 00004000 400
+  b2d 00008000 750
+  b2d 0000c000 1100
+  b2d 0000ffff 1450
+  b2d 00010000 1450
+  b2d 00018000 1450
+  b2d 00000000 50
+  b2d 00010000 1450
+axis 1 name 5769647468 min 100 max 900 map [100:00000000 500:00006666 900:00010000]
+  d2b -2147483648 00000000
+  d2b 2147483647 00010000
+  d2b 0 00000000
+  d2b 99 00000000
+  d2b 100 00000000
+  d2b 500 00006666
+  d2b 900 00010000
+  d2b 901 00010000
+  d2b 99 00000000
+  d2b 100 00000000
+  d2b 101 00000042
+  d2b 499 00006624
+  d2b 500 00006666
+  d2b 501 00000062
+  d2b 899 00009938
+  d2b 900 00010000
+  d2b 901 00010000
+  b2d ffff0000 100
+  b2d ffffffff 100
+  b2d 00000000 100
+  b2d 00000001 100
+  b2d 00004000 350
+  b2d 00008000 567
+  b2d 0000c000 733
+  b2d 0000ffff 900
+  b2d 00010000 900
+  b2d 00018000 900
+  b2d 00000000 100
+  b2d 00006666 500
+  b2d 00010000 900
+default_blend [00009999 0000b333]
+weights_to_blend [] [00000000 00000000 00000000]
+weights_to_blend [00010000] [00000000 00000000 00000000]
+weights_to_blend [00004000 0000c000 00002000 00006000] [00012000 00008000 00000000]
+weights_to_blend [7fffffff 7fffffff 7fffffff 7fffffff] [fffffffe fffffffe 00000000]
+blend_to_weights [] [00004000 00004000 00004000 00004000 00000000]
+blend_to_weights [00008000] [00004000 00004000 00004000 00004000 00000000]
+blend_to_weights [00004000 0000c000] [00003000 00001000 00009000 00003000 00000000]
+blend_to_weights [00000000 00010000 00003000] [00000000 00000000 00010000 00000000 00000000]
+blend_to_weights [fffff000 00011000] [00000000 00000000 00010000 00000000 00000000]
+blend_to_weights [00001234 0000fedc 00008000 00008000] [0000010f 00000015 0000ecbd 0000121f 00000000]
+design_to_blend [] [000076db 00004ccd]
+design_to_blend [012c0000] [00002db7 00004ccd]
+design_to_blend [00008000 ffff8000] [00000000 00000000]
+design_to_blend [01d78000 03348000 12345678] [00004d2a 00007b44]
+design_to_blend [80000000 7fffffff] [00000000 00000000]
+design_to_blend [01f40000 02bc0000 03840000 00640000] [00005249 00004ccd]
+subr -2 err Malformed
+subr -1 err Malformed
+subr 0 err Malformed
+subr 1 err Malformed
+subr 2 err Malformed
+subr 3 err Malformed
+subr 4 err Malformed
+subr 5 err Malformed
+subr 6 err Malformed
+subr 7 err Malformed
+subr 8 err Malformed
+subr 9 err Malformed
+subr 10 err Malformed
+subr 11 err Malformed
+subr 12 err Malformed
+subr 13 err Malformed
+subr 14 err Malformed
+subr 15 err Malformed
+subr 16 err Malformed
+subr 17 err Malformed
+subr 18 err Malformed
+subr 19 err Malformed
+subr 20 err Malformed
+subr 21 err Malformed
+subr 22 err Malformed
+subr 23 err Malformed
+subr 24 err Malformed
+subr 25 err Malformed
+subr 26 err Malformed
+subr 27 err Malformed
+subr 28 err Malformed
+subr 29 err Malformed
+subr 30 err Malformed
+subr 31 err Malformed
+subr 32 err Malformed
+subr 33 err Malformed
+subr 34 err Malformed
+subr 35 err Malformed
+subr 36 err Malformed
+subr 37 err Malformed
+subr 38 err Malformed
+subr 39 err Malformed
+subr 40 err Malformed
+subr -2147483648 err Malformed
+subr 2147483647 err Malformed
+subr 1000 err Malformed
+global_subr 0 err MissingResource
+seac 120 105 err InvalidOperation
+seac 65 194 err InvalidOperation
+seac 72 102 err InvalidOperation
+seac 67 65 err InvalidOperation
+seac 0 0 8bf8880d0e 8bf8880d0e
+seac -1 65 err InvalidOperation
+seac 65 256 err InvalidOperation
+seac 32 105 err InvalidOperation
+g 0
+  raw
+   finish
+  = 01f40000
+  width 01f40000
+  advance - 0x43fa0000
+  advance 0x41800000 0x41000000
+  advance 0x42900000 0x42100000
+  advance 0x41180000 0x40980000
+  eext -
+  ext - -
+  ext 0x41800000 -
+  ext 0x42900000 -
+  ext 0x41180000 -
+  draw -
+  = 0x43fa0000
+  draw 0x41800000
+  = 0x41000000
+g 1
+  raw
+   m 00c7ff9c 005a003c
+   l 00c7ff9c 00a00032
+   l 00c7ff9c 01cc0032
+   z
+   finish
+  = 01f40000
+  width 01f40000
+  advance - 0x43fa0000
+  advance 0x41800000 0x41000000
+  advance 0x42900000 0x42100000
+  advance 0x41180000 0x40980000
+  eext 00c70000 005a0000 00c70000 01cc0000
+  ext - 0x43470000 0x42b40000 0x43470000 0x43e60000
+  ext 0x41800000 0x404c0000 0x3fb80000 0x404c0000 0x40eb8000
+  ext 0x42900000 0x41654000 0x40cf8000 0x41654000 0x42048000
+  ext 0x41180000 0x3ff20000 0x3f5c0000 0x3ff20000 0x408c0000
+  draw -
+   pm 0x43470000 0x42b40000
+   pl 0x43470000 0x43200000
+   pl 0x43470000 0x43e60000
+   pz
+  = 0x43fa0000
+  draw 0x41800000
+   pm 0x404c0000 0x3fb80000
+   pl 0x404c0000 0x40240000
+   pl 0x404c0000 0x40eb8000
+   pz
+  = 0x41000000
+g 2
+  raw
+   m 00000000 00000000
+   l 00070000 00000000
+  = err Malformed
+  width 01900000
+  advance - 0x43c80000
+  advance 0x41800000 0x40cd0000
+  advance 0x42900000 0x41e66000
+  advance 0x41180000 0x40730000
+  eext err Malformed
+  ext - err Malformed
+  ext 0x41800000 err Malformed
+  ext 0x42900000 err Malformed
+  ext 0x41180000 err Malformed
+  draw -
+   pm 0x00000000 0x00000000
+  = err Malformed
+  draw 0x41800000
+   pm 0x00000000 0x00000000
+  = err Malformed
+g 3
+  raw
+  = err Malformed
+  width err Malformed
+  advance - err Malformed
+  advance 0x41800000 err Malformed
+  advance 0x42900000 err Malformed
+  advance 0x41180000 err Malformed
+  eext err Malformed
+  ext - err Malformed
+  ext 0x41800000 err Malformed
+  ext 0x42900000 err Malformed
+  ext 0x41180000 err Malformed
+  draw -
+  = err Malformed
+  draw 0x41800000
+  = err Malformed
+inst 0 g 0 weights []
+  raw
+   finish
+  = 01f40000
+  width 01f40000
+  advance 0x41000000
+  eext -
+  ext -
+  draw
+  = 0x43fa0000
+inst 0 g 1 weights []
+  raw
+  = err InvalidOperation
+  width 01f40000
+  advance 0x41000000
+  eext err InvalidOperation
+  ext err InvalidOperation
+  draw
+  = err InvalidOperation
+inst 0 g 2 weights []
+  raw
+   m 00000000 00000000
+  = err InvalidOperation
+  width 01900000
+  advance 0x40cd0000
+  eext err InvalidOperation
+  ext err InvalidOperation
+  draw
+  = err InvalidOperation
+inst 1 g 0 weights [00010000 00000000]
+  raw
+   finish
+  = 01f40000
+  width 01f40000
+  advance 0x41000000
+  eext -
+  ext -
+  draw
+  = 0x43fa0000
+inst 1 g 1 weights [00010000 00000000]
+  raw
+  = err Malformed
+  width 01f40000
+  advance 0x41000000
+  eext err Malformed
+  ext err Malformed
+  draw
+  = err Malformed
+inst 1 g 2 weights [00010000 00000000]
+  raw
+   m 00000000 00000000
+   l 00070000 00000000
+  = err Malformed
+  width 01900000
+  advance 0x40cd0000
+  eext err Malformed
+  ext err Malformed
+  draw
+   pm 0x00000000 0x00000000
+  = err Malformed
+inst 2 g 0 weights [00000000 00010000]
+  raw
+   finish
+  = 01f40000
+  width 01f40000
+  advance 0x41000000
+  eext -
+  ext -
+  draw
+  = 0x43fa0000
+inst 2 g 1 weights [00000000 00010000]
+  raw
+  = err Malformed
+  width 01f40000
+  advance 0x41000000
+  eext err Malformed
+  ext err Malformed
+  draw
+  = err Malformed
+inst 2 g 2 weights [00000000 00010000]
+  raw
+   m 00000000 00000000
+   l 00070000 00000000
+  = err Malformed
+  width 01900000
+  advance 0x40cd0000
+  eext err Malformed
+  ext err Malformed
+  draw
+   pm 0x00000000 0x00000000
+  = err Malformed
+inst 3 g 0 weights [00004000 0000c000]
+  raw
+   finish
+  = 01f40000
+  width 01f40000
+  advance 0x41000000
+  eext -
+  ext -
+  draw
+  = 0x43fa0000
+inst 3 g 1 weights [00004000 0000c000]
+  raw
+  = err Malformed
+  width 01f40000
+  advance 0x41000000
+  eext err Malformed
+  ext err Malformed
+  draw
+  = err Malformed
+inst 3 g 2 weights [00004000 0000c000]
+  raw
+   m 00000000 00000000
+   l 00070000 00000000
+  = err Malformed
+  width 01900000
+  advance 0x40cd0000
+  eext err Malformed
+  ext err Malformed
+  draw
+   pm 0x00000000 0x00000000
+  = err Malformed
+inst 4 g 0 weights [00004000 00004000 00004000 00004000]
+  raw
+   finish
+  = 01f40000
+  width 01f40000
+  advance 0x41000000
+  eext -
+  ext -
+  draw
+  = 0x43fa0000
+inst 4 g 1 weights [00004000 00004000 00004000 00004000]
+  raw
+   m 00af0000 004b0000
+   l 00af0000 008c0000
+   l 00af0000 01b80000
+   z
+   finish
+  = 01f40000
+  width 01f40000
+  advance 0x41000000
+  eext 00af0000 004b0000 00af0000 01b80000
+  ext 0x40330000 0x3f9a0000 0x40330000 0x40e18000
+  draw
+   pm 0x432f0000 0x42960000
+   pl 0x432f0000 0x430c0000
+   pl 0x432f0000 0x43dc0000
+   pz
+  = 0x43fa0000
+inst 4 g 2 weights [00004000 00004000 00004000 00004000]
+  raw
+   m 00000000 00000000
+   l 00070000 00000000
+  = err Malformed
+  width 01900000
+  advance 0x40cd0000
+  eext err Malformed
+  ext err Malformed
+  draw
+   pm 0x00000000 0x00000000
+  = err Malformed
+inst 5 g 0 weights [ffff8000 00018000]
+  raw
+   finish
+  = 01f40000
+  width 01f40000
+  advance 0x41000000
+  eext -
+  ext -
+  draw
+  = 0x43fa0000
+inst 5 g 1 weights [ffff8000 00018000]
+  raw
+  = err Malformed
+  width 01f40000
+  advance 0x41000000
+  eext err Malformed
+  ext err Malformed
+  draw
+  = err Malformed
+inst 5 g 2 weights [ffff8000 00018000]
+  raw
+   m 00000000 00000000
+   l 00070000 00000000
+  = err Malformed
+  width 01900000
+  advance 0x40cd0000
+  eext err Malformed
+  ext err Malformed
+  draw
+   pm 0x00000000 0x00000000
+  = err Malformed
+cut 0 err Malformed
+cut 10 err Malformed
+cut 20 err Malformed
+cut 30 err Malformed
+cut 40 err Malformed
+cut 50 err Malformed
+cut 60 err Malformed
+cut 70 err Malformed
+cut 80 err Malformed
+cut 90 err Malformed
+cut 100 err Malformed
+cut 110 err Malformed
+cut 120 err Malformed
+cut 130 err Malformed
+cut 140 err Malformed
+cut 150 err Malformed
+cut 160 err Malformed
+cut 170 err Malformed
+cut 180 err Malformed
+cut 190 err Malformed
+cut 200 err Malformed
+cut 210 err Malformed
+cut 220 err Malformed
+cut 230 err Malformed
+cut 240 err Malformed
+cut 250 err Malformed
+cut 260 err Malformed
+cut 270 err Malformed
+cut 280 err Malformed
+cut 290 err Malformed
+cut 300 err Malformed
+cut 310 err Malformed
+cut 320 err Malformed
+cut 330 err Malformed
+cut 340 err Malformed
+cut 350 err Malformed
+cut 360 err Malformed
+cut 370 err Malformed
+cut 380 err Malformed
+cut 390 err Malformed
+cut 400 err Malformed
+cut 410 err Malformed
+cut 420 err Malformed
+cut 430 err Malformed
+cut 440 err Malformed
+cut 450 err Malformed
+cut 460 err Malformed
+cut 470 err Malformed
+cut 480 err Malformed
+cut 490 err Malformed
+cut 500 err Malformed
+cut 510 err Malformed
+cut 520 err Malformed
+cut 530 err Malformed
+cut 540 err Malformed
+cut 550 err Malformed
+cut 560 err Malformed
+cut 570 ok 1 4d4d
+cut 580 ok 1 4d4d
+cut 590 ok 1 4d4d
+cut 600 ok 1 4d4d
+cut 610 err Malformed
+cut 620 err Malformed
+cut 630 err Malformed
+cut 640 ok 1 4d4d
+cut 650 err Malformed
+cut 660 err Malformed
+cut 670 err Malformed
+cut 680 err Malformed
+cut 690 err Malformed
+cut 700 err Malformed
+cut 710 err Malformed
+cut 720 err Malformed
+cut 730 err Malformed
+cut 740 err Malformed
+cut 750 ok 2 4d4d
+cut 760 err Malformed
+cut 770 err Malformed
+cut 780 err Malformed
+cut 790 err Malformed
+cut 800 err Malformed
+cut 810 err Malformed
+cut 820 err Malformed
+cut 830 err Malformed
+cut 840 err Malformed
+cut 850 ok 3 4d4d
+cut 860 ok 3 4d4d
+cut 870 ok 3 4d4d
+cut 880 ok 3 4d4d
+cut 890 ok 3 4d4d
+cut 900 ok 3 4d4d
+cut 910 ok 3 4d4d
+cut 920 ok 3 4d4d
+cut 930 ok 3 4d4d
+cut 940 ok 3 4d4d
+cut 950 ok 3 4d4d
+cut 960 ok 3 4d4d
+cut 970 ok 3 4d4d
+cut 980 ok 3 4d4d
+cut 990 ok 3 4d4d
+cut 995 ok 3 4d4d
+cut 994 ok 3 4d4d
+cut 993 ok 3 4d4d
+cut 992 ok 3 4d4d
+cut 991 ok 3 4d4d
+cut 990 ok 3 4d4d
+cut 989 ok 3 4d4d
+cut 988 ok 3 4d4d

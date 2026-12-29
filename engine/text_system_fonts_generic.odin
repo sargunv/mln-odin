@@ -1,0 +1,64 @@
+package mln_engine
+
+// feature: system-fonts
+@(require) import "core:slice"
+
+// CSS's generic font family names, which a `text-font` name may use as a
+// browser's `font-family` does: `serif`, `sans-serif`, `monospace`,
+// `cursive`, `fantasy` and `system-ui`.
+//
+// Each name draws in the font that the platform's main browser draws it in.
+// CoreText doesn't know the names, so they map to the families that Safari
+// uses by default.
+
+when FEATURE_SYSTEM_FONTS {
+	// The generic names.
+	@(private = "file", rodata)
+	generic_names := [6]string{"serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui"}
+
+	// Whether `family` is a generic name.
+	@(private, require_results)
+	is_generic :: proc(family: string) -> bool {
+		return slice.contains(generic_names[:], family)
+	}
+
+	// `query`, with a generic name that the platform's font matcher doesn't
+	// know swapped for its browser's family, which it looks up by family alone.
+	// It borrows what `query` borrows.
+	@(private, require_results)
+	resolved :: proc(query: ^Query) -> Query {
+		drawn, ok := family(query.family.? or_else "")
+		if !ok {
+			return query^
+		}
+		resolved_query := query^
+		resolved_query.name = nil
+		resolved_query.family = drawn
+		return resolved_query
+	}
+
+	// The family that the platform's browser draws the generic name `family`
+	// in, where the platform's font matcher doesn't know the name; `ok` is false for
+	// any other name, and where the matcher knows the names. On Apple's
+	// platforms, `system-ui` stays as it is for CoreText, which draws it in the
+	// system UI font.
+	@(private, require_results)
+	family :: proc(family: string) -> (drawn: string, ok: bool) {
+		when ODIN_OS == .Darwin {
+			// Safari's defaults (WebKit's `UnifiedWebPreferences.yaml`).
+			switch family {
+			case "serif":
+				return "Times", true
+			case "sans-serif":
+				return "Helvetica", true
+			case "monospace":
+				return "Courier", true
+			case "cursive":
+				return "Apple Chancery", true
+			case "fantasy":
+				return "Papyrus", true
+			}
+		}
+		return
+	}
+}

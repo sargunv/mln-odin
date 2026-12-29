@@ -1,0 +1,309 @@
+face 0
+maxp num_glyphs 18
+OS/2 len 96
+os2 version 4 x_avg_char_width 577 us_weight_class 400 us_width_class 5 fs_type 0
+os2 subscript 650 600 0 75 superscript 650 600 0 350 strikeout 50 322 s_family_class 0
+os2 panose [02 0b 05 02 04 05 04 02 02 04]
+os2 unicode_range 80000001 00000000 00000000 00000000
+os2 ach_vend_id 474f4f47 fs_selection 0140 REGULAR | WWS first_char 49 last_char 8260
+os2 typo 1069 -293 0 win 1069 293
+os2 code_page 1 0 sx_height 536 s_cap_height 714 default_char 0 break_char 32 max_context 4 optical None None
+os2 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..18 18..20 20..22 22..24 24..26 26..28 28..30 30..32 32..42 42..46 46..50 50..54 54..58 58..62 62..64 64..66 66..68 68..70 70..72 72..74 74..76 76..78 78..82 82..86 86..88 88..90 90..92 92..94 94..96 96..96 96..96
+os2 min_byte_range 0..78 min_table_bytes 78
+OS/2 @0 error An offset was out of bounds
+OS/2 @1 error An offset was out of bounds
+OS/2 @2 error An offset was out of bounds
+OS/2 @3 error An offset was out of bounds
+OS/2 @4 error An offset was out of bounds
+OS/2 @5 error An offset was out of bounds
+OS/2 @6 error An offset was out of bounds
+OS/2 @7 error An offset was out of bounds
+OS/2 @8 error An offset was out of bounds
+OS/2 @9 error An offset was out of bounds
+OS/2 @10 error An offset was out of bounds
+OS/2 @11 error An offset was out of bounds
+OS/2 @12 error An offset was out of bounds
+OS/2 @13 error An offset was out of bounds
+OS/2 @14 error An offset was out of bounds
+OS/2 @15 error An offset was out of bounds
+OS/2 @16 error An offset was out of bounds
+OS/2 @17 error An offset was out of bounds
+OS/2 @18 error An offset was out of bounds
+OS/2 @19 error An offset was out of bounds
+OS/2 @20 error An offset was out of bounds
+OS/2 @21 error An offset was out of bounds
+OS/2 @22 error An offset was out of bounds
+OS/2 @23 error An offset was out of bounds
+OS/2 @24 error An offset was out of bounds
+OS/2 @25 error An offset was out of bounds
+OS/2 @26 error An offset was out of bounds
+OS/2 @27 error An offset was out of bounds
+OS/2 @28 error An offset was out of bounds
+OS/2 @29 error An offset was out of bounds
+OS/2 @30 error An offset was out of bounds
+OS/2 @31 error An offset was out of bounds
+OS/2 @32 error An offset was out of bounds
+OS/2 @33 error An offset was out of bounds
+OS/2 @34 error An offset was out of bounds
+OS/2 @35 error An offset was out of bounds
+OS/2 @36 error An offset was out of bounds
+OS/2 @37 error An offset was out of bounds
+OS/2 @38 error An offset was out of bounds
+OS/2 @39 error An offset was out of bounds
+OS/2 @40 error An offset was out of bounds
+OS/2 @41 error An offset was out of bounds
+OS/2 @42 error An offset was out of bounds
+OS/2 @43 error An offset was out of bounds
+OS/2 @44 error An offset was out of bounds
+OS/2 @45 error An offset was out of bounds
+OS/2 @46 error An offset was out of bounds
+OS/2 @47 error An offset was out of bounds
+OS/2 @48 error An offset was out of bounds
+OS/2 @49 error An offset was out of bounds
+OS/2 @50 error An offset was out of bounds
+OS/2 @51 error An offset was out of bounds
+OS/2 @52 error An offset was out of bounds
+OS/2 @53 error An offset was out of bounds
+OS/2 @54 error An offset was out of bounds
+OS/2 @55 error An offset was out of bounds
+OS/2 @56 error An offset was out of bounds
+OS/2 @57 error An offset was out of bounds
+OS/2 @58 error An offset was out of bounds
+OS/2 @59 error An offset was out of bounds
+OS/2 @60 error An offset was out of bounds
+OS/2 @61 error An offset was out of bounds
+OS/2 @62 error An offset was out of bounds
+OS/2 @63 error An offset was out of bounds
+OS/2 @64 error An offset was out of bounds
+OS/2 @65 error An offset was out of bounds
+OS/2 @66 error An offset was out of bounds
+OS/2 @67 error An offset was out of bounds
+OS/2 @68 error An offset was out of bounds
+OS/2 @69 error An offset was out of bounds
+OS/2 @70 error An offset was out of bounds
+OS/2 @71 error An offset was out of bounds
+OS/2 @72 error An offset was out of bounds
+OS/2 @73 error An offset was out of bounds
+OS/2 @74 error An offset was out of bounds
+OS/2 @75 error An offset was out of bounds
+OS/2 @76 error An offset was out of bounds
+OS/2 @77 error An offset was out of bounds
+OS/2 @78 version 4 fs_selection 0140 code_page_1 None sx_height None max_context None optical None None min 0..78
+OS/2 @79 version 4 fs_selection 0140 code_page_1 None sx_height None max_context None optical None None min 0..78
+OS/2 @80 version 4 fs_selection 0140 code_page_1 None sx_height None max_context None optical None None min 0..78
+OS/2 @81 version 4 fs_selection 0140 code_page_1 None sx_height None max_context None optical None None min 0..78
+OS/2 @82 version 4 fs_selection 0140 code_page_1 1 sx_height None max_context None optical None None min 0..78
+OS/2 @83 version 4 fs_selection 0140 code_page_1 1 sx_height None max_context None optical None None min 0..78
+OS/2 @84 version 4 fs_selection 0140 code_page_1 1 sx_height None max_context None optical None None min 0..78
+OS/2 @85 version 4 fs_selection 0140 code_page_1 1 sx_height None max_context None optical None None min 0..78
+OS/2 @86 version 4 fs_selection 0140 code_page_1 1 sx_height None max_context None optical None None min 0..78
+OS/2 @87 version 4 fs_selection 0140 code_page_1 1 sx_height None max_context None optical None None min 0..78
+OS/2 @88 version 4 fs_selection 0140 code_page_1 1 sx_height 536 max_context None optical None None min 0..78
+OS/2 @89 version 4 fs_selection 0140 code_page_1 1 sx_height 536 max_context None optical None None min 0..78
+OS/2 @90 version 4 fs_selection 0140 code_page_1 1 sx_height 536 max_context None optical None None min 0..78
+OS/2 @91 version 4 fs_selection 0140 code_page_1 1 sx_height 536 max_context None optical None None min 0..78
+OS/2 @92 version 4 fs_selection 0140 code_page_1 1 sx_height 536 max_context None optical None None min 0..78
+OS/2 @93 version 4 fs_selection 0140 code_page_1 1 sx_height 536 max_context None optical None None min 0..78
+OS/2 @94 version 4 fs_selection 0140 code_page_1 1 sx_height 536 max_context None optical None None min 0..78
+OS/2 @95 version 4 fs_selection 0140 code_page_1 1 sx_height 536 max_context None optical None None min 0..78
+OS/2 @96 version 4 fs_selection 0140 code_page_1 1 sx_height 536 max_context 4 optical None None min 0..78
+name len 1660
+name version 0 count 15 storage_offset 186 lang_tag_count None lang_tag_records None string_data 1474
+name ranges 0..2 2..4 4..6 6..186 186..186 186..186
+name min_byte_range 0..186 min_table_bytes 186
+name record 0 platform 3 encoding 1 language 1033 name_id 0 length 94 offset 0 unicode true
+name   chars 47 text "Copyright 2015 Google LLC. All Rights Reserved."
+name record 1 platform 3 encoding 1 language 1033 name_id 1 length 18 offset 94 unicode true
+name   chars 9 text "Noto Sans"
+name record 2 platform 3 encoding 1 language 1033 name_id 2 length 14 offset 112 unicode true
+name   chars 7 text "Regular"
+name record 3 platform 3 encoding 1 language 1033 name_id 3 length 54 offset 126 unicode true
+name   chars 27 text "2.004;GOOG;NotoSans-Regular"
+name record 4 platform 3 encoding 1 language 1033 name_id 4 length 34 offset 180 unicode true
+name   chars 17 text "Noto Sans Regular"
+name record 5 platform 3 encoding 1 language 1033 name_id 5 length 176 offset 214 unicode true
+name   chars 88 text "Version 2.004; ttfautohint (v1.8.3) -l 8 -r 50 -G 200 -x 14 -D latn -f none -a qsq -X """
+name record 6 platform 3 encoding 1 language 1033 name_id 6 length 32 offset 390 unicode true
+name   chars 16 text "NotoSans-Regular"
+name record 7 platform 3 encoding 1 language 1033 name_id 7 length 68 offset 422 unicode true
+name   chars 34 text "Noto is a trademark of Google LLC."
+name record 8 platform 3 encoding 1 language 1033 name_id 8 length 42 offset 490 unicode true
+name   chars 21 text "Monotype Imaging Inc."
+name record 9 platform 3 encoding 1 language 1033 name_id 9 length 40 offset 532 unicode true
+name   chars 20 text "Monotype Design Team"
+name record 10 platform 3 encoding 1 language 1033 name_id 10 length 66 offset 572 unicode true
+name   chars 33 text "Designed by Monotype design team."
+name record 11 platform 3 encoding 1 language 1033 name_id 11 length 62 offset 638 unicode true
+name   chars 31 text "http://www.google.com/get/noto/"
+name record 12 platform 3 encoding 1 language 1033 name_id 12 length 60 offset 700 unicode true
+name   chars 30 text "http://www.monotype.com/studio"
+name record 13 platform 3 encoding 1 language 1033 name_id 13 length 662 offset 760 unicode true
+name   chars 331 text "This Font Software is licensed under the SIL Open Font License, Version 1.1. This Font Software is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the SIL Open Font License for the specific language, permissions and limitations governing your use of this Font Software."
+name record 14 platform 3 encoding 1 language 1033 name_id 14 length 52 offset 1422 unicode true
+name   chars 26 text "http://scripts.sil.org/OFL"
+name @0 error An offset was out of bounds
+name @1 error An offset was out of bounds
+name @2 error An offset was out of bounds
+name @3 error An offset was out of bounds
+name @4 error An offset was out of bounds
+name @5 error An offset was out of bounds
+name @6 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @7 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @8 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @9 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @10 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @11 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @12 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @13 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @14 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @15 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @16 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @17 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @18 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @19 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @20 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @21 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @22 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @23 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @24 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @25 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @26 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @27 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @28 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @29 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @30 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @31 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @32 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @33 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @34 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @35 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @36 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @37 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @38 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @39 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @40 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @41 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @42 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @43 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @44 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @45 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @46 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @47 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @48 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @49 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @50 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @51 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @52 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @53 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @54 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @55 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @56 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @57 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @58 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @59 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @60 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @61 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @62 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @63 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @64 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @65 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @66 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @67 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @68 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @69 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @70 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @71 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @72 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @73 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @74 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @75 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @76 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @77 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @78 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @79 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @80 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @81 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @82 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @83 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @84 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @85 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @86 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @87 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @88 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @89 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @90 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @91 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @92 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @93 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @94 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @95 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @96 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @97 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @98 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @99 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @100 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @101 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @102 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @103 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @104 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @105 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @106 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @107 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @108 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @109 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @110 count 15 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..186
+name @1659 count 15 records 15 lang_tag_count None lang_tag_records None string_data 1473 min 0..186
+post len 32
+post version 00030000 italic_angle 0 underline_position -100 underline_thickness 50 is_fixed_pitch 0
+post mem 0 0 0 0 num_glyphs None glyph_name_index None
+post ranges 0..4 4..8 8..10 10..12 12..16 16..20 20..24 24..28 28..32 32..32 32..32 32..32
+post min_byte_range 0..32 min_table_bytes 32
+post @0 error An offset was out of bounds
+post @1 error An offset was out of bounds
+post @2 error An offset was out of bounds
+post @3 error An offset was out of bounds
+post @4 error An offset was out of bounds
+post @5 error An offset was out of bounds
+post @6 error An offset was out of bounds
+post @7 error An offset was out of bounds
+post @8 error An offset was out of bounds
+post @9 error An offset was out of bounds
+post @10 error An offset was out of bounds
+post @11 error An offset was out of bounds
+post @12 error An offset was out of bounds
+post @13 error An offset was out of bounds
+post @14 error An offset was out of bounds
+post @15 error An offset was out of bounds
+post @16 error An offset was out of bounds
+post @17 error An offset was out of bounds
+post @18 error An offset was out of bounds
+post @19 error An offset was out of bounds
+post @20 error An offset was out of bounds
+post @21 error An offset was out of bounds
+post @22 error An offset was out of bounds
+post @23 error An offset was out of bounds
+post @24 error An offset was out of bounds
+post @25 error An offset was out of bounds
+post @26 error An offset was out of bounds
+post @27 error An offset was out of bounds
+post @28 error An offset was out of bounds
+post @29 error An offset was out of bounds
+post @30 error An offset was out of bounds
+post @31 error An offset was out of bounds
+post @32 num_glyphs None glyph_name_index None string_data 32..32 min 0..32
+hdmx missing
+gasp len 8
+gasp version 1 num_ranges 1 gasp_ranges 1
+gasp ranges 0..2 2..4 4..8
+gasp min_byte_range 0..8 min_table_bytes 8
+gasp range 0 max_ppem 65535 behavior 000f GASP_GRIDFIT | GASP_DOGRAY | GASP_SYMMETRIC_GRIDFIT | GASP_SYMMETRIC_SMOOTHING raw [00 0f] gridfit true all true
+gasp @0 error An offset was out of bounds
+gasp @1 error An offset was out of bounds
+gasp @2 error An offset was out of bounds
+gasp @3 error An offset was out of bounds
+gasp @4 num_ranges 1 gasp_ranges 0 min 0..8
+gasp @5 num_ranges 1 gasp_ranges 0 min 0..8
+gasp @6 num_ranges 1 gasp_ranges 0 min 0..8
+gasp @7 num_ranges 1 gasp_ranges 0 min 0..8
+gasp @8 num_ranges 1 gasp_ranges 1 min 0..8
+VORG missing

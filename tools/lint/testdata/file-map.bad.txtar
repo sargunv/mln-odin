@@ -1,0 +1,20 @@
+# Rows of files, sources and license copies that are not there.
+want rust_files.tsv:3 file-map
+want rust_files.tsv:4 file-map
+want rust_files.tsv:5 file-map
+want rust_files.tsv:8 file-map
+want rust_files.tsv:9 file-map
+-- rust_files.tsv --
+odin_file	source	license
+engine/a.odin	crates/core/engine/src/a.rs	
+engine/gone.odin	crates/core/engine/src/a.rs	
+engine/a.odin	crates/core/engine/src/gone.rs	
+engine/a.odin
+
+crate	version	license	license_files	note
+geo-types	0.7.21	MIT	third_party/geo_types/LICENSE	
+short	1.0.0
+-- upstream/crates/core/engine/src/a.rs --
+fn f() {}
+-- engine/a.odin --
+package mln_engine

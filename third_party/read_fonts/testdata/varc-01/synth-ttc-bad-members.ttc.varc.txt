@@ -1,0 +1,6 @@
+font 0
+varc Err(the VARC table is missing)
+font 1 Err(An offset was out of bounds)
+font 2 Err(Invalid sfnt version 0x01020304)
+font 3
+varc Err(the VARC table is missing)

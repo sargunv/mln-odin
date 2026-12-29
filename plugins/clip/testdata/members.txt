@@ -1,0 +1,77 @@
+# member	JSON	result
+clip-layers	["a"]	layers a
+clip-layers	["b", "a", "b", "c", "a"]	layers b|a|c
+clip-layers	 [ "\u0061", "a", "caf\u00e9", "café", "\ud83d\ude00" ] 	layers a|café|😀
+clip-layers	["a", ""]	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-layers' entries must not be empty
+clip-layers	["a", 1]	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-layers' entries must be strings
+clip-layers	["a", null]	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-layers' entries must be strings
+clip-layers	["", 1]	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-layers' entries must not be empty
+clip-layers	[1, ""]	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-layers' entries must be strings
+clip-layers	[["a"]]	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-layers' entries must be strings
+clip-layers	[]	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-layers' must contain at least one target layer ID
+clip-layers	{}	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-layers' must be a non-empty array of layer IDs
+clip-layers	{"a": "b"}	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-layers' must be a non-empty array of layer IDs
+clip-layers	null	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-layers' must be a non-empty array of layer IDs
+clip-layers	true	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-layers' must be a non-empty array of layer IDs
+clip-layers	3	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-layers' must be a non-empty array of layer IDs
+clip-layers	-1.5e3	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-layers' must be a non-empty array of layer IDs
+clip-layers	""	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-layers' must be a non-empty array of layer IDs
+clip-layers	"exclude"	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-layers' must be a non-empty array of layer IDs
+clip-layers	"include"	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-layers' must be a non-empty array of layer IDs
+clip-layers	"\u0069nclude"	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-layers' must be a non-empty array of layer IDs
+clip-layers	 "exclude" 	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-layers' must be a non-empty array of layer IDs
+clip-layers	"Include"	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-layers' must be a non-empty array of layer IDs
+clip-layers	"include "	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-layers' must be a non-empty array of layer IDs
+clip-layers	["include"]	layers include
+clip-layers		err InvalidArgument: invalid JSON: EOF while parsing a value at line 1 column 0
+clip-layers	 	err InvalidArgument: invalid JSON: EOF while parsing a value at line 1 column 1
+clip-layers	[	err InvalidArgument: invalid JSON: EOF while parsing a list at line 1 column 1
+clip-layers	["a"	err InvalidArgument: invalid JSON: EOF while parsing a list at line 1 column 4
+clip-layers	["a",]	err InvalidArgument: invalid JSON: trailing comma at line 1 column 6
+clip-layers	["a"] x	err InvalidArgument: invalid JSON: trailing characters at line 1 column 7
+clip-layers	["a" "b"]	err InvalidArgument: invalid JSON: expected `,` or `]` at line 1 column 6
+clip-layers	"abc	err InvalidArgument: invalid JSON: EOF while parsing a string at line 1 column 4
+clip-layers	nul	err InvalidArgument: invalid JSON: EOF while parsing a value at line 1 column 3
+clip-layers	1e999	err InvalidArgument: invalid JSON: number out of range at line 1 column 5
+clip-layers	"\ud800"	err InvalidArgument: invalid JSON: unexpected end of hex escape at line 1 column 8
+clip-layers	"\x"	err InvalidArgument: invalid JSON: invalid escape at line 1 column 3
+clip-layers	include	err InvalidArgument: invalid JSON: expected value at line 1 column 1
+clip-layers	[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[	err InvalidArgument: invalid JSON: recursion limit exceeded at line 1 column 128
+clip-mode	["a"]	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-mode' must be "exclude" or "include"
+clip-mode	["b", "a", "b", "c", "a"]	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-mode' must be "exclude" or "include"
+clip-mode	 [ "\u0061", "a", "caf\u00e9", "café", "\ud83d\ude00" ] 	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-mode' must be "exclude" or "include"
+clip-mode	["a", ""]	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-mode' must be "exclude" or "include"
+clip-mode	["a", 1]	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-mode' must be "exclude" or "include"
+clip-mode	["a", null]	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-mode' must be "exclude" or "include"
+clip-mode	["", 1]	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-mode' must be "exclude" or "include"
+clip-mode	[1, ""]	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-mode' must be "exclude" or "include"
+clip-mode	[["a"]]	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-mode' must be "exclude" or "include"
+clip-mode	[]	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-mode' must be "exclude" or "include"
+clip-mode	{}	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-mode' must be "exclude" or "include"
+clip-mode	{"a": "b"}	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-mode' must be "exclude" or "include"
+clip-mode	null	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-mode' must be "exclude" or "include"
+clip-mode	true	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-mode' must be "exclude" or "include"
+clip-mode	3	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-mode' must be "exclude" or "include"
+clip-mode	-1.5e3	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-mode' must be "exclude" or "include"
+clip-mode	""	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-mode' must be "exclude" or "include"
+clip-mode	"exclude"	mode Exclude
+clip-mode	"include"	mode Include
+clip-mode	"\u0069nclude"	mode Include
+clip-mode	 "exclude" 	mode Exclude
+clip-mode	"Include"	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-mode' must be "exclude" or "include"
+clip-mode	"include "	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-mode' must be "exclude" or "include"
+clip-mode	["include"]	err InvalidArgument: 'org.maplibre.mlnrs.plugin:clip-mode' must be "exclude" or "include"
+clip-mode		err InvalidArgument: invalid JSON: EOF while parsing a value at line 1 column 0
+clip-mode	 	err InvalidArgument: invalid JSON: EOF while parsing a value at line 1 column 1
+clip-mode	[	err InvalidArgument: invalid JSON: EOF while parsing a list at line 1 column 1
+clip-mode	["a"	err InvalidArgument: invalid JSON: EOF while parsing a list at line 1 column 4
+clip-mode	["a",]	err InvalidArgument: invalid JSON: trailing comma at line 1 column 6
+clip-mode	["a"] x	err InvalidArgument: invalid JSON: trailing characters at line 1 column 7
+clip-mode	["a" "b"]	err InvalidArgument: invalid JSON: expected `,` or `]` at line 1 column 6
+clip-mode	"abc	err InvalidArgument: invalid JSON: EOF while parsing a string at line 1 column 4
+clip-mode	nul	err InvalidArgument: invalid JSON: EOF while parsing a value at line 1 column 3
+clip-mode	1e999	err InvalidArgument: invalid JSON: number out of range at line 1 column 5
+clip-mode	"\ud800"	err InvalidArgument: invalid JSON: unexpected end of hex escape at line 1 column 8
+clip-mode	"\x"	err InvalidArgument: invalid JSON: invalid escape at line 1 column 3
+clip-mode	include	err InvalidArgument: invalid JSON: expected value at line 1 column 1
+clip-mode	[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[	err InvalidArgument: invalid JSON: recursion limit exceeded at line 1 column 128

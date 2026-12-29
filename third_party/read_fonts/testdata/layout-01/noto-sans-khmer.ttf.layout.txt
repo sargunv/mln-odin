@@ -1,0 +1,1063 @@
+file 101444
+font 0
+GDEF len 300 version 0x00010002
+glyph_class_def format 2 population 250 cost 5 min 0..178 min_bytes 178
+glyph_class_def iter 250 [49-87=1 88=2 91=1 94-96=1 104=1 105-121=3 123-125=1 127-130=1 137-138=3 141-161=3 171-172=3 183-185=3 186-187=1 188-191=3 192-193=1 194-199=3 200-201=1 202-209=3 210-211=1 212-217=3 218-219=1 222-224=3 225-228=1 229=3 230=1 231-235=3 236-337=2 338-339=3 384=1]
+glyph_class_def get 0..386 [0-48=0 49-87=1 88=2 89-90=0 91=1 92-93=0 94-96=1 97-103=0 104=1 105-121=3 122=0 123-125=1 126=0 127-130=1 131-136=0 137-138=3 139-140=0 141-161=3 162-170=0 171-172=3 173-182=0 183-185=3 186-187=1 188-191=3 192-193=1 194-199=3 200-201=1 202-209=3 210-211=1 212-217=3 218-219=1 220-221=0 222-224=3 225-228=1 229=3 230=1 231-235=3 236-337=2 338-339=3 340-383=0 384=1 385=0]
+glyph_class_def probes 65535:0 65536:0 65537:0 16777215:0 16777216:0 4294967295:0
+mark_attach_class_def error An offset was unexpectedly null
+mark_glyph_sets count 2
+mark_glyph_set 0 format 2 population 34 cost 3 min 0..34 min_bytes 34
+mark_glyph_set 0 iter 34 [105-114@0 137-138@10 141-158@12 160-161@30 171-172@32]
+mark_glyph_set 0 get 0..174 [0-104@- 105-114@0 115-136@- 137-138@10 139-140@- 141-158@12 159@- 160-161@30 162-170@- 171-172@32 173@-]
+mark_glyph_set 0 probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+mark_glyph_set 1 format 2 population 42 cost 4 min 0..58 min_bytes 58
+mark_glyph_set 1 iter 42 [115-120@0 183-185@6 188-191@9 194-199@13 202-209@19 212-217@27 222-224@33 229@36 231-235@37]
+mark_glyph_set 1 get 0..237 [0-114@- 115-120@0 121-182@- 183-185@6 186-187@- 188-191@9 192-193@- 194-199@13 200-201@- 202-209@19 210-211@- 212-217@27 218-221@- 222-224@33 225-228@- 229@36 230@- 231-235@37 236@-]
+mark_glyph_set 1 probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+GSUB len 4814 version 0x00010000
+scripts count 2 records 2 min 0..14
+script 0 khmr offset 54 index_for_tag Some(0)
+ get khmr
+ default_lang_sys_offset 4 lang_sys_count 0 records 0
+ default required 65535 count 12 indices [0 1 2 3 4 5 6 9 10 11 12 13]
+ default feature_index_for_tag abvf:Some(0) abvs:Some(1) blwf:Some(2) blws:Some(3) ccmp:Some(4) clig:Some(5) liga:Some(6) locl:None ordn:Some(9) pref:Some(10) pres:Some(11) pstf:Some(12) psts:Some(13) zzzz:None
+ lang_sys get 0 error An offset was out of bounds
+script 1 latn offset 14 index_for_tag Some(1)
+ get latn
+ default_lang_sys_offset 0 lang_sys_count 2 records 2
+ default None
+ lang_sys 0 MOL  offset 28 index_for_tag Some(0)
+  MOL  required 65535 count 3 indices [4 7 9]
+  MOL  feature_index_for_tag abvf:None abvs:None blwf:None blws:None ccmp:Some(4) clig:None liga:None locl:Some(7) ordn:Some(9) pref:None pres:None pstf:None psts:None zzzz:None
+ lang_sys 1 ROM  offset 16 index_for_tag Some(1)
+  ROM  required 65535 count 3 indices [4 8 9]
+  ROM  feature_index_for_tag abvf:None abvs:None blwf:None blws:None ccmp:Some(4) clig:None liga:None locl:Some(8) ordn:Some(9) pref:None pres:None pstf:None psts:None zzzz:None
+ lang_sys get 2 error An offset was out of bounds
+script get 2 error An offset was out of bounds
+script index_for_tag zzzz None
+select Latn [Tag(latn)] -> latn 1 false
+select Cyrl [Tag(cyrl)] -> latn 1 true
+select Grek [Tag(grek)] -> latn 1 true
+select Hebr [Tag(hebr)] -> latn 1 true
+select Deva [Tag(dev3), Tag(dev2), Tag(deva)] -> latn 1 true
+select Beng [Tag(bng3), Tag(bng2), Tag(beng)] -> latn 1 true
+select Khmr [Tag(khmr)] -> khmr 0 false
+select Mymr [Tag(mym2), Tag(mymr)] -> latn 1 true
+select Hani [Tag(hani)] -> latn 1 true
+select Arab [Tag(arab)] -> latn 1 true
+select Zmth [Tag(math)] -> latn 1 true
+select Hira [Tag(kana)] -> latn 1 true
+select [] -> latn 1 true
+features count 14 records 14 min 0..86
+feature 0 abvf offset 222
+ params_offset 0 lookup_index_count 1 indices [7]
+ get abvf 1
+feature 1 abvs offset 210
+ params_offset 0 lookup_index_count 4 indices [14 16 18 19]
+ get abvs 4
+feature 2 blwf offset 196
+ params_offset 0 lookup_index_count 5 indices [1 3 4 5 6]
+ get blwf 5
+feature 3 blws offset 184
+ params_offset 0 lookup_index_count 4 indices [10 11 12 13]
+ get blws 4
+feature 4 ccmp offset 152
+ params_offset 0 lookup_index_count 14 indices [36 36 36 36 36 36 36 39 39 39 39 39 39 39]
+ get ccmp 14
+feature 5 clig offset 142
+ params_offset 0 lookup_index_count 3 indices [30 33 34]
+ get clig 3
+feature 6 liga offset 136
+ params_offset 0 lookup_index_count 1 indices [35]
+ get liga 1
+feature 7 locl offset 130
+ params_offset 0 lookup_index_count 1 indices [40]
+ get locl 1
+feature 8 locl offset 124
+ params_offset 0 lookup_index_count 1 indices [41]
+ get locl 1
+feature 9 ordn offset 118
+ params_offset 0 lookup_index_count 1 indices [42]
+ get ordn 1
+feature 10 pref offset 112
+ params_offset 0 lookup_index_count 1 indices [0]
+ get pref 1
+feature 11 pres offset 106
+ params_offset 0 lookup_index_count 1 indices [9]
+ get pres 1
+feature 12 pstf offset 100
+ params_offset 0 lookup_index_count 1 indices [8]
+ get pstf 1
+feature 13 psts offset 86
+ params_offset 0 lookup_index_count 5 indices [20 22 25 27 29]
+ get psts 5
+feature get 14 error An offset was out of bounds
+lookups count 44 offsets 44
+lookup 0 type 4 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 24 get_subtable 24
+  format 1
+  coverage format 1 population 1 cost 1 min 0..6 min_bytes 6
+  coverage iter 1 [159@0]
+  coverage get 0..161 [0-158@- 159@0 160@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 1 type 4 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 298 get_subtable 298
+  format 1
+  coverage format 1 population 1 cost 1 min 0..6 min_bytes 6
+  coverage iter 1 [159@0]
+  coverage get 0..161 [0-158@- 159@0 160@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 2 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 372 get_subtable 372
+  format 2
+  coverage format 1 population 14 cost 4 min 0..32 min_bytes 32
+  coverage iter 14 [58@0 115@1 117@2 119@3 141@4 143-144@5 194@7 196@8 202@9 204@10 214@11 216@12 220@13]
+  coverage get 0..222 [0-57@- 58@0 59-114@- 115@1 116@- 117@2 118@- 119@3 120-140@- 141@4 142@- 143-144@5 145-193@- 194@7 195@- 196@8 197-201@- 202@9 203@- 204@10 205-213@- 214@11 215@- 216@12 217-219@- 220@13 221@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 3 type 6 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 9 offsets 9 min 0..24
+ subtable 0 offset 236 len 472 get_subtable 472
+  format 3
+  coverage error Invalid format '768'
+ subtable 1 offset 204 len 504 get_subtable 504
+  format 3
+  coverage error Invalid format '768'
+ subtable 2 offset 180 len 528 get_subtable 528
+  format 3
+  coverage error Invalid format '768'
+ subtable 3 offset 154 len 554 get_subtable 554
+  format 3
+  coverage error Invalid format '768'
+ subtable 4 offset 128 len 580 get_subtable 580
+  format 3
+  coverage error Invalid format '768'
+ subtable 5 offset 102 len 606 get_subtable 606
+  format 3
+  coverage error Invalid format '768'
+ subtable 6 offset 74 len 634 get_subtable 634
+  format 3
+  coverage error Invalid format '768'
+ subtable 7 offset 50 len 658 get_subtable 658
+  format 3
+  coverage error Invalid format '768'
+ subtable 8 offset 24 len 684 get_subtable 684
+  format 3
+  coverage error Invalid format '768'
+lookup 4 type 6 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 3 offsets 3 min 0..12
+ subtable 0 offset 110 len 752 get_subtable 752
+  format 3
+  coverage error Invalid format '768'
+ subtable 1 offset 32 len 830 get_subtable 830
+  format 3
+  coverage error Invalid format '768'
+ subtable 2 offset 12 len 850 get_subtable 850
+  format 3
+  coverage error An offset was unexpectedly null
+lookup 5 type 6 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 900 get_subtable 900
+  format 3
+  coverage error Invalid format '768'
+lookup 6 type 4 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 940 get_subtable 940
+  format 1
+  coverage format 1 population 1 cost 1 min 0..6 min_bytes 6
+  coverage iter 1 [383@0]
+  coverage get 0..385 [0-382@- 383@0 384@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 7 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 954 get_subtable 954
+  format 1
+  coverage format 1 population 1 cost 1 min 0..6 min_bytes 6
+  coverage iter 1 [121@0]
+  coverage get 0..123 [0-120@- 121@0 122@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 8 type 4 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 1020 get_subtable 1020
+  format 1
+  coverage format 1 population 1 cost 1 min 0..6 min_bytes 6
+  coverage iter 1 [159@0]
+  coverage get 0..161 [0-158@- 159@0 160@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 9 type 6 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 1156 get_subtable 1156
+  format 3
+  coverage error An offset was unexpectedly null
+lookup 10 type 6 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 2 offsets 2 min 0..10
+ subtable 0 offset 44 len 1188 get_subtable 1188
+  format 3
+  coverage error An offset was unexpectedly null
+ subtable 1 offset 10 len 1222 get_subtable 1222
+  format 3
+  coverage error An offset was unexpectedly null
+lookup 11 type 6 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 1262 get_subtable 1262
+  format 3
+  coverage error Invalid format '768'
+lookup 12 type 6 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 1438 get_subtable 1438
+  format 2
+  coverage format 1 population 4 cost 3 min 0..12 min_bytes 12
+  coverage iter 4 [115@0 117@1 119@2 202@3]
+  coverage get 0..204 [0-114@- 115@0 116@- 117@1 118@- 119@2 120-201@- 202@3 203@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+  backtrack_class_def format 2 population 41 cost 3 min 0..46 min_bytes 46
+  backtrack_class_def iter 41 [49-58=1 60-70=1 73-88=1 141=2 144=2 220=4 221=3]
+  backtrack_class_def get 0..223 [0-48=0 49-58=1 59=0 60-70=1 71-72=0 73-88=1 89-140=0 141=2 142-143=0 144=2 145-219=0 220=4 221=3 222=0]
+  backtrack_class_def probes 65535:0 65536:0 65537:0 16777215:0 16777216:0 4294967295:0
+  input_class_def format 2 population 4 cost 3 min 0..28 min_bytes 28
+  input_class_def iter 4 [115=1 117=1 119=1 202=2]
+  input_class_def get 0..204 [0-114=0 115=1 116=0 117=1 118=0 119=1 120-201=0 202=2 203=0]
+  input_class_def probes 65535:0 65536:0 65537:0 16777215:0 16777216:0 4294967295:0
+  lookahead_class_def format 2 population 0 cost 0 min 0..4 min_bytes 4
+  lookahead_class_def iter 0 []
+  lookahead_class_def get 0..2 [0-1=0]
+  lookahead_class_def probes 65535:0 65536:0 65537:0 16777215:0 16777216:0 4294967295:0
+lookup 13 type 6 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 1500 get_subtable 1500
+  format 3
+  coverage format 2 population 43 cost 5 min 0..124 min_bytes 124
+  coverage iter 43 [0-1@0 2@5 105-114@- 137-138@- 141-158@- 160-161@- 171-172@- 0-1@0 2@5 0-1@0 2@5]
+  coverage get 0..174 [0-1@0 2@5 3-173@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 14 type 4 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 1532 get_subtable 1532
+  format 1
+  coverage format 1 population 1 cost 1 min 0..6 min_bytes 6
+  coverage iter 1 [105@0]
+  coverage get 0..107 [0-104@- 105@0 106@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 15 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 1614 get_subtable 1614
+  format 2
+  coverage format 1 population 16 cost 5 min 0..36 min_bytes 36
+  coverage iter 16 [105@0 107@1 109@2 111@3 113@4 137@5 141@6 144@7 146@8 148@9 150@10 152@11 154@12 157@13 160@14 171@15]
+  coverage get 0..173 [0-104@- 105@0 106@- 107@1 108@- 109@2 110@- 111@3 112@- 113@4 114-136@- 137@5 138-140@- 141@6 142-143@- 144@7 145@- 146@8 147@- 148@9 149@- 150@10 151@- 152@11 153@- 154@12 155-156@- 157@13 158-159@- 160@14 161-170@- 171@15 172@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 16 type 6 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 11 offsets 11 min 0..28
+ subtable 0 offset 292 len 1640 get_subtable 1640
+  format 3
+  coverage error Invalid format '768'
+ subtable 1 offset 266 len 1666 get_subtable 1666
+  format 3
+  coverage format 2 population 104 cost 5 min 0..124 min_bytes 124
+  coverage iter 104 [0@0 1@2 0@0 1@2 1-8@2 108-110@112 114-137@142 138@- 145-146@149 147@- 151-152@155 153@- 158-160@172 161@- 1-8@2 9-16@- 107@- 108-109@112 113@- 114-137@142 144-146@148 150-152@154 157-160@171]
+  coverage get 0..163 [0@0 1-8@2 9-107@- 108-110@112 111-113@- 114-137@142 138-143@- 144-146@148 147-149@- 150-152@154 153-156@- 157-160@171 161-162@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 2 offset 238 len 1694 get_subtable 1694
+  format 3
+  coverage format 2 population 417 cost 5 min 0..124 min_bytes 124
+  coverage iter 417 [0@0 1@- 104-106@196 107-109@- 110-112@114 113-136@- 2-15@- 16-20@108 1-15@- 16-90@108 1@- 1-15@- 16-64@108 16-106@108 110-112@114 138-143@145 147-149@151 153-155@158 161-172@- 16-105@108]
+  coverage get 0..174 [0@0 1-15@- 16-106@108 107-109@- 110-112@114 113-137@- 138-143@145 144-146@- 147-149@151 150-152@- 153-155@158 156-173@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 3 offset 216 len 1716 get_subtable 1716
+  format 3
+  coverage error Invalid format '768'
+ subtable 4 offset 190 len 1742 get_subtable 1742
+  format 3
+  coverage format 2 population 380 cost 5 min 0..124 min_bytes 124
+  coverage iter 380 [0@0 1@- 42-70@- 1-140@- 0@0 1@- 104-136@- 2-20@- 1-90@- 1@- 1-64@-]
+  coverage get 0..142 [0@0 1-141@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 5 offset 162 len 1770 get_subtable 1770
+  format 3
+  coverage format 2 population 5274 cost 7 min 0..748 min_bytes 748
+  coverage iter 5274 [0@0 1@9 143-145@298 2-3@- 4-20@5 1@9 2-3@- 4-20@5 21-28@- 29-166@184 1@9 3@- 70-183@225 184@- 185-186@188 187-188@- 189-190@191 191-846@- 0@0 1@9 2-3@- 4-15@5 2-3@- 4-20@5 1@9 2-3@- 4-20@5 21-28@- 29-118@184 1@9 2@- 20@21 21-28@- 29-183@184 184@- 185-186@188 187-188@- 189-190@191 191-796@- 0@0 1@9 2-3@- 4-15@5 1@9 2-3@- 4-20@5 21-28@- 29-183@184 184@- 185-186@188 187-188@- 189-190@191 191-382@- 1@9 2-3@- 4-20@5 21-28@- 29-183@184 184@- 185-186@188 187-188@- 189-190@191 191-770@- 0@0 1@9 2-3@- 4-15@5 0@0 1@9 2-3@- 4-20@5 21-28@- 29-38@184 106-108@261 112-114@267 143-145@298 149-151@304 155-158@310 105-107@260 111-113@266 141-144@296 148-150@303 154-157@309 1@9 2-3@- 4-8@5 1@9 2-3@- 4@5 2-3@- 4-20@5 21-28@- 29-150@184 1@9 2-3@- 4-20@5 21-28@- 29-105@184 0@0 1@9 0@0 1@9 2@- 105-114@260 137-138@292 141-158@296 160-161@315 171-172@326 0@0 1@9 2@- 0@0 1@9 2@- 1@9 2-3@- 4@5 0@0 1@9 2@- 2-3@- 4@5 7-20@8 21-28@- 29-49@184 1@9 2-3@- 4-20@5 21-28@- 29-60@184 1@9 2-3@- 4-20@5 21-28@- 29-73@184 1@9 2-3@- 4-20@5 21-28@- 29-141@184 2-3@- 4-20@5 21-28@- 29-144@184 2-3@- 4-20@5 21-28@- 29-183@184 184@- 185-186@188 187-188@- 189-190@191 191-220@- 4-20@5 21-28@- 29-183@184 184@- 185-186@188 187-188@- 189-190@191 191-221@- 115-117@270 1@9 2-3@- 4-8@5 1@9 2-3@- 4-20@5 21-24@- 0@0 1@9 2@- 1@9 2-3@- 4-20@5 21-28@- 29-183@184 184@- 185-186@188 187-188@- 189-190@191 191-194@- 1@9 2-3@- 4-20@5 21-28@- 29-59@184 0@0 1@9 2@- 1@9 2-3@- 4-20@5 21-28@- 29-52@184 186@189 187-188@- 189-190@191 191-192@- 210-218@- 1@9 1@9 2-3@- 4-20@5 21-28@- 29-122@184 0@0 1@9 2@- 29-183@184 185-186@188 189-190@191 192-194@- 196-198@- 200-202@- 206-207@- 209-212@- 214-216@- 223-229@- 2-3@- 4-6@5 1@9 2-3@- 4-20@5 21-28@- 29-183@184 184@- 185-186@188 187-188@- 189-190@191 191-220@- 0@0 1@9]
+  coverage get 0..848 [0@0 1@9 2-3@- 4-20@5 21-28@- 29-183@184 184@- 185-186@188 187-188@- 189-190@191 191-847@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 6 offset 142 len 1790 get_subtable 1790
+  format 3
+  coverage format 2 population 2704 cost 7 min 0..700 min_bytes 700
+  coverage iter 2704 [0@0 1@- 0@0 1-15@- 2-143@- 0@0 1@- 42-70@- 1-140@- 0@0 1@- 104-136@- 2-20@- 1-90@- 1@- 1-64@- 16-106@- 110-112@- 138-143@- 147-149@- 153-155@- 161-172@- 16-105@- 109-111@- 137-141@- 146-148@- 152-154@- 160-171@- 0@0 1@- 1-18@- 1@- 20-183@- 184-185@186 186-187@- 188-189@190 190@- 191-192@194 193-194@- 195-196@198 197-198@- 199-200@202 201-203@- 204-206@207 207@- 208-209@212 210-630@- 0@0 1-2@- 5-105@- 0@0 1-137@- 10-141@- 12-160@- 30-171@- 1-8@- 2-24@- 0@0 1-2@- 0@0 1-2@- 115@- 117@- 119@- 202@- 2-7@- 4-115@- 119-183@- 184-185@186 186-187@- 188-189@190 190@- 191-192@194 193-194@- 195-196@198 197-198@- 199-200@202 201-202@- 0@0 1@- 1-18@- 1@- 1@- 0@0 1@- 1-18@- 0@0 1-2@- 6-183@- 184-185@186 186@- 200@203 201-203@- 204-206@207 207@- 208-209@212 210@- 1-18@- 1-8@- 0@0 1-82@- 1-29@- 184-185@186 188-189@190 191-192@194 195-196@198 199-200@202 204-206@207 208-209@212]
+  coverage get 0..632 [0@0 1-183@- 184-185@186 186-187@- 188-189@190 190@- 191-192@194 193-194@- 195-196@198 197-198@- 199-200@202 201-203@- 204-206@207 207@- 208-209@212 210-631@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 7 offset 120 len 1812 get_subtable 1812
+  format 3
+  coverage error Invalid format '768'
+ subtable 8 offset 76 len 1856 get_subtable 1856
+  format 3
+  coverage error Invalid format '768'
+ subtable 9 offset 52 len 1880 get_subtable 1880
+  format 3
+  coverage error Invalid format '768'
+ subtable 10 offset 28 len 1904 get_subtable 1904
+  format 3
+  coverage error Invalid format '768'
+lookup 17 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 1958 get_subtable 1958
+  format 2
+  coverage format 1 population 4 cost 3 min 0..12 min_bytes 12
+  coverage iter 4 [123@0 127@1 141@2 144@3]
+  coverage get 0..146 [0-122@- 123@0 124-126@- 127@1 128-140@- 141@2 142-143@- 144@3 145@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 18 type 6 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 3 offsets 3 min 0..12
+ subtable 0 offset 76 len 1998 get_subtable 1998
+  format 3
+  coverage error Invalid format '768'
+ subtable 1 offset 38 len 2036 get_subtable 2036
+  format 3
+  coverage error Invalid format '768'
+ subtable 2 offset 12 len 2062 get_subtable 2062
+  format 3
+  coverage error Invalid format '768'
+lookup 19 type 6 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 2098 get_subtable 2098
+  format 3
+  coverage error An offset was unexpectedly null
+lookup 20 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 2132 get_subtable 2132
+  format 2
+  coverage format 1 population 4 cost 3 min 0..12 min_bytes 12
+  coverage iter 4 [122@0 126@1 134-135@2]
+  coverage get 0..137 [0-121@- 122@0 123-125@- 126@1 127-133@- 134-135@2 136@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 21 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 2158 get_subtable 2158
+  format 2
+  coverage format 1 population 2 cost 2 min 0..8 min_bytes 8
+  coverage iter 2 [123@0 127@1]
+  coverage get 0..129 [0-122@- 123@0 124-126@- 127@1 128@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 22 type 6 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 2332 get_subtable 2332
+  format 2
+  coverage format 1 population 2 cost 2 min 0..8 min_bytes 8
+  coverage iter 2 [123@0 127@1]
+  coverage get 0..129 [0-122@- 123@0 124-126@- 127@1 128@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+  backtrack_class_def format 2 population 90 cost 4 min 0..94 min_bytes 94
+  backtrack_class_def iter 90 [49-63=1 65-70=1 73-84=1 86-89=1 91-94=1 99-103=1 183-196=2 198-200=2 202=2 204=2 206-214=2 216=2 218-219=2 222-229=2 231-235=2]
+  backtrack_class_def get 0..237 [0-48=0 49-63=1 64=0 65-70=1 71-72=0 73-84=1 85=0 86-89=1 90=0 91-94=1 95-98=0 99-103=1 104-182=0 183-196=2 197=0 198-200=2 201=0 202=2 203=0 204=2 205=0 206-214=2 215=0 216=2 217=0 218-219=2 220-221=0 222-229=2 230=0 231-235=2 236=0]
+  backtrack_class_def probes 65535:0 65536:0 65537:0 16777215:0 16777216:0 4294967295:0
+  input_class_def format 1 population 5 cost 1 min 0..16 min_bytes 16
+  input_class_def iter 5 [123=1 124-126=0 127=1]
+  input_class_def get 0..129 [0-122=0 123=1 124-126=0 127=1 128=0]
+  input_class_def probes 65535:0 65536:0 65537:0 16777215:0 16777216:0 4294967295:0
+  lookahead_class_def format 2 population 0 cost 0 min 0..4 min_bytes 4
+  lookahead_class_def iter 0 []
+  lookahead_class_def get 0..2 [0-1=0]
+  lookahead_class_def probes 65535:0 65536:0 65537:0 16777215:0 16777216:0 4294967295:0
+lookup 23 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 2352 get_subtable 2352
+  format 1
+  coverage format 1 population 1 cost 1 min 0..6 min_bytes 6
+  coverage iter 1 [127@0]
+  coverage get 0..129 [0-126@- 127@0 128@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 24 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 2406 get_subtable 2406
+  format 2
+  coverage format 1 population 9 cost 4 min 0..22 min_bytes 22
+  coverage iter 9 [123@0 127@1 186@2 192@3 200@4 210@5 218@6 225@7 227@8]
+  coverage get 0..229 [0-122@- 123@0 124-126@- 127@1 128-185@- 186@2 187-191@- 192@3 193-199@- 200@4 201-209@- 210@5 211-217@- 218@6 219-224@- 225@7 226@- 227@8 228@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 25 type 6 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 4 offsets 4 min 0..14
+ subtable 0 offset 108 len 2490 get_subtable 2490
+  format 3
+  coverage error Invalid format '768'
+ subtable 1 offset 68 len 2530 get_subtable 2530
+  format 3
+  coverage error Invalid format '768'
+ subtable 2 offset 50 len 2548 get_subtable 2548
+  format 3
+  coverage error Invalid format '768'
+ subtable 3 offset 14 len 2584 get_subtable 2584
+  format 3
+  coverage error Invalid format '768'
+lookup 26 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 2406 get_subtable 2406
+  format 2
+  coverage format 1 population 9 cost 4 min 0..22 min_bytes 22
+  coverage iter 9 [123@0 127@1 186@2 192@3 200@4 210@5 218@6 225@7 227@8]
+  coverage get 0..229 [0-122@- 123@0 124-126@- 127@1 128-185@- 186@2 187-191@- 192@3 193-199@- 200@4 201-209@- 210@5 211-217@- 218@6 219-224@- 225@7 226@- 227@8 228@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 27 type 6 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 2616 get_subtable 2616
+  format 3
+  coverage error Invalid format '768'
+lookup 28 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 2642 get_subtable 2642
+  format 2
+  coverage format 1 population 2 cost 2 min 0..8 min_bytes 8
+  coverage iter 2 [70@0 127@1]
+  coverage get 0..129 [0-69@- 70@0 71-126@- 127@1 128@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 29 type 6 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 2668 get_subtable 2668
+  format 3
+  coverage error Invalid format '768'
+lookup 30 type 6 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 5 offsets 5 min 0..16
+ subtable 0 offset 112 len 2702 get_subtable 2702
+  format 3
+  coverage error An offset was unexpectedly null
+ subtable 1 offset 80 len 2734 get_subtable 2734
+  format 3
+  coverage error An offset was unexpectedly null
+ subtable 2 offset 60 len 2754 get_subtable 2754
+  format 3
+  coverage error An offset was unexpectedly null
+ subtable 3 offset 38 len 2776 get_subtable 2776
+  format 3
+  coverage error An offset was unexpectedly null
+ subtable 4 offset 16 len 2798 get_subtable 2798
+  format 3
+  coverage error An offset was unexpectedly null
+lookup 31 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 2820 get_subtable 2820
+  format 1
+  coverage format 1 population 1 cost 1 min 0..6 min_bytes 6
+  coverage iter 1 [70@0]
+  coverage get 0..72 [0-69@- 70@0 71@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 32 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 2834 get_subtable 2834
+  format 1
+  coverage format 1 population 1 cost 1 min 0..6 min_bytes 6
+  coverage iter 1 [70@0]
+  coverage get 0..72 [0-69@- 70@0 71@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 33 type 6 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 4 offsets 4 min 0..14
+ subtable 0 offset 86 len 2872 get_subtable 2872
+  format 3
+  coverage error An offset was unexpectedly null
+ subtable 1 offset 54 len 2904 get_subtable 2904
+  format 3
+  coverage error An offset was unexpectedly null
+ subtable 2 offset 34 len 2924 get_subtable 2924
+  format 3
+  coverage error An offset was unexpectedly null
+ subtable 3 offset 14 len 2944 get_subtable 2944
+  format 3
+  coverage error An offset was unexpectedly null
+lookup 34 type 4 flag 0x0008 rtl false ib false il false im true mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 4036 get_subtable 4036
+  format 1
+  coverage format 2 population 51 cost 4 min 0..52 min_bytes 52
+  coverage iter 51 [49-69@0 71-86@21 186-187@37 192-193@39 200-201@41 210-211@43 218-219@45 225-228@47]
+  coverage get 0..230 [0-48@- 49-69@0 70@- 71-86@21 87-185@- 186-187@37 188-191@- 192-193@39 194-199@- 200-201@41 202-209@- 210-211@43 212-217@- 218-219@45 220-224@- 225-228@47 229@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 35 type 4 flag 0x0008 rtl false ib false il false im true mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 4036 get_subtable 4036
+  format 1
+  coverage format 2 population 51 cost 4 min 0..52 min_bytes 52
+  coverage iter 51 [49-69@0 71-86@21 186-187@37 192-193@39 200-201@41 210-211@43 218-219@45 225-228@47]
+  coverage get 0..230 [0-48@- 49-69@0 70@- 71-86@21 87-185@- 186-187@37 188-191@- 192-193@39 194-199@- 200-201@41 202-209@- 210-211@43 212-217@- 218-219@45 220-224@- 225-228@47 229@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 36 type 6 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 2 offsets 2 min 0..10
+ subtable 0 offset 40 len 4086 get_subtable 4086
+  format 3
+  coverage error An offset was unexpectedly null
+ subtable 1 offset 10 len 4116 get_subtable 4116
+  format 3
+  coverage error An offset was unexpectedly null
+lookup 37 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 4132 get_subtable 4132
+  format 1
+  coverage format 1 population 2 cost 2 min 0..8 min_bytes 8
+  coverage iter 2 [548@0 557@1]
+  coverage get 0..559 [0-547@- 548@0 549-556@- 557@1 558@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 38 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 4132 get_subtable 4132
+  format 1
+  coverage format 1 population 2 cost 2 min 0..8 min_bytes 8
+  coverage iter 2 [548@0 557@1]
+  coverage get 0..559 [0-547@- 548@0 549-556@- 557@1 558@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 39 type 4 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 4262 get_subtable 4262
+  format 1
+  coverage format 1 population 8 cost 4 min 0..20 min_bytes 20
+  coverage iter 8 [396@0 418@1 434@2 484@3 510@4 532@5 548@6 599@7]
+  coverage get 0..601 [0-395@- 396@0 397-417@- 418@1 419-433@- 434@2 435-483@- 484@3 485-509@- 510@4 511-531@- 532@5 533-547@- 548@6 549-598@- 599@7 600@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 40 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 4284 get_subtable 4284
+  format 1
+  coverage format 1 population 2 cost 2 min 0..8 min_bytes 8
+  coverage iter 2 [478@0 593@1]
+  coverage get 0..595 [0-477@- 478@0 479-592@- 593@1 594@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 41 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 4284 get_subtable 4284
+  format 1
+  coverage format 1 population 2 cost 2 min 0..8 min_bytes 8
+  coverage iter 2 [478@0 593@1]
+  coverage get 0..595 [0-477@- 478@0 479-592@- 593@1 594@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 42 type 6 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 2 offsets 2 min 0..10
+ subtable 0 offset 36 len 4328 get_subtable 4328
+  format 3
+  coverage error Invalid format '768'
+ subtable 1 offset 10 len 4354 get_subtable 4354
+  format 3
+  coverage error Invalid format '768'
+lookup 43 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 4390 get_subtable 4390
+  format 2
+  coverage format 1 population 4 cost 3 min 0..12 min_bytes 12
+  coverage iter 4 [396@0 458@1 510@2 573@3]
+  coverage get 0..575 [0-395@- 396@0 397-457@- 458@1 459-509@- 510@2 511-572@- 573@3 574@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+GPOS len 10442 version 0x00010000
+scripts count 3 records 3 min 0..20
+script 0 DFLT offset 72 index_for_tag Some(0)
+ get DFLT
+ default_lang_sys_offset 4 lang_sys_count 0 records 0
+ default required 65535 count 2 indices [2 4]
+ default feature_index_for_tag abvm:None blwm:None dist:Some(2) kern:Some(4) mark:None zzzz:None
+ lang_sys get 0 error An offset was out of bounds
+script 1 khmr offset 54 index_for_tag Some(1)
+ get khmr
+ default_lang_sys_offset 4 lang_sys_count 0 records 0
+ default required 65535 count 4 indices [0 1 3 5]
+ default feature_index_for_tag abvm:Some(0) blwm:Some(1) dist:Some(3) kern:None mark:Some(5) zzzz:None
+ lang_sys get 0 error An offset was out of bounds
+script 2 latn offset 20 index_for_tag Some(2)
+ get latn
+ default_lang_sys_offset 26 lang_sys_count 2 records 2
+ default required 65535 count 1 indices [4]
+ default feature_index_for_tag abvm:None blwm:None dist:None kern:Some(4) mark:None zzzz:None
+ lang_sys 0 MOL  offset 16 index_for_tag Some(0)
+  MOL  required 65535 count 2 indices [4 5]
+  MOL  feature_index_for_tag abvm:None blwm:None dist:None kern:Some(4) mark:Some(5) zzzz:None
+ lang_sys 1 ROM  offset 16 index_for_tag Some(1)
+  ROM  required 65535 count 2 indices [4 5]
+  ROM  feature_index_for_tag abvm:None blwm:None dist:None kern:Some(4) mark:Some(5) zzzz:None
+ lang_sys get 2 error An offset was out of bounds
+script get 3 error An offset was out of bounds
+script index_for_tag zzzz None
+select Latn [Tag(latn)] -> latn 2 false
+select Cyrl [Tag(cyrl)] -> DFLT 0 true
+select Grek [Tag(grek)] -> DFLT 0 true
+select Hebr [Tag(hebr)] -> DFLT 0 true
+select Deva [Tag(dev3), Tag(dev2), Tag(deva)] -> DFLT 0 true
+select Beng [Tag(bng3), Tag(bng2), Tag(beng)] -> DFLT 0 true
+select Khmr [Tag(khmr)] -> khmr 1 false
+select Mymr [Tag(mym2), Tag(mymr)] -> DFLT 0 true
+select Hani [Tag(hani)] -> DFLT 0 true
+select Arab [Tag(arab)] -> DFLT 0 true
+select Zmth [Tag(math)] -> DFLT 0 true
+select Hira [Tag(kana)] -> DFLT 0 true
+select [] -> DFLT 0 true
+features count 6 records 6 min 0..38
+feature 0 abvm offset 70
+ params_offset 0 lookup_index_count 10 indices [23 24 25 26 27 28 15 16 17 18]
+ get abvm 10
+feature 1 blwm offset 62
+ params_offset 0 lookup_index_count 2 indices [21 22]
+ get blwm 2
+feature 2 dist offset 56
+ params_offset 0 lookup_index_count 1 indices [29]
+ get dist 1
+feature 3 dist offset 46
+ params_offset 0 lookup_index_count 3 indices [3 4 5]
+ get dist 3
+feature 4 kern offset 56
+ params_offset 0 lookup_index_count 1 indices [29]
+ get kern 1
+feature 5 mark offset 38
+ params_offset 0 lookup_index_count 2 indices [30 31]
+ get mark 2
+feature get 6 error An offset was out of bounds
+lookups count 32 offsets 32
+lookup 0 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 16 get_subtable 16
+  format 1
+  coverage format 1 population 1 cost 1 min 0..6 min_bytes 6
+  coverage iter 1 [132@0]
+  coverage get 0..134 [0-131@- 132@0 133@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 1 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 40 get_subtable 40
+  format 1
+  coverage format 1 population 1 cost 1 min 0..6 min_bytes 6
+  coverage iter 1 [78@0]
+  coverage get 0..80 [0-77@- 78@0 79@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 2 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 62 get_subtable 62
+  format 1
+  coverage format 1 population 1 cost 1 min 0..6 min_bytes 6
+  coverage iter 1 [102@0]
+  coverage get 0..104 [0-101@- 102@0 103@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 3 type 8 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 94 get_subtable 94
+  format 3
+  coverage error Invalid format '768'
+lookup 4 type 8 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 2 offsets 2 min 0..10
+ subtable 0 offset 36 len 134 get_subtable 134
+  format 3
+  coverage error Invalid format '768'
+ subtable 1 offset 10 len 160 get_subtable 160
+  format 3
+  coverage format 2 population 65586 cost 5 min 0..124 min_bytes 124
+  coverage iter 65586 [0-1@5 0-1@5 3@7 0-1@5 0-1@5 110-112@- 155-156@- 0-1@5 1@6 2-10@6 11-18@- 1@6 4-10@8 11-65440@- 1@6 2-10@6 11-102@- 0-1@5 1@6 2-10@6]
+  coverage get 0..65442 [0-1@5 2-10@6 11-65441@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 5 type 8 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 16 offsets 16 min 0..38
+ subtable 0 offset 482 len 210 get_subtable 210
+  format 3
+  coverage error Invalid format '768'
+ subtable 1 offset 460 len 232 get_subtable 232
+  format 3
+  coverage format 2 population 0 cost 7 min 0..556 min_bytes 0
+  coverage iter 0 []
+  coverage get 0..2 [0-1@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 2 offset 432 len 260 get_subtable 260
+  format 3
+  coverage error Invalid format '768'
+ subtable 3 offset 408 len 284 get_subtable 284
+  format 3
+  coverage format 2 population 0 cost 8 min 0..868 min_bytes 0
+  coverage iter 0 []
+  coverage get 0..2 [0-1@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 4 offset 326 len 366 get_subtable 366
+  format 3
+  coverage error Invalid format '768'
+ subtable 5 offset 300 len 392 get_subtable 392
+  format 3
+  coverage format 2 population 0 cost 8 min 0..1516 min_bytes 0
+  coverage iter 0 []
+  coverage get 0..2 [0-1@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 6 offset 278 len 414 get_subtable 414
+  format 3
+  coverage error Invalid format '768'
+ subtable 7 offset 254 len 438 get_subtable 438
+  format 3
+  coverage format 2 population 0 cost 9 min 0..1792 min_bytes 0
+  coverage iter 0 []
+  coverage get 0..2 [0-1@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 8 offset 224 len 468 get_subtable 468
+  format 3
+  coverage format 2 population 0 cost 7 min 0..760 min_bytes 0
+  coverage iter 0 []
+  coverage get 0..2 [0-1@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 9 offset 200 len 492 get_subtable 492
+  format 3
+  coverage error Invalid format '769'
+ subtable 10 offset 164 len 528 get_subtable 528
+  format 3
+  coverage format 2 population 1133 cost 5 min 0..136 min_bytes 136
+  coverage iter 1133 [1-71@2 72-186@- 0@- 1@2 5-71@6 72-106@- 110-112@- 3@4 1-71@2 72-126@- 0@- 1-71@2 72-78@- 2-71@3 72-96@- 1-71@2 72-384@- 72-224@- 0@- 1@2]
+  coverage get 0..386 [0@- 1-71@2 72-385@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 11 offset 140 len 552 get_subtable 552
+  format 3
+  coverage error Invalid format '769'
+ subtable 12 offset 106 len 586 get_subtable 586
+  format 3
+  coverage error Invalid format '768'
+ subtable 13 offset 84 len 608 get_subtable 608
+  format 3
+  coverage format 2 population 0 cost 9 min 0..2812 min_bytes 0
+  coverage iter 0 []
+  coverage get 0..2 [0-1@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 14 offset 62 len 630 get_subtable 630
+  format 3
+  coverage format 2 population 0 cost 9 min 0..1732 min_bytes 0
+  coverage iter 0 []
+  coverage get 0..2 [0-1@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 15 offset 38 len 654 get_subtable 654
+  format 3
+  coverage error Invalid format '770'
+lookup 6 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 706 get_subtable 706
+  format 1
+  coverage format 1 population 1 cost 1 min 0..6 min_bytes 6
+  coverage iter 1 [156@0]
+  coverage get 0..158 [0-155@- 156@0 157@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 7 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 722 get_subtable 722
+  format 1
+  coverage format 1 population 1 cost 1 min 0..6 min_bytes 6
+  coverage iter 1 [156@0]
+  coverage get 0..158 [0-155@- 156@0 157@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 8 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 738 get_subtable 738
+  format 1
+  coverage format 1 population 1 cost 1 min 0..6 min_bytes 6
+  coverage iter 1 [156@0]
+  coverage get 0..158 [0-155@- 156@0 157@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 9 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 754 get_subtable 754
+  format 1
+  coverage format 1 population 1 cost 1 min 0..6 min_bytes 6
+  coverage iter 1 [156@0]
+  coverage get 0..158 [0-155@- 156@0 157@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 10 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 770 get_subtable 770
+  format 1
+  coverage format 1 population 1 cost 1 min 0..6 min_bytes 6
+  coverage iter 1 [156@0]
+  coverage get 0..158 [0-155@- 156@0 157@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 11 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 786 get_subtable 786
+  format 1
+  coverage format 1 population 1 cost 1 min 0..6 min_bytes 6
+  coverage iter 1 [156@0]
+  coverage get 0..158 [0-155@- 156@0 157@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 12 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 816 get_subtable 816
+  format 1
+  coverage format 1 population 5 cost 3 min 0..14 min_bytes 14
+  coverage iter 5 [105@0 109@1 111@2 113@3 152@4]
+  coverage get 0..154 [0-104@- 105@0 106-108@- 109@1 110@- 111@2 112@- 113@3 114-151@- 152@4 153@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 13 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 842 get_subtable 842
+  format 1
+  coverage format 1 population 3 cost 2 min 0..10 min_bytes 10
+  coverage iter 3 [115@0 117@1 119@2]
+  coverage get 0..121 [0-114@- 115@0 116@- 117@1 118@- 119@2 120@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 14 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 864 get_subtable 864
+  format 1
+  coverage format 1 population 1 cost 1 min 0..6 min_bytes 6
+  coverage iter 1 [143@0]
+  coverage get 0..145 [0-142@- 143@0 144@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 15 type 8 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 36 offsets 36 min 0..78
+ subtable 0 offset 970 len 1010 get_subtable 1010
+  format 3
+  coverage format 2 population 68975 cost 7 min 0..484 min_bytes 484
+  coverage iter 68975 [1@71 2-22@- 0-1@70 2-6@- 1@71 2-139@- 8-49@- 0-1@70 2-65@- 14-73@- 20-79@- 25-81@- 26-86@- 29-91@- 30-94@- 183-184@- 188-189@- 191-194@- 196-198@- 202-204@- 207-208@- 212-213@- 216-220@- 223-229@- 1@71 2-65516@- 1@71 2-143@- 0-1@70 1@71 2-8@- 115-117@- 2-266@- 5-105@- 111-113@- 1@71 2-428@- 0-1@70 1@71 2-72@- 1@71 2-8@- 1@71 2-491@- 0-1@70 1@71 2-24@- 1@71 2-8@- 1@71 1@71 2-624@- 1@71 2-3@- 1@71 2-42@- 0-1@70 1@71 2-28@- 1@71 2@- 1@71 2-522@- 1@71 2-3@-]
+  coverage get 0..65518 [0-1@70 2-65517@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 1 offset 950 len 1030 get_subtable 1030
+  format 3
+  coverage error Invalid format '768'
+ subtable 2 offset 928 len 1052 get_subtable 1052
+  format 3
+  coverage format 2 population 0 cost 10 min 0..4888 min_bytes 0
+  coverage iter 0 []
+  coverage get 0..2 [0-1@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 3 offset 908 len 1072 get_subtable 1072
+  format 3
+  coverage error Invalid format '768'
+ subtable 4 offset 880 len 1100 get_subtable 1100
+  format 3
+  coverage format 2 population 857 cost 5 min 0..136 min_bytes 136
+  coverage iter 857 [1-7@2 8-13@78 14-73@77 74-112@- 0@- 1-6@2 1-7@2 8-13@78 14-73@77 74-141@- 1-7@2 8-13@78 14-73@77 74-90@- 1-7@2 8-13@78 14-64@77 0@- 1-6@2 1-7@2 8-13@78 14-73@77 74-100@- 1-7@2 8-13@78 14-22@77 0@- 1-6@2 1-7@2 8-13@78 14-73@77 74-139@- 8-13@78 14-49@77 0@- 1-7@2 8-13@78 14-65@77 14-73@77]
+  coverage get 0..143 [0@- 1-7@2 8-13@78 14-73@77 74-142@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 5 offset 856 len 1124 get_subtable 1124
+  format 3
+  coverage error Invalid format '769'
+ subtable 6 offset 828 len 1152 get_subtable 1152
+  format 3
+  coverage format 2 population 0 cost 8 min 0..1336 min_bytes 0
+  coverage iter 0 []
+  coverage get 0..2 [0-1@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 7 offset 808 len 1172 get_subtable 1172
+  format 3
+  coverage error Invalid format '768'
+ subtable 8 offset 786 len 1194 get_subtable 1194
+  format 3
+  coverage format 2 population 0 cost 10 min 0..5740 min_bytes 0
+  coverage iter 0 []
+  coverage get 0..2 [0-1@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 9 offset 766 len 1214 get_subtable 1214
+  format 3
+  coverage error Invalid format '768'
+ subtable 10 offset 744 len 1236 get_subtable 1236
+  format 3
+  coverage format 2 population 8468 cost 8 min 0..952 min_bytes 952
+  coverage iter 8468 [1@4 2-71@3 72-183@- 184-185@188 186-188@- 189-190@191 191-193@- 194-196@198 197-198@- 199-202@204 203-205@- 206-207@208 208@- 209-212@213 213@- 214-216@222 217-222@- 223-224@229 225-230@- 231-233@3 234-248@- 0-1@3 2-7@3 1@4 2-71@3 72-84@- 1@4 2-71@3 72-183@- 184-185@188 186-188@- 189-190@191 191-193@- 194-196@198 197-198@- 199-202@204 203-205@- 206@208 0-1@3 2-7@3 1@4 2-71@3 72-183@- 184-185@188 186-188@- 189-190@191 191-193@- 194-196@198 197-198@- 199-202@204 203-205@- 206-207@208 208@- 209-212@213 213@- 214-216@222 217-222@- 223-224@229 225-230@- 231-233@3 234-242@- 1@4 2-71@3 72-164@- 0-1@3 2-7@3 1@4 2-64@3 3-71@4 72-183@- 184-185@188 186-188@- 189-190@191 191-193@- 194-196@198 197-198@- 199-202@204 203-205@- 206-207@208 208@- 209-212@213 213@- 214-216@222 217-222@- 223-224@229 225-230@- 231-233@3 234-290@- 1@4 2-71@3 72-136@- 0-1@3 2-6@3 2-22@3 1@4 2-71@3 72-183@- 184-185@188 186-188@- 189-190@191 191-193@- 194-196@198 197-198@- 199-202@204 203-205@- 206-207@208 208@- 209-212@213 213@- 214-216@222 217-222@- 223-224@229 225-230@- 231-233@3 234-402@- 1@4 2-71@3 72-84@- 0-1@3 2-6@3 2-71@3 72-183@- 184-185@188 186-188@- 189-190@191 191-193@- 194-196@198 197-198@- 199-202@204 203-205@- 206-207@208 208@- 209-212@213 213@- 214-216@222 217-222@- 223-224@229 225-230@- 231-233@3 234-814@- 1@4 2-71@3 72-183@- 184-185@188 186-188@- 189-190@191 191-193@- 194-196@198 197-198@- 199-202@204 203-205@- 206-207@208 208@- 209-212@213 213@- 214-216@222 217-222@- 223-224@229 225-230@- 231-233@3 234-354@- 1@4 2-42@3 0-1@3 2-6@3 2-71@3 72-80@- 1@4 2-71@3 72-183@- 184-185@188 186-188@- 189-190@191 191-193@- 194-196@198 197-198@- 199-202@204 203-205@- 206-207@208 208@- 209-212@213 213@- 214-216@222 217-222@- 223-224@229 225-230@- 231-233@3 234-312@- 49-62@50 65-70@66 73-77@- 79@- 81-83@- 86@- 91@- 94-95@- 1@4 2-27@3 184-185@188 189-190@191 194-195@198 198@- 199@204 204-205@- 206@208 208@- 209@213 213@- 214@222 220-222@- 229-230@- 231@3 0-1@3 1@4 2-8@3 1@4 2-8@3 1@4 2-3@3 117-119@- 0-1@3 1@4 2-8@3 105-109@- 113-152@- 0-1@3 1@4 2-71@3 72-88@- 1@4 2-8@3 1@4 2-71@3 72-183@- 184-185@188 186-188@- 189-190@191 191-193@- 194-196@198 197-198@- 199-202@204 203-205@- 206-207@208 208@- 209-212@213 213@- 214-216@222 217-222@- 223-224@229 225-230@- 231-233@3 234-352@- 0-1@3 1@4 2-40@3 1@4 2-8@3 1@4 2-71@3 72-183@- 184-185@188 186-188@- 189-190@191 191-193@- 194-196@198 197-198@- 199-202@204 203-205@- 206-207@208 208@- 209-212@213 213@- 214-216@222 217-222@- 223-224@229 225-230@- 231-233@3 234-497@- 1@4 2-71@3 72-156@- 0-1@3 2-16@3 3@4 1@4 2-64@3 0-1@3 2-71@3 72-183@- 184-185@188 186-188@- 189-190@191 191-193@- 194-196@198 197-198@- 199-202@204 203-205@- 206-207@208 208@- 209-212@213 213@- 214-216@222 217-222@- 223-224@229 225-230@- 231-233@3 234-468@- 1@4 2-71@3 72-183@- 184-185@188 186-188@- 189-190@191 191-193@- 194-196@198 197-198@- 199-202@204 203-205@- 206-207@208 208@- 209-212@213 213@- 214-216@222 217-222@- 223-224@229 225-230@- 231-233@3 234-578@- 1@4 2-3@3 1@4 2-20@3 0-1@3 2-71@3 72-117@- 1@4 3@4 46-71@47 72-183@- 184-185@188 186-188@- 189-190@191 191-193@- 194-196@198 197-198@- 199-202@204 203-205@- 206-207@208 208@- 209-210@213 1@4 2-71@3 72-183@- 184-185@188 186@- 0-1@3 5-71@6 72-106@- 110-112@- 3@4 1@4 2-71@3 72-126@- 0-1@3 2-71@3 72-78@- 2-71@3 72-96@- 1@4 2-71@3 72-183@- 184-185@188 186-188@- 189-190@191 191-193@- 194-196@198 197-198@- 199-202@204 203-205@- 206-207@208 208@- 209-212@213 213@- 214-216@222 217-222@- 223-224@229 225-230@- 231-233@3 234-384@- 72-183@- 184-185@188 186-188@- 189-190@191 191-193@- 194-196@198 197-198@- 199-202@204 203-205@- 206-207@208 208@- 209-212@213 213@- 214-216@222 217-222@- 223-224@229 0-1@3 2-71@3 72-183@- 184-185@188 186-188@- 189-190@191 191-193@- 194-196@198 197-198@- 199-202@204 203-205@- 206-207@208 208@- 209-212@213 213@- 214-216@222 217-222@- 223-224@229 225-230@- 231-233@3 234-252@- 1@4 2-71@3 72-183@- 184-185@188 186-188@- 189-190@191 191-193@- 194-196@198 197-198@- 199-202@204 203-205@- 206-207@208 208@- 209-212@213 213@- 214-216@222 217-222@- 223-224@229 225-230@- 231-233@3 234-362@- 1@4 2-71@3 72-183@- 184-185@188 186-188@- 189-190@191 191-193@- 194-196@198 197-198@- 199-202@204 203-205@- 206-207@208 208@- 209-212@213 213@- 214-216@222 217-222@- 223-224@229 225-230@- 231-233@3 234-336@- 1@4 2-27@3 184-185@188 189-190@191 194-196@198 199-202@204 206-207@208 209-212@213 214-216@222 223-224@229 231-233@3]
+  coverage get 0..816 [0-1@3 2-71@3 72-183@- 184-185@188 186-188@- 189-190@191 191-193@- 194-196@198 197-198@- 199-202@204 203-205@- 206-207@208 208@- 209-212@213 213@- 214-216@222 217-222@- 223-224@229 225-230@- 231-233@3 234-815@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 11 offset 720 len 1260 get_subtable 1260
+  format 3
+  coverage error Invalid format '769'
+ subtable 12 offset 688 len 1292 get_subtable 1292
+  format 3
+  coverage format 2 population 0 cost 9 min 0..2176 min_bytes 0
+  coverage iter 0 []
+  coverage get 0..2 [0-1@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 13 offset 668 len 1312 get_subtable 1312
+  format 3
+  coverage error Invalid format '768'
+ subtable 14 offset 646 len 1334 get_subtable 1334
+  format 3
+  coverage format 2 population 0 cost 11 min 0..6580 min_bytes 0
+  coverage iter 0 []
+  coverage get 0..2 [0-1@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 15 offset 626 len 1354 get_subtable 1354
+  format 3
+  coverage error Invalid format '768'
+ subtable 16 offset 604 len 1376 get_subtable 1376
+  format 3
+  coverage format 2 population 0 cost 9 min 0..1792 min_bytes 0
+  coverage iter 0 []
+  coverage get 0..2 [0-1@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 17 offset 580 len 1400 get_subtable 1400
+  format 3
+  coverage error Invalid format '770'
+ subtable 18 offset 558 len 1422 get_subtable 1422
+  format 3
+  coverage format 2 population 0 cost 9 min 0..2956 min_bytes 0
+  coverage iter 0 []
+  coverage get 0..2 [0-1@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 19 offset 538 len 1442 get_subtable 1442
+  format 3
+  coverage error Invalid format '768'
+ subtable 20 offset 516 len 1464 get_subtable 1464
+  format 3
+  coverage format 2 population 0 cost 11 min 0..7360 min_bytes 0
+  coverage iter 0 []
+  coverage get 0..2 [0-1@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 21 offset 496 len 1484 get_subtable 1484
+  format 3
+  coverage error Invalid format '768'
+ subtable 22 offset 474 len 1506 get_subtable 1506
+  format 3
+  coverage format 2 population 0 cost 9 min 0..2572 min_bytes 0
+  coverage iter 0 []
+  coverage get 0..2 [0-1@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 23 offset 450 len 1530 get_subtable 1530
+  format 3
+  coverage error Invalid format '770'
+ subtable 24 offset 422 len 1558 get_subtable 1558
+  format 3
+  coverage format 2 population 0 cost 10 min 0..3772 min_bytes 0
+  coverage iter 0 []
+  coverage get 0..2 [0-1@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 25 offset 402 len 1578 get_subtable 1578
+  format 3
+  coverage error Invalid format '768'
+ subtable 26 offset 380 len 1600 get_subtable 1600
+  format 3
+  coverage format 2 population 0 cost 11 min 0..8176 min_bytes 0
+  coverage iter 0 []
+  coverage get 0..2 [0-1@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 27 offset 360 len 1620 get_subtable 1620
+  format 3
+  coverage error Invalid format '768'
+ subtable 28 offset 338 len 1642 get_subtable 1642
+  format 3
+  coverage format 2 population 0 cost 10 min 0..3388 min_bytes 0
+  coverage iter 0 []
+  coverage get 0..2 [0-1@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 29 offset 314 len 1666 get_subtable 1666
+  format 3
+  coverage error Invalid format '771'
+ subtable 30 offset 186 len 1794 get_subtable 1794
+  format 3
+  coverage format 2 population 0 cost 10 min 0..5188 min_bytes 0
+  coverage iter 0 []
+  coverage get 0..2 [0-1@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 31 offset 166 len 1814 get_subtable 1814
+  format 3
+  coverage error Invalid format '768'
+ subtable 32 offset 144 len 1836 get_subtable 1836
+  format 3
+  coverage format 2 population 0 cost 11 min 0..9592 min_bytes 0
+  coverage iter 0 []
+  coverage get 0..2 [0-1@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 33 offset 124 len 1856 get_subtable 1856
+  format 3
+  coverage error Invalid format '768'
+ subtable 34 offset 102 len 1878 get_subtable 1878
+  format 3
+  coverage format 2 population 0 cost 10 min 0..4804 min_bytes 0
+  coverage iter 0 []
+  coverage get 0..2 [0-1@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 35 offset 78 len 1902 get_subtable 1902
+  format 3
+  coverage error Invalid format '772'
+lookup 16 type 8 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 4 offsets 4 min 0..14
+ subtable 0 offset 170 len 1996 get_subtable 1996
+  format 3
+  coverage error Invalid format '768'
+ subtable 1 offset 128 len 2038 get_subtable 2038
+  format 3
+  coverage format 2 population 0 cost 10 min 0..5764 min_bytes 0
+  coverage iter 0 []
+  coverage get 0..2 [0-1@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 2 offset 102 len 2064 get_subtable 2064
+  format 3
+  coverage format 2 population 1669 cost 5 min 0..124 min_bytes 124
+  coverage iter 1669 [0@0 1@2 0@0 1@2 2-3@339 4-12@- 1@2 2-3@339 4-152@- 2-3@339 4-236@- 0@0 1@2 2-3@339 4-258@- 1@2 2-3@339 4-1008@-]
+  coverage get 0..1010 [0@0 1@2 2-3@339 4-1009@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 3 offset 14 len 2152 get_subtable 2152
+  format 3
+  coverage format 2 population 1538 cost 6 min 0..196 min_bytes 196
+  coverage iter 1538 [0-1@0 105-109@- 183-184@- 188-189@- 191-194@- 196-198@- 202-204@- 207-208@- 212-213@- 216-222@- 229-231@- 2-20@- 1@1 2-46@- 1@1 0-1@0 236-255@0 258-337@- 1@1 2-235@- 236-255@0 256-1298@- 0-1@0 2-36@-]
+  coverage get 0..1300 [0-1@0 2-235@- 236-255@0 256-1299@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 17 type 8 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 2210 get_subtable 2210
+  format 3
+  coverage error An offset was unexpectedly null
+lookup 18 type 8 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 2242 get_subtable 2242
+  format 3
+  coverage error Invalid format '768'
+lookup 19 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 842 get_subtable 842
+  format 1
+  coverage format 1 population 3 cost 2 min 0..10 min_bytes 10
+  coverage iter 3 [115@0 117@1 119@2]
+  coverage get 0..121 [0-114@- 115@0 116@- 117@1 118@- 119@2 120@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 20 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 2282 get_subtable 2282
+  format 2
+  coverage format 1 population 5 cost 3 min 0..14 min_bytes 14
+  coverage iter 5 [115@0 117-120@1]
+  coverage get 0..122 [0-114@- 115@0 116@- 117-120@1 121@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 21 type 8 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 2 offsets 2 min 0..10
+ subtable 0 offset 30 len 2328 get_subtable 2328
+  format 3
+  coverage error Invalid format '768'
+ subtable 1 offset 10 len 2348 get_subtable 2348
+  format 3
+  coverage error An offset was unexpectedly null
+lookup 22 type 8 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 2 offsets 2 min 0..10
+ subtable 0 offset 60 len 2392 get_subtable 2392
+  format 3
+  coverage error Invalid format '768'
+ subtable 1 offset 10 len 2442 get_subtable 2442
+  format 3
+  coverage error Invalid format '769'
+lookup 23 type 4 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 3392 get_subtable 3392
+  format 1
+  coverage format 2 population 43 cost 4 min 0..64 min_bytes 64
+  coverage iter 43 [115-120@0 137@6 183-185@7 188-191@10 194-199@14 202-209@20 212-217@28 222-224@34 229@37 231-235@38]
+  coverage get 0..237 [0-114@- 115-120@0 121-136@- 137@6 138-182@- 183-185@7 186-187@- 188-191@10 192-193@- 194-199@14 200-201@- 202-209@20 210-211@- 212-217@28 218-221@- 222-224@34 225-228@- 229@37 230@- 231-235@38 236@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+  coverage2 format 2 population 49 cost 4 min 0..70 min_bytes 70
+  coverage2 iter 49 [49-87@0 91@39 94@40 104@41 186@42 192@43 210@44 218@45 225@46 227@47 230@48]
+  coverage2 get 0..232 [0-48@- 49-87@0 88-90@- 91@39 92-93@- 94@40 95-103@- 104@41 105-185@- 186@42 187-191@- 192@43 193-209@- 210@44 211-217@- 218@45 219-224@- 225@46 226@- 227@47 228-229@- 230@48 231@-]
+  coverage2 probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 24 type 4 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 4188 get_subtable 4188
+  format 1
+  coverage format 2 population 35 cost 3 min 0..40 min_bytes 40
+  coverage iter 35 [105-114@0 137-138@10 141-158@12 160-161@30 171-172@32 202@34]
+  coverage get 0..204 [0-104@- 105-114@0 115-136@- 137-138@10 139-140@- 141-158@12 159@- 160-161@30 162-170@- 171-172@32 173-201@- 202@34 203@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+  coverage2 format 2 population 63 cost 4 min 0..70 min_bytes 70
+  coverage2 iter 63 [49-86@0 91@38 94-96@39 123-125@42 127-130@45 186-187@49 192-193@51 200-201@53 210-211@55 218-219@57 225-228@59]
+  coverage2 get 0..230 [0-48@- 49-86@0 87-90@- 91@38 92-93@- 94-96@39 97-122@- 123-125@42 126@- 127-130@45 131-185@- 186-187@49 188-191@- 192-193@51 194-199@- 200-201@53 202-209@- 210-211@55 212-217@- 218-219@57 220-224@- 225-228@59 229@-]
+  coverage2 probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 25 type 5 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 6000 get_subtable 6000
+  format 1
+  coverage format 2 population 45 cost 4 min 0..76 min_bytes 76
+  coverage iter 45 [115-120@0 137@6 141@7 143@8 183-185@9 188-191@12 194-199@16 202-209@22 212-217@30 222-224@36 229@39 231-235@40]
+  coverage get 0..237 [0-114@- 115-120@0 121-136@- 137@6 138-140@- 141@7 142@- 143@8 144-182@- 183-185@9 186-187@- 188-191@12 192-193@- 194-199@16 200-201@- 202-209@22 210-211@- 212-217@30 218-221@- 222-224@36 225-228@- 229@39 230@- 231-235@40 236@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+  coverage2 format 2 population 89 cost 4 min 0..94 min_bytes 94
+  coverage2 iter 89 [88@0 236-310@1 312@76 314@77 316@78 318@79 320@80 322@81 324@82 326@83 328@84 330@85 332@86 334@87 336@88]
+  coverage2 get 0..338 [0-87@- 88@0 89-235@- 236-310@1 311@- 312@76 313@- 314@77 315@- 316@78 317@- 318@79 319@- 320@80 321@- 322@81 323@- 324@82 325@- 326@83 327@- 328@84 329@- 330@85 331@- 332@86 333@- 334@87 335@- 336@88 337@-]
+  coverage2 probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 26 type 5 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 6810 get_subtable 6810
+  format 1
+  coverage format 2 population 34 cost 3 min 0..34 min_bytes 34
+  coverage iter 34 [105-114@0 137-138@10 141-158@12 160-161@30 171-172@32]
+  coverage get 0..174 [0-104@- 105-114@0 115-136@- 137-138@10 139-140@- 141-158@12 159@- 160-161@30 162-170@- 171-172@32 173@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+  coverage2 format 2 population 102 cost 2 min 0..22 min_bytes 22
+  coverage2 iter 102 [88@0 236-306@1 308-337@72]
+  coverage2 get 0..339 [0-87@- 88@0 89-235@- 236-306@1 307@- 308-337@72 338@-]
+  coverage2 probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 27 type 6 flag 0x0010 rtl false ib false il false im false mfs true mac None filtering Some(0) subtables 1 offsets 1 min 0..8
+ subtable 0 offset 10 len 7012 get_subtable 7012
+  format 1
+  coverage format 2 population 34 cost 3 min 0..34 min_bytes 34
+  coverage iter 34 [105-114@0 137-138@10 141-158@12 160-161@30 171-172@32]
+  coverage get 0..174 [0-104@- 105-114@0 115-136@- 137-138@10 139-140@- 141-158@12 159@- 160-161@30 162-170@- 171-172@32 173@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+  coverage2 format 2 population 28 cost 2 min 0..16 min_bytes 16
+  coverage2 iter 28 [105-114@0 141-158@10]
+  coverage2 get 0..160 [0-104@- 105-114@0 115-140@- 141-158@10 159@-]
+  coverage2 probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 28 type 6 flag 0x0010 rtl false ib false il false im false mfs true mac None filtering Some(1) subtables 1 offsets 1 min 0..8
+ subtable 0 offset 10 len 7540 get_subtable 7540
+  format 1
+  coverage format 2 population 41 cost 4 min 0..64 min_bytes 64
+  coverage iter 41 [115-120@0 183-185@6 188-191@9 194@13 196-199@14 202-209@18 212-217@26 222-224@32 229@35 231-235@36]
+  coverage get 0..237 [0-114@- 115-120@0 121-182@- 183-185@6 186-187@- 188-191@9 192-193@- 194@13 195@- 196-199@14 200-201@- 202-209@18 210-211@- 212-217@26 218-221@- 222-224@32 225-228@- 229@35 230@- 231-235@36 236@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+  coverage2 format 2 population 33 cost 4 min 0..52 min_bytes 52
+  coverage2 iter 33 [183-185@0 188-191@3 194-199@7 202-209@13 212-217@21 222-224@27 229@30 231-232@31]
+  coverage2 get 0..234 [0-182@- 183-185@0 186-187@- 188-191@3 192-193@- 194-199@7 200-201@- 202-209@13 210-211@- 212-217@21 218-221@- 222-224@27 225-228@- 229@30 230@- 231-232@31 233@-]
+  coverage2 probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 29 type 2 flag 0x0008 rtl false ib false il false im true mfs false mac None filtering None subtables 2 offsets 2 min 0..10
+ subtable 0 offset 1896 len 8230 get_subtable 8230
+  format 1
+  coverage format 2 population 77 cost 5 min 0..124 min_bytes 124
+  coverage iter 77 [9@0 11@1 36@2 386@3 396-398@4 400-408@7 414-427@16 442@30 458-471@31 481-483@45 494-499@48 501-505@54 523@59 530@60 563@61 609-614@62 616-620@68 627-628@73 633@75 637@76]
+  coverage get 0..639 [0-8@- 9@0 10@- 11@1 12-35@- 36@2 37-385@- 386@3 387-395@- 396-398@4 399@- 400-408@7 409-413@- 414-427@16 428-441@- 442@30 443-457@- 458-471@31 472-480@- 481-483@45 484-493@- 494-499@48 500@- 501-505@54 506-522@- 523@59 524-529@- 530@60 531-562@- 563@61 564-608@- 609-614@62 615@- 616-620@68 621-626@- 627-628@73 629-632@- 633@75 634-636@- 637@76 638@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+ subtable 1 offset 10 len 10116 get_subtable 10116
+  format 2
+  coverage format 2 population 147 cost 5 min 0..160 min_bytes 160
+  coverage iter 147 [5@0 10@1 15-17@2 45-48@5 396-398@9 400-406@12 409-417@19 444-450@28 458-466@35 468-470@44 481-512@47 514-522@79 529-530@88 532-541@90 546@100 551-552@101 555@103 563@104 566-568@105 570@108 572-584@109 586-589@122 596-598@126 609-620@129 631-632@141 634-637@143]
+  coverage get 0..639 [0-4@- 5@0 6-9@- 10@1 11-14@- 15-17@2 18-44@- 45-48@5 49-395@- 396-398@9 399@- 400-406@12 407-408@- 409-417@19 418-443@- 444-450@28 451-457@- 458-466@35 467@- 468-470@44 471-480@- 481-512@47 513@- 514-522@79 523-528@- 529-530@88 531@- 532-541@90 542-545@- 546@100 547-550@- 551-552@101 553-554@- 555@103 556-562@- 563@104 564-565@- 566-568@105 569@- 570@108 571@- 572-584@109 585@- 586-589@122 590-595@- 596-598@126 599-608@- 609-620@129 621-630@- 631-632@141 633@- 634-637@143 638@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+  class_def1 format 2 population 123 cost 6 min 0..250 min_bytes 250
+  class_def1 iter 123 [5=7 10=7 15=12 16=16 17=12 45-48=7 396-398=4 400-406=4 409-413=8 414-417=2 444-445=14 446-450=9 458-466=2 468-469=19 470=2 481-483=15 484-493=5 494-499=6 500=14 501-505=10 506-509=11 510-512=1 514-520=1 530=20 541=23 546=1 551-552=17 555=17 563=20 566-568=1 570=1 572=1 586-589=13 596-598=18 609-614=3 615=24 616-620=3 631-632=16 634-635=12 636=21 637=22]
+  class_def1 get 0..639 [0-4=0 5=7 6-9=0 10=7 11-14=0 15=12 16=16 17=12 18-44=0 45-48=7 49-395=0 396-398=4 399=0 400-406=4 407-408=0 409-413=8 414-417=2 418-443=0 444-445=14 446-450=9 451-457=0 458-466=2 467=0 468-469=19 470=2 471-480=0 481-483=15 484-493=5 494-499=6 500=14 501-505=10 506-509=11 510-512=1 513=0 514-520=1 521-529=0 530=20 531-540=0 541=23 542-545=0 546=1 547-550=0 551-552=17 553-554=0 555=17 556-562=0 563=20 564-565=0 566-568=1 569=0 570=1 571=0 572=1 573-585=0 586-589=13 590-595=0 596-598=18 599-608=0 609-614=3 615=24 616-620=3 621-630=0 631-632=16 633=0 634-635=12 636=21 637=22 638=0]
+  class_def1 probes 65535:0 65536:0 65537:0 16777215:0 16777216:0 4294967295:0
+  class_def2 format 2 population 166 cost 6 min 0..310 min_bytes 310
+  class_def2 iter 166 [5=14 10=14 12=18 15=11 16=19 17=11 38=18 46=14 48=14 387=18 396-398=5 400-406=5 407=22 409-413=2 428-431=2 458-467=2 470=2 481-483=17 484-493=6 494-499=9 501-505=10 506-509=12 510-512=7 514-515=7 516=1 517-521=7 522=8 523-528=1 530-540=1 542-545=13 546=8 559-564=8 566-568=3 570=3 572=3 573-582=1 583=3 584=8 585=1 586-587=3 589=3 590-591=15 593-594=15 599-608=3 609-619=4 621-624=16 631-632=19 634-635=11 636=20 637=21 675=11]
+  class_def2 get 0..677 [0-4=0 5=14 6-9=0 10=14 11=0 12=18 13-14=0 15=11 16=19 17=11 18-37=0 38=18 39-45=0 46=14 47=0 48=14 49-386=0 387=18 388-395=0 396-398=5 399=0 400-406=5 407=22 408=0 409-413=2 414-427=0 428-431=2 432-457=0 458-467=2 468-469=0 470=2 471-480=0 481-483=17 484-493=6 494-499=9 500=0 501-505=10 506-509=12 510-512=7 513=0 514-515=7 516=1 517-521=7 522=8 523-528=1 529=0 530-540=1 541=0 542-545=13 546=8 547-558=0 559-564=8 565=0 566-568=3 569=0 570=3 571=0 572=3 573-582=1 583=3 584=8 585=1 586-587=3 588=0 589=3 590-591=15 592=0 593-594=15 595-598=0 599-608=3 609-619=4 620=0 621-624=16 625-630=0 631-632=19 633=0 634-635=11 636=20 637=21 638-674=0 675=11 676=0]
+  class_def2 probes 65535:0 65536:0 65537:0 16777215:0 16777216:0 4294967295:0
+lookup 30 type 4 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 10148 get_subtable 10148
+  format 1
+  coverage format 2 population 41 cost 4 min 0..64 min_bytes 64
+  coverage iter 41 [115-120@0 183-185@6 188-191@9 194@13 196-199@14 202-209@18 212-217@26 222-224@32 229@35 231-235@36]
+  coverage get 0..237 [0-114@- 115-120@0 121-182@- 183-185@6 186-187@- 188-191@9 192-193@- 194@13 195@- 196-199@14 200-201@- 202-209@18 210-211@- 212-217@26 218-221@- 222-224@32 225-228@- 229@35 230@- 231-235@36 236@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+  coverage2 format 1 population 1 cost 1 min 0..6 min_bytes 6
+  coverage2 iter 1 [384@0]
+  coverage2 get 0..386 [0-383@- 384@0 385@-]
+  coverage2 probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 31 type 4 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 10178 get_subtable 10178
+  format 1
+  coverage format 2 population 34 cost 3 min 0..34 min_bytes 34
+  coverage iter 34 [105-114@0 137-138@10 141-158@12 160-161@30 171-172@32]
+  coverage get 0..174 [0-104@- 105-114@0 115-136@- 137-138@10 139-140@- 141-158@12 159@- 160-161@30 162-170@- 171-172@32 173@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+  coverage2 format 1 population 1 cost 1 min 0..6 min_bytes 6
+  coverage2 iter 1 [384@0]
+  coverage2 get 0..386 [0-383@- 384@0 385@-]
+  coverage2 probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None

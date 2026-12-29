@@ -1,0 +1,89 @@
+variants false [Mercator, Globe]
+variants true [Mercator, Globe, Terrain, GlobeTerrain]
+blend None 0
+blend Multiply 1
+blend Overlay 2
+blend Color 3
+blend Luminosity 4
+blend HardLight 5
+blend Difference 6
+blend Exclusion 7
+blend Darken 8
+blend Lighten 9
+blend SoftLight 10
+blend ColorDodge 11
+blend ColorBurn 12
+blend Hue 13
+blend Saturation 14
+program ClippingMaskProgram
+reads PerDraw None false
+attribute pos Short2 All
+properties 0
+defines []
+msl vertexMain fragmentMain true 499 46b3618da1401698
+program GlobeDepthShader
+reads PerDraw None false
+attribute pos Short2 All
+properties 0
+defines []
+msl vertexMain fragmentMain true 377 89166c53e69568a4
+program SkyShader
+reads None None false
+attribute pos Short2 All
+uniform sky Block(BlockBinding(5)) Both All SkyPropsUBO 160
+member sky_color Vec4 0
+member horizon_color Vec4 16
+member horizon Vec2 32
+member horizon_normal Vec2 40
+member viewport_size Vec2 48
+member sky_horizon_blend Float 56
+member sky_blend Float 60
+member inv_view_projection Mat4 64
+member globe_center Vec4 128
+member pixels_per_radian Float 144
+member pixel_ratio Float 148
+member atmosphere_blend Float 152
+member pad0 Float 156
+properties 0
+defines []
+msl vertexMain fragmentMain true 2543 e095b4731d679a5d
+program AtmosphereShader
+reads None None false
+attribute pos Short2 All
+uniform atmosphere Block(BlockBinding(5)) Both All AtmospherePropsUBO 96
+member inv_view_projection Mat4 0
+member camera_position Vec4 64
+member sun_position Vec4 80
+properties 0
+defines []
+msl vertexMain fragmentMain true 4894 3272b7f63965b067
+program LayerCompositeShader
+reads None None false
+attribute pos Short2 All
+texture image Texels Fragment All
+texture backdrop Texels Fragment All
+uniform props Block(BlockBinding(5)) Fragment All LayerCompositeUBO 16
+member opacity Float 0
+member blend Int 4
+member pad2 Float 8
+member pad3 Float 12
+properties 0
+defines []
+msl vertexMain fragmentMain true 4233 a07941fdbcf497f1
+program VideoFrameShader
+reads None None false
+attribute pos Short2 All
+texture plane0 Filtered Fragment All
+texture plane1 Filtered Fragment Defined("VIDEO_CHROMA")
+texture plane2 Filtered Fragment Defined("VIDEO_CR")
+uniform props Block(BlockBinding(5)) Fragment All VideoFramePropsUBO 64
+member to_rgb Vec4Array(3) 0
+member size Vec2 48
+member pad0 Float 56
+member pad1 Float 60
+properties 0
+defines ["VIDEO_CHROMA", "VIDEO_CR", "EXTERNAL_u_plane0"]
+msl vertexMain fragmentMain true 984 71a92a5bacb2988a
+program TerrainShader
+program TerrainDepthShader
+program GroundShadowShader

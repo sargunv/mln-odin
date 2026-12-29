@@ -1,0 +1,21 @@
+# Darwin packages outside `_darwin` files and Apple-gated tests.
+want engine/a.odin:3 darwin-import
+want engine/a_test.odin:5 darwin-import
+-- engine/a.odin --
+package mln_engine
+
+import NS "core:sys/darwin/Foundation"
+
+f :: proc() -> ^NS.String {
+	return nil
+}
+-- engine/a_test.odin --
+#+test
+#+private file
+package mln_engine
+
+import MTL "vendor:darwin/Metal"
+
+helper :: proc() -> ^MTL.Device {
+	return nil
+}

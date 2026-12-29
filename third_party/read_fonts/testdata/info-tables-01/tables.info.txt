@@ -1,0 +1,1589 @@
+== os2-v0
+OS/2 len 78
+os2 version 0 x_avg_char_width -512 us_weight_class 700 us_width_class 5 fs_type 8
+os2 subscript -300 -200 -100 0 superscript 100 200 300 400 strikeout 500 600 s_family_class 700
+os2 panose [02 0b 06 03 05 04 02 02 04 ff]
+os2 unicode_range 80000007 12345678 00000000 ffffffff
+os2 ach_vend_id 474f4f47 fs_selection 03ff ITALIC | UNDERSCORE | NEGATIVE | OUTLINED | STRIKEOUT | BOLD | REGULAR | USE_TYPO_METRICS | WWS | OBLIQUE first_char 32 last_char 65533
+os2 typo 800 -200 90 win 1000 300
+os2 code_page None None sx_height None s_cap_height None default_char None break_char None max_context None optical None None
+os2 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..18 18..20 20..22 22..24 24..26 26..28 28..30 30..32 32..42 42..46 46..50 50..54 54..58 58..62 62..64 64..66 66..68 68..70 70..72 72..74 74..76 76..78 78..78 78..78 78..78 78..78 78..78 78..78 78..78 78..78 78..78
+os2 min_byte_range 0..78 min_table_bytes 78
+OS/2 @0 error An offset was out of bounds
+OS/2 @1 error An offset was out of bounds
+OS/2 @2 error An offset was out of bounds
+OS/2 @3 error An offset was out of bounds
+OS/2 @4 error An offset was out of bounds
+OS/2 @5 error An offset was out of bounds
+OS/2 @6 error An offset was out of bounds
+OS/2 @7 error An offset was out of bounds
+OS/2 @8 error An offset was out of bounds
+OS/2 @9 error An offset was out of bounds
+OS/2 @10 error An offset was out of bounds
+OS/2 @11 error An offset was out of bounds
+OS/2 @12 error An offset was out of bounds
+OS/2 @13 error An offset was out of bounds
+OS/2 @14 error An offset was out of bounds
+OS/2 @15 error An offset was out of bounds
+OS/2 @16 error An offset was out of bounds
+OS/2 @17 error An offset was out of bounds
+OS/2 @18 error An offset was out of bounds
+OS/2 @19 error An offset was out of bounds
+OS/2 @20 error An offset was out of bounds
+OS/2 @21 error An offset was out of bounds
+OS/2 @22 error An offset was out of bounds
+OS/2 @23 error An offset was out of bounds
+OS/2 @24 error An offset was out of bounds
+OS/2 @25 error An offset was out of bounds
+OS/2 @26 error An offset was out of bounds
+OS/2 @27 error An offset was out of bounds
+OS/2 @28 error An offset was out of bounds
+OS/2 @29 error An offset was out of bounds
+OS/2 @30 error An offset was out of bounds
+OS/2 @31 error An offset was out of bounds
+OS/2 @32 error An offset was out of bounds
+OS/2 @33 error An offset was out of bounds
+OS/2 @34 error An offset was out of bounds
+OS/2 @35 error An offset was out of bounds
+OS/2 @36 error An offset was out of bounds
+OS/2 @37 error An offset was out of bounds
+OS/2 @38 error An offset was out of bounds
+OS/2 @39 error An offset was out of bounds
+OS/2 @40 error An offset was out of bounds
+OS/2 @41 error An offset was out of bounds
+OS/2 @42 error An offset was out of bounds
+OS/2 @43 error An offset was out of bounds
+OS/2 @44 error An offset was out of bounds
+OS/2 @45 error An offset was out of bounds
+OS/2 @46 error An offset was out of bounds
+OS/2 @47 error An offset was out of bounds
+OS/2 @48 error An offset was out of bounds
+OS/2 @49 error An offset was out of bounds
+OS/2 @50 error An offset was out of bounds
+OS/2 @51 error An offset was out of bounds
+OS/2 @52 error An offset was out of bounds
+OS/2 @53 error An offset was out of bounds
+OS/2 @54 error An offset was out of bounds
+OS/2 @55 error An offset was out of bounds
+OS/2 @56 error An offset was out of bounds
+OS/2 @57 error An offset was out of bounds
+OS/2 @58 error An offset was out of bounds
+OS/2 @59 error An offset was out of bounds
+OS/2 @60 error An offset was out of bounds
+OS/2 @61 error An offset was out of bounds
+OS/2 @62 error An offset was out of bounds
+OS/2 @63 error An offset was out of bounds
+OS/2 @64 error An offset was out of bounds
+OS/2 @65 error An offset was out of bounds
+OS/2 @66 error An offset was out of bounds
+OS/2 @67 error An offset was out of bounds
+OS/2 @68 error An offset was out of bounds
+OS/2 @69 error An offset was out of bounds
+OS/2 @70 error An offset was out of bounds
+OS/2 @71 error An offset was out of bounds
+OS/2 @72 error An offset was out of bounds
+OS/2 @73 error An offset was out of bounds
+OS/2 @74 error An offset was out of bounds
+OS/2 @75 error An offset was out of bounds
+OS/2 @76 error An offset was out of bounds
+OS/2 @77 error An offset was out of bounds
+OS/2 @78 version 0 fs_selection 03ff code_page_1 None sx_height None max_context None optical None None min 0..78
+== os2-v1
+OS/2 len 86
+os2 version 1 x_avg_char_width -512 us_weight_class 700 us_width_class 5 fs_type 8
+os2 subscript -300 -200 -100 0 superscript 100 200 300 400 strikeout 500 600 s_family_class 700
+os2 panose [02 0b 06 03 05 04 02 02 04 ff]
+os2 unicode_range 80000007 12345678 00000000 ffffffff
+os2 ach_vend_id 474f4f47 fs_selection 0021 ITALIC | BOLD first_char 32 last_char 65533
+os2 typo 800 -200 90 win 1000 300
+os2 code_page 536871071 3755409408 sx_height None s_cap_height None default_char None break_char None max_context None optical None None
+os2 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..18 18..20 20..22 22..24 24..26 26..28 28..30 30..32 32..42 42..46 46..50 50..54 54..58 58..62 62..64 64..66 66..68 68..70 70..72 72..74 74..76 76..78 78..82 82..86 86..86 86..86 86..86 86..86 86..86 86..86 86..86
+os2 min_byte_range 0..78 min_table_bytes 78
+OS/2 @0 error An offset was out of bounds
+OS/2 @1 error An offset was out of bounds
+OS/2 @2 error An offset was out of bounds
+OS/2 @3 error An offset was out of bounds
+OS/2 @4 error An offset was out of bounds
+OS/2 @5 error An offset was out of bounds
+OS/2 @6 error An offset was out of bounds
+OS/2 @7 error An offset was out of bounds
+OS/2 @8 error An offset was out of bounds
+OS/2 @9 error An offset was out of bounds
+OS/2 @10 error An offset was out of bounds
+OS/2 @11 error An offset was out of bounds
+OS/2 @12 error An offset was out of bounds
+OS/2 @13 error An offset was out of bounds
+OS/2 @14 error An offset was out of bounds
+OS/2 @15 error An offset was out of bounds
+OS/2 @16 error An offset was out of bounds
+OS/2 @17 error An offset was out of bounds
+OS/2 @18 error An offset was out of bounds
+OS/2 @19 error An offset was out of bounds
+OS/2 @20 error An offset was out of bounds
+OS/2 @21 error An offset was out of bounds
+OS/2 @22 error An offset was out of bounds
+OS/2 @23 error An offset was out of bounds
+OS/2 @24 error An offset was out of bounds
+OS/2 @25 error An offset was out of bounds
+OS/2 @26 error An offset was out of bounds
+OS/2 @27 error An offset was out of bounds
+OS/2 @28 error An offset was out of bounds
+OS/2 @29 error An offset was out of bounds
+OS/2 @30 error An offset was out of bounds
+OS/2 @31 error An offset was out of bounds
+OS/2 @32 error An offset was out of bounds
+OS/2 @33 error An offset was out of bounds
+OS/2 @34 error An offset was out of bounds
+OS/2 @35 error An offset was out of bounds
+OS/2 @36 error An offset was out of bounds
+OS/2 @37 error An offset was out of bounds
+OS/2 @38 error An offset was out of bounds
+OS/2 @39 error An offset was out of bounds
+OS/2 @40 error An offset was out of bounds
+OS/2 @41 error An offset was out of bounds
+OS/2 @42 error An offset was out of bounds
+OS/2 @43 error An offset was out of bounds
+OS/2 @44 error An offset was out of bounds
+OS/2 @45 error An offset was out of bounds
+OS/2 @46 error An offset was out of bounds
+OS/2 @47 error An offset was out of bounds
+OS/2 @48 error An offset was out of bounds
+OS/2 @49 error An offset was out of bounds
+OS/2 @50 error An offset was out of bounds
+OS/2 @51 error An offset was out of bounds
+OS/2 @52 error An offset was out of bounds
+OS/2 @53 error An offset was out of bounds
+OS/2 @54 error An offset was out of bounds
+OS/2 @55 error An offset was out of bounds
+OS/2 @56 error An offset was out of bounds
+OS/2 @57 error An offset was out of bounds
+OS/2 @58 error An offset was out of bounds
+OS/2 @59 error An offset was out of bounds
+OS/2 @60 error An offset was out of bounds
+OS/2 @61 error An offset was out of bounds
+OS/2 @62 error An offset was out of bounds
+OS/2 @63 error An offset was out of bounds
+OS/2 @64 error An offset was out of bounds
+OS/2 @65 error An offset was out of bounds
+OS/2 @66 error An offset was out of bounds
+OS/2 @67 error An offset was out of bounds
+OS/2 @68 error An offset was out of bounds
+OS/2 @69 error An offset was out of bounds
+OS/2 @70 error An offset was out of bounds
+OS/2 @71 error An offset was out of bounds
+OS/2 @72 error An offset was out of bounds
+OS/2 @73 error An offset was out of bounds
+OS/2 @74 error An offset was out of bounds
+OS/2 @75 error An offset was out of bounds
+OS/2 @76 error An offset was out of bounds
+OS/2 @77 error An offset was out of bounds
+OS/2 @78 version 1 fs_selection 0021 code_page_1 None sx_height None max_context None optical None None min 0..78
+OS/2 @79 version 1 fs_selection 0021 code_page_1 None sx_height None max_context None optical None None min 0..78
+OS/2 @80 version 1 fs_selection 0021 code_page_1 None sx_height None max_context None optical None None min 0..78
+OS/2 @81 version 1 fs_selection 0021 code_page_1 None sx_height None max_context None optical None None min 0..78
+OS/2 @82 version 1 fs_selection 0021 code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @83 version 1 fs_selection 0021 code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @84 version 1 fs_selection 0021 code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @85 version 1 fs_selection 0021 code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @86 version 1 fs_selection 0021 code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+== os2-v2
+OS/2 len 96
+os2 version 2 x_avg_char_width -512 us_weight_class 700 us_width_class 5 fs_type 8
+os2 subscript -300 -200 -100 0 superscript 100 200 300 400 strikeout 500 600 s_family_class 700
+os2 panose [02 0b 06 03 05 04 02 02 04 ff]
+os2 unicode_range 80000007 12345678 00000000 ffffffff
+os2 ach_vend_id 474f4f47 fs_selection 0380 USE_TYPO_METRICS | WWS | OBLIQUE first_char 32 last_char 65533
+os2 typo 800 -200 90 win 1000 300
+os2 code_page 536871071 3755409408 sx_height 536 s_cap_height 714 default_char 0 break_char 32 max_context 3 optical None None
+os2 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..18 18..20 20..22 22..24 24..26 26..28 28..30 30..32 32..42 42..46 46..50 50..54 54..58 58..62 62..64 64..66 66..68 68..70 70..72 72..74 74..76 76..78 78..82 82..86 86..88 88..90 90..92 92..94 94..96 96..96 96..96
+os2 min_byte_range 0..78 min_table_bytes 78
+OS/2 @0 error An offset was out of bounds
+OS/2 @1 error An offset was out of bounds
+OS/2 @2 error An offset was out of bounds
+OS/2 @3 error An offset was out of bounds
+OS/2 @4 error An offset was out of bounds
+OS/2 @5 error An offset was out of bounds
+OS/2 @6 error An offset was out of bounds
+OS/2 @7 error An offset was out of bounds
+OS/2 @8 error An offset was out of bounds
+OS/2 @9 error An offset was out of bounds
+OS/2 @10 error An offset was out of bounds
+OS/2 @11 error An offset was out of bounds
+OS/2 @12 error An offset was out of bounds
+OS/2 @13 error An offset was out of bounds
+OS/2 @14 error An offset was out of bounds
+OS/2 @15 error An offset was out of bounds
+OS/2 @16 error An offset was out of bounds
+OS/2 @17 error An offset was out of bounds
+OS/2 @18 error An offset was out of bounds
+OS/2 @19 error An offset was out of bounds
+OS/2 @20 error An offset was out of bounds
+OS/2 @21 error An offset was out of bounds
+OS/2 @22 error An offset was out of bounds
+OS/2 @23 error An offset was out of bounds
+OS/2 @24 error An offset was out of bounds
+OS/2 @25 error An offset was out of bounds
+OS/2 @26 error An offset was out of bounds
+OS/2 @27 error An offset was out of bounds
+OS/2 @28 error An offset was out of bounds
+OS/2 @29 error An offset was out of bounds
+OS/2 @30 error An offset was out of bounds
+OS/2 @31 error An offset was out of bounds
+OS/2 @32 error An offset was out of bounds
+OS/2 @33 error An offset was out of bounds
+OS/2 @34 error An offset was out of bounds
+OS/2 @35 error An offset was out of bounds
+OS/2 @36 error An offset was out of bounds
+OS/2 @37 error An offset was out of bounds
+OS/2 @38 error An offset was out of bounds
+OS/2 @39 error An offset was out of bounds
+OS/2 @40 error An offset was out of bounds
+OS/2 @41 error An offset was out of bounds
+OS/2 @42 error An offset was out of bounds
+OS/2 @43 error An offset was out of bounds
+OS/2 @44 error An offset was out of bounds
+OS/2 @45 error An offset was out of bounds
+OS/2 @46 error An offset was out of bounds
+OS/2 @47 error An offset was out of bounds
+OS/2 @48 error An offset was out of bounds
+OS/2 @49 error An offset was out of bounds
+OS/2 @50 error An offset was out of bounds
+OS/2 @51 error An offset was out of bounds
+OS/2 @52 error An offset was out of bounds
+OS/2 @53 error An offset was out of bounds
+OS/2 @54 error An offset was out of bounds
+OS/2 @55 error An offset was out of bounds
+OS/2 @56 error An offset was out of bounds
+OS/2 @57 error An offset was out of bounds
+OS/2 @58 error An offset was out of bounds
+OS/2 @59 error An offset was out of bounds
+OS/2 @60 error An offset was out of bounds
+OS/2 @61 error An offset was out of bounds
+OS/2 @62 error An offset was out of bounds
+OS/2 @63 error An offset was out of bounds
+OS/2 @64 error An offset was out of bounds
+OS/2 @65 error An offset was out of bounds
+OS/2 @66 error An offset was out of bounds
+OS/2 @67 error An offset was out of bounds
+OS/2 @68 error An offset was out of bounds
+OS/2 @69 error An offset was out of bounds
+OS/2 @70 error An offset was out of bounds
+OS/2 @71 error An offset was out of bounds
+OS/2 @72 error An offset was out of bounds
+OS/2 @73 error An offset was out of bounds
+OS/2 @74 error An offset was out of bounds
+OS/2 @75 error An offset was out of bounds
+OS/2 @76 error An offset was out of bounds
+OS/2 @77 error An offset was out of bounds
+OS/2 @78 version 2 fs_selection 0380 code_page_1 None sx_height None max_context None optical None None min 0..78
+OS/2 @79 version 2 fs_selection 0380 code_page_1 None sx_height None max_context None optical None None min 0..78
+OS/2 @80 version 2 fs_selection 0380 code_page_1 None sx_height None max_context None optical None None min 0..78
+OS/2 @81 version 2 fs_selection 0380 code_page_1 None sx_height None max_context None optical None None min 0..78
+OS/2 @82 version 2 fs_selection 0380 code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @83 version 2 fs_selection 0380 code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @84 version 2 fs_selection 0380 code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @85 version 2 fs_selection 0380 code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @86 version 2 fs_selection 0380 code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @87 version 2 fs_selection 0380 code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @88 version 2 fs_selection 0380 code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @89 version 2 fs_selection 0380 code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @90 version 2 fs_selection 0380 code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @91 version 2 fs_selection 0380 code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @92 version 2 fs_selection 0380 code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @93 version 2 fs_selection 0380 code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @94 version 2 fs_selection 0380 code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @95 version 2 fs_selection 0380 code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @96 version 2 fs_selection 0380 code_page_1 536871071 sx_height 536 max_context 3 optical None None min 0..78
+== os2-v4-short
+OS/2 len 90
+os2 version 4 x_avg_char_width -512 us_weight_class 700 us_width_class 5 fs_type 8
+os2 subscript -300 -200 -100 0 superscript 100 200 300 400 strikeout 500 600 s_family_class 700
+os2 panose [02 0b 06 03 05 04 02 02 04 ff]
+os2 unicode_range 80000007 12345678 00000000 ffffffff
+os2 ach_vend_id 474f4f47 fs_selection 0040 REGULAR first_char 32 last_char 65533
+os2 typo 800 -200 90 win 1000 300
+os2 code_page 536871071 3755409408 sx_height 536 s_cap_height 714 default_char None break_char None max_context None optical None None
+os2 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..18 18..20 20..22 22..24 24..26 26..28 28..30 30..32 32..42 42..46 46..50 50..54 54..58 58..62 62..64 64..66 66..68 68..70 70..72 72..74 74..76 76..78 78..82 82..86 86..88 88..90 90..92 92..94 94..96 96..96 96..96
+os2 min_byte_range 0..78 min_table_bytes 78
+OS/2 @0 error An offset was out of bounds
+OS/2 @1 error An offset was out of bounds
+OS/2 @2 error An offset was out of bounds
+OS/2 @3 error An offset was out of bounds
+OS/2 @4 error An offset was out of bounds
+OS/2 @5 error An offset was out of bounds
+OS/2 @6 error An offset was out of bounds
+OS/2 @7 error An offset was out of bounds
+OS/2 @8 error An offset was out of bounds
+OS/2 @9 error An offset was out of bounds
+OS/2 @10 error An offset was out of bounds
+OS/2 @11 error An offset was out of bounds
+OS/2 @12 error An offset was out of bounds
+OS/2 @13 error An offset was out of bounds
+OS/2 @14 error An offset was out of bounds
+OS/2 @15 error An offset was out of bounds
+OS/2 @16 error An offset was out of bounds
+OS/2 @17 error An offset was out of bounds
+OS/2 @18 error An offset was out of bounds
+OS/2 @19 error An offset was out of bounds
+OS/2 @20 error An offset was out of bounds
+OS/2 @21 error An offset was out of bounds
+OS/2 @22 error An offset was out of bounds
+OS/2 @23 error An offset was out of bounds
+OS/2 @24 error An offset was out of bounds
+OS/2 @25 error An offset was out of bounds
+OS/2 @26 error An offset was out of bounds
+OS/2 @27 error An offset was out of bounds
+OS/2 @28 error An offset was out of bounds
+OS/2 @29 error An offset was out of bounds
+OS/2 @30 error An offset was out of bounds
+OS/2 @31 error An offset was out of bounds
+OS/2 @32 error An offset was out of bounds
+OS/2 @33 error An offset was out of bounds
+OS/2 @34 error An offset was out of bounds
+OS/2 @35 error An offset was out of bounds
+OS/2 @36 error An offset was out of bounds
+OS/2 @37 error An offset was out of bounds
+OS/2 @38 error An offset was out of bounds
+OS/2 @39 error An offset was out of bounds
+OS/2 @40 error An offset was out of bounds
+OS/2 @41 error An offset was out of bounds
+OS/2 @42 error An offset was out of bounds
+OS/2 @43 error An offset was out of bounds
+OS/2 @44 error An offset was out of bounds
+OS/2 @45 error An offset was out of bounds
+OS/2 @46 error An offset was out of bounds
+OS/2 @47 error An offset was out of bounds
+OS/2 @48 error An offset was out of bounds
+OS/2 @49 error An offset was out of bounds
+OS/2 @50 error An offset was out of bounds
+OS/2 @51 error An offset was out of bounds
+OS/2 @52 error An offset was out of bounds
+OS/2 @53 error An offset was out of bounds
+OS/2 @54 error An offset was out of bounds
+OS/2 @55 error An offset was out of bounds
+OS/2 @56 error An offset was out of bounds
+OS/2 @57 error An offset was out of bounds
+OS/2 @58 error An offset was out of bounds
+OS/2 @59 error An offset was out of bounds
+OS/2 @60 error An offset was out of bounds
+OS/2 @61 error An offset was out of bounds
+OS/2 @62 error An offset was out of bounds
+OS/2 @63 error An offset was out of bounds
+OS/2 @64 error An offset was out of bounds
+OS/2 @65 error An offset was out of bounds
+OS/2 @66 error An offset was out of bounds
+OS/2 @67 error An offset was out of bounds
+OS/2 @68 error An offset was out of bounds
+OS/2 @69 error An offset was out of bounds
+OS/2 @70 error An offset was out of bounds
+OS/2 @71 error An offset was out of bounds
+OS/2 @72 error An offset was out of bounds
+OS/2 @73 error An offset was out of bounds
+OS/2 @74 error An offset was out of bounds
+OS/2 @75 error An offset was out of bounds
+OS/2 @76 error An offset was out of bounds
+OS/2 @77 error An offset was out of bounds
+OS/2 @78 version 4 fs_selection 0040 code_page_1 None sx_height None max_context None optical None None min 0..78
+OS/2 @79 version 4 fs_selection 0040 code_page_1 None sx_height None max_context None optical None None min 0..78
+OS/2 @80 version 4 fs_selection 0040 code_page_1 None sx_height None max_context None optical None None min 0..78
+OS/2 @81 version 4 fs_selection 0040 code_page_1 None sx_height None max_context None optical None None min 0..78
+OS/2 @82 version 4 fs_selection 0040 code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @83 version 4 fs_selection 0040 code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @84 version 4 fs_selection 0040 code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @85 version 4 fs_selection 0040 code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @86 version 4 fs_selection 0040 code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @87 version 4 fs_selection 0040 code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @88 version 4 fs_selection 0040 code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @89 version 4 fs_selection 0040 code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @90 version 4 fs_selection 0040 code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+== os2-v5
+OS/2 len 100
+os2 version 5 x_avg_char_width -512 us_weight_class 700 us_width_class 5 fs_type 8
+os2 subscript -300 -200 -100 0 superscript 100 200 300 400 strikeout 500 600 s_family_class 700
+os2 panose [02 0b 06 03 05 04 02 02 04 ff]
+os2 unicode_range 80000007 12345678 00000000 ffffffff
+os2 ach_vend_id 474f4f47 fs_selection 0000 (empty) first_char 32 last_char 65533
+os2 typo 800 -200 90 win 1000 300
+os2 code_page 536871071 3755409408 sx_height 536 s_cap_height 714 default_char 0 break_char 32 max_context 3 optical 80 1638
+os2 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..18 18..20 20..22 22..24 24..26 26..28 28..30 30..32 32..42 42..46 46..50 50..54 54..58 58..62 62..64 64..66 66..68 68..70 70..72 72..74 74..76 76..78 78..82 82..86 86..88 88..90 90..92 92..94 94..96 96..98 98..100
+os2 min_byte_range 0..78 min_table_bytes 78
+OS/2 @0 error An offset was out of bounds
+OS/2 @1 error An offset was out of bounds
+OS/2 @2 error An offset was out of bounds
+OS/2 @3 error An offset was out of bounds
+OS/2 @4 error An offset was out of bounds
+OS/2 @5 error An offset was out of bounds
+OS/2 @6 error An offset was out of bounds
+OS/2 @7 error An offset was out of bounds
+OS/2 @8 error An offset was out of bounds
+OS/2 @9 error An offset was out of bounds
+OS/2 @10 error An offset was out of bounds
+OS/2 @11 error An offset was out of bounds
+OS/2 @12 error An offset was out of bounds
+OS/2 @13 error An offset was out of bounds
+OS/2 @14 error An offset was out of bounds
+OS/2 @15 error An offset was out of bounds
+OS/2 @16 error An offset was out of bounds
+OS/2 @17 error An offset was out of bounds
+OS/2 @18 error An offset was out of bounds
+OS/2 @19 error An offset was out of bounds
+OS/2 @20 error An offset was out of bounds
+OS/2 @21 error An offset was out of bounds
+OS/2 @22 error An offset was out of bounds
+OS/2 @23 error An offset was out of bounds
+OS/2 @24 error An offset was out of bounds
+OS/2 @25 error An offset was out of bounds
+OS/2 @26 error An offset was out of bounds
+OS/2 @27 error An offset was out of bounds
+OS/2 @28 error An offset was out of bounds
+OS/2 @29 error An offset was out of bounds
+OS/2 @30 error An offset was out of bounds
+OS/2 @31 error An offset was out of bounds
+OS/2 @32 error An offset was out of bounds
+OS/2 @33 error An offset was out of bounds
+OS/2 @34 error An offset was out of bounds
+OS/2 @35 error An offset was out of bounds
+OS/2 @36 error An offset was out of bounds
+OS/2 @37 error An offset was out of bounds
+OS/2 @38 error An offset was out of bounds
+OS/2 @39 error An offset was out of bounds
+OS/2 @40 error An offset was out of bounds
+OS/2 @41 error An offset was out of bounds
+OS/2 @42 error An offset was out of bounds
+OS/2 @43 error An offset was out of bounds
+OS/2 @44 error An offset was out of bounds
+OS/2 @45 error An offset was out of bounds
+OS/2 @46 error An offset was out of bounds
+OS/2 @47 error An offset was out of bounds
+OS/2 @48 error An offset was out of bounds
+OS/2 @49 error An offset was out of bounds
+OS/2 @50 error An offset was out of bounds
+OS/2 @51 error An offset was out of bounds
+OS/2 @52 error An offset was out of bounds
+OS/2 @53 error An offset was out of bounds
+OS/2 @54 error An offset was out of bounds
+OS/2 @55 error An offset was out of bounds
+OS/2 @56 error An offset was out of bounds
+OS/2 @57 error An offset was out of bounds
+OS/2 @58 error An offset was out of bounds
+OS/2 @59 error An offset was out of bounds
+OS/2 @60 error An offset was out of bounds
+OS/2 @61 error An offset was out of bounds
+OS/2 @62 error An offset was out of bounds
+OS/2 @63 error An offset was out of bounds
+OS/2 @64 error An offset was out of bounds
+OS/2 @65 error An offset was out of bounds
+OS/2 @66 error An offset was out of bounds
+OS/2 @67 error An offset was out of bounds
+OS/2 @68 error An offset was out of bounds
+OS/2 @69 error An offset was out of bounds
+OS/2 @70 error An offset was out of bounds
+OS/2 @71 error An offset was out of bounds
+OS/2 @72 error An offset was out of bounds
+OS/2 @73 error An offset was out of bounds
+OS/2 @74 error An offset was out of bounds
+OS/2 @75 error An offset was out of bounds
+OS/2 @76 error An offset was out of bounds
+OS/2 @77 error An offset was out of bounds
+OS/2 @78 version 5 fs_selection 0000 code_page_1 None sx_height None max_context None optical None None min 0..78
+OS/2 @79 version 5 fs_selection 0000 code_page_1 None sx_height None max_context None optical None None min 0..78
+OS/2 @80 version 5 fs_selection 0000 code_page_1 None sx_height None max_context None optical None None min 0..78
+OS/2 @81 version 5 fs_selection 0000 code_page_1 None sx_height None max_context None optical None None min 0..78
+OS/2 @82 version 5 fs_selection 0000 code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @83 version 5 fs_selection 0000 code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @84 version 5 fs_selection 0000 code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @85 version 5 fs_selection 0000 code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @86 version 5 fs_selection 0000 code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @87 version 5 fs_selection 0000 code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @88 version 5 fs_selection 0000 code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @89 version 5 fs_selection 0000 code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @90 version 5 fs_selection 0000 code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @91 version 5 fs_selection 0000 code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @92 version 5 fs_selection 0000 code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @93 version 5 fs_selection 0000 code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @94 version 5 fs_selection 0000 code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @95 version 5 fs_selection 0000 code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @96 version 5 fs_selection 0000 code_page_1 536871071 sx_height 536 max_context 3 optical None None min 0..78
+OS/2 @97 version 5 fs_selection 0000 code_page_1 536871071 sx_height 536 max_context 3 optical None None min 0..78
+OS/2 @98 version 5 fs_selection 0000 code_page_1 536871071 sx_height 536 max_context 3 optical 80 None min 0..78
+OS/2 @99 version 5 fs_selection 0000 code_page_1 536871071 sx_height 536 max_context 3 optical 80 None min 0..78
+OS/2 @100 version 5 fs_selection 0000 code_page_1 536871071 sx_height 536 max_context 3 optical 80 1638 min 0..78
+== os2-v5-long
+OS/2 len 104
+os2 version 5 x_avg_char_width -512 us_weight_class 700 us_width_class 5 fs_type 8
+os2 subscript -300 -200 -100 0 superscript 100 200 300 400 strikeout 500 600 s_family_class 700
+os2 panose [02 0b 06 03 05 04 02 02 04 ff]
+os2 unicode_range 80000007 12345678 00000000 ffffffff
+os2 ach_vend_id 474f4f47 fs_selection 03ff ITALIC | UNDERSCORE | NEGATIVE | OUTLINED | STRIKEOUT | BOLD | REGULAR | USE_TYPO_METRICS | WWS | OBLIQUE first_char 32 last_char 65533
+os2 typo 800 -200 90 win 1000 300
+os2 code_page 536871071 3755409408 sx_height 536 s_cap_height 714 default_char 0 break_char 32 max_context 3 optical 80 1638
+os2 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..18 18..20 20..22 22..24 24..26 26..28 28..30 30..32 32..42 42..46 46..50 50..54 54..58 58..62 62..64 64..66 66..68 68..70 70..72 72..74 74..76 76..78 78..82 82..86 86..88 88..90 90..92 92..94 94..96 96..98 98..100
+os2 min_byte_range 0..78 min_table_bytes 78
+OS/2 @0 error An offset was out of bounds
+OS/2 @1 error An offset was out of bounds
+OS/2 @2 error An offset was out of bounds
+OS/2 @3 error An offset was out of bounds
+OS/2 @4 error An offset was out of bounds
+OS/2 @5 error An offset was out of bounds
+OS/2 @6 error An offset was out of bounds
+OS/2 @7 error An offset was out of bounds
+OS/2 @8 error An offset was out of bounds
+OS/2 @9 error An offset was out of bounds
+OS/2 @10 error An offset was out of bounds
+OS/2 @11 error An offset was out of bounds
+OS/2 @12 error An offset was out of bounds
+OS/2 @13 error An offset was out of bounds
+OS/2 @14 error An offset was out of bounds
+OS/2 @15 error An offset was out of bounds
+OS/2 @16 error An offset was out of bounds
+OS/2 @17 error An offset was out of bounds
+OS/2 @18 error An offset was out of bounds
+OS/2 @19 error An offset was out of bounds
+OS/2 @20 error An offset was out of bounds
+OS/2 @21 error An offset was out of bounds
+OS/2 @22 error An offset was out of bounds
+OS/2 @23 error An offset was out of bounds
+OS/2 @24 error An offset was out of bounds
+OS/2 @25 error An offset was out of bounds
+OS/2 @26 error An offset was out of bounds
+OS/2 @27 error An offset was out of bounds
+OS/2 @28 error An offset was out of bounds
+OS/2 @29 error An offset was out of bounds
+OS/2 @30 error An offset was out of bounds
+OS/2 @31 error An offset was out of bounds
+OS/2 @32 error An offset was out of bounds
+OS/2 @33 error An offset was out of bounds
+OS/2 @34 error An offset was out of bounds
+OS/2 @35 error An offset was out of bounds
+OS/2 @36 error An offset was out of bounds
+OS/2 @37 error An offset was out of bounds
+OS/2 @38 error An offset was out of bounds
+OS/2 @39 error An offset was out of bounds
+OS/2 @40 error An offset was out of bounds
+OS/2 @41 error An offset was out of bounds
+OS/2 @42 error An offset was out of bounds
+OS/2 @43 error An offset was out of bounds
+OS/2 @44 error An offset was out of bounds
+OS/2 @45 error An offset was out of bounds
+OS/2 @46 error An offset was out of bounds
+OS/2 @47 error An offset was out of bounds
+OS/2 @48 error An offset was out of bounds
+OS/2 @49 error An offset was out of bounds
+OS/2 @50 error An offset was out of bounds
+OS/2 @51 error An offset was out of bounds
+OS/2 @52 error An offset was out of bounds
+OS/2 @53 error An offset was out of bounds
+OS/2 @54 error An offset was out of bounds
+OS/2 @55 error An offset was out of bounds
+OS/2 @56 error An offset was out of bounds
+OS/2 @57 error An offset was out of bounds
+OS/2 @58 error An offset was out of bounds
+OS/2 @59 error An offset was out of bounds
+OS/2 @60 error An offset was out of bounds
+OS/2 @61 error An offset was out of bounds
+OS/2 @62 error An offset was out of bounds
+OS/2 @63 error An offset was out of bounds
+OS/2 @64 error An offset was out of bounds
+OS/2 @65 error An offset was out of bounds
+OS/2 @66 error An offset was out of bounds
+OS/2 @67 error An offset was out of bounds
+OS/2 @68 error An offset was out of bounds
+OS/2 @69 error An offset was out of bounds
+OS/2 @70 error An offset was out of bounds
+OS/2 @71 error An offset was out of bounds
+OS/2 @72 error An offset was out of bounds
+OS/2 @73 error An offset was out of bounds
+OS/2 @74 error An offset was out of bounds
+OS/2 @75 error An offset was out of bounds
+OS/2 @76 error An offset was out of bounds
+OS/2 @77 error An offset was out of bounds
+OS/2 @78 version 5 fs_selection 03ff code_page_1 None sx_height None max_context None optical None None min 0..78
+OS/2 @79 version 5 fs_selection 03ff code_page_1 None sx_height None max_context None optical None None min 0..78
+OS/2 @80 version 5 fs_selection 03ff code_page_1 None sx_height None max_context None optical None None min 0..78
+OS/2 @81 version 5 fs_selection 03ff code_page_1 None sx_height None max_context None optical None None min 0..78
+OS/2 @82 version 5 fs_selection 03ff code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @83 version 5 fs_selection 03ff code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @84 version 5 fs_selection 03ff code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @85 version 5 fs_selection 03ff code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @86 version 5 fs_selection 03ff code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @87 version 5 fs_selection 03ff code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @88 version 5 fs_selection 03ff code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @89 version 5 fs_selection 03ff code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @90 version 5 fs_selection 03ff code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @91 version 5 fs_selection 03ff code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @92 version 5 fs_selection 03ff code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @93 version 5 fs_selection 03ff code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @94 version 5 fs_selection 03ff code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @95 version 5 fs_selection 03ff code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @96 version 5 fs_selection 03ff code_page_1 536871071 sx_height 536 max_context 3 optical None None min 0..78
+OS/2 @97 version 5 fs_selection 03ff code_page_1 536871071 sx_height 536 max_context 3 optical None None min 0..78
+OS/2 @98 version 5 fs_selection 03ff code_page_1 536871071 sx_height 536 max_context 3 optical 80 None min 0..78
+OS/2 @99 version 5 fs_selection 03ff code_page_1 536871071 sx_height 536 max_context 3 optical 80 None min 0..78
+OS/2 @100 version 5 fs_selection 03ff code_page_1 536871071 sx_height 536 max_context 3 optical 80 1638 min 0..78
+OS/2 @101 version 5 fs_selection 03ff code_page_1 536871071 sx_height 536 max_context 3 optical 80 1638 min 0..78
+OS/2 @102 version 5 fs_selection 03ff code_page_1 536871071 sx_height 536 max_context 3 optical 80 1638 min 0..78
+OS/2 @103 version 5 fs_selection 03ff code_page_1 536871071 sx_height 536 max_context 3 optical 80 1638 min 0..78
+OS/2 @104 version 5 fs_selection 03ff code_page_1 536871071 sx_height 536 max_context 3 optical 80 1638 min 0..78
+== os2-v6
+OS/2 len 100
+os2 version 6 x_avg_char_width -512 us_weight_class 700 us_width_class 5 fs_type 8
+os2 subscript -300 -200 -100 0 superscript 100 200 300 400 strikeout 500 600 s_family_class 700
+os2 panose [02 0b 06 03 05 04 02 02 04 ff]
+os2 unicode_range 80000007 12345678 00000000 ffffffff
+os2 ach_vend_id 474f4f47 fs_selection 0201 ITALIC | OBLIQUE first_char 32 last_char 65533
+os2 typo 800 -200 90 win 1000 300
+os2 code_page 536871071 3755409408 sx_height 536 s_cap_height 714 default_char 0 break_char 32 max_context 3 optical 80 1638
+os2 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..18 18..20 20..22 22..24 24..26 26..28 28..30 30..32 32..42 42..46 46..50 50..54 54..58 58..62 62..64 64..66 66..68 68..70 70..72 72..74 74..76 76..78 78..82 82..86 86..88 88..90 90..92 92..94 94..96 96..98 98..100
+os2 min_byte_range 0..78 min_table_bytes 78
+OS/2 @0 error An offset was out of bounds
+OS/2 @1 error An offset was out of bounds
+OS/2 @2 error An offset was out of bounds
+OS/2 @3 error An offset was out of bounds
+OS/2 @4 error An offset was out of bounds
+OS/2 @5 error An offset was out of bounds
+OS/2 @6 error An offset was out of bounds
+OS/2 @7 error An offset was out of bounds
+OS/2 @8 error An offset was out of bounds
+OS/2 @9 error An offset was out of bounds
+OS/2 @10 error An offset was out of bounds
+OS/2 @11 error An offset was out of bounds
+OS/2 @12 error An offset was out of bounds
+OS/2 @13 error An offset was out of bounds
+OS/2 @14 error An offset was out of bounds
+OS/2 @15 error An offset was out of bounds
+OS/2 @16 error An offset was out of bounds
+OS/2 @17 error An offset was out of bounds
+OS/2 @18 error An offset was out of bounds
+OS/2 @19 error An offset was out of bounds
+OS/2 @20 error An offset was out of bounds
+OS/2 @21 error An offset was out of bounds
+OS/2 @22 error An offset was out of bounds
+OS/2 @23 error An offset was out of bounds
+OS/2 @24 error An offset was out of bounds
+OS/2 @25 error An offset was out of bounds
+OS/2 @26 error An offset was out of bounds
+OS/2 @27 error An offset was out of bounds
+OS/2 @28 error An offset was out of bounds
+OS/2 @29 error An offset was out of bounds
+OS/2 @30 error An offset was out of bounds
+OS/2 @31 error An offset was out of bounds
+OS/2 @32 error An offset was out of bounds
+OS/2 @33 error An offset was out of bounds
+OS/2 @34 error An offset was out of bounds
+OS/2 @35 error An offset was out of bounds
+OS/2 @36 error An offset was out of bounds
+OS/2 @37 error An offset was out of bounds
+OS/2 @38 error An offset was out of bounds
+OS/2 @39 error An offset was out of bounds
+OS/2 @40 error An offset was out of bounds
+OS/2 @41 error An offset was out of bounds
+OS/2 @42 error An offset was out of bounds
+OS/2 @43 error An offset was out of bounds
+OS/2 @44 error An offset was out of bounds
+OS/2 @45 error An offset was out of bounds
+OS/2 @46 error An offset was out of bounds
+OS/2 @47 error An offset was out of bounds
+OS/2 @48 error An offset was out of bounds
+OS/2 @49 error An offset was out of bounds
+OS/2 @50 error An offset was out of bounds
+OS/2 @51 error An offset was out of bounds
+OS/2 @52 error An offset was out of bounds
+OS/2 @53 error An offset was out of bounds
+OS/2 @54 error An offset was out of bounds
+OS/2 @55 error An offset was out of bounds
+OS/2 @56 error An offset was out of bounds
+OS/2 @57 error An offset was out of bounds
+OS/2 @58 error An offset was out of bounds
+OS/2 @59 error An offset was out of bounds
+OS/2 @60 error An offset was out of bounds
+OS/2 @61 error An offset was out of bounds
+OS/2 @62 error An offset was out of bounds
+OS/2 @63 error An offset was out of bounds
+OS/2 @64 error An offset was out of bounds
+OS/2 @65 error An offset was out of bounds
+OS/2 @66 error An offset was out of bounds
+OS/2 @67 error An offset was out of bounds
+OS/2 @68 error An offset was out of bounds
+OS/2 @69 error An offset was out of bounds
+OS/2 @70 error An offset was out of bounds
+OS/2 @71 error An offset was out of bounds
+OS/2 @72 error An offset was out of bounds
+OS/2 @73 error An offset was out of bounds
+OS/2 @74 error An offset was out of bounds
+OS/2 @75 error An offset was out of bounds
+OS/2 @76 error An offset was out of bounds
+OS/2 @77 error An offset was out of bounds
+OS/2 @78 version 6 fs_selection 0201 code_page_1 None sx_height None max_context None optical None None min 0..78
+OS/2 @79 version 6 fs_selection 0201 code_page_1 None sx_height None max_context None optical None None min 0..78
+OS/2 @80 version 6 fs_selection 0201 code_page_1 None sx_height None max_context None optical None None min 0..78
+OS/2 @81 version 6 fs_selection 0201 code_page_1 None sx_height None max_context None optical None None min 0..78
+OS/2 @82 version 6 fs_selection 0201 code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @83 version 6 fs_selection 0201 code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @84 version 6 fs_selection 0201 code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @85 version 6 fs_selection 0201 code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @86 version 6 fs_selection 0201 code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @87 version 6 fs_selection 0201 code_page_1 536871071 sx_height None max_context None optical None None min 0..78
+OS/2 @88 version 6 fs_selection 0201 code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @89 version 6 fs_selection 0201 code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @90 version 6 fs_selection 0201 code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @91 version 6 fs_selection 0201 code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @92 version 6 fs_selection 0201 code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @93 version 6 fs_selection 0201 code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @94 version 6 fs_selection 0201 code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @95 version 6 fs_selection 0201 code_page_1 536871071 sx_height 536 max_context None optical None None min 0..78
+OS/2 @96 version 6 fs_selection 0201 code_page_1 536871071 sx_height 536 max_context 3 optical None None min 0..78
+OS/2 @97 version 6 fs_selection 0201 code_page_1 536871071 sx_height 536 max_context 3 optical None None min 0..78
+OS/2 @98 version 6 fs_selection 0201 code_page_1 536871071 sx_height 536 max_context 3 optical 80 None min 0..78
+OS/2 @99 version 6 fs_selection 0201 code_page_1 536871071 sx_height 536 max_context 3 optical 80 None min 0..78
+OS/2 @100 version 6 fs_selection 0201 code_page_1 536871071 sx_height 536 max_context 3 optical 80 1638 min 0..78
+== name-edges
+name len 250
+name version 0 count 16 storage_offset 198 lang_tag_count None lang_tag_records None string_data 52
+name ranges 0..2 2..4 4..6 6..198 198..198 198..198
+name min_byte_range 0..198 min_table_bytes 198
+name record 0 platform 3 encoding 1 language 1033 name_id 1 length 8 offset 0 unicode true
+name   chars 4 text "Font"
+name record 1 platform 0 encoding 3 language 1033 name_id 2 length 4 offset 8 unicode true
+name   chars 2 text "\u{904}\u{fffd}"
+name record 2 platform 3 encoding 1 language 1033 name_id 3 length 4 offset 12 unicode true
+name   chars 2 text "\u{fffd}A"
+name record 3 platform 3 encoding 10 language 1033 name_id 4 length 6 offset 16 unicode true
+name   chars 2 text "\u{fffd}\u{1f600}"
+name record 4 platform 3 encoding 1 language 1033 name_id 5 length 4 offset 22 unicode true
+name   chars 2 text "\u{fffd}B"
+name record 5 platform 3 encoding 1 language 1033 name_id 6 length 3 offset 26 unicode true
+name   chars 1 text "C"
+name record 6 platform 0 encoding 4 language 1033 name_id 7 length 4 offset 29 unicode true
+name   chars 1 text "\u{10ffff}"
+name record 7 platform 1 encoding 0 language 1033 name_id 8 length 9 offset 33 unicode false
+name   chars 9 text "M\u{c4}\u{e4}\u{fc}\u{2022}\u{2026}\u{178}\u{f8ff}\u{2c7}"
+name record 8 platform 1 encoding 0 language 1033 name_id 9 length 4 offset 42 unicode false
+name   chars 4 text "\u{5c}\u{0}\u{9}\u{7f}"
+name record 9 platform 1 encoding 1 language 1033 name_id 10 length 2 offset 46 unicode false
+name   chars 0 text ""
+name record 10 platform 2 encoding 0 language 1033 name_id 11 length 2 offset 48 unicode false
+name   chars 0 text ""
+name record 11 platform 3 encoding 3 language 1033 name_id 12 length 2 offset 50 unicode false
+name   chars 0 text ""
+name record 12 platform 3 encoding 1 language 1033 name_id 13 length 0 offset 52 unicode true
+name   chars 0 text ""
+name record 13 platform 3 encoding 1 language 1033 name_id 256 length 4 offset 54 unicode true
+name   error An offset was out of bounds
+name record 14 platform 3 encoding 1 language 1033 name_id 257 length 4 offset 50 unicode true
+name   error An offset was out of bounds
+name record 15 platform 3 encoding 1 language 1033 name_id 65535 length 2 offset 50 unicode true
+name   chars 1 text "J"
+name @0 error An offset was out of bounds
+name @1 error An offset was out of bounds
+name @2 error An offset was out of bounds
+name @3 error An offset was out of bounds
+name @4 error An offset was out of bounds
+name @5 error An offset was out of bounds
+name @6 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @7 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @8 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @9 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @10 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @11 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @12 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @13 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @14 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @15 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @16 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @17 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @18 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @19 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @20 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @21 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @22 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @23 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @24 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @25 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @26 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @27 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @28 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @29 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @30 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @31 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @32 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @33 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @34 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @35 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @36 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @37 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @38 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @39 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @40 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @41 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @42 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @43 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @44 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @45 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @46 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @47 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @48 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @49 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @50 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @51 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @52 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @53 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @54 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @55 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @56 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @57 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @58 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @59 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @60 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @61 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @62 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @63 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @64 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @65 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @66 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @67 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @68 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @69 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @70 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @71 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @72 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @73 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @74 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @75 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @76 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @77 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @78 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @79 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @80 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @81 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @82 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @83 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @84 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @85 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @86 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @87 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @88 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @89 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @90 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @91 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @92 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @93 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @94 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @95 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @96 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @97 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @98 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @99 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @100 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @101 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @102 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @103 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @104 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @105 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @106 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @107 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @108 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @109 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @110 count 16 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..198
+name @249 count 16 records 16 lang_tag_count None lang_tag_records None string_data 51 min 0..198
+== name-lang-tags
+name len 44
+name version 1 count 1 storage_offset 32 lang_tag_count 3 lang_tag_records 3 string_data 12
+name ranges 0..2 2..4 4..6 6..18 18..20 20..32
+name min_byte_range 0..18 min_table_bytes 18
+name record 0 platform 3 encoding 1 language 32768 name_id 1 length 2 offset 10 unicode true
+name   chars 1 text "X"
+name lang_tag 0 length 10 offset 0
+name   chars 5 text "en-US"
+name lang_tag 1 length 2 offset 10
+name   chars 1 text "X"
+name lang_tag 2 length 4 offset 12
+name   error An offset was out of bounds
+name @0 error An offset was out of bounds
+name @1 error An offset was out of bounds
+name @2 error An offset was out of bounds
+name @3 error An offset was out of bounds
+name @4 error An offset was out of bounds
+name @5 error An offset was out of bounds
+name @6 count 1 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..18
+name @7 count 1 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..18
+name @8 count 1 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..18
+name @9 count 1 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..18
+name @10 count 1 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..18
+name @11 count 1 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..18
+name @12 count 1 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..18
+name @13 count 1 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..18
+name @14 count 1 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..18
+name @15 count 1 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..18
+name @16 count 1 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..18
+name @17 count 1 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..18
+name @18 count 1 records 1 lang_tag_count None lang_tag_records None string_data 0 min 0..18
+name @19 count 1 records 1 lang_tag_count None lang_tag_records None string_data 0 min 0..18
+name @20 count 1 records 1 lang_tag_count 3 lang_tag_records None string_data 0 min 0..18
+name @21 count 1 records 1 lang_tag_count 3 lang_tag_records None string_data 0 min 0..18
+name @22 count 1 records 1 lang_tag_count 3 lang_tag_records None string_data 0 min 0..18
+name @23 count 1 records 1 lang_tag_count 3 lang_tag_records None string_data 0 min 0..18
+name @24 count 1 records 1 lang_tag_count 3 lang_tag_records None string_data 0 min 0..18
+name @25 count 1 records 1 lang_tag_count 3 lang_tag_records None string_data 0 min 0..18
+name @26 count 1 records 1 lang_tag_count 3 lang_tag_records None string_data 0 min 0..18
+name @27 count 1 records 1 lang_tag_count 3 lang_tag_records None string_data 0 min 0..18
+name @28 count 1 records 1 lang_tag_count 3 lang_tag_records None string_data 0 min 0..18
+name @29 count 1 records 1 lang_tag_count 3 lang_tag_records None string_data 0 min 0..18
+name @30 count 1 records 1 lang_tag_count 3 lang_tag_records None string_data 0 min 0..18
+name @31 count 1 records 1 lang_tag_count 3 lang_tag_records None string_data 0 min 0..18
+name @32 count 1 records 1 lang_tag_count 3 lang_tag_records 3 string_data 0 min 0..18
+name @33 count 1 records 1 lang_tag_count 3 lang_tag_records 3 string_data 1 min 0..18
+name @34 count 1 records 1 lang_tag_count 3 lang_tag_records 3 string_data 2 min 0..18
+name @35 count 1 records 1 lang_tag_count 3 lang_tag_records 3 string_data 3 min 0..18
+name @36 count 1 records 1 lang_tag_count 3 lang_tag_records 3 string_data 4 min 0..18
+name @37 count 1 records 1 lang_tag_count 3 lang_tag_records 3 string_data 5 min 0..18
+name @38 count 1 records 1 lang_tag_count 3 lang_tag_records 3 string_data 6 min 0..18
+name @39 count 1 records 1 lang_tag_count 3 lang_tag_records 3 string_data 7 min 0..18
+name @40 count 1 records 1 lang_tag_count 3 lang_tag_records 3 string_data 8 min 0..18
+name @41 count 1 records 1 lang_tag_count 3 lang_tag_records 3 string_data 9 min 0..18
+name @42 count 1 records 1 lang_tag_count 3 lang_tag_records 3 string_data 10 min 0..18
+name @43 count 1 records 1 lang_tag_count 3 lang_tag_records 3 string_data 11 min 0..18
+name @44 count 1 records 1 lang_tag_count 3 lang_tag_records 3 string_data 12 min 0..18
+== name-storage-oob
+name len 18
+name version 0 count 1 storage_offset 200 lang_tag_count None lang_tag_records None string_data 0
+name ranges 0..2 2..4 4..6 6..18 18..18 18..18
+name min_byte_range 0..18 min_table_bytes 18
+name record 0 platform 3 encoding 1 language 1033 name_id 1 length 0 offset 0 unicode true
+name   chars 0 text ""
+name @0 error An offset was out of bounds
+name @1 error An offset was out of bounds
+name @2 error An offset was out of bounds
+name @3 error An offset was out of bounds
+name @4 error An offset was out of bounds
+name @5 error An offset was out of bounds
+name @6 count 1 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..18
+name @7 count 1 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..18
+name @8 count 1 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..18
+name @9 count 1 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..18
+name @10 count 1 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..18
+name @11 count 1 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..18
+name @12 count 1 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..18
+name @13 count 1 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..18
+name @14 count 1 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..18
+name @15 count 1 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..18
+name @16 count 1 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..18
+name @17 count 1 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..18
+name @18 count 1 records 1 lang_tag_count None lang_tag_records None string_data 0 min 0..18
+== name-short-records
+name len 30
+name version 1 count 4 storage_offset 30 lang_tag_count None lang_tag_records None string_data 0
+name ranges 0..2 2..4 4..6 6..54 54..56 56..56
+name min_byte_range 0..54 min_table_bytes 0
+name @0 error An offset was out of bounds
+name @1 error An offset was out of bounds
+name @2 error An offset was out of bounds
+name @3 error An offset was out of bounds
+name @4 error An offset was out of bounds
+name @5 error An offset was out of bounds
+name @6 count 4 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..54
+name @7 count 4 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..54
+name @8 count 4 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..54
+name @9 count 4 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..54
+name @10 count 4 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..54
+name @11 count 4 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..54
+name @12 count 4 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..54
+name @13 count 4 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..54
+name @14 count 4 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..54
+name @15 count 4 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..54
+name @16 count 4 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..54
+name @17 count 4 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..54
+name @18 count 4 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..54
+name @19 count 4 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..54
+name @20 count 4 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..54
+name @21 count 4 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..54
+name @22 count 4 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..54
+name @23 count 4 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..54
+name @24 count 4 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..54
+name @25 count 4 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..54
+name @26 count 4 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..54
+name @27 count 4 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..54
+name @28 count 4 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..54
+name @29 count 4 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..54
+name @30 count 4 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..54
+== post-v1
+post len 32
+post version 00010000 italic_angle -753664 underline_position -75 underline_thickness 50 is_fixed_pitch 1
+post mem 2 3 4 5 num_glyphs None glyph_name_index None
+post ranges 0..4 4..8 8..10 10..12 12..16 16..20 20..24 24..28 28..32 32..32 32..32 32..32
+post min_byte_range 0..32 min_table_bytes 32
+post @0 error An offset was out of bounds
+post @1 error An offset was out of bounds
+post @2 error An offset was out of bounds
+post @3 error An offset was out of bounds
+post @4 error An offset was out of bounds
+post @5 error An offset was out of bounds
+post @6 error An offset was out of bounds
+post @7 error An offset was out of bounds
+post @8 error An offset was out of bounds
+post @9 error An offset was out of bounds
+post @10 error An offset was out of bounds
+post @11 error An offset was out of bounds
+post @12 error An offset was out of bounds
+post @13 error An offset was out of bounds
+post @14 error An offset was out of bounds
+post @15 error An offset was out of bounds
+post @16 error An offset was out of bounds
+post @17 error An offset was out of bounds
+post @18 error An offset was out of bounds
+post @19 error An offset was out of bounds
+post @20 error An offset was out of bounds
+post @21 error An offset was out of bounds
+post @22 error An offset was out of bounds
+post @23 error An offset was out of bounds
+post @24 error An offset was out of bounds
+post @25 error An offset was out of bounds
+post @26 error An offset was out of bounds
+post @27 error An offset was out of bounds
+post @28 error An offset was out of bounds
+post @29 error An offset was out of bounds
+post @30 error An offset was out of bounds
+post @31 error An offset was out of bounds
+post @32 num_glyphs None glyph_name_index None string_data 32..32 min 0..32
+== post-v2
+post len 47
+post version 00020000 italic_angle -753664 underline_position -75 underline_thickness 50 is_fixed_pitch 1
+post mem 2 3 4 5 num_glyphs 3 glyph_name_index 3
+post ranges 0..4 4..8 8..10 10..12 12..16 16..20 20..24 24..28 28..32 32..34 34..40 40..47
+post min_byte_range 0..32 min_table_bytes 32
+post @0 error An offset was out of bounds
+post @1 error An offset was out of bounds
+post @2 error An offset was out of bounds
+post @3 error An offset was out of bounds
+post @4 error An offset was out of bounds
+post @5 error An offset was out of bounds
+post @6 error An offset was out of bounds
+post @7 error An offset was out of bounds
+post @8 error An offset was out of bounds
+post @9 error An offset was out of bounds
+post @10 error An offset was out of bounds
+post @11 error An offset was out of bounds
+post @12 error An offset was out of bounds
+post @13 error An offset was out of bounds
+post @14 error An offset was out of bounds
+post @15 error An offset was out of bounds
+post @16 error An offset was out of bounds
+post @17 error An offset was out of bounds
+post @18 error An offset was out of bounds
+post @19 error An offset was out of bounds
+post @20 error An offset was out of bounds
+post @21 error An offset was out of bounds
+post @22 error An offset was out of bounds
+post @23 error An offset was out of bounds
+post @24 error An offset was out of bounds
+post @25 error An offset was out of bounds
+post @26 error An offset was out of bounds
+post @27 error An offset was out of bounds
+post @28 error An offset was out of bounds
+post @29 error An offset was out of bounds
+post @30 error An offset was out of bounds
+post @31 error An offset was out of bounds
+post @32 num_glyphs None glyph_name_index None string_data 34..34 min 0..32
+post @33 num_glyphs None glyph_name_index None string_data 34..34 min 0..32
+post @34 num_glyphs 3 glyph_name_index None string_data 40..40 min 0..32
+post @35 num_glyphs 3 glyph_name_index None string_data 40..40 min 0..32
+post @36 num_glyphs 3 glyph_name_index None string_data 40..40 min 0..32
+post @37 num_glyphs 3 glyph_name_index None string_data 40..40 min 0..32
+post @38 num_glyphs 3 glyph_name_index None string_data 40..40 min 0..32
+post @39 num_glyphs 3 glyph_name_index None string_data 40..40 min 0..32
+post @40 num_glyphs 3 glyph_name_index 3 string_data 40..40 min 0..32
+post @41 num_glyphs 3 glyph_name_index 3 string_data 40..41 min 0..32
+post @42 num_glyphs 3 glyph_name_index 3 string_data 40..42 min 0..32
+post @43 num_glyphs 3 glyph_name_index 3 string_data 40..43 min 0..32
+post @44 num_glyphs 3 glyph_name_index 3 string_data 40..44 min 0..32
+post @45 num_glyphs 3 glyph_name_index 3 string_data 40..45 min 0..32
+post @46 num_glyphs 3 glyph_name_index 3 string_data 40..46 min 0..32
+post @47 num_glyphs 3 glyph_name_index 3 string_data 40..47 min 0..32
+== post-v2-short
+post len 36
+post version 00020000 italic_angle -753664 underline_position -75 underline_thickness 50 is_fixed_pitch 1
+post mem 2 3 4 5 num_glyphs 9 glyph_name_index None
+post ranges 0..4 4..8 8..10 10..12 12..16 16..20 20..24 24..28 28..32 32..34 34..52 52..52
+post min_byte_range 0..32 min_table_bytes 32
+post @0 error An offset was out of bounds
+post @1 error An offset was out of bounds
+post @2 error An offset was out of bounds
+post @3 error An offset was out of bounds
+post @4 error An offset was out of bounds
+post @5 error An offset was out of bounds
+post @6 error An offset was out of bounds
+post @7 error An offset was out of bounds
+post @8 error An offset was out of bounds
+post @9 error An offset was out of bounds
+post @10 error An offset was out of bounds
+post @11 error An offset was out of bounds
+post @12 error An offset was out of bounds
+post @13 error An offset was out of bounds
+post @14 error An offset was out of bounds
+post @15 error An offset was out of bounds
+post @16 error An offset was out of bounds
+post @17 error An offset was out of bounds
+post @18 error An offset was out of bounds
+post @19 error An offset was out of bounds
+post @20 error An offset was out of bounds
+post @21 error An offset was out of bounds
+post @22 error An offset was out of bounds
+post @23 error An offset was out of bounds
+post @24 error An offset was out of bounds
+post @25 error An offset was out of bounds
+post @26 error An offset was out of bounds
+post @27 error An offset was out of bounds
+post @28 error An offset was out of bounds
+post @29 error An offset was out of bounds
+post @30 error An offset was out of bounds
+post @31 error An offset was out of bounds
+post @32 num_glyphs None glyph_name_index None string_data 34..34 min 0..32
+post @33 num_glyphs None glyph_name_index None string_data 34..34 min 0..32
+post @34 num_glyphs 9 glyph_name_index None string_data 52..52 min 0..32
+post @35 num_glyphs 9 glyph_name_index None string_data 52..52 min 0..32
+post @36 num_glyphs 9 glyph_name_index None string_data 52..52 min 0..32
+== post-v2-5
+post len 36
+post version 00020005 italic_angle -753664 underline_position -75 underline_thickness 50 is_fixed_pitch 1
+post mem 2 3 4 5 num_glyphs 1 glyph_name_index 1
+post ranges 0..4 4..8 8..10 10..12 12..16 16..20 20..24 24..28 28..32 32..34 34..36 36..36
+post min_byte_range 0..32 min_table_bytes 32
+post @0 error An offset was out of bounds
+post @1 error An offset was out of bounds
+post @2 error An offset was out of bounds
+post @3 error An offset was out of bounds
+post @4 error An offset was out of bounds
+post @5 error An offset was out of bounds
+post @6 error An offset was out of bounds
+post @7 error An offset was out of bounds
+post @8 error An offset was out of bounds
+post @9 error An offset was out of bounds
+post @10 error An offset was out of bounds
+post @11 error An offset was out of bounds
+post @12 error An offset was out of bounds
+post @13 error An offset was out of bounds
+post @14 error An offset was out of bounds
+post @15 error An offset was out of bounds
+post @16 error An offset was out of bounds
+post @17 error An offset was out of bounds
+post @18 error An offset was out of bounds
+post @19 error An offset was out of bounds
+post @20 error An offset was out of bounds
+post @21 error An offset was out of bounds
+post @22 error An offset was out of bounds
+post @23 error An offset was out of bounds
+post @24 error An offset was out of bounds
+post @25 error An offset was out of bounds
+post @26 error An offset was out of bounds
+post @27 error An offset was out of bounds
+post @28 error An offset was out of bounds
+post @29 error An offset was out of bounds
+post @30 error An offset was out of bounds
+post @31 error An offset was out of bounds
+post @32 num_glyphs None glyph_name_index None string_data 34..34 min 0..32
+post @33 num_glyphs None glyph_name_index None string_data 34..34 min 0..32
+post @34 num_glyphs 1 glyph_name_index None string_data 36..36 min 0..32
+post @35 num_glyphs 1 glyph_name_index None string_data 36..36 min 0..32
+post @36 num_glyphs 1 glyph_name_index 1 string_data 36..36 min 0..32
+== post-v3
+post len 35
+post version 00030000 italic_angle -753664 underline_position -75 underline_thickness 50 is_fixed_pitch 1
+post mem 2 3 4 5 num_glyphs None glyph_name_index None
+post ranges 0..4 4..8 8..10 10..12 12..16 16..20 20..24 24..28 28..32 32..32 32..32 32..32
+post min_byte_range 0..32 min_table_bytes 32
+post @0 error An offset was out of bounds
+post @1 error An offset was out of bounds
+post @2 error An offset was out of bounds
+post @3 error An offset was out of bounds
+post @4 error An offset was out of bounds
+post @5 error An offset was out of bounds
+post @6 error An offset was out of bounds
+post @7 error An offset was out of bounds
+post @8 error An offset was out of bounds
+post @9 error An offset was out of bounds
+post @10 error An offset was out of bounds
+post @11 error An offset was out of bounds
+post @12 error An offset was out of bounds
+post @13 error An offset was out of bounds
+post @14 error An offset was out of bounds
+post @15 error An offset was out of bounds
+post @16 error An offset was out of bounds
+post @17 error An offset was out of bounds
+post @18 error An offset was out of bounds
+post @19 error An offset was out of bounds
+post @20 error An offset was out of bounds
+post @21 error An offset was out of bounds
+post @22 error An offset was out of bounds
+post @23 error An offset was out of bounds
+post @24 error An offset was out of bounds
+post @25 error An offset was out of bounds
+post @26 error An offset was out of bounds
+post @27 error An offset was out of bounds
+post @28 error An offset was out of bounds
+post @29 error An offset was out of bounds
+post @30 error An offset was out of bounds
+post @31 error An offset was out of bounds
+post @32 num_glyphs None glyph_name_index None string_data 32..32 min 0..32
+post @33 num_glyphs None glyph_name_index None string_data 32..32 min 0..32
+post @34 num_glyphs None glyph_name_index None string_data 32..32 min 0..32
+post @35 num_glyphs None glyph_name_index None string_data 32..32 min 0..32
+== hdmx-sorted
+hdmx len 32
+hdmx num_glyphs 3 version 0 num_records 3 size_device_record 8 records 3
+hdmx ranges 0..2 2..4 4..8 8..32
+hdmx min_byte_range 0..32 min_table_bytes 32
+hdmx record 0 pixel_size 8 max_width 13 widths 3 sum 35 head [0a 0c 0d]
+hdmx record 1 pixel_size 16 max_width 21 widths 3 sum 59 head [12 14 15]
+hdmx record 2 pixel_size 32 max_width 52 widths 3 sum 130 head [26 28 34]
+hdmx record_for_size 8 pixel_size 8 max_width 13 widths 3
+hdmx record_for_size 16 pixel_size 16 max_width 21 widths 3
+hdmx record_for_size 32 pixel_size 32 max_width 52 widths 3
+hdmx record_for_size misses 253
+hdmx cmp 8 Less eq false
+hdmx cmp 16 Less eq false
+hdmx @0 error An offset was out of bounds
+hdmx @1 error An offset was out of bounds
+hdmx @2 error An offset was out of bounds
+hdmx @3 error An offset was out of bounds
+hdmx @4 error An offset was out of bounds
+hdmx @5 error An offset was out of bounds
+hdmx @6 error An offset was out of bounds
+hdmx @7 error An offset was out of bounds
+hdmx @8 num_records 3 size 8 records 0 ok 0 min 0..32
+hdmx @9 num_records 3 size 8 records 0 ok 0 min 0..32
+hdmx @10 num_records 3 size 8 records 0 ok 0 min 0..32
+hdmx @11 num_records 3 size 8 records 0 ok 0 min 0..32
+hdmx @12 num_records 3 size 8 records 0 ok 0 min 0..32
+hdmx @13 num_records 3 size 8 records 0 ok 0 min 0..32
+hdmx @14 num_records 3 size 8 records 0 ok 0 min 0..32
+hdmx @15 num_records 3 size 8 records 0 ok 0 min 0..32
+hdmx @16 num_records 3 size 8 records 0 ok 0 min 0..32
+hdmx @17 num_records 3 size 8 records 0 ok 0 min 0..32
+hdmx @18 num_records 3 size 8 records 0 ok 0 min 0..32
+hdmx @19 num_records 3 size 8 records 0 ok 0 min 0..32
+hdmx @20 num_records 3 size 8 records 0 ok 0 min 0..32
+hdmx @21 num_records 3 size 8 records 0 ok 0 min 0..32
+hdmx @22 num_records 3 size 8 records 0 ok 0 min 0..32
+hdmx @23 num_records 3 size 8 records 0 ok 0 min 0..32
+hdmx @24 num_records 3 size 8 records 0 ok 0 min 0..32
+hdmx @25 num_records 3 size 8 records 0 ok 0 min 0..32
+hdmx @26 num_records 3 size 8 records 0 ok 0 min 0..32
+hdmx @27 num_records 3 size 8 records 0 ok 0 min 0..32
+hdmx @28 num_records 3 size 8 records 0 ok 0 min 0..32
+hdmx @29 num_records 3 size 8 records 0 ok 0 min 0..32
+hdmx @30 num_records 3 size 8 records 0 ok 0 min 0..32
+hdmx @31 num_records 3 size 8 records 0 ok 0 min 0..32
+hdmx @32 num_records 3 size 8 records 3 ok 3 min 0..32
+== hdmx-unsorted
+hdmx len 28
+hdmx num_glyphs 2 version 0 num_records 5 size_device_record 4 records 5
+hdmx ranges 0..2 2..4 4..8 8..28
+hdmx min_byte_range 0..28 min_table_bytes 28
+hdmx record 0 pixel_size 20 max_width 9 widths 2 sum 17 head [08 09]
+hdmx record 1 pixel_size 10 max_width 5 widths 2 sum 9 head [04 05]
+hdmx record 2 pixel_size 10 max_width 6 widths 2 sum 12 head [06 06]
+hdmx record 3 pixel_size 30 max_width 15 widths 2 sum 30 head [0f 0f]
+hdmx record 4 pixel_size 20 max_width 9 widths 2 sum 17 head [08 09]
+hdmx record_for_size 10 pixel_size 10 max_width 6 widths 2
+hdmx record_for_size 20 pixel_size 20 max_width 9 widths 2
+hdmx record_for_size misses 254
+hdmx cmp 20 Greater eq false
+hdmx cmp 10 Less eq false
+hdmx cmp 10 Less eq false
+hdmx cmp 30 Greater eq false
+hdmx @0 error An offset was out of bounds
+hdmx @1 error An offset was out of bounds
+hdmx @2 error An offset was out of bounds
+hdmx @3 error An offset was out of bounds
+hdmx @4 error An offset was out of bounds
+hdmx @5 error An offset was out of bounds
+hdmx @6 error An offset was out of bounds
+hdmx @7 error An offset was out of bounds
+hdmx @8 num_records 5 size 4 records 0 ok 0 min 0..28
+hdmx @9 num_records 5 size 4 records 0 ok 0 min 0..28
+hdmx @10 num_records 5 size 4 records 0 ok 0 min 0..28
+hdmx @11 num_records 5 size 4 records 0 ok 0 min 0..28
+hdmx @12 num_records 5 size 4 records 0 ok 0 min 0..28
+hdmx @13 num_records 5 size 4 records 0 ok 0 min 0..28
+hdmx @14 num_records 5 size 4 records 0 ok 0 min 0..28
+hdmx @15 num_records 5 size 4 records 0 ok 0 min 0..28
+hdmx @16 num_records 5 size 4 records 0 ok 0 min 0..28
+hdmx @17 num_records 5 size 4 records 0 ok 0 min 0..28
+hdmx @18 num_records 5 size 4 records 0 ok 0 min 0..28
+hdmx @19 num_records 5 size 4 records 0 ok 0 min 0..28
+hdmx @20 num_records 5 size 4 records 0 ok 0 min 0..28
+hdmx @21 num_records 5 size 4 records 0 ok 0 min 0..28
+hdmx @22 num_records 5 size 4 records 0 ok 0 min 0..28
+hdmx @23 num_records 5 size 4 records 0 ok 0 min 0..28
+hdmx @24 num_records 5 size 4 records 0 ok 0 min 0..28
+hdmx @25 num_records 5 size 4 records 0 ok 0 min 0..28
+hdmx @26 num_records 5 size 4 records 0 ok 0 min 0..28
+hdmx @27 num_records 5 size 4 records 0 ok 0 min 0..28
+hdmx @28 num_records 5 size 4 records 5 ok 5 min 0..28
+== hdmx-zero-size
+hdmx len 13
+hdmx num_glyphs 3 version 0 num_records 4 size_device_record 0 records 0
+hdmx ranges 0..2 2..4 4..8 8..8
+hdmx min_byte_range 0..8 min_table_bytes 8
+hdmx record_for_size misses 256
+hdmx @0 error An offset was out of bounds
+hdmx @1 error An offset was out of bounds
+hdmx @2 error An offset was out of bounds
+hdmx @3 error An offset was out of bounds
+hdmx @4 error An offset was out of bounds
+hdmx @5 error An offset was out of bounds
+hdmx @6 error An offset was out of bounds
+hdmx @7 error An offset was out of bounds
+hdmx @8 num_records 4 size 0 records 0 ok 0 min 0..8
+hdmx @9 num_records 4 size 0 records 0 ok 0 min 0..8
+hdmx @10 num_records 4 size 0 records 0 ok 0 min 0..8
+hdmx @11 num_records 4 size 0 records 0 ok 0 min 0..8
+hdmx @12 num_records 4 size 0 records 0 ok 0 min 0..8
+hdmx @13 num_records 4 size 0 records 0 ok 0 min 0..8
+== hdmx-short-records
+hdmx len 16
+hdmx num_glyphs 6 version 0 num_records 2 size_device_record 4 records 2
+hdmx ranges 0..2 2..4 4..8 8..16
+hdmx min_byte_range 0..16 min_table_bytes 16
+hdmx record 0 error An offset was out of bounds
+hdmx record 1 error An offset was out of bounds
+hdmx record_for_size misses 256
+hdmx @0 error An offset was out of bounds
+hdmx @1 error An offset was out of bounds
+hdmx @2 error An offset was out of bounds
+hdmx @3 error An offset was out of bounds
+hdmx @4 error An offset was out of bounds
+hdmx @5 error An offset was out of bounds
+hdmx @6 error An offset was out of bounds
+hdmx @7 error An offset was out of bounds
+hdmx @8 num_records 2 size 4 records 0 ok 0 min 0..16
+hdmx @9 num_records 2 size 4 records 0 ok 0 min 0..16
+hdmx @10 num_records 2 size 4 records 0 ok 0 min 0..16
+hdmx @11 num_records 2 size 4 records 0 ok 0 min 0..16
+hdmx @12 num_records 2 size 4 records 0 ok 0 min 0..16
+hdmx @13 num_records 2 size 4 records 0 ok 0 min 0..16
+hdmx @14 num_records 2 size 4 records 0 ok 0 min 0..16
+hdmx @15 num_records 2 size 4 records 0 ok 0 min 0..16
+hdmx @16 num_records 2 size 4 records 2 ok 0 min 0..16
+== hdmx-truncated
+hdmx len 16
+hdmx num_glyphs 2 version 0 num_records 9 size_device_record 4 records 0
+hdmx ranges 0..2 2..4 4..8 8..44
+hdmx min_byte_range 0..44 min_table_bytes 0
+hdmx record_for_size misses 256
+hdmx @0 error An offset was out of bounds
+hdmx @1 error An offset was out of bounds
+hdmx @2 error An offset was out of bounds
+hdmx @3 error An offset was out of bounds
+hdmx @4 error An offset was out of bounds
+hdmx @5 error An offset was out of bounds
+hdmx @6 error An offset was out of bounds
+hdmx @7 error An offset was out of bounds
+hdmx @8 num_records 9 size 4 records 0 ok 0 min 0..44
+hdmx @9 num_records 9 size 4 records 0 ok 0 min 0..44
+hdmx @10 num_records 9 size 4 records 0 ok 0 min 0..44
+hdmx @11 num_records 9 size 4 records 0 ok 0 min 0..44
+hdmx @12 num_records 9 size 4 records 0 ok 0 min 0..44
+hdmx @13 num_records 9 size 4 records 0 ok 0 min 0..44
+hdmx @14 num_records 9 size 4 records 0 ok 0 min 0..44
+hdmx @15 num_records 9 size 4 records 0 ok 0 min 0..44
+hdmx @16 num_records 9 size 4 records 0 ok 0 min 0..44
+== gasp-smoke
+gasp len 12
+gasp version 1 num_ranges 2 gasp_ranges 2
+gasp ranges 0..2 2..4 4..12
+gasp min_byte_range 0..12 min_table_bytes 12
+gasp range 0 max_ppem 404 behavior 0003 GASP_GRIDFIT | GASP_DOGRAY raw [00 03] gridfit true all false
+gasp range 1 max_ppem 65535 behavior 000c GASP_SYMMETRIC_GRIDFIT | GASP_SYMMETRIC_SMOOTHING raw [00 0c] gridfit false all false
+gasp cmp Less eq false
+gasp @0 error An offset was out of bounds
+gasp @1 error An offset was out of bounds
+gasp @2 error An offset was out of bounds
+gasp @3 error An offset was out of bounds
+gasp @4 num_ranges 2 gasp_ranges 0 min 0..12
+gasp @5 num_ranges 2 gasp_ranges 0 min 0..12
+gasp @6 num_ranges 2 gasp_ranges 0 min 0..12
+gasp @7 num_ranges 2 gasp_ranges 0 min 0..12
+gasp @8 num_ranges 2 gasp_ranges 0 min 0..12
+gasp @9 num_ranges 2 gasp_ranges 0 min 0..12
+gasp @10 num_ranges 2 gasp_ranges 0 min 0..12
+gasp @11 num_ranges 2 gasp_ranges 0 min 0..12
+gasp @12 num_ranges 2 gasp_ranges 2 min 0..12
+== gasp-unknown-bits
+gasp len 20
+gasp version 0 num_ranges 4 gasp_ranges 4
+gasp ranges 0..2 2..4 4..20
+gasp min_byte_range 0..20 min_table_bytes 20
+gasp range 0 max_ppem 8 behavior 0000 (empty) raw [ff f0] gridfit false all false
+gasp range 1 max_ppem 8 behavior 0000 (empty) raw [00 00] gridfit false all false
+gasp range 2 max_ppem 16 behavior 000f GASP_GRIDFIT | GASP_DOGRAY | GASP_SYMMETRIC_GRIDFIT | GASP_SYMMETRIC_SMOOTHING raw [ff ff] gridfit true all true
+gasp range 3 max_ppem 16 behavior 000f GASP_GRIDFIT | GASP_DOGRAY | GASP_SYMMETRIC_GRIDFIT | GASP_SYMMETRIC_SMOOTHING raw [00 0f] gridfit true all true
+gasp cmp Equal eq false
+gasp cmp Less eq false
+gasp cmp Equal eq false
+gasp @0 error An offset was out of bounds
+gasp @1 error An offset was out of bounds
+gasp @2 error An offset was out of bounds
+gasp @3 error An offset was out of bounds
+gasp @4 num_ranges 4 gasp_ranges 0 min 0..20
+gasp @5 num_ranges 4 gasp_ranges 0 min 0..20
+gasp @6 num_ranges 4 gasp_ranges 0 min 0..20
+gasp @7 num_ranges 4 gasp_ranges 0 min 0..20
+gasp @8 num_ranges 4 gasp_ranges 0 min 0..20
+gasp @9 num_ranges 4 gasp_ranges 0 min 0..20
+gasp @10 num_ranges 4 gasp_ranges 0 min 0..20
+gasp @11 num_ranges 4 gasp_ranges 0 min 0..20
+gasp @12 num_ranges 4 gasp_ranges 0 min 0..20
+gasp @13 num_ranges 4 gasp_ranges 0 min 0..20
+gasp @14 num_ranges 4 gasp_ranges 0 min 0..20
+gasp @15 num_ranges 4 gasp_ranges 0 min 0..20
+gasp @16 num_ranges 4 gasp_ranges 0 min 0..20
+gasp @17 num_ranges 4 gasp_ranges 0 min 0..20
+gasp @18 num_ranges 4 gasp_ranges 0 min 0..20
+gasp @19 num_ranges 4 gasp_ranges 0 min 0..20
+gasp @20 num_ranges 4 gasp_ranges 4 min 0..20
+== gasp-truncated
+gasp len 12
+gasp version 1 num_ranges 5 gasp_ranges 0
+gasp ranges 0..2 2..4 4..24
+gasp min_byte_range 0..24 min_table_bytes 0
+gasp @0 error An offset was out of bounds
+gasp @1 error An offset was out of bounds
+gasp @2 error An offset was out of bounds
+gasp @3 error An offset was out of bounds
+gasp @4 num_ranges 5 gasp_ranges 0 min 0..24
+gasp @5 num_ranges 5 gasp_ranges 0 min 0..24
+gasp @6 num_ranges 5 gasp_ranges 0 min 0..24
+gasp @7 num_ranges 5 gasp_ranges 0 min 0..24
+gasp @8 num_ranges 5 gasp_ranges 0 min 0..24
+gasp @9 num_ranges 5 gasp_ranges 0 min 0..24
+gasp @10 num_ranges 5 gasp_ranges 0 min 0..24
+gasp @11 num_ranges 5 gasp_ranges 0 min 0..24
+gasp @12 num_ranges 5 gasp_ranges 0 min 0..24
+== vorg-sample
+VORG len 16
+vorg version 1.0 default 880 num 2 metrics 2
+vorg ranges 0..4 4..6 6..8 8..16
+vorg min_byte_range 0..16 min_table_bytes 16
+vorg metric 0 gid 1 y 867
+vorg metric 1 gid 3 y 824
+vorg cmp Less eq false
+vorg origin 0 880
+vorg origin 1 867
+vorg origin 2 880
+vorg origin 3 824
+vorg origin 4 880
+vorg origin 65535 880
+VORG @0 error An offset was out of bounds
+VORG @1 error An offset was out of bounds
+VORG @2 error An offset was out of bounds
+VORG @3 error An offset was out of bounds
+VORG @4 error An offset was out of bounds
+VORG @5 error An offset was out of bounds
+VORG @6 error An offset was out of bounds
+VORG @7 error An offset was out of bounds
+VORG @8 default 880 num 2 metrics 0 min 0..16
+VORG @9 default 880 num 2 metrics 0 min 0..16
+VORG @10 default 880 num 2 metrics 0 min 0..16
+VORG @11 default 880 num 2 metrics 0 min 0..16
+VORG @12 default 880 num 2 metrics 0 min 0..16
+VORG @13 default 880 num 2 metrics 0 min 0..16
+VORG @14 default 880 num 2 metrics 0 min 0..16
+VORG @15 default 880 num 2 metrics 0 min 0..16
+VORG @16 default 880 num 2 metrics 2 min 0..16
+== vorg-duplicates
+VORG len 36
+vorg version 1.0 default -5 num 7 metrics 7
+vorg ranges 0..4 4..6 6..8 8..36
+vorg min_byte_range 0..36 min_table_bytes 36
+vorg metric 0 gid 2 y 10
+vorg metric 1 gid 2 y 20
+vorg metric 2 gid 2 y 30
+vorg metric 3 gid 2 y 40
+vorg metric 4 gid 7 y 70
+vorg metric 5 gid 5 y 50
+vorg metric 6 gid 9 y -90
+vorg cmp Less eq false
+vorg cmp Less eq false
+vorg cmp Less eq false
+vorg cmp Less eq false
+vorg cmp Greater eq false
+vorg cmp Less eq false
+vorg origin 0 -5
+vorg origin 1 -5
+vorg origin 2 40
+vorg origin 3 -5
+vorg origin 4 -5
+vorg origin 5 50
+vorg origin 6 -5
+vorg origin 7 -5
+vorg origin 8 -5
+vorg origin 9 -90
+vorg origin 10 -5
+vorg origin 11 -5
+vorg origin 12 -5
+vorg origin 65535 -5
+VORG @0 error An offset was out of bounds
+VORG @1 error An offset was out of bounds
+VORG @2 error An offset was out of bounds
+VORG @3 error An offset was out of bounds
+VORG @4 error An offset was out of bounds
+VORG @5 error An offset was out of bounds
+VORG @6 error An offset was out of bounds
+VORG @7 error An offset was out of bounds
+VORG @8 default -5 num 7 metrics 0 min 0..36
+VORG @9 default -5 num 7 metrics 0 min 0..36
+VORG @10 default -5 num 7 metrics 0 min 0..36
+VORG @11 default -5 num 7 metrics 0 min 0..36
+VORG @12 default -5 num 7 metrics 0 min 0..36
+VORG @13 default -5 num 7 metrics 0 min 0..36
+VORG @14 default -5 num 7 metrics 0 min 0..36
+VORG @15 default -5 num 7 metrics 0 min 0..36
+VORG @16 default -5 num 7 metrics 0 min 0..36
+VORG @17 default -5 num 7 metrics 0 min 0..36
+VORG @18 default -5 num 7 metrics 0 min 0..36
+VORG @19 default -5 num 7 metrics 0 min 0..36
+VORG @20 default -5 num 7 metrics 0 min 0..36
+VORG @21 default -5 num 7 metrics 0 min 0..36
+VORG @22 default -5 num 7 metrics 0 min 0..36
+VORG @23 default -5 num 7 metrics 0 min 0..36
+VORG @24 default -5 num 7 metrics 0 min 0..36
+VORG @25 default -5 num 7 metrics 0 min 0..36
+VORG @26 default -5 num 7 metrics 0 min 0..36
+VORG @27 default -5 num 7 metrics 0 min 0..36
+VORG @28 default -5 num 7 metrics 0 min 0..36
+VORG @29 default -5 num 7 metrics 0 min 0..36
+VORG @30 default -5 num 7 metrics 0 min 0..36
+VORG @31 default -5 num 7 metrics 0 min 0..36
+VORG @32 default -5 num 7 metrics 0 min 0..36
+VORG @33 default -5 num 7 metrics 0 min 0..36
+VORG @34 default -5 num 7 metrics 0 min 0..36
+VORG @35 default -5 num 7 metrics 0 min 0..36
+VORG @36 default -5 num 7 metrics 7 min 0..36
+== vorg-truncated
+VORG len 16
+vorg version 1.0 default 100 num 3 metrics 0
+vorg ranges 0..4 4..6 6..8 8..20
+vorg min_byte_range 0..20 min_table_bytes 0
+vorg origin 0 100
+vorg origin 1 100
+vorg origin 2 100
+vorg origin 3 100
+vorg origin 4 100
+vorg origin 65535 100
+VORG @0 error An offset was out of bounds
+VORG @1 error An offset was out of bounds
+VORG @2 error An offset was out of bounds
+VORG @3 error An offset was out of bounds
+VORG @4 error An offset was out of bounds
+VORG @5 error An offset was out of bounds
+VORG @6 error An offset was out of bounds
+VORG @7 error An offset was out of bounds
+VORG @8 default 100 num 3 metrics 0 min 0..20
+VORG @9 default 100 num 3 metrics 0 min 0..20
+VORG @10 default 100 num 3 metrics 0 min 0..20
+VORG @11 default 100 num 3 metrics 0 min 0..20
+VORG @12 default 100 num 3 metrics 0 min 0..20
+VORG @13 default 100 num 3 metrics 0 min 0..20
+VORG @14 default 100 num 3 metrics 0 min 0..20
+VORG @15 default 100 num 3 metrics 0 min 0..20
+VORG @16 default 100 num 3 metrics 0 min 0..20

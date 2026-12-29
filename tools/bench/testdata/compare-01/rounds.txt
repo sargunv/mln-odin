@@ -1,0 +1,28 @@
+mln-bench compare: this checkout against main (179d8efe1c0f)
+harness fedcba9876543210 on the base and 0123456789abcdef on this checkout, each side's own: a change can come from either harness
+only the base's harness has, not compared: micro/old, micro/older
+only this checkout's harness has, not compared: micro/new
+noise: a count's larger range over either side's runs, and for instructions the most a build laid out differently moved them; a change over 2x its noise is marked more or less, except in start_heap, which the setup left
+times: 6 interleaved rounds; wall and gpu each marked when its Mann-Whitney p, Holm-adjusted over the scenarios, is under 0.05
+load average: 1.2 before the rounds, 3.8 after, which counts the rounds' own work
+environment: macos 26.0 aarch64, Apple M4
+environment: macos 26.0 aarch64, Apple M4, Apple M4 (Metal)
+
+micro/expression/parse/liberty (counts: 3 base runs, 1 of this checkout)
+  metric            base      this  change  noise  moved
+  instructions     812 M     820 M  +0.98%   1.2%
+  allocations       1000      1001  +0.10%  0.00%   more
+  requests             0         3     new  0.00%   more
+  lost                 0        -3    gone  0.00%   less
+  start_heap    3.50 MiB  3.50 MiB  +0.00%  0.00%
+  peak_heap     4.00 KiB  2.00 KiB  -50.0%  25.0%
+  only_base         12.5         -
+  wall           1.25 ms   1.24 ms   -1.0%
+
+macro/frame/street (counts: 6 base runs, 6 of this checkout)
+  not comparable: the sides ran in different environments (os: macos 26.0 / macos 27.0)
+  metric     base     this  change    noise  moved
+  wall    10.0 ms  11.0 ms  +10.0%  p=0.004
+  gpu      500 µs   400 µs  -20.0%  p=1.000   less
+
+4 changes beyond noise

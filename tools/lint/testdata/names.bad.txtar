@@ -1,0 +1,54 @@
+# A test, and a C symbol that the package exports, are called what names.tsv says and are in the file it
+# gives; only a `port__` test is free.
+want engine/tile_test.odin:14 names
+want engine/tile_test.odin:19 names
+want ffi/c/map.odin:5 names
+want ffi/c/map.odin:7 names
+want ffi/c/map.odin:9 names
+-- names.tsv --
+rust_path	kind	odin_dir	odin_file	odin_ident	origin
+mln_engine::tile::Tile	struct	engine	tile.odin	Tile	rust
+mln_engine::tile::tests::parses	test	engine	tile_test.odin	tile__tests__parses	rust
+mln_engine::render::tests::draws	test	engine	render_test.odin	render__tests__draws	rust
+maplibre_native_c::map::mln_map_create	fn	ffi/c	map.odin	mln_map_create	rust
+maplibre_native_c::style::mln_style_set	fn	ffi/c	style.odin	mln_style_set	rust
+maplibre_native_c::map::mln_map_old	fn	ffi/c	map.odin	mln_map_old	dropped: gone
+-- ffi/c/exports_generated.txt --
+_mln_map_create
+_mln_map_new
+_mln_map_old
+_mln_style_set
+-- ffi/c/map.odin --
+package mln_ffi_c
+
+mln_map_create :: proc "c" () {}
+
+mln_map_new :: proc "c" () {}
+
+mln_style_set :: proc "c" () {}
+
+mln_map_old :: proc "c" () {}
+
+mln_map_helper :: proc() {}
+-- engine/tile_test.odin --
+#+test
+#+private file
+package mln_engine
+
+import "core:testing"
+import "mln:support/testkit"
+
+@(test)
+tile__tests__parses :: proc(t: ^testing.T) {
+	testkit.begin(t)
+}
+
+@(test)
+tile__tests__invented :: proc(t: ^testing.T) {
+	testkit.begin(t)
+}
+
+@(test)
+render__tests__draws :: proc(t: ^testing.T) {
+	testkit.begin(t)
+}

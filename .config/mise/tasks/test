@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+#MISE description="Run the tests, leak-checked, under Metal's API validation, with a line per package"
+#MISE depends=["deps:style-spec"]
+#USAGE flag "--gated" help="Run only the tests that a feature define compiles out of the default build, in builds with their defines"
+#USAGE flag "--isolated" help="Run each test in a process of its own (the default for engine, builtins, backends/metal, ffi/c, ffi/runtime and examples/common, their tests/* packages and ffi/plugin_c/tests/*)"
+#USAGE flag "--define <define>" var=#true help="A define for the build, such as `MLN_ENGINE_MEMORY_CACHE=true`"
+#USAGE flag "--run-ignored" help="Run the `#[ignore]` tests too, which are otherwise SKIPPED (-define:MLN_RUN_IGNORED=true)"
+#USAGE flag "--verbose" help="List every test, not only those that fail"
+#USAGE arg "[package]" help="The package, such as `style`; every package by default"
+#USAGE arg "[tests]..." var=#true help="Tests of that package to run, by name or glob; all by default"
+# Builds each test binary once and selects tests at run time. A test that a
+# feature define compiles out is GATED and an ignored one SKIPPED; a FAIL, a leak
+# or a build error fails the task. A run of all of a package's tests writes
+# target/reports/<package clause>.json, which parity reads, and --gated
+# adds its results there.
+set -euo pipefail
+args=()
+if [[ ${usage_gated:-false} == true ]]; then
+    args+=(--gated)
+fi
+if [[ ${usage_isolated:-false} == true ]]; then
+    args+=(--isolated)
+fi
+if [[ ${usage_run_ignored:-false} == true ]]; then
+    args+=(--run-ignored)
+fi
+if [[ ${usage_verbose:-false} == true ]]; then
+    args+=(--verbose)
+fi
+eval "set -- ${usage_define:-}"
+for define in "$@"; do
+    args+=(--define "$define")
+done
+eval "set -- ${usage_tests:-}"
+if [[ -n ${usage_package:-} ]]; then
+    set -- "$usage_package" "$@"
+fi
+exec sh build.sh test ${args[@]+"${args[@]}"} -- "$@"

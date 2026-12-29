@@ -1,0 +1,1526 @@
+test:all false
+test:map false
+test:files true
+test:raster false
+float true true true map true true true
+bool false true false map false true false
+color true true true map true true true
+vec2 true true true map true true true
+latlng true false true map true false true
+rotation true true true map true true true
+string false false false map false false false
+enum false true false map false true false
+use 0 0 false false false true
+use 1 1 true false false false
+use 2 2 false true false false
+use 3 3 true true true false
+use 4 none
+# 1
+  Layer { id: "a", type: "test:all", .. } LayerStyle { id: "a", type: "test:all", .. } LayerTypeInfo { name: "test:all", source: Geometry, from_json: true } Visible
+  json {"id":"a","source":"s","type":"test:all"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 0001610173000000000000000000f0ff000000000000f07f0008000001000200030004000500060007001000000000000000000100000001000000020000000200000003000000030000000400000004000000050000000500000006000000060000000700000007000000
+  read 0 true false
+  copy {"id":"copy","source":"s","type":"test:all"}
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  differs 
+# 2
+  Layer { id: "b", type: "test:all", .. } LayerStyle { id: "b", type: "test:all", .. } LayerTypeInfo { name: "test:all", source: Geometry, from_json: true } Visible
+  json {"filter":["==",["get","k"],["global-state","k"]],"id":"b","layout":{"a-bool":["boolean",["get","b"]],"a-color":["to-color",["global-state","name"]],"a-enum":["to-string",["global-state","mode"]],"a-float":2.0,"a-latlng":[-122.0,45.0],"a-rotation":["test:host"],"a-string":["match",["get","k"],"a","x","y"],"a-vec2":[3.0,4.0]},"paint":{"l-bool":["boolean",["global-state","v"]],"l-color":"rgba(0,0,255,1)","l-enum":["to-string",["global-state","mode"]],"l-float":["number",["global-state","w"]],"l-latlng":[1.0,2.0],"l-rotation":["test:host"],"l-string":["to-string",["global-state","s"]],"l-vec2":[5.0,6.0],"z-bool":false,"z-color":"rgba(0,255,0,1)","z-enum":"raised","z-float":10.0,"z-float-transition":{"duration":500},"z-latlng":[-122.0,45.0],"z-rotation":90.0,"z-string":"hello","z-vec2":[3.0,4.0]},"source":"s","source-layer":"w","type":"test:all"}
+  zooms -inf inf
+  visibility null
+  layout Feature|GlobalState|Host
+  state k,mode,name,s,v,w host test:host
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 00016201730177010204000301036765740001000303016b010c676c6f62616c2d73746174650001000303016b0000000000000000f0ff000000000000f07f0008000100000040010202020201010367657400010003030162010000000000020202030401010c676c6f62616c2d73746174650001000303046e616d650000000003010000404000008040040100000000008046400000000000805ec00502020109746573743a686f73740000000000000602020e0301036765740001000303016b0101016100010003030178000303017900000000070202030301010c676c6f62616c2d73746174650001000303046d6f64650000000010000100002041010080cab5ee0100000202020101010c676c6f62616c2d73746174650001000303017701000000000000000101000000010202020201010c676c6f62616c2d73746174650001000303017601000000000000000201000000000000803f000000000000803f0000020100000000000000000000803f0000803f000003010000404000008040000003010000a0400000c0400000040100000000008046400000000000805ec0000004010000000000000040000000000000f03f00000501000000000080564000000502020109746573743a686f7374000000000000000006010568656c6c6f0000060202030301010c676c6f62616c2d7374617465000100030301730000000000000701067261697365640000070202030301010c676c6f62616c2d73746174650001000303046d6f6465000000000000
+  read 0 true false
+  copy {"filter":["==",["get","k"],["global-state","k"]],"id":"copy","layout":{"a-bool":["boolean",["get","b"]],"a-color":["to-color",["global-state","name"]],"a-enum":["to-string",["global-state","mode"]],"a-float":2.0,"a-latlng":[-122.0,45.0],"a-rotation":["test:host"],"a-string":["match",["get","k"],"a","x","y"],"a-vec2":[3.0,4.0]},"source":"s","source-layer":"w","type":"test:all"}
+  layout Style false false
+  layout Style false true
+  layout Style false false
+  layout Style false false
+  layout Style false false
+  layout Style false false
+  layout Style false true
+  layout Style false false
+  differs 3
+  changed 010000100000000000000000 010000100000000000000000
+  frame before false None
+   paint mask 11111111 None state  host  same true true wire true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+  frame 0 true GlobalState|Host
+   paint mask 11111111 None state  host  same true false wire true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 000000000040 float 2.0 Some(2.0) Some(2.0) 2.0 key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 020000000000000000000000803f0000803f color 00000000000000000000803f0000803f 00000000000000000000803f0000803f true 00000000000000000000803f0000803f key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 03000000a0400000c040 vec2 [5.0, 6.0] [5.0, 6.0] key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 04000000000000000040000000000000f03f latlng 2.0 1.0 2.0 1.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 05000000000000000440 rotation 2.5 2.5 key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 060000 string "" "" true false index None None key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+    true None state  host  wire 070004666c6174 string "flat" "flat" false true index Some(5) Some(5) key true
+  frame 600 true GlobalState|Host
+   paint mask 11111111 None state  host  same true false wire true
+    true None state  host  wire 000000002041 float 10.0 Some(10.0) Some(10.0) 10.0 key true
+    true None state  host  wire 000000000040 float 2.0 Some(2.0) Some(2.0) 2.0 key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 02000000003f0000003f000000000000803f color 0000003f0000003f000000000000803f 0000003f0000003f000000000000803f true 0000003f0000003f000000000000803f key true
+    true None state  host  wire 020000000000000000000000803f0000803f color 00000000000000000000803f0000803f 00000000000000000000803f0000803f true 00000000000000000000803f0000803f key true
+    true None state  host  wire 03000000004000004040 vec2 [2.0, 3.0] [2.0, 3.0] key true
+    true None state  host  wire 03000000a0400000c040 vec2 [5.0, 6.0] [5.0, 6.0] key true
+    true None state  host  wire 04000000000000803b4000000000008049c0 latlng 27.5 -51.0 27.5 -51.0 key true
+    true None state  host  wire 04000000000000000040000000000000f03f latlng 2.0 1.0 2.0 1.0 key true
+    true None state  host  wire 05000000000000004e40 rotation 60.0 60.0 key true
+    true None state  host  wire 05000000000000000440 rotation 2.5 2.5 key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 060000 string "" "" true false index None None key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+    true None state  host  wire 070004666c6174 string "flat" "flat" false true index Some(5) Some(5) key true
+  frame 850 true GlobalState|Host
+   paint mask 11111111 None state  host  same true false wire true
+    true None state  host  wire 000000002041 float 10.0 Some(10.0) Some(10.0) 10.0 key true
+    true None state  host  wire 000000000040 float 2.0 Some(2.0) Some(2.0) 2.0 key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 0200ccfd903d46e06d3f000000000000803f color ccfd903d46e06d3f000000000000803f ccfd903d46e06d3f000000000000803f true ccfd903d46e06d3f000000000000803f key true
+    true None state  host  wire 020000000000000000000000803f0000803f color 00000000000000000000803f0000803f 00000000000000000000803f0000803f true 00000000000000000000803f0000803f key true
+    true None state  host  wire 030023f0364023f07640 vec2 [2.8584068, 3.8584068] [2.8584068, 3.8584068] key true
+    true None state  host  wire 03000000a0400000c040 vec2 [5.0, 6.0] [5.0, 6.0] key true
+    true None state  host  wire 0400fa4293d1d4424540ba3e65c699fc5bc0 latlng 42.522119709878055 -111.94688568007669 42.522119709878055 -111.94688568007669 key true
+    true None state  host  wire 04000000000000000040000000000000f03f latlng 2.0 1.0 2.0 1.0 key true
+    true None state  host  wire 05001fa7592124705540 rotation 85.7522052169338 85.7522052169338 key true
+    true None state  host  wire 05000000000000000440 rotation 2.5 2.5 key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 060000 string "" "" true false index None None key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+    true None state  host  wire 070004666c6174 string "flat" "flat" false true index Some(5) Some(5) key true
+  frame 1100 false GlobalState|Host
+   paint mask 11111111 None state  host  same true false wire true
+    true None state  host  wire 000000002041 float 10.0 Some(10.0) Some(10.0) 10.0 key true
+    true None state  host  wire 000000000040 float 2.0 Some(2.0) Some(2.0) 2.0 key true
+    true None state  host  wire 010000 bool false Some(false) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 0200000000000000803f000000000000803f color 000000000000803f000000000000803f 000000000000803f000000000000803f true 000000000000803f000000000000803f key true
+    true None state  host  wire 020000000000000000000000803f0000803f color 00000000000000000000803f0000803f 00000000000000000000803f0000803f true 00000000000000000000803f0000803f key true
+    true None state  host  wire 03000000404000008040 vec2 [3.0, 4.0] [3.0, 4.0] key true
+    true None state  host  wire 03000000a0400000c040 vec2 [5.0, 6.0] [5.0, 6.0] key true
+    true None state  host  wire 040000000000008046400000000000805ec0 latlng 45.0 -122.0 45.0 -122.0 key true
+    true None state  host  wire 04000000000000000040000000000000f03f latlng 2.0 1.0 2.0 1.0 key true
+    true None state  host  wire 05000000000000805640 rotation 90.0 90.0 key true
+    true None state  host  wire 05000000000000000440 rotation 2.5 2.5 key true
+    true None state  host  wire 06000568656c6c6f string "hello" "hello" true false index None None key true
+    true None state  host  wire 060000 string "" "" true false index None None key true
+    true None state  host  wire 070006726169736564 string "raised" "raised" false true index Some(0) Some(0) key true
+    true None state  host  wire 070004666c6174 string "flat" "flat" false true index Some(5) Some(5) key true
+  frame 1200 false GlobalState|Host
+   paint mask 11111111 None state  host  same true false wire true
+    true None state  host  wire 000000002041 float 10.0 Some(10.0) Some(10.0) 10.0 key true
+    true None state  host  wire 00000000c040 float 6.0 Some(6.0) Some(6.0) 6.0 key true
+    true None state  host  wire 010000 bool false Some(false) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 0200000000000000803f000000000000803f color 000000000000803f000000000000803f 000000000000803f000000000000803f true 000000000000803f000000000000803f key true
+    true None state  host  wire 020000000000000000000000803f0000803f color 00000000000000000000803f0000803f 00000000000000000000803f0000803f true 00000000000000000000803f0000803f key true
+    true None state  host  wire 03000000404000008040 vec2 [3.0, 4.0] [3.0, 4.0] key true
+    true None state  host  wire 03000000a0400000c040 vec2 [5.0, 6.0] [5.0, 6.0] key true
+    true None state  host  wire 040000000000008046400000000000805ec0 latlng 45.0 -122.0 45.0 -122.0 key true
+    true None state  host  wire 04000000000000000040000000000000f03f latlng 2.0 1.0 2.0 1.0 key true
+    true None state  host  wire 05000000000000805640 rotation 90.0 90.0 key true
+    true None state  host  wire 05000000000000000440 rotation 2.5 2.5 key true
+    true None state  host  wire 06000568656c6c6f string "hello" "hello" true false index None None key true
+    true None state  host  wire 060000 string "" "" true false index None None key true
+    true None state  host  wire 070006726169736564 string "raised" "raised" false true index Some(0) Some(0) key true
+    true None state  host  wire 070006726169736564 string "raised" "raised" false true index Some(0) Some(0) key true
+# 3
+  Layer { id: "c", type: "test:all", .. } LayerStyle { id: "c", type: "test:all", .. } LayerTypeInfo { name: "test:all", source: Geometry, from_json: true } Visible
+  json {"id":"c","paint":{"z-bool":["boolean",["get","b"]],"z-color":["to-color",["get","c"]],"z-enum":["to-string",["get","u"]],"z-float":["interpolate",["linear"],["zoom"],2.0,["number",["global-state","w"]],6.0,12.0],"z-latlng":["step",["zoom"],["literal",[10.0,20.0]],4.0,["literal",[-170.0,30.0]]],"z-rotation":["+",["number",["get","n"]],["test:host"]],"z-string":["to-string",["get","s"]],"z-vec2":["array","number",2,["get","v"]]},"source":"s","source-layer":"w","type":"test:all"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 000163017301770000000000000000f0ff000000000000f07f00080000010002000300040005000600070010000202100100000000000000f03f0001047a6f6f6d0000020000000000000040000000000000184002020101010c676c6f62616c2d73746174650001000303017701000001020000000000002840000000000000000000000001020202020101036765740001000303016201000000000000000100000002020203040101036765740001000303016300000000000002000000030202020c010102010103676574000100030301760100000000000000030000000402020f0c01010201047a6f6f6d000002000000000000f0ff000000000000104002000c0101020d02020000000000002440020000000000003440000c0101020d020200000000004065c0020000000000003e400000000000000400000005020201012b000202010101036765740001000303016e01000109746573743a686f73740000000000000000050000000602020303010103676574000100030301730000000000000600000007020203030101036765740001000303017500000000000007000000
+  read 0 true false
+  copy {"id":"copy","source":"s","source-layer":"w","type":"test:all"}
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  differs 33
+  changed 010000100010101000101010 010000100010101000101010
+  frame before false GlobalState|Host
+   paint mask 11111111 None state  host  same true false wire true
+    true None state  host  wire 000000002041 float 10.0 Some(10.0) Some(10.0) 10.0 key true
+    true None state  host  wire 000000000040 float 2.0 Some(2.0) Some(2.0) 2.0 key true
+    true None state  host  wire 010000 bool false Some(false) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 0200000000000000803f000000000000803f color 000000000000803f000000000000803f 000000000000803f000000000000803f true 000000000000803f000000000000803f key true
+    true None state  host  wire 020000000000000000000000803f0000803f color 00000000000000000000803f0000803f 00000000000000000000803f0000803f true 00000000000000000000803f0000803f key true
+    true None state  host  wire 03000000404000008040 vec2 [3.0, 4.0] [3.0, 4.0] key true
+    true None state  host  wire 03000000a0400000c040 vec2 [5.0, 6.0] [5.0, 6.0] key true
+    true None state  host  wire 040000000000008046400000000000805ec0 latlng 45.0 -122.0 45.0 -122.0 key true
+    true None state  host  wire 04000000000000000040000000000000f03f latlng 2.0 1.0 2.0 1.0 key true
+    true None state  host  wire 05000000000000805640 rotation 90.0 90.0 key true
+    true None state  host  wire 05000000000000000440 rotation 2.5 2.5 key true
+    true None state  host  wire 06000568656c6c6f string "hello" "hello" true false index None None key true
+    true None state  host  wire 060000 string "" "" true false index None None key true
+    true None state  host  wire 070006726169736564 string "raised" "raised" false true index Some(0) Some(0) key true
+    true None state  host  wire 070004666c6174 string "flat" "flat" false true index Some(5) Some(5) key true
+  frame 0 true Feature|Zoom|GlobalState|Host
+   paint mask 10001 Feature|Host state  host test:host same false false wire true
+    true None state  host  wire 000000002041 float 10.0 Some(10.0) Some(10.0) 10.0 key true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    false Feature state  host  wire 01020202020101036765740001000303016201000000000001 bool true Some(false) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    false Feature state  host  wire 020202030401010367657400010003030163000000000000803f00000000000000000000803f color 0000803f00000000000000000000803f 000000000000803f000000000000803f false 00000000000000000000803f0000803f key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    false Feature state  host  wire 030202020c010102010103676574000100030301760100000000000000803f00000040 vec2 [1.0, 2.0] [3.0, 4.0] key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 040000000000008046400000000000805ec0 latlng 45.0 -122.0 45.0 -122.0 key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    false Feature|Host state  host test:host wire 05020201012b000202010101036765740001000303016e01000109746573743a686f73740000000000000000000000003e40 rotation 30.0 10.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    false Feature state  host  wire 06020203030101036765740001000303017300000000026869 string "hi" "lit" true false index None None key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    false Feature state  host  wire 07020203030101036765740001000303017500000000036c6974 string "lit" "none" false true index Some(1) Some(5) key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+  frame 600 true Feature|Zoom|GlobalState|Host
+   paint mask 10001 Feature|Host state  host test:host same true false wire true
+    true None state  host  wire 00000000f240 float 7.5625 Some(7.5625) Some(7.5625) 7.5625 key true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    false Feature state  host  wire 01020202020101036765740001000303016201000000000001 bool true Some(false) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    false Feature state  host  wire 020202030401010367657400010003030163000000000000803f00000000000000000000803f color 0000803f00000000000000000000803f 000000000000803f000000000000803f false 00000000000000000000803f0000803f key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    false Feature state  host  wire 030202020c010102010103676574000100030301760100000000000000803f00000040 vec2 [1.0, 2.0] [3.0, 4.0] key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 040000000000004040400000000000004cc0 latlng 32.5 -56.0 32.5 -56.0 key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    false Feature|Host state  host test:host wire 05020201012b000202010101036765740001000303016e01000109746573743a686f73740000000000000000000000003e40 rotation 30.0 10.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    false Feature state  host  wire 06020203030101036765740001000303017300000000026869 string "hi" "lit" true false index None None key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    false Feature state  host  wire 07020203030101036765740001000303017500000000036c6974 string "lit" "none" false true index Some(1) Some(5) key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+  frame 850 true Feature|Zoom|GlobalState|Host
+   paint mask 10001 Feature|Host state  host test:host same true false wire true
+    true None state  host  wire 000078fb0541 float 8.373894 Some(8.373894) Some(8.373894) 8.373894 key true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    false Feature state  host  wire 01020202020101036765740001000303016201000000000001 bool true Some(false) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    false Feature state  host  wire 020202030401010367657400010003030163000000000000803f00000000000000000000803f color 0000803f00000000000000000000803f 000000000000803f000000000000803f false 00000000000000000000803f0000803f key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    false Feature state  host  wire 030202020c010102010103676574000100030301760100000000000000803f00000040 vec2 [1.0, 2.0] [3.0, 4.0] key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 0400e158a6dedb0f3f4040a9f0a641d364c0 latlng 31.06194869576655 -166.60176417354705 31.06194869576655 -166.60176417354705 key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    false Feature|Host state  host test:host wire 05020201012b000202010101036765740001000303016e01000109746573743a686f73740000000000000000000000003e40 rotation 30.0 10.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    false Feature state  host  wire 06020203030101036765740001000303017300000000026869 string "hi" "lit" true false index None None key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    false Feature state  host  wire 07020203030101036765740001000303017500000000036c6974 string "lit" "none" false true index Some(1) Some(5) key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+  frame 1100 false Feature|Zoom|GlobalState|Host
+   paint mask 10001 Feature|Host state  host test:host same true false wire true
+    true None state  host  wire 000000000441 float 8.25 Some(8.25) Some(8.25) 8.25 key true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    false Feature state  host  wire 01020202020101036765740001000303016201000000000001 bool true Some(false) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    false Feature state  host  wire 020202030401010367657400010003030163000000000000803f00000000000000000000803f color 0000803f00000000000000000000803f 000000000000803f000000000000803f false 00000000000000000000803f0000803f key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    false Feature state  host  wire 030202020c010102010103676574000100030301760100000000000000803f00000040 vec2 [1.0, 2.0] [3.0, 4.0] key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 04000000000000003e4000000000004065c0 latlng 30.0 -170.0 30.0 -170.0 key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    false Feature|Host state  host test:host wire 05020201012b000202010101036765740001000303016e01000109746573743a686f73740000000000000000000000003e40 rotation 30.0 10.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    false Feature state  host  wire 06020203030101036765740001000303017300000000026869 string "hi" "lit" true false index None None key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    false Feature state  host  wire 07020203030101036765740001000303017500000000036c6974 string "lit" "none" false true index Some(1) Some(5) key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+  frame 1200 false Feature|Zoom|GlobalState|Host
+   paint mask 10001 Feature|Host state  host test:host same true false wire true
+    true None state  host  wire 000000001c41 float 9.75 Some(9.75) Some(9.75) 9.75 key true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    false Feature state  host  wire 01020202020101036765740001000303016201000000000001 bool true Some(false) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    false Feature state  host  wire 020202030401010367657400010003030163000000000000803f00000000000000000000803f color 0000803f00000000000000000000803f 000000000000803f000000000000803f false 00000000000000000000803f0000803f key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    false Feature state  host  wire 030202020c010102010103676574000100030301760100000000000000803f00000040 vec2 [1.0, 2.0] [3.0, 4.0] key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 04000000000000003e4000000000004065c0 latlng 30.0 -170.0 30.0 -170.0 key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    false Feature|Host state  host test:host wire 05020201012b000202010101036765740001000303016e01000109746573743a686f73740000000000000000000000003e40 rotation 30.0 10.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    false Feature state  host  wire 06020203030101036765740001000303017300000000026869 string "hi" "lit" true false index None None key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    false Feature state  host  wire 07020203030101036765740001000303017500000000036c6974 string "lit" "none" false true index Some(1) Some(5) key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+# 4
+  Layer { id: "d", type: "test:all", .. } LayerStyle { id: "d", type: "test:all", .. } LayerTypeInfo { name: "test:all", source: Geometry, from_json: true } Visible
+  json {"id":"d","paint":{"z-color":["to-color",["global-state","name"]],"z-color-transition":{"delay":200},"z-enum":["to-string",["global-state","mode"]],"z-float":["number",["get","n"]],"z-float-transition":{"delay":0,"duration":0},"z-string":["to-string",["global-state","mode"]]},"source":"s","source-layer":"w","type":"test:all"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 000164017301770000000000000000f0ff000000000000f07f0008000001000200030004000500060007001000020202010101036765740001000303016e010000000000010000010000000000000100000001000000020202030401010c676c6f62616c2d73746174650001000303046e616d65000000000001008084af5f02000000030000000300000004000000040000000500000005000000060202030301010c676c6f62616c2d73746174650001000303046d6f646500000000000006000000070202030301010c676c6f62616c2d73746174650001000303046d6f646500000000000007000000
+  read 0 true false
+  copy {"id":"copy","source":"s","source-layer":"w","type":"test:all"}
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  differs 333
+  changed 000000001010101000101010 000000001010101000101010
+  frame before false Feature|Zoom|GlobalState|Host
+   paint mask 10001 Feature|Host state  host test:host same false false wire true
+    true None state  host  wire 00000000a440 float 5.125 Some(5.125) Some(5.125) 5.125 key true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    false Feature state  host  wire 01020202020101036765740001000303016201000000000001 bool true Some(false) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    false Feature state  host  wire 020202030401010367657400010003030163000000000000803f00000000000000000000803f color 0000803f00000000000000000000803f 000000000000803f000000000000803f false 00000000000000000000803f0000803f key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    false Feature state  host  wire 030202020c010102010103676574000100030301760100000000000000803f00000040 vec2 [1.0, 2.0] [3.0, 4.0] key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 040000000000000034400000000000002440 latlng 20.0 10.0 20.0 10.0 key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    false Feature|Host state  host test:host wire 05020201012b000202010101036765740001000303016e01000109746573743a686f73740000000000000000000000003e40 rotation 30.0 10.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    false Feature state  host  wire 06020203030101036765740001000303017300000000026869 string "hi" "lit" true false index None None key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    false Feature state  host  wire 07020203030101036765740001000303017500000000036c6974 string "lit" "none" false true index Some(1) Some(5) key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+  frame 0 true Feature|GlobalState
+   paint mask 10000 Feature|Host state  host test:host same false false wire true
+    false Feature state  host  wire 00020202010101036765740001000303016e01000000000000008040 float 4.0 Some(7.5) None 9.0 key true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    false Feature state  host  wire 01020202020101036765740001000303016201000000000001 bool true Some(false) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    false Feature state  host  wire 020202030401010367657400010003030163000000000000803f00000000000000000000803f color 0000803f00000000000000000000803f 000000000000803f000000000000803f false 00000000000000000000803f0000803f key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    false Feature state  host  wire 030202020c010102010103676574000100030301760100000000000000803f00000040 vec2 [1.0, 2.0] [3.0, 4.0] key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 040000000000000034400000000000002440 latlng 20.0 10.0 20.0 10.0 key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    false Feature|Host state  host test:host wire 05020201012b000202010101036765740001000303016e01000109746573743a686f73740000000000000000000000003e40 rotation 30.0 10.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    false Feature state  host  wire 06020203030101036765740001000303017300000000026869 string "hi" "lit" true false index None None key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    false Feature state  host  wire 07020203030101036765740001000303017500000000036c6974 string "lit" "none" false true index Some(1) Some(5) key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+  frame 600 true Feature|GlobalState
+   paint mask 10000 Feature|Host state  host test:host same true false wire true
+    false Feature state  host  wire 00020202010101036765740001000303016e01000000000000008040 float 4.0 Some(7.5) None 9.0 key true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    false Feature state  host  wire 01020202020101036765740001000303016201000000000001 bool true Some(false) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    false Feature state  host  wire 020202030401010367657400010003030163000000000000803f00000000000000000000803f color 0000803f00000000000000000000803f 000000000000803f000000000000803f false 00000000000000000000803f0000803f key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    false Feature state  host  wire 030202020c010102010103676574000100030301760100000000000000803f00000040 vec2 [1.0, 2.0] [3.0, 4.0] key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 04000000000000002e400000000000002e40 latlng 15.0 15.0 15.0 15.0 key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    false Feature|Host state  host test:host wire 05020201012b000202010101036765740001000303016e01000109746573743a686f73740000000000000000000000003e40 rotation 30.0 10.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    false Feature state  host  wire 06020203030101036765740001000303017300000000026869 string "hi" "lit" true false index None None key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    false Feature state  host  wire 07020203030101036765740001000303017500000000036c6974 string "lit" "none" false true index Some(1) Some(5) key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+  frame 850 true Feature|GlobalState
+   paint mask 10000 Feature|Host state  host test:host same true false wire true
+    false Feature state  host  wire 00020202010101036765740001000303016e01000000000000008040 float 4.0 Some(7.5) None 9.0 key true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    false Feature state  host  wire 01020202020101036765740001000303016201000000000001 bool true Some(false) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    false Feature state  host  wire 020202030401010367657400010003030163000000000000803f00000000000000000000803f color 0000803f00000000000000000000803f 000000000000803f000000000000803f false 00000000000000000000803f0000803f key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    false Feature state  host  wire 030202020c010102010103676574000100030301760100000000000000803f00000040 vec2 [1.0, 2.0] [3.0, 4.0] key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 0400564266fcf4d42640f84c599888044040 latlng 11.415931594355396 32.03541855202087 11.415931594355396 32.03541855202087 key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    false Feature|Host state  host test:host wire 05020201012b000202010101036765740001000303016e01000109746573743a686f73740000000000000000000000003e40 rotation 30.0 10.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    false Feature state  host  wire 06020203030101036765740001000303017300000000026869 string "hi" "lit" true false index None None key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    false Feature state  host  wire 07020203030101036765740001000303017500000000036c6974 string "lit" "none" false true index Some(1) Some(5) key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+  frame 1100 true Feature|GlobalState
+   paint mask 11111010 Feature state  host  same false false wire true
+    false Feature state  host  wire 00020202010101036765740001000303016e01000000000000008040 float 4.0 Some(7.5) None 9.0 key true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    false Feature state  host  wire 020202030401010367657400010003030163000000000000803f00000000000000000000803f color 0000803f00000000000000000000803f 000000000000803f000000000000803f false 00000000000000000000803f0000803f key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 060004666c6174 string "flat" "flat" true false index None None key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 070004666c6174 string "flat" "flat" false true index Some(5) Some(5) key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+  frame 1200 false Feature|GlobalState
+   paint mask 11111110 Feature state  host  same false false wire true
+    false Feature state  host  wire 00020202010101036765740001000303016e01000000000000008040 float 4.0 Some(7.5) None 9.0 key true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 0200000000000000803f000000000000803f color 000000000000803f000000000000803f 000000000000803f000000000000803f true 000000000000803f000000000000803f key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 060006726169736564 string "raised" "raised" true false index None None key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 070006726169736564 string "raised" "raised" false true index Some(0) Some(0) key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+# 5
+  ok new false property Expression ["number",["get","n"]] differs false
+# 6
+  ok new true property Expression ["number",["get","m"]] differs true
+# 7
+  err layer 'd' doesn't support property 'z-float' new false property Expression ["number",["get","m"]] differs false
+# 8
+  err value must be a number new false property Expression ["number",["get","m"]] differs false
+# 9
+  ok new true property Undefined null differs true
+# 10
+  ok new true property Expression ["pitch"] differs false
+# 11
+  ok new true property Constant 3.0 differs true
+# 12
+  ok new false property Constant 3.0 differs false
+# 13
+  err layer 'd' doesn't support property 'a-float' new false property Constant 3.0 differs false
+# 14
+  err camera expressions are only supported in non-data-driven paint properties new false property Constant 3.0 differs false
+# 15
+  err layer 'd' doesn't support property 'a-float-transition' new false property Undefined null differs false
+# 16
+  err invalid value 'nope' for enum property 'a-enum' new false property Undefined null differs false
+# 17
+  ok new true property Constant "flat" differs true
+# 18
+  err value must be a string new false property Constant "flat" differs false
+# 19
+  ok new true property Expression ["to-string",["get","u"]] differs true
+# 20
+  err camera expressions are only supported in non-data-driven paint properties new false property Undefined null differs false
+# 21
+  ok new true property Constant 7.0 differs true
+# 22
+  err value must be a valid color new false property Undefined null differs false
+# 23
+  err value must be a boolean new false property Undefined null differs false
+# 24
+  err value must be an array of 2 numbers new false property Undefined null differs false
+# 25
+  err coordinate latitude must be between -90 and 90 new false property Undefined null differs false
+# 26
+  err value must be a number new false property Undefined null differs false
+# 27
+  err Expected string but found number instead. new false property Undefined null differs false
+# 28
+  err invalid value 'nope' for enum property 'l-enum' new false property Undefined null differs false
+# 29
+  ok new true property Transition {"duration":30} differs false
+# 30
+  ok new false property Transition {"duration":30} differs false
+# 31
+  err layer 'd' doesn't support property 'z-bool-transition' new false property Transition {"duration":30} differs false
+# 32
+  err transition must be an object new false property Transition {"duration":30} differs false
+# 33
+  err transition must be an object new false property Transition {"duration":30} differs false
+# 34
+  err layer 'd' doesn't support property 'nope-transition' new false property Undefined null differs false
+# 35
+  err layer 'd' doesn't support property 'nope' new false property Undefined null differs false
+# 36
+  ok new true property Constant [1.0,2.0] differs false
+# 37
+  ok new true property Transition {"delay":30} differs false
+# 38
+  ok new true property Expression ["interpolate",["linear"],["zoom"],0.0,["literal",[1.0,2.0]],10.0,["literal",[3.0,4.0]]] differs true
+# 39
+  ok new true property Expression ["interpolate",["linear"],["zoom"],0.0,1.0,10.0,3.0] differs true
+# 40
+  ok new true property Expression ["interpolate",["linear"],["zoom"],0.0,["literal",[1.0,2.0]],10.0,["literal",[3.0,4.0]]] differs true
+# 41
+  ok new true property Expression ["interpolate",["linear"],["zoom"],0.0,["rgba",255.0,0.0,0.0,1.0],10.0,["rgba",0.0,0.0,255.0,1.0]] differs true
+# 42
+  ok new true property Expression ["step",["zoom"],true,10.0,false] differs true
+# 43
+  ok new true property Expression ["step",["zoom"],"a",10.0,"b"] differs true
+# 44
+  ok new true property Expression ["step",["zoom"],"flat",10.0,"lit"] differs true
+# 45
+  Layer { id: "e", type: "test:all", .. } LayerStyle { id: "e", type: "test:all", .. } LayerTypeInfo { name: "test:all", source: Geometry, from_json: true } Visible
+  json {"id":"e","paint":{"l-enum":["to-string",["global-state","none"]],"z-bool":["boolean",["global-state","none"]],"z-enum":["to-string",["global-state","name"]],"z-latlng":["array","number",2,["global-state","name"]],"z-rotation":["number",["global-state","w"]],"z-string":["to-string",["global-state","none"]]},"source":"s","type":"test:all"}
+  zooms -inf inf
+  visibility null
+  layout GlobalState
+  state none host 
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 0001650173000000000000000000f0ff000000000000f07f000800000100020003000400050006000700100000000000000000010202020201010c676c6f62616c2d73746174650001000303046e6f6e6501000000000000000100000002000000020000000300000003000000040202020c01010201010c676c6f62616c2d73746174650001000303046e616d65010000000000000004000000050202020101010c676c6f62616c2d737461746500010003030177010000000000000005000000060202030301010c676c6f62616c2d73746174650001000303046e6f6e6500000000000006000000070202030301010c676c6f62616c2d73746174650001000303046e616d65000000000000070202030301010c676c6f62616c2d73746174650001000303046e6f6e65000000000000
+  read 0 true false
+  copy {"id":"copy","source":"s","type":"test:all"}
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  differs 3333
+  changed 000000000000000000000000 000000000000000000000000
+  frame before false GlobalState|Camera
+   paint mask 11111111 None state  host  same true false wire true
+    true None state  host  wire 000000000000 float 0.0 Some(0.0) Some(0.0) 0.0 key true
+    true None state  host  wire 00000000e040 float 7.0 Some(7.0) Some(7.0) 7.0 key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 020000000000000000000000803f0000803f color 00000000000000000000803f0000803f 00000000000000000000803f0000803f true 00000000000000000000803f0000803f key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 04000000000000000040000000000000f03f latlng 2.0 1.0 2.0 1.0 key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 060004666c6174 string "flat" "flat" true false index None None key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 070004666c6174 string "flat" "flat" false true index Some(5) Some(5) key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+  frame 0 true GlobalState
+   paint mask 11111111 None state  host  same true false wire true
+    true None state  host  wire 000000000000 float 0.0 Some(0.0) Some(0.0) 0.0 key true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 020000000000000000000000803f0000803f color 00000000000000000000803f0000803f 00000000000000000000803f0000803f true 00000000000000000000803f0000803f key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 04000000000000000040000000000000f03f latlng 2.0 1.0 2.0 1.0 key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 060004666c6174 string "flat" "flat" true false index None None key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 070004666c6174 string "flat" "flat" false true index Some(5) Some(5) key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+  frame 600 true GlobalState
+   paint mask 11111111 None state  host  same true false wire true
+    true None state  host  wire 000000000040 float 2.0 Some(2.0) Some(2.0) 2.0 key true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 02000000003f000000000000003f0000803f color 0000003f000000000000003f0000803f 0000003f000000000000003f0000803f true 0000003f000000000000003f0000803f key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 040000000000000018400000000000002540 latlng 6.0 10.5 6.0 10.5 key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 05000000000000003040 rotation 16.0 16.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 060004666c6174 string "flat" "flat" true false index None None key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 070004666c6174 string "flat" "flat" false true index Some(5) Some(5) key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+  frame 850 true GlobalState
+   paint mask 11111111 None state  host  same true false wire true
+    true None state  host  wire 000046e06d40 float 3.7168136 Some(3.7168136) Some(3.7168136) 3.7168136 key true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 020046e06d3f00000000ccfd903d0000803f color 46e06d3f00000000ccfd903d0000803f 46e06d3f00000000ccfd903d0000803f true 46e06d3f00000000ccfd903d0000803f key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 0400aa18d76704de22404a6d4f3ba5a73240 latlng 9.433627362257841 18.654864985362373 9.433627362257841 18.654864985362373 key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 0500b4a63c52c2db0f40 rotation 3.9823042320975564 3.9823042320975564 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 060004666c6174 string "flat" "flat" true false index None None key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 070004666c6174 string "flat" "flat" false true index Some(5) Some(5) key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+  frame 1100 false GlobalState
+   paint mask 11111111 None state  host  same true false wire true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 05000000000000000040 rotation 2.0 2.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 060000 string "" "" true false index None None key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+  frame 1200 false GlobalState
+   paint mask 11111111 None state  host  same true false wire true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 05000000000000001840 rotation 6.0 6.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 060000 string "" "" true false index None None key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+# 46
+  Layer { id: "f", type: "test:all", .. } LayerStyle { id: "f", type: "test:all", .. } LayerTypeInfo { name: "test:all", source: Geometry, from_json: true } Visible
+  json {"filter":["==",["get","k"],["global-state","k"]],"id":"f","source":"s","type":"test:all"}
+  zooms -inf inf
+  visibility null
+  layout Feature|GlobalState
+  state k host 
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 000166017300010204000301036765740001000303016b010c676c6f62616c2d73746174650001000303016b0000000000000000f0ff000000000000f07f0008000001000200030004000500060007001000000000000000000100000001000000020000000200000003000000030000000400000004000000050000000500000006000000060000000700000007000000
+  read 0 true false
+  copy {"filter":["==",["get","k"],["global-state","k"]],"id":"copy","source":"s","type":"test:all"}
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  differs 33333
+  changed 000000000000000000000000 000000000000000000000000
+  frame before false GlobalState
+   paint mask 11111111 None state  host  same true false wire true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 05000000000000000040 rotation 2.0 2.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 060000 string "" "" true false index None None key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+  frame 0 true None
+   paint mask 11111111 None state  host  same true true wire true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 05000000000000000040 rotation 2.0 2.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 060000 string "" "" true false index None None key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+  frame 600 true None
+   paint mask 11111111 None state  host  same true false wire true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 05000000000000003040 rotation 16.0 16.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 060000 string "" "" true false index None None key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+  frame 850 true None
+   paint mask 11111111 None state  host  same true false wire true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 05002a6bb8b587043c40 rotation 28.017695767902445 28.017695767902445 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 060000 string "" "" true false index None None key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+  frame 1100 false None
+   paint mask 11111111 None state  host  same true false wire true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+  frame 1200 false None
+   paint mask 11111111 None state  host  same true true wire true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+# 47
+  Layer { id: "f", type: "test:all", .. } LayerStyle { id: "f", type: "test:all", .. } LayerTypeInfo { name: "test:all", source: Geometry, from_json: true } Visible
+  json {"id":"f","paint":{"l-float":["+",["test:host"],["number",["global-state","l"]]]},"source":"s","type":"test:all"}
+  zooms -inf inf
+  visibility null
+  layout GlobalState|Host
+  state l host test:host
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 0001660173000000000000000000f0ff000000000000f07f000800000100020003000400050006000700100000000000020201012b00020109746573743a686f73740000020101010c676c6f62616c2d73746174650001000303016c01000000000000000100000001000000020000000200000003000000030000000400000004000000050000000500000006000000060000000700000007000000
+  read 0 true false
+  copy {"id":"copy","source":"s","type":"test:all"}
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  differs 333333
+  changed 000000000000000000000000 000000000000000000000000
+  frame before false None
+   paint mask 11111111 None state  host  same true true wire true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+  frame 0 false GlobalState|Host
+   paint mask 11111111 None state  host  same true true wire true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+  frame 600 false GlobalState|Host
+   paint mask 11111111 None state  host  same true true wire true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+  frame 850 false GlobalState|Host
+   paint mask 11111111 None state  host  same true true wire true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+  frame 1100 false GlobalState|Host
+   paint mask 11111111 None state  host  same true true wire true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+  frame 1200 false GlobalState|Host
+   paint mask 11111111 None state  host  same true true wire true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 000000008040 float 4.0 Some(4.0) Some(4.0) 4.0 key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 010001 bool true Some(true) key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 02000000803f00000000000000000000803f color 0000803f00000000000000000000803f 0000803f00000000000000000000803f true 0000803f00000000000000000000803f key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 03000000803f00000040 vec2 [1.0, 2.0] [1.0, 2.0] key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 040000000000000024400000000000003440 latlng 10.0 20.0 10.0 20.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 05000000000000003e40 rotation 30.0 30.0 key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 0600026869 string "hi" "hi" true false index None None key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+    true None state  host  wire 0700036c6974 string "lit" "lit" false true index Some(1) Some(1) key true
+# 48
+  Layer { id: "a", type: "test:map", .. } LayerStyle { id: "a", type: "test:map", .. } LayerTypeInfo { name: "test:map", source: Geometry, from_json: true } Visible
+  json {"id":"a","source":"s","type":"test:map"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation none true
+  groups none
+  wire 0001610173000000000000000000f0ff000000000000f07f000009080000000008010000000802000000080300000008040000000805000000080600000008070000000802000000
+  read 0 true false
+  copy {"id":"copy","source":"s","type":"test:map"}
+  differs 3333333
+# 49
+  Layer { id: "b", type: "test:map", .. } LayerStyle { id: "b", type: "test:map", .. } LayerTypeInfo { name: "test:map", source: Geometry, from_json: true } Visible
+  json {"id":"b","paint":{"clear":{"a":"rgba(0,0,0,0)","b":"rgba(255,0,0,1)","c":["to-color",["global-state","name"]]},"m-bool":{"a":true,"b":["boolean",["get","b"]]},"m-color":{"a":"rgba(255,0,0,1)","b":["to-color",["get","c"]],"c":"rgba(0,0,0,0)"},"m-enum":{"a":"raised","b":["to-string",["get","u"]],"c":["to-string",["global-state","name"]]},"m-float":{"a":2.0,"b":["number",["get","n"]],"c":["number",["global-state","w"]]},"m-float-transition":{"duration":300},"m-latlng":{"a":[-122.0,45.0]},"m-rotation":{"a":90.0,"b":["test:host"]},"m-string":{"a":"hello","b":["to-string",["get","s"]]},"m-vec2":{"a":[3.0,4.0],"b":["array","number",2,["get","v"]]}},"source":"s","type":"test:map"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation none true
+  groups none
+  wire 0001620173000000000000000000f0ff000000000000f07f00000908000103016101000000400162020202010101036765740001000303016e01000000000001630202020101010c676c6f62616c2d737461746500010003030177010000000000010080c6868f01000801010201610101016202020202010103676574000100030301620100000000000000080201030161010000803f00000000000000000000803f016202020304010103676574000100030301630000000001630100000000000000000000000000000000000008030102016101000040400000804001620202020c0101020101036765740001000303017601000000000000000804010101610100000000008046400000000000805ec00000080501020161010000000000805640016202020109746573743a686f73740000000000000000080601020161010568656c6c6f016202020303010103676574000100030301730000000000000807010301610106726169736564016202020303010103676574000100030301750000000001630202030301010c676c6f62616c2d73746174650001000303046e616d6500000000000008020103016101000000000000000000000000000000000162010000803f00000000000000000000803f01630202030401010c676c6f62616c2d73746174650001000303046e616d65000000000000
+  read 0 true false
+  copy {"id":"copy","source":"s","type":"test:map"}
+  differs 33333333
+  changed 111100110 111100110
+  frame before false None
+   paint mask 11111111 None state  host  same true true wire true
+    true None state  host  wire 080000 key true
+    true None state  host  wire 080100 key true
+    true None state  host  wire 080200 key true
+    true None state  host  wire 080300 key true
+    true None state  host  wire 080400 key true
+    true None state  host  wire 080500 key true
+    true None state  host  wire 080600 key true
+    true None state  host  wire 080700 key true
+    true None state  host  wire 080200 key true
+  frame 0 true Feature|GlobalState|Host
+   paint mask 110000 Feature state  host  same false false wire true
+    false Feature state  host  wire 080003016100000080400162020202010101036765740001000303016e0100000000000000804001630000008040 key true a=true/Some(4.0)/None/None b=false/None/None/None c=true/Some(4.0)/None/None
+    false Feature state  host  wire 080102016100010162020202020101036765740001000303016201000000000001 key true a=true/None/None/None b=false/None/None/None
+    false Feature state  host  wire 0802030161000000803f00000000000000000000803f01620202030401010367657400010003030163000000000000803f00000000000000000000803f0163000000803f00000000000000000000803f key true a=true/None/0000803f00000000000000000000803f/None b=false/None/None/None c=true/None/0000803f00000000000000000000803f/None
+    false Feature state  host  wire 0803020161000000803f0000004001620202020c010102010103676574000100030301760100000000000000803f00000040 key true a=true/None/None/None b=false/None/None/None
+    true None state  host  wire 08040101610000000000000024400000000000003440 key true a=true/None/None/None
+    true None state  host  wire 0805020161000000000000003e400162000000000000003e40 key true a=true/None/None/None b=true/None/None/None
+    false Feature state  host  wire 0806020161000268690162020203030101036765740001000303017300000000026869 key true a=true/None/None/Some("hi") b=false/None/None/None
+    false Feature state  host  wire 080703016100036c69740162020203030101036765740001000303017500000000036c6974016300036c6974 key true a=true/None/None/Some("lit") b=false/None/None/None c=true/None/None/Some("lit")
+    true None state  host  wire 080200 key true
+  frame 600 true Feature|GlobalState|Host
+   paint mask 110000 Feature state  host  same true false wire true
+    false Feature state  host  wire 080003016100000000400162020202010101036765740001000303016e0100000000000000804001630000000040 key true a=true/Some(2.0)/None/None b=false/None/None/None c=true/Some(2.0)/None/None
+    false Feature state  host  wire 080102016100010162020202020101036765740001000303016201000000000001 key true a=true/None/None/None b=false/None/None/None
+    false Feature state  host  wire 0802030161000000803f00000000000000000000803f01620202030401010367657400010003030163000000000000803f00000000000000000000803f0163000000003f00000000000000000000003f key true a=true/None/0000803f00000000000000000000803f/None b=false/None/None/None c=true/None/0000003f00000000000000000000003f/None
+    false Feature state  host  wire 080302016100000000400000404001620202020c010102010103676574000100030301760100000000000000803f00000040 key true a=true/None/None/None b=false/None/None/None
+    true None state  host  wire 0804010161000000000000803b4000000000008049c0 key true a=true/None/None/None
+    true None state  host  wire 0805020161000000000000004e400162000000000000403040 key true a=true/None/None/None b=true/None/None/None
+    false Feature state  host  wire 0806020161000268690162020203030101036765740001000303017300000000026869 key true a=true/None/None/Some("hi") b=false/None/None/None
+    false Feature state  host  wire 080703016100036c69740162020203030101036765740001000303017500000000036c6974016300036c6974 key true a=true/None/None/Some("lit") b=false/None/None/None c=true/None/None/Some("lit")
+    true None state  host  wire 080203016100000000000000000000000000000000000162000000803f00000000000000000000803f01630000000000000000000000803f0000803f key true a=true/None/00000000000000000000000000000000/None b=true/None/0000803f00000000000000000000803f/None c=true/None/00000000000000000000803f0000803f/None
+  frame 850 true Feature|GlobalState|Host
+   paint mask 110000 Feature state  host  same true false wire true
+    false Feature state  host  wire 080003016100000000400162020202010101036765740001000303016e0100000000000000804001630000000040 key true a=true/Some(2.0)/None/None b=false/None/None/None c=true/Some(2.0)/None/None
+    false Feature state  host  wire 080102016100010162020202020101036765740001000303016201000000000001 key true a=true/None/None/None b=false/None/None/None
+    false Feature state  host  wire 0802030161000000803f00000000000000000000803f01620202030401010367657400010003030163000000000000803f00000000000000000000803f016300ccfd903d0000000000000000ccfd903d key true a=true/None/0000803f00000000000000000000803f/None b=false/None/None/None c=true/None/ccfd903d0000000000000000ccfd903d/None
+    false Feature state  host  wire 08030201610023f0364023f0764001620202020c010102010103676574000100030301760100000000000000803f00000040 key true a=true/None/None/None b=false/None/None/None
+    true None state  host  wire 080401016100fa4293d1d4424540ba3e65c699fc5bc0 key true a=true/None/None/None
+    true None state  host  wire 0805020161001fa75921247055400162006f3619b6a1c91140 key true a=true/None/None/None b=true/None/None/None
+    false Feature state  host  wire 0806020161000268690162020203030101036765740001000303017300000000026869 key true a=true/None/None/Some("hi") b=false/None/None/None
+    false Feature state  host  wire 080703016100036c69740162020203030101036765740001000303017500000000036c6974016300036c6974 key true a=true/None/None/Some("lit") b=false/None/None/None c=true/None/None/Some("lit")
+    true None state  host  wire 080203016100000000000000000000000000000000000162000000803f00000000000000000000803f01630000000000000000000000803f0000803f key true a=true/None/00000000000000000000000000000000/None b=true/None/0000803f00000000000000000000803f/None c=true/None/00000000000000000000803f0000803f/None
+  frame 1100 false Feature|GlobalState|Host
+   paint mask 110000 Feature state  host  same true false wire true
+    false Feature state  host  wire 080003016100000000400162020202010101036765740001000303016e0100000000000000804001630000000040 key true a=true/Some(2.0)/None/None b=false/None/None/None c=true/Some(2.0)/None/None
+    false Feature state  host  wire 080102016100010162020202020101036765740001000303016201000000000001 key true a=true/None/None/None b=false/None/None/None
+    false Feature state  host  wire 0802030161000000803f00000000000000000000803f01620202030401010367657400010003030163000000000000803f00000000000000000000803f01630000000000000000000000000000000000 key true a=true/None/0000803f00000000000000000000803f/None b=false/None/None/None c=true/None/00000000000000000000000000000000/None
+    false Feature state  host  wire 080302016100000040400000804001620202020c010102010103676574000100030301760100000000000000803f00000040 key true a=true/None/None/None b=false/None/None/None
+    true None state  host  wire 08040101610000000000008046400000000000805ec0 key true a=true/None/None/None
+    true None state  host  wire 08050201610000000000008056400162000000000000000440 key true a=true/None/None/None b=true/None/None/None
+    false Feature state  host  wire 0806020161000568656c6c6f0162020203030101036765740001000303017300000000026869 key true a=true/None/None/Some("hello") b=false/None/None/None
+    false Feature state  host  wire 080703016100067261697365640162020203030101036765740001000303017500000000036c6974016300036c6974 key true a=true/None/None/Some("raised") b=false/None/None/None c=true/None/None/Some("lit")
+    true None state  host  wire 080203016100000000000000000000000000000000000162000000803f00000000000000000000803f01630000000000000000000000803f0000803f key true a=true/None/00000000000000000000000000000000/None b=true/None/0000803f00000000000000000000803f/None c=true/None/00000000000000000000803f0000803f/None
+  frame 1200 false Feature|GlobalState|Host
+   paint mask 110000 Feature state  host  same true false wire true
+    false Feature state  host  wire 080003016100000000400162020202010101036765740001000303016e010000000000000080400163000000c040 key true a=true/Some(2.0)/None/None b=false/None/None/None c=true/Some(6.0)/None/None
+    false Feature state  host  wire 080102016100010162020202020101036765740001000303016201000000000001 key true a=true/None/None/None b=false/None/None/None
+    false Feature state  host  wire 0802030161000000803f00000000000000000000803f01620202030401010367657400010003030163000000000000803f00000000000000000000803f01630000000000000000000000000000000000 key true a=true/None/0000803f00000000000000000000803f/None b=false/None/None/None c=true/None/00000000000000000000000000000000/None
+    false Feature state  host  wire 080302016100000040400000804001620202020c010102010103676574000100030301760100000000000000803f00000040 key true a=true/None/None/None b=false/None/None/None
+    true None state  host  wire 08040101610000000000008046400000000000805ec0 key true a=true/None/None/None
+    true None state  host  wire 08050201610000000000008056400162000000000000000440 key true a=true/None/None/None b=true/None/None/None
+    false Feature state  host  wire 0806020161000568656c6c6f0162020203030101036765740001000303017300000000026869 key true a=true/None/None/Some("hello") b=false/None/None/None
+    false Feature state  host  wire 080703016100067261697365640162020203030101036765740001000303017500000000036c6974016300036c6974 key true a=true/None/None/Some("raised") b=false/None/None/None c=true/None/None/Some("lit")
+    true None state  host  wire 080203016100000000000000000000000000000000000162000000803f00000000000000000000803f016300000000000000803f000000000000803f key true a=true/None/00000000000000000000000000000000/None b=true/None/0000803f00000000000000000000803f/None c=true/None/000000000000803f000000000000803f/None
+# 50
+  Layer { id: "c", type: "test:map", .. } LayerStyle { id: "c", type: "test:map", .. } LayerTypeInfo { name: "test:map", source: Geometry, from_json: true } Visible
+  json {"id":"c","paint":{"clear":{"b":"rgba(0,0,255,1)","d":"rgba(255,0,0,1)"},"m-bool":{"a":false,"c":true},"m-color":{"b":"rgba(0,255,0,1)","d":"rgba(0,0,255,1)"},"m-enum":{"a":"flat"},"m-float":{"a":8.0,"c":3.0,"d":["number",["get","n"]]},"m-latlng":{"a":[170.0,45.0],"b":[1.0,2.0]},"m-rotation":{"a":180.0},"m-string":{"a":"bye"},"m-vec2":{"a":[7.0,8.0],"c":["array","number",2,["get","v"]]}},"source":"s","type":"test:map"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation none true
+  groups none
+  wire 0001630173000000000000000000f0ff000000000000f07f0000090800010301610100000041016301000040400164020202010101036765740001000303016e0100000000000000080101020161010001630101000008020102016201000000000000803f000000000000803f01640100000000000000000000803f0000803f0000080301020161010000e0400000004101630202020c01010201010367657400010003030176010000000000000008040102016101000000000080464000000000004065400162010000000000000040000000000000f03f00000805010101610100000000008066400000080601010161010362796500000807010101610104666c617400000802010201620100000000000000000000803f0000803f0164010000803f00000000000000000000803f0000
+  read 0 true false
+  copy {"id":"copy","source":"s","type":"test:map"}
+  differs 333333333
+  changed 111100110 111100110
+  frame before false Feature|GlobalState|Host
+   paint mask 110000 Feature state  host  same false false wire true
+    false Feature state  host  wire 080003016100000000400162020202010101036765740001000303016e0100000000000000804001630000000040 key true a=true/Some(2.0)/None/None b=false/None/None/None c=true/Some(2.0)/None/None
+    false Feature state  host  wire 080102016100010162020202020101036765740001000303016201000000000001 key true a=true/None/None/None b=false/None/None/None
+    false Feature state  host  wire 0802030161000000803f00000000000000000000803f01620202030401010367657400010003030163000000000000803f00000000000000000000803f01630000000000000000000000000000000000 key true a=true/None/0000803f00000000000000000000803f/None b=false/None/None/None c=true/None/00000000000000000000000000000000/None
+    false Feature state  host  wire 080302016100000040400000804001620202020c010102010103676574000100030301760100000000000000803f00000040 key true a=true/None/None/None b=false/None/None/None
+    true None state  host  wire 08040101610000000000008046400000000000805ec0 key true a=true/None/None/None
+    true None state  host  wire 08050201610000000000008056400162000000000000000440 key true a=true/None/None/None b=true/None/None/None
+    false Feature state  host  wire 0806020161000568656c6c6f0162020203030101036765740001000303017300000000026869 key true a=true/None/None/Some("hello") b=false/None/None/None
+    false Feature state  host  wire 080703016100067261697365640162020203030101036765740001000303017500000000036c6974016300036c6974 key true a=true/None/None/Some("raised") b=false/None/None/None c=true/None/None/Some("lit")
+    true None state  host  wire 080203016100000000000000000000000000000000000162000000803f00000000000000000000803f01630000000000000000000000803f0000803f key true a=true/None/00000000000000000000000000000000/None b=true/None/0000803f00000000000000000000803f/None c=true/None/00000000000000000000803f0000803f/None
+  frame 0 true Feature
+   paint mask 110000 Feature state  host  same false false wire true
+    false Feature state  host  wire 080004016100000000400162020202010101036765740001000303016e01000000000000008040016300000000400164020202010101036765740001000303016e01000000000000008040 key true a=true/Some(2.0)/None/None b=false/None/None/None c=true/Some(2.0)/None/None d=false/None/None/None
+    false Feature state  host  wire 08010301610001016202020202010103676574000100030301620100000000000101630001 key true a=true/None/None/None b=false/None/None/None c=true/None/None/None
+    false Feature state  host  wire 0802040161000000803f00000000000000000000803f01620202030401010367657400010003030163000000000000803f00000000000000000000803f016300000000000000000000000000000000000164000000803f00000000000000000000803f key true a=true/None/0000803f00000000000000000000803f/None b=false/None/None/None c=true/None/00000000000000000000000000000000/None d=true/None/0000803f00000000000000000000803f/None
+    false Feature state  host  wire 080303016100000040400000804001620202020c010102010103676574000100030301760100000000000000803f0000004001630202020c010102010103676574000100030301760100000000000000803f00000040 key true a=true/None/None/None b=false/None/None/None c=false/None/None/None
+    true None state  host  wire 08040201610000000000008046400000000000805ec001620000000000000024400000000000003440 key true a=true/None/None/None b=true/None/None/None
+    true None state  host  wire 08050201610000000000008056400162000000000000000440 key true a=true/None/None/None b=true/None/None/None
+    false Feature state  host  wire 0806020161000568656c6c6f0162020203030101036765740001000303017300000000026869 key true a=true/None/None/Some("hello") b=false/None/None/None
+    false Feature state  host  wire 080703016100067261697365640162020203030101036765740001000303017500000000036c6974016300036c6974 key true a=true/None/None/Some("raised") b=false/None/None/None c=true/None/None/Some("lit")
+    true None state  host  wire 080203016100000000000000000000000000000000000162000000803f00000000000000000000803f01630000000000000000000000803f0000803f key true a=true/None/00000000000000000000000000000000/None b=true/None/0000803f00000000000000000000803f/None c=true/None/00000000000000000000803f0000803f/None
+  frame 600 true Feature
+   paint mask 110000 Feature state  host  same true false wire true
+    false Feature state  host  wire 0800040161000000a0400162020202010101036765740001000303016e01000000000000008040016300000020400164020202010101036765740001000303016e01000000000000008040 key true a=true/Some(5.0)/None/None b=false/None/None/None c=true/Some(2.5)/None/None d=false/None/None/None
+    false Feature state  host  wire 08010301610001016202020202010103676574000100030301620100000000000101630001 key true a=true/None/None/None b=false/None/None/None c=true/None/None/None
+    false Feature state  host  wire 08020301620202030401010367657400010003030163000000000000803f00000000000000000000803f0163000000003f00000000000000000000003f0164000000003f000000000000003f0000803f key true b=false/None/None/None c=true/None/0000003f00000000000000000000003f/None d=true/None/0000003f000000000000003f0000803f/None
+    false Feature state  host  wire 0803030161000000a0400000c04001620202020c010102010103676574000100030301760100000000000000803f0000004001630202020c010102010103676574000100030301760100000000000000803f00000040 key true a=true/None/None/None b=false/None/None/None c=false/None/None/None
+    true None state  host  wire 080402016100000000000080464000000000008063c001620000000000000018400000000000002540 key true a=true/None/None/None b=true/None/None/None
+    true None state  host  wire 0805020161000000000000e060400162000000000000403040 key true a=true/None/None/None b=true/None/None/None
+    false Feature state  host  wire 0806020161000568656c6c6f0162020203030101036765740001000303017300000000026869 key true a=true/None/None/Some("hello") b=false/None/None/None
+    false Feature state  host  wire 080703016100067261697365640162020203030101036765740001000303017500000000036c6974016300036c6974 key true a=true/None/None/Some("raised") b=false/None/None/None c=true/None/None/Some("lit")
+    true None state  host  wire 0802020162000000003f000000000000003f0000803f0164000000803f00000000000000000000803f key true b=true/None/0000003f000000000000003f0000803f/None d=true/None/0000803f00000000000000000000803f/None
+  frame 850 true Feature
+   paint mask 110000 Feature state  host  same true false wire true
+    false Feature state  host  wire 0800040161003568f2400162020202010101036765740001000303016e0100000000000000804001630012783b400164020202010101036765740001000303016e01000000000000008040 key true a=true/Some(7.5752206)/None/None b=false/None/None/None c=true/Some(2.9292035)/None/None d=false/None/None/None
+    false Feature state  host  wire 08010301610001016202020202010103676574000100030301620100000000000101630001 key true a=true/None/None/None b=false/None/None/None c=true/None/None/None
+    false Feature state  host  wire 08020301620202030401010367657400010003030163000000000000803f00000000000000000000803f01630046e06d3f000000000000000046e06d3f016400ccfd903d0000000046e06d3f0000803f key true b=false/None/None/None c=true/None/46e06d3f000000000000000046e06d3f/None d=true/None/ccfd903d0000000046e06d3f0000803f/None
+    false Feature state  host  wire 08030301610023f0d64023f0f64001620202020c010102010103676574000100030301760100000000000000803f0000004001630202020c010102010103676574000100030301760100000000000000803f00000040 key true a=true/None/None/None b=false/None/None/None c=false/None/None/None
+    true None state  host  wire 0804020161000000000000804640e6bad5a80dda6540016200589da360ee870440b0958425d6c20240 key true a=true/None/None/None b=true/None/None/None
+    true None state  host  wire 080502016100573d03191bb4654001620064b27992970d3c40 key true a=true/None/None/None b=true/None/None/None
+    false Feature state  host  wire 0806020161000568656c6c6f0162020203030101036765740001000303017300000000026869 key true a=true/None/None/Some("hello") b=false/None/None/None
+    false Feature state  host  wire 080703016100067261697365640162020203030101036765740001000303017500000000036c6974016300036c6974 key true a=true/None/None/Some("raised") b=false/None/None/None c=true/None/None/Some("lit")
+    true None state  host  wire 080202016200ccfd903d0000000046e06d3f0000803f0164000000803f00000000000000000000803f key true b=true/None/ccfd903d0000000046e06d3f0000803f/None d=true/None/0000803f00000000000000000000803f/None
+  frame 1100 false Feature
+   paint mask 11110110 Feature state  host  same false false wire true
+    false Feature state  host  wire 08000301610000000041016300000040400164020202010101036765740001000303016e01000000000000008040 key true a=true/Some(8.0)/None/None c=true/Some(3.0)/None/None d=false/None/None/None
+    true None state  host  wire 0801020161000001630001 key true a=true/None/None/None c=true/None/None/None
+    true None state  host  wire 080202016200000000000000803f000000000000803f01640000000000000000000000803f0000803f key true b=true/None/000000000000803f000000000000803f/None d=true/None/00000000000000000000803f0000803f/None
+    false Feature state  host  wire 0803020161000000e0400000004101630202020c010102010103676574000100030301760100000000000000803f00000040 key true a=true/None/None/None c=false/None/None/None
+    true None state  host  wire 080402016100000000000080464000000000004065400162000000000000000040000000000000f03f key true a=true/None/None/None b=true/None/None/None
+    true None state  host  wire 0805010161000000000000806640 key true a=true/None/None/None
+    true None state  host  wire 08060101610003627965 key true a=true/None/None/Some("bye")
+    true None state  host  wire 08070101610004666c6174 key true a=true/None/None/Some("flat")
+    true None state  host  wire 08020201620000000000000000000000803f0000803f0164000000803f00000000000000000000803f key true b=true/None/00000000000000000000803f0000803f/None d=true/None/0000803f00000000000000000000803f/None
+  frame 1200 false Feature
+   paint mask 11110110 Feature state  host  same true true wire true
+    false Feature state  host  wire 08000301610000000041016300000040400164020202010101036765740001000303016e01000000000000008040 key true a=true/Some(8.0)/None/None c=true/Some(3.0)/None/None d=false/None/None/None
+    true None state  host  wire 0801020161000001630001 key true a=true/None/None/None c=true/None/None/None
+    true None state  host  wire 080202016200000000000000803f000000000000803f01640000000000000000000000803f0000803f key true b=true/None/000000000000803f000000000000803f/None d=true/None/00000000000000000000803f0000803f/None
+    false Feature state  host  wire 0803020161000000e0400000004101630202020c010102010103676574000100030301760100000000000000803f00000040 key true a=true/None/None/None c=false/None/None/None
+    true None state  host  wire 080402016100000000000080464000000000004065400162000000000000000040000000000000f03f key true a=true/None/None/None b=true/None/None/None
+    true None state  host  wire 0805010161000000000000806640 key true a=true/None/None/None
+    true None state  host  wire 08060101610003627965 key true a=true/None/None/Some("bye")
+    true None state  host  wire 08070101610004666c6174 key true a=true/None/None/Some("flat")
+    true None state  host  wire 08020201620000000000000000000000803f0000803f0164000000803f00000000000000000000803f key true b=true/None/00000000000000000000803f0000803f/None d=true/None/0000803f00000000000000000000803f/None
+# 51
+  Layer { id: "d", type: "test:map", .. } LayerStyle { id: "d", type: "test:map", .. } LayerTypeInfo { name: "test:map", source: Geometry, from_json: true } Visible
+  json {"id":"d","paint":{"m-color":{"a":"rgba(255,0,0,1)"},"m-enum":{"a":["to-string",["get","u"]]},"m-float":{"a":8.0,"c":3.0,"d":["number",["get","n"]]}},"source":"s","type":"test:map"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation none true
+  groups none
+  wire 0001640173000000000000000000f0ff000000000000f07f0000090800010301610100000041016301000040400164020202010101036765740001000303016e01000000000000000801000000080201010161010000803f00000000000000000000803f0000080300000008040000000805000000080600000008070101016102020303010103676574000100030301750000000000000802000000
+  read 0 true false
+  copy {"id":"copy","source":"s","type":"test:map"}
+  differs 3333333333
+  changed 000100010 000100010
+  frame before false Feature
+   paint mask 11110110 Feature state  host  same false false wire true
+    false Feature state  host  wire 08000301610000000041016300000040400164020202010101036765740001000303016e01000000000000008040 key true a=true/Some(8.0)/None/None c=true/Some(3.0)/None/None d=false/None/None/None
+    true None state  host  wire 0801020161000001630001 key true a=true/None/None/None c=true/None/None/None
+    true None state  host  wire 080202016200000000000000803f000000000000803f01640000000000000000000000803f0000803f key true b=true/None/000000000000803f000000000000803f/None d=true/None/00000000000000000000803f0000803f/None
+    false Feature state  host  wire 0803020161000000e0400000004101630202020c010102010103676574000100030301760100000000000000803f00000040 key true a=true/None/None/None c=false/None/None/None
+    true None state  host  wire 080402016100000000000080464000000000004065400162000000000000000040000000000000f03f key true a=true/None/None/None b=true/None/None/None
+    true None state  host  wire 0805010161000000000000806640 key true a=true/None/None/None
+    true None state  host  wire 08060101610003627965 key true a=true/None/None/Some("bye")
+    true None state  host  wire 08070101610004666c6174 key true a=true/None/None/Some("flat")
+    true None state  host  wire 08020201620000000000000000000000803f0000803f0164000000803f00000000000000000000803f key true b=true/None/00000000000000000000803f0000803f/None d=true/None/0000803f00000000000000000000803f/None
+  frame 0 true Feature
+   paint mask 1110110 Feature state  host  same false false wire true
+    false Feature state  host  wire 08000301610000000041016300000040400164020202010101036765740001000303016e01000000000000008040 key true a=true/Some(8.0)/None/None c=true/Some(3.0)/None/None d=false/None/None/None
+    true None state  host  wire 0801020161000001630001 key true a=true/None/None/None c=true/None/None/None
+    true None state  host  wire 0802030161000000803f00000000000000000000803f016200000000000000803f000000000000803f01640000000000000000000000803f0000803f key true a=true/None/0000803f00000000000000000000803f/None b=true/None/000000000000803f000000000000803f/None d=true/None/00000000000000000000803f0000803f/None
+    false Feature state  host  wire 0803020161000000e0400000004101630202020c010102010103676574000100030301760100000000000000803f00000040 key true a=true/None/None/None c=false/None/None/None
+    true None state  host  wire 080402016100000000000080464000000000004065400162000000000000000040000000000000f03f key true a=true/None/None/None b=true/None/None/None
+    true None state  host  wire 0805010161000000000000806640 key true a=true/None/None/None
+    true None state  host  wire 08060101610003627965 key true a=true/None/None/Some("bye")
+    false Feature state  host  wire 0807010161020203030101036765740001000303017500000000036c6974 key false a=false/None/None/None
+    true None state  host  wire 08020201620000000000000000000000803f0000803f0164000000803f00000000000000000000803f key true b=true/None/00000000000000000000803f0000803f/None d=true/None/0000803f00000000000000000000803f/None
+  frame 600 true Feature
+   paint mask 1110110 Feature state  host  same true false wire true
+    false Feature state  host  wire 08000301610000000041016300000040400164020202010101036765740001000303016e01000000000000008040 key true a=true/Some(8.0)/None/None c=true/Some(3.0)/None/None d=false/None/None/None
+    true None state  host  wire 08010101610000 key true a=true/None/None/None
+    true None state  host  wire 0802030161000000803f00000000000000000000803f0162000000003f0000003f000000000000803f0164000000003f000000000000003f0000803f key true a=true/None/0000803f00000000000000000000803f/None b=true/None/0000003f0000003f000000000000803f/None d=true/None/0000003f000000000000003f0000803f/None
+    false Feature state  host  wire 080302016100000080400000a04001630202020c010102010103676574000100030301760100000000000000803f00000040 key true a=true/None/None/None c=false/None/None/None
+    true None state  host  wire 0804020161000000000000803b400000000000c0574001620000000000000018400000000000002540 key true a=true/None/None/None b=true/None/None/None
+    true None state  host  wire 0805010161000000000000405a40 key true a=true/None/None/None
+    true None state  host  wire 08060101610003627965 key true a=true/None/None/Some("bye")
+    false Feature state  host  wire 0807010161020203030101036765740001000303017500000000036c6974 key false a=false/None/None/None
+    true None state  host  wire 080200 key true
+  frame 850 true Feature
+   paint mask 1110110 Feature state  host  same true false wire true
+    false Feature state  host  wire 08000301610000000041016300000040400164020202010101036765740001000303016e01000000000000008040 key true a=true/Some(8.0)/None/None c=true/Some(3.0)/None/None d=false/None/None/None
+    true None state  host  wire 08010101610000 key true a=true/None/None/None
+    true None state  host  wire 0802030161000000803f00000000000000000000803f01620046e06d3fccfd903d000000000000803f01640046e06d3f00000000ccfd903d0000803f key true a=true/None/0000803f00000000000000000000803f/None b=true/None/46e06d3fccfd903d000000000000803f/None d=true/None/46e06d3f00000000ccfd903d0000803f/None
+    false Feature state  host  wire 0803020161002d5fb63f962f1b4001630202020c010102010103676574000100030301760100000000000000803f00000040 key true a=true/None/None/None c=false/None/None/None
+    true None state  host  wire 08040201610018f4b2b9acf42840c8787fb2969e3e40016200aa18d76704de22404a6d4f3ba5a73240 key true a=true/None/None/None b=true/None/None/None
+    true None state  host  wire 08050101610063bc3f594b4f4440 key true a=true/None/None/None
+    true None state  host  wire 08060101610003627965 key true a=true/None/None/Some("bye")
+    false Feature state  host  wire 0807010161020203030101036765740001000303017500000000036c6974 key false a=false/None/None/None
+    true None state  host  wire 080200 key true
+  frame 1100 false Feature
+   paint mask 1111110 Feature state  host  same false false wire true
+    false Feature state  host  wire 08000301610000000041016300000040400164020202010101036765740001000303016e01000000000000008040 key true a=true/Some(8.0)/None/None c=true/Some(3.0)/None/None d=false/None/None/None
+    true None state  host  wire 080100 key true
+    true None state  host  wire 0802010161000000803f00000000000000000000803f key true a=true/None/0000803f00000000000000000000803f/None
+    true None state  host  wire 080300 key true
+    true None state  host  wire 080400 key true
+    true None state  host  wire 080500 key true
+    true None state  host  wire 080600 key true
+    false Feature state  host  wire 0807010161020203030101036765740001000303017500000000036c6974 key false a=false/None/None/None
+    true None state  host  wire 080200 key true
+  frame 1200 false Feature
+   paint mask 1111110 Feature state  host  same true true wire true
+    false Feature state  host  wire 08000301610000000041016300000040400164020202010101036765740001000303016e01000000000000008040 key true a=true/Some(8.0)/None/None c=true/Some(3.0)/None/None d=false/None/None/None
+    true None state  host  wire 080100 key true
+    true None state  host  wire 0802010161000000803f00000000000000000000803f key true a=true/None/0000803f00000000000000000000803f/None
+    true None state  host  wire 080300 key true
+    true None state  host  wire 080400 key true
+    true None state  host  wire 080500 key true
+    true None state  host  wire 080600 key true
+    false Feature state  host  wire 0807010161020203030101036765740001000303017500000000036c6974 key false a=false/None/None/None
+    true None state  host  wire 080200 key true
+# 52
+  Layer { id: "e", type: "test:map", .. } LayerStyle { id: "e", type: "test:map", .. } LayerTypeInfo { name: "test:map", source: Geometry, from_json: true } Visible
+  json {"id":"e","paint":{"m-color":{"a":"rgba(255,0,0,1)"},"m-enum":{"a":["to-string",["get","u"]]},"m-float":{"a":9.0,"c":4.0,"d":["number",["get","n"]]}},"source":"s","type":"test:map"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation none true
+  groups none
+  wire 0001650173000000000000000000f0ff000000000000f07f0000090800010301610100001041016301000080400164020202010101036765740001000303016e01000000000000000801000000080201010161010000803f00000000000000000000803f0000080300000008040000000805000000080600000008070101016102020303010103676574000100030301750000000000000802000000
+  read 0 true false
+  copy {"id":"copy","source":"s","type":"test:map"}
+  differs 33333333330
+  changed 000000000 000000000
+  frame before false Feature
+   paint mask 1111110 Feature state  host  same false false wire true
+    false Feature state  host  wire 08000301610000000041016300000040400164020202010101036765740001000303016e01000000000000008040 key true a=true/Some(8.0)/None/None c=true/Some(3.0)/None/None d=false/None/None/None
+    true None state  host  wire 080100 key true
+    true None state  host  wire 0802010161000000803f00000000000000000000803f key true a=true/None/0000803f00000000000000000000803f/None
+    true None state  host  wire 080300 key true
+    true None state  host  wire 080400 key true
+    true None state  host  wire 080500 key true
+    true None state  host  wire 080600 key true
+    false Feature state  host  wire 0807010161020203030101036765740001000303017500000000036c6974 key false a=false/None/None/None
+    true None state  host  wire 080200 key true
+  frame 0 true Feature
+   paint mask 1111110 Feature state  host  same true true wire true
+    false Feature state  host  wire 08000301610000000041016300000040400164020202010101036765740001000303016e01000000000000008040 key true a=true/Some(8.0)/None/None c=true/Some(3.0)/None/None d=false/None/None/None
+    true None state  host  wire 080100 key true
+    true None state  host  wire 0802010161000000803f00000000000000000000803f key true a=true/None/0000803f00000000000000000000803f/None
+    true None state  host  wire 080300 key true
+    true None state  host  wire 080400 key true
+    true None state  host  wire 080500 key true
+    true None state  host  wire 080600 key true
+    false Feature state  host  wire 0807010161020203030101036765740001000303017500000000036c6974 key false a=false/None/None/None
+    true None state  host  wire 080200 key true
+  frame 600 true Feature
+   paint mask 1111110 Feature state  host  same true false wire true
+    false Feature state  host  wire 08000301610000000841016300000060400164020202010101036765740001000303016e01000000000000008040 key true a=true/Some(8.5)/None/None c=true/Some(3.5)/None/None d=false/None/None/None
+    true None state  host  wire 080100 key true
+    true None state  host  wire 0802010161000000803f00000000000000000000803f key true a=true/None/0000803f00000000000000000000803f/None
+    true None state  host  wire 080300 key true
+    true None state  host  wire 080400 key true
+    true None state  host  wire 080500 key true
+    true None state  host  wire 080600 key true
+    false Feature state  host  wire 0807010161020203030101036765740001000303017500000000036c6974 key false a=false/None/None/None
+    true None state  host  wire 080200 key true
+  frame 850 true Feature
+   paint mask 1111110 Feature state  host  same true false wire true
+    false Feature state  host  wire 08000301610004de0e4101630012787b400164020202010101036765740001000303016e01000000000000008040 key true a=true/Some(8.929203)/None/None c=true/Some(3.9292035)/None/None d=false/None/None/None
+    true None state  host  wire 080100 key true
+    true None state  host  wire 0802010161000000803f00000000000000000000803f key true a=true/None/0000803f00000000000000000000803f/None
+    true None state  host  wire 080300 key true
+    true None state  host  wire 080400 key true
+    true None state  host  wire 080500 key true
+    true None state  host  wire 080600 key true
+    false Feature state  host  wire 0807010161020203030101036765740001000303017500000000036c6974 key false a=false/None/None/None
+    true None state  host  wire 080200 key true
+  frame 1100 false Feature
+   paint mask 1111110 Feature state  host  same true false wire true
+    false Feature state  host  wire 08000301610000001041016300000080400164020202010101036765740001000303016e01000000000000008040 key true a=true/Some(9.0)/None/None c=true/Some(4.0)/None/None d=false/None/None/None
+    true None state  host  wire 080100 key true
+    true None state  host  wire 0802010161000000803f00000000000000000000803f key true a=true/None/0000803f00000000000000000000803f/None
+    true None state  host  wire 080300 key true
+    true None state  host  wire 080400 key true
+    true None state  host  wire 080500 key true
+    true None state  host  wire 080600 key true
+    false Feature state  host  wire 0807010161020203030101036765740001000303017500000000036c6974 key false a=false/None/None/None
+    true None state  host  wire 080200 key true
+  frame 1200 false Feature
+   paint mask 1111110 Feature state  host  same true true wire true
+    false Feature state  host  wire 08000301610000001041016300000080400164020202010101036765740001000303016e01000000000000008040 key true a=true/Some(9.0)/None/None c=true/Some(4.0)/None/None d=false/None/None/None
+    true None state  host  wire 080100 key true
+    true None state  host  wire 0802010161000000803f00000000000000000000803f key true a=true/None/0000803f00000000000000000000803f/None
+    true None state  host  wire 080300 key true
+    true None state  host  wire 080400 key true
+    true None state  host  wire 080500 key true
+    true None state  host  wire 080600 key true
+    false Feature state  host  wire 0807010161020203030101036765740001000303017500000000036c6974 key false a=false/None/None/None
+    true None state  host  wire 080200 key true
+# 53
+  err value must be an object new false property Expression {"a":9.0,"c":4.0,"d":["number",["get","n"]]} differs false
+# 54
+  err a: value must be a number new false property Expression {"a":9.0,"c":4.0,"d":["number",["get","n"]]} differs false
+# 55
+  ok new false property Expression {"a":9.0,"c":4.0,"d":["number",["get","n"]]} differs false
+# 56
+  ok new true property Constant {} differs true
+# 57
+  err invalid value 'nope' for enum map property 'm-enum' key 'a' new false property Expression {"a":["to-string",["get","u"]]} differs false
+# 58
+  err a: value must be a string new false property Expression {"a":["to-string",["get","u"]]} differs false
+# 59
+  ok new true property Constant {} differs false
+# 60
+  err value must be an object new false property Constant {} differs false
+# 61
+  ok new true property Transition {"duration":30} differs false
+# 62
+  err layer 'e' doesn't support property 'm-color' new false property Constant {"a":"rgba(255,0,0,1)"} differs false
+# 63
+  err a: coordinate latitude must be between -90 and 90 new false property Undefined null differs false
+# 64
+  err a: data expressions not supported new false property Undefined null differs false
+# 65
+  ok new true property Expression {"a":["to-color",["global-state","name"]]} differs false
+# 66
+  ok new true property Expression {"a":["pitch"]} differs false
+# 67
+  Layer { id: "f", type: "test:files", .. } LayerStyle { id: "f", type: "test:files", .. } LayerTypeInfo { name: "test:files", source: Geometry, from_json: true } Visible
+  json {"id":"f","source":"s","type":"test:files"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls default.glb,paint.glb
+  elevation none true
+  groups none
+  wire 0001660173000000000000000000f0ff000000000000f07f0003060006000600020600000006000000
+  read 0 true false
+  copy {"id":"copy","source":"s","type":"test:files"}
+  layout Style true false
+  layout Style true false
+  layout Style true false
+  differs 333333333333
+# 68
+  Layer { id: "f", type: "test:files", .. } LayerStyle { id: "f", type: "test:files", .. } LayerTypeInfo { name: "test:files", source: Geometry, from_json: true } Visible
+  json {"id":"f","layout":{"both-file":"b.glb","layout-file":"a.glb","plain":"c.glb"},"paint":{"paint-file":"","paint-plain":"d.glb"},"source":"s","type":"test:files"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls a.glb,b.glb
+  elevation none true
+  groups none
+  wire 0001660173000000000000000000f0ff000000000000f07f0003060105612e676c62060105622e676c62060105632e676c62020601000000060105642e676c620000
+  read 0 true false
+  copy {"id":"copy","layout":{"both-file":"b.glb","layout-file":"a.glb","plain":"c.glb"},"source":"s","type":"test:files"}
+  layout Style false false
+  layout Style false false
+  layout Style false false
+  differs 3333333333333
+  changed 00000 00000
+  frame before false None
+   paint mask 0 None state  host  same true true wire true
+    true None state  host  wire 0600097061696e742e676c62 string "paint.glb" "paint.glb" true false index None None key true
+    true None state  host  wire 06000a6e6f7420612066696c65 string "not a file" "not a file" true false index None None key true
+  frame 0 true None
+   paint mask 0 None state  host  same true false wire true
+    true None state  host  wire 060000 string "" "" true false index None None key true
+    true None state  host  wire 06000a6e6f7420612066696c65 string "not a file" "not a file" true false index None None key true
+  frame 600 true None
+   paint mask 0 None state  host  same true true wire true
+    true None state  host  wire 060000 string "" "" true false index None None key true
+    true None state  host  wire 06000a6e6f7420612066696c65 string "not a file" "not a file" true false index None None key true
+  frame 850 true None
+   paint mask 0 None state  host  same true true wire true
+    true None state  host  wire 060000 string "" "" true false index None None key true
+    true None state  host  wire 06000a6e6f7420612066696c65 string "not a file" "not a file" true false index None None key true
+  frame 1100 false None
+   paint mask 0 None state  host  same true false wire true
+    true None state  host  wire 060000 string "" "" true false index None None key true
+    true None state  host  wire 060005642e676c62 string "d.glb" "d.glb" true false index None None key true
+  frame 1200 false None
+   paint mask 0 None state  host  same true true wire true
+    true None state  host  wire 060000 string "" "" true false index None None key true
+    true None state  host  wire 060005642e676c62 string "d.glb" "d.glb" true false index None None key true
+# 69
+  Layer { id: "f", type: "test:files", .. } LayerStyle { id: "f", type: "test:files", .. } LayerTypeInfo { name: "test:files", source: Geometry, from_json: true } Visible
+  json {"id":"f","layout":{"both-file":["to-string",["get","url"]],"layout-file":["match",["get","k"],"a","z.glb","b","","y.glb"]},"paint":{"paint-file":["step",["zoom"],"1.glb",10.0,"2.glb"]},"source":"s","type":"test:files"}
+  zooms -inf inf
+  visibility null
+  layout Feature
+  state  host 
+  fonts []
+  urls 1.glb,2.glb,default.glb,paint.glb,y.glb,z.glb
+  elevation none true
+  groups none
+  wire 0001660173000000000000000000f0ff000000000000f07f00030602020e0301036765740001000303016b010201610001620102000303057a2e676c620003030000030305792e676c6200000000060202030301010367657400010003030375726c000000000600020602020f0301047a6f6f6d000002000000000000f0ff00000000000024400200030305312e676c6200030305322e676c6200000000000006000000
+  read 0 true false
+  copy {"id":"copy","layout":{"both-file":["to-string",["get","url"]],"layout-file":["match",["get","k"],"a","z.glb","b","","y.glb"]},"source":"s","type":"test:files"}
+  layout Style false true
+  layout TileData false true
+  layout Style true false
+  differs 33333333333333
+  changed 11000 11000
+  frame before false None
+   paint mask 0 None state  host  same true false wire true
+    true None state  host  wire 060000 string "" "" true false index None None key true
+    true None state  host  wire 060005642e676c62 string "d.glb" "d.glb" true false index None None key true
+  frame 0 true Zoom
+   paint mask 0 None state  host  same true false wire true
+    true None state  host  wire 060005312e676c62 string "1.glb" "1.glb" true false index None None key true
+    true None state  host  wire 060005642e676c62 string "d.glb" "d.glb" true false index None None key true
+  frame 600 true Zoom
+   paint mask 0 None state  host  same true true wire true
+    true None state  host  wire 060005312e676c62 string "1.glb" "1.glb" true false index None None key true
+    true None state  host  wire 060005642e676c62 string "d.glb" "d.glb" true false index None None key true
+  frame 850 true Zoom
+   paint mask 0 None state  host  same true true wire true
+    true None state  host  wire 060005312e676c62 string "1.glb" "1.glb" true false index None None key true
+    true None state  host  wire 060005642e676c62 string "d.glb" "d.glb" true false index None None key true
+  frame 1100 false Zoom
+   paint mask 0 None state  host  same true false wire true
+    true None state  host  wire 060005312e676c62 string "1.glb" "1.glb" true false index None None key true
+    true None state  host  wire 06000a6e6f7420612066696c65 string "not a file" "not a file" true false index None None key true
+  frame 1200 false Zoom
+   paint mask 0 None state  host  same true true wire true
+    true None state  host  wire 060005312e676c62 string "1.glb" "1.glb" true false index None None key true
+    true None state  host  wire 06000a6e6f7420612066696c65 string "not a file" "not a file" true false index None None key true
+# 70
+  Layer { id: "f", type: "test:files", .. } LayerStyle { id: "f", type: "test:files", .. } LayerTypeInfo { name: "test:files", source: Geometry, from_json: true } Visible
+  json {"id":"f","layout":{"both-file":["case",["has","u"],["string",["get","u"]],"lit.glb"]},"paint":{"paint-file":["to-string",["global-state","file"]]},"source":"s","type":"test:files"}
+  zooms -inf inf
+  visibility null
+  layout Feature
+  state  host 
+  fonts []
+  urls default.glb,lit.glb,paint.glb
+  elevation none true
+  groups none
+  wire 0001660173000000000000000000f0ff000000000000f07f000306000602020c03010103686173000100030301750203010103676574000100030301750100000303076c69742e676c6200000000060002060202030301010c676c6f62616c2d737461746500010003030466696c6500000000000006000000
+  read 0 true false
+  copy {"id":"copy","layout":{"both-file":["case",["has","u"],["string",["get","u"]],"lit.glb"]},"source":"s","type":"test:files"}
+  layout Style true false
+  layout TileData false true
+  layout Style true false
+  differs 333333333333333
+  changed 11000 11000
+  frame before false Zoom
+   paint mask 0 None state  host  same true false wire true
+    true None state  host  wire 060005312e676c62 string "1.glb" "1.glb" true false index None None key true
+    true None state  host  wire 06000a6e6f7420612066696c65 string "not a file" "not a file" true false index None None key true
+  frame 0 false GlobalState
+   paint mask 0 None state  host  same true false wire true
+    true None state  host  wire 060000 string "" "" true false index None None key true
+    true None state  host  wire 06000a6e6f7420612066696c65 string "not a file" "not a file" true false index None None key true
+  frame 600 false GlobalState
+   paint mask 0 None state  host  same true true wire true
+    true None state  host  wire 060000 string "" "" true false index None None key true
+    true None state  host  wire 06000a6e6f7420612066696c65 string "not a file" "not a file" true false index None None key true
+  frame 850 false GlobalState
+   paint mask 0 None state  host  same true true wire true
+    true None state  host  wire 060000 string "" "" true false index None None key true
+    true None state  host  wire 06000a6e6f7420612066696c65 string "not a file" "not a file" true false index None None key true
+  frame 1100 false GlobalState
+   paint mask 0 None state  host  same true true wire true
+    true None state  host  wire 060000 string "" "" true false index None None key true
+    true None state  host  wire 06000a6e6f7420612066696c65 string "not a file" "not a file" true false index None None key true
+  frame 1200 false GlobalState
+   paint mask 0 None state  host  same true true wire true
+    true None state  host  wire 060000 string "" "" true false index None None key true
+    true None state  host  wire 06000a6e6f7420612066696c65 string "not a file" "not a file" true false index None None key true
+# 71
+  err a resource property's URL can't depend on the camera new false property Expression ["to-string",["global-state","file"]] differs false
+# 72
+  err camera expressions are only supported in non-data-driven paint properties new false property Undefined null differs false
+# 73
+  err data expressions not supported new false property Expression ["to-string",["global-state","file"]] differs false
+# 74
+  ok new true property Constant "" differs true
+# 75
+  Layer { id: "f", type: "test:files", .. } LayerStyle { id: "f", type: "test:files", .. } LayerTypeInfo { name: "test:files", source: Geometry, from_json: true } Visible
+  json {"id":"f","layout":{"both-file":["step",["zoom"],["string",["get","a"]],3.0,"b"],"layout-file":["to-string",["global-state","file"]]},"source":"s","type":"test:files"}
+  zooms -inf inf
+  visibility null
+  layout Feature|Zoom|GlobalState
+  state file host 
+  fonts []
+  urls b,default.glb,paint.glb
+  elevation none true
+  groups none
+  wire 0001660173000000000000000000f0ff000000000000f07f0003060202030301010c676c6f62616c2d737461746500010003030466696c65000000000602020f0301047a6f6f6d000002000000000000f0ff00000000000008400202030101036765740001000303016101000003030162000000000600020600000006000000
+  read 0 true false
+  copy {"id":"copy","layout":{"both-file":["step",["zoom"],["string",["get","a"]],3.0,"b"],"layout-file":["to-string",["global-state","file"]]},"source":"s","type":"test:files"}
+  layout Style false false
+  layout TileData false true
+  layout Style true false
+  differs 3333333333333333
+  changed 01000 01000
+  frame before false GlobalState
+   paint mask 0 None state  host  same true false wire true
+    true None state  host  wire 060000 string "" "" true false index None None key true
+    true None state  host  wire 06000a6e6f7420612066696c65 string "not a file" "not a file" true false index None None key true
+  frame 0 false None
+   paint mask 0 None state  host  same true false wire true
+    true None state  host  wire 0600097061696e742e676c62 string "paint.glb" "paint.glb" true false index None None key true
+    true None state  host  wire 06000a6e6f7420612066696c65 string "not a file" "not a file" true false index None None key true
+  frame 600 false None
+   paint mask 0 None state  host  same true true wire true
+    true None state  host  wire 0600097061696e742e676c62 string "paint.glb" "paint.glb" true false index None None key true
+    true None state  host  wire 06000a6e6f7420612066696c65 string "not a file" "not a file" true false index None None key true
+  frame 850 false None
+   paint mask 0 None state  host  same true true wire true
+    true None state  host  wire 0600097061696e742e676c62 string "paint.glb" "paint.glb" true false index None None key true
+    true None state  host  wire 06000a6e6f7420612066696c65 string "not a file" "not a file" true false index None None key true
+  frame 1100 false None
+   paint mask 0 None state  host  same true true wire true
+    true None state  host  wire 0600097061696e742e676c62 string "paint.glb" "paint.glb" true false index None None key true
+    true None state  host  wire 06000a6e6f7420612066696c65 string "not a file" "not a file" true false index None None key true
+  frame 1200 false None
+   paint mask 0 None state  host  same true true wire true
+    true None state  host  wire 0600097061696e742e676c62 string "paint.glb" "paint.glb" true false index None None key true
+    true None state  host  wire 06000a6e6f7420612066696c65 string "not a file" "not a file" true false index None None key true
+# 76
+  Layer { id: "r", type: "test:raster", .. } LayerStyle { id: "r", type: "test:raster", .. } LayerTypeInfo { name: "test:raster", source: Raster, from_json: true } Visible
+  json {"id":"r","layout":{"x":3.0},"source":"s","type":"test:raster"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 0001720173000000000000000000f0ff000000000000f07f000100010000404000
+  read 0 true false
+  copy {"id":"copy","layout":{"x":3.0},"source":"s","type":"test:raster"}
+  layout Style false false
+  differs 33333333333333333
+# 77
+  Layer { id: "r", type: "test:raster", .. } LayerStyle { id: "r", type: "test:raster", .. } LayerTypeInfo { name: "test:raster", source: Raster, from_json: true } None
+  json {"id":"r","layout":{"visibility":"none","x":4.0},"source":"t","type":"test:raster"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 0001720174000000000000000000f0ff000000000000f07f010100010000804000
+  read 0 true false
+  copy {"id":"copy","layout":{"visibility":"none","x":4.0},"source":"t","type":"test:raster"}
+  layout Style false false
+  differs 333333333333333330
+  changed 0 0
+  frame before false None
+   paint mask 0 None state  host  same true true wire true
+  frame 0 false None
+   paint mask 0 None state  host  same true true wire true
+  frame 600 false None
+   paint mask 0 None state  host  same true true wire true
+  frame 850 false None
+   paint mask 0 None state  host  same true true wire true
+  frame 1100 false None
+   paint mask 0 None state  host  same true true wire true
+  frame 1200 false None
+   paint mask 0 None state  host  same true true wire true

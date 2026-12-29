@@ -1,0 +1,33 @@
+# name	source	dir	path	index	sha256
+devanagari	repo	tools/render-test/testdata/assets/glyphs/Noto Sans Regular	devanagari.ttf	0	11fa517464dbd568e855e449650a9004d1072c4a54ac1845aaafc462c0652b64
+khmer	repo	tools/render-test/testdata/assets/glyphs/Noto Sans Regular	khmer.ttf	0	f60bb70b254594e019dfee72bee8746b3a1f28b30509cedf18d9fccd9f7e63ce
+myanmar	repo	tools/render-test/testdata/assets/glyphs/Noto Sans Regular	myanmar.ttf	0	06b818a06a612231181e74b3b31e186a6aef65dca2d4d98857e1b8aaab38b7f6
+roboto	repo	third_party/harfrust/testdata/plan-01/fonts	Roboto-Regular.ttf	0	797e35f7f5d6020a5c6ea13b42ecd668bcfb3bbc4baa0e74773527e5b6cb3174
+serbian-forms	repo	crates/core/engine/tests/fixtures	serbian-forms.ttf	0	befd609fe4ce2f7c3b1a66db5e918e48b8f85e061da6a87b2ac2440d08facd57
+unpositioned-marks	repo	crates/core/engine/tests/fixtures	unpositioned-marks.ttf	0	751d12b76ec473cfc5dcd160ae2dbfcc43ba6e8de82df68108425a46be5c48be
+fraction	repo	crates/core/engine/tests/fixtures	fraction.ttf	0	9ec56fd8da203e2c82d347757e61ec04b9ad5c9a350ab48e827827b0967ecad0
+fraction-rtl	repo	crates/core/engine/tests/fixtures	fraction.ttf	0	9ec56fd8da203e2c82d347757e61ec04b9ad5c9a350ab48e827827b0967ecad0
+cjk-vf	repo	crates/core/engine/tests/fixtures	cjk-vf.otf	0	0a0a8f1ef6ee8ab75543743e2fc004e17fd5d53a32c638cf51942270842eb1f9
+morx-one	repo	third_party/harfrust/testdata/aat-01/fonts	TestMORXOne.ttf	0	fa907c56191881a5734cbbebea55ae6ddbf3ba92c15093fb6edf0ecf5b87d7ad
+morx-28	repo	third_party/harfrust/testdata/aat-01/fonts	MORXTwentyeight.ttf	0	1297b0def4c6c74e83758991bc6793ba51b54e3bafb12c4e23c3b15d0d3f50a6
+mort	repo	third_party/harfrust/testdata/aat-01/fonts	TestAATMort.ttf	0	4da90178c0023980ccc236bcb4d0f17b0562a3819fe8a480adf127051c392d4e
+kern-one	repo	third_party/harfrust/testdata/aat-01/fonts	TestKERNOne.otf	0	acfefe04372d442dabf889d1d3c43b14eaaf6294752b571bcc35239812ff2373
+trak	repo	third_party/harfrust/testdata/aat-01/fonts	TRAK.ttf	0	cf3fdeb89ad8e723633fa7f364d0c0097448236884a8299a41a106904c50b7be
+ot-aat	repo	third_party/harfrust/testdata/aat-01/fonts	007e2c13e6baf28a7f1e8f981c2db0cb850b1f1f.ttf	0	1c260f4a1ac13c63eff0096b8cd8ccf0ffbc1f0e2e3834d68817d4ffaad617f1
+arabic	system	-	/System/Library/Fonts/Supplemental/Arial.ttf	0	525979822591a3447cfc49d943d6f7683508e25543407871c0ed8fed05fd2bd9
+hebrew	system	-	/System/Library/Fonts/Supplemental/Arial.ttf	0	525979822591a3447cfc49d943d6f7683508e25543407871c0ed8fed05fd2bd9
+syriac	system	-	/System/Library/Fonts/Supplemental/NotoSansSyriac-Regular.ttf	0	d75500075158475aa8d9c5d586196945a0d92d1c27c5d66ecfb0c4f4af35ffe8
+mongolian	system	-	/System/Library/Fonts/Supplemental/NotoSansMongolian-Regular.ttf	0	df8e76675870a47f7dd97ea7e224fcf870713f43ebe6fe4ae6c260d0ee838a0d
+tai-tham	system	-	/System/Library/Fonts/Supplemental/NotoSansTaiTham-Regular.ttf	0	8b58452015baffee6ba520dcd3396f79d23cdc39392a13f5e784e72ac29d0d22
+javanese	system	-	/System/Library/Fonts/Supplemental/NotoSansJavanese-Regular.otf	0	18254c5855aa9ec145cbcbf3c2db69daf52f323e3ac2b049d137b6ec85c50a28
+hoefler	system	-	/System/Library/Fonts/Supplemental/Hoefler Text.ttc	0	5060530623e8d6e7fa4f163a37a36ab479871678a04b74941980737b0f12545a
+kailasa	system	-	/System/Library/Fonts/Supplemental/Kailasa.ttc	0	82117708dc723729581ead21ef1557ea8b33a8ef6e17c844422fa749d4293152
+tamil-sangam	system	-	/System/Library/Fonts/Supplemental/Tamil Sangam MN.ttc	0	3dcda2e44f35b5c3a1462efcefbec7a1b5882b6cf72bf3b7233f40182f17ef79
+lao-sangam	system	-	/System/Library/Fonts/Supplemental/Lao Sangam MN.ttf	0	9dd076e9bf495f1919a213f65f147da7caba54882ecdf8db4d972dae1d27fcd3
+arial-narrow	system	-	/System/Library/Fonts/Supplemental/Arial Narrow.ttf	0	9e1d881c4e43b51868f5e235ea5a12c838e23cc8df6277df1a3c94e158999826
+components	repo	third_party/harfrust/testdata/corrupt/fonts	components.ttf	0	a0d89e078781aed9114f51ee24f630222cf3e376d1def80e68b573f4291793ef
+ligature-base	repo	third_party/harfrust/testdata/corrupt/fonts	ligature-base.ttf	0	5ed67b908be02762a083c026fe5034bb8f278d0b6e2b6cff7cd2868e2e76d665
+recursion	repo	third_party/harfrust/testdata/corrupt/fonts	recursion.ttf	0	f0f83c1c8d03c594ce19edc6608b78e02ccd2a21e03a366061274d446e4cf829
+expansion	repo	third_party/harfrust/testdata/corrupt/fonts	expansion.ttf	0	911b43e15933e5cdfc2652a8213e67d400a911ebfada0454df6c2fe47243e36a
+match-positions	repo	third_party/harfrust/testdata/corrupt/fonts	match-positions.ttf	0	dc4b3a56429134548f2e2398b90f1cfa899366286feae4383798c84fdb28c17a
+attachment	repo	third_party/harfrust/testdata/corrupt/fonts	attachment.ttf	0	01881bca475d6faa5c3ad6002ff89af64ce367971ba8a3983bb1e70f347fa422

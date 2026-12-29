@@ -1,0 +1,53 @@
+# Procs with a parameter, more than one step, a call or a part of the variable; a local of a variable's name; the C API's; tests.
+-- engine/a.odin --
+package mln_engine
+
+@(private = "file", rodata)
+table := [2]int{1, 2}
+
+item :: proc(i: int) -> int {
+	return table[i]
+}
+
+first :: proc() -> int {
+	return table[0]
+}
+
+made :: proc() -> Pair {
+	return {a = item(1)}
+}
+
+at_table :: proc() -> Row {
+	return {table = &table, rest = table[1:]}
+}
+
+no_items :: proc() -> [dynamic]int {
+	return {}
+}
+
+steps :: proc() -> ^[2]int {
+	item(0)
+	return &table
+}
+
+abi_version :: proc "c" () -> i32 {
+	return 3
+}
+
+nothing :: proc() {}
+
+Pair :: struct {
+	a: int,
+}
+
+Row :: struct {
+	table: ^[2]int,
+	rest:  []int,
+}
+-- engine/a_test.odin --
+#+test
+package mln_engine
+
+fixture :: proc() -> string {
+	return "text"
+}

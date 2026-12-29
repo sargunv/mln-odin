@@ -1,0 +1,9 @@
+file 506
+font 0
+GDEF missing
+GSUB missing
+GPOS missing
+font 1
+GDEF missing
+GSUB missing
+GPOS missing

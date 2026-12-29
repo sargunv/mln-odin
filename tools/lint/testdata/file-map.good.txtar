@@ -1,0 +1,30 @@
+# Several sources of a file, one that only the list of mln-rs's files has, a crate's source, a crate without a license file, and files without a row.
+-- rust_files.tsv --
+# Where code comes from.
+odin_file	source	license
+engine/a.odin	crates/core/engine/src/a.rs	
+engine/a.odin	crates/core/engine/Cargo.toml	
+engine/a.odin	crates/core/engine/src/listed.rs	
+third_party/geo_types/point.odin	geo-types 0.7.21 src/point.rs	MIT
+
+# The crates.
+crate	version	license	license_files	note
+geo-types	0.7.21	MIT	third_party/geo_types/LICENSE third_party/geo_types/licenses/x/LICENSE	
+wuff	0.2.10	MIT		the published crate has no license file
+-- upstream/crates/core/engine/src/a.rs --
+fn f() {}
+-- upstream/files.txt --
+crates/core/engine/src/a.rs
+crates/core/engine/src/listed.rs
+-- upstream/crates/core/engine/Cargo.toml --
+[package]
+-- engine/a.odin --
+package mln_engine
+-- engine/b.odin --
+package mln_engine
+-- third_party/geo_types/point.odin --
+package mln_third_party_geo_types
+-- third_party/geo_types/LICENSE --
+text
+-- third_party/geo_types/licenses/x/LICENSE --
+text

@@ -1,0 +1,36 @@
+font 0
+cmap version 0 num_tables 2 records 2 min 0..20
+best 1 platform 3 encoding 1 format 4
+uvs 0 format 14
+record 0 platform 0 raw 0 encoding 5 offset 20 symbol false mac_roman false
+  subtable format 14 language 0 min 0..32 min_bytes 32 data 107
+  map count 0
+  iter = r0.map
+  iter_default = r0.map
+  iter_small = r0.map
+  uvs format 14 selectors 2
+  uvs_iter 917760 19968 1 D .
+  uvs_iter 917760 19974 1 D .
+  uvs_iter 917760 19976 2 V25 +
+  uvs_iter 917761 19968 2 D .
+  uvs_iter 917761 19978 1 V27 .
+  uvs_iter count 7
+  uvs_iter_default = r0.uvs_iter
+  uvs_iter_small = r0.uvs_iter
+  mv 917759 0:1:None 19967:4:None 19973:7:None 1114111:1:None
+  mv 917760 0:1:None 19967:1:None 19968:1:D 19969:2:None 19973:1:None 19974:1:D 19975:1:None 19976:1:V25 19977:1:V26 19978:2:None 1114111:1:None
+  mv 917761 0:1:None 19967:1:None 19968:2:D 19970:1:None 19973:5:None 19978:1:V27 19979:1:None 1114111:1:None
+  mv 917762 0:1:None 19967:4:None 19973:7:None 1114111:1:None
+  by_index format 14
+record 1 platform 3 raw 3 encoding 1 offset 95 symbol false mac_roman false
+  subtable format 4 language 0 min 0..32 min_bytes 32 data 32
+  map 19968 11 18 +
+  map 65535 1 0 .
+  map count 12
+  iter = r1.map
+  iter_default = r1.map
+  iter_small = r1.map
+  by_index format 4
+past error An offset was out of bounds
+cmap_map = r1.map
+dmap error the DMAP table is missing

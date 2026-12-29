@@ -1,0 +1,1698 @@
+file 5352
+font 0
+hint_reliant false
+fpgm len=1797
+0 40 NPUSHB 89 88 85 84 83 82 81 80 79 78 77 76 75 74 73 72 71 70 69 68 67 66 65 64 63 62 61 60 59 58 57 56 55 54 53 49 48 47 46 45 44 40 39 38 37 36 35 34 33 31 24 20 17 16 15 14 13 11 10 9 8 7 6 5 4 3 2 1 0 n=69 empty=false
+71 2c FDEF n=0 empty=true
+72 45 RCVT n=0 empty=true
+73 23 SWAP n=0 empty=true
+74 46 GC[curr] n=0 empty=true
+75 60 ADD n=0 empty=true
+76 20 DUP n=0 empty=true
+77 b0 PUSHB[0] 38 n=1 empty=false
+79 60 ADD n=0 empty=true
+80 b0 PUSHB[0] 4 n=1 empty=false
+82 26 MINDEX n=0 empty=true
+83 23 SWAP n=0 empty=true
+84 48 SCFS n=0 empty=true
+85 48 SCFS n=0 empty=true
+86 2d ENDF n=0 empty=true
+87 2c FDEF n=0 empty=true
+88 45 RCVT n=0 empty=true
+89 23 SWAP n=0 empty=true
+90 46 GC[curr] n=0 empty=true
+91 23 SWAP n=0 empty=true
+92 61 SUB n=0 empty=true
+93 20 DUP n=0 empty=true
+94 b0 PUSHB[0] 38 n=1 empty=false
+96 61 SUB n=0 empty=true
+97 b0 PUSHB[0] 4 n=1 empty=false
+99 26 MINDEX n=0 empty=true
+100 23 SWAP n=0 empty=true
+101 48 SCFS n=0 empty=true
+102 48 SCFS n=0 empty=true
+103 2d ENDF n=0 empty=true
+104 2c FDEF n=0 empty=true
+105 45 RCVT n=0 empty=true
+106 23 SWAP n=0 empty=true
+107 46 GC[curr] n=0 empty=true
+108 60 ADD n=0 empty=true
+109 b0 PUSHB[0] 32 n=1 empty=false
+111 61 SUB n=0 empty=true
+112 20 DUP n=0 empty=true
+113 b0 PUSHB[0] 70 n=1 empty=false
+115 60 ADD n=0 empty=true
+116 b0 PUSHB[0] 4 n=1 empty=false
+118 26 MINDEX n=0 empty=true
+119 23 SWAP n=0 empty=true
+120 48 SCFS n=0 empty=true
+121 48 SCFS n=0 empty=true
+122 2d ENDF n=0 empty=true
+123 2c FDEF n=0 empty=true
+124 45 RCVT n=0 empty=true
+125 23 SWAP n=0 empty=true
+126 46 GC[curr] n=0 empty=true
+127 23 SWAP n=0 empty=true
+128 61 SUB n=0 empty=true
+129 b0 PUSHB[0] 32 n=1 empty=false
+131 60 ADD n=0 empty=true
+132 20 DUP n=0 empty=true
+133 b0 PUSHB[0] 38 n=1 empty=false
+135 61 SUB n=0 empty=true
+136 b0 PUSHB[0] 32 n=1 empty=false
+138 61 SUB n=0 empty=true
+139 b0 PUSHB[0] 4 n=1 empty=false
+141 26 MINDEX n=0 empty=true
+142 23 SWAP n=0 empty=true
+143 48 SCFS n=0 empty=true
+144 48 SCFS n=0 empty=true
+145 2d ENDF n=0 empty=true
+146 2c FDEF n=0 empty=true
+147 45 RCVT n=0 empty=true
+148 23 SWAP n=0 empty=true
+149 46 GC[curr] n=0 empty=true
+150 60 ADD n=0 empty=true
+151 b0 PUSHB[0] 64 n=1 empty=false
+153 61 SUB n=0 empty=true
+154 20 DUP n=0 empty=true
+155 b0 PUSHB[0] 102 n=1 empty=false
+157 60 ADD n=0 empty=true
+158 b0 PUSHB[0] 4 n=1 empty=false
+160 26 MINDEX n=0 empty=true
+161 23 SWAP n=0 empty=true
+162 48 SCFS n=0 empty=true
+163 48 SCFS n=0 empty=true
+164 2d ENDF n=0 empty=true
+165 2c FDEF n=0 empty=true
+166 45 RCVT n=0 empty=true
+167 23 SWAP n=0 empty=true
+168 46 GC[curr] n=0 empty=true
+169 23 SWAP n=0 empty=true
+170 61 SUB n=0 empty=true
+171 b0 PUSHB[0] 64 n=1 empty=false
+173 60 ADD n=0 empty=true
+174 20 DUP n=0 empty=true
+175 b0 PUSHB[0] 38 n=1 empty=false
+177 61 SUB n=0 empty=true
+178 b0 PUSHB[0] 64 n=1 empty=false
+180 61 SUB n=0 empty=true
+181 b0 PUSHB[0] 4 n=1 empty=false
+183 26 MINDEX n=0 empty=true
+184 23 SWAP n=0 empty=true
+185 48 SCFS n=0 empty=true
+186 48 SCFS n=0 empty=true
+187 2d ENDF n=0 empty=true
+188 2c FDEF n=0 empty=true
+189 01 SVTCA[x] n=0 empty=true
+190 10 SRP0 n=0 empty=true
+191 20 DUP n=0 empty=true
+192 3c ALIGNRP n=0 empty=true
+193 00 SVTCA[y] n=0 empty=true
+194 3c ALIGNRP n=0 empty=true
+195 2d ENDF n=0 empty=true
+196 2c FDEF n=0 empty=true
+197 20 DUP n=0 empty=true
+198 45 RCVT n=0 empty=true
+199 23 SWAP n=0 empty=true
+200 20 DUP n=0 empty=true
+201 b0 PUSHB[0] 205 n=1 empty=false
+203 44 WCVTP n=0 empty=true
+204 23 SWAP n=0 empty=true
+205 20 DUP n=0 empty=true
+206 b8 PUSHW[0] 346 n=1 empty=false
+209 51 LTEQ n=0 empty=true
+210 58 IF n=0 empty=true
+211 23 SWAP n=0 empty=true
+212 20 DUP n=0 empty=true
+213 b0 PUSHB[0] 141 n=1 empty=false
+215 44 WCVTP n=0 empty=true
+216 23 SWAP n=0 empty=true
+217 59 EIF n=0 empty=true
+218 20 DUP n=0 empty=true
+219 b0 PUSHB[0] 237 n=1 empty=false
+221 51 LTEQ n=0 empty=true
+222 58 IF n=0 empty=true
+223 23 SWAP n=0 empty=true
+224 20 DUP n=0 empty=true
+225 b0 PUSHB[0] 77 n=1 empty=false
+227 44 WCVTP n=0 empty=true
+228 23 SWAP n=0 empty=true
+229 59 EIF n=0 empty=true
+230 20 DUP n=0 empty=true
+231 b0 PUSHB[0] 4 n=1 empty=false
+233 26 MINDEX n=0 empty=true
+234 51 LTEQ n=0 empty=true
+235 58 IF n=0 empty=true
+236 23 SWAP n=0 empty=true
+237 20 DUP n=0 empty=true
+238 b0 PUSHB[0] 13 n=1 empty=false
+240 44 WCVTP n=0 empty=true
+241 23 SWAP n=0 empty=true
+242 59 EIF n=0 empty=true
+243 21 POP n=0 empty=true
+244 21 POP n=0 empty=true
+245 2d ENDF n=0 empty=true
+246 2c FDEF n=0 empty=true
+247 20 DUP n=0 empty=true
+248 20 DUP n=0 empty=true
+249 45 RCVT n=0 empty=true
+250 18 RTG n=0 empty=true
+251 68 ROUND[G] n=0 empty=true
+252 44 WCVTP n=0 empty=true
+253 20 DUP n=0 empty=true
+254 b0 PUSHB[0] 1 n=1 empty=false
+256 60 ADD n=0 empty=true
+257 20 DUP n=0 empty=true
+258 45 RCVT n=0 empty=true
+259 b0 PUSHB[0] 70 n=1 empty=false
+261 76 SROUND n=0 empty=true
+262 68 ROUND[G] n=0 empty=true
+263 8a ROLL n=0 empty=true
+264 45 RCVT n=0 empty=true
+265 60 ADD n=0 empty=true
+266 44 WCVTP n=0 empty=true
+267 2d ENDF n=0 empty=true
+268 2c FDEF n=0 empty=true
+269 01 SVTCA[x] n=0 empty=true
+270 b1 PUSHB[1] 11 10 n=2 empty=false
+273 43 RS n=0 empty=true
+274 23 SWAP n=0 empty=true
+275 43 RS n=0 empty=true
+276 65 NEG n=0 empty=true
+277 0a SPVFS n=0 empty=true
+278 2d ENDF n=0 empty=true
+279 2c FDEF n=0 empty=true
+280 00 SVTCA[y] n=0 empty=true
+281 b1 PUSHB[1] 10 11 n=2 empty=false
+284 43 RS n=0 empty=true
+285 23 SWAP n=0 empty=true
+286 43 RS n=0 empty=true
+287 0b SFVFS n=0 empty=true
+288 2d ENDF n=0 empty=true
+289 2c FDEF n=0 empty=true
+290 00 SVTCA[y] n=0 empty=true
+291 b0 PUSHB[0] 40 n=1 empty=false
+293 23 SWAP n=0 empty=true
+294 70 WCVTF n=0 empty=true
+295 b1 PUSHB[1] 1 40 n=2 empty=false
+298 3e MIAP[] n=0 empty=true
+299 01 SVTCA[x] n=0 empty=true
+300 b0 PUSHB[0] 40 n=1 empty=false
+302 23 SWAP n=0 empty=true
+303 70 WCVTF n=0 empty=true
+304 b1 PUSHB[1] 2 40 n=2 empty=false
+307 45 RCVT n=0 empty=true
+308 3a MSIRP[] n=0 empty=true
+309 b1 PUSHB[1] 2 0 n=2 empty=false
+312 08 SFVTL[||] n=0 empty=true
+313 0d GFV n=0 empty=true
+314 2d ENDF n=0 empty=true
+315 2c FDEF n=0 empty=true
+316 20 DUP n=0 empty=true
+317 45 RCVT n=0 empty=true
+318 b0 PUSHB[0] 3 n=1 empty=false
+320 25 CINDEX n=0 empty=true
+321 45 RCVT n=0 empty=true
+322 61 SUB n=0 empty=true
+323 64 ABS n=0 empty=true
+324 b0 PUSHB[0] 80 n=1 empty=false
+326 51 LTEQ n=0 empty=true
+327 58 IF n=0 empty=true
+328 45 RCVT n=0 empty=true
+329 44 WCVTP n=0 empty=true
+330 1b ELSE n=0 empty=true
+331 21 POP n=0 empty=true
+332 21 POP n=0 empty=true
+333 59 EIF n=0 empty=true
+334 2d ENDF n=0 empty=true
+335 2c FDEF n=0 empty=true
+336 49 MD[curr] n=0 empty=true
+337 b0 PUSHB[0] 14 n=1 empty=false
+339 23 SWAP n=0 empty=true
+340 44 WCVTP n=0 empty=true
+341 2d ENDF n=0 empty=true
+342 2c FDEF n=0 empty=true
+343 20 DUP n=0 empty=true
+344 45 RCVT n=0 empty=true
+345 b0 PUSHB[0] 0 n=1 empty=false
+347 43 RS n=0 empty=true
+348 60 ADD n=0 empty=true
+349 44 WCVTP n=0 empty=true
+350 2d ENDF n=0 empty=true
+351 2c FDEF n=0 empty=true
+352 01 SVTCA[x] n=0 empty=true
+353 b0 PUSHB[0] 6 n=1 empty=false
+355 43 RS n=0 empty=true
+356 b0 PUSHB[0] 7 n=1 empty=false
+358 43 RS n=0 empty=true
+359 65 NEG n=0 empty=true
+360 0a SPVFS n=0 empty=true
+361 2d ENDF n=0 empty=true
+362 2c FDEF n=0 empty=true
+363 20 DUP n=0 empty=true
+364 69 ROUND[B] n=0 empty=true
+365 b0 PUSHB[0] 64 n=1 empty=false
+367 61 SUB n=0 empty=true
+368 b0 PUSHB[0] 0 n=1 empty=false
+370 8b MAX n=0 empty=true
+371 20 DUP n=0 empty=true
+372 b1 PUSHB[1] 44 192 n=2 empty=false
+375 8a ROLL n=0 empty=true
+376 8c MIN n=0 empty=true
+377 b8 PUSHW[0] 4096 n=1 empty=false
+380 62 DIV n=0 empty=true
+381 60 ADD n=0 empty=true
+382 2b CALL n=0 empty=true
+383 0c GPV n=0 empty=true
+384 64 ABS n=0 empty=true
+385 23 SWAP n=0 empty=true
+386 64 ABS n=0 empty=true
+387 61 SUB n=0 empty=true
+388 5c NOT n=0 empty=true
+389 58 IF n=0 empty=true
+390 b0 PUSHB[0] 3 n=1 empty=false
+392 61 SUB n=0 empty=true
+393 59 EIF n=0 empty=true
+394 2d ENDF n=0 empty=true
+395 2c FDEF n=0 empty=true
+396 8a ROLL n=0 empty=true
+397 03 SPVTCA[x] n=0 empty=true
+398 45 RCVT n=0 empty=true
+399 8a ROLL n=0 empty=true
+400 8a ROLL n=0 empty=true
+401 87 SDPVTL[+] n=0 empty=true
+402 b0 PUSHB[0] 17 n=1 empty=false
+404 2b CALL n=0 empty=true
+405 b0 PUSHB[0] 41 n=1 empty=false
+407 23 SWAP n=0 empty=true
+408 44 WCVTP n=0 empty=true
+409 b0 PUSHB[0] 41 n=1 empty=false
+411 7a ROFF n=0 empty=true
+412 e4 MIRP[rG] n=0 empty=true
+413 18 RTG n=0 empty=true
+414 2d ENDF n=0 empty=true
+415 2c FDEF n=0 empty=true
+416 45 RCVT n=0 empty=true
+417 65 NEG n=0 empty=true
+418 b0 PUSHB[0] 44 n=1 empty=false
+420 23 SWAP n=0 empty=true
+421 44 WCVTP n=0 empty=true
+422 45 RCVT n=0 empty=true
+423 b0 PUSHB[0] 43 n=1 empty=false
+425 23 SWAP n=0 empty=true
+426 44 WCVTP n=0 empty=true
+427 2d ENDF n=0 empty=true
+428 2c FDEF n=0 empty=true
+429 4b MPPEM n=0 empty=true
+430 52 GT n=0 empty=true
+431 58 IF n=0 empty=true
+432 45 RCVT n=0 empty=true
+433 44 WCVTP n=0 empty=true
+434 1b ELSE n=0 empty=true
+435 21 POP n=0 empty=true
+436 21 POP n=0 empty=true
+437 59 EIF n=0 empty=true
+438 2d ENDF n=0 empty=true
+439 2c FDEF n=0 empty=true
+440 4b MPPEM n=0 empty=true
+441 51 LTEQ n=0 empty=true
+442 58 IF n=0 empty=true
+443 45 RCVT n=0 empty=true
+444 44 WCVTP n=0 empty=true
+445 1b ELSE n=0 empty=true
+446 21 POP n=0 empty=true
+447 21 POP n=0 empty=true
+448 59 EIF n=0 empty=true
+449 2d ENDF n=0 empty=true
+450 2c FDEF n=0 empty=true
+451 01 SVTCA[x] n=0 empty=true
+452 b0 PUSHB[0] 5 n=1 empty=false
+454 25 CINDEX n=0 empty=true
+455 10 SRP0 n=0 empty=true
+456 23 SWAP n=0 empty=true
+457 20 DUP n=0 empty=true
+458 8a ROLL n=0 empty=true
+459 f5 MIRP[prB] n=0 empty=true
+460 00 SVTCA[y] n=0 empty=true
+461 b0 PUSHB[0] 1 n=1 empty=false
+463 60 ADD n=0 empty=true
+464 23 SWAP n=0 empty=true
+465 ed MIRP[mrB] n=0 empty=true
+466 ec MIRP[mrG] n=0 empty=true
+467 2d ENDF n=0 empty=true
+468 2c FDEF n=0 empty=true
+469 01 SVTCA[x] n=0 empty=true
+470 b0 PUSHB[0] 5 n=1 empty=false
+472 25 CINDEX n=0 empty=true
+473 10 SRP0 n=0 empty=true
+474 23 SWAP n=0 empty=true
+475 20 DUP n=0 empty=true
+476 8a ROLL n=0 empty=true
+477 f5 MIRP[prB] n=0 empty=true
+478 00 SVTCA[y] n=0 empty=true
+479 b0 PUSHB[0] 1 n=1 empty=false
+481 61 SUB n=0 empty=true
+482 23 SWAP n=0 empty=true
+483 ed MIRP[mrB] n=0 empty=true
+484 ec MIRP[mrG] n=0 empty=true
+485 2d ENDF n=0 empty=true
+486 2c FDEF n=0 empty=true
+487 01 SVTCA[x] n=0 empty=true
+488 b0 PUSHB[0] 6 n=1 empty=false
+490 25 CINDEX n=0 empty=true
+491 10 SRP0 n=0 empty=true
+492 f5 MIRP[prB] n=0 empty=true
+493 00 SVTCA[y] n=0 empty=true
+494 ed MIRP[mrB] n=0 empty=true
+495 ec MIRP[mrG] n=0 empty=true
+496 2d ENDF n=0 empty=true
+497 2c FDEF n=0 empty=true
+498 46 GC[curr] n=0 empty=true
+499 23 SWAP n=0 empty=true
+500 46 GC[curr] n=0 empty=true
+501 60 ADD n=0 empty=true
+502 8a ROLL n=0 empty=true
+503 8a ROLL n=0 empty=true
+504 46 GC[curr] n=0 empty=true
+505 23 SWAP n=0 empty=true
+506 20 DUP n=0 empty=true
+507 46 GC[curr] n=0 empty=true
+508 8a ROLL n=0 empty=true
+509 60 ADD n=0 empty=true
+510 8a ROLL n=0 empty=true
+511 61 SUB n=0 empty=true
+512 b8 PUSHW[0] -128 n=1 empty=false
+515 62 DIV n=0 empty=true
+516 23 SWAP n=0 empty=true
+517 20 DUP n=0 empty=true
+518 10 SRP0 n=0 empty=true
+519 23 SWAP n=0 empty=true
+520 8a ROLL n=0 empty=true
+521 b1 PUSHB[1] 12 12 n=2 empty=false
+524 8a ROLL n=0 empty=true
+525 70 WCVTF n=0 empty=true
+526 45 RCVT n=0 empty=true
+527 60 ADD n=0 empty=true
+528 20 DUP n=0 empty=true
+529 b0 PUSHB[0] 0 n=1 empty=false
+531 50 LT n=0 empty=true
+532 58 IF n=0 empty=true
+533 b0 PUSHB[0] 1 n=1 empty=false
+535 61 SUB n=0 empty=true
+536 b8 PUSHW[0] -70 n=1 empty=false
+539 8b MAX n=0 empty=true
+540 1b ELSE n=0 empty=true
+541 b0 PUSHB[0] 70 n=1 empty=false
+543 8c MIN n=0 empty=true
+544 59 EIF n=0 empty=true
+545 b0 PUSHB[0] 16 n=1 empty=false
+547 60 ADD n=0 empty=true
+548 68 ROUND[G] n=0 empty=true
+549 01 SVTCA[x] n=0 empty=true
+550 3a MSIRP[] n=0 empty=true
+551 2d ENDF n=0 empty=true
+552 2c FDEF n=0 empty=true
+553 20 DUP n=0 empty=true
+554 45 RCVT n=0 empty=true
+555 b0 PUSHB[0] 3 n=1 empty=false
+557 25 CINDEX n=0 empty=true
+558 46 GC[curr] n=0 empty=true
+559 52 GT n=0 empty=true
+560 4b MPPEM n=0 empty=true
+561 b0 PUSHB[0] 19 n=1 empty=false
+563 51 LTEQ n=0 empty=true
+564 5b OR n=0 empty=true
+565 58 IF n=0 empty=true
+566 b0 PUSHB[0] 2 n=1 empty=false
+568 25 CINDEX n=0 empty=true
+569 46 GC[curr] n=0 empty=true
+570 20 DUP n=0 empty=true
+571 68 ROUND[G] n=0 empty=true
+572 61 SUB n=0 empty=true
+573 b0 PUSHB[0] 3 n=1 empty=false
+575 25 CINDEX n=0 empty=true
+576 b0 PUSHB[0] 3 n=1 empty=false
+578 25 CINDEX n=0 empty=true
+579 3f MIAP[rnd] n=0 empty=true
+580 23 SWAP n=0 empty=true
+581 21 POP n=0 empty=true
+582 38 SHPIX n=0 empty=true
+583 1b ELSE n=0 empty=true
+584 21 POP n=0 empty=true
+585 11 SRP1 n=0 empty=true
+586 59 EIF n=0 empty=true
+587 2d ENDF n=0 empty=true
+588 2c FDEF n=0 empty=true
+589 20 DUP n=0 empty=true
+590 45 RCVT n=0 empty=true
+591 b0 PUSHB[0] 3 n=1 empty=false
+593 25 CINDEX n=0 empty=true
+594 46 GC[curr] n=0 empty=true
+595 50 LT n=0 empty=true
+596 58 IF n=0 empty=true
+597 b0 PUSHB[0] 2 n=1 empty=false
+599 25 CINDEX n=0 empty=true
+600 46 GC[curr] n=0 empty=true
+601 20 DUP n=0 empty=true
+602 68 ROUND[G] n=0 empty=true
+603 61 SUB n=0 empty=true
+604 b0 PUSHB[0] 3 n=1 empty=false
+606 25 CINDEX n=0 empty=true
+607 b0 PUSHB[0] 3 n=1 empty=false
+609 25 CINDEX n=0 empty=true
+610 3f MIAP[rnd] n=0 empty=true
+611 23 SWAP n=0 empty=true
+612 21 POP n=0 empty=true
+613 38 SHPIX n=0 empty=true
+614 1b ELSE n=0 empty=true
+615 21 POP n=0 empty=true
+616 11 SRP1 n=0 empty=true
+617 59 EIF n=0 empty=true
+618 2d ENDF n=0 empty=true
+619 2c FDEF n=0 empty=true
+620 00 SVTCA[y] n=0 empty=true
+621 b0 PUSHB[0] 7 n=1 empty=false
+623 43 RS n=0 empty=true
+624 b0 PUSHB[0] 6 n=1 empty=false
+626 43 RS n=0 empty=true
+627 0b SFVFS n=0 empty=true
+628 2d ENDF n=0 empty=true
+629 2c FDEF n=0 empty=true
+630 21 POP n=0 empty=true
+631 21 POP n=0 empty=true
+632 0c GPV n=0 empty=true
+633 64 ABS n=0 empty=true
+634 23 SWAP n=0 empty=true
+635 64 ABS n=0 empty=true
+636 8b MAX n=0 empty=true
+637 b8 PUSHW[0] 16384 n=1 empty=false
+640 62 DIV n=0 empty=true
+641 2d ENDF n=0 empty=true
+642 2c FDEF n=0 empty=true
+643 21 POP n=0 empty=true
+644 b0 PUSHB[0] 128 n=1 empty=false
+646 51 LTEQ n=0 empty=true
+647 58 IF n=0 empty=true
+648 0c GPV n=0 empty=true
+649 64 ABS n=0 empty=true
+650 23 SWAP n=0 empty=true
+651 64 ABS n=0 empty=true
+652 8b MAX n=0 empty=true
+653 b8 PUSHW[0] 8192 n=1 empty=false
+656 62 DIV n=0 empty=true
+657 1b ELSE n=0 empty=true
+658 b2 PUSHB[2] 0 64 47 n=3 empty=false
+662 2b CALL n=0 empty=true
+663 59 EIF n=0 empty=true
+664 b0 PUSHB[0] 2 n=1 empty=false
+666 60 ADD n=0 empty=true
+667 2d ENDF n=0 empty=true
+668 2c FDEF n=0 empty=true
+669 21 POP n=0 empty=true
+670 b0 PUSHB[0] 192 n=1 empty=false
+672 51 LTEQ n=0 empty=true
+673 58 IF n=0 empty=true
+674 0c GPV n=0 empty=true
+675 64 ABS n=0 empty=true
+676 23 SWAP n=0 empty=true
+677 64 ABS n=0 empty=true
+678 8b MAX n=0 empty=true
+679 b8 PUSHW[0] 5461 n=1 empty=false
+682 62 DIV n=0 empty=true
+683 1b ELSE n=0 empty=true
+684 b2 PUSHB[2] 0 128 47 n=3 empty=false
+688 2b CALL n=0 empty=true
+689 59 EIF n=0 empty=true
+690 b0 PUSHB[0] 2 n=1 empty=false
+692 60 ADD n=0 empty=true
+693 2d ENDF n=0 empty=true
+694 2c FDEF n=0 empty=true
+695 0c GPV n=0 empty=true
+696 64 ABS n=0 empty=true
+697 23 SWAP n=0 empty=true
+698 64 ABS n=0 empty=true
+699 8b MAX n=0 empty=true
+700 b8 PUSHW[0] 16384 n=1 empty=false
+703 62 DIV n=0 empty=true
+704 60 ADD n=0 empty=true
+705 23 SWAP n=0 empty=true
+706 21 POP n=0 empty=true
+707 2d ENDF n=0 empty=true
+708 2c FDEF n=0 empty=true
+709 4b MPPEM n=0 empty=true
+710 53 GTEQ n=0 empty=true
+711 58 IF n=0 empty=true
+712 8a ROLL n=0 empty=true
+713 b0 PUSHB[0] 4 n=1 empty=false
+715 25 CINDEX n=0 empty=true
+716 49 MD[curr] n=0 empty=true
+717 64 ABS n=0 empty=true
+718 23 SWAP n=0 empty=true
+719 45 RCVT n=0 empty=true
+720 69 ROUND[B] n=0 empty=true
+721 b0 PUSHB[0] 64 n=1 empty=false
+723 8b MAX n=0 empty=true
+724 61 SUB n=0 empty=true
+725 b0 PUSHB[0] 128 n=1 empty=false
+727 62 DIV n=0 empty=true
+728 b0 PUSHB[0] 32 n=1 empty=false
+730 61 SUB n=0 empty=true
+731 6a ROUND[W] n=0 empty=true
+732 b0 PUSHB[0] 14 n=1 empty=false
+734 23 SWAP n=0 empty=true
+735 44 WCVTP n=0 empty=true
+736 23 SWAP n=0 empty=true
+737 10 SRP0 n=0 empty=true
+738 b0 PUSHB[0] 14 n=1 empty=false
+740 f6 MIRP[prW] n=0 empty=true
+741 1b ELSE n=0 empty=true
+742 21 POP n=0 empty=true
+743 23 SWAP n=0 empty=true
+744 8a ROLL n=0 empty=true
+745 12 SRP2 n=0 empty=true
+746 11 SRP1 n=0 empty=true
+747 20 DUP n=0 empty=true
+748 39 IP n=0 empty=true
+749 2f MDAP[rnd] n=0 empty=true
+750 59 EIF n=0 empty=true
+751 2d ENDF n=0 empty=true
+752 2c FDEF n=0 empty=true
+753 4b MPPEM n=0 empty=true
+754 53 GTEQ n=0 empty=true
+755 58 IF n=0 empty=true
+756 20 DUP n=0 empty=true
+757 b0 PUSHB[0] 3 n=1 empty=false
+759 25 CINDEX n=0 empty=true
+760 49 MD[curr] n=0 empty=true
+761 64 ABS n=0 empty=true
+762 69 ROUND[B] n=0 empty=true
+763 20 DUP n=0 empty=true
+764 b0 PUSHB[0] 5 n=1 empty=false
+766 26 MINDEX n=0 empty=true
+767 b0 PUSHB[0] 6 n=1 empty=false
+769 25 CINDEX n=0 empty=true
+770 49 MD[curr] n=0 empty=true
+771 64 ABS n=0 empty=true
+772 23 SWAP n=0 empty=true
+773 61 SUB n=0 empty=true
+774 b0 PUSHB[0] 128 n=1 empty=false
+776 62 DIV n=0 empty=true
+777 b0 PUSHB[0] 32 n=1 empty=false
+779 61 SUB n=0 empty=true
+780 6a ROUND[W] n=0 empty=true
+781 b0 PUSHB[0] 14 n=1 empty=false
+783 23 SWAP n=0 empty=true
+784 44 WCVTP n=0 empty=true
+785 b0 PUSHB[0] 4 n=1 empty=false
+787 26 MINDEX n=0 empty=true
+788 10 SRP0 n=0 empty=true
+789 b0 PUSHB[0] 14 n=1 empty=false
+791 f6 MIRP[prW] n=0 empty=true
+792 8a ROLL n=0 empty=true
+793 10 SRP0 n=0 empty=true
+794 b0 PUSHB[0] 14 n=1 empty=false
+796 23 SWAP n=0 empty=true
+797 44 WCVTP n=0 empty=true
+798 b0 PUSHB[0] 14 n=1 empty=false
+800 f6 MIRP[prW] n=0 empty=true
+801 b0 PUSHB[0] 14 n=1 empty=false
+803 23 SWAP n=0 empty=true
+804 44 WCVTP n=0 empty=true
+805 b0 PUSHB[0] 14 n=1 empty=false
+807 ed MIRP[mrB] n=0 empty=true
+808 1b ELSE n=0 empty=true
+809 8a ROLL n=0 empty=true
+810 b0 PUSHB[0] 4 n=1 empty=false
+812 26 MINDEX n=0 empty=true
+813 11 SRP1 n=0 empty=true
+814 12 SRP2 n=0 empty=true
+815 20 DUP n=0 empty=true
+816 39 IP n=0 empty=true
+817 23 SWAP n=0 empty=true
+818 20 DUP n=0 empty=true
+819 39 IP n=0 empty=true
+820 2f MDAP[rnd] n=0 empty=true
+821 2f MDAP[rnd] n=0 empty=true
+822 59 EIF n=0 empty=true
+823 2d ENDF n=0 empty=true
+824 2c FDEF n=0 empty=true
+825 45 RCVT n=0 empty=true
+826 23 SWAP n=0 empty=true
+827 45 RCVT n=0 empty=true
+828 60 ADD n=0 empty=true
+829 23 SWAP n=0 empty=true
+830 45 RCVT n=0 empty=true
+831 60 ADD n=0 empty=true
+832 23 SWAP n=0 empty=true
+833 45 RCVT n=0 empty=true
+834 60 ADD n=0 empty=true
+835 23 SWAP n=0 empty=true
+836 76 SROUND n=0 empty=true
+837 68 ROUND[G] n=0 empty=true
+838 18 RTG n=0 empty=true
+839 b0 PUSHB[0] 128 n=1 empty=false
+841 62 DIV n=0 empty=true
+842 20 DUP n=0 empty=true
+843 2d ENDF n=0 empty=true
+844 2c FDEF n=0 empty=true
+845 b0 PUSHB[0] 72 n=1 empty=false
+847 2b CALL n=0 empty=true
+848 2d ENDF n=0 empty=true
+849 2c FDEF n=0 empty=true
+850 20 DUP n=0 empty=true
+851 45 RCVT n=0 empty=true
+852 b0 PUSHB[0] 0 n=1 empty=false
+854 54 EQ n=0 empty=true
+855 58 IF n=0 empty=true
+856 b0 PUSHB[0] 64 n=1 empty=false
+858 44 WCVTP n=0 empty=true
+859 20 DUP n=0 empty=true
+860 45 RCVT n=0 empty=true
+861 b0 PUSHB[0] 64 n=1 empty=false
+863 61 SUB n=0 empty=true
+864 44 WCVTP n=0 empty=true
+865 1b ELSE n=0 empty=true
+866 21 POP n=0 empty=true
+867 21 POP n=0 empty=true
+868 59 EIF n=0 empty=true
+869 2d ENDF n=0 empty=true
+870 2c FDEF n=0 empty=true
+871 45 RCVT n=0 empty=true
+872 b1 PUSHB[1] 48 47 n=2 empty=false
+875 45 RCVT n=0 empty=true
+876 23 SWAP n=0 empty=true
+877 45 RCVT n=0 empty=true
+878 61 SUB n=0 empty=true
+879 60 ADD n=0 empty=true
+880 b0 PUSHB[0] 1 n=1 empty=false
+882 60 ADD n=0 empty=true
+883 69 ROUND[B] n=0 empty=true
+884 44 WCVTP n=0 empty=true
+885 2d ENDF n=0 empty=true
+886 2c FDEF n=0 empty=true
+887 4b MPPEM n=0 empty=true
+888 51 LTEQ n=0 empty=true
+889 58 IF n=0 empty=true
+890 b0 PUSHB[0] 47 n=1 empty=false
+892 23 SWAP n=0 empty=true
+893 70 WCVTF n=0 empty=true
+894 b0 PUSHB[0] 20 n=1 empty=false
+896 23 SWAP n=0 empty=true
+897 42 WS n=0 empty=true
+898 1b ELSE n=0 empty=true
+899 21 POP n=0 empty=true
+900 21 POP n=0 empty=true
+901 59 EIF n=0 empty=true
+902 2d ENDF n=0 empty=true
+903 2c FDEF n=0 empty=true
+904 4b MPPEM n=0 empty=true
+905 51 LTEQ n=0 empty=true
+906 58 IF n=0 empty=true
+907 20 DUP n=0 empty=true
+908 b0 PUSHB[0] 3 n=1 empty=false
+910 25 CINDEX n=0 empty=true
+911 45 RCVT n=0 empty=true
+912 69 ROUND[B] n=0 empty=true
+913 53 GTEQ n=0 empty=true
+914 58 IF n=0 empty=true
+915 44 WCVTP n=0 empty=true
+916 1b ELSE n=0 empty=true
+917 21 POP n=0 empty=true
+918 21 POP n=0 empty=true
+919 59 EIF n=0 empty=true
+920 1b ELSE n=0 empty=true
+921 21 POP n=0 empty=true
+922 21 POP n=0 empty=true
+923 59 EIF n=0 empty=true
+924 2d ENDF n=0 empty=true
+925 2c FDEF n=0 empty=true
+926 45 RCVT n=0 empty=true
+927 b0 PUSHB[0] 20 n=1 empty=false
+929 43 RS n=0 empty=true
+930 b0 PUSHB[0] 0 n=1 empty=false
+932 60 ADD n=0 empty=true
+933 63 MUL n=0 empty=true
+934 b0 PUSHB[0] 1 n=1 empty=false
+936 60 ADD n=0 empty=true
+937 69 ROUND[B] n=0 empty=true
+938 44 WCVTP n=0 empty=true
+939 2d ENDF n=0 empty=true
+940 2c FDEF n=0 empty=true
+941 b0 PUSHB[0] 47 n=1 empty=false
+943 45 RCVT n=0 empty=true
+944 44 WCVTP n=0 empty=true
+945 2d ENDF n=0 empty=true
+946 2c FDEF n=0 empty=true
+947 45 RCVT n=0 empty=true
+948 23 SWAP n=0 empty=true
+949 20 DUP n=0 empty=true
+950 45 RCVT n=0 empty=true
+951 8a ROLL n=0 empty=true
+952 60 ADD n=0 empty=true
+953 44 WCVTP n=0 empty=true
+954 2d ENDF n=0 empty=true
+955 2c FDEF n=0 empty=true
+956 45 RCVT n=0 empty=true
+957 23 SWAP n=0 empty=true
+958 45 RCVT n=0 empty=true
+959 60 ADD n=0 empty=true
+960 44 WCVTP n=0 empty=true
+961 2d ENDF n=0 empty=true
+962 2c FDEF n=0 empty=true
+963 4b MPPEM n=0 empty=true
+964 23 SWAP n=0 empty=true
+965 51 LTEQ n=0 empty=true
+966 58 IF n=0 empty=true
+967 b9 PUSHW[1] 51 -32 n=2 empty=false
+972 b1 PUSHB[1] 52 32 n=2 empty=false
+975 1b ELSE n=0 empty=true
+976 b3 PUSHB[3] 51 0 52 0 n=4 empty=false
+981 59 EIF n=0 empty=true
+982 44 WCVTP n=0 empty=true
+983 44 WCVTP n=0 empty=true
+984 2d ENDF n=0 empty=true
+985 2c FDEF n=0 empty=true
+986 b0 PUSHB[0] 22 n=1 empty=false
+988 43 RS n=0 empty=true
+989 58 IF n=0 empty=true
+990 b0 PUSHB[0] 3 n=1 empty=false
+992 26 MINDEX n=0 empty=true
+993 45 RCVT n=0 empty=true
+994 8a ROLL n=0 empty=true
+995 58 IF n=0 empty=true
+996 64 ABS n=0 empty=true
+997 66 FLOOR n=0 empty=true
+998 b0 PUSHB[0] 31 n=1 empty=false
+1000 60 ADD n=0 empty=true
+1001 1b ELSE n=0 empty=true
+1002 64 ABS n=0 empty=true
+1003 b0 PUSHB[0] 32 n=1 empty=false
+1005 60 ADD n=0 empty=true
+1006 66 FLOOR n=0 empty=true
+1007 20 DUP n=0 empty=true
+1008 58 IF n=0 empty=true
+1009 1b ELSE n=0 empty=true
+1010 21 POP n=0 empty=true
+1011 b0 PUSHB[0] 64 n=1 empty=false
+1013 59 EIF n=0 empty=true
+1014 b0 PUSHB[0] 1 n=1 empty=false
+1016 61 SUB n=0 empty=true
+1017 59 EIF n=0 empty=true
+1018 23 SWAP n=0 empty=true
+1019 58 IF n=0 empty=true
+1020 65 NEG n=0 empty=true
+1021 59 EIF n=0 empty=true
+1022 b0 PUSHB[0] 41 n=1 empty=false
+1024 23 SWAP n=0 empty=true
+1025 44 WCVTP n=0 empty=true
+1026 23 SWAP n=0 empty=true
+1027 10 SRP0 n=0 empty=true
+1028 b0 PUSHB[0] 41 n=1 empty=false
+1030 e0 MIRP[G] n=0 empty=true
+1031 1b ELSE n=0 empty=true
+1032 21 POP n=0 empty=true
+1033 21 POP n=0 empty=true
+1034 21 POP n=0 empty=true
+1035 21 POP n=0 empty=true
+1036 21 POP n=0 empty=true
+1037 59 EIF n=0 empty=true
+1038 2d ENDF n=0 empty=true
+1039 2c FDEF n=0 empty=true
+1040 b0 PUSHB[0] 2 n=1 empty=false
+1042 43 RS n=0 empty=true
+1043 54 EQ n=0 empty=true
+1044 58 IF n=0 empty=true
+1045 4b MPPEM n=0 empty=true
+1046 53 GTEQ n=0 empty=true
+1047 23 SWAP n=0 empty=true
+1048 4b MPPEM n=0 empty=true
+1049 51 LTEQ n=0 empty=true
+1050 5a AND n=0 empty=true
+1051 58 IF n=0 empty=true
+1052 38 SHPIX n=0 empty=true
+1053 1b ELSE n=0 empty=true
+1054 21 POP n=0 empty=true
+1055 21 POP n=0 empty=true
+1056 59 EIF n=0 empty=true
+1057 1b ELSE n=0 empty=true
+1058 21 POP n=0 empty=true
+1059 21 POP n=0 empty=true
+1060 21 POP n=0 empty=true
+1061 21 POP n=0 empty=true
+1062 59 EIF n=0 empty=true
+1063 2d ENDF n=0 empty=true
+1064 2c FDEF n=0 empty=true
+1065 b0 PUSHB[0] 22 n=1 empty=false
+1067 43 RS n=0 empty=true
+1068 58 IF n=0 empty=true
+1069 b0 PUSHB[0] 4 n=1 empty=false
+1071 25 CINDEX n=0 empty=true
+1072 45 RCVT n=0 empty=true
+1073 64 ABS n=0 empty=true
+1074 b0 PUSHB[0] 32 n=1 empty=false
+1076 60 ADD n=0 empty=true
+1077 66 FLOOR n=0 empty=true
+1078 20 DUP n=0 empty=true
+1079 58 IF n=0 empty=true
+1080 1b ELSE n=0 empty=true
+1081 21 POP n=0 empty=true
+1082 b0 PUSHB[0] 64 n=1 empty=false
+1084 59 EIF n=0 empty=true
+1085 b0 PUSHB[0] 1 n=1 empty=false
+1087 61 SUB n=0 empty=true
+1088 23 SWAP n=0 empty=true
+1089 58 IF n=0 empty=true
+1090 1b ELSE n=0 empty=true
+1091 65 NEG n=0 empty=true
+1092 59 EIF n=0 empty=true
+1093 b0 PUSHB[0] 41 n=1 empty=false
+1095 23 SWAP n=0 empty=true
+1096 44 WCVTP n=0 empty=true
+1097 b0 PUSHB[0] 5 n=1 empty=false
+1099 25 CINDEX n=0 empty=true
+1100 b0 PUSHB[0] 8 n=1 empty=false
+1102 25 CINDEX n=0 empty=true
+1103 08 SFVTL[||] n=0 empty=true
+1104 20 DUP n=0 empty=true
+1105 58 IF n=0 empty=true
+1106 02 SPVTCA[y] n=0 empty=true
+1107 1b ELSE n=0 empty=true
+1108 03 SPVTCA[x] n=0 empty=true
+1109 59 EIF n=0 empty=true
+1110 b0 PUSHB[0] 4 n=1 empty=false
+1112 25 CINDEX n=0 empty=true
+1113 10 SRP0 n=0 empty=true
+1114 b0 PUSHB[0] 5 n=1 empty=false
+1116 25 CINDEX n=0 empty=true
+1117 20 DUP n=0 empty=true
+1118 46 GC[curr] n=0 empty=true
+1119 b0 PUSHB[0] 4 n=1 empty=false
+1121 25 CINDEX n=0 empty=true
+1122 23 SWAP n=0 empty=true
+1123 42 WS n=0 empty=true
+1124 3c ALIGNRP n=0 empty=true
+1125 b0 PUSHB[0] 4 n=1 empty=false
+1127 25 CINDEX n=0 empty=true
+1128 b0 PUSHB[0] 7 n=1 empty=false
+1130 25 CINDEX n=0 empty=true
+1131 08 SFVTL[||] n=0 empty=true
+1132 b0 PUSHB[0] 7 n=1 empty=false
+1134 25 CINDEX n=0 empty=true
+1135 10 SRP0 n=0 empty=true
+1136 b0 PUSHB[0] 6 n=1 empty=false
+1138 25 CINDEX n=0 empty=true
+1139 20 DUP n=0 empty=true
+1140 46 GC[curr] n=0 empty=true
+1141 b0 PUSHB[0] 4 n=1 empty=false
+1143 25 CINDEX n=0 empty=true
+1144 b0 PUSHB[0] 1 n=1 empty=false
+1146 60 ADD n=0 empty=true
+1147 23 SWAP n=0 empty=true
+1148 42 WS n=0 empty=true
+1149 3c ALIGNRP n=0 empty=true
+1150 20 DUP n=0 empty=true
+1151 58 IF n=0 empty=true
+1152 01 SVTCA[x] n=0 empty=true
+1153 1b ELSE n=0 empty=true
+1154 00 SVTCA[y] n=0 empty=true
+1155 59 EIF n=0 empty=true
+1156 b0 PUSHB[0] 4 n=1 empty=false
+1158 25 CINDEX n=0 empty=true
+1159 10 SRP0 n=0 empty=true
+1160 b0 PUSHB[0] 5 n=1 empty=false
+1162 25 CINDEX n=0 empty=true
+1163 b0 PUSHB[0] 41 n=1 empty=false
+1165 e0 MIRP[G] n=0 empty=true
+1166 b0 PUSHB[0] 41 n=1 empty=false
+1168 20 DUP n=0 empty=true
+1169 45 RCVT n=0 empty=true
+1170 65 NEG n=0 empty=true
+1171 44 WCVTP n=0 empty=true
+1172 b0 PUSHB[0] 7 n=1 empty=false
+1174 25 CINDEX n=0 empty=true
+1175 10 SRP0 n=0 empty=true
+1176 b0 PUSHB[0] 6 n=1 empty=false
+1178 25 CINDEX n=0 empty=true
+1179 b0 PUSHB[0] 41 n=1 empty=false
+1181 e0 MIRP[G] n=0 empty=true
+1182 b0 PUSHB[0] 5 n=1 empty=false
+1184 25 CINDEX n=0 empty=true
+1185 b0 PUSHB[0] 8 n=1 empty=false
+1187 25 CINDEX n=0 empty=true
+1188 08 SFVTL[||] n=0 empty=true
+1189 20 DUP n=0 empty=true
+1190 58 IF n=0 empty=true
+1191 02 SPVTCA[y] n=0 empty=true
+1192 1b ELSE n=0 empty=true
+1193 03 SPVTCA[x] n=0 empty=true
+1194 59 EIF n=0 empty=true
+1195 b0 PUSHB[0] 5 n=1 empty=false
+1197 25 CINDEX n=0 empty=true
+1198 b0 PUSHB[0] 3 n=1 empty=false
+1200 25 CINDEX n=0 empty=true
+1201 43 RS n=0 empty=true
+1202 48 SCFS n=0 empty=true
+1203 b0 PUSHB[0] 4 n=1 empty=false
+1205 25 CINDEX n=0 empty=true
+1206 b0 PUSHB[0] 7 n=1 empty=false
+1208 25 CINDEX n=0 empty=true
+1209 08 SFVTL[||] n=0 empty=true
+1210 b0 PUSHB[0] 6 n=1 empty=false
+1212 25 CINDEX n=0 empty=true
+1213 b0 PUSHB[0] 3 n=1 empty=false
+1215 25 CINDEX n=0 empty=true
+1216 b0 PUSHB[0] 1 n=1 empty=false
+1218 60 ADD n=0 empty=true
+1219 43 RS n=0 empty=true
+1220 48 SCFS n=0 empty=true
+1221 1b ELSE n=0 empty=true
+1222 21 POP n=0 empty=true
+1223 59 EIF n=0 empty=true
+1224 21 POP n=0 empty=true
+1225 21 POP n=0 empty=true
+1226 21 POP n=0 empty=true
+1227 21 POP n=0 empty=true
+1228 21 POP n=0 empty=true
+1229 21 POP n=0 empty=true
+1230 21 POP n=0 empty=true
+1231 2d ENDF n=0 empty=true
+1232 2c FDEF n=0 empty=true
+1233 02 SPVTCA[y] n=0 empty=true
+1234 b0 PUSHB[0] 4 n=1 empty=false
+1236 25 CINDEX n=0 empty=true
+1237 20 DUP n=0 empty=true
+1238 20 DUP n=0 empty=true
+1239 46 GC[curr] n=0 empty=true
+1240 b0 PUSHB[0] 4 n=1 empty=false
+1242 25 CINDEX n=0 empty=true
+1243 23 SWAP n=0 empty=true
+1244 42 WS n=0 empty=true
+1245 b0 PUSHB[0] 5 n=1 empty=false
+1247 25 CINDEX n=0 empty=true
+1248 08 SFVTL[||] n=0 empty=true
+1249 b0 PUSHB[0] 3 n=1 empty=false
+1251 25 CINDEX n=0 empty=true
+1252 45 RCVT n=0 empty=true
+1253 48 SCFS n=0 empty=true
+1254 21 POP n=0 empty=true
+1255 21 POP n=0 empty=true
+1256 21 POP n=0 empty=true
+1257 21 POP n=0 empty=true
+1258 2d ENDF n=0 empty=true
+1259 2c FDEF n=0 empty=true
+1260 02 SPVTCA[y] n=0 empty=true
+1261 b0 PUSHB[0] 3 n=1 empty=false
+1263 25 CINDEX n=0 empty=true
+1264 20 DUP n=0 empty=true
+1265 b0 PUSHB[0] 4 n=1 empty=false
+1267 25 CINDEX n=0 empty=true
+1268 08 SFVTL[||] n=0 empty=true
+1269 b0 PUSHB[0] 2 n=1 empty=false
+1271 25 CINDEX n=0 empty=true
+1272 43 RS n=0 empty=true
+1273 48 SCFS n=0 empty=true
+1274 21 POP n=0 empty=true
+1275 21 POP n=0 empty=true
+1276 21 POP n=0 empty=true
+1277 2d ENDF n=0 empty=true
+1278 2c FDEF n=0 empty=true
+1279 45 RCVT n=0 empty=true
+1280 23 SWAP n=0 empty=true
+1281 20 DUP n=0 empty=true
+1282 45 RCVT n=0 empty=true
+1283 18 RTG n=0 empty=true
+1284 20 DUP n=0 empty=true
+1285 b0 PUSHB[0] 0 n=1 empty=false
+1287 50 LT n=0 empty=true
+1288 20 DUP n=0 empty=true
+1289 58 IF n=0 empty=true
+1290 23 SWAP n=0 empty=true
+1291 65 NEG n=0 empty=true
+1292 23 SWAP n=0 empty=true
+1293 59 EIF n=0 empty=true
+1294 23 SWAP n=0 empty=true
+1295 68 ROUND[G] n=0 empty=true
+1296 20 DUP n=0 empty=true
+1297 b0 PUSHB[0] 64 n=1 empty=false
+1299 50 LT n=0 empty=true
+1300 58 IF n=0 empty=true
+1301 21 POP n=0 empty=true
+1302 b0 PUSHB[0] 64 n=1 empty=false
+1304 59 EIF n=0 empty=true
+1305 23 SWAP n=0 empty=true
+1306 58 IF n=0 empty=true
+1307 65 NEG n=0 empty=true
+1308 59 EIF n=0 empty=true
+1309 8a ROLL n=0 empty=true
+1310 60 ADD n=0 empty=true
+1311 44 WCVTP n=0 empty=true
+1312 2d ENDF n=0 empty=true
+1313 2c FDEF n=0 empty=true
+1314 4b MPPEM n=0 empty=true
+1315 53 GTEQ n=0 empty=true
+1316 23 SWAP n=0 empty=true
+1317 4b MPPEM n=0 empty=true
+1318 51 LTEQ n=0 empty=true
+1319 5a AND n=0 empty=true
+1320 58 IF n=0 empty=true
+1321 20 DUP n=0 empty=true
+1322 45 RCVT n=0 empty=true
+1323 8a ROLL n=0 empty=true
+1324 60 ADD n=0 empty=true
+1325 44 WCVTP n=0 empty=true
+1326 1b ELSE n=0 empty=true
+1327 21 POP n=0 empty=true
+1328 21 POP n=0 empty=true
+1329 59 EIF n=0 empty=true
+1330 2d ENDF n=0 empty=true
+1331 2c FDEF n=0 empty=true
+1332 4b MPPEM n=0 empty=true
+1333 54 EQ n=0 empty=true
+1334 58 IF n=0 empty=true
+1335 20 DUP n=0 empty=true
+1336 45 RCVT n=0 empty=true
+1337 8a ROLL n=0 empty=true
+1338 60 ADD n=0 empty=true
+1339 44 WCVTP n=0 empty=true
+1340 1b ELSE n=0 empty=true
+1341 21 POP n=0 empty=true
+1342 21 POP n=0 empty=true
+1343 59 EIF n=0 empty=true
+1344 2d ENDF n=0 empty=true
+1345 2c FDEF n=0 empty=true
+1346 4b MPPEM n=0 empty=true
+1347 53 GTEQ n=0 empty=true
+1348 23 SWAP n=0 empty=true
+1349 4b MPPEM n=0 empty=true
+1350 51 LTEQ n=0 empty=true
+1351 5a AND n=0 empty=true
+1352 58 IF n=0 empty=true
+1353 38 SHPIX n=0 empty=true
+1354 1b ELSE n=0 empty=true
+1355 21 POP n=0 empty=true
+1356 21 POP n=0 empty=true
+1357 59 EIF n=0 empty=true
+1358 2d ENDF n=0 empty=true
+1359 2c FDEF n=0 empty=true
+1360 b0 PUSHB[0] 0 n=1 empty=false
+1362 21 POP n=0 empty=true
+1363 4b MPPEM n=0 empty=true
+1364 54 EQ n=0 empty=true
+1365 58 IF n=0 empty=true
+1366 38 SHPIX n=0 empty=true
+1367 1b ELSE n=0 empty=true
+1368 21 POP n=0 empty=true
+1369 21 POP n=0 empty=true
+1370 59 EIF n=0 empty=true
+1371 2d ENDF n=0 empty=true
+1372 2c FDEF n=0 empty=true
+1373 b0 PUSHB[0] 2 n=1 empty=false
+1375 43 RS n=0 empty=true
+1376 54 EQ n=0 empty=true
+1377 58 IF n=0 empty=true
+1378 b0 PUSHB[0] 70 n=1 empty=false
+1380 2b CALL n=0 empty=true
+1381 1b ELSE n=0 empty=true
+1382 21 POP n=0 empty=true
+1383 21 POP n=0 empty=true
+1384 21 POP n=0 empty=true
+1385 21 POP n=0 empty=true
+1386 59 EIF n=0 empty=true
+1387 2d ENDF n=0 empty=true
+1388 2c FDEF n=0 empty=true
+1389 b0 PUSHB[0] 2 n=1 empty=false
+1391 43 RS n=0 empty=true
+1392 54 EQ n=0 empty=true
+1393 58 IF n=0 empty=true
+1394 b0 PUSHB[0] 71 n=1 empty=false
+1396 2b CALL n=0 empty=true
+1397 1b ELSE n=0 empty=true
+1398 21 POP n=0 empty=true
+1399 21 POP n=0 empty=true
+1400 21 POP n=0 empty=true
+1401 59 EIF n=0 empty=true
+1402 2d ENDF n=0 empty=true
+1403 2c FDEF n=0 empty=true
+1404 b0 PUSHB[0] 2 n=1 empty=false
+1406 43 RS n=0 empty=true
+1407 54 EQ n=0 empty=true
+1408 58 IF n=0 empty=true
+1409 b0 PUSHB[0] 72 n=1 empty=false
+1411 2b CALL n=0 empty=true
+1412 1b ELSE n=0 empty=true
+1413 21 POP n=0 empty=true
+1414 21 POP n=0 empty=true
+1415 21 POP n=0 empty=true
+1416 21 POP n=0 empty=true
+1417 59 EIF n=0 empty=true
+1418 2d ENDF n=0 empty=true
+1419 2c FDEF n=0 empty=true
+1420 b0 PUSHB[0] 2 n=1 empty=false
+1422 43 RS n=0 empty=true
+1423 54 EQ n=0 empty=true
+1424 58 IF n=0 empty=true
+1425 b0 PUSHB[0] 73 n=1 empty=false
+1427 2b CALL n=0 empty=true
+1428 1b ELSE n=0 empty=true
+1429 21 POP n=0 empty=true
+1430 21 POP n=0 empty=true
+1431 21 POP n=0 empty=true
+1432 59 EIF n=0 empty=true
+1433 2d ENDF n=0 empty=true
+1434 2c FDEF n=0 empty=true
+1435 20 DUP n=0 empty=true
+1436 8a ROLL n=0 empty=true
+1437 08 SFVTL[||] n=0 empty=true
+1438 23 SWAP n=0 empty=true
+1439 4b MPPEM n=0 empty=true
+1440 53 GTEQ n=0 empty=true
+1441 8a ROLL n=0 empty=true
+1442 4b MPPEM n=0 empty=true
+1443 51 LTEQ n=0 empty=true
+1444 5a AND n=0 empty=true
+1445 58 IF n=0 empty=true
+1446 23 SWAP n=0 empty=true
+1447 38 SHPIX n=0 empty=true
+1448 1b ELSE n=0 empty=true
+1449 21 POP n=0 empty=true
+1450 21 POP n=0 empty=true
+1451 59 EIF n=0 empty=true
+1452 2d ENDF n=0 empty=true
+1453 2c FDEF n=0 empty=true
+1454 00 SVTCA[y] n=0 empty=true
+1455 b0 PUSHB[0] 2 n=1 empty=false
+1457 25 CINDEX n=0 empty=true
+1458 49 MD[curr] n=0 empty=true
+1459 b0 PUSHB[0] 0 n=1 empty=false
+1461 53 GTEQ n=0 empty=true
+1462 58 IF n=0 empty=true
+1463 20 DUP n=0 empty=true
+1464 b0 PUSHB[0] 64 n=1 empty=false
+1466 38 SHPIX n=0 empty=true
+1467 11 SRP1 n=0 empty=true
+1468 1b ELSE n=0 empty=true
+1469 21 POP n=0 empty=true
+1470 59 EIF n=0 empty=true
+1471 2d ENDF n=0 empty=true
+1472 2c FDEF n=0 empty=true
+1473 01 SVTCA[x] n=0 empty=true
+1474 46 GC[curr] n=0 empty=true
+1475 23 SWAP n=0 empty=true
+1476 46 GC[curr] n=0 empty=true
+1477 60 ADD n=0 empty=true
+1478 23 SWAP n=0 empty=true
+1479 46 GC[curr] n=0 empty=true
+1480 61 SUB n=0 empty=true
+1481 23 SWAP n=0 empty=true
+1482 20 DUP n=0 empty=true
+1483 10 SRP0 n=0 empty=true
+1484 20 DUP n=0 empty=true
+1485 46 GC[curr] n=0 empty=true
+1486 8a ROLL n=0 empty=true
+1487 61 SUB n=0 empty=true
+1488 b8 PUSHW[0] -128 n=1 empty=false
+1491 62 DIV n=0 empty=true
+1492 8a ROLL n=0 empty=true
+1493 b1 PUSHB[1] 64 64 n=2 empty=false
+1496 8a ROLL n=0 empty=true
+1497 70 WCVTF n=0 empty=true
+1498 45 RCVT n=0 empty=true
+1499 60 ADD n=0 empty=true
+1500 68 ROUND[G] n=0 empty=true
+1501 3a MSIRP[] n=0 empty=true
+1502 2d ENDF n=0 empty=true
+1503 2c FDEF n=0 empty=true
+1504 20 DUP n=0 empty=true
+1505 8a ROLL n=0 empty=true
+1506 23 SWAP n=0 empty=true
+1507 49 MD[curr] n=0 empty=true
+1508 64 ABS n=0 empty=true
+1509 8a ROLL n=0 empty=true
+1510 23 SWAP n=0 empty=true
+1511 53 GTEQ n=0 empty=true
+1512 58 IF n=0 empty=true
+1513 3c ALIGNRP n=0 empty=true
+1514 1b ELSE n=0 empty=true
+1515 21 POP n=0 empty=true
+1516 59 EIF n=0 empty=true
+1517 2d ENDF n=0 empty=true
+1518 2c FDEF n=0 empty=true
+1519 4b MPPEM n=0 empty=true
+1520 52 GT n=0 empty=true
+1521 58 IF n=0 empty=true
+1522 7d RDTG n=0 empty=true
+1523 1b ELSE n=0 empty=true
+1524 7a ROFF n=0 empty=true
+1525 59 EIF n=0 empty=true
+1526 2d ENDF n=0 empty=true
+1527 2c FDEF n=0 empty=true
+1528 b0 PUSHB[0] 18 n=1 empty=false
+1530 00 SVTCA[y] n=0 empty=true
+1531 4b MPPEM n=0 empty=true
+1532 01 SVTCA[x] n=0 empty=true
+1533 4b MPPEM n=0 empty=true
+1534 54 EQ n=0 empty=true
+1535 42 WS n=0 empty=true
+1536 2d ENDF n=0 empty=true
+1537 2c FDEF n=0 empty=true
+1538 b1 PUSHB[1] 2 0 n=2 empty=false
+1541 42 WS n=0 empty=true
+1542 b1 PUSHB[1] 35 1 n=2 empty=false
+1545 88 GETINFO n=0 empty=true
+1546 51 LTEQ n=0 empty=true
+1547 b1 PUSHB[1] 64 1 n=2 empty=false
+1550 88 GETINFO n=0 empty=true
+1551 53 GTEQ n=0 empty=true
+1552 5a AND n=0 empty=true
+1553 58 IF n=0 empty=true
+1554 b8 PUSHW[0] 4096 n=1 empty=false
+1557 b0 PUSHB[0] 32 n=1 empty=false
+1559 88 GETINFO n=0 empty=true
+1560 54 EQ n=0 empty=true
+1561 58 IF n=0 empty=true
+1562 b2 PUSHB[2] 2 1 2 n=3 empty=false
+1566 43 RS n=0 empty=true
+1567 60 ADD n=0 empty=true
+1568 42 WS n=0 empty=true
+1569 59 EIF n=0 empty=true
+1570 b1 PUSHB[1] 36 1 n=2 empty=false
+1573 88 GETINFO n=0 empty=true
+1574 51 LTEQ n=0 empty=true
+1575 58 IF n=0 empty=true
+1576 b8 PUSHW[0] 8192 n=1 empty=false
+1579 b0 PUSHB[0] 64 n=1 empty=false
+1581 88 GETINFO n=0 empty=true
+1582 54 EQ n=0 empty=true
+1583 58 IF n=0 empty=true
+1584 b2 PUSHB[2] 2 2 2 n=3 empty=false
+1588 43 RS n=0 empty=true
+1589 60 ADD n=0 empty=true
+1590 42 WS n=0 empty=true
+1591 b1 PUSHB[1] 36 1 n=2 empty=false
+1594 88 GETINFO n=0 empty=true
+1595 54 EQ n=0 empty=true
+1596 58 IF n=0 empty=true
+1597 b2 PUSHB[2] 2 32 2 n=3 empty=false
+1601 43 RS n=0 empty=true
+1602 60 ADD n=0 empty=true
+1603 42 WS n=0 empty=true
+1604 00 SVTCA[y] n=0 empty=true
+1605 4b MPPEM n=0 empty=true
+1606 01 SVTCA[x] n=0 empty=true
+1607 4b MPPEM n=0 empty=true
+1608 52 GT n=0 empty=true
+1609 58 IF n=0 empty=true
+1610 b2 PUSHB[2] 2 8 2 n=3 empty=false
+1614 43 RS n=0 empty=true
+1615 60 ADD n=0 empty=true
+1616 42 WS n=0 empty=true
+1617 59 EIF n=0 empty=true
+1618 1b ELSE n=0 empty=true
+1619 b8 PUSHW[0] 16384 n=1 empty=false
+1622 b0 PUSHB[0] 128 n=1 empty=false
+1624 88 GETINFO n=0 empty=true
+1625 54 EQ n=0 empty=true
+1626 58 IF n=0 empty=true
+1627 b2 PUSHB[2] 2 4 2 n=3 empty=false
+1631 43 RS n=0 empty=true
+1632 60 ADD n=0 empty=true
+1633 42 WS n=0 empty=true
+1634 59 EIF n=0 empty=true
+1635 b8 PUSHW[0] 16384 n=1 empty=false
+1638 b0 PUSHB[0] 128 n=1 empty=false
+1640 63 MUL n=0 empty=true
+1641 b8 PUSHW[0] 256 n=1 empty=false
+1644 88 GETINFO n=0 empty=true
+1645 54 EQ n=0 empty=true
+1646 58 IF n=0 empty=true
+1647 b2 PUSHB[2] 2 8 2 n=3 empty=false
+1651 43 RS n=0 empty=true
+1652 60 ADD n=0 empty=true
+1653 42 WS n=0 empty=true
+1654 59 EIF n=0 empty=true
+1655 b9 PUSHW[1] 16384 256 n=2 empty=false
+1660 63 MUL n=0 empty=true
+1661 b8 PUSHW[0] 512 n=1 empty=false
+1664 88 GETINFO n=0 empty=true
+1665 54 EQ n=0 empty=true
+1666 58 IF n=0 empty=true
+1667 b2 PUSHB[2] 2 16 2 n=3 empty=false
+1671 43 RS n=0 empty=true
+1672 60 ADD n=0 empty=true
+1673 42 WS n=0 empty=true
+1674 59 EIF n=0 empty=true
+1675 b9 PUSHW[1] 16384 512 n=2 empty=false
+1680 63 MUL n=0 empty=true
+1681 b8 PUSHW[0] 1024 n=1 empty=false
+1684 88 GETINFO n=0 empty=true
+1685 54 EQ n=0 empty=true
+1686 58 IF n=0 empty=true
+1687 b2 PUSHB[2] 2 64 2 n=3 empty=false
+1691 43 RS n=0 empty=true
+1692 60 ADD n=0 empty=true
+1693 42 WS n=0 empty=true
+1694 59 EIF n=0 empty=true
+1695 59 EIF n=0 empty=true
+1696 59 EIF n=0 empty=true
+1697 59 EIF n=0 empty=true
+1698 59 EIF n=0 empty=true
+1699 2d ENDF n=0 empty=true
+1700 2c FDEF n=0 empty=true
+1701 45 RCVT n=0 empty=true
+1702 18 RTG n=0 empty=true
+1703 68 ROUND[G] n=0 empty=true
+1704 23 SWAP n=0 empty=true
+1705 4b MPPEM n=0 empty=true
+1706 51 LTEQ n=0 empty=true
+1707 58 IF n=0 empty=true
+1708 23 SWAP n=0 empty=true
+1709 20 DUP n=0 empty=true
+1710 45 RCVT n=0 empty=true
+1711 20 DUP n=0 empty=true
+1712 64 ABS n=0 empty=true
+1713 b0 PUSHB[0] 64 n=1 empty=false
+1715 50 LT n=0 empty=true
+1716 58 IF n=0 empty=true
+1717 7c RUTG n=0 empty=true
+1718 59 EIF n=0 empty=true
+1719 68 ROUND[G] n=0 empty=true
+1720 8a ROLL n=0 empty=true
+1721 60 ADD n=0 empty=true
+1722 59 EIF n=0 empty=true
+1723 44 WCVTP n=0 empty=true
+1724 2d ENDF n=0 empty=true
+1725 2c FDEF n=0 empty=true
+1726 b0 PUSHB[0] 0 n=1 empty=false
+1728 16 SZPS n=0 empty=true
+1729 b0 PUSHB[0] 2 n=1 empty=false
+1731 25 CINDEX n=0 empty=true
+1732 b0 PUSHB[0] 2 n=1 empty=false
+1734 25 CINDEX n=0 empty=true
+1735 01 SVTCA[x] n=0 empty=true
+1736 b0 PUSHB[0] 1 n=1 empty=false
+1738 23 SWAP n=0 empty=true
+1739 3e MIAP[] n=0 empty=true
+1740 00 SVTCA[y] n=0 empty=true
+1741 b0 PUSHB[0] 2 n=1 empty=false
+1743 23 SWAP n=0 empty=true
+1744 3e MIAP[] n=0 empty=true
+1745 b1 PUSHB[1] 1 2 n=2 empty=false
+1748 06 SPVTL[||] n=0 empty=true
+1749 0c GPV n=0 empty=true
+1750 b0 PUSHB[0] 10 n=1 empty=false
+1752 23 SWAP n=0 empty=true
+1753 65 NEG n=0 empty=true
+1754 42 WS n=0 empty=true
+1755 b0 PUSHB[0] 11 n=1 empty=false
+1757 23 SWAP n=0 empty=true
+1758 42 WS n=0 empty=true
+1759 01 SVTCA[x] n=0 empty=true
+1760 b0 PUSHB[0] 1 n=1 empty=false
+1762 23 SWAP n=0 empty=true
+1763 3f MIAP[rnd] n=0 empty=true
+1764 00 SVTCA[y] n=0 empty=true
+1765 b0 PUSHB[0] 2 n=1 empty=false
+1767 23 SWAP n=0 empty=true
+1768 3f MIAP[rnd] n=0 empty=true
+1769 b1 PUSHB[1] 1 2 n=2 empty=false
+1772 06 SPVTL[||] n=0 empty=true
+1773 0c GPV n=0 empty=true
+1774 b0 PUSHB[0] 6 n=1 empty=false
+1776 23 SWAP n=0 empty=true
+1777 65 NEG n=0 empty=true
+1778 42 WS n=0 empty=true
+1779 b0 PUSHB[0] 7 n=1 empty=false
+1781 23 SWAP n=0 empty=true
+1782 42 WS n=0 empty=true
+1783 b0 PUSHB[0] 1 n=1 empty=false
+1785 16 SZPS n=0 empty=true
+1786 01 SVTCA[x] n=0 empty=true
+1787 2d ENDF n=0 empty=true
+1788 2c FDEF n=0 empty=true
+1789 7a ROFF n=0 empty=true
+1790 8a ROLL n=0 empty=true
+1791 10 SRP0 n=0 empty=true
+1792 45 RCVT n=0 empty=true
+1793 23 SWAP n=0 empty=true
+1794 f5 MIRP[prB] n=0 empty=true
+1795 18 RTG n=0 empty=true
+1796 2d ENDF n=0 empty=true
+end count=1435 failed=false
+prep len=638
+0 40 NPUSHB 248 3 255 31 241 111 26 31 47 239 111 239 2 230 228 51 31 229 228 25 31 n=21 empty=false
+23 b8 PUSHW[0] 256 n=1 empty=false
+26 40 NPUSHB 51 255 85 223 51 221 85 222 51 3 85 176 255 208 255 2 n=16 empty=false
+44 b8 PUSHW[0] -64 n=1 empty=false
+47 40 NPUSHB 255 9 17 70 0 221 32 221 112 221 3 221 1 3 85 220 3 255 31 214 213 51 31 211 210 25 31 135 210 1 254 194 25 31 6 186 22 186 230 186 246 186 4 15 178 31 178 47 178 3 64 178 15 19 70 167 177 1 175 83 25 31 174 173 25 31 172 74 25 31 171 170 25 31 169 3 255 31 158 157 25 31 31 157 1 112 156 128 156 144 156 208 156 224 156 240 156 6 15 153 1 151 152 1 n=104 empty=false
+153 b8 PUSHW[0] -8 n=1 empty=false
+156 40 NPUSHB 152 9 15 70 32 151 128 151 144 151 240 151 4 169 150 185 150 2 56 150 1 240 149 1 191 149 1 32 149 48 149 64 149 128 149 144 149 160 149 6 148 146 25 31 147 83 25 31 15 146 1 133 71 25 31 197 n=56 empty=false
+214 b8 PUSHW[0] 263 n=1 empty=false
+217 b1 PUSHB[1] 1 166 n=2 empty=false
+220 ba PUSHW[2] 263 182 263 n=3 empty=false
+227 b2 PUSHB[2] 2 3 128 n=3 empty=false
+231 ba PUSHW[2] 263 144 263 n=3 empty=false
+238 40 NPUSHB 2 118 117 25 31 116 80 25 31 115 80 25 31 111 72 25 31 110 71 25 31 26 1 24 85 25 19 255 31 7 4 255 31 6 3 255 31 97 96 25 31 101 96 1 100 95 1 255 251 1 239 251 1 121 251 1 63 251 79 251 2 24 250 18 24 70 79 250 95 250 111 250 3 212 91 228 91 2 91 90 16 31 57 90 1 6 90 1 6 19 51 18 85 5 1 3 85 4 51 3 85 15 3 127 3 239 3 3 224 253 1 223 253 1 81 80 25 31 15 252 191 252 207 252 223 252 4 3 64 252 12 16 70 73 70 25 31 96 72 1 59 71 1 6 28 27 255 31 22 51 21 85 17 1 15 85 16 51 15 85 2 1 0 85 1 71 0 85 n=168 empty=false
+408 b8 PUSHW[0] 262 n=1 empty=false
+411 40 NPUSHB 27 18 31 159 15 223 15 2 207 15 239 15 2 111 0 127 0 175 0 239 0 4 16 0 1 128 22 1 5 1 n=30 empty=false
+443 b8 PUSHW[0] 400 n=1 empty=false
+446 b1 PUSHB[1] 84 83 n=2 empty=false
+449 2b CALL n=0 empty=true
+450 2b CALL n=0 empty=true
+451 4b MPPEM n=0 empty=true
+452 b8 PUSHW[0] 2047 n=1 empty=false
+455 52 GT n=0 empty=true
+456 4b MPPEM n=0 empty=true
+457 b0 PUSHB[0] 9 n=1 empty=false
+459 50 LT n=0 empty=true
+460 5b OR n=0 empty=true
+461 b0 PUSHB[0] 1 n=1 empty=false
+463 88 GETINFO n=0 empty=true
+464 b0 PUSHB[0] 37 n=1 empty=false
+466 53 GTEQ n=0 empty=true
+467 b0 PUSHB[0] 1 n=1 empty=false
+469 88 GETINFO n=0 empty=true
+470 b0 PUSHB[0] 64 n=1 empty=false
+472 51 LTEQ n=0 empty=true
+473 5a AND n=0 empty=true
+474 b0 PUSHB[0] 6 n=1 empty=false
+476 88 GETINFO n=0 empty=true
+477 b0 PUSHB[0] 0 n=1 empty=false
+479 55 NEQ n=0 empty=true
+480 5a AND n=0 empty=true
+481 5b OR n=0 empty=true
+482 58 IF n=0 empty=true
+483 b1 PUSHB[1] 1 1 n=2 empty=false
+486 8e INSTCTRL n=0 empty=true
+487 59 EIF n=0 empty=true
+488 85 SCANCTRL n=0 empty=true
+489 8d SCANTYPE n=0 empty=true
+490 8d SCANTYPE n=0 empty=true
+491 00 SVTCA[y] n=0 empty=true
+492 42 WS n=0 empty=true
+493 1d SCVTCI n=0 empty=true
+494 4b MPPEM n=0 empty=true
+495 b0 PUSHB[0] 50 n=1 empty=false
+497 53 GTEQ n=0 empty=true
+498 58 IF n=0 empty=true
+499 b0 PUSHB[0] 96 n=1 empty=false
+501 1d SCVTCI n=0 empty=true
+502 59 EIF n=0 empty=true
+503 4b MPPEM n=0 empty=true
+504 b0 PUSHB[0] 100 n=1 empty=false
+506 53 GTEQ n=0 empty=true
+507 58 IF n=0 empty=true
+508 b0 PUSHB[0] 64 n=1 empty=false
+510 1d SCVTCI n=0 empty=true
+511 59 EIF n=0 empty=true
+512 4b MPPEM n=0 empty=true
+513 b0 PUSHB[0] 128 n=1 empty=false
+515 53 GTEQ n=0 empty=true
+516 58 IF n=0 empty=true
+517 b0 PUSHB[0] 16 n=1 empty=false
+519 1d SCVTCI n=0 empty=true
+520 b1 PUSHB[1] 22 0 n=2 empty=false
+523 42 WS n=0 empty=true
+524 59 EIF n=0 empty=true
+525 73 DELTAC1 n=0 empty=true
+526 73 DELTAC1 n=0 empty=true
+527 73 DELTAC1 n=0 empty=true
+528 74 DELTAC2 n=0 empty=true
+529 2b CALL n=0 empty=true
+530 2b CALL n=0 empty=true
+531 2b CALL n=0 empty=true
+532 2b CALL n=0 empty=true
+533 2b CALL n=0 empty=true
+534 2b CALL n=0 empty=true
+535 2b CALL n=0 empty=true
+536 01 SVTCA[x] n=0 empty=true
+537 5f SDS n=0 empty=true
+538 73 DELTAC1 n=0 empty=true
+539 73 DELTAC1 n=0 empty=true
+540 2b CALL n=0 empty=true
+541 2b CALL n=0 empty=true
+542 5f SDS n=0 empty=true
+543 73 DELTAC1 n=0 empty=true
+544 00 SVTCA[y] n=0 empty=true
+545 2b CALL n=0 empty=true
+546 73 DELTAC1 n=0 empty=true
+547 73 DELTAC1 n=0 empty=true
+548 73 DELTAC1 n=0 empty=true
+549 2b CALL n=0 empty=true
+550 2b CALL n=0 empty=true
+551 2b CALL n=0 empty=true
+552 01 SVTCA[x] n=0 empty=true
+553 5f SDS n=0 empty=true
+554 73 DELTAC1 n=0 empty=true
+555 73 DELTAC1 n=0 empty=true
+556 2b CALL n=0 empty=true
+557 73 DELTAC1 n=0 empty=true
+558 73 DELTAC1 n=0 empty=true
+559 2b CALL n=0 empty=true
+560 73 DELTAC1 n=0 empty=true
+561 73 DELTAC1 n=0 empty=true
+562 73 DELTAC1 n=0 empty=true
+563 73 DELTAC1 n=0 empty=true
+564 00 SVTCA[y] n=0 empty=true
+565 73 DELTAC1 n=0 empty=true
+566 73 DELTAC1 n=0 empty=true
+567 2b CALL n=0 empty=true
+568 2b CALL n=0 empty=true
+569 2b CALL n=0 empty=true
+570 2b CALL n=0 empty=true
+571 2b CALL n=0 empty=true
+572 01 SVTCA[x] n=0 empty=true
+573 2b CALL n=0 empty=true
+574 2b CALL n=0 empty=true
+575 00 SVTCA[y] n=0 empty=true
+576 2b CALL n=0 empty=true
+577 2b CALL n=0 empty=true
+578 2b CALL n=0 empty=true
+579 73 DELTAC1 n=0 empty=true
+580 5f SDS n=0 empty=true
+581 73 DELTAC1 n=0 empty=true
+582 73 DELTAC1 n=0 empty=true
+583 01 SVTCA[x] n=0 empty=true
+584 2b CALL n=0 empty=true
+585 00 SVTCA[y] n=0 empty=true
+586 73 DELTAC1 n=0 empty=true
+587 2b CALL n=0 empty=true
+588 2b CALL n=0 empty=true
+589 01 SVTCA[x] n=0 empty=true
+590 73 DELTAC1 n=0 empty=true
+591 73 DELTAC1 n=0 empty=true
+592 73 DELTAC1 n=0 empty=true
+593 73 DELTAC1 n=0 empty=true
+594 73 DELTAC1 n=0 empty=true
+595 73 DELTAC1 n=0 empty=true
+596 2b CALL n=0 empty=true
+597 73 DELTAC1 n=0 empty=true
+598 73 DELTAC1 n=0 empty=true
+599 00 SVTCA[y] n=0 empty=true
+600 73 DELTAC1 n=0 empty=true
+601 73 DELTAC1 n=0 empty=true
+602 2b CALL n=0 empty=true
+603 2b CALL n=0 empty=true
+604 01 SVTCA[x] n=0 empty=true
+605 2b CALL n=0 empty=true
+606 2b CALL n=0 empty=true
+607 00 SVTCA[y] n=0 empty=true
+608 2b CALL n=0 empty=true
+609 2b CALL n=0 empty=true
+610 01 SVTCA[x] n=0 empty=true
+611 73 DELTAC1 n=0 empty=true
+612 00 SVTCA[y] n=0 empty=true
+613 2b CALL n=0 empty=true
+614 73 DELTAC1 n=0 empty=true
+615 73 DELTAC1 n=0 empty=true
+616 2b CALL n=0 empty=true
+617 01 SVTCA[x] n=0 empty=true
+618 73 DELTAC1 n=0 empty=true
+619 2b CALL n=0 empty=true
+620 00 SVTCA[y] n=0 empty=true
+621 2b CALL n=0 empty=true
+622 2b CALL n=0 empty=true
+623 2b CALL n=0 empty=true
+624 73 DELTAC1 n=0 empty=true
+625 2b CALL n=0 empty=true
+626 73 DELTAC1 n=0 empty=true
+627 2b CALL n=0 empty=true
+628 2b CALL n=0 empty=true
+629 2b CALL n=0 empty=true
+630 2b CALL n=0 empty=true
+631 2b CALL n=0 empty=true
+632 73 DELTAC1 n=0 empty=true
+633 01 SVTCA[x] n=0 empty=true
+634 2b CALL n=0 empty=true
+635 00 SVTCA[y] n=0 empty=true
+636 2b CALL n=0 empty=true
+637 18 RTG n=0 empty=true
+end count=187 failed=false
+g 1 simple len=48
+0 40 NPUSHB 1 14 71 144 17 160 17 2 17 19 9 71 0 6 176 6 2 6 15 7 15 1 11 80 4 22 0 21 n=28 empty=false
+30 00 SVTCA[y] n=0 empty=true
+31 3f MIAP[rnd] n=0 empty=true
+32 3f MIAP[rnd] n=0 empty=true
+33 e1 MIRP[B] n=0 empty=true
+34 32 SHP[rp2] n=0 empty=true
+35 3f MIAP[rnd] n=0 empty=true
+36 33 SHP[rp1] n=0 empty=true
+37 01 SVTCA[x] n=0 empty=true
+38 2f MDAP[rnd] n=0 empty=true
+39 5d DELTAP1 n=0 empty=true
+40 e1 MIRP[B] n=0 empty=true
+41 10 SRP0 n=0 empty=true
+42 de MDRP[pmrW] n=0 empty=true
+43 5d DELTAP1 n=0 empty=true
+44 e1 MIRP[B] n=0 empty=true
+45 32 SHP[rp2] n=0 empty=true
+46 31 IUP[x] n=0 empty=true
+47 30 IUP[y] n=0 empty=true
+end count=19 failed=false
+g 2 simple len=55
+0 40 NPUSHB 2 133 0 6 112 6 224 6 3 6 6 14 133 10 10 17 8 0 147 12 79 4 111 4 127 4 159 4 175 4 207 4 223 4 7 4 n=36 empty=false
+38 00 SVTCA[y] n=0 empty=true
+39 2f MDAP[rnd] n=0 empty=true
+40 5d DELTAP1 n=0 empty=true
+41 33 SHP[rp1] n=0 empty=true
+42 ed MIRP[mrB] n=0 empty=true
+43 32 SHP[rp2] n=0 empty=true
+44 11 SRP1 n=0 empty=true
+45 01 SVTCA[x] n=0 empty=true
+46 33 SHP[rp1] n=0 empty=true
+47 2f MDAP[rnd] n=0 empty=true
+48 e1 MIRP[B] n=0 empty=true
+49 33 SHP[rp1] n=0 empty=true
+50 2f MDAP[rnd] n=0 empty=true
+51 5d DELTAP1 n=0 empty=true
+52 e1 MIRP[B] n=0 empty=true
+53 31 IUP[x] n=0 empty=true
+54 30 IUP[y] n=0 empty=true
+end count=18 failed=false
+g 3 simple len=31
+0 40 NPUSHB 6 7 134 2 135 3 3 9 2 146 15 6 95 6 2 6 n=16 empty=false
+18 00 SVTCA[y] n=0 empty=true
+19 2f MDAP[rnd] n=0 empty=true
+20 5d DELTAP1 n=0 empty=true
+21 ed MIRP[mrB] n=0 empty=true
+22 11 SRP1 n=0 empty=true
+23 01 SVTCA[x] n=0 empty=true
+24 33 SHP[rp1] n=0 empty=true
+25 2f MDAP[rnd] n=0 empty=true
+26 e1 MIRP[B] n=0 empty=true
+27 ed MIRP[mrB] n=0 empty=true
+28 32 SHP[rp2] n=0 empty=true
+29 31 IUP[x] n=0 empty=true
+30 30 IUP[y] n=0 empty=true
+end count=14 failed=false
+g 4 composite len=23
+0 40 NPUSHB 2 1 22 17 38 2 1 1 24 28 6 16 37 n=13 empty=false
+15 01 SVTCA[x] n=0 empty=true
+16 2b CALL n=0 empty=true
+17 35 SHC[rp1] n=0 empty=true
+18 35 SHC[rp1] n=0 empty=true
+19 00 SVTCA[y] n=0 empty=true
+20 2b CALL n=0 empty=true
+21 35 SHC[rp1] n=0 empty=true
+22 35 SHC[rp1] n=0 empty=true
+end count=9 failed=false
+glyphs 6 instructed=4 errors=0

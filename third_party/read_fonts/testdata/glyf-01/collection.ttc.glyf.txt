@@ -1,0 +1,141 @@
+file 7188
+font 0
+head loca_format 0
+loca short len=11 empty=false ascending=true
+glyf len=1050
+g 0 raw 0 0 empty gg=ok_none
+g 1 raw 0 136 simple n=1 bbox=98,0,537,586 data=136 min=0..136 min_bytes=136 gg=ok_some
+  simple n=1 bbox=98,0,537,586 data=136 min=0..136 min_bytes=136
+  ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..14 14..136
+  ends [49]
+  instr len=0 bytes=0 fnv=cbf29ce484222325
+  gdata len=122 fnv=a70ecb666a548330
+  npts 50 overlap=true
+  pts 50 317,0,o- 236,0,-- 140,42,-- 98,113,-- 98,158,o- 98,286,o- 271,311,o- 358,324,-- 445,383,-- 445,435,o- 445,475,-- 388,519,-- 317,519,o- 247,519,-- 189,478,-- 189,456,o- 189,438,-- 214,421,-- 238,421,o- 238,351,o- 196,351,o- 159,351,-- 98,396,-- 98,445,o- 98,480,-- 140,545,-- 236,586,-- 317,586,o- 399,586,-- 495,545,-- 537,478,-- 537,438,o- 537,384,-- 479,307,-- 363,257,-- 276,244,o- 190,231,o- 190,158,o- 190,113,-- 247,67,-- 317,67,o- 388,67,-- 445,113,-- 445,158,o- 445,234,o- 537,234,o- 537,158,o- 537,113,-- 495,42,-- 399,0,--
+  fast_i32 ok = pts
+  fast_f32 = i32
+  fast_f26 = i32
+  fast_fixed = i32
+  fast_badlen err Specified array length not a multiple of item size
+g 2 raw 136 282 simple n=4 bbox=29,0,561,586 data=146 min=0..146 min_bytes=146 gg=ok_some
+  simple n=4 bbox=29,0,561,586 data=146 min=0..146 min_bytes=146
+  ranges 0..2 2..4 4..6 6..8 8..10 10..18 18..20 20..20 20..146
+  ends [3,19,35,51]
+  instr len=0 bytes=0 fnv=cbf29ce484222325
+  gdata len=126 fnv=651bc67c5e7c2137
+  npts 52 overlap=true
+  pts 52 159,259,o- 159,326,o- 475,326,o- 475,259,o- 190,371,o- 190,158,o- 190,113,-- 253,67,-- 317,67,o- 382,67,-- 445,113,-- 445,158,o- 445,372,o- 537,372,o- 537,158,o- 537,0,-- 317,0,o- 98,0,-- 98,158,o- 98,371,o- 445,361,o- 445,394,o- 414,433,-- 384,469,-- 376,485,-- 376,491,o- 376,497,-- 386,514,-- 413,551,-- 440,586,o- 561,586,o- 561,519,o- 440,519,o- 440,518,o- 537,410,o- 537,361,o- 98,361,o- 98,394,o- 67,433,-- 37,469,-- 29,485,-- 29,491,o- 29,497,-- 39,514,-- 66,551,-- 93,586,o- 214,586,o- 214,519,o- 93,519,o- 93,518,o- 190,410,o- 190,361,o-
+  fast_i32 ok = pts
+  fast_f32 = i32
+  fast_f26 = i32
+  fast_fixed = i32
+  fast_badlen err Specified array length not a multiple of item size
+g 3 raw 282 394 simple n=3 bbox=25,0,253,586 data=112 min=0..112 min_bytes=112 gg=ok_some
+  simple n=3 bbox=25,0,253,586 data=112 min=0..112 min_bytes=112
+  ranges 0..2 2..4 4..6 6..8 8..10 10..16 16..18 18..18 18..112
+  ends [15,30,37]
+  instr len=0 bytes=0 fnv=cbf29ce484222325
+  gdata len=94 fnv=a16828264dee6af2
+  npts 38 overlap=true
+  pts 38 137,361,o- 137,394,o- 106,433,-- 76,469,-- 68,485,-- 68,491,o- 68,497,-- 78,514,-- 105,551,-- 132,586,o- 253,586,o- 253,519,o- 132,519,o- 132,518,o- 229,410,o- 229,361,o- 229,376,o- 229,69,o- 229,32,-- 193,0,-- 160,0,o- 142,0,o- 115,0,-- 61,17,-- 25,64,-- 25,108,o- 25,148,-- 61,195,-- 113,217,-- 137,219,o- 137,376,o- 137,67,o- 137,151,o- 123,151,-- 92,133,-- 92,109,o- 92,85,-- 121,67,--
+  fast_i32 ok = pts
+  fast_f32 = i32
+  fast_f26 = i32
+  fast_fixed = i32
+  fast_badlen err Specified array length not a multiple of item size
+g 4 raw 394 538 simple n=3 bbox=0,0,283,854 data=144 min=0..144 min_bytes=144 gg=ok_some
+  simple n=3 bbox=0,0,283,854 data=144 min=0..144 min_bytes=144
+  ranges 0..2 2..4 4..6 6..8 8..10 10..16 16..18 18..18 18..144
+  ends [22,34,50]
+  instr len=0 bytes=0 fnv=cbf29ce484222325
+  gdata len=126 fnv=90983f325d8ccb64
+  npts 51 overlap=true
+  pts 51 115,635,o- 86,635,-- 33,654,-- 0,693,-- 0,724,o- 0,768,-- 65,815,-- 130,815,o- 130,752,o- 103,752,-- 75,738,-- 75,723,o- 75,713,-- 91,698,-- 110,698,o- 141,698,-- 185,733,-- 210,802,-- 210,854,o- 283,854,o- 283,780,-- 241,682,-- 165,635,-- 189,377,o- 189,102,o- 189,82,-- 203,67,-- 221,67,o- 268,67,o- 268,0,o- 171,0,o- 134,0,-- 97,25,-- 97,50,o- 97,377,o- 97,361,o- 97,394,o- 66,433,-- 36,469,-- 28,485,-- 28,491,o- 28,497,-- 38,514,-- 65,551,-- 92,586,o- 213,586,o- 213,519,o- 92,519,o- 92,518,o- 189,410,o- 189,361,o-
+  fast_i32 ok = pts
+  fast_f32 = i32
+  fast_f26 = i32
+  fast_fixed = i32
+  fast_badlen err Specified array length not a multiple of item size
+g 5 raw 538 578 simple n=1 bbox=-432,-244,-163,-24 data=40 min=0..40 min_bytes=40 gg=ok_some
+  simple n=1 bbox=-432,-244,-163,-24 data=40 min=0..40 min_bytes=40
+  ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..14 14..40
+  ends [11]
+  instr len=0 bytes=0 fnv=cbf29ce484222325
+  gdata len=26 fnv=cb1e9d2f482e7b66
+  npts 12 overlap=true
+  pts 12 -334,-244,o- -334,-164,o- -432,-164,o- -432,-104,o- -334,-104,o- -334,-24,o- -261,-24,o- -261,-104,o- -163,-104,o- -163,-164,o- -261,-164,o- -261,-244,o-
+  fast_i32 ok = pts
+  fast_f32 = i32
+  fast_f26 = i32
+  fast_fixed = i32
+  fast_badlen err Specified array length not a multiple of item size
+g 6 raw 578 720 simple n=1 bbox=-513,-244,-122,-24 data=142 min=0..142 min_bytes=142 gg=ok_some
+  simple n=1 bbox=-513,-244,-122,-24 data=142 min=0..142 min_bytes=142
+  ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..14 14..142
+  ends [50]
+  instr len=0 bytes=0 fnv=cbf29ce484222325
+  gdata len=128 fnv=3d0a5cb1e24d2092
+  npts 51 overlap=true
+  pts 51 -317,-244,o- -366,-244,-- -440,-237,-- -489,-221,-- -513,-197,-- -513,-179,o- -513,-159,-- -490,-141,-- -425,-130,-- -361,-123,o- -310,-117,-- -243,-106,-- -209,-92,-- -209,-85,o- -209,-77,-- -233,-66,-- -281,-61,-- -317,-61,o- -372,-61,-- -426,-81,-- -426,-101,o- -477,-101,o- -503,-101,-- -513,-91,-- -513,-80,o- -513,-61,-- -470,-36,-- -382,-24,-- -317,-24,o- -252,-24,-- -165,-37,-- -122,-63,-- -122,-83,o- -122,-98,-- -156,-123,-- -223,-142,-- -274,-149,o- -324,-155,-- -392,-166,-- -426,-176,-- -426,-183,o- -426,-195,-- -372,-208,-- -317,-208,o- -263,-208,-- -209,-187,-- -209,-167,o- -122,-148,o- -122,-178,o- -122,-211,-- -219,-244,--
+  fast_i32 ok = pts
+  fast_f32 = i32
+  fast_f26 = i32
+  fast_fixed = i32
+  fast_badlen err Specified array length not a multiple of item size
+g 7 raw 720 778 simple n=1 bbox=-529,-244,-100,-24 data=58 min=0..58 min_bytes=58 gg=ok_some
+  simple n=1 bbox=-529,-244,-100,-24 data=58 min=0..58 min_bytes=58
+  ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..14 14..58
+  ends [16]
+  instr len=0 bytes=0 fnv=cbf29ce484222325
+  gdata len=44 fnv=ec47024bf8384498
+  npts 17 overlap=true
+  pts 17 -162,-244,o- -182,-244,-- -211,-226,-- -227,-199,-- -230,-184,o- -529,-184,o- -529,-124,o- -230,-124,o- -230,-24,o- -148,-24,o- -148,-124,o- -123,-128,-- -100,-163,-- -100,-182,o- -100,-199,-- -115,-227,-- -143,-244,--
+  fast_i32 ok = pts
+  fast_f32 = i32
+  fast_f26 = i32
+  fast_fixed = i32
+  fast_badlen err Specified array length not a multiple of item size
+g 8 raw 778 834 simple n=1 bbox=-373,-244,15,-24 data=56 min=0..56 min_bytes=56 gg=ok_some
+  simple n=1 bbox=-373,-244,15,-24 data=56 min=0..56 min_bytes=56
+  ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..14 14..56
+  ends [15]
+  instr len=0 bytes=0 fnv=cbf29ce484222325
+  gdata len=42 fnv=8d95c3c6a21f90cd
+  npts 16 overlap=true
+  pts 16 -47,-244,o- -67,-244,-- -96,-226,-- -112,-199,-- -115,-184,o- -373,-184,o- -373,-124,o- -115,-124,o- -115,-24,o- -33,-24,o- -33,-124,o- -8,-128,-- 15,-163,-- 15,-182,o- 15,-207,-- -18,-244,--
+  fast_i32 ok = pts
+  fast_f32 = i32
+  fast_f26 = i32
+  fast_fixed = i32
+  fast_badlen err Specified array length not a multiple of item size
+g 9 raw 834 942 simple n=2 bbox=29,-244,477,586 data=108 min=0..108 min_bytes=108 gg=ok_some
+  simple n=2 bbox=29,-244,477,586 data=108 min=0..108 min_bytes=108
+  ranges 0..2 2..4 4..6 6..8 8..10 10..14 14..16 16..16 16..108
+  ends [20,36]
+  instr len=0 bytes=0 fnv=cbf29ce484222325
+  gdata len=92 fnv=0f389276a41dc118
+  npts 37 overlap=true
+  pts 37 190,377,o- 190,-97,o- 190,-121,-- 216,-157,-- 260,-177,-- 287,-177,o- 328,-177,-- 385,-134,-- 385,-97,o- 385,-49,o- 477,-49,o- 477,-103,o- 477,-153,-- 423,-216,-- 336,-244,-- 287,-244,o- 238,-244,-- 152,-216,-- 98,-153,-- 98,-103,o- 98,377,o- 98,361,o- 98,394,o- 67,433,-- 37,469,-- 29,485,-- 29,491,o- 29,497,-- 39,514,-- 66,551,-- 93,586,o- 214,586,o- 214,519,o- 93,519,o- 93,518,o- 190,410,o- 190,361,o-
+  fast_i32 ok = pts
+  fast_f32 = i32
+  fast_f26 = i32
+  fast_fixed = i32
+  fast_badlen err Specified array length not a multiple of item size
+g 10 raw 942 1050 simple n=2 bbox=29,-441,477,586 data=108 min=0..108 min_bytes=108 gg=ok_some
+  simple n=2 bbox=29,-441,477,586 data=108 min=0..108 min_bytes=108
+  ranges 0..2 2..4 4..6 6..8 8..10 10..14 14..16 16..16 16..108
+  ends [20,36]
+  instr len=0 bytes=0 fnv=cbf29ce484222325
+  gdata len=92 fnv=9fc12b497351b998
+  npts 37 overlap=true
+  pts 37 190,376,o- 190,-304,o- 190,-323,-- 216,-355,-- 260,-374,-- 287,-374,o- 327,-374,-- 384,-334,-- 385,-306,o- 385,-304,o- 477,-304,o- 477,-307,o- 477,-354,-- 422,-414,-- 336,-441,-- 287,-441,o- 238,-441,-- 152,-413,-- 98,-352,-- 98,-304,o- 98,376,o- 98,361,o- 98,394,o- 67,433,-- 37,469,-- 29,485,-- 29,491,o- 29,497,-- 39,514,-- 66,551,-- 93,586,o- 214,586,o- 214,519,o- 93,519,o- 93,518,o- 190,410,o- 190,361,o-
+  fast_i32 ok = pts
+  fast_f32 = i32
+  fast_f26 = i32
+  fast_fixed = i32
+  fast_badlen err Specified array length not a multiple of item size
+g 11 raw 1050 None none gg=err:An offset was out of bounds
+g 12 raw None None none gg=err:An offset was out of bounds
+font 1
+head loca_format 0
+loca missing

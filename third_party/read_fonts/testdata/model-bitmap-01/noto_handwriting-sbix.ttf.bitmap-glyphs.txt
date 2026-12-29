@@ -1,0 +1,54 @@
+face 0: num_glyphs 13 units_per_em 1024
+order -: source Sbix len 1 empty false
+order BITMAPS: source Sbix len 1 empty false
+order DEFAULT: source Sbix len 1 empty false
+order ALL: source Sbix len 1 empty false
+order OUTLINES: source none len 0 empty true
+order EMPTY: source none len 0 empty true
+order Cbdt,Sbix: source Sbix len 1 empty false
+order Glyf,Ebdt,Colr,Cbdt: source none len 0 empty true
+Sbix: len 1 empty false
+Sbix strike 0: ppem 109x109 109 source Sbix
+  glyph 7: glyph 7 source Sbix size 128x128 bearing 0,0 inner 4,-27 advance none ppem 109x109 109 origin BottomLeft extents 0x42180000 0x446d4000 0x44964000 0x44964000 pixels Png 2623 616d811da21772ca
+  glyph 8: glyph 8 source Sbix size 128x128 bearing 0,0 inner 4,-27 advance none ppem 109x109 109 origin BottomLeft extents 0x42180000 0x446d4000 0x44964000 0x44964000 pixels Png 2749 d4abc7017d3c5f87
+  glyph 9: glyph 9 source Sbix size 128x128 bearing 0,0 inner 4,-27 advance none ppem 109x109 109 origin BottomLeft extents 0x42180000 0x446d4000 0x44964000 0x44964000 pixels Png 2767 1223d5f85ee501f7
+  glyph 10: glyph 10 source Sbix size 128x128 bearing 0,0 inner 4,-27 advance none ppem 109x109 109 origin BottomLeft extents 0x42180000 0x446d4000 0x44964000 0x44964000 pixels Png 2729 e7f7976508b12c98
+  glyph 11: glyph 11 source Sbix size 128x128 bearing 0,0 inner 4,-27 advance none ppem 109x109 109 origin BottomLeft extents 0x42180000 0x446d4000 0x44964000 0x44964000 pixels Png 2645 2c6d40c4d9130ac3
+  glyph 12: glyph 12 source Sbix size 128x128 bearing 0,0 inner 4,-27 advance none ppem 109x109 109 origin BottomLeft extents 0x42180000 0x446d4000 0x44964000 0x44964000 pixels Png 2444 2e3d3d05ef951a61
+  glyphs 6 digest 0f3e0bb25983953b
+Sbix strike 1: none
+Sbix iter: 109
+Sbix select none: ppem 109x109 109 source Sbix glyphs 6 digest 263babda4568b875
+Sbix select_bitmap none: 6 digest 263babda4568b875
+Sbix select 0x41000000: ppem 109x109 109 source Sbix glyphs 6 digest 263babda4568b875
+Sbix select_bitmap 0x41000000: 6 digest 263babda4568b875
+Sbix select 0x41400000: ppem 109x109 109 source Sbix glyphs 6 digest 263babda4568b875
+Sbix select_bitmap 0x41400000: 6 digest 263babda4568b875
+Sbix select 0x41780000: ppem 109x109 109 source Sbix glyphs 6 digest 263babda4568b875
+Sbix select_bitmap 0x41780000: 6 digest 263babda4568b875
+Sbix select 0x41800000: ppem 109x109 109 source Sbix glyphs 6 digest 263babda4568b875
+Sbix select_bitmap 0x41800000: 6 digest 263babda4568b875
+Sbix select 0x41840000: ppem 109x109 109 source Sbix glyphs 6 digest 263babda4568b875
+Sbix select_bitmap 0x41840000: 6 digest 263babda4568b875
+Sbix select 0x41c00000: ppem 109x109 109 source Sbix glyphs 6 digest 263babda4568b875
+Sbix select_bitmap 0x41c00000: 6 digest 263babda4568b875
+Sbix select 0x42400000: ppem 109x109 109 source Sbix glyphs 6 digest 263babda4568b875
+Sbix select_bitmap 0x42400000: 6 digest 263babda4568b875
+Sbix select 0x42c00000: ppem 109x109 109 source Sbix glyphs 6 digest 263babda4568b875
+Sbix select_bitmap 0x42c00000: 6 digest 263babda4568b875
+Sbix select 0x43200000: ppem 109x109 109 source Sbix glyphs 6 digest 263babda4568b875
+Sbix select_bitmap 0x43200000: 6 digest 263babda4568b875
+Sbix select 0x447a0000: ppem 109x109 109 source Sbix glyphs 6 digest 263babda4568b875
+Sbix select_bitmap 0x447a0000: 6 digest 263babda4568b875
+Sbix select 0x00800000: ppem 109x109 109 source Sbix glyphs 6 digest 263babda4568b875
+Sbix select_bitmap 0x00800000: 6 digest 263babda4568b875
+Sbix select 0x00000000: ppem 109x109 109 source Sbix glyphs 6 digest 263babda4568b875
+Sbix select_bitmap 0x00000000: 6 digest 263babda4568b875
+Sbix select 0x80000000: ppem 109x109 109 source Sbix glyphs 6 digest 263babda4568b875
+Sbix select_bitmap 0x80000000: 6 digest 263babda4568b875
+Sbix select 0xc1400000: ppem 109x109 109 source Sbix glyphs 6 digest 263babda4568b875
+Sbix select_bitmap 0xc1400000: 6 digest 263babda4568b875
+Sbix select 0x7fc00000: ppem 109x109 109 source Sbix glyphs 6 digest 263babda4568b875
+Sbix select_bitmap 0x7fc00000: 6 digest 263babda4568b875
+Sbix select 0x7f800000: ppem 109x109 109 source Sbix glyphs 6 digest 263babda4568b875
+Sbix select_bitmap 0x7f800000: 6 digest 263babda4568b875

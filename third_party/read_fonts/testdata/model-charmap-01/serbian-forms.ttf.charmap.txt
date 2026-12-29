@@ -1,0 +1,17 @@
+faces 1
+face 0
+glyphs 3 unicode true symbol false mac_roman false variants false
+map 1073 1 1 .
+map count 1
+unicodes = map
+batch up 9948 0 27d844404ca517e5
+batch down 9948 0 27d844404ca517e5
+batch listed 1 1 4d25757f9dce1242
+mv 0 0:1:None 1114111:1:None
+encoding 0 kind 756e6963 table cmap 0 ids 0 3
+  codes = map
+  map = map
+encoding 1 kind 756e6963 table cmap 1 ids 3 1
+  codes = map
+  map = map
+face 1 none

@@ -1,0 +1,72 @@
+file 1748
+file_ref error Invalid sfnt version 0x774F4632 |
+collection error Invalid ttc tag wOF2
+ttc_header tag wOF2 version 1.0 num_fonts 1748
+fonts 0
+font 0 error Invalid sfnt version 0x774F4632
+trunc 0 error An offset was out of bounds |
+trunc 1 error An offset was out of bounds |
+trunc 2 error An offset was out of bounds |
+trunc 3 error An offset was out of bounds |
+trunc 4 error An offset was out of bounds |
+trunc 5 error An offset was out of bounds |
+trunc 6 error An offset was out of bounds |
+trunc 7 error An offset was out of bounds |
+trunc 8 error An offset was out of bounds |
+trunc 9 error An offset was out of bounds |
+trunc 10 error An offset was out of bounds |
+trunc 11 error An offset was out of bounds |
+trunc 12 error Invalid sfnt version 0x774F4632 |
+trunc 13 error Invalid sfnt version 0x774F4632 |
+trunc 14 error Invalid sfnt version 0x774F4632 |
+trunc 15 error Invalid sfnt version 0x774F4632 |
+trunc 16 error Invalid sfnt version 0x774F4632 |
+trunc 17 error Invalid sfnt version 0x774F4632 |
+trunc 18 error Invalid sfnt version 0x774F4632 |
+trunc 19 error Invalid sfnt version 0x774F4632 |
+trunc 20 error Invalid sfnt version 0x774F4632 |
+trunc 21 error Invalid sfnt version 0x774F4632 |
+trunc 22 error Invalid sfnt version 0x774F4632 |
+trunc 23 error Invalid sfnt version 0x774F4632 |
+trunc 24 error Invalid sfnt version 0x774F4632 |
+trunc 25 error Invalid sfnt version 0x774F4632 |
+trunc 26 error Invalid sfnt version 0x774F4632 |
+trunc 27 error Invalid sfnt version 0x774F4632 |
+trunc 28 error Invalid sfnt version 0x774F4632 |
+trunc 29 error Invalid sfnt version 0x774F4632 |
+trunc 30 error Invalid sfnt version 0x774F4632 |
+trunc 31 error Invalid sfnt version 0x774F4632 |
+trunc 32 error Invalid sfnt version 0x774F4632 |
+trunc 33 error Invalid sfnt version 0x774F4632 |
+trunc 34 error Invalid sfnt version 0x774F4632 |
+trunc 35 error Invalid sfnt version 0x774F4632 |
+trunc 36 error Invalid sfnt version 0x774F4632 |
+trunc 37 error Invalid sfnt version 0x774F4632 |
+trunc 38 error Invalid sfnt version 0x774F4632 |
+trunc 39 error Invalid sfnt version 0x774F4632 |
+trunc 40 error Invalid sfnt version 0x774F4632 |
+trunc 41 error Invalid sfnt version 0x774F4632 |
+trunc 42 error Invalid sfnt version 0x774F4632 |
+trunc 43 error Invalid sfnt version 0x774F4632 |
+trunc 44 error Invalid sfnt version 0x774F4632 |
+trunc 45 error Invalid sfnt version 0x774F4632 |
+trunc 46 error Invalid sfnt version 0x774F4632 |
+trunc 47 error Invalid sfnt version 0x774F4632 |
+trunc 48 error Invalid sfnt version 0x774F4632 |
+trunc 49 error Invalid sfnt version 0x774F4632 |
+trunc 50 error Invalid sfnt version 0x774F4632 |
+trunc 51 error Invalid sfnt version 0x774F4632 |
+trunc 52 error Invalid sfnt version 0x774F4632 |
+trunc 53 error Invalid sfnt version 0x774F4632 |
+trunc 54 error Invalid sfnt version 0x774F4632 |
+trunc 55 error Invalid sfnt version 0x774F4632 |
+trunc 56 error Invalid sfnt version 0x774F4632 |
+trunc 57 error Invalid sfnt version 0x774F4632 |
+trunc 58 error Invalid sfnt version 0x774F4632 |
+trunc 59 error Invalid sfnt version 0x774F4632 |
+trunc 60 error Invalid sfnt version 0x774F4632 |
+trunc 61 error Invalid sfnt version 0x774F4632 |
+trunc 62 error Invalid sfnt version 0x774F4632 |
+trunc 63 error Invalid sfnt version 0x774F4632 |
+trunc 64 error Invalid sfnt version 0x774F4632 |
+trunc 1748 error Invalid sfnt version 0x774F4632 |

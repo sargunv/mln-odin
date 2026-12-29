@@ -1,0 +1,294 @@
+file 5352
+file_ref font | ok:14:14
+collection error Invalid ttc tag {0x00}{0x01}{0x00}{0x00}
+ttc_header tag {0x00}{0x01}{0x00}{0x00} version 14.128 num_fonts 196704
+fonts 1
+font 0 ttc_index None sfnt 0x00010000 num_tables 14 search_range 128 entry_selector 3 range_shift 96 at 0 records 12..236 14
+table OS/2 checksum 0x79276EC9 offset 744 length 96 data 96 sum 0x79276EC9
+table cmap checksum 0x011203C2 offset 840 length 60 data 60 sum 0x011203C2
+table cvt  checksum 0x449D4D72 offset 3340 length 528 data 528 sum 0x449D4D72
+table fpgm checksum 0x7384835E offset 900 length 1797 data 1797 sum 0x7384835E
+table gasp checksum 0x00040007 offset 5340 length 12 data 12 sum 0x00040007
+table glyf checksum 0xA74AFDAC offset 236 length 350 data 350 sum 0xA74AFDAC
+table head checksum 0xF769D8A7 offset 636 length 54 data 54 sum 0x7D5205F2
+table hhea checksum 0x0B5A0285 offset 708 length 36 data 36 sum 0x0B5A0285
+table hmtx checksum 0x08B102AB offset 692 length 14 data 14 sum 0x08B102AB
+table loca checksum 0x01750114 offset 620 length 14 data 14 sum 0x01750114
+table maxp checksum 0x026F0277 offset 588 length 32 data 32 sum 0x026F0277
+table name checksum 0x801DAED8 offset 3868 length 1438 data 1438 sum 0x801DAED8
+table post checksum 0xFF690067 offset 5308 length 32 data 32 sum 0xFF690067
+table prep checksum 0x566ED628 offset 2700 length 638 data 638 sum 0x566ED628
+missing error the zzzz table is missing
+font 1 error Invalid index 1 for font collection
+trunc 0 error An offset was out of bounds |
+trunc 1 error An offset was out of bounds |
+trunc 2 error An offset was out of bounds |
+trunc 3 error An offset was out of bounds |
+trunc 4 error An offset was out of bounds |
+trunc 5 error An offset was out of bounds |
+trunc 6 error An offset was out of bounds |
+trunc 7 error An offset was out of bounds |
+trunc 8 error An offset was out of bounds |
+trunc 9 error An offset was out of bounds |
+trunc 10 error An offset was out of bounds |
+trunc 11 error An offset was out of bounds |
+trunc 12 font | ok:0:0
+trunc 13 font | ok:0:0
+trunc 14 font | ok:0:0
+trunc 15 font | ok:0:0
+trunc 16 font | ok:0:0
+trunc 17 font | ok:0:0
+trunc 18 font | ok:0:0
+trunc 19 font | ok:0:0
+trunc 20 font | ok:0:0
+trunc 21 font | ok:0:0
+trunc 22 font | ok:0:0
+trunc 23 font | ok:0:0
+trunc 24 font | ok:0:0
+trunc 25 font | ok:0:0
+trunc 26 font | ok:0:0
+trunc 27 font | ok:0:0
+trunc 28 font | ok:0:0
+trunc 29 font | ok:0:0
+trunc 30 font | ok:0:0
+trunc 31 font | ok:0:0
+trunc 32 font | ok:0:0
+trunc 33 font | ok:0:0
+trunc 34 font | ok:0:0
+trunc 35 font | ok:0:0
+trunc 36 font | ok:0:0
+trunc 37 font | ok:0:0
+trunc 38 font | ok:0:0
+trunc 39 font | ok:0:0
+trunc 40 font | ok:0:0
+trunc 41 font | ok:0:0
+trunc 42 font | ok:0:0
+trunc 43 font | ok:0:0
+trunc 44 font | ok:0:0
+trunc 45 font | ok:0:0
+trunc 46 font | ok:0:0
+trunc 47 font | ok:0:0
+trunc 48 font | ok:0:0
+trunc 49 font | ok:0:0
+trunc 50 font | ok:0:0
+trunc 51 font | ok:0:0
+trunc 52 font | ok:0:0
+trunc 53 font | ok:0:0
+trunc 54 font | ok:0:0
+trunc 55 font | ok:0:0
+trunc 56 font | ok:0:0
+trunc 57 font | ok:0:0
+trunc 58 font | ok:0:0
+trunc 59 font | ok:0:0
+trunc 60 font | ok:0:0
+trunc 61 font | ok:0:0
+trunc 62 font | ok:0:0
+trunc 63 font | ok:0:0
+trunc 64 font | ok:0:0
+trunc 65 font | ok:0:0
+trunc 66 font | ok:0:0
+trunc 67 font | ok:0:0
+trunc 68 font | ok:0:0
+trunc 69 font | ok:0:0
+trunc 70 font | ok:0:0
+trunc 71 font | ok:0:0
+trunc 72 font | ok:0:0
+trunc 73 font | ok:0:0
+trunc 74 font | ok:0:0
+trunc 75 font | ok:0:0
+trunc 76 font | ok:0:0
+trunc 77 font | ok:0:0
+trunc 78 font | ok:0:0
+trunc 79 font | ok:0:0
+trunc 80 font | ok:0:0
+trunc 81 font | ok:0:0
+trunc 82 font | ok:0:0
+trunc 83 font | ok:0:0
+trunc 84 font | ok:0:0
+trunc 85 font | ok:0:0
+trunc 86 font | ok:0:0
+trunc 87 font | ok:0:0
+trunc 88 font | ok:0:0
+trunc 89 font | ok:0:0
+trunc 90 font | ok:0:0
+trunc 91 font | ok:0:0
+trunc 92 font | ok:0:0
+trunc 93 font | ok:0:0
+trunc 94 font | ok:0:0
+trunc 95 font | ok:0:0
+trunc 96 font | ok:0:0
+trunc 97 font | ok:0:0
+trunc 98 font | ok:0:0
+trunc 99 font | ok:0:0
+trunc 100 font | ok:0:0
+trunc 101 font | ok:0:0
+trunc 102 font | ok:0:0
+trunc 103 font | ok:0:0
+trunc 104 font | ok:0:0
+trunc 105 font | ok:0:0
+trunc 106 font | ok:0:0
+trunc 107 font | ok:0:0
+trunc 108 font | ok:0:0
+trunc 109 font | ok:0:0
+trunc 110 font | ok:0:0
+trunc 111 font | ok:0:0
+trunc 112 font | ok:0:0
+trunc 113 font | ok:0:0
+trunc 114 font | ok:0:0
+trunc 115 font | ok:0:0
+trunc 116 font | ok:0:0
+trunc 117 font | ok:0:0
+trunc 118 font | ok:0:0
+trunc 119 font | ok:0:0
+trunc 120 font | ok:0:0
+trunc 121 font | ok:0:0
+trunc 122 font | ok:0:0
+trunc 123 font | ok:0:0
+trunc 124 font | ok:0:0
+trunc 125 font | ok:0:0
+trunc 126 font | ok:0:0
+trunc 127 font | ok:0:0
+trunc 128 font | ok:0:0
+trunc 129 font | ok:0:0
+trunc 130 font | ok:0:0
+trunc 131 font | ok:0:0
+trunc 132 font | ok:0:0
+trunc 133 font | ok:0:0
+trunc 134 font | ok:0:0
+trunc 135 font | ok:0:0
+trunc 136 font | ok:0:0
+trunc 137 font | ok:0:0
+trunc 138 font | ok:0:0
+trunc 139 font | ok:0:0
+trunc 140 font | ok:0:0
+trunc 141 font | ok:0:0
+trunc 142 font | ok:0:0
+trunc 143 font | ok:0:0
+trunc 144 font | ok:0:0
+trunc 145 font | ok:0:0
+trunc 146 font | ok:0:0
+trunc 147 font | ok:0:0
+trunc 148 font | ok:0:0
+trunc 149 font | ok:0:0
+trunc 150 font | ok:0:0
+trunc 151 font | ok:0:0
+trunc 152 font | ok:0:0
+trunc 153 font | ok:0:0
+trunc 154 font | ok:0:0
+trunc 155 font | ok:0:0
+trunc 156 font | ok:0:0
+trunc 157 font | ok:0:0
+trunc 158 font | ok:0:0
+trunc 159 font | ok:0:0
+trunc 160 font | ok:0:0
+trunc 161 font | ok:0:0
+trunc 162 font | ok:0:0
+trunc 163 font | ok:0:0
+trunc 164 font | ok:0:0
+trunc 165 font | ok:0:0
+trunc 166 font | ok:0:0
+trunc 167 font | ok:0:0
+trunc 168 font | ok:0:0
+trunc 169 font | ok:0:0
+trunc 170 font | ok:0:0
+trunc 171 font | ok:0:0
+trunc 172 font | ok:0:0
+trunc 173 font | ok:0:0
+trunc 174 font | ok:0:0
+trunc 175 font | ok:0:0
+trunc 176 font | ok:0:0
+trunc 177 font | ok:0:0
+trunc 178 font | ok:0:0
+trunc 179 font | ok:0:0
+trunc 180 font | ok:0:0
+trunc 181 font | ok:0:0
+trunc 182 font | ok:0:0
+trunc 183 font | ok:0:0
+trunc 184 font | ok:0:0
+trunc 185 font | ok:0:0
+trunc 186 font | ok:0:0
+trunc 187 font | ok:0:0
+trunc 188 font | ok:0:0
+trunc 189 font | ok:0:0
+trunc 190 font | ok:0:0
+trunc 191 font | ok:0:0
+trunc 192 font | ok:0:0
+trunc 193 font | ok:0:0
+trunc 194 font | ok:0:0
+trunc 195 font | ok:0:0
+trunc 196 font | ok:0:0
+trunc 197 font | ok:0:0
+trunc 198 font | ok:0:0
+trunc 199 font | ok:0:0
+trunc 200 font | ok:0:0
+trunc 201 font | ok:0:0
+trunc 202 font | ok:0:0
+trunc 203 font | ok:0:0
+trunc 204 font | ok:0:0
+trunc 205 font | ok:0:0
+trunc 206 font | ok:0:0
+trunc 207 font | ok:0:0
+trunc 208 font | ok:0:0
+trunc 209 font | ok:0:0
+trunc 210 font | ok:0:0
+trunc 211 font | ok:0:0
+trunc 212 font | ok:0:0
+trunc 213 font | ok:0:0
+trunc 214 font | ok:0:0
+trunc 215 font | ok:0:0
+trunc 216 font | ok:0:0
+trunc 217 font | ok:0:0
+trunc 218 font | ok:0:0
+trunc 219 font | ok:0:0
+trunc 220 font | ok:0:0
+trunc 221 font | ok:0:0
+trunc 222 font | ok:0:0
+trunc 223 font | ok:0:0
+trunc 224 font | ok:0:0
+trunc 225 font | ok:0:0
+trunc 226 font | ok:0:0
+trunc 227 font | ok:0:0
+trunc 228 font | ok:0:0
+trunc 229 font | ok:0:0
+trunc 230 font | ok:0:0
+trunc 231 font | ok:0:0
+trunc 232 font | ok:0:0
+trunc 233 font | ok:0:0
+trunc 234 font | ok:0:0
+trunc 235 font | ok:0:0
+trunc 236 font | ok:14:0
+trunc 585 font | ok:14:0
+trunc 586 font | ok:14:1
+trunc 588 font | ok:14:1
+trunc 619 font | ok:14:1
+trunc 620 font | ok:14:2
+trunc 633 font | ok:14:2
+trunc 634 font | ok:14:3
+trunc 636 font | ok:14:3
+trunc 689 font | ok:14:3
+trunc 690 font | ok:14:4
+trunc 692 font | ok:14:4
+trunc 705 font | ok:14:4
+trunc 706 font | ok:14:5
+trunc 708 font | ok:14:5
+trunc 743 font | ok:14:5
+trunc 744 font | ok:14:6
+trunc 839 font | ok:14:6
+trunc 840 font | ok:14:7
+trunc 899 font | ok:14:7
+trunc 900 font | ok:14:8
+trunc 2696 font | ok:14:8
+trunc 2697 font | ok:14:9
+trunc 2700 font | ok:14:9
+trunc 3337 font | ok:14:9
+trunc 3338 font | ok:14:10
+trunc 3340 font | ok:14:10
+trunc 3867 font | ok:14:10
+trunc 3868 font | ok:14:11
+trunc 5305 font | ok:14:11
+trunc 5306 font | ok:14:12
+trunc 5308 font | ok:14:12
+trunc 5339 font | ok:14:12
+trunc 5340 font | ok:14:13
+trunc 5351 font | ok:14:13
+trunc 5352 font | ok:14:14

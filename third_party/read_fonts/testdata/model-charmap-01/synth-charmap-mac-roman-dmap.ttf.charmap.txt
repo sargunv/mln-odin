@@ -1,0 +1,254 @@
+faces 1
+face 0
+glyphs 65535 unicode true symbol false mac_roman true variants false
+map 32 34 32 +
+map 66 1 250 .
+map 67 61 67 +
+map 160 1 202 .
+map 161 1 193 .
+map 162 2 162 +
+map 165 1 180 .
+map 167 1 164 .
+map 168 1 172 .
+map 169 1 169 .
+map 170 1 187 .
+map 171 1 199 .
+map 172 1 194 .
+map 174 1 168 .
+map 175 1 248 .
+map 176 1 161 .
+map 177 1 177 .
+map 180 1 171 .
+map 181 1 181 .
+map 182 1 166 .
+map 183 1 225 .
+map 184 1 252 .
+map 186 1 188 .
+map 187 1 200 .
+map 191 1 192 .
+map 192 1 203 .
+map 193 1 231 .
+map 194 1 229 .
+map 195 1 204 .
+map 196 2 128 +
+map 198 1 174 .
+map 199 1 130 .
+map 200 1 233 .
+map 201 1 131 .
+map 202 1 230 .
+map 203 1 232 .
+map 204 1 237 .
+map 205 3 234 +
+map 209 1 132 .
+map 210 1 241 .
+map 211 2 238 +
+map 213 1 205 .
+map 214 1 133 .
+map 216 1 175 .
+map 217 1 244 .
+map 218 2 242 +
+map 220 1 134 .
+map 223 1 167 .
+map 224 1 136 .
+map 225 1 135 .
+map 226 1 137 .
+map 227 1 139 .
+map 228 1 138 .
+map 229 1 140 .
+map 230 1 190 .
+map 231 1 141 .
+map 232 1 143 .
+map 233 1 250 .
+map 234 2 144 +
+map 236 1 147 .
+map 237 1 146 .
+map 238 2 148 +
+map 241 1 150 .
+map 242 1 152 .
+map 243 1 151 .
+map 244 1 153 .
+map 245 1 155 .
+map 246 1 154 .
+map 247 1 214 .
+map 248 1 191 .
+map 249 1 157 .
+map 250 1 156 .
+map 251 2 158 +
+map 255 1 216 .
+map 305 1 245 .
+map 338 2 206 +
+map 376 1 217 .
+map 402 1 196 .
+map 710 1 246 .
+map 711 1 255 .
+map 728 3 249 +
+map 731 1 254 .
+map 732 1 247 .
+map 733 1 253 .
+map 937 1 189 .
+map 960 1 185 .
+map 8211 2 208 +
+map 8216 2 212 +
+map 8218 1 226 .
+map 8220 2 210 +
+map 8222 1 227 .
+map 8224 1 160 .
+map 8225 1 224 .
+map 8226 1 165 .
+map 8230 1 201 .
+map 8240 1 228 .
+map 8249 2 220 +
+map 8260 1 218 .
+map 8364 1 219 .
+map 8482 1 170 .
+map 8706 1 182 .
+map 8710 1 198 .
+map 8719 1 184 .
+map 8721 1 183 .
+map 8730 1 195 .
+map 8734 1 176 .
+map 8747 1 186 .
+map 8776 1 197 .
+map 8800 1 173 .
+map 8804 2 178 +
+map 9674 1 215 .
+map 63743 1 240 .
+map 64257 2 222 +
+map count 224
+unicodes 66 1 250 .
+unicodes 233 1 250 .
+unicodes 32 34 32 +
+unicodes 67 61 67 +
+unicodes 196 2 128 +
+unicodes 199 1 130 .
+unicodes 201 1 131 .
+unicodes 209 1 132 .
+unicodes 214 1 133 .
+unicodes 220 1 134 .
+unicodes 225 1 135 .
+unicodes 224 1 136 .
+unicodes 226 1 137 .
+unicodes 228 1 138 .
+unicodes 227 1 139 .
+unicodes 229 1 140 .
+unicodes 231 1 141 .
+unicodes 232 1 143 .
+unicodes 234 2 144 +
+unicodes 237 1 146 .
+unicodes 236 1 147 .
+unicodes 238 2 148 +
+unicodes 241 1 150 .
+unicodes 243 1 151 .
+unicodes 242 1 152 .
+unicodes 244 1 153 .
+unicodes 246 1 154 .
+unicodes 245 1 155 .
+unicodes 250 1 156 .
+unicodes 249 1 157 .
+unicodes 251 2 158 +
+unicodes 8224 1 160 .
+unicodes 176 1 161 .
+unicodes 162 2 162 +
+unicodes 167 1 164 .
+unicodes 8226 1 165 .
+unicodes 182 1 166 .
+unicodes 223 1 167 .
+unicodes 174 1 168 .
+unicodes 169 1 169 .
+unicodes 8482 1 170 .
+unicodes 180 1 171 .
+unicodes 168 1 172 .
+unicodes 8800 1 173 .
+unicodes 198 1 174 .
+unicodes 216 1 175 .
+unicodes 8734 1 176 .
+unicodes 177 1 177 .
+unicodes 8804 2 178 +
+unicodes 165 1 180 .
+unicodes 181 1 181 .
+unicodes 8706 1 182 .
+unicodes 8721 1 183 .
+unicodes 8719 1 184 .
+unicodes 960 1 185 .
+unicodes 8747 1 186 .
+unicodes 170 1 187 .
+unicodes 186 1 188 .
+unicodes 937 1 189 .
+unicodes 230 1 190 .
+unicodes 248 1 191 .
+unicodes 191 1 192 .
+unicodes 161 1 193 .
+unicodes 172 1 194 .
+unicodes 8730 1 195 .
+unicodes 402 1 196 .
+unicodes 8776 1 197 .
+unicodes 8710 1 198 .
+unicodes 171 1 199 .
+unicodes 187 1 200 .
+unicodes 8230 1 201 .
+unicodes 160 1 202 .
+unicodes 192 1 203 .
+unicodes 195 1 204 .
+unicodes 213 1 205 .
+unicodes 338 2 206 +
+unicodes 8211 2 208 +
+unicodes 8220 2 210 +
+unicodes 8216 2 212 +
+unicodes 247 1 214 .
+unicodes 9674 1 215 .
+unicodes 255 1 216 .
+unicodes 376 1 217 .
+unicodes 8260 1 218 .
+unicodes 8364 1 219 .
+unicodes 8249 2 220 +
+unicodes 64257 2 222 +
+unicodes 8225 1 224 .
+unicodes 183 1 225 .
+unicodes 8218 1 226 .
+unicodes 8222 1 227 .
+unicodes 8240 1 228 .
+unicodes 194 1 229 .
+unicodes 202 1 230 .
+unicodes 193 1 231 .
+unicodes 203 1 232 .
+unicodes 200 1 233 .
+unicodes 205 3 234 +
+unicodes 204 1 237 .
+unicodes 211 2 238 +
+unicodes 63743 1 240 .
+unicodes 210 1 241 .
+unicodes 218 2 242 +
+unicodes 217 1 244 .
+unicodes 305 1 245 .
+unicodes 710 1 246 .
+unicodes 732 1 247 .
+unicodes 175 1 248 .
+unicodes 728 3 249 +
+unicodes 184 1 252 .
+unicodes 733 1 253 .
+unicodes 731 1 254 .
+unicodes 711 1 255 .
+unicodes count 224
+batch up 9948 0 97be9c2827d76519
+batch down 9948 0 dd6d110f86f88bd9
+batch listed 224 224 7d256a9f2ba07331
+mv 0 0:1:None 1114111:1:None
+encoding 0 kind 61726d6e table cmap 0 ids 1 0
+  codes 66 1 250 .
+  codes 142 1 250 .
+  codes 66 1 250 .
+  codes 142 1 250 .
+  codes 32 34 32 +
+  codes 67 75 67 +
+  codes 143 113 143 +
+  codes 32 34 32 +
+  codes 67 75 67 +
+  codes 143 113 143 +
+  codes count 448
+  map 32 34 32 +
+  map 66 1 250 .
+  map 67 75 67 +
+  map 142 1 250 .
+  map 143 113 143 +
+  map count 224
+face 1 none

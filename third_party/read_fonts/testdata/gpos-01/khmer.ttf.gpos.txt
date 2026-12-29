@@ -1,0 +1,43 @@
+file 3816
+font 0
+GDEF len 48
+gdef version 1.2 offsets 14 0 0 0 versioned 30 none none none none none none
+gdef ranges 0..4 4..6 6..8 8..10 10..12 12..14 14..14 14..14 14..14 14..14 14..14 14..14 min 0..12 bytes 12 data 48
+glyph_class_def format 2 population 7 min 0..16 original format 2 population 7 min 0..16 extended null
+glyph_classes [1:Base 2:Base 3:Base 5:Mark 6:Mark 7:Mark 8:Mark]
+mark_attach_class_def null original null extended null
+attach_list null
+original_attach_list null
+attach_list2 null
+lig_caret_list null
+original_lig_caret_list null lig_caret_list2 null
+mark_glyph_sets format 1 count 1 min 0..8 bytes 8
+mark_glyph_sets set 0 format 1 population 3 min 0..10
+mark_glyph_sets sets len 1 get_end error Invalid index 1 for font collection
+original_mark_glyph_sets format 1 count 1 min 0..8 bytes 8
+original_mark_glyph_sets set 0 format 1 population 3 min 0..10
+original_mark_glyph_sets sets len 1 get_end error Invalid index 1 for font collection
+mark_glyph_sets2 null
+item_var_store null
+GPOS len 288
+version 1.0 script_list_offset 10 feature_list_offset 48 lookup_list_offset 76
+feature_variations_offset none script_list2_offset none feature_list2_offset none lookup_list2_offset none
+ranges 0..4 4..6 6..8 8..10 10..10 10..10 10..10 10..10 min 0..10 bytes 10 data 288
+script_list count 2 original count 2 extended null
+feature_list count 2 original count 2 extended null
+feature_variations null
+lookup_list original count 4 extended null
+lookup_list original count 4 data 212
+lookup 0 single type 1 flag 0 mark_filtering_set none
+lookup 0 subtables 1
+lookup 0 sub 0 single format 1 vf 5 data 194 min 0..10 bytes 10
+lookup 0 sub 0 coverage format 1 population 1 min 0..6
+lookup 0 sub 0 f1 coverage_offset 40 ranges 0..2 2..4 4..6 6..10
+lookup 0 sub 0 record 5@6 123 - 123 - - - - - bytes 4
+lookup 1 chain_contextual type 8 flag 0 mark_filtering_set none
+lookup 1 subtables 1
+lookup 2 mark_to_base type 4 flag 0 mark_filtering_set none
+lookup 2 subtables 1
+lookup 3 mark_to_mark type 6 flag 16 mark_filtering_set 0
+lookup 3 subtables 1
+lookups len 4 get_end error Invalid index 4 for font collection

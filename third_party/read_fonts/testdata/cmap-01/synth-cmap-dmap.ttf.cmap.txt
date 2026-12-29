@@ -1,0 +1,49 @@
+font 0
+cmap version 0 num_tables 1 records 1 min 0..12
+best 0 platform 3 encoding 1 format 4
+uvs None
+record 0 platform 3 raw 3 encoding 1 offset 12 symbol false mac_roman false
+  subtable format 4 language 0 min 0..32 min_bytes 32 data 32
+  map 32 95 1 +
+  map 65535 1 0 .
+  map count 96
+  iter = r0.map
+  iter_default = r0.map
+  iter_small = r0.map
+  by_index format 4
+past error An offset was out of bounds
+cmap_map = r0.map
+dmap version 0 num_tables 2
+cmap version 0 num_tables 2 records 2 min 0..20
+best 0 platform 3 encoding 1 format 4
+uvs 1 format 14
+record 0 platform 3 raw 3 encoding 1 offset 20 symbol false mac_roman false
+  subtable format 4 language 0 min 0..144 min_bytes 144 data 145
+  map 15 11 100 +
+  map 65535 1 0 .
+  map count 12
+  iter 65 11 1 +
+  iter 76 5 106 +
+  iter 65535 1 0 .
+  iter count 17
+  iter_default = r0.iter
+  iter_small = r0.iter
+  by_index format 4
+record 1 platform 0 raw 0 encoding 5 offset 118 symbol false mac_roman false
+  subtable format 14 language 0 min 0..21 min_bytes 21 data 47
+  map count 0
+  iter = r1.map
+  iter_default = r1.map
+  iter_small = r1.map
+  uvs format 14 selectors 1
+  uvs_iter 65024 48 2 D .
+  uvs_iter 65024 50 2 V77 +
+  uvs_iter count 4
+  uvs_iter_default = r1.uvs_iter
+  uvs_iter_small = r1.uvs_iter
+  mv 65023 0:1:None 47:6:None 1114111:1:None
+  mv 65024 0:1:None 47:1:None 48:2:D 50:1:V77 51:1:V78 52:1:None 1114111:1:None
+  mv 65025 0:1:None 47:6:None 1114111:1:None
+  by_index format 14
+past error An offset was out of bounds
+cmap_map = r0.map

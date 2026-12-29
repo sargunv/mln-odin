@@ -1,0 +1,18 @@
+# `ok`, a parameter or a first result named `some`, and tests.
+-- engine/a.odin --
+package mln_engine
+
+find :: proc(id: int, some: bool) -> (name: string, ok: bool) {
+	return
+}
+
+any_of :: proc(id: int) -> (some: bool) {
+	return
+}
+-- engine/a_test.odin --
+#+test
+package mln_engine
+
+look :: proc(id: int) -> (name: string, some: bool) {
+	return
+}

@@ -1,0 +1,66 @@
+font 0
+cmap version 0 num_tables 3 records 3 min 0..28
+best 2 platform 3 encoding 1 format 4
+uvs 1 format 15
+record 0 platform 0 raw 0 encoding 5 offset 28 symbol false mac_roman false
+  subtable format 14 language 0 min 0..65 min_bytes 65 data 244
+  map count 0
+  iter = r0.map
+  iter_default = r0.map
+  iter_small = r0.map
+  uvs format 14 selectors 5
+  uvs_iter 57600 19968 1 D .
+  uvs_iter 57600 19984 4 D .
+  uvs_iter 57600 19969 1 V7 .
+  uvs_iter 57856 80 6 D .
+  uvs_iter 57856 82 3 D .
+  uvs_iter 57856 64 2 D .
+  uvs_iter 57856 19971 1 V9 .
+  uvs_iter 57856 19968 1 V3 .
+  uvs_iter 57856 19973 1 V4 .
+  uvs_iter count 20
+  uvs_iter_default = r0.uvs_iter
+  uvs_iter_small = r0.uvs_iter
+  mv 57599 0:1:None 63:4:None 79:8:None 19967:8:None 19983:6:None 1114111:1:None
+  mv 57600 0:1:None 63:4:None 79:8:None 19967:3:None 19970:1:V8 19971:4:None 19983:6:None 1114111:1:None
+  mv 57601 0:1:None 63:4:None 79:8:None 19967:8:None 19983:6:None 1114111:1:None
+  mv 57855 0:1:None 63:4:None 79:8:None 19967:8:None 19983:6:None 1114111:1:None
+  mv 57856 0:1:None 63:4:None 79:8:None 19967:8:None 19983:6:None 1114111:1:None
+  mv 57857 0:1:None 63:4:None 79:8:None 19967:8:None 19983:6:None 1114111:1:None
+  mv 58111 0:1:None 63:4:None 79:8:None 19967:8:None 19983:6:None 1114111:1:None
+  mv 58112 0:1:None 63:4:None 79:8:None 19967:8:None 19983:6:None 1114111:1:None
+  mv 58113 0:1:None 63:4:None 79:8:None 19967:8:None 19983:6:None 1114111:1:None
+  by_index format 14
+record 1 platform 0 raw 0 encoding 5 offset 175 symbol false mac_roman false
+  subtable format 15 language 0 min 0..32 min_bytes 32 data 97
+  map = r0.map
+  iter = r0.map
+  iter_default = r0.map
+  iter_small = r0.map
+  uvs format 15 selectors 2
+  uvs_iter 65024 32 1 D .
+  uvs_iter 65024 33 1 V65536 .
+  uvs_iter 65024 34 1 V131072 .
+  uvs_iter 65039 35 1 V11259136 .
+  uvs_iter count 4
+  uvs_iter_default = r1.uvs_iter
+  uvs_iter_small = r1.uvs_iter
+  mv 65023 0:1:None 31:6:None 1114111:1:None
+  mv 65024 0:1:None 31:1:None 32:1:D 33:1:V65536 34:1:V131072 35:2:None 1114111:1:None
+  mv 65025 0:1:None 31:6:None 1114111:1:None
+  mv 65038 0:1:None 31:6:None 1114111:1:None
+  mv 65039 0:1:None 31:4:None 35:1:V11259136 36:1:None 1114111:1:None
+  mv 65040 0:1:None 31:6:None 1114111:1:None
+  by_index format 15
+record 2 platform 3 raw 3 encoding 1 offset 240 symbol false mac_roman false
+  subtable format 4 language 0 min 0..32 min_bytes 32 data 32
+  map 32 95 1 +
+  map 65535 1 0 .
+  map count 96
+  iter = r2.map
+  iter_default = r2.map
+  iter_small = r2.map
+  by_index format 4
+past error An offset was out of bounds
+cmap_map = r2.map
+dmap error the DMAP table is missing

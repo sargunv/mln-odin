@@ -1,0 +1,17 @@
+# A `_format` proc taking a writer takes it first, then the value it writes.
+want engine/a.odin:8 format-signature
+want engine/a.odin:10 format-signature
+want engine/a.odin:12 format-signature
+-- engine/a.odin --
+package mln_engine
+
+import "core:io"
+import "core:strings"
+
+Error :: enum u8 {None, Bad}
+
+error_format :: proc(err: Error, b: ^strings.Builder) {}
+
+lonely_format :: proc(b: ^strings.Builder) {}
+
+error_debug_format :: proc(err: Error, w: io.Writer) {}

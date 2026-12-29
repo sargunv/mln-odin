@@ -1,0 +1,9 @@
+face 0: num_glyphs 6 units_per_em 2048
+order -: source none len 0 empty true
+order BITMAPS: source none len 0 empty true
+order DEFAULT: source none len 0 empty true
+order ALL: source none len 0 empty true
+order OUTLINES: source none len 0 empty true
+order EMPTY: source none len 0 empty true
+order Cbdt,Sbix: source none len 0 empty true
+order Glyf,Ebdt,Colr,Cbdt: source none len 0 empty true

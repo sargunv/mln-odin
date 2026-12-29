@@ -1,0 +1,11 @@
+{
+"package": "mln-rs-opening-hours",
+"binaries": [
+ {"binary_id":"mln-rs-opening-hours","binary_name":"mln_opening_hours","cargo_kind":"lib"},
+ {"binary_id":"mln-rs-opening-hours::integration","binary_name":"integration","cargo_kind":"test"}
+],
+"tests": [
+ {"binary_id":"mln-rs-opening-hours::integration","path":"a_clock_past_the_dates_schedules_cover_is_an_evaluation_error","result":"pass"},
+ {"binary_id":"mln-rs-opening-hours::integration","path":"is_open_now_tracks_host_clock_and_errors_on_invalid_syntax","result":"pass"}
+]
+}

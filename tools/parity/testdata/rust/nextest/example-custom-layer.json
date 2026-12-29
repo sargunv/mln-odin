@@ -1,0 +1,9 @@
+{
+"package": "mln-rs-example-custom-layer",
+"binaries": [
+ {"binary_id":"mln-rs-example-custom-layer::bin/custom-layer","binary_name":"custom-layer","cargo_kind":"bin"}
+],
+"tests": [
+ {"binary_id":"mln-rs-example-custom-layer::bin/custom-layer","path":"tests::the_style_has_a_layer_of_each_type","result":"pass"}
+]
+}

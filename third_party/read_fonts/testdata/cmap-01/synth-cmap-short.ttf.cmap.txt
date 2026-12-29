@@ -1,0 +1,7 @@
+font 0
+cmap version 0 num_tables 1 records 0 min 0..12
+best None
+uvs None
+past error An offset was out of bounds
+cmap_map count 0
+dmap error the DMAP table is missing

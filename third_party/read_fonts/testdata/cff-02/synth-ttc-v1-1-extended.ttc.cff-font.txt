@@ -1,0 +1,8 @@
+font synth-ttc-v1-1-extended.ttc member 0 CFF len=40 axes=0 head_upem=13264
+cff err An offset was out of bounds
+ctor new(0) err Malformed
+ctor new(1) err Malformed
+ctor new(65536) err Malformed
+ctor new_cff(0) err Malformed
+ctor new_cff2 err Malformed
+ctor new(0,13264) err Malformed

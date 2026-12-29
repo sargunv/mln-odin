@@ -1,0 +1,28 @@
+# Single-value type assertions in library code.
+want engine/a.odin:11 type-assert
+want engine/a.odin:12 type-assert
+want engine/a.odin:13 type-assert
+want engine/a.odin:14 type-assert
+want engine/a.odin:20 type-assert
+-- engine/a.odin --
+package mln_engine
+
+Value :: union {
+	int,
+	f64,
+}
+
+use :: proc(i: int) {}
+
+f :: proc(v: Value, m: Maybe(int)) -> int {
+	a := v.(int)
+	use(v.(int))
+	b := m.?
+	p := &v.(f64)
+	_ = p
+	return a + b
+}
+
+g :: proc(v: Value) -> int {
+	return v.(int)
+}

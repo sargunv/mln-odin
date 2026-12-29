@@ -1,0 +1,16 @@
+# `some` as the second result or a later one, of a proc and of a proc type.
+want engine/a.odin:3 some-ok
+want engine/a.odin:7 some-ok
+want engine/a.odin:10 some-ok
+-- engine/a.odin --
+package mln_engine
+
+find :: proc(id: int) -> (name: string, some: bool) {
+	return
+}
+
+Find :: proc(id: int) -> (name: string, err: int, some: bool)
+
+Slots :: struct {
+	find: proc(id: int) -> (name: string, some: bool),
+}

@@ -1,0 +1,445 @@
+encoding 0 0 Utf16Be
+encoding 0 1 Utf16Be
+encoding 0 2 Utf16Be
+encoding 0 3 Utf16Be
+encoding 0 4 Utf16Be
+encoding 0 5 Utf16Be
+encoding 0 6 Utf16Be
+encoding 0 7 Utf16Be
+encoding 0 8 Utf16Be
+encoding 0 9 Utf16Be
+encoding 0 10 Utf16Be
+encoding 0 11 Utf16Be
+encoding 1 0 MacRoman
+encoding 1 1 Unknown
+encoding 1 2 Unknown
+encoding 1 3 Unknown
+encoding 1 4 Unknown
+encoding 1 5 Unknown
+encoding 1 6 Unknown
+encoding 1 7 Unknown
+encoding 1 8 Unknown
+encoding 1 9 Unknown
+encoding 1 10 Unknown
+encoding 1 11 Unknown
+encoding 2 0 Unknown
+encoding 2 1 Unknown
+encoding 2 2 Unknown
+encoding 2 3 Unknown
+encoding 2 4 Unknown
+encoding 2 5 Unknown
+encoding 2 6 Unknown
+encoding 2 7 Unknown
+encoding 2 8 Unknown
+encoding 2 9 Unknown
+encoding 2 10 Unknown
+encoding 2 11 Unknown
+encoding 3 0 Utf16Be
+encoding 3 1 Utf16Be
+encoding 3 2 Unknown
+encoding 3 3 Unknown
+encoding 3 4 Unknown
+encoding 3 5 Unknown
+encoding 3 6 Unknown
+encoding 3 7 Unknown
+encoding 3 8 Unknown
+encoding 3 9 Unknown
+encoding 3 10 Utf16Be
+encoding 3 11 Unknown
+encoding 4 0 Unknown
+encoding 4 1 Unknown
+encoding 4 2 Unknown
+encoding 4 3 Unknown
+encoding 4 4 Unknown
+encoding 4 5 Unknown
+encoding 4 6 Unknown
+encoding 4 7 Unknown
+encoding 4 8 Unknown
+encoding 4 9 Unknown
+encoding 4 10 Unknown
+encoding 4 11 Unknown
+decode 00 U+0000 encode 00
+decode 01 U+0001 encode 01
+decode 02 U+0002 encode 02
+decode 03 U+0003 encode 03
+decode 04 U+0004 encode 04
+decode 05 U+0005 encode 05
+decode 06 U+0006 encode 06
+decode 07 U+0007 encode 07
+decode 08 U+0008 encode 08
+decode 09 U+0009 encode 09
+decode 0a U+000A encode 0a
+decode 0b U+000B encode 0b
+decode 0c U+000C encode 0c
+decode 0d U+000D encode 0d
+decode 0e U+000E encode 0e
+decode 0f U+000F encode 0f
+decode 10 U+0010 encode 10
+decode 11 U+0011 encode 11
+decode 12 U+0012 encode 12
+decode 13 U+0013 encode 13
+decode 14 U+0014 encode 14
+decode 15 U+0015 encode 15
+decode 16 U+0016 encode 16
+decode 17 U+0017 encode 17
+decode 18 U+0018 encode 18
+decode 19 U+0019 encode 19
+decode 1a U+001A encode 1a
+decode 1b U+001B encode 1b
+decode 1c U+001C encode 1c
+decode 1d U+001D encode 1d
+decode 1e U+001E encode 1e
+decode 1f U+001F encode 1f
+decode 20 U+0020 encode 20
+decode 21 U+0021 encode 21
+decode 22 U+0022 encode 22
+decode 23 U+0023 encode 23
+decode 24 U+0024 encode 24
+decode 25 U+0025 encode 25
+decode 26 U+0026 encode 26
+decode 27 U+0027 encode 27
+decode 28 U+0028 encode 28
+decode 29 U+0029 encode 29
+decode 2a U+002A encode 2a
+decode 2b U+002B encode 2b
+decode 2c U+002C encode 2c
+decode 2d U+002D encode 2d
+decode 2e U+002E encode 2e
+decode 2f U+002F encode 2f
+decode 30 U+0030 encode 30
+decode 31 U+0031 encode 31
+decode 32 U+0032 encode 32
+decode 33 U+0033 encode 33
+decode 34 U+0034 encode 34
+decode 35 U+0035 encode 35
+decode 36 U+0036 encode 36
+decode 37 U+0037 encode 37
+decode 38 U+0038 encode 38
+decode 39 U+0039 encode 39
+decode 3a U+003A encode 3a
+decode 3b U+003B encode 3b
+decode 3c U+003C encode 3c
+decode 3d U+003D encode 3d
+decode 3e U+003E encode 3e
+decode 3f U+003F encode 3f
+decode 40 U+0040 encode 40
+decode 41 U+0041 encode 41
+decode 42 U+0042 encode 42
+decode 43 U+0043 encode 43
+decode 44 U+0044 encode 44
+decode 45 U+0045 encode 45
+decode 46 U+0046 encode 46
+decode 47 U+0047 encode 47
+decode 48 U+0048 encode 48
+decode 49 U+0049 encode 49
+decode 4a U+004A encode 4a
+decode 4b U+004B encode 4b
+decode 4c U+004C encode 4c
+decode 4d U+004D encode 4d
+decode 4e U+004E encode 4e
+decode 4f U+004F encode 4f
+decode 50 U+0050 encode 50
+decode 51 U+0051 encode 51
+decode 52 U+0052 encode 52
+decode 53 U+0053 encode 53
+decode 54 U+0054 encode 54
+decode 55 U+0055 encode 55
+decode 56 U+0056 encode 56
+decode 57 U+0057 encode 57
+decode 58 U+0058 encode 58
+decode 59 U+0059 encode 59
+decode 5a U+005A encode 5a
+decode 5b U+005B encode 5b
+decode 5c U+005C encode 5c
+decode 5d U+005D encode 5d
+decode 5e U+005E encode 5e
+decode 5f U+005F encode 5f
+decode 60 U+0060 encode 60
+decode 61 U+0061 encode 61
+decode 62 U+0062 encode 62
+decode 63 U+0063 encode 63
+decode 64 U+0064 encode 64
+decode 65 U+0065 encode 65
+decode 66 U+0066 encode 66
+decode 67 U+0067 encode 67
+decode 68 U+0068 encode 68
+decode 69 U+0069 encode 69
+decode 6a U+006A encode 6a
+decode 6b U+006B encode 6b
+decode 6c U+006C encode 6c
+decode 6d U+006D encode 6d
+decode 6e U+006E encode 6e
+decode 6f U+006F encode 6f
+decode 70 U+0070 encode 70
+decode 71 U+0071 encode 71
+decode 72 U+0072 encode 72
+decode 73 U+0073 encode 73
+decode 74 U+0074 encode 74
+decode 75 U+0075 encode 75
+decode 76 U+0076 encode 76
+decode 77 U+0077 encode 77
+decode 78 U+0078 encode 78
+decode 79 U+0079 encode 79
+decode 7a U+007A encode 7a
+decode 7b U+007B encode 7b
+decode 7c U+007C encode 7c
+decode 7d U+007D encode 7d
+decode 7e U+007E encode 7e
+decode 7f U+007F encode 7f
+decode 80 U+00C4 encode 80
+decode 81 U+00C5 encode 81
+decode 82 U+00C7 encode 82
+decode 83 U+00C9 encode 83
+decode 84 U+00D1 encode 84
+decode 85 U+00D6 encode 85
+decode 86 U+00DC encode 86
+decode 87 U+00E1 encode 87
+decode 88 U+00E0 encode 88
+decode 89 U+00E2 encode 89
+decode 8a U+00E4 encode 8a
+decode 8b U+00E3 encode 8b
+decode 8c U+00E5 encode 8c
+decode 8d U+00E7 encode 8d
+decode 8e U+00E9 encode 8e
+decode 8f U+00E8 encode 8f
+decode 90 U+00EA encode 90
+decode 91 U+00EB encode 91
+decode 92 U+00ED encode 92
+decode 93 U+00EC encode 93
+decode 94 U+00EE encode 94
+decode 95 U+00EF encode 95
+decode 96 U+00F1 encode 96
+decode 97 U+00F3 encode 97
+decode 98 U+00F2 encode 98
+decode 99 U+00F4 encode 99
+decode 9a U+00F6 encode 9a
+decode 9b U+00F5 encode 9b
+decode 9c U+00FA encode 9c
+decode 9d U+00F9 encode 9d
+decode 9e U+00FB encode 9e
+decode 9f U+00FC encode 9f
+decode a0 U+2020 encode a0
+decode a1 U+00B0 encode a1
+decode a2 U+00A2 encode a2
+decode a3 U+00A3 encode a3
+decode a4 U+00A7 encode a4
+decode a5 U+2022 encode a5
+decode a6 U+00B6 encode a6
+decode a7 U+00DF encode a7
+decode a8 U+00AE encode a8
+decode a9 U+00A9 encode a9
+decode aa U+2122 encode aa
+decode ab U+00B4 encode ab
+decode ac U+00A8 encode ac
+decode ad U+2260 encode ad
+decode ae U+00C6 encode ae
+decode af U+00D8 encode af
+decode b0 U+221E encode b0
+decode b1 U+00B1 encode b1
+decode b2 U+2264 encode b2
+decode b3 U+2265 encode b3
+decode b4 U+00A5 encode b4
+decode b5 U+00B5 encode b5
+decode b6 U+2202 encode b6
+decode b7 U+2211 encode b7
+decode b8 U+220F encode b8
+decode b9 U+03C0 encode b9
+decode ba U+222B encode ba
+decode bb U+00AA encode bb
+decode bc U+00BA encode bc
+decode bd U+03A9 encode bd
+decode be U+00E6 encode be
+decode bf U+00F8 encode bf
+decode c0 U+00BF encode c0
+decode c1 U+00A1 encode c1
+decode c2 U+00AC encode c2
+decode c3 U+221A encode c3
+decode c4 U+0192 encode c4
+decode c5 U+2248 encode c5
+decode c6 U+2206 encode c6
+decode c7 U+00AB encode c7
+decode c8 U+00BB encode c8
+decode c9 U+2026 encode c9
+decode ca U+00A0 encode ca
+decode cb U+00C0 encode cb
+decode cc U+00C3 encode cc
+decode cd U+00D5 encode cd
+decode ce U+0152 encode ce
+decode cf U+0153 encode cf
+decode d0 U+2013 encode d0
+decode d1 U+2014 encode d1
+decode d2 U+201C encode d2
+decode d3 U+201D encode d3
+decode d4 U+2018 encode d4
+decode d5 U+2019 encode d5
+decode d6 U+00F7 encode d6
+decode d7 U+25CA encode d7
+decode d8 U+00FF encode d8
+decode d9 U+0178 encode d9
+decode da U+2044 encode da
+decode db U+20AC encode db
+decode dc U+2039 encode dc
+decode dd U+203A encode dd
+decode de U+FB01 encode de
+decode df U+FB02 encode df
+decode e0 U+2021 encode e0
+decode e1 U+00B7 encode e1
+decode e2 U+201A encode e2
+decode e3 U+201E encode e3
+decode e4 U+2030 encode e4
+decode e5 U+00C2 encode e5
+decode e6 U+00CA encode e6
+decode e7 U+00C1 encode e7
+decode e8 U+00CB encode e8
+decode e9 U+00C8 encode e9
+decode ea U+00CD encode ea
+decode eb U+00CE encode eb
+decode ec U+00CF encode ec
+decode ed U+00CC encode ed
+decode ee U+00D3 encode ee
+decode ef U+00D4 encode ef
+decode f0 U+F8FF encode f0
+decode f1 U+00D2 encode f1
+decode f2 U+00DA encode f2
+decode f3 U+00DB encode f3
+decode f4 U+00D9 encode f4
+decode f5 U+0131 encode f5
+decode f6 U+02C6 encode f6
+decode f7 U+02DC encode f7
+decode f8 U+00AF encode f8
+decode f9 U+02D8 encode f9
+decode fa U+02D9 encode fa
+decode fb U+02DA encode fb
+decode fc U+00B8 encode fc
+decode fd U+02DD encode fd
+decode fe U+02DB encode fe
+decode ff U+02C7 encode ff
+encode U+00A0 ca
+encode U+00A1 c1
+encode U+00A2 a2
+encode U+00A3 a3
+encode U+00A5 b4
+encode U+00A7 a4
+encode U+00A8 ac
+encode U+00A9 a9
+encode U+00AA bb
+encode U+00AB c7
+encode U+00AC c2
+encode U+00AE a8
+encode U+00AF f8
+encode U+00B0 a1
+encode U+00B1 b1
+encode U+00B4 ab
+encode U+00B5 b5
+encode U+00B6 a6
+encode U+00B7 e1
+encode U+00B8 fc
+encode U+00BA bc
+encode U+00BB c8
+encode U+00BF c0
+encode U+00C0 cb
+encode U+00C1 e7
+encode U+00C2 e5
+encode U+00C3 cc
+encode U+00C4 80
+encode U+00C5 81
+encode U+00C6 ae
+encode U+00C7 82
+encode U+00C8 e9
+encode U+00C9 83
+encode U+00CA e6
+encode U+00CB e8
+encode U+00CC ed
+encode U+00CD ea
+encode U+00CE eb
+encode U+00CF ec
+encode U+00D1 84
+encode U+00D2 f1
+encode U+00D3 ee
+encode U+00D4 ef
+encode U+00D5 cd
+encode U+00D6 85
+encode U+00D8 af
+encode U+00D9 f4
+encode U+00DA f2
+encode U+00DB f3
+encode U+00DC 86
+encode U+00DF a7
+encode U+00E0 88
+encode U+00E1 87
+encode U+00E2 89
+encode U+00E3 8b
+encode U+00E4 8a
+encode U+00E5 8c
+encode U+00E6 be
+encode U+00E7 8d
+encode U+00E8 8f
+encode U+00E9 8e
+encode U+00EA 90
+encode U+00EB 91
+encode U+00EC 93
+encode U+00ED 92
+encode U+00EE 94
+encode U+00EF 95
+encode U+00F1 96
+encode U+00F2 98
+encode U+00F3 97
+encode U+00F4 99
+encode U+00F5 9b
+encode U+00F6 9a
+encode U+00F7 d6
+encode U+00F8 bf
+encode U+00F9 9d
+encode U+00FA 9c
+encode U+00FB 9e
+encode U+00FC 9f
+encode U+00FF d8
+encode U+0131 f5
+encode U+0152 ce
+encode U+0153 cf
+encode U+0178 d9
+encode U+0192 c4
+encode U+02C6 f6
+encode U+02C7 ff
+encode U+02D8 f9
+encode U+02D9 fa
+encode U+02DA fb
+encode U+02DB fe
+encode U+02DC f7
+encode U+02DD fd
+encode U+03A9 bd
+encode U+03C0 b9
+encode U+2013 d0
+encode U+2014 d1
+encode U+2018 d4
+encode U+2019 d5
+encode U+201A e2
+encode U+201C d2
+encode U+201D d3
+encode U+201E e3
+encode U+2020 a0
+encode U+2021 e0
+encode U+2022 a5
+encode U+2026 c9
+encode U+2030 e4
+encode U+2039 dc
+encode U+203A dd
+encode U+2044 da
+encode U+20AC db
+encode U+2122 aa
+encode U+2202 b6
+encode U+2206 c6
+encode U+220F b8
+encode U+2211 b7
+encode U+221A c3
+encode U+221E b0
+encode U+222B ba
+encode U+2248 c5
+encode U+2260 ad
+encode U+2264 b2
+encode U+2265 b3
+encode U+25CA d7
+encode U+F8FF f0
+encode U+FB01 de
+encode U+FB02 df
+encode none 1111808

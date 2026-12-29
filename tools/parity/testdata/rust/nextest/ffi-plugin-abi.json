@@ -1,0 +1,22 @@
+{
+"package": "mln-rs-plugin-abi",
+"binaries": [
+ {"binary_id":"mln-rs-plugin-abi","binary_name":"mln_plugin_abi","cargo_kind":"lib"}
+],
+"tests": [
+ {"binary_id":"mln-rs-plugin-abi","path":"json::opt_base64::tests::base64_round_trips_all_padding_lengths_and_rejects_bad_input","result":"pass"},
+ {"binary_id":"mln-rs-plugin-abi","path":"pod::tests::a_fixed_c_string_ends_in_a_nul_within_its_field","result":"pass"},
+ {"binary_id":"mln-rs-plugin-abi","path":"scratch::tests::reply_bytes_inline_and_scratch_round_trip","result":"pass"},
+ {"binary_id":"mln-rs-plugin-abi","path":"scratch::tests::scratch_buf_discards_oversized_buffers","result":"pass"},
+ {"binary_id":"mln-rs-plugin-abi","path":"scratch::tests::scratch_buf_reuses_capacity_and_handles_nested_takes","result":"pass"},
+ {"binary_id":"mln-rs-plugin-abi","path":"tests::borrowed_wire_codecs_match_owned_wire_encoding","result":"pass"},
+ {"binary_id":"mln-rs-plugin-abi","path":"tests::c_header_opcodes_and_constants_match_rust_definitions","result":"pass"},
+ {"binary_id":"mln-rs-plugin-abi","path":"tests::evaluation_result_pod_round_trips","result":"pass"},
+ {"binary_id":"mln-rs-plugin-abi","path":"tests::ground_frames_pod_round_trip_and_validation","result":"pass"},
+ {"binary_id":"mln-rs-plugin-abi","path":"tests::guest_request_pods_and_bulk_slices_round_trip","result":"pass"},
+ {"binary_id":"mln-rs-plugin-abi","path":"tests::host_and_guest_opcodes_round_trip","result":"pass"},
+ {"binary_id":"mln-rs-plugin-abi","path":"tests::lend_parameters_pod_round_trips_all_backends","result":"pass"},
+ {"binary_id":"mln-rs-plugin-abi","path":"tests::minimal_handwritten_json_descriptors_deserialize_with_defaults","result":"pass"},
+ {"binary_id":"mln-rs-plugin-abi","path":"tests::wire_messages_round_trip","result":"pass"}
+]
+}

@@ -1,0 +1,24 @@
+# An empty struct as a type argument, `{}`, support's own destroys, a proc whose `^Arc` is not the first parameter, tests.
+-- support/arc.odin --
+package mln_support
+
+Arc :: struct {
+	drop: proc(h: ^Arc),
+}
+-- engine/a.odin --
+package mln_engine
+
+import "mln:support"
+
+f :: proc(set: ^map[string]struct{}) {
+	set["a"] = {}
+}
+
+g :: proc(n: int, h: ^support.Arc) {}
+-- engine/a_test.odin --
+#+test
+package mln_engine
+
+import "mln:support"
+
+drop :: proc(h: ^support.Arc) {}

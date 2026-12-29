@@ -1,0 +1,36 @@
+fvar: the fvar table is missing
+avar: the avar table is missing
+maxp num_glyphs 24
+HVAR version 1.0 store format 1 advance format0 count 15 lsb none rsb none min 0..20
+at  scalars 1 [0]
+  advance hash 9b3ba43edd8b70f0 [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+  lsb hash 9b3ba43edd8b70f0 [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+  rsb hash 9b3ba43edd8b70f0 [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+at  scalars 1 [0]
+  advance hash 9b3ba43edd8b70f0 [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+  lsb hash 9b3ba43edd8b70f0 [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+  rsb hash 9b3ba43edd8b70f0 [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+at  scalars 1 [0]
+  advance hash 9b3ba43edd8b70f0 [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+  lsb hash 9b3ba43edd8b70f0 [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+  rsb hash 9b3ba43edd8b70f0 [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+at  scalars 1 [0]
+  advance hash 9b3ba43edd8b70f0 [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+  lsb hash 9b3ba43edd8b70f0 [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+  rsb hash 9b3ba43edd8b70f0 [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+at  scalars 1 [0]
+  advance hash 9b3ba43edd8b70f0 [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+  lsb hash 9b3ba43edd8b70f0 [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+  rsb hash 9b3ba43edd8b70f0 [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+at  scalars 1 [0]
+  advance hash 9b3ba43edd8b70f0 [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+  lsb hash 9b3ba43edd8b70f0 [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+  rsb hash 9b3ba43edd8b70f0 [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]
+at 11469 scalars 1 [45876]
+  advance hash 92b73944f908aa92 [458760,504636,550512,596388,642264,688140,734016,779892,825768,871644,917520,963396,1009272,1055148,4587600,4587600,4587600,4587600,4587600,4587600,4587600,4587600,4587600,4587600,4587600,4587600]
+  lsb hash 578553b83d4c9cef [none,none,none,none,none,none,none,none,none,none,none,none,none,none,none,none,none,none,none,none,none,none,none,none,none,none]
+  rsb hash 578553b83d4c9cef [none,none,none,none,none,none,none,none,none,none,none,none,none,none,none,none,none,none,none,none,none,none,none,none,none,none]
+plain advance 0 lsb 0 rsb 0
+VVAR: the VVAR table is missing
+MVAR: the MVAR table is missing
+cvar: the cvar table is missing

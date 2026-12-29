@@ -1,0 +1,15 @@
+{
+"package": "mln-rs-debug-overlays",
+"binaries": [
+ {"binary_id":"mln-rs-debug-overlays","binary_name":"mln_debug_overlays","cargo_kind":"lib"},
+ {"binary_id":"mln-rs-debug-overlays::render_tests","binary_name":"render_tests","cargo_kind":"test"},
+ {"binary_id":"mln-rs-debug-overlays::tile_debug_color","binary_name":"tile_debug_color","cargo_kind":"test"}
+],
+"tests": [
+ {"binary_id":"mln-rs-debug-overlays","path":"font::tests::text_size_spans_the_glyphs_the_font_has","result":"pass"},
+ {"binary_id":"mln-rs-debug-overlays","path":"tile_boundaries::tests::label_names_the_tile_its_zoom_and_its_world_copy","result":"pass"},
+ {"binary_id":"mln-rs-debug-overlays::render_tests","path":"render_tests","result":"pass"},
+ {"binary_id":"mln-rs-debug-overlays::render_tests","path":"render_tests_through_the_codec","result":"skipped"},
+ {"binary_id":"mln-rs-debug-overlays::tile_debug_color","path":"tile_debug_color_hashes_canonical_tiles_and_enforces_placement_rules","result":"pass"}
+]
+}

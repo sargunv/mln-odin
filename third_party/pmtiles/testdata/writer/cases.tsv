@@ -1,0 +1,21 @@
+png-none-100	Png	-	None	0	1	100	0	1	0	0	0	901bd20578d29744	ok
+png-none-leaves	Png	-	None	0	2	7000	0	1	0	0	0	4cfb2af0e33ec2bd	ok
+png-none-dedup-unclustered	Png	-	None	0	3	3000	2	1	7	13	64	4563883d6d70b53e	ok
+png-none-sparse-leaves	Png	-	None	1	4	6000	1	1000	3	0	0	88c9e4385f5786f3	ok
+mvt-gzip-builder	Mvt	-	-	1	5	2000	1	3	20	17	150	8939d60a1152b67f	ok
+png-gzip-internal-leaves	Png	-	-	0	6	25000	0	1	3	0	0	c7a3db3d9df31159	ok
+mvt-tile-none-internal-none	Mvt	None	None	1	7	500	0	2	4	9	30	58b77301e8ad15d0	ok
+webp-tile-gzip-internal-none	Webp	Gzip	None	0	8	300	2	1	5	0	200	34d2a10d7602e53a	ok
+mlt-gzip-internal-unclustered	Mlt	-	Gzip	0	9	1000	2	5	9	11	40	13bf1f67ca10c98d	ok
+empty-none	Png	-	None	0	10	0	0	1	0	0	0	cbf29ce484222325	ok
+empty-gzip	Mvt	-	-	1	11	0	0	1	0	0	0	cbf29ce484222325	ok
+all-tiles-empty	Png	-	None	0	12	10	0	1	0	1	0	19d0c40456040764	ok
+one-run	Jpeg	-	None	0	13	1	0	1	1	0	9	f9c2ee1798e4e50d	ok
+unknown-tile-type	Unknown	-	None	0	14	40	1	1	2	5	3	86cac8e8897ff066	ok
+tile-unknown	Png	Unknown	-	0	15	3	0	1	0	0	0	fd1ac812cbcb7b8c	err	add_tile 0	Unsupported compression Unknown
+tile-brotli	Mvt	Brotli	None	0	16	3	0	1	0	0	0	216e420279b1062e	err	add_tile 0	Unsupported compression Brotli
+tile-brotli-all-empty	Mvt	Brotli	None	0	21	3	0	1	0	1	0	39410d03a00cc6e6	ok
+tile-zstd-after-empty	Mvt	Zstd	-	0	17	4	0	1	0	2	0	b303d06437ada085	err	add_tile 0	Unsupported compression Zstd
+internal-brotli	Png	-	Brotli	0	18	3	0	1	0	0	0	216e420279b1062e	err	create	Unsupported compression Brotli
+internal-zstd	Png	-	Zstd	1	19	3	0	1	0	0	0	02737af96ec1bc0d	err	create	Unsupported compression Zstd
+internal-unknown	Png	-	Unknown	0	20	3	0	1	0	0	0	02737af96ec1bc0d	err	create	Unsupported compression Unknown

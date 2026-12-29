@@ -1,0 +1,15 @@
+{
+"package": "mln-rs-style-codegen",
+"binaries": [
+ {"binary_id":"mln-rs-style-codegen","binary_name":"style_codegen","cargo_kind":"lib"},
+ {"binary_id":"mln-rs-style-codegen::bin/style-codegen","binary_name":"style-codegen","cargo_kind":"bin"},
+ {"binary_id":"mln-rs-style-codegen::generated_code_test","binary_name":"generated_code_test","cargo_kind":"test"}
+],
+"tests": [
+ {"binary_id":"mln-rs-style-codegen","path":"defaults::tests::floats_are_the_nearest_f32_to_the_decimal","result":"pass"},
+ {"binary_id":"mln-rs-style-codegen","path":"defaults::tests::padding_takes_one_or_four_values","result":"pass"},
+ {"binary_id":"mln-rs-style-codegen","path":"defaults::tests::transparent_colors_are_the_default","result":"pass"},
+ {"binary_id":"mln-rs-style-codegen::generated_code_test","path":"generated_code_is_up_to_date","result":"pass"},
+ {"binary_id":"mln-rs-style-codegen::generated_code_test","path":"the_generator_writes_each_layer_type_s_sets_and_the_table_test","result":"pass"}
+]
+}

@@ -1,0 +1,35 @@
+# Library code never prints or uses core:log.
+want engine/a.odin:6 stderr
+want engine/a.odin:10 stderr
+want engine/a.odin:11 stderr
+want engine/a.odin:12 stderr
+want engine/a.odin:13 stderr
+want engine/a.odin:14 stderr
+want engine/a.odin:15 stderr
+want tools/render/lib.odin:6 stderr
+-- engine/a.odin --
+package mln_engine
+
+import "base:runtime"
+import "core:c/libc"
+import "core:fmt"
+import "core:log"
+import "core:os"
+
+f :: proc(x: int) {
+	fmt.println(x)
+	fmt.eprintf("%d", x)
+	fmt.fprintln(os.stderr, x)
+	os.write_string(os.stdout, "x")
+	runtime.print_string("x")
+	libc.printf("x")
+	log.info("x")
+}
+-- tools/render/lib.odin --
+package mln_tools_render
+
+import "core:fmt"
+
+report :: proc(line: string) {
+	fmt.println(line)
+}

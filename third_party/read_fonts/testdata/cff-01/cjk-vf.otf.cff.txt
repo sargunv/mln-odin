@@ -1,0 +1,435 @@
+font cjk-vf.otf member 0 CFF2 len=559
+header m0 major=2 minor=0 header_size=5 top_dict_length=11 padding= top_dict=11 trailing=543 min=559
+index m0-global_subrs count=0 off_size=0 offsets=0 data=538 size=4 min=543
+  common Format2 count=0 subr_bias=107 size=4 off_size=0
+  offsets - -
+  object 0 -
+vstore m0 offset=20 ok
+scalars m0 index=0 coords=0
+  regions=1 00000000
+scalars m0 index=0 coords=-16384
+  regions=1 00000000
+scalars m0 index=0 coords=16384
+  regions=1 00010000
+scalars m0 index=0 coords=8192
+  regions=1 00008000
+scalars m0 index=0 coords=-8192
+  regions=1 00000000
+scalars m0 index=0 coords=-12288
+  regions=1 00000000
+scalars m0 index=0 coords=4096
+  regions=1 00004000
+scalars m0 index=0 coords=-5000
+  regions=1 00000000
+scalars m0 index=0 coords=12345
+  regions=1 0000c0e4
+scalars m0 index=1 coords=0
+  err Malformed
+scalars m0 index=1 coords=-16384
+  err Malformed
+scalars m0 index=1 coords=16384
+  err Malformed
+scalars m0 index=1 coords=8192
+  err Malformed
+scalars m0 index=1 coords=-8192
+  err Malformed
+scalars m0 index=1 coords=-12288
+  err Malformed
+scalars m0 index=1 coords=4096
+  err Malformed
+scalars m0 index=1 coords=-5000
+  err Malformed
+scalars m0 index=1 coords=12345
+  err Malformed
+dict m0-cff2-top bf0c25f84e0c24c5119f18
+  token Operand(I32(52))
+  token Operator(FdSelectOffset)
+  token Operand(I32(442))
+  token Operator(FdArrayOffset)
+  token Operand(I32(58))
+  token Operator(CharstringsOffset)
+  token Operand(I32(20))
+  token Operator(VariationStoreOffset)
+  entry FdSelectOffset 52
+  entry FdArrayOffset 442
+  entry CharstringsOffset 58
+  entry VariationStoreOffset 20
+index m0-cff2-charstrings count=5 off_size=2 offsets=12 data=484 size=384 min=501
+  common Format2 count=5 subr_bias=107 size=384 off_size=2
+  offsets 0 0 96 171 272 367 -
+  object 0 
+  object 1 96788c1016b0f7258c1006f72df847aae3a5d5a6e64f4c7f7d8598827e9310198f06a630a441aa33849a857c8099911008f72bfc47b351caf7288e108bfb98f96aa89e8d10056afb498c1006fb27fc68d4218d1015f7d8abfbd8aff5678e1006
+  object 2 f4f91b75b08d1015fc50a8f833f96bfc2ea8f84b3af7096afb50acf710dc921007fd94fbee909b8d10156ef98ba8fb064af7068e1007fc23f8a66b6e8d1015fe17a9fa1758f710be8e1007
+  object 3 f7445a8c1016b0f72e8c1006f4f796f7ec5233398e108bf4fb96b253e3f7338e108bfbbcf96aada18d100565fb548c1006fb22fc4af737898d1015c8f72cade1abd5abe461337f80869a81819310198f06ad32a943ae33c7fb2c809789787e9862e3931018
+  object 4 ad698c1016aff71a8c1006f706f846a2e3a0d59fe5474f7e7d82997f7f9310198f069f31a041a23381977f7d7f99911008f704fc46b14bc7f71a8e108bfb55f96acea18d10055dfb5e8c100624fc6ae3218d1015f78eadfb8ea3f3738e1006
+  object 5 -
+index m0-cff2-fdarray count=5 off_size=1 offsets=6 data=106 size=31 min=117
+  common Format2 count=5 subr_bias=107 size=31 off_size=1
+  offsets 0 4 8 12 16 20 -
+  object 0 9bf86d12
+  object 1 9ef87d12
+  object 2 9bf89012
+  object 3 9ef8a012
+  object 4 9bf8b312
+  object 5 -
+dict m0-cff2-fd0 9bf86d12
+  token Operand(I32(16))
+  token Operand(I32(473))
+  token Operator(PrivateDictRange)
+  entry PrivateDictRange 473..489
+dict m0-cff2-fd0-private fb8e8b1c05468b06ae0aa70ba79d0c0d
+  token Operand(I32(-250))
+  token Operand(I32(0))
+  token Operand(I32(1350))
+  token Operand(I32(0))
+  token Operator(BlueValues)
+  token Operand(I32(35))
+  token Operator(StdHw)
+  token Operand(I32(28))
+  token Operator(StdVw)
+  token Operand(I32(28))
+  token Operand(I32(18))
+  token Operator(StemSnapV)
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  blend coords=0 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  blend coords=-16384 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  blend coords=16384 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  blend coords=8192 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  blend coords=-8192 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  blend coords=-12288 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  blend coords=4096 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  blend coords=-5000 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  blend coords=12345 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+dict m0-cff2-fd1 9ef87d12
+  token Operand(I32(19))
+  token Operand(I32(489))
+  token Operator(PrivateDictRange)
+  entry PrivateDictRange 489..508
+dict m0-cff2-fd1-private fb8e8b1c05468b06ae0aa70ba79d0c0d8c0c11
+  token Operand(I32(-250))
+  token Operand(I32(0))
+  token Operand(I32(1350))
+  token Operand(I32(0))
+  token Operator(BlueValues)
+  token Operand(I32(35))
+  token Operator(StdHw)
+  token Operand(I32(28))
+  token Operator(StdVw)
+  token Operand(I32(28))
+  token Operand(I32(18))
+  token Operator(StemSnapV)
+  token Operand(I32(1))
+  token Operator(LanguageGroup)
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  entry LanguageGroup 1
+  blend coords=0 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  entry LanguageGroup 1
+  blend coords=-16384 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  entry LanguageGroup 1
+  blend coords=16384 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  entry LanguageGroup 1
+  blend coords=8192 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  entry LanguageGroup 1
+  blend coords=-8192 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  entry LanguageGroup 1
+  blend coords=-12288 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  entry LanguageGroup 1
+  blend coords=4096 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  entry LanguageGroup 1
+  blend coords=-5000 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  entry LanguageGroup 1
+  blend coords=12345 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  entry LanguageGroup 1
+dict m0-cff2-fd2 9bf89012
+  token Operand(I32(16))
+  token Operand(I32(508))
+  token Operator(PrivateDictRange)
+  entry PrivateDictRange 508..524
+dict m0-cff2-fd2-private fb8e8b1c05468b06ae0aa70ba79d0c0d
+  token Operand(I32(-250))
+  token Operand(I32(0))
+  token Operand(I32(1350))
+  token Operand(I32(0))
+  token Operator(BlueValues)
+  token Operand(I32(35))
+  token Operator(StdHw)
+  token Operand(I32(28))
+  token Operator(StdVw)
+  token Operand(I32(28))
+  token Operand(I32(18))
+  token Operator(StemSnapV)
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  blend coords=0 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  blend coords=-16384 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  blend coords=16384 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  blend coords=8192 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  blend coords=-8192 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  blend coords=-12288 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  blend coords=4096 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  blend coords=-5000 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  blend coords=12345 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+dict m0-cff2-fd3 9ef8a012
+  token Operand(I32(19))
+  token Operand(I32(524))
+  token Operator(PrivateDictRange)
+  entry PrivateDictRange 524..543
+dict m0-cff2-fd3-private fb8e8b1c05468b06ae0aa70ba79d0c0d8c0c11
+  token Operand(I32(-250))
+  token Operand(I32(0))
+  token Operand(I32(1350))
+  token Operand(I32(0))
+  token Operator(BlueValues)
+  token Operand(I32(35))
+  token Operator(StdHw)
+  token Operand(I32(28))
+  token Operator(StdVw)
+  token Operand(I32(28))
+  token Operand(I32(18))
+  token Operator(StemSnapV)
+  token Operand(I32(1))
+  token Operator(LanguageGroup)
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  entry LanguageGroup 1
+  blend coords=0 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  entry LanguageGroup 1
+  blend coords=-16384 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  entry LanguageGroup 1
+  blend coords=16384 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  entry LanguageGroup 1
+  blend coords=8192 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  entry LanguageGroup 1
+  blend coords=-8192 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  entry LanguageGroup 1
+  blend coords=-12288 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  entry LanguageGroup 1
+  blend coords=4096 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  entry LanguageGroup 1
+  blend coords=-5000 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  entry LanguageGroup 1
+  blend coords=12345 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  entry LanguageGroup 1
+dict m0-cff2-fd4 9bf8b312
+  token Operand(I32(16))
+  token Operand(I32(543))
+  token Operator(PrivateDictRange)
+  entry PrivateDictRange 543..559
+dict m0-cff2-fd4-private fb8e8b1c05468b06ae0aa70ba79d0c0d
+  token Operand(I32(-250))
+  token Operand(I32(0))
+  token Operand(I32(1350))
+  token Operand(I32(0))
+  token Operator(BlueValues)
+  token Operand(I32(35))
+  token Operator(StdHw)
+  token Operand(I32(28))
+  token Operator(StdVw)
+  token Operand(I32(28))
+  token Operand(I32(18))
+  token Operator(StemSnapV)
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  blend coords=0 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  blend coords=-16384 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  blend coords=16384 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  blend coords=8192 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  blend coords=-8192 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  blend coords=-12288 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  blend coords=4096 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  blend coords=-5000 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  blend coords=12345 axes=1
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+fdselect m0-cff2 offset=52
+  fdselect format=0 min=507 fds=0104030002000000050200010001006100ac0111017096788c1016b0f7258c1006f72df847aae3a5d5a6e64f4c7f7d8598827e9310198f06a630a441aa33849a857c8099911008f72bfc47b351caf7288e108bfb98f96aa89e8d10056afb498c1006fb27fc68d4218d1015f7d8abfbd8aff5678e1006f4f91b75b08d1015fc50a8f833f96bfc2ea8f84b3af7096afb50acf710dc921007fd94fbee909b8d10156ef98ba8fb064af7068e1007fc23f8a66b6e8d1015fe17a9fa1758f710be8e1007f7445a8c1016b0f72e8c1006f4f796f7ec5233398e108bf4fb96b253e3f7338e108bfbbcf96aada18d100565fb548c1006fb22fc4af737898d1015c8f72cade1abd5abe461337f80869a81819310198f06ad32a943ae33c7fb2c809789787e9862e3931018ad698c1016aff71a8c1006f706f846a2e3a0d59fe5474f7e7d82997f7f9310198f069f31a041a23381977f7d7f99911008f704fc46b14bc7f71a8e108bfb55f96acea18d10055dfb5e8c100624fc6ae3218d1015f78eadfb8ea3f3738e100600000005010105090d11159bf86d129ef87d129bf890129ef8a0129bf8b312fb8e8b1c05468b06ae0aa70ba79d0c0dfb8e8b1c05468b06ae0aa70ba79d0c0d8c0c11fb8e8b1c05468b06ae0aa70ba79d0c0dfb8e8b1c05468b06ae0aa70ba79d0c0d8c0c11fb8e8b1c05468b06ae0aa70ba79d0c0d

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+#MISE description="Run the render suite on this tree's runner (macos-metal manifest)"
+#MISE depends=["deps:style-spec"]
+#USAGE arg "[args]..." var=#true help="Arguments to the runner, such as `--output <dir> --filter /line-dasharray/ --jobs 0`"
+# `--output <dir>` is required. Paths are relative to upstream/tools/render-test.
+# Needs a Metal device.
+set -euo pipefail
+eval "set -- ${usage_args:-}"
+exec sh build.sh render-test "$@"

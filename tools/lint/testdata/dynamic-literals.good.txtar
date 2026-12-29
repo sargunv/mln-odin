@@ -1,0 +1,19 @@
+# Test files whose Rust fixtures are literals, and tools, may.
+-- engine/a_test.odin --
+#+test
+#+private file
+#+feature dynamic-literals
+package mln_engine
+
+helper :: proc() {
+	m := map[string]int{"a" = 1}
+	delete(m)
+}
+-- tools/gen/main.odin --
+#+feature dynamic-literals
+package mln_tools_gen
+
+main :: proc() {
+	xs := [dynamic]int{1, 2}
+	delete(xs)
+}

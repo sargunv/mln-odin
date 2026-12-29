@@ -1,0 +1,45 @@
+face 0
+maxp num_glyphs None
+OS/2 missing
+name missing
+post len 32
+post version 70de0005 italic_angle 815408544 underline_position -4010 underline_thickness -3728 is_fixed_pitch 2954018112
+post mem 1892583696 814372320 4031127984 2952981888 num_glyphs None glyph_name_index None
+post ranges 0..4 4..8 8..10 10..12 12..16 16..20 20..24 24..28 28..32 32..32 32..32 32..32
+post min_byte_range 0..32 min_table_bytes 32
+post @0 error An offset was out of bounds
+post @1 error An offset was out of bounds
+post @2 error An offset was out of bounds
+post @3 error An offset was out of bounds
+post @4 error An offset was out of bounds
+post @5 error An offset was out of bounds
+post @6 error An offset was out of bounds
+post @7 error An offset was out of bounds
+post @8 error An offset was out of bounds
+post @9 error An offset was out of bounds
+post @10 error An offset was out of bounds
+post @11 error An offset was out of bounds
+post @12 error An offset was out of bounds
+post @13 error An offset was out of bounds
+post @14 error An offset was out of bounds
+post @15 error An offset was out of bounds
+post @16 error An offset was out of bounds
+post @17 error An offset was out of bounds
+post @18 error An offset was out of bounds
+post @19 error An offset was out of bounds
+post @20 error An offset was out of bounds
+post @21 error An offset was out of bounds
+post @22 error An offset was out of bounds
+post @23 error An offset was out of bounds
+post @24 error An offset was out of bounds
+post @25 error An offset was out of bounds
+post @26 error An offset was out of bounds
+post @27 error An offset was out of bounds
+post @28 error An offset was out of bounds
+post @29 error An offset was out of bounds
+post @30 error An offset was out of bounds
+post @31 error An offset was out of bounds
+post @32 num_glyphs None glyph_name_index None string_data 32..32 min 0..32
+hdmx missing
+gasp missing
+VORG missing

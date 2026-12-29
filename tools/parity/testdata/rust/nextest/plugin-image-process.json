@@ -1,0 +1,33 @@
+{
+"package": "mln-rs-image-process",
+"binaries": [
+ {"binary_id":"mln-rs-image-process","binary_name":"mln_image_process","cargo_kind":"lib"},
+ {"binary_id":"mln-rs-image-process::animated_noise","binary_name":"animated_noise","cargo_kind":"test"},
+ {"binary_id":"mln-rs-image-process::render_tests","binary_name":"render_tests","cargo_kind":"test"},
+ {"binary_id":"mln-rs-image-process::target_scale","binary_name":"target_scale","cargo_kind":"test"},
+ {"binary_id":"mln-rs-image-process::without_the_crate","binary_name":"without_the_crate","cargo_kind":"test"}
+],
+"tests": [
+ {"binary_id":"mln-rs-image-process","path":"members::tests::a_style_writes_back_the_members_it_parsed","result":"pass"},
+ {"binary_id":"mln-rs-image-process","path":"members::tests::all_seventeen_operations_parse_with_defaults_and_expressions","result":"pass"},
+ {"binary_id":"mln-rs-image-process","path":"members::tests::registering_the_plugin_does_not_enable_shared_targets","result":"pass"},
+ {"binary_id":"mln-rs-image-process","path":"members::tests::the_operations_refuse_unknown_operations_members_and_values","result":"pass"},
+ {"binary_id":"mln-rs-image-process","path":"members::tests::the_target_names_refuse_what_isnt_a_name","result":"pass"},
+ {"binary_id":"mln-rs-image-process","path":"plan::tests::a_blur_runs_both_axes_at_logical_size_and_composites_pointwise_ops_at_dest_size","result":"pass"},
+ {"binary_id":"mln-rs-image-process","path":"plan::tests::a_blur_too_narrow_to_reach_a_neighbor_takes_no_taps","result":"pass"},
+ {"binary_id":"mln-rs-image-process","path":"plan::tests::a_scaled_source_blurs_at_source_scale_and_fuses_when_dest_matches","result":"pass"},
+ {"binary_id":"mln-rs-image-process","path":"plan::tests::a_second_target_or_second_ramp_starts_a_new_pass","result":"pass"},
+ {"binary_id":"mln-rs-image-process","path":"plan::tests::a_wide_blur_runs_on_its_input_halved_without_upsampling_blur_y","result":"pass"},
+ {"binary_id":"mln-rs-image-process","path":"plan::tests::a_wide_sharpen_restores_against_its_pre_blur_input_and_fuses_trailing_pointwise","result":"pass"},
+ {"binary_id":"mln-rs-image-process","path":"plan::tests::dilate_erode_convolve_and_offset_encode_cleanly","result":"pass"},
+ {"binary_id":"mln-rs-image-process","path":"plan::tests::narrow_high_pass_runs_blur_at_logical_and_restores_against_source","result":"pass"},
+ {"binary_id":"mln-rs-image-process","path":"plan::tests::no_operations_copy_the_source","result":"pass"},
+ {"binary_id":"mln-rs-image-process","path":"plan::tests::pointwise_operations_draw_in_one_pass_at_the_frames_size","result":"pass"},
+ {"binary_id":"mln-rs-image-process","path":"plan::tests::unproject_plane_round_trips_a_tilted_turned_projection","result":"pass"},
+ {"binary_id":"mln-rs-image-process::animated_noise","path":"animated_noise_advances_deterministically_with_a_held_clock","result":"pass"},
+ {"binary_id":"mln-rs-image-process::render_tests","path":"render_tests","result":"pass"},
+ {"binary_id":"mln-rs-image-process::target_scale","path":"target_max_scale_above_pixel_ratio_does_not_supersample_at_1x","result":"pass"},
+ {"binary_id":"mln-rs-image-process::target_scale","path":"target_max_scales_preserve_physical_blur_size_and_chained_destination_coverage_at_2x","result":"pass"},
+ {"binary_id":"mln-rs-image-process::without_the_crate","path":"a_registry_without_the_crate_leaves_out_its_layers_and_draws_routed_layers_on_the_map","result":"pass"}
+]
+}

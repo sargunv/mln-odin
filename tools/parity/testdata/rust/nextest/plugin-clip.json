@@ -1,0 +1,28 @@
+{
+"package": "mln-rs-clip",
+"binaries": [
+ {"binary_id":"mln-rs-clip","binary_name":"mln_clip","cargo_kind":"lib"},
+ {"binary_id":"mln-rs-clip::clip","binary_name":"clip","cargo_kind":"test"}
+],
+"tests": [
+ {"binary_id":"mln-rs-clip","path":"geometry::tests::clip_lines_splits_segment_crossing_clip_box","result":"pass"},
+ {"binary_id":"mln-rs-clip","path":"geometry::tests::clip_points_respects_holes_and_modes","result":"pass"},
+ {"binary_id":"mln-rs-clip","path":"geometry::tests::exclude_drops_completely_covered_polygon","result":"pass"},
+ {"binary_id":"mln-rs-clip","path":"geometry::tests::exclude_leaves_disjoint_polygon_unchanged","result":"pass"},
+ {"binary_id":"mln-rs-clip","path":"geometry::tests::exclude_partially_cuts_polygon_with_exact_remaining_area","result":"pass"},
+ {"binary_id":"mln-rs-clip","path":"geometry::tests::exclude_punches_hole_when_clip_is_strictly_inside_polygon","result":"pass"},
+ {"binary_id":"mln-rs-clip","path":"geometry::tests::exclude_removes_covered_building_and_preserves_neighbors_in_multipolygon","result":"pass"},
+ {"binary_id":"mln-rs-clip","path":"geometry::tests::exclude_with_overlapping_clip_polygons_unions_them","result":"pass"},
+ {"binary_id":"mln-rs-clip","path":"geometry::tests::include_keeps_only_intersection_and_drops_outside","result":"pass"},
+ {"binary_id":"mln-rs-clip::clip","path":"clip_layer_visibility_and_filter_control_clipping","result":"pass"},
+ {"binary_id":"mln-rs-clip::clip","path":"clip_layer_zoom_range_gates_clipping","result":"pass"},
+ {"binary_id":"mln-rs-clip::clip","path":"clips_lines_points_and_same_source_layers","result":"pass"},
+ {"binary_id":"mln-rs-clip::clip","path":"dynamic_geojson_clip_source_updates_trigger_relayout","result":"pass"},
+ {"binary_id":"mln-rs-clip::clip","path":"exclude_clips_merged_multipolygon_buildings_and_updates_queries","result":"pass"},
+ {"binary_id":"mln-rs-clip::clip","path":"gabled_building_crossing_tile_seam_does_not_draw_back_into_cut","result":"pass"},
+ {"binary_id":"mln-rs-clip::clip","path":"include_mode_keeps_only_geometry_inside_clip_shape_and_drops_on_empty_clip","result":"pass"},
+ {"binary_id":"mln-rs-clip::clip","path":"invalid_clip_members_fail_gracefully_without_panicking","result":"pass"},
+ {"binary_id":"mln-rs-clip::clip","path":"overscaled_clip_source_clamps_and_cuts_at_high_zoom","result":"pass"},
+ {"binary_id":"mln-rs-clip::clip","path":"sibling_layer_on_same_source_stays_unclipped_and_multiple_clips_chain","result":"pass"}
+]
+}

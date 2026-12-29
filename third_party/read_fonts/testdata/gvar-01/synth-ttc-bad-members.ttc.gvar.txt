@@ -1,0 +1,4 @@
+outline: the glyf table is missing
+table selected: the gvar table is missing
+table gvar: the gvar table is missing
+table GVAR: the GVAR table is missing

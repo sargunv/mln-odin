@@ -1,0 +1,255 @@
+package mln_builtins
+
+import mln_gfx "mln:gfx"
+
+// The define of the line programs' variants that color along a gradient.
+@(private = "file")
+LINE_GRADIENT_DEFINE :: "LINE_GRADIENT"
+
+// The defines of the line programs that support `line-gradient`.
+@(private = "file", rodata)
+line_gradient_defines := [?]string{"TILE_CLIP", LINE_GRADIENT_DEFINE}
+
+// The define of the line programs' variants that clip to their tile.
+//
+// `port__layers__line__programs__const_asserts` checks it, and the one below,
+// against the programs.
+@(private)
+LINE_PROGRAMS_TILE_CLIP :: mln_gfx.Define("TILE_CLIP")
+
+// The define of the line programs' variants that color along a gradient.
+@(private)
+LINE_GRADIENT :: mln_gfx.Define(LINE_GRADIENT_DEFINE)
+
+// The tile's color ramp texture, read under `LINE_GRADIENT`.
+@(private = "file")
+LINE_COLOR_RAMP :: mln_gfx.Program_Texture {
+	name     = "color_ramp",
+	read     = .Filtered,
+	stages   = .Fragment,
+	variants = LINE_GRADIENT_DEFINE,
+}
+
+// A line program's buffer of draws, of `block`s: the draws of a layer's line
+// programs write one buffer of draws and one of tiles.
+@(private = "file", require_results)
+line_drawable :: proc "contextless" (block: ^mln_gfx.Block) -> mln_gfx.Program_Buffer {
+	return mln_gfx.program_buffer_union_storage(block, Line_Drawable_Union_UBO, "drawableVector", .Vertex)
+}
+
+// A line program's buffer of tiles, of `block`s.
+@(private = "file", require_results)
+line_tile_props :: proc "contextless" (block: ^mln_gfx.Block) -> mln_gfx.Program_Buffer {
+	return mln_gfx.program_buffer_union_storage(block, Line_Tile_Props_Union_UBO, "tilePropsVector", .Fragment)
+}
+
+// Not written after start.
+@(private = "file")
+line_props := mln_gfx.program_buffer_uniform(&line_evaluated_props_ubo_block, "props", 0, .Both)
+
+// A vertex's position, doubled, with its round and up flags in the low
+// bits.
+@(private = "file")
+LINE_POS_NORMAL :: mln_gfx.Attribute {
+	name     = "pos_normal",
+	format   = .Short2,
+	variants = mln_gfx.Variants_All{},
+}
+
+// A vertex's extrusion and distance along the line.
+@(private = "file")
+LINE_DATA :: mln_gfx.Attribute {
+	name     = "data",
+	format   = .U_Byte4,
+	variants = mln_gfx.Variants_All{},
+}
+
+// The direction `line-offset` moves a vertex in.
+@(private = "file")
+LINE_OFFSET_NORMAL :: mln_gfx.Attribute {
+	name     = "offset_normal",
+	format   = .Byte2,
+	variants = mln_gfx.Variants_All{},
+}
+
+// A vertex's progress along its clipped line, and the row of the tile's
+// color ramp that covers the clipped line.
+@(private = "file")
+LINE_PROGRESS :: mln_gfx.Attribute {
+	name     = "progress",
+	format   = .Float2,
+	variants = LINE_GRADIENT_DEFINE,
+}
+
+@(private = "file")
+LINE_COLOR :: mln_gfx.Attribute {
+	name     = "color",
+	format   = .Float4,
+	variants = mln_gfx.Variants_All{},
+}
+
+@(private = "file")
+LINE_BLUR :: mln_gfx.Attribute {
+	name     = "blur",
+	format   = .Float2,
+	variants = mln_gfx.Variants_All{},
+}
+
+@(private = "file")
+LINE_OPACITY :: mln_gfx.Attribute {
+	name     = "opacity",
+	format   = .Float2,
+	variants = mln_gfx.Variants_All{},
+}
+
+@(private = "file")
+LINE_GAP_WIDTH :: mln_gfx.Attribute {
+	name     = "gapwidth",
+	format   = .Float2,
+	variants = mln_gfx.Variants_All{},
+}
+
+@(private = "file")
+LINE_OFFSET :: mln_gfx.Attribute {
+	name     = "offset",
+	format   = .Float2,
+	variants = mln_gfx.Variants_All{},
+}
+
+@(private = "file")
+LINE_WIDTH :: mln_gfx.Attribute {
+	name     = "width",
+	format   = .Float2,
+	variants = mln_gfx.Variants_All{},
+}
+
+@(private = "file")
+LINE_FLOOR_WIDTH :: mln_gfx.Attribute {
+	name     = "floorwidth",
+	format   = .Float2,
+	variants = mln_gfx.Variants_All{},
+}
+
+@(private = "file")
+LINE_PATTERN_FROM :: mln_gfx.Attribute {
+	name     = "pattern_from",
+	format   = .U_Short4,
+	variants = mln_gfx.Variants_All{},
+}
+
+@(private = "file")
+LINE_PATTERN_TO :: mln_gfx.Attribute {
+	name     = "pattern_to",
+	format   = .U_Short4,
+	variants = mln_gfx.Variants_All{},
+}
+
+// Where a feature's dash pattern is in its tile's atlas.
+@(private = "file")
+LINE_DASHARRAY :: mln_gfx.Attribute {
+	name     = "dasharray",
+	format   = .Float4,
+	variants = mln_gfx.Variants_All{},
+}
+
+// Not written after start.
+programs_line := mln_gfx.Program {
+	name             = "LineShader",
+	buffers          = []mln_gfx.Program_Buffer{line_drawable(&line_drawable_ubo_block), line_props},
+	paint_params     = mln_gfx.Stages.Both,
+	projection       = .Per_Draw,
+	clip_layer_depth = true,
+	attributes       = []mln_gfx.Attribute {
+		LINE_POS_NORMAL,
+		LINE_DATA,
+		LINE_OFFSET_NORMAL,
+		LINE_COLOR,
+		LINE_PROGRESS,
+		LINE_BLUR,
+		LINE_OPACITY,
+		LINE_GAP_WIDTH,
+		LINE_OFFSET,
+		LINE_WIDTH,
+	},
+	textures         = []mln_gfx.Program_Texture{LINE_COLOR_RAMP},
+	properties       = []mln_gfx.Property{"color", "blur", "opacity", "gapwidth", "offset", "width"},
+	defines          = line_gradient_defines[:],
+	sources          = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_line),
+}
+
+// Not written after start.
+programs_line_pattern := mln_gfx.Program {
+	name             = "LinePatternShader",
+	buffers          = []mln_gfx.Program_Buffer {
+		line_drawable(&line_pattern_drawable_ubo_block),
+		line_tile_props(&line_pattern_tile_props_ubo_block),
+		line_props,
+	},
+	paint_params     = mln_gfx.Stages.Both,
+	projection       = .Per_Draw,
+	clip_layer_depth = true,
+	attributes       = []mln_gfx.Attribute {
+		LINE_POS_NORMAL,
+		LINE_DATA,
+		LINE_OFFSET_NORMAL,
+		LINE_BLUR,
+		LINE_OPACITY,
+		LINE_GAP_WIDTH,
+		LINE_OFFSET,
+		LINE_WIDTH,
+		LINE_PATTERN_FROM,
+		LINE_PATTERN_TO,
+	},
+	textures         = []mln_gfx.Program_Texture{IMAGE},
+	properties       = []mln_gfx.Property {
+		"blur",
+		"opacity",
+		"gapwidth",
+		"offset",
+		"width",
+		"pattern_from",
+		"pattern_to",
+	},
+	defines          = tile_clip_defines[:],
+	sources          = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_line_pattern),
+}
+
+// Not written after start.
+programs_line_sdf := mln_gfx.Program {
+	name             = "LineSDFShader",
+	buffers          = []mln_gfx.Program_Buffer {
+		line_drawable(&line_sdf_drawable_ubo_block),
+		line_tile_props(&line_sdf_tile_props_ubo_block),
+		line_props,
+	},
+	paint_params     = mln_gfx.Stages.Both,
+	projection       = .Per_Draw,
+	clip_layer_depth = true,
+	attributes       = []mln_gfx.Attribute {
+		LINE_POS_NORMAL,
+		LINE_DATA,
+		LINE_OFFSET_NORMAL,
+		LINE_COLOR,
+		LINE_PROGRESS,
+		LINE_BLUR,
+		LINE_OPACITY,
+		LINE_GAP_WIDTH,
+		LINE_OFFSET,
+		LINE_WIDTH,
+		LINE_FLOOR_WIDTH,
+		LINE_DASHARRAY,
+	},
+	textures         = []mln_gfx.Program_Texture{IMAGE, LINE_COLOR_RAMP},
+	properties       = []mln_gfx.Property {
+		"color",
+		"blur",
+		"opacity",
+		"gapwidth",
+		"offset",
+		"width",
+		"floorwidth",
+		"dasharray",
+	},
+	defines          = line_gradient_defines[:],
+	sources          = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_line_sdf),
+}

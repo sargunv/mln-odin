@@ -1,0 +1,33 @@
+# `_darwin` files, `#+build darwin` tests and sys/darwin import Darwin packages.
+-- engine/locale_darwin.odin --
+package mln_engine
+
+import NS "core:sys/darwin/Foundation"
+
+locale :: proc() -> ^NS.String {
+	return nil
+}
+-- engine/locale_stub.odin --
+#+build !darwin
+package mln_engine
+
+locale :: proc() -> rawptr {
+	return nil
+}
+-- engine/locale_darwin_test.odin --
+#+build darwin
+#+test
+#+private file
+package mln_engine
+
+import MTL "vendor:darwin/Metal"
+
+helper :: proc() -> ^MTL.Device {
+	return nil
+}
+-- sys/darwin/objc.odin --
+package mln_sys_darwin
+
+import "core:sys/darwin"
+
+KERN_SUCCESS :: darwin.KERN_SUCCESS

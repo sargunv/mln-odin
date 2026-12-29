@@ -1,0 +1,60 @@
+file len=6976 fnv=d48ac18ed626b7a2
+face 0 glyphs=3
+order default source=Glyf underlying=Glyf empty=false len=3 cff_font=false
+  iter count=3 fnv=ac4ebda815cd14f3
+order base source=Glyf underlying=Glyf empty=false len=3 cff_font=false
+  iter count=3 fnv=ac4ebda815cd14f3
+order bitmaps source=none underlying=none empty=true len=0 cff_font=false
+  iter count=0 fnv=cbf29ce484222325
+order cff-first source=Glyf underlying=Glyf empty=false len=3 cff_font=false
+  iter count=3 fnv=ac4ebda815cd14f3
+order varc-only source=none underlying=none empty=true len=0 cff_font=false
+  iter count=0 fnv=cbf29ce484222325
+order type1-only source=none underlying=none empty=true len=0 cff_font=false
+  iter count=0 fnv=cbf29ce484222325
+glyphs default
+g0 glyph=0 source=Glyf memory=40 unscaled_memory=40 glyf id=0 points=4 contours=0 variations=false upem=1000
+  draw ppem=none backward ok h_advance=0x44160000 x_bearing=0xc2bc0000 has_overlaps=false dropout_control=Simple commands=0 fnv=cbf29ce484222325
+  draw ppem=none forward ok h_advance=0x44160000 x_bearing=0xc2bc0000 has_overlaps=false dropout_control=Simple commands=0 fnv=cbf29ce484222325
+  draw ppem=0x41800000 backward ok h_advance=0x41198000 x_bearing=0xbfc00000 has_overlaps=false dropout_control=Simple commands=0 fnv=cbf29ce484222325
+  draw ppem=0x41800000 forward ok h_advance=0x41198000 x_bearing=0xbfc00000 has_overlaps=false dropout_control=Simple commands=0 fnv=cbf29ce484222325
+  draw ppem=0x4155eb85 backward ok h_advance=0x41004000 x_bearing=0xbfa00000 has_overlaps=false dropout_control=Simple commands=0 fnv=cbf29ce484222325
+  draw ppem=0x4155eb85 forward ok h_advance=0x41004000 x_bearing=0xbfa00000 has_overlaps=false dropout_control=Simple commands=0 fnv=cbf29ce484222325
+  draw buffer=40 ok h_advance=0x41400000 x_bearing=0xbff00000 has_overlaps=false dropout_control=Simple commands=0 fnv=cbf29ce484222325
+  draw buffer=20 error the supplied memory was too small commands=0 fnv=cbf29ce484222325
+  draw buffer=0 error the supplied memory was too small commands=0 fnv=cbf29ce484222325
+  unscaled ok h_advance=0x44160000 x_bearing=0xc2bc0000 has_overlaps=false dropout_control=Simple commands=0 fnv=cbf29ce484222325
+  unscaled buffer=40 ok h_advance=0x44160000 x_bearing=0xc2bc0000 has_overlaps=false dropout_control=Simple commands=0 fnv=cbf29ce484222325
+  unscaled buffer=20 error the supplied memory was too small commands=0 fnv=cbf29ce484222325
+  extents x_bearing=0x00000000 y_bearing=0x00000000 width=0x00000000 height=0x00000000
+g1 glyph=1 source=Glyf memory=824 unscaled_memory=440 glyf id=1 points=48 contours=2 variations=false upem=1000
+  draw ppem=none backward ok h_advance=0x4415c000 x_bearing=0x00000000 has_overlaps=false dropout_control=Simple commands=36 fnv=523952ecfad6d911 M0x42640000,0x43a10000 Q0x42640000,0x43f90000,0x42dc0000,0x44152000 Q0x43230000,0x442dc000,0x438c8000,0x44340000 Q0x43ad0000,0x44378000,0x43cc0000,0x443a4000 Q0x43eb0000,0x443d0000,0x44030000,0x443f4000 L0x4406c000,0x442c0000 Q0x43fc0000,0x442ac000,0x43e60000,0x4428e000 Q0x43d00000,0x44270000,0x43ba8000,0x44252000 Q0x43a50000,0x44234000,0x43958000,0x44218000 Q0x436a0000,0x441e0000,0x43440000,0x4410a000 Q0x431e0000,0x44034000,0x43190000,0x43ce0000 L0x431f0000,0x43ce0000 Q0x432d0000,0x43d78000,0x43458000,0x43e18000 Q0x435e0000,0x43eb8000,0x43804000,0x43f28000 Q0x43918000,0x43f98000,0x43a78000,0x43f98000 Q0x43db8000,0x43f98000,0x43f60000,0x43d80000 Q0x44084000,0x43b68000,0x44084000,0x43810000 Q0x44084000,0x43290000,0x44008000,0x42da0000 Q0x43f18000,0x42440000,0x43d60000,0x419c0000 Q0x43ba8000,0xc1200000,0x43960000,0xc1200000 Q0x433d0000,0xc1200000,0x42f60000,0x42960000 Q0x42640000,0x43200000,0x42640000,0x43a10000 Z M0x43998000,0x427c0000 Q0x43ba0000,0x427c0000,0x43ce0000,0x42d20000 Q0x43e20000,0x43130000,0x43e20000,0x43790000 Q0x43e20000,0x43a58000,0x43d2c000,0x43bd4000 Q0x43c38000,0x43d50000,0x43a08000,0x43d50000 Q0x438a8000,0x43d50000,0x43710000,0x43cb4000 Q0x434d0000,0x43c18000,0x43350000,0x43b50000 Q0x431d0000,0x43a88000,0x43130000,0x43a00000 Q0x43130000,0x43878000,0x431a0000,0x43610000 Q0x43210000,0x43330000,0x43328000,0x430e8000 Q0x43440000,0x42d40000,0x43638000,0x42a90000 Q0x43818000,0x427c0000,0x43998000,0x427c0000 Z
+  draw ppem=none forward ok h_advance=0x4415c000 x_bearing=0x00000000 has_overlaps=false dropout_control=Simple commands=36 fnv=523952ecfad6d911
+  draw ppem=0x41800000 backward ok h_advance=0x41194000 x_bearing=0x00000000 has_overlaps=false dropout_control=Simple commands=36 fnv=4322be73d720e69c
+  draw ppem=0x41800000 forward ok h_advance=0x41194000 x_bearing=0x00000000 has_overlaps=false dropout_control=Simple commands=36 fnv=4322be73d720e69c
+  draw ppem=0x4155eb85 backward ok h_advance=0x41000000 x_bearing=0x00000000 has_overlaps=false dropout_control=Simple commands=36 fnv=663d94cd8b66bd35
+  draw ppem=0x4155eb85 forward ok h_advance=0x41000000 x_bearing=0x00000000 has_overlaps=false dropout_control=Simple commands=36 fnv=663d94cd8b66bd35
+  draw buffer=824 ok h_advance=0x413fc000 x_bearing=0x00000000 has_overlaps=false dropout_control=Simple commands=36 fnv=a0a1ca9e64f00e85
+  draw buffer=412 error the supplied memory was too small commands=0 fnv=cbf29ce484222325
+  draw buffer=0 error the supplied memory was too small commands=0 fnv=cbf29ce484222325
+  unscaled ok h_advance=0x4415c000 x_bearing=0x00000000 has_overlaps=false dropout_control=Simple commands=48 fnv=577468979cb5d351 [ 57,322,1 57,498,0 163,695,0 281,720,1 346,734,0 470,756,0 524,765,1 539,688,1 504,683,0 416,668,0 330,653,0 299,646,1 234,632,0 158,525,0 153,412,1 159,412,1 173,431,0 222,471,0 291,499,0 335,499,1 439,499,0 545,365,0 545,258,1 545,169,0 483,49,0 373,-10,0 300,-10,1 189,-10,0 57,160,0 ] [ 307,63,1 372,63,0 452,147,0 452,249,1 452,331,0 391,426,0 321,426,1 277,426,0 205,387,0 157,337,0 147,320,1 147,271,0 161,179,0 196,106,0 259,63,0 ]
+  unscaled buffer=440 ok h_advance=0x4415c000 x_bearing=0x00000000 has_overlaps=false dropout_control=Simple commands=48 fnv=577468979cb5d351
+  unscaled buffer=220 error the supplied memory was too small commands=0 fnv=cbf29ce484222325
+  extents x_bearing=0x42640000 y_bearing=0x443f4000 width=0x43f40000 height=0x4441c000
+g2 glyph=2 source=Glyf memory=807 unscaled_memory=431 glyf id=2 points=47 contours=2 variations=false upem=1000
+  draw ppem=none backward ok h_advance=0x44170000 x_bearing=0x00000000 has_overlaps=false dropout_control=Simple commands=34 fnv=a9fd72c40d68fde1 M0x44058000,0x442c0000 Q0x43d70000,0x44290000,0x43b20000,0x44268000 Q0x438d0000,0x44240000,0x43728000,0x44200000 Q0x434b0000,0x441c0000,0x434b0000,0x44148000 Q0x434b0000,0x440f8000,0x43598000,0x440be000 Q0x43680000,0x44084000,0x4383c000,0x44046000 Q0x43938000,0x44008000,0x43ac8000,0x43f48000 Q0x43de0000,0x43dc8000,0x43f88000,0x43bec000 Q0x44098000,0x43a10000,0x44098000,0x43640000 Q0x44098000,0x42e40000,0x43f0c000,0x42500000 Q0x43ce8000,0xc1200000,0x43960000,0xc1200000 Q0x43650000,0xc1200000,0x432d0000,0x41840000 Q0x42ea0000,0x422c0000,0x42ab0000,0x42be0000 Q0x42580000,0x43130000,0x42580000,0x435e0000 Q0x42580000,0x439c0000,0x42d00000,0x43b98000 Q0x431a0000,0x43d70000,0x43730000,0x43e40000 Q0x43520000,0x43ed0000,0x43360000,0x43f60000 Q0x431a0000,0x43ff0000,0x43098000,0x4405a000 Q0x42f20000,0x440bc000,0x42f20000,0x44148000 Q0x42f20000,0x44218000,0x43208000,0x4429c000 Q0x43480000,0x44320000,0x43908000,0x44370000 Q0x43bd0000,0x443c0000,0x44030000,0x443f4000 Z M0x439c8000,0x43d10000 Q0x43880000,0x43cc0000,0x43698000,0x43c10000 Q0x43430000,0x43b60000,0x432a8000,0x43a24000 Q0x43120000,0x438e8000,0x43120000,0x435d0000 Q0x43120000,0x43150000,0x433a8000,0x42d40000 Q0x43630000,0x427c0000,0x43960000,0x427c0000 Q0x43bc8000,0x427c0000,0x43d10000,0x42d50000 Q0x43e58000,0x43160000,0x43e58000,0x43630000 Q0x43e58000,0x43968000,0x43d1c000,0x43ac0000 Q0x43be0000,0x43c18000,0x439c8000,0x43d10000 Z
+  draw ppem=none forward ok h_advance=0x44170000 x_bearing=0x00000000 has_overlaps=false dropout_control=Simple commands=34 fnv=a9fd72c40d68fde1
+  draw ppem=0x41800000 backward ok h_advance=0x411a8000 x_bearing=0x00000000 has_overlaps=false dropout_control=Simple commands=34 fnv=4b694f3f0fe66b6c
+  draw ppem=0x41800000 forward ok h_advance=0x411a8000 x_bearing=0x00000000 has_overlaps=false dropout_control=Simple commands=34 fnv=4b694f3f0fe66b6c
+  draw ppem=0x4155eb85 backward ok h_advance=0x41010000 x_bearing=0x00000000 has_overlaps=false dropout_control=Simple commands=34 fnv=8bee8d61a351d893
+  draw ppem=0x4155eb85 forward ok h_advance=0x41010000 x_bearing=0x00000000 has_overlaps=false dropout_control=Simple commands=34 fnv=8bee8d61a351d893
+  draw buffer=807 ok h_advance=0x41414000 x_bearing=0x00000000 has_overlaps=false dropout_control=Simple commands=34 fnv=d4f3246ceddf92f7
+  draw buffer=403 error the supplied memory was too small commands=0 fnv=cbf29ce484222325
+  draw buffer=0 error the supplied memory was too small commands=0 fnv=cbf29ce484222325
+  unscaled ok h_advance=0x44170000 x_bearing=0x00000000 has_overlaps=false dropout_control=Simple commands=47 fnv=3c76fc51e090c87e [ 534,688,1 430,676,0 282,656,0 203,624,0 203,594,1 203,574,0 232,545,0 295,514,0 345,489,1 444,441,0 550,322,0 550,228,1 550,114,0 413,-10,0 300,-10,1 229,-10,0 117,43,0 54,147,0 54,222,1 54,312,0 154,430,0 243,456,1 210,474,0 154,510,0 121,559,0 121,594,1 121,646,0 200,712,0 378,752,0 524,765,1 ] [ 313,418,1 272,408,0 195,364,0 146,285,0 146,221,1 146,149,0 227,63,0 300,63,1 377,63,0 459,150,0 459,227,1 459,301,0 380,387,0 ]
+  unscaled buffer=431 ok h_advance=0x44170000 x_bearing=0x00000000 has_overlaps=false dropout_control=Simple commands=47 fnv=3c76fc51e090c87e
+  unscaled buffer=215 error the supplied memory was too small commands=0 fnv=cbf29ce484222325
+  extents x_bearing=0x42580000 y_bearing=0x443f4000 width=0x43f80000 height=0x4441c000
+g3 none
+location none
+location none

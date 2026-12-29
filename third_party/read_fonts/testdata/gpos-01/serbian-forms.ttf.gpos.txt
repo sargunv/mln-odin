@@ -1,0 +1,27 @@
+file 6976
+font 0
+GDEF len 20
+gdef version 1.0 offsets 12 0 0 0 versioned none none none none none none none
+gdef ranges 0..4 4..6 6..8 8..10 10..12 12..12 12..12 12..12 12..12 12..12 12..12 12..12 min 0..12 bytes 12 data 20
+glyph_class_def format 1 population 1 min 0..8 original format 1 population 1 min 0..8 extended null
+glyph_classes [1:Base]
+mark_attach_class_def null original null extended null
+attach_list null
+original_attach_list null
+attach_list2 null
+lig_caret_list null
+original_lig_caret_list null lig_caret_list2 null
+mark_glyph_sets null
+original_mark_glyph_sets null
+mark_glyph_sets2 null
+item_var_store null
+GPOS len 32
+version 1.0 script_list_offset 10 feature_list_offset 28 lookup_list_offset 30
+feature_variations_offset none script_list2_offset none feature_list2_offset none lookup_list2_offset none
+ranges 0..4 4..6 6..8 8..10 10..10 10..10 10..10 10..10 min 0..10 bytes 10 data 32
+script_list count 1 original count 1 extended null
+feature_list count 0 original count 0 extended null
+feature_variations null
+lookup_list original count 0 extended null
+lookup_list original count 0 data 2
+lookups len 0 get_end error Invalid index 0 for font collection

@@ -1,0 +1,226 @@
+file 5568
+font 0
+GDEF len 49 version 0x00010003
+glyph_class_def error An offset was unexpectedly null
+mark_attach_class_def error An offset was unexpectedly null
+mark_glyph_sets error An offset was unexpectedly null
+GSUB len 258 version 0x00010000
+scripts count 7 records 7 min 0..44
+script 0 DFLT offset 44 index_for_tag Some(0)
+ get DFLT
+ default_lang_sys_offset 4 lang_sys_count 0 records 0
+ default required 65535 count 4 indices [0 1 2 3]
+ default feature_index_for_tag aalt:Some(0) fwid:Some(1) hwid:Some(2) pwid:Some(3) zzzz:None
+ lang_sys get 0 error An offset was out of bounds
+script 1 cyrl offset 44 index_for_tag Some(1)
+ get cyrl
+ default_lang_sys_offset 4 lang_sys_count 0 records 0
+ default required 65535 count 4 indices [0 1 2 3]
+ default feature_index_for_tag aalt:Some(0) fwid:Some(1) hwid:Some(2) pwid:Some(3) zzzz:None
+ lang_sys get 0 error An offset was out of bounds
+script 2 grek offset 44 index_for_tag Some(2)
+ get grek
+ default_lang_sys_offset 4 lang_sys_count 0 records 0
+ default required 65535 count 4 indices [0 1 2 3]
+ default feature_index_for_tag aalt:Some(0) fwid:Some(1) hwid:Some(2) pwid:Some(3) zzzz:None
+ lang_sys get 0 error An offset was out of bounds
+script 3 hang offset 44 index_for_tag Some(3)
+ get hang
+ default_lang_sys_offset 4 lang_sys_count 0 records 0
+ default required 65535 count 4 indices [0 1 2 3]
+ default feature_index_for_tag aalt:Some(0) fwid:Some(1) hwid:Some(2) pwid:Some(3) zzzz:None
+ lang_sys get 0 error An offset was out of bounds
+script 4 hani offset 44 index_for_tag Some(4)
+ get hani
+ default_lang_sys_offset 4 lang_sys_count 0 records 0
+ default required 65535 count 4 indices [0 1 2 3]
+ default feature_index_for_tag aalt:Some(0) fwid:Some(1) hwid:Some(2) pwid:Some(3) zzzz:None
+ lang_sys get 0 error An offset was out of bounds
+script 5 kana offset 44 index_for_tag Some(5)
+ get kana
+ default_lang_sys_offset 4 lang_sys_count 0 records 0
+ default required 65535 count 4 indices [0 1 2 3]
+ default feature_index_for_tag aalt:Some(0) fwid:Some(1) hwid:Some(2) pwid:Some(3) zzzz:None
+ lang_sys get 0 error An offset was out of bounds
+script 6 latn offset 44 index_for_tag Some(6)
+ get latn
+ default_lang_sys_offset 4 lang_sys_count 0 records 0
+ default required 65535 count 4 indices [0 1 2 3]
+ default feature_index_for_tag aalt:Some(0) fwid:Some(1) hwid:Some(2) pwid:Some(3) zzzz:None
+ lang_sys get 0 error An offset was out of bounds
+script get 7 error An offset was out of bounds
+script index_for_tag zzzz None
+select Latn [Tag(latn)] -> latn 6 false
+select Cyrl [Tag(cyrl)] -> cyrl 1 false
+select Grek [Tag(grek)] -> grek 2 false
+select Hebr [Tag(hebr)] -> DFLT 0 true
+select Deva [Tag(dev3), Tag(dev2), Tag(deva)] -> DFLT 0 true
+select Beng [Tag(bng3), Tag(bng2), Tag(beng)] -> DFLT 0 true
+select Khmr [Tag(khmr)] -> DFLT 0 true
+select Mymr [Tag(mym2), Tag(mymr)] -> DFLT 0 true
+select Hani [Tag(hani)] -> hani 4 false
+select Arab [Tag(arab)] -> DFLT 0 true
+select Zmth [Tag(math)] -> DFLT 0 true
+select Hira [Tag(kana)] -> kana 5 false
+select [] -> DFLT 0 true
+features count 4 records 4 min 0..26
+feature 0 aalt offset 26
+ params_offset 0 lookup_index_count 1 indices [0]
+ get aalt 1
+feature 1 fwid offset 32
+ params_offset 0 lookup_index_count 1 indices [1]
+ get fwid 1
+feature 2 hwid offset 38
+ params_offset 0 lookup_index_count 1 indices [2]
+ get hwid 1
+feature 3 pwid offset 44
+ params_offset 0 lookup_index_count 1 indices [3]
+ get pwid 1
+feature get 4 error An offset was out of bounds
+lookups count 4 offsets 4
+lookup 0 type 3 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 118 get_subtable 118
+  format 1
+  coverage format 1 population 3 cost 2 min 0..10 min_bytes 10
+  coverage iter 3 [1@0 3-4@1]
+  coverage get 0..6 [0@- 1@0 2@- 3-4@1 5@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 1 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 70 get_subtable 70
+  format 2
+  coverage format 1 population 2 cost 2 min 0..8 min_bytes 8
+  coverage iter 2 [1@0 4@1]
+  coverage get 0..6 [0@- 1@0 2-3@- 4@1 5@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 2 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 44 get_subtable 44
+  format 2
+  coverage format 1 population 2 cost 2 min 0..8 min_bytes 8
+  coverage iter 2 [1@0 3@1]
+  coverage get 0..5 [0@- 1@0 2@- 3@1 4@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 3 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 18 get_subtable 18
+  format 2
+  coverage format 1 population 2 cost 2 min 0..8 min_bytes 8
+  coverage iter 2 [3-4@0]
+  coverage get 0..6 [0-2@- 3-4@0 5@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+GPOS len 446 version 0x00010001
+scripts count 7 records 7 min 0..44
+script 0 DFLT offset 44 index_for_tag Some(0)
+ get DFLT
+ default_lang_sys_offset 4 lang_sys_count 0 records 0
+ default required 65535 count 3 indices [0 1 2]
+ default feature_index_for_tag kern:Some(0) palt:Some(1) vpal:Some(2) zzzz:None
+ lang_sys get 0 error An offset was out of bounds
+script 1 cyrl offset 44 index_for_tag Some(1)
+ get cyrl
+ default_lang_sys_offset 4 lang_sys_count 0 records 0
+ default required 65535 count 3 indices [0 1 2]
+ default feature_index_for_tag kern:Some(0) palt:Some(1) vpal:Some(2) zzzz:None
+ lang_sys get 0 error An offset was out of bounds
+script 2 grek offset 44 index_for_tag Some(2)
+ get grek
+ default_lang_sys_offset 4 lang_sys_count 0 records 0
+ default required 65535 count 3 indices [0 1 2]
+ default feature_index_for_tag kern:Some(0) palt:Some(1) vpal:Some(2) zzzz:None
+ lang_sys get 0 error An offset was out of bounds
+script 3 hang offset 44 index_for_tag Some(3)
+ get hang
+ default_lang_sys_offset 4 lang_sys_count 0 records 0
+ default required 65535 count 3 indices [0 1 2]
+ default feature_index_for_tag kern:Some(0) palt:Some(1) vpal:Some(2) zzzz:None
+ lang_sys get 0 error An offset was out of bounds
+script 4 hani offset 44 index_for_tag Some(4)
+ get hani
+ default_lang_sys_offset 4 lang_sys_count 0 records 0
+ default required 65535 count 3 indices [0 1 2]
+ default feature_index_for_tag kern:Some(0) palt:Some(1) vpal:Some(2) zzzz:None
+ lang_sys get 0 error An offset was out of bounds
+script 5 kana offset 44 index_for_tag Some(5)
+ get kana
+ default_lang_sys_offset 4 lang_sys_count 0 records 0
+ default required 65535 count 3 indices [0 1 2]
+ default feature_index_for_tag kern:Some(0) palt:Some(1) vpal:Some(2) zzzz:None
+ lang_sys get 0 error An offset was out of bounds
+script 6 latn offset 44 index_for_tag Some(6)
+ get latn
+ default_lang_sys_offset 4 lang_sys_count 0 records 0
+ default required 65535 count 3 indices [0 1 2]
+ default feature_index_for_tag kern:Some(0) palt:Some(1) vpal:Some(2) zzzz:None
+ lang_sys get 0 error An offset was out of bounds
+script get 7 error An offset was out of bounds
+script index_for_tag zzzz None
+select Latn [Tag(latn)] -> latn 6 false
+select Cyrl [Tag(cyrl)] -> cyrl 1 false
+select Grek [Tag(grek)] -> grek 2 false
+select Hebr [Tag(hebr)] -> DFLT 0 true
+select Deva [Tag(dev3), Tag(dev2), Tag(deva)] -> DFLT 0 true
+select Beng [Tag(bng3), Tag(bng2), Tag(beng)] -> DFLT 0 true
+select Khmr [Tag(khmr)] -> DFLT 0 true
+select Mymr [Tag(mym2), Tag(mymr)] -> DFLT 0 true
+select Hani [Tag(hani)] -> hani 4 false
+select Arab [Tag(arab)] -> DFLT 0 true
+select Zmth [Tag(math)] -> DFLT 0 true
+select Hira [Tag(kana)] -> kana 5 false
+select [] -> DFLT 0 true
+features count 3 records 3 min 0..20
+feature 0 kern offset 20
+ params_offset 0 lookup_index_count 1 indices [0]
+ get kern 1
+feature 1 palt offset 26
+ params_offset 0 lookup_index_count 1 indices [1]
+ get palt 1
+feature 2 vpal offset 32
+ params_offset 0 lookup_index_count 1 indices [2]
+ get vpal 1
+feature get 3 error An offset was out of bounds
+lookups count 5 offsets 5
+lookup 0 type 2 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 314 get_subtable 314
+  format 2
+  coverage format 1 population 1 cost 1 min 0..6 min_bytes 6
+  coverage iter 1 [1@0]
+  coverage get 0..3 [0@- 1@0 2@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+  class_def1 format 2 population 0 cost 0 min 0..4 min_bytes 4
+  class_def1 iter 0 []
+  class_def1 get 0..2 [0-1=0]
+  class_def1 probes 65535:0 65536:0 65537:0 16777215:0 16777216:0 4294967295:0
+  class_def2 format 1 population 1 cost 1 min 0..8 min_bytes 8
+  class_def2 iter 1 [1=1]
+  class_def2 get 0..3 [0=0 1=1 2=0]
+  class_def2 probes 65535:0 65536:0 65537:0 16777215:0 16777216:0 4294967295:0
+lookup 1 type 9 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 258 get_subtable 258
+  extension format 1 type 1 offset 196
+  format 1
+  coverage format 1 population 1 cost 1 min 0..6 min_bytes 6
+  coverage iter 1 [3@0]
+  coverage get 0..5 [0-2@- 3@0 4@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 2 type 9 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 242 get_subtable 242
+  extension format 1 type 1 offset 196
+  format 1
+  coverage format 1 population 1 cost 1 min 0..6 min_bytes 6
+  coverage iter 1 [3@0]
+  coverage get 0..5 [0-2@- 3@0 4@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 3 type 9 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 226 get_subtable 226
+  extension format 1 type 1 offset 196
+  format 1
+  coverage format 1 population 1 cost 1 min 0..6 min_bytes 6
+  coverage iter 1 [3@0]
+  coverage get 0..5 [0-2@- 3@0 4@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 4 type 9 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 210 get_subtable 210
+  extension format 1 type 1 offset 194
+  format 1
+  coverage format 1 population 1 cost 1 min 0..6 min_bytes 6
+  coverage iter 1 [3@0]
+  coverage get 0..5 [0-2@- 3@0 4@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None

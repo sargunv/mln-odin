@@ -1,0 +1,61 @@
+file 7188
+font 0
+GSUB len 272
+version 1.0 script_list_offset 10 feature_list_offset 44 lookup_list_offset 84
+feature_variations_offset none script_list2_offset none feature_list2_offset none lookup_list2_offset none
+ranges 0..4 4..6 6..8 8..10 10..10 10..10 10..10 10..10 min 0..10 bytes 10 data 272
+script_list count 2 original count 2 extended null
+feature_list count 3 original count 3 extended null
+feature_variations null
+lookup_list original count 5 extended null
+lookup_list original count 5 data 188
+lookup 0 ligature type 4 flag 0 mark_filtering_set none
+ subtables ligature len 1 empty false ext false
+ subtable 0 ligature format 1 data 168 min 0..8 bytes 8
+ subtable 0 ligature1 format 1 coverage_offset 52 ligature_set_count 1 offsets [8] ranges 0..2 2..4 4..6 6..8 min 0..8 bytes 8
+ subtable 0 coverage format 1 population 1 min 0..6
+ subtable 0 covered [5]
+ subtable 0 ligature_set 0 ligature_set ligature_count 1 offsets [4] ranges 0..2 2..4 min 0..4 bytes 4
+ subtable 0 ligature_set 0 ligature 0 ligature glyph 9 component_count 2 components [3] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligatures len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 0 ligature_sets len 1 empty false get_end error Invalid index 1 for font collection
+ subtables get_end error Invalid index 1 for font collection
+lookup 1 ligature type 4 flag 0 mark_filtering_set none
+ subtables ligature len 1 empty false ext false
+ subtable 0 ligature format 1 data 142 min 0..8 bytes 8
+ subtable 0 ligature1 format 1 coverage_offset 26 ligature_set_count 1 offsets [8] ranges 0..2 2..4 4..6 6..8 min 0..8 bytes 8
+ subtable 0 coverage format 1 population 1 min 0..6
+ subtable 0 covered [5]
+ subtable 0 ligature_set 0 ligature_set ligature_count 2 offsets [6 12] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 0 ligature glyph 6 component_count 2 components [1] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 1 ligature glyph 7 component_count 2 components [2] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_sets len 1 empty false get_end error Invalid index 1 for font collection
+ subtables get_end error Invalid index 1 for font collection
+lookup 2 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 1 data 102 min 0..6 bytes 6
+ subtable 0 single1 format 1 coverage_offset 6 delta 1 ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 coverage format 1 population 2 min 0..8
+ subtable 0 covered [7 9]
+ subtables get_end error Invalid index 1 for font collection
+lookup 3 chain_contextual type 6 flag 0 mark_filtering_set none
+ subtables chain_contextual len 1 empty false ext false
+ subtable 0 chain format 3 min 0..18 bytes 18
+ subtables get_end error Invalid index 1 for font collection
+lookup 4 chain_contextual type 6 flag 0 mark_filtering_set none
+ subtables chain_contextual len 1 empty false ext false
+ subtable 0 chain format 3 min 0..20 bytes 20
+ subtables get_end error Invalid index 1 for font collection
+lookups len 5 empty false get_end error Invalid index 5 for font collection
+font 1
+GSUB len 72
+version 1.0 script_list_offset 10 feature_list_offset 68 lookup_list_offset 70
+feature_variations_offset none script_list2_offset none feature_list2_offset none lookup_list2_offset none
+ranges 0..4 4..6 6..8 8..10 10..10 10..10 10..10 10..10 min 0..10 bytes 10 data 72
+script_list count 7 original count 7 extended null
+feature_list count 0 original count 0 extended null
+feature_variations null
+lookup_list original count 0 extended null
+lookup_list original count 0 data 2
+lookups len 0 empty true get_end error Invalid index 0 for font collection

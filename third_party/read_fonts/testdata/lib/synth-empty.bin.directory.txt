@@ -1,0 +1,7 @@
+file 0
+file_ref error An offset was out of bounds |
+collection error An offset was out of bounds
+ttc_header error An offset was out of bounds
+fonts 0
+font 0 error An offset was out of bounds
+trunc 0 error An offset was out of bounds |

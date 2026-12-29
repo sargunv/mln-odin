@@ -1,0 +1,5 @@
+package mln_engine
+
+// Sprites: the sprite parser, whose `load_sprite` and `parse_sprite` take
+// and return owned values, as a job does. The map's style loader fetches a
+// sprite's index and image and runs `load_sprite` on its thread pool.

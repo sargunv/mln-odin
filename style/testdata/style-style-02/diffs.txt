@@ -1,0 +1,800 @@
+a1|f0 d2 a0|a0 b0 c0 d1 e0 f0 g2	a1|f0 d2 a0|a0 b0 c0 d1 e0 f0 g2
+= changed[] at[- -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a0 b0|a0 b0 c0 d1 e1 f0 g0|	|a0 b0 c1 d0 e3 f0|d3 a0 c0 g0
+= changed[] at[-] removed[0 1] kept[] true false	sources+[e:e3] -[e:e1 g:g0] ~[c:c1 d:d0] false	images+[a:a0 c:c0 d:d3 g:g0] -[] ~[] false
+a0 b0 c0 d2|a0 b0 c0 d0|a0 b0 c0 d0 e1 f0	c0 a0 d2 b0|a0 b0 d3|a0 b0 c0 d0 e1 f0
+= changed[] at[- - - - -] removed[] kept[2 0 3 1] true true	sources+[d:d3] -[c:c0 d:d0] ~[] false	images+[] -[] ~[] true
+|a0 b1 c1 d0 e0 f1|	|a0 b1 c1 d0 e0 f1|
+= changed[] at[-] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+|a0 b2 c0 d0 e0|a0 b0 c0 d0 e0	a1 b0 c0|a0 b0 c3|a0 b0 c2
+= changed[0:Added 1:Added 2:Added] at[Added Added Added -] removed[] kept[- - -] true false	sources+[b:b0 c:c3] -[b:b2 c:c0 d:d0 e:e0] ~[] false	images+[] -[d:d0 e:e0] ~[c:c2] false
+g0 a0|a1 b0 c0 d0 e0 f0 g1|g0 b0 d0 a0 e0 c2	g0 a0|a1 b0 c0 d2 e0 f0 g1|g0 b0 d0 a0 e1 c2
+= changed[] at[- - -] removed[] kept[] false true	sources+[d:d2] -[d:d0] ~[] false	images+[] -[] ~[e:e1] false
+a0 b0|a0|a0 b1	g0|d2 f1 b0|
+= changed[0:Added] at[Added -] removed[0 1] kept[-] true false	sources+[b:b0 d:d2 f:f1] -[a:a0] ~[] false	images+[] -[a:a0 b:b1] ~[] false
+a0|a0 b2 c0 d0 e0 f3 g0|a0 b0	a2|a0 b2 c0 d0 e1 f3 g0|a0 b0
+= changed[0:Relaid] at[Relaid -] removed[] kept[] false false	sources+[] -[] ~[e:e1] false	images+[] -[] ~[] true
+a1 b1 c0 d0 e1|a0 b0|c0 b1 f2 e0 d0 g0	a1 b1 c0 d0 e1|a0 b0|c0 b1 f2 e0 d0 g0
+= changed[] at[- - - - - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+none	a3 b3 c0|b0 d1 f0 c1 a0 g3 e0|c2 g0 e2 b0
+= changed[0:Added 1:Added 2:Added] at[Added Added Added -] removed[] kept[- - -] true false	sources+[a:a0 b:b0 c:c1 d:d1 e:e0 f:f0 g:g3] -[] ~[] false	images+[b:b0 c:c2 e:e2 g:g0] -[] ~[] false
+c0 e1 d3 a0 b3|a1 b0 c0 d0|a0 b0 c0 d0 e0 f0 g3	a0|b0 g0|
+= changed[] at[- -] removed[0 1 2 4] kept[3] true false	sources+[g:g0] -[a:a1 c:c0 d:d0] ~[] false	images+[] -[a:a0 b:b0 c:c0 d:d0 e:e0 f:f0 g:g3] ~[] false
+a0 b0 c2 d0 e0 f0|a3 b0 f0 c0|a1 b0 c0 d0	|c0 b0 a0 e0 g0 d1|b0 d0
+= changed[] at[-] removed[0 1 2 3 4 5] kept[] true false	sources+[a:a0 d:d1 e:e0 g:g0] -[a:a3 f:f0] ~[] false	images+[] -[a:a1 c:c0] ~[] false
+d1 c0 b0 g3 f0|a0 b0 c0 d2 e0|b0 e0	c0 b0 f0|a0 b0 c0 d2 e0|b0 e2
+= changed[] at[- - - -] removed[0 3] kept[1 2 4] true false	sources+[] -[] ~[] true	images+[] -[] ~[e:e2] false
+c0|g0|a0 b0 c0 d0 e0 f2 g3	|g0|a0 b0 c0 e0 f2 g3
+= changed[] at[-] removed[0] kept[] true false	sources+[] -[] ~[] true	images+[] -[d:d0] ~[] false
+a3|a0 b1 c0 d0 e0|a2 g0 b0 f0 d0 e0 c0	a0|a0 b0 c0 d0 e0 f0 g0|
+= changed[0:Replaced] at[Replaced -] removed[] kept[-] true false	sources+[f:f0 g:g0] -[] ~[b:b0] false	images+[] -[a:a2 b:b0 c:c0 d:d0 e:e0 f:f0 g:g0] ~[] false
+b3|a0 b0 c0 d1 e0 f0|	b3|a0 b0 e0 f0|
+= changed[] at[- -] removed[] kept[] false true	sources+[] -[c:c0 d:d1] ~[] false	images+[] -[] ~[] true
+||a0	||
+= changed[] at[-] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[a:a0] ~[] false
+a0 b2|b3 g0 d0 f0|d0 c0 e0 g0 a3 f0	a0 b0 c0 d0|a0 b1 c1|a0 b0 c0 d0 e0 f0 g3
+= changed[1:Relaid 2:Added 3:Added] at[- Relaid Added Added -] removed[] kept[0 1 - -] true false	sources+[a:a0 b:b1 c:c1] -[b:b3 d:d0 f:f0 g:g0] ~[] false	images+[b:b0] -[] ~[a:a0 g:g3] false
+b0 a3 f1 c1 g0 e0 d0|a0 b0 c0 d0 e0 f0 g0|g0 a3 c2 e2 d0	b0 a1 f1 c1 g0 e0 d0|a0 b3 c0 d0 e0 f0 g0|g0 a3 c2 e1 d0
+= changed[1:Replaced] at[- Replaced - - - - - -] removed[] kept[0 - 2 3 4 5 6] true false	sources+[b:b3] -[b:b0] ~[] false	images+[] -[] ~[e:e1] false
+none	c2 e0|g0 d0 c0 e0 a0 b0|a0 b0 c2 d0 e3 f2
+= changed[0:Added 1:Added] at[Added Added -] removed[] kept[- -] true false	sources+[a:a0 b:b0 c:c0 d:d0 e:e0 g:g0] -[] ~[] false	images+[a:a0 b:b0 c:c2 d:d0 e:e3 f:f2] -[] ~[] false
+a0 b0 c3|d3 b2|a0	a0 b0 c0 d0|a0 b1 c0 d0 e1 f1 g0|a0
+= changed[2:Replaced 3:Added] at[- - Replaced Added -] removed[] kept[0 1 - -] true false	sources+[a:a0 b:b1 c:c0 d:d0 e:e1 f:f1 g:g0] -[b:b2 d:d3] ~[] false	images+[] -[] ~[] true
+|a2 b0|a3 b0 c0 d0 e1	|b2|a3 b0 c0 d2 e0
+= changed[] at[-] removed[] kept[] false true	sources+[b:b2] -[a:a2 b:b0] ~[] false	images+[] -[] ~[d:d2 e:e0] false
+a0 b0 c3|g3 e0 b0 c2 d0|a0 b0 c0 d0	b1 c3 a0|g3 e0 b0 c0 d0|a0 b0 c0 d0
+= changed[0:Restyled] at[Restyled - - -] removed[] kept[1 2 0] true false	sources+[c:c0] -[c:c2] ~[] false	images+[] -[] ~[] true
+a3 b0 c0 d0 e3 f0 g0|a0 b0 c0|c0 g0 d2 a1 f0 e0 b0	d1 c0 g0 b1 e0 f0|a0 b0 c1 d0 e0 f0|f0 b0
+= changed[0:Restyled 3:Restyled 4:Replaced] at[Restyled - - Restyled Replaced - -] removed[0] kept[3 2 6 1 - 5] true false	sources+[d:d0 e:e0 f:f0] -[] ~[c:c1] false	images+[] -[a:a1 c:c0 d:d2 e:e0 g:g0] ~[] false
+c0|a0|a0 b0 c0 d0 e0 f0	||a0 b0 c0 d0 e0 f0
+= changed[] at[-] removed[0] kept[] true false	sources+[] -[a:a0] ~[] false	images+[] -[] ~[] true
+f0 e0 c3|d0 a2 b0 f2|a0 f0 d0 c0 e0 g0 b3	f2 e0 c3|d0 a2 b0 f2|a0 e0 d0 c0 g0 b3
+= changed[0:Relaid] at[Relaid - - -] removed[] kept[] false false	sources+[] -[] ~[] true	images+[] -[f:f0] ~[] false
+a0 b2 c0 d0|a0 c0 f2 d0|a0 d0 b0 f0	a0 c0 b2 d0|a0 f2 d0 c1|a0 d0 b0 f2
+= changed[] at[- - - - -] removed[] kept[0 2 1 3] true true	sources+[] -[] ~[c:c1] false	images+[] -[] ~[f:f2] false
+d0 e2 g0 a0 f3 b0 c1|a0 b0 c1 d0 e0 f0 g0|d1 f3 g0	d0 e2 g0 a0 f3 b0 c1|a0 b0 c1 d0 e0 g0|d1 f3 g0
+= changed[] at[- - - - - - - -] removed[] kept[] false true	sources+[] -[f:f0] ~[] false	images+[] -[] ~[] true
+a0 b0 c0 d0|c3 g3 b0 e0 d0|e0 b0	a0 b0 c0 d0|c3 g3 b0 e1 d0|e0 b0
+= changed[] at[- - - - -] removed[] kept[] false true	sources+[] -[] ~[e:e1] false	images+[] -[] ~[] true
+none	a0 c0|b2 e2 f0 c0 a0|
+= changed[0:Added 1:Added] at[Added Added -] removed[] kept[- -] true false	sources+[a:a0 b:b2 c:c0 e:e2 f:f0] -[] ~[] false	images+[] -[] ~[] true
+d2 a0 b1 g0 f0|e0 f0 c0 d0 a0 b0 g0|d0 a0 g0 f0 c0 b0 e0	a0 b3 c0 d0|g0 f0 c0 e0|
+= changed[1:Replaced 2:Added 3:Relaid] at[- Replaced Added Relaid -] removed[3 4] kept[1 - - 0] true false	sources+[] -[a:a0 b:b0 d:d0] ~[] false	images+[] -[a:a0 b:b0 c:c0 d:d0 e:e0 f:f0 g:g0] ~[] false
+|a0 b2|a0 b1 c0 d0 e0 f0 g0	f0|a0 d0 g0|a0 b2 c0 d1 e0 f0 g3
+= changed[0:Added] at[Added -] removed[] kept[-] true false	sources+[d:d0 g:g0] -[b:b2] ~[] false	images+[] -[] ~[b:b2 d:d1 g:g3] false
+c0 g0 f1|a0 b0 c2 d0|b0 d1 a2 e2 c0 g1	c0 d0 a0||a0 b0 c0 d0 e0 f2 g0
+= changed[1:Added 2:Added] at[- Added Added -] removed[1 2] kept[0 - -] true false	sources+[] -[a:a0 b:b0 c:c2 d:d0] ~[] false	images+[f:f2] -[] ~[a:a0 d:d0 e:e0 g:g0] false
+a0|c0 a0 b0|e0 a0	g0 c0 e0 d0 a1 b0 f0|g1 f0 b0 c2 e0 a0 d0|a3 b0 c0 d0 e2 f0
+= changed[0:Added 1:Added 2:Added 3:Added 4:Restyled 5:Added 6:Added] at[Added Added Added Added Restyled Added Added -] removed[] kept[- - - - 0 - -] true false	sources+[c:c2 d:d0 e:e0 f:f0 g:g1] -[c:c0] ~[] false	images+[b:b0 c:c0 d:d0 f:f0] -[] ~[a:a3 e:e2] false
+|e0|a1 b1 c0 d0 e3 f0	||a1 b1 d0 c0 e3 f0
+= changed[] at[-] removed[] kept[] false true	sources+[] -[e:e0] ~[] false	images+[] -[] ~[] true
+a0 b0 c0|e0 g0 d3 a0 b0 c0 f0|a0	d2 e3 f0 g1 c1 a0|a0 b0|a0 e0 g0
+= changed[0:Added 1:Added 2:Added 3:Added 4:Restyled] at[Added Added Added Added Restyled - -] removed[1] kept[- - - - 2 0] true false	sources+[] -[c:c0 d:d3 e:e0 f:f0 g:g0] ~[] false	images+[e:e0 g:g0] -[] ~[] false
+a0|a0 b0 c2 d0|a3 b0 c0 d0 e0 f0 g0	|a0 b0 c2 d0|a3 b0 d0 e0 f0 g0
+= changed[] at[-] removed[0] kept[] true false	sources+[] -[] ~[] true	images+[] -[c:c0] ~[] false
+c3 f0 e0 b0 d0 g0|a2 b1 c0|a0 d0 c0 e0 g0 f1	c3 f2 e0 b0 d0 g0|a2 b1 c0|f1 a0 d0 c0 e0 g0
+= changed[1:Relaid] at[- Relaid - - - - -] removed[] kept[] false false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+c1 f0 b0 e0 g0 a3 d0|d0 e0 b2 c0 f0|d3	a0 b0 c0 d0 e3 f0 g0|c0 a3 e0 b0 g0 f0 d0|e0 g3 b0 f0 c0
+= changed[0:Replaced 2:Restyled 4:Replaced] at[Replaced - Restyled - Replaced - - -] removed[] kept[- 2 0 6 - 1 4] true false	sources+[a:a3 b:b0 g:g0] -[b:b2] ~[] false	images+[b:b0 c:c0 e:e0 f:f0 g:g3] -[d:d3] ~[] false
+none	e0 a0 d2|d0 b3|d0 g2 c2 a0 b2
+= changed[0:Added 1:Added 2:Added] at[Added Added Added -] removed[] kept[- - -] true false	sources+[b:b3 d:d0] -[] ~[] false	images+[a:a0 b:b2 c:c2 d:d0 g:g2] -[] ~[] false
+f0 g0 d0||a1	g0 d0||
+= changed[] at[- - -] removed[0] kept[1 2] true false	sources+[] -[] ~[] true	images+[] -[a:a1] ~[] false
+d0 a0 g1|g0 c0 a0|	d0 a0 g1|a0 g0 c0|
+= changed[] at[- - - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+e2 a3 c0 g0 d0 b0 f0|a1 d0 b1 f0 c0 e0 g0|a0	|f0 c0 d0 a0 b3 e0 g0|e1 f0 d1
+= changed[] at[-] removed[0 1 2 3 4 5 6] kept[] true false	sources+[b:b3] -[b:b1] ~[a:a0] false	images+[d:d1 e:e1 f:f0] -[a:a0] ~[] false
+f0|f0 g0|d0 a3 e0 g0 c0 f0 b0	f1|f0|d0 a3 e0 c0 f0 b0
+= changed[0:Restyled] at[Restyled -] removed[] kept[] false false	sources+[] -[g:g0] ~[] false	images+[] -[g:g0] ~[] false
+a0 b0 c0 d0 e0 f0||c0 d0 b1 f1 e0	c0 d0 a0 g0|c0 f0 d0 b0 e0 g1 a0|a0 b0 c0 d0 e0 f0
+= changed[3:Added] at[- - - Added -] removed[1 4 5] kept[2 3 0 -] true false	sources+[a:a0 b:b0 c:c0 d:d0 e:e0 f:f0 g:g1] -[] ~[] false	images+[a:a0] -[] ~[b:b0 f:f0] false
+a0 b0|a3|	a0 b0|a3|
+= changed[] at[- - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+b0 e0 a0 f0 g0 c3|a2 b0 c2 d0 e0|g0 b0 f3 e0 d0 c3 a0	a0 b0 f0 g0 c3|a2 b0 c2 d0 e0|g0 b0 f3 e0 d0 c3 a0
+= changed[] at[- - - - - -] removed[1] kept[2 0 3 4 5] true false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+d0 e0 a3|g0 f0 b0 a3 c0 e0|g2	e0 a3 d0|f0 b0 a3 c0|
+= changed[] at[- - - -] removed[] kept[1 2 0] true true	sources+[] -[e:e0 g:g0] ~[] false	images+[] -[g:g2] ~[] false
+a0 b0 c0 d0 e0 f0|a0 b0 c0 d0 e0 f0 g0|a3 b0 c0 d0	a0 b0 c0 d0||e0 d0 f0 a0 b0
+= changed[] at[- - - - -] removed[4 5] kept[0 1 2 3] true false	sources+[] -[a:a0 b:b0 c:c0 d:d0 e:e0 f:f0 g:g0] ~[] false	images+[e:e0 f:f0] -[c:c0] ~[a:a0] false
+none	g0 a0 f0 d0 e0||
+= changed[0:Added 1:Added 2:Added 3:Added 4:Added] at[Added Added Added Added Added -] removed[] kept[- - - - -] true false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+d2|b0|c0 e3	d2|b0|e3
+= changed[] at[- -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[c:c0] ~[] false
+d2 e0 a0|a0 b0 c0|	d2 e2 a0|a0 b0 c0|
+= changed[1:Relaid] at[- Relaid - -] removed[] kept[] false false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+e0 b0 f0 g0 c0 d0 a2|a0 b3 c0 d0 e3 f0 g3|e0 g0 d2 c0 a0 b0	a0||a0 b0 c0 d0
+= changed[0:Relaid] at[Relaid -] removed[0 1 2 3 4 5] kept[6] true false	sources+[] -[a:a0 b:b3 c:c0 d:d0 e:e3 f:f0 g:g3] ~[] false	images+[] -[e:e0 g:g0] ~[d:d0] false
+a0 b1 c0 d0 e0 f3|f0 e1 c1 b2|d0 c2 b0 e2 a3 g3	a0 b2 c2|a0 b0 c0|a0 b0 c0
+= changed[1:Relaid 2:Relaid] at[- Relaid Relaid -] removed[3 4 5] kept[0 1 2] true false	sources+[a:a0 b:b0] -[b:b2 e:e1 f:f0] ~[c:c0] false	images+[] -[d:d0 e:e2 g:g3] ~[a:a0 c:c0] false
+g0|b0 f0 e0 c0|a0 b0 c0 d1 e0 f0 g0	c3 e0 b3 d0 a0 g0 f0|e0 d0 b1 f0|a1 b0 c0 d0 e0 f1
+= changed[0:Added 1:Added 2:Added 3:Added 4:Added 6:Added] at[Added Added Added Added Added - Added -] removed[] kept[- - - - - 0 -] true false	sources+[d:d0] -[c:c0] ~[b:b1] false	images+[] -[g:g0] ~[a:a1 d:d0 f:f1] false
+b0 d0 f0 g2 a0|d0 f0 c0 b0 g0 a0 e0|c0 f0 e1 b0 g0 a0	b0 d0 f0 g2 a0|d0 f0 b0 g0 a0 e0|c0 f0 e1 b0 g0
+= changed[] at[- - - - - -] removed[] kept[] false true	sources+[] -[c:c0] ~[] false	images+[] -[a:a0] ~[] false
+f0 e0 b0 d0 g0|e0 c0 a1|d1 b1 f0 a0	f0 e0 b0 d0 g0|e0 c0 a1|d1 f0 a0
+= changed[] at[- - - - - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[b:b1] ~[] false
+a2 b0 c2 d0 e0 f0|a0 b0 c1 d0 e1|g0 a1 e0	a2 b0 c2 d0 e0 f0|b0 c1 d0 e1|a1 g0
+= changed[] at[- - - - - - -] removed[] kept[] false true	sources+[] -[a:a0] ~[] false	images+[] -[e:e0] ~[] false
+a1 b0 c0 d0 e3 f0|e0 f0 c0 g0 b0 d2|a0 b1 c1 d0 e0 f0 g0	a1 b0 f0 c0 d2 g2|a2 b0 c0 d2 e0|
+= changed[4:Relaid 5:Added] at[- - - - Relaid Added -] removed[4] kept[0 1 5 2 3 -] true false	sources+[a:a2] -[f:f0 g:g0] ~[] false	images+[] -[a:a0 b:b1 c:c1 d:d0 e:e0 f:f0 g:g0] ~[] false
+none	g1||a0 b0 c0 d1
+= changed[0:Added] at[Added -] removed[] kept[-] true false	sources+[] -[] ~[] true	images+[a:a0 b:b0 c:c0 d:d1] -[] ~[] false
+b0|a0 b3 c3|a0 b0 c0 d0 e0 f0 g3	|a0 c2|f0 a0 b0 c0 d0 e0 g3
+= changed[] at[-] removed[0] kept[] true false	sources+[c:c2] -[b:b3 c:c3] ~[] false	images+[] -[] ~[] true
+a3 b0 c0 d0 e0 f0|d1 a0 f0 b0|a1 b0	a3 b0 d1 c0 e0 f0|d1 a0 f0 b0|a1 b0
+= changed[2:Restyled] at[- - Restyled - - - -] removed[] kept[0 1 3 2 4 5] true false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+d0 b0 c0 a1 e1|a0|a0 f3 e0 c0 b1 d0 g3	d0 c0 b0 a1 e1|a0|a0 f3 b1 e0 c0 d3 g3
+= changed[] at[- - - - - -] removed[] kept[0 2 1 3 4] true true	sources+[] -[] ~[] true	images+[] -[] ~[d:d3] false
+b0 f0|b0 d0|g0 f0 a3 d0	b0 f0|b0 d0|g0 f0 a3 d0
+= changed[] at[- - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a3 b0 c0 d0 e0 f0|a0 b1 c0 d0 e0|d0 f2 c0 g3 e0 a3	a3 b0 c0 d0 e0 f0|a0 b1 c0 d0 e0|d0 f2 c0 g3 e0 a3
+= changed[] at[- - - - - - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a0 b0 c0 d0|b0 a0 e0 f0 g0 d0 c0|	a0 d0|a0 b0 e0 g0 d0 c0|
+= changed[] at[- - -] removed[1 2] kept[0 3] true false	sources+[] -[f:f0] ~[] false	images+[] -[] ~[] true
+d0 f0 c0 e0 b0 g1 a1|c0 d2 g0 b0 f2 e0|d0 a0	d0 f0 c0 e0 b0 g1 a1|c0 d2 g0 b0 f2 e0|a0
+= changed[] at[- - - - - - - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[d:d0] ~[] false
+f0 d0 b0|a0 g0 f1 d0 b0|a0 b0 c0	f0 d0 b0|b0 a0 g0 f1 d0|a0 b0 c0
+= changed[] at[- - - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a3 b2|a0 b0 c0 d0 e0 f0 g0|	a3|a0 b0 c0 d0 f0 g0|
+= changed[] at[- -] removed[1] kept[0] true false	sources+[] -[e:e0] ~[] false	images+[] -[] ~[] true
+none	a1|c1|a0 b2 c0 d2 e0 f0
+= changed[0:Added] at[Added -] removed[] kept[-] true false	sources+[c:c1] -[] ~[] false	images+[a:a0 b:b2 c:c0 d:d2 e:e0 f:f0] -[] ~[] false
+b0 c0 f1 d0 g2 a1|a3 c0|a3 c0	f1 d0 g2 c0 a1|a2 c0|c0 a3
+= changed[] at[- - - - - -] removed[0] kept[2 3 4 1 5] true false	sources+[a:a2] -[a:a3] ~[] false	images+[] -[] ~[] true
+a0 d1 g0 e0 c0|a0 b0 c2 d0 e0 f2 g3|a0 b3 c0 d2 e0	a0 g0 d1 e0 c0|a0 b2 c2 d0 e0 f2 g3|a0 b3 c0 d2 e0
+= changed[] at[- - - - - -] removed[] kept[0 2 1 3 4] true true	sources+[b:b2] -[b:b0] ~[] false	images+[] -[] ~[] true
+b0 a0 c3 e0 g0 d0|f0 b1 g0 e0 c0 a0 d1|	b0 a0 c3 e1 g0 d0|f0 b1 c0 g0 e0 a0 d1|
+= changed[3:Restyled] at[- - - Restyled - - -] removed[] kept[] false false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+c3 e0 d0|f0 d0 a0 b3 g3 e3|a2 b0 c2	c3 e0 d0|f0 d0 a0 b3 g3 e3|a2 b0 c2
+= changed[] at[- - - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a0 d0 g0 c0 f2|f0|a0 b0 c0 d2 e0 f1 g2	a0 d1 g0 c0 f2|f0|a0 b0 c0 e0 f1 g2 d2
+= changed[1:Restyled] at[- Restyled - - - -] removed[] kept[] false false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+g0 c0 b0 f1|a0 b0 c2 d0 e0 f0|a0 c1 e0	b0 f0 c1 a0 g1 e0 d0||a0 b0 c0 d3
+= changed[1:Restyled 2:Restyled 3:Added 4:Restyled 5:Added 6:Added] at[- Restyled Restyled Added Restyled Added Added -] removed[] kept[2 3 1 - 0 - -] true false	sources+[] -[a:a0 b:b0 c:c2 d:d0 e:e0 f:f0] ~[] false	images+[b:b0 d:d3] -[e:e0] ~[c:c0] false
+|d2 b3 e0 f0 a0 g0|a1 b0 c3	|d2 b3 e0 f0 a0 g0|a1 b0
+= changed[] at[-] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[c:c3] ~[] false
+d1 a0 g0|a0 b0 c0|e0 c1 d0	d1 a0|a1 b0 c0|e0 d0
+= changed[] at[- - -] removed[2] kept[0 1] true false	sources+[] -[] ~[a:a1] false	images+[] -[c:c1] ~[] false
+|a0 f0 d0 e1 b0 g0|c0 f0 a1 g0 e2 d1	|a0 f0 d0 e1 b0 g0|c0 f0 a1 g0 d1
+= changed[] at[-] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[e:e2] ~[] false
+none	a0 f3 b0 c0 g2|c0 b0 d0 e0 g0 f0|f0 c0 b0 e0 d2 a0
+= changed[0:Added 1:Added 2:Added 3:Added 4:Added] at[Added Added Added Added Added -] removed[] kept[- - - - -] true false	sources+[b:b0 c:c0 d:d0 e:e0 f:f0 g:g0] -[] ~[] false	images+[a:a0 b:b0 c:c0 d:d2 e:e0 f:f0] -[] ~[] false
+e0 d0 c0 b0 f0 g0 a0|a2 b0 c0 d3 e1 f0 g2|g0 b0 a0 d0 e0	e0 d0 b0 c0 f0 g0 a0|a2 b0 c0 d3 e1 f0 g2|g0 a0 e0
+= changed[] at[- - - - - - - -] removed[] kept[0 1 3 2 4 5 6] true true	sources+[] -[] ~[] true	images+[] -[b:b0 d:d0] ~[] false
+a0 b0 c1 d0|d0 f0 a0 b0 e0 g1|a0 b0 c0 d0 e0	a0 b1 c0 d1 e0 f0|f0 a0 e0 b0|c0 a0
+= changed[1:Restyled 2:Restyled 3:Restyled 4:Added 5:Added] at[- Restyled Restyled Restyled Added Added -] removed[] kept[0 1 2 3 - -] true false	sources+[] -[d:d0 g:g1] ~[] false	images+[] -[b:b0 d:d0 e:e0] ~[] false
+|a0 b0 c0 d0 e0 f0 g0|a1 f0 e0 c0	|a3 b1 c3 d0|a2 b0 c1 d0
+= changed[] at[-] removed[] kept[] false true	sources+[a:a3 c:c3] -[a:a0 c:c0 e:e0 f:f0 g:g0] ~[b:b1] false	images+[b:b0 d:d0] -[e:e0 f:f0] ~[a:a2 c:c1] false
+a0 b0|d0 c3|a0 b0 c0 d0	b0 a0|c3|a0 b0 c0 d0
+= changed[] at[- - -] removed[] kept[1 0] true true	sources+[] -[d:d0] ~[] false	images+[] -[] ~[] true
+|a0|g1	|a0|g2
+= changed[] at[-] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[g:g2] false
+b0 c0 d2 a0|b2 c2 g0 d0 f0|c0 f1 a0 d0 e0 g0	b0 c0 d2 a0|b2 c2 g0 d0 f0|f1 c0 a0 d0 e0 g0
+= changed[] at[- - - - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+f0 b0 g0|a0 b1 c0 d0 e0 f0|g2 d0 a2	f0 b0 g0|b1 c0 d0 e0 f0|g2 d0 a2
+= changed[] at[- - - -] removed[] kept[] false true	sources+[] -[a:a0] ~[] false	images+[] -[] ~[] true
+g3 c0 e0|a0 b0 c0 d0|a0 b0	a0||a3 b0 c0 d0
+= changed[0:Added] at[Added -] removed[0 1 2] kept[-] true false	sources+[] -[a:a0 b:b0 c:c0 d:d0] ~[] false	images+[c:c0 d:d0] -[] ~[a:a3] false
+a1 b0 c0 d0 e0 f0 g3|d2 g1 f0 c0|b0	|g0 f0|a0 b0 c0 d0 e0 f0
+= changed[] at[-] removed[0 1 2 3 4 5 6] kept[] true false	sources+[] -[c:c0 d:d2] ~[g:g0] false	images+[a:a0 c:c0 d:d0 e:e0 f:f0] -[] ~[] false
+none	b0|c0|a3 b3 c0 d0 e3
+= changed[0:Added] at[Added -] removed[] kept[-] true false	sources+[c:c0] -[] ~[] false	images+[a:a3 b:b3 c:c0 d:d0 e:e3] -[] ~[] false
+e0 g0 c0 f0|a0 b0 c0|a0 b0 c1	g0 e0 c0 f0|a2 b0 c0|c1 b0 a0
+= changed[] at[- - - - -] removed[] kept[1 0 2 3] true true	sources+[a:a2] -[a:a0] ~[] false	images+[] -[] ~[] true
+|f1|a0 b1 c0	||a0 c0 b1
+= changed[] at[-] removed[] kept[] false true	sources+[] -[f:f1] ~[] false	images+[] -[] ~[] true
+e0 c0 g1 d0 a0 b0 f0|a1|a1 b0	e0 c0 g1 d0 a0 b0 f0||b0 a3
+= changed[] at[- - - - - - - -] removed[] kept[] false true	sources+[] -[a:a1] ~[] false	images+[] -[] ~[a:a3] false
+a0 b0||g0 f0 e0 a0 c0	a0||g0 f0 c0 e3 a0
+= changed[] at[- -] removed[1] kept[0] true false	sources+[] -[] ~[] true	images+[] -[] ~[e:e3] false
+a0 b0 c0|g0 b2|d0 g1 c0 b0 a0 f0	a0 b0 c0|g0|d0 g1 c0 b0 a0 f0
+= changed[] at[- - - -] removed[] kept[] false true	sources+[] -[b:b2] ~[] false	images+[] -[] ~[] true
+a1 b0|b0 a2|a0 b0	a1 b0|b0 a2|b0
+= changed[] at[- - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[a:a0] ~[] false
+a0 b0 c3 d3||a0 f0 g0 d0 c0	a0 b0 d3||a0 f0 g0 c0
+= changed[] at[- - - -] removed[2] kept[0 1 3] true false	sources+[] -[] ~[] true	images+[] -[d:d0] ~[] false
+|d0 a0 g0 f0 e0 b0 c0|b0 d0 f0 g3 a0 e0	|d0 a0 g0 f0 e0 b0 c0|b0 d0 g3 a0 e0
+= changed[] at[-] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[f:f0] ~[] false
+d0 e0 c0 a0 f2 g2 b0|a0 b0 c2 d0 e2|c0	d0 e0 a0 f2 g2 b0|a0 b1 d0 e2|c0
+= changed[] at[- - - - - - -] removed[2] kept[0 1 3 4 5 6] true false	sources+[] -[c:c2] ~[b:b1] false	images+[] -[] ~[] true
+none	g0 d0|d0 a0 c0 f0 e0 g2 b0|a3 c0 d0 e0 f0 b0 g0
+= changed[0:Added 1:Added] at[Added Added -] removed[] kept[- -] true false	sources+[a:a0 b:b0 c:c0 d:d0 e:e0 f:f0 g:g2] -[] ~[] false	images+[a:a3 b:b0 c:c0 d:d0 e:e0 f:f0 g:g0] -[] ~[] false
+|a0 g0|a0 d3	|a0 g0|a0 d3
+= changed[] at[-] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+b0 a0 f0 d0 c0 g0|a0 b0 c0|	||a0 b0 c1 d2 e0 f0
+= changed[] at[-] removed[0 1 2 3 4 5] kept[] true false	sources+[] -[a:a0 b:b0 c:c0] ~[] false	images+[a:a0 b:b0 c:c1 d:d2 e:e0 f:f0] -[] ~[] false
+a0|b0 a0|a0 b0 c1 d2 e0 f0 g3	||b0
+= changed[] at[-] removed[0] kept[] true false	sources+[] -[a:a0 b:b0] ~[] false	images+[] -[a:a0 c:c1 d:d2 e:e0 f:f0 g:g3] ~[] false
+d2 b0 c0 f0 e0 a0|a0 b0 c0 d0 e0 f0|a0 b0 c0 d1 e0 f0	a3 b0 c2 d0 e0 f0 g0|a0 b0 c0|a0 b0 c0
+= changed[0:Replaced 2:Relaid 3:Relaid 6:Added] at[Replaced - Relaid Relaid - - Added -] removed[] kept[- 1 2 0 4 3 -] true false	sources+[] -[d:d0 e:e0 f:f0] ~[] false	images+[] -[d:d1 e:e0 f:f0] ~[] false
+a1 b0 c1|b0 d0 f0|a1 b0 c0 d0 e0 f0	a1 b0 c1|d0 b2 f0|a1 b0 e0 c0 d0 f0
+= changed[] at[- - - -] removed[] kept[] false true	sources+[b:b2] -[b:b0] ~[] false	images+[] -[] ~[] true
+b0 g0|d0 f2 g0 b1 a0 c0 e2|a0 b1 c0 d0 e0 f0 g0	b0|d0 f2 g0 b1 a0 c0 e2|a0 b1 c0 d0 e0 f0 g0
+= changed[] at[- -] removed[1] kept[0] true false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a3|a0 c2 d0 e0 b0 g0|a0 b2 c2 d0 e3 f2	a3|a0 c2 d0 e0 b0 g0|a0 b2 d0 e3 f0
+= changed[] at[- -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[c:c2] ~[f:f0] false
+b0 c0 e0|a0 b2 d0|b0 a3 d0 e0 c0 g0	a0 b2|a3|a0 b0
+= changed[0:Added 1:Relaid] at[Added Relaid -] removed[1 2] kept[- 0] true false	sources+[a:a3] -[a:a0 b:b2 d:d0] ~[] false	images+[] -[c:c0 d:d0 e:e0 g:g0] ~[a:a0] false
+a0 b0 c0|a3 b0 c0|a1 b1 c0	b0 a0 c0|c0 b0 a3|a1 b1 c0
+= changed[] at[- - - -] removed[] kept[1 0 2] true true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+none	b3 a0 c0 d0 e2 f0 g0|c2 f0 e1|c0
+= changed[0:Added 1:Added 2:Added 3:Added 4:Added 5:Added 6:Added] at[Added Added Added Added Added Added Added -] removed[] kept[- - - - - - -] true false	sources+[c:c2 e:e1 f:f0] -[] ~[] false	images+[c:c0] -[] ~[] false
+||f1 e0 c1	||f1 e0 c1
+= changed[] at[-] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+b0 d0 g0 c0 f0 e0 a0|a0|d3 e3	b0 d0 g0 c0 f0 a0|a0|d3
+= changed[] at[- - - - - - -] removed[5] kept[0 1 2 3 4 6] true false	sources+[] -[] ~[] true	images+[] -[e:e3] ~[] false
+a2 b0|a0|a0 b0	f0 e2|a0 b0|c0 a0 b0 g0 e0
+= changed[0:Added 1:Added] at[Added Added -] removed[0 1] kept[- -] true false	sources+[b:b0] -[] ~[] false	images+[c:c0 e:e0 g:g0] -[] ~[] false
+a0 b0 c0|f2 e0 b3|a0 b0	c0 a0 b0|f2 e0 b3|a0 b0
+= changed[] at[- - - -] removed[] kept[2 0 1] true true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a0 b1 c3|g0 b3 c0|e0 a0 b1 g1	a0 b2 c2 d1 e2 f0|d0|a1 b0
+= changed[1:Relaid 2:Replaced 3:Added 4:Added 5:Added] at[- Relaid Replaced Added Added Added -] removed[] kept[0 1 - - - -] true false	sources+[d:d0] -[b:b3 c:c0 g:g0] ~[] false	images+[] -[e:e0 g:g1] ~[a:a1 b:b0] false
+a0 b0 c0|a0 b3 c0 d3 e0|a2 b0 c0 d0	e0 a1 f0 b0 c0|a0 b3 c3 d0 e0 f0 g0|a0 b0
+= changed[0:Added 1:Restyled 2:Added] at[Added Restyled Added - - -] removed[] kept[- 0 - 1 2] true false	sources+[c:c3 d:d0 f:f0 g:g0] -[c:c0 d:d3] ~[] false	images+[] -[c:c0 d:d0] ~[a:a0] false
+a0 b3 c0 d0 e3 f2|a0 e0 g0 f0 c0 d0|a0 b0 c3 d0 e0 f2	b3 c0 d0 a0 e3 f2|a0 e0 g0 f0 c0 d0|a0 c3 d0 e0 f2
+= changed[] at[- - - - - - -] removed[] kept[1 2 3 0 4 5] true true	sources+[] -[] ~[] true	images+[] -[b:b0] ~[] false
+d1 c0|f0|	d2 c0||
+= changed[0:Relaid] at[Relaid - -] removed[] kept[] false false	sources+[] -[f:f0] ~[] false	images+[] -[] ~[] true
+e3 c0|e0 g0|d0 b3 f0 g1	c0 d2 f0|a0 b0 c0 d0|a0 b0 c1 d0 e0 f1 g1
+= changed[1:Added 2:Added] at[- Added Added -] removed[0] kept[1 - -] true false	sources+[a:a0 b:b0 c:c0 d:d0] -[e:e0 g:g0] ~[] false	images+[a:a0 c:c1 e:e0] -[] ~[b:b0 f:f1] false
+none	a0 b0 c0 d0|d0 c0 e0 b2|
+= changed[0:Added 1:Added 2:Added 3:Added] at[Added Added Added Added -] removed[] kept[- - - -] true false	sources+[b:b2 c:c0 d:d0 e:e0] -[] ~[] false	images+[] -[] ~[] true
+f0 b3 a3 e0|a1|a0 b0 c3 d0 e0	a1 b0|a0 b0 c3|g3 d0 b0 c2
+= changed[0:Replaced 1:Replaced] at[Replaced Replaced -] removed[0 3] kept[- -] true false	sources+[b:b0 c:c3] -[] ~[a:a0] false	images+[g:g3] -[a:a0 e:e0] ~[c:c2] false
+a0 b0 c0 d0 e0|a0|e0 f0 d0 b0 a0 c0	g0 d0 b3 e0 f0 a3|g0|a0 b0
+= changed[0:Added 2:Replaced 4:Added 5:Replaced] at[Added - Replaced - Added Replaced -] removed[2] kept[- 3 - 4 - -] true false	sources+[g:g0] -[a:a0] ~[] false	images+[] -[c:c0 d:d0 e:e0 f:f0] ~[] false
+|a0|a0 b2 c1 d0 e0 f2	|a0|b2 c1 d3 e0 f2
+= changed[] at[-] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[a:a0] ~[d:d3] false
+g0|a0 c0 g0|a0 b0	a1|a0 b0 c0 d0 e0 f0 g0|a0
+= changed[0:Added] at[Added -] removed[0] kept[-] true false	sources+[b:b0 d:d0 e:e0 f:f0] -[] ~[] false	images+[] -[b:b0] ~[] false
+e0 f0 g0 c2 b0 d1 a0|a0|a3 b2 g0 d0 e0	f0 b0 c0 g0 a0 e1||a2 b0
+= changed[2:Relaid 5:Restyled] at[- - Relaid - - Restyled -] removed[5] kept[1 4 3 2 6 0] true false	sources+[] -[a:a0] ~[] false	images+[] -[d:d0 e:e0 g:g0] ~[a:a2 b:b0] false
+a0 b0|a0 b0 c0|g0 d0	a0 b0|a0 b0 c0|g0 d0
+= changed[] at[- - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+g0|e0 a0|c0 g3 a0 f3 d0 b0 e0	g0|e0 a0|g3 a0 f3 d0 c0 b0 e0
+= changed[] at[- -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+c0 g0 b0 d0 a0 f0 e3||a0	c0 g0 b0 d0 a0 f0 e3||a3
+= changed[] at[- - - - - - - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[a:a3] false
+a3 b0 c0 d0 e0 f2|a0 b2 c0 d2 e0|a0 b2 c1 d1 e0 f0 g0	a3 c2 d0 e0 f2|a0 c0 d2 e0|a0 b2 c0 e0 f0 g0
+= changed[1:Relaid] at[- Relaid - - - -] removed[1] kept[0 2 3 4 5] true false	sources+[] -[b:b2] ~[] false	images+[] -[d:d1] ~[c:c0] false
+none	b1|a2 b0 c0 d0|b0 g3 a0 c3 d0
+= changed[0:Added] at[Added -] removed[] kept[-] true false	sources+[a:a2 b:b0 c:c0 d:d0] -[] ~[] false	images+[a:a0 b:b0 c:c3 d:d0 g:g3] -[] ~[] false
+|b0|a0 b0 c0 d0	a2|a3 b0 c0 d0 e0|f1
+= changed[0:Added] at[Added -] removed[] kept[-] true false	sources+[a:a3 c:c0 d:d0 e:e0] -[] ~[] false	images+[f:f1] -[a:a0 b:b0 c:c0 d:d0] ~[] false
+a0|a0 b0 c0 d0 e0 f2 g0|	a0|a0 c0 d0 e0 f2 g0|
+= changed[] at[- -] removed[] kept[] false true	sources+[] -[b:b0] ~[] false	images+[] -[] ~[] true
+a0 b0 c0 d0 e0 f0|b0 e2 g2|e0 b3 f1 a0 g0	a0 b0 c0 d0 e0 f0|b0 e2|e0 b3 f1 a0 g0
+= changed[] at[- - - - - - -] removed[] kept[] false true	sources+[] -[g:g2] ~[] false	images+[] -[] ~[] true
+f0 c0 d1 a0|b2 e0 d0 f0 g0 a1|a0	f0 c0 d1 a0|b2 e0 d0 f0 g0 a1|
+= changed[] at[- - - - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[a:a0] ~[] false
+a0 b0 c0 d0 e0|e0|d0 f0 a0 e1	a0 b0 d0 e0|e0|d0 f0 a0 e1
+= changed[] at[- - - - -] removed[2] kept[0 1 3 4] true false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+c0 e0 d0 a0|d0 e0 a2 c0 b3|c0 d1 e0	c0 e0 d0 a0|d0 e0 a2 c0 b1|c0 d1
+= changed[] at[- - - - -] removed[] kept[] false true	sources+[b:b1] -[b:b3] ~[] false	images+[] -[e:e0] ~[] false
+c0 a1 b0 g0 f0 e0 d0|a0|a0 b0 c0	c0 a1 b0 g3 f0 e0 d0|a1|a2 b3 c0
+= changed[3:Replaced] at[- - - Replaced - - - -] removed[] kept[0 1 2 - 4 5 6] true false	sources+[] -[] ~[a:a1] false	images+[] -[] ~[a:a2 b:b3] false
+g0 f0|a0|e1 b0 d0 a1 c0	|c0|a0 b0 c0 d0 e0 f0
+= changed[] at[-] removed[0 1] kept[] true false	sources+[c:c0] -[a:a0] ~[] false	images+[f:f0] -[] ~[a:a0 e:e0] false
+a0 b3 c0 d3 e0 f0 g0||a0 b3 c0 d2 e2 f3 g0	a0||a2 b0 c0 d3
+= changed[] at[- -] removed[1 2 3 4 5 6] kept[0] true false	sources+[] -[] ~[] true	images+[] -[e:e2 f:f3 g:g0] ~[a:a2 b:b0 d:d3] false
+none	a0|c0 d0 e0 b0 g0 a0|e2
+= changed[0:Added] at[Added -] removed[] kept[-] true false	sources+[a:a0 b:b0 c:c0 d:d0 e:e0 g:g0] -[] ~[] false	images+[e:e2] -[] ~[] false
+|d2 b1 f0 a0|a0 b0 c2	a0 b0 c0 d0|f0 a2|g0 d0 a0
+= changed[0:Added 1:Added 2:Added 3:Added] at[Added Added Added Added -] removed[] kept[- - - -] true false	sources+[a:a2] -[a:a0 b:b1 d:d2] ~[] false	images+[d:d0 g:g0] -[b:b0 c:c2] ~[] false
+a0 b1 c0 d0|c0 e0 f0 d0|b0 g0 a0 c0 e0 f0 d0	c0 b1 a0 d0|c0 e0|b0 g0 a0 c0 e0 f2 d0
+= changed[] at[- - - - -] removed[] kept[2 1 0 3] true true	sources+[] -[d:d0 f:f0] ~[] false	images+[] -[] ~[f:f2] false
+g2|a0 b0|a3	e0 c0|a1 b1 c0 d0 e0 f0 g0|a0 d1 g0 e3 f0
+= changed[0:Added 1:Added] at[Added Added -] removed[0] kept[- -] true false	sources+[c:c0 d:d0 e:e0 f:f0 g:g0] -[] ~[a:a1 b:b1] false	images+[d:d1 e:e3 f:f0 g:g0] -[] ~[a:a0] false
+b0|a0|a0 b0 c2	||c2 a0 b0
+= changed[] at[-] removed[0] kept[] true false	sources+[] -[a:a0] ~[] false	images+[] -[] ~[] true
+a0 b0 c1 d0 e2|c0 g1|b0 a0 f0 d0	b0 c1 d0 e2|c0 g1|b0 a0 f0 d0
+= changed[] at[- - - - -] removed[0] kept[1 2 3 4] true false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+f0|a0 b0 c0 d3 e0 f3|	c0 d0 g0 f2|a0 b0 c0 d0|g0 e0 d1
+= changed[0:Added 1:Added 2:Added 3:Relaid] at[Added Added Added Relaid -] removed[] kept[- - - 0] true false	sources+[d:d0] -[d:d3 e:e0 f:f3] ~[] false	images+[d:d1 e:e0 g:g0] -[] ~[] false
+d0 e3 f0 b1 g0|a0 b0 c0 d0 e0 f0 g2|	b0 c0 d0 f0|a0 b0 c0 d0 e0 f0|
+= changed[0:Restyled 1:Added] at[Restyled Added - - -] removed[1 4] kept[3 - 0 2] true false	sources+[] -[g:g2] ~[] false	images+[] -[] ~[] true
+a0 b2|e0 d2 g1 b0 a3 c0|a0 b0 c3 d0 e3	a0 b3|e0 d2 g1 b0 a3 c0|a0 b0 c3 d0 e3
+= changed[1:Replaced] at[- Replaced -] removed[] kept[0 -] true false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a0 c1|a0 g2 f2 c1 e0 b1 d0|g0 c0 a0	a2 c1|a0 g2 f2 c1 e0 b1 d0|g0 c0
+= changed[0:Relaid] at[Relaid - -] removed[] kept[] false false	sources+[] -[] ~[] true	images+[] -[a:a0] ~[] false
+none	d0|a0 b0 c0 d0 e1|a2
+= changed[0:Added] at[Added -] removed[] kept[-] true false	sources+[a:a0 b:b0 c:c0 d:d0 e:e1] -[] ~[] false	images+[a:a2] -[] ~[] false
+a0 b0 c2 d0|a2|c0 a3 f2 d0 b0 e0 g2	a0 b0 c0|a0 b0|a3 c0 d0 g0
+= changed[2:Relaid] at[- - Relaid -] removed[3] kept[0 1 2] true false	sources+[a:a0 b:b0] -[a:a2] ~[] false	images+[] -[b:b0 e:e0 f:f2] ~[g:g0] false
+b0 f0 c0 a0 d3 e2 g0|a0 b0 c3 d0 e0 f0|a0 c0	c0 a0 b1 f0 d0 e0|a3 b0 c0 d0|a0 b0 c0 d2
+= changed[2:Restyled 4:Replaced 5:Relaid] at[- - Restyled - Replaced Relaid -] removed[6] kept[2 3 0 1 - 5] true false	sources+[a:a3 c:c0] -[a:a0 c:c3 e:e0 f:f0] ~[] false	images+[b:b0 d:d2] -[] ~[] false
+f0 d0 e0 g0 c0 b3 a0|d0 g0 b0 e0 f0 a1|f0 d0 a0 c3 e0 b0	f0 d0 e0 g0 c0 b3 a0|d0 g0 e0 f0 a1 b0|f0 d0 b0 a0 c3 e0
+= changed[] at[- - - - - - - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a0 b0 c1 d2 e0|a0 b0 c3 d0 e0 f0|a0 b0 c0 d0 e0 f0 g0	a0 b0 c1 d2 e0|b0 c3 d0 e0 f0|a0 b0 c0 d0 e0 f0 g0
+= changed[] at[- - - - - -] removed[] kept[] false true	sources+[] -[a:a0] ~[] false	images+[] -[] ~[] true
+|a0 b0 c2 d0 e0 f2|c0 d0 a2 b0 e0	|a0 b0 c2 d0 e0 f2|c0 d0 a2 b0 e0
+= changed[] at[-] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+f2 c0 a0|a0 b1 c0 d3 e0 f3|c2 g0	f2 c0 a0|a0 c1 b1 d3 e0 f3|c0 g1
+= changed[] at[- - - -] removed[] kept[] false true	sources+[] -[] ~[c:c1] false	images+[] -[] ~[c:c0 g:g1] false
+|e0 d0 a2 g0 f3 b0 c0|c0 f2	|e0 d0 g0 a2 f3 b0 c0|c3 f2
+= changed[] at[-] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[c:c3] false
+b0 g1 d1 c0|a0 b0|a0 b0 c0	g0 d1 c0 b0|a0|a0 b0 c0
+= changed[0:Restyled] at[Restyled - - - -] removed[] kept[1 2 3 0] true false	sources+[] -[b:b0] ~[] false	images+[] -[] ~[] true
+a2 b1|a0 b1 c0 d0 e0 f0 g2|a0 b0 c0 d0	b1 d0 g0 f0 a0 e2|f0 g3 e0 c0 b1|b3 a0 f0 e0 c0
+= changed[1:Added 2:Added 3:Added 4:Relaid 5:Added] at[- Added Added Added Relaid Added -] removed[] kept[1 - - - 0 -] true false	sources+[g:g3] -[a:a0 d:d0 g:g2] ~[] false	images+[e:e0 f:f0] -[d:d0] ~[b:b3] false
+none	b1 f2 d0|a0 b0 c0 d0 e0 f1 g0|
+= changed[0:Added 1:Added 2:Added] at[Added Added Added -] removed[] kept[- - -] true false	sources+[a:a0 b:b0 c:c0 d:d0 e:e0 f:f1 g:g0] -[] ~[] false	images+[] -[] ~[] true
+e1 f1 g0 b0|a0 b0 c0 d0 e0 f0|a0 f0 g0 d0 b0	g0 f1 b0|a0 b0 d0 e0 f1|a0 f0 g0 d0 b0
+= changed[] at[- - - -] removed[0] kept[2 1 3] true false	sources+[] -[c:c0] ~[f:f1] false	images+[] -[] ~[] true
+||a0 b1 c0 d0 e0 f0 g0	||b1 a0 c0 d0 e0 f0 g0
+= changed[] at[-] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a0 b0 c0|a0 b0 c2 d0 e0|a3 b0 c0	g0 b0|c1 b1 e0 d0|b0 g2 e0 c0 f0 d0 a0
+= changed[0:Added] at[Added - -] removed[0 2] kept[- 1] true false	sources+[c:c1] -[a:a0 c:c2] ~[b:b1] false	images+[d:d0 e:e0 f:f0 g:g2] -[] ~[a:a0] false
+g0 d0 f0 b0 e0||a0	g3 d0 f0 b0||a0
+= changed[0:Replaced] at[Replaced - - - -] removed[4] kept[- 1 2 3] true false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a0 b0 c1 d0 e0 f2|b0 g0|a0 b0 c0 d2	a2 b0 c0|a0 f2 e3 d0 c0|a1 b3 c0 d0
+= changed[0:Relaid 2:Restyled] at[Relaid - Restyled -] removed[3 4 5] kept[0 1 2] true false	sources+[a:a0 c:c0 d:d0 e:e3 f:f2] -[b:b0 g:g0] ~[] false	images+[] -[] ~[a:a1 b:b3 d:d0] false
+a0 b0 c1 d2 e0 f0|d0 a1 b1 g0|a0 b0 c0 d0 e0	b0 c1 d2 e0 f0|g0 d0 a1 b1|a0 b0 c0 d0 e0
+= changed[] at[- - - - - -] removed[0] kept[1 2 3 4 5] true false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a1 g0|f0 g2 c1|a2 b3 c0 d0 e0	a1 g0|c1 f0 g2|a2 b3 c2 d0 e2
+= changed[] at[- - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[c:c2 e:e2] false
+a2 b2|a0 b1 c0 d0|a3 b0 c0 d0	|a0 c0|a0 b0 c0
+= changed[] at[-] removed[0 1] kept[] true false	sources+[] -[b:b1 d:d0] ~[] false	images+[] -[d:d0] ~[a:a0] false
+a3 e0 c1|d0 g0|a0 b2	e0 c1|d0 g0|a1 b2
+= changed[] at[- - -] removed[0] kept[1 2] true false	sources+[] -[] ~[] true	images+[] -[] ~[a:a1] false
+none	|a0 b0 c0 d0 e0 g0|f0 b0 d3 a1 g0 e0 c0
+= changed[] at[-] removed[] kept[] false true	sources+[a:a0 b:b0 c:c0 d:d0 e:e0 g:g0] -[] ~[] false	images+[a:a1 b:b0 c:c0 d:d3 e:e0 f:f0 g:g0] -[] ~[] false
+d2 c2 b1|a3 b0 c0 d0 e0 f0 g1|e1 b0 d0	a0 b0 c0|a1 b0 c0 d0|a1 b2 c0
+= changed[0:Added 1:Restyled 2:Relaid] at[Added Restyled Relaid -] removed[0] kept[- 2 1] true false	sources+[a:a1] -[a:a3 e:e0 f:f0 g:g1] ~[] false	images+[a:a1 c:c0] -[d:d0 e:e1] ~[b:b2] false
+a0 b0 c0 d0 e0|c0 a0 b0 d0 f0 g3|g0 c0	a0 b0 c0 d0 e0|c0 a0 b0 d0 f0 g3|g0 c0
+= changed[] at[- - - - - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a0 b0 c0 d0 e3|g0 a0 e0 d0|g2 e0 a0 d0 f0 c0 b0	a0 b0 c0 d0 e1|g0 a0 e0 d0|g2 e0 a0 d0 f0 c0 b0
+= changed[4:Replaced] at[- - - - Replaced -] removed[] kept[0 1 2 3 -] true false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a0 b0|b0 a0 c0 d3 e0 g0 f0|	a0 b0|b0 a0 c0 d3 e0 f0|
+= changed[] at[- - -] removed[] kept[] false true	sources+[] -[g:g0] ~[] false	images+[] -[] ~[] true
+a0 b0 c0|a0 e0 g0 d0|a0 b0	a0 b0 c1 d0 e0 f3|c0 g0|
+= changed[2:Restyled 3:Added 4:Added 5:Added] at[- - Restyled Added Added Added -] removed[] kept[0 1 2 - - -] true false	sources+[c:c0] -[a:a0 d:d0 e:e0] ~[] false	images+[] -[a:a0 b:b0] ~[] false
+a0 b2 c0 d0|a0 b0 c0 d0 e1 f0|e0 f3 a0 c0 d0 g0 b0	b2 c0 d0|b0 c0 d0 e1 f0 a0|e0 f3 a0 c0 d0 g0
+= changed[] at[- - - -] removed[0] kept[1 2 3] true false	sources+[] -[] ~[] true	images+[] -[b:b0] ~[] false
+g0 d0|d2 a0 e0 b2 c0 g0 f3|a0 b0 c0 d0 e0	d0|d2 a0 e0 g0 f3|b0 a0 c0 d0 e0
+= changed[] at[- -] removed[0] kept[1] true false	sources+[] -[b:b2 c:c0] ~[] false	images+[] -[] ~[] true
+b2 g0 a0 e3 c0 f0 d0||a0 b0 c0	a0 b2 g0 e3 c0 f0 d0||a0 b0 c0
+= changed[] at[- - - - - - - -] removed[] kept[2 0 1 3 4 5 6] true true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a1 b0 c0 d0 e0 f0 g0|a0 b0 c0 d1 e0|d0 e0 b0 a2 g0 f0	a1 c0 d0 e0 f0 g0 b0|a0 b0 c1 d1 e0|d0 b0 a2 g0 f0
+= changed[] at[- - - - - - - -] removed[] kept[0 2 3 4 5 6 1] true true	sources+[] -[] ~[c:c1] false	images+[] -[e:e0] ~[] false
+none	e0 f1 d0 b0 c0 a0|b0|e1 a0 g0 d0 b0 f0 c0
+= changed[0:Added 1:Added 2:Added 3:Added 4:Added 5:Added] at[Added Added Added Added Added Added -] removed[] kept[- - - - - -] true false	sources+[b:b0] -[] ~[] false	images+[a:a0 b:b0 c:c0 d:d0 e:e1 f:f0 g:g0] -[] ~[] false
+b2 a0 g3 f0 c0 d0|g0 d0|b0 e0 d3	b2 g3 a0 c0 d0|d3 g0|b0 e0 d3
+= changed[] at[- - - - - -] removed[3] kept[0 2 1 4 5] true false	sources+[d:d3] -[d:d0] ~[] false	images+[] -[] ~[] true
+e0 a0|a0 b0 c0 d2 e0 f0 g0|a0 b0 c0 d0 e0 f1	e0 a0|a0 b1 c0 d2 f0 g0|a0 b0 c0 d0 e0 f3
+= changed[] at[- - -] removed[] kept[] false true	sources+[] -[e:e0] ~[b:b1] false	images+[] -[] ~[f:f3] false
+a2 b0||e0 g0 b1	a1 b0 c0 d0 e3|a0 b2 c0 d0 e1 f2 g0|a0 b0 c0
+= changed[0:Relaid 2:Added 3:Added 4:Added] at[Relaid - Added Added Added -] removed[] kept[0 1 - - -] true false	sources+[a:a0 b:b2 c:c0 d:d0 e:e1 f:f2 g:g0] -[] ~[] false	images+[a:a0 c:c0] -[e:e0 g:g0] ~[b:b0] false
+f3 d0 a0 g1 c3|a2 b0 c0 d0 e1 f0|a0 b0 c1 d0 e2 f2	f3 d0 a0 g1 c3|a2 b0 c0 d0 e1 f0|a0 b0 d0 e2 f2
+= changed[] at[- - - - - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[c:c1] ~[] false
+a0 g2 c0 d0|a0 b0 c0 d0 e0 f0 g2|a0 b2 c0 d0 e0 f0 g0	a0 g2 d0|a0 b0 c0 f3 d0 e0 g2|a0 b2 c0 d0 e0 g0 f0
+= changed[] at[- - - -] removed[2] kept[0 1 3] true false	sources+[f:f3] -[f:f0] ~[] false	images+[] -[] ~[] true
+g3 d0 e0 c0 a0 b0 f2|a0 b0 c1 d0 e1|a0	|g3 f0 e0 c0 a0 b0 d0|
+= changed[] at[-] removed[0 1 2 3 4 5 6] kept[] true false	sources+[f:f0 g:g3] -[] ~[c:c0 e:e0] false	images+[] -[a:a0] ~[] false
+c0 d0 a0|g0 c0|g0 b0	c0 a0|g0 c3|g0
+= changed[] at[- - -] removed[1] kept[0 2] true false	sources+[c:c3] -[c:c0] ~[] false	images+[] -[b:b0] ~[] false
+g3 b0 a0 c1 e2|g2|d0 b0	c0 a0 e1 b0 d0 g2 f3|a0 b0 c0|a0 b1 c0 d1 e0
+= changed[0:Restyled 2:Relaid 4:Added 5:Replaced 6:Added] at[Restyled - Relaid - Added Replaced Added -] removed[] kept[3 2 4 1 - - -] true false	sources+[a:a0 b:b0 c:c0] -[g:g2] ~[] false	images+[a:a0 c:c0 e:e0] -[] ~[b:b1 d:d1] false
+a0|a0 b1 c0 d0|a0 b0	a0|a0 b1 d0|
+= changed[] at[- -] removed[] kept[] false true	sources+[] -[c:c0] ~[] false	images+[] -[a:a0 b:b0] ~[] false
+none	b0 c0 d0 e1|a0 c1 d0|b0
+= changed[0:Added 1:Added 2:Added 3:Added] at[Added Added Added Added -] removed[] kept[- - - -] true false	sources+[a:a0 c:c1 d:d0] -[] ~[] false	images+[b:b0] -[] ~[] false
+a0 b0 c0 d1 e2|g0 e0 c0|c0 b1 e0 g0 a0 f3 d0	b0 d1 e2 a0|g0 c0 e0|c0 b1 e0 a0 f3 d0
+= changed[] at[- - - - -] removed[2] kept[1 3 4 0] true false	sources+[] -[] ~[] true	images+[] -[g:g0] ~[] false
+a3 b0|b1 d2 e3 c0 g0 a0|a0 b0 c0	a3 b0|d2 g0 e3 c0 a0|c0 a0 b0
+= changed[] at[- - -] removed[] kept[] false true	sources+[] -[b:b1] ~[] false	images+[] -[] ~[] true
+a0 b1 c1 d0 e0 f3|e0 b0 d2 c0 a0 f3|a0 b0 c0 d0	a0 b2 c1 d0 e1 f3|e0 b0 d2 c1 f3|a0 b0 c0 d0
+= changed[1:Relaid 4:Restyled] at[- Relaid - - Restyled - -] removed[] kept[] false false	sources+[] -[a:a0] ~[c:c1] false	images+[] -[] ~[] true
+a1 b0 c1 d0 e2 f0 g0|a3 f0 e0 d1 c0 b0|b0 c0 e0 f2 g0 a0	a1 b0 c1 d0 e2 f0|a3 e0 d1 c0 f2 b0|b0 c3 e1 f2 g0 a0
+= changed[] at[- - - - - - -] removed[6] kept[0 1 2 3 4 5] true false	sources+[f:f2] -[f:f0] ~[] false	images+[] -[] ~[c:c3 e:e1] false
+c0 e0 g0 a0 d2 f3|c0 e0 d0|	c0 e0 g0 a0 d2 f3|c2 e0 d0|
+= changed[] at[- - - - - - -] removed[] kept[] false true	sources+[c:c2] -[c:c0] ~[] false	images+[] -[] ~[] true
+a0|a0 b0 c0|b2 f0 a0 c0 e0 d0	a1 c0 d0 e0 b0 g0|e0 d0 f2 b1 a0 c3 g2|a0 b0 c0 d0 e0 f0
+= changed[0:Restyled 1:Added 2:Added 3:Added 4:Added 5:Added] at[Restyled Added Added Added Added Added -] removed[] kept[0 - - - - -] true false	sources+[c:c3 d:d0 e:e0 f:f2 g:g2] -[c:c0] ~[b:b1] false	images+[] -[] ~[b:b0] false
+a2 b0 c1 d0 e0 f0|a0 b0 c0 d0 e0 f0|a0 b0 c0 d0 e0 f0 g0	b0 a2 c1 d0 e0|a0 c0 b0 d0 e0 f0|a0 b0 g0 c0 d0 e0 f0
+= changed[] at[- - - - - -] removed[5] kept[1 0 2 3 4] true false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a0 b0 c0 d0 e0 f0 g0|a0 b0 d0 g0 f1 c0|	a2 b0 c0 d0 e0 f0 g0|a0 b0 d0 g0 f1 c0|
+= changed[0:Relaid] at[Relaid - - - - - - -] removed[] kept[] false false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a1 b0 c0 d0 e3 f0|e0 a0 f0 d2 c0 g3 b0|	a1 b0 c0 d0 e3 f0|e0 a0 f0 d2 c0 g3 b0|
+= changed[] at[- - - - - - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+none	a0 b0|a0|a3 b0 c0 e0 f0 g0
+= changed[0:Added 1:Added] at[Added Added -] removed[] kept[- -] true false	sources+[a:a0] -[] ~[] false	images+[a:a3 b:b0 c:c0 e:e0 f:f0 g:g0] -[] ~[] false
+a2 f0 d0 b0 c2 g2|a3 b0 c1 d2 e0 f0|a0 b0 c2	a2 f0 d0 b0 c2 g2|a3 b0 c1 d2 e0 f0|b0
+= changed[] at[- - - - - - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[a:a0 c:c2] ~[] false
+c0 f0 b0 g0|a0|c0 g1	f0 c0 b0 g0|a1|c0 g1
+= changed[] at[- - - - -] removed[] kept[1 0 2 3] true true	sources+[] -[] ~[a:a1] false	images+[] -[] ~[] true
+c0 e0|a0 b0|	e0|a0 b0|
+= changed[] at[- -] removed[0] kept[1] true false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a0 b0 c2 d0 e0 f3|g3 c0 d0 b0 a0 e0 f0|a3 b2 c0 d3 e0 f0	a0 b0 c2 d0 e0 f3|g3 c0 d0 b0 a0 e0 f0|a3 c0 d3 e0 f2
+= changed[] at[- - - - - - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[b:b2] ~[f:f2] false
+e3 b0|b0 f0 c2 e1|a0 b0	e3|b0 f0 c2 e1|a0
+= changed[] at[- -] removed[1] kept[0] true false	sources+[] -[] ~[] true	images+[] -[b:b0] ~[] false
+a3|g0 f0|c0 e3	d0|a0 b1 c0 d0 e0 f0|a2 b0 c0
+= changed[0:Added] at[Added -] removed[0] kept[-] true false	sources+[a:a0 b:b1 c:c0 d:d0 e:e0] -[g:g0] ~[] false	images+[a:a2 b:b0] -[e:e3] ~[] false
+a0 b0 c0|d0 e0 b0 g0|c0 b0 g0 f0 a0	a0 b1 c2 d0 e1 f0||
+= changed[1:Restyled 2:Relaid 3:Added 4:Added 5:Added] at[- Restyled Relaid Added Added Added -] removed[] kept[0 1 2 - - -] true false	sources+[] -[b:b0 d:d0 e:e0 g:g0] ~[] false	images+[] -[a:a0 b:b0 c:c0 f:f0 g:g0] ~[] false
+d2 g1 f0 b0|a0 b0|a0	b0 d2 g1 f0|a0|a1
+= changed[] at[- - - - -] removed[] kept[3 0 1 2] true true	sources+[] -[b:b0] ~[] false	images+[] -[] ~[a:a1] false
+a1|a1|a0 b1 c2 d0 e0 f3 g0	a3|a1|a0 b1 d0 e0 f3 g0
+= changed[0:Replaced] at[Replaced -] removed[] kept[-] true false	sources+[] -[] ~[] true	images+[] -[c:c2] ~[] false
+none	a1|e0|a0 b1
+= changed[0:Added] at[Added -] removed[] kept[-] true false	sources+[e:e0] -[] ~[] false	images+[a:a0 b:b1] -[] ~[] false
+e2 b0 g0 a0|g0 f0 b0 a0|c3 b0	e2 b0 g0 a0|g0 f0 b0 a0|c3 b1
+= changed[] at[- - - - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[b:b1] false
+a1 b0 c0||a0	c0 e3|a3|a0 b0 c0 d0 e0 f0 g0
+= changed[1:Added] at[- Added -] removed[0 1] kept[2 -] true false	sources+[a:a3] -[] ~[] false	images+[b:b0 c:c0 d:d0 e:e0 f:f0 g:g0] -[] ~[] false
+f0 g0 d0|c0 e2 f0 g0 d1|e3 b0 a0 f0	f3 g0|c0 e2 f0 g0 d1|e3 b0 a0 f0
+= changed[0:Replaced] at[Replaced - -] removed[2] kept[- 1] true false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a3 b2 c0 d3 e0 f0 g0|a2 g0 d0 e1 c0|	a3 b2 c0 d2 e0 f0 g0|e1 a2 g0 d0 c0|
+= changed[3:Replaced] at[- - - Replaced - - - -] removed[] kept[0 1 2 - 4 5 6] true false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a0 b1 c0 d0 e0|e0 a0 f0 c0|a0 b0 c0 d0 e3	a0 b1 c0 d0 e0|e0 a0 f0 c0|a0 b0 e3 c0 d0
+= changed[] at[- - - - - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a0|e0 c0|e0	|e0 c0|
+= changed[] at[-] removed[0] kept[] true false	sources+[] -[] ~[] true	images+[] -[e:e0] ~[] false
+g1|e0|g0 e0 b2 a0	g1||g0 e2 b2 a0
+= changed[] at[- -] removed[] kept[] false true	sources+[] -[e:e0] ~[] false	images+[] -[] ~[e:e2] false
+c0 e1 d1 g0 b0|a0|e0 c0 f0 a0 b3 d1	a1 b0 c0 d0|e0 d3 a2 b3 g0|a0 b1 c0 d0 e3
+= changed[0:Added 3:Restyled] at[Added - - Restyled -] removed[1 3] kept[- 4 0 2] true false	sources+[a:a2 b:b3 d:d3 e:e0 g:g0] -[a:a0] ~[] false	images+[] -[f:f0] ~[b:b1 d:d0 e:e3] false
+b0 g0 d0 e0 f0|g3 b0 c0 d0 e0 a0 f0|g0 a0 f0	f0 c0 a0 e1|f0 a0|
+= changed[1:Added 2:Added 3:Restyled] at[- Added Added Restyled -] removed[0 1 2] kept[4 - - 3] true false	sources+[] -[b:b0 c:c0 d:d0 e:e0 g:g3] ~[] false	images+[] -[a:a0 f:f0 g:g0] ~[] false
+none	b0 c1 d1 e0 f0|e0|d0 e0 a2 b0 f0
+= changed[0:Added 1:Added 2:Added 3:Added 4:Added] at[Added Added Added Added Added -] removed[] kept[- - - - -] true false	sources+[e:e0] -[] ~[] false	images+[a:a2 b:b0 d:d0 e:e0 f:f0] -[] ~[] false
+|a0 b0 c0 d3 e3 f0|a2 b0 c3 d0 e2 f1 g0	|a0 b0 c0 d0|a0 b0 c0 d0
+= changed[] at[-] removed[] kept[] false true	sources+[d:d0] -[d:d3 e:e3 f:f0] ~[] false	images+[] -[e:e2 f:f1 g:g0] ~[a:a0 c:c0] false
+d0 g0|a0 d0 g0 f0 e0 c0 b0|a0	d0 g0|a0 g0 e0 c0 b0|
+= changed[] at[- - -] removed[] kept[] false true	sources+[] -[d:d0 f:f0] ~[] false	images+[] -[a:a0] ~[] false
+g0 d0 f2|a0|a0	d0 g0 f2|a0|
+= changed[] at[- - - -] removed[] kept[1 0 2] true true	sources+[] -[] ~[] true	images+[] -[a:a0] ~[] false
+d0 a0 e0 b1 f0 c0|b0 g0 f1 e3|g0 b0	|c0 g0|a0 f2 c0
+= changed[] at[-] removed[0 1 2 3 4 5] kept[] true false	sources+[c:c0] -[b:b0 e:e3 f:f1] ~[] false	images+[a:a0 c:c0 f:f2] -[b:b0 g:g0] ~[] false
+a0 b0 c0 d1|f3 c0 e0 d0 b0 g0|g3 c0	a0 b3 c1 d1|f3 c0 e0 d0 b3|g3 c0
+= changed[1:Replaced 2:Restyled] at[- Replaced Restyled - -] removed[] kept[0 - 2 3] true false	sources+[b:b3] -[b:b0 g:g0] ~[] false	images+[] -[] ~[] true
+a2 b2 c0|a0 b0|c0 f0 g2 d0 e0 a0	a2 b2 c0|a2 b0|c0 f0 g0 d0 e0 a0
+= changed[] at[- - - -] removed[] kept[] false true	sources+[a:a2] -[a:a0] ~[] false	images+[] -[] ~[g:g0] false
+d0 a0 g2 e0 b1 f0 c0|g0 c0 e0 a0 b0 d0|e0 b0 d0	d0 a0 g2 e0 b1 f0 c0|g0 c0 e0 a0 b0 d0|e0 b0 d0
+= changed[] at[- - - - - - - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+e3 g0 c2|b0 a3 g0 e0 c1|	e3 g0|b0 a3 g0 c1|
+= changed[] at[- - -] removed[2] kept[0 1] true false	sources+[] -[e:e0] ~[] false	images+[] -[] ~[] true
+a0 g0 d0 c0 b0 f0|a0 b3 c1 d0 e0|a1	a0 g0 d0 c0 b0 f0|a0 c1 d0 e0|a3
+= changed[] at[- - - - - - -] removed[] kept[] false true	sources+[] -[b:b3] ~[] false	images+[] -[] ~[a:a3] false
+none	a0 f2||a1 c0 b2 d0
+= changed[0:Added 1:Added] at[Added Added -] removed[] kept[- -] true false	sources+[] -[] ~[] true	images+[a:a1 b:b2 c:c0 d:d0] -[] ~[] false
+a0|a0 b0 c0 d0 e0 f0|a0	a0|a0 b0 c0 d0 e0 f0|a0
+= changed[] at[- -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a2 b3 c0 d0 e0||	a2 d0 c0 e0||
+= changed[] at[- - - - -] removed[1] kept[0 3 2 4] true false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+g1 b0 f0 d3 c0 a0|a0 b0 c0 d0 e0|a0	a2 b0 c0 d3 e0 f0 g0|e3 b0|a0
+= changed[0:Relaid 4:Added 6:Restyled] at[Relaid - - - Added - Restyled -] removed[] kept[5 1 4 3 - 2 0] true false	sources+[e:e3] -[a:a0 c:c0 d:d0 e:e0] ~[] false	images+[] -[] ~[] true
+a0|g0|f0 a0 c0 b0 d0 e0	a0|g0|f0 a0 c0 e0
+= changed[] at[- -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[b:b0 d:d0] ~[] false
+d0 e1 a0 c0 f0 b0||b0 f1 c0 a0 g3 d0 e0	c0 g0 b0 d0 a0 f1 e0|a3 b0 c0 d2|a1 b0 c0 d0
+= changed[1:Added 5:Restyled 6:Restyled] at[- Added - - - Restyled Restyled -] removed[] kept[3 - 5 0 2 4 1] true false	sources+[a:a3 b:b0 c:c0 d:d2] -[] ~[] false	images+[] -[e:e0 f:f1 g:g3] ~[a:a1] false
+d0 g1 b0 a1|a0 b0 c0 d0 e0|a0 b0	||a3 b2 c2 d0 e3 f0
+= changed[] at[-] removed[0 1 2 3] kept[] true false	sources+[] -[a:a0 b:b0 c:c0 d:d0 e:e0] ~[] false	images+[c:c2 d:d0 e:e3 f:f0] -[] ~[a:a3 b:b2] false
+a0 d1 b0|a3 d1 c0|a0 e0 c3 b0	a0 d1 b0|a2 d1 c0|a0 e0 c3 b0
+= changed[] at[- - - -] removed[] kept[] false true	sources+[a:a2] -[a:a3] ~[] false	images+[] -[] ~[] true
+a3 d3|a0 b0 c1 d0 e0 f0 g0|a0 b0 c2 d0	a2 d0|a0 b0 c1 d0 e0 f0 g0|b0 c2 d0
+= changed[0:Replaced 1:Replaced] at[Replaced Replaced -] removed[] kept[- -] true false	sources+[] -[] ~[] true	images+[] -[a:a0] ~[] false
+c1 a0|b0|b0 a0 f3 c0 g0 e2 d1	c1|b1|b0 a0 f3 c0 g0 e2 d1
+= changed[] at[- -] removed[1] kept[0] true false	sources+[] -[] ~[b:b1] false	images+[] -[] ~[] true
+none	a0 b0 c3|d0 c0 a0|a0 b1 c0 d0 e2
+= changed[0:Added 1:Added 2:Added] at[Added Added Added -] removed[] kept[- - -] true false	sources+[a:a0 c:c0 d:d0] -[] ~[] false	images+[a:a0 b:b1 c:c0 d:d0 e:e2] -[] ~[] false
+c0 f0 a0 g0 b0 e0|a0|a1 b1 c0 d0 e0 f0	c0 f0 a0 g0 b0 e0|a0|a1 b1 c0 d0 e0 f0
+= changed[] at[- - - - - - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+b0 g0 f0 a0 d3 c0|a2 b0 c2 d0 e0|g3 e0 a0 c0	b0 g0 a0 d3 c0|a2 b0 c2 d3 e0|g3 e0 a0 c0
+= changed[] at[- - - - - -] removed[2] kept[0 1 3 4 5] true false	sources+[d:d3] -[d:d0] ~[] false	images+[] -[] ~[] true
+g0 a1 d3|a0 b0 c0 d3 e2 f2|b0 g3	b0 c0|a0 b1 d0 g0 c0|g0 d0
+= changed[0:Added 1:Added] at[Added Added -] removed[0 1 2] kept[- -] true false	sources+[d:d0 g:g0] -[d:d3 e:e2 f:f2] ~[b:b1] false	images+[d:d0] -[b:b0] ~[g:g0] false
+e0 a0 c0 f3 d0|a0 b1 c0 d2 e0 f0|e0 g0 d0	e0 a0 c0 f3 d0|a0 b1 c1 d2 e0 f0|g0 d0
+= changed[] at[- - - - - -] removed[] kept[] false true	sources+[] -[] ~[c:c1] false	images+[] -[e:e0] ~[] false
+a0 c0 d3 g0||a3 b3 c0 d2 e0	a0 c0 d0 g0||a3 b3 c0 d2 e0
+= changed[2:Replaced] at[- - Replaced - -] removed[] kept[0 1 - 3] true false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a0|a3 b0 c0|a0 b0 c0 d0 e0	a0|a3 b0 c0|a0 d0 e0
+= changed[] at[- -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[b:b0 c:c0] ~[] false
+f0 a2 d3 c0 g1 e0 b1|a0 b1 c0 d3 e0|	a0 b0|g2 a0 e0 f0 b0|
+= changed[0:Relaid 1:Restyled] at[Relaid Restyled -] removed[0 2 3 4 5] kept[1 6] true false	sources+[f:f0 g:g2] -[c:c0 d:d3] ~[b:b0] false	images+[] -[] ~[] true
+g0 e0 c2 d3 a0|b2 f0 a0 c0|b0	g0 e0 c2 d2 a0|b2 f0 a0 c0|b3
+= changed[3:Replaced] at[- - - Replaced - -] removed[] kept[0 1 2 - 4] true false	sources+[] -[] ~[] true	images+[] -[] ~[b:b3] false
+a2||a0	a2||a0
+= changed[] at[- -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+none	c0 a0 d0 g0 f3 b0 e0||
+= changed[0:Added 1:Added 2:Added 3:Added 4:Added 5:Added 6:Added] at[Added Added Added Added Added Added Added -] removed[] kept[- - - - - - -] true false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a0 b0 c1|a0 b0 c0 d0 e3 f0|c3 f0	a2 b0 c1|a0 b3 c0 d0 e3 f0|c2 f0
+= changed[0:Relaid] at[Relaid - - -] removed[] kept[] false false	sources+[b:b3] -[b:b0] ~[] false	images+[] -[] ~[c:c2] false
+a0 b0||a0	d0 g2 b0 f1 a0 e0|a0 f0 c0 e3 b0 g0 d0|a0 b0 c0 d3 e0 f0 g0
+= changed[0:Added 1:Added 3:Added 5:Added] at[Added Added - Added - Added -] removed[] kept[- - 1 - 0 -] true false	sources+[a:a0 b:b0 c:c0 d:d0 e:e3 f:f0 g:g0] -[] ~[] false	images+[b:b0 c:c0 d:d3 e:e0 f:f0 g:g0] -[] ~[] false
+a3 b0 c0 d0 e0 f0|a0 b2 c0 d0 e0 f0 g0|	a3 b0 c0 d0 e0 f0|a0 b2 c0 d0 f0 g0|
+= changed[] at[- - - - - - -] removed[] kept[] false true	sources+[] -[e:e0] ~[] false	images+[] -[] ~[] true
+a0 b0 c0 d0 e0 f0|a2|a2 b0 c0 d0	a0 b0 c0 d0 e0 f0|a2|a2 c0 b2 d0
+= changed[] at[- - - - - - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[b:b2] false
+b0 a0 e0 d0 f0|g3 d0 b0 e0 f0 c0|a0 b0 c0 d0 e2	b2 e0 d0 f0|g3 d0 b0 e0 f0|b0 c0 d0 e2
+= changed[0:Relaid] at[Relaid - - - -] removed[1] kept[0 2 3 4] true false	sources+[] -[c:c0] ~[] false	images+[] -[a:a0] ~[] false
+a0 b0 c2 d0 e1 f0|c0 d0|b0 f0 c2	a0 b0 c0 d0 e1|a2 b0 c0|b0 f0 g0 d0 a0
+= changed[2:Relaid] at[- - Relaid - - -] removed[5] kept[0 1 2 3 4] true false	sources+[a:a2 b:b0] -[d:d0] ~[] false	images+[a:a0 d:d0 g:g0] -[c:c2] ~[] false
+a2|e0 f0|a0 b0 c1 d0	a0 b0 c0|a0 b0|a3
+= changed[0:Relaid 1:Added 2:Added] at[Relaid Added Added -] removed[] kept[0 - -] true false	sources+[a:a0 b:b0] -[e:e0 f:f0] ~[] false	images+[] -[b:b0 c:c1 d:d0] ~[a:a3] false
+a0 c0 e2 d0 g0 f0 b0|a3 b0 c0 d0 e0|a0 b2 c0 d0	d0 e0||e0
+= changed[1:Relaid] at[- Relaid -] removed[0 1 4 5 6] kept[3 2] true false	sources+[] -[a:a3 b:b0 c:c0 d:d0 e:e0] ~[] false	images+[e:e0] -[a:a0 b:b2 c:c0 d:d0] ~[] false
+g0 e0 b0 d3||a0 d3 f3	f1 g2 e0 b0 a0|d0 f1 c0 b1 a0 e3 g0|a0 b0 c0 d0 e0 f0 g1
+= changed[0:Added 1:Relaid 4:Added] at[Added Relaid - - Added -] removed[3] kept[- 0 1 2 -] true false	sources+[a:a0 b:b1 c:c0 d:d0 e:e3 f:f1 g:g0] -[] ~[] false	images+[b:b0 c:c0 e:e0 g:g1] -[] ~[d:d0 f:f0] false
+none	c2|a2|c0 d0 e0 f0 a0 g0 b1
+= changed[0:Added] at[Added -] removed[] kept[-] true false	sources+[a:a2] -[] ~[] false	images+[a:a0 b:b1 c:c0 d:d0 e:e0 f:f0 g:g0] -[] ~[] false
+|d0 b0|	|d2 b1|
+= changed[] at[-] removed[] kept[] false true	sources+[d:d2] -[d:d0] ~[b:b1] false	images+[] -[] ~[] true
+a0 b0 c0 d0 e0 f1 g0|b3 c0 a0 f0|a0 b0 c3 d0 e0 f2	a0 b0 c0 d0 e0 f1 g0|b3 c0 a0 f0|a0 b0 c3 d0 e0 f2
+= changed[] at[- - - - - - - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+f3 e0 a1 g0||c0	a0 b1|g0 a2|b0 f0 c0 e0 g0 a0 d0
+= changed[0:Restyled 1:Added] at[Restyled Added -] removed[0 1 3] kept[2 -] true false	sources+[a:a2 g:g0] -[] ~[] false	images+[a:a0 b:b0 d:d0 e:e0 f:f0 g:g0] -[] ~[] false
+a0 e0 b0 g0|a0 b0 c0 d3|a0 e0 c1 g1	a3|a3 g0 f0 b0|a0 b2
+= changed[0:Replaced] at[Replaced -] removed[1 2 3] kept[-] true false	sources+[a:a3 f:f0 g:g0] -[a:a0 c:c0 d:d3] ~[] false	images+[b:b2] -[c:c1 e:e0 g:g1] ~[] false
+|b0 d0 c1 a0 f0 e0|	e0 c0 g2 f0 d0|a0 b0 c0 d0|e0 b0
+= changed[0:Added 1:Added 2:Added 3:Added 4:Added] at[Added Added Added Added Added -] removed[] kept[- - - - -] true false	sources+[] -[e:e0 f:f0] ~[c:c0] false	images+[b:b0 e:e0] -[] ~[] false
+a1|a0 b0 c0 d0|a0 b3 c1	a0|a0 b0 c0 d1|a0 b3 c1
+= changed[0:Restyled] at[Restyled -] removed[] kept[] false false	sources+[] -[] ~[d:d1] false	images+[] -[] ~[] true
+a0 b2 c0 d0 e0 f3|f0 g1 d1 c3 e0|b0	|e0 a1 b0 d0|a0 b0 c3 d1 e0 f0
+= changed[] at[-] removed[0 1 2 3 4 5] kept[] true false	sources+[a:a1 b:b0] -[c:c3 f:f0 g:g1] ~[d:d0] false	images+[a:a0 c:c3 d:d1 e:e0 f:f0] -[] ~[] false
+|a0 b1 c0|	|b2 c0|
+= changed[] at[-] removed[] kept[] false true	sources+[b:b2] -[a:a0 b:b1] ~[] false	images+[] -[] ~[] true
+a0|a0 d0 e0|g3 e0	a0 b3 c0|g0 b0 c2 e2 d2 a0|
+= changed[1:Added 2:Added] at[- Added Added -] removed[] kept[0 - -] true false	sources+[b:b0 c:c2 d:d2 e:e2 g:g0] -[d:d0 e:e0] ~[] false	images+[] -[e:e0 g:g3] ~[] false
+none	e1||a1 b2 c2 d2
+= changed[0:Added] at[Added -] removed[] kept[-] true false	sources+[] -[] ~[] true	images+[a:a1 b:b2 c:c2 d:d2] -[] ~[] false
+f2 g0|a2 b0 c2 d0|a2 b0	f2 g0|d0 a2 c2 b0|a2 b2
+= changed[] at[- - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[b:b2] false
+a0|c0|	g0 e0 c0|b0 f0 e0 g0 a0 d0|b0 c0 g0 e2 d0
+= changed[0:Added 1:Added 2:Added] at[Added Added Added -] removed[0] kept[- - -] true false	sources+[a:a0 b:b0 d:d0 e:e0 f:f0 g:g0] -[c:c0] ~[] false	images+[b:b0 c:c0 d:d0 e:e2 g:g0] -[] ~[] false
+c0 g3 a0 e0 f0|a0|a0 b1 c0 d2	g3 c0 a0 e0 f0|a0|a0 b1
+= changed[] at[- - - - - -] removed[] kept[1 0 2 3 4] true true	sources+[] -[] ~[] true	images+[] -[c:c0 d:d2] ~[] false
+a0 b2|a0 g0 f0|g0 c0 d0 b0 e2	a0 b2|g0 a0 f3|g0 c0 b0 d0 e2
+= changed[] at[- - -] removed[] kept[] false true	sources+[f:f3] -[f:f0] ~[] false	images+[] -[] ~[] true
+c0 b0 d0 g0 a0||d0 e1 f0 b0 g1 a0 c0	a0 b1 c0 d0 e0|a0|b0 a0 d0 g3 e0 c2
+= changed[1:Restyled 4:Added] at[- Restyled - - Added -] removed[3] kept[4 1 0 2 -] true false	sources+[a:a0] -[] ~[] false	images+[] -[f:f0] ~[c:c2 e:e0 g:g3] false
+|a0 b2 c0 d0 e0 f0|	|a0 b2 c0 d0 e0 f0|
+= changed[] at[-] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a3 b0 c0 d0 e0 f0|a0 b3 c0 d3|a0 b0	c0|a0 b0|
+= changed[] at[- -] removed[0 1 3 4 5] kept[2] true false	sources+[b:b0] -[b:b3 c:c0 d:d3] ~[] false	images+[] -[a:a0 b:b0] ~[] false
+a0 b0 c0 d0 e2 f2 g0|a0 b1 c0 d0 e0 f0|	a0 b0 c0 d1 e1|a0 b0 c0 d0 e3 f0 g0|f0 b0 g0
+= changed[3:Restyled 4:Relaid] at[- - - Restyled Relaid -] removed[5 6] kept[0 1 2 3 4] true false	sources+[e:e3 g:g0] -[e:e0] ~[b:b0] false	images+[b:b0 f:f0 g:g0] -[] ~[] false
+a1 g0 f0|a0 b0|a1 c0	f0|d0 c0 a0 b1 g0|a0
+= changed[] at[- -] removed[0 1] kept[2] true false	sources+[c:c0 d:d0 g:g0] -[] ~[b:b1] false	images+[] -[c:c0] ~[a:a0] false
+none	a0 g0 b0||a0
+= changed[0:Added 1:Added 2:Added] at[Added Added Added -] removed[] kept[- - -] true false	sources+[] -[] ~[] true	images+[a:a0] -[] ~[] false
+e2 b2 c0 a0|a0 b0 c0 d2 e0 f0|a0 b0 c0 d0 e0 f1 g0	e2 b2 c0 a0|a0 b0 c0 d2 e0 f3|a0 b0 c0 d0 e0 f1 g0
+= changed[] at[- - - - -] removed[] kept[] false true	sources+[f:f3] -[f:f0] ~[] false	images+[] -[] ~[] true
+c0|a1|e0 d0 c0 f0	c0|a1|e0 d0 c0 f0
+= changed[] at[- -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+|a0 b0 c0 d3 e0 f0 g3|b0 e0	|a0 d3 e0 f0 b0 g3|
+= changed[] at[-] removed[] kept[] false true	sources+[] -[c:c0] ~[] false	images+[] -[b:b0 e:e0] ~[] false
+a0 c0 d0 e0 f3|a1 c1 b0 g0 d1 f0|a3 b0 c0 d0 e0 f0 g0	a0 c0 d0 e0 f3|a1 c1 b0 g0 d1 f0|a3 b0 c0 d0 e0 f0 g0
+= changed[] at[- - - - - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a2 b0 c0|b0 g0 e0 d2 a0|a0	b0 a2 c0|g0 b0 e0 d0 a0|a2
+= changed[] at[- - - -] removed[] kept[1 0 2] true true	sources+[d:d0] -[d:d2] ~[] false	images+[] -[] ~[a:a2] false
+g2 f0 e0 c3|b0 g3 e1 a0 d0 c1|a2	g0 d0 a0 e2 c0 f0|c0 g0 b0 a0 e0|a0
+= changed[0:Relaid 1:Added 2:Added 3:Relaid 4:Replaced] at[Relaid Added Added Relaid Replaced - -] removed[] kept[0 - - 2 - 1] true false	sources+[g:g0] -[d:d0 g:g3] ~[c:c0 e:e0] false	images+[] -[] ~[a:a0] false
+d0 e0 g0 b0|a2 b0 c0 d2 e0|a1 b0	d0 e0 g0 b0|a2 c0 e0 b0|a1 b0
+= changed[] at[- - - - -] removed[] kept[] false true	sources+[] -[d:d2] ~[] false	images+[] -[] ~[] true
+a0|a0 b0 c0 d1 e1|a0	a0|a0 b2 c0 d1 e1|a0
+= changed[] at[- -] removed[] kept[] false true	sources+[b:b2] -[b:b0] ~[] false	images+[] -[] ~[] true
+a0 b0 c0|d0 a2 c0 f0 e3 b0 g0|a0	a0 b0|d0 a2 c0 f3 e3 b2 g0|a0
+= changed[] at[- - -] removed[2] kept[0 1] true false	sources+[b:b2 f:f3] -[b:b0 f:f0] ~[] false	images+[] -[] ~[] true
+none	a0|a0|e0
+= changed[0:Added] at[Added -] removed[] kept[-] true false	sources+[a:a0] -[] ~[] false	images+[e:e0] -[] ~[] false
+|a0 b0 c0 d2 e0 f0|a0	|a0 b0 c3 d2 e0 f0|a0
+= changed[] at[-] removed[] kept[] false true	sources+[c:c3] -[c:c0] ~[] false	images+[] -[] ~[] true
+f0|a0 b0 c1|	b0|a2 b0 c0 d0 e0 f0|e0 f1 c0 a0
+= changed[0:Added] at[Added -] removed[0] kept[-] true false	sources+[a:a2 d:d0 e:e0 f:f0] -[a:a0] ~[c:c0] false	images+[a:a0 c:c0 e:e0 f:f1] -[] ~[] false
+a3 b0 c0 d0 e0|f0 a0 g0 e0 c0 d1 b3|a2 b0 d0 e0	|a0 b3 c0 d0 e2 f0|a0 b0 c0 d1
+= changed[] at[-] removed[0 1 2 3 4] kept[] true false	sources+[e:e2] -[e:e0 g:g0] ~[d:d0] false	images+[c:c0] -[e:e0] ~[a:a0 d:d1] false
+a0 b0|f0 b0 g0 c0 d0 a1|	a2 b0|f0 b0 g0 c2 d0 a1|
+= changed[0:Relaid] at[Relaid - -] removed[] kept[] false false	sources+[c:c2] -[c:c0] ~[] false	images+[] -[] ~[] true
+|a0 b0 c0 d0 e0|a0	|a0 b0 c0 d0 e0|
+= changed[] at[-] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[a:a0] ~[] false
+g0 a0 b0 d0 e2|a0 b0 c0 d2 e1 f0 g0|b3	a0 b0 c0 d0|d1 c0 b0|e0 c0 a0
+= changed[2:Added] at[- - Added - -] removed[0 4] kept[1 2 - 3] true false	sources+[d:d1] -[a:a0 d:d2 e:e1 f:f0 g:g0] ~[] false	images+[a:a0 c:c0 e:e0] -[b:b3] ~[] false
+c0 f0 e0||a0 b0 c0 d0 e0	c0 f0 e0||a0 b0 c0 d0 e0
+= changed[] at[- - - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a2|a0 b1 c0 d0 e1 f0 g0|a0	b0 g0 e0 a0 f1 d3 c0|a0 b0 c0 d3 e3 f0|a0 d0
+= changed[0:Added 1:Added 2:Added 3:Relaid 4:Added 5:Added 6:Added] at[Added Added Added Relaid Added Added Added -] removed[] kept[- - - 0 - - -] true false	sources+[d:d3 e:e3] -[d:d0 e:e1 g:g0] ~[b:b0] false	images+[d:d0] -[] ~[] false
+b0 e0 f1 c0|c0|a0 b0 c2 d0 e0	c0 b0 e0|c0|a0 b0 c2 d0
+= changed[] at[- - - -] removed[2] kept[3 0 1] true false	sources+[] -[] ~[] true	images+[] -[e:e0] ~[] false
+none	a0 b0 c0 d0 e0 f0|a0 b1 c0 d3 e3|
+= changed[0:Added 1:Added 2:Added 3:Added 4:Added 5:Added] at[Added Added Added Added Added Added -] removed[] kept[- - - - - -] true false	sources+[a:a0 b:b1 c:c0 d:d3 e:e3] -[] ~[] false	images+[] -[] ~[] true
+f1 e2 a0|a0 b1 c0 d0 e0 f0|a2 b0 c0 d0 e0 f0	f0 e0 a0|a0 b1 d0 e0 f0|a2 c0 d2 e0 f0 b0
+= changed[0:Restyled 1:Relaid] at[Restyled Relaid - -] removed[] kept[] false false	sources+[] -[c:c0] ~[] false	images+[] -[] ~[d:d2] false
+a0 b0 c1 d2 e0||g0 f0 c0 b0 d0 a0	a0 b0 c1 d2||g0 f0 c0 b0 d0 a0
+= changed[] at[- - - - -] removed[4] kept[0 1 2 3] true false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a0 b0 c0|a1 b1 c0 d3|a0 b2 c0 d0 e3	a3 c2 b0 g0|a0 b0 c0 d0|a3 b2 c0 d2 e0 f0
+= changed[0:Replaced 1:Relaid 3:Added] at[Replaced Relaid - Added -] removed[] kept[- 2 1 -] true false	sources+[d:d0] -[d:d3] ~[a:a0 b:b0] false	images+[f:f0] -[] ~[a:a3 d:d2 e:e0] false
+c3 a2 e0 d1 f0 g1 b0|a0 b0 c3 d0 e0 f1 g1|a0 b1 c0 d0 e0	c3 e0 d1 f0 g1 b0|a0 b0 d0 e0 f1 g1 c3|b1 d0 c0 e0
+= changed[] at[- - - - - - -] removed[1] kept[0 2 3 4 5 6] true false	sources+[] -[] ~[] true	images+[] -[a:a0] ~[] false
+a0 b0 c0 d0 e2 f0 g0||d0 e0 b0 g0 a0 f3 c0	a0 b0 c0 d0 e2 f0||d0 e0 b0 g0 a0 f3 c0
+= changed[] at[- - - - - - -] removed[6] kept[0 1 2 3 4 5] true false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+g0|a0 f3 c0 g3 e0 b0|b0 f0	g0|a0 f3 c0 g3 e0 b0|
+= changed[] at[- -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[b:b0 f:f0] ~[] false
+a0 b0 c0|f0 d0 c2 a3 b0|a0 b0 c0 d0 e0	a0 b0 c0|f1 d0 c2 a3 b0|a0 b0 c0 d3 e0
+= changed[] at[- - - -] removed[] kept[] false true	sources+[] -[] ~[f:f1] false	images+[] -[] ~[d:d3] false
+a2 b0 c0 d3 e0 f0 g0|a2 b0 c0 d0 e0 f0|e0	a0 e2 f0 c0 b0 g3 d3|a0 b0 c0 d0 e0|a3 b0 c1 d0 e0
+= changed[0:Relaid 1:Relaid 5:Replaced] at[Relaid Relaid - - - Replaced - -] removed[] kept[0 4 5 2 1 - 3] true false	sources+[a:a0] -[a:a2 f:f0] ~[] false	images+[a:a3 b:b0 c:c1 d:d0] -[] ~[] false
+a0 d1 e2 g0 c0|a0|a0	a0 e2 g0 d1 c0|a0|a0
+= changed[] at[- - - - - -] removed[] kept[0 2 3 1 4] true true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+none	b2 g0 d0|a0 b1 c1|d0 e0 b0 a0
+= changed[0:Added 1:Added 2:Added] at[Added Added Added -] removed[] kept[- - -] true false	sources+[a:a0 b:b1 c:c1] -[] ~[] false	images+[a:a0 b:b0 d:d0 e:e0] -[] ~[] false
+d0|g2|d0 g0	a0 f0 d0 b0 e0 g0 c0|g3 a0 f0 c0 e0 d0|d0 c3 b0 a2 g0 f3 e0
+= changed[0:Added 1:Added 3:Added 4:Added 5:Added 6:Added] at[Added Added - Added Added Added Added -] removed[] kept[- - 0 - - - -] true false	sources+[a:a0 c:c0 d:d0 e:e0 f:f0 g:g3] -[g:g2] ~[] false	images+[a:a2 b:b0 c:c3 e:e0 f:f3] -[] ~[] false
+d0 c0 b1 e0 a0 g0|a0 b3 c0|e0 a0 g2 f0 c1 d0 b0	c0 d0 b0 f0 a0 e0 g0|e1 a0|a2 b0 c3 d0
+= changed[2:Restyled 3:Added] at[- - Restyled Added - - - -] removed[] kept[1 0 2 - 4 3 5] true false	sources+[e:e1] -[b:b3 c:c0] ~[] false	images+[] -[e:e0 f:f0 g:g2] ~[a:a2 c:c3] false
+a0 b0 c3 d0 e0 f1||a0 b0 c0 d0 e0	a0 b0 c3 d0 e0 f2||b0 c0 d0 e0
+= changed[5:Relaid] at[- - - - - Relaid -] removed[] kept[] false false	sources+[] -[] ~[] true	images+[] -[a:a0] ~[] false
+a0||a0	a0 b0 c1 d0 e0|g0|g0 a0 b0
+= changed[1:Added 2:Added 3:Added 4:Added] at[- Added Added Added Added -] removed[] kept[0 - - - -] true false	sources+[g:g0] -[] ~[] false	images+[b:b0 g:g0] -[] ~[] false
+e0 d0 a0 g0 f0|a0 b0 c0|a0 b0 c1 d2 e2	a0|d0|a0 b0 c3 d0
+= changed[] at[- -] removed[0 1 3 4] kept[2] true false	sources+[d:d0] -[a:a0 b:b0 c:c0] ~[] false	images+[] -[e:e2] ~[c:c3 d:d0] false
+|c0 a0 g0 e0 d0 f3 b0|b1 g0 e1 f0	|c1 a0 g0 e0 f3 d0 b0|b1 e1
+= changed[] at[-] removed[] kept[] false true	sources+[] -[] ~[c:c1] false	images+[] -[f:f0 g:g0] ~[] false
+a0 b0|g0 a1|	a0|g0 a1|
+= changed[] at[- -] removed[1] kept[0] true false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a0 b0 c1 d0 e0 f0|a0|a0 b0 c1 d3 e2 f2 g0	|a0|d0 f0 c0
+= changed[] at[-] removed[0 1 2 3 4 5] kept[] true false	sources+[] -[] ~[] true	images+[] -[a:a0 b:b0 e:e2 g:g0] ~[c:c0 d:d0 f:f0] false
+d1 f0 e0 b2 a1 c0|a0|e0 a0 c2 b0 d0 f3	d1 f0 e0 b2 a1 c0||e0 a0 c2 b0 d0 f3
+= changed[] at[- - - - - - -] removed[] kept[] false true	sources+[] -[a:a0] ~[] false	images+[] -[] ~[] true
+none	|a3|
+= changed[] at[-] removed[] kept[] false true	sources+[a:a3] -[] ~[] false	images+[] -[] ~[] true
+b0 c0 d1 f0 a0 g0|a0 b0 c2 d1|e0 d1 b0 a0 c0 g1 f3	b0 c0 d1 f0 a0 g0|a0 b0 c2 d3|d1 a0 c0 g1 f3
+= changed[] at[- - - - - - -] removed[] kept[] false true	sources+[d:d3] -[d:d1] ~[] false	images+[] -[b:b0 e:e0] ~[] false
+a0 b1 c0 d0 e0 f0 g0|a3 b0 c0 d0 e2 f0|a0 b0 c0 d0 e0	a0 b1 c0 d0 e0 f0 g0|a3 b0 c0 d0 e2 f0|a0 c0 b0 d0 e0
+= changed[] at[- - - - - - - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+c1 g0 d0|c0 a0|d0 c2 e2 a3 g0 b1 f0	c1 g0 d0|a0 c0|d0 c2 e2 a3 g0 b3 f0
+= changed[] at[- - - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[b:b3] false
+a0 b0 c0 d0 e0|a3|a0 f0	b0 d0 e0|a3|a0 f0
+= changed[] at[- - - -] removed[0 2] kept[1 3 4] true false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a0 b0 c0 d0|g0 a0 c0 e2|	a0 b0 c0 d0|g0 a0 e2|
+= changed[] at[- - - - -] removed[] kept[] false true	sources+[] -[c:c0] ~[] false	images+[] -[] ~[] true
+e0 f0|g1 e0 b0 f1 d0 c0 a2|a2 b0	e0 f0|g1 e0 b2 f1 d0 c0 a2|a1 b0
+= changed[] at[- - -] removed[] kept[] false true	sources+[b:b2] -[b:b0] ~[] false	images+[] -[] ~[a:a1] false
+a0 b0 c0 d0 e1 f0 g0|g0 b1 d0 f0 c0 e0 a0|a0 b0 c1	c0 e0 a0 d0|a0 b0 c0 d0 e1 f0|a0
+= changed[1:Restyled] at[- Restyled - - -] removed[1 5 6] kept[2 4 0 3] true false	sources+[] -[g:g0] ~[b:b0 e:e1] false	images+[] -[b:b0 c:c1] ~[] false
+a1 e3 g0|e0 a2|	g3 a1 e3|a2 e0|
+= changed[0:Replaced] at[Replaced - - -] removed[] kept[- 0 1] true false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a0 b0 c2 d1 e0|a0 b0|d2 g0 b0 c0 a0	a0 b0 d1 e0|a0 b0|d2 b0 a0
+= changed[] at[- - - - -] removed[2] kept[0 1 3 4] true false	sources+[] -[] ~[] true	images+[] -[c:c0 g:g0] ~[] false
+none	|d0 f3 b0 c1 g0|
+= changed[] at[-] removed[] kept[] false true	sources+[b:b0 c:c1 d:d0 f:f3 g:g0] -[] ~[] false	images+[] -[] ~[] true
+a0 b0 c3 d2 e0||a0 b0 c0 d0	a0 c3 d2 b1 e0||b0 c0
+= changed[3:Restyled] at[- - - Restyled - -] removed[] kept[0 2 3 1 4] true false	sources+[] -[] ~[] true	images+[] -[a:a0 d:d0] ~[] false
+c0 f0 a0 b2||b1 c0 g0 e3	c0 f0 a0 b2||b1 g3 e3
+= changed[] at[- - - - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[c:c0] ~[g:g3] false
+a0 b0 c3 d0 e0 f1|c0 a0 d0 f0|a0	a0|d0 e0 g0|a0 b1
+= changed[] at[- -] removed[1 2 3 4 5] kept[0] true false	sources+[e:e0 g:g0] -[a:a0 c:c0 f:f0] ~[] false	images+[b:b1] -[] ~[] false
+|a0 b0 c0 d2 e0|a3 b3 c0 d0 e0	|a0 b0 c0 d0 e0|a3 b1 c0 d0 e0
+= changed[] at[-] removed[] kept[] false true	sources+[d:d0] -[d:d2] ~[] false	images+[] -[] ~[b:b1] false
+a0 b0|a0 b1 c0 d0 e0 f0 g0|	a0 b0|a0 b1 c0 d0 g0 e0 f0|
+= changed[] at[- - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a0|e0 f0|	a0 b0 c2 d0 e0|f0 e0 d2 a1 g0 c1 b0|b2
+= changed[1:Added 2:Added 3:Added 4:Added] at[- Added Added Added Added -] removed[] kept[0 - - - -] true false	sources+[a:a1 b:b0 c:c1 d:d2 g:g0] -[] ~[] false	images+[b:b2] -[] ~[] false
+|a0 e0 g2 d1 f0 b0|a0	a0 e3 b0 g3 c1 f0 d0|a0 b0 c0 d1 e0|a0
+= changed[0:Added 1:Added 2:Added 3:Added 4:Added 5:Added 6:Added] at[Added Added Added Added Added Added Added -] removed[] kept[- - - - - - -] true false	sources+[c:c0] -[f:f0 g:g2] ~[] false	images+[] -[] ~[] true
+|a0 f0 c0|d3 c2 a0 f0 b0 e0	|d0 e0 c0 f0 a1 g3|a0
+= changed[] at[-] removed[] kept[] false true	sources+[d:d0 e:e0 g:g3] -[] ~[a:a1] false	images+[] -[b:b0 c:c2 d:d3 e:e0 f:f0] ~[] false
+a0 b2 c0 d0 e0 f1|f1 d0 c0 e1 g0 a0 b0|e2 a0 g1 d0 f0	a0 b2 d0 e0 f1|f1 d0 c0 e1 g0 a0 b0|e2 a0 d0
+= changed[] at[- - - - - -] removed[2] kept[0 1 3 4 5] true false	sources+[] -[] ~[] true	images+[] -[f:f0 g:g1] ~[] false
+none	|c0 g0 b0 f0|a2 b0 c0 d1
+= changed[] at[-] removed[] kept[] false true	sources+[b:b0 c:c0 f:f0 g:g0] -[] ~[] false	images+[a:a2 b:b0 c:c0 d:d1] -[] ~[] false
+g0 d0 f0||a1	g0 f0||
+= changed[] at[- - -] removed[1] kept[0 2] true false	sources+[] -[] ~[] true	images+[] -[a:a1] ~[] false
+a0 b0 c0 d0|a0 b0 c0 d0 e0 f0 g0|	a0 b3 c0 d0|c0 d0 b0 e0 f0 g0|
+= changed[1:Replaced] at[- Replaced - - -] removed[] kept[0 - 2 3] true false	sources+[] -[a:a0] ~[] false	images+[] -[] ~[] true
+a1 b0 c0 d1|a3|a0 b1 c1 d0	a1 c0 d1 b0|a0|b1 c1
+= changed[] at[- - - - -] removed[] kept[0 2 3 1] true true	sources+[a:a0] -[a:a3] ~[] false	images+[] -[a:a0 d:d0] ~[] false
+f0 e0 c1 b0 g0|a0 b2 c3|	f0 c0 g0 a0|d0 a0 g0 f0 b0 c1|
+= changed[1:Restyled 3:Added] at[- Restyled - Added -] removed[1 3] kept[0 2 4 -] true false	sources+[b:b0 c:c1 d:d0 f:f0 g:g0] -[b:b2 c:c3] ~[] false	images+[] -[] ~[] true
+a3 b0 c0 d2|e0 g0 c0 b0 f0|	a1 b0 c0|e0 g0 c0 b0 f0|
+= changed[0:Replaced] at[Replaced - - -] removed[3] kept[- 1 2] true false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a0 b0 c0 d0 e0 f0|g0 c0 e0 d0 f0 a0 b0|c0	a0 b0 c0 d3|a0 b0 c0 d0 e0 f0|a0
+= changed[3:Replaced] at[- - - Replaced -] removed[4 5] kept[0 1 2 -] true false	sources+[] -[g:g0] ~[] false	images+[a:a0] -[c:c0] ~[] false
+a0 d3 b0|g0 f0 d0|	a0 d3 b0|g0 f0 d0|
+= changed[] at[- - - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+b0 d0 e0 g0 c2 f0 a0|f1 d3 b0 g0 a3 e0 c3|a0	b0 d0 e0 c2 f0 g0 a0|f1 d3 b0 g0 a3 e0|a0
+= changed[] at[- - - - - - - -] removed[] kept[0 1 2 4 5 3 6] true true	sources+[] -[c:c3] ~[] false	images+[] -[] ~[] true
+e0 a3 b0 f3 d2 c0|c2 f0 b3|f0 c2 a0 b0 d0 e2	a0 g0 c0 e0 b0 f0 d2|a0 b0 c2 d0 e0|e0 d0 g0 c1 b0
+= changed[0:Replaced 1:Added 5:Replaced] at[Replaced Added - - - Replaced - -] removed[] kept[- - 5 0 2 - 4] true false	sources+[a:a0 b:b0 d:d0 e:e0] -[b:b3 f:f0] ~[] false	images+[g:g0] -[a:a0 f:f0] ~[c:c1 e:e0] false
+none	a0 b0|e2 c0 f3 g0 b3|
+= changed[0:Added 1:Added] at[Added Added -] removed[] kept[- -] true false	sources+[b:b3 c:c0 e:e2 f:f3 g:g0] -[] ~[] false	images+[] -[] ~[] true
+d3 b0 f0 e0 c0 a0|b0 e0 g0 c0 f0|e1 d2 c3 g1 a2 f1	d3 b0 e0 c1 f0 a0|b0 e0 g0 c0 f0|e1 d2 c3 a2 f1
+= changed[3:Restyled] at[- - - Restyled - - -] removed[] kept[0 1 3 4 2 5] true false	sources+[] -[] ~[] true	images+[] -[g:g1] ~[] false
+|f0 e0 a0 b0|a0 b0	|f0 e0 b0|b0
+= changed[] at[-] removed[] kept[] false true	sources+[] -[a:a0] ~[] false	images+[] -[a:a0] ~[] false
+|c0 b3 f0 g0 d0 e0|a0 b1 c1 d0 e0	|c0 f0 g0 d0 b3 e0|a2 c1 b1 d0 e0
+= changed[] at[-] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[a:a2] false
+c0|e0 b0 c0 g0|a0 b0 c0 d0 e0 f0	c0|b0 c0 g0|a0 b0 c0 d0 e0 f0
+= changed[] at[- -] removed[] kept[] false true	sources+[] -[e:e0] ~[] false	images+[] -[] ~[] true
+a0 b0 c0|a0 b0 c0|	a0 b0 c0|a0 b0|
+= changed[] at[- - - -] removed[] kept[] false true	sources+[] -[c:c0] ~[] false	images+[] -[] ~[] true
+a0 b0 c0 d0 e0|a2 b0 c0 d2 e1 f0 g2|a0 b0 c0 d0 e0	a3 b0 c0 d0 e1 f0|a0 b0 c0 d0 e0 f0 g0|f3 g0 d0 b0
+= changed[0:Replaced 4:Restyled 5:Added] at[Replaced - - - Restyled Added -] removed[] kept[- 1 2 3 4 -] true false	sources+[a:a0 d:d0 g:g0] -[a:a2 d:d2 g:g2] ~[e:e0] false	images+[f:f3 g:g0] -[a:a0 c:c0 e:e0] ~[] false
+a0 b0 c0|d3|a0 b0 c3 d0 e0	f0 e0 d3 b1 c0|a0 b0 c0 d0 e0|b0 f0 g3
+= changed[0:Added 1:Added 2:Added 3:Restyled] at[Added Added Added Restyled - -] removed[0] kept[- - - 1 2] true false	sources+[a:a0 b:b0 c:c0 d:d0 e:e0] -[d:d3] ~[] false	images+[f:f0 g:g3] -[a:a0 c:c3 d:d0 e:e0] ~[] false
+|a0 b0 c0 d0|a0 b3	|a0 d0|a0 b3
+= changed[] at[-] removed[] kept[] false true	sources+[] -[b:b0 c:c0] ~[] false	images+[] -[] ~[] true
+|a3 b0|a0 b0 c0	|a3 b3|a0 b0 c0
+= changed[] at[-] removed[] kept[] false true	sources+[b:b3] -[b:b0] ~[] false	images+[] -[] ~[] true
+none	a0 b0|a0 b2 c2|
+= changed[0:Added 1:Added] at[Added Added -] removed[] kept[- -] true false	sources+[a:a0 b:b2 c:c2] -[] ~[] false	images+[] -[] ~[] true
+a0 b2 c0 d0 e0 f0 g2|b0|a2 b0 c0	a0 b2 e0 c3 d0 f0 g2|b1|a2 b0 c0
+= changed[3:Replaced] at[- - - Replaced - - - -] removed[] kept[0 1 4 - 3 5 6] true false	sources+[] -[] ~[b:b1] false	images+[] -[] ~[] true
+|f0 d0 b0 g0|a1 b0 c0	a0 b0 c1 d2 e2 f0|a3|a0 b0
+= changed[0:Added 1:Added 2:Added 3:Added 4:Added 5:Added] at[Added Added Added Added Added Added -] removed[] kept[- - - - - -] true false	sources+[a:a3] -[b:b0 d:d0 f:f0 g:g0] ~[] false	images+[] -[c:c0] ~[a:a0] false
+|f0 d0 e0|g0 f0 e0 a0	|f0 e0 d0|g2 f1 e0 a0
+= changed[] at[-] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[f:f1 g:g2] false
+d0 a0 c0 e3 g0 f0 b3|g2 b2 e0 c0|a0 b1 c0 d1	d0 a0 e3 g0 f0 b3|g2 b2 e0 c0|a0 d1
+= changed[] at[- - - - - - -] removed[2] kept[0 1 3 4 5 6] true false	sources+[] -[] ~[] true	images+[] -[b:b1 c:c0] ~[] false
+a0 b3 c1|a0 b3 g0 d0 f3|a0	a3 b3 c1|b3 g0 a0 d0 f3|a0
+= changed[0:Replaced] at[Replaced - - -] removed[] kept[- 1 2] true false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+e0 c0|a3 b0 c0 d3 e0 f0 g0|	e2|b0 c0 d3 e0 f0 a3 g0|
+= changed[0:Relaid] at[Relaid -] removed[1] kept[0] true false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+|a3|b0 g1 e2	|a2|b1 g1 e2
+= changed[] at[-] removed[] kept[] false true	sources+[a:a2] -[a:a3] ~[] false	images+[] -[] ~[b:b1] false
+a0|a0 b0 c0 d0 e0|d0	a2|a0 b0 c0 d1 e1|d1
+= changed[0:Relaid] at[Relaid -] removed[] kept[] false false	sources+[] -[] ~[d:d1 e:e1] false	images+[] -[] ~[d:d1] false
+a0 b0 c0 d0 e0 f0 g3|d0|a0	a0 b0 c0 d0 e0 f3 g3||a0
+= changed[5:Replaced] at[- - - - - Replaced - -] removed[] kept[0 1 2 3 4 - 6] true false	sources+[] -[d:d0] ~[] false	images+[] -[] ~[] true
+none	e2 g0|g0 a0 e0 c0 b0 f0|a0 c1 d0 f0
+= changed[0:Added 1:Added] at[Added Added -] removed[] kept[- -] true false	sources+[a:a0 b:b0 c:c0 e:e0 f:f0 g:g0] -[] ~[] false	images+[a:a0 c:c1 d:d0 f:f0] -[] ~[] false
+f0 g0 e3 d0 b0 c0|a0 b3 c0 d0 e2 f1|a0 b0	|a0 b0 c0 d0 e2 f0 g0|d0
+= changed[] at[-] removed[0 1 2 3 4 5] kept[] true false	sources+[b:b0 g:g0] -[b:b3] ~[f:f0] false	images+[d:d0] -[a:a0 b:b0] ~[] false
+|a0 b0 c0 d0 e0|	|a0 b0 c0 d2|
+= changed[] at[-] removed[] kept[] false true	sources+[d:d2] -[d:d0 e:e0] ~[] false	images+[] -[] ~[] true
+c0 b2 a0 e0||d0 f1	c0 b2 a0 e0||d0
+= changed[] at[- - - - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[f:f1] ~[] false
+a0 g0 c0||a0 b0 c3 d1	f0 d2 e0 a0|a0 b2 c0 d0 e0 f0|c0 e0 a0 b3 g0 f0 d0
+= changed[0:Added 1:Added 2:Added] at[Added Added Added - -] removed[1 2] kept[- - - 0] true false	sources+[a:a0 b:b2 c:c0 d:d0 e:e0 f:f0] -[] ~[] false	images+[e:e0 f:f0 g:g0] -[] ~[b:b3 c:c0 d:d0] false
+a0 b0 c0 d0 e3|a1|	a0 b0|a0 b0 c0 d0 e0 f0|b0 f3 g0 d2
+= changed[] at[- - -] removed[2 3 4] kept[0 1] true false	sources+[b:b0 c:c0 d:d0 e:e0 f:f0] -[] ~[a:a0] false	images+[b:b0 d:d2 f:f3 g:g0] -[] ~[] false
+c0|e2 a0 d0 g0 b0|a0 b0 c1	c0|e2 a0 d0 g0 b0|b2 a0 c1
+= changed[] at[- -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[b:b2] false
+a0|e0 c0|a0 b0 c0 d0 e0	a0|e0 c0|a0 c0 b0 d0 e0
+= changed[] at[- -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a0 b0 c0 d0 e0|a0 b3 c0|a2 b1 c0 d0 e0	a0 b0 c0 d0 e0|c0 b3|a2 c0 e0
+= changed[] at[- - - - - -] removed[] kept[] false true	sources+[] -[a:a0] ~[] false	images+[] -[b:b1 d:d0] ~[] false
+f0|a2|	f0|a2|
+= changed[] at[- -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+none	a0 b0 c0 d0 e0|b0 a0 f1 d0 e0 c0|b0
+= changed[0:Added 1:Added 2:Added 3:Added 4:Added] at[Added Added Added Added Added -] removed[] kept[- - - - -] true false	sources+[a:a0 b:b0 c:c0 d:d0 e:e0 f:f1] -[] ~[] false	images+[b:b0] -[] ~[] false
+a0 b0 c0 d0||f0 b0	b1 e3 c0 f0 g0|a0 b0 c0 d3 e0 f0 g0|a1 b0 c0 d0 e0
+= changed[0:Restyled 1:Added 3:Added 4:Added] at[Restyled Added - Added Added -] removed[0 3] kept[1 - 2 - -] true false	sources+[a:a0 b:b0 c:c0 d:d3 e:e0 f:f0 g:g0] -[] ~[] false	images+[a:a1 c:c0 d:d0 e:e0] -[f:f0] ~[] false
+a0 b0 c3 d2 e2 f0 g0|a0 b0 c3|a0 b0 c2 d0	a0 b0 c0 d0 e2 f1 g0||b0 d0 g0 c3 e0 a0
+= changed[2:Replaced 3:Relaid 5:Restyled] at[- - Replaced Relaid - Restyled - -] removed[] kept[0 1 - 3 4 5 6] true false	sources+[] -[a:a0 b:b0 c:c3] ~[] false	images+[e:e0 g:g0] -[] ~[c:c3] false
+a0 b3 c2 d2 e0 f0 g2|a0|	b3 c2 d2 e0 f0 g2|a0|
+= changed[] at[- - - - - - -] removed[0] kept[1 2 3 4 5 6] true false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a3 b1 c0 d0|a0|a1 b0 c0 d0 e0	a3 b1 c0 d0|a0|a1 b0 c0 d0
+= changed[] at[- - - - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[e:e0] ~[] false
+e0 f1 d0 b0 g0|a0 b0 c0 d0 e0 f0 g0|a0 b0 c0 d0 e0 f0 g0	a0|a0 b0|b3 g0
+= changed[0:Added] at[Added -] removed[0 1 2 3 4] kept[-] true false	sources+[] -[c:c0 d:d0 e:e0 f:f0 g:g0] ~[] false	images+[] -[a:a0 c:c0 d:d0 e:e0 f:f0] ~[b:b3] false
+c3 b0 e1 d3 g0 a3 f0|a0|a0 b0 c1 d1 e0 f0	b0 e1 d1 g0 a3 f0|a0|a2 b3 c1 d1 e0 f0
+= changed[2:Replaced] at[- - Replaced - - - -] removed[0] kept[1 2 - 4 5 6] true false	sources+[] -[] ~[] true	images+[] -[] ~[a:a2 b:b3] false
+c0 d0 e1 a0 f3 g0|a0 b0 c0 d0 e0|e3 f3 a0 d0	a0|a3 b0 c0 d0|b0 a0 c0 e0
+= changed[] at[- -] removed[0 1 2 4 5] kept[3] true false	sources+[a:a3] -[a:a0 e:e0] ~[] false	images+[b:b0 c:c0] -[d:d0 f:f3] ~[e:e0] false
+a0 b0 c1|g0|e0 f2 c0 g0 d0 b0	a0 b0 c1|g0|e0 f2 c0 g2 d0 b0
+= changed[] at[- - - -] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[g:g2] false
+a0 b0 c0|b2 c0 e0 f0 g0 d0|	a0 b0 c0|b2 c0 e0 g0 d0|
+= changed[] at[- - - -] removed[] kept[] false true	sources+[] -[f:f0] ~[] false	images+[] -[] ~[] true
+none	|a0 b0 c0 d2|
+= changed[] at[-] removed[] kept[] false true	sources+[a:a0 b:b0 c:c0 d:d2] -[] ~[] false	images+[] -[] ~[] true
+|d0 a0 e3 c0 b0 f0 g0|a0 b0 c0 d3 e0 f0	|d0 a0 e3 c0 b0 f0 g0|a0 b0 c0 d3 e0 f0
+= changed[] at[-] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a0|d0 a0 b0|	a1 b0 c0 d0|a0 b0 c0 d3 e0 f3 g0|a0
+= changed[0:Restyled 1:Added 2:Added 3:Added] at[Restyled Added Added Added -] removed[] kept[0 - - -] true false	sources+[c:c0 d:d3 e:e0 f:f3 g:g0] -[d:d0] ~[] false	images+[a:a0] -[] ~[] false
+e0 d0 f1 a0 c3|a0 b0 c0 d3 e0 f3|a0 b0 c0 d0 e1 f3	e0 d0 f1 c3|a0 b0 c0 e0 d3|a0 b0 c0 d0 e1 f3
+= changed[] at[- - - - -] removed[3] kept[0 1 2 4] true false	sources+[] -[f:f3] ~[] false	images+[] -[] ~[] true
+|d0 c0 f3|	|d0 c0 f3|
+= changed[] at[-] removed[] kept[] false true	sources+[] -[] ~[] true	images+[] -[] ~[] true
+a0 b3 c0 d0 e0 f0|a2|a0	a0 b3 c0 d0 e0 f0|a3|a3
+= changed[] at[- - - - - - -] removed[] kept[] false true	sources+[a:a3] -[a:a2] ~[] false	images+[] -[] ~[a:a3] false
+a0 b0 c0 d0 e0 f0 g0|d0 g0 c0 a0 f0 e1|a0 b0 c0 d0 e0 f0	a0 b0 c0 d0 e0 f0 g0|d0 c0 a0 f0 e1|a0 b0 c0 d0 e0 f0
+= changed[] at[- - - - - - - -] removed[] kept[] false true	sources+[] -[g:g0] ~[] false	images+[] -[] ~[] true
+a0 b0|b0 d0 f3 a0|a0	a0 b3|b0 f3 a0|a0
+= changed[1:Replaced] at[- Replaced -] removed[] kept[0 -] true false	sources+[] -[d:d0] ~[] false	images+[] -[] ~[] true
+a0 b0 c0||	a0 c0||
+= changed[] at[- - -] removed[1] kept[0 2] true false	sources+[] -[] ~[] true	images+[] -[] ~[] true
+e0|a3 b1 c0 d1 e0|a0 b0 c0 d0 e0 f0	c0 g0 e0|f0|
+= changed[0:Added 1:Added] at[Added Added - -] removed[] kept[- - 0] true false	sources+[f:f0] -[a:a3 b:b1 c:c0 d:d1 e:e0] ~[] false	images+[] -[a:a0 b:b0 c:c0 d:d0 e:e0 f:f0] ~[] false
+none	g0 a0 c0 b1|a1 b0 c1 d0 e0 f0 g2|d0 e0 c0 a3 f0
+= changed[0:Added 1:Added 2:Added 3:Added] at[Added Added Added Added -] removed[] kept[- - - -] true false	sources+[a:a1 b:b0 c:c1 d:d0 e:e0 f:f0 g:g2] -[] ~[] false	images+[a:a3 c:c0 d:d0 e:e0 f:f0] -[] ~[] false

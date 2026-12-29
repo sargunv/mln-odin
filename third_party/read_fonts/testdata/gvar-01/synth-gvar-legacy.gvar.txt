@@ -1,0 +1,27 @@
+bytes 80 fnv=ed7cf3e35c9d5b13
+outline: the glyf table is missing
+table selected gvar
+axis_count 1 shared 1 glyphs 3 flags 0 data_offset 30 bytes 52
+shared_tuples [16384]
+for_range 0..4 len 4
+scalars 0 written 1: 0 2147483647 2147483647
+scalars 1 written 1: 0 2147483647 2147483647
+scalars 2 written 1: 0 2147483647 2147483647
+scalars 3 written 1: 19660 2147483647 2147483647
+scalars 4 written 1: 65536 2147483647 2147483647
+glyph 0 data none var none
+glyph 1 data none var none
+glyph 2 data len 22 var tuples 1
+table gvar
+axis_count 1 shared 1 glyphs 3 flags 0 data_offset 30 bytes 52
+shared_tuples [16384]
+for_range 0..4 len 4
+scalars 0 written 1: 0 2147483647 2147483647
+scalars 1 written 1: 0 2147483647 2147483647
+scalars 2 written 1: 0 2147483647 2147483647
+scalars 3 written 1: 19660 2147483647 2147483647
+scalars 4 written 1: 65536 2147483647 2147483647
+glyph 0 data none var none
+glyph 1 data none var none
+glyph 2 data len 22 var tuples 1
+table GVAR: the GVAR table is missing

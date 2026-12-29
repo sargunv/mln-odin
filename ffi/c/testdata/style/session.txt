@@ -1,0 +1,163 @@
+get_global_state	0 {}
+list_style_sources	0 {}
+list_style_layers	0 none
+add_style_layer_json	{"id":"early","type":"background"}		-2 style is not loaded
+style	{"version":8,"name":"n","state":{"s":{"default":3}},"sources":{"g":{"type":"geojson","data":{"type":"Point","coordinates":[1,2]}},"v":{"type":"vector","tiles":["http://127.0.0.1:1/{z}/{x}/{y}"],"attribution":"at"}},"layers":[{"id":"bg","type":"background"},{"id":"line","type":"line","source":"v","source-layer":"roads","minzoom":2,"maxzoom":14.5,"paint":{"line-width":["get","w"]}},{"id":"gone","type":"circle","source":"g","layout":{"visibility":"none"}}]}	0
+list_style_layers	0 bg|background|||-inf|inf|0 line|line|v|roads|2|14.5|0 gone|circle|g||-inf|inf|1
+list_style_sources	0 {"g":{"type":"geojson","minzoom":0,"maxzoom":18,"buffer":128,"tolerance":0.375,"lineMetrics":false,"cluster":false,"clusterRadius":50,"clusterMaxZoom":17,"clusterMinPoints":2,"generateId":false,"synchronousUpdate":false},"v":{"type":"vector","tiles":["http://127.0.0.1:1/{z}/{x}/{y}"],"attribution":"at"}}
+get_global_state	0 {"s":3}
+set_global_state_property	s	[1,"x"]	0
+get_global_state	0 {"s":[1,"x"]}
+set_global_state_property	s	null	0
+get_global_state	0 {"s":3}
+set_global_state_property	s	{	-1 global state property "s" is not valid JSON: EOF while parsing an object at line 1 column 1
+set_global_state_property	other	1	0
+set_global_state_property		1	0
+get_style_source_json	g	0 {"type":"geojson","minzoom":0,"maxzoom":18,"buffer":128,"tolerance":0.375,"lineMetrics":false,"cluster":false,"clusterRadius":50,"clusterMaxZoom":17,"clusterMinPoints":2,"generateId":false,"synchronousUpdate":false}
+get_style_source_json	v	0 {"type":"vector","tiles":["http://127.0.0.1:1/{z}/{x}/{y}"],"attribution":"at"}
+get_style_source_json	nope	0 none
+add_style_source_json	a	{"type":"geojson","data":{"type":"FeatureCollection","features":[]},"cluster":true}	0
+add_style_source_json	a	{"type":"geojson","data":{"type":"FeatureCollection","features":[]}}	-11 source "a" already exists
+add_style_source_json	b	{"type":"nope"}	-1 style source "b": invalid source type
+add_style_source_json	b	{"type"	-1 style source "b" is not valid JSON: EOF while parsing an object at line 1 column 7
+get_style_source_json	a	0 {"type":"geojson","minzoom":0,"maxzoom":18,"buffer":128,"tolerance":0.375,"lineMetrics":false,"cluster":true,"clusterRadius":50,"clusterMaxZoom":17,"clusterMinPoints":2,"generateId":false,"synchronousUpdate":false}
+remove_style_source	g	-2 source "g" is used by layer "gone"
+remove_style_source	nope	-10 source "nope" does not exist
+list_style_sources	0 {"g":{"type":"geojson","minzoom":0,"maxzoom":18,"buffer":128,"tolerance":0.375,"lineMetrics":false,"cluster":false,"clusterRadius":50,"clusterMaxZoom":17,"clusterMinPoints":2,"generateId":false,"synchronousUpdate":false},"v":{"type":"vector","tiles":["http://127.0.0.1:1/{z}/{x}/{y}"],"attribution":"at"},"a":{"type":"geojson","minzoom":0,"maxzoom":18,"buffer":128,"tolerance":0.375,"lineMetrics":false,"cluster":true,"clusterRadius":50,"clusterMaxZoom":17,"clusterMinPoints":2,"generateId":false,"synchronousUpdate":false}}
+geojson	a	2	{"type":"Point","coordinates":[3,4]}	-1 clustered GeoJSON data requires a feature collection; the data is a bare geometry
+geojson	a	2	{"type":"Point","coordinates":[3]}	-1 GeoJSON data is invalid: A position must contain two or more elements, but got `1`
+geojson	a	2	{	-1 GeoJSON data is not valid JSON: EOF while parsing an object at line 1 column 1
+geojson	v	2	{"type":"Point","coordinates":[3,4]}	-1 source "v" is not a GeoJSON source
+geojson	nope	2	{"type":"Point","coordinates":[3,4]}	-10 source "nope" does not exist
+geojson	nope	1	http://127.0.0.1:1/x	-10 source "nope" does not exist
+geojson	v	1	http://127.0.0.1:1/x	-1 source "v" is not a GeoJSON source
+get_style_source_json	a	0 {"type":"geojson","minzoom":0,"maxzoom":18,"buffer":128,"tolerance":0.375,"lineMetrics":false,"cluster":true,"clusterRadius":50,"clusterMaxZoom":17,"clusterMinPoints":2,"generateId":false,"synchronousUpdate":false}
+source_options	a	3 1 1	0
+source_options	v	1 1 0	0
+source_options	nope	0 0 0	-10 source "nope" does not exist
+add_style_layer_json	{"id":"top","type":"circle","source":"a"}		0
+add_style_layer_json	{"id":"low","type":"circle","source":"a"}	bg	0
+add_style_layer_json	{"id":"low","type":"circle","source":"a"}		-11 layer "low" already exists
+add_style_layer_json	{"id":"x","type":"circle","source":"a"}	nope	-10 before_layer_id "nope" does not exist
+add_style_layer_json	{"id":"x","type":"circle","source":"nope"}		-10 layer "x" uses source "nope", which does not exist
+add_style_layer_json	{"id":"x"		-1 style layer is not valid JSON: EOF while parsing an object at line 1 column 9
+list_style_layers	0 low|circle|a||-inf|inf|0 bg|background|||-inf|inf|0 line|line|v|roads|2|14.5|0 gone|circle|g||-inf|inf|1 top|circle|a||-inf|inf|0
+move_style_layer	low		0
+move_style_layer	top	line	0
+move_style_layer	nope		-10 layer "nope" does not exist
+move_style_layer	top	nope	-10 before_layer_id "nope" does not exist
+list_style_layers	0 bg|background|||-inf|inf|0 top|circle|a||-inf|inf|0 line|line|v|roads|2|14.5|0 gone|circle|g||-inf|inf|1 low|circle|a||-inf|inf|0
+remove_style_layer	low	0
+remove_style_layer	low	-10 layer "low" does not exist
+list_style_layers	0 bg|background|||-inf|inf|0 top|circle|a||-inf|inf|0 line|line|v|roads|2|14.5|0 gone|circle|g||-inf|inf|1
+get_style_layer_json	line	0 {"id":"line","maxzoom":14.5,"minzoom":2.0,"paint":{"line-width":["number",["get","w"]]},"source":"v","source-layer":"roads","type":"line"}
+get_style_layer_json	nope	0 none
+set_style_layer_property	line	line-color	"red"	0
+set_style_layer_property	line	line-cap	"round"	0
+set_style_layer_property	line	minzoom	3.5	0
+set_style_layer_property	line	filter	["has","x"]	0
+set_style_layer_property	line	line-nope	1	-1 property "line-nope" of layer "line": layer 'line' doesn't support property 'line-nope'
+set_style_layer_property	line	line-color	7	-1 property "line-color" of layer "line": value must be a string
+set_style_layer_property	line	line-color	{	-1 property "line-color" of layer "line" is not valid JSON: EOF while parsing an object at line 1 column 1
+set_style_layer_property	nope	line-color	"red"	-10 layer "nope" does not exist
+set_style_layer_property	bg	visibility	"none"	0
+get_style_layer_property	line	line-color	0 "rgba(255,0,0,1)"
+get_style_layer_property	line	line-cap	0 "round"
+get_style_layer_property	line	line-width	0 ["number",["get","w"]]
+get_style_layer_property	line	line-blur	0 none
+get_style_layer_property	line	minzoom	0 3.5
+get_style_layer_property	line	maxzoom	0 14.5
+get_style_layer_property	line	filter	0 ["has","x"]
+get_style_layer_property	line	source	0 "v"
+get_style_layer_property	line	nope	0 none
+get_style_layer_property	nope	minzoom	-10 layer "nope" does not exist
+get_style_layer_json	line	0 {"filter":["has","x"],"id":"line","layout":{"line-cap":"round"},"maxzoom":14.5,"minzoom":3.5,"paint":{"line-color":"rgba(255,0,0,1)","line-width":["number",["get","w"]]},"source":"v","source-layer":"roads","type":"line"}
+list_style_layers	0 bg|background|||-inf|inf|1 top|circle|a||-inf|inf|0 line|line|v|roads|3.5|14.5|0 gone|circle|g||-inf|inf|1
+set_style_root_property	name	"other"	-4 style root property "name" can't change while the style is loaded
+set_style_root_property	light	{"anchor":"map"}	0
+set_style_root_property	light	{"anchor":7}	-1 style root property "light": value must be a string
+set_style_root_property	nope	1	-1 "nope" is not a style root property that this call takes
+set_style_root_property	projection	{"type":"globe"}	0
+get_style_root_property	name	0 "n"
+get_style_root_property	light	0 {"anchor":"map"}
+get_style_root_property	projection	0 {"type":"globe"}
+get_style_root_property	transition	0 {"duration":300}
+get_style_root_property	sky	0 none
+get_style_root_property	nope	-1 "nope" is not a style root property that this call takes
+get_style_root_property	center	0 none
+get_style_image	i	0 none
+image	i	2 2 3		0
+get_style_image	i	0 2x2 0 [01080f161d242b324e555c636a71787f] [] [] 0,0,0,0 0 0 1 000
+image	i	4 2 0	255 2 1 1 0:0.5,1:2 0.25:1 0.25,0,1.5,0.5 1 2	0
+get_style_image	i	0 4x2 7 [01080f161d242b323940474e555c636a71787f868d949ba2a9b0b7bec5ccd3da] [0:0.5,1:2] [0.25:1] 0.25,0,1.5,0.5 1 2 2 110
+image	i	1 1 0	0 2 1 1 - - 1,1,0,0 9 9	0
+get_style_image	i	0 1x1 0 [01080f16] [] [] 0,0,0,0 0 0 1 000
+image	k	1 1 0	34 2 1 1 - - 0,0,0,0 2 1	0
+get_style_image	k	0 1x1 2 [01080f16] [] [] 0,0,0,0 2 0 1 100
+update_image	k	1 1 5	-2 style image k is static
+update_image	k	2 1 0	-2 style image k is static
+update_image	nope	1 1 0	-10 unknown image nope
+dynamic	d	3 2	1 0.5 0 0 - - 0,0,0,0 0 0	0
+get_style_image	d	0 3x2 0 [] [] [] 0,0,0,0 0 0 0.5 001
+update_image	d	3 2 0	0
+update_image	d	2 2 0	-1 frame dimensions differ from style image d
+remove_style_image	k	0
+get_style_image	k	0 none
+remove_style_image	k	-10 style image "k" does not exist
+image_source	a	0				-1 source "a" is not an image source
+image_source	nope	0				-10 source "nope" does not exist
+add_style_source_json	img	{"type":"image","url":"http://127.0.0.1:1/i.png","coordinates":[[0,1],[1,1],[1,0],[0,0]]}	0
+image_source	img	0				0
+image_source	img	1	2:0,2:2,0:2,0:0			0
+get_style_source_json	img	0 {"type":"image","url":"http://127.0.0.1:1/i.png","coordinates":[[0.0,2.0],[2.0,2.0],[2.0,0.0],[0.0,0.0]]}
+image_source	img	2		http://127.0.0.1:1/j.png		0
+get_style_source_json	img	0 {"type":"image","url":"http://127.0.0.1:1/j.png","coordinates":[[0.0,2.0],[2.0,2.0],[2.0,0.0],[0.0,0.0]]}
+image_source	img	5	1:0,1:1,0:1,0:0		2 2 1	0
+get_style_source_json	img	0 {"type":"image","coordinates":[[0.0,1.0],[1.0,1.0],[1.0,0.0],[0.0,0.0]]}
+video_source	a	0 0 0	-1 source "a" is not a video source
+video_source	nope	6 1 1.5	-10 source "nope" does not exist
+query_rendered	1	32,32				refused -2 the map has no attached render target
+query_source	a				refused -2 the map has no attached render target
+cluster	a	1 1 0 0	refused -2 the map has no attached render target
+expansion	a	1	refused -2 the map has no attached render target
+static_map
+attach	0
+style	{"version":8,"sources":{"c":{"type":"geojson","cluster":true,"data":{"type":"FeatureCollection","features":[{"type":"Feature","id":1,"properties":{"n":1},"geometry":{"type":"Point","coordinates":[0,0]}},{"type":"Feature","id":2,"properties":{"n":2},"geometry":{"type":"Point","coordinates":[0.5,0]}},{"type":"Feature","id":3,"properties":{"n":3},"geometry":{"type":"Point","coordinates":[20,20]}}]}},"p":{"type":"geojson","data":{"type":"FeatureCollection","features":[{"type":"Feature","id":4,"properties":{"k":"a"},"geometry":{"type":"Point","coordinates":[0,0]}},{"type":"Feature","id":5,"properties":{"k":"b"},"geometry":{"type":"Point","coordinates":[-30,0]}}]}}},"layers":[{"id":"clusters","type":"circle","source":"c","paint":{"circle-radius":4}},{"id":"points","type":"circle","source":"p","paint":{"circle-radius":4}}]}	0
+feature_state	p	4	{"hover":true}	0
+still	0
+query_source	p				0 {"type":"Feature","geometry":{"type":"Point","coordinates":[0.0,0.0]},"id":4,"properties":{"k":"a"}}| {"type":"Feature","geometry":{"type":"Point","coordinates":[-30.0146484375,0.0]},"id":5,"properties":{"k":"b"}}|
+query_source	p	0	x		0 {"type":"Feature","geometry":{"type":"Point","coordinates":[0.0,0.0]},"id":4,"properties":{"k":"a"}}| {"type":"Feature","geometry":{"type":"Point","coordinates":[-30.0146484375,0.0]},"id":5,"properties":{"k":"b"}}|
+query_source	p	1			0 {"type":"Feature","geometry":{"type":"Point","coordinates":[0.0,0.0]},"id":4,"properties":{"k":"a"}}| {"type":"Feature","geometry":{"type":"Point","coordinates":[-30.0146484375,0.0]},"id":5,"properties":{"k":"b"}}|
+query_source	p	0		["==",["get","k"],"b"]	0 {"type":"Feature","geometry":{"type":"Point","coordinates":[-30.0146484375,0.0]},"id":5,"properties":{"k":"b"}}|
+query_source	c				0 {"type":"Feature","geometry":{"type":"Point","coordinates":[6.8115234375,6.7955350257195155]},"id":1,"properties":{"cluster":true,"cluster_id":1,"point_count":3,"point_count_abbreviated":3}}|
+query_source	nope				0 none
+query_source					refused -1 source_id must not be empty
+query_source	p	2			refused -1 mln_source_feature_query_options.fields has unknown bits 0x2
+query_source	p	1	null		refused -1 query source layer IDs must not be null
+query_source	p	0		{	refused -1 query filter is not valid JSON: EOF while parsing an object at line 1 column 1
+query_source	p	0		["nope",1]	refused -1 query filter is invalid: [0]: Unknown expression "nope". If you wanted a literal array, use ["literal", [...]].
+query_source	p	1	null	{	refused -1 query source layer IDs must not be null
+query_rendered	1	32,32,0,0				0 {"type":"Feature","geometry":{"type":"Point","coordinates":[0.0,0.0]},"id":4,"properties":{"k":"a"}}|points|p||{"hover":true}
+query_rendered	1	32,32,0,0	1	points		0 {"type":"Feature","geometry":{"type":"Point","coordinates":[0.0,0.0]},"id":4,"properties":{"k":"a"}}|points|p||{"hover":true}
+query_rendered	1	32,32,0,0	1	clusters,nope		0 none
+query_rendered	1	32,32,0,0	0	clusters		0 {"type":"Feature","geometry":{"type":"Point","coordinates":[0.0,0.0]},"id":4,"properties":{"k":"a"}}|points|p||{"hover":true}
+query_rendered	1	32,32,0,0	1			0 none
+query_rendered	1	5,5,0,0				0 none
+query_rendered	2	0,0,64,64	0		["has","k"]	0 {"type":"Feature","geometry":{"type":"Point","coordinates":[0.0,0.0]},"id":4,"properties":{"k":"a"}}|points|p||{"hover":true}
+query_rendered	2	0,30,31,34				0 {"type":"Feature","geometry":{"type":"Point","coordinates":[0.0,0.0]},"id":4,"properties":{"k":"a"}}|points|p||{"hover":true}
+query_rendered	3	0,32,64,32	1	points		0 {"type":"Feature","geometry":{"type":"Point","coordinates":[0.0,0.0]},"id":4,"properties":{"k":"a"}}|points|p||{"hover":true}
+query_rendered	4	0,0,0,0				refused -1 rendered query geometry type is invalid
+query_rendered	1	nan,0,0,0				refused -1 a query point must be finite
+query_rendered	1	0,0,0,0	2			refused -1 mln_rendered_feature_query_options.fields has unknown bits 0x2
+query_rendered	1	0,0,0,0	1	null		refused -1 query layer IDs must not be null
+query_rendered	1	0,0,0,0	0		["nope",1]	refused -1 query filter is invalid: [0]: Unknown expression "nope". If you wanted a literal array, use ["literal", [...]].
+cluster	c	1 1 0 0	0 {"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Point","coordinates":[0.2499999999999991,0.0]},"id":7,"properties":{"cluster":true,"cluster_id":7,"point_count":2,"point_count_abbreviated":2}},{"type":"Feature","geometry":{"type":"Point","coordinates":[20.0,20.0]},"id":3,"properties":{"n":3}}]}
+cluster	c	1 2 10 0	0 {"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Point","coordinates":[0.0,0.0]},"id":1,"properties":{"n":1}},{"type":"Feature","geometry":{"type":"Point","coordinates":[0.5,0.0]},"id":2,"properties":{"n":2}},{"type":"Feature","geometry":{"type":"Point","coordinates":[20.0,20.0]},"id":3,"properties":{"n":3}}]}
+cluster	c	1 2 1 1	0 {"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Point","coordinates":[0.5,0.0]},"id":2,"properties":{"n":2}}]}
+cluster	c	1 2 10 5	0 {"type":"FeatureCollection","features":[]}
+cluster	c	7777 1 0 0	-10 the source has no cluster with ID 7777
+cluster	p	1 1 0 0	-1 GeoJSON source p does not cluster
+cluster	nope	1 1 0 0	-10 the session's last render has no source named nope
+expansion	c	1	0 1
+expansion	c	7777	-10 the source has no cluster with ID 7777
+expansion	p	1	-1 GeoJSON source p does not cluster

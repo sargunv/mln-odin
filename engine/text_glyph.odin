@@ -1,0 +1,1561 @@
+package mln_engine
+
+import "base:runtime"
+import "core:fmt"
+import "core:slice"
+import "core:strings"
+import "core:sync"
+
+import mln_style "mln:style"
+import "mln:support"
+import read_fonts "mln:third_party/read_fonts"
+import mln_wire "mln:wire"
+
+// Where a glyph comes from: glyph PBFs, or a font file that shapes text,
+// numbered at runtime (`face_type`).
+//
+// It is a number, not a union, to stay two bytes: layouts compare and hash
+// glyph IDs by the million. 0 is `Glyph_Font_Font_PBF`, which the zero value
+// is; any other is the number of a font file's face.
+Glyph_Font :: distinct u16
+
+// The glyphs of glyph PBFs.
+Glyph_Font_Font_PBF :: Glyph_Font(0)
+
+// The font file's face numbered `id`, which isn't 0: `Glyph_Font_Face(id)`.
+Glyph_Font_Face :: Glyph_Font
+
+// Text whose fonts the device chooses per character (`font_face_system`): the
+// glyph store has the renderer's `Font_Chooser` choose a face for each piece,
+// and its glyphs take those faces' fonts. No glyph has this font, and no face
+// its number. A constant rather than a variant, so that a font stays a `u16`.
+GLYPH_FONT_SYSTEM :: Glyph_Font(max(u16))
+
+// Writes a tag, 0 for `Glyph_Font_Font_PBF` or 1 for a face, then the face's
+// number.
+// impl(Wire)
+@(private)
+glyph_font_write :: proc(self: ^Glyph_Font, w: ^mln_wire.Writer) {
+	if self^ == Glyph_Font_Font_PBF {
+		mln_wire.write_tag(w, 0)
+		return
+	}
+	mln_wire.write_tag(w, 1)
+	id := u16(self^)
+	mln_wire.non_zero_write(&id, w)
+}
+
+// Reads what `glyph_font_write` wrote; another tag, or a face numbered 0, fails.
+// impl(Wire)
+@(private)
+glyph_font_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Glyph_Font {
+	switch mln_wire.reader_tag(r) or_return {
+	case 0:
+		return Glyph_Font_Font_PBF, true
+	case 1:
+		id := mln_wire.non_zero_read(u16, r) or_return
+		return Glyph_Font_Face(id), true
+	}
+	mln_wire.reader_fail_tag(r)
+	return
+}
+
+// The glyphs in a glyph PBF range, and the ranges of a font stack: all of
+// them, and those that aren't entirely ideographs, which are drawn locally.
+when ODIN_TEST || HAS_CACHE_DATABASE {
+	@(private)
+	GLYPHS_PER_GLYPH_RANGE :: u32(256)
+	@(private)
+	GLYPH_RANGES_PER_FONT_STACK :: u32(256)
+	@(private)
+	NON_IDEOGRAPH_GLYPH_RANGES_PER_FONT_STACK :: u32(97)
+}
+
+Glyph_Range :: struct {
+	first:  u16,
+	second: u16,
+	font:   Glyph_Font,
+}
+
+// Orders by first, then second, then type.
+@(require_results)
+glyph_range_cmp :: proc(a, b: Glyph_Range) -> slice.Ordering {
+	if ordering := slice.cmp(a.first, b.first); ordering != .Equal {
+		return ordering
+	}
+	if ordering := slice.cmp(a.second, b.second); ordering != .Equal {
+		return ordering
+	}
+	return slice.cmp(a.font, b.font)
+}
+
+// A glyph: `code` (a BMP character in glyph PBFs, or a font's glyph index)
+// and `type`. Glyphs order by `glyph_id_hash`, the two as one `u32`.
+// derive(Wire)
+Glyph_ID :: struct {
+	code: u16,
+	font: Glyph_Font,
+}
+
+// The glyph PBF glyph of `c_`. Glyph PBFs only cover the BMP, so a
+// character beyond it has none.
+@(require_results)
+glyph_id_from_char :: proc(c_: rune) -> (id: Glyph_ID, ok: bool) {
+	code := pbf_code(c_) or_return
+	return {code = code}, true
+}
+
+// The character that a glyph PBF glyph stands for; `ok` is false
+// for a surrogate code.
+@(private, require_results)
+glyph_id_char :: proc(self: Glyph_ID) -> (char: rune, ok: bool) {
+	return support.rune_from_u32(u32(self.code))
+}
+
+// The type in the high 16 bits and the code in the low ones.
+@(private, require_results)
+glyph_id_hash :: proc(self: Glyph_ID) -> u32 {
+	return (u32(u16(self.font)) << 16) | u32(self.code)
+}
+
+// Compares `glyph_id_hash`.
+@(require_results)
+glyph_id_cmp :: proc(a, b: Glyph_ID) -> slice.Ordering {
+	return slice.cmp(glyph_id_hash(a), glyph_id_hash(b))
+}
+
+// The code of `c_`'s glyph in glyph PBFs, which only cover the BMP.
+@(private, require_results)
+pbf_code :: proc(c_: rune) -> (code: u16, ok: bool) {
+	return support.try_int_cast(u16, u32(c_))
+}
+
+// Glyph IDs, in the order of `glyph_id_cmp`. Make one with
+// `glyph_i_ds_default`, which sets that order.
+Glyph_I_Ds :: mln_style.Sorted_Set(Glyph_ID)
+
+// Returns memory from `allocator`; free it with `mln_style.sorted_set_destroy`.
+@(require_results)
+glyph_i_ds_default :: proc(allocator := context.allocator) -> Glyph_I_Ds {
+	return mln_style.sorted_set_make(Glyph_ID, nil, glyph_id_cmp, allocator)
+}
+
+// The 256-glyph range that contains `glyph`. Only works for the BMP.
+@(require_results)
+glyph_range :: proc(glyph: Glyph_ID) -> Glyph_Range {
+	start := glyph.code & 0xff00
+	return {first = start, second = start | 0xff, font = glyph.font}
+}
+
+// derive(Wire)
+Glyph_Metrics :: struct {
+	width:                u32,
+	height:               u32,
+	left:                 f32,
+	top:                  f32,
+	advance:              u32,
+	// True when the glyph bitmap is rendered at 2x texture resolution
+	// (e.g. local CJK glyphs).
+	is_double_resolution: bool,
+}
+
+// A glyph's bitmap and metrics.
+//
+// Shared, it is a strong `^Glyph`, made by `support.arc_create(glyph,
+// glyph_destroy, allocator)`; held by value, its `arc` is zero, and
+// `glyph_destroy` frees it. Crosses threads.
+// derive(Wire)
+Glyph :: struct {
+	using arc: support.Arc `wire:"skip"`,
+	id:        Glyph_ID,
+	// A signed distance field of the glyph with a border (see `GLYPH_BORDER_SIZE`).
+	bitmap:    mln_style.Alpha_Image `wire:"with=mln_style.bitmap_image"`, // Owned.
+	metrics:   Glyph_Metrics,
+}
+
+// Largest width or height of a glyph in pixels, excluding the SDF border.
+@(private)
+GLYPH_MAX_DIMENSION :: u32(255)
+
+// The SDF border around each glyph bitmap. We're using this value
+// throughout the Mapbox GL ecosystem. If this is different, the glyphs
+// also need to be reencoded.
+@(private)
+GLYPH_BORDER_SIZE :: u8(3)
+
+// A glyph held by value (its `arc` is zero) with a copy of the bitmap. Returns
+// memory from `allocator`; free it with `glyph_destroy`.
+@(require_results)
+glyph_clone :: proc(self: ^Glyph, allocator := context.allocator) -> Glyph {
+	return {id = self.id, bitmap = mln_style.bitmap_image_clone(&self.bitmap, allocator), metrics = self.metrics}
+}
+
+// Frees the bitmap, with its own allocator. Leaves the zero value but for
+// `arc`.
+glyph_destroy :: proc(self: ^Glyph) {
+	mln_style.bitmap_image_destroy(&self.bitmap)
+	arc := self.arc
+	self^ = {}
+	self.arc = arc
+}
+
+// Whether the IDs, bitmaps and metrics are equal.
+@(require_results)
+glyph_equal :: proc(a, b: ^Glyph) -> bool {
+	// Compared as copies: through two pointers to one place, a NaN equals
+	// itself.
+	a_metrics, b_metrics := a.metrics, b.metrics
+	return a.id == b.id && mln_style.bitmap_image_equal(&a.bitmap, &b.bitmap) && a_metrics == b_metrics
+}
+
+// Glyphs by ID, in the order of `glyph_id_cmp`: each a strong reference, or nil
+// for one that no font has or whose range failed. Make one with
+// `glyphs_default`, which sets the order and what releases them.
+@(private)
+Glyphs :: mln_style.Sorted_Map(Glyph_ID, ^Glyph)
+
+// Returns memory from `allocator`; free it with `mln_style.sorted_map_destroy`,
+// which releases the glyphs.
+@(private, require_results)
+glyphs_default :: proc(allocator := context.allocator) -> Glyphs {
+	return mln_style.sorted_map_make(Glyph_ID, ^Glyph, nil, proc(glyph: ^^Glyph) {
+			support.arc_release(glyph^)
+		}, glyph_id_cmp, allocator)
+}
+
+// The glyphs of each font stack. Make one with `glyph_map_default`.
+Glyph_Map :: mln_style.Sorted_Map(Font_Stack_Hash, Glyphs)
+
+// Returns memory from `allocator`; free it with `mln_style.sorted_map_destroy`,
+// which releases each stack's glyphs.
+@(require_results)
+glyph_map_default :: proc(allocator := context.allocator) -> Glyph_Map {
+	return mln_style.sorted_map_make(Font_Stack_Hash, Glyphs, nil, proc(glyphs: ^Glyphs) {
+			mln_style.sorted_map_destroy(glyphs)
+		}, nil, allocator)
+}
+
+// What a `Positioned_Glyph` draws.
+Positioned_Content :: union #no_nil {
+	Glyph_ID,
+	// An inline image, by its ID.
+	string, // Owned.
+}
+
+// Returns memory from `allocator`; free it with `positioned_content_destroy`.
+@(require_results)
+positioned_content_clone :: proc(self: ^Positioned_Content, allocator := context.allocator) -> Positioned_Content {
+	switch content in self {
+	case Glyph_ID:
+		return content
+	case string:
+		return strings.clone(content, allocator)
+	}
+	return {}
+}
+
+// Frees an image's ID, made in `allocator`.
+positioned_content_destroy :: proc(self: ^Positioned_Content, allocator := context.allocator) {
+	switch content in self {
+	case Glyph_ID:
+	case string:
+		delete(content, allocator)
+	}
+	self^ = {}
+}
+
+@(require_results)
+positioned_content_equal :: proc(a, b: ^Positioned_Content) -> bool {
+	return a^ == b^
+}
+
+// A glyph or an inline image of a shaped label, placed relative to the
+// label's anchor, in pixels at a font size of `ONE_EM`.
+Positioned_Glyph :: struct {
+	content:       Positioned_Content, // Owned.
+	x:             f32,
+	y:             f32,
+	// Whether the glyph stands upright in a vertical line rather than
+	// turning with it.
+	vertical:      bool,
+	scale:         f32,
+	// Where the glyph or image is in its atlas.
+	rect:          Rect_U16,
+	metrics:       Glyph_Metrics,
+	// The index of the glyph's section in its `Tagged_String`.
+	section_index: int,
+}
+
+// Returns memory from `allocator`; free it with `positioned_glyph_destroy`.
+@(require_results)
+positioned_glyph_clone :: proc(self: ^Positioned_Glyph, allocator := context.allocator) -> Positioned_Glyph {
+	glyph := self^
+	glyph.content = positioned_content_clone(&self.content, allocator)
+	return glyph
+}
+
+// Frees `content`, made in `allocator`.
+positioned_glyph_destroy :: proc(self: ^Positioned_Glyph, allocator := context.allocator) {
+	positioned_content_destroy(&self.content, allocator)
+	self^ = {}
+}
+
+@(require_results)
+positioned_glyph_equal :: proc(a, b: ^Positioned_Glyph) -> bool {
+	// Compared as copies: through two pointers to one place, a NaN equals
+	// itself.
+	a_metrics, b_metrics := a.metrics, b.metrics
+	return(
+		positioned_content_equal(&a.content, &b.content) &&
+		a.x == b.x &&
+		a.y == b.y &&
+		a.vertical == b.vertical &&
+		a.scale == b.scale &&
+		a.rect == b.rect &&
+		a_metrics == b_metrics &&
+		a.section_index == b.section_index \
+	)
+}
+
+// A line of a shaped label. The image IDs of its glyphs come from the allocator
+// of `glyphs`.
+Positioned_Line :: struct {
+	glyphs:      [dynamic]Positioned_Glyph, // Owned.
+	// How far the line's content reaches below a line of `ONE_EM` glyphs:
+	// its largest section's growth beyond one em, or an inline image's.
+	line_offset: f32,
+}
+
+// Returns memory from `allocator`; free it with `positioned_line_destroy`.
+@(require_results)
+positioned_line_clone :: proc(self: ^Positioned_Line, allocator := context.allocator) -> Positioned_Line {
+	glyphs := make([dynamic]Positioned_Glyph, 0, len(self.glyphs), allocator)
+	for &glyph in self.glyphs {
+		append(&glyphs, positioned_glyph_clone(&glyph, allocator))
+	}
+	return {glyphs = glyphs, line_offset = self.line_offset}
+}
+
+// Frees the glyphs, their image IDs with the allocator of `glyphs`.
+positioned_line_destroy :: proc(self: ^Positioned_Line) {
+	support.destroy_list(&self.glyphs, positioned_glyph_destroy, self.glyphs.allocator)
+	self^ = {}
+}
+
+@(require_results)
+positioned_line_equal :: proc(a, b: ^Positioned_Line) -> bool {
+	if len(a.glyphs) != len(b.glyphs) {
+		return false
+	}
+	for &glyph, i in a.glyphs {
+		positioned_glyph_equal(&glyph, &b.glyphs[i]) or_return
+	}
+	return a.line_offset == b.line_offset
+}
+
+// A box around a label's anchor: its edges' offsets from the anchor, with y
+// down.
+Glyph_Bounds :: struct {
+	left:   f32,
+	top:    f32,
+	right:  f32,
+	bottom: f32,
+}
+
+@(require_results)
+glyph_bounds_width :: proc(self: ^Glyph_Bounds) -> f32 {
+	return self.right - self.left
+}
+
+@(require_results)
+glyph_bounds_height :: proc(self: ^Glyph_Bounds) -> f32 {
+	return self.bottom - self.top
+}
+
+// A label's text, broken into lines and placed glyph by glyph. Make one without
+// lines with `shaping_default`.
+Shaping :: struct {
+	lines:          [dynamic]Positioned_Line, // Owned.
+	// The box the text takes, moved by the layout's offset.
+	bounds:         Glyph_Bounds,
+	// Whether a glyph stands upright, as in vertical text.
+	verticalizable: bool,
+	// Whether the text holds an inline image.
+	icons_in_text:  bool,
+}
+
+// The y of a label's first line before alignment moves it, which suits
+// glyph PBFs' metrics. It belongs in the font's metadata.
+SHAPING_Y_OFFSET :: f32(-17.0)
+
+// Returns memory from `allocator`; free it with `shaping_destroy`.
+@(require_results)
+shaping_clone :: proc(self: ^Shaping, allocator := context.allocator) -> Shaping {
+	lines := make([dynamic]Positioned_Line, 0, len(self.lines), allocator)
+	for &line in self.lines {
+		append(&lines, positioned_line_clone(&line, allocator))
+	}
+	return {
+		lines = lines,
+		bounds = self.bounds,
+		verticalizable = self.verticalizable,
+		icons_in_text = self.icons_in_text,
+	}
+}
+
+// Frees the lines, each with its own allocator (`positioned_line_destroy`).
+shaping_destroy :: proc(self: ^Shaping) {
+	support.destroy_list(&self.lines, positioned_line_destroy)
+	self^ = {}
+}
+
+@(require_results)
+shaping_equal :: proc(a, b: ^Shaping) -> bool {
+	if len(a.lines) != len(b.lines) {
+		return false
+	}
+	for &line, i in a.lines {
+		positioned_line_equal(&line, &b.lines[i]) or_return
+	}
+	// Compared as copies: through two pointers to one place, a NaN equals
+	// itself.
+	a_bounds, b_bounds := a.bounds, b.bounds
+	return a_bounds == b_bounds && a.verticalizable == b.verticalizable && a.icons_in_text == b.icons_in_text
+}
+
+// No lines. The list grows in memory from `allocator`; free it with
+// `shaping_destroy`.
+@(require_results)
+shaping_default :: proc(allocator := context.allocator) -> Shaping {
+	return {lines = make([dynamic]Positioned_Line, allocator)}
+}
+
+// Whether no line has a glyph.
+@(require_results)
+shaping_is_empty :: proc(self: ^Shaping) -> bool {
+	for &line in self.lines {
+		(len(line.glyphs) == 0) or_return
+	}
+	return true
+}
+
+when FEATURE_FONT_FACE_SHAPER {
+	@(private = "file")
+	Font_Data_Variations :: [dynamic]Variation
+} else {
+	@(private = "file")
+	Font_Data_Variations :: struct {}
+}
+
+when FEATURE_SYSTEM_FONTS && ODIN_OS == .Darwin {
+	@(private = "file")
+	Font_Data_Core_Text_Outlines :: Maybe(Font)
+} else {
+	@(private = "file")
+	Font_Data_Core_Text_Outlines :: struct {}
+}
+
+// The bytes of a font file that an app already holds, such as a
+// memory-mapped file, shared without a copy, and which of its faces to use.
+// A font face's file can be TrueType or OpenType, a collection of them, WOFF
+// or WOFF2. Free it with `font_data_destroy`. Crosses threads.
+Font_Data :: struct {
+	// Fonts opened on them read them too.
+	bytes:              ^read_fonts.Blob_Owner, // Strong.
+	face_index:         u32,
+	// Variation coordinates supplied by the platform's font configuration,
+	// applied instead of clamping a CSS weight onto `wght` when they set
+	// `wght`. feature: font-face-shaper
+	variations:         Font_Data_Variations, // Owned.
+	// The CoreText font that draws the glyph outlines, for a system font
+	// whose outlines are in a format the map doesn't read. feature:
+	// system-fonts, on Apple's platforms
+	core_text_outlines: Font_Data_Core_Text_Outlines, // Owned.
+}
+
+// The file's first face. Takes ownership of `bytes_`, a strong reference.
+@(private, require_results)
+font_data_make :: proc(bytes_: ^read_fonts.Blob_Owner) -> Font_Data {
+	// The variations stay a zero list: whoever has some hands over its own
+	// (`font_data_with_variations`), and nothing appends to this one.
+	return {bytes = bytes_}
+}
+
+when FEATURE_FONT_FACE_SHAPER {
+	// The font, with explicit variation coordinates from the platform. Takes
+	// ownership of `self` and `variations`.
+	@(private, require_results)
+	font_data_with_variations :: proc(self: Font_Data, variations: [dynamic]Variation) -> Font_Data {
+		self := self
+		delete(self.variations)
+		self.variations = variations
+		return self
+	}
+
+}
+
+when FEATURE_SYSTEM_FONTS && ODIN_OS == .Darwin {
+	// The font, with its glyph outlines drawn by CoreText's `font` rather
+	// than read from its bytes. Takes ownership of `self` and `font`.
+	@(private, require_results)
+	font_data_with_core_text_outlines :: proc(self: Font_Data, font: Font) -> Font_Data {
+		self := self
+		if previous, ok := &self.core_text_outlines.?; ok {
+			font_destroy(previous)
+		}
+		self.core_text_outlines = font
+		return self
+	}
+
+	// The CoreText font that draws the glyph outlines, if not the bytes; nil
+	// for none. Borrowed: valid while `self` lives.
+	@(private, require_results)
+	font_data_core_text_outlines :: proc(self: ^Font_Data) -> ^Font {
+		font, _ := &self.core_text_outlines.?
+		return font
+	}
+}
+
+// Face `index` of a collection, rather than its first. Takes ownership of
+// `self`.
+@(require_results)
+font_data_with_face_index :: proc(self: Font_Data, index: u32) -> Font_Data {
+	self := self
+	self.face_index = index
+	return self
+}
+
+// The font file. Borrowed: valid while `self`, or a clone of it, lives.
+@(require_results)
+font_data_as_bytes :: proc(self: ^Font_Data) -> []u8 {
+	return read_fonts.blob_owner_bytes(self.bytes)
+}
+
+when FEATURE_FONT_FACE_SHAPER {
+	// The same bytes, for readers that take any shared bytes: a strong reference;
+	// release it with `read_fonts.blob_owner_release`.
+	@(private, require_results)
+	font_data_shared :: proc(self: ^Font_Data) -> ^read_fonts.Blob_Owner {
+		return read_fonts.blob_owner_retain(self.bytes)
+	}
+}
+
+// Shares the bytes. The rest comes from `allocator`; free the copy with
+// `font_data_destroy`.
+@(require_results)
+font_data_clone :: proc(self: ^Font_Data, allocator := context.allocator) -> Font_Data {
+	data := Font_Data {
+		bytes      = read_fonts.blob_owner_retain(self.bytes),
+		face_index = self.face_index,
+	}
+	when FEATURE_FONT_FACE_SHAPER {
+		data.variations = slice.clone_to_dynamic(self.variations[:], allocator)
+	}
+	when FEATURE_SYSTEM_FONTS && ODIN_OS == .Darwin {
+		if font, ok := &self.core_text_outlines.?; ok {
+			data.core_text_outlines = font_clone(font, allocator)
+		}
+	}
+	return data
+}
+
+// Releases the bytes and frees the rest.
+font_data_destroy :: proc(self: ^Font_Data) {
+	read_fonts.blob_owner_release(self.bytes)
+	when FEATURE_FONT_FACE_SHAPER {
+		delete(self.variations)
+	}
+	when FEATURE_SYSTEM_FONTS && ODIN_OS == .Darwin {
+		if font, ok := &self.core_text_outlines.?; ok {
+			font_destroy(font)
+		}
+	}
+	self^ = {}
+}
+
+// No bytes. It is equal only to its clones. Returns memory from `allocator`;
+// free it with `font_data_destroy`.
+@(require_results)
+font_data_default :: proc(allocator := context.allocator) -> Font_Data {
+	return font_data_from_dynamic(make([dynamic]u8, allocator), allocator)
+}
+
+// A file in memory. Takes ownership of `bytes_`; the reference count comes from
+// `allocator`. Free it with `font_data_destroy`.
+@(require_results)
+font_data_from_dynamic :: proc(bytes_: [dynamic]u8, allocator := context.allocator) -> Font_Data {
+	blob := read_fonts.blob_from_dynamic(bytes_, allocator)
+	shared, _ := blob.(^read_fonts.Blob_Owner)
+	return font_data_make(shared)
+}
+
+// A `Shared_Bytes` as a `Blob_Owner`, in a block of its own.
+@(private = "file")
+Shared_Bytes_Owner :: struct {
+	using arc:  support.Arc,
+	blob_owner: read_fonts.Blob_Owner,
+	bytes:      ^mln_wire.Shared_Bytes, // Strong.
+}
+
+@(private = "file", rodata)
+shared_bytes_owner_vtable := read_fonts.Blob_Owner_VTable {
+	bytes = shared_bytes_owner_bytes,
+}
+
+@(private = "file")
+shared_bytes_owner_bytes :: proc(self: ^read_fonts.Blob_Owner) -> []u8 {
+	return container_of(self, Shared_Bytes_Owner, "blob_owner").bytes.bytes[:]
+}
+
+// The `destroy` of `support.arc_create` for a `Shared_Bytes_Owner`.
+@(private = "file")
+shared_bytes_owner_destroy :: proc(shared: ^Shared_Bytes_Owner) {
+	support.arc_release(shared.bytes)
+}
+
+// Whether `a` and `b` are the same `Blob_Owner`, or two made of one
+// `Shared_Bytes`.
+@(private = "file", require_results)
+same_bytes :: proc(a, b: ^read_fonts.Blob_Owner) -> bool {
+	if a == nil || b == nil || a.vtable != &shared_bytes_owner_vtable || b.vtable != &shared_bytes_owner_vtable {
+		return a == b
+	}
+	return(
+		container_of(a, Shared_Bytes_Owner, "blob_owner").bytes ==
+		container_of(b, Shared_Bytes_Owner, "blob_owner").bytes \
+	)
+}
+
+// A file shared with other holders, such as a response's `Data`. Takes
+// ownership of `bytes_`, a strong reference; the block that holds it as a
+// `Blob_Owner` comes from `allocator`. Two made of the same `bytes_` share
+// their bytes (`font_data_equal`). Free it with `font_data_destroy`.
+@(private, require_results)
+font_data_from_shared_bytes :: proc(bytes_: ^mln_wire.Shared_Bytes, allocator := context.allocator) -> Font_Data {
+	shared := support.arc_create(
+		Shared_Bytes_Owner{blob_owner = {vtable = &shared_bytes_owner_vtable}, bytes = bytes_},
+		shared_bytes_owner_destroy,
+		allocator,
+	)
+	shared.blob_owner.owner = &shared.arc
+	return font_data_make(&shared.blob_owner)
+}
+
+// Writes `FontData { face_index: 2, .. }`.
+font_data_debug_format :: proc(b: ^strings.Builder, self: ^Font_Data) {
+	// Not the bytes: they may load on first access.
+	fmt.sbprintf(b, "FontData {{ face_index: %d, .. }}", self.face_index)
+}
+
+// Equal when both share the same bytes and use the same face and variations.
+// The same bytes are the same `Blob_Owner`, or two made of one `Shared_Bytes`.
+@(require_results)
+font_data_equal :: proc(a, b: ^Font_Data) -> bool {
+	same_bytes(a.bytes, b.bytes) or_return
+	(a.face_index == b.face_index) or_return
+	when FEATURE_FONT_FACE_SHAPER {
+		return slice.equal(a.variations[:], b.variations[:])
+	} else {
+		return true
+	}
+}
+
+// A font file that draws a font's characters in `ranges`, from a style's
+// `font-faces` or an app's fallback faces. A face without a name is a
+// fallback, which every font stack uses after the faces that name one of
+// its fonts: in a style with glyph PBFs, for the text they can't shape; or
+// one of the device's fonts (`font_face_device`), which has no ranges.
+//
+// Free it with `font_face_destroy`. Crosses threads.
+// derive(Wire)
+Font_Face :: struct {
+	// The font of the face's glyphs.
+	font:      Glyph_Font,
+	// The `text-font` name it draws, or "" for a fallback.
+	name:      string, // Owned.
+	url:       string, // Owned.
+	// The code points it draws, first and last.
+	ranges:    [dynamic]mln_style.Font_Face_Range, // Owned.
+	// The font file itself, which the map then uses instead of fetching
+	// `url`. Left out of the faces that workers get, which don't read
+	// font files.
+	data:      Maybe(Font_Data) `wire:"skip"`, // Owned.
+	// The OpenType weight a variable font loads at: regular (400) unless
+	// made at another. Left out of the faces that workers get, like `data`.
+	weight:    u16 `wire:"skip,default=regular_weight"`,
+	// Whether a variable font loads at its italic instance. Left out of the
+	// faces that workers get, like `data`.
+	italic:    bool `wire:"skip"`,
+	// What `name` and `url` are from; a read face's is `context.allocator`.
+	allocator: runtime.Allocator,
+}
+
+// `REGULAR_WEIGHT` (text_weight.odin) as an OpenType weight.
+@(private, require_results)
+regular_weight :: proc() -> u16 {
+	return support.saturating_cast(u16, REGULAR_WEIGHT)
+}
+
+// Returns memory from `allocator`; free it with `font_face_destroy`.
+@(require_results)
+font_face_clone :: proc(self: ^Font_Face, allocator := context.allocator) -> Font_Face {
+	face := Font_Face {
+		font      = self.font,
+		name      = strings.clone(self.name, allocator),
+		url       = strings.clone(self.url, allocator),
+		ranges    = slice.clone_to_dynamic(self.ranges[:], allocator),
+		weight    = self.weight,
+		italic    = self.italic,
+		allocator = allocator,
+	}
+	if data, ok := &self.data.?; ok {
+		face.data = font_data_clone(data, allocator)
+	}
+	return face
+}
+
+// Frees what the face owns.
+font_face_destroy :: proc(self: ^Font_Face) {
+	// A face whose read fails has no allocator yet: what it read is from
+	// `context.allocator`.
+	allocator := self.allocator if self.allocator.procedure != nil else context.allocator
+	delete(self.name, allocator)
+	delete(self.url, allocator)
+	delete(self.ranges)
+	if data, ok := &self.data.?; ok {
+		font_data_destroy(data)
+	}
+	self^ = {}
+}
+
+// Compares all of the fields, the data with `font_data_equal`.
+@(require_results)
+font_face_equal :: proc(a, b: ^Font_Face) -> bool {
+	(a.font == b.font && a.name == b.name && a.url == b.url && slice.equal(a.ranges[:], b.ranges[:])) or_return
+	a_data, a_some := &a.data.?
+	b_data, b_some := &b.data.?
+	(a_some == b_some && (!a_some || font_data_equal(a_data, b_data))) or_return
+	return a.weight == b.weight && a.italic == b.italic
+}
+
+// Copies `name` and `url` into `allocator` and takes ownership of `ranges`. Free
+// it with `font_face_destroy`.
+@(require_results)
+font_face_make :: proc(
+	name: string,
+	url: string,
+	ranges: [dynamic]mln_style.Font_Face_Range,
+	allocator := context.allocator,
+) -> Font_Face {
+	return {
+		font = Glyph_Font_Font_PBF,
+		name = strings.clone(name, allocator),
+		url = strings.clone(url, allocator),
+		ranges = ranges,
+		weight = regular_weight(),
+		allocator = allocator,
+	}
+}
+
+// The device's fonts, as a fallback face: in a style with glyph PBFs,
+// for the text in `ranges` that PBFs can't shape; in a style without, for
+// all the text the style's own faces don't draw. For each character, the
+// glyph store has the renderer's `Font_Chooser` choose the face that draws it.
+//
+// Takes ownership of `ranges`. Free it with `font_face_destroy`.
+@(require_results)
+font_face_system :: proc(ranges: [dynamic]mln_style.Font_Face_Range, allocator := context.allocator) -> Font_Face {
+	face := font_face_make("", "", ranges, allocator)
+	face.font = GLYPH_FONT_SYSTEM
+	return face
+}
+
+// One of the device's fonts, which a `Font_Chooser` chose, at the
+// OpenType `weight` and `italic` style its label's font name asks for. It
+// has no name and no ranges, holds its font file, and `url` only names it
+// (`file:///path#index`, or `font://PostScriptName` for a CoreText
+// font). The same url, weight and style get the same type for the life of
+// the process.
+//
+// Copies `url` into `allocator` and takes ownership of `data`. Free it with
+// `font_face_destroy`.
+@(require_results)
+font_face_device :: proc(
+	url: string,
+	weight: u16,
+	italic: bool,
+	data: Font_Data,
+	allocator := context.allocator,
+) -> Font_Face {
+	style := "i" if italic else ""
+	face := font_face_with_data(
+		font_face_make("", url, make([dynamic]mln_style.Font_Face_Range, allocator), allocator),
+		data,
+	)
+	face.font = face_type(fmt.tprintf("%s@%d%s", url, weight, style), "", nil)
+	face.weight = weight
+	face.italic = italic
+	return face
+}
+
+// The face with its font file in memory, so that `url` only names it. Takes
+// ownership of `self` and `data`.
+@(private, require_results)
+font_face_with_data :: proc(self: Font_Face, data: Font_Data) -> Font_Face {
+	self := self
+	if previous, ok := &self.data.?; ok {
+		font_data_destroy(previous)
+	}
+	self.data = data
+	return self
+}
+
+// A style's face, or an app's fallback face without a name, with its glyph
+// type. Returns memory from `allocator`; free it with `font_face_destroy`.
+@(require_results)
+font_face_from_font_face :: proc(face: ^mln_style.Font_Face, allocator := context.allocator) -> Font_Face {
+	result := font_face_make(face.name, face.url, slice.clone_to_dynamic(face.ranges[:], allocator), allocator)
+	result.font = face_type(face.url, face.name, face.ranges[:])
+	return result
+}
+
+// `Font_Coverage_VTable.covers` for a `^Font_Face`.
+@(private = "file")
+font_face_covers :: proc(fc: ^mln_style.Font_Coverage, c_: rune) -> bool {
+	face := (^Font_Face)(fc.data)
+	return mln_style.ranges_cover(face.ranges[:], c_)
+}
+
+// `Font_Coverage_VTable.covers` for a `^Font_Faces`: a list covers what any of
+// its faces does.
+@(private = "file")
+font_faces_covers :: proc(fc: ^mln_style.Font_Coverage, c_: rune) -> bool {
+	faces := (^Font_Faces)(fc.data)
+	for face in faces {
+		if mln_style.ranges_cover(face.ranges[:], c_) {
+			return true
+		}
+	}
+	return false
+}
+
+@(private = "file", rodata)
+font_face_font_coverage_vtable := mln_style.Font_Coverage_VTable {
+	covers = font_face_covers,
+}
+
+@(private = "file", rodata)
+font_faces_font_coverage_vtable := mln_style.Font_Coverage_VTable {
+	covers = font_faces_covers,
+}
+
+// What `face`, which it borrows, covers.
+@(require_results)
+font_face_font_coverage :: proc(face: ^Font_Face) -> mln_style.Font_Coverage {
+	return {vtable = &font_face_font_coverage_vtable, data = face}
+}
+
+// What `faces`, which it borrows, cover, as `mln_style.Evaluation_Context`
+// takes it.
+@(require_results)
+font_faces_font_coverage :: proc(faces: ^Font_Faces) -> mln_style.Font_Coverage {
+	return {vtable = &font_faces_font_coverage_vtable, data = faces}
+}
+
+Font_Faces :: [dynamic]Font_Face
+
+font_faces_destroy :: proc(self: ^Font_Faces) {
+	support.destroy_all(self[:], font_face_destroy)
+	delete(self^)
+	self^ = {}
+}
+
+// A counted list of faces, nil for none. Make one with
+// `shared_font_faces_create`, share it with `support.arc_clone` and
+// `support.arc_release`. Crosses threads.
+Shared_Font_Faces :: struct {
+	using arc:  support.Arc,
+	font_faces: Font_Faces, // Owned.
+}
+
+// One strong reference to `faces`, which it takes ownership of. Returns memory
+// from `allocator`; release it with `support.arc_release`.
+@(require_results)
+shared_font_faces_create :: proc(faces: Font_Faces, allocator := context.allocator) -> ^Shared_Font_Faces {
+	return support.arc_create(Shared_Font_Faces{font_faces = faces}, proc(self: ^Shared_Font_Faces) {
+			font_faces_destroy(&self.font_faces)
+		}, allocator)
+}
+
+@(private = "file", require_results)
+font_faces_equal :: proc(a, b: ^Font_Faces) -> bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for &face, i in a {
+		font_face_equal(&face, &b[i]) or_return
+	}
+	return true
+}
+
+// Whether `a` and `b` are equal faces: the same list, or one that has the same
+// faces, as a style that loads again makes. Nil equals only nil.
+@(private, require_results)
+same_font_faces :: proc(a, b: ^Shared_Font_Faces) -> bool {
+	if a == nil || b == nil {
+		return a == b
+	}
+	return a == b || font_faces_equal(&a.font_faces, &b.font_faces)
+}
+
+// The faces that a map draws a style's text with: the style's own
+// `font-faces`, then `fallback`, the app's. nil when the style has no
+// `font-faces` and the app no fallback faces.
+//
+// `style` and `fallback` may be nil. A strong reference from `allocator`;
+// release it with `support.arc_release`.
+@(private, require_results)
+style_font_faces :: proc(
+	style: ^mln_style.Font_Faces,
+	fallback: ^Font_Faces,
+	allocator := context.allocator,
+) -> ^Shared_Font_Faces {
+	styles := style[:] if style != nil else nil
+	fallbacks := fallback[:] if fallback != nil else nil
+	if style == nil && len(fallbacks) == 0 {
+		return nil
+	}
+	faces := make(Font_Faces, 0, len(styles) + len(fallbacks), allocator)
+	for &face in styles {
+		append(&faces, font_face_from_font_face(&face, allocator))
+	}
+	for &face in fallbacks {
+		append(&faces, font_face_clone(&face, allocator))
+	}
+	return shared_font_faces_create(faces, allocator)
+}
+
+// How a font face shapes a text: along a horizontal line, in the
+// direction its characters run, or upright down a vertical line, with the
+// font's vertical forms.
+// derive(Wire)
+Text_Orientation :: enum u8 {
+	Horizontal,
+	Upright,
+}
+
+// The key of `Shape_Requests` and `Shape_Results`: the font face that shapes a
+// text, and how.
+// derive(Wire)
+Shape_Requests_Key :: struct {
+	font:        Glyph_Font,
+	orientation: Text_Orientation,
+}
+
+// Orders by the font, then the orientation.
+@(require_results)
+shape_requests_key_cmp :: proc(a, b: Shape_Requests_Key) -> slice.Ordering {
+	if ordering := slice.cmp(a.font, b.font); ordering != .Equal {
+		return ordering
+	}
+	return slice.cmp(a.orientation, b.orientation)
+}
+
+// Copies `text`, as style's containers take a key's clone. Returns memory from
+// `allocator`; free it with `delete`.
+@(require_results)
+dynamic_rune_clone :: proc(text: ^[dynamic]rune, allocator := context.allocator) -> [dynamic]rune {
+	return slice.clone_to_dynamic(text[:], allocator)
+}
+
+// Frees `text`, as style's containers take a key's destroy.
+@(private)
+dynamic_rune_destroy :: proc(text: ^[dynamic]rune) {
+	delete(text^)
+	text^ = {}
+}
+
+// Orders by the first character that differs, else the shorter text first.
+@(private, require_results)
+dynamic_rune_cmp :: proc(a, b: [dynamic]rune) -> slice.Ordering {
+	for c_, i in a[:min(len(a), len(b))] {
+		if ordering := slice.cmp(c_, b[i]); ordering != .Equal {
+			return ordering
+		}
+	}
+	return slice.cmp(len(a), len(b))
+}
+
+// The texts of one entry of `Shape_Requests`, in the order of
+// `dynamic_rune_cmp`.
+Shape_Requests_Texts :: mln_style.Sorted_Set([dynamic]rune)
+
+// The entries of one font stack of `Shape_Requests`.
+Shape_Requests_Stack :: mln_style.Sorted_Map(Shape_Requests_Key, Shape_Requests_Texts)
+
+// The texts that each font face of each font stack shapes, in each orientation.
+// Make one, and what it holds, with the `_default` procs, which set the orders
+// and what frees the entries.
+Shape_Requests :: mln_style.Sorted_Map(Font_Stack, Shape_Requests_Stack)
+
+// Returns memory from `allocator`; free it with `mln_style.sorted_set_destroy`.
+@(require_results)
+shape_requests_texts_default :: proc(allocator := context.allocator) -> Shape_Requests_Texts {
+	return mln_style.sorted_set_make([dynamic]rune, dynamic_rune_destroy, dynamic_rune_cmp, allocator)
+}
+
+// No entries. Returns memory from `allocator`; free it with
+// `mln_style.sorted_map_destroy`.
+@(require_results)
+shape_requests_stack_default :: proc(allocator := context.allocator) -> Shape_Requests_Stack {
+	return mln_style.sorted_map_make(
+		Shape_Requests_Key,
+		Shape_Requests_Texts,
+		nil,
+		proc(texts: ^Shape_Requests_Texts) {
+			mln_style.sorted_set_destroy(texts)
+		},
+		shape_requests_key_cmp,
+		allocator,
+	)
+}
+
+// Returns memory from `allocator`; free it with `mln_style.sorted_map_destroy`.
+@(private, require_results)
+shape_requests_default :: proc(allocator := context.allocator) -> Shape_Requests {
+	return mln_style.sorted_map_make(
+		Font_Stack,
+		Shape_Requests_Stack,
+		font_stack_destroy,
+		proc(stack: ^Shape_Requests_Stack) {mln_style.sorted_map_destroy(stack)},
+		font_stack_cmp,
+		allocator,
+	)
+}
+
+// Writes the length, then each key and its value in order, with `write_k` and
+// `write_v`. Style's `sorted_map_write` finds only the procs of style's own
+// types.
+@(private = "file")
+entries_write :: proc(
+	entries: ^mln_style.Sorted_Map($K, $V),
+	w: ^mln_wire.Writer,
+	write_k: proc(key: ^K, w: ^mln_wire.Writer),
+	write_v: proc(value: ^V, w: ^mln_wire.Writer),
+) {
+	len_ := mln_style.sorted_map_len(entries)
+	mln_wire.int_write(&len_, w)
+	it := mln_style.sorted_map_iter(entries)
+	for key, value in mln_style.sorted_map_iter_next(&it) {
+		key := key
+		write_k(&key, w)
+		write_v(value, w)
+	}
+}
+
+// Reads what `entries_write` wrote into `entries`, an empty map from
+// `context.allocator`. When it fails, `entries` holds what it read, which the
+// caller destroys.
+@(private = "file")
+entries_read :: proc(
+	entries: ^mln_style.Sorted_Map($K, $V),
+	r: ^mln_wire.Reader,
+	read_k: proc(r: ^mln_wire.Reader) -> (key: K, ok: bool),
+	read_v: proc(r: ^mln_wire.Reader) -> (value: V, ok: bool),
+) -> (
+	ok: bool,
+) {
+	len_ := mln_wire.reader_length(r) or_return
+	for _ in 0 ..< len_ {
+		key := read_k(r) or_return
+		value, value_ok := read_v(r)
+		if !value_ok {
+			if entries.destroy_k != nil {
+				entries.destroy_k(&key)
+			}
+			return false
+		}
+		if old, replaced := mln_style.sorted_map_insert(entries, key, value); replaced && entries.destroy_v != nil {
+			entries.destroy_v(&old)
+		}
+	}
+	return true
+}
+
+@(private = "file")
+font_stack_names_write :: proc(font_stack: ^Font_Stack, w: ^mln_wire.Writer) {
+	mln_wire.write_seq(w, font_stack[:])
+}
+
+// Reads what `font_stack_names_write` wrote. Unlike `mln_wire.read_seq`, it
+// frees the names it read when it fails.
+@(private = "file")
+font_stack_names_read :: proc(r: ^mln_wire.Reader) -> (font_stack: Font_Stack, ok: bool) {
+	len_ := mln_wire.reader_length(r) or_return
+	names := make(Font_Stack, 0, len_)
+	defer if !ok {
+		font_stack_destroy(&names)
+	}
+	for _ in 0 ..< len_ {
+		append(&names, mln_wire.string_read(string, r) or_return)
+	}
+	return names, true
+}
+
+@(private = "file")
+shape_requests_stack_write :: proc(stack: ^Shape_Requests_Stack, w: ^mln_wire.Writer) {
+	entries_write(stack, w, shape_requests_key_write, shape_requests_texts_write)
+}
+
+@(private = "file")
+shape_requests_stack_read :: proc(r: ^mln_wire.Reader) -> (value: Shape_Requests_Stack, ok: bool) {
+	stack := shape_requests_stack_default()
+	if !entries_read(&stack, r, shape_requests_key_read_value, shape_requests_texts_read) {
+		mln_style.sorted_map_destroy(&stack)
+		return
+	}
+	return stack, true
+}
+
+@(private = "file")
+shape_requests_key_read_value :: proc(r: ^mln_wire.Reader) -> (key: Shape_Requests_Key, ok: bool) {
+	return shape_requests_key_read(Shape_Requests_Key, r)
+}
+
+@(private = "file")
+shape_requests_texts_write :: proc(texts: ^Shape_Requests_Texts, w: ^mln_wire.Writer) {
+	len_ := mln_style.sorted_set_len(texts)
+	mln_wire.int_write(&len_, w)
+	for text in mln_style.sorted_set_iter(texts) {
+		mln_wire.write_seq(w, text[:])
+	}
+}
+
+@(private = "file")
+shape_requests_texts_read :: proc(r: ^mln_wire.Reader) -> (value: Shape_Requests_Texts, ok: bool) {
+	len_ := mln_wire.reader_length(r) or_return
+	texts := shape_requests_texts_default()
+	defer if !ok {
+		mln_style.sorted_set_destroy(&texts)
+	}
+	for _ in 0 ..< len_ {
+		mln_style.sorted_set_insert(&texts, mln_wire.read_seq(rune, r) or_return)
+	}
+	return texts, true
+}
+
+@(private = "file", require_results)
+shape_requests_stack_clone :: proc(
+	stack: ^Shape_Requests_Stack,
+	allocator: runtime.Allocator,
+) -> Shape_Requests_Stack {
+	return mln_style.sorted_map_clone(stack, nil, shape_requests_texts_clone, allocator)
+}
+
+@(private = "file", require_results)
+shape_requests_texts_clone :: proc(
+	texts: ^Shape_Requests_Texts,
+	allocator: runtime.Allocator,
+) -> Shape_Requests_Texts {
+	return mln_style.sorted_set_clone(texts, dynamic_rune_clone, allocator)
+}
+
+@(private = "file", require_results)
+shape_requests_stack_equal :: proc(a, b: ^Shape_Requests_Stack) -> bool {
+	return mln_style.sorted_map_equal(a, b, shape_requests_texts_equal)
+}
+
+@(private = "file", require_results)
+shape_requests_texts_equal :: proc(a, b: ^Shape_Requests_Texts) -> bool {
+	return mln_style.sorted_set_equal(a, b)
+}
+
+// The writer of a field tagged `wire:"with=shape_requests"`.
+@(private)
+shape_requests_write :: proc(self: ^Shape_Requests, w: ^mln_wire.Writer) {
+	entries_write(self, w, font_stack_names_write, shape_requests_stack_write)
+}
+
+// Reads what `shape_requests_write` wrote into maps from `context.allocator`.
+@(private)
+shape_requests_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Shape_Requests {
+	requests := shape_requests_default()
+	if !entries_read(&requests, r, font_stack_names_read, shape_requests_stack_read) {
+		mln_style.sorted_map_destroy(&requests)
+		return
+	}
+	return requests, true
+}
+
+// The shaped texts of one entry of `Shape_Results`, in the order of
+// `dynamic_rune_cmp`, each shaping a strong reference.
+Shape_Results_Texts :: mln_style.Sorted_Map([dynamic]rune, ^Shaped_Text)
+
+// The entries of one font stack of `Shape_Results`.
+Shape_Results_Stack :: mln_style.Sorted_Map(Shape_Requests_Key, Shape_Results_Texts)
+
+// Each font-face text of each font stack, shaped by its face in its
+// orientation: what `Shape_Requests` resolve to. Make one, and what it holds,
+// with the `_default` procs, which set the orders and what frees the entries.
+Shape_Results :: mln_style.Sorted_Map(Font_Stack, Shape_Results_Stack)
+
+// Returns memory from `allocator`; free it with `mln_style.sorted_map_destroy`,
+// which releases the shapings.
+@(require_results)
+shape_results_texts_default :: proc(allocator := context.allocator) -> Shape_Results_Texts {
+	return mln_style.sorted_map_make([dynamic]rune, ^Shaped_Text, dynamic_rune_destroy, proc(shaped: ^^Shaped_Text) {
+			support.arc_release(shaped^)
+		}, dynamic_rune_cmp, allocator)
+}
+
+// No entries. Returns memory from `allocator`; free it with
+// `mln_style.sorted_map_destroy`.
+@(require_results)
+shape_results_stack_default :: proc(allocator := context.allocator) -> Shape_Results_Stack {
+	return mln_style.sorted_map_make(Shape_Requests_Key, Shape_Results_Texts, nil, proc(texts: ^Shape_Results_Texts) {
+			mln_style.sorted_map_destroy(texts)
+		}, shape_requests_key_cmp, allocator)
+}
+
+// Returns memory from `allocator`; free it with `mln_style.sorted_map_destroy`.
+@(require_results)
+shape_results_default :: proc(allocator := context.allocator) -> Shape_Results {
+	return mln_style.sorted_map_make(
+		Font_Stack,
+		Shape_Results_Stack,
+		font_stack_destroy,
+		proc(stack: ^Shape_Results_Stack) {mln_style.sorted_map_destroy(stack)},
+		font_stack_cmp,
+		allocator,
+	)
+}
+
+@(private = "file")
+shape_results_stack_write :: proc(stack: ^Shape_Results_Stack, w: ^mln_wire.Writer) {
+	entries_write(stack, w, shape_requests_key_write, shape_results_texts_write)
+}
+
+@(private = "file")
+shape_results_stack_read :: proc(r: ^mln_wire.Reader) -> (value: Shape_Results_Stack, ok: bool) {
+	stack := shape_results_stack_default()
+	if !entries_read(&stack, r, shape_requests_key_read_value, shape_results_texts_read) {
+		mln_style.sorted_map_destroy(&stack)
+		return
+	}
+	return stack, true
+}
+
+@(private = "file")
+shape_results_texts_write :: proc(texts: ^Shape_Results_Texts, w: ^mln_wire.Writer) {
+	entries_write(texts, w, shape_results_text_write, shape_results_shaped_write)
+}
+
+@(private = "file")
+shape_results_texts_read :: proc(r: ^mln_wire.Reader) -> (value: Shape_Results_Texts, ok: bool) {
+	texts := shape_results_texts_default()
+	if !entries_read(&texts, r, shape_results_text_read, shape_results_shaped_read) {
+		mln_style.sorted_map_destroy(&texts)
+		return
+	}
+	return texts, true
+}
+
+@(private = "file")
+shape_results_text_write :: proc(text: ^[dynamic]rune, w: ^mln_wire.Writer) {
+	mln_wire.write_seq(w, text[:])
+}
+
+@(private = "file")
+shape_results_text_read :: proc(r: ^mln_wire.Reader) -> (text: [dynamic]rune, ok: bool) {
+	return mln_wire.read_seq(rune, r)
+}
+
+@(private = "file")
+shape_results_shaped_write :: proc(shaped: ^^Shaped_Text, w: ^mln_wire.Writer) {
+	shaped_text_write(shaped^, w)
+}
+
+@(private = "file")
+shape_results_shaped_read :: proc(r: ^mln_wire.Reader) -> (shaped: ^Shaped_Text, ok: bool) {
+	text := shaped_text_read(Shaped_Text, r) or_return
+	return support.arc_create(text, shaped_text_destroy), true
+}
+
+// The writer of a field tagged `wire:"with=shape_results"`. Each shaping is
+// written in full, however many share it.
+shape_results_write :: proc(self: ^Shape_Results, w: ^mln_wire.Writer) {
+	entries_write(self, w, font_stack_names_write, shape_results_stack_write)
+}
+
+// Reads what `shape_results_write` wrote into maps from `context.allocator`.
+shape_results_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Shape_Results {
+	results := shape_results_default()
+	if !entries_read(&results, r, font_stack_names_read, shape_results_stack_read) {
+		mln_style.sorted_map_destroy(&results)
+		return
+	}
+	return results, true
+}
+
+// The glyphs and the shapings of text that a layout asks for: the
+// glyphs of each font stack, by id, and the texts each font face of each
+// font stack shapes.
+//
+// Make one with `glyph_dependencies_default`, a stack's glyphs with
+// `glyph_i_ds_default`; free it with `glyph_dependencies_destroy`.
+// derive(Wire)
+Glyph_Dependencies :: struct {
+	glyphs: mln_style.Sorted_Map(Font_Stack, Glyph_I_Ds) `wire:"with=glyph_dependencies_glyphs"`, // Owned.
+	shapes: Shape_Requests `wire:"with=shape_requests"`, // Owned.
+}
+
+// Two empty maps that own their font stacks. Returns memory from `allocator`;
+// free it with `glyph_dependencies_destroy`.
+@(require_results)
+glyph_dependencies_default :: proc(allocator := context.allocator) -> Glyph_Dependencies {
+	return {glyphs = glyph_dependencies_glyphs_default(allocator), shapes = shape_requests_default(allocator)}
+}
+
+@(private = "file", require_results)
+glyph_dependencies_glyphs_default :: proc(
+	allocator := context.allocator,
+) -> mln_style.Sorted_Map(Font_Stack, Glyph_I_Ds) {
+	return mln_style.sorted_map_make(
+		Font_Stack,
+		Glyph_I_Ds,
+		font_stack_destroy,
+		proc(ids: ^Glyph_I_Ds) {mln_style.sorted_set_destroy(ids)},
+		font_stack_cmp,
+		allocator,
+	)
+}
+
+// Returns memory from `allocator`; free it with `glyph_dependencies_destroy`.
+@(require_results)
+glyph_dependencies_clone :: proc(self: ^Glyph_Dependencies, allocator := context.allocator) -> Glyph_Dependencies {
+	return {
+		glyphs = mln_style.sorted_map_clone(
+			&self.glyphs,
+			font_stack_clone,
+			proc(ids: ^Glyph_I_Ds, allocator: runtime.Allocator) -> Glyph_I_Ds {
+				return mln_style.sorted_set_clone(ids, nil, allocator)
+			},
+			allocator,
+		),
+		shapes = mln_style.sorted_map_clone(&self.shapes, font_stack_clone, shape_requests_stack_clone, allocator),
+	}
+}
+
+// Frees both maps, with their own allocators.
+glyph_dependencies_destroy :: proc(self: ^Glyph_Dependencies) {
+	mln_style.sorted_map_destroy(&self.glyphs)
+	mln_style.sorted_map_destroy(&self.shapes)
+}
+
+@(require_results)
+glyph_dependencies_equal :: proc(a, b: ^Glyph_Dependencies) -> bool {
+	mln_style.sorted_map_equal(
+		&a.glyphs,
+		&b.glyphs,
+		proc(a, b: ^Glyph_I_Ds) -> bool {return mln_style.sorted_set_equal(a, b)},
+	) or_return
+	return mln_style.sorted_map_equal(&a.shapes, &b.shapes, shape_requests_stack_equal)
+}
+
+@(private = "file")
+glyph_i_ds_write :: proc(ids: ^Glyph_I_Ds, w: ^mln_wire.Writer) {
+	len_ := mln_style.sorted_set_len(ids)
+	mln_wire.int_write(&len_, w)
+	for &id in mln_style.sorted_set_iter(ids) {
+		glyph_id_write(&id, w)
+	}
+}
+
+@(private = "file")
+glyph_i_ds_read :: proc(r: ^mln_wire.Reader) -> (value: Glyph_I_Ds, ok: bool) {
+	len_ := mln_wire.reader_length(r) or_return
+	ids := glyph_i_ds_default()
+	defer if !ok {
+		mln_style.sorted_set_destroy(&ids)
+	}
+	for _ in 0 ..< len_ {
+		mln_style.sorted_set_insert(&ids, glyph_id_read(Glyph_ID, r) or_return)
+	}
+	return ids, true
+}
+
+// The writer of a field tagged `wire:"with=glyph_dependencies_glyphs"`.
+@(private)
+glyph_dependencies_glyphs_write :: proc(self: ^mln_style.Sorted_Map(Font_Stack, Glyph_I_Ds), w: ^mln_wire.Writer) {
+	entries_write(self, w, font_stack_names_write, glyph_i_ds_write)
+}
+
+// Reads what `glyph_dependencies_glyphs_write` wrote into a map from
+// `context.allocator`.
+@(private)
+glyph_dependencies_glyphs_read :: proc(
+	$T: typeid,
+	r: ^mln_wire.Reader,
+) -> (
+	value: T,
+	ok: bool,
+) where T ==
+	mln_style.Sorted_Map(Font_Stack, Glyph_I_Ds) {
+	glyphs := glyph_dependencies_glyphs_default()
+	if !entries_read(&glyphs, r, font_stack_names_read, glyph_i_ds_read) {
+		mln_style.sorted_map_destroy(&glyphs)
+		return
+	}
+	return glyphs, true
+}
+
+// Where a glyph is in an atlas, and its metrics. A glyph without a bitmap
+// (a space, say) has an empty `rect`.
+// derive(Wire)
+Glyph_Position :: struct {
+	rect:    Rect_U16,
+	metrics: Glyph_Metrics,
+}
+
+// The glyphs of one font stack of `Glyph_Positions`, in the order of
+// `glyph_id_cmp`.
+Glyph_Positions_Stack :: mln_style.Sorted_Map(Glyph_ID, Maybe(Glyph_Position))
+
+// The glyphs of a layout's font stacks: nil for one that no font has, or whose
+// range failed to load. Make one, and what it holds, with the `_default` procs,
+// which set the orders and what frees the entries.
+Glyph_Positions :: mln_style.Sorted_Map(Font_Stack_Hash, Glyph_Positions_Stack)
+
+// Returns memory from `allocator`; free it with `mln_style.sorted_map_destroy`.
+@(require_results)
+glyph_positions_stack_default :: proc(allocator := context.allocator) -> Glyph_Positions_Stack {
+	return mln_style.sorted_map_make(Glyph_ID, Maybe(Glyph_Position), nil, nil, glyph_id_cmp, allocator)
+}
+
+// Returns memory from `allocator`; free it with `mln_style.sorted_map_destroy`.
+@(require_results)
+glyph_positions_default :: proc(allocator := context.allocator) -> Glyph_Positions {
+	return mln_style.sorted_map_make(Font_Stack_Hash, Glyph_Positions_Stack, nil, proc(stack: ^Glyph_Positions_Stack) {
+			mln_style.sorted_map_destroy(stack)
+		}, nil, allocator)
+}
+
+@(private = "file")
+font_stack_hash_read :: proc(r: ^mln_wire.Reader) -> (hash_: Font_Stack_Hash, ok: bool) {
+	return mln_wire.u64_read(Font_Stack_Hash, r)
+}
+
+@(private = "file")
+glyph_positions_stack_write :: proc(stack: ^Glyph_Positions_Stack, w: ^mln_wire.Writer) {
+	entries_write(stack, w, glyph_id_write, glyph_positions_position_write)
+}
+
+@(private = "file")
+glyph_positions_stack_read :: proc(r: ^mln_wire.Reader) -> (value: Glyph_Positions_Stack, ok: bool) {
+	stack := glyph_positions_stack_default()
+	if !entries_read(&stack, r, glyph_positions_id_read, glyph_positions_position_read) {
+		mln_style.sorted_map_destroy(&stack)
+		return
+	}
+	return stack, true
+}
+
+@(private = "file")
+glyph_positions_id_read :: proc(r: ^mln_wire.Reader) -> (id: Glyph_ID, ok: bool) {
+	return glyph_id_read(Glyph_ID, r)
+}
+
+@(private = "file")
+glyph_positions_position_write :: proc(position: ^Maybe(Glyph_Position), w: ^mln_wire.Writer) {
+	if value, ok := &position.?; ok {
+		mln_wire.writer_push(w, 1)
+		glyph_position_write(value, w)
+	} else {
+		mln_wire.writer_push(w, 0)
+	}
+}
+
+@(private = "file")
+glyph_positions_position_read :: proc(r: ^mln_wire.Reader) -> (position: Maybe(Glyph_Position), ok: bool) {
+	switch mln_wire.reader_byte(r) or_return {
+	case 0:
+		return nil, true
+	case 1:
+		return glyph_position_read(Glyph_Position, r)
+	}
+	mln_wire.reader_fail(r, "invalid option")
+	return
+}
+
+// The writer of a field tagged `wire:"with=glyph_positions"`.
+glyph_positions_write :: proc(self: ^Glyph_Positions, w: ^mln_wire.Writer) {
+	entries_write(self, w, mln_wire.u64_write, glyph_positions_stack_write)
+}
+
+// Reads what `glyph_positions_write` wrote into maps from `context.allocator`.
+glyph_positions_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Glyph_Positions {
+	positions := glyph_positions_default()
+	if !entries_read(&positions, r, font_stack_hash_read, glyph_positions_stack_read) {
+		mln_style.sorted_map_destroy(&positions)
+		return
+	}
+	return positions, true
+}
+
+// The font file, font and ranges a glyph type was handed out for.
+@(private = "file")
+Face_Key :: struct {
+	url:    string, // Owned.
+	font:   string, // Owned.
+	ranges: [dynamic]mln_style.Font_Face_Range, // Owned.
+}
+
+// The glyph types handed out, a few for each style: by what they were for,
+// and the last one.
+@(private = "file")
+Face_Types :: struct {
+	last:  u16,
+	types: [dynamic]Face_Types_Type, // Owned.
+}
+
+@(private = "file")
+Face_Types_Type :: struct {
+	key: Face_Key, // Owned.
+	id:  u16, // not 0
+}
+
+// The process's glyph types and the mutex that guards them. Their memory is
+// `support.process_allocator()`'s.
+@(private = "file")
+face_types: struct {
+	mutex:      sync.Mutex,
+	face_types: Face_Types, // guarded by mutex
+}
+
+// The glyph type of the face of the font file at `url` that draws `font`'s
+// `ranges`: the same for the same three for the life of the process, and
+// a new one otherwise, which after `max(u16) - 1` types repeats the first.
+@(private, require_results)
+face_type :: proc(url: string, font: string, ranges: []mln_style.Font_Face_Range) -> Glyph_Font {
+	sync.guard(&face_types.mutex)
+	types := &face_types.face_types
+	for &type in types.types {
+		if type.key.url == url && type.key.font == font && slice.equal(type.key.ranges[:], ranges) {
+			return Glyph_Font_Face(type.id)
+		}
+	}
+	// Neither 0 (`Glyph_Font_Font_PBF`) nor `max(u16)` (`GLYPH_FONT_SYSTEM`).
+	types.last = 1 if types.last >= max(u16) - 1 else types.last + 1
+	id := types.last
+	allocator := support.process_allocator()
+	if types.types.allocator.procedure == nil {
+		types.types.allocator = allocator
+	}
+	key := Face_Key {
+		url    = strings.clone(url, allocator),
+		font   = strings.clone(font, allocator),
+		ranges = slice.clone_to_dynamic(ranges, allocator),
+	}
+	append(&types.types, Face_Types_Type{key = key, id = id})
+	return Glyph_Font_Face(id)
+}

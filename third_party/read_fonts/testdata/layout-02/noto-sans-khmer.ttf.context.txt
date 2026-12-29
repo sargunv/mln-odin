@@ -1,0 +1,1159 @@
+file 101444
+font 0
+GSUB len 4814
+lookup 3 type 6 subtables 9
+ subtable 0 chain len 472
+  chain format 3 min 0..20 bytes 20 data 472
+  c3 format 3 backtrack 1 [44] input 1 [36] lookahead 1 [20] seq_lookup_count 1 records [0:2] min 0..20 bytes 20 data 472 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..20
+  backtrack_coverage 0 format 1 population 22 min 0..48
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 2 min 0..8
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 6 min 0..16
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 1 chain len 504
+  chain format 3 min 0..22 bytes 22 data 504
+  c3 format 3 backtrack 1 [76] input 1 [68] lookahead 2 [22 52] seq_lookup_count 1 records [0:2] min 0..22 bytes 22 data 504 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 22 min 0..48
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 2 min 0..8
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 2 population 53 min 0..10
+  lookahead_coverage 1 format 1 population 6 min 0..16
+  lookahead_coverages len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 2 chain len 528
+  chain format 3 min 0..24 bytes 24 data 528
+  c3 format 3 backtrack 1 [100] input 1 [92] lookahead 3 [46 46 76] seq_lookup_count 1 records [0:2] min 0..24 bytes 24 data 528 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..18 18..20 20..24
+  backtrack_coverage 0 format 1 population 22 min 0..48
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 2 min 0..8
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 2 population 53 min 0..10
+  lookahead_coverage 1 format 2 population 53 min 0..10
+  lookahead_coverage 2 format 1 population 6 min 0..16
+  lookahead_coverages len 3 empty false get_end error Invalid index 3 for font collection
+ subtable 3 chain len 554
+  chain format 3 min 0..20 bytes 20 data 554
+  c3 format 3 backtrack 1 [126] input 1 [118] lookahead 1 [20] seq_lookup_count 1 records [0:2] min 0..20 bytes 20 data 554 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..20
+  backtrack_coverage 0 format 1 population 22 min 0..48
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 2 min 0..8
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 4 chain len 580
+  chain format 3 min 0..20 bytes 20 data 580
+  c3 format 3 backtrack 1 [152] input 1 [144] lookahead 1 [20] seq_lookup_count 1 records [0:2] min 0..20 bytes 20 data 580 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..20
+  backtrack_coverage 0 format 1 population 22 min 0..48
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 2 min 0..8
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 5 chain len 606
+  chain format 3 min 0..20 bytes 20 data 606
+  c3 format 3 backtrack 1 [178] input 1 [170] lookahead 1 [20] seq_lookup_count 1 records [0:2] min 0..20 bytes 20 data 606 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..20
+  backtrack_coverage 0 format 1 population 22 min 0..48
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 2 min 0..8
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 6 chain len 634
+  chain format 3 min 0..22 bytes 22 data 634
+  c3 format 3 backtrack 1 [206] input 1 [198] lookahead 2 [22 74] seq_lookup_count 1 records [0:2] min 0..22 bytes 22 data 634 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 22 min 0..48
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 2 min 0..8
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverage 1 format 1 population 1 min 0..6
+  lookahead_coverages len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 7 chain len 658
+  chain format 3 min 0..24 bytes 24 data 658
+  c3 format 3 backtrack 1 [230] input 1 [222] lookahead 3 [176 46 98] seq_lookup_count 1 records [0:2] min 0..24 bytes 24 data 658 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..18 18..20 20..24
+  backtrack_coverage 0 format 1 population 22 min 0..48
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 2 min 0..8
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 2 population 53 min 0..10
+  lookahead_coverage 1 format 1 population 1 min 0..6
+  lookahead_coverage 2 format 1 population 1 min 0..6
+  lookahead_coverages len 3 empty false get_end error Invalid index 3 for font collection
+ subtable 8 chain len 684
+  chain format 3 min 0..26 bytes 26 data 684
+  c3 format 3 backtrack 1 [256] input 1 [248] lookahead 4 [202 202 72 124] seq_lookup_count 1 records [0:2] min 0..26 bytes 26 data 684 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..20 20..22 22..26
+  backtrack_coverage 0 format 1 population 22 min 0..48
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 2 min 0..8
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 2 population 53 min 0..10
+  lookahead_coverage 1 format 2 population 53 min 0..10
+  lookahead_coverage 2 format 1 population 1 min 0..6
+  lookahead_coverage 3 format 1 population 1 min 0..6
+  lookahead_coverages len 4 empty false get_end error Invalid index 4 for font collection
+lookup 4 type 6 subtables 3
+ subtable 0 chain len 752
+  chain format 3 min 0..20 bytes 20 data 752
+  c3 format 3 backtrack 1 [26] input 1 [20] lookahead 1 [300] seq_lookup_count 1 records [0:2] min 0..20 bytes 20 data 752 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..20
+  backtrack_coverage 0 format 1 population 7 min 0..18
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 6 min 0..16
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 1 chain len 830
+  chain format 3 min 0..22 bytes 22 data 830
+  c3 format 3 backtrack 1 [104] input 1 [98] lookahead 2 [22 378] seq_lookup_count 1 records [0:2] min 0..22 bytes 22 data 830 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 7 min 0..18
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 26 min 0..56
+  lookahead_coverage 1 format 1 population 6 min 0..16
+  lookahead_coverages len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 2 chain len 850
+  chain format 3 min 0..20 bytes 20 data 850
+  c3 format 3 backtrack 0 [] input 1 [118] lookahead 2 [238 290] seq_lookup_count 1 records [0:2] min 0..20 bytes 20 data 850 ranges 0..2 2..4 4..4 4..6 6..8 8..10 10..14 14..16 16..20
+  backtrack_coverages len 0 empty true get_end error Invalid index 0 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverage 1 format 1 population 1 min 0..6
+  lookahead_coverages len 2 empty false get_end error Invalid index 2 for font collection
+lookup 5 type 6 subtables 1
+ subtable 0 chain len 900
+  chain format 3 min 0..18 bytes 18 data 900
+  c3 format 3 backtrack 1 [30] input 1 [18] lookahead 0 [] seq_lookup_count 1 records [0:2] min 0..18 bytes 18 data 900 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..12 12..14 14..18
+  backtrack_coverage 0 format 1 population 2 min 0..8
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 4 min 0..12
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+lookup 9 type 6 subtables 1
+ subtable 0 chain len 1156
+  chain format 3 min 0..20 bytes 20 data 1156
+  c3 format 3 backtrack 0 [] input 1 [122] lookahead 2 [82 20] seq_lookup_count 1 records [0:2] min 0..20 bytes 20 data 1156 ranges 0..2 2..4 4..4 4..6 6..8 8..10 10..14 14..16 16..20
+  backtrack_coverages len 0 empty true get_end error Invalid index 0 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 2 population 21 min 0..40
+  lookahead_coverage 1 format 1 population 29 min 0..62
+  lookahead_coverages len 2 empty false get_end error Invalid index 2 for font collection
+lookup 10 type 6 subtables 2
+ subtable 0 chain len 1188
+  chain format 3 min 0..18 bytes 18 data 1188
+  c3 format 3 backtrack 0 [] input 1 [18] lookahead 1 [380] seq_lookup_count 1 records [0:2] min 0..18 bytes 18 data 1188 ranges 0..2 2..4 4..4 4..6 6..8 8..10 10..12 12..14 14..18
+  backtrack_coverages len 0 empty true get_end error Invalid index 0 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 26 min 0..56
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 1 chain len 1222
+  chain format 3 min 0..18 bytes 18 data 1222
+  c3 format 3 backtrack 0 [] input 1 [52] lookahead 1 [18] seq_lookup_count 1 records [0:2] min 0..18 bytes 18 data 1222 ranges 0..2 2..4 4..4 4..6 6..8 8..10 10..12 12..14 14..18
+  backtrack_coverages len 0 empty true get_end error Invalid index 0 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 6 min 0..16
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+lookup 11 type 6 subtables 1
+ subtable 0 chain len 1262
+  chain format 3 min 0..18 bytes 18 data 1262
+  c3 format 3 backtrack 1 [24] input 1 [18] lookahead 0 [] seq_lookup_count 1 records [0:2] min 0..18 bytes 18 data 1262 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..12 12..14 14..18
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+lookup 12 type 6 subtables 1
+ subtable 0 chain len 1438
+  chain format 2 min 0..18 bytes 18 data 1438
+  c2 format 2 coverage_offset 156 class_def_offsets 110 82 78 count 3 offsets [0 38 18] min 0..18 bytes 18 data 1438 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..18
+  coverage format 1 population 4 min 0..12
+  backtrack_class_def format 2 population 41 min 0..46
+  input_class_def format 2 population 4 min 0..28
+  lookahead_class_def format 2 population 0 min 0..4
+  rule_set 0 null
+  rule_set 1 count 2 offsets [24 6] min 0..6 bytes 6 data 1400 ranges 0..2 2..6
+  rule_set 1 rule 0 backtrack 2 [1 4] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:2] min 0..16 bytes 16 data 1376 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 1 rule 1 backtrack 3 [2 1 4] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:2] min 0..18 bytes 18 data 1394 ranges 0..2 2..8 8..10 10..10 10..12 12..12 12..14 14..18
+  rule_set 1 rules len 2 empty false get_end error Invalid index 2 for font collection
+  rule_set 2 count 1 offsets [4] min 0..4 bytes 4 data 1420 ranges 0..2 2..4
+  rule_set 2 rule 0 backtrack 2 [1 3] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:2] min 0..16 bytes 16 data 1416 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 2 rules len 1 empty false get_end error Invalid index 1 for font collection
+  rule_sets len 3 empty false get_end error Invalid index 3 for font collection
+lookup 13 type 6 subtables 1
+ subtable 0 chain len 1500
+  chain format 3 min 0..20 bytes 20 data 1500
+  c3 format 3 backtrack 2 [20 630] input 1 [618] lookahead 0 [] seq_lookup_count 1 records [0:2] min 0..20 bytes 20 data 1500 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..14 14..16 16..20
+  backtrack_coverage 0 format 2 population 34 min 0..34
+  backtrack_coverage 1 format 1 population 2 min 0..8
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 4 min 0..12
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+lookup 16 type 6 subtables 11
+ subtable 0 chain len 1640
+  chain format 3 min 0..18 bytes 18 data 1640
+  c3 format 3 backtrack 1 [770] input 1 [64] lookahead 0 [] seq_lookup_count 1 records [0:15] min 0..18 bytes 18 data 1640 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..12 12..14 14..18
+  backtrack_coverage 0 format 1 population 2 min 0..8
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 16 min 0..36
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+ subtable 1 chain len 1666
+  chain format 3 min 0..20 bytes 20 data 1666
+  c3 format 3 backtrack 2 [20 796] input 1 [90] lookahead 0 [] seq_lookup_count 1 records [0:15] min 0..20 bytes 20 data 1666 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..14 14..16 16..20
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverage 1 format 1 population 2 min 0..8
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 16 min 0..36
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+ subtable 2 chain len 1694
+  chain format 3 min 0..20 bytes 20 data 1694
+  c3 format 3 backtrack 2 [20 824] input 1 [118] lookahead 0 [] seq_lookup_count 1 records [0:15] min 0..20 bytes 20 data 1694 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..14 14..16 16..20
+  backtrack_coverage 0 format 1 population 2 min 0..8
+  backtrack_coverage 1 format 1 population 2 min 0..8
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 16 min 0..36
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+ subtable 3 chain len 1716
+  chain format 3 min 0..22 bytes 22 data 1716
+  c3 format 3 backtrack 3 [42 70 846] input 1 [140] lookahead 0 [] seq_lookup_count 1 records [0:15] min 0..22 bytes 22 data 1716 ranges 0..2 2..4 4..10 10..12 12..14 14..16 16..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 2 min 0..8
+  backtrack_coverage 1 format 1 population 1 min 0..6
+  backtrack_coverage 2 format 1 population 2 min 0..8
+  backtrack_coverages len 3 empty false get_end error Invalid index 3 for font collection
+  input_coverage 0 format 1 population 16 min 0..36
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+ subtable 4 chain len 1742
+  chain format 3 min 0..20 bytes 20 data 1742
+  c3 format 3 backtrack 2 [20 872] input 1 [166] lookahead 0 [] seq_lookup_count 1 records [0:15] min 0..20 bytes 20 data 1742 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..14 14..16 16..20
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverage 1 format 1 population 2 min 0..8
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 16 min 0..36
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+ subtable 5 chain len 1770
+  chain format 3 min 0..20 bytes 20 data 1770
+  c3 format 3 backtrack 2 [124 20] input 1 [194] lookahead 0 [] seq_lookup_count 1 records [0:15] min 0..20 bytes 20 data 1770 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..14 14..16 16..20
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverage 1 format 1 population 2 min 0..8
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 16 min 0..36
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+ subtable 6 chain len 1790
+  chain format 3 min 0..20 bytes 20 data 1790
+  c3 format 3 backtrack 2 [116 40] input 1 [214] lookahead 0 [] seq_lookup_count 1 records [0:15] min 0..20 bytes 20 data 1790 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..14 14..16 16..20
+  backtrack_coverage 0 format 1 population 2 min 0..8
+  backtrack_coverage 1 format 1 population 2 min 0..8
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 16 min 0..36
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+ subtable 7 chain len 1812
+  chain format 3 min 0..22 bytes 22 data 1812
+  c3 format 3 backtrack 3 [138 166 62] input 1 [236] lookahead 0 [] seq_lookup_count 1 records [0:15] min 0..22 bytes 22 data 1812 ranges 0..2 2..4 4..10 10..12 12..14 14..16 16..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 2 min 0..8
+  backtrack_coverage 1 format 1 population 1 min 0..6
+  backtrack_coverage 2 format 1 population 2 min 0..8
+  backtrack_coverages len 3 empty false get_end error Invalid index 3 for font collection
+  input_coverage 0 format 1 population 16 min 0..36
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+ subtable 8 chain len 1856
+  chain format 3 min 0..18 bytes 18 data 1856
+  c3 format 3 backtrack 1 [38] input 1 [18] lookahead 0 [] seq_lookup_count 1 records [0:15] min 0..18 bytes 18 data 1856 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..12 12..14 14..18
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 8 min 0..20
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+ subtable 9 chain len 1880
+  chain format 3 min 0..18 bytes 18 data 1880
+  c3 format 3 backtrack 1 [18] input 1 [42] lookahead 0 [] seq_lookup_count 1 records [0:15] min 0..18 bytes 18 data 1880 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..12 12..14 14..18
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 8 min 0..20
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+ subtable 10 chain len 1904
+  chain format 3 min 0..18 bytes 18 data 1904
+  c3 format 3 backtrack 1 [18] input 1 [66] lookahead 0 [] seq_lookup_count 1 records [0:15] min 0..18 bytes 18 data 1904 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..12 12..14 14..18
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 8 min 0..20
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+lookup 18 type 6 subtables 3
+ subtable 0 chain len 1998
+  chain format 3 min 0..20 bytes 20 data 1998
+  c3 format 3 backtrack 1 [26] input 1 [20] lookahead 1 [1386] seq_lookup_count 1 records [0:15] min 0..20 bytes 20 data 1998 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..20
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 1 chain len 2036
+  chain format 3 min 0..20 bytes 20 data 2036
+  c3 format 3 backtrack 1 [20] input 1 [58] lookahead 1 [1424] seq_lookup_count 1 records [0:17] min 0..20 bytes 20 data 2036 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..20
+  backtrack_coverage 0 format 1 population 7 min 0..18
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 2 chain len 2062
+  chain format 3 min 0..20 bytes 20 data 2062
+  c3 format 3 backtrack 1 [46] input 1 [84] lookahead 1 [20] seq_lookup_count 1 records [0:17] min 0..20 bytes 20 data 2062 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..20
+  backtrack_coverage 0 format 1 population 7 min 0..18
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+lookup 19 type 6 subtables 1
+ subtable 0 chain len 2098
+  chain format 3 min 0..18 bytes 18 data 2098
+  c3 format 3 backtrack 0 [] input 1 [1366] lookahead 1 [18] seq_lookup_count 1 records [0:17] min 0..18 bytes 18 data 2098 ranges 0..2 2..4 4..4 4..6 6..8 8..10 10..12 12..14 14..18
+  backtrack_coverages len 0 empty true get_end error Invalid index 0 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+lookup 22 type 6 subtables 1
+ subtable 0 chain len 2332
+  chain format 2 min 0..16 bytes 16 data 2332
+  c2 format 2 coverage_offset 184 class_def_offsets 72 56 972 count 2 offsets [0 16] min 0..16 bytes 16 data 2332 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..16
+  coverage format 1 population 2 min 0..8
+  backtrack_class_def format 2 population 90 min 0..94
+  input_class_def format 1 population 5 min 0..16
+  lookahead_class_def format 2 population 0 min 0..4
+  rule_set 0 null
+  rule_set 1 count 2 offsets [24 6] min 0..6 bytes 6 data 2316 ranges 0..2 2..6
+  rule_set 1 rule 0 backtrack 2 [2 1] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:17] min 0..16 bytes 16 data 2292 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 1 rule 1 backtrack 3 [2 2 1] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:21] min 0..18 bytes 18 data 2310 ranges 0..2 2..8 8..10 10..10 10..12 12..12 12..14 14..18
+  rule_set 1 rules len 2 empty false get_end error Invalid index 2 for font collection
+  rule_sets len 2 empty false get_end error Invalid index 2 for font collection
+lookup 25 type 6 subtables 4
+ subtable 0 chain len 2490
+  chain format 3 min 0..18 bytes 18 data 2490
+  c3 format 3 backtrack 1 [18] input 1 [108] lookahead 0 [] seq_lookup_count 1 records [0:24] min 0..18 bytes 18 data 2490 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..12 12..14 14..18
+  backtrack_coverage 0 format 1 population 27 min 0..58
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 9 min 0..22
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+ subtable 1 chain len 2530
+  chain format 3 min 0..18 bytes 18 data 2530
+  c3 format 3 backtrack 1 [18] input 1 [382] lookahead 0 [] seq_lookup_count 1 records [0:24] min 0..18 bytes 18 data 2530 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..12 12..14 14..18
+  backtrack_coverage 0 format 1 population 9 min 0..22
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 2 min 0..8
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+ subtable 2 chain len 2548
+  chain format 3 min 0..18 bytes 18 data 2548
+  c3 format 3 backtrack 1 [1344] input 1 [400] lookahead 0 [] seq_lookup_count 1 records [0:24] min 0..18 bytes 18 data 2548 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..12 12..14 14..18
+  backtrack_coverage 0 format 1 population 6 min 0..16
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 2 min 0..8
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+ subtable 3 chain len 2584
+  chain format 3 min 0..18 bytes 18 data 2584
+  c3 format 3 backtrack 1 [18] input 1 [238] lookahead 0 [] seq_lookup_count 1 records [0:23] min 0..18 bytes 18 data 2584 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..12 12..14 14..18
+  backtrack_coverage 0 format 1 population 7 min 0..18
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+lookup 27 type 6 subtables 1
+ subtable 0 chain len 2616
+  chain format 3 min 0..18 bytes 18 data 2616
+  c3 format 3 backtrack 1 [144] input 1 [234] lookahead 0 [] seq_lookup_count 1 records [0:26] min 0..18 bytes 18 data 2616 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..12 12..14 14..18
+  backtrack_coverage 0 format 1 population 27 min 0..58
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 9 min 0..22
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+lookup 29 type 6 subtables 1
+ subtable 0 chain len 2668
+  chain format 3 min 0..18 bytes 18 data 2668
+  c3 format 3 backtrack 1 [1936] input 1 [322] lookahead 0 [] seq_lookup_count 1 records [0:28] min 0..18 bytes 18 data 2668 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..12 12..14 14..18
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+lookup 30 type 6 subtables 5
+ subtable 0 chain len 2702
+  chain format 3 min 0..20 bytes 20 data 2702
+  c3 format 3 backtrack 0 [] input 1 [20] lookahead 2 [2090 1894] seq_lookup_count 1 records [0:28] min 0..20 bytes 20 data 2702 ranges 0..2 2..4 4..4 4..6 6..8 8..10 10..14 14..16 16..20
+  backtrack_coverages len 0 empty true get_end error Invalid index 0 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverage 1 format 1 population 26 min 0..56
+  lookahead_coverages len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 1 chain len 2734
+  chain format 3 min 0..22 bytes 22 data 2734
+  c3 format 3 backtrack 0 [] input 1 [52] lookahead 3 [1926 2298 22] seq_lookup_count 1 records [0:28] min 0..22 bytes 22 data 2734 ranges 0..2 2..4 4..4 4..6 6..8 8..10 10..16 16..18 18..22
+  backtrack_coverages len 0 empty true get_end error Invalid index 0 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 26 min 0..56
+  lookahead_coverage 1 format 1 population 2 min 0..8
+  lookahead_coverage 2 format 1 population 3 min 0..10
+  lookahead_coverages len 3 empty false get_end error Invalid index 3 for font collection
+ subtable 2 chain len 2754
+  chain format 3 min 0..20 bytes 20 data 2754
+  c3 format 3 backtrack 0 [] input 1 [72] lookahead 2 [1946 42] seq_lookup_count 1 records [0:28] min 0..20 bytes 20 data 2754 ranges 0..2 2..4 4..4 4..6 6..8 8..10 10..14 14..16 16..20
+  backtrack_coverages len 0 empty true get_end error Invalid index 0 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 26 min 0..56
+  lookahead_coverage 1 format 1 population 3 min 0..10
+  lookahead_coverages len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 3 chain len 2776
+  chain format 3 min 0..22 bytes 22 data 2776
+  c3 format 3 backtrack 0 [] input 1 [94] lookahead 3 [2340 64 1968] seq_lookup_count 1 records [0:28] min 0..22 bytes 22 data 2776 ranges 0..2 2..4 4..4 4..6 6..8 8..10 10..16 16..18 18..22
+  backtrack_coverages len 0 empty true get_end error Invalid index 0 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 2 min 0..8
+  lookahead_coverage 1 format 1 population 3 min 0..10
+  lookahead_coverage 2 format 1 population 26 min 0..56
+  lookahead_coverages len 3 empty false get_end error Invalid index 3 for font collection
+ subtable 4 chain len 2798
+  chain format 3 min 0..22 bytes 22 data 2798
+  c3 format 3 backtrack 0 [] input 1 [116] lookahead 3 [2362 1990 86] seq_lookup_count 1 records [0:28] min 0..22 bytes 22 data 2798 ranges 0..2 2..4 4..4 4..6 6..8 8..10 10..16 16..18 18..22
+  backtrack_coverages len 0 empty true get_end error Invalid index 0 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 2 min 0..8
+  lookahead_coverage 1 format 1 population 26 min 0..56
+  lookahead_coverage 2 format 1 population 3 min 0..10
+  lookahead_coverages len 3 empty false get_end error Invalid index 3 for font collection
+lookup 33 type 6 subtables 4
+ subtable 0 chain len 2872
+  chain format 3 min 0..18 bytes 18 data 2872
+  c3 format 3 backtrack 0 [] input 1 [190] lookahead 1 [18] seq_lookup_count 1 records [0:32] min 0..18 bytes 18 data 2872 ranges 0..2 2..4 4..4 4..6 6..8 8..10 10..12 12..14 14..18
+  backtrack_coverages len 0 empty true get_end error Invalid index 0 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 4 min 0..12
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 1 chain len 2904
+  chain format 3 min 0..20 bytes 20 data 2904
+  c3 format 3 backtrack 0 [] input 1 [222] lookahead 2 [20 50] seq_lookup_count 1 records [0:32] min 0..20 bytes 20 data 2904 ranges 0..2 2..4 4..4 4..6 6..8 8..10 10..14 14..16 16..20
+  backtrack_coverages len 0 empty true get_end error Invalid index 0 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 4 min 0..12
+  lookahead_coverage 1 format 1 population 4 min 0..12
+  lookahead_coverages len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 2 chain len 2924
+  chain format 3 min 0..20 bytes 20 data 2924
+  c3 format 3 backtrack 0 [] input 1 [242] lookahead 2 [2116 882] seq_lookup_count 1 records [0:31] min 0..20 bytes 20 data 2924 ranges 0..2 2..4 4..4 4..6 6..8 8..10 10..14 14..16 16..20
+  backtrack_coverages len 0 empty true get_end error Invalid index 0 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 26 min 0..56
+  lookahead_coverage 1 format 1 population 1 min 0..6
+  lookahead_coverages len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 3 chain len 2944
+  chain format 3 min 0..20 bytes 20 data 2944
+  c3 format 3 backtrack 0 [] input 1 [262] lookahead 2 [2136 864] seq_lookup_count 1 records [0:31] min 0..20 bytes 20 data 2944 ranges 0..2 2..4 4..4 4..6 6..8 8..10 10..14 14..16 16..20
+  backtrack_coverages len 0 empty true get_end error Invalid index 0 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 26 min 0..56
+  lookahead_coverage 1 format 1 population 1 min 0..6
+  lookahead_coverages len 2 empty false get_end error Invalid index 2 for font collection
+lookup 36 type 6 subtables 2
+ subtable 0 chain len 4086
+  chain format 3 min 0..18 bytes 18 data 4086
+  c3 format 3 backtrack 0 [] input 1 [34] lookahead 1 [18] seq_lookup_count 1 records [0:37] min 0..18 bytes 18 data 4086 ranges 0..2 2..4 4..4 4..6 6..8 8..10 10..12 12..14 14..18
+  backtrack_coverages len 0 empty true get_end error Invalid index 0 for font collection
+  input_coverage 0 format 1 population 2 min 0..8
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 2 population 12 min 0..16
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 1 chain len 4116
+  chain format 3 min 0..20 bytes 20 data 4116
+  c3 format 3 backtrack 0 [] input 1 [64] lookahead 2 [20 48] seq_lookup_count 1 records [0:38] min 0..20 bytes 20 data 4116 ranges 0..2 2..4 4..4 4..6 6..8 8..10 10..14 14..16 16..20
+  backtrack_coverages len 0 empty true get_end error Invalid index 0 for font collection
+  input_coverage 0 format 1 population 2 min 0..8
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 3 min 0..10
+  lookahead_coverage 1 format 2 population 12 min 0..16
+  lookahead_coverages len 2 empty false get_end error Invalid index 2 for font collection
+lookup 42 type 6 subtables 2
+ subtable 0 chain len 4328
+  chain format 3 min 0..18 bytes 18 data 4328
+  c3 format 3 backtrack 1 [26] input 1 [18] lookahead 0 [] seq_lookup_count 1 records [0:43] min 0..18 bytes 18 data 4328 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..12 12..14 14..18
+  backtrack_coverage 0 format 2 population 10 min 0..10
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 2 min 0..8
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+ subtable 1 chain len 4354
+  chain format 3 min 0..18 bytes 18 data 4354
+  c3 format 3 backtrack 1 [52] input 1 [18] lookahead 0 [] seq_lookup_count 1 records [0:43] min 0..18 bytes 18 data 4354 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..12 12..14 14..18
+  backtrack_coverage 0 format 2 population 10 min 0..10
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 2 min 0..8
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+GPOS len 10442
+lookup 3 type 8 subtables 1
+ subtable 0 chain len 94
+  chain format 3 min 0..18 bytes 18 data 94
+  c3 format 3 backtrack 1 [40] input 1 [18] lookahead 0 [] seq_lookup_count 1 records [0:2] min 0..18 bytes 18 data 94 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..12 12..14 14..18
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+lookup 4 type 8 subtables 2
+ subtable 0 chain len 134
+  chain format 3 min 0..18 bytes 18 data 134
+  c3 format 3 backtrack 1 [18] input 1 [128] lookahead 0 [] seq_lookup_count 1 records [0:0] min 0..18 bytes 18 data 134 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..12 12..14 14..18
+  backtrack_coverage 0 format 1 population 5 min 0..14
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+ subtable 1 chain len 160
+  chain format 3 min 0..20 bytes 20 data 160
+  c3 format 3 backtrack 2 [20 44] input 1 [154] lookahead 0 [] seq_lookup_count 1 records [0:0] min 0..20 bytes 20 data 160 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..14 14..16 16..20
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverage 1 format 1 population 5 min 0..14
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+lookup 5 type 8 subtables 16
+ subtable 0 chain len 210
+  chain format 3 min 0..20 bytes 20 data 210
+  c3 format 3 backtrack 1 [94] input 1 [180] lookahead 1 [20] seq_lookup_count 1 records [0:1] min 0..20 bytes 20 data 210 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..20
+  backtrack_coverage 0 format 1 population 5 min 0..14
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 8 min 0..20
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 1 chain len 232
+  chain format 3 min 0..22 bytes 22 data 232
+  c3 format 3 backtrack 2 [92 116] input 1 [202] lookahead 1 [42] seq_lookup_count 1 records [0:1] min 0..22 bytes 22 data 232 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverage 1 format 1 population 5 min 0..14
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 8 min 0..20
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 2 chain len 260
+  chain format 3 min 0..22 bytes 22 data 260
+  c3 format 3 backtrack 1 [144] input 1 [230] lookahead 2 [22 70] seq_lookup_count 1 records [0:1] min 0..22 bytes 22 data 260 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 5 min 0..14
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverage 1 format 1 population 8 min 0..20
+  lookahead_coverages len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 3 chain len 284
+  chain format 3 min 0..24 bytes 24 data 284
+  c3 format 3 backtrack 2 [144 168] input 1 [254] lookahead 2 [46 94] seq_lookup_count 1 records [0:1] min 0..24 bytes 24 data 284 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..18 18..20 20..24
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverage 1 format 1 population 5 min 0..14
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverage 1 format 1 population 8 min 0..20
+  lookahead_coverages len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 4 chain len 366
+  chain format 3 min 0..24 bytes 24 data 366
+  c3 format 3 backtrack 1 [250] input 1 [336] lookahead 3 [128 24 176] seq_lookup_count 1 records [0:1] min 0..24 bytes 24 data 366 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..18 18..20 20..24
+  backtrack_coverage 0 format 1 population 5 min 0..14
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverage 1 format 1 population 27 min 0..58
+  lookahead_coverage 2 format 1 population 8 min 0..20
+  lookahead_coverages len 3 empty false get_end error Invalid index 3 for font collection
+ subtable 5 chain len 392
+  chain format 3 min 0..26 bytes 26 data 392
+  c3 format 3 backtrack 2 [252 276] input 1 [362] lookahead 3 [154 50 202] seq_lookup_count 1 records [0:1] min 0..26 bytes 26 data 392 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..20 20..22 22..26
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverage 1 format 1 population 5 min 0..14
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverage 1 format 1 population 27 min 0..58
+  lookahead_coverage 2 format 1 population 8 min 0..20
+  lookahead_coverages len 3 empty false get_end error Invalid index 3 for font collection
+ subtable 6 chain len 414
+  chain format 3 min 0..22 bytes 22 data 414
+  c3 format 3 backtrack 1 [298] input 1 [384] lookahead 2 [72 224] seq_lookup_count 1 records [0:1] min 0..22 bytes 22 data 414 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 5 min 0..14
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 27 min 0..58
+  lookahead_coverage 1 format 1 population 8 min 0..20
+  lookahead_coverages len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 7 chain len 438
+  chain format 3 min 0..24 bytes 24 data 438
+  c3 format 3 backtrack 2 [298 322] input 1 [408] lookahead 2 [96 248] seq_lookup_count 1 records [0:1] min 0..24 bytes 24 data 438 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..18 18..20 20..24
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverage 1 format 1 population 5 min 0..14
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 27 min 0..58
+  lookahead_coverage 1 format 1 population 8 min 0..20
+  lookahead_coverages len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 8 chain len 468
+  chain format 3 min 0..22 bytes 22 data 468
+  c3 format 3 backtrack 2 [126 22] input 1 [438] lookahead 1 [126] seq_lookup_count 1 records [0:1] min 0..22 bytes 22 data 468 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 27 min 0..58
+  backtrack_coverage 1 format 1 population 2 min 0..8
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 27 min 0..58
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 9 chain len 492
+  chain format 3 min 0..24 bytes 24 data 492
+  c3 format 3 backtrack 3 [352 150 46] input 1 [462] lookahead 1 [150] seq_lookup_count 1 records [0:1] min 0..24 bytes 24 data 492 ranges 0..2 2..4 4..10 10..12 12..14 14..16 16..18 18..20 20..24
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverage 1 format 1 population 27 min 0..58
+  backtrack_coverage 2 format 1 population 2 min 0..8
+  backtrack_coverages len 3 empty false get_end error Invalid index 3 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 27 min 0..58
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 10 chain len 528
+  chain format 3 min 0..22 bytes 22 data 528
+  c3 format 3 backtrack 2 [22 186] input 1 [498] lookahead 1 [186] seq_lookup_count 1 records [0:1] min 0..22 bytes 22 data 528 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 5 min 0..14
+  backtrack_coverage 1 format 1 population 27 min 0..58
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 27 min 0..58
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 11 chain len 552
+  chain format 3 min 0..24 bytes 24 data 552
+  c3 format 3 backtrack 3 [412 46 210] input 1 [522] lookahead 1 [210] seq_lookup_count 1 records [0:1] min 0..24 bytes 24 data 552 ranges 0..2 2..4 4..10 10..12 12..14 14..16 16..18 18..20 20..24
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverage 1 format 1 population 5 min 0..14
+  backtrack_coverage 2 format 1 population 27 min 0..58
+  backtrack_coverages len 3 empty false get_end error Invalid index 3 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 27 min 0..58
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 12 chain len 586
+  chain format 3 min 0..20 bytes 20 data 586
+  c3 format 3 backtrack 1 [28] input 1 [556] lookahead 1 [20] seq_lookup_count 1 records [0:1] min 0..20 bytes 20 data 586 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..20
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 2 min 0..8
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 13 chain len 608
+  chain format 3 min 0..22 bytes 22 data 608
+  c3 format 3 backtrack 2 [468 50] input 1 [578] lookahead 1 [42] seq_lookup_count 1 records [0:1] min 0..22 bytes 22 data 608 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverage 1 format 1 population 1 min 0..6
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 2 min 0..8
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 14 chain len 630
+  chain format 3 min 0..22 bytes 22 data 630
+  c3 format 3 backtrack 2 [288 184] input 1 [600] lookahead 1 [64] seq_lookup_count 1 records [0:1] min 0..22 bytes 22 data 630 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 27 min 0..58
+  backtrack_coverage 1 format 1 population 2 min 0..8
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 2 min 0..8
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 15 chain len 654
+  chain format 3 min 0..24 bytes 24 data 654
+  c3 format 3 backtrack 3 [514 312 208] input 1 [624] lookahead 1 [88] seq_lookup_count 1 records [0:1] min 0..24 bytes 24 data 654 ranges 0..2 2..4 4..10 10..12 12..14 14..16 16..18 18..20 20..24
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverage 1 format 1 population 27 min 0..58
+  backtrack_coverage 2 format 1 population 2 min 0..8
+  backtrack_coverages len 3 empty false get_end error Invalid index 3 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 2 min 0..8
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+lookup 15 type 8 subtables 36
+ subtable 0 chain len 1010
+  chain format 3 min 0..22 bytes 22 data 1010
+  c3 format 3 backtrack 2 [80 28] input 1 [312] lookahead 1 [22] seq_lookup_count 1 records [0:6] min 0..22 bytes 22 data 1010 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 27 min 0..58
+  backtrack_coverage 1 format 2 population 33 min 0..52
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 1 chain len 1030
+  chain format 3 min 0..20 bytes 20 data 1030
+  c3 format 3 backtrack 1 [100] input 1 [332] lookahead 1 [42] seq_lookup_count 1 records [0:6] min 0..20 bytes 20 data 1030 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..20
+  backtrack_coverage 0 format 1 population 27 min 0..58
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 2 chain len 1052
+  chain format 3 min 0..22 bytes 22 data 1052
+  c3 format 3 backtrack 2 [814 70] input 1 [354] lookahead 1 [64] seq_lookup_count 1 records [0:6] min 0..22 bytes 22 data 1052 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverage 1 format 2 population 33 min 0..52
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 3 chain len 1072
+  chain format 3 min 0..20 bytes 20 data 1072
+  c3 format 3 backtrack 1 [90] input 1 [374] lookahead 1 [84] seq_lookup_count 1 records [0:6] min 0..20 bytes 20 data 1072 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..20
+  backtrack_coverage 0 format 2 population 33 min 0..52
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 4 chain len 1100
+  chain format 3 min 0..22 bytes 22 data 1100
+  c3 format 3 backtrack 2 [22 118] input 1 [402] lookahead 1 [112] seq_lookup_count 1 records [0:6] min 0..22 bytes 22 data 1100 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverage 1 format 2 population 33 min 0..52
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 5 chain len 1124
+  chain format 3 min 0..24 bytes 24 data 1124
+  c3 format 3 backtrack 3 [290 46 142] input 1 [426] lookahead 1 [136] seq_lookup_count 1 records [0:6] min 0..24 bytes 24 data 1124 ranges 0..2 2..4 4..10 10..12 12..14 14..16 16..18 18..20 20..24
+  backtrack_coverage 0 format 1 population 3 min 0..10
+  backtrack_coverage 1 format 1 population 1 min 0..6
+  backtrack_coverage 2 format 2 population 33 min 0..52
+  backtrack_coverages len 3 empty false get_end error Invalid index 3 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 6 chain len 1152
+  chain format 3 min 0..22 bytes 22 data 1152
+  c3 format 3 backtrack 2 [222 22] input 1 [454] lookahead 1 [164] seq_lookup_count 1 records [0:7] min 0..22 bytes 22 data 1152 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 27 min 0..58
+  backtrack_coverage 1 format 1 population 1 min 0..6
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 7 chain len 1172
+  chain format 3 min 0..20 bytes 20 data 1172
+  c3 format 3 backtrack 1 [242] input 1 [474] lookahead 1 [184] seq_lookup_count 1 records [0:7] min 0..20 bytes 20 data 1172 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..20
+  backtrack_coverage 0 format 1 population 27 min 0..58
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 8 chain len 1194
+  chain format 3 min 0..22 bytes 22 data 1194
+  c3 format 3 backtrack 2 [956 64] input 1 [496] lookahead 1 [206] seq_lookup_count 1 records [0:7] min 0..22 bytes 22 data 1194 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverage 1 format 1 population 1 min 0..6
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 9 chain len 1214
+  chain format 3 min 0..20 bytes 20 data 1214
+  c3 format 3 backtrack 1 [84] input 1 [516] lookahead 1 [226] seq_lookup_count 1 records [0:7] min 0..20 bytes 20 data 1214 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..20
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 10 chain len 1236
+  chain format 3 min 0..22 bytes 22 data 1236
+  c3 format 3 backtrack 2 [158 106] input 1 [538] lookahead 1 [248] seq_lookup_count 1 records [0:7] min 0..22 bytes 22 data 1236 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverage 1 format 1 population 1 min 0..6
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 11 chain len 1260
+  chain format 3 min 0..24 bytes 24 data 1260
+  c3 format 3 backtrack 3 [426 182 130] input 1 [562] lookahead 1 [272] seq_lookup_count 1 records [0:7] min 0..24 bytes 24 data 1260 ranges 0..2 2..4 4..10 10..12 12..14 14..16 16..18 18..20 20..24
+  backtrack_coverage 0 format 1 population 3 min 0..10
+  backtrack_coverage 1 format 1 population 1 min 0..6
+  backtrack_coverage 2 format 1 population 1 min 0..6
+  backtrack_coverages len 3 empty false get_end error Invalid index 3 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 12 chain len 1292
+  chain format 3 min 0..22 bytes 22 data 1292
+  c3 format 3 backtrack 2 [362 22] input 1 [594] lookahead 1 [304] seq_lookup_count 1 records [0:8] min 0..22 bytes 22 data 1292 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 27 min 0..58
+  backtrack_coverage 1 format 1 population 3 min 0..10
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 13 chain len 1312
+  chain format 3 min 0..20 bytes 20 data 1312
+  c3 format 3 backtrack 1 [382] input 1 [614] lookahead 1 [324] seq_lookup_count 1 records [0:8] min 0..20 bytes 20 data 1312 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..20
+  backtrack_coverage 0 format 1 population 27 min 0..58
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 14 chain len 1334
+  chain format 3 min 0..22 bytes 22 data 1334
+  c3 format 3 backtrack 2 [1096 64] input 1 [636] lookahead 1 [346] seq_lookup_count 1 records [0:8] min 0..22 bytes 22 data 1334 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverage 1 format 1 population 3 min 0..10
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 15 chain len 1354
+  chain format 3 min 0..20 bytes 20 data 1354
+  c3 format 3 backtrack 1 [84] input 1 [656] lookahead 1 [366] seq_lookup_count 1 records [0:8] min 0..20 bytes 20 data 1354 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..20
+  backtrack_coverage 0 format 1 population 3 min 0..10
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 16 chain len 1376
+  chain format 3 min 0..22 bytes 22 data 1376
+  c3 format 3 backtrack 2 [298 106] input 1 [678] lookahead 1 [388] seq_lookup_count 1 records [0:8] min 0..22 bytes 22 data 1376 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverage 1 format 1 population 3 min 0..10
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 17 chain len 1400
+  chain format 3 min 0..24 bytes 24 data 1400
+  c3 format 3 backtrack 3 [566 322 130] input 1 [702] lookahead 1 [412] seq_lookup_count 1 records [0:8] min 0..24 bytes 24 data 1400 ranges 0..2 2..4 4..10 10..12 12..14 14..16 16..18 18..20 20..24
+  backtrack_coverage 0 format 1 population 3 min 0..10
+  backtrack_coverage 1 format 1 population 1 min 0..6
+  backtrack_coverage 2 format 1 population 3 min 0..10
+  backtrack_coverages len 3 empty false get_end error Invalid index 3 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 18 chain len 1422
+  chain format 3 min 0..22 bytes 22 data 1422
+  c3 format 3 backtrack 2 [492 976] input 1 [724] lookahead 1 [434] seq_lookup_count 1 records [0:9] min 0..22 bytes 22 data 1422 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 27 min 0..58
+  backtrack_coverage 1 format 1 population 2 min 0..8
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 19 chain len 1442
+  chain format 3 min 0..20 bytes 20 data 1442
+  c3 format 3 backtrack 1 [512] input 1 [744] lookahead 1 [454] seq_lookup_count 1 records [0:9] min 0..20 bytes 20 data 1442 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..20
+  backtrack_coverage 0 format 1 population 27 min 0..58
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 20 chain len 1464
+  chain format 3 min 0..22 bytes 22 data 1464
+  c3 format 3 backtrack 2 [1226 1018] input 1 [766] lookahead 1 [476] seq_lookup_count 1 records [0:9] min 0..22 bytes 22 data 1464 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverage 1 format 1 population 2 min 0..8
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 21 chain len 1484
+  chain format 3 min 0..20 bytes 20 data 1484
+  c3 format 3 backtrack 1 [1038] input 1 [786] lookahead 1 [496] seq_lookup_count 1 records [0:9] min 0..20 bytes 20 data 1484 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..20
+  backtrack_coverage 0 format 1 population 2 min 0..8
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 22 chain len 1506
+  chain format 3 min 0..22 bytes 22 data 1506
+  c3 format 3 backtrack 2 [428 1060] input 1 [808] lookahead 1 [518] seq_lookup_count 1 records [0:9] min 0..22 bytes 22 data 1506 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverage 1 format 1 population 2 min 0..8
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 23 chain len 1530
+  chain format 3 min 0..24 bytes 24 data 1530
+  c3 format 3 backtrack 3 [696 452 1084] input 1 [832] lookahead 1 [542] seq_lookup_count 1 records [0:9] min 0..24 bytes 24 data 1530 ranges 0..2 2..4 4..10 10..12 12..14 14..16 16..18 18..20 20..24
+  backtrack_coverage 0 format 1 population 3 min 0..10
+  backtrack_coverage 1 format 1 population 1 min 0..6
+  backtrack_coverage 2 format 1 population 2 min 0..8
+  backtrack_coverages len 3 empty false get_end error Invalid index 3 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 24 chain len 1558
+  chain format 3 min 0..22 bytes 22 data 1558
+  c3 format 3 backtrack 2 [628 22] input 1 [860] lookahead 1 [570] seq_lookup_count 1 records [0:10] min 0..22 bytes 22 data 1558 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 27 min 0..58
+  backtrack_coverage 1 format 1 population 1 min 0..6
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 25 chain len 1578
+  chain format 3 min 0..20 bytes 20 data 1578
+  c3 format 3 backtrack 1 [648] input 1 [880] lookahead 1 [590] seq_lookup_count 1 records [0:10] min 0..20 bytes 20 data 1578 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..20
+  backtrack_coverage 0 format 1 population 27 min 0..58
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 26 chain len 1600
+  chain format 3 min 0..22 bytes 22 data 1600
+  c3 format 3 backtrack 2 [1362 64] input 1 [902] lookahead 1 [612] seq_lookup_count 1 records [0:10] min 0..22 bytes 22 data 1600 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverage 1 format 1 population 1 min 0..6
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 27 chain len 1620
+  chain format 3 min 0..20 bytes 20 data 1620
+  c3 format 3 backtrack 1 [84] input 1 [922] lookahead 1 [632] seq_lookup_count 1 records [0:10] min 0..20 bytes 20 data 1620 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..20
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 28 chain len 1642
+  chain format 3 min 0..22 bytes 22 data 1642
+  c3 format 3 backtrack 2 [564 106] input 1 [944] lookahead 1 [654] seq_lookup_count 1 records [0:10] min 0..22 bytes 22 data 1642 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverage 1 format 1 population 1 min 0..6
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 29 chain len 1666
+  chain format 3 min 0..24 bytes 24 data 1666
+  c3 format 3 backtrack 3 [832 588 130] input 1 [968] lookahead 1 [678] seq_lookup_count 1 records [0:10] min 0..24 bytes 24 data 1666 ranges 0..2 2..4 4..10 10..12 12..14 14..16 16..18 18..20 20..24
+  backtrack_coverage 0 format 1 population 3 min 0..10
+  backtrack_coverage 1 format 1 population 1 min 0..6
+  backtrack_coverage 2 format 1 population 1 min 0..6
+  backtrack_coverages len 3 empty false get_end error Invalid index 3 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 30 chain len 1794
+  chain format 3 min 0..22 bytes 22 data 1794
+  c3 format 3 backtrack 2 [864 22] input 1 [1096] lookahead 1 [806] seq_lookup_count 1 records [0:11] min 0..22 bytes 22 data 1794 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 27 min 0..58
+  backtrack_coverage 1 format 1 population 51 min 0..106
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 31 chain len 1814
+  chain format 3 min 0..20 bytes 20 data 1814
+  c3 format 3 backtrack 1 [884] input 1 [1116] lookahead 1 [826] seq_lookup_count 1 records [0:11] min 0..20 bytes 20 data 1814 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..20
+  backtrack_coverage 0 format 1 population 27 min 0..58
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 32 chain len 1836
+  chain format 3 min 0..22 bytes 22 data 1836
+  c3 format 3 backtrack 2 [1598 64] input 1 [1138] lookahead 1 [848] seq_lookup_count 1 records [0:11] min 0..22 bytes 22 data 1836 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverage 1 format 1 population 51 min 0..106
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 33 chain len 1856
+  chain format 3 min 0..20 bytes 20 data 1856
+  c3 format 3 backtrack 1 [84] input 1 [1158] lookahead 1 [868] seq_lookup_count 1 records [0:11] min 0..20 bytes 20 data 1856 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..20
+  backtrack_coverage 0 format 1 population 51 min 0..106
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 34 chain len 1878
+  chain format 3 min 0..22 bytes 22 data 1878
+  c3 format 3 backtrack 2 [800 106] input 1 [1180] lookahead 1 [890] seq_lookup_count 1 records [0:11] min 0..22 bytes 22 data 1878 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverage 1 format 1 population 51 min 0..106
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 35 chain len 1902
+  chain format 3 min 0..24 bytes 24 data 1902
+  c3 format 3 backtrack 3 [1068 824 130] input 1 [1204] lookahead 1 [914] seq_lookup_count 1 records [0:11] min 0..24 bytes 24 data 1902 ranges 0..2 2..4 4..10 10..12 12..14 14..16 16..18 18..20 20..24
+  backtrack_coverage 0 format 1 population 3 min 0..10
+  backtrack_coverage 1 format 1 population 1 min 0..6
+  backtrack_coverage 2 format 1 population 51 min 0..106
+  backtrack_coverages len 3 empty false get_end error Invalid index 3 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+lookup 16 type 8 subtables 4
+ subtable 0 chain len 1996
+  chain format 3 min 0..16 bytes 16 data 1996
+  c3 format 3 backtrack 1 [918] input 1 [1298] lookahead 1 [1008] seq_lookup_count 0 records [] min 0..16 bytes 16 data 1996 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..16
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 1 chain len 2038
+  chain format 3 min 0..20 bytes 20 data 2038
+  c3 format 3 backtrack 2 [960 26] input 1 [20] lookahead 0 [] seq_lookup_count 1 records [0:12] min 0..20 bytes 20 data 2038 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..14 14..16 16..20
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverage 1 format 2 population 100 min 0..16
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+ subtable 2 chain len 2064
+  chain format 3 min 0..20 bytes 20 data 2064
+  c3 format 3 backtrack 2 [20 986] input 1 [46] lookahead 0 [] seq_lookup_count 1 records [0:12] min 0..20 bytes 20 data 2064 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..14 14..16 16..20
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverage 1 format 1 population 1 min 0..6
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+ subtable 3 chain len 2152
+  chain format 3 min 0..20 bytes 20 data 2152
+  c3 format 3 backtrack 2 [32 1074] input 1 [20] lookahead 0 [] seq_lookup_count 1 records [0:12] min 0..20 bytes 20 data 2152 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..14 14..16 16..20
+  backtrack_coverage 0 format 1 population 26 min 0..56
+  backtrack_coverage 1 format 1 population 1 min 0..6
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 4 min 0..12
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+lookup 17 type 8 subtables 1
+ subtable 0 chain len 2210
+  chain format 3 min 0..20 bytes 20 data 2210
+  c3 format 3 backtrack 0 [] input 1 [1376] lookahead 2 [34 20] seq_lookup_count 1 records [0:13] min 0..20 bytes 20 data 2210 ranges 0..2 2..4 4..4 4..6 6..8 8..10 10..14 14..16 16..20
+  backtrack_coverages len 0 empty true get_end error Invalid index 0 for font collection
+  input_coverage 0 format 1 population 3 min 0..10
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 2 population 53 min 0..10
+  lookahead_coverage 1 format 1 population 5 min 0..14
+  lookahead_coverages len 2 empty false get_end error Invalid index 2 for font collection
+lookup 18 type 8 subtables 1
+ subtable 0 chain len 2242
+  chain format 3 min 0..18 bytes 18 data 2242
+  c3 format 3 backtrack 1 [18] input 1 [1386] lookahead 0 [] seq_lookup_count 1 records [0:14] min 0..18 bytes 18 data 2242 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..12 12..14 14..18
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+lookup 21 type 8 subtables 2
+ subtable 0 chain len 2328
+  chain format 3 min 0..20 bytes 20 data 2328
+  c3 format 3 backtrack 1 [20] input 1 [2090] lookahead 1 [208] seq_lookup_count 1 records [0:19] min 0..20 bytes 20 data 2328 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..20
+  backtrack_coverage 0 format 1 population 7 min 0..18
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 26 min 0..56
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 1 chain len 2348
+  chain format 3 min 0..20 bytes 20 data 2348
+  c3 format 3 backtrack 0 [] input 1 [1514] lookahead 2 [172 158] seq_lookup_count 1 records [0:19] min 0..20 bytes 20 data 2348 ranges 0..2 2..4 4..4 4..6 6..8 8..10 10..14 14..16 16..20
+  backtrack_coverages len 0 empty true get_end error Invalid index 0 for font collection
+  input_coverage 0 format 1 population 3 min 0..10
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 2 population 53 min 0..10
+  lookahead_coverage 1 format 1 population 5 min 0..14
+  lookahead_coverages len 2 empty false get_end error Invalid index 2 for font collection
+lookup 22 type 8 subtables 2
+ subtable 0 chain len 2392
+  chain format 3 min 0..18 bytes 18 data 2392
+  c3 format 3 backtrack 1 [26] input 1 [18] lookahead 0 [] seq_lookup_count 1 records [0:20] min 0..18 bytes 18 data 2392 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..12 12..14 14..18
+  backtrack_coverage 0 format 1 population 2 min 0..8
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 2 min 0..8
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+ subtable 1 chain len 2442
+  chain format 3 min 0..22 bytes 22 data 2442
+  c3 format 3 backtrack 3 [322 28 22] input 1 [1608] lookahead 0 [] seq_lookup_count 1 records [0:20] min 0..22 bytes 22 data 2442 ranges 0..2 2..4 4..10 10..12 12..14 14..16 16..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 26 min 0..56
+  backtrack_coverage 1 format 2 population 37 min 0..22
+  backtrack_coverage 2 format 1 population 1 min 0..6
+  backtrack_coverages len 3 empty false get_end error Invalid index 3 for font collection
+  input_coverage 0 format 1 population 3 min 0..10
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection

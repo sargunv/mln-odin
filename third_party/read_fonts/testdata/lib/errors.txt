@@ -1,0 +1,21 @@
+read_error An offset was out of bounds | model font data was malformed
+read_error Invalid format '-5' | model font data was malformed
+read_error Invalid format '9223372036854775807' | model font data was malformed
+read_error Invalid format '-9223372036854775808' | model font data was malformed
+read_error Invalid sfnt version 0x00010000 | model font data was malformed
+read_error Invalid sfnt version 0xDEADBEEF | model font data was malformed
+read_error Invalid ttc tag ttcg | model font data was malformed
+read_error Invalid ttc tag {0x00}{0x01}{0xFF}  | model font data was malformed
+read_error Invalid index 7 for font collection | model font data was malformed
+read_error Invalid index 4294967295 for font collection | model font data was malformed
+read_error Specified array length not a multiple of item size | model font data was malformed
+read_error A validation error occurred | model font data was malformed
+read_error An offset was unexpectedly null | model font data was malformed
+read_error the head table is missing | model font data was malformed
+read_error the a{0x7F}{} table is missing | model font data was malformed
+read_error Malformed data: 'bad 'quote' and \ backslash' | model font data was malformed
+error font data was malformed
+error a required part of the font was missing
+error a program in the font did something invalid
+error the font exceeded a processing limit
+error the supplied memory was too small

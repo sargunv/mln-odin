@@ -1,0 +1,799 @@
+file 101444
+font 0
+GSUB len 4814
+version 1.0 script_list_offset 10 feature_list_offset 98 lookup_list_offset 326
+feature_variations_offset none script_list2_offset none feature_list2_offset none lookup_list2_offset none
+ranges 0..4 4..6 6..8 8..10 10..10 10..10 10..10 10..10 min 0..10 bytes 10 data 4814
+script_list count 2 original count 2 extended null
+feature_list count 14 original count 14 extended null
+feature_variations null
+lookup_list original count 44 extended null
+lookup_list original count 44 data 4488
+lookup 0 ligature type 4 flag 0 mark_filtering_set none
+ subtables ligature len 1 empty false ext false
+ subtable 0 ligature format 1 data 24 min 0..8 bytes 8
+ subtable 0 ligature1 format 1 coverage_offset 18 ligature_set_count 1 offsets [8] ranges 0..2 2..4 4..6 6..8 min 0..8 bytes 8
+ subtable 0 coverage format 1 population 1 min 0..6
+ subtable 0 covered [159]
+ subtable 0 ligature_set 0 ligature_set ligature_count 1 offsets [4] ranges 0..2 2..4 min 0..4 bytes 4
+ subtable 0 ligature_set 0 ligature 0 ligature glyph 220 component_count 2 components [78] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligatures len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 0 ligature_sets len 1 empty false get_end error Invalid index 1 for font collection
+ subtables get_end error Invalid index 1 for font collection
+lookup 1 ligature type 4 flag 0 mark_filtering_set none
+ subtables ligature len 1 empty false ext false
+ subtable 0 ligature format 1 data 298 min 0..8 bytes 8
+ subtable 0 ligature1 format 1 coverage_offset 292 ligature_set_count 1 offsets [8] ranges 0..2 2..4 4..6 6..8 min 0..8 bytes 8
+ subtable 0 coverage format 1 population 1 min 0..6
+ subtable 0 covered [159]
+ subtable 0 ligature_set 0 ligature_set ligature_count 32 offsets [252 246 240 234 228 222 216 210 204 198 192 186 180 174 168 162 156 150 144 138 132 126 120 114 108 102 96 90 84 78 72 66] ranges 0..2 2..66 min 0..66 bytes 66
+ subtable 0 ligature_set 0 ligature 0 ligature glyph 183 component_count 2 components [49] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 1 ligature glyph 184 component_count 2 components [50] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 2 ligature glyph 185 component_count 2 components [51] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 3 ligature glyph 188 component_count 2 components [53] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 4 ligature glyph 189 component_count 2 components [54] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 5 ligature glyph 190 component_count 2 components [55] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 6 ligature glyph 191 component_count 2 components [56] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 7 ligature glyph 194 component_count 2 components [58] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 8 ligature glyph 196 component_count 2 components [60] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 9 ligature glyph 198 component_count 2 components [61] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 10 ligature glyph 199 component_count 2 components [62] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 11 ligature glyph 202 component_count 2 components [64] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 12 ligature glyph 204 component_count 2 components [65] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 13 ligature glyph 206 component_count 2 components [66] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 14 ligature glyph 207 component_count 2 components [67] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 15 ligature glyph 208 component_count 2 components [68] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 16 ligature glyph 209 component_count 2 components [69] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 17 ligature glyph 212 component_count 2 components [73] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 18 ligature glyph 213 component_count 2 components [74] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 19 ligature glyph 214 component_count 2 components [75] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 20 ligature glyph 216 component_count 2 components [76] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 21 ligature glyph 222 component_count 2 components [79] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 22 ligature glyph 223 component_count 2 components [80] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 23 ligature glyph 224 component_count 2 components [81] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 24 ligature glyph 225 component_count 2 components [82] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 25 ligature glyph 229 component_count 2 components [84] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 26 ligature glyph 230 component_count 2 components [85] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 27 ligature glyph 231 component_count 2 components [86] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 28 ligature glyph 232 component_count 2 components [91] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 29 ligature glyph 233 component_count 2 components [95] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 30 ligature glyph 234 component_count 2 components [96] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 31 ligature glyph 235 component_count 2 components [99] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligatures len 32 empty false get_end error Invalid index 32 for font collection
+ subtable 0 ligature_sets len 1 empty false get_end error Invalid index 1 for font collection
+ subtables get_end error Invalid index 1 for font collection
+lookup 2 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 2 data 372 min 0..34 bytes 34
+ subtable 0 single2 format 2 coverage_offset 34 glyph_count 14 ranges 0..2 2..4 4..6 6..34 min 0..34 bytes 34
+ subtable 0 substitutes [59 116 118 120 115 115 115 195 197 203 205 215 217 221]
+ subtable 0 coverage format 1 population 14 min 0..32
+ subtable 0 covered [58 115 117 119 141 143 144 194 196 202 204 214 216 220]
+ subtables get_end error Invalid index 1 for font collection
+lookup 3 chain_contextual type 6 flag 0 mark_filtering_set none
+ subtables chain_contextual len 9 empty false ext false
+ subtable 0 chain format 3 min 0..20 bytes 20
+ subtable 1 chain format 3 min 0..22 bytes 22
+ subtable 2 chain format 3 min 0..24 bytes 24
+ subtable 3 chain format 3 min 0..20 bytes 20
+ subtable 4 chain format 3 min 0..20 bytes 20
+ subtable 5 chain format 3 min 0..20 bytes 20
+ subtable 6 chain format 3 min 0..22 bytes 22
+ subtable 7 chain format 3 min 0..24 bytes 24
+ subtable 8 chain format 3 min 0..26 bytes 26
+ subtables get_end error Invalid index 9 for font collection
+lookup 4 chain_contextual type 6 flag 0 mark_filtering_set none
+ subtables chain_contextual len 3 empty false ext false
+ subtable 0 chain format 3 min 0..20 bytes 20
+ subtable 1 chain format 3 min 0..22 bytes 22
+ subtable 2 chain format 3 min 0..20 bytes 20
+ subtables get_end error Invalid index 3 for font collection
+lookup 5 chain_contextual type 6 flag 0 mark_filtering_set none
+ subtables chain_contextual len 1 empty false ext false
+ subtable 0 chain format 3 min 0..18 bytes 18
+ subtables get_end error Invalid index 1 for font collection
+lookup 6 ligature type 4 flag 0 mark_filtering_set none
+ subtables ligature len 1 empty false ext false
+ subtable 0 ligature format 1 data 940 min 0..8 bytes 8
+ subtable 0 ligature1 format 1 coverage_offset 26 ligature_set_count 1 offsets [8] ranges 0..2 2..4 4..6 6..8 min 0..8 bytes 8
+ subtable 0 coverage format 1 population 1 min 0..6
+ subtable 0 covered [383]
+ subtable 0 ligature_set 0 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 0 ligature glyph 141 component_count 2 components [141] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 1 ligature glyph 144 component_count 2 components [144] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_sets len 1 empty false get_end error Invalid index 1 for font collection
+ subtables get_end error Invalid index 1 for font collection
+lookup 7 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 1 data 954 min 0..6 bytes 6
+ subtable 0 single1 format 1 coverage_offset 420 delta -12 ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 coverage format 1 population 1 min 0..6
+ subtable 0 covered [121]
+ subtables get_end error Invalid index 1 for font collection
+lookup 8 ligature type 4 flag 0 mark_filtering_set none
+ subtables ligature len 1 empty false ext false
+ subtable 0 ligature format 1 data 1020 min 0..8 bytes 8
+ subtable 0 ligature1 format 1 coverage_offset 1014 ligature_set_count 1 offsets [8] ranges 0..2 2..4 4..6 6..8 min 0..8 bytes 8
+ subtable 0 coverage format 1 population 1 min 0..6
+ subtable 0 covered [159]
+ subtable 0 ligature_set 0 ligature_set ligature_count 6 offsets [44 38 32 26 20 14] ranges 0..2 2..14 min 0..14 bytes 14
+ subtable 0 ligature_set 0 ligature 0 ligature glyph 186 component_count 2 components [52] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 1 ligature glyph 192 component_count 2 components [57] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 2 ligature glyph 200 component_count 2 components [63] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 3 ligature glyph 210 component_count 2 components [70] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 4 ligature glyph 218 component_count 2 components [77] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 5 ligature glyph 227 component_count 2 components [83] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligatures len 6 empty false get_end error Invalid index 6 for font collection
+ subtable 0 ligature_sets len 1 empty false get_end error Invalid index 1 for font collection
+ subtables get_end error Invalid index 1 for font collection
+lookup 9 chain_contextual type 6 flag 0 mark_filtering_set none
+ subtables chain_contextual len 1 empty false ext false
+ subtable 0 chain format 3 min 0..20 bytes 20
+ subtables get_end error Invalid index 1 for font collection
+lookup 10 chain_contextual type 6 flag 0 mark_filtering_set none
+ subtables chain_contextual len 2 empty false ext false
+ subtable 0 chain format 3 min 0..18 bytes 18
+ subtable 1 chain format 3 min 0..18 bytes 18
+ subtables get_end error Invalid index 2 for font collection
+lookup 11 chain_contextual type 6 flag 0 mark_filtering_set none
+ subtables chain_contextual len 1 empty false ext false
+ subtable 0 chain format 3 min 0..18 bytes 18
+ subtables get_end error Invalid index 1 for font collection
+lookup 12 chain_contextual type 6 flag 0 mark_filtering_set none
+ subtables chain_contextual len 1 empty false ext false
+ subtable 0 chain format 2 min 0..18 bytes 18
+ subtables get_end error Invalid index 1 for font collection
+lookup 13 chain_contextual type 6 flag 0 mark_filtering_set none
+ subtables chain_contextual len 1 empty false ext false
+ subtable 0 chain format 3 min 0..20 bytes 20
+ subtables get_end error Invalid index 1 for font collection
+lookup 14 ligature type 4 flag 0 mark_filtering_set none
+ subtables ligature len 1 empty false ext false
+ subtable 0 ligature format 1 data 1532 min 0..8 bytes 8
+ subtable 0 ligature1 format 1 coverage_offset 18 ligature_set_count 1 offsets [8] ranges 0..2 2..4 4..6 6..8 min 0..8 bytes 8
+ subtable 0 coverage format 1 population 1 min 0..6
+ subtable 0 covered [105]
+ subtable 0 ligature_set 0 ligature_set ligature_count 1 offsets [4] ranges 0..2 2..4 min 0..4 bytes 4
+ subtable 0 ligature_set 0 ligature 0 ligature glyph 107 component_count 2 components [150] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligatures len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 0 ligature_sets len 1 empty false get_end error Invalid index 1 for font collection
+ subtables get_end error Invalid index 1 for font collection
+lookup 15 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 2 data 1614 min 0..38 bytes 38
+ subtable 0 single2 format 2 coverage_offset 38 glyph_count 16 ranges 0..2 2..4 4..6 6..38 min 0..38 bytes 38
+ subtable 0 substitutes [106 108 110 112 114 138 143 145 147 149 151 153 155 158 161 172]
+ subtable 0 coverage format 1 population 16 min 0..36
+ subtable 0 covered [105 107 109 111 113 137 141 144 146 148 150 152 154 157 160 171]
+ subtables get_end error Invalid index 1 for font collection
+lookup 16 chain_contextual type 6 flag 0 mark_filtering_set none
+ subtables chain_contextual len 11 empty false ext false
+ subtable 0 chain format 3 min 0..18 bytes 18
+ subtable 1 chain format 3 min 0..20 bytes 20
+ subtable 2 chain format 3 min 0..20 bytes 20
+ subtable 3 chain format 3 min 0..22 bytes 22
+ subtable 4 chain format 3 min 0..20 bytes 20
+ subtable 5 chain format 3 min 0..20 bytes 20
+ subtable 6 chain format 3 min 0..20 bytes 20
+ subtable 7 chain format 3 min 0..22 bytes 22
+ subtable 8 chain format 3 min 0..18 bytes 18
+ subtable 9 chain format 3 min 0..18 bytes 18
+ subtable 10 chain format 3 min 0..18 bytes 18
+ subtables get_end error Invalid index 11 for font collection
+lookup 17 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 2 data 1958 min 0..14 bytes 14
+ subtable 0 single2 format 2 coverage_offset 14 glyph_count 4 ranges 0..2 2..4 4..6 6..14 min 0..14 bytes 14
+ subtable 0 substitutes [124 129 142 145]
+ subtable 0 coverage format 1 population 4 min 0..12
+ subtable 0 covered [123 127 141 144]
+ subtables get_end error Invalid index 1 for font collection
+lookup 18 chain_contextual type 6 flag 0 mark_filtering_set none
+ subtables chain_contextual len 3 empty false ext false
+ subtable 0 chain format 3 min 0..20 bytes 20
+ subtable 1 chain format 3 min 0..20 bytes 20
+ subtable 2 chain format 3 min 0..20 bytes 20
+ subtables get_end error Invalid index 3 for font collection
+lookup 19 chain_contextual type 6 flag 0 mark_filtering_set none
+ subtables chain_contextual len 1 empty false ext false
+ subtable 0 chain format 3 min 0..18 bytes 18
+ subtables get_end error Invalid index 1 for font collection
+lookup 20 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 2 data 2132 min 0..14 bytes 14
+ subtable 0 single2 format 2 coverage_offset 14 glyph_count 4 ranges 0..2 2..4 4..6 6..14 min 0..14 bytes 14
+ subtable 0 substitutes [123 127 104 136]
+ subtable 0 coverage format 1 population 4 min 0..12
+ subtable 0 covered [122 126 134 135]
+ subtables get_end error Invalid index 1 for font collection
+lookup 21 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 2 data 2158 min 0..10 bytes 10
+ subtable 0 single2 format 2 coverage_offset 10 glyph_count 2 ranges 0..2 2..4 4..6 6..10 min 0..10 bytes 10
+ subtable 0 substitutes [125 130]
+ subtable 0 coverage format 1 population 2 min 0..8
+ subtable 0 covered [123 127]
+ subtables get_end error Invalid index 1 for font collection
+lookup 22 chain_contextual type 6 flag 0 mark_filtering_set none
+ subtables chain_contextual len 1 empty false ext false
+ subtable 0 chain format 2 min 0..16 bytes 16
+ subtables get_end error Invalid index 1 for font collection
+lookup 23 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 1 data 2352 min 0..6 bytes 6
+ subtable 0 single1 format 1 coverage_offset 6 delta 3 ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 coverage format 1 population 1 min 0..6
+ subtable 0 covered [127]
+ subtables get_end error Invalid index 1 for font collection
+lookup 24 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 2 data 2406 min 0..24 bytes 24
+ subtable 0 single2 format 2 coverage_offset 24 glyph_count 9 ranges 0..2 2..4 4..6 6..24 min 0..24 bytes 24
+ subtable 0 substitutes [124 129 187 193 201 211 219 226 228]
+ subtable 0 coverage format 1 population 9 min 0..22
+ subtable 0 covered [123 127 186 192 200 210 218 225 227]
+ subtables get_end error Invalid index 1 for font collection
+lookup 25 chain_contextual type 6 flag 0 mark_filtering_set none
+ subtables chain_contextual len 4 empty false ext false
+ subtable 0 chain format 3 min 0..18 bytes 18
+ subtable 1 chain format 3 min 0..18 bytes 18
+ subtable 2 chain format 3 min 0..18 bytes 18
+ subtable 3 chain format 3 min 0..18 bytes 18
+ subtables get_end error Invalid index 4 for font collection
+lookup 26 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 2 data 2406 min 0..24 bytes 24
+ subtable 0 single2 format 2 coverage_offset 24 glyph_count 9 ranges 0..2 2..4 4..6 6..24 min 0..24 bytes 24
+ subtable 0 substitutes [124 129 187 193 201 211 219 226 228]
+ subtable 0 coverage format 1 population 9 min 0..22
+ subtable 0 covered [123 127 186 192 200 210 218 225 227]
+ subtables get_end error Invalid index 1 for font collection
+lookup 27 chain_contextual type 6 flag 0 mark_filtering_set none
+ subtables chain_contextual len 1 empty false ext false
+ subtable 0 chain format 3 min 0..18 bytes 18
+ subtables get_end error Invalid index 1 for font collection
+lookup 28 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 2 data 2642 min 0..10 bytes 10
+ subtable 0 single2 format 2 coverage_offset 10 glyph_count 2 ranges 0..2 2..4 4..6 6..10 min 0..10 bytes 10
+ subtable 0 substitutes [72 128]
+ subtable 0 coverage format 1 population 2 min 0..8
+ subtable 0 covered [70 127]
+ subtables get_end error Invalid index 1 for font collection
+lookup 29 chain_contextual type 6 flag 0 mark_filtering_set none
+ subtables chain_contextual len 1 empty false ext false
+ subtable 0 chain format 3 min 0..18 bytes 18
+ subtables get_end error Invalid index 1 for font collection
+lookup 30 chain_contextual type 6 flag 0 mark_filtering_set none
+ subtables chain_contextual len 5 empty false ext false
+ subtable 0 chain format 3 min 0..20 bytes 20
+ subtable 1 chain format 3 min 0..22 bytes 22
+ subtable 2 chain format 3 min 0..20 bytes 20
+ subtable 3 chain format 3 min 0..22 bytes 22
+ subtable 4 chain format 3 min 0..22 bytes 22
+ subtables get_end error Invalid index 5 for font collection
+lookup 31 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 1 data 2820 min 0..6 bytes 6
+ subtable 0 single1 format 1 coverage_offset 138 delta 2 ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 coverage format 1 population 1 min 0..6
+ subtable 0 covered [70]
+ subtables get_end error Invalid index 1 for font collection
+lookup 32 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 1 data 2834 min 0..6 bytes 6
+ subtable 0 single1 format 1 coverage_offset 152 delta 1 ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 coverage format 1 population 1 min 0..6
+ subtable 0 covered [70]
+ subtables get_end error Invalid index 1 for font collection
+lookup 33 chain_contextual type 6 flag 0 mark_filtering_set none
+ subtables chain_contextual len 4 empty false ext false
+ subtable 0 chain format 3 min 0..18 bytes 18
+ subtable 1 chain format 3 min 0..20 bytes 20
+ subtable 2 chain format 3 min 0..20 bytes 20
+ subtable 3 chain format 3 min 0..20 bytes 20
+ subtables get_end error Invalid index 4 for font collection
+lookup 34 ligature type 4 flag 8 mark_filtering_set none
+ subtables ligature len 1 empty false ext false
+ subtable 0 ligature format 1 data 4036 min 0..108 bytes 108
+ subtable 0 ligature1 format 1 coverage_offset 1026 ligature_set_count 51 offsets [1008 990 972 954 936 918 900 882 864 846 828 810 792 774 756 738 720 702 684 666 648 630 612 594 576 558 540 522 504 486 468 450 432 414 396 378 360 342 324 306 288 270 252 234 216 198 180 162 144 126 108] ranges 0..2 2..4 4..6 6..108 min 0..108 bytes 108
+ subtable 0 coverage format 2 population 51 min 0..52
+ subtable 0 covered [49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 186 187 192 193 200 201 210 211 218 219 225 226 227 228]
+ subtable 0 ligature_set 0 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 0 ligature glyph 236 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 1 ligature glyph 237 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 1 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 1 ligature 0 ligature glyph 238 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 1 ligature 1 ligature glyph 239 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 1 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 2 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 2 ligature 0 ligature glyph 240 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 2 ligature 1 ligature glyph 241 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 2 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 3 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 3 ligature 0 ligature glyph 242 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 3 ligature 1 ligature glyph 243 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 3 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 4 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 4 ligature 0 ligature glyph 244 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 4 ligature 1 ligature glyph 245 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 4 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 5 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 5 ligature 0 ligature glyph 246 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 5 ligature 1 ligature glyph 247 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 5 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 6 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 6 ligature 0 ligature glyph 248 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 6 ligature 1 ligature glyph 249 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 6 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 7 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 7 ligature 0 ligature glyph 250 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 7 ligature 1 ligature glyph 251 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 7 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 8 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 8 ligature 0 ligature glyph 252 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 8 ligature 1 ligature glyph 253 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 8 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 9 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 9 ligature 0 ligature glyph 254 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 9 ligature 1 ligature glyph 255 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 9 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 10 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 10 ligature 0 ligature glyph 256 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 10 ligature 1 ligature glyph 257 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 10 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 11 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 11 ligature 0 ligature glyph 258 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 11 ligature 1 ligature glyph 259 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 11 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 12 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 12 ligature 0 ligature glyph 260 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 12 ligature 1 ligature glyph 261 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 12 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 13 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 13 ligature 0 ligature glyph 262 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 13 ligature 1 ligature glyph 263 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 13 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 14 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 14 ligature 0 ligature glyph 264 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 14 ligature 1 ligature glyph 265 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 14 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 15 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 15 ligature 0 ligature glyph 266 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 15 ligature 1 ligature glyph 267 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 15 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 16 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 16 ligature 0 ligature glyph 268 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 16 ligature 1 ligature glyph 269 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 16 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 17 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 17 ligature 0 ligature glyph 270 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 17 ligature 1 ligature glyph 271 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 17 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 18 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 18 ligature 0 ligature glyph 272 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 18 ligature 1 ligature glyph 273 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 18 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 19 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 19 ligature 0 ligature glyph 274 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 19 ligature 1 ligature glyph 275 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 19 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 20 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 20 ligature 0 ligature glyph 276 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 20 ligature 1 ligature glyph 277 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 20 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 21 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 21 ligature 0 ligature glyph 278 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 21 ligature 1 ligature glyph 280 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 21 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 22 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 22 ligature 0 ligature glyph 279 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 22 ligature 1 ligature glyph 281 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 22 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 23 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 23 ligature 0 ligature glyph 282 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 23 ligature 1 ligature glyph 283 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 23 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 24 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 24 ligature 0 ligature glyph 284 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 24 ligature 1 ligature glyph 285 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 24 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 25 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 25 ligature 0 ligature glyph 286 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 25 ligature 1 ligature glyph 287 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 25 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 26 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 26 ligature 0 ligature glyph 288 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 26 ligature 1 ligature glyph 289 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 26 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 27 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 27 ligature 0 ligature glyph 290 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 27 ligature 1 ligature glyph 291 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 27 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 28 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 28 ligature 0 ligature glyph 292 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 28 ligature 1 ligature glyph 293 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 28 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 29 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 29 ligature 0 ligature glyph 294 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 29 ligature 1 ligature glyph 295 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 29 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 30 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 30 ligature 0 ligature glyph 296 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 30 ligature 1 ligature glyph 297 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 30 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 31 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 31 ligature 0 ligature glyph 298 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 31 ligature 1 ligature glyph 299 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 31 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 32 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 32 ligature 0 ligature glyph 300 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 32 ligature 1 ligature glyph 301 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 32 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 33 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 33 ligature 0 ligature glyph 302 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 33 ligature 1 ligature glyph 303 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 33 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 34 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 34 ligature 0 ligature glyph 304 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 34 ligature 1 ligature glyph 305 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 34 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 35 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 35 ligature 0 ligature glyph 306 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 35 ligature 1 ligature glyph 307 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 35 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 36 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 36 ligature 0 ligature glyph 308 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 36 ligature 1 ligature glyph 309 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 36 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 37 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 37 ligature 0 ligature glyph 310 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 37 ligature 1 ligature glyph 312 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 37 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 38 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 38 ligature 0 ligature glyph 311 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 38 ligature 1 ligature glyph 313 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 38 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 39 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 39 ligature 0 ligature glyph 314 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 39 ligature 1 ligature glyph 316 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 39 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 40 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 40 ligature 0 ligature glyph 315 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 40 ligature 1 ligature glyph 317 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 40 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 41 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 41 ligature 0 ligature glyph 318 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 41 ligature 1 ligature glyph 320 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 41 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 42 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 42 ligature 0 ligature glyph 319 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 42 ligature 1 ligature glyph 321 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 42 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 43 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 43 ligature 0 ligature glyph 322 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 43 ligature 1 ligature glyph 324 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 43 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 44 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 44 ligature 0 ligature glyph 323 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 44 ligature 1 ligature glyph 325 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 44 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 45 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 45 ligature 0 ligature glyph 326 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 45 ligature 1 ligature glyph 328 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 45 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 46 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 46 ligature 0 ligature glyph 327 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 46 ligature 1 ligature glyph 329 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 46 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 47 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 47 ligature 0 ligature glyph 330 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 47 ligature 1 ligature glyph 332 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 47 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 48 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 48 ligature 0 ligature glyph 331 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 48 ligature 1 ligature glyph 333 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 48 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 49 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 49 ligature 0 ligature glyph 334 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 49 ligature 1 ligature glyph 336 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 49 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 50 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 50 ligature 0 ligature glyph 335 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 50 ligature 1 ligature glyph 337 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 50 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_sets len 51 empty false get_end error Invalid index 51 for font collection
+ subtables get_end error Invalid index 1 for font collection
+lookup 35 ligature type 4 flag 8 mark_filtering_set none
+ subtables ligature len 1 empty false ext false
+ subtable 0 ligature format 1 data 4036 min 0..108 bytes 108
+ subtable 0 ligature1 format 1 coverage_offset 1026 ligature_set_count 51 offsets [1008 990 972 954 936 918 900 882 864 846 828 810 792 774 756 738 720 702 684 666 648 630 612 594 576 558 540 522 504 486 468 450 432 414 396 378 360 342 324 306 288 270 252 234 216 198 180 162 144 126 108] ranges 0..2 2..4 4..6 6..108 min 0..108 bytes 108
+ subtable 0 coverage format 2 population 51 min 0..52
+ subtable 0 covered [49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 186 187 192 193 200 201 210 211 218 219 225 226 227 228]
+ subtable 0 ligature_set 0 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 0 ligature glyph 236 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 1 ligature glyph 237 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 1 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 1 ligature 0 ligature glyph 238 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 1 ligature 1 ligature glyph 239 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 1 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 2 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 2 ligature 0 ligature glyph 240 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 2 ligature 1 ligature glyph 241 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 2 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 3 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 3 ligature 0 ligature glyph 242 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 3 ligature 1 ligature glyph 243 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 3 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 4 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 4 ligature 0 ligature glyph 244 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 4 ligature 1 ligature glyph 245 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 4 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 5 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 5 ligature 0 ligature glyph 246 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 5 ligature 1 ligature glyph 247 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 5 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 6 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 6 ligature 0 ligature glyph 248 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 6 ligature 1 ligature glyph 249 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 6 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 7 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 7 ligature 0 ligature glyph 250 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 7 ligature 1 ligature glyph 251 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 7 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 8 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 8 ligature 0 ligature glyph 252 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 8 ligature 1 ligature glyph 253 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 8 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 9 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 9 ligature 0 ligature glyph 254 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 9 ligature 1 ligature glyph 255 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 9 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 10 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 10 ligature 0 ligature glyph 256 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 10 ligature 1 ligature glyph 257 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 10 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 11 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 11 ligature 0 ligature glyph 258 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 11 ligature 1 ligature glyph 259 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 11 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 12 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 12 ligature 0 ligature glyph 260 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 12 ligature 1 ligature glyph 261 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 12 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 13 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 13 ligature 0 ligature glyph 262 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 13 ligature 1 ligature glyph 263 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 13 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 14 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 14 ligature 0 ligature glyph 264 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 14 ligature 1 ligature glyph 265 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 14 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 15 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 15 ligature 0 ligature glyph 266 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 15 ligature 1 ligature glyph 267 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 15 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 16 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 16 ligature 0 ligature glyph 268 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 16 ligature 1 ligature glyph 269 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 16 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 17 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 17 ligature 0 ligature glyph 270 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 17 ligature 1 ligature glyph 271 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 17 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 18 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 18 ligature 0 ligature glyph 272 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 18 ligature 1 ligature glyph 273 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 18 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 19 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 19 ligature 0 ligature glyph 274 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 19 ligature 1 ligature glyph 275 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 19 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 20 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 20 ligature 0 ligature glyph 276 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 20 ligature 1 ligature glyph 277 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 20 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 21 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 21 ligature 0 ligature glyph 278 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 21 ligature 1 ligature glyph 280 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 21 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 22 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 22 ligature 0 ligature glyph 279 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 22 ligature 1 ligature glyph 281 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 22 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 23 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 23 ligature 0 ligature glyph 282 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 23 ligature 1 ligature glyph 283 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 23 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 24 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 24 ligature 0 ligature glyph 284 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 24 ligature 1 ligature glyph 285 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 24 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 25 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 25 ligature 0 ligature glyph 286 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 25 ligature 1 ligature glyph 287 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 25 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 26 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 26 ligature 0 ligature glyph 288 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 26 ligature 1 ligature glyph 289 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 26 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 27 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 27 ligature 0 ligature glyph 290 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 27 ligature 1 ligature glyph 291 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 27 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 28 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 28 ligature 0 ligature glyph 292 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 28 ligature 1 ligature glyph 293 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 28 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 29 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 29 ligature 0 ligature glyph 294 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 29 ligature 1 ligature glyph 295 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 29 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 30 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 30 ligature 0 ligature glyph 296 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 30 ligature 1 ligature glyph 297 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 30 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 31 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 31 ligature 0 ligature glyph 298 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 31 ligature 1 ligature glyph 299 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 31 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 32 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 32 ligature 0 ligature glyph 300 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 32 ligature 1 ligature glyph 301 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 32 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 33 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 33 ligature 0 ligature glyph 302 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 33 ligature 1 ligature glyph 303 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 33 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 34 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 34 ligature 0 ligature glyph 304 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 34 ligature 1 ligature glyph 305 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 34 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 35 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 35 ligature 0 ligature glyph 306 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 35 ligature 1 ligature glyph 307 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 35 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 36 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 36 ligature 0 ligature glyph 308 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 36 ligature 1 ligature glyph 309 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 36 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 37 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 37 ligature 0 ligature glyph 310 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 37 ligature 1 ligature glyph 312 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 37 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 38 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 38 ligature 0 ligature glyph 311 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 38 ligature 1 ligature glyph 313 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 38 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 39 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 39 ligature 0 ligature glyph 314 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 39 ligature 1 ligature glyph 316 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 39 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 40 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 40 ligature 0 ligature glyph 315 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 40 ligature 1 ligature glyph 317 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 40 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 41 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 41 ligature 0 ligature glyph 318 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 41 ligature 1 ligature glyph 320 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 41 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 42 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 42 ligature 0 ligature glyph 319 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 42 ligature 1 ligature glyph 321 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 42 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 43 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 43 ligature 0 ligature glyph 322 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 43 ligature 1 ligature glyph 324 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 43 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 44 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 44 ligature 0 ligature glyph 323 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 44 ligature 1 ligature glyph 325 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 44 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 45 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 45 ligature 0 ligature glyph 326 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 45 ligature 1 ligature glyph 328 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 45 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 46 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 46 ligature 0 ligature glyph 327 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 46 ligature 1 ligature glyph 329 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 46 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 47 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 47 ligature 0 ligature glyph 330 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 47 ligature 1 ligature glyph 332 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 47 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 48 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 48 ligature 0 ligature glyph 331 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 48 ligature 1 ligature glyph 333 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 48 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 49 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 49 ligature 0 ligature glyph 334 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 49 ligature 1 ligature glyph 336 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 49 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_set 50 ligature_set ligature_count 2 offsets [12 6] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 50 ligature 0 ligature glyph 335 component_count 2 components [104] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 50 ligature 1 ligature glyph 337 component_count 2 components [136] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 50 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_sets len 51 empty false get_end error Invalid index 51 for font collection
+ subtables get_end error Invalid index 1 for font collection
+lookup 36 chain_contextual type 6 flag 0 mark_filtering_set none
+ subtables chain_contextual len 2 empty false ext false
+ subtable 0 chain format 3 min 0..18 bytes 18
+ subtable 1 chain format 3 min 0..20 bytes 20
+ subtables get_end error Invalid index 2 for font collection
+lookup 37 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 1 data 4132 min 0..6 bytes 6
+ subtable 0 single1 format 1 coverage_offset 80 delta 1 ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 coverage format 1 population 2 min 0..8
+ subtable 0 covered [548 557]
+ subtables get_end error Invalid index 1 for font collection
+lookup 38 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 1 data 4132 min 0..6 bytes 6
+ subtable 0 single1 format 1 coverage_offset 80 delta 1 ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 coverage format 1 population 2 min 0..8
+ subtable 0 covered [548 557]
+ subtables get_end error Invalid index 1 for font collection
+lookup 39 ligature type 4 flag 0 mark_filtering_set none
+ subtables ligature len 1 empty false ext false
+ subtable 0 ligature format 1 data 4262 min 0..22 bytes 22
+ subtable 0 ligature1 format 1 coverage_offset 102 ligature_set_count 8 offsets [92 82 72 62 52 42 32 22] ranges 0..2 2..4 4..6 6..22 min 0..22 bytes 22
+ subtable 0 coverage format 1 population 8 min 0..20
+ subtable 0 covered [396 418 434 484 510 532 548 599]
+ subtable 0 ligature_set 0 ligature_set ligature_count 1 offsets [4] ranges 0..2 2..4 min 0..4 bytes 4
+ subtable 0 ligature_set 0 ligature 0 ligature glyph 404 component_count 2 components [658] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligatures len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 0 ligature_set 1 ligature_set ligature_count 1 offsets [4] ranges 0..2 2..4 min 0..4 bytes 4
+ subtable 0 ligature_set 1 ligature 0 ligature glyph 426 component_count 2 components [658] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 1 ligatures len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 0 ligature_set 2 ligature_set ligature_count 1 offsets [4] ranges 0..2 2..4 min 0..4 bytes 4
+ subtable 0 ligature_set 2 ligature 0 ligature glyph 442 component_count 2 components [658] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 2 ligatures len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 0 ligature_set 3 ligature_set ligature_count 1 offsets [4] ranges 0..2 2..4 min 0..4 bytes 4
+ subtable 0 ligature_set 3 ligature 0 ligature glyph 492 component_count 2 components [658] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 3 ligatures len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 0 ligature_set 4 ligature_set ligature_count 1 offsets [4] ranges 0..2 2..4 min 0..4 bytes 4
+ subtable 0 ligature_set 4 ligature 0 ligature glyph 518 component_count 2 components [658] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 4 ligatures len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 0 ligature_set 5 ligature_set ligature_count 1 offsets [4] ranges 0..2 2..4 min 0..4 bytes 4
+ subtable 0 ligature_set 5 ligature 0 ligature glyph 540 component_count 2 components [658] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 5 ligatures len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 0 ligature_set 6 ligature_set ligature_count 1 offsets [4] ranges 0..2 2..4 min 0..4 bytes 4
+ subtable 0 ligature_set 6 ligature 0 ligature glyph 556 component_count 2 components [658] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 6 ligatures len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 0 ligature_set 7 ligature_set ligature_count 1 offsets [4] ranges 0..2 2..4 min 0..4 bytes 4
+ subtable 0 ligature_set 7 ligature 0 ligature glyph 607 component_count 2 components [658] ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 ligature_set 7 ligatures len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 0 ligature_sets len 8 empty false get_end error Invalid index 8 for font collection
+ subtables get_end error Invalid index 1 for font collection
+lookup 40 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 1 data 4284 min 0..6 bytes 6
+ subtable 0 single1 format 1 coverage_offset 6 delta 1 ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 coverage format 1 population 2 min 0..8
+ subtable 0 covered [478 593]
+ subtables get_end error Invalid index 1 for font collection
+lookup 41 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 1 data 4284 min 0..6 bytes 6
+ subtable 0 single1 format 1 coverage_offset 6 delta 1 ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 coverage format 1 population 2 min 0..8
+ subtable 0 covered [478 593]
+ subtables get_end error Invalid index 1 for font collection
+lookup 42 chain_contextual type 6 flag 0 mark_filtering_set none
+ subtables chain_contextual len 2 empty false ext false
+ subtable 0 chain format 3 min 0..18 bytes 18
+ subtable 1 chain format 3 min 0..18 bytes 18
+ subtables get_end error Invalid index 2 for font collection
+lookup 43 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 2 data 4390 min 0..14 bytes 14
+ subtable 0 single2 format 2 coverage_offset 14 glyph_count 4 ranges 0..2 2..4 4..6 6..14 min 0..14 bytes 14
+ subtable 0 substitutes [625 626 625 626]
+ subtable 0 coverage format 1 population 4 min 0..12
+ subtable 0 covered [396 458 510 573]
+ subtables get_end error Invalid index 1 for font collection
+lookups len 44 empty false get_end error Invalid index 44 for font collection

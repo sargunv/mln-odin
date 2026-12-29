@@ -1,0 +1,798 @@
+script	0	Adlam	Default	Adlm	false	𞤌 𞤮
+blue	2	𞤌 𞤅 𞤈 𞤏 𞤔 𞤚
+blue	0	𞤂 𞤖
+blue	22	𞤬 𞤮 𞤻 𞤼 𞤾
+blue	0	𞤤 𞤨 𞤩 𞤭 𞤴 𞤸 𞤺 𞥀
+script	1	Arabic	Default	Arab	false	ل ح ـ
+blue	2	ا إ ل ك ط ظ
+blue	0	ت ث ط ظ ك
+blue	8	ـ
+script	2	Armenian	Default	Armn	false	ս Ս
+blue	2	Ա Մ Ւ Ս Բ Գ Դ Օ
+blue	0	Ւ Ո Դ Ճ Շ Ս Տ Օ
+blue	2	ե է ի մ վ ֆ ճ
+blue	22	ա յ ւ ս գ շ ր օ
+blue	0	հ ո ճ ա ե ծ ս օ
+blue	0	բ ը ի լ ղ պ փ ց
+script	3	Avestan	Default	Avst	false	𐬚
+blue	2	𐬀 𐬁 𐬐 𐬛
+blue	0	𐬀 𐬁
+script	4	Bamum	Default	Bamu	false	ꛁ ꛯ
+blue	2	ꚧ ꚨ ꛛ ꛉ ꛁ ꛈ ꛫ ꛯ
+blue	0	ꚭ ꚳ ꚶ ꛬ ꚢ ꚽ ꛯ ꛲
+script	5	Bengali	Default	Beng	true	০ ৪
+blue	2	ই ট ঠ ি ী ৈ ৗ
+blue	2	ও এ ড ত ন ব ল ক
+blue	2a	অ ড ত ন ব ভ ল ক
+blue	0	অ ড ত ন ব ভ ল ক
+script	6	Buhid	Default	Buhd	false	ᝋ ᝏ
+blue	2	ᝐ ᝈ
+blue	2	ᝅ ᝊ ᝎ
+blue	22	ᝂ ᝃ ᝉ ᝌ
+blue	0	ᝀ ᝃ ᝆ ᝉ ᝋ ᝏ ᝑ
+script	7	Chakma	Default	Cakm	false	𑄤 𑄉 𑄛
+blue	2	𑄃 𑄅 𑄉 𑄙 𑄗
+blue	0	𑄅 𑄛 𑄝 𑄗 𑄓
+blue	0	𑄖𑄳𑄢 𑄘𑄳𑄢 𑄙𑄳𑄢 𑄤𑄳𑄢 𑄥𑄳𑄢
+script	8	Canadian Syllabics	Default	Cans	false	ᑌ ᓚ
+blue	2	ᗜ ᖴ ᐁ ᒣ ᑫ ᑎ ᔑ ᗰ
+blue	0	ᗶ ᖵ ᒧ ᐃ ᑌ ᒍ ᔑ ᗢ
+blue	22	ᓓ ᓕ ᓀ ᓂ ᓄ ᕄ ᕆ ᘣ
+blue	0	ᕃ ᓂ ᓀ ᕂ ᓗ ᓚ ᕆ ᘣ
+blue	2	ᐪ ᙆ ᣘ ᐢ ᒾ ᣗ ᔆ
+blue	0	ᙆ ᗮ ᒻ ᐞ ᔆ ᒡ ᒢ ᓑ
+script	9	Carian	Default	Cari	false	𐊫 𐋉
+blue	2	𐊧 𐊫 𐊬 𐊭 𐊱 𐊺 𐊼 𐊿
+blue	0	𐊣 𐊧 𐊷 𐋀 𐊫 𐊸 𐋉
+script	10	Cherokee	Default	Cher	false	Ꭴ Ꮕ ꮕ
+blue	2	Ꮖ Ꮋ Ꭼ Ꮓ Ꭴ Ꮳ Ꭶ Ꮥ
+blue	0	Ꮖ Ꮋ Ꭼ Ꮓ Ꭴ Ꮳ Ꭶ Ꮥ
+blue	2	ꮒ ꮤ ꮶ ꭴ ꭾ ꮗ ꮝ ꮿ
+blue	22	ꮖ ꭼ ꮓ ꮠ ꮳ ꭶ ꮥ ꮻ
+blue	0	ꮖ ꭼ ꮓ ꮠ ꮳ ꭶ ꮥ ꮻ
+blue	0	ᏸ ꮐ ꭹ ꭻ
+script	11	Coptic	Default	Copt	false	Ⲟ ⲟ
+blue	2	Ⲍ Ⲏ Ⲡ Ⳟ Ⲟ Ⲑ Ⲥ Ⳋ
+blue	0	Ⳑ Ⳙ Ⳟ Ⲏ Ⲟ Ⲑ Ⳝ Ⲱ
+blue	22	ⲍ ⲏ ⲡ ⳟ ⲟ ⲑ ⲥ ⳋ
+blue	0	ⳑ ⳙ ⳟ ⲏ ⲟ ⲑ ⳝ Ⳓ
+script	12	Cypriot	Default	Cprt	false	𐠅 𐠣
+blue	2	𐠍 𐠙 𐠳 𐠱 𐠅 𐠓 𐠣 𐠦
+blue	0	𐠃 𐠊 𐠛 𐠣 𐠳 𐠵 𐠐
+blue	2	𐠈 𐠏 𐠖
+blue	0	𐠈 𐠏 𐠖
+script	13	Cyrillic	Default	Cyrl	false	о О
+blue	2	Б В Е П З О С Э
+blue	0	Б В Е Ш З О С Э
+blue	22	х п н ш е з о с
+blue	0	х п н ш е з о с
+blue	0	р у ф
+script	14	Devanagari	Default	Deva	true	ठ व ट
+blue	2	ई ऐ ओ औ ि ी ो ौ
+blue	2	क म अ आ थ ध भ श
+blue	2a	क न म उ छ ट ठ ड
+blue	0	क न म उ छ ट ठ ड
+blue	0	ु ृ
+script	15	Deseret	Default	Dsrt	false	𐐄 𐐬
+blue	2	𐐂 𐐄 𐐋 𐐗 𐐑
+blue	0	𐐀 𐐂 𐐄 𐐗 𐐛
+blue	22	𐐪 𐐬 𐐳 𐐿 𐐹
+blue	0	𐐨 𐐪 𐐬 𐐿 𐑃
+script	16	Ethiopic	Default	Ethi	false	ዐ
+blue	2	ሀ ሃ ዘ ፐ ማ በ ዋ ዐ
+blue	0	ለ ሐ በ ዘ ሀ ሪ ዐ ጨ
+script	17	Georgian (Mkhedruli)	Default	Geor	false	ი ე ა Ჿ
+blue	22	გ დ ე ვ თ ი ო ღ
+blue	0	ა ზ მ ს შ ძ ხ პ
+blue	2	ს ხ ქ ზ მ შ ჩ წ
+blue	0	ე ვ ჟ ტ უ ფ ქ ყ
+blue	2	Ნ Ჟ Ჳ Ჸ Გ Ე Ო Ჴ
+blue	0	Ი Ჲ Ო Ჩ Მ Შ Ჯ Ჽ
+script	18	Georgian (Khutsuri)	Default	Geok	false	Ⴖ Ⴑ ⴙ
+blue	2	Ⴑ Ⴇ Ⴙ Ⴜ Ⴄ Ⴅ Ⴓ Ⴚ
+blue	0	Ⴄ Ⴅ Ⴇ Ⴈ Ⴆ Ⴑ Ⴊ Ⴋ
+blue	22	ⴁ ⴗ ⴂ ⴄ ⴅ ⴇ ⴔ ⴖ
+blue	0	ⴈ ⴌ ⴖ ⴎ ⴃ ⴆ ⴋ ⴢ
+blue	2	ⴐ ⴑ ⴓ ⴕ ⴙ ⴛ ⴡ ⴣ
+blue	0	ⴄ ⴅ ⴔ ⴕ ⴁ ⴂ ⴘ ⴝ
+script	19	Glagolitic	Default	Glag	false	Ⱅ ⱅ
+blue	2	Ⰵ Ⱄ Ⱚ Ⰴ Ⰲ Ⰺ Ⱛ Ⰻ
+blue	0	Ⰵ Ⰴ Ⰲ Ⱚ Ⱎ Ⱑ Ⰺ Ⱄ
+blue	22	ⰵ ⱄ ⱚ ⰴ ⰲ ⰺ ⱛ ⰻ
+blue	0	ⰵ ⰴ ⰲ ⱚ ⱎ ⱑ ⰺ ⱄ
+script	20	Gothic	Default	Goth	true	𐌴 𐌾 𐍃
+blue	2	𐌲 𐌶 𐍀 𐍄 𐌴 𐍃 𐍈 𐌾
+blue	0	𐌶 𐌴 𐍃 𐍈
+script	21	Greek	Default	Grek	false	ο Ο
+blue	2	Γ Β Ε Ζ Θ Ο Ω
+blue	0	Β Δ Ζ Ξ Θ Ο
+blue	2	β θ δ ζ λ ξ
+blue	22	α ε ι ο π σ τ ω
+blue	0	α ε ι ο π σ τ ω
+blue	0	β γ η μ ρ φ χ ψ
+script	22	Gujarati	Default	Gujr	false	ટ ૦
+blue	22	ત ન ઋ ઌ છ ટ ર ૦
+blue	0	ખ ગ ઘ ઞ ઇ ઈ ઠ જ
+blue	2	ઈ ઊ િ ી લી શ્ચિ જિ સી
+blue	0	ુ ૃ ૄ ખુ છૃ છૄ
+blue	2	૦ ૧ ૨ ૩ ૭
+script	23	Gurmukhi	Default	Guru	true	ਠ ਰ ੦
+blue	2	ਇ ਈ ਉ ਏ ਓ ੳ ਿ ੀ
+blue	2	ਕ ਗ ਙ ਚ ਜ ਤ ਧ ਸ
+blue	2a	ਕ ਗ ਙ ਚ ਜ ਤ ਧ ਸ
+blue	0	ਅ ਏ ਓ ਗ ਜ ਠ ਰ ਸ
+blue	2	੦ ੧ ੨ ੩ ੭
+script	24	Hebrew	Default	Hebr	false	ם
+blue	42	ב ד ה ח ך כ ם ס
+blue	0	ב ט כ ם ס צ
+blue	0	ק ך ן ף ץ
+script	25	Nyiakeng Puachue Hmong	Default	Hmnp	false	𞄨
+blue	2	𞄀 𞄁 𞄈 𞄑 𞄧 𞄬
+blue	0	𞄁 𞄜 𞄠 𞄡 𞄤 𞅂
+script	26	Kayah Li	Default	Kali	false	ꤍ ꤀
+blue	22	꤅ ꤏ ꤁ ꤋ ꤀ ꤍ
+blue	0	꤈ ꤘ ꤀ ꤍ ꤢ
+blue	2	ꤖ ꤡ
+blue	0	ꤑ ꤜ ꤞ
+blue	0	ꤑ꤬ ꤜ꤭ ꤔ꤬
+script	27	Khmer	Default	Khmr	false	០
+blue	22	ខ ទ ន ឧ ឩ ា
+blue	4	ក្ក ក្ខ ក្គ ក្ថ
+blue	0	ខ ឃ ច ឋ ប ម យ ឲ
+blue	0	ត្រ រៀ ឲ្យ អឿ
+blue	0	ន្ត្រៃ ង្ខ្យ ក្បៀ ច្រៀ ន្តឿ ល្បឿ
+script	28	Khmer Symbols	Default	Khms	false	᧡ ᧪
+blue	22	᧠ ᧡
+blue	0	᧶ ᧹
+script	29	Kannada	Default	Knda	false	೦ ಬ
+blue	2	ಇ ಊ ಐ ಣ ಸಾ ನಾ ದಾ ರಾ
+blue	0	ಅ ಉ ಎ ಲ ೦ ೨ ೬ ೭
+script	30	Lao	Default	Laoo	false	໐
+blue	22	າ ດ ອ ມ ລ ວ ຣ ງ
+blue	0	າ ອ ບ ຍ ຣ ຮ ວ ຢ
+blue	2	ປ ຢ ຟ ຝ
+blue	2	ໂ ໄ ໃ
+blue	0	ງ ຊ ຖ ຽ ໆ ຯ
+script	31	Latin	Default	Latn	false	o O 0
+blue	2	T H E Z O C Q S
+blue	0	H E Z L O C U S
+blue	2	f i j k d b h
+blue	22	u v x z o e s c
+blue	0	n r x z o e s c
+blue	0	p q g j y
+script	32	Latin Subscript Fallback	Default	Latb	false	ₒ ₀
+blue	2	₀ ₃ ₅ ₇ ₈
+blue	0	₀ ₁ ₂ ₃ ₈
+blue	2	ᵢ ⱼ ₕ ₖ ₗ
+blue	22	ₐ ₑ ₒ ₓ ₙ ₛ ᵥ ᵤ ᵣ
+blue	0	ₐ ₑ ₒ ₓ ₙ ₛ ᵥ ᵤ ᵣ
+blue	0	ᵦ ᵧ ᵨ ᵩ ₚ
+script	33	Latin Superscript Fallback	Default	Latp	false	ᵒ ᴼ ⁰
+blue	2	⁰ ³ ⁵ ⁷ ᵀ ᴴ ᴱ ᴼ
+blue	0	⁰ ¹ ² ³ ᴱ ᴸ ᴼ ᵁ
+blue	2	ᵇ ᵈ ᵏ ʰ ʲ ᶠ ⁱ
+blue	22	ᵉ ᵒ ʳ ˢ ˣ ᶜ ᶻ
+blue	0	ᵉ ᵒ ʳ ˢ ˣ ᶜ ᶻ
+blue	0	ᵖ ʸ ᵍ
+script	34	Lisu	Default	Lisu	false	ꓳ
+blue	2	ꓡ ꓧ ꓱ ꓶ ꓩ ꓚ ꓵ ꓳ
+blue	0	ꓕ ꓜ ꓞ ꓡ ꓛ ꓢ ꓳ ꓴ
+script	35	Malayalam	Default	Mlym	false	ഠ റ
+blue	2	ഒ ട ഠ റ ച പ ച്ച പ്പ
+blue	0	ട ഠ ധ ശ ഘ ച ഥ ല
+script	36	Medefaidrin	Default	Medf	false	𖹡 𖹛 𖹯
+blue	2	𖹀 𖹁 𖹂 𖹃 𖹏 𖹚 𖹟
+blue	0	𖹀 𖹁 𖹂 𖹃 𖹏 𖹚 𖹒 𖹓
+blue	2	𖹤 𖹬 𖹧 𖹴 𖹶 𖹾
+blue	22	𖹠 𖹡 𖹢 𖹹 𖹳 𖹮
+blue	0	𖹠 𖹡 𖹢 𖹳 𖹭 𖹽
+blue	0	𖹥 𖹨 𖹩
+blue	2	𖺀 𖺅 𖺈 𖺄 𖺍
+script	37	Mongolian	Default	Mong	true	ᡂ ᠪ
+blue	2	ᠳ ᠴ ᠶ ᠽ ᡂ ᡊ ‍ᡡ‍ ‍ᡳ‍
+blue	0	ᡃ
+script	38	Myanmar	Default	Mymr	false	ဝ င ဂ
+blue	22	ခ ဂ င ဒ ဝ ၥ ၊ ။
+blue	0	င ဎ ဒ ပ ဗ ဝ ၊ ။
+blue	2	ဩ ြ ၍ ၏ ၆ ါ ိ
+blue	0	ဉ ည ဥ ဩ ဨ ၂ ၅ ၉
+script	39	N'Ko	Default	Nkoo	false	ߋ ߀
+blue	2	ߐ ߉ ߒ ߟ ߖ ߜ ߠ ߥ
+blue	0	߀ ߘ ߡ ߠ ߥ
+blue	22	ߏ ߛ ߋ
+blue	0	ߎ ߏ ߛ ߋ
+script	40	no script	Default	None	false	
+script	41	Ol Chiki	Default	Olck	false	ᱛ
+blue	2	ᱛ ᱜ ᱝ ᱡ ᱢ ᱥ
+blue	0	ᱛ ᱜ ᱝ ᱡ ᱢ ᱥ
+script	42	Old Turkic	Default	Orkh	false	𐰗
+blue	2	𐰗 𐰘 𐰧
+blue	0	𐰉 𐰗 𐰦 𐰧
+script	43	Osage	Default	Osge	false	𐓂 𐓪
+blue	2	𐒾 𐓍 𐓒 𐓓 𐒻 𐓂 𐒵 𐓆
+blue	0	𐒰 𐓍 𐓂 𐒿 𐓎 𐒹
+blue	0	𐒼 𐒽 𐒾
+blue	22	𐓵 𐓶 𐓺 𐓻 𐓝 𐓣 𐓪 𐓮
+blue	0	𐓘 𐓚 𐓣 𐓵 𐓡 𐓧 𐓪 𐓶
+blue	2	𐓤 𐓦 𐓸 𐓹 𐓛
+blue	0	𐓤 𐓥 𐓦
+script	44	Osmanya	Default	Osma	false	𐒆 𐒠
+blue	2	𐒆 𐒉 𐒐 𐒒 𐒘 𐒛 𐒠 𐒣
+blue	0	𐒀 𐒂 𐒆 𐒈 𐒊 𐒒 𐒠 𐒩
+script	45	Hanifi Rohingya	Default	Rohg	false	𐴰
+blue	2	𐴃 𐴀 𐴆 𐴖 𐴕
+blue	0	𐴔 𐴖 𐴕 𐴑 𐴐
+blue	8	ـ
+script	46	Saurashtra	Default	Saur	false	ꢝ ꣐
+blue	2	ꢜ ꢞ ꢳ ꢂ ꢖ ꢒ ꢝ ꢛ
+blue	0	ꢂ ꢨ ꢺ ꢤ ꢎ
+script	47	Shavian	Default	Shaw	false	𐑴
+blue	2	𐑕 𐑙
+blue	0	𐑔 𐑖 𐑗 𐑹 𐑻
+blue	0	𐑟 𐑣
+blue	22	𐑱 𐑲 𐑳 𐑴 𐑸 𐑺 𐑼
+blue	0	𐑴 𐑻 𐑹
+script	48	Sinhala	Default	Sinh	false	ට
+blue	2	ඉ ක ඝ ඳ ප ය ල ෆ
+blue	0	එ ඔ ඝ ජ ට ථ ධ ර
+blue	0	ද ඳ උ ල තූ තු බු දු
+script	49	Sundanese	Default	Sund	false	᮰
+blue	2	ᮋ ᮞ ᮮ ᮽ ᮰ ᮈ
+blue	0	ᮄ ᮔ ᮕ ᮗ ᮰ ᮆ ᮈ ᮉ
+blue	0	ᮼ ᳄
+script	50	Tamil	Default	Taml	false	௦
+blue	2	உ ஒ ஓ ற ஈ க ங ச
+blue	0	க ச ல ஶ உ ங ட ப
+script	51	Tai Viet	Default	Tavt	false	ꪒ ꪫ
+blue	2	ꪆ ꪔ ꪒ ꪖ ꪫ
+blue	0	ꪉ ꪫ ꪮ
+script	52	Telugu	Default	Telu	false	౦ ౧
+blue	2	ఇ ఌ ఙ ఞ ణ ఱ ౯
+blue	0	అ క చ ర ఽ ౨ ౬
+script	53	Tifinagh	Default	Tfng	false	ⵔ
+blue	2	ⵔ ⵙ ⵛ ⵞ ⴵ ⴼ ⴹ ⵎ
+blue	0	ⵔ ⵙ ⵛ ⵞ ⴵ ⴼ ⴹ ⵎ
+script	54	Thai	Default	Thai	false	า ๅ ๐
+blue	22	บ เ แ อ ก า
+blue	0	บ ป ษ ฯ อ ย ฮ
+blue	2	ป ฝ ฟ
+blue	2	โ ใ ไ
+blue	0	ฎ ฏ ฤ ฦ
+blue	0	ญ ฐ
+blue	0	๐ ๑ ๓
+script	55	Vai	Default	Vaii	false	ꘓ ꖜ ꖴ
+blue	2	ꗍ ꘖ ꘙ ꘜ ꖜ ꖝ ꔅ ꕢ
+blue	0	ꗍ ꘖ ꘙ ꗞ ꔅ ꕢ ꖜ ꔆ
+script	56	Limbu	Indic	Limb	false	o
+script	57	Oriya	Indic	Orya	false	o
+script	58	Syloti Nagri	Indic	Sylo	false	o
+script	59	Tibetan	Indic	Tibt	false	o
+script	60	CJKV ideographs	Cjk	Hani	false	田 囗
+blue	2	他 们 你 來 們 到 和 地 对 對 就 席 我 时 時 會 来 為 能 舰 說 说 这 這 齊 | 军 同 已 愿 既 星 是 景 民 照 现 現 理 用 置 要 軍 那 配 里 開 雷 露 面 顾
+blue	0	个 为 人 他 以 们 你 來 個 們 到 和 大 对 對 就 我 时 時 有 来 為 要 說 说 | 主 些 因 它 想 意 理 生 當 看 着 置 者 自 著 裡 过 还 进 進 過 道 還 里 面
+blue	4	 些 们 你 來 們 到 和 地 她 将 將 就 年 得 情 最 样 樣 理 能 說 说 这 這 通 | 即 吗 吧 听 呢 品 响 嗎 师 師 收 断 斷 明 眼 間 间 际 陈 限 除 陳 随 際 隨
+blue	6	事 前 學 将 將 情 想 或 政 斯 新 样 樣 民 沒 没 然 特 现 現 球 第 經 谁 起 | 例 別 别 制 动 動 吗 嗎 增 指 明 朝 期 构 物 确 种 調 调 費 费 那 都 間 间
+style	0	Adlam	0	-
+style	1	Arabic	1	-
+style	2	Armenian	2	-
+style	3	Avestan	3	-
+style	4	Bamum	4	-
+style	5	Bengali	5	-
+style	6	Buhid	6	-
+style	7	Chakma	7	-
+style	8	Canadian Syllabics	8	-
+style	9	Carian	9	-
+style	10	Cherokee	10	-
+style	11	Coptic	11	-
+style	12	Cypriot	12	-
+style	13	Cyrillic petite capitals from capitals	13	c2cp
+style	14	Cyrillic small capitals from capitals	13	c2sc
+style	15	Cyrillic ordinals	13	ordn
+style	16	Cyrillic petite capitals	13	pcap
+style	17	Cyrillic ruby	13	ruby
+style	18	Cyrillic scientific inferiors	13	sinf
+style	19	Cyrillic small capitals	13	smcp
+style	20	Cyrillic subscript	13	subs
+style	21	Cyrillic superscript	13	sups
+style	22	Cyrillic titling	13	titl
+style	23	Cyrillic	13	-
+style	24	Devanagari	14	-
+style	25	Deseret	15	-
+style	26	Ethiopic	16	-
+style	27	Georgian (Mkhedruli)	17	-
+style	28	Georgian (Khutsuri)	18	-
+style	29	Glagolitic	19	-
+style	30	Gothic	20	-
+style	31	Greek petite capitals from capitals	21	c2cp
+style	32	Greek small capitals from capitals	21	c2sc
+style	33	Greek ordinals	21	ordn
+style	34	Greek petite capitals	21	pcap
+style	35	Greek ruby	21	ruby
+style	36	Greek scientific inferiors	21	sinf
+style	37	Greek small capitals	21	smcp
+style	38	Greek subscript	21	subs
+style	39	Greek superscript	21	sups
+style	40	Greek titling	21	titl
+style	41	Greek	21	-
+style	42	Gujarati	22	-
+style	43	Gurmukhi	23	-
+style	44	Hebrew	24	-
+style	45	Nyiakeng Puachue Hmong	25	-
+style	46	Kayah Li	26	-
+style	47	Khmer	27	-
+style	48	Khmer Symbols	28	-
+style	49	Kannada	29	-
+style	50	Lao	30	-
+style	51	Latin petite capitals from capitals	31	c2cp
+style	52	Latin small capitals from capitals	31	c2sc
+style	53	Latin ordinals	31	ordn
+style	54	Latin petite capitals	31	pcap
+style	55	Latin ruby	31	ruby
+style	56	Latin scientific inferiors	31	sinf
+style	57	Latin small capitals	31	smcp
+style	58	Latin subscript	31	subs
+style	59	Latin superscript	31	sups
+style	60	Latin titling	31	titl
+style	61	Latin	31	-
+style	62	Latin Subscript Fallback	32	-
+style	63	Latin Superscript Fallback	33	-
+style	64	Lisu	34	-
+style	65	Malayalam	35	-
+style	66	Medefaidrin	36	-
+style	67	Mongolian	37	-
+style	68	Myanmar	38	-
+style	69	N'Ko	39	-
+style	70	no script	40	-
+style	71	Ol Chiki	41	-
+style	72	Old Turkic	42	-
+style	73	Osage	43	-
+style	74	Osmanya	44	-
+style	75	Hanifi Rohingya	45	-
+style	76	Saurashtra	46	-
+style	77	Shavian	47	-
+style	78	Sinhala	48	-
+style	79	Sundanese	49	-
+style	80	Tamil	50	-
+style	81	Tai Viet	51	-
+style	82	Telugu	52	-
+style	83	Tifinagh	53	-
+style	84	Thai	54	-
+style	85	Vai	55	-
+style	86	Limbu	56	-
+style	87	Oriya	57	-
+style	88	Syloti Nagri	58	-
+style	89	Tibetan	59	-
+style	90	CJKV ideographs	60	-
+range	20	5d	3d
+range	5e	60	13d
+range	61	7d	3d
+range	7e	7e	13d
+range	7f	7f	3d
+range	a0	a7	3d
+range	a8	a9	13d
+range	aa	aa	3f
+range	ab	ad	3d
+range	ae	b0	13d
+range	b1	b1	3d
+range	b2	b3	3f
+range	b4	b4	13d
+range	b5	b7	3d
+range	b8	b8	13d
+range	b9	ba	3f
+range	bb	bb	3d
+range	bc	be	13d
+range	bf	2af	3d
+range	2b0	2b8	3f
+range	2b9	2df	13d
+range	2e0	2e4	3f
+range	2e5	36f	13d
+range	370	379	29
+range	37a	37a	129
+range	37b	383	29
+range	384	385	129
+range	386	3ff	29
+range	400	482	17
+range	483	489	117
+range	48a	52f	17
+range	530	558	2
+range	559	55f	102
+range	560	58f	2
+range	590	590	2c
+range	591	5bf	12c
+range	5c0	5c0	2c
+range	5c1	5c2	12c
+range	5c3	5c3	2c
+range	5c4	5c5	12c
+range	5c6	5c6	2c
+range	5c7	5c7	12c
+range	5c8	5ff	2c
+range	600	605	101
+range	606	60f	1
+range	610	61a	101
+range	61b	64a	1
+range	64b	65f	101
+range	660	66f	1
+range	670	670	101
+range	671	6d5	1
+range	6d6	6dc	101
+range	6dd	6de	1
+range	6df	6e4	101
+range	6e5	6e6	1
+range	6e7	6e8	101
+range	6e9	6e9	1
+range	6ea	6ed	101
+range	6ee	6ff	1
+range	750	7ff	1
+range	8a0	8d2	1
+range	8d3	8ff	101
+range	900	902	118
+range	903	939	18
+range	93a	93a	118
+range	93b	93b	18
+range	93d	940	18
+range	941	948	118
+range	949	94c	18
+range	94d	94d	118
+range	94e	950	18
+range	953	957	118
+range	958	961	18
+range	962	963	118
+range	966	97f	18
+range	980	980	5
+range	981	981	105
+range	982	9bb	5
+range	9bc	9bc	105
+range	9bd	9c0	5
+range	9c1	9c4	105
+range	9c5	9cc	5
+range	9cd	9cd	105
+range	9ce	9e1	5
+range	9e2	9e3	105
+range	9e4	9fd	5
+range	9fe	9fe	105
+range	9ff	9ff	5
+range	a00	a00	2b
+range	a01	a02	12b
+range	a03	a3b	2b
+range	a3c	a3c	12b
+range	a3d	a40	2b
+range	a41	a51	12b
+range	a52	a6f	2b
+range	a70	a71	12b
+range	a72	a74	2b
+range	a75	a75	12b
+range	a76	a7f	2b
+range	a80	a80	2a
+range	a81	a82	12a
+range	a83	abb	2a
+range	abc	abc	12a
+range	abd	ac0	2a
+range	ac1	ac8	12a
+range	ac9	acc	2a
+range	acd	acd	12a
+range	ace	ae1	2a
+range	ae2	ae3	12a
+range	ae4	af9	2a
+range	afa	aff	12a
+range	b00	b00	57
+range	b01	b02	157
+range	b03	b3b	57
+range	b3c	b3c	157
+range	b3d	b3e	57
+range	b3f	b3f	157
+range	b40	b40	57
+range	b41	b44	157
+range	b45	b4c	57
+range	b4d	b56	157
+range	b57	b61	57
+range	b62	b63	157
+range	b64	b7f	57
+range	b80	b81	50
+range	b82	b82	150
+range	b83	bbf	50
+range	bc0	bc2	150
+range	bc3	bcc	50
+range	bcd	bcd	150
+range	bce	bff	50
+range	c00	c00	152
+range	c01	c03	52
+range	c04	c04	152
+range	c05	c3d	52
+range	c3e	c40	152
+range	c41	c45	52
+range	c46	c56	152
+range	c57	c61	52
+range	c62	c63	152
+range	c64	c7f	52
+range	c80	c80	31
+range	c81	c81	131
+range	c82	cbb	31
+range	cbc	cbc	131
+range	cbd	cbe	31
+range	cbf	cbf	131
+range	cc0	cc5	31
+range	cc6	cc6	131
+range	cc7	ccb	31
+range	ccc	ccd	131
+range	cce	ce1	31
+range	ce2	ce3	131
+range	ce4	cff	31
+range	d00	d01	141
+range	d02	d3a	41
+range	d3b	d3c	141
+range	d3d	d4c	41
+range	d4d	d4e	141
+range	d4f	d61	41
+range	d62	d63	141
+range	d64	d7f	41
+range	d80	dc9	4e
+range	dca	dca	14e
+range	dcb	dd1	4e
+range	dd2	dd6	14e
+range	dd7	dff	4e
+range	e00	e30	54
+range	e31	e31	154
+range	e32	e33	54
+range	e34	e3a	154
+range	e3b	e46	54
+range	e47	e4e	154
+range	e4f	e7f	54
+range	e80	eb0	32
+range	eb1	eb1	132
+range	eb2	eb3	32
+range	eb4	ebc	132
+range	ebd	ec7	32
+range	ec8	ecd	132
+range	ece	eff	32
+range	f00	f17	59
+range	f18	f19	159
+range	f1a	f34	59
+range	f35	f35	159
+range	f36	f36	59
+range	f37	f37	159
+range	f38	f38	59
+range	f39	f39	159
+range	f3a	f3d	59
+range	f3e	f3f	159
+range	f40	f70	59
+range	f71	f7e	159
+range	f7f	f7f	59
+range	f80	f84	159
+range	f85	f85	59
+range	f86	f87	159
+range	f88	f8c	59
+range	f8d	fbc	159
+range	fbd	fff	59
+range	1000	102c	44
+range	102d	1030	144
+range	1031	1031	44
+range	1032	1037	144
+range	1038	1039	44
+range	103a	103a	144
+range	103b	103c	44
+range	103d	103e	144
+range	103f	1057	44
+range	1058	1059	144
+range	105a	105d	44
+range	105e	1060	144
+range	1061	1070	44
+range	1071	1074	144
+range	1075	1081	44
+range	1082	1082	144
+range	1083	1084	44
+range	1085	1086	144
+range	1087	108c	44
+range	108d	108d	144
+range	108e	109f	44
+range	10a0	10cd	1c
+range	10d0	10ff	1b
+range	1100	11ff	5a
+range	1200	135c	1a
+range	135d	135f	11a
+range	1360	139f	1a
+range	13a0	13ff	a
+range	1400	167f	8
+range	1740	1751	6
+range	1752	1753	106
+range	1754	175f	6
+range	1780	17b6	2f
+range	17b7	17bd	12f
+range	17be	17c5	2f
+range	17c6	17c6	12f
+range	17c7	17c8	2f
+range	17c9	17d3	12f
+range	17d4	17dc	2f
+range	17dd	17dd	12f
+range	17de	17ff	2f
+range	1800	1884	43
+range	1885	1886	143
+range	1887	18a8	43
+range	18a9	18a9	143
+range	18aa	18af	43
+range	18b0	18ff	8
+range	1900	191f	56
+range	1920	1922	156
+range	1923	1926	56
+range	1927	1934	156
+range	1935	1936	56
+range	1937	193b	156
+range	193c	194f	56
+range	19e0	19ff	30
+range	1ab0	1abe	13d
+range	1b80	1b82	14f
+range	1b83	1ba0	4f
+range	1ba1	1bad	14f
+range	1bae	1bbf	4f
+range	1c50	1c7f	47
+range	1c80	1c8f	17
+range	1c90	1cbf	1b
+range	1cc0	1ccf	4f
+range	1d00	1d2b	3d
+range	1d2c	1d61	3f
+range	1d62	1d6a	3e
+range	1d6b	1d77	3d
+range	1d78	1d78	3f
+range	1d79	1d9a	3d
+range	1d9b	1dbf	3f
+range	1dc0	1dff	13d
+range	1e00	1eff	3d
+range	1f00	1fbc	29
+range	1fbd	1fc1	129
+range	1fc2	1fcc	29
+range	1fcd	1fcf	129
+range	1fd0	1fdc	29
+range	1fdd	1fdf	129
+range	1fe0	1fec	29
+range	1fed	1fef	129
+range	1ff0	1ffc	29
+range	1ffd	1ffe	129
+range	1fff	1fff	29
+range	2000	2016	3d
+range	2017	2017	13d
+range	2018	203d	3d
+range	203e	203e	13d
+range	203f	206f	3d
+range	2070	207f	3f
+range	2080	209c	3e
+range	20a0	20b8	3d
+range	20b9	20b9	18
+range	20ba	20cf	3d
+range	2150	218f	3d
+range	2c00	2c5f	1d
+range	2c60	2c7b	3d
+range	2c7c	2c7c	3e
+range	2c7d	2c7d	3f
+range	2c7e	2c7f	3d
+range	2c80	2cee	b
+range	2cef	2cf1	10b
+range	2cf2	2cff	b
+range	2d00	2d2d	1c
+range	2d30	2d7f	53
+range	2d80	2ddf	1a
+range	2de0	2dff	117
+range	2e00	2e7f	3d
+range	2e80	2fdf	5a
+range	2ff0	3029	5a
+range	302a	302f	15a
+range	3030	318f	5a
+range	3190	319f	15a
+range	31a0	31ff	5a
+range	3300	9fff	5a
+range	a4d0	a4ff	40
+range	a500	a63f	55
+range	a640	a66e	17
+range	a66f	a67f	117
+range	a680	a69d	17
+range	a69e	a69f	117
+range	a6a0	a6ef	4
+range	a6f0	a6f1	104
+range	a6f2	a6ff	4
+range	a720	a76f	3d
+range	a770	a770	3f
+range	a771	a787	3d
+range	a788	a788	13d
+range	a789	a7f7	3d
+range	a7f8	a7f9	3f
+range	a7fa	a7fa	13d
+range	a7fb	a7ff	3d
+range	a800	a801	58
+range	a802	a802	158
+range	a803	a805	58
+range	a806	a806	158
+range	a807	a80a	58
+range	a80b	a80b	158
+range	a80c	a824	58
+range	a825	a826	158
+range	a827	a82f	58
+range	a880	a881	14c
+range	a882	a8b3	4c
+range	a8b4	a8c5	14c
+range	a8c6	a8df	4c
+range	a8e0	a8f1	118
+range	a8f2	a8fe	18
+range	a8ff	a8ff	118
+range	a900	a925	2e
+range	a926	a92d	12e
+range	a92e	a92f	2e
+range	a960	a97f	5a
+range	a9e0	a9e4	44
+range	a9e5	a9e5	144
+range	a9e6	a9ff	44
+range	aa60	aa7b	44
+range	aa7c	aa7c	144
+range	aa7d	aa7f	44
+range	aa80	aaaf	51
+range	aab0	aab0	151
+range	aab1	aab1	51
+range	aab2	aab4	151
+range	aab5	aab6	51
+range	aab7	aab8	151
+range	aab9	aabd	51
+range	aabe	aabf	151
+range	aac0	aac0	51
+range	aac1	aac1	151
+range	aac2	aadf	51
+range	ab00	ab2f	1a
+range	ab30	ab5b	3d
+range	ab5c	ab5f	3f
+range	ab60	ab6f	3d
+range	ab70	abbf	a
+range	ac00	d7ff	5a
+range	f900	faff	5a
+range	fb00	fb06	3d
+range	fb13	fb17	2
+range	fb1d	fb1d	2c
+range	fb1e	fb1e	12c
+range	fb1f	fb4f	2c
+range	fb50	fbb1	1
+range	fbb2	fbc1	101
+range	fbc2	fdff	1
+range	fe10	fe1f	5a
+range	fe30	fe4f	5a
+range	fe70	fe70	101
+range	fe71	fe71	1
+range	fe72	fe72	101
+range	fe73	fe73	1
+range	fe74	fe74	101
+range	fe75	fe75	1
+range	fe76	fe76	101
+range	fe77	fe77	1
+range	fe78	fe78	101
+range	fe79	fe79	1
+range	fe7a	fe7a	101
+range	fe7b	fe7b	1
+range	fe7c	fe7c	101
+range	fe7d	fe7d	1
+range	fe7e	fe7e	101
+range	fe7f	feff	1
+range	ff00	ffef	5a
+range	102a0	102df	9
+range	10330	1034f	1e
+range	10400	1044f	19
+range	10450	1047f	4d
+range	10480	104af	4a
+range	104b0	104ff	49
+range	10800	1083f	c
+range	10b00	10b38	3
+range	10b39	10b3f	103
+range	10c00	10c4f	48
+range	10d00	10d3f	4b
+range	11100	11102	107
+range	11103	11126	7
+range	11127	11134	107
+range	11135	11145	7
+range	11146	11146	107
+range	11147	1114f	7
+range	11660	1167f	43
+range	16e40	16e9f	42
+range	1b000	1b12f	5a
+range	1d300	1d35f	5a
+range	1d400	1d7ff	3d
+range	1e000	1e02f	11d
+range	1e100	1e14f	2d
+range	1e900	1e94a	100
+range	1e94b	1e95f	0
+range	1ee00	1eeff	1
+range	20000	2a6df	5a
+range	2a700	2ebef	5a
+range	2f800	2fa1f	5a

@@ -1,0 +1,12 @@
+{
+"package": "mln-rs-plugin",
+"binaries": [
+ {"binary_id":"mln-rs-plugin","binary_name":"mln_plugin","cargo_kind":"lib"}
+],
+"tests": [
+ {"binary_id":"mln-rs-plugin","path":"program::tests::texture_slots_past_the_maximum_are_rejected","result":"pass"},
+ {"binary_id":"mln-rs-plugin","path":"types::tests::color_to_premultiplied_clamps_rgb_and_scales_by_alpha","result":"pass"},
+ {"binary_id":"mln-rs-plugin","path":"types::tests::flag_sets_take_their_own_bits_and_reject_unknown_ones","result":"pass"},
+ {"binary_id":"mln-rs-plugin","path":"types::tests::lat_lng_wrapped_normalizes_longitudes","result":"pass"}
+]
+}

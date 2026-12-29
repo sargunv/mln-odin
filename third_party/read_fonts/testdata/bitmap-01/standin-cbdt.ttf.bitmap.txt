@@ -1,0 +1,165 @@
+face 0
+maxp: num_glyphs 4
+EBDT: missing
+EBLC: missing
+CBDT: version 3.0 min_byte_range 0..4 min_table_bytes 4 major_version_byte_range 0..2 minor_version_byte_range 2..4
+CBLC: version 3.0 num_sizes 1 bitmap_sizes 1 min_byte_range 0..56 min_table_bytes 56 byte_ranges 0..2 2..4 4..8 8..56
+size 0: list_offset 56 list_size 36 subtables 1 color_ref 0 hori 3,-3,4,1,1,0,0,0,3,-3,0,0 vert 3,-3,4,1,1,0,0,0,3,-3,0,0 glyphs 0..=3 ppem 16x16 bit_depth 32 flags 1(HORIZONTAL_METRICS)
+  list: records 1 records_byte_range 0..8 min_byte_range 0..8 min_table_bytes 8 offset_data 36
+  record 0: glyphs 0..=3 offset 8: format 1 image_format 17 image_data_offset 4 offset_data 28 min_byte_range 0..28 min_table_bytes 28; 1: 1 17 4 sbit_offsets 8..28 5 0b350d0755e55ae2
+  glyph 0: format 17 offset 4 size 17 bit_depth 32 empty false metrics none; data: small 4,4,0,4,4 data Png 8 5a727b3689d1f7ac
+  glyph 1: format 17 offset 21 size 0 bit_depth 32 empty true metrics none; data: An offset was out of bounds
+  glyph 2: format 17 offset 21 size 17 bit_depth 32 empty false metrics none; data: small 4,4,0,4,4 data Png 8 5a727b3689d1f7ac
+  glyph 3: format 17 offset 38 size 17 bit_depth 32 empty false metrics none; data: small 4,4,0,4,4 data Png 8 5a727b3689d1f7ac
+  glyph 4: location An offset was out of bounds
+  glyphs 0..=4: count 5 ok 3 digest 0fb2e440c323e8b2
+sbix: missing
+cut CBLC 0: lines 2 digest a957326c4ac130da
+cut CBLC 1: lines 2 digest a957326c4ac130da
+cut CBLC 2: lines 2 digest a957326c4ac130da
+cut CBLC 3: lines 2 digest a957326c4ac130da
+cut CBLC 4: lines 2 digest a957326c4ac130da
+cut CBLC 5: lines 2 digest a957326c4ac130da
+cut CBLC 6: lines 2 digest a957326c4ac130da
+cut CBLC 7: lines 2 digest a957326c4ac130da
+cut CBLC 8: lines 2 digest 6dcb399b1b417061
+cut CBLC 9: lines 2 digest 6dcb399b1b417061
+cut CBLC 10: lines 2 digest 6dcb399b1b417061
+cut CBLC 11: lines 2 digest 6dcb399b1b417061
+cut CBLC 12: lines 2 digest 6dcb399b1b417061
+cut CBLC 13: lines 2 digest 6dcb399b1b417061
+cut CBLC 14: lines 2 digest 6dcb399b1b417061
+cut CBLC 15: lines 2 digest 6dcb399b1b417061
+cut CBLC 16: lines 2 digest 6dcb399b1b417061
+cut CBLC 17: lines 2 digest 6dcb399b1b417061
+cut CBLC 18: lines 2 digest 6dcb399b1b417061
+cut CBLC 19: lines 2 digest 6dcb399b1b417061
+cut CBLC 20: lines 2 digest 6dcb399b1b417061
+cut CBLC 21: lines 2 digest 6dcb399b1b417061
+cut CBLC 22: lines 2 digest 6dcb399b1b417061
+cut CBLC 23: lines 2 digest 6dcb399b1b417061
+cut CBLC 24: lines 2 digest 6dcb399b1b417061
+cut CBLC 25: lines 2 digest 6dcb399b1b417061
+cut CBLC 26: lines 2 digest 6dcb399b1b417061
+cut CBLC 27: lines 2 digest 6dcb399b1b417061
+cut CBLC 28: lines 2 digest 6dcb399b1b417061
+cut CBLC 29: lines 2 digest 6dcb399b1b417061
+cut CBLC 30: lines 2 digest 6dcb399b1b417061
+cut CBLC 31: lines 2 digest 6dcb399b1b417061
+cut CBLC 32: lines 2 digest 6dcb399b1b417061
+cut CBLC 33: lines 2 digest 6dcb399b1b417061
+cut CBLC 34: lines 2 digest 6dcb399b1b417061
+cut CBLC 35: lines 2 digest 6dcb399b1b417061
+cut CBLC 36: lines 2 digest 6dcb399b1b417061
+cut CBLC 37: lines 2 digest 6dcb399b1b417061
+cut CBLC 38: lines 2 digest 6dcb399b1b417061
+cut CBLC 39: lines 2 digest 6dcb399b1b417061
+cut CBLC 40: lines 2 digest 6dcb399b1b417061
+cut CBLC 41: lines 2 digest 6dcb399b1b417061
+cut CBLC 42: lines 2 digest 6dcb399b1b417061
+cut CBLC 43: lines 2 digest 6dcb399b1b417061
+cut CBLC 44: lines 2 digest 6dcb399b1b417061
+cut CBLC 45: lines 2 digest 6dcb399b1b417061
+cut CBLC 46: lines 2 digest 6dcb399b1b417061
+cut CBLC 47: lines 2 digest 6dcb399b1b417061
+cut CBLC 48: lines 2 digest 6dcb399b1b417061
+cut CBLC 49: lines 2 digest 6dcb399b1b417061
+cut CBLC 50: lines 2 digest 6dcb399b1b417061
+cut CBLC 51: lines 2 digest 6dcb399b1b417061
+cut CBLC 52: lines 2 digest 6dcb399b1b417061
+cut CBLC 53: lines 2 digest 6dcb399b1b417061
+cut CBLC 54: lines 2 digest 6dcb399b1b417061
+cut CBLC 55: lines 2 digest 6dcb399b1b417061
+cut CBLC 56: lines 10 digest 7a8177fec4d924cd
+cut CBLC 57: lines 10 digest 5f99be642cec874e
+cut CBLC 58: lines 10 digest 3cfc75d48b4f4d83
+cut CBLC 59: lines 10 digest 91b199731ae98984
+cut CBLC 60: lines 10 digest 5620d945e5114e59
+cut CBLC 61: lines 10 digest 8f8e2a1f795b1cca
+cut CBLC 62: lines 10 digest 4e892e78dd6f7d1f
+cut CBLC 63: lines 10 digest 3a92a2ca46e483e0
+cut CBLC 64: lines 11 digest 2a36518808c227ae
+cut CBLC 65: lines 11 digest ae6df26a711f82ff
+cut CBLC 66: lines 11 digest 8b09378572716949
+cut CBLC 67: lines 11 digest dee09c19f2be0498
+cut CBLC 68: lines 11 digest c0e8104a5b9ebe87
+cut CBLC 69: lines 11 digest cac5e29620e19476
+cut CBLC 70: lines 11 digest 3067a70dbcc0e7cd
+cut CBLC 71: lines 11 digest 4b375caddabb69ac
+cut CBLC 72: lines 11 digest 35e15cf3a92fb205
+cut CBLC 73: lines 11 digest 765d39e7eb552c0d
+cut CBLC 74: lines 11 digest 679b99ee8e201b04
+cut CBLC 75: lines 11 digest 782f6bc55f7b30a2
+cut CBLC 76: lines 11 digest afbfc1e9ef19734f
+cut CBLC 77: lines 11 digest 408aa966321ef315
+cut CBLC 78: lines 11 digest 62304913807a7667
+cut CBLC 79: lines 11 digest b08bce5424163851
+cut CBLC 80: lines 11 digest a95b5f3fe2efe6ff
+cut CBLC 81: lines 11 digest 51267ee8b837d30d
+cut CBLC 82: lines 11 digest cae9272ecec6f7e7
+cut CBLC 83: lines 11 digest 54c831f928ed9091
+cut CBLC 84: lines 11 digest 59f46e42bc46c62e
+cut CBLC 85: lines 11 digest 020c8d57e1771504
+cut CBLC 86: lines 11 digest 7862630e3c0e3527
+cut CBLC 87: lines 11 digest 37ec9ced6fd094bd
+cut CBLC 88: lines 11 digest 02f4f4e301bcb3f7
+cut CBLC 89: lines 11 digest 3d8abf7b7d208331
+cut CBLC 90: lines 11 digest d528d6eca32d302f
+cut CBLC 91: lines 11 digest 1f5b61e09c812a8d
+cut CBLC 92: lines 11 digest 4a37ed569fa2ff43
+cut CBDT 0: lines 11 digest c4f48daa386feb11
+cut CBDT 1: lines 11 digest c4f48daa386feb11
+cut CBDT 2: lines 11 digest c4f48daa386feb11
+cut CBDT 3: lines 11 digest c4f48daa386feb11
+cut CBDT 4: lines 11 digest 1a639707c36b2c18
+cut CBDT 5: lines 11 digest 1a639707c36b2c18
+cut CBDT 6: lines 11 digest 1a639707c36b2c18
+cut CBDT 7: lines 11 digest 1a639707c36b2c18
+cut CBDT 8: lines 11 digest 1a639707c36b2c18
+cut CBDT 9: lines 11 digest 1a639707c36b2c18
+cut CBDT 10: lines 11 digest 1a639707c36b2c18
+cut CBDT 11: lines 11 digest 1a639707c36b2c18
+cut CBDT 12: lines 11 digest 1a639707c36b2c18
+cut CBDT 13: lines 11 digest 1a639707c36b2c18
+cut CBDT 14: lines 11 digest 1a639707c36b2c18
+cut CBDT 15: lines 11 digest 1a639707c36b2c18
+cut CBDT 16: lines 11 digest 1a639707c36b2c18
+cut CBDT 17: lines 11 digest 1a639707c36b2c18
+cut CBDT 18: lines 11 digest 1a639707c36b2c18
+cut CBDT 19: lines 11 digest 1a639707c36b2c18
+cut CBDT 20: lines 11 digest 1a639707c36b2c18
+cut CBDT 21: lines 11 digest e5e0b39c1bea32f5
+cut CBDT 22: lines 11 digest e5e0b39c1bea32f5
+cut CBDT 23: lines 11 digest e5e0b39c1bea32f5
+cut CBDT 24: lines 11 digest e5e0b39c1bea32f5
+cut CBDT 25: lines 11 digest e5e0b39c1bea32f5
+cut CBDT 26: lines 11 digest e5e0b39c1bea32f5
+cut CBDT 27: lines 11 digest e5e0b39c1bea32f5
+cut CBDT 28: lines 11 digest e5e0b39c1bea32f5
+cut CBDT 29: lines 11 digest e5e0b39c1bea32f5
+cut CBDT 30: lines 11 digest e5e0b39c1bea32f5
+cut CBDT 31: lines 11 digest e5e0b39c1bea32f5
+cut CBDT 32: lines 11 digest e5e0b39c1bea32f5
+cut CBDT 33: lines 11 digest e5e0b39c1bea32f5
+cut CBDT 34: lines 11 digest e5e0b39c1bea32f5
+cut CBDT 35: lines 11 digest e5e0b39c1bea32f5
+cut CBDT 36: lines 11 digest e5e0b39c1bea32f5
+cut CBDT 37: lines 11 digest e5e0b39c1bea32f5
+cut CBDT 38: lines 11 digest beda2cd225bb2070
+cut CBDT 39: lines 11 digest beda2cd225bb2070
+cut CBDT 40: lines 11 digest beda2cd225bb2070
+cut CBDT 41: lines 11 digest beda2cd225bb2070
+cut CBDT 42: lines 11 digest beda2cd225bb2070
+cut CBDT 43: lines 11 digest beda2cd225bb2070
+cut CBDT 44: lines 11 digest beda2cd225bb2070
+cut CBDT 45: lines 11 digest beda2cd225bb2070
+cut CBDT 46: lines 11 digest beda2cd225bb2070
+cut CBDT 47: lines 11 digest beda2cd225bb2070
+cut CBDT 48: lines 11 digest beda2cd225bb2070
+cut CBDT 49: lines 11 digest beda2cd225bb2070
+cut CBDT 50: lines 11 digest beda2cd225bb2070
+cut CBDT 51: lines 11 digest beda2cd225bb2070
+cut CBDT 52: lines 11 digest beda2cd225bb2070
+cut CBDT 53: lines 11 digest beda2cd225bb2070
+cut CBDT 54: lines 11 digest beda2cd225bb2070
+cut CBDT 55: lines 11 digest 4a37ed569fa2ff43

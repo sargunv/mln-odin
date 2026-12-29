@@ -1,0 +1,7 @@
+fvar: the fvar table is missing
+avar: the avar table is missing
+maxp num_glyphs 3
+HVAR: the HVAR table is missing
+VVAR: the VVAR table is missing
+MVAR: the MVAR table is missing
+cvar: the cvar table is missing

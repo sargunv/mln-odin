@@ -1,0 +1,196 @@
+file len=2212 faces=1
+face 0 axes=0
+at default
+ metrics upem=1000 raw=0 glyphs=14 bounds=0,0,0,0 hhea=- vhea=- typo=- win=- h_line=-
+  max_h=- max_v=- x_height=- cap_height=- average=- use_typo=false
+ style upem=1000 sub=- super=- underline=- strike=- angle=- fixed=-
+ scaled f32 16 ppem=0x41800000 upem=1000 glyphs=14 bounds=0x00000000,0x00000000,0x00000000,0x00000000 hhea=- vhea=- typo=- win=- h_line=-
+  max_h=- max_v=- x_height=- cap_height=- average=- use_typo=false
+  sub=- super=- underline=- strike=- angle=- fixed=-
+ run f32 16
+  0 h=0x41000000 v=0x41800000 o=0x414ccccd e=-
+  1 h=0x41000000 v=0x41800000 o=0x41024dd3 e=0x00000000,0x3e9374bd,0x3e9374bd,0x3e9374bd
+  2 h=0x41000000 v=0x41800000 o=0x41039581 e=0x00000000,0x3ee56042,0x3ee56042,0x3ee56042
+  3 h=0x41000000 v=0x41800000 o=0x4105e354 e=0x00000000,0x3f3c6a80,0x3f3c6a80,0x3f3c6a80
+  14 h=0x41000000 v=0x41800000 o=0x414ccccd e=-
+  15 h=0x41000000 v=0x41800000 o=0x414ccccd e=-
+  4294967295 h=0x41000000 v=0x41800000 o=0x414ccccd e=-
+  all n=17 fnv=765d92542caee0df
+ run line
+  0 h=0x41000000 v=0x41801894 o=0x41334396 e=-
+  1 h=0x41000000 v=0x41801894 o=0x41026667 e=0x00000000,0x3e9374bd,0x3e9374bd,0x3e9374bd
+  14 h=0x41000000 v=0x41801894 o=0x41334396 e=-
+  15 h=0x41000000 v=0x41801894 o=0x41334396 e=-
+  4294967295 h=0x41000000 v=0x41801894 o=0x41334396 e=-
+  all n=17 fnv=ec5541f6fb7d7648
+ run line and ink
+  0 h=0x41000000 v=0x41801894 o=0x41334396 e=-
+  1 h=0x41000000 v=0x41801894 o=0x4159e355 e=0x3e2c0832,0x4119cac1,0x40cced92,0x41000000
+  2 h=0x41000000 v=0x41801894 o=0x4159e355 e=0x3e2c0832,0x4119cac1,0x40cced92,0x41000000
+  14 h=0x41000000 v=0x41801894 o=0x4159e355 e=0x3e2c0832,0x4119cac1,0x40cced92,0x41000000
+  15 h=0x41000000 v=0x41801894 o=0x41334396 e=-
+  4294967295 h=0x41000000 v=0x41801894 o=0x41334396 e=-
+  all n=17 fnv=f008c7fcc78e9786
+ scaled f32 20,-11 ppem=0x41a00000 upem=1000 glyphs=14 bounds=0x00000000,0x80000000,0x00000000,0x80000000 hhea=- vhea=- typo=- win=- h_line=-
+  max_h=- max_v=- x_height=- cap_height=- average=- use_typo=false
+  sub=- super=- underline=- strike=- angle=- fixed=-
+ run f32 20,-11
+  0 h=0x41200000 v=0xc1300000 o=0xc10ccccd e=-
+  1 h=0x41200000 v=0xc1300000 o=0xc0b32b02 e=0x00000000,0xbe4ac083,0x3eb851eb,0xbe4ac083
+  2 h=0x41200000 v=0xc1300000 o=0xc0b4ed92 e=0x00000000,0xbe9db22d,0x3f0f5c29,0xbe9db22d
+  3 h=0x41200000 v=0xc1300000 o=0xc0b81894 e=0x00000000,0xbf018937,0x3f6b851e,0xbf018937
+  14 h=0x41200000 v=0xc1300000 o=0xc10ccccd e=-
+  15 h=0x41200000 v=0xc1300000 o=0xc10ccccd e=-
+  4294967295 h=0x41200000 v=0xc1300000 o=0xc10ccccd e=-
+  all n=17 fnv=eb9676a0a270c732
+ run line
+  0 h=0x41200000 v=0xc13021ca o=0xc0f67ced e=-
+  1 h=0x41200000 v=0xc13021ca o=0xc0b34ccc e=0x00000000,0xbe4ac083,0x3eb851eb,0xbe4ac083
+  14 h=0x41200000 v=0xc13021ca o=0xc0f67ced e=-
+  15 h=0x41200000 v=0xc13021ca o=0xc0f67ced e=-
+  4294967295 h=0x41200000 v=0xc13021ca o=0xc0f67ced e=-
+  all n=17 fnv=3281d9dea414c235
+ run line and ink
+  0 h=0x41200000 v=0xc13021ca o=0xc0f67ced e=-
+  1 h=0x41200000 v=0xc13021ca o=0xc115cc4a e=0x3e570a3d,0xc0d376c9,0x4100147b,0xc0b00000
+  2 h=0x41200000 v=0xc13021ca o=0xc115cc4a e=0x3e570a3d,0xc0d376c9,0x4100147b,0xc0b00000
+  14 h=0x41200000 v=0xc13021ca o=0xc115cc4a e=0x3e570a3d,0xc0d376c9,0x4100147b,0xc0b00000
+  15 h=0x41200000 v=0xc13021ca o=0xc0f67ced e=-
+  4294967295 h=0x41200000 v=0xc13021ca o=0xc0f67ced e=-
+  all n=17 fnv=3949d1d7b0502074
+ scaled 26.6 13.3 ppem=0x4154cccd upem=1000 glyphs=14 bounds=0,0,0,0 hhea=- vhea=- typo=- win=- h_line=-
+  max_h=- max_v=- x_height=- cap_height=- average=- use_typo=false
+  sub=- super=- underline=- strike=- angle=- fixed=-
+ run 26.6 13.3
+  0 h=425 v=851 o=681 e=-
+  1 h=425 v=851 o=433 e=0,15,15,15
+  2 h=425 v=851 o=437 e=0,24,24,24
+  3 h=425 v=851 o=445 e=0,39,39,39
+  14 h=425 v=851 o=681 e=-
+  15 h=425 v=851 o=681 e=-
+  4294967295 h=425 v=851 o=681 e=-
+  all n=17 fnv=7921605d42687710
+ run line
+  0 h=425 v=851 o=596 e=-
+  1 h=425 v=851 o=433 e=0,15,15,15
+  14 h=425 v=851 o=596 e=-
+  15 h=425 v=851 o=596 e=-
+  4294967295 h=425 v=851 o=596 e=-
+  all n=17 fnv=2cbf13ca053da91c
+ run line and ink
+  0 h=425 v=851 o=596 e=-
+  1 h=425 v=851 o=724 e=9,511,340,425
+  2 h=425 v=851 o=724 e=9,511,340,425
+  14 h=425 v=851 o=724 e=9,511,340,425
+  15 h=425 v=851 o=596 e=-
+  4294967295 h=425 v=851 o=596 e=-
+  all n=17 fnv=e950a88f2fced59e
+ scaled 26.6 31,7 ppem=0x41f80000 upem=1000 glyphs=14 bounds=0,0,0,0 hhea=- vhea=- typo=- win=- h_line=-
+  max_h=- max_v=- x_height=- cap_height=- average=- use_typo=false
+  sub=- super=- underline=- strike=- angle=- fixed=-
+ run 26.6 31,7
+  0 h=992 v=448 o=358 e=-
+  1 h=992 v=448 o=228 e=0,8,36,8
+  2 h=992 v=448 o=230 e=0,13,56,13
+  3 h=992 v=448 o=234 e=0,21,91,21
+  14 h=992 v=448 o=358 e=-
+  15 h=992 v=448 o=358 e=-
+  4294967295 h=992 v=448 o=358 e=-
+  all n=17 fnv=90698aa9689cbc94
+ run line
+  0 h=992 v=448 o=314 e=-
+  1 h=992 v=448 o=228 e=0,8,36,8
+  14 h=992 v=448 o=314 e=-
+  15 h=992 v=448 o=314 e=-
+  4294967295 h=992 v=448 o=314 e=-
+  all n=17 fnv=ac530925904696a4
+ run line and ink
+  0 h=992 v=448 o=314 e=-
+  1 h=992 v=448 o=381 e=22,269,794,224
+  2 h=992 v=448 o=381 e=22,269,794,224
+  14 h=992 v=448 o=381 e=22,269,794,224
+  15 h=992 v=448 o=314 e=-
+  4294967295 h=992 v=448 o=314 e=-
+  all n=17 fnv=b8be1ffab60f40c3
+ run exact
+  0 h=32768000 v=65536000 o=52428800 e=-
+  1 h=32768000 v=65536000 o=33357824 e=0,1179648,1179648,1179648
+  2 h=32768000 v=65536000 o=33685504 e=0,1835008,1835008,1835008
+  3 h=32768000 v=65536000 o=34275328 e=0,3014656,3014656,3014656
+  4 h=32768000 v=65536000 o=34275328 e=0,3014656,3014656,3014656
+  5 h=32768000 v=65536000 o=52428800 e=-
+  6 h=32768000 v=65536000 o=33062912 e=0,589824,1179648,589824
+  7 h=32768000 v=65536000 o=52428800 e=-
+  8 h=32768000 v=65536000 o=52428800 e=-
+  9 h=32768000 v=65536000 o=52428800 e=-
+  10 h=32768000 v=65536000 o=52428800 e=-
+  11 h=32768000 v=65536000 o=52428800 e=-
+  12 h=32768000 v=65536000 o=52428800 e=-
+  13 h=32768000 v=65536000 o=52428800 e=-
+  14 h=32768000 v=65536000 o=52428800 e=-
+  15 h=32768000 v=65536000 o=52428800 e=-
+  4294967295 h=32768000 v=65536000 o=52428800 e=-
+  all n=17 fnv=2b6e3db1f760f483
+ run narrowed
+  0 h=0x43fa0000 v=0x447a0000 o=0x44480000 e=-
+  1 h=0x43fa0000 v=0x447a0000 o=0x43fe8000 e=0x00000000,0x41900000,0x41900000,0x41900000
+  14 h=0x43fa0000 v=0x447a0000 o=0x44480000 e=-
+  15 h=0x43fa0000 v=0x447a0000 o=0x44480000 e=-
+  4294967295 h=0x43fa0000 v=0x447a0000 o=0x44480000 e=-
+  all n=17 fnv=3db70f1bcae7b062
+ run all
+  0 e=-
+  1 e=0,1179648,1179648,1179648
+  14 e=-
+  15 e=-
+  4294967295 e=-
+  all n=17 fnv=96c12fb85850331f
+ run outlines
+  0 e=-
+  1 e=-
+  14 e=-
+  15 e=-
+  4294967295 e=-
+  all n=17 fnv=39be7b9cafeb77ab
+ run base
+  0 e=-
+  1 e=-
+  14 e=-
+  15 e=-
+  4294967295 e=-
+  all n=17 fnv=39be7b9cafeb77ab
+ run bitmaps
+  0 e=-
+  1 e=0,1179648,1179648,1179648
+  14 e=-
+  15 e=-
+  4294967295 e=-
+  all n=17 fnv=96c12fb85850331f
+ run color
+  0 e=-
+  1 e=-
+  14 e=-
+  15 e=-
+  4294967295 e=-
+  all n=17 fnv=39be7b9cafeb77ab
+ run cff,glyf,colr
+  0 e=-
+  1 e=-
+  14 e=-
+  15 e=-
+  4294967295 e=-
+  all n=17 fnv=39be7b9cafeb77ab
+ run cff,colr,glyf
+  0 e=-
+  1 e=-
+  14 e=-
+  15 e=-
+  4294967295 e=-
+  all n=17 fnv=39be7b9cafeb77ab
+ run empty
+  0 e=-
+  1 e=-
+  14 e=-
+  15 e=-
+  4294967295 e=-
+  all n=17 fnv=39be7b9cafeb77ab

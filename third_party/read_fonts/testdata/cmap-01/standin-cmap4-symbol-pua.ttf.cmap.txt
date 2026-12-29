@@ -1,0 +1,28 @@
+font 0
+cmap version 0 num_tables 2 records 2 min 0..20
+best 0 platform 3 encoding 0 format 4
+uvs None
+record 0 platform 3 raw 3 encoding 0 offset 20 symbol true mac_roman false
+  subtable format 4 language 0 min 0..64 min_bytes 64 data 64
+  map 61472 95 1 +
+  map 65535 1 0 .
+  map count 96
+  iter = r0.map
+  iter_default = r0.map
+  iter_small = r0.map
+  by_index format 4
+record 1 platform 3 raw 3 encoding 1 offset 52 symbol false mac_roman false
+  subtable format 4 language 0 min 0..32 min_bytes 32 data 32
+  map 32 95 1 +
+  map 65535 1 0 .
+  map count 96
+  iter = r1.map
+  iter_default = r1.map
+  iter_small = r1.map
+  by_index format 4
+past error An offset was out of bounds
+cmap_map 32 95 1 +
+cmap_map 61472 95 1 +
+cmap_map 65535 1 0 .
+cmap_map count 191
+dmap error the DMAP table is missing

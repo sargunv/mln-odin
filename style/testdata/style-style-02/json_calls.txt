@@ -1,0 +1,5002 @@
+get-root	version
+= none
+get-root	name
+= none
+get-root	metadata
+= none
+get-root	center
+= none
+get-root	centerAltitude
+= none
+get-root	zoom
+= none
+get-root	bearing
+= none
+get-root	pitch
+= none
+get-root	roll
+= none
+get-root	state
+= none
+get-root	light
+= none
+get-root	sky
+= none
+get-root	projection
+= none
+get-root	terrain
+= none
+get-root	sprite
+= none
+get-root	glyphs
+= none
+get-root	font-faces
+= none
+get-root	transition
+= none
+get-root	sources
+= InvalidArgument "sources" is not a style root property that this call takes
+get-root	layers
+= InvalidArgument "layers" is not a style root property that this call takes
+get-root	
+= InvalidArgument "" is not a style root property that this call takes
+get-root	Zoom
+= InvalidArgument "Zoom" is not a style root property that this call takes
+get-root	a:b
+= none
+get-root	org.x:y
+= none
+get-root	a:
+= InvalidArgument "a:" is not a style root property that this call takes
+get-root	:b
+= InvalidArgument ":b" is not a style root property that this call takes
+get-root	:
+= InvalidArgument ":" is not a style root property that this call takes
+get-root	a:b:c
+= none
+state
+= {}
+layers
+= 
+layer	x
+= none
+get	x	filter
+= NotFound layer "x" does not exist
+load	{"version":8,"sources":{},"layers":[]}
+= ok
+get-root	version
+= 8
+get-root	name
+= none
+get-root	metadata
+= none
+get-root	center
+= none
+get-root	centerAltitude
+= none
+get-root	zoom
+= none
+get-root	bearing
+= none
+get-root	pitch
+= none
+get-root	roll
+= none
+get-root	state
+= none
+get-root	light
+= none
+get-root	sky
+= none
+get-root	projection
+= none
+get-root	terrain
+= none
+get-root	sprite
+= none
+get-root	glyphs
+= none
+get-root	font-faces
+= none
+get-root	transition
+= {"duration":300}
+get-root	sources
+= InvalidArgument "sources" is not a style root property that this call takes
+get-root	layers
+= InvalidArgument "layers" is not a style root property that this call takes
+get-root	
+= InvalidArgument "" is not a style root property that this call takes
+get-root	Zoom
+= InvalidArgument "Zoom" is not a style root property that this call takes
+get-root	a:b
+= none
+get-root	org.x:y
+= none
+get-root	a:
+= InvalidArgument "a:" is not a style root property that this call takes
+get-root	:b
+= InvalidArgument ":b" is not a style root property that this call takes
+get-root	:
+= InvalidArgument ":" is not a style root property that this call takes
+get-root	a:b:c
+= none
+load	{"version":8,"name":"f\u00fcl\"l","metadata":{"z":1,"a":{"b":[1,2.0,-3,1e2,null,true]},"z":2,"\u0001":"\u2028\/"},"center":[1,2.50],"centerAltitude":1e3,"zoom":3.10,"bearing":-0,"pitch":-0.0,"roll":null,"state":{"b":{"default":18446744073709551615},"a":{"default":-5},"c":{"default":0.1},"d":{"default":{"y":1,"x":[null]}},"e":{}},"light":{"color":"white","position":[1.5,90,80]},"sky":{"sky-horizon-blend":0.25},"projection":{"type":"globe"},"terrain":{"source":"dem","exaggeration":0.1},"sprite":[{"id":"default","url":"https:\/\/e.com/s"}],"glyphs":"https://e.com/{fontstack}/{range}.pbf","font-faces":{"A":"https://e.com/a.ttf"},"transition":{"duration":0.5,"delay":1.25},"a:b":{"k":[1.0,1]},"org.x:y":null,"sources":{"dem":{"type":"raster-dem","tiles":["https://example.com/{z}/{x}/{y}.png"],"tileSize":256},"g":{"type":"geojson","data":{"type":"FeatureCollection","features":[]}}},"layers":[]}
+= ok
+get-root	version
+= 8
+get-root	name
+= "fül\"l"
+get-root	metadata
+= {"z":2,"a":{"b":[1,2.0,-3,100.0,null,true]},"\u0001":" /"}
+get-root	center
+= [1,2.5]
+get-root	centerAltitude
+= 1000.0
+get-root	zoom
+= 3.1
+get-root	bearing
+= -0.0
+get-root	pitch
+= -0.0
+get-root	roll
+= null
+get-root	state
+= {"a":{"default":-5},"b":{"default":18446744073709551615},"c":{"default":0.1},"d":{"default":{"x":[null],"y":1}}}
+get-root	light
+= {"position":[1.5,90.0,80.0],"color":"rgba(255,255,255,1)"}
+get-root	sky
+= {"sky-horizon-blend":0.25}
+get-root	projection
+= {"type":"globe"}
+get-root	terrain
+= {"source":"dem","exaggeration":0.1}
+get-root	sprite
+= [{"id":"default","url":"https://e.com/s"}]
+get-root	glyphs
+= "https://e.com/{fontstack}/{range}.pbf"
+get-root	font-faces
+= {"A":"https://e.com/a.ttf"}
+get-root	transition
+= {"duration":0,"delay":1}
+get-root	sources
+= InvalidArgument "sources" is not a style root property that this call takes
+get-root	layers
+= InvalidArgument "layers" is not a style root property that this call takes
+get-root	
+= InvalidArgument "" is not a style root property that this call takes
+get-root	Zoom
+= InvalidArgument "Zoom" is not a style root property that this call takes
+get-root	a:b
+= {"k":[1.0,1]}
+get-root	org.x:y
+= none
+get-root	a:
+= InvalidArgument "a:" is not a style root property that this call takes
+get-root	:b
+= InvalidArgument ":b" is not a style root property that this call takes
+get-root	:
+= InvalidArgument ":" is not a style root property that this call takes
+get-root	a:b:c
+= none
+state
+= {"a":-5,"b":18446744073709551615,"c":0.1,"d":{"x":[null],"y":1}}
+load	{"version":8
+= ok
+get-root	name
+= "fül\"l"
+load	{"version":8,"zoom":1,"zoom":2,"name":"x","layers":[],"sources":{}}
+= ok
+get-root	zoom
+= 2
+get-root	name
+= "x"
+get-root	light
+= none
+get-root	transition
+= {"duration":300}
+get-root	state
+= none
+get-root	sky
+= none
+load	{"version":8,"name":"f\u00fcl\"l","metadata":{"z":1,"a":{"b":[1,2.0,-3,1e2,null,true]},"z":2,"\u0001":"\u2028\/"},"center":[1,2.50],"centerAltitude":1e3,"zoom":3.10,"bearing":-0,"pitch":-0.0,"roll":null,"state":{"b":{"default":18446744073709551615},"a":{"default":-5},"c":{"default":0.1},"d":{"default":{"y":1,"x":[null]}},"e":{}},"light":{"color":"white","position":[1.5,90,80]},"sky":{"sky-horizon-blend":0.25},"projection":{"type":"globe"},"terrain":{"source":"dem","exaggeration":0.1},"sprite":[{"id":"default","url":"https:\/\/e.com/s"}],"glyphs":"https://e.com/{fontstack}/{range}.pbf","font-faces":{"A":"https://e.com/a.ttf"},"transition":{"duration":0.5,"delay":1.25},"a:b":{"k":[1.0,1]},"org.x:y":null,"sources":{"dem":{"type":"raster-dem","tiles":["https://example.com/{z}/{x}/{y}.png"],"tileSize":256},"g":{"type":"geojson","data":{"type":"FeatureCollection","features":[]}}},"layers":[]}
+= ok
+set-root	light	
+= InvalidArgument style root property "light" is not valid JSON: EOF while parsing a value at line 1 column 0
+set-root	light	{
+= InvalidArgument style root property "light" is not valid JSON: EOF while parsing an object at line 1 column 1
+set-root	light	[1,]
+= InvalidArgument style root property "light" is not valid JSON: trailing comma at line 1 column 4
+set-root	light	nul
+= InvalidArgument style root property "light" is not valid JSON: EOF while parsing a value at line 1 column 3
+set-root	light	{"a":1}x
+= InvalidArgument style root property "light" is not valid JSON: trailing characters at line 1 column 8
+set-root	light	"\x"
+= InvalidArgument style root property "light" is not valid JSON: invalid escape at line 1 column 3
+set-root	light	1e999
+= InvalidArgument style root property "light" is not valid JSON: number out of range at line 1 column 5
+set-root	light	01
+= InvalidArgument style root property "light" is not valid JSON: invalid number at line 1 column 2
+set-root	light	é
+= InvalidArgument style root property "light" is not valid JSON: expected value at line 1 column 1
+set-root	light	"\ud800"
+= InvalidArgument style root property "light" is not valid JSON: unexpected end of hex escape at line 1 column 8
+set-root	light	{"a" 1}
+= InvalidArgument style root property "light" is not valid JSON: expected `:` at line 1 column 6
+set-root	light	tru
+= InvalidArgument style root property "light" is not valid JSON: EOF while parsing a value at line 1 column 3
+set-root	light	[1 2]
+= InvalidArgument style root property "light" is not valid JSON: expected `,` or `]` at line 1 column 4
+set-root	light	-
+= InvalidArgument style root property "light" is not valid JSON: EOF while parsing a value at line 1 column 1
+set-root	light	"a
+= InvalidArgument style root property "light" is not valid JSON: EOF while parsing a string at line 1 column 2
+set-root	light	{1:2}
+= InvalidArgument style root property "light" is not valid JSON: key must be a string at line 1 column 2
+set-root	light	[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]
+= InvalidArgument style root property "light" is not valid JSON: recursion limit exceeded at line 1 column 128
+set-root	light	null
+= ok
+get-root	light
+= none
+set-root	light	true
+= InvalidArgument style root property "light": light must be an object
+get-root	light
+= none
+set-root	light	0
+= InvalidArgument style root property "light": light must be an object
+get-root	light
+= none
+set-root	light	1
+= InvalidArgument style root property "light": light must be an object
+get-root	light
+= none
+set-root	light	-1
+= InvalidArgument style root property "light": light must be an object
+get-root	light
+= none
+set-root	light	-0
+= InvalidArgument style root property "light": light must be an object
+get-root	light
+= none
+set-root	light	-0.0
+= InvalidArgument style root property "light": light must be an object
+get-root	light
+= none
+set-root	light	1.0
+= InvalidArgument style root property "light": light must be an object
+get-root	light
+= none
+set-root	light	0.1
+= InvalidArgument style root property "light": light must be an object
+get-root	light
+= none
+set-root	light	1e21
+= InvalidArgument style root property "light": light must be an object
+get-root	light
+= none
+set-root	light	1e-7
+= InvalidArgument style root property "light": light must be an object
+get-root	light
+= none
+set-root	light	123456789012
+= InvalidArgument style root property "light": light must be an object
+get-root	light
+= none
+set-root	light	18446744073709551615
+= InvalidArgument style root property "light": light must be an object
+get-root	light
+= none
+set-root	light	18446744073709551616
+= InvalidArgument style root property "light": light must be an object
+get-root	light
+= none
+set-root	light	-9223372036854775808
+= InvalidArgument style root property "light": light must be an object
+get-root	light
+= none
+set-root	light	-9223372036854775809
+= InvalidArgument style root property "light": light must be an object
+get-root	light
+= none
+set-root	light	""
+= InvalidArgument style root property "light": light must be an object
+get-root	light
+= none
+set-root	light	"x"
+= InvalidArgument style root property "light": light must be an object
+get-root	light
+= none
+set-root	light	"\u0000\n\"\\\u007f\ud83d\ude00/"
+= InvalidArgument style root property "light": light must be an object
+get-root	light
+= none
+set-root	light	[]
+= InvalidArgument style root property "light": light must be an object
+get-root	light
+= none
+set-root	light	{}
+= ok
+get-root	light
+= none
+set-root	light	[1,[2,{"a":null}]]
+= InvalidArgument style root property "light": light must be an object
+get-root	light
+= none
+set-root	light	{"b":1,"a":2,"b":3}
+= ok
+get-root	light
+= none
+set-root	light	  {"b" : 1 } 
+= ok
+get-root	light
+= none
+set-root	sky	
+= InvalidArgument style root property "sky" is not valid JSON: EOF while parsing a value at line 1 column 0
+set-root	sky	{
+= InvalidArgument style root property "sky" is not valid JSON: EOF while parsing an object at line 1 column 1
+set-root	sky	null
+= ok
+get-root	sky
+= none
+set-root	sky	true
+= InvalidArgument style root property "sky": sky must be an object
+get-root	sky
+= none
+set-root	sky	0
+= InvalidArgument style root property "sky": sky must be an object
+get-root	sky
+= none
+set-root	sky	1
+= InvalidArgument style root property "sky": sky must be an object
+get-root	sky
+= none
+set-root	sky	-1
+= InvalidArgument style root property "sky": sky must be an object
+get-root	sky
+= none
+set-root	sky	-0
+= InvalidArgument style root property "sky": sky must be an object
+get-root	sky
+= none
+set-root	sky	-0.0
+= InvalidArgument style root property "sky": sky must be an object
+get-root	sky
+= none
+set-root	sky	1.0
+= InvalidArgument style root property "sky": sky must be an object
+get-root	sky
+= none
+set-root	sky	0.1
+= InvalidArgument style root property "sky": sky must be an object
+get-root	sky
+= none
+set-root	sky	1e21
+= InvalidArgument style root property "sky": sky must be an object
+get-root	sky
+= none
+set-root	sky	1e-7
+= InvalidArgument style root property "sky": sky must be an object
+get-root	sky
+= none
+set-root	sky	123456789012
+= InvalidArgument style root property "sky": sky must be an object
+get-root	sky
+= none
+set-root	sky	18446744073709551615
+= InvalidArgument style root property "sky": sky must be an object
+get-root	sky
+= none
+set-root	sky	18446744073709551616
+= InvalidArgument style root property "sky": sky must be an object
+get-root	sky
+= none
+set-root	sky	-9223372036854775808
+= InvalidArgument style root property "sky": sky must be an object
+get-root	sky
+= none
+set-root	sky	-9223372036854775809
+= InvalidArgument style root property "sky": sky must be an object
+get-root	sky
+= none
+set-root	sky	""
+= InvalidArgument style root property "sky": sky must be an object
+get-root	sky
+= none
+set-root	sky	"x"
+= InvalidArgument style root property "sky": sky must be an object
+get-root	sky
+= none
+set-root	sky	"\u0000\n\"\\\u007f\ud83d\ude00/"
+= InvalidArgument style root property "sky": sky must be an object
+get-root	sky
+= none
+set-root	sky	[]
+= InvalidArgument style root property "sky": sky must be an object
+get-root	sky
+= none
+set-root	sky	{}
+= ok
+get-root	sky
+= {}
+set-root	sky	[1,[2,{"a":null}]]
+= InvalidArgument style root property "sky": sky must be an object
+get-root	sky
+= {}
+set-root	sky	{"b":1,"a":2,"b":3}
+= ok
+get-root	sky
+= {}
+set-root	sky	  {"b" : 1 } 
+= ok
+get-root	sky
+= {}
+set-root	terrain	
+= InvalidArgument style root property "terrain" is not valid JSON: EOF while parsing a value at line 1 column 0
+set-root	terrain	{
+= InvalidArgument style root property "terrain" is not valid JSON: EOF while parsing an object at line 1 column 1
+set-root	terrain	null
+= ok
+get-root	terrain
+= none
+set-root	terrain	true
+= InvalidArgument style root property "terrain": terrain must be an object
+get-root	terrain
+= none
+set-root	terrain	0
+= InvalidArgument style root property "terrain": terrain must be an object
+get-root	terrain
+= none
+set-root	terrain	1
+= InvalidArgument style root property "terrain": terrain must be an object
+get-root	terrain
+= none
+set-root	terrain	-1
+= InvalidArgument style root property "terrain": terrain must be an object
+get-root	terrain
+= none
+set-root	terrain	-0
+= InvalidArgument style root property "terrain": terrain must be an object
+get-root	terrain
+= none
+set-root	terrain	-0.0
+= InvalidArgument style root property "terrain": terrain must be an object
+get-root	terrain
+= none
+set-root	terrain	1.0
+= InvalidArgument style root property "terrain": terrain must be an object
+get-root	terrain
+= none
+set-root	terrain	0.1
+= InvalidArgument style root property "terrain": terrain must be an object
+get-root	terrain
+= none
+set-root	terrain	1e21
+= InvalidArgument style root property "terrain": terrain must be an object
+get-root	terrain
+= none
+set-root	terrain	1e-7
+= InvalidArgument style root property "terrain": terrain must be an object
+get-root	terrain
+= none
+set-root	terrain	123456789012
+= InvalidArgument style root property "terrain": terrain must be an object
+get-root	terrain
+= none
+set-root	terrain	18446744073709551615
+= InvalidArgument style root property "terrain": terrain must be an object
+get-root	terrain
+= none
+set-root	terrain	18446744073709551616
+= InvalidArgument style root property "terrain": terrain must be an object
+get-root	terrain
+= none
+set-root	terrain	-9223372036854775808
+= InvalidArgument style root property "terrain": terrain must be an object
+get-root	terrain
+= none
+set-root	terrain	-9223372036854775809
+= InvalidArgument style root property "terrain": terrain must be an object
+get-root	terrain
+= none
+set-root	terrain	""
+= InvalidArgument style root property "terrain": terrain must be an object
+get-root	terrain
+= none
+set-root	terrain	"x"
+= InvalidArgument style root property "terrain": terrain must be an object
+get-root	terrain
+= none
+set-root	terrain	"\u0000\n\"\\\u007f\ud83d\ude00/"
+= InvalidArgument style root property "terrain": terrain must be an object
+get-root	terrain
+= none
+set-root	terrain	[]
+= InvalidArgument style root property "terrain": terrain must be an object
+get-root	terrain
+= none
+set-root	terrain	{}
+= InvalidArgument style root property "terrain": terrain must have a source
+get-root	terrain
+= none
+set-root	terrain	[1,[2,{"a":null}]]
+= InvalidArgument style root property "terrain": terrain must be an object
+get-root	terrain
+= none
+set-root	terrain	{"b":1,"a":2,"b":3}
+= InvalidArgument style root property "terrain": terrain must have a source
+get-root	terrain
+= none
+set-root	terrain	  {"b" : 1 } 
+= InvalidArgument style root property "terrain": terrain must have a source
+get-root	terrain
+= none
+set-root	projection	
+= InvalidArgument style root property "projection" is not valid JSON: EOF while parsing a value at line 1 column 0
+set-root	projection	{
+= InvalidArgument style root property "projection" is not valid JSON: EOF while parsing an object at line 1 column 1
+set-root	projection	null
+= ok
+get-root	projection
+= none
+set-root	projection	true
+= InvalidArgument style root property "projection": projection must be an object
+get-root	projection
+= none
+set-root	projection	0
+= InvalidArgument style root property "projection": projection must be an object
+get-root	projection
+= none
+set-root	projection	1
+= InvalidArgument style root property "projection": projection must be an object
+get-root	projection
+= none
+set-root	projection	-1
+= InvalidArgument style root property "projection": projection must be an object
+get-root	projection
+= none
+set-root	projection	-0
+= InvalidArgument style root property "projection": projection must be an object
+get-root	projection
+= none
+set-root	projection	-0.0
+= InvalidArgument style root property "projection": projection must be an object
+get-root	projection
+= none
+set-root	projection	1.0
+= InvalidArgument style root property "projection": projection must be an object
+get-root	projection
+= none
+set-root	projection	0.1
+= InvalidArgument style root property "projection": projection must be an object
+get-root	projection
+= none
+set-root	projection	1e21
+= InvalidArgument style root property "projection": projection must be an object
+get-root	projection
+= none
+set-root	projection	1e-7
+= InvalidArgument style root property "projection": projection must be an object
+get-root	projection
+= none
+set-root	projection	123456789012
+= InvalidArgument style root property "projection": projection must be an object
+get-root	projection
+= none
+set-root	projection	18446744073709551615
+= InvalidArgument style root property "projection": projection must be an object
+get-root	projection
+= none
+set-root	projection	18446744073709551616
+= InvalidArgument style root property "projection": projection must be an object
+get-root	projection
+= none
+set-root	projection	-9223372036854775808
+= InvalidArgument style root property "projection": projection must be an object
+get-root	projection
+= none
+set-root	projection	-9223372036854775809
+= InvalidArgument style root property "projection": projection must be an object
+get-root	projection
+= none
+set-root	projection	""
+= InvalidArgument style root property "projection": projection must be an object
+get-root	projection
+= none
+set-root	projection	"x"
+= InvalidArgument style root property "projection": projection must be an object
+get-root	projection
+= none
+set-root	projection	"\u0000\n\"\\\u007f\ud83d\ude00/"
+= InvalidArgument style root property "projection": projection must be an object
+get-root	projection
+= none
+set-root	projection	[]
+= InvalidArgument style root property "projection": projection must be an object
+get-root	projection
+= none
+set-root	projection	{}
+= ok
+get-root	projection
+= none
+set-root	projection	[1,[2,{"a":null}]]
+= InvalidArgument style root property "projection": projection must be an object
+get-root	projection
+= none
+set-root	projection	{"b":1,"a":2,"b":3}
+= ok
+get-root	projection
+= none
+set-root	projection	  {"b" : 1 } 
+= ok
+get-root	projection
+= none
+set-root	state	
+= InvalidArgument style root property "state" is not valid JSON: EOF while parsing a value at line 1 column 0
+set-root	state	{
+= InvalidArgument style root property "state" is not valid JSON: EOF while parsing an object at line 1 column 1
+set-root	state	null
+= ok
+get-root	state
+= none
+set-root	state	true
+= InvalidArgument style root property "state": state must be an object
+get-root	state
+= none
+set-root	state	0
+= InvalidArgument style root property "state": state must be an object
+get-root	state
+= none
+set-root	state	1
+= InvalidArgument style root property "state": state must be an object
+get-root	state
+= none
+set-root	state	-1
+= InvalidArgument style root property "state": state must be an object
+get-root	state
+= none
+set-root	state	-0
+= InvalidArgument style root property "state": state must be an object
+get-root	state
+= none
+set-root	state	-0.0
+= InvalidArgument style root property "state": state must be an object
+get-root	state
+= none
+set-root	state	1.0
+= InvalidArgument style root property "state": state must be an object
+get-root	state
+= none
+set-root	state	0.1
+= InvalidArgument style root property "state": state must be an object
+get-root	state
+= none
+set-root	state	1e21
+= InvalidArgument style root property "state": state must be an object
+get-root	state
+= none
+set-root	state	1e-7
+= InvalidArgument style root property "state": state must be an object
+get-root	state
+= none
+set-root	state	123456789012
+= InvalidArgument style root property "state": state must be an object
+get-root	state
+= none
+set-root	state	18446744073709551615
+= InvalidArgument style root property "state": state must be an object
+get-root	state
+= none
+set-root	state	18446744073709551616
+= InvalidArgument style root property "state": state must be an object
+get-root	state
+= none
+set-root	state	-9223372036854775808
+= InvalidArgument style root property "state": state must be an object
+get-root	state
+= none
+set-root	state	-9223372036854775809
+= InvalidArgument style root property "state": state must be an object
+get-root	state
+= none
+set-root	state	""
+= InvalidArgument style root property "state": state must be an object
+get-root	state
+= none
+set-root	state	"x"
+= InvalidArgument style root property "state": state must be an object
+get-root	state
+= none
+set-root	state	"\u0000\n\"\\\u007f\ud83d\ude00/"
+= InvalidArgument style root property "state": state must be an object
+get-root	state
+= none
+set-root	state	[]
+= InvalidArgument style root property "state": state must be an object
+get-root	state
+= none
+set-root	state	{}
+= ok
+get-root	state
+= none
+set-root	state	[1,[2,{"a":null}]]
+= InvalidArgument style root property "state": state must be an object
+get-root	state
+= none
+set-root	state	{"b":1,"a":2,"b":3}
+= InvalidArgument style root property "state": state property "b" must be an object
+get-root	state
+= none
+set-root	state	  {"b" : 1 } 
+= InvalidArgument style root property "state": state property "b" must be an object
+get-root	state
+= none
+set-root	transition	
+= InvalidArgument style root property "transition" is not valid JSON: EOF while parsing a value at line 1 column 0
+set-root	transition	{
+= InvalidArgument style root property "transition" is not valid JSON: EOF while parsing an object at line 1 column 1
+set-root	transition	null
+= ok
+get-root	transition
+= {"duration":300}
+set-root	transition	true
+= InvalidArgument style root property "transition": transition must be an object
+get-root	transition
+= {"duration":300}
+set-root	transition	0
+= InvalidArgument style root property "transition": transition must be an object
+get-root	transition
+= {"duration":300}
+set-root	transition	1
+= InvalidArgument style root property "transition": transition must be an object
+get-root	transition
+= {"duration":300}
+set-root	transition	-1
+= InvalidArgument style root property "transition": transition must be an object
+get-root	transition
+= {"duration":300}
+set-root	transition	-0
+= InvalidArgument style root property "transition": transition must be an object
+get-root	transition
+= {"duration":300}
+set-root	transition	-0.0
+= InvalidArgument style root property "transition": transition must be an object
+get-root	transition
+= {"duration":300}
+set-root	transition	1.0
+= InvalidArgument style root property "transition": transition must be an object
+get-root	transition
+= {"duration":300}
+set-root	transition	0.1
+= InvalidArgument style root property "transition": transition must be an object
+get-root	transition
+= {"duration":300}
+set-root	transition	1e21
+= InvalidArgument style root property "transition": transition must be an object
+get-root	transition
+= {"duration":300}
+set-root	transition	1e-7
+= InvalidArgument style root property "transition": transition must be an object
+get-root	transition
+= {"duration":300}
+set-root	transition	123456789012
+= InvalidArgument style root property "transition": transition must be an object
+get-root	transition
+= {"duration":300}
+set-root	transition	18446744073709551615
+= InvalidArgument style root property "transition": transition must be an object
+get-root	transition
+= {"duration":300}
+set-root	transition	18446744073709551616
+= InvalidArgument style root property "transition": transition must be an object
+get-root	transition
+= {"duration":300}
+set-root	transition	-9223372036854775808
+= InvalidArgument style root property "transition": transition must be an object
+get-root	transition
+= {"duration":300}
+set-root	transition	-9223372036854775809
+= InvalidArgument style root property "transition": transition must be an object
+get-root	transition
+= {"duration":300}
+set-root	transition	""
+= InvalidArgument style root property "transition": transition must be an object
+get-root	transition
+= {"duration":300}
+set-root	transition	"x"
+= InvalidArgument style root property "transition": transition must be an object
+get-root	transition
+= {"duration":300}
+set-root	transition	"\u0000\n\"\\\u007f\ud83d\ude00/"
+= InvalidArgument style root property "transition": transition must be an object
+get-root	transition
+= {"duration":300}
+set-root	transition	[]
+= InvalidArgument style root property "transition": transition must be an object
+get-root	transition
+= {"duration":300}
+set-root	transition	{}
+= ok
+get-root	transition
+= none
+set-root	transition	[1,[2,{"a":null}]]
+= InvalidArgument style root property "transition": transition must be an object
+get-root	transition
+= none
+set-root	transition	{"b":1,"a":2,"b":3}
+= ok
+get-root	transition
+= none
+set-root	transition	  {"b" : 1 } 
+= ok
+get-root	transition
+= none
+set-root	zoom	
+= InvalidArgument style root property "zoom" is not valid JSON: EOF while parsing a value at line 1 column 0
+set-root	zoom	{
+= InvalidArgument style root property "zoom" is not valid JSON: EOF while parsing an object at line 1 column 1
+set-root	zoom	null
+= Unsupported style root property "zoom" can't change while the style is loaded
+get-root	zoom
+= 3.1
+set-root	zoom	true
+= Unsupported style root property "zoom" can't change while the style is loaded
+get-root	zoom
+= 3.1
+set-root	zoom	0
+= Unsupported style root property "zoom" can't change while the style is loaded
+get-root	zoom
+= 3.1
+set-root	zoom	1
+= Unsupported style root property "zoom" can't change while the style is loaded
+get-root	zoom
+= 3.1
+set-root	zoom	-1
+= Unsupported style root property "zoom" can't change while the style is loaded
+get-root	zoom
+= 3.1
+set-root	zoom	-0
+= Unsupported style root property "zoom" can't change while the style is loaded
+get-root	zoom
+= 3.1
+set-root	zoom	-0.0
+= Unsupported style root property "zoom" can't change while the style is loaded
+get-root	zoom
+= 3.1
+set-root	zoom	1.0
+= Unsupported style root property "zoom" can't change while the style is loaded
+get-root	zoom
+= 3.1
+set-root	zoom	0.1
+= Unsupported style root property "zoom" can't change while the style is loaded
+get-root	zoom
+= 3.1
+set-root	zoom	1e21
+= Unsupported style root property "zoom" can't change while the style is loaded
+get-root	zoom
+= 3.1
+set-root	zoom	1e-7
+= Unsupported style root property "zoom" can't change while the style is loaded
+get-root	zoom
+= 3.1
+set-root	zoom	123456789012
+= Unsupported style root property "zoom" can't change while the style is loaded
+get-root	zoom
+= 3.1
+set-root	zoom	18446744073709551615
+= Unsupported style root property "zoom" can't change while the style is loaded
+get-root	zoom
+= 3.1
+set-root	zoom	18446744073709551616
+= Unsupported style root property "zoom" can't change while the style is loaded
+get-root	zoom
+= 3.1
+set-root	zoom	-9223372036854775808
+= Unsupported style root property "zoom" can't change while the style is loaded
+get-root	zoom
+= 3.1
+set-root	zoom	-9223372036854775809
+= Unsupported style root property "zoom" can't change while the style is loaded
+get-root	zoom
+= 3.1
+set-root	zoom	""
+= Unsupported style root property "zoom" can't change while the style is loaded
+get-root	zoom
+= 3.1
+set-root	zoom	"x"
+= Unsupported style root property "zoom" can't change while the style is loaded
+get-root	zoom
+= 3.1
+set-root	zoom	"\u0000\n\"\\\u007f\ud83d\ude00/"
+= Unsupported style root property "zoom" can't change while the style is loaded
+get-root	zoom
+= 3.1
+set-root	zoom	[]
+= Unsupported style root property "zoom" can't change while the style is loaded
+get-root	zoom
+= 3.1
+set-root	zoom	{}
+= Unsupported style root property "zoom" can't change while the style is loaded
+get-root	zoom
+= 3.1
+set-root	zoom	[1,[2,{"a":null}]]
+= Unsupported style root property "zoom" can't change while the style is loaded
+get-root	zoom
+= 3.1
+set-root	zoom	{"b":1,"a":2,"b":3}
+= Unsupported style root property "zoom" can't change while the style is loaded
+get-root	zoom
+= 3.1
+set-root	zoom	  {"b" : 1 } 
+= Unsupported style root property "zoom" can't change while the style is loaded
+get-root	zoom
+= 3.1
+set-root	a:b	
+= InvalidArgument style root property "a:b" is not valid JSON: EOF while parsing a value at line 1 column 0
+set-root	a:b	{
+= InvalidArgument style root property "a:b" is not valid JSON: EOF while parsing an object at line 1 column 1
+set-root	a:b	[1,]
+= InvalidArgument style root property "a:b" is not valid JSON: trailing comma at line 1 column 4
+set-root	a:b	nul
+= InvalidArgument style root property "a:b" is not valid JSON: EOF while parsing a value at line 1 column 3
+set-root	a:b	{"a":1}x
+= InvalidArgument style root property "a:b" is not valid JSON: trailing characters at line 1 column 8
+set-root	a:b	"\x"
+= InvalidArgument style root property "a:b" is not valid JSON: invalid escape at line 1 column 3
+set-root	a:b	1e999
+= InvalidArgument style root property "a:b" is not valid JSON: number out of range at line 1 column 5
+set-root	a:b	01
+= InvalidArgument style root property "a:b" is not valid JSON: invalid number at line 1 column 2
+set-root	a:b	é
+= InvalidArgument style root property "a:b" is not valid JSON: expected value at line 1 column 1
+set-root	a:b	"\ud800"
+= InvalidArgument style root property "a:b" is not valid JSON: unexpected end of hex escape at line 1 column 8
+set-root	a:b	{"a" 1}
+= InvalidArgument style root property "a:b" is not valid JSON: expected `:` at line 1 column 6
+set-root	a:b	tru
+= InvalidArgument style root property "a:b" is not valid JSON: EOF while parsing a value at line 1 column 3
+set-root	a:b	[1 2]
+= InvalidArgument style root property "a:b" is not valid JSON: expected `,` or `]` at line 1 column 4
+set-root	a:b	-
+= InvalidArgument style root property "a:b" is not valid JSON: EOF while parsing a value at line 1 column 1
+set-root	a:b	"a
+= InvalidArgument style root property "a:b" is not valid JSON: EOF while parsing a string at line 1 column 2
+set-root	a:b	{1:2}
+= InvalidArgument style root property "a:b" is not valid JSON: key must be a string at line 1 column 2
+set-root	a:b	[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]
+= InvalidArgument style root property "a:b" is not valid JSON: recursion limit exceeded at line 1 column 128
+set-root	a:b	null
+= ok
+get-root	a:b
+= none
+set-root	a:b	true
+= ok
+get-root	a:b
+= true
+set-root	a:b	0
+= ok
+get-root	a:b
+= 0
+set-root	a:b	1
+= ok
+get-root	a:b
+= 1
+set-root	a:b	-1
+= ok
+get-root	a:b
+= -1
+set-root	a:b	-0
+= ok
+get-root	a:b
+= -0.0
+set-root	a:b	-0.0
+= ok
+get-root	a:b
+= -0.0
+set-root	a:b	1.0
+= ok
+get-root	a:b
+= 1.0
+set-root	a:b	0.1
+= ok
+get-root	a:b
+= 0.1
+set-root	a:b	1e21
+= ok
+get-root	a:b
+= 1e+21
+set-root	a:b	1e-7
+= ok
+get-root	a:b
+= 1e-7
+set-root	a:b	123456789012
+= ok
+get-root	a:b
+= 123456789012
+set-root	a:b	18446744073709551615
+= ok
+get-root	a:b
+= 18446744073709551615
+set-root	a:b	18446744073709551616
+= ok
+get-root	a:b
+= 1.8446744073709552e+19
+set-root	a:b	-9223372036854775808
+= ok
+get-root	a:b
+= -9223372036854775808
+set-root	a:b	-9223372036854775809
+= ok
+get-root	a:b
+= -9.223372036854776e+18
+set-root	a:b	""
+= ok
+get-root	a:b
+= ""
+set-root	a:b	"x"
+= ok
+get-root	a:b
+= "x"
+set-root	a:b	"\u0000\n\"\\\u007f\ud83d\ude00/"
+= ok
+get-root	a:b
+= "\u0000\n\"\\😀/"
+set-root	a:b	[]
+= ok
+get-root	a:b
+= []
+set-root	a:b	{}
+= ok
+get-root	a:b
+= {}
+set-root	a:b	[1,[2,{"a":null}]]
+= ok
+get-root	a:b
+= [1,[2,{"a":null}]]
+set-root	a:b	{"b":1,"a":2,"b":3}
+= ok
+get-root	a:b
+= {"a":2,"b":3}
+set-root	a:b	  {"b" : 1 } 
+= ok
+get-root	a:b
+= {"b":1}
+set-root	sources	
+= InvalidArgument "sources" is not a style root property that this call takes
+set-root	sources	{
+= InvalidArgument "sources" is not a style root property that this call takes
+set-root	sources	null
+= InvalidArgument "sources" is not a style root property that this call takes
+get-root	sources
+= InvalidArgument "sources" is not a style root property that this call takes
+set-root	sources	true
+= InvalidArgument "sources" is not a style root property that this call takes
+get-root	sources
+= InvalidArgument "sources" is not a style root property that this call takes
+set-root	sources	0
+= InvalidArgument "sources" is not a style root property that this call takes
+get-root	sources
+= InvalidArgument "sources" is not a style root property that this call takes
+set-root	sources	1
+= InvalidArgument "sources" is not a style root property that this call takes
+get-root	sources
+= InvalidArgument "sources" is not a style root property that this call takes
+set-root	sources	-1
+= InvalidArgument "sources" is not a style root property that this call takes
+get-root	sources
+= InvalidArgument "sources" is not a style root property that this call takes
+set-root	sources	-0
+= InvalidArgument "sources" is not a style root property that this call takes
+get-root	sources
+= InvalidArgument "sources" is not a style root property that this call takes
+set-root	sources	-0.0
+= InvalidArgument "sources" is not a style root property that this call takes
+get-root	sources
+= InvalidArgument "sources" is not a style root property that this call takes
+set-root	sources	1.0
+= InvalidArgument "sources" is not a style root property that this call takes
+get-root	sources
+= InvalidArgument "sources" is not a style root property that this call takes
+set-root	sources	0.1
+= InvalidArgument "sources" is not a style root property that this call takes
+get-root	sources
+= InvalidArgument "sources" is not a style root property that this call takes
+set-root	sources	1e21
+= InvalidArgument "sources" is not a style root property that this call takes
+get-root	sources
+= InvalidArgument "sources" is not a style root property that this call takes
+set-root	sources	1e-7
+= InvalidArgument "sources" is not a style root property that this call takes
+get-root	sources
+= InvalidArgument "sources" is not a style root property that this call takes
+set-root	sources	123456789012
+= InvalidArgument "sources" is not a style root property that this call takes
+get-root	sources
+= InvalidArgument "sources" is not a style root property that this call takes
+set-root	sources	18446744073709551615
+= InvalidArgument "sources" is not a style root property that this call takes
+get-root	sources
+= InvalidArgument "sources" is not a style root property that this call takes
+set-root	sources	18446744073709551616
+= InvalidArgument "sources" is not a style root property that this call takes
+get-root	sources
+= InvalidArgument "sources" is not a style root property that this call takes
+set-root	sources	-9223372036854775808
+= InvalidArgument "sources" is not a style root property that this call takes
+get-root	sources
+= InvalidArgument "sources" is not a style root property that this call takes
+set-root	sources	-9223372036854775809
+= InvalidArgument "sources" is not a style root property that this call takes
+get-root	sources
+= InvalidArgument "sources" is not a style root property that this call takes
+set-root	sources	""
+= InvalidArgument "sources" is not a style root property that this call takes
+get-root	sources
+= InvalidArgument "sources" is not a style root property that this call takes
+set-root	sources	"x"
+= InvalidArgument "sources" is not a style root property that this call takes
+get-root	sources
+= InvalidArgument "sources" is not a style root property that this call takes
+set-root	sources	"\u0000\n\"\\\u007f\ud83d\ude00/"
+= InvalidArgument "sources" is not a style root property that this call takes
+get-root	sources
+= InvalidArgument "sources" is not a style root property that this call takes
+set-root	sources	[]
+= InvalidArgument "sources" is not a style root property that this call takes
+get-root	sources
+= InvalidArgument "sources" is not a style root property that this call takes
+set-root	sources	{}
+= InvalidArgument "sources" is not a style root property that this call takes
+get-root	sources
+= InvalidArgument "sources" is not a style root property that this call takes
+set-root	sources	[1,[2,{"a":null}]]
+= InvalidArgument "sources" is not a style root property that this call takes
+get-root	sources
+= InvalidArgument "sources" is not a style root property that this call takes
+set-root	sources	{"b":1,"a":2,"b":3}
+= InvalidArgument "sources" is not a style root property that this call takes
+get-root	sources
+= InvalidArgument "sources" is not a style root property that this call takes
+set-root	sources	  {"b" : 1 } 
+= InvalidArgument "sources" is not a style root property that this call takes
+get-root	sources
+= InvalidArgument "sources" is not a style root property that this call takes
+set-root	name	
+= InvalidArgument style root property "name" is not valid JSON: EOF while parsing a value at line 1 column 0
+set-root	name	{
+= InvalidArgument style root property "name" is not valid JSON: EOF while parsing an object at line 1 column 1
+set-root	name	null
+= Unsupported style root property "name" can't change while the style is loaded
+get-root	name
+= "fül\"l"
+set-root	name	true
+= Unsupported style root property "name" can't change while the style is loaded
+get-root	name
+= "fül\"l"
+set-root	name	0
+= Unsupported style root property "name" can't change while the style is loaded
+get-root	name
+= "fül\"l"
+set-root	name	1
+= Unsupported style root property "name" can't change while the style is loaded
+get-root	name
+= "fül\"l"
+set-root	name	-1
+= Unsupported style root property "name" can't change while the style is loaded
+get-root	name
+= "fül\"l"
+set-root	name	-0
+= Unsupported style root property "name" can't change while the style is loaded
+get-root	name
+= "fül\"l"
+set-root	name	-0.0
+= Unsupported style root property "name" can't change while the style is loaded
+get-root	name
+= "fül\"l"
+set-root	name	1.0
+= Unsupported style root property "name" can't change while the style is loaded
+get-root	name
+= "fül\"l"
+set-root	name	0.1
+= Unsupported style root property "name" can't change while the style is loaded
+get-root	name
+= "fül\"l"
+set-root	name	1e21
+= Unsupported style root property "name" can't change while the style is loaded
+get-root	name
+= "fül\"l"
+set-root	name	1e-7
+= Unsupported style root property "name" can't change while the style is loaded
+get-root	name
+= "fül\"l"
+set-root	name	123456789012
+= Unsupported style root property "name" can't change while the style is loaded
+get-root	name
+= "fül\"l"
+set-root	name	18446744073709551615
+= Unsupported style root property "name" can't change while the style is loaded
+get-root	name
+= "fül\"l"
+set-root	name	18446744073709551616
+= Unsupported style root property "name" can't change while the style is loaded
+get-root	name
+= "fül\"l"
+set-root	name	-9223372036854775808
+= Unsupported style root property "name" can't change while the style is loaded
+get-root	name
+= "fül\"l"
+set-root	name	-9223372036854775809
+= Unsupported style root property "name" can't change while the style is loaded
+get-root	name
+= "fül\"l"
+set-root	name	""
+= Unsupported style root property "name" can't change while the style is loaded
+get-root	name
+= "fül\"l"
+set-root	name	"x"
+= Unsupported style root property "name" can't change while the style is loaded
+get-root	name
+= "fül\"l"
+set-root	name	"\u0000\n\"\\\u007f\ud83d\ude00/"
+= Unsupported style root property "name" can't change while the style is loaded
+get-root	name
+= "fül\"l"
+set-root	name	[]
+= Unsupported style root property "name" can't change while the style is loaded
+get-root	name
+= "fül\"l"
+set-root	name	{}
+= Unsupported style root property "name" can't change while the style is loaded
+get-root	name
+= "fül\"l"
+set-root	name	[1,[2,{"a":null}]]
+= Unsupported style root property "name" can't change while the style is loaded
+get-root	name
+= "fül\"l"
+set-root	name	{"b":1,"a":2,"b":3}
+= Unsupported style root property "name" can't change while the style is loaded
+get-root	name
+= "fül\"l"
+set-root	name	  {"b" : 1 } 
+= Unsupported style root property "name" can't change while the style is loaded
+get-root	name
+= "fül\"l"
+set-state	s	
+= InvalidArgument global state property "s" is not valid JSON: EOF while parsing a value at line 1 column 0
+set-state	s	{
+= InvalidArgument global state property "s" is not valid JSON: EOF while parsing an object at line 1 column 1
+set-state	s	[1,]
+= InvalidArgument global state property "s" is not valid JSON: trailing comma at line 1 column 4
+set-state	s	nul
+= InvalidArgument global state property "s" is not valid JSON: EOF while parsing a value at line 1 column 3
+set-state	s	{"a":1}x
+= InvalidArgument global state property "s" is not valid JSON: trailing characters at line 1 column 8
+set-state	s	"\x"
+= InvalidArgument global state property "s" is not valid JSON: invalid escape at line 1 column 3
+set-state	s	1e999
+= InvalidArgument global state property "s" is not valid JSON: number out of range at line 1 column 5
+set-state	s	01
+= InvalidArgument global state property "s" is not valid JSON: invalid number at line 1 column 2
+set-state	s	é
+= InvalidArgument global state property "s" is not valid JSON: expected value at line 1 column 1
+set-state	s	"\ud800"
+= InvalidArgument global state property "s" is not valid JSON: unexpected end of hex escape at line 1 column 8
+set-state	s	{"a" 1}
+= InvalidArgument global state property "s" is not valid JSON: expected `:` at line 1 column 6
+set-state	s	tru
+= InvalidArgument global state property "s" is not valid JSON: EOF while parsing a value at line 1 column 3
+set-state	s	[1 2]
+= InvalidArgument global state property "s" is not valid JSON: expected `,` or `]` at line 1 column 4
+set-state	s	-
+= InvalidArgument global state property "s" is not valid JSON: EOF while parsing a value at line 1 column 1
+set-state	s	"a
+= InvalidArgument global state property "s" is not valid JSON: EOF while parsing a string at line 1 column 2
+set-state	s	{1:2}
+= InvalidArgument global state property "s" is not valid JSON: key must be a string at line 1 column 2
+set-state	s	[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]
+= InvalidArgument global state property "s" is not valid JSON: recursion limit exceeded at line 1 column 128
+set-state	s	null
+= ok
+state
+= {"s":null}
+set-state	s	true
+= ok
+state
+= {"s":true}
+set-state	s	0
+= ok
+state
+= {"s":0}
+set-state	s	1
+= ok
+state
+= {"s":1}
+set-state	s	-1
+= ok
+state
+= {"s":-1}
+set-state	s	-0
+= ok
+state
+= {"s":-0.0}
+set-state	s	-0.0
+= ok
+state
+= {"s":-0.0}
+set-state	s	1.0
+= ok
+state
+= {"s":1.0}
+set-state	s	0.1
+= ok
+state
+= {"s":0.1}
+set-state	s	1e21
+= ok
+state
+= {"s":1e+21}
+set-state	s	1e-7
+= ok
+state
+= {"s":1e-7}
+set-state	s	123456789012
+= ok
+state
+= {"s":123456789012}
+set-state	s	18446744073709551615
+= ok
+state
+= {"s":18446744073709551615}
+set-state	s	18446744073709551616
+= ok
+state
+= {"s":18446744073709551615}
+set-state	s	-9223372036854775808
+= ok
+state
+= {"s":-9223372036854775808}
+set-state	s	-9223372036854775809
+= ok
+state
+= {"s":-9223372036854775808}
+set-state	s	""
+= ok
+state
+= {"s":""}
+set-state	s	"x"
+= ok
+state
+= {"s":"x"}
+set-state	s	"\u0000\n\"\\\u007f\ud83d\ude00/"
+= ok
+state
+= {"s":"\u0000\n\"\\😀/"}
+set-state	s	[]
+= ok
+state
+= {"s":[]}
+set-state	s	{}
+= ok
+state
+= {"s":{}}
+set-state	s	[1,[2,{"a":null}]]
+= ok
+state
+= {"s":[1,[2,{"a":null}]]}
+set-state	s	{"b":1,"a":2,"b":3}
+= ok
+state
+= {"s":{"a":2,"b":3}}
+set-state	s	  {"b" : 1 } 
+= ok
+state
+= {"s":{"b":1}}
+set-state		1
+= ok
+set-state	q"\é	2
+= ok
+state
+= {"":1,"q\"\\é":2,"s":{"b":1}}
+set-state	q"\é	null
+= ok
+state
+= {"":1,"q\"\\é":null,"s":{"b":1}}
+add	
+= InvalidArgument style layer is not valid JSON: EOF while parsing a value at line 1 column 0
+add	{
+= InvalidArgument style layer is not valid JSON: EOF while parsing an object at line 1 column 1
+add	[1,]
+= InvalidArgument style layer is not valid JSON: trailing comma at line 1 column 4
+add	nul
+= InvalidArgument style layer is not valid JSON: EOF while parsing a value at line 1 column 3
+add	{"a":1}x
+= InvalidArgument style layer is not valid JSON: trailing characters at line 1 column 8
+add	"\x"
+= InvalidArgument style layer is not valid JSON: invalid escape at line 1 column 3
+add	1e999
+= InvalidArgument style layer is not valid JSON: number out of range at line 1 column 5
+add	01
+= InvalidArgument style layer is not valid JSON: invalid number at line 1 column 2
+add	é
+= InvalidArgument style layer is not valid JSON: expected value at line 1 column 1
+add	"\ud800"
+= InvalidArgument style layer is not valid JSON: unexpected end of hex escape at line 1 column 8
+add	{"a" 1}
+= InvalidArgument style layer is not valid JSON: expected `:` at line 1 column 6
+add	tru
+= InvalidArgument style layer is not valid JSON: EOF while parsing a value at line 1 column 3
+add	[1 2]
+= InvalidArgument style layer is not valid JSON: expected `,` or `]` at line 1 column 4
+add	-
+= InvalidArgument style layer is not valid JSON: EOF while parsing a value at line 1 column 1
+add	"a
+= InvalidArgument style layer is not valid JSON: EOF while parsing a string at line 1 column 2
+add	{1:2}
+= InvalidArgument style layer is not valid JSON: key must be a string at line 1 column 2
+add	[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]
+= InvalidArgument style layer is not valid JSON: recursion limit exceeded at line 1 column 128
+set-root	light	{"anchor":"map"}
+= ok
+get-root	light
+= {"anchor":"map"}
+set-root	light	{"anchor":"moon"}
+= InvalidArgument style root property "light": value must be a valid enumeration value
+get-root	light
+= {"anchor":"map"}
+set-root	light	{"anchor":["step",["zoom"],"map",5,"viewport"]}
+= ok
+get-root	light
+= {"anchor":["step",["zoom"],"map",5.0,"viewport"]}
+set-root	light	{"anchor":["get","x"]}
+= InvalidArgument style root property "light": data expressions not supported
+get-root	light
+= {"anchor":["step",["zoom"],"map",5.0,"viewport"]}
+set-root	light	{"color":"#12345678"}
+= ok
+get-root	light
+= {"color":"rgba(18,52,86,0.47058823704719543)"}
+set-root	light	{"color":["interpolate",["linear"],["zoom"],0,"red",10,"rgba(0,0,255,0.5)"]}
+= ok
+get-root	light
+= {"color":["interpolate",["linear"],["zoom"],0.0,["rgba",255.0,0.0,0.0,1.0],10.0,["rgba",0.0,0.0,255.0,0.5]]}
+set-root	light	{"color":{"stops":[[0,"red"],[10,"blue"]]}}
+= ok
+get-root	light
+= {"color":["interpolate",["linear"],["zoom"],0.0,["rgba",255.0,0.0,0.0,1.0],10.0,["rgba",0.0,0.0,255.0,1.0]]}
+set-root	light	{"intensity":0.1}
+= ok
+get-root	light
+= {"intensity":0.10000000149011612}
+set-root	light	{"intensity":"x"}
+= InvalidArgument style root property "light": value must be a number
+get-root	light
+= {"intensity":0.10000000149011612}
+set-root	light	{"intensity":["global-state","a"]}
+= ok
+get-root	light
+= {"intensity":["number",["global-state","a"]]}
+set-root	light	{"position":[1,2,3]}
+= ok
+get-root	light
+= {"position":[1.0,2.0,3.0]}
+set-root	light	{"position":[1,2]}
+= InvalidArgument style root property "light": value must be an array of 3 numbers
+get-root	light
+= {"position":[1.0,2.0,3.0]}
+set-root	light	{"position":["literal",[1,2,3]]}
+= ok
+get-root	light
+= {"position":[1.0,2.0,3.0]}
+set-root	light	{"intensity":0.3,"intensity-transition":{"duration":10,"delay":0.1}}
+= ok
+get-root	light
+= {"intensity":0.30000001192092896,"intensity-transition":{"delay":0,"duration":10}}
+set-root	light	{"intensity-transition":{"duration":10}}
+= ok
+get-root	light
+= {"intensity-transition":{"duration":10}}
+set-root	light	{"color-transition":3}
+= InvalidArgument style root property "light": transition must be an object
+get-root	light
+= {"intensity-transition":{"duration":10}}
+set-root	light	{"unknown":1}
+= ok
+get-root	light
+= none
+set-root	light	{"intensity":null}
+= ok
+get-root	light
+= none
+set-root	light	{"position":[1,2,3],"color":"red","intensity":1e-3,"anchor":"viewport"}
+= ok
+get-root	light
+= {"anchor":"viewport","position":[1.0,2.0,3.0],"color":"rgba(255,0,0,1)","intensity":0.0010000000474974513}
+set-root	sky	{"sky-color":"red"}
+= ok
+get-root	sky
+= {"sky-color":"rgba(255,0,0,1)"}
+set-root	sky	{"fog-color":"hsl(120,50%,50%)","horizon-color":"red","fog-ground-blend":0.2,"horizon-fog-blend":0.4,"sky-horizon-blend":0.8,"sky-color":"#abc","atmosphere-blend":["interpolate",["linear"],["zoom"],0,1,12,0]}
+= ok
+get-root	sky
+= {"sky-color":"rgba(170,187,204,1)","horizon-color":"rgba(255,0,0,1)","fog-color":"rgba(63.75,191.25,63.75,1)","fog-ground-blend":0.20000000298023224,"horizon-fog-blend":0.4000000059604645,"sky-horizon-blend":0.800000011920929,"atmosphere-blend":["interpolate",["linear"],["zoom"],0.0,1.0,12.0,0.0]}
+set-root	sky	{"atmosphere-blend":2}
+= ok
+get-root	sky
+= {"atmosphere-blend":2.0}
+set-root	sky	{"atmosphere-blend":"x"}
+= InvalidArgument style root property "sky": value must be a number
+get-root	sky
+= {"atmosphere-blend":2.0}
+set-root	sky	{"sky-color-transition":{"duration":2}}
+= ok
+get-root	sky
+= {"sky-color-transition":{"duration":2}}
+set-root	sky	{"x":3}
+= ok
+get-root	sky
+= {}
+set-root	sky	{"sky-color":["get","c"]}
+= InvalidArgument style root property "sky": data expressions not supported
+get-root	sky
+= {}
+set-root	sky	{"sky-color":["global-state","c"]}
+= ok
+get-root	sky
+= {"sky-color":["to-color",["global-state","c"]]}
+set-root	terrain	{"source":"dem"}
+= ok
+get-root	terrain
+= {"source":"dem","exaggeration":1.0}
+set-root	terrain	{"source":"g"}
+= InvalidArgument Terrain source 'g' is not a raster-dem source
+get-root	terrain
+= {"source":"dem","exaggeration":1.0}
+set-root	terrain	{"source":"absent"}
+= ok
+get-root	terrain
+= {"source":"absent","exaggeration":1.0}
+set-root	terrain	{"source":""}
+= ok
+get-root	terrain
+= {"source":"","exaggeration":1.0}
+set-root	terrain	{"source":"dem","exaggeration":0.3}
+= ok
+get-root	terrain
+= {"source":"dem","exaggeration":0.3}
+set-root	terrain	{"source":"dem","exaggeration":1e-7}
+= ok
+get-root	terrain
+= {"source":"dem","exaggeration":1e-7}
+set-root	terrain	{"source":"dem","exaggeration":16777217}
+= ok
+get-root	terrain
+= {"source":"dem","exaggeration":16777216.0}
+set-root	terrain	{"source":"dem","exaggeration":1e10}
+= ok
+get-root	terrain
+= {"source":"dem","exaggeration":10000000000.0}
+set-root	terrain	{"source":"dem","exaggeration":3.4028236e38}
+= InvalidArgument Terrain exaggeration must be a finite number of at least 0
+get-root	terrain
+= {"source":"dem","exaggeration":10000000000.0}
+set-root	terrain	{"source":"dem","exaggeration":1e300}
+= InvalidArgument Terrain exaggeration must be a finite number of at least 0
+get-root	terrain
+= {"source":"dem","exaggeration":10000000000.0}
+set-root	terrain	{"source":"dem","exaggeration":-0.0}
+= ok
+get-root	terrain
+= {"source":"dem","exaggeration":-0.0}
+set-root	terrain	{"source":"dem","exaggeration":0}
+= ok
+get-root	terrain
+= {"source":"dem","exaggeration":-0.0}
+set-root	terrain	{"source":"dem","exaggeration":null}
+= InvalidArgument style root property "terrain": terrain exaggeration must be a number
+get-root	terrain
+= {"source":"dem","exaggeration":-0.0}
+set-root	terrain	{"source":"dem","exaggeration":["get","x"]}
+= InvalidArgument style root property "terrain": terrain exaggeration must be a number
+get-root	terrain
+= {"source":"dem","exaggeration":-0.0}
+set-root	terrain	{"source":"d\"\u00e9"}
+= ok
+get-root	terrain
+= {"source":"d\"é","exaggeration":1.0}
+set-root	terrain	{"source":"dem","exaggeration":1.17549435e-38}
+= ok
+get-root	terrain
+= {"source":"dem","exaggeration":1.1754944e-38}
+set-root	terrain	{"source":"dem","exaggeration":33554432}
+= ok
+get-root	terrain
+= {"source":"dem","exaggeration":33554432.0}
+set-root	terrain	{"source":"dem","exaggeration":0.7}
+= ok
+get-root	terrain
+= {"source":"dem","exaggeration":0.7}
+set-root	projection	{"type":"mercator"}
+= ok
+get-root	projection
+= {"type":"mercator"}
+set-root	projection	{"type":"globe"}
+= ok
+get-root	projection
+= {"type":"globe"}
+set-root	projection	{"type":"vertical-perspective"}
+= ok
+get-root	projection
+= {"type":"vertical-perspective"}
+set-root	projection	{"type":"identity"}
+= ok
+get-root	projection
+= {"type":"identity"}
+set-root	projection	{"type":"EPSG:3413"}
+= ok
+get-root	projection
+= {"type":"EPSG:3413"}
+set-root	projection	{"type":"a.b"}
+= ok
+get-root	projection
+= {"type":"a.b"}
+set-root	projection	{"type":"nope"}
+= InvalidArgument style root property "projection": projection type must be mercator, vertical-perspective, globe, identity or a registered name with a colon or dot
+get-root	projection
+= {"type":"a.b"}
+set-root	projection	{"type":["vertical-perspective","mercator",0.25]}
+= ok
+get-root	projection
+= {"type":["vertical-perspective","mercator",0.25]}
+set-root	projection	{"type":["interpolate",["linear"],["zoom"],10,"vertical-perspective",12,"mercator"]}
+= ok
+get-root	projection
+= {"type":["interpolate",["linear"],["zoom"],10.0,"vertical-perspective",12.0,"mercator"]}
+set-root	projection	{"type":["step",["zoom"],"mercator",3,"globe"]}
+= ok
+get-root	projection
+= {"type":["step",["zoom"],"mercator",3.0,"globe"]}
+set-root	projection	{"type":["get","x"]}
+= InvalidArgument style root property "projection": data expressions not supported
+get-root	projection
+= {"type":["step",["zoom"],"mercator",3.0,"globe"]}
+set-root	projection	{"type":["global-state","p"]}
+= ok
+get-root	projection
+= {"type":["global-state","p"]}
+set-root	projection	{"type":null}
+= ok
+get-root	projection
+= none
+set-root	projection	{"type":3}
+= InvalidArgument style root property "projection": value must be a string or an array of [from, to, transition]
+get-root	projection
+= none
+set-root	projection	{"typ":"mercator"}
+= ok
+get-root	projection
+= none
+set-root	projection	"mercator"
+= InvalidArgument style root property "projection": projection must be an object
+get-root	projection
+= none
+set-root	projection	{"type":["literal",["mercator","vertical-perspective",0.5]]}
+= ok
+get-root	projection
+= {"type":["mercator","vertical-perspective",0.5]}
+set-root	projection	{"type":["mercator","EPSG:3413",0.5]}
+= InvalidArgument style root property "projection": the registered projection "EPSG:3413" works only as a plain name, not in a transition
+get-root	projection
+= {"type":["mercator","vertical-perspective",0.5]}
+set-root	state	{"a":{"default":1},"a":{"default":2}}
+= ok
+get-root	state
+= {"a":{"default":2}}
+state
+= {"a":2}
+set-root	state	{"a":{"default":1,"default":3}}
+= ok
+get-root	state
+= {"a":{"default":3}}
+state
+= {"a":3}
+set-root	state	{"a":{}}
+= ok
+get-root	state
+= none
+state
+= {}
+set-root	state	{"a":{"x":1}}
+= ok
+get-root	state
+= none
+state
+= {}
+set-root	state	{"a":null}
+= InvalidArgument style root property "state": state property "a" must be an object
+get-root	state
+= none
+state
+= {}
+set-root	state	{"z":{"default":null},"y":{"default":{"b":1.5,"a":"\u00e9"}},"\"":{"default":[1.0]}}
+= ok
+get-root	state
+= {"\"":{"default":[1.0]},"y":{"default":{"a":"é","b":1.5}},"z":{"default":null}}
+state
+= {"\"":[1.0],"y":{"a":"é","b":1.5},"z":null}
+set-root	state	{"a":{"default":1},"b":[]}
+= InvalidArgument style root property "state": state property "b" must be an object
+get-root	state
+= {"\"":{"default":[1.0]},"y":{"default":{"a":"é","b":1.5}},"z":{"default":null}}
+state
+= {"\"":[1.0],"y":{"a":"é","b":1.5},"z":null}
+set-root	transition	{"duration":0}
+= ok
+get-root	transition
+= {"duration":0}
+set-root	transition	{"duration":0.001}
+= ok
+get-root	transition
+= {"duration":0}
+set-root	transition	{"duration":0.0015}
+= ok
+get-root	transition
+= {"duration":0}
+set-root	transition	{"duration":0.5}
+= ok
+get-root	transition
+= {"duration":0}
+set-root	transition	{"duration":1.5}
+= ok
+get-root	transition
+= {"duration":1}
+set-root	transition	{"duration":300.0}
+= ok
+get-root	transition
+= {"duration":300}
+set-root	transition	{"duration":299.9999999}
+= ok
+get-root	transition
+= {"duration":300}
+set-root	transition	{"duration":1e-7}
+= ok
+get-root	transition
+= {"duration":0}
+set-root	transition	{"duration":-1}
+= ok
+get-root	transition
+= {"duration":0}
+set-root	transition	{"duration":-0.4}
+= ok
+get-root	transition
+= {"duration":0}
+set-root	transition	{"duration":"x"}
+= InvalidArgument style root property "transition": duration must be a number
+get-root	transition
+= {"duration":0}
+set-root	transition	{"duration":null}
+= InvalidArgument style root property "transition": duration must be a number
+get-root	transition
+= {"duration":0}
+set-root	transition	{"delay":7}
+= ok
+get-root	transition
+= {"delay":7}
+set-root	transition	{"delay":0.1,"duration":0.7}
+= ok
+get-root	transition
+= {"duration":0,"delay":0}
+set-root	transition	{"duration":123456789.123456}
+= ok
+get-root	transition
+= {"duration":123456792}
+set-root	transition	{"duration":1e9}
+= ok
+get-root	transition
+= {"duration":1000000000}
+set-root	transition	{"duration":8.64e10}
+= ok
+get-root	transition
+= {"duration":86400000000}
+set-root	transition	{"duration":4294967296}
+= ok
+get-root	transition
+= {"duration":4294967296}
+set-root	transition	{"other":1}
+= ok
+get-root	transition
+= none
+set-root	transition	{"duration":300,"delay":-3}
+= ok
+get-root	transition
+= {"duration":300,"delay":0}
+set-root	transition	{"duration":["get","x"]}
+= InvalidArgument style root property "transition": duration must be a number
+get-root	transition
+= {"duration":300,"delay":0}
+transition	0	-
+= ok
+get-root	transition
+= {"duration":0}
+transition	-	0
+= ok
+get-root	transition
+= {"delay":0}
+transition	1500000	2000000
+= ok
+get-root	transition
+= {"duration":1.5,"delay":2}
+transition	999999	1
+= ok
+get-root	transition
+= {"duration":0.999999,"delay":1e-6}
+transition	300000000	1000001
+= ok
+get-root	transition
+= {"duration":300,"delay":1.000001}
+transition	9007199254740993	123456789012345678
+= ok
+get-root	transition
+= {"duration":9007199254.740992,"delay":123456789012.34567}
+transition	9223372036854775807	9223372036854000000
+= ok
+get-root	transition
+= {"duration":9223372036854.775,"delay":9223372036854}
+transition	-	-
+= ok
+get-root	transition
+= none
+set-root	a:b	{"y":1,"x":[2.50]}
+= ok
+get-root	a:b
+= {"x":[2.5],"y":1}
+set-root	a:b	null
+= ok
+get-root	a:b
+= none
+set-root	a:b	false
+= ok
+get-root	a:b
+= false
+set-root	a:b	3
+= ok
+get-root	a:b
+= 3
+set-root	org.x:y	{"y":1,"x":[2.50]}
+= ok
+get-root	org.x:y
+= {"x":[2.5],"y":1}
+set-root	org.x:y	null
+= ok
+get-root	org.x:y
+= none
+set-root	org.x:y	false
+= ok
+get-root	org.x:y
+= false
+set-root	org.x:y	3
+= ok
+get-root	org.x:y
+= 3
+source	v	{"type":"vector","url":"mbtiles://tiles"}
+= ok
+source	r	{"type":"raster","url":"mbtiles://tiles"}
+= ok
+source	q"\	{"type":"geojson","data":{"type":"FeatureCollection","features":[]}}
+= ok
+add	{"id":"background","type":"background"}
+= ok
+layer	background
+= {"id":"background","type":"background"}
+get	background	source
+= none
+get	background	source-layer
+= none
+get	background	filter
+= none
+get	background	minzoom
+= none
+get	background	maxzoom
+= none
+get	background	visibility
+= none
+get	background	nope
+= none
+get	background	x:y
+= none
+add	{"id":"fill","type":"fill","source":"v","source-layer":"sl"}
+= ok
+layer	fill
+= {"id":"fill","source":"v","source-layer":"sl","type":"fill"}
+get	fill	source
+= "v"
+get	fill	source-layer
+= "sl"
+get	fill	filter
+= none
+get	fill	minzoom
+= none
+get	fill	maxzoom
+= none
+get	fill	visibility
+= none
+get	fill	nope
+= none
+get	fill	x:y
+= none
+add	{"id":"line","type":"line","source":"v","source-layer":"sl"}
+= ok
+layer	line
+= {"id":"line","source":"v","source-layer":"sl","type":"line"}
+get	line	source
+= "v"
+get	line	source-layer
+= "sl"
+get	line	filter
+= none
+get	line	minzoom
+= none
+get	line	maxzoom
+= none
+get	line	visibility
+= none
+get	line	nope
+= none
+get	line	x:y
+= none
+add	{"id":"circle","type":"circle","source":"g"}
+= ok
+layer	circle
+= {"id":"circle","source":"g","type":"circle"}
+get	circle	source
+= "g"
+get	circle	source-layer
+= none
+get	circle	filter
+= none
+get	circle	minzoom
+= none
+get	circle	maxzoom
+= none
+get	circle	visibility
+= none
+get	circle	nope
+= none
+get	circle	x:y
+= none
+add	{"id":"symbol","type":"symbol","source":"v","source-layer":"sl"}
+= ok
+layer	symbol
+= {"id":"symbol","source":"v","source-layer":"sl","type":"symbol"}
+get	symbol	source
+= "v"
+get	symbol	source-layer
+= "sl"
+get	symbol	filter
+= none
+get	symbol	minzoom
+= none
+get	symbol	maxzoom
+= none
+get	symbol	visibility
+= none
+get	symbol	nope
+= none
+get	symbol	x:y
+= none
+add	{"id":"raster","type":"raster","source":"r"}
+= ok
+layer	raster
+= {"id":"raster","source":"r","type":"raster"}
+get	raster	source
+= "r"
+get	raster	source-layer
+= none
+get	raster	filter
+= none
+get	raster	minzoom
+= none
+get	raster	maxzoom
+= none
+get	raster	visibility
+= none
+get	raster	nope
+= none
+get	raster	x:y
+= none
+add	{"id":"hillshade","type":"hillshade","source":"dem"}
+= ok
+layer	hillshade
+= {"id":"hillshade","source":"dem","type":"hillshade"}
+get	hillshade	source
+= "dem"
+get	hillshade	source-layer
+= none
+get	hillshade	filter
+= none
+get	hillshade	minzoom
+= none
+get	hillshade	maxzoom
+= none
+get	hillshade	visibility
+= none
+get	hillshade	nope
+= none
+get	hillshade	x:y
+= none
+add	{"id":"color-relief","type":"color-relief","source":"dem"}
+= ok
+layer	color-relief
+= {"id":"color-relief","source":"dem","type":"color-relief"}
+get	color-relief	source
+= "dem"
+get	color-relief	source-layer
+= none
+get	color-relief	filter
+= none
+get	color-relief	minzoom
+= none
+get	color-relief	maxzoom
+= none
+get	color-relief	visibility
+= none
+get	color-relief	nope
+= none
+get	color-relief	x:y
+= none
+add	{"id":"fill-extrusion","type":"fill-extrusion","source":"v","source-layer":"sl"}
+= ok
+layer	fill-extrusion
+= {"id":"fill-extrusion","source":"v","source-layer":"sl","type":"fill-extrusion"}
+get	fill-extrusion	source
+= "v"
+get	fill-extrusion	source-layer
+= "sl"
+get	fill-extrusion	filter
+= none
+get	fill-extrusion	minzoom
+= none
+get	fill-extrusion	maxzoom
+= none
+get	fill-extrusion	visibility
+= none
+get	fill-extrusion	nope
+= none
+get	fill-extrusion	x:y
+= none
+add	{"id":"heatmap","type":"heatmap","source":"g"}
+= ok
+layer	heatmap
+= {"id":"heatmap","source":"g","type":"heatmap"}
+get	heatmap	source
+= "g"
+get	heatmap	source-layer
+= none
+get	heatmap	filter
+= none
+get	heatmap	minzoom
+= none
+get	heatmap	maxzoom
+= none
+get	heatmap	visibility
+= none
+get	heatmap	nope
+= none
+get	heatmap	x:y
+= none
+layers
+= background fill line circle symbol raster hillshade color-relief fill-extrusion heatmap
+add	{"id":"fill","type":"fill","source":"v"}
+= AlreadyExists layer "fill" already exists
+layers
+= background fill line circle symbol raster hillshade color-relief fill-extrusion heatmap
+add	{"id":"n","type":"fill"}
+= InvalidArgument style layer: Error parsing layer n of type: fill
+layers
+= background fill line circle symbol raster hillshade color-relief fill-extrusion heatmap
+add	{"id":"n","type":"fill","source":""}
+= NotFound layer "n" uses source "", which does not exist
+layers
+= background fill line circle symbol raster hillshade color-relief fill-extrusion heatmap
+add	{"id":"n","type":"fill","source":"absent"}
+= NotFound layer "n" uses source "absent", which does not exist
+layers
+= background fill line circle symbol raster hillshade color-relief fill-extrusion heatmap
+add	{"id":"n","type":"fill","source":"r"}
+= InvalidArgument source "r" does not support fill layer "n"
+layers
+= background fill line circle symbol raster hillshade color-relief fill-extrusion heatmap
+add	{"id":"n","type":"raster","source":"v"}
+= InvalidArgument source "v" does not support raster layer "n"
+layers
+= background fill line circle symbol raster hillshade color-relief fill-extrusion heatmap
+add	{"id":"n","type":"color-relief","source":"g"}
+= InvalidArgument source "g" does not support color-relief layer "n"
+layers
+= background fill line circle symbol raster hillshade color-relief fill-extrusion heatmap
+add	{"id":"n","type":"circle","source":"q\"\\"}
+= ok
+layers
+= background fill line circle symbol raster hillshade color-relief fill-extrusion heatmap n
+add	{"id":"n","type":"circle","source":"q\"\\"}
+= AlreadyExists layer "n" already exists
+layers
+= background fill line circle symbol raster hillshade color-relief fill-extrusion heatmap n
+add	{"id":"","type":"background"}
+= ok
+layers
+= background fill line circle symbol raster hillshade color-relief fill-extrusion heatmap n 
+add	{"type":"background"}
+= InvalidArgument style layer: layer must have an id
+layers
+= background fill line circle symbol raster hillshade color-relief fill-extrusion heatmap n 
+add	{"id":3,"type":"background"}
+= InvalidArgument style layer: layer id must be a string
+layers
+= background fill line circle symbol raster hillshade color-relief fill-extrusion heatmap n 
+add	{"id":"m"}
+= InvalidArgument style layer: layer must have a type
+layers
+= background fill line circle symbol raster hillshade color-relief fill-extrusion heatmap n 
+add	{"id":"m","type":3}
+= InvalidArgument style layer: layer type must be a string
+layers
+= background fill line circle symbol raster hillshade color-relief fill-extrusion heatmap n 
+add	{"id":"m","type":"background","source":"absent"}
+= ok
+layers
+= background fill line circle symbol raster hillshade color-relief fill-extrusion heatmap n  m
+add	{"id":"m2","type":"background","paint":3}
+= InvalidArgument style layer: layer 'm2': paint must be an object
+layers
+= background fill line circle symbol raster hillshade color-relief fill-extrusion heatmap n  m
+add	{"id":"m3","type":"background","paint":{"background-opacity":"x"}}
+= InvalidArgument style layer: value must be a number
+layers
+= background fill line circle symbol raster hillshade color-relief fill-extrusion heatmap n  m
+add	{"id":"m4","type":"background","minzoom":"x"}
+= InvalidArgument style layer: value must be a number
+layers
+= background fill line circle symbol raster hillshade color-relief fill-extrusion heatmap n  m
+add	{"id":"m5","type":"background","filter":["=="]}
+= InvalidArgument style layer: Expected two or three arguments.
+layers
+= background fill line circle symbol raster hillshade color-relief fill-extrusion heatmap n  m
+add	{"id":"m6","type":"background","layout":{"visibility":"maybe"}}
+= InvalidArgument style layer: value must be a valid enumeration value
+layers
+= background fill line circle symbol raster hillshade color-relief fill-extrusion heatmap n  m
+add	{"id":"m7","type":"background","x:y":[1],"minzoom":2,"maxzoom":9.5,"unknown":1,"metadata":{"a":1}}
+= ok
+layers
+= background fill line circle symbol raster hillshade color-relief fill-extrusion heatmap n  m m7
+add	{"id":"m8","id":"m9","type":"background"}
+= ok
+layers
+= background fill line circle symbol raster hillshade color-relief fill-extrusion heatmap n  m m7 m9
+add	[]
+= InvalidArgument style layer: layer must be an object
+layers
+= background fill line circle symbol raster hillshade color-relief fill-extrusion heatmap n  m m7 m9
+add	3
+= InvalidArgument style layer: layer must be an object
+layers
+= background fill line circle symbol raster hillshade color-relief fill-extrusion heatmap n  m m7 m9
+add	null
+= InvalidArgument style layer: layer must be an object
+layers
+= background fill line circle symbol raster hillshade color-relief fill-extrusion heatmap n  m m7 m9
+add	"x"
+= InvalidArgument style layer: layer must be an object
+layers
+= background fill line circle symbol raster hillshade color-relief fill-extrusion heatmap n  m m7 m9
+add	{"id":"t","type":"background"}	fill
+= ok
+add	{"id":"t","type":"background"}	absent
+= NotFound before_layer_id "absent" does not exist
+add	{	absent
+= NotFound before_layer_id "absent" does not exist
+add	{"id":"u","type":"background"}	u
+= NotFound before_layer_id "u" does not exist
+add	{"id":"fill","type":"fill","source":"absent"}	line
+= AlreadyExists layer "fill" already exists
+layers
+= background t fill line circle symbol raster hillshade color-relief fill-extrusion heatmap n  m m7 m9
+layer	n
+= {"id":"n","source":"q\"\\","type":"circle"}
+layer	m
+= {"id":"m","type":"background"}
+layer	m7
+= {"id":"m7","maxzoom":9.5,"minzoom":2.0,"type":"background","x:y":[1]}
+layer	m9
+= {"id":"m9","type":"background"}
+layer	t
+= {"id":"t","type":"background"}
+layer	
+= {"id":"","type":"background"}
+layer	q
+= none
+move	fill
+= ok
+layers
+= background t line circle symbol raster hillshade color-relief fill-extrusion heatmap n  m m7 m9 fill
+move	fill	fill
+= ok
+layers
+= background t line circle symbol raster hillshade color-relief fill-extrusion heatmap n  m m7 m9 fill
+move	fill	absent
+= NotFound before_layer_id "absent" does not exist
+layers
+= background t line circle symbol raster hillshade color-relief fill-extrusion heatmap n  m m7 m9 fill
+move	absent
+= NotFound layer "absent" does not exist
+layers
+= background t line circle symbol raster hillshade color-relief fill-extrusion heatmap n  m m7 m9 fill
+move	absent	fill
+= NotFound layer "absent" does not exist
+layers
+= background t line circle symbol raster hillshade color-relief fill-extrusion heatmap n  m m7 m9 fill
+move	absent	absent
+= NotFound layer "absent" does not exist
+layers
+= background t line circle symbol raster hillshade color-relief fill-extrusion heatmap n  m m7 m9 fill
+move	heatmap	background
+= ok
+layers
+= heatmap background t line circle symbol raster hillshade color-relief fill-extrusion n  m m7 m9 fill
+move	background	heatmap
+= ok
+layers
+= background heatmap t line circle symbol raster hillshade color-relief fill-extrusion n  m m7 m9 fill
+move	line	circle
+= ok
+layers
+= background heatmap t line circle symbol raster hillshade color-relief fill-extrusion n  m m7 m9 fill
+move	t
+= ok
+layers
+= background heatmap line circle symbol raster hillshade color-relief fill-extrusion n  m m7 m9 fill t
+move	t	t
+= ok
+layers
+= background heatmap line circle symbol raster hillshade color-relief fill-extrusion n  m m7 m9 fill t
+move		line
+= ok
+layers
+= background heatmap  line circle symbol raster hillshade color-relief fill-extrusion n m m7 m9 fill t
+move	line	
+= ok
+layers
+= background heatmap line  circle symbol raster hillshade color-relief fill-extrusion n m m7 m9 fill t
+set	fill	source	
+= InvalidArgument property "source" of layer "fill" is not valid JSON: EOF while parsing a value at line 1 column 0
+set	fill	source	{
+= InvalidArgument property "source" of layer "fill" is not valid JSON: EOF while parsing an object at line 1 column 1
+set	fill	source	null
+= InvalidArgument property "source" of layer "fill": value must be a string
+get	fill	source
+= "v"
+set	fill	source	true
+= InvalidArgument property "source" of layer "fill": value must be a string
+get	fill	source
+= "v"
+set	fill	source	0
+= InvalidArgument property "source" of layer "fill": value must be a string
+get	fill	source
+= "v"
+set	fill	source	1
+= InvalidArgument property "source" of layer "fill": value must be a string
+get	fill	source
+= "v"
+set	fill	source	-1
+= InvalidArgument property "source" of layer "fill": value must be a string
+get	fill	source
+= "v"
+set	fill	source	-0
+= InvalidArgument property "source" of layer "fill": value must be a string
+get	fill	source
+= "v"
+set	fill	source	-0.0
+= InvalidArgument property "source" of layer "fill": value must be a string
+get	fill	source
+= "v"
+set	fill	source	1.0
+= InvalidArgument property "source" of layer "fill": value must be a string
+get	fill	source
+= "v"
+set	fill	source	0.1
+= InvalidArgument property "source" of layer "fill": value must be a string
+get	fill	source
+= "v"
+set	fill	source	1e21
+= InvalidArgument property "source" of layer "fill": value must be a string
+get	fill	source
+= "v"
+set	fill	source	1e-7
+= InvalidArgument property "source" of layer "fill": value must be a string
+get	fill	source
+= "v"
+set	fill	source	123456789012
+= InvalidArgument property "source" of layer "fill": value must be a string
+get	fill	source
+= "v"
+set	fill	source	18446744073709551615
+= InvalidArgument property "source" of layer "fill": value must be a string
+get	fill	source
+= "v"
+set	fill	source	18446744073709551616
+= InvalidArgument property "source" of layer "fill": value must be a string
+get	fill	source
+= "v"
+set	fill	source	-9223372036854775808
+= InvalidArgument property "source" of layer "fill": value must be a string
+get	fill	source
+= "v"
+set	fill	source	-9223372036854775809
+= InvalidArgument property "source" of layer "fill": value must be a string
+get	fill	source
+= "v"
+set	fill	source	""
+= ok
+get	fill	source
+= none
+set	fill	source	"x"
+= ok
+get	fill	source
+= "x"
+set	fill	source	"\u0000\n\"\\\u007f\ud83d\ude00/"
+= ok
+get	fill	source
+= "\u0000\n\"\\😀/"
+set	fill	source	[]
+= InvalidArgument property "source" of layer "fill": value must be a string
+get	fill	source
+= "\u0000\n\"\\😀/"
+set	fill	source	{}
+= InvalidArgument property "source" of layer "fill": value must be a string
+get	fill	source
+= "\u0000\n\"\\😀/"
+set	fill	source	[1,[2,{"a":null}]]
+= InvalidArgument property "source" of layer "fill": value must be a string
+get	fill	source
+= "\u0000\n\"\\😀/"
+set	fill	source	{"b":1,"a":2,"b":3}
+= InvalidArgument property "source" of layer "fill": value must be a string
+get	fill	source
+= "\u0000\n\"\\😀/"
+set	fill	source	  {"b" : 1 } 
+= InvalidArgument property "source" of layer "fill": value must be a string
+get	fill	source
+= "\u0000\n\"\\😀/"
+set	fill	source	["get","x"]
+= InvalidArgument property "source" of layer "fill": value must be a string
+get	fill	source
+= "\u0000\n\"\\😀/"
+set	fill	source	"red"
+= ok
+get	fill	source
+= "red"
+set	fill	source	"none"
+= ok
+get	fill	source
+= "none"
+set	fill	source	"visible"
+= ok
+get	fill	source
+= "visible"
+set	fill	source	["literal",[1]]
+= InvalidArgument property "source" of layer "fill": value must be a string
+get	fill	source
+= "visible"
+set	fill	source	["==","a",1]
+= InvalidArgument property "source" of layer "fill": value must be a string
+get	fill	source
+= "visible"
+set	fill	source	{"duration":5}
+= InvalidArgument property "source" of layer "fill": value must be a string
+get	fill	source
+= "visible"
+set	fill	source	4.5
+= InvalidArgument property "source" of layer "fill": value must be a string
+get	fill	source
+= "visible"
+set	fill	source	-3
+= InvalidArgument property "source" of layer "fill": value must be a string
+get	fill	source
+= "visible"
+set	fill	source	30
+= InvalidArgument property "source" of layer "fill": value must be a string
+get	fill	source
+= "visible"
+set	fill	source	"r"
+= InvalidArgument Layer 'fill' is not compatible with source 'r'
+get	fill	source
+= "visible"
+set	fill	source	"dem"
+= InvalidArgument Layer 'fill' is not compatible with source 'dem'
+get	fill	source
+= "visible"
+set	fill	source	"v"
+= ok
+get	fill	source
+= "v"
+set	background	source	"v"
+= InvalidArgument background layer "background" does not take a source
+get	background	source
+= none
+set	fill	source	null
+= InvalidArgument property "source" of layer "fill": value must be a string
+get	fill	source
+= "v"
+set	fill	source-layer	
+= InvalidArgument property "source-layer" of layer "fill" is not valid JSON: EOF while parsing a value at line 1 column 0
+set	fill	source-layer	{
+= InvalidArgument property "source-layer" of layer "fill" is not valid JSON: EOF while parsing an object at line 1 column 1
+set	fill	source-layer	null
+= InvalidArgument property "source-layer" of layer "fill": value must be a string
+get	fill	source-layer
+= "sl"
+set	fill	source-layer	true
+= InvalidArgument property "source-layer" of layer "fill": value must be a string
+get	fill	source-layer
+= "sl"
+set	fill	source-layer	0
+= InvalidArgument property "source-layer" of layer "fill": value must be a string
+get	fill	source-layer
+= "sl"
+set	fill	source-layer	1
+= InvalidArgument property "source-layer" of layer "fill": value must be a string
+get	fill	source-layer
+= "sl"
+set	fill	source-layer	-1
+= InvalidArgument property "source-layer" of layer "fill": value must be a string
+get	fill	source-layer
+= "sl"
+set	fill	source-layer	-0
+= InvalidArgument property "source-layer" of layer "fill": value must be a string
+get	fill	source-layer
+= "sl"
+set	fill	source-layer	-0.0
+= InvalidArgument property "source-layer" of layer "fill": value must be a string
+get	fill	source-layer
+= "sl"
+set	fill	source-layer	1.0
+= InvalidArgument property "source-layer" of layer "fill": value must be a string
+get	fill	source-layer
+= "sl"
+set	fill	source-layer	0.1
+= InvalidArgument property "source-layer" of layer "fill": value must be a string
+get	fill	source-layer
+= "sl"
+set	fill	source-layer	1e21
+= InvalidArgument property "source-layer" of layer "fill": value must be a string
+get	fill	source-layer
+= "sl"
+set	fill	source-layer	1e-7
+= InvalidArgument property "source-layer" of layer "fill": value must be a string
+get	fill	source-layer
+= "sl"
+set	fill	source-layer	123456789012
+= InvalidArgument property "source-layer" of layer "fill": value must be a string
+get	fill	source-layer
+= "sl"
+set	fill	source-layer	18446744073709551615
+= InvalidArgument property "source-layer" of layer "fill": value must be a string
+get	fill	source-layer
+= "sl"
+set	fill	source-layer	18446744073709551616
+= InvalidArgument property "source-layer" of layer "fill": value must be a string
+get	fill	source-layer
+= "sl"
+set	fill	source-layer	-9223372036854775808
+= InvalidArgument property "source-layer" of layer "fill": value must be a string
+get	fill	source-layer
+= "sl"
+set	fill	source-layer	-9223372036854775809
+= InvalidArgument property "source-layer" of layer "fill": value must be a string
+get	fill	source-layer
+= "sl"
+set	fill	source-layer	""
+= ok
+get	fill	source-layer
+= none
+set	fill	source-layer	"x"
+= ok
+get	fill	source-layer
+= "x"
+set	fill	source-layer	"\u0000\n\"\\\u007f\ud83d\ude00/"
+= ok
+get	fill	source-layer
+= "\u0000\n\"\\😀/"
+set	fill	source-layer	[]
+= InvalidArgument property "source-layer" of layer "fill": value must be a string
+get	fill	source-layer
+= "\u0000\n\"\\😀/"
+set	fill	source-layer	{}
+= InvalidArgument property "source-layer" of layer "fill": value must be a string
+get	fill	source-layer
+= "\u0000\n\"\\😀/"
+set	fill	source-layer	[1,[2,{"a":null}]]
+= InvalidArgument property "source-layer" of layer "fill": value must be a string
+get	fill	source-layer
+= "\u0000\n\"\\😀/"
+set	fill	source-layer	{"b":1,"a":2,"b":3}
+= InvalidArgument property "source-layer" of layer "fill": value must be a string
+get	fill	source-layer
+= "\u0000\n\"\\😀/"
+set	fill	source-layer	  {"b" : 1 } 
+= InvalidArgument property "source-layer" of layer "fill": value must be a string
+get	fill	source-layer
+= "\u0000\n\"\\😀/"
+set	fill	source-layer	["get","x"]
+= InvalidArgument property "source-layer" of layer "fill": value must be a string
+get	fill	source-layer
+= "\u0000\n\"\\😀/"
+set	fill	source-layer	"red"
+= ok
+get	fill	source-layer
+= "red"
+set	fill	source-layer	"none"
+= ok
+get	fill	source-layer
+= "none"
+set	fill	source-layer	"visible"
+= ok
+get	fill	source-layer
+= "visible"
+set	fill	source-layer	["literal",[1]]
+= InvalidArgument property "source-layer" of layer "fill": value must be a string
+get	fill	source-layer
+= "visible"
+set	fill	source-layer	["==","a",1]
+= InvalidArgument property "source-layer" of layer "fill": value must be a string
+get	fill	source-layer
+= "visible"
+set	fill	source-layer	{"duration":5}
+= InvalidArgument property "source-layer" of layer "fill": value must be a string
+get	fill	source-layer
+= "visible"
+set	fill	source-layer	4.5
+= InvalidArgument property "source-layer" of layer "fill": value must be a string
+get	fill	source-layer
+= "visible"
+set	fill	source-layer	-3
+= InvalidArgument property "source-layer" of layer "fill": value must be a string
+get	fill	source-layer
+= "visible"
+set	fill	source-layer	30
+= InvalidArgument property "source-layer" of layer "fill": value must be a string
+get	fill	source-layer
+= "visible"
+set	fill	source-layer	"r"
+= ok
+get	fill	source-layer
+= "r"
+set	fill	source-layer	"dem"
+= ok
+get	fill	source-layer
+= "dem"
+set	fill	source-layer	"v"
+= ok
+get	fill	source-layer
+= "v"
+set	background	source-layer	"v"
+= InvalidArgument background layer "background" does not take a source-layer
+get	background	source-layer
+= none
+set	fill	source-layer	null
+= InvalidArgument property "source-layer" of layer "fill": value must be a string
+get	fill	source-layer
+= "v"
+set	fill	filter	
+= InvalidArgument property "filter" of layer "fill" is not valid JSON: EOF while parsing a value at line 1 column 0
+set	fill	filter	{
+= InvalidArgument property "filter" of layer "fill" is not valid JSON: EOF while parsing an object at line 1 column 1
+set	fill	filter	null
+= ok
+get	fill	filter
+= none
+set	fill	filter	true
+= ok
+get	fill	filter
+= true
+set	fill	filter	0
+= InvalidArgument property "filter" of layer "fill": filter value must be a non empty array
+get	fill	filter
+= true
+set	fill	filter	1
+= InvalidArgument property "filter" of layer "fill": filter value must be a non empty array
+get	fill	filter
+= true
+set	fill	filter	-1
+= InvalidArgument property "filter" of layer "fill": filter value must be a non empty array
+get	fill	filter
+= true
+set	fill	filter	-0
+= InvalidArgument property "filter" of layer "fill": filter value must be a non empty array
+get	fill	filter
+= true
+set	fill	filter	-0.0
+= InvalidArgument property "filter" of layer "fill": filter value must be a non empty array
+get	fill	filter
+= true
+set	fill	filter	1.0
+= InvalidArgument property "filter" of layer "fill": filter value must be a non empty array
+get	fill	filter
+= true
+set	fill	filter	0.1
+= InvalidArgument property "filter" of layer "fill": filter value must be a non empty array
+get	fill	filter
+= true
+set	fill	filter	1e21
+= InvalidArgument property "filter" of layer "fill": filter value must be a non empty array
+get	fill	filter
+= true
+set	fill	filter	1e-7
+= InvalidArgument property "filter" of layer "fill": filter value must be a non empty array
+get	fill	filter
+= true
+set	fill	filter	123456789012
+= InvalidArgument property "filter" of layer "fill": filter value must be a non empty array
+get	fill	filter
+= true
+set	fill	filter	18446744073709551615
+= InvalidArgument property "filter" of layer "fill": filter value must be a non empty array
+get	fill	filter
+= true
+set	fill	filter	18446744073709551616
+= InvalidArgument property "filter" of layer "fill": filter value must be a non empty array
+get	fill	filter
+= true
+set	fill	filter	-9223372036854775808
+= InvalidArgument property "filter" of layer "fill": filter value must be a non empty array
+get	fill	filter
+= true
+set	fill	filter	-9223372036854775809
+= InvalidArgument property "filter" of layer "fill": filter value must be a non empty array
+get	fill	filter
+= true
+set	fill	filter	""
+= InvalidArgument property "filter" of layer "fill": filter value must be a non empty array
+get	fill	filter
+= true
+set	fill	filter	"x"
+= InvalidArgument property "filter" of layer "fill": filter value must be a non empty array
+get	fill	filter
+= true
+set	fill	filter	"\u0000\n\"\\\u007f\ud83d\ude00/"
+= InvalidArgument property "filter" of layer "fill": filter value must be a non empty array
+get	fill	filter
+= true
+set	fill	filter	[]
+= InvalidArgument property "filter" of layer "fill": filter value must be a non empty array
+get	fill	filter
+= true
+set	fill	filter	{}
+= InvalidArgument property "filter" of layer "fill": filter value must be a non empty array
+get	fill	filter
+= true
+set	fill	filter	[1,[2,{"a":null}]]
+= InvalidArgument property "filter" of layer "fill": [0]: Expression name must be a string, but found number instead. If you wanted a literal array, use ["literal", [...]].
+get	fill	filter
+= true
+set	fill	filter	{"b":1,"a":2,"b":3}
+= InvalidArgument property "filter" of layer "fill": filter value must be a non empty array
+get	fill	filter
+= true
+set	fill	filter	  {"b" : 1 } 
+= InvalidArgument property "filter" of layer "fill": filter value must be a non empty array
+get	fill	filter
+= true
+set	fill	filter	["get","x"]
+= ok
+get	fill	filter
+= ["boolean",["get","x"]]
+set	fill	filter	"red"
+= InvalidArgument property "filter" of layer "fill": filter value must be a non empty array
+get	fill	filter
+= ["boolean",["get","x"]]
+set	fill	filter	"none"
+= InvalidArgument property "filter" of layer "fill": filter value must be a non empty array
+get	fill	filter
+= ["boolean",["get","x"]]
+set	fill	filter	"visible"
+= InvalidArgument property "filter" of layer "fill": filter value must be a non empty array
+get	fill	filter
+= ["boolean",["get","x"]]
+set	fill	filter	["literal",[1]]
+= InvalidArgument property "filter" of layer "fill": Expected boolean but found array<number, 1> instead.
+get	fill	filter
+= ["boolean",["get","x"]]
+set	fill	filter	["==","a",1]
+= ok
+get	fill	filter
+= ["==","a",1]
+set	fill	filter	{"duration":5}
+= InvalidArgument property "filter" of layer "fill": filter value must be a non empty array
+get	fill	filter
+= ["==","a",1]
+set	fill	filter	4.5
+= InvalidArgument property "filter" of layer "fill": filter value must be a non empty array
+get	fill	filter
+= ["==","a",1]
+set	fill	filter	-3
+= InvalidArgument property "filter" of layer "fill": filter value must be a non empty array
+get	fill	filter
+= ["==","a",1]
+set	fill	filter	30
+= InvalidArgument property "filter" of layer "fill": filter value must be a non empty array
+get	fill	filter
+= ["==","a",1]
+set	fill	filter	"r"
+= InvalidArgument property "filter" of layer "fill": filter value must be a non empty array
+get	fill	filter
+= ["==","a",1]
+set	fill	filter	"dem"
+= InvalidArgument property "filter" of layer "fill": filter value must be a non empty array
+get	fill	filter
+= ["==","a",1]
+set	fill	filter	"v"
+= InvalidArgument property "filter" of layer "fill": filter value must be a non empty array
+get	fill	filter
+= ["==","a",1]
+set	background	filter	"v"
+= InvalidArgument property "filter" of layer "background": filter value must be a non empty array
+get	background	filter
+= none
+set	fill	filter	null
+= ok
+get	fill	filter
+= none
+set	fill	minzoom	
+= InvalidArgument property "minzoom" of layer "fill" is not valid JSON: EOF while parsing a value at line 1 column 0
+set	fill	minzoom	{
+= InvalidArgument property "minzoom" of layer "fill" is not valid JSON: EOF while parsing an object at line 1 column 1
+set	fill	minzoom	null
+= ok
+get	fill	minzoom
+= none
+set	fill	minzoom	true
+= InvalidArgument property "minzoom" of layer "fill": value must be a number
+get	fill	minzoom
+= none
+set	fill	minzoom	0
+= ok
+get	fill	minzoom
+= 0.0
+set	fill	minzoom	1
+= ok
+get	fill	minzoom
+= 1.0
+set	fill	minzoom	-1
+= ok
+get	fill	minzoom
+= -1.0
+set	fill	minzoom	-0
+= ok
+get	fill	minzoom
+= -0.0
+set	fill	minzoom	-0.0
+= ok
+get	fill	minzoom
+= -0.0
+set	fill	minzoom	1.0
+= ok
+get	fill	minzoom
+= 1.0
+set	fill	minzoom	0.1
+= ok
+get	fill	minzoom
+= 0.1
+set	fill	minzoom	1e21
+= ok
+get	fill	minzoom
+= 1e+21
+set	fill	minzoom	1e-7
+= ok
+get	fill	minzoom
+= 1e-7
+set	fill	minzoom	123456789012
+= ok
+get	fill	minzoom
+= 123456789012.0
+set	fill	minzoom	18446744073709551615
+= ok
+get	fill	minzoom
+= 1.8446744073709552e+19
+set	fill	minzoom	18446744073709551616
+= ok
+get	fill	minzoom
+= 1.8446744073709552e+19
+set	fill	minzoom	-9223372036854775808
+= ok
+get	fill	minzoom
+= -9.223372036854776e+18
+set	fill	minzoom	-9223372036854775809
+= ok
+get	fill	minzoom
+= -9.223372036854776e+18
+set	fill	minzoom	""
+= InvalidArgument property "minzoom" of layer "fill": value must be a number
+get	fill	minzoom
+= -9.223372036854776e+18
+set	fill	minzoom	"x"
+= InvalidArgument property "minzoom" of layer "fill": value must be a number
+get	fill	minzoom
+= -9.223372036854776e+18
+set	fill	minzoom	"\u0000\n\"\\\u007f\ud83d\ude00/"
+= InvalidArgument property "minzoom" of layer "fill": value must be a number
+get	fill	minzoom
+= -9.223372036854776e+18
+set	fill	minzoom	[]
+= InvalidArgument property "minzoom" of layer "fill": value must be a number
+get	fill	minzoom
+= -9.223372036854776e+18
+set	fill	minzoom	{}
+= InvalidArgument property "minzoom" of layer "fill": value must be a number
+get	fill	minzoom
+= -9.223372036854776e+18
+set	fill	minzoom	[1,[2,{"a":null}]]
+= InvalidArgument property "minzoom" of layer "fill": value must be a number
+get	fill	minzoom
+= -9.223372036854776e+18
+set	fill	minzoom	{"b":1,"a":2,"b":3}
+= InvalidArgument property "minzoom" of layer "fill": value must be a number
+get	fill	minzoom
+= -9.223372036854776e+18
+set	fill	minzoom	  {"b" : 1 } 
+= InvalidArgument property "minzoom" of layer "fill": value must be a number
+get	fill	minzoom
+= -9.223372036854776e+18
+set	fill	minzoom	["get","x"]
+= InvalidArgument property "minzoom" of layer "fill": value must be a number
+get	fill	minzoom
+= -9.223372036854776e+18
+set	fill	minzoom	"red"
+= InvalidArgument property "minzoom" of layer "fill": value must be a number
+get	fill	minzoom
+= -9.223372036854776e+18
+set	fill	minzoom	"none"
+= InvalidArgument property "minzoom" of layer "fill": value must be a number
+get	fill	minzoom
+= -9.223372036854776e+18
+set	fill	minzoom	"visible"
+= InvalidArgument property "minzoom" of layer "fill": value must be a number
+get	fill	minzoom
+= -9.223372036854776e+18
+set	fill	minzoom	["literal",[1]]
+= InvalidArgument property "minzoom" of layer "fill": value must be a number
+get	fill	minzoom
+= -9.223372036854776e+18
+set	fill	minzoom	["==","a",1]
+= InvalidArgument property "minzoom" of layer "fill": value must be a number
+get	fill	minzoom
+= -9.223372036854776e+18
+set	fill	minzoom	{"duration":5}
+= InvalidArgument property "minzoom" of layer "fill": value must be a number
+get	fill	minzoom
+= -9.223372036854776e+18
+set	fill	minzoom	4.5
+= ok
+get	fill	minzoom
+= 4.5
+set	fill	minzoom	-3
+= ok
+get	fill	minzoom
+= -3.0
+set	fill	minzoom	30
+= ok
+get	fill	minzoom
+= 30.0
+set	fill	minzoom	"r"
+= InvalidArgument property "minzoom" of layer "fill": value must be a number
+get	fill	minzoom
+= 30.0
+set	fill	minzoom	"dem"
+= InvalidArgument property "minzoom" of layer "fill": value must be a number
+get	fill	minzoom
+= 30.0
+set	fill	minzoom	"v"
+= InvalidArgument property "minzoom" of layer "fill": value must be a number
+get	fill	minzoom
+= 30.0
+set	background	minzoom	"v"
+= InvalidArgument property "minzoom" of layer "background": value must be a number
+get	background	minzoom
+= none
+set	fill	minzoom	null
+= ok
+get	fill	minzoom
+= none
+set	fill	maxzoom	
+= InvalidArgument property "maxzoom" of layer "fill" is not valid JSON: EOF while parsing a value at line 1 column 0
+set	fill	maxzoom	{
+= InvalidArgument property "maxzoom" of layer "fill" is not valid JSON: EOF while parsing an object at line 1 column 1
+set	fill	maxzoom	null
+= ok
+get	fill	maxzoom
+= none
+set	fill	maxzoom	true
+= InvalidArgument property "maxzoom" of layer "fill": value must be a number
+get	fill	maxzoom
+= none
+set	fill	maxzoom	0
+= ok
+get	fill	maxzoom
+= 0.0
+set	fill	maxzoom	1
+= ok
+get	fill	maxzoom
+= 1.0
+set	fill	maxzoom	-1
+= ok
+get	fill	maxzoom
+= -1.0
+set	fill	maxzoom	-0
+= ok
+get	fill	maxzoom
+= -0.0
+set	fill	maxzoom	-0.0
+= ok
+get	fill	maxzoom
+= -0.0
+set	fill	maxzoom	1.0
+= ok
+get	fill	maxzoom
+= 1.0
+set	fill	maxzoom	0.1
+= ok
+get	fill	maxzoom
+= 0.1
+set	fill	maxzoom	1e21
+= ok
+get	fill	maxzoom
+= 1e+21
+set	fill	maxzoom	1e-7
+= ok
+get	fill	maxzoom
+= 1e-7
+set	fill	maxzoom	123456789012
+= ok
+get	fill	maxzoom
+= 123456789012.0
+set	fill	maxzoom	18446744073709551615
+= ok
+get	fill	maxzoom
+= 1.8446744073709552e+19
+set	fill	maxzoom	18446744073709551616
+= ok
+get	fill	maxzoom
+= 1.8446744073709552e+19
+set	fill	maxzoom	-9223372036854775808
+= ok
+get	fill	maxzoom
+= -9.223372036854776e+18
+set	fill	maxzoom	-9223372036854775809
+= ok
+get	fill	maxzoom
+= -9.223372036854776e+18
+set	fill	maxzoom	""
+= InvalidArgument property "maxzoom" of layer "fill": value must be a number
+get	fill	maxzoom
+= -9.223372036854776e+18
+set	fill	maxzoom	"x"
+= InvalidArgument property "maxzoom" of layer "fill": value must be a number
+get	fill	maxzoom
+= -9.223372036854776e+18
+set	fill	maxzoom	"\u0000\n\"\\\u007f\ud83d\ude00/"
+= InvalidArgument property "maxzoom" of layer "fill": value must be a number
+get	fill	maxzoom
+= -9.223372036854776e+18
+set	fill	maxzoom	[]
+= InvalidArgument property "maxzoom" of layer "fill": value must be a number
+get	fill	maxzoom
+= -9.223372036854776e+18
+set	fill	maxzoom	{}
+= InvalidArgument property "maxzoom" of layer "fill": value must be a number
+get	fill	maxzoom
+= -9.223372036854776e+18
+set	fill	maxzoom	[1,[2,{"a":null}]]
+= InvalidArgument property "maxzoom" of layer "fill": value must be a number
+get	fill	maxzoom
+= -9.223372036854776e+18
+set	fill	maxzoom	{"b":1,"a":2,"b":3}
+= InvalidArgument property "maxzoom" of layer "fill": value must be a number
+get	fill	maxzoom
+= -9.223372036854776e+18
+set	fill	maxzoom	  {"b" : 1 } 
+= InvalidArgument property "maxzoom" of layer "fill": value must be a number
+get	fill	maxzoom
+= -9.223372036854776e+18
+set	fill	maxzoom	["get","x"]
+= InvalidArgument property "maxzoom" of layer "fill": value must be a number
+get	fill	maxzoom
+= -9.223372036854776e+18
+set	fill	maxzoom	"red"
+= InvalidArgument property "maxzoom" of layer "fill": value must be a number
+get	fill	maxzoom
+= -9.223372036854776e+18
+set	fill	maxzoom	"none"
+= InvalidArgument property "maxzoom" of layer "fill": value must be a number
+get	fill	maxzoom
+= -9.223372036854776e+18
+set	fill	maxzoom	"visible"
+= InvalidArgument property "maxzoom" of layer "fill": value must be a number
+get	fill	maxzoom
+= -9.223372036854776e+18
+set	fill	maxzoom	["literal",[1]]
+= InvalidArgument property "maxzoom" of layer "fill": value must be a number
+get	fill	maxzoom
+= -9.223372036854776e+18
+set	fill	maxzoom	["==","a",1]
+= InvalidArgument property "maxzoom" of layer "fill": value must be a number
+get	fill	maxzoom
+= -9.223372036854776e+18
+set	fill	maxzoom	{"duration":5}
+= InvalidArgument property "maxzoom" of layer "fill": value must be a number
+get	fill	maxzoom
+= -9.223372036854776e+18
+set	fill	maxzoom	4.5
+= ok
+get	fill	maxzoom
+= 4.5
+set	fill	maxzoom	-3
+= ok
+get	fill	maxzoom
+= -3.0
+set	fill	maxzoom	30
+= ok
+get	fill	maxzoom
+= 30.0
+set	fill	maxzoom	"r"
+= InvalidArgument property "maxzoom" of layer "fill": value must be a number
+get	fill	maxzoom
+= 30.0
+set	fill	maxzoom	"dem"
+= InvalidArgument property "maxzoom" of layer "fill": value must be a number
+get	fill	maxzoom
+= 30.0
+set	fill	maxzoom	"v"
+= InvalidArgument property "maxzoom" of layer "fill": value must be a number
+get	fill	maxzoom
+= 30.0
+set	background	maxzoom	"v"
+= InvalidArgument property "maxzoom" of layer "background": value must be a number
+get	background	maxzoom
+= none
+set	fill	maxzoom	null
+= ok
+get	fill	maxzoom
+= none
+set	fill	visibility	
+= InvalidArgument property "visibility" of layer "fill" is not valid JSON: EOF while parsing a value at line 1 column 0
+set	fill	visibility	{
+= InvalidArgument property "visibility" of layer "fill" is not valid JSON: EOF while parsing an object at line 1 column 1
+set	fill	visibility	null
+= ok
+get	fill	visibility
+= none
+set	fill	visibility	true
+= InvalidArgument property "visibility" of layer "fill": value must be a string
+get	fill	visibility
+= none
+set	fill	visibility	0
+= InvalidArgument property "visibility" of layer "fill": value must be a string
+get	fill	visibility
+= none
+set	fill	visibility	1
+= InvalidArgument property "visibility" of layer "fill": value must be a string
+get	fill	visibility
+= none
+set	fill	visibility	-1
+= InvalidArgument property "visibility" of layer "fill": value must be a string
+get	fill	visibility
+= none
+set	fill	visibility	-0
+= InvalidArgument property "visibility" of layer "fill": value must be a string
+get	fill	visibility
+= none
+set	fill	visibility	-0.0
+= InvalidArgument property "visibility" of layer "fill": value must be a string
+get	fill	visibility
+= none
+set	fill	visibility	1.0
+= InvalidArgument property "visibility" of layer "fill": value must be a string
+get	fill	visibility
+= none
+set	fill	visibility	0.1
+= InvalidArgument property "visibility" of layer "fill": value must be a string
+get	fill	visibility
+= none
+set	fill	visibility	1e21
+= InvalidArgument property "visibility" of layer "fill": value must be a string
+get	fill	visibility
+= none
+set	fill	visibility	1e-7
+= InvalidArgument property "visibility" of layer "fill": value must be a string
+get	fill	visibility
+= none
+set	fill	visibility	123456789012
+= InvalidArgument property "visibility" of layer "fill": value must be a string
+get	fill	visibility
+= none
+set	fill	visibility	18446744073709551615
+= InvalidArgument property "visibility" of layer "fill": value must be a string
+get	fill	visibility
+= none
+set	fill	visibility	18446744073709551616
+= InvalidArgument property "visibility" of layer "fill": value must be a string
+get	fill	visibility
+= none
+set	fill	visibility	-9223372036854775808
+= InvalidArgument property "visibility" of layer "fill": value must be a string
+get	fill	visibility
+= none
+set	fill	visibility	-9223372036854775809
+= InvalidArgument property "visibility" of layer "fill": value must be a string
+get	fill	visibility
+= none
+set	fill	visibility	""
+= InvalidArgument property "visibility" of layer "fill": value must be a valid enumeration value
+get	fill	visibility
+= none
+set	fill	visibility	"x"
+= InvalidArgument property "visibility" of layer "fill": value must be a valid enumeration value
+get	fill	visibility
+= none
+set	fill	visibility	"\u0000\n\"\\\u007f\ud83d\ude00/"
+= InvalidArgument property "visibility" of layer "fill": value must be a valid enumeration value
+get	fill	visibility
+= none
+set	fill	visibility	[]
+= InvalidArgument property "visibility" of layer "fill": Expected an array with at least one element. If you wanted a literal array, use ["literal", []].
+get	fill	visibility
+= none
+set	fill	visibility	{}
+= InvalidArgument property "visibility" of layer "fill": value must be a string
+get	fill	visibility
+= none
+set	fill	visibility	[1,[2,{"a":null}]]
+= InvalidArgument property "visibility" of layer "fill": [0]: Expression name must be a string, but found number instead. If you wanted a literal array, use ["literal", [...]].
+get	fill	visibility
+= none
+set	fill	visibility	{"b":1,"a":2,"b":3}
+= InvalidArgument property "visibility" of layer "fill": value must be a string
+get	fill	visibility
+= none
+set	fill	visibility	  {"b" : 1 } 
+= InvalidArgument property "visibility" of layer "fill": value must be a string
+get	fill	visibility
+= none
+set	fill	visibility	["get","x"]
+= InvalidArgument property "visibility" of layer "fill": visibility expressions may only use the "global-state" expression
+get	fill	visibility
+= none
+set	fill	visibility	"red"
+= InvalidArgument property "visibility" of layer "fill": value must be a valid enumeration value
+get	fill	visibility
+= none
+set	fill	visibility	"none"
+= ok
+get	fill	visibility
+= "none"
+set	fill	visibility	"visible"
+= ok
+get	fill	visibility
+= none
+set	fill	visibility	["literal",[1]]
+= InvalidArgument property "visibility" of layer "fill": Expected string but found array<number, 1> instead.
+get	fill	visibility
+= none
+set	fill	visibility	["==","a",1]
+= InvalidArgument property "visibility" of layer "fill": Cannot compare types 'string' and 'number'.
+get	fill	visibility
+= none
+set	fill	visibility	{"duration":5}
+= InvalidArgument property "visibility" of layer "fill": value must be a string
+get	fill	visibility
+= none
+set	fill	visibility	4.5
+= InvalidArgument property "visibility" of layer "fill": value must be a string
+get	fill	visibility
+= none
+set	fill	visibility	-3
+= InvalidArgument property "visibility" of layer "fill": value must be a string
+get	fill	visibility
+= none
+set	fill	visibility	30
+= InvalidArgument property "visibility" of layer "fill": value must be a string
+get	fill	visibility
+= none
+set	fill	visibility	"r"
+= InvalidArgument property "visibility" of layer "fill": value must be a valid enumeration value
+get	fill	visibility
+= none
+set	fill	visibility	"dem"
+= InvalidArgument property "visibility" of layer "fill": value must be a valid enumeration value
+get	fill	visibility
+= none
+set	fill	visibility	"v"
+= InvalidArgument property "visibility" of layer "fill": value must be a valid enumeration value
+get	fill	visibility
+= none
+set	background	visibility	"v"
+= InvalidArgument property "visibility" of layer "background": value must be a valid enumeration value
+get	background	visibility
+= none
+set	fill	visibility	null
+= ok
+get	fill	visibility
+= none
+set	fill	fill-color	
+= InvalidArgument property "fill-color" of layer "fill" is not valid JSON: EOF while parsing a value at line 1 column 0
+set	fill	fill-color	{
+= InvalidArgument property "fill-color" of layer "fill" is not valid JSON: EOF while parsing an object at line 1 column 1
+set	fill	fill-color	null
+= ok
+get	fill	fill-color
+= none
+set	fill	fill-color	true
+= InvalidArgument property "fill-color" of layer "fill": value must be a string
+get	fill	fill-color
+= none
+set	fill	fill-color	0
+= InvalidArgument property "fill-color" of layer "fill": value must be a string
+get	fill	fill-color
+= none
+set	fill	fill-color	1
+= InvalidArgument property "fill-color" of layer "fill": value must be a string
+get	fill	fill-color
+= none
+set	fill	fill-color	-1
+= InvalidArgument property "fill-color" of layer "fill": value must be a string
+get	fill	fill-color
+= none
+set	fill	fill-color	-0
+= InvalidArgument property "fill-color" of layer "fill": value must be a string
+get	fill	fill-color
+= none
+set	fill	fill-color	-0.0
+= InvalidArgument property "fill-color" of layer "fill": value must be a string
+get	fill	fill-color
+= none
+set	fill	fill-color	1.0
+= InvalidArgument property "fill-color" of layer "fill": value must be a string
+get	fill	fill-color
+= none
+set	fill	fill-color	0.1
+= InvalidArgument property "fill-color" of layer "fill": value must be a string
+get	fill	fill-color
+= none
+set	fill	fill-color	1e21
+= InvalidArgument property "fill-color" of layer "fill": value must be a string
+get	fill	fill-color
+= none
+set	fill	fill-color	1e-7
+= InvalidArgument property "fill-color" of layer "fill": value must be a string
+get	fill	fill-color
+= none
+set	fill	fill-color	123456789012
+= InvalidArgument property "fill-color" of layer "fill": value must be a string
+get	fill	fill-color
+= none
+set	fill	fill-color	18446744073709551615
+= InvalidArgument property "fill-color" of layer "fill": value must be a string
+get	fill	fill-color
+= none
+set	fill	fill-color	18446744073709551616
+= InvalidArgument property "fill-color" of layer "fill": value must be a string
+get	fill	fill-color
+= none
+set	fill	fill-color	-9223372036854775808
+= InvalidArgument property "fill-color" of layer "fill": value must be a string
+get	fill	fill-color
+= none
+set	fill	fill-color	-9223372036854775809
+= InvalidArgument property "fill-color" of layer "fill": value must be a string
+get	fill	fill-color
+= none
+set	fill	fill-color	""
+= InvalidArgument property "fill-color" of layer "fill": value must be a valid color
+get	fill	fill-color
+= none
+set	fill	fill-color	"x"
+= InvalidArgument property "fill-color" of layer "fill": value must be a valid color
+get	fill	fill-color
+= none
+set	fill	fill-color	"\u0000\n\"\\\u007f\ud83d\ude00/"
+= InvalidArgument property "fill-color" of layer "fill": value must be a valid color
+get	fill	fill-color
+= none
+set	fill	fill-color	[]
+= InvalidArgument property "fill-color" of layer "fill": value must be a string
+get	fill	fill-color
+= none
+set	fill	fill-color	{}
+= InvalidArgument property "fill-color" of layer "fill": function value must specify stops
+get	fill	fill-color
+= none
+set	fill	fill-color	[1,[2,{"a":null}]]
+= InvalidArgument property "fill-color" of layer "fill": value must be a string
+get	fill	fill-color
+= none
+set	fill	fill-color	{"b":1,"a":2,"b":3}
+= InvalidArgument property "fill-color" of layer "fill": function value must specify stops
+get	fill	fill-color
+= none
+set	fill	fill-color	  {"b" : 1 } 
+= InvalidArgument property "fill-color" of layer "fill": function value must specify stops
+get	fill	fill-color
+= none
+set	fill	fill-color	["get","x"]
+= ok
+get	fill	fill-color
+= ["to-color",["get","x"]]
+set	fill	fill-color	"red"
+= ok
+get	fill	fill-color
+= "rgba(255,0,0,1)"
+set	fill	fill-color	"none"
+= InvalidArgument property "fill-color" of layer "fill": value must be a valid color
+get	fill	fill-color
+= "rgba(255,0,0,1)"
+set	fill	fill-color	"visible"
+= InvalidArgument property "fill-color" of layer "fill": value must be a valid color
+get	fill	fill-color
+= "rgba(255,0,0,1)"
+set	fill	fill-color	["literal",[1]]
+= InvalidArgument property "fill-color" of layer "fill": Expected color but found array<number, 1> instead.
+get	fill	fill-color
+= "rgba(255,0,0,1)"
+set	fill	fill-color	["==","a",1]
+= InvalidArgument property "fill-color" of layer "fill": Cannot compare types 'string' and 'number'.
+get	fill	fill-color
+= "rgba(255,0,0,1)"
+set	fill	fill-color	{"duration":5}
+= InvalidArgument property "fill-color" of layer "fill": function value must specify stops
+get	fill	fill-color
+= "rgba(255,0,0,1)"
+set	fill	fill-color	4.5
+= InvalidArgument property "fill-color" of layer "fill": value must be a string
+get	fill	fill-color
+= "rgba(255,0,0,1)"
+set	fill	fill-color	-3
+= InvalidArgument property "fill-color" of layer "fill": value must be a string
+get	fill	fill-color
+= "rgba(255,0,0,1)"
+set	fill	fill-color	30
+= InvalidArgument property "fill-color" of layer "fill": value must be a string
+get	fill	fill-color
+= "rgba(255,0,0,1)"
+set	fill	fill-color	"r"
+= InvalidArgument property "fill-color" of layer "fill": value must be a valid color
+get	fill	fill-color
+= "rgba(255,0,0,1)"
+set	fill	fill-color	"dem"
+= InvalidArgument property "fill-color" of layer "fill": value must be a valid color
+get	fill	fill-color
+= "rgba(255,0,0,1)"
+set	fill	fill-color	"v"
+= InvalidArgument property "fill-color" of layer "fill": value must be a valid color
+get	fill	fill-color
+= "rgba(255,0,0,1)"
+set	background	fill-color	"v"
+= InvalidArgument property "fill-color" of layer "background": layer 'background' doesn't support property 'fill-color'
+get	background	fill-color
+= none
+set	fill	fill-color	null
+= ok
+get	fill	fill-color
+= none
+set	fill	fill-color-transition	
+= InvalidArgument property "fill-color-transition" of layer "fill" is not valid JSON: EOF while parsing a value at line 1 column 0
+set	fill	fill-color-transition	{
+= InvalidArgument property "fill-color-transition" of layer "fill" is not valid JSON: EOF while parsing an object at line 1 column 1
+set	fill	fill-color-transition	null
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= none
+set	fill	fill-color-transition	true
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= none
+set	fill	fill-color-transition	0
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= none
+set	fill	fill-color-transition	1
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= none
+set	fill	fill-color-transition	-1
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= none
+set	fill	fill-color-transition	-0
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= none
+set	fill	fill-color-transition	-0.0
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= none
+set	fill	fill-color-transition	1.0
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= none
+set	fill	fill-color-transition	0.1
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= none
+set	fill	fill-color-transition	1e21
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= none
+set	fill	fill-color-transition	1e-7
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= none
+set	fill	fill-color-transition	123456789012
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= none
+set	fill	fill-color-transition	18446744073709551615
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= none
+set	fill	fill-color-transition	18446744073709551616
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= none
+set	fill	fill-color-transition	-9223372036854775808
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= none
+set	fill	fill-color-transition	-9223372036854775809
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= none
+set	fill	fill-color-transition	""
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= none
+set	fill	fill-color-transition	"x"
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= none
+set	fill	fill-color-transition	"\u0000\n\"\\\u007f\ud83d\ude00/"
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= none
+set	fill	fill-color-transition	[]
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= none
+set	fill	fill-color-transition	{}
+= ok
+get	fill	fill-color-transition
+= none
+set	fill	fill-color-transition	[1,[2,{"a":null}]]
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= none
+set	fill	fill-color-transition	{"b":1,"a":2,"b":3}
+= ok
+get	fill	fill-color-transition
+= none
+set	fill	fill-color-transition	  {"b" : 1 } 
+= ok
+get	fill	fill-color-transition
+= none
+set	fill	fill-color-transition	["get","x"]
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= none
+set	fill	fill-color-transition	"red"
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= none
+set	fill	fill-color-transition	"none"
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= none
+set	fill	fill-color-transition	"visible"
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= none
+set	fill	fill-color-transition	["literal",[1]]
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= none
+set	fill	fill-color-transition	["==","a",1]
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= none
+set	fill	fill-color-transition	{"duration":5}
+= ok
+get	fill	fill-color-transition
+= {"duration":5}
+set	fill	fill-color-transition	4.5
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= {"duration":5}
+set	fill	fill-color-transition	-3
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= {"duration":5}
+set	fill	fill-color-transition	30
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= {"duration":5}
+set	fill	fill-color-transition	"r"
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= {"duration":5}
+set	fill	fill-color-transition	"dem"
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= {"duration":5}
+set	fill	fill-color-transition	"v"
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= {"duration":5}
+set	background	fill-color-transition	"v"
+= InvalidArgument property "fill-color-transition" of layer "background": layer 'background' doesn't support property 'fill-color-transition'
+get	background	fill-color-transition
+= none
+set	fill	fill-color-transition	null
+= InvalidArgument property "fill-color-transition" of layer "fill": transition must be an object
+get	fill	fill-color-transition
+= {"duration":5}
+set	fill	fill-sort-key	
+= InvalidArgument property "fill-sort-key" of layer "fill" is not valid JSON: EOF while parsing a value at line 1 column 0
+set	fill	fill-sort-key	{
+= InvalidArgument property "fill-sort-key" of layer "fill" is not valid JSON: EOF while parsing an object at line 1 column 1
+set	fill	fill-sort-key	null
+= ok
+get	fill	fill-sort-key
+= none
+set	fill	fill-sort-key	true
+= InvalidArgument property "fill-sort-key" of layer "fill": value must be a number
+get	fill	fill-sort-key
+= none
+set	fill	fill-sort-key	0
+= ok
+get	fill	fill-sort-key
+= 0.0
+set	fill	fill-sort-key	1
+= ok
+get	fill	fill-sort-key
+= 1.0
+set	fill	fill-sort-key	-1
+= ok
+get	fill	fill-sort-key
+= -1.0
+set	fill	fill-sort-key	-0
+= ok
+get	fill	fill-sort-key
+= -0.0
+set	fill	fill-sort-key	-0.0
+= ok
+get	fill	fill-sort-key
+= -0.0
+set	fill	fill-sort-key	1.0
+= ok
+get	fill	fill-sort-key
+= 1.0
+set	fill	fill-sort-key	0.1
+= ok
+get	fill	fill-sort-key
+= 0.10000000149011612
+set	fill	fill-sort-key	1e21
+= ok
+get	fill	fill-sort-key
+= 1.0000000200408773e+21
+set	fill	fill-sort-key	1e-7
+= ok
+get	fill	fill-sort-key
+= 1.0000000116860974e-7
+set	fill	fill-sort-key	123456789012
+= ok
+get	fill	fill-sort-key
+= 123456790528.0
+set	fill	fill-sort-key	18446744073709551615
+= ok
+get	fill	fill-sort-key
+= 1.8446744073709552e+19
+set	fill	fill-sort-key	18446744073709551616
+= ok
+get	fill	fill-sort-key
+= 1.8446744073709552e+19
+set	fill	fill-sort-key	-9223372036854775808
+= ok
+get	fill	fill-sort-key
+= -9.223372036854776e+18
+set	fill	fill-sort-key	-9223372036854775809
+= ok
+get	fill	fill-sort-key
+= -9.223372036854776e+18
+set	fill	fill-sort-key	""
+= InvalidArgument property "fill-sort-key" of layer "fill": value must be a number
+get	fill	fill-sort-key
+= -9.223372036854776e+18
+set	fill	fill-sort-key	"x"
+= InvalidArgument property "fill-sort-key" of layer "fill": value must be a number
+get	fill	fill-sort-key
+= -9.223372036854776e+18
+set	fill	fill-sort-key	"\u0000\n\"\\\u007f\ud83d\ude00/"
+= InvalidArgument property "fill-sort-key" of layer "fill": value must be a number
+get	fill	fill-sort-key
+= -9.223372036854776e+18
+set	fill	fill-sort-key	[]
+= InvalidArgument property "fill-sort-key" of layer "fill": value must be a number
+get	fill	fill-sort-key
+= -9.223372036854776e+18
+set	fill	fill-sort-key	{}
+= InvalidArgument property "fill-sort-key" of layer "fill": function value must specify stops
+get	fill	fill-sort-key
+= -9.223372036854776e+18
+set	fill	fill-sort-key	[1,[2,{"a":null}]]
+= InvalidArgument property "fill-sort-key" of layer "fill": value must be a number
+get	fill	fill-sort-key
+= -9.223372036854776e+18
+set	fill	fill-sort-key	{"b":1,"a":2,"b":3}
+= InvalidArgument property "fill-sort-key" of layer "fill": function value must specify stops
+get	fill	fill-sort-key
+= -9.223372036854776e+18
+set	fill	fill-sort-key	  {"b" : 1 } 
+= InvalidArgument property "fill-sort-key" of layer "fill": function value must specify stops
+get	fill	fill-sort-key
+= -9.223372036854776e+18
+set	fill	fill-sort-key	["get","x"]
+= ok
+get	fill	fill-sort-key
+= ["number",["get","x"]]
+set	fill	fill-sort-key	"red"
+= InvalidArgument property "fill-sort-key" of layer "fill": value must be a number
+get	fill	fill-sort-key
+= ["number",["get","x"]]
+set	fill	fill-sort-key	"none"
+= InvalidArgument property "fill-sort-key" of layer "fill": value must be a number
+get	fill	fill-sort-key
+= ["number",["get","x"]]
+set	fill	fill-sort-key	"visible"
+= InvalidArgument property "fill-sort-key" of layer "fill": value must be a number
+get	fill	fill-sort-key
+= ["number",["get","x"]]
+set	fill	fill-sort-key	["literal",[1]]
+= InvalidArgument property "fill-sort-key" of layer "fill": Expected number but found array<number, 1> instead.
+get	fill	fill-sort-key
+= ["number",["get","x"]]
+set	fill	fill-sort-key	["==","a",1]
+= InvalidArgument property "fill-sort-key" of layer "fill": Cannot compare types 'string' and 'number'.
+get	fill	fill-sort-key
+= ["number",["get","x"]]
+set	fill	fill-sort-key	{"duration":5}
+= InvalidArgument property "fill-sort-key" of layer "fill": function value must specify stops
+get	fill	fill-sort-key
+= ["number",["get","x"]]
+set	fill	fill-sort-key	4.5
+= ok
+get	fill	fill-sort-key
+= 4.5
+set	fill	fill-sort-key	-3
+= ok
+get	fill	fill-sort-key
+= -3.0
+set	fill	fill-sort-key	30
+= ok
+get	fill	fill-sort-key
+= 30.0
+set	fill	fill-sort-key	"r"
+= InvalidArgument property "fill-sort-key" of layer "fill": value must be a number
+get	fill	fill-sort-key
+= 30.0
+set	fill	fill-sort-key	"dem"
+= InvalidArgument property "fill-sort-key" of layer "fill": value must be a number
+get	fill	fill-sort-key
+= 30.0
+set	fill	fill-sort-key	"v"
+= InvalidArgument property "fill-sort-key" of layer "fill": value must be a number
+get	fill	fill-sort-key
+= 30.0
+set	background	fill-sort-key	"v"
+= InvalidArgument property "fill-sort-key" of layer "background": layer 'background' doesn't support property 'fill-sort-key'
+get	background	fill-sort-key
+= none
+set	fill	fill-sort-key	null
+= ok
+get	fill	fill-sort-key
+= none
+set	fill	nope	
+= InvalidArgument property "nope" of layer "fill" is not valid JSON: EOF while parsing a value at line 1 column 0
+set	fill	nope	{
+= InvalidArgument property "nope" of layer "fill" is not valid JSON: EOF while parsing an object at line 1 column 1
+set	fill	nope	null
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	true
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	0
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	1
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	-1
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	-0
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	-0.0
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	1.0
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	0.1
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	1e21
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	1e-7
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	123456789012
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	18446744073709551615
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	18446744073709551616
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	-9223372036854775808
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	-9223372036854775809
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	""
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	"x"
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	"\u0000\n\"\\\u007f\ud83d\ude00/"
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	[]
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	{}
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	[1,[2,{"a":null}]]
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	{"b":1,"a":2,"b":3}
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	  {"b" : 1 } 
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	["get","x"]
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	"red"
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	"none"
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	"visible"
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	["literal",[1]]
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	["==","a",1]
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	{"duration":5}
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	4.5
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	-3
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	30
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	"r"
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	"dem"
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	nope	"v"
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	background	nope	"v"
+= InvalidArgument property "nope" of layer "background": layer 'background' doesn't support property 'nope'
+get	background	nope
+= none
+set	fill	nope	null
+= InvalidArgument property "nope" of layer "fill": layer 'fill' doesn't support property 'nope'
+get	fill	nope
+= none
+set	fill	x:y	
+= InvalidArgument property "x:y" of layer "fill" is not valid JSON: EOF while parsing a value at line 1 column 0
+set	fill	x:y	{
+= InvalidArgument property "x:y" of layer "fill" is not valid JSON: EOF while parsing an object at line 1 column 1
+set	fill	x:y	null
+= ok
+get	fill	x:y
+= none
+set	fill	x:y	true
+= ok
+get	fill	x:y
+= true
+set	fill	x:y	0
+= ok
+get	fill	x:y
+= 0
+set	fill	x:y	1
+= ok
+get	fill	x:y
+= 1
+set	fill	x:y	-1
+= ok
+get	fill	x:y
+= -1
+set	fill	x:y	-0
+= ok
+get	fill	x:y
+= -0.0
+set	fill	x:y	-0.0
+= ok
+get	fill	x:y
+= -0.0
+set	fill	x:y	1.0
+= ok
+get	fill	x:y
+= 1.0
+set	fill	x:y	0.1
+= ok
+get	fill	x:y
+= 0.1
+set	fill	x:y	1e21
+= ok
+get	fill	x:y
+= 1e+21
+set	fill	x:y	1e-7
+= ok
+get	fill	x:y
+= 1e-7
+set	fill	x:y	123456789012
+= ok
+get	fill	x:y
+= 123456789012
+set	fill	x:y	18446744073709551615
+= ok
+get	fill	x:y
+= 18446744073709551615
+set	fill	x:y	18446744073709551616
+= ok
+get	fill	x:y
+= 1.8446744073709552e+19
+set	fill	x:y	-9223372036854775808
+= ok
+get	fill	x:y
+= -9223372036854775808
+set	fill	x:y	-9223372036854775809
+= ok
+get	fill	x:y
+= -9.223372036854776e+18
+set	fill	x:y	""
+= ok
+get	fill	x:y
+= ""
+set	fill	x:y	"x"
+= ok
+get	fill	x:y
+= "x"
+set	fill	x:y	"\u0000\n\"\\\u007f\ud83d\ude00/"
+= ok
+get	fill	x:y
+= "\u0000\n\"\\😀/"
+set	fill	x:y	[]
+= ok
+get	fill	x:y
+= []
+set	fill	x:y	{}
+= ok
+get	fill	x:y
+= {}
+set	fill	x:y	[1,[2,{"a":null}]]
+= ok
+get	fill	x:y
+= [1,[2,{"a":null}]]
+set	fill	x:y	{"b":1,"a":2,"b":3}
+= ok
+get	fill	x:y
+= {"a":2,"b":3}
+set	fill	x:y	  {"b" : 1 } 
+= ok
+get	fill	x:y
+= {"b":1}
+set	fill	x:y	["get","x"]
+= ok
+get	fill	x:y
+= ["get","x"]
+set	fill	x:y	"red"
+= ok
+get	fill	x:y
+= "red"
+set	fill	x:y	"none"
+= ok
+get	fill	x:y
+= "none"
+set	fill	x:y	"visible"
+= ok
+get	fill	x:y
+= "visible"
+set	fill	x:y	["literal",[1]]
+= ok
+get	fill	x:y
+= ["literal",[1]]
+set	fill	x:y	["==","a",1]
+= ok
+get	fill	x:y
+= ["==","a",1]
+set	fill	x:y	{"duration":5}
+= ok
+get	fill	x:y
+= {"duration":5}
+set	fill	x:y	4.5
+= ok
+get	fill	x:y
+= 4.5
+set	fill	x:y	-3
+= ok
+get	fill	x:y
+= -3
+set	fill	x:y	30
+= ok
+get	fill	x:y
+= 30
+set	fill	x:y	"r"
+= ok
+get	fill	x:y
+= "r"
+set	fill	x:y	"dem"
+= ok
+get	fill	x:y
+= "dem"
+set	fill	x:y	"v"
+= ok
+get	fill	x:y
+= "v"
+set	background	x:y	"v"
+= ok
+get	background	x:y
+= "v"
+set	fill	x:y	null
+= ok
+get	fill	x:y
+= none
+set	fill		
+= InvalidArgument property "" of layer "fill" is not valid JSON: EOF while parsing a value at line 1 column 0
+set	fill		{
+= InvalidArgument property "" of layer "fill" is not valid JSON: EOF while parsing an object at line 1 column 1
+set	fill		null
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		true
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		0
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		1
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		-1
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		-0
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		-0.0
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		1.0
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		0.1
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		1e21
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		1e-7
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		123456789012
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		18446744073709551615
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		18446744073709551616
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		-9223372036854775808
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		-9223372036854775809
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		""
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		"x"
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		"\u0000\n\"\\\u007f\ud83d\ude00/"
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		[]
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		{}
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		[1,[2,{"a":null}]]
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		{"b":1,"a":2,"b":3}
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		  {"b" : 1 } 
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		["get","x"]
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		"red"
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		"none"
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		"visible"
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		["literal",[1]]
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		["==","a",1]
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		{"duration":5}
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		4.5
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		-3
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		30
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		"r"
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		"dem"
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill		"v"
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	background		"v"
+= InvalidArgument property "" of layer "background": layer 'background' doesn't support property ''
+get	background	
+= none
+set	fill		null
+= InvalidArgument property "" of layer "fill": layer 'fill' doesn't support property ''
+get	fill	
+= none
+set	fill	id	
+= InvalidArgument property "id" of layer "fill" is not valid JSON: EOF while parsing a value at line 1 column 0
+set	fill	id	{
+= InvalidArgument property "id" of layer "fill" is not valid JSON: EOF while parsing an object at line 1 column 1
+set	fill	id	null
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	true
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	0
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	1
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	-1
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	-0
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	-0.0
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	1.0
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	0.1
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	1e21
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	1e-7
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	123456789012
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	18446744073709551615
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	18446744073709551616
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	-9223372036854775808
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	-9223372036854775809
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	""
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	"x"
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	"\u0000\n\"\\\u007f\ud83d\ude00/"
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	[]
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	{}
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	[1,[2,{"a":null}]]
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	{"b":1,"a":2,"b":3}
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	  {"b" : 1 } 
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	["get","x"]
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	"red"
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	"none"
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	"visible"
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	["literal",[1]]
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	["==","a",1]
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	{"duration":5}
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	4.5
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	-3
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	30
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	"r"
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	"dem"
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	id	"v"
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	background	id	"v"
+= InvalidArgument property "id" of layer "background": layer 'background' doesn't support property 'id'
+get	background	id
+= none
+set	fill	id	null
+= InvalidArgument property "id" of layer "fill": layer 'fill' doesn't support property 'id'
+get	fill	id
+= none
+set	fill	type	
+= InvalidArgument property "type" of layer "fill" is not valid JSON: EOF while parsing a value at line 1 column 0
+set	fill	type	{
+= InvalidArgument property "type" of layer "fill" is not valid JSON: EOF while parsing an object at line 1 column 1
+set	fill	type	null
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	true
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	0
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	1
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	-1
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	-0
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	-0.0
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	1.0
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	0.1
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	1e21
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	1e-7
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	123456789012
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	18446744073709551615
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	18446744073709551616
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	-9223372036854775808
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	-9223372036854775809
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	""
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	"x"
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	"\u0000\n\"\\\u007f\ud83d\ude00/"
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	[]
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	{}
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	[1,[2,{"a":null}]]
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	{"b":1,"a":2,"b":3}
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	  {"b" : 1 } 
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	["get","x"]
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	"red"
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	"none"
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	"visible"
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	["literal",[1]]
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	["==","a",1]
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	{"duration":5}
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	4.5
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	-3
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	30
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	"r"
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	"dem"
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	type	"v"
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	background	type	"v"
+= InvalidArgument property "type" of layer "background": layer 'background' doesn't support property 'type'
+get	background	type
+= none
+set	fill	type	null
+= InvalidArgument property "type" of layer "fill": layer 'fill' doesn't support property 'type'
+get	fill	type
+= none
+set	fill	paint	
+= InvalidArgument property "paint" of layer "fill" is not valid JSON: EOF while parsing a value at line 1 column 0
+set	fill	paint	{
+= InvalidArgument property "paint" of layer "fill" is not valid JSON: EOF while parsing an object at line 1 column 1
+set	fill	paint	null
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	true
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	0
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	1
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	-1
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	-0
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	-0.0
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	1.0
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	0.1
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	1e21
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	1e-7
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	123456789012
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	18446744073709551615
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	18446744073709551616
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	-9223372036854775808
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	-9223372036854775809
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	""
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	"x"
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	"\u0000\n\"\\\u007f\ud83d\ude00/"
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	[]
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	{}
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	[1,[2,{"a":null}]]
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	{"b":1,"a":2,"b":3}
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	  {"b" : 1 } 
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	["get","x"]
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	"red"
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	"none"
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	"visible"
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	["literal",[1]]
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	["==","a",1]
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	{"duration":5}
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	4.5
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	-3
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	30
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	"r"
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	"dem"
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	fill	paint	"v"
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+set	background	paint	"v"
+= InvalidArgument property "paint" of layer "background": layer 'background' doesn't support property 'paint'
+get	background	paint
+= none
+set	fill	paint	null
+= InvalidArgument property "paint" of layer "fill": layer 'fill' doesn't support property 'paint'
+get	fill	paint
+= none
+layer	fill
+= {"id":"fill","paint":{"fill-color-transition":{"duration":5}},"source":"v","source-layer":"v","type":"fill"}
+layer	background
+= {"id":"background","type":"background","x:y":"v"}
+set	line	filter	["==",["get","kind"],"park"]
+= ok
+get	line	filter
+= ["==",["get","kind"],"park"]
+set	line	filter	["==","kind","park"]
+= ok
+get	line	filter
+= ["==",["get","kind"],"park"]
+set	line	filter	["in","kind","a","b",3]
+= ok
+get	line	filter
+= ["in","kind","a","b",3]
+set	line	filter	["!in","$type","Point"]
+= ok
+get	line	filter
+= ["!in","$type","Point"]
+set	line	filter	["all",["==","a",1],["none",["has","b"],["!has","c"]]]
+= ok
+get	line	filter
+= ["all",["==","a",1],["none",["has","b"],["!has","c"]]]
+set	line	filter	["any"]
+= ok
+get	line	filter
+= false
+set	line	filter	true
+= ok
+get	line	filter
+= true
+set	line	filter	false
+= ok
+get	line	filter
+= false
+set	line	filter	["within",{"type":"Polygon","coordinates":[[[0,0],[1,0],[1,1],[0,0]]]}]
+= ok
+get	line	filter
+= ["within",{"coordinates":[[[0.0,0.0],[1.0,0.0],[1.0,1.0],[0.0,0.0]]],"type":"Polygon"}]
+set	line	filter	["==",["zoom"],3]
+= ok
+get	line	filter
+= ["==",["zoom"],3.0]
+set	line	filter	["global-state","a"]
+= ok
+get	line	filter
+= ["boolean",["global-state","a"]]
+set	line	filter	["foo"]
+= InvalidArgument property "filter" of layer "line": [0]: Unknown expression "foo". If you wanted a literal array, use ["literal", [...]].
+get	line	filter
+= ["boolean",["global-state","a"]]
+set	line	filter	["==",["geometry-type"],"Point"]
+= ok
+get	line	filter
+= ["==",["geometry-type"],"Point"]
+set	line	filter	[">=","$id",3.5]
+= ok
+get	line	filter
+= [">=","$id",3.5]
+set	line	filter	3
+= InvalidArgument property "filter" of layer "line": filter value must be a non empty array
+get	line	filter
+= [">=","$id",3.5]
+set	line	filter	{"a":1}
+= InvalidArgument property "filter" of layer "line": filter value must be a non empty array
+get	line	filter
+= [">=","$id",3.5]
+set	line	minzoom	0
+= ok
+get	line	minzoom
+= 0.0
+set	line	maxzoom	0
+= ok
+get	line	maxzoom
+= 0.0
+set	line	minzoom	24
+= ok
+get	line	minzoom
+= 24.0
+set	line	maxzoom	24
+= ok
+get	line	maxzoom
+= 24.0
+set	line	minzoom	-5
+= ok
+get	line	minzoom
+= -5.0
+set	line	maxzoom	-5
+= ok
+get	line	maxzoom
+= -5.0
+set	line	minzoom	1e300
+= ok
+get	line	minzoom
+= 1e+300
+set	line	maxzoom	1e300
+= ok
+get	line	maxzoom
+= 1e+300
+set	line	minzoom	0.1
+= ok
+get	line	minzoom
+= 0.1
+set	line	maxzoom	0.1
+= ok
+get	line	maxzoom
+= 0.1
+set	line	minzoom	["zoom"]
+= InvalidArgument property "minzoom" of layer "line": value must be a number
+get	line	minzoom
+= 0.1
+set	line	maxzoom	["zoom"]
+= InvalidArgument property "maxzoom" of layer "line": value must be a number
+get	line	maxzoom
+= 0.1
+set	line	visibility	["case",["to-boolean",["global-state","s"]],"visible","none"]
+= ok
+get	line	visibility
+= ["case",["to-boolean",["global-state","s"]],"visible","none"]
+set	line	visibility	["get","x"]
+= InvalidArgument property "visibility" of layer "line": visibility expressions may only use the "global-state" expression
+get	line	visibility
+= ["case",["to-boolean",["global-state","s"]],"visible","none"]
+set	line	visibility	["step",["zoom"],"visible",3,"none"]
+= InvalidArgument property "visibility" of layer "line": visibility expressions may only use the "global-state" expression
+get	line	visibility
+= ["case",["to-boolean",["global-state","s"]],"visible","none"]
+set	line	visibility	"Visible"
+= InvalidArgument property "visibility" of layer "line": value must be a valid enumeration value
+get	line	visibility
+= ["case",["to-boolean",["global-state","s"]],"visible","none"]
+set	line	visibility	["literal","none"]
+= ok
+get	line	visibility
+= "none"
+set	line	visibility	1
+= InvalidArgument property "visibility" of layer "line": value must be a string
+get	line	visibility
+= "none"
+set	line	visibility	{}
+= InvalidArgument property "visibility" of layer "line": value must be a string
+get	line	visibility
+= "none"
+set	line	line-width	3
+= ok
+get	line	line-width
+= 3.0
+set	line	line-width	0.1
+= ok
+get	line	line-width
+= 0.10000000149011612
+set	line	line-width	["interpolate",["exponential",1.5],["zoom"],5,1,10,["*",2,["get","w"]]]
+= ok
+get	line	line-width
+= ["interpolate",["exponential",1.5],["zoom"],5.0,1.0,10.0,["*",2.0,["number",["get","w"]]]]
+set	line	line-width	{"base":1.5,"stops":[[5,1],[10,2.5]]}
+= ok
+get	line	line-width
+= ["interpolate",["exponential",1.5],["zoom"],5.0,1.0,10.0,2.5]
+set	line	line-width	{"property":"w","type":"identity"}
+= ok
+get	line	line-width
+= ["number",["get","w"]]
+set	line	line-width	"x"
+= InvalidArgument property "line-width" of layer "line": value must be a number
+get	line	line-width
+= ["number",["get","w"]]
+set	line	line-width	-1
+= ok
+get	line	line-width
+= -1.0
+set	line	line-dasharray	[1,2.5]
+= ok
+get	line	line-dasharray
+= [1.0,2.5]
+set	line	line-dasharray	["literal",[1,2]]
+= ok
+get	line	line-dasharray
+= [1.0,2.0]
+set	line	line-dasharray	["step",["zoom"],["literal",[1]],3,["literal",[2,3]]]
+= ok
+get	line	line-dasharray
+= ["step",["zoom"],["literal",[1.0]],3.0,["literal",[2.0,3.0]]]
+set	line	line-width-transition	{"duration":3,"delay":0.5}
+= ok
+get	line	line-width-transition
+= {"delay":0,"duration":3}
+set	line	line-width-transition	{"duration":3}
+= ok
+get	line	line-width-transition
+= {"duration":3}
+set	line	line-width-transition	{}
+= ok
+get	line	line-width-transition
+= none
+set	line	line-width-transition	3
+= InvalidArgument property "line-width-transition" of layer "line": transition must be an object
+get	line	line-width-transition
+= none
+set	line	line-width-transition	null
+= InvalidArgument property "line-width-transition" of layer "line": transition must be an object
+get	line	line-width-transition
+= none
+set	symbol	text-field	"{name}"
+= ok
+get	symbol	text-field
+= ["format",["to-string",["get","name"]],{}]
+set	symbol	text-field	"plain"
+= ok
+get	symbol	text-field
+= ["format","plain",{}]
+set	symbol	text-field	["format","a",{"font-scale":1.2,"text-color":"red"},["image","i"],{}]
+= ok
+get	symbol	text-field
+= ["format","a",{"font-scale":1.2,"text-color":["rgba",255.0,0.0,0.0,1.0]},["image","i"],{}]
+set	symbol	text-field	["number-format",["get","x"],{"locale":"en","min-fraction-digits":1}]
+= ok
+get	symbol	text-field
+= ["format",["number-format",["number",["get","x"]],{"locale":"en","min-fraction-digits":1.0}],{}]
+set	symbol	text-font	["A","B"]
+= ok
+get	symbol	text-font
+= ["A","B"]
+set	symbol	text-font	["literal",["A"]]
+= ok
+get	symbol	text-font
+= ["A"]
+set	symbol	text-variable-anchor-offset	["top",[0,4],"left",[3.5,0]]
+= ok
+get	symbol	text-variable-anchor-offset
+= ["top",[0.0,4.0],"left",[3.5,0.0]]
+set	symbol	icon-padding	2
+= ok
+get	symbol	icon-padding
+= [2.0,2.0,2.0,2.0]
+set	symbol	icon-padding	[1,2,3,4]
+= ok
+get	symbol	icon-padding
+= [1.0,2.0,3.0,4.0]
+set	symbol	icon-padding	[1,2]
+= ok
+get	symbol	icon-padding
+= [1.0,2.0,1.0,2.0]
+set	symbol	icon-image	"i"
+= ok
+get	symbol	icon-image
+= "i"
+set	symbol	icon-image	["coalesce",["image","a"],["image","b"]]
+= ok
+get	symbol	icon-image
+= ["coalesce",["image","a"],["image","b"]]
+set	symbol	org.maplibre.mlnrs:symbol-collision-groups	["a"]
+= InvalidArgument property "org.maplibre.mlnrs:symbol-collision-groups" of layer "symbol": layer 'symbol': enable experimental style features to use 'org.maplibre.mlnrs:symbol-collision-groups'
+get	symbol	org.maplibre.mlnrs:symbol-collision-groups
+= none
+set	circle	circle-color	"hsla(10,20%,30%,0.4)"
+= ok
+get	circle	circle-color
+= "rgba(91.80000364780426,66.2999975681305,61.1999986320734,0.4000000059604645)"
+set	circle	circle-color	["match",["get","k"],["a","b"],"red","blue"]
+= ok
+get	circle	circle-color
+= ["match",["get","k"],["a","b"],["rgba",255.0,0.0,0.0,1.0],["rgba",0.0,0.0,255.0,1.0]]
+set	circle	circle-color	["rgb",1,2,3]
+= ok
+get	circle	circle-color
+= "rgba(1,2,3,1)"
+set	circle	circle-translate	[1,-2]
+= ok
+get	circle	circle-translate
+= [1.0,-2.0]
+set	hillshade	hillshade-highlight-color	["red","blue"]
+= ok
+get	hillshade	hillshade-highlight-color
+= ["rgba(255,0,0,1)","rgba(0,0,255,1)"]
+set	hillshade	hillshade-highlight-color	"red"
+= ok
+get	hillshade	hillshade-highlight-color
+= ["rgba(255,0,0,1)"]
+set	heatmap	heatmap-color	["interpolate",["linear"],["heatmap-density"],0,"rgba(0,0,0,0)",1,"red"]
+= ok
+get	heatmap	heatmap-color
+= ["interpolate",["linear"],["heatmap-density"],0.0,["rgba",0.0,0.0,0.0,0.0],1.0,["rgba",255.0,0.0,0.0,1.0]]
+set	color-relief	color-relief-color	["interpolate",["linear"],["elevation"],0,"green",1000,"white"]
+= ok
+get	color-relief	color-relief-color
+= ["interpolate",["linear"],["elevation"],0.0,["rgba",0.0,128.0,0.0,1.0],1000.0,["rgba",255.0,255.0,255.0,1.0]]
+layer	background
+= {"id":"background","type":"background","x:y":"v"}
+layer	fill
+= {"id":"fill","paint":{"fill-color-transition":{"duration":5}},"source":"v","source-layer":"v","type":"fill"}
+layer	line
+= {"filter":[">=","$id",3.5],"id":"line","layout":{"visibility":"none"},"maxzoom":0.1,"minzoom":0.1,"paint":{"line-dasharray":["step",["zoom"],["literal",[1.0]],3.0,["literal",[2.0,3.0]]],"line-width":-1.0},"source":"v","source-layer":"sl","type":"line"}
+layer	circle
+= {"id":"circle","paint":{"circle-color":"rgba(1,2,3,1)","circle-translate":[1.0,-2.0]},"source":"g","type":"circle"}
+layer	symbol
+= {"id":"symbol","layout":{"icon-image":["coalesce",["image","a"],["image","b"]],"icon-padding":[1.0,2.0,1.0,2.0],"text-field":["format",["number-format",["number",["get","x"]],{"locale":"en","min-fraction-digits":1.0}],{}],"text-font":["A"],"text-variable-anchor-offset":["top",[0.0,4.0],"left",[3.5,0.0]]},"source":"v","source-layer":"sl","type":"symbol"}
+layer	raster
+= {"id":"raster","source":"r","type":"raster"}
+layer	hillshade
+= {"id":"hillshade","paint":{"hillshade-highlight-color":["rgba(255,0,0,1)"]},"source":"dem","type":"hillshade"}
+layer	color-relief
+= {"id":"color-relief","paint":{"color-relief-color":["interpolate",["linear"],["elevation"],0.0,["rgba",0.0,128.0,0.0,1.0],1000.0,["rgba",255.0,255.0,255.0,1.0]]},"source":"dem","type":"color-relief"}
+layer	fill-extrusion
+= {"id":"fill-extrusion","source":"v","source-layer":"sl","type":"fill-extrusion"}
+layer	heatmap
+= {"id":"heatmap","paint":{"heatmap-color":["interpolate",["linear"],["heatmap-density"],0.0,["rgba",0.0,0.0,0.0,0.0],1.0,["rgba",255.0,0.0,0.0,1.0]]},"source":"g","type":"heatmap"}
+set	absent	x	{
+= InvalidArgument property "x" of layer "absent" is not valid JSON: EOF while parsing an object at line 1 column 1
+set	q"x	p"y	{
+= InvalidArgument property "p"y" of layer "q"x" is not valid JSON: EOF while parsing an object at line 1 column 1
+set	absent	x	1
+= NotFound layer "absent" does not exist
+get	q"x	a
+= NotFound layer "q"x" does not exist
+new	experimental
+= ok
+load	{"version":8,"sources":{"g":{"type":"geojson","data":{"type":"FeatureCollection","features":[]}}},"layers":[]}
+= ok
+add	{"id":"s","type":"symbol","source":"g","layout":{"org.maplibre.mlnrs:symbol-collision-groups":["a","b"]}}
+= ok
+set	s	org.maplibre.mlnrs:symbol-collision-groups	["step",["zoom"],["literal",["a"]],4,["literal",["b"]]]
+= ok
+get	s	org.maplibre.mlnrs:symbol-collision-groups
+= ["step",["zoom"],["literal",["a"]],4.0,["literal",["b"]]]
+layer	s
+= {"id":"s","layout":{"org.maplibre.mlnrs:symbol-collision-groups":["step",["zoom"],["literal",["a"]],4.0,["literal",["b"]]]},"source":"g","type":"symbol"}
+load	{"version":8,"name":3,"sources":{},"layers":[{"id":"b","type":"background"},{"id":"b","type":"background"}]}
+= ok
+layers
+= b
+get-root	name
+= 3

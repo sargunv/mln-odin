@@ -1,0 +1,7 @@
+font synth-unsorted.ttf member 0 CFF2 len=57 axes=0 head_upem=-
+cff2 err An offset was out of bounds
+ctor new(0) err Malformed
+ctor new(1) err Malformed
+ctor new(65536) err Malformed
+ctor new_cff(0) err Malformed
+ctor new_cff2 err Malformed

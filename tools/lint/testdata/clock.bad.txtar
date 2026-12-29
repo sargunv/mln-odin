@@ -1,0 +1,68 @@
+# Library and test code read time only through style's clock: a tool's library and a
+# program's tests too, and support outside receiver_recv_timeout.
+want engine/a.odin:6 clock
+want engine/a.odin:7 clock
+want engine/a.odin:8 clock
+want engine/a_test.odin:8 clock
+want engine/tests/layer_type/layer_type_test.odin:6 clock
+want support/channel.odin:6 clock
+want tools/render/lib.odin:6 clock
+want tools/gen/main_test.odin:8 clock
+-- engine/a.odin --
+package mln_engine
+
+import "core:time"
+
+f :: proc() -> time.Time {
+	start := time.tick_now()
+	_ = time.tick_since(start)
+	return time.now()
+}
+-- engine/a_test.odin --
+#+test
+#+private file
+package mln_engine
+
+import "core:time"
+
+helper :: proc() {
+	time.sleep(time.Millisecond)
+}
+-- engine/tests/layer_type/layer_type_test.odin --
+package mln_engine_tests_layer_type
+
+import "core:time"
+
+wait :: proc() {
+	time.sleep(10 * time.Millisecond)
+}
+-- support/channel.odin --
+package mln_support
+
+import "core:time"
+
+receiver_recv :: proc() -> time.Tick {
+	return time.tick_now()
+}
+-- tools/render/lib.odin --
+package mln_tools_render
+
+import "core:time"
+
+stamp :: proc() -> time.Time {
+	return time.now()
+}
+-- tools/gen/main.odin --
+package mln_tools_gen
+
+main :: proc() {}
+-- tools/gen/main_test.odin --
+#+test
+#+private file
+package mln_tools_gen
+
+import "core:time"
+
+helper :: proc() {
+	time.sleep(time.Millisecond)
+}

@@ -1,0 +1,3026 @@
+# Rust 1.99.1 std behaviour on macOS. See README.md.
+# bsearch <sorted|unsorted> <n> <fnv64>
+# class <predicate> <first> <last>: the chars in [first, last] satisfy it
+# char_escape_debug <block> <fnv64 of the escape_debug lines of its chars>
+# str_escape_debug_mixed <count> <fnv64>
+# str_escape_debug_sample <code points> <text>
+# path <base> <component> <Path::join>
+# path_parts <path> <file_name> <file_stem> <extension> <with_extension("json")> <with_extension("")>, `-` for None
+# path_parent <path> <Path::parent>, `-` for None
+# path_equal <count> <fnv64 of whether each two of the paths of path_parts are equal>
+# as_secs_f32 <nanoseconds> <bits of Duration::as_secs_f32>
+# as_secs_f32_random <count> <fnv64 of the bits>
+# os_error <code> <Display of io::Error::from_raw_os_error>
+# io_message <name> <Display of the io::Error std returns>
+# sin_cos <ty> <count> <fnv64 of sin then cos bits, NaN canonical>
+bsearch	sorted	0	0c8210784d8af5a5
+bsearch	unsorted	0	0c8210784d8af5a5
+bsearch	sorted	1	f05601aac0fea6f5
+bsearch	unsorted	1	f05601aac0fea6f5
+bsearch	sorted	2	f399883b17b709f7
+bsearch	unsorted	2	f399883b17b709f7
+bsearch	sorted	3	8e86b363652b3c35
+bsearch	unsorted	3	8e86b363652b3c35
+bsearch	sorted	4	fff5438a775dc493
+bsearch	unsorted	4	fff5438a775dc493
+bsearch	sorted	5	b43eb69e944c8ab5
+bsearch	unsorted	5	b43eb69e944c8ab5
+bsearch	sorted	6	33a4068508650d67
+bsearch	unsorted	6	aa8a46bd2122d2b7
+bsearch	sorted	7	698b7b0596e3a1e5
+bsearch	unsorted	7	0765713cc5126567
+bsearch	sorted	8	1721c4686f9b9c6b
+bsearch	unsorted	8	b25a8f9bd560279b
+bsearch	sorted	9	38cc5bb999b2d0f5
+bsearch	unsorted	9	402a4a70e3388b37
+bsearch	sorted	10	9363dad998878105
+bsearch	unsorted	10	962570314349c0b7
+bsearch	sorted	11	2f1b4b98418ea41d
+bsearch	unsorted	11	842aaebc31ada5b3
+bsearch	sorted	12	7cb4632adbd3a0d5
+bsearch	unsorted	12	6320364fc62e6f11
+bsearch	sorted	13	d42e71cbf3551593
+bsearch	unsorted	13	71a6f017a7c72f45
+bsearch	sorted	14	38c1975d2e852c93
+bsearch	unsorted	14	5a84ed8c7bd7a661
+bsearch	sorted	15	ce6e9b90eeca340f
+bsearch	unsorted	15	23265ded6990f705
+bsearch	sorted	16	8a556e914fbd07d9
+bsearch	unsorted	16	15a35ab402595d1b
+bsearch	sorted	17	32e2e28240c047d7
+bsearch	unsorted	17	e83e8edf75d3c9d7
+bsearch	sorted	31	ea5bffbe6b492a35
+bsearch	unsorted	31	a5bef923549a17a5
+bsearch	sorted	32	4a1483536cdfb84d
+bsearch	unsorted	32	986818b0c8752681
+bsearch	sorted	33	5a004d01457b9ea7
+bsearch	unsorted	33	33ab594e7511c015
+bsearch	sorted	63	de79dec617be45c7
+bsearch	unsorted	63	70947aceb096f415
+bsearch	sorted	64	1e4576d42bdb6881
+bsearch	unsorted	64	ad9d4513bfffbabb
+bsearch	sorted	65	ff1074d4417c5281
+bsearch	unsorted	65	5deb98a0d8c58697
+bsearch	sorted	100	afb4966035d40e41
+bsearch	unsorted	100	841e62d3416134d3
+bsearch	sorted	1000	1f0e83bd6338d534
+bsearch	unsorted	1000	994f41bb6dc4edb1
+class	alphabetic	41	5a
+class	alphabetic	61	7a
+class	alphabetic	aa	aa
+class	alphabetic	b5	b5
+class	alphabetic	ba	ba
+class	alphabetic	c0	d6
+class	alphabetic	d8	f6
+class	alphabetic	f8	2c1
+class	alphabetic	2c6	2d1
+class	alphabetic	2e0	2e4
+class	alphabetic	2ec	2ec
+class	alphabetic	2ee	2ee
+class	alphabetic	345	345
+class	alphabetic	363	374
+class	alphabetic	376	377
+class	alphabetic	37a	37d
+class	alphabetic	37f	37f
+class	alphabetic	386	386
+class	alphabetic	388	38a
+class	alphabetic	38c	38c
+class	alphabetic	38e	3a1
+class	alphabetic	3a3	3f5
+class	alphabetic	3f7	481
+class	alphabetic	48a	52f
+class	alphabetic	531	556
+class	alphabetic	559	559
+class	alphabetic	560	588
+class	alphabetic	5b0	5bd
+class	alphabetic	5bf	5bf
+class	alphabetic	5c1	5c2
+class	alphabetic	5c4	5c5
+class	alphabetic	5c7	5c7
+class	alphabetic	5d0	5ea
+class	alphabetic	5ef	5f2
+class	alphabetic	610	61a
+class	alphabetic	620	657
+class	alphabetic	659	65f
+class	alphabetic	66e	6d3
+class	alphabetic	6d5	6dc
+class	alphabetic	6e1	6e8
+class	alphabetic	6ed	6ef
+class	alphabetic	6fa	6fc
+class	alphabetic	6ff	6ff
+class	alphabetic	710	73f
+class	alphabetic	74d	7b1
+class	alphabetic	7ca	7ea
+class	alphabetic	7f4	7f5
+class	alphabetic	7fa	7fa
+class	alphabetic	800	817
+class	alphabetic	81a	82c
+class	alphabetic	840	858
+class	alphabetic	860	86a
+class	alphabetic	870	887
+class	alphabetic	889	88f
+class	alphabetic	897	897
+class	alphabetic	8a0	8c9
+class	alphabetic	8d4	8df
+class	alphabetic	8e3	8e9
+class	alphabetic	8f0	93b
+class	alphabetic	93d	94c
+class	alphabetic	94e	950
+class	alphabetic	955	963
+class	alphabetic	971	983
+class	alphabetic	985	98c
+class	alphabetic	98f	990
+class	alphabetic	993	9a8
+class	alphabetic	9aa	9b0
+class	alphabetic	9b2	9b2
+class	alphabetic	9b6	9b9
+class	alphabetic	9bd	9c4
+class	alphabetic	9c7	9c8
+class	alphabetic	9cb	9cc
+class	alphabetic	9ce	9ce
+class	alphabetic	9d7	9d7
+class	alphabetic	9dc	9dd
+class	alphabetic	9df	9e3
+class	alphabetic	9f0	9f1
+class	alphabetic	9fc	9fc
+class	alphabetic	a01	a03
+class	alphabetic	a05	a0a
+class	alphabetic	a0f	a10
+class	alphabetic	a13	a28
+class	alphabetic	a2a	a30
+class	alphabetic	a32	a33
+class	alphabetic	a35	a36
+class	alphabetic	a38	a39
+class	alphabetic	a3e	a42
+class	alphabetic	a47	a48
+class	alphabetic	a4b	a4c
+class	alphabetic	a51	a51
+class	alphabetic	a59	a5c
+class	alphabetic	a5e	a5e
+class	alphabetic	a70	a75
+class	alphabetic	a81	a83
+class	alphabetic	a85	a8d
+class	alphabetic	a8f	a91
+class	alphabetic	a93	aa8
+class	alphabetic	aaa	ab0
+class	alphabetic	ab2	ab3
+class	alphabetic	ab5	ab9
+class	alphabetic	abd	ac5
+class	alphabetic	ac7	ac9
+class	alphabetic	acb	acc
+class	alphabetic	ad0	ad0
+class	alphabetic	ae0	ae3
+class	alphabetic	af9	afc
+class	alphabetic	b01	b03
+class	alphabetic	b05	b0c
+class	alphabetic	b0f	b10
+class	alphabetic	b13	b28
+class	alphabetic	b2a	b30
+class	alphabetic	b32	b33
+class	alphabetic	b35	b39
+class	alphabetic	b3d	b44
+class	alphabetic	b47	b48
+class	alphabetic	b4b	b4c
+class	alphabetic	b56	b57
+class	alphabetic	b5c	b5d
+class	alphabetic	b5f	b63
+class	alphabetic	b71	b71
+class	alphabetic	b82	b83
+class	alphabetic	b85	b8a
+class	alphabetic	b8e	b90
+class	alphabetic	b92	b95
+class	alphabetic	b99	b9a
+class	alphabetic	b9c	b9c
+class	alphabetic	b9e	b9f
+class	alphabetic	ba3	ba4
+class	alphabetic	ba8	baa
+class	alphabetic	bae	bb9
+class	alphabetic	bbe	bc2
+class	alphabetic	bc6	bc8
+class	alphabetic	bca	bcc
+class	alphabetic	bd0	bd0
+class	alphabetic	bd7	bd7
+class	alphabetic	c00	c0c
+class	alphabetic	c0e	c10
+class	alphabetic	c12	c28
+class	alphabetic	c2a	c39
+class	alphabetic	c3d	c44
+class	alphabetic	c46	c48
+class	alphabetic	c4a	c4c
+class	alphabetic	c55	c56
+class	alphabetic	c58	c5a
+class	alphabetic	c5c	c5d
+class	alphabetic	c60	c63
+class	alphabetic	c80	c83
+class	alphabetic	c85	c8c
+class	alphabetic	c8e	c90
+class	alphabetic	c92	ca8
+class	alphabetic	caa	cb3
+class	alphabetic	cb5	cb9
+class	alphabetic	cbd	cc4
+class	alphabetic	cc6	cc8
+class	alphabetic	cca	ccc
+class	alphabetic	cd5	cd6
+class	alphabetic	cdc	cde
+class	alphabetic	ce0	ce3
+class	alphabetic	cf1	cf3
+class	alphabetic	d00	d0c
+class	alphabetic	d0e	d10
+class	alphabetic	d12	d3a
+class	alphabetic	d3d	d44
+class	alphabetic	d46	d48
+class	alphabetic	d4a	d4c
+class	alphabetic	d4e	d4e
+class	alphabetic	d54	d57
+class	alphabetic	d5f	d63
+class	alphabetic	d7a	d7f
+class	alphabetic	d81	d83
+class	alphabetic	d85	d96
+class	alphabetic	d9a	db1
+class	alphabetic	db3	dbb
+class	alphabetic	dbd	dbd
+class	alphabetic	dc0	dc6
+class	alphabetic	dcf	dd4
+class	alphabetic	dd6	dd6
+class	alphabetic	dd8	ddf
+class	alphabetic	df2	df3
+class	alphabetic	e01	e3a
+class	alphabetic	e40	e46
+class	alphabetic	e4d	e4d
+class	alphabetic	e81	e82
+class	alphabetic	e84	e84
+class	alphabetic	e86	e8a
+class	alphabetic	e8c	ea3
+class	alphabetic	ea5	ea5
+class	alphabetic	ea7	eb9
+class	alphabetic	ebb	ebd
+class	alphabetic	ec0	ec4
+class	alphabetic	ec6	ec6
+class	alphabetic	ecd	ecd
+class	alphabetic	edc	edf
+class	alphabetic	f00	f00
+class	alphabetic	f40	f47
+class	alphabetic	f49	f6c
+class	alphabetic	f71	f83
+class	alphabetic	f88	f97
+class	alphabetic	f99	fbc
+class	alphabetic	1000	1036
+class	alphabetic	1038	1038
+class	alphabetic	103b	103f
+class	alphabetic	1050	108f
+class	alphabetic	109a	109d
+class	alphabetic	10a0	10c5
+class	alphabetic	10c7	10c7
+class	alphabetic	10cd	10cd
+class	alphabetic	10d0	10fa
+class	alphabetic	10fc	1248
+class	alphabetic	124a	124d
+class	alphabetic	1250	1256
+class	alphabetic	1258	1258
+class	alphabetic	125a	125d
+class	alphabetic	1260	1288
+class	alphabetic	128a	128d
+class	alphabetic	1290	12b0
+class	alphabetic	12b2	12b5
+class	alphabetic	12b8	12be
+class	alphabetic	12c0	12c0
+class	alphabetic	12c2	12c5
+class	alphabetic	12c8	12d6
+class	alphabetic	12d8	1310
+class	alphabetic	1312	1315
+class	alphabetic	1318	135a
+class	alphabetic	1380	138f
+class	alphabetic	13a0	13f5
+class	alphabetic	13f8	13fd
+class	alphabetic	1401	166c
+class	alphabetic	166f	167f
+class	alphabetic	1681	169a
+class	alphabetic	16a0	16ea
+class	alphabetic	16ee	16f8
+class	alphabetic	1700	1713
+class	alphabetic	171f	1733
+class	alphabetic	1740	1753
+class	alphabetic	1760	176c
+class	alphabetic	176e	1770
+class	alphabetic	1772	1773
+class	alphabetic	1780	17b3
+class	alphabetic	17b6	17c8
+class	alphabetic	17d7	17d7
+class	alphabetic	17dc	17dc
+class	alphabetic	1820	1878
+class	alphabetic	1880	18aa
+class	alphabetic	18b0	18f5
+class	alphabetic	1900	191e
+class	alphabetic	1920	192b
+class	alphabetic	1930	1938
+class	alphabetic	1950	196d
+class	alphabetic	1970	1974
+class	alphabetic	1980	19ab
+class	alphabetic	19b0	19c9
+class	alphabetic	1a00	1a1b
+class	alphabetic	1a20	1a5e
+class	alphabetic	1a61	1a74
+class	alphabetic	1aa7	1aa7
+class	alphabetic	1abf	1ac0
+class	alphabetic	1acc	1ace
+class	alphabetic	1b00	1b33
+class	alphabetic	1b35	1b43
+class	alphabetic	1b45	1b4c
+class	alphabetic	1b80	1ba9
+class	alphabetic	1bac	1baf
+class	alphabetic	1bba	1be5
+class	alphabetic	1be7	1bf1
+class	alphabetic	1c00	1c36
+class	alphabetic	1c4d	1c4f
+class	alphabetic	1c5a	1c7d
+class	alphabetic	1c80	1c8a
+class	alphabetic	1c90	1cba
+class	alphabetic	1cbd	1cbf
+class	alphabetic	1ce9	1cec
+class	alphabetic	1cee	1cf3
+class	alphabetic	1cf5	1cf6
+class	alphabetic	1cfa	1cfa
+class	alphabetic	1d00	1dbf
+class	alphabetic	1dd3	1df4
+class	alphabetic	1e00	1f15
+class	alphabetic	1f18	1f1d
+class	alphabetic	1f20	1f45
+class	alphabetic	1f48	1f4d
+class	alphabetic	1f50	1f57
+class	alphabetic	1f59	1f59
+class	alphabetic	1f5b	1f5b
+class	alphabetic	1f5d	1f5d
+class	alphabetic	1f5f	1f7d
+class	alphabetic	1f80	1fb4
+class	alphabetic	1fb6	1fbc
+class	alphabetic	1fbe	1fbe
+class	alphabetic	1fc2	1fc4
+class	alphabetic	1fc6	1fcc
+class	alphabetic	1fd0	1fd3
+class	alphabetic	1fd6	1fdb
+class	alphabetic	1fe0	1fec
+class	alphabetic	1ff2	1ff4
+class	alphabetic	1ff6	1ffc
+class	alphabetic	2071	2071
+class	alphabetic	207f	207f
+class	alphabetic	2090	209c
+class	alphabetic	2102	2102
+class	alphabetic	2107	2107
+class	alphabetic	210a	2113
+class	alphabetic	2115	2115
+class	alphabetic	2119	211d
+class	alphabetic	2124	2124
+class	alphabetic	2126	2126
+class	alphabetic	2128	2128
+class	alphabetic	212a	212d
+class	alphabetic	212f	2139
+class	alphabetic	213c	213f
+class	alphabetic	2145	2149
+class	alphabetic	214e	214e
+class	alphabetic	2160	2188
+class	alphabetic	24b6	24e9
+class	alphabetic	2c00	2ce4
+class	alphabetic	2ceb	2cee
+class	alphabetic	2cf2	2cf3
+class	alphabetic	2d00	2d25
+class	alphabetic	2d27	2d27
+class	alphabetic	2d2d	2d2d
+class	alphabetic	2d30	2d67
+class	alphabetic	2d6f	2d6f
+class	alphabetic	2d80	2d96
+class	alphabetic	2da0	2da6
+class	alphabetic	2da8	2dae
+class	alphabetic	2db0	2db6
+class	alphabetic	2db8	2dbe
+class	alphabetic	2dc0	2dc6
+class	alphabetic	2dc8	2dce
+class	alphabetic	2dd0	2dd6
+class	alphabetic	2dd8	2dde
+class	alphabetic	2de0	2dff
+class	alphabetic	2e2f	2e2f
+class	alphabetic	3005	3007
+class	alphabetic	3021	3029
+class	alphabetic	3031	3035
+class	alphabetic	3038	303c
+class	alphabetic	3041	3096
+class	alphabetic	309d	309f
+class	alphabetic	30a1	30fa
+class	alphabetic	30fc	30ff
+class	alphabetic	3105	312f
+class	alphabetic	3131	318e
+class	alphabetic	31a0	31bf
+class	alphabetic	31f0	31ff
+class	alphabetic	3400	4dbf
+class	alphabetic	4e00	a48c
+class	alphabetic	a4d0	a4fd
+class	alphabetic	a500	a60c
+class	alphabetic	a610	a61f
+class	alphabetic	a62a	a62b
+class	alphabetic	a640	a66e
+class	alphabetic	a674	a67b
+class	alphabetic	a67f	a6ef
+class	alphabetic	a717	a71f
+class	alphabetic	a722	a788
+class	alphabetic	a78b	a7dc
+class	alphabetic	a7f1	a805
+class	alphabetic	a807	a827
+class	alphabetic	a840	a873
+class	alphabetic	a880	a8c3
+class	alphabetic	a8c5	a8c5
+class	alphabetic	a8f2	a8f7
+class	alphabetic	a8fb	a8fb
+class	alphabetic	a8fd	a8ff
+class	alphabetic	a90a	a92a
+class	alphabetic	a930	a952
+class	alphabetic	a960	a97c
+class	alphabetic	a980	a9b2
+class	alphabetic	a9b4	a9bf
+class	alphabetic	a9cf	a9cf
+class	alphabetic	a9e0	a9ef
+class	alphabetic	a9fa	a9fe
+class	alphabetic	aa00	aa36
+class	alphabetic	aa40	aa4d
+class	alphabetic	aa60	aa76
+class	alphabetic	aa7a	aabe
+class	alphabetic	aac0	aac0
+class	alphabetic	aac2	aac2
+class	alphabetic	aadb	aadd
+class	alphabetic	aae0	aaef
+class	alphabetic	aaf2	aaf5
+class	alphabetic	ab01	ab06
+class	alphabetic	ab09	ab0e
+class	alphabetic	ab11	ab16
+class	alphabetic	ab20	ab26
+class	alphabetic	ab28	ab2e
+class	alphabetic	ab30	ab5a
+class	alphabetic	ab5c	ab69
+class	alphabetic	ab70	abea
+class	alphabetic	ac00	d7a3
+class	alphabetic	d7b0	d7c6
+class	alphabetic	d7cb	d7fb
+class	alphabetic	f900	fa6d
+class	alphabetic	fa70	fad9
+class	alphabetic	fb00	fb06
+class	alphabetic	fb13	fb17
+class	alphabetic	fb1d	fb28
+class	alphabetic	fb2a	fb36
+class	alphabetic	fb38	fb3c
+class	alphabetic	fb3e	fb3e
+class	alphabetic	fb40	fb41
+class	alphabetic	fb43	fb44
+class	alphabetic	fb46	fbb1
+class	alphabetic	fbd3	fd3d
+class	alphabetic	fd50	fd8f
+class	alphabetic	fd92	fdc7
+class	alphabetic	fdf0	fdfb
+class	alphabetic	fe70	fe74
+class	alphabetic	fe76	fefc
+class	alphabetic	ff21	ff3a
+class	alphabetic	ff41	ff5a
+class	alphabetic	ff66	ffbe
+class	alphabetic	ffc2	ffc7
+class	alphabetic	ffca	ffcf
+class	alphabetic	ffd2	ffd7
+class	alphabetic	ffda	ffdc
+class	alphabetic	10000	1000b
+class	alphabetic	1000d	10026
+class	alphabetic	10028	1003a
+class	alphabetic	1003c	1003d
+class	alphabetic	1003f	1004d
+class	alphabetic	10050	1005d
+class	alphabetic	10080	100fa
+class	alphabetic	10140	10174
+class	alphabetic	10280	1029c
+class	alphabetic	102a0	102d0
+class	alphabetic	10300	1031f
+class	alphabetic	1032d	1034a
+class	alphabetic	10350	1037a
+class	alphabetic	10380	1039d
+class	alphabetic	103a0	103c3
+class	alphabetic	103c8	103cf
+class	alphabetic	103d1	103d5
+class	alphabetic	10400	1049d
+class	alphabetic	104b0	104d3
+class	alphabetic	104d8	104fb
+class	alphabetic	10500	10527
+class	alphabetic	10530	10563
+class	alphabetic	10570	1057a
+class	alphabetic	1057c	1058a
+class	alphabetic	1058c	10592
+class	alphabetic	10594	10595
+class	alphabetic	10597	105a1
+class	alphabetic	105a3	105b1
+class	alphabetic	105b3	105b9
+class	alphabetic	105bb	105bc
+class	alphabetic	105c0	105f3
+class	alphabetic	10600	10736
+class	alphabetic	10740	10755
+class	alphabetic	10760	10767
+class	alphabetic	10780	10785
+class	alphabetic	10787	107b0
+class	alphabetic	107b2	107ba
+class	alphabetic	10800	10805
+class	alphabetic	10808	10808
+class	alphabetic	1080a	10835
+class	alphabetic	10837	10838
+class	alphabetic	1083c	1083c
+class	alphabetic	1083f	10855
+class	alphabetic	10860	10876
+class	alphabetic	10880	1089e
+class	alphabetic	108e0	108f2
+class	alphabetic	108f4	108f5
+class	alphabetic	10900	10915
+class	alphabetic	10920	10939
+class	alphabetic	10940	10959
+class	alphabetic	10980	109b7
+class	alphabetic	109be	109bf
+class	alphabetic	10a00	10a03
+class	alphabetic	10a05	10a06
+class	alphabetic	10a0c	10a13
+class	alphabetic	10a15	10a17
+class	alphabetic	10a19	10a35
+class	alphabetic	10a60	10a7c
+class	alphabetic	10a80	10a9c
+class	alphabetic	10ac0	10ac7
+class	alphabetic	10ac9	10ae4
+class	alphabetic	10b00	10b35
+class	alphabetic	10b40	10b55
+class	alphabetic	10b60	10b72
+class	alphabetic	10b80	10b91
+class	alphabetic	10c00	10c48
+class	alphabetic	10c80	10cb2
+class	alphabetic	10cc0	10cf2
+class	alphabetic	10d00	10d27
+class	alphabetic	10d4a	10d65
+class	alphabetic	10d69	10d69
+class	alphabetic	10d6f	10d85
+class	alphabetic	10e80	10ea9
+class	alphabetic	10eab	10eac
+class	alphabetic	10eb0	10eb1
+class	alphabetic	10ec2	10ec7
+class	alphabetic	10efa	10efc
+class	alphabetic	10f00	10f1c
+class	alphabetic	10f27	10f27
+class	alphabetic	10f30	10f45
+class	alphabetic	10f70	10f81
+class	alphabetic	10fb0	10fc4
+class	alphabetic	10fe0	10ff6
+class	alphabetic	11000	11045
+class	alphabetic	11071	11075
+class	alphabetic	11080	110b8
+class	alphabetic	110c2	110c2
+class	alphabetic	110d0	110e8
+class	alphabetic	11100	11132
+class	alphabetic	11144	11147
+class	alphabetic	11150	11172
+class	alphabetic	11176	11176
+class	alphabetic	11180	111bf
+class	alphabetic	111c1	111c4
+class	alphabetic	111ce	111cf
+class	alphabetic	111da	111da
+class	alphabetic	111dc	111dc
+class	alphabetic	11200	11211
+class	alphabetic	11213	11234
+class	alphabetic	11237	11237
+class	alphabetic	1123e	11241
+class	alphabetic	11280	11286
+class	alphabetic	11288	11288
+class	alphabetic	1128a	1128d
+class	alphabetic	1128f	1129d
+class	alphabetic	1129f	112a8
+class	alphabetic	112b0	112e8
+class	alphabetic	11300	11303
+class	alphabetic	11305	1130c
+class	alphabetic	1130f	11310
+class	alphabetic	11313	11328
+class	alphabetic	1132a	11330
+class	alphabetic	11332	11333
+class	alphabetic	11335	11339
+class	alphabetic	1133d	11344
+class	alphabetic	11347	11348
+class	alphabetic	1134b	1134c
+class	alphabetic	11350	11350
+class	alphabetic	11357	11357
+class	alphabetic	1135d	11363
+class	alphabetic	11380	11389
+class	alphabetic	1138b	1138b
+class	alphabetic	1138e	1138e
+class	alphabetic	11390	113b5
+class	alphabetic	113b7	113c0
+class	alphabetic	113c2	113c2
+class	alphabetic	113c5	113c5
+class	alphabetic	113c7	113ca
+class	alphabetic	113cc	113cd
+class	alphabetic	113d1	113d1
+class	alphabetic	113d3	113d3
+class	alphabetic	11400	11441
+class	alphabetic	11443	11445
+class	alphabetic	11447	1144a
+class	alphabetic	1145f	11461
+class	alphabetic	11480	114c1
+class	alphabetic	114c4	114c5
+class	alphabetic	114c7	114c7
+class	alphabetic	11580	115b5
+class	alphabetic	115b8	115be
+class	alphabetic	115d8	115dd
+class	alphabetic	11600	1163e
+class	alphabetic	11640	11640
+class	alphabetic	11644	11644
+class	alphabetic	11680	116b5
+class	alphabetic	116b8	116b8
+class	alphabetic	11700	1171a
+class	alphabetic	1171d	1172a
+class	alphabetic	11740	11746
+class	alphabetic	11800	11838
+class	alphabetic	118a0	118df
+class	alphabetic	118ff	11906
+class	alphabetic	11909	11909
+class	alphabetic	1190c	11913
+class	alphabetic	11915	11916
+class	alphabetic	11918	11935
+class	alphabetic	11937	11938
+class	alphabetic	1193b	1193c
+class	alphabetic	1193f	11942
+class	alphabetic	119a0	119a7
+class	alphabetic	119aa	119d7
+class	alphabetic	119da	119df
+class	alphabetic	119e1	119e1
+class	alphabetic	119e3	119e4
+class	alphabetic	11a00	11a32
+class	alphabetic	11a35	11a3e
+class	alphabetic	11a50	11a97
+class	alphabetic	11a9d	11a9d
+class	alphabetic	11ab0	11af8
+class	alphabetic	11b60	11b67
+class	alphabetic	11bc0	11be0
+class	alphabetic	11c00	11c08
+class	alphabetic	11c0a	11c36
+class	alphabetic	11c38	11c3e
+class	alphabetic	11c40	11c40
+class	alphabetic	11c72	11c8f
+class	alphabetic	11c92	11ca7
+class	alphabetic	11ca9	11cb6
+class	alphabetic	11d00	11d06
+class	alphabetic	11d08	11d09
+class	alphabetic	11d0b	11d36
+class	alphabetic	11d3a	11d3a
+class	alphabetic	11d3c	11d3d
+class	alphabetic	11d3f	11d41
+class	alphabetic	11d43	11d43
+class	alphabetic	11d46	11d47
+class	alphabetic	11d60	11d65
+class	alphabetic	11d67	11d68
+class	alphabetic	11d6a	11d8e
+class	alphabetic	11d90	11d91
+class	alphabetic	11d93	11d96
+class	alphabetic	11d98	11d98
+class	alphabetic	11db0	11ddb
+class	alphabetic	11ee0	11ef6
+class	alphabetic	11f00	11f10
+class	alphabetic	11f12	11f3a
+class	alphabetic	11f3e	11f40
+class	alphabetic	11fb0	11fb0
+class	alphabetic	12000	12399
+class	alphabetic	12400	1246e
+class	alphabetic	12480	12543
+class	alphabetic	12f90	12ff0
+class	alphabetic	13000	1342f
+class	alphabetic	13441	13446
+class	alphabetic	13460	143fa
+class	alphabetic	14400	14646
+class	alphabetic	16100	1612e
+class	alphabetic	16800	16a38
+class	alphabetic	16a40	16a5e
+class	alphabetic	16a70	16abe
+class	alphabetic	16ad0	16aed
+class	alphabetic	16b00	16b2f
+class	alphabetic	16b40	16b43
+class	alphabetic	16b63	16b77
+class	alphabetic	16b7d	16b8f
+class	alphabetic	16d40	16d6c
+class	alphabetic	16e40	16e7f
+class	alphabetic	16ea0	16eb8
+class	alphabetic	16ebb	16ed3
+class	alphabetic	16f00	16f4a
+class	alphabetic	16f4f	16f87
+class	alphabetic	16f8f	16f9f
+class	alphabetic	16fe0	16fe1
+class	alphabetic	16fe3	16fe3
+class	alphabetic	16ff0	16ff6
+class	alphabetic	17000	18cd5
+class	alphabetic	18cff	18d1e
+class	alphabetic	18d80	18df2
+class	alphabetic	1aff0	1aff3
+class	alphabetic	1aff5	1affb
+class	alphabetic	1affd	1affe
+class	alphabetic	1b000	1b122
+class	alphabetic	1b132	1b132
+class	alphabetic	1b150	1b152
+class	alphabetic	1b155	1b155
+class	alphabetic	1b164	1b167
+class	alphabetic	1b170	1b2fb
+class	alphabetic	1bc00	1bc6a
+class	alphabetic	1bc70	1bc7c
+class	alphabetic	1bc80	1bc88
+class	alphabetic	1bc90	1bc99
+class	alphabetic	1bc9e	1bc9e
+class	alphabetic	1d400	1d454
+class	alphabetic	1d456	1d49c
+class	alphabetic	1d49e	1d49f
+class	alphabetic	1d4a2	1d4a2
+class	alphabetic	1d4a5	1d4a6
+class	alphabetic	1d4a9	1d4ac
+class	alphabetic	1d4ae	1d4b9
+class	alphabetic	1d4bb	1d4bb
+class	alphabetic	1d4bd	1d4c3
+class	alphabetic	1d4c5	1d505
+class	alphabetic	1d507	1d50a
+class	alphabetic	1d50d	1d514
+class	alphabetic	1d516	1d51c
+class	alphabetic	1d51e	1d539
+class	alphabetic	1d53b	1d53e
+class	alphabetic	1d540	1d544
+class	alphabetic	1d546	1d546
+class	alphabetic	1d54a	1d550
+class	alphabetic	1d552	1d6a5
+class	alphabetic	1d6a8	1d6c0
+class	alphabetic	1d6c2	1d6da
+class	alphabetic	1d6dc	1d6fa
+class	alphabetic	1d6fc	1d714
+class	alphabetic	1d716	1d734
+class	alphabetic	1d736	1d74e
+class	alphabetic	1d750	1d76e
+class	alphabetic	1d770	1d788
+class	alphabetic	1d78a	1d7a8
+class	alphabetic	1d7aa	1d7c2
+class	alphabetic	1d7c4	1d7cb
+class	alphabetic	1df00	1df1e
+class	alphabetic	1df25	1df2a
+class	alphabetic	1e000	1e006
+class	alphabetic	1e008	1e018
+class	alphabetic	1e01b	1e021
+class	alphabetic	1e023	1e024
+class	alphabetic	1e026	1e02a
+class	alphabetic	1e030	1e06d
+class	alphabetic	1e08f	1e08f
+class	alphabetic	1e100	1e12c
+class	alphabetic	1e137	1e13d
+class	alphabetic	1e14e	1e14e
+class	alphabetic	1e290	1e2ad
+class	alphabetic	1e2c0	1e2eb
+class	alphabetic	1e4d0	1e4eb
+class	alphabetic	1e5d0	1e5ed
+class	alphabetic	1e5f0	1e5f0
+class	alphabetic	1e6c0	1e6de
+class	alphabetic	1e6e0	1e6f5
+class	alphabetic	1e6fe	1e6ff
+class	alphabetic	1e7e0	1e7e6
+class	alphabetic	1e7e8	1e7eb
+class	alphabetic	1e7ed	1e7ee
+class	alphabetic	1e7f0	1e7fe
+class	alphabetic	1e800	1e8c4
+class	alphabetic	1e900	1e943
+class	alphabetic	1e947	1e947
+class	alphabetic	1e94b	1e94b
+class	alphabetic	1ee00	1ee03
+class	alphabetic	1ee05	1ee1f
+class	alphabetic	1ee21	1ee22
+class	alphabetic	1ee24	1ee24
+class	alphabetic	1ee27	1ee27
+class	alphabetic	1ee29	1ee32
+class	alphabetic	1ee34	1ee37
+class	alphabetic	1ee39	1ee39
+class	alphabetic	1ee3b	1ee3b
+class	alphabetic	1ee42	1ee42
+class	alphabetic	1ee47	1ee47
+class	alphabetic	1ee49	1ee49
+class	alphabetic	1ee4b	1ee4b
+class	alphabetic	1ee4d	1ee4f
+class	alphabetic	1ee51	1ee52
+class	alphabetic	1ee54	1ee54
+class	alphabetic	1ee57	1ee57
+class	alphabetic	1ee59	1ee59
+class	alphabetic	1ee5b	1ee5b
+class	alphabetic	1ee5d	1ee5d
+class	alphabetic	1ee5f	1ee5f
+class	alphabetic	1ee61	1ee62
+class	alphabetic	1ee64	1ee64
+class	alphabetic	1ee67	1ee6a
+class	alphabetic	1ee6c	1ee72
+class	alphabetic	1ee74	1ee77
+class	alphabetic	1ee79	1ee7c
+class	alphabetic	1ee7e	1ee7e
+class	alphabetic	1ee80	1ee89
+class	alphabetic	1ee8b	1ee9b
+class	alphabetic	1eea1	1eea3
+class	alphabetic	1eea5	1eea9
+class	alphabetic	1eeab	1eebb
+class	alphabetic	1f130	1f149
+class	alphabetic	1f150	1f169
+class	alphabetic	1f170	1f189
+class	alphabetic	20000	2a6df
+class	alphabetic	2a700	2b81d
+class	alphabetic	2b820	2cead
+class	alphabetic	2ceb0	2ebe0
+class	alphabetic	2ebf0	2ee5d
+class	alphabetic	2f800	2fa1d
+class	alphabetic	30000	3134a
+class	alphabetic	31350	33479
+class	numeric	30	39
+class	numeric	b2	b3
+class	numeric	b9	b9
+class	numeric	bc	be
+class	numeric	660	669
+class	numeric	6f0	6f9
+class	numeric	7c0	7c9
+class	numeric	966	96f
+class	numeric	9e6	9ef
+class	numeric	9f4	9f9
+class	numeric	a66	a6f
+class	numeric	ae6	aef
+class	numeric	b66	b6f
+class	numeric	b72	b77
+class	numeric	be6	bf2
+class	numeric	c66	c6f
+class	numeric	c78	c7e
+class	numeric	ce6	cef
+class	numeric	d58	d5e
+class	numeric	d66	d78
+class	numeric	de6	def
+class	numeric	e50	e59
+class	numeric	ed0	ed9
+class	numeric	f20	f33
+class	numeric	1040	1049
+class	numeric	1090	1099
+class	numeric	1369	137c
+class	numeric	16ee	16f0
+class	numeric	17e0	17e9
+class	numeric	17f0	17f9
+class	numeric	1810	1819
+class	numeric	1946	194f
+class	numeric	19d0	19da
+class	numeric	1a80	1a89
+class	numeric	1a90	1a99
+class	numeric	1b50	1b59
+class	numeric	1bb0	1bb9
+class	numeric	1c40	1c49
+class	numeric	1c50	1c59
+class	numeric	2070	2070
+class	numeric	2074	2079
+class	numeric	2080	2089
+class	numeric	2150	2182
+class	numeric	2185	2189
+class	numeric	2460	249b
+class	numeric	24ea	24ff
+class	numeric	2776	2793
+class	numeric	2cfd	2cfd
+class	numeric	3007	3007
+class	numeric	3021	3029
+class	numeric	3038	303a
+class	numeric	3192	3195
+class	numeric	3220	3229
+class	numeric	3248	324f
+class	numeric	3251	325f
+class	numeric	3280	3289
+class	numeric	32b1	32bf
+class	numeric	a620	a629
+class	numeric	a6e6	a6ef
+class	numeric	a830	a835
+class	numeric	a8d0	a8d9
+class	numeric	a900	a909
+class	numeric	a9d0	a9d9
+class	numeric	a9f0	a9f9
+class	numeric	aa50	aa59
+class	numeric	abf0	abf9
+class	numeric	ff10	ff19
+class	numeric	10107	10133
+class	numeric	10140	10178
+class	numeric	1018a	1018b
+class	numeric	102e1	102fb
+class	numeric	10320	10323
+class	numeric	10341	10341
+class	numeric	1034a	1034a
+class	numeric	103d1	103d5
+class	numeric	104a0	104a9
+class	numeric	10858	1085f
+class	numeric	10879	1087f
+class	numeric	108a7	108af
+class	numeric	108fb	108ff
+class	numeric	10916	1091b
+class	numeric	109bc	109bd
+class	numeric	109c0	109cf
+class	numeric	109d2	109ff
+class	numeric	10a40	10a48
+class	numeric	10a7d	10a7e
+class	numeric	10a9d	10a9f
+class	numeric	10aeb	10aef
+class	numeric	10b58	10b5f
+class	numeric	10b78	10b7f
+class	numeric	10ba9	10baf
+class	numeric	10cfa	10cff
+class	numeric	10d30	10d39
+class	numeric	10d40	10d49
+class	numeric	10e60	10e7e
+class	numeric	10f1d	10f26
+class	numeric	10f51	10f54
+class	numeric	10fc5	10fcb
+class	numeric	11052	1106f
+class	numeric	110f0	110f9
+class	numeric	11136	1113f
+class	numeric	111d0	111d9
+class	numeric	111e1	111f4
+class	numeric	112f0	112f9
+class	numeric	11450	11459
+class	numeric	114d0	114d9
+class	numeric	11650	11659
+class	numeric	116c0	116c9
+class	numeric	116d0	116e3
+class	numeric	11730	1173b
+class	numeric	118e0	118f2
+class	numeric	11950	11959
+class	numeric	11bf0	11bf9
+class	numeric	11c50	11c6c
+class	numeric	11d50	11d59
+class	numeric	11da0	11da9
+class	numeric	11de0	11de9
+class	numeric	11f50	11f59
+class	numeric	11fc0	11fd4
+class	numeric	12400	1246e
+class	numeric	16130	16139
+class	numeric	16a60	16a69
+class	numeric	16ac0	16ac9
+class	numeric	16b50	16b59
+class	numeric	16b5b	16b61
+class	numeric	16d70	16d79
+class	numeric	16e80	16e96
+class	numeric	16ff4	16ff6
+class	numeric	1ccf0	1ccf9
+class	numeric	1d2c0	1d2d3
+class	numeric	1d2e0	1d2f3
+class	numeric	1d360	1d378
+class	numeric	1d7ce	1d7ff
+class	numeric	1e140	1e149
+class	numeric	1e2f0	1e2f9
+class	numeric	1e4f0	1e4f9
+class	numeric	1e5f1	1e5fa
+class	numeric	1e8c7	1e8cf
+class	numeric	1e950	1e959
+class	numeric	1ec71	1ecab
+class	numeric	1ecad	1ecaf
+class	numeric	1ecb1	1ecb4
+class	numeric	1ed01	1ed2d
+class	numeric	1ed2f	1ed3d
+class	numeric	1f100	1f10c
+class	numeric	1fbf0	1fbf9
+class	alphanumeric	30	39
+class	alphanumeric	41	5a
+class	alphanumeric	61	7a
+class	alphanumeric	aa	aa
+class	alphanumeric	b2	b3
+class	alphanumeric	b5	b5
+class	alphanumeric	b9	ba
+class	alphanumeric	bc	be
+class	alphanumeric	c0	d6
+class	alphanumeric	d8	f6
+class	alphanumeric	f8	2c1
+class	alphanumeric	2c6	2d1
+class	alphanumeric	2e0	2e4
+class	alphanumeric	2ec	2ec
+class	alphanumeric	2ee	2ee
+class	alphanumeric	345	345
+class	alphanumeric	363	374
+class	alphanumeric	376	377
+class	alphanumeric	37a	37d
+class	alphanumeric	37f	37f
+class	alphanumeric	386	386
+class	alphanumeric	388	38a
+class	alphanumeric	38c	38c
+class	alphanumeric	38e	3a1
+class	alphanumeric	3a3	3f5
+class	alphanumeric	3f7	481
+class	alphanumeric	48a	52f
+class	alphanumeric	531	556
+class	alphanumeric	559	559
+class	alphanumeric	560	588
+class	alphanumeric	5b0	5bd
+class	alphanumeric	5bf	5bf
+class	alphanumeric	5c1	5c2
+class	alphanumeric	5c4	5c5
+class	alphanumeric	5c7	5c7
+class	alphanumeric	5d0	5ea
+class	alphanumeric	5ef	5f2
+class	alphanumeric	610	61a
+class	alphanumeric	620	657
+class	alphanumeric	659	669
+class	alphanumeric	66e	6d3
+class	alphanumeric	6d5	6dc
+class	alphanumeric	6e1	6e8
+class	alphanumeric	6ed	6fc
+class	alphanumeric	6ff	6ff
+class	alphanumeric	710	73f
+class	alphanumeric	74d	7b1
+class	alphanumeric	7c0	7ea
+class	alphanumeric	7f4	7f5
+class	alphanumeric	7fa	7fa
+class	alphanumeric	800	817
+class	alphanumeric	81a	82c
+class	alphanumeric	840	858
+class	alphanumeric	860	86a
+class	alphanumeric	870	887
+class	alphanumeric	889	88f
+class	alphanumeric	897	897
+class	alphanumeric	8a0	8c9
+class	alphanumeric	8d4	8df
+class	alphanumeric	8e3	8e9
+class	alphanumeric	8f0	93b
+class	alphanumeric	93d	94c
+class	alphanumeric	94e	950
+class	alphanumeric	955	963
+class	alphanumeric	966	96f
+class	alphanumeric	971	983
+class	alphanumeric	985	98c
+class	alphanumeric	98f	990
+class	alphanumeric	993	9a8
+class	alphanumeric	9aa	9b0
+class	alphanumeric	9b2	9b2
+class	alphanumeric	9b6	9b9
+class	alphanumeric	9bd	9c4
+class	alphanumeric	9c7	9c8
+class	alphanumeric	9cb	9cc
+class	alphanumeric	9ce	9ce
+class	alphanumeric	9d7	9d7
+class	alphanumeric	9dc	9dd
+class	alphanumeric	9df	9e3
+class	alphanumeric	9e6	9f1
+class	alphanumeric	9f4	9f9
+class	alphanumeric	9fc	9fc
+class	alphanumeric	a01	a03
+class	alphanumeric	a05	a0a
+class	alphanumeric	a0f	a10
+class	alphanumeric	a13	a28
+class	alphanumeric	a2a	a30
+class	alphanumeric	a32	a33
+class	alphanumeric	a35	a36
+class	alphanumeric	a38	a39
+class	alphanumeric	a3e	a42
+class	alphanumeric	a47	a48
+class	alphanumeric	a4b	a4c
+class	alphanumeric	a51	a51
+class	alphanumeric	a59	a5c
+class	alphanumeric	a5e	a5e
+class	alphanumeric	a66	a75
+class	alphanumeric	a81	a83
+class	alphanumeric	a85	a8d
+class	alphanumeric	a8f	a91
+class	alphanumeric	a93	aa8
+class	alphanumeric	aaa	ab0
+class	alphanumeric	ab2	ab3
+class	alphanumeric	ab5	ab9
+class	alphanumeric	abd	ac5
+class	alphanumeric	ac7	ac9
+class	alphanumeric	acb	acc
+class	alphanumeric	ad0	ad0
+class	alphanumeric	ae0	ae3
+class	alphanumeric	ae6	aef
+class	alphanumeric	af9	afc
+class	alphanumeric	b01	b03
+class	alphanumeric	b05	b0c
+class	alphanumeric	b0f	b10
+class	alphanumeric	b13	b28
+class	alphanumeric	b2a	b30
+class	alphanumeric	b32	b33
+class	alphanumeric	b35	b39
+class	alphanumeric	b3d	b44
+class	alphanumeric	b47	b48
+class	alphanumeric	b4b	b4c
+class	alphanumeric	b56	b57
+class	alphanumeric	b5c	b5d
+class	alphanumeric	b5f	b63
+class	alphanumeric	b66	b6f
+class	alphanumeric	b71	b77
+class	alphanumeric	b82	b83
+class	alphanumeric	b85	b8a
+class	alphanumeric	b8e	b90
+class	alphanumeric	b92	b95
+class	alphanumeric	b99	b9a
+class	alphanumeric	b9c	b9c
+class	alphanumeric	b9e	b9f
+class	alphanumeric	ba3	ba4
+class	alphanumeric	ba8	baa
+class	alphanumeric	bae	bb9
+class	alphanumeric	bbe	bc2
+class	alphanumeric	bc6	bc8
+class	alphanumeric	bca	bcc
+class	alphanumeric	bd0	bd0
+class	alphanumeric	bd7	bd7
+class	alphanumeric	be6	bf2
+class	alphanumeric	c00	c0c
+class	alphanumeric	c0e	c10
+class	alphanumeric	c12	c28
+class	alphanumeric	c2a	c39
+class	alphanumeric	c3d	c44
+class	alphanumeric	c46	c48
+class	alphanumeric	c4a	c4c
+class	alphanumeric	c55	c56
+class	alphanumeric	c58	c5a
+class	alphanumeric	c5c	c5d
+class	alphanumeric	c60	c63
+class	alphanumeric	c66	c6f
+class	alphanumeric	c78	c7e
+class	alphanumeric	c80	c83
+class	alphanumeric	c85	c8c
+class	alphanumeric	c8e	c90
+class	alphanumeric	c92	ca8
+class	alphanumeric	caa	cb3
+class	alphanumeric	cb5	cb9
+class	alphanumeric	cbd	cc4
+class	alphanumeric	cc6	cc8
+class	alphanumeric	cca	ccc
+class	alphanumeric	cd5	cd6
+class	alphanumeric	cdc	cde
+class	alphanumeric	ce0	ce3
+class	alphanumeric	ce6	cef
+class	alphanumeric	cf1	cf3
+class	alphanumeric	d00	d0c
+class	alphanumeric	d0e	d10
+class	alphanumeric	d12	d3a
+class	alphanumeric	d3d	d44
+class	alphanumeric	d46	d48
+class	alphanumeric	d4a	d4c
+class	alphanumeric	d4e	d4e
+class	alphanumeric	d54	d63
+class	alphanumeric	d66	d78
+class	alphanumeric	d7a	d7f
+class	alphanumeric	d81	d83
+class	alphanumeric	d85	d96
+class	alphanumeric	d9a	db1
+class	alphanumeric	db3	dbb
+class	alphanumeric	dbd	dbd
+class	alphanumeric	dc0	dc6
+class	alphanumeric	dcf	dd4
+class	alphanumeric	dd6	dd6
+class	alphanumeric	dd8	ddf
+class	alphanumeric	de6	def
+class	alphanumeric	df2	df3
+class	alphanumeric	e01	e3a
+class	alphanumeric	e40	e46
+class	alphanumeric	e4d	e4d
+class	alphanumeric	e50	e59
+class	alphanumeric	e81	e82
+class	alphanumeric	e84	e84
+class	alphanumeric	e86	e8a
+class	alphanumeric	e8c	ea3
+class	alphanumeric	ea5	ea5
+class	alphanumeric	ea7	eb9
+class	alphanumeric	ebb	ebd
+class	alphanumeric	ec0	ec4
+class	alphanumeric	ec6	ec6
+class	alphanumeric	ecd	ecd
+class	alphanumeric	ed0	ed9
+class	alphanumeric	edc	edf
+class	alphanumeric	f00	f00
+class	alphanumeric	f20	f33
+class	alphanumeric	f40	f47
+class	alphanumeric	f49	f6c
+class	alphanumeric	f71	f83
+class	alphanumeric	f88	f97
+class	alphanumeric	f99	fbc
+class	alphanumeric	1000	1036
+class	alphanumeric	1038	1038
+class	alphanumeric	103b	1049
+class	alphanumeric	1050	109d
+class	alphanumeric	10a0	10c5
+class	alphanumeric	10c7	10c7
+class	alphanumeric	10cd	10cd
+class	alphanumeric	10d0	10fa
+class	alphanumeric	10fc	1248
+class	alphanumeric	124a	124d
+class	alphanumeric	1250	1256
+class	alphanumeric	1258	1258
+class	alphanumeric	125a	125d
+class	alphanumeric	1260	1288
+class	alphanumeric	128a	128d
+class	alphanumeric	1290	12b0
+class	alphanumeric	12b2	12b5
+class	alphanumeric	12b8	12be
+class	alphanumeric	12c0	12c0
+class	alphanumeric	12c2	12c5
+class	alphanumeric	12c8	12d6
+class	alphanumeric	12d8	1310
+class	alphanumeric	1312	1315
+class	alphanumeric	1318	135a
+class	alphanumeric	1369	137c
+class	alphanumeric	1380	138f
+class	alphanumeric	13a0	13f5
+class	alphanumeric	13f8	13fd
+class	alphanumeric	1401	166c
+class	alphanumeric	166f	167f
+class	alphanumeric	1681	169a
+class	alphanumeric	16a0	16ea
+class	alphanumeric	16ee	16f8
+class	alphanumeric	1700	1713
+class	alphanumeric	171f	1733
+class	alphanumeric	1740	1753
+class	alphanumeric	1760	176c
+class	alphanumeric	176e	1770
+class	alphanumeric	1772	1773
+class	alphanumeric	1780	17b3
+class	alphanumeric	17b6	17c8
+class	alphanumeric	17d7	17d7
+class	alphanumeric	17dc	17dc
+class	alphanumeric	17e0	17e9
+class	alphanumeric	17f0	17f9
+class	alphanumeric	1810	1819
+class	alphanumeric	1820	1878
+class	alphanumeric	1880	18aa
+class	alphanumeric	18b0	18f5
+class	alphanumeric	1900	191e
+class	alphanumeric	1920	192b
+class	alphanumeric	1930	1938
+class	alphanumeric	1946	196d
+class	alphanumeric	1970	1974
+class	alphanumeric	1980	19ab
+class	alphanumeric	19b0	19c9
+class	alphanumeric	19d0	19da
+class	alphanumeric	1a00	1a1b
+class	alphanumeric	1a20	1a5e
+class	alphanumeric	1a61	1a74
+class	alphanumeric	1a80	1a89
+class	alphanumeric	1a90	1a99
+class	alphanumeric	1aa7	1aa7
+class	alphanumeric	1abf	1ac0
+class	alphanumeric	1acc	1ace
+class	alphanumeric	1b00	1b33
+class	alphanumeric	1b35	1b43
+class	alphanumeric	1b45	1b4c
+class	alphanumeric	1b50	1b59
+class	alphanumeric	1b80	1ba9
+class	alphanumeric	1bac	1be5
+class	alphanumeric	1be7	1bf1
+class	alphanumeric	1c00	1c36
+class	alphanumeric	1c40	1c49
+class	alphanumeric	1c4d	1c7d
+class	alphanumeric	1c80	1c8a
+class	alphanumeric	1c90	1cba
+class	alphanumeric	1cbd	1cbf
+class	alphanumeric	1ce9	1cec
+class	alphanumeric	1cee	1cf3
+class	alphanumeric	1cf5	1cf6
+class	alphanumeric	1cfa	1cfa
+class	alphanumeric	1d00	1dbf
+class	alphanumeric	1dd3	1df4
+class	alphanumeric	1e00	1f15
+class	alphanumeric	1f18	1f1d
+class	alphanumeric	1f20	1f45
+class	alphanumeric	1f48	1f4d
+class	alphanumeric	1f50	1f57
+class	alphanumeric	1f59	1f59
+class	alphanumeric	1f5b	1f5b
+class	alphanumeric	1f5d	1f5d
+class	alphanumeric	1f5f	1f7d
+class	alphanumeric	1f80	1fb4
+class	alphanumeric	1fb6	1fbc
+class	alphanumeric	1fbe	1fbe
+class	alphanumeric	1fc2	1fc4
+class	alphanumeric	1fc6	1fcc
+class	alphanumeric	1fd0	1fd3
+class	alphanumeric	1fd6	1fdb
+class	alphanumeric	1fe0	1fec
+class	alphanumeric	1ff2	1ff4
+class	alphanumeric	1ff6	1ffc
+class	alphanumeric	2070	2071
+class	alphanumeric	2074	2079
+class	alphanumeric	207f	2089
+class	alphanumeric	2090	209c
+class	alphanumeric	2102	2102
+class	alphanumeric	2107	2107
+class	alphanumeric	210a	2113
+class	alphanumeric	2115	2115
+class	alphanumeric	2119	211d
+class	alphanumeric	2124	2124
+class	alphanumeric	2126	2126
+class	alphanumeric	2128	2128
+class	alphanumeric	212a	212d
+class	alphanumeric	212f	2139
+class	alphanumeric	213c	213f
+class	alphanumeric	2145	2149
+class	alphanumeric	214e	214e
+class	alphanumeric	2150	2189
+class	alphanumeric	2460	249b
+class	alphanumeric	24b6	24ff
+class	alphanumeric	2776	2793
+class	alphanumeric	2c00	2ce4
+class	alphanumeric	2ceb	2cee
+class	alphanumeric	2cf2	2cf3
+class	alphanumeric	2cfd	2cfd
+class	alphanumeric	2d00	2d25
+class	alphanumeric	2d27	2d27
+class	alphanumeric	2d2d	2d2d
+class	alphanumeric	2d30	2d67
+class	alphanumeric	2d6f	2d6f
+class	alphanumeric	2d80	2d96
+class	alphanumeric	2da0	2da6
+class	alphanumeric	2da8	2dae
+class	alphanumeric	2db0	2db6
+class	alphanumeric	2db8	2dbe
+class	alphanumeric	2dc0	2dc6
+class	alphanumeric	2dc8	2dce
+class	alphanumeric	2dd0	2dd6
+class	alphanumeric	2dd8	2dde
+class	alphanumeric	2de0	2dff
+class	alphanumeric	2e2f	2e2f
+class	alphanumeric	3005	3007
+class	alphanumeric	3021	3029
+class	alphanumeric	3031	3035
+class	alphanumeric	3038	303c
+class	alphanumeric	3041	3096
+class	alphanumeric	309d	309f
+class	alphanumeric	30a1	30fa
+class	alphanumeric	30fc	30ff
+class	alphanumeric	3105	312f
+class	alphanumeric	3131	318e
+class	alphanumeric	3192	3195
+class	alphanumeric	31a0	31bf
+class	alphanumeric	31f0	31ff
+class	alphanumeric	3220	3229
+class	alphanumeric	3248	324f
+class	alphanumeric	3251	325f
+class	alphanumeric	3280	3289
+class	alphanumeric	32b1	32bf
+class	alphanumeric	3400	4dbf
+class	alphanumeric	4e00	a48c
+class	alphanumeric	a4d0	a4fd
+class	alphanumeric	a500	a60c
+class	alphanumeric	a610	a62b
+class	alphanumeric	a640	a66e
+class	alphanumeric	a674	a67b
+class	alphanumeric	a67f	a6ef
+class	alphanumeric	a717	a71f
+class	alphanumeric	a722	a788
+class	alphanumeric	a78b	a7dc
+class	alphanumeric	a7f1	a805
+class	alphanumeric	a807	a827
+class	alphanumeric	a830	a835
+class	alphanumeric	a840	a873
+class	alphanumeric	a880	a8c3
+class	alphanumeric	a8c5	a8c5
+class	alphanumeric	a8d0	a8d9
+class	alphanumeric	a8f2	a8f7
+class	alphanumeric	a8fb	a8fb
+class	alphanumeric	a8fd	a92a
+class	alphanumeric	a930	a952
+class	alphanumeric	a960	a97c
+class	alphanumeric	a980	a9b2
+class	alphanumeric	a9b4	a9bf
+class	alphanumeric	a9cf	a9d9
+class	alphanumeric	a9e0	a9fe
+class	alphanumeric	aa00	aa36
+class	alphanumeric	aa40	aa4d
+class	alphanumeric	aa50	aa59
+class	alphanumeric	aa60	aa76
+class	alphanumeric	aa7a	aabe
+class	alphanumeric	aac0	aac0
+class	alphanumeric	aac2	aac2
+class	alphanumeric	aadb	aadd
+class	alphanumeric	aae0	aaef
+class	alphanumeric	aaf2	aaf5
+class	alphanumeric	ab01	ab06
+class	alphanumeric	ab09	ab0e
+class	alphanumeric	ab11	ab16
+class	alphanumeric	ab20	ab26
+class	alphanumeric	ab28	ab2e
+class	alphanumeric	ab30	ab5a
+class	alphanumeric	ab5c	ab69
+class	alphanumeric	ab70	abea
+class	alphanumeric	abf0	abf9
+class	alphanumeric	ac00	d7a3
+class	alphanumeric	d7b0	d7c6
+class	alphanumeric	d7cb	d7fb
+class	alphanumeric	f900	fa6d
+class	alphanumeric	fa70	fad9
+class	alphanumeric	fb00	fb06
+class	alphanumeric	fb13	fb17
+class	alphanumeric	fb1d	fb28
+class	alphanumeric	fb2a	fb36
+class	alphanumeric	fb38	fb3c
+class	alphanumeric	fb3e	fb3e
+class	alphanumeric	fb40	fb41
+class	alphanumeric	fb43	fb44
+class	alphanumeric	fb46	fbb1
+class	alphanumeric	fbd3	fd3d
+class	alphanumeric	fd50	fd8f
+class	alphanumeric	fd92	fdc7
+class	alphanumeric	fdf0	fdfb
+class	alphanumeric	fe70	fe74
+class	alphanumeric	fe76	fefc
+class	alphanumeric	ff10	ff19
+class	alphanumeric	ff21	ff3a
+class	alphanumeric	ff41	ff5a
+class	alphanumeric	ff66	ffbe
+class	alphanumeric	ffc2	ffc7
+class	alphanumeric	ffca	ffcf
+class	alphanumeric	ffd2	ffd7
+class	alphanumeric	ffda	ffdc
+class	alphanumeric	10000	1000b
+class	alphanumeric	1000d	10026
+class	alphanumeric	10028	1003a
+class	alphanumeric	1003c	1003d
+class	alphanumeric	1003f	1004d
+class	alphanumeric	10050	1005d
+class	alphanumeric	10080	100fa
+class	alphanumeric	10107	10133
+class	alphanumeric	10140	10178
+class	alphanumeric	1018a	1018b
+class	alphanumeric	10280	1029c
+class	alphanumeric	102a0	102d0
+class	alphanumeric	102e1	102fb
+class	alphanumeric	10300	10323
+class	alphanumeric	1032d	1034a
+class	alphanumeric	10350	1037a
+class	alphanumeric	10380	1039d
+class	alphanumeric	103a0	103c3
+class	alphanumeric	103c8	103cf
+class	alphanumeric	103d1	103d5
+class	alphanumeric	10400	1049d
+class	alphanumeric	104a0	104a9
+class	alphanumeric	104b0	104d3
+class	alphanumeric	104d8	104fb
+class	alphanumeric	10500	10527
+class	alphanumeric	10530	10563
+class	alphanumeric	10570	1057a
+class	alphanumeric	1057c	1058a
+class	alphanumeric	1058c	10592
+class	alphanumeric	10594	10595
+class	alphanumeric	10597	105a1
+class	alphanumeric	105a3	105b1
+class	alphanumeric	105b3	105b9
+class	alphanumeric	105bb	105bc
+class	alphanumeric	105c0	105f3
+class	alphanumeric	10600	10736
+class	alphanumeric	10740	10755
+class	alphanumeric	10760	10767
+class	alphanumeric	10780	10785
+class	alphanumeric	10787	107b0
+class	alphanumeric	107b2	107ba
+class	alphanumeric	10800	10805
+class	alphanumeric	10808	10808
+class	alphanumeric	1080a	10835
+class	alphanumeric	10837	10838
+class	alphanumeric	1083c	1083c
+class	alphanumeric	1083f	10855
+class	alphanumeric	10858	10876
+class	alphanumeric	10879	1089e
+class	alphanumeric	108a7	108af
+class	alphanumeric	108e0	108f2
+class	alphanumeric	108f4	108f5
+class	alphanumeric	108fb	1091b
+class	alphanumeric	10920	10939
+class	alphanumeric	10940	10959
+class	alphanumeric	10980	109b7
+class	alphanumeric	109bc	109cf
+class	alphanumeric	109d2	10a03
+class	alphanumeric	10a05	10a06
+class	alphanumeric	10a0c	10a13
+class	alphanumeric	10a15	10a17
+class	alphanumeric	10a19	10a35
+class	alphanumeric	10a40	10a48
+class	alphanumeric	10a60	10a7e
+class	alphanumeric	10a80	10a9f
+class	alphanumeric	10ac0	10ac7
+class	alphanumeric	10ac9	10ae4
+class	alphanumeric	10aeb	10aef
+class	alphanumeric	10b00	10b35
+class	alphanumeric	10b40	10b55
+class	alphanumeric	10b58	10b72
+class	alphanumeric	10b78	10b91
+class	alphanumeric	10ba9	10baf
+class	alphanumeric	10c00	10c48
+class	alphanumeric	10c80	10cb2
+class	alphanumeric	10cc0	10cf2
+class	alphanumeric	10cfa	10d27
+class	alphanumeric	10d30	10d39
+class	alphanumeric	10d40	10d65
+class	alphanumeric	10d69	10d69
+class	alphanumeric	10d6f	10d85
+class	alphanumeric	10e60	10e7e
+class	alphanumeric	10e80	10ea9
+class	alphanumeric	10eab	10eac
+class	alphanumeric	10eb0	10eb1
+class	alphanumeric	10ec2	10ec7
+class	alphanumeric	10efa	10efc
+class	alphanumeric	10f00	10f27
+class	alphanumeric	10f30	10f45
+class	alphanumeric	10f51	10f54
+class	alphanumeric	10f70	10f81
+class	alphanumeric	10fb0	10fcb
+class	alphanumeric	10fe0	10ff6
+class	alphanumeric	11000	11045
+class	alphanumeric	11052	1106f
+class	alphanumeric	11071	11075
+class	alphanumeric	11080	110b8
+class	alphanumeric	110c2	110c2
+class	alphanumeric	110d0	110e8
+class	alphanumeric	110f0	110f9
+class	alphanumeric	11100	11132
+class	alphanumeric	11136	1113f
+class	alphanumeric	11144	11147
+class	alphanumeric	11150	11172
+class	alphanumeric	11176	11176
+class	alphanumeric	11180	111bf
+class	alphanumeric	111c1	111c4
+class	alphanumeric	111ce	111da
+class	alphanumeric	111dc	111dc
+class	alphanumeric	111e1	111f4
+class	alphanumeric	11200	11211
+class	alphanumeric	11213	11234
+class	alphanumeric	11237	11237
+class	alphanumeric	1123e	11241
+class	alphanumeric	11280	11286
+class	alphanumeric	11288	11288
+class	alphanumeric	1128a	1128d
+class	alphanumeric	1128f	1129d
+class	alphanumeric	1129f	112a8
+class	alphanumeric	112b0	112e8
+class	alphanumeric	112f0	112f9
+class	alphanumeric	11300	11303
+class	alphanumeric	11305	1130c
+class	alphanumeric	1130f	11310
+class	alphanumeric	11313	11328
+class	alphanumeric	1132a	11330
+class	alphanumeric	11332	11333
+class	alphanumeric	11335	11339
+class	alphanumeric	1133d	11344
+class	alphanumeric	11347	11348
+class	alphanumeric	1134b	1134c
+class	alphanumeric	11350	11350
+class	alphanumeric	11357	11357
+class	alphanumeric	1135d	11363
+class	alphanumeric	11380	11389
+class	alphanumeric	1138b	1138b
+class	alphanumeric	1138e	1138e
+class	alphanumeric	11390	113b5
+class	alphanumeric	113b7	113c0
+class	alphanumeric	113c2	113c2
+class	alphanumeric	113c5	113c5
+class	alphanumeric	113c7	113ca
+class	alphanumeric	113cc	113cd
+class	alphanumeric	113d1	113d1
+class	alphanumeric	113d3	113d3
+class	alphanumeric	11400	11441
+class	alphanumeric	11443	11445
+class	alphanumeric	11447	1144a
+class	alphanumeric	11450	11459
+class	alphanumeric	1145f	11461
+class	alphanumeric	11480	114c1
+class	alphanumeric	114c4	114c5
+class	alphanumeric	114c7	114c7
+class	alphanumeric	114d0	114d9
+class	alphanumeric	11580	115b5
+class	alphanumeric	115b8	115be
+class	alphanumeric	115d8	115dd
+class	alphanumeric	11600	1163e
+class	alphanumeric	11640	11640
+class	alphanumeric	11644	11644
+class	alphanumeric	11650	11659
+class	alphanumeric	11680	116b5
+class	alphanumeric	116b8	116b8
+class	alphanumeric	116c0	116c9
+class	alphanumeric	116d0	116e3
+class	alphanumeric	11700	1171a
+class	alphanumeric	1171d	1172a
+class	alphanumeric	11730	1173b
+class	alphanumeric	11740	11746
+class	alphanumeric	11800	11838
+class	alphanumeric	118a0	118f2
+class	alphanumeric	118ff	11906
+class	alphanumeric	11909	11909
+class	alphanumeric	1190c	11913
+class	alphanumeric	11915	11916
+class	alphanumeric	11918	11935
+class	alphanumeric	11937	11938
+class	alphanumeric	1193b	1193c
+class	alphanumeric	1193f	11942
+class	alphanumeric	11950	11959
+class	alphanumeric	119a0	119a7
+class	alphanumeric	119aa	119d7
+class	alphanumeric	119da	119df
+class	alphanumeric	119e1	119e1
+class	alphanumeric	119e3	119e4
+class	alphanumeric	11a00	11a32
+class	alphanumeric	11a35	11a3e
+class	alphanumeric	11a50	11a97
+class	alphanumeric	11a9d	11a9d
+class	alphanumeric	11ab0	11af8
+class	alphanumeric	11b60	11b67
+class	alphanumeric	11bc0	11be0
+class	alphanumeric	11bf0	11bf9
+class	alphanumeric	11c00	11c08
+class	alphanumeric	11c0a	11c36
+class	alphanumeric	11c38	11c3e
+class	alphanumeric	11c40	11c40
+class	alphanumeric	11c50	11c6c
+class	alphanumeric	11c72	11c8f
+class	alphanumeric	11c92	11ca7
+class	alphanumeric	11ca9	11cb6
+class	alphanumeric	11d00	11d06
+class	alphanumeric	11d08	11d09
+class	alphanumeric	11d0b	11d36
+class	alphanumeric	11d3a	11d3a
+class	alphanumeric	11d3c	11d3d
+class	alphanumeric	11d3f	11d41
+class	alphanumeric	11d43	11d43
+class	alphanumeric	11d46	11d47
+class	alphanumeric	11d50	11d59
+class	alphanumeric	11d60	11d65
+class	alphanumeric	11d67	11d68
+class	alphanumeric	11d6a	11d8e
+class	alphanumeric	11d90	11d91
+class	alphanumeric	11d93	11d96
+class	alphanumeric	11d98	11d98
+class	alphanumeric	11da0	11da9
+class	alphanumeric	11db0	11ddb
+class	alphanumeric	11de0	11de9
+class	alphanumeric	11ee0	11ef6
+class	alphanumeric	11f00	11f10
+class	alphanumeric	11f12	11f3a
+class	alphanumeric	11f3e	11f40
+class	alphanumeric	11f50	11f59
+class	alphanumeric	11fb0	11fb0
+class	alphanumeric	11fc0	11fd4
+class	alphanumeric	12000	12399
+class	alphanumeric	12400	1246e
+class	alphanumeric	12480	12543
+class	alphanumeric	12f90	12ff0
+class	alphanumeric	13000	1342f
+class	alphanumeric	13441	13446
+class	alphanumeric	13460	143fa
+class	alphanumeric	14400	14646
+class	alphanumeric	16100	1612e
+class	alphanumeric	16130	16139
+class	alphanumeric	16800	16a38
+class	alphanumeric	16a40	16a5e
+class	alphanumeric	16a60	16a69
+class	alphanumeric	16a70	16abe
+class	alphanumeric	16ac0	16ac9
+class	alphanumeric	16ad0	16aed
+class	alphanumeric	16b00	16b2f
+class	alphanumeric	16b40	16b43
+class	alphanumeric	16b50	16b59
+class	alphanumeric	16b5b	16b61
+class	alphanumeric	16b63	16b77
+class	alphanumeric	16b7d	16b8f
+class	alphanumeric	16d40	16d6c
+class	alphanumeric	16d70	16d79
+class	alphanumeric	16e40	16e96
+class	alphanumeric	16ea0	16eb8
+class	alphanumeric	16ebb	16ed3
+class	alphanumeric	16f00	16f4a
+class	alphanumeric	16f4f	16f87
+class	alphanumeric	16f8f	16f9f
+class	alphanumeric	16fe0	16fe1
+class	alphanumeric	16fe3	16fe3
+class	alphanumeric	16ff0	16ff6
+class	alphanumeric	17000	18cd5
+class	alphanumeric	18cff	18d1e
+class	alphanumeric	18d80	18df2
+class	alphanumeric	1aff0	1aff3
+class	alphanumeric	1aff5	1affb
+class	alphanumeric	1affd	1affe
+class	alphanumeric	1b000	1b122
+class	alphanumeric	1b132	1b132
+class	alphanumeric	1b150	1b152
+class	alphanumeric	1b155	1b155
+class	alphanumeric	1b164	1b167
+class	alphanumeric	1b170	1b2fb
+class	alphanumeric	1bc00	1bc6a
+class	alphanumeric	1bc70	1bc7c
+class	alphanumeric	1bc80	1bc88
+class	alphanumeric	1bc90	1bc99
+class	alphanumeric	1bc9e	1bc9e
+class	alphanumeric	1ccf0	1ccf9
+class	alphanumeric	1d2c0	1d2d3
+class	alphanumeric	1d2e0	1d2f3
+class	alphanumeric	1d360	1d378
+class	alphanumeric	1d400	1d454
+class	alphanumeric	1d456	1d49c
+class	alphanumeric	1d49e	1d49f
+class	alphanumeric	1d4a2	1d4a2
+class	alphanumeric	1d4a5	1d4a6
+class	alphanumeric	1d4a9	1d4ac
+class	alphanumeric	1d4ae	1d4b9
+class	alphanumeric	1d4bb	1d4bb
+class	alphanumeric	1d4bd	1d4c3
+class	alphanumeric	1d4c5	1d505
+class	alphanumeric	1d507	1d50a
+class	alphanumeric	1d50d	1d514
+class	alphanumeric	1d516	1d51c
+class	alphanumeric	1d51e	1d539
+class	alphanumeric	1d53b	1d53e
+class	alphanumeric	1d540	1d544
+class	alphanumeric	1d546	1d546
+class	alphanumeric	1d54a	1d550
+class	alphanumeric	1d552	1d6a5
+class	alphanumeric	1d6a8	1d6c0
+class	alphanumeric	1d6c2	1d6da
+class	alphanumeric	1d6dc	1d6fa
+class	alphanumeric	1d6fc	1d714
+class	alphanumeric	1d716	1d734
+class	alphanumeric	1d736	1d74e
+class	alphanumeric	1d750	1d76e
+class	alphanumeric	1d770	1d788
+class	alphanumeric	1d78a	1d7a8
+class	alphanumeric	1d7aa	1d7c2
+class	alphanumeric	1d7c4	1d7cb
+class	alphanumeric	1d7ce	1d7ff
+class	alphanumeric	1df00	1df1e
+class	alphanumeric	1df25	1df2a
+class	alphanumeric	1e000	1e006
+class	alphanumeric	1e008	1e018
+class	alphanumeric	1e01b	1e021
+class	alphanumeric	1e023	1e024
+class	alphanumeric	1e026	1e02a
+class	alphanumeric	1e030	1e06d
+class	alphanumeric	1e08f	1e08f
+class	alphanumeric	1e100	1e12c
+class	alphanumeric	1e137	1e13d
+class	alphanumeric	1e140	1e149
+class	alphanumeric	1e14e	1e14e
+class	alphanumeric	1e290	1e2ad
+class	alphanumeric	1e2c0	1e2eb
+class	alphanumeric	1e2f0	1e2f9
+class	alphanumeric	1e4d0	1e4eb
+class	alphanumeric	1e4f0	1e4f9
+class	alphanumeric	1e5d0	1e5ed
+class	alphanumeric	1e5f0	1e5fa
+class	alphanumeric	1e6c0	1e6de
+class	alphanumeric	1e6e0	1e6f5
+class	alphanumeric	1e6fe	1e6ff
+class	alphanumeric	1e7e0	1e7e6
+class	alphanumeric	1e7e8	1e7eb
+class	alphanumeric	1e7ed	1e7ee
+class	alphanumeric	1e7f0	1e7fe
+class	alphanumeric	1e800	1e8c4
+class	alphanumeric	1e8c7	1e8cf
+class	alphanumeric	1e900	1e943
+class	alphanumeric	1e947	1e947
+class	alphanumeric	1e94b	1e94b
+class	alphanumeric	1e950	1e959
+class	alphanumeric	1ec71	1ecab
+class	alphanumeric	1ecad	1ecaf
+class	alphanumeric	1ecb1	1ecb4
+class	alphanumeric	1ed01	1ed2d
+class	alphanumeric	1ed2f	1ed3d
+class	alphanumeric	1ee00	1ee03
+class	alphanumeric	1ee05	1ee1f
+class	alphanumeric	1ee21	1ee22
+class	alphanumeric	1ee24	1ee24
+class	alphanumeric	1ee27	1ee27
+class	alphanumeric	1ee29	1ee32
+class	alphanumeric	1ee34	1ee37
+class	alphanumeric	1ee39	1ee39
+class	alphanumeric	1ee3b	1ee3b
+class	alphanumeric	1ee42	1ee42
+class	alphanumeric	1ee47	1ee47
+class	alphanumeric	1ee49	1ee49
+class	alphanumeric	1ee4b	1ee4b
+class	alphanumeric	1ee4d	1ee4f
+class	alphanumeric	1ee51	1ee52
+class	alphanumeric	1ee54	1ee54
+class	alphanumeric	1ee57	1ee57
+class	alphanumeric	1ee59	1ee59
+class	alphanumeric	1ee5b	1ee5b
+class	alphanumeric	1ee5d	1ee5d
+class	alphanumeric	1ee5f	1ee5f
+class	alphanumeric	1ee61	1ee62
+class	alphanumeric	1ee64	1ee64
+class	alphanumeric	1ee67	1ee6a
+class	alphanumeric	1ee6c	1ee72
+class	alphanumeric	1ee74	1ee77
+class	alphanumeric	1ee79	1ee7c
+class	alphanumeric	1ee7e	1ee7e
+class	alphanumeric	1ee80	1ee89
+class	alphanumeric	1ee8b	1ee9b
+class	alphanumeric	1eea1	1eea3
+class	alphanumeric	1eea5	1eea9
+class	alphanumeric	1eeab	1eebb
+class	alphanumeric	1f100	1f10c
+class	alphanumeric	1f130	1f149
+class	alphanumeric	1f150	1f169
+class	alphanumeric	1f170	1f189
+class	alphanumeric	1fbf0	1fbf9
+class	alphanumeric	20000	2a6df
+class	alphanumeric	2a700	2b81d
+class	alphanumeric	2b820	2cead
+class	alphanumeric	2ceb0	2ebe0
+class	alphanumeric	2ebf0	2ee5d
+class	alphanumeric	2f800	2fa1d
+class	alphanumeric	30000	3134a
+class	alphanumeric	31350	33479
+class	whitespace	9	d
+class	whitespace	20	20
+class	whitespace	85	85
+class	whitespace	a0	a0
+class	whitespace	1680	1680
+class	whitespace	2000	200a
+class	whitespace	2028	2029
+class	whitespace	202f	202f
+class	whitespace	205f	205f
+class	whitespace	3000	3000
+class	control	0	1f
+class	control	7f	9f
+char_escape_debug	0	06303d092570fb94
+char_escape_debug	1	6f503e20cb476b9d
+char_escape_debug	2	92848051894f4a54
+char_escape_debug	3	ca2c84888d8c57dc
+char_escape_debug	4	2a8b9db7a4335925
+char_escape_debug	5	cd2b5154fe448525
+char_escape_debug	6	73b21a20a15fe325
+char_escape_debug	7	f7eafb518ab1b025
+char_escape_debug	8	3cc60ea250f61025
+char_escape_debug	9	f7d0d5643cd2e825
+char_escape_debug	a	5e9eedaa18126c92
+char_escape_debug	b	85bff003f6851d25
+char_escape_debug	c	cd1437ae57fe9725
+char_escape_debug	d	bebdb29ed25ed3b4
+char_escape_debug	e	0b8ac7daf4aca4ad
+char_escape_debug	f	fc559057ef2f2075
+char_escape_debug	10	53d265e4e2ae65ec
+char_escape_debug	11	66dac8db5eb04e1b
+char_escape_debug	12	dc3d968914c95ae4
+char_escape_debug	13	26d22f1737e00d87
+char_escape_debug	14	5f5b883a514c4597
+char_escape_debug	15	60345aac28b2bb85
+char_escape_debug	16	da169cd67211cdf5
+char_escape_debug	17	949bdb9f11017925
+char_escape_debug	18	0815c45fdcd2fd77
+char_escape_debug	19	50e5565cd46fbdb5
+char_escape_debug	1a	d453c32f9f8f51bd
+char_escape_debug	1b	3d4290bad6839b35
+char_escape_debug	1c	11f7bf7b2b37dd05
+char_escape_debug	1d	5440e1beeab25b5f
+char_escape_debug	1e	82cfcb36a7586f97
+char_escape_debug	1f	1527adc9c1c30f22
+char_escape_debug	20	81dfab1e09938a25
+char_escape_debug	21	5df49e6d09966325
+char_escape_debug	22	42e74a6e91e93a25
+char_escape_debug	23	e4806ad777ead725
+char_escape_debug	24	a7233a1d02e80f25
+char_escape_debug	25	ad66d4ab1fa89a25
+char_escape_debug	26	4c7bd1313687be25
+char_escape_debug	27	043ebbc2af5faf25
+char_escape_debug	28	4a5a02bcd4fa5a25
+char_escape_debug	29	86a7cf34b0ed1d25
+char_escape_debug	2a	a1304cb8d34ae129
+char_escape_debug	2b	1ba390cf0b49c347
+char_escape_debug	2c	2ffb95bdbb031515
+char_escape_debug	2d	11b140929b3ce625
+char_escape_debug	2e	5a1abb1baf400481
+char_escape_debug	2f	0761249a0eba0f73
+char_escape_debug	30	d40ce137724be025
+char_escape_debug	31	15e53aedd012cb2a
+char_escape_debug	32	2c215801949e7425
+char_escape_debug	33	ff701cb423a50a91
+char_escape_debug	34	79e4db750d7e0b85
+char_escape_debug	35	2202ba454a0223b5
+char_escape_debug	36	442a7c4fccf97af5
+char_escape_debug	37	3c27bfaa413ec685
+char_escape_debug	38	11c103200ac0f0b5
+char_escape_debug	39	dc5cb79970f6ee65
+char_escape_debug	3a	eb8d2c6801bb97e5
+char_escape_debug	3b	e1bda727c51bb785
+char_escape_debug	3c	903510bed6db8475
+char_escape_debug	3d	35d94e5cfbca8185
+char_escape_debug	3e	838870daacf228b5
+char_escape_debug	3f	960d142921e724f5
+char_escape_debug	40	96a812aa36090955
+char_escape_debug	41	42916c9689658265
+char_escape_debug	42	d5205cae67a14395
+char_escape_debug	43	4a260b9069571b05
+char_escape_debug	44	9141999765f37f95
+char_escape_debug	45	de7dd288040d8b05
+char_escape_debug	46	f5efb8ca14016075
+char_escape_debug	47	82cf9053b1abfba5
+char_escape_debug	48	e91f29f8414ceba5
+char_escape_debug	49	4f11c03d6f438075
+char_escape_debug	4a	31170673b1b2c385
+char_escape_debug	4b	8071334bf9451f55
+char_escape_debug	4c	e534eb76ad97bc05
+char_escape_debug	4d	c6091ba7bc02fff5
+char_escape_debug	4e	cc85af1513874025
+char_escape_debug	4f	cc976fa9dcbcd1d5
+char_escape_debug	50	fe13e9da03f88f15
+char_escape_debug	51	b0b5553807834ea5
+char_escape_debug	52	bbfe65187250e4a5
+char_escape_debug	53	92e775b783cb8bd5
+char_escape_debug	54	91c4a45a7f0b5a25
+char_escape_debug	55	7e43958644595b55
+char_escape_debug	56	d26b3697f59998b5
+char_escape_debug	57	81cfb9bed453a0a5
+char_escape_debug	58	98f16b8048f09f55
+char_escape_debug	59	48a5927cecd9a5e5
+char_escape_debug	5a	e259008ed5ebffe5
+char_escape_debug	5b	adef9accd3e765a5
+char_escape_debug	5c	3938552dd4d1fab5
+char_escape_debug	5d	439ec973ec6cc205
+char_escape_debug	5e	6396dc5167dc6935
+char_escape_debug	5f	ac85f6c764d0e415
+char_escape_debug	60	b9c684997bea5a45
+char_escape_debug	61	6d6c6278a0496815
+char_escape_debug	62	6989270cc20726a5
+char_escape_debug	63	2e822ab97d243775
+char_escape_debug	64	4779dc762b664025
+char_escape_debug	65	6bdaa0e05a115a55
+char_escape_debug	66	95b9befac2503e05
+char_escape_debug	67	96d2a7491d251855
+char_escape_debug	68	4510ec4f84fa9c95
+char_escape_debug	69	6b0021e4b08e41c5
+char_escape_debug	6a	b7e0c4ae29c0feb5
+char_escape_debug	6b	f1ec0b899cc28e25
+char_escape_debug	6c	cca62c2fcb057ed5
+char_escape_debug	6d	9493e90a11d3e0c5
+char_escape_debug	6e	de4ae21b99e94b55
+char_escape_debug	6f	aaaf8708c0e0d625
+char_escape_debug	70	02a4b5746d3ee1e5
+char_escape_debug	71	69b458b78ad2b855
+char_escape_debug	72	4f73d683073e8455
+char_escape_debug	73	0cd9787e56c9fae5
+char_escape_debug	74	413575db1a955a75
+char_escape_debug	75	2e4a1916d5fd99e5
+char_escape_debug	76	c490f5e25502ab05
+char_escape_debug	77	d2744b02c50c8535
+char_escape_debug	78	f12934345ff39e05
+char_escape_debug	79	356fcf90dd363df5
+char_escape_debug	7a	f981e8e593717b55
+char_escape_debug	7b	b02240f1c35ffb75
+char_escape_debug	7c	db426ee71ce48945
+char_escape_debug	7d	2c3d98af23eca855
+char_escape_debug	7e	6d42b05d83ea36e5
+char_escape_debug	7f	d1d98f7e8cbd4bc5
+char_escape_debug	80	b426db58dc3bedd5
+char_escape_debug	81	0a4b933fffc2b945
+char_escape_debug	82	c8398d65f27c18f5
+char_escape_debug	83	d8dedaf9f76c1045
+char_escape_debug	84	454cbf08ff62f3b5
+char_escape_debug	85	6e7782445643e4e5
+char_escape_debug	86	837edebd78f4c495
+char_escape_debug	87	ac116920d107f6a5
+char_escape_debug	88	75f948af5ee00565
+char_escape_debug	89	6f648a9cf2642c75
+char_escape_debug	8a	d5beb417ff4fc8a5
+char_escape_debug	8b	7c2c6a12ba225895
+char_escape_debug	8c	2e1fded7b53a2e45
+char_escape_debug	8d	cee2f1c311febf75
+char_escape_debug	8e	62c994c0c938a485
+char_escape_debug	8f	40cf8c727e993995
+char_escape_debug	90	36decf9dc418e4f5
+char_escape_debug	91	0c537ab9c7244d05
+char_escape_debug	92	e56f69cbc365aa25
+char_escape_debug	93	7b2e5bd035601295
+char_escape_debug	94	66260a16c71662e5
+char_escape_debug	95	77c685554e38f895
+char_escape_debug	96	c0b8d5e202ca8a15
+char_escape_debug	97	c6eb8edf6af5c8e5
+char_escape_debug	98	02b76054c619ce55
+char_escape_debug	99	be2b6f4ad8e72545
+char_escape_debug	9a	f0c7d0f8356cf365
+char_escape_debug	9b	20001c1dbfd890a5
+char_escape_debug	9c	a51d2cdb3eaf9f15
+char_escape_debug	9d	5e851afdf7f8e005
+char_escape_debug	9e	ddaba4e90ecbded5
+char_escape_debug	9f	2a0f138d3b58fc75
+char_escape_debug	a0	0d78b87f6bfd5ca5
+char_escape_debug	a1	d65f6446e7bbdb15
+char_escape_debug	a2	e46de6f41cc5bd75
+char_escape_debug	a3	759ce07a1e919c05
+char_escape_debug	a4	2887ed7dc7604bf5
+char_escape_debug	a5	fc8a93210fa12e05
+char_escape_debug	a6	ed1523c3ba3b1d45
+char_escape_debug	a7	70bfbeac26424af5
+char_escape_debug	a8	a8a9a67525bb0605
+char_escape_debug	a9	ee53613a7e784115
+char_escape_debug	aa	2fa8adf149799915
+char_escape_debug	ab	98d2923d961247d5
+char_escape_debug	ac	ea1ab706376f2e25
+char_escape_debug	ad	13d2c2258c7029b5
+char_escape_debug	ae	1fc7ff5e44e16965
+char_escape_debug	af	e639dfb739077d85
+char_escape_debug	b0	23021ac965899815
+char_escape_debug	b1	ead4e3df79ed4625
+char_escape_debug	b2	c8a3b37c8fda83f5
+char_escape_debug	b3	49e36de662836805
+char_escape_debug	b4	55269b13d237b2d5
+char_escape_debug	b5	222a939b7b343305
+char_escape_debug	b6	3bcb6f95f20cea55
+char_escape_debug	b7	9672ba6283b1bb05
+char_escape_debug	b8	6b3c4981ad1404a5
+char_escape_debug	b9	2f3b3357619c4cb5
+char_escape_debug	ba	4e765fa19a329825
+char_escape_debug	bb	6bc3b7cade9eea95
+char_escape_debug	bc	2847331110b7d2a5
+char_escape_debug	bd	ac545610039b4435
+char_escape_debug	be	25068204846befa5
+char_escape_debug	bf	06bba1a62b556cd5
+char_escape_debug	c0	5c5d09e9891a6595
+char_escape_debug	c1	3401cc607641b3e5
+char_escape_debug	c2	9633e943d48da185
+char_escape_debug	c3	8c582ae713407c55
+char_escape_debug	c4	fa44f41bf6fcb785
+char_escape_debug	c5	88d9e28aa6d0f795
+char_escape_debug	c6	5477890ac129b0d5
+char_escape_debug	c7	57933dc50171cfa5
+char_escape_debug	c8	85bbbf08cb8b0795
+char_escape_debug	c9	43124931b55df4c5
+char_escape_debug	ca	1ec867c1f0972fe5
+char_escape_debug	cb	128e752f48359ea5
+char_escape_debug	cc	c9758a068f1d6e15
+char_escape_debug	cd	1bf08f707f96d305
+char_escape_debug	ce	1144221190cafdd5
+char_escape_debug	cf	8001a4d0f8b2ea55
+char_escape_debug	d0	c05529a904fd1475
+char_escape_debug	d1	c49161a58f06d9e5
+char_escape_debug	d2	e2205ebd7a3e4915
+char_escape_debug	d3	862f0694ff15d345
+char_escape_debug	d4	1bfc3cd853d89f75
+char_escape_debug	d5	d6f2c3e8f2fcb965
+char_escape_debug	d6	8da2e427b2c11655
+char_escape_debug	d7	3c194c426aabe585
+char_escape_debug	d8	830ef1dd21e712e5
+char_escape_debug	d9	b60a7bf0bd46d1d5
+char_escape_debug	da	b73466eb3c7495c5
+char_escape_debug	db	92c3a7d0b8201e15
+char_escape_debug	dc	ee13e2746f42afc5
+char_escape_debug	dd	e6442f03579a9695
+char_escape_debug	de	f26e657bf24aea05
+char_escape_debug	df	b442cb642733fb35
+char_escape_debug	e0	c30ad67dd543bd55
+char_escape_debug	e1	cc63349983d7d505
+char_escape_debug	e2	02d68a180994a845
+char_escape_debug	e3	63fab5fabc8f1a35
+char_escape_debug	e4	36356354d962a825
+char_escape_debug	e5	d21723d6a2eb3c35
+char_escape_debug	e6	0c4c8178c1a31015
+char_escape_debug	e7	832f487a9c49b225
+char_escape_debug	e8	855c79a50c5c6b35
+char_escape_debug	e9	d85c838391b3d4a5
+char_escape_debug	ea	8717c054df180345
+char_escape_debug	eb	acb2c157a86e2e85
+char_escape_debug	ec	f2e026a6a1a4ec55
+char_escape_debug	ed	94ee0a80b21c7dc5
+char_escape_debug	ee	4a40599ffd672995
+char_escape_debug	ef	bd1e5610d30a6bb5
+char_escape_debug	f0	f17b3547e8ec6605
+char_escape_debug	f1	6cb862fc2c5b9035
+char_escape_debug	f2	9c0b30ce17c9ea65
+char_escape_debug	f3	866c116297bbf375
+char_escape_debug	f4	7cb7940a02dacac5
+char_escape_debug	f5	f474e78057bb7895
+char_escape_debug	f6	35ee3754622decc5
+char_escape_debug	f7	e25be6de8af59275
+char_escape_debug	f8	ac104a83f7dff0f5
+char_escape_debug	f9	c319cafeeab8d405
+char_escape_debug	fa	8a7d84562c58b7d5
+char_escape_debug	fb	de90c8ed9cf198a5
+char_escape_debug	fc	2a983ff956e5f315
+char_escape_debug	fd	d4eb0cc0e20b2b65
+char_escape_debug	fe	4420f1fa74070255
+char_escape_debug	ff	f821df81b267d825
+char_escape_debug	100	ac9910ff9aa3acdd
+char_escape_debug	101	7c5891d167509efd
+char_escape_debug	102	72860dfc83787abd
+char_escape_debug	103	90a3ee6e79c7bc0d
+char_escape_debug	104	d0c0eb8aebc1cc8d
+char_escape_debug	105	e7eb34a4000c5bbd
+char_escape_debug	106	85605e8e36ed488d
+char_escape_debug	107	e5f4414e77e837ad
+char_escape_debug	108	50ee45a9e36c85ad
+char_escape_debug	109	ad6a4bf0c9cb123d
+char_escape_debug	10a	f89794d2e3b67cdd
+char_escape_debug	10b	0a26e81b2889c39d
+char_escape_debug	10c	da90afe2e596896d
+char_escape_debug	10d	f621bdb3cbe44c8d
+char_escape_debug	10e	e44b305c1d2ae07d
+char_escape_debug	10f	498970f06502556d
+str_escape_debug_mixed	5000	cfb505df4c8dd65c
+str_escape_debug_sample		
+str_escape_debug_sample	70,6c,61,69,6e,20,74,65,78,74	plain text
+str_escape_debug_sample	61,22,62,5c,63,27,64	a\"b\\c\'d
+str_escape_debug_sample	a,d,9,0	\n\r\t\0
+str_escape_debug_sample	1,1f,7f	\u{1}\u{1f}\u{7f}
+str_escape_debug_sample	301	\u{301}
+str_escape_debug_sample	65,301	é
+str_escape_debug_sample	301,301	\u{301}́
+str_escape_debug_sample	200b	\u{200b}
+str_escape_debug_sample	feff,78	\u{feff}x
+str_escape_debug_sample	ad	\u{ad}
+str_escape_debug_sample	e000	\u{e000}
+str_escape_debug_sample	10ffff	\u{10ffff}
+str_escape_debug_sample	ff9e,ff9f	ﾞﾟ
+str_escape_debug_sample	65e5,672c,8a9e	日本語
+str_escape_debug_sample	1f600	😀
+str_escape_debug_sample	85	\u{85}
+str_escape_debug_sample	a0	\u{a0}
+str_escape_debug_sample	2028	\u{2028}
+str_escape_debug_sample	378	\u{378}
+str_escape_debug_sample	e0001	\u{e0001}
+str_escape_debug_sample	61,0,62	a\0b
+path			
+path		a	a
+path	a		a/
+path	a	b	a/b
+path	a/	b	a/b
+path	a//	b	a//b
+path	/	b	/b
+path	/		/
+path	a	/b	/b
+path	/x/y	../z	/x/y/../z
+path	a	b/	a/b/
+path	a	./b	a/./b
+path	a/b	c/d	a/b/c/d
+path	C:	b	C:/b
+path	/home/u	Library	/home/u/Library
+path	/home/u/Library	Caches	/home/u/Library/Caches
+path_parts		-	-	-		
+path_parts	/	-	-	-	/	/
+path_parts	.	-	-	-	.	.
+path_parts	a	a	a	-	a.json	a
+path_parts	//	-	-	-	//	//
+path_parts	/.	-	-	-	/.	/.
+path_parts	/a	a	a	-	/a.json	/a
+path_parts	./	-	-	-	./	./
+path_parts	..	-	-	-	..	..
+path_parts	.a	.a	.a	-	.a.json	.a
+path_parts	a/	a	a	-	a.json	a
+path_parts	a.	a.	a		a.json	a
+path_parts	aa	aa	aa	-	aa.json	aa
+path_parts	///	-	-	-	///	///
+path_parts	//.	-	-	-	//.	//.
+path_parts	//a	a	a	-	//a.json	//a
+path_parts	/./	-	-	-	/./	/./
+path_parts	/..	-	-	-	/..	/..
+path_parts	/.a	.a	.a	-	/.a.json	/.a
+path_parts	/a/	a	a	-	/a.json	/a
+path_parts	/a.	a.	a		/a.json	/a
+path_parts	/aa	aa	aa	-	/aa.json	/aa
+path_parts	.//	-	-	-	.//	.//
+path_parts	./.	-	-	-	./.	./.
+path_parts	./a	a	a	-	./a.json	./a
+path_parts	../	-	-	-	../	../
+path_parts	...	...	..		...json	..
+path_parts	..a	..a	.	a	..	..
+path_parts	.a/	.a	.a	-	.a.json	.a
+path_parts	.a.	.a.	.a		.a.json	.a
+path_parts	.aa	.aa	.aa	-	.aa.json	.aa
+path_parts	a//	a	a	-	a.json	a
+path_parts	a/.	a	a	-	a.json	a
+path_parts	a/a	a	a	-	a/a.json	a/a
+path_parts	a./	a.	a		a.json	a
+path_parts	a..	a..	a.		a..json	a.
+path_parts	a.a	a.a	a	a	a.json	a
+path_parts	aa/	aa	aa	-	aa.json	aa
+path_parts	aa.	aa.	aa		aa.json	aa
+path_parts	aaa	aaa	aaa	-	aaa.json	aaa
+path_parts	////	-	-	-	////	////
+path_parts	///.	-	-	-	///.	///.
+path_parts	///a	a	a	-	///a.json	///a
+path_parts	//./	-	-	-	//./	//./
+path_parts	//..	-	-	-	//..	//..
+path_parts	//.a	.a	.a	-	//.a.json	//.a
+path_parts	//a/	a	a	-	//a.json	//a
+path_parts	//a.	a.	a		//a.json	//a
+path_parts	//aa	aa	aa	-	//aa.json	//aa
+path_parts	/.//	-	-	-	/.//	/.//
+path_parts	/./.	-	-	-	/./.	/./.
+path_parts	/./a	a	a	-	/./a.json	/./a
+path_parts	/../	-	-	-	/../	/../
+path_parts	/...	...	..		/...json	/..
+path_parts	/..a	..a	.	a	/..	/..
+path_parts	/.a/	.a	.a	-	/.a.json	/.a
+path_parts	/.a.	.a.	.a		/.a.json	/.a
+path_parts	/.aa	.aa	.aa	-	/.aa.json	/.aa
+path_parts	/a//	a	a	-	/a.json	/a
+path_parts	/a/.	a	a	-	/a.json	/a
+path_parts	/a/a	a	a	-	/a/a.json	/a/a
+path_parts	/a./	a.	a		/a.json	/a
+path_parts	/a..	a..	a.		/a..json	/a.
+path_parts	/a.a	a.a	a	a	/a.json	/a
+path_parts	/aa/	aa	aa	-	/aa.json	/aa
+path_parts	/aa.	aa.	aa		/aa.json	/aa
+path_parts	/aaa	aaa	aaa	-	/aaa.json	/aaa
+path_parts	.///	-	-	-	.///	.///
+path_parts	.//.	-	-	-	.//.	.//.
+path_parts	.//a	a	a	-	.//a.json	.//a
+path_parts	././	-	-	-	././	././
+path_parts	./..	-	-	-	./..	./..
+path_parts	./.a	.a	.a	-	./.a.json	./.a
+path_parts	./a/	a	a	-	./a.json	./a
+path_parts	./a.	a.	a		./a.json	./a
+path_parts	./aa	aa	aa	-	./aa.json	./aa
+path_parts	..//	-	-	-	..//	..//
+path_parts	../.	-	-	-	../.	../.
+path_parts	../a	a	a	-	../a.json	../a
+path_parts	.../	...	..		...json	..
+path_parts	....	....	...		....json	...
+path_parts	...a	...a	..	a	...json	..
+path_parts	..a/	..a	.	a	..json	.
+path_parts	..a.	..a.	..a		..a.json	..a
+path_parts	..aa	..aa	.	aa	..	..
+path_parts	.a//	.a	.a	-	.a.json	.a
+path_parts	.a/.	.a	.a	-	.a.json	.a
+path_parts	.a/a	a	a	-	.a/a.json	.a/a
+path_parts	.a./	.a.	.a		.a.json	.a
+path_parts	.a..	.a..	.a.		.a..json	.a.
+path_parts	.a.a	.a.a	.a	a	.a.json	.a
+path_parts	.aa/	.aa	.aa	-	.aa.json	.aa
+path_parts	.aa.	.aa.	.aa		.aa.json	.aa
+path_parts	.aaa	.aaa	.aaa	-	.aaa.json	.aaa
+path_parts	a///	a	a	-	a.json	a
+path_parts	a//.	a	a	-	a.json	a
+path_parts	a//a	a	a	-	a//a.json	a//a
+path_parts	a/./	a	a	-	a.json	a
+path_parts	a/..	-	-	-	a/..	a/..
+path_parts	a/.a	.a	.a	-	a/.a.json	a/.a
+path_parts	a/a/	a	a	-	a/a.json	a/a
+path_parts	a/a.	a.	a		a/a.json	a/a
+path_parts	a/aa	aa	aa	-	a/aa.json	a/aa
+path_parts	a.//	a.	a		a.json	a
+path_parts	a./.	a.	a		a.json	a
+path_parts	a./a	a	a	-	a./a.json	a./a
+path_parts	a../	a..	a.		a..json	a.
+path_parts	a...	a...	a..		a...json	a..
+path_parts	a..a	a..a	a.	a	a..json	a.
+path_parts	a.a/	a.a	a	a	a.json	a
+path_parts	a.a.	a.a.	a.a		a.a.json	a.a
+path_parts	a.aa	a.aa	a	aa	a.json	a
+path_parts	aa//	aa	aa	-	aa.json	aa
+path_parts	aa/.	aa	aa	-	aa.json	aa
+path_parts	aa/a	a	a	-	aa/a.json	aa/a
+path_parts	aa./	aa.	aa		aa.json	aa
+path_parts	aa..	aa..	aa.		aa..json	aa.
+path_parts	aa.a	aa.a	aa	a	aa.json	aa
+path_parts	aaa/	aaa	aaa	-	aaa.json	aaa
+path_parts	aaa.	aaa.	aaa		aaa.json	aaa
+path_parts	aaaa	aaaa	aaaa	-	aaaa.json	aaaa
+path_parts	/////	-	-	-	/////	/////
+path_parts	////.	-	-	-	////.	////.
+path_parts	////a	a	a	-	////a.json	////a
+path_parts	///./	-	-	-	///./	///./
+path_parts	///..	-	-	-	///..	///..
+path_parts	///.a	.a	.a	-	///.a.json	///.a
+path_parts	///a/	a	a	-	///a.json	///a
+path_parts	///a.	a.	a		///a.json	///a
+path_parts	///aa	aa	aa	-	///aa.json	///aa
+path_parts	//.//	-	-	-	//.//	//.//
+path_parts	//./.	-	-	-	//./.	//./.
+path_parts	//./a	a	a	-	//./a.json	//./a
+path_parts	//../	-	-	-	//../	//../
+path_parts	//...	...	..		//...json	//..
+path_parts	//..a	..a	.	a	//..	//..
+path_parts	//.a/	.a	.a	-	//.a.json	//.a
+path_parts	//.a.	.a.	.a		//.a.json	//.a
+path_parts	//.aa	.aa	.aa	-	//.aa.json	//.aa
+path_parts	//a//	a	a	-	//a.json	//a
+path_parts	//a/.	a	a	-	//a.json	//a
+path_parts	//a/a	a	a	-	//a/a.json	//a/a
+path_parts	//a./	a.	a		//a.json	//a
+path_parts	//a..	a..	a.		//a..json	//a.
+path_parts	//a.a	a.a	a	a	//a.json	//a
+path_parts	//aa/	aa	aa	-	//aa.json	//aa
+path_parts	//aa.	aa.	aa		//aa.json	//aa
+path_parts	//aaa	aaa	aaa	-	//aaa.json	//aaa
+path_parts	/.///	-	-	-	/.///	/.///
+path_parts	/.//.	-	-	-	/.//.	/.//.
+path_parts	/.//a	a	a	-	/.//a.json	/.//a
+path_parts	/././	-	-	-	/././	/././
+path_parts	/./..	-	-	-	/./..	/./..
+path_parts	/./.a	.a	.a	-	/./.a.json	/./.a
+path_parts	/./a/	a	a	-	/./a.json	/./a
+path_parts	/./a.	a.	a		/./a.json	/./a
+path_parts	/./aa	aa	aa	-	/./aa.json	/./aa
+path_parts	/..//	-	-	-	/..//	/..//
+path_parts	/../.	-	-	-	/../.	/../.
+path_parts	/../a	a	a	-	/../a.json	/../a
+path_parts	/.../	...	..		/...json	/..
+path_parts	/....	....	...		/....json	/...
+path_parts	/...a	...a	..	a	/...json	/..
+path_parts	/..a/	..a	.	a	/..json	/.
+path_parts	/..a.	..a.	..a		/..a.json	/..a
+path_parts	/..aa	..aa	.	aa	/..	/..
+path_parts	/.a//	.a	.a	-	/.a.json	/.a
+path_parts	/.a/.	.a	.a	-	/.a.json	/.a
+path_parts	/.a/a	a	a	-	/.a/a.json	/.a/a
+path_parts	/.a./	.a.	.a		/.a.json	/.a
+path_parts	/.a..	.a..	.a.		/.a..json	/.a.
+path_parts	/.a.a	.a.a	.a	a	/.a.json	/.a
+path_parts	/.aa/	.aa	.aa	-	/.aa.json	/.aa
+path_parts	/.aa.	.aa.	.aa		/.aa.json	/.aa
+path_parts	/.aaa	.aaa	.aaa	-	/.aaa.json	/.aaa
+path_parts	/a///	a	a	-	/a.json	/a
+path_parts	/a//.	a	a	-	/a.json	/a
+path_parts	/a//a	a	a	-	/a//a.json	/a//a
+path_parts	/a/./	a	a	-	/a.json	/a
+path_parts	/a/..	-	-	-	/a/..	/a/..
+path_parts	/a/.a	.a	.a	-	/a/.a.json	/a/.a
+path_parts	/a/a/	a	a	-	/a/a.json	/a/a
+path_parts	/a/a.	a.	a		/a/a.json	/a/a
+path_parts	/a/aa	aa	aa	-	/a/aa.json	/a/aa
+path_parts	/a.//	a.	a		/a.json	/a
+path_parts	/a./.	a.	a		/a.json	/a
+path_parts	/a./a	a	a	-	/a./a.json	/a./a
+path_parts	/a../	a..	a.		/a..json	/a.
+path_parts	/a...	a...	a..		/a...json	/a..
+path_parts	/a..a	a..a	a.	a	/a..json	/a.
+path_parts	/a.a/	a.a	a	a	/a.json	/a
+path_parts	/a.a.	a.a.	a.a		/a.a.json	/a.a
+path_parts	/a.aa	a.aa	a	aa	/a.json	/a
+path_parts	/aa//	aa	aa	-	/aa.json	/aa
+path_parts	/aa/.	aa	aa	-	/aa.json	/aa
+path_parts	/aa/a	a	a	-	/aa/a.json	/aa/a
+path_parts	/aa./	aa.	aa		/aa.json	/aa
+path_parts	/aa..	aa..	aa.		/aa..json	/aa.
+path_parts	/aa.a	aa.a	aa	a	/aa.json	/aa
+path_parts	/aaa/	aaa	aaa	-	/aaa.json	/aaa
+path_parts	/aaa.	aaa.	aaa		/aaa.json	/aaa
+path_parts	/aaaa	aaaa	aaaa	-	/aaaa.json	/aaaa
+path_parts	.////	-	-	-	.////	.////
+path_parts	.///.	-	-	-	.///.	.///.
+path_parts	.///a	a	a	-	.///a.json	.///a
+path_parts	.//./	-	-	-	.//./	.//./
+path_parts	.//..	-	-	-	.//..	.//..
+path_parts	.//.a	.a	.a	-	.//.a.json	.//.a
+path_parts	.//a/	a	a	-	.//a.json	.//a
+path_parts	.//a.	a.	a		.//a.json	.//a
+path_parts	.//aa	aa	aa	-	.//aa.json	.//aa
+path_parts	././/	-	-	-	././/	././/
+path_parts	././.	-	-	-	././.	././.
+path_parts	././a	a	a	-	././a.json	././a
+path_parts	./../	-	-	-	./../	./../
+path_parts	./...	...	..		./...json	./..
+path_parts	./..a	..a	.	a	./..	./..
+path_parts	./.a/	.a	.a	-	./.a.json	./.a
+path_parts	./.a.	.a.	.a		./.a.json	./.a
+path_parts	./.aa	.aa	.aa	-	./.aa.json	./.aa
+path_parts	./a//	a	a	-	./a.json	./a
+path_parts	./a/.	a	a	-	./a.json	./a
+path_parts	./a/a	a	a	-	./a/a.json	./a/a
+path_parts	./a./	a.	a		./a.json	./a
+path_parts	./a..	a..	a.		./a..json	./a.
+path_parts	./a.a	a.a	a	a	./a.json	./a
+path_parts	./aa/	aa	aa	-	./aa.json	./aa
+path_parts	./aa.	aa.	aa		./aa.json	./aa
+path_parts	./aaa	aaa	aaa	-	./aaa.json	./aaa
+path_parts	..///	-	-	-	..///	..///
+path_parts	..//.	-	-	-	..//.	..//.
+path_parts	..//a	a	a	-	..//a.json	..//a
+path_parts	.././	-	-	-	.././	.././
+path_parts	../..	-	-	-	../..	../..
+path_parts	../.a	.a	.a	-	../.a.json	../.a
+path_parts	../a/	a	a	-	../a.json	../a
+path_parts	../a.	a.	a		../a.json	../a
+path_parts	../aa	aa	aa	-	../aa.json	../aa
+path_parts	...//	...	..		...json	..
+path_parts	.../.	...	..		...json	..
+path_parts	.../a	a	a	-	.../a.json	.../a
+path_parts	..../	....	...		....json	...
+path_parts	.....	.....	....		.....json	....
+path_parts	....a	....a	...	a	....json	...
+path_parts	...a/	...a	..	a	...json	..
+path_parts	...a.	...a.	...a		...a.json	...a
+path_parts	...aa	...aa	..	aa	...json	..
+path_parts	..a//	..a	.	a	..json	.
+path_parts	..a/.	..a	.	a	..json	.
+path_parts	..a/a	a	a	-	..a/a.json	..a/a
+path_parts	..a./	..a.	..a		..a.json	..a
+path_parts	..a..	..a..	..a.		..a..json	..a.
+path_parts	..a.a	..a.a	..a	a	..a.json	..a
+path_parts	..aa/	..aa	.	aa	..json	.
+path_parts	..aa.	..aa.	..aa		..aa.json	..aa
+path_parts	..aaa	..aaa	.	aaa	..	..
+path_parts	.a///	.a	.a	-	.a.json	.a
+path_parts	.a//.	.a	.a	-	.a.json	.a
+path_parts	.a//a	a	a	-	.a//a.json	.a//a
+path_parts	.a/./	.a	.a	-	.a.json	.a
+path_parts	.a/..	-	-	-	.a/..	.a/..
+path_parts	.a/.a	.a	.a	-	.a/.a.json	.a/.a
+path_parts	.a/a/	a	a	-	.a/a.json	.a/a
+path_parts	.a/a.	a.	a		.a/a.json	.a/a
+path_parts	.a/aa	aa	aa	-	.a/aa.json	.a/aa
+path_parts	.a.//	.a.	.a		.a.json	.a
+path_parts	.a./.	.a.	.a		.a.json	.a
+path_parts	.a./a	a	a	-	.a./a.json	.a./a
+path_parts	.a../	.a..	.a.		.a..json	.a.
+path_parts	.a...	.a...	.a..		.a...json	.a..
+path_parts	.a..a	.a..a	.a.	a	.a..json	.a.
+path_parts	.a.a/	.a.a	.a	a	.a.json	.a
+path_parts	.a.a.	.a.a.	.a.a		.a.a.json	.a.a
+path_parts	.a.aa	.a.aa	.a	aa	.a.json	.a
+path_parts	.aa//	.aa	.aa	-	.aa.json	.aa
+path_parts	.aa/.	.aa	.aa	-	.aa.json	.aa
+path_parts	.aa/a	a	a	-	.aa/a.json	.aa/a
+path_parts	.aa./	.aa.	.aa		.aa.json	.aa
+path_parts	.aa..	.aa..	.aa.		.aa..json	.aa.
+path_parts	.aa.a	.aa.a	.aa	a	.aa.json	.aa
+path_parts	.aaa/	.aaa	.aaa	-	.aaa.json	.aaa
+path_parts	.aaa.	.aaa.	.aaa		.aaa.json	.aaa
+path_parts	.aaaa	.aaaa	.aaaa	-	.aaaa.json	.aaaa
+path_parts	a////	a	a	-	a.json	a
+path_parts	a///.	a	a	-	a.json	a
+path_parts	a///a	a	a	-	a///a.json	a///a
+path_parts	a//./	a	a	-	a.json	a
+path_parts	a//..	-	-	-	a//..	a//..
+path_parts	a//.a	.a	.a	-	a//.a.json	a//.a
+path_parts	a//a/	a	a	-	a//a.json	a//a
+path_parts	a//a.	a.	a		a//a.json	a//a
+path_parts	a//aa	aa	aa	-	a//aa.json	a//aa
+path_parts	a/.//	a	a	-	a.json	a
+path_parts	a/./.	a	a	-	a.json	a
+path_parts	a/./a	a	a	-	a/./a.json	a/./a
+path_parts	a/../	-	-	-	a/../	a/../
+path_parts	a/...	...	..		a/...json	a/..
+path_parts	a/..a	..a	.	a	a/..	a/..
+path_parts	a/.a/	.a	.a	-	a/.a.json	a/.a
+path_parts	a/.a.	.a.	.a		a/.a.json	a/.a
+path_parts	a/.aa	.aa	.aa	-	a/.aa.json	a/.aa
+path_parts	a/a//	a	a	-	a/a.json	a/a
+path_parts	a/a/.	a	a	-	a/a.json	a/a
+path_parts	a/a/a	a	a	-	a/a/a.json	a/a/a
+path_parts	a/a./	a.	a		a/a.json	a/a
+path_parts	a/a..	a..	a.		a/a..json	a/a.
+path_parts	a/a.a	a.a	a	a	a/a.json	a/a
+path_parts	a/aa/	aa	aa	-	a/aa.json	a/aa
+path_parts	a/aa.	aa.	aa		a/aa.json	a/aa
+path_parts	a/aaa	aaa	aaa	-	a/aaa.json	a/aaa
+path_parts	a.///	a.	a		a.json	a
+path_parts	a.//.	a.	a		a.json	a
+path_parts	a.//a	a	a	-	a.//a.json	a.//a
+path_parts	a././	a.	a		a.json	a
+path_parts	a./..	-	-	-	a./..	a./..
+path_parts	a./.a	.a	.a	-	a./.a.json	a./.a
+path_parts	a./a/	a	a	-	a./a.json	a./a
+path_parts	a./a.	a.	a		a./a.json	a./a
+path_parts	a./aa	aa	aa	-	a./aa.json	a./aa
+path_parts	a..//	a..	a.		a..json	a.
+path_parts	a../.	a..	a.		a..json	a.
+path_parts	a../a	a	a	-	a../a.json	a../a
+path_parts	a.../	a...	a..		a...json	a..
+path_parts	a....	a....	a...		a....json	a...
+path_parts	a...a	a...a	a..	a	a...json	a..
+path_parts	a..a/	a..a	a.	a	a..json	a.
+path_parts	a..a.	a..a.	a..a		a..a.json	a..a
+path_parts	a..aa	a..aa	a.	aa	a..json	a.
+path_parts	a.a//	a.a	a	a	a.json	a
+path_parts	a.a/.	a.a	a	a	a.json	a
+path_parts	a.a/a	a	a	-	a.a/a.json	a.a/a
+path_parts	a.a./	a.a.	a.a		a.a.json	a.a
+path_parts	a.a..	a.a..	a.a.		a.a..json	a.a.
+path_parts	a.a.a	a.a.a	a.a	a	a.a.json	a.a
+path_parts	a.aa/	a.aa	a	aa	a.json	a
+path_parts	a.aa.	a.aa.	a.aa		a.aa.json	a.aa
+path_parts	a.aaa	a.aaa	a	aaa	a.json	a
+path_parts	aa///	aa	aa	-	aa.json	aa
+path_parts	aa//.	aa	aa	-	aa.json	aa
+path_parts	aa//a	a	a	-	aa//a.json	aa//a
+path_parts	aa/./	aa	aa	-	aa.json	aa
+path_parts	aa/..	-	-	-	aa/..	aa/..
+path_parts	aa/.a	.a	.a	-	aa/.a.json	aa/.a
+path_parts	aa/a/	a	a	-	aa/a.json	aa/a
+path_parts	aa/a.	a.	a		aa/a.json	aa/a
+path_parts	aa/aa	aa	aa	-	aa/aa.json	aa/aa
+path_parts	aa.//	aa.	aa		aa.json	aa
+path_parts	aa./.	aa.	aa		aa.json	aa
+path_parts	aa./a	a	a	-	aa./a.json	aa./a
+path_parts	aa../	aa..	aa.		aa..json	aa.
+path_parts	aa...	aa...	aa..		aa...json	aa..
+path_parts	aa..a	aa..a	aa.	a	aa..json	aa.
+path_parts	aa.a/	aa.a	aa	a	aa.json	aa
+path_parts	aa.a.	aa.a.	aa.a		aa.a.json	aa.a
+path_parts	aa.aa	aa.aa	aa	aa	aa.json	aa
+path_parts	aaa//	aaa	aaa	-	aaa.json	aaa
+path_parts	aaa/.	aaa	aaa	-	aaa.json	aaa
+path_parts	aaa/a	a	a	-	aaa/a.json	aaa/a
+path_parts	aaa./	aaa.	aaa		aaa.json	aaa
+path_parts	aaa..	aaa..	aaa.		aaa..json	aaa.
+path_parts	aaa.a	aaa.a	aaa	a	aaa.json	aaa
+path_parts	aaaa/	aaaa	aaaa	-	aaaa.json	aaaa
+path_parts	aaaa.	aaaa.	aaaa		aaaa.json	aaaa
+path_parts	aaaaa	aaaaa	aaaaa	-	aaaaa.json	aaaaa
+path_parts	manifests/macos-metal.json	macos-metal.json	macos-metal	json	manifests/macos-metal.json	manifests/macos-metal
+path_parts	out/.render-test-jobs/results/12	12	12	-	out/.render-test-jobs/results/12.json	out/.render-test-jobs/results/12
+path_parts	a/b.tar.gz	b.tar.gz	b.tar	gz	a/b.tar.json	a/b.tar
+path_parts	.gitignore	.gitignore	.gitignore	-	.gitignore.json	.gitignore
+path_parts	.a.b	.a.b	.a	b	.a.json	.a
+path_parts	x.partial/	x.partial	x	partial	x.json	x
+path_parts	/x.longer//	x.longer	x	longer	/x.json	/x
+path_parts	/x.longer/./.	x.longer	x	longer	/x.json	/x
+path_parts	a.b/c	c	c	-	a.b/c.json	a.b/c
+path_parts	dir.d/é.pngé	é.pngé	é	pngé	dir.d/é.json	dir.d/é
+path_parts	é.	é.	é		é.json	é
+path_parts	https://h/v.mp4?x=1.2	v.mp4?x=1.2	v.mp4?x=1	2	https://h/v.mp4?x=1.json	https://h/v.mp4?x=1
+path_parent		-
+path_parent	/	-
+path_parent	.	
+path_parent	a	
+path_parent	//	-
+path_parent	/.	-
+path_parent	/a	/
+path_parent	./	
+path_parent	..	
+path_parent	.a	
+path_parent	a/	
+path_parent	a.	
+path_parent	aa	
+path_parent	///	-
+path_parent	//.	-
+path_parent	//a	/
+path_parent	/./	-
+path_parent	/..	/
+path_parent	/.a	/
+path_parent	/a/	/
+path_parent	/a.	/
+path_parent	/aa	/
+path_parent	.//	
+path_parent	./.	
+path_parent	./a	.
+path_parent	../	
+path_parent	...	
+path_parent	..a	
+path_parent	.a/	
+path_parent	.a.	
+path_parent	.aa	
+path_parent	a//	
+path_parent	a/.	
+path_parent	a/a	a
+path_parent	a./	
+path_parent	a..	
+path_parent	a.a	
+path_parent	aa/	
+path_parent	aa.	
+path_parent	aaa	
+path_parent	////	-
+path_parent	///.	-
+path_parent	///a	/
+path_parent	//./	-
+path_parent	//..	/
+path_parent	//.a	/
+path_parent	//a/	/
+path_parent	//a.	/
+path_parent	//aa	/
+path_parent	/.//	-
+path_parent	/./.	-
+path_parent	/./a	/
+path_parent	/../	/
+path_parent	/...	/
+path_parent	/..a	/
+path_parent	/.a/	/
+path_parent	/.a.	/
+path_parent	/.aa	/
+path_parent	/a//	/
+path_parent	/a/.	/
+path_parent	/a/a	/a
+path_parent	/a./	/
+path_parent	/a..	/
+path_parent	/a.a	/
+path_parent	/aa/	/
+path_parent	/aa.	/
+path_parent	/aaa	/
+path_parent	.///	
+path_parent	.//.	
+path_parent	.//a	.
+path_parent	././	
+path_parent	./..	.
+path_parent	./.a	.
+path_parent	./a/	.
+path_parent	./a.	.
+path_parent	./aa	.
+path_parent	..//	
+path_parent	../.	
+path_parent	../a	..
+path_parent	.../	
+path_parent	....	
+path_parent	...a	
+path_parent	..a/	
+path_parent	..a.	
+path_parent	..aa	
+path_parent	.a//	
+path_parent	.a/.	
+path_parent	.a/a	.a
+path_parent	.a./	
+path_parent	.a..	
+path_parent	.a.a	
+path_parent	.aa/	
+path_parent	.aa.	
+path_parent	.aaa	
+path_parent	a///	
+path_parent	a//.	
+path_parent	a//a	a
+path_parent	a/./	
+path_parent	a/..	a
+path_parent	a/.a	a
+path_parent	a/a/	a
+path_parent	a/a.	a
+path_parent	a/aa	a
+path_parent	a.//	
+path_parent	a./.	
+path_parent	a./a	a.
+path_parent	a../	
+path_parent	a...	
+path_parent	a..a	
+path_parent	a.a/	
+path_parent	a.a.	
+path_parent	a.aa	
+path_parent	aa//	
+path_parent	aa/.	
+path_parent	aa/a	aa
+path_parent	aa./	
+path_parent	aa..	
+path_parent	aa.a	
+path_parent	aaa/	
+path_parent	aaa.	
+path_parent	aaaa	
+path_parent	/////	-
+path_parent	////.	-
+path_parent	////a	/
+path_parent	///./	-
+path_parent	///..	/
+path_parent	///.a	/
+path_parent	///a/	/
+path_parent	///a.	/
+path_parent	///aa	/
+path_parent	//.//	-
+path_parent	//./.	-
+path_parent	//./a	/
+path_parent	//../	/
+path_parent	//...	/
+path_parent	//..a	/
+path_parent	//.a/	/
+path_parent	//.a.	/
+path_parent	//.aa	/
+path_parent	//a//	/
+path_parent	//a/.	/
+path_parent	//a/a	//a
+path_parent	//a./	/
+path_parent	//a..	/
+path_parent	//a.a	/
+path_parent	//aa/	/
+path_parent	//aa.	/
+path_parent	//aaa	/
+path_parent	/.///	-
+path_parent	/.//.	-
+path_parent	/.//a	/
+path_parent	/././	-
+path_parent	/./..	/
+path_parent	/./.a	/
+path_parent	/./a/	/
+path_parent	/./a.	/
+path_parent	/./aa	/
+path_parent	/..//	/
+path_parent	/../.	/
+path_parent	/../a	/..
+path_parent	/.../	/
+path_parent	/....	/
+path_parent	/...a	/
+path_parent	/..a/	/
+path_parent	/..a.	/
+path_parent	/..aa	/
+path_parent	/.a//	/
+path_parent	/.a/.	/
+path_parent	/.a/a	/.a
+path_parent	/.a./	/
+path_parent	/.a..	/
+path_parent	/.a.a	/
+path_parent	/.aa/	/
+path_parent	/.aa.	/
+path_parent	/.aaa	/
+path_parent	/a///	/
+path_parent	/a//.	/
+path_parent	/a//a	/a
+path_parent	/a/./	/
+path_parent	/a/..	/a
+path_parent	/a/.a	/a
+path_parent	/a/a/	/a
+path_parent	/a/a.	/a
+path_parent	/a/aa	/a
+path_parent	/a.//	/
+path_parent	/a./.	/
+path_parent	/a./a	/a.
+path_parent	/a../	/
+path_parent	/a...	/
+path_parent	/a..a	/
+path_parent	/a.a/	/
+path_parent	/a.a.	/
+path_parent	/a.aa	/
+path_parent	/aa//	/
+path_parent	/aa/.	/
+path_parent	/aa/a	/aa
+path_parent	/aa./	/
+path_parent	/aa..	/
+path_parent	/aa.a	/
+path_parent	/aaa/	/
+path_parent	/aaa.	/
+path_parent	/aaaa	/
+path_parent	.////	
+path_parent	.///.	
+path_parent	.///a	.
+path_parent	.//./	
+path_parent	.//..	.
+path_parent	.//.a	.
+path_parent	.//a/	.
+path_parent	.//a.	.
+path_parent	.//aa	.
+path_parent	././/	
+path_parent	././.	
+path_parent	././a	.
+path_parent	./../	.
+path_parent	./...	.
+path_parent	./..a	.
+path_parent	./.a/	.
+path_parent	./.a.	.
+path_parent	./.aa	.
+path_parent	./a//	.
+path_parent	./a/.	.
+path_parent	./a/a	./a
+path_parent	./a./	.
+path_parent	./a..	.
+path_parent	./a.a	.
+path_parent	./aa/	.
+path_parent	./aa.	.
+path_parent	./aaa	.
+path_parent	..///	
+path_parent	..//.	
+path_parent	..//a	..
+path_parent	.././	
+path_parent	../..	..
+path_parent	../.a	..
+path_parent	../a/	..
+path_parent	../a.	..
+path_parent	../aa	..
+path_parent	...//	
+path_parent	.../.	
+path_parent	.../a	...
+path_parent	..../	
+path_parent	.....	
+path_parent	....a	
+path_parent	...a/	
+path_parent	...a.	
+path_parent	...aa	
+path_parent	..a//	
+path_parent	..a/.	
+path_parent	..a/a	..a
+path_parent	..a./	
+path_parent	..a..	
+path_parent	..a.a	
+path_parent	..aa/	
+path_parent	..aa.	
+path_parent	..aaa	
+path_parent	.a///	
+path_parent	.a//.	
+path_parent	.a//a	.a
+path_parent	.a/./	
+path_parent	.a/..	.a
+path_parent	.a/.a	.a
+path_parent	.a/a/	.a
+path_parent	.a/a.	.a
+path_parent	.a/aa	.a
+path_parent	.a.//	
+path_parent	.a./.	
+path_parent	.a./a	.a.
+path_parent	.a../	
+path_parent	.a...	
+path_parent	.a..a	
+path_parent	.a.a/	
+path_parent	.a.a.	
+path_parent	.a.aa	
+path_parent	.aa//	
+path_parent	.aa/.	
+path_parent	.aa/a	.aa
+path_parent	.aa./	
+path_parent	.aa..	
+path_parent	.aa.a	
+path_parent	.aaa/	
+path_parent	.aaa.	
+path_parent	.aaaa	
+path_parent	a////	
+path_parent	a///.	
+path_parent	a///a	a
+path_parent	a//./	
+path_parent	a//..	a
+path_parent	a//.a	a
+path_parent	a//a/	a
+path_parent	a//a.	a
+path_parent	a//aa	a
+path_parent	a/.//	
+path_parent	a/./.	
+path_parent	a/./a	a
+path_parent	a/../	a
+path_parent	a/...	a
+path_parent	a/..a	a
+path_parent	a/.a/	a
+path_parent	a/.a.	a
+path_parent	a/.aa	a
+path_parent	a/a//	a
+path_parent	a/a/.	a
+path_parent	a/a/a	a/a
+path_parent	a/a./	a
+path_parent	a/a..	a
+path_parent	a/a.a	a
+path_parent	a/aa/	a
+path_parent	a/aa.	a
+path_parent	a/aaa	a
+path_parent	a.///	
+path_parent	a.//.	
+path_parent	a.//a	a.
+path_parent	a././	
+path_parent	a./..	a.
+path_parent	a./.a	a.
+path_parent	a./a/	a.
+path_parent	a./a.	a.
+path_parent	a./aa	a.
+path_parent	a..//	
+path_parent	a../.	
+path_parent	a../a	a..
+path_parent	a.../	
+path_parent	a....	
+path_parent	a...a	
+path_parent	a..a/	
+path_parent	a..a.	
+path_parent	a..aa	
+path_parent	a.a//	
+path_parent	a.a/.	
+path_parent	a.a/a	a.a
+path_parent	a.a./	
+path_parent	a.a..	
+path_parent	a.a.a	
+path_parent	a.aa/	
+path_parent	a.aa.	
+path_parent	a.aaa	
+path_parent	aa///	
+path_parent	aa//.	
+path_parent	aa//a	aa
+path_parent	aa/./	
+path_parent	aa/..	aa
+path_parent	aa/.a	aa
+path_parent	aa/a/	aa
+path_parent	aa/a.	aa
+path_parent	aa/aa	aa
+path_parent	aa.//	
+path_parent	aa./.	
+path_parent	aa./a	aa.
+path_parent	aa../	
+path_parent	aa...	
+path_parent	aa..a	
+path_parent	aa.a/	
+path_parent	aa.a.	
+path_parent	aa.aa	
+path_parent	aaa//	
+path_parent	aaa/.	
+path_parent	aaa/a	aaa
+path_parent	aaa./	
+path_parent	aaa..	
+path_parent	aaa.a	
+path_parent	aaaa/	
+path_parent	aaaa.	
+path_parent	aaaaa	
+path_parent	manifests/macos-metal.json	manifests
+path_parent	out/.render-test-jobs/results/12	out/.render-test-jobs/results
+path_parent	a/b.tar.gz	a
+path_parent	.gitignore	
+path_parent	.a.b	
+path_parent	x.partial/	
+path_parent	/x.longer//	/
+path_parent	/x.longer/./.	/
+path_parent	a.b/c	a.b
+path_parent	dir.d/é.pngé	dir.d
+path_parent	é.	
+path_parent	https://h/v.mp4?x=1.2	https://h
+path_equal	141376	8ecfcabc2c5715e5
+as_secs_f32	0	00000000
+as_secs_f32	1	3089705f
+as_secs_f32	300000000	3e99999a
+as_secs_f32	999999999	3f800000
+as_secs_f32	1000000000	3f800000
+as_secs_f32	2700000000	402ccccd
+as_secs_f32	16777217500000000	4b800000
+as_secs_f32	9223372036854775807	5009705f
+# as_secs_f32 differs from as_secs_f64 as f32 on 7343 inputs
+as_secs_f32_random	200000	ca891998e989beb7
+os_error	-1	Unknown error: -1 (os error -1)
+os_error	0	Undefined error: 0 (os error 0)
+os_error	1	Operation not permitted (os error 1)
+os_error	2	No such file or directory (os error 2)
+os_error	3	No such process (os error 3)
+os_error	4	Interrupted system call (os error 4)
+os_error	5	Input/output error (os error 5)
+os_error	6	Device not configured (os error 6)
+os_error	7	Argument list too long (os error 7)
+os_error	8	Exec format error (os error 8)
+os_error	9	Bad file descriptor (os error 9)
+os_error	10	No child processes (os error 10)
+os_error	11	Resource deadlock avoided (os error 11)
+os_error	12	Cannot allocate memory (os error 12)
+os_error	13	Permission denied (os error 13)
+os_error	14	Bad address (os error 14)
+os_error	15	Block device required (os error 15)
+os_error	16	Resource busy (os error 16)
+os_error	17	File exists (os error 17)
+os_error	18	Cross-device link (os error 18)
+os_error	19	Operation not supported by device (os error 19)
+os_error	20	Not a directory (os error 20)
+os_error	21	Is a directory (os error 21)
+os_error	22	Invalid argument (os error 22)
+os_error	23	Too many open files in system (os error 23)
+os_error	24	Too many open files (os error 24)
+os_error	25	Inappropriate ioctl for device (os error 25)
+os_error	26	Text file busy (os error 26)
+os_error	27	File too large (os error 27)
+os_error	28	No space left on device (os error 28)
+os_error	29	Illegal seek (os error 29)
+os_error	30	Read-only file system (os error 30)
+os_error	31	Too many links (os error 31)
+os_error	32	Broken pipe (os error 32)
+os_error	33	Numerical argument out of domain (os error 33)
+os_error	34	Result too large (os error 34)
+os_error	35	Resource temporarily unavailable (os error 35)
+os_error	36	Operation now in progress (os error 36)
+os_error	37	Operation already in progress (os error 37)
+os_error	38	Socket operation on non-socket (os error 38)
+os_error	39	Destination address required (os error 39)
+os_error	40	Message too long (os error 40)
+os_error	41	Protocol wrong type for socket (os error 41)
+os_error	42	Protocol not available (os error 42)
+os_error	43	Protocol not supported (os error 43)
+os_error	44	Socket type not supported (os error 44)
+os_error	45	Operation not supported (os error 45)
+os_error	46	Protocol family not supported (os error 46)
+os_error	47	Address family not supported by protocol family (os error 47)
+os_error	48	Address already in use (os error 48)
+os_error	49	Can't assign requested address (os error 49)
+os_error	50	Network is down (os error 50)
+os_error	51	Network is unreachable (os error 51)
+os_error	52	Network dropped connection on reset (os error 52)
+os_error	53	Software caused connection abort (os error 53)
+os_error	54	Connection reset by peer (os error 54)
+os_error	55	No buffer space available (os error 55)
+os_error	56	Socket is already connected (os error 56)
+os_error	57	Socket is not connected (os error 57)
+os_error	58	Can't send after socket shutdown (os error 58)
+os_error	59	Too many references: can't splice (os error 59)
+os_error	60	Operation timed out (os error 60)
+os_error	61	Connection refused (os error 61)
+os_error	62	Too many levels of symbolic links (os error 62)
+os_error	63	File name too long (os error 63)
+os_error	64	Host is down (os error 64)
+os_error	65	No route to host (os error 65)
+os_error	66	Directory not empty (os error 66)
+os_error	67	Too many processes (os error 67)
+os_error	68	Too many users (os error 68)
+os_error	69	Disc quota exceeded (os error 69)
+os_error	70	Stale NFS file handle (os error 70)
+os_error	71	Too many levels of remote in path (os error 71)
+os_error	72	RPC struct is bad (os error 72)
+os_error	73	RPC version wrong (os error 73)
+os_error	74	RPC prog. not avail (os error 74)
+os_error	75	Program version wrong (os error 75)
+os_error	76	Bad procedure for program (os error 76)
+os_error	77	No locks available (os error 77)
+os_error	78	Function not implemented (os error 78)
+os_error	79	Inappropriate file type or format (os error 79)
+os_error	80	Authentication error (os error 80)
+os_error	81	Need authenticator (os error 81)
+os_error	82	Device power is off (os error 82)
+os_error	83	Device error (os error 83)
+os_error	84	Value too large to be stored in data type (os error 84)
+os_error	85	Bad executable (or shared library) (os error 85)
+os_error	86	Bad CPU type in executable (os error 86)
+os_error	87	Shared library version mismatch (os error 87)
+os_error	88	Malformed Mach-o file (os error 88)
+os_error	89	Operation canceled (os error 89)
+os_error	90	Identifier removed (os error 90)
+os_error	91	No message of desired type (os error 91)
+os_error	92	Illegal byte sequence (os error 92)
+os_error	93	Attribute not found (os error 93)
+os_error	94	Bad message (os error 94)
+os_error	95	EMULTIHOP (Reserved) (os error 95)
+os_error	96	No message available on STREAM (os error 96)
+os_error	97	ENOLINK (Reserved) (os error 97)
+os_error	98	No STREAM resources (os error 98)
+os_error	99	Not a STREAM (os error 99)
+os_error	100	Protocol error (os error 100)
+os_error	101	STREAM ioctl timeout (os error 101)
+os_error	102	Operation not supported on socket (os error 102)
+os_error	103	Policy not found (os error 103)
+os_error	104	State not recoverable (os error 104)
+os_error	105	Previous owner died (os error 105)
+os_error	106	Interface output queue is full (os error 106)
+os_error	107	Capabilities insufficient (os error 107)
+os_error	108	Unknown error: 108 (os error 108)
+os_error	109	Unknown error: 109 (os error 109)
+os_error	110	Unknown error: 110 (os error 110)
+os_error	200	Unknown error: 200 (os error 200)
+os_error	9999	Unknown error: 9999 (os error 9999)
+io_message	read_exact	failed to fill whole buffer
+io_message	write_all	failed to write whole buffer
+io_message	seek_negative	invalid seek to a negative or overflowing position
+io_message	nul_path	file name contained an unexpected NUL byte
+# f64 sin_cos differs from separate sin and cos on 24 inputs
+sin_cos	f64	50024	f45f61155eeac4a1
+# f32 sin_cos differs from separate sin and cos on 7845 inputs
+sin_cos	f32	50024	844a562754ccd8ca

@@ -1,0 +1,5483 @@
+font NotoSansJP-VF.subset.otf member 0 CFF2 len=1105 axes=1 head_upem=1000
+cff2 header=2.0 size=5 top=1d0000005d0c251d000000430c241d0000008f111d0000002318 gsubrs=0
+ctor new(0) ok version=2 upem=1000
+ctor new(1) ok version=2 upem=1000
+ctor new(65536) ok version=2 upem=1000
+ctor new_cff(0) err Malformed
+ctor new_cff2 ok version=2 upem=1000
+ctor new(0,1000) ok version=2 upem=1000
+props version=2 upem=1000 cid=0 glyphs=60 subfonts=2 gsubrs=0 charstrings=60 strings=- matrix=- vstore=1 data=1105
+  string 0 =2e6e6f74646566
+  string 1 =7370616365
+  string 2 =6578636c616d
+  string 389 =526f6d616e
+  string 390 =53656d69626f6c64
+  string 391 -
+  charset -
+  metadata -
+subfont 0 coords 0 subrs=0 default=- nominal=00000000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform-upem - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform-upem 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  transform-upem 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=0 default=- nominal=00000000 matrix=- vs=0 blues=[ff060000:ff060000,044c0000:044c0000] fblues=[] oblues=[] foblues=[] scale=00000a25 shift=00070000 fuzz=00010000 lang=1
+subfont 0 coords -16384 subrs=0 default=- nominal=00000000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform-upem - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform-upem 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  transform-upem 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=0 default=- nominal=00000000 matrix=- vs=0 blues=[ff060000:ff060000,044c0000:044c0000] fblues=[] oblues=[] foblues=[] scale=00000a25 shift=00070000 fuzz=00010000 lang=1
+subfont 0 coords 16384 subrs=0 default=- nominal=00000000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform-upem - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform-upem 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  transform-upem 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=0 default=- nominal=00000000 matrix=- vs=0 blues=[ff060000:ff060000,044c0000:044c0000] fblues=[] oblues=[] foblues=[] scale=00000a25 shift=00070000 fuzz=00010000 lang=1
+subfont 0 coords 8192 subrs=0 default=- nominal=00000000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform-upem - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform-upem 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  transform-upem 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=0 default=- nominal=00000000 matrix=- vs=0 blues=[ff060000:ff060000,044c0000:044c0000] fblues=[] oblues=[] foblues=[] scale=00000a25 shift=00070000 fuzz=00010000 lang=1
+subfont 0 coords -5000 subrs=0 default=- nominal=00000000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform-upem - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform-upem 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  transform-upem 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=0 default=- nominal=00000000 matrix=- vs=0 blues=[ff060000:ff060000,044c0000:044c0000] fblues=[] oblues=[] foblues=[] scale=00000a25 shift=00070000 fuzz=00010000 lang=1
+subfont 1 coords 0 subrs=0 default=- nominal=00000000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform-upem - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform-upem 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  transform-upem 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=0 default=- nominal=00000000 matrix=- vs=0 blues=[ff060000:ff060000,044c0000:044c0000] fblues=[] oblues=[] foblues=[] scale=00000a25 shift=00070000 fuzz=00010000 lang=0
+subfont 1 coords -16384 subrs=0 default=- nominal=00000000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform-upem - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform-upem 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  transform-upem 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=0 default=- nominal=00000000 matrix=- vs=0 blues=[ff060000:ff060000,044c0000:044c0000] fblues=[] oblues=[] foblues=[] scale=00000a25 shift=00070000 fuzz=00010000 lang=0
+subfont 1 coords 16384 subrs=0 default=- nominal=00000000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform-upem - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform-upem 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  transform-upem 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=0 default=- nominal=00000000 matrix=- vs=0 blues=[ff060000:ff060000,044c0000:044c0000] fblues=[] oblues=[] foblues=[] scale=00000a25 shift=00070000 fuzz=00010000 lang=0
+subfont 1 coords 8192 subrs=0 default=- nominal=00000000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform-upem - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform-upem 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  transform-upem 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=0 default=- nominal=00000000 matrix=- vs=0 blues=[ff060000:ff060000,044c0000:044c0000] fblues=[] oblues=[] foblues=[] scale=00000a25 shift=00070000 fuzz=00010000 lang=0
+subfont 1 coords -5000 subrs=0 default=- nominal=00000000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform-upem - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform-upem 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  transform-upem 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=0 default=- nominal=00000000 matrix=- vs=0 blues=[ff060000:ff060000,044c0000:044c0000] fblues=[] oblues=[] foblues=[] scale=00000a25 shift=00070000 fuzz=00010000 lang=0
+subfont 2 coords 0 err Malformed
+  hinted err Malformed
+subfont 2 coords -16384 err Malformed
+  hinted err Malformed
+subfont 2 coords 16384 err Malformed
+  hinted err Malformed
+subfont 2 coords 8192 err Malformed
+  hinted err Malformed
+subfont 2 coords -5000 err Malformed
+  hinted err Malformed
+glyph 0 subfont=0
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00640000,ff880000,03840000,03700000
+    extents - 0x42c80000,0xc2f00000,0x44610000,0x445c0000
+    extents 16 0x3fcc0000,0xbff60000,0x41668000,0x41614000
+    draw -
+    m 0x42c80000 0xc2f00000
+    l 0x44610000 0xc2f00000
+    l 0x44610000 0x445c0000
+    l 0x42c80000 0x445c0000
+    z
+    m 0x43fa0000 0x43d28000
+    l 0x43360000 0x444f8000
+    l 0x444c8000 0x444f8000
+    z
+    m 0x44050000 0x43be0000
+    l 0x44548000 0x44454000
+    l 0x44548000 0xc1e80000
+    z
+    m 0x43360000 0xc28c0000
+    l 0x43fa0000 0x43a98000
+    l 0x444c8000 0xc28c0000
+    z
+    m 0x43160000 0x44454000
+    l 0x43ea0000 0x43be0000
+    l 0x43160000 0xc1e80000
+    z
+    = -
+    draw 16
+    m 0x3fcc0000 0xbff60000
+    l 0x41668000 0xbff60000
+    l 0x41668000 0x41614000
+    l 0x3fcc0000 0x41614000
+    z
+    m 0x41000000 0x40d78000
+    l 0x403a0000 0x41548000
+    l 0x41518000 0x41548000
+    z
+    m 0x41084000 0x40c28000
+    l 0x41598000 0x414a0000
+    l 0x41598000 0xbef00000
+    z
+    m 0x403a0000 0xbf900000
+    l 0x41000000 0x40ad8000
+    l 0x41518000 0xbf900000
+    z
+    m 0x401a0000 0x414a0000
+    l 0x40ef8000 0x40c28000
+    l 0x401a0000 0xbef00000
+    z
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00640000,ff880000,03840000,03700000
+    extents - 0x42c80000,0xc2f00000,0x44610000,0x445c0000
+    extents 16 0x3fcc0000,0xbff60000,0x41668000,0x41614000
+    draw -
+    m 0x42c80000 0xc2f00000
+    l 0x44610000 0xc2f00000
+    l 0x44610000 0x445c0000
+    l 0x42c80000 0x445c0000
+    z
+    m 0x43fa0000 0x43d28000
+    l 0x43360000 0x444f8000
+    l 0x444c8000 0x444f8000
+    z
+    m 0x44050000 0x43be0000
+    l 0x44548000 0x44454000
+    l 0x44548000 0xc1e80000
+    z
+    m 0x43360000 0xc28c0000
+    l 0x43fa0000 0x43a98000
+    l 0x444c8000 0xc28c0000
+    z
+    m 0x43160000 0x44454000
+    l 0x43ea0000 0x43be0000
+    l 0x43160000 0xc1e80000
+    z
+    = -
+    draw 16
+    m 0x3fcc0000 0xbff60000
+    l 0x41668000 0xbff60000
+    l 0x41668000 0x41614000
+    l 0x3fcc0000 0x41614000
+    z
+    m 0x41000000 0x40d78000
+    l 0x403a0000 0x41548000
+    l 0x41518000 0x41548000
+    z
+    m 0x41084000 0x40c28000
+    l 0x41598000 0x414a0000
+    l 0x41598000 0xbef00000
+    z
+    m 0x403a0000 0xbf900000
+    l 0x41000000 0x40ad8000
+    l 0x41518000 0xbf900000
+    z
+    m 0x401a0000 0x414a0000
+    l 0x40ef8000 0x40c28000
+    l 0x401a0000 0xbef00000
+    z
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00640000,ff880000,03840000,03700000
+    extents - 0x42c80000,0xc2f00000,0x44610000,0x445c0000
+    extents 16 0x3fcc0000,0xbff60000,0x41668000,0x41614000
+    draw -
+    m 0x42c80000 0xc2f00000
+    l 0x44610000 0xc2f00000
+    l 0x44610000 0x445c0000
+    l 0x42c80000 0x445c0000
+    z
+    m 0x43fa0000 0x43d28000
+    l 0x43360000 0x444f8000
+    l 0x444c8000 0x444f8000
+    z
+    m 0x44050000 0x43be0000
+    l 0x44548000 0x44454000
+    l 0x44548000 0xc1e80000
+    z
+    m 0x43360000 0xc28c0000
+    l 0x43fa0000 0x43a98000
+    l 0x444c8000 0xc28c0000
+    z
+    m 0x43160000 0x44454000
+    l 0x43ea0000 0x43be0000
+    l 0x43160000 0xc1e80000
+    z
+    = -
+    draw 16
+    m 0x3fcc0000 0xbff60000
+    l 0x41668000 0xbff60000
+    l 0x41668000 0x41614000
+    l 0x3fcc0000 0x41614000
+    z
+    m 0x41000000 0x40d78000
+    l 0x403a0000 0x41548000
+    l 0x41518000 0x41548000
+    z
+    m 0x41084000 0x40c28000
+    l 0x41598000 0x414a0000
+    l 0x41598000 0xbef00000
+    z
+    m 0x403a0000 0xbf900000
+    l 0x41000000 0x40ad8000
+    l 0x41518000 0xbf900000
+    z
+    m 0x401a0000 0x414a0000
+    l 0x40ef8000 0x40c28000
+    l 0x401a0000 0xbef00000
+    z
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00640000,ff880000,03840000,03700000
+    extents - 0x42c80000,0xc2f00000,0x44610000,0x445c0000
+    extents 16 0x3fcc0000,0xbff60000,0x41668000,0x41614000
+    draw -
+    m 0x42c80000 0xc2f00000
+    l 0x44610000 0xc2f00000
+    l 0x44610000 0x445c0000
+    l 0x42c80000 0x445c0000
+    z
+    m 0x43fa0000 0x43d28000
+    l 0x43360000 0x444f8000
+    l 0x444c8000 0x444f8000
+    z
+    m 0x44050000 0x43be0000
+    l 0x44548000 0x44454000
+    l 0x44548000 0xc1e80000
+    z
+    m 0x43360000 0xc28c0000
+    l 0x43fa0000 0x43a98000
+    l 0x444c8000 0xc28c0000
+    z
+    m 0x43160000 0x44454000
+    l 0x43ea0000 0x43be0000
+    l 0x43160000 0xc1e80000
+    z
+    = -
+    draw 16
+    m 0x3fcc0000 0xbff60000
+    l 0x41668000 0xbff60000
+    l 0x41668000 0x41614000
+    l 0x3fcc0000 0x41614000
+    z
+    m 0x41000000 0x40d78000
+    l 0x403a0000 0x41548000
+    l 0x41518000 0x41548000
+    z
+    m 0x41084000 0x40c28000
+    l 0x41598000 0x414a0000
+    l 0x41598000 0xbef00000
+    z
+    m 0x403a0000 0xbf900000
+    l 0x41000000 0x40ad8000
+    l 0x41518000 0xbf900000
+    z
+    m 0x401a0000 0x414a0000
+    l 0x40ef8000 0x40c28000
+    l 0x401a0000 0xbef00000
+    z
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00640000,ff880000,03840000,03700000
+    extents - 0x42c80000,0xc2f00000,0x44610000,0x445c0000
+    extents 16 0x3fcc0000,0xbff60000,0x41668000,0x41614000
+    draw -
+    m 0x42c80000 0xc2f00000
+    l 0x44610000 0xc2f00000
+    l 0x44610000 0x445c0000
+    l 0x42c80000 0x445c0000
+    z
+    m 0x43fa0000 0x43d28000
+    l 0x43360000 0x444f8000
+    l 0x444c8000 0x444f8000
+    z
+    m 0x44050000 0x43be0000
+    l 0x44548000 0x44454000
+    l 0x44548000 0xc1e80000
+    z
+    m 0x43360000 0xc28c0000
+    l 0x43fa0000 0x43a98000
+    l 0x444c8000 0xc28c0000
+    z
+    m 0x43160000 0x44454000
+    l 0x43ea0000 0x43be0000
+    l 0x43160000 0xc1e80000
+    z
+    = -
+    draw 16
+    m 0x3fcc0000 0xbff60000
+    l 0x41668000 0xbff60000
+    l 0x41668000 0x41614000
+    l 0x3fcc0000 0x41614000
+    z
+    m 0x41000000 0x40d78000
+    l 0x403a0000 0x41548000
+    l 0x41518000 0x41548000
+    z
+    m 0x41084000 0x40c28000
+    l 0x41598000 0x414a0000
+    l 0x41598000 0xbef00000
+    z
+    m 0x403a0000 0xbf900000
+    l 0x41000000 0x40ad8000
+    l 0x41518000 0xbf900000
+    z
+    m 0x401a0000 0x414a0000
+    l 0x40ef8000 0x40c28000
+    l 0x401a0000 0xbef00000
+    z
+    = -
+glyph 1 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 2 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 3 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 4 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 5 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 6 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 7 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 8 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 9 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 10 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 11 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 12 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 13 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 14 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 15 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 16 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 17 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 18 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 19 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 20 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 21 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 22 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 23 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 24 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 25 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 26 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 27 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 28 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 29 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 30 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 31 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 32 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 33 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 34 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 000b0000,00000000,02330000,02d60000
+    extents - 0x41300000,0x00000000,0x440cc000,0x44358000
+    extents 16 0x3e300000,0x00000000,0x41104000,0x4139c000
+    draw -
+    m 0x41300000 0x00000000
+    l 0x42400000 0x00000000
+    l 0x43490000 0x43d98000
+    c 0x43680000 0x4402c000 0x43810000 0x44154000 0x438e8000 0x442c0000
+    l 0x43908000 0x442c0000
+    c 0x439e0000 0x44154000 0x43aa8000 0x4402c000 0x43ba0000 0x43d98000
+    l 0x4402c000 0x00000000
+    l 0x440cc000 0x00000000
+    l 0x43978000 0x44358000
+    l 0x43870000 0x44358000
+    z
+    m 0x42f60000 0x43810000
+    l 0x43df8000 0x43810000
+    l 0x43df8000 0x43910000
+    l 0x42f60000 0x43910000
+    z
+    = -
+    draw 16
+    m 0x3e300000 0x00000000
+    l 0x3f440000 0x00000000
+    l 0x404e0000 0x40de8000
+    c 0x406e0000 0x41060000 0x40840000 0x4118c000 0x40920000 0x41304000
+    l 0x40940000 0x41304000
+    c 0x40a20000 0x4118c000 0x40ae8000 0x41060000 0x40be8000 0x40de8000
+    l 0x41060000 0x00000000
+    l 0x41104000 0x00000000
+    l 0x409b0000 0x4139c000
+    l 0x408a0000 0x4139c000
+    z
+    m 0x3ffc0000 0x40840000
+    l 0x40e50000 0x40840000
+    l 0x40e50000 0x40948000
+    l 0x3ffc0000 0x40948000
+    z
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 000b0000,00000000,02330000,02d60000
+    extents - 0x41300000,0x00000000,0x440cc000,0x44358000
+    extents 16 0x3e300000,0x00000000,0x41104000,0x4139c000
+    draw -
+    m 0x41300000 0x00000000
+    l 0x42400000 0x00000000
+    l 0x43490000 0x43d98000
+    c 0x43680000 0x4402c000 0x43810000 0x44154000 0x438e8000 0x442c0000
+    l 0x43908000 0x442c0000
+    c 0x439e0000 0x44154000 0x43aa8000 0x4402c000 0x43ba0000 0x43d98000
+    l 0x4402c000 0x00000000
+    l 0x440cc000 0x00000000
+    l 0x43978000 0x44358000
+    l 0x43870000 0x44358000
+    z
+    m 0x42f60000 0x43810000
+    l 0x43df8000 0x43810000
+    l 0x43df8000 0x43910000
+    l 0x42f60000 0x43910000
+    z
+    = -
+    draw 16
+    m 0x3e300000 0x00000000
+    l 0x3f440000 0x00000000
+    l 0x404e0000 0x40de8000
+    c 0x406e0000 0x41060000 0x40840000 0x4118c000 0x40920000 0x41304000
+    l 0x40940000 0x41304000
+    c 0x40a20000 0x4118c000 0x40ae8000 0x41060000 0x40be8000 0x40de8000
+    l 0x41060000 0x00000000
+    l 0x41104000 0x00000000
+    l 0x409b0000 0x4139c000
+    l 0x408a0000 0x4139c000
+    z
+    m 0x3ffc0000 0x40840000
+    l 0x40e50000 0x40840000
+    l 0x40e50000 0x40948000
+    l 0x3ffc0000 0x40948000
+    z
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents fff80000,00000000,029c0000,02e90000
+    extents - 0xc1000000,0x00000000,0x44270000,0x443a4000
+    extents 16 0xbe000000,0x00000000,0x412b0000,0x413ec000
+    draw -
+    m 0xc1000000 0x00000000
+    l 0x432e0000 0x00000000
+    l 0x43858000 0x43ba0000
+    c 0x438f0000 0x43df0000 0x43990000 0x44054000 0x43a20000 0x4418c000
+    l 0x43a40000 0x4418c000
+    c 0x43ae0000 0x4405c000 0x43b78000 0x43df0000 0x43c18000 0x43ba0000
+    l 0x43f00000 0x00000000
+    l 0x44270000 0x00000000
+    l 0x43da8000 0x443a4000
+    l 0x435f0000 0x443a4000
+    z
+    m 0x43150000 0x432b0000
+    l 0x43fe8000 0x432b0000
+    l 0x43fe8000 0x439a8000
+    l 0x43150000 0x439a8000
+    z
+    = -
+    draw 16
+    m 0xbe000000 0x00000000
+    l 0x40320000 0x00000000
+    l 0x40888000 0x40be8000
+    c 0x40928000 0x40e48000 0x409c8000 0x41088000 0x40a60000 0x411c8000
+    l 0x40a80000 0x411c8000
+    c 0x40b20000 0x41090000 0x40bc0000 0x40e48000 0x40c60000 0x40be8000
+    l 0x40f60000 0x00000000
+    l 0x412b0000 0x00000000
+    l 0x40df8000 0x413ec000
+    l 0x40640000 0x413ec000
+    z
+    m 0x40190000 0x402f0000
+    l 0x41024000 0x402f0000
+    l 0x41024000 0x409e0000
+    l 0x40190000 0x409e0000
+    z
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00010000,00000000,02670000,02df0000
+    extents - 0x3f800000,0x00000000,0x4419c000,0x4437c000
+    extents 16 0x3c800000,0x00000000,0x411d8000,0x413c4000
+    draw -
+    m 0x3f800000 0x00000000
+    l 0x42de0000 0x00000000
+    l 0x436a0000 0x43c98000
+    c 0x43818000 0x43f20000 0x438d0000 0x440d4000 0x43980000 0x44224000
+    l 0x439a0000 0x44224000
+    c 0x43a60000 0x440d8000 0x43b10000 0x43f20000 0x43bd8000 0x43c98000
+    l 0x43fa8000 0x00000000
+    l 0x4419c000 0x00000000
+    l 0x43b90000 0x4437c000
+    l 0x43760000 0x4437c000
+    z
+    m 0x43080000 0x43560000
+    l 0x43ef0000 0x43560000
+    l 0x43ef0000 0x43958000
+    l 0x43080000 0x43958000
+    z
+    = -
+    draw 16
+    m 0x3c800000 0x00000000
+    l 0x3fe40000 0x00000000
+    l 0x40700000 0x40ce8000
+    c 0x40848000 0x40f80000 0x40908000 0x4110c000 0x409b8000 0x41264000
+    l 0x409d8000 0x41264000
+    c 0x40aa0000 0x41110000 0x40b50000 0x40f80000 0x40c20000 0x40ce8000
+    l 0x41004000 0x00000000
+    l 0x411d8000 0x00000000
+    l 0x40bd8000 0x413c4000
+    l 0x407c0000 0x413c4000
+    z
+    m 0x400b0000 0x405b0000
+    l 0x40f48000 0x405b0000
+    l 0x40f48000 0x40990000
+    l 0x400b0000 0x40990000
+    z
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 000b0000,00000000,02330000,02d60000
+    extents - 0x41300000,0x00000000,0x440cc000,0x44358000
+    extents 16 0x3e300000,0x00000000,0x41104000,0x4139c000
+    draw -
+    m 0x41300000 0x00000000
+    l 0x42400000 0x00000000
+    l 0x43490000 0x43d98000
+    c 0x43680000 0x4402c000 0x43810000 0x44154000 0x438e8000 0x442c0000
+    l 0x43908000 0x442c0000
+    c 0x439e0000 0x44154000 0x43aa8000 0x4402c000 0x43ba0000 0x43d98000
+    l 0x4402c000 0x00000000
+    l 0x440cc000 0x00000000
+    l 0x43978000 0x44358000
+    l 0x43870000 0x44358000
+    z
+    m 0x42f60000 0x43810000
+    l 0x43df8000 0x43810000
+    l 0x43df8000 0x43910000
+    l 0x42f60000 0x43910000
+    z
+    = -
+    draw 16
+    m 0x3e300000 0x00000000
+    l 0x3f440000 0x00000000
+    l 0x404e0000 0x40de8000
+    c 0x406e0000 0x41060000 0x40840000 0x4118c000 0x40920000 0x41304000
+    l 0x40940000 0x41304000
+    c 0x40a20000 0x4118c000 0x40ae8000 0x41060000 0x40be8000 0x40de8000
+    l 0x41060000 0x00000000
+    l 0x41104000 0x00000000
+    l 0x409b0000 0x4139c000
+    l 0x408a0000 0x4139c000
+    z
+    m 0x3ffc0000 0x40840000
+    l 0x40e50000 0x40840000
+    l 0x40e50000 0x40948000
+    l 0x3ffc0000 0x40948000
+    z
+    = -
+glyph 35 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 006e0000,00000000,02460000,02d60000
+    extents - 0x42dc0000,0x00000000,0x44118000,0x44358000
+    extents 16 0x3fe20000,0x00000000,0x41150000,0x4139c000
+    draw -
+    m 0x42dc0000 0x00000000
+    l 0x439c8000 0x00000000
+    c 0x43ef0000 0x00000000 0x44118000 0x42920000 0x44118000 0x43530000
+    c 0x44118000 0x439c0000 0x44018000 0x43ba0000 0x43d30000 0x43c18000
+    l 0x43d30000 0x43c40000
+    c 0x43f88000 0x43cf0000 0x44060000 0x43ec8000 0x44060000 0x44098000
+    c 0x44060000 0x44278000 0x43de8000 0x44358000 0x43960000 0x44358000
+    l 0x42dc0000 0x44358000
+    z
+    m 0x43130000 0x43ca0000
+    l 0x43130000 0x442d8000
+    l 0x438e8000 0x442d8000
+    c 0x43d48000 0x442d8000 0x43f90000 0x4423c000 0x43f90000 0x44090000
+    c 0x43f90000 0x43e50000 0x43da0000 0x43ca0000 0x438b0000 0x43ca0000
+    z
+    m 0x43130000 0x42040000
+    l 0x43130000 0x43b98000
+    l 0x43960000 0x43b98000
+    c 0x43e38000 0x43b98000 0x44084000 0x439f8000 0x44084000 0x43510000
+    c 0x44084000 0x42ae0000 0x43e18000 0x42040000 0x43960000 0x42040000
+    z
+    = -
+    draw 16
+    m 0x3fe20000 0x00000000
+    l 0x40a08000 0x00000000
+    c 0x40f48000 0x00000000 0x41150000 0x3f960000 0x41150000 0x40580000
+    c 0x41150000 0x409f8000 0x41048000 0x40be8000 0x40d80000 0x40c60000
+    l 0x40d80000 0x40c88000
+    c 0x40fe8000 0x40d40000 0x41094000 0x40f20000 0x41094000 0x410cc000
+    c 0x41094000 0x412b8000 0x40e40000 0x4139c000 0x40998000 0x4139c000
+    l 0x3fe20000 0x4139c000
+    z
+    m 0x40170000 0x40cf0000
+    l 0x40170000 0x4131c000
+    l 0x40920000 0x4131c000
+    c 0x40d98000 0x4131c000 0x40ff0000 0x4127c000 0x40ff0000 0x410c4000
+    c 0x40ff0000 0x40ea8000 0x40df0000 0x40cf0000 0x408e8000 0x40cf0000
+    z
+    m 0x40170000 0x3f080000
+    l 0x40170000 0x40be0000
+    l 0x40998000 0x40be0000
+    c 0x40e90000 0x40be0000 0x410b8000 0x40a38000 0x410b8000 0x40560000
+    c 0x410b8000 0x3fb20000 0x40e70000 0x3f080000 0x40998000 0x3f080000
+    z
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 006e0000,00000000,02460000,02d60000
+    extents - 0x42dc0000,0x00000000,0x44118000,0x44358000
+    extents 16 0x3fe20000,0x00000000,0x41150000,0x4139c000
+    draw -
+    m 0x42dc0000 0x00000000
+    l 0x439c8000 0x00000000
+    c 0x43ef0000 0x00000000 0x44118000 0x42920000 0x44118000 0x43530000
+    c 0x44118000 0x439c0000 0x44018000 0x43ba0000 0x43d30000 0x43c18000
+    l 0x43d30000 0x43c40000
+    c 0x43f88000 0x43cf0000 0x44060000 0x43ec8000 0x44060000 0x44098000
+    c 0x44060000 0x44278000 0x43de8000 0x44358000 0x43960000 0x44358000
+    l 0x42dc0000 0x44358000
+    z
+    m 0x43130000 0x43ca0000
+    l 0x43130000 0x442d8000
+    l 0x438e8000 0x442d8000
+    c 0x43d48000 0x442d8000 0x43f90000 0x4423c000 0x43f90000 0x44090000
+    c 0x43f90000 0x43e50000 0x43da0000 0x43ca0000 0x438b0000 0x43ca0000
+    z
+    m 0x43130000 0x42040000
+    l 0x43130000 0x43b98000
+    l 0x43960000 0x43b98000
+    c 0x43e38000 0x43b98000 0x44084000 0x439f8000 0x44084000 0x43510000
+    c 0x44084000 0x42ae0000 0x43e18000 0x42040000 0x43960000 0x42040000
+    z
+    = -
+    draw 16
+    m 0x3fe20000 0x00000000
+    l 0x40a08000 0x00000000
+    c 0x40f48000 0x00000000 0x41150000 0x3f960000 0x41150000 0x40580000
+    c 0x41150000 0x409f8000 0x41048000 0x40be8000 0x40d80000 0x40c60000
+    l 0x40d80000 0x40c88000
+    c 0x40fe8000 0x40d40000 0x41094000 0x40f20000 0x41094000 0x410cc000
+    c 0x41094000 0x412b8000 0x40e40000 0x4139c000 0x40998000 0x4139c000
+    l 0x3fe20000 0x4139c000
+    z
+    m 0x40170000 0x40cf0000
+    l 0x40170000 0x4131c000
+    l 0x40920000 0x4131c000
+    c 0x40d98000 0x4131c000 0x40ff0000 0x4127c000 0x40ff0000 0x410c4000
+    c 0x40ff0000 0x40ea8000 0x40df0000 0x40cf0000 0x408e8000 0x40cf0000
+    z
+    m 0x40170000 0x3f080000
+    l 0x40170000 0x40be0000
+    l 0x40998000 0x40be0000
+    c 0x40e90000 0x40be0000 0x410b8000 0x40a38000 0x410b8000 0x40560000
+    c 0x410b8000 0x3fb20000 0x40e70000 0x3f080000 0x40998000 0x3f080000
+    z
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00560000,00000000,02920000,02e90000
+    extents - 0x42ac0000,0x00000000,0x44248000,0x443a4000
+    extents 16 0x3fb00000,0x00000000,0x41288000,0x413ec000
+    draw -
+    m 0x42ac0000 0x00000000
+    l 0x43b78000 0x00000000
+    c 0x44044000 0x00000000 0x44248000 0x42880000 0x44248000 0x435c0000
+    c 0x44248000 0x439f8000 0x44164000 0x43bb8000 0x44038000 0x43c58000
+    l 0x44038000 0x43c78000
+    c 0x44128000 0x43d30000 0x441bc000 0x43f70000 0x441bc000 0x440c0000
+    c 0x441bc000 0x442fc000 0x43fa0000 0x443a4000 0x43ad0000 0x443a4000
+    l 0x42ac0000 0x443a4000
+    z
+    m 0x43848000 0x43e08000
+    l 0x43848000 0x44180000
+    l 0x43a98000 0x44180000
+    c 0x43cf0000 0x44180000 0x43e08000 0x44128000 0x43e08000 0x44054000
+    c 0x43e08000 0x43f10000 0x43cf8000 0x43e08000 0x43a98000 0x43e08000
+    z
+    m 0x43848000 0x43090000
+    l 0x43848000 0x439f0000
+    l 0x43b10000 0x439f0000
+    c 0x43dc8000 0x439f0000 0x43f20000 0x43928000 0x43f20000 0x43680000
+    c 0x43f20000 0x43280000 0x43dc0000 0x43090000 0x43b10000 0x43090000
+    z
+    = -
+    draw 16
+    m 0x3fb00000 0x00000000
+    l 0x40bc0000 0x00000000
+    c 0x41078000 0x00000000 0x41288000 0x3f8c0000 0x41288000 0x40610000
+    c 0x41288000 0x40a38000 0x4119c000 0x40c00000 0x4106c000 0x40ca0000
+    l 0x4106c000 0x40cc8000
+    c 0x41160000 0x40d80000 0x411f8000 0x40fd0000 0x411f8000 0x410f4000
+    c 0x411f8000 0x41340000 0x41000000 0x413ec000 0x40b10000 0x413ec000
+    l 0x3fb00000 0x413ec000
+    z
+    m 0x40878000 0x40e60000
+    l 0x40878000 0x411bc000
+    l 0x40ad8000 0x411bc000
+    c 0x40d40000 0x411bc000 0x40e60000 0x41160000 0x40e60000 0x41088000
+    c 0x40e60000 0x40f70000 0x40d48000 0x40e60000 0x40ad8000 0x40e60000
+    z
+    m 0x40878000 0x400c0000
+    l 0x40878000 0x40a30000
+    l 0x40b50000 0x40a30000
+    c 0x40e20000 0x40a30000 0x40f80000 0x40960000 0x40f80000 0x406e0000
+    c 0x40f80000 0x402c0000 0x40e18000 0x400c0000 0x40b50000 0x400c0000
+    z
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00620000,00000000,026c0000,02df0000
+    extents - 0x42c40000,0x00000000,0x441b0000,0x4437c000
+    extents 16 0x3fc80000,0x00000000,0x411ec000,0x413c4000
+    draw -
+    m 0x42c40000 0x00000000
+    l 0x43aa0000 0x00000000
+    c 0x43fb8000 0x00000000 0x441b0000 0x428c0000 0x441b0000 0x43570000
+    c 0x441b0000 0x439d8000 0x440bc000 0x43ba8000 0x43ed0000 0x43c38000
+    l 0x43ed0000 0x43c58000
+    c 0x44074000 0x43d10000 0x4410c000 0x43f18000 0x4410c000 0x440ac000
+    c 0x4410c000 0x442b8000 0x43ec0000 0x4437c000 0x43a18000 0x4437c000
+    l 0x42c40000 0x4437c000
+    z
+    m 0x434e0000 0x43d50000
+    l 0x434e0000 0x4422c000
+    l 0x439c0000 0x4422c000
+    c 0x43d18000 0x4422c000 0x43ec8000 0x441b0000 0x43ec8000 0x44070000
+    c 0x43ec8000 0x43eb0000 0x43d48000 0x43d50000 0x439a0000 0x43d50000
+    z
+    m 0x434e0000 0x42aa0000
+    l 0x434e0000 0x43ac0000
+    l 0x43a38000 0x43ac0000
+    c 0x43e00000 0x43ac0000 0x44008000 0x43990000 0x44008000 0x435c0000
+    c 0x44008000 0x42fe0000 0x43de8000 0x42aa0000 0x43a38000 0x42aa0000
+    z
+    = -
+    draw 16
+    m 0x3fc80000 0x00000000
+    l 0x40ae0000 0x00000000
+    c 0x4100c000 0x00000000 0x411ec000 0x3f900000 0x411ec000 0x405c0000
+    c 0x411ec000 0x40a18000 0x410f0000 0x40bf0000 0x40f28000 0x40c80000
+    l 0x40f28000 0x40ca0000
+    c 0x410a8000 0x40d60000 0x41144000 0x40f78000 0x41144000 0x410e0000
+    c 0x41144000 0x412f8000 0x40f18000 0x413c4000 0x40a58000 0x413c4000
+    l 0x3fc80000 0x413c4000
+    z
+    m 0x40530000 0x40da0000
+    l 0x40530000 0x4126c000
+    l 0x409f8000 0x4126c000
+    c 0x40d68000 0x4126c000 0x40f20000 0x411ec000 0x40f20000 0x410a4000
+    c 0x40f20000 0x40f08000 0x40d98000 0x40da0000 0x409d8000 0x40da0000
+    z
+    m 0x40530000 0x3fae0000
+    l 0x40530000 0x40b00000
+    l 0x40a78000 0x40b00000
+    c 0x40e58000 0x40b00000 0x41038000 0x409c8000 0x41038000 0x40610000
+    c 0x41038000 0x40020000 0x40e40000 0x3fae0000 0x40a78000 0x3fae0000
+    z
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 006e0000,00000000,02460000,02d60000
+    extents - 0x42dc0000,0x00000000,0x44118000,0x44358000
+    extents 16 0x3fe20000,0x00000000,0x41150000,0x4139c000
+    draw -
+    m 0x42dc0000 0x00000000
+    l 0x439c8000 0x00000000
+    c 0x43ef0000 0x00000000 0x44118000 0x42920000 0x44118000 0x43530000
+    c 0x44118000 0x439c0000 0x44018000 0x43ba0000 0x43d30000 0x43c18000
+    l 0x43d30000 0x43c40000
+    c 0x43f88000 0x43cf0000 0x44060000 0x43ec8000 0x44060000 0x44098000
+    c 0x44060000 0x44278000 0x43de8000 0x44358000 0x43960000 0x44358000
+    l 0x42dc0000 0x44358000
+    z
+    m 0x43130000 0x43ca0000
+    l 0x43130000 0x442d8000
+    l 0x438e8000 0x442d8000
+    c 0x43d48000 0x442d8000 0x43f90000 0x4423c000 0x43f90000 0x44090000
+    c 0x43f90000 0x43e50000 0x43da0000 0x43ca0000 0x438b0000 0x43ca0000
+    z
+    m 0x43130000 0x42040000
+    l 0x43130000 0x43b98000
+    l 0x43960000 0x43b98000
+    c 0x43e38000 0x43b98000 0x44084000 0x439f8000 0x44084000 0x43510000
+    c 0x44084000 0x42ae0000 0x43e18000 0x42040000 0x43960000 0x42040000
+    z
+    = -
+    draw 16
+    m 0x3fe20000 0x00000000
+    l 0x40a08000 0x00000000
+    c 0x40f48000 0x00000000 0x41150000 0x3f960000 0x41150000 0x40580000
+    c 0x41150000 0x409f8000 0x41048000 0x40be8000 0x40d80000 0x40c60000
+    l 0x40d80000 0x40c88000
+    c 0x40fe8000 0x40d40000 0x41094000 0x40f20000 0x41094000 0x410cc000
+    c 0x41094000 0x412b8000 0x40e40000 0x4139c000 0x40998000 0x4139c000
+    l 0x3fe20000 0x4139c000
+    z
+    m 0x40170000 0x40cf0000
+    l 0x40170000 0x4131c000
+    l 0x40920000 0x4131c000
+    c 0x40d98000 0x4131c000 0x40ff0000 0x4127c000 0x40ff0000 0x410c4000
+    c 0x40ff0000 0x40ea8000 0x40df0000 0x40cf0000 0x408e8000 0x40cf0000
+    z
+    m 0x40170000 0x3f080000
+    l 0x40170000 0x40be0000
+    l 0x40998000 0x40be0000
+    c 0x40e90000 0x40be0000 0x410b8000 0x40a38000 0x410b8000 0x40560000
+    c 0x410b8000 0x3fb20000 0x40e70000 0x3f080000 0x40998000 0x3f080000
+    z
+    = -
+glyph 36 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 003e0000,fff30000,023f0000,02e30000
+    extents - 0x42780000,0xc1500000,0x440fc000,0x4438c000
+    extents 16 0x3f7c0000,0xbe500000,0x41134000,0x413d4000
+    draw -
+    m 0x43b50000 0xc1500000
+    c 0x43e40000 0xc1500000 0x44020000 0x41d00000 0x440fc000 0x42b40000
+    l 0x440a0000 0x42e40000
+    c 0x43f88000 0x42540000 0x43dc0000 0x41b00000 0x43b60000 0x41b00000
+    c 0x434a0000 0x41b00000 0x42ca0000 0x431d0000 0x42ca0000 0x43b68000
+    c 0x42ca0000 0x440f4000 0x434a0000 0x44300000 0x43b80000 0x44300000
+    c 0x43da0000 0x44300000 0x43f58000 0x44284000 0x44048000 0x441d0000
+    l 0x440a4000 0x44234000
+    c 0x44010000 0x442e4000 0x43e20000 0x4438c000 0x43b80000 0x4438c000
+    c 0x43380000 0x4438c000 0x42780000 0x44148000 0x42780000 0x43b68000
+    c 0x42780000 0x43080000 0x43370000 0xc1500000 0x43b50000 0xc1500000
+    z
+    = -
+    draw 16
+    m 0x40b98000 0xbe500000
+    c 0x40e98000 0xbe500000 0x41050000 0x3ed80000 0x41134000 0x3fb80000
+    l 0x410d4000 0x3fea0000
+    c 0x40fe8000 0x3f580000 0x40e18000 0x3eb80000 0x40ba8000 0x3eb80000
+    c 0x404f0000 0x3eb80000 0x3fce0000 0x40210000 0x3fce0000 0x40bb0000
+    c 0x3fce0000 0x4112c000 0x404f0000 0x41344000 0x40bc8000 0x41344000
+    c 0x40df0000 0x41344000 0x40fb8000 0x412c4000 0x4107c000 0x4120c000
+    l 0x410d8000 0x41274000
+    c 0x41040000 0x41328000 0x40e78000 0x413d4000 0x40bc8000 0x413d4000
+    c 0x403c0000 0x413d4000 0x3f7c0000 0x41180000 0x3f7c0000 0x40bb0000
+    c 0x3f7c0000 0x400b0000 0x403b0000 0xbe500000 0x40b98000 0xbe500000
+    z
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 003e0000,fff30000,023f0000,02e30000
+    extents - 0x42780000,0xc1500000,0x440fc000,0x4438c000
+    extents 16 0x3f7c0000,0xbe500000,0x41134000,0x413d4000
+    draw -
+    m 0x43b50000 0xc1500000
+    c 0x43e40000 0xc1500000 0x44020000 0x41d00000 0x440fc000 0x42b40000
+    l 0x440a0000 0x42e40000
+    c 0x43f88000 0x42540000 0x43dc0000 0x41b00000 0x43b60000 0x41b00000
+    c 0x434a0000 0x41b00000 0x42ca0000 0x431d0000 0x42ca0000 0x43b68000
+    c 0x42ca0000 0x440f4000 0x434a0000 0x44300000 0x43b80000 0x44300000
+    c 0x43da0000 0x44300000 0x43f58000 0x44284000 0x44048000 0x441d0000
+    l 0x440a4000 0x44234000
+    c 0x44010000 0x442e4000 0x43e20000 0x4438c000 0x43b80000 0x4438c000
+    c 0x43380000 0x4438c000 0x42780000 0x44148000 0x42780000 0x43b68000
+    c 0x42780000 0x43080000 0x43370000 0xc1500000 0x43b50000 0xc1500000
+    z
+    = -
+    draw 16
+    m 0x40b98000 0xbe500000
+    c 0x40e98000 0xbe500000 0x41050000 0x3ed80000 0x41134000 0x3fb80000
+    l 0x410d4000 0x3fea0000
+    c 0x40fe8000 0x3f580000 0x40e18000 0x3eb80000 0x40ba8000 0x3eb80000
+    c 0x404f0000 0x3eb80000 0x3fce0000 0x40210000 0x3fce0000 0x40bb0000
+    c 0x3fce0000 0x4112c000 0x404f0000 0x41344000 0x40bc8000 0x41344000
+    c 0x40df0000 0x41344000 0x40fb8000 0x412c4000 0x4107c000 0x4120c000
+    l 0x410d8000 0x41274000
+    c 0x41040000 0x41328000 0x40e78000 0x413d4000 0x40bc8000 0x413d4000
+    c 0x403c0000 0x413d4000 0x3f7c0000 0x41180000 0x3f7c0000 0x40bb0000
+    c 0x3f7c0000 0x400b0000 0x403b0000 0xbe500000 0x40b98000 0xbe500000
+    z
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00340000,fff20000,02840000,02f60000
+    extents - 0x42500000,0xc1600000,0x44210000,0x443d8000
+    extents 16 0x3f540000,0xbe600000,0x4124c000,0x41420000
+    draw -
+    m 0x43c88000 0xc1600000
+    c 0x43f90000 0xc1600000 0x44114000 0x41b80000 0x44210000 0x42c00000
+    l 0x44098000 0x43500000
+    c 0x4400c000 0x432a0000 0x43ea0000 0x430c0000 0x43cc0000 0x430c0000
+    c 0x43978000 0x430c0000 0x436b0000 0x43620000 0x436b0000 0x43bb0000
+    c 0x436b0000 0x4401c000 0x439d0000 0x44174000 0x43cd0000 0x44174000
+    c 0x43e78000 0x44174000 0x43fb0000 0x44114000 0x44070000 0x4408c000
+    l 0x441e4000 0x44254000
+    c 0x44118000 0x44324000 0x43fc0000 0x443d8000 0x43cb8000 0x443d8000
+    c 0x435a0000 0x443d8000 0x42500000 0x441a0000 0x42500000 0x43b80000
+    c 0x42500000 0x42e80000 0x43540000 0xc1600000 0x43c88000 0xc1600000
+    z
+    = -
+    draw 16
+    m 0x40cd8000 0xbe600000
+    c 0x40ff0000 0xbe600000 0x4114c000 0x3ec00000 0x4124c000 0x3fc40000
+    l 0x410cc000 0x40550000
+    c 0x4103c000 0x402e0000 0x40ef8000 0x400f0000 0x40d10000 0x400f0000
+    c 0x409b0000 0x400f0000 0x40710000 0x40670000 0x40710000 0x40bf8000
+    c 0x40710000 0x4104c000 0x40a10000 0x411b0000 0x40d20000 0x411b0000
+    c 0x40ed0000 0x411b0000 0x41008000 0x4114c000 0x410a4000 0x410c0000
+    l 0x41220000 0x41294000
+    c 0x41150000 0x41368000 0x41010000 0x41420000 0x40d08000 0x41420000
+    c 0x405f0000 0x41420000 0x3f540000 0x411dc000 0x3f540000 0x40bc8000
+    c 0x3f540000 0x3fee0000 0x40590000 0xbe600000 0x40cd8000 0xbe600000
+    z
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00390000,fff20000,02610000,02ec0000
+    extents - 0x42640000,0xc1600000,0x44184000,0x443b0000
+    extents 16 0x3f680000,0xbe600000,0x411c0000,0x413f8000
+    draw -
+    m 0x43be8000 0xc1600000
+    c 0x43ee8000 0xc1600000 0x44098000 0x41c00000 0x44184000 0x42ba0000
+    l 0x4409c000 0x43210000
+    c 0x43fd0000 0x42de0000 0x43e30000 0x42a20000 0x43c10000 0x42a20000
+    c 0x437c0000 0x42a20000 0x43280000 0x433f0000 0x43280000 0x43b88000
+    c 0x43280000 0x44088000 0x43810000 0x44238000 0x43c28000 0x44238000
+    c 0x43e08000 0x44238000 0x43f80000 0x441cc000 0x4405c000 0x4412c000
+    l 0x44144000 0x44244000
+    c 0x44094000 0x44304000 0x43ef0000 0x443b0000 0x43c18000 0x443b0000
+    c 0x43490000 0x443b0000 0x42640000 0x44174000 0x42640000 0x43b70000
+    c 0x42640000 0x42fc0000 0x43450000 0xc1600000 0x43be8000 0xc1600000
+    z
+    = -
+    draw 16
+    m 0x40c30000 0xbe600000
+    c 0x40f40000 0xbe600000 0x410cc000 0x3ec80000 0x411c0000 0x3fbe0000
+    l 0x410d0000 0x40250000
+    c 0x41018000 0x3fe40000 0x40e88000 0x3fa60000 0x40c58000 0x3fa60000
+    c 0x40810000 0x3fa60000 0x402c0000 0x40440000 0x402c0000 0x40bd0000
+    c 0x402c0000 0x410bc000 0x40840000 0x41278000 0x40c70000 0x41278000
+    c 0x40e60000 0x41278000 0x40fe0000 0x41208000 0x41090000 0x41164000
+    l 0x4117c000 0x41284000
+    c 0x410c8000 0x41348000 0x40f48000 0x413f8000 0x40c60000 0x413f8000
+    c 0x404e0000 0x413f8000 0x3f680000 0x411b0000 0x3f680000 0x40bb8000
+    c 0x3f680000 0x40010000 0x404a0000 0xbe600000 0x40c30000 0xbe600000
+    z
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 003e0000,fff30000,023f0000,02e30000
+    extents - 0x42780000,0xc1500000,0x440fc000,0x4438c000
+    extents 16 0x3f7c0000,0xbe500000,0x41134000,0x413d4000
+    draw -
+    m 0x43b50000 0xc1500000
+    c 0x43e40000 0xc1500000 0x44020000 0x41d00000 0x440fc000 0x42b40000
+    l 0x440a0000 0x42e40000
+    c 0x43f88000 0x42540000 0x43dc0000 0x41b00000 0x43b60000 0x41b00000
+    c 0x434a0000 0x41b00000 0x42ca0000 0x431d0000 0x42ca0000 0x43b68000
+    c 0x42ca0000 0x440f4000 0x434a0000 0x44300000 0x43b80000 0x44300000
+    c 0x43da0000 0x44300000 0x43f58000 0x44284000 0x44048000 0x441d0000
+    l 0x440a4000 0x44234000
+    c 0x44010000 0x442e4000 0x43e20000 0x4438c000 0x43b80000 0x4438c000
+    c 0x43380000 0x4438c000 0x42780000 0x44148000 0x42780000 0x43b68000
+    c 0x42780000 0x43080000 0x43370000 0xc1500000 0x43b50000 0xc1500000
+    z
+    = -
+    draw 16
+    m 0x40b98000 0xbe500000
+    c 0x40e98000 0xbe500000 0x41050000 0x3ed80000 0x41134000 0x3fb80000
+    l 0x410d4000 0x3fea0000
+    c 0x40fe8000 0x3f580000 0x40e18000 0x3eb80000 0x40ba8000 0x3eb80000
+    c 0x404f0000 0x3eb80000 0x3fce0000 0x40210000 0x3fce0000 0x40bb0000
+    c 0x3fce0000 0x4112c000 0x404f0000 0x41344000 0x40bc8000 0x41344000
+    c 0x40df0000 0x41344000 0x40fb8000 0x412c4000 0x4107c000 0x4120c000
+    l 0x410d8000 0x41274000
+    c 0x41040000 0x41328000 0x40e78000 0x413d4000 0x40bc8000 0x413d4000
+    c 0x403c0000 0x413d4000 0x3f7c0000 0x41180000 0x3f7c0000 0x40bb0000
+    c 0x3f7c0000 0x400b0000 0x403b0000 0xbe500000 0x40b98000 0xbe500000
+    z
+    = -
+glyph 37 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 38 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 39 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 40 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 41 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 42 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 43 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 44 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 45 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 46 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 006e0000,00000000,02940000,02d60000
+    extents - 0x42dc0000,0x00000000,0x44250000,0x44358000
+    extents 16 0x3fe20000,0x00000000,0x41290000,0x4139c000
+    draw -
+    m 0x42dc0000 0x00000000
+    l 0x43110000 0x00000000
+    l 0x43110000 0x43fb0000
+    c 0x43110000 0x440bc000 0x430f0000 0x441e4000 0x430c0000 0x442d0000
+    l 0x43100000 0x442d0000
+    l 0x43490000 0x44050000
+    l 0x43b68000 0x42a20000
+    l 0x43ca0000 0x42a20000
+    l 0x440dc000 0x44050000
+    l 0x441bc000 0x442d0000
+    l 0x441cc000 0x442d0000
+    c 0x441c4000 0x441e4000 0x441bc000 0x440bc000 0x441bc000 0x43fb0000
+    l 0x441bc000 0x00000000
+    l 0x44250000 0x00000000
+    l 0x44250000 0x44358000
+    l 0x44164000 0x44358000
+    l 0x43de8000 0x43900000
+    c 0x43d50000 0x436a0000 0x43cc0000 0x43330000 0x43c20000 0x42f80000
+    l 0x43c00000 0x42f80000
+    c 0x43b60000 0x43330000 0x43ac0000 0x436a0000 0x43a20000 0x43900000
+    l 0x43290000 0x44358000
+    l 0x42dc0000 0x44358000
+    z
+    = -
+    draw 16
+    m 0x3fe20000 0x00000000
+    l 0x40140000 0x00000000
+    l 0x40140000 0x41008000
+    c 0x40140000 0x410f0000 0x40120000 0x41220000 0x400f0000 0x41314000
+    l 0x40130000 0x41314000
+    l 0x404e0000 0x41084000
+    l 0x40bb0000 0x3fa60000
+    l 0x40cf0000 0x3fa60000
+    l 0x41114000 0x41084000
+    l 0x411f8000 0x41314000
+    l 0x41208000 0x41314000
+    c 0x41200000 0x41220000 0x411f8000 0x410f0000 0x411f8000 0x41008000
+    l 0x411f8000 0x00000000
+    l 0x41290000 0x00000000
+    l 0x41290000 0x4139c000
+    l 0x4119c000 0x4139c000
+    l 0x40e40000 0x40938000
+    c 0x40da0000 0x40700000 0x40d10000 0x40370000 0x40c68000 0x3ffe0000
+    l 0x40c48000 0x3ffe0000
+    c 0x40ba8000 0x40370000 0x40b00000 0x40700000 0x40a60000 0x40938000
+    l 0x402d0000 0x4139c000
+    l 0x3fe20000 0x4139c000
+    z
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 006e0000,00000000,02940000,02d60000
+    extents - 0x42dc0000,0x00000000,0x44250000,0x44358000
+    extents 16 0x3fe20000,0x00000000,0x41290000,0x4139c000
+    draw -
+    m 0x42dc0000 0x00000000
+    l 0x43110000 0x00000000
+    l 0x43110000 0x43fb0000
+    c 0x43110000 0x440bc000 0x430f0000 0x441e4000 0x430c0000 0x442d0000
+    l 0x43100000 0x442d0000
+    l 0x43490000 0x44050000
+    l 0x43b68000 0x42a20000
+    l 0x43ca0000 0x42a20000
+    l 0x440dc000 0x44050000
+    l 0x441bc000 0x442d0000
+    l 0x441cc000 0x442d0000
+    c 0x441c4000 0x441e4000 0x441bc000 0x440bc000 0x441bc000 0x43fb0000
+    l 0x441bc000 0x00000000
+    l 0x44250000 0x00000000
+    l 0x44250000 0x44358000
+    l 0x44164000 0x44358000
+    l 0x43de8000 0x43900000
+    c 0x43d50000 0x436a0000 0x43cc0000 0x43330000 0x43c20000 0x42f80000
+    l 0x43c00000 0x42f80000
+    c 0x43b60000 0x43330000 0x43ac0000 0x436a0000 0x43a20000 0x43900000
+    l 0x43290000 0x44358000
+    l 0x42dc0000 0x44358000
+    z
+    = -
+    draw 16
+    m 0x3fe20000 0x00000000
+    l 0x40140000 0x00000000
+    l 0x40140000 0x41008000
+    c 0x40140000 0x410f0000 0x40120000 0x41220000 0x400f0000 0x41314000
+    l 0x40130000 0x41314000
+    l 0x404e0000 0x41084000
+    l 0x40bb0000 0x3fa60000
+    l 0x40cf0000 0x3fa60000
+    l 0x41114000 0x41084000
+    l 0x411f8000 0x41314000
+    l 0x41208000 0x41314000
+    c 0x41200000 0x41220000 0x411f8000 0x410f0000 0x411f8000 0x41008000
+    l 0x411f8000 0x00000000
+    l 0x41290000 0x00000000
+    l 0x41290000 0x4139c000
+    l 0x4119c000 0x4139c000
+    l 0x40e40000 0x40938000
+    c 0x40da0000 0x40700000 0x40d10000 0x40370000 0x40c68000 0x3ffe0000
+    l 0x40c48000 0x3ffe0000
+    c 0x40ba8000 0x40370000 0x40b00000 0x40700000 0x40a60000 0x40938000
+    l 0x402d0000 0x4139c000
+    l 0x3fe20000 0x4139c000
+    z
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00560000,00000000,03180000,02e90000
+    extents - 0x42ac0000,0x00000000,0x44460000,0x443a4000
+    extents 16 0x3fb00000,0x00000000,0x414ac000,0x413ec000
+    draw -
+    m 0x42ac0000 0x00000000
+    l 0x43760000 0x00000000
+    l 0x43760000 0x437f0000
+    c 0x43760000 0x43a48000 0x43680000 0x43dc0000 0x435f0000 0x44004000
+    l 0x43630000 0x44004000
+    l 0x438f8000 0x43a78000
+    l 0x43c20000 0x427c0000
+    l 0x43f30000 0x427c0000
+    l 0x44128000 0x43a78000
+    l 0x44220000 0x44004000
+    l 0x44234000 0x44004000
+    c 0x4420c000 0x43dc0000 0x441d4000 0x43a48000 0x441d4000 0x437f0000
+    l 0x441d4000 0x00000000
+    l 0x44460000 0x00000000
+    l 0x44460000 0x443a4000
+    l 0x44158000 0x443a4000
+    l 0x43f20000 0x43d38000
+    c 0x43eb0000 0x43be0000 0x43e50000 0x43a68000 0x43dd8000 0x43900000
+    l 0x43db0000 0x43900000
+    c 0x43d40000 0x43a68000 0x43ce0000 0x43be0000 0x43c68000 0x43d38000
+    l 0x438b8000 0x443a4000
+    l 0x42ac0000 0x443a4000
+    z
+    = -
+    draw 16
+    m 0x3fb00000 0x00000000
+    l 0x407c0000 0x00000000
+    l 0x407c0000 0x40828000
+    c 0x407c0000 0x40a88000 0x406e0000 0x40e18000 0x40640000 0x41034000
+    l 0x40680000 0x41034000
+    l 0x40930000 0x40ab8000
+    l 0x40c68000 0x3f820000
+    l 0x40f90000 0x3f820000
+    l 0x41160000 0x40ab8000
+    l 0x41260000 0x41034000
+    l 0x41274000 0x41034000
+    c 0x41248000 0x40e18000 0x41210000 0x40a88000 0x41210000 0x40828000
+    l 0x41210000 0x00000000
+    l 0x414ac000 0x00000000
+    l 0x414ac000 0x413ec000
+    l 0x41190000 0x413ec000
+    l 0x40f80000 0x40d88000
+    c 0x40f08000 0x40c28000 0x40ea8000 0x40aa8000 0x40e30000 0x40938000
+    l 0x40e08000 0x40938000
+    c 0x40d90000 0x40aa8000 0x40d30000 0x40c28000 0x40cb8000 0x40d88000
+    l 0x408f0000 0x413ec000
+    l 0x3fb00000 0x413ec000
+    z
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00620000,00000000,02d60000,02df0000
+    extents - 0x42c40000,0x00000000,0x44358000,0x4437c000
+    extents 16 0x3fc80000,0x00000000,0x4139c000,0x413c4000
+    draw -
+    m 0x42c40000 0x00000000
+    l 0x43430000 0x00000000
+    l 0x43430000 0x43bd0000
+    c 0x43430000 0x43de0000 0x433b0000 0x44060000 0x43350000 0x44168000
+    l 0x43390000 0x44168000
+    l 0x43740000 0x43d88000
+    l 0x43bc0000 0x42900000
+    l 0x43de8000 0x42900000
+    l 0x44100000 0x43d88000
+    l 0x441ec000 0x44168000
+    l 0x44200000 0x44168000
+    c 0x441e8000 0x44060000 0x441c8000 0x43de0000 0x441c8000 0x43bd0000
+    l 0x441c8000 0x00000000
+    l 0x44358000 0x00000000
+    l 0x44358000 0x4437c000
+    l 0x4415c000 0x4437c000
+    l 0x43e80000 0x43b18000
+    c 0x43e00000 0x43998000 0x43d88000 0x43800000 0x43cf8000 0x434e0000
+    l 0x43cd8000 0x434e0000
+    c 0x43c50000 0x43800000 0x43bd0000 0x43998000 0x43b40000 0x43b18000
+    l 0x43600000 0x4437c000
+    l 0x42c40000 0x4437c000
+    z
+    = -
+    draw 16
+    m 0x3fc80000 0x00000000
+    l 0x40480000 0x00000000
+    l 0x40480000 0x40c18000
+    c 0x40480000 0x40e38000 0x403f0000 0x41094000 0x40390000 0x411a0000
+    l 0x403d0000 0x411a0000
+    l 0x407a0000 0x40dd8000
+    l 0x40c08000 0x3f940000
+    l 0x40e40000 0x3f940000
+    l 0x41138000 0x40dd8000
+    l 0x41228000 0x411a0000
+    l 0x4123c000 0x411a0000
+    c 0x41224000 0x41094000 0x41204000 0x40e38000 0x41204000 0x40c18000
+    l 0x41204000 0x00000000
+    l 0x4139c000 0x00000000
+    l 0x4139c000 0x413c4000
+    l 0x41194000 0x413c4000
+    l 0x40ed8000 0x40b60000
+    c 0x40e58000 0x409d0000 0x40dd8000 0x40830000 0x40d48000 0x40530000
+    l 0x40d28000 0x40530000
+    c 0x40c98000 0x40830000 0x40c18000 0x409d0000 0x40b88000 0x40b60000
+    l 0x40650000 0x413c4000
+    l 0x3fc80000 0x413c4000
+    z
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 006e0000,00000000,02940000,02d60000
+    extents - 0x42dc0000,0x00000000,0x44250000,0x44358000
+    extents 16 0x3fe20000,0x00000000,0x41290000,0x4139c000
+    draw -
+    m 0x42dc0000 0x00000000
+    l 0x43110000 0x00000000
+    l 0x43110000 0x43fb0000
+    c 0x43110000 0x440bc000 0x430f0000 0x441e4000 0x430c0000 0x442d0000
+    l 0x43100000 0x442d0000
+    l 0x43490000 0x44050000
+    l 0x43b68000 0x42a20000
+    l 0x43ca0000 0x42a20000
+    l 0x440dc000 0x44050000
+    l 0x441bc000 0x442d0000
+    l 0x441cc000 0x442d0000
+    c 0x441c4000 0x441e4000 0x441bc000 0x440bc000 0x441bc000 0x43fb0000
+    l 0x441bc000 0x00000000
+    l 0x44250000 0x00000000
+    l 0x44250000 0x44358000
+    l 0x44164000 0x44358000
+    l 0x43de8000 0x43900000
+    c 0x43d50000 0x436a0000 0x43cc0000 0x43330000 0x43c20000 0x42f80000
+    l 0x43c00000 0x42f80000
+    c 0x43b60000 0x43330000 0x43ac0000 0x436a0000 0x43a20000 0x43900000
+    l 0x43290000 0x44358000
+    l 0x42dc0000 0x44358000
+    z
+    = -
+    draw 16
+    m 0x3fe20000 0x00000000
+    l 0x40140000 0x00000000
+    l 0x40140000 0x41008000
+    c 0x40140000 0x410f0000 0x40120000 0x41220000 0x400f0000 0x41314000
+    l 0x40130000 0x41314000
+    l 0x404e0000 0x41084000
+    l 0x40bb0000 0x3fa60000
+    l 0x40cf0000 0x3fa60000
+    l 0x41114000 0x41084000
+    l 0x411f8000 0x41314000
+    l 0x41208000 0x41314000
+    c 0x41200000 0x41220000 0x411f8000 0x410f0000 0x411f8000 0x41008000
+    l 0x411f8000 0x00000000
+    l 0x41290000 0x00000000
+    l 0x41290000 0x4139c000
+    l 0x4119c000 0x4139c000
+    l 0x40e40000 0x40938000
+    c 0x40da0000 0x40700000 0x40d10000 0x40370000 0x40c68000 0x3ffe0000
+    l 0x40c48000 0x3ffe0000
+    c 0x40ba8000 0x40370000 0x40b00000 0x40700000 0x40a60000 0x40938000
+    l 0x402d0000 0x4139c000
+    l 0x3fe20000 0x4139c000
+    z
+    = -
+glyph 47 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 006e0000,00000000,024b0000,02d60000
+    extents - 0x42dc0000,0x00000000,0x4412c000,0x44358000
+    extents 16 0x3fe20000,0x00000000,0x41164000,0x4139c000
+    draw -
+    m 0x42dc0000 0x00000000
+    l 0x43110000 0x00000000
+    l 0x43110000 0x43ec8000
+    c 0x43110000 0x44078000 0x430f0000 0x44170000 0x430d0000 0x44280000
+    l 0x43110000 0x44280000
+    l 0x43640000 0x44044000
+    l 0x4408c000 0x00000000
+    l 0x4412c000 0x00000000
+    l 0x4412c000 0x44358000
+    l 0x4409c000 0x44358000
+    l 0x4409c000 0x43818000
+    c 0x4409c000 0x433f0000 0x440a4000 0x42f80000 0x440b4000 0x42580000
+    l 0x440a0000 0x42580000
+    l 0x43ea8000 0x43450000
+    l 0x43150000 0x44358000
+    l 0x42dc0000 0x44358000
+    z
+    = -
+    draw 16
+    m 0x3fe20000 0x00000000
+    l 0x40140000 0x00000000
+    l 0x40140000 0x40f20000
+    c 0x40140000 0x410ac000 0x40120000 0x411a8000 0x40100000 0x412c0000
+    l 0x40140000 0x412c0000
+    l 0x40690000 0x41078000
+    l 0x410c0000 0x00000000
+    l 0x41164000 0x00000000
+    l 0x41164000 0x4139c000
+    l 0x410d0000 0x4139c000
+    l 0x410d0000 0x40848000
+    c 0x410d0000 0x40440000 0x410d8000 0x3ffe0000 0x410e8000 0x3f5c0000
+    l 0x410d4000 0x3f5c0000
+    l 0x40f00000 0x404a0000
+    l 0x40190000 0x4139c000
+    l 0x3fe20000 0x4139c000
+    z
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 006e0000,00000000,024b0000,02d60000
+    extents - 0x42dc0000,0x00000000,0x4412c000,0x44358000
+    extents 16 0x3fe20000,0x00000000,0x41164000,0x4139c000
+    draw -
+    m 0x42dc0000 0x00000000
+    l 0x43110000 0x00000000
+    l 0x43110000 0x43ec8000
+    c 0x43110000 0x44078000 0x430f0000 0x44170000 0x430d0000 0x44280000
+    l 0x43110000 0x44280000
+    l 0x43640000 0x44044000
+    l 0x4408c000 0x00000000
+    l 0x4412c000 0x00000000
+    l 0x4412c000 0x44358000
+    l 0x4409c000 0x44358000
+    l 0x4409c000 0x43818000
+    c 0x4409c000 0x433f0000 0x440a4000 0x42f80000 0x440b4000 0x42580000
+    l 0x440a0000 0x42580000
+    l 0x43ea8000 0x43450000
+    l 0x43150000 0x44358000
+    l 0x42dc0000 0x44358000
+    z
+    = -
+    draw 16
+    m 0x3fe20000 0x00000000
+    l 0x40140000 0x00000000
+    l 0x40140000 0x40f20000
+    c 0x40140000 0x410ac000 0x40120000 0x411a8000 0x40100000 0x412c0000
+    l 0x40140000 0x412c0000
+    l 0x40690000 0x41078000
+    l 0x410c0000 0x00000000
+    l 0x41164000 0x00000000
+    l 0x41164000 0x4139c000
+    l 0x410d0000 0x4139c000
+    l 0x410d0000 0x40848000
+    c 0x410d0000 0x40440000 0x410d8000 0x3ffe0000 0x410e8000 0x3f5c0000
+    l 0x410d4000 0x3f5c0000
+    l 0x40f00000 0x404a0000
+    l 0x40190000 0x4139c000
+    l 0x3fe20000 0x4139c000
+    z
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00560000,00000000,02a50000,02e90000
+    extents - 0x42ac0000,0x00000000,0x44294000,0x443a4000
+    extents 16 0x3fb00000,0x00000000,0x412d4000,0x413ec000
+    draw -
+    m 0x42ac0000 0x00000000
+    l 0x43800000 0x00000000
+    l 0x43800000 0x43770000
+    c 0x43800000 0x43a88000 0x43710000 0x43db8000 0x43690000 0x44028000
+    l 0x436e0000 0x44028000
+    l 0x439b8000 0x43b38000
+    l 0x43f78000 0x00000000
+    l 0x44294000 0x00000000
+    l 0x44294000 0x443a4000
+    l 0x43fd8000 0x443a4000
+    l 0x43fd8000 0x43f90000
+    c 0x43fd8000 0x43cc8000 0x44028000 0x43970000 0x4404c000 0x435f0000
+    l 0x44038000 0x435f0000
+    l 0x43e28000 0x43c20000
+    l 0x43860000 0x443a4000
+    l 0x42ac0000 0x443a4000
+    z
+    = -
+    draw 16
+    m 0x3fb00000 0x00000000
+    l 0x40830000 0x00000000
+    l 0x40830000 0x407d0000
+    c 0x40830000 0x40ac8000 0x40770000 0x40e10000 0x406f0000 0x4105c000
+    l 0x40740000 0x4105c000
+    l 0x409f0000 0x40b80000
+    l 0x40fd8000 0x00000000
+    l 0x412d4000 0x00000000
+    l 0x412d4000 0x413ec000
+    l 0x4101c000 0x413ec000
+    l 0x4101c000 0x40ff0000
+    c 0x4101c000 0x40d18000 0x4105c000 0x409a8000 0x41080000 0x40640000
+    l 0x4106c000 0x40640000
+    l 0x40e80000 0x40c68000
+    l 0x40890000 0x413ec000
+    l 0x3fb00000 0x413ec000
+    z
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00620000,00000000,02780000,02df0000
+    extents - 0x42c40000,0x00000000,0x441e0000,0x4437c000
+    extents 16 0x3fc80000,0x00000000,0x4121c000,0x413c4000
+    draw -
+    m 0x42c40000 0x00000000
+    l 0x43480000 0x00000000
+    l 0x43480000 0x43b40000
+    c 0x43480000 0x43db8000 0x43400000 0x44024000 0x433b0000 0x44154000
+    l 0x433f0000 0x44154000
+    l 0x43868000 0x43de0000
+    l 0x44024000 0x00000000
+    l 0x441e0000 0x00000000
+    l 0x441e0000 0x4437c000
+    l 0x44044000 0x4437c000
+    l 0x44044000 0x43bd0000
+    c 0x44044000 0x43960000 0x44064000 0x43550000 0x44080000 0x430a0000
+    l 0x4406c000 0x430a0000
+    l 0x43e68000 0x43920000
+    l 0x43500000 0x4437c000
+    l 0x42c40000 0x4437c000
+    z
+    = -
+    draw 16
+    m 0x3fc80000 0x00000000
+    l 0x404d0000 0x00000000
+    l 0x404d0000 0x40b88000
+    c 0x404d0000 0x40e10000 0x40450000 0x41058000 0x403f0000 0x4118c000
+    l 0x40440000 0x4118c000
+    l 0x40898000 0x40e38000
+    l 0x41058000 0x00000000
+    l 0x4121c000 0x00000000
+    l 0x4121c000 0x413c4000
+    l 0x41078000 0x413c4000
+    l 0x41078000 0x40c18000
+    c 0x41078000 0x40998000 0x41098000 0x405a0000 0x410b4000 0x400d0000
+    l 0x410a0000 0x400d0000
+    l 0x40ec0000 0x40958000
+    l 0x40550000 0x413c4000
+    l 0x3fc80000 0x413c4000
+    z
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 006e0000,00000000,024b0000,02d60000
+    extents - 0x42dc0000,0x00000000,0x4412c000,0x44358000
+    extents 16 0x3fe20000,0x00000000,0x41164000,0x4139c000
+    draw -
+    m 0x42dc0000 0x00000000
+    l 0x43110000 0x00000000
+    l 0x43110000 0x43ec8000
+    c 0x43110000 0x44078000 0x430f0000 0x44170000 0x430d0000 0x44280000
+    l 0x43110000 0x44280000
+    l 0x43640000 0x44044000
+    l 0x4408c000 0x00000000
+    l 0x4412c000 0x00000000
+    l 0x4412c000 0x44358000
+    l 0x4409c000 0x44358000
+    l 0x4409c000 0x43818000
+    c 0x4409c000 0x433f0000 0x440a4000 0x42f80000 0x440b4000 0x42580000
+    l 0x440a0000 0x42580000
+    l 0x43ea8000 0x43450000
+    l 0x43150000 0x44358000
+    l 0x42dc0000 0x44358000
+    z
+    = -
+    draw 16
+    m 0x3fe20000 0x00000000
+    l 0x40140000 0x00000000
+    l 0x40140000 0x40f20000
+    c 0x40140000 0x410ac000 0x40120000 0x411a8000 0x40100000 0x412c0000
+    l 0x40140000 0x412c0000
+    l 0x40690000 0x41078000
+    l 0x410c0000 0x00000000
+    l 0x41164000 0x00000000
+    l 0x41164000 0x4139c000
+    l 0x410d0000 0x4139c000
+    l 0x410d0000 0x40848000
+    c 0x410d0000 0x40440000 0x410d8000 0x3ffe0000 0x410e8000 0x3f5c0000
+    l 0x410d4000 0x3f5c0000
+    l 0x40f00000 0x404a0000
+    l 0x40190000 0x4139c000
+    l 0x3fe20000 0x4139c000
+    z
+    = -
+glyph 48 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 49 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 006e0000,00000000,02210000,02d60000
+    extents - 0x42dc0000,0x00000000,0x44084000,0x44358000
+    extents 16 0x3fe20000,0x00000000,0x410b8000,0x4139c000
+    draw -
+    m 0x42dc0000 0x00000000
+    l 0x43130000 0x00000000
+    l 0x43130000 0x43a00000
+    l 0x43908000 0x43a00000
+    c 0x43e20000 0x43a00000 0x44084000 0x43c20000 0x44084000 0x44040000
+    c 0x44084000 0x44284000 0x43e10000 0x44358000 0x438e8000 0x44358000
+    l 0x42dc0000 0x44358000
+    z
+    m 0x43130000 0x43b08000
+    l 0x43130000 0x442d4000
+    l 0x43880000 0x442d4000
+    c 0x43d68000 0x442d4000 0x43fc8000 0x4423c000 0x43fc8000 0x44040000
+    c 0x43fc8000 0x43c98000 0x43d78000 0x43b08000 0x438a0000 0x43b08000
+    z
+    = -
+    draw 16
+    m 0x3fe20000 0x00000000
+    l 0x40170000 0x00000000
+    l 0x40170000 0x40a40000
+    l 0x40940000 0x40a40000
+    c 0x40e78000 0x40a40000 0x410b8000 0x40c68000 0x410b8000 0x41074000
+    c 0x410b8000 0x412c4000 0x40e68000 0x4139c000 0x40920000 0x4139c000
+    l 0x3fe20000 0x4139c000
+    z
+    m 0x40170000 0x40b48000
+    l 0x40170000 0x41318000
+    l 0x408b8000 0x41318000
+    c 0x40db8000 0x41318000 0x41014000 0x4127c000 0x41014000 0x41074000
+    c 0x41014000 0x40ce8000 0x40dc8000 0x40b48000 0x408d8000 0x40b48000
+    z
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 006e0000,00000000,02210000,02d60000
+    extents - 0x42dc0000,0x00000000,0x44084000,0x44358000
+    extents 16 0x3fe20000,0x00000000,0x410b8000,0x4139c000
+    draw -
+    m 0x42dc0000 0x00000000
+    l 0x43130000 0x00000000
+    l 0x43130000 0x43a00000
+    l 0x43908000 0x43a00000
+    c 0x43e20000 0x43a00000 0x44084000 0x43c20000 0x44084000 0x44040000
+    c 0x44084000 0x44284000 0x43e10000 0x44358000 0x438e8000 0x44358000
+    l 0x42dc0000 0x44358000
+    z
+    m 0x43130000 0x43b08000
+    l 0x43130000 0x442d4000
+    l 0x43880000 0x442d4000
+    c 0x43d68000 0x442d4000 0x43fc8000 0x4423c000 0x43fc8000 0x44040000
+    c 0x43fc8000 0x43c98000 0x43d78000 0x43b08000 0x438a0000 0x43b08000
+    z
+    = -
+    draw 16
+    m 0x3fe20000 0x00000000
+    l 0x40170000 0x00000000
+    l 0x40170000 0x40a40000
+    l 0x40940000 0x40a40000
+    c 0x40e78000 0x40a40000 0x410b8000 0x40c68000 0x410b8000 0x41074000
+    c 0x410b8000 0x412c4000 0x40e68000 0x4139c000 0x40920000 0x4139c000
+    l 0x3fe20000 0x4139c000
+    z
+    m 0x40170000 0x40b48000
+    l 0x40170000 0x41318000
+    l 0x408b8000 0x41318000
+    c 0x40db8000 0x41318000 0x41014000 0x4127c000 0x41014000 0x41074000
+    c 0x41014000 0x40ce8000 0x40dc8000 0x40b48000 0x408d8000 0x40b48000
+    z
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00560000,00000000,02860000,02e90000
+    extents - 0x42ac0000,0x00000000,0x44218000,0x443a4000
+    extents 16 0x3fb00000,0x00000000,0x41258000,0x413ec000
+    draw -
+    m 0x42ac0000 0x00000000
+    l 0x43848000 0x00000000
+    l 0x43848000 0x43770000
+    l 0x43b00000 0x43770000
+    c 0x43ff0000 0x43770000 0x44218000 0x43a28000 0x44218000 0x43fb0000
+    c 0x44218000 0x442b8000 0x43ff8000 0x443a4000 0x43ae0000 0x443a4000
+    l 0x42ac0000 0x443a4000
+    z
+    m 0x43848000 0x43c20000
+    l 0x43848000 0x4416c000
+    l 0x43a90000 0x4416c000
+    c 0x43d40000 0x4416c000 0x43ec0000 0x44104000 0x43ec0000 0x43fb0000
+    c 0x43ec0000 0x43d68000 0x43d70000 0x43c20000 0x43ab8000 0x43c20000
+    z
+    = -
+    draw 16
+    m 0x3fb00000 0x00000000
+    l 0x40878000 0x00000000
+    l 0x40878000 0x407d0000
+    l 0x40b40000 0x407d0000
+    c 0x41028000 0x407d0000 0x41258000 0x40a68000 0x41258000 0x41008000
+    c 0x41258000 0x412f8000 0x4102c000 0x413ec000 0x40b20000 0x413ec000
+    l 0x3fb00000 0x413ec000
+    z
+    m 0x40878000 0x40c68000
+    l 0x40878000 0x411a4000
+    l 0x40ad0000 0x411a4000
+    c 0x40d90000 0x411a4000 0x40f18000 0x4113c000 0x40f18000 0x41008000
+    c 0x40f18000 0x40db8000 0x40dc0000 0x40c68000 0x40af8000 0x40c68000
+    z
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00620000,00000000,02530000,02df0000
+    extents - 0x42c40000,0x00000000,0x4414c000,0x4437c000
+    extents 16 0x3fc80000,0x00000000,0x41184000,0x413c4000
+    draw -
+    m 0x42c40000 0x00000000
+    l 0x434e0000 0x00000000
+    l 0x434e0000 0x438d8000
+    l 0x43a00000 0x438d8000
+    c 0x43f08000 0x438d8000 0x4414c000 0x43b20000 0x4414c000 0x4400c000
+    c 0x4414c000 0x4429c000 0x43f00000 0x4437c000 0x439e0000 0x4437c000
+    l 0x42c40000 0x4437c000
+    z
+    m 0x434e0000 0x43b90000
+    l 0x434e0000 0x44220000
+    l 0x43988000 0x44220000
+    c 0x43d50000 0x44220000 0x43f40000 0x441a0000 0x43f40000 0x4400c000
+    c 0x43f40000 0x43d00000 0x43d70000 0x43b90000 0x439a8000 0x43b90000
+    z
+    = -
+    draw 16
+    m 0x3fc80000 0x00000000
+    l 0x40530000 0x00000000
+    l 0x40530000 0x40910000
+    l 0x40a40000 0x40910000
+    c 0x40f68000 0x40910000 0x41184000 0x40b68000 0x41184000 0x4103c000
+    c 0x41184000 0x412dc000 0x40f60000 0x413c4000 0x40a20000 0x413c4000
+    l 0x3fc80000 0x413c4000
+    z
+    m 0x40530000 0x40bd8000
+    l 0x40530000 0x41260000
+    l 0x409c0000 0x41260000
+    c 0x40da0000 0x41260000 0x40fa0000 0x411dc000 0x40fa0000 0x4103c000
+    c 0x40fa0000 0x40d50000 0x40dc0000 0x40bd8000 0x409e0000 0x40bd8000
+    z
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 006e0000,00000000,02210000,02d60000
+    extents - 0x42dc0000,0x00000000,0x44084000,0x44358000
+    extents 16 0x3fe20000,0x00000000,0x410b8000,0x4139c000
+    draw -
+    m 0x42dc0000 0x00000000
+    l 0x43130000 0x00000000
+    l 0x43130000 0x43a00000
+    l 0x43908000 0x43a00000
+    c 0x43e20000 0x43a00000 0x44084000 0x43c20000 0x44084000 0x44040000
+    c 0x44084000 0x44284000 0x43e10000 0x44358000 0x438e8000 0x44358000
+    l 0x42dc0000 0x44358000
+    z
+    m 0x43130000 0x43b08000
+    l 0x43130000 0x442d4000
+    l 0x43880000 0x442d4000
+    c 0x43d68000 0x442d4000 0x43fc8000 0x4423c000 0x43fc8000 0x44040000
+    c 0x43fc8000 0x43c98000 0x43d78000 0x43b08000 0x438a0000 0x43b08000
+    z
+    = -
+    draw 16
+    m 0x3fe20000 0x00000000
+    l 0x40170000 0x00000000
+    l 0x40170000 0x40a40000
+    l 0x40940000 0x40a40000
+    c 0x40e78000 0x40a40000 0x410b8000 0x40c68000 0x410b8000 0x41074000
+    c 0x410b8000 0x412c4000 0x40e68000 0x4139c000 0x40920000 0x4139c000
+    l 0x3fe20000 0x4139c000
+    z
+    m 0x40170000 0x40b48000
+    l 0x40170000 0x41318000
+    l 0x408b8000 0x41318000
+    c 0x40db8000 0x41318000 0x41014000 0x4127c000 0x41014000 0x41074000
+    c 0x41014000 0x40ce8000 0x40dc8000 0x40b48000 0x408d8000 0x40b48000
+    z
+    = -
+glyph 50 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 51 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 52 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 53 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 54 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 55 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 56 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 57 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 58 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 59 subfont=1
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00390000,00000000,021a0000,02d60000
+    extents - 0x42640000,0x00000000,0x44068000,0x44358000
+    extents 16 0x3f680000,0x00000000,0x4109c000,0x4139c000
+    draw -
+    m 0x42640000 0x00000000
+    l 0x44068000 0x00000000
+    l 0x44068000 0x42040000
+    l 0x42d00000 0x42040000
+    l 0x44054000 0x44304000
+    l 0x44054000 0x44358000
+    l 0x42be0000 0x44358000
+    l 0x42be0000 0x442d4000
+    l 0x43f30000 0x442d4000
+    l 0x42640000 0x41b00000
+    z
+    = -
+    draw 16
+    m 0x3f680000 0x00000000
+    l 0x4109c000 0x00000000
+    l 0x4109c000 0x3f080000
+    l 0x3fd40000 0x3f080000
+    l 0x41088000 0x41348000
+    l 0x41088000 0x4139c000
+    l 0x3fc20000 0x4139c000
+    l 0x3fc20000 0x41318000
+    l 0x40f90000 0x41318000
+    l 0x3f680000 0x3eb80000
+    z
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00390000,00000000,021a0000,02d60000
+    extents - 0x42640000,0x00000000,0x44068000,0x44358000
+    extents 16 0x3f680000,0x00000000,0x4109c000,0x4139c000
+    draw -
+    m 0x42640000 0x00000000
+    l 0x44068000 0x00000000
+    l 0x44068000 0x42040000
+    l 0x42d00000 0x42040000
+    l 0x44054000 0x44304000
+    l 0x44054000 0x44358000
+    l 0x42be0000 0x44358000
+    l 0x42be0000 0x442d4000
+    l 0x43f30000 0x442d4000
+    l 0x42640000 0x41b00000
+    z
+    = -
+    draw 16
+    m 0x3f680000 0x00000000
+    l 0x4109c000 0x00000000
+    l 0x4109c000 0x3f080000
+    l 0x3fd40000 0x3f080000
+    l 0x41088000 0x41348000
+    l 0x41088000 0x4139c000
+    l 0x3fc20000 0x4139c000
+    l 0x3fc20000 0x41318000
+    l 0x40f90000 0x41318000
+    l 0x3f680000 0x3eb80000
+    z
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00270000,00000000,02470000,02e90000
+    extents - 0x421c0000,0x00000000,0x4411c000,0x443a4000
+    extents 16 0x3f200000,0x00000000,0x41154000,0x413ec000
+    draw -
+    m 0x421c0000 0x00000000
+    l 0x4411c000 0x00000000
+    l 0x4411c000 0x43160000
+    l 0x43818000 0x43160000
+    l 0x44110000 0x441f4000
+    l 0x44110000 0x443a4000
+    l 0x428c0000 0x443a4000
+    l 0x428c0000 0x44150000
+    l 0x43b40000 0x44150000
+    l 0x421c0000 0x42d80000
+    z
+    = -
+    draw 16
+    m 0x3f200000 0x00000000
+    l 0x41154000 0x00000000
+    l 0x41154000 0x401a0000
+    l 0x40848000 0x401a0000
+    l 0x41148000 0x41230000
+    l 0x41148000 0x413ec000
+    l 0x3f900000 0x413ec000
+    l 0x3f900000 0x41188000
+    l 0x40b88000 0x41188000
+    l 0x3f200000 0x3fde0000
+    z
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00300000,00000000,02300000,02df0000
+    extents - 0x42400000,0x00000000,0x440c0000,0x4437c000
+    extents 16 0x3f440000,0x00000000,0x410f4000,0x413c4000
+    draw -
+    m 0x42400000 0x00000000
+    l 0x440c0000 0x00000000
+    l 0x440c0000 0x42b60000
+    l 0x43350000 0x42b60000
+    l 0x440b0000 0x4427c000
+    l 0x440b0000 0x4437c000
+    l 0x42a40000 0x4437c000
+    l 0x42a40000 0x44210000
+    l 0x43d38000 0x44210000
+    l 0x42400000 0x42820000
+    z
+    = -
+    draw 16
+    m 0x3f440000 0x00000000
+    l 0x410f4000 0x00000000
+    l 0x410f4000 0x3fba0000
+    l 0x40390000 0x3fba0000
+    l 0x410e4000 0x412bc000
+    l 0x410e4000 0x413c4000
+    l 0x3fa80000 0x413c4000
+    l 0x3fa80000 0x4124c000
+    l 0x40d88000 0x4124c000
+    l 0x3f440000 0x3f860000
+    z
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00390000,00000000,021a0000,02d60000
+    extents - 0x42640000,0x00000000,0x44068000,0x44358000
+    extents 16 0x3f680000,0x00000000,0x4109c000,0x4139c000
+    draw -
+    m 0x42640000 0x00000000
+    l 0x44068000 0x00000000
+    l 0x44068000 0x42040000
+    l 0x42d00000 0x42040000
+    l 0x44054000 0x44304000
+    l 0x44054000 0x44358000
+    l 0x42be0000 0x44358000
+    l 0x42be0000 0x442d4000
+    l 0x43f30000 0x442d4000
+    l 0x42640000 0x41b00000
+    z
+    = -
+    draw 16
+    m 0x3f680000 0x00000000
+    l 0x4109c000 0x00000000
+    l 0x4109c000 0x3f080000
+    l 0x3fd40000 0x3f080000
+    l 0x41088000 0x41348000
+    l 0x41088000 0x4139c000
+    l 0x3fc20000 0x4139c000
+    l 0x3fc20000 0x41318000
+    l 0x40f90000 0x41318000
+    l 0x3f680000 0x3eb80000
+    z
+    = -
+glyph 60 subfont=-
+  at 0
+    width err Malformed
+    eval err Malformed
+    advance - err Malformed
+    advance 16 err Malformed
+    advance 72 err Malformed
+    dextents err Malformed
+    extents - err Malformed
+    extents 16 err Malformed
+    draw -
+    = err Malformed
+    draw 16
+    = err Malformed
+  at -16384
+    width err Malformed
+    eval err Malformed
+    advance - err Malformed
+    advance 16 err Malformed
+    advance 72 err Malformed
+    dextents err Malformed
+    extents - err Malformed
+    extents 16 err Malformed
+    draw -
+    = err Malformed
+    draw 16
+    = err Malformed
+  at 16384
+    width err Malformed
+    eval err Malformed
+    advance - err Malformed
+    advance 16 err Malformed
+    advance 72 err Malformed
+    dextents err Malformed
+    extents - err Malformed
+    extents 16 err Malformed
+    draw -
+    = err Malformed
+    draw 16
+    = err Malformed
+  at 8192
+    width err Malformed
+    eval err Malformed
+    advance - err Malformed
+    advance 16 err Malformed
+    advance 72 err Malformed
+    dextents err Malformed
+    extents - err Malformed
+    extents 16 err Malformed
+    draw -
+    = err Malformed
+    draw 16
+    = err Malformed
+  at -5000
+    width err Malformed
+    eval err Malformed
+    advance - err Malformed
+    advance 16 err Malformed
+    advance 72 err Malformed
+    dextents err Malformed
+    extents - err Malformed
+    extents 16 err Malformed
+    draw -
+    = err Malformed
+    draw 16
+    = err Malformed

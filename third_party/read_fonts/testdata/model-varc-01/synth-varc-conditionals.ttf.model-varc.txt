@@ -1,0 +1,35 @@
+location 0 source=Varc
+glyph 1 size=198
+  units Ok n=0 
+  16 Ok n=0 fnv=cbf29ce484222325
+  37.5 Ok n=0 fnv=cbf29ce484222325
+  extents 00000000,00000000,00000000,00000000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+location 1 source=Varc
+glyph 1 size=198
+  units Ok n=0 
+  16 Ok n=0 fnv=cbf29ce484222325
+  37.5 Ok n=0 fnv=cbf29ce484222325
+  extents 00000000,00000000,00000000,00000000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+location 2 source=Varc
+glyph 1 size=198
+  units Ok n=0 
+  16 Ok n=0 fnv=cbf29ce484222325
+  37.5 Ok n=0 fnv=cbf29ce484222325
+  extents 00000000,00000000,00000000,00000000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+location 3 source=Varc
+glyph 1 size=198
+  units Ok n=0 
+  16 Ok n=0 fnv=cbf29ce484222325
+  37.5 Ok n=0 fnv=cbf29ce484222325
+  extents 00000000,00000000,00000000,00000000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+location 4 source=Varc
+glyph 1 size=198
+  units Ok n=0 
+  16 Ok n=0 fnv=cbf29ce484222325
+  37.5 Ok n=0 fnv=cbf29ce484222325
+  extents 00000000,00000000,00000000,00000000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0

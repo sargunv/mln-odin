@@ -1,0 +1,14 @@
+{
+"package": "mln-rs-bench-workload",
+"binaries": [
+ {"binary_id":"mln-rs-bench-workload","binary_name":"mln_bench_workload","cargo_kind":"lib"}
+],
+"tests": [
+ {"binary_id":"mln-rs-bench-workload","path":"manifest::tests::a_path_outside_the_snapshot_is_refused","result":"pass"},
+ {"binary_id":"mln-rs-bench-workload","path":"manifest::tests::the_cache_is_per_user_unless_the_variable_names_one","result":"pass"},
+ {"binary_id":"mln-rs-bench-workload","path":"manifest::tests::the_checked_in_manifest_names_a_complete_snapshot","result":"pass"},
+ {"binary_id":"mln-rs-bench-workload","path":"paths::tests::a_tile_holds_its_center","result":"pass"},
+ {"binary_id":"mln-rs-bench-workload","path":"paths::tests::paths_name_themselves","result":"pass"},
+ {"binary_id":"mln-rs-bench-workload","path":"snapshot::tests::a_missing_snapshot_names_the_command_that_installs_it","result":"pass"}
+]
+}

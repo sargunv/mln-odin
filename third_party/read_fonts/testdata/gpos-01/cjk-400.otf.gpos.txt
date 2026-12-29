@@ -1,0 +1,36 @@
+file 3956
+font 0
+GDEF missing
+GPOS len 204
+version 1.0 script_list_offset 10 feature_list_offset 70 lookup_list_offset 108
+feature_variations_offset none script_list2_offset none feature_list2_offset none lookup_list2_offset none
+ranges 0..4 4..6 6..8 8..10 10..10 10..10 10..10 10..10 min 0..10 bytes 10 data 204
+script_list count 7 original count 7 extended null
+feature_list count 3 original count 3 extended null
+feature_variations null
+lookup_list original count 3 extended null
+lookup_list original count 3 data 96
+lookup 0 pair type 2 flag 0 mark_filtering_set none
+lookup 0 subtables 1
+lookup 0 sub 0 pair format 2 vf1 4 vf2 0 data 80 min 0..20 bytes 20
+lookup 0 sub 0 coverage format 1 population 1 min 0..6
+lookup 0 sub 0 f2 coverage_offset 20 class_def1_offset 26 class_def2_offset 30 class1_count 1 class2_count 2 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..20
+lookup 0 sub 0 class_def1 format 2 population 0 min 0..4
+lookup 0 sub 0 class_def2 format 1 population 1 min 0..8
+lookup 0 sub 0 refs00 16 18
+lookup 0 sub 0 rows len 1
+lookup 0 sub 0 row 0 cells 2 1:-,-,-7,-/-,-,-,-
+lookup 0 sub 0 hoisted class1_count 1 class2_count 2 mismatches 0 oob true true
+lookup 1 single type 1 flag 0 mark_filtering_set none
+lookup 1 subtables 1
+lookup 1 sub 0 single format 1 vf 5 data 34 min 0..10 bytes 10
+lookup 1 sub 0 coverage format 1 population 1 min 0..6
+lookup 1 sub 0 f1 coverage_offset 28 ranges 0..2 2..4 4..6 6..10
+lookup 1 sub 0 record 5@6 -107 - -224 - - - - - bytes 4
+lookup 2 single type 1 flag 0 mark_filtering_set none
+lookup 2 subtables 1
+lookup 2 sub 0 single format 1 vf 10 data 16 min 0..10 bytes 10
+lookup 2 sub 0 coverage format 1 population 1 min 0..6
+lookup 2 sub 0 f1 coverage_offset 10 ranges 0..2 2..4 4..6 6..10
+lookup 2 sub 0 record 10@6 - 38 - -95 - - - - bytes 4
+lookups len 3 get_end error Invalid index 3 for font collection

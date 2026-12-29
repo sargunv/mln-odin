@@ -1,0 +1,3 @@
+font 0
+cmap error the cmap table is missing
+dmap error the DMAP table is missing

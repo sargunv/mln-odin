@@ -1,0 +1,13 @@
+map synth: format 1 entry_format 16 entry_size 2 bit_count 1 count 5 map_data 10 debug (empty)
+get 0: 1432 0
+get 1: 10941 0
+get 2: 20450 0
+get 3: 29831 0
+get 4: 6572 0
+get 5: 6572 0
+get 6: 6572 0
+get 7: 6572 0
+get 65535: 6572 0
+get 65536: 6572 0
+get 65537: 6572 0
+get 4294967295: 6572 0

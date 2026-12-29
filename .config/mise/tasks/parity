@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+#MISE description="Compare the tests with Rust's, by name and outcome: fails on a missing, extra or differently ending test"
+#USAGE flag "--complete" help="Fail too on a Rust test that was not compared, such as one that only `test --gated` runs"
+#USAGE arg "[packages]..." var=#true help="Packages, such as `style`; by default every package with tests"
+# Reads the reports in target/reports, which a `test` run of all of a package's
+# tests writes and `test --gated` adds to, and the recorded outcomes of Rust's
+# tests. `port__` tests, and those of third_party/* and sys/*, are outside the
+# count.
+set -euo pipefail
+eval "set -- ${usage_packages:-}"
+if [[ ${usage_complete:-false} == true ]]; then
+    set -- --complete "$@"
+fi
+exec sh build.sh parity "$@"

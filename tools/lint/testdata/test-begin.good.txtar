@@ -1,0 +1,26 @@
+# testkit.begin(t) first; testkit's own tests call begin directly.
+-- engine/a_test.odin --
+#+test
+#+private file
+package mln_engine
+
+import "core:testing"
+import "mln:support/testkit"
+
+@(test)
+exec__queue__tests__runs_in_order :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	testing.expect(t, true)
+}
+-- support/testkit/testkit_test.odin --
+#+test
+#+private file
+package mln_support_testkit
+
+import "core:testing"
+import "core:time"
+
+@(test)
+port__testkit__begins :: proc(t: ^testing.T) {
+	begin(t, 200 * time.Millisecond)
+}

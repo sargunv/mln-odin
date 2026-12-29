@@ -1,0 +1,6 @@
+file 204336
+font 0
+axes None
+gdef version 0x00010002 no store
+GSUB version 0x00010000 no feature variations
+GPOS version 0x00010000 no feature variations

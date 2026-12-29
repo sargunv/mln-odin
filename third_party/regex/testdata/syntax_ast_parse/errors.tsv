@@ -1,0 +1,190 @@
+x283f503cd9a13e7829	-	GroupNameInvalid	4,1,5-6,1,6	-	invalid capture group character
+x283f503cc2bd3e7829	-	GroupNameInvalid	4,1,5-6,1,6	-	invalid capture group character
+x283f503c61cc813e7829	-	GroupNameInvalid	5,1,6-7,1,7	-	invalid capture group character
+x283f503c2e613e7829	-	GroupNameInvalid	4,1,5-5,1,6	-	invalid capture group character
+x283f503c5b613e7829	-	GroupNameInvalid	4,1,5-5,1,6	-	invalid capture group character
+x283f503c612d623e7829	-	GroupNameInvalid	5,1,6-6,1,7	-	invalid capture group character
+x283f503c6120623e7829	-	GroupNameInvalid	5,1,6-6,1,7	-	invalid capture group character
+x283f503ce298833e7829	-	GroupNameInvalid	4,1,5-7,1,6	-	invalid capture group character
+x283f503c61e298833e7829	-	GroupNameInvalid	5,1,6-8,1,7	-	invalid capture group character
+x283f503c61	-	GroupNameUnexpectedEof	5,1,6-5,1,6	-	unclosed capture group name
+x283f503c	-	GroupNameUnexpectedEof	4,1,5-4,1,5	-	unclosed capture group name
+x283f3c	-	GroupNameUnexpectedEof	3,1,4-3,1,4	-	unclosed capture group name
+x283f503c613e	-	GroupUnclosed	0,1,1-1,1,2	-	unclosed group
+x283f3c613e	-	GroupUnclosed	0,1,1-1,1,2	-	unclosed group
+x283f503c623e7829283f503c613e7929283f503c623e7a29	-	GroupNameDuplicate:4,1,5-5,1,6	20,1,21-21,1,22	4,1,5-5,1,6	duplicate capture group name
+x283f3c613e7829283f503c613e7929	-	GroupNameDuplicate:3,1,4-4,1,5	11,1,12-12,1,13	3,1,4-4,1,5	duplicate capture group name
+x283f503e6129	-	FlagUnrecognized	2,1,3-3,1,4	-	unrecognized flag
+x283f503d6129	-	FlagUnrecognized	2,1,3-3,1,4	-	unrecognized flag
+x283f78295c787b207d	-	EscapeHexEmpty	6,1,7-9,1,10	-	hexadecimal literal empty
+x283f7829617b202c2033207d	-	RepetitionCountDecimalEmpty	7,1,8-7,1,8	-	repetition quantifier expects a valid decimal
+x283f78295c627b207d	-	RepetitionCountDecimalEmpty	8,1,9-8,1,9	-	repetition quantifier expects a valid decimal
+x283f78295c	-	EscapeUnexpectedEof	4,1,5-5,1,6	-	incomplete escape sequence, reached end of pattern prematurely
+x283f78295b	-	ClassUnclosed	4,1,5-5,1,6	-	unclosed character class
+x283f78295b20	-	ClassUnclosed	4,1,5-6,1,7	-	unclosed character class
+x283f78295b2061	-	ClassUnclosed	4,1,5-6,1,7	-	unclosed character class
+x283f78295b2061202d	-	ClassUnclosed	4,1,5-6,1,7	-	unclosed character class
+x283f78295c707b	-	EscapeUnexpectedEof	7,1,8-7,1,8	-	incomplete escape sequence, reached end of pattern prematurely
+x283f78295c70	-	EscapeUnexpectedEof	6,1,7-6,1,7	-	incomplete escape sequence, reached end of pattern prematurely
+x283f7829617b	-	RepetitionCountUnclosed	5,1,6-6,1,7	-	unclosed counted repetition
+x283f7829617b20	-	RepetitionCountUnclosed	5,1,6-7,1,8	-	unclosed counted repetition
+x283f7829617b2031	-	RepetitionCountUnclosed	5,1,6-8,1,9	-	unclosed counted repetition
+x283f7829617b2031202c	-	RepetitionCountUnclosed	5,1,6-10,1,11	-	unclosed counted repetition
+x283f7829617b2031202c2032	-	RepetitionCountUnclosed	5,1,6-12,1,13	-	unclosed counted repetition
+x0a0a28	-	GroupUnclosed	2,3,1-3,3,2	-	unclosed group
+x0a5b610a	-	ClassUnclosed	1,2,1-2,2,2	-	unclosed character class
+x610a29	-	GroupUnopened	2,2,1-3,2,2	-	unopened group
+x0a5c	-	EscapeUnexpectedEof	1,2,1-2,2,2	-	incomplete escape sequence, reached end of pattern prematurely
+x780a5c70587b	-	RepetitionCountUnclosed	5,2,4-6,2,5	-	unclosed counted repetition
+xc3a90ae298830af48fbfbf28	-	GroupUnclosed	11,3,2-12,3,3	-	unclosed group
+x0a283f503c613e78290a283f503c613e7929	-	GroupNameDuplicate:5,2,5-6,2,6	14,3,5-15,3,6	5,2,5-6,2,6	duplicate capture group name
+x0a283f692d6929	-	FlagDuplicate:3,2,3-4,2,4	5,2,5-6,2,6	3,2,3-4,2,4	duplicate flag
+x0a0a617b332c327d	-	RepetitionCountInvalid	3,3,2-8,3,7	-	invalid repetition count range, the start must be <= the end
+x0a5b7a2d615d	-	ClassRangeInvalid	2,2,2-5,2,5	-	invalid character class range, the start must be <= the end
+x0a0a5b20610a	w	ClassUnclosed	2,3,1-4,3,3	-	unclosed character class
+x617b343239343936373239367d	-	DecimalInvalid	2,1,3-12,1,13	-	decimal literal invalid
+x617b39393939393939393939393939393939393939397d	-	DecimalInvalid	2,1,3-22,1,23	-	decimal literal invalid
+x617b207d	-	RepetitionCountDecimalEmpty	3,1,4-3,1,4	-	repetition quantifier expects a valid decimal
+x617b7d	-	RepetitionCountDecimalEmpty	2,1,3-2,1,3	-	repetition quantifier expects a valid decimal
+x617b2c7d	-	RepetitionCountDecimalEmpty	2,1,3-2,1,3	-	repetition quantifier expects a valid decimal
+x617b2c357d	-	RepetitionCountDecimalEmpty	2,1,3-2,1,3	-	repetition quantifier expects a valid decimal
+x617b312c32	-	RepetitionCountUnclosed	1,1,2-5,1,6	-	unclosed counted repetition
+x617b312c322c337d	-	RepetitionCountUnclosed	1,1,2-5,1,6	-	unclosed counted repetition
+x617b31617d	-	RepetitionCountUnclosed	1,1,2-3,1,4	-	unclosed counted repetition
+x617b61317d	-	RepetitionCountDecimalEmpty	2,1,3-2,1,3	-	repetition quantifier expects a valid decimal
+x617b312c617d	-	RepetitionCountDecimalEmpty	4,1,5-4,1,5	-	repetition quantifier expects a valid decimal
+x617b	-	RepetitionCountUnclosed	1,1,2-2,1,3	-	unclosed counted repetition
+x617b31	-	RepetitionCountUnclosed	1,1,2-3,1,4	-	unclosed counted repetition
+x617b312c	-	RepetitionCountUnclosed	1,1,2-4,1,5	-	unclosed counted repetition
+x7b317d	-	RepetitionMissing	0,1,1-0,1,1	-	repetition operator missing expression
+x283f69297b317d	-	RepetitionMissing	4,1,5-4,1,5	-	repetition operator missing expression
+x617b322c317d3f	-	RepetitionCountInvalid	1,1,2-7,1,8	-	invalid repetition count range, the start must be <= the end
+x617b2c7d	e	RepetitionCountDecimalEmpty	2,1,3-2,1,3	-	repetition quantifier expects a valid decimal
+x617b2c35	e	RepetitionCountUnclosed	1,1,2-4,1,5	-	unclosed counted repetition
+x617b2c617d	e	RepetitionCountDecimalEmpty	3,1,4-3,1,4	-	repetition quantifier expects a valid decimal
+x617b2c	e	RepetitionCountUnclosed	1,1,2-3,1,4	-	unclosed counted repetition
+x617b2c343239343936373239367d	e	DecimalInvalid	3,1,4-13,1,14	-	decimal literal invalid
+x5c787b4646464646464646467d	-	EscapeHexInvalid	3,1,4-12,1,13	-	hexadecimal literal is not a Unicode scalar value
+x5c787b46464646464646467d	-	EscapeHexInvalid	3,1,4-11,1,12	-	hexadecimal literal is not a Unicode scalar value
+x5c787b443830307d	-	EscapeHexInvalid	3,1,4-7,1,8	-	hexadecimal literal is not a Unicode scalar value
+x5c787b444646467d	-	EscapeHexInvalid	3,1,4-7,1,8	-	hexadecimal literal is not a Unicode scalar value
+x5c7544383030	-	EscapeHexInvalid	2,1,3-6,1,7	-	hexadecimal literal is not a Unicode scalar value
+x5c553030313130303030	-	EscapeHexInvalid	2,1,3-10,1,11	-	hexadecimal literal is not a Unicode scalar value
+x5c7834	-	EscapeUnexpectedEof	3,1,4-3,1,4	-	incomplete escape sequence, reached end of pattern prematurely
+x5c78	-	EscapeUnexpectedEof	2,1,3-2,1,3	-	incomplete escape sequence, reached end of pattern prematurely
+x5c787b3431	-	EscapeUnexpectedEof	2,1,3-5,1,6	-	incomplete escape sequence, reached end of pattern prematurely
+x5c787b34677d	-	EscapeHexInvalidDigit	4,1,5-5,1,6	-	invalid hexadecimal digit
+x5c757b7d	-	EscapeHexEmpty	2,1,3-4,1,5	-	hexadecimal literal empty
+x5c786731	-	EscapeHexInvalidDigit	2,1,3-3,1,4	-	invalid hexadecimal digit
+x5c783467	-	EscapeHexInvalidDigit	3,1,4-4,1,5	-	invalid hexadecimal digit
+x5c75303034	-	EscapeUnexpectedEof	5,1,6-5,1,6	-	incomplete escape sequence, reached end of pattern prematurely
+x5c787b	-	EscapeUnexpectedEof	2,1,3-3,1,4	-	incomplete escape sequence, reached end of pattern prematurely
+x5c787b7d61	-	EscapeHexEmpty	2,1,3-4,1,5	-	hexadecimal literal empty
+x5c627b207d	-	RepetitionCountDecimalEmpty	4,1,5-4,1,5	-	repetition quantifier expects a valid decimal
+x5c627b2d7d	-	SpecialWordBoundaryUnrecognized	3,1,4-4,1,5	-	unrecognized special word boundary assertion, valid choices are: start, end, start-half or end-half
+x5c627b61357d	-	SpecialWordBoundaryUnclosed	2,1,3-4,1,5	-	special word boundary assertion is either unclosed or contains an invalid character
+x5c627b53544152547d	-	SpecialWordBoundaryUnrecognized	3,1,4-8,1,9	-	unrecognized special word boundary assertion, valid choices are: start, end, start-half or end-half
+x5c627b7374617274	-	SpecialWordBoundaryUnclosed	2,1,3-8,1,9	-	special word boundary assertion is either unclosed or contains an invalid character
+x5c627b7374	-	SpecialWordBoundaryUnclosed	2,1,3-5,1,6	-	special word boundary assertion is either unclosed or contains an invalid character
+x5c627b7d	-	RepetitionCountDecimalEmpty	3,1,4-3,1,4	-	repetition quantifier expects a valid decimal
+x5c427b73746172747d	-	RepetitionCountDecimalEmpty	3,1,4-3,1,4	-	repetition quantifier expects a valid decimal
+x5c627b	-	SpecialWordOrRepetitionUnexpectedEof	0,1,1-3,1,4	-	found either the beginning of a special word boundary or a bounded repetition on a \b with an opening brace, but no closing brace
+x5c705c	-	UnicodeClassInvalid	2,1,3-3,1,4	-	invalid Unicode character class
+x5c70	-	EscapeUnexpectedEof	2,1,3-2,1,3	-	incomplete escape sequence, reached end of pattern prematurely
+x5c507b	-	EscapeUnexpectedEof	3,1,4-3,1,4	-	incomplete escape sequence, reached end of pattern prematurely
+x5c707b61	-	EscapeUnexpectedEof	4,1,5-4,1,5	-	incomplete escape sequence, reached end of pattern prematurely
+x5c65	-	EscapeUnrecognized	0,1,1-2,1,3	-	unrecognized escape sequence
+x5c30	-	UnsupportedBackreference	0,1,1-2,1,3	-	backreferences are not supported
+x5c39	-	UnsupportedBackreference	0,1,1-2,1,3	-	backreferences are not supported
+x5ce29883	-	EscapeUnrecognized	0,1,1-4,1,3	-	unrecognized escape sequence
+x5c51	-	EscapeUnrecognized	0,1,1-2,1,3	-	unrecognized escape sequence
+x5c4b	-	EscapeUnrecognized	0,1,1-2,1,3	-	unrecognized escape sequence
+x5c38	o	EscapeUnrecognized	0,1,1-2,1,3	-	unrecognized escape sequence
+x5c39	o	EscapeUnrecognized	0,1,1-2,1,3	-	unrecognized escape sequence
+x5b5b3a616c7068613a	-	ClassUnclosed	1,1,2-2,1,3	-	unclosed character class
+x5b5b3a616c706861	-	ClassUnclosed	1,1,2-2,1,3	-	unclosed character class
+x5b5b3a616c7068613a5d	-	ClassUnclosed	0,1,1-1,1,2	-	unclosed character class
+x5b612d5b3a616c7068613a5d5d	-	ClassRangeInvalid	1,1,2-4,1,5	-	invalid character class range, the start must be <= the end
+x5b5b	-	ClassUnclosed	1,1,2-2,1,3	-	unclosed character class
+x5b5b3a	-	ClassUnclosed	1,1,2-2,1,3	-	unclosed character class
+x5b5b3a61	-	ClassUnclosed	1,1,2-2,1,3	-	unclosed character class
+x5b5b3a613a	-	ClassUnclosed	1,1,2-2,1,3	-	unclosed character class
+x5b5b3a613a5d	-	ClassUnclosed	0,1,1-1,1,2	-	unclosed character class
+x5b5b3a5e	-	ClassUnclosed	1,1,2-2,1,3	-	unclosed character class
+x5b5e	-	ClassUnclosed	0,1,1-2,1,3	-	unclosed character class
+x5b	-	ClassUnclosed	0,1,1-1,1,2	-	unclosed character class
+x5b5e5d	-	ClassUnclosed	0,1,1-3,1,4	-	unclosed character class
+x5b5d	-	ClassUnclosed	0,1,1-2,1,3	-	unclosed character class
+x5b2d	-	ClassUnclosed	0,1,1-0,1,1	-	unclosed character class
+x5b5e2d	-	ClassUnclosed	0,1,1-0,1,1	-	unclosed character class
+x5b612d5c704c5d	-	ClassRangeLiteral	3,1,4-6,1,7	-	invalid range boundary, must be a literal
+x5b5c704c2d615d	-	ClassRangeLiteral	1,1,2-4,1,5	-	invalid range boundary, must be a literal
+x5b612d5c645d	-	ClassRangeLiteral	3,1,4-5,1,6	-	invalid range boundary, must be a literal
+x5b5c642d615d	-	ClassRangeLiteral	1,1,2-3,1,4	-	invalid range boundary, must be a literal
+x5b5c625d	-	ClassEscapeInvalid	1,1,2-3,1,4	-	invalid escape sequence found in character class
+x5b5c415d	-	ClassEscapeInvalid	1,1,2-3,1,4	-	invalid escape sequence found in character class
+x5b612d2626625d	-	ClassRangeInvalid	1,1,2-4,1,5	-	invalid character class range, the start must be <= the end
+x5b5c787b3130464646467d2d615d	-	ClassRangeInvalid	1,1,2-13,1,14	-	invalid character class range, the start must be <= the end
+x5be298832dc3a95d	-	ClassRangeInvalid	1,1,2-7,1,5	-	invalid character class range, the start must be <= the end
+x5b5c5d	-	ClassUnclosed	0,1,1-1,1,2	-	unclosed character class
+x5b5c785d	-	EscapeHexInvalidDigit	3,1,4-4,1,5	-	invalid hexadecimal digit
+x5b5c787b5d	-	EscapeHexInvalidDigit	4,1,5-5,1,6	-	invalid hexadecimal digit
+x5b5c707b5d	-	EscapeUnexpectedEof	5,1,6-5,1,6	-	incomplete escape sequence, reached end of pattern prematurely
+x283f29	-	RepetitionMissing	1,1,2-1,1,2	-	repetition operator missing expression
+x283f3a	-	GroupUnclosed	0,1,1-1,1,2	-	unclosed group
+x283f69	-	FlagUnexpectedEof	3,1,4-3,1,4	-	expected flag but got end of regex
+x283f693a	-	GroupUnclosed	0,1,1-1,1,2	-	unclosed group
+x283f3c3d6129	-	UnsupportedLookAround	0,1,1-4,1,5	-	look-around, including look-ahead and look-behind, is not supported
+x283f3c216129	-	UnsupportedLookAround	0,1,1-4,1,5	-	look-around, including look-ahead and look-behind, is not supported
+x283f216129	-	UnsupportedLookAround	0,1,1-3,1,4	-	look-around, including look-ahead and look-behind, is not supported
+x283f3d	-	UnsupportedLookAround	0,1,1-3,1,4	-	look-around, including look-ahead and look-behind, is not supported
+x283f236329	-	FlagUnrecognized	2,1,3-3,1,4	-	unrecognized flag
+x2928	-	GroupUnopened	0,1,1-1,1,2	-	unopened group
+x617c29	-	GroupUnopened	2,1,3-3,1,4	-	unopened group
+x28617c62	-	GroupUnclosed	0,1,1-1,1,2	-	unclosed group
+x282861297c62	-	GroupUnclosed	0,1,1-1,1,2	-	unclosed group
+x28617c622929	-	GroupUnopened	5,1,6-6,1,7	-	unopened group
+x283f2d29	-	FlagDanglingNegation	2,1,3-3,1,4	-	dangling flag negation operator
+x283f2d3a6129	-	FlagDanglingNegation	2,1,3-3,1,4	-	dangling flag negation operator
+x283f692d3a6129	-	FlagDanglingNegation	3,1,4-4,1,5	-	dangling flag negation operator
+x283f696929	-	FlagDuplicate:2,1,3-3,1,4	3,1,4-4,1,5	2,1,3-3,1,4	duplicate flag
+x283f692d693a6129	-	FlagDuplicate:2,1,3-3,1,4	4,1,5-5,1,6	2,1,3-3,1,4	duplicate flag
+x283f692d2d7329	-	FlagRepeatedNegation:3,1,4-4,1,5	4,1,5-5,1,6	3,1,4-4,1,5	flag negation operator repeated
+x283f2d692d7329	-	FlagRepeatedNegation:2,1,3-3,1,4	4,1,5-5,1,6	2,1,3-3,1,4	flag negation operator repeated
+x283f696d73557552782d696d735575527829	-	FlagDuplicate:2,1,3-3,1,4	10,1,11-11,1,12	2,1,3-3,1,4	duplicate flag
+x283f6129	-	FlagUnrecognized	2,1,3-3,1,4	-	unrecognized flag
+x283f69206129	-	FlagUnrecognized	3,1,4-4,1,5	-	unrecognized flag
+x28282828	-	GroupUnclosed	3,1,4-4,1,5	-	unclosed group
+x29292929	-	GroupUnopened	0,1,1-1,1,2	-	unopened group
+x283f69292a	-	RepetitionMissing	4,1,5-4,1,5	-	repetition operator missing expression
+x283f69292b	-	RepetitionMissing	4,1,5-4,1,5	-	repetition operator missing expression
+x283f69293f	-	RepetitionMissing	4,1,5-4,1,5	-	repetition operator missing expression
+x7c2a	-	RepetitionMissing	1,1,2-1,1,2	-	repetition operator missing expression
+x282a29	-	RepetitionMissing	1,1,2-1,1,2	-	repetition operator missing expression
+x617c2a	-	RepetitionMissing	2,1,3-2,1,3	-	repetition operator missing expression
+x287c2a29	-	RepetitionMissing	2,1,3-2,1,3	-	repetition operator missing expression
+x6162	n0	NestLimitExceeded:0	0,1,1-2,1,3	-	exceed the maximum number of nested parentheses/brackets (0)
+x286129	n0	NestLimitExceeded:0	0,1,1-3,1,4	-	exceed the maximum number of nested parentheses/brackets (0)
+x283f3a6129	n0	NestLimitExceeded:0	0,1,1-5,1,6	-	exceed the maximum number of nested parentheses/brackets (0)
+x612a	n0	NestLimitExceeded:0	0,1,1-2,1,3	-	exceed the maximum number of nested parentheses/brackets (0)
+x617c62	n0	NestLimitExceeded:0	0,1,1-3,1,4	-	exceed the maximum number of nested parentheses/brackets (0)
+x5b615d	n0	NestLimitExceeded:0	0,1,1-3,1,4	-	exceed the maximum number of nested parentheses/brackets (0)
+x5b61625d	n0	NestLimitExceeded:0	0,1,1-4,1,5	-	exceed the maximum number of nested parentheses/brackets (0)
+x5b612626625d	n0	NestLimitExceeded:0	0,1,1-6,1,7	-	exceed the maximum number of nested parentheses/brackets (0)
+x5b5b615d5d	n0	NestLimitExceeded:0	0,1,1-5,1,6	-	exceed the maximum number of nested parentheses/brackets (0)
+x5b615b625d5d	n0	NestLimitExceeded:0	0,1,1-6,1,7	-	exceed the maximum number of nested parentheses/brackets (0)
+x2861292a	n0	NestLimitExceeded:0	0,1,1-4,1,5	-	exceed the maximum number of nested parentheses/brackets (0)
+x28617c6229	n0	NestLimitExceeded:0	0,1,1-5,1,6	-	exceed the maximum number of nested parentheses/brackets (0)
+x2828612929	n0	NestLimitExceeded:0	0,1,1-5,1,6	-	exceed the maximum number of nested parentheses/brackets (0)
+x5b6126265b622d2d635d5d	n0	NestLimitExceeded:0	0,1,1-11,1,12	-	exceed the maximum number of nested parentheses/brackets (0)
+x5b61625d	n1	NestLimitExceeded:1	1,1,2-3,1,4	-	exceed the maximum number of nested parentheses/brackets (1)
+x5b612626625d	n1	NestLimitExceeded:1	1,1,2-5,1,6	-	exceed the maximum number of nested parentheses/brackets (1)
+x5b5b615d5d	n1	NestLimitExceeded:1	1,1,2-4,1,5	-	exceed the maximum number of nested parentheses/brackets (1)
+x5b615b625d5d	n1	NestLimitExceeded:1	1,1,2-5,1,6	-	exceed the maximum number of nested parentheses/brackets (1)
+x2861292a	n1	NestLimitExceeded:1	0,1,1-3,1,4	-	exceed the maximum number of nested parentheses/brackets (1)
+x28617c6229	n1	NestLimitExceeded:1	1,1,2-4,1,5	-	exceed the maximum number of nested parentheses/brackets (1)
+x2828612929	n1	NestLimitExceeded:1	1,1,2-4,1,5	-	exceed the maximum number of nested parentheses/brackets (1)
+x5b6126265b622d2d635d5d	n1	NestLimitExceeded:1	1,1,2-10,1,11	-	exceed the maximum number of nested parentheses/brackets (1)
+x5b615b625d5d	n2	NestLimitExceeded:2	2,1,3-5,1,6	-	exceed the maximum number of nested parentheses/brackets (2)
+x5b6126265b622d2d635d5d	n2	NestLimitExceeded:2	4,1,5-10,1,11	-	exceed the maximum number of nested parentheses/brackets (2)
+x5b6126265b622d2d635d5d	n3	NestLimitExceeded:3	5,1,6-9,1,10	-	exceed the maximum number of nested parentheses/brackets (3)

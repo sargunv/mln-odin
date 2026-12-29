@@ -1,0 +1,19 @@
+# No port package declares @(fini), tools included.
+want engine/a.odin:3 fini
+want engine/a.odin:6 fini
+want tools/gen/main.odin:3 fini
+-- engine/a.odin --
+package mln_engine
+
+@(fini)
+f :: proc() {}
+
+@(private, fini)
+g :: proc() {}
+-- tools/gen/main.odin --
+package mln_tools_gen
+
+@(fini)
+done :: proc() {}
+
+main :: proc() {}

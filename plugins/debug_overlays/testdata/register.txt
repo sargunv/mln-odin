@@ -1,0 +1,17 @@
+< register 3
+> added layer org.maplibre.mlnrs.plugin.collision-boxes
+> added layer org.maplibre.mlnrs.plugin.tile-boundaries
+> added expression org.maplibre.mlnrs.plugin.tile-debug-color
+> ok
+< register 2
+> added layer org.maplibre.mlnrs.plugin.collision-boxes
+> added layer org.maplibre.mlnrs.plugin.tile-boundaries
+> refused expression org.maplibre.mlnrs.plugin.tile-debug-color
+> error AlreadyExists: expression org.maplibre.mlnrs.plugin.tile-debug-color
+< register 1
+> added layer org.maplibre.mlnrs.plugin.collision-boxes
+> refused layer org.maplibre.mlnrs.plugin.tile-boundaries
+> error AlreadyExists: layer org.maplibre.mlnrs.plugin.tile-boundaries
+< register 0
+> refused layer org.maplibre.mlnrs.plugin.collision-boxes
+> error AlreadyExists: layer org.maplibre.mlnrs.plugin.collision-boxes

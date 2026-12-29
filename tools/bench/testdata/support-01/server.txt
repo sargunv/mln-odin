@@ -1,0 +1,51 @@
+server {"version":8,"name":"é","sources":{"b":{"type":"vector","url":"https://bench.invalid/tiles/street.json"},"geo":{"type":"geojson","data":"asset://a.geojson"},"web":{"type":"vector","url":"https://example.com/t.json"},"a":{"url":"https://bench.invalid/tiles/world.json","type":"vector"}},"sprite":"https://bench.invalid/sprites/ofm","glyphs":"https://bench.invalid/glyphs/{fontstack}/{range}.pbf?asset://","layers":[]}
+style.json None None -> 200 [("Cache-Control", "max-age=604800"), ("ETag", "\"04c9c0dacadde98e\"")] 417 4f0013411d8a2955 717
+tiles/street.json None None -> 200 [("Cache-Control", "max-age=604800"), ("ETag", "\"943fb4344ff89c16\"")] 163 e51ff4a9b22dc587 463
+tiles/world.json None None -> 200 [("Cache-Control", "max-age=604800"), ("ETag", "\"03f15e897c4ea709\"")] 162 a2a5561000b5f382 462
+tiles/street/0/0/0 None None -> 200 [("Cache-Control", "max-age=604800"), ("ETag", "\"d4468f2804253249\"")] 6 067990ca6b2b201a 326
+tiles/street/1/1/0 None None -> 200 [("Cache-Control", "max-age=604800"), ("ETag", "\"a45b780e23c9c7e1\"")] 6 068790ca6b375d76 326
+tiles/street/3/7/7/past None None -> 404 [] 0 af64724c8602eb6e 300
+tiles/world/3/7/7 None None -> 200 [("Cache-Control", "max-age=604800"), ("ETag", "\"6f00747315b49e93\"")] 2 45647e18181849ca 302
+tiles/street/9/1/1 None None -> 404 [] 0 af64724c8602eb6e 300
+tiles/street/300/1/1 None None -> 404 [] 0 af64724c8602eb6e 300
+tiles/street/3/7 None None -> 404 [] 0 af64724c8602eb6e 300
+tiles/streets/3/7/7 None None -> 404 [] 0 af64724c8602eb6e 300
+tiles/street.pmtiles Some((0, 126)) None -> 206 [("Cache-Control", "max-age=604800"), ("ETag", "\"f4b9691fac62de8e\"")] 127 5d28bc69fe404a1a 427
+tiles/street.pmtiles Some((100, 200000)) None -> 206 [("Cache-Control", "max-age=604800"), ("ETag", "\"f4b9691fac62de8e\"")] 619 c1430ce225f66109 919
+tiles/street.pmtiles Some((200000, 200001)) None -> 206 [("Cache-Control", "max-age=604800"), ("ETag", "\"f4b9691fac62de8e\"")] 0 af64724c8602eb6e 300
+tiles/cjk.pmtiles Some((0, 126)) None -> 404 [] 0 af64724c8602eb6e 300
+glyphs/Noto%20Sans/0-255.pbf None None -> 200 [("Cache-Control", "max-age=604800"), ("ETag", "\"682fafa5942f2c73\"")] 6 c24836f6043f6847 306
+glyphs/Noto%20Sans/256-511.pbf None None -> 404 [] 0 af64724c8602eb6e 300
+glyphs None None -> 404 [] 0 af64724c8602eb6e 300
+style.json None Some("\"04c9c0dacadde98e\"") -> 304 [("Cache-Control", "max-age=604800"), ("ETag", "\"04c9c0dacadde98e\"")] 0 af64724c8602eb6e 300
+style.json None Some("\"other\"") -> 200 [("Cache-Control", "max-age=604800"), ("ETag", "\"04c9c0dacadde98e\"")] 417 4f0013411d8a2955 717
+style.json None None -> 200 [("Expires", "Wed, 01 Jan 2025 00:00:00 GMT"), ("ETag", "\"04c9c0dacadde98e\"")] 417 4f0013411d8a2955 717
+style.json None Some("\"04c9c0dacadde98e\"") -> 304 [("Expires", "Wed, 01 Jan 2025 00:00:00 GMT"), ("ETag", "\"04c9c0dacadde98e\"")] 0 af64724c8602eb6e 300
+server {"version":8,"name":"é","sources":{"b":{"type":"vector","url":"pmtiles://https://bench.invalid/tiles/street.pmtiles"},"geo":{"type":"geojson","data":"asset://a.geojson"},"web":{"type":"vector","url":"https://example.com/t.json"},"a":{"url":"pmtiles://https://bench.invalid/tiles/world.pmtiles","type":"vector"}},"sprite":"https://bench.invalid/sprites/ofm","glyphs":"https://bench.invalid/glyphs/{fontstack}/{range}.pbf?asset://","layers":[]}
+style.json None None -> 200 [("Cache-Control", "max-age=604800"), ("ETag", "\"04c9c0dacadde98e\"")] 443 e775944f12129b65 743
+tiles/street.json None None -> 200 [("Cache-Control", "max-age=604800"), ("ETag", "\"943fb4344ff89c16\"")] 163 e51ff4a9b22dc587 463
+tiles/world.json None None -> 200 [("Cache-Control", "max-age=604800"), ("ETag", "\"03f15e897c4ea709\"")] 162 a2a5561000b5f382 462
+tiles/street/0/0/0 None None -> 200 [("Cache-Control", "max-age=604800"), ("ETag", "\"d4468f2804253249\"")] 6 067990ca6b2b201a 326
+tiles/street/1/1/0 None None -> 200 [("Cache-Control", "max-age=604800"), ("ETag", "\"a45b780e23c9c7e1\"")] 6 068790ca6b375d76 326
+tiles/street/3/7/7/past None None -> 404 [] 0 af64724c8602eb6e 300
+tiles/world/3/7/7 None None -> 200 [("Cache-Control", "max-age=604800"), ("ETag", "\"6f00747315b49e93\"")] 2 45647e18181849ca 302
+tiles/street/9/1/1 None None -> 404 [] 0 af64724c8602eb6e 300
+tiles/street/300/1/1 None None -> 404 [] 0 af64724c8602eb6e 300
+tiles/street/3/7 None None -> 404 [] 0 af64724c8602eb6e 300
+tiles/streets/3/7/7 None None -> 404 [] 0 af64724c8602eb6e 300
+tiles/street.pmtiles Some((0, 126)) None -> 206 [("Cache-Control", "max-age=604800"), ("ETag", "\"f4b9691fac62de8e\"")] 127 5d28bc69fe404a1a 427
+tiles/street.pmtiles Some((100, 200000)) None -> 206 [("Cache-Control", "max-age=604800"), ("ETag", "\"f4b9691fac62de8e\"")] 619 c1430ce225f66109 919
+tiles/street.pmtiles Some((200000, 200001)) None -> 206 [("Cache-Control", "max-age=604800"), ("ETag", "\"f4b9691fac62de8e\"")] 0 af64724c8602eb6e 300
+tiles/cjk.pmtiles Some((0, 126)) None -> 404 [] 0 af64724c8602eb6e 300
+glyphs/Noto%20Sans/0-255.pbf None None -> 200 [("Cache-Control", "max-age=604800"), ("ETag", "\"682fafa5942f2c73\"")] 6 c24836f6043f6847 306
+glyphs/Noto%20Sans/256-511.pbf None None -> 404 [] 0 af64724c8602eb6e 300
+glyphs None None -> 404 [] 0 af64724c8602eb6e 300
+style.json None Some("\"04c9c0dacadde98e\"") -> 304 [("Cache-Control", "max-age=604800"), ("ETag", "\"04c9c0dacadde98e\"")] 0 af64724c8602eb6e 300
+style.json None Some("\"other\"") -> 200 [("Cache-Control", "max-age=604800"), ("ETag", "\"04c9c0dacadde98e\"")] 443 e775944f12129b65 743
+style.json None None -> 200 [("Expires", "Wed, 01 Jan 2025 00:00:00 GMT"), ("ETag", "\"04c9c0dacadde98e\"")] 443 e775944f12129b65 743
+style.json None Some("\"04c9c0dacadde98e\"") -> 304 [("Expires", "Wed, 01 Jan 2025 00:00:00 GMT"), ("ETag", "\"04c9c0dacadde98e\"")] 0 af64724c8602eb6e 300
+tile 0/0/0 Some([116, 105, 108, 101, 32, 48])
+tile 1/0/1 Some([116, 105, 108, 101, 32, 50])
+tile 4/9/9 None
+tile 5/0/0 None
+tile 9/1/1 None

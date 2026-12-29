@@ -1,0 +1,21 @@
+# A type alias in a cycle with a union, declared in another file or before the union.
+want style/value.odin:8 alias-cycle
+want style/object.odin:3 alias-cycle
+-- style/value.odin --
+package mln_style
+
+Value :: union {
+	f64,
+	Object,
+}
+
+List :: [dynamic]Item
+
+Item :: union {
+	bool,
+	List,
+}
+-- style/object.odin --
+package mln_style
+
+Object :: map[string]Value

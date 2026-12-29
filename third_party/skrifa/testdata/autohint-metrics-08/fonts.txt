@@ -1,0 +1,2984 @@
+font hebrew default 1000 0
+style 0 jit 0 1 unmeasured 24 24
+style 1 jit 1 1 unmeasured 24 24
+style 2 jit 2 1 unmeasured 24 24
+style 3 jit 3 1 unmeasured 24 24
+style 4 jit 4 1 unmeasured 24 24
+style 5 jit 5 1 unmeasured 24 24
+style 6 jit 6 1 unmeasured 24 24
+style 7 jit 7 1 unmeasured 24 24
+style 8 jit 8 1 unmeasured 24 24
+style 9 jit 9 1 unmeasured 24 24
+style 10 jit 10 1 unmeasured 24 24
+style 11 jit 11 1 unmeasured 24 24
+style 12 jit 12 1 unmeasured 24 24
+style 13 jit 13 1 unmeasured 24 24
+style 14 jit 14 1 unmeasured 24 24
+style 15 jit 15 1 unmeasured 24 24
+style 16 jit 16 1 unmeasured 24 24
+style 17 jit 17 1 unmeasured 24 24
+style 18 jit 18 1 unmeasured 24 24
+style 19 jit 19 1 unmeasured 24 24
+style 20 jit 20 1 unmeasured 24 24
+style 21 jit 21 1 unmeasured 24 24
+style 22 jit 22 1 unmeasured 24 24
+style 23 jit 23 1 unmeasured 24 24
+style 24 jit 24 1 unmeasured 24 24
+style 25 jit 25 1 unmeasured 24 24
+style 26 jit 26 1 unmeasured 24 24
+style 27 jit 27 1 unmeasured 24 24
+style 28 jit 28 1 unmeasured 24 24
+style 29 jit 29 1 unmeasured 24 24
+style 30 jit 30 1 unmeasured 24 24
+style 31 jit 31 1 unmeasured 24 24
+style 32 jit 32 1 unmeasured 24 24
+style 33 jit 33 1 unmeasured 24 24
+style 34 jit 34 1 unmeasured 24 24
+style 35 jit 35 1 unmeasured 24 24
+style 36 jit 36 1 unmeasured 24 24
+style 37 jit 37 1 unmeasured 24 24
+style 38 jit 38 1 unmeasured 24 24
+style 39 jit 39 1 unmeasured 24 24
+style 40 jit 40 1 unmeasured 24 24
+style 41 jit 41 1 unmeasured 24 24
+style 42 jit 42 1 unmeasured 24 24
+style 43 jit 43 1 unmeasured 24 24
+style 44 jit 44 1
+u0 10 54 0 [54]
+u1 4 21 0 [21 109] (592 592 647 -240 2) (0 -9 647 -9 0) (-240 -240 647 -240 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 10 54 0 [83/83]
+s1 100663 0 4 21 1 [32/32 167/167] (909/896 909/896 2 1) (0/0 -14/0 0 1) (-369/-384 -369/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 10 54 1 [38/38]
+s1 46137 0 4 21 1 [15/15 77/77] (417/448 417/448 2 1) (0/0 -6/0 0 1) (-169/-192 -169/-192 0 1)
+style 45 jit 45 1 unmeasured 24 24
+style 46 jit 46 1 unmeasured 24 24
+style 47 jit 47 1 unmeasured 24 24
+style 48 jit 48 1 unmeasured 24 24
+style 49 jit 49 1 unmeasured 24 24
+style 50 jit 50 1 unmeasured 24 24
+style 51 jit 51 1
+u0 19 97 0 [97]
+u1 10 52 0 [52] (714 725 725 -230 2) (0 -10 725 -10 0) (760 760 770 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 760 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 19 97 0 [149/149]
+s1 99823 0 10 52 0 [79/79] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1158/1152 1158/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 19 97 0 [68/68]
+s1 46137 0 10 52 1 [37/37] (503/512 510/512 2 1) (0/0 -7/0 0 1) (535/512 535/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 52 jit 52 1
+u0 19 97 0 [97]
+u1 10 52 0 [52] (714 725 725 -230 2) (0 -10 725 -10 0) (760 760 770 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 760 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 19 97 0 [149/149]
+s1 99823 0 10 52 0 [79/79] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1158/1152 1158/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 19 97 0 [68/68]
+s1 46137 0 10 52 1 [37/37] (503/512 510/512 2 1) (0/0 -7/0 0 1) (535/512 535/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 53 jit 53 1
+u0 19 97 0 [97]
+u1 10 52 0 [52] (714 725 725 -230 2) (0 -10 725 -10 0) (760 760 770 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 760 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 19 97 0 [149/149]
+s1 99823 0 10 52 0 [79/79] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1158/1152 1158/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 19 97 0 [68/68]
+s1 46137 0 10 52 1 [37/37] (503/512 510/512 2 1) (0/0 -7/0 0 1) (535/512 535/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 54 jit 54 1
+u0 19 97 0 [97]
+u1 10 52 0 [52] (714 725 725 -230 2) (0 -10 725 -10 0) (760 760 770 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 760 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 19 97 0 [149/149]
+s1 99823 0 10 52 0 [79/79] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1158/1152 1158/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 19 97 0 [68/68]
+s1 46137 0 10 52 1 [37/37] (503/512 510/512 2 1) (0/0 -7/0 0 1) (535/512 535/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 55 jit 55 1
+u0 19 97 0 [97]
+u1 10 52 0 [52] (714 725 725 -230 2) (0 -10 725 -10 0) (760 760 770 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 760 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 19 97 0 [149/149]
+s1 99823 0 10 52 0 [79/79] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1158/1152 1158/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 19 97 0 [68/68]
+s1 46137 0 10 52 1 [37/37] (503/512 510/512 2 1) (0/0 -7/0 0 1) (535/512 535/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 56 jit 56 1
+u0 19 97 0 [97]
+u1 10 52 0 [52] (714 725 725 -230 2) (0 -10 725 -10 0) (760 760 770 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 760 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 19 97 0 [149/149]
+s1 99823 0 10 52 0 [79/79] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1158/1152 1158/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 19 97 0 [68/68]
+s1 46137 0 10 52 1 [37/37] (503/512 510/512 2 1) (0/0 -7/0 0 1) (535/512 535/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 57 jit 57 1
+u0 19 97 0 [97]
+u1 10 52 0 [52] (714 725 725 -230 2) (0 -10 725 -10 0) (760 760 770 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 760 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 19 97 0 [149/149]
+s1 99823 0 10 52 0 [79/79] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1158/1152 1158/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 19 97 0 [68/68]
+s1 46137 0 10 52 1 [37/37] (503/512 510/512 2 1) (0/0 -7/0 0 1) (535/512 535/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 58 jit 58 1
+u0 19 97 0 [97]
+u1 10 52 0 [52] (714 725 725 -230 2) (0 -10 725 -10 0) (760 760 770 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 760 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 19 97 0 [149/149]
+s1 99823 0 10 52 0 [79/79] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1158/1152 1158/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 19 97 0 [68/68]
+s1 46137 0 10 52 1 [37/37] (503/512 510/512 2 1) (0/0 -7/0 0 1) (535/512 535/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 59 jit 59 1
+u0 19 97 0 [97]
+u1 10 52 0 [52] (714 725 725 -230 2) (0 -10 725 -10 0) (760 760 770 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 760 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 19 97 0 [149/149]
+s1 99823 0 10 52 0 [79/79] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1158/1152 1158/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 19 97 0 [68/68]
+s1 46137 0 10 52 1 [37/37] (503/512 510/512 2 1) (0/0 -7/0 0 1) (535/512 535/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 60 jit 60 1
+u0 19 97 0 [97]
+u1 10 52 0 [52] (714 725 725 -230 2) (0 -10 725 -10 0) (760 760 770 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 760 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 19 97 0 [149/149]
+s1 99823 0 10 52 0 [79/79] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1158/1152 1158/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 19 97 0 [68/68]
+s1 46137 0 10 52 1 [37/37] (503/512 510/512 2 1) (0/0 -7/0 0 1) (535/512 535/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 61 jit 61 1
+u0 19 97 0 [97]
+u1 10 52 0 [52] (714 725 725 -230 2) (0 -10 725 -10 0) (760 760 770 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 760 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 19 97 0 [149/149]
+s1 99823 0 10 52 0 [79/79] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1158/1152 1158/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 19 97 0 [68/68]
+s1 46137 0 10 52 1 [37/37] (503/512 510/512 2 1) (0/0 -7/0 0 1) (535/512 535/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 62 jit 62 1 unmeasured 24 24
+style 63 jit 63 1 unmeasured 24 24
+style 64 jit 64 1 unmeasured 24 24
+style 65 jit 65 1 unmeasured 24 24
+style 66 jit 66 1 unmeasured 24 24
+style 67 jit 67 1 unmeasured 24 24
+style 68 jit 68 1 unmeasured 24 24
+style 69 jit 69 1 unmeasured 24 24
+style 70 jit 70 1 unmeasured 24 24
+style 71 jit 71 1 unmeasured 24 24
+style 72 jit 72 1 unmeasured 24 24
+style 73 jit 73 1 unmeasured 24 24
+style 74 jit 74 1 unmeasured 24 24
+style 75 jit 75 1 unmeasured 24 24
+style 76 jit 76 1 unmeasured 24 24
+style 77 jit 77 1 unmeasured 24 24
+style 78 jit 78 1 unmeasured 24 24
+style 79 jit 79 1 unmeasured 24 24
+style 80 jit 80 1 unmeasured 24 24
+style 81 jit 81 1 unmeasured 24 24
+style 82 jit 82 1 unmeasured 24 24
+style 83 jit 83 1 unmeasured 24 24
+style 84 jit 84 1 unmeasured 24 24
+style 85 jit 85 1 unmeasured 24 24
+style 86 jit 86 1
+u0 19 97 0 [97]
+u1 10 52 0 [52]
+scale 68 100663 100663 0 0 41c00000 1000
+s0 100663 0 19 97 0 [0/0]
+s1 100663 0 10 52 0 [0/0]
+scale 68 46137 46137 0 0 41300000 1000
+s0 46137 0 19 97 0 [0/0]
+s1 46137 0 10 52 0 [0/0]
+style 87 jit 87 1
+u0 19 97 0 [97]
+u1 10 52 0 [52]
+scale 68 100663 100663 0 0 41c00000 1000
+s0 100663 0 19 97 0 [0/0]
+s1 100663 0 10 52 0 [0/0]
+scale 68 46137 46137 0 0 41300000 1000
+s0 46137 0 19 97 0 [0/0]
+s1 46137 0 10 52 0 [0/0]
+style 88 jit 88 1
+u0 19 97 0 [97]
+u1 10 52 0 [52]
+scale 68 100663 100663 0 0 41c00000 1000
+s0 100663 0 19 97 0 [0/0]
+s1 100663 0 10 52 0 [0/0]
+scale 68 46137 46137 0 0 41300000 1000
+s0 46137 0 19 97 0 [0/0]
+s1 46137 0 10 52 0 [0/0]
+style 89 jit 89 1
+u0 19 97 0 [97]
+u1 10 52 0 [52]
+scale 68 100663 100663 0 0 41c00000 1000
+s0 100663 0 19 97 0 [0/0]
+s1 100663 0 10 52 0 [0/0]
+scale 68 46137 46137 0 0 41300000 1000
+s0 46137 0 19 97 0 [0/0]
+s1 46137 0 10 52 0 [0/0]
+style 90 jit 90 1 unmeasured 24 24
+font tc default 1000 0
+style 0 jit 0 1 unmeasured 24 24
+style 1 jit 1 1 unmeasured 24 24
+style 2 jit 2 1 unmeasured 24 24
+style 3 jit 3 1 unmeasured 24 24
+style 4 jit 4 1 unmeasured 24 24
+style 5 jit 5 1 unmeasured 24 24
+style 6 jit 6 1 unmeasured 24 24
+style 7 jit 7 1 unmeasured 24 24
+style 8 jit 8 1 unmeasured 24 24
+style 9 jit 9 1 unmeasured 24 24
+style 10 jit 10 1 unmeasured 24 24
+style 11 jit 11 1 unmeasured 24 24
+style 12 jit 12 1 unmeasured 24 24
+style 13 jit 13 1 unmeasured 24 24
+style 14 jit 14 1 unmeasured 24 24
+style 15 jit 15 1 unmeasured 24 24
+style 16 jit 16 1 unmeasured 24 24
+style 17 jit 17 1 unmeasured 24 24
+style 18 jit 18 1 unmeasured 24 24
+style 19 jit 19 1 unmeasured 24 24
+style 20 jit 20 1 unmeasured 24 24
+style 21 jit 21 1 unmeasured 24 24
+style 22 jit 22 1 unmeasured 24 24
+style 23 jit 23 1 unmeasured 24 24
+style 24 jit 24 1 unmeasured 24 24
+style 25 jit 25 1 unmeasured 24 24
+style 26 jit 26 1 unmeasured 24 24
+style 27 jit 27 1 unmeasured 24 24
+style 28 jit 28 1 unmeasured 24 24
+style 29 jit 29 1 unmeasured 24 24
+style 30 jit 30 1 unmeasured 24 24
+style 31 jit 31 1 unmeasured 24 24
+style 32 jit 32 1 unmeasured 24 24
+style 33 jit 33 1 unmeasured 24 24
+style 34 jit 34 1 unmeasured 24 24
+style 35 jit 35 1 unmeasured 24 24
+style 36 jit 36 1 unmeasured 24 24
+style 37 jit 37 1 unmeasured 24 24
+style 38 jit 38 1 unmeasured 24 24
+style 39 jit 39 1 unmeasured 24 24
+style 40 jit 40 1 unmeasured 24 24
+style 41 jit 41 1 unmeasured 24 24
+style 42 jit 42 1 unmeasured 24 24
+style 43 jit 43 1 unmeasured 24 24
+style 44 jit 44 1 unmeasured 24 24
+style 45 jit 45 1 unmeasured 24 24
+style 46 jit 46 1 unmeasured 24 24
+style 47 jit 47 1 unmeasured 24 24
+style 48 jit 48 1 unmeasured 24 24
+style 49 jit 49 1 unmeasured 24 24
+style 50 jit 50 1 unmeasured 24 24
+style 51 jit 51 1 unmeasured 24 24
+style 52 jit 52 1 unmeasured 24 24
+style 53 jit 53 1 unmeasured 24 24
+style 54 jit 54 1 unmeasured 24 24
+style 55 jit 55 1 unmeasured 24 24
+style 56 jit 56 1 unmeasured 24 24
+style 57 jit 57 1 unmeasured 24 24
+style 58 jit 58 1 unmeasured 24 24
+style 59 jit 59 1 unmeasured 24 24
+style 60 jit 60 1 unmeasured 24 24
+style 61 jit 61 1 unmeasured 24 24
+style 62 jit 62 1 unmeasured 24 24
+style 63 jit 63 1 unmeasured 24 24
+style 64 jit 64 1 unmeasured 24 24
+style 65 jit 65 1 unmeasured 24 24
+style 66 jit 66 1 unmeasured 24 24
+style 67 jit 67 1 unmeasured 24 24
+style 68 jit 68 1 unmeasured 24 24
+style 69 jit 69 1 unmeasured 24 24
+style 70 jit 70 1 unmeasured 24 24
+style 71 jit 71 1 unmeasured 24 24
+style 72 jit 72 1 unmeasured 24 24
+style 73 jit 73 1 unmeasured 24 24
+style 74 jit 74 1 unmeasured 24 24
+style 75 jit 75 1 unmeasured 24 24
+style 76 jit 76 1 unmeasured 24 24
+style 77 jit 77 1 unmeasured 24 24
+style 78 jit 78 1 unmeasured 24 24
+style 79 jit 79 1 unmeasured 24 24
+style 80 jit 80 1 unmeasured 24 24
+style 81 jit 81 1 unmeasured 24 24
+style 82 jit 82 1 unmeasured 24 24
+style 83 jit 83 1 unmeasured 24 24
+style 84 jit 84 1 unmeasured 24 24
+style 85 jit 85 1 unmeasured 24 24
+style 86 jit 86 1 unmeasured 24 24
+style 87 jit 87 1 unmeasured 24 24
+style 88 jit 88 1 unmeasured 24 24
+style 89 jit 89 1 unmeasured 24 24
+style 90 jit 90 1
+u0 13 65 0 [65]
+u1 5 29 0 [29] (837 824 0 0 2) (-78 -66 0 0 0)
+scale 68 100663 100663 0 0 41c00000 1000
+s0 100663 0 13 65 0 [0/0]
+s1 100663 0 5 29 0 [0/0] (1286/1280 1266/1280 2 1) (-120/-128 -101/-128 0 1)
+scale 68 46137 46137 0 0 41300000 1000
+s0 46137 0 13 65 0 [0/0]
+s1 46137 0 5 29 0 [0/0] (589/576 580/576 2 1) (-55/-64 -46/-64 0 1)
+font shaping default 1000 0
+style 0 jit 0 1 unmeasured 24 24
+style 1 jit 1 1 unmeasured 24 24
+style 2 jit 2 1 unmeasured 24 24
+style 3 jit 3 1 unmeasured 24 24
+style 4 jit 4 1 unmeasured 24 24
+style 5 jit 5 1 unmeasured 24 24
+style 6 jit 6 1 unmeasured 24 24
+style 7 jit 7 1 unmeasured 24 24
+style 8 jit 8 1 unmeasured 24 24
+style 9 jit 9 1 unmeasured 24 24
+style 10 jit 10 1 unmeasured 24 24
+style 11 jit 11 1 unmeasured 24 24
+style 12 jit 12 1 unmeasured 24 24
+style 13 jit 13 1 unmeasured 24 24
+style 14 jit 14 1 unmeasured 24 24
+style 15 jit 15 1 unmeasured 24 24
+style 16 jit 16 1 unmeasured 24 24
+style 17 jit 17 1 unmeasured 24 24
+style 18 jit 18 1 unmeasured 24 24
+style 19 jit 19 1 unmeasured 24 24
+style 20 jit 20 1 unmeasured 24 24
+style 21 jit 21 1 unmeasured 24 24
+style 22 jit 22 1 unmeasured 24 24
+style 23 jit 23 1 unmeasured 24 24
+style 24 jit 24 1 unmeasured 24 24
+style 25 jit 25 1 unmeasured 24 24
+style 26 jit 26 1 unmeasured 24 24
+style 27 jit 27 1 unmeasured 24 24
+style 28 jit 28 1 unmeasured 24 24
+style 29 jit 29 1 unmeasured 24 24
+style 30 jit 30 1 unmeasured 24 24
+style 31 jit 31 1 unmeasured 24 24
+style 32 jit 32 1 unmeasured 24 24
+style 33 jit 33 1 unmeasured 24 24
+style 34 jit 34 1 unmeasured 24 24
+style 35 jit 35 1 unmeasured 24 24
+style 36 jit 36 1 unmeasured 24 24
+style 37 jit 37 1 unmeasured 24 24
+style 38 jit 38 1 unmeasured 24 24
+style 39 jit 39 1 unmeasured 24 24
+style 40 jit 40 1 unmeasured 24 24
+style 41 jit 41 1 unmeasured 24 24
+style 42 jit 42 1 unmeasured 24 24
+style 43 jit 43 1 unmeasured 24 24
+style 44 jit 44 1 unmeasured 24 24
+style 45 jit 45 1 unmeasured 24 24
+style 46 jit 46 1 unmeasured 24 24
+style 47 jit 47 1 unmeasured 24 24
+style 48 jit 48 1 unmeasured 24 24
+style 49 jit 49 1 unmeasured 24 24
+style 50 jit 50 1 unmeasured 24 24
+style 51 jit 51 1
+u0 4 24 0 []
+u1 4 24 0 [] (714 714 714 0 2) (0 0 714 0 0) (770 770 770 0 2) (536 536 536 0 18) (0 0 536 0 0)
+scale 4 100663 101764 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 101764 0 4 24 1 [] (1109/1088 1109/1088 2 1) (0/0 0/0 0 1) (1196/1216 1196/1216 2 1) (832/832 832/832 18 1) (0/0 0/0 0 1)
+scale 4 46137 46994 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46994 0 4 24 1 [] (512/512 512/512 2 1) (0/0 0/0 0 1) (552/576 552/576 2 1) (384/384 384/384 18 1) (0/0 0/0 0 1)
+style 52 jit 52 1
+u0 4 24 0 []
+u1 4 24 0 [] (571 571 571 0 2) (0 0 571 0 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (877/896 877/896 2 1) (0/0 0/0 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (402/384 402/384 2 1) (0/0 0/0 0 1)
+style 53 jit 53 1
+u0 4 24 0 []
+u1 4 24 0 [] (714 714 714 0 2) (0 0 714 0 0) (770 770 770 0 2) (536 536 536 0 18) (0 0 536 0 0)
+scale 4 100663 101764 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 101764 0 4 24 1 [] (1109/1088 1109/1088 2 1) (0/0 0/0 0 1) (1196/1216 1196/1216 2 1) (832/832 832/832 18 1) (0/0 0/0 0 1)
+scale 4 46137 46994 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46994 0 4 24 1 [] (512/512 512/512 2 1) (0/0 0/0 0 1) (552/576 552/576 2 1) (384/384 384/384 18 1) (0/0 0/0 0 1)
+style 54 jit 54 1
+u0 4 24 0 []
+u1 4 24 0 [] (714 714 714 0 2) (0 0 714 0 0) (770 770 770 0 2) (536 536 536 0 18) (0 0 536 0 0)
+scale 4 100663 101764 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 101764 0 4 24 1 [] (1109/1088 1109/1088 2 1) (0/0 0/0 0 1) (1196/1216 1196/1216 2 1) (832/832 832/832 18 1) (0/0 0/0 0 1)
+scale 4 46137 46994 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46994 0 4 24 1 [] (512/512 512/512 2 1) (0/0 0/0 0 1) (552/576 552/576 2 1) (384/384 384/384 18 1) (0/0 0/0 0 1)
+style 55 jit 55 1
+u0 4 24 0 []
+u1 4 24 0 [] (714 714 714 0 2) (0 0 714 0 0) (770 770 770 0 2) (536 536 536 0 18) (0 0 536 0 0)
+scale 4 100663 101764 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 101764 0 4 24 1 [] (1109/1088 1109/1088 2 1) (0/0 0/0 0 1) (1196/1216 1196/1216 2 1) (832/832 832/832 18 1) (0/0 0/0 0 1)
+scale 4 46137 46994 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46994 0 4 24 1 [] (512/512 512/512 2 1) (0/0 0/0 0 1) (552/576 552/576 2 1) (384/384 384/384 18 1) (0/0 0/0 0 1)
+style 56 jit 56 1
+u0 4 24 0 []
+u1 4 24 0 [] (714 714 714 0 2) (0 0 714 0 0) (770 770 770 0 2) (536 536 536 0 18) (0 0 536 0 0)
+scale 4 100663 101764 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 101764 0 4 24 1 [] (1109/1088 1109/1088 2 1) (0/0 0/0 0 1) (1196/1216 1196/1216 2 1) (832/832 832/832 18 1) (0/0 0/0 0 1)
+scale 4 46137 46994 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46994 0 4 24 1 [] (512/512 512/512 2 1) (0/0 0/0 0 1) (552/576 552/576 2 1) (384/384 384/384 18 1) (0/0 0/0 0 1)
+style 57 jit 57 1
+u0 4 24 0 []
+u1 4 24 0 [] (714 714 714 0 2) (0 0 714 0 0) (770 770 770 0 2) (536 536 536 0 18) (0 0 536 0 0)
+scale 4 100663 101764 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 101764 0 4 24 1 [] (1109/1088 1109/1088 2 1) (0/0 0/0 0 1) (1196/1216 1196/1216 2 1) (832/832 832/832 18 1) (0/0 0/0 0 1)
+scale 4 46137 46994 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46994 0 4 24 1 [] (512/512 512/512 2 1) (0/0 0/0 0 1) (552/576 552/576 2 1) (384/384 384/384 18 1) (0/0 0/0 0 1)
+style 58 jit 58 1
+u0 4 24 0 []
+u1 4 24 0 [] (714 714 714 0 2) (0 0 714 0 0) (770 770 770 0 2) (536 536 536 0 18) (0 0 536 0 0)
+scale 4 100663 101764 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 101764 0 4 24 1 [] (1109/1088 1109/1088 2 1) (0/0 0/0 0 1) (1196/1216 1196/1216 2 1) (832/832 832/832 18 1) (0/0 0/0 0 1)
+scale 4 46137 46994 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46994 0 4 24 1 [] (512/512 512/512 2 1) (0/0 0/0 0 1) (552/576 552/576 2 1) (384/384 384/384 18 1) (0/0 0/0 0 1)
+style 59 jit 59 1
+u0 4 24 0 []
+u1 4 24 0 [] (714 714 714 0 2) (0 0 714 0 0) (770 770 770 0 2) (536 536 536 0 18) (0 0 536 0 0)
+scale 4 100663 101764 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 101764 0 4 24 1 [] (1109/1088 1109/1088 2 1) (0/0 0/0 0 1) (1196/1216 1196/1216 2 1) (832/832 832/832 18 1) (0/0 0/0 0 1)
+scale 4 46137 46994 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46994 0 4 24 1 [] (512/512 512/512 2 1) (0/0 0/0 0 1) (552/576 552/576 2 1) (384/384 384/384 18 1) (0/0 0/0 0 1)
+style 60 jit 60 1
+u0 4 24 0 []
+u1 4 24 0 [] (714 714 714 0 2) (0 0 714 0 0) (770 770 770 0 2) (536 536 536 0 18) (0 0 536 0 0)
+scale 4 100663 101764 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 101764 0 4 24 1 [] (1109/1088 1109/1088 2 1) (0/0 0/0 0 1) (1196/1216 1196/1216 2 1) (832/832 832/832 18 1) (0/0 0/0 0 1)
+scale 4 46137 46994 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46994 0 4 24 1 [] (512/512 512/512 2 1) (0/0 0/0 0 1) (552/576 552/576 2 1) (384/384 384/384 18 1) (0/0 0/0 0 1)
+style 61 jit 61 1
+u0 4 24 0 []
+u1 4 24 0 [] (714 714 714 0 2) (0 0 714 0 0) (770 770 770 0 2) (536 536 536 0 18) (0 0 536 0 0)
+scale 4 100663 101764 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 101764 0 4 24 1 [] (1109/1088 1109/1088 2 1) (0/0 0/0 0 1) (1196/1216 1196/1216 2 1) (832/832 832/832 18 1) (0/0 0/0 0 1)
+scale 4 46137 46994 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46994 0 4 24 1 [] (512/512 512/512 2 1) (0/0 0/0 0 1) (552/576 552/576 2 1) (384/384 384/384 18 1) (0/0 0/0 0 1)
+style 62 jit 62 1 unmeasured 24 24
+style 63 jit 63 1 unmeasured 24 24
+style 64 jit 64 1 unmeasured 24 24
+style 65 jit 65 1 unmeasured 24 24
+style 66 jit 66 1 unmeasured 24 24
+style 67 jit 67 1 unmeasured 24 24
+style 68 jit 68 1 unmeasured 24 24
+style 69 jit 69 1 unmeasured 24 24
+style 70 jit 70 1 unmeasured 24 24
+style 71 jit 71 1 unmeasured 24 24
+style 72 jit 72 1 unmeasured 24 24
+style 73 jit 73 1 unmeasured 24 24
+style 74 jit 74 1 unmeasured 24 24
+style 75 jit 75 1 unmeasured 24 24
+style 76 jit 76 1 unmeasured 24 24
+style 77 jit 77 1 unmeasured 24 24
+style 78 jit 78 1 unmeasured 24 24
+style 79 jit 79 1 unmeasured 24 24
+style 80 jit 80 1 unmeasured 24 24
+style 81 jit 81 1 unmeasured 24 24
+style 82 jit 82 1 unmeasured 24 24
+style 83 jit 83 1 unmeasured 24 24
+style 84 jit 84 1 unmeasured 24 24
+style 85 jit 85 1 unmeasured 24 24
+style 86 jit 86 1 unmeasured 24 24
+style 87 jit 87 1 unmeasured 24 24
+style 88 jit 88 1 unmeasured 24 24
+style 89 jit 89 1 unmeasured 24 24
+style 90 jit 90 1 unmeasured 24 24
+font cantarell default 1000 0
+style 0 jit 0 1 unmeasured 24 24
+style 1 jit 1 1 unmeasured 24 24
+style 2 jit 2 1 unmeasured 24 24
+style 3 jit 3 1 unmeasured 24 24
+style 4 jit 4 1 unmeasured 24 24
+style 5 jit 5 1 unmeasured 24 24
+style 6 jit 6 1 unmeasured 24 24
+style 7 jit 7 1 unmeasured 24 24
+style 8 jit 8 1 unmeasured 24 24
+style 9 jit 9 1 unmeasured 24 24
+style 10 jit 10 1 unmeasured 24 24
+style 11 jit 11 1 unmeasured 24 24
+style 12 jit 12 1 unmeasured 24 24
+style 13 jit 13 1 unmeasured 24 24
+style 14 jit 14 1 unmeasured 24 24
+style 15 jit 15 1 unmeasured 24 24
+style 16 jit 16 1 unmeasured 24 24
+style 17 jit 17 1 unmeasured 24 24
+style 18 jit 18 1 unmeasured 24 24
+style 19 jit 19 1 unmeasured 24 24
+style 20 jit 20 1 unmeasured 24 24
+style 21 jit 21 1 unmeasured 24 24
+style 22 jit 22 1 unmeasured 24 24
+style 23 jit 23 1 unmeasured 24 24
+style 24 jit 24 1 unmeasured 24 24
+style 25 jit 25 1 unmeasured 24 24
+style 26 jit 26 1 unmeasured 24 24
+style 27 jit 27 1 unmeasured 24 24
+style 28 jit 28 1 unmeasured 24 24
+style 29 jit 29 1 unmeasured 24 24
+style 30 jit 30 1 unmeasured 24 24
+style 31 jit 31 1 unmeasured 24 24
+style 32 jit 32 1 unmeasured 24 24
+style 33 jit 33 1 unmeasured 24 24
+style 34 jit 34 1 unmeasured 24 24
+style 35 jit 35 1 unmeasured 24 24
+style 36 jit 36 1 unmeasured 24 24
+style 37 jit 37 1 unmeasured 24 24
+style 38 jit 38 1 unmeasured 24 24
+style 39 jit 39 1 unmeasured 24 24
+style 40 jit 40 1 unmeasured 24 24
+style 41 jit 41 1 unmeasured 24 24
+style 42 jit 42 1 unmeasured 24 24
+style 43 jit 43 1 unmeasured 24 24
+style 44 jit 44 1 unmeasured 24 24
+style 45 jit 45 1 unmeasured 24 24
+style 46 jit 46 1 unmeasured 24 24
+style 47 jit 47 1 unmeasured 24 24
+style 48 jit 48 1 unmeasured 24 24
+style 49 jit 49 1 unmeasured 24 24
+style 50 jit 50 1 unmeasured 24 24
+style 51 jit 51 1
+u0 4 24 0 []
+u1 4 24 0 [] (724 724 739 -179 2) (-227 -227 709 -227 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1112/1088 1112/1088 2 1) (-349/-320 -349/-320 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (510/512 510/512 2 1) (-160/-128 -160/-128 0 1)
+style 52 jit 52 1
+u0 4 24 0 []
+u1 4 24 0 [] (724 724 739 -179 2) (-227 -227 709 -227 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1112/1088 1112/1088 2 1) (-349/-320 -349/-320 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (510/512 510/512 2 1) (-160/-128 -160/-128 0 1)
+style 53 jit 53 1
+u0 4 24 0 []
+u1 4 24 0 [] (724 724 739 -179 2) (-227 -227 709 -227 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1112/1088 1112/1088 2 1) (-349/-320 -349/-320 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (510/512 510/512 2 1) (-160/-128 -160/-128 0 1)
+style 54 jit 54 1
+u0 4 24 0 []
+u1 4 24 0 [] (724 724 739 -179 2) (-227 -227 709 -227 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1112/1088 1112/1088 2 1) (-349/-320 -349/-320 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (510/512 510/512 2 1) (-160/-128 -160/-128 0 1)
+style 55 jit 55 1
+u0 4 24 0 []
+u1 4 24 0 [] (724 724 739 -179 2) (-227 -227 709 -227 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1112/1088 1112/1088 2 1) (-349/-320 -349/-320 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (510/512 510/512 2 1) (-160/-128 -160/-128 0 1)
+style 56 jit 56 1
+u0 4 24 0 []
+u1 4 24 0 [] (724 724 739 -179 2) (-227 -227 709 -227 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1112/1088 1112/1088 2 1) (-349/-320 -349/-320 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (510/512 510/512 2 1) (-160/-128 -160/-128 0 1)
+style 57 jit 57 1
+u0 4 24 0 []
+u1 4 24 0 [] (724 724 739 -179 2) (-227 -227 709 -227 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1112/1088 1112/1088 2 1) (-349/-320 -349/-320 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (510/512 510/512 2 1) (-160/-128 -160/-128 0 1)
+style 58 jit 58 1
+u0 4 24 0 []
+u1 4 24 0 [] (724 724 739 -179 2) (-227 -227 709 -227 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1112/1088 1112/1088 2 1) (-349/-320 -349/-320 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (510/512 510/512 2 1) (-160/-128 -160/-128 0 1)
+style 59 jit 59 1
+u0 4 24 0 []
+u1 4 24 0 [] (724 724 739 -179 2) (-227 -227 709 -227 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1112/1088 1112/1088 2 1) (-349/-320 -349/-320 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (510/512 510/512 2 1) (-160/-128 -160/-128 0 1)
+style 60 jit 60 1
+u0 4 24 0 []
+u1 4 24 0 [] (724 724 739 -179 2) (-227 -227 709 -227 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1112/1088 1112/1088 2 1) (-349/-320 -349/-320 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (510/512 510/512 2 1) (-160/-128 -160/-128 0 1)
+style 61 jit 61 1
+u0 4 24 0 []
+u1 4 24 0 [] (724 724 739 -179 2) (-227 -227 709 -227 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1112/1088 1112/1088 2 1) (-349/-320 -349/-320 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (510/512 510/512 2 1) (-160/-128 -160/-128 0 1)
+style 62 jit 62 1 unmeasured 24 24
+style 63 jit 63 1 unmeasured 24 24
+style 64 jit 64 1 unmeasured 24 24
+style 65 jit 65 1 unmeasured 24 24
+style 66 jit 66 1 unmeasured 24 24
+style 67 jit 67 1 unmeasured 24 24
+style 68 jit 68 1 unmeasured 24 24
+style 69 jit 69 1 unmeasured 24 24
+style 70 jit 70 1 unmeasured 24 24
+style 71 jit 71 1 unmeasured 24 24
+style 72 jit 72 1 unmeasured 24 24
+style 73 jit 73 1 unmeasured 24 24
+style 74 jit 74 1 unmeasured 24 24
+style 75 jit 75 1 unmeasured 24 24
+style 76 jit 76 1 unmeasured 24 24
+style 77 jit 77 1 unmeasured 24 24
+style 78 jit 78 1 unmeasured 24 24
+style 79 jit 79 1 unmeasured 24 24
+style 80 jit 80 1 unmeasured 24 24
+style 81 jit 81 1 unmeasured 24 24
+style 82 jit 82 1 unmeasured 24 24
+style 83 jit 83 1 unmeasured 24 24
+style 84 jit 84 1 unmeasured 24 24
+style 85 jit 85 1 unmeasured 24 24
+style 86 jit 86 1 unmeasured 24 24
+style 87 jit 87 1 unmeasured 24 24
+style 88 jit 88 1 unmeasured 24 24
+style 89 jit 89 1 unmeasured 24 24
+style 90 jit 90 1 unmeasured 24 24
+font cantarell wght=700 1000 0
+style 0 jit 0 1 unmeasured 24 24
+style 1 jit 1 1 unmeasured 24 24
+style 2 jit 2 1 unmeasured 24 24
+style 3 jit 3 1 unmeasured 24 24
+style 4 jit 4 1 unmeasured 24 24
+style 5 jit 5 1 unmeasured 24 24
+style 6 jit 6 1 unmeasured 24 24
+style 7 jit 7 1 unmeasured 24 24
+style 8 jit 8 1 unmeasured 24 24
+style 9 jit 9 1 unmeasured 24 24
+style 10 jit 10 1 unmeasured 24 24
+style 11 jit 11 1 unmeasured 24 24
+style 12 jit 12 1 unmeasured 24 24
+style 13 jit 13 1 unmeasured 24 24
+style 14 jit 14 1 unmeasured 24 24
+style 15 jit 15 1 unmeasured 24 24
+style 16 jit 16 1 unmeasured 24 24
+style 17 jit 17 1 unmeasured 24 24
+style 18 jit 18 1 unmeasured 24 24
+style 19 jit 19 1 unmeasured 24 24
+style 20 jit 20 1 unmeasured 24 24
+style 21 jit 21 1 unmeasured 24 24
+style 22 jit 22 1 unmeasured 24 24
+style 23 jit 23 1 unmeasured 24 24
+style 24 jit 24 1 unmeasured 24 24
+style 25 jit 25 1 unmeasured 24 24
+style 26 jit 26 1 unmeasured 24 24
+style 27 jit 27 1 unmeasured 24 24
+style 28 jit 28 1 unmeasured 24 24
+style 29 jit 29 1 unmeasured 24 24
+style 30 jit 30 1 unmeasured 24 24
+style 31 jit 31 1 unmeasured 24 24
+style 32 jit 32 1 unmeasured 24 24
+style 33 jit 33 1 unmeasured 24 24
+style 34 jit 34 1 unmeasured 24 24
+style 35 jit 35 1 unmeasured 24 24
+style 36 jit 36 1 unmeasured 24 24
+style 37 jit 37 1 unmeasured 24 24
+style 38 jit 38 1 unmeasured 24 24
+style 39 jit 39 1 unmeasured 24 24
+style 40 jit 40 1 unmeasured 24 24
+style 41 jit 41 1 unmeasured 24 24
+style 42 jit 42 1 unmeasured 24 24
+style 43 jit 43 1 unmeasured 24 24
+style 44 jit 44 1 unmeasured 24 24
+style 45 jit 45 1 unmeasured 24 24
+style 46 jit 46 1 unmeasured 24 24
+style 47 jit 47 1 unmeasured 24 24
+style 48 jit 48 1 unmeasured 24 24
+style 49 jit 49 1 unmeasured 24 24
+style 50 jit 50 1 unmeasured 24 24
+style 51 jit 51 1
+u0 4 24 0 []
+u1 4 24 0 [] (736 736 739 -159 2) (-230 -230 733 -230 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1130/1152 1130/1152 2 1) (-353/-384 -353/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (518/512 518/512 2 1) (-162/-192 -162/-192 0 1)
+style 52 jit 52 1
+u0 4 24 0 []
+u1 4 24 0 [] (736 736 739 -159 2) (-230 -230 733 -230 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1130/1152 1130/1152 2 1) (-353/-384 -353/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (518/512 518/512 2 1) (-162/-192 -162/-192 0 1)
+style 53 jit 53 1
+u0 4 24 0 []
+u1 4 24 0 [] (736 736 739 -159 2) (-230 -230 733 -230 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1130/1152 1130/1152 2 1) (-353/-384 -353/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (518/512 518/512 2 1) (-162/-192 -162/-192 0 1)
+style 54 jit 54 1
+u0 4 24 0 []
+u1 4 24 0 [] (736 736 739 -159 2) (-230 -230 733 -230 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1130/1152 1130/1152 2 1) (-353/-384 -353/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (518/512 518/512 2 1) (-162/-192 -162/-192 0 1)
+style 55 jit 55 1
+u0 4 24 0 []
+u1 4 24 0 [] (736 736 739 -159 2) (-230 -230 733 -230 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1130/1152 1130/1152 2 1) (-353/-384 -353/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (518/512 518/512 2 1) (-162/-192 -162/-192 0 1)
+style 56 jit 56 1
+u0 4 24 0 []
+u1 4 24 0 [] (736 736 739 -159 2) (-230 -230 733 -230 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1130/1152 1130/1152 2 1) (-353/-384 -353/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (518/512 518/512 2 1) (-162/-192 -162/-192 0 1)
+style 57 jit 57 1
+u0 4 24 0 []
+u1 4 24 0 [] (736 736 739 -159 2) (-230 -230 733 -230 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1130/1152 1130/1152 2 1) (-353/-384 -353/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (518/512 518/512 2 1) (-162/-192 -162/-192 0 1)
+style 58 jit 58 1
+u0 4 24 0 []
+u1 4 24 0 [] (736 736 739 -159 2) (-230 -230 733 -230 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1130/1152 1130/1152 2 1) (-353/-384 -353/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (518/512 518/512 2 1) (-162/-192 -162/-192 0 1)
+style 59 jit 59 1
+u0 4 24 0 []
+u1 4 24 0 [] (736 736 739 -159 2) (-230 -230 733 -230 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1130/1152 1130/1152 2 1) (-353/-384 -353/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (518/512 518/512 2 1) (-162/-192 -162/-192 0 1)
+style 60 jit 60 1
+u0 4 24 0 []
+u1 4 24 0 [] (736 736 739 -159 2) (-230 -230 733 -230 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1130/1152 1130/1152 2 1) (-353/-384 -353/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (518/512 518/512 2 1) (-162/-192 -162/-192 0 1)
+style 61 jit 61 1
+u0 4 24 0 []
+u1 4 24 0 [] (736 736 739 -159 2) (-230 -230 733 -230 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1130/1152 1130/1152 2 1) (-353/-384 -353/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (518/512 518/512 2 1) (-162/-192 -162/-192 0 1)
+style 62 jit 62 1 unmeasured 24 24
+style 63 jit 63 1 unmeasured 24 24
+style 64 jit 64 1 unmeasured 24 24
+style 65 jit 65 1 unmeasured 24 24
+style 66 jit 66 1 unmeasured 24 24
+style 67 jit 67 1 unmeasured 24 24
+style 68 jit 68 1 unmeasured 24 24
+style 69 jit 69 1 unmeasured 24 24
+style 70 jit 70 1 unmeasured 24 24
+style 71 jit 71 1 unmeasured 24 24
+style 72 jit 72 1 unmeasured 24 24
+style 73 jit 73 1 unmeasured 24 24
+style 74 jit 74 1 unmeasured 24 24
+style 75 jit 75 1 unmeasured 24 24
+style 76 jit 76 1 unmeasured 24 24
+style 77 jit 77 1 unmeasured 24 24
+style 78 jit 78 1 unmeasured 24 24
+style 79 jit 79 1 unmeasured 24 24
+style 80 jit 80 1 unmeasured 24 24
+style 81 jit 81 1 unmeasured 24 24
+style 82 jit 82 1 unmeasured 24 24
+style 83 jit 83 1 unmeasured 24 24
+style 84 jit 84 1 unmeasured 24 24
+style 85 jit 85 1 unmeasured 24 24
+style 86 jit 86 1 unmeasured 24 24
+style 87 jit 87 1 unmeasured 24 24
+style 88 jit 88 1 unmeasured 24 24
+style 89 jit 89 1 unmeasured 24 24
+style 90 jit 90 1 unmeasured 24 24
+font tinos default 2048 0
+style 0 jit 0 1 unmeasured 50 50
+style 1 jit 1 1 unmeasured 50 50
+style 2 jit 2 1 unmeasured 50 50
+style 3 jit 3 1 unmeasured 50 50
+style 4 jit 4 1 unmeasured 50 50
+style 5 jit 5 1 unmeasured 50 50
+style 6 jit 6 1 unmeasured 50 50
+style 7 jit 7 1 unmeasured 50 50
+style 8 jit 8 1 unmeasured 50 50
+style 9 jit 9 1 unmeasured 50 50
+style 10 jit 10 1 unmeasured 50 50
+style 11 jit 11 1 unmeasured 50 50
+style 12 jit 12 1 unmeasured 50 50
+style 13 jit 13 1 unmeasured 50 50
+style 14 jit 14 1 unmeasured 50 50
+style 15 jit 15 1 unmeasured 50 50
+style 16 jit 16 1 unmeasured 50 50
+style 17 jit 17 1 unmeasured 50 50
+style 18 jit 18 1 unmeasured 50 50
+style 19 jit 19 1 unmeasured 50 50
+style 20 jit 20 1 unmeasured 50 50
+style 21 jit 21 1 unmeasured 50 50
+style 22 jit 22 1 unmeasured 50 50
+style 23 jit 23 1 unmeasured 50 50
+style 24 jit 24 1 unmeasured 50 50
+style 25 jit 25 1 unmeasured 50 50
+style 26 jit 26 1 unmeasured 50 50
+style 27 jit 27 1 unmeasured 50 50
+style 28 jit 28 1 unmeasured 50 50
+style 29 jit 29 1 unmeasured 50 50
+style 30 jit 30 1 unmeasured 50 50
+style 31 jit 31 1 unmeasured 50 50
+style 32 jit 32 1 unmeasured 50 50
+style 33 jit 33 1 unmeasured 50 50
+style 34 jit 34 1 unmeasured 50 50
+style 35 jit 35 1 unmeasured 50 50
+style 36 jit 36 1 unmeasured 50 50
+style 37 jit 37 1 unmeasured 50 50
+style 38 jit 38 1 unmeasured 50 50
+style 39 jit 39 1 unmeasured 50 50
+style 40 jit 40 1 unmeasured 50 50
+style 41 jit 41 1 unmeasured 50 50
+style 42 jit 42 1 unmeasured 50 50
+style 43 jit 43 1 unmeasured 50 50
+style 44 jit 44 1 unmeasured 50 50
+style 45 jit 45 1 unmeasured 50 50
+style 46 jit 46 1 unmeasured 50 50
+style 47 jit 47 1 unmeasured 50 50
+style 48 jit 48 1 unmeasured 50 50
+style 49 jit 49 1 unmeasured 50 50
+style 50 jit 50 1 unmeasured 50 50
+style 51 jit 51 1
+u0 10 50 0 []
+u1 10 50 0 [] (1421 1421 1421 -20 2)
+scale 4 49152 49152 0 0 41c00000 2048
+s0 49152 0 10 50 1 []
+s1 49152 0 10 50 1 [] (1066/1088 1066/1088 2 1)
+scale 4 22528 22528 0 0 41300000 2048
+s0 22528 0 10 50 1 []
+s1 22528 0 10 50 1 [] (488/512 488/512 2 1)
+style 52 jit 52 1
+u0 10 50 0 []
+u1 10 50 0 [] (1421 1421 1421 -20 2)
+scale 4 49152 49152 0 0 41c00000 2048
+s0 49152 0 10 50 1 []
+s1 49152 0 10 50 1 [] (1066/1088 1066/1088 2 1)
+scale 4 22528 22528 0 0 41300000 2048
+s0 22528 0 10 50 1 []
+s1 22528 0 10 50 1 [] (488/512 488/512 2 1)
+style 53 jit 53 1
+u0 10 50 0 []
+u1 10 50 0 [] (1421 1421 1421 -20 2)
+scale 4 49152 49152 0 0 41c00000 2048
+s0 49152 0 10 50 1 []
+s1 49152 0 10 50 1 [] (1066/1088 1066/1088 2 1)
+scale 4 22528 22528 0 0 41300000 2048
+s0 22528 0 10 50 1 []
+s1 22528 0 10 50 1 [] (488/512 488/512 2 1)
+style 54 jit 54 1
+u0 10 50 0 []
+u1 10 50 0 [] (1421 1421 1421 -20 2)
+scale 4 49152 49152 0 0 41c00000 2048
+s0 49152 0 10 50 1 []
+s1 49152 0 10 50 1 [] (1066/1088 1066/1088 2 1)
+scale 4 22528 22528 0 0 41300000 2048
+s0 22528 0 10 50 1 []
+s1 22528 0 10 50 1 [] (488/512 488/512 2 1)
+style 55 jit 55 1
+u0 10 50 0 []
+u1 10 50 0 [] (1421 1421 1421 -20 2)
+scale 4 49152 49152 0 0 41c00000 2048
+s0 49152 0 10 50 1 []
+s1 49152 0 10 50 1 [] (1066/1088 1066/1088 2 1)
+scale 4 22528 22528 0 0 41300000 2048
+s0 22528 0 10 50 1 []
+s1 22528 0 10 50 1 [] (488/512 488/512 2 1)
+style 56 jit 56 1
+u0 10 50 0 []
+u1 10 50 0 [] (1421 1421 1421 -20 2)
+scale 4 49152 49152 0 0 41c00000 2048
+s0 49152 0 10 50 1 []
+s1 49152 0 10 50 1 [] (1066/1088 1066/1088 2 1)
+scale 4 22528 22528 0 0 41300000 2048
+s0 22528 0 10 50 1 []
+s1 22528 0 10 50 1 [] (488/512 488/512 2 1)
+style 57 jit 57 1
+u0 10 50 0 []
+u1 10 50 0 [] (1421 1421 1421 -20 2)
+scale 4 49152 49152 0 0 41c00000 2048
+s0 49152 0 10 50 1 []
+s1 49152 0 10 50 1 [] (1066/1088 1066/1088 2 1)
+scale 4 22528 22528 0 0 41300000 2048
+s0 22528 0 10 50 1 []
+s1 22528 0 10 50 1 [] (488/512 488/512 2 1)
+style 58 jit 58 1
+u0 10 50 0 []
+u1 10 50 0 [] (1421 1421 1421 -20 2)
+scale 4 49152 49152 0 0 41c00000 2048
+s0 49152 0 10 50 1 []
+s1 49152 0 10 50 1 [] (1066/1088 1066/1088 2 1)
+scale 4 22528 22528 0 0 41300000 2048
+s0 22528 0 10 50 1 []
+s1 22528 0 10 50 1 [] (488/512 488/512 2 1)
+style 59 jit 59 1
+u0 10 50 0 []
+u1 10 50 0 [] (1421 1421 1421 -20 2)
+scale 4 49152 49152 0 0 41c00000 2048
+s0 49152 0 10 50 1 []
+s1 49152 0 10 50 1 [] (1066/1088 1066/1088 2 1)
+scale 4 22528 22528 0 0 41300000 2048
+s0 22528 0 10 50 1 []
+s1 22528 0 10 50 1 [] (488/512 488/512 2 1)
+style 60 jit 60 1
+u0 10 50 0 []
+u1 10 50 0 [] (1421 1421 1421 -20 2)
+scale 4 49152 49152 0 0 41c00000 2048
+s0 49152 0 10 50 1 []
+s1 49152 0 10 50 1 [] (1066/1088 1066/1088 2 1)
+scale 4 22528 22528 0 0 41300000 2048
+s0 22528 0 10 50 1 []
+s1 22528 0 10 50 1 [] (488/512 488/512 2 1)
+style 61 jit 61 1
+u0 10 50 0 []
+u1 10 50 0 [] (1421 1421 1421 -20 2)
+scale 4 49152 49152 0 0 41c00000 2048
+s0 49152 0 10 50 1 []
+s1 49152 0 10 50 1 [] (1066/1088 1066/1088 2 1)
+scale 4 22528 22528 0 0 41300000 2048
+s0 22528 0 10 50 1 []
+s1 22528 0 10 50 1 [] (488/512 488/512 2 1)
+style 62 jit 62 1 unmeasured 50 50
+style 63 jit 63 1 unmeasured 50 50
+style 64 jit 64 1 unmeasured 50 50
+style 65 jit 65 1 unmeasured 50 50
+style 66 jit 66 1 unmeasured 50 50
+style 67 jit 67 1 unmeasured 50 50
+style 68 jit 68 1 unmeasured 50 50
+style 69 jit 69 1 unmeasured 50 50
+style 70 jit 70 1 unmeasured 50 50
+style 71 jit 71 1 unmeasured 50 50
+style 72 jit 72 1 unmeasured 50 50
+style 73 jit 73 1 unmeasured 50 50
+style 74 jit 74 1 unmeasured 50 50
+style 75 jit 75 1 unmeasured 50 50
+style 76 jit 76 1 unmeasured 50 50
+style 77 jit 77 1 unmeasured 50 50
+style 78 jit 78 1 unmeasured 50 50
+style 79 jit 79 1 unmeasured 50 50
+style 80 jit 80 1 unmeasured 50 50
+style 81 jit 81 1 unmeasured 50 50
+style 82 jit 82 1 unmeasured 50 50
+style 83 jit 83 1 unmeasured 50 50
+style 84 jit 84 1 unmeasured 50 50
+style 85 jit 85 1 unmeasured 50 50
+style 86 jit 86 1 unmeasured 50 50
+style 87 jit 87 1 unmeasured 50 50
+style 88 jit 88 1 unmeasured 50 50
+style 89 jit 89 1 unmeasured 50 50
+style 90 jit 90 1 unmeasured 50 50
+font vazirmatn default 2048 0
+style 0 jit 0 1 unmeasured 50 50
+style 1 jit 1 1 unmeasured 50 50
+style 2 jit 2 1 unmeasured 50 50
+style 3 jit 3 1 unmeasured 50 50
+style 4 jit 4 1 unmeasured 50 50
+style 5 jit 5 1 unmeasured 50 50
+style 6 jit 6 1 unmeasured 50 50
+style 7 jit 7 1 unmeasured 50 50
+style 8 jit 8 1 unmeasured 50 50
+style 9 jit 9 1 unmeasured 50 50
+style 10 jit 10 1 unmeasured 50 50
+style 11 jit 11 1 unmeasured 50 50
+style 12 jit 12 1 unmeasured 50 50
+style 13 jit 13 1 unmeasured 50 50
+style 14 jit 14 1 unmeasured 50 50
+style 15 jit 15 1 unmeasured 50 50
+style 16 jit 16 1 unmeasured 50 50
+style 17 jit 17 1 unmeasured 50 50
+style 18 jit 18 1 unmeasured 50 50
+style 19 jit 19 1 unmeasured 50 50
+style 20 jit 20 1 unmeasured 50 50
+style 21 jit 21 1 unmeasured 50 50
+style 22 jit 22 1 unmeasured 50 50
+style 23 jit 23 1 unmeasured 50 50
+style 24 jit 24 1 unmeasured 50 50
+style 25 jit 25 1 unmeasured 50 50
+style 26 jit 26 1 unmeasured 50 50
+style 27 jit 27 1 unmeasured 50 50
+style 28 jit 28 1 unmeasured 50 50
+style 29 jit 29 1 unmeasured 50 50
+style 30 jit 30 1 unmeasured 50 50
+style 31 jit 31 1 unmeasured 50 50
+style 32 jit 32 1 unmeasured 50 50
+style 33 jit 33 1 unmeasured 50 50
+style 34 jit 34 1 unmeasured 50 50
+style 35 jit 35 1 unmeasured 50 50
+style 36 jit 36 1 unmeasured 50 50
+style 37 jit 37 1 unmeasured 50 50
+style 38 jit 38 1 unmeasured 50 50
+style 39 jit 39 1 unmeasured 50 50
+style 40 jit 40 1 unmeasured 50 50
+style 41 jit 41 1 unmeasured 50 50
+style 42 jit 42 1 unmeasured 50 50
+style 43 jit 43 1 unmeasured 50 50
+style 44 jit 44 1 unmeasured 50 50
+style 45 jit 45 1 unmeasured 50 50
+style 46 jit 46 1 unmeasured 50 50
+style 47 jit 47 1 unmeasured 50 50
+style 48 jit 48 1 unmeasured 50 50
+style 49 jit 49 1 unmeasured 50 50
+style 50 jit 50 1 unmeasured 50 50
+style 51 jit 51 1 unmeasured 50 50
+style 52 jit 52 1 unmeasured 50 50
+style 53 jit 53 1 unmeasured 50 50
+style 54 jit 54 1 unmeasured 50 50
+style 55 jit 55 1 unmeasured 50 50
+style 56 jit 56 1 unmeasured 50 50
+style 57 jit 57 1 unmeasured 50 50
+style 58 jit 58 1 unmeasured 50 50
+style 59 jit 59 1 unmeasured 50 50
+style 60 jit 60 1 unmeasured 50 50
+style 61 jit 61 1 unmeasured 50 50
+style 62 jit 62 1 unmeasured 50 50
+style 63 jit 63 1 unmeasured 50 50
+style 64 jit 64 1 unmeasured 50 50
+style 65 jit 65 1 unmeasured 50 50
+style 66 jit 66 1 unmeasured 50 50
+style 67 jit 67 1 unmeasured 50 50
+style 68 jit 68 1 unmeasured 50 50
+style 69 jit 69 1 unmeasured 50 50
+style 70 jit 70 1 unmeasured 50 50
+style 71 jit 71 1 unmeasured 50 50
+style 72 jit 72 1 unmeasured 50 50
+style 73 jit 73 1 unmeasured 50 50
+style 74 jit 74 1 unmeasured 50 50
+style 75 jit 75 1 unmeasured 50 50
+style 76 jit 76 1 unmeasured 50 50
+style 77 jit 77 1 unmeasured 50 50
+style 78 jit 78 1 unmeasured 50 50
+style 79 jit 79 1 unmeasured 50 50
+style 80 jit 80 1 unmeasured 50 50
+style 81 jit 81 1 unmeasured 50 50
+style 82 jit 82 1 unmeasured 50 50
+style 83 jit 83 1 unmeasured 50 50
+style 84 jit 84 1 unmeasured 50 50
+style 85 jit 85 1 unmeasured 50 50
+style 86 jit 86 1 unmeasured 50 50
+style 87 jit 87 1 unmeasured 50 50
+style 88 jit 88 1 unmeasured 50 50
+style 89 jit 89 1 unmeasured 50 50
+style 90 jit 90 1 unmeasured 50 50
+font vazirmatn wght=700 2048 0
+style 0 jit 0 1 unmeasured 50 50
+style 1 jit 1 1 unmeasured 50 50
+style 2 jit 2 1 unmeasured 50 50
+style 3 jit 3 1 unmeasured 50 50
+style 4 jit 4 1 unmeasured 50 50
+style 5 jit 5 1 unmeasured 50 50
+style 6 jit 6 1 unmeasured 50 50
+style 7 jit 7 1 unmeasured 50 50
+style 8 jit 8 1 unmeasured 50 50
+style 9 jit 9 1 unmeasured 50 50
+style 10 jit 10 1 unmeasured 50 50
+style 11 jit 11 1 unmeasured 50 50
+style 12 jit 12 1 unmeasured 50 50
+style 13 jit 13 1 unmeasured 50 50
+style 14 jit 14 1 unmeasured 50 50
+style 15 jit 15 1 unmeasured 50 50
+style 16 jit 16 1 unmeasured 50 50
+style 17 jit 17 1 unmeasured 50 50
+style 18 jit 18 1 unmeasured 50 50
+style 19 jit 19 1 unmeasured 50 50
+style 20 jit 20 1 unmeasured 50 50
+style 21 jit 21 1 unmeasured 50 50
+style 22 jit 22 1 unmeasured 50 50
+style 23 jit 23 1 unmeasured 50 50
+style 24 jit 24 1 unmeasured 50 50
+style 25 jit 25 1 unmeasured 50 50
+style 26 jit 26 1 unmeasured 50 50
+style 27 jit 27 1 unmeasured 50 50
+style 28 jit 28 1 unmeasured 50 50
+style 29 jit 29 1 unmeasured 50 50
+style 30 jit 30 1 unmeasured 50 50
+style 31 jit 31 1 unmeasured 50 50
+style 32 jit 32 1 unmeasured 50 50
+style 33 jit 33 1 unmeasured 50 50
+style 34 jit 34 1 unmeasured 50 50
+style 35 jit 35 1 unmeasured 50 50
+style 36 jit 36 1 unmeasured 50 50
+style 37 jit 37 1 unmeasured 50 50
+style 38 jit 38 1 unmeasured 50 50
+style 39 jit 39 1 unmeasured 50 50
+style 40 jit 40 1 unmeasured 50 50
+style 41 jit 41 1 unmeasured 50 50
+style 42 jit 42 1 unmeasured 50 50
+style 43 jit 43 1 unmeasured 50 50
+style 44 jit 44 1 unmeasured 50 50
+style 45 jit 45 1 unmeasured 50 50
+style 46 jit 46 1 unmeasured 50 50
+style 47 jit 47 1 unmeasured 50 50
+style 48 jit 48 1 unmeasured 50 50
+style 49 jit 49 1 unmeasured 50 50
+style 50 jit 50 1 unmeasured 50 50
+style 51 jit 51 1 unmeasured 50 50
+style 52 jit 52 1 unmeasured 50 50
+style 53 jit 53 1 unmeasured 50 50
+style 54 jit 54 1 unmeasured 50 50
+style 55 jit 55 1 unmeasured 50 50
+style 56 jit 56 1 unmeasured 50 50
+style 57 jit 57 1 unmeasured 50 50
+style 58 jit 58 1 unmeasured 50 50
+style 59 jit 59 1 unmeasured 50 50
+style 60 jit 60 1 unmeasured 50 50
+style 61 jit 61 1 unmeasured 50 50
+style 62 jit 62 1 unmeasured 50 50
+style 63 jit 63 1 unmeasured 50 50
+style 64 jit 64 1 unmeasured 50 50
+style 65 jit 65 1 unmeasured 50 50
+style 66 jit 66 1 unmeasured 50 50
+style 67 jit 67 1 unmeasured 50 50
+style 68 jit 68 1 unmeasured 50 50
+style 69 jit 69 1 unmeasured 50 50
+style 70 jit 70 1 unmeasured 50 50
+style 71 jit 71 1 unmeasured 50 50
+style 72 jit 72 1 unmeasured 50 50
+style 73 jit 73 1 unmeasured 50 50
+style 74 jit 74 1 unmeasured 50 50
+style 75 jit 75 1 unmeasured 50 50
+style 76 jit 76 1 unmeasured 50 50
+style 77 jit 77 1 unmeasured 50 50
+style 78 jit 78 1 unmeasured 50 50
+style 79 jit 79 1 unmeasured 50 50
+style 80 jit 80 1 unmeasured 50 50
+style 81 jit 81 1 unmeasured 50 50
+style 82 jit 82 1 unmeasured 50 50
+style 83 jit 83 1 unmeasured 50 50
+style 84 jit 84 1 unmeasured 50 50
+style 85 jit 85 1 unmeasured 50 50
+style 86 jit 86 1 unmeasured 50 50
+style 87 jit 87 1 unmeasured 50 50
+style 88 jit 88 1 unmeasured 50 50
+style 89 jit 89 1 unmeasured 50 50
+style 90 jit 90 1 unmeasured 50 50
+font symbol default 1000 1
+style 0 jit 0 0 unmeasured 0 0
+style 1 jit 1 0 unmeasured 0 0
+style 2 jit 2 0 unmeasured 0 0
+style 3 jit 3 0 unmeasured 0 0
+style 4 jit 4 0 unmeasured 0 0
+style 5 jit 5 0 unmeasured 0 0
+style 6 jit 6 0 unmeasured 0 0
+style 7 jit 7 0 unmeasured 0 0
+style 8 jit 8 0 unmeasured 0 0
+style 9 jit 9 0 unmeasured 0 0
+style 10 jit 10 0 unmeasured 0 0
+style 11 jit 11 0 unmeasured 0 0
+style 12 jit 12 0 unmeasured 0 0
+style 13 jit 13 0 unmeasured 0 0
+style 14 jit 14 0 unmeasured 0 0
+style 15 jit 15 0 unmeasured 0 0
+style 16 jit 16 0 unmeasured 0 0
+style 17 jit 17 0 unmeasured 0 0
+style 18 jit 18 0 unmeasured 0 0
+style 19 jit 19 0 unmeasured 0 0
+style 20 jit 20 0 unmeasured 0 0
+style 21 jit 21 0 unmeasured 0 0
+style 22 jit 22 0 unmeasured 0 0
+style 23 jit 23 0 unmeasured 0 0
+style 24 jit 24 0 unmeasured 0 0
+style 25 jit 25 0 unmeasured 0 0
+style 26 jit 26 0 unmeasured 0 0
+style 27 jit 27 0 unmeasured 0 0
+style 28 jit 28 0 unmeasured 0 0
+style 29 jit 29 0 unmeasured 0 0
+style 30 jit 30 0 unmeasured 0 0
+style 31 jit 31 0 unmeasured 0 0
+style 32 jit 32 0 unmeasured 0 0
+style 33 jit 33 0 unmeasured 0 0
+style 34 jit 34 0 unmeasured 0 0
+style 35 jit 35 0 unmeasured 0 0
+style 36 jit 36 0 unmeasured 0 0
+style 37 jit 37 0 unmeasured 0 0
+style 38 jit 38 0 unmeasured 0 0
+style 39 jit 39 0 unmeasured 0 0
+style 40 jit 40 0 unmeasured 0 0
+style 41 jit 41 0 unmeasured 0 0
+style 42 jit 42 0 unmeasured 0 0
+style 43 jit 43 0 unmeasured 0 0
+style 44 jit 44 0 unmeasured 0 0
+style 45 jit 45 0 unmeasured 0 0
+style 46 jit 46 0 unmeasured 0 0
+style 47 jit 47 0 unmeasured 0 0
+style 48 jit 48 0 unmeasured 0 0
+style 49 jit 49 0 unmeasured 0 0
+style 50 jit 50 0 unmeasured 0 0
+style 51 jit 51 0 unmeasured 0 0
+style 52 jit 52 0 unmeasured 0 0
+style 53 jit 53 0 unmeasured 0 0
+style 54 jit 54 0 unmeasured 0 0
+style 55 jit 55 0 unmeasured 0 0
+style 56 jit 56 0 unmeasured 0 0
+style 57 jit 57 0 unmeasured 0 0
+style 58 jit 58 0 unmeasured 0 0
+style 59 jit 59 0 unmeasured 0 0
+style 60 jit 60 0 unmeasured 0 0
+style 61 jit 61 0 unmeasured 0 0
+style 62 jit 62 0 unmeasured 0 0
+style 63 jit 63 0 unmeasured 0 0
+style 64 jit 64 0 unmeasured 0 0
+style 65 jit 65 0 unmeasured 0 0
+style 66 jit 66 0 unmeasured 0 0
+style 67 jit 67 0 unmeasured 0 0
+style 68 jit 68 0 unmeasured 0 0
+style 69 jit 69 0 unmeasured 0 0
+style 70 jit 70 0 unmeasured 0 0
+style 71 jit 71 0 unmeasured 0 0
+style 72 jit 72 0 unmeasured 0 0
+style 73 jit 73 0 unmeasured 0 0
+style 74 jit 74 0 unmeasured 0 0
+style 75 jit 75 0 unmeasured 0 0
+style 76 jit 76 0 unmeasured 0 0
+style 77 jit 77 0 unmeasured 0 0
+style 78 jit 78 0 unmeasured 0 0
+style 79 jit 79 0 unmeasured 0 0
+style 80 jit 80 0 unmeasured 0 0
+style 81 jit 81 0 unmeasured 0 0
+style 82 jit 82 0 unmeasured 0 0
+style 83 jit 83 0 unmeasured 0 0
+style 84 jit 84 0 unmeasured 0 0
+style 85 jit 85 0 unmeasured 0 0
+style 86 jit 86 0 unmeasured 0 0
+style 87 jit 87 0 unmeasured 0 0
+style 88 jit 88 0 unmeasured 0 0
+style 89 jit 89 0 unmeasured 0 0
+style 90 jit 90 0 unmeasured 0 0
+font type1 default 1000 0
+style 0 jit 0 1 unmeasured 24 24
+style 1 jit 1 1 unmeasured 24 24
+style 2 jit 2 1 unmeasured 24 24
+style 3 jit 3 1 unmeasured 24 24
+style 4 jit 4 1 unmeasured 24 24
+style 5 jit 5 1 unmeasured 24 24
+style 6 jit 6 1 unmeasured 24 24
+style 7 jit 7 1 unmeasured 24 24
+style 8 jit 8 1 unmeasured 24 24
+style 9 jit 9 1 unmeasured 24 24
+style 10 jit 10 1 unmeasured 24 24
+style 11 jit 11 1 unmeasured 24 24
+style 12 jit 12 1 unmeasured 24 24
+style 13 jit 13 1 unmeasured 24 24
+style 14 jit 14 1 unmeasured 24 24
+style 15 jit 15 1 unmeasured 24 24
+style 16 jit 16 1 unmeasured 24 24
+style 17 jit 17 1 unmeasured 24 24
+style 18 jit 18 1 unmeasured 24 24
+style 19 jit 19 1 unmeasured 24 24
+style 20 jit 20 1 unmeasured 24 24
+style 21 jit 21 1 unmeasured 24 24
+style 22 jit 22 1 unmeasured 24 24
+style 23 jit 23 1 unmeasured 24 24
+style 24 jit 24 1 unmeasured 24 24
+style 25 jit 25 1 unmeasured 24 24
+style 26 jit 26 1 unmeasured 24 24
+style 27 jit 27 1 unmeasured 24 24
+style 28 jit 28 1 unmeasured 24 24
+style 29 jit 29 1 unmeasured 24 24
+style 30 jit 30 1 unmeasured 24 24
+style 31 jit 31 1 unmeasured 24 24
+style 32 jit 32 1 unmeasured 24 24
+style 33 jit 33 1 unmeasured 24 24
+style 34 jit 34 1 unmeasured 24 24
+style 35 jit 35 1 unmeasured 24 24
+style 36 jit 36 1 unmeasured 24 24
+style 37 jit 37 1 unmeasured 24 24
+style 38 jit 38 1 unmeasured 24 24
+style 39 jit 39 1 unmeasured 24 24
+style 40 jit 40 1 unmeasured 24 24
+style 41 jit 41 1 unmeasured 24 24
+style 42 jit 42 1 unmeasured 24 24
+style 43 jit 43 1 unmeasured 24 24
+style 44 jit 44 1 unmeasured 24 24
+style 45 jit 45 1 unmeasured 24 24
+style 46 jit 46 1 unmeasured 24 24
+style 47 jit 47 1 unmeasured 24 24
+style 48 jit 48 1 unmeasured 24 24
+style 49 jit 49 1 unmeasured 24 24
+style 50 jit 50 1 unmeasured 24 24
+style 51 jit 51 1 unmeasured 24 24
+style 52 jit 52 1 unmeasured 24 24
+style 53 jit 53 1 unmeasured 24 24
+style 54 jit 54 1 unmeasured 24 24
+style 55 jit 55 1 unmeasured 24 24
+style 56 jit 56 1 unmeasured 24 24
+style 57 jit 57 1 unmeasured 24 24
+style 58 jit 58 1 unmeasured 24 24
+style 59 jit 59 1 unmeasured 24 24
+style 60 jit 60 1 unmeasured 24 24
+style 61 jit 61 1 unmeasured 24 24
+style 62 jit 62 1 unmeasured 24 24
+style 63 jit 63 1 unmeasured 24 24
+style 64 jit 64 1 unmeasured 24 24
+style 65 jit 65 1 unmeasured 24 24
+style 66 jit 66 1 unmeasured 24 24
+style 67 jit 67 1 unmeasured 24 24
+style 68 jit 68 1 unmeasured 24 24
+style 69 jit 69 1 unmeasured 24 24
+style 70 jit 70 1 unmeasured 24 24
+style 71 jit 71 1 unmeasured 24 24
+style 72 jit 72 1 unmeasured 24 24
+style 73 jit 73 1 unmeasured 24 24
+style 74 jit 74 1 unmeasured 24 24
+style 75 jit 75 1 unmeasured 24 24
+style 76 jit 76 1 unmeasured 24 24
+style 77 jit 77 1 unmeasured 24 24
+style 78 jit 78 1 unmeasured 24 24
+style 79 jit 79 1 unmeasured 24 24
+style 80 jit 80 1 unmeasured 24 24
+style 81 jit 81 1 unmeasured 24 24
+style 82 jit 82 1 unmeasured 24 24
+style 83 jit 83 1 unmeasured 24 24
+style 84 jit 84 1 unmeasured 24 24
+style 85 jit 85 1 unmeasured 24 24
+style 86 jit 86 1 unmeasured 24 24
+style 87 jit 87 1 unmeasured 24 24
+style 88 jit 88 1 unmeasured 24 24
+style 89 jit 89 1 unmeasured 24 24
+style 90 jit 90 1 unmeasured 24 24
+font cjk-100 default 1000 0
+style 0 jit 0 1 unmeasured 24 24
+style 1 jit 1 1 unmeasured 24 24
+style 2 jit 2 1 unmeasured 24 24
+style 3 jit 3 1 unmeasured 24 24
+style 4 jit 4 1 unmeasured 24 24
+style 5 jit 5 1 unmeasured 24 24
+style 6 jit 6 1 unmeasured 24 24
+style 7 jit 7 1 unmeasured 24 24
+style 8 jit 8 1 unmeasured 24 24
+style 9 jit 9 1 unmeasured 24 24
+style 10 jit 10 1 unmeasured 24 24
+style 11 jit 11 1 unmeasured 24 24
+style 12 jit 12 1 unmeasured 24 24
+style 13 jit 13 1 unmeasured 24 24
+style 14 jit 14 1 unmeasured 24 24
+style 15 jit 15 1 unmeasured 24 24
+style 16 jit 16 1 unmeasured 24 24
+style 17 jit 17 1 unmeasured 24 24
+style 18 jit 18 1 unmeasured 24 24
+style 19 jit 19 1 unmeasured 24 24
+style 20 jit 20 1 unmeasured 24 24
+style 21 jit 21 1 unmeasured 24 24
+style 22 jit 22 1 unmeasured 24 24
+style 23 jit 23 1 unmeasured 24 24
+style 24 jit 24 1 unmeasured 24 24
+style 25 jit 25 1 unmeasured 24 24
+style 26 jit 26 1 unmeasured 24 24
+style 27 jit 27 1 unmeasured 24 24
+style 28 jit 28 1 unmeasured 24 24
+style 29 jit 29 1 unmeasured 24 24
+style 30 jit 30 1 unmeasured 24 24
+style 31 jit 31 1 unmeasured 24 24
+style 32 jit 32 1 unmeasured 24 24
+style 33 jit 33 1 unmeasured 24 24
+style 34 jit 34 1 unmeasured 24 24
+style 35 jit 35 1 unmeasured 24 24
+style 36 jit 36 1 unmeasured 24 24
+style 37 jit 37 1 unmeasured 24 24
+style 38 jit 38 1 unmeasured 24 24
+style 39 jit 39 1 unmeasured 24 24
+style 40 jit 40 1 unmeasured 24 24
+style 41 jit 41 1 unmeasured 24 24
+style 42 jit 42 1 unmeasured 24 24
+style 43 jit 43 1 unmeasured 24 24
+style 44 jit 44 1 unmeasured 24 24
+style 45 jit 45 1 unmeasured 24 24
+style 46 jit 46 1 unmeasured 24 24
+style 47 jit 47 1 unmeasured 24 24
+style 48 jit 48 1 unmeasured 24 24
+style 49 jit 49 1 unmeasured 24 24
+style 50 jit 50 1 unmeasured 24 24
+style 51 jit 51 1 unmeasured 24 24
+style 52 jit 52 1 unmeasured 24 24
+style 53 jit 53 1 unmeasured 24 24
+style 54 jit 54 1 unmeasured 24 24
+style 55 jit 55 1 unmeasured 24 24
+style 56 jit 56 1 unmeasured 24 24
+style 57 jit 57 1 unmeasured 24 24
+style 58 jit 58 1 unmeasured 24 24
+style 59 jit 59 1 unmeasured 24 24
+style 60 jit 60 1 unmeasured 24 24
+style 61 jit 61 1 unmeasured 24 24
+style 62 jit 62 1 unmeasured 24 24
+style 63 jit 63 1 unmeasured 24 24
+style 64 jit 64 1 unmeasured 24 24
+style 65 jit 65 1 unmeasured 24 24
+style 66 jit 66 1 unmeasured 24 24
+style 67 jit 67 1 unmeasured 24 24
+style 68 jit 68 1 unmeasured 24 24
+style 69 jit 69 1 unmeasured 24 24
+style 70 jit 70 1 unmeasured 24 24
+style 71 jit 71 1 unmeasured 24 24
+style 72 jit 72 1 unmeasured 24 24
+style 73 jit 73 1 unmeasured 24 24
+style 74 jit 74 1 unmeasured 24 24
+style 75 jit 75 1 unmeasured 24 24
+style 76 jit 76 1 unmeasured 24 24
+style 77 jit 77 1 unmeasured 24 24
+style 78 jit 78 1 unmeasured 24 24
+style 79 jit 79 1 unmeasured 24 24
+style 80 jit 80 1 unmeasured 24 24
+style 81 jit 81 1 unmeasured 24 24
+style 82 jit 82 1 unmeasured 24 24
+style 83 jit 83 1 unmeasured 24 24
+style 84 jit 84 1 unmeasured 24 24
+style 85 jit 85 1 unmeasured 24 24
+style 86 jit 86 1 unmeasured 24 24
+style 87 jit 87 1 unmeasured 24 24
+style 88 jit 88 1 unmeasured 24 24
+style 89 jit 89 1 unmeasured 24 24
+style 90 jit 90 1 unmeasured 24 24
+font cjk-400 default 1000 0
+style 0 jit 0 1 unmeasured 24 24
+style 1 jit 1 1 unmeasured 24 24
+style 2 jit 2 1 unmeasured 24 24
+style 3 jit 3 1 unmeasured 24 24
+style 4 jit 4 1 unmeasured 24 24
+style 5 jit 5 1 unmeasured 24 24
+style 6 jit 6 1 unmeasured 24 24
+style 7 jit 7 1 unmeasured 24 24
+style 8 jit 8 1 unmeasured 24 24
+style 9 jit 9 1 unmeasured 24 24
+style 10 jit 10 1 unmeasured 24 24
+style 11 jit 11 1 unmeasured 24 24
+style 12 jit 12 1 unmeasured 24 24
+style 13 jit 13 1 unmeasured 24 24
+style 14 jit 14 1 unmeasured 24 24
+style 15 jit 15 1 unmeasured 24 24
+style 16 jit 16 1 unmeasured 24 24
+style 17 jit 17 1 unmeasured 24 24
+style 18 jit 18 1 unmeasured 24 24
+style 19 jit 19 1 unmeasured 24 24
+style 20 jit 20 1 unmeasured 24 24
+style 21 jit 21 1 unmeasured 24 24
+style 22 jit 22 1 unmeasured 24 24
+style 23 jit 23 1 unmeasured 24 24
+style 24 jit 24 1 unmeasured 24 24
+style 25 jit 25 1 unmeasured 24 24
+style 26 jit 26 1 unmeasured 24 24
+style 27 jit 27 1 unmeasured 24 24
+style 28 jit 28 1 unmeasured 24 24
+style 29 jit 29 1 unmeasured 24 24
+style 30 jit 30 1 unmeasured 24 24
+style 31 jit 31 1 unmeasured 24 24
+style 32 jit 32 1 unmeasured 24 24
+style 33 jit 33 1 unmeasured 24 24
+style 34 jit 34 1 unmeasured 24 24
+style 35 jit 35 1 unmeasured 24 24
+style 36 jit 36 1 unmeasured 24 24
+style 37 jit 37 1 unmeasured 24 24
+style 38 jit 38 1 unmeasured 24 24
+style 39 jit 39 1 unmeasured 24 24
+style 40 jit 40 1 unmeasured 24 24
+style 41 jit 41 1 unmeasured 24 24
+style 42 jit 42 1 unmeasured 24 24
+style 43 jit 43 1 unmeasured 24 24
+style 44 jit 44 1 unmeasured 24 24
+style 45 jit 45 1 unmeasured 24 24
+style 46 jit 46 1 unmeasured 24 24
+style 47 jit 47 1 unmeasured 24 24
+style 48 jit 48 1 unmeasured 24 24
+style 49 jit 49 1 unmeasured 24 24
+style 50 jit 50 1 unmeasured 24 24
+style 51 jit 51 1 unmeasured 24 24
+style 52 jit 52 1 unmeasured 24 24
+style 53 jit 53 1 unmeasured 24 24
+style 54 jit 54 1 unmeasured 24 24
+style 55 jit 55 1 unmeasured 24 24
+style 56 jit 56 1 unmeasured 24 24
+style 57 jit 57 1 unmeasured 24 24
+style 58 jit 58 1 unmeasured 24 24
+style 59 jit 59 1 unmeasured 24 24
+style 60 jit 60 1 unmeasured 24 24
+style 61 jit 61 1 unmeasured 24 24
+style 62 jit 62 1 unmeasured 24 24
+style 63 jit 63 1 unmeasured 24 24
+style 64 jit 64 1 unmeasured 24 24
+style 65 jit 65 1 unmeasured 24 24
+style 66 jit 66 1 unmeasured 24 24
+style 67 jit 67 1 unmeasured 24 24
+style 68 jit 68 1 unmeasured 24 24
+style 69 jit 69 1 unmeasured 24 24
+style 70 jit 70 1 unmeasured 24 24
+style 71 jit 71 1 unmeasured 24 24
+style 72 jit 72 1 unmeasured 24 24
+style 73 jit 73 1 unmeasured 24 24
+style 74 jit 74 1 unmeasured 24 24
+style 75 jit 75 1 unmeasured 24 24
+style 76 jit 76 1 unmeasured 24 24
+style 77 jit 77 1 unmeasured 24 24
+style 78 jit 78 1 unmeasured 24 24
+style 79 jit 79 1 unmeasured 24 24
+style 80 jit 80 1 unmeasured 24 24
+style 81 jit 81 1 unmeasured 24 24
+style 82 jit 82 1 unmeasured 24 24
+style 83 jit 83 1 unmeasured 24 24
+style 84 jit 84 1 unmeasured 24 24
+style 85 jit 85 1 unmeasured 24 24
+style 86 jit 86 1 unmeasured 24 24
+style 87 jit 87 1 unmeasured 24 24
+style 88 jit 88 1 unmeasured 24 24
+style 89 jit 89 1 unmeasured 24 24
+style 90 jit 90 1 unmeasured 24 24
+font cjk-vf default 1000 0
+style 0 jit 0 1 unmeasured 24 24
+style 1 jit 1 1 unmeasured 24 24
+style 2 jit 2 1 unmeasured 24 24
+style 3 jit 3 1 unmeasured 24 24
+style 4 jit 4 1 unmeasured 24 24
+style 5 jit 5 1 unmeasured 24 24
+style 6 jit 6 1 unmeasured 24 24
+style 7 jit 7 1 unmeasured 24 24
+style 8 jit 8 1 unmeasured 24 24
+style 9 jit 9 1 unmeasured 24 24
+style 10 jit 10 1 unmeasured 24 24
+style 11 jit 11 1 unmeasured 24 24
+style 12 jit 12 1 unmeasured 24 24
+style 13 jit 13 1 unmeasured 24 24
+style 14 jit 14 1 unmeasured 24 24
+style 15 jit 15 1 unmeasured 24 24
+style 16 jit 16 1 unmeasured 24 24
+style 17 jit 17 1 unmeasured 24 24
+style 18 jit 18 1 unmeasured 24 24
+style 19 jit 19 1 unmeasured 24 24
+style 20 jit 20 1 unmeasured 24 24
+style 21 jit 21 1 unmeasured 24 24
+style 22 jit 22 1 unmeasured 24 24
+style 23 jit 23 1 unmeasured 24 24
+style 24 jit 24 1 unmeasured 24 24
+style 25 jit 25 1 unmeasured 24 24
+style 26 jit 26 1 unmeasured 24 24
+style 27 jit 27 1 unmeasured 24 24
+style 28 jit 28 1 unmeasured 24 24
+style 29 jit 29 1 unmeasured 24 24
+style 30 jit 30 1 unmeasured 24 24
+style 31 jit 31 1 unmeasured 24 24
+style 32 jit 32 1 unmeasured 24 24
+style 33 jit 33 1 unmeasured 24 24
+style 34 jit 34 1 unmeasured 24 24
+style 35 jit 35 1 unmeasured 24 24
+style 36 jit 36 1 unmeasured 24 24
+style 37 jit 37 1 unmeasured 24 24
+style 38 jit 38 1 unmeasured 24 24
+style 39 jit 39 1 unmeasured 24 24
+style 40 jit 40 1 unmeasured 24 24
+style 41 jit 41 1 unmeasured 24 24
+style 42 jit 42 1 unmeasured 24 24
+style 43 jit 43 1 unmeasured 24 24
+style 44 jit 44 1 unmeasured 24 24
+style 45 jit 45 1 unmeasured 24 24
+style 46 jit 46 1 unmeasured 24 24
+style 47 jit 47 1 unmeasured 24 24
+style 48 jit 48 1 unmeasured 24 24
+style 49 jit 49 1 unmeasured 24 24
+style 50 jit 50 1 unmeasured 24 24
+style 51 jit 51 1 unmeasured 24 24
+style 52 jit 52 1 unmeasured 24 24
+style 53 jit 53 1 unmeasured 24 24
+style 54 jit 54 1 unmeasured 24 24
+style 55 jit 55 1 unmeasured 24 24
+style 56 jit 56 1 unmeasured 24 24
+style 57 jit 57 1 unmeasured 24 24
+style 58 jit 58 1 unmeasured 24 24
+style 59 jit 59 1 unmeasured 24 24
+style 60 jit 60 1 unmeasured 24 24
+style 61 jit 61 1 unmeasured 24 24
+style 62 jit 62 1 unmeasured 24 24
+style 63 jit 63 1 unmeasured 24 24
+style 64 jit 64 1 unmeasured 24 24
+style 65 jit 65 1 unmeasured 24 24
+style 66 jit 66 1 unmeasured 24 24
+style 67 jit 67 1 unmeasured 24 24
+style 68 jit 68 1 unmeasured 24 24
+style 69 jit 69 1 unmeasured 24 24
+style 70 jit 70 1 unmeasured 24 24
+style 71 jit 71 1 unmeasured 24 24
+style 72 jit 72 1 unmeasured 24 24
+style 73 jit 73 1 unmeasured 24 24
+style 74 jit 74 1 unmeasured 24 24
+style 75 jit 75 1 unmeasured 24 24
+style 76 jit 76 1 unmeasured 24 24
+style 77 jit 77 1 unmeasured 24 24
+style 78 jit 78 1 unmeasured 24 24
+style 79 jit 79 1 unmeasured 24 24
+style 80 jit 80 1 unmeasured 24 24
+style 81 jit 81 1 unmeasured 24 24
+style 82 jit 82 1 unmeasured 24 24
+style 83 jit 83 1 unmeasured 24 24
+style 84 jit 84 1 unmeasured 24 24
+style 85 jit 85 1 unmeasured 24 24
+style 86 jit 86 1 unmeasured 24 24
+style 87 jit 87 1 unmeasured 24 24
+style 88 jit 88 1 unmeasured 24 24
+style 89 jit 89 1 unmeasured 24 24
+style 90 jit 90 1 unmeasured 24 24
+font cjk-vf wght=700 1000 0
+style 0 jit 0 1 unmeasured 24 24
+style 1 jit 1 1 unmeasured 24 24
+style 2 jit 2 1 unmeasured 24 24
+style 3 jit 3 1 unmeasured 24 24
+style 4 jit 4 1 unmeasured 24 24
+style 5 jit 5 1 unmeasured 24 24
+style 6 jit 6 1 unmeasured 24 24
+style 7 jit 7 1 unmeasured 24 24
+style 8 jit 8 1 unmeasured 24 24
+style 9 jit 9 1 unmeasured 24 24
+style 10 jit 10 1 unmeasured 24 24
+style 11 jit 11 1 unmeasured 24 24
+style 12 jit 12 1 unmeasured 24 24
+style 13 jit 13 1 unmeasured 24 24
+style 14 jit 14 1 unmeasured 24 24
+style 15 jit 15 1 unmeasured 24 24
+style 16 jit 16 1 unmeasured 24 24
+style 17 jit 17 1 unmeasured 24 24
+style 18 jit 18 1 unmeasured 24 24
+style 19 jit 19 1 unmeasured 24 24
+style 20 jit 20 1 unmeasured 24 24
+style 21 jit 21 1 unmeasured 24 24
+style 22 jit 22 1 unmeasured 24 24
+style 23 jit 23 1 unmeasured 24 24
+style 24 jit 24 1 unmeasured 24 24
+style 25 jit 25 1 unmeasured 24 24
+style 26 jit 26 1 unmeasured 24 24
+style 27 jit 27 1 unmeasured 24 24
+style 28 jit 28 1 unmeasured 24 24
+style 29 jit 29 1 unmeasured 24 24
+style 30 jit 30 1 unmeasured 24 24
+style 31 jit 31 1 unmeasured 24 24
+style 32 jit 32 1 unmeasured 24 24
+style 33 jit 33 1 unmeasured 24 24
+style 34 jit 34 1 unmeasured 24 24
+style 35 jit 35 1 unmeasured 24 24
+style 36 jit 36 1 unmeasured 24 24
+style 37 jit 37 1 unmeasured 24 24
+style 38 jit 38 1 unmeasured 24 24
+style 39 jit 39 1 unmeasured 24 24
+style 40 jit 40 1 unmeasured 24 24
+style 41 jit 41 1 unmeasured 24 24
+style 42 jit 42 1 unmeasured 24 24
+style 43 jit 43 1 unmeasured 24 24
+style 44 jit 44 1 unmeasured 24 24
+style 45 jit 45 1 unmeasured 24 24
+style 46 jit 46 1 unmeasured 24 24
+style 47 jit 47 1 unmeasured 24 24
+style 48 jit 48 1 unmeasured 24 24
+style 49 jit 49 1 unmeasured 24 24
+style 50 jit 50 1 unmeasured 24 24
+style 51 jit 51 1 unmeasured 24 24
+style 52 jit 52 1 unmeasured 24 24
+style 53 jit 53 1 unmeasured 24 24
+style 54 jit 54 1 unmeasured 24 24
+style 55 jit 55 1 unmeasured 24 24
+style 56 jit 56 1 unmeasured 24 24
+style 57 jit 57 1 unmeasured 24 24
+style 58 jit 58 1 unmeasured 24 24
+style 59 jit 59 1 unmeasured 24 24
+style 60 jit 60 1 unmeasured 24 24
+style 61 jit 61 1 unmeasured 24 24
+style 62 jit 62 1 unmeasured 24 24
+style 63 jit 63 1 unmeasured 24 24
+style 64 jit 64 1 unmeasured 24 24
+style 65 jit 65 1 unmeasured 24 24
+style 66 jit 66 1 unmeasured 24 24
+style 67 jit 67 1 unmeasured 24 24
+style 68 jit 68 1 unmeasured 24 24
+style 69 jit 69 1 unmeasured 24 24
+style 70 jit 70 1 unmeasured 24 24
+style 71 jit 71 1 unmeasured 24 24
+style 72 jit 72 1 unmeasured 24 24
+style 73 jit 73 1 unmeasured 24 24
+style 74 jit 74 1 unmeasured 24 24
+style 75 jit 75 1 unmeasured 24 24
+style 76 jit 76 1 unmeasured 24 24
+style 77 jit 77 1 unmeasured 24 24
+style 78 jit 78 1 unmeasured 24 24
+style 79 jit 79 1 unmeasured 24 24
+style 80 jit 80 1 unmeasured 24 24
+style 81 jit 81 1 unmeasured 24 24
+style 82 jit 82 1 unmeasured 24 24
+style 83 jit 83 1 unmeasured 24 24
+style 84 jit 84 1 unmeasured 24 24
+style 85 jit 85 1 unmeasured 24 24
+style 86 jit 86 1 unmeasured 24 24
+style 87 jit 87 1 unmeasured 24 24
+style 88 jit 88 1 unmeasured 24 24
+style 89 jit 89 1 unmeasured 24 24
+style 90 jit 90 1 unmeasured 24 24
+font fraction default 1000 0
+style 0 jit 0 1 unmeasured 24 24
+style 1 jit 1 1 unmeasured 24 24
+style 2 jit 2 1 unmeasured 24 24
+style 3 jit 3 1 unmeasured 24 24
+style 4 jit 4 1 unmeasured 24 24
+style 5 jit 5 1 unmeasured 24 24
+style 6 jit 6 1 unmeasured 24 24
+style 7 jit 7 1 unmeasured 24 24
+style 8 jit 8 1 unmeasured 24 24
+style 9 jit 9 1 unmeasured 24 24
+style 10 jit 10 1 unmeasured 24 24
+style 11 jit 11 1 unmeasured 24 24
+style 12 jit 12 1 unmeasured 24 24
+style 13 jit 13 1 unmeasured 24 24
+style 14 jit 14 1 unmeasured 24 24
+style 15 jit 15 1 unmeasured 24 24
+style 16 jit 16 1 unmeasured 24 24
+style 17 jit 17 1 unmeasured 24 24
+style 18 jit 18 1 unmeasured 24 24
+style 19 jit 19 1 unmeasured 24 24
+style 20 jit 20 1 unmeasured 24 24
+style 21 jit 21 1 unmeasured 24 24
+style 22 jit 22 1 unmeasured 24 24
+style 23 jit 23 1 unmeasured 24 24
+style 24 jit 24 1 unmeasured 24 24
+style 25 jit 25 1 unmeasured 24 24
+style 26 jit 26 1 unmeasured 24 24
+style 27 jit 27 1 unmeasured 24 24
+style 28 jit 28 1 unmeasured 24 24
+style 29 jit 29 1 unmeasured 24 24
+style 30 jit 30 1 unmeasured 24 24
+style 31 jit 31 1 unmeasured 24 24
+style 32 jit 32 1 unmeasured 24 24
+style 33 jit 33 1 unmeasured 24 24
+style 34 jit 34 1 unmeasured 24 24
+style 35 jit 35 1 unmeasured 24 24
+style 36 jit 36 1 unmeasured 24 24
+style 37 jit 37 1 unmeasured 24 24
+style 38 jit 38 1 unmeasured 24 24
+style 39 jit 39 1 unmeasured 24 24
+style 40 jit 40 1 unmeasured 24 24
+style 41 jit 41 1 unmeasured 24 24
+style 42 jit 42 1 unmeasured 24 24
+style 43 jit 43 1 unmeasured 24 24
+style 44 jit 44 1 unmeasured 24 24
+style 45 jit 45 1 unmeasured 24 24
+style 46 jit 46 1 unmeasured 24 24
+style 47 jit 47 1 unmeasured 24 24
+style 48 jit 48 1 unmeasured 24 24
+style 49 jit 49 1 unmeasured 24 24
+style 50 jit 50 1 unmeasured 24 24
+style 51 jit 51 1 unmeasured 24 24
+style 52 jit 52 1 unmeasured 24 24
+style 53 jit 53 1 unmeasured 24 24
+style 54 jit 54 1 unmeasured 24 24
+style 55 jit 55 1 unmeasured 24 24
+style 56 jit 56 1 unmeasured 24 24
+style 57 jit 57 1 unmeasured 24 24
+style 58 jit 58 1 unmeasured 24 24
+style 59 jit 59 1 unmeasured 24 24
+style 60 jit 60 1 unmeasured 24 24
+style 61 jit 61 1 unmeasured 24 24
+style 62 jit 62 1 unmeasured 24 24
+style 63 jit 63 1 unmeasured 24 24
+style 64 jit 64 1 unmeasured 24 24
+style 65 jit 65 1 unmeasured 24 24
+style 66 jit 66 1 unmeasured 24 24
+style 67 jit 67 1 unmeasured 24 24
+style 68 jit 68 1 unmeasured 24 24
+style 69 jit 69 1 unmeasured 24 24
+style 70 jit 70 1 unmeasured 24 24
+style 71 jit 71 1 unmeasured 24 24
+style 72 jit 72 1 unmeasured 24 24
+style 73 jit 73 1 unmeasured 24 24
+style 74 jit 74 1 unmeasured 24 24
+style 75 jit 75 1 unmeasured 24 24
+style 76 jit 76 1 unmeasured 24 24
+style 77 jit 77 1 unmeasured 24 24
+style 78 jit 78 1 unmeasured 24 24
+style 79 jit 79 1 unmeasured 24 24
+style 80 jit 80 1 unmeasured 24 24
+style 81 jit 81 1 unmeasured 24 24
+style 82 jit 82 1 unmeasured 24 24
+style 83 jit 83 1 unmeasured 24 24
+style 84 jit 84 1 unmeasured 24 24
+style 85 jit 85 1 unmeasured 24 24
+style 86 jit 86 1 unmeasured 24 24
+style 87 jit 87 1 unmeasured 24 24
+style 88 jit 88 1 unmeasured 24 24
+style 89 jit 89 1 unmeasured 24 24
+style 90 jit 90 1 unmeasured 24 24
+font khmer default 1000 0
+style 0 jit 0 1 unmeasured 24 24
+style 1 jit 1 1 unmeasured 24 24
+style 2 jit 2 1 unmeasured 24 24
+style 3 jit 3 1 unmeasured 24 24
+style 4 jit 4 1 unmeasured 24 24
+style 5 jit 5 1 unmeasured 24 24
+style 6 jit 6 1 unmeasured 24 24
+style 7 jit 7 1 unmeasured 24 24
+style 8 jit 8 1 unmeasured 24 24
+style 9 jit 9 1 unmeasured 24 24
+style 10 jit 10 1 unmeasured 24 24
+style 11 jit 11 1 unmeasured 24 24
+style 12 jit 12 1 unmeasured 24 24
+style 13 jit 13 1 unmeasured 24 24
+style 14 jit 14 1 unmeasured 24 24
+style 15 jit 15 1 unmeasured 24 24
+style 16 jit 16 1 unmeasured 24 24
+style 17 jit 17 1 unmeasured 24 24
+style 18 jit 18 1 unmeasured 24 24
+style 19 jit 19 1 unmeasured 24 24
+style 20 jit 20 1 unmeasured 24 24
+style 21 jit 21 1 unmeasured 24 24
+style 22 jit 22 1 unmeasured 24 24
+style 23 jit 23 1 unmeasured 24 24
+style 24 jit 24 1 unmeasured 24 24
+style 25 jit 25 1 unmeasured 24 24
+style 26 jit 26 1 unmeasured 24 24
+style 27 jit 27 1 unmeasured 24 24
+style 28 jit 28 1 unmeasured 24 24
+style 29 jit 29 1 unmeasured 24 24
+style 30 jit 30 1 unmeasured 24 24
+style 31 jit 31 1 unmeasured 24 24
+style 32 jit 32 1 unmeasured 24 24
+style 33 jit 33 1 unmeasured 24 24
+style 34 jit 34 1 unmeasured 24 24
+style 35 jit 35 1 unmeasured 24 24
+style 36 jit 36 1 unmeasured 24 24
+style 37 jit 37 1 unmeasured 24 24
+style 38 jit 38 1 unmeasured 24 24
+style 39 jit 39 1 unmeasured 24 24
+style 40 jit 40 1 unmeasured 24 24
+style 41 jit 41 1 unmeasured 24 24
+style 42 jit 42 1 unmeasured 24 24
+style 43 jit 43 1 unmeasured 24 24
+style 44 jit 44 1 unmeasured 24 24
+style 45 jit 45 1 unmeasured 24 24
+style 46 jit 46 1 unmeasured 24 24
+style 47 jit 47 1
+u0 4 24 0 []
+u1 4 24 0 [] (586 586 586 0 18) (-24 -24 586 -244 4) (0 0 586 0 0) (-122 -122 586 -244 0) (-244 -244 586 -244 0)
+scale 4 100663 100216 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100216 0 4 24 1 [] (896/896 896/896 18 1) (-37/-64 -37/-64 4 1) (0/0 0/0 0 1) (-187/-192 -187/-192 0 1) (-373/-384 -373/-384 0 1)
+scale 4 46137 50047 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 50047 0 4 24 1 [] (448/448 448/448 18 1) (-18/0 -18/0 4 0) (0/0 0/0 0 1) (-93/-64 -93/-64 0 1) (-186/-192 -186/-192 0 1)
+style 48 jit 48 1 unmeasured 24 24
+style 49 jit 49 1 unmeasured 24 24
+style 50 jit 50 1 unmeasured 24 24
+style 51 jit 51 1 unmeasured 24 24
+style 52 jit 52 1 unmeasured 24 24
+style 53 jit 53 1 unmeasured 24 24
+style 54 jit 54 1 unmeasured 24 24
+style 55 jit 55 1 unmeasured 24 24
+style 56 jit 56 1 unmeasured 24 24
+style 57 jit 57 1 unmeasured 24 24
+style 58 jit 58 1 unmeasured 24 24
+style 59 jit 59 1 unmeasured 24 24
+style 60 jit 60 1 unmeasured 24 24
+style 61 jit 61 1 unmeasured 24 24
+style 62 jit 62 1 unmeasured 24 24
+style 63 jit 63 1 unmeasured 24 24
+style 64 jit 64 1 unmeasured 24 24
+style 65 jit 65 1 unmeasured 24 24
+style 66 jit 66 1 unmeasured 24 24
+style 67 jit 67 1 unmeasured 24 24
+style 68 jit 68 1 unmeasured 24 24
+style 69 jit 69 1 unmeasured 24 24
+style 70 jit 70 1 unmeasured 24 24
+style 71 jit 71 1 unmeasured 24 24
+style 72 jit 72 1 unmeasured 24 24
+style 73 jit 73 1 unmeasured 24 24
+style 74 jit 74 1 unmeasured 24 24
+style 75 jit 75 1 unmeasured 24 24
+style 76 jit 76 1 unmeasured 24 24
+style 77 jit 77 1 unmeasured 24 24
+style 78 jit 78 1 unmeasured 24 24
+style 79 jit 79 1 unmeasured 24 24
+style 80 jit 80 1 unmeasured 24 24
+style 81 jit 81 1 unmeasured 24 24
+style 82 jit 82 1 unmeasured 24 24
+style 83 jit 83 1 unmeasured 24 24
+style 84 jit 84 1 unmeasured 24 24
+style 85 jit 85 1 unmeasured 24 24
+style 86 jit 86 1 unmeasured 24 24
+style 87 jit 87 1 unmeasured 24 24
+style 88 jit 88 1 unmeasured 24 24
+style 89 jit 89 1 unmeasured 24 24
+style 90 jit 90 1 unmeasured 24 24
+font mac-roman default 1000 0
+style 0 jit 0 1 unmeasured 24 24
+style 1 jit 1 1 unmeasured 24 24
+style 2 jit 2 1 unmeasured 24 24
+style 3 jit 3 1 unmeasured 24 24
+style 4 jit 4 1 unmeasured 24 24
+style 5 jit 5 1 unmeasured 24 24
+style 6 jit 6 1 unmeasured 24 24
+style 7 jit 7 1 unmeasured 24 24
+style 8 jit 8 1 unmeasured 24 24
+style 9 jit 9 1 unmeasured 24 24
+style 10 jit 10 1 unmeasured 24 24
+style 11 jit 11 1 unmeasured 24 24
+style 12 jit 12 1 unmeasured 24 24
+style 13 jit 13 1 unmeasured 24 24
+style 14 jit 14 1 unmeasured 24 24
+style 15 jit 15 1 unmeasured 24 24
+style 16 jit 16 1 unmeasured 24 24
+style 17 jit 17 1 unmeasured 24 24
+style 18 jit 18 1 unmeasured 24 24
+style 19 jit 19 1 unmeasured 24 24
+style 20 jit 20 1 unmeasured 24 24
+style 21 jit 21 1 unmeasured 24 24
+style 22 jit 22 1 unmeasured 24 24
+style 23 jit 23 1 unmeasured 24 24
+style 24 jit 24 1 unmeasured 24 24
+style 25 jit 25 1 unmeasured 24 24
+style 26 jit 26 1 unmeasured 24 24
+style 27 jit 27 1 unmeasured 24 24
+style 28 jit 28 1 unmeasured 24 24
+style 29 jit 29 1 unmeasured 24 24
+style 30 jit 30 1 unmeasured 24 24
+style 31 jit 31 1 unmeasured 24 24
+style 32 jit 32 1 unmeasured 24 24
+style 33 jit 33 1 unmeasured 24 24
+style 34 jit 34 1 unmeasured 24 24
+style 35 jit 35 1 unmeasured 24 24
+style 36 jit 36 1 unmeasured 24 24
+style 37 jit 37 1 unmeasured 24 24
+style 38 jit 38 1 unmeasured 24 24
+style 39 jit 39 1 unmeasured 24 24
+style 40 jit 40 1 unmeasured 24 24
+style 41 jit 41 1 unmeasured 24 24
+style 42 jit 42 1 unmeasured 24 24
+style 43 jit 43 1 unmeasured 24 24
+style 44 jit 44 1 unmeasured 24 24
+style 45 jit 45 1 unmeasured 24 24
+style 46 jit 46 1 unmeasured 24 24
+style 47 jit 47 1 unmeasured 24 24
+style 48 jit 48 1 unmeasured 24 24
+style 49 jit 49 1 unmeasured 24 24
+style 50 jit 50 1 unmeasured 24 24
+style 51 jit 51 1
+u0 4 24 0 []
+u1 4 24 0 [] (714 714 714 0 2) (0 0 714 0 0) (-240 -240 546 -240 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1097/1088 1097/1088 2 1) (0/0 0/0 0 1) (-369/-384 -369/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (503/512 503/512 2 1) (0/0 0/0 0 1) (-169/-192 -169/-192 0 1)
+style 52 jit 52 1
+u0 4 24 0 []
+u1 4 24 0 [] (714 714 714 0 2) (0 0 714 0 0) (-240 -240 546 -240 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1097/1088 1097/1088 2 1) (0/0 0/0 0 1) (-369/-384 -369/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (503/512 503/512 2 1) (0/0 0/0 0 1) (-169/-192 -169/-192 0 1)
+style 53 jit 53 1
+u0 4 24 0 []
+u1 4 24 0 [] (714 714 714 0 2) (0 0 714 0 0) (-240 -240 546 -240 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1097/1088 1097/1088 2 1) (0/0 0/0 0 1) (-369/-384 -369/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (503/512 503/512 2 1) (0/0 0/0 0 1) (-169/-192 -169/-192 0 1)
+style 54 jit 54 1
+u0 4 24 0 []
+u1 4 24 0 [] (714 714 714 0 2) (0 0 714 0 0) (-240 -240 546 -240 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1097/1088 1097/1088 2 1) (0/0 0/0 0 1) (-369/-384 -369/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (503/512 503/512 2 1) (0/0 0/0 0 1) (-169/-192 -169/-192 0 1)
+style 55 jit 55 1
+u0 4 24 0 []
+u1 4 24 0 [] (714 714 714 0 2) (0 0 714 0 0) (-240 -240 546 -240 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1097/1088 1097/1088 2 1) (0/0 0/0 0 1) (-369/-384 -369/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (503/512 503/512 2 1) (0/0 0/0 0 1) (-169/-192 -169/-192 0 1)
+style 56 jit 56 1
+u0 4 24 0 []
+u1 4 24 0 [] (714 714 714 0 2) (0 0 714 0 0) (-240 -240 546 -240 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1097/1088 1097/1088 2 1) (0/0 0/0 0 1) (-369/-384 -369/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (503/512 503/512 2 1) (0/0 0/0 0 1) (-169/-192 -169/-192 0 1)
+style 57 jit 57 1
+u0 4 24 0 []
+u1 4 24 0 [] (714 714 714 0 2) (0 0 714 0 0) (-240 -240 546 -240 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1097/1088 1097/1088 2 1) (0/0 0/0 0 1) (-369/-384 -369/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (503/512 503/512 2 1) (0/0 0/0 0 1) (-169/-192 -169/-192 0 1)
+style 58 jit 58 1
+u0 4 24 0 []
+u1 4 24 0 [] (714 714 714 0 2) (0 0 714 0 0) (-240 -240 546 -240 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1097/1088 1097/1088 2 1) (0/0 0/0 0 1) (-369/-384 -369/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (503/512 503/512 2 1) (0/0 0/0 0 1) (-169/-192 -169/-192 0 1)
+style 59 jit 59 1
+u0 4 24 0 []
+u1 4 24 0 [] (714 714 714 0 2) (0 0 714 0 0) (-240 -240 546 -240 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1097/1088 1097/1088 2 1) (0/0 0/0 0 1) (-369/-384 -369/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (503/512 503/512 2 1) (0/0 0/0 0 1) (-169/-192 -169/-192 0 1)
+style 60 jit 60 1
+u0 4 24 0 []
+u1 4 24 0 [] (714 714 714 0 2) (0 0 714 0 0) (-240 -240 546 -240 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1097/1088 1097/1088 2 1) (0/0 0/0 0 1) (-369/-384 -369/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (503/512 503/512 2 1) (0/0 0/0 0 1) (-169/-192 -169/-192 0 1)
+style 61 jit 61 1
+u0 4 24 0 []
+u1 4 24 0 [] (714 714 714 0 2) (0 0 714 0 0) (-240 -240 546 -240 0)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1097/1088 1097/1088 2 1) (0/0 0/0 0 1) (-369/-384 -369/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (503/512 503/512 2 1) (0/0 0/0 0 1) (-169/-192 -169/-192 0 1)
+style 62 jit 62 1 unmeasured 24 24
+style 63 jit 63 1 unmeasured 24 24
+style 64 jit 64 1 unmeasured 24 24
+style 65 jit 65 1 unmeasured 24 24
+style 66 jit 66 1 unmeasured 24 24
+style 67 jit 67 1 unmeasured 24 24
+style 68 jit 68 1 unmeasured 24 24
+style 69 jit 69 1 unmeasured 24 24
+style 70 jit 70 1 unmeasured 24 24
+style 71 jit 71 1 unmeasured 24 24
+style 72 jit 72 1 unmeasured 24 24
+style 73 jit 73 1 unmeasured 24 24
+style 74 jit 74 1 unmeasured 24 24
+style 75 jit 75 1 unmeasured 24 24
+style 76 jit 76 1 unmeasured 24 24
+style 77 jit 77 1 unmeasured 24 24
+style 78 jit 78 1 unmeasured 24 24
+style 79 jit 79 1 unmeasured 24 24
+style 80 jit 80 1 unmeasured 24 24
+style 81 jit 81 1 unmeasured 24 24
+style 82 jit 82 1 unmeasured 24 24
+style 83 jit 83 1 unmeasured 24 24
+style 84 jit 84 1 unmeasured 24 24
+style 85 jit 85 1 unmeasured 24 24
+style 86 jit 86 1 unmeasured 24 24
+style 87 jit 87 1 unmeasured 24 24
+style 88 jit 88 1 unmeasured 24 24
+style 89 jit 89 1 unmeasured 24 24
+style 90 jit 90 1 unmeasured 24 24
+font serbian-forms default 1000 0
+style 0 jit 0 1 unmeasured 24 24
+style 1 jit 1 1 unmeasured 24 24
+style 2 jit 2 1 unmeasured 24 24
+style 3 jit 3 1 unmeasured 24 24
+style 4 jit 4 1 unmeasured 24 24
+style 5 jit 5 1 unmeasured 24 24
+style 6 jit 6 1 unmeasured 24 24
+style 7 jit 7 1 unmeasured 24 24
+style 8 jit 8 1 unmeasured 24 24
+style 9 jit 9 1 unmeasured 24 24
+style 10 jit 10 1 unmeasured 24 24
+style 11 jit 11 1 unmeasured 24 24
+style 12 jit 12 1 unmeasured 24 24
+style 13 jit 13 1 unmeasured 24 24
+style 14 jit 14 1 unmeasured 24 24
+style 15 jit 15 1 unmeasured 24 24
+style 16 jit 16 1 unmeasured 24 24
+style 17 jit 17 1 unmeasured 24 24
+style 18 jit 18 1 unmeasured 24 24
+style 19 jit 19 1 unmeasured 24 24
+style 20 jit 20 1 unmeasured 24 24
+style 21 jit 21 1 unmeasured 24 24
+style 22 jit 22 1 unmeasured 24 24
+style 23 jit 23 1 unmeasured 24 24
+style 24 jit 24 1 unmeasured 24 24
+style 25 jit 25 1 unmeasured 24 24
+style 26 jit 26 1 unmeasured 24 24
+style 27 jit 27 1 unmeasured 24 24
+style 28 jit 28 1 unmeasured 24 24
+style 29 jit 29 1 unmeasured 24 24
+style 30 jit 30 1 unmeasured 24 24
+style 31 jit 31 1 unmeasured 24 24
+style 32 jit 32 1 unmeasured 24 24
+style 33 jit 33 1 unmeasured 24 24
+style 34 jit 34 1 unmeasured 24 24
+style 35 jit 35 1 unmeasured 24 24
+style 36 jit 36 1 unmeasured 24 24
+style 37 jit 37 1 unmeasured 24 24
+style 38 jit 38 1 unmeasured 24 24
+style 39 jit 39 1 unmeasured 24 24
+style 40 jit 40 1 unmeasured 24 24
+style 41 jit 41 1 unmeasured 24 24
+style 42 jit 42 1 unmeasured 24 24
+style 43 jit 43 1 unmeasured 24 24
+style 44 jit 44 1 unmeasured 24 24
+style 45 jit 45 1 unmeasured 24 24
+style 46 jit 46 1 unmeasured 24 24
+style 47 jit 47 1 unmeasured 24 24
+style 48 jit 48 1 unmeasured 24 24
+style 49 jit 49 1 unmeasured 24 24
+style 50 jit 50 1 unmeasured 24 24
+style 51 jit 51 1 unmeasured 24 24
+style 52 jit 52 1 unmeasured 24 24
+style 53 jit 53 1 unmeasured 24 24
+style 54 jit 54 1 unmeasured 24 24
+style 55 jit 55 1 unmeasured 24 24
+style 56 jit 56 1 unmeasured 24 24
+style 57 jit 57 1 unmeasured 24 24
+style 58 jit 58 1 unmeasured 24 24
+style 59 jit 59 1 unmeasured 24 24
+style 60 jit 60 1 unmeasured 24 24
+style 61 jit 61 1 unmeasured 24 24
+style 62 jit 62 1 unmeasured 24 24
+style 63 jit 63 1 unmeasured 24 24
+style 64 jit 64 1 unmeasured 24 24
+style 65 jit 65 1 unmeasured 24 24
+style 66 jit 66 1 unmeasured 24 24
+style 67 jit 67 1 unmeasured 24 24
+style 68 jit 68 1 unmeasured 24 24
+style 69 jit 69 1 unmeasured 24 24
+style 70 jit 70 1 unmeasured 24 24
+style 71 jit 71 1 unmeasured 24 24
+style 72 jit 72 1 unmeasured 24 24
+style 73 jit 73 1 unmeasured 24 24
+style 74 jit 74 1 unmeasured 24 24
+style 75 jit 75 1 unmeasured 24 24
+style 76 jit 76 1 unmeasured 24 24
+style 77 jit 77 1 unmeasured 24 24
+style 78 jit 78 1 unmeasured 24 24
+style 79 jit 79 1 unmeasured 24 24
+style 80 jit 80 1 unmeasured 24 24
+style 81 jit 81 1 unmeasured 24 24
+style 82 jit 82 1 unmeasured 24 24
+style 83 jit 83 1 unmeasured 24 24
+style 84 jit 84 1 unmeasured 24 24
+style 85 jit 85 1 unmeasured 24 24
+style 86 jit 86 1 unmeasured 24 24
+style 87 jit 87 1 unmeasured 24 24
+style 88 jit 88 1 unmeasured 24 24
+style 89 jit 89 1 unmeasured 24 24
+style 90 jit 90 1 unmeasured 24 24
+font unpositioned-marks default 2048 0
+style 0 jit 0 1 unmeasured 50 50
+style 1 jit 1 1 unmeasured 50 50
+style 2 jit 2 1 unmeasured 50 50
+style 3 jit 3 1 unmeasured 50 50
+style 4 jit 4 1 unmeasured 50 50
+style 5 jit 5 1 unmeasured 50 50
+style 6 jit 6 1 unmeasured 50 50
+style 7 jit 7 1 unmeasured 50 50
+style 8 jit 8 1 unmeasured 50 50
+style 9 jit 9 1 unmeasured 50 50
+style 10 jit 10 1 unmeasured 50 50
+style 11 jit 11 1 unmeasured 50 50
+style 12 jit 12 1 unmeasured 50 50
+style 13 jit 13 1 unmeasured 50 50
+style 14 jit 14 1 unmeasured 50 50
+style 15 jit 15 1 unmeasured 50 50
+style 16 jit 16 1 unmeasured 50 50
+style 17 jit 17 1 unmeasured 50 50
+style 18 jit 18 1 unmeasured 50 50
+style 19 jit 19 1 unmeasured 50 50
+style 20 jit 20 1 unmeasured 50 50
+style 21 jit 21 1 unmeasured 50 50
+style 22 jit 22 1 unmeasured 50 50
+style 23 jit 23 1 unmeasured 50 50
+style 24 jit 24 1 unmeasured 50 50
+style 25 jit 25 1 unmeasured 50 50
+style 26 jit 26 1 unmeasured 50 50
+style 27 jit 27 1 unmeasured 50 50
+style 28 jit 28 1 unmeasured 50 50
+style 29 jit 29 1 unmeasured 50 50
+style 30 jit 30 1 unmeasured 50 50
+style 31 jit 31 1 unmeasured 50 50
+style 32 jit 32 1 unmeasured 50 50
+style 33 jit 33 1 unmeasured 50 50
+style 34 jit 34 1 unmeasured 50 50
+style 35 jit 35 1 unmeasured 50 50
+style 36 jit 36 1 unmeasured 50 50
+style 37 jit 37 1 unmeasured 50 50
+style 38 jit 38 1 unmeasured 50 50
+style 39 jit 39 1 unmeasured 50 50
+style 40 jit 40 1 unmeasured 50 50
+style 41 jit 41 1 unmeasured 50 50
+style 42 jit 42 1 unmeasured 50 50
+style 43 jit 43 1 unmeasured 50 50
+style 44 jit 44 1 unmeasured 50 50
+style 45 jit 45 1 unmeasured 50 50
+style 46 jit 46 1 unmeasured 50 50
+style 47 jit 47 1 unmeasured 50 50
+style 48 jit 48 1 unmeasured 50 50
+style 49 jit 49 1 unmeasured 50 50
+style 50 jit 50 1 unmeasured 50 50
+style 51 jit 51 1
+u0 10 50 0 []
+u1 10 50 0 [] (1098 1098 1098 -20 18)
+scale 4 49152 49629 0 0 41c00000 2048
+s0 49152 0 10 50 1 []
+s1 49629 0 10 50 1 [] (831/832 831/832 18 1)
+scale 4 22528 22946 0 0 41300000 2048
+s0 22528 0 10 50 1 []
+s1 22946 0 10 50 1 [] (384/384 384/384 18 1)
+style 52 jit 52 1
+u0 10 50 0 []
+u1 10 50 0 [] (1098 1098 1098 -20 18)
+scale 4 49152 49629 0 0 41c00000 2048
+s0 49152 0 10 50 1 []
+s1 49629 0 10 50 1 [] (831/832 831/832 18 1)
+scale 4 22528 22946 0 0 41300000 2048
+s0 22528 0 10 50 1 []
+s1 22946 0 10 50 1 [] (384/384 384/384 18 1)
+style 53 jit 53 1
+u0 10 50 0 []
+u1 10 50 0 [] (1098 1098 1098 -20 18)
+scale 4 49152 49629 0 0 41c00000 2048
+s0 49152 0 10 50 1 []
+s1 49629 0 10 50 1 [] (831/832 831/832 18 1)
+scale 4 22528 22946 0 0 41300000 2048
+s0 22528 0 10 50 1 []
+s1 22946 0 10 50 1 [] (384/384 384/384 18 1)
+style 54 jit 54 1
+u0 10 50 0 []
+u1 10 50 0 [] (1098 1098 1098 -20 18)
+scale 4 49152 49629 0 0 41c00000 2048
+s0 49152 0 10 50 1 []
+s1 49629 0 10 50 1 [] (831/832 831/832 18 1)
+scale 4 22528 22946 0 0 41300000 2048
+s0 22528 0 10 50 1 []
+s1 22946 0 10 50 1 [] (384/384 384/384 18 1)
+style 55 jit 55 1
+u0 10 50 0 []
+u1 10 50 0 [] (1098 1098 1098 -20 18)
+scale 4 49152 49629 0 0 41c00000 2048
+s0 49152 0 10 50 1 []
+s1 49629 0 10 50 1 [] (831/832 831/832 18 1)
+scale 4 22528 22946 0 0 41300000 2048
+s0 22528 0 10 50 1 []
+s1 22946 0 10 50 1 [] (384/384 384/384 18 1)
+style 56 jit 56 1
+u0 10 50 0 []
+u1 10 50 0 [] (1098 1098 1098 -20 18)
+scale 4 49152 49629 0 0 41c00000 2048
+s0 49152 0 10 50 1 []
+s1 49629 0 10 50 1 [] (831/832 831/832 18 1)
+scale 4 22528 22946 0 0 41300000 2048
+s0 22528 0 10 50 1 []
+s1 22946 0 10 50 1 [] (384/384 384/384 18 1)
+style 57 jit 57 1
+u0 10 50 0 []
+u1 10 50 0 [] (1098 1098 1098 -20 18)
+scale 4 49152 49629 0 0 41c00000 2048
+s0 49152 0 10 50 1 []
+s1 49629 0 10 50 1 [] (831/832 831/832 18 1)
+scale 4 22528 22946 0 0 41300000 2048
+s0 22528 0 10 50 1 []
+s1 22946 0 10 50 1 [] (384/384 384/384 18 1)
+style 58 jit 58 1
+u0 10 50 0 []
+u1 10 50 0 [] (1098 1098 1098 -20 18)
+scale 4 49152 49629 0 0 41c00000 2048
+s0 49152 0 10 50 1 []
+s1 49629 0 10 50 1 [] (831/832 831/832 18 1)
+scale 4 22528 22946 0 0 41300000 2048
+s0 22528 0 10 50 1 []
+s1 22946 0 10 50 1 [] (384/384 384/384 18 1)
+style 59 jit 59 1
+u0 10 50 0 []
+u1 10 50 0 [] (1098 1098 1098 -20 18)
+scale 4 49152 49629 0 0 41c00000 2048
+s0 49152 0 10 50 1 []
+s1 49629 0 10 50 1 [] (831/832 831/832 18 1)
+scale 4 22528 22946 0 0 41300000 2048
+s0 22528 0 10 50 1 []
+s1 22946 0 10 50 1 [] (384/384 384/384 18 1)
+style 60 jit 60 1
+u0 10 50 0 []
+u1 10 50 0 [] (1098 1098 1098 -20 18)
+scale 4 49152 49629 0 0 41c00000 2048
+s0 49152 0 10 50 1 []
+s1 49629 0 10 50 1 [] (831/832 831/832 18 1)
+scale 4 22528 22946 0 0 41300000 2048
+s0 22528 0 10 50 1 []
+s1 22946 0 10 50 1 [] (384/384 384/384 18 1)
+style 61 jit 61 1
+u0 10 50 0 []
+u1 10 50 0 [] (1098 1098 1098 -20 18)
+scale 4 49152 49629 0 0 41c00000 2048
+s0 49152 0 10 50 1 []
+s1 49629 0 10 50 1 [] (831/832 831/832 18 1)
+scale 4 22528 22946 0 0 41300000 2048
+s0 22528 0 10 50 1 []
+s1 22946 0 10 50 1 [] (384/384 384/384 18 1)
+style 62 jit 62 1 unmeasured 50 50
+style 63 jit 63 1 unmeasured 50 50
+style 64 jit 64 1 unmeasured 50 50
+style 65 jit 65 1 unmeasured 50 50
+style 66 jit 66 1 unmeasured 50 50
+style 67 jit 67 1 unmeasured 50 50
+style 68 jit 68 1 unmeasured 50 50
+style 69 jit 69 1 unmeasured 50 50
+style 70 jit 70 1 unmeasured 50 50
+style 71 jit 71 1 unmeasured 50 50
+style 72 jit 72 1 unmeasured 50 50
+style 73 jit 73 1 unmeasured 50 50
+style 74 jit 74 1 unmeasured 50 50
+style 75 jit 75 1 unmeasured 50 50
+style 76 jit 76 1 unmeasured 50 50
+style 77 jit 77 1 unmeasured 50 50
+style 78 jit 78 1 unmeasured 50 50
+style 79 jit 79 1 unmeasured 50 50
+style 80 jit 80 1 unmeasured 50 50
+style 81 jit 81 1 unmeasured 50 50
+style 82 jit 82 1 unmeasured 50 50
+style 83 jit 83 1 unmeasured 50 50
+style 84 jit 84 1 unmeasured 50 50
+style 85 jit 85 1 unmeasured 50 50
+style 86 jit 86 1 unmeasured 50 50
+style 87 jit 87 1 unmeasured 50 50
+style 88 jit 88 1 unmeasured 50 50
+style 89 jit 89 1 unmeasured 50 50
+style 90 jit 90 1 unmeasured 50 50
+font noto-sans-devanagari default 1000 0
+style 0 jit 0 1 unmeasured 24 24
+style 1 jit 1 1 unmeasured 24 24
+style 2 jit 2 1 unmeasured 24 24
+style 3 jit 3 1 unmeasured 24 24
+style 4 jit 4 1 unmeasured 24 24
+style 5 jit 5 1 unmeasured 24 24
+style 6 jit 6 1 unmeasured 24 24
+style 7 jit 7 1 unmeasured 24 24
+style 8 jit 8 1 unmeasured 24 24
+style 9 jit 9 1 unmeasured 24 24
+style 10 jit 10 1 unmeasured 24 24
+style 11 jit 11 1 unmeasured 24 24
+style 12 jit 12 1 unmeasured 24 24
+style 13 jit 13 1 unmeasured 24 24
+style 14 jit 14 1 unmeasured 24 24
+style 15 jit 15 1 unmeasured 24 24
+style 16 jit 16 1 unmeasured 24 24
+style 17 jit 17 1 unmeasured 24 24
+style 18 jit 18 1 unmeasured 24 24
+style 19 jit 19 1 unmeasured 24 24
+style 20 jit 20 1 unmeasured 24 24
+style 21 jit 21 1 unmeasured 24 24
+style 22 jit 22 1 unmeasured 24 24
+style 23 jit 23 1 unmeasured 24 24
+style 24 jit 24 1
+u0 16 80 0 [80 600]
+u1 14 71 0 [71] (896 896 896 -184 2) (622 622 632 -1 2) (622 622 622 0 26) (0 0 622 0 0) (-268 -268 18 -268 0)
+scale 4 100663 101190 0 0 41c00000 1000
+s0 100663 0 16 80 0 [123/123 922/922]
+s1 101190 0 14 71 0 [110/110] (1383/1408 1383/1408 2 1) (960/960 960/960 2 1) (960/960 960/960 26 1) (0/0 0/0 0 1) (-414/-384 -414/-384 0 1)
+scale 4 46137 47190 0 0 41300000 1000
+s0 46137 0 16 80 0 [56/56 422/422]
+s1 47190 0 14 71 0 [51/51] (645/640 645/640 2 1) (448/448 448/448 2 1) (448/448 448/448 26 1) (0/0 0/0 0 1) (-193/-192 -193/-192 0 1)
+style 25 jit 25 1 unmeasured 24 24
+style 26 jit 26 1 unmeasured 24 24
+style 27 jit 27 1 unmeasured 24 24
+style 28 jit 28 1 unmeasured 24 24
+style 29 jit 29 1 unmeasured 24 24
+style 30 jit 30 1 unmeasured 24 24
+style 31 jit 31 1 unmeasured 24 24
+style 32 jit 32 1 unmeasured 24 24
+style 33 jit 33 1 unmeasured 24 24
+style 34 jit 34 1 unmeasured 24 24
+style 35 jit 35 1 unmeasured 24 24
+style 36 jit 36 1 unmeasured 24 24
+style 37 jit 37 1 unmeasured 24 24
+style 38 jit 38 1 unmeasured 24 24
+style 39 jit 39 1 unmeasured 24 24
+style 40 jit 40 1 unmeasured 24 24
+style 41 jit 41 1 unmeasured 24 24
+style 42 jit 42 1 unmeasured 24 24
+style 43 jit 43 1 unmeasured 24 24
+style 44 jit 44 1 unmeasured 24 24
+style 45 jit 45 1 unmeasured 24 24
+style 46 jit 46 1 unmeasured 24 24
+style 47 jit 47 1 unmeasured 24 24
+style 48 jit 48 1 unmeasured 24 24
+style 49 jit 49 1 unmeasured 24 24
+style 50 jit 50 1 unmeasured 24 24
+style 51 jit 51 1
+u0 18 91 0 [91]
+u1 14 73 0 [73] (714 725 725 -170 2) (0 -10 725 -10 0) (748 748 765 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 737 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 18 91 0 [140/140]
+s1 99823 0 14 73 0 [111/111] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1139/1152 1139/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 18 91 0 [64/64]
+s1 46137 0 14 73 0 [51/51] (503/512 510/512 2 1) (0/0 -7/0 0 1) (527/512 527/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 52 jit 52 1
+u0 18 91 0 [91]
+u1 14 73 0 [73] (714 725 725 -170 2) (0 -10 725 -10 0) (748 748 765 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 737 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 18 91 0 [140/140]
+s1 99823 0 14 73 0 [111/111] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1139/1152 1139/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 18 91 0 [64/64]
+s1 46137 0 14 73 0 [51/51] (503/512 510/512 2 1) (0/0 -7/0 0 1) (527/512 527/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 53 jit 53 1
+u0 18 91 0 [91]
+u1 14 73 0 [73] (714 725 725 -170 2) (0 -10 725 -10 0) (748 748 765 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 737 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 18 91 0 [140/140]
+s1 99823 0 14 73 0 [111/111] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1139/1152 1139/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 18 91 0 [64/64]
+s1 46137 0 14 73 0 [51/51] (503/512 510/512 2 1) (0/0 -7/0 0 1) (527/512 527/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 54 jit 54 1
+u0 18 91 0 [91]
+u1 14 73 0 [73] (714 725 725 -170 2) (0 -10 725 -10 0) (748 748 765 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 737 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 18 91 0 [140/140]
+s1 99823 0 14 73 0 [111/111] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1139/1152 1139/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 18 91 0 [64/64]
+s1 46137 0 14 73 0 [51/51] (503/512 510/512 2 1) (0/0 -7/0 0 1) (527/512 527/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 55 jit 55 1
+u0 18 91 0 [91]
+u1 14 73 0 [73] (714 725 725 -170 2) (0 -10 725 -10 0) (748 748 765 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 737 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 18 91 0 [140/140]
+s1 99823 0 14 73 0 [111/111] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1139/1152 1139/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 18 91 0 [64/64]
+s1 46137 0 14 73 0 [51/51] (503/512 510/512 2 1) (0/0 -7/0 0 1) (527/512 527/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 56 jit 56 1
+u0 18 91 0 [91]
+u1 14 73 0 [73] (714 725 725 -170 2) (0 -10 725 -10 0) (748 748 765 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 737 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 18 91 0 [140/140]
+s1 99823 0 14 73 0 [111/111] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1139/1152 1139/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 18 91 0 [64/64]
+s1 46137 0 14 73 0 [51/51] (503/512 510/512 2 1) (0/0 -7/0 0 1) (527/512 527/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 57 jit 57 1
+u0 18 91 0 [91]
+u1 14 73 0 [73] (714 725 725 -170 2) (0 -10 725 -10 0) (748 748 765 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 737 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 18 91 0 [140/140]
+s1 99823 0 14 73 0 [111/111] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1139/1152 1139/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 18 91 0 [64/64]
+s1 46137 0 14 73 0 [51/51] (503/512 510/512 2 1) (0/0 -7/0 0 1) (527/512 527/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 58 jit 58 1
+u0 18 91 0 [91]
+u1 14 73 0 [73] (714 725 725 -170 2) (0 -10 725 -10 0) (748 748 765 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 737 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 18 91 0 [140/140]
+s1 99823 0 14 73 0 [111/111] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1139/1152 1139/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 18 91 0 [64/64]
+s1 46137 0 14 73 0 [51/51] (503/512 510/512 2 1) (0/0 -7/0 0 1) (527/512 527/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 59 jit 59 1
+u0 18 91 0 [91]
+u1 14 73 0 [73] (714 725 725 -170 2) (0 -10 725 -10 0) (748 748 765 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 737 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 18 91 0 [140/140]
+s1 99823 0 14 73 0 [111/111] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1139/1152 1139/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 18 91 0 [64/64]
+s1 46137 0 14 73 0 [51/51] (503/512 510/512 2 1) (0/0 -7/0 0 1) (527/512 527/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 60 jit 60 1
+u0 18 91 0 [91]
+u1 14 73 0 [73] (714 725 725 -170 2) (0 -10 725 -10 0) (748 748 765 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 737 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 18 91 0 [140/140]
+s1 99823 0 14 73 0 [111/111] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1139/1152 1139/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 18 91 0 [64/64]
+s1 46137 0 14 73 0 [51/51] (503/512 510/512 2 1) (0/0 -7/0 0 1) (527/512 527/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 61 jit 61 1
+u0 18 91 0 [91]
+u1 14 73 0 [73] (714 725 725 -170 2) (0 -10 725 -10 0) (748 748 765 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 737 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 18 91 0 [140/140]
+s1 99823 0 14 73 0 [111/111] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1139/1152 1139/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 18 91 0 [64/64]
+s1 46137 0 14 73 0 [51/51] (503/512 510/512 2 1) (0/0 -7/0 0 1) (527/512 527/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 62 jit 62 1 unmeasured 24 24
+style 63 jit 63 1 unmeasured 24 24
+style 64 jit 64 1 unmeasured 24 24
+style 65 jit 65 1 unmeasured 24 24
+style 66 jit 66 1 unmeasured 24 24
+style 67 jit 67 1
+u0 4 24 0 []
+u1 4 24 0 [] (788 788 788 -165 2)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1210/1216 1210/1216 2 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (555/576 555/576 2 1)
+style 68 jit 68 1 unmeasured 24 24
+style 69 jit 69 1 unmeasured 24 24
+style 70 jit 70 1 unmeasured 24 24
+style 71 jit 71 1 unmeasured 24 24
+style 72 jit 72 1 unmeasured 24 24
+style 73 jit 73 1 unmeasured 24 24
+style 74 jit 74 1 unmeasured 24 24
+style 75 jit 75 1 unmeasured 24 24
+style 76 jit 76 1 unmeasured 24 24
+style 77 jit 77 1 unmeasured 24 24
+style 78 jit 78 1 unmeasured 24 24
+style 79 jit 79 1 unmeasured 24 24
+style 80 jit 80 1 unmeasured 24 24
+style 81 jit 81 1 unmeasured 24 24
+style 82 jit 82 1 unmeasured 24 24
+style 83 jit 83 1 unmeasured 24 24
+style 84 jit 84 1 unmeasured 24 24
+style 85 jit 85 1 unmeasured 24 24
+style 86 jit 86 1
+u0 18 91 0 [91]
+u1 14 73 0 [73]
+scale 68 100663 100663 0 0 41c00000 1000
+s0 100663 0 18 91 0 [0/0]
+s1 100663 0 14 73 0 [0/0]
+scale 68 46137 46137 0 0 41300000 1000
+s0 46137 0 18 91 0 [0/0]
+s1 46137 0 14 73 0 [0/0]
+style 87 jit 87 1
+u0 18 91 0 [91]
+u1 14 73 0 [73]
+scale 68 100663 100663 0 0 41c00000 1000
+s0 100663 0 18 91 0 [0/0]
+s1 100663 0 14 73 0 [0/0]
+scale 68 46137 46137 0 0 41300000 1000
+s0 46137 0 18 91 0 [0/0]
+s1 46137 0 14 73 0 [0/0]
+style 88 jit 88 1
+u0 18 91 0 [91]
+u1 14 73 0 [73]
+scale 68 100663 100663 0 0 41c00000 1000
+s0 100663 0 18 91 0 [0/0]
+s1 100663 0 14 73 0 [0/0]
+scale 68 46137 46137 0 0 41300000 1000
+s0 46137 0 18 91 0 [0/0]
+s1 46137 0 14 73 0 [0/0]
+style 89 jit 89 1
+u0 18 91 0 [91]
+u1 14 73 0 [73]
+scale 68 100663 100663 0 0 41c00000 1000
+s0 100663 0 18 91 0 [0/0]
+s1 100663 0 14 73 0 [0/0]
+scale 68 46137 46137 0 0 41300000 1000
+s0 46137 0 18 91 0 [0/0]
+s1 46137 0 14 73 0 [0/0]
+style 90 jit 90 1 unmeasured 24 24
+font noto-sans-khmer default 1000 0
+style 0 jit 0 1 unmeasured 24 24
+style 1 jit 1 1 unmeasured 24 24
+style 2 jit 2 1 unmeasured 24 24
+style 3 jit 3 1 unmeasured 24 24
+style 4 jit 4 1 unmeasured 24 24
+style 5 jit 5 1 unmeasured 24 24
+style 6 jit 6 1 unmeasured 24 24
+style 7 jit 7 1 unmeasured 24 24
+style 8 jit 8 1 unmeasured 24 24
+style 9 jit 9 1 unmeasured 24 24
+style 10 jit 10 1 unmeasured 24 24
+style 11 jit 11 1 unmeasured 24 24
+style 12 jit 12 1 unmeasured 24 24
+style 13 jit 13 1 unmeasured 24 24
+style 14 jit 14 1 unmeasured 24 24
+style 15 jit 15 1 unmeasured 24 24
+style 16 jit 16 1 unmeasured 24 24
+style 17 jit 17 1 unmeasured 24 24
+style 18 jit 18 1 unmeasured 24 24
+style 19 jit 19 1 unmeasured 24 24
+style 20 jit 20 1 unmeasured 24 24
+style 21 jit 21 1 unmeasured 24 24
+style 22 jit 22 1 unmeasured 24 24
+style 23 jit 23 1 unmeasured 24 24
+style 24 jit 24 1 unmeasured 24 24
+style 25 jit 25 1 unmeasured 24 24
+style 26 jit 26 1 unmeasured 24 24
+style 27 jit 27 1 unmeasured 24 24
+style 28 jit 28 1 unmeasured 24 24
+style 29 jit 29 1 unmeasured 24 24
+style 30 jit 30 1 unmeasured 24 24
+style 31 jit 31 1 unmeasured 24 24
+style 32 jit 32 1 unmeasured 24 24
+style 33 jit 33 1 unmeasured 24 24
+style 34 jit 34 1 unmeasured 24 24
+style 35 jit 35 1 unmeasured 24 24
+style 36 jit 36 1 unmeasured 24 24
+style 37 jit 37 1 unmeasured 24 24
+style 38 jit 38 1 unmeasured 24 24
+style 39 jit 39 1 unmeasured 24 24
+style 40 jit 40 1 unmeasured 24 24
+style 41 jit 41 1 unmeasured 24 24
+style 42 jit 42 1 unmeasured 24 24
+style 43 jit 43 1 unmeasured 24 24
+style 44 jit 44 1 unmeasured 24 24
+style 45 jit 45 1 unmeasured 24 24
+style 46 jit 46 1 unmeasured 24 24
+style 47 jit 47 1
+u0 18 91 0 [91]
+u1 13 67 0 [67] (586 586 586 -4 18) (-24 -24 674 -244 4) (0 0 674 0 0) (-244 -244 967 -244 0) (-244 -244 967 -244 0)
+scale 4 100663 100216 0 0 41c00000 1000
+s0 100663 0 18 91 0 [140/140]
+s1 100216 0 13 67 0 [102/102] (896/896 896/896 18 1) (-37/-64 -37/-64 4 1) (0/0 0/0 0 1) (-373/-384 -373/-384 0 1) (-373/-384 -373/-384 0 1)
+scale 4 46137 50047 0 0 41300000 1000
+s0 46137 0 18 91 0 [64/64]
+s1 50047 0 13 67 0 [51/51] (448/448 448/448 18 1) (-18/0 -18/0 4 0) (0/0 0/0 0 1) (-186/-192 -186/-192 0 1) (-186/-192 -186/-192 0 1)
+style 48 jit 48 1
+u0 18 91 0 [91]
+u1 13 68 0 [68 586] (1037 1037 1037 -288 18) (-288 -288 1027 -288 0)
+scale 4 100663 101105 0 0 41c00000 1000
+s0 100663 0 18 91 0 [140/140]
+s1 101105 0 13 68 0 [105/105 904/904] (1600/1600 1600/1600 18 1) (-444/-448 -444/-448 0 1)
+scale 4 46137 48539 0 0 41300000 1000
+s0 46137 0 18 91 0 [64/64]
+s1 48539 0 13 68 0 [50/50 434/434] (768/768 768/768 18 1) (-213/-192 -213/-192 0 1)
+style 49 jit 49 1 unmeasured 24 24
+style 50 jit 50 1 unmeasured 24 24
+style 51 jit 51 1
+u0 18 91 0 [91]
+u1 14 73 0 [73] (714 725 725 -170 2) (0 -10 725 -10 0) (748 748 765 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 737 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 18 91 0 [140/140]
+s1 99823 0 14 73 0 [111/111] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1139/1152 1139/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 18 91 0 [64/64]
+s1 46137 0 14 73 0 [51/51] (503/512 510/512 2 1) (0/0 -7/0 0 1) (527/512 527/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 52 jit 52 1
+u0 18 91 0 [91]
+u1 14 73 0 [73] (714 725 725 -170 2) (0 -10 725 -10 0) (748 748 765 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 737 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 18 91 0 [140/140]
+s1 99823 0 14 73 0 [111/111] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1139/1152 1139/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 18 91 0 [64/64]
+s1 46137 0 14 73 0 [51/51] (503/512 510/512 2 1) (0/0 -7/0 0 1) (527/512 527/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 53 jit 53 1
+u0 18 91 0 [91]
+u1 14 73 0 [73] (714 725 725 -170 2) (0 -10 725 -10 0) (748 748 765 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 737 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 18 91 0 [140/140]
+s1 99823 0 14 73 0 [111/111] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1139/1152 1139/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 18 91 0 [64/64]
+s1 46137 0 14 73 0 [51/51] (503/512 510/512 2 1) (0/0 -7/0 0 1) (527/512 527/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 54 jit 54 1
+u0 18 91 0 [91]
+u1 14 73 0 [73] (714 725 725 -170 2) (0 -10 725 -10 0) (748 748 765 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 737 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 18 91 0 [140/140]
+s1 99823 0 14 73 0 [111/111] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1139/1152 1139/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 18 91 0 [64/64]
+s1 46137 0 14 73 0 [51/51] (503/512 510/512 2 1) (0/0 -7/0 0 1) (527/512 527/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 55 jit 55 1
+u0 18 91 0 [91]
+u1 14 73 0 [73] (714 725 725 -170 2) (0 -10 725 -10 0) (748 748 765 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 737 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 18 91 0 [140/140]
+s1 99823 0 14 73 0 [111/111] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1139/1152 1139/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 18 91 0 [64/64]
+s1 46137 0 14 73 0 [51/51] (503/512 510/512 2 1) (0/0 -7/0 0 1) (527/512 527/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 56 jit 56 1
+u0 18 91 0 [91]
+u1 14 73 0 [73] (714 725 725 -170 2) (0 -10 725 -10 0) (748 748 765 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 737 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 18 91 0 [140/140]
+s1 99823 0 14 73 0 [111/111] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1139/1152 1139/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 18 91 0 [64/64]
+s1 46137 0 14 73 0 [51/51] (503/512 510/512 2 1) (0/0 -7/0 0 1) (527/512 527/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 57 jit 57 1
+u0 18 91 0 [91]
+u1 14 73 0 [73] (714 725 725 -170 2) (0 -10 725 -10 0) (748 748 765 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 737 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 18 91 0 [140/140]
+s1 99823 0 14 73 0 [111/111] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1139/1152 1139/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 18 91 0 [64/64]
+s1 46137 0 14 73 0 [51/51] (503/512 510/512 2 1) (0/0 -7/0 0 1) (527/512 527/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 58 jit 58 1
+u0 18 91 0 [91]
+u1 14 73 0 [73] (714 725 725 -170 2) (0 -10 725 -10 0) (748 748 765 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 737 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 18 91 0 [140/140]
+s1 99823 0 14 73 0 [111/111] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1139/1152 1139/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 18 91 0 [64/64]
+s1 46137 0 14 73 0 [51/51] (503/512 510/512 2 1) (0/0 -7/0 0 1) (527/512 527/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 59 jit 59 1
+u0 18 91 0 [91]
+u1 14 73 0 [73] (714 725 725 -170 2) (0 -10 725 -10 0) (748 748 765 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 737 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 18 91 0 [140/140]
+s1 99823 0 14 73 0 [111/111] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1139/1152 1139/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 18 91 0 [64/64]
+s1 46137 0 14 73 0 [51/51] (503/512 510/512 2 1) (0/0 -7/0 0 1) (527/512 527/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 60 jit 60 1
+u0 18 91 0 [91]
+u1 14 73 0 [73] (714 725 725 -170 2) (0 -10 725 -10 0) (748 748 765 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 737 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 18 91 0 [140/140]
+s1 99823 0 14 73 0 [111/111] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1139/1152 1139/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 18 91 0 [64/64]
+s1 46137 0 14 73 0 [51/51] (503/512 510/512 2 1) (0/0 -7/0 0 1) (527/512 527/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 61 jit 61 1
+u0 18 91 0 [91]
+u1 14 73 0 [73] (714 725 725 -170 2) (0 -10 725 -10 0) (748 748 765 -240 2) (536 546 546 -10 18) (0 -10 546 -10 0) (-240 -240 737 -240 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 18 91 0 [140/140]
+s1 99823 0 14 73 0 [111/111] (1088/1088 1104/1088 2 1) (0/0 -15/0 0 1) (1139/1152 1139/1152 2 1) (816/832 832/832 18 1) (0/0 -15/0 0 1) (-366/-384 -366/-384 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 18 91 0 [64/64]
+s1 46137 0 14 73 0 [51/51] (503/512 510/512 2 1) (0/0 -7/0 0 1) (527/512 527/512 2 1) (377/384 384/384 18 1) (0/0 -7/0 0 1) (-169/-192 -169/-192 0 1)
+style 62 jit 62 1 unmeasured 24 24
+style 63 jit 63 1 unmeasured 24 24
+style 64 jit 64 1 unmeasured 24 24
+style 65 jit 65 1 unmeasured 24 24
+style 66 jit 66 1 unmeasured 24 24
+style 67 jit 67 1
+u0 4 24 0 []
+u1 4 24 0 [] (690 690 690 -133 2)
+scale 4 100663 100663 0 0 41c00000 1000
+s0 100663 0 4 24 1 []
+s1 100663 0 4 24 1 [] (1060/1088 1060/1088 2 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 4 24 1 []
+s1 46137 0 4 24 1 [] (486/512 486/512 2 1)
+style 68 jit 68 1 unmeasured 24 24
+style 69 jit 69 1 unmeasured 24 24
+style 70 jit 70 1 unmeasured 24 24
+style 71 jit 71 1 unmeasured 24 24
+style 72 jit 72 1 unmeasured 24 24
+style 73 jit 73 1 unmeasured 24 24
+style 74 jit 74 1 unmeasured 24 24
+style 75 jit 75 1 unmeasured 24 24
+style 76 jit 76 1 unmeasured 24 24
+style 77 jit 77 1 unmeasured 24 24
+style 78 jit 78 1 unmeasured 24 24
+style 79 jit 79 1 unmeasured 24 24
+style 80 jit 80 1 unmeasured 24 24
+style 81 jit 81 1 unmeasured 24 24
+style 82 jit 82 1 unmeasured 24 24
+style 83 jit 83 1 unmeasured 24 24
+style 84 jit 84 1 unmeasured 24 24
+style 85 jit 85 1 unmeasured 24 24
+style 86 jit 86 1
+u0 18 91 0 [91]
+u1 14 73 0 [73]
+scale 68 100663 100663 0 0 41c00000 1000
+s0 100663 0 18 91 0 [0/0]
+s1 100663 0 14 73 0 [0/0]
+scale 68 46137 46137 0 0 41300000 1000
+s0 46137 0 18 91 0 [0/0]
+s1 46137 0 14 73 0 [0/0]
+style 87 jit 87 1
+u0 18 91 0 [91]
+u1 14 73 0 [73]
+scale 68 100663 100663 0 0 41c00000 1000
+s0 100663 0 18 91 0 [0/0]
+s1 100663 0 14 73 0 [0/0]
+scale 68 46137 46137 0 0 41300000 1000
+s0 46137 0 18 91 0 [0/0]
+s1 46137 0 14 73 0 [0/0]
+style 88 jit 88 1
+u0 18 91 0 [91]
+u1 14 73 0 [73]
+scale 68 100663 100663 0 0 41c00000 1000
+s0 100663 0 18 91 0 [0/0]
+s1 100663 0 14 73 0 [0/0]
+scale 68 46137 46137 0 0 41300000 1000
+s0 46137 0 18 91 0 [0/0]
+s1 46137 0 14 73 0 [0/0]
+style 89 jit 89 1
+u0 18 91 0 [91]
+u1 14 73 0 [73]
+scale 68 100663 100663 0 0 41c00000 1000
+s0 100663 0 18 91 0 [0/0]
+s1 100663 0 14 73 0 [0/0]
+scale 68 46137 46137 0 0 41300000 1000
+s0 46137 0 18 91 0 [0/0]
+s1 46137 0 14 73 0 [0/0]
+style 90 jit 90 1 unmeasured 24 24
+font noto-sans-myanmar default 1000 0
+style 0 jit 0 1 unmeasured 24 24
+style 1 jit 1 1 unmeasured 24 24
+style 2 jit 2 1 unmeasured 24 24
+style 3 jit 3 1 unmeasured 24 24
+style 4 jit 4 1 unmeasured 24 24
+style 5 jit 5 1 unmeasured 24 24
+style 6 jit 6 1 unmeasured 24 24
+style 7 jit 7 1 unmeasured 24 24
+style 8 jit 8 1 unmeasured 24 24
+style 9 jit 9 1 unmeasured 24 24
+style 10 jit 10 1 unmeasured 24 24
+style 11 jit 11 1 unmeasured 24 24
+style 12 jit 12 1 unmeasured 24 24
+style 13 jit 13 1 unmeasured 24 24
+style 14 jit 14 1 unmeasured 24 24
+style 15 jit 15 1 unmeasured 24 24
+style 16 jit 16 1 unmeasured 24 24
+style 17 jit 17 1 unmeasured 24 24
+style 18 jit 18 1 unmeasured 24 24
+style 19 jit 19 1 unmeasured 24 24
+style 20 jit 20 1 unmeasured 24 24
+style 21 jit 21 1 unmeasured 24 24
+style 22 jit 22 1 unmeasured 24 24
+style 23 jit 23 1 unmeasured 24 24
+style 24 jit 24 1 unmeasured 24 24
+style 25 jit 25 1 unmeasured 24 24
+style 26 jit 26 1 unmeasured 24 24
+style 27 jit 27 1 unmeasured 24 24
+style 28 jit 28 1 unmeasured 24 24
+style 29 jit 29 1 unmeasured 24 24
+style 30 jit 30 1 unmeasured 24 24
+style 31 jit 31 1 unmeasured 24 24
+style 32 jit 32 1 unmeasured 24 24
+style 33 jit 33 1 unmeasured 24 24
+style 34 jit 34 1 unmeasured 24 24
+style 35 jit 35 1 unmeasured 24 24
+style 36 jit 36 1 unmeasured 24 24
+style 37 jit 37 1 unmeasured 24 24
+style 38 jit 38 1 unmeasured 24 24
+style 39 jit 39 1 unmeasured 24 24
+style 40 jit 40 1 unmeasured 24 24
+style 41 jit 41 1 unmeasured 24 24
+style 42 jit 42 1 unmeasured 24 24
+style 43 jit 43 1 unmeasured 24 24
+style 44 jit 44 1 unmeasured 24 24
+style 45 jit 45 1 unmeasured 24 24
+style 46 jit 46 1 unmeasured 24 24
+style 47 jit 47 1 unmeasured 24 24
+style 48 jit 48 1 unmeasured 24 24
+style 49 jit 49 1 unmeasured 24 24
+style 50 jit 50 1 unmeasured 24 24
+style 51 jit 51 1 unmeasured 24 24
+style 52 jit 52 1 unmeasured 24 24
+style 53 jit 53 1 unmeasured 24 24
+style 54 jit 54 1 unmeasured 24 24
+style 55 jit 55 1 unmeasured 24 24
+style 56 jit 56 1 unmeasured 24 24
+style 57 jit 57 1 unmeasured 24 24
+style 58 jit 58 1 unmeasured 24 24
+style 59 jit 59 1 unmeasured 24 24
+style 60 jit 60 1 unmeasured 24 24
+style 61 jit 61 1 unmeasured 24 24
+style 62 jit 62 1 unmeasured 24 24
+style 63 jit 63 1 unmeasured 24 24
+style 64 jit 64 1 unmeasured 24 24
+style 65 jit 65 1 unmeasured 24 24
+style 66 jit 66 1 unmeasured 24 24
+style 67 jit 67 1 unmeasured 24 24
+style 68 jit 68 1
+u0 18 91 0 [91]
+u1 14 74 0 [74] (536 546 546 -10 18) (0 -10 548 -10 0) (1003 1003 1004 -467 2) (-467 -467 1003 -467 0)
+scale 4 100663 99823 0 0 41c00000 1000
+s0 100663 0 18 91 0 [140/140]
+s1 99823 0 14 74 0 [113/113] (816/832 832/832 18 1) (0/0 -15/0 0 1) (1528/1536 1528/1536 2 1) (-711/-704 -711/-704 0 1)
+scale 4 46137 46137 0 0 41300000 1000
+s0 46137 0 18 91 0 [64/64]
+s1 46137 0 14 74 0 [52/52] (377/384 384/384 18 1) (0/0 -7/0 0 1) (706/704 706/704 2 1) (-329/-320 -329/-320 0 1)
+style 69 jit 69 1 unmeasured 24 24
+style 70 jit 70 1 unmeasured 24 24
+style 71 jit 71 1 unmeasured 24 24
+style 72 jit 72 1 unmeasured 24 24
+style 73 jit 73 1 unmeasured 24 24
+style 74 jit 74 1 unmeasured 24 24
+style 75 jit 75 1 unmeasured 24 24
+style 76 jit 76 1 unmeasured 24 24
+style 77 jit 77 1 unmeasured 24 24
+style 78 jit 78 1 unmeasured 24 24
+style 79 jit 79 1 unmeasured 24 24
+style 80 jit 80 1 unmeasured 24 24
+style 81 jit 81 1 unmeasured 24 24
+style 82 jit 82 1 unmeasured 24 24
+style 83 jit 83 1 unmeasured 24 24
+style 84 jit 84 1 unmeasured 24 24
+style 85 jit 85 1 unmeasured 24 24
+style 86 jit 86 1 unmeasured 24 24
+style 87 jit 87 1 unmeasured 24 24
+style 88 jit 88 1 unmeasured 24 24
+style 89 jit 89 1 unmeasured 24 24
+style 90 jit 90 1 unmeasured 24 24

@@ -1,0 +1,32 @@
+# A destroy that wipes the header, whether it is in the zero value's way last or not, of a generic type too.
+want engine/a.odin:12 arc-reset
+want engine/a.odin:16 arc-reset
+want engine/a.odin:21 arc-reset
+-- engine/a.odin --
+package mln_engine
+
+import "mln:support"
+
+Node :: struct {
+	using arc: support.Arc,
+	name:      string,
+}
+
+node_destroy :: proc(self: ^Node) {
+	delete(self.name)
+	self^ = {}
+}
+
+box_destroy :: proc(box: ^Box($T)) {
+	box^ = {}
+}
+
+other_destroy :: proc(self: ^Node) {
+	self.arc = {}
+	self^ = {}
+}
+
+Box :: struct($T: typeid) {
+	using arc: support.Arc,
+	value:     T,
+}

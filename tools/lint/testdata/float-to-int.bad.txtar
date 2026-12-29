@@ -1,0 +1,70 @@
+# Float→int conversions the lint can see, in library and test code.
+want engine/a.odin:18 float-to-int
+want engine/a.odin:19 float-to-int
+want engine/a.odin:20 float-to-int
+want engine/a.odin:21 float-to-int
+want engine/a.odin:23 float-to-int
+want engine/a.odin:24 float-to-int
+want engine/a.odin:25 float-to-int
+want engine/a.odin:28 float-to-int
+want engine/a.odin:30 float-to-int
+want engine/a.odin:35 float-to-int
+want engine/a.odin:38 float-to-int
+want engine/a_test.odin:6 float-to-int
+want tools/render/lib.odin:4 float-to-int
+-- engine/a.odin --
+package mln_engine
+
+import "core:math"
+
+Zoom :: distinct f64
+Tile_Index :: distinct u32
+Vec2 :: [2]f32
+
+Tile :: struct {
+	scale: f32,
+}
+
+cell_size :: proc(x: f64) -> f64 {
+	return x * 2
+}
+
+f :: proc(x: f64, v: Vec2, t: ^Tile, zs: []f64) -> int {
+	a := i32(x)
+	b := int(1.5 * x)
+	c := cast(u8)math.floor(x)
+	d := int(v.x)
+	z: Zoom = 2
+	e := int(z)
+	g := Tile_Index(t.scale)
+	h := int(cell_size(x))
+	total := 0
+	for w in zs {
+		total += int(w)
+	}
+	return int(a) + b + int(c) + d + e + int(g) + h + total + int(2.5)
+}
+
+weights :: proc(m: map[string]f32, tiles: []Tile) -> (total: int) {
+	for _, weight in m {
+		total += int(weight)
+	}
+	for tile in tiles {
+		total += int(tile.scale)
+	}
+	return
+}
+-- engine/a_test.odin --
+#+test
+#+private file
+package mln_engine
+
+expected :: proc(x: f32) -> u8 {
+	return u8(x * 255)
+}
+-- tools/render/lib.odin --
+package mln_tools_render
+
+pixels :: proc(scale: f64) -> int {
+	return int(scale * 512)
+}

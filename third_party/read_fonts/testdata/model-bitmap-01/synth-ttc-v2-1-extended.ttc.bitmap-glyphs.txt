@@ -1,0 +1,18 @@
+face 0: num_glyphs 8518 units_per_em 13264
+order -: source none len 0 empty true
+order BITMAPS: source none len 0 empty true
+order DEFAULT: source none len 0 empty true
+order ALL: source none len 0 empty true
+order OUTLINES: source none len 0 empty true
+order EMPTY: source none len 0 empty true
+order Cbdt,Sbix: source none len 0 empty true
+order Glyf,Ebdt,Colr,Cbdt: source none len 0 empty true
+face 1: num_glyphs 0 units_per_em 13264
+order -: source none len 0 empty true
+order BITMAPS: source none len 0 empty true
+order DEFAULT: source none len 0 empty true
+order ALL: source none len 0 empty true
+order OUTLINES: source none len 0 empty true
+order EMPTY: source none len 0 empty true
+order Cbdt,Sbix: source none len 0 empty true
+order Glyf,Ebdt,Colr,Cbdt: source none len 0 empty true

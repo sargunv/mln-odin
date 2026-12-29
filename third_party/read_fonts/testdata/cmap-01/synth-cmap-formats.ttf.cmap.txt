@@ -1,0 +1,665 @@
+font 0
+cmap version 0 num_tables 14 records 14 min 0..116
+best 9 platform 3 encoding 10 format 10
+uvs 3 format 15
+record 0 platform 0 raw 0 encoding 3 offset 116 symbol false mac_roman false
+  subtable format 4 language 0 min 0..9546 min_bytes 9546 data 9546
+  map 32 16 32 +
+  map 48 2 100 +
+  map 51 7 103 +
+  map 65 26 1 +
+  map 65535 1 0 .
+  map count 52
+  iter = r0.map
+  iter_default = r0.map
+  iter_small = r0.map
+  by_index format 4
+record 1 platform 0 raw 0 encoding 4 offset 188 symbol false mac_roman false
+  subtable format 12 language 7 min 0..64 min_bytes 64 data 9474
+  map 0 8 0 +
+  map 8 25 50 +
+  map 1114096 17 300 +
+  map 4294967280 1 4294967288 .
+  map 4294967294 2 6 +
+  map count 53
+  iter 0 17 0 +
+  iter 17 16 59 +
+  iter 1114096 22 300 +
+  iter 4294967280 7 4294967288 +
+  iter count 62
+  iter_default 0 17 0 +
+  iter_default 17 16 59 +
+  iter_default 1114096 16 300 +
+  iter_default count 49
+  iter_small 0 17 0 +
+  iter_small count 17
+  by_index format 12
+record 2 platform 0 raw 0 encoding 5 offset 252 symbol false mac_roman false
+  subtable format 14 language 0 min 0..21 min_bytes 21 data 9410
+  map count 0
+  iter = r2.map
+  iter_default = r2.map
+  iter_small = r2.map
+  uvs format 14 selectors 1
+  uvs_iter 65024 48 2 D .
+  uvs_iter 65024 50 2 V77 +
+  uvs_iter count 4
+  uvs_iter_default = r2.uvs_iter
+  uvs_iter_small = r2.uvs_iter
+  mv 65023 0:1:None 47:6:None 1114111:1:None
+  mv 65024 0:1:None 47:1:None 48:2:D 50:1:V77 51:1:V78 52:1:None 1114111:1:None
+  mv 65025 0:1:None 47:6:None 1114111:1:None
+  by_index format 14
+record 3 platform 0 raw 0 encoding 5 offset 299 symbol false mac_roman false
+  subtable format 15 language 0 min 0..21 min_bytes 21 data 9363
+  map = r2.map
+  iter = r2.map
+  iter_default = r2.map
+  iter_small = r2.map
+  uvs format 15 selectors 1
+  uvs_iter 65025 65 1 D .
+  uvs_iter 65025 66 1 V74565 .
+  uvs_iter 65025 67 1 V16777215 .
+  uvs_iter count 3
+  uvs_iter_default = r3.uvs_iter
+  uvs_iter_small = r3.uvs_iter
+  mv 65024 0:1:None 64:5:None 1114111:1:None
+  mv 65025 0:1:None 64:1:None 65:1:D 66:1:V74565 67:1:V16777215 68:1:None 1114111:1:None
+  mv 65026 0:1:None 64:5:None 1114111:1:None
+  by_index format 15
+record 4 platform 1 raw 1 encoding 0 offset 344 symbol false mac_roman true
+  subtable format 0 language 0 min 0..262 min_bytes 262 data 9318
+  map 0 1 0 .
+  map 1 1 7 .
+  map 2 1 14 .
+  map 3 1 21 .
+  map 4 1 28 .
+  map 5 1 35 .
+  map 6 1 42 .
+  map 7 1 49 .
+  map 8 1 56 .
+  map 9 1 63 .
+  map 10 1 70 .
+  map 11 1 77 .
+  map 12 1 84 .
+  map 13 1 91 .
+  map 14 1 98 .
+  map 15 1 105 .
+  map 16 1 112 .
+  map 17 1 119 .
+  map 18 1 126 .
+  map 19 1 133 .
+  map 20 1 140 .
+  map 21 1 147 .
+  map 22 1 154 .
+  map 23 1 161 .
+  map 24 1 168 .
+  map 25 1 175 .
+  map 26 1 182 .
+  map 27 1 189 .
+  map 28 1 196 .
+  map 29 1 203 .
+  map 30 1 210 .
+  map 31 1 217 .
+  map 32 1 224 .
+  map 33 1 231 .
+  map 34 1 238 .
+  map 35 1 245 .
+  map 36 1 252 .
+  map 37 1 3 .
+  map 38 1 10 .
+  map 39 1 17 .
+  map 40 1 24 .
+  map 41 1 31 .
+  map 42 1 38 .
+  map 43 1 45 .
+  map 44 1 52 .
+  map 45 1 59 .
+  map 46 1 66 .
+  map 47 1 73 .
+  map 48 1 80 .
+  map 49 1 87 .
+  map 50 1 94 .
+  map 51 1 101 .
+  map 52 1 108 .
+  map 53 1 115 .
+  map 54 1 122 .
+  map 55 1 129 .
+  map 56 1 136 .
+  map 57 1 143 .
+  map 58 1 150 .
+  map 59 1 157 .
+  map 60 1 164 .
+  map 61 1 171 .
+  map 62 1 178 .
+  map 63 1 185 .
+  map 64 1 192 .
+  map 65 1 199 .
+  map 66 1 206 .
+  map 67 1 213 .
+  map 68 1 220 .
+  map 69 1 227 .
+  map 70 1 234 .
+  map 71 1 241 .
+  map 72 1 248 .
+  map 73 1 255 .
+  map 74 1 6 .
+  map 75 1 13 .
+  map 76 1 20 .
+  map 77 1 27 .
+  map 78 1 34 .
+  map 79 1 41 .
+  map 80 1 48 .
+  map 81 1 55 .
+  map 82 1 62 .
+  map 83 1 69 .
+  map 84 1 76 .
+  map 85 1 83 .
+  map 86 1 90 .
+  map 87 1 97 .
+  map 88 1 104 .
+  map 89 1 111 .
+  map 90 1 118 .
+  map 91 1 125 .
+  map 92 1 132 .
+  map 93 1 139 .
+  map 94 1 146 .
+  map 95 1 153 .
+  map 96 1 160 .
+  map 97 1 167 .
+  map 98 1 174 .
+  map 99 1 181 .
+  map 100 1 188 .
+  map 101 1 195 .
+  map 102 1 202 .
+  map 103 1 209 .
+  map 104 1 216 .
+  map 105 1 223 .
+  map 106 1 230 .
+  map 107 1 237 .
+  map 108 1 244 .
+  map 109 1 251 .
+  map 110 1 2 .
+  map 111 1 9 .
+  map 112 1 16 .
+  map 113 1 23 .
+  map 114 1 30 .
+  map 115 1 37 .
+  map 116 1 44 .
+  map 117 1 51 .
+  map 118 1 58 .
+  map 119 1 65 .
+  map 120 1 72 .
+  map 121 1 79 .
+  map 122 1 86 .
+  map 123 1 93 .
+  map 124 1 100 .
+  map 125 1 107 .
+  map 126 1 114 .
+  map 127 1 121 .
+  map 128 1 128 .
+  map 129 1 135 .
+  map 130 1 142 .
+  map 131 1 149 .
+  map 132 1 156 .
+  map 133 1 163 .
+  map 134 1 170 .
+  map 135 1 177 .
+  map 136 1 184 .
+  map 137 1 191 .
+  map 138 1 198 .
+  map 139 1 205 .
+  map 140 1 212 .
+  map 141 1 219 .
+  map 142 1 226 .
+  map 143 1 233 .
+  map 144 1 240 .
+  map 145 1 247 .
+  map 146 1 254 .
+  map 147 1 5 .
+  map 148 1 12 .
+  map 149 1 19 .
+  map 150 1 26 .
+  map 151 1 33 .
+  map 152 1 40 .
+  map 153 1 47 .
+  map 154 1 54 .
+  map 155 1 61 .
+  map 156 1 68 .
+  map 157 1 75 .
+  map 158 1 82 .
+  map 159 1 89 .
+  map 160 1 96 .
+  map 161 1 103 .
+  map 162 1 110 .
+  map 163 1 117 .
+  map 164 1 124 .
+  map 165 1 131 .
+  map 166 1 138 .
+  map 167 1 145 .
+  map 168 1 152 .
+  map 169 1 159 .
+  map 170 1 166 .
+  map 171 1 173 .
+  map 172 1 180 .
+  map 173 1 187 .
+  map 174 1 194 .
+  map 175 1 201 .
+  map 176 1 208 .
+  map 177 1 215 .
+  map 178 1 222 .
+  map 179 1 229 .
+  map 180 1 236 .
+  map 181 1 243 .
+  map 182 1 250 .
+  map 183 1 1 .
+  map 184 1 8 .
+  map 185 1 15 .
+  map 186 1 22 .
+  map 187 1 29 .
+  map 188 1 36 .
+  map 189 1 43 .
+  map 190 1 50 .
+  map 191 1 57 .
+  map 192 1 64 .
+  map 193 1 71 .
+  map 194 1 78 .
+  map 195 1 85 .
+  map 196 1 92 .
+  map 197 1 99 .
+  map 198 1 106 .
+  map 199 1 113 .
+  map 200 1 120 .
+  map 201 1 127 .
+  map 202 1 134 .
+  map 203 1 141 .
+  map 204 1 148 .
+  map 205 1 155 .
+  map 206 1 162 .
+  map 207 1 169 .
+  map 208 1 176 .
+  map 209 1 183 .
+  map 210 1 190 .
+  map 211 1 197 .
+  map 212 1 204 .
+  map 213 1 211 .
+  map 214 1 218 .
+  map 215 1 225 .
+  map 216 1 232 .
+  map 217 1 239 .
+  map 218 1 246 .
+  map 219 1 253 .
+  map 220 1 4 .
+  map 221 1 11 .
+  map 222 1 18 .
+  map 223 1 25 .
+  map 224 1 32 .
+  map 225 1 39 .
+  map 226 1 46 .
+  map 227 1 53 .
+  map 228 1 60 .
+  map 229 1 67 .
+  map 230 1 74 .
+  map 231 1 81 .
+  map 232 1 88 .
+  map 233 1 95 .
+  map 234 1 102 .
+  map 235 1 109 .
+  map 236 1 116 .
+  map 237 1 123 .
+  map 238 1 130 .
+  map 239 1 137 .
+  map 240 1 144 .
+  map 241 1 151 .
+  map 242 1 158 .
+  map 243 1 165 .
+  map 244 1 172 .
+  map 245 1 179 .
+  map 246 1 186 .
+  map 247 1 193 .
+  map 248 1 200 .
+  map 249 1 207 .
+  map 250 1 214 .
+  map 251 1 221 .
+  map 252 1 228 .
+  map 253 1 235 .
+  map 254 1 242 .
+  map 255 1 249 .
+  map count 256
+  iter = r4.map
+  iter_default = r4.map
+  iter_small = r4.map
+  by_index format 0
+record 5 platform 1 raw 1 encoding 1 offset 606 symbol false mac_roman false
+  subtable format 6 language 0 min 0..90 min_bytes 90 data 9056
+  map 65520 1 0 .
+  map 65521 1 3 .
+  map 65522 1 6 .
+  map 65523 1 9 .
+  map 65524 1 12 .
+  map 65525 1 15 .
+  map 65526 1 18 .
+  map 65527 1 21 .
+  map 65528 1 24 .
+  map 65529 1 27 .
+  map 65530 1 30 .
+  map 65531 1 33 .
+  map 65532 1 36 .
+  map 65533 1 39 .
+  map 65534 1 42 .
+  map 65535 1 45 .
+  map 65536 1 48 .
+  map 65537 1 51 .
+  map 65538 1 54 .
+  map 65539 1 57 .
+  map 65540 1 60 .
+  map 65541 1 63 .
+  map 65542 1 66 .
+  map 65543 1 69 .
+  map 65544 1 72 .
+  map 65545 1 75 .
+  map 65546 1 78 .
+  map 65547 1 81 .
+  map 65548 1 84 .
+  map 65549 1 87 .
+  map 65550 1 90 .
+  map 65551 1 93 .
+  map 65552 1 96 .
+  map 65553 1 99 .
+  map 65554 1 102 .
+  map 65555 1 105 .
+  map 65556 1 108 .
+  map 65557 1 111 .
+  map 65558 1 114 .
+  map 65559 1 117 .
+  map count 40
+  iter = r5.map
+  iter_default = r5.map
+  iter_small = r5.map
+  by_index format 6
+record 6 platform 2 raw 2 encoding 0 offset 696 symbol false mac_roman false
+  subtable format 2 language 3 min 0..518 min_bytes 518 data 8966
+  map = r2.map
+  iter = r2.map
+  iter_default = r2.map
+  iter_small = r2.map
+  by_index format 2
+record 7 platform 3 raw 3 encoding 1 offset 1222 symbol false mac_roman false
+  subtable format 4 language 0 min 0..8440 min_bytes 8440 data 8440
+  map = r0.map
+  iter = r0.map
+  iter_default = r0.map
+  iter_small = r0.map
+  by_index format 4
+record 8 platform 3 raw 3 encoding 4 offset 1294 symbol false mac_roman false
+  subtable format 8 language 0 min 0..8220 min_bytes 8220 data 8368
+  map = r2.map
+  iter = r2.map
+  iter_default = r2.map
+  iter_small = r2.map
+  by_index format 8
+record 9 platform 3 raw 3 encoding 10 offset 9514 symbol false mac_roman false
+  subtable format 10 language 0 min 0..60 min_bytes 60 data 148
+  map 4294967280 1 200 .
+  map 4294967294 2 214 +
+  map count 3
+  iter 4294967280 16 200 +
+  iter 0 4 216 +
+  iter count 20
+  iter_default = r9.iter
+  iter_small = r9.iter
+  by_index format 10
+record 10 platform 4 raw 4 encoding 0 offset 9574 symbol false mac_roman false
+  subtable format 13 language 7 min 0..52 min_bytes 52 data 88
+  map 256 256 7 =
+  map 1113856 256 8 =
+  map 1114112 1 9 .
+  map count 513
+  iter 256 256 7 =
+  iter 1113856 256 8 =
+  iter 1114112 17 9 =
+  iter count 529
+  iter_default 256 256 7 =
+  iter_default 1113856 256 8 =
+  iter_default count 512
+  iter_small = r2.map
+  by_index format 13
+record 11 platform 5 raw 7 encoding 1 offset 9626 symbol false mac_roman false
+  subtable error Invalid format '9'
+  by_index error Invalid format '9'
+record 12 platform 3 raw 3 encoding 10 offset 9634 symbol false mac_roman false
+  subtable format 12 language 7 min 0..12016 min_bytes 0 data 28
+  map = r2.map
+  iter = r2.map
+  iter_default = r2.map
+  iter_small = r2.map
+  by_index format 12
+record 13 platform 3 raw 3 encoding 1 offset 65535 symbol false mac_roman false
+  subtable error An offset was out of bounds
+  by_index error An offset was out of bounds
+past error An offset was out of bounds
+cmap_map 0 8 0 +
+cmap_map 8 24 50 +
+cmap_map 32 16 32 +
+cmap_map 48 2 100 +
+cmap_map 50 1 94 .
+cmap_map 51 7 103 +
+cmap_map 58 1 150 .
+cmap_map 59 1 157 .
+cmap_map 60 1 164 .
+cmap_map 61 1 171 .
+cmap_map 62 1 178 .
+cmap_map 63 1 185 .
+cmap_map 64 1 192 .
+cmap_map 65 26 1 +
+cmap_map 91 1 125 .
+cmap_map 92 1 132 .
+cmap_map 93 1 139 .
+cmap_map 94 1 146 .
+cmap_map 95 1 153 .
+cmap_map 96 1 160 .
+cmap_map 97 1 167 .
+cmap_map 98 1 174 .
+cmap_map 99 1 181 .
+cmap_map 100 1 188 .
+cmap_map 101 1 195 .
+cmap_map 102 1 202 .
+cmap_map 103 1 209 .
+cmap_map 104 1 216 .
+cmap_map 105 1 223 .
+cmap_map 106 1 230 .
+cmap_map 107 1 237 .
+cmap_map 108 1 244 .
+cmap_map 109 1 251 .
+cmap_map 110 1 2 .
+cmap_map 111 1 9 .
+cmap_map 112 1 16 .
+cmap_map 113 1 23 .
+cmap_map 114 1 30 .
+cmap_map 115 1 37 .
+cmap_map 116 1 44 .
+cmap_map 117 1 51 .
+cmap_map 118 1 58 .
+cmap_map 119 1 65 .
+cmap_map 120 1 72 .
+cmap_map 121 1 79 .
+cmap_map 122 1 86 .
+cmap_map 123 1 93 .
+cmap_map 124 1 100 .
+cmap_map 125 1 107 .
+cmap_map 126 1 114 .
+cmap_map 127 1 121 .
+cmap_map 128 1 128 .
+cmap_map 129 1 135 .
+cmap_map 130 1 142 .
+cmap_map 131 1 149 .
+cmap_map 132 1 156 .
+cmap_map 133 1 163 .
+cmap_map 134 1 170 .
+cmap_map 135 1 177 .
+cmap_map 136 1 184 .
+cmap_map 137 1 191 .
+cmap_map 138 1 198 .
+cmap_map 139 1 205 .
+cmap_map 140 1 212 .
+cmap_map 141 1 219 .
+cmap_map 142 1 226 .
+cmap_map 143 1 233 .
+cmap_map 144 1 240 .
+cmap_map 145 1 247 .
+cmap_map 146 1 254 .
+cmap_map 147 1 5 .
+cmap_map 148 1 12 .
+cmap_map 149 1 19 .
+cmap_map 150 1 26 .
+cmap_map 151 1 33 .
+cmap_map 152 1 40 .
+cmap_map 153 1 47 .
+cmap_map 154 1 54 .
+cmap_map 155 1 61 .
+cmap_map 156 1 68 .
+cmap_map 157 1 75 .
+cmap_map 158 1 82 .
+cmap_map 159 1 89 .
+cmap_map 160 1 96 .
+cmap_map 161 1 103 .
+cmap_map 162 1 110 .
+cmap_map 163 1 117 .
+cmap_map 164 1 124 .
+cmap_map 165 1 131 .
+cmap_map 166 1 138 .
+cmap_map 167 1 145 .
+cmap_map 168 1 152 .
+cmap_map 169 1 159 .
+cmap_map 170 1 166 .
+cmap_map 171 1 173 .
+cmap_map 172 1 180 .
+cmap_map 173 1 187 .
+cmap_map 174 1 194 .
+cmap_map 175 1 201 .
+cmap_map 176 1 208 .
+cmap_map 177 1 215 .
+cmap_map 178 1 222 .
+cmap_map 179 1 229 .
+cmap_map 180 1 236 .
+cmap_map 181 1 243 .
+cmap_map 182 1 250 .
+cmap_map 183 1 1 .
+cmap_map 184 1 8 .
+cmap_map 185 1 15 .
+cmap_map 186 1 22 .
+cmap_map 187 1 29 .
+cmap_map 188 1 36 .
+cmap_map 189 1 43 .
+cmap_map 190 1 50 .
+cmap_map 191 1 57 .
+cmap_map 192 1 64 .
+cmap_map 193 1 71 .
+cmap_map 194 1 78 .
+cmap_map 195 1 85 .
+cmap_map 196 1 92 .
+cmap_map 197 1 99 .
+cmap_map 198 1 106 .
+cmap_map 199 1 113 .
+cmap_map 200 1 120 .
+cmap_map 201 1 127 .
+cmap_map 202 1 134 .
+cmap_map 203 1 141 .
+cmap_map 204 1 148 .
+cmap_map 205 1 155 .
+cmap_map 206 1 162 .
+cmap_map 207 1 169 .
+cmap_map 208 1 176 .
+cmap_map 209 1 183 .
+cmap_map 210 1 190 .
+cmap_map 211 1 197 .
+cmap_map 212 1 204 .
+cmap_map 213 1 211 .
+cmap_map 214 1 218 .
+cmap_map 215 1 225 .
+cmap_map 216 1 232 .
+cmap_map 217 1 239 .
+cmap_map 218 1 246 .
+cmap_map 219 1 253 .
+cmap_map 220 1 4 .
+cmap_map 221 1 11 .
+cmap_map 222 1 18 .
+cmap_map 223 1 25 .
+cmap_map 224 1 32 .
+cmap_map 225 1 39 .
+cmap_map 226 1 46 .
+cmap_map 227 1 53 .
+cmap_map 228 1 60 .
+cmap_map 229 1 67 .
+cmap_map 230 1 74 .
+cmap_map 231 1 81 .
+cmap_map 232 1 88 .
+cmap_map 233 1 95 .
+cmap_map 234 1 102 .
+cmap_map 235 1 109 .
+cmap_map 236 1 116 .
+cmap_map 237 1 123 .
+cmap_map 238 1 130 .
+cmap_map 239 1 137 .
+cmap_map 240 1 144 .
+cmap_map 241 1 151 .
+cmap_map 242 1 158 .
+cmap_map 243 1 165 .
+cmap_map 244 1 172 .
+cmap_map 245 1 179 .
+cmap_map 246 1 186 .
+cmap_map 247 1 193 .
+cmap_map 248 1 200 .
+cmap_map 249 1 207 .
+cmap_map 250 1 214 .
+cmap_map 251 1 221 .
+cmap_map 252 1 228 .
+cmap_map 253 1 235 .
+cmap_map 254 1 242 .
+cmap_map 255 1 249 .
+cmap_map 256 256 7 =
+cmap_map 65520 1 0 .
+cmap_map 65521 1 3 .
+cmap_map 65522 1 6 .
+cmap_map 65523 1 9 .
+cmap_map 65524 1 12 .
+cmap_map 65525 1 15 .
+cmap_map 65526 1 18 .
+cmap_map 65527 1 21 .
+cmap_map 65528 1 24 .
+cmap_map 65529 1 27 .
+cmap_map 65530 1 30 .
+cmap_map 65531 1 33 .
+cmap_map 65532 1 36 .
+cmap_map 65533 1 39 .
+cmap_map 65534 1 42 .
+cmap_map 65535 1 0 .
+cmap_map 65536 1 48 .
+cmap_map 65537 1 51 .
+cmap_map 65538 1 54 .
+cmap_map 65539 1 57 .
+cmap_map 65540 1 60 .
+cmap_map 65541 1 63 .
+cmap_map 65542 1 66 .
+cmap_map 65543 1 69 .
+cmap_map 65544 1 72 .
+cmap_map 65545 1 75 .
+cmap_map 65546 1 78 .
+cmap_map 65547 1 81 .
+cmap_map 65548 1 84 .
+cmap_map 65549 1 87 .
+cmap_map 65550 1 90 .
+cmap_map 65551 1 93 .
+cmap_map 65552 1 96 .
+cmap_map 65553 1 99 .
+cmap_map 65554 1 102 .
+cmap_map 65555 1 105 .
+cmap_map 65556 1 108 .
+cmap_map 65557 1 111 .
+cmap_map 65558 1 114 .
+cmap_map 65559 1 117 .
+cmap_map 1113856 240 8 =
+cmap_map 1114096 17 300 +
+cmap_map 4294967295 1 7 .
+cmap_map count 810
+dmap error the DMAP table is missing

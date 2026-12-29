@@ -1,0 +1,1295 @@
+call 0x0000 0 empty	-4 unknown plugin host opcode 0x0
+call 0x0001 0 empty	-1 JSON codec failed: EOF while parsing a value at line 1 column 0
+call 0x0001 0 zeros8	-1 JSON codec failed: expected value at line 1 column 1
+call 0x0001 0 zeros256+64	-1 JSON codec failed: expected value at line 1 column 1
+call 0x0001 0 ones16	-1 JSON codec failed: expected value at line 1 column 1
+call 0x0002 0 empty	-1 JSON codec failed: EOF while parsing a value at line 1 column 0
+call 0x0002 0 zeros8	-1 JSON codec failed: expected value at line 1 column 1
+call 0x0002 0 zeros256+64	-1 JSON codec failed: expected value at line 1 column 1
+call 0x0002 0 ones16	-1 JSON codec failed: expected value at line 1 column 1
+call 0x0003 0 empty	-1 JSON codec failed: EOF while parsing a value at line 1 column 0
+call 0x0003 0 zeros8	-1 JSON codec failed: expected value at line 1 column 1
+call 0x0003 0 zeros256+64	-1 JSON codec failed: expected value at line 1 column 1
+call 0x0003 0 ones16	-1 JSON codec failed: expected value at line 1 column 1
+call 0x0004 0 empty	-1 JSON codec failed: EOF while parsing a value at line 1 column 0
+call 0x0004 0 zeros8	-1 JSON codec failed: expected value at line 1 column 1
+call 0x0004 0 zeros256+64	-1 JSON codec failed: expected value at line 1 column 1
+call 0x0004 0 ones16	-1 JSON codec failed: expected value at line 1 column 1
+call 0x0005 0 empty	-4 unknown plugin host opcode 0x5
+call 0x0006 0 empty	-1 JSON codec failed: EOF while parsing a value at line 1 column 0
+call 0x0006 0 zeros8	-1 JSON codec failed: expected value at line 1 column 1
+call 0x0006 0 zeros256+64	-1 JSON codec failed: expected value at line 1 column 1
+call 0x0006 0 ones16	-1 JSON codec failed: expected value at line 1 column 1
+call 0x0007 0 empty	-4 unknown plugin host opcode 0x7
+call 0x000f 0 empty	-4 unknown plugin host opcode 0xf
+call 0x0010 0 empty	0 *
+call 0x0010 0 zeros8	0 *
+call 0x0010 0 zeros256+64	0 *
+call 0x0010 0 ones16	0 *
+call 0x0011 0 empty	-4 unknown plugin host opcode 0x11
+call 0x0100 0 empty	-4 unknown plugin host opcode 0x100
+call 0x0101 0 empty	-1 JSON codec failed: EOF while parsing a value at line 1 column 0
+call 0x0101 0 zeros8	-1 JSON codec failed: expected value at line 1 column 1
+call 0x0101 0 zeros256+64	-1 JSON codec failed: expected value at line 1 column 1
+call 0x0101 0 ones16	-1 JSON codec failed: expected value at line 1 column 1
+call 0x0102 0 empty	0
+call 0x0102 0 zeros8	0
+call 0x0102 0 zeros256+64	0
+call 0x0102 0 ones16	0
+call 0x0103 0 empty	-1 program handle must not be 0
+call 0x0103 0 zeros8	-1 program handle must not be 0
+call 0x0103 0 zeros256+64	-1 program handle must not be 0
+call 0x0103 0 ones16	-1 program handle must not be 0
+call 0x0104 0 empty	-1 program handle must not be 0
+call 0x0104 0 zeros8	-1 program handle must not be 0
+call 0x0104 0 zeros256+64	-1 program handle must not be 0
+call 0x0104 0 ones16	-1 program handle must not be 0
+call 0x0105 0 empty	-1 invalid resources handle 0
+call 0x0105 0 zeros8	-1 invalid resources handle 0
+call 0x0105 0 zeros256+64	-1 invalid resources handle 0
+call 0x0105 0 ones16	-1 invalid resources handle 0
+call 0x0106 0 empty	0
+call 0x0106 0 zeros8	0
+call 0x0106 0 zeros256+64	0
+call 0x0106 0 ones16	0
+call 0x0107 0 empty	-1 wire decode failed: unexpected end of input
+call 0x0107 0 zeros8	-1 wire decode failed: unexpected end of input
+call 0x0107 0 zeros256+64	-1 wire decode failed: bytes after the end
+call 0x0107 0 ones16	-1 wire decode failed: varint too long
+call 0x0108 0 empty	-4 unknown plugin host opcode 0x108
+call 0x0200 0 empty	-4 unknown plugin host opcode 0x200
+call 0x0201 0 empty	-1 invalid evaluated_layer handle 0
+call 0x0201 0 zeros8	-1 invalid evaluated_layer handle 0
+call 0x0201 0 zeros256+64	-1 invalid evaluated_layer handle 0
+call 0x0201 0 ones16	-1 invalid evaluated_layer handle 0
+call 0x0202 0 empty	-1 invalid evaluated_layer handle 0
+call 0x0202 0 zeros8	-1 invalid evaluated_layer handle 0
+call 0x0202 0 zeros256+64	-1 invalid evaluated_layer handle 0
+call 0x0202 0 ones16	-1 invalid evaluated_layer handle 0
+call 0x0203 0 empty	-1 invalid evaluated_layer handle 0
+call 0x0203 0 zeros8	-1 invalid evaluated_layer handle 0
+call 0x0203 0 zeros256+64	-1 invalid evaluated_layer handle 0
+call 0x0203 0 ones16	-1 invalid evaluated_layer handle 0
+call 0x0204 0 empty	-1 invalid evaluate_cx handle 0
+call 0x0204 0 zeros8	-1 invalid evaluate_cx handle 0
+call 0x0204 0 zeros256+64	-1 invalid evaluate_cx handle 0
+call 0x0204 0 ones16	-1 invalid evaluate_cx handle 0
+call 0x0205 0 empty	-4 unknown plugin host opcode 0x205
+call 0x0300 0 empty	-4 unknown plugin host opcode 0x300
+call 0x0301 0 empty	-1 invalid view handle 0
+call 0x0301 0 zeros8	-1 invalid view handle 0
+call 0x0301 0 zeros256+64	-1 invalid view handle 0
+call 0x0301 0 ones16	-1 invalid view handle 0
+call 0x0302 0 empty	-1 invalid view handle 0
+call 0x0302 0 zeros8	-1 invalid view handle 0
+call 0x0302 0 zeros256+64	-1 invalid view handle 0
+call 0x0302 0 ones16	-1 invalid view handle 0
+call 0x0303 0 empty	-1 invalid view handle 0
+call 0x0303 0 zeros8	-1 invalid view handle 0
+call 0x0303 0 zeros256+64	-1 invalid view handle 0
+call 0x0303 0 ones16	-1 invalid view handle 0
+call 0x0304 0 empty	-1 invalid view handle 0
+call 0x0304 0 zeros8	-1 invalid view handle 0
+call 0x0304 0 zeros256+64	-1 invalid view handle 0
+call 0x0304 0 ones16	-1 invalid view handle 0
+call 0x0305 0 empty	-1 invalid view handle 0
+call 0x0305 0 zeros8	-1 invalid view handle 0
+call 0x0305 0 zeros256+64	-1 invalid view handle 0
+call 0x0305 0 ones16	-1 invalid view handle 0
+call 0x0306 0 empty	-1 invalid view handle 0
+call 0x0306 0 zeros8	-1 invalid view handle 0
+call 0x0306 0 zeros256+64	-1 invalid view handle 0
+call 0x0306 0 ones16	-1 invalid view handle 0
+call 0x0307 0 empty	-1 invalid view handle 0
+call 0x0307 0 zeros8	-1 invalid view handle 0
+call 0x0307 0 zeros256+64	-1 invalid view handle 0
+call 0x0307 0 ones16	-1 invalid view handle 0
+call 0x0308 0 empty	-1 invalid view handle 0
+call 0x0308 0 zeros8	-1 invalid view handle 0
+call 0x0308 0 zeros256+64	-1 invalid view handle 0
+call 0x0308 0 ones16	-1 invalid view handle 0
+call 0x0309 0 empty	-1 invalid view handle 0
+call 0x0309 0 zeros8	-1 invalid view handle 0
+call 0x0309 0 zeros256+64	-1 invalid view handle 0
+call 0x0309 0 ones16	-1 invalid view handle 0
+call 0x030a 0 empty	-1 invalid view handle 0
+call 0x030a 0 zeros8	-1 invalid view handle 0
+call 0x030a 0 zeros256+64	-1 invalid view handle 0
+call 0x030a 0 ones16	-1 invalid view handle 0
+call 0x030b 0 empty	-1 invalid view handle 0
+call 0x030b 0 zeros8	-1 invalid view handle 0
+call 0x030b 0 zeros256+64	-1 invalid view handle 0
+call 0x030b 0 ones16	-1 invalid view handle 0
+call 0x030c 0 empty	-1 invalid view handle 0
+call 0x030c 0 zeros8	-1 invalid view handle 0
+call 0x030c 0 zeros256+64	-1 invalid view handle 0
+call 0x030c 0 ones16	-1 invalid view handle 0
+call 0x030d 0 empty	-4 unknown plugin host opcode 0x30d
+call 0x030f 0 empty	-4 unknown plugin host opcode 0x30f
+call 0x0310 0 empty	-1 invalid frame handle 0
+call 0x0310 0 zeros8	-1 invalid frame handle 0
+call 0x0310 0 zeros256+64	-1 invalid frame handle 0
+call 0x0310 0 ones16	-1 invalid frame handle 0
+call 0x0311 0 empty	-1 invalid frame handle 0
+call 0x0311 0 zeros8	-1 invalid frame handle 0
+call 0x0311 0 zeros256+64	-1 invalid frame handle 0
+call 0x0311 0 ones16	-1 invalid frame handle 0
+call 0x0312 0 empty	-1 invalid frame handle 0
+call 0x0312 0 zeros8	-1 invalid frame handle 0
+call 0x0312 0 zeros256+64	-1 invalid frame handle 0
+call 0x0312 0 ones16	-1 invalid frame handle 0
+call 0x0313 0 empty	-1 invalid frame handle 0
+call 0x0313 0 zeros8	-1 invalid frame handle 0
+call 0x0313 0 zeros256+64	-1 invalid frame handle 0
+call 0x0313 0 ones16	-1 invalid frame handle 0
+call 0x0314 0 empty	-1 invalid frame handle 0
+call 0x0314 0 zeros8	-1 invalid frame handle 0
+call 0x0314 0 zeros256+64	-1 invalid frame handle 0
+call 0x0314 0 ones16	-1 invalid frame handle 0
+call 0x0315 0 empty	-1 invalid frame handle 0
+call 0x0315 0 zeros8	-1 invalid frame handle 0
+call 0x0315 0 zeros256+64	-1 invalid frame handle 0
+call 0x0315 0 ones16	-1 invalid frame handle 0
+call 0x0316 0 empty	-4 unknown plugin host opcode 0x316
+call 0x0317 0 empty	-1 invalid frame handle 0
+call 0x0317 0 zeros8	-1 invalid frame handle 0
+call 0x0317 0 zeros256+64	-1 invalid frame handle 0
+call 0x0317 0 ones16	-1 invalid frame handle 0
+call 0x0318 0 empty	-1 invalid frame handle 0
+call 0x0318 0 zeros8	-1 invalid frame handle 0
+call 0x0318 0 zeros256+64	-1 invalid frame handle 0
+call 0x0318 0 ones16	-1 invalid frame handle 0
+call 0x0319 0 empty	-1 invalid frame handle 0
+call 0x0319 0 zeros8	-1 invalid frame handle 0
+call 0x0319 0 zeros256+64	-1 invalid frame handle 0
+call 0x0319 0 ones16	-1 invalid frame handle 0
+call 0x031a 0 empty	-4 unknown plugin host opcode 0x31a
+call 0x0400 0 empty	-4 unknown plugin host opcode 0x400
+call 0x0401 0 empty	-1 invalid tile handle 0
+call 0x0401 0 zeros8	-1 invalid tile handle 0
+call 0x0401 0 zeros256+64	-1 invalid tile handle 0
+call 0x0401 0 ones16	-1 invalid tile handle 0
+call 0x0402 0 empty	-1 invalid tile handle 0
+call 0x0402 0 zeros8	-1 invalid tile handle 0
+call 0x0402 0 zeros256+64	-1 invalid tile handle 0
+call 0x0402 0 ones16	-1 invalid tile handle 0
+call 0x0403 0 empty	-1 invalid tile handle 0
+call 0x0403 0 zeros8	-1 invalid tile handle 0
+call 0x0403 0 zeros256+64	-1 invalid tile handle 0
+call 0x0403 0 ones16	-1 invalid tile handle 0
+call 0x0404 0 empty	-1 invalid tile handle 0
+call 0x0404 0 zeros8	-1 invalid tile handle 0
+call 0x0404 0 zeros256+64	-1 invalid tile handle 0
+call 0x0404 0 ones16	-1 invalid tile handle 0
+call 0x0405 0 empty	-1 invalid tile handle 0
+call 0x0405 0 zeros8	-1 invalid tile handle 0
+call 0x0405 0 zeros256+64	-1 invalid tile handle 0
+call 0x0405 0 ones16	-1 invalid tile handle 0
+call 0x0406 0 empty	-1 invalid tile handle 0
+call 0x0406 0 zeros8	-1 invalid tile handle 0
+call 0x0406 0 zeros256+64	-1 invalid tile handle 0
+call 0x0406 0 ones16	-1 invalid tile handle 0
+call 0x0407 0 empty	-1 invalid tile handle 0
+call 0x0407 0 zeros8	-1 invalid tile handle 0
+call 0x0407 0 zeros256+64	-1 invalid tile handle 0
+call 0x0407 0 ones16	-1 invalid tile handle 0
+call 0x0408 0 empty	-4 unknown plugin host opcode 0x408
+call 0x040f 0 empty	-4 unknown plugin host opcode 0x40f
+call 0x0410 0 empty	-1 invalid tile_geometry handle 0
+call 0x0410 0 zeros8	-1 invalid tile_geometry handle 0
+call 0x0410 0 zeros256+64	-1 invalid tile_geometry handle 0
+call 0x0410 0 ones16	-1 invalid tile_geometry handle 0
+call 0x0411 0 empty	-1 invalid tile_geometry handle 0
+call 0x0411 0 zeros8	-1 invalid tile_geometry handle 0
+call 0x0411 0 zeros256+64	-1 invalid tile_geometry handle 0
+call 0x0411 0 ones16	-1 invalid tile_geometry handle 0
+call 0x0412 0 empty	-1 invalid tile_geometry handle 0
+call 0x0412 0 zeros8	-1 invalid tile_geometry handle 0
+call 0x0412 0 zeros256+64	-1 invalid tile_geometry handle 0
+call 0x0412 0 ones16	-1 invalid tile_geometry handle 0
+call 0x0413 0 empty	-4 unknown plugin host opcode 0x413
+call 0x0500 0 empty	-4 unknown plugin host opcode 0x500
+call 0x0501 0 empty	-1 invalid update_cx handle 0
+call 0x0501 0 zeros8	-1 invalid update_cx handle 0
+call 0x0501 0 zeros256+64	-1 invalid update_cx handle 0
+call 0x0501 0 ones16	-1 invalid update_cx handle 0
+call 0x0502 0 empty	-1 invalid update_cx handle 0
+call 0x0502 0 zeros8	-1 invalid update_cx handle 0
+call 0x0502 0 zeros256+64	-1 invalid update_cx handle 0
+call 0x0502 0 ones16	-1 invalid update_cx handle 0
+call 0x0503 0 empty	-1 invalid update_cx handle 0
+call 0x0503 0 zeros8	-1 invalid update_cx handle 0
+call 0x0503 0 zeros256+64	-1 invalid update_cx handle 0
+call 0x0503 0 ones16	-1 invalid update_cx handle 0
+call 0x0504 0 empty	-4 unknown plugin host opcode 0x504
+call 0x050f 0 empty	-4 unknown plugin host opcode 0x50f
+call 0x0510 0 empty	-1 invalid prepare_cx handle 0
+call 0x0510 0 zeros8	-1 invalid prepare_cx handle 0
+call 0x0510 0 zeros256+64	-1 invalid prepare_cx handle 0
+call 0x0510 0 ones16	-1 invalid prepare_cx handle 0
+call 0x0511 0 empty	-1 invalid prepare_cx handle 0
+call 0x0511 0 zeros8	-1 invalid prepare_cx handle 0
+call 0x0511 0 zeros256+64	-1 invalid prepare_cx handle 0
+call 0x0511 0 ones16	-1 invalid prepare_cx handle 0
+call 0x0512 0 empty	-1 invalid prepare_cx handle 0
+call 0x0512 0 zeros8	-1 invalid prepare_cx handle 0
+call 0x0512 0 zeros256+64	-1 invalid prepare_cx handle 0
+call 0x0512 0 ones16	-1 invalid prepare_cx handle 0
+call 0x0513 0 empty	-1 invalid prepare_cx handle 0
+call 0x0513 0 zeros8	-1 invalid prepare_cx handle 0
+call 0x0513 0 zeros256+64	-1 invalid prepare_cx handle 0
+call 0x0513 0 ones16	-1 invalid prepare_cx handle 0
+call 0x0514 0 empty	-1 invalid prepare_cx handle 0
+call 0x0514 0 zeros8	-1 invalid prepare_cx handle 0
+call 0x0514 0 zeros256+64	-1 invalid prepare_cx handle 0
+call 0x0514 0 ones16	-1 invalid prepare_cx handle 0
+call 0x0515 0 empty	-1 invalid prepare_cx handle 0
+call 0x0515 0 zeros8	-1 invalid prepare_cx handle 0
+call 0x0515 0 zeros256+64	-1 invalid prepare_cx handle 0
+call 0x0515 0 ones16	-1 invalid prepare_cx handle 0
+call 0x0516 0 empty	-1 invalid prepare_cx handle 0
+call 0x0516 0 zeros8	-1 invalid prepare_cx handle 0
+call 0x0516 0 zeros256+64	-1 invalid prepare_cx handle 0
+call 0x0516 0 ones16	-1 invalid prepare_cx handle 0
+call 0x0517 0 empty	-1 wire decode failed: unexpected end of input
+call 0x0517 0 zeros8	-1 wire decode failed: bytes after the end
+call 0x0517 0 zeros256+64	-1 wire decode failed: bytes after the end
+call 0x0517 0 ones16	-1 wire decode failed: varint too long
+call 0x0518 0 empty	-1 invalid prepare_cx handle 0
+call 0x0518 0 zeros8	-1 invalid prepare_cx handle 0
+call 0x0518 0 zeros256+64	-1 invalid prepare_cx handle 0
+call 0x0518 0 ones16	-1 invalid prepare_cx handle 0
+call 0x0519 0 empty	-4 unknown plugin host opcode 0x519
+call 0x0600 0 empty	-4 unknown plugin host opcode 0x600
+call 0x0601 0 empty	-1 invalid tile_build_cx handle 0
+call 0x0601 0 zeros8	-1 invalid tile_build_cx handle 0
+call 0x0601 0 zeros256+64	-1 invalid tile_build_cx handle 0
+call 0x0601 0 ones16	-1 invalid tile_build_cx handle 0
+call 0x0602 0 empty	-1 wire decode failed: unexpected end of input
+call 0x0602 0 zeros8	-1 wire decode failed: bytes after the end
+call 0x0602 0 zeros256+64	-1 wire decode failed: bytes after the end
+call 0x0602 0 ones16	-1 wire decode failed: varint too long
+call 0x0603 0 empty	-1 wire decode failed: unexpected end of input
+call 0x0603 0 zeros8	-1 wire decode failed: bytes after the end
+call 0x0603 0 zeros256+64	-1 wire decode failed: bytes after the end
+call 0x0603 0 ones16	-1 wire decode failed: varint too long
+call 0x0604 0 empty	-1 wire decode failed: unexpected end of input
+call 0x0604 0 zeros8	-1 wire decode failed: bytes after the end
+call 0x0604 0 zeros256+64	-1 wire decode failed: bytes after the end
+call 0x0604 0 ones16	-1 wire decode failed: varint too long
+call 0x0605 0 empty	-1 wire decode failed: unexpected end of input
+call 0x0605 0 zeros8	-1 wire decode failed: bytes after the end
+call 0x0605 0 zeros256+64	-1 wire decode failed: bytes after the end
+call 0x0605 0 ones16	-1 wire decode failed: varint too long
+call 0x0606 0 empty	-1 wire decode failed: unexpected end of input
+call 0x0606 0 zeros8	-1 wire decode failed: bytes after the end
+call 0x0606 0 zeros256+64	-1 wire decode failed: bytes after the end
+call 0x0606 0 ones16	-1 wire decode failed: varint too long
+call 0x0607 0 empty	-1 wire decode failed: unexpected end of input
+call 0x0607 0 zeros8	-1 wire decode failed: bytes after the end
+call 0x0607 0 zeros256+64	-1 wire decode failed: bytes after the end
+call 0x0607 0 ones16	-1 wire decode failed: varint too long
+call 0x0608 0 empty	-1 invalid tile_build_cx handle 0
+call 0x0608 0 zeros8	-1 invalid tile_build_cx handle 0
+call 0x0608 0 zeros256+64	-1 invalid tile_build_cx handle 0
+call 0x0608 0 ones16	-1 invalid tile_build_cx handle 0
+call 0x0609 0 empty	-1 wire decode failed: unexpected end of input
+call 0x0609 0 zeros8	-1 wire decode failed: bytes after the end
+call 0x0609 0 zeros256+64	-1 wire decode failed: bytes after the end
+call 0x0609 0 ones16	-1 wire decode failed: varint too long
+call 0x060a 0 empty	-1 invalid tile_build_cx handle 0
+call 0x060a 0 zeros8	-1 invalid tile_build_cx handle 0
+call 0x060a 0 zeros256+64	-1 invalid tile_build_cx handle 0
+call 0x060a 0 ones16	-1 invalid tile_build_cx handle 0
+call 0x060b 0 empty	-4 unknown plugin host opcode 0x60b
+call 0x060f 0 empty	-4 unknown plugin host opcode 0x60f
+call 0x0610 0 empty	-1 invalid tile_geometry_builder handle 0
+call 0x0610 0 zeros8	-1 invalid tile_geometry_builder handle 0
+call 0x0610 0 zeros256+64	-1 invalid tile_geometry_builder handle 0
+call 0x0610 0 ones16	-1 invalid tile_geometry_builder handle 0
+call 0x0611 0 empty	-1 invalid tile_geometry_builder handle 0
+call 0x0611 0 zeros8	-1 invalid tile_geometry_builder handle 0
+call 0x0611 0 zeros256+64	-1 invalid tile_geometry_builder handle 0
+call 0x0611 0 ones16	-1 invalid tile_geometry_builder handle 0
+call 0x0612 0 empty	-1 invalid tile_geometry_builder handle 0
+call 0x0612 0 zeros8	-1 invalid tile_geometry_builder handle 0
+call 0x0612 0 zeros256+64	-1 invalid tile_geometry_builder handle 0
+call 0x0612 0 ones16	-1 invalid tile_geometry_builder handle 0
+call 0x0613 0 empty	-1 invalid tile_geometry_builder handle 0
+call 0x0613 0 zeros8	-1 invalid tile_geometry_builder handle 0
+call 0x0613 0 zeros256+64	-1 invalid tile_geometry_builder handle 0
+call 0x0613 0 ones16	-1 invalid tile_geometry_builder handle 0
+call 0x0614 0 empty	-1 invalid tile_geometry_builder handle 0
+call 0x0614 0 zeros8	-1 invalid tile_geometry_builder handle 0
+call 0x0614 0 zeros256+64	-1 invalid tile_geometry_builder handle 0
+call 0x0614 0 ones16	-1 invalid tile_geometry_builder handle 0
+call 0x0615 0 empty	-1 invalid tile_geometry_builder handle 0
+call 0x0615 0 zeros8	-1 invalid tile_geometry_builder handle 0
+call 0x0615 0 zeros256+64	-1 invalid tile_geometry_builder handle 0
+call 0x0615 0 ones16	-1 invalid tile_geometry_builder handle 0
+call 0x0616 0 empty	-4 unknown plugin host opcode 0x616
+call 0x0700 0 empty	-4 unknown plugin host opcode 0x700
+call 0x0701 0 empty	-1 invalid resources handle 0
+call 0x0701 0 zeros8	-1 invalid resources handle 0
+call 0x0701 0 zeros256+64	-1 invalid resources handle 0
+call 0x0701 0 ones16	-1 invalid resources handle 0
+call 0x0702 0 empty	-1 invalid resources handle 0
+call 0x0702 0 zeros8	-1 invalid resources handle 0
+call 0x0702 0 zeros256+64	-1 invalid resources handle 0
+call 0x0702 0 ones16	-1 invalid resources handle 0
+call 0x0703 0 empty	-1 invalid resources handle 0
+call 0x0703 0 zeros8	-1 invalid resources handle 0
+call 0x0703 0 zeros256+64	-1 invalid resources handle 0
+call 0x0703 0 ones16	-1 invalid resources handle 0
+call 0x0704 0 empty	-1 invalid resources handle 0
+call 0x0704 0 zeros8	-1 invalid resources handle 0
+call 0x0704 0 zeros256+64	-1 invalid resources handle 0
+call 0x0704 0 ones16	-1 invalid resources handle 0
+call 0x0705 0 empty	-1 invalid resources handle 0
+call 0x0705 0 zeros8	-1 invalid resources handle 0
+call 0x0705 0 zeros256+64	-1 invalid resources handle 0
+call 0x0705 0 ones16	-1 invalid resources handle 0
+call 0x0706 0 empty	-1 invalid resources handle 0
+call 0x0706 0 zeros8	-1 invalid resources handle 0
+call 0x0706 0 zeros256+64	-1 invalid resources handle 0
+call 0x0706 0 ones16	-1 invalid resources handle 0
+call 0x0707 0 empty	-1 invalid resources handle 0
+call 0x0707 0 zeros8	-1 invalid resources handle 0
+call 0x0707 0 zeros256+64	-1 invalid resources handle 0
+call 0x0707 0 ones16	-1 invalid resources handle 0
+call 0x0708 0 empty	-1 invalid resources handle 0
+call 0x0708 0 zeros8	-1 invalid resources handle 0
+call 0x0708 0 zeros256+64	-1 invalid resources handle 0
+call 0x0708 0 ones16	-1 invalid resources handle 0
+call 0x0709 0 empty	-1 invalid resources handle 0
+call 0x0709 0 zeros8	-1 invalid resources handle 0
+call 0x0709 0 zeros256+64	-1 invalid resources handle 0
+call 0x0709 0 ones16	-1 invalid resources handle 0
+call 0x070a 0 empty	0 00
+call 0x070a 0 zeros8	0 00
+call 0x070a 0 zeros256+64	0 00
+call 0x070a 0 ones16	0 00
+call 0x070b 0 empty	-1 invalid resources handle 0
+call 0x070b 0 zeros8	-1 invalid resources handle 0
+call 0x070b 0 zeros256+64	-1 invalid resources handle 0
+call 0x070b 0 ones16	-1 invalid resources handle 0
+call 0x070c 0 empty	-1 invalid resources handle 0
+call 0x070c 0 zeros8	-1 invalid resources handle 0
+call 0x070c 0 zeros256+64	-1 invalid resources handle 0
+call 0x070c 0 ones16	-1 invalid resources handle 0
+call 0x070d 0 empty	-1 invalid resources handle 0
+call 0x070d 0 zeros8	-1 invalid resources handle 0
+call 0x070d 0 zeros256+64	-1 invalid resources handle 0
+call 0x070d 0 ones16	-1 invalid resources handle 0
+call 0x070e 0 empty	-1 invalid resources handle 0
+call 0x070e 0 zeros8	-1 invalid resources handle 0
+call 0x070e 0 zeros256+64	-1 invalid resources handle 0
+call 0x070e 0 ones16	-1 invalid resources handle 0
+call 0x070f 0 empty	-1 invalid resources handle 0
+call 0x070f 0 zeros8	-1 invalid resources handle 0
+call 0x070f 0 zeros256+64	-1 invalid resources handle 0
+call 0x070f 0 ones16	-1 invalid resources handle 0
+call 0x0710 0 empty	-1 unknown texture handle 0
+call 0x0710 0 zeros8	-1 unknown texture handle 0
+call 0x0710 0 zeros256+64	-1 unknown texture handle 0
+call 0x0710 0 ones16	-1 unknown texture handle 0
+call 0x0711 0 empty	0
+call 0x0711 0 zeros8	0
+call 0x0711 0 zeros256+64	0
+call 0x0711 0 ones16	0
+call 0x0712 0 empty	0
+call 0x0712 0 zeros8	0
+call 0x0712 0 zeros256+64	0
+call 0x0712 0 ones16	0
+call 0x0713 0 empty	0
+call 0x0713 0 zeros8	0
+call 0x0713 0 zeros256+64	0
+call 0x0713 0 ones16	0
+call 0x0714 0 empty	0
+call 0x0714 0 zeros8	0
+call 0x0714 0 zeros256+64	0
+call 0x0714 0 ones16	0
+call 0x0715 0 empty	0
+call 0x0715 0 zeros8	0
+call 0x0715 0 zeros256+64	0
+call 0x0715 0 ones16	0
+call 0x0716 0 empty	0
+call 0x0716 0 zeros8	0
+call 0x0716 0 zeros256+64	0
+call 0x0716 0 ones16	0
+call 0x0717 0 empty	-4 unknown plugin host opcode 0x717
+call 0x0800 0 empty	-4 unknown plugin host opcode 0x800
+call 0x0801 0 empty	-1 invalid draws handle 0
+call 0x0801 0 zeros8	-1 invalid draws handle 0
+call 0x0801 0 zeros256+64	-1 invalid draws handle 0
+call 0x0801 0 ones16	-1 invalid draws handle 0
+call 0x0802 0 empty	-1 invalid draws handle 0
+call 0x0802 0 zeros8	-1 invalid draws handle 0
+call 0x0802 0 zeros256+64	-1 invalid draws handle 0
+call 0x0802 0 ones16	-1 invalid draws handle 0
+call 0x0803 0 empty	-1 invalid draws handle 0
+call 0x0803 0 zeros8	-1 invalid draws handle 0
+call 0x0803 0 zeros256+64	-1 invalid draws handle 0
+call 0x0803 0 ones16	-1 invalid draws handle 0
+call 0x0804 0 empty	-1 invalid draws handle 0
+call 0x0804 0 zeros8	-1 invalid draws handle 0
+call 0x0804 0 zeros256+64	-1 invalid draws handle 0
+call 0x0804 0 ones16	-1 invalid draws handle 0
+call 0x0805 0 empty	-4 unknown plugin host opcode 0x805
+call 0x080f 0 empty	-4 unknown plugin host opcode 0x80f
+call 0x0810 0 empty	-1 unknown after_gpu handle 0
+call 0x0810 0 zeros8	-1 unknown after_gpu handle 0
+call 0x0810 0 zeros256+64	-1 unknown after_gpu handle 0
+call 0x0810 0 ones16	-1 unknown after_gpu handle 0
+call 0x0811 0 empty	0
+call 0x0811 0 zeros8	0
+call 0x0811 0 zeros256+64	0
+call 0x0811 0 ones16	0
+call 0x0812 0 empty	-1 unknown after_gpu handle 0
+call 0x0812 0 zeros8	-1 unknown after_gpu handle 0
+call 0x0812 0 zeros256+64	-1 unknown after_gpu handle 0
+call 0x0812 0 ones16	-1 unknown after_gpu handle 0
+call 0x0813 0 empty	-4 unknown plugin host opcode 0x813
+call 0x0900 0 empty	-4 unknown plugin host opcode 0x900
+call 0x0901 0 empty	-1 invalid resource_builder handle 0
+call 0x0901 0 zeros8	-1 invalid resource_builder handle 0
+call 0x0901 0 zeros256+64	-1 invalid resource_builder handle 0
+call 0x0901 0 ones16	-1 invalid resource_builder handle 0
+call 0x0902 0 empty	-1 invalid resource_builder handle 0
+call 0x0902 0 zeros8	-1 invalid resource_builder handle 0
+call 0x0902 0 zeros256+64	-1 invalid resource_builder handle 0
+call 0x0902 0 ones16	-1 invalid resource_builder handle 0
+call 0x0903 0 empty	-1 invalid resource_builder handle 0
+call 0x0903 0 zeros8	-1 invalid resource_builder handle 0
+call 0x0903 0 zeros256+64	-1 invalid resource_builder handle 0
+call 0x0903 0 ones16	-1 invalid resource_builder handle 0
+call 0x0904 0 empty	-4 unknown plugin host opcode 0x904
+call 0x0910 0 empty	-4 unknown plugin host opcode 0x910
+call 0x0911 0 empty	-1 wire decode failed: unexpected end of input
+call 0x0911 0 zeros8	-1 wire decode failed: bytes after the end
+call 0x0911 0 zeros256+64	-1 wire decode failed: bytes after the end
+call 0x0911 0 ones16	-1 wire decode failed: varint too long
+call 0x0912 0 empty	-1 wire decode failed: unexpected end of input
+call 0x0912 0 zeros8	-1 wire decode failed: bytes after the end
+call 0x0912 0 zeros256+64	-1 wire decode failed: bytes after the end
+call 0x0912 0 ones16	-1 wire decode failed: varint too long
+call 0x0913 0 empty	-1 unknown loaded_resource handle 0
+call 0x0913 0 zeros8	-1 unknown loaded_resource handle 0
+call 0x0913 0 zeros256+64	-1 unknown loaded_resource handle 0
+call 0x0913 0 ones16	-1 unknown loaded_resource handle 0
+call 0x0914 0 empty	0
+call 0x0914 0 zeros8	0
+call 0x0914 0 zeros256+64	0
+call 0x0914 0 ones16	0
+call 0x0915 0 empty	0 00
+call 0x0915 0 zeros8	0 00
+call 0x0915 0 zeros256+64	0 00
+call 0x0915 0 ones16	0 00
+call 0x0916 0 empty	0
+call 0x0916 0 zeros8	0
+call 0x0916 0 zeros256+64	0
+call 0x0916 0 ones16	0
+call 0x0917 0 empty	-4 unknown plugin host opcode 0x917
+call 0x0a00 0 empty	-4 unknown plugin host opcode 0xa00
+call 0x0a01 0 empty	-1 invalid hit_cx handle 0
+call 0x0a01 0 zeros8	-1 invalid hit_cx handle 0
+call 0x0a01 0 zeros256+64	-1 invalid hit_cx handle 0
+call 0x0a01 0 ones16	-1 invalid hit_cx handle 0
+call 0x0a02 0 empty	-1 invalid hit_cx handle 0
+call 0x0a02 0 zeros8	-1 invalid hit_cx handle 0
+call 0x0a02 0 zeros256+64	-1 invalid hit_cx handle 0
+call 0x0a02 0 ones16	-1 invalid hit_cx handle 0
+call 0x0a03 0 empty	-1 invalid hit_cx handle 0
+call 0x0a03 0 zeros8	-1 invalid hit_cx handle 0
+call 0x0a03 0 zeros256+64	-1 invalid hit_cx handle 0
+call 0x0a03 0 ones16	-1 invalid hit_cx handle 0
+call 0x0a04 0 empty	-1 invalid hit_cx handle 0
+call 0x0a04 0 zeros8	-1 invalid hit_cx handle 0
+call 0x0a04 0 zeros256+64	-1 invalid hit_cx handle 0
+call 0x0a04 0 ones16	-1 invalid hit_cx handle 0
+call 0x0a05 0 empty	-1 invalid hit_cx handle 0
+call 0x0a05 0 zeros8	-1 invalid hit_cx handle 0
+call 0x0a05 0 zeros256+64	-1 invalid hit_cx handle 0
+call 0x0a05 0 ones16	-1 invalid hit_cx handle 0
+call 0x0a06 0 empty	-1 invalid hit_cx handle 0
+call 0x0a06 0 zeros8	-1 invalid hit_cx handle 0
+call 0x0a06 0 zeros256+64	-1 invalid hit_cx handle 0
+call 0x0a06 0 ones16	-1 invalid hit_cx handle 0
+call 0x0a07 0 empty	-1 invalid hit_cx handle 0
+call 0x0a07 0 zeros8	-1 invalid hit_cx handle 0
+call 0x0a07 0 zeros256+64	-1 invalid hit_cx handle 0
+call 0x0a07 0 ones16	-1 invalid hit_cx handle 0
+call 0x0a08 0 empty	-1 invalid hit_cx handle 0
+call 0x0a08 0 zeros8	-1 invalid hit_cx handle 0
+call 0x0a08 0 zeros256+64	-1 invalid hit_cx handle 0
+call 0x0a08 0 ones16	-1 invalid hit_cx handle 0
+call 0x0a09 0 empty	-1 invalid hit_cx handle 0
+call 0x0a09 0 zeros8	-1 invalid hit_cx handle 0
+call 0x0a09 0 zeros256+64	-1 invalid hit_cx handle 0
+call 0x0a09 0 ones16	-1 invalid hit_cx handle 0
+call 0x0a0a 0 empty	-1 invalid hit_cx handle 0
+call 0x0a0a 0 zeros8	-1 invalid hit_cx handle 0
+call 0x0a0a 0 zeros256+64	-1 invalid hit_cx handle 0
+call 0x0a0a 0 ones16	-1 invalid hit_cx handle 0
+call 0x0a0b 0 empty	-4 unknown plugin host opcode 0xa0b
+call 0x0a0f 0 empty	-4 unknown plugin host opcode 0xa0f
+call 0x0a10 0 empty	-1 invalid frame_query_cx handle 0
+call 0x0a10 0 zeros8	-1 invalid frame_query_cx handle 0
+call 0x0a10 0 zeros256+64	-1 invalid frame_query_cx handle 0
+call 0x0a10 0 ones16	-1 invalid frame_query_cx handle 0
+call 0x0a11 0 empty	-1 invalid frame_query_cx handle 0
+call 0x0a11 0 zeros8	-1 invalid frame_query_cx handle 0
+call 0x0a11 0 zeros256+64	-1 invalid frame_query_cx handle 0
+call 0x0a11 0 ones16	-1 invalid frame_query_cx handle 0
+call 0x0a12 0 empty	-1 invalid frame_query_cx handle 0
+call 0x0a12 0 zeros8	-1 invalid frame_query_cx handle 0
+call 0x0a12 0 zeros256+64	-1 invalid frame_query_cx handle 0
+call 0x0a12 0 ones16	-1 invalid frame_query_cx handle 0
+call 0x0a13 0 empty	-1 invalid frame_query_cx handle 0
+call 0x0a13 0 zeros8	-1 invalid frame_query_cx handle 0
+call 0x0a13 0 zeros256+64	-1 invalid frame_query_cx handle 0
+call 0x0a13 0 ones16	-1 invalid frame_query_cx handle 0
+call 0x0a14 0 empty	-1 invalid frame_query_cx handle 0
+call 0x0a14 0 zeros8	-1 invalid frame_query_cx handle 0
+call 0x0a14 0 zeros256+64	-1 invalid frame_query_cx handle 0
+call 0x0a14 0 ones16	-1 invalid frame_query_cx handle 0
+call 0x0a15 0 empty	-4 unknown plugin host opcode 0xa15
+call 0x0b00 0 empty	-4 unknown plugin host opcode 0xb00
+call 0x0b01 0 empty	-1 invalid expr_compile_cx handle 0
+call 0x0b01 0 zeros8	-1 invalid expr_compile_cx handle 0
+call 0x0b01 0 zeros256+64	-1 invalid expr_compile_cx handle 0
+call 0x0b01 0 ones16	-1 invalid expr_compile_cx handle 0
+call 0x0b02 0 empty	0
+call 0x0b02 0 zeros8	0
+call 0x0b02 0 zeros256+64	0
+call 0x0b02 0 ones16	0
+call 0x0b03 0 empty	-4 unknown plugin host opcode 0xb03
+call 0x0b0f 0 empty	-4 unknown plugin host opcode 0xb0f
+call 0x0b10 0 empty	-1 invalid style_view handle 0
+call 0x0b10 0 zeros8	-1 invalid style_view handle 0
+call 0x0b10 0 zeros256+64	-1 invalid style_view handle 0
+call 0x0b10 0 ones16	-1 invalid style_view handle 0
+call 0x0b11 0 empty	-1 invalid style_view handle 0
+call 0x0b11 0 zeros8	-1 invalid style_view handle 0
+call 0x0b11 0 zeros256+64	-1 invalid style_view handle 0
+call 0x0b11 0 ones16	-1 invalid style_view handle 0
+call 0x0b12 0 empty	-1 invalid style_view handle 0
+call 0x0b12 0 zeros8	-1 invalid style_view handle 0
+call 0x0b12 0 zeros256+64	-1 invalid style_view handle 0
+call 0x0b12 0 ones16	-1 invalid style_view handle 0
+call 0x0b13 0 empty	-1 invalid style_view handle 0
+call 0x0b13 0 zeros8	-1 invalid style_view handle 0
+call 0x0b13 0 zeros256+64	-1 invalid style_view handle 0
+call 0x0b13 0 ones16	-1 invalid style_view handle 0
+call 0x0b14 0 empty	-4 unknown plugin host opcode 0xb14
+call 0x0b2f 0 empty	-4 unknown plugin host opcode 0xb2f
+call 0x0b30 0 empty	-1 invalid transform_plan handle 0
+call 0x0b30 0 zeros8	-1 invalid transform_plan handle 0
+call 0x0b30 0 zeros256+64	-1 invalid transform_plan handle 0
+call 0x0b30 0 ones16	-1 invalid transform_plan handle 0
+call 0x0b31 0 empty	-4 unknown plugin host opcode 0xb31
+call 0x0b3f 0 empty	-4 unknown plugin host opcode 0xb3f
+call 0x0b40 0 empty	-1 invalid transform_cx handle 0
+call 0x0b40 0 zeros8	-1 invalid transform_cx handle 0
+call 0x0b40 0 zeros256+64	-1 invalid transform_cx handle 0
+call 0x0b40 0 ones16	-1 invalid transform_cx handle 0
+call 0x0b41 0 empty	-1 invalid transform_cx handle 0
+call 0x0b41 0 zeros8	-1 invalid transform_cx handle 0
+call 0x0b41 0 zeros256+64	-1 invalid transform_cx handle 0
+call 0x0b41 0 ones16	-1 invalid transform_cx handle 0
+call 0x0b42 0 empty	-1 invalid transform_cx handle 0
+call 0x0b42 0 zeros8	-1 invalid transform_cx handle 0
+call 0x0b42 0 zeros256+64	-1 invalid transform_cx handle 0
+call 0x0b42 0 ones16	-1 invalid transform_cx handle 0
+call 0x0b43 0 empty	-1 invalid transform_cx handle 0
+call 0x0b43 0 zeros8	-1 invalid transform_cx handle 0
+call 0x0b43 0 zeros256+64	-1 invalid transform_cx handle 0
+call 0x0b43 0 ones16	-1 invalid transform_cx handle 0
+call 0x0b44 0 empty	-1 invalid transform_cx handle 0
+call 0x0b44 0 zeros8	-1 invalid transform_cx handle 0
+call 0x0b44 0 zeros256+64	-1 invalid transform_cx handle 0
+call 0x0b44 0 ones16	-1 invalid transform_cx handle 0
+call 0x0b45 0 empty	-4 unknown plugin host opcode 0xb45
+call 0x0b4f 0 empty	-4 unknown plugin host opcode 0xb4f
+call 0x0b50 0 empty	-1 invalid transform_builder handle 0
+call 0x0b50 0 zeros8	-1 invalid transform_builder handle 0
+call 0x0b50 0 zeros256+64	-1 invalid transform_builder handle 0
+call 0x0b50 0 ones16	-1 invalid transform_builder handle 0
+call 0x0b51 0 empty	-1 invalid transform_builder handle 0
+call 0x0b51 0 zeros8	-1 invalid transform_builder handle 0
+call 0x0b51 0 zeros256+64	-1 invalid transform_builder handle 0
+call 0x0b51 0 ones16	-1 invalid transform_builder handle 0
+call 0x0b52 0 empty	-4 unknown plugin host opcode 0xb52
+call 0x7fffffff 0 empty	-4 unknown plugin host opcode 0x7fffffff
+call 0xffffffff 0 empty	-4 unknown plugin host opcode 0xffffffff
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+PROGRAM_BUFFER_ID b	-10 program 'p' has no buffer named 'b'
+PROGRAM_TEXTURE_SLOT t	-10 program 'p' has no texture named 't'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"vertex","slot":0}]}	-1 uniform buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"vertex","slot":0,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	0
+PROGRAM_BUFFER_ID b	0 05
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"vertex","slot":0,"storage_stride":16}]}	-1 uniform buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"vertex","slot":0,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	0
+PROGRAM_BUFFER_ID b	0 05
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"vertex","slot":1}]}	-1 uniform buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"vertex","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	0
+PROGRAM_BUFFER_ID b	0 06
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"vertex","slot":1,"storage_stride":16}]}	-1 uniform buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"vertex","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	0
+PROGRAM_BUFFER_ID b	0 06
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"vertex","slot":7}]}	-1 uniform buffer 'b' slot 7 exceeds maximum (2)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"vertex","slot":7,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	-1 uniform buffer 'b' slot 7 exceeds maximum (2)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"vertex","slot":7,"storage_stride":16}]}	-1 uniform buffer 'b' slot 7 exceeds maximum (2)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"vertex","slot":7,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	-1 uniform buffer 'b' slot 7 exceeds maximum (2)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"fragment","slot":0}]}	-1 uniform buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"fragment","slot":0,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	0
+PROGRAM_BUFFER_ID b	0 05
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"fragment","slot":0,"storage_stride":16}]}	-1 uniform buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"fragment","slot":0,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	0
+PROGRAM_BUFFER_ID b	0 05
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"fragment","slot":1}]}	-1 uniform buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"fragment","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	0
+PROGRAM_BUFFER_ID b	0 06
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"fragment","slot":1,"storage_stride":16}]}	-1 uniform buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"fragment","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	0
+PROGRAM_BUFFER_ID b	0 06
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"fragment","slot":7}]}	-1 uniform buffer 'b' slot 7 exceeds maximum (2)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"fragment","slot":7,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	-1 uniform buffer 'b' slot 7 exceeds maximum (2)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"fragment","slot":7,"storage_stride":16}]}	-1 uniform buffer 'b' slot 7 exceeds maximum (2)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"fragment","slot":7,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	-1 uniform buffer 'b' slot 7 exceeds maximum (2)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":0}]}	-1 uniform buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":0,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	0
+PROGRAM_BUFFER_ID b	0 05
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":0,"storage_stride":16}]}	-1 uniform buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":0,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	0
+PROGRAM_BUFFER_ID b	0 05
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1}]}	-1 uniform buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	0
+PROGRAM_BUFFER_ID b	0 06
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"storage_stride":16}]}	-1 uniform buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	0
+PROGRAM_BUFFER_ID b	0 06
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":7}]}	-1 uniform buffer 'b' slot 7 exceeds maximum (2)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":7,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	-1 uniform buffer 'b' slot 7 exceeds maximum (2)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":7,"storage_stride":16}]}	-1 uniform buffer 'b' slot 7 exceeds maximum (2)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":7,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	-1 uniform buffer 'b' slot 7 exceeds maximum (2)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"vertex","slot":0}]}	-1 draw uniform buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"vertex","slot":0,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	0
+PROGRAM_BUFFER_ID b	0 02
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"vertex","slot":0,"storage_stride":16}]}	-1 draw uniform buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"vertex","slot":0,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	0
+PROGRAM_BUFFER_ID b	0 02
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"vertex","slot":1}]}	-1 draw uniform buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"vertex","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	0
+PROGRAM_BUFFER_ID b	0 02
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"vertex","slot":1,"storage_stride":16}]}	-1 draw uniform buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"vertex","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	0
+PROGRAM_BUFFER_ID b	0 02
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"vertex","slot":7}]}	-1 draw uniform buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"vertex","slot":7,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	0
+PROGRAM_BUFFER_ID b	0 02
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"vertex","slot":7,"storage_stride":16}]}	-1 draw uniform buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"vertex","slot":7,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	0
+PROGRAM_BUFFER_ID b	0 02
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"fragment","slot":0}]}	-1 draw uniform buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"fragment","slot":0,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	0
+PROGRAM_BUFFER_ID b	0 03
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"fragment","slot":0,"storage_stride":16}]}	-1 draw uniform buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"fragment","slot":0,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	0
+PROGRAM_BUFFER_ID b	0 03
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"fragment","slot":1}]}	-1 draw uniform buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"fragment","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	0
+PROGRAM_BUFFER_ID b	0 03
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"fragment","slot":1,"storage_stride":16}]}	-1 draw uniform buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"fragment","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	0
+PROGRAM_BUFFER_ID b	0 03
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"fragment","slot":7}]}	-1 draw uniform buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"fragment","slot":7,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	0
+PROGRAM_BUFFER_ID b	0 03
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"fragment","slot":7,"storage_stride":16}]}	-1 draw uniform buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"fragment","slot":7,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	0
+PROGRAM_BUFFER_ID b	0 03
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"both","slot":0}]}	-1 draw uniform buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"both","slot":0,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	0
+PROGRAM_BUFFER_ID b	0 05
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"both","slot":0,"storage_stride":16}]}	-1 draw uniform buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"both","slot":0,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	0
+PROGRAM_BUFFER_ID b	0 05
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"both","slot":1}]}	-1 draw uniform buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	0
+PROGRAM_BUFFER_ID b	0 05
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"both","slot":1,"storage_stride":16}]}	-1 draw uniform buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	0
+PROGRAM_BUFFER_ID b	0 05
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"both","slot":7}]}	-1 draw uniform buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"both","slot":7,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	0
+PROGRAM_BUFFER_ID b	0 05
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"both","slot":7,"storage_stride":16}]}	-1 draw uniform buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"draw_uniform","stages":"both","slot":7,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	0
+PROGRAM_BUFFER_ID b	0 05
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"vertex","slot":0}]}	-1 storage buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"vertex","slot":0,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	0
+PROGRAM_BUFFER_ID b	0 02
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"vertex","slot":0,"storage_stride":16}]}	-1 storage buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"vertex","slot":0,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	0
+PROGRAM_BUFFER_ID b	0 02
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"vertex","slot":1}]}	-1 storage buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"vertex","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	0
+PROGRAM_BUFFER_ID b	0 02
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"vertex","slot":1,"storage_stride":16}]}	-1 storage buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"vertex","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	0
+PROGRAM_BUFFER_ID b	0 02
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"vertex","slot":7}]}	-1 storage buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"vertex","slot":7,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	0
+PROGRAM_BUFFER_ID b	0 02
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"vertex","slot":7,"storage_stride":16}]}	-1 storage buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"vertex","slot":7,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	0
+PROGRAM_BUFFER_ID b	0 02
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"fragment","slot":0}]}	-1 storage buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"fragment","slot":0,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	0
+PROGRAM_BUFFER_ID b	0 03
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"fragment","slot":0,"storage_stride":16}]}	-1 storage buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"fragment","slot":0,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	0
+PROGRAM_BUFFER_ID b	0 03
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"fragment","slot":1}]}	-1 storage buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"fragment","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	0
+PROGRAM_BUFFER_ID b	0 03
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"fragment","slot":1,"storage_stride":16}]}	-1 storage buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"fragment","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	0
+PROGRAM_BUFFER_ID b	0 03
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"fragment","slot":7}]}	-1 storage buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"fragment","slot":7,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	0
+PROGRAM_BUFFER_ID b	0 03
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"fragment","slot":7,"storage_stride":16}]}	-1 storage buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"fragment","slot":7,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	0
+PROGRAM_BUFFER_ID b	0 03
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"both","slot":0}]}	-1 storage buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"both","slot":0,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	0
+PROGRAM_BUFFER_ID b	0 05
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"both","slot":0,"storage_stride":16}]}	-1 storage buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"both","slot":0,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	0
+PROGRAM_BUFFER_ID b	0 05
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"both","slot":1}]}	-1 storage buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	0
+PROGRAM_BUFFER_ID b	0 05
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"both","slot":1,"storage_stride":16}]}	-1 storage buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	0
+PROGRAM_BUFFER_ID b	0 05
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"both","slot":7}]}	-1 storage buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"both","slot":7,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	0
+PROGRAM_BUFFER_ID b	0 05
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"both","slot":7,"storage_stride":16}]}	-1 storage buffer 'b' requires a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"storage","stages":"both","slot":7,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	0
+PROGRAM_BUFFER_ID b	0 05
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"vertex","slot":0}]}	0
+PROGRAM_BUFFER_ID b	0 07
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"vertex","slot":0,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	-1 vertex storage buffer 'b' must not specify a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"vertex","slot":0,"storage_stride":16}]}	0
+PROGRAM_BUFFER_ID b	0 07
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"vertex","slot":0,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	-1 vertex storage buffer 'b' must not specify a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"vertex","slot":1}]}	0
+PROGRAM_BUFFER_ID b	0 08
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"vertex","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	-1 vertex storage buffer 'b' must not specify a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"vertex","slot":1,"storage_stride":16}]}	0
+PROGRAM_BUFFER_ID b	0 08
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"vertex","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	-1 vertex storage buffer 'b' must not specify a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"vertex","slot":7}]}	-1 vertex storage buffer 'b' slot 7 exceeds maximum (3)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"vertex","slot":7,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	-1 vertex storage buffer 'b' slot 7 exceeds maximum (3)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"vertex","slot":7,"storage_stride":16}]}	-1 vertex storage buffer 'b' slot 7 exceeds maximum (3)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"vertex","slot":7,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	-1 vertex storage buffer 'b' slot 7 exceeds maximum (3)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"fragment","slot":0}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"fragment","slot":0,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"fragment","slot":0,"storage_stride":16}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"fragment","slot":0,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"fragment","slot":1}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"fragment","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"fragment","slot":1,"storage_stride":16}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"fragment","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"fragment","slot":7}]}	-1 vertex storage buffer 'b' slot 7 exceeds maximum (3)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"fragment","slot":7,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	-1 vertex storage buffer 'b' slot 7 exceeds maximum (3)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"fragment","slot":7,"storage_stride":16}]}	-1 vertex storage buffer 'b' slot 7 exceeds maximum (3)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"fragment","slot":7,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	-1 vertex storage buffer 'b' slot 7 exceeds maximum (3)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"both","slot":0}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"both","slot":0,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"both","slot":0,"storage_stride":16}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"both","slot":0,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"both","slot":1}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"both","slot":1,"storage_stride":16}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"both","slot":7}]}	-1 vertex storage buffer 'b' slot 7 exceeds maximum (3)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"both","slot":7,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	-1 vertex storage buffer 'b' slot 7 exceeds maximum (3)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"both","slot":7,"storage_stride":16}]}	-1 vertex storage buffer 'b' slot 7 exceeds maximum (3)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_uint","stages":"both","slot":7,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	-1 vertex storage buffer 'b' slot 7 exceeds maximum (3)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"vertex","slot":0}]}	0
+PROGRAM_BUFFER_ID b	0 07
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"vertex","slot":0,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	-1 vertex storage buffer 'b' must not specify a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"vertex","slot":0,"storage_stride":16}]}	0
+PROGRAM_BUFFER_ID b	0 07
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"vertex","slot":0,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	-1 vertex storage buffer 'b' must not specify a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"vertex","slot":1}]}	0
+PROGRAM_BUFFER_ID b	0 08
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"vertex","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	-1 vertex storage buffer 'b' must not specify a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"vertex","slot":1,"storage_stride":16}]}	0
+PROGRAM_BUFFER_ID b	0 08
+PROGRAM_BUFFER_ID c	-10 program 'p' has no buffer named 'c'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"vertex","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	-1 vertex storage buffer 'b' must not specify a block
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"vertex","slot":7}]}	-1 vertex storage buffer 'b' slot 7 exceeds maximum (3)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"vertex","slot":7,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	-1 vertex storage buffer 'b' slot 7 exceeds maximum (3)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"vertex","slot":7,"storage_stride":16}]}	-1 vertex storage buffer 'b' slot 7 exceeds maximum (3)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"vertex","slot":7,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	-1 vertex storage buffer 'b' slot 7 exceeds maximum (3)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"fragment","slot":0}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"fragment","slot":0,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"fragment","slot":0,"storage_stride":16}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"fragment","slot":0,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"fragment","slot":1}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"fragment","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"fragment","slot":1,"storage_stride":16}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"fragment","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"fragment","slot":7}]}	-1 vertex storage buffer 'b' slot 7 exceeds maximum (3)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"fragment","slot":7,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	-1 vertex storage buffer 'b' slot 7 exceeds maximum (3)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"fragment","slot":7,"storage_stride":16}]}	-1 vertex storage buffer 'b' slot 7 exceeds maximum (3)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"fragment","slot":7,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	-1 vertex storage buffer 'b' slot 7 exceeds maximum (3)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"both","slot":0}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"both","slot":0,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"both","slot":0,"storage_stride":16}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"both","slot":0,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"both","slot":1}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"both","slot":1,"storage_stride":16}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	-1 vertex storage buffer 'b' must use ShaderStages::Vertex
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"both","slot":7}]}	-1 vertex storage buffer 'b' slot 7 exceeds maximum (3)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"both","slot":7,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	-1 vertex storage buffer 'b' slot 7 exceeds maximum (3)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"both","slot":7,"storage_stride":16}]}	-1 vertex storage buffer 'b' slot 7 exceeds maximum (3)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"vertices_float","stages":"both","slot":7,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"storage_stride":16}]}	-1 vertex storage buffer 'b' slot 7 exceeds maximum (3)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":4,"members":[{"name":"a","ty":"float","offset":0}]}}]}	-1 block 'B' byte_size (4) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":4,"members":[{"name":"a","ty":"float","offset":4}]}}]}	-1 block 'B' byte_size (4) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":4,"members":[{"name":"a","ty":"float","offset":8}]}}]}	-1 block 'B' byte_size (4) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":8,"members":[{"name":"a","ty":"float","offset":0}]}}]}	-1 block 'B' byte_size (8) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":8,"members":[{"name":"a","ty":"float","offset":4}]}}]}	-1 block 'B' byte_size (8) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":8,"members":[{"name":"a","ty":"float","offset":8}]}}]}	-1 block 'B' byte_size (8) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":12,"members":[{"name":"a","ty":"float","offset":0}]}}]}	-1 block 'B' byte_size (12) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":12,"members":[{"name":"a","ty":"float","offset":4}]}}]}	-1 block 'B' byte_size (12) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":12,"members":[{"name":"a","ty":"float","offset":8}]}}]}	-1 block 'B' byte_size (12) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"float","offset":0}]}}]}	-1 block 'B' members end at 4 bytes, expected byte_size 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"float","offset":4}]}}]}	-1 block 'B' member 'a' offset 4 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"float","offset":8}]}}]}	-1 block 'B' member 'a' offset 8 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":48,"members":[{"name":"a","ty":"float","offset":0}]}}]}	-1 block 'B' members end at 4 bytes, expected byte_size 48
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":48,"members":[{"name":"a","ty":"float","offset":4}]}}]}	-1 block 'B' member 'a' offset 4 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":48,"members":[{"name":"a","ty":"float","offset":8}]}}]}	-1 block 'B' member 'a' offset 8 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":64,"members":[{"name":"a","ty":"float","offset":0}]}}]}	-1 block 'B' members end at 4 bytes, expected byte_size 64
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":64,"members":[{"name":"a","ty":"float","offset":4}]}}]}	-1 block 'B' member 'a' offset 4 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":64,"members":[{"name":"a","ty":"float","offset":8}]}}]}	-1 block 'B' member 'a' offset 8 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":4,"members":[{"name":"a","ty":"int","offset":0}]}}]}	-1 block 'B' byte_size (4) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":4,"members":[{"name":"a","ty":"int","offset":4}]}}]}	-1 block 'B' byte_size (4) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":4,"members":[{"name":"a","ty":"int","offset":8}]}}]}	-1 block 'B' byte_size (4) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":8,"members":[{"name":"a","ty":"int","offset":0}]}}]}	-1 block 'B' byte_size (8) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":8,"members":[{"name":"a","ty":"int","offset":4}]}}]}	-1 block 'B' byte_size (8) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":8,"members":[{"name":"a","ty":"int","offset":8}]}}]}	-1 block 'B' byte_size (8) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":12,"members":[{"name":"a","ty":"int","offset":0}]}}]}	-1 block 'B' byte_size (12) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":12,"members":[{"name":"a","ty":"int","offset":4}]}}]}	-1 block 'B' byte_size (12) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":12,"members":[{"name":"a","ty":"int","offset":8}]}}]}	-1 block 'B' byte_size (12) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"int","offset":0}]}}]}	-1 block 'B' members end at 4 bytes, expected byte_size 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"int","offset":4}]}}]}	-1 block 'B' member 'a' offset 4 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"int","offset":8}]}}]}	-1 block 'B' member 'a' offset 8 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":48,"members":[{"name":"a","ty":"int","offset":0}]}}]}	-1 block 'B' members end at 4 bytes, expected byte_size 48
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":48,"members":[{"name":"a","ty":"int","offset":4}]}}]}	-1 block 'B' member 'a' offset 4 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":48,"members":[{"name":"a","ty":"int","offset":8}]}}]}	-1 block 'B' member 'a' offset 8 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":64,"members":[{"name":"a","ty":"int","offset":0}]}}]}	-1 block 'B' members end at 4 bytes, expected byte_size 64
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":64,"members":[{"name":"a","ty":"int","offset":4}]}}]}	-1 block 'B' member 'a' offset 4 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":64,"members":[{"name":"a","ty":"int","offset":8}]}}]}	-1 block 'B' member 'a' offset 8 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":4,"members":[{"name":"a","ty":"uint","offset":0}]}}]}	-1 block 'B' byte_size (4) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":4,"members":[{"name":"a","ty":"uint","offset":4}]}}]}	-1 block 'B' byte_size (4) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":4,"members":[{"name":"a","ty":"uint","offset":8}]}}]}	-1 block 'B' byte_size (4) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":8,"members":[{"name":"a","ty":"uint","offset":0}]}}]}	-1 block 'B' byte_size (8) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":8,"members":[{"name":"a","ty":"uint","offset":4}]}}]}	-1 block 'B' byte_size (8) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":8,"members":[{"name":"a","ty":"uint","offset":8}]}}]}	-1 block 'B' byte_size (8) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":12,"members":[{"name":"a","ty":"uint","offset":0}]}}]}	-1 block 'B' byte_size (12) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":12,"members":[{"name":"a","ty":"uint","offset":4}]}}]}	-1 block 'B' byte_size (12) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":12,"members":[{"name":"a","ty":"uint","offset":8}]}}]}	-1 block 'B' byte_size (12) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"uint","offset":0}]}}]}	-1 block 'B' members end at 4 bytes, expected byte_size 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"uint","offset":4}]}}]}	-1 block 'B' member 'a' offset 4 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"uint","offset":8}]}}]}	-1 block 'B' member 'a' offset 8 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":48,"members":[{"name":"a","ty":"uint","offset":0}]}}]}	-1 block 'B' members end at 4 bytes, expected byte_size 48
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":48,"members":[{"name":"a","ty":"uint","offset":4}]}}]}	-1 block 'B' member 'a' offset 4 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":48,"members":[{"name":"a","ty":"uint","offset":8}]}}]}	-1 block 'B' member 'a' offset 8 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":64,"members":[{"name":"a","ty":"uint","offset":0}]}}]}	-1 block 'B' members end at 4 bytes, expected byte_size 64
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":64,"members":[{"name":"a","ty":"uint","offset":4}]}}]}	-1 block 'B' member 'a' offset 4 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":64,"members":[{"name":"a","ty":"uint","offset":8}]}}]}	-1 block 'B' member 'a' offset 8 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":4,"members":[{"name":"a","ty":"vec2","offset":0}]}}]}	-1 block 'B' byte_size (4) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":4,"members":[{"name":"a","ty":"vec2","offset":4}]}}]}	-1 block 'B' byte_size (4) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":4,"members":[{"name":"a","ty":"vec2","offset":8}]}}]}	-1 block 'B' byte_size (4) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":8,"members":[{"name":"a","ty":"vec2","offset":0}]}}]}	-1 block 'B' byte_size (8) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":8,"members":[{"name":"a","ty":"vec2","offset":4}]}}]}	-1 block 'B' byte_size (8) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":8,"members":[{"name":"a","ty":"vec2","offset":8}]}}]}	-1 block 'B' byte_size (8) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":12,"members":[{"name":"a","ty":"vec2","offset":0}]}}]}	-1 block 'B' byte_size (12) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":12,"members":[{"name":"a","ty":"vec2","offset":4}]}}]}	-1 block 'B' byte_size (12) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":12,"members":[{"name":"a","ty":"vec2","offset":8}]}}]}	-1 block 'B' byte_size (12) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec2","offset":0}]}}]}	-1 block 'B' members end at 8 bytes, expected byte_size 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec2","offset":4}]}}]}	-1 block 'B' member 'a' offset 4 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec2","offset":8}]}}]}	-1 block 'B' member 'a' offset 8 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":48,"members":[{"name":"a","ty":"vec2","offset":0}]}}]}	-1 block 'B' members end at 8 bytes, expected byte_size 48
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":48,"members":[{"name":"a","ty":"vec2","offset":4}]}}]}	-1 block 'B' member 'a' offset 4 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":48,"members":[{"name":"a","ty":"vec2","offset":8}]}}]}	-1 block 'B' member 'a' offset 8 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":64,"members":[{"name":"a","ty":"vec2","offset":0}]}}]}	-1 block 'B' members end at 8 bytes, expected byte_size 64
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":64,"members":[{"name":"a","ty":"vec2","offset":4}]}}]}	-1 block 'B' member 'a' offset 4 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":64,"members":[{"name":"a","ty":"vec2","offset":8}]}}]}	-1 block 'B' member 'a' offset 8 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":4,"members":[{"name":"a","ty":"vec3","offset":0}]}}]}	-1 block 'B' byte_size (4) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":4,"members":[{"name":"a","ty":"vec3","offset":4}]}}]}	-1 block 'B' byte_size (4) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":4,"members":[{"name":"a","ty":"vec3","offset":8}]}}]}	-1 block 'B' byte_size (4) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":8,"members":[{"name":"a","ty":"vec3","offset":0}]}}]}	-1 block 'B' byte_size (8) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":8,"members":[{"name":"a","ty":"vec3","offset":4}]}}]}	-1 block 'B' byte_size (8) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":8,"members":[{"name":"a","ty":"vec3","offset":8}]}}]}	-1 block 'B' byte_size (8) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":12,"members":[{"name":"a","ty":"vec3","offset":0}]}}]}	-1 block 'B' byte_size (12) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":12,"members":[{"name":"a","ty":"vec3","offset":4}]}}]}	-1 block 'B' byte_size (12) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":12,"members":[{"name":"a","ty":"vec3","offset":8}]}}]}	-1 block 'B' byte_size (12) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec3","offset":0}]}}]}	-1 block 'B' members end at 12 bytes, expected byte_size 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec3","offset":4}]}}]}	-1 block 'B' member 'a' offset 4 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec3","offset":8}]}}]}	-1 block 'B' member 'a' offset 8 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":48,"members":[{"name":"a","ty":"vec3","offset":0}]}}]}	-1 block 'B' members end at 12 bytes, expected byte_size 48
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":48,"members":[{"name":"a","ty":"vec3","offset":4}]}}]}	-1 block 'B' member 'a' offset 4 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":48,"members":[{"name":"a","ty":"vec3","offset":8}]}}]}	-1 block 'B' member 'a' offset 8 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":64,"members":[{"name":"a","ty":"vec3","offset":0}]}}]}	-1 block 'B' members end at 12 bytes, expected byte_size 64
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":64,"members":[{"name":"a","ty":"vec3","offset":4}]}}]}	-1 block 'B' member 'a' offset 4 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":64,"members":[{"name":"a","ty":"vec3","offset":8}]}}]}	-1 block 'B' member 'a' offset 8 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":4,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	-1 block 'B' byte_size (4) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":4,"members":[{"name":"a","ty":"vec4","offset":4}]}}]}	-1 block 'B' byte_size (4) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":4,"members":[{"name":"a","ty":"vec4","offset":8}]}}]}	-1 block 'B' byte_size (4) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":8,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	-1 block 'B' byte_size (8) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":8,"members":[{"name":"a","ty":"vec4","offset":4}]}}]}	-1 block 'B' byte_size (8) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":8,"members":[{"name":"a","ty":"vec4","offset":8}]}}]}	-1 block 'B' byte_size (8) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":12,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	-1 block 'B' byte_size (12) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":12,"members":[{"name":"a","ty":"vec4","offset":4}]}}]}	-1 block 'B' byte_size (12) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":12,"members":[{"name":"a","ty":"vec4","offset":8}]}}]}	-1 block 'B' byte_size (12) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":4}]}}]}	-1 block 'B' member 'a' offset 4 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":8}]}}]}	-1 block 'B' member 'a' offset 8 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":48,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	-1 block 'B' members end at 16 bytes, expected byte_size 48
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":48,"members":[{"name":"a","ty":"vec4","offset":4}]}}]}	-1 block 'B' member 'a' offset 4 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":48,"members":[{"name":"a","ty":"vec4","offset":8}]}}]}	-1 block 'B' member 'a' offset 8 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":64,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	-1 block 'B' members end at 16 bytes, expected byte_size 64
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":64,"members":[{"name":"a","ty":"vec4","offset":4}]}}]}	-1 block 'B' member 'a' offset 4 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":64,"members":[{"name":"a","ty":"vec4","offset":8}]}}]}	-1 block 'B' member 'a' offset 8 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":4,"members":[{"name":"a","ty":"mat4","offset":0}]}}]}	-1 block 'B' byte_size (4) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":4,"members":[{"name":"a","ty":"mat4","offset":4}]}}]}	-1 block 'B' byte_size (4) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":4,"members":[{"name":"a","ty":"mat4","offset":8}]}}]}	-1 block 'B' byte_size (4) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":8,"members":[{"name":"a","ty":"mat4","offset":0}]}}]}	-1 block 'B' byte_size (8) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":8,"members":[{"name":"a","ty":"mat4","offset":4}]}}]}	-1 block 'B' byte_size (8) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":8,"members":[{"name":"a","ty":"mat4","offset":8}]}}]}	-1 block 'B' byte_size (8) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":12,"members":[{"name":"a","ty":"mat4","offset":0}]}}]}	-1 block 'B' byte_size (12) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":12,"members":[{"name":"a","ty":"mat4","offset":4}]}}]}	-1 block 'B' byte_size (12) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":12,"members":[{"name":"a","ty":"mat4","offset":8}]}}]}	-1 block 'B' byte_size (12) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"mat4","offset":0}]}}]}	-1 block 'B' members end at 64 bytes, expected byte_size 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"mat4","offset":4}]}}]}	-1 block 'B' member 'a' offset 4 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"mat4","offset":8}]}}]}	-1 block 'B' member 'a' offset 8 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":48,"members":[{"name":"a","ty":"mat4","offset":0}]}}]}	-1 block 'B' members end at 64 bytes, expected byte_size 48
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":48,"members":[{"name":"a","ty":"mat4","offset":4}]}}]}	-1 block 'B' member 'a' offset 4 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":48,"members":[{"name":"a","ty":"mat4","offset":8}]}}]}	-1 block 'B' member 'a' offset 8 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":64,"members":[{"name":"a","ty":"mat4","offset":0}]}}]}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":64,"members":[{"name":"a","ty":"mat4","offset":4}]}}]}	-1 block 'B' member 'a' offset 4 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":64,"members":[{"name":"a","ty":"mat4","offset":8}]}}]}	-1 block 'B' member 'a' offset 8 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":4,"members":[{"name":"a","ty":{"vec4_array":3},"offset":0}]}}]}	-1 block 'B' byte_size (4) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":4,"members":[{"name":"a","ty":{"vec4_array":3},"offset":4}]}}]}	-1 block 'B' byte_size (4) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":4,"members":[{"name":"a","ty":{"vec4_array":3},"offset":8}]}}]}	-1 block 'B' byte_size (4) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":8,"members":[{"name":"a","ty":{"vec4_array":3},"offset":0}]}}]}	-1 block 'B' byte_size (8) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":8,"members":[{"name":"a","ty":{"vec4_array":3},"offset":4}]}}]}	-1 block 'B' byte_size (8) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":8,"members":[{"name":"a","ty":{"vec4_array":3},"offset":8}]}}]}	-1 block 'B' byte_size (8) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":12,"members":[{"name":"a","ty":{"vec4_array":3},"offset":0}]}}]}	-1 block 'B' byte_size (12) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":12,"members":[{"name":"a","ty":{"vec4_array":3},"offset":4}]}}]}	-1 block 'B' byte_size (12) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":12,"members":[{"name":"a","ty":{"vec4_array":3},"offset":8}]}}]}	-1 block 'B' byte_size (12) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":{"vec4_array":3},"offset":0}]}}]}	-1 block 'B' members end at 48 bytes, expected byte_size 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":{"vec4_array":3},"offset":4}]}}]}	-1 block 'B' member 'a' offset 4 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":{"vec4_array":3},"offset":8}]}}]}	-1 block 'B' member 'a' offset 8 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":48,"members":[{"name":"a","ty":{"vec4_array":3},"offset":0}]}}]}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":48,"members":[{"name":"a","ty":{"vec4_array":3},"offset":4}]}}]}	-1 block 'B' member 'a' offset 4 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":48,"members":[{"name":"a","ty":{"vec4_array":3},"offset":8}]}}]}	-1 block 'B' member 'a' offset 8 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":64,"members":[{"name":"a","ty":{"vec4_array":3},"offset":0}]}}]}	-1 block 'B' members end at 48 bytes, expected byte_size 64
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":64,"members":[{"name":"a","ty":{"vec4_array":3},"offset":4}]}}]}	-1 block 'B' member 'a' offset 4 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":64,"members":[{"name":"a","ty":{"vec4_array":3},"offset":8}]}}]}	-1 block 'B' member 'a' offset 8 does not match expected contiguous offset 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":4,"members":[{"name":"a","ty":{"vec4_array":0},"offset":0}]}}]}	-1 block 'B' byte_size (4) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":4,"members":[{"name":"a","ty":{"vec4_array":0},"offset":4}]}}]}	-1 block 'B' byte_size (4) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":4,"members":[{"name":"a","ty":{"vec4_array":0},"offset":8}]}}]}	-1 block 'B' byte_size (4) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":8,"members":[{"name":"a","ty":{"vec4_array":0},"offset":0}]}}]}	-1 block 'B' byte_size (8) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":8,"members":[{"name":"a","ty":{"vec4_array":0},"offset":4}]}}]}	-1 block 'B' byte_size (8) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":8,"members":[{"name":"a","ty":{"vec4_array":0},"offset":8}]}}]}	-1 block 'B' byte_size (8) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":12,"members":[{"name":"a","ty":{"vec4_array":0},"offset":0}]}}]}	-1 block 'B' byte_size (12) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":12,"members":[{"name":"a","ty":{"vec4_array":0},"offset":4}]}}]}	-1 block 'B' byte_size (12) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":12,"members":[{"name":"a","ty":{"vec4_array":0},"offset":8}]}}]}	-1 block 'B' byte_size (12) must be non-zero and a multiple of 16
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":{"vec4_array":0},"offset":0}]}}]}	-1 Vec4Array member must have length > 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":{"vec4_array":0},"offset":4}]}}]}	-1 Vec4Array member must have length > 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":{"vec4_array":0},"offset":8}]}}]}	-1 Vec4Array member must have length > 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":48,"members":[{"name":"a","ty":{"vec4_array":0},"offset":0}]}}]}	-1 Vec4Array member must have length > 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":48,"members":[{"name":"a","ty":{"vec4_array":0},"offset":4}]}}]}	-1 Vec4Array member must have length > 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":48,"members":[{"name":"a","ty":{"vec4_array":0},"offset":8}]}}]}	-1 Vec4Array member must have length > 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":64,"members":[{"name":"a","ty":{"vec4_array":0},"offset":0}]}}]}	-1 Vec4Array member must have length > 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":64,"members":[{"name":"a","ty":{"vec4_array":0},"offset":4}]}}]}	-1 Vec4Array member must have length > 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":64,"members":[{"name":"a","ty":{"vec4_array":0},"offset":8}]}}]}	-1 Vec4Array member must have length > 0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"variants":"all"}]}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2","variants":"all"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"instance_attributes":[{"name":"i","format":"float2","variants":"all"}]}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"textures":[{"name":"t","variants":"all"}]}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"variants":"standing"}]}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2","variants":"standing"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"instance_attributes":[{"name":"i","format":"float2","variants":"standing"}]}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"textures":[{"name":"t","variants":"standing"}]}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"variants":"per_vertex"}]}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2","variants":"per_vertex"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"instance_attributes":[{"name":"i","format":"float2","variants":"per_vertex"}]}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"textures":[{"name":"t","variants":"per_vertex"}]}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"variants":{"defined":"X"}}]}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2","variants":{"defined":"X"}}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"instance_attributes":[{"name":"i","format":"float2","variants":{"defined":"X"}}]}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"textures":[{"name":"t","variants":{"defined":"X"}}]}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"variants":{"defined":""}}]}	-1 buffer.variants must not be empty for Variants::Defined
+program {"name":"p","attributes":[{"name":"pos","format":"float2","variants":{"defined":""}}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	-1 attribute.variants must not be empty for Variants::Defined
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"instance_attributes":[{"name":"i","format":"float2","variants":{"defined":""}}]}	-1 attribute.variants must not be empty for Variants::Defined
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"textures":[{"name":"t","variants":{"defined":""}}]}	-1 texture.variants must not be empty for Variants::Defined
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]},"variants":{"defined":"a-b"}}]}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2","variants":{"defined":"a-b"}}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"instance_attributes":[{"name":"i","format":"float2","variants":{"defined":"a-b"}}]}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"textures":[{"name":"t","variants":{"defined":"a-b"}}]}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"textures":[{},{"name":"t","read":"filtered","stages":"vertex"},{"name":"u"}]}	0
+PROGRAM_TEXTURE_SLOT t	0 01
+PROGRAM_TEXTURE_SLOT u	0 02
+PROGRAM_TEXTURE_SLOT 	-10 program 'p' has no texture named ''
+PROGRAM_TEXTURE_SLOT v	-10 program 'p' has no texture named 'v'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"textures":[{},{"name":"t","read":"filtered","stages":"fragment"},{"name":"u"}]}	0
+PROGRAM_TEXTURE_SLOT t	0 01
+PROGRAM_TEXTURE_SLOT u	0 02
+PROGRAM_TEXTURE_SLOT 	-10 program 'p' has no texture named ''
+PROGRAM_TEXTURE_SLOT v	-10 program 'p' has no texture named 'v'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"textures":[{},{"name":"t","read":"filtered","stages":"both"},{"name":"u"}]}	0
+PROGRAM_TEXTURE_SLOT t	0 01
+PROGRAM_TEXTURE_SLOT u	0 02
+PROGRAM_TEXTURE_SLOT 	-10 program 'p' has no texture named ''
+PROGRAM_TEXTURE_SLOT v	-10 program 'p' has no texture named 'v'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"textures":[{},{"name":"t","read":"unfiltered","stages":"vertex"},{"name":"u"}]}	0
+PROGRAM_TEXTURE_SLOT t	0 01
+PROGRAM_TEXTURE_SLOT u	0 02
+PROGRAM_TEXTURE_SLOT 	-10 program 'p' has no texture named ''
+PROGRAM_TEXTURE_SLOT v	-10 program 'p' has no texture named 'v'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"textures":[{},{"name":"t","read":"unfiltered","stages":"fragment"},{"name":"u"}]}	0
+PROGRAM_TEXTURE_SLOT t	0 01
+PROGRAM_TEXTURE_SLOT u	0 02
+PROGRAM_TEXTURE_SLOT 	-10 program 'p' has no texture named ''
+PROGRAM_TEXTURE_SLOT v	-10 program 'p' has no texture named 'v'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"textures":[{},{"name":"t","read":"unfiltered","stages":"both"},{"name":"u"}]}	0
+PROGRAM_TEXTURE_SLOT t	0 01
+PROGRAM_TEXTURE_SLOT u	0 02
+PROGRAM_TEXTURE_SLOT 	-10 program 'p' has no texture named ''
+PROGRAM_TEXTURE_SLOT v	-10 program 'p' has no texture named 'v'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"textures":[{},{"name":"t","read":"texels","stages":"vertex"},{"name":"u"}]}	0
+PROGRAM_TEXTURE_SLOT t	0 01
+PROGRAM_TEXTURE_SLOT u	0 02
+PROGRAM_TEXTURE_SLOT 	-10 program 'p' has no texture named ''
+PROGRAM_TEXTURE_SLOT v	-10 program 'p' has no texture named 'v'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"textures":[{},{"name":"t","read":"texels","stages":"fragment"},{"name":"u"}]}	0
+PROGRAM_TEXTURE_SLOT t	0 01
+PROGRAM_TEXTURE_SLOT u	0 02
+PROGRAM_TEXTURE_SLOT 	-10 program 'p' has no texture named ''
+PROGRAM_TEXTURE_SLOT v	-10 program 'p' has no texture named 'v'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"textures":[{},{"name":"t","read":"texels","stages":"both"},{"name":"u"}]}	0
+PROGRAM_TEXTURE_SLOT t	0 01
+PROGRAM_TEXTURE_SLOT u	0 02
+PROGRAM_TEXTURE_SLOT 	-10 program 'p' has no texture named ''
+PROGRAM_TEXTURE_SLOT v	-10 program 'p' has no texture named 'v'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"textures":[{},{"name":"t","read":"depth_compare","stages":"vertex"},{"name":"u"}]}	0
+PROGRAM_TEXTURE_SLOT t	0 01
+PROGRAM_TEXTURE_SLOT u	0 02
+PROGRAM_TEXTURE_SLOT 	-10 program 'p' has no texture named ''
+PROGRAM_TEXTURE_SLOT v	-10 program 'p' has no texture named 'v'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"textures":[{},{"name":"t","read":"depth_compare","stages":"fragment"},{"name":"u"}]}	0
+PROGRAM_TEXTURE_SLOT t	0 01
+PROGRAM_TEXTURE_SLOT u	0 02
+PROGRAM_TEXTURE_SLOT 	-10 program 'p' has no texture named ''
+PROGRAM_TEXTURE_SLOT v	-10 program 'p' has no texture named 'v'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"textures":[{},{"name":"t","read":"depth_compare","stages":"both"},{"name":"u"}]}	0
+PROGRAM_TEXTURE_SLOT t	0 01
+PROGRAM_TEXTURE_SLOT u	0 02
+PROGRAM_TEXTURE_SLOT 	-10 program 'p' has no texture named ''
+PROGRAM_TEXTURE_SLOT v	-10 program 'p' has no texture named 'v'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"projection":"none","paint_params":"vertex"}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"projection":"none","paint_params":"fragment"}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"projection":"none","paint_params":"both"}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"projection":"none","paint_params":null}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"projection":"per_draw","paint_params":"vertex"}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"projection":"per_draw","paint_params":"fragment"}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"projection":"per_draw","paint_params":"both"}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"projection":"per_draw","paint_params":null}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"projection":"own","paint_params":"vertex"}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"projection":"own","paint_params":"fragment"}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"projection":"own","paint_params":"both"}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"projection":"own","paint_params":null}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"projection":"globe","paint_params":"vertex"}	-1 JSON codec failed: unknown variant `globe`, expected one of `none`, `per_draw`, `own` at line 1 column 157
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"projection":"globe","paint_params":"fragment"}	-1 JSON codec failed: unknown variant `globe`, expected one of `none`, `per_draw`, `own` at line 1 column 157
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"projection":"globe","paint_params":"both"}	-1 JSON codec failed: unknown variant `globe`, expected one of `none`, `per_draw`, `own` at line 1 column 157
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"projection":"globe","paint_params":null}	-1 JSON codec failed: unknown variant `globe`, expected one of `none`, `per_draw`, `own` at line 1 column 157
+program {"name":"p","attributes":[{"name":"pos","format":"byte"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"byte2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"byte3"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"byte4"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"u_byte"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"u_byte2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"u_byte3"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"u_byte4"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"short"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"short2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"short3"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"short4"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"u_short"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"u_short2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"u_short3"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"u_short4"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"int"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"int2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"int3"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"int4"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"u_int"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"u_int2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"u_int3"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"u_int4"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float3"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float4"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"u_byte4_normalized"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"ubyte4"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	-1 JSON codec failed: unknown variant `ubyte4`, expected one of `byte`, `byte2`, `byte3`, `byte4`, `u_byte`, `u_byte2`, `u_byte3`, `u_byte4`, `short`, `short2`, `short3`, `short4`, `u_short`, `u_short2`, `u_short3`, `u_short4`, `int`, `int2`, `int3`, `int4`, `u_int`, `u_int2`, `u_int3`, `u_int4`, `float`, `float2`, `float3`, `float4`, `u_byte4_normalized` at line 1 column 57
+program {"name":"p","attributes":[{"name":"pos","format":"float2"},{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	-1 program 'p' has duplicate attribute 'pos'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"instance_attributes":[{"name":"pos","format":"float2"}]}	-1 program 'p' has duplicate attribute 'pos'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"instance_attributes":[{"name":"","format":"float2"}]}	-1 program 'p' has an attribute with an empty name
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"textures":[{"name":"t"},{"name":"t"}]}	-1 program 'p' has duplicate texture name 't'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"textures":[{"name":"t0"},{"name":"t1"},{"name":"t2"},{"name":"t3"},{"name":"t4"},{"name":"t5"},{"name":"t6"},{"name":"t7"},{"name":"t8"},{"name":"t9"},{"name":"t10"},{"name":"t11"},{"name":"t12"},{"name":"t13"},{"name":"t14"},{"name":"t15"},{"name":"t16"},{"name":"t17"},{"name":"t18"},{"name":"t19"}]}	-1 program 'p' declares 20 textures, exceeding maximum (3)
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}},{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	-1 program 'p' has duplicate buffer name 'b'
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"b","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}},{"name":"c","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	-1 program 'p' buffer 'c' collides on binding id 6
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"buffers":[{"name":"","kind":"uniform","stages":"both","slot":1,"block":{"name":"B","byte_size":16,"members":[{"name":"a","ty":"vec4","offset":0}]}}]}	-1 program 'p' buffer[0] name must not be empty
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"properties":["fill","fill",""]}	-1 program 'p' has duplicate property 'fill'
+program {"name":"","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	-1 program.name must not be empty
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":null}	-1 program 'p' must provide at least one shader source
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"wgsl":{}}	-1 JSON codec failed: missing field `vertex` at line 1 column 146
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{}}	-1 JSON codec failed: missing field `vertex_main_function` at line 1 column 68
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"hlsl":{}}	-1 JSON codec failed: missing field `vertex` at line 1 column 146
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"wgsl":{"vertex":"v","fragment":"f","prelude":"p"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"hlsl":{"vertex":"v","fragment":"f"}}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"spirv":"AAECAw=="}	0
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"spirv":"A"}	-1 JSON codec failed: invalid base64 length at line 1 column 149
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"},"glsl_es":{"vertex":"v","fragment":"f","member_precisions":[{"block_name":"B","precision":"low","member_names":["a"]},{"block_name":"B","precision":"medium","member_names":["a"]},{"block_name":"B","precision":"high","member_names":["a"]}],"attribute_precisions":[{"precision":"low","attribute_names":["pos"]},{"precision":"medium","attribute_names":["pos"]},{"precision":"high","attribute_names":["pos"]}],"highp_samplers":["t"]}}	-1 program 'p' glsl_es references unknown block 'B'
+program {	-1 JSON codec failed: EOF while parsing an object at line 1 column 1
+program []	-1 JSON codec failed: invalid length 0, expected struct ProgramDescJson with 13 elements at line 1 column 2
+program {}	-1 JSON codec failed: missing field `name` at line 1 column 2
+program {"name":7}	-1 JSON codec failed: invalid type: integer `7`, expected a string at line 1 column 9
+program {"name":"p","buffers":[{}]}	-1 JSON codec failed: missing field `name` at line 1 column 25
+program {"name":"p","unknown":1}	-1 program 'p' must provide at least one shader source
+program {"name":"p","attributes":[{"name":"pos","format":"float2"}],"msl":{"vertex_main_function":"v","fragment_main_function":"f","source":"s"}}	0
+PROGRAM_BUFFER_ID b	-1 program handle must not be 0
+PROGRAM_TEXTURE_SLOT b	-1 program handle must not be 0
+live 0x0103	-1 wire decode failed: length too large
+live 0x0104	-1 wire decode failed: length too large
+live 0x0102	0
+released	-1 unknown program handle *
+live 0x0102	0
+raw null request	-1 request.data is null with nonzero size
+raw null payload	-1 payload.data is null with nonzero size
+raw no writer	0 
+raw null write	0 
+raw failing writer	-7 
+entry -1 said	-1 said
+entry -1	-1 plugin entry failed with status -1
+entry -2 said	-2 said
+entry -2	-2 plugin entry failed with status -2
+entry -3 said	-3 said
+entry -3	-3 plugin entry failed with status -3
+entry -4 said	-4 said
+entry -4	-4 plugin entry failed with status -4
+entry -5 said	-5 said
+entry -5	-5 plugin entry failed with status -5
+entry -6 said	-6 said
+entry -6	-6 plugin entry failed with status -6
+entry -7 said	-7 said
+entry -7	-7 plugin entry failed with status -7
+entry -8 said	-8 said
+entry -8	-8 plugin entry failed with status -8
+entry -9 said	-5 said
+entry -9	-5 plugin entry failed with status -9
+entry -10 said	-10 said
+entry -10	-10 plugin entry failed with status -10
+entry -11 said	-11 said
+entry -11	-11 plugin entry failed with status -11
+entry -99 said	-5 said
+entry -99	-5 plugin entry failed with status -99
+entry 1 said	-5 said
+entry 1	-5 plugin entry failed with status 1
+entry 42 said	-5 said
+entry 42	-5 plugin entry failed with status 42
+library null path	-1 plugin.library_path.path is null with a nonzero size
+library null symbol	-1 plugin.library_path.symbol is null with a nonzero size
+library null config	-1 plugin.library_path.config is null with a nonzero size
+library path before symbol	-1 plugin.library_path.path is null with a nonzero size
+library empty path	-1 plugin.library_path.path must not be empty
+library nul in path	-1 plugin.library_path.path must not contain embedded NUL
+library nul in symbol	-1 plugin.library_path.symbol must not contain embedded NUL
+library utf-8 path	-1 plugin.library_path.path is not valid UTF-8: invalid utf-8 sequence of 1 bytes from index 1
+library empty path before nul in symbol	-1 plugin.library_path.symbol must not contain embedded NUL
+library missing	-10 plugin library '/nonexistent/a.dylib' not found: *
+library directory	-10 plugin library '/usr/lib' not found: *
+library not a library	-5 failed to load plugin library '/etc/hosts': *
+library no default symbol	-10 plugin symbol 'mln_plugin_entry' not found in '/usr/lib/libSystem.B.dylib': *
+library no symbol	-10 plugin symbol 'nope' not found in '/usr/lib/libSystem.B.dylib': *
+library no symbol again	-10 plugin symbol 'nope' not found in '/usr/lib/../lib/libSystem.B.dylib': *
+kind 0	-1 unknown mln_plugin_module_kind 0
+kind 4	-1 unknown mln_plugin_module_kind 4
+kind 99	-1 unknown mln_plugin_module_kind 99

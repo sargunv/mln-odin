@@ -1,0 +1,32 @@
+# Library code never panics, a tool's library included.
+want engine/a.odin:7 panic
+want engine/a.odin:8 panic
+want engine/a.odin:9 panic
+want engine/a.odin:10 panic
+want engine/a.odin:11 panic
+want engine/a.odin:12 panic
+want engine/a.odin:13 panic
+want engine/a.odin:14 panic
+want tools/render/lib.odin:4 panic
+-- engine/a.odin --
+package mln_engine
+
+import "base:runtime"
+import "core:fmt"
+
+f :: proc(x: int) {
+	panic("x")
+	unreachable()
+	unimplemented("later")
+	unimplemented()
+	ensure(x > 0)
+	fmt.panicf("%d", x)
+	runtime.panic("y")
+	#panic("z")
+}
+-- tools/render/lib.odin --
+package mln_tools_render
+
+load :: proc(path: string) {
+	panic("a tool's library returns errors")
+}

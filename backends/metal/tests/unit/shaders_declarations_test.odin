@@ -1,0 +1,79 @@
+#+build darwin
+#+test
+#+private file
+package mln_backends_metal_tests_unit
+
+import "core:strings"
+import "core:testing"
+
+import mln_mtl "mln:backends/metal"
+import mln_builtins "mln:builtins"
+import "mln:support/testkit"
+
+@(test)
+shaders__declarations__tests__a_union_stride_pads_the_block_to_it :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	blocks, err := mln_mtl.testing_blocks(&mln_builtins.programs_fill_outline_instanced, context.temp_allocator)
+	if !testing.expectf(t, err == nil, "%v", err) do return
+	testing.expectf(
+		t,
+		strings.contains(blocks, "    float corner_distance;\n    float4 union_pad0;\n    float4 union_pad1;\n"),
+		"%s",
+		blocks,
+	)
+	testing.expect(
+		t,
+		strings.contains(blocks, "static_assert(sizeof(FillOutlineDrawableUBO) == 48, \"wrong size\");\n"),
+	)
+}
+
+@(test)
+shaders__declarations__tests__a_stage_takes_what_it_reads :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	testing.expect_value(
+		t,
+		mln_mtl.testing_parameters(&mln_builtins.programs_circle, .Vertex, context.temp_allocator),
+		", device const GlobalPaintParamsUBO& paintParams [[buffer(0)]]\n" +
+		", device const uint32_t& uboIndex [[buffer(1)]]\n" +
+		", device const CircleDrawableUBO* drawableVector [[buffer(2)]]\n" +
+		", device const ProjectionUBO* projectionVector [[buffer(4)]]\n" +
+		", device const CircleEvaluatedPropsUBO& props [[buffer(5)]]\n" +
+		"#if defined(TERRAIN)\n" +
+		", texture2d<float, access::read> ground_depth [[texture(1)]]\n" +
+		"#endif\n",
+	)
+	testing.expect_value(
+		t,
+		mln_mtl.testing_parameters(&mln_builtins.programs_circle, .Fragment, context.temp_allocator),
+		", device const GlobalPaintParamsUBO& paintParams [[buffer(0)]]\n" +
+		", device const CircleEvaluatedPropsUBO& props [[buffer(5)]]\n",
+	)
+}
+
+@(test)
+shaders__declarations__tests__a_variant_reads_a_property_per_vertex_where_it_has_no_uniform :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	input := mln_mtl.testing_vertex_input(&mln_builtins.programs_circle, context.temp_allocator)
+	testing.expectf(t, strings.contains(input, "    short2 pos [[attribute(0)]];\n"), "%s", input)
+	testing.expect(
+		t,
+		strings.contains(input, "#if !defined(HAS_UNIFORM_u_color)\n    float4 color [[attribute(1)]];\n#endif\n"),
+	)
+	testing.expect(
+		t,
+		strings.contains(input, "#if defined(TERRAIN)\n    float ground_height [[attribute(8)]];\n#endif\n"),
+	)
+}
+
+@(test)
+shaders__declarations__tests__a_pulled_program_reads_its_vertices_as_words :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	pulled := &mln_builtins.programs_fill_extrusion_pulled
+	vertex := mln_mtl.testing_parameters(pulled, .Vertex, context.temp_allocator)
+	testing.expectf(t, strings.contains(vertex, ", device const uint* wallVertices [[buffer(7)]]\n"), "%s", vertex)
+	paint ::
+		"#if !defined(HAS_UNIFORM_u_base) || !defined(HAS_UNIFORM_u_color) || !defined(HAS_UNIFORM_u_height) || !defined(HAS_UNIFORM_u_opacity)\n" +
+		", device const float* wallPaint [[buffer(8)]]\n#endif\n"
+	testing.expectf(t, strings.contains(vertex, paint), "%s", vertex)
+	testing.expect_value(t, mln_mtl.testing_vertex_input(pulled, context.temp_allocator), "")
+}

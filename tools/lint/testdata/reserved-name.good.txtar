@@ -1,0 +1,30 @@
+# The reserved names take a trailing `_`; fields keep them, and proc types' parameter names
+# bind nothing, nor do a foreign declaration's. Locals are not checked.
+-- engine/a.odin --
+package mln_engine
+
+import mln_style "mln:style"
+
+foreign import libsystem "system:System"
+
+foreign libsystem {
+	pthread_getname_np :: proc(thread: rawptr, name: [^]u8, len_: uint) -> i32 ---
+}
+
+Clock :: struct {
+	time:  f64,
+	bytes: []u8,
+	call:  proc(slice: []int),
+}
+
+read :: proc(time_: f64, c_: int) -> (bytes_: []u8) {
+	c := 1
+	_ = c
+	return nil
+}
+
+log_ :: proc() {}
+
+draw :: proc(style: int) {
+	_ = mln_style.X
+}

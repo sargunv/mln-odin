@@ -1,0 +1,32 @@
+# A `_hash` proc taking the hasher takes the value first, then `^support.Hasher`; so does a
+# hash callback (`hash`, `hash_<x>`, `<x>_hash` of proc type), whatever the proc's name.
+want engine/a.odin:7 hash-signature
+want engine/a.odin:9 hash-signature
+want engine/a.odin:11 hash-signature
+want engine/a.odin:17 hash-signature
+want support/hash.odin:5 hash-signature
+-- engine/a.odin --
+package mln_engine
+
+import "mln:support"
+
+Tile :: struct {}
+
+tile_hash :: proc(h: ^support.Hasher, t: ^Tile) {}
+
+lonely_hash :: proc(h: ^support.Hasher) {}
+
+map_hash :: proc(
+	h: ^support.Hasher,
+	m: ^Tile,
+) {}
+
+Map_VTable :: struct {
+	key_hash: proc(h: ^support.Hasher, key: ^Tile),
+}
+-- support/hash.odin --
+package mln_support
+
+Hasher :: struct {}
+
+string_hash :: proc(h: ^Hasher, s: string) {}

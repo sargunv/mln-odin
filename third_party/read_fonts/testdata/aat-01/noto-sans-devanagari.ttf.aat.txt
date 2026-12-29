@@ -1,0 +1,6 @@
+font 0 num_glyphs=1234
+ankr missing
+trak missing
+feat missing
+ltag missing
+morx missing

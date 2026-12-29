@@ -1,0 +1,42 @@
+# Malformed, unknown-rule and unused suppressions are findings; a malformed one suppresses nothing.
+# A layers suppression is a finding too, and the layers finding stays.
+want engine/a.odin:4 suppression
+want engine/a.odin:5 panic
+want engine/a.odin:9 suppression
+want engine/a.odin:15 suppression
+want engine/a.odin:21 suppression
+want engine/a.odin:22 panic
+want gfx/b.odin:3 suppression
+want gfx/b.odin:3 layers
+-- engine/a.odin --
+package mln_engine
+
+f :: proc() {
+	// lint: panic
+	panic("no reason given")
+}
+
+g :: proc() {
+	// lint: no-such-rule (a reason)
+	x := 1
+	_ = x
+}
+
+h :: proc() {
+	// lint: panic (nothing to suppress here)
+	x := 2
+	_ = x
+}
+
+k :: proc() {
+	// lint: panic ()
+	unreachable()
+}
+-- gfx/b.odin --
+package mln_gfx
+
+import mln_engine "mln:engine" // lint: layers (gfx needs it)
+
+f :: proc() {
+	_ = mln_engine.X
+}

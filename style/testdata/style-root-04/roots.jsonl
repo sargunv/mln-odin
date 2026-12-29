@@ -1,0 +1,55 @@
+{"root":"projection","given":null,"converted":{"error":"projection must be an object"}}
+{"root":"projection","given":[],"converted":{"error":"projection must be an object"}}
+{"root":"projection","given":{},"converted":{"value":{"name":null,"flat":true,"evaluated":["mercator","mercator","mercator","mercator","mercator","mercator","mercator"]}}}
+{"root":"projection","given":{"type":null},"converted":{"value":{"name":null,"flat":true,"evaluated":["mercator","mercator","mercator","mercator","mercator","mercator","mercator"]}}}
+{"root":"projection","given":{"type":1},"converted":{"error":"value must be a string or an array of [from, to, transition]"}}
+{"root":"projection","given":{"type":""},"converted":{"error":"projection type must be mercator, vertical-perspective, globe, identity or a registered name with a colon or dot"}}
+{"root":"projection","given":{"type":"nope"},"converted":{"error":"projection type must be mercator, vertical-perspective, globe, identity or a registered name with a colon or dot"}}
+{"root":"projection","given":{"type":"mercator"},"converted":{"value":{"name":"mercator","flat":true,"evaluated":["mercator","mercator","mercator","mercator","mercator","mercator","mercator"]}}}
+{"root":"projection","given":{"type":"globe"},"converted":{"value":{"name":"globe","flat":false,"evaluated":["vertical-perspective","vertical-perspective","vertical-perspective","vertical-perspective",["vertical-perspective","mercator",0.25],"mercator","mercator"]}}}
+{"root":"projection","given":{"type":"vertical-perspective"},"converted":{"value":{"name":"vertical-perspective","flat":false,"evaluated":["vertical-perspective","vertical-perspective","vertical-perspective","vertical-perspective","vertical-perspective","vertical-perspective","vertical-perspective"]}}}
+{"root":"projection","given":{"type":"identity"},"converted":{"value":{"name":"identity","flat":true,"evaluated":["identity","identity","identity","identity","identity","identity","identity"]}}}
+{"root":"projection","given":{"type":"EPSG:3413"},"converted":{"value":{"name":"EPSG:3413","flat":true,"evaluated":["EPSG:3413","EPSG:3413","EPSG:3413","EPSG:3413","EPSG:3413","EPSG:3413","EPSG:3413"]}}}
+{"root":"projection","given":{"type":"{a}"},"converted":{"error":"projection type must be mercator, vertical-perspective, globe, identity or a registered name with a colon or dot"}}
+{"root":"projection","given":{"type":["mercator","vertical-perspective",0.25]},"converted":{"value":{"name":null,"flat":false,"evaluated":[["mercator","vertical-perspective",0.25],["mercator","vertical-perspective",0.25],["mercator","vertical-perspective",0.25],["mercator","vertical-perspective",0.25],["mercator","vertical-perspective",0.25],["mercator","vertical-perspective",0.25],["mercator","vertical-perspective",0.25]]}}}
+{"root":"projection","given":{"type":["globe","mercator",1]},"converted":{"value":{"name":null,"flat":false,"evaluated":["mercator","mercator","mercator","mercator","mercator","mercator","mercator"]}}}
+{"root":"projection","given":{"type":["globe","globe",0.5]},"converted":{"value":{"name":null,"flat":false,"evaluated":["vertical-perspective","vertical-perspective","vertical-perspective","vertical-perspective",["vertical-perspective","mercator",0.25],"mercator","mercator"]}}}
+{"root":"projection","given":{"type":["globe","globe",1]},"converted":{"value":{"name":"globe","flat":false,"evaluated":["vertical-perspective","vertical-perspective","vertical-perspective","vertical-perspective",["vertical-perspective","mercator",0.25],"mercator","mercator"]}}}
+{"root":"projection","given":{"type":["mercator","identity",0.5]},"converted":{"error":"the registered projection \"identity\" works only as a plain name, not in a transition"}}
+{"root":"projection","given":{"type":["literal",["mercator","globe",0.5]]},"converted":{"value":{"name":null,"flat":false,"evaluated":[["vertical-perspective","mercator",0.5],["vertical-perspective","mercator",0.5],["vertical-perspective","mercator",0.5],["vertical-perspective","mercator",0.5],["vertical-perspective","mercator",0.625],"mercator","mercator"]}}}
+{"root":"projection","given":{"type":["literal","globe"]},"converted":{"value":{"name":"globe","flat":false,"evaluated":["vertical-perspective","vertical-perspective","vertical-perspective","vertical-perspective",["vertical-perspective","mercator",0.25],"mercator","mercator"]}}}
+{"root":"projection","given":{"type":["step",["zoom"],"globe",5,"mercator"]},"converted":{"value":{"name":null,"flat":false,"evaluated":["vertical-perspective","vertical-perspective","mercator","mercator","mercator","mercator","mercator"]}}}
+{"root":"projection","given":{"type":["step",["zoom"],"globe",5,"a:b"]},"converted":{"error":"[4]: Could not parse projectionDefinition from value '\"a:b\"'"}}
+{"root":"projection","given":{"type":["get","a"]},"converted":{"error":"data expressions not supported"}}
+{"root":"projection","given":{"type":["case",[">",["elevation"],1],"globe","mercator"]},"converted":{"error":"\"elevation\" expressions not supported"}}
+{"root":"projection","given":{"type":["case",["==",["global-state","a"],1],"globe","mercator"]},"converted":{"value":{"name":null,"flat":false,"evaluated":["mercator","mercator","mercator","mercator","mercator","mercator","mercator"]}}}
+{"root":"projection","given":{"type":{"stops":[[4,"globe"],[12,"mercator"]]}},"converted":{"value":{"name":null,"flat":false,"evaluated":["vertical-perspective","vertical-perspective",["vertical-perspective","mercator",0.25],["vertical-perspective","mercator",0.875],["vertical-perspective","mercator",0.9296875],"mercator","mercator"]}}}
+{"root":"projection","given":{"type":["interpolate",["linear"],["zoom"],4,"vertical-perspective",12,"mercator"]},"converted":{"value":{"name":null,"flat":false,"evaluated":["vertical-perspective","vertical-perspective",["vertical-perspective","mercator",0.25],["vertical-perspective","mercator",0.875],["vertical-perspective","mercator",0.90625],"mercator","mercator"]}}}
+{"root":"projection","given":{"type":["interpolate",["linear"],["zoom"],4,"mercator",12,"globe"]},"converted":{"value":{"name":null,"flat":false,"evaluated":["mercator","mercator",["vertical-perspective","mercator",0.75],["vertical-perspective","mercator",0.125],["vertical-perspective","mercator",0.3203125],"mercator","mercator"]}}}
+{"root":"projection","given":{"type":"globe","nope":1},"converted":{"value":{"name":"globe","flat":false,"evaluated":["vertical-perspective","vertical-perspective","vertical-perspective","vertical-perspective",["vertical-perspective","mercator",0.25],"mercator","mercator"]}}}
+{"root":"light","given":1,"converted":{"error":"light must be an object"}}
+{"root":"light","given":{},"converted":{"value":{"anchor":"viewport","position":["1.15","210","30"],"colors":[["1","1","1","1"],["-340282350000000000000000000000000000000","0","0","0"]],"numbers":["0.5","0","-340282350000000000000000000000000000000"],"ambient":null}}}
+{"root":"light","given":{"nope":1},"converted":{"value":{"anchor":"viewport","position":["1.15","210","30"],"colors":[["1","1","1","1"],["-340282350000000000000000000000000000000","0","0","0"]],"numbers":["0.5","0","-340282350000000000000000000000000000000"],"ambient":null}}}
+{"root":"light","given":{"anchor":"map","position":[1,2,3],"color":"red","intensity":0.25},"converted":{"value":{"anchor":"map","position":["1","2","3"],"colors":[["1","0","0","1"],["-340282350000000000000000000000000000000","0","0","0"]],"numbers":["0.25","0","-340282350000000000000000000000000000000"],"ambient":null}}}
+{"root":"light","given":{"anchor":"nope"},"converted":{"error":"value must be a valid enumeration value"}}
+{"root":"light","given":{"ambient-color":"blue","color":"red","intensity":0.25},"converted":{"value":{"anchor":"viewport","position":["1.15","210","30"],"colors":[["1","0","0","1"],["0","0","1","1"]],"numbers":["0.25","0","-340282350000000000000000000000000000000"],"ambient":[["0","0","1","1"],"0.75"]}}}
+{"root":"light","given":{"ambient-intensity":0.75,"color":"red","intensity":0.25},"converted":{"value":{"anchor":"viewport","position":["1.15","210","30"],"colors":[["1","0","0","1"],["-340282350000000000000000000000000000000","0","0","0"]],"numbers":["0.25","0","0.75"],"ambient":[["1","0","0","1"],"0.75"]}}}
+{"root":"light","given":{"ambient-color":"blue","ambient-intensity":0.75,"shadow-intensity":0.1},"converted":{"value":{"anchor":"viewport","position":["1.15","210","30"],"colors":[["1","1","1","1"],["0","0","1","1"]],"numbers":["0.5","0.1","0.75"],"ambient":[["0","0","1","1"],"0.75"]}}}
+{"root":"light","given":{"intensity":["interpolate",["linear"],["zoom"],0,0,10,1]},"converted":{"value":{"anchor":"viewport","position":["1.15","210","30"],"colors":[["1","1","1","1"],["-340282350000000000000000000000000000000","0","0","0"]],"numbers":["0.5","0","-340282350000000000000000000000000000000"],"ambient":null}}}
+{"root":"light","given":{"intensity":["get","a"]},"converted":{"error":"data expressions not supported"}}
+{"root":"light","given":{"color":1,"intensity":"a"},"converted":{"error":"value must be a string"}}
+{"root":"sky","given":"a","converted":{"error":"sky must be an object"}}
+{"root":"sky","given":{},"converted":{"value":{"colors":[["0.53333336","0.7764706","0.9882353","1"],["1","1","1","1"],["1","1","1","1"]],"numbers":["0.5","0.8","0.8","0.8"]}}}
+{"root":"sky","given":{"sky-color":"red","horizon-color":"green","fog-color":"blue"},"converted":{"value":{"colors":[["1","0","0","1"],["0","0.5019608","0","1"],["0","0","1","1"]],"numbers":["0.5","0.8","0.8","0.8"]}}}
+{"root":"sky","given":{"fog-ground-blend":0.1,"horizon-fog-blend":0.2,"sky-horizon-blend":0.3,"atmosphere-blend":0.4},"converted":{"value":{"colors":[["0.53333336","0.7764706","0.9882353","1"],["1","1","1","1"],["1","1","1","1"]],"numbers":["0.1","0.2","0.3","0.4"]}}}
+{"root":"sky","given":{"atmosphere-blend":["get","a"]},"converted":{"error":"data expressions not supported"}}
+{"root":"terrain","given":null,"converted":{"error":"terrain must be an object"}}
+{"root":"terrain","given":{},"converted":{"error":"terrain must have a source"}}
+{"root":"terrain","given":{"source":1},"converted":{"error":"terrain source must be a string"}}
+{"root":"terrain","given":{"source":""},"converted":{"value":["","1"]}}
+{"root":"terrain","given":{"source":"a"},"converted":{"value":["a","1"]}}
+{"root":"terrain","given":{"source":"a","exaggeration":"1"},"converted":{"error":"terrain exaggeration must be a number"}}
+{"root":"terrain","given":{"source":"a","exaggeration":0},"converted":{"value":["a","0"]}}
+{"root":"terrain","given":{"source":"a","exaggeration":1.1},"converted":{"value":["a","1.1"]}}
+{"root":"terrain","given":{"source":"a","exaggeration":-0.1},"converted":{"error":"terrain exaggeration must be at least 0"}}
+{"root":"terrain","given":{"source":"a","exaggeration":1e+300},"converted":{"value":["a","inf"]}}

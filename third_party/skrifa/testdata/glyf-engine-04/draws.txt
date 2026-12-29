@@ -1,0 +1,2054 @@
+font tinos prefer=true fpgm=1972 prep=912 cvt=361 cvar=false functions=92 instructions=0 twilight=20 stack=739 storage=47 axes=0
+config 41c00000 1 0100 ok enabled=true unhinted_ppem=none ppem=41c00000 hdmx=106..113 scratch=739;361;47;20
+0 5028 ok 41980000 00000000 false Smart 0 cbf29ce484222325
+0 in 5028 ok 41980000 00000000 false Smart 0 cbf29ce484222325
+0 in 2514 [the glyph needs 5028 bytes of memory but 2514 were supplied]
+0 in 0 [the glyph needs 5028 bytes of memory but 0 were supplied]
+1 5028 ok 40c00000 00000000 false Smart 0 cbf29ce484222325
+2 5264 ok 41200000 00000000 false Smart 164 c733515cc40e8851
+3 5539 ok 41880000 00000000 false Smart 384 7181ae48e9c63a87
+4 6041 ok 41800000 00000000 false Smart 952 9cf93b6210a7130d
+4 in 6041 ok 41800000 00000000 false Smart 952 9cf93b6210a7130d
+4 in 3020 [the glyph needs 6041 bytes of memory but 3020 were supplied]
+4 in 0 [the glyph needs 6041 bytes of memory but 0 were supplied]
+5 6014 ok 41300000 00000000 false Smart 872 5b1428ab75e64fb5
+6 5814 ok 41400000 00000000 false Smart 714 198b8143ca43fb6c
+config 41100000 1 0101 ok enabled=true unhinted_ppem=none ppem=41100000 hdmx=none scratch=739;361;47;20
+0 5028 ok 40e00000 00000000 false Smart 0 cbf29ce484222325
+0 in 5028 ok 40e00000 00000000 false Smart 0 cbf29ce484222325
+0 in 2514 [the glyph needs 5028 bytes of memory but 2514 were supplied]
+0 in 0 [the glyph needs 5028 bytes of memory but 0 were supplied]
+1 5028 ok 40000000 00000000 false Smart 0 cbf29ce484222325
+2 5264 ok 40800000 00000000 false Smart 164 377e3e3763b71a3c
+3 5539 ok 40e00000 00000000 false Smart 384 c7226f810e35c6df
+4 6041 ok 40c00000 00000000 false Smart 952 5f897ea6e950879c
+4 in 6041 ok 40c00000 00000000 false Smart 952 5f897ea6e950879c
+4 in 3020 [the glyph needs 6041 bytes of memory but 3020 were supplied]
+4 in 0 [the glyph needs 6041 bytes of memory but 0 were supplied]
+5 6014 ok 40800000 00000000 false Smart 872 17e616461c09944c
+6 5814 ok 40a00000 00000000 false Smart 714 30e9aa14a4a6d74a
+config 41480000 0 1100 ok enabled=true unhinted_ppem=none ppem=41500000 hdmx=34..41 scratch=739;361;47;20
+0 5028 ok 41200000 00000000 false Smart 0 cbf29ce484222325
+0 in 5028 ok 41200000 00000000 false Smart 0 cbf29ce484222325
+0 in 2514 [the glyph needs 5028 bytes of memory but 2514 were supplied]
+0 in 0 [the glyph needs 5028 bytes of memory but 0 were supplied]
+1 5028 ok 40400000 00000000 false Smart 0 cbf29ce484222325
+2 5264 ok 40c00000 00000000 false Smart 164 d0097bb889377ed8
+3 5539 ok 41200000 00000000 false Smart 384 c56b8b118fffc628
+4 6041 ok 41000000 00000000 false Smart 952 333a0970747038a8
+4 in 6041 ok 41000000 00000000 false Smart 952 333a0970747038a8
+4 in 3020 [the glyph needs 6041 bytes of memory but 3020 were supplied]
+4 in 0 [the glyph needs 6041 bytes of memory but 0 were supplied]
+5 6014 ok 40c00000 00000000 false Smart 872 abff7d763ed5d271
+6 5814 ok 40e00000 00000000 false Smart 714 fe6f1588f5ced330
+config 41500000 0 0101 ok enabled=true unhinted_ppem=none ppem=41500000 hdmx=34..41 scratch=739;361;47;20
+0 5028 ok 41200000 00000000 false Smart 0 cbf29ce484222325
+0 in 5028 ok 41200000 00000000 false Smart 0 cbf29ce484222325
+0 in 2514 [the glyph needs 5028 bytes of memory but 2514 were supplied]
+0 in 0 [the glyph needs 5028 bytes of memory but 0 were supplied]
+1 5028 ok 40400000 00000000 false Smart 0 cbf29ce484222325
+2 5264 ok 40c00000 00000000 false Smart 164 d0097bb889377ed8
+3 5539 ok 41200000 00000000 false Smart 384 c56b8b118fffc628
+4 6041 ok 41000000 00000000 false Smart 952 333a0970747038a8
+4 in 6041 ok 41000000 00000000 false Smart 952 333a0970747038a8
+4 in 3020 [the glyph needs 6041 bytes of memory but 3020 were supplied]
+4 in 0 [the glyph needs 6041 bytes of memory but 0 were supplied]
+5 6014 ok 40c00000 00000000 false Smart 872 abff7d763ed5d271
+6 5814 ok 40e00000 00000000 false Smart 714 fe6f1588f5ced330
+config 41800000 3 0000 ok enabled=true unhinted_ppem=none ppem=41800000 hdmx=58..65 scratch=739;361;47;20
+0 5028 ok 41400000 00000000 false Smart 0 cbf29ce484222325
+0 in 5028 ok 41400000 00000000 false Smart 0 cbf29ce484222325
+0 in 2514 [the glyph needs 5028 bytes of memory but 2514 were supplied]
+0 in 0 [the glyph needs 5028 bytes of memory but 0 were supplied]
+1 5028 ok 40800000 00000000 false Smart 0 cbf29ce484222325
+2 5264 ok 40e00000 00000000 false Smart 164 8971e8109ca36bf3
+3 5539 ok 41400000 00000000 false Smart 384 0bfeb2b05d1d6b91
+4 6041 ok 41300000 00000000 false Smart 952 5d437a14dbe8ca5b
+4 in 6041 ok 41300000 00000000 false Smart 952 5d437a14dbe8ca5b
+4 in 3020 [the glyph needs 6041 bytes of memory but 3020 were supplied]
+4 in 0 [the glyph needs 6041 bytes of memory but 0 were supplied]
+5 6014 ok 40e00000 00000000 false Smart 872 c5e0e275bb19e2eb
+6 5814 ok 41000000 00000000 false Smart 714 4d838c11b5c08143
+config 41880000 1 1101 ok enabled=true unhinted_ppem=none ppem=41880000 hdmx=70..77 scratch=739;361;47;20
+0 5028 ok 41500000 00000000 false Smart 0 cbf29ce484222325
+0 in 5028 ok 41500000 00000000 false Smart 0 cbf29ce484222325
+0 in 2514 [the glyph needs 5028 bytes of memory but 2514 were supplied]
+0 in 0 [the glyph needs 5028 bytes of memory but 0 were supplied]
+1 5028 ok 40800000 00000000 false Smart 0 cbf29ce484222325
+2 5264 ok 40e00000 00000000 false Smart 164 dd857242c1852e8f
+3 5539 ok 41400000 00000000 false Smart 384 e292021061d7ec84
+4 6041 ok 41300000 00000000 false Smart 952 d3ffc7573a739cd4
+4 in 6041 ok 41300000 00000000 false Smart 952 d3ffc7573a739cd4
+4 in 3020 [the glyph needs 6041 bytes of memory but 3020 were supplied]
+4 in 0 [the glyph needs 6041 bytes of memory but 0 were supplied]
+5 6014 ok 41000000 00000000 false Smart 872 d79e77428030694e
+6 5814 ok 41100000 00000000 false Smart 714 1e5ee0cd550d0914
+config 41300000 4 0110 ok enabled=true unhinted_ppem=none ppem=41300000 hdmx=10..17 scratch=739;361;47;20
+0 5028 ok 41100000 00000000 false Smart 0 cbf29ce484222325
+0 in 5028 ok 41100000 00000000 false Smart 0 cbf29ce484222325
+0 in 2514 [the glyph needs 5028 bytes of memory but 2514 were supplied]
+0 in 0 [the glyph needs 5028 bytes of memory but 0 were supplied]
+1 5028 ok 40400000 00000000 false Smart 0 cbf29ce484222325
+2 5264 ok 40800000 00000000 false Smart 164 fdbba690d8cbffb9
+3 5539 ok 41000000 00000000 false Smart 384 d16743f31ea44bd6
+4 6041 ok 40e00000 00000000 false Smart 952 0806be1def33a172
+4 in 6041 ok 40e00000 00000000 false Smart 952 0806be1def33a172
+4 in 3020 [the glyph needs 6041 bytes of memory but 3020 were supplied]
+4 in 0 [the glyph needs 6041 bytes of memory but 0 were supplied]
+5 6014 ok 40a00000 00000000 false Smart 872 028d0922509175c7
+6 5814 ok 40c00000 00000000 false Smart 714 3ce51945fe64bd3b
+config 41200000 2 1010 ok enabled=true unhinted_ppem=none ppem=41200000 hdmx=none scratch=739;361;47;20
+0 5028 ok 41000000 00000000 false Smart 0 cbf29ce484222325
+0 in 5028 ok 41000000 00000000 false Smart 0 cbf29ce484222325
+0 in 2514 [the glyph needs 5028 bytes of memory but 2514 were supplied]
+0 in 0 [the glyph needs 5028 bytes of memory but 0 were supplied]
+1 5028 ok 40400000 00000000 false Smart 0 cbf29ce484222325
+2 5264 ok 40800000 00000000 false Smart 164 ad85e7beb76b835c
+3 5539 ok 40e00000 00000000 false Smart 384 22896ca6cddf767d
+4 6041 ok 40e00000 00000000 false Smart 952 a0a96704a5421586
+4 in 6041 ok 40e00000 00000000 false Smart 952 a0a96704a5421586
+4 in 3020 [the glyph needs 6041 bytes of memory but 3020 were supplied]
+4 in 0 [the glyph needs 6041 bytes of memory but 0 were supplied]
+5 6014 ok 40800000 00000000 false Smart 872 060eec6221f366f6
+6 5814 ok 40a00000 00000000 false Smart 714 8a97841ced70e0d9
+font cousine prefer=true fpgm=3605 prep=225 cvt=109 cvar=false functions=141 instructions=0 twilight=372 stack=768 storage=576 axes=0
+config 41c00000 1 0100 ok enabled=true unhinted_ppem=none ppem=41c00000 hdmx=none scratch=768;109;576;372
+0 12236 ok 41600000 bfbe0000 false SmartWithStubs 0 cbf29ce484222325
+0 in 12236 ok 41600000 bfbe0000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6118 [the glyph needs 12236 bytes of memory but 6118 were supplied]
+0 in 0 [the glyph needs 12236 bytes of memory but 0 were supplied]
+1 12820 ok 41600000 00000000 false SmartWithStubs 502 381c2474dc3f8a10
+config 41100000 1 0101 ok enabled=true unhinted_ppem=none ppem=41100000 hdmx=none scratch=768;109;576;372
+0 12236 ok 40a00000 bf100000 false SmartWithStubs 0 cbf29ce484222325
+0 in 12236 ok 40a00000 bf100000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6118 [the glyph needs 12236 bytes of memory but 6118 were supplied]
+0 in 0 [the glyph needs 12236 bytes of memory but 0 were supplied]
+1 12820 ok 40a00000 00000000 false SmartWithStubs 502 bd93d2fc524c997f
+config 41480000 0 1100 ok enabled=true unhinted_ppem=none ppem=41480000 hdmx=none scratch=768;109;576;372
+0 12236 ok 41000000 bf480000 false SmartWithStubs 0 cbf29ce484222325
+0 in 12236 ok 41000000 bf480000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6118 [the glyph needs 12236 bytes of memory but 6118 were supplied]
+0 in 0 [the glyph needs 12236 bytes of memory but 0 were supplied]
+1 12820 ok 41000000 00000000 false SmartWithStubs 502 f76a17397d9d719f
+config 41500000 0 0101 ok enabled=true unhinted_ppem=none ppem=41500000 hdmx=none scratch=768;109;576;372
+0 12236 ok 41000000 bf500000 false SmartWithStubs 0 cbf29ce484222325
+0 in 12236 ok 41000000 bf500000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6118 [the glyph needs 12236 bytes of memory but 6118 were supplied]
+0 in 0 [the glyph needs 12236 bytes of memory but 0 were supplied]
+1 12820 ok 41000000 00000000 false SmartWithStubs 502 1625dc1b23e323be
+config 41800000 3 0000 ok enabled=true unhinted_ppem=none ppem=41800000 hdmx=none scratch=768;109;576;372
+0 12236 ok 41200000 bf800000 false SmartWithStubs 0 cbf29ce484222325
+0 in 12236 ok 41200000 bf800000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6118 [the glyph needs 12236 bytes of memory but 6118 were supplied]
+0 in 0 [the glyph needs 12236 bytes of memory but 0 were supplied]
+1 12820 ok 41200000 00000000 false SmartWithStubs 502 9749bfbda4d3760b
+config 41880000 1 1101 ok enabled=true unhinted_ppem=none ppem=41880000 hdmx=none scratch=768;109;576;372
+0 12236 ok 41200000 bf860000 false SmartWithStubs 0 cbf29ce484222325
+0 in 12236 ok 41200000 bf860000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6118 [the glyph needs 12236 bytes of memory but 6118 were supplied]
+0 in 0 [the glyph needs 12236 bytes of memory but 0 were supplied]
+1 12820 ok 41200000 00000000 false SmartWithStubs 502 3c83f4831373173c
+config 41300000 4 0110 ok enabled=true unhinted_ppem=none ppem=41300000 hdmx=none scratch=768;109;576;372
+0 12236 ok 40e00000 bf300000 false SmartWithStubs 0 cbf29ce484222325
+0 in 12236 ok 40e00000 bf300000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6118 [the glyph needs 12236 bytes of memory but 6118 were supplied]
+0 in 0 [the glyph needs 12236 bytes of memory but 0 were supplied]
+1 12820 ok 40e00000 00000000 false SmartWithStubs 502 61f6353dba84fedc
+config 41200000 2 1010 ok enabled=true unhinted_ppem=none ppem=41200000 hdmx=none scratch=768;109;576;372
+0 12236 ok 40c00000 bf200000 false SmartWithStubs 0 cbf29ce484222325
+0 in 12236 ok 40c00000 bf200000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6118 [the glyph needs 12236 bytes of memory but 6118 were supplied]
+0 in 0 [the glyph needs 12236 bytes of memory but 0 were supplied]
+1 12820 ok 40c00000 00000000 false SmartWithStubs 502 eeb9a7f04f505d45
+font tthint prefer=true fpgm=3596 prep=167 cvt=29 cvar=false functions=141 instructions=0 twilight=1224 stack=4071 storage=1854 axes=0
+config 41c00000 1 0100 ok enabled=true unhinted_ppem=none ppem=41c00000 hdmx=none scratch=4071;29;1854;1224
+0 44724 ok 41100000 00000000 false SmartWithStubs 0 cbf29ce484222325
+0 in 44724 ok 41100000 00000000 false SmartWithStubs 0 cbf29ce484222325
+0 in 22362 [the glyph needs 44724 bytes of memory but 22362 were supplied]
+0 in 0 [the glyph needs 44724 bytes of memory but 0 were supplied]
+1 60638 ok 41a00000 00000000 false SmartWithStubs 12762 156260cb67348434
+2 60434 ok 41a00000 00000000 false SmartWithStubs 12598 bd0f4e7344ff1904
+config 41100000 1 0101 ok enabled=true unhinted_ppem=none ppem=41100000 hdmx=none scratch=4071;29;1854;1224
+0 44724 ok 40400000 00000000 false SmartWithStubs 0 cbf29ce484222325
+0 in 44724 ok 40400000 00000000 false SmartWithStubs 0 cbf29ce484222325
+0 in 22362 [the glyph needs 44724 bytes of memory but 22362 were supplied]
+0 in 0 [the glyph needs 44724 bytes of memory but 0 were supplied]
+1 60638 ok 41000000 00000000 false SmartWithStubs 12762 2311a34a7cc23822
+2 60434 ok 41000000 00000000 false SmartWithStubs 12598 33c6e4638b0488fe
+config 41480000 0 1100 ok enabled=true unhinted_ppem=none ppem=41500000 hdmx=none scratch=4071;29;1854;1224
+0 44724 ok 40a00000 00000000 false SmartWithStubs 0 cbf29ce484222325
+0 in 44724 ok 40a00000 00000000 false SmartWithStubs 0 cbf29ce484222325
+0 in 22362 [the glyph needs 44724 bytes of memory but 22362 were supplied]
+0 in 0 [the glyph needs 44724 bytes of memory but 0 were supplied]
+1 60638 ok 41300000 00000000 false SmartWithStubs 12762 b7db51f2b6ae26e4
+2 60434 ok 41300000 00000000 false SmartWithStubs 12598 11517333a8d47699
+config 41500000 0 0101 ok enabled=true unhinted_ppem=none ppem=41500000 hdmx=none scratch=4071;29;1854;1224
+0 44724 ok 40a00000 00000000 false SmartWithStubs 0 cbf29ce484222325
+0 in 44724 ok 40a00000 00000000 false SmartWithStubs 0 cbf29ce484222325
+0 in 22362 [the glyph needs 44724 bytes of memory but 22362 were supplied]
+0 in 0 [the glyph needs 44724 bytes of memory but 0 were supplied]
+1 60638 ok 41300000 00000000 false SmartWithStubs 12762 b7db51f2b6ae26e4
+2 60434 ok 41300000 00000000 false SmartWithStubs 12598 11517333a8d47699
+config 41800000 3 0000 ok enabled=true unhinted_ppem=none ppem=41800000 hdmx=none scratch=4071;29;1854;1224
+0 44724 ok 40c00000 00000000 false SmartWithStubs 0 cbf29ce484222325
+0 in 44724 ok 40c00000 00000000 false SmartWithStubs 0 cbf29ce484222325
+0 in 22362 [the glyph needs 44724 bytes of memory but 22362 were supplied]
+0 in 0 [the glyph needs 44724 bytes of memory but 0 were supplied]
+1 60638 ok 41600000 00000000 false SmartWithStubs 12762 2b9dd70f5b271051
+2 60434 ok 41600000 00000000 false SmartWithStubs 12598 7bfffa424401340a
+config 41880000 1 1101 ok enabled=true unhinted_ppem=none ppem=41880000 hdmx=none scratch=4071;29;1854;1224
+0 44724 ok 40e00000 00000000 false SmartWithStubs 0 cbf29ce484222325
+0 in 44724 ok 40e00000 00000000 false SmartWithStubs 0 cbf29ce484222325
+0 in 22362 [the glyph needs 44724 bytes of memory but 22362 were supplied]
+0 in 0 [the glyph needs 44724 bytes of memory but 0 were supplied]
+1 60638 ok 41600000 00000000 false SmartWithStubs 12762 c586c4077c37664f
+2 60434 ok 41600000 00000000 false SmartWithStubs 12598 a398dd50d34ceaec
+config 41300000 4 0110 ok enabled=true unhinted_ppem=none ppem=41300000 hdmx=none scratch=4071;29;1854;1224
+0 44724 ok 40800000 00000000 false SmartWithStubs 0 cbf29ce484222325
+0 in 44724 ok 40800000 00000000 false SmartWithStubs 0 cbf29ce484222325
+0 in 22362 [the glyph needs 44724 bytes of memory but 22362 were supplied]
+0 in 0 [the glyph needs 44724 bytes of memory but 0 were supplied]
+1 60638 ok 41100000 00000000 false SmartWithStubs 12762 9d17f8fe9b485bb8
+2 60434 ok 41100000 00000000 false SmartWithStubs 12598 a4033b2d1e62ed24
+config 41200000 2 1010 ok enabled=true unhinted_ppem=none ppem=41200000 hdmx=none scratch=4071;29;1854;1224
+0 44724 ok 40800000 00000000 false SmartWithStubs 0 cbf29ce484222325
+0 in 44724 ok 40800000 00000000 false SmartWithStubs 0 cbf29ce484222325
+0 in 22362 [the glyph needs 44724 bytes of memory but 22362 were supplied]
+0 in 0 [the glyph needs 44724 bytes of memory but 0 were supplied]
+1 60638 ok 41000000 00000000 false SmartWithStubs 12762 5b32c43cc1cc0ed4
+2 60434 ok 41000000 00000000 false SmartWithStubs 12598 bdfd66c101872329
+font cvar prefer=true fpgm=0 prep=0 cvt=120 cvar=true functions=154 instructions=0 twilight=20 stack=430 storage=47 axes=3
+config 41c00000 1 0100 ok enabled=true unhinted_ppem=none ppem=41c00000 hdmx=none scratch=430;120;47;20
+0 3064 ok 41400000 3d000000 false Ignore 164 f533fee971ccc2b9
+0 in 3064 ok 41400000 3d000000 false Ignore 164 f533fee971ccc2b9
+0 in 1532 [the glyph needs 3064 bytes of memory but 1532 were supplied]
+0 in 0 [the glyph needs 3064 bytes of memory but 0 were supplied]
+config 41100000 1 0101 ok enabled=true unhinted_ppem=none ppem=41100000 hdmx=none scratch=430;120;47;20
+0 3064 ok 40a00000 3c800000 false Ignore 164 ae3cb2f172bb1dc5
+0 in 3064 ok 40a00000 3c800000 false Ignore 164 ae3cb2f172bb1dc5
+0 in 1532 [the glyph needs 3064 bytes of memory but 1532 were supplied]
+0 in 0 [the glyph needs 3064 bytes of memory but 0 were supplied]
+config 41480000 0 1100 ok enabled=true unhinted_ppem=none ppem=41500000 hdmx=none scratch=430;120;47;20
+0 3064 ok 40e00000 00000000 false Ignore 164 12736c0ff52f27f9
+0 in 3064 ok 40e00000 00000000 false Ignore 164 12736c0ff52f27f9
+0 in 1532 [the glyph needs 3064 bytes of memory but 1532 were supplied]
+0 in 0 [the glyph needs 3064 bytes of memory but 0 were supplied]
+config 41500000 0 0101 ok enabled=true unhinted_ppem=none ppem=41500000 hdmx=none scratch=430;120;47;20
+0 3064 ok 40e00000 00000000 false Ignore 164 12736c0ff52f27f9
+0 in 3064 ok 40e00000 00000000 false Ignore 164 12736c0ff52f27f9
+0 in 1532 [the glyph needs 3064 bytes of memory but 1532 were supplied]
+0 in 0 [the glyph needs 3064 bytes of memory but 0 were supplied]
+config 41800000 3 0000 ok enabled=true unhinted_ppem=none ppem=41800000 hdmx=none scratch=430;120;47;20
+0 3064 ok 41000000 3c800000 false Ignore 164 7501ceb19cbd1651
+0 in 3064 ok 41000000 3c800000 false Ignore 164 7501ceb19cbd1651
+0 in 1532 [the glyph needs 3064 bytes of memory but 1532 were supplied]
+0 in 0 [the glyph needs 3064 bytes of memory but 0 were supplied]
+config 41880000 1 1101 ok enabled=true unhinted_ppem=none ppem=41880000 hdmx=none scratch=430;120;47;20
+0 3064 ok 41100000 3c800000 false Ignore 164 f9c515f80b00f08d
+0 in 3064 ok 41100000 3c800000 false Ignore 164 f9c515f80b00f08d
+0 in 1532 [the glyph needs 3064 bytes of memory but 1532 were supplied]
+0 in 0 [the glyph needs 3064 bytes of memory but 0 were supplied]
+config 41300000 4 0110 ok enabled=true unhinted_ppem=none ppem=41300000 hdmx=none scratch=430;120;47;20
+0 3064 ok 40c00000 3c800000 false Ignore 164 9eddcb2e312fc235
+0 in 3064 ok 40c00000 3c800000 false Ignore 164 9eddcb2e312fc235
+0 in 1532 [the glyph needs 3064 bytes of memory but 1532 were supplied]
+0 in 0 [the glyph needs 3064 bytes of memory but 0 were supplied]
+config 41200000 2 1010 ok enabled=true unhinted_ppem=none ppem=41200000 hdmx=none scratch=430;120;47;20
+0 3064 ok 40a00000 3c800000 false Ignore 164 df27856c19149129
+0 in 3064 ok 40a00000 3c800000 false Ignore 164 df27856c19149129
+0 in 1532 [the glyph needs 3064 bytes of memory but 1532 were supplied]
+0 in 0 [the glyph needs 3064 bytes of memory but 0 were supplied]
+font cvar-700 prefer=true fpgm=0 prep=0 cvt=120 cvar=true functions=154 instructions=0 twilight=20 stack=430 storage=47 axes=3
+config 41c00000 1 0100 ok enabled=true unhinted_ppem=none ppem=41c00000 hdmx=none scratch=430;120;47;20
+0 3256 ok 41400000 3d000000 false Ignore 164 f533fee971ccc2b9
+0 in 3256 ok 41400000 3d000000 false Ignore 164 f533fee971ccc2b9
+0 in 1628 [the glyph needs 3256 bytes of memory but 1628 were supplied]
+0 in 0 [the glyph needs 3256 bytes of memory but 0 were supplied]
+config 41100000 1 0101 ok enabled=true unhinted_ppem=none ppem=41100000 hdmx=none scratch=430;120;47;20
+0 3256 ok 40a00000 3c800000 false Ignore 164 ae3cb2f172bb1dc5
+0 in 3256 ok 40a00000 3c800000 false Ignore 164 ae3cb2f172bb1dc5
+0 in 1628 [the glyph needs 3256 bytes of memory but 1628 were supplied]
+0 in 0 [the glyph needs 3256 bytes of memory but 0 were supplied]
+config 41480000 0 1100 ok enabled=true unhinted_ppem=none ppem=41500000 hdmx=none scratch=430;120;47;20
+0 3256 ok 40e00000 00000000 false Ignore 164 12736c0ff52f27f9
+0 in 3256 ok 40e00000 00000000 false Ignore 164 12736c0ff52f27f9
+0 in 1628 [the glyph needs 3256 bytes of memory but 1628 were supplied]
+0 in 0 [the glyph needs 3256 bytes of memory but 0 were supplied]
+config 41500000 0 0101 ok enabled=true unhinted_ppem=none ppem=41500000 hdmx=none scratch=430;120;47;20
+0 3256 ok 40e00000 00000000 false Ignore 164 12736c0ff52f27f9
+0 in 3256 ok 40e00000 00000000 false Ignore 164 12736c0ff52f27f9
+0 in 1628 [the glyph needs 3256 bytes of memory but 1628 were supplied]
+0 in 0 [the glyph needs 3256 bytes of memory but 0 were supplied]
+config 41800000 3 0000 ok enabled=true unhinted_ppem=none ppem=41800000 hdmx=none scratch=430;120;47;20
+0 3256 ok 41000000 3c800000 false Ignore 164 7501ceb19cbd1651
+0 in 3256 ok 41000000 3c800000 false Ignore 164 7501ceb19cbd1651
+0 in 1628 [the glyph needs 3256 bytes of memory but 1628 were supplied]
+0 in 0 [the glyph needs 3256 bytes of memory but 0 were supplied]
+config 41880000 1 1101 ok enabled=true unhinted_ppem=none ppem=41880000 hdmx=none scratch=430;120;47;20
+0 3256 ok 41100000 3c800000 false Ignore 164 f9c515f80b00f08d
+0 in 3256 ok 41100000 3c800000 false Ignore 164 f9c515f80b00f08d
+0 in 1628 [the glyph needs 3256 bytes of memory but 1628 were supplied]
+0 in 0 [the glyph needs 3256 bytes of memory but 0 were supplied]
+config 41300000 4 0110 ok enabled=true unhinted_ppem=none ppem=41300000 hdmx=none scratch=430;120;47;20
+0 3256 ok 40c00000 3c800000 false Ignore 164 9eddcb2e312fc235
+0 in 3256 ok 40c00000 3c800000 false Ignore 164 9eddcb2e312fc235
+0 in 1628 [the glyph needs 3256 bytes of memory but 1628 were supplied]
+0 in 0 [the glyph needs 3256 bytes of memory but 0 were supplied]
+config 41200000 2 1010 ok enabled=true unhinted_ppem=none ppem=41200000 hdmx=none scratch=430;120;47;20
+0 3256 ok 40a00000 3c800000 false Ignore 164 df27856c19149129
+0 in 3256 ok 40a00000 3c800000 false Ignore 164 df27856c19149129
+0 in 1628 [the glyph needs 3256 bytes of memory but 1628 were supplied]
+0 in 0 [the glyph needs 3256 bytes of memory but 0 were supplied]
+font ahem prefer=false fpgm=0 prep=0 cvt=0 cvar=false functions=0 instructions=0 twilight=4 stack=32 storage=0 axes=0
+config 41c00000 1 0100 ok enabled=false unhinted_ppem=none ppem=41c00000 hdmx=none scratch=32;0;0;4
+0 532 ok 41c00000 00000000 false Ignore 164 4cb5d7f9c56f2665
+0 in 532 ok 41c00000 00000000 false Ignore 164 4cb5d7f9c56f2665
+0 in 266 [the glyph needs 532 bytes of memory but 266 were supplied]
+0 in 0 [the glyph needs 532 bytes of memory but 0 were supplied]
+17 430 ok 41c00000 00000000 false Ignore 82 6e0737796485f51c
+34 430 ok 41c00000 00000000 false Ignore 82 6e0737796485f51c
+51 430 ok 41c00000 00000000 false Ignore 82 6e0737796485f51c
+68 430 ok 41c00000 00000000 false Ignore 82 6e0737796485f51c
+68 in 430 ok 41c00000 00000000 false Ignore 82 6e0737796485f51c
+68 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+68 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+85 430 ok 41c00000 00000000 false Ignore 82 6e0737796485f51c
+102 430 ok 41c00000 00000000 false Ignore 82 6e0737796485f51c
+119 430 ok 41c00000 00000000 false Ignore 82 6e0737796485f51c
+136 430 ok 41c00000 00000000 false Ignore 82 6e0737796485f51c
+136 in 430 ok 41c00000 00000000 false Ignore 82 6e0737796485f51c
+136 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+136 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+153 296 ok 41c00000 00000000 false Ignore 0 cbf29ce484222325
+170 430 ok 41c00000 00000000 false Ignore 82 6e0737796485f51c
+187 430 ok 41c00000 00000000 false Ignore 82 6e0737796485f51c
+204 430 ok 41c00000 00000000 false Ignore 82 6e0737796485f51c
+204 in 430 ok 41c00000 00000000 false Ignore 82 6e0737796485f51c
+204 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+204 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+221 430 ok 41c00000 00000000 false Ignore 82 6e0737796485f51c
+238 430 ok 41c00000 00000000 false Ignore 82 6e0737796485f51c
+255 296 ok 00000000 00000000 false Ignore 0 cbf29ce484222325
+272 430 ok 41c00000 00000000 false Ignore 82 6e0737796485f51c
+272 in 430 ok 41c00000 00000000 false Ignore 82 6e0737796485f51c
+272 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+272 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+config 41100000 1 0101 ok enabled=false unhinted_ppem=none ppem=41100000 hdmx=none scratch=32;0;0;4
+0 532 ok 41100000 00000000 false Ignore 164 0f7220a5a0d748b9
+0 in 532 ok 41100000 00000000 false Ignore 164 0f7220a5a0d748b9
+0 in 266 [the glyph needs 532 bytes of memory but 266 were supplied]
+0 in 0 [the glyph needs 532 bytes of memory but 0 were supplied]
+17 430 ok 41100000 00000000 false Ignore 82 5be0386c88d188c4
+34 430 ok 41100000 00000000 false Ignore 82 5be0386c88d188c4
+51 430 ok 41100000 00000000 false Ignore 82 5be0386c88d188c4
+68 430 ok 41100000 00000000 false Ignore 82 5be0386c88d188c4
+68 in 430 ok 41100000 00000000 false Ignore 82 5be0386c88d188c4
+68 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+68 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+85 430 ok 41100000 00000000 false Ignore 82 5be0386c88d188c4
+102 430 ok 41100000 00000000 false Ignore 82 5be0386c88d188c4
+119 430 ok 41100000 00000000 false Ignore 82 5be0386c88d188c4
+136 430 ok 41100000 00000000 false Ignore 82 5be0386c88d188c4
+136 in 430 ok 41100000 00000000 false Ignore 82 5be0386c88d188c4
+136 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+136 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+153 296 ok 41100000 00000000 false Ignore 0 cbf29ce484222325
+170 430 ok 41100000 00000000 false Ignore 82 5be0386c88d188c4
+187 430 ok 41100000 00000000 false Ignore 82 5be0386c88d188c4
+204 430 ok 41100000 00000000 false Ignore 82 5be0386c88d188c4
+204 in 430 ok 41100000 00000000 false Ignore 82 5be0386c88d188c4
+204 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+204 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+221 430 ok 41100000 00000000 false Ignore 82 5be0386c88d188c4
+238 430 ok 41100000 00000000 false Ignore 82 5be0386c88d188c4
+255 296 ok 00000000 00000000 false Ignore 0 cbf29ce484222325
+272 430 ok 41100000 00000000 false Ignore 82 5be0386c88d188c4
+272 in 430 ok 41100000 00000000 false Ignore 82 5be0386c88d188c4
+272 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+272 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+config 41480000 0 1100 ok enabled=true unhinted_ppem=none ppem=41500000 hdmx=none scratch=32;0;0;4
+0 532 ok 41500000 00000000 false Ignore 164 82a83d52bec30061
+0 in 532 ok 41500000 00000000 false Ignore 164 82a83d52bec30061
+0 in 266 [the glyph needs 532 bytes of memory but 266 were supplied]
+0 in 0 [the glyph needs 532 bytes of memory but 0 were supplied]
+17 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+34 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+51 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+68 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+68 in 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+68 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+68 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+85 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+102 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+119 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+136 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+136 in 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+136 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+136 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+153 296 ok 41500000 00000000 false Ignore 0 cbf29ce484222325
+170 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+187 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+204 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+204 in 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+204 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+204 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+221 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+238 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+255 296 ok 00000000 00000000 false Ignore 0 cbf29ce484222325
+272 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+272 in 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+272 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+272 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+config 41500000 0 0101 ok enabled=true unhinted_ppem=none ppem=41500000 hdmx=none scratch=32;0;0;4
+0 532 ok 41500000 00000000 false Ignore 164 82a83d52bec30061
+0 in 532 ok 41500000 00000000 false Ignore 164 82a83d52bec30061
+0 in 266 [the glyph needs 532 bytes of memory but 266 were supplied]
+0 in 0 [the glyph needs 532 bytes of memory but 0 were supplied]
+17 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+34 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+51 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+68 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+68 in 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+68 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+68 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+85 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+102 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+119 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+136 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+136 in 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+136 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+136 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+153 296 ok 41500000 00000000 false Ignore 0 cbf29ce484222325
+170 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+187 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+204 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+204 in 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+204 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+204 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+221 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+238 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+255 296 ok 00000000 00000000 false Ignore 0 cbf29ce484222325
+272 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+272 in 430 ok 41500000 00000000 false Ignore 82 8d96ff53d3c9fd08
+272 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+272 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+config 41800000 3 0000 ok enabled=false unhinted_ppem=none ppem=41800000 hdmx=none scratch=32;0;0;4
+0 532 ok 41800000 00000000 false Ignore 164 0f9d1bfa5a303ea5
+0 in 532 ok 41800000 00000000 false Ignore 164 0f9d1bfa5a303ea5
+0 in 266 [the glyph needs 532 bytes of memory but 266 were supplied]
+0 in 0 [the glyph needs 532 bytes of memory but 0 were supplied]
+17 430 ok 41800000 00000000 false Ignore 82 4bc7ca192ca88fa0
+34 430 ok 41800000 00000000 false Ignore 82 4bc7ca192ca88fa0
+51 430 ok 41800000 00000000 false Ignore 82 4bc7ca192ca88fa0
+68 430 ok 41800000 00000000 false Ignore 82 4bc7ca192ca88fa0
+68 in 430 ok 41800000 00000000 false Ignore 82 4bc7ca192ca88fa0
+68 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+68 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+85 430 ok 41800000 00000000 false Ignore 82 4bc7ca192ca88fa0
+102 430 ok 41800000 00000000 false Ignore 82 4bc7ca192ca88fa0
+119 430 ok 41800000 00000000 false Ignore 82 4bc7ca192ca88fa0
+136 430 ok 41800000 00000000 false Ignore 82 4bc7ca192ca88fa0
+136 in 430 ok 41800000 00000000 false Ignore 82 4bc7ca192ca88fa0
+136 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+136 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+153 296 ok 41800000 00000000 false Ignore 0 cbf29ce484222325
+170 430 ok 41800000 00000000 false Ignore 82 4bc7ca192ca88fa0
+187 430 ok 41800000 00000000 false Ignore 82 4bc7ca192ca88fa0
+204 430 ok 41800000 00000000 false Ignore 82 4bc7ca192ca88fa0
+204 in 430 ok 41800000 00000000 false Ignore 82 4bc7ca192ca88fa0
+204 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+204 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+221 430 ok 41800000 00000000 false Ignore 82 4bc7ca192ca88fa0
+238 430 ok 41800000 00000000 false Ignore 82 4bc7ca192ca88fa0
+255 296 ok 00000000 00000000 false Ignore 0 cbf29ce484222325
+272 430 ok 41800000 00000000 false Ignore 82 4bc7ca192ca88fa0
+272 in 430 ok 41800000 00000000 false Ignore 82 4bc7ca192ca88fa0
+272 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+272 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+config 41880000 1 1101 ok enabled=true unhinted_ppem=none ppem=41880000 hdmx=none scratch=32;0;0;4
+0 532 ok 41880000 00000000 false Ignore 164 a5291fa05349c669
+0 in 532 ok 41880000 00000000 false Ignore 164 a5291fa05349c669
+0 in 266 [the glyph needs 532 bytes of memory but 266 were supplied]
+0 in 0 [the glyph needs 532 bytes of memory but 0 were supplied]
+17 430 ok 41880000 00000000 false Ignore 82 de132e8f92cbdea0
+34 430 ok 41880000 00000000 false Ignore 82 de132e8f92cbdea0
+51 430 ok 41880000 00000000 false Ignore 82 de132e8f92cbdea0
+68 430 ok 41880000 00000000 false Ignore 82 de132e8f92cbdea0
+68 in 430 ok 41880000 00000000 false Ignore 82 de132e8f92cbdea0
+68 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+68 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+85 430 ok 41880000 00000000 false Ignore 82 de132e8f92cbdea0
+102 430 ok 41880000 00000000 false Ignore 82 de132e8f92cbdea0
+119 430 ok 41880000 00000000 false Ignore 82 de132e8f92cbdea0
+136 430 ok 41880000 00000000 false Ignore 82 de132e8f92cbdea0
+136 in 430 ok 41880000 00000000 false Ignore 82 de132e8f92cbdea0
+136 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+136 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+153 296 ok 41880000 00000000 false Ignore 0 cbf29ce484222325
+170 430 ok 41880000 00000000 false Ignore 82 de132e8f92cbdea0
+187 430 ok 41880000 00000000 false Ignore 82 de132e8f92cbdea0
+204 430 ok 41880000 00000000 false Ignore 82 de132e8f92cbdea0
+204 in 430 ok 41880000 00000000 false Ignore 82 de132e8f92cbdea0
+204 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+204 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+221 430 ok 41880000 00000000 false Ignore 82 de132e8f92cbdea0
+238 430 ok 41880000 00000000 false Ignore 82 de132e8f92cbdea0
+255 296 ok 00000000 00000000 false Ignore 0 cbf29ce484222325
+272 430 ok 41880000 00000000 false Ignore 82 de132e8f92cbdea0
+272 in 430 ok 41880000 00000000 false Ignore 82 de132e8f92cbdea0
+272 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+272 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+config 41300000 4 0110 ok enabled=false unhinted_ppem=none ppem=41300000 hdmx=none scratch=32;0;0;4
+0 532 ok 41300000 00000000 false Ignore 164 c4c4341eacfbc765
+0 in 532 ok 41300000 00000000 false Ignore 164 c4c4341eacfbc765
+0 in 266 [the glyph needs 532 bytes of memory but 266 were supplied]
+0 in 0 [the glyph needs 532 bytes of memory but 0 were supplied]
+17 430 ok 41300000 00000000 false Ignore 82 ee1f1c0111922708
+34 430 ok 41300000 00000000 false Ignore 82 ee1f1c0111922708
+51 430 ok 41300000 00000000 false Ignore 82 ee1f1c0111922708
+68 430 ok 41300000 00000000 false Ignore 82 ee1f1c0111922708
+68 in 430 ok 41300000 00000000 false Ignore 82 ee1f1c0111922708
+68 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+68 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+85 430 ok 41300000 00000000 false Ignore 82 ee1f1c0111922708
+102 430 ok 41300000 00000000 false Ignore 82 ee1f1c0111922708
+119 430 ok 41300000 00000000 false Ignore 82 ee1f1c0111922708
+136 430 ok 41300000 00000000 false Ignore 82 ee1f1c0111922708
+136 in 430 ok 41300000 00000000 false Ignore 82 ee1f1c0111922708
+136 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+136 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+153 296 ok 41300000 00000000 false Ignore 0 cbf29ce484222325
+170 430 ok 41300000 00000000 false Ignore 82 ee1f1c0111922708
+187 430 ok 41300000 00000000 false Ignore 82 ee1f1c0111922708
+204 430 ok 41300000 00000000 false Ignore 82 ee1f1c0111922708
+204 in 430 ok 41300000 00000000 false Ignore 82 ee1f1c0111922708
+204 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+204 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+221 430 ok 41300000 00000000 false Ignore 82 ee1f1c0111922708
+238 430 ok 41300000 00000000 false Ignore 82 ee1f1c0111922708
+255 296 ok 00000000 00000000 false Ignore 0 cbf29ce484222325
+272 430 ok 41300000 00000000 false Ignore 82 ee1f1c0111922708
+272 in 430 ok 41300000 00000000 false Ignore 82 ee1f1c0111922708
+272 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+272 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+config 41200000 2 1010 ok enabled=true unhinted_ppem=none ppem=41200000 hdmx=none scratch=32;0;0;4
+0 532 ok 41200000 00000000 false Ignore 164 a7d6f254cd6e1601
+0 in 532 ok 41200000 00000000 false Ignore 164 a7d6f254cd6e1601
+0 in 266 [the glyph needs 532 bytes of memory but 266 were supplied]
+0 in 0 [the glyph needs 532 bytes of memory but 0 were supplied]
+17 430 ok 41200000 00000000 false Ignore 82 bdc4d33fc94fbc5c
+34 430 ok 41200000 00000000 false Ignore 82 bdc4d33fc94fbc5c
+51 430 ok 41200000 00000000 false Ignore 82 bdc4d33fc94fbc5c
+68 430 ok 41200000 00000000 false Ignore 82 bdc4d33fc94fbc5c
+68 in 430 ok 41200000 00000000 false Ignore 82 bdc4d33fc94fbc5c
+68 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+68 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+85 430 ok 41200000 00000000 false Ignore 82 bdc4d33fc94fbc5c
+102 430 ok 41200000 00000000 false Ignore 82 bdc4d33fc94fbc5c
+119 430 ok 41200000 00000000 false Ignore 82 bdc4d33fc94fbc5c
+136 430 ok 41200000 00000000 false Ignore 82 bdc4d33fc94fbc5c
+136 in 430 ok 41200000 00000000 false Ignore 82 bdc4d33fc94fbc5c
+136 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+136 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+153 296 ok 41200000 00000000 false Ignore 0 cbf29ce484222325
+170 430 ok 41200000 00000000 false Ignore 82 bdc4d33fc94fbc5c
+187 430 ok 41200000 00000000 false Ignore 82 bdc4d33fc94fbc5c
+204 430 ok 41200000 00000000 false Ignore 82 bdc4d33fc94fbc5c
+204 in 430 ok 41200000 00000000 false Ignore 82 bdc4d33fc94fbc5c
+204 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+204 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+221 430 ok 41200000 00000000 false Ignore 82 bdc4d33fc94fbc5c
+238 430 ok 41200000 00000000 false Ignore 82 bdc4d33fc94fbc5c
+255 296 ok 00000000 00000000 false Ignore 0 cbf29ce484222325
+272 430 ok 41200000 00000000 false Ignore 82 bdc4d33fc94fbc5c
+272 in 430 ok 41200000 00000000 false Ignore 82 bdc4d33fc94fbc5c
+272 in 215 [the glyph needs 430 bytes of memory but 215 were supplied]
+272 in 0 [the glyph needs 430 bytes of memory but 0 were supplied]
+font fraction prefer=true fpgm=3596 prep=261 cvt=150 cvar=false functions=141 instructions=0 twilight=156 stack=425 storage=252 axes=0
+config 41c00000 1 0100 ok enabled=true unhinted_ppem=none ppem=41c00000 hdmx=none scratch=425;150;252;156
+0 6060 ok 41600000 c0100000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 41600000 c0100000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 6419 ok 41600000 00000000 false SmartWithStubs 294 074aa99905560f1d
+2 6794 ok 41600000 00000000 false SmartWithStubs 694 60aa04f62d766be8
+3 6744 ok 41000000 00000000 false SmartWithStubs 636 f17cb2d273bf6209
+4 6419 ok 41000000 00000000 false SmartWithStubs 294 cb38386c8a318bec
+4 in 6419 ok 41000000 00000000 false SmartWithStubs 294 cb38386c8a318bec
+4 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+4 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+5 6194 ok 40400000 00000000 false SmartWithStubs 82 5689c34b386d46bd
+6 6419 ok 41500000 00000000 false SmartWithStubs 294 45583cfecd24d107
+7 6794 ok 41500000 00000000 false SmartWithStubs 694 71f479a0bf43ec0b
+8 6419 ok 41200000 00000000 false SmartWithStubs 294 05006a0ad94319b5
+8 in 6419 ok 41200000 00000000 false SmartWithStubs 294 05006a0ad94319b5
+8 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+8 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+9 6794 ok 41500000 00000000 false SmartWithStubs 694 5b5d6d9d469888bb
+10 6419 ok 41300000 00000000 false SmartWithStubs 294 18a0b3f292138809
+11 6794 ok 41500000 00000000 false SmartWithStubs 694 78b5fd9cca4f0b9a
+12 6419 ok 41000000 00000000 false SmartWithStubs 294 bde87515036e51b5
+12 in 6419 ok 41000000 00000000 false SmartWithStubs 294 bde87515036e51b5
+12 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+12 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+13 6744 ok 41000000 00000000 false SmartWithStubs 636 226f96ba9c4614e3
+14 6419 ok 41000000 00000000 false SmartWithStubs 294 3e3adb7afccf73ef
+15 6744 ok 41000000 00000000 false SmartWithStubs 636 43997fa71ce5edc0
+16 6419 ok 41000000 00000000 false SmartWithStubs 294 4e300389f6250d20
+16 in 6419 ok 41000000 00000000 false SmartWithStubs 294 4e300389f6250d20
+16 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+16 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+17 6744 ok 41000000 00000000 false SmartWithStubs 636 ec2dd970f0bef5ae
+config 41100000 1 0101 ok enabled=true unhinted_ppem=none ppem=41100000 hdmx=none scratch=425;150;252;156
+0 6060 ok 40a00000 bf580000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 40a00000 bf580000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 6419 ok 40a00000 00000000 false SmartWithStubs 294 abfb759aa727946c
+2 6794 ok 40a00000 00000000 false SmartWithStubs 694 4614df1b2f780eed
+3 6744 ok 40400000 00000000 false SmartWithStubs 636 58077cd87eecf7e8
+4 6419 ok 40400000 00000000 false SmartWithStubs 294 cb7eb76086378180
+4 in 6419 ok 40400000 00000000 false SmartWithStubs 294 cb7eb76086378180
+4 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+4 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+5 6194 ok 3f800000 00000000 false SmartWithStubs 82 a9a192915502ba0c
+6 6419 ok 40a00000 00000000 false SmartWithStubs 294 8c24ffc031f81d79
+7 6794 ok 40a00000 00000000 false SmartWithStubs 694 b7789a6370fca156
+8 6419 ok 40800000 00000000 false SmartWithStubs 294 e1842a03aa3e2bfc
+8 in 6419 ok 40800000 00000000 false SmartWithStubs 294 e1842a03aa3e2bfc
+8 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+8 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+9 6794 ok 40a00000 00000000 false SmartWithStubs 694 fba852939e03c6bf
+10 6419 ok 40800000 00000000 false SmartWithStubs 294 07d4c6868ec879ed
+11 6794 ok 40a00000 00000000 false SmartWithStubs 694 c18efb8cd9d05312
+12 6419 ok 40400000 00000000 false SmartWithStubs 294 71f6b7cc315a29b4
+12 in 6419 ok 40400000 00000000 false SmartWithStubs 294 71f6b7cc315a29b4
+12 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+12 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+13 6744 ok 40400000 00000000 false SmartWithStubs 636 1f4f88551d80f9cb
+14 6419 ok 40400000 00000000 false SmartWithStubs 294 3282840736869d5f
+15 6744 ok 40400000 00000000 false SmartWithStubs 636 1b8cfff82d7a72d4
+16 6419 ok 40400000 00000000 false SmartWithStubs 294 0cb16c4bfd0f5cae
+16 in 6419 ok 40400000 00000000 false SmartWithStubs 294 0cb16c4bfd0f5cae
+16 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+16 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+17 6744 ok 40400000 00000000 false SmartWithStubs 636 090ff535f1b995c5
+config 41480000 0 1100 ok enabled=true unhinted_ppem=none ppem=41480000 hdmx=none scratch=425;150;252;156
+0 6060 ok 41000000 bf960000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 41000000 bf960000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 6419 ok 40e00000 00000000 false SmartWithStubs 294 8d1386e9940fca60
+2 6794 ok 40e00000 00000000 false SmartWithStubs 694 fb0fb21996fe84cc
+3 6744 ok 40800000 00000000 false SmartWithStubs 636 11d71ff95a5057af
+4 6419 ok 40800000 00000000 false SmartWithStubs 294 41393d2c7beae5e0
+4 in 6419 ok 40800000 00000000 false SmartWithStubs 294 41393d2c7beae5e0
+4 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+4 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+5 6194 ok 40000000 00000000 false SmartWithStubs 82 59881cec18558e4c
+6 6419 ok 40e00000 00000000 false SmartWithStubs 294 e10759531f5a1bd3
+7 6794 ok 40e00000 00000000 false SmartWithStubs 694 3a7a0ee0aefcd386
+8 6419 ok 40a00000 00000000 false SmartWithStubs 294 a7ba1ee9dd750016
+8 in 6419 ok 40a00000 00000000 false SmartWithStubs 294 a7ba1ee9dd750016
+8 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+8 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+9 6794 ok 40e00000 00000000 false SmartWithStubs 694 9affc41ef82cfee1
+10 6419 ok 40c00000 00000000 false SmartWithStubs 294 3f882da4662986be
+11 6794 ok 40e00000 00000000 false SmartWithStubs 694 685ae22af7c89c4a
+12 6419 ok 40800000 00000000 false SmartWithStubs 294 ad51864061b82a60
+12 in 6419 ok 40800000 00000000 false SmartWithStubs 294 ad51864061b82a60
+12 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+12 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+13 6744 ok 40800000 00000000 false SmartWithStubs 636 0eaaf09795a55782
+14 6419 ok 40800000 00000000 false SmartWithStubs 294 ce17f2cf3759d289
+15 6744 ok 40800000 00000000 false SmartWithStubs 636 001eeb70ece6b2eb
+16 6419 ok 40800000 00000000 false SmartWithStubs 294 5d6829850a63dace
+16 in 6419 ok 40800000 00000000 false SmartWithStubs 294 5d6829850a63dace
+16 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+16 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+17 6744 ok 40800000 00000000 false SmartWithStubs 636 0fa86b6614e75304
+config 41500000 0 0101 ok enabled=true unhinted_ppem=none ppem=41500000 hdmx=none scratch=425;150;252;156
+0 6060 ok 41000000 bf9c0000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 41000000 bf9c0000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 6419 ok 40e00000 00000000 false SmartWithStubs 294 faf60c06e01314c1
+2 6794 ok 40e00000 00000000 false SmartWithStubs 694 fa4d45773b2fb000
+3 6744 ok 40a00000 00000000 false SmartWithStubs 636 9dd78b2acd7a7153
+4 6419 ok 40a00000 00000000 false SmartWithStubs 294 c151e620863dd75c
+4 in 6419 ok 40a00000 00000000 false SmartWithStubs 294 c151e620863dd75c
+4 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+4 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+5 6194 ok 40000000 00000000 false SmartWithStubs 82 7fd799fbe1d740bb
+6 6419 ok 40e00000 00000000 false SmartWithStubs 294 2075d2acff32072f
+7 6794 ok 40e00000 00000000 false SmartWithStubs 694 83a10e855db19925
+8 6419 ok 40a00000 00000000 false SmartWithStubs 294 9f3d4ec988130ef8
+8 in 6419 ok 40a00000 00000000 false SmartWithStubs 294 9f3d4ec988130ef8
+8 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+8 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+9 6794 ok 40e00000 00000000 false SmartWithStubs 694 83a10e855db19925
+10 6419 ok 40c00000 00000000 false SmartWithStubs 294 0af8ee4944e46453
+11 6794 ok 40e00000 00000000 false SmartWithStubs 694 be85156c4094c5b4
+12 6419 ok 40a00000 00000000 false SmartWithStubs 294 23d0790ed48df721
+12 in 6419 ok 40a00000 00000000 false SmartWithStubs 294 23d0790ed48df721
+12 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+12 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+13 6744 ok 40a00000 00000000 false SmartWithStubs 636 4d1952ccd0f6573e
+14 6419 ok 40a00000 00000000 false SmartWithStubs 294 dbfcf0d40279df33
+15 6744 ok 40a00000 00000000 false SmartWithStubs 636 6c83c85f25e32011
+16 6419 ok 40a00000 00000000 false SmartWithStubs 294 9eea7582362898b3
+16 in 6419 ok 40a00000 00000000 false SmartWithStubs 294 9eea7582362898b3
+16 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+16 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+17 6744 ok 40a00000 00000000 false SmartWithStubs 636 b7b25a0dfae2a064
+config 41800000 3 0000 ok enabled=true unhinted_ppem=none ppem=41800000 hdmx=none scratch=425;150;252;156
+0 6060 ok 41200000 bfc00000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 41200000 bfc00000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 6419 ok 41100000 00000000 false SmartWithStubs 294 edf5f03d0337a98f
+2 6794 ok 41100000 00000000 false SmartWithStubs 694 d2db8a92cc838d61
+3 6744 ok 40c00000 00000000 false SmartWithStubs 636 1db08ef47fb8c273
+4 6419 ok 40c00000 00000000 false SmartWithStubs 294 3014569e044d3ca9
+4 in 6419 ok 40c00000 00000000 false SmartWithStubs 294 3014569e044d3ca9
+4 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+4 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+5 6194 ok 40000000 00000000 false SmartWithStubs 82 f288a996e2855ab9
+6 6419 ok 41100000 00000000 false SmartWithStubs 294 23d7459f4067f9d2
+7 6794 ok 41100000 00000000 false SmartWithStubs 694 9db723748bafe002
+8 6419 ok 40c00000 00000000 false SmartWithStubs 294 69550c1cbca67035
+8 in 6419 ok 40c00000 00000000 false SmartWithStubs 294 69550c1cbca67035
+8 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+8 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+9 6794 ok 41100000 00000000 false SmartWithStubs 694 f39a19f9b029431d
+10 6419 ok 40e00000 00000000 false SmartWithStubs 294 299763464da70bac
+11 6794 ok 41100000 00000000 false SmartWithStubs 694 564acedae6eb3998
+12 6419 ok 40c00000 00000000 false SmartWithStubs 294 1ad95687861c2a14
+12 in 6419 ok 40c00000 00000000 false SmartWithStubs 294 1ad95687861c2a14
+12 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+12 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+13 6744 ok 40c00000 00000000 false SmartWithStubs 636 1ebc6d3f0a4a9a16
+14 6419 ok 40c00000 00000000 false SmartWithStubs 294 d392832e46237df6
+15 6744 ok 40c00000 00000000 false SmartWithStubs 636 ec6e0457ebee1fb5
+16 6419 ok 40c00000 00000000 false SmartWithStubs 294 497981c32a2c61b3
+16 in 6419 ok 40c00000 00000000 false SmartWithStubs 294 497981c32a2c61b3
+16 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+16 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+17 6744 ok 40c00000 00000000 false SmartWithStubs 636 2725997ce15666c6
+config 41880000 1 1101 ok enabled=true unhinted_ppem=none ppem=41880000 hdmx=none scratch=425;150;252;156
+0 6060 ok 41200000 bfcc0000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 41200000 bfcc0000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 6419 ok 41200000 00000000 false SmartWithStubs 294 a8ecb59b4ef14ff7
+2 6794 ok 41200000 00000000 false SmartWithStubs 694 ce5b6aed9424d6f7
+3 6744 ok 40c00000 00000000 false SmartWithStubs 636 1d02ddbfd607725f
+4 6419 ok 40c00000 00000000 false SmartWithStubs 294 8235d6c1940c1eae
+4 in 6419 ok 40c00000 00000000 false SmartWithStubs 294 8235d6c1940c1eae
+4 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+4 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+5 6194 ok 40000000 00000000 false SmartWithStubs 82 b351c4b409548520
+6 6419 ok 41100000 00000000 false SmartWithStubs 294 701a8fece16d5407
+7 6794 ok 41100000 00000000 false SmartWithStubs 694 7fcadf808d3e8e90
+8 6419 ok 40e00000 00000000 false SmartWithStubs 294 b266bf79bfda1715
+8 in 6419 ok 40e00000 00000000 false SmartWithStubs 294 b266bf79bfda1715
+8 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+8 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+9 6794 ok 41100000 00000000 false SmartWithStubs 694 537ce7485d06cfd3
+10 6419 ok 41000000 00000000 false SmartWithStubs 294 59952ff094c6fec1
+11 6794 ok 41100000 00000000 false SmartWithStubs 694 c44c8005e39c815f
+12 6419 ok 40c00000 00000000 false SmartWithStubs 294 51f9386eeaf6d8ce
+12 in 6419 ok 40c00000 00000000 false SmartWithStubs 294 51f9386eeaf6d8ce
+12 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+12 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+13 6744 ok 40c00000 00000000 false SmartWithStubs 636 fcb9ccd61db5c3b8
+14 6419 ok 40c00000 00000000 false SmartWithStubs 294 b47572e005e6f7ef
+15 6744 ok 40c00000 00000000 false SmartWithStubs 636 6d1c7478b7a87208
+16 6419 ok 40c00000 00000000 false SmartWithStubs 294 cfe898fd9c708a6c
+16 in 6419 ok 40c00000 00000000 false SmartWithStubs 294 cfe898fd9c708a6c
+16 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+16 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+17 6744 ok 40c00000 00000000 false SmartWithStubs 636 1d6d5b69c43708f4
+config 41300000 4 0110 ok enabled=true unhinted_ppem=none ppem=41300000 hdmx=none scratch=425;150;252;156
+0 6060 ok 40e00000 bf840000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 40e00000 bf840000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 6419 ok 40c00000 00000000 false SmartWithStubs 294 adfd94dcd99caab0
+2 6794 ok 40c00000 00000000 false SmartWithStubs 694 29e9fc6881394b29
+3 6744 ok 40800000 00000000 false SmartWithStubs 636 0cc2dfdb2c9d6c78
+4 6419 ok 40800000 00000000 false SmartWithStubs 294 b93ee0803489246e
+4 in 6419 ok 40800000 00000000 false SmartWithStubs 294 b93ee0803489246e
+4 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+4 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+5 6194 ok 3f800000 00000000 false SmartWithStubs 82 6b486e74c9b8daea
+6 6419 ok 40c00000 00000000 false SmartWithStubs 294 4a9195fc466d1354
+7 6794 ok 40c00000 00000000 false SmartWithStubs 694 df26c2351586d6f3
+8 6419 ok 40800000 00000000 false SmartWithStubs 294 65badd3f34e3d2e7
+8 in 6419 ok 40800000 00000000 false SmartWithStubs 294 65badd3f34e3d2e7
+8 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+8 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+9 6794 ok 40c00000 00000000 false SmartWithStubs 694 b947a3763d70c03a
+10 6419 ok 40a00000 00000000 false SmartWithStubs 294 bea65b57097f1568
+11 6794 ok 40c00000 00000000 false SmartWithStubs 694 737043762c95a636
+12 6419 ok 40800000 00000000 false SmartWithStubs 294 9ce971adc9f51419
+12 in 6419 ok 40800000 00000000 false SmartWithStubs 294 9ce971adc9f51419
+12 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+12 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+13 6744 ok 40800000 00000000 false SmartWithStubs 636 c500cea881c18dd5
+14 6419 ok 40800000 00000000 false SmartWithStubs 294 d9429d12024d5495
+15 6744 ok 40800000 00000000 false SmartWithStubs 636 5550c771baadebd8
+16 6419 ok 40800000 00000000 false SmartWithStubs 294 93d78bfeaf14a914
+16 in 6419 ok 40800000 00000000 false SmartWithStubs 294 93d78bfeaf14a914
+16 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+16 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+17 6744 ok 40800000 00000000 false SmartWithStubs 636 39075eb97f85ed50
+config 41200000 2 1010 ok enabled=true unhinted_ppem=none ppem=41200000 hdmx=none scratch=425;150;252;156
+0 6060 ok 40c00000 bf700000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 40c00000 bf700000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 6419 ok 40c00000 00000000 false SmartWithStubs 294 0cff8776f3409404
+2 6794 ok 40c00000 00000000 false SmartWithStubs 694 8b122cf5e5de7681
+3 6744 ok 40800000 00000000 false SmartWithStubs 636 67be41195c8a4e6f
+4 6419 ok 40800000 00000000 false SmartWithStubs 294 49fa13acd0b84443
+4 in 6419 ok 40800000 00000000 false SmartWithStubs 294 49fa13acd0b84443
+4 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+4 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+5 6194 ok 3f800000 00000000 false SmartWithStubs 82 8803a03141313fa2
+6 6419 ok 40a00000 00000000 false SmartWithStubs 294 ad1221c2ce5662e5
+7 6794 ok 40a00000 00000000 false SmartWithStubs 694 71df95a7eaf8dadc
+8 6419 ok 40800000 00000000 false SmartWithStubs 294 48e2749c3f179c50
+8 in 6419 ok 40800000 00000000 false SmartWithStubs 294 48e2749c3f179c50
+8 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+8 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+9 6794 ok 40a00000 00000000 false SmartWithStubs 694 380c99313bc6667c
+10 6419 ok 40800000 00000000 false SmartWithStubs 294 365decf05db91da0
+11 6794 ok 40c00000 00000000 false SmartWithStubs 694 7137fe1731b3f4ba
+12 6419 ok 40800000 00000000 false SmartWithStubs 294 9a338db55d4a2e52
+12 in 6419 ok 40800000 00000000 false SmartWithStubs 294 9a338db55d4a2e52
+12 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+12 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+13 6744 ok 40800000 00000000 false SmartWithStubs 636 806d33aeb703077d
+14 6419 ok 40800000 00000000 false SmartWithStubs 294 abe8a1b502e3655c
+15 6744 ok 40800000 00000000 false SmartWithStubs 636 1afa16710866cda1
+16 6419 ok 40800000 00000000 false SmartWithStubs 294 35f3028c7f290c1d
+16 in 6419 ok 40800000 00000000 false SmartWithStubs 294 35f3028c7f290c1d
+16 in 3209 [the glyph needs 6419 bytes of memory but 3209 were supplied]
+16 in 0 [the glyph needs 6419 bytes of memory but 0 were supplied]
+17 6744 ok 40800000 00000000 false SmartWithStubs 636 65c5679c4673b163
+font mac-roman prefer=true fpgm=3596 prep=261 cvt=150 cvar=false functions=141 instructions=0 twilight=156 stack=425 storage=252 axes=0
+config 41c00000 1 0100 ok enabled=true unhinted_ppem=none ppem=41c00000 hdmx=none scratch=425;150;252;156
+0 6060 ok 41600000 c0100000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 41600000 c0100000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 6394 ok 41900000 00000000 false SmartWithStubs 242 66f5ba1672c3c9dc
+2 7071 ok 41500000 00000000 false SmartWithStubs 964 ac5cae067356dcfa
+3 7196 ok 41700000 00000000 false SmartWithStubs 1078 eafd939197e76089
+config 41100000 1 0101 ok enabled=true unhinted_ppem=none ppem=41100000 hdmx=none scratch=425;150;252;156
+0 6060 ok 40a00000 bf580000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 40a00000 bf580000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 6394 ok 40e00000 00000000 false SmartWithStubs 242 1169d70212154f58
+2 7071 ok 40a00000 00000000 false SmartWithStubs 964 52441de72ba7cb5a
+3 7196 ok 40c00000 00000000 false SmartWithStubs 1078 67d1c95e7a4f6e87
+config 41480000 0 1100 ok enabled=true unhinted_ppem=none ppem=41480000 hdmx=none scratch=425;150;252;156
+0 6060 ok 41000000 bf960000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 41000000 bf960000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 6394 ok 41100000 00000000 false SmartWithStubs 242 ce073a608876ce6c
+2 7071 ok 40e00000 00000000 false SmartWithStubs 964 de8bb5f930d22a91
+3 7196 ok 41000000 00000000 false SmartWithStubs 1078 d2d2d3023da9ccb8
+config 41500000 0 0101 ok enabled=true unhinted_ppem=none ppem=41500000 hdmx=none scratch=425;150;252;156
+0 6060 ok 41000000 bf9c0000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 41000000 bf9c0000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 6394 ok 41200000 00000000 false SmartWithStubs 242 edc101c4707c2e14
+2 7071 ok 40e00000 00000000 false SmartWithStubs 964 bc32ff8061e9442c
+3 7196 ok 41000000 00000000 false SmartWithStubs 1078 d5b1199ef7b5ffe5
+config 41800000 3 0000 ok enabled=true unhinted_ppem=none ppem=41800000 hdmx=none scratch=425;150;252;156
+0 6060 ok 41200000 bfc00000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 41200000 bfc00000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 6394 ok 41400000 00000000 false SmartWithStubs 242 6c161dfc315ecf98
+2 7071 ok 41100000 00000000 false SmartWithStubs 964 f47c84e050b837bc
+3 7196 ok 41200000 00000000 false SmartWithStubs 1078 6f1b58d207a7f128
+config 41880000 1 1101 ok enabled=true unhinted_ppem=none ppem=41880000 hdmx=none scratch=425;150;252;156
+0 6060 ok 41200000 bfcc0000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 41200000 bfcc0000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 6394 ok 41500000 00000000 false SmartWithStubs 242 de4be4f3edb6f7b8
+2 7071 ok 41200000 00000000 false SmartWithStubs 964 45f995b4b120251d
+3 7196 ok 41200000 00000000 false SmartWithStubs 1078 136bb3565231b7ff
+config 41300000 4 0110 ok enabled=true unhinted_ppem=none ppem=41300000 hdmx=none scratch=425;150;252;156
+0 6060 ok 40e00000 bf840000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 40e00000 bf840000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 6394 ok 41000000 00000000 false SmartWithStubs 242 321d3b7f7a9c4988
+2 7071 ok 40c00000 00000000 false SmartWithStubs 964 c7da84a72b8cf4f0
+3 7196 ok 40e00000 00000000 false SmartWithStubs 1078 21c968cc7bd33ce2
+config 41200000 2 1010 ok enabled=true unhinted_ppem=none ppem=41200000 hdmx=none scratch=425;150;252;156
+0 6060 ok 40c00000 bf700000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 40c00000 bf700000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 6394 ok 40e00000 00000000 false SmartWithStubs 242 c53c5cd6a7b70f08
+2 7071 ok 40c00000 00000000 false SmartWithStubs 964 cbbe5ae04c10f3a4
+3 7196 ok 40c00000 00000000 false SmartWithStubs 1078 2ce5fcf2e68e1421
+font serbian-forms prefer=true fpgm=3596 prep=261 cvt=150 cvar=false functions=141 instructions=0 twilight=156 stack=425 storage=252 axes=0
+config 41c00000 1 0100 ok enabled=true unhinted_ppem=none ppem=41c00000 hdmx=none scratch=425;150;252;156
+0 6060 ok 41600000 c0100000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 41600000 c0100000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 7196 ok 41600000 00000000 false SmartWithStubs 1224 cb6ff942ec0ef885
+2 7171 ok 41700000 00000000 false SmartWithStubs 1184 e407a93abe8a6e12
+config 41100000 1 0101 ok enabled=true unhinted_ppem=none ppem=41100000 hdmx=none scratch=425;150;252;156
+0 6060 ok 40a00000 bf580000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 40a00000 bf580000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 7196 ok 40a00000 00000000 false SmartWithStubs 1224 64257aeb18b6d829
+2 7171 ok 40a00000 00000000 false SmartWithStubs 1184 78544aaa7bde8498
+config 41480000 0 1100 ok enabled=true unhinted_ppem=none ppem=41480000 hdmx=none scratch=425;150;252;156
+0 6060 ok 41000000 bf960000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 41000000 bf960000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 7196 ok 40e00000 00000000 false SmartWithStubs 1224 99508916f63e3667
+2 7171 ok 41000000 00000000 false SmartWithStubs 1184 19784e8940f5c69b
+config 41500000 0 0101 ok enabled=true unhinted_ppem=none ppem=41500000 hdmx=none scratch=425;150;252;156
+0 6060 ok 41000000 bf9c0000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 41000000 bf9c0000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 7196 ok 41000000 00000000 false SmartWithStubs 1224 9322af86266ab4aa
+2 7171 ok 41000000 00000000 false SmartWithStubs 1184 882bb73a091f0f99
+config 41800000 3 0000 ok enabled=true unhinted_ppem=none ppem=41800000 hdmx=none scratch=425;150;252;156
+0 6060 ok 41200000 bfc00000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 41200000 bfc00000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 7196 ok 41200000 00000000 false SmartWithStubs 1224 30e8e81c29cea310
+2 7171 ok 41200000 00000000 false SmartWithStubs 1184 814b09ba384ebed0
+config 41880000 1 1101 ok enabled=true unhinted_ppem=none ppem=41880000 hdmx=none scratch=425;150;252;156
+0 6060 ok 41200000 bfcc0000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 41200000 bfcc0000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 7196 ok 41200000 00000000 false SmartWithStubs 1224 c4e42010503ca0f3
+2 7171 ok 41200000 00000000 false SmartWithStubs 1184 e96bbf9c5575b372
+config 41300000 4 0110 ok enabled=true unhinted_ppem=none ppem=41300000 hdmx=none scratch=425;150;252;156
+0 6060 ok 40e00000 bf840000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 40e00000 bf840000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 7196 ok 40e00000 00000000 false SmartWithStubs 1224 0445afda544478b2
+2 7171 ok 40e00000 00000000 false SmartWithStubs 1184 aee6effa923ce1c3
+config 41200000 2 1010 ok enabled=true unhinted_ppem=none ppem=41200000 hdmx=none scratch=425;150;252;156
+0 6060 ok 40c00000 bf700000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 40c00000 bf700000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 7196 ok 40c00000 00000000 false SmartWithStubs 1224 aca0adb2e6d3ad89
+2 7171 ok 40c00000 00000000 false SmartWithStubs 1184 43f456d65b192b2b
+font unpositioned-marks prefer=true fpgm=1797 prep=638 cvt=264 cvar=false functions=90 instructions=0 twilight=20 stack=516 storage=47 axes=0
+config 41c00000 1 0100 ok enabled=true unhinted_ppem=none ppem=41c00000 hdmx=none scratch=516;264;47;20
+0 3748 ok 41600000 c0110000 false Smart 0 cbf29ce484222325
+0 in 3748 ok 41600000 c0110000 false Smart 0 cbf29ce484222325
+0 in 1874 [the glyph needs 3748 bytes of memory but 1874 were supplied]
+0 in 0 [the glyph needs 3748 bytes of memory but 0 were supplied]
+1 4232 ok 41600000 00000000 false Smart 372 3092090db534e1ff
+2 4184 ok 41600000 00000000 false Smart 348 daff4705457cb0d2
+3 3982 ok 41600000 00000000 false Smart 158 298fddf800d4209c
+4 4636 ok 41600000 00000000 false Smart 720 a98112fd59784068
+4 in 4636 ok 41600000 00000000 false Smart 720 a98112fd59784068
+4 in 2318 [the glyph needs 4636 bytes of memory but 2318 were supplied]
+4 in 0 [the glyph needs 4636 bytes of memory but 0 were supplied]
+5 3982 ok 41600000 00000000 false Smart 158 298fddf800d4209c
+config 41100000 1 0101 ok enabled=true unhinted_ppem=none ppem=41100000 hdmx=none scratch=516;264;47;20
+0 3748 ok 40a00000 bf580000 false Smart 0 cbf29ce484222325
+0 in 3748 ok 40a00000 bf580000 false Smart 0 cbf29ce484222325
+0 in 1874 [the glyph needs 3748 bytes of memory but 1874 were supplied]
+0 in 0 [the glyph needs 3748 bytes of memory but 0 were supplied]
+1 4232 ok 40a00000 00000000 false Smart 372 45518bc06f77f8ef
+2 4184 ok 40a00000 00000000 false Smart 348 c83ff483f1891ceb
+3 3982 ok 40a00000 00000000 false Smart 158 67f8ed4d59dc864a
+4 4636 ok 40a00000 00000000 false Smart 720 adfc1a59a08daa2f
+4 in 4636 ok 40a00000 00000000 false Smart 720 adfc1a59a08daa2f
+4 in 2318 [the glyph needs 4636 bytes of memory but 2318 were supplied]
+4 in 0 [the glyph needs 4636 bytes of memory but 0 were supplied]
+5 3982 ok 40a00000 00000000 false Smart 158 67f8ed4d59dc864a
+config 41480000 0 1100 ok enabled=true unhinted_ppem=none ppem=41500000 hdmx=none scratch=516;264;47;20
+0 3748 ok 41000000 bf9c0000 false Smart 0 cbf29ce484222325
+0 in 3748 ok 41000000 bf9c0000 false Smart 0 cbf29ce484222325
+0 in 1874 [the glyph needs 3748 bytes of memory but 1874 were supplied]
+0 in 0 [the glyph needs 3748 bytes of memory but 0 were supplied]
+1 4232 ok 41000000 00000000 false Smart 372 ee22fe905d7cd0ea
+2 4184 ok 41000000 00000000 false Smart 348 7831c477b776345a
+3 3982 ok 41000000 00000000 false Smart 158 6b6225427764ffa9
+4 4636 ok 41000000 00000000 false Smart 720 ca360db4aa1c6efd
+4 in 4636 ok 41000000 00000000 false Smart 720 ca360db4aa1c6efd
+4 in 2318 [the glyph needs 4636 bytes of memory but 2318 were supplied]
+4 in 0 [the glyph needs 4636 bytes of memory but 0 were supplied]
+5 3982 ok 41000000 00000000 false Smart 158 6b6225427764ffa9
+config 41500000 0 0101 ok enabled=true unhinted_ppem=none ppem=41500000 hdmx=none scratch=516;264;47;20
+0 3748 ok 41000000 bf9c0000 false Smart 0 cbf29ce484222325
+0 in 3748 ok 41000000 bf9c0000 false Smart 0 cbf29ce484222325
+0 in 1874 [the glyph needs 3748 bytes of memory but 1874 were supplied]
+0 in 0 [the glyph needs 3748 bytes of memory but 0 were supplied]
+1 4232 ok 41000000 00000000 false Smart 372 ee22fe905d7cd0ea
+2 4184 ok 41000000 00000000 false Smart 348 7831c477b776345a
+3 3982 ok 41000000 00000000 false Smart 158 6b6225427764ffa9
+4 4636 ok 41000000 00000000 false Smart 720 104db308dddafab5
+4 in 4636 ok 41000000 00000000 false Smart 720 104db308dddafab5
+4 in 2318 [the glyph needs 4636 bytes of memory but 2318 were supplied]
+4 in 0 [the glyph needs 4636 bytes of memory but 0 were supplied]
+5 3982 ok 41000000 00000000 false Smart 158 6b6225427764ffa9
+config 41800000 3 0000 ok enabled=true unhinted_ppem=none ppem=41800000 hdmx=none scratch=516;264;47;20
+0 3748 ok 41200000 bfc20000 false Smart 0 cbf29ce484222325
+0 in 3748 ok 41200000 bfc20000 false Smart 0 cbf29ce484222325
+0 in 1874 [the glyph needs 3748 bytes of memory but 1874 were supplied]
+0 in 0 [the glyph needs 3748 bytes of memory but 0 were supplied]
+1 4232 ok 41200000 00000000 false Smart 372 712c5f29c7a0d59f
+2 4184 ok 41200000 00000000 false Smart 348 1b426752dac35dcc
+3 3982 ok 41200000 00000000 false Smart 158 b60f21c71cf42919
+4 4636 ok 41200000 00000000 false Smart 720 2bd4079acd863f6a
+4 in 4636 ok 41200000 00000000 false Smart 720 2bd4079acd863f6a
+4 in 2318 [the glyph needs 4636 bytes of memory but 2318 were supplied]
+4 in 0 [the glyph needs 4636 bytes of memory but 0 were supplied]
+5 3982 ok 41200000 00000000 false Smart 158 b60f21c71cf42919
+config 41880000 1 1101 ok enabled=true unhinted_ppem=none ppem=41880000 hdmx=none scratch=516;264;47;20
+0 3748 ok 41200000 bfce0000 false Smart 0 cbf29ce484222325
+0 in 3748 ok 41200000 bfce0000 false Smart 0 cbf29ce484222325
+0 in 1874 [the glyph needs 3748 bytes of memory but 1874 were supplied]
+0 in 0 [the glyph needs 3748 bytes of memory but 0 were supplied]
+1 4232 ok 41200000 00000000 false Smart 372 4ed982148428d4b6
+2 4184 ok 41200000 00000000 false Smart 348 f98980624330bbcb
+3 3982 ok 41200000 00000000 false Smart 158 ea29218c6ddfcc44
+4 4636 ok 41200000 00000000 false Smart 720 36d3635e7882067b
+4 in 4636 ok 41200000 00000000 false Smart 720 36d3635e7882067b
+4 in 2318 [the glyph needs 4636 bytes of memory but 2318 were supplied]
+4 in 0 [the glyph needs 4636 bytes of memory but 0 were supplied]
+5 3982 ok 41200000 00000000 false Smart 158 ea29218c6ddfcc44
+config 41300000 4 0110 ok enabled=true unhinted_ppem=none ppem=41300000 hdmx=none scratch=516;264;47;20
+0 3748 ok 40e00000 bf840000 false Smart 0 cbf29ce484222325
+0 in 3748 ok 40e00000 bf840000 false Smart 0 cbf29ce484222325
+0 in 1874 [the glyph needs 3748 bytes of memory but 1874 were supplied]
+0 in 0 [the glyph needs 3748 bytes of memory but 0 were supplied]
+1 4232 ok 40e00000 00000000 false Smart 372 8d2a5ff93b8ac2c3
+2 4184 ok 40e00000 00000000 false Smart 348 82f0e8afd61c18c6
+3 3982 ok 40e00000 00000000 false Smart 158 3a034dacfe553080
+4 4636 ok 40e00000 00000000 false Smart 720 daf24a74901af62f
+4 in 4636 ok 40e00000 00000000 false Smart 720 daf24a74901af62f
+4 in 2318 [the glyph needs 4636 bytes of memory but 2318 were supplied]
+4 in 0 [the glyph needs 4636 bytes of memory but 0 were supplied]
+5 3982 ok 40e00000 00000000 false Smart 158 3a034dacfe553080
+config 41200000 2 1010 ok enabled=true unhinted_ppem=none ppem=41200000 hdmx=none scratch=516;264;47;20
+0 3748 ok 40c00000 bf700000 false Smart 0 cbf29ce484222325
+0 in 3748 ok 40c00000 bf700000 false Smart 0 cbf29ce484222325
+0 in 1874 [the glyph needs 3748 bytes of memory but 1874 were supplied]
+0 in 0 [the glyph needs 3748 bytes of memory but 0 were supplied]
+1 4232 ok 40c00000 00000000 false Smart 372 5d1089ce81117901
+2 4184 ok 40c00000 00000000 false Smart 348 117fd8469973ba9d
+3 3982 ok 40c00000 00000000 false Smart 158 4d0a69a03bafec1c
+4 4636 ok 40c00000 00000000 false Smart 720 d6b0429933ca5215
+4 in 4636 ok 40c00000 00000000 false Smart 720 d6b0429933ca5215
+4 in 2318 [the glyph needs 4636 bytes of memory but 2318 were supplied]
+4 in 0 [the glyph needs 4636 bytes of memory but 0 were supplied]
+5 3982 ok 40c00000 00000000 false Smart 158 4d0a69a03bafec1c
+font khmer prefer=true fpgm=0 prep=7 cvt=0 cvar=false functions=0 instructions=0 twilight=4 stack=32 storage=0 axes=0
+config 41c00000 1 0100 ok enabled=true unhinted_ppem=none ppem=41c00000 hdmx=none scratch=32;0;0;4
+0 296 ok 41700000 c0130000 false SmartWithStubs 0 cbf29ce484222325
+0 in 296 ok 41700000 c0130000 false SmartWithStubs 0 cbf29ce484222325
+0 in 148 [the glyph needs 296 bytes of memory but 148 were supplied]
+0 in 0 [the glyph needs 296 bytes of memory but 0 were supplied]
+1 1580 ok 41700000 00000000 true SmartWithStubs 1304 b18c85846baa47bd
+2 1636 ok 41700000 00000000 true SmartWithStubs 1212 9a2d7ea0d50e5e55
+3 1284 ok 40e00000 00000000 true SmartWithStubs 970 329956808699a538
+4 1609 ok 40e00000 00000000 true SmartWithStubs 1296 ec5f06a5e8229ac3
+4 in 1609 ok 40e00000 00000000 true SmartWithStubs 1296 ec5f06a5e8229ac3
+4 in 804 [the glyph needs 1609 bytes of memory but 804 were supplied]
+4 in 0 [the glyph needs 1609 bytes of memory but 0 were supplied]
+5 630 ok 00000000 00000000 true SmartWithStubs 242 3de182c48fc3b1bc
+6 1605 ok 00000000 00000000 true SmartWithStubs 1412 5c1168d273d11944
+7 755 ok 00000000 00000000 true SmartWithStubs 446 5ec39224d8ead782
+8 730 ok 00000000 00000000 true SmartWithStubs 408 879b29f52a90e450
+8 in 730 ok 00000000 00000000 true SmartWithStubs 408 879b29f52a90e450
+8 in 365 [the glyph needs 730 bytes of memory but 365 were supplied]
+8 in 0 [the glyph needs 730 bytes of memory but 0 were supplied]
+9 1257 ok 40e00000 00000000 true SmartWithStubs 930 6de6f59a801e5c4c
+10 1257 ok 40e00000 00000000 true SmartWithStubs 930 597aaeed50d3f132
+config 41100000 1 0101 ok enabled=true unhinted_ppem=none ppem=41100000 hdmx=none scratch=32;0;0;4
+0 296 ok 40c00000 bf5c0000 false SmartWithStubs 0 cbf29ce484222325
+0 in 296 ok 40c00000 bf5c0000 false SmartWithStubs 0 cbf29ce484222325
+0 in 148 [the glyph needs 296 bytes of memory but 148 were supplied]
+0 in 0 [the glyph needs 296 bytes of memory but 0 were supplied]
+1 1580 ok 40c00000 00000000 true SmartWithStubs 1304 ae7c1f27df3cb4eb
+2 1636 ok 40c00000 00000000 true SmartWithStubs 1212 6ee49704e82d4a56
+3 1284 ok 40400000 00000000 true SmartWithStubs 970 2e3e343c82733845
+4 1609 ok 40400000 00000000 true SmartWithStubs 1296 5bc30c3db252b15a
+4 in 1609 ok 40400000 00000000 true SmartWithStubs 1296 5bc30c3db252b15a
+4 in 804 [the glyph needs 1609 bytes of memory but 804 were supplied]
+4 in 0 [the glyph needs 1609 bytes of memory but 0 were supplied]
+5 630 ok 00000000 00000000 true SmartWithStubs 242 b674d8ce7a948b18
+6 1605 ok 00000000 00000000 true SmartWithStubs 1412 34dfd0ae5180896e
+7 755 ok 00000000 00000000 true SmartWithStubs 446 2056f744b2192207
+8 730 ok 00000000 00000000 true SmartWithStubs 408 94e420d2ee08e091
+8 in 730 ok 00000000 00000000 true SmartWithStubs 408 94e420d2ee08e091
+8 in 365 [the glyph needs 730 bytes of memory but 365 were supplied]
+8 in 0 [the glyph needs 730 bytes of memory but 0 were supplied]
+9 1257 ok 40400000 00000000 true SmartWithStubs 930 245cacb022d19b53
+10 1257 ok 40400000 00000000 true SmartWithStubs 930 ceab87b5dfd2ea35
+config 41480000 0 1100 ok enabled=true unhinted_ppem=none ppem=41480000 hdmx=none scratch=32;0;0;4
+0 296 ok 41000000 bf9a0000 false SmartWithStubs 0 cbf29ce484222325
+0 in 296 ok 41000000 bf9a0000 false SmartWithStubs 0 cbf29ce484222325
+0 in 148 [the glyph needs 296 bytes of memory but 148 were supplied]
+0 in 0 [the glyph needs 296 bytes of memory but 0 were supplied]
+1 1580 ok 41000000 00000000 true SmartWithStubs 1304 51dabb8931f220a9
+2 1636 ok 41000000 00000000 true SmartWithStubs 1212 eabf9c5cf38989d0
+3 1284 ok 40800000 00000000 true SmartWithStubs 970 021259f2b071885a
+4 1609 ok 40800000 00000000 true SmartWithStubs 1296 76f29eb561d6db40
+4 in 1609 ok 40800000 00000000 true SmartWithStubs 1296 76f29eb561d6db40
+4 in 804 [the glyph needs 1609 bytes of memory but 804 were supplied]
+4 in 0 [the glyph needs 1609 bytes of memory but 0 were supplied]
+5 630 ok 00000000 00000000 true SmartWithStubs 242 9713e01b4a560ee8
+6 1605 ok 00000000 00000000 true SmartWithStubs 1412 f584368ac29308ed
+7 755 ok 00000000 00000000 true SmartWithStubs 446 711db5da42f02234
+8 730 ok 00000000 00000000 true SmartWithStubs 408 c725fe7712cd8c71
+8 in 730 ok 00000000 00000000 true SmartWithStubs 408 c725fe7712cd8c71
+8 in 365 [the glyph needs 730 bytes of memory but 365 were supplied]
+8 in 0 [the glyph needs 730 bytes of memory but 0 were supplied]
+9 1257 ok 40800000 00000000 true SmartWithStubs 930 88ba85582b86e320
+10 1257 ok 40800000 00000000 true SmartWithStubs 930 d638c53614b9919a
+config 41500000 0 0101 ok enabled=true unhinted_ppem=none ppem=41500000 hdmx=none scratch=32;0;0;4
+0 296 ok 41000000 bfa00000 false SmartWithStubs 0 cbf29ce484222325
+0 in 296 ok 41000000 bfa00000 false SmartWithStubs 0 cbf29ce484222325
+0 in 148 [the glyph needs 296 bytes of memory but 148 were supplied]
+0 in 0 [the glyph needs 296 bytes of memory but 0 were supplied]
+1 1580 ok 41000000 00000000 true SmartWithStubs 1304 5a6d223a566359ee
+2 1636 ok 41000000 00000000 true SmartWithStubs 1212 0d7bb4e1834b427a
+3 1284 ok 40800000 00000000 true SmartWithStubs 970 cbaaeb42e1598341
+4 1609 ok 40800000 00000000 true SmartWithStubs 1296 0ebbf019c310a72b
+4 in 1609 ok 40800000 00000000 true SmartWithStubs 1296 0ebbf019c310a72b
+4 in 804 [the glyph needs 1609 bytes of memory but 804 were supplied]
+4 in 0 [the glyph needs 1609 bytes of memory but 0 were supplied]
+5 630 ok 00000000 00000000 true SmartWithStubs 242 459b63a965919f74
+6 1605 ok 00000000 00000000 true SmartWithStubs 1412 81e3942589a4ab44
+7 755 ok 00000000 00000000 true SmartWithStubs 446 85591c51dc44ddd5
+8 730 ok 00000000 00000000 true SmartWithStubs 408 498fa2885caaec72
+8 in 730 ok 00000000 00000000 true SmartWithStubs 408 498fa2885caaec72
+8 in 365 [the glyph needs 730 bytes of memory but 365 were supplied]
+8 in 0 [the glyph needs 730 bytes of memory but 0 were supplied]
+9 1257 ok 40800000 00000000 true SmartWithStubs 930 8b4d1af43bcaa33b
+10 1257 ok 40800000 00000000 true SmartWithStubs 930 916c68932433c19e
+config 41800000 3 0000 ok enabled=true unhinted_ppem=none ppem=41800000 hdmx=none scratch=32;0;0;4
+0 296 ok 41200000 bfc40000 false SmartWithStubs 0 cbf29ce484222325
+0 in 296 ok 41200000 bfc40000 false SmartWithStubs 0 cbf29ce484222325
+0 in 148 [the glyph needs 296 bytes of memory but 148 were supplied]
+0 in 0 [the glyph needs 296 bytes of memory but 0 were supplied]
+1 1580 ok 41200000 00000000 true SmartWithStubs 1304 2b24a50ee9408639
+2 1636 ok 41200000 00000000 true SmartWithStubs 1212 fc52076d63d216b9
+3 1284 ok 40a00000 00000000 true SmartWithStubs 970 3b800547ea5dca72
+4 1609 ok 40a00000 00000000 true SmartWithStubs 1296 636275d2157b41b8
+4 in 1609 ok 40a00000 00000000 true SmartWithStubs 1296 636275d2157b41b8
+4 in 804 [the glyph needs 1609 bytes of memory but 804 were supplied]
+4 in 0 [the glyph needs 1609 bytes of memory but 0 were supplied]
+5 630 ok 00000000 00000000 true SmartWithStubs 242 a00ba257ccd311ac
+6 1605 ok 00000000 00000000 true SmartWithStubs 1412 775ba07946e440b8
+7 755 ok 00000000 00000000 true SmartWithStubs 446 3bb3515a47312cbc
+8 730 ok 00000000 00000000 true SmartWithStubs 408 05bceda36f760b77
+8 in 730 ok 00000000 00000000 true SmartWithStubs 408 05bceda36f760b77
+8 in 365 [the glyph needs 730 bytes of memory but 365 were supplied]
+8 in 0 [the glyph needs 730 bytes of memory but 0 were supplied]
+9 1257 ok 40a00000 00000000 true SmartWithStubs 930 c336f43d1b2c9249
+10 1257 ok 40a00000 00000000 true SmartWithStubs 930 77d0959a0221e5ae
+config 41880000 1 1101 ok enabled=true unhinted_ppem=none ppem=41880000 hdmx=none scratch=32;0;0;4
+0 296 ok 41300000 bfd00000 false SmartWithStubs 0 cbf29ce484222325
+0 in 296 ok 41300000 bfd00000 false SmartWithStubs 0 cbf29ce484222325
+0 in 148 [the glyph needs 296 bytes of memory but 148 were supplied]
+0 in 0 [the glyph needs 296 bytes of memory but 0 were supplied]
+1 1580 ok 41300000 00000000 true SmartWithStubs 1304 9f8a24624a87bd31
+2 1636 ok 41300000 00000000 true SmartWithStubs 1212 8d911407de5453eb
+3 1284 ok 40a00000 00000000 true SmartWithStubs 970 210b5f6a6de04c44
+4 1609 ok 40a00000 00000000 true SmartWithStubs 1296 a384b0dacb284776
+4 in 1609 ok 40a00000 00000000 true SmartWithStubs 1296 a384b0dacb284776
+4 in 804 [the glyph needs 1609 bytes of memory but 804 were supplied]
+4 in 0 [the glyph needs 1609 bytes of memory but 0 were supplied]
+5 630 ok 00000000 00000000 true SmartWithStubs 242 cbecb74f986ccdcc
+6 1605 ok 00000000 00000000 true SmartWithStubs 1412 2559b96be68b6ccd
+7 755 ok 00000000 00000000 true SmartWithStubs 446 47d008d72d818b0d
+8 730 ok 00000000 00000000 true SmartWithStubs 408 aeb41824f8c2d215
+8 in 730 ok 00000000 00000000 true SmartWithStubs 408 aeb41824f8c2d215
+8 in 365 [the glyph needs 730 bytes of memory but 365 were supplied]
+8 in 0 [the glyph needs 730 bytes of memory but 0 were supplied]
+9 1257 ok 40a00000 00000000 true SmartWithStubs 930 2360cb97c9f98a65
+10 1257 ok 40a00000 00000000 true SmartWithStubs 930 1f19ae4abba5bacf
+config 41300000 4 0110 ok enabled=true unhinted_ppem=none ppem=41300000 hdmx=none scratch=32;0;0;4
+0 296 ok 40e00000 bf880000 false SmartWithStubs 0 cbf29ce484222325
+0 in 296 ok 40e00000 bf880000 false SmartWithStubs 0 cbf29ce484222325
+0 in 148 [the glyph needs 296 bytes of memory but 148 were supplied]
+0 in 0 [the glyph needs 296 bytes of memory but 0 were supplied]
+1 1580 ok 40e00000 00000000 true SmartWithStubs 1304 3b0ca5ef4b7fc360
+2 1636 ok 40e00000 00000000 true SmartWithStubs 1212 e5c9d47ce83f59bb
+3 1284 ok 40400000 00000000 true SmartWithStubs 970 33ecec7483a6c579
+4 1609 ok 40400000 00000000 true SmartWithStubs 1296 1299fe1151e9fbd2
+4 in 1609 ok 40400000 00000000 true SmartWithStubs 1296 1299fe1151e9fbd2
+4 in 804 [the glyph needs 1609 bytes of memory but 804 were supplied]
+4 in 0 [the glyph needs 1609 bytes of memory but 0 were supplied]
+5 630 ok 00000000 00000000 true SmartWithStubs 242 ed38071034a64ef8
+6 1605 ok 00000000 00000000 true SmartWithStubs 1412 6ede91260a585520
+7 755 ok 00000000 00000000 true SmartWithStubs 446 5ae3f0abfdd4afc1
+8 730 ok 00000000 00000000 true SmartWithStubs 408 f32a1481dbaf8bc0
+8 in 730 ok 00000000 00000000 true SmartWithStubs 408 f32a1481dbaf8bc0
+8 in 365 [the glyph needs 730 bytes of memory but 365 were supplied]
+8 in 0 [the glyph needs 730 bytes of memory but 0 were supplied]
+9 1257 ok 40400000 00000000 true SmartWithStubs 930 bd8b7e19fbaea1a5
+10 1257 ok 40400000 00000000 true SmartWithStubs 930 67a9c1bcc279caca
+config 41200000 2 1010 ok enabled=true unhinted_ppem=none ppem=41200000 hdmx=none scratch=32;0;0;4
+0 296 ok 40c00000 bf740000 false SmartWithStubs 0 cbf29ce484222325
+0 in 296 ok 40c00000 bf740000 false SmartWithStubs 0 cbf29ce484222325
+0 in 148 [the glyph needs 296 bytes of memory but 148 were supplied]
+0 in 0 [the glyph needs 296 bytes of memory but 0 were supplied]
+1 1580 ok 40c00000 00000000 true SmartWithStubs 1304 6d9f2b68d3ce5702
+2 1636 ok 40c00000 00000000 true SmartWithStubs 1212 6bef6794ef846b5b
+3 1284 ok 40400000 00000000 true SmartWithStubs 970 cccd30ae52c86c1a
+4 1609 ok 40400000 00000000 true SmartWithStubs 1296 d815471c4d7b0b7d
+4 in 1609 ok 40400000 00000000 true SmartWithStubs 1296 d815471c4d7b0b7d
+4 in 804 [the glyph needs 1609 bytes of memory but 804 were supplied]
+4 in 0 [the glyph needs 1609 bytes of memory but 0 were supplied]
+5 630 ok 00000000 00000000 true SmartWithStubs 242 1d5acd2adaa52ffc
+6 1605 ok 00000000 00000000 true SmartWithStubs 1412 7fe4e600407db0eb
+7 755 ok 00000000 00000000 true SmartWithStubs 446 a17ac4bd0bdf17a7
+8 730 ok 00000000 00000000 true SmartWithStubs 408 2c341a65e189f38b
+8 in 730 ok 00000000 00000000 true SmartWithStubs 408 2c341a65e189f38b
+8 in 365 [the glyph needs 730 bytes of memory but 365 were supplied]
+8 in 0 [the glyph needs 730 bytes of memory but 0 were supplied]
+9 1257 ok 40400000 00000000 true SmartWithStubs 930 0871bf25806a572a
+10 1257 ok 40400000 00000000 true SmartWithStubs 930 d7443edf3fb1827f
+font no-sfnt prefer=false fpgm=0 prep=0 cvt=0 cvar=false functions=0 instructions=0 twilight=4 stack=32 storage=0 axes=0
+config 41c00000 1 0100 [a required part of the font was missing] enabled=false unhinted_ppem=none ppem=00000000 hdmx=none scratch=0;0;0;0
+config 41100000 1 0101 [a required part of the font was missing] enabled=false unhinted_ppem=none ppem=00000000 hdmx=none scratch=0;0;0;0
+config 41480000 0 1100 [a required part of the font was missing] enabled=false unhinted_ppem=none ppem=00000000 hdmx=none scratch=0;0;0;0
+config 41500000 0 0101 [a required part of the font was missing] enabled=false unhinted_ppem=none ppem=00000000 hdmx=none scratch=0;0;0;0
+config 41800000 3 0000 [a required part of the font was missing] enabled=false unhinted_ppem=none ppem=00000000 hdmx=none scratch=0;0;0;0
+config 41880000 1 1101 [a required part of the font was missing] enabled=false unhinted_ppem=none ppem=00000000 hdmx=none scratch=0;0;0;0
+config 41300000 4 0110 [a required part of the font was missing] enabled=false unhinted_ppem=none ppem=00000000 hdmx=none scratch=0;0;0;0
+config 41200000 2 1010 [a required part of the font was missing] enabled=false unhinted_ppem=none ppem=00000000 hdmx=none scratch=0;0;0;0
+font cjk prefer=false fpgm=0 prep=0 cvt=0 cvar=false functions=0 instructions=0 twilight=4 stack=32 storage=0 axes=0
+config 41c00000 1 0100 ok enabled=false unhinted_ppem=none ppem=41c00000 hdmx=none scratch=32;0;0;4
+config 41100000 1 0101 ok enabled=false unhinted_ppem=none ppem=41100000 hdmx=none scratch=32;0;0;4
+config 41480000 0 1100 ok enabled=true unhinted_ppem=none ppem=41480000 hdmx=none scratch=32;0;0;4
+config 41500000 0 0101 ok enabled=true unhinted_ppem=none ppem=41500000 hdmx=none scratch=32;0;0;4
+config 41800000 3 0000 ok enabled=false unhinted_ppem=none ppem=41800000 hdmx=none scratch=32;0;0;4
+config 41880000 1 1101 ok enabled=true unhinted_ppem=none ppem=41880000 hdmx=none scratch=32;0;0;4
+config 41300000 4 0110 ok enabled=false unhinted_ppem=none ppem=41300000 hdmx=none scratch=32;0;0;4
+config 41200000 2 1010 ok enabled=true unhinted_ppem=none ppem=41200000 hdmx=none scratch=32;0;0;4
+font damaged-fpgm prefer=true fpgm=3596 prep=261 cvt=150 cvar=false functions=141 instructions=0 twilight=156 stack=425 storage=252 axes=0
+config 41c00000 1 0100 [fpgm@66:ENDF: call stack underflow] enabled=false unhinted_ppem=none ppem=00000000 hdmx=none scratch=0;0;0;0
+0 100 [a required part of the font was missing]
+0 in 100 [a required part of the font was missing]
+0 in 50 [a required part of the font was missing]
+0 in 0 [a required part of the font was missing]
+1 459 [a required part of the font was missing]
+2 834 [a required part of the font was missing]
+3 784 [a required part of the font was missing]
+4 459 [a required part of the font was missing]
+4 in 459 [a required part of the font was missing]
+4 in 229 [a required part of the font was missing]
+4 in 0 [a required part of the font was missing]
+5 234 [a required part of the font was missing]
+6 459 [a required part of the font was missing]
+7 834 [a required part of the font was missing]
+8 459 [a required part of the font was missing]
+8 in 459 [a required part of the font was missing]
+8 in 229 [a required part of the font was missing]
+8 in 0 [a required part of the font was missing]
+9 834 [a required part of the font was missing]
+10 459 [a required part of the font was missing]
+11 834 [a required part of the font was missing]
+12 459 [a required part of the font was missing]
+12 in 459 [a required part of the font was missing]
+12 in 229 [a required part of the font was missing]
+12 in 0 [a required part of the font was missing]
+13 784 [a required part of the font was missing]
+14 459 [a required part of the font was missing]
+15 784 [a required part of the font was missing]
+16 459 [a required part of the font was missing]
+16 in 459 [a required part of the font was missing]
+16 in 229 [a required part of the font was missing]
+16 in 0 [a required part of the font was missing]
+17 784 [a required part of the font was missing]
+config 41100000 1 0101 [fpgm@66:ENDF: call stack underflow] enabled=false unhinted_ppem=none ppem=00000000 hdmx=none scratch=0;0;0;0
+0 100 [a required part of the font was missing]
+0 in 100 [a required part of the font was missing]
+0 in 50 [a required part of the font was missing]
+0 in 0 [a required part of the font was missing]
+1 459 [a required part of the font was missing]
+2 834 [a required part of the font was missing]
+3 784 [a required part of the font was missing]
+4 459 [a required part of the font was missing]
+4 in 459 [a required part of the font was missing]
+4 in 229 [a required part of the font was missing]
+4 in 0 [a required part of the font was missing]
+5 234 [a required part of the font was missing]
+6 459 [a required part of the font was missing]
+7 834 [a required part of the font was missing]
+8 459 [a required part of the font was missing]
+8 in 459 [a required part of the font was missing]
+8 in 229 [a required part of the font was missing]
+8 in 0 [a required part of the font was missing]
+9 834 [a required part of the font was missing]
+10 459 [a required part of the font was missing]
+11 834 [a required part of the font was missing]
+12 459 [a required part of the font was missing]
+12 in 459 [a required part of the font was missing]
+12 in 229 [a required part of the font was missing]
+12 in 0 [a required part of the font was missing]
+13 784 [a required part of the font was missing]
+14 459 [a required part of the font was missing]
+15 784 [a required part of the font was missing]
+16 459 [a required part of the font was missing]
+16 in 459 [a required part of the font was missing]
+16 in 229 [a required part of the font was missing]
+16 in 0 [a required part of the font was missing]
+17 784 [a required part of the font was missing]
+config 41480000 0 1100 [fpgm@66:ENDF: call stack underflow] enabled=false unhinted_ppem=none ppem=00000000 hdmx=none scratch=0;0;0;0
+0 100 [a required part of the font was missing]
+0 in 100 [a required part of the font was missing]
+0 in 50 [a required part of the font was missing]
+0 in 0 [a required part of the font was missing]
+1 459 [a required part of the font was missing]
+2 834 [a required part of the font was missing]
+3 784 [a required part of the font was missing]
+4 459 [a required part of the font was missing]
+4 in 459 [a required part of the font was missing]
+4 in 229 [a required part of the font was missing]
+4 in 0 [a required part of the font was missing]
+5 234 [a required part of the font was missing]
+6 459 [a required part of the font was missing]
+7 834 [a required part of the font was missing]
+8 459 [a required part of the font was missing]
+8 in 459 [a required part of the font was missing]
+8 in 229 [a required part of the font was missing]
+8 in 0 [a required part of the font was missing]
+9 834 [a required part of the font was missing]
+10 459 [a required part of the font was missing]
+11 834 [a required part of the font was missing]
+12 459 [a required part of the font was missing]
+12 in 459 [a required part of the font was missing]
+12 in 229 [a required part of the font was missing]
+12 in 0 [a required part of the font was missing]
+13 784 [a required part of the font was missing]
+14 459 [a required part of the font was missing]
+15 784 [a required part of the font was missing]
+16 459 [a required part of the font was missing]
+16 in 459 [a required part of the font was missing]
+16 in 229 [a required part of the font was missing]
+16 in 0 [a required part of the font was missing]
+17 784 [a required part of the font was missing]
+config 41500000 0 0101 [fpgm@66:ENDF: call stack underflow] enabled=false unhinted_ppem=none ppem=00000000 hdmx=none scratch=0;0;0;0
+0 100 [a required part of the font was missing]
+0 in 100 [a required part of the font was missing]
+0 in 50 [a required part of the font was missing]
+0 in 0 [a required part of the font was missing]
+1 459 [a required part of the font was missing]
+2 834 [a required part of the font was missing]
+3 784 [a required part of the font was missing]
+4 459 [a required part of the font was missing]
+4 in 459 [a required part of the font was missing]
+4 in 229 [a required part of the font was missing]
+4 in 0 [a required part of the font was missing]
+5 234 [a required part of the font was missing]
+6 459 [a required part of the font was missing]
+7 834 [a required part of the font was missing]
+8 459 [a required part of the font was missing]
+8 in 459 [a required part of the font was missing]
+8 in 229 [a required part of the font was missing]
+8 in 0 [a required part of the font was missing]
+9 834 [a required part of the font was missing]
+10 459 [a required part of the font was missing]
+11 834 [a required part of the font was missing]
+12 459 [a required part of the font was missing]
+12 in 459 [a required part of the font was missing]
+12 in 229 [a required part of the font was missing]
+12 in 0 [a required part of the font was missing]
+13 784 [a required part of the font was missing]
+14 459 [a required part of the font was missing]
+15 784 [a required part of the font was missing]
+16 459 [a required part of the font was missing]
+16 in 459 [a required part of the font was missing]
+16 in 229 [a required part of the font was missing]
+16 in 0 [a required part of the font was missing]
+17 784 [a required part of the font was missing]
+config 41800000 3 0000 [fpgm@66:ENDF: call stack underflow] enabled=false unhinted_ppem=none ppem=00000000 hdmx=none scratch=0;0;0;0
+0 100 [a required part of the font was missing]
+0 in 100 [a required part of the font was missing]
+0 in 50 [a required part of the font was missing]
+0 in 0 [a required part of the font was missing]
+1 459 [a required part of the font was missing]
+2 834 [a required part of the font was missing]
+3 784 [a required part of the font was missing]
+4 459 [a required part of the font was missing]
+4 in 459 [a required part of the font was missing]
+4 in 229 [a required part of the font was missing]
+4 in 0 [a required part of the font was missing]
+5 234 [a required part of the font was missing]
+6 459 [a required part of the font was missing]
+7 834 [a required part of the font was missing]
+8 459 [a required part of the font was missing]
+8 in 459 [a required part of the font was missing]
+8 in 229 [a required part of the font was missing]
+8 in 0 [a required part of the font was missing]
+9 834 [a required part of the font was missing]
+10 459 [a required part of the font was missing]
+11 834 [a required part of the font was missing]
+12 459 [a required part of the font was missing]
+12 in 459 [a required part of the font was missing]
+12 in 229 [a required part of the font was missing]
+12 in 0 [a required part of the font was missing]
+13 784 [a required part of the font was missing]
+14 459 [a required part of the font was missing]
+15 784 [a required part of the font was missing]
+16 459 [a required part of the font was missing]
+16 in 459 [a required part of the font was missing]
+16 in 229 [a required part of the font was missing]
+16 in 0 [a required part of the font was missing]
+17 784 [a required part of the font was missing]
+config 41880000 1 1101 [fpgm@66:ENDF: call stack underflow] enabled=false unhinted_ppem=none ppem=00000000 hdmx=none scratch=0;0;0;0
+0 100 [a required part of the font was missing]
+0 in 100 [a required part of the font was missing]
+0 in 50 [a required part of the font was missing]
+0 in 0 [a required part of the font was missing]
+1 459 [a required part of the font was missing]
+2 834 [a required part of the font was missing]
+3 784 [a required part of the font was missing]
+4 459 [a required part of the font was missing]
+4 in 459 [a required part of the font was missing]
+4 in 229 [a required part of the font was missing]
+4 in 0 [a required part of the font was missing]
+5 234 [a required part of the font was missing]
+6 459 [a required part of the font was missing]
+7 834 [a required part of the font was missing]
+8 459 [a required part of the font was missing]
+8 in 459 [a required part of the font was missing]
+8 in 229 [a required part of the font was missing]
+8 in 0 [a required part of the font was missing]
+9 834 [a required part of the font was missing]
+10 459 [a required part of the font was missing]
+11 834 [a required part of the font was missing]
+12 459 [a required part of the font was missing]
+12 in 459 [a required part of the font was missing]
+12 in 229 [a required part of the font was missing]
+12 in 0 [a required part of the font was missing]
+13 784 [a required part of the font was missing]
+14 459 [a required part of the font was missing]
+15 784 [a required part of the font was missing]
+16 459 [a required part of the font was missing]
+16 in 459 [a required part of the font was missing]
+16 in 229 [a required part of the font was missing]
+16 in 0 [a required part of the font was missing]
+17 784 [a required part of the font was missing]
+config 41300000 4 0110 [fpgm@66:ENDF: call stack underflow] enabled=false unhinted_ppem=none ppem=00000000 hdmx=none scratch=0;0;0;0
+0 100 [a required part of the font was missing]
+0 in 100 [a required part of the font was missing]
+0 in 50 [a required part of the font was missing]
+0 in 0 [a required part of the font was missing]
+1 459 [a required part of the font was missing]
+2 834 [a required part of the font was missing]
+3 784 [a required part of the font was missing]
+4 459 [a required part of the font was missing]
+4 in 459 [a required part of the font was missing]
+4 in 229 [a required part of the font was missing]
+4 in 0 [a required part of the font was missing]
+5 234 [a required part of the font was missing]
+6 459 [a required part of the font was missing]
+7 834 [a required part of the font was missing]
+8 459 [a required part of the font was missing]
+8 in 459 [a required part of the font was missing]
+8 in 229 [a required part of the font was missing]
+8 in 0 [a required part of the font was missing]
+9 834 [a required part of the font was missing]
+10 459 [a required part of the font was missing]
+11 834 [a required part of the font was missing]
+12 459 [a required part of the font was missing]
+12 in 459 [a required part of the font was missing]
+12 in 229 [a required part of the font was missing]
+12 in 0 [a required part of the font was missing]
+13 784 [a required part of the font was missing]
+14 459 [a required part of the font was missing]
+15 784 [a required part of the font was missing]
+16 459 [a required part of the font was missing]
+16 in 459 [a required part of the font was missing]
+16 in 229 [a required part of the font was missing]
+16 in 0 [a required part of the font was missing]
+17 784 [a required part of the font was missing]
+config 41200000 2 1010 [fpgm@66:ENDF: call stack underflow] enabled=false unhinted_ppem=none ppem=00000000 hdmx=none scratch=0;0;0;0
+0 100 [a required part of the font was missing]
+0 in 100 [a required part of the font was missing]
+0 in 50 [a required part of the font was missing]
+0 in 0 [a required part of the font was missing]
+1 459 [a required part of the font was missing]
+2 834 [a required part of the font was missing]
+3 784 [a required part of the font was missing]
+4 459 [a required part of the font was missing]
+4 in 459 [a required part of the font was missing]
+4 in 229 [a required part of the font was missing]
+4 in 0 [a required part of the font was missing]
+5 234 [a required part of the font was missing]
+6 459 [a required part of the font was missing]
+7 834 [a required part of the font was missing]
+8 459 [a required part of the font was missing]
+8 in 459 [a required part of the font was missing]
+8 in 229 [a required part of the font was missing]
+8 in 0 [a required part of the font was missing]
+9 834 [a required part of the font was missing]
+10 459 [a required part of the font was missing]
+11 834 [a required part of the font was missing]
+12 459 [a required part of the font was missing]
+12 in 459 [a required part of the font was missing]
+12 in 229 [a required part of the font was missing]
+12 in 0 [a required part of the font was missing]
+13 784 [a required part of the font was missing]
+14 459 [a required part of the font was missing]
+15 784 [a required part of the font was missing]
+16 459 [a required part of the font was missing]
+16 in 459 [a required part of the font was missing]
+16 in 229 [a required part of the font was missing]
+16 in 0 [a required part of the font was missing]
+17 784 [a required part of the font was missing]
+font damaged-prep prefer=true fpgm=3596 prep=261 cvt=150 cvar=false functions=141 instructions=0 twilight=156 stack=425 storage=252 axes=0
+config 41c00000 1 0100 ok enabled=true unhinted_ppem=none ppem=41c00000 hdmx=none scratch=425;150;252;156
+0 6060 ok 41600000 c0100000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 41600000 c0100000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 6394 ok 41900000 00000000 false SmartWithStubs 242 66f5ba1672c3c9dc
+2 7071 ok 41500000 00000000 false SmartWithStubs 964 ac5cae067356dcfa
+3 7196 ok 41700000 00000000 false SmartWithStubs 1078 eafd939197e76089
+config 41100000 1 0101 ok enabled=true unhinted_ppem=none ppem=41100000 hdmx=none scratch=425;150;252;156
+0 6060 ok 40a00000 bf580000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 40a00000 bf580000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 6394 ok 40e00000 00000000 false SmartWithStubs 242 1169d70212154f58
+2 7071 ok 40a00000 00000000 false SmartWithStubs 964 52441de72ba7cb5a
+3 7196 ok 40c00000 00000000 false SmartWithStubs 1078 67d1c95e7a4f6e87
+config 41480000 0 1100 ok enabled=true unhinted_ppem=none ppem=41480000 hdmx=none scratch=425;150;252;156
+0 6060 ok 41000000 bf960000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 41000000 bf960000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 6394 ok 41100000 00000000 false SmartWithStubs 242 ce073a608876ce6c
+2 7071 ok 40e00000 00000000 false SmartWithStubs 964 de8bb5f930d22a91
+3 7196 ok 41000000 00000000 false SmartWithStubs 1078 d2d2d3023da9ccb8
+config 41500000 0 0101 ok enabled=true unhinted_ppem=none ppem=41500000 hdmx=none scratch=425;150;252;156
+0 6060 ok 41000000 bf9c0000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 41000000 bf9c0000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 6394 ok 41200000 00000000 false SmartWithStubs 242 edc101c4707c2e14
+2 7071 ok 40e00000 00000000 false SmartWithStubs 964 bc32ff8061e9442c
+3 7196 ok 41000000 00000000 false SmartWithStubs 1078 d5b1199ef7b5ffe5
+config 41800000 3 0000 ok enabled=true unhinted_ppem=none ppem=41800000 hdmx=none scratch=425;150;252;156
+0 6060 ok 41200000 bfc00000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 41200000 bfc00000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 6394 ok 41400000 00000000 false SmartWithStubs 242 6c161dfc315ecf98
+2 7071 ok 41100000 00000000 false SmartWithStubs 964 f47c84e050b837bc
+3 7196 ok 41200000 00000000 false SmartWithStubs 1078 6f1b58d207a7f128
+config 41880000 1 1101 ok enabled=true unhinted_ppem=none ppem=41880000 hdmx=none scratch=425;150;252;156
+0 6060 ok 41200000 bfcc0000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 41200000 bfcc0000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 6394 ok 41500000 00000000 false SmartWithStubs 242 de4be4f3edb6f7b8
+2 7071 ok 41200000 00000000 false SmartWithStubs 964 45f995b4b120251d
+3 7196 ok 41200000 00000000 false SmartWithStubs 1078 136bb3565231b7ff
+config 41300000 4 0110 ok enabled=true unhinted_ppem=none ppem=41300000 hdmx=none scratch=425;150;252;156
+0 6060 ok 40e00000 bf840000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 40e00000 bf840000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 6394 ok 41000000 00000000 false SmartWithStubs 242 321d3b7f7a9c4988
+2 7071 ok 40c00000 00000000 false SmartWithStubs 964 c7da84a72b8cf4f0
+3 7196 ok 40e00000 00000000 false SmartWithStubs 1078 21c968cc7bd33ce2
+config 41200000 2 1010 ok enabled=true unhinted_ppem=none ppem=41200000 hdmx=none scratch=425;150;252;156
+0 6060 ok 40c00000 bf700000 false SmartWithStubs 0 cbf29ce484222325
+0 in 6060 ok 40c00000 bf700000 false SmartWithStubs 0 cbf29ce484222325
+0 in 3030 [the glyph needs 6060 bytes of memory but 3030 were supplied]
+0 in 0 [the glyph needs 6060 bytes of memory but 0 were supplied]
+1 6394 ok 40e00000 00000000 false SmartWithStubs 242 c53c5cd6a7b70f08
+2 7071 ok 40c00000 00000000 false SmartWithStubs 964 cbbe5ae04c10f3a4
+3 7196 ok 40c00000 00000000 false SmartWithStubs 1078 2ce5fcf2e68e1421
+font unhinting-prep prefer=true fpgm=0 prep=7 cvt=0 cvar=false functions=0 instructions=0 twilight=4 stack=32 storage=0 axes=0
+config 41c00000 1 0100 ok enabled=false unhinted_ppem=41c00000 ppem=41c00000 hdmx=none scratch=32;0;0;4
+0 296 ok 41700000 c0130000 false Ignore 0 cbf29ce484222325
+0 in 296 ok 41700000 c0130000 false Ignore 0 cbf29ce484222325
+0 in 148 [the glyph needs 296 bytes of memory but 148 were supplied]
+0 in 0 [the glyph needs 296 bytes of memory but 0 were supplied]
+1 1580 ok 41700000 00000000 true Ignore 1304 b18c85846baa47bd
+2 1636 ok 41700000 00000000 true Ignore 1212 9a2d7ea0d50e5e55
+3 1284 ok 40e00000 00000000 true Ignore 970 329956808699a538
+4 1609 ok 40e00000 00000000 true Ignore 1296 ec5f06a5e8229ac3
+4 in 1609 ok 40e00000 00000000 true Ignore 1296 ec5f06a5e8229ac3
+4 in 804 [the glyph needs 1609 bytes of memory but 804 were supplied]
+4 in 0 [the glyph needs 1609 bytes of memory but 0 were supplied]
+5 630 ok 00000000 00000000 true Ignore 242 3de182c48fc3b1bc
+6 1605 ok 00000000 00000000 true Ignore 1412 5c1168d273d11944
+7 755 ok 00000000 00000000 true Ignore 446 5ec39224d8ead782
+8 730 ok 00000000 00000000 true Ignore 408 879b29f52a90e450
+8 in 730 ok 00000000 00000000 true Ignore 408 879b29f52a90e450
+8 in 365 [the glyph needs 730 bytes of memory but 365 were supplied]
+8 in 0 [the glyph needs 730 bytes of memory but 0 were supplied]
+9 1257 ok 40e00000 00000000 true Ignore 930 6de6f59a801e5c4c
+10 1257 ok 40e00000 00000000 true Ignore 930 597aaeed50d3f132
+config 41100000 1 0101 ok enabled=false unhinted_ppem=41100000 ppem=41100000 hdmx=none scratch=32;0;0;4
+0 296 ok 40c00000 bf5c0000 false Ignore 0 cbf29ce484222325
+0 in 296 ok 40c00000 bf5c0000 false Ignore 0 cbf29ce484222325
+0 in 148 [the glyph needs 296 bytes of memory but 148 were supplied]
+0 in 0 [the glyph needs 296 bytes of memory but 0 were supplied]
+1 1580 ok 40c00000 00000000 true Ignore 1304 ae7c1f27df3cb4eb
+2 1636 ok 40c00000 00000000 true Ignore 1212 6ee49704e82d4a56
+3 1284 ok 40400000 00000000 true Ignore 970 2e3e343c82733845
+4 1609 ok 40400000 00000000 true Ignore 1296 5bc30c3db252b15a
+4 in 1609 ok 40400000 00000000 true Ignore 1296 5bc30c3db252b15a
+4 in 804 [the glyph needs 1609 bytes of memory but 804 were supplied]
+4 in 0 [the glyph needs 1609 bytes of memory but 0 were supplied]
+5 630 ok 00000000 00000000 true Ignore 242 b674d8ce7a948b18
+6 1605 ok 00000000 00000000 true Ignore 1412 34dfd0ae5180896e
+7 755 ok 00000000 00000000 true Ignore 446 2056f744b2192207
+8 730 ok 00000000 00000000 true Ignore 408 94e420d2ee08e091
+8 in 730 ok 00000000 00000000 true Ignore 408 94e420d2ee08e091
+8 in 365 [the glyph needs 730 bytes of memory but 365 were supplied]
+8 in 0 [the glyph needs 730 bytes of memory but 0 were supplied]
+9 1257 ok 40400000 00000000 true Ignore 930 245cacb022d19b53
+10 1257 ok 40400000 00000000 true Ignore 930 ceab87b5dfd2ea35
+config 41480000 0 1100 ok enabled=false unhinted_ppem=41480000 ppem=41480000 hdmx=none scratch=32;0;0;4
+0 296 ok 41000000 bf9a0000 false Ignore 0 cbf29ce484222325
+0 in 296 ok 41000000 bf9a0000 false Ignore 0 cbf29ce484222325
+0 in 148 [the glyph needs 296 bytes of memory but 148 were supplied]
+0 in 0 [the glyph needs 296 bytes of memory but 0 were supplied]
+1 1580 ok 41000000 00000000 true Ignore 1304 51dabb8931f220a9
+2 1636 ok 41000000 00000000 true Ignore 1212 eabf9c5cf38989d0
+3 1284 ok 40800000 00000000 true Ignore 970 021259f2b071885a
+4 1609 ok 40800000 00000000 true Ignore 1296 76f29eb561d6db40
+4 in 1609 ok 40800000 00000000 true Ignore 1296 76f29eb561d6db40
+4 in 804 [the glyph needs 1609 bytes of memory but 804 were supplied]
+4 in 0 [the glyph needs 1609 bytes of memory but 0 were supplied]
+5 630 ok 00000000 00000000 true Ignore 242 9713e01b4a560ee8
+6 1605 ok 00000000 00000000 true Ignore 1412 f584368ac29308ed
+7 755 ok 00000000 00000000 true Ignore 446 711db5da42f02234
+8 730 ok 00000000 00000000 true Ignore 408 c725fe7712cd8c71
+8 in 730 ok 00000000 00000000 true Ignore 408 c725fe7712cd8c71
+8 in 365 [the glyph needs 730 bytes of memory but 365 were supplied]
+8 in 0 [the glyph needs 730 bytes of memory but 0 were supplied]
+9 1257 ok 40800000 00000000 true Ignore 930 88ba85582b86e320
+10 1257 ok 40800000 00000000 true Ignore 930 d638c53614b9919a
+config 41500000 0 0101 ok enabled=false unhinted_ppem=41500000 ppem=41500000 hdmx=none scratch=32;0;0;4
+0 296 ok 41000000 bfa00000 false Ignore 0 cbf29ce484222325
+0 in 296 ok 41000000 bfa00000 false Ignore 0 cbf29ce484222325
+0 in 148 [the glyph needs 296 bytes of memory but 148 were supplied]
+0 in 0 [the glyph needs 296 bytes of memory but 0 were supplied]
+1 1580 ok 41000000 00000000 true Ignore 1304 5a6d223a566359ee
+2 1636 ok 41000000 00000000 true Ignore 1212 0d7bb4e1834b427a
+3 1284 ok 40800000 00000000 true Ignore 970 cbaaeb42e1598341
+4 1609 ok 40800000 00000000 true Ignore 1296 0ebbf019c310a72b
+4 in 1609 ok 40800000 00000000 true Ignore 1296 0ebbf019c310a72b
+4 in 804 [the glyph needs 1609 bytes of memory but 804 were supplied]
+4 in 0 [the glyph needs 1609 bytes of memory but 0 were supplied]
+5 630 ok 00000000 00000000 true Ignore 242 459b63a965919f74
+6 1605 ok 00000000 00000000 true Ignore 1412 81e3942589a4ab44
+7 755 ok 00000000 00000000 true Ignore 446 85591c51dc44ddd5
+8 730 ok 00000000 00000000 true Ignore 408 498fa2885caaec72
+8 in 730 ok 00000000 00000000 true Ignore 408 498fa2885caaec72
+8 in 365 [the glyph needs 730 bytes of memory but 365 were supplied]
+8 in 0 [the glyph needs 730 bytes of memory but 0 were supplied]
+9 1257 ok 40800000 00000000 true Ignore 930 8b4d1af43bcaa33b
+10 1257 ok 40800000 00000000 true Ignore 930 916c68932433c19e
+config 41800000 3 0000 ok enabled=false unhinted_ppem=41800000 ppem=41800000 hdmx=none scratch=32;0;0;4
+0 296 ok 41200000 bfc40000 false Ignore 0 cbf29ce484222325
+0 in 296 ok 41200000 bfc40000 false Ignore 0 cbf29ce484222325
+0 in 148 [the glyph needs 296 bytes of memory but 148 were supplied]
+0 in 0 [the glyph needs 296 bytes of memory but 0 were supplied]
+1 1580 ok 41200000 00000000 true Ignore 1304 2b24a50ee9408639
+2 1636 ok 41200000 00000000 true Ignore 1212 fc52076d63d216b9
+3 1284 ok 40a00000 00000000 true Ignore 970 3b800547ea5dca72
+4 1609 ok 40a00000 00000000 true Ignore 1296 636275d2157b41b8
+4 in 1609 ok 40a00000 00000000 true Ignore 1296 636275d2157b41b8
+4 in 804 [the glyph needs 1609 bytes of memory but 804 were supplied]
+4 in 0 [the glyph needs 1609 bytes of memory but 0 were supplied]
+5 630 ok 00000000 00000000 true Ignore 242 a00ba257ccd311ac
+6 1605 ok 00000000 00000000 true Ignore 1412 775ba07946e440b8
+7 755 ok 00000000 00000000 true Ignore 446 3bb3515a47312cbc
+8 730 ok 00000000 00000000 true Ignore 408 05bceda36f760b77
+8 in 730 ok 00000000 00000000 true Ignore 408 05bceda36f760b77
+8 in 365 [the glyph needs 730 bytes of memory but 365 were supplied]
+8 in 0 [the glyph needs 730 bytes of memory but 0 were supplied]
+9 1257 ok 40a00000 00000000 true Ignore 930 c336f43d1b2c9249
+10 1257 ok 40a00000 00000000 true Ignore 930 77d0959a0221e5ae
+config 41880000 1 1101 ok enabled=false unhinted_ppem=41880000 ppem=41880000 hdmx=none scratch=32;0;0;4
+0 296 ok 41300000 bfd00000 false Ignore 0 cbf29ce484222325
+0 in 296 ok 41300000 bfd00000 false Ignore 0 cbf29ce484222325
+0 in 148 [the glyph needs 296 bytes of memory but 148 were supplied]
+0 in 0 [the glyph needs 296 bytes of memory but 0 were supplied]
+1 1580 ok 41300000 00000000 true Ignore 1304 9f8a24624a87bd31
+2 1636 ok 41300000 00000000 true Ignore 1212 8d911407de5453eb
+3 1284 ok 40a00000 00000000 true Ignore 970 210b5f6a6de04c44
+4 1609 ok 40a00000 00000000 true Ignore 1296 a384b0dacb284776
+4 in 1609 ok 40a00000 00000000 true Ignore 1296 a384b0dacb284776
+4 in 804 [the glyph needs 1609 bytes of memory but 804 were supplied]
+4 in 0 [the glyph needs 1609 bytes of memory but 0 were supplied]
+5 630 ok 00000000 00000000 true Ignore 242 cbecb74f986ccdcc
+6 1605 ok 00000000 00000000 true Ignore 1412 2559b96be68b6ccd
+7 755 ok 00000000 00000000 true Ignore 446 47d008d72d818b0d
+8 730 ok 00000000 00000000 true Ignore 408 aeb41824f8c2d215
+8 in 730 ok 00000000 00000000 true Ignore 408 aeb41824f8c2d215
+8 in 365 [the glyph needs 730 bytes of memory but 365 were supplied]
+8 in 0 [the glyph needs 730 bytes of memory but 0 were supplied]
+9 1257 ok 40a00000 00000000 true Ignore 930 2360cb97c9f98a65
+10 1257 ok 40a00000 00000000 true Ignore 930 1f19ae4abba5bacf
+config 41300000 4 0110 ok enabled=false unhinted_ppem=41300000 ppem=41300000 hdmx=none scratch=32;0;0;4
+0 296 ok 40e00000 bf880000 false Ignore 0 cbf29ce484222325
+0 in 296 ok 40e00000 bf880000 false Ignore 0 cbf29ce484222325
+0 in 148 [the glyph needs 296 bytes of memory but 148 were supplied]
+0 in 0 [the glyph needs 296 bytes of memory but 0 were supplied]
+1 1580 ok 40e00000 00000000 true Ignore 1304 3b0ca5ef4b7fc360
+2 1636 ok 40e00000 00000000 true Ignore 1212 e5c9d47ce83f59bb
+3 1284 ok 40400000 00000000 true Ignore 970 33ecec7483a6c579
+4 1609 ok 40400000 00000000 true Ignore 1296 1299fe1151e9fbd2
+4 in 1609 ok 40400000 00000000 true Ignore 1296 1299fe1151e9fbd2
+4 in 804 [the glyph needs 1609 bytes of memory but 804 were supplied]
+4 in 0 [the glyph needs 1609 bytes of memory but 0 were supplied]
+5 630 ok 00000000 00000000 true Ignore 242 ed38071034a64ef8
+6 1605 ok 00000000 00000000 true Ignore 1412 6ede91260a585520
+7 755 ok 00000000 00000000 true Ignore 446 5ae3f0abfdd4afc1
+8 730 ok 00000000 00000000 true Ignore 408 f32a1481dbaf8bc0
+8 in 730 ok 00000000 00000000 true Ignore 408 f32a1481dbaf8bc0
+8 in 365 [the glyph needs 730 bytes of memory but 365 were supplied]
+8 in 0 [the glyph needs 730 bytes of memory but 0 were supplied]
+9 1257 ok 40400000 00000000 true Ignore 930 bd8b7e19fbaea1a5
+10 1257 ok 40400000 00000000 true Ignore 930 67a9c1bcc279caca
+config 41200000 2 1010 ok enabled=false unhinted_ppem=41200000 ppem=41200000 hdmx=none scratch=32;0;0;4
+0 296 ok 40c00000 bf740000 false Ignore 0 cbf29ce484222325
+0 in 296 ok 40c00000 bf740000 false Ignore 0 cbf29ce484222325
+0 in 148 [the glyph needs 296 bytes of memory but 148 were supplied]
+0 in 0 [the glyph needs 296 bytes of memory but 0 were supplied]
+1 1580 ok 40c00000 00000000 true Ignore 1304 6d9f2b68d3ce5702
+2 1636 ok 40c00000 00000000 true Ignore 1212 6bef6794ef846b5b
+3 1284 ok 40400000 00000000 true Ignore 970 cccd30ae52c86c1a
+4 1609 ok 40400000 00000000 true Ignore 1296 d815471c4d7b0b7d
+4 in 1609 ok 40400000 00000000 true Ignore 1296 d815471c4d7b0b7d
+4 in 804 [the glyph needs 1609 bytes of memory but 804 were supplied]
+4 in 0 [the glyph needs 1609 bytes of memory but 0 were supplied]
+5 630 ok 00000000 00000000 true Ignore 242 1d5acd2adaa52ffc
+6 1605 ok 00000000 00000000 true Ignore 1412 7fe4e600407db0eb
+7 755 ok 00000000 00000000 true Ignore 446 a17ac4bd0bdf17a7
+8 730 ok 00000000 00000000 true Ignore 408 2c341a65e189f38b
+8 in 730 ok 00000000 00000000 true Ignore 408 2c341a65e189f38b
+8 in 365 [the glyph needs 730 bytes of memory but 365 were supplied]
+8 in 0 [the glyph needs 730 bytes of memory but 0 were supplied]
+9 1257 ok 40400000 00000000 true Ignore 930 0871bf25806a572a
+10 1257 ok 40400000 00000000 true Ignore 930 d7443edf3fb1827f
+font damaged-glyph-pop prefer=true fpgm=1972 prep=912 cvt=361 cvar=false functions=92 instructions=0 twilight=20 stack=739 storage=47 axes=0
+config 41c00000 1 0100 ok enabled=true unhinted_ppem=none ppem=41c00000 hdmx=106..113 scratch=739;361;47;20
+0 5028 ok 41980000 00000000 false Smart 0 cbf29ce484222325
+0 in 5028 ok 41980000 00000000 false Smart 0 cbf29ce484222325
+0 in 2514 [the glyph needs 5028 bytes of memory but 2514 were supplied]
+0 in 0 [the glyph needs 5028 bytes of memory but 0 were supplied]
+1 5028 ok 40c00000 00000000 false Smart 0 cbf29ce484222325
+2 5264 ok 41200000 00000000 false Smart 164 c733515cc40e8851
+3 5539 ok 41880000 00000000 false Smart 384 7181ae48e9c63a87
+4 6041 ok 41800000 00000000 false Smart 952 9cf93b6210a7130d
+4 in 6041 ok 41800000 00000000 false Smart 952 9cf93b6210a7130d
+4 in 3020 [the glyph needs 6041 bytes of memory but 3020 were supplied]
+4 in 0 [the glyph needs 6041 bytes of memory but 0 were supplied]
+5 6014 ok 41300000 00000000 false Smart 872 fbdf4eeaca6e467a
+6 5814 ok 41400000 00000000 false Smart 714 198b8143ca43fb6c
+config 41100000 1 0101 ok enabled=true unhinted_ppem=none ppem=41100000 hdmx=none scratch=739;361;47;20
+0 5028 ok 40e00000 00000000 false Smart 0 cbf29ce484222325
+0 in 5028 ok 40e00000 00000000 false Smart 0 cbf29ce484222325
+0 in 2514 [the glyph needs 5028 bytes of memory but 2514 were supplied]
+0 in 0 [the glyph needs 5028 bytes of memory but 0 were supplied]
+1 5028 ok 40000000 00000000 false Smart 0 cbf29ce484222325
+2 5264 ok 40800000 00000000 false Smart 164 377e3e3763b71a3c
+3 5539 ok 40e00000 00000000 false Smart 384 c7226f810e35c6df
+4 6041 ok 40c00000 00000000 false Smart 952 5f897ea6e950879c
+4 in 6041 ok 40c00000 00000000 false Smart 952 5f897ea6e950879c
+4 in 3020 [the glyph needs 6041 bytes of memory but 3020 were supplied]
+4 in 0 [the glyph needs 6041 bytes of memory but 0 were supplied]
+5 6014 [glyf[5]@66:POP: value stack underflow]
+6 5814 ok 40a00000 00000000 false Smart 714 30e9aa14a4a6d74a
+config 41480000 0 1100 ok enabled=true unhinted_ppem=none ppem=41500000 hdmx=34..41 scratch=739;361;47;20
+0 5028 ok 41200000 00000000 false Smart 0 cbf29ce484222325
+0 in 5028 ok 41200000 00000000 false Smart 0 cbf29ce484222325
+0 in 2514 [the glyph needs 5028 bytes of memory but 2514 were supplied]
+0 in 0 [the glyph needs 5028 bytes of memory but 0 were supplied]
+1 5028 ok 40400000 00000000 false Smart 0 cbf29ce484222325
+2 5264 ok 40c00000 00000000 false Smart 164 d0097bb889377ed8
+3 5539 ok 41200000 00000000 false Smart 384 c56b8b118fffc628
+4 6041 ok 41000000 00000000 false Smart 952 333a0970747038a8
+4 in 6041 ok 41000000 00000000 false Smart 952 333a0970747038a8
+4 in 3020 [the glyph needs 6041 bytes of memory but 3020 were supplied]
+4 in 0 [the glyph needs 6041 bytes of memory but 0 were supplied]
+5 6014 ok 40c00000 00000000 false Smart 872 e9de90f7a6cca871
+6 5814 ok 40e00000 00000000 false Smart 714 fe6f1588f5ced330
+config 41500000 0 0101 ok enabled=true unhinted_ppem=none ppem=41500000 hdmx=34..41 scratch=739;361;47;20
+0 5028 ok 41200000 00000000 false Smart 0 cbf29ce484222325
+0 in 5028 ok 41200000 00000000 false Smart 0 cbf29ce484222325
+0 in 2514 [the glyph needs 5028 bytes of memory but 2514 were supplied]
+0 in 0 [the glyph needs 5028 bytes of memory but 0 were supplied]
+1 5028 ok 40400000 00000000 false Smart 0 cbf29ce484222325
+2 5264 ok 40c00000 00000000 false Smart 164 d0097bb889377ed8
+3 5539 ok 41200000 00000000 false Smart 384 c56b8b118fffc628
+4 6041 ok 41000000 00000000 false Smart 952 333a0970747038a8
+4 in 6041 ok 41000000 00000000 false Smart 952 333a0970747038a8
+4 in 3020 [the glyph needs 6041 bytes of memory but 3020 were supplied]
+4 in 0 [the glyph needs 6041 bytes of memory but 0 were supplied]
+5 6014 [glyf[5]@66:POP: value stack underflow]
+6 5814 ok 40e00000 00000000 false Smart 714 fe6f1588f5ced330
+config 41800000 3 0000 ok enabled=true unhinted_ppem=none ppem=41800000 hdmx=58..65 scratch=739;361;47;20
+0 5028 ok 41400000 00000000 false Smart 0 cbf29ce484222325
+0 in 5028 ok 41400000 00000000 false Smart 0 cbf29ce484222325
+0 in 2514 [the glyph needs 5028 bytes of memory but 2514 were supplied]
+0 in 0 [the glyph needs 5028 bytes of memory but 0 were supplied]
+1 5028 ok 40800000 00000000 false Smart 0 cbf29ce484222325
+2 5264 ok 40e00000 00000000 false Smart 164 8971e8109ca36bf3
+3 5539 ok 41400000 00000000 false Smart 384 0bfeb2b05d1d6b91
+4 6041 ok 41300000 00000000 false Smart 952 5d437a14dbe8ca5b
+4 in 6041 ok 41300000 00000000 false Smart 952 5d437a14dbe8ca5b
+4 in 3020 [the glyph needs 6041 bytes of memory but 3020 were supplied]
+4 in 0 [the glyph needs 6041 bytes of memory but 0 were supplied]
+5 6014 ok 40e00000 00000000 false Smart 872 aef386265dda43f4
+6 5814 ok 41000000 00000000 false Smart 714 4d838c11b5c08143
+config 41880000 1 1101 ok enabled=true unhinted_ppem=none ppem=41880000 hdmx=70..77 scratch=739;361;47;20
+0 5028 ok 41500000 00000000 false Smart 0 cbf29ce484222325
+0 in 5028 ok 41500000 00000000 false Smart 0 cbf29ce484222325
+0 in 2514 [the glyph needs 5028 bytes of memory but 2514 were supplied]
+0 in 0 [the glyph needs 5028 bytes of memory but 0 were supplied]
+1 5028 ok 40800000 00000000 false Smart 0 cbf29ce484222325
+2 5264 ok 40e00000 00000000 false Smart 164 dd857242c1852e8f
+3 5539 ok 41400000 00000000 false Smart 384 e292021061d7ec84
+4 6041 ok 41300000 00000000 false Smart 952 d3ffc7573a739cd4
+4 in 6041 ok 41300000 00000000 false Smart 952 d3ffc7573a739cd4
+4 in 3020 [the glyph needs 6041 bytes of memory but 3020 were supplied]
+4 in 0 [the glyph needs 6041 bytes of memory but 0 were supplied]
+5 6014 [glyf[5]@66:POP: value stack underflow]
+6 5814 ok 41100000 00000000 false Smart 714 1e5ee0cd550d0914
+config 41300000 4 0110 ok enabled=true unhinted_ppem=none ppem=41300000 hdmx=10..17 scratch=739;361;47;20
+0 5028 ok 41100000 00000000 false Smart 0 cbf29ce484222325
+0 in 5028 ok 41100000 00000000 false Smart 0 cbf29ce484222325
+0 in 2514 [the glyph needs 5028 bytes of memory but 2514 were supplied]
+0 in 0 [the glyph needs 5028 bytes of memory but 0 were supplied]
+1 5028 ok 40400000 00000000 false Smart 0 cbf29ce484222325
+2 5264 ok 40800000 00000000 false Smart 164 fdbba690d8cbffb9
+3 5539 ok 41000000 00000000 false Smart 384 d16743f31ea44bd6
+4 6041 ok 40e00000 00000000 false Smart 952 0806be1def33a172
+4 in 6041 ok 40e00000 00000000 false Smart 952 0806be1def33a172
+4 in 3020 [the glyph needs 6041 bytes of memory but 3020 were supplied]
+4 in 0 [the glyph needs 6041 bytes of memory but 0 were supplied]
+5 6014 ok 40a00000 00000000 false Smart 872 3dcee9cc1a833632
+6 5814 ok 40c00000 00000000 false Smart 714 3ce51945fe64bd3b
+config 41200000 2 1010 ok enabled=true unhinted_ppem=none ppem=41200000 hdmx=none scratch=739;361;47;20
+0 5028 ok 41000000 00000000 false Smart 0 cbf29ce484222325
+0 in 5028 ok 41000000 00000000 false Smart 0 cbf29ce484222325
+0 in 2514 [the glyph needs 5028 bytes of memory but 2514 were supplied]
+0 in 0 [the glyph needs 5028 bytes of memory but 0 were supplied]
+1 5028 ok 40400000 00000000 false Smart 0 cbf29ce484222325
+2 5264 ok 40800000 00000000 false Smart 164 ad85e7beb76b835c
+3 5539 ok 40e00000 00000000 false Smart 384 22896ca6cddf767d
+4 6041 ok 40e00000 00000000 false Smart 952 a0a96704a5421586
+4 in 6041 ok 40e00000 00000000 false Smart 952 a0a96704a5421586
+4 in 3020 [the glyph needs 6041 bytes of memory but 3020 were supplied]
+4 in 0 [the glyph needs 6041 bytes of memory but 0 were supplied]
+5 6014 ok 40800000 00000000 false Smart 872 5f95cf69de759638
+6 5814 ok 40a00000 00000000 false Smart 714 8a97841ced70e0d9
+font damaged-glyph-opcode prefer=true fpgm=1972 prep=912 cvt=361 cvar=false functions=92 instructions=0 twilight=20 stack=739 storage=47 axes=0
+config 41c00000 1 0100 ok enabled=true unhinted_ppem=none ppem=41c00000 hdmx=106..113 scratch=739;361;47;20
+0 5028 ok 41980000 00000000 false Smart 0 cbf29ce484222325
+0 in 5028 ok 41980000 00000000 false Smart 0 cbf29ce484222325
+0 in 2514 [the glyph needs 5028 bytes of memory but 2514 were supplied]
+0 in 0 [the glyph needs 5028 bytes of memory but 0 were supplied]
+1 5028 ok 40c00000 00000000 false Smart 0 cbf29ce484222325
+2 5264 ok 41200000 00000000 false Smart 164 3d5089bb14fb259a
+3 5539 ok 41880000 00000000 false Smart 384 7181ae48e9c63a87
+4 6041 ok 41800000 00000000 false Smart 952 9cf93b6210a7130d
+4 in 6041 ok 41800000 00000000 false Smart 952 9cf93b6210a7130d
+4 in 3020 [the glyph needs 6041 bytes of memory but 3020 were supplied]
+4 in 0 [the glyph needs 6041 bytes of memory but 0 were supplied]
+5 6014 ok 41300000 00000000 false Smart 872 5b1428ab75e64fb5
+6 5814 ok 41400000 00000000 false Smart 714 198b8143ca43fb6c
+config 41100000 1 0101 ok enabled=true unhinted_ppem=none ppem=41100000 hdmx=none scratch=739;361;47;20
+0 5028 ok 40e00000 00000000 false Smart 0 cbf29ce484222325
+0 in 5028 ok 40e00000 00000000 false Smart 0 cbf29ce484222325
+0 in 2514 [the glyph needs 5028 bytes of memory but 2514 were supplied]
+0 in 0 [the glyph needs 5028 bytes of memory but 0 were supplied]
+1 5028 ok 40000000 00000000 false Smart 0 cbf29ce484222325
+2 5264 [glyf[2]@238:INS_$7B: unhandled instruction opcode INS_$7B]
+3 5539 ok 40e00000 00000000 false Smart 384 c7226f810e35c6df
+4 6041 ok 40c00000 00000000 false Smart 952 5f897ea6e950879c
+4 in 6041 ok 40c00000 00000000 false Smart 952 5f897ea6e950879c
+4 in 3020 [the glyph needs 6041 bytes of memory but 3020 were supplied]
+4 in 0 [the glyph needs 6041 bytes of memory but 0 were supplied]
+5 6014 ok 40800000 00000000 false Smart 872 17e616461c09944c
+6 5814 ok 40a00000 00000000 false Smart 714 30e9aa14a4a6d74a
+config 41480000 0 1100 ok enabled=true unhinted_ppem=none ppem=41500000 hdmx=34..41 scratch=739;361;47;20
+0 5028 ok 41200000 00000000 false Smart 0 cbf29ce484222325
+0 in 5028 ok 41200000 00000000 false Smart 0 cbf29ce484222325
+0 in 2514 [the glyph needs 5028 bytes of memory but 2514 were supplied]
+0 in 0 [the glyph needs 5028 bytes of memory but 0 were supplied]
+1 5028 ok 40400000 00000000 false Smart 0 cbf29ce484222325
+2 5264 ok 40c00000 00000000 false Smart 164 e3dcb56da9f78b68
+3 5539 ok 41200000 00000000 false Smart 384 c56b8b118fffc628
+4 6041 ok 41000000 00000000 false Smart 952 333a0970747038a8
+4 in 6041 ok 41000000 00000000 false Smart 952 333a0970747038a8
+4 in 3020 [the glyph needs 6041 bytes of memory but 3020 were supplied]
+4 in 0 [the glyph needs 6041 bytes of memory but 0 were supplied]
+5 6014 ok 40c00000 00000000 false Smart 872 abff7d763ed5d271
+6 5814 ok 40e00000 00000000 false Smart 714 fe6f1588f5ced330
+config 41500000 0 0101 ok enabled=true unhinted_ppem=none ppem=41500000 hdmx=34..41 scratch=739;361;47;20
+0 5028 ok 41200000 00000000 false Smart 0 cbf29ce484222325
+0 in 5028 ok 41200000 00000000 false Smart 0 cbf29ce484222325
+0 in 2514 [the glyph needs 5028 bytes of memory but 2514 were supplied]
+0 in 0 [the glyph needs 5028 bytes of memory but 0 were supplied]
+1 5028 ok 40400000 00000000 false Smart 0 cbf29ce484222325
+2 5264 [glyf[2]@238:INS_$7B: unhandled instruction opcode INS_$7B]
+3 5539 ok 41200000 00000000 false Smart 384 c56b8b118fffc628
+4 6041 ok 41000000 00000000 false Smart 952 333a0970747038a8
+4 in 6041 ok 41000000 00000000 false Smart 952 333a0970747038a8
+4 in 3020 [the glyph needs 6041 bytes of memory but 3020 were supplied]
+4 in 0 [the glyph needs 6041 bytes of memory but 0 were supplied]
+5 6014 ok 40c00000 00000000 false Smart 872 abff7d763ed5d271
+6 5814 ok 40e00000 00000000 false Smart 714 fe6f1588f5ced330
+config 41800000 3 0000 ok enabled=true unhinted_ppem=none ppem=41800000 hdmx=58..65 scratch=739;361;47;20
+0 5028 ok 41400000 00000000 false Smart 0 cbf29ce484222325
+0 in 5028 ok 41400000 00000000 false Smart 0 cbf29ce484222325
+0 in 2514 [the glyph needs 5028 bytes of memory but 2514 were supplied]
+0 in 0 [the glyph needs 5028 bytes of memory but 0 were supplied]
+1 5028 ok 40800000 00000000 false Smart 0 cbf29ce484222325
+2 5264 ok 40e00000 00000000 false Smart 164 5a5bf5815d1cf5b7
+3 5539 ok 41400000 00000000 false Smart 384 0bfeb2b05d1d6b91
+4 6041 ok 41300000 00000000 false Smart 952 5d437a14dbe8ca5b
+4 in 6041 ok 41300000 00000000 false Smart 952 5d437a14dbe8ca5b
+4 in 3020 [the glyph needs 6041 bytes of memory but 3020 were supplied]
+4 in 0 [the glyph needs 6041 bytes of memory but 0 were supplied]
+5 6014 ok 40e00000 00000000 false Smart 872 c5e0e275bb19e2eb
+6 5814 ok 41000000 00000000 false Smart 714 4d838c11b5c08143
+config 41880000 1 1101 ok enabled=true unhinted_ppem=none ppem=41880000 hdmx=70..77 scratch=739;361;47;20
+0 5028 ok 41500000 00000000 false Smart 0 cbf29ce484222325
+0 in 5028 ok 41500000 00000000 false Smart 0 cbf29ce484222325
+0 in 2514 [the glyph needs 5028 bytes of memory but 2514 were supplied]
+0 in 0 [the glyph needs 5028 bytes of memory but 0 were supplied]
+1 5028 ok 40800000 00000000 false Smart 0 cbf29ce484222325
+2 5264 [glyf[2]@238:INS_$7B: unhandled instruction opcode INS_$7B]
+3 5539 ok 41400000 00000000 false Smart 384 e292021061d7ec84
+4 6041 ok 41300000 00000000 false Smart 952 d3ffc7573a739cd4
+4 in 6041 ok 41300000 00000000 false Smart 952 d3ffc7573a739cd4
+4 in 3020 [the glyph needs 6041 bytes of memory but 3020 were supplied]
+4 in 0 [the glyph needs 6041 bytes of memory but 0 were supplied]
+5 6014 ok 41000000 00000000 false Smart 872 d79e77428030694e
+6 5814 ok 41100000 00000000 false Smart 714 1e5ee0cd550d0914
+config 41300000 4 0110 ok enabled=true unhinted_ppem=none ppem=41300000 hdmx=10..17 scratch=739;361;47;20
+0 5028 ok 41100000 00000000 false Smart 0 cbf29ce484222325
+0 in 5028 ok 41100000 00000000 false Smart 0 cbf29ce484222325
+0 in 2514 [the glyph needs 5028 bytes of memory but 2514 were supplied]
+0 in 0 [the glyph needs 5028 bytes of memory but 0 were supplied]
+1 5028 ok 40400000 00000000 false Smart 0 cbf29ce484222325
+2 5264 ok 40800000 00000000 false Smart 164 0f4fee9ed8b3d1f4
+3 5539 ok 41000000 00000000 false Smart 384 d16743f31ea44bd6
+4 6041 ok 40e00000 00000000 false Smart 952 0806be1def33a172
+4 in 6041 ok 40e00000 00000000 false Smart 952 0806be1def33a172
+4 in 3020 [the glyph needs 6041 bytes of memory but 3020 were supplied]
+4 in 0 [the glyph needs 6041 bytes of memory but 0 were supplied]
+5 6014 ok 40a00000 00000000 false Smart 872 028d0922509175c7
+6 5814 ok 40c00000 00000000 false Smart 714 3ce51945fe64bd3b
+config 41200000 2 1010 ok enabled=true unhinted_ppem=none ppem=41200000 hdmx=none scratch=739;361;47;20
+0 5028 ok 41000000 00000000 false Smart 0 cbf29ce484222325
+0 in 5028 ok 41000000 00000000 false Smart 0 cbf29ce484222325
+0 in 2514 [the glyph needs 5028 bytes of memory but 2514 were supplied]
+0 in 0 [the glyph needs 5028 bytes of memory but 0 were supplied]
+1 5028 ok 40400000 00000000 false Smart 0 cbf29ce484222325
+2 5264 ok 40800000 00000000 false Smart 164 db1899aaf0c6e5ec
+3 5539 ok 40e00000 00000000 false Smart 384 22896ca6cddf767d
+4 6041 ok 40e00000 00000000 false Smart 952 a0a96704a5421586
+4 in 6041 ok 40e00000 00000000 false Smart 952 a0a96704a5421586
+4 in 3020 [the glyph needs 6041 bytes of memory but 3020 were supplied]
+4 in 0 [the glyph needs 6041 bytes of memory but 0 were supplied]
+5 6014 ok 40800000 00000000 false Smart 872 060eec6221f366f6
+6 5814 ok 40a00000 00000000 false Smart 714 8a97841ced70e0d9
+font system-geneva sha256:d728157165d47aa16dea2bd6fa04baf4de6ed46536b4c1801ff59468b2fa99f8
+font system-arial sha256:c9968e880624dfb4e2c2dbf8fae84032b3d0386771007f81b65e880434c29779
+font system-tahoma sha256:4b5bf42f4d3df3804845e83972bc8541c2910fc4d12a01b17d9360fe82b73462
+font synth-programs prefer=true fpgm=16 prep=36 cvt=4 cvar=false functions=1 instructions=1 twilight=8 stack=96 storage=3 axes=0
+config 41c00000 1 0100 ok enabled=true unhinted_ppem=none ppem=41c00000 hdmx=none scratch=96;4;3;8
+0 648 ok 41600000 bfb80000 false Ignore 0 cbf29ce484222325
+0 in 648 ok 41600000 bfb80000 false Ignore 0 cbf29ce484222325
+0 in 324 [the glyph needs 648 bytes of memory but 324 were supplied]
+0 in 0 [the glyph needs 648 bytes of memory but 0 were supplied]
+1 807 ok 41600000 3f740000 false Ignore 102 473e2b34b2e65313
+2 807 ok 41600000 00000000 false Ignore 102 65b4f0fbb9b0ad0f
+3 782 ok 41600000 00000000 false Ignore 82 abd8c065dfea1010
+config 41100000 1 0101 ok enabled=true unhinted_ppem=none ppem=41100000 hdmx=none scratch=96;4;3;8
+0 648 ok 40a00000 bf0c0000 false Ignore 0 cbf29ce484222325
+0 in 648 ok 40a00000 bf0c0000 false Ignore 0 cbf29ce484222325
+0 in 324 [the glyph needs 648 bytes of memory but 324 were supplied]
+0 in 0 [the glyph needs 648 bytes of memory but 0 were supplied]
+1 807 ok 40a00000 3eb80000 false Ignore 102 46a215395cc17dc7
+2 807 ok 40a00000 00000000 false Ignore 102 76c15268c243942b
+3 782 ok 40a00000 00000000 false Ignore 82 944c8f9b75589df8
+config 41480000 0 1100 ok enabled=true unhinted_ppem=none ppem=41480000 hdmx=none scratch=96;4;3;8
+0 648 ok 41000000 bf400000 false Ignore 0 cbf29ce484222325
+0 in 648 ok 41000000 bf400000 false Ignore 0 cbf29ce484222325
+0 in 324 [the glyph needs 648 bytes of memory but 324 were supplied]
+0 in 0 [the glyph needs 648 bytes of memory but 0 were supplied]
+1 807 ok 40e00000 3f800000 false Ignore 102 e5fef08cc9718399
+2 807 ok 41000000 00000000 false Ignore 102 6c6dc5ec7fa88e1e
+3 782 ok 41000000 00000000 false Ignore 82 36d7351d7abb452c
+config 41500000 0 0101 ok enabled=true unhinted_ppem=none ppem=41500000 hdmx=none scratch=96;4;3;8
+0 648 ok 41000000 bf480000 false Ignore 0 cbf29ce484222325
+0 in 648 ok 41000000 bf480000 false Ignore 0 cbf29ce484222325
+0 in 324 [the glyph needs 648 bytes of memory but 324 were supplied]
+0 in 0 [the glyph needs 648 bytes of memory but 0 were supplied]
+1 807 ok 40e00000 3f800000 false Ignore 102 8cd1aa1649dd8a59
+2 807 ok 41000000 00000000 false Ignore 102 22fa8e3e51c0fea6
+3 782 ok 41000000 00000000 false Ignore 82 affd399287c670d8
+config 41800000 3 0000 ok enabled=true unhinted_ppem=none ppem=41800000 hdmx=none scratch=96;4;3;8
+0 648 ok 41200000 bf740000 false Ignore 0 cbf29ce484222325
+0 in 648 ok 41200000 bf740000 false Ignore 0 cbf29ce484222325
+0 in 324 [the glyph needs 648 bytes of memory but 324 were supplied]
+0 in 0 [the glyph needs 648 bytes of memory but 0 were supplied]
+1 807 ok 41200000 3f240000 false Ignore 102 a52291792271f6f7
+2 807 ok 41200000 00000000 false Ignore 102 08e74514870fa464
+3 782 ok 41200000 00000000 false Ignore 82 af3cf999c4d89738
+config 41880000 1 1101 ok enabled=true unhinted_ppem=none ppem=41880000 hdmx=none scratch=96;4;3;8
+0 648 ok 41200000 bf820000 false Ignore 0 cbf29ce484222325
+0 in 648 ok 41200000 bf820000 false Ignore 0 cbf29ce484222325
+0 in 324 [the glyph needs 648 bytes of memory but 324 were supplied]
+0 in 0 [the glyph needs 648 bytes of memory but 0 were supplied]
+1 807 ok 41200000 3f300000 false Ignore 102 98e461a9e371035b
+2 807 ok 41200000 00000000 false Ignore 102 43c80c32f29592cc
+3 782 ok 41200000 00000000 false Ignore 82 2f051d17061eefc4
+config 41300000 4 0110 ok enabled=true unhinted_ppem=none ppem=41300000 hdmx=none scratch=96;4;3;8
+0 648 ok 40e00000 bf280000 false Ignore 0 cbf29ce484222325
+0 in 648 ok 40e00000 bf280000 false Ignore 0 cbf29ce484222325
+0 in 324 [the glyph needs 648 bytes of memory but 324 were supplied]
+0 in 0 [the glyph needs 648 bytes of memory but 0 were supplied]
+1 807 ok 40e00000 3ee00000 false Ignore 102 d343dd72dea9d718
+2 807 ok 40e00000 00000000 false Ignore 102 d6b3e75527f99103
+3 782 ok 40e00000 00000000 false Ignore 82 4353a2da9c844d30
+config 41200000 2 1010 ok enabled=true unhinted_ppem=none ppem=41200000 hdmx=none scratch=96;4;3;8
+0 648 ok 40c00000 bf180000 false Ignore 0 cbf29ce484222325
+0 in 648 ok 40c00000 bf180000 false Ignore 0 cbf29ce484222325
+0 in 324 [the glyph needs 648 bytes of memory but 324 were supplied]
+0 in 0 [the glyph needs 648 bytes of memory but 0 were supplied]
+1 807 ok 40c00000 3ed00000 false Ignore 102 19852c15d45437db
+2 807 ok 40c00000 00000000 false Ignore 102 85d1d95800788f0c
+3 782 ok 40c00000 00000000 false Ignore 82 51833bed0a705fc0

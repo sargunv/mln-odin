@@ -1,0 +1,32 @@
+# font	face	instance	glyphs	engine	outline_source
+cjk-100.otf	0	default	5	PostScript	Cff2
+cjk-400.otf	0	default	5	PostScript	Cff2
+cjk-vf.otf	0	default	5	PostScript	Cff2
+cjk-vf.otf	0	wght=700	5	PostScript	Cff2
+collection.ttc	0	default	11	TrueType	Glyf
+collection.ttc	1	default	2	PostScript	Cff2
+fraction.ttf	0	default	18	TrueType	Glyf
+khmer.ttf	0	default	11	TrueType	Glyf
+mac-roman.ttf	0	default	4	TrueType	Glyf
+serbian-forms.ttf	0	default	3	TrueType	Glyf
+unpositioned-marks.ttf	0	default	6	TrueType	Glyf
+noto-sans-devanagari.ttf	0	default	1234	TrueType	Glyf
+noto-sans-khmer.ttf	0	default	678	TrueType	Glyf
+noto-sans-myanmar.ttf	0	default	610	TrueType	Glyf
+trunc-mac-roman.ttf	0	default	4	none	none
+fill-fpgm-fraction.ttf	0	default	18	none	Glyf
+fill-prep-mac-roman.ttf	0	default	4	TrueType	Glyf
+fill-glyf-serbian-forms.ttf	0	default	3	TrueType	Glyf
+fill-cff2-cjk-vf.otf	0	default	5	PostScript	Cff2
+fill-cff2-cjk-vf.otf	0	wght=700	5	PostScript	Cff2
+trunc-cjk-vf.otf	0	default	5	PostScript	Cff2
+system-lastresort.otf	sha256:27c1446a2022288df37e2b537b02c593a421a9606d51529f3046983c2ed9f31c
+system-geneva.ttf	sha256:bc2193940ad9cc954ad9fe5f72bde5a97bc7a1bdabdf00ee7d0e029694753f6f
+system-nisc18030.ttf	sha256:3ada31e4fc9e3aeec38a13b92e073588fa32831c088cfc92fb7f9bb761707af1
+system-raanana.ttc	sha256:c5a22aff78fc35d1d5e5c6b6eb91b1cab366d79f97ba310c9fcd4e93580c2203
+system-helvetica.ttc	sha256:6bf432609b175aedd66e2b06e118475c8643ac95819cffb0f37b13b3288f0a5c
+system-arial.ttf	sha256:1f6d3d333f590ae35fac1ced6a8e24427a111af2dc1be93311517924a66885bd
+system-tahoma.ttf	sha256:40bf0481ff90415a5477cf509158b9c662753ac09ddd2d691601eeccd114c32d
+system-stixgeneral.otf	sha256:4013c8d145e4ff2d74f8fe8e99a21df8bfb2fb103c6a8429fb39f355b29d1234
+system-notosansjavanese.otf	sha256:7d560b13f89f29b0307bf5e92981a6595c58ec38912e9f86e3b12cf462fb4164
+system-newyork.ttf	sha256:1009d3efa71425174e09e964c24a4a4fdce572f061f715708580d30219669b6c

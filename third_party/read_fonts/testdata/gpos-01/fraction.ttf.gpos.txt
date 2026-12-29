@@ -1,0 +1,13 @@
+file 8352
+font 0
+GDEF missing
+GPOS len 32
+version 1.0 script_list_offset 10 feature_list_offset 28 lookup_list_offset 30
+feature_variations_offset none script_list2_offset none feature_list2_offset none lookup_list2_offset none
+ranges 0..4 4..6 6..8 8..10 10..10 10..10 10..10 10..10 min 0..10 bytes 10 data 32
+script_list count 1 original count 1 extended null
+feature_list count 0 original count 0 extended null
+feature_variations null
+lookup_list original count 0 extended null
+lookup_list original count 0 data 2
+lookups len 0 get_end error Invalid index 0 for font collection

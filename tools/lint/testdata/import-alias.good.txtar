@@ -1,0 +1,19 @@
+# Aliases equal to the Rust lib name, and the unaliased support packages.
+-- tools/bench/a.odin --
+package mln_tools_bench
+
+import mln_engine "mln:engine"
+import "mln:support"
+
+f :: proc() {
+	_ = mln_engine.X
+	_ = support.Y
+}
+-- style/a.odin --
+package mln_style
+
+import geo_types "mln:third_party/geo_types"
+
+f :: proc(n: int) -> geo_types.Point {
+	return {}
+}

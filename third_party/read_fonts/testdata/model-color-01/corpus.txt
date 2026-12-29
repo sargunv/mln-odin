@@ -1,0 +1,92 @@
+font cjk-100.otf
+index 0
+version none empty true
+found 0
+font cjk-400.otf
+index 0
+version none empty true
+found 0
+font cjk-vf.otf
+index 0
+version none empty true
+found 0
+font collection.ttc
+index 0
+version none empty true
+found 0
+index 1
+version none empty true
+found 0
+font fraction.ttf
+index 0
+version none empty true
+found 0
+font khmer.ttf
+index 0
+version none empty true
+found 0
+font khmer.woff
+font khmer.woff2
+font mac-roman.ttf
+index 0
+version none empty true
+found 0
+font serbian-forms.ttf
+index 0
+version none empty true
+found 0
+font unpositioned-marks.ttf
+index 0
+version none empty true
+found 0
+font noto-sans-devanagari.ttf
+index 0
+version none empty true
+found 0
+font noto-sans-khmer.ttf
+index 0
+version none empty true
+found 0
+font noto-sans-myanmar.ttf
+index 0
+version none empty true
+found 0
+font synth-empty.bin
+font synth-not-a-font.bin
+font synth-bad-sfnt.bin
+font synth-true.ttf
+index 0
+version none empty true
+found 0
+font synth-unsorted.ttf
+index 0
+version none empty true
+found 0
+font synth-ttc-v2-dsig.ttc
+index 0
+version none empty true
+found 0
+index 1
+version none empty true
+found 0
+font synth-ttc-v1-1-extended.ttc
+index 0
+version none empty true
+found 0
+index 1
+version none empty true
+found 0
+font synth-ttc-v2-1-extended.ttc
+index 0
+version none empty true
+found 0
+index 1
+version none empty true
+found 0
+font synth-ttc-bad-members.ttc
+index 0
+version none empty true
+found 0
+index 3
+version none empty true
+found 0

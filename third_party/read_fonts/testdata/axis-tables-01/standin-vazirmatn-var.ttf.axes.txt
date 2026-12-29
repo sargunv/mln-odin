@@ -1,0 +1,112 @@
+fvar version 1.0 offset 16 axis_count 1 axis_size 20 instance_count 9 instance_size 8 min 0..16 bytes 16
+arrays axes 0..20 instances 20..92 min 0..92
+axes 1
+axis 0 wght min 6553600 default 26214400 max 58982400 flags 0 name 257
+  normalize 6488064,6553600,16384000,26194739,26214400,26260275,28398933,58982400,60620800,-2147483648,2147483647 -> -65536,-65536,-32768,-66,0,92,4369,65536,65536,-65536,65536
+instances 9
+instance 0 subfamily 258 flags 0 coords 6553600 ps none
+instance 1 subfamily 259 flags 0 coords 13107200 ps none
+instance 2 subfamily 260 flags 0 coords 19660800 ps none
+instance 3 subfamily 261 flags 0 coords 26214400 ps none
+instance 4 subfamily 262 flags 0 coords 32768000 ps none
+instance 5 subfamily 263 flags 0 coords 39321600 ps none
+instance 6 subfamily 264 flags 0 coords 45875200 ps none
+instance 7 subfamily 265 flags 0 coords 52428800 ps none
+instance 8 subfamily 266 flags 0 coords 58982400 ps none
+instance 9: An offset was out of bounds
+user_to_normalized plain
+  none -> 0
+  wght 6488064 -> -16384
+  wght 6553600 -> -16384
+  wght 16384000 -> -8192
+  wght 26194739 -> -16
+  wght 26214400 -> 0
+  wght 26260275 -> 23
+  wght 28398933 -> 1092
+  wght 58982400 -> 16384
+  wght 60620800 -> 16384
+  wght -2147483648 -> -16384
+  wght 2147483647 -> 16384
+  all min -> -16384
+  all max -> 16384
+  mixed -> -16384
+  max short -> 
+  max long -> 16384,0,0
+user_to_normalized avar
+  none -> 0
+  wght 6488064 -> -16384
+  wght 6553600 -> -16384
+  wght 16384000 -> -6144
+  wght 26194739 -> -12
+  wght 26214400 -> 0
+  wght 26260275 -> 42
+  wght 28398933 -> 2006
+  wght 58982400 -> 16384
+  wght 60620800 -> 16384
+  wght -2147483648 -> -16384
+  wght 2147483647 -> 16384
+  all min -> -16384
+  all max -> 16384
+  mixed -> -16384
+  max short -> 
+  max long -> 16384,0,0
+avar version 1.0 axis_count 1 maps 8..46 index_map_offset 46..46 store_offset 46..46 min 0..46 bytes 46
+map 0 count 9 [-16384:-16384,-10923:-8192,-5461:-4096,0:0,3277:6019,6554:8560,9830:11101,13107:13742,16384:16384]
+  apply -131072,-65536,-52429,-43693,-32768,-16384,-6554,0,6554,13107,21627,32768,39322,52429,62259,65536,98304,-43692,52429,-2147483648,2147483647 -> -131072,-65536,-45874,-32770,-24576,-12289,-4916,0,12038,24074,30682,39322,44406,54969,62894,65536,98304,-32768,54969,-2147483648,2147483647
+get 0 count 9
+get 1 none
+get 3 none
+get 200 none
+index_map_offset none store_offset none
+index_map none
+store none
+maxp num_glyphs 4
+HVAR version 1.0 store format 1 advance format0 count 4 lsb none rsb none min 0..20
+at  scalars 2 [0,0]
+  advance hash 1bc34a3945e12224 [0,0,0,0,0,0]
+  lsb hash 1bc34a3945e12224 [0,0,0,0,0,0]
+  rsb hash 1bc34a3945e12224 [0,0,0,0,0,0]
+at -16384 scalars 2 [65536,0]
+  advance hash edfe7e800873bc1f [0,-7405568,-3276800,458752,458752,458752]
+  lsb hash e604823a249029bf [none,none,none,none,none,none]
+  rsb hash e604823a249029bf [none,none,none,none,none,none]
+at -8192 scalars 2 [32768,0]
+  advance hash 86a390bd6198c63a [0,-3702784,-1638400,229376,229376,229376]
+  lsb hash e604823a249029bf [none,none,none,none,none,none]
+  rsb hash e604823a249029bf [none,none,none,none,none,none]
+at 0 scalars 2 [0,0]
+  advance hash 1bc34a3945e12224 [0,0,0,0,0,0]
+  lsb hash e604823a249029bf [none,none,none,none,none,none]
+  rsb hash e604823a249029bf [none,none,none,none,none,none]
+at 4915 scalars 2 [0,19660]
+  advance hash 8ed3aa3c54cbbadb [0,1159940,589800,-58980,-58980,-58980]
+  lsb hash e604823a249029bf [none,none,none,none,none,none]
+  rsb hash e604823a249029bf [none,none,none,none,none,none]
+at 16384 scalars 2 [0,65536]
+  advance hash c7501d3081b21ad3 [0,3866624,1966080,-196608,-196608,-196608]
+  lsb hash e604823a249029bf [none,none,none,none,none,none]
+  rsb hash e604823a249029bf [none,none,none,none,none,none]
+at -16384 scalars 2 [65536,0]
+  advance hash edfe7e800873bc1f [0,-7405568,-3276800,458752,458752,458752]
+  lsb hash e604823a249029bf [none,none,none,none,none,none]
+  rsb hash e604823a249029bf [none,none,none,none,none,none]
+at -6062 scalars 2 [24248,0]
+  advance hash f801d7b2444b0243 [0,-2740024,-1212400,169736,169736,169736]
+  lsb hash e604823a249029bf [none,none,none,none,none,none]
+  rsb hash e604823a249029bf [none,none,none,none,none,none]
+at 9994 scalars 2 [0,39976]
+  advance hash 8e4374d523542eb6 [0,2358584,1199280,-119928,-119928,-119928]
+  lsb hash e604823a249029bf [none,none,none,none,none,none]
+  rsb hash e604823a249029bf [none,none,none,none,none,none]
+at 16384 scalars 2 [0,65536]
+  advance hash c7501d3081b21ad3 [0,3866624,1966080,-196608,-196608,-196608]
+  lsb hash e604823a249029bf [none,none,none,none,none,none]
+  rsb hash e604823a249029bf [none,none,none,none,none,none]
+at 11469 scalars 2 [0,45876]
+  advance hash 436c83555b07cc66 [0,2706684,1376280,-137628,-137628,-137628]
+  lsb hash e604823a249029bf [none,none,none,none,none,none]
+  rsb hash e604823a249029bf [none,none,none,none,none,none]
+plain advance 3866624 lsb none rsb none
+VVAR: the VVAR table is missing
+MVAR: the MVAR table is missing
+cvar: the cvar table is missing

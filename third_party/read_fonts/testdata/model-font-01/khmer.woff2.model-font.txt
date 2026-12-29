@@ -1,0 +1,12 @@
+file len=1748 fnv=a447fed91f29f9a9
+format none
+blob index=0
+  none
+static index=0 none
+function index=0
+  no face
+blob index=1
+  none
+static index=1 none
+function index=1
+  no face

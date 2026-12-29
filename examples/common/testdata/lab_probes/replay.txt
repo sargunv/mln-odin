@@ -1,0 +1,1564 @@
+> probe	image_effects
+> style	{"version": 8, "sources": {"s": {"type": "geojson", "data": {"type": "FeatureCollection", "features": []}}}, "layers": [{"id": "base", "type": "background"}, {"id": "top", "type": "circle", "source": "s"}]}
+> meta
+image-effects | Neon & watercolor | sparkles | Tokyo neon lights and London watercolor on live map tiles. | false true
+> controls
+control 0 segmented look Look neon neon=Neon,watercolor=Watercolor
+control 1 slider spread Glow spread 11 4 20 1  px
+control 2 switch atmosphere Outlines & vignette true
+control 3 stat source Live OpenFreeMap vector tiles (OpenStreetMap)
+> style_loaded
+> activate
+load_style true 9942 363064b23e8e7466
+camera Jump 35.6905 139.7005 14.2 55 -25 none 0 None
+> number	spread	17.3
+load_style true 9936 75c56ea3b6e9f954
+> number	spread	1
+load_style true 9922 7ddaacf340338b52
+> controls
+control 1 slider spread Glow spread 1 4 20 1  px
+> number	spread	4
+load_style true 9922 7ddaacf340338b52
+> controls
+control 1 slider spread Glow spread 4 4 20 1  px
+> number	spread	20
+load_style true 9969 523dbb95bc1de349
+> controls
+control 1 slider spread Glow spread 20 4 20 1  px
+> number	spread	99
+load_style true 9969 523dbb95bc1de349
+> controls
+control 1 slider spread Glow spread 99 4 20 1  px
+> number	spread	-3
+load_style true 9922 7ddaacf340338b52
+> controls
+control 1 slider spread Glow spread -3 4 20 1  px
+> number	spread	NaN
+load_style true 9922 37a6bdfc5391cc8d
+> controls
+control 1 slider spread Glow spread NaN 4 20 1  px
+> number	spread	inf
+load_style true 9969 523dbb95bc1de349
+> controls
+control 1 slider spread Glow spread inf 4 20 1  px
+> number	spread	11
+load_style true 9942 363064b23e8e7466
+> controls
+control 1 slider spread Glow spread 11 4 20 1  px
+> bool	atmosphere	false
+load_style true 8172 b92060a362d76739
+> controls
+control 2 switch atmosphere Outlines & vignette false
+> string	look	watercolor
+load_style false 12191 fc33daab16b1a0cd
+camera Ease 51.5063 -0.1122 14.2 55 75 none 650 None
+> controls
+control 0 segmented look Look watercolor neon=Neon,watercolor=Watercolor
+control 1 slider spread Wash softness 11 4 20 1  px
+control 2 switch atmosphere Paper & glazes false
+> number	spread	6.7
+load_style false 12364 66392573351fc69b
+> number	spread	1
+load_style false 12368 5924013d122b450e
+> number	spread	99
+load_style false 12359 8485cf52263af0b3
+> number	spread	NaN
+load_style false 12202 fe1156118ea30995
+> bool	atmosphere	true
+load_style false 15555 fd4dca3ae9052ef4
+> controls
+control 1 slider spread Wash softness NaN 4 20 1  px
+control 2 switch atmosphere Paper & glazes true
+> activate
+load_style false 15555 fd4dca3ae9052ef4
+camera Jump 51.5063 -0.1122 14.2 55 75 none 0 None
+> bool	look	true
+> bool	spread	true
+> number	atmosphere	1
+> string	nothing	x
+> controls
+> string	look	sepia
+load_style true 9922 37a6bdfc5391cc8d
+camera Ease 35.6905 139.7005 14.2 55 -25 none 650 None
+> controls
+control 0 segmented look Look sepia neon=Neon,watercolor=Watercolor
+control 1 slider spread Glow spread NaN 4 20 1  px
+control 2 switch atmosphere Outlines & vignette true
+> string	look	neon
+load_style true 9922 37a6bdfc5391cc8d
+camera Ease 35.6905 139.7005 14.2 55 -25 none 650 None
+> fetched	1	{}
+false
+> deactivate
+> probe	heat_spread
+> style	{"version": 8, "sources": {"s": {"type": "geojson", "data": {"type": "FeatureCollection", "features": []}}}, "layers": [{"id": "base", "type": "background"}, {"id": "top", "type": "circle", "source": "s"}]}
+> meta
+heat-spread | Line and area heatmaps | flame | Heat along roads and over buildings, not only at points. | false true
+> controls
+control 0 places scene Data earthquakes=Earthquakes=Points · USGS,roads=San Francisco roads=Lines · OpenStreetMap,buildings=San Francisco buildings=Areas · OpenStreetMap earthquakes
+control 1 segmented mode Spread heat point point=At points,line=Along lines,polygon=Over areas
+control 2 slider radius Radius 16 1 60 1 px
+control 3 switch by-feature Radius by feature size false
+control 4 slider_display saturation Full heat at 1 1 100 1 1 overlapping
+> activate
+load_style false 2064 a5e89ebc66e038c1
+camera Jump 45 -140 1.6 0 0 none none None
+> string	scene	roads
+load_style false 2180 288f7a0178eb4a6b
+camera Jump 37.765 -122.43 12.6 0 0 none none None
+> controls
+control 0 places scene Data earthquakes=Earthquakes=Points · USGS,roads=San Francisco roads=Lines · OpenStreetMap,buildings=San Francisco buildings=Areas · OpenStreetMap roads
+control 1 segmented mode Spread heat line point=At points,line=Along lines,polygon=Over areas
+control 2 slider radius Radius 10 1 60 1 px
+control 4 slider_display saturation Full heat at 6 1 100 1 6 overlapping
+> bool	by-feature	true
+layer_property heat heatmap-radius ["*",10.0,["match",["get","class"],["motorway","trunk"],2.0,["primary","secondary"],1.5,"tertiary",1.2,"minor",1.0,0.8]]
+> number	radius	12.5
+layer_property heat heatmap-radius ["*",12.5,["match",["get","class"],["motorway","trunk"],2.0,["primary","secondary"],1.5,"tertiary",1.2,"minor",1.0,0.8]]
+> number	saturation	3
+layer_property heat heatmap-intensity 0.3333333333333333
+> string	mode	polygon
+layer_property heat heatmap-geometry-mode "polygon"
+> controls
+control 1 segmented mode Spread heat polygon point=At points,line=Along lines,polygon=Over areas
+control 2 slider radius Radius 12.5 1 60 1 px
+control 3 switch by-feature Radius by feature size true
+control 4 slider_display saturation Full heat at 3 1 100 1 3 overlapping
+> number	saturation	0.2
+layer_property heat heatmap-intensity 1.0
+> number	saturation	7.25
+layer_property heat heatmap-intensity 0.13793103448275862
+> controls
+control 4 slider_display saturation Full heat at 7.25 1 100 1 7.25 overlapping
+> activate
+load_style false 2299 4ff3d073531ddb88
+camera Jump 37.765 -122.43 12.6 0 0 none none None
+> bool	by-feature	false
+layer_property heat heatmap-radius 12.5
+> number	radius	60
+layer_property heat heatmap-radius 60.0
+> string	scene	buildings
+load_style false 1937 e5d9a3cb732d624c
+camera Jump 37.789 -122.401 15 0 0 none none None
+> controls
+control 0 places scene Data earthquakes=Earthquakes=Points · USGS,roads=San Francisco roads=Lines · OpenStreetMap,buildings=San Francisco buildings=Areas · OpenStreetMap buildings
+control 2 slider radius Radius 9 1 60 1 px
+control 3 switch by-feature Radius by feature size false
+control 4 slider_display saturation Full heat at 1 1 100 1 1 overlapping
+> bool	by-feature	true
+layer_property heat heatmap-radius ["*",9.0,["interpolate",["linear"],["coalesce",["get","render_height"],0],0,0.6,60,2.5]]
+> number	radius	12.5
+layer_property heat heatmap-radius ["*",12.5,["interpolate",["linear"],["coalesce",["get","render_height"],0],0,0.6,60,2.5]]
+> number	saturation	3
+layer_property heat heatmap-intensity 0.3333333333333333
+> string	mode	polygon
+layer_property heat heatmap-geometry-mode "polygon"
+> controls
+control 2 slider radius Radius 12.5 1 60 1 px
+control 3 switch by-feature Radius by feature size true
+control 4 slider_display saturation Full heat at 3 1 100 1 3 overlapping
+> number	saturation	0.2
+layer_property heat heatmap-intensity 1.0
+> number	saturation	7.25
+layer_property heat heatmap-intensity 0.13793103448275862
+> controls
+control 4 slider_display saturation Full heat at 7.25 1 100 1 7.25 overlapping
+> activate
+load_style false 2039 956d9b589ca5d7b7
+camera Jump 37.789 -122.401 15 0 0 none none None
+> bool	by-feature	false
+layer_property heat heatmap-radius 12.5
+> number	radius	60
+layer_property heat heatmap-radius 60.0
+> string	scene	earthquakes
+load_style false 2064 a5e89ebc66e038c1
+camera Jump 45 -140 1.6 0 0 none none None
+> controls
+control 0 places scene Data earthquakes=Earthquakes=Points · USGS,roads=San Francisco roads=Lines · OpenStreetMap,buildings=San Francisco buildings=Areas · OpenStreetMap earthquakes
+control 1 segmented mode Spread heat point point=At points,line=Along lines,polygon=Over areas
+control 2 slider radius Radius 16 1 60 1 px
+control 3 switch by-feature Radius by feature size false
+control 4 slider_display saturation Full heat at 1 1 100 1 1 overlapping
+> bool	by-feature	true
+layer_property heat heatmap-radius ["*",16.0,["interpolate",["linear"],["get","mag"],0,0.5,6,2]]
+> number	radius	12.5
+layer_property heat heatmap-radius ["*",12.5,["interpolate",["linear"],["get","mag"],0,0.5,6,2]]
+> number	saturation	3
+layer_property heat heatmap-intensity 0.3333333333333333
+> string	mode	polygon
+layer_property heat heatmap-geometry-mode "polygon"
+> controls
+control 1 segmented mode Spread heat polygon point=At points,line=Along lines,polygon=Over areas
+control 2 slider radius Radius 12.5 1 60 1 px
+control 3 switch by-feature Radius by feature size true
+control 4 slider_display saturation Full heat at 3 1 100 1 3 overlapping
+> number	saturation	0.2
+layer_property heat heatmap-intensity 1.0
+> number	saturation	7.25
+layer_property heat heatmap-intensity 0.13793103448275862
+> controls
+control 4 slider_display saturation Full heat at 7.25 1 100 1 7.25 overlapping
+> activate
+load_style false 2139 a2210a5db068180c
+camera Jump 45 -140 1.6 0 0 none none None
+> bool	by-feature	false
+layer_property heat heatmap-radius 12.5
+> number	radius	60
+layer_property heat heatmap-radius 60.0
+> string	scene	unknown
+load_style false 2064 a5e89ebc66e038c1
+camera Jump 45 -140 1.6 0 0 none none None
+> controls
+control 1 segmented mode Spread heat point point=At points,line=Along lines,polygon=Over areas
+control 2 slider radius Radius 16 1 60 1 px
+control 3 switch by-feature Radius by feature size false
+control 4 slider_display saturation Full heat at 1 1 100 1 1 overlapping
+> bool	by-feature	true
+layer_property heat heatmap-radius ["*",16.0,["interpolate",["linear"],["get","mag"],0,0.5,6,2]]
+> number	radius	12.5
+layer_property heat heatmap-radius ["*",12.5,["interpolate",["linear"],["get","mag"],0,0.5,6,2]]
+> number	saturation	3
+layer_property heat heatmap-intensity 0.3333333333333333
+> string	mode	polygon
+layer_property heat heatmap-geometry-mode "polygon"
+> controls
+control 1 segmented mode Spread heat polygon point=At points,line=Along lines,polygon=Over areas
+control 2 slider radius Radius 12.5 1 60 1 px
+control 3 switch by-feature Radius by feature size true
+control 4 slider_display saturation Full heat at 3 1 100 1 3 overlapping
+> number	saturation	0.2
+layer_property heat heatmap-intensity 1.0
+> number	saturation	7.25
+layer_property heat heatmap-intensity 0.13793103448275862
+> controls
+control 4 slider_display saturation Full heat at 7.25 1 100 1 7.25 overlapping
+> activate
+load_style false 2139 a2210a5db068180c
+camera Jump 45 -140 1.6 0 0 none none None
+> bool	by-feature	false
+layer_property heat heatmap-radius 12.5
+> number	radius	60
+layer_property heat heatmap-radius 60.0
+> string	scene	roads
+load_style false 2180 288f7a0178eb4a6b
+camera Jump 37.765 -122.43 12.6 0 0 none none None
+> controls
+control 0 places scene Data earthquakes=Earthquakes=Points · USGS,roads=San Francisco roads=Lines · OpenStreetMap,buildings=San Francisco buildings=Areas · OpenStreetMap roads
+control 1 segmented mode Spread heat line point=At points,line=Along lines,polygon=Over areas
+control 2 slider radius Radius 10 1 60 1 px
+control 3 switch by-feature Radius by feature size false
+control 4 slider_display saturation Full heat at 6 1 100 1 6 overlapping
+> bool	by-feature	true
+layer_property heat heatmap-radius ["*",10.0,["match",["get","class"],["motorway","trunk"],2.0,["primary","secondary"],1.5,"tertiary",1.2,"minor",1.0,0.8]]
+> number	radius	12.5
+layer_property heat heatmap-radius ["*",12.5,["match",["get","class"],["motorway","trunk"],2.0,["primary","secondary"],1.5,"tertiary",1.2,"minor",1.0,0.8]]
+> number	saturation	3
+layer_property heat heatmap-intensity 0.3333333333333333
+> string	mode	polygon
+layer_property heat heatmap-geometry-mode "polygon"
+> controls
+control 1 segmented mode Spread heat polygon point=At points,line=Along lines,polygon=Over areas
+control 2 slider radius Radius 12.5 1 60 1 px
+control 3 switch by-feature Radius by feature size true
+control 4 slider_display saturation Full heat at 3 1 100 1 3 overlapping
+> number	saturation	0.2
+layer_property heat heatmap-intensity 1.0
+> number	saturation	7.25
+layer_property heat heatmap-intensity 0.13793103448275862
+> controls
+control 4 slider_display saturation Full heat at 7.25 1 100 1 7.25 overlapping
+> activate
+load_style false 2299 4ff3d073531ddb88
+camera Jump 37.765 -122.43 12.6 0 0 none none None
+> bool	by-feature	false
+layer_property heat heatmap-radius 12.5
+> number	radius	60
+layer_property heat heatmap-radius 60.0
+> string	scene	
+load_style false 2064 a5e89ebc66e038c1
+camera Jump 45 -140 1.6 0 0 none none None
+> controls
+control 0 places scene Data earthquakes=Earthquakes=Points · USGS,roads=San Francisco roads=Lines · OpenStreetMap,buildings=San Francisco buildings=Areas · OpenStreetMap earthquakes
+control 1 segmented mode Spread heat point point=At points,line=Along lines,polygon=Over areas
+control 2 slider radius Radius 16 1 60 1 px
+control 3 switch by-feature Radius by feature size false
+control 4 slider_display saturation Full heat at 1 1 100 1 1 overlapping
+> bool	by-feature	true
+layer_property heat heatmap-radius ["*",16.0,["interpolate",["linear"],["get","mag"],0,0.5,6,2]]
+> number	radius	12.5
+layer_property heat heatmap-radius ["*",12.5,["interpolate",["linear"],["get","mag"],0,0.5,6,2]]
+> number	saturation	3
+layer_property heat heatmap-intensity 0.3333333333333333
+> string	mode	polygon
+layer_property heat heatmap-geometry-mode "polygon"
+> controls
+control 1 segmented mode Spread heat polygon point=At points,line=Along lines,polygon=Over areas
+control 2 slider radius Radius 12.5 1 60 1 px
+control 3 switch by-feature Radius by feature size true
+control 4 slider_display saturation Full heat at 3 1 100 1 3 overlapping
+> number	saturation	0.2
+layer_property heat heatmap-intensity 1.0
+> number	saturation	7.25
+layer_property heat heatmap-intensity 0.13793103448275862
+> controls
+control 4 slider_display saturation Full heat at 7.25 1 100 1 7.25 overlapping
+> activate
+load_style false 2139 a2210a5db068180c
+camera Jump 45 -140 1.6 0 0 none none None
+> bool	by-feature	false
+layer_property heat heatmap-radius 12.5
+> number	radius	60
+layer_property heat heatmap-radius 60.0
+> number	saturation	NaN
+layer_property heat heatmap-intensity 1.0
+> controls
+control 2 slider radius Radius 60 1 60 1 px
+control 3 switch by-feature Radius by feature size false
+control 4 slider_display saturation Full heat at 1 1 100 1 1 overlapping
+> number	saturation	inf
+layer_property heat heatmap-intensity 0.0
+> number	radius	NaN
+layer_property heat heatmap-radius null
+> string	mode	none
+layer_property heat heatmap-geometry-mode "none"
+> bool	scene	true
+> bool	mode	true
+> bool	radius	true
+> number	by-feature	1
+> bool	saturation	true
+> string	nothing	x
+> controls
+control 1 segmented mode Spread heat none point=At points,line=Along lines,polygon=Over areas
+control 2 slider radius Radius NaN 1 60 1 px
+control 4 slider_display saturation Full heat at inf 1 100 1 inf overlapping
+> style_loaded
+> deactivate
+> probe	landmarks
+> style	{"version": 8, "sources": {"s": {"type": "geojson", "data": {"type": "FeatureCollection", "features": []}}}, "layers": [{"id": "base", "type": "background"}, {"id": "building", "type": "fill", "source": "s"}, {"id": "building-3d", "type": "fill-extrusion", "source": "s"}, {"id": "boundary_3", "type": "line", "source": "s"}, {"id": "waterway_line_label", "type": "circle", "source": "s"}, {"id": "poi_r20", "type": "circle", "source": "s"}, {"id": "top", "type": "circle", "source": "s"}]}
+> meta
+landmarks | 3D Landmarks | landmark | Open Landmarks overlaid on Liberty with building cutouts. | true false
+> controls
+control 0 places places Jump to landmark eiffel=Eiffel Tower=Paris · 330 m,notre-dame=Notre-Dame de Paris=Paris · 96 m,arc-de-triomphe=Arc de Triomphe=Paris · 50 m,westminster=Westminster & Big Ben=London · Preview,london-eye=London Eye=London · Preview,golden-gate=Golden Gate Bridge=San Francisco · Preview,transamerica=Transamerica Pyramid=San Francisco · Preview eiffel
+control 1 slider_display shadow_intensity Shadows 0.75 0 1 0.05 75%
+control 2 slider sun_azimuth Sun angle 225 0 360 5 °
+control 3 slider sun_polar Sun tilt 52 10 80 5 °
+control 4 switch carve-out Carve out base buildings true
+control 5 segmented channel Catalogue latest preview=Preview,latest=Approved
+control 6 segmented detail Model detail auto auto=Auto,low=Low,detail=Detail
+control 7 stat status Loading Open Landmarks…
+> activate
+load_catalog liberty
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,225.0,52.0],"shadow-intensity":0.75}
+fetch 1 https://open-landmarks.benmaps.fr/api/v1/latest.json
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+camera Ease 48.8588 2.2945 15.4 56 28 0 750 None
+> controls
+control 7 stat status Fetching Open Landmarks catalogue…
+> style_loaded
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,225.0,52.0],"shadow-intensity":0.75}
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+> fetched	99	
+false
+> fetched	1	{"release":"r1","catalogue":"/api/c.json","x":[1e999]}
+fetch 2 https://open-landmarks.benmaps.fr/api/c.json
+true
+> controls
+> fetched	1	{}
+false
+> fetched	2	{"assets":"api/a.json","attribution":"Someone"}
+fetch 3 https://open-landmarks.benmaps.fr/api/a.json
+true
+> fetched	3	{"release": 1, "assets": [{"id": "eiffel", "name": "A \"q\" é", "anchor": [2.3, 48.85], "lods": {"low": {"url": "/l.glb"}, "detail": {"url": "https://x/d.glb"}}, "minZoom": 15, "detailZoom": 17, "approved": true, "boundsBlenderM": [[-62, -62, 0], [62, 62, 330.49]], "replacementFootprint": {"type": "Polygon", "coordinates": [[[2.2906914, 48.858], [2.2902679, 48.858464], [2.2895071, 48.8588538], [2.2895348, 48.858], [2.2895589, 48.8572359], [2.2903646, 48.8573686], [2.2906914, 48.858]]]}}, {"id": "ggb", "name": "A \"q\" é", "anchor": [-122.47856, 37.81976], "lods": {"low": {"url": "/l.glb"}, "detail": {"url": "https://x/d.glb"}}, "minZoom": 13.25, "attribution": "Own", "boundsBlenderM": [[0, 0, 10], [0, 0, 1]], "bridgeReplacement": {"buildingFootprint": {"type": "MultiPolygon", "coordinates": [[[[-122.4697739, 37.82], [-122.4698676, 37.8204074], [-122.4701755, 37.8201275], [-122.4703197, 37.8197677], [-122.4699285, 37.8197799], [-122.4697739, 37.82]]], [[[-122.479768, 37.8098054], [-122.4799361, 37.8096378], [-122.4802506, 37.809566], [-122.4803626, 37.809868], [-122.4802259, 37.8100822], [-122.4801023, 37.8101772], [-122.4799205, 37.8104507], [-122.4797604, 37.8102011], [-122.4798073, 37.81], [-122.479768, 37.8098054]], [[-122.4798721, 37.81], [-122.4799863, 37.810042], [-122.4800949, 37.8100689], [-122.4800534, 37.8099612], [-122.4799836, 37.8099496], [-122.4798721, 37.81]]]]}}, "replacementFootprint": {"type": "Polygon", "coordinates": [[[0.506013, 0.0], [0.0, 0.6776336], [-1.1345137, 0.0], [-0.0, -0.5626537], [0.506013, 0.0]]]}}, {"id": "lon", "name": "A \"q\" é", "anchor": [-0.12, 51.5], "lods": {"low": {"url": "/l.glb"}, "detail": {"url": "https://x/d.glb"}}, "attribution": null, "bridgeReplacement": {"buildingFootprint": null}, "replacementFootprint": {"coordinates": [[[-0.1190766, 51.5], [-0.1193921, 51.5007623], [-0.1201636, 51.5007167], [-0.1208045, 51.5003874], [-0.1204113, 51.4998019], [-0.1201009, 51.4995577], [-0.119635, 51.4995423]]], "z": 1, "type": "Polygon"}}, {"id": "else", "name": "A \"q\" é", "anchor": [10, 10], "lods": {"low": {"url": "/l.glb"}, "detail": {"url": "https://x/d.glb"}}, "bridgeReplacement": {}, "replacementFootprint": null}]}
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+add_source lab-landmarks-source {"type":"geojson","attribution":"Someone","data":{"type":"FeatureCollection","features":[{"type":"Feature","id":1,"geometry":{"type":"Point","coordinates":[2.3,48.85]},"properties":{"id":"eiffel","name":"A \"q\" é","city":"Paris","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":330,"approved":true,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":2,"geometry":{"type":"Point","coordinates":[-122.47856,37.81976]},"properties":{"id":"ggb","name":"A \"q\" é","city":"San Francisco","tier":"major","min_zoom":13.25,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Own"}},{"type":"Feature","id":3,"geometry":{"type":"Point","coordinates":[-0.12,51.5]},"properties":{"id":"lon","name":"A \"q\" é","city":"London","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":4,"geometry":{"type":"Point","coordinates":[10.0,10.0]},"properties":{"id":"else","name":"A \"q\" é","city":"Landmark","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}}]}}
+add_source lab-landmarks-clip-source {"type":"geojson","tolerance":0,"data":{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[2.29071385103891,48.85800157592068],[2.29028349377222,48.85847308895904],[2.2894887231166536,48.858877884904565],[2.2895143240635116,48.85799971644425],[2.2895389568301163,48.857218724869035],[2.2903803921720662,48.85735731053352],[2.29071385103891,48.85800157592068]]]},"properties":{"id":"eiffel","tier":"standard"}},{"type":"Feature","geometry":{"type":"MultiPolygon","coordinates":[[[[-122.4697560275125,37.81999767200386],[-122.4698585713533,37.820433388456394],[-122.47019069505382,37.8201342299238],[-122.47034329168623,37.819753479103156],[-122.46991823963971,37.81976673481626],[-122.4697560275125,37.81999767200386]]],[[[-122.47974997626606,37.80980167383775],[-122.47992612205678,37.809626051978576],[-122.4802621895741,37.809549328138374],[-122.48038086069539,37.809869316340446],[-122.48023984215475,37.81009028321245],[-122.48011613817357,37.81018536313327],[-122.47992025215387,37.81047764862387],[-122.47974258335493,37.81020313266484],[-122.47978999565478,37.809999836001744],[-122.47974997626606,37.80980167383775]],[[-122.47990618092604,37.809998868398644],[-122.47999247692974,37.81002940860965],[-122.48007088019439,37.81004976501182],[-122.48004002071886,37.80997274606665],[-122.47998643830996,37.80996384125371],[-122.47990618092604,37.809998868398644]]]]},"properties":{"id":"ggb","tier":"major"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[-0.11905302453087865,51.499997045060304],[-0.11937574945877855,51.5007768016769],[-0.12017225705327476,51.500729723587064],[-0.1208306656979062,51.50039142749302],[-0.12043012214150894,51.499794992466896],[-0.12011180893821856,51.49954456693776],[-0.11962469736615791,51.49952846580402],[-0.11905302453087865,51.499997045060304]]]},"properties":{"id":"lon","tier":"standard"}}]}}
+add_layer {"id":"lab-landmarks-low-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"maxzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":14.0,"maxzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip-major","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"filter":["==",["get","tier"],"major"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+add_layer {"id":"lab-landmarks-clip-standard","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":14.0,"filter":["==",["get","tier"],"standard"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+true
+> controls
+control 7 stat status 4 approved models · cutouts on · Someone
+> fetched	3	{"release": 1, "assets": [{"id": "eiffel", "name": "A \"q\" é", "anchor": [2.3, 48.85], "lods": {"low": {"url": "/l.glb"}, "detail": {"url": "https://x/d.glb"}}, "minZoom": 15, "detailZoom": 17, "approved": true, "boundsBlenderM": [[-62, -62, 0], [62, 62, 330.49]], "replacementFootprint": {"type": "Polygon", "coordinates": [[[2.2906914, 48.858], [2.2902679, 48.858464], [2.2895071, 48.8588538], [2.2895348, 48.858], [2.2895589, 48.8572359], [2.2903646, 48.8573686], [2.2906914, 48.858]]]}}, {"id": "ggb", "name": "A \"q\" é", "anchor": [-122.47856, 37.81976], "lods": {"low": {"url": "/l.glb"}, "detail": {"url": "https://x/d.glb"}}, "minZoom": 13.25, "attribution": "Own", "boundsBlenderM": [[0, 0, 10], [0, 0, 1]], "bridgeReplacement": {"buildingFootprint": {"type": "MultiPolygon", "coordinates": [[[[-122.4697739, 37.82], [-122.4698676, 37.8204074], [-122.4701755, 37.8201275], [-122.4703197, 37.8197677], [-122.4699285, 37.8197799], [-122.4697739, 37.82]]], [[[-122.479768, 37.8098054], [-122.4799361, 37.8096378], [-122.4802506, 37.809566], [-122.4803626, 37.809868], [-122.4802259, 37.8100822], [-122.4801023, 37.8101772], [-122.4799205, 37.8104507], [-122.4797604, 37.8102011], [-122.4798073, 37.81], [-122.479768, 37.8098054]], [[-122.4798721, 37.81], [-122.4799863, 37.810042], [-122.4800949, 37.8100689], [-122.4800534, 37.8099612], [-122.4799836, 37.8099496], [-122.4798721, 37.81]]]]}}, "replacementFootprint": {"type": "Polygon", "coordinates": [[[0.506013, 0.0], [0.0, 0.6776336], [-1.1345137, 0.0], [-0.0, -0.5626537], [0.506013, 0.0]]]}}, {"id": "lon", "name": "A \"q\" é", "anchor": [-0.12, 51.5], "lods": {"low": {"url": "/l.glb"}, "detail": {"url": "https://x/d.glb"}}, "attribution": null, "bridgeReplacement": {"buildingFootprint": null}, "replacementFootprint": {"coordinates": [[[-0.1190766, 51.5], [-0.1193921, 51.5007623], [-0.1201636, 51.5007167], [-0.1208045, 51.5003874], [-0.1204113, 51.4998019], [-0.1201009, 51.4995577], [-0.119635, 51.4995423]]], "z": 1, "type": "Polygon"}}, {"id": "else", "name": "A \"q\" é", "anchor": [10, 10], "lods": {"low": {"url": "/l.glb"}, "detail": {"url": "https://x/d.glb"}}, "bridgeReplacement": {}, "replacementFootprint": null}]}
+false
+> string	detail	low
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+> controls
+control 6 segmented detail Model detail low auto=Auto,low=Low,detail=Detail
+> string	detail	low
+> controls
+> string	detail	none
+> controls
+> string	detail	detail
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+> controls
+control 6 segmented detail Model detail detail auto=Auto,low=Low,detail=Detail
+> string	detail	auto
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+add_layer {"id":"lab-landmarks-low-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"maxzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":14.0,"maxzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip-major","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"filter":["==",["get","tier"],"major"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+add_layer {"id":"lab-landmarks-clip-standard","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":14.0,"filter":["==",["get","tier"],"standard"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+> controls
+control 6 segmented detail Model detail auto auto=Auto,low=Low,detail=Detail
+> number	shadow_intensity	0.004
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,225.0,52.0],"shadow-intensity":0.004}
+> controls
+control 1 slider_display shadow_intensity Shadows 0.004 0 1 0.05 Off
+> number	shadow_intensity	0.005
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,225.0,52.0],"shadow-intensity":0.005}
+> controls
+control 1 slider_display shadow_intensity Shadows 0.005 0 1 0.05 Off
+> number	shadow_intensity	0.0051
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,225.0,52.0],"shadow-intensity":0.0051}
+> controls
+control 1 slider_display shadow_intensity Shadows 0.0051 0 1 0.05 1%
+> number	shadow_intensity	0.125
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,225.0,52.0],"shadow-intensity":0.125}
+> controls
+control 1 slider_display shadow_intensity Shadows 0.125 0 1 0.05 13%
+> number	shadow_intensity	0.135
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,225.0,52.0],"shadow-intensity":0.135}
+> controls
+control 1 slider_display shadow_intensity Shadows 0.135 0 1 0.05 14%
+> number	shadow_intensity	7
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,225.0,52.0],"shadow-intensity":1.0}
+> controls
+control 1 slider_display shadow_intensity Shadows 1 0 1 0.05 100%
+> number	shadow_intensity	-1
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,225.0,52.0],"shadow-intensity":0.0}
+> controls
+control 1 slider_display shadow_intensity Shadows 0 0 1 0.05 Off
+> number	shadow_intensity	NaN
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,225.0,52.0],"shadow-intensity":null}
+> controls
+control 1 slider_display shadow_intensity Shadows NaN 0 1 0.05 0%
+> number	shadow_intensity	0.75
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,225.0,52.0],"shadow-intensity":0.75}
+> controls
+control 1 slider_display shadow_intensity Shadows 0.75 0 1 0.05 75%
+> number	sun_azimuth	-30.5
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,329.5,52.0],"shadow-intensity":0.75}
+> controls
+control 2 slider sun_azimuth Sun angle 329.5 0 360 5 °
+> number	sun_azimuth	360
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,0.0,52.0],"shadow-intensity":0.75}
+> controls
+control 2 slider sun_azimuth Sun angle 0 0 360 5 °
+> number	sun_azimuth	725
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,5.0,52.0],"shadow-intensity":0.75}
+> controls
+control 2 slider sun_azimuth Sun angle 5 0 360 5 °
+> number	sun_azimuth	-1e-20
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,360.0,52.0],"shadow-intensity":0.75}
+> controls
+control 2 slider sun_azimuth Sun angle 360 0 360 5 °
+> number	sun_azimuth	inf
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,null,52.0],"shadow-intensity":0.75}
+> controls
+control 2 slider sun_azimuth Sun angle NaN 0 360 5 °
+> number	sun_azimuth	90
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,90.0,52.0],"shadow-intensity":0.75}
+> controls
+control 2 slider sun_azimuth Sun angle 90 0 360 5 °
+> number	sun_polar	3
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,90.0,10.0],"shadow-intensity":0.75}
+> controls
+control 3 slider sun_polar Sun tilt 10 10 80 5 °
+> number	sun_polar	99
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,90.0,80.0],"shadow-intensity":0.75}
+> controls
+control 3 slider sun_polar Sun tilt 80 10 80 5 °
+> number	sun_polar	NaN
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,90.0,null],"shadow-intensity":0.75}
+> controls
+control 3 slider sun_polar Sun tilt NaN 10 80 5 °
+> number	sun_polar	45.5
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,90.0,45.5],"shadow-intensity":0.75}
+> controls
+control 3 slider sun_polar Sun tilt 45.5 10 80 5 °
+> bool	carve-out	false
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+> controls
+control 4 switch carve-out Carve out base buildings false
+control 7 stat status 4 approved models · cutouts off · Someone
+> string	detail	low
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+> bool	carve-out	true
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+> string	detail	auto
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+add_layer {"id":"lab-landmarks-low-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"maxzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":14.0,"maxzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip-major","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"filter":["==",["get","tier"],"major"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+add_layer {"id":"lab-landmarks-clip-standard","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":14.0,"filter":["==",["get","tier"],"standard"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+> style	{"version": 8, "sources": {"s": {"type": "geojson", "data": {"type": "FeatureCollection", "features": []}}}, "layers": [{"id": "base", "type": "background"}, {"id": "poi_r20", "type": "circle", "source": "s"}, {"id": "top", "type": "circle", "source": "s"}]}
+> style_loaded
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,90.0,45.5],"shadow-intensity":0.75}
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+add_source lab-landmarks-source {"type":"geojson","attribution":"Someone","data":{"type":"FeatureCollection","features":[{"type":"Feature","id":1,"geometry":{"type":"Point","coordinates":[2.3,48.85]},"properties":{"id":"eiffel","name":"A \"q\" é","city":"Paris","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":330,"approved":true,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":2,"geometry":{"type":"Point","coordinates":[-122.47856,37.81976]},"properties":{"id":"ggb","name":"A \"q\" é","city":"San Francisco","tier":"major","min_zoom":13.25,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Own"}},{"type":"Feature","id":3,"geometry":{"type":"Point","coordinates":[-0.12,51.5]},"properties":{"id":"lon","name":"A \"q\" é","city":"London","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":4,"geometry":{"type":"Point","coordinates":[10.0,10.0]},"properties":{"id":"else","name":"A \"q\" é","city":"Landmark","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}}]}}
+add_source lab-landmarks-clip-source {"type":"geojson","tolerance":0,"data":{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[2.29071385103891,48.85800157592068],[2.29028349377222,48.85847308895904],[2.2894887231166536,48.858877884904565],[2.2895143240635116,48.85799971644425],[2.2895389568301163,48.857218724869035],[2.2903803921720662,48.85735731053352],[2.29071385103891,48.85800157592068]]]},"properties":{"id":"eiffel","tier":"standard"}},{"type":"Feature","geometry":{"type":"MultiPolygon","coordinates":[[[[-122.4697560275125,37.81999767200386],[-122.4698585713533,37.820433388456394],[-122.47019069505382,37.8201342299238],[-122.47034329168623,37.819753479103156],[-122.46991823963971,37.81976673481626],[-122.4697560275125,37.81999767200386]]],[[[-122.47974997626606,37.80980167383775],[-122.47992612205678,37.809626051978576],[-122.4802621895741,37.809549328138374],[-122.48038086069539,37.809869316340446],[-122.48023984215475,37.81009028321245],[-122.48011613817357,37.81018536313327],[-122.47992025215387,37.81047764862387],[-122.47974258335493,37.81020313266484],[-122.47978999565478,37.809999836001744],[-122.47974997626606,37.80980167383775]],[[-122.47990618092604,37.809998868398644],[-122.47999247692974,37.81002940860965],[-122.48007088019439,37.81004976501182],[-122.48004002071886,37.80997274606665],[-122.47998643830996,37.80996384125371],[-122.47990618092604,37.809998868398644]]]]},"properties":{"id":"ggb","tier":"major"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[-0.11905302453087865,51.499997045060304],[-0.11937574945877855,51.5007768016769],[-0.12017225705327476,51.500729723587064],[-0.1208306656979062,51.50039142749302],[-0.12043012214150894,51.499794992466896],[-0.12011180893821856,51.49954456693776],[-0.11962469736615791,51.49952846580402],[-0.11905302453087865,51.499997045060304]]]},"properties":{"id":"lon","tier":"standard"}}]}}
+add_layer {"id":"lab-landmarks-low-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"maxzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} poi_r20
+add_layer {"id":"lab-landmarks-detail-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} poi_r20
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":14.0,"maxzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} poi_r20
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} poi_r20
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+> string	detail	detail
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} poi_r20
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+> bool	carve-out	true
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+> string	detail	auto
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+add_layer {"id":"lab-landmarks-low-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"maxzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} poi_r20
+add_layer {"id":"lab-landmarks-detail-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} poi_r20
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":14.0,"maxzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} poi_r20
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} poi_r20
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+> style	{"version": 8, "sources": {"s": {"type": "geojson", "data": {"type": "FeatureCollection", "features": []}}}, "layers": [{"id": "base", "type": "background"}, {"id": "building-3d", "type": "fill-extrusion", "source": "s"}, {"id": "waterway_line_label", "type": "circle", "source": "s"}, {"id": "top", "type": "circle", "source": "s"}]}
+> style_loaded
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,90.0,45.5],"shadow-intensity":0.75}
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+add_source lab-landmarks-source {"type":"geojson","attribution":"Someone","data":{"type":"FeatureCollection","features":[{"type":"Feature","id":1,"geometry":{"type":"Point","coordinates":[2.3,48.85]},"properties":{"id":"eiffel","name":"A \"q\" é","city":"Paris","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":330,"approved":true,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":2,"geometry":{"type":"Point","coordinates":[-122.47856,37.81976]},"properties":{"id":"ggb","name":"A \"q\" é","city":"San Francisco","tier":"major","min_zoom":13.25,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Own"}},{"type":"Feature","id":3,"geometry":{"type":"Point","coordinates":[-0.12,51.5]},"properties":{"id":"lon","name":"A \"q\" é","city":"London","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":4,"geometry":{"type":"Point","coordinates":[10.0,10.0]},"properties":{"id":"else","name":"A \"q\" é","city":"Landmark","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}}]}}
+add_source lab-landmarks-clip-source {"type":"geojson","tolerance":0,"data":{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[2.29071385103891,48.85800157592068],[2.29028349377222,48.85847308895904],[2.2894887231166536,48.858877884904565],[2.2895143240635116,48.85799971644425],[2.2895389568301163,48.857218724869035],[2.2903803921720662,48.85735731053352],[2.29071385103891,48.85800157592068]]]},"properties":{"id":"eiffel","tier":"standard"}},{"type":"Feature","geometry":{"type":"MultiPolygon","coordinates":[[[[-122.4697560275125,37.81999767200386],[-122.4698585713533,37.820433388456394],[-122.47019069505382,37.8201342299238],[-122.47034329168623,37.819753479103156],[-122.46991823963971,37.81976673481626],[-122.4697560275125,37.81999767200386]]],[[[-122.47974997626606,37.80980167383775],[-122.47992612205678,37.809626051978576],[-122.4802621895741,37.809549328138374],[-122.48038086069539,37.809869316340446],[-122.48023984215475,37.81009028321245],[-122.48011613817357,37.81018536313327],[-122.47992025215387,37.81047764862387],[-122.47974258335493,37.81020313266484],[-122.47978999565478,37.809999836001744],[-122.47974997626606,37.80980167383775]],[[-122.47990618092604,37.809998868398644],[-122.47999247692974,37.81002940860965],[-122.48007088019439,37.81004976501182],[-122.48004002071886,37.80997274606665],[-122.47998643830996,37.80996384125371],[-122.47990618092604,37.809998868398644]]]]},"properties":{"id":"ggb","tier":"major"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[-0.11905302453087865,51.499997045060304],[-0.11937574945877855,51.5007768016769],[-0.12017225705327476,51.500729723587064],[-0.1208306656979062,51.50039142749302],[-0.12043012214150894,51.499794992466896],[-0.12011180893821856,51.49954456693776],[-0.11962469736615791,51.49952846580402],[-0.11905302453087865,51.499997045060304]]]},"properties":{"id":"lon","tier":"standard"}}]}}
+add_layer {"id":"lab-landmarks-low-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"maxzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} waterway_line_label
+add_layer {"id":"lab-landmarks-detail-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} waterway_line_label
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":14.0,"maxzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} waterway_line_label
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} waterway_line_label
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip-major","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"filter":["==",["get","tier"],"major"],"org.maplibre.mlnrs.plugin:clip-layers":["building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+add_layer {"id":"lab-landmarks-clip-standard","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":14.0,"filter":["==",["get","tier"],"standard"],"org.maplibre.mlnrs.plugin:clip-layers":["building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+> string	detail	detail
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} waterway_line_label
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"org.maplibre.mlnrs.plugin:clip-layers":["building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+> bool	carve-out	true
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"org.maplibre.mlnrs.plugin:clip-layers":["building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+> string	detail	auto
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+add_layer {"id":"lab-landmarks-low-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"maxzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} waterway_line_label
+add_layer {"id":"lab-landmarks-detail-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} waterway_line_label
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":14.0,"maxzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} waterway_line_label
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} waterway_line_label
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip-major","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"filter":["==",["get","tier"],"major"],"org.maplibre.mlnrs.plugin:clip-layers":["building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+add_layer {"id":"lab-landmarks-clip-standard","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":14.0,"filter":["==",["get","tier"],"standard"],"org.maplibre.mlnrs.plugin:clip-layers":["building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+> style	{"version": 8, "sources": {"s": {"type": "geojson", "data": {"type": "FeatureCollection", "features": []}}}, "layers": [{"id": "base", "type": "background"}, {"id": "building", "type": "fill", "source": "s"}, {"id": "poi_r20", "type": "circle", "source": "s"}, {"id": "boundary_3", "type": "line", "source": "s"}, {"id": "top", "type": "circle", "source": "s"}]}
+> style_loaded
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,90.0,45.5],"shadow-intensity":0.75}
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+add_source lab-landmarks-source {"type":"geojson","attribution":"Someone","data":{"type":"FeatureCollection","features":[{"type":"Feature","id":1,"geometry":{"type":"Point","coordinates":[2.3,48.85]},"properties":{"id":"eiffel","name":"A \"q\" é","city":"Paris","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":330,"approved":true,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":2,"geometry":{"type":"Point","coordinates":[-122.47856,37.81976]},"properties":{"id":"ggb","name":"A \"q\" é","city":"San Francisco","tier":"major","min_zoom":13.25,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Own"}},{"type":"Feature","id":3,"geometry":{"type":"Point","coordinates":[-0.12,51.5]},"properties":{"id":"lon","name":"A \"q\" é","city":"London","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":4,"geometry":{"type":"Point","coordinates":[10.0,10.0]},"properties":{"id":"else","name":"A \"q\" é","city":"Landmark","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}}]}}
+add_source lab-landmarks-clip-source {"type":"geojson","tolerance":0,"data":{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[2.29071385103891,48.85800157592068],[2.29028349377222,48.85847308895904],[2.2894887231166536,48.858877884904565],[2.2895143240635116,48.85799971644425],[2.2895389568301163,48.857218724869035],[2.2903803921720662,48.85735731053352],[2.29071385103891,48.85800157592068]]]},"properties":{"id":"eiffel","tier":"standard"}},{"type":"Feature","geometry":{"type":"MultiPolygon","coordinates":[[[[-122.4697560275125,37.81999767200386],[-122.4698585713533,37.820433388456394],[-122.47019069505382,37.8201342299238],[-122.47034329168623,37.819753479103156],[-122.46991823963971,37.81976673481626],[-122.4697560275125,37.81999767200386]]],[[[-122.47974997626606,37.80980167383775],[-122.47992612205678,37.809626051978576],[-122.4802621895741,37.809549328138374],[-122.48038086069539,37.809869316340446],[-122.48023984215475,37.81009028321245],[-122.48011613817357,37.81018536313327],[-122.47992025215387,37.81047764862387],[-122.47974258335493,37.81020313266484],[-122.47978999565478,37.809999836001744],[-122.47974997626606,37.80980167383775]],[[-122.47990618092604,37.809998868398644],[-122.47999247692974,37.81002940860965],[-122.48007088019439,37.81004976501182],[-122.48004002071886,37.80997274606665],[-122.47998643830996,37.80996384125371],[-122.47990618092604,37.809998868398644]]]]},"properties":{"id":"ggb","tier":"major"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[-0.11905302453087865,51.499997045060304],[-0.11937574945877855,51.5007768016769],[-0.12017225705327476,51.500729723587064],[-0.1208306656979062,51.50039142749302],[-0.12043012214150894,51.499794992466896],[-0.12011180893821856,51.49954456693776],[-0.11962469736615791,51.49952846580402],[-0.11905302453087865,51.499997045060304]]]},"properties":{"id":"lon","tier":"standard"}}]}}
+add_layer {"id":"lab-landmarks-low-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"maxzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":14.0,"maxzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip-major","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"filter":["==",["get","tier"],"major"],"org.maplibre.mlnrs.plugin:clip-layers":["building"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+add_layer {"id":"lab-landmarks-clip-standard","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":14.0,"filter":["==",["get","tier"],"standard"],"org.maplibre.mlnrs.plugin:clip-layers":["building"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+> string	detail	detail
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"org.maplibre.mlnrs.plugin:clip-layers":["building"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+> bool	carve-out	true
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"org.maplibre.mlnrs.plugin:clip-layers":["building"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+> string	detail	auto
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+add_layer {"id":"lab-landmarks-low-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"maxzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":14.0,"maxzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip-major","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"filter":["==",["get","tier"],"major"],"org.maplibre.mlnrs.plugin:clip-layers":["building"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+add_layer {"id":"lab-landmarks-clip-standard","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":14.0,"filter":["==",["get","tier"],"standard"],"org.maplibre.mlnrs.plugin:clip-layers":["building"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+> style	{"version": 8, "sources": {"s": {"type": "geojson", "data": {"type": "FeatureCollection", "features": []}}}, "layers": [{"id": "base", "type": "background"}, {"id": "top", "type": "circle", "source": "s"}]}
+> style_loaded
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,90.0,45.5],"shadow-intensity":0.75}
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+add_source lab-landmarks-source {"type":"geojson","attribution":"Someone","data":{"type":"FeatureCollection","features":[{"type":"Feature","id":1,"geometry":{"type":"Point","coordinates":[2.3,48.85]},"properties":{"id":"eiffel","name":"A \"q\" é","city":"Paris","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":330,"approved":true,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":2,"geometry":{"type":"Point","coordinates":[-122.47856,37.81976]},"properties":{"id":"ggb","name":"A \"q\" é","city":"San Francisco","tier":"major","min_zoom":13.25,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Own"}},{"type":"Feature","id":3,"geometry":{"type":"Point","coordinates":[-0.12,51.5]},"properties":{"id":"lon","name":"A \"q\" é","city":"London","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":4,"geometry":{"type":"Point","coordinates":[10.0,10.0]},"properties":{"id":"else","name":"A \"q\" é","city":"Landmark","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}}]}}
+add_source lab-landmarks-clip-source {"type":"geojson","tolerance":0,"data":{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[2.29071385103891,48.85800157592068],[2.29028349377222,48.85847308895904],[2.2894887231166536,48.858877884904565],[2.2895143240635116,48.85799971644425],[2.2895389568301163,48.857218724869035],[2.2903803921720662,48.85735731053352],[2.29071385103891,48.85800157592068]]]},"properties":{"id":"eiffel","tier":"standard"}},{"type":"Feature","geometry":{"type":"MultiPolygon","coordinates":[[[[-122.4697560275125,37.81999767200386],[-122.4698585713533,37.820433388456394],[-122.47019069505382,37.8201342299238],[-122.47034329168623,37.819753479103156],[-122.46991823963971,37.81976673481626],[-122.4697560275125,37.81999767200386]]],[[[-122.47974997626606,37.80980167383775],[-122.47992612205678,37.809626051978576],[-122.4802621895741,37.809549328138374],[-122.48038086069539,37.809869316340446],[-122.48023984215475,37.81009028321245],[-122.48011613817357,37.81018536313327],[-122.47992025215387,37.81047764862387],[-122.47974258335493,37.81020313266484],[-122.47978999565478,37.809999836001744],[-122.47974997626606,37.80980167383775]],[[-122.47990618092604,37.809998868398644],[-122.47999247692974,37.81002940860965],[-122.48007088019439,37.81004976501182],[-122.48004002071886,37.80997274606665],[-122.47998643830996,37.80996384125371],[-122.47990618092604,37.809998868398644]]]]},"properties":{"id":"ggb","tier":"major"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[-0.11905302453087865,51.499997045060304],[-0.11937574945877855,51.5007768016769],[-0.12017225705327476,51.500729723587064],[-0.1208306656979062,51.50039142749302],[-0.12043012214150894,51.499794992466896],[-0.12011180893821856,51.49954456693776],[-0.11962469736615791,51.49952846580402],[-0.11905302453087865,51.499997045060304]]]},"properties":{"id":"lon","tier":"standard"}}]}}
+add_layer {"id":"lab-landmarks-low-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"maxzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} none
+add_layer {"id":"lab-landmarks-detail-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} none
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":14.0,"maxzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} none
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} none
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+> string	detail	detail
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} none
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+> bool	carve-out	true
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+> string	detail	auto
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+add_layer {"id":"lab-landmarks-low-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"maxzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} none
+add_layer {"id":"lab-landmarks-detail-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} none
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":14.0,"maxzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} none
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} none
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+> style	{"version": 8, "sources": {"s": {"type": "geojson", "data": {"type": "FeatureCollection", "features": []}}}, "layers": [{"id": "base", "type": "background"}, {"id": "building", "type": "fill", "source": "s"}, {"id": "building-3d", "type": "fill-extrusion", "source": "s"}, {"id": "boundary_3", "type": "line", "source": "s"}, {"id": "waterway_line_label", "type": "circle", "source": "s"}, {"id": "poi_r20", "type": "circle", "source": "s"}, {"id": "top", "type": "circle", "source": "s"}]}
+> style_loaded
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,90.0,45.5],"shadow-intensity":0.75}
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+add_source lab-landmarks-source {"type":"geojson","attribution":"Someone","data":{"type":"FeatureCollection","features":[{"type":"Feature","id":1,"geometry":{"type":"Point","coordinates":[2.3,48.85]},"properties":{"id":"eiffel","name":"A \"q\" é","city":"Paris","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":330,"approved":true,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":2,"geometry":{"type":"Point","coordinates":[-122.47856,37.81976]},"properties":{"id":"ggb","name":"A \"q\" é","city":"San Francisco","tier":"major","min_zoom":13.25,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Own"}},{"type":"Feature","id":3,"geometry":{"type":"Point","coordinates":[-0.12,51.5]},"properties":{"id":"lon","name":"A \"q\" é","city":"London","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":4,"geometry":{"type":"Point","coordinates":[10.0,10.0]},"properties":{"id":"else","name":"A \"q\" é","city":"Landmark","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}}]}}
+add_source lab-landmarks-clip-source {"type":"geojson","tolerance":0,"data":{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[2.29071385103891,48.85800157592068],[2.29028349377222,48.85847308895904],[2.2894887231166536,48.858877884904565],[2.2895143240635116,48.85799971644425],[2.2895389568301163,48.857218724869035],[2.2903803921720662,48.85735731053352],[2.29071385103891,48.85800157592068]]]},"properties":{"id":"eiffel","tier":"standard"}},{"type":"Feature","geometry":{"type":"MultiPolygon","coordinates":[[[[-122.4697560275125,37.81999767200386],[-122.4698585713533,37.820433388456394],[-122.47019069505382,37.8201342299238],[-122.47034329168623,37.819753479103156],[-122.46991823963971,37.81976673481626],[-122.4697560275125,37.81999767200386]]],[[[-122.47974997626606,37.80980167383775],[-122.47992612205678,37.809626051978576],[-122.4802621895741,37.809549328138374],[-122.48038086069539,37.809869316340446],[-122.48023984215475,37.81009028321245],[-122.48011613817357,37.81018536313327],[-122.47992025215387,37.81047764862387],[-122.47974258335493,37.81020313266484],[-122.47978999565478,37.809999836001744],[-122.47974997626606,37.80980167383775]],[[-122.47990618092604,37.809998868398644],[-122.47999247692974,37.81002940860965],[-122.48007088019439,37.81004976501182],[-122.48004002071886,37.80997274606665],[-122.47998643830996,37.80996384125371],[-122.47990618092604,37.809998868398644]]]]},"properties":{"id":"ggb","tier":"major"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[-0.11905302453087865,51.499997045060304],[-0.11937574945877855,51.5007768016769],[-0.12017225705327476,51.500729723587064],[-0.1208306656979062,51.50039142749302],[-0.12043012214150894,51.499794992466896],[-0.12011180893821856,51.49954456693776],[-0.11962469736615791,51.49952846580402],[-0.11905302453087865,51.499997045060304]]]},"properties":{"id":"lon","tier":"standard"}}]}}
+add_layer {"id":"lab-landmarks-low-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"maxzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":14.0,"maxzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip-major","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"filter":["==",["get","tier"],"major"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+add_layer {"id":"lab-landmarks-clip-standard","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":14.0,"filter":["==",["get","tier"],"standard"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+> string	places	nowhere
+> controls
+control 4 switch carve-out Carve out base buildings true
+control 7 stat status 4 approved models · cutouts on · Someone
+> string	places	notre-dame
+camera Ease 48.853 2.3499 16.8 58 -35 0 750 None
+> controls
+control 0 places places Jump to landmark eiffel=Eiffel Tower=Paris · 330 m,notre-dame=Notre-Dame de Paris=Paris · 96 m,arc-de-triomphe=Arc de Triomphe=Paris · 50 m,westminster=Westminster & Big Ben=London · Preview,london-eye=London Eye=London · Preview,golden-gate=Golden Gate Bridge=San Francisco · Preview,transamerica=Transamerica Pyramid=San Francisco · Preview notre-dame
+> string	places	arc-de-triomphe
+camera Ease 48.8738 2.295 17 56 42 0 750 None
+> controls
+control 0 places places Jump to landmark eiffel=Eiffel Tower=Paris · 330 m,notre-dame=Notre-Dame de Paris=Paris · 96 m,arc-de-triomphe=Arc de Triomphe=Paris · 50 m,westminster=Westminster & Big Ben=London · Preview,london-eye=London Eye=London · Preview,golden-gate=Golden Gate Bridge=San Francisco · Preview,transamerica=Transamerica Pyramid=San Francisco · Preview arc-de-triomphe
+> string	places	eiffel
+camera Ease 48.8588 2.2945 15.4 56 28 0 750 None
+> controls
+control 0 places places Jump to landmark eiffel=Eiffel Tower=Paris · 330 m,notre-dame=Notre-Dame de Paris=Paris · 96 m,arc-de-triomphe=Arc de Triomphe=Paris · 50 m,westminster=Westminster & Big Ben=London · Preview,london-eye=London Eye=London · Preview,golden-gate=Golden Gate Bridge=San Francisco · Preview,transamerica=Transamerica Pyramid=San Francisco · Preview eiffel
+> string	places	london-eye
+fetch 4 https://open-landmarks.benmaps.fr/api/v1/preview.json
+camera Ease 51.5033 -0.1197 16.4 58 125 0 750 None
+> controls
+control 0 places places Jump to landmark eiffel=Eiffel Tower=Paris · 330 m,notre-dame=Notre-Dame de Paris=Paris · 96 m,arc-de-triomphe=Arc de Triomphe=Paris · 50 m,westminster=Westminster & Big Ben=London · Preview,london-eye=London Eye=London · Preview,golden-gate=Golden Gate Bridge=San Francisco · Preview,transamerica=Transamerica Pyramid=San Francisco · Preview london-eye
+control 5 segmented channel Catalogue preview preview=Preview,latest=Approved
+control 7 stat status Fetching Open Landmarks catalogue…
+> string	places	golden-gate
+camera Ease 37.8198 -122.4786 14.8 62 36 0 750 None
+> controls
+control 0 places places Jump to landmark eiffel=Eiffel Tower=Paris · 330 m,notre-dame=Notre-Dame de Paris=Paris · 96 m,arc-de-triomphe=Arc de Triomphe=Paris · 50 m,westminster=Westminster & Big Ben=London · Preview,london-eye=London Eye=London · Preview,golden-gate=Golden Gate Bridge=San Francisco · Preview,transamerica=Transamerica Pyramid=San Francisco · Preview golden-gate
+> bool	carve-out	true
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+> string	detail	low
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+> string	detail	auto
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+> failed	4	offline
+true
+> controls
+control 7 stat status Could not load Open Landmarks (offline)
+> string	channel	preview
+> string	channel	latest
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+add_source lab-landmarks-source {"type":"geojson","attribution":"Someone","data":{"type":"FeatureCollection","features":[{"type":"Feature","id":1,"geometry":{"type":"Point","coordinates":[2.3,48.85]},"properties":{"id":"eiffel","name":"A \"q\" é","city":"Paris","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":330,"approved":true,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":2,"geometry":{"type":"Point","coordinates":[-122.47856,37.81976]},"properties":{"id":"ggb","name":"A \"q\" é","city":"San Francisco","tier":"major","min_zoom":13.25,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Own"}},{"type":"Feature","id":3,"geometry":{"type":"Point","coordinates":[-0.12,51.5]},"properties":{"id":"lon","name":"A \"q\" é","city":"London","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":4,"geometry":{"type":"Point","coordinates":[10.0,10.0]},"properties":{"id":"else","name":"A \"q\" é","city":"Landmark","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}}]}}
+add_source lab-landmarks-clip-source {"type":"geojson","tolerance":0,"data":{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[2.29071385103891,48.85800157592068],[2.29028349377222,48.85847308895904],[2.2894887231166536,48.858877884904565],[2.2895143240635116,48.85799971644425],[2.2895389568301163,48.857218724869035],[2.2903803921720662,48.85735731053352],[2.29071385103891,48.85800157592068]]]},"properties":{"id":"eiffel","tier":"standard"}},{"type":"Feature","geometry":{"type":"MultiPolygon","coordinates":[[[[-122.4697560275125,37.81999767200386],[-122.4698585713533,37.820433388456394],[-122.47019069505382,37.8201342299238],[-122.47034329168623,37.819753479103156],[-122.46991823963971,37.81976673481626],[-122.4697560275125,37.81999767200386]]],[[[-122.47974997626606,37.80980167383775],[-122.47992612205678,37.809626051978576],[-122.4802621895741,37.809549328138374],[-122.48038086069539,37.809869316340446],[-122.48023984215475,37.81009028321245],[-122.48011613817357,37.81018536313327],[-122.47992025215387,37.81047764862387],[-122.47974258335493,37.81020313266484],[-122.47978999565478,37.809999836001744],[-122.47974997626606,37.80980167383775]],[[-122.47990618092604,37.809998868398644],[-122.47999247692974,37.81002940860965],[-122.48007088019439,37.81004976501182],[-122.48004002071886,37.80997274606665],[-122.47998643830996,37.80996384125371],[-122.47990618092604,37.809998868398644]]]]},"properties":{"id":"ggb","tier":"major"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[-0.11905302453087865,51.499997045060304],[-0.11937574945877855,51.5007768016769],[-0.12017225705327476,51.500729723587064],[-0.1208306656979062,51.50039142749302],[-0.12043012214150894,51.499794992466896],[-0.12011180893821856,51.49954456693776],[-0.11962469736615791,51.49952846580402],[-0.11905302453087865,51.499997045060304]]]},"properties":{"id":"lon","tier":"standard"}}]}}
+add_layer {"id":"lab-landmarks-low-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"maxzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":14.0,"maxzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip-major","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"filter":["==",["get","tier"],"major"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+add_layer {"id":"lab-landmarks-clip-standard","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":14.0,"filter":["==",["get","tier"],"standard"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+> controls
+control 5 segmented channel Catalogue latest preview=Preview,latest=Approved
+control 7 stat status 4 approved models · cutouts on · Someone
+> string	places	transamerica
+fetch 5 https://open-landmarks.benmaps.fr/api/v1/preview.json
+camera Ease 37.7952 -122.4028 16.4 60 -25 0 750 None
+> controls
+control 0 places places Jump to landmark eiffel=Eiffel Tower=Paris · 330 m,notre-dame=Notre-Dame de Paris=Paris · 96 m,arc-de-triomphe=Arc de Triomphe=Paris · 50 m,westminster=Westminster & Big Ben=London · Preview,london-eye=London Eye=London · Preview,golden-gate=Golden Gate Bridge=San Francisco · Preview,transamerica=Transamerica Pyramid=San Francisco · Preview transamerica
+control 5 segmented channel Catalogue preview preview=Preview,latest=Approved
+control 7 stat status Fetching Open Landmarks catalogue…
+> string	channel	latest
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+add_source lab-landmarks-source {"type":"geojson","attribution":"Someone","data":{"type":"FeatureCollection","features":[{"type":"Feature","id":1,"geometry":{"type":"Point","coordinates":[2.3,48.85]},"properties":{"id":"eiffel","name":"A \"q\" é","city":"Paris","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":330,"approved":true,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":2,"geometry":{"type":"Point","coordinates":[-122.47856,37.81976]},"properties":{"id":"ggb","name":"A \"q\" é","city":"San Francisco","tier":"major","min_zoom":13.25,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Own"}},{"type":"Feature","id":3,"geometry":{"type":"Point","coordinates":[-0.12,51.5]},"properties":{"id":"lon","name":"A \"q\" é","city":"London","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":4,"geometry":{"type":"Point","coordinates":[10.0,10.0]},"properties":{"id":"else","name":"A \"q\" é","city":"Landmark","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}}]}}
+add_source lab-landmarks-clip-source {"type":"geojson","tolerance":0,"data":{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[2.29071385103891,48.85800157592068],[2.29028349377222,48.85847308895904],[2.2894887231166536,48.858877884904565],[2.2895143240635116,48.85799971644425],[2.2895389568301163,48.857218724869035],[2.2903803921720662,48.85735731053352],[2.29071385103891,48.85800157592068]]]},"properties":{"id":"eiffel","tier":"standard"}},{"type":"Feature","geometry":{"type":"MultiPolygon","coordinates":[[[[-122.4697560275125,37.81999767200386],[-122.4698585713533,37.820433388456394],[-122.47019069505382,37.8201342299238],[-122.47034329168623,37.819753479103156],[-122.46991823963971,37.81976673481626],[-122.4697560275125,37.81999767200386]]],[[[-122.47974997626606,37.80980167383775],[-122.47992612205678,37.809626051978576],[-122.4802621895741,37.809549328138374],[-122.48038086069539,37.809869316340446],[-122.48023984215475,37.81009028321245],[-122.48011613817357,37.81018536313327],[-122.47992025215387,37.81047764862387],[-122.47974258335493,37.81020313266484],[-122.47978999565478,37.809999836001744],[-122.47974997626606,37.80980167383775]],[[-122.47990618092604,37.809998868398644],[-122.47999247692974,37.81002940860965],[-122.48007088019439,37.81004976501182],[-122.48004002071886,37.80997274606665],[-122.47998643830996,37.80996384125371],[-122.47990618092604,37.809998868398644]]]]},"properties":{"id":"ggb","tier":"major"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[-0.11905302453087865,51.499997045060304],[-0.11937574945877855,51.5007768016769],[-0.12017225705327476,51.500729723587064],[-0.1208306656979062,51.50039142749302],[-0.12043012214150894,51.499794992466896],[-0.12011180893821856,51.49954456693776],[-0.11962469736615791,51.49952846580402],[-0.11905302453087865,51.499997045060304]]]},"properties":{"id":"lon","tier":"standard"}}]}}
+add_layer {"id":"lab-landmarks-low-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"maxzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":14.0,"maxzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip-major","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"filter":["==",["get","tier"],"major"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+add_layer {"id":"lab-landmarks-clip-standard","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":14.0,"filter":["==",["get","tier"],"standard"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+> controls
+control 5 segmented channel Catalogue latest preview=Preview,latest=Approved
+> fetched	5	{"release":null,"catalogue":"x"}
+true
+> controls
+control 7 stat status Could not load Open Landmarks (channel has no published release)
+> string	channel	preview
+fetch 6 https://open-landmarks.benmaps.fr/api/v1/preview.json
+> string	channel	latest
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+add_source lab-landmarks-source {"type":"geojson","attribution":"Someone","data":{"type":"FeatureCollection","features":[{"type":"Feature","id":1,"geometry":{"type":"Point","coordinates":[2.3,48.85]},"properties":{"id":"eiffel","name":"A \"q\" é","city":"Paris","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":330,"approved":true,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":2,"geometry":{"type":"Point","coordinates":[-122.47856,37.81976]},"properties":{"id":"ggb","name":"A \"q\" é","city":"San Francisco","tier":"major","min_zoom":13.25,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Own"}},{"type":"Feature","id":3,"geometry":{"type":"Point","coordinates":[-0.12,51.5]},"properties":{"id":"lon","name":"A \"q\" é","city":"London","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":4,"geometry":{"type":"Point","coordinates":[10.0,10.0]},"properties":{"id":"else","name":"A \"q\" é","city":"Landmark","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}}]}}
+add_source lab-landmarks-clip-source {"type":"geojson","tolerance":0,"data":{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[2.29071385103891,48.85800157592068],[2.29028349377222,48.85847308895904],[2.2894887231166536,48.858877884904565],[2.2895143240635116,48.85799971644425],[2.2895389568301163,48.857218724869035],[2.2903803921720662,48.85735731053352],[2.29071385103891,48.85800157592068]]]},"properties":{"id":"eiffel","tier":"standard"}},{"type":"Feature","geometry":{"type":"MultiPolygon","coordinates":[[[[-122.4697560275125,37.81999767200386],[-122.4698585713533,37.820433388456394],[-122.47019069505382,37.8201342299238],[-122.47034329168623,37.819753479103156],[-122.46991823963971,37.81976673481626],[-122.4697560275125,37.81999767200386]]],[[[-122.47974997626606,37.80980167383775],[-122.47992612205678,37.809626051978576],[-122.4802621895741,37.809549328138374],[-122.48038086069539,37.809869316340446],[-122.48023984215475,37.81009028321245],[-122.48011613817357,37.81018536313327],[-122.47992025215387,37.81047764862387],[-122.47974258335493,37.81020313266484],[-122.47978999565478,37.809999836001744],[-122.47974997626606,37.80980167383775]],[[-122.47990618092604,37.809998868398644],[-122.47999247692974,37.81002940860965],[-122.48007088019439,37.81004976501182],[-122.48004002071886,37.80997274606665],[-122.47998643830996,37.80996384125371],[-122.47990618092604,37.809998868398644]]]]},"properties":{"id":"ggb","tier":"major"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[-0.11905302453087865,51.499997045060304],[-0.11937574945877855,51.5007768016769],[-0.12017225705327476,51.500729723587064],[-0.1208306656979062,51.50039142749302],[-0.12043012214150894,51.499794992466896],[-0.12011180893821856,51.49954456693776],[-0.11962469736615791,51.49952846580402],[-0.11905302453087865,51.499997045060304]]]},"properties":{"id":"lon","tier":"standard"}}]}}
+add_layer {"id":"lab-landmarks-low-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"maxzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":14.0,"maxzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip-major","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"filter":["==",["get","tier"],"major"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+add_layer {"id":"lab-landmarks-clip-standard","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":14.0,"filter":["==",["get","tier"],"standard"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+> style_loaded
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,90.0,45.5],"shadow-intensity":0.75}
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+add_source lab-landmarks-source {"type":"geojson","attribution":"Someone","data":{"type":"FeatureCollection","features":[{"type":"Feature","id":1,"geometry":{"type":"Point","coordinates":[2.3,48.85]},"properties":{"id":"eiffel","name":"A \"q\" é","city":"Paris","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":330,"approved":true,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":2,"geometry":{"type":"Point","coordinates":[-122.47856,37.81976]},"properties":{"id":"ggb","name":"A \"q\" é","city":"San Francisco","tier":"major","min_zoom":13.25,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Own"}},{"type":"Feature","id":3,"geometry":{"type":"Point","coordinates":[-0.12,51.5]},"properties":{"id":"lon","name":"A \"q\" é","city":"London","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":4,"geometry":{"type":"Point","coordinates":[10.0,10.0]},"properties":{"id":"else","name":"A \"q\" é","city":"Landmark","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}}]}}
+add_source lab-landmarks-clip-source {"type":"geojson","tolerance":0,"data":{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[2.29071385103891,48.85800157592068],[2.29028349377222,48.85847308895904],[2.2894887231166536,48.858877884904565],[2.2895143240635116,48.85799971644425],[2.2895389568301163,48.857218724869035],[2.2903803921720662,48.85735731053352],[2.29071385103891,48.85800157592068]]]},"properties":{"id":"eiffel","tier":"standard"}},{"type":"Feature","geometry":{"type":"MultiPolygon","coordinates":[[[[-122.4697560275125,37.81999767200386],[-122.4698585713533,37.820433388456394],[-122.47019069505382,37.8201342299238],[-122.47034329168623,37.819753479103156],[-122.46991823963971,37.81976673481626],[-122.4697560275125,37.81999767200386]]],[[[-122.47974997626606,37.80980167383775],[-122.47992612205678,37.809626051978576],[-122.4802621895741,37.809549328138374],[-122.48038086069539,37.809869316340446],[-122.48023984215475,37.81009028321245],[-122.48011613817357,37.81018536313327],[-122.47992025215387,37.81047764862387],[-122.47974258335493,37.81020313266484],[-122.47978999565478,37.809999836001744],[-122.47974997626606,37.80980167383775]],[[-122.47990618092604,37.809998868398644],[-122.47999247692974,37.81002940860965],[-122.48007088019439,37.81004976501182],[-122.48004002071886,37.80997274606665],[-122.47998643830996,37.80996384125371],[-122.47990618092604,37.809998868398644]]]]},"properties":{"id":"ggb","tier":"major"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[-0.11905302453087865,51.499997045060304],[-0.11937574945877855,51.5007768016769],[-0.12017225705327476,51.500729723587064],[-0.1208306656979062,51.50039142749302],[-0.12043012214150894,51.499794992466896],[-0.12011180893821856,51.49954456693776],[-0.11962469736615791,51.49952846580402],[-0.11905302453087865,51.499997045060304]]]},"properties":{"id":"lon","tier":"standard"}}]}}
+add_layer {"id":"lab-landmarks-low-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"maxzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":14.0,"maxzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip-major","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"filter":["==",["get","tier"],"major"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+add_layer {"id":"lab-landmarks-clip-standard","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":14.0,"filter":["==",["get","tier"],"standard"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+> fetched	6	{"release":"a"}
+true
+> controls
+> string	channel	preview
+fetch 7 https://open-landmarks.benmaps.fr/api/v1/preview.json
+> string	channel	latest
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+add_source lab-landmarks-source {"type":"geojson","attribution":"Someone","data":{"type":"FeatureCollection","features":[{"type":"Feature","id":1,"geometry":{"type":"Point","coordinates":[2.3,48.85]},"properties":{"id":"eiffel","name":"A \"q\" é","city":"Paris","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":330,"approved":true,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":2,"geometry":{"type":"Point","coordinates":[-122.47856,37.81976]},"properties":{"id":"ggb","name":"A \"q\" é","city":"San Francisco","tier":"major","min_zoom":13.25,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Own"}},{"type":"Feature","id":3,"geometry":{"type":"Point","coordinates":[-0.12,51.5]},"properties":{"id":"lon","name":"A \"q\" é","city":"London","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":4,"geometry":{"type":"Point","coordinates":[10.0,10.0]},"properties":{"id":"else","name":"A \"q\" é","city":"Landmark","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}}]}}
+add_source lab-landmarks-clip-source {"type":"geojson","tolerance":0,"data":{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[2.29071385103891,48.85800157592068],[2.29028349377222,48.85847308895904],[2.2894887231166536,48.858877884904565],[2.2895143240635116,48.85799971644425],[2.2895389568301163,48.857218724869035],[2.2903803921720662,48.85735731053352],[2.29071385103891,48.85800157592068]]]},"properties":{"id":"eiffel","tier":"standard"}},{"type":"Feature","geometry":{"type":"MultiPolygon","coordinates":[[[[-122.4697560275125,37.81999767200386],[-122.4698585713533,37.820433388456394],[-122.47019069505382,37.8201342299238],[-122.47034329168623,37.819753479103156],[-122.46991823963971,37.81976673481626],[-122.4697560275125,37.81999767200386]]],[[[-122.47974997626606,37.80980167383775],[-122.47992612205678,37.809626051978576],[-122.4802621895741,37.809549328138374],[-122.48038086069539,37.809869316340446],[-122.48023984215475,37.81009028321245],[-122.48011613817357,37.81018536313327],[-122.47992025215387,37.81047764862387],[-122.47974258335493,37.81020313266484],[-122.47978999565478,37.809999836001744],[-122.47974997626606,37.80980167383775]],[[-122.47990618092604,37.809998868398644],[-122.47999247692974,37.81002940860965],[-122.48007088019439,37.81004976501182],[-122.48004002071886,37.80997274606665],[-122.47998643830996,37.80996384125371],[-122.47990618092604,37.809998868398644]]]]},"properties":{"id":"ggb","tier":"major"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[-0.11905302453087865,51.499997045060304],[-0.11937574945877855,51.5007768016769],[-0.12017225705327476,51.500729723587064],[-0.1208306656979062,51.50039142749302],[-0.12043012214150894,51.499794992466896],[-0.12011180893821856,51.49954456693776],[-0.11962469736615791,51.49952846580402],[-0.11905302453087865,51.499997045060304]]]},"properties":{"id":"lon","tier":"standard"}}]}}
+add_layer {"id":"lab-landmarks-low-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"maxzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":14.0,"maxzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip-major","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"filter":["==",["get","tier"],"major"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+add_layer {"id":"lab-landmarks-clip-standard","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":14.0,"filter":["==",["get","tier"],"standard"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+> string	channel	preview
+> fetched	7	{"release":3}
+true
+> controls
+control 5 segmented channel Catalogue preview preview=Preview,latest=Approved
+control 7 stat status Could not load Open Landmarks (invalid release pointer: invalid type: integer `3`, expected a string at line 1 column 12)
+> string	channel	preview
+> string	channel	latest
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+add_source lab-landmarks-source {"type":"geojson","attribution":"Someone","data":{"type":"FeatureCollection","features":[{"type":"Feature","id":1,"geometry":{"type":"Point","coordinates":[2.3,48.85]},"properties":{"id":"eiffel","name":"A \"q\" é","city":"Paris","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":330,"approved":true,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":2,"geometry":{"type":"Point","coordinates":[-122.47856,37.81976]},"properties":{"id":"ggb","name":"A \"q\" é","city":"San Francisco","tier":"major","min_zoom":13.25,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Own"}},{"type":"Feature","id":3,"geometry":{"type":"Point","coordinates":[-0.12,51.5]},"properties":{"id":"lon","name":"A \"q\" é","city":"London","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":4,"geometry":{"type":"Point","coordinates":[10.0,10.0]},"properties":{"id":"else","name":"A \"q\" é","city":"Landmark","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}}]}}
+add_source lab-landmarks-clip-source {"type":"geojson","tolerance":0,"data":{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[2.29071385103891,48.85800157592068],[2.29028349377222,48.85847308895904],[2.2894887231166536,48.858877884904565],[2.2895143240635116,48.85799971644425],[2.2895389568301163,48.857218724869035],[2.2903803921720662,48.85735731053352],[2.29071385103891,48.85800157592068]]]},"properties":{"id":"eiffel","tier":"standard"}},{"type":"Feature","geometry":{"type":"MultiPolygon","coordinates":[[[[-122.4697560275125,37.81999767200386],[-122.4698585713533,37.820433388456394],[-122.47019069505382,37.8201342299238],[-122.47034329168623,37.819753479103156],[-122.46991823963971,37.81976673481626],[-122.4697560275125,37.81999767200386]]],[[[-122.47974997626606,37.80980167383775],[-122.47992612205678,37.809626051978576],[-122.4802621895741,37.809549328138374],[-122.48038086069539,37.809869316340446],[-122.48023984215475,37.81009028321245],[-122.48011613817357,37.81018536313327],[-122.47992025215387,37.81047764862387],[-122.47974258335493,37.81020313266484],[-122.47978999565478,37.809999836001744],[-122.47974997626606,37.80980167383775]],[[-122.47990618092604,37.809998868398644],[-122.47999247692974,37.81002940860965],[-122.48007088019439,37.81004976501182],[-122.48004002071886,37.80997274606665],[-122.47998643830996,37.80996384125371],[-122.47990618092604,37.809998868398644]]]]},"properties":{"id":"ggb","tier":"major"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[-0.11905302453087865,51.499997045060304],[-0.11937574945877855,51.5007768016769],[-0.12017225705327476,51.500729723587064],[-0.1208306656979062,51.50039142749302],[-0.12043012214150894,51.499794992466896],[-0.12011180893821856,51.49954456693776],[-0.11962469736615791,51.49952846580402],[-0.11905302453087865,51.499997045060304]]]},"properties":{"id":"lon","tier":"standard"}}]}}
+add_layer {"id":"lab-landmarks-low-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"maxzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":14.0,"maxzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip-major","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"filter":["==",["get","tier"],"major"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+add_layer {"id":"lab-landmarks-clip-standard","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":14.0,"filter":["==",["get","tier"],"standard"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+> string	channel	preview
+fetch 8 https://open-landmarks.benmaps.fr/api/v1/preview.json
+> fetched	8	{"catalogue":"c","release":"r","release":"r"}
+true
+> controls
+control 7 stat status Could not load Open Landmarks (invalid release pointer: duplicate field `release` at line 1 column 40)
+> string	channel	preview
+> string	channel	latest
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+add_source lab-landmarks-source {"type":"geojson","attribution":"Someone","data":{"type":"FeatureCollection","features":[{"type":"Feature","id":1,"geometry":{"type":"Point","coordinates":[2.3,48.85]},"properties":{"id":"eiffel","name":"A \"q\" é","city":"Paris","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":330,"approved":true,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":2,"geometry":{"type":"Point","coordinates":[-122.47856,37.81976]},"properties":{"id":"ggb","name":"A \"q\" é","city":"San Francisco","tier":"major","min_zoom":13.25,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Own"}},{"type":"Feature","id":3,"geometry":{"type":"Point","coordinates":[-0.12,51.5]},"properties":{"id":"lon","name":"A \"q\" é","city":"London","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":4,"geometry":{"type":"Point","coordinates":[10.0,10.0]},"properties":{"id":"else","name":"A \"q\" é","city":"Landmark","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}}]}}
+add_source lab-landmarks-clip-source {"type":"geojson","tolerance":0,"data":{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[2.29071385103891,48.85800157592068],[2.29028349377222,48.85847308895904],[2.2894887231166536,48.858877884904565],[2.2895143240635116,48.85799971644425],[2.2895389568301163,48.857218724869035],[2.2903803921720662,48.85735731053352],[2.29071385103891,48.85800157592068]]]},"properties":{"id":"eiffel","tier":"standard"}},{"type":"Feature","geometry":{"type":"MultiPolygon","coordinates":[[[[-122.4697560275125,37.81999767200386],[-122.4698585713533,37.820433388456394],[-122.47019069505382,37.8201342299238],[-122.47034329168623,37.819753479103156],[-122.46991823963971,37.81976673481626],[-122.4697560275125,37.81999767200386]]],[[[-122.47974997626606,37.80980167383775],[-122.47992612205678,37.809626051978576],[-122.4802621895741,37.809549328138374],[-122.48038086069539,37.809869316340446],[-122.48023984215475,37.81009028321245],[-122.48011613817357,37.81018536313327],[-122.47992025215387,37.81047764862387],[-122.47974258335493,37.81020313266484],[-122.47978999565478,37.809999836001744],[-122.47974997626606,37.80980167383775]],[[-122.47990618092604,37.809998868398644],[-122.47999247692974,37.81002940860965],[-122.48007088019439,37.81004976501182],[-122.48004002071886,37.80997274606665],[-122.47998643830996,37.80996384125371],[-122.47990618092604,37.809998868398644]]]]},"properties":{"id":"ggb","tier":"major"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[-0.11905302453087865,51.499997045060304],[-0.11937574945877855,51.5007768016769],[-0.12017225705327476,51.500729723587064],[-0.1208306656979062,51.50039142749302],[-0.12043012214150894,51.499794992466896],[-0.12011180893821856,51.49954456693776],[-0.11962469736615791,51.49952846580402],[-0.11905302453087865,51.499997045060304]]]},"properties":{"id":"lon","tier":"standard"}}]}}
+add_layer {"id":"lab-landmarks-low-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"maxzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":14.0,"maxzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip-major","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"filter":["==",["get","tier"],"major"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+add_layer {"id":"lab-landmarks-clip-standard","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":14.0,"filter":["==",["get","tier"],"standard"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+> string	channel	preview
+fetch 9 https://open-landmarks.benmaps.fr/api/v1/preview.json
+> fetched	9	[]
+true
+> controls
+control 7 stat status Could not load Open Landmarks (invalid release pointer: invalid length 0, expected struct ReleasePointer with 2 elements at line 1 column 2)
+> string	channel	preview
+> string	channel	latest
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+add_source lab-landmarks-source {"type":"geojson","attribution":"Someone","data":{"type":"FeatureCollection","features":[{"type":"Feature","id":1,"geometry":{"type":"Point","coordinates":[2.3,48.85]},"properties":{"id":"eiffel","name":"A \"q\" é","city":"Paris","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":330,"approved":true,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":2,"geometry":{"type":"Point","coordinates":[-122.47856,37.81976]},"properties":{"id":"ggb","name":"A \"q\" é","city":"San Francisco","tier":"major","min_zoom":13.25,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Own"}},{"type":"Feature","id":3,"geometry":{"type":"Point","coordinates":[-0.12,51.5]},"properties":{"id":"lon","name":"A \"q\" é","city":"London","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":4,"geometry":{"type":"Point","coordinates":[10.0,10.0]},"properties":{"id":"else","name":"A \"q\" é","city":"Landmark","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}}]}}
+add_source lab-landmarks-clip-source {"type":"geojson","tolerance":0,"data":{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[2.29071385103891,48.85800157592068],[2.29028349377222,48.85847308895904],[2.2894887231166536,48.858877884904565],[2.2895143240635116,48.85799971644425],[2.2895389568301163,48.857218724869035],[2.2903803921720662,48.85735731053352],[2.29071385103891,48.85800157592068]]]},"properties":{"id":"eiffel","tier":"standard"}},{"type":"Feature","geometry":{"type":"MultiPolygon","coordinates":[[[[-122.4697560275125,37.81999767200386],[-122.4698585713533,37.820433388456394],[-122.47019069505382,37.8201342299238],[-122.47034329168623,37.819753479103156],[-122.46991823963971,37.81976673481626],[-122.4697560275125,37.81999767200386]]],[[[-122.47974997626606,37.80980167383775],[-122.47992612205678,37.809626051978576],[-122.4802621895741,37.809549328138374],[-122.48038086069539,37.809869316340446],[-122.48023984215475,37.81009028321245],[-122.48011613817357,37.81018536313327],[-122.47992025215387,37.81047764862387],[-122.47974258335493,37.81020313266484],[-122.47978999565478,37.809999836001744],[-122.47974997626606,37.80980167383775]],[[-122.47990618092604,37.809998868398644],[-122.47999247692974,37.81002940860965],[-122.48007088019439,37.81004976501182],[-122.48004002071886,37.80997274606665],[-122.47998643830996,37.80996384125371],[-122.47990618092604,37.809998868398644]]]]},"properties":{"id":"ggb","tier":"major"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[-0.11905302453087865,51.499997045060304],[-0.11937574945877855,51.5007768016769],[-0.12017225705327476,51.500729723587064],[-0.1208306656979062,51.50039142749302],[-0.12043012214150894,51.499794992466896],[-0.12011180893821856,51.49954456693776],[-0.11962469736615791,51.49952846580402],[-0.11905302453087865,51.499997045060304]]]},"properties":{"id":"lon","tier":"standard"}}]}}
+add_layer {"id":"lab-landmarks-low-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"maxzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":14.0,"maxzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip-major","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"filter":["==",["get","tier"],"major"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+add_layer {"id":"lab-landmarks-clip-standard","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":14.0,"filter":["==",["get","tier"],"standard"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+> string	channel	preview
+fetch 10 https://open-landmarks.benmaps.fr/api/v1/preview.json
+> fetched	10	["r"]
+true
+> controls
+control 7 stat status Could not load Open Landmarks (invalid release pointer: invalid length 1, expected struct ReleasePointer with 2 elements at line 1 column 5)
+> string	channel	preview
+> string	channel	latest
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+add_source lab-landmarks-source {"type":"geojson","attribution":"Someone","data":{"type":"FeatureCollection","features":[{"type":"Feature","id":1,"geometry":{"type":"Point","coordinates":[2.3,48.85]},"properties":{"id":"eiffel","name":"A \"q\" é","city":"Paris","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":330,"approved":true,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":2,"geometry":{"type":"Point","coordinates":[-122.47856,37.81976]},"properties":{"id":"ggb","name":"A \"q\" é","city":"San Francisco","tier":"major","min_zoom":13.25,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Own"}},{"type":"Feature","id":3,"geometry":{"type":"Point","coordinates":[-0.12,51.5]},"properties":{"id":"lon","name":"A \"q\" é","city":"London","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":4,"geometry":{"type":"Point","coordinates":[10.0,10.0]},"properties":{"id":"else","name":"A \"q\" é","city":"Landmark","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}}]}}
+add_source lab-landmarks-clip-source {"type":"geojson","tolerance":0,"data":{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[2.29071385103891,48.85800157592068],[2.29028349377222,48.85847308895904],[2.2894887231166536,48.858877884904565],[2.2895143240635116,48.85799971644425],[2.2895389568301163,48.857218724869035],[2.2903803921720662,48.85735731053352],[2.29071385103891,48.85800157592068]]]},"properties":{"id":"eiffel","tier":"standard"}},{"type":"Feature","geometry":{"type":"MultiPolygon","coordinates":[[[[-122.4697560275125,37.81999767200386],[-122.4698585713533,37.820433388456394],[-122.47019069505382,37.8201342299238],[-122.47034329168623,37.819753479103156],[-122.46991823963971,37.81976673481626],[-122.4697560275125,37.81999767200386]]],[[[-122.47974997626606,37.80980167383775],[-122.47992612205678,37.809626051978576],[-122.4802621895741,37.809549328138374],[-122.48038086069539,37.809869316340446],[-122.48023984215475,37.81009028321245],[-122.48011613817357,37.81018536313327],[-122.47992025215387,37.81047764862387],[-122.47974258335493,37.81020313266484],[-122.47978999565478,37.809999836001744],[-122.47974997626606,37.80980167383775]],[[-122.47990618092604,37.809998868398644],[-122.47999247692974,37.81002940860965],[-122.48007088019439,37.81004976501182],[-122.48004002071886,37.80997274606665],[-122.47998643830996,37.80996384125371],[-122.47990618092604,37.809998868398644]]]]},"properties":{"id":"ggb","tier":"major"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[-0.11905302453087865,51.499997045060304],[-0.11937574945877855,51.5007768016769],[-0.12017225705327476,51.500729723587064],[-0.1208306656979062,51.50039142749302],[-0.12043012214150894,51.499794992466896],[-0.12011180893821856,51.49954456693776],[-0.11962469736615791,51.49952846580402],[-0.11905302453087865,51.499997045060304]]]},"properties":{"id":"lon","tier":"standard"}}]}}
+add_layer {"id":"lab-landmarks-low-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"maxzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":14.0,"maxzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip-major","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"filter":["==",["get","tier"],"major"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+add_layer {"id":"lab-landmarks-clip-standard","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":14.0,"filter":["==",["get","tier"],"standard"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+> string	channel	preview
+fetch 11 https://open-landmarks.benmaps.fr/api/v1/preview.json
+> fetched	11	{
+true
+> controls
+control 7 stat status Could not load Open Landmarks (invalid release pointer: EOF while parsing an object at line 1 column 1)
+> string	channel	preview
+> string	channel	latest
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+add_source lab-landmarks-source {"type":"geojson","attribution":"Someone","data":{"type":"FeatureCollection","features":[{"type":"Feature","id":1,"geometry":{"type":"Point","coordinates":[2.3,48.85]},"properties":{"id":"eiffel","name":"A \"q\" é","city":"Paris","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":330,"approved":true,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":2,"geometry":{"type":"Point","coordinates":[-122.47856,37.81976]},"properties":{"id":"ggb","name":"A \"q\" é","city":"San Francisco","tier":"major","min_zoom":13.25,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Own"}},{"type":"Feature","id":3,"geometry":{"type":"Point","coordinates":[-0.12,51.5]},"properties":{"id":"lon","name":"A \"q\" é","city":"London","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":4,"geometry":{"type":"Point","coordinates":[10.0,10.0]},"properties":{"id":"else","name":"A \"q\" é","city":"Landmark","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}}]}}
+add_source lab-landmarks-clip-source {"type":"geojson","tolerance":0,"data":{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[2.29071385103891,48.85800157592068],[2.29028349377222,48.85847308895904],[2.2894887231166536,48.858877884904565],[2.2895143240635116,48.85799971644425],[2.2895389568301163,48.857218724869035],[2.2903803921720662,48.85735731053352],[2.29071385103891,48.85800157592068]]]},"properties":{"id":"eiffel","tier":"standard"}},{"type":"Feature","geometry":{"type":"MultiPolygon","coordinates":[[[[-122.4697560275125,37.81999767200386],[-122.4698585713533,37.820433388456394],[-122.47019069505382,37.8201342299238],[-122.47034329168623,37.819753479103156],[-122.46991823963971,37.81976673481626],[-122.4697560275125,37.81999767200386]]],[[[-122.47974997626606,37.80980167383775],[-122.47992612205678,37.809626051978576],[-122.4802621895741,37.809549328138374],[-122.48038086069539,37.809869316340446],[-122.48023984215475,37.81009028321245],[-122.48011613817357,37.81018536313327],[-122.47992025215387,37.81047764862387],[-122.47974258335493,37.81020313266484],[-122.47978999565478,37.809999836001744],[-122.47974997626606,37.80980167383775]],[[-122.47990618092604,37.809998868398644],[-122.47999247692974,37.81002940860965],[-122.48007088019439,37.81004976501182],[-122.48004002071886,37.80997274606665],[-122.47998643830996,37.80996384125371],[-122.47990618092604,37.809998868398644]]]]},"properties":{"id":"ggb","tier":"major"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[-0.11905302453087865,51.499997045060304],[-0.11937574945877855,51.5007768016769],[-0.12017225705327476,51.500729723587064],[-0.1208306656979062,51.50039142749302],[-0.12043012214150894,51.499794992466896],[-0.12011180893821856,51.49954456693776],[-0.11962469736615791,51.49952846580402],[-0.11905302453087865,51.499997045060304]]]},"properties":{"id":"lon","tier":"standard"}}]}}
+add_layer {"id":"lab-landmarks-low-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"maxzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":14.0,"maxzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip-major","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"filter":["==",["get","tier"],"major"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+add_layer {"id":"lab-landmarks-clip-standard","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":14.0,"filter":["==",["get","tier"],"standard"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+> string	channel	preview
+fetch 12 https://open-landmarks.benmaps.fr/api/v1/preview.json
+> fetched	12	
+true
+> controls
+control 7 stat status Could not load Open Landmarks (invalid release pointer: EOF while parsing a value at line 1 column 0)
+> style_loaded
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,90.0,45.5],"shadow-intensity":0.75}
+fetch 13 https://open-landmarks.benmaps.fr/api/v1/preview.json
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+> fetched	13	["r","https://x.org/c"]
+fetch 14 https://x.org/c
+true
+> controls
+control 7 stat status Fetching Open Landmarks catalogue…
+> fetched	14	["b"]
+fetch 15 https://open-landmarks.benmaps.fr/b
+true
+> controls
+> fetched	15	null
+true
+> controls
+control 7 stat status Could not load Open Landmarks (invalid assets payload: invalid type: null, expected struct AssetsResponse at line 1 column 4)
+> style_loaded
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,90.0,45.5],"shadow-intensity":0.75}
+fetch 16 https://open-landmarks.benmaps.fr/api/v1/preview.json
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+> fetched	16	{"release":"a","catalogue":"http://x.org/c"}
+fetch 17 http://x.org/c
+true
+> controls
+control 7 stat status Fetching Open Landmarks catalogue…
+> fetched	17	{"attribution":"b"}
+true
+> controls
+control 7 stat status Could not load Open Landmarks (invalid catalogue: missing field `assets` at line 1 column 19)
+> style_loaded
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,90.0,45.5],"shadow-intensity":0.75}
+fetch 18 https://open-landmarks.benmaps.fr/api/v1/preview.json
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+> fetched	18	{"release":"a","catalogue":""}
+fetch 19 https://open-landmarks.benmaps.fr/
+true
+> controls
+control 7 stat status Fetching Open Landmarks catalogue…
+> fetched	19	{"assets":"/b","attribution":null}
+true
+> controls
+control 7 stat status Could not load Open Landmarks (invalid catalogue: invalid type: null, expected a string at line 1 column 33)
+> style_loaded
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,90.0,45.5],"shadow-intensity":0.75}
+fetch 20 https://open-landmarks.benmaps.fr/api/v1/preview.json
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+> fetched	20	{"release":"a","catalogue":"httpx"}
+fetch 21 https://open-landmarks.benmaps.fr/httpx
+true
+> controls
+control 7 stat status Fetching Open Landmarks catalogue…
+> fetched	21	{"assets":""}
+fetch 22 https://open-landmarks.benmaps.fr/
+true
+> controls
+> fetched	22	{"assets":[{"id":1}]}
+true
+> controls
+control 7 stat status Could not load Open Landmarks (invalid assets payload: invalid type: integer `1`, expected a string at line 1 column 18)
+> style_loaded
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,90.0,45.5],"shadow-intensity":0.75}
+fetch 23 https://open-landmarks.benmaps.fr/api/v1/preview.json
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+> fetched	23	{"release":"a","catalogue":"c"}
+fetch 24 https://open-landmarks.benmaps.fr/c
+true
+> controls
+control 7 stat status Fetching Open Landmarks catalogue…
+> string	channel	latest
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+add_source lab-landmarks-source {"type":"geojson","attribution":"Someone","data":{"type":"FeatureCollection","features":[{"type":"Feature","id":1,"geometry":{"type":"Point","coordinates":[2.3,48.85]},"properties":{"id":"eiffel","name":"A \"q\" é","city":"Paris","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":330,"approved":true,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":2,"geometry":{"type":"Point","coordinates":[-122.47856,37.81976]},"properties":{"id":"ggb","name":"A \"q\" é","city":"San Francisco","tier":"major","min_zoom":13.25,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Own"}},{"type":"Feature","id":3,"geometry":{"type":"Point","coordinates":[-0.12,51.5]},"properties":{"id":"lon","name":"A \"q\" é","city":"London","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}},{"type":"Feature","id":4,"geometry":{"type":"Point","coordinates":[10.0,10.0]},"properties":{"id":"else","name":"A \"q\" é","city":"Landmark","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/l.glb","detail_url":"https://x/d.glb","attribution":"Someone"}}]}}
+add_source lab-landmarks-clip-source {"type":"geojson","tolerance":0,"data":{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[2.29071385103891,48.85800157592068],[2.29028349377222,48.85847308895904],[2.2894887231166536,48.858877884904565],[2.2895143240635116,48.85799971644425],[2.2895389568301163,48.857218724869035],[2.2903803921720662,48.85735731053352],[2.29071385103891,48.85800157592068]]]},"properties":{"id":"eiffel","tier":"standard"}},{"type":"Feature","geometry":{"type":"MultiPolygon","coordinates":[[[[-122.4697560275125,37.81999767200386],[-122.4698585713533,37.820433388456394],[-122.47019069505382,37.8201342299238],[-122.47034329168623,37.819753479103156],[-122.46991823963971,37.81976673481626],[-122.4697560275125,37.81999767200386]]],[[[-122.47974997626606,37.80980167383775],[-122.47992612205678,37.809626051978576],[-122.4802621895741,37.809549328138374],[-122.48038086069539,37.809869316340446],[-122.48023984215475,37.81009028321245],[-122.48011613817357,37.81018536313327],[-122.47992025215387,37.81047764862387],[-122.47974258335493,37.81020313266484],[-122.47978999565478,37.809999836001744],[-122.47974997626606,37.80980167383775]],[[-122.47990618092604,37.809998868398644],[-122.47999247692974,37.81002940860965],[-122.48007088019439,37.81004976501182],[-122.48004002071886,37.80997274606665],[-122.47998643830996,37.80996384125371],[-122.47990618092604,37.809998868398644]]]]},"properties":{"id":"ggb","tier":"major"}},{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[-0.11905302453087865,51.499997045060304],[-0.11937574945877855,51.5007768016769],[-0.12017225705327476,51.500729723587064],[-0.1208306656979062,51.50039142749302],[-0.12043012214150894,51.499794992466896],[-0.12011180893821856,51.49954456693776],[-0.11962469736615791,51.49952846580402],[-0.11905302453087865,51.499997045060304]]]},"properties":{"id":"lon","tier":"standard"}}]}}
+add_layer {"id":"lab-landmarks-low-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"maxzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":14.0,"maxzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip-major","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"filter":["==",["get","tier"],"major"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+add_layer {"id":"lab-landmarks-clip-standard","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":14.0,"filter":["==",["get","tier"],"standard"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+> fetched	24	{"assets":"a"}
+fetch 25 https://open-landmarks.benmaps.fr/a
+true
+> controls
+control 5 segmented channel Catalogue latest preview=Preview,latest=Approved
+> fetched	25	{"assets":[{"id":"x","name":"X","anchor":[1,2],"lods":[["low.glb"],["detail.glb"]]}]}
+true
+> controls
+control 7 stat status 4 approved models · cutouts on · Someone
+> string	channel	preview
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+add_source lab-landmarks-source {"type":"geojson","attribution":"Open Landmarks; © OpenStreetMap contributors","data":{"type":"FeatureCollection","features":[{"type":"Feature","id":1,"geometry":{"type":"Point","coordinates":[1.0,2.0]},"properties":{"id":"x","name":"X","city":"Landmark","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/low.glb","detail_url":"https://open-landmarks.benmaps.fr/detail.glb","attribution":""}}]}}
+add_source lab-landmarks-clip-source {"type":"geojson","tolerance":0,"data":{"type":"FeatureCollection","features":[]}}
+add_layer {"id":"lab-landmarks-low-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"maxzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":14.0,"maxzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip-major","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"filter":["==",["get","tier"],"major"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+add_layer {"id":"lab-landmarks-clip-standard","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":14.0,"filter":["==",["get","tier"],"standard"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+> controls
+control 5 segmented channel Catalogue preview preview=Preview,latest=Approved
+control 7 stat status 1 preview models · cutouts on · Open Landmarks; © OpenStreetMap contributors
+> string	places	westminster
+camera Ease 51.5 -0.1246 16.3 60 -45 0 750 None
+> activate
+load_catalog liberty
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,90.0,45.5],"shadow-intensity":0.75}
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+add_source lab-landmarks-source {"type":"geojson","attribution":"Open Landmarks; © OpenStreetMap contributors","data":{"type":"FeatureCollection","features":[{"type":"Feature","id":1,"geometry":{"type":"Point","coordinates":[1.0,2.0]},"properties":{"id":"x","name":"X","city":"Landmark","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/low.glb","detail_url":"https://open-landmarks.benmaps.fr/detail.glb","attribution":""}}]}}
+add_source lab-landmarks-clip-source {"type":"geojson","tolerance":0,"data":{"type":"FeatureCollection","features":[]}}
+add_layer {"id":"lab-landmarks-low-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"maxzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":14.0,"maxzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip-major","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"filter":["==",["get","tier"],"major"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+add_layer {"id":"lab-landmarks-clip-standard","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":14.0,"filter":["==",["get","tier"],"standard"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+camera Ease 51.5 -0.1246 16.3 60 -45 0 750 None
+> string	places	eiffel
+camera Ease 48.8588 2.2945 15.4 56 28 0 750 None
+> activate
+load_catalog liberty
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,90.0,45.5],"shadow-intensity":0.75}
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+add_source lab-landmarks-source {"type":"geojson","attribution":"Open Landmarks; © OpenStreetMap contributors","data":{"type":"FeatureCollection","features":[{"type":"Feature","id":1,"geometry":{"type":"Point","coordinates":[1.0,2.0]},"properties":{"id":"x","name":"X","city":"Landmark","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/low.glb","detail_url":"https://open-landmarks.benmaps.fr/detail.glb","attribution":""}}]}}
+add_source lab-landmarks-clip-source {"type":"geojson","tolerance":0,"data":{"type":"FeatureCollection","features":[]}}
+add_layer {"id":"lab-landmarks-low-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"maxzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":14.0,"maxzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip-major","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"filter":["==",["get","tier"],"major"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+add_layer {"id":"lab-landmarks-clip-standard","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":14.0,"filter":["==",["get","tier"],"standard"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+camera Ease 48.8588 2.2945 15.4 56 28 0 750 None
+> bool	places	true
+> bool	shadow_intensity	true
+> bool	sun_azimuth	true
+> bool	sun_polar	true
+> number	carve-out	1
+> bool	channel	true
+> bool	detail	true
+> string	nothing	x
+> controls
+control 0 places places Jump to landmark eiffel=Eiffel Tower=Paris · 330 m,notre-dame=Notre-Dame de Paris=Paris · 96 m,arc-de-triomphe=Arc de Triomphe=Paris · 50 m,westminster=Westminster & Big Ben=London · Preview,london-eye=London Eye=London · Preview,golden-gate=Golden Gate Bridge=San Francisco · Preview,transamerica=Transamerica Pyramid=San Francisco · Preview eiffel
+> string	channel	other
+> controls
+> tap	10.5	20
+query 10.5 20 lab-landmarks-low-major,lab-landmarks-detail-major,lab-landmarks-low,lab-landmarks-detail
+> hits	10.5	20
+popup none
+> hits	1	2	water
+popup none
+> hits	1	2	water	lab-landmarks-low
+popup 1 2 Landmark | Landmark · ? m · Preview
+  Credit: Open Landmarks; © OpenStreetMap contributors
+> hits	1	2	lab-landmarks-clip	lab-landmarks-low-major;approved=false;min_zoom=1.5
+popup 1 2 Landmark | Landmark · ? m · Preview
+  Visible from: z1.5
+  Credit: Open Landmarks; © OpenStreetMap contributors
+> hits	3	4	lab-landmarks-detail-major;name=Tour;city=Paris;height_m=330;approved=true;min_zoom=15;detail_zoom=17;attribution=Me	lab-landmarks-low;name=second
+popup 3 4 Tour | Paris · 330 m · Approved
+  Visible from: z15
+  Detail from: z17
+  Credit: Me
+> hits	3	4	lab-landmarks-detail;detail_zoom=17;name=;approved=True
+popup 3 4  | Landmark · ? m · Preview
+  Detail from: z17
+  Credit: Open Landmarks; © OpenStreetMap contributors
+> deactivate
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+root light {"anchor":"viewport","color":"#ffffff","intensity":0.5,"position":[1.15,210,30],"shadow-intensity":0}
+> controls
+> activate
+load_catalog liberty
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,90.0,45.5],"shadow-intensity":0.75}
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+add_source lab-landmarks-source {"type":"geojson","attribution":"Open Landmarks; © OpenStreetMap contributors","data":{"type":"FeatureCollection","features":[{"type":"Feature","id":1,"geometry":{"type":"Point","coordinates":[1.0,2.0]},"properties":{"id":"x","name":"X","city":"Landmark","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/low.glb","detail_url":"https://open-landmarks.benmaps.fr/detail.glb","attribution":""}}]}}
+add_source lab-landmarks-clip-source {"type":"geojson","tolerance":0,"data":{"type":"FeatureCollection","features":[]}}
+add_layer {"id":"lab-landmarks-low-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"maxzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":14.0,"maxzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip-major","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"filter":["==",["get","tier"],"major"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+add_layer {"id":"lab-landmarks-clip-standard","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":14.0,"filter":["==",["get","tier"],"standard"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+camera Ease 48.8588 2.2945 15.4 56 28 0 750 None
+> probe	landmarks
+> style	{"version": 8, "sources": {"s": {"type": "geojson", "data": {"type": "FeatureCollection", "features": []}}}, "layers": [{"id": "base", "type": "background"}, {"id": "building", "type": "fill", "source": "s"}, {"id": "building-3d", "type": "fill-extrusion", "source": "s"}, {"id": "boundary_3", "type": "line", "source": "s"}, {"id": "waterway_line_label", "type": "circle", "source": "s"}, {"id": "poi_r20", "type": "circle", "source": "s"}, {"id": "top", "type": "circle", "source": "s"}]}
+> string	places	golden-gate
+fetch 1 https://open-landmarks.benmaps.fr/api/v1/preview.json
+camera Ease 37.8198 -122.4786 14.8 62 36 0 750 None
+> deactivate
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+root light {"anchor":"viewport","color":"#ffffff","intensity":0.5,"position":[1.15,210,30],"shadow-intensity":0}
+> fetched	1	{}
+false
+> controls
+control 0 places places Jump to landmark eiffel=Eiffel Tower=Paris · 330 m,notre-dame=Notre-Dame de Paris=Paris · 96 m,arc-de-triomphe=Arc de Triomphe=Paris · 50 m,westminster=Westminster & Big Ben=London · Preview,london-eye=London Eye=London · Preview,golden-gate=Golden Gate Bridge=San Francisco · Preview,transamerica=Transamerica Pyramid=San Francisco · Preview golden-gate
+control 2 slider sun_azimuth Sun angle 225 0 360 5 °
+control 3 slider sun_polar Sun tilt 52 10 80 5 °
+control 7 stat status Loading Open Landmarks…
+> string	channel	latest
+fetch 2 https://open-landmarks.benmaps.fr/api/v1/latest.json
+> controls
+control 5 segmented channel Catalogue latest preview=Preview,latest=Approved
+control 7 stat status Fetching Open Landmarks catalogue…
+> probe	landmarks
+> activate
+load_catalog liberty
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,225.0,52.0],"shadow-intensity":0.75}
+fetch 1 https://open-landmarks.benmaps.fr/api/v1/latest.json
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+camera Ease 48.8588 2.2945 15.4 56 28 0 750 None
+> fetched	1	{"release":"a","catalogue":"c"}
+fetch 2 https://open-landmarks.benmaps.fr/c
+true
+> fetched	2	{"assets":"a"}
+fetch 3 https://open-landmarks.benmaps.fr/a
+true
+> fetched	3	{"assets":[{"id":"x","name":"X","anchor":[1,2],"lods":[["low.glb"],["detail.glb"]]}]}
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+add_source lab-landmarks-source {"type":"geojson","attribution":"Open Landmarks; © OpenStreetMap contributors","data":{"type":"FeatureCollection","features":[{"type":"Feature","id":1,"geometry":{"type":"Point","coordinates":[1.0,2.0]},"properties":{"id":"x","name":"X","city":"Landmark","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/low.glb","detail_url":"https://open-landmarks.benmaps.fr/detail.glb","attribution":""}}]}}
+add_source lab-landmarks-clip-source {"type":"geojson","tolerance":0,"data":{"type":"FeatureCollection","features":[]}}
+add_layer {"id":"lab-landmarks-low-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"maxzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":14.0,"maxzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip-major","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"filter":["==",["get","tier"],"major"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+add_layer {"id":"lab-landmarks-clip-standard","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":14.0,"filter":["==",["get","tier"],"standard"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+true
+> string	channel	preview
+fetch 4 https://open-landmarks.benmaps.fr/api/v1/preview.json
+> string	channel	latest
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+add_source lab-landmarks-source {"type":"geojson","attribution":"Open Landmarks; © OpenStreetMap contributors","data":{"type":"FeatureCollection","features":[{"type":"Feature","id":1,"geometry":{"type":"Point","coordinates":[1.0,2.0]},"properties":{"id":"x","name":"X","city":"Landmark","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/low.glb","detail_url":"https://open-landmarks.benmaps.fr/detail.glb","attribution":""}}]}}
+add_source lab-landmarks-clip-source {"type":"geojson","tolerance":0,"data":{"type":"FeatureCollection","features":[]}}
+add_layer {"id":"lab-landmarks-low-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"maxzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":14.0,"maxzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip-major","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"filter":["==",["get","tier"],"major"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+add_layer {"id":"lab-landmarks-clip-standard","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":14.0,"filter":["==",["get","tier"],"standard"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+> failed	4	late
+true
+> controls
+control 0 places places Jump to landmark eiffel=Eiffel Tower=Paris · 330 m,notre-dame=Notre-Dame de Paris=Paris · 96 m,arc-de-triomphe=Arc de Triomphe=Paris · 50 m,westminster=Westminster & Big Ben=London · Preview,london-eye=London Eye=London · Preview,golden-gate=Golden Gate Bridge=San Francisco · Preview,transamerica=Transamerica Pyramid=San Francisco · Preview eiffel
+control 7 stat status Could not load Open Landmarks (late)
+> style_loaded
+root light {"anchor":"map","color":"#ffffff","intensity":0.5,"position":[1.5,225.0,52.0],"shadow-intensity":0.75}
+remove_layer lab-landmarks-low-major
+remove_layer lab-landmarks-detail-major
+remove_layer lab-landmarks-low
+remove_layer lab-landmarks-detail
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+remove_source lab-landmarks-source
+remove_source lab-landmarks-clip-source
+add_source lab-landmarks-source {"type":"geojson","attribution":"Open Landmarks; © OpenStreetMap contributors","data":{"type":"FeatureCollection","features":[{"type":"Feature","id":1,"geometry":{"type":"Point","coordinates":[1.0,2.0]},"properties":{"id":"x","name":"X","city":"Landmark","tier":"standard","min_zoom":15.0,"detail_zoom":17.0,"height_m":0,"approved":false,"low_url":"https://open-landmarks.benmaps.fr/low.glb","detail_url":"https://open-landmarks.benmaps.fr/detail.glb","attribution":""}}]}}
+add_source lab-landmarks-clip-source {"type":"geojson","tolerance":0,"data":{"type":"FeatureCollection","features":[]}}
+add_layer {"id":"lab-landmarks-low-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":13.0,"maxzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail-major","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"major"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-low","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":14.0,"maxzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","low_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+add_layer {"id":"lab-landmarks-detail","type":"org.maplibre.mlnrs.plugin.gltf","source":"lab-landmarks-source","minzoom":15.0,"filter":["==",["get","tier"],"standard"],"layout":{"model-url":["get","detail_url"]},"paint":{"model-heading":180.0,"model-scale":1.0,"model-scale-mode":"meters","model-occlusion":true}} boundary_3
+remove_layer lab-landmarks-clip
+remove_layer lab-landmarks-clip-major
+remove_layer lab-landmarks-clip-standard
+edit_style
+add_layer {"id":"lab-landmarks-clip-major","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":13.0,"filter":["==",["get","tier"],"major"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+add_layer {"id":"lab-landmarks-clip-standard","type":"org.maplibre.mlnrs.plugin.clip","source":"lab-landmarks-clip-source","minzoom":14.0,"filter":["==",["get","tier"],"standard"],"org.maplibre.mlnrs.plugin:clip-layers":["building","building-3d"],"org.maplibre.mlnrs.plugin:clip-mode":"exclude"} none
+> controls
+> string	places	notre-dame
+camera Ease 48.853 2.3499 16.8 58 -35 0 750 None
+> controls
+control 0 places places Jump to landmark eiffel=Eiffel Tower=Paris · 330 m,notre-dame=Notre-Dame de Paris=Paris · 96 m,arc-de-triomphe=Arc de Triomphe=Paris · 50 m,westminster=Westminster & Big Ben=London · Preview,london-eye=London Eye=London · Preview,golden-gate=Golden Gate Bridge=San Francisco · Preview,transamerica=Transamerica Pyramid=San Francisco · Preview notre-dame
+> string	channel	preview
+fetch 5 https://open-landmarks.benmaps.fr/api/v1/preview.json
+> controls
+control 5 segmented channel Catalogue preview preview=Preview,latest=Approved
+control 7 stat status Fetching Open Landmarks catalogue…

@@ -1,0 +1,116 @@
+bytes 120 fnv=e470c5c32710e62d
+outline: the glyf table is missing
+table selected GVAR
+axis_count 1 shared 1 glyphs 65537 flags 1 data_offset 262175 bytes 21
+shared_tuples: An offset was out of bounds
+for_range 0..4: An offset was out of bounds
+scalars 0 written 0: 2147483647 2147483647 2147483647
+scalars 1 written 0: 2147483647 2147483647 2147483647
+scalars 2 written 0: 2147483647 2147483647 2147483647
+scalars 3 written 0: 2147483647 2147483647 2147483647
+scalars 4 written 0: 2147483647 2147483647 2147483647
+glyph 0 data An offset was out of bounds var An offset was out of bounds
+glyph 1 data An offset was out of bounds var An offset was out of bounds
+glyph 2 data An offset was out of bounds var An offset was out of bounds
+glyph 3 data An offset was out of bounds var An offset was out of bounds
+glyph 4 data An offset was out of bounds var An offset was out of bounds
+glyph 5 data An offset was out of bounds var An offset was out of bounds
+glyph 6 data An offset was out of bounds var An offset was out of bounds
+glyph 7 data An offset was out of bounds var An offset was out of bounds
+glyph 8 data An offset was out of bounds var An offset was out of bounds
+glyph 9 data An offset was out of bounds var An offset was out of bounds
+glyph 10 data An offset was out of bounds var An offset was out of bounds
+glyph 11 data An offset was out of bounds var An offset was out of bounds
+glyph 12 data An offset was out of bounds var An offset was out of bounds
+glyph 13 data An offset was out of bounds var An offset was out of bounds
+glyph 14 data An offset was out of bounds var An offset was out of bounds
+glyph 15 data An offset was out of bounds var An offset was out of bounds
+glyph 16 data An offset was out of bounds var An offset was out of bounds
+glyph 17 data An offset was out of bounds var An offset was out of bounds
+glyph 18 data An offset was out of bounds var An offset was out of bounds
+glyph 19 data An offset was out of bounds var An offset was out of bounds
+glyph 20 data An offset was out of bounds var An offset was out of bounds
+glyph 21 data An offset was out of bounds var An offset was out of bounds
+glyph 22 data An offset was out of bounds var An offset was out of bounds
+glyph 23 data An offset was out of bounds var An offset was out of bounds
+glyph 24 data An offset was out of bounds var An offset was out of bounds
+glyph 25 data An offset was out of bounds var An offset was out of bounds
+glyph 26 data An offset was out of bounds var An offset was out of bounds
+glyph 27 data An offset was out of bounds var An offset was out of bounds
+glyph 28 data An offset was out of bounds var An offset was out of bounds
+glyph 29 data An offset was out of bounds var An offset was out of bounds
+glyph 30 data An offset was out of bounds var An offset was out of bounds
+glyph 31 data An offset was out of bounds var An offset was out of bounds
+glyph 32 data An offset was out of bounds var An offset was out of bounds
+glyph 33 data An offset was out of bounds var An offset was out of bounds
+glyph 34 data An offset was out of bounds var An offset was out of bounds
+glyph 35 data An offset was out of bounds var An offset was out of bounds
+glyph 36 data An offset was out of bounds var An offset was out of bounds
+glyph 37 data An offset was out of bounds var An offset was out of bounds
+glyph 38 data An offset was out of bounds var An offset was out of bounds
+glyph 39 data An offset was out of bounds var An offset was out of bounds
+glyph 65536 data An offset was out of bounds var An offset was out of bounds
+glyph 65537 data An offset was out of bounds var An offset was out of bounds
+table gvar
+axis_count 1 shared 1 glyphs 3 flags 0 data_offset 30 bytes 52
+shared_tuples [16384]
+for_range 0..4 len 4
+scalars 0 written 1: 0 2147483647 2147483647
+scalars 1 written 1: 0 2147483647 2147483647
+scalars 2 written 1: 0 2147483647 2147483647
+scalars 3 written 1: 19660 2147483647 2147483647
+scalars 4 written 1: 65536 2147483647 2147483647
+glyph 0 data none var none
+glyph 1 data none var none
+glyph 2 data len 22 var tuples 1
+table GVAR
+axis_count 1 shared 1 glyphs 65537 flags 1 data_offset 262175 bytes 21
+shared_tuples: An offset was out of bounds
+for_range 0..4: An offset was out of bounds
+scalars 0 written 0: 2147483647 2147483647 2147483647
+scalars 1 written 0: 2147483647 2147483647 2147483647
+scalars 2 written 0: 2147483647 2147483647 2147483647
+scalars 3 written 0: 2147483647 2147483647 2147483647
+scalars 4 written 0: 2147483647 2147483647 2147483647
+glyph 0 data An offset was out of bounds var An offset was out of bounds
+glyph 1 data An offset was out of bounds var An offset was out of bounds
+glyph 2 data An offset was out of bounds var An offset was out of bounds
+glyph 3 data An offset was out of bounds var An offset was out of bounds
+glyph 4 data An offset was out of bounds var An offset was out of bounds
+glyph 5 data An offset was out of bounds var An offset was out of bounds
+glyph 6 data An offset was out of bounds var An offset was out of bounds
+glyph 7 data An offset was out of bounds var An offset was out of bounds
+glyph 8 data An offset was out of bounds var An offset was out of bounds
+glyph 9 data An offset was out of bounds var An offset was out of bounds
+glyph 10 data An offset was out of bounds var An offset was out of bounds
+glyph 11 data An offset was out of bounds var An offset was out of bounds
+glyph 12 data An offset was out of bounds var An offset was out of bounds
+glyph 13 data An offset was out of bounds var An offset was out of bounds
+glyph 14 data An offset was out of bounds var An offset was out of bounds
+glyph 15 data An offset was out of bounds var An offset was out of bounds
+glyph 16 data An offset was out of bounds var An offset was out of bounds
+glyph 17 data An offset was out of bounds var An offset was out of bounds
+glyph 18 data An offset was out of bounds var An offset was out of bounds
+glyph 19 data An offset was out of bounds var An offset was out of bounds
+glyph 20 data An offset was out of bounds var An offset was out of bounds
+glyph 21 data An offset was out of bounds var An offset was out of bounds
+glyph 22 data An offset was out of bounds var An offset was out of bounds
+glyph 23 data An offset was out of bounds var An offset was out of bounds
+glyph 24 data An offset was out of bounds var An offset was out of bounds
+glyph 25 data An offset was out of bounds var An offset was out of bounds
+glyph 26 data An offset was out of bounds var An offset was out of bounds
+glyph 27 data An offset was out of bounds var An offset was out of bounds
+glyph 28 data An offset was out of bounds var An offset was out of bounds
+glyph 29 data An offset was out of bounds var An offset was out of bounds
+glyph 30 data An offset was out of bounds var An offset was out of bounds
+glyph 31 data An offset was out of bounds var An offset was out of bounds
+glyph 32 data An offset was out of bounds var An offset was out of bounds
+glyph 33 data An offset was out of bounds var An offset was out of bounds
+glyph 34 data An offset was out of bounds var An offset was out of bounds
+glyph 35 data An offset was out of bounds var An offset was out of bounds
+glyph 36 data An offset was out of bounds var An offset was out of bounds
+glyph 37 data An offset was out of bounds var An offset was out of bounds
+glyph 38 data An offset was out of bounds var An offset was out of bounds
+glyph 39 data An offset was out of bounds var An offset was out of bounds
+glyph 65536 data An offset was out of bounds var An offset was out of bounds
+glyph 65537 data An offset was out of bounds var An offset was out of bounds

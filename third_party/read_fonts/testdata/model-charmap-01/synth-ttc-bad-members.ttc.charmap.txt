@@ -1,0 +1,20 @@
+faces 4
+face 0
+glyphs 0 unicode false symbol false mac_roman false variants false
+map count 0
+unicodes = map
+batch up 9948 0 27d844404ca517e5
+batch down 9948 0 27d844404ca517e5
+batch listed 0 0 cbf29ce484222325
+mv 0 0:1:None 1114111:1:None
+face 1 none
+face 2 none
+face 3
+glyphs 0 unicode false symbol false mac_roman false variants false
+map count 0
+unicodes = map
+batch up 9948 0 27d844404ca517e5
+batch down 9948 0 27d844404ca517e5
+batch listed 0 0 cbf29ce484222325
+mv 0 0:1:None 1114111:1:None
+face 4 none

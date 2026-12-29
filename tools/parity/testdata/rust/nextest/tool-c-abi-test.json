@@ -1,0 +1,10 @@
+{
+"package": "mln-rs-c-abi-test",
+"binaries": [
+ {"binary_id":"mln-rs-c-abi-test::bin/c-abi-test","binary_name":"c-abi-test","cargo_kind":"bin"}
+],
+"tests": [
+ {"binary_id":"mln-rs-c-abi-test::bin/c-abi-test","path":"tests::a_file_runs_together_until_a_case_fails_and_its_later_cases_alone","result":"pass"},
+ {"binary_id":"mln-rs-c-abi-test::bin/c-abi-test","path":"tests::exit_programs_pass_when_they_exit_with_status_0","result":"pass"}
+]
+}

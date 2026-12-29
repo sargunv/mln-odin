@@ -1,0 +1,146 @@
+file 514
+file_ref collection 4 | ok:4:4 err:An offset was out of bounds err:Invalid sfnt version 0x01020304 ok:0:0
+collection len 4 empty false
+ttc_header tag ttcf version 1.0 num_fonts 4
+ttc_offsets [28, 2147483632, 104, 502]
+ttc_dsig None None None
+fonts 4
+font 0 ttc_index Some(0) sfnt 0x4F54544F num_tables 4 search_range 16 entry_selector 0 range_shift 0 at 28 records 12..76 4
+table CFF  checksum 0xBEB46E80 offset 180 length 40 data 40 sum 0xBEB46E80
+table OS/2 checksum 0x248BF460 offset 220 length 96 data 96 sum 0x248BF460
+table cmap checksum 0x6C82CC00 offset 316 length 30 data 30 sum 0x6C82CC00
+table head checksum 0x97AE0530 offset 348 length 54 data 54 sum 0x97AE0530
+missing error the zzzz table is missing
+font 1 error An offset was out of bounds
+font 2 error Invalid sfnt version 0x01020304
+font 3 ttc_index Some(3) sfnt 0x00010000 num_tables 200 search_range 0 entry_selector 0 range_shift 0 at 502 records 12..3212 0
+missing error the zzzz table is missing
+font 4 error Invalid index 4 for font collection
+trunc 0 error An offset was out of bounds |
+trunc 1 error An offset was out of bounds |
+trunc 2 error An offset was out of bounds |
+trunc 3 error An offset was out of bounds |
+trunc 4 error An offset was out of bounds |
+trunc 5 error An offset was out of bounds |
+trunc 6 error An offset was out of bounds |
+trunc 7 error An offset was out of bounds |
+trunc 8 error An offset was out of bounds |
+trunc 9 error An offset was out of bounds |
+trunc 10 error An offset was out of bounds |
+trunc 11 error An offset was out of bounds |
+trunc 12 error Invalid sfnt version 0x74746366 |
+trunc 13 error Invalid sfnt version 0x74746366 |
+trunc 14 error Invalid sfnt version 0x74746366 |
+trunc 15 error Invalid sfnt version 0x74746366 |
+trunc 16 error Invalid sfnt version 0x74746366 |
+trunc 17 error Invalid sfnt version 0x74746366 |
+trunc 18 error Invalid sfnt version 0x74746366 |
+trunc 19 error Invalid sfnt version 0x74746366 |
+trunc 20 error Invalid sfnt version 0x74746366 |
+trunc 21 error Invalid sfnt version 0x74746366 |
+trunc 22 error Invalid sfnt version 0x74746366 |
+trunc 23 error Invalid sfnt version 0x74746366 |
+trunc 24 error Invalid sfnt version 0x74746366 |
+trunc 25 error Invalid sfnt version 0x74746366 |
+trunc 26 error Invalid sfnt version 0x74746366 |
+trunc 27 error Invalid sfnt version 0x74746366 |
+trunc 28 collection 4 | err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 29 collection 4 | err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 30 collection 4 | err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 31 collection 4 | err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 32 collection 4 | err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 33 collection 4 | err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 34 collection 4 | err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 35 collection 4 | err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 36 collection 4 | err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 37 collection 4 | err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 38 collection 4 | err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 39 collection 4 | err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 40 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 41 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 42 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 43 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 44 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 45 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 46 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 47 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 48 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 49 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 50 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 51 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 52 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 53 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 54 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 55 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 56 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 57 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 58 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 59 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 60 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 61 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 62 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 63 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 64 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 65 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 66 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 67 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 68 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 69 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 70 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 71 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 72 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 73 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 74 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 75 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 76 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 77 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 78 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 79 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 80 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 81 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 82 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 83 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 84 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 85 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 86 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 87 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 88 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 89 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 90 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 91 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 92 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 93 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 94 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 95 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 96 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 97 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 98 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 99 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 100 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 101 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 102 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 103 collection 4 | ok:0:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 104 collection 4 | ok:4:0 err:An offset was out of bounds err:An offset was out of bounds err:An offset was out of bounds
+trunc 180 collection 4 | ok:4:0 err:An offset was out of bounds err:Invalid sfnt version 0x01020304 err:An offset was out of bounds
+trunc 219 collection 4 | ok:4:0 err:An offset was out of bounds err:Invalid sfnt version 0x01020304 err:An offset was out of bounds
+trunc 220 collection 4 | ok:4:1 err:An offset was out of bounds err:Invalid sfnt version 0x01020304 err:An offset was out of bounds
+trunc 315 collection 4 | ok:4:1 err:An offset was out of bounds err:Invalid sfnt version 0x01020304 err:An offset was out of bounds
+trunc 316 collection 4 | ok:4:2 err:An offset was out of bounds err:Invalid sfnt version 0x01020304 err:An offset was out of bounds
+trunc 345 collection 4 | ok:4:2 err:An offset was out of bounds err:Invalid sfnt version 0x01020304 err:An offset was out of bounds
+trunc 346 collection 4 | ok:4:3 err:An offset was out of bounds err:Invalid sfnt version 0x01020304 err:An offset was out of bounds
+trunc 348 collection 4 | ok:4:3 err:An offset was out of bounds err:Invalid sfnt version 0x01020304 err:An offset was out of bounds
+trunc 401 collection 4 | ok:4:3 err:An offset was out of bounds err:Invalid sfnt version 0x01020304 err:An offset was out of bounds
+trunc 402 collection 4 | ok:4:4 err:An offset was out of bounds err:Invalid sfnt version 0x01020304 err:An offset was out of bounds
+trunc 502 collection 4 | ok:4:4 err:An offset was out of bounds err:Invalid sfnt version 0x01020304 err:An offset was out of bounds
+trunc 503 collection 4 | ok:4:4 err:An offset was out of bounds err:Invalid sfnt version 0x01020304 err:An offset was out of bounds
+trunc 504 collection 4 | ok:4:4 err:An offset was out of bounds err:Invalid sfnt version 0x01020304 err:An offset was out of bounds
+trunc 505 collection 4 | ok:4:4 err:An offset was out of bounds err:Invalid sfnt version 0x01020304 err:An offset was out of bounds
+trunc 506 collection 4 | ok:4:4 err:An offset was out of bounds err:Invalid sfnt version 0x01020304 err:An offset was out of bounds
+trunc 507 collection 4 | ok:4:4 err:An offset was out of bounds err:Invalid sfnt version 0x01020304 err:An offset was out of bounds
+trunc 508 collection 4 | ok:4:4 err:An offset was out of bounds err:Invalid sfnt version 0x01020304 err:An offset was out of bounds
+trunc 509 collection 4 | ok:4:4 err:An offset was out of bounds err:Invalid sfnt version 0x01020304 err:An offset was out of bounds
+trunc 510 collection 4 | ok:4:4 err:An offset was out of bounds err:Invalid sfnt version 0x01020304 err:An offset was out of bounds
+trunc 511 collection 4 | ok:4:4 err:An offset was out of bounds err:Invalid sfnt version 0x01020304 err:An offset was out of bounds
+trunc 512 collection 4 | ok:4:4 err:An offset was out of bounds err:Invalid sfnt version 0x01020304 err:An offset was out of bounds
+trunc 513 collection 4 | ok:4:4 err:An offset was out of bounds err:Invalid sfnt version 0x01020304 err:An offset was out of bounds
+trunc 514 collection 4 | ok:4:4 err:An offset was out of bounds err:Invalid sfnt version 0x01020304 ok:0:0

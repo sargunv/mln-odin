@@ -1,0 +1,10 @@
+# A generated file says what generates it, in its first line below the tags.
+want engine/engine_traits_generated.odin:1 generated-header
+want engine/tile_derived.odin:3 generated-header
+-- engine/engine_traits_generated.odin --
+// The traits of the engine.
+package mln_engine
+-- engine/tile_derived.odin --
+#+private
+
+package mln_engine

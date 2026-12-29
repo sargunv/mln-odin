@@ -1,0 +1,17 @@
+# name	source	dir	path	index	sha256
+roboto	repo	third_party/harfrust	testdata/plan-01/fonts/Roboto-Regular.ttf	0	797e35f7f5d6020a5c6ea13b42ecd668bcfb3bbc4baa0e74773527e5b6cb3174
+simp-arabic-test	repo	third_party/harfrust	testdata/font-01/fonts/SimpArabicTest.ttf	0	d2017cd85264e838e186cc66920ef9e1502bde5812da21f86184ca8943194651
+trad-arabic-test	repo	third_party/harfrust	testdata/font-01/fonts/TradArabicTest.ttf	0	a7f0602cbb97e359b6a92d53f8123d44085185448bdba54b36d63eed56bc23a9
+cmap14-font1	repo	third_party/read_fonts	testdata/model-charmap-01/fonts/cmap14_font1.ttf	0	9e3f0ff71bf961702f81f485030095ad78794654c9d6b3b1e1167469b9f8c30b
+cmap4-symbol-pua	repo	third_party/read_fonts	testdata/model-charmap-01/fonts/cmap4_symbol_pua.ttf	0	e3426dc8eb5c1f5ab301b52d74338fde5f1d1687ccba9b5fccffb8b7be085163
+charmap-symbol	repo	third_party/read_fonts	testdata/model-charmap-01/fonts/synth-charmap-symbol.ttf	0	454992a1607c4dd4d7737cdbadc186a6f436b18166a74b4760e66790a1d3375e
+charmap-uvs-dmap	repo	third_party/read_fonts	testdata/model-charmap-01/fonts/synth-charmap-uvs-dmap.ttf	0	c661a6e63e87dbf3dd59c95f4cc60b39182d7dbb361899abfc030b17058d24c3
+charmap-none	repo	third_party/read_fonts	testdata/model-charmap-01/fonts/synth-charmap-none.ttf	0	4887ddf9fc9189a53607e50c056db38d5e10dba40a922e2fe5af9e1bfce59f82
+vorg	repo	third_party/read_fonts	testdata/model-charmap-01/fonts/vorg.ttf	0	b6f28d136848a9b94638c8a199dcbf0cccb83593912d8f4d7bb12a8ecc0e31dc
+mplus1code-vertical	repo	third_party/read_fonts	testdata/model-font-02/fonts/mplus1code_vertical_subset.ttf	0	1d866bb581048b0d48660a71e64f6457bdd41639891c9f2935b287e99dc38be9
+amstelvar-avar2	repo	third_party/read_fonts	testdata/model-font-02/fonts/Amstelvar-avar2.A.ttf	0	31bb38aac3a9f94dc3ffa6d3dc87b9006c4059058fde083778255012de91db29
+vazirmatn-var	repo	third_party/read_fonts	testdata/model-font-01/fonts/vazirmatn_var_trimmed.ttf	0	c6f1e46d4ed8c59e14b5a90af56378ca9d6c39bba218bda643f6fc0764f8dabb
+negative-var-advances	repo	third_party/read_fonts	testdata/model-metrics-01/fonts/negative_var_advances.ttf	0	9846d3c0d168e67329b0bf023192f170d761bac0a0e53733e2fedc9670735757
+noto-handwriting-sbix	repo	third_party/read_fonts	testdata/model-bitmap-01/fonts/noto_handwriting-sbix.ttf	0	8d9d94e60e93b72ff53c4c249954aa333c764dc6e40301a87dfe16834c134e3b
+cbdt	repo	third_party/read_fonts	testdata/model-bitmap-01/fonts/cbdt.ttf	0	15e37b3d03bb7fb3200ba07357432832d507efdd4eedf18b440fff4f56f2c7b1
+colr	repo	third_party/read_fonts	testdata/model-color-01/fonts/test_glyphs-glyf_colr_1_variable.ttf	0	5647de2386d42946624145a43e80982978727dd27701bb38b791474b8417b91f

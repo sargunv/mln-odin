@@ -1,0 +1,8 @@
+font 0 num_glyphs=0
+morx missing
+mort missing
+font 1 error An offset was out of bounds
+font 2 error Invalid sfnt version 0x01020304
+font 3 num_glyphs=0
+morx missing
+mort missing

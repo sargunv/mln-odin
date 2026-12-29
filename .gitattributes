@@ -1,0 +1,8 @@
+# Text files are stored and checked out with LF on every platform, since tests
+# compare generated code byte for byte.
+* text=auto eol=lf
+# These as they are: a test's input may have other line ends, and a copy is the
+# original's bytes.
+**/testdata/** -text
+**/LICENSE* -text
+upstream/** -text

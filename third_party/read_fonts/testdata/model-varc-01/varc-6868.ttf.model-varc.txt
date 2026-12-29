@@ -1,0 +1,125 @@
+location 0 source=Varc
+glyph 1 size=1697
+  units Ok n=144 fnv=52aa0700ebc26b79
+  16 Ok n=144 fnv=06557c70b60920ba
+  37.5 Ok n=144 fnv=02c29cc42796ae71
+  extents 424ae4f0,444fe5be,44604cb3,4461b2ea
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+glyph 2 size=1479
+  units Ok n=52 fnv=c6f2ca5a0ff50ee7
+  16 Ok n=52 fnv=62381da6e629ddf5
+  37.5 Ok n=52 fnv=7d9eebe2ba0a5b84
+  extents 42305fec,446a980c,4455b5d3,447e178c
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+glyph 5 size=1446
+  units Ok n=39 fnv=9645cb0eabfe2bce
+  16 Ok n=39 fnv=88d741689899dcd2
+  37.5 Ok n=39 fnv=710a0b6e502307d5
+  extents 4354d251,444f9900,43a516d8,44611900
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+glyph 7 size=1479
+  units Ok n=53 fnv=b2fa0792c74249a1
+  16 Ok n=53 fnv=e0d6528025ffc2f9
+  37.5 Ok n=53 fnv=3777c957aeb6c851
+  extents 4283f638,444f7100,445a65a6,4460f400
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+location 1 source=Varc
+glyph 1 size=1697
+  units Ok n=144 fnv=1ce2a216a2d084c5
+  16 Ok n=144 fnv=427cecd6ea23b29b
+  37.5 Ok n=144 fnv=853d72a08eea94ce
+  extents 42db3678,4489e437,44797c73,44930bee
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+glyph 2 size=1479
+  units Ok n=52 fnv=eff0b5a051e68db0
+  16 Ok n=52 fnv=8842cae7c0539ac2
+  37.5 Ok n=52 fnv=4a923c2e0d8858f3
+  extents 433dac96,44447abe,43bdce71,43a28518
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+glyph 5 size=1446
+  units Ok n=39 fnv=a95d0a05cd459ab9
+  16 Ok n=39 fnv=6ef26f5dac5b5585
+  37.5 Ok n=39 fnv=98a7be6babf1b5eb
+  extents 43921c22,440ea18f,438ce3de,43c39caa
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+glyph 7 size=1479
+  units Ok n=53 fnv=abcec73002853675
+  16 Ok n=53 fnv=2c5433bf5cc269f5
+  37.5 Ok n=53 fnv=76bd72127578c980
+  extents 438e70d9,449a8526,4418533e,447b8a4c
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+location 2 source=Varc
+glyph 1 size=1697
+  units Ok n=144 fnv=feac1f759ba51547
+  16 Ok n=144 fnv=a28bebd18cab1872
+  37.5 Ok n=144 fnv=5d075b73985694bd
+  extents c257b410,4508f29c,44c49f6a,450da763
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+glyph 2 size=1479
+  units Ok n=52 fnv=b8718769f336639d
+  16 Ok n=52 fnv=657113d7949b2712
+  37.5 Ok n=52 fnv=dc9c73bdb3e0b815
+  extents c348bdd1,44a7893e,447444d8,446b5f49
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+glyph 5 size=1446
+  units Ok n=39 fnv=d3d0e22549046749
+  16 Ok n=39 fnv=ec9ac21402281a64
+  37.5 Ok n=39 fnv=1bdf28de8e7f6418
+  extents 438691d0,440a6a60,43c122f8,438d9b62
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+glyph 7 size=1479
+  units Ok n=53 fnv=83b48dd1c5278b30
+  16 Ok n=53 fnv=9b38970d6bd06884
+  37.5 Ok n=53 fnv=5bddc052f81f4f18
+  extents c18b99c0,450e7187,44b9d2b1,45148187
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+location 3 source=Varc
+glyph 1 size=1697
+  units Ok n=144 fnv=da4a6bef6b5514be
+  16 Ok n=144 fnv=594bb5c30015b7db
+  37.5 Ok n=144 fnv=c4705f7fd92fe27e
+  extents 424d751e,444fe5be,445e55a0,44b6f4cc
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+glyph 2 size=1479
+  units Ok n=52 fnv=94ace279002e729d
+  16 Ok n=52 fnv=8106f44d5ea05eac
+  37.5 Ok n=52 fnv=dba9e650699c7b8b
+  extents 426485ea,446ae460,4440b7a1,447aa480
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+glyph 5 size=1446
+  units Ok n=39 fnv=54516980e9ee3b00
+  16 Ok n=39 fnv=c2bb71f7bf5ac338
+  37.5 Ok n=39 fnv=7338a847720b2449
+  extents 43511e36,444f9900,43a6f9d3,44611900
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+glyph 7 size=1479
+  units Ok n=53 fnv=8f303e79d6629c8c
+  16 Ok n=53 fnv=1be6e2bc08170172
+  37.5 Ok n=53 fnv=5d9c417f41ee24e5
+  extents 42940000,444f7100,44546700,44a74a9b
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+location 4 source=Varc
+glyph 1 size=1697
+  units Ok n=144 fnv=0bcd559b8c15d9e4
+  16 Ok n=144 fnv=d78ecb6a70f3ae02
+  37.5 Ok n=144 fnv=0bdc7db3509d1bae
+  extents 4243c844,44b31aac,446a8bd5,44bc47f5
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+glyph 2 size=1479
+  units Ok n=52 fnv=49c2f5690dd145e0
+  16 Ok n=52 fnv=75918a6cf337ef08
+  37.5 Ok n=52 fnv=3c64aa807e00be3c
+  extents 43861d85,443292f7,440f33fc,43d64e45
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+glyph 5 size=1446
+  units Ok n=39 fnv=5cd32cc9f4fc31fb
+  16 Ok n=39 fnv=4e422f0bf0e6fd80
+  37.5 Ok n=39 fnv=0c87887efea01748
+  extents 434717e6,443c0f74,43b4d2f1,443a0fa8
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+glyph 7 size=1479
+  units Ok n=53 fnv=277462695433abf1
+  16 Ok n=53 fnv=78b239d9e923ac22
+  37.5 Ok n=53 fnv=792cec8a76c0af7e
+  extents 43586620,44d41ece,44551834,44bacb74
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0

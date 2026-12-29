@@ -1,0 +1,36 @@
+# Allocation failure aborts: no Allocator_Error in signatures of library and test code.
+want engine/a.odin:6 allocator-error
+want engine/a.odin:11 allocator-error
+want engine/a_test.odin:7 allocator-error
+want tools/render/lib.odin:5 allocator-error
+-- engine/a.odin --
+package mln_engine
+
+import "base:runtime"
+import "core:mem"
+
+make_tile :: proc() -> (n: int, err: mem.Allocator_Error) {
+	return 0, nil
+}
+
+Hooks :: struct {
+	grow: proc(n: int) -> runtime.Allocator_Error,
+}
+-- engine/a_test.odin --
+#+test
+#+private file
+package mln_engine
+
+import "core:mem"
+
+helper :: proc() -> mem.Allocator_Error {
+	return nil
+}
+-- tools/render/lib.odin --
+package mln_tools_render
+
+import "core:mem"
+
+grow :: proc() -> mem.Allocator_Error {
+	return nil
+}

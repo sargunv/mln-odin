@@ -1,0 +1,246 @@
+#!/bin/sh
+# Runs the C ABI suite (the cases and exit programs of upstream/tools/c-abi-test)
+# on Metal against one C library: this tree's (ffi/c), which it builds, or a
+# built libmaplibre_native_c.dylib, such as mln-rs's. It configures and builds
+# CMakeLists.txt beside this script against it, and runs the suite through the
+# runner beside it, whose output is that of mln-rs's runner byte for byte.
+#
+# usage: run.sh [--build-dir <dir>] [--record <json>] [--compare <json>]
+#               <odin|library.dylib> [runner arguments...]
+#
+#   odin               this tree's library, built with the flags of build.sh's
+#                      `build dylib`
+#   --build-dir <dir>  the CMake build (default <MLN_ODIN_OUT>/c-abi-test-metal-
+#                      <odin|custom>, MLN_ODIN_OUT defaulting to
+#                      <repo>/target); this tree's library is built there too
+#   --record <json>    writes every case's and exit program's outcome
+#   --compare <json>   compares the outcomes with a recorded run's, and exits
+#                      non-zero when any differs, whatever the suite's result
+#   runner arguments   passed on, such as `--jobs 4`
+#
+# ODIN names the compiler of the runner and this tree's library (default odin on
+# PATH).
+#
+# Without --compare, it exits non-zero when any case fails or any exit program
+# doesn't pass, as the runner does. Needs CMake 3.25 or later (cmake on PATH,
+# else mise's aqua:Kitware/CMake@4.5.1), a C23 and C++23 compiler, and the
+# Vulkan headers and loader, which the graphics fixtures include and load
+# whatever the backend (`mise bootstrap packages apply` installs them). CMake
+# fetches Unity on the first configure of a build directory.
+set -eu
+
+HERE=$(cd "$(dirname "$0")" && pwd -P)
+REPO=$(cd "$HERE/../.." && pwd -P)
+ODIN=${ODIN:-odin}
+CMAKE_VERSION=4.5.1
+
+die() {
+	echo "c_abi_test/run.sh: $*" >&2
+	exit 2
+}
+
+usage() {
+	sed -n '/^# usage:/,/^# Without/p' "$0" | sed -e 's/^# \{0,1\}//' -e '$d'
+}
+
+build_dir=""
+record=""
+compare=""
+while [ $# -gt 0 ]; do
+	case $1 in
+	--build-dir)
+		[ $# -ge 2 ] || die "--build-dir needs a directory"
+		build_dir=$2
+		shift 2
+		;;
+	--record)
+		[ $# -ge 2 ] || die "--record needs a file"
+		record=$2
+		shift 2
+		;;
+	--compare)
+		[ $# -ge 2 ] || die "--compare needs a file"
+		compare=$2
+		shift 2
+		;;
+	-h | --help)
+		usage
+		exit 0
+		;;
+	-*) die "unknown option $1" ;;
+	*) break ;;
+	esac
+done
+[ $# -ge 1 ] || {
+	usage >&2
+	exit 2
+}
+library=$1
+shift
+[ "$(uname -s)" = Darwin ] || die "the Metal suite runs on macOS only"
+if [ -n "$compare" ]; then
+	[ -f "$compare" ] || die "no recorded run $compare"
+	compare=$(cd "$(dirname "$compare")" && pwd -P)/$(basename "$compare")
+fi
+
+case $library in
+odin) label=$library ;;
+*)
+	[ -f "$library" ] || die "no library $library"
+	label=custom
+	library=$(cd "$(dirname "$library")" && pwd -P)/$(basename "$library")
+	;;
+esac
+[ -n "$build_dir" ] || build_dir=${MLN_ODIN_OUT:-$REPO/target}/c-abi-test-metal-$label
+mkdir -p "$build_dir"
+build_dir=$(cd "$build_dir" && pwd -P)
+
+T=$(mktemp -d "${TMPDIR:-/tmp}/mln-c-abi-test.XXXXXX")
+trap 'rm -rf "$T"' EXIT
+trap 'exit 130' INT TERM
+
+if cmake --version >/dev/null 2>&1; then
+	cmake() { command cmake "$@"; }
+else
+	cmake() { mise x "aqua:Kitware/CMake@$CMAKE_VERSION" -- cmake "$@"; }
+fi
+
+# The library.
+if [ "$label" = odin ]; then
+	echo "== odin build ffi/c -build-mode:dll"
+	exports=$REPO/ffi/c/exports_generated.txt
+	[ -f "$exports" ] || die "no export list $exports (run the generators)"
+	mkdir -p "$build_dir/lib"
+	library=$build_dir/lib/libmaplibre_native_c.dylib
+	"$ODIN" build "$REPO/ffi/c" -build-mode:dll -no-entry-point -no-rpath -o:speed -use-separate-modules \
+		-disable-assert "-collection:mln=$REPO" -out:"$library" \
+		-extra-linker-flags:"-Wl,-exported_symbols_list,$exports -Wl,-install_name,@rpath/libmaplibre_native_c.dylib"
+	# The header functions, no more and no fewer.
+	sort "$exports" >"$T/exports.txt"
+	nm -gU "$library" | awk '{print $3}' | sort >"$T/exported.txt"
+	if ! diff "$T/exports.txt" "$T/exported.txt" >"$T/exports.diff"; then
+		cat "$T/exports.diff" >&2
+		die "$library does not export exactly $exports"
+	fi
+fi
+[ -f "$library" ] || die "no library $library"
+
+echo "== cmake: the suite against $library"
+cmake -S "$HERE" -B "$build_dir" -DMLN_C_LIBRARY="$library" -DMLN_C_TEST_BACKEND=metal >"$T/configure.log" 2>&1 || {
+	cat "$T/configure.log" >&2
+	die "configuring $build_dir failed"
+}
+cmake --build "$build_dir" --parallel >"$T/build.log" 2>&1 || {
+	cat "$T/build.log" >&2
+	die "building $build_dir failed"
+}
+suite=$build_dir/mln_native_abi_tests
+
+echo "== odin build tools/c_abi_test (the runner)"
+runner=$build_dir/c-abi-test
+"$ODIN" build "$REPO/tools/c_abi_test" "-collection:mln=$REPO" -out:"$runner"
+
+echo "== the suite"
+status=0
+"$runner" "$suite" --exit-programs "$build_dir/exit" "$@" >"$T/run.log" 2>&1 || status=$?
+cat "$T/run.log"
+if [ -z "$record" ] && [ -z "$compare" ]; then
+	exit "$status"
+fi
+
+# The outcomes, from the suite's listing, the exit programs, and the runner's
+# FAILED lines; a case or exit program it doesn't name passed. Unity's timing
+# suffix ` (N ms)` is dropped from failure messages so that runs compare.
+summary=$(grep -E '^[0-9]+ cases in [0-9]+ files: ' "$T/run.log" | tail -n 1) ||
+	die "the runner reported no summary (status $status)"
+"$suite" -l | sed -n 's#^tests/native/\([^:]*:..*\)$#\1#p' | LC_ALL=C sort -u >"$T/cases.txt"
+for program in "$build_dir/exit"/*; do
+	[ -f "$program" ] && [ -x "$program" ] && echo "exit/$(basename "$program").c"
+done | LC_ALL=C sort >"$T/exit.txt"
+listed=$(wc -l <"$T/cases.txt" | tr -d ' ')
+reported=${summary%% cases in *}
+[ "$listed" = "$reported" ] || die "the suite lists $listed cases and the runner reported $reported"
+ignored=$(echo "$summary" | sed -n 's/.* \([0-9][0-9]*\) ignored$/\1/p')
+[ "${ignored:-0}" = 0 ] || die "the runner ignored $ignored cases, which it does not name"
+
+awk -v cases="$T/cases.txt" -v exits="$T/exit.txt" -v library="$label" '
+function escape(s) {
+	gsub(/\\/, "\\\\", s)
+	gsub(/"/, "\\\"", s)
+	gsub(/\t/, "\\t", s)
+	gsub(/\r/, "\\r", s)
+	return s
+}
+function entry(key, last) {
+	line = "    \"" escape(key) "\": "
+	if (key in failed) {
+		line = line "{\"outcome\": \"fail\", \"message\": \"" escape(failed[key]) "\"}"
+	} else {
+		line = line "{\"outcome\": \"pass\"}"
+	}
+	print line (last ? "" : ",")
+}
+/^FAILED: / {
+	rest = substr($0, 9)
+	if (match(rest, /^abi\/[^:]+:[A-Za-z0-9_]+: /) || match(rest, /^exit\/[^:]+\.c: /)) {
+		key = substr(rest, 1, RLENGTH - 2)
+		message = substr(rest, RLENGTH + 1)
+	} else if (match(rest, /^(abi\/[^:]+:[A-Za-z0-9_]+|exit\/[^:]+\.c):?$/)) {
+		key = rest
+		sub(/:$/, "", key)
+		message = ""
+	} else {
+		next
+	}
+	sub(/ \([0-9]+ ms\)$/, "", message)
+	failed[key] = message
+}
+END {
+	n = 0
+	while ((getline key < cases) > 0) all[++n] = key
+	m = 0
+	while ((getline key < exits) > 0) programs[++m] = key
+	case_failures = 0
+	for (i = 1; i <= n; i++) if (all[i] in failed) case_failures++
+	exit_failures = 0
+	for (i = 1; i <= m; i++) if (programs[i] in failed) exit_failures++
+	print "{"
+	print "  \"suite\": \"tools/c-abi-test\","
+	print "  \"backend\": \"metal\","
+	print "  \"library\": \"" library "\","
+	print "  \"cases_total\": " n ","
+	print "  \"cases_passed\": " (n - case_failures) ","
+	print "  \"cases_failed\": " case_failures ","
+	print "  \"exit_programs_total\": " m ","
+	print "  \"exit_programs_passed\": " (m - exit_failures) ","
+	print "  \"exit_programs_failed\": " exit_failures ","
+	print "  \"cases\": {"
+	for (i = 1; i <= n; i++) entry(all[i], i == n)
+	print "  },"
+	print "  \"exit_programs\": {"
+	for (i = 1; i <= m; i++) entry(programs[i], i == m)
+	print "  }"
+	print "}"
+}' "$T/run.log" >"$T/outcomes.json"
+
+if [ -n "$record" ]; then
+	mkdir -p "$(dirname "$record")"
+	cp "$T/outcomes.json" "$record"
+	echo "recorded $record"
+fi
+if [ -z "$compare" ]; then
+	exit "$status"
+fi
+
+# `<key> <outcome>` for each case and exit program of a recorded run.
+outcomes() {
+	sed -n 's/^    "\(.*\)": {"outcome": "\([a-z]*\)".*$/\1 \2/p' "$1" | LC_ALL=C sort
+}
+outcomes "$compare" >"$T/expected.txt"
+outcomes "$T/outcomes.json" >"$T/actual.txt"
+if LC_ALL=C join -a 1 -a 2 -e missing -o 0,1.2,2.2 "$T/expected.txt" "$T/actual.txt" |
+	awk '$2 != $3 {print "differs: " $1 ": expected " $2 ", got " $3; found = 1} END {exit !found}'; then
+	echo "the outcomes differ from $compare"
+	exit 1
+fi
+echo "every outcome equals $compare"

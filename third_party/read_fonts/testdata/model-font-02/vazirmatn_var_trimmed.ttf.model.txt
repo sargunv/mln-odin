@@ -1,0 +1,182 @@
+file len=1200 fnv=01942c9e69134a5a
+face 0
+  kind sfnt index=0
+  glyphs=4 upem=2048 hint_reliant=false,false
+  cid_keyed=false max_cid=-
+  cids n=0 fnv=8cf51a8bfca3883d
+  axes n=1 empty=false
+  axis 0 wght name=257 hidden=false min=0x42c80000 default=0x43c80000 max=0x44610000
+  by_tag 0 - - - - -
+  named n=9 empty=false
+  named 0 subfamily=258 postscript=- coords=0x42c80000
+    [wght:0x42c80000]
+  named 1 subfamily=259 postscript=- coords=0x43480000
+    [wght:0x43480000]
+  named 2 subfamily=260 postscript=- coords=0x43960000
+    [wght:0x43960000]
+  named 3 subfamily=261 postscript=- coords=0x43c80000
+    [wght:0x43c80000]
+  named 4 subfamily=262 postscript=- coords=0x43fa0000
+    [wght:0x43fa0000]
+  named 5 subfamily=263 postscript=- coords=0x44160000
+    [wght:0x44160000]
+  named 6 subfamily=264 postscript=- coords=0x442f0000
+    [wght:0x442f0000]
+  named 7 subfamily=265 postscript=- coords=0x44480000
+    [wght:0x44480000]
+  named 8 subfamily=266 postscript=- coords=0x44610000
+    [wght:0x44610000]
+  attributes width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+    coords=[] gsub=- gpos=- lookups=false
+  weight 1 italic=false
+    coords=[-16384] gsub=- gpos=- lookups=false
+    [wght:0x42c80000] width=0x3f800000/0x42c80000 style=normal weight=0x42c80000
+  weight 1 italic=true
+    coords=[-16384] gsub=- gpos=- lookups=false
+    [wght:0x42c80000] width=0x3f800000/0x42c80000 style=normal weight=0x42c80000
+  weight 100 italic=false
+    coords=[-16384] gsub=- gpos=- lookups=false
+    [wght:0x42c80000] width=0x3f800000/0x42c80000 style=normal weight=0x42c80000
+  weight 100 italic=true
+    coords=[-16384] gsub=- gpos=- lookups=false
+    [wght:0x42c80000] width=0x3f800000/0x42c80000 style=normal weight=0x42c80000
+  weight 250 italic=false
+    coords=[-6144] gsub=- gpos=- lookups=false
+    [wght:0x437a0000] width=0x3f800000/0x42c80000 style=normal weight=0x437a0000
+  weight 250 italic=true
+    coords=[-6144] gsub=- gpos=- lookups=false
+    [wght:0x437a0000] width=0x3f800000/0x42c80000 style=normal weight=0x437a0000
+  weight 400 italic=false
+    coords=[] gsub=- gpos=- lookups=false
+    [] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  weight 400 italic=true
+    coords=[] gsub=- gpos=- lookups=false
+    [] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  weight 650 italic=false
+    coords=[9831] gsub=- gpos=- lookups=false
+    [wght:0x44228000] width=0x3f800000/0x42c80000 style=normal weight=0x44228000
+  weight 650 italic=true
+    coords=[9831] gsub=- gpos=- lookups=false
+    [wght:0x44228000] width=0x3f800000/0x42c80000 style=normal weight=0x44228000
+  weight 700 italic=false
+    coords=[11102] gsub=- gpos=- lookups=false
+    [wght:0x442f0000] width=0x3f800000/0x42c80000 style=normal weight=0x442f0000
+  weight 700 italic=true
+    coords=[11102] gsub=- gpos=- lookups=false
+    [wght:0x442f0000] width=0x3f800000/0x42c80000 style=normal weight=0x442f0000
+  weight 900 italic=false
+    coords=[16384] gsub=- gpos=- lookups=false
+    [wght:0x44610000] width=0x3f800000/0x42c80000 style=normal weight=0x44610000
+  weight 900 italic=true
+    coords=[16384] gsub=- gpos=- lookups=false
+    [wght:0x44610000] width=0x3f800000/0x42c80000 style=normal weight=0x44610000
+  weight 1000 italic=false
+    coords=[16384] gsub=- gpos=- lookups=false
+    [wght:0x44610000] width=0x3f800000/0x42c80000 style=normal weight=0x44610000
+  weight 1000 italic=true
+    coords=[16384] gsub=- gpos=- lookups=false
+    [wght:0x44610000] width=0x3f800000/0x42c80000 style=normal weight=0x44610000
+  axis 0 at 0x00000000
+    coords=[-16384] gsub=- gpos=- lookups=false
+    [wght:0x42c80000] width=0x3f800000/0x42c80000 style=normal weight=0x42c80000
+  axis 0 at 0x42c80000
+    coords=[-16384] gsub=- gpos=- lookups=false
+    [wght:0x42c80000] width=0x3f800000/0x42c80000 style=normal weight=0x42c80000
+  axis 0 at 0x437a0000
+    coords=[-6144] gsub=- gpos=- lookups=false
+    [wght:0x437a0000] width=0x3f800000/0x42c80000 style=normal weight=0x437a0000
+  axis 0 at 0x43c80000
+    coords=[] gsub=- gpos=- lookups=false
+    [wght:0x43c80000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 0 at 0x44228000
+    coords=[9831] gsub=- gpos=- lookups=false
+    [wght:0x44228000] width=0x3f800000/0x42c80000 style=normal weight=0x44228000
+  axis 0 at 0x44610000
+    coords=[16384] gsub=- gpos=- lookups=false
+    [wght:0x44610000] width=0x3f800000/0x42c80000 style=normal weight=0x44610000
+  axis 0 at 0x447a0000
+    coords=[16384] gsub=- gpos=- lookups=false
+    [wght:0x44610000] width=0x3f800000/0x42c80000 style=normal weight=0x44610000
+  maxima
+    coords=[16384] gsub=- gpos=- lookups=false
+    [wght:0x44610000] width=0x3f800000/0x42c80000 style=normal weight=0x44610000
+  minima
+    coords=[-16384] gsub=- gpos=- lookups=false
+    [wght:0x42c80000] width=0x3f800000/0x42c80000 style=normal weight=0x42c80000
+  mixed
+    coords=[16384] gsub=- gpos=- lookups=false
+    [wght:0x44610000] width=0x3f800000/0x42c80000 style=normal weight=0x44610000
+  normalized n=0
+    coords=[] gsub=- gpos=- lookups=false
+  normalized n=1
+    coords=[16384] gsub=- gpos=- lookups=false
+  normalized n=3
+    coords=[-16384] gsub=- gpos=- lookups=false
+  normalized n=5
+    coords=[4096] gsub=- gpos=- lookups=false
+  normalized n=70
+    coords=[8192] gsub=- gpos=- lookups=false
+  normalized n=4
+    coords=[] gsub=- gpos=- lookups=false
+  named instance 0
+    coords=[-16384] gsub=- gpos=- lookups=false
+    width=0x3f800000/0x42c80000 style=normal weight=0x42c80000
+    coords=[9831] gsub=- gpos=- lookups=false
+    width=0x3f800000/0x42c80000 style=normal weight=0x44228000
+    coords=[] gsub=- gpos=- lookups=false
+  named instance 1
+    coords=[-8192] gsub=- gpos=- lookups=false
+    width=0x3f800000/0x42c80000 style=normal weight=0x43480000
+    coords=[9831] gsub=- gpos=- lookups=false
+    width=0x3f800000/0x42c80000 style=normal weight=0x44228000
+    coords=[] gsub=- gpos=- lookups=false
+  named instance 2
+    coords=[-4096] gsub=- gpos=- lookups=false
+    width=0x3f800000/0x42c80000 style=normal weight=0x43960000
+    coords=[9831] gsub=- gpos=- lookups=false
+    width=0x3f800000/0x42c80000 style=normal weight=0x44228000
+    coords=[] gsub=- gpos=- lookups=false
+  named instance 3
+    coords=[] gsub=- gpos=- lookups=false
+    width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+    coords=[9831] gsub=- gpos=- lookups=false
+    width=0x3f800000/0x42c80000 style=normal weight=0x44228000
+    coords=[] gsub=- gpos=- lookups=false
+  named instance 4
+    coords=[6019] gsub=- gpos=- lookups=false
+    width=0x3f800000/0x42c80000 style=normal weight=0x43fa0000
+    coords=[9831] gsub=- gpos=- lookups=false
+    width=0x3f800000/0x42c80000 style=normal weight=0x44228000
+    coords=[] gsub=- gpos=- lookups=false
+  named instance 5
+    coords=[8560] gsub=- gpos=- lookups=false
+    width=0x3f800000/0x42c80000 style=normal weight=0x44160000
+    coords=[9831] gsub=- gpos=- lookups=false
+    width=0x3f800000/0x42c80000 style=normal weight=0x44228000
+    coords=[] gsub=- gpos=- lookups=false
+  named instance 6
+    coords=[11102] gsub=- gpos=- lookups=false
+    width=0x3f800000/0x42c80000 style=normal weight=0x442f0000
+    coords=[9831] gsub=- gpos=- lookups=false
+    width=0x3f800000/0x42c80000 style=normal weight=0x44228000
+    coords=[] gsub=- gpos=- lookups=false
+  named instance 7
+    coords=[13742] gsub=- gpos=- lookups=false
+    width=0x3f800000/0x42c80000 style=normal weight=0x44480000
+    coords=[9831] gsub=- gpos=- lookups=false
+    width=0x3f800000/0x42c80000 style=normal weight=0x44228000
+    coords=[] gsub=- gpos=- lookups=false
+  named instance 8
+    coords=[16384] gsub=- gpos=- lookups=false
+    width=0x3f800000/0x42c80000 style=normal weight=0x44610000
+    coords=[9831] gsub=- gpos=- lookups=false
+    width=0x3f800000/0x42c80000 style=normal weight=0x44228000
+    coords=[] gsub=- gpos=- lookups=false
+  named instance 9
+    coords=[] gsub=- gpos=- lookups=false
+    width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+    coords=[9831] gsub=- gpos=- lookups=false
+    width=0x3f800000/0x42c80000 style=normal weight=0x44228000
+    coords=[] gsub=- gpos=- lookups=false
+face 1
+  none

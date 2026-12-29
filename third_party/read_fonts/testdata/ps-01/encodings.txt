@@ -1,0 +1,2362 @@
+encoding Standard 0
+  name=.notdef sid=0
+encoding Standard 1
+  name=.notdef sid=0
+encoding Standard 2
+  name=.notdef sid=0
+encoding Standard 3
+  name=.notdef sid=0
+encoding Standard 4
+  name=.notdef sid=0
+encoding Standard 5
+  name=.notdef sid=0
+encoding Standard 6
+  name=.notdef sid=0
+encoding Standard 7
+  name=.notdef sid=0
+encoding Standard 8
+  name=.notdef sid=0
+encoding Standard 9
+  name=.notdef sid=0
+encoding Standard 10
+  name=.notdef sid=0
+encoding Standard 11
+  name=.notdef sid=0
+encoding Standard 12
+  name=.notdef sid=0
+encoding Standard 13
+  name=.notdef sid=0
+encoding Standard 14
+  name=.notdef sid=0
+encoding Standard 15
+  name=.notdef sid=0
+encoding Standard 16
+  name=.notdef sid=0
+encoding Standard 17
+  name=.notdef sid=0
+encoding Standard 18
+  name=.notdef sid=0
+encoding Standard 19
+  name=.notdef sid=0
+encoding Standard 20
+  name=.notdef sid=0
+encoding Standard 21
+  name=.notdef sid=0
+encoding Standard 22
+  name=.notdef sid=0
+encoding Standard 23
+  name=.notdef sid=0
+encoding Standard 24
+  name=.notdef sid=0
+encoding Standard 25
+  name=.notdef sid=0
+encoding Standard 26
+  name=.notdef sid=0
+encoding Standard 27
+  name=.notdef sid=0
+encoding Standard 28
+  name=.notdef sid=0
+encoding Standard 29
+  name=.notdef sid=0
+encoding Standard 30
+  name=.notdef sid=0
+encoding Standard 31
+  name=.notdef sid=0
+encoding Standard 32
+  name=space sid=1
+encoding Standard 33
+  name=exclam sid=2
+encoding Standard 34
+  name=quotedbl sid=3
+encoding Standard 35
+  name=numbersign sid=4
+encoding Standard 36
+  name=dollar sid=5
+encoding Standard 37
+  name=percent sid=6
+encoding Standard 38
+  name=ampersand sid=7
+encoding Standard 39
+  name=quoteright sid=8
+encoding Standard 40
+  name=parenleft sid=9
+encoding Standard 41
+  name=parenright sid=10
+encoding Standard 42
+  name=asterisk sid=11
+encoding Standard 43
+  name=plus sid=12
+encoding Standard 44
+  name=comma sid=13
+encoding Standard 45
+  name=hyphen sid=14
+encoding Standard 46
+  name=period sid=15
+encoding Standard 47
+  name=slash sid=16
+encoding Standard 48
+  name=zero sid=17
+encoding Standard 49
+  name=one sid=18
+encoding Standard 50
+  name=two sid=19
+encoding Standard 51
+  name=three sid=20
+encoding Standard 52
+  name=four sid=21
+encoding Standard 53
+  name=five sid=22
+encoding Standard 54
+  name=six sid=23
+encoding Standard 55
+  name=seven sid=24
+encoding Standard 56
+  name=eight sid=25
+encoding Standard 57
+  name=nine sid=26
+encoding Standard 58
+  name=colon sid=27
+encoding Standard 59
+  name=semicolon sid=28
+encoding Standard 60
+  name=less sid=29
+encoding Standard 61
+  name=equal sid=30
+encoding Standard 62
+  name=greater sid=31
+encoding Standard 63
+  name=question sid=32
+encoding Standard 64
+  name=at sid=33
+encoding Standard 65
+  name=A sid=34
+encoding Standard 66
+  name=B sid=35
+encoding Standard 67
+  name=C sid=36
+encoding Standard 68
+  name=D sid=37
+encoding Standard 69
+  name=E sid=38
+encoding Standard 70
+  name=F sid=39
+encoding Standard 71
+  name=G sid=40
+encoding Standard 72
+  name=H sid=41
+encoding Standard 73
+  name=I sid=42
+encoding Standard 74
+  name=J sid=43
+encoding Standard 75
+  name=K sid=44
+encoding Standard 76
+  name=L sid=45
+encoding Standard 77
+  name=M sid=46
+encoding Standard 78
+  name=N sid=47
+encoding Standard 79
+  name=O sid=48
+encoding Standard 80
+  name=P sid=49
+encoding Standard 81
+  name=Q sid=50
+encoding Standard 82
+  name=R sid=51
+encoding Standard 83
+  name=S sid=52
+encoding Standard 84
+  name=T sid=53
+encoding Standard 85
+  name=U sid=54
+encoding Standard 86
+  name=V sid=55
+encoding Standard 87
+  name=W sid=56
+encoding Standard 88
+  name=X sid=57
+encoding Standard 89
+  name=Y sid=58
+encoding Standard 90
+  name=Z sid=59
+encoding Standard 91
+  name=bracketleft sid=60
+encoding Standard 92
+  name=backslash sid=61
+encoding Standard 93
+  name=bracketright sid=62
+encoding Standard 94
+  name=asciicircum sid=63
+encoding Standard 95
+  name=underscore sid=64
+encoding Standard 96
+  name=quoteleft sid=65
+encoding Standard 97
+  name=a sid=66
+encoding Standard 98
+  name=b sid=67
+encoding Standard 99
+  name=c sid=68
+encoding Standard 100
+  name=d sid=69
+encoding Standard 101
+  name=e sid=70
+encoding Standard 102
+  name=f sid=71
+encoding Standard 103
+  name=g sid=72
+encoding Standard 104
+  name=h sid=73
+encoding Standard 105
+  name=i sid=74
+encoding Standard 106
+  name=j sid=75
+encoding Standard 107
+  name=k sid=76
+encoding Standard 108
+  name=l sid=77
+encoding Standard 109
+  name=m sid=78
+encoding Standard 110
+  name=n sid=79
+encoding Standard 111
+  name=o sid=80
+encoding Standard 112
+  name=p sid=81
+encoding Standard 113
+  name=q sid=82
+encoding Standard 114
+  name=r sid=83
+encoding Standard 115
+  name=s sid=84
+encoding Standard 116
+  name=t sid=85
+encoding Standard 117
+  name=u sid=86
+encoding Standard 118
+  name=v sid=87
+encoding Standard 119
+  name=w sid=88
+encoding Standard 120
+  name=x sid=89
+encoding Standard 121
+  name=y sid=90
+encoding Standard 122
+  name=z sid=91
+encoding Standard 123
+  name=braceleft sid=92
+encoding Standard 124
+  name=bar sid=93
+encoding Standard 125
+  name=braceright sid=94
+encoding Standard 126
+  name=asciitilde sid=95
+encoding Standard 127
+  name=.notdef sid=0
+encoding Standard 128
+  name=.notdef sid=0
+encoding Standard 129
+  name=.notdef sid=0
+encoding Standard 130
+  name=.notdef sid=0
+encoding Standard 131
+  name=.notdef sid=0
+encoding Standard 132
+  name=.notdef sid=0
+encoding Standard 133
+  name=.notdef sid=0
+encoding Standard 134
+  name=.notdef sid=0
+encoding Standard 135
+  name=.notdef sid=0
+encoding Standard 136
+  name=.notdef sid=0
+encoding Standard 137
+  name=.notdef sid=0
+encoding Standard 138
+  name=.notdef sid=0
+encoding Standard 139
+  name=.notdef sid=0
+encoding Standard 140
+  name=.notdef sid=0
+encoding Standard 141
+  name=.notdef sid=0
+encoding Standard 142
+  name=.notdef sid=0
+encoding Standard 143
+  name=.notdef sid=0
+encoding Standard 144
+  name=.notdef sid=0
+encoding Standard 145
+  name=.notdef sid=0
+encoding Standard 146
+  name=.notdef sid=0
+encoding Standard 147
+  name=.notdef sid=0
+encoding Standard 148
+  name=.notdef sid=0
+encoding Standard 149
+  name=.notdef sid=0
+encoding Standard 150
+  name=.notdef sid=0
+encoding Standard 151
+  name=.notdef sid=0
+encoding Standard 152
+  name=.notdef sid=0
+encoding Standard 153
+  name=.notdef sid=0
+encoding Standard 154
+  name=.notdef sid=0
+encoding Standard 155
+  name=.notdef sid=0
+encoding Standard 156
+  name=.notdef sid=0
+encoding Standard 157
+  name=.notdef sid=0
+encoding Standard 158
+  name=.notdef sid=0
+encoding Standard 159
+  name=.notdef sid=0
+encoding Standard 160
+  name=.notdef sid=0
+encoding Standard 161
+  name=exclamdown sid=96
+encoding Standard 162
+  name=cent sid=97
+encoding Standard 163
+  name=sterling sid=98
+encoding Standard 164
+  name=fraction sid=99
+encoding Standard 165
+  name=yen sid=100
+encoding Standard 166
+  name=florin sid=101
+encoding Standard 167
+  name=section sid=102
+encoding Standard 168
+  name=currency sid=103
+encoding Standard 169
+  name=quotesingle sid=104
+encoding Standard 170
+  name=quotedblleft sid=105
+encoding Standard 171
+  name=guillemotleft sid=106
+encoding Standard 172
+  name=guilsinglleft sid=107
+encoding Standard 173
+  name=guilsinglright sid=108
+encoding Standard 174
+  name=fi sid=109
+encoding Standard 175
+  name=fl sid=110
+encoding Standard 176
+  name=.notdef sid=0
+encoding Standard 177
+  name=endash sid=111
+encoding Standard 178
+  name=dagger sid=112
+encoding Standard 179
+  name=daggerdbl sid=113
+encoding Standard 180
+  name=periodcentered sid=114
+encoding Standard 181
+  name=.notdef sid=0
+encoding Standard 182
+  name=paragraph sid=115
+encoding Standard 183
+  name=bullet sid=116
+encoding Standard 184
+  name=quotesinglbase sid=117
+encoding Standard 185
+  name=quotedblbase sid=118
+encoding Standard 186
+  name=quotedblright sid=119
+encoding Standard 187
+  name=guillemotright sid=120
+encoding Standard 188
+  name=ellipsis sid=121
+encoding Standard 189
+  name=perthousand sid=122
+encoding Standard 190
+  name=.notdef sid=0
+encoding Standard 191
+  name=questiondown sid=123
+encoding Standard 192
+  name=.notdef sid=0
+encoding Standard 193
+  name=grave sid=124
+encoding Standard 194
+  name=acute sid=125
+encoding Standard 195
+  name=circumflex sid=126
+encoding Standard 196
+  name=tilde sid=127
+encoding Standard 197
+  name=macron sid=128
+encoding Standard 198
+  name=breve sid=129
+encoding Standard 199
+  name=dotaccent sid=130
+encoding Standard 200
+  name=dieresis sid=131
+encoding Standard 201
+  name=.notdef sid=0
+encoding Standard 202
+  name=ring sid=132
+encoding Standard 203
+  name=cedilla sid=133
+encoding Standard 204
+  name=.notdef sid=0
+encoding Standard 205
+  name=hungarumlaut sid=134
+encoding Standard 206
+  name=ogonek sid=135
+encoding Standard 207
+  name=caron sid=136
+encoding Standard 208
+  name=emdash sid=137
+encoding Standard 209
+  name=.notdef sid=0
+encoding Standard 210
+  name=.notdef sid=0
+encoding Standard 211
+  name=.notdef sid=0
+encoding Standard 212
+  name=.notdef sid=0
+encoding Standard 213
+  name=.notdef sid=0
+encoding Standard 214
+  name=.notdef sid=0
+encoding Standard 215
+  name=.notdef sid=0
+encoding Standard 216
+  name=.notdef sid=0
+encoding Standard 217
+  name=.notdef sid=0
+encoding Standard 218
+  name=.notdef sid=0
+encoding Standard 219
+  name=.notdef sid=0
+encoding Standard 220
+  name=.notdef sid=0
+encoding Standard 221
+  name=.notdef sid=0
+encoding Standard 222
+  name=.notdef sid=0
+encoding Standard 223
+  name=.notdef sid=0
+encoding Standard 224
+  name=.notdef sid=0
+encoding Standard 225
+  name=AE sid=138
+encoding Standard 226
+  name=.notdef sid=0
+encoding Standard 227
+  name=ordfeminine sid=139
+encoding Standard 228
+  name=.notdef sid=0
+encoding Standard 229
+  name=.notdef sid=0
+encoding Standard 230
+  name=.notdef sid=0
+encoding Standard 231
+  name=.notdef sid=0
+encoding Standard 232
+  name=Lslash sid=140
+encoding Standard 233
+  name=Oslash sid=141
+encoding Standard 234
+  name=OE sid=142
+encoding Standard 235
+  name=ordmasculine sid=143
+encoding Standard 236
+  name=.notdef sid=0
+encoding Standard 237
+  name=.notdef sid=0
+encoding Standard 238
+  name=.notdef sid=0
+encoding Standard 239
+  name=.notdef sid=0
+encoding Standard 240
+  name=.notdef sid=0
+encoding Standard 241
+  name=ae sid=144
+encoding Standard 242
+  name=.notdef sid=0
+encoding Standard 243
+  name=.notdef sid=0
+encoding Standard 244
+  name=.notdef sid=0
+encoding Standard 245
+  name=dotlessi sid=145
+encoding Standard 246
+  name=.notdef sid=0
+encoding Standard 247
+  name=.notdef sid=0
+encoding Standard 248
+  name=lslash sid=146
+encoding Standard 249
+  name=oslash sid=147
+encoding Standard 250
+  name=oe sid=148
+encoding Standard 251
+  name=germandbls sid=149
+encoding Standard 252
+  name=.notdef sid=0
+encoding Standard 253
+  name=.notdef sid=0
+encoding Standard 254
+  name=.notdef sid=0
+encoding Standard 255
+  name=.notdef sid=0
+encoding Expert 0
+  name=.notdef sid=0
+encoding Expert 1
+  name=.notdef sid=0
+encoding Expert 2
+  name=.notdef sid=0
+encoding Expert 3
+  name=.notdef sid=0
+encoding Expert 4
+  name=.notdef sid=0
+encoding Expert 5
+  name=.notdef sid=0
+encoding Expert 6
+  name=.notdef sid=0
+encoding Expert 7
+  name=.notdef sid=0
+encoding Expert 8
+  name=.notdef sid=0
+encoding Expert 9
+  name=.notdef sid=0
+encoding Expert 10
+  name=.notdef sid=0
+encoding Expert 11
+  name=.notdef sid=0
+encoding Expert 12
+  name=.notdef sid=0
+encoding Expert 13
+  name=.notdef sid=0
+encoding Expert 14
+  name=.notdef sid=0
+encoding Expert 15
+  name=.notdef sid=0
+encoding Expert 16
+  name=.notdef sid=0
+encoding Expert 17
+  name=.notdef sid=0
+encoding Expert 18
+  name=.notdef sid=0
+encoding Expert 19
+  name=.notdef sid=0
+encoding Expert 20
+  name=.notdef sid=0
+encoding Expert 21
+  name=.notdef sid=0
+encoding Expert 22
+  name=.notdef sid=0
+encoding Expert 23
+  name=.notdef sid=0
+encoding Expert 24
+  name=.notdef sid=0
+encoding Expert 25
+  name=.notdef sid=0
+encoding Expert 26
+  name=.notdef sid=0
+encoding Expert 27
+  name=.notdef sid=0
+encoding Expert 28
+  name=.notdef sid=0
+encoding Expert 29
+  name=.notdef sid=0
+encoding Expert 30
+  name=.notdef sid=0
+encoding Expert 31
+  name=.notdef sid=0
+encoding Expert 32
+  name=space sid=1
+encoding Expert 33
+  name=exclamsmall sid=229
+encoding Expert 34
+  name=Hungarumlautsmall sid=230
+encoding Expert 35
+  name=.notdef sid=0
+encoding Expert 36
+  name=dollaroldstyle sid=231
+encoding Expert 37
+  name=dollarsuperior sid=232
+encoding Expert 38
+  name=ampersandsmall sid=233
+encoding Expert 39
+  name=Acutesmall sid=234
+encoding Expert 40
+  name=parenleftsuperior sid=235
+encoding Expert 41
+  name=parenrightsuperior sid=236
+encoding Expert 42
+  name=twodotenleader sid=237
+encoding Expert 43
+  name=onedotenleader sid=238
+encoding Expert 44
+  name=comma sid=13
+encoding Expert 45
+  name=hyphen sid=14
+encoding Expert 46
+  name=period sid=15
+encoding Expert 47
+  name=fraction sid=99
+encoding Expert 48
+  name=zerooldstyle sid=239
+encoding Expert 49
+  name=oneoldstyle sid=240
+encoding Expert 50
+  name=twooldstyle sid=241
+encoding Expert 51
+  name=threeoldstyle sid=242
+encoding Expert 52
+  name=fouroldstyle sid=243
+encoding Expert 53
+  name=fiveoldstyle sid=244
+encoding Expert 54
+  name=sixoldstyle sid=245
+encoding Expert 55
+  name=sevenoldstyle sid=246
+encoding Expert 56
+  name=eightoldstyle sid=247
+encoding Expert 57
+  name=nineoldstyle sid=248
+encoding Expert 58
+  name=colon sid=27
+encoding Expert 59
+  name=semicolon sid=28
+encoding Expert 60
+  name=commasuperior sid=249
+encoding Expert 61
+  name=threequartersemdash sid=250
+encoding Expert 62
+  name=periodsuperior sid=251
+encoding Expert 63
+  name=questionsmall sid=252
+encoding Expert 64
+  name=.notdef sid=0
+encoding Expert 65
+  name=asuperior sid=253
+encoding Expert 66
+  name=bsuperior sid=254
+encoding Expert 67
+  name=centsuperior sid=255
+encoding Expert 68
+  name=dsuperior sid=256
+encoding Expert 69
+  name=esuperior sid=257
+encoding Expert 70
+  name=.notdef sid=0
+encoding Expert 71
+  name=.notdef sid=0
+encoding Expert 72
+  name=.notdef sid=0
+encoding Expert 73
+  name=isuperior sid=258
+encoding Expert 74
+  name=.notdef sid=0
+encoding Expert 75
+  name=.notdef sid=0
+encoding Expert 76
+  name=lsuperior sid=259
+encoding Expert 77
+  name=msuperior sid=260
+encoding Expert 78
+  name=nsuperior sid=261
+encoding Expert 79
+  name=osuperior sid=262
+encoding Expert 80
+  name=.notdef sid=0
+encoding Expert 81
+  name=.notdef sid=0
+encoding Expert 82
+  name=rsuperior sid=263
+encoding Expert 83
+  name=ssuperior sid=264
+encoding Expert 84
+  name=tsuperior sid=265
+encoding Expert 85
+  name=.notdef sid=0
+encoding Expert 86
+  name=ff sid=266
+encoding Expert 87
+  name=fi sid=109
+encoding Expert 88
+  name=fl sid=110
+encoding Expert 89
+  name=ffi sid=267
+encoding Expert 90
+  name=ffl sid=268
+encoding Expert 91
+  name=parenleftinferior sid=269
+encoding Expert 92
+  name=.notdef sid=0
+encoding Expert 93
+  name=parenrightinferior sid=270
+encoding Expert 94
+  name=Circumflexsmall sid=271
+encoding Expert 95
+  name=hyphensuperior sid=272
+encoding Expert 96
+  name=Gravesmall sid=273
+encoding Expert 97
+  name=Asmall sid=274
+encoding Expert 98
+  name=Bsmall sid=275
+encoding Expert 99
+  name=Csmall sid=276
+encoding Expert 100
+  name=Dsmall sid=277
+encoding Expert 101
+  name=Esmall sid=278
+encoding Expert 102
+  name=Fsmall sid=279
+encoding Expert 103
+  name=Gsmall sid=280
+encoding Expert 104
+  name=Hsmall sid=281
+encoding Expert 105
+  name=Ismall sid=282
+encoding Expert 106
+  name=Jsmall sid=283
+encoding Expert 107
+  name=Ksmall sid=284
+encoding Expert 108
+  name=Lsmall sid=285
+encoding Expert 109
+  name=Msmall sid=286
+encoding Expert 110
+  name=Nsmall sid=287
+encoding Expert 111
+  name=Osmall sid=288
+encoding Expert 112
+  name=Psmall sid=289
+encoding Expert 113
+  name=Qsmall sid=290
+encoding Expert 114
+  name=Rsmall sid=291
+encoding Expert 115
+  name=Ssmall sid=292
+encoding Expert 116
+  name=Tsmall sid=293
+encoding Expert 117
+  name=Usmall sid=294
+encoding Expert 118
+  name=Vsmall sid=295
+encoding Expert 119
+  name=Wsmall sid=296
+encoding Expert 120
+  name=Xsmall sid=297
+encoding Expert 121
+  name=Ysmall sid=298
+encoding Expert 122
+  name=Zsmall sid=299
+encoding Expert 123
+  name=colonmonetary sid=300
+encoding Expert 124
+  name=onefitted sid=301
+encoding Expert 125
+  name=rupiah sid=302
+encoding Expert 126
+  name=Tildesmall sid=303
+encoding Expert 127
+  name=.notdef sid=0
+encoding Expert 128
+  name=.notdef sid=0
+encoding Expert 129
+  name=.notdef sid=0
+encoding Expert 130
+  name=.notdef sid=0
+encoding Expert 131
+  name=.notdef sid=0
+encoding Expert 132
+  name=.notdef sid=0
+encoding Expert 133
+  name=.notdef sid=0
+encoding Expert 134
+  name=.notdef sid=0
+encoding Expert 135
+  name=.notdef sid=0
+encoding Expert 136
+  name=.notdef sid=0
+encoding Expert 137
+  name=.notdef sid=0
+encoding Expert 138
+  name=.notdef sid=0
+encoding Expert 139
+  name=.notdef sid=0
+encoding Expert 140
+  name=.notdef sid=0
+encoding Expert 141
+  name=.notdef sid=0
+encoding Expert 142
+  name=.notdef sid=0
+encoding Expert 143
+  name=.notdef sid=0
+encoding Expert 144
+  name=.notdef sid=0
+encoding Expert 145
+  name=.notdef sid=0
+encoding Expert 146
+  name=.notdef sid=0
+encoding Expert 147
+  name=.notdef sid=0
+encoding Expert 148
+  name=.notdef sid=0
+encoding Expert 149
+  name=.notdef sid=0
+encoding Expert 150
+  name=.notdef sid=0
+encoding Expert 151
+  name=.notdef sid=0
+encoding Expert 152
+  name=.notdef sid=0
+encoding Expert 153
+  name=.notdef sid=0
+encoding Expert 154
+  name=.notdef sid=0
+encoding Expert 155
+  name=.notdef sid=0
+encoding Expert 156
+  name=.notdef sid=0
+encoding Expert 157
+  name=.notdef sid=0
+encoding Expert 158
+  name=.notdef sid=0
+encoding Expert 159
+  name=.notdef sid=0
+encoding Expert 160
+  name=.notdef sid=0
+encoding Expert 161
+  name=exclamdownsmall sid=304
+encoding Expert 162
+  name=centoldstyle sid=305
+encoding Expert 163
+  name=Lslashsmall sid=306
+encoding Expert 164
+  name=.notdef sid=0
+encoding Expert 165
+  name=.notdef sid=0
+encoding Expert 166
+  name=Scaronsmall sid=307
+encoding Expert 167
+  name=Zcaronsmall sid=308
+encoding Expert 168
+  name=Dieresissmall sid=309
+encoding Expert 169
+  name=Brevesmall sid=310
+encoding Expert 170
+  name=Caronsmall sid=311
+encoding Expert 171
+  name=.notdef sid=0
+encoding Expert 172
+  name=Dotaccentsmall sid=312
+encoding Expert 173
+  name=.notdef sid=0
+encoding Expert 174
+  name=.notdef sid=0
+encoding Expert 175
+  name=Macronsmall sid=313
+encoding Expert 176
+  name=.notdef sid=0
+encoding Expert 177
+  name=.notdef sid=0
+encoding Expert 178
+  name=figuredash sid=314
+encoding Expert 179
+  name=hypheninferior sid=315
+encoding Expert 180
+  name=.notdef sid=0
+encoding Expert 181
+  name=.notdef sid=0
+encoding Expert 182
+  name=Ogoneksmall sid=316
+encoding Expert 183
+  name=Ringsmall sid=317
+encoding Expert 184
+  name=Cedillasmall sid=318
+encoding Expert 185
+  name=.notdef sid=0
+encoding Expert 186
+  name=.notdef sid=0
+encoding Expert 187
+  name=.notdef sid=0
+encoding Expert 188
+  name=onequarter sid=158
+encoding Expert 189
+  name=onehalf sid=155
+encoding Expert 190
+  name=threequarters sid=163
+encoding Expert 191
+  name=questiondownsmall sid=319
+encoding Expert 192
+  name=oneeighth sid=320
+encoding Expert 193
+  name=threeeighths sid=321
+encoding Expert 194
+  name=fiveeighths sid=322
+encoding Expert 195
+  name=seveneighths sid=323
+encoding Expert 196
+  name=onethird sid=324
+encoding Expert 197
+  name=twothirds sid=325
+encoding Expert 198
+  name=.notdef sid=0
+encoding Expert 199
+  name=.notdef sid=0
+encoding Expert 200
+  name=zerosuperior sid=326
+encoding Expert 201
+  name=onesuperior sid=150
+encoding Expert 202
+  name=twosuperior sid=164
+encoding Expert 203
+  name=threesuperior sid=169
+encoding Expert 204
+  name=foursuperior sid=327
+encoding Expert 205
+  name=fivesuperior sid=328
+encoding Expert 206
+  name=sixsuperior sid=329
+encoding Expert 207
+  name=sevensuperior sid=330
+encoding Expert 208
+  name=eightsuperior sid=331
+encoding Expert 209
+  name=ninesuperior sid=332
+encoding Expert 210
+  name=zeroinferior sid=333
+encoding Expert 211
+  name=oneinferior sid=334
+encoding Expert 212
+  name=twoinferior sid=335
+encoding Expert 213
+  name=threeinferior sid=336
+encoding Expert 214
+  name=fourinferior sid=337
+encoding Expert 215
+  name=fiveinferior sid=338
+encoding Expert 216
+  name=sixinferior sid=339
+encoding Expert 217
+  name=seveninferior sid=340
+encoding Expert 218
+  name=eightinferior sid=341
+encoding Expert 219
+  name=nineinferior sid=342
+encoding Expert 220
+  name=centinferior sid=343
+encoding Expert 221
+  name=dollarinferior sid=344
+encoding Expert 222
+  name=periodinferior sid=345
+encoding Expert 223
+  name=commainferior sid=346
+encoding Expert 224
+  name=Agravesmall sid=347
+encoding Expert 225
+  name=Aacutesmall sid=348
+encoding Expert 226
+  name=Acircumflexsmall sid=349
+encoding Expert 227
+  name=Atildesmall sid=350
+encoding Expert 228
+  name=Adieresissmall sid=351
+encoding Expert 229
+  name=Aringsmall sid=352
+encoding Expert 230
+  name=AEsmall sid=353
+encoding Expert 231
+  name=Ccedillasmall sid=354
+encoding Expert 232
+  name=Egravesmall sid=355
+encoding Expert 233
+  name=Eacutesmall sid=356
+encoding Expert 234
+  name=Ecircumflexsmall sid=357
+encoding Expert 235
+  name=Edieresissmall sid=358
+encoding Expert 236
+  name=Igravesmall sid=359
+encoding Expert 237
+  name=Iacutesmall sid=360
+encoding Expert 238
+  name=Icircumflexsmall sid=361
+encoding Expert 239
+  name=Idieresissmall sid=362
+encoding Expert 240
+  name=Ethsmall sid=363
+encoding Expert 241
+  name=Ntildesmall sid=364
+encoding Expert 242
+  name=Ogravesmall sid=365
+encoding Expert 243
+  name=Oacutesmall sid=366
+encoding Expert 244
+  name=Ocircumflexsmall sid=367
+encoding Expert 245
+  name=Otildesmall sid=368
+encoding Expert 246
+  name=Odieresissmall sid=369
+encoding Expert 247
+  name=OEsmall sid=370
+encoding Expert 248
+  name=Oslashsmall sid=371
+encoding Expert 249
+  name=Ugravesmall sid=372
+encoding Expert 250
+  name=Uacutesmall sid=373
+encoding Expert 251
+  name=Ucircumflexsmall sid=374
+encoding Expert 252
+  name=Udieresissmall sid=375
+encoding Expert 253
+  name=Yacutesmall sid=376
+encoding Expert 254
+  name=Thornsmall sid=377
+encoding Expert 255
+  name=Ydieresissmall sid=378
+encoding IsoLatin1 0
+  name=.notdef sid=none
+encoding IsoLatin1 1
+  name=.notdef sid=none
+encoding IsoLatin1 2
+  name=.notdef sid=none
+encoding IsoLatin1 3
+  name=.notdef sid=none
+encoding IsoLatin1 4
+  name=.notdef sid=none
+encoding IsoLatin1 5
+  name=.notdef sid=none
+encoding IsoLatin1 6
+  name=.notdef sid=none
+encoding IsoLatin1 7
+  name=.notdef sid=none
+encoding IsoLatin1 8
+  name=.notdef sid=none
+encoding IsoLatin1 9
+  name=.notdef sid=none
+encoding IsoLatin1 10
+  name=.notdef sid=none
+encoding IsoLatin1 11
+  name=.notdef sid=none
+encoding IsoLatin1 12
+  name=.notdef sid=none
+encoding IsoLatin1 13
+  name=.notdef sid=none
+encoding IsoLatin1 14
+  name=.notdef sid=none
+encoding IsoLatin1 15
+  name=.notdef sid=none
+encoding IsoLatin1 16
+  name=.notdef sid=none
+encoding IsoLatin1 17
+  name=.notdef sid=none
+encoding IsoLatin1 18
+  name=.notdef sid=none
+encoding IsoLatin1 19
+  name=.notdef sid=none
+encoding IsoLatin1 20
+  name=.notdef sid=none
+encoding IsoLatin1 21
+  name=.notdef sid=none
+encoding IsoLatin1 22
+  name=.notdef sid=none
+encoding IsoLatin1 23
+  name=.notdef sid=none
+encoding IsoLatin1 24
+  name=.notdef sid=none
+encoding IsoLatin1 25
+  name=.notdef sid=none
+encoding IsoLatin1 26
+  name=.notdef sid=none
+encoding IsoLatin1 27
+  name=.notdef sid=none
+encoding IsoLatin1 28
+  name=.notdef sid=none
+encoding IsoLatin1 29
+  name=.notdef sid=none
+encoding IsoLatin1 30
+  name=.notdef sid=none
+encoding IsoLatin1 31
+  name=.notdef sid=none
+encoding IsoLatin1 32
+  name=space sid=none
+encoding IsoLatin1 33
+  name=exclam sid=none
+encoding IsoLatin1 34
+  name=quotedbl sid=none
+encoding IsoLatin1 35
+  name=numbersign sid=none
+encoding IsoLatin1 36
+  name=dollar sid=none
+encoding IsoLatin1 37
+  name=percent sid=none
+encoding IsoLatin1 38
+  name=ampersand sid=none
+encoding IsoLatin1 39
+  name=quotesingle sid=none
+encoding IsoLatin1 40
+  name=parenleft sid=none
+encoding IsoLatin1 41
+  name=parenright sid=none
+encoding IsoLatin1 42
+  name=asterisk sid=none
+encoding IsoLatin1 43
+  name=plus sid=none
+encoding IsoLatin1 44
+  name=comma sid=none
+encoding IsoLatin1 45
+  name=hyphen sid=none
+encoding IsoLatin1 46
+  name=period sid=none
+encoding IsoLatin1 47
+  name=slash sid=none
+encoding IsoLatin1 48
+  name=zero sid=none
+encoding IsoLatin1 49
+  name=one sid=none
+encoding IsoLatin1 50
+  name=two sid=none
+encoding IsoLatin1 51
+  name=three sid=none
+encoding IsoLatin1 52
+  name=four sid=none
+encoding IsoLatin1 53
+  name=five sid=none
+encoding IsoLatin1 54
+  name=six sid=none
+encoding IsoLatin1 55
+  name=seven sid=none
+encoding IsoLatin1 56
+  name=eight sid=none
+encoding IsoLatin1 57
+  name=nine sid=none
+encoding IsoLatin1 58
+  name=colon sid=none
+encoding IsoLatin1 59
+  name=semicolon sid=none
+encoding IsoLatin1 60
+  name=less sid=none
+encoding IsoLatin1 61
+  name=equal sid=none
+encoding IsoLatin1 62
+  name=greater sid=none
+encoding IsoLatin1 63
+  name=question sid=none
+encoding IsoLatin1 64
+  name=at sid=none
+encoding IsoLatin1 65
+  name=A sid=none
+encoding IsoLatin1 66
+  name=B sid=none
+encoding IsoLatin1 67
+  name=C sid=none
+encoding IsoLatin1 68
+  name=D sid=none
+encoding IsoLatin1 69
+  name=E sid=none
+encoding IsoLatin1 70
+  name=F sid=none
+encoding IsoLatin1 71
+  name=G sid=none
+encoding IsoLatin1 72
+  name=H sid=none
+encoding IsoLatin1 73
+  name=I sid=none
+encoding IsoLatin1 74
+  name=J sid=none
+encoding IsoLatin1 75
+  name=K sid=none
+encoding IsoLatin1 76
+  name=L sid=none
+encoding IsoLatin1 77
+  name=M sid=none
+encoding IsoLatin1 78
+  name=N sid=none
+encoding IsoLatin1 79
+  name=O sid=none
+encoding IsoLatin1 80
+  name=P sid=none
+encoding IsoLatin1 81
+  name=Q sid=none
+encoding IsoLatin1 82
+  name=R sid=none
+encoding IsoLatin1 83
+  name=S sid=none
+encoding IsoLatin1 84
+  name=T sid=none
+encoding IsoLatin1 85
+  name=U sid=none
+encoding IsoLatin1 86
+  name=V sid=none
+encoding IsoLatin1 87
+  name=W sid=none
+encoding IsoLatin1 88
+  name=X sid=none
+encoding IsoLatin1 89
+  name=Y sid=none
+encoding IsoLatin1 90
+  name=Z sid=none
+encoding IsoLatin1 91
+  name=bracketleft sid=none
+encoding IsoLatin1 92
+  name=backslash sid=none
+encoding IsoLatin1 93
+  name=bracketright sid=none
+encoding IsoLatin1 94
+  name=asciicircum sid=none
+encoding IsoLatin1 95
+  name=underscore sid=none
+encoding IsoLatin1 96
+  name=quoteleft sid=none
+encoding IsoLatin1 97
+  name=a sid=none
+encoding IsoLatin1 98
+  name=b sid=none
+encoding IsoLatin1 99
+  name=c sid=none
+encoding IsoLatin1 100
+  name=d sid=none
+encoding IsoLatin1 101
+  name=e sid=none
+encoding IsoLatin1 102
+  name=f sid=none
+encoding IsoLatin1 103
+  name=g sid=none
+encoding IsoLatin1 104
+  name=h sid=none
+encoding IsoLatin1 105
+  name=i sid=none
+encoding IsoLatin1 106
+  name=j sid=none
+encoding IsoLatin1 107
+  name=k sid=none
+encoding IsoLatin1 108
+  name=l sid=none
+encoding IsoLatin1 109
+  name=m sid=none
+encoding IsoLatin1 110
+  name=n sid=none
+encoding IsoLatin1 111
+  name=o sid=none
+encoding IsoLatin1 112
+  name=p sid=none
+encoding IsoLatin1 113
+  name=q sid=none
+encoding IsoLatin1 114
+  name=r sid=none
+encoding IsoLatin1 115
+  name=s sid=none
+encoding IsoLatin1 116
+  name=t sid=none
+encoding IsoLatin1 117
+  name=u sid=none
+encoding IsoLatin1 118
+  name=v sid=none
+encoding IsoLatin1 119
+  name=w sid=none
+encoding IsoLatin1 120
+  name=x sid=none
+encoding IsoLatin1 121
+  name=y sid=none
+encoding IsoLatin1 122
+  name=z sid=none
+encoding IsoLatin1 123
+  name=braceleft sid=none
+encoding IsoLatin1 124
+  name=bar sid=none
+encoding IsoLatin1 125
+  name=braceright sid=none
+encoding IsoLatin1 126
+  name=asciitilde sid=none
+encoding IsoLatin1 127
+  name=.notdef sid=none
+encoding IsoLatin1 128
+  name=.notdef sid=none
+encoding IsoLatin1 129
+  name=.notdef sid=none
+encoding IsoLatin1 130
+  name=.notdef sid=none
+encoding IsoLatin1 131
+  name=.notdef sid=none
+encoding IsoLatin1 132
+  name=.notdef sid=none
+encoding IsoLatin1 133
+  name=.notdef sid=none
+encoding IsoLatin1 134
+  name=.notdef sid=none
+encoding IsoLatin1 135
+  name=.notdef sid=none
+encoding IsoLatin1 136
+  name=.notdef sid=none
+encoding IsoLatin1 137
+  name=.notdef sid=none
+encoding IsoLatin1 138
+  name=.notdef sid=none
+encoding IsoLatin1 139
+  name=.notdef sid=none
+encoding IsoLatin1 140
+  name=.notdef sid=none
+encoding IsoLatin1 141
+  name=.notdef sid=none
+encoding IsoLatin1 142
+  name=.notdef sid=none
+encoding IsoLatin1 143
+  name=.notdef sid=none
+encoding IsoLatin1 144
+  name=.notdef sid=none
+encoding IsoLatin1 145
+  name=.notdef sid=none
+encoding IsoLatin1 146
+  name=.notdef sid=none
+encoding IsoLatin1 147
+  name=.notdef sid=none
+encoding IsoLatin1 148
+  name=.notdef sid=none
+encoding IsoLatin1 149
+  name=.notdef sid=none
+encoding IsoLatin1 150
+  name=.notdef sid=none
+encoding IsoLatin1 151
+  name=.notdef sid=none
+encoding IsoLatin1 152
+  name=.notdef sid=none
+encoding IsoLatin1 153
+  name=.notdef sid=none
+encoding IsoLatin1 154
+  name=.notdef sid=none
+encoding IsoLatin1 155
+  name=.notdef sid=none
+encoding IsoLatin1 156
+  name=.notdef sid=none
+encoding IsoLatin1 157
+  name=.notdef sid=none
+encoding IsoLatin1 158
+  name=.notdef sid=none
+encoding IsoLatin1 159
+  name=.notdef sid=none
+encoding IsoLatin1 160
+  name=nonbreakingspace sid=none
+encoding IsoLatin1 161
+  name=exclamdown sid=none
+encoding IsoLatin1 162
+  name=cent sid=none
+encoding IsoLatin1 163
+  name=sterling sid=none
+encoding IsoLatin1 164
+  name=currency sid=none
+encoding IsoLatin1 165
+  name=yen sid=none
+encoding IsoLatin1 166
+  name=brokenbar sid=none
+encoding IsoLatin1 167
+  name=section sid=none
+encoding IsoLatin1 168
+  name=dieresis sid=none
+encoding IsoLatin1 169
+  name=copyright sid=none
+encoding IsoLatin1 170
+  name=ordfeminine sid=none
+encoding IsoLatin1 171
+  name=guillemotleft sid=none
+encoding IsoLatin1 172
+  name=logicalnot sid=none
+encoding IsoLatin1 173
+  name=softhyphen sid=none
+encoding IsoLatin1 174
+  name=registered sid=none
+encoding IsoLatin1 175
+  name=macron sid=none
+encoding IsoLatin1 176
+  name=degree sid=none
+encoding IsoLatin1 177
+  name=plusminus sid=none
+encoding IsoLatin1 178
+  name=twosuperior sid=none
+encoding IsoLatin1 179
+  name=threesuperior sid=none
+encoding IsoLatin1 180
+  name=acute sid=none
+encoding IsoLatin1 181
+  name=mu sid=none
+encoding IsoLatin1 182
+  name=paragraph sid=none
+encoding IsoLatin1 183
+  name=periodcentered sid=none
+encoding IsoLatin1 184
+  name=cedilla sid=none
+encoding IsoLatin1 185
+  name=onesuperior sid=none
+encoding IsoLatin1 186
+  name=ordmasculine sid=none
+encoding IsoLatin1 187
+  name=guillemotright sid=none
+encoding IsoLatin1 188
+  name=onequarter sid=none
+encoding IsoLatin1 189
+  name=onehalf sid=none
+encoding IsoLatin1 190
+  name=threequarters sid=none
+encoding IsoLatin1 191
+  name=questiondown sid=none
+encoding IsoLatin1 192
+  name=Agrave sid=none
+encoding IsoLatin1 193
+  name=Aacute sid=none
+encoding IsoLatin1 194
+  name=Acircumflex sid=none
+encoding IsoLatin1 195
+  name=Atilde sid=none
+encoding IsoLatin1 196
+  name=Adieresis sid=none
+encoding IsoLatin1 197
+  name=Aring sid=none
+encoding IsoLatin1 198
+  name=AE sid=none
+encoding IsoLatin1 199
+  name=Ccedilla sid=none
+encoding IsoLatin1 200
+  name=Egrave sid=none
+encoding IsoLatin1 201
+  name=Eacute sid=none
+encoding IsoLatin1 202
+  name=Ecircumflex sid=none
+encoding IsoLatin1 203
+  name=Edieresis sid=none
+encoding IsoLatin1 204
+  name=Igrave sid=none
+encoding IsoLatin1 205
+  name=Iacute sid=none
+encoding IsoLatin1 206
+  name=Icircumflex sid=none
+encoding IsoLatin1 207
+  name=Idieresis sid=none
+encoding IsoLatin1 208
+  name=Eth sid=none
+encoding IsoLatin1 209
+  name=Ntilde sid=none
+encoding IsoLatin1 210
+  name=Ograve sid=none
+encoding IsoLatin1 211
+  name=Oacute sid=none
+encoding IsoLatin1 212
+  name=Ocircumflex sid=none
+encoding IsoLatin1 213
+  name=Otilde sid=none
+encoding IsoLatin1 214
+  name=Odieresis sid=none
+encoding IsoLatin1 215
+  name=multiply sid=none
+encoding IsoLatin1 216
+  name=Oslash sid=none
+encoding IsoLatin1 217
+  name=Ugrave sid=none
+encoding IsoLatin1 218
+  name=Uacute sid=none
+encoding IsoLatin1 219
+  name=Ucircumflex sid=none
+encoding IsoLatin1 220
+  name=Udieresis sid=none
+encoding IsoLatin1 221
+  name=Yacute sid=none
+encoding IsoLatin1 222
+  name=Thorn sid=none
+encoding IsoLatin1 223
+  name=germandbls sid=none
+encoding IsoLatin1 224
+  name=agrave sid=none
+encoding IsoLatin1 225
+  name=aacute sid=none
+encoding IsoLatin1 226
+  name=acircumflex sid=none
+encoding IsoLatin1 227
+  name=atilde sid=none
+encoding IsoLatin1 228
+  name=adieresis sid=none
+encoding IsoLatin1 229
+  name=aring sid=none
+encoding IsoLatin1 230
+  name=ae sid=none
+encoding IsoLatin1 231
+  name=ccedilla sid=none
+encoding IsoLatin1 232
+  name=egrave sid=none
+encoding IsoLatin1 233
+  name=eacute sid=none
+encoding IsoLatin1 234
+  name=ecircumflex sid=none
+encoding IsoLatin1 235
+  name=edieresis sid=none
+encoding IsoLatin1 236
+  name=igrave sid=none
+encoding IsoLatin1 237
+  name=iacute sid=none
+encoding IsoLatin1 238
+  name=icircumflex sid=none
+encoding IsoLatin1 239
+  name=idieresis sid=none
+encoding IsoLatin1 240
+  name=eth sid=none
+encoding IsoLatin1 241
+  name=ntilde sid=none
+encoding IsoLatin1 242
+  name=ograve sid=none
+encoding IsoLatin1 243
+  name=oacute sid=none
+encoding IsoLatin1 244
+  name=ocircumflex sid=none
+encoding IsoLatin1 245
+  name=otilde sid=none
+encoding IsoLatin1 246
+  name=odieresis sid=none
+encoding IsoLatin1 247
+  name=divide sid=none
+encoding IsoLatin1 248
+  name=oslash sid=none
+encoding IsoLatin1 249
+  name=ugrave sid=none
+encoding IsoLatin1 250
+  name=uacute sid=none
+encoding IsoLatin1 251
+  name=ucircumflex sid=none
+encoding IsoLatin1 252
+  name=udieresis sid=none
+encoding IsoLatin1 253
+  name=yacute sid=none
+encoding IsoLatin1 254
+  name=thorn sid=none
+encoding IsoLatin1 255
+  name=ydieresis sid=none
+sid 0
+  standard .notdef
+sid 1
+  standard space
+sid 2
+  standard exclam
+sid 3
+  standard quotedbl
+sid 4
+  standard numbersign
+sid 5
+  standard dollar
+sid 6
+  standard percent
+sid 7
+  standard ampersand
+sid 8
+  standard quoteright
+sid 9
+  standard parenleft
+sid 10
+  standard parenright
+sid 11
+  standard asterisk
+sid 12
+  standard plus
+sid 13
+  standard comma
+sid 14
+  standard hyphen
+sid 15
+  standard period
+sid 16
+  standard slash
+sid 17
+  standard zero
+sid 18
+  standard one
+sid 19
+  standard two
+sid 20
+  standard three
+sid 21
+  standard four
+sid 22
+  standard five
+sid 23
+  standard six
+sid 24
+  standard seven
+sid 25
+  standard eight
+sid 26
+  standard nine
+sid 27
+  standard colon
+sid 28
+  standard semicolon
+sid 29
+  standard less
+sid 30
+  standard equal
+sid 31
+  standard greater
+sid 32
+  standard question
+sid 33
+  standard at
+sid 34
+  standard A
+sid 35
+  standard B
+sid 36
+  standard C
+sid 37
+  standard D
+sid 38
+  standard E
+sid 39
+  standard F
+sid 40
+  standard G
+sid 41
+  standard H
+sid 42
+  standard I
+sid 43
+  standard J
+sid 44
+  standard K
+sid 45
+  standard L
+sid 46
+  standard M
+sid 47
+  standard N
+sid 48
+  standard O
+sid 49
+  standard P
+sid 50
+  standard Q
+sid 51
+  standard R
+sid 52
+  standard S
+sid 53
+  standard T
+sid 54
+  standard U
+sid 55
+  standard V
+sid 56
+  standard W
+sid 57
+  standard X
+sid 58
+  standard Y
+sid 59
+  standard Z
+sid 60
+  standard bracketleft
+sid 61
+  standard backslash
+sid 62
+  standard bracketright
+sid 63
+  standard asciicircum
+sid 64
+  standard underscore
+sid 65
+  standard quoteleft
+sid 66
+  standard a
+sid 67
+  standard b
+sid 68
+  standard c
+sid 69
+  standard d
+sid 70
+  standard e
+sid 71
+  standard f
+sid 72
+  standard g
+sid 73
+  standard h
+sid 74
+  standard i
+sid 75
+  standard j
+sid 76
+  standard k
+sid 77
+  standard l
+sid 78
+  standard m
+sid 79
+  standard n
+sid 80
+  standard o
+sid 81
+  standard p
+sid 82
+  standard q
+sid 83
+  standard r
+sid 84
+  standard s
+sid 85
+  standard t
+sid 86
+  standard u
+sid 87
+  standard v
+sid 88
+  standard w
+sid 89
+  standard x
+sid 90
+  standard y
+sid 91
+  standard z
+sid 92
+  standard braceleft
+sid 93
+  standard bar
+sid 94
+  standard braceright
+sid 95
+  standard asciitilde
+sid 96
+  standard exclamdown
+sid 97
+  standard cent
+sid 98
+  standard sterling
+sid 99
+  standard fraction
+sid 100
+  standard yen
+sid 101
+  standard florin
+sid 102
+  standard section
+sid 103
+  standard currency
+sid 104
+  standard quotesingle
+sid 105
+  standard quotedblleft
+sid 106
+  standard guillemotleft
+sid 107
+  standard guilsinglleft
+sid 108
+  standard guilsinglright
+sid 109
+  standard fi
+sid 110
+  standard fl
+sid 111
+  standard endash
+sid 112
+  standard dagger
+sid 113
+  standard daggerdbl
+sid 114
+  standard periodcentered
+sid 115
+  standard paragraph
+sid 116
+  standard bullet
+sid 117
+  standard quotesinglbase
+sid 118
+  standard quotedblbase
+sid 119
+  standard quotedblright
+sid 120
+  standard guillemotright
+sid 121
+  standard ellipsis
+sid 122
+  standard perthousand
+sid 123
+  standard questiondown
+sid 124
+  standard grave
+sid 125
+  standard acute
+sid 126
+  standard circumflex
+sid 127
+  standard tilde
+sid 128
+  standard macron
+sid 129
+  standard breve
+sid 130
+  standard dotaccent
+sid 131
+  standard dieresis
+sid 132
+  standard ring
+sid 133
+  standard cedilla
+sid 134
+  standard hungarumlaut
+sid 135
+  standard ogonek
+sid 136
+  standard caron
+sid 137
+  standard emdash
+sid 138
+  standard AE
+sid 139
+  standard ordfeminine
+sid 140
+  standard Lslash
+sid 141
+  standard Oslash
+sid 142
+  standard OE
+sid 143
+  standard ordmasculine
+sid 144
+  standard ae
+sid 145
+  standard dotlessi
+sid 146
+  standard lslash
+sid 147
+  standard oslash
+sid 148
+  standard oe
+sid 149
+  standard germandbls
+sid 150
+  standard onesuperior
+sid 151
+  standard logicalnot
+sid 152
+  standard mu
+sid 153
+  standard trademark
+sid 154
+  standard Eth
+sid 155
+  standard onehalf
+sid 156
+  standard plusminus
+sid 157
+  standard Thorn
+sid 158
+  standard onequarter
+sid 159
+  standard divide
+sid 160
+  standard brokenbar
+sid 161
+  standard degree
+sid 162
+  standard thorn
+sid 163
+  standard threequarters
+sid 164
+  standard twosuperior
+sid 165
+  standard registered
+sid 166
+  standard minus
+sid 167
+  standard eth
+sid 168
+  standard multiply
+sid 169
+  standard threesuperior
+sid 170
+  standard copyright
+sid 171
+  standard Aacute
+sid 172
+  standard Acircumflex
+sid 173
+  standard Adieresis
+sid 174
+  standard Agrave
+sid 175
+  standard Aring
+sid 176
+  standard Atilde
+sid 177
+  standard Ccedilla
+sid 178
+  standard Eacute
+sid 179
+  standard Ecircumflex
+sid 180
+  standard Edieresis
+sid 181
+  standard Egrave
+sid 182
+  standard Iacute
+sid 183
+  standard Icircumflex
+sid 184
+  standard Idieresis
+sid 185
+  standard Igrave
+sid 186
+  standard Ntilde
+sid 187
+  standard Oacute
+sid 188
+  standard Ocircumflex
+sid 189
+  standard Odieresis
+sid 190
+  standard Ograve
+sid 191
+  standard Otilde
+sid 192
+  standard Scaron
+sid 193
+  standard Uacute
+sid 194
+  standard Ucircumflex
+sid 195
+  standard Udieresis
+sid 196
+  standard Ugrave
+sid 197
+  standard Yacute
+sid 198
+  standard Ydieresis
+sid 199
+  standard Zcaron
+sid 200
+  standard aacute
+sid 201
+  standard acircumflex
+sid 202
+  standard adieresis
+sid 203
+  standard agrave
+sid 204
+  standard aring
+sid 205
+  standard atilde
+sid 206
+  standard ccedilla
+sid 207
+  standard eacute
+sid 208
+  standard ecircumflex
+sid 209
+  standard edieresis
+sid 210
+  standard egrave
+sid 211
+  standard iacute
+sid 212
+  standard icircumflex
+sid 213
+  standard idieresis
+sid 214
+  standard igrave
+sid 215
+  standard ntilde
+sid 216
+  standard oacute
+sid 217
+  standard ocircumflex
+sid 218
+  standard odieresis
+sid 219
+  standard ograve
+sid 220
+  standard otilde
+sid 221
+  standard scaron
+sid 222
+  standard uacute
+sid 223
+  standard ucircumflex
+sid 224
+  standard udieresis
+sid 225
+  standard ugrave
+sid 226
+  standard yacute
+sid 227
+  standard ydieresis
+sid 228
+  standard zcaron
+sid 229
+  standard exclamsmall
+sid 230
+  standard Hungarumlautsmall
+sid 231
+  standard dollaroldstyle
+sid 232
+  standard dollarsuperior
+sid 233
+  standard ampersandsmall
+sid 234
+  standard Acutesmall
+sid 235
+  standard parenleftsuperior
+sid 236
+  standard parenrightsuperior
+sid 237
+  standard twodotenleader
+sid 238
+  standard onedotenleader
+sid 239
+  standard zerooldstyle
+sid 240
+  standard oneoldstyle
+sid 241
+  standard twooldstyle
+sid 242
+  standard threeoldstyle
+sid 243
+  standard fouroldstyle
+sid 244
+  standard fiveoldstyle
+sid 245
+  standard sixoldstyle
+sid 246
+  standard sevenoldstyle
+sid 247
+  standard eightoldstyle
+sid 248
+  standard nineoldstyle
+sid 249
+  standard commasuperior
+sid 250
+  standard threequartersemdash
+sid 251
+  standard periodsuperior
+sid 252
+  standard questionsmall
+sid 253
+  standard asuperior
+sid 254
+  standard bsuperior
+sid 255
+  standard centsuperior
+sid 256
+  standard dsuperior
+sid 257
+  standard esuperior
+sid 258
+  standard isuperior
+sid 259
+  standard lsuperior
+sid 260
+  standard msuperior
+sid 261
+  standard nsuperior
+sid 262
+  standard osuperior
+sid 263
+  standard rsuperior
+sid 264
+  standard ssuperior
+sid 265
+  standard tsuperior
+sid 266
+  standard ff
+sid 267
+  standard ffi
+sid 268
+  standard ffl
+sid 269
+  standard parenleftinferior
+sid 270
+  standard parenrightinferior
+sid 271
+  standard Circumflexsmall
+sid 272
+  standard hyphensuperior
+sid 273
+  standard Gravesmall
+sid 274
+  standard Asmall
+sid 275
+  standard Bsmall
+sid 276
+  standard Csmall
+sid 277
+  standard Dsmall
+sid 278
+  standard Esmall
+sid 279
+  standard Fsmall
+sid 280
+  standard Gsmall
+sid 281
+  standard Hsmall
+sid 282
+  standard Ismall
+sid 283
+  standard Jsmall
+sid 284
+  standard Ksmall
+sid 285
+  standard Lsmall
+sid 286
+  standard Msmall
+sid 287
+  standard Nsmall
+sid 288
+  standard Osmall
+sid 289
+  standard Psmall
+sid 290
+  standard Qsmall
+sid 291
+  standard Rsmall
+sid 292
+  standard Ssmall
+sid 293
+  standard Tsmall
+sid 294
+  standard Usmall
+sid 295
+  standard Vsmall
+sid 296
+  standard Wsmall
+sid 297
+  standard Xsmall
+sid 298
+  standard Ysmall
+sid 299
+  standard Zsmall
+sid 300
+  standard colonmonetary
+sid 301
+  standard onefitted
+sid 302
+  standard rupiah
+sid 303
+  standard Tildesmall
+sid 304
+  standard exclamdownsmall
+sid 305
+  standard centoldstyle
+sid 306
+  standard Lslashsmall
+sid 307
+  standard Scaronsmall
+sid 308
+  standard Zcaronsmall
+sid 309
+  standard Dieresissmall
+sid 310
+  standard Brevesmall
+sid 311
+  standard Caronsmall
+sid 312
+  standard Dotaccentsmall
+sid 313
+  standard Macronsmall
+sid 314
+  standard figuredash
+sid 315
+  standard hypheninferior
+sid 316
+  standard Ogoneksmall
+sid 317
+  standard Ringsmall
+sid 318
+  standard Cedillasmall
+sid 319
+  standard questiondownsmall
+sid 320
+  standard oneeighth
+sid 321
+  standard threeeighths
+sid 322
+  standard fiveeighths
+sid 323
+  standard seveneighths
+sid 324
+  standard onethird
+sid 325
+  standard twothirds
+sid 326
+  standard zerosuperior
+sid 327
+  standard foursuperior
+sid 328
+  standard fivesuperior
+sid 329
+  standard sixsuperior
+sid 330
+  standard sevensuperior
+sid 331
+  standard eightsuperior
+sid 332
+  standard ninesuperior
+sid 333
+  standard zeroinferior
+sid 334
+  standard oneinferior
+sid 335
+  standard twoinferior
+sid 336
+  standard threeinferior
+sid 337
+  standard fourinferior
+sid 338
+  standard fiveinferior
+sid 339
+  standard sixinferior
+sid 340
+  standard seveninferior
+sid 341
+  standard eightinferior
+sid 342
+  standard nineinferior
+sid 343
+  standard centinferior
+sid 344
+  standard dollarinferior
+sid 345
+  standard periodinferior
+sid 346
+  standard commainferior
+sid 347
+  standard Agravesmall
+sid 348
+  standard Aacutesmall
+sid 349
+  standard Acircumflexsmall
+sid 350
+  standard Atildesmall
+sid 351
+  standard Adieresissmall
+sid 352
+  standard Aringsmall
+sid 353
+  standard AEsmall
+sid 354
+  standard Ccedillasmall
+sid 355
+  standard Egravesmall
+sid 356
+  standard Eacutesmall
+sid 357
+  standard Ecircumflexsmall
+sid 358
+  standard Edieresissmall
+sid 359
+  standard Igravesmall
+sid 360
+  standard Iacutesmall
+sid 361
+  standard Icircumflexsmall
+sid 362
+  standard Idieresissmall
+sid 363
+  standard Ethsmall
+sid 364
+  standard Ntildesmall
+sid 365
+  standard Ogravesmall
+sid 366
+  standard Oacutesmall
+sid 367
+  standard Ocircumflexsmall
+sid 368
+  standard Otildesmall
+sid 369
+  standard Odieresissmall
+sid 370
+  standard OEsmall
+sid 371
+  standard Oslashsmall
+sid 372
+  standard Ugravesmall
+sid 373
+  standard Uacutesmall
+sid 374
+  standard Ucircumflexsmall
+sid 375
+  standard Udieresissmall
+sid 376
+  standard Yacutesmall
+sid 377
+  standard Thornsmall
+sid 378
+  standard Ydieresissmall
+sid 379
+  standard 001.000
+sid 380
+  standard 001.001
+sid 381
+  standard 001.002
+sid 382
+  standard 001.003
+sid 383
+  standard Black
+sid 384
+  standard Bold
+sid 385
+  standard Book
+sid 386
+  standard Light
+sid 387
+  standard Medium
+sid 388
+  standard Regular
+sid 389
+  standard Roman
+sid 390
+  standard Semibold
+sid 391
+  index 0
+sid 392
+  index 1
+sid 393
+  index 2
+sid 394
+  index 3
+sid 395
+  index 4
+sid 396
+  index 5
+sid 397
+  index 6
+sid 398
+  index 7
+sid 399
+  index 8
+sid 400
+  index 9
+sid 1000
+  index 609
+sid 32767
+  index 32376
+sid 65534
+  index 65143
+sid 65535
+  index 65144
+sid_from_i32 0
+  0
+sid_from_i32 390
+  390
+sid_from_i32 391
+  391
+sid_from_i32 65535
+  65535
+sid_from_i32 65536
+  0
+sid_from_i32 65927
+  391
+sid_from_i32 -1
+  65535
+sid_from_i32 -2147483648
+  0

@@ -1,0 +1,3 @@
+{
+  "placement/terrain/symbol-height-offset-occluded-ground": "On OpenHarmony's emulator (Mesa 22.2.5 llvmpipe), whose anisotropic filtering mln-rs doesn't use, terrain drapes' edges filter differently, past the test's allowance; Mesa 26's llvmpipe, with anisotropy, matches"
+}

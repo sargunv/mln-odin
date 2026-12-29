@@ -1,0 +1,7 @@
+location 0 source=Varc
+glyph 0 size=178
+  units Err(font data was malformed) n=8 M40a00000,40f00000 L41fc0000,40f00000 L41fc0000,42740000 Z M41a00000,41200000 L42980000,41200000 L42980000,42f80000 Z
+  16 Err(font data was malformed) n=8 fnv=e56092191ab88206
+  37.5 Err(font data was malformed) n=8 fnv=b867d575e12d5b4f
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0

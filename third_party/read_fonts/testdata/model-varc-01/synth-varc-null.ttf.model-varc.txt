@@ -1,0 +1,5 @@
+location 0 source=Glyf
+location 1 source=Glyf
+location 2 source=Glyf
+location 3 source=Glyf
+location 4 source=Glyf

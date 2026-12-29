@@ -1,0 +1,1250 @@
+anchored/greedy	0	1	1	0a	y	first	leftmost	-	0	9	1	(abc)+	abcabcabc	1	0:0-9	0:0-9,6-9	0:9	0=0:	1=0:0	2=0:0,9	3=0:0,9,6	4=0:0,9,6,9
+anchored/greedy-earliest	0	1	1	0a	y	first	earliest	-	0	9	1	(abc)+	abcabcabc	1	0:0-3 0:3-6 0:6-9	0:0-3,0-3 0:3-6,3-6 0:6-9,6-9	0:3	0=0:	1=0:0	2=0:0,3	3=0:0,3,0	4=0:0,3,0,3
+anchored/nongreedy	0	1	1	0a	y	first	leftmost	-	0	9	1	(abc)+?	abcabcabc	1	0:0-3 0:3-6 0:6-9	0:0-3,0-3 0:3-6,3-6 0:6-9,6-9	0:3	0=0:	1=0:0	2=0:0,3	3=0:0,3,0	4=0:0,3,0,3
+anchored/nongreedy-all	0	1	1	0a	y	all	leftmost	-	0	9	1	(abc)+?	abcabcabc	1	0:0-9	0:0-9,6-9	0:9	0=0:	1=0:0	2=0:0,9	3=0:0,9,6	4=0:0,9,6,9
+anchored/word-boundary-unicode-01	0	1	1	0a	y	first	leftmost	-	0	9	1	\\b\\w+\\b	\xce\xb2\xce\xb2\xce\xb2\xe2\x98\x83	1	0:0-6	0:0-6	0:6	0=0:	1=0:0	2=0:0,6
+anchored/word-boundary-nounicode-01	0	0	1	0a	y	first	leftmost	-	0	5	1	\\b\\w+\\b	abc\xce\xb2	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+anchored/no-match-at-start	0	1	1	0a	y	first	leftmost	-	0	3	1	.c	abc	0	-	-	-	0=-:	1=-:_	2=-:_,_
+anchored/no-match-at-start-bounds	0	1	1	0a	y	first	leftmost	-	1	4	1	.c	aabc	0	-	-	-	0=-:	1=-:_	2=-:_,_
+anchored/no-match-at-start-reverse-inner	0	1	1	0a	y	first	leftmost	-	0	4	1	.c[a-z]	abcz	0	-	-	-	0=-:	1=-:_	2=-:_,_
+anchored/no-match-at-start-reverse-inner-bounds	0	1	1	0a	y	first	leftmost	-	1	5	1	.c[a-z]	aabcz	0	-	-	-	0=-:	1=-:_	2=-:_,_
+anchored/no-match-at-start-reverse-anchored	0	1	1	0a	y	first	leftmost	-	0	4	1	.c[a-z]$	abcz	0	-	-	-	0=-:	1=-:_	2=-:_,_
+anchored/no-match-at-start-reverse-anchored-bounds	0	1	1	0a	y	first	leftmost	-	1	5	1	.c[a-z]$	aabcz	0	-	-	-	0=-:	1=-:_	2=-:_,_
+bytes/word-boundary-ascii	0	0	0	0a	n	first	leftmost	-	0	3	1	 \\b	 \xce\xb4	0	-	-	-	0=-:	1=-:_	2=-:_,_
+bytes/word-boundary-unicode	0	1	0	0a	n	first	leftmost	-	0	3	1	 \\b	 \xce\xb4	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+bytes/word-boundary-ascii-not	0	0	0	0a	n	first	leftmost	-	0	3	1	 \\B	 \xce\xb4	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+bytes/word-boundary-unicode-not	0	1	0	0a	n	first	leftmost	-	0	3	1	 \\B	 \xce\xb4	0	-	-	-	0=-:	1=-:_	2=-:_,_
+bytes/perl-word-ascii	0	0	0	0a	n	first	leftmost	-	0	3	1	\\w+	a\xce\xb4	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+bytes/perl-word-unicode	0	1	0	0a	n	first	leftmost	-	0	3	1	\\w+	a\xce\xb4	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+bytes/perl-decimal-ascii	0	0	0	0a	n	first	leftmost	-	0	8	1	\\d+	1\xe0\xa5\xa8\xe0\xa5\xa99	1	0:0-1 0:7-8	0:0-1 0:7-8	0:1	0=0:	1=0:0	2=0:0,1
+bytes/perl-decimal-unicode	0	1	0	0a	n	first	leftmost	-	0	8	1	\\d+	1\xe0\xa5\xa8\xe0\xa5\xa99	1	0:0-8	0:0-8	0:8	0=0:	1=0:0	2=0:0,8
+bytes/perl-whitespace-ascii	0	0	0	0a	n	first	leftmost	-	0	4	1	\\s+	 \xe1\x9a\x80	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+bytes/perl-whitespace-unicode	0	1	0	0a	n	first	leftmost	-	0	4	1	\\s+	 \xe1\x9a\x80	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+bytes/mixed-dot	0	1	0	0a	n	first	leftmost	-	0	5	1	(.+)(?-u)(.+)	\xce\x93\xce\x94\xff	1	0:0-5	0:0-5,0-4,4-5	0:5	0=0:	1=0:0	2=0:0,5	3=0:0,5,0	6=0:0,5,0,4,4,5
+bytes/case-one-ascii	1	0	0	0a	n	first	leftmost	-	0	1	1	a	A	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+bytes/case-one-unicode	1	1	0	0a	n	first	leftmost	-	0	1	1	a	A	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+bytes/case-class-simple-ascii	1	0	0	0a	n	first	leftmost	-	0	5	1	[a-z]+	AaAaA	1	0:0-5	0:0-5	0:5	0=0:	1=0:0	2=0:0,5
+bytes/case-class-ascii	1	0	0	0a	n	first	leftmost	-	0	7	1	[a-z]+	aA\xe2\x84\xaaaA	1	0:0-2 0:5-7	0:0-2 0:5-7	0:2	0=0:	1=0:0	2=0:0,2
+bytes/case-class-unicode	1	1	0	0a	n	first	leftmost	-	0	7	1	[a-z]+	aA\xe2\x84\xaaaA	1	0:0-7	0:0-7	0:7	0=0:	1=0:0	2=0:0,7
+bytes/negate-ascii	0	0	0	0a	n	first	leftmost	-	0	2	1	[^a]	\xce\xb4	1	0:0-1 0:1-2	0:0-1 0:1-2	0:1	0=0:	1=0:0	2=0:0,1
+bytes/negate-unicode	0	1	0	0a	n	first	leftmost	-	0	2	1	[^a]	\xce\xb4	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+bytes/dotstar-prefix-ascii	0	0	0	0a	n	first	leftmost	-	0	2	1	a	\xffa	1	0:1-2	0:1-2	0:2	0=0:	1=0:1	2=0:1,2
+bytes/dotstar-prefix-unicode	0	1	0	0a	n	first	leftmost	-	0	2	1	a	\xffa	1	0:1-2	0:1-2	0:2	0=0:	1=0:1	2=0:1,2
+bytes/null-bytes	0	0	0	0a	n	first	leftmost	-	0	4	1	(?P<cstr>[^\\x00]+)\\x00	foo\x00	1	0:0-4	0:0-4,0-3	0:4	0=0:	1=0:0	2=0:0,4	3=0:0,4,0	4=0:0,4,0,3
+bytes/invalid-utf8-anchor-100	0	0	0	0a	n	first	leftmost	-	0	22	1	\\xCC?^	\x8d#;\x1a\xa4s3\x05foobarX\\\x0f0t\xe4\x9b\xa4	1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+bytes/invalid-utf8-anchor-200	0	0	0	0a	n	first	leftmost	-	0	22	1	^\\xf7|4\\xff\\d\\x8a\\x8a\\x8a\\x8a\\x8a\\x8a\\x8a\\x8a\\x8a\\x8a\\x8a\\x8a\\x8a##########[] d\\x8a\\x8a\\x8a\\x8a\\x8a\\x8a\\x8a\\x8a\\x8a\\x8a\\x8a\\x8a\\x8a##########\\[] #####\\x80\\S7|$	\x8d#;\x1a\xa4s3\x05foobarX\\\x0f0t\xe4\x9b\xa4	1	0:22-22	0:22-22	0:22	0=0:	1=0:22	2=0:22,22
+bytes/invalid-utf8-anchor-300	0	0	0	0a	n	first	leftmost	-	0	22	1	^|ddp\\xff\\xffdddddlQd@\\x80	\x8d#;\x1a\xa4s3\x05foobarX\\\x0f0t\xe4\x9b\xa4	1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+bytes/word-boundary-ascii-100	0	0	0	0a	n	first	leftmost	-	0	5	1	\\Bx\\B	\xc3\xa1x\xce\xb2	0	-	-	-	0=-:	1=-:_	2=-:_,_
+bytes/word-boundary-ascii-200	0	0	0	0a	n	first	leftmost	-	0	5	1	\\B	0\xf1\xbe\xbd\x9e	1	0:2-2 0:3-3 0:4-4 0:5-5	0:2-2 0:3-3 0:4-4 0:5-5	0:2	0=0:	1=0:2	2=0:2,2
+crazy/nothing-empty	0	1	1	0a	n	first	leftmost	-	0	0	0		0	-	-	-	0=-:
+crazy/nothing-something	0	1	1	0a	n	first	leftmost	-	0	3	0	wat	0	-	-	-	0=-:
+crazy/ranges	0	1	1	0a	n	first	leftmost	-	0	8	1	(?-u)\\b(?:[0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])\\b	num: 255	1	0:5-8	0:5-8	0:8	0=0:	1=0:5	2=0:5,8
+crazy/ranges-not	0	1	1	0a	n	first	leftmost	-	0	8	1	(?-u)\\b(?:[0-9]|[1-9][0-9]|1[0-9][0-9]|2[0-4][0-9]|25[0-5])\\b	num: 256	0	-	-	-	0=-:	1=-:_	2=-:_,_
+crazy/float1	0	1	1	0a	n	first	leftmost	-	0	3	1	[-+]?[0-9]*\\.?[0-9]+	0.1	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+crazy/float2	0	1	1	0a	n	first	leftmost	1	0	5	1	[-+]?[0-9]*\\.?[0-9]+	0.1.2	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+crazy/float3	0	1	1	0a	n	first	leftmost	-	0	4	1	[-+]?[0-9]*\\.?[0-9]+	a1.2	1	0:1-4	0:1-4	0:4	0=0:	1=0:1	2=0:1,4
+crazy/float4	0	1	1	0a	n	first	leftmost	-	0	3	1	[-+]?[0-9]*\\.?[0-9]+	1.a	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+crazy/float5	0	1	1	0a	n	first	leftmost	-	0	3	1	^[-+]?[0-9]*\\.?[0-9]+$	1.a	0	-	-	-	0=-:	1=-:_	2=-:_,_
+crazy/email	0	1	1	0a	n	first	leftmost	-	0	27	1	(?i-u)\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,4}\\b	mine is jam.slam@gmail.com 	1	0:8-26	0:8-26	0:26	0=0:	1=0:8	2=0:8,26
+crazy/email-not	0	1	1	0a	n	first	leftmost	-	0	23	1	(?i-u)\\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,4}\\b	mine is jam.slam@gmail 	0	-	-	-	0=-:	1=-:_	2=-:_,_
+crazy/email-big	0	1	1	0a	n	first	leftmost	-	0	27	1	[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?	mine is jam.slam@gmail.com 	1	0:8-26	0:8-26	0:26	0=0:	1=0:8	2=0:8,26
+crazy/date1	0	0	1	0a	n	first	leftmost	-	0	10	1	^(?:19|20)\\d\\d[- /.](?:0[1-9]|1[012])[- /.](?:0[1-9]|[12][0-9]|3[01])$	1900-01-01	1	0:0-10	0:0-10	0:10	0=0:	1=0:0	2=0:0,10
+crazy/date2	0	0	1	0a	n	first	leftmost	-	0	10	1	^(?:19|20)\\d\\d[- /.](?:0[1-9]|1[012])[- /.](?:0[1-9]|[12][0-9]|3[01])$	1900-00-01	0	-	-	-	0=-:	1=-:_	2=-:_,_
+crazy/date3	0	0	1	0a	n	first	leftmost	-	0	10	1	^(?:19|20)\\d\\d[- /.](?:0[1-9]|1[012])[- /.](?:0[1-9]|[12][0-9]|3[01])$	1900-13-01	0	-	-	-	0=-:	1=-:_	2=-:_,_
+crazy/start-end-empty	0	1	1	0a	n	first	leftmost	-	0	0	1	^$		1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+crazy/start-end-empty-rev	0	1	1	0a	n	first	leftmost	-	0	0	1	$^		1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+crazy/start-end-empty-many-1	0	1	1	0a	n	first	leftmost	-	0	0	1	^$^$^$		1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+crazy/start-end-empty-many-2	0	1	1	0a	n	first	leftmost	-	0	0	1	^^^$$$		1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+crazy/start-end-empty-rep	0	1	1	0a	n	first	leftmost	-	0	5	1	(?:^$)*	a\nb\nc	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0
+crazy/start-end-empty-rep-rev	0	1	1	0a	n	first	leftmost	-	0	5	1	(?:$^)*	a\nb\nc	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0
+crazy/neg-class-letter	0	1	1	0a	n	first	leftmost	-	0	3	1	[^ac]	acx	1	0:2-3	0:2-3	0:3	0=0:	1=0:2	2=0:2,3
+crazy/neg-class-letter-comma	0	1	1	0a	n	first	leftmost	-	0	3	1	[^a,]	a,x	1	0:2-3	0:2-3	0:3	0=0:	1=0:2	2=0:2,3
+crazy/neg-class-letter-space	0	1	1	0a	n	first	leftmost	-	0	3	1	[^a[:space:]]	a x	1	0:2-3	0:2-3	0:3	0=0:	1=0:2	2=0:2,3
+crazy/neg-class-comma	0	1	1	0a	n	first	leftmost	-	0	3	1	[^,]	,,x	1	0:2-3	0:2-3	0:3	0=0:	1=0:2	2=0:2,3
+crazy/neg-class-space	0	1	1	0a	n	first	leftmost	-	0	2	1	[^[:space:]]	 a	1	0:1-2	0:1-2	0:2	0=0:	1=0:1	2=0:1,2
+crazy/neg-class-space-comma	0	1	1	0a	n	first	leftmost	-	0	3	1	[^,[:space:]]	, a	1	0:2-3	0:2-3	0:3	0=0:	1=0:2	2=0:2,3
+crazy/neg-class-comma-space	0	1	1	0a	n	first	leftmost	-	0	3	1	[^[:space:],]	 ,a	1	0:2-3	0:2-3	0:3	0=0:	1=0:2	2=0:2,3
+crazy/neg-class-ascii	0	1	1	0a	n	first	leftmost	-	0	2	1	[^[:alpha:]Z]	A1	1	0:1-2	0:1-2	0:2	0=0:	1=0:1	2=0:1,2
+crazy/lazy-many-many	0	1	1	0a	n	first	leftmost	-	0	3	1	(?:(?:.*)*?)=	a=b	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+crazy/lazy-many-optional	0	1	1	0a	n	first	leftmost	-	0	3	1	(?:(?:.?)*?)=	a=b	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+crazy/lazy-one-many-many	0	1	1	0a	n	first	leftmost	-	0	3	1	(?:(?:.*)+?)=	a=b	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+crazy/lazy-one-many-optional	0	1	1	0a	n	first	leftmost	-	0	3	1	(?:(?:.?)+?)=	a=b	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+crazy/lazy-range-min-many	0	1	1	0a	n	first	leftmost	-	0	3	1	(?:(?:.*){1,}?)=	a=b	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+crazy/lazy-range-many	0	1	1	0a	n	first	leftmost	-	0	3	1	(?:(?:.*){1,2}?)=	a=b	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+crazy/greedy-many-many	0	1	1	0a	n	first	leftmost	-	0	3	1	(?:(?:.*)*)=	a=b	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+crazy/greedy-many-optional	0	1	1	0a	n	first	leftmost	-	0	3	1	(?:(?:.?)*)=	a=b	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+crazy/greedy-one-many-many	0	1	1	0a	n	first	leftmost	-	0	3	1	(?:(?:.*)+)=	a=b	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+crazy/greedy-one-many-optional	0	1	1	0a	n	first	leftmost	-	0	3	1	(?:(?:.?)+)=	a=b	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+crazy/greedy-range-min-many	0	1	1	0a	n	first	leftmost	-	0	3	1	(?:(?:.*){1,})=	a=b	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+crazy/greedy-range-many	0	1	1	0a	n	first	leftmost	-	0	3	1	(?:(?:.*){1,2})=	a=b	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+crazy/empty1	0	1	1	0a	n	first	leftmost	-	0	0	1			1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+crazy/empty2	0	1	1	0a	n	first	leftmost	-	0	3	1		abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+crazy/empty3	0	1	1	0a	n	first	leftmost	-	0	3	1	(?:)	abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+crazy/empty4	0	1	1	0a	n	first	leftmost	-	0	3	1	(?:)*	abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+crazy/empty5	0	1	1	0a	n	first	leftmost	-	0	3	1	(?:)+	abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+crazy/empty6	0	1	1	0a	n	first	leftmost	-	0	3	1	(?:)?	abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+crazy/empty7	0	1	1	0a	n	first	leftmost	-	0	3	1	(?:)(?:)	abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+crazy/empty8	0	1	1	0a	n	first	leftmost	-	0	3	1	(?:)+|z	abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+crazy/empty9	0	1	1	0a	n	first	leftmost	-	0	3	1	z|(?:)+	abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+crazy/empty10	0	1	1	0a	n	first	leftmost	-	0	3	1	(?:)+|b	abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+crazy/empty11	0	1	1	0a	n	first	leftmost	-	0	3	1	b|(?:)+	abc	1	0:0-0 0:1-2 0:3-3	0:0-0 0:1-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+crlf/basic	0	1	1	0a	n	first	leftmost	-	0	13	1	(?mR)^[a-z]+$	abc\r\ndef\r\nxyz	1	0:0-3 0:5-8 0:10-13	0:0-3 0:5-8 0:10-13	0:3	0=0:	1=0:0	2=0:0,3
+crlf/start-end-non-empty	0	1	1	0a	n	first	leftmost	-	0	13	1	(?mR)^$	abc\r\ndef\r\nxyz	0	-	-	-	0=-:	1=-:_	2=-:_,_
+crlf/start-end-empty	0	1	1	0a	n	first	leftmost	-	0	0	1	(?mR)^$		1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+crlf/start-end-before-after	0	1	1	0a	n	first	leftmost	-	0	2	1	(?mR)^$	\r\n	1	0:0-0 0:2-2	0:0-0 0:2-2	0:0	0=0:	1=0:0	2=0:0,0
+crlf/start-no-split	0	1	1	0a	n	first	leftmost	-	0	13	1	(?mR)^	abc\r\ndef\r\nxyz	1	0:0-0 0:5-5 0:10-10	0:0-0 0:5-5 0:10-10	0:0	0=0:	1=0:0	2=0:0,0
+crlf/start-no-split-adjacent	0	1	1	0a	n	first	leftmost	-	0	6	1	(?mR)^	\r\n\r\n\r\n	1	0:0-0 0:2-2 0:4-4 0:6-6	0:0-0 0:2-2 0:4-4 0:6-6	0:0	0=0:	1=0:0	2=0:0,0
+crlf/start-no-split-adjacent-cr	0	1	1	0a	n	first	leftmost	-	0	3	1	(?mR)^	\r\r\r	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+crlf/start-no-split-adjacent-lf	0	1	1	0a	n	first	leftmost	-	0	3	1	(?mR)^	\n\n\n	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+crlf/end-no-split	0	1	1	0a	n	first	leftmost	-	0	13	1	(?mR)$	abc\r\ndef\r\nxyz	1	0:3-3 0:8-8 0:13-13	0:3-3 0:8-8 0:13-13	0:3	0=0:	1=0:3	2=0:3,3
+crlf/end-no-split-adjacent	0	1	1	0a	n	first	leftmost	-	0	6	1	(?mR)$	\r\n\r\n\r\n	1	0:0-0 0:2-2 0:4-4 0:6-6	0:0-0 0:2-2 0:4-4 0:6-6	0:0	0=0:	1=0:0	2=0:0,0
+crlf/end-no-split-adjacent-cr	0	1	1	0a	n	first	leftmost	-	0	3	1	(?mR)$	\r\r\r	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+crlf/end-no-split-adjacent-lf	0	1	1	0a	n	first	leftmost	-	0	3	1	(?mR)$	\n\n\n	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+crlf/dot-no-crlf	0	1	1	0a	n	first	leftmost	-	0	6	1	(?R).	\r\n\r\n\r\n	0	-	-	-	0=-:	1=-:_	2=-:_,_
+crlf/onepass-wrong-crlf-with-capture	0	1	1	0a	n	first	leftmost	-	0	3	1	(?Rm:().$)	ZZ\r	1	0:1-2	0:1-2,1-1	0:2	0=0:	1=0:1	2=0:1,2	3=0:1,2,1	4=0:1,2,1,1
+crlf/onepass-wrong-crlf-anchored	0	1	1	0a	y	first	leftmost	-	1	3	1	(?Rm:.$)	ZZ\r	1	0:1-2	0:1-2	0:2	0=0:	1=0:1	2=0:1,2
+earliest/no-greedy-100	0	1	1	0a	n	first	earliest	-	0	3	1	a+	aaa	1	0:0-1 0:1-2 0:2-3	0:0-1 0:1-2 0:2-3	0:1	0=0:	1=0:0	2=0:0,1
+earliest/no-greedy-200	0	1	1	0a	n	first	earliest	-	0	8	1	abc+	zzzabccc	1	0:3-6	0:3-6	0:6	0=0:	1=0:3	2=0:3,6
+earliest/is-ungreedy	0	1	1	0a	n	first	earliest	-	0	3	1	a+?	aaa	1	0:0-1 0:1-2 0:2-3	0:0-1 0:1-2 0:2-3	0:1	0=0:	1=0:0	2=0:0,1
+earliest/look-start-test	0	1	1	0a	n	first	earliest	-	0	3	1	^(abc|a)	abc	1	0:0-1	0:0-1,0-1	0:1	0=0:	1=0:0	2=0:0,1	3=0:0,1,0	4=0:0,1,0,1
+earliest/look-end-test	0	1	1	0a	n	first	earliest	-	0	3	1	(abc|a)$	abc	1	0:0-3	0:0-3,0-3	0:3	0=0:	1=0:0	2=0:0,3	3=0:0,3,0	4=0:0,3,0,3
+earliest/no-leftmost-first-100	0	1	1	0a	n	first	earliest	-	0	3	1	abc|a	abc	1	*	*	*	0=0:	1=0:0	*
+earliest/no-leftmost-first-200	0	1	1	0a	n	first	earliest	-	0	3	1	aba|a	aba	1	*	*	*	0=0:	1=0:0	*
+empty/100	0	1	1	0a	n	first	leftmost	-	0	3	1	|b	abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+empty/110	0	1	1	0a	n	first	leftmost	-	0	3	1	b|	abc	1	0:0-0 0:1-2 0:3-3	0:0-0 0:1-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+empty/120	0	1	1	0a	n	first	leftmost	-	0	3	1	|z	abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+empty/130	0	1	1	0a	n	first	leftmost	-	0	3	1	z|	abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+empty/200	0	1	1	0a	n	first	leftmost	-	0	3	1	|	abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+empty/210	0	1	1	0a	n	first	leftmost	-	0	3	1	||	abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+empty/220	0	1	1	0a	n	first	leftmost	-	0	3	1	||b	abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+empty/230	0	1	1	0a	n	first	leftmost	-	0	3	1	b||	abc	1	0:0-0 0:1-2 0:3-3	0:0-0 0:1-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+empty/240	0	1	1	0a	n	first	leftmost	-	0	3	1	||z	abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+empty/300	0	1	1	0a	n	first	leftmost	-	0	3	1	(?:)|b	abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+empty/310	0	1	1	0a	n	first	leftmost	-	0	3	1	b|(?:)	abc	1	0:0-0 0:1-2 0:3-3	0:0-0 0:1-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+empty/320	0	1	1	0a	n	first	leftmost	-	0	3	1	(?:|)	abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+empty/330	0	1	1	0a	n	first	leftmost	-	0	3	1	(?:|)|z	abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+empty/400	0	1	1	0a	n	first	leftmost	-	0	3	1	a(?:)|b	abc	1	0:0-1 0:1-2	0:0-1 0:1-2	0:1	0=0:	1=0:0	2=0:0,1
+empty/500	0	1	1	0a	n	first	leftmost	-	0	0	1			1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+empty/510	0	1	1	0a	n	first	leftmost	-	0	1	1		a	1	0:0-0 0:1-1	0:0-0 0:1-1	0:0	0=0:	1=0:0	2=0:0,0
+empty/520	0	1	1	0a	n	first	leftmost	-	0	3	1		abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+empty/600	0	1	1	0a	n	first	leftmost	-	0	3	1	(?:|a)*	aaa	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+empty/610	0	1	1	0a	n	first	leftmost	-	0	3	1	(?:|a)+	aaa	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+expensive/regression-many-repeat-no-stack-overflow	0	1	1	0a	n	first	leftmost	-	0	1	1	^.{1,2500}	a	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+expensive/backtrack-blow-visited-capacity	0	1	1	0a	n	first	leftmost	-	0	152	1	\\pL{50}	abcdefghijklmnopqrstuvwxyabcdefghijklmnopqrstuvwxyabcdefghijklmnopqrstuvwxyabcdefghijklmnopqrstuvwxyabcdefghijklmnopqrstuvwxyabcdefghijklmnopqrstuvwxyZZ	1	0:0-50 0:50-100 0:100-150	0:0-50 0:50-100 0:100-150	0:50	0=0:	1=0:0	2=0:0,50
+flags/1	0	1	1	0a	n	first	leftmost	-	0	3	1	(?i)abc	ABC	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+flags/2	0	1	1	0a	n	first	leftmost	-	0	3	1	(?i)a(?-i)bc	Abc	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+flags/3	0	1	1	0a	n	first	leftmost	-	0	3	1	(?i)a(?-i)bc	ABC	0	-	-	-	0=-:	1=-:_	2=-:_,_
+flags/4	0	1	1	0a	n	first	leftmost	-	0	2	1	(?is)a.	A\n	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+flags/5	0	1	1	0a	n	first	leftmost	-	0	4	1	(?is)a.(?-is)a.	A\nab	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+flags/6	0	1	1	0a	n	first	leftmost	-	0	4	1	(?is)a.(?-is)a.	A\na\n	0	-	-	-	0=-:	1=-:_	2=-:_,_
+flags/7	0	1	1	0a	n	first	leftmost	1	0	4	1	(?is)a.(?-is:a.)?	A\na\n	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+flags/8	0	1	1	0a	n	first	leftmost	1	0	2	1	(?U)a+	aa	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+flags/9	0	1	1	0a	n	first	leftmost	-	0	2	1	(?U)a+?	aa	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+flags/10	0	1	1	0a	n	first	leftmost	-	0	2	1	(?U)(?-U)a+	aa	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+flags/11	0	0	1	0a	n	first	leftmost	-	0	11	1	(?m)(?:^\\d+$\\n?)+	123\n456\n789	1	0:0-11	0:0-11	0:11	0=0:	1=0:0	2=0:0,11
+iter/1	0	1	1	0a	n	first	leftmost	-	0	3	1	a	aaa	1	0:0-1 0:1-2 0:2-3	0:0-1 0:1-2 0:2-3	0:1	0=0:	1=0:0	2=0:0,1
+iter/2	0	1	1	0a	n	first	leftmost	-	0	3	1	a	aba	1	0:0-1 0:2-3	0:0-1 0:2-3	0:1	0=0:	1=0:0	2=0:0,1
+iter/empty1	0	1	1	0a	n	first	leftmost	-	0	0	1			1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+iter/empty2	0	1	1	0a	n	first	leftmost	-	0	3	1		abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+iter/empty3	0	1	1	0a	n	first	leftmost	-	0	3	1	(?:)	abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+iter/empty4	0	1	1	0a	n	first	leftmost	-	0	3	1	(?:)*	abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+iter/empty5	0	1	1	0a	n	first	leftmost	-	0	3	1	(?:)+	abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+iter/empty6	0	1	1	0a	n	first	leftmost	-	0	3	1	(?:)?	abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+iter/empty7	0	1	1	0a	n	first	leftmost	-	0	3	1	(?:)(?:)	abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+iter/empty8	0	1	1	0a	n	first	leftmost	-	0	3	1	(?:)+|z	abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+iter/empty9	0	1	1	0a	n	first	leftmost	-	0	3	1	z|(?:)+	abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+iter/empty10	0	1	1	0a	n	first	leftmost	-	0	3	1	(?:)+|b	abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+iter/empty11	0	1	1	0a	n	first	leftmost	-	0	3	1	b|(?:)+	abc	1	0:0-0 0:1-2 0:3-3	0:0-0 0:1-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+iter/start1	0	1	1	0a	n	first	leftmost	-	0	1	1	^a	a	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+iter/start2	0	1	1	0a	n	first	leftmost	-	0	2	1	^a	aa	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+iter/anchored1	0	1	1	0a	y	first	leftmost	-	0	1	1	a	a	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+iter/anchored2	0	1	1	0a	y	first	leftmost	-	0	2	1	a	aa	1	0:0-1 0:1-2	0:0-1 0:1-2	0:1	0=0:	1=0:0	2=0:0,1
+iter/anchored3	0	1	1	0a	y	first	leftmost	-	0	4	1	a	aaba	1	0:0-1 0:1-2	0:0-1 0:1-2	0:1	0=0:	1=0:0	2=0:0,1
+iter/nonempty-followedby-empty	0	1	1	0a	n	first	leftmost	-	0	6	1	abc|.*?	abczzz	1	0:0-3 0:4-4 0:5-5 0:6-6	0:0-3 0:4-4 0:5-5 0:6-6	0:3	0=0:	1=0:0	2=0:0,3
+iter/nonempty-followedby-oneempty	0	1	1	0a	n	first	leftmost	-	0	4	1	abc|.*?	abcz	1	0:0-3 0:4-4	0:0-3 0:4-4	0:3	0=0:	1=0:0	2=0:0,3
+iter/nonempty-followedby-onemixed	0	1	1	0a	n	first	leftmost	-	0	7	1	abc|.*?	abczabc	1	0:0-3 0:4-7	0:0-3 0:4-7	0:3	0=0:	1=0:0	2=0:0,3
+iter/nonempty-followedby-twomixed	0	1	1	0a	n	first	leftmost	-	0	8	1	abc|.*?	abczzabc	1	0:0-3 0:4-4 0:5-8	0:0-3 0:4-4 0:5-8	0:3	0=0:	1=0:0	2=0:0,3
+leftmost-all/alt	0	1	1	0a	n	all	leftmost	-	0	6	1	foo|foobar	foobar	1	0:0-6	0:0-6	0:6	0=0:	1=0:0	2=0:0,6
+leftmost-all/multi	0	1	1	0a	n	all	leftmost	-	0	6	2	foo	foobar	foobar	1	1:0-6	1:0-6	1:6	0=1:	1=1:_	2=1:_,_	3=1:_,_,0	4=1:_,_,0,6
+leftmost-all/dotall	0	1	1	0a	n	all	leftmost	-	0	6	1	(?s:.)	foobar	1	0:5-6	0:5-6	0:6	0=0:	1=0:5	2=0:5,6
+line-terminator/nul	0	1	1	00	n	first	leftmost	-	0	5	1	(?m)^[a-z]+$	\x00abc\x00	1	0:1-4	0:1-4	0:4	0=0:	1=0:1	2=0:1,4
+line-terminator/dot-changes-with-line-terminator	0	1	1	00	n	first	leftmost	-	0	2	1	.	\x00\n	1	0:1-2	0:1-2	0:2	0=0:	1=0:1	2=0:1,2
+line-terminator/not-line-feed	0	1	1	00	n	first	leftmost	-	0	5	1	(?m)^[a-z]+$	\nabc\n	0	-	-	-	0=-:	1=-:_	2=-:_,_
+line-terminator/non-ascii	0	1	0	ff	n	first	leftmost	-	0	5	1	(?m)^[a-z]+$	\xffabc\xff	1	0:1-4	0:1-4	0:4	0=0:	1=0:1	2=0:1,4
+line-terminator/carriage	0	1	1	0d	n	first	leftmost	-	4	7	1	(?m)^[a-z]+	ABC\rabc	1	0:4-7	0:4-7	0:7	0=0:	1=0:4	2=0:4,7
+line-terminator/word-byte	0	1	1	5a	n	first	leftmost	-	0	5	1	(?m)^[a-z]+$	ZabcZ	1	0:1-4	0:1-4	0:4	0=0:	1=0:1	2=0:1,4
+line-terminator/non-word-byte	0	1	1	25	n	first	leftmost	-	0	5	1	(?m)^[a-z]+$	%abc%	1	0:1-4	0:1-4	0:4	0=0:	1=0:1	2=0:1,4
+line-terminator/word-boundary	0	1	1	5a	n	first	leftmost	-	0	5	1	(?m)^\\b[a-z]+\\b$	ZabcZ	0	-	-	-	0=-:	1=-:_	2=-:_,_
+line-terminator/word-boundary-at	0	1	1	5a	y	first	leftmost	-	1	4	1	(?m)^\\b[a-z]+\\b$	ZabcZ	0	-	-	-	0=-:	1=-:_	2=-:_,_
+line-terminator/not-word-boundary-at	0	1	1	5a	y	first	leftmost	-	1	4	1	(?m)^\\B[a-z]+\\B$	ZabcZ	1	0:1-4	0:1-4	0:4	0=0:	1=0:1	2=0:1,4
+misc/ascii-literal	0	1	1	0a	n	first	leftmost	-	0	1	1	a	a	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+misc/ascii-literal-not	0	1	1	0a	n	first	leftmost	-	0	1	1	a	z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+misc/ascii-literal-anchored	0	1	1	0a	y	first	leftmost	-	0	1	1	a	a	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+misc/ascii-literal-anchored-not	0	1	1	0a	y	first	leftmost	-	0	1	1	a	z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+misc/anchor-start-end-line	0	1	1	0a	n	first	leftmost	-	0	11	1	(?m)^bar$	foo\nbar\nbaz	1	0:4-7	0:4-7	0:7	0=0:	1=0:4	2=0:4,7
+misc/prefix-literal-match	0	1	1	0a	n	first	leftmost	-	0	3	1	^abc	abc	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+misc/prefix-literal-match-ascii	0	0	0	0a	n	first	leftmost	-	0	3	1	^abc	abc	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+misc/prefix-literal-no-match	0	1	1	0a	n	first	leftmost	-	0	4	1	^abc	zabc	0	-	-	-	0=-:	1=-:_	2=-:_,_
+misc/one-literal-edge	0	1	1	0a	n	first	leftmost	-	0	7	1	abc	xxxxxab	0	-	-	-	0=-:	1=-:_	2=-:_,_
+misc/terminates	0	1	1	0a	n	first	leftmost	-	0	1	1	a$	a	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+misc/suffix-100	0	1	1	0a	n	first	leftmost	-	0	4	1	.*abcd	abcd	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+misc/suffix-200	0	1	1	0a	n	first	leftmost	-	0	4	1	.*(?:abcd)+	abcd	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+misc/suffix-300	0	1	1	0a	n	first	leftmost	-	0	8	1	.*(?:abcd)+	abcdabcd	1	0:0-8	0:0-8	0:8	0=0:	1=0:0	2=0:0,8
+misc/suffix-400	0	1	1	0a	n	first	leftmost	-	0	9	1	.*(?:abcd)+	abcdxabcd	1	0:0-9	0:0-9	0:9	0=0:	1=0:0	2=0:0,9
+misc/suffix-500	0	1	1	0a	n	first	leftmost	-	0	9	1	.*x(?:abcd)+	abcdxabcd	1	0:0-9	0:0-9	0:9	0=0:	1=0:0	2=0:0,9
+misc/suffix-600	0	1	1	0a	n	first	leftmost	-	0	9	1	[^abcd]*x(?:abcd)+	abcdxabcd	1	0:4-9	0:4-9	0:9	0=0:	1=0:4	2=0:4,9
+multiline/basic1	0	1	1	0a	n	first	leftmost	-	0	11	1	(?m)^[a-z]+$	abc\ndef\nxyz	1	0:0-3 0:4-7 0:8-11	0:0-3 0:4-7 0:8-11	0:3	0=0:	1=0:0	2=0:0,3
+multiline/basic1-crlf	0	1	1	0a	n	first	leftmost	-	0	11	1	(?Rm)^[a-z]+$	abc\ndef\nxyz	1	0:0-3 0:4-7 0:8-11	0:0-3 0:4-7 0:8-11	0:3	0=0:	1=0:0	2=0:0,3
+multiline/basic1-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	11	1	(?Rm)^[a-z]+$	abc\rdef\rxyz	1	0:0-3 0:4-7 0:8-11	0:0-3 0:4-7 0:8-11	0:3	0=0:	1=0:0	2=0:0,3
+multiline/basic2	0	1	1	0a	n	first	leftmost	-	0	11	1	(?m)^$	abc\ndef\nxyz	0	-	-	-	0=-:	1=-:_	2=-:_,_
+multiline/basic2-crlf	0	1	1	0a	n	first	leftmost	-	0	11	1	(?Rm)^$	abc\ndef\nxyz	0	-	-	-	0=-:	1=-:_	2=-:_,_
+multiline/basic2-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	11	1	(?Rm)^$	abc\rdef\rxyz	0	-	-	-	0=-:	1=-:_	2=-:_,_
+multiline/basic3	0	1	1	0a	n	first	leftmost	-	0	11	1	(?m)^	abc\ndef\nxyz	1	0:0-0 0:4-4 0:8-8	0:0-0 0:4-4 0:8-8	0:0	0=0:	1=0:0	2=0:0,0
+multiline/basic3-crlf	0	1	1	0a	n	first	leftmost	-	0	11	1	(?Rm)^	abc\ndef\nxyz	1	0:0-0 0:4-4 0:8-8	0:0-0 0:4-4 0:8-8	0:0	0=0:	1=0:0	2=0:0,0
+multiline/basic3-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	11	1	(?Rm)^	abc\rdef\rxyz	1	0:0-0 0:4-4 0:8-8	0:0-0 0:4-4 0:8-8	0:0	0=0:	1=0:0	2=0:0,0
+multiline/basic4	0	1	1	0a	n	first	leftmost	-	0	11	1	(?m)$	abc\ndef\nxyz	1	0:3-3 0:7-7 0:11-11	0:3-3 0:7-7 0:11-11	0:3	0=0:	1=0:3	2=0:3,3
+multiline/basic4-crlf	0	1	1	0a	n	first	leftmost	-	0	11	1	(?Rm)$	abc\ndef\nxyz	1	0:3-3 0:7-7 0:11-11	0:3-3 0:7-7 0:11-11	0:3	0=0:	1=0:3	2=0:3,3
+multiline/basic4-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	11	1	(?Rm)$	abc\rdef\rxyz	1	0:3-3 0:7-7 0:11-11	0:3-3 0:7-7 0:11-11	0:3	0=0:	1=0:3	2=0:3,3
+multiline/basic5	0	1	1	0a	n	first	leftmost	-	0	11	1	(?m)^[a-z]	abc\ndef\nxyz	1	0:0-1 0:4-5 0:8-9	0:0-1 0:4-5 0:8-9	0:1	0=0:	1=0:0	2=0:0,1
+multiline/basic5-crlf	0	1	1	0a	n	first	leftmost	-	0	11	1	(?Rm)^[a-z]	abc\ndef\nxyz	1	0:0-1 0:4-5 0:8-9	0:0-1 0:4-5 0:8-9	0:1	0=0:	1=0:0	2=0:0,1
+multiline/basic5-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	11	1	(?Rm)^[a-z]	abc\rdef\rxyz	1	0:0-1 0:4-5 0:8-9	0:0-1 0:4-5 0:8-9	0:1	0=0:	1=0:0	2=0:0,1
+multiline/basic6	0	1	1	0a	n	first	leftmost	-	0	11	1	(?m)[a-z]^	abc\ndef\nxyz	0	-	-	-	0=-:	1=-:_	2=-:_,_
+multiline/basic6-crlf	0	1	1	0a	n	first	leftmost	-	0	11	1	(?Rm)[a-z]^	abc\ndef\nxyz	0	-	-	-	0=-:	1=-:_	2=-:_,_
+multiline/basic6-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	11	1	(?Rm)[a-z]^	abc\rdef\rxyz	0	-	-	-	0=-:	1=-:_	2=-:_,_
+multiline/basic7	0	1	1	0a	n	first	leftmost	-	0	11	1	(?m)[a-z]$	abc\ndef\nxyz	1	0:2-3 0:6-7 0:10-11	0:2-3 0:6-7 0:10-11	0:3	0=0:	1=0:2	2=0:2,3
+multiline/basic7-crlf	0	1	1	0a	n	first	leftmost	-	0	11	1	(?Rm)[a-z]$	abc\ndef\nxyz	1	0:2-3 0:6-7 0:10-11	0:2-3 0:6-7 0:10-11	0:3	0=0:	1=0:2	2=0:2,3
+multiline/basic7-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	11	1	(?Rm)[a-z]$	abc\rdef\rxyz	1	0:2-3 0:6-7 0:10-11	0:2-3 0:6-7 0:10-11	0:3	0=0:	1=0:2	2=0:2,3
+multiline/basic8	0	1	1	0a	n	first	leftmost	-	0	11	1	(?m)$[a-z]	abc\ndef\nxyz	0	-	-	-	0=-:	1=-:_	2=-:_,_
+multiline/basic8-crlf	0	1	1	0a	n	first	leftmost	-	0	11	1	(?Rm)$[a-z]	abc\ndef\nxyz	0	-	-	-	0=-:	1=-:_	2=-:_,_
+multiline/basic8-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	11	1	(?Rm)$[a-z]	abc\rdef\rxyz	0	-	-	-	0=-:	1=-:_	2=-:_,_
+multiline/basic9	0	1	1	0a	n	first	leftmost	-	0	0	1	(?m)^$		1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+multiline/basic9-crlf	0	1	1	0a	n	first	leftmost	-	0	0	1	(?Rm)^$		1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat1	0	1	1	0a	n	first	leftmost	-	0	5	1	(?m)(?:^$)*	a\nb\nc	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat1-crlf	0	1	1	0a	n	first	leftmost	-	0	5	1	(?Rm)(?:^$)*	a\nb\nc	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat1-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	5	1	(?Rm)(?:^$)*	a\rb\rc	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat1-no-multi	0	1	1	0a	n	first	leftmost	-	0	5	1	(?:^$)*	a\nb\nc	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat1-no-multi-crlf	0	1	1	0a	n	first	leftmost	-	0	5	1	(?R)(?:^$)*	a\nb\nc	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat1-no-multi-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	5	1	(?R)(?:^$)*	a\rb\rc	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat2	0	1	1	0a	n	first	leftmost	-	0	6	1	(?m)(?:^|a)+	a\naaa\n	1	0:0-0 0:2-2 0:3-5 0:6-6	0:0-0 0:2-2 0:3-5 0:6-6	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat2-crlf	0	1	1	0a	n	first	leftmost	-	0	6	1	(?Rm)(?:^|a)+	a\naaa\n	1	0:0-0 0:2-2 0:3-5 0:6-6	0:0-0 0:2-2 0:3-5 0:6-6	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat2-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	6	1	(?Rm)(?:^|a)+	a\raaa\r	1	0:0-0 0:2-2 0:3-5 0:6-6	0:0-0 0:2-2 0:3-5 0:6-6	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat2-no-multi	0	1	1	0a	n	first	leftmost	-	0	6	1	(?:^|a)+	a\naaa\n	1	0:0-0 0:2-5	0:0-0 0:2-5	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat2-no-multi-crlf	0	1	1	0a	n	first	leftmost	-	0	6	1	(?R)(?:^|a)+	a\naaa\n	1	0:0-0 0:2-5	0:0-0 0:2-5	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat2-no-multi-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	6	1	(?R)(?:^|a)+	a\raaa\r	1	0:0-0 0:2-5	0:0-0 0:2-5	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat3	0	1	1	0a	n	first	leftmost	-	0	6	1	(?m)(?:^|a)*	a\naaa\n	1	0:0-0 0:1-1 0:2-2 0:3-5 0:6-6	0:0-0 0:1-1 0:2-2 0:3-5 0:6-6	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat3-crlf	0	1	1	0a	n	first	leftmost	-	0	6	1	(?Rm)(?:^|a)*	a\naaa\n	1	0:0-0 0:1-1 0:2-2 0:3-5 0:6-6	0:0-0 0:1-1 0:2-2 0:3-5 0:6-6	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat3-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	6	1	(?Rm)(?:^|a)*	a\raaa\r	1	0:0-0 0:1-1 0:2-2 0:3-5 0:6-6	0:0-0 0:1-1 0:2-2 0:3-5 0:6-6	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat3-no-multi	0	1	1	0a	n	first	leftmost	-	0	6	1	(?:^|a)*	a\naaa\n	1	0:0-0 0:1-1 0:2-5 0:6-6	0:0-0 0:1-1 0:2-5 0:6-6	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat3-no-multi-crlf	0	1	1	0a	n	first	leftmost	-	0	6	1	(?R)(?:^|a)*	a\naaa\n	1	0:0-0 0:1-1 0:2-5 0:6-6	0:0-0 0:1-1 0:2-5 0:6-6	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat3-no-multi-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	6	1	(?R)(?:^|a)*	a\raaa\r	1	0:0-0 0:1-1 0:2-5 0:6-6	0:0-0 0:1-1 0:2-5 0:6-6	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat4	0	1	1	0a	n	first	leftmost	-	0	6	1	(?m)(?:^|a+)	a\naaa\n	1	0:0-0 0:2-2 0:3-5 0:6-6	0:0-0 0:2-2 0:3-5 0:6-6	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat4-crlf	0	1	1	0a	n	first	leftmost	-	0	6	1	(?Rm)(?:^|a+)	a\naaa\n	1	0:0-0 0:2-2 0:3-5 0:6-6	0:0-0 0:2-2 0:3-5 0:6-6	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat4-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	6	1	(?Rm)(?:^|a+)	a\raaa\r	1	0:0-0 0:2-2 0:3-5 0:6-6	0:0-0 0:2-2 0:3-5 0:6-6	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat4-no-multi	0	1	1	0a	n	first	leftmost	-	0	6	1	(?:^|a+)	a\naaa\n	1	0:0-0 0:2-5	0:0-0 0:2-5	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat4-no-multi-crlf	0	1	1	0a	n	first	leftmost	-	0	6	1	(?R)(?:^|a+)	a\naaa\n	1	0:0-0 0:2-5	0:0-0 0:2-5	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat4-no-multi-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	6	1	(?R)(?:^|a+)	a\raaa\r	1	0:0-0 0:2-5	0:0-0 0:2-5	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat5	0	1	1	0a	n	first	leftmost	-	0	6	1	(?m)(?:^|a*)	a\naaa\n	1	0:0-0 0:1-1 0:2-2 0:3-5 0:6-6	0:0-0 0:1-1 0:2-2 0:3-5 0:6-6	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat5-crlf	0	1	1	0a	n	first	leftmost	-	0	6	1	(?Rm)(?:^|a*)	a\naaa\n	1	0:0-0 0:1-1 0:2-2 0:3-5 0:6-6	0:0-0 0:1-1 0:2-2 0:3-5 0:6-6	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat5-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	6	1	(?Rm)(?:^|a*)	a\raaa\r	1	0:0-0 0:1-1 0:2-2 0:3-5 0:6-6	0:0-0 0:1-1 0:2-2 0:3-5 0:6-6	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat5-no-multi	0	1	1	0a	n	first	leftmost	-	0	6	1	(?:^|a*)	a\naaa\n	1	0:0-0 0:1-1 0:2-5 0:6-6	0:0-0 0:1-1 0:2-5 0:6-6	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat5-no-multi-crlf	0	1	1	0a	n	first	leftmost	-	0	6	1	(?R)(?:^|a*)	a\naaa\n	1	0:0-0 0:1-1 0:2-5 0:6-6	0:0-0 0:1-1 0:2-5 0:6-6	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat5-no-multi-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	6	1	(?R)(?:^|a*)	a\raaa\r	1	0:0-0 0:1-1 0:2-5 0:6-6	0:0-0 0:1-1 0:2-5 0:6-6	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat6	0	1	1	0a	n	first	leftmost	-	0	11	1	(?m)(?:^[a-z])+	abc\ndef\nxyz	1	0:0-1 0:4-5 0:8-9	0:0-1 0:4-5 0:8-9	0:1	0=0:	1=0:0	2=0:0,1
+multiline/repeat6-crlf	0	1	1	0a	n	first	leftmost	-	0	11	1	(?Rm)(?:^[a-z])+	abc\ndef\nxyz	1	0:0-1 0:4-5 0:8-9	0:0-1 0:4-5 0:8-9	0:1	0=0:	1=0:0	2=0:0,1
+multiline/repeat6-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	11	1	(?Rm)(?:^[a-z])+	abc\rdef\rxyz	1	0:0-1 0:4-5 0:8-9	0:0-1 0:4-5 0:8-9	0:1	0=0:	1=0:0	2=0:0,1
+multiline/repeat6-no-multi	0	1	1	0a	n	first	leftmost	-	0	11	1	(?:^[a-z])+	abc\ndef\nxyz	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+multiline/repeat6-no-multi-crlf	0	1	1	0a	n	first	leftmost	-	0	11	1	(?R)(?:^[a-z])+	abc\ndef\nxyz	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+multiline/repeat6-no-multi-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	11	1	(?R)(?:^[a-z])+	abc\rdef\rxyz	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+multiline/repeat7	0	1	1	0a	n	first	leftmost	-	0	11	1	(?m)(?:^[a-z]{3}\\n?)+	abc\ndef\nxyz	1	0:0-11	0:0-11	0:11	0=0:	1=0:0	2=0:0,11
+multiline/repeat7-crlf	0	1	1	0a	n	first	leftmost	-	0	11	1	(?Rm)(?:^[a-z]{3}\\n?)+	abc\ndef\nxyz	1	0:0-11	0:0-11	0:11	0=0:	1=0:0	2=0:0,11
+multiline/repeat7-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	11	1	(?Rm)(?:^[a-z]{3}\\r?)+	abc\rdef\rxyz	1	0:0-11	0:0-11	0:11	0=0:	1=0:0	2=0:0,11
+multiline/repeat7-no-multi	0	1	1	0a	n	first	leftmost	-	0	11	1	(?:^[a-z]{3}\\n?)+	abc\ndef\nxyz	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+multiline/repeat7-no-multi-crlf	0	1	1	0a	n	first	leftmost	-	0	11	1	(?R)(?:^[a-z]{3}\\n?)+	abc\ndef\nxyz	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+multiline/repeat7-no-multi-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	11	1	(?R)(?:^[a-z]{3}\\r?)+	abc\rdef\rxyz	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+multiline/repeat8	0	1	1	0a	n	first	leftmost	-	0	11	1	(?m)(?:^[a-z]{3}\\n?)*	abc\ndef\nxyz	1	0:0-11	0:0-11	0:11	0=0:	1=0:0	2=0:0,11
+multiline/repeat8-crlf	0	1	1	0a	n	first	leftmost	-	0	11	1	(?Rm)(?:^[a-z]{3}\\n?)*	abc\ndef\nxyz	1	0:0-11	0:0-11	0:11	0=0:	1=0:0	2=0:0,11
+multiline/repeat8-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	11	1	(?Rm)(?:^[a-z]{3}\\r?)*	abc\rdef\rxyz	1	0:0-11	0:0-11	0:11	0=0:	1=0:0	2=0:0,11
+multiline/repeat8-no-multi	0	1	1	0a	n	first	leftmost	-	0	11	1	(?:^[a-z]{3}\\n?)*	abc\ndef\nxyz	1	0:0-4 0:5-5 0:6-6 0:7-7 0:8-8 0:9-9 0:10-10 0:11-11	0:0-4 0:5-5 0:6-6 0:7-7 0:8-8 0:9-9 0:10-10 0:11-11	0:4	0=0:	1=0:0	2=0:0,4
+multiline/repeat8-no-multi-crlf	0	1	1	0a	n	first	leftmost	-	0	11	1	(?R)(?:^[a-z]{3}\\n?)*	abc\ndef\nxyz	1	0:0-4 0:5-5 0:6-6 0:7-7 0:8-8 0:9-9 0:10-10 0:11-11	0:0-4 0:5-5 0:6-6 0:7-7 0:8-8 0:9-9 0:10-10 0:11-11	0:4	0=0:	1=0:0	2=0:0,4
+multiline/repeat8-no-multi-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	11	1	(?R)(?:^[a-z]{3}\\r?)*	abc\rdef\rxyz	1	0:0-4 0:5-5 0:6-6 0:7-7 0:8-8 0:9-9 0:10-10 0:11-11	0:0-4 0:5-5 0:6-6 0:7-7 0:8-8 0:9-9 0:10-10 0:11-11	0:4	0=0:	1=0:0	2=0:0,4
+multiline/repeat9	0	1	1	0a	n	first	leftmost	-	0	11	1	(?m)(?:\\n?[a-z]{3}$)+	abc\ndef\nxyz	1	0:0-11	0:0-11	0:11	0=0:	1=0:0	2=0:0,11
+multiline/repeat9-crlf	0	1	1	0a	n	first	leftmost	-	0	11	1	(?Rm)(?:\\n?[a-z]{3}$)+	abc\ndef\nxyz	1	0:0-11	0:0-11	0:11	0=0:	1=0:0	2=0:0,11
+multiline/repeat9-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	11	1	(?Rm)(?:\\r?[a-z]{3}$)+	abc\rdef\rxyz	1	0:0-11	0:0-11	0:11	0=0:	1=0:0	2=0:0,11
+multiline/repeat9-no-multi	0	1	1	0a	n	first	leftmost	-	0	11	1	(?:\\n?[a-z]{3}$)+	abc\ndef\nxyz	1	0:7-11	0:7-11	0:11	0=0:	1=0:7	2=0:7,11
+multiline/repeat9-no-multi-crlf	0	1	1	0a	n	first	leftmost	-	0	11	1	(?R)(?:\\n?[a-z]{3}$)+	abc\ndef\nxyz	1	0:7-11	0:7-11	0:11	0=0:	1=0:7	2=0:7,11
+multiline/repeat9-no-multi-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	11	1	(?R)(?:\\r?[a-z]{3}$)+	abc\rdef\rxyz	1	0:7-11	0:7-11	0:11	0=0:	1=0:7	2=0:7,11
+multiline/repeat10	0	1	1	0a	n	first	leftmost	-	0	11	1	(?m)(?:\\n?[a-z]{3}$)*	abc\ndef\nxyz	1	0:0-11	0:0-11	0:11	0=0:	1=0:0	2=0:0,11
+multiline/repeat10-crlf	0	1	1	0a	n	first	leftmost	-	0	11	1	(?Rm)(?:\\n?[a-z]{3}$)*	abc\ndef\nxyz	1	0:0-11	0:0-11	0:11	0=0:	1=0:0	2=0:0,11
+multiline/repeat10-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	11	1	(?Rm)(?:\\r?[a-z]{3}$)*	abc\rdef\rxyz	1	0:0-11	0:0-11	0:11	0=0:	1=0:0	2=0:0,11
+multiline/repeat10-no-multi	0	1	1	0a	n	first	leftmost	-	0	11	1	(?:\\n?[a-z]{3}$)*	abc\ndef\nxyz	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5 0:6-6 0:7-11	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5 0:6-6 0:7-11	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat10-no-multi-crlf	0	1	1	0a	n	first	leftmost	-	0	11	1	(?R)(?:\\n?[a-z]{3}$)*	abc\ndef\nxyz	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5 0:6-6 0:7-11	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5 0:6-6 0:7-11	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat10-no-multi-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	11	1	(?R)(?:\\r?[a-z]{3}$)*	abc\rdef\rxyz	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5 0:6-6 0:7-11	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5 0:6-6 0:7-11	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat11	0	1	1	0a	n	first	leftmost	-	0	4	1	(?m)^*	\naa\n	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat11-crlf	0	1	1	0a	n	first	leftmost	-	0	4	1	(?Rm)^*	\naa\n	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat11-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	4	1	(?Rm)^*	\raa\r	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat11-no-multi	0	1	1	0a	n	first	leftmost	-	0	4	1	^*	\naa\n	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat11-no-multi-crlf	0	1	1	0a	n	first	leftmost	-	0	4	1	(?R)^*	\naa\n	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat11-no-multi-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	4	1	(?R)^*	\raa\r	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat12	0	1	1	0a	n	first	leftmost	-	0	4	1	(?m)^+	\naa\n	1	0:0-0 0:1-1 0:4-4	0:0-0 0:1-1 0:4-4	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat12-crlf	0	1	1	0a	n	first	leftmost	-	0	4	1	(?Rm)^+	\naa\n	1	0:0-0 0:1-1 0:4-4	0:0-0 0:1-1 0:4-4	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat12-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	4	1	(?Rm)^+	\raa\r	1	0:0-0 0:1-1 0:4-4	0:0-0 0:1-1 0:4-4	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat12-no-multi	0	1	1	0a	n	first	leftmost	-	0	4	1	^+	\naa\n	1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat12-no-multi-crlf	0	1	1	0a	n	first	leftmost	-	0	4	1	(?R)^+	\naa\n	1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat12-no-multi-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	4	1	(?R)^+	\raa\r	1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat13	0	1	1	0a	n	first	leftmost	-	0	4	1	(?m)$*	\naa\n	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat13-crlf	0	1	1	0a	n	first	leftmost	-	0	4	1	(?Rm)$*	\naa\n	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat13-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	4	1	(?Rm)$*	\raa\r	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat13-no-multi	0	1	1	0a	n	first	leftmost	-	0	4	1	$*	\naa\n	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat13-no-multi-crlf	0	1	1	0a	n	first	leftmost	-	0	4	1	(?R)$*	\naa\n	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat13-no-multi-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	4	1	(?R)$*	\raa\r	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat14	0	1	1	0a	n	first	leftmost	-	0	4	1	(?m)$+	\naa\n	1	0:0-0 0:3-3 0:4-4	0:0-0 0:3-3 0:4-4	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat14-crlf	0	1	1	0a	n	first	leftmost	-	0	4	1	(?Rm)$+	\naa\n	1	0:0-0 0:3-3 0:4-4	0:0-0 0:3-3 0:4-4	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat14-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	4	1	(?Rm)$+	\raa\r	1	0:0-0 0:3-3 0:4-4	0:0-0 0:3-3 0:4-4	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat14-no-multi	0	1	1	0a	n	first	leftmost	-	0	4	1	$+	\naa\n	1	0:4-4	0:4-4	0:4	0=0:	1=0:4	2=0:4,4
+multiline/repeat14-no-multi-crlf	0	1	1	0a	n	first	leftmost	-	0	4	1	(?R)$+	\naa\n	1	0:4-4	0:4-4	0:4	0=0:	1=0:4	2=0:4,4
+multiline/repeat14-no-multi-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	4	1	(?R)$+	\raa\r	1	0:4-4	0:4-4	0:4	0=0:	1=0:4	2=0:4,4
+multiline/repeat15	0	1	1	0a	n	first	leftmost	-	0	7	1	(?m)(?:$\\n)+	\n\naaa\n\n	1	0:0-2 0:5-7	0:0-2 0:5-7	0:2	0=0:	1=0:0	2=0:0,2
+multiline/repeat15-crlf	0	1	1	0a	n	first	leftmost	-	0	7	1	(?Rm)(?:$\\n)+	\n\naaa\n\n	1	0:0-2 0:5-7	0:0-2 0:5-7	0:2	0=0:	1=0:0	2=0:0,2
+multiline/repeat15-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	7	1	(?Rm)(?:$\\r)+	\r\raaa\r\r	1	0:0-2 0:5-7	0:0-2 0:5-7	0:2	0=0:	1=0:0	2=0:0,2
+multiline/repeat15-no-multi	0	1	1	0a	n	first	leftmost	-	0	7	1	(?:$\\n)+	\n\naaa\n\n	0	-	-	-	0=-:	1=-:_	2=-:_,_
+multiline/repeat15-no-multi-crlf	0	1	1	0a	n	first	leftmost	-	0	7	1	(?R)(?:$\\n)+	\n\naaa\n\n	0	-	-	-	0=-:	1=-:_	2=-:_,_
+multiline/repeat15-no-multi-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	7	1	(?R)(?:$\\r)+	\r\raaa\r\r	0	-	-	-	0=-:	1=-:_	2=-:_,_
+multiline/repeat16	0	1	1	0a	n	first	leftmost	-	0	7	1	(?m)(?:$\\n)*	\n\naaa\n\n	1	0:0-2 0:3-3 0:4-4 0:5-7	0:0-2 0:3-3 0:4-4 0:5-7	0:2	0=0:	1=0:0	2=0:0,2
+multiline/repeat16-crlf	0	1	1	0a	n	first	leftmost	-	0	7	1	(?Rm)(?:$\\n)*	\n\naaa\n\n	1	0:0-2 0:3-3 0:4-4 0:5-7	0:0-2 0:3-3 0:4-4 0:5-7	0:2	0=0:	1=0:0	2=0:0,2
+multiline/repeat16-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	7	1	(?Rm)(?:$\\r)*	\r\raaa\r\r	1	0:0-2 0:3-3 0:4-4 0:5-7	0:0-2 0:3-3 0:4-4 0:5-7	0:2	0=0:	1=0:0	2=0:0,2
+multiline/repeat16-no-multi	0	1	1	0a	n	first	leftmost	-	0	7	1	(?:$\\n)*	\n\naaa\n\n	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5 0:6-6 0:7-7	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5 0:6-6 0:7-7	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat16-no-multi-crlf	0	1	1	0a	n	first	leftmost	-	0	7	1	(?R)(?:$\\n)*	\n\naaa\n\n	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5 0:6-6 0:7-7	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5 0:6-6 0:7-7	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat16-no-multi-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	7	1	(?R)(?:$\\r)*	\r\raaa\r\r	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5 0:6-6 0:7-7	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5 0:6-6 0:7-7	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat17	0	1	1	0a	n	first	leftmost	-	0	7	1	(?m)(?:$\\n^)+	\n\naaa\n\n	1	0:0-2 0:5-7	0:0-2 0:5-7	0:2	0=0:	1=0:0	2=0:0,2
+multiline/repeat17-crlf	0	1	1	0a	n	first	leftmost	-	0	7	1	(?Rm)(?:$\\n^)+	\n\naaa\n\n	1	0:0-2 0:5-7	0:0-2 0:5-7	0:2	0=0:	1=0:0	2=0:0,2
+multiline/repeat17-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	7	1	(?Rm)(?:$\\r^)+	\r\raaa\r\r	1	0:0-2 0:5-7	0:0-2 0:5-7	0:2	0=0:	1=0:0	2=0:0,2
+multiline/repeat17-no-multi	0	1	1	0a	n	first	leftmost	-	0	7	1	(?:$\\n^)+	\n\naaa\n\n	0	-	-	-	0=-:	1=-:_	2=-:_,_
+multiline/repeat17-no-multi-crlf	0	1	1	0a	n	first	leftmost	-	0	7	1	(?R)(?:$\\n^)+	\n\naaa\n\n	0	-	-	-	0=-:	1=-:_	2=-:_,_
+multiline/repeat17-no-multi-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	7	1	(?R)(?:$\\r^)+	\r\raaa\r\r	0	-	-	-	0=-:	1=-:_	2=-:_,_
+multiline/repeat18	0	1	1	0a	n	first	leftmost	-	0	7	1	(?m)(?:^|$)+	\n\naaa\n\n	1	0:0-0 0:1-1 0:2-2 0:5-5 0:6-6 0:7-7	0:0-0 0:1-1 0:2-2 0:5-5 0:6-6 0:7-7	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat18-crlf	0	1	1	0a	n	first	leftmost	-	0	7	1	(?Rm)(?:^|$)+	\n\naaa\n\n	1	0:0-0 0:1-1 0:2-2 0:5-5 0:6-6 0:7-7	0:0-0 0:1-1 0:2-2 0:5-5 0:6-6 0:7-7	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat18-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	7	1	(?Rm)(?:^|$)+	\r\raaa\r\r	1	0:0-0 0:1-1 0:2-2 0:5-5 0:6-6 0:7-7	0:0-0 0:1-1 0:2-2 0:5-5 0:6-6 0:7-7	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat18-no-multi	0	1	1	0a	n	first	leftmost	-	0	7	1	(?:^|$)+	\n\naaa\n\n	1	0:0-0 0:7-7	0:0-0 0:7-7	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat18-no-multi-crlf	0	1	1	0a	n	first	leftmost	-	0	7	1	(?R)(?:^|$)+	\n\naaa\n\n	1	0:0-0 0:7-7	0:0-0 0:7-7	0:0	0=0:	1=0:0	2=0:0,0
+multiline/repeat18-no-multi-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	7	1	(?R)(?:^|$)+	\r\raaa\r\r	1	0:0-0 0:7-7	0:0-0 0:7-7	0:0	0=0:	1=0:0	2=0:0,0
+multiline/match-line-100	0	1	1	0a	n	first	leftmost	-	0	23	1	(?m)^.+$	aa\naaaaaaaaaaaaaaaaaaa\n	1	0:0-2 0:3-22	0:0-2 0:3-22	0:2	0=0:	1=0:0	2=0:0,2
+multiline/match-line-100-crlf	0	1	1	0a	n	first	leftmost	-	0	23	1	(?Rm)^.+$	aa\naaaaaaaaaaaaaaaaaaa\n	1	0:0-2 0:3-22	0:0-2 0:3-22	0:2	0=0:	1=0:0	2=0:0,2
+multiline/match-line-100-crlf-cr	0	1	1	0a	n	first	leftmost	-	0	23	1	(?Rm)^.+$	aa\raaaaaaaaaaaaaaaaaaa\r	1	0:0-2 0:3-22	0:0-2 0:3-22	0:2	0=0:	1=0:0	2=0:0,2
+multiline/match-line-200	0	0	0	0a	n	first	leftmost	-	0	23	1	(?m)^.+$	aa\naaaaaaaaaaaaaaaaaaa\n	1	0:0-2 0:3-22	0:0-2 0:3-22	0:2	0=0:	1=0:0	2=0:0,2
+multiline/match-line-200-crlf	0	0	0	0a	n	first	leftmost	-	0	23	1	(?Rm)^.+$	aa\naaaaaaaaaaaaaaaaaaa\n	1	0:0-2 0:3-22	0:0-2 0:3-22	0:2	0=0:	1=0:0	2=0:0,2
+multiline/match-line-200-crlf-cr	0	0	0	0a	n	first	leftmost	-	0	23	1	(?Rm)^.+$	aa\raaaaaaaaaaaaaaaaaaa\r	1	0:0-2 0:3-22	0:0-2 0:3-22	0:2	0=0:	1=0:0	2=0:0,2
+no-unicode/invalid-utf8-literal1	0	0	0	0a	n	first	leftmost	-	0	1	1	\\xFF	\xff	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+no-unicode/mixed	0	1	0	0a	n	first	leftmost	-	0	5	1	(?:.+)(?-u)(?:.+)	\xce\x93\xce\x94\xff	1	0:0-5	0:0-5	0:5	0=0:	1=0:0	2=0:0,5
+no-unicode/case1	1	0	1	0a	n	first	leftmost	-	0	1	1	a	A	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+no-unicode/case2	1	0	1	0a	n	first	leftmost	-	0	5	1	[a-z]+	AaAaA	1	0:0-5	0:0-5	0:5	0=0:	1=0:0	2=0:0,5
+no-unicode/case3	1	1	1	0a	n	first	leftmost	-	0	7	1	[a-z]+	aA\xe2\x84\xaaaA	1	0:0-7	0:0-7	0:7	0=0:	1=0:0	2=0:0,7
+no-unicode/case4	1	0	1	0a	n	first	leftmost	-	0	7	1	[a-z]+	aA\xe2\x84\xaaaA	1	0:0-2 0:5-7	0:0-2 0:5-7	0:2	0=0:	1=0:0	2=0:0,2
+no-unicode/negate1	0	1	1	0a	n	first	leftmost	-	0	2	1	[^a]	\xce\xb4	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+no-unicode/negate2	0	0	0	0a	n	first	leftmost	-	0	2	1	[^a]	\xce\xb4	1	0:0-1 0:1-2	0:0-1 0:1-2	0:1	0=0:	1=0:0	2=0:0,1
+no-unicode/dotstar-prefix1	0	0	0	0a	n	first	leftmost	-	0	2	1	a	\xffa	1	0:1-2	0:1-2	0:2	0=0:	1=0:1	2=0:1,2
+no-unicode/dotstar-prefix2	0	1	0	0a	n	first	leftmost	-	0	2	1	a	\xffa	1	0:1-2	0:1-2	0:2	0=0:	1=0:1	2=0:1,2
+no-unicode/null-bytes1	0	0	0	0a	n	first	leftmost	-	0	4	1	[^\\x00]+\\x00	foo\x00	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+no-unicode/word-ascii	0	0	1	0a	n	first	leftmost	-	0	3	1	\\w+	a\xce\xb4	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+no-unicode/word-unicode	0	1	1	0a	n	first	leftmost	-	0	3	1	\\w+	a\xce\xb4	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+no-unicode/decimal-ascii	0	0	1	0a	n	first	leftmost	-	0	8	1	\\d+	1\xe0\xa5\xa8\xe0\xa5\xa99	1	0:0-1 0:7-8	0:0-1 0:7-8	0:1	0=0:	1=0:0	2=0:0,1
+no-unicode/decimal-unicode	0	1	1	0a	n	first	leftmost	-	0	8	1	\\d+	1\xe0\xa5\xa8\xe0\xa5\xa99	1	0:0-8	0:0-8	0:8	0=0:	1=0:0	2=0:0,8
+no-unicode/space-ascii	0	0	1	0a	n	first	leftmost	-	0	4	1	\\s+	 \xe1\x9a\x80	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+no-unicode/space-unicode	0	1	1	0a	n	first	leftmost	-	0	4	1	\\s+	 \xe1\x9a\x80	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+no-unicode/iter1-bytes	0	1	0	0a	n	first	leftmost	-	0	3	1		\xe2\x98\x83	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+no-unicode/iter1-utf8	0	1	1	0a	n	first	leftmost	-	0	3	1		\xe2\x98\x83	1	0:0-0 0:3-3	0:0-0 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+no-unicode/iter2-bytes	0	1	0	0a	n	first	leftmost	-	0	3	1		b\xffr	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+no-unicode/unanchored-invalid-utf8-match-100	0	1	0	0a	n	first	leftmost	-	0	3	1	[a-z]	\xffa\xff	1	0:1-2	0:1-2	0:2	0=0:	1=0:1	2=0:1,2
+no-unicode/unanchored-invalid-utf8-nomatch	0	1	0	0a	n	first	leftmost	-	0	3	1	^(?s:.)*?[a-z]	\xffa\xff	0	-	-	-	0=-:	1=-:_	2=-:_,_
+no-unicode/anchored-iter-empty-utf8	0	1	1	0a	y	first	leftmost	-	0	5	1		a\xe2\x98\x83z	1	0:0-0 0:1-1	0:0-0 0:1-1	0:0	0=0:	1=0:0	2=0:0,0
+regex-lite/perl-class-decimal	0	1	1	0a	n	first	leftmost	-	0	3	1	\\d	\xe1\xa0\x95	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+regex-lite/perl-class-space	0	1	1	0a	n	first	leftmost	-	0	3	1	\\s	\xe2\x80\x80	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+regex-lite/perl-class-word	0	1	1	0a	n	first	leftmost	-	0	2	1	\\w	\xce\xb4	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+regex-lite/word-boundary	0	1	1	0a	n	first	leftmost	-	0	2	1	\\b	\xce\xb4	1	0:0-0 0:2-2	0:0-0 0:2-2	0:0	0=0:	1=0:0	2=0:0,0
+regex-lite/word-boundary-negated	0	1	1	0a	n	first	leftmost	-	0	2	1	\\B	\xce\xb4	0	-	-	-	0=-:	1=-:_	2=-:_,_
+regex-lite/empty-no-split-codepoint	0	1	1	0a	n	first	leftmost	-	0	4	1		\xf0\x9f\x92\xa9	1	0:0-0 0:4-4	0:0-0 0:4-4	0:0	0=0:	1=0:0	2=0:0,0
+regex-lite/case-insensitive-is-ascii-only	1	1	1	0a	n	first	leftmost	-	0	2	1	s	\xc5\xbf	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+regression/unsorted-binary-search-100	0	1	1	0a	n	first	leftmost	-	0	2	1	(?i-u)[a_]+	A_	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+regression/unsorted-binary-search-200	0	1	1	0a	n	first	leftmost	-	0	2	1	(?i-u)[A_]+	a_	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+regression/unicode-case-lower-nocase-flag	0	1	1	0a	n	first	leftmost	-	0	10	1	(?i)\\p{Ll}+	\xce\x9b\xce\x98\xce\x93\xce\x94\xce\xb1	1	0:0-10	0:0-10	0:10	0=0:	1=0:0	2=0:0,10
+regression/negated-char-class-100	0	1	1	0a	n	first	leftmost	-	0	1	1	(?i)[^x]	x	0	-	-	-	0=-:	1=-:_	2=-:_,_
+regression/negated-char-class-200	0	1	1	0a	n	first	leftmost	-	0	1	1	(?i)[^x]	X	0	-	-	-	0=-:	1=-:_	2=-:_,_
+regression/ascii-word-underscore	0	1	1	0a	n	first	leftmost	-	0	1	1	[[:word:]]	_	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+regression/captures-repeat	0	1	1	0a	n	first	leftmost	-	0	3	1	([a-f]){2}(?P<foo>[x-z])	abx	1	0:0-3	0:0-3,1-2,2-3	0:3	0=0:	1=0:0	2=0:0,3	3=0:0,3,1	6=0:0,3,1,2,2,3
+regression/alt-in-alt-100	0	1	1	0a	n	first	leftmost	-	0	2	1	ab?|$	az	1	0:0-1 0:2-2	0:0-1 0:2-2	0:1	0=0:	1=0:0	2=0:0,1
+regression/alt-in-alt-200	0	1	1	0a	n	first	leftmost	-	0	5	1	^(?:.*?)(?:\\n|\\r\\n?|$)	ab\rcd	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+regression/leftmost-first-prefix	0	1	1	0a	n	first	leftmost	-	0	3	1	z*azb	azb	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+regression/many-alternates	0	1	1	0a	n	first	leftmost	-	0	3	1	1|2|3|4|5|6|7|8|9|10|int	int	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+regression/word-boundary-alone-100	0	1	1	0a	n	first	leftmost	-	0	19	1	\\b	Should this (work?)	1	0:0-0 0:6-6 0:7-7 0:11-11 0:13-13 0:17-17	0:0-0 0:6-6 0:7-7 0:11-11 0:13-13 0:17-17	0:0	0=0:	1=0:0	2=0:0,0
+regression/word-boundary-alone-200	0	1	1	0a	n	first	leftmost	-	0	5	1	\\b	a b c	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0
+regression/word-boundary-ascii-no-capture	0	0	0	0a	n	first	leftmost	-	0	4	1	\\B	\xf0\xa8\xbc\xbe	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0	0=0:	1=0:0	2=0:0,0
+regression/word-boundary-ascii-capture	0	0	0	0a	n	first	leftmost	-	0	4	1	(?:\\B)	\xf0\xa8\xbc\xbe	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0	0=0:	1=0:0	2=0:0,0
+regression/partial-anchor	0	1	1	0a	n	first	leftmost	-	0	2	1	^a|b	ba	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+regression/endl-or-word-boundary	0	1	1	0a	n	first	leftmost	-	0	4	1	(?m:$)|(?-u:\\b)	\xf1\xa0\xa1\x8e	1	0:4-4	0:4-4	0:4	0=0:	1=0:4	2=0:4,4
+regression/zero-or-end	0	1	1	0a	n	first	leftmost	-	0	4	1	(?i-u:\\x00)|$	\xf3\xa6\xa0\xaf	1	0:4-4	0:4-4	0:4	0=0:	1=0:4	2=0:4,4
+regression/y-or-endl	0	1	1	0a	n	first	leftmost	-	0	4	1	(?i-u:y)|(?m:$)	\xf2\xb4\x8c\xb1	1	0:4-4	0:4-4	0:4	0=0:	1=0:4	2=0:4,4
+regression/word-boundary-start-x	0	1	1	0a	n	first	leftmost	-	0	1	1	(?u:\\b)^(?-u:X)	X	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+regression/word-boundary-ascii-start-x	0	1	1	0a	n	first	leftmost	-	0	1	1	(?-u:\\b)^(?-u:X)	X	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+regression/end-not-word-boundary	0	0	0	0a	n	first	leftmost	-	0	8	1	$\\B	\xf1\x9c\x84\xa4\xf2\xb5\x9d\xac	1	0:8-8	0:8-8	0:8	0=0:	1=0:8	2=0:8,8
+regression/partial-anchor-alternate-begin	0	1	1	0a	n	first	leftmost	-	0	6	1	^a|z	yyyyya	0	-	-	-	0=-:	1=-:_	2=-:_,_
+regression/partial-anchor-alternate-end	0	1	1	0a	n	first	leftmost	-	0	6	1	a$|z	ayyyyy	0	-	-	-	0=-:	1=-:_	2=-:_,_
+regression/lits-unambiguous-100	0	1	1	0a	n	first	leftmost	-	0	4	1	(?:ABC|CDA|BC)X	CDAX	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+regression/lits-unambiguous-200	0	1	1	0a	n	first	leftmost	-	0	8	1	((IMG|CAM|MG|MB2)_|(DSCN|CIMG))(?P<n>[0-9]+)$	CIMG2341	1	0:0-8	0:0-8,0-4,_,0-4,4-8	0:8	0=0:	1=0:0	2=0:0,8	3=0:0,8,0	10=0:0,8,0,4,_,_,0,4,4,8
+regression/negated-full-byte-range	0	0	0	0a	n	first	leftmost	-	0	0	1	[^\\x00-\\xFF]		0	-	-	-	0=-:	1=-:_	2=-:_,_
+regression/strange-anchor-non-complete-prefix	0	1	1	0a	n	first	leftmost	-	0	0	1	a^{2}		0	-	-	-	0=-:	1=-:_	2=-:_,_
+regression/strange-anchor-non-complete-suffix	0	1	1	0a	n	first	leftmost	-	0	0	1	${2}a		0	-	-	-	0=-:	1=-:_	2=-:_,_
+regression/captures-after-dfa-premature-end-100	0	1	1	0a	n	first	leftmost	-	0	5	1	a(b*(X|$))?	abcbX	1	0:0-1	0:0-1,_,_	0:1	0=0:	1=0:0	2=0:0,1	3=0:0,1,_	6=0:0,1,_,_,_,_
+regression/captures-after-dfa-premature-end-200	0	1	1	0a	n	first	leftmost	-	0	5	1	a(bc*(X|$))?	abcbX	1	0:0-1	0:0-1,_,_	0:1	0=0:	1=0:0	2=0:0,1	3=0:0,1,_	6=0:0,1,_,_,_,_
+regression/captures-after-dfa-premature-end-300	0	1	1	0a	n	first	leftmost	-	0	3	1	(aa$)?	aaz	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0,_ 0:1-1,_ 0:2-2,_ 0:3-3,_	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,_	4=0:0,0,_,_
+regression/captures-after-dfa-premature-end-400	0	1	1	0a	n	first	leftmost	-	0	5	1	(a)\\d*\\.?\\d+\\b	a0.0c	1	0:0-2	0:0-2,0-1	0:2	0=0:	1=0:0	2=0:0,2	3=0:0,2,0	4=0:0,2,0,1
+regression/literal-panic	0	1	1	0a	n	first	leftmost	-	0	4	1	typename type\\-parameter\\-[0-9]+\\-[0-9]+::.+	test	0	-	-	-	0=-:	1=-:_	2=-:_,_
+regression/empty-flag-expr	0	1	1	0a	n	first	leftmost	-	0	0	1	(?:(?:(?x)))		1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+regression/flags-are-unset	0	1	1	0a	n	first	leftmost	-	0	15	1	(?:(?i)foo)|Bar	foo Foo bar Bar	1	0:0-3 0:4-7 0:12-15	0:0-3 0:4-7 0:12-15	0:3	0=0:	1=0:0	2=0:0,3
+regression/empty-group-with-unicode	0	1	1	0a	n	first	leftmost	-	0	5	1	(?:)\xd0\x8801	z\xd0\x8801	1	0:1-5	0:1-5	0:5	0=0:	1=0:1	2=0:1,5
+regression/word-boundary-weird	0	1	1	0a	n	first	leftmost	-	0	20	1	\\b..\\b	I have 12, he has 2!	1	0:0-2 0:7-9 0:9-11 0:11-13 0:17-19	0:0-2 0:7-9 0:9-11 0:11-13 0:17-19	0:2	0=0:	1=0:0	2=0:0,2
+regression/word-boundary-weird-ascii	0	0	0	0a	n	first	leftmost	-	0	20	1	\\b..\\b	I have 12, he has 2!	1	0:0-2 0:7-9 0:9-11 0:11-13 0:17-19	0:0-2 0:7-9 0:9-11 0:11-13 0:17-19	0:2	0=0:	1=0:0	2=0:0,2
+regression/word-boundary-weird-minimal-ascii	0	0	0	0a	n	first	leftmost	-	0	5	1	\\b..\\b	az,,b	1	0:0-2 0:2-4	0:0-2 0:2-4	0:2	0=0:	1=0:0	2=0:0,2
+regression/reverse-suffix-100	0	1	1	0a	n	first	leftmost	-	0	10	1	[0-4][0-4][0-4]000	153.230000	1	0:4-10	0:4-10	0:10	0=0:	1=0:4	2=0:4,10
+regression/reverse-suffix-200	0	1	1	0a	n	first	leftmost	-	0	11	1	[0-9][0-9][0-9]000	153.230000\n	1	0:4-10	0:4-10	0:10	0=0:	1=0:4	2=0:4,10
+regression/reverse-suffix-300	0	0	0	0a	n	first	leftmost	-	0	10	1	\\w+foobar\\b	xyzfoobarZ	0	-	-	-	0=-:	1=-:_	2=-:_,_
+regression/reverse-suffix-start-of-match-failure-010	0	1	1	0a	n	first	leftmost	-	0	4	1	.abb|b	zabb	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+regression/reverse-suffix-start-of-match-failure-011	0	1	1	0a	n	first	leftmost	-	0	4	1	.bb|b	zabb	1	0:1-4	0:1-4	0:4	0=0:	1=0:1	2=0:1,4
+regression/reverse-suffix-start-of-match-failure-012	0	1	1	0a	n	first	leftmost	-	0	7	1	.abb|b	zzzabbz	1	0:2-6	0:2-6	0:6	0=0:	1=0:2	2=0:2,6
+regression/reverse-suffix-start-of-match-failure-020	0	1	1	0a	n	first	leftmost	-	0	5	1	\\s+\\w+bb|b	 zabb	1	0:0-5	0:0-5	0:5	0=0:	1=0:0	2=0:0,5
+regression/reverse-suffix-start-of-match-failure-030	0	1	1	0a	n	first	leftmost	-	0	6	1	(?:[a-wyz]{3}|[a-wyz]).b	xaaabb	1	0:1-6	0:1-6	0:6	0=0:	1=0:1	2=0:1,6
+regression/reverse-suffix-start-of-match-failure-040	0	1	1	0a	n	first	leftmost	-	0	7	1	(?:[ac-z]{2}b[ac-z])?[ac-z]b	!aabaab	1	0:1-7	0:1-7	0:7	0=0:	1=0:1	2=0:1,7
+regression/reverse-suffix-start-of-match-failure-050	0	1	1	0a	n	first	leftmost	-	0	6	1	(?:[a-z]cb|c)[a-z]*b	!acbzb	1	0:1-6	0:1-6	0:6	0=0:	1=0:1	2=0:1,6
+regression/reverse-suffix-rejected-fallback-prefilter-010	0	1	1	0a	n	first	leftmost	1	0	5	1	(?:ab|c)*c	cabac	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+regression/reverse-suffix-required-class-separator-010	0	1	1	0a	n	first	leftmost	-	0	20	1	\\w+\\s+Holmes	abcHolmes xyz Holmes	1	0:10-20	0:10-20	0:20	0=0:	1=0:10	2=0:10,20
+regression/reverse-suffix-required-class-separator-020	0	1	1	0a	n	first	leftmost	-	0	7	1	(?:.abc)?a+b+c	xabcabc	1	0:0-7	0:0-7	0:7	0=0:	1=0:0	2=0:0,7
+regression/reverse-suffix-all-no-early-matches-010	0	1	1	0a	n	all	leftmost	-	0	11	1	.abb|b	xxfoobarbar	1	0:8-9	0:8-9	0:9	0=0:	1=0:8	2=0:8,9
+regression/stops	0	1	0	0a	n	first	leftmost	-	0	2	1	\\bs(?:[ab])	s\xe4	0	-	-	-	0=-:	1=-:_	2=-:_,_
+regression/stops-ascii	0	1	0	0a	n	first	leftmost	-	0	2	1	(?-u:\\b)s(?:[ab])	s\xe4	0	-	-	-	0=-:	1=-:_	2=-:_,_
+regression/adjacent-line-boundary-100	0	1	1	0a	n	first	leftmost	-	0	11	1	(?m)^(?:[^ ]+?)$	line1\nline2	1	0:0-5 0:6-11	0:0-5 0:6-11	0:5	0=0:	1=0:0	2=0:0,5
+regression/adjacent-line-boundary-200	0	1	1	0a	n	first	leftmost	-	0	3	1	(?m)^(?:[^ ]+?)$	A\nB	1	0:0-1 0:2-3	0:0-1 0:2-3	0:1	0=0:	1=0:0	2=0:0,1
+regression/anchored-prefix-100	0	1	1	0a	n	first	leftmost	-	0	2	1	^a[[:^space:]]	a 	0	-	-	-	0=-:	1=-:_	2=-:_,_
+regression/anchored-prefix-200	0	1	1	0a	n	first	leftmost	-	0	9	1	^a[[:^space:]]	foo boo a	0	-	-	-	0=-:	1=-:_	2=-:_,_
+regression/anchored-prefix-300	0	1	1	0a	n	first	leftmost	-	0	3	1	^-[a-z]	r-f	0	-	-	-	0=-:	1=-:_	2=-:_,_
+regression/aho-corasick-100	0	1	1	0a	n	first	leftmost	-	0	7	1	samwise|sam|a|b|c|d|e|f|g|h|i|j|k|l|m|n|o|p|q|r|s|t|u|v|w|x|y|z|A|B|C|D|E|F|G|H|I|J|K|L|M|N|O|P|Q|R|S|T|U|V|W|X|Y|Z	samwise	1	0:0-7	0:0-7	0:7	0=0:	1=0:0	2=0:0,7
+regression/interior-anchor-capture	0	1	1	0a	n	first	leftmost	-	0	2	1	(a$)b$	ab	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	4=-:_,_,_,_
+regression/ruff-whitespace-around-keywords	0	0	1	0a	y	first	leftmost	-	0	2	1	^(a|ab)$	ab	1	0:0-2	0:0-2,0-2	0:2	0=0:	1=0:0	2=0:0,2	3=0:0,2,0	4=0:0,2,0,2
+regression/i429-0	0	1	0	0a	n	first	leftmost	-	0	1	1	(?:(?-u:\\b)|(?u:h))+	h	1	0:0-0 0:1-1	0:0-0 0:1-1	0:0	0=0:	1=0:0	2=0:0,0
+regression/i429-1	0	1	0	0a	n	first	leftmost	-	0	3	1	(?u:\\B)	\xe9\x8b\xb8	0	-	-	-	0=-:	1=-:_	2=-:_,_
+regression/i429-2	0	1	0	0a	n	first	leftmost	-	0	2	1	(?:(?u:\\b)|(?s-u:.))+	oB	1	0:0-0 0:1-2	0:0-0 0:1-2	0:0	0=0:	1=0:0	2=0:0,0
+regression/i429-3	0	1	0	0a	n	first	leftmost	-	0	4	1	(?:(?-u:\\B)|(?su:.))+	\xf3\xbe\xbe\x80	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0	0=0:	1=0:0	2=0:0,0
+regression/i429-3-utf8	0	1	1	0a	n	first	leftmost	-	0	4	1	(?:(?-u:\\B)|(?su:.))+	\xf3\xbe\xbe\x80	1	0:0-0 0:4-4	0:0-0 0:4-4	0:0	0=0:	1=0:0	2=0:0,0
+regression/i429-4	0	1	0	0a	n	first	leftmost	-	0	4	1	(?m:$)(?m:^)(?su:.)	\n\xe2\x80\xa3	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+regression/i429-5	0	1	0	0a	n	first	leftmost	-	0	1	1	(?m:$)^(?m:^)	\n	1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+regression/i429-6	0	1	0	0a	n	first	leftmost	-	0	4	1	(?P<kp>(?iu:do)(?m:$))*	dodo	1	0:0-0 0:1-1 0:2-4	0:0-0,_ 0:1-1,_ 0:2-4,2-4	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,_	4=0:0,0,_,_
+regression/i429-7	0	1	0	0a	n	first	leftmost	-	0	3	1	(?u:\\B)	\xe4\xa1\x81	0	-	-	-	0=-:	1=-:_	2=-:_,_
+regression/i429-8	0	1	0	0a	n	first	leftmost	-	0	1	1	(?:(?-u:\\b)|(?u:[\\u{0}-W]))+	0	1	0:0-0 0:1-1	0:0-0 0:1-1	0:0	0=0:	1=0:0	2=0:0,0
+regression/i429-9	0	1	0	0a	n	first	leftmost	-	0	2	1	((?m:$)(?-u:\\B)(?s-u:.)(?-u:\\B)$)	\n\n	1	0:1-2	0:1-2,1-2	0:2	0=0:	1=0:1	2=0:1,2	3=0:1,2,1	4=0:1,2,1,2
+regression/i429-10	0	1	0	0a	n	first	leftmost	-	0	8	1	(?m:$)(?m:$)^(?su:.)	\n\xc2\x81\xc2\xa8\xe2\x80\x8a	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+regression/i429-11	0	1	0	0a	n	first	leftmost	-	0	2	1	(?-u:\\B)(?m:^)	0\n	1	0:2-2	0:2-2	0:2	0=0:	1=0:2	2=0:2,2
+regression/i429-12	0	1	0	0a	n	first	leftmost	-	0	1	1	(?:(?u:\\b)|(?-u:.))+	0	1	0:0-0 0:1-1	0:0-0 0:1-1	0:0	0=0:	1=0:0	2=0:0,0
+regression/i969	0	1	1	0a	n	first	earliest	-	4	6	1	c.*d\\z	ababcd	1	0:4-6	0:4-6	0:6	0=0:	1=0:4	2=0:4,6
+regression/fowler-basic154-unanchored	0	1	1	0a	n	first	leftmost	-	0	3	1	a([bc]*)c*	abc	1	0:0-3	0:0-3,1-3	0:3	0=0:	1=0:0	2=0:0,3	3=0:0,3,1	4=0:0,3,1,3
+regression/word-boundary-interact-poorly-with-literal-optimizations	0	1	1	0a	n	first	leftmost	-	0	24	1	(?i:(?:\\b|_)win(?:32|64|dows)?(?:\\b|_))	ubi-Darwin-x86_64.tar.gz	0	-	-	-	0=-:	1=-:_	2=-:_,_
+regression/impossible-branch	0	1	1	0a	n	first	leftmost	-	0	1	1	.*[^\\s\\S]A|B	B	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+regression/captures-wrong-order	0	1	1	0a	n	first	leftmost	-	0	1	1	(a){0}(a)	a	1	0:0-1	0:0-1,_,0-1	0:1	0=0:	1=0:0	2=0:0,1	3=0:0,1,_	6=0:0,1,_,_,0,1
+regression/negated-unicode-word-boundary-dfa-fail	0	1	1	0a	n	first	leftmost	-	0	3	1	\\B.*	!\xcb\x97	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+regression/missed-match	0	1	1	0a	n	first	leftmost	-	0	26	1	e..+e.ee>	Zeee.eZZZZZZZZeee>eeeeeee>	1	0:1-26	0:1-26	0:26	0=0:	1=0:1	2=0:1,26
+regression/reverse-inner-plus-shorter-than-expected	0	1	1	0a	n	first	leftmost	-	0	9	1	(?:(\\d+)[:.])?(\\d{1,2})[:.](\\d{2})	102:12:39	1	0:0-9	0:0-9,0-3,4-6,7-9	0:9	0=0:	1=0:0	2=0:0,9	3=0:0,9,0	8=0:0,9,0,3,4,6,7,9
+regression/reverse-inner-short	0	1	1	0a	n	first	leftmost	-	0	9	1	(?:([0-9][0-9][0-9]):)?([0-9][0-9]):([0-9][0-9])	102:12:39	1	0:0-9	0:0-9,0-3,4-6,7-9	0:9	0=0:	1=0:0	2=0:0,9	3=0:0,9,0	8=0:0,9,0,3,4,6,7,9
+regression/reverse-inner-start-of-match-failure-010	0	1	1	0a	n	first	leftmost	-	0	9	1	(?:..acbb|b)a(?:c|d)	xzbacbbac	1	0:1-9	0:1-9	0:9	0=0:	1=0:1	2=0:1,9
+regression/reverse-inner-start-of-match-failure-011	0	1	1	0a	n	first	leftmost	-	0	10	1	(?:\\s+.\\w+acbb|b)a(?:c|d)	 xzbacbbac	1	0:0-10	0:0-10	0:10	0=0:	1=0:0	2=0:0,10
+regression/reverse-inner-later-literal-010	0	1	1	0a	n	first	leftmost	-	0	9	1	(?:..acbb|b)a(?:c|d)	xzbacbbac	1	0:1-9	0:1-9	0:9	0=0:	1=0:1	2=0:1,9
+regression/reverse-inner-start-of-match-failure-020	0	1	1	0a	n	first	leftmost	-	0	7	1	(?:[ac-z]{3}|[ac-z])(?:aba|baa)	!aaabaa	1	0:1-7	0:1-7	0:7	0=0:	1=0:1	2=0:1,7
+regression/reverse-inner-rejected-fallback-prefilter-010	0	1	1	0a	n	first	leftmost	1	0	5	1	(?:ab|c)*c[de]*	cabac	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+regression/reverse-inner-required-class-separator-010	0	1	1	0a	n	first	leftmost	-	0	25	1	\\w+\\s+Holmes\\s+\\w+	abcHolmes xyz Holmes tail	1	0:10-25	0:10-25	0:25	0=0:	1=0:10	2=0:10,25
+regression/reverse-inner-required-class-separator-020	0	1	1	0a	n	first	leftmost	-	0	7	1	(?:.abc)?a+b+c.*	xabcabc	1	0:0-7	0:0-7	0:7	0=0:	1=0:0	2=0:0,7
+regression/reverse-inner-leading-class-separator-010	0	1	1	0a	n	first	leftmost	-	0	12	1	\\s[A-Za-z]{0,12}ing\\s	 xingabcing 	1	0:0-12	0:0-12	0:12	0=0:	1=0:0	2=0:0,12
+regression/non-prefix-literal-quit-state	0	1	1	0a	n	first	leftmost	-	0	5	1	.+\\b\\n	\xce\xb277\n	1	0:0-5	0:0-5	0:5	0=0:	1=0:0	2=0:0,5
+regression/hir-optimization-out-of-order-class	0	1	1	0a	n	first	leftmost	-	0	3	1	^[[:alnum:]./-]+$	a-b	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+regression/improper-reverse-suffix-optimization	0	1	1	0a	n	first	leftmost	-	0	20	1	(\\\\N\\{[^}]+})|([{}])	hiya \\N{snowman} bye	1	0:5-16	0:5-16,5-16,_	0:16	0=0:	1=0:5	2=0:5,16	3=0:5,16,5	6=0:5,16,5,16,_,_
+set/basic10-leftmost-first	0	1	1	0a	n	first	leftmost	-	0	1	2	a	a	a	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1	3=0:0,1,_	4=0:0,1,_,_
+set/basic60-leftmost-first	0	1	1	0a	n	first	leftmost	-	0	3	2	foo	oo	foo	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3	3=0:0,3,_	4=0:0,3,_,_
+set/basic61-leftmost-first	0	1	1	0a	n	first	leftmost	-	0	3	2	oo	foo	foo	1	1:0-3	1:0-3	1:3	0=1:	1=1:_	2=1:_,_	3=1:_,_,0	4=1:_,_,0,3
+set/basic71	0	1	1	0a	n	first	leftmost	-	0	4	4	bcd	cd	d	abcd	abcd	1	3:0-4	3:0-4	3:4	0=3:	1=3:_	2=3:_,_	3=3:_,_,_	8=3:_,_,_,_,_,_,0,4
+set/empty10-leftmost-first	0	1	1	0a	n	first	leftmost	-	0	3	2		a	abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,_	4=0:0,0,_,_
+set/empty11-leftmost-first	0	1	1	0a	n	first	leftmost	-	0	3	2	a		abc	1	0:0-1 1:2-2 1:3-3	0:0-1 1:2-2 1:3-3	0:1	0=0:	1=0:0	2=0:0,1	3=0:0,1,_	4=0:0,1,_,_
+set/empty20-leftmost-first	0	1	1	0a	n	first	leftmost	-	0	3	2		b	abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,_	4=0:0,0,_,_
+set/empty21-leftmost-first	0	1	1	0a	n	first	leftmost	-	0	3	2	b		abc	1	1:0-0 0:1-2 1:3-3	1:0-0 0:1-2 1:3-3	1:0	0=1:	1=1:_	2=1:_,_	3=1:_,_,0	4=1:_,_,0,0
+set/empty30-leftmost-first	0	1	1	0a	n	first	leftmost	-	0	3	2		z	abc	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,_	4=0:0,0,_,_
+set/empty31-leftmost-first	0	1	1	0a	n	first	leftmost	-	0	3	2	z		abc	1	1:0-0 1:1-1 1:2-2 1:3-3	1:0-0 1:1-1 1:2-2 1:3-3	1:0	0=1:	1=1:_	2=1:_,_	3=1:_,_,0	4=1:_,_,0,0
+set/empty40-leftmost-first	0	1	1	0a	n	first	leftmost	-	0	3	2	c(?:)	b	abc	1	1:1-2 0:2-3	1:1-2 0:2-3	1:2	0=1:	1=1:_	2=1:_,_	3=1:_,_,1	4=1:_,_,1,2
+set/caps-110	0	0	0	0a	n	first	leftmost	-	0	17	2	(\\w+) (\\w+)	(\\S+) (\\S+)	Bruce Springsteen	1	0:0-17	0:0-17,0-5,6-17	0:17	0=0:	1=0:0	2=0:0,17	3=0:0,17,_	4=0:0,17,_,_	12=0:0,17,_,_,0,5,6,17,_,_,_,_
+set/caps-120	0	0	0	0a	n	first	leftmost	-	0	17	2	(\\w+) (\\w+)	(\\S+) (\\S+)	&ruce $pringsteen	1	1:0-17	1:0-17,0-5,6-17	1:17	0=1:	1=1:_	2=1:_,_	3=1:_,_,0	4=1:_,_,0,17	12=1:_,_,0,17,_,_,_,_,0,5,6,17
+set/caps-121	0	0	0	0a	n	first	leftmost	-	0	25	2	(\\w+) (\\w+)	(\\S+) (\\S+)	&ruce $pringsteen Foo Bar	1	1:0-17 0:18-25	1:0-17,0-5,6-17 0:18-25,18-21,22-25	1:17	0=1:	1=1:_	2=1:_,_	3=1:_,_,0	4=1:_,_,0,17	12=1:_,_,0,17,_,_,_,_,0,5,6,17
+substring/unicode-word-start	0	1	1	0a	n	first	leftmost	-	2	5	1	\\b[0-9]+\\b	\xce\xb2123	0	-	-	-	0=-:	1=-:_	2=-:_,_
+substring/unicode-word-end	0	1	1	0a	n	first	leftmost	-	0	3	1	\\b[0-9]+\\b	123\xce\xb2	0	-	-	-	0=-:	1=-:_	2=-:_,_
+substring/ascii-word-start	0	0	1	0a	n	first	leftmost	-	2	5	1	\\b[0-9]+\\b	\xce\xb2123	1	0:2-5	0:2-5	0:5	0=0:	1=0:2	2=0:2,5
+substring/ascii-word-end	0	0	1	0a	n	first	leftmost	-	0	3	1	\\b[0-9]+\\b	123\xce\xb2	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/literal1	0	1	1	0a	n	first	leftmost	-	0	3	1	\xe2\x98\x83	\xe2\x98\x83	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/literal2	0	1	1	0a	n	first	leftmost	-	0	3	1	\xe2\x98\x83+	\xe2\x98\x83	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/literal3	1	1	1	0a	n	first	leftmost	-	0	3	1	\xe2\x98\x83+	\xe2\x98\x83	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/literal4	1	1	1	0a	n	first	leftmost	-	0	2	1	\xce\x94	\xce\xb4	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+unicode/wb-100	0	1	1	0a	n	first	leftmost	-	0	3	1	\\d\\b	6\xce\xb4	0	-	-	-	0=-:	1=-:_	2=-:_,_
+unicode/wb-200	0	1	1	0a	n	first	leftmost	-	0	4	1	\\d\\b	6\xe1\x9a\x80	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+unicode/wb-300	0	1	1	0a	n	first	leftmost	-	0	3	1	\\d\\B	6\xce\xb4	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+unicode/wb-400	0	1	1	0a	n	first	leftmost	-	0	4	1	\\d\\B	6\xe1\x9a\x80	0	-	-	-	0=-:	1=-:_	2=-:_,_
+unicode/class1	0	1	1	0a	n	first	leftmost	-	0	3	1	[\xe2\x98\x83\xe2\x85\xa0]+	\xe2\x98\x83	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class2	0	1	1	0a	n	first	leftmost	-	0	3	1	\\pN	\xe2\x85\xa0	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class3	0	1	1	0a	n	first	leftmost	-	0	8	1	\\pN+	\xe2\x85\xa01\xe2\x85\xa12	1	0:0-8	0:0-8	0:8	0=0:	1=0:0	2=0:0,8
+unicode/class4	0	1	1	0a	n	first	leftmost	-	0	5	1	\\PN+	ab\xe2\x85\xa0	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+unicode/class5	0	1	1	0a	n	first	leftmost	-	0	5	1	[\\PN]+	ab\xe2\x85\xa0	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+unicode/class6	0	1	1	0a	n	first	leftmost	-	0	5	1	[^\\PN]+	ab\xe2\x85\xa0	1	0:2-5	0:2-5	0:5	0=0:	1=0:2	2=0:2,5
+unicode/class7	0	1	1	0a	n	first	leftmost	-	0	10	1	\\p{Lu}+	\xce\x9b\xce\x98\xce\x93\xce\x94\xce\xb1	1	0:0-8	0:0-8	0:8	0=0:	1=0:0	2=0:0,8
+unicode/class8	1	1	1	0a	n	first	leftmost	-	0	10	1	\\p{Lu}+	\xce\x9b\xce\x98\xce\x93\xce\x94\xce\xb1	1	0:0-10	0:0-10	0:10	0=0:	1=0:0	2=0:0,10
+unicode/class9	0	1	1	0a	n	first	leftmost	-	0	10	1	\\pL+	\xce\x9b\xce\x98\xce\x93\xce\x94\xce\xb1	1	0:0-10	0:0-10	0:10	0=0:	1=0:0	2=0:0,10
+unicode/class10	0	1	1	0a	n	first	leftmost	-	0	10	1	\\p{Ll}+	\xce\x9b\xce\x98\xce\x93\xce\x94\xce\xb1	1	0:8-10	0:8-10	0:10	0=0:	1=0:8	2=0:8,10
+unicode/perl1	0	1	1	0a	n	first	leftmost	-	0	4	1	\\w+	d\xce\xb4d	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+unicode/perl2	0	1	1	0a	n	first	leftmost	-	0	3	1	\\w+	\xe2\xa5\xa1	0	-	-	-	0=-:	1=-:_	2=-:_,_
+unicode/perl3	0	1	1	0a	n	first	leftmost	-	0	3	1	\\W+	\xe2\xa5\xa1	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/perl4	0	1	1	0a	n	first	leftmost	-	0	8	1	\\d+	1\xe0\xa5\xa8\xe0\xa5\xa99	1	0:0-8	0:0-8	0:8	0=0:	1=0:0	2=0:0,8
+unicode/perl5	0	1	1	0a	n	first	leftmost	-	0	3	1	\\d+	\xe2\x85\xa1	0	-	-	-	0=-:	1=-:_	2=-:_,_
+unicode/perl6	0	1	1	0a	n	first	leftmost	-	0	3	1	\\D+	\xe2\x85\xa1	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/perl7	0	1	1	0a	n	first	leftmost	-	0	3	1	\\s+	\xe1\x9a\x80	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/perl8	0	1	1	0a	n	first	leftmost	-	0	3	1	\\s+	\xe2\x98\x83	0	-	-	-	0=-:	1=-:_	2=-:_,_
+unicode/perl9	0	1	1	0a	n	first	leftmost	-	0	3	1	\\S+	\xe2\x98\x83	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-gencat1	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{Cased_Letter}	\xef\xbc\xa1	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-gencat2	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{Close_Punctuation}	\xe2\x9d\xaf	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-gencat3	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{Connector_Punctuation}	\xe2\x81\x80	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-gencat4	0	1	1	0a	n	first	leftmost	-	0	2	1	\\p{Control}	\xc2\x9f	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+unicode/class-gencat5	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{Currency_Symbol}	\xef\xbf\xa1	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-gencat6	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{Dash_Punctuation}	\xe3\x80\xb0	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-gencat7	0	1	1	0a	n	first	leftmost	-	0	4	1	\\p{Decimal_Number}	\xf0\x91\x93\x99	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+unicode/class-gencat8	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{Enclosing_Mark}	\xea\x99\xb2	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-gencat9	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{Final_Punctuation}	\xe2\xb8\xa1	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-gencat10	0	1	1	0a	n	first	leftmost	-	0	4	1	\\p{Format}	\xf3\xa0\x81\xbf	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+unicode/class-gencat11	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{Initial_Punctuation}	\xe2\xb8\x9c	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-gencat12	0	1	1	0a	n	first	leftmost	-	0	2	1	\\p{Letter}	\xce\x88	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+unicode/class-gencat13	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{Letter_Number}	\xe2\x86\x82	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-gencat14	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{Line_Separator}	\xe2\x80\xa8	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-gencat15	0	1	1	0a	n	first	leftmost	-	0	2	1	\\p{Lowercase_Letter}	\xcf\x9b	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+unicode/class-gencat16	0	1	1	0a	n	first	leftmost	-	0	4	1	\\p{Mark}	\xf3\xa0\x87\xaf	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+unicode/class-gencat17	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{Math}	\xe2\x8b\xbf	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-gencat18	0	1	1	0a	n	first	leftmost	-	0	4	1	\\p{Modifier_Letter}	\xf0\x96\xad\x83	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+unicode/class-gencat19	0	1	1	0a	n	first	leftmost	-	0	4	1	\\p{Modifier_Symbol}	\xf0\x9f\x8f\xbf	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+unicode/class-gencat20	0	1	1	0a	n	first	leftmost	-	0	4	1	\\p{Nonspacing_Mark}	\xf0\x9e\xa5\x8a	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+unicode/class-gencat21	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{Number}	\xe2\x93\xbf	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-gencat22	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{Open_Punctuation}	\xef\xbd\x9f	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-gencat23	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{Other}	\xe0\xaf\x89	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-gencat24	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{Other_Letter}	\xea\x93\xb7	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-gencat25	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{Other_Number}	\xe3\x89\x8f	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-gencat26	0	1	1	0a	n	first	leftmost	-	0	4	1	\\p{Other_Punctuation}	\xf0\x9e\xa5\x9e	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+unicode/class-gencat27	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{Other_Symbol}	\xe2\x85\x8c	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-gencat28	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{Paragraph_Separator}	\xe2\x80\xa9	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-gencat29	0	1	1	0a	n	first	leftmost	-	0	4	1	\\p{Private_Use}	\xf4\x8f\xbf\xbd	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+unicode/class-gencat30	0	1	1	0a	n	first	leftmost	-	0	4	1	\\p{Punctuation}	\xf0\x91\x81\x8d	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+unicode/class-gencat31	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{Separator}	\xe3\x80\x80	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-gencat32	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{Space_Separator}	\xe2\x81\x9f	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-gencat33	0	1	1	0a	n	first	leftmost	-	0	4	1	\\p{Spacing_Mark}	\xf0\x96\xbd\xbe	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+unicode/class-gencat34	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{Symbol}	\xe2\xaf\x88	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-gencat35	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{Titlecase_Letter}	\xe1\xbf\xbc	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-gencat36	0	1	1	0a	n	first	leftmost	-	0	4	1	\\p{Unassigned}	\xf4\x8f\xbf\xbf	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+unicode/class-gencat37	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{Uppercase_Letter}	\xea\x9d\x8a	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-emoji1	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{Emoji}	\xe2\x8f\xa9	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-emoji2	0	1	1	0a	n	first	leftmost	-	0	4	1	\\p{emoji}	\xf0\x9f\x88\x9a	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+unicode/class-emoji3	0	1	1	0a	n	first	leftmost	-	0	4	1	\\p{extendedpictographic}	\xf0\x9f\xa9\xae	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+unicode/class-emoji4	0	1	1	0a	n	first	leftmost	-	0	4	1	\\p{extendedpictographic}	\xf0\x9f\xbf\xbd	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+unicode/class-gcb1	0	1	1	0a	n	first	leftmost	-	0	4	1	\\p{grapheme_cluster_break=prepend}	\xf0\x91\xb5\x86	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+unicode/class-gcb2	0	1	1	0a	n	first	leftmost	-	0	4	1	\\p{gcb=regional_indicator}	\xf0\x9f\x87\xa6	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+unicode/class-gcb3	0	1	1	0a	n	first	leftmost	-	0	4	1	\\p{gcb=ri}	\xf0\x9f\x87\xa7	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+unicode/class-gcb4	0	1	1	0a	n	first	leftmost	-	0	4	1	\\p{regionalindicator}	\xf0\x9f\x87\xbf	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+unicode/class-gcb5	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{gcb=lvt}	\xec\xa6\x89	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-gcb6	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{gcb=zwj}	\xe2\x80\x8d	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-word-break1	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{word_break=Hebrew_Letter}	\xef\xad\x86	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-word-break2	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{wb=hebrewletter}	\xef\xad\x86	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-word-break3	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{wb=ExtendNumLet}	\xef\xbc\xbf	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-word-break4	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{wb=WSegSpace}	\xe3\x80\x80	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-word-break5	0	1	1	0a	n	first	leftmost	-	0	4	1	\\p{wb=numeric}	\xf0\x9e\xa5\x90	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+unicode/class-sentence-break1	0	1	1	0a	n	first	leftmost	-	0	2	1	\\p{sentence_break=Lower}	\xd1\xa9	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+unicode/class-sentence-break2	0	1	1	0a	n	first	leftmost	-	0	2	1	\\p{sb=lower}	\xd1\xa9	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+unicode/class-sentence-break3	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{sb=Close}	\xef\xbd\xa0	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+unicode/class-sentence-break4	0	1	1	0a	n	first	leftmost	-	0	4	1	\\p{sb=Close}	\xf0\x9f\x99\xb7	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+unicode/class-sentence-break5	0	1	1	0a	n	first	leftmost	-	0	3	1	\\p{sb=SContinue}	\xef\xbd\xa4	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+utf8/empty-utf8yes	0	1	1	0a	n	first	leftmost	-	0	3	1		\xe2\x98\x83	1	0:0-0 0:3-3	0:0-0 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+utf8/empty-utf8no	0	1	0	0a	n	first	leftmost	-	0	3	1		\xe2\x98\x83	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+utf8/empty-utf8yes-bounds	0	1	1	0a	n	first	leftmost	-	1	3	1		\xf0\x9d\x9b\x83	0	-	-	-	0=-:	1=-:_	2=-:_,_
+utf8/empty-utf8no-bounds	0	1	0	0a	n	first	leftmost	-	1	3	1		\xf0\x9d\x9b\x83	1	0:1-1 0:2-2 0:3-3	0:1-1 0:2-2 0:3-3	0:1	0=0:	1=0:1	2=0:1,1
+utf8/empty-utf8yes-anchored	0	1	1	0a	y	first	leftmost	-	0	4	1		\xf0\x9d\x9b\x83	1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+utf8/empty-utf8no-anchored	0	1	0	0a	y	first	leftmost	-	0	4	1		\xf0\x9d\x9b\x83	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0	0=0:	1=0:0	2=0:0,0
+utf8/empty-utf8yes-anchored-bounds	0	1	1	0a	y	first	leftmost	-	1	3	1		\xf0\x9d\x9b\x83	0	-	-	-	0=-:	1=-:_	2=-:_,_
+utf8/empty-utf8no-anchored-bounds	0	1	0	0a	y	first	leftmost	-	1	3	1		\xf0\x9d\x9b\x83	1	0:1-1 0:2-2 0:3-3	0:1-1 0:2-2 0:3-3	0:1	0=0:	1=0:1	2=0:1,1
+utf8/empty-utf8yes-startbound	0	1	1	0a	n	first	leftmost	-	1	4	1		\xf0\x9d\x9b\x83	1	0:4-4	0:4-4	0:4	0=0:	1=0:4	2=0:4,4
+utf8/empty-utf8no-startbound	0	1	0	0a	n	first	leftmost	-	1	4	1		\xf0\x9d\x9b\x83	1	0:1-1 0:2-2 0:3-3 0:4-4	0:1-1 0:2-2 0:3-3 0:4-4	0:1	0=0:	1=0:1	2=0:1,1
+utf8/empty-utf8yes-anchored-startbound	0	1	1	0a	y	first	leftmost	-	1	4	1		\xf0\x9d\x9b\x83	0	-	-	-	0=-:	1=-:_	2=-:_,_
+utf8/empty-utf8no-anchored-startbound	0	1	0	0a	y	first	leftmost	-	1	4	1		\xf0\x9d\x9b\x83	1	0:1-1 0:2-2 0:3-3 0:4-4	0:1-1 0:2-2 0:3-3 0:4-4	0:1	0=0:	1=0:1	2=0:1,1
+utf8/empty-utf8yes-anchored-endbound	0	1	1	0a	y	first	leftmost	-	4	4	1		\xf0\x9d\x9b\x83	1	0:4-4	0:4-4	0:4	0=0:	1=0:4	2=0:4,4
+utf8/empty-utf8no-anchored-endbound	0	1	0	0a	y	first	leftmost	-	4	4	1		\xf0\x9d\x9b\x83	1	0:4-4	0:4-4	0:4	0=0:	1=0:4	2=0:4,4
+word-boundary-special/word-start-ascii-010	0	0	1	0a	n	first	leftmost	-	0	1	1	\\b{start}	a	1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-start-ascii-020	0	0	1	0a	n	first	leftmost	-	0	2	1	\\b{start}	a 	1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-start-ascii-030	0	0	1	0a	n	first	leftmost	-	0	3	1	\\b{start}	 a 	1	0:1-1	0:1-1	0:1	0=0:	1=0:1	2=0:1,1
+word-boundary-special/word-start-ascii-040	0	0	1	0a	n	first	leftmost	-	0	0	1	\\b{start}		0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary-special/word-start-ascii-050	0	0	1	0a	n	first	leftmost	-	0	2	1	\\b{start}	ab	1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-start-ascii-060	0	0	1	0a	n	first	leftmost	-	0	4	1	\\b{start}	\xf0\x9d\x9b\x83	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary-special/word-start-ascii-060-bounds	0	0	1	0a	n	first	leftmost	-	2	3	1	\\b{start}	\xf0\x9d\x9b\x83	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary-special/word-start-ascii-070	0	0	1	0a	n	first	leftmost	-	0	6	1	\\b{start}	 \xf0\x9d\x9b\x83 	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary-special/word-start-ascii-080	0	0	1	0a	n	first	leftmost	-	0	8	1	\\b{start}	\xf0\x9d\x9b\x83\xf0\x90\x86\x80	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary-special/word-start-ascii-090	0	0	1	0a	n	first	leftmost	-	0	5	1	\\b{start}	\xf0\x9d\x9b\x83b	1	0:4-4	0:4-4	0:4	0=0:	1=0:4	2=0:4,4
+word-boundary-special/word-start-ascii-110	0	0	1	0a	n	first	leftmost	-	0	5	1	\\b{start}	b\xf0\x9d\x9b\x83	1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-end-ascii-010	0	0	1	0a	n	first	leftmost	-	0	1	1	\\b{end}	a	1	0:1-1	0:1-1	0:1	0=0:	1=0:1	2=0:1,1
+word-boundary-special/word-end-ascii-020	0	0	1	0a	n	first	leftmost	-	0	2	1	\\b{end}	a 	1	0:1-1	0:1-1	0:1	0=0:	1=0:1	2=0:1,1
+word-boundary-special/word-end-ascii-030	0	0	1	0a	n	first	leftmost	-	0	3	1	\\b{end}	 a 	1	0:2-2	0:2-2	0:2	0=0:	1=0:2	2=0:2,2
+word-boundary-special/word-end-ascii-040	0	0	1	0a	n	first	leftmost	-	0	0	1	\\b{end}		0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary-special/word-end-ascii-050	0	0	1	0a	n	first	leftmost	-	0	2	1	\\b{end}	ab	1	0:2-2	0:2-2	0:2	0=0:	1=0:2	2=0:2,2
+word-boundary-special/word-end-ascii-060	0	0	1	0a	n	first	leftmost	-	0	4	1	\\b{end}	\xf0\x9d\x9b\x83	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary-special/word-end-ascii-060-bounds	0	0	1	0a	n	first	leftmost	-	2	3	1	\\b{end}	\xf0\x9d\x9b\x83	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary-special/word-end-ascii-070	0	0	1	0a	n	first	leftmost	-	0	6	1	\\b{end}	 \xf0\x9d\x9b\x83 	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary-special/word-end-ascii-080	0	0	1	0a	n	first	leftmost	-	0	8	1	\\b{end}	\xf0\x9d\x9b\x83\xf0\x90\x86\x80	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary-special/word-end-ascii-090	0	0	1	0a	n	first	leftmost	-	0	5	1	\\b{end}	\xf0\x9d\x9b\x83b	1	0:5-5	0:5-5	0:5	0=0:	1=0:5	2=0:5,5
+word-boundary-special/word-end-ascii-110	0	0	1	0a	n	first	leftmost	-	0	5	1	\\b{end}	b\xf0\x9d\x9b\x83	1	0:1-1	0:1-1	0:1	0=0:	1=0:1	2=0:1,1
+word-boundary-special/word-start-unicode-010	0	1	1	0a	n	first	leftmost	-	0	1	1	\\b{start}	a	1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-start-unicode-020	0	1	1	0a	n	first	leftmost	-	0	2	1	\\b{start}	a 	1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-start-unicode-030	0	1	1	0a	n	first	leftmost	-	0	3	1	\\b{start}	 a 	1	0:1-1	0:1-1	0:1	0=0:	1=0:1	2=0:1,1
+word-boundary-special/word-start-unicode-040	0	1	1	0a	n	first	leftmost	-	0	0	1	\\b{start}		0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary-special/word-start-unicode-050	0	1	1	0a	n	first	leftmost	-	0	2	1	\\b{start}	ab	1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-start-unicode-060	0	1	1	0a	n	first	leftmost	-	0	4	1	\\b{start}	\xf0\x9d\x9b\x83	1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-start-unicode-060-bounds	0	1	1	0a	n	first	leftmost	-	2	3	1	\\b{start}	\xf0\x9d\x9b\x83	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary-special/word-start-unicode-070	0	1	1	0a	n	first	leftmost	-	0	6	1	\\b{start}	 \xf0\x9d\x9b\x83 	1	0:1-1	0:1-1	0:1	0=0:	1=0:1	2=0:1,1
+word-boundary-special/word-start-unicode-080	0	1	1	0a	n	first	leftmost	-	0	8	1	\\b{start}	\xf0\x9d\x9b\x83\xf0\x90\x86\x80	1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-start-unicode-090	0	1	1	0a	n	first	leftmost	-	0	5	1	\\b{start}	\xf0\x9d\x9b\x83b	1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-start-unicode-110	0	1	1	0a	n	first	leftmost	-	0	5	1	\\b{start}	b\xf0\x9d\x9b\x83	1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-end-unicode-010	0	1	1	0a	n	first	leftmost	-	0	1	1	\\b{end}	a	1	0:1-1	0:1-1	0:1	0=0:	1=0:1	2=0:1,1
+word-boundary-special/word-end-unicode-020	0	1	1	0a	n	first	leftmost	-	0	2	1	\\b{end}	a 	1	0:1-1	0:1-1	0:1	0=0:	1=0:1	2=0:1,1
+word-boundary-special/word-end-unicode-030	0	1	1	0a	n	first	leftmost	-	0	3	1	\\b{end}	 a 	1	0:2-2	0:2-2	0:2	0=0:	1=0:2	2=0:2,2
+word-boundary-special/word-end-unicode-040	0	1	1	0a	n	first	leftmost	-	0	0	1	\\b{end}		0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary-special/word-end-unicode-050	0	1	1	0a	n	first	leftmost	-	0	2	1	\\b{end}	ab	1	0:2-2	0:2-2	0:2	0=0:	1=0:2	2=0:2,2
+word-boundary-special/word-end-unicode-060	0	1	1	0a	n	first	leftmost	-	0	4	1	\\b{end}	\xf0\x9d\x9b\x83	1	0:4-4	0:4-4	0:4	0=0:	1=0:4	2=0:4,4
+word-boundary-special/word-end-unicode-060-bounds	0	1	1	0a	n	first	leftmost	-	2	3	1	\\b{end}	\xf0\x9d\x9b\x83	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary-special/word-end-unicode-070	0	1	1	0a	n	first	leftmost	-	0	6	1	\\b{end}	 \xf0\x9d\x9b\x83 	1	0:5-5	0:5-5	0:5	0=0:	1=0:5	2=0:5,5
+word-boundary-special/word-end-unicode-080	0	1	1	0a	n	first	leftmost	-	0	8	1	\\b{end}	\xf0\x9d\x9b\x83\xf0\x90\x86\x80	1	0:4-4	0:4-4	0:4	0=0:	1=0:4	2=0:4,4
+word-boundary-special/word-end-unicode-090	0	1	1	0a	n	first	leftmost	-	0	5	1	\\b{end}	\xf0\x9d\x9b\x83b	1	0:5-5	0:5-5	0:5	0=0:	1=0:5	2=0:5,5
+word-boundary-special/word-end-unicode-110	0	1	1	0a	n	first	leftmost	-	0	5	1	\\b{end}	b\xf0\x9d\x9b\x83	1	0:5-5	0:5-5	0:5	0=0:	1=0:5	2=0:5,5
+word-boundary-special/word-start-half-ascii-010	0	0	1	0a	n	first	leftmost	-	0	1	1	\\b{start-half}	a	1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-start-half-ascii-020	0	0	1	0a	n	first	leftmost	-	0	2	1	\\b{start-half}	a 	1	0:0-0 0:2-2	0:0-0 0:2-2	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-start-half-ascii-030	0	0	1	0a	n	first	leftmost	-	0	3	1	\\b{start-half}	 a 	1	0:0-0 0:1-1 0:3-3	0:0-0 0:1-1 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-start-half-ascii-040	0	0	1	0a	n	first	leftmost	-	0	0	1	\\b{start-half}		1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-start-half-ascii-050	0	0	1	0a	n	first	leftmost	-	0	2	1	\\b{start-half}	ab	1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-start-half-ascii-060	0	0	1	0a	n	first	leftmost	-	0	4	1	\\b{start-half}	\xf0\x9d\x9b\x83	1	0:0-0 0:4-4	0:0-0 0:4-4	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-start-half-ascii-060-noutf8	0	0	0	0a	n	first	leftmost	-	0	4	1	\\b{start-half}	\xf0\x9d\x9b\x83	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-start-half-ascii-060-bounds	0	0	1	0a	n	first	leftmost	-	2	3	1	\\b{start-half}	\xf0\x9d\x9b\x83	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary-special/word-start-half-ascii-070	0	0	1	0a	n	first	leftmost	-	0	6	1	\\b{start-half}	 \xf0\x9d\x9b\x83 	1	0:0-0 0:1-1 0:5-5 0:6-6	0:0-0 0:1-1 0:5-5 0:6-6	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-start-half-ascii-080	0	0	1	0a	n	first	leftmost	-	0	8	1	\\b{start-half}	\xf0\x9d\x9b\x83\xf0\x90\x86\x80	1	0:0-0 0:4-4 0:8-8	0:0-0 0:4-4 0:8-8	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-start-half-ascii-090	0	0	1	0a	n	first	leftmost	-	0	5	1	\\b{start-half}	\xf0\x9d\x9b\x83b	1	0:0-0 0:4-4	0:0-0 0:4-4	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-start-half-ascii-110	0	0	1	0a	n	first	leftmost	-	0	5	1	\\b{start-half}	b\xf0\x9d\x9b\x83	1	0:0-0 0:5-5	0:0-0 0:5-5	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-end-half-ascii-010	0	0	1	0a	n	first	leftmost	-	0	1	1	\\b{end-half}	a	1	0:1-1	0:1-1	0:1	0=0:	1=0:1	2=0:1,1
+word-boundary-special/word-end-half-ascii-020	0	0	1	0a	n	first	leftmost	-	0	2	1	\\b{end-half}	a 	1	0:1-1 0:2-2	0:1-1 0:2-2	0:1	0=0:	1=0:1	2=0:1,1
+word-boundary-special/word-end-half-ascii-030	0	0	1	0a	n	first	leftmost	-	0	3	1	\\b{end-half}	 a 	1	0:0-0 0:2-2 0:3-3	0:0-0 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-end-half-ascii-040	0	0	1	0a	n	first	leftmost	-	0	0	1	\\b{end-half}		1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-end-half-ascii-050	0	0	1	0a	n	first	leftmost	-	0	2	1	\\b{end-half}	ab	1	0:2-2	0:2-2	0:2	0=0:	1=0:2	2=0:2,2
+word-boundary-special/word-end-half-ascii-060	0	0	1	0a	n	first	leftmost	-	0	4	1	\\b{end-half}	\xf0\x9d\x9b\x83	1	0:0-0 0:4-4	0:0-0 0:4-4	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-end-half-ascii-060-bounds	0	0	1	0a	n	first	leftmost	-	2	3	1	\\b{end-half}	\xf0\x9d\x9b\x83	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary-special/word-end-half-ascii-070	0	0	1	0a	n	first	leftmost	-	0	6	1	\\b{end-half}	 \xf0\x9d\x9b\x83 	1	0:0-0 0:1-1 0:5-5 0:6-6	0:0-0 0:1-1 0:5-5 0:6-6	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-end-half-ascii-080	0	0	1	0a	n	first	leftmost	-	0	8	1	\\b{end-half}	\xf0\x9d\x9b\x83\xf0\x90\x86\x80	1	0:0-0 0:4-4 0:8-8	0:0-0 0:4-4 0:8-8	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-end-half-ascii-090	0	0	1	0a	n	first	leftmost	-	0	5	1	\\b{end-half}	\xf0\x9d\x9b\x83b	1	0:0-0 0:5-5	0:0-0 0:5-5	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-end-half-ascii-110	0	0	1	0a	n	first	leftmost	-	0	5	1	\\b{end-half}	b\xf0\x9d\x9b\x83	1	0:1-1 0:5-5	0:1-1 0:5-5	0:1	0=0:	1=0:1	2=0:1,1
+word-boundary-special/word-start-half-unicode-010	0	1	1	0a	n	first	leftmost	-	0	1	1	\\b{start-half}	a	1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-start-half-unicode-020	0	1	1	0a	n	first	leftmost	-	0	2	1	\\b{start-half}	a 	1	0:0-0 0:2-2	0:0-0 0:2-2	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-start-half-unicode-030	0	1	1	0a	n	first	leftmost	-	0	3	1	\\b{start-half}	 a 	1	0:0-0 0:1-1 0:3-3	0:0-0 0:1-1 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-start-half-unicode-040	0	1	1	0a	n	first	leftmost	-	0	0	1	\\b{start-half}		1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-start-half-unicode-050	0	1	1	0a	n	first	leftmost	-	0	2	1	\\b{start-half}	ab	1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-start-half-unicode-060	0	1	1	0a	n	first	leftmost	-	0	4	1	\\b{start-half}	\xf0\x9d\x9b\x83	1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-start-half-unicode-060-bounds	0	1	1	0a	n	first	leftmost	-	2	3	1	\\b{start-half}	\xf0\x9d\x9b\x83	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary-special/word-start-half-unicode-070	0	1	1	0a	n	first	leftmost	-	0	6	1	\\b{start-half}	 \xf0\x9d\x9b\x83 	1	0:0-0 0:1-1 0:6-6	0:0-0 0:1-1 0:6-6	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-start-half-unicode-080	0	1	1	0a	n	first	leftmost	-	0	8	1	\\b{start-half}	\xf0\x9d\x9b\x83\xf0\x90\x86\x80	1	0:0-0 0:8-8	0:0-0 0:8-8	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-start-half-unicode-090	0	1	1	0a	n	first	leftmost	-	0	5	1	\\b{start-half}	\xf0\x9d\x9b\x83b	1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-start-half-unicode-110	0	1	1	0a	n	first	leftmost	-	0	5	1	\\b{start-half}	b\xf0\x9d\x9b\x83	1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-end-half-unicode-010	0	1	1	0a	n	first	leftmost	-	0	1	1	\\b{end-half}	a	1	0:1-1	0:1-1	0:1	0=0:	1=0:1	2=0:1,1
+word-boundary-special/word-end-half-unicode-020	0	1	1	0a	n	first	leftmost	-	0	2	1	\\b{end-half}	a 	1	0:1-1 0:2-2	0:1-1 0:2-2	0:1	0=0:	1=0:1	2=0:1,1
+word-boundary-special/word-end-half-unicode-030	0	1	1	0a	n	first	leftmost	-	0	3	1	\\b{end-half}	 a 	1	0:0-0 0:2-2 0:3-3	0:0-0 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-end-half-unicode-040	0	1	1	0a	n	first	leftmost	-	0	0	1	\\b{end-half}		1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-end-half-unicode-050	0	1	1	0a	n	first	leftmost	-	0	2	1	\\b{end-half}	ab	1	0:2-2	0:2-2	0:2	0=0:	1=0:2	2=0:2,2
+word-boundary-special/word-end-half-unicode-060	0	1	1	0a	n	first	leftmost	-	0	4	1	\\b{end-half}	\xf0\x9d\x9b\x83	1	0:4-4	0:4-4	0:4	0=0:	1=0:4	2=0:4,4
+word-boundary-special/word-end-half-unicode-060-bounds	0	1	1	0a	n	first	leftmost	-	2	3	1	\\b{end-half}	\xf0\x9d\x9b\x83	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary-special/word-end-half-unicode-070	0	1	1	0a	n	first	leftmost	-	0	6	1	\\b{end-half}	 \xf0\x9d\x9b\x83 	1	0:0-0 0:5-5 0:6-6	0:0-0 0:5-5 0:6-6	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary-special/word-end-half-unicode-080	0	1	1	0a	n	first	leftmost	-	0	8	1	\\b{end-half}	\xf0\x9d\x9b\x83\xf0\x90\x86\x80	1	0:4-4 0:8-8	0:4-4 0:8-8	0:4	0=0:	1=0:4	2=0:4,4
+word-boundary-special/word-end-half-unicode-090	0	1	1	0a	n	first	leftmost	-	0	5	1	\\b{end-half}	\xf0\x9d\x9b\x83b	1	0:5-5	0:5-5	0:5	0=0:	1=0:5	2=0:5,5
+word-boundary-special/word-end-half-unicode-110	0	1	1	0a	n	first	leftmost	-	0	5	1	\\b{end-half}	b\xf0\x9d\x9b\x83	1	0:5-5	0:5-5	0:5	0=0:	1=0:5	2=0:5,5
+word-boundary-special/word-start-half-ascii-carriage	0	1	1	0a	n	first	leftmost	-	4	7	1	\\b{start-half}[a-z]+	ABC\rabc	1	0:4-7	0:4-7	0:7	0=0:	1=0:4	2=0:4,7
+word-boundary-special/word-start-half-ascii-linefeed	0	1	1	0a	n	first	leftmost	-	4	7	1	\\b{start-half}[a-z]+	ABC\nabc	1	0:4-7	0:4-7	0:7	0=0:	1=0:4	2=0:4,7
+word-boundary-special/word-start-half-ascii-customlineterm	0	1	1	21	n	first	leftmost	-	4	7	1	\\b{start-half}[a-z]+	ABC!abc	1	0:4-7	0:4-7	0:7	0=0:	1=0:4	2=0:4,7
+word-boundary/wb1	0	0	1	0a	n	first	leftmost	-	0	0	1	\\b		0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/wb2	0	0	1	0a	n	first	leftmost	-	0	1	1	\\b	a	1	0:0-0 0:1-1	0:0-0 0:1-1	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary/wb3	0	0	1	0a	n	first	leftmost	-	0	2	1	\\b	ab	1	0:0-0 0:2-2	0:0-0 0:2-2	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary/wb4	0	0	1	0a	n	first	leftmost	-	0	2	1	^\\b	ab	1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary/wb5	0	0	1	0a	n	first	leftmost	-	0	2	1	\\b$	ab	1	0:2-2	0:2-2	0:2	0=0:	1=0:2	2=0:2,2
+word-boundary/wb6	0	0	1	0a	n	first	leftmost	-	0	2	1	^\\b$	ab	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/wb7	0	0	1	0a	n	first	leftmost	-	0	17	1	\\bbar\\b	nobar bar foo bar	1	0:6-9 0:14-17	0:6-9 0:14-17	0:9	0=0:	1=0:6	2=0:6,9
+word-boundary/wb8	0	0	1	0a	n	first	leftmost	-	0	6	1	a\\b	faoa x	1	0:3-4	0:3-4	0:4	0=0:	1=0:3	2=0:3,4
+word-boundary/wb9	0	0	1	0a	n	first	leftmost	-	0	5	1	\\bbar	bar x	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+word-boundary/wb10	0	0	1	0a	n	first	leftmost	-	0	9	1	\\bbar	foo\nbar x	1	0:4-7	0:4-7	0:7	0=0:	1=0:4	2=0:4,7
+word-boundary/wb11	0	0	1	0a	n	first	leftmost	-	0	6	1	bar\\b	foobar	1	0:3-6	0:3-6	0:6	0=0:	1=0:3	2=0:3,6
+word-boundary/wb12	0	0	1	0a	n	first	leftmost	-	0	10	1	bar\\b	foobar\nxxx	1	0:3-6	0:3-6	0:6	0=0:	1=0:3	2=0:3,6
+word-boundary/wb13	0	0	1	0a	n	first	leftmost	-	0	3	1	(?:foo|bar|[A-Z])\\b	foo	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+word-boundary/wb14	0	0	1	0a	n	first	leftmost	-	0	4	1	(?:foo|bar|[A-Z])\\b	foo\n	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+word-boundary/wb15	0	0	1	0a	n	first	leftmost	-	0	3	1	\\b(?:foo|bar|[A-Z])	foo	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+word-boundary/wb16	0	0	1	0a	n	first	leftmost	-	0	1	1	\\b(?:foo|bar|[A-Z])\\b	X	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+word-boundary/wb17	0	0	1	0a	n	first	leftmost	-	0	2	1	\\b(?:foo|bar|[A-Z])\\b	XY	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/wb18	0	0	1	0a	n	first	leftmost	-	0	3	1	\\b(?:foo|bar|[A-Z])\\b	bar	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+word-boundary/wb19	0	0	1	0a	n	first	leftmost	-	0	3	1	\\b(?:foo|bar|[A-Z])\\b	foo	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+word-boundary/wb20	0	0	1	0a	n	first	leftmost	-	0	4	1	\\b(?:foo|bar|[A-Z])\\b	foo\n	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+word-boundary/wb21	0	0	1	0a	n	first	leftmost	-	0	13	1	\\b(?:foo|bar|[A-Z])\\b	ffoo bbar N x	1	0:10-11	0:10-11	0:11	0=0:	1=0:10	2=0:10,11
+word-boundary/wb22	0	0	1	0a	n	first	leftmost	-	0	2	1	\\b(?:fo|foo)\\b	fo	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+word-boundary/wb23	0	0	1	0a	n	first	leftmost	-	0	3	1	\\b(?:fo|foo)\\b	foo	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+word-boundary/wb24	0	0	1	0a	n	first	leftmost	-	0	0	1	\\b\\b		0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/wb25	0	0	1	0a	n	first	leftmost	-	0	1	1	\\b\\b	a	1	0:0-0 0:1-1	0:0-0 0:1-1	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary/wb26	0	0	1	0a	n	first	leftmost	-	0	0	1	\\b$		0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/wb27	0	0	1	0a	n	first	leftmost	-	0	1	1	\\b$	x	1	0:1-1	0:1-1	0:1	0=0:	1=0:1	2=0:1,1
+word-boundary/wb28	0	0	1	0a	n	first	leftmost	-	0	3	1	\\b$	y x	1	0:3-3	0:3-3	0:3	0=0:	1=0:3	2=0:3,3
+word-boundary/wb29	0	1	1	0a	n	first	leftmost	-	0	1	1	(?-u:\\b).$	x	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+word-boundary/wb30	0	0	1	0a	n	first	leftmost	-	0	2	1	^\\b(?:fo|foo)\\b	fo	1	0:0-2	0:0-2	0:2	0=0:	1=0:0	2=0:0,2
+word-boundary/wb31	0	0	1	0a	n	first	leftmost	-	0	3	1	^\\b(?:fo|foo)\\b	foo	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+word-boundary/wb32	0	0	1	0a	n	first	leftmost	-	0	0	1	^\\b$		0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/wb33	0	0	1	0a	n	first	leftmost	-	0	1	1	^\\b$	x	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/wb34	0	1	1	0a	n	first	leftmost	-	0	1	1	^(?-u:\\b).$	x	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+word-boundary/wb35	0	1	1	0a	n	first	leftmost	-	0	1	1	^(?-u:\\b).(?-u:\\b)$	x	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+word-boundary/wb36	0	0	1	0a	n	first	leftmost	-	0	0	1	^^^^^\\b$$$$$		0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/wb37	0	1	1	0a	n	first	leftmost	-	0	1	1	^^^^^(?-u:\\b).$$$$$	x	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+word-boundary/wb38	0	0	1	0a	n	first	leftmost	-	0	1	1	^^^^^\\b$$$$$	x	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/wb39	0	1	1	0a	n	first	leftmost	-	0	1	1	^^^^^(?-u:\\b\\b\\b).(?-u:\\b\\b\\b)$$$$$	x	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+word-boundary/wb40	0	1	1	0a	n	first	leftmost	-	0	7	1	(?-u:\\b).+(?-u:\\b)	$$abc$$	1	0:2-5	0:2-5	0:5	0=0:	1=0:2	2=0:2,5
+word-boundary/wb41	0	0	1	0a	n	first	leftmost	-	0	5	1	\\b	a b c	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary/wb42	0	0	1	0a	n	first	leftmost	-	0	11	1	\\bfoo\\b	zzz foo zzz	1	0:4-7	0:4-7	0:7	0=0:	1=0:4	2=0:4,7
+word-boundary/wb43	0	0	1	0a	n	first	leftmost	-	0	2	1	\\b^	ab	1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary/wb44	0	0	1	0a	n	first	leftmost	-	0	2	1	$\\b	ab	1	0:2-2	0:2-2	0:2	0=0:	1=0:2	2=0:2,2
+word-boundary/nb1	0	0	0	0a	n	first	leftmost	-	0	16	1	\\Bfoo\\B	n foo xfoox that	1	0:7-10	0:7-10	0:10	0=0:	1=0:7	2=0:7,10
+word-boundary/nb2	0	0	0	0a	n	first	leftmost	-	0	6	1	a\\B	faoa x	1	0:1-2	0:1-2	0:2	0=0:	1=0:1	2=0:1,2
+word-boundary/nb3	0	0	0	0a	n	first	leftmost	-	0	5	1	\\Bbar	bar x	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/nb4	0	0	0	0a	n	first	leftmost	-	0	9	1	\\Bbar	foo\nbar x	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/nb5	0	0	0	0a	n	first	leftmost	-	0	6	1	bar\\B	foobar	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/nb6	0	0	0	0a	n	first	leftmost	-	0	10	1	bar\\B	foobar\nxxx	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/nb7	0	0	0	0a	n	first	leftmost	-	0	4	1	(?:foo|bar|[A-Z])\\B	foox	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+word-boundary/nb8	0	0	0	0a	n	first	leftmost	-	0	4	1	(?:foo|bar|[A-Z])\\B	foo\n	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/nb9	0	0	0	0a	n	first	leftmost	-	0	0	1	\\B		1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary/nb10	0	0	0	0a	n	first	leftmost	-	0	1	1	\\B	x	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/nb11	0	0	0	0a	n	first	leftmost	-	0	3	1	\\B(?:foo|bar|[A-Z])	foo	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/nb12	0	0	0	0a	n	first	leftmost	-	0	3	1	\\B(?:foo|bar|[A-Z])\\B	xXy	1	0:1-2	0:1-2	0:2	0=0:	1=0:1	2=0:1,2
+word-boundary/nb13	0	0	0	0a	n	first	leftmost	-	0	2	1	\\B(?:foo|bar|[A-Z])\\B	XY	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/nb14	0	0	0	0a	n	first	leftmost	-	0	3	1	\\B(?:foo|bar|[A-Z])\\B	XYZ	1	0:1-2	0:1-2	0:2	0=0:	1=0:1	2=0:1,2
+word-boundary/nb15	0	0	0	0a	n	first	leftmost	-	0	5	1	\\B(?:foo|bar|[A-Z])\\B	abara	1	0:1-4	0:1-4	0:4	0=0:	1=0:1	2=0:1,4
+word-boundary/nb16	0	0	0	0a	n	first	leftmost	-	0	5	1	\\B(?:foo|bar|[A-Z])\\B	xfoo_	1	0:1-4	0:1-4	0:4	0=0:	1=0:1	2=0:1,4
+word-boundary/nb17	0	0	0	0a	n	first	leftmost	-	0	5	1	\\B(?:foo|bar|[A-Z])\\B	xfoo\n	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/nb18	0	0	0	0a	n	first	leftmost	-	0	11	1	\\B(?:foo|bar|[A-Z])\\B	foo bar vNX	1	0:9-10	0:9-10	0:10	0=0:	1=0:9	2=0:9,10
+word-boundary/nb19	0	0	0	0a	n	first	leftmost	-	0	4	1	\\B(?:fo|foo)\\B	xfoo	1	0:1-3	0:1-3	0:3	0=0:	1=0:1	2=0:1,3
+word-boundary/nb20	0	0	0	0a	n	first	leftmost	-	0	5	1	\\B(?:foo|fo)\\B	xfooo	1	0:1-4	0:1-4	0:4	0=0:	1=0:1	2=0:1,4
+word-boundary/nb21	0	0	0	0a	n	first	leftmost	-	0	0	1	\\B\\B		1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary/nb22	0	0	0	0a	n	first	leftmost	-	0	1	1	\\B\\B	x	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/nb23	0	0	0	0a	n	first	leftmost	-	0	0	1	\\B$		1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary/nb24	0	0	0	0a	n	first	leftmost	-	0	1	1	\\B$	x	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/nb25	0	0	0	0a	n	first	leftmost	-	0	3	1	\\B$	y x	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/nb26	0	0	0	0a	n	first	leftmost	-	0	1	1	\\B.$	x	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/nb27	0	0	0	0a	n	first	leftmost	-	0	2	1	^\\B(?:fo|foo)\\B	fo	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/nb28	0	0	0	0a	n	first	leftmost	-	0	2	1	^\\B(?:fo|foo)\\B	fo	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/nb29	0	0	0	0a	n	first	leftmost	-	0	0	1	^\\B		1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary/nb30	0	0	0	0a	n	first	leftmost	-	0	1	1	^\\B	x	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/nb31	0	0	0	0a	n	first	leftmost	-	0	0	1	^\\B\\B		1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary/nb32	0	0	0	0a	n	first	leftmost	-	0	1	1	^\\B\\B	x	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/nb33	0	0	0	0a	n	first	leftmost	-	0	0	1	^\\B$		1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary/nb34	0	0	0	0a	n	first	leftmost	-	0	1	1	^\\B$	x	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/nb35	0	0	0	0a	n	first	leftmost	-	0	1	1	^\\B.$	x	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/nb36	0	0	0	0a	n	first	leftmost	-	0	1	1	^\\B.\\B$	x	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/nb37	0	0	0	0a	n	first	leftmost	-	0	0	1	^^^^^\\B$$$$$		1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary/nb38	0	0	0	0a	n	first	leftmost	-	0	1	1	^^^^^\\B.$$$$$	x	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/nb39	0	0	0	0a	n	first	leftmost	-	0	1	1	^^^^^\\B$$$$$	x	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/unicode1	0	1	1	0a	n	first	leftmost	-	0	3	1	\\bx\\b	\xc2\xabx	1	0:2-3	0:2-3	0:3	0=0:	1=0:2	2=0:2,3
+word-boundary/unicode1-only-ascii	0	0	1	0a	n	first	leftmost	-	0	3	1	\\bx\\b	\xc2\xabx	1	0:2-3	0:2-3	0:3	0=0:	1=0:2	2=0:2,3
+word-boundary/unicode2	0	1	1	0a	n	first	leftmost	-	0	3	1	\\bx\\b	x\xc2\xbb	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+word-boundary/unicode2-only-ascii	0	0	1	0a	n	first	leftmost	-	0	3	1	\\bx\\b	x\xc2\xbb	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+word-boundary/unicode3	0	1	1	0a	n	first	leftmost	-	0	5	1	\\bx\\b	\xc3\xa1x\xce\xb2	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/unicode3-only-ascii	0	0	1	0a	n	first	leftmost	-	0	5	1	\\bx\\b	\xc3\xa1x\xce\xb2	1	0:2-3	0:2-3	0:3	0=0:	1=0:2	2=0:2,3
+word-boundary/unicode4	0	1	1	0a	n	first	leftmost	-	0	5	1	\\Bx\\B	\xc3\xa1x\xce\xb2	1	0:2-3	0:2-3	0:3	0=0:	1=0:2	2=0:2,3
+word-boundary/unicode4-only-ascii	0	0	0	0a	n	first	leftmost	-	0	5	1	\\Bx\\B	\xc3\xa1x\xce\xb2	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/unicode5	0	1	1	0a	n	first	leftmost	-	0	5	1	\\b	0\xf1\xbe\xbd\x9e	1	0:0-0 0:1-1	0:0-0 0:1-1	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary/unicode5-only-ascii	0	0	0	0a	n	first	leftmost	-	0	5	1	\\b	0\xf1\xbe\xbd\x9e	1	0:0-0 0:1-1	0:0-0 0:1-1	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary/unicode5-noutf8	0	1	0	0a	n	first	leftmost	-	0	5	1	\\b	0\xff\xff\xff\xff	1	0:0-0 0:1-1	0:0-0 0:1-1	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary/unicode5-noutf8-only-ascii	0	0	0	0a	n	first	leftmost	-	0	5	1	\\b	0\xff\xff\xff\xff	1	0:0-0 0:1-1	0:0-0 0:1-1	0:0	0=0:	1=0:0	2=0:0,0
+word-boundary/unicode5-not	0	1	1	0a	n	first	leftmost	-	0	5	1	\\B	0\xf1\xbe\xbd\x9e	1	0:5-5	0:5-5	0:5	0=0:	1=0:5	2=0:5,5
+word-boundary/unicode5-not-only-ascii	0	0	0	0a	n	first	leftmost	-	0	5	1	\\B	0\xf1\xbe\xbd\x9e	1	0:2-2 0:3-3 0:4-4 0:5-5	0:2-2 0:3-3 0:4-4 0:5-5	0:2	0=0:	1=0:2	2=0:2,2
+word-boundary/unicode5-not-noutf8	0	1	0	0a	n	first	leftmost	-	0	5	1	\\B	0\xff\xff\xff\xff	0	-	-	-	0=-:	1=-:_	2=-:_,_
+word-boundary/unicode5-not-noutf8-only-ascii	0	0	0	0a	n	first	leftmost	-	0	5	1	\\B	0\xff\xff\xff\xff	1	0:2-2 0:3-3 0:4-4 0:5-5	0:2-2 0:3-3 0:4-4 0:5-5	0:2	0=0:	1=0:2	2=0:2,2
+word-boundary/unicode6	0	1	1	0a	n	first	leftmost	-	0	24	1	\\b[0-9]+\\b	foo 123 bar 456 quux 789	1	0:4-7 0:12-15 0:21-24	0:4-7 0:12-15 0:21-24	0:7	0=0:	1=0:4	2=0:4,7
+word-boundary/unicode7	0	1	1	0a	n	first	leftmost	-	0	25	1	\\b[0-9]+\\b	foo 123 bar a456 quux 789	1	0:4-7 0:22-25	0:4-7 0:22-25	0:7	0=0:	1=0:4	2=0:4,7
+word-boundary/unicode8	0	1	1	0a	n	first	leftmost	-	0	25	1	\\b[0-9]+\\b	foo 123 bar 456a quux 789	1	0:4-7 0:22-25	0:4-7 0:22-25	0:7	0=0:	1=0:4	2=0:4,7
+word-boundary/alt-with-assertion-repetition	0	1	1	0a	y	first	leftmost	-	1	2	1	(?:\\b|%)+	z%	1	0:1-1	0:1-1	0:1	0=0:	1=0:1	2=0:1,1
+edge/anchored-pattern-0	0	1	1	0a	p0	first	leftmost	-	0	6	2	[a-z0-9]{6}	[a-z][a-z0-9]{5}	foo123	1	0:0-6	0:0-6	0:6	0=0:	1=0:0	2=0:0,6	3=0:0,6,_	4=0:0,6,_,_
+edge/anchored-pattern-mid-0	0	1	1	0a	p0	first	leftmost	-	1	6	3	(a)(b)?	b+		xabbab	1	0:1-3	0:1-3,1-2,2-3	0:3	0=0:	1=0:1	2=0:1,3	3=0:1,3,_	6=0:1,3,_,_,_,_	*
+edge/anchored-pattern-1	0	1	1	0a	p1	first	leftmost	-	0	6	2	[a-z0-9]{6}	[a-z][a-z0-9]{5}	foo123	1	1:0-6	1:0-6	1:6	0=1:	1=1:_	2=1:_,_	3=1:_,_,0	4=1:_,_,0,6
+edge/anchored-pattern-mid-1	0	1	1	0a	p1	first	leftmost	-	1	6	3	(a)(b)?	b+		xabbab	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	6=-:_,_,_,_,_,_	*
+edge/anchored-pattern-2	0	1	1	0a	p2	first	leftmost	-	0	6	2	[a-z0-9]{6}	[a-z][a-z0-9]{5}	foo123	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	4=-:_,_,_,_
+edge/anchored-pattern-mid-2	0	1	1	0a	p2	first	leftmost	-	1	6	3	(a)(b)?	b+		xabbab	1	2:1-1 2:2-2 2:3-3 2:4-4 2:5-5 2:6-6	2:1-1 2:2-2 2:3-3 2:4-4 2:5-5 2:6-6	2:1	0=2:	1=2:_	2=2:_,_	3=2:_,_,_	6=2:_,_,_,_,1,1	*
+edge/utf8-empty-1-0-5	0	1	1	0a	n	first	leftmost	-	0	5	1		a\xe2\x98\x83z	1	0:0-0 0:1-1 0:4-4 0:5-5	0:0-0 0:1-1 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0
+edge/utf8-empty-1-0-5	0	1	1	0a	n	first	earliest	-	0	5	1		a\xe2\x98\x83z	1	0:0-0 0:1-1 0:4-4 0:5-5	0:0-0 0:1-1 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0
+edge/utf8-empty-1-1-5	0	1	1	0a	n	first	leftmost	-	1	5	1		a\xe2\x98\x83z	1	0:1-1 0:4-4 0:5-5	0:1-1 0:4-4 0:5-5	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-empty-1-1-5	0	1	1	0a	n	first	earliest	-	1	5	1		a\xe2\x98\x83z	1	0:1-1 0:4-4 0:5-5	0:1-1 0:4-4 0:5-5	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-empty-1-2-4	0	1	1	0a	n	first	leftmost	-	2	4	1		a\xe2\x98\x83z	1	0:4-4	0:4-4	0:4	0=0:	1=0:4	2=0:4,4
+edge/utf8-empty-1-2-4	0	1	1	0a	n	first	earliest	-	2	4	1		a\xe2\x98\x83z	1	0:4-4	0:4-4	0:4	0=0:	1=0:4	2=0:4,4
+edge/utf8-empty-1-2-5	0	1	1	0a	y	first	leftmost	-	2	5	1		a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-empty-1-2-5	0	1	1	0a	y	first	earliest	-	2	5	1		a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-empty-1-1-2	0	1	1	0a	n	first	leftmost	-	1	2	1		a\xe2\x98\x83z	1	0:1-1	0:1-1	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-empty-1-1-2	0	1	1	0a	n	first	earliest	-	1	2	1		a\xe2\x98\x83z	1	0:1-1	0:1-1	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-empty-1-3-3	0	1	1	0a	n	first	leftmost	-	3	3	1		a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-empty-1-3-3	0	1	1	0a	n	first	earliest	-	3	3	1		a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-empty-1-4-3	0	1	1	0a	n	first	leftmost	-	4	3	1		a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-empty-1-4-3	0	1	1	0a	n	first	earliest	-	4	3	1		a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-empty-0-0-5	0	1	0	0a	n	first	leftmost	-	0	5	1		a\xe2\x98\x83z	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0
+edge/utf8-empty-0-0-5	0	1	0	0a	n	first	earliest	-	0	5	1		a\xe2\x98\x83z	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0
+edge/utf8-empty-0-1-5	0	1	0	0a	n	first	leftmost	-	1	5	1		a\xe2\x98\x83z	1	0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-empty-0-1-5	0	1	0	0a	n	first	earliest	-	1	5	1		a\xe2\x98\x83z	1	0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-empty-0-2-4	0	1	0	0a	n	first	leftmost	-	2	4	1		a\xe2\x98\x83z	1	0:2-2 0:3-3 0:4-4	0:2-2 0:3-3 0:4-4	0:2	0=0:	1=0:2	2=0:2,2
+edge/utf8-empty-0-2-4	0	1	0	0a	n	first	earliest	-	2	4	1		a\xe2\x98\x83z	1	0:2-2 0:3-3 0:4-4	0:2-2 0:3-3 0:4-4	0:2	0=0:	1=0:2	2=0:2,2
+edge/utf8-empty-0-2-5	0	1	0	0a	y	first	leftmost	-	2	5	1		a\xe2\x98\x83z	1	0:2-2 0:3-3 0:4-4 0:5-5	0:2-2 0:3-3 0:4-4 0:5-5	0:2	0=0:	1=0:2	2=0:2,2
+edge/utf8-empty-0-2-5	0	1	0	0a	y	first	earliest	-	2	5	1		a\xe2\x98\x83z	1	0:2-2 0:3-3 0:4-4 0:5-5	0:2-2 0:3-3 0:4-4 0:5-5	0:2	0=0:	1=0:2	2=0:2,2
+edge/utf8-empty-0-1-2	0	1	0	0a	n	first	leftmost	-	1	2	1		a\xe2\x98\x83z	1	0:1-1 0:2-2	0:1-1 0:2-2	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-empty-0-1-2	0	1	0	0a	n	first	earliest	-	1	2	1		a\xe2\x98\x83z	1	0:1-1 0:2-2	0:1-1 0:2-2	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-empty-0-3-3	0	1	0	0a	n	first	leftmost	-	3	3	1		a\xe2\x98\x83z	1	0:3-3	0:3-3	0:3	0=0:	1=0:3	2=0:3,3
+edge/utf8-empty-0-3-3	0	1	0	0a	n	first	earliest	-	3	3	1		a\xe2\x98\x83z	1	0:3-3	0:3-3	0:3	0=0:	1=0:3	2=0:3,3
+edge/utf8-empty-0-4-3	0	1	0	0a	n	first	leftmost	-	4	3	1		a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-empty-0-4-3	0	1	0	0a	n	first	earliest	-	4	3	1		a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-star-1-0-5	0	1	1	0a	n	first	leftmost	-	0	5	1	a*	a\xe2\x98\x83z	1	0:0-1 0:4-4 0:5-5	0:0-1 0:4-4 0:5-5	0:1	0=0:	1=0:0	2=0:0,1
+edge/utf8-star-1-0-5	0	1	1	0a	n	first	earliest	-	0	5	1	a*	a\xe2\x98\x83z	1	0:0-0 0:1-1 0:4-4 0:5-5	0:0-0 0:1-1 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0
+edge/utf8-star-1-1-5	0	1	1	0a	n	first	leftmost	-	1	5	1	a*	a\xe2\x98\x83z	1	0:1-1 0:4-4 0:5-5	0:1-1 0:4-4 0:5-5	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-star-1-1-5	0	1	1	0a	n	first	earliest	-	1	5	1	a*	a\xe2\x98\x83z	1	0:1-1 0:4-4 0:5-5	0:1-1 0:4-4 0:5-5	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-star-1-2-4	0	1	1	0a	n	first	leftmost	-	2	4	1	a*	a\xe2\x98\x83z	1	0:4-4	0:4-4	0:4	0=0:	1=0:4	2=0:4,4
+edge/utf8-star-1-2-4	0	1	1	0a	n	first	earliest	-	2	4	1	a*	a\xe2\x98\x83z	1	0:4-4	0:4-4	0:4	0=0:	1=0:4	2=0:4,4
+edge/utf8-star-1-2-5	0	1	1	0a	y	first	leftmost	-	2	5	1	a*	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-star-1-2-5	0	1	1	0a	y	first	earliest	-	2	5	1	a*	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-star-1-1-2	0	1	1	0a	n	first	leftmost	-	1	2	1	a*	a\xe2\x98\x83z	1	0:1-1	0:1-1	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-star-1-1-2	0	1	1	0a	n	first	earliest	-	1	2	1	a*	a\xe2\x98\x83z	1	0:1-1	0:1-1	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-star-1-3-3	0	1	1	0a	n	first	leftmost	-	3	3	1	a*	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-star-1-3-3	0	1	1	0a	n	first	earliest	-	3	3	1	a*	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-star-1-4-3	0	1	1	0a	n	first	leftmost	-	4	3	1	a*	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-star-1-4-3	0	1	1	0a	n	first	earliest	-	4	3	1	a*	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-star-0-0-5	0	1	0	0a	n	first	leftmost	-	0	5	1	a*	a\xe2\x98\x83z	1	0:0-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0-1 0:2-2 0:3-3 0:4-4 0:5-5	0:1	0=0:	1=0:0	2=0:0,1
+edge/utf8-star-0-0-5	0	1	0	0a	n	first	earliest	-	0	5	1	a*	a\xe2\x98\x83z	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0
+edge/utf8-star-0-1-5	0	1	0	0a	n	first	leftmost	-	1	5	1	a*	a\xe2\x98\x83z	1	0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-star-0-1-5	0	1	0	0a	n	first	earliest	-	1	5	1	a*	a\xe2\x98\x83z	1	0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-star-0-2-4	0	1	0	0a	n	first	leftmost	-	2	4	1	a*	a\xe2\x98\x83z	1	0:2-2 0:3-3 0:4-4	0:2-2 0:3-3 0:4-4	0:2	0=0:	1=0:2	2=0:2,2
+edge/utf8-star-0-2-4	0	1	0	0a	n	first	earliest	-	2	4	1	a*	a\xe2\x98\x83z	1	0:2-2 0:3-3 0:4-4	0:2-2 0:3-3 0:4-4	0:2	0=0:	1=0:2	2=0:2,2
+edge/utf8-star-0-2-5	0	1	0	0a	y	first	leftmost	-	2	5	1	a*	a\xe2\x98\x83z	1	0:2-2 0:3-3 0:4-4 0:5-5	0:2-2 0:3-3 0:4-4 0:5-5	0:2	0=0:	1=0:2	2=0:2,2
+edge/utf8-star-0-2-5	0	1	0	0a	y	first	earliest	-	2	5	1	a*	a\xe2\x98\x83z	1	0:2-2 0:3-3 0:4-4 0:5-5	0:2-2 0:3-3 0:4-4 0:5-5	0:2	0=0:	1=0:2	2=0:2,2
+edge/utf8-star-0-1-2	0	1	0	0a	n	first	leftmost	-	1	2	1	a*	a\xe2\x98\x83z	1	0:1-1 0:2-2	0:1-1 0:2-2	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-star-0-1-2	0	1	0	0a	n	first	earliest	-	1	2	1	a*	a\xe2\x98\x83z	1	0:1-1 0:2-2	0:1-1 0:2-2	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-star-0-3-3	0	1	0	0a	n	first	leftmost	-	3	3	1	a*	a\xe2\x98\x83z	1	0:3-3	0:3-3	0:3	0=0:	1=0:3	2=0:3,3
+edge/utf8-star-0-3-3	0	1	0	0a	n	first	earliest	-	3	3	1	a*	a\xe2\x98\x83z	1	0:3-3	0:3-3	0:3	0=0:	1=0:3	2=0:3,3
+edge/utf8-star-0-4-3	0	1	0	0a	n	first	leftmost	-	4	3	1	a*	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-star-0-4-3	0	1	0	0a	n	first	earliest	-	4	3	1	a*	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-alt-empty-1-0-5	0	1	1	0a	n	first	leftmost	-	0	5	1	(?:)|\xe2\x98\x83	a\xe2\x98\x83z	1	0:0-0 0:1-1 0:4-4 0:5-5	0:0-0 0:1-1 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0
+edge/utf8-alt-empty-1-0-5	0	1	1	0a	n	first	earliest	-	0	5	1	(?:)|\xe2\x98\x83	a\xe2\x98\x83z	1	0:0-0 0:1-1 0:4-4 0:5-5	0:0-0 0:1-1 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0
+edge/utf8-alt-empty-1-1-5	0	1	1	0a	n	first	leftmost	-	1	5	1	(?:)|\xe2\x98\x83	a\xe2\x98\x83z	1	0:1-1 0:4-4 0:5-5	0:1-1 0:4-4 0:5-5	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-alt-empty-1-1-5	0	1	1	0a	n	first	earliest	-	1	5	1	(?:)|\xe2\x98\x83	a\xe2\x98\x83z	1	0:1-1 0:4-4 0:5-5	0:1-1 0:4-4 0:5-5	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-alt-empty-1-2-4	0	1	1	0a	n	first	leftmost	-	2	4	1	(?:)|\xe2\x98\x83	a\xe2\x98\x83z	1	0:4-4	0:4-4	0:4	0=0:	1=0:4	2=0:4,4
+edge/utf8-alt-empty-1-2-4	0	1	1	0a	n	first	earliest	-	2	4	1	(?:)|\xe2\x98\x83	a\xe2\x98\x83z	1	0:4-4	0:4-4	0:4	0=0:	1=0:4	2=0:4,4
+edge/utf8-alt-empty-1-2-5	0	1	1	0a	y	first	leftmost	-	2	5	1	(?:)|\xe2\x98\x83	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-alt-empty-1-2-5	0	1	1	0a	y	first	earliest	-	2	5	1	(?:)|\xe2\x98\x83	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-alt-empty-1-1-2	0	1	1	0a	n	first	leftmost	-	1	2	1	(?:)|\xe2\x98\x83	a\xe2\x98\x83z	1	0:1-1	0:1-1	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-alt-empty-1-1-2	0	1	1	0a	n	first	earliest	-	1	2	1	(?:)|\xe2\x98\x83	a\xe2\x98\x83z	1	0:1-1	0:1-1	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-alt-empty-1-3-3	0	1	1	0a	n	first	leftmost	-	3	3	1	(?:)|\xe2\x98\x83	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-alt-empty-1-3-3	0	1	1	0a	n	first	earliest	-	3	3	1	(?:)|\xe2\x98\x83	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-alt-empty-1-4-3	0	1	1	0a	n	first	leftmost	-	4	3	1	(?:)|\xe2\x98\x83	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-alt-empty-1-4-3	0	1	1	0a	n	first	earliest	-	4	3	1	(?:)|\xe2\x98\x83	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-alt-empty-0-0-5	0	1	0	0a	n	first	leftmost	-	0	5	1	(?:)|\xe2\x98\x83	a\xe2\x98\x83z	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0
+edge/utf8-alt-empty-0-0-5	0	1	0	0a	n	first	earliest	-	0	5	1	(?:)|\xe2\x98\x83	a\xe2\x98\x83z	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0
+edge/utf8-alt-empty-0-1-5	0	1	0	0a	n	first	leftmost	-	1	5	1	(?:)|\xe2\x98\x83	a\xe2\x98\x83z	1	0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-alt-empty-0-1-5	0	1	0	0a	n	first	earliest	-	1	5	1	(?:)|\xe2\x98\x83	a\xe2\x98\x83z	1	0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-alt-empty-0-2-4	0	1	0	0a	n	first	leftmost	-	2	4	1	(?:)|\xe2\x98\x83	a\xe2\x98\x83z	1	0:2-2 0:3-3 0:4-4	0:2-2 0:3-3 0:4-4	0:2	0=0:	1=0:2	2=0:2,2
+edge/utf8-alt-empty-0-2-4	0	1	0	0a	n	first	earliest	-	2	4	1	(?:)|\xe2\x98\x83	a\xe2\x98\x83z	1	0:2-2 0:3-3 0:4-4	0:2-2 0:3-3 0:4-4	0:2	0=0:	1=0:2	2=0:2,2
+edge/utf8-alt-empty-0-2-5	0	1	0	0a	y	first	leftmost	-	2	5	1	(?:)|\xe2\x98\x83	a\xe2\x98\x83z	1	0:2-2 0:3-3 0:4-4 0:5-5	0:2-2 0:3-3 0:4-4 0:5-5	0:2	0=0:	1=0:2	2=0:2,2
+edge/utf8-alt-empty-0-2-5	0	1	0	0a	y	first	earliest	-	2	5	1	(?:)|\xe2\x98\x83	a\xe2\x98\x83z	1	0:2-2 0:3-3 0:4-4 0:5-5	0:2-2 0:3-3 0:4-4 0:5-5	0:2	0=0:	1=0:2	2=0:2,2
+edge/utf8-alt-empty-0-1-2	0	1	0	0a	n	first	leftmost	-	1	2	1	(?:)|\xe2\x98\x83	a\xe2\x98\x83z	1	0:1-1 0:2-2	0:1-1 0:2-2	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-alt-empty-0-1-2	0	1	0	0a	n	first	earliest	-	1	2	1	(?:)|\xe2\x98\x83	a\xe2\x98\x83z	1	0:1-1 0:2-2	0:1-1 0:2-2	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-alt-empty-0-3-3	0	1	0	0a	n	first	leftmost	-	3	3	1	(?:)|\xe2\x98\x83	a\xe2\x98\x83z	1	0:3-3	0:3-3	0:3	0=0:	1=0:3	2=0:3,3
+edge/utf8-alt-empty-0-3-3	0	1	0	0a	n	first	earliest	-	3	3	1	(?:)|\xe2\x98\x83	a\xe2\x98\x83z	1	0:3-3	0:3-3	0:3	0=0:	1=0:3	2=0:3,3
+edge/utf8-alt-empty-0-4-3	0	1	0	0a	n	first	leftmost	-	4	3	1	(?:)|\xe2\x98\x83	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-alt-empty-0-4-3	0	1	0	0a	n	first	earliest	-	4	3	1	(?:)|\xe2\x98\x83	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-set-empty-1-0-5	0	1	1	0a	n	first	leftmost	-	0	5	2		z	a\xe2\x98\x83z	1	0:0-0 0:1-1 0:4-4 0:5-5	0:0-0 0:1-1 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,_	4=0:0,0,_,_
+edge/utf8-set-empty-1-0-5	0	1	1	0a	n	first	earliest	-	0	5	2		z	a\xe2\x98\x83z	1	0:0-0 0:1-1 0:4-4 0:5-5	0:0-0 0:1-1 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,_	4=0:0,0,_,_
+edge/utf8-set-empty-1-1-5	0	1	1	0a	n	first	leftmost	-	1	5	2		z	a\xe2\x98\x83z	1	0:1-1 0:4-4 0:5-5	0:1-1 0:4-4 0:5-5	0:1	0=0:	1=0:1	2=0:1,1	3=0:1,1,_	4=0:1,1,_,_
+edge/utf8-set-empty-1-1-5	0	1	1	0a	n	first	earliest	-	1	5	2		z	a\xe2\x98\x83z	1	0:1-1 0:4-4 0:5-5	0:1-1 0:4-4 0:5-5	0:1	0=0:	1=0:1	2=0:1,1	3=0:1,1,_	4=0:1,1,_,_
+edge/utf8-set-empty-1-2-4	0	1	1	0a	n	first	leftmost	-	2	4	2		z	a\xe2\x98\x83z	1	0:4-4	0:4-4	0:4	0=0:	1=0:4	2=0:4,4	3=0:4,4,_	4=0:4,4,_,_
+edge/utf8-set-empty-1-2-4	0	1	1	0a	n	first	earliest	-	2	4	2		z	a\xe2\x98\x83z	1	0:4-4	0:4-4	0:4	0=0:	1=0:4	2=0:4,4	3=0:4,4,_	4=0:4,4,_,_
+edge/utf8-set-empty-1-2-5	0	1	1	0a	y	first	leftmost	-	2	5	2		z	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	4=-:_,_,_,_
+edge/utf8-set-empty-1-2-5	0	1	1	0a	y	first	earliest	-	2	5	2		z	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	4=-:_,_,_,_
+edge/utf8-set-empty-1-1-2	0	1	1	0a	n	first	leftmost	-	1	2	2		z	a\xe2\x98\x83z	1	0:1-1	0:1-1	0:1	0=0:	1=0:1	2=0:1,1	3=0:1,1,_	4=0:1,1,_,_
+edge/utf8-set-empty-1-1-2	0	1	1	0a	n	first	earliest	-	1	2	2		z	a\xe2\x98\x83z	1	0:1-1	0:1-1	0:1	0=0:	1=0:1	2=0:1,1	3=0:1,1,_	4=0:1,1,_,_
+edge/utf8-set-empty-1-3-3	0	1	1	0a	n	first	leftmost	-	3	3	2		z	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	4=-:_,_,_,_
+edge/utf8-set-empty-1-3-3	0	1	1	0a	n	first	earliest	-	3	3	2		z	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	4=-:_,_,_,_
+edge/utf8-set-empty-1-4-3	0	1	1	0a	n	first	leftmost	-	4	3	2		z	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	4=-:_,_,_,_
+edge/utf8-set-empty-1-4-3	0	1	1	0a	n	first	earliest	-	4	3	2		z	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	4=-:_,_,_,_
+edge/utf8-set-empty-0-0-5	0	1	0	0a	n	first	leftmost	-	0	5	2		z	a\xe2\x98\x83z	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,_	4=0:0,0,_,_
+edge/utf8-set-empty-0-0-5	0	1	0	0a	n	first	earliest	-	0	5	2		z	a\xe2\x98\x83z	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,_	4=0:0,0,_,_
+edge/utf8-set-empty-0-1-5	0	1	0	0a	n	first	leftmost	-	1	5	2		z	a\xe2\x98\x83z	1	0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:1	0=0:	1=0:1	2=0:1,1	3=0:1,1,_	4=0:1,1,_,_
+edge/utf8-set-empty-0-1-5	0	1	0	0a	n	first	earliest	-	1	5	2		z	a\xe2\x98\x83z	1	0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:1	0=0:	1=0:1	2=0:1,1	3=0:1,1,_	4=0:1,1,_,_
+edge/utf8-set-empty-0-2-4	0	1	0	0a	n	first	leftmost	-	2	4	2		z	a\xe2\x98\x83z	1	0:2-2 0:3-3 0:4-4	0:2-2 0:3-3 0:4-4	0:2	0=0:	1=0:2	2=0:2,2	3=0:2,2,_	4=0:2,2,_,_
+edge/utf8-set-empty-0-2-4	0	1	0	0a	n	first	earliest	-	2	4	2		z	a\xe2\x98\x83z	1	0:2-2 0:3-3 0:4-4	0:2-2 0:3-3 0:4-4	0:2	0=0:	1=0:2	2=0:2,2	3=0:2,2,_	4=0:2,2,_,_
+edge/utf8-set-empty-0-2-5	0	1	0	0a	y	first	leftmost	-	2	5	2		z	a\xe2\x98\x83z	1	0:2-2 0:3-3 0:4-4 0:5-5	0:2-2 0:3-3 0:4-4 0:5-5	0:2	0=0:	1=0:2	2=0:2,2	3=0:2,2,_	4=0:2,2,_,_
+edge/utf8-set-empty-0-2-5	0	1	0	0a	y	first	earliest	-	2	5	2		z	a\xe2\x98\x83z	1	0:2-2 0:3-3 0:4-4 0:5-5	0:2-2 0:3-3 0:4-4 0:5-5	0:2	0=0:	1=0:2	2=0:2,2	3=0:2,2,_	4=0:2,2,_,_
+edge/utf8-set-empty-0-1-2	0	1	0	0a	n	first	leftmost	-	1	2	2		z	a\xe2\x98\x83z	1	0:1-1 0:2-2	0:1-1 0:2-2	0:1	0=0:	1=0:1	2=0:1,1	3=0:1,1,_	4=0:1,1,_,_
+edge/utf8-set-empty-0-1-2	0	1	0	0a	n	first	earliest	-	1	2	2		z	a\xe2\x98\x83z	1	0:1-1 0:2-2	0:1-1 0:2-2	0:1	0=0:	1=0:1	2=0:1,1	3=0:1,1,_	4=0:1,1,_,_
+edge/utf8-set-empty-0-3-3	0	1	0	0a	n	first	leftmost	-	3	3	2		z	a\xe2\x98\x83z	1	0:3-3	0:3-3	0:3	0=0:	1=0:3	2=0:3,3	3=0:3,3,_	4=0:3,3,_,_
+edge/utf8-set-empty-0-3-3	0	1	0	0a	n	first	earliest	-	3	3	2		z	a\xe2\x98\x83z	1	0:3-3	0:3-3	0:3	0=0:	1=0:3	2=0:3,3	3=0:3,3,_	4=0:3,3,_,_
+edge/utf8-set-empty-0-4-3	0	1	0	0a	n	first	leftmost	-	4	3	2		z	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	4=-:_,_,_,_
+edge/utf8-set-empty-0-4-3	0	1	0	0a	n	first	earliest	-	4	3	2		z	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	4=-:_,_,_,_
+edge/utf8-set-star-1-0-5	0	1	1	0a	n	first	leftmost	-	0	5	2	x*	\xe2\x98\x83+	a\xe2\x98\x83z	1	0:0-0 0:1-1 0:4-4 0:5-5	0:0-0 0:1-1 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,_	4=0:0,0,_,_
+edge/utf8-set-star-1-0-5	0	1	1	0a	n	first	earliest	-	0	5	2	x*	\xe2\x98\x83+	a\xe2\x98\x83z	1	0:0-0 0:1-1 0:4-4 0:5-5	0:0-0 0:1-1 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,_	4=0:0,0,_,_
+edge/utf8-set-star-1-1-5	0	1	1	0a	n	first	leftmost	-	1	5	2	x*	\xe2\x98\x83+	a\xe2\x98\x83z	1	0:1-1 0:4-4 0:5-5	0:1-1 0:4-4 0:5-5	0:1	0=0:	1=0:1	2=0:1,1	3=0:1,1,_	4=0:1,1,_,_
+edge/utf8-set-star-1-1-5	0	1	1	0a	n	first	earliest	-	1	5	2	x*	\xe2\x98\x83+	a\xe2\x98\x83z	1	0:1-1 0:4-4 0:5-5	0:1-1 0:4-4 0:5-5	0:1	0=0:	1=0:1	2=0:1,1	3=0:1,1,_	4=0:1,1,_,_
+edge/utf8-set-star-1-2-4	0	1	1	0a	n	first	leftmost	-	2	4	2	x*	\xe2\x98\x83+	a\xe2\x98\x83z	1	0:4-4	0:4-4	0:4	0=0:	1=0:4	2=0:4,4	3=0:4,4,_	4=0:4,4,_,_
+edge/utf8-set-star-1-2-4	0	1	1	0a	n	first	earliest	-	2	4	2	x*	\xe2\x98\x83+	a\xe2\x98\x83z	1	0:4-4	0:4-4	0:4	0=0:	1=0:4	2=0:4,4	3=0:4,4,_	4=0:4,4,_,_
+edge/utf8-set-star-1-2-5	0	1	1	0a	y	first	leftmost	-	2	5	2	x*	\xe2\x98\x83+	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	4=-:_,_,_,_
+edge/utf8-set-star-1-2-5	0	1	1	0a	y	first	earliest	-	2	5	2	x*	\xe2\x98\x83+	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	4=-:_,_,_,_
+edge/utf8-set-star-1-1-2	0	1	1	0a	n	first	leftmost	-	1	2	2	x*	\xe2\x98\x83+	a\xe2\x98\x83z	1	0:1-1	0:1-1	0:1	0=0:	1=0:1	2=0:1,1	3=0:1,1,_	4=0:1,1,_,_
+edge/utf8-set-star-1-1-2	0	1	1	0a	n	first	earliest	-	1	2	2	x*	\xe2\x98\x83+	a\xe2\x98\x83z	1	0:1-1	0:1-1	0:1	0=0:	1=0:1	2=0:1,1	3=0:1,1,_	4=0:1,1,_,_
+edge/utf8-set-star-1-3-3	0	1	1	0a	n	first	leftmost	-	3	3	2	x*	\xe2\x98\x83+	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	4=-:_,_,_,_
+edge/utf8-set-star-1-3-3	0	1	1	0a	n	first	earliest	-	3	3	2	x*	\xe2\x98\x83+	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	4=-:_,_,_,_
+edge/utf8-set-star-1-4-3	0	1	1	0a	n	first	leftmost	-	4	3	2	x*	\xe2\x98\x83+	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	4=-:_,_,_,_
+edge/utf8-set-star-1-4-3	0	1	1	0a	n	first	earliest	-	4	3	2	x*	\xe2\x98\x83+	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	4=-:_,_,_,_
+edge/utf8-set-star-0-0-5	0	1	0	0a	n	first	leftmost	-	0	5	2	x*	\xe2\x98\x83+	a\xe2\x98\x83z	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,_	4=0:0,0,_,_
+edge/utf8-set-star-0-0-5	0	1	0	0a	n	first	earliest	-	0	5	2	x*	\xe2\x98\x83+	a\xe2\x98\x83z	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,_	4=0:0,0,_,_
+edge/utf8-set-star-0-1-5	0	1	0	0a	n	first	leftmost	-	1	5	2	x*	\xe2\x98\x83+	a\xe2\x98\x83z	1	0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:1	0=0:	1=0:1	2=0:1,1	3=0:1,1,_	4=0:1,1,_,_
+edge/utf8-set-star-0-1-5	0	1	0	0a	n	first	earliest	-	1	5	2	x*	\xe2\x98\x83+	a\xe2\x98\x83z	1	0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:1	0=0:	1=0:1	2=0:1,1	3=0:1,1,_	4=0:1,1,_,_
+edge/utf8-set-star-0-2-4	0	1	0	0a	n	first	leftmost	-	2	4	2	x*	\xe2\x98\x83+	a\xe2\x98\x83z	1	0:2-2 0:3-3 0:4-4	0:2-2 0:3-3 0:4-4	0:2	0=0:	1=0:2	2=0:2,2	3=0:2,2,_	4=0:2,2,_,_
+edge/utf8-set-star-0-2-4	0	1	0	0a	n	first	earliest	-	2	4	2	x*	\xe2\x98\x83+	a\xe2\x98\x83z	1	0:2-2 0:3-3 0:4-4	0:2-2 0:3-3 0:4-4	0:2	0=0:	1=0:2	2=0:2,2	3=0:2,2,_	4=0:2,2,_,_
+edge/utf8-set-star-0-2-5	0	1	0	0a	y	first	leftmost	-	2	5	2	x*	\xe2\x98\x83+	a\xe2\x98\x83z	1	0:2-2 0:3-3 0:4-4 0:5-5	0:2-2 0:3-3 0:4-4 0:5-5	0:2	0=0:	1=0:2	2=0:2,2	3=0:2,2,_	4=0:2,2,_,_
+edge/utf8-set-star-0-2-5	0	1	0	0a	y	first	earliest	-	2	5	2	x*	\xe2\x98\x83+	a\xe2\x98\x83z	1	0:2-2 0:3-3 0:4-4 0:5-5	0:2-2 0:3-3 0:4-4 0:5-5	0:2	0=0:	1=0:2	2=0:2,2	3=0:2,2,_	4=0:2,2,_,_
+edge/utf8-set-star-0-1-2	0	1	0	0a	n	first	leftmost	-	1	2	2	x*	\xe2\x98\x83+	a\xe2\x98\x83z	1	0:1-1 0:2-2	0:1-1 0:2-2	0:1	0=0:	1=0:1	2=0:1,1	3=0:1,1,_	4=0:1,1,_,_
+edge/utf8-set-star-0-1-2	0	1	0	0a	n	first	earliest	-	1	2	2	x*	\xe2\x98\x83+	a\xe2\x98\x83z	1	0:1-1 0:2-2	0:1-1 0:2-2	0:1	0=0:	1=0:1	2=0:1,1	3=0:1,1,_	4=0:1,1,_,_
+edge/utf8-set-star-0-3-3	0	1	0	0a	n	first	leftmost	-	3	3	2	x*	\xe2\x98\x83+	a\xe2\x98\x83z	1	0:3-3	0:3-3	0:3	0=0:	1=0:3	2=0:3,3	3=0:3,3,_	4=0:3,3,_,_
+edge/utf8-set-star-0-3-3	0	1	0	0a	n	first	earliest	-	3	3	2	x*	\xe2\x98\x83+	a\xe2\x98\x83z	1	0:3-3	0:3-3	0:3	0=0:	1=0:3	2=0:3,3	3=0:3,3,_	4=0:3,3,_,_
+edge/utf8-set-star-0-4-3	0	1	0	0a	n	first	leftmost	-	4	3	2	x*	\xe2\x98\x83+	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	4=-:_,_,_,_
+edge/utf8-set-star-0-4-3	0	1	0	0a	n	first	earliest	-	4	3	2	x*	\xe2\x98\x83+	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	4=-:_,_,_,_
+edge/utf8-captures-empty-1-0-5	0	1	1	0a	n	first	leftmost	-	0	5	1	()	a\xe2\x98\x83z	1	0:0-0 0:1-1 0:4-4 0:5-5	0:0-0,0-0 0:1-1,1-1 0:4-4,4-4 0:5-5,5-5	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,0	4=0:0,0,0,0
+edge/utf8-captures-empty-1-0-5	0	1	1	0a	n	first	earliest	-	0	5	1	()	a\xe2\x98\x83z	1	0:0-0 0:1-1 0:4-4 0:5-5	0:0-0,0-0 0:1-1,1-1 0:4-4,4-4 0:5-5,5-5	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,0	4=0:0,0,0,0
+edge/utf8-captures-empty-1-1-5	0	1	1	0a	n	first	leftmost	-	1	5	1	()	a\xe2\x98\x83z	1	0:1-1 0:4-4 0:5-5	0:1-1,1-1 0:4-4,4-4 0:5-5,5-5	0:1	0=0:	1=0:1	2=0:1,1	3=0:1,1,1	4=0:1,1,1,1
+edge/utf8-captures-empty-1-1-5	0	1	1	0a	n	first	earliest	-	1	5	1	()	a\xe2\x98\x83z	1	0:1-1 0:4-4 0:5-5	0:1-1,1-1 0:4-4,4-4 0:5-5,5-5	0:1	0=0:	1=0:1	2=0:1,1	3=0:1,1,1	4=0:1,1,1,1
+edge/utf8-captures-empty-1-2-4	0	1	1	0a	n	first	leftmost	-	2	4	1	()	a\xe2\x98\x83z	1	0:4-4	0:4-4,4-4	0:4	0=0:	1=0:4	2=0:4,4	3=0:4,4,4	4=0:4,4,4,4
+edge/utf8-captures-empty-1-2-4	0	1	1	0a	n	first	earliest	-	2	4	1	()	a\xe2\x98\x83z	1	0:4-4	0:4-4,4-4	0:4	0=0:	1=0:4	2=0:4,4	3=0:4,4,4	4=0:4,4,4,4
+edge/utf8-captures-empty-1-2-5	0	1	1	0a	y	first	leftmost	-	2	5	1	()	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:2,2,2	4=-:2,2,2,2
+edge/utf8-captures-empty-1-2-5	0	1	1	0a	y	first	earliest	-	2	5	1	()	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:2,2,2	4=-:2,2,2,2
+edge/utf8-captures-empty-1-1-2	0	1	1	0a	n	first	leftmost	-	1	2	1	()	a\xe2\x98\x83z	1	0:1-1	0:1-1,1-1	0:1	0=0:	1=0:1	2=0:1,1	3=0:1,1,1	4=0:1,1,1,1
+edge/utf8-captures-empty-1-1-2	0	1	1	0a	n	first	earliest	-	1	2	1	()	a\xe2\x98\x83z	1	0:1-1	0:1-1,1-1	0:1	0=0:	1=0:1	2=0:1,1	3=0:1,1,1	4=0:1,1,1,1
+edge/utf8-captures-empty-1-3-3	0	1	1	0a	n	first	leftmost	-	3	3	1	()	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_	*	*
+edge/utf8-captures-empty-1-3-3	0	1	1	0a	n	first	earliest	-	3	3	1	()	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_	*	*
+edge/utf8-captures-empty-1-4-3	0	1	1	0a	n	first	leftmost	-	4	3	1	()	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	4=-:_,_,_,_
+edge/utf8-captures-empty-1-4-3	0	1	1	0a	n	first	earliest	-	4	3	1	()	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	4=-:_,_,_,_
+edge/utf8-captures-empty-0-0-5	0	1	0	0a	n	first	leftmost	-	0	5	1	()	a\xe2\x98\x83z	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0-0,0-0 0:1-1,1-1 0:2-2,2-2 0:3-3,3-3 0:4-4,4-4 0:5-5,5-5	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,0	4=0:0,0,0,0
+edge/utf8-captures-empty-0-0-5	0	1	0	0a	n	first	earliest	-	0	5	1	()	a\xe2\x98\x83z	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:0-0,0-0 0:1-1,1-1 0:2-2,2-2 0:3-3,3-3 0:4-4,4-4 0:5-5,5-5	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,0	4=0:0,0,0,0
+edge/utf8-captures-empty-0-1-5	0	1	0	0a	n	first	leftmost	-	1	5	1	()	a\xe2\x98\x83z	1	0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:1-1,1-1 0:2-2,2-2 0:3-3,3-3 0:4-4,4-4 0:5-5,5-5	0:1	0=0:	1=0:1	2=0:1,1	3=0:1,1,1	4=0:1,1,1,1
+edge/utf8-captures-empty-0-1-5	0	1	0	0a	n	first	earliest	-	1	5	1	()	a\xe2\x98\x83z	1	0:1-1 0:2-2 0:3-3 0:4-4 0:5-5	0:1-1,1-1 0:2-2,2-2 0:3-3,3-3 0:4-4,4-4 0:5-5,5-5	0:1	0=0:	1=0:1	2=0:1,1	3=0:1,1,1	4=0:1,1,1,1
+edge/utf8-captures-empty-0-2-4	0	1	0	0a	n	first	leftmost	-	2	4	1	()	a\xe2\x98\x83z	1	0:2-2 0:3-3 0:4-4	0:2-2,2-2 0:3-3,3-3 0:4-4,4-4	0:2	0=0:	1=0:2	2=0:2,2	3=0:2,2,2	4=0:2,2,2,2
+edge/utf8-captures-empty-0-2-4	0	1	0	0a	n	first	earliest	-	2	4	1	()	a\xe2\x98\x83z	1	0:2-2 0:3-3 0:4-4	0:2-2,2-2 0:3-3,3-3 0:4-4,4-4	0:2	0=0:	1=0:2	2=0:2,2	3=0:2,2,2	4=0:2,2,2,2
+edge/utf8-captures-empty-0-2-5	0	1	0	0a	y	first	leftmost	-	2	5	1	()	a\xe2\x98\x83z	1	0:2-2 0:3-3 0:4-4 0:5-5	0:2-2,2-2 0:3-3,3-3 0:4-4,4-4 0:5-5,5-5	0:2	0=0:	1=0:2	2=0:2,2	3=0:2,2,2	4=0:2,2,2,2
+edge/utf8-captures-empty-0-2-5	0	1	0	0a	y	first	earliest	-	2	5	1	()	a\xe2\x98\x83z	1	0:2-2 0:3-3 0:4-4 0:5-5	0:2-2,2-2 0:3-3,3-3 0:4-4,4-4 0:5-5,5-5	0:2	0=0:	1=0:2	2=0:2,2	3=0:2,2,2	4=0:2,2,2,2
+edge/utf8-captures-empty-0-1-2	0	1	0	0a	n	first	leftmost	-	1	2	1	()	a\xe2\x98\x83z	1	0:1-1 0:2-2	0:1-1,1-1 0:2-2,2-2	0:1	0=0:	1=0:1	2=0:1,1	3=0:1,1,1	4=0:1,1,1,1
+edge/utf8-captures-empty-0-1-2	0	1	0	0a	n	first	earliest	-	1	2	1	()	a\xe2\x98\x83z	1	0:1-1 0:2-2	0:1-1,1-1 0:2-2,2-2	0:1	0=0:	1=0:1	2=0:1,1	3=0:1,1,1	4=0:1,1,1,1
+edge/utf8-captures-empty-0-3-3	0	1	0	0a	n	first	leftmost	-	3	3	1	()	a\xe2\x98\x83z	1	0:3-3	0:3-3,3-3	0:3	0=0:	1=0:3	2=0:3,3	3=0:3,3,3	4=0:3,3,3,3
+edge/utf8-captures-empty-0-3-3	0	1	0	0a	n	first	earliest	-	3	3	1	()	a\xe2\x98\x83z	1	0:3-3	0:3-3,3-3	0:3	0=0:	1=0:3	2=0:3,3	3=0:3,3,3	4=0:3,3,3,3
+edge/utf8-captures-empty-0-4-3	0	1	0	0a	n	first	leftmost	-	4	3	1	()	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	4=-:_,_,_,_
+edge/utf8-captures-empty-0-4-3	0	1	0	0a	n	first	earliest	-	4	3	1	()	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	4=-:_,_,_,_
+edge/utf8-word-1-0-5	0	1	1	0a	n	first	leftmost	-	0	5	1	\\b	a\xe2\x98\x83z	1	0:0-0 0:1-1 0:4-4 0:5-5	0:0-0 0:1-1 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0
+edge/utf8-word-1-0-5	0	1	1	0a	n	first	earliest	-	0	5	1	\\b	a\xe2\x98\x83z	1	0:0-0 0:1-1 0:4-4 0:5-5	0:0-0 0:1-1 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0
+edge/utf8-word-1-1-5	0	1	1	0a	n	first	leftmost	-	1	5	1	\\b	a\xe2\x98\x83z	1	0:1-1 0:4-4 0:5-5	0:1-1 0:4-4 0:5-5	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-word-1-1-5	0	1	1	0a	n	first	earliest	-	1	5	1	\\b	a\xe2\x98\x83z	1	0:1-1 0:4-4 0:5-5	0:1-1 0:4-4 0:5-5	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-word-1-2-4	0	1	1	0a	n	first	leftmost	-	2	4	1	\\b	a\xe2\x98\x83z	1	0:4-4	0:4-4	0:4	0=0:	1=0:4	2=0:4,4
+edge/utf8-word-1-2-4	0	1	1	0a	n	first	earliest	-	2	4	1	\\b	a\xe2\x98\x83z	1	0:4-4	0:4-4	0:4	0=0:	1=0:4	2=0:4,4
+edge/utf8-word-1-2-5	0	1	1	0a	y	first	leftmost	-	2	5	1	\\b	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-word-1-2-5	0	1	1	0a	y	first	earliest	-	2	5	1	\\b	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-word-1-1-2	0	1	1	0a	n	first	leftmost	-	1	2	1	\\b	a\xe2\x98\x83z	1	0:1-1	0:1-1	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-word-1-1-2	0	1	1	0a	n	first	earliest	-	1	2	1	\\b	a\xe2\x98\x83z	1	0:1-1	0:1-1	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-word-1-3-3	0	1	1	0a	n	first	leftmost	-	3	3	1	\\b	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-word-1-3-3	0	1	1	0a	n	first	earliest	-	3	3	1	\\b	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-word-1-4-3	0	1	1	0a	n	first	leftmost	-	4	3	1	\\b	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-word-1-4-3	0	1	1	0a	n	first	earliest	-	4	3	1	\\b	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-word-0-0-5	0	1	0	0a	n	first	leftmost	-	0	5	1	\\b	a\xe2\x98\x83z	1	0:0-0 0:1-1 0:4-4 0:5-5	0:0-0 0:1-1 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0
+edge/utf8-word-0-0-5	0	1	0	0a	n	first	earliest	-	0	5	1	\\b	a\xe2\x98\x83z	1	0:0-0 0:1-1 0:4-4 0:5-5	0:0-0 0:1-1 0:4-4 0:5-5	0:0	0=0:	1=0:0	2=0:0,0
+edge/utf8-word-0-1-5	0	1	0	0a	n	first	leftmost	-	1	5	1	\\b	a\xe2\x98\x83z	1	0:1-1 0:4-4 0:5-5	0:1-1 0:4-4 0:5-5	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-word-0-1-5	0	1	0	0a	n	first	earliest	-	1	5	1	\\b	a\xe2\x98\x83z	1	0:1-1 0:4-4 0:5-5	0:1-1 0:4-4 0:5-5	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-word-0-2-4	0	1	0	0a	n	first	leftmost	-	2	4	1	\\b	a\xe2\x98\x83z	1	0:4-4	0:4-4	0:4	0=0:	1=0:4	2=0:4,4
+edge/utf8-word-0-2-4	0	1	0	0a	n	first	earliest	-	2	4	1	\\b	a\xe2\x98\x83z	1	0:4-4	0:4-4	0:4	0=0:	1=0:4	2=0:4,4
+edge/utf8-word-0-2-5	0	1	0	0a	y	first	leftmost	-	2	5	1	\\b	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-word-0-2-5	0	1	0	0a	y	first	earliest	-	2	5	1	\\b	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-word-0-1-2	0	1	0	0a	n	first	leftmost	-	1	2	1	\\b	a\xe2\x98\x83z	1	0:1-1	0:1-1	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-word-0-1-2	0	1	0	0a	n	first	earliest	-	1	2	1	\\b	a\xe2\x98\x83z	1	0:1-1	0:1-1	0:1	0=0:	1=0:1	2=0:1,1
+edge/utf8-word-0-3-3	0	1	0	0a	n	first	leftmost	-	3	3	1	\\b	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-word-0-3-3	0	1	0	0a	n	first	earliest	-	3	3	1	\\b	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-word-0-4-3	0	1	0	0a	n	first	leftmost	-	4	3	1	\\b	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-word-0-4-3	0	1	0	0a	n	first	earliest	-	4	3	1	\\b	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-not-word-1-0-5	0	1	1	0a	n	first	leftmost	-	0	5	1	\\B	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-not-word-1-0-5	0	1	1	0a	n	first	earliest	-	0	5	1	\\B	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-not-word-1-1-5	0	1	1	0a	n	first	leftmost	-	1	5	1	\\B	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-not-word-1-1-5	0	1	1	0a	n	first	earliest	-	1	5	1	\\B	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-not-word-1-2-4	0	1	1	0a	n	first	leftmost	-	2	4	1	\\B	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-not-word-1-2-4	0	1	1	0a	n	first	earliest	-	2	4	1	\\B	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-not-word-1-2-5	0	1	1	0a	y	first	leftmost	-	2	5	1	\\B	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-not-word-1-2-5	0	1	1	0a	y	first	earliest	-	2	5	1	\\B	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-not-word-1-1-2	0	1	1	0a	n	first	leftmost	-	1	2	1	\\B	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-not-word-1-1-2	0	1	1	0a	n	first	earliest	-	1	2	1	\\B	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-not-word-1-3-3	0	1	1	0a	n	first	leftmost	-	3	3	1	\\B	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-not-word-1-3-3	0	1	1	0a	n	first	earliest	-	3	3	1	\\B	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-not-word-1-4-3	0	1	1	0a	n	first	leftmost	-	4	3	1	\\B	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-not-word-1-4-3	0	1	1	0a	n	first	earliest	-	4	3	1	\\B	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-not-word-0-0-5	0	1	0	0a	n	first	leftmost	-	0	5	1	\\B	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-not-word-0-0-5	0	1	0	0a	n	first	earliest	-	0	5	1	\\B	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-not-word-0-1-5	0	1	0	0a	n	first	leftmost	-	1	5	1	\\B	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-not-word-0-1-5	0	1	0	0a	n	first	earliest	-	1	5	1	\\B	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-not-word-0-2-4	0	1	0	0a	n	first	leftmost	-	2	4	1	\\B	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-not-word-0-2-4	0	1	0	0a	n	first	earliest	-	2	4	1	\\B	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-not-word-0-2-5	0	1	0	0a	y	first	leftmost	-	2	5	1	\\B	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-not-word-0-2-5	0	1	0	0a	y	first	earliest	-	2	5	1	\\B	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-not-word-0-1-2	0	1	0	0a	n	first	leftmost	-	1	2	1	\\B	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-not-word-0-1-2	0	1	0	0a	n	first	earliest	-	1	2	1	\\B	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-not-word-0-3-3	0	1	0	0a	n	first	leftmost	-	3	3	1	\\B	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-not-word-0-3-3	0	1	0	0a	n	first	earliest	-	3	3	1	\\B	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-not-word-0-4-3	0	1	0	0a	n	first	leftmost	-	4	3	1	\\B	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/utf8-not-word-0-4-3	0	1	0	0a	n	first	earliest	-	4	3	1	\\B	a\xe2\x98\x83z	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/abc|a	0	1	1	0a	n	first	leftmost	-	0	3	1	abc|a	abc	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+edge/abc|a	0	1	1	0a	y	first	leftmost	-	0	3	1	abc|a	abc	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+edge/abc|a	0	1	1	0a	n	first	earliest	-	0	3	1	abc|a	abc	1	*	*	*	0=0:	1=0:0	*
+edge/abc|a	0	1	1	0a	y	first	earliest	-	0	3	1	abc|a	abc	1	*	*	*	0=0:	1=0:0	*
+edge/abc|a	0	1	1	0a	n	all	leftmost	-	0	3	1	abc|a	abc	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+edge/abc|a	0	1	1	0a	y	all	leftmost	-	0	3	1	abc|a	abc	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+edge/abc|a	0	1	1	0a	n	all	earliest	-	0	3	1	abc|a	abc	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+edge/abc|a	0	1	1	0a	y	all	earliest	-	0	3	1	abc|a	abc	1	0:0-1	0:0-1	0:1	0=0:	1=0:0	2=0:0,1
+edge/Sam|Samwise	0	1	1	0a	n	first	leftmost	-	0	7	1	Sam|Samwise	Samwise	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+edge/Sam|Samwise	0	1	1	0a	y	first	leftmost	-	0	7	1	Sam|Samwise	Samwise	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+edge/Sam|Samwise	0	1	1	0a	n	first	earliest	-	0	7	1	Sam|Samwise	Samwise	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+edge/Sam|Samwise	0	1	1	0a	y	first	earliest	-	0	7	1	Sam|Samwise	Samwise	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+edge/Sam|Samwise	0	1	1	0a	n	all	leftmost	-	0	7	1	Sam|Samwise	Samwise	1	0:0-7	0:0-7	0:7	0=0:	1=0:0	2=0:0,7
+edge/Sam|Samwise	0	1	1	0a	y	all	leftmost	-	0	7	1	Sam|Samwise	Samwise	1	0:0-7	0:0-7	0:7	0=0:	1=0:0	2=0:0,7
+edge/Sam|Samwise	0	1	1	0a	n	all	earliest	-	0	7	1	Sam|Samwise	Samwise	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+edge/Sam|Samwise	0	1	1	0a	y	all	earliest	-	0	7	1	Sam|Samwise	Samwise	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+edge/Samwise|Sam	0	1	1	0a	n	first	leftmost	-	0	7	1	Samwise|Sam	Samwise	1	0:0-7	0:0-7	0:7	0=0:	1=0:0	2=0:0,7
+edge/Samwise|Sam	0	1	1	0a	y	first	leftmost	-	0	7	1	Samwise|Sam	Samwise	1	0:0-7	0:0-7	0:7	0=0:	1=0:0	2=0:0,7
+edge/Samwise|Sam	0	1	1	0a	n	first	earliest	-	0	7	1	Samwise|Sam	Samwise	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+edge/Samwise|Sam	0	1	1	0a	y	first	earliest	-	0	7	1	Samwise|Sam	Samwise	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+edge/Samwise|Sam	0	1	1	0a	n	all	leftmost	-	0	7	1	Samwise|Sam	Samwise	1	0:0-7	0:0-7	0:7	0=0:	1=0:0	2=0:0,7
+edge/Samwise|Sam	0	1	1	0a	y	all	leftmost	-	0	7	1	Samwise|Sam	Samwise	1	0:0-7	0:0-7	0:7	0=0:	1=0:0	2=0:0,7
+edge/Samwise|Sam	0	1	1	0a	n	all	earliest	-	0	7	1	Samwise|Sam	Samwise	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+edge/Samwise|Sam	0	1	1	0a	y	all	earliest	-	0	7	1	Samwise|Sam	Samwise	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+edge/(a+)(a*)	0	1	1	0a	n	first	leftmost	-	0	4	1	(a+)(a*)	aaaa	1	0:0-4	0:0-4,0-4,4-4	0:4	0=0:	1=0:0	2=0:0,4	3=0:0,4,0	6=0:0,4,0,4,4,4
+edge/(a+)(a*)	0	1	1	0a	y	first	leftmost	-	0	4	1	(a+)(a*)	aaaa	1	0:0-4	0:0-4,0-4,4-4	0:4	0=0:	1=0:0	2=0:0,4	3=0:0,4,0	6=0:0,4,0,4,4,4
+edge/(a+)(a*)	0	1	1	0a	n	first	earliest	-	0	4	1	(a+)(a*)	aaaa	1	0:0-1 0:1-2 0:2-3 0:3-4	0:0-1,0-1,1-1 0:1-2,1-2,2-2 0:2-3,2-3,3-3 0:3-4,3-4,4-4	0:1	0=0:	1=0:0	2=0:0,1	3=0:0,1,0	6=0:0,1,0,1,1,1
+edge/(a+)(a*)	0	1	1	0a	y	first	earliest	-	0	4	1	(a+)(a*)	aaaa	1	0:0-1 0:1-2 0:2-3 0:3-4	0:0-1,0-1,1-1 0:1-2,1-2,2-2 0:2-3,2-3,3-3 0:3-4,3-4,4-4	0:1	0=0:	1=0:0	2=0:0,1	3=0:0,1,0	6=0:0,1,0,1,1,1
+edge/(a+)(a*)	0	1	1	0a	n	all	leftmost	-	0	4	1	(a+)(a*)	aaaa	1	0:0-4	0:0-4,0-4,4-4	0:4	0=0:	1=0:0	2=0:0,4	3=0:0,4,0	6=0:0,4,0,4,4,4
+edge/(a+)(a*)	0	1	1	0a	y	all	leftmost	-	0	4	1	(a+)(a*)	aaaa	1	0:0-4	0:0-4,0-4,4-4	0:4	0=0:	1=0:0	2=0:0,4	3=0:0,4,0	6=0:0,4,0,4,4,4
+edge/(a+)(a*)	0	1	1	0a	n	all	earliest	-	0	4	1	(a+)(a*)	aaaa	1	0:0-1 0:1-2 0:2-3 0:3-4	0:0-1,0-1,1-1 0:1-2,1-2,2-2 0:2-3,2-3,3-3 0:3-4,3-4,4-4	0:1	0=0:	1=0:0	2=0:0,1	3=0:0,1,0	6=0:0,1,0,1,1,1
+edge/(a+)(a*)	0	1	1	0a	y	all	earliest	-	0	4	1	(a+)(a*)	aaaa	1	0:0-1 0:1-2 0:2-3 0:3-4	0:0-1,0-1,1-1 0:1-2,1-2,2-2 0:2-3,2-3,3-3 0:3-4,3-4,4-4	0:1	0=0:	1=0:0	2=0:0,1	3=0:0,1,0	6=0:0,1,0,1,1,1
+edge/(a+?)(a*)	0	1	1	0a	n	first	leftmost	-	0	4	1	(a+?)(a*)	aaaa	1	0:0-4	0:0-4,0-1,1-4	0:4	0=0:	1=0:0	2=0:0,4	3=0:0,4,0	6=0:0,4,0,1,1,4
+edge/(a+?)(a*)	0	1	1	0a	y	first	leftmost	-	0	4	1	(a+?)(a*)	aaaa	1	0:0-4	0:0-4,0-1,1-4	0:4	0=0:	1=0:0	2=0:0,4	3=0:0,4,0	6=0:0,4,0,1,1,4
+edge/(a+?)(a*)	0	1	1	0a	n	first	earliest	-	0	4	1	(a+?)(a*)	aaaa	1	0:0-1 0:1-2 0:2-3 0:3-4	0:0-1,0-1,1-1 0:1-2,1-2,2-2 0:2-3,2-3,3-3 0:3-4,3-4,4-4	0:1	0=0:	1=0:0	2=0:0,1	3=0:0,1,0	6=0:0,1,0,1,1,1
+edge/(a+?)(a*)	0	1	1	0a	y	first	earliest	-	0	4	1	(a+?)(a*)	aaaa	1	0:0-1 0:1-2 0:2-3 0:3-4	0:0-1,0-1,1-1 0:1-2,1-2,2-2 0:2-3,2-3,3-3 0:3-4,3-4,4-4	0:1	0=0:	1=0:0	2=0:0,1	3=0:0,1,0	6=0:0,1,0,1,1,1
+edge/(a+?)(a*)	0	1	1	0a	n	all	leftmost	-	0	4	1	(a+?)(a*)	aaaa	1	0:0-4	0:0-4,0-1,1-4	0:4	0=0:	1=0:0	2=0:0,4	3=0:0,4,0	6=0:0,4,0,1,1,4
+edge/(a+?)(a*)	0	1	1	0a	y	all	leftmost	-	0	4	1	(a+?)(a*)	aaaa	1	0:0-4	0:0-4,0-1,1-4	0:4	0=0:	1=0:0	2=0:0,4	3=0:0,4,0	6=0:0,4,0,1,1,4
+edge/(a+?)(a*)	0	1	1	0a	n	all	earliest	-	0	4	1	(a+?)(a*)	aaaa	1	0:0-1 0:1-2 0:2-3 0:3-4	0:0-1,0-1,1-1 0:1-2,1-2,2-2 0:2-3,2-3,3-3 0:3-4,3-4,4-4	0:1	0=0:	1=0:0	2=0:0,1	3=0:0,1,0	6=0:0,1,0,1,1,1
+edge/(a+?)(a*)	0	1	1	0a	y	all	earliest	-	0	4	1	(a+?)(a*)	aaaa	1	0:0-1 0:1-2 0:2-3 0:3-4	0:0-1,0-1,1-1 0:1-2,1-2,2-2 0:2-3,2-3,3-3 0:3-4,3-4,4-4	0:1	0=0:	1=0:0	2=0:0,1	3=0:0,1,0	6=0:0,1,0,1,1,1
+edge/(a|ab)(c|bcd)(d*)	0	1	1	0a	n	first	leftmost	-	0	4	1	(a|ab)(c|bcd)(d*)	abcd	1	0:0-4	0:0-4,0-1,1-4,4-4	0:4	0=0:	1=0:0	2=0:0,4	3=0:0,4,0	8=0:0,4,0,1,1,4,4,4
+edge/(a|ab)(c|bcd)(d*)	0	1	1	0a	y	first	leftmost	-	0	4	1	(a|ab)(c|bcd)(d*)	abcd	1	0:0-4	0:0-4,0-1,1-4,4-4	0:4	0=0:	1=0:0	2=0:0,4	3=0:0,4,0	8=0:0,4,0,1,1,4,4,4
+edge/(a|ab)(c|bcd)(d*)	0	1	1	0a	n	first	earliest	-	0	4	1	(a|ab)(c|bcd)(d*)	abcd	1	0:0-3	0:0-3,0-2,2-3,3-3	0:3	0=0:	1=0:0	2=0:0,3	3=0:0,3,0	8=0:0,3,0,2,2,3,3,3
+edge/(a|ab)(c|bcd)(d*)	0	1	1	0a	y	first	earliest	-	0	4	1	(a|ab)(c|bcd)(d*)	abcd	1	0:0-3	0:0-3,0-2,2-3,3-3	0:3	0=0:	1=0:0	2=0:0,3	3=0:0,3,0	8=0:0,3,0,2,2,3,3,3
+edge/(a|ab)(c|bcd)(d*)	0	1	1	0a	n	all	leftmost	-	0	4	1	(a|ab)(c|bcd)(d*)	abcd	1	0:0-4	0:0-4,0-1,1-4,4-4	0:4	0=0:	1=0:0	2=0:0,4	3=0:0,4,0	8=0:0,4,0,1,1,4,4,4
+edge/(a|ab)(c|bcd)(d*)	0	1	1	0a	y	all	leftmost	-	0	4	1	(a|ab)(c|bcd)(d*)	abcd	1	0:0-4	0:0-4,0-1,1-4,4-4	0:4	0=0:	1=0:0	2=0:0,4	3=0:0,4,0	8=0:0,4,0,1,1,4,4,4
+edge/(a|ab)(c|bcd)(d*)	0	1	1	0a	n	all	earliest	-	0	4	1	(a|ab)(c|bcd)(d*)	abcd	1	0:0-3	0:0-3,0-2,2-3,3-3	0:3	0=0:	1=0:0	2=0:0,3	3=0:0,3,0	8=0:0,3,0,2,2,3,3,3
+edge/(a|ab)(c|bcd)(d*)	0	1	1	0a	y	all	earliest	-	0	4	1	(a|ab)(c|bcd)(d*)	abcd	1	0:0-3	0:0-3,0-2,2-3,3-3	0:3	0=0:	1=0:0	2=0:0,3	3=0:0,3,0	8=0:0,3,0,2,2,3,3,3
+edge/((a)|b)+	0	1	1	0a	n	first	leftmost	-	0	2	1	((a)|b)+	ab	1	0:0-2	0:0-2,1-2,0-1	0:2	0=0:	1=0:0	2=0:0,2	3=0:0,2,1	6=0:0,2,1,2,0,1
+edge/((a)|b)+	0	1	1	0a	y	first	leftmost	-	0	2	1	((a)|b)+	ab	1	0:0-2	0:0-2,1-2,0-1	0:2	0=0:	1=0:0	2=0:0,2	3=0:0,2,1	6=0:0,2,1,2,0,1
+edge/((a)|b)+	0	1	1	0a	n	first	earliest	-	0	2	1	((a)|b)+	ab	1	0:0-1 0:1-2	0:0-1,0-1,0-1 0:1-2,1-2,_	0:1	0=0:	1=0:0	2=0:0,1	3=0:0,1,0	6=0:0,1,0,1,0,1
+edge/((a)|b)+	0	1	1	0a	y	first	earliest	-	0	2	1	((a)|b)+	ab	1	0:0-1 0:1-2	0:0-1,0-1,0-1 0:1-2,1-2,_	0:1	0=0:	1=0:0	2=0:0,1	3=0:0,1,0	6=0:0,1,0,1,0,1
+edge/((a)|b)+	0	1	1	0a	n	all	leftmost	-	0	2	1	((a)|b)+	ab	1	0:0-2	0:0-2,1-2,0-1	0:2	0=0:	1=0:0	2=0:0,2	3=0:0,2,1	6=0:0,2,1,2,0,1
+edge/((a)|b)+	0	1	1	0a	y	all	leftmost	-	0	2	1	((a)|b)+	ab	1	0:0-2	0:0-2,1-2,0-1	0:2	0=0:	1=0:0	2=0:0,2	3=0:0,2,1	6=0:0,2,1,2,0,1
+edge/((a)|b)+	0	1	1	0a	n	all	earliest	-	0	2	1	((a)|b)+	ab	1	0:0-1 0:1-2	0:0-1,0-1,0-1 0:1-2,1-2,_	0:1	0=0:	1=0:0	2=0:0,1	3=0:0,1,0	6=0:0,1,0,1,0,1
+edge/((a)|b)+	0	1	1	0a	y	all	earliest	-	0	2	1	((a)|b)+	ab	1	0:0-1 0:1-2	0:0-1,0-1,0-1 0:1-2,1-2,_	0:1	0=0:	1=0:0	2=0:0,1	3=0:0,1,0	6=0:0,1,0,1,0,1
+edge/(a*)+	0	1	1	0a	n	first	leftmost	-	0	1	1	(a*)+	b	1	0:0-0 0:1-1	0:0-0,0-0 0:1-1,1-1	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,0	4=0:0,0,0,0
+edge/(a*)+	0	1	1	0a	y	first	leftmost	-	0	1	1	(a*)+	b	1	0:0-0 0:1-1	0:0-0,0-0 0:1-1,1-1	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,0	4=0:0,0,0,0
+edge/(a*)+	0	1	1	0a	n	first	earliest	-	0	1	1	(a*)+	b	1	0:0-0 0:1-1	0:0-0,0-0 0:1-1,1-1	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,0	4=0:0,0,0,0
+edge/(a*)+	0	1	1	0a	y	first	earliest	-	0	1	1	(a*)+	b	1	0:0-0 0:1-1	0:0-0,0-0 0:1-1,1-1	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,0	4=0:0,0,0,0
+edge/(a*)+	0	1	1	0a	n	all	leftmost	-	0	1	1	(a*)+	b	1	0:1-1	0:1-1,1-1	0:1	0=0:	1=0:1	2=0:1,1	3=0:1,1,1	4=0:1,1,1,1
+edge/(a*)+	0	1	1	0a	y	all	leftmost	-	0	1	1	(a*)+	b	1	0:0-0 0:1-1	0:0-0,0-0 0:1-1,1-1	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,0	4=0:0,0,0,0
+edge/(a*)+	0	1	1	0a	n	all	earliest	-	0	1	1	(a*)+	b	1	0:0-0 0:1-1	0:0-0,0-0 0:1-1,1-1	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,0	4=0:0,0,0,0
+edge/(a*)+	0	1	1	0a	y	all	earliest	-	0	1	1	(a*)+	b	1	0:0-0 0:1-1	0:0-0,0-0 0:1-1,1-1	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,0	4=0:0,0,0,0
+edge/(a*)*	0	1	1	0a	n	first	leftmost	-	0	3	1	(a*)*	aab	1	0:0-2 0:3-3	0:0-2,0-2 0:3-3,3-3	0:2	0=0:	1=0:0	2=0:0,2	3=0:0,2,0	4=0:0,2,0,2
+edge/(a*)*	0	1	1	0a	y	first	leftmost	-	0	3	1	(a*)*	aab	1	0:0-2 0:3-3	0:0-2,0-2 0:3-3,3-3	0:2	0=0:	1=0:0	2=0:0,2	3=0:0,2,0	4=0:0,2,0,2
+edge/(a*)*	0	1	1	0a	n	first	earliest	-	0	3	1	(a*)*	aab	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0,0-0 0:1-1,1-1 0:2-2,2-2 0:3-3,3-3	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,0	4=0:0,0,0,0
+edge/(a*)*	0	1	1	0a	y	first	earliest	-	0	3	1	(a*)*	aab	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0,0-0 0:1-1,1-1 0:2-2,2-2 0:3-3,3-3	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,0	4=0:0,0,0,0
+edge/(a*)*	0	1	1	0a	n	all	leftmost	-	0	3	1	(a*)*	aab	1	0:3-3	0:3-3,3-3	0:3	0=0:	1=0:3	2=0:3,3	3=0:3,3,3	4=0:3,3,3,3
+edge/(a*)*	0	1	1	0a	y	all	leftmost	-	0	3	1	(a*)*	aab	1	0:0-2 0:3-3	0:0-2,0-2 0:3-3,3-3	0:2	0=0:	1=0:0	2=0:0,2	3=0:0,2,0	4=0:0,2,0,2
+edge/(a*)*	0	1	1	0a	n	all	earliest	-	0	3	1	(a*)*	aab	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0,0-0 0:1-1,1-1 0:2-2,2-2 0:3-3,3-3	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,0	4=0:0,0,0,0
+edge/(a*)*	0	1	1	0a	y	all	earliest	-	0	3	1	(a*)*	aab	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0,0-0 0:1-1,1-1 0:2-2,2-2 0:3-3,3-3	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,0	4=0:0,0,0,0
+edge/(?:(a)|(b))*	0	1	1	0a	n	first	leftmost	-	0	4	1	(?:(a)|(b))*	abab	1	0:0-4	0:0-4,2-3,3-4	0:4	0=0:	1=0:0	2=0:0,4	3=0:0,4,2	6=0:0,4,2,3,3,4
+edge/(?:(a)|(b))*	0	1	1	0a	y	first	leftmost	-	0	4	1	(?:(a)|(b))*	abab	1	0:0-4	0:0-4,2-3,3-4	0:4	0=0:	1=0:0	2=0:0,4	3=0:0,4,2	6=0:0,4,2,3,3,4
+edge/(?:(a)|(b))*	0	1	1	0a	n	first	earliest	-	0	4	1	(?:(a)|(b))*	abab	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0-0,_,_ 0:1-1,_,_ 0:2-2,_,_ 0:3-3,_,_ 0:4-4,_,_	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,_	6=0:0,0,_,_,_,_
+edge/(?:(a)|(b))*	0	1	1	0a	y	first	earliest	-	0	4	1	(?:(a)|(b))*	abab	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0-0,_,_ 0:1-1,_,_ 0:2-2,_,_ 0:3-3,_,_ 0:4-4,_,_	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,_	6=0:0,0,_,_,_,_
+edge/(?:(a)|(b))*	0	1	1	0a	n	all	leftmost	-	0	4	1	(?:(a)|(b))*	abab	1	0:0-4	0:0-4,2-3,3-4	0:4	0=0:	1=0:0	2=0:0,4	3=0:0,4,2	6=0:0,4,2,3,3,4
+edge/(?:(a)|(b))*	0	1	1	0a	y	all	leftmost	-	0	4	1	(?:(a)|(b))*	abab	1	0:0-4	0:0-4,2-3,3-4	0:4	0=0:	1=0:0	2=0:0,4	3=0:0,4,2	6=0:0,4,2,3,3,4
+edge/(?:(a)|(b))*	0	1	1	0a	n	all	earliest	-	0	4	1	(?:(a)|(b))*	abab	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0-0,_,_ 0:1-1,_,_ 0:2-2,_,_ 0:3-3,_,_ 0:4-4,_,_	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,_	6=0:0,0,_,_,_,_
+edge/(?:(a)|(b))*	0	1	1	0a	y	all	earliest	-	0	4	1	(?:(a)|(b))*	abab	1	0:0-0 0:1-1 0:2-2 0:3-3 0:4-4	0:0-0,_,_ 0:1-1,_,_ 0:2-2,_,_ 0:3-3,_,_ 0:4-4,_,_	0:0	0=0:	1=0:0	2=0:0,0	3=0:0,0,_	6=0:0,0,_,_,_,_
+edge/(?P<y>[0-9]{4})-(?P<m>[0-9]{2})-(?P<d>[0-9]{2})	0	1	1	0a	n	first	leftmost	-	0	28	1	(?P<y>[0-9]{4})-(?P<m>[0-9]{2})-(?P<d>[0-9]{2})	on 2010-03-14 and 2014-10-14	1	0:3-13 0:18-28	0:3-13,3-7,8-10,11-13 0:18-28,18-22,23-25,26-28	0:13	0=0:	1=0:3	2=0:3,13	3=0:3,13,3	8=0:3,13,3,7,8,10,11,13
+edge/(?P<y>[0-9]{4})-(?P<m>[0-9]{2})-(?P<d>[0-9]{2})	0	1	1	0a	y	first	leftmost	-	0	28	1	(?P<y>[0-9]{4})-(?P<m>[0-9]{2})-(?P<d>[0-9]{2})	on 2010-03-14 and 2014-10-14	0	-	-	-	0=-:	1=-:_	2=-:_,_	*	*
+edge/(?P<y>[0-9]{4})-(?P<m>[0-9]{2})-(?P<d>[0-9]{2})	0	1	1	0a	n	first	earliest	-	0	28	1	(?P<y>[0-9]{4})-(?P<m>[0-9]{2})-(?P<d>[0-9]{2})	on 2010-03-14 and 2014-10-14	1	0:3-13 0:18-28	0:3-13,3-7,8-10,11-13 0:18-28,18-22,23-25,26-28	0:13	0=0:	1=0:3	2=0:3,13	3=0:3,13,3	8=0:3,13,3,7,8,10,11,13
+edge/(?P<y>[0-9]{4})-(?P<m>[0-9]{2})-(?P<d>[0-9]{2})	0	1	1	0a	y	first	earliest	-	0	28	1	(?P<y>[0-9]{4})-(?P<m>[0-9]{2})-(?P<d>[0-9]{2})	on 2010-03-14 and 2014-10-14	0	-	-	-	0=-:	1=-:_	2=-:_,_	*	*
+edge/(?P<y>[0-9]{4})-(?P<m>[0-9]{2})-(?P<d>[0-9]{2})	0	1	1	0a	n	all	leftmost	-	0	28	1	(?P<y>[0-9]{4})-(?P<m>[0-9]{2})-(?P<d>[0-9]{2})	on 2010-03-14 and 2014-10-14	1	0:18-28	0:18-28,18-22,23-25,26-28	0:28	0=0:	1=0:18	2=0:18,28	3=0:18,28,18	8=0:18,28,18,22,23,25,26,28
+edge/(?P<y>[0-9]{4})-(?P<m>[0-9]{2})-(?P<d>[0-9]{2})	0	1	1	0a	y	all	leftmost	-	0	28	1	(?P<y>[0-9]{4})-(?P<m>[0-9]{2})-(?P<d>[0-9]{2})	on 2010-03-14 and 2014-10-14	0	-	-	-	0=-:	1=-:_	2=-:_,_	*	*
+edge/(?P<y>[0-9]{4})-(?P<m>[0-9]{2})-(?P<d>[0-9]{2})	0	1	1	0a	n	all	earliest	-	0	28	1	(?P<y>[0-9]{4})-(?P<m>[0-9]{2})-(?P<d>[0-9]{2})	on 2010-03-14 and 2014-10-14	1	0:3-13 0:18-28	0:3-13,3-7,8-10,11-13 0:18-28,18-22,23-25,26-28	0:13	0=0:	1=0:3	2=0:3,13	3=0:3,13,3	8=0:3,13,3,7,8,10,11,13
+edge/(?P<y>[0-9]{4})-(?P<m>[0-9]{2})-(?P<d>[0-9]{2})	0	1	1	0a	y	all	earliest	-	0	28	1	(?P<y>[0-9]{4})-(?P<m>[0-9]{2})-(?P<d>[0-9]{2})	on 2010-03-14 and 2014-10-14	0	-	-	-	0=-:	1=-:_	2=-:_,_	*	*
+edge/\b\w+\b	0	1	1	0a	n	first	leftmost	-	0	23	1	\\b\\w+\\b	\xd0\xa8\xd0\xb5\xd1\x80\xd0\xbb\xd0\xbe\xd0\xba \xd0\xa5\xd0\xbe\xd0\xbb\xd0\xbc\xd1\x81	1	0:0-12 0:13-23	0:0-12 0:13-23	0:12	0=0:	1=0:0	2=0:0,12
+edge/\b\w+\b	0	1	1	0a	y	first	leftmost	-	0	23	1	\\b\\w+\\b	\xd0\xa8\xd0\xb5\xd1\x80\xd0\xbb\xd0\xbe\xd0\xba \xd0\xa5\xd0\xbe\xd0\xbb\xd0\xbc\xd1\x81	1	0:0-12	0:0-12	0:12	0=0:	1=0:0	2=0:0,12
+edge/\b\w+\b	0	1	1	0a	n	first	earliest	-	0	23	1	\\b\\w+\\b	\xd0\xa8\xd0\xb5\xd1\x80\xd0\xbb\xd0\xbe\xd0\xba \xd0\xa5\xd0\xbe\xd0\xbb\xd0\xbc\xd1\x81	1	0:0-12 0:13-23	0:0-12 0:13-23	0:12	0=0:	1=0:0	2=0:0,12
+edge/\b\w+\b	0	1	1	0a	y	first	earliest	-	0	23	1	\\b\\w+\\b	\xd0\xa8\xd0\xb5\xd1\x80\xd0\xbb\xd0\xbe\xd0\xba \xd0\xa5\xd0\xbe\xd0\xbb\xd0\xbc\xd1\x81	1	0:0-12	0:0-12	0:12	0=0:	1=0:0	2=0:0,12
+edge/\b\w+\b	0	1	1	0a	n	all	leftmost	-	0	23	1	\\b\\w+\\b	\xd0\xa8\xd0\xb5\xd1\x80\xd0\xbb\xd0\xbe\xd0\xba \xd0\xa5\xd0\xbe\xd0\xbb\xd0\xbc\xd1\x81	1	0:13-23	0:13-23	0:23	0=0:	1=0:13	2=0:13,23
+edge/\b\w+\b	0	1	1	0a	y	all	leftmost	-	0	23	1	\\b\\w+\\b	\xd0\xa8\xd0\xb5\xd1\x80\xd0\xbb\xd0\xbe\xd0\xba \xd0\xa5\xd0\xbe\xd0\xbb\xd0\xbc\xd1\x81	1	0:0-12	0:0-12	0:12	0=0:	1=0:0	2=0:0,12
+edge/\b\w+\b	0	1	1	0a	n	all	earliest	-	0	23	1	\\b\\w+\\b	\xd0\xa8\xd0\xb5\xd1\x80\xd0\xbb\xd0\xbe\xd0\xba \xd0\xa5\xd0\xbe\xd0\xbb\xd0\xbc\xd1\x81	1	0:0-12 0:13-23	0:0-12 0:13-23	0:12	0=0:	1=0:0	2=0:0,12
+edge/\b\w+\b	0	1	1	0a	y	all	earliest	-	0	23	1	\\b\\w+\\b	\xd0\xa8\xd0\xb5\xd1\x80\xd0\xbb\xd0\xbe\xd0\xba \xd0\xa5\xd0\xbe\xd0\xbb\xd0\xbc\xd1\x81	1	0:0-12	0:0-12	0:12	0=0:	1=0:0	2=0:0,12
+edge/(?-u:\b)\w+	0	1	1	0a	n	first	leftmost	-	0	19	1	(?-u:\\b)\\w+	\xd0\xa8\xd0\xb5\xd1\x80\xd0\xbb\xd0\xbe\xd0\xba Holmes	1	0:13-19	0:13-19	0:19	0=0:	1=0:13	2=0:13,19
+edge/(?-u:\b)\w+	0	1	1	0a	y	first	leftmost	-	0	19	1	(?-u:\\b)\\w+	\xd0\xa8\xd0\xb5\xd1\x80\xd0\xbb\xd0\xbe\xd0\xba Holmes	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/(?-u:\b)\w+	0	1	1	0a	n	first	earliest	-	0	19	1	(?-u:\\b)\\w+	\xd0\xa8\xd0\xb5\xd1\x80\xd0\xbb\xd0\xbe\xd0\xba Holmes	1	0:13-14	0:13-14	0:14	0=0:	1=0:13	2=0:13,14
+edge/(?-u:\b)\w+	0	1	1	0a	y	first	earliest	-	0	19	1	(?-u:\\b)\\w+	\xd0\xa8\xd0\xb5\xd1\x80\xd0\xbb\xd0\xbe\xd0\xba Holmes	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/(?-u:\b)\w+	0	1	1	0a	n	all	leftmost	-	0	19	1	(?-u:\\b)\\w+	\xd0\xa8\xd0\xb5\xd1\x80\xd0\xbb\xd0\xbe\xd0\xba Holmes	1	0:13-19	0:13-19	0:19	0=0:	1=0:13	2=0:13,19
+edge/(?-u:\b)\w+	0	1	1	0a	y	all	leftmost	-	0	19	1	(?-u:\\b)\\w+	\xd0\xa8\xd0\xb5\xd1\x80\xd0\xbb\xd0\xbe\xd0\xba Holmes	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/(?-u:\b)\w+	0	1	1	0a	n	all	earliest	-	0	19	1	(?-u:\\b)\\w+	\xd0\xa8\xd0\xb5\xd1\x80\xd0\xbb\xd0\xbe\xd0\xba Holmes	1	0:13-14	0:13-14	0:14	0=0:	1=0:13	2=0:13,14
+edge/(?-u:\b)\w+	0	1	1	0a	y	all	earliest	-	0	19	1	(?-u:\\b)\\w+	\xd0\xa8\xd0\xb5\xd1\x80\xd0\xbb\xd0\xbe\xd0\xba Holmes	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/(?m)^[a-z]+$	0	1	1	0a	n	first	leftmost	-	0	12	1	(?m)^[a-z]+$	abc\ndef\n\nxyz	1	0:0-3 0:4-7 0:9-12	0:0-3 0:4-7 0:9-12	0:3	0=0:	1=0:0	2=0:0,3
+edge/(?m)^[a-z]+$	0	1	1	0a	y	first	leftmost	-	0	12	1	(?m)^[a-z]+$	abc\ndef\n\nxyz	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+edge/(?m)^[a-z]+$	0	1	1	0a	n	first	earliest	-	0	12	1	(?m)^[a-z]+$	abc\ndef\n\nxyz	1	0:0-3 0:4-7 0:9-12	0:0-3 0:4-7 0:9-12	0:3	0=0:	1=0:0	2=0:0,3
+edge/(?m)^[a-z]+$	0	1	1	0a	y	first	earliest	-	0	12	1	(?m)^[a-z]+$	abc\ndef\n\nxyz	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+edge/(?m)^[a-z]+$	0	1	1	0a	n	all	leftmost	-	0	12	1	(?m)^[a-z]+$	abc\ndef\n\nxyz	1	0:9-12	0:9-12	0:12	0=0:	1=0:9	2=0:9,12
+edge/(?m)^[a-z]+$	0	1	1	0a	y	all	leftmost	-	0	12	1	(?m)^[a-z]+$	abc\ndef\n\nxyz	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+edge/(?m)^[a-z]+$	0	1	1	0a	n	all	earliest	-	0	12	1	(?m)^[a-z]+$	abc\ndef\n\nxyz	1	0:0-3 0:4-7 0:9-12	0:0-3 0:4-7 0:9-12	0:3	0=0:	1=0:0	2=0:0,3
+edge/(?m)^[a-z]+$	0	1	1	0a	y	all	earliest	-	0	12	1	(?m)^[a-z]+$	abc\ndef\n\nxyz	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+edge/(?Rm)^[a-z]+$	0	1	1	0a	n	first	leftmost	-	0	10	1	(?Rm)^[a-z]+$	abc\r\ndef\r\n	1	0:0-3 0:5-8	0:0-3 0:5-8	0:3	0=0:	1=0:0	2=0:0,3
+edge/(?Rm)^[a-z]+$	0	1	1	0a	y	first	leftmost	-	0	10	1	(?Rm)^[a-z]+$	abc\r\ndef\r\n	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+edge/(?Rm)^[a-z]+$	0	1	1	0a	n	first	earliest	-	0	10	1	(?Rm)^[a-z]+$	abc\r\ndef\r\n	1	0:0-3 0:5-8	0:0-3 0:5-8	0:3	0=0:	1=0:0	2=0:0,3
+edge/(?Rm)^[a-z]+$	0	1	1	0a	y	first	earliest	-	0	10	1	(?Rm)^[a-z]+$	abc\r\ndef\r\n	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+edge/(?Rm)^[a-z]+$	0	1	1	0a	n	all	leftmost	-	0	10	1	(?Rm)^[a-z]+$	abc\r\ndef\r\n	1	0:5-8	0:5-8	0:8	0=0:	1=0:5	2=0:5,8
+edge/(?Rm)^[a-z]+$	0	1	1	0a	y	all	leftmost	-	0	10	1	(?Rm)^[a-z]+$	abc\r\ndef\r\n	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+edge/(?Rm)^[a-z]+$	0	1	1	0a	n	all	earliest	-	0	10	1	(?Rm)^[a-z]+$	abc\r\ndef\r\n	1	0:0-3 0:5-8	0:0-3 0:5-8	0:3	0=0:	1=0:0	2=0:0,3
+edge/(?Rm)^[a-z]+$	0	1	1	0a	y	all	earliest	-	0	10	1	(?Rm)^[a-z]+$	abc\r\ndef\r\n	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+edge/[a-z]+|[0-9]+	0	1	1	0a	n	first	leftmost	-	0	21	2	[a-z]+	[0-9]+	abc 1 foo 4567 0 quux	1	0:0-3 1:4-5 0:6-9 1:10-14 1:15-16 0:17-21	0:0-3 1:4-5 0:6-9 1:10-14 1:15-16 0:17-21	0:3	0=0:	1=0:0	2=0:0,3	3=0:0,3,_	4=0:0,3,_,_
+edge/[a-z]+|[0-9]+	0	1	1	0a	y	first	leftmost	-	0	21	2	[a-z]+	[0-9]+	abc 1 foo 4567 0 quux	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3	3=0:0,3,_	4=0:0,3,_,_
+edge/[a-z]+|[0-9]+	0	1	1	0a	n	first	earliest	-	0	21	2	[a-z]+	[0-9]+	abc 1 foo 4567 0 quux	1	0:0-1 0:1-2 0:2-3 1:4-5 0:6-7 0:7-8 0:8-9 1:10-11 1:11-12 1:12-13 1:13-14 1:15-16 0:17-18 0:18-19 0:19-20 0:20-21	0:0-1 0:1-2 0:2-3 1:4-5 0:6-7 0:7-8 0:8-9 1:10-11 1:11-12 1:12-13 1:13-14 1:15-16 0:17-18 0:18-19 0:19-20 0:20-21	0:1	0=0:	1=0:0	2=0:0,1	3=0:0,1,_	4=0:0,1,_,_
+edge/[a-z]+|[0-9]+	0	1	1	0a	y	first	earliest	-	0	21	2	[a-z]+	[0-9]+	abc 1 foo 4567 0 quux	1	0:0-1 0:1-2 0:2-3	0:0-1 0:1-2 0:2-3	0:1	0=0:	1=0:0	2=0:0,1	3=0:0,1,_	4=0:0,1,_,_
+edge/[a-z]+|[0-9]+	0	1	1	0a	n	all	leftmost	-	0	21	2	[a-z]+	[0-9]+	abc 1 foo 4567 0 quux	1	0:17-21	0:17-21	0:21	0=0:	1=0:17	2=0:17,21	3=0:17,21,_	4=0:17,21,_,_
+edge/[a-z]+|[0-9]+	0	1	1	0a	y	all	leftmost	-	0	21	2	[a-z]+	[0-9]+	abc 1 foo 4567 0 quux	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3	3=0:0,3,_	4=0:0,3,_,_
+edge/[a-z]+|[0-9]+	0	1	1	0a	n	all	earliest	-	0	21	2	[a-z]+	[0-9]+	abc 1 foo 4567 0 quux	1	0:0-1 0:1-2 0:2-3 1:4-5 0:6-7 0:7-8 0:8-9 1:10-11 1:11-12 1:12-13 1:13-14 1:15-16 0:17-18 0:18-19 0:19-20 0:20-21	0:0-1 0:1-2 0:2-3 1:4-5 0:6-7 0:7-8 0:8-9 1:10-11 1:11-12 1:12-13 1:13-14 1:15-16 0:17-18 0:18-19 0:19-20 0:20-21	0:1	0=0:	1=0:0	2=0:0,1	3=0:0,1,_	4=0:0,1,_,_
+edge/[a-z]+|[0-9]+	0	1	1	0a	y	all	earliest	-	0	21	2	[a-z]+	[0-9]+	abc 1 foo 4567 0 quux	1	0:0-1 0:1-2 0:2-3	0:0-1 0:1-2 0:2-3	0:1	0=0:	1=0:0	2=0:0,1	3=0:0,1,_	4=0:0,1,_,_
+edge/\pL+|\d+	0	1	1	0a	n	first	leftmost	-	0	6	2	\\pL+	\\d+	!@#123	1	1:3-6	1:3-6	1:6	0=1:	1=1:_	2=1:_,_	3=1:_,_,3	4=1:_,_,3,6
+edge/\pL+|\d+	0	1	1	0a	y	first	leftmost	-	0	6	2	\\pL+	\\d+	!@#123	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	4=-:_,_,_,_
+edge/\pL+|\d+	0	1	1	0a	n	first	earliest	-	0	6	2	\\pL+	\\d+	!@#123	1	1:3-4 1:4-5 1:5-6	1:3-4 1:4-5 1:5-6	1:4	0=1:	1=1:_	2=1:_,_	3=1:_,_,3	4=1:_,_,3,4
+edge/\pL+|\d+	0	1	1	0a	y	first	earliest	-	0	6	2	\\pL+	\\d+	!@#123	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	4=-:_,_,_,_
+edge/\pL+|\d+	0	1	1	0a	n	all	leftmost	-	0	6	2	\\pL+	\\d+	!@#123	1	1:3-6	1:3-6	1:6	0=1:	1=1:_	2=1:_,_	3=1:_,_,3	4=1:_,_,3,6
+edge/\pL+|\d+	0	1	1	0a	y	all	leftmost	-	0	6	2	\\pL+	\\d+	!@#123	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	4=-:_,_,_,_
+edge/\pL+|\d+	0	1	1	0a	n	all	earliest	-	0	6	2	\\pL+	\\d+	!@#123	1	1:3-4 1:4-5 1:5-6	1:3-4 1:4-5 1:5-6	1:4	0=1:	1=1:_	2=1:_,_	3=1:_,_,3	4=1:_,_,3,4
+edge/\pL+|\d+	0	1	1	0a	y	all	earliest	-	0	6	2	\\pL+	\\d+	!@#123	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	4=-:_,_,_,_
+edge/a|(b)|c(d)?	0	1	1	0a	n	first	leftmost	-	0	5	3	a	(b)	c(d)?	xbcda	1	1:1-2 2:2-4 0:4-5	1:1-2,1-2 2:2-4,3-4 0:4-5	1:2	0=1:	1=1:_	2=1:_,_	3=1:_,_,1	6=1:_,_,1,2,_,_	*
+edge/a|(b)|c(d)?	0	1	1	0a	y	first	leftmost	-	0	5	3	a	(b)	c(d)?	xbcda	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	6=-:_,_,_,_,_,_	*
+edge/a|(b)|c(d)?	0	1	1	0a	n	first	earliest	-	0	5	3	a	(b)	c(d)?	xbcda	1	1:1-2 2:2-3 0:4-5	1:1-2,1-2 2:2-3,_ 0:4-5	1:2	0=1:	1=1:_	2=1:_,_	3=1:_,_,1	6=1:_,_,1,2,_,_	*
+edge/a|(b)|c(d)?	0	1	1	0a	y	first	earliest	-	0	5	3	a	(b)	c(d)?	xbcda	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	6=-:_,_,_,_,_,_	*
+edge/a|(b)|c(d)?	0	1	1	0a	n	all	leftmost	-	0	5	3	a	(b)	c(d)?	xbcda	1	0:4-5	0:4-5	0:5	0=0:	1=0:4	2=0:4,5	3=0:4,5,_	6=0:4,5,_,_,_,_	*
+edge/a|(b)|c(d)?	0	1	1	0a	y	all	leftmost	-	0	5	3	a	(b)	c(d)?	xbcda	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	6=-:_,_,_,_,_,_	*
+edge/a|(b)|c(d)?	0	1	1	0a	n	all	earliest	-	0	5	3	a	(b)	c(d)?	xbcda	1	1:1-2 2:2-3 0:4-5	1:1-2,1-2 2:2-3,_ 0:4-5	1:2	0=1:	1=1:_	2=1:_,_	3=1:_,_,1	6=1:_,_,1,2,_,_	*
+edge/a|(b)|c(d)?	0	1	1	0a	y	all	earliest	-	0	5	3	a	(b)	c(d)?	xbcda	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	6=-:_,_,_,_,_,_	*
+edge/foo[0-9]+bar	0	1	1	0a	n	first	leftmost	-	0	17	1	foo[0-9]+bar	zzzfoo12345barzzz	1	0:3-14	0:3-14	0:14	0=0:	1=0:3	2=0:3,14
+edge/foo[0-9]+bar	0	1	1	0a	y	first	leftmost	-	0	17	1	foo[0-9]+bar	zzzfoo12345barzzz	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/foo[0-9]+bar	0	1	1	0a	n	first	earliest	-	0	17	1	foo[0-9]+bar	zzzfoo12345barzzz	1	0:3-14	0:3-14	0:14	0=0:	1=0:3	2=0:3,14
+edge/foo[0-9]+bar	0	1	1	0a	y	first	earliest	-	0	17	1	foo[0-9]+bar	zzzfoo12345barzzz	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/foo[0-9]+bar	0	1	1	0a	n	all	leftmost	-	0	17	1	foo[0-9]+bar	zzzfoo12345barzzz	1	0:3-14	0:3-14	0:14	0=0:	1=0:3	2=0:3,14
+edge/foo[0-9]+bar	0	1	1	0a	y	all	leftmost	-	0	17	1	foo[0-9]+bar	zzzfoo12345barzzz	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/foo[0-9]+bar	0	1	1	0a	n	all	earliest	-	0	17	1	foo[0-9]+bar	zzzfoo12345barzzz	1	0:3-14	0:3-14	0:14	0=0:	1=0:3	2=0:3,14
+edge/foo[0-9]+bar	0	1	1	0a	y	all	earliest	-	0	17	1	foo[0-9]+bar	zzzfoo12345barzzz	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/\w{3,5}	0	1	1	0a	n	first	leftmost	-	0	19	1	\\w{3,5}	ab \xce\xb1\xce\xb2\xce\xb3\xce\xb4\xce\xb5\xce\xb6 xyz	1	0:3-13 0:16-19	0:3-13 0:16-19	0:13	0=0:	1=0:3	2=0:3,13
+edge/\w{3,5}	0	1	1	0a	y	first	leftmost	-	0	19	1	\\w{3,5}	ab \xce\xb1\xce\xb2\xce\xb3\xce\xb4\xce\xb5\xce\xb6 xyz	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/\w{3,5}	0	1	1	0a	n	first	earliest	-	0	19	1	\\w{3,5}	ab \xce\xb1\xce\xb2\xce\xb3\xce\xb4\xce\xb5\xce\xb6 xyz	1	0:3-9 0:9-15 0:16-19	0:3-9 0:9-15 0:16-19	0:9	0=0:	1=0:3	2=0:3,9
+edge/\w{3,5}	0	1	1	0a	y	first	earliest	-	0	19	1	\\w{3,5}	ab \xce\xb1\xce\xb2\xce\xb3\xce\xb4\xce\xb5\xce\xb6 xyz	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/\w{3,5}	0	1	1	0a	n	all	leftmost	-	0	19	1	\\w{3,5}	ab \xce\xb1\xce\xb2\xce\xb3\xce\xb4\xce\xb5\xce\xb6 xyz	1	0:16-19	0:16-19	0:19	0=0:	1=0:16	2=0:16,19
+edge/\w{3,5}	0	1	1	0a	y	all	leftmost	-	0	19	1	\\w{3,5}	ab \xce\xb1\xce\xb2\xce\xb3\xce\xb4\xce\xb5\xce\xb6 xyz	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/\w{3,5}	0	1	1	0a	n	all	earliest	-	0	19	1	\\w{3,5}	ab \xce\xb1\xce\xb2\xce\xb3\xce\xb4\xce\xb5\xce\xb6 xyz	1	0:3-9 0:9-15 0:16-19	0:3-9 0:9-15 0:16-19	0:9	0=0:	1=0:3	2=0:3,9
+edge/\w{3,5}	0	1	1	0a	y	all	earliest	-	0	19	1	\\w{3,5}	ab \xce\xb1\xce\xb2\xce\xb3\xce\xb4\xce\xb5\xce\xb6 xyz	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/(?i)straße	0	1	1	0a	n	first	leftmost	-	0	24	1	(?i)stra\xc3\x9fe	STRASSE Stra\xc3\x9fe STRA\xe1\xba\x9eE	1	0:8-15 0:16-24	0:8-15 0:16-24	0:15	0=0:	1=0:8	2=0:8,15
+edge/(?i)straße	0	1	1	0a	y	first	leftmost	-	0	24	1	(?i)stra\xc3\x9fe	STRASSE Stra\xc3\x9fe STRA\xe1\xba\x9eE	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/(?i)straße	0	1	1	0a	n	first	earliest	-	0	24	1	(?i)stra\xc3\x9fe	STRASSE Stra\xc3\x9fe STRA\xe1\xba\x9eE	1	0:8-15 0:16-24	0:8-15 0:16-24	0:15	0=0:	1=0:8	2=0:8,15
+edge/(?i)straße	0	1	1	0a	y	first	earliest	-	0	24	1	(?i)stra\xc3\x9fe	STRASSE Stra\xc3\x9fe STRA\xe1\xba\x9eE	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/(?i)straße	0	1	1	0a	n	all	leftmost	-	0	24	1	(?i)stra\xc3\x9fe	STRASSE Stra\xc3\x9fe STRA\xe1\xba\x9eE	1	0:16-24	0:16-24	0:24	0=0:	1=0:16	2=0:16,24
+edge/(?i)straße	0	1	1	0a	y	all	leftmost	-	0	24	1	(?i)stra\xc3\x9fe	STRASSE Stra\xc3\x9fe STRA\xe1\xba\x9eE	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/(?i)straße	0	1	1	0a	n	all	earliest	-	0	24	1	(?i)stra\xc3\x9fe	STRASSE Stra\xc3\x9fe STRA\xe1\xba\x9eE	1	0:8-15 0:16-24	0:8-15 0:16-24	0:15	0=0:	1=0:8	2=0:8,15
+edge/(?i)straße	0	1	1	0a	y	all	earliest	-	0	24	1	(?i)stra\xc3\x9fe	STRASSE Stra\xc3\x9fe STRA\xe1\xba\x9eE	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/[^\n]+$	0	1	1	0a	n	first	leftmost	-	0	17	1	[^\\n]+$	line one\nline two	1	0:9-17	0:9-17	0:17	0=0:	1=0:9	2=0:9,17
+edge/[^\n]+$	0	1	1	0a	y	first	leftmost	-	0	17	1	[^\\n]+$	line one\nline two	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/[^\n]+$	0	1	1	0a	n	first	earliest	-	0	17	1	[^\\n]+$	line one\nline two	1	*	*	0:17	0=0:	*	*
+edge/[^\n]+$	0	1	1	0a	y	first	earliest	-	0	17	1	[^\\n]+$	line one\nline two	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/[^\n]+$	0	1	1	0a	n	all	leftmost	-	0	17	1	[^\\n]+$	line one\nline two	1	0:9-17	0:9-17	0:17	0=0:	1=0:9	2=0:9,17
+edge/[^\n]+$	0	1	1	0a	y	all	leftmost	-	0	17	1	[^\\n]+$	line one\nline two	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/[^\n]+$	0	1	1	0a	n	all	earliest	-	0	17	1	[^\\n]+$	line one\nline two	1	*	*	0:17	0=0:	*	*
+edge/[^\n]+$	0	1	1	0a	y	all	earliest	-	0	17	1	[^\\n]+$	line one\nline two	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/a{0}	0	1	1	0a	n	first	leftmost	-	0	3	1	a{0}	aaa	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+edge/a{0}	0	1	1	0a	y	first	leftmost	-	0	3	1	a{0}	aaa	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+edge/a{0}	0	1	1	0a	n	first	earliest	-	0	3	1	a{0}	aaa	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+edge/a{0}	0	1	1	0a	y	first	earliest	-	0	3	1	a{0}	aaa	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+edge/a{0}	0	1	1	0a	n	all	leftmost	-	0	3	1	a{0}	aaa	1	0:3-3	0:3-3	0:3	0=0:	1=0:3	2=0:3,3
+edge/a{0}	0	1	1	0a	y	all	leftmost	-	0	3	1	a{0}	aaa	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+edge/a{0}	0	1	1	0a	n	all	earliest	-	0	3	1	a{0}	aaa	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+edge/a{0}	0	1	1	0a	y	all	earliest	-	0	3	1	a{0}	aaa	1	0:0-0 0:1-1 0:2-2 0:3-3	0:0-0 0:1-1 0:2-2 0:3-3	0:0	0=0:	1=0:0	2=0:0,0
+edge/$	0	1	1	0a	n	first	leftmost	-	0	3	1	$	abc	1	0:3-3	0:3-3	0:3	0=0:	1=0:3	2=0:3,3
+edge/$	0	1	1	0a	y	first	leftmost	-	0	3	1	$	abc	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/$	0	1	1	0a	n	first	earliest	-	0	3	1	$	abc	1	0:3-3	0:3-3	0:3	0=0:	1=0:3	2=0:3,3
+edge/$	0	1	1	0a	y	first	earliest	-	0	3	1	$	abc	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/$	0	1	1	0a	n	all	leftmost	-	0	3	1	$	abc	1	0:3-3	0:3-3	0:3	0=0:	1=0:3	2=0:3,3
+edge/$	0	1	1	0a	y	all	leftmost	-	0	3	1	$	abc	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/$	0	1	1	0a	n	all	earliest	-	0	3	1	$	abc	1	0:3-3	0:3-3	0:3	0=0:	1=0:3	2=0:3,3
+edge/$	0	1	1	0a	y	all	earliest	-	0	3	1	$	abc	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/\z|a	0	1	1	0a	n	first	leftmost	-	0	2	1	\\z|a	ba	1	0:1-2	0:1-2	0:2	0=0:	1=0:1	2=0:1,2
+edge/\z|a	0	1	1	0a	y	first	leftmost	-	0	2	1	\\z|a	ba	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/\z|a	0	1	1	0a	n	first	earliest	-	0	2	1	\\z|a	ba	1	0:1-2	0:1-2	0:2	0=0:	1=0:1	2=0:1,2
+edge/\z|a	0	1	1	0a	y	first	earliest	-	0	2	1	\\z|a	ba	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/\z|a	0	1	1	0a	n	all	leftmost	-	0	2	1	\\z|a	ba	1	0:1-2	0:1-2	0:2	0=0:	1=0:1	2=0:1,2
+edge/\z|a	0	1	1	0a	y	all	leftmost	-	0	2	1	\\z|a	ba	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/\z|a	0	1	1	0a	n	all	earliest	-	0	2	1	\\z|a	ba	1	0:1-2	0:1-2	0:2	0=0:	1=0:1	2=0:1,2
+edge/\z|a	0	1	1	0a	y	all	earliest	-	0	2	1	\\z|a	ba	0	-	-	-	0=-:	1=-:_	2=-:_,_
+edge/(?s:.)*?b	0	1	1	0a	n	first	leftmost	-	0	3	1	(?s:.)*?b	aab	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+edge/(?s:.)*?b	0	1	1	0a	y	first	leftmost	-	0	3	1	(?s:.)*?b	aab	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+edge/(?s:.)*?b	0	1	1	0a	n	first	earliest	-	0	3	1	(?s:.)*?b	aab	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+edge/(?s:.)*?b	0	1	1	0a	y	first	earliest	-	0	3	1	(?s:.)*?b	aab	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+edge/(?s:.)*?b	0	1	1	0a	n	all	leftmost	-	0	3	1	(?s:.)*?b	aab	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+edge/(?s:.)*?b	0	1	1	0a	y	all	leftmost	-	0	3	1	(?s:.)*?b	aab	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+edge/(?s:.)*?b	0	1	1	0a	n	all	earliest	-	0	3	1	(?s:.)*?b	aab	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+edge/(?s:.)*?b	0	1	1	0a	y	all	earliest	-	0	3	1	(?s:.)*?b	aab	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+mln/^I-\d+/0	0	1	1	0a	n	first	leftmost	-	0	4	1	^I-\\d+	I-95	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+mln/^I-\d+/1	0	1	1	0a	n	first	leftmost	-	0	2	1	^I-\\d+	I-	0	-	-	-	0=-:	1=-:_	2=-:_,_
+mln/^I-\d+/2	0	1	1	0a	n	first	leftmost	-	0	6	1	^I-\\d+	US-101	0	-	-	-	0=-:	1=-:_	2=-:_,_
+mln/^I-\d+/3	0	1	1	0a	n	first	leftmost	-	0	9	1	^I-\\d+	I-5 North	1	0:0-3	0:0-3	0:3	0=0:	1=0:0	2=0:0,3
+mln/Route (\d+)/0	0	1	1	0a	n	first	leftmost	-	0	8	1	Route (\\d+)	Route 66	1	0:0-8	0:0-8,6-8	0:8	0=0:	1=0:0	2=0:0,8	3=0:0,8,6	4=0:0,8,6,8
+mln/Route (\d+)/1	0	1	1	0a	n	first	leftmost	-	0	24	1	Route (\\d+)	Old Route 9 and Route 12	1	0:4-11 0:16-24	0:4-11,10-11 0:16-24,22-24	0:11	0=0:	1=0:4	2=0:4,11	3=0:4,11,10	4=0:4,11,10,11
+mln/Route (\d+)/2	0	1	1	0a	n	first	leftmost	-	0	5	1	Route (\\d+)	Route	0	-	-	-	0=-:	1=-:_	2=-:_,_	3=-:_,_,_	4=-:_,_,_,_
+mln/\bStreet$/0	0	1	1	0a	n	first	leftmost	-	0	11	1	\\bStreet$	Main Street	1	0:5-11	0:5-11	0:11	0=0:	1=0:5	2=0:5,11
+mln/\bStreet$/1	0	1	1	0a	n	first	leftmost	-	0	10	1	\\bStreet$	Mainstreet	0	-	-	-	0=-:	1=-:_	2=-:_,_
+mln/\bStreet$/2	0	1	1	0a	n	first	leftmost	-	0	6	1	\\bStreet$	Street	1	0:0-6	0:0-6	0:6	0=0:	1=0:0	2=0:0,6
+mln/\bStreet$/3	0	1	1	0a	n	first	leftmost	-	0	16	1	\\bStreet$	Main Street West	0	-	-	-	0=-:	1=-:_	2=-:_,_
+mln/\bAvenue$/0	0	1	1	0a	n	first	leftmost	-	0	12	1	\\bAvenue$	Fifth Avenue	1	0:6-12	0:6-12	0:12	0=0:	1=0:6	2=0:6,12
+mln/\bAvenue$/1	0	1	1	0a	n	first	leftmost	-	0	6	1	\\bAvenue$	Avenue	1	0:0-6	0:0-6	0:6	0=0:	1=0:0	2=0:0,6
+mln/\bBoulevard$/0	0	1	1	0a	n	first	leftmost	-	0	16	1	\\bBoulevard$	Sunset Boulevard	1	0:7-16	0:7-16	0:16	0=0:	1=0:7	2=0:7,16
+mln/\bRoad$/0	0	1	1	0a	n	first	leftmost	-	0	10	1	\\bRoad$	Abbey Road	1	0:6-10	0:6-10	0:10	0=0:	1=0:6	2=0:6,10
+mln/\bRoad$/1	0	1	1	0a	n	first	leftmost	-	0	8	1	\\bRoad$	Railroad	0	-	-	-	0=-:	1=-:_	2=-:_,_
+mln/\bDrive$/0	0	1	1	0a	n	first	leftmost	-	0	16	1	\\bDrive$	Mulholland Drive	1	0:11-16	0:11-16	0:16	0=0:	1=0:11	2=0:11,16
+mln/^$/0	0	1	1	0a	n	first	leftmost	-	0	0	1	^$		1	0:0-0	0:0-0	0:0	0=0:	1=0:0	2=0:0,0
+mln/^$/1	0	1	1	0a	n	first	leftmost	-	0	1	1	^$	x	0	-	-	-	0=-:	1=-:_	2=-:_,_
+mln/(?i)main/0	0	1	1	0a	n	first	leftmost	-	0	7	1	(?i)main	MAIN ST	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+mln/(?i)main/1	0	1	1	0a	n	first	leftmost	-	0	11	1	(?i)main	Main Street	1	0:0-4	0:0-4	0:4	0=0:	1=0:0	2=0:0,4
+mln/(?i)main/2	0	1	1	0a	n	first	leftmost	-	0	6	1	(?i)main	Domain	1	0:2-6	0:2-6	0:6	0=0:	1=0:2	2=0:2,6
+mln/(?i)straße/0	0	1	1	0a	n	first	leftmost	-	0	12	1	(?i)stra\xc3\x9fe	Hauptstra\xc3\x9fe	1	0:5-12	0:5-12	0:12	0=0:	1=0:5	2=0:5,12
+mln/(?i)straße/1	0	1	1	0a	n	first	leftmost	-	0	12	1	(?i)stra\xc3\x9fe	HAUPTSTRASSE	0	-	-	-	0=-:	1=-:_	2=-:_,_
+mln/(?i)straße/2	0	1	1	0a	n	first	leftmost	-	0	12	1	(?i)stra\xc3\x9fe	hauptstrasse	0	-	-	-	0=-:	1=-:_	2=-:_,_
+mln/^[A-Z][a-z]+\s+(St|Ave|Blvd)$/0	0	1	1	0a	n	first	leftmost	-	0	7	1	^[A-Z][a-z]+\\s+(St|Ave|Blvd)$	Main St	1	0:0-7	0:0-7,5-7	0:7	0=0:	1=0:0	2=0:0,7	3=0:0,7,5	4=0:0,7,5,7
+mln/^[A-Z][a-z]+\s+(St|Ave|Blvd)$/1	0	1	1	0a	n	first	leftmost	-	0	8	1	^[A-Z][a-z]+\\s+(St|Ave|Blvd)$	Elm  Ave	1	0:0-8	0:0-8,5-8	0:8	0=0:	1=0:0	2=0:0,8	3=0:0,8,5	4=0:0,8,5,8
+mln/^[A-Z][a-z]+\s+(St|Ave|Blvd)$/2	0	1	1	0a	n	first	leftmost	-	0	11	1	^[A-Z][a-z]+\\s+(St|Ave|Blvd)$	Sunset Blvd	1	0:0-11	0:0-11,7-11	0:11	0=0:	1=0:0	2=0:0,11	3=0:0,11,7	4=0:0,11,7,11
+mln/^[A-Z][a-z]+\s+(St|Ave|Blvd)$/3	0	1	1	0a	n	first	leftmost	-	0	7	1	^[A-Z][a-z]+\\s+(St|Ave|Blvd)$	main St	0	-	-	-	0=-:	1=-:_	2=-:_,_	*	*
+mln/^[A-Z][a-z]+\s+(St|Ave|Blvd)$/4	0	1	1	0a	n	first	leftmost	-	0	6	1	^[A-Z][a-z]+\\s+(St|Ave|Blvd)$	Oak Rd	0	-	-	-	0=-:	1=-:_	2=-:_,_	*	*
+mln/^tests/native/(?P<file>[^:]+):\d+:(?P<case>\w+):(?P<outcome>PASS|FAIL|IGNORE)(?::(?P<message>.*))?/0	0	1	1	0a	n	first	leftmost	-	0	38	1	^tests/native/(?P<file>[^:]+):\\d+:(?P<case>\\w+):(?P<outcome>PASS|FAIL|IGNORE)(?::(?P<message>.*))?	tests/native/map.c:12:creates_map:PASS	1	0:0-38	0:0-38,13-18,22-33,34-38,_	0:38	0=0:	1=0:0	2=0:0,38	3=0:0,38,13	10=0:0,38,13,18,22,33,34,38,_,_
+mln/^tests/native/(?P<file>[^:]+):\d+:(?P<case>\w+):(?P<outcome>PASS|FAIL|IGNORE)(?::(?P<message>.*))?/1	0	1	1	0a	n	first	leftmost	-	0	58	1	^tests/native/(?P<file>[^:]+):\\d+:(?P<case>\\w+):(?P<outcome>PASS|FAIL|IGNORE)(?::(?P<message>.*))?	tests/native/map.c:40:renders_frame:FAIL:expected 1, got 2	1	0:0-58	0:0-58,13-18,22-35,36-40,41-58	0:58	0=0:	1=0:0	2=0:0,58	3=0:0,58,13	10=0:0,58,13,18,22,35,36,40,41,58
+mln/^tests/native/(?P<file>[^:]+):\d+:(?P<case>\w+):(?P<outcome>PASS|FAIL|IGNORE)(?::(?P<message>.*))?/2	0	1	1	0a	n	first	leftmost	-	0	33	1	^tests/native/(?P<file>[^:]+):\\d+:(?P<case>\\w+):(?P<outcome>PASS|FAIL|IGNORE)(?::(?P<message>.*))?	tests/native/x.c:1:skipped:IGNORE	1	0:0-33	0:0-33,13-16,19-26,27-33,_	0:33	0=0:	1=0:0	2=0:0,33	3=0:0,33,13	10=0:0,33,13,16,19,26,27,33,_,_
+mln/^tests/native/(?P<file>[^:]+):\d+:(?P<case>\w+):(?P<outcome>PASS|FAIL|IGNORE)(?::(?P<message>.*))?/3	0	1	1	0a	n	first	leftmost	-	0	29	1	^tests/native/(?P<file>[^:]+):\\d+:(?P<case>\\w+):(?P<outcome>PASS|FAIL|IGNORE)(?::(?P<message>.*))?	tests/native/x.c:one:bad:PASS	0	-	-	-	0=-:	1=-:_	2=-:_,_	*	*
+mln//line-dasharray//0	0	1	1	0a	n	first	leftmost	-	0	33	1	/line-dasharray/	render-tests/line-dasharray/slope	1	0:12-28	0:12-28	0:28	0=0:	1=0:12	2=0:12,28
+mln//line-dasharray//1	0	1	1	0a	n	first	leftmost	-	0	31	1	/line-dasharray/	render-tests/line-width/default	0	-	-	-	0=-:	1=-:_	2=-:_,_
+mln/^render-tests/fill/0	0	1	1	0a	n	first	leftmost	-	0	31	1	^render-tests/fill	render-tests/fill-color/default	1	0:0-17	0:0-17	0:17	0=0:	1=0:0	2=0:0,17
+mln/^render-tests/fill/1	0	1	1	0a	n	first	leftmost	-	0	16	1	^render-tests/fill	query-tests/fill	0	-	-	-	0=-:	1=-:_	2=-:_,_

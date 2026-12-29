@@ -1,0 +1,3360 @@
+Mo-Fr 09:00-17:00
+mon 10:30
+mon 21:00
+sun 10:30
+24/7
+Mo-Su 09:00-17:00
+Mo-Th,Sa-Su 09:00-18:00; Fr 09:00-21:00
+Mo-Su 09:00-22:00
+Tu-Su 10:00-17:30
+Mo-Su 10:00-22:00
+Mo 07:00-01:00; Tu-Th 08:00-01:00; Fr 08:00-03:00; Sa 07:00-03:00; Su 10:00-01:00
+Mo-Th 08:00-01:00; Fr-Sa 08:00-02:00; Su 09:00-01:00
+Mo-Fr 07:30-16:00; Sa-Su 08:00-16:00
+We-Su 08:00-17:00
+Mo 09:00-14:00; Sa 09:00-16:00
+Mo-Sa 09:00-17:00
+Mo-Sa 09:30-18:00; Th 09:30-21:00; Su 11:00-18:00
+Su-Th 12:00-23:00; Fr-Sa 12:00-00:00
+Mo-Su 14:00-20:00
+Mo-Su 19:00-04:00
+2020, 2021 10:00-16:00
+Jun 7+Tu
+(sunrise-00:10)-(sunset+01:15)
+(sunrise-00:10)-sunset
+sunrise-(sunset+01:15)
+invalid example
+2020, 10:00-16:00
+2020, Mo-Su 10:00-16:00
+1975-1975/7
+1975
+week02-02/7
+week02
+12:00-14:00/01:30
+12:00-14:00/00:30
+12:00-14:00/30
+PH +1 day 17:00-02:00
+PH +1 days 17:00-02:00
+displayed expression differs from expected
+invalid expected expression
+expected expression differs from its display
+Received an unexpected warning while parsing {}: {warning}
+Sa; 24/7
+06:00+;24/7
+06:00-24:00;24/7
+Tu-Mo
+2022;Fr
+2022; 1900-2021,2023-9999 Fr
+Mo,Th open; Tu,Fr-Su open
+Mo-Tu,Th-Su
+Mo-Fr 10:00-14:00 ; We-Su 10:00-14:00
+10:00-14:00
+Mo,Tu,We,Th,Fr,Sa,Su 10:00-21:00
+10:00-21:00
+5554Mo;5555
+5554-5555 Mo; 5555 Tu-Su
+4405-4500,4400-4450
+4400-4500
+Jun23:00+
+Jun 23:00+
+24/7 ; Su closed
+Mo-Sa
+Tu off; off ; Jun
+Jun
+off ; Jun unknown
+Jun unknown
+Mo-Fr open; We unknown
+Mo-Tu,Th-Fr; We unknown
+Mo unknown ; Tu open ; We closed
+Tu; Mo unknown
+unknown|| Th|| We
+24/7 unknown || Th || We
+dusk-dusk
+dusk-48:00+
+Sep23:30-04:20
+Sep 23:30-04:20
+Sa;Su;2490-2490/8
+2490; 1900-2489,2491-9999 Sa-Su
+Mo 10:00-21:00; Tu,We,Th,Fr,Sa,Su 10:00-21:00
+Jun; 02:00-02:00
+week2Mo;Jun;Fr
+Jun; Jan-May,Jul-Dec week02 Mo,Fr; Jan-May,Jul-Dec week01,03-53 Fr
+10:00-12:00 open; 14:00-16:00 closed "on demand"
+10:00-12:00, Mo-Su 14:00-16:00 closed "on demand"
+10:00-16:00, We 15:00-20:00 unknown
+Mo-Tu,Th-Su 10:00-16:00; We 10:00-15:00, We 15:00-20:00 unknown
+Nov-Mar Mo-Fr 10:00-16:00; Apr-Nov Mo-Fr 08:00-18:00
+Jan-Mar,Dec Mo-Fr 10:00-16:00; Apr-Nov Mo-Fr 08:00-18:00
+Apr-Oct Mo-Fr 08:00-18:00; Mo-Fr 10:00-16:00 open
+Mo-Fr 10:00-16:00
+Mo-Fr 10:00-16:00 open; Apr-Oct Mo-Fr 08:00-18:00
+Jan-Mar,Nov-Dec Mo-Fr 10:00-16:00; Apr-Oct Mo-Fr 08:00-18:00
+Mo-Su 00:00-01:00, 10:30-24:00; PH off; 2021 Apr 10 00:00-01:00; 2021 Apr 11-16 off; 2021 Apr 17 10:30-24:00
+00:00-01:00,10:30-24:00; PH closed; 2021 Apr 10 00:00-01:00; 2021 Apr 11-2021 Apr 16 closed; 2021 Apr 17 10:30-24:00
+week04 Mo; Jul; Jun 5; Sep Fr; 04:00-04:20
+Jul; Jan-Jun,Aug-Dec week04 Mo; Jun 5; Sep Fr; 04:00-04:20
+dusk+, Mo closed
+Tu-Su dusk+; Mo dusk+, Mo closed
+dusk+, Mo 10:00-12:00 closed
+Tu-Su dusk+; Mo dusk+, Mo 10:00-12:00 closed
+10:00-12:00 open, 14:00-18:00 open, 12:00-14:00 open
+10:00-18:00
+10:00-18:00 open, 14:00-16:00 unknown
+10:00-14:00,16:00-18:00, Mo-Su 14:00-16:00 unknown
+Mo-Su 08:00-14:00 open, Mo-Su 10:00-18:00 unknown; Mo-Su 18:00-20:00 closed "may vary"
+08:00-10:00, Mo-Su 10:00-18:00 unknown, Mo-Su 18:00-20:00 closed "may vary"
+10:00-16:00; Mo sunset-24:00
+Mo sunset-24:00; Tu-Su 10:00-16:00
+sunrise-24:00; Th 10:00-14:00
+Mo-We,Fr-Su sunrise-24:00; Th 10:00-14:00
+normalized expression differs from expected
+normalize is not idempotent
+6246 week06; 4497 We; 6246 week07-53 We
+dusk-dawn+; Mo
+dusk-dusk; Mo
+dawn-dusk+; Mo
+could not part input expression
+should already be normalized
+1918+, 01:00+, 1:00+,1:00+, unknown;8768, 11:00+, 1:00+,1:00+, 7191
+12:00+
+dusk-dusk+
+Jun23:30+
+10:00-18:00+
+10:00-18:00/30
+10:00-18:00/01:30
+Mo-Fr open "ring the bell"
+Jan Mo[1]-30
+2020 Jan week01 Mo 10:00-12:00 open
+open "comment"
+"comment"
+24/7 "comment"
+Feb Mo[1] +2 days
+Feb Mo[1],Tu-Fr
+4:00-8:00
+04:00 - 08:00
+4:00 - 8:00
+Mo-Fr 10:00-18:00;Sa-Su 10:00-12:00
+parser fails on {expr:?}
+Syntax
+not a valid expression
+10:00-100:00
+10:00-12:00 tomorrow
+Mo-Fr open "ring "the bell""
+1975-4291/37776
+InvertedWeekRange
+week15-10
+week15-10/3
+InvertedYearRange
+2020-2010
+2020-2010/3
+Overflow
+week 1-50/300
+InvalidExtendedTime
+00:00-48:01
+week 50-10
+open "comment1" "comment2"
+"comment" open
+Jan 0
+Jan 00
+Jan 00-15
+27:43+
+24:11+
+27:43-28:00
+24:11-28:00
+27:43-10:00
+24:00+
+24:00-10:00
+parser should have raised an error on {expr}
+std
+Got expected error: {err}
+{err:?}
+{err_variant} should not be marked to be an implementation error
+mo-fr
+ShouldBeCapitalized
+mO-fR
+Mo-FR
+jan-mar
+Jan-mar
+Jan-MAR
+Easter-Mar 31
+ShouldBeLowercase
+OPEN
+Off
+closeD
+UNKNOWN
+DAWN-DUSK
+Dawn-Dusk
+Jan mo-tu OPEN
+{warning:?}
+{expr} should be valid
+Got expected warning: {warning}
+warnings are not as expected for {expr}
+{grid:?}
+Dim { 3..6: Dim { 1..2: Cell { inner: true }, 2..4: Cell { inner: false }, 4..7: Cell { inner: true } } }
+variable times should be ordered: {x:?} < {y:?}
+variable times should not be comparable: {x:?} and {y:?}
+
+Mo
+I am groot 🌱
+MO
+mo
+I Am Groot
+is_capitalized({example:?}) != {expected}
+i am groot 🌱
+mO
+is_lowercase({example:?}) != {expected}
+France
+fr
+1789-07-14 12:00
+1900-01-01 00:00
+3000
+3000-01-01 00:00
+2024-06-21 22:30
+Jun dusk+
+2024-06-22 00:00
+2021-02-09 21:00
+2000-3000
+3001-01-01 00:00
+2000-3000/42
+2042-01-01 00:00
+2000-3000/21
+2022-01-01 00:00
+2020,8000-9000 10:00-22:00
+8000-01-01 10:00
+7569-12-28 08:05
+week 52 ; Jun
+7569-12-29 00:00
+week 1 ; Jun
+2021-12-28 08:05
+2022-01-03 00:00
+2020-12-28 08:05
+week 53 ; Jun
+2021-01-04 00:00
+2021-01-15 08:05
+week 53
+2026-12-28 00:00
+2024-02-15 10:00
+2024-06-01 00:00
+2024-06-15 10:00
+2024-07-01 00:00
+2021-02-15 12:00
+2021 Mar 28-Apr 16
+2021-03-28 00:00
+2021-04-01 12:00
+2021-04-17 00:00
+Mar 28-2021 Apr 16
+2024-03-14 12:00
+Feb 29
+2028-02-29 00:00
+2020-01-01 12:00
+Jan Mo[1]-Jan Su[-1]
+2020-01-06 00:00
+2020-01-06 12:00
+2020-01-27 00:00
+2020-01-27 12:00
+easter-2025 Jan Su[-2]
+2024-03-31 00:00
+2024-03-31 12:00
+2025-01-20 00:00
+Jan Mo[1]-15
+2020-01-16 00:00
+2020-01-16 12:00
+2024-01-01 12:00
+"aaa" ; Mar
+2024-03-01 00:00
+2024-03-15 12:00
+2024-04-01 00:00
+00:00-14:00 "may open earlier", 14:00-24:00
+2024-01-01 14:00
+2024-01-01 16:00
+2024-01-02 00:00
+24/7 "aaa" ; Mar "bbb"
+2024-01-01 02:00
+01:00-03:00 closed "aaa"
+2024-01-01 03:00
+2024-01-02 01:00
+2027-06-21 00:30
+(sunset+06:00)-25:00
+2027-06-21 01:00
+2027-06-21 12:00
+2027-06-22 00:00
+2027-03-01 12:00
+Mar 01 (sunset+06:00)-25:00
+2027-03-02 01:00
+2027-03-02 12:00
+2027-03-03 00:00
+no next change for {expr} after {date}
+wrong next change for {expr} at {date}: {next_change} != {expected}
+9999-01-01 12:00
+2019-02-10 11:00
++10000-01-01 00:00
+2021-04-17 12:00
+2025-01-20 12:00
+2020 Jan Mo[-1]-15
+2020 Jan Mo[5]-15
+shouldn't have a next change for '{expr}' at '{date}', got {next_change}
+2024-2030Jun open
+2025-05-01 12:00
+2025-06-01 00:00
+2000-05-01 12:00
+2030-07-01 12:00
+2020-06-01
+00:00 open 24:00
+14:00-19:00
+14:00 open 19:00
+Mo 14:00-19:00
+Su 14:00-19:00
+Su 14:00-25:30
+00:00 open 01:30
+10:00-12:00,11:00-16:00 unknown
+10:00 unknown 16:00
+23:00-01:00
+00:00 open 01:00 | 23:00 open 24:00
+2025-02-23
+Mo 04:00-04:00
+2025-02-24
+04:00 open 24:00
+2025-02-25
+00:00 open 04:00
+2025-02-26
+10:00-12:00,14:00-16:00
+10:00 open 12:00 | 14:00 open 16:00
+10:00-12:00,14:00-25:30
+00:00 open 01:30 | 10:00 open 12:00 | 14:00 open 24:00
+Mo-Su
+2020-06-02
+Tu
+We
+Mo-Tu,Th,Sa-Su 10:00-12:00
+10:00 open 12:00
+2020-06-03
+2020-06-04
+2020-06-05
+2020-06-06
+2020-06-07
+Mo[1] 10:00-12:00
+2020-06-08
+Mo[2-4] 10:00-12:00
+2020-06-15
+2020-06-22
+2020-06-29
+Su[-1] 10:00-12:00
+2020-06-14
+2020-06-21
+2020-06-27
+2020-06-28
+2020-06-30
+Mo[2-4] +2 days 10:00-12:00
+2020-06-10
+2020-06-17
+2020-06-24
+2020-07-01
+2020-05-31
+Mo[1] -1 days 10:00-12:00
+2020-01-01
+week01:10:00-12:00
+2020-01-06
+week01,23-24:10:00-12:00
+week01,22-23:10:00-12:00
+week01-53/2:10:00-12:00
+2020-01-08
+2020-01-15
+2020-01-22
+2020-01-29
+2020Jun01 open
+2020Jun01:10:00-12:10
+10:00 open 12:10
+Jan-Jun:11:58-11:59
+11:58 open 11:59
+May15-01:10:00-12:00
+2019Sep01-2020Jul31:10:00-12:00
+2019Sep01+:10:00-12:00
+2019Sep01-Jul01:10:00-12:00
+Sep01-Jul01:10:00-12:00
+open "comment"; (sunset-00:30)-(sunrise-00:15) closed; Mar01-Sep30 (sunset-00:30)-07:30 closed
+06:45 open[comment] 18:30
+07:30 open[comment] 18:30
+2020-01-31
+Feb01-Feb31:10:00-12:00
+2020-02-01
+2020-02-28
+2020-02-29
+2020-03-01
+2021-03-01
+Feb Mo[2]-Sep Su[-1] 10:00-12:00
+2020:10:00-12:00
+2021-01-01
+2010-2019,2021,2025+:10:00-12:00
+2024-01-01
+2015-01-01
+5742-01-01
+2010-01-01
+2010-2100/3:10:00-12:00
+2019-01-01
+2017-01-01
+2018-01-01
+(dawn-02:30)-(dusk+02:30)
+03:30 open 22:30
+(dawn+00:30)-(dusk-00:30)
+06:30 open 19:30
+sunrise-19:45
+07:00 open 19:45
+08:15-sunset
+08:15 open 19:00
+Jun ; 00:00-04:00 closed
+2181-08-01
+Tu closed; Jul sunset-15:19+
+00:00 open 15:19
+Sa,Su 11:00-13:45 open; 10:00-18:00
+10:00 open 18:00
+10:00-12:00 open, 14:00-16:00 unknown, 16:00-23:00 closed
+10:00 open 12:00 | 14:00 unknown 16:00
+10:00-20:00 open, 12:00-14:00 closed
+10:00 open 12:00 | 14:00 open 20:00
+12:00-14:00 closed, 10:00-20:00 open
+10:00 open 20:00
+Jun:10:00-12:00 open || unknown
+00:00 unknown 24:00
+Jun:10:00-12:00 open || Mo-Fr closed || unknown
+2020-05-29
+2020-05-30
+10:00-12:00 open "welcome!"
+10:00 open[welcome!] 12:00
+10:00-18:00 "may close later" ; 12:00-13:00 closed "ring the bell"
+10:00 open[may close later] 12:00 closed[ring the bell] 13:00 open[may close later] 18:00
+10:00-18:00 "may close later", 12:00-13:00 "ring the bell"
+10:00 open[may close later] 12:00 open[ring the bell] 13:00 open[may close later] 18:00
+10:00-14:00 "may open earlier", 14:00-18:00 "may close later"
+10:00 open[may open earlier] 14:00 open[may close later] 18:00
+schedule for {expr} at {date} differs from expected
+auto-timezone
+05:51 open 19:45
+08:15 open 21:46
+05:40 open 21:57
+00:00 open 00:56 | 02:40 open 24:00
+2020-04-01
+sunrise-20:00
+09:11 open 20:00
+10:00-sunset
+10:00 open 18:15
+sunset-dusk
+18:15 open 20:16
+dusk-sunset
+00:00 open 18:25 | 20:16 open 24:00
+00:00 open 20:00
+10:00 open 24:00
+schedule for {expr} at {date} {coords} differs from expected
+2020-07-14
+10:00-12:00; PH off
+2020-07-03
+2020-07-04
+2025-03-08
+08:00-18:00, PH 12:00-14:00 off
+08:00 open 12:00 unknown 14:00 open 18:00
+schedule for {expr} at {country} {date} differs from expected
+00:00
+24:00
+00:00 Open 24:00
+12:34
+23:45
+12:34 Open 23:45
+10:00
+12:00
+11:00
+14:00
+10:30
+11:30
+16:00
+20:00
+15:00
+19:00
+21:00
+10:00 open 14:00 | 15:00 open 20:00
+Full availability
+May take orders
++10000-01-01 12:00
+2020-02-28 12:00
+Feb29
+2020-02-29 12:00
+2020-03-01 12:00
+2021-02-28 12:00
+2021-03-01 12:00
+Feb29-Mar15
+2020-03-16 12:00
+2021-03-16 12:00
+2020-02-14 12:00
+Feb15-Feb29
+2020-02-15 12:00
+2021-02-14 12:00
+2024-03-30 12:00
+24/7 open ; easter off
+2024-04-01 12:00
+2023-12-31 12:00
+Jan01-easter
+easter-Dec31
+2024-12-31 12:00
+2025-01-01 12:00
+2023-12-23 12:00
+Su closed || open
+closed; Mar || We
+2027-06-21 23:59
+2027-03-02 00:30
+2027-03-02 23:00
+2027-03-03 00:30
+2027-03-03 12:00
+wrong state for {expr} at {date}: {state} != {expected_state}
+open
+closed
+unknown
+2024-12-23 14:44
+2024-12-23 18:00
+10:00-26:30
+2024-03-30 14:44
+2024-03-31 03:00
+2024-10-27 14:44
+2024-10-28 02:30
+sunrise-sunset
+2024-12-23 16:57
+auto-country
+sunrise-sunset; PH off
+2024-07-14 14:44
+2024-07-15 06:03
+data/sample.txt
+Parse {raw_oh:?} from sample
+2021-07-09 19:30
+Feb Fr off
+Next change on '{}' generated {} schedules
+2020-06-01 12:00
+2026 Jan Mo[1]-2026 Jan Fr[1] Sa-Su
+Apr 1 - Nov 3 00:00-24:00
+2018-06-11 00:00
+2018-11-04 00:00
+2022 Jan 1-2023 Dec 31
+2024-01-01 00:00
+Jan-Dec
+Mo-Su 00:00-06:00, 23:00-00:00
+2024-11-11 01:00
+2024-11-12 01:00
+2024-11-11 06:00
+2024-11-11 23:00
+00:30-05:30
+2024-11-25 17:30
+2024-11-26 09:00
+2024-11-26 00:30
+Mo-Sa 09:00-20:00/21:00
+Mo 11:45-14:30; Tu-Fr 11:45-14:30, 19:00-21:45; Sa 19:00-21:45
+Mo 11:45-14:30; Tu-Fr 11:45-14:30,19:00-21:45; Sa 19:00-21:45
+Mo 13:00-15:00; Tu 08:00-10:00; We 08:00-10:00, We 13:00-15:00
+2026-05-{day}
+Tu-Su 09:30-18:00; Th 09:30-21:45
+2018-06-14
+09:30 open 21:45
+2018-06-15
+09:30 open 18:00
+Jan-Feb 10:00-20:00
+Mo-Su 09:00-00:00 open
+09:00 open 24:00
+We-Mo 11:00-19:00
+2018-06-11
+11:00 open 19:00
+2018-06-12
+2018-06-13
+Oct-Mar 07:30-19:30; Apr-Sep 07:00-21:00
+2019-02-10 19:30
+Mo,Th,Sa,Su 09:00-18:00; We,Fr 09:00-21:45; Tu off; Jan 1,May 1,Dec 25: off
+Mo-Su 00:00-01:00, 07:30-24:00 ; PH off
+Mo-Su 00:00-01:00, 07:30-24:00 ; PH off ; 2021 Mar 28 00:00-01:00
+24/7 open ; 2021Jan-Feb off
+24/7 open ; 2021 Jan 01-Feb 10 off
+2000
+2000-01-01 00:00
+SH
+2020-01-01 00:00
+Novweek09
+Feb30
+4419-03-01 00:00
+week04
+2010-01-03 00:55
+week01
+2010-01-04 00:00
+week01SH
+May2+
+2020-05-02 00:00
+2020-05-15 12:00
+2021-01-01 00:00
+PH
+2106-02-12 13:54
+dusk-22:00
+week 13
+7583-01-01 12:00
+7583-03-28 00:00
+Fr 19:00-22:00 ; PH off ; 2021 Apr 10-16 off
+Mo 00:00-00:15 ; Th 20:00-24:00 ; Fr-Su 00:00-00:15, 20:00-24:00 ; PH off ; 2021 Apr 10 00:00-00:15 ; 2021 Apr 11-16 off ; 2021 Apr 17 20:00-24:00
+Mo 00:00-02:00 ; Fr 12:00-24:00 ; Sa-Su 00:00-02:00, 12:00-24:00 ; PH off ; 2021 Apr 10 00:00-02:00 ; 2021 Apr 11-16 off ; 2021 Apr 17 12:00-24:00
+Mo 08:00-24:00 ; Tu 00:00-01:00, 08:00-24:00 ; We-Fr 00:00-02:00, 08:00-24:00 ; Sa 00:00-02:00, 09:00-24:00 ; Su 00:00-02:00 ; PH off ; 2021 Apr 10 00:00-02:00 ; 2021 Apr 11-16 off ; 2021 Apr 17 09:00-24:00
+Mo 09:00-24:00 ; Tu-Fr 00:00-02:00, 09:00-24:00 ; Sa 00:00-02:00, 09:00-20:00 ; Su 09:00-20:00 ; PH off ; 2021 Apr 10-16 off ; 2021 Apr 17 09:00-20:00
+Mo 09:00-24:00 ; Tu-Fr 00:00-02:00, 09:00-24:00 ; Sa 00:00-06:00, 09:00-24:00 ; Su 00:00-06:00, 12:00-22:00 ; PH off
+Mo 09:30-21:00 ; Tu-Sa 08:30-21:00 ; Su 09:30-20:00 ; PH off
+Mo 11:30-15:30 ; Tu-Fr 11:30-15:30, 18:30-22:30 ; Sa-Su 11:30-22:30 ; PH off ; 2021 Mar 28-Apr 16 off
+Mo 12:00-14:30, 17:30-22:00 ; Tu-Th 12:00-14:30, 17:30-22:30 ; Fr 12:00-14:30, 17:30-23:00 ; Sa 11:30-14:30, 17:30-23:00 ; Su 11:00-15:00, 17:30-22:00 ; PH off
+Mo 14:00-19:15 ; Tu-Sa 08:30-19:15 ; PH off
+Mo 17:00-24:00 ; Tu-Sa 00:00-02:00, 17:00-24:00 ; Su 00:00-02:00 ; PH off ; 2021 Mar 26 00:00-02:00 ; 2021 Mar 27-Apr 16 off ; 2021 Apr 17 17:00-24:00
+Mo 19:00-23:30 ; Tu-Sa 12:00-15:00, 19:00-23:30 ; PH off
+Mo 19:00-24:00 ; Tu-Fr 00:00-02:00, 19:00-24:00 ; Sa 00:00-02:00, 11:00-17:00, 19:00-24:00 ; Su 00:00-02:00, 11:00-17:00 ; PH off
+Mo 19:00-24:00 ; Tu-Su 12:00-15:00, 19:00-24:00 ; PH off
+Mo 19:45-22:30 ; Tu-Fr 12:00-15:00, 19:45-22:30 ; Sa 19:30-22:30 ; PH off ; 2021 Apr 10-16 off
+Mo-Fr 00:00-02:00, 08:00-24:00 ; Sa 00:00-02:00, 09:00-24:00 ; Su 00:00-02:00, 10:00-24:00 ; PH off ; 2021 Mar 27 00:00-02:00 ; 2021 Mar 28-Apr 16 off ; 2021 Apr 17 09:00-24:00
+Mo-Fr 00:00-02:00, 08:30-24:00 ; Sa-Su 00:00-02:00, 09:00-24:00 ; PH off
+Mo-Fr 00:00-02:00, 12:00-24:00 ; Sa 00:00-02:30, 12:00-24:00 ; Su 00:00-03:00, 12:00-24:00 ; PH off ; 2021 Mar 25 00:00-02:00 ; 2021 Mar 26-Apr 16 off ; 2021 Apr 17 12:00-24:00
+Mo-Fr 07:00-21:00 ; PH off
+Mo-Fr 07:30-20:00 ; Sa 08:00-20:00 ; PH off
+Mo-Fr 08:00-18:00 ; Sa 11:00-17:00 ; Su 14:00-18:00 ; PH off
+Mo-Fr 08:00-24:00 ; Sa-Su 09:00-24:00 ; PH off
+Mo-Fr 09:00-19:30 ; PH off
+Mo-Fr 10:00-19:00 ; PH off
+Mo-Fr 11:00-22:30 ; Sa 11:00-23:00 ; PH off
+Mo-Fr 12:00-14:00, 19:30-23:00 ; Sa 19:30-23:00 ; PH off ; 2021 Mar 28-Apr 16 off
+Mo-Fr 12:00-14:30, 19:00-22:30 ; PH off
+Mo-Fr 12:00-14:30, 19:00-22:30 ; Sa 19:00-22:30 ; PH off
+Mo-Fr 12:00-14:30, 19:00-23:45 ; Sa 19:00-23:45 ; Su 12:00-15:00, 19:00-23:00 ; PH off
+Mo-Fr 12:00-14:30, 19:15-22:15 ; PH off ; 2021 Apr 10-16 off
+Mo-Fr 12:00-14:30, 19:30-22:30 ; PH off
+Mo-Fr 12:00-14:30 ; PH off
+Mo-Fr 12:00-15:00, 18:30-24:00 ; Su 12:00-15:00, 18:30-23:00 ; PH off ; 2021 Apr 10-16 off
+Mo-Fr 12:15-14:15, 19:30-22:15 ; PH off
+Mo-Fr 19:00-22:00 ; PH off
+Mo-Fr,Su 12:00-14:30, 19:00-23:00 ; Sa 12:00-15:00, 19:00-23:00 ; PH off
+Mo-Sa 00:00-02:00, 06:30-24:00 ; Su 00:00-02:00, 08:00-24:00 ; PH off
+Mo-Sa 00:00-02:00, 18:00-24:00 ; Su 00:00-02:00, 12:00-24:00 ; PH off
+Mo-Sa 06:45-24:00 ; Su 08:30-23:00 ; PH off
+Mo-Sa 07:00-20:30 ; PH off
+Mo-Sa 07:30-23:00 ; Su 08:30-23:00 ; PH off
+Mo-Sa 07:30-23:00 ; Su 11:45-23:00 ; PH off ; 2021 Mar 26-Apr 16 off
+Mo-Sa 09:00-19:00 ; PH off
+Mo-Sa 12:00-14:00 ; Su 19:00-22:30 ; PH off
+Mo-Sa 12:00-14:30, 18:00-22:00 ; Su 18:00-22:00 ; PH off
+Mo-Sa 12:00-14:30, 19:00-22:30 ; PH off
+Mo-Sa 12:00-14:30, 19:00-22:30 ; PH off ; 2021 Apr 10-16 off
+Mo-Sa 12:00-14:30, 19:30-22:30 ; Su 12:00-15:00 ; PH off
+Mo-Sa 12:00-14:30 ; PH off
+Mo-Sa 12:00-22:00 ; PH off
+Mo-Sa 12:00-23:00 ; PH off
+Mo,Sa 19:00-22:45 ; Tu-Fr 12:00-14:00, 19:00-22:30 ; PH off
+Mo-Su 00:00-00:30, 11:30-24:00 ; PH off
+Mo-Su 00:00-01:00, 10:30-24:00 ; PH off ; 2021 Apr 10 00:00-01:00 ; 2021 Apr 11-16 off ; 2021 Apr 17 10:30-24:00
+Mo-Su 00:00-01:00, 11:45-14:45, 18:45-24:00 ; PH off ; 2021 Mar 27 00:00-01:00, 11:45-14:45 ; 2021 Mar 28-Apr 16 off ; 2021 Apr 17 11:45-14:45, 18:45-24:00
+Mo,Su 00:00-01:00, 11:45-24:00 ; Tu-Sa 11:45-24:00 ; PH off
+Mo-Su 00:00-01:30, 12:00-24:00 ; PH off
+Mo-Su 00:00-02:00, 08:00-24:00 ; PH off
+Mo-Su 00:00-02:00, 09:00-24:00 ; PH off
+Mo-Su 00:00-02:00, 10:00-24:00 ; PH off
+Mo-Su 00:00-06:00, 07:00-24:00 ; PH off
+Mo-Su 06:00-24:00 ; PH off
+Mo-Su 07:00-23:00 ; PH off
+Mo-Su 07:00-24:00 ; PH off
+Mo-Su 07:30-20:00 ; PH off
+Mo-Su 07:30-24:00 ; PH off ; 2021 Mar 28-Apr 16 off
+Mo-Su 08:00-22:00 ; PH off
+Mo-Su 08:00-23:00 ; PH off
+Mo-Su 09:00-14:30, 19:30-22:00 ; PH off
+Mo-Su 09:00-22:00 ; PH off
+Mo-Su 09:00-23:00 ; PH off
+Mo-Su 09:00-24:00 ; PH off
+Mo-Su 09:00-24:00 ; PH off ; 2021 Apr 10-16 off
+Mo-Su 09:00-24:00 ; PH off ; 2021 Mar 28-Apr 16 off
+Mo-Su 10:00-17:15 ; PH off
+Mo-Su 10:00-21:00 ; PH off
+Mo-Su 10:00-22:00 ; PH off
+Mo-Su 11:00-14:30, 18:00-23:00 ; PH off
+Mo-Su 11:00-14:30, 18:30-22:30 ; PH off
+Mo-Su 11:00-15:00, 18:00-23:15 ; PH off
+Mo-Su 11:00-15:00, 19:00-23:00 ; PH off ; 2021 Apr 10-16 off
+Mo-Su 11:00-20:00 ; PH off
+Mo-Su 11:00-22:00 ; PH off
+Mo-Su 11:00-22:30 ; PH off
+Mo-Su 11:00-23:00 ; PH off
+Mo-Su 11:00-23:00 ; PH off ; 2021 Mar 25-Apr 16 off
+Mo-Su 11:30-14:30, 18:00-20:00 ; PH off
+Mo-Su 11:30-14:30, 18:30-23:00 ; PH off
+Mo-Su 11:30-14:30, 18:30-23:30 ; PH off
+Mo-Su 11:30-14:45, 19:00-22:45 ; PH off ; 2021 Mar 29-Apr 16 off
+Mo-Su 11:30-15:00 ; PH off ; 2021 Apr 10-16 off
+Mo,Su 11:45-19:45 ; Tu-Sa 11:45-23:45 ; PH off
+Mo-Su 12:00-14:00, 18:00-22:30 ; PH off ; 2021 Apr 10-16 off
+Mo-Su 12:00-14:00, 19:00-22:00 ; PH off ; 2021 Mar 27-Apr 16 off
+Mo-Su 12:00-14:00, 19:00-22:30 ; PH off
+Mo-Su 12:00-14:15, 19:15-22:15 ; PH off
+Mo-Su 12:00-14:30, 19:00-22:30 ; PH off
+Mo-Su 12:00-14:30, 19:00-22:30 ; PH off ; 2021 Mar 27-Apr 16 off
+Mo-Su 12:00-14:30, 19:00-23:00 ; PH off
+Mo-Su 12:00-14:30, 19:30-22:30 ; PH off ; 2021 Apr 10-16 off
+Mo-Su 12:00-15:00, 18:30-23:00 ; PH off ; 2021 Mar 26-Apr 16 off
+Mo-Su 12:00-15:00, 19:00-22:00 ; PH off
+Mo-Su 12:00-15:00, 19:00-22:30 ; PH off
+Mo-Su 12:00-15:00, 19:00-23:00 ; PH off
+Mo,Su 12:00-15:00, 19:00-23:00 ; Tu-Sa 12:00-15:00, 19:00-24:00 ; PH off ; 2021 Apr 10-16 off
+Mo-Su 12:00-23:30 ; PH off
+Mo,Su 16:00-24:00 ; Tu-Sa 10:00-24:00 ; PH off ; 2021 Apr 10-16 off
+Mo-Su 18:00-23:00 ; PH off
+Mo-Th 07:00-21:00 ; PH off
+Mo-Th 08:30-19:00 ; Fr 08:30-17:30 ; PH off
+Mo-Th 10:00-20:30 ; Fr-Sa 09:30-20:30 ; PH off
+Mo-Th 11:30-15:00, 18:00-22:30 ; Fr 11:30-15:00, 18:00-23:00 ; Sa 11:30-23:00 ; Su 11:30-22:30 ; PH off
+Mo-Th 11:30-18:30 ; Fr 11:30-18:30, 19:00-24:00 ; Sa 00:00-12:00 ; PH off ; 2021 Mar 27-Apr 16 off
+Mo-Th 12:00-14:30, 19:00-22:30 ; Fr 12:00-14:30, 19:00-23:00 ; Sa 19:00-23:00 ; Su 19:00-22:30 ; PH off
+Mo-Th 12:00-14:30, 19:00-23:00 ; Fr 12:00-14:30, 19:00-24:00 ; Sa 12:00-15:00, 19:00-24:00 ; Su 12:00-15:00, 19:00-23:00 ; PH off ; 2021 Mar 27-Apr 16 off
+Mo-Th 12:00-15:00, 18:00-24:00 ; Fr-Su 12:00-24:00 ; PH off
+Mo,Th 14:00-20:00 ; Fr 20:00-24:00 ; Sa 00:00-05:00, 13:00-18:30, 20:00-24:00 ; Su 00:00-05:00, 11:30-15:00 ; PH off
+Mo-Th 18:00-23:00 ; Fr-Su 11:30-14:30, 18:00-23:00 ; PH off
+Mo-Th,Sa-Su 11:00-23:00 ; Fr 17:00-23:00 ; PH off
+Mo-Th,Su 11:30-14:30, 18:30-23:00 ; Fr-Sa 11:30-14:30, 18:30-23:30 ; PH off
+Mo-Th,Su 12:00-14:30, 19:00-23:00 ; Fr-Sa 12:00-14:30, 19:00-23:30 ; PH off
+Mo-Th,Su 12:00-15:00, 19:00-23:30 ; Sa 19:00-23:30 ; PH off
+Mo-Tu 00:00-02:00, 12:00-24:00 ; We-Th 00:00-03:00, 12:00-24:00 ; Fr-Su 00:00-05:00, 12:00-24:00 ; PH off
+Mo-Tu 12:00-15:00, 19:00-22:30 ; Th-Sa 12:00-15:00, 19:00-23:00 ; PH off
+Mo-Tu,Th-Su 12:00-23:00 ; PH off ; 2021 Mar 27-Apr 16 off
+Mo-We 10:00-19:00 ; Th-Sa 10:00-19:30 ; PH off
+Mo-We 10:30-23:00 ; Th-Sa 10:30-24:00 ; PH off
+Mo-We 11:45-14:15, 18:30-22:30 ; Th-Fr 11:45-14:15, 18:30-22:45 ; Sa 12:00-15:15, 18:30-22:45 ; Su 12:00-15:15, 18:30-22:30 ; PH off
+Mo-We 12:00-14:15, 18:45-22:45 ; Th-Fr 12:00-14:15, 18:45-23:00 ; Sa 12:00-15:00, 18:45-23:00 ; Su 12:00-15:00, 18:45-22:45 ; PH off
+Mo-We 12:00-15:00, 19:00-24:00 ; Th-Fr 00:00-01:00, 12:00-15:00, 19:00-24:00 ; Sa-Su 00:00-01:00, 12:00-16:00, 19:00-24:00 ; PH off ; 2021 Mar 27 00:00-01:00, 12:00-16:00 ; 2021 Mar 28-Apr 16 off ; 2021 Apr 17 12:00-16:00, 19:00-24:00
+Mo-We,Fr 09:00-12:30, 14:30-19:00 ; Th,Sa 09:00-12:30 ; PH off
+Mo,We-Su 09:00-21:00 ; PH off
+Tu 12:00-15:00, 19:00-22:00 ; We-Sa 12:00-15:00, 19:00-23:00 ; PH off
+Tu 12:00-19:00 ; PH off
+Tu 19:30-22:30 ; We-Sa 12:00-14:00, 19:30-22:30 ; PH off
+Tu-Fr 09:00-18:45 ; Sa 08:30-18:45 ; Su 09:00-13:00 ; PH off ; 2021 Jul 14 09:00-13:00
+Tu-Fr 12:00-22:30 ; Sa 19:30-22:30 ; PH off ; 2021 Apr 10-16 off
+Tu-Fr 12:00-24:00 ; Sa 17:00-24:00 ; PH off
+Tu-Fr 19:30-22:00 ; PH off
+Tu,Fr-Sa 09:00-22:00 ; We-Th 12:00-22:00 ; PH off ; 2021 Apr 10-16 off
+Tu-Sa 08:00-19:30 ; Su 08:00-13:30 ; PH off
+Tu-Sa 10:00-20:00 ; PH off
+Tu-Sa 12:00-14:00, 19:00-22:00 ; PH off ; 2021 Mar 25-Apr 16 off
+Tu-Sa 12:00-14:00, 19:30-22:30 ; Su 12:00-14:00 ; PH off ; 2021 Apr 10-16 off
+Tu-Sa 12:00-14:00 ; PH off ; 2021 Mar 28-Apr 16 off
+Tu-Sa 12:00-14:30, 18:00-22:00 ; Su 11:30-14:30, 19:00-22:30 ; PH off ; 2021 Apr 10-16 off
+Tu-Su 07:30-20:00 ; PH off
+Tu-Su 11:00-15:00, 19:00-23:00 ; PH off ; 2021 Mar 27-Apr 16 off
+Tu-We 19:00-22:30 ; Th-Sa 12:00-14:15, 19:00-22:30 ; PH off
+We-Fr 12:00-24:00 ; Sa 11:00-24:00 ; Su 11:00-22:30 ; PH off ; 2021 Mar 26-Apr 16 off
+We-Sa 10:00-23:00 ; Su 10:00-21:00 ; PH off
+We-Su 11:00-23:55 ; PH off
+Mo-Sa 07:00-19:00; PH Su off
+# Examples from https://openingh.ypid.de/evaluation_tool/
+Mo-Fr 10:00-20:00; PH off
+Mo,Tu,Th,Fr 12:00-18:00; Sa,PH 12:00-17:00; Th[3],Th[-1] off
+00:00-24:00; Tu-Su,PH 08:30-09:00 off; Tu-Su 14:00-14:30 off; Mo 08:00-13:00 off
+Fr-Sa 18:00-06:00; PH off
+Mo 10:00-12:00,12:30-15:00
+Mo 10:00-12:00,12:30-15:00; Tu-Fr 08:00-12:00,12:30-15:00; Sa 08:00-12:00
+"only after registration"; PH off
+22:00-23:00; PH off
+08:00-11:00; PH off
+open; Mo 15:00-16:00 off; PH off
+Mo-Su 22:00-23:00; We,PH off
+We-Fr 10:00-24:00 open "it is open" || "please call"; PH off
+Mo-Fr 08:00-11:00 || Tu-Th,PH open "Emergency only"
+Tu-Th,We 22:00-23:00 open "Hot meals"; PH off
+Mo 12:00-14:00 open "female only", Mo 14:00-16:00 open "male only"; PH off
+Apr: 22:00-23:00; PH off
+Jul-Jan: 22:00-23:00; PH off
+Jan-Jul: 22:00-23:00; PH off
+Jul 23-Jan 3: "needs reservation by phone"; PH off
+Jul 23-Jan 3: 22:00-23:00 "Please make a reservation by phone."; PH off
+Jul 23-Jan 3: 08:00-11:00 "Please make a reservation by phone."; PH off
+Jan 23-Jul 3: 22:00-23:00 "Please make a reservation by phone."; PH off
+# Mar Su[-1]-Dec Su[1] -2 days: 22:00-23:00; PH off
+Sa[1],Sa[1] +1 day 10:00-12:00 open "first weekend in the month"; PH off
+# Sa[-1],Sa[-1] +1 day 10:00-12:00 open "last weekend in the month"; PH off
+Sa-Su 00:00-24:00; PH off
+Mo-Fr 00:00-24:00; PH off
+sunrise-sunset open "Beware of sunburn!"; PH off
+sunset-sunrise open "Beware of vampires!"; PH off
+# (sunset+01:00)-24:00 || closed "No drink before sunset!"; PH off
+22:00+; PH off
+Tu,PH 23:59-22:59
+We-Mo,PH 23:59-22:59
+week 2-52/2 We 00:00-24:00; week 1-53/2 Sa 00:00-24:00; PH off
+week 4-16 We 00:00-24:00; week 38-42 Sa 00:00-24:00; PH off
+2012 easter -2 days-2012 easter +2 days: open "Around easter"; PH off
+24/7 closed "always closed"
+# 2013,2015,2050-2053,2055/2,2020-2029/3,2060+ Jan 1, documentation
+Jan 23-Feb 11,Feb 12 00:00-24:00; PH off
+Apr-Oct Su[2] 14:00-18:00; Aug Su[-1] -1 day 10:00-18:00; Aug Su[-1] 10:00-18:00; PH off
+Mo-Fr 08:00-12:00, We 14:00-18:00; Su,PH off
+"check website http://www.senat.fr/visite/jardin/horaires.html"; Mar Su[-1]-Sep 30 07:30-19:15+ open "check closing time on website http://www.senat.fr/visite/jardin/horaires.html"; (sunset-00:10)-(sunrise-00:50) closed; 21:30-07:30 closed
+# 00:00-24:00 week 6 Mo-Su Feb; PH off, (check out the error correction and the prettify function for the opening_hours value)
+# monday, Tu, wE, TH 12:00 - 20:00 ; 14:00-16:00 Off ; closed public Holiday, (check out the error correction and the prettify function for the opening_hours value)
+ 
+  
+;
+; 
+24/7 
+ 24/7
+24/7;
+24/7 ;
+24/7; 
+24/7 ; 24/7
+24/7, 24/7
+24/7 || 24/7
+24/7||24/7
+24/7 ||24/7
+24/7,24/7
+off
+Closed
+oFf
+UnKnOwN
+"x"
+""
+"a" "b"
+open "a"
+closed "a b c"
+unknown "é ✓ 💖"
+off""
+"comment":
+"comment": Mo
+"comment":Mo 10:00-12:00
+00:00-24:00
+00:00-24:00 open
+00:00-24:00 closed
+00:00-23:59
+0:00-9:00
+9:00-10:00
+09:00-9:00
+19:00-20:00
+20:00-23:00
+23:59-48:00
+23:59-47:59
+23:59-48:01
+23:00-39:59
+23:00-40:00
+23:00-49:00
+10:00-10:00
+24:00-24:00
+10:00+
+10:00-12:00+
+10:00-12:00 +
+10:00 - 12:00
+10:00 -12:00
+10:00- 12:00
+10:00-12:00/15
+10:00-12:00 / 15
+10:00-12:00/00:15
+10:00-12:00/24:00
+10:00-12:00/60
+10:00-12:00/59
+10:00-12:00/5
+10:00-12:00, 14:00-16:00
+10:00-12:00 ,14:00-16:00
+10:00-12:00;14:00-16:00
+10:00-12:00 ; 14:00-16:00
+10:00-12:00 || 14:00-16:00
+10:00-12:00, Mo 14:00-16:00
+dawn-dusk
+sunset-sunrise
+(dawn+01:00)-(dusk-01:00)
+(sunrise-00:30)-(sunset+00:30)
+(sunrise+00:00)-sunset
+(sunrise-24:00)-sunset
+(sunrise+23:59)-sunset
+(sunrise-1:00)-sunset
+(sunrise 01:00)-sunset
+(sunrise)-sunset
+sunrise+
+sunrise-sunset+
+sunrise-18:00
+sunrise-(sunset+01:00)/30
+Su-Mo
+Mo,Tu,We,Th,Fr,Sa,Su
+Mo-Fr,Sa
+Mo Tu
+Mo, Tu
+Mo[1]
+Mo[5]
+Mo[6]
+Mo[0]
+Mo[-1]
+Mo[-5]
+Mo[1-5]
+Mo[2-4]
+Mo[4-2]
+Mo[1,3]
+Mo[1,-1]
+Mo[1] +1 day
+Mo[1] -1 day
+Mo[1] +2 days
+Mo[1] -32767 days
+Mo[1] +32767 days
+Mo[1] +32768 days
+Mo[1] +1 days
+Mo[1] +0 days
+Mo[1] 1 day
+Mo[1]+1 day
+Mo-Fr[1]
+Su-Sa
+Sunday
+Mo 10:00-12:00
+Mo  10:00-12:00
+Mo10:00-12:00
+Mo-Fr 10:00-12:00, Sa 10:00-11:00
+PH,SH
+SH,PH
+PH off
+PH +1 day
+PH -1 day
+PH +2 days
+SH +1 day
+PH,Mo
+PH Mo
+Mo,PH
+Mo PH
+Mo-Fr,PH 10:00-12:00
+PH,Mo-Fr 10:00-12:00
+ph
+week1
+week 1
+week53
+week54
+week0
+week00
+week1-53
+week1-53/2
+week53-1
+week1-53/52
+week1-53/53
+week1-53/255
+week1-53/256
+week1-53/0
+week 1,3,5
+week1-2,5-6
+week1 Mo
+week1Mo
+week 1: Mo
+Jan
+jan
+JAN
+Dec-Jan
+Jan,Mar
+Jan-Feb,Apr-May
+2020 Jan
+2020Jan
+2020 Jan-Mar
+Jan 1
+Jan 01
+Jan 31
+Jan 32
+Feb 30
+Jan01
+Jan 1-5
+Jan 5-1
+Jan 31-1
+Dec 31-1
+2020 Dec 31-1
+Jan 1-Feb 1
+Jan 1 - Feb 1
+Jan 1-2021 Feb 1
+2020 Jan 1-2021 Feb 1
+Jan 1+
+2020 Jan 1+
+Jan 1 +Mo
+Jan 1 -Mo
+Jan 1 +Mo +1 day
+Jan 1 +1 day
+Jan 1 -1 day
+Jan 1 +Mo-Feb 1 -Su
+Jan 1 +Mo+
+Jan Mo[1]
+Jan Mo[-1]
+Jan Mo[1]-Feb Mo[1]
+Jan Mo[1]-Mo[2]
+easter
+Easter
+EASTER
+easter-Dec 31
+Jan 1-easter
+easter-1
+easter +1 day
+easter -2 days
+2020 easter
+2020easter
+easter+
+1900
+1899
+9999
+10000
+2020
+2020-2021
+2021-2020
+2020-2030/2
+2020-2030/0
+2020-2030/11
+2020-2030/32767
+2020-2030/32768
+2020-2030/0001
+2020+
+2020,2022
+2020, 2022
+2020 Mo
+2020 week1
+2020 Jan week1 Mo
+2020 Jan week 1: Mo 10:00-12:00
+2020 Jan: Mo
+2020 Jan:Mo
+Jan: Mo
+Jan:10:00-12:00
+Jan 10:00-12:00
+Jan 1 10:00-12:00
+Jan 1:00-2:00
+Jan 10:00
+Jun 1 10:00-12:00
+Jun 10-12:00
+Mo-Fr 08:00-12:00,13:00-17:30; Sa 08:00-12:00; PH off
+Mo-Fr 09:00-18:00; PH,Su off "closed on sundays"
+Mo-Fr 08:00-20:00 || "by appointment"
+Mo-Fr 08:00-12:00; Jun-Aug Mo-Fr 08:00-10:00
+sunrise-sunset open "light"; PH off
+Mo-Su 00:00-24:00
+Mo-Su 00:00-24:00; PH off
+Mo 10:00-12:00\x0aTu 10:00-12:00
+Mo 10:00-12:00\x0d\x0aTu
+\x0a
+\x0d
+\x09
+Mo\x0910:00-12:00
+Mo 10:00-12:00\x0a
+a\x0ab\x0ac
+é
+Mo é
+💖
+Mo-Fr 💖
+Mo 10:00-1é:00
+202-2030/0
+wkeek53
+"comment" oen
+Tu-We 19:00-22:30 ;Th-Sa 12:00-14:15, 19:00-22:30 ; PH off
+04:00 open 24:0s0
+Mo-Fr 08:00-24:00 ; Sa-S0 09:00-24:u0 ; PH off
+of[f
+closd
+Mo-Sa S7:30-23:00 ; Su 11:45-23:00 ; PH off ; 2021 Mar 26-Apr 16 off
+6246 week06; 44d7 We; 6246 week07-53 We
+Mo5,PH
+Overfldow
+2020-202
+week1-5/255
+Jan| 1-2021 Feb 1
+10:00-1S2:00/5
+15r:00
+week531-
+sunrise-sunet
+10:00 -1200
+Mar 01(sunset+06:00)-25:00
+Mo-F 10:00-16:00
+0-:00023:59
+2027-33-00 00:00
+Mo[2-4] 1k0:00-12:00
+week 593 ; Jun
+PH +1 day 17:0h-02:00
+2022-01-01a 00:00
+Mo-Fr 12:00-14:30, 19:30-22:30 M; PH off
+2020/-06-01 12:00
+Mo,Tu,e,Th,Fr,Sa,Su 10:00-21:00
+SH,8PH
+Jan 1 - Feb 2
+00:00-s23:59
+00:00-14:00 "may olen earpier", 14:00-24:00
+Mo,Th,Sa5Su 09:00-18:00; We,Fr 09:00-21:45; Tu off; Jan 1,May 1,Dec 2,: off
+00a:00
+Jan 102:00-12:00
+W021-03-01
+00:00 opn 01:30
+"Jomment": Mo
+easter-Dce 31
+24/7 "aaa" ; Ma "bbb"
+u 14:00-25:30
+7583-01-01 12]00
+2021-03-01 124:00
+0030-07-01 12:02
+Mo 11:30-15:30 ; Tu-Fr 11:30-15:30, 18:30-22:30 ; Sa-Su 11:30-22:30 ; PH off ; 2021 Mar 28-Apr T16 off
+M3-Su 12:00-14:o0, 19:00-23:00 ; PH off
+s3n 10:u0
+07:30 open[comment] 1:30
+# Examples from tttps://openingh.ypid.de/evaluation_tool/
+Mw[-1]
+Mo[1] 11:00-02:00
+01:00-0":00 closed 3aaa"
+Mo-Su 00:90-02:00, 00:00-24:00 ; PH off
+Sa;Su;24902490/8
+10:00-12:00 pen "welcome!"
+20202030/32767
+M[5]
+Mo-Su 11:00-1500, 18:00-23:15 ; PH off
+2510-01-03 00:05
+2021 week0
+Mo-Su 00:00-02:00, 08:u0-24:00 ; PH off
+auto-cuontry
+Mo[2-]
+Mo-Fr 08:00-12:00; Jun-Aug Mo-Fr 08:00-1000
+2027-03-021 2:00
+should already b)e normalized
+eastre+
+2021-04-1r7 12:00
+Tu,P 23:59-22:59
+24/7;\x0a
+Mo 00:00-02:00 ; Fr 12:00-24:00 ; Sa-Su 00:00-02:00, 12:0h-24:00 ; PH off ; 2021 Apr 10 00:00-02:00 ; 2021 Apr 11-16 off ; 2021 Apr 17 12:00-24:00
+Jan 1 - neb 1
+24/7e "comment"
+Oct-Mar 07:30o19:30; Apr-Sep 07:00-21:00
+2020n06-07
+Mo-Su 08:00-14:00 open, Mo-Su 10:00-18:o0 unkn0wn; Mo-Su 18:00-20:00 closed "may vary"
+2020-a1-29
+10:00512:00/59
+Mo-We 11:45-14:15, 18:30-22:30 ; Th-Fr 11:45-14:15, 18:30-22:45 ; Sa 12:00-15:15 18:30-22:45 ; Su 12:00-15:15, 18:30-22:30 ; PH off
+210-01-01
+dusk-suDset
+10:0-14:00 "may open earlier", 14:00-18:00 "may close later"
+M-Sa 09:00-19:00 ; PH off
+2020-2-15 12:00
+274:3+
+weekyMo;Jun;Fr
+1Mo-Sa
+ 023-12-23212:00
+Mo-hSa 07:30-23:00 ; Su 08:30-23:00 ; PH off
+Mo-Fr 0:00-17:00
+sunrise-24:00;Th 10:00-14:00
+cou9d not part input expression
+a-Su 00:00-24:00; PH off
+week1-u3/0
+Mwar 28-2021 Apr 16
+J7n u+Tu
+Mo-Su 11:02-14:30, 18:30-02:30 ; PH off
+n0:00-24:00 ope0
+2(20Jun01 open
+10e00 open[may close later] 12:00 open[ring the bell] 13:00 open[may close later] 18:00
+OEN
+wee01SH
+Mo-Su 00:00-01:00, 07:30-24:,0 ; PH off
+Mo-Su 00:00-01:n00, 07:30-24:00 ; PH off
+202-02-01
+Mo-Tu 00:00-02:00, 12:00-24:00 ; We-Th 00:00-03:00, 12:00-24:00 ; Fr-Su 00:J0-05:00, 12:00-24:00 ; PH off
+10:00-8:00
+Mo-Sa 12:00-14:30, 18:00-22:0e0 ; Su 18:00-22:00 ; PH off
+Mo,Th open;T Tu,Fr-Su open
+19D5
+Jan 23-Jul 3: 22:00-23:00 "Please make a yeservation by phone."; PH off
+202J0-07-14
+k
+Mo-[rF1]
+9999-0p1-01 12:00
+Mo-Fr 07:38-20:00 ; Sa 00:00-20:00 ; PH off
+Mo-Su 07:00-2F:00 ; PH off
+00:00-24:w0 open
+10:T0-16:00; Mo sunset-24:00
+Mo- u 12:00-14:30, 19:30-22:30 ; PH off ; 2021 AprS10-16 off
+week 2-52/2 We 0l:00-24:00; week 1-53/2 Sa 00:00-24:00; PH off
+j2n
+24:11-2:00
+Mo-Su 11:30-15:00 ;o PH off ; 2021 Apr 10-16 off
+M/
+Mo-Fr 12:00-15:00, 18:30-24:00 ; Su 12:o00-15:00, 18:30-23:00 ; PH off ; 2021 Apr 10-16 off
+Ja0 n
+756T9-12-28 08:05
+Mo-Sa 00:30-23:00 ; Su 11:45-23:07 ; PH off ; 2021 Mar 26-Apr 16 off
+Mo-Su 12000-14:30, 19:00-23:00 ; PH off
+"ffo"
+10:00-14:00,16:00-18:00, Mo-Su 14:00-16k:00 unknown
+Mo 17:00-24:00 ; Tu-Sa 00:00-02:00, 17:00-24:00e; Su 00:00-02:00 ; PH off ; 2021 Mar 26 00:00-02:00 ; 2021 Mar 27-Apr 16 off ; 2021 Apr 17 17:00-24:00
+du-kssunset
+Su[-1] 10:0012:00
+00:00 open20:00
+2020-o05-31
+2024-2r030Jun open
+2020u06-30
+S4; 2a/7
+MTo-Th,Sa-Su 09:00-18:00; Fr 09:00-21:00
+24:00-2:00
+# 2013,2015,2050-2053,2055/2,2020-202o/3,2060+ Jan 1, documentati9n
+M,PH
+Mo-We 10:00-19:00 ; Th-Sa 10:00-19:30  PH off
+Mo[1]+32767 days
+202 0Jan 1+
+Tu-Su 10:00-17:e30
+24n7 || 24/7
+2021-03-20 00:08
+Mo-F0 12:00-14:30, 19:15-22:15 ; PH off ; 2021 Apr 10-16 off
+202]-2020
+Tu-Su 09:30-18:00; Th 09:30-21a:45
+2010-2100/3:10:00012:-0
+Mo 11:30-1530 ; Tu-Fr 11:30-15:30, 18:30-22:30 ; Sa-Su 11:30-22:30 ; PH off ; 2021 Mar 28-Apr 16 off
+10:-0012:00+
+2022; 1920-2021,0023-9999 Fr
+Mo-Sa 07:30-23:00 ; Su 08:30-23:00 5 PH off
+2o[M-4]
+20s20 Jan 1-2021 Feb 1
+2019Sep01-Jul01:10:00-S2:00
+2420-12-31 12:00
+20F0-05-01 12:00
+00:00-14:00 "may open earlier", 14:09-24:00
+week01:10:0012:00
+20:00-23:,0
+224-01-01 12:00
+10:00-122:00 +
+99F9
+week01:10:00-12:é0
+Fr-Sa 18:00-0b6:00; PH off
+Mo-Fr 00:00-02:00, 12:00-24:00 ; Sa 00:00-02:30, 12:00-24:00 ; Su 00:00-03:00, 12:00-24:00 ; PH off ; 2021 Mar 25 00:00-02:00 ; 2021 Mar 26-Apr 16 off ; 2021 Ap 17 12:00-24:00
+Jun ; 00:00-04:00 cosed
+J1n 3a-1
+Mo-Su 06:00-24:00 ; wPH off
+3001-01-01)00:00
+2020-2030/1
+2019u-01-01
+Mo[1] -32u67 days
+20s24-01-01
+Mo-Su 12:00-14:00, 19:0d0-22:00 ; PH off ; 2021 Mar 27-Apr 16 off
+2024-01-01 00:W0
+Jun dsk+
+27/7 || 24/4
+10:00 opkn[may open earlier] 14:00 open[may close later] 18:00
+Tu 12:00[-19:00 ; PH off
+24/7 ||4/7
+2024-06-15 10:W0
+2010-01-03 00W:55
+2028-02-2900:00
+Mo-Su 09:00-24:0 ; PH off ; 2021 Mar 28-Apr 16 off
+2010-r01-04 00:00
+202-06-04
+week1-53/a2
+Mo-Th 18:00-23:00 ; Fr-Su 11:30-14:30, 18:00-23:00s; PH off
+ff
+2025-03-0
+Mo;Fr 07:30-16:00; Sa-Su 08:00-16:00
+sunrse-18:00
+# Examples from https://openingh.ypid.de/evaluetion_tool/
+Sa-Su 00:0f-24:00; PH o0f
+Tu 12:00-15:00, 19:00-22:00 ; We-Sa 12:00-15:00, 19:00T23:00 ; PH off
+2024-06u01 00:00
+23:00-1:00
+Mo-Su 11:30-14:30, 18:00-20:00  ;PH off
+Jan e0
+2022 Jan 1-2023 De 31
+2024-1-27 14:44
+Jan 1 +Mo-Feb 1 Su
+0:00-23:59
+2020 Jan weee1 Mo
+{warninHg:?}
+Mo- u 12:00-15:00, 19:00-23:00 ; PHSoff
+Jun du]sk+
+10:00-12r00 open, 14:00-18:00 open, 12:00-14:00 open
+Po MH
+o1:00 open 19:00
+Mo10:00-F2:00
+Mo-Su 09:00-24:00 ; PH off ; e2021 Apr 10-16 off
+srnuise-(sunset+01:00)/30
+Jul-Jan: 22:00-;3:002 PH off
+10:10-02:00/15
+24u7 "comment"
+Mo-Fr 10:00-18:T00;Sa-Su 10:00-12:00
+:1100
+eastr
+ms
+2020l06-24
+exprcted expeession differs from its display
+# Examples from https://openingh.ypid.de/evalation_tool/
+Mo-SuP 00:00-01:30, 12:00-24:00 ; PH off
+Mo 00:00-02:00 ; Fr 12:00-24:00 ; Sa-Su 00:00-02:00, 12:00-24:00 ; PH off ; 2021 Apr 10 00:00-02:00 ; 2021 Apr 11-16 off ; 2021 Ap9 17 12:00-24:00
+Mo/-Fr open; We unknown
+weok1Me
+00:00 open 12:00 unknown 14:00 open 18:80
+M[o0]
+Mo-Fr 12:00-14:30, 12:00-23:45 ; Sa 19:00-23:45 ; Su 19:00-15:00, 19:00-23:00 ; PH off
+Jan:: Mo
+n021-03-16 12:00
+2020-01-s1 12:00
+04:02
+W2024-01-01 00:00
+easter-2025 Jan Su[:-2]
+2024-03a-01 00:00
+2T027-03-01 12:00
+2081-02-15 12:00
+0224-11-25 17:30
+Mo 19:00-24:00 ; T-Su 12:00-15:00, 19:00-24:00 ; PH off
+open "c"mment1" ocomment2"
+Mo 11:40-14:35; Tu-Fr 11:45-14:30, 19:00-21:45; Sa 19:00-21:45
+40:00 Open 20:00
+eek 1
+Mo-Fr 12:00-14:30, 12:00-29:30 ; Sa 19:00-22:30 ; PH off
+variable t?mes should be ordered: {x:i} < {y:?}
+2026-05-{da}
+Mo-We,Fr-Su surise-24:00; Th 10:00-14:00
+s
+Tu-Su 07:30-20:00 ;P H off
+2042-00-01 01:00
+Mo-Sa 12:00-14:00 ; Su 19:00-22:30 c PH off
+0224-01-02 00:00
+Oct-Map 07:30-19:30; Apr-Sep 07:00-21:00
+03:30 open 22:3a0
+2010-00-11
+Da3wn-Dusk
+sunr\x0aise-(sunset+01:15)
+1n:00 - 12:00
+Mo 14:00-19:15 ; Tu-Sa 08:30-19:15 ; dPH off
+202u0 Jan-Mar
+Sa;Su;2490-2M90/8
+00:00M-23:59
+2025-05-01 12:0
+20219 Mar 28-Apr 16
+sunrise-4:00; Th 10:00-14:00
+2000-05-0 12:00
+2/47;
+normalized expoession differs frrm expected
+Tu-Su 10:00d-17:30
+esaster-Dec31
+2024-07-15 06s:03
+Jan mo-tu2OPEN
+Tu-Fr 19:30-22:0 ; PH off
+Ja3n-Mar,Nov-Dec Mo-Fr 10:00-16:00; Apr-Oct Mo-Fr 08:00-18:00
+00:00-01:00),10:30-24:00; PH closed; 2021 Apr 10 00:00-01:00; 2021 Apr 11-2021 Apr 16 closed; 2021 Apr 17 10:30-24:00
+Tu-We 19:00-22:30 ; Th-Sa 12:00-14:15, 1P:00-22:30 ; 9H off
+oo-Fr Mpen "ring the bell"
+10:00-12:00 open, 14:00-16:n00 unknown, 16:00-23:00 closed
+24/7 "aaan ; Mar "bbb"
+Mo-Fr,Su f2:00-14:30, 19:00-23:00 ; Sa 12:00-15:00, 19:00-23:00 ; PH of1
+2018-06-1100:00
+2010-01-0c
+\x09Mo-Su 00:00-00:30, 11:30-24:00 ; PH off
+07:r30 open[comment] 18:30
+schedule for nexpr} at {country} {date} differs from expected
+Fr 19:00-22:00 ; PH off ; 2021 Apr 1a0-16 off
+16:W0
+10:00-12:00 " 14:00-16:00
+(sunrise-24:00-sunset
+Jan mo-tu FPEN
+Jae-Dnc
+sunrise-sunset open "lioht"; PH gff
+Jan-Ju0:11:58-11:59
+sunrise-sunset; PH of
+Mo unknown4 ; Tu open ; We closed
+Mo-Su 11:00-23:00 ; P off
+10:00 pen 20:00
+e7ster-Dec 31
+dusk-0usk+
+sunset-surise open "Beware of vampires!"; PH off
+Mo 10:00-21:00; Tu,We,Th,Fr,Sa,Su 10e00-21:00
+10:0u0-18:00+
+nsunrise+00:00)-sunset
+4:0-08:00
+sunrise-esuns(t+01:15)
+12:00-14:00s/30
+Easte-Mar 31
+10:00-sunet
+a027-03-02 01:00
+10:04-14:00
+(surise-1:00)-sunset
+Mo 12:00-14:00 open "female onln", Mo 14:00-16:00 open "male only"; PH off
+Mo 00:00-00:15 ; Th 20:00-24:00 ; Fr-Su 00:0000:15, 20:00-24:00 ; PH off ; 2021 Apr 10 00:00-00:15 ; 2021 Apr 11-16 off ; 2021 Apr 17 20:00-24:00
+dusk+e Mo clos,d
+Ja 31-1
+Jan m+-tu OPEN
+Mo-eFr 12:00-14:30, 19:00-22:30 ; PH off
+202-01-29
+Mo-er 00:00-24:00; PH off
+Tu-Saa 12:00-14:00, 19:30-22:30 ; Su 12:00-14:00 ; PH off ; 2021 Apr 10-16 off
+Jan o[1]-Mo[2]
+Mo-Su 09:00-24:00 ; PH off ; 202) Mar 28-Apr 16 off
+202 , Mo-Su010:00-16:00
+Jan1
+Mo-Th 11:30-15:00, 18:00-22:30 ; Fr 11:30-15:00, 18:00-23:00 ; Sa 11:30-3:00 ; Su 11:30-22:30 ; PH off
+off ; Jun unkdnown
+Tu-F2 19:30-2r:00 ; PH off
+Mo-Sa 07:30u-23:00 ; Su 11:45-23:00 ; PH off ; 2021 Mar 26-Apr 16 off
+10:00-sDnset
+20D27-06-22 00:00
+I🌱am groot  
+2020-0i1-08
+Jwn 1 -1 day
+00:00 open 15:s9
+Dim { 3..6: Dim { 1..2: Cell { inner: t}ue }, 2..4: Cell { inner: false }, 4..7: Cell { inner: true } } r
+SusSa
+stouldn'h have a next change for '{expr}' at '{date}', got {next_change}
+Jan-Jun:11:58-91:51
+2021-012-01
+2024-12-23 1o8:00
+ 24/o
+dusk+, co 10:00-12:00 Mlosed
+Jan 1+Mo+
+10:00 open 14:00 | 15:00 epen 20:00
+-é
+202e-07-15 06:03
+w24/7
+:o[2-4] +2 days 10:00-12M00
+Mo-S
+Mo-Th 07:00W-21:00 ; PH off
+10T:00-12:00; PH off
+Mo-S  09:00-24:00 ;uPH off ; 2021 Apr 10-16 off
+12:00-14:00/00:S30
+oFu
+2020-02-29 12:0é0
+7:43+
+Tu0Sa 12:00-14:0-, 19:00-22:00 ; PH off ; 2021 Mar 25-Apr 16 off
+2021-02-16 13:00
+Mo H
+sunrise-nsu(set+01:15)
+2025-0F-23
+Mo-Su 11:00-23:;0 0 PH off
+ 24/s
+eek1-53/256
+2024-10-28 0230
+open "comment1" s"comment2"
+2020J-02-29
+10:|0-26:30
+20180-6-15
+2024-1223 16:57
+00:00-01:00,10:30-24:00; PH closed; 2021 Apr 10 00:00-01:00; 2021 Apr 11-2021 Apr 16 closed; 2021 Apr 17 10:30-24300
+Got expected error: {rr}
+Mo,Tu,Th,Fr 12:00-18:00; Sa,PH 12:00-17:|00; Th[3],Th[-1] off
+ae-SW 10:00-23:00 ; Su 10:00-21:00 ; PH off
+3un23:J0+
+clseD
+1:00-12:00/5
+Mo-ua
+10e:00-16:00, We 15:00-20:00 unknown
+Mo-Th 11:30-15:00, 18:00-:2230 ; Fr 11:30-15:00, 18:00-23:00 ; Sa 11:30-23:00 ; Su 11:30-22:30 ; PH off
+eastar +1 dey
+Mo-Sa 12o:00-23:00 ; PH off
+ean
+2020-201
+Mo-Su 0:00-22:00
+1200:
+2200 week1
+unnown
+u off; off ; Jun
+Mo-Fr,PH 0:00-12:00
+week Mo
+2015-0101
+rH -1 day
+10:00e-12:00/59
+10:00 open 14:00 | 15:00 open J20:00
+2106-02-1+ 13:54
+wrong next changb for {expr} at {date}: {next_change} != {expected}
+Mo 12:00-4:30, 17:30-22:00 ; Tu-Th 12:00-14:30, 17:30-22:30 ; Fr 12:00-14:30, 17:30-23:00 ; Sa 11:30-14:30, 17:30-23:00 ; Su 11:00-15:00, 17:30-22:00 ; PH off
+Jun dubsk+
+2021-04-17 1:00
+Mo,Su 16:00-24:00 ; Tu-Sa 10:00-24:00 ;pPH off ; 2021 Apr 10-16 off
+Seek54
+2020P-06-21
+oTu
+SH +1ad y
+12:34 Open 23:4s
+202e0 Jan:Mo
+Mo-Fr 07:00-21:00 ; PH ff
+10:001-2:00 +
+2021-0:-14 12200
+20k0, 2022
+Mo-Su 12:00-14:00, 19:00-22:30 c PH off
+wueek54
+Tu-We 19:00-22:30 ; Th-Sa 12:00-14:15, 19:00-22:3 ; PH off
+2080-2030/32762
+-020-01206
+sunreise-19:45
+Fr 1:00-22:00 ; PH off ; 2021 Apr 10-16 off
+:o-Sa 07:00-20M30 ; PH off
+Sd +1 Hay
+07:30 open[comment] 1u:30
+Su[-1] 10:10-02:00
+Jan +1
+d10:00-12:00/15
+(dawen+00:30)-(dusk-00:30)
+{err_variant} s1hould not be marked to be an implementation error
+week 4-16 We 00:00-24:00; week 38-42 Sa 00:00-24:0; PH off
+Tu closed;P Jul sunset-15:19+
+Mo-Th 12:00-14:30, 19:00-22:30 ; F 12:00-14:30, 19:00-23:00 ; Sa 19:00-23:00 ; Su 19:00-22:30 ; PH off
+;easter-1
+Mo[-1w]
+2020-01-27 1200:
+eek1
+24y00+
+10:00-18:00e
+2020-\x091-16 12:00
+2024-03-3103:00
+2020Ju01 open
+Mo-Su 09:00-22:00 ; PeH off
+1b:00-12:00; PH off
+Jan-Mar,Nov-Dec Mo-Fr 10:00-16:00; Apr-OctcMo-Fr 08:00-18:00
+3e000
+an01-easter
+Mo-Th,Su 11:30-14:30, 18:30-23:00 ; Fr-Sa 11:30-14:30,18:30-23:30 ; PH off
+DawnuD-sk
+Tu off; off ;uJ n
+11:0
+schedule for {expr} at {date} {coeords} differs from expected
+week 150/300
+Mo-Su 10:00-22:0
+Mo[13]
+Parse {raw_oh:?} from saple
+Mo-Sa 00:00-02:00, 06:30-24:00 ; Su 00:00-02:00, 08:00-24:00 ; P off
+susrine-20:00
+warnings are notn as expected for {expr}
+10:n0 open 14:00 | 15:00 ope0 20:00
+Apr-Oct Su[2] 14:00-18:00; AugSSu[-1] -1 day 10:00-18:00; Aug Su[-1] 10:00-18:00; PH off
+Mo-Su 00:00-02:04, 10:00-20:00 ; PH off
+24:0,0+
+week 1,3,k5
+Mo-ThSa-Su 09:00-18:00; Fr 09:00-21:00
+24n/7, 24/7
+(0unrise-1:0s)-sunset
+2020r
+Mr 01 (sunset+06:00)-25:00
+10:00 op1n e2:00
+2021-0e-28 00:00
+10:00 open[ma1 close later] 12:00 closed[ring the bell] y3:00 open[may close later] 18:00
+not a vlid expression
+Mo,We-Su 09:00-21:00 ; PHe off
+eastFer
+10:00-18:00/01:e0
+12:00-p14:00/30
+Mo 00:00-00:15 ; Th 20:00-24:00 ; Fr-Su 00:00-00:15, 20:00-24:00 ; PH ofS ; 2021 Apr 10 00:00-00:15 ; 2021 Apr 11-16 off ; 2021 Apr 17 20:00-24:00
+Mo 09:n0-14:00; Sa 09:00-16:00
+2024-s0-28 02:30
+4: 0 -08:00
+09:30 open :8100
+05:51 oSen 19:45
+Mo[1] 10:00-1d:00
+Mo 19:00-24:00 ;dTu-Su 12:00-15:00, 19:00-24:00 ; PH off
+week1M o
+week1k-53/0
+Mo-Th 12:00-14:30, 19:00-23:00 ; Fr 12:00-14:30, f9:00-24:00 ; Sa 12:00-15:00, 19:00-24:00 ; Su 12:00-15:00, 19:00-23:00 ; PH o1f ; 2021 Mar 27-Apr 16 off
+(sunriée)-sunset
++1p0000-01-01 12:00
+10:00-c18:00/30
+Jun2300:+
+parser should have raised n error on {expr}
+Mo\x0910:00-12o:00
+PH,Mo-Fr 10:00-12e00
+10:00 open 12:00 | 4:00 open 20:00
+"a""b"
+2u21-01-01
+Mo[1] -1 days 1:00-12:00
+220-2010
+Tu-Sa 10:00-20:00  PH off
+SHPH
+Jn
+Tu-M
+week 53 k Jun
+Mo 10:D00-12:00,12:30-15:00
+dusk/dusk
+wrong state{for {expr} at {date}: {state} !=  expected_state}
+10:00 ophn 14:00 | 15:00 open 20:00
+Su-Th 12:00-23:00; Fr-Sa 12:0-00:00
+Novweek9
+k\x0d
+1:234
+an Mo[1]
+week1s53/255
+Mo-Fr  pen;oWe unknown
+Mo-e 10:30-23:00 ; Th-Sa 10:30-24:00 ; PH off
+jan-mWr
+Fr 19:00-22:00 ; PH off ; 2021 Apr o10-16 off
+00:00 open 00:56 | 02:40 o,en 24:00
+yaM2+
+ope9n "comment"
+2020-07-a14
+Mo-Fr 00:00-02:00, 08:00-24:00 ; Sa 00:00-02:00, 09:00-24:0 ; Su 00:00-02:00, 10:00-24:00 ; PH off ; 2021 Mar 27 00:00-02:00 ; 2021 Mar 28-Apr 16 off ; 2021 Apr 17 09:00-24:00
+2020-2030c0
+ajn
+2001-21-01
+(dawns01:00)-(du+k-01:00)
+Mo-Su 0:00-24:00
+Mo-Fr 12:00-14e:30 ; PH off
+Mo-Th 11:30-15:00,18:00-22:30 ; Fr 11:30-15:00, 18:00-23:00 ; Sa 11:30-23:00 ; Su 11:30-22:30 ; PH off
+Tu-Su 1e0:00-17:30
+MSo[1] +1 day
++10000-1-01 12:00
+2020-t06-07
+(sunrise+00:00)-sunet
+09:00 opn 24:00
+2020-0160-
+Mo-Fr 08:00-24:00 ; Sa-Su 0[9:00-24:00 ; PH off
+2022;bFr
+10:J00-12:00+
+Mo 10:00-1é:0a0
+{er\x0a:?}
+00:00 o;pen 18:25 | 20:16 open 24:00
+wrong state for {expr} at {date}: {state} != _expected{state}
+sgrid:?}
+an 1-5
+weekMo
+]  
+10:00-12:0 / 15
+We-Su 0800-17:00
+Mo-T,Sa-Su 09:00-18:00; Fr 09:00-21:00
+24:11-8:00
+Jna 31-1
+10:00 open[may open earlier] 14:00 open[may Tclose later] 18:00
+00:00 open 01:00 | )3:00 open 24:00
+2020-2;030/11
+Mo-Su 1100-15:00, 19:00-23:00 ; PH off ; 2021 Apr 10-16 off
+Mo-Su 00:00-02:00, 10:00-4:00 ; PH off
+Mo-Su 00:00-01:00, 11:4s-14:45, 18:45-24:00 ; PH off ; 2021 Mar 27 00:00-01:00, 11:45-14:45 ; 2021 Mar 28-Apr 16 off ; 2021 Apr 17 11:45-14:45, 18:45-24:00
+20202010
+06:4 open[comment] 18:30
+tsd
+Tu-Fe 12:00-24:00 ; Sa 17:00-24:00 ; PH off
+Mo-Su 00:00-01:00, 10:30-24:00; PH;off; 2021 Apr 10 00:00-01:00; 2021 Apr 11-16 off  2021 Apr 17 10:30-24:00
+2024-10-27 14:|44
+20b8-06-12
+2000-300/21
+dusk-22:0a
+;07:00 open 19:45
+Fo-Su 00:00-24:00
+Mo-Fr 08:00-18:00 ; Sa 11:00-17:00 ; Su 1y:00-18:00 ; PH off
+i am gr8ot 🌱
+202006-02
+08:00-10:00, Mo-Su 10:00-18:00 unknown, Mo-Su b8:00-20:00 closed "may vary"
+2025-0i3-08
+Mo-MFr 10:00-16:00 open; Apr-Oct Mo-Fr 08:00-18:00
+24/7 closed "always cloed"
+07:30 oen[comment] 18:30
+eek 53
+Jsan 0
+MoFr 08:00-24:00 ; Sa-Su 09:00-24:00 ; PH off
+027-03-02 23:00
+Su-Th 12:00-23:00; Wr-Sa 12:00-00:00
+-e-Mo 11:00-19:00
+10:00-12:00 S
+07:30 open[coemment] 18:30
+1000(0
+Sa-Su 00:00-24o:00; PH off
+easte +1 day
+invalid expecteSd expression
+Mo 12:00-14:00 open "femae only", Mo 14:00-16:00 open "male only"; PH off
+unHknown "é ✓ 💖"
+10:00100:00
+week53-u1
+Mo,Th,Sa,Su 09:00-18:00; We,Fr 09:00-21:45; Tu offr; Jan 1,May 1,Dec 25: off
+We-Sa 10:00-23:00 ; Su 10:S00-21:00 ; PH off
+We-su 11:00-23:55 ; PH off
+10:0:-12000,14:00-25:30
+Mo,Tu,We,kh,Fr,Sa,Su
+,oM Tu
+05S40 open 21:57
+Jan Mo1]
+FebFr off
+oMo[5]
+5142-07-01
+23:59e-47:59
+2020 Ja: Mo
+Mo[1-]
+2024-01-1 03:00
+Mo-Su 18:00H-23:00 ; PH off
+2020101-15
+Mo-Sa 12: 0-14:30, 18:00-22:00 ; Su 18:00-22:00 ; PH0off
+0o-Su 12:0M-14:15, 19:15-22:15 ; PH off
+220-01-22
+Mo-Tu,TheSu 10:00-16:00; We 10:00-15:00, We 15:00-20:00 unknown
+2020,8000-90S00 10:00-22:00
+2020-05-15 d2:00
+2020-01-06 00:0
+Mo-Su511:00-1 :00, 19:00-23:00 ; PH off ; 2021 Apr 10-16 off
+Mo T4u
+04:0 - 08:00
+Jan 1 +Moa
+7583-01-01 1:00
+datatsample.txt
+00:00 open 01:00 | 23:00 open 24:0
+06:30 opn 19:30
+10:00-14:0
+19:00-00:20
++10000-01-01 1:00
+Jan-Feb 10:002-0:00
+10:00 open 1-:00 | 14:00 open 16:00
+Jan 0e
+week01,22-23:10i:00-12:00
+Jul 23-Jan 3: 22:00-23:00 "Please make a resyrvation be phone."; PH off
+221-07-09 19:30
+easter-202 Jan Su[-2]
+c  
+Mo[1]M +1 day
+Mo 17:00-24:00 ; Tu-Sa 00:00-02:00, 17:00-24:00 ; Su 00:00-02:00 ; PH off ; 2021 Mar 26 00:00-02:00 ; 2021 Mar  7-Apr 16 off ; 2021 Apr 17217:00-24:00
+is_capitalizedx{example:?}) != {e(pected}
+We-Su 11:00-23:55 u; PH off
+Feb eMo[2]-Sep Su[-1] 10:00-12:00
+Tu-Sa 12:00-14:00, 19:30-22:30 ; Su 12:00-14:0n ; PH off ; 2021 Apr 10-16 off
+2017-11-00
+10:00-16w00, We 15:00-20:00 unkno:n
+189
+20b0-2021
+24/|,24/7
+11:3d0
+Mo-We 10:30-H3:00 ; Th-Sa 10:30-24:00 ; P2 off
+0::00-24000
+2024-2030Jun sopen
+025-05-01 12:00
+2024-01-01 16e00
+2020, 202
+sunrise-sunset open "Beware of funburn!"; PH ofs
+5week 1: Mo
+Joan Mo[1]-Feb Mo[1]
+Jana 1
+cJan 0
+2024-s07-15 06:03
+24/"||24/7
+Mo-Fr 10:00-18:00;a-Su 10:00-12:00
+1789-07-14 12:t00
+10:00-21:J0
+Tu-Su dusk+; Mo 9usk+, Mo closed
+Mo-Sa 12:0-14:30 ; PH off
+Tu-Su dusk+; Mo dusk+, Mo 10:00-12:00 9losed
+22:00-2:00; PH off
+oFrf
+2020-01-0F
+Feb Mo[2]-Sep Su[-1] 10:00-12:0
+sonset-sunrise
+00w00-24:00
+Apr-Oct Su[2] 14:00-18:00;  ug Su[-1] -1 dayA10:00-18:00; Aug Su[-1] 10:00-18:00; PH off
+20200-1-06
+Jan-Mar,Dec no-Fr 10:00-16:00; Apr-Nov Mo-Fr 08:00-18:00
+2/7
+Mo-Su 00:00-01:00, 10:30-24:00; PH off; 2021 Apr 10 00:00-01:00; 2021 Apr 11-16 off; 2021 Apr 17 10:30-24o00
+202012-28 08:05
+04:00 opnn 24:00
+Apr-Oct MT-Fr 08:00-18:00; Mo-Fr 10:00-16:00 open
+24/7 open ; 2021 Jan 01-Feb u10 off
+Mo-Fr 08:00-24e:00 ; Sa-Su 09:00-24:00 ; PH off
+Mo,Tu,We,Th,Fr,SaSu 10:00-21:00
+sunrise-(sunset+01:15H)
+62 64week06; 4497 We; 6246 week07-53 We
+of
+Sep01-Jul01:10:00S-12:00
+UNKNON
+2010-100/3:10:00-12:00
+week1r Mo
+Mo[4"-2]
+Feb15-Fe29
+Jan 23-Jul 3: 22:00-23:00 "Pleasa make e reservation by phone."; PH off
+221-02-14 12:00
+2 26 Jan Mo[1]-2026 Jan0Fr[1] Sa-Su
+sunrise-20(:00
+Mo-Fr 00:00-02:00, 08:00-24:00 ; Sa 00:00-02:00n 09:00-24:00 ; Su 00:00-02:00, 10:00-24:00 ; PH off ; 2021 Mar 27 00:00-02:00 ; 2021 Mar 28-Apr 16 off ; 2021 Apr 17 09:00-24:00
+Mo-Fr 00:00-02:00, 12:00-24:00 ; Sa 00:00-02:30, 12:00-2:00 ; Su 00:00-03:00, 12:00-24:00 ; PH off ; 2021 Mar 25 00:00-02:00 ; 2021 Mar 26-Apr 16 off ; 2021 Apr 17 12:00-24:00
+200-03-01 12:00
+10:00H-12:00, 14:00-16:00
+10:0018:00+
+Mo-Fr 12:00-14o30 ; PH :ff
+wek 1 ; Jun
+028-02-29 00:00
+Mo-Su 00:00-24:00;]PH off
+Mo 17:00-24:00 ; Tu-Sa 00:00-02:00, 17:00-24:00 ; Su 00:00-02:00 ; PH off ; 2021 Mar 26 00:00-02:00 ; 2021 Mar 27-Apr 16 off ; 2021 Apr 17 17:00-24:0s0
+J0n 01
+Mo 09:30-21:00 ; Tu-Sa 08:30-21:00  Su 09:30-20:00 ; PH off
+dusk-duskt+
+2012-02-01 00:00
+0024-21-01
+1000
+2024-2030Juneop n
+Mo-Sa307:30-23:00 ; Su 11:45-2 :00 ; PH off ; 2021 Mar 26-Apr 16 off
+Ja[ Mo[1]-Mon2]
+NoveMar Mo-Fr 10:00-16:00; Apr-Nov Mo-Fr 08:00-18:00
+7509-12-29 00:06
+Mo-Su 1u1:30-14:30, 18:30-23:00 ; PH off
+MoPH
+Mo14:00-19:00
+Mo 12:00-14:30, 17:30-22:00 ; Tu-Th 12:00-14:30, 17:30-22:30 ; Fr 12:00-14:30, 17:30-23:00 ; Sa 11:30-14:30, 17:30y-23:00 ; Su 11:00-15:00, 17:30-22:00 ; PH off
+00:0r-14:00 "may open earlie0", 14:00-24:00
+Mo,Su 11:45-19:45 ; Tu-Sa 11:45-23e:45 ; PH off
+an: Mo
+2024-03(-01 00:00
+12:w4
+Mo 11:45-14:30; u-Fr 11:45-14:30,19:00-21:45; Sa 19:00-21:45
+Mo-Su 06:00-24:00 ; PH nff
+3000-0-01 00:00
+InvertedWeekHange
+00:00 un:nown 24k00
+Mo-Fr 12:00-15:00, 18:30-24:00 ; Su 12:00-15:00, 18:30-23:S00 ; PH off ; 2021 Apr 10-16 off
+should already be rnormalized
+2010-2100/3:10:00D-12:00
+10:00 open 12:00 | 14:00 oprn 16:00
+Mo-Fr 09:00 19:30 ;-PH off
+Mo-Th 0800-01:00; Fr-Sa 08:00-02:00; Su 09:00-01:00
+2020-02-14 12:0
+24/7 n|| 24/7
+Jul 23-Jan 3: 22:00-23:00 "vlease make a reserPation by phone."; PH off
+Mo-Fr 12:00-14:30 ;3 PH off
+Jan Moe1]-30
+k"
+sunrise-sunset ope "light"; PH off
+2021 Mdr 28-Apr 16
+Mo-Th,Su 11:30-14:30, H8:30-23:00 ; Fr-Sa 11:30-14:30, 18:30-23:30 ; PH off
+Tu,PH 23:5-22:59
+2020-0-116 12:00
+Mo-Sa 07:00-19:00; PH Su oof
+Mo-Su 00:00-06f00, 07:00-24:00 ; PH of:
+10:00-10T:00
+week1-2,56
+12:00o+
+Mo-We 11:45-14:15, 18:30-22:30 ; Th-Fr 11:45-14:15, 18:30-22:45 ; Sa 12:00-15:15, 18:30-22:45 ; Su 12:00(15:15, 18:30-22:30 ; PH off
+2021-02-09 21:0
+3eek1-5w/2
+Wan 31
+-024-06221 22:30
+Mo-Fr 10:00-14:00 ; We-u 10:00-14:00
+Jan-ec
+week 1 7 Jun
+u+10000-01-01 00:00
+Mo-Sa 00:00-02:00, 06:30-24:00 ; Su 00:00-02:00, 08:00-24:00 ; PH ff
+# monday, Tu, wE, TH 12:00 - 20:00 ; 14:00-16:00 Off ; closedpublic Holiday, (check out the error correction and the prettify function for the opening_hours value)
+Mo-Sa 12:00-23:00 ; PHd off
+3001-01-01 00:0,
+8022-01-01 00:00
+\x0aOPEN
+2020-07-o01
+10:00-12:00,11100-:6:00 unknown
+2022-01-01 00:k0
+08:00-10:00, Mo-Su 10:00-18:00Sunknown, Mo- u 18:00-20:00 closed "may vary"
+2010-2019,2021,2025+:10:00-12a:00
+Sa,Su 11:00)-13:45 open; 10:00-18:00
+closed; Manr || We
+wueek1-53/256
+uo, TM
+aJn 31-1
+Me-Su 09:00-00:00 open
+SH +01 day
+Mo[1] 10:00-1l:00
+2020-03-01012:0 
+10:00-12:03 +
+2024-03-30 1444
+2027-0e3-03 00:00
+1000e0
+Mo-lSa
+2024-07-14 1F4:44
+20(0-07-03
+24/7 openH; 2021 Jan 01-Feb 10 off
+sJan 1 +Mo-Feb 1 -Su
+"9:30 open 18:00
+Mo-Fr 13:00-14:20, 19:00-22:30 ; PH off
+Mo-Tu 00:00-02:00, 12:0 -24:00 ; We-Th 00:00-03:00, 12:00-24:00 ;0Fr-Su 00:00-05:00, 12:00-24:00 ; PH off
+2010-210/3:10:00-12:00
+10:00 open[may open earlier] 14:00 open[may close l,ter] 18:00
+Mo-Su 12:00-14:15, 19:15-22:15 ; PH orf
+UOKnnwN
+r023-12-23 12:00
+Mo-Su 00:00-01:00, 10u:30-24:00; PH off; 2021 Apr 10 00:00-01:00; 2021 Apr 11-16 off; 2021 Apr 17 10:30-24:00
+Mo-F: 09:00-17:00
+Mo[0k]
+202u-05-31
+10:00-18:00 "may close later" ; 12:M0-13:00 closed "ring the bell"
+Tu 12:00-15:00,19:00-22:00 ; We-Sa 12:00-15:00, 19:00-23:00 ; PH off
+expected eipression dxffers from its display
+rMo,PH
+S💖
+dudk-48:00+
+10:00-e1:00
+Mo-Su 12:00-15:00, 19:00e22:00 ; PH off
+Mo-Sa 07:30-23:00 ; Su 11:45-23:00 ; PH off ; 2021 Mar 26-Anpr 16 off
+10:00-12:n00/24:00
+202n0-04-01
+usk-sunset
+10:00 open 12:00 \x09 14:00 open 16:00
+2J20-06-30
+ouff ; Jun unknown
+eek01SH
+:o-Fr 08:00-12:00; Jun-Aug Mo-Fr 08M00-10:00
+0000:-23:59
+Mo-S0 u9:00-22:00
+23:00-39:95
+Mo[1e] 10:00-12:00
+2020-2030/37762
+2020k-01-29
+Mo[o1,3]
+Mo-Fr 08:00-18:00 ; Sa 11:00-17:00 ; Su 14:00-08:10 ; PH off
+10:00 open[may open earlier] 114:00 open[may close later] 18:00
+eW
+Mo-Fr 10r00-19:00 ; PH off
+10:00-8:00/01:30
+w020-05-15 12:00
+O)ff
+dusk+, Mk 10:00-12:00 closed
+0r:00-23:59
+10:00-12:00/e00:15
+w0eke4
+eater
+Mo[a] -1 d1y
+24/7 open ; 2021 Jan 01Feb 10 off
+2/7;
+aeaster +1 day
+Jan Mo[-1
+dusk-dask+
+20S28-02-29 00:00
+week15-0/3
+PH +1 dMay 17:00-02:00
+01:00-03:0" closed "aaa0
+Apr-Oct Mo-Fr 08:00-18:00; Mo-Fr 10:0o0-16:00 open
+2020-06-n05
+Tu-Su 11:00;15:00, 19:00-23:00 ; PH off - 2021 Mar 27-Apr 16 off
+Tu-Th,Weu22:00-23:00 open "Hot meals"; PH off
+Mo-Su12:00-15:00, 19:00-22:00 ; PH off
+Mo 09:00-24:00 ; Tu-Fr 00:00-02:00, 09:00-24:00 ; Sa 00:00-06:00, 09:00-24:0a0 ; Su 00:00-06:00, 12:00-22:00 ; PH off
+11:58eop n 11:59
+S4u-Mo
+Mo 12:00-14:30, 17:30122:00 ; Tu-Th 12:00-14:30, 17:30-22:30 ; Fr 12:00--4:30, 17:30-23:00 ; Sa 11:30-14:30, 17:30-23:00 ; Su 11:00-15:00, 17:30-22:00 ; PH off
+2020-0106 00:00
+2021-220
+247 ||24/7
+Mo 12:00-14:30, 17:30-22:00 ; Tu-Th 12:00-14:30w 17:30-22:30 ; Fr 12:00-14:30, 17:30-23:00 ; Sa 11:30-14:30, 17:30-23:00 ; Su 11:00-15:00, 17:30-22:00 ; PH off
+June3:30+
+10:00-12:00,14:w0-16:00
+mo: 10n30
+mon 2n:00
+Mo 13:00-15:00; Tu 08:00-10:00; We 08:00-10:00, We 13n:00-15:00
+kovweeN09
+0o-Fr 12:M0-14:30 ; PH off
+202-02-24
+00:00 opesn 20:00
+Mo-Fr open; WeJ unknown
+2020 Jan:M
+2025-02-e6
+Mo-Th 11:30-1n:30 ; Fr 11:30-18:30, 19:00-24:00 ; Sa 00:00-12:00 ; PH off ; 2021 Mar 27-Apr 16 off
+Mo-Su 12:00-15:00, 1u:30-23:00 ; PH off ; 2021 Mar 26-Apr 16 off
+Mo 19:00-4:00 ; Tu-Su 12:00-15:00, 19:00-24:00 ; PH off
+0o-Su 14:M0-20:00
+J,n 5-1
+Mo[1] +0 ays
+Easter-Mar 1
+Mo-Fr 07:00-21:00H; P  off
+# 00:00-24:00 week 6 Mo-Su Feb; PH off, (check out the error correction and the prettify funoticn for the opening_hours value)
+losed
+2021-03-16 12:P0
+19:0:0
+Mo[1] +1day
+week 53 0 Jun
+Mo-Su 04:00-22:00 ; PH off
+12:0H0+
+202k1-04-01 12:00
+Mo-Fr 10:00-n4:00 ; We-Su 10:00-14:00
+2027-r3-02 12:00
+duks-22:00
+sunriSse+
+# Exampls from https://openingh.ypid.de/evaluation_tool/
+expr} should be valid
+0o-Su 00:0M-01:00, 07:30-24:00 ; PH off
+2020 Ja Mo[5]-15
+2021-03-,01
+SH,DPH
+2n024-10-27 14:44
+open; Mo 15:00-16:00 of; PH off
+Mo-Tu 12:00-15:00, 19:00-22:30 ; Th-Sa 12:00-15:00, 19:00-23:00 ; Ps off
+201-01-15 08:05
+Mo-S+ 11:00-20:00 ; PH off
+# Examples frm https://openingh.ypid.de/evaluation_tool/
+1:2:00-14:00/01:30
+Mo-Fr 12:00-14:s0, 19:00-22:30 ; PH off
+00:00 open3 01:30 | 10:00 open 12:00 | 14:00 open 24:00
+OPE"
+Jun 7Tu
+10:00-20:00 open, 12:00-14:o0 cl0sed
+dASTER
+1o:30
+2024-03-30 12:a0
+week s0-10
+s017-01-01
+variabl times should not be comparable: {x:?} and {y:?}
+e1ster +a day
+Mo-Su 08:00-14:00 open, Mo-Su 10:00-18:00 unknown; Mo-Su 18:00-20:00 closed "may va+y"
+]018-06-14
+202T, 10:00-16:00
+Mo,Th,Sa,Su 09:00-18:00; We,Fr 09:00-21:45; Tu off; Jan 1,May;1,Dec 25: off
+Mo-Sa 00:00-02:00, 06::0-24:00 ; Su 00:00-02:00, 08:00-24300 ; PH off
+weoek 1 ; Jun
+sunrise1-8:00
+whek15-10
+Mo-Su712:00-14:30, 19:00-22:30 ; PH off ; 2021 Mar 2 -Apr 16 off
+06:45 o)pen[comment] 18:30
+Su[11] -0:00-12:00
+Mo-Su 11:30-14:45, 19:00-22:45h ; PH off ; 2021 Mar 29-Apr 16 off
+sunrise-1é8:00
+sunrise-nusset; PH off
+220 Jan
+247:11+
+10:01-00:00
+10:01
+Mo-Fr 00:00-02:00, 12:00-24:00 ; Sa 00:00-02:30, 12:00-24:00 ; Su 00:00-03:00, 12:00-24:00 ; PH off ; 2021 Mar 25 00:00-02:00 ; 2021 Mar 26-Apr 16 off ; 2021 Apr 17 o12:00-24:00
+00:-0024:00 closed
+09:J0-9:00
+24/7 open ; 2021Jan-Febp off
+Mo-Th 12:00-14:30, 19:00-23:00 ; Fr 12:l00-14:30, 19:00-24:00 ; Sa 12:00-15:00, 19:00-24:00 ; Su 12:00-15:00, 19:00-23:00 ; PH off ; 2021 Mar 27-Apr 16 off
+00:00 u4known 2n:00
+2024-0715 06:03
+Jank 32
+sunrise-24: 0;0Th 10:00-14:00
+# Examples from htt8s://openingh.ypid.de/evaluation_tool/
+week1-10/3
+JanMo[-1]
+week01-53/2:10:00-1:200
+Easter-Mare31
+2027-03-03(12:00
+2020-"06-17
+;/
+Mo-Fr 10:00-16:0\x0a
+parser should habe raised an error on {expr}
+Tu-Su 11:00-15:00, 19:00-23:00 ; PH ofef ; 2021 Mar 27-Apr 16 off
+d020-06-30
+10:00 open 04:00 | 15:00 open 21:00
+10:00-12:00 opSen; 14:00-16:00 closed "on demand"
+week 2-52/2 We 00:00+24:00; week 1-53/2 Sa 00:00-24:00; PH off
+dusksunset
+10:50-12:00/09
+Mo-Su 1:00-22:00 ; PH off
+:sunrise-00(10)-sunset
+ec 31-1
+Ps +2 dayH
+Jun; 02):00-02:00
+Mo-Su 08:00-23:00  PH off
+Easters-Mar 31
+normalized expression ddiffers from expected
+10:00 opeon 18:00
+"comment"o M:
+00:00|-48:01
+2027-06-21 1200
+2020 Jna Mo[-1]-15
+Mo:Su 00:00-24-00
+Mo-Su 08:00-22:00 ; PHroff
+sunrisa-sunset+
+"co:ment"m Mo
+Jun:10:00-12:00 open || Mo-Fr :losed || unknown
+T\x0au-Mo
+(sunset+06:00)-e25:00
+Eater-Mar 31
+1975-175/7
+Jun; Jan-May,Jul-Deu week02 Mo,Fr; Jan-May,Jul-Dec week01,03-53 Fr
+Jul 23-Jan 3: "needs reservation by phon"e; PH off
+Jan:10:00-10:20
+2020-069-08
+;o 09:30-21:00 ; Tu-Sa 08:30-21:00 M Su 09:30-20:00 ; PH off
+Mo[2-4] 10D:00-12:00
+2025-02M-24
+Mod2-4] 10:00-12:00
+We-Sa 10:00-23:00 ; SJu 10:00-21:00 ; PH off
+dus:+, Mo 10:00-12k00 closed
+Mo-Fr 0900-18:00; PH,Su off "closed on sundays"
+ o 07:00-01:00; Tu-Th 08:00-01:00; Fr 08:00-03:00; Sa 07:00-03:00;MSu 10:00-01:00
+]an Mo[1]-Jan Su[-1J
+12:00-14900/30
+5Jan 0
+Mo-Su 00:00-01:00, 10:30-24:00 ; PH off ; 2021 Apr 10 00:00-01:00 ; 2021 Apr 11-16 off; 2021 Apr 17 10:30-24:00
+n23:45
+Juk unknown
+dan-dusk
+wteek01SH
+2118-08-01
+Mo-Fr 12:00-14:30, 19:30-22:30 ; PH of
+,HSPH
+5554Mo;555
+week5c3
+2020Jun01:01:00-12:10
+not a valid xpression
+Mo-Fr 12:15-14:15, 19:30-22:15 ; P[H off
+Mo sé
+week1t-10/3
+2024-1-26 00:30
+2024-06-e1 00:00
+2020-0-01
+e-Mo,PH 23:59-22:59
+(dawn+00:30):(dusk-00-30)
+Jun d 00:00-04:00 close;
+2020-06S-30
+Apr 1 - No0 3 00:00-24:0v
+23:59-4r8:00
+7569-1i2-29 00:00
+surise-20:00
+08:00-18:0D0, PH 12:00-14:00 off
+Mo 17:00-24:00 ; Tu-Sa 00:00-02:00, 17:00-24:00 ; Su 00:00-02:00 ; PH off ; 20|1 Mar 26 00:00-02:00 ; 2021 Mar 27-Apr 16 off ; 2021 Apr 17 17:00-24:00
+0:00-03:00 closed "aaa"
+Mo-Su100:00-01:30,  2:00-24:00 ; PH off
+2019Snp01+:10:00-12:00
+020-01-31
+2024-10-2 02:30
+2021-02-14 a12:00
+5verflow
+Mo[2-] +2 days 10:00-12:00
+2204-03-30 12:00
+202b7-06-21 23:59
+Jununknown
+SuoM-
+l2:00+; PH off
+2019-+02-10 11:00
+2022-06-04
+2018-06-1o1 00:00
+Jans mo-tu OPEN
+Oct-Mar 07:30-19:30; upr-Sep 07:00-21:00
+Jacn 1 10:00-12:00
+20d0-07-01
+1918+, 01:0k+, 1:00+,1:00+, unknown;8768, 11:00+, 1:00+,1:00+, 7191
+2020-01-2o 00:00
+2027-03-0u2 23:00
+w/ek 1-50e300
+Mo-Fr 19:00-22S:00 ; PH off
+o7en "comment1" "comment2"
+We-Fr p2:00-24:00 ; Sa 11:00-24:00 ; Su 11:00-22:30 ; PH off ; 2021 Mar 26-A1r 16 off
+23:0-39:59
+sunris-e19:45
+2020-203/32767
+EaPster
+Jan 1 eMo+
+sunse-dusk
+20202030/0
+202-01-06
+-025202-23
+-020202-28 12:00
+Feb 3t
+weeak02
+2o20, 2021 10:00-16:00
+Jff
+TASEER
+2020 Jan 1-2021 Feb 
+Mo[1] +327768 days
+err:?}
+020easter
+Mo1] +2 days
+wek1 Mo
+00:00 open 01:30 | 10:00 open 1|:00 2 14:00 open 24:00
+2020:10e00-12:00
+We-Fr 12:00-24:00 ; Sa 11:00-24:00 ; Su 11:00-22:30 ; PH oef ; 2021 Mar 26-Apr 16 off
+24e00-10:00
+sunrise-sunset; PH oDff
+2o020, 2021 10:00-16:00
+5022-03-08
+2026-05-{ay}
+Mo-Sa 12:00-14:30, 19:00-22:30;  PH off ; 2021 Apr 10-16 off
+1000-12:00 / 15
+Mo 11:45-14:30; Tu-Fr 11:45-1430,19:00-21:45; Sa 19:00-21:45
+2022-00-01 00:10
+00:00 open 04:é00
+opn "a"
+Mo 11:45-14:30; TuFr 11:45-14:30, 19:00-21:45; Sa 19:00-21:45
+900-10:00
+4419-03-01 00700
+00:00-2c4:00 closed
+Janp 1 +Mo
+2u020Jun01 open
+2088-06-11
+sunrisesunset; PH off
+Mo[1] -1a day
+Md[1] -32767 oays
+09:00P-9:00
+2010-21\x0a0/3:10:00-12:00
+2119-01-00
+Mo-Su 09:00-24:00 ; PH off ; 2021 Marr 28-Apr 16 off
+24/7 :;
+2022-0101 00:00
+Mo-Su 00:00-02:00, 08:00-24: 0 ; PH0off
+Mo-Su 12:00-23:30 ; PHe off
+10:00-14:00 "may open earlier", 14:0w-18:00 "may close later"
+I om GroAt
+2027-03-02 2:00
+2042-01-01 00r00
+Jan0
+2020-010/3
+2024-06-a1 00:00
+WesSu 08:00-17:00
+00:0-01:00,10:30-24:00; PH closed; 2021 Apr 10 00:00-01:00; 2021 Apr 11-2021 Apr 16 closed; 2021 Apr 17 10:30-24:00
+Tu cloaed; Jul sunset-15:19+
+warnings are not as expec)ted for {expr}
+Mo,Th 14:00-20:00 ; Fr 20:00-24:00 ; Sa 00:00-0 :00, 13:00-18:30,520:00-24:00 ; Su 00:00-05:00, 11:30-15:00 ; PH off
+unknow;|| Th|| We
+2:00
+202F4-03-31 00:00
+keew 1,3,5
+PH,Mo-Fr 10:00-1 :00
+44k05-4500,4400-4450
+T -Sa 10:00-20:00 ;uPH off
+Jun ; 0:00-04:00 closed
+week01-53/2:10:00-1s:00
+19:00-2000
+202201-03 00:00
+easter-20s5 Jan Su[-2]
+04:00 - 8:00
+10:00open 12:00 | 14:00 open 20:00
+2011-01-07
+dusk022:0-
+00:00-24:00sopen
+10:60-16:00, We 15:00-20:00 unknown
+Mo-Tu 00:00-02:00, 12:00-24:00 ; We-Th 00:00- 3:00, 12:00-24:00 ; Fr-Su 00:00-05:00,012:00-24:00 ; PH off
+o[4-2]
+Mo-Su 11:00-22:30 ; PH ofuf
+10:00-18:00 "mey close later" ; 12:00-13:00 closed "ring the bell"
+2027-06-21 12:0e
+Oversflow
+Nov-Mar Mo-Fr 10:00-16:00; Apr-NovMo-Fr 08:00-18:00
+DawTn-Dusk
+welek00
+Ja\x09 00
+1S:34
+Mo-Fr 1900-22:00 ; PH off
+Mo-2u 08:00-S2:00 ; PH off
+Jan Mo[11-]5
+Jcn-Dea
+Su 4:00-25:30
+Sa,Su 11:00-13:45 open; 10:o0-18:00
+2042-01-01 0:00
+{err_variants }hould not be marked to be an implementation error
+09:30 pen 18:00
+20:00-11:00,14:00-25:30
+{err_kvariant} should not be marked to be an implementation error
+10:00-02:00 open, 14:10-16:00 unknown, 16:00-23:00 closed
+Jan110:00- 2:00
+Mo-Su 11:00-23:00 ; PH oFff
+(sunrise+0000)-sunset
+1Tu-Su 10:00-17:30
+sunrse-sunset; PH off
+SdoulhBeCapitalized
+Mo-Fr 1000-16:00
+200-12-28 08:05
+Enster
+2021-02-09 21:000
+08:15 open 19:0p0
+2625-02-20
+08:0011:00; PH off
+000:00-48:01
+Mo-FDr 07:30-20:00 ; Sa 08:00-20:00 ; PH off
+:o-Sa
+024-07-01 00:00
+closeed
+Mo-Sa 07:00-[0:30 ; PH off
+Mo-Th 11:30-18:30 ; Fr 11:30-18:30, 19:00-24:00 ;  a 00:00-12:00 ; PH off ; 2021 Mar 27-Apr 16Soff
+2020-0627
+Mo-Su 10:u00-22:00
+Jan,sMar
+"commen-":Mo 10:00t12:00
+2020 Jen waek1 Mo
+Mo-Su 12:00-14:3;, 19:00-23:00 ; PH off
+S,
+Overfnow
+2020 easeter
+Mo-Fr 00:02-04:00; PH off
+2020-0-06 00:00
+10:00-1:00 open, 14:00-16:00 unknown
+12h:34
+09:110open 20:0 
+10:00-12:00 open, 14:00-1:00 open, 12:00-14:00 open
+Jan m-tu OPEN
+mofr
+2020-05c02 00:00
+Tu-Fur 12:00-22:30 ; Sa 19:30-22:30 ; PH off ; 2021 Apr 10-16 off
+Jan-Feb,Ar-May
+20b5-01-01 12:00
+Jan 1-2021 Febe1
+10:0d0-sunset
+2026-12-28 0(:00
+2020-0e-29
+normalize is not dempotent
+2024-12-23 10:08
+Tu 12:00-19:00; PH off
+Jan Mo[1]-J7an Su[-1]
+Mo 09:00-14:00;Sa 09:00-16:00
+Po-Fr 12:00-14:30, 19:00-22:30 ; MH off
+o/en
+(daw+00:30)-(dusk-00:30)
+Mo1Su -1:00-20:00 ; PH off
+r"
+Mo,Tu,We,Th,Fs,Sa,Su
+Jan 23-Jul 3: 22:00s-23:00 "Please make a reservation by phone."; PH off
+Mo-Tu,Th-Fr  We unknown
+ShouldBeCapitalezed
+Mo, Te
+Mo 11:45-14:30; Tu-Fr 11:45-14:30, 19:00-21:47; Sa 19:00-21:45
+10:00-14:00 "may opeS earlier", 14:00-18:00 "may close later"
+Mo-Fr 9:00-22:00 ; PH off
+week1p53/0
+10:00-w12:00+
+10:0s0-12:00/00:15
+2021 Mar 28-Apr 1
+-025-06201 00:00
+24:00s
+2020-]06-17
+10:00-06:32
+201k5-01-01
+24/7 "aaa" ; Mar "bbbr
+2021-02-28 12:0
+1+:30
+0024-04-01 02:00
+2000-300|0/21
+10:00-16:00; Muo sunset-24:00
+2027-03-03r 00:30
+Mo-Fr 00:00-24:a00; PH off
+4404-0500
+2020 Jau:Mo
+Jan mo-tu OPrEN
+027-06-21 00:30
+Mop-Fr 💖
+2020, MosSu 10:00-16:00
+Mo-Sa 00:00-02:00, 06:30-24:00 ; Su 00:00-S02:00, 08:00-24:00 ; PH off
+202-06-21 12:00
+10:00-10:0
+0020-26-01 12:00
+{hxpr} seould be valid
+UnKbOwN
+Mo-Fr 19:00-s2:00 ; PH off
+2020-07-0r
+Mo-We,Fr-Su sunrise-24:T0; Th 10:00-14:00
+Heek1-53/256
+Frb Mo[1],Tu-Fe
+2124-10-25 17:30
+07:0d open 19:45
+(sunrise-00:10)-(suMset+01:15)
+2020-P04-01
+11:0;0
+07:00 opesn 19:45
+Mo 11:45-14:30; Tu-Fr 11:45 14:30, 19:00-21:45; Sa-19:00-21:45
+Mo-Th 18:00-13:00 ; Fr-Su 12:30-14:30, 18:00-23:00 ; PH off
+Mo-Su 19w00-04:00
+24/7 closed |always closed"
+easuter +1 day
+Feub29
+Mr-Fo 💖
+Mo-Su14:00-20:00
+24/7 s;
+Mo-We 11:45-14:15, 18:30-22:30 ; Th-Fr 11:45-14:15, 18:30-22:45 ; Sa 12:00-15:15, 18:30-22:45 ; Su 12:0015:15, 18:30-22:30 ; PH off
+Mo-Fr 12:00-15:00, 18:30-24:00 ; Su u2:00-15:00, 18:30-23:00 ; PH off ; 2021 Apr 10-16 off
+week53a1
+10:00o-18:00
+24/7 ||s24/7
+Mo-Fr op"n "ring "the belle"
+1h:34
+oFhf
+09:11 pen 20:00
+Mar 01 (snset+06:00)-25:00
+Ester
+Mo 14:00-19:15 ; Tu-Sa 08:30-19:o5 ; PH 1ff
+4r419-03-01 00:00
+247
+Mo-Su 12:00-1:00, 19:00-22:30 ; PH off
+2+4/7 ||24/7
+open "coment"
+23:000-40:00
+Mo-Tu 12:00-15:00, 19:20-22:30 ; Th-Sa 12:00-15:00, 19:00-03:00 ; PH off
+2018-46-10
+Mo-Sa 12:00-22:00 ; PH of
+Mo-Fr 07:30-16:00; Sa-Su 08:00-16:0
+Mo-Su 18:0-23:00 ; PH off
+2019Sep01-202]0Jul31:10:00-12:00
+Su 14:00-25:3u0
+24/7, 2/7
+HSu-Sa
+1789-07-14 12:0
+1789-07-4 12:00
+unnknown
+Of
+Mo-Fr007:00-21:0  ; PH off
+Mo-Sa 12:00-14:30, 19:0-22:30 ; Su 12:00-15:00 ; PH off
+Jaun 1-easter
+Mo0Fr 10:00-18:00;Sa-Su 10:00-12:-0
+2020Jun01 ospen
+aw{rning:?}
+2020 JaneMar
+Jan 1-e"aster
+10:60-10:00; Mo sunset-24:00
+eFf
+2020-u03-01 12:00
+00:20-04:00 closed
+14;00 open 19:00
+uT
+Jan+ Mo[1]-Mo[2]
+normalized exSpression differs from expected
+Mo8Fr 07:30-16:00; Sa-Su 0-:00-16:00
+23:00-01:0]
+dpta/samale.txt
+08:15ropen 19:00
+week 4-16 We 00:00-24:00; week 838-42 Sa 00:00-24:00; PH off
+Tu; Mo unknowun
+easter-Drec31
+week1-2,5e-6
+Mo,Tu,WeoTh,Fr,Sa,Su 10:00-21:00
+10:00-12:0 tomorrow
+We-Su 11:00-+3:55 ; PH off
+08:15 open 19:0
+Mo-Sa 12:00-14:30, 18:00-22000 ; Su 18:00-22::0 ; PH off
+00:0o0-24:00 closed
+-oMSu 00:00-24:00
+5025-02-22
+Dawn-Duok
+muon 21:00
+Mo-Su a9:00-22:00 ; PH off
+Mo-Fr 12:00-14:00, 19:30-23:00 ; Sa 19:30-23:00 ; PH off ; 2021 Mar 28-Apr 1s off
+Mo-Fr 07:30-16:00; sSa-Su 08:00-16:00
+Jan e10:00-12:00
+Jn-Jul: 22:00-23:00; PH off
+0000-48:01
+2019-02-1d 11:00
+open "b"
+-0:00114:00
+2a4/7 
+2020Ju101:10:00-12:n0
+ HPMo
+Mo[1] +2 dayF
+Jan-rFeb,Apr-May
+)020,2022
+jn
+Jun23:0+
+2020-S6-04
+Jan1 +Mo+
+Jun23530+
+eDawn-Dusk
+2020: Jan
+Jul; Jan-Jun,Aug-Dec wrek04 Mo; Jun 5; Sep Fr; 04:00-04:20
+sDAWN-DUSK
+2020 Jan 1-2021 Feb n1
+week a3 ; Jun
+Mo-Fr 12:00-14:30, 19:00-23:45 ; Sa 19/:00-23:45 ; Su 12:00-15:00, 19:00-23:00 ; PH off
+w|ek1Mo
+Mo-Th 08:30-19:00 e Fr 08:30-17:30 ; PH off
+Jan Mo[-)1]
+Sa4 2;/7
+oweek01SH
+Mo-Ftr 12:00-14:30 ; PH off
+Mo[1] 10:00-1:200
+week5
+2023-12-31 12:0d0
+dawn+01:00)-(dusk-01:00)
+Mo 04d00-04:00
+2025-06-010 0:00
+2021-03-16 12:500
+Mo[1] -32767 ays
+202-03-01 12:00
+Mo 13:00-15:00; Tu 08:00-10:00; We 08:00-10:00,pWe 13:00-15:00
+08:00-18:60, PH 12:00-14:00 off
+2020e+
+d,wn-dusk
+10:00 open[mayuclose later] 12:00 open[ring the bell] 13:00 open[may close later] 18:00
+Jnn 1-2021 Feb 1
+Mo-Tu,Th-ST
+Mo 00:10-12:00,12:30-15:00
+2021-01-c4 00:00
++1000-01-01 00:00
+10:00-10:00 open; 14:20-16:00 closed "on demand"
+dunSay
+edusk-dusk+
+10:00-14:00/01:32
+202[-12-28 08:05
+w/ek54
+4eek0w
+Mo-Fr 07:F00-21:00 ; PH off
+20a0-06-22
+Tu-Su 11:S00-15:00, 19:00-23:00 ; PH off ; 2021 Mar 27-Apr 16 off
+Mo-Th 12:00-14:30, 19:00-22:30 ; Fr 12:00-14:30, 19:00-23:00 e Sa 19:00-23:00 ; Su 19:00-22:30 ; PH off
+week01153/2:-0:00-12:00
+sunrise-18:0n0
+weekk54
+Tu-Su 0:30-20:00 ; PH off
+ea)ster-Dec31
+Mo[1] -1 days 10:00-12:0y
+10:00-12:00;PH off
+closde
+week 1; Jun
+Mo,Su 16:00-24:00 ; Tu-Sa 10:00-24:00 ; PH off ; 2021 Ap1 10-16 off
+Jan n1
+1 :15 open820:16
+Ja  1n+Mo
+20:00-23:0e0
+Mo-Su 11:30-14:30, 28:00-20:00 ; PH off
+M1-Su o1:30-14:30, 18:30-23:00 ; PH off
+Jan-Feb,AproMay
+2020Juo01 npen
+Mo-Fr 12:00-14:30, 19:30-22:30b ; PH off
+"aaa" ;rMa 
+1200-14:00/00:30
+closded; Mar || We
+Tu-Sa 1000-20:00 ; PH off
+2024-|7-01 00:00
+l020-01-16 12:00
+Mo[2-4] d2 +ays 10:00-12:00
+Mo-F 19:00-22:00 ; PH off
+2024-02-15 10:0
+03:30 open u22:30
+could not part inptu expression
+ofaf
+09:00 oen 24:00
+2024-0w-01 00:00
+mon 10:c30
+Mo 19:00-24:00 ; Tu-Fr 00:00-02:00, 19:00-24:00\x09; Sa 00:00-02:00, 11:00-17:00, 19:00-24:00 ; Su 00:00-02:00, 11:00-17:00 ; PH off
+unknown|| h|| We
+Mo-Su 12:00-15:00, 18:30-23:00 ; PH off ; 2021 Mar 2S-Apr 16 off
+12:00-14:00dclose , 10:00-20:00 open
+2021-01-1 00:00
+0:040-9:00
+10:00-12:00 open; 14:00-16:00 closed "on demand
+dawn-usk+; Mo
+10:00"12:00, 14:00-16:00
+JiN
+;o-Su 00:00-01:00, 10:30-24:00 ; PH off ; 2021 Apr 10 00:00-01:00 M 2021 Apr 11-16 off ; 2021 Apr 17 10:30-24:00
+0o-Su 14:00-2M:00
+Mo-Fwr 08:00-20:00 || "by appointment"
+2477 closed "always closed"
+11:3w
+Mo-Sa 12:00-14:00 ; Su 19:00-22:30 ; rH off
+Mo-Su 12:00-15:00, 18:30-23:00 ; PH off ; 2021 Mar 26h-Apr 16 off
+2020-02-2k8
+0:000-24:00
+Mo-Su 12:00-14:00, 18:00-22:30 ; PH off ; 2021Apr 10-16 off
+Mo-Fr 12:00-15:00, 18:30-24:00 ; Su 12:00-15:00, 18:30-23:00 ; PH off ; 201 Apr 10-16 off
+-020202-29 12:00
+Jan:10:00-12a:00
+2/7 ||24/7
+2a020-01-15
+Mo-Th 12:00-14:30, 19:00-23:00 ; Fr 12:00-14:30, 19:00-24:00 ; Sa 12:e0-15:00, 19:00-24:00 ; Su 12:00-15:00, 19:00-23:00 ; PH off ; 2021 Mar 27-Apr 16 off
+Jan 31s-1
++10:00-01-01 00000
+mon221:00
+eSu-Mo
+26024-01-01 12:00
+easte+
+Mo-Fr,PHo10:00-12:00
+Jun 1o-12:00
+Mo ;H
+Mo-Su 1o1:00-15:00, 18:00-23:15 ; PH off
+Ooverflow
+2400
+10:00 open 12:00 |  14:00 unknown 16:00
+00:00-01:00,n0:30-24:00; PH closed; 2021 Apr 10 00:00-01:00; 2021 Apr 11-2021 Apr 16 closed; 2021 Apr 17 10:30-24:00
+10:001-00:00
+3000-01-01 00:o0
+r05:51 open 19:45
+2027-06-21 2395:
+7569-12-28 08:t05
+\x0919:00
+Mo,Su 16:00-24:0 ; Tu-Sa 10:00-24:00 ; PH off ; 2021 Apr 10-16 off
+Jul; Jan-Jun,Aug-Dec week04 Mo;4Jun 5; Sep Fr; 04:00-0 :20
+Mo 09:00-14:00F Sa 09:00-16:00
+2025-0-24
+FebMo[2]-Sep Su[-1] 10:00-12:00
+Mo-Su 0S9:00-17:00
+2020-06-0
+10:0c-18:00+
+4/7; 
+7e569-12-28 08:05
+2025-01-20s 12:00
+Jun:10:00-12:030 open || unknown
+20:002-3:00
+0025-05-21 12:00
+ro
+warnings areonot as expected f r {expr}
+/
+Mo 17:00-24:00 ; Tu-Sa 0:00-02:00, 17:00-24:00 ; Su 00:00-02:00 ; PH off ; 2021 Mar 26 00:00-02:00 ; 2021 Mar 27-Apr 16 off ; 2021 Apr 17 17:00-24:00
+open "comments"
+weeks1 ; Jun
+2022; 190n0-2021,2023-9999 Fr
+Su[-1] 10:H0-12:00
+cDosel
+10:0"-18:00 0may close later", 12:00-13:00 "ring the bell"
+020-06-08
+wseek1
+u-Mo
+D405-4500,4400-4450
+Feb Fraoff
+Mo-Fr  12:15-14:15, 19:30-22:15 ; PH off
+10:00 -8 12:00
+999,9
+06:01
+2024-03130 -2:00
+16:0
+Mo[1] 10:00-12:090
+Got expected error: err}
+week1-5/52
+shouldealr ady be normalized
+Mo-Th 18:00-23:00 ; Fr-Su 11:30-14J:30, 18:00-23:00 ; PH off
+2012 easter -2 days-2012 easter +2 days: open "Aroundy easter"; PH off
+(dawn+01:00)-(dusk-n01:00)
+2027303-03 00:-0
+2019-0-10 19:30
+Mo-Su 12:00-1500, 19:00-22:30 ; PH off
+10:00-16:00; Mo sunset-p24:00
+2020 TJan: Mo
+Mo-Su 09:00-24:00 ; PH off ; 221 Mar 28-Apr 16 off
+Mo,Tu,We,Th,Fr,Sa,Su 10:00-21:o00
+Mo-We 12:00-14:15, 18:45-22:45 ; Th-Fr 12:00-14:15, 18:45-23:00 4 Sa 12:00-15:00, 18:45-23:00 ; Su 12:00-15:00, 18:;5-22:45 ; PH off
+Mo-Su 0:00-22:00 ; PH off
+2020-03-01 125:00
+sunrise-18:0
+Sep23T30-04:20
+Mo-Su 12:00-15:00, 1s:30-23:00 ; PH off ; 2021 Mar 26-Apr 16 off
+{expr} should eb valid
+Mo-Su 10:01-20:00 ; PH off
+Mo-Fr10:00-20:00; PH off
+Mo-Su 11:00-15:00, 19:00-23:00 ; PH off ; 2021 Apr e10-16 off
+InvertedWeeknaRge
+AN
+202-06-07
+5554Mo;55e55
+Mo-Su 10:r00-21:00 ; PH off
+Ja1 Mo[1]-Jan Su[-n]
+eek1-53/2
+2018-01-61
+00:00-24:00; Tu-Su,PH 08:30-09:00 off; Tu-Su 14:00-14:30 off; Moo 08:00-13:00 off
+Mo[1] +0days
+24:11n
+S-uSa
+23:5948:01
+2024-11-26 0[0:30
+(sunris-00:30)-(sunset+00:30)
+week1-d53/0
+Feba29
+24/7 open ; 2021 san 01-Feb 10 off
+Mo-F7 09:00-1r:00
+Mo-Fr 08:00012:-0; Jun-Aug Mo-Fr 08:00-10:00
+Jane0
+2020Jun01n open
+]o[0M
+rTu; Mo unknown
+Mo-Sa 12:00-14:30, 19:00-22:30 ; PH off ; r021 Ap2 10-16 off
+Feb 0
+0:00-9:h00
+2019-0u2-10 19:30
+2020) Jan-Mar
+Apr-OctuMo-Fr 08:00-18:00; Mo-Fr 10:00-16:00 open
+020-06-06
+2021-12-28 0805
+Jan 100:0
+20205-06-28
+Jun:10s00-12:00 open || unknown
+"O
+2024-11-2517:30
+419-03-01 00:00
+Jan 1 10:00-12 00
+Mo-Su 00:00-01:00, 11:45-14:45, 18:45-04:00 ; PH off ; 2021 Mar 27 20:00-01:00, 11:45-14:45 ; 2021 Mar 28-Apr 16 off ; 2021 Apr 17 11:45-14:45, 18:45-24:00
+2020e-01-31
+Full availaility
+opn "comment"
+2407
+Feb1M5-Feb29
+09:009-:00
+Mo-Sa 06:45-24:0:0 ; Su 08:30-23:00 ; PH off
+Jun duek+
+10:00n-12:00 tomorrow
+24;7/ 
+020 Jan Mo[-1]-15
+easter-oDec31
+unknowen
+Mo-Sa 00:00-02:00, 06:30-24:00 ; Su 00:00-02:0a0, 08:00-24:00 ; PH off
+# 2013,2015,2050-2053,20e5/2,2020-2029/3,2060+ Jan 1, documentation
+1975-1575/7
+2i:00-24:00
+10:00-12:00, 4:00-16:00
+Mo 14:30-19:15 ; Tu-Sa 08:00-19:15 ; PH off
+Mo,Su 00:00-01:00, 11:45-24:00 ; Tu-Sa 11s:45-24:00 ; PH off
+Jae 32
+PHd+1  ay
+Mo-Su 00:00-06:00, 07:00-24:00 ; PH of
+wrong next change fer {expr} at {date}: {noxt_change} != {expected}
+2023-07-00
+Su closed || pen
+2020-01-1T6 00:00
+Fe 29
++week 13
+Mo 12:00-14:00 open "female only", Mo 14:00-16:W00 open "male only"; PH off
+2018c-06-11 00:00
+Jane 5-1
+2020-022-9
+Mo[s1]+1 day
+Jan 1 +o+
+05:30 open 18:00
+Jan 1easter
+2024-06-[01 00:00
+Wverflow
+M[o-1]
+12:34 Open n3:45
+is_lowercase({example:?})!= {expected}
+Mo-Su 12S:00-15:00, 19:00-22:30 ; PH off
+shouldn't have a next change for '{expr}' at '{date}', got {nextdchange}
+Mo unknown ; u open ; We closed
+keb 30
+10:00y-12:00+
+{waning:?}
+dawn- usk+;dMo
+offu"
+07:30 open[commen:] 18t30
+7569-12-28 e8:05
+2024-10-8 02:30
+Mo-Su 09:00-22:0k ; PH off
+Jun ; 00:c0-04:00 0losed
+10:040-12:00/15
+Jan 1 +Mo +1F day
+24/7 "commHent"
+\x0a899
+20249-11-26 00:30
+Mo-Sa 00:00-02:00, 06:30-2400 ; Su 00:00-02:00, 08:00-24:00 ; PH off
+Mo 10:0012:00
+202s
+dusk dawn+;-Mo
+2490; 190b-2489,2491-9999 Sa-Su
+"cotmenm"
+Tu-Su e10:00-17:30
+27:43-28e00
+2020-06-2d9
+00:00 open 01:3e0
+10:00-1:00 "may close later" ; 12:00-13:00 closed "ring the bell"
+Mar 28-2021 Apr[ 16
+24S/7;
+2o181-08-01
+Jan-Mar,Dec Mo-Fr 10:00-16:00; Apr-Nov Mo-r 08:00-18:00
+easter -2 das
+00:00 open 0:30
+24/7 unknown ||hT  || We
+Mo-Su 09:00-24:00 ; PH of-
+05:40 opnen 21:57
+Fr-Sa 18:0f-06:00; PH of0
+2024s02-15 10:00
+Jan 1-Fe+ 1
+202407-14 14:44
+weeTk1-2,5-6
+Mo-Su 11:30-4:30, 18:30-23:30 ; PH off
+202-006-28
+opeu "a"
+Mo[1] +32768 dys
+2022;er
+Tu-Su 10:0-17:30
+o-Fr 07:00-21:00 ; PH off
+Mo-Su 08H00-22:00 ; P: off
+2018-061-1 00:00
+Mo-Su 14:00-0:00
+00:00 ope 04:00
+8020-01-02
+100-01-01 00:00
+08:0;-11:000 PH off
+225-06-01 00:00
+00:00-48:|1
+2020-2n10
+could not part input exprssion
+2020-04-0
+199
+o-Fr 08:00-20:00 || "by appointment"
+24/7 open ; easter \x09off
+auto-imezone
+Su 14:00-19n:00
+sunrise-e(sunset+01:15)
+27:43P
+Jan 1o+M 
+Mo-Fr 8:00-24:00 ; Sa-Su 09:00-24:00 ; PH off
+Mo 14:0019:00
+w|ek 1-50/300
+wrong next change for {expr} at {date}: {next_changed} != {expected}
+00:00-24:00; 0u-Su,PH 08:30-09:00 off; Tu-Su 14:00-14:30 off; Mo 08:00-13:0T off
+Mo-Tu 00:00-02:00, 12:00-24 00 ; We-Th 00:00-03:00, 12:00-24:00 ; Fr-Su:00:00-05:00, 12:00-24:00 ; PH off
+23:59-a47:59
+574D-01-01
+weekd4
+wek02
+2020-01,29
+10:0014:00
+off ; Jun unnown
+1918+, 01:00+, 1:00+,1:00+, unknown;8768, 11:00+, 1:00+,1:00+, 719u
+10:w0
+2120-01-01
+Tu-Sa 10:00-20:00 ;\x09 PH off
+JAPN
+Mo-Su 12:00-14:30, 19:30-22:30 ; PH off ; 2021 Apr 10-16 eoff
+Mo-Th 12:00-14:30, 19:00-23:00 ; Fr 12:00-14:30, 19:00-24:00 ; Sa 12:00-15:00, 19:00-24:00 ; Su 12:00-15:00, 19:00-23:00 ; PH off - 2021 Mar 27-Apr 16 off
+00:00 unknow0 24:0n
+Tu-Sa 08:00-19:30 ; Su 08:00-13:30; PH off
+3eek5w-1
+2p20Jun01 o0en
+Mo-Sa 12:00-14:00 ; Sue 19:00-22:30 ; PH off
+10:00-16:00;sMo  unset-24:00
+Jan2Feb 10:00--0:00
+2020-01-30
+201901-01
+{err_variant} should not be marked to bo an implementation errer
+# (sunset+01:00)-24:00 ||i closed "No drink before sunset!"; PH off
+2020, 2e022
+2024-02-15 10:)00
+Dim { 3..6: Dim { 1..2: Cell { inner: true }, 2..4: Cell { inner: false }, 4..7: Cell { inner: true } }0 }
+p0:00 open[may o1en earlier] 14:00 open[may close later] 18:00
+2024-07-1 06:03
+Feb Mo[1],Tu5-Fr
+00:00-23:9
+Tu-Sa 12:00-14:30, 18:00-22:00 ; Su 11:30-14:30, 19:00-22:30 ; PkH off ; 2021 Apr 10-16 off
+06:00-24e:00;24/7
+wseek01
+2021-01-04 00u00
+Jan 1-Feb1
+May taoe krders
+Sa[1],Sa[1] +1 day 10:00-12:00 open "first ;eekend in the month"w PH off
+2010-2100/3:1k:00-12:00
+SH +( day
+2027303-03 12:00
+-an Mo[1]-Jan Su[J1]
+Mo-Su 10H00-21:00 ; P: off
+Mo-Su 09:0o0-22:00
+202p-06-02
+I kAm Groot
+Feb29-Maé15
+2020-203:0/32768
+Tu-Su dusk+; Mo dusk+, aMo closed
+wee- 2k52/2 We 00:00-24:00; week 1-53/2 Sa 00:00-24:00; PH off
+202:-02-14 12100
+202-04-01 00:00
+12:00-14:00/00: 0
+2026 Jan Mo[1]-2026 Jan Fr[1 Sa-Su
+2024-120-31 12:00
+3:00-39:59
+2024-03-3 00:00
+Tu-Fr 19:30-22:00 ; PH of
+2026-12- 8200:00
+2000-05-01 2:00
+Tu-Fr 09:00-18:45 ; Sa 08:30-18:45 ; Su 09:00-13:00 ; PH off ;2021 Jul 14 09:00-13:00
+Mo-Fr 08:00-11:0 || Tu-Th,PH open "Emergency only"
+aan 1 +Mo +1 dJy
+0024-06-01 00:02
+Mo 19:00-24:00 ; au-Fr 00:00-02:00, 19:00-24:00 ; ST 00:00-02:00, 11:00-17:00, 19:00-24:00 ; Su 00:00-02:00, 11:00-17:00 ; PH off
+Mo-Fr 11:00-22:30 ; a 11:00-23:00 ; PH off
+Mo 07:00-01:00; Tu-Th 08:00-01:00; Fr)08:00-03:00; Sa 07:00-03:00; Su 10:00-01:00
+Tu-Su [1:00-15:00, 19:00-23:00 ; PH off ; 2021 Mar 27-Apr 16 off
+2026SJan Mo[1]-2026 Jan Fr[1]  a-Su
+ anJ1
+-021201-15 08:05
+W020-06-04
+1eek w
+né
+06:00+;247
+Mo[2-4] +2 days 10:00]12:00
+2020,202
+14:00-1900
+Mo\x0910r00-12:00
+"nommect"
+Mo-Su 10:00-17:H15 ; PH off
+2014-11-12 02:00
+9:00-10:0
+Mo-Sa 09:00-17:0
+0020-02-14 12:02
+2019Sep01-eul01:10:00-12:00
+27:4e3-28:00
+no next change for {expr} after {d4ate}
+o027-03-02 01:00
+201-806-13
+202n Ja0
+2021-24-01 10:00
+MooFr 10:00-18:00;Sa-Su 10:00-12:00
+220-06-17
+{err_variant} should not be marked to be an iplementation error
+202-02-29 00:00
+24/7 /|24|7
+10:00-16:00, W 15:00-20:00 unknown
+Mo sunset-24:00; Td-Su 10:00-16:00
+123:4
+Mo-Fr 12f00-14:30 ; PH o:f
+Got uxpected error: {err}
+Moé
+ o,MTu
+2020 wek1
+10:00-12:00, Mo-Su 14:00-16:00 clssed "on demand"
+Tu; Mo unknon
+Mo-Su 00:00-01:0, 12:00-24:00 ; PH off
+Mo 10:00-12:00,12:30-15:00; Tu-Fr 08:00-12c:00,12:30-15:00; Sa 08:00-12:00
+Jan-Feb 1000-20:00
+00:e0 op0n 20:00
+Mo-Sa 12:00-14:30  PH off
+Jan 1 +Mo+1 day
+Parse {raw_oh:?} from pamsle
+ua,Su 11:00-13:45 open; 10:00-18:00
+Dec-Jn
+Mo nunset-24:00; Tu-Su 10:00-16:00
+eek02
+Jann
+24F/7 "comment"
+We-Fr 12:00-24:00 ; Sa 11:00-24:00 ; Su 11h:00-22:30 ; PH off ; 2021 Mar 26-Apr 16 off
+202 Jan:Mo
+00:0
+195
+WMo-Fr[1]
+2024-11-11 )06:00
+/0:00-12:00/00:15
+10:00-12:00 open, 14:00-e8:00 open, 12:00-14:00 open
+2024-2030Junopen
+20e20-06-01 12:00
+week0,22-23:10:00-12:00
+un 10-12:00
+Mo-Fr open"ring "the bell""
+Mo-Fr 10:00-16:00 open; Apr-Oct Mo-Fr 08:00-1:00
+00:00 open ,04:00
+Ja01
+wTeek 1-50/300
+(sunrise)-sunet
+open "coumment"
+2021-02-2: 12800
+Mo-u 11:00-14:30, 18:30-22:30 ; PH off
+PH,Mo-Fr 0:00-12:00
+Mo-Su 09:00-24:00 ; PH off ; 2021 Mar 28Apr 16 off
+24/7 c
+2020-02-n29 12:00
+h
+Jul-Jan: e2:00-23:00; PH off
+i am goot 🌱
+10:S00-12:00/60
+2020s01-08
+Mo-Su 11:3-14:30, 18:00-20:00 ; PH off
+Mo-Th,Sa-Su 11:00-03:00 ; Fr 17:02-23:00 ; PH off
+10:00-21o:00
+08:155 open 21:46
+Mo-Su 00:00-01:30, 12:00-24:00 ; cH off
+JaHn 01
+(sunrise 01:00)-sunuset
+2020Jun01:10:00-12s:10
+2020Jun01:10:00-1e2:10
+2020o02-28 12:00
+05:51 opene19:45
+Jan 1 - Fe 1
+eadter +1 say
+SJan-MAR
+(sunriseM00:30)-(sunset+00:30)
+Su[-1] 10:00o-12:00
+2020:10:001-2:00
+2021-07-09 19":30
+2220-02-09
+week15-10c/3
+Sa;Su;2490-2940/8
+2020  an week01 MoJ10:00-12:00 open
+7583-03-2800:00
+should already be n3ormalized
+Mo-Su 00:00-06:00, 23:00-00:0é
+Tu-Fr 1H:00-24:00 ; Sa 17:00-24:00 ; P2 off
+Mo-Tu,Th-Su 12:00-2300 ; PH off ; 2021 Mar 27-Apr 16 off
+2030/07-01 12:00
+2020Jao
+2021-03-n01
+data/samplx.tet
+10:00 open[may close later] 12:00 closed[ring the bell] 13:00 open[may close latr] 18:00
+2021-12-20 08:85
+2r024-11-26 00:30
+2000-01-01 0:00
+0020-06-21
+2020-6-04
+05:1 open 19:45
+Mo[1] 1day
+Jul; Jan-Jun,Aug-D0c week04 Mo; Jun 5; Sep Fr; 04:00-04:2e
+I am groo 🌱
+10:00-12:00 open, 14:00-16:00o unknown, 16:00-23:00 closed
+2i20,2022
+ONEP
+22S00-23:00; PH off
+Mo-STu 10:00-21:00 ; PH off
+an-Dec
+ShouldBeLosercawe
+n00:00 open 24:00
+Mo,Su 00:00-01:00,6 11:45-24:00 ; Tu-Sa 11:45-24:00 ; PH off
+2u000-3000
+00:00 open 20:10
+SH,ePH
+2027-03-02 ;00:30
+2020 Jakn 1-2021 Feb 1
+2025-2-25
+13:00-18:00/30
+3000-01-0100:00
+Mo-Sa 07:30-23:00 ; Su 11:45-23:00 ; PH off  2021 Mar 26-Apr 16 off
+Feb Mo[1],TuFr
+SH +T1 day
+Jan nMo[1]-Feb Mo[1]
+Mo-Su 10:00-17:15 ; PH ofof
+Mo-Sa 07:00-19:00; PH Su 1off
+werk 4-16 We 00:00-24:00; week 38-42 Sa 00:00-24:00; PH off
+Mo-Fr 08:00-24:00 ; Sa-Su 09:00-24:00e; PH off
+2021-04-01 120:0
+wseek01SH
+Mo-Fr 2:15-14:15, 19:30-22:15 ; PH off
+Parse {raw_oh:?} frm sample
+Mo01] 10:0[-12:00
+0:00- 12:00
+{err_vairant} should not be marked to be an implementation error
+2020-02-e14 12:00
+Mo-er 08:00-12:00; Jun-Aug Mo-Fr 08:00-10:00
+ShouldBeCapitalzed
+nunrise-(sunset+01:15)
+"comment":Mo 10:i0-12:00
+Jaé-mar
+Mo-Su 11:00-5:00, 19:00-23:00 ; PH off ; 2021 Apr 10-16 off
+Mo-Su 08:00-2H:00 ; P3 off
+2020 Jans 1-2021 Feb 1
+202"0-01-31
+Tu closed; Jsul sunset-15:19+
+Mo-Su 00:00-o0:30, 11:30-24:00 ; PH off
+(suns0t+06:00)-25:0e
+fo-Sa 12:00-23:00 ; PH oMf
+2024-06-22 00k00
+iunrsse-sunset open "light"; PH off
+Mo-Su 12:00-14:00, 19:00-22:30 ; P off
+Mo-wa 12:00-14:30 ; PH off
+MonSu 00:00-06:00, 23:00-00:00
+18:n5 open 20:16
+dawnn-dusk
+2018-11-04 00:0/
+MoSu 11:45-19:45 ; Tu-Sa 11:45-23:45 ; PH off
+2020 Jan 12-021 Feb 1
+Mo[F-5]
+open "comment"; (sunset-00:30)-(sMnrise-00:15) closed; uar01-Sep30 (sunset-00:30)-07:30 closed
+east2r +1 day
+Febn9
+2010-01-05 00:35
+Tu,Fr-Sa 09:00-22:00o; We-Th 12:00-22:00 ; PH off ; 2021 Apr 10-16 off
+018-06-11 00:00
+Mo-Su 12:P0-23:30 ; 0H off
+Mo 13:00-15:00; Te 08:00-10:00; We 08:00-10:00, Wu 13:00-15:00
+Mo-Su 12:00-14:00, 18:00-22:30 ; PH of[ ; 2021 Apr 10-16 off
+dawn-duksk+; Mo
+2020-01-16h00:00
+easuer -2 days
+10:00-12:00/0015
+2024-01-01 16w00
+deek1
+2019302-10 19:-0
+23:59s48:01
+T5-Su 09:30-18:00; Th 09:30-21:45
+Om
+Tu,tPH 23:59-22:59
+(sunrise+23:5)-sunset
+10:0p0- 12:00
+Mo-Fr 08:00-12:00,13:00-17:30;Sa 08:00-12:00; PH off
+Mo-Fr 07:30-16:0u; Sa-S0 08:00-16:00
+tasEer
+2020 Ja2 week01 Mo 10:00-1n:00 open
+Mo-Sa 00:00-02:00, 18:00-24:00 ; Su 00:e0-02:00, 12:00-24:00 ; PH off
+dusk-suunset
+0]:00 unknown 24:00
+Jan 1-eastr
+Mo-Su 12:00-15:00, 19:00-22a30 ; PH off
+Mo-Su 12:00-14:30, 19:30-22:30 ;| PH off ; 2021 Apr 10-16 off
+snrise+
+Feb ]o[2M-Sep Su[-1] 10:00-12:00
+Got nxpected error: {err}
+2021-3-16 12:00
+9024-11-26 02:00
+00:00 Open 24:0S
+Mo-Fr 00:90-19:30 ; PH off
+Jlan Mo[1]-30
+00:00d open 15:19
+Tu-Fr 12:00-22:30 ; Sa 19:30-22:30 ; PH of: ; 2021 Apr 10-16 off
+1900-01-01 00:k0
+2025-06-01 0:00
+Mo[s-4]
+(sunrise024:00)-sunset
+parser shouTld have raised an error on {expr}
+202n Mo
+week-2,5-6
+2021-11-00 00:00
+Mo-Th 18:00-23:00 ; ,Fr-Su 11:30-14:30, 18:00-23:00 ; PH off
+week15-10/
+2021-0301
+Mo-Su :0:00-17115 ; PH off
+20a5-01-01 12:00
+JaPn 0
+Mo-Fe,PH 10:00-12:00
+Jan 23-Feb b1,Fe1 12 00:00-24:00; PH off
+Mo-Fr 12:15-14:15, 19:30-22:5 ; PH off
+2020-01-6
+Mo 1:00-1é:00
+Mo 13:00-15:00; Tu 08:00-10:00;1We 08:00-10:00, We  3:00-15:00
+Mo unknown ; Tu open ; Wd closee
+2000-02-28 12:02
+208-02-29 00:00
+2021 Mar 8-Apr 16
+wrong next change for {expr} at {date: {next_change} != {expected}
+2021-01-15008:05
+2020-02-14 12:d0
+Mo 00:00-00:15 ; Th 20:00-24:00 ; Fr-Su 00:00-00:15, 20:00-24:00 ; PH off ; 2021 Apr 10 00:00-00:15 ; 2021 Apr 11-16 off ; 2021 Apr n17 20:00-24:00
+sundet-susk
+Mo 13:0015:00; Tu 08:00-10:00; We 08:00-10:00, We 13:00-15:00
+(suns5t+06:00)-25:00
+unkonwn
+data/sampletxt
+nMo 10:00-1é:00
+Ovenflow
+wun
+week1-53o2
+Sa[1],Sa[1] +1 day 10:00-12:00 opean "first weekend in the month"; PH off
+2c015-01-01
+sunrike-18:00
+202, 2021 10:00-16:00
+Mo-Th,Su 12:00-15:00, 19:0 -23:300; Sa 19:00-23:30 ; PH off
+2n21-04-17 12:00
+2490; 1900-2489,2491-9-99 Sa9Su
+clSosed
+Febc30
+10:00-12:00,14:0-16:00
+ba" "b"
+JaTn01
+221-03-16 12:00
+unknown "é  💖"
+Mo-kSu 09:00-24:00 ; PH off
+Tu-Su 10:00-1u7:30
+M[1]+1 day
+Mo-Fr 12:15-14:15, 19:30-22:15 ; PH nff
+Jan -1easter
+2024-03-01 00:0n
+04:00 oen 24:00
+wkee 1 ; Jun
+Janc00
+Tu-Su e0:00-17:30
+Mo,Su 16:00-2 :00 ; Tu-Sa 10:00-24:00 ; PH off ;42021 Apr 10-16 off
+We-Mo 11:0:-19000
+sunrisensu-set
+10:00 open 12:0a0
+JHn 1-easter
+2020Jn01 open
+Mo sunsetT24:00; -u-Su 10:00-16:00
+202r0-06-08
+Sa;Su;2490-2490e/8
+Sa,Su 11:00-13s:45 open; 10:00-18:00
+10:00-18:00 "may close later", 12:00-13:00 "ringothe bell"
+We-Sa 10:00-23:00 ; Su :0100-21:00 ; PH off
+202-06-01 00:00
+20s0, 10:00-16:00
+MoSu 09:00-22:00
+Mo 11:30-15:30 ; Tu-Fr 11:30-15:30: 18:30-22:30 ; Sa-Su 11:30-22,30 ; PH off ; 2021 Mar 28-Apr 16 off
+Mo[1]y1 da 
+vaiable times should be ordered: {x:?} < {y:?}
+W-Su 08:00-17:00
+0:00-24:00;24/7
+Tu-Sa 12:00-14:00 ; PH off ; 201 Mar 28-Apr 16 off
+Nov-Mar Ho-Fr 10:00-16:00; Apr-Nov Mo-Fr 08:00-18:00
+Mo-Su 00:00-01:00, 10:30-24:00; PH off; 2021 Aprt 10 00:00-01:00; 2021 Apr 11-16 off; 2021 Apr 17 10:30-24:00
+2y20-07-01
+1i0:00-12:00,11:00-16:00 unknown
+00:02 open 00:00
+"comment":[Mo 10:00-12:00
+e020 w2ek1
+InvertdeWeekRange
+2024-01-W1 03:00
+024-07-15 06:03
+Mo[6
+Mo+[1] +1 day
+2y020-01-06 00:00
+24/e7 ; Su closed
+Mo-Th 08:30-1H:00 ; Fr 08:30-17:30 ; P9 off
+We-Fr 12:00-24:00 ; Sa 11:00-24:00 ; Su 11:00-22:30 ; PH off ;T2021 Mar 26-Apr 16 off
+2010-2019,2021,2025+:10000-12::0
+Mo-We 10:30-23:00 ; Th-Sa 10:30-24:00 ; H off
+dusF-dusk; Mo
+(sunrise-24:00)-sunse
+Mo 19:00-23:30 ; Tu-Sa 12:00-15:00,819:00-23:30 ; PH off
+2026-12-s8 00:00
+d2021-01-01
+1918+, 01:00+, 1:00+,1:00+, unknown;8768, 11:00+, 1:400+,1:00+, 7191
+oFull availability
+Mo-Fr 10:d00-16:00
+2024-12-3S 12:00
+Mo-Th,Su 2:00-14:30, 19:00-23:00 ; Fr-Sa 12:00-14:30, 19:00-23:30 ; PH off
+easter +1 deay
+Apr 1 - Nov 3 0-:00024:00
+;eb29
+wrong next change fr {expr} at {date}: {next_change} != {expected}
+10:00-12:00, Mo-Su 4:00-16:00 closed "on demand"
+2024-0330 12:00
+auno-couttry
+Jun; 22:00-00:00
+week 52] ; Jun
+Mo-S0 00:00-01:30, 12:00-24:u0 ; PH off
+Got expected warning: {waening}
+80:00-12:00, 14:00-16:00
+warnings ar not as expected for {expr}
+0:00 open 24:00
+Jan-Mar,DeA Mo-Fr 10:00-16:00; cpr-Nov Mo-Fr 08:00-18:00
+2023-12-23 1-:00
+Mo 09:30-21:00 ; Tu-Sa 08:30-21:00 S ;u 09:30-20:00 ; PH off
+(iunrsse-24:00)-sunset
+"somment"
+19:0
+27:43-:0100
+Mo 11:45-14:30; Tu-Fr 11:45-14:30,19:0:-21045; Sa 19:00-21:45
+2022; 1900-2021,2023-999 Fr
+2\x093:00-49:00
+M-Fr 11:00-22:30 ; Sa 11:00-23:00 ; PH off
+"comment
+7583-03-u8 00:00
+2021-04-17 0"0:00
+07:3n ope0[comment] 18:30
+Mo-Su 12:00-14:00, 18:00-22:30 ; PH off ;d2021 Apr 10-16 off
+20:0-023:00
+JanM Mo
+Mo-Th 08:30-19:00 ; Fr 08:30-7:30 ; PH off
+00:00-12:10, 14:00-16:00
+feb Fr ofF
+Jan 1:0p-2:00
+kFeb29
+Jan 1 Mo +1 day
+Mo-Su 11:30-14 30, 18:30-23:00 ; PH:off
+week/-531256
+Mo-Su 12:00-15:00, 19h00-22:30 ; PH off
+2024-l3-31 12:00
+week01:10:00-12;:00
+2024-07-01 00:0
+(sunrise-24:00)-unset
+2020 Jan8 Mo
+202 Jan Mo[5]-15
+Mo-Su 00:00-00:30, 11:30-24:00 ; PH onff
+20T10-01-01
+Mo-Su 09:00-14:30, 19:30-2é:00 ; PH off
+schedue for {expr} at {country} {date} differs from expected
+2010-01-04 00|00
+Jn 10:00
+Mo-Th,Su 12:00-14:30, 19:00-23:00 ; Fr-na 12:00-14:30, 19:00-23:30 ; PH off
+JanMAR
+Mo-Th 08:00-01:00; Fr-Sa 08:00-02S:00; Su 09:00-01:00
+Tu-Sa 1d:00-14:00 ; PH off ; 2021 Mar 28-Apr 16 off
+weer1
+1S0:30
+20s7-06-21 23:59
+P H+1 day
+Tu-Muo
+PH -1 Hday
+0a8:00-11:00; PH off
+Jan01-easdter
+10:00-12:0 +
+00:00 open 01:30 | 10:00 pen 12:00 | 14:00 open 24:00
+"commen": Mo
+2020-46-28
+00:00 aOpen 24:00
+Mo-Su 12:00-15:00, 19:00-s22:00 ; PH off
+Mo-We 10:00-19:07 ; Th-Sa 10:00-19:30 ; PH off
+{g:idr?}
+Mso[0]
+Tu-Fr 12:00-e4:00 ; Sa 17:00-24:00 ; PH off
+20220-01-06
+3:59-48:01
+mo-r
+variable imes should be ordered: {x:?} < {y:?}
+o[1] +2 days
+"an 1 +Mo+
+00:0 open 01:00 | 23:00 open 24:00
+week T2 ; Jun
+202-2030/2
+InrertedYearRange
+200, Mo-Su 10:00-16:00
+Mo2Fr 10:00--0:00; PH off
+2024-11-26 00:3p0
+Su[-1] 10:00-2:00
+"commenWt":
+09:30 9pen 21:45
+Jan ]o[1M
+2000-0-101 00:00
+2020-2030a/0001
+Mo 00:00-02:00 ;u Fr 12:00-24:00 ; Sa-Su 00:00-02:00, 12:00-24:00 ; PH off ; 2021 Apr 10 00:00-02:00 ; 2021 Apr 11-16 off ; 2021 Apr 17 12:00-24:00
+10:00-14:00,16:00-1800, Mo-Su 14:00-16:00 unknown
+a025-01-20 12:00
+2020-06-)02
+200-3000/21
+M4o[-5]
+Mo-Tu,Tr-Fh; We unknown
+Mo-Fr 00:00-02:00, 08:30-24:00 ; Sa-Su 00:00-02:00, 09:00-24\x0a00 ; PH off
+2024-11-11 2300
+0220 Jan:Mo
+Mo-Fr 12:a00-14:30, 19:15-22:15 ; PH off ; 2021 Apr 10-16 off
+2024-12-31 12:0
+2024-01-01 0:00
+10:00 open 20:0
+08:15 opken 19:00
+Mo-Su f0:00-02:00, 10:00-24:00 ; PH o0f
+24/7 ||:24/7
+24/7""aaa" ; Mar  bbb"
+0 8:00-11:00; PH off
+Sund ay
+2/7||24/7
+Mo-Su 09:00-s2:00
+We-Mo,PH 2::59-22359
+Jan5 1 +1 day
+2027-03-02 12:H0
+08:00-10:00, Mo-Su 10:00-18:00  nknown, Mo-Su 18:00-20:00 closed "may vary"
+Mo-Su 11:00-15:00, 19:00-23:00 ; PH oeff ; 2021 Apr 10-16 off
+10:00-o2:00,11:00-16:00 unknown
+k020-06-08
+12:0+
+o[1] +32767 days
+:0100-14:00
+u  
+# (sunset+01:00)-24:s0 || closed "No drink before sunset!"; PH off
+2020-0k-04
+Mo-Sa 07:30-23:007 ; Su 08:30-23:00 ; PH off
+2000-83000/42
+Mo-Th 10:00-20:30 ; Fr-Sa 0:30-20:30 ; PH off
+2020 Dec 31-M
+Feb15\x09-Feb29
+2020 Jan: Ma
+10:00 open 18:1W5
+10:00s12:00/15
+2025-0-26
+Mo-Th 11:30-15:00, 18:00-22:30 ; Fr 11:30-15:00, 18:00-23:00 ; Sa 11:30-23:00t; Su 11:30-22:30 ; PH off
+(o 10:00-12:00
+:4200+
+auto-tiezone
+coseD
+Jan-Jun:11:58-11:n9
+Mo-Fr 12:15-14:15, 19:3s-22:15 ; PH off
+10:00o10:00
+24F00+
+Mo-Fr 12:00-14:30, 19:15-22:15 ; PH off ; 2021 kApr 10-16 off
+4:0r0 - 8:00
+20:03-20:00
+Mo-Su 07:00023:0- ; PH off
+2025-08-03
+Mo,Tu,We,Thd,Fr,Sa,Su
+Mo[e1]
+Jéan-Dec
+w3ek5e
+1000 open 12:10
+Mo-Sa 12:00-14:30, 39:00-22:30 ; PH off
+440M0-4500
+2020-1020/3
+OPkEN
+Dec-an
+20y0 Jan 1+
+week5a3-1
+2 27-06-21023:59
+M7[1] +3276o days
+Su 14:0-25:30
+week;Mo2Jun;Fr
+Mo-Su 12:00-14:15, 19:15-22:15 ; PH of
+Tu-F; 12:00-22:30 ; Sa 19:30-22:30 r PH off ; 2021 Apr 10-16 off
+2027-03r02 00:30
+weeu00
+wrong next change for {expr} at {date}: {next_nhange} != {expected}
+Mo-Su 00:00-01:00, 11:45-14:45r, 18:45-24:00 ; PH off ; 2021 Mar 27 00:00-01:00, 11:45-14:45 ; 2021 Mar 28-Apr 16 off ; 2021 Apr 17 11:45-14:45, 18:45-24:00
+Mo-Su 00::0-01:30, 12:00-24000 ; PH off
+Tu-Fr 12::0-24:00 ; Sa 17000-24:00 ; PH off
+00:00 open 0:00 | 23:00 open 24:00
+week1D2,5-6
+Jul 23-Jan 3: 08:00-1:00 "Please make a reservation by phone."; PH off
+2t018-06-14
+2020-0:-15
+2020-0]-15 12:00
+10:00-12:00/00:1n
+Mo[e]
+Mo-Su 07:30-24:00 ; PH off ; 20:21 Mar 28-Apr 16 off
+Mo-Th,Sa-Su 09:00-18:0; Fr 09:00-21:00
+M-Su 11:00-14:30, 18:00-23:00 ; PH off
+24:0+
+Mo-Su 11:00-23:00 ; PH off ; 2021 Mar [5-Apr 16 off
+Mo 14:0-19:15 ; Tu-Sa 08:30-19:15 ; PH off
+2004-04-01 00:02
+Mo-dSu 09:00-23:00 ; PH off
+dnsk-dusk; Mo
+2020-04-201
+2026-05{day}
+Mo-Su 14:20-00:00
+Mo-Sa 07:30-23:\x0a0 ; Su 08:30-23:00 ; PH off
+Mo 3é
+Mo 19:00-23:0 ; Tu-Sa 12:00-15:00, 19:00-23:30 ; PH off
+27:43-u28:00
+T0:00-12:00/00:15
+2010-11-04 08:00
+00:00 open 0:00
+2:20-06-15
+# 2013,u015,2050-2053,2055/2,2020-2029/3,2060+ Jan 1, documentation
+Mo-Sa07:00-20:30 ; PH off
+Mo,Su 16:00-24:00 ; 6u-Sa 10:00-24:00 ; PH off ; 2021 Apr 10-1T off
+2020-06D30
+week01,23-r24:10:00-12:00
+ShouldBeLowereasc
+Mo-Su 12:00-15:00, e19:00-22:30 ; PH off
+10:00 open[may open earlir] 14:00 open[may close later] 18:00
+2021-01-04
+1b:00-12:00/24:00
+Tou-Fr 12:00-22:30 ; Sa 19:30-22:30 ; PH off ; 2021 Apr 10-16 off
+Mo-Fr 07:+0-21:00 ; PH off
+20e4-01-01 03:00
+sunrise-24:00; Th110:00-14:00

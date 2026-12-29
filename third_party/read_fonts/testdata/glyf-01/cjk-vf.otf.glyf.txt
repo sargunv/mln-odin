@@ -1,0 +1,4 @@
+file 5568
+font 0
+head loca_format 0
+loca missing

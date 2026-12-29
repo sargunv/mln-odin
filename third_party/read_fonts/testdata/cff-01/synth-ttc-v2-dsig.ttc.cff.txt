@@ -1,0 +1,4 @@
+font synth-ttc-v2-dsig.ttc member 0 CFF len=40
+header m0 major=67 minor=140 hdr_size=210 off_size=128 padding= trailing=0 min=210
+index m0-names read-err An offset was out of bounds
+  common err Malformed

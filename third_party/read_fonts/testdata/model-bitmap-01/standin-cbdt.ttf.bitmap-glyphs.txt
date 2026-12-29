@@ -1,0 +1,51 @@
+face 0: num_glyphs 4 units_per_em 1000
+order -: source Cbdt len 1 empty false
+order BITMAPS: source Cbdt len 1 empty false
+order DEFAULT: source Cbdt len 1 empty false
+order ALL: source Cbdt len 1 empty false
+order OUTLINES: source none len 0 empty true
+order EMPTY: source none len 0 empty true
+order Cbdt,Sbix: source Cbdt len 1 empty false
+order Glyf,Ebdt,Colr,Cbdt: source Cbdt len 1 empty false
+Cbdt: len 1 empty false
+Cbdt strike 0: ppem 16x16 16 source Cbdt
+  glyph 0: glyph 0 source Cbdt size 4x4 bearing 0,0 inner 0,4 advance 4 ppem 16x16 16 origin TopLeft extents 0x00000000 0x437a0000 0x437a0000 0x437a0000 pixels Png 8 5a727b3689d1f7ac
+  glyph 2: glyph 2 source Cbdt size 4x4 bearing 0,0 inner 0,4 advance 4 ppem 16x16 16 origin TopLeft extents 0x00000000 0x437a0000 0x437a0000 0x437a0000 pixels Png 8 5a727b3689d1f7ac
+  glyph 3: glyph 3 source Cbdt size 4x4 bearing 0,0 inner 0,4 advance 4 ppem 16x16 16 origin TopLeft extents 0x00000000 0x437a0000 0x437a0000 0x437a0000 pixels Png 8 5a727b3689d1f7ac
+  glyphs 3 digest 757195a2496641e1
+Cbdt strike 1: none
+Cbdt iter: 16
+Cbdt select none: ppem 16x16 16 source Cbdt glyphs 3 digest 82441bf6d3123ce5
+Cbdt select_bitmap none: 3 digest 82441bf6d3123ce5
+Cbdt select 0x41000000: ppem 16x16 16 source Cbdt glyphs 3 digest 82441bf6d3123ce5
+Cbdt select_bitmap 0x41000000: 3 digest 82441bf6d3123ce5
+Cbdt select 0x41400000: ppem 16x16 16 source Cbdt glyphs 3 digest 82441bf6d3123ce5
+Cbdt select_bitmap 0x41400000: 3 digest 82441bf6d3123ce5
+Cbdt select 0x41780000: ppem 16x16 16 source Cbdt glyphs 3 digest 82441bf6d3123ce5
+Cbdt select_bitmap 0x41780000: 3 digest 82441bf6d3123ce5
+Cbdt select 0x41800000: ppem 16x16 16 source Cbdt glyphs 3 digest 82441bf6d3123ce5
+Cbdt select_bitmap 0x41800000: 3 digest 82441bf6d3123ce5
+Cbdt select 0x41840000: ppem 16x16 16 source Cbdt glyphs 3 digest 82441bf6d3123ce5
+Cbdt select_bitmap 0x41840000: 3 digest 82441bf6d3123ce5
+Cbdt select 0x41c00000: ppem 16x16 16 source Cbdt glyphs 3 digest 82441bf6d3123ce5
+Cbdt select_bitmap 0x41c00000: 3 digest 82441bf6d3123ce5
+Cbdt select 0x42400000: ppem 16x16 16 source Cbdt glyphs 3 digest 82441bf6d3123ce5
+Cbdt select_bitmap 0x42400000: 3 digest 82441bf6d3123ce5
+Cbdt select 0x42c00000: ppem 16x16 16 source Cbdt glyphs 3 digest 82441bf6d3123ce5
+Cbdt select_bitmap 0x42c00000: 3 digest 82441bf6d3123ce5
+Cbdt select 0x43200000: ppem 16x16 16 source Cbdt glyphs 3 digest 82441bf6d3123ce5
+Cbdt select_bitmap 0x43200000: 3 digest 82441bf6d3123ce5
+Cbdt select 0x447a0000: ppem 16x16 16 source Cbdt glyphs 3 digest 82441bf6d3123ce5
+Cbdt select_bitmap 0x447a0000: 3 digest 82441bf6d3123ce5
+Cbdt select 0x00800000: ppem 16x16 16 source Cbdt glyphs 3 digest 82441bf6d3123ce5
+Cbdt select_bitmap 0x00800000: 3 digest 82441bf6d3123ce5
+Cbdt select 0x00000000: ppem 16x16 16 source Cbdt glyphs 3 digest 82441bf6d3123ce5
+Cbdt select_bitmap 0x00000000: 3 digest 82441bf6d3123ce5
+Cbdt select 0x80000000: ppem 16x16 16 source Cbdt glyphs 3 digest 82441bf6d3123ce5
+Cbdt select_bitmap 0x80000000: 3 digest 82441bf6d3123ce5
+Cbdt select 0xc1400000: ppem 16x16 16 source Cbdt glyphs 3 digest 82441bf6d3123ce5
+Cbdt select_bitmap 0xc1400000: 3 digest 82441bf6d3123ce5
+Cbdt select 0x7fc00000: ppem 16x16 16 source Cbdt glyphs 3 digest 82441bf6d3123ce5
+Cbdt select_bitmap 0x7fc00000: 3 digest 82441bf6d3123ce5
+Cbdt select 0x7f800000: ppem 16x16 16 source Cbdt glyphs 3 digest 82441bf6d3123ce5
+Cbdt select_bitmap 0x7f800000: 3 digest 82441bf6d3123ce5

@@ -1,0 +1,21 @@
+# An error made of a formatted text.
+want engine/a.odin:7 error-format
+want engine/a.odin:8 error-format
+-- engine/a.odin --
+package mln_engine
+
+import "core:fmt"
+import mln_style "mln:style"
+
+f :: proc() {
+	mln_style.error_invalid(fmt.tprintf("bad %d", 1))
+	tile_error_new(
+		fmt.tprintf("bad %d", 1),
+	)
+}
+
+tile_error_new :: proc(text: string) {}
+-- style/error.odin --
+package mln_style
+
+error_invalid :: proc(text: string) {}

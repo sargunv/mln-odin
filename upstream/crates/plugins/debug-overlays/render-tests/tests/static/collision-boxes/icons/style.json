@@ -1,0 +1,112 @@
+{
+  "version": 8,
+  "metadata": {
+    "test": {
+      "description": "The slightly off-zero center keeps the centered box outlines off pixel centers so y-up OpenGL and y-down backends rasterize the same rows.",
+      "width": 256,
+      "height": 256
+    }
+  },
+  "center": [0.002, 0.001],
+  "zoom": 7,
+  "sources": {
+    "points": {
+      "type": "geojson",
+      "data": {
+        "type": "FeatureCollection",
+        "features": [
+          {
+            "type": "Feature",
+            "properties": {},
+            "geometry": {
+              "type": "Point",
+              "coordinates": [-0.6, 0.5]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {},
+            "geometry": {
+              "type": "Point",
+              "coordinates": [0.6, 0.5]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {},
+            "geometry": {
+              "type": "Point",
+              "coordinates": [-0.6, -0.3]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {},
+            "geometry": {
+              "type": "Point",
+              "coordinates": [0.0, -0.3]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {},
+            "geometry": {
+              "type": "Point",
+              "coordinates": [0.03, -0.32]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {},
+            "geometry": {
+              "type": "Point",
+              "coordinates": [0.06, -0.28]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {},
+            "geometry": {
+              "type": "Point",
+              "coordinates": [0.6, -0.3]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": {},
+            "geometry": {
+              "type": "Point",
+              "coordinates": [0.62, -0.3]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "background",
+      "type": "background",
+      "paint": {
+        "background-color": "white"
+      }
+    },
+    {
+      "id": "icons",
+      "type": "symbol",
+      "source": "points",
+      "layout": {
+        "icon-image": "dot.sdf",
+        "icon-size": 1.5
+      },
+      "paint": {
+        "icon-color": "#2a7"
+      }
+    },
+    {
+      "id": "collision-boxes",
+      "type": "org.maplibre.mlnrs.plugin.collision-boxes"
+    }
+  ],
+  "sprite": "local://sprites/sprite"
+}

@@ -1,0 +1,681 @@
+package mln_engine
+
+import "base:runtime"
+import "core:mem"
+import "core:slice"
+import "core:strings"
+import mln_gfx "mln:gfx"
+import mln_style "mln:style"
+import "mln:support"
+
+// Draws for the terrain surface, one per tile and drape stack. A depth
+// prepass occludes 3D layers that precede the surface. Layers that sample
+// ground depth get a separate texture of eye distances.
+
+// The slots of the programs' textures that the draws bind.
+//
+// The test `port__render__terrain__draws__const_asserts` checks them, and the
+// define after them, against the lookups in `programs_terrain`.
+@(private)
+SHADOW_MAP_SLOT :: mln_gfx.Texture_Slot(0)
+@(private)
+GROUND_DEM_SLOT :: mln_gfx.Texture_Slot(2)
+@(private)
+DRAPE_SLOT :: mln_gfx.Texture_Slot(1)
+@(private)
+TERRAIN_SHADOWS :: mln_gfx.Define(SHADOWS_DEFINE)
+
+// A grid, in the context's stores. Free it with `shared_mesh_destroy`.
+@(private = "file")
+Shared_Mesh :: struct {
+	// Whether it has skirts.
+	skirts:       bool,
+	// Whether it has a cap to the north and to the south pole.
+	poles:        [2]bool,
+	vertices:     Vertex_Buffer, // Owned.
+	vertex_count: int,
+	indexes:      Index_Buffer, // Owned.
+	index_count:  int,
+}
+
+@(private = "file")
+shared_mesh_destroy :: proc(self: ^Shared_Mesh) {
+	vertex_buffer_destroy(&self.vertices)
+	store_shared_destroy(&self.indexes)
+	self^ = {}
+}
+
+// The draws of the terrain's tiles for one stack of draped layers.
+//
+// Made by `stack_draws_default`; free it with `stack_draws_destroy`.
+@(private = "file")
+Stack_Draws :: struct {
+	// The surface program that `tiles` were built with; nil for none.
+	// Borrowed: static.
+	program: ^mln_gfx.Program,
+	// The mesh of each tile's draw.
+	tiles:   Tile_Map(Objects_Mesh), // Owned.
+	// The frame's draws of them.
+	frame:   Group, // Owned.
+}
+
+// No draws. Returns memory from `allocator`; free it with
+// `stack_draws_destroy`.
+@(private = "file", require_results)
+stack_draws_default :: proc(allocator := context.allocator) -> Stack_Draws {
+	return {tiles = tile_map_default(Objects_Mesh, objects_mesh_destroy, allocator), frame = group_default(allocator)}
+}
+
+@(private = "file")
+stack_draws_destroy :: proc(self: ^Stack_Draws) {
+	tile_map_destroy(&self.tiles)
+	group_destroy(&self.frame)
+	self^ = {}
+}
+
+// How the draws and grids were made: the projection variant and whether their
+// grids have skirts.
+@(private = "file")
+Built_For :: struct {
+	variant: mln_gfx.Projection_Variant,
+	skirts:  bool,
+}
+
+// The draws of the terrain's tiles, a set for each stack, which draw in the
+// translucent pass, a set of the surface's depth and one of the ground's
+// depth, where the frame draws them, nearest the center first,
+// testing and writing the 3D depth range. The sets share the grids, the
+// DEM textures and each tile's projection and DEM coordinates.
+//
+// Made by `terrain_draws_default`; free it with `terrain_draws_destroy`.
+@(private)
+Terrain_Draws :: struct {
+	// The draws of each of the frame's stacks.
+	stacks:    [dynamic]Stack_Draws, // Owned.
+	// The draws of the surface's depth, transparent, which draw before the
+	// frame's layers (`terrain_draws_render_depth`): the same draws as
+	// the stacks', so the same depth.
+	depth:     Maybe(Stack_Draws), // Owned.
+	// The draws of the ground's depth into its texture
+	// (`terrain_draws_render_ground`).
+	ground:    Maybe(Stack_Draws), // Owned.
+	// The grids the draws hold: on the globe, the tiles of the first and
+	// last rows draw grids with caps to the poles.
+	meshes:    [dynamic]Shared_Mesh, // Owned.
+	// How the draws and the grids were made.
+	built_for: Maybe(Built_For),
+	// Whether the backend failed to make the surface's shader the last
+	// time a frame asked for it.
+	failed:    bool,
+	allocator: runtime.Allocator,
+}
+
+// No draws. Returns memory from `allocator`, which is what every update makes
+// its draws from; free it with `terrain_draws_destroy`.
+@(private, require_results)
+terrain_draws_default :: proc(allocator := context.allocator) -> Terrain_Draws {
+	return {
+		stacks = make([dynamic]Stack_Draws, allocator),
+		meshes = make([dynamic]Shared_Mesh, allocator),
+		allocator = allocator,
+	}
+}
+
+@(private)
+terrain_draws_destroy :: proc(self: ^Terrain_Draws) {
+	terrain_draws_clear(self)
+	delete(self.stacks)
+	delete(self.meshes)
+	self^ = {}
+}
+
+// Drops the draws and the grids, and leaves `built_for` as it is.
+@(private = "file")
+terrain_draws_clear :: proc(self: ^Terrain_Draws) {
+	support.destroy_all(self.stacks[:], stack_draws_destroy)
+	clear(&self.stacks)
+	maybe_stack_draws_destroy(&self.depth)
+	maybe_stack_draws_destroy(&self.ground)
+	support.destroy_all(self.meshes[:], shared_mesh_destroy)
+	clear(&self.meshes)
+}
+
+// Drops the set, if any, and leaves none.
+@(private = "file")
+maybe_stack_draws_destroy :: proc(self: ^Maybe(Stack_Draws)) {
+	if draws, ok := &self.?; ok {
+		stack_draws_destroy(draws)
+	}
+	self^ = nil
+}
+
+// `message`, then the text of `err`, in temp memory.
+@(private = "file", require_results)
+style_error_message :: proc(message: string, err: mln_style.Error) -> string {
+	text := strings.builder_make(context.temp_allocator)
+	strings.write_string(&text, message)
+	strings.write_string(&text, ": ")
+	mln_style.error_format(&text, err)
+	return strings.to_string(text)
+}
+
+// The frame's cover and the DEM textures its tiles read.
+@(private)
+Terrain_Draws_Update_Cover :: struct {
+	cover:        ^Terrain_Cover, // Borrowed: valid for the call it is passed to.
+	dem_bindings: ^Dem_Bindings, // Borrowed: valid for the call it is passed to.
+}
+
+// Prepare the surface and the requested depth passes. Release their
+// resources when the frame has no terrain `cover` (nil).
+@(private)
+terrain_draws_update :: proc(
+	self: ^Terrain_Draws,
+	gpu: ^mln_gfx.Gpu,
+	parameters: ^Paint_Parameters,
+	cover: Maybe(Terrain_Draws_Update_Cover),
+	surface: Terrain_Surface,
+	drapes: ^Drapes,
+	lights: ^Drape_Stacks,
+	layers: []^Render_Layer,
+	depth_first, ground: bool,
+) {
+	stacks := drapes_stacks(drapes)
+	draws := stacks > 0 || ground
+	shadow := parameters.shadow
+	has_shadows := shadow != nil && shadow.fit.params.ground_darkening > 1e-5
+	covered, ok := cover.?
+	shaders: [2]mln_gfx.Shader_Key
+	made := false
+	if ok && draws {
+		shaders, made = terrain_draws_shaders(
+			self,
+			gpu,
+			parameters.context_,
+			&parameters.transform_params.view,
+			has_shadows,
+		)
+	}
+	if !made {
+		terrain_draws_clear(self)
+		self.built_for = nil
+		return
+	}
+	defer for &shader in shaders {
+		mln_gfx.shader_key_destroy(&shader)
+	}
+	terrain_cover, dems := covered.cover, covered.dem_bindings
+	surface_shader, depth_shader := &shaders[0], &shaders[1]
+
+	// Each stack's, nil without custom shading.
+	stack_shadings := make([]^Surface_Shading, stacks, context.temp_allocator)
+	{
+		frame := paint_parameters_frame(parameters)
+		defer layer_frame_destroy(&frame)
+		for layer, layer_idx in layers {
+			for stack_idx in 0 ..< stacks {
+				if drape_stacks_lit_layer(lights, stack_idx) == layer_idx {
+					stack_shadings[stack_idx] = render_layer_surface_shading(layer, &frame)
+					break
+				}
+			}
+		}
+	}
+	cull_face_mode := mln_gfx.CULL_FACE_MODE_BACK_CCW
+	view, proj_matrix := &parameters.transform_params.view, &parameters.transform_params.proj_matrix
+	if !has_shadows {
+		shadow = nil
+	}
+	context_ := parameters.context_
+	proj_variant := variant(view)
+	built_for := Built_For{proj_variant, surface.skirts}
+	if self.built_for != built_for {
+		// The draws hold the other variant's shader or the other grids.
+		terrain_draws_clear(self)
+		self.built_for = built_for
+	}
+
+	remap_clip_z := needs_depth_remap(view, context_.caps.clip_depth)
+	for index in stacks ..< len(self.stacks) {
+		stack_draws_destroy(&self.stacks[index])
+	}
+	had := len(self.stacks)
+	resize(&self.stacks, stacks)
+	for index in had ..< stacks {
+		self.stacks[index] = stack_draws_default(self.allocator)
+	}
+	cover_ids := make([dynamic]mln_style.Canonical_Tile_ID, 0, len(terrain_cover.tiles), context.temp_allocator)
+	for tile in terrain_cover.tiles {
+		append(&cover_ids, tile.id.canonical)
+	}
+	stack_shaders := make([dynamic]mln_gfx.Shader_Key, 0, stacks, context.temp_allocator)
+	defer for &shader in stack_shaders {
+		mln_gfx.shader_key_destroy(&shader)
+	}
+	for &stack, stack_idx in self.stacks {
+		program := &programs_terrain
+		if shading := stack_shadings[stack_idx]; shading != nil {
+			surface_shading_set_tiles(shading, cover_ids[:], view_world(view))
+			program = surface_shading_program(shading)
+		}
+		if stack.program != program {
+			tile_map_clear(&stack.tiles)
+			stack.program = program
+		}
+		if program == &programs_terrain {
+			append(&stack_shaders, mln_gfx.shader_key_clone(surface_shader))
+		} else {
+			append(&stack_shaders, draw_context_shader_key(context_, program, {}, proj_variant))
+		}
+	}
+	want_set :: proc(set: ^Maybe(Stack_Draws), wanted: bool, allocator: runtime.Allocator) {
+		if !wanted {
+			maybe_stack_draws_destroy(set)
+		} else if set^ == nil {
+			set^ = stack_draws_default(allocator)
+		}
+	}
+	want_set(&self.depth, depth_first, self.allocator)
+	want_set(&self.ground, ground, self.allocator)
+	tile_ids := make([dynamic]Overscaled_Tile_ID, 0, len(terrain_cover.tiles), context.temp_allocator)
+	for tile in terrain_cover.tiles {
+		append(&tile_ids, tile.id)
+	}
+	tiled := sets(self.stacks[:], &self.depth, &self.ground)
+	for _, stack in sets_next(&tiled) {
+		tile_map_set_tiles(&stack.tiles, tile_ids[:])
+	}
+	FLAT_DRAPE_COORDS :: [4]f32{1.0, 0.0, 0.0, 0.0}
+	tile_block := make([dynamic]u8, context.temp_allocator)
+	for tile, index in terrain_cover.tiles {
+		dem_texture, dem_coords := &dems.flat, [4]f32{}
+		if read, reads := tile.dem.?; reads {
+			if texture, dim, bound := dem_bindings_dem(dems, read.tile_id); bound {
+				coords := read.coords
+				dem_texture = texture
+				dem_coords = {coords.scale, coords.offset[0], coords.offset[1], f32(dim)}
+			}
+		}
+		unwrapped := overscaled_tile_id_to_unwrapped(tile.id)
+		projection := projection_data_ubo_with_depth(
+			view_projection_data_with(view, unwrapped, proj_matrix),
+			0.0,
+			remap_clip_z,
+		)
+		shadow_tile: Shadow_Tile_Receiver
+		shadow_map: ^Texture
+		if shadow != nil {
+			shadow_tile = frame_shadow_tile_receiver(shadow, unwrapped, TILE_TRANSFORM_NONE)
+			shadow_map = &shadow.map_
+		}
+		// The ground's depth is the surface's without the skirts, which
+		// fill the cracks between tiles: a skirt that the camera sees
+		// edge-on draws the depth of no ground, as a rasterizer makes it.
+		tile_poles := poles(view, tile.id.canonical)
+		surface_mesh := mesh(&self.meshes, context_, surface.skirts, tile_poles)
+		ground_mesh := -1 // Without draws of the ground.
+		if self.ground != nil {
+			ground_mesh = mesh(&self.meshes, context_, false, tile_poles)
+		}
+		each := sets(self.stacks[:], &self.depth, &self.ground)
+		for set, set_draws in sets_next(&each) {
+			entry := tile_map_entry(&set_draws.tiles, tile.id) or_continue
+			// Where a stack draws nothing in the tile, it has no drape
+			// and no draw, but the first stack's draw writes the depth
+			// the stacks above test, so it draws transparent there. The
+			// surface depth's draws draw so everywhere.
+			drape_coords := FLAT_DRAPE_COORDS
+			stack, is_stack := set_stack(set)
+			stack_shadow := is_stack && has_shadows
+			draw, made_draw := &entry.value.?
+			if _, is_ground := set.(Set_Ground); is_ground {
+				if ground_mesh < 0 {
+					continue
+				}
+				if !made_draw {
+					entry.value^ = mesh_objects(
+						context_,
+						depth_shader,
+						mln_gfx.COLOR_MODE_UNBLENDED,
+						&self.meshes[ground_mesh],
+						cull_face_mode,
+					)
+					draw, _ = &entry.value.?
+				}
+			} else {
+				drape, coords, draped := &dems.flat, FLAT_DRAPE_COORDS, true
+				shader := surface_shader
+				if is_stack {
+					shader = &stack_shaders[stack]
+					texture, texture_coords, has_drape := drapes_texture(drapes, stack, tile.id)
+					if has_drape {
+						drape, coords = texture, texture_coords
+					} else {
+						draped = stack == 0
+					}
+				}
+				if !draped {
+					if made_draw {
+						objects_mesh_destroy(draw)
+					}
+					entry.value^ = nil
+					continue
+				}
+				drape_coords = coords
+				if !made_draw {
+					entry.value^ = mesh_objects(
+						context_,
+						shader,
+						mln_gfx.COLOR_MODE_ALPHA_BLENDED,
+						&self.meshes[surface_mesh],
+						cull_face_mode,
+					)
+					draw, _ = &entry.value.?
+				}
+				if objects := draw_context_mesh(context_, draw); objects != nil {
+					draw_objects_set_shader_define(objects, TERRAIN_SHADOWS, stack_shadow)
+					draw_objects_set_texture(objects, DRAPE_SLOT, drape)
+					draw_objects_set_texture(objects, SHADOW_MAP_SLOT, shadow_map if stack_shadow else nil)
+				}
+			}
+			if objects := draw_context_mesh(context_, draw); objects != nil {
+				draw_objects_set_texture(objects, GROUND_DEM_SLOT, dem_texture)
+			}
+			// Nearest the center first: one draw of each tile.
+			frame_draw := DRAW_DEFAULT
+			frame_draw.order = i64(index)
+			frame_draw.depth = Depth_Volume {
+				mask = .Read_Write,
+			}
+			receiver := shadow_tile if stack_shadow else Shadow_Tile_Receiver{}
+			drawable := Terrain_Drawable_UBO {
+				dem_coords   = dem_coords,
+				drape_coords = drape_coords,
+				shadow_flat  = receiver.flat,
+				shadow_globe = receiver.globe,
+			}
+			clear(&tile_block)
+			if is_stack && stack_shadings[stack] != nil {
+				surface_shading_write_tile_block(stack_shadings[stack], tile.id.canonical, &tile_block)
+			}
+			if len(tile_block) == 0 {
+				group_push_at(
+					&set_draws.frame,
+					draw,
+					tile.id,
+					&projection,
+					frame_draw,
+					{&terrain_drawable_ubo_block},
+					drawable,
+				)
+			} else {
+				err := group_push_at_raw(
+					&set_draws.frame,
+					draw,
+					tile.id,
+					&projection,
+					frame_draw,
+					{mem.ptr_to_bytes(&drawable), tile_block[:]},
+				)
+				if err != nil {
+					draw_context_fail(
+						context_,
+						style_error_message("Pushing a custom terrain surface draw failed", err),
+					)
+				}
+			}
+		}
+	}
+	props := surface.props
+	surface_ubo: Terrain_Surface_UBO
+	if shadow != nil {
+		p := shadow.fit.params
+		surface_ubo = terrain_surface_ubo_with_shadow(
+			&props,
+			{p.ground_darkening, p.depth_bias, 0.0, 0.0},
+			shadow.fit.frame_receiver,
+		)
+	} else {
+		surface_ubo = terrain_surface_ubo_make(&props)
+	}
+	finished := sets(self.stacks[:], &self.depth, &self.ground)
+	for set, set_draws in sets_next(&finished) {
+		frame := &set_draws.frame
+		group_block(frame, &terrain_surface_ubo_block, &surface_ubo)
+		if stack, is_stack := set_stack(set); is_stack && stack_shadings[stack] != nil {
+			if layout, bytes_, has_block := surface_shading_uniform_block(stack_shadings[stack]); has_block {
+				if err := group_block_raw(frame, layout, bytes_); err != nil {
+					draw_context_fail(
+						context_,
+						style_error_message("Binding a custom terrain surface block failed", err),
+					)
+				}
+			}
+		}
+		group_finish(frame, gpu, context_, nil, {})
+	}
+}
+
+// The surface's shader and the ground depth's in `view`'s projection,
+// made on `gpu` in `context_` the first time, keys of the caller's to drop
+// with `mln_gfx.shader_key_destroy`; false where the backend
+// failed to make either, logged when it starts failing. The context
+// keeps what it made and what the backend refused
+// (`draw_context_shader`), so asking again costs no build.
+@(private)
+terrain_draws_shaders :: proc(
+	self: ^Terrain_Draws,
+	gpu: ^mln_gfx.Gpu,
+	context_: ^Draw_Context,
+	view: ^View,
+	shadows: bool,
+) -> (
+	shaders: [2]mln_gfx.Shader_Key,
+	ok: bool,
+) {
+	projection := variant(view)
+	shaders = {
+		draw_context_shader_key(context_, &programs_terrain, {}, projection),
+		draw_context_shader_key(context_, &programs_terrain_depth, {}, projection),
+	}
+	err: mln_gfx.Gpu_Error
+	for &shader in shaders {
+		_, err = draw_context_shader(context_, gpu, &shader)
+		if err != nil {
+			break
+		}
+	}
+	if err == nil && shadows {
+		shadow_shader := mln_gfx.shader_key_with_define(mln_gfx.shader_key_clone(&shaders[0]), TERRAIN_SHADOWS)
+		defer mln_gfx.shader_key_destroy(&shadow_shader)
+		_, err = draw_context_shader(context_, gpu, &shadow_shader)
+	}
+	if err != nil {
+		if !self.failed {
+			support.log_event(
+				.Warn,
+				LOG_TARGET_RENDER,
+				"Terrain draws nothing on this backend",
+				{"error", gpu_error_text(err)},
+			)
+		}
+		self.failed = true
+		support.destroy_all(shaders[:], mln_gfx.shader_key_destroy)
+		return {}, false
+	}
+	self.failed = false
+	return shaders, true
+}
+
+// Uploads the meshes of the frame's draws.
+@(private)
+terrain_draws_upload :: proc(self: ^Terrain_Draws, gpu: ^mln_gfx.Gpu, context_: ^Draw_Context) {
+	each := sets(self.stacks[:], &self.depth, &self.ground)
+	for _, draws in sets_next(&each) {
+		group_upload(&draws.frame, gpu, context_, nil)
+	}
+}
+
+// Draws the frame's draws of `stack` into the open pass of `gpu`, the
+// context's.
+@(private)
+terrain_draws_render :: proc(self: ^Terrain_Draws, stack: int, gpu: ^mln_gfx.Gpu, parameters: ^Paint_Parameters) {
+	if stack < len(self.stacks) {
+		group_render(&self.stacks[stack].frame, gpu, parameters)
+	}
+}
+
+// Whether the frame's draws draw the ground's depth.
+@(private, require_results)
+terrain_draws_draws_ground :: proc(self: ^Terrain_Draws) -> bool {
+	return self.ground != nil
+}
+
+// Draws the frame's draws of the surface's depth, if it made them, into
+// the open pass of `gpu`, the context's: the frame's pass, before its
+// layers.
+@(private)
+terrain_draws_render_depth :: proc(self: ^Terrain_Draws, gpu: ^mln_gfx.Gpu, parameters: ^Paint_Parameters) {
+	if draws, ok := &self.depth.?; ok {
+		group_render(&draws.frame, gpu, parameters)
+	}
+}
+
+// Draws the frame's draws of the ground's depth, if it made them, into
+// the open pass of `gpu`, the context's: the ground's pass.
+@(private)
+terrain_draws_render_ground :: proc(self: ^Terrain_Draws, gpu: ^mln_gfx.Gpu, parameters: ^Paint_Parameters) {
+	if draws, ok := &self.ground.?; ok {
+		group_render(&draws.frame, gpu, parameters)
+	}
+}
+
+// A set of the terrain's draws.
+@(private = "file")
+Set :: union #no_nil {
+	// The surface of the stack of draped layers at this index.
+	int,
+	Set_Depth,
+	Set_Ground,
+}
+
+// The surface's depth, in the frame's pass.
+@(private = "file")
+Set_Depth :: struct {}
+
+// The ground's depth, in its own pass.
+@(private = "file")
+Set_Ground :: struct {}
+
+// The stack, for a stack's set.
+@(private = "file", require_results)
+set_stack :: proc(self: Set) -> (stack: int, ok: bool) {
+	return self.(int)
+}
+
+// The cursor of `sets`. Borrows the sets.
+@(private = "file")
+Sets_Iter :: struct {
+	stacks: []Stack_Draws, // Borrowed: valid while the draws keep their sets.
+	depth:  ^Maybe(Stack_Draws), // Borrowed: valid while the draws keep their sets.
+	ground: ^Maybe(Stack_Draws), // Borrowed: valid while the draws keep their sets.
+	// The next set: of `stacks`, then `len(stacks)` for `depth` and the one
+	// after it for `ground`.
+	index:  int,
+}
+
+// The sets of draws: each of `stacks`, then `depth` and `ground` where the
+// frame has them. Loop with `for set, draws in sets_next(&it)`.
+@(private = "file", require_results)
+sets :: proc(stacks: []Stack_Draws, depth, ground: ^Maybe(Stack_Draws)) -> Sets_Iter {
+	return {stacks = stacks, depth = depth, ground = ground}
+}
+
+@(private = "file")
+sets_next :: proc(it: ^Sets_Iter) -> (set: Set, draws: ^Stack_Draws, ok: bool) {
+	if it.index < len(it.stacks) {
+		set, draws = it.index, &it.stacks[it.index]
+		it.index += 1
+		return set, draws, true
+	}
+	if it.index == len(it.stacks) {
+		it.index += 1
+		if depth, drawn := &it.depth.?; drawn {
+			return Set_Depth{}, depth, true
+		}
+	}
+	if it.index == len(it.stacks) + 1 {
+		it.index += 1
+		if ground, drawn := &it.ground.?; drawn {
+			return Set_Ground{}, ground, true
+		}
+	}
+	return {}, nil, false
+}
+
+// The variant of the surface's shader in `view`: the globe's while it
+// draws the globe, through its handover to Mercator too.
+@(private = "file", require_results)
+variant :: proc(view: ^View) -> mln_gfx.Projection_Variant {
+	return .Globe if view_is_globe(view) else .Mercator
+}
+
+// Whether the grid of `tile` in `view` closes the north and the south
+// pole: on the globe, for a tile of the first or the last row.
+@(private = "file", require_results)
+poles :: proc(view: ^View, tile: mln_style.Canonical_Tile_ID) -> [2]bool {
+	last := (u32(1) << tile.z) - 1
+	return {view_is_globe(view) && tile.y == 0, view_is_globe(view) && tile.y == last}
+}
+
+// The index in `meshes` of the grid with `skirts` and the caps of `poles`,
+// made in the stores of `context_` the first time.
+@(private = "file", require_results)
+mesh :: proc(meshes: ^[dynamic]Shared_Mesh, context_: ^Draw_Context, skirts: bool, poles: [2]bool) -> int {
+	for made, index in meshes {
+		if made.skirts == skirts && made.poles == poles {
+			return index
+		}
+	}
+	made := terrain_mesh_make(skirts, poles, context_.allocator)
+	vertex_count, index_count := len(made.vertices), len(made.indices)
+	append(
+		meshes,
+		Shared_Mesh {
+			skirts = skirts,
+			poles = poles,
+			vertex_count = vertex_count,
+			vertices = draw_context_add_vertices(context_, made.vertices),
+			index_count = index_count,
+			indexes = draw_context_add_indexes(context_, indexes_make(made.indices)),
+		},
+	)
+	return len(meshes) - 1
+}
+
+// The mesh of a tile's draw of the grid `mesh` with `shader`, in
+// `color_mode`, culling as `cull_face_mode` says. The handle is the caller's:
+// free it with `objects_mesh_destroy`.
+@(private = "file", require_results)
+mesh_objects :: proc(
+	context_: ^Draw_Context,
+	shader: ^mln_gfx.Shader_Key,
+	color_mode: mln_gfx.Color_Mode,
+	mesh: ^Shared_Mesh,
+	cull_face_mode: mln_gfx.Cull_Face_Mode,
+) -> Objects_Mesh {
+	vertices := vertex_attribute_array_make(context_.allocator)
+	vertex_attribute_array_set(
+		&vertices,
+		"pos",
+		shared_attribute_make(vertex_buffer_clone(&mesh.vertices), .Short4, 0, size_of(Terrain_Vertex)),
+	)
+	geometry := Draw_Geometry {
+		vertices     = vertices,
+		vertex_count = mesh.vertex_count,
+		mode         = mln_gfx.DRAW_MODE_TRIANGLES,
+		indexes      = store_shared_clone(&mesh.indexes),
+		ranges       = slice.clone_to_dynamic([]Draw_Range{draw_range_indexes(mesh.index_count)}, context_.allocator),
+	}
+	return objects_mesh_make(context_, mln_gfx.shader_key_clone(shader), color_mode, cull_face_mode, geometry, {})
+}

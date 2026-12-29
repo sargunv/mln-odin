@@ -1,0 +1,46 @@
+{
+  "version": 8,
+  "center": [20.0, 20.0],
+  "zoom": 3,
+  "org.maplibre.mlnrs:targets": [
+    { "id": "src", "max-scale": 0.5 },
+    { "id": "mid", "max-scale": 0.5 }
+  ],
+  "sources": {
+    "disc": {
+      "type": "geojson",
+      "data": {
+        "type": "Feature",
+        "properties": {},
+        "geometry": { "type": "Point", "coordinates": [20.0, 20.0] }
+      }
+    }
+  },
+  "layers": [
+    { "id": "bg", "type": "background", "paint": { "background-color": "#000000" } },
+    {
+      "id": "disc",
+      "type": "circle",
+      "source": "disc",
+      "org.maplibre.mlnrs:destination-target": "src",
+      "paint": { "circle-color": "#ffffff", "circle-radius": 14 }
+    },
+    {
+      "id": "step1",
+      "type": "org.maplibre.mlnrs.plugin.image-process",
+      "org.maplibre.mlnrs.plugin:source-target": "src",
+      "org.maplibre.mlnrs:destination-target": "mid",
+      "org.maplibre.mlnrs.plugin:operations": [
+        { "type": "blur", "size": 10 }
+      ]
+    },
+    {
+      "id": "step2",
+      "type": "org.maplibre.mlnrs.plugin.image-process",
+      "org.maplibre.mlnrs.plugin:source-target": "mid",
+      "org.maplibre.mlnrs.plugin:operations": [
+        { "type": "color", "color": "#20d0ff" }
+      ]
+    }
+  ]
+}

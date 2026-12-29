@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#MISE description="Type-check packages with their tests under the vet flags, then each library for linux_arm64"
+#USAGE arg "[packages]..." var=#true help="Packages, such as `engine` or `ffi/c`; every package by default"
+# Generates no code. The Linux check keeps the stubs of macOS code complete;
+# nothing links or runs that build.
+set -euo pipefail
+eval "set -- ${usage_packages:-}"
+exec sh build.sh check "$@"

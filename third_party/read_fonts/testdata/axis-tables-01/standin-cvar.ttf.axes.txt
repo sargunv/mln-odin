@@ -1,0 +1,87 @@
+fvar version 1.0 offset 16 axis_count 2 axis_size 20 instance_count 0 instance_size 12 min 0..16 bytes 16
+arrays axes 0..40 instances 40..40 min 0..40
+axes 2
+axis 0 wght min 6553600 default 26214400 max 58982400 flags 0 name 256
+  normalize 6488064,6553600,16384000,26194739,26214400,26260275,28398933,58982400,60620800,-2147483648,2147483647 -> -65536,-65536,-32768,-66,0,92,4369,65536,65536,-65536,65536
+axis 1 wdth min 4915200 default 6553600 max 8192000 flags 0 name 257
+  normalize 4849664,4915200,5734400,6533939,6553600,6599475,4915200,8192000,9830400,-2147483648,2147483647 -> -65536,-65536,-32768,-786,0,1835,-65536,65536,65536,-65536,65536
+instances 0
+instance 0: An offset was out of bounds
+user_to_normalized plain
+  none -> 0,0
+  wght 6488064 -> -16384,0
+  wght 6553600 -> -16384,0
+  wght 16384000 -> -8192,0
+  wght 26194739 -> -16,0
+  wght 26214400 -> 0,0
+  wght 26260275 -> 23,0
+  wght 28398933 -> 1092,0
+  wght 58982400 -> 16384,0
+  wght 60620800 -> 16384,0
+  wght -2147483648 -> -16384,0
+  wght 2147483647 -> 16384,0
+  wdth 4849664 -> 0,-16384
+  wdth 4915200 -> 0,-16384
+  wdth 5734400 -> 0,-8192
+  wdth 6533939 -> 0,-196
+  wdth 6553600 -> 0,0
+  wdth 6599475 -> 0,459
+  wdth 4915200 -> 0,-16384
+  wdth 8192000 -> 0,16384
+  wdth 9830400 -> 0,16384
+  wdth -2147483648 -> 0,-16384
+  wdth 2147483647 -> 0,16384
+  all min -> -16384,-16384
+  all max -> 16384,16384
+  mixed -> -16384,16384
+  max short -> 16384
+  max long -> 16384,16384,0,0
+avar: the avar table is missing
+maxp num_glyphs 0
+HVAR: the HVAR table is missing
+VVAR: the VVAR table is missing
+MVAR: the MVAR table is missing
+cvar version 1.0 count 11 shared true data_offset 112 data 93 headers 8..205 min 0..205
+variation_data 2
+tuple 0 peak [0,-16384] inter none deltas [65:8,66:-8,67:8,85:-11,87:0,93:-1]
+  scalars none,65536,32768,none,none,none,none,none,none,none,65536,24248,none,none,32768,none
+tuple 1 peak [-16384,-16384] inter none deltas [65:-2,66:8,67:-7,85:11,87:0,93:1]
+  scalars none,65536,16384,none,none,none,none,none,none,none,none,none,none,none,32768,none
+tuple 2 peak [16384,-16384] inter none deltas [65:56,66:-24,67:42,85:6,87:-10,93:-4]
+  scalars none,none,none,none,none,none,none,none,none,none,none,none,none,none,none,none
+tuple 3 peak [-16384,0] inter none deltas [65:-44,66:-66,67:-39,85:-28,87:-39,93:-22]
+  scalars none,65536,32768,none,none,none,65536,24248,none,none,none,none,none,none,65536,none
+tuple 4 peak [16384,0] inter none deltas [65:22,66:100,67:36,85:19,87:36,93:19]
+  scalars none,none,none,none,19660,65536,none,none,39976,65536,none,none,none,none,none,45876
+tuple 5 peak [4096,0] inter none deltas [65:8,66:0,67:8,85:-43,87:-49,93:-32]
+  scalars none,none,none,none,none,none,none,none,none,none,none,none,none,none,none,none
+tuple 6 peak [-4096,0] inter none deltas [65:-8,66:0,67:-8,85:11,87:9,93:1]
+  scalars none,none,none,none,none,none,none,none,none,none,none,none,none,none,none,none
+tuple 7 peak [0,4096] inter none deltas [65:-80,66:0,67:-90,85:-6,87:-47,93:4]
+  scalars none,none,none,none,none,none,none,none,none,none,none,none,none,none,none,none
+tuple 8 peak [0,-4096] inter none deltas [65:-16,66:0,67:-21,85:28,87:39,93:22]
+  scalars none,none,none,none,none,none,none,none,none,none,none,none,none,none,none,none
+tuple 9 peak [12288,12288] inter [9830,9830]..[14746,14746] deltas [65:-46,66:0,67:-22,85:-19,87:35,93:-19]
+  scalars none,none,none,none,none,none,none,none,none,none,none,none,none,none,none,none
+tuple 10 peak [-12288,-12288] inter [-14746,-14746]..[-9830,-9830] deltas [65:2,66:0,67:7,85:-11,87:-9,93:-1]
+  scalars none,none,none,none,none,none,none,none,none,none,none,none,none,none,none,none
+variation_data 3
+tuple 0 peak [0,-16384,7] inter none deltas [65:8,66:-8,67:8,85:-11,87:0,93:-1]
+  scalars none,none,none,none,none,none,none,none,none,none,none,none,none,none,none,none
+deltas at  some []
+deltas at -16384,-16384 some [65:-2490368,66:-4325376,67:-2490368,85:-1835008,87:-2555904,93:-1441792]
+deltas at -8192,-8192 some [65:-1212416,66:-2293760,67:-1130496,85:-1097728,87:-1277952,93:-737280]
+deltas at 0,0 some []
+deltas at 4915,4915 some [65:432520,66:1966000,67:707760,85:373540,87:707760,93:373540]
+deltas at 16384,16384 some [65:1441792,66:6553600,67:2359296,85:1245184,87:2359296,93:1245184]
+deltas at -16384,0 some [65:-2883584,66:-4325376,67:-2555904,85:-1835008,87:-2555904,93:-1441792]
+deltas at -6062,0 some [65:-1066912,66:-1600368,67:-945672,85:-678944,87:-945672,93:-533456]
+deltas at 9994,0 some [65:879472,66:3997600,67:1439136,85:759544,87:1439136,93:759544]
+deltas at 16384,0 some [65:1441792,66:6553600,67:2359296,85:1245184,87:2359296,93:1245184]
+deltas at 0,-16384 some [65:524288,66:-524288,67:524288,85:-720896,93:-65536]
+deltas at 0,-6062 some [65:193984,66:-193984,67:193984,85:-266728,93:-24248]
+deltas at 0,9994 some []
+deltas at 0,16384 some []
+deltas at -16384,-8192 some [65:-2686976,66:-4325376,67:-2523136,85:-1835008,87:-2555904,93:-1441792]
+deltas at 11469 some [65:1009272,66:4587600,67:1651536,85:871644,87:1651536,93:871644]
+deltas short some [7,7,7]

@@ -1,0 +1,4 @@
+bytes 288 fnv=c391e21b443901c7
+table selected: the gvar table is missing
+table gvar: the gvar table is missing
+table GVAR: the GVAR table is missing

@@ -1,0 +1,37 @@
+# Two-valued assertions, or_else, or_return, a two-result return, and test code.
+-- engine/a.odin --
+package mln_engine
+
+Value :: union {
+	int,
+	f64,
+}
+
+f :: proc(v: Value, m: Maybe(int)) -> int {
+	a, ok := v.(int)
+	if !ok {
+		return 0
+	}
+	p, is_f64 := &v.(f64)
+	_, _ = p, is_f64
+	b := m.? or_else 22
+	c := (v.(int)) or_else 1
+	return a + b + c
+}
+
+g :: proc(v: Value) -> (int, bool) {
+	return v.(int)
+}
+
+h :: proc(v: Value) -> (x: int, ok: bool) {
+	x = v.(int) or_return
+	return x, true
+}
+-- engine/a_test.odin --
+#+test
+#+private file
+package mln_engine
+
+helper :: proc(v: Value) -> int {
+	return v.(int)
+}

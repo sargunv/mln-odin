@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+#MISE description="Download the MapLibre Style Spec's shared render and expression tests at the commit that mln-rs pins"
+# Replaces upstream/tools/render-test/testdata/style-spec with the style spec's
+# test/integration/render at the commit: the tests, the assets they load and the
+# spec's README of their format; and
+# upstream/tools/expression-test/testdata/style-spec with its expression tests.
+# Git ignores both. Their COMMIT files, the outputs of the deps.style-spec provider
+# (.config/mise/config.toml) that runs this, name the commit; with both there, the
+# task downloads nothing.
+#
+# mln-rs's own task pins the same commit (.config/mise/tasks/deps/style-spec
+# there), and checks in the spec's v8.json of that commit, whose copy is
+# upstream/tools/style-codegen/v8.json: a commit whose v8.json is another fails.
+# tools/sync_upstream.sh says when mln-rs has moved on.
+set -euo pipefail
+# The environment of a git hook that runs mise, such as its GIT_INDEX_FILE,
+# would turn the commands on the download's checkout to this repository.
+for var in $(git rev-parse --local-env-vars); do
+    unset "$var"
+done
+
+commit=f8fea9feae04037ae517ef183fad3a6b84a3f424
+render=upstream/tools/render-test/testdata/style-spec
+expression=upstream/tools/expression-test/testdata/style-spec
+checkout="$(mktemp -d)"
+spec=upstream/tools/style-codegen/v8.json
+lock=upstream/tools/render-test/testdata/.style-spec.lock
+trap 'rm -rf "$checkout"' EXIT
+trap 'exit 1' INT TERM
+
+# One download at a time in this checkout, which takes over the lock of one
+# that died. A copy that another download made of this commit meanwhile is as
+# good as a new one, only older than the pin.
+mkdir -p "$(dirname "$lock")"
+until mkdir "$lock" 2>/dev/null; do
+    owner=$(cat "$lock/pid" 2>/dev/null || true)
+    if [[ -n $owner ]] && ! kill -0 "$owner" 2>/dev/null; then
+        rm -rf "$lock"
+        continue
+    fi
+    if ((SECONDS > 600)); then
+        echo "Another download of the style spec holds $lock; remove it if none runs" >&2
+        exit 1
+    fi
+    sleep 1
+done
+echo $$ >"$lock/pid"
+trap 'rm -rf "$checkout" "$lock"' EXIT
+current() {
+    [[ -d $1/tests && $(cat "$1/COMMIT" 2>/dev/null) == "$commit" ]]
+}
+if current "$render" && current "$expression"; then
+    touch "$render/COMMIT" "$expression/COMMIT"
+    exit 0
+fi
+
+git -C "$checkout" init -q
+git -C "$checkout" remote add origin https://github.com/maplibre/maplibre-style-spec
+git -C "$checkout" sparse-checkout set test/integration/render test/integration/expression/tests
+git -C "$checkout" fetch -q --depth 1 --filter=blob:none origin "$commit"
+git -C "$checkout" checkout -q FETCH_HEAD
+for dir in render expression; do
+    git -C "$checkout" show FETCH_HEAD:LICENSE.txt >"$checkout/test/integration/$dir/LICENSE.txt"
+done
+if [[ $(git hash-object --no-filters "$spec") != $(git -C "$checkout" rev-parse FETCH_HEAD:src/reference/v8.json) ]]; then
+    echo "$spec isn't the style spec's v8.json at $commit" >&2
+    exit 1
+fi
+
+rm -rf "$render" "$expression"
+mkdir -p "$(dirname "$render")" "$expression"
+cp -R "$checkout/test/integration/render" "$render"
+cp -R "$checkout/test/integration/expression/"{tests,LICENSE.txt} "$expression"
+# Last, so that a copy cut short has none and downloads again.
+echo "$commit" >"$render/COMMIT"
+echo "$commit" >"$expression/COMMIT"
+echo "downloaded maplibre-style-spec@$commit:" \
+    "$(find "$render/tests" -name style.json | wc -l | tr -d ' ') render tests," \
+    "$(find "$expression/tests" -name test.json | wc -l | tr -d ' ') expression tests"

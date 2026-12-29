@@ -1,0 +1,230 @@
+file 510
+file_ref collection 2 | ok:4:4 ok:4:4
+collection len 2 empty false
+ttc_header tag ttcf version 2.1 num_fonts 0
+ttc_offsets []
+ttc_dsig Some(1146308935) Some(16) Some(0)
+fonts 2
+font 0 ttc_index Some(0) sfnt 0x00010000 num_tables 4 search_range 16 entry_selector 0 range_shift 0 at 112 records 12..76 4
+table glyf checksum 0x911A01E8 offset 412 length 21 data 21 sum 0x911A01E8
+table head checksum 0x97AE0530 offset 436 length 54 data 54 sum 0x97AE0530
+table loca checksum 0x55CEDE8C offset 492 length 10 data 10 sum 0x55CEDE8C
+table maxp checksum 0x8F0868C0 offset 504 length 6 data 6 sum 0x8F0868C0
+missing error the zzzz table is missing
+font 1 ttc_index Some(1) sfnt 0x4F54544F num_tables 4 search_range 16 entry_selector 0 range_shift 0 at 36 records 12..76 4
+table CFF  checksum 0xBEB46E80 offset 188 length 40 data 40 sum 0xBEB46E80
+table OS/2 checksum 0x248BF460 offset 228 length 96 data 96 sum 0x248BF460
+table cmap checksum 0x6C82CC00 offset 324 length 30 data 30 sum 0x6C82CC00
+table head checksum 0x97AE0530 offset 356 length 54 data 54 sum 0x97AE0530
+missing error the zzzz table is missing
+font 2 error Invalid index 2 for font collection
+trunc 0 error An offset was out of bounds |
+trunc 1 error An offset was out of bounds |
+trunc 2 error An offset was out of bounds |
+trunc 3 error An offset was out of bounds |
+trunc 4 error An offset was out of bounds |
+trunc 5 error An offset was out of bounds |
+trunc 6 error An offset was out of bounds |
+trunc 7 error An offset was out of bounds |
+trunc 8 error An offset was out of bounds |
+trunc 9 error An offset was out of bounds |
+trunc 10 error An offset was out of bounds |
+trunc 11 error An offset was out of bounds |
+trunc 12 error Invalid sfnt version 0x74746366 |
+trunc 13 error Invalid sfnt version 0x74746366 |
+trunc 14 error Invalid sfnt version 0x74746366 |
+trunc 15 error Invalid sfnt version 0x74746366 |
+trunc 16 error Invalid sfnt version 0x74746366 |
+trunc 17 error Invalid sfnt version 0x74746366 |
+trunc 18 error Invalid sfnt version 0x74746366 |
+trunc 19 error Invalid sfnt version 0x74746366 |
+trunc 20 error Invalid sfnt version 0x74746366 |
+trunc 21 error Invalid sfnt version 0x74746366 |
+trunc 22 error Invalid sfnt version 0x74746366 |
+trunc 23 error Invalid sfnt version 0x74746366 |
+trunc 24 error Invalid sfnt version 0x74746366 |
+trunc 25 error Invalid sfnt version 0x74746366 |
+trunc 26 error Invalid sfnt version 0x74746366 |
+trunc 27 error Invalid sfnt version 0x74746366 |
+trunc 28 error Invalid sfnt version 0x74746366 |
+trunc 29 error Invalid sfnt version 0x74746366 |
+trunc 30 error Invalid sfnt version 0x74746366 |
+trunc 31 error Invalid sfnt version 0x74746366 |
+trunc 32 error Invalid sfnt version 0x74746366 |
+trunc 33 error Invalid sfnt version 0x74746366 |
+trunc 34 error Invalid sfnt version 0x74746366 |
+trunc 35 error Invalid sfnt version 0x74746366 |
+trunc 36 collection 2 | err:An offset was out of bounds err:An offset was out of bounds
+trunc 37 collection 2 | err:An offset was out of bounds err:An offset was out of bounds
+trunc 38 collection 2 | err:An offset was out of bounds err:An offset was out of bounds
+trunc 39 collection 2 | err:An offset was out of bounds err:An offset was out of bounds
+trunc 40 collection 2 | err:An offset was out of bounds err:An offset was out of bounds
+trunc 41 collection 2 | err:An offset was out of bounds err:An offset was out of bounds
+trunc 42 collection 2 | err:An offset was out of bounds err:An offset was out of bounds
+trunc 43 collection 2 | err:An offset was out of bounds err:An offset was out of bounds
+trunc 44 collection 2 | err:An offset was out of bounds err:An offset was out of bounds
+trunc 45 collection 2 | err:An offset was out of bounds err:An offset was out of bounds
+trunc 46 collection 2 | err:An offset was out of bounds err:An offset was out of bounds
+trunc 47 collection 2 | err:An offset was out of bounds err:An offset was out of bounds
+trunc 48 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 49 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 50 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 51 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 52 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 53 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 54 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 55 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 56 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 57 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 58 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 59 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 60 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 61 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 62 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 63 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 64 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 65 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 66 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 67 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 68 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 69 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 70 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 71 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 72 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 73 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 74 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 75 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 76 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 77 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 78 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 79 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 80 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 81 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 82 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 83 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 84 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 85 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 86 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 87 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 88 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 89 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 90 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 91 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 92 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 93 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 94 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 95 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 96 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 97 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 98 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 99 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 100 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 101 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 102 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 103 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 104 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 105 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 106 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 107 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 108 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 109 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 110 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 111 collection 2 | err:An offset was out of bounds ok:0:0
+trunc 112 collection 2 | err:An offset was out of bounds ok:4:0
+trunc 113 collection 2 | err:An offset was out of bounds ok:4:0
+trunc 114 collection 2 | err:An offset was out of bounds ok:4:0
+trunc 115 collection 2 | err:An offset was out of bounds ok:4:0
+trunc 116 collection 2 | err:An offset was out of bounds ok:4:0
+trunc 117 collection 2 | err:An offset was out of bounds ok:4:0
+trunc 118 collection 2 | err:An offset was out of bounds ok:4:0
+trunc 119 collection 2 | err:An offset was out of bounds ok:4:0
+trunc 120 collection 2 | err:An offset was out of bounds ok:4:0
+trunc 121 collection 2 | err:An offset was out of bounds ok:4:0
+trunc 122 collection 2 | err:An offset was out of bounds ok:4:0
+trunc 123 collection 2 | err:An offset was out of bounds ok:4:0
+trunc 124 collection 2 | ok:0:0 ok:4:0
+trunc 125 collection 2 | ok:0:0 ok:4:0
+trunc 126 collection 2 | ok:0:0 ok:4:0
+trunc 127 collection 2 | ok:0:0 ok:4:0
+trunc 128 collection 2 | ok:0:0 ok:4:0
+trunc 129 collection 2 | ok:0:0 ok:4:0
+trunc 130 collection 2 | ok:0:0 ok:4:0
+trunc 131 collection 2 | ok:0:0 ok:4:0
+trunc 132 collection 2 | ok:0:0 ok:4:0
+trunc 133 collection 2 | ok:0:0 ok:4:0
+trunc 134 collection 2 | ok:0:0 ok:4:0
+trunc 135 collection 2 | ok:0:0 ok:4:0
+trunc 136 collection 2 | ok:0:0 ok:4:0
+trunc 137 collection 2 | ok:0:0 ok:4:0
+trunc 138 collection 2 | ok:0:0 ok:4:0
+trunc 139 collection 2 | ok:0:0 ok:4:0
+trunc 140 collection 2 | ok:0:0 ok:4:0
+trunc 141 collection 2 | ok:0:0 ok:4:0
+trunc 142 collection 2 | ok:0:0 ok:4:0
+trunc 143 collection 2 | ok:0:0 ok:4:0
+trunc 144 collection 2 | ok:0:0 ok:4:0
+trunc 145 collection 2 | ok:0:0 ok:4:0
+trunc 146 collection 2 | ok:0:0 ok:4:0
+trunc 147 collection 2 | ok:0:0 ok:4:0
+trunc 148 collection 2 | ok:0:0 ok:4:0
+trunc 149 collection 2 | ok:0:0 ok:4:0
+trunc 150 collection 2 | ok:0:0 ok:4:0
+trunc 151 collection 2 | ok:0:0 ok:4:0
+trunc 152 collection 2 | ok:0:0 ok:4:0
+trunc 153 collection 2 | ok:0:0 ok:4:0
+trunc 154 collection 2 | ok:0:0 ok:4:0
+trunc 155 collection 2 | ok:0:0 ok:4:0
+trunc 156 collection 2 | ok:0:0 ok:4:0
+trunc 157 collection 2 | ok:0:0 ok:4:0
+trunc 158 collection 2 | ok:0:0 ok:4:0
+trunc 159 collection 2 | ok:0:0 ok:4:0
+trunc 160 collection 2 | ok:0:0 ok:4:0
+trunc 161 collection 2 | ok:0:0 ok:4:0
+trunc 162 collection 2 | ok:0:0 ok:4:0
+trunc 163 collection 2 | ok:0:0 ok:4:0
+trunc 164 collection 2 | ok:0:0 ok:4:0
+trunc 165 collection 2 | ok:0:0 ok:4:0
+trunc 166 collection 2 | ok:0:0 ok:4:0
+trunc 167 collection 2 | ok:0:0 ok:4:0
+trunc 168 collection 2 | ok:0:0 ok:4:0
+trunc 169 collection 2 | ok:0:0 ok:4:0
+trunc 170 collection 2 | ok:0:0 ok:4:0
+trunc 171 collection 2 | ok:0:0 ok:4:0
+trunc 172 collection 2 | ok:0:0 ok:4:0
+trunc 173 collection 2 | ok:0:0 ok:4:0
+trunc 174 collection 2 | ok:0:0 ok:4:0
+trunc 175 collection 2 | ok:0:0 ok:4:0
+trunc 176 collection 2 | ok:0:0 ok:4:0
+trunc 177 collection 2 | ok:0:0 ok:4:0
+trunc 178 collection 2 | ok:0:0 ok:4:0
+trunc 179 collection 2 | ok:0:0 ok:4:0
+trunc 180 collection 2 | ok:0:0 ok:4:0
+trunc 181 collection 2 | ok:0:0 ok:4:0
+trunc 182 collection 2 | ok:0:0 ok:4:0
+trunc 183 collection 2 | ok:0:0 ok:4:0
+trunc 184 collection 2 | ok:0:0 ok:4:0
+trunc 185 collection 2 | ok:0:0 ok:4:0
+trunc 186 collection 2 | ok:0:0 ok:4:0
+trunc 187 collection 2 | ok:0:0 ok:4:0
+trunc 188 collection 2 | ok:4:0 ok:4:0
+trunc 227 collection 2 | ok:4:0 ok:4:0
+trunc 228 collection 2 | ok:4:0 ok:4:1
+trunc 323 collection 2 | ok:4:0 ok:4:1
+trunc 324 collection 2 | ok:4:0 ok:4:2
+trunc 353 collection 2 | ok:4:0 ok:4:2
+trunc 354 collection 2 | ok:4:0 ok:4:3
+trunc 356 collection 2 | ok:4:0 ok:4:3
+trunc 409 collection 2 | ok:4:0 ok:4:3
+trunc 410 collection 2 | ok:4:0 ok:4:4
+trunc 412 collection 2 | ok:4:0 ok:4:4
+trunc 432 collection 2 | ok:4:0 ok:4:4
+trunc 433 collection 2 | ok:4:1 ok:4:4
+trunc 436 collection 2 | ok:4:1 ok:4:4
+trunc 489 collection 2 | ok:4:1 ok:4:4
+trunc 490 collection 2 | ok:4:2 ok:4:4
+trunc 492 collection 2 | ok:4:2 ok:4:4
+trunc 501 collection 2 | ok:4:2 ok:4:4
+trunc 502 collection 2 | ok:4:3 ok:4:4
+trunc 504 collection 2 | ok:4:3 ok:4:4
+trunc 509 collection 2 | ok:4:3 ok:4:4
+trunc 510 collection 2 | ok:4:4 ok:4:4

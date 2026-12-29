@@ -1,0 +1,23 @@
+# A swap in the middle of a proc, in a block, and one that isn't the first statement of a nested proc.
+want engine/a.odin:7 context-allocator
+want engine/a.odin:9 context-allocator
+want engine/a.odin:14 context-allocator
+-- engine/a.odin --
+package mln_engine
+
+import "base:runtime"
+
+f :: proc(allocator: runtime.Allocator) {
+	n := 1
+	context.allocator = allocator
+	if n > 0 {
+		context.allocator = allocator
+	}
+	context.temp_allocator = allocator
+	g := proc(allocator: runtime.Allocator) {
+		n := 1
+		context.allocator = allocator
+		_ = n
+	}
+	g(allocator)
+}

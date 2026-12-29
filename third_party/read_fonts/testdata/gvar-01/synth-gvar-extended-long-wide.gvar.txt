@@ -1,0 +1,105 @@
+bytes 327764 fnv=066a0c9b71d8fe99
+outline: the glyf table is missing
+table selected GVAR
+axis_count 1 shared 1 glyphs 65537 flags 1 data_offset 262175 bytes 327735
+shared_tuples [16384]
+for_range 0..4 len 4
+scalars 0 written 1: 0 2147483647 2147483647
+scalars 1 written 1: 0 2147483647 2147483647
+scalars 2 written 1: 0 2147483647 2147483647
+scalars 3 written 1: 19660 2147483647 2147483647
+scalars 4 written 1: 65536 2147483647 2147483647
+glyph 0 data none var none
+glyph 1 data none var none
+glyph 2 data none var none
+glyph 3 data none var none
+glyph 4 data none var none
+glyph 5 data none var none
+glyph 6 data none var none
+glyph 7 data none var none
+glyph 8 data none var none
+glyph 9 data none var none
+glyph 10 data none var none
+glyph 11 data none var none
+glyph 12 data none var none
+glyph 13 data none var none
+glyph 14 data none var none
+glyph 15 data none var none
+glyph 16 data none var none
+glyph 17 data none var none
+glyph 18 data none var none
+glyph 19 data none var none
+glyph 20 data none var none
+glyph 21 data none var none
+glyph 22 data none var none
+glyph 23 data none var none
+glyph 24 data none var none
+glyph 25 data none var none
+glyph 26 data none var none
+glyph 27 data none var none
+glyph 28 data none var none
+glyph 29 data none var none
+glyph 30 data none var none
+glyph 31 data none var none
+glyph 32 data none var none
+glyph 33 data none var none
+glyph 34 data none var none
+glyph 35 data none var none
+glyph 36 data none var none
+glyph 37 data none var none
+glyph 38 data none var none
+glyph 39 data none var none
+glyph 65536 data len 65560 var tuples 1
+glyph 65537 data An offset was out of bounds var An offset was out of bounds
+table gvar: the gvar table is missing
+table GVAR
+axis_count 1 shared 1 glyphs 65537 flags 1 data_offset 262175 bytes 327735
+shared_tuples [16384]
+for_range 0..4 len 4
+scalars 0 written 1: 0 2147483647 2147483647
+scalars 1 written 1: 0 2147483647 2147483647
+scalars 2 written 1: 0 2147483647 2147483647
+scalars 3 written 1: 19660 2147483647 2147483647
+scalars 4 written 1: 65536 2147483647 2147483647
+glyph 0 data none var none
+glyph 1 data none var none
+glyph 2 data none var none
+glyph 3 data none var none
+glyph 4 data none var none
+glyph 5 data none var none
+glyph 6 data none var none
+glyph 7 data none var none
+glyph 8 data none var none
+glyph 9 data none var none
+glyph 10 data none var none
+glyph 11 data none var none
+glyph 12 data none var none
+glyph 13 data none var none
+glyph 14 data none var none
+glyph 15 data none var none
+glyph 16 data none var none
+glyph 17 data none var none
+glyph 18 data none var none
+glyph 19 data none var none
+glyph 20 data none var none
+glyph 21 data none var none
+glyph 22 data none var none
+glyph 23 data none var none
+glyph 24 data none var none
+glyph 25 data none var none
+glyph 26 data none var none
+glyph 27 data none var none
+glyph 28 data none var none
+glyph 29 data none var none
+glyph 30 data none var none
+glyph 31 data none var none
+glyph 32 data none var none
+glyph 33 data none var none
+glyph 34 data none var none
+glyph 35 data none var none
+glyph 36 data none var none
+glyph 37 data none var none
+glyph 38 data none var none
+glyph 39 data none var none
+glyph 65536 data len 65560 var tuples 1
+glyph 65537 data An offset was out of bounds var An offset was out of bounds

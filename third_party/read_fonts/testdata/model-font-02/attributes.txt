@@ -1,0 +1,82 @@
+width 0 width=0x3f000000/0x42480000 style=normal weight=0x42c80000
+width 1 width=0x3f000000/0x42480000 style=normal weight=0x42c80000
+width 2 width=0x3f200000/0x427a0000 style=normal weight=0x42c80000
+width 3 width=0x3f400000/0x42960000 style=normal weight=0x42c80000
+width 4 width=0x3f600000/0x42af0000 style=normal weight=0x42c80000
+width 5 width=0x3f800000/0x42c80000 style=normal weight=0x42c80000
+width 6 width=0x3f900000/0x42e10000 style=normal weight=0x42c80000
+width 7 width=0x3fa00000/0x42fa0000 style=normal weight=0x42c80000
+width 8 width=0x3fc00000/0x43160000 style=normal weight=0x42c80000
+width 9 width=0x40000000/0x43480000 style=normal weight=0x42c80000
+width 10 width=0x40000000/0x43480000 style=normal weight=0x42c80000
+width 65535 width=0x40000000/0x43480000 style=normal weight=0x42c80000
+weight 0 width=0x3f800000/0x42c80000 style=normal weight=0x00000000
+weight 1 width=0x3f800000/0x42c80000 style=normal weight=0x3f800000
+weight 400 width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+weight 1000 width=0x3f800000/0x42c80000 style=normal weight=0x447a0000
+weight 65535 width=0x3f800000/0x42c80000 style=normal weight=0x477fff00
+selection 0 angle 0 hidden 0 width=0x3f800000/0x42c80000 style=normal weight=0x42c80000
+selection 0 angle 0 hidden 1 width=0x3f800000/0x42c80000 style=normal weight=0x42c80000
+selection 0 angle fff4 hidden 0 width=0x3f800000/0x42c80000 style=normal weight=0x42c80000
+selection 0 angle fff4 hidden 1 width=0x3f800000/0x42c80000 style=normal weight=0x42c80000
+selection 1 angle 0 hidden 0 width=0x3f800000/0x42c80000 style=italic weight=0x42c80000
+selection 1 angle 0 hidden 1 width=0x3f800000/0x42c80000 style=italic weight=0x42c80000
+selection 1 angle fff4 hidden 0 width=0x3f800000/0x42c80000 style=italic weight=0x42c80000
+selection 1 angle fff4 hidden 1 width=0x3f800000/0x42c80000 style=italic weight=0x42c80000
+selection 200 angle 0 hidden 0 width=0x3f800000/0x42c80000 style=oblique(0x00000000) weight=0x42c80000
+selection 200 angle 0 hidden 1 width=0x3f800000/0x42c80000 style=oblique(-) weight=0x42c80000
+selection 200 angle fff4 hidden 0 width=0x3f800000/0x42c80000 style=oblique(0xc1400000) weight=0x42c80000
+selection 200 angle fff4 hidden 1 width=0x3f800000/0x42c80000 style=oblique(-) weight=0x42c80000
+selection 201 angle 0 hidden 0 width=0x3f800000/0x42c80000 style=italic weight=0x42c80000
+selection 201 angle 0 hidden 1 width=0x3f800000/0x42c80000 style=italic weight=0x42c80000
+selection 201 angle fff4 hidden 0 width=0x3f800000/0x42c80000 style=italic weight=0x42c80000
+selection 201 angle fff4 hidden 1 width=0x3f800000/0x42c80000 style=italic weight=0x42c80000
+selection ffff angle 0 hidden 0 width=0x3f800000/0x42c80000 style=italic weight=0x42c80000
+selection ffff angle 0 hidden 1 width=0x3f800000/0x42c80000 style=italic weight=0x42c80000
+selection ffff angle fff4 hidden 0 width=0x3f800000/0x42c80000 style=italic weight=0x42c80000
+selection ffff angle fff4 hidden 1 width=0x3f800000/0x42c80000 style=italic weight=0x42c80000
+mac style 0 width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+mac style 1 width=0x3f800000/0x42c80000 style=normal weight=0x442f0000
+mac style 2 width=0x3f800000/0x42c80000 style=italic weight=0x43c80000
+mac style 3 width=0x3f800000/0x42c80000 style=italic weight=0x442f0000
+mac style ffff width=0x3f800000/0x42c80000 style=italic weight=0x442f0000
+no tables width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+type1 weight (Thin) width=0x3f800000/0x42c80000 style=italic weight=0x42c80000 wght:0x42c80000..0x43960000..0x44610000
+type1 weight (Hairline) width=0x3f800000/0x42c80000 style=italic weight=0x42c80000 wght:0x42c80000..0x43960000..0x44610000
+type1 weight (Extra Light) width=0x3f800000/0x42c80000 style=italic weight=0x43480000 wght:0x42c80000..0x43960000..0x44610000
+type1 weight (ultra-light) width=0x3f800000/0x42c80000 style=italic weight=0x43480000 wght:0x42c80000..0x43960000..0x44610000
+type1 weight (LIGHT) width=0x3f800000/0x42c80000 style=italic weight=0x43960000 wght:0x42c80000..0x43960000..0x44610000
+type1 weight (semi_light) width=0x3f800000/0x42c80000 style=italic weight=0x43af0000 wght:0x42c80000..0x43960000..0x44610000
+type1 weight (DemiLight) width=0x3f800000/0x42c80000 style=italic weight=0x43af0000 wght:0x42c80000..0x43960000..0x44610000
+type1 weight (Book) width=0x3f800000/0x42c80000 style=italic weight=0x43c80000 wght:0x42c80000..0x43960000..0x44610000
+type1 weight (Regular) width=0x3f800000/0x42c80000 style=italic weight=0x43c80000 wght:0x42c80000..0x43960000..0x44610000
+type1 weight (normal) width=0x3f800000/0x42c80000 style=italic weight=0x43c80000 wght:0x42c80000..0x43960000..0x44610000
+type1 weight (Roman) width=0x3f800000/0x42c80000 style=italic weight=0x43c80000 wght:0x42c80000..0x43960000..0x44610000
+type1 weight (Medium) width=0x3f800000/0x42c80000 style=italic weight=0x43fa0000 wght:0x42c80000..0x43960000..0x44610000
+type1 weight (Semi_Bold) width=0x3f800000/0x42c80000 style=italic weight=0x44160000 wght:0x42c80000..0x43960000..0x44610000
+type1 weight (demi bold) width=0x3f800000/0x42c80000 style=italic weight=0x44160000 wght:0x42c80000..0x43960000..0x44610000
+type1 weight (Demi) width=0x3f800000/0x42c80000 style=italic weight=0x44160000 wght:0x42c80000..0x43960000..0x44610000
+type1 weight (Bold) width=0x3f800000/0x42c80000 style=italic weight=0x442f0000 wght:0x42c80000..0x43960000..0x44610000
+type1 weight (ExtraBold) width=0x3f800000/0x42c80000 style=italic weight=0x44480000 wght:0x42c80000..0x43960000..0x44610000
+type1 weight (Ultra-Bold) width=0x3f800000/0x42c80000 style=italic weight=0x44480000 wght:0x42c80000..0x43960000..0x44610000
+type1 weight (Black) width=0x3f800000/0x42c80000 style=italic weight=0x44610000 wght:0x42c80000..0x43960000..0x44610000
+type1 weight (Heavy) width=0x3f800000/0x42c80000 style=italic weight=0x44610000 wght:0x42c80000..0x43960000..0x44610000
+type1 weight (Extra_Black) width=0x3f800000/0x42c80000 style=italic weight=0x446d8000 wght:0x42c80000..0x43960000..0x44610000
+type1 weight (UltraBlack) width=0x3f800000/0x42c80000 style=italic weight=0x446d8000 wght:0x42c80000..0x43960000..0x44610000
+type1 weight () width=0x3f800000/0x42c80000 style=italic weight=0x43c80000 wght:0x42c80000..0x43960000..0x44610000
+type1 weight (-) width=0x3f800000/0x42c80000 style=italic weight=0x43c80000 wght:0x42c80000..0x43960000..0x44610000
+type1 weight (Boldish) width=0x3f800000/0x42c80000 style=italic weight=0x43c80000 wght:0x42c80000..0x43960000..0x44610000
+type1 weight (Bol) width=0x3f800000/0x42c80000 style=italic weight=0x43c80000 wght:0x42c80000..0x43960000..0x44610000
+type1 weight (500) width=0x3f800000/0x42c80000 style=italic weight=0x43c80000 wght:0x42c80000..0x43960000..0x44610000
+type1 angle 0 width=0x3f800000/0x42c80000 style=normal weight=0x43c80000 wght:0x42c80000..0x43960000..0x44610000
+type1 angle -12 width=0x3f800000/0x42c80000 style=italic weight=0x43c80000 wght:0x42c80000..0x43960000..0x44610000
+type1 angle 7 width=0x3f800000/0x42c80000 style=italic weight=0x43c80000 wght:0x42c80000..0x43960000..0x44610000
+type1 angle -0.4 width=0x3f800000/0x42c80000 style=normal weight=0x43c80000 wght:0x42c80000..0x43960000..0x44610000
+type1 axis Weight width=0x3f800000/0x42c80000 style=italic weight=0x43c80000 wght:0x42c80000..0x43960000..0x44610000
+type1 axis Width width=0x3f800000/0x42c80000 style=italic weight=0x43c80000 wdth:0x42c80000..0x43960000..0x44610000
+type1 axis OpticalSize width=0x3f800000/0x42c80000 style=italic weight=0x43c80000 opsz:0x42c80000..0x43960000..0x44610000
+type1 axis Slant width=0x3f800000/0x42c80000 style=italic weight=0x43c80000 slnt:0x42c80000..0x43960000..0x44610000
+type1 axis Italic width=0x3f800000/0x42c80000 style=italic weight=0x43c80000 ital:0x42c80000..0x43960000..0x44610000
+type1 axis Serif width=0x3f800000/0x42c80000 style=italic weight=0x43c80000 MMA0:0x42c80000..0x43960000..0x44610000
+type1 axis weight width=0x3f800000/0x42c80000 style=italic weight=0x43c80000 MMA0:0x42c80000..0x43960000..0x44610000
+type1 axis wide width=0x3f800000/0x42c80000 style=italic weight=0x43c80000 wght:0xc7000000..0xc6435000..0x46fffe00

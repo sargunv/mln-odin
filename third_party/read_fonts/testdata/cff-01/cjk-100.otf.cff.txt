@@ -1,0 +1,152 @@
+font cjk-100.otf member 0 CFF2 len=335
+header m0 major=2 minor=0 header_size=5 top_dict_length=9 padding= top_dict=9 trailing=321 min=335
+index m0-global_subrs count=0 off_size=0 offsets=0 data=316 size=4 min=321
+  common Format2 count=0 subr_bias=107 size=4 off_size=0
+  offsets - -
+  object 0 -
+dict m0-cff2-top 9d0c25f76e0c24a311
+  token Operand(I32(18))
+  token Operator(FdSelectOffset)
+  token Operand(I32(218))
+  token Operator(FdArrayOffset)
+  token Operand(I32(24))
+  token Operator(CharstringsOffset)
+  entry FdSelectOffset 18
+  entry FdArrayOffset 218
+  entry CharstringsOffset 24
+index m0-cff2-charstrings count=5 off_size=1 offsets=6 data=300 size=194 min=311
+  common Format2 count=5 subr_bias=107 size=194 off_size=1
+  offsets 0 0 48 86 136 183 -
+  object 0 
+  object 1 9616b006f72df847aae3a5d5a6e6198f06a630a441aa3308f72bfc47b38bfb98f96a056a06fb27fc6815f7d8abfbd806
+  object 2 f4f91b15fc50a8f833f96bfc2ea8f84b07fd94fbee156ef98ba807fc23f8a615fe17a9fa1707
+  object 3 f74416b006f4f796f7ec8bf4fb96b28bfbbcf96a056506fb22fc4a15c8f72cade1abd5abe4198f06ad32a943ae33c7fb2c18
+  object 4 ad16af06f706f846a2e3a0d59fe5198f069f31a041a23308f704fc46b18bfb55f96a055d0624fc6a15f78eadfb8e06
+  object 5 -
+index m0-cff2-fdarray count=5 off_size=1 offsets=6 data=106 size=31 min=117
+  common Format2 count=5 subr_bias=107 size=31 off_size=1
+  offsets 0 4 8 12 16 20 -
+  object 0 9bf78d12
+  object 1 9ef79d12
+  object 2 9bf7b012
+  object 3 9ef7c012
+  object 4 9bf7d312
+  object 5 -
+dict m0-cff2-fd0 9bf78d12
+  token Operand(I32(16))
+  token Operand(I32(249))
+  token Operator(PrivateDictRange)
+  entry PrivateDictRange 249..265
+dict m0-cff2-fd0-private fb8e8b1c05468b06ae0aa70ba79d0c0d
+  token Operand(I32(-250))
+  token Operand(I32(0))
+  token Operand(I32(1350))
+  token Operand(I32(0))
+  token Operator(BlueValues)
+  token Operand(I32(35))
+  token Operator(StdHw)
+  token Operand(I32(28))
+  token Operator(StdVw)
+  token Operand(I32(28))
+  token Operand(I32(18))
+  token Operator(StemSnapV)
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+dict m0-cff2-fd1 9ef79d12
+  token Operand(I32(19))
+  token Operand(I32(265))
+  token Operator(PrivateDictRange)
+  entry PrivateDictRange 265..284
+dict m0-cff2-fd1-private fb8e8b1c05468b06ae0aa70ba79d0c0d8c0c11
+  token Operand(I32(-250))
+  token Operand(I32(0))
+  token Operand(I32(1350))
+  token Operand(I32(0))
+  token Operator(BlueValues)
+  token Operand(I32(35))
+  token Operator(StdHw)
+  token Operand(I32(28))
+  token Operator(StdVw)
+  token Operand(I32(28))
+  token Operand(I32(18))
+  token Operator(StemSnapV)
+  token Operand(I32(1))
+  token Operator(LanguageGroup)
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  entry LanguageGroup 1
+dict m0-cff2-fd2 9bf7b012
+  token Operand(I32(16))
+  token Operand(I32(284))
+  token Operator(PrivateDictRange)
+  entry PrivateDictRange 284..300
+dict m0-cff2-fd2-private fb8e8b1c05468b06ae0aa70ba79d0c0d
+  token Operand(I32(-250))
+  token Operand(I32(0))
+  token Operand(I32(1350))
+  token Operand(I32(0))
+  token Operator(BlueValues)
+  token Operand(I32(35))
+  token Operator(StdHw)
+  token Operand(I32(28))
+  token Operator(StdVw)
+  token Operand(I32(28))
+  token Operand(I32(18))
+  token Operator(StemSnapV)
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+dict m0-cff2-fd3 9ef7c012
+  token Operand(I32(19))
+  token Operand(I32(300))
+  token Operator(PrivateDictRange)
+  entry PrivateDictRange 300..319
+dict m0-cff2-fd3-private fb8e8b1c05468b06ae0aa70ba79d0c0d8c0c11
+  token Operand(I32(-250))
+  token Operand(I32(0))
+  token Operand(I32(1350))
+  token Operand(I32(0))
+  token Operator(BlueValues)
+  token Operand(I32(35))
+  token Operator(StdHw)
+  token Operand(I32(28))
+  token Operator(StdVw)
+  token Operand(I32(28))
+  token Operand(I32(18))
+  token Operator(StemSnapV)
+  token Operand(I32(1))
+  token Operator(LanguageGroup)
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  entry LanguageGroup 1
+dict m0-cff2-fd4 9bf7d312
+  token Operand(I32(16))
+  token Operand(I32(319))
+  token Operator(PrivateDictRange)
+  entry PrivateDictRange 319..335
+dict m0-cff2-fd4-private fb8e8b1c05468b06ae0aa70ba79d0c0d
+  token Operand(I32(-250))
+  token Operand(I32(0))
+  token Operand(I32(1350))
+  token Operand(I32(0))
+  token Operator(BlueValues)
+  token Operand(I32(35))
+  token Operator(StdHw)
+  token Operand(I32(28))
+  token Operator(StdVw)
+  token Operand(I32(28))
+  token Operand(I32(18))
+  token Operator(StemSnapV)
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+fdselect m0-cff2 offset=18
+  fdselect format=0 min=317 fds=010403000200000005010101315789b89616b006f72df847aae3a5d5a6e6198f06a630a441aa3308f72bfc47b38bfb98f96a056a06fb27fc6815f7d8abfbd806f4f91b15fc50a8f833f96bfc2ea8f84b07fd94fbee156ef98ba807fc23f8a615fe17a9fa1707f74416b006f4f796f7ec8bf4fb96b28bfbbcf96a056506fb22fc4a15c8f72cade1abd5abe4198f06ad32a943ae33c7fb2c18ad16af06f706f846a2e3a0d59fe5198f069f31a041a23308f704fc46b18bfb55f96a055d0624fc6a15f78eadfb8e0600000005010105090d11159bf78d129ef79d129bf7b0129ef7c0129bf7d312fb8e8b1c05468b06ae0aa70ba79d0c0dfb8e8b1c05468b06ae0aa70ba79d0c0d8c0c11fb8e8b1c05468b06ae0aa70ba79d0c0dfb8e8b1c05468b06ae0aa70ba79d0c0d8c0c11fb8e8b1c05468b06ae0aa70ba79d0c0d

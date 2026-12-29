@@ -1,0 +1,83 @@
+fvar version 1.0 offset 16 axis_count 0 axis_size 20 instance_count 0 instance_size 4 min 0..16 bytes 16
+arrays axes 0..0 instances 0..0 min 0..0
+axes 0
+instances 0
+instance 0: An offset was out of bounds
+user_to_normalized plain
+  none -> 
+  all min -> 
+  all max -> 
+  mixed -> 
+  max short -> 
+  max long -> 0,0
+user_to_normalized avar
+  none -> 
+  all min -> 
+  all max -> 
+  mixed -> 
+  max short -> 
+  max long -> 0,0
+avar version 2.0 axis_count 1 maps 8..18 index_map_offset 18..22 store_offset 22..26 min 0..18 bytes 18
+map 0 count 2 [-16384:-16384,16384:16384]
+  apply -131072,-65536,-52429,-43693,-32768,-16384,-6554,0,6554,13107,21627,32768,39322,52429,62259,65536,98304,-43692,52429,-2147483648,2147483647 -> -131072,-65536,-52429,-43693,-32768,-16384,-6554,0,6554,13107,21627,32768,39322,52429,62259,65536,98304,-43692,52429,-2147483648,2147483647
+map 1 count 0 []
+  apply -131072,-65536,-52429,-43693,-32768,-16384,-6554,0,6554,13107,21627,32768,39322,52429,62259,65536,98304,-43692,52429,-2147483648,2147483647 -> -131072,-65536,-52429,-43693,-32768,-16384,-6554,0,6554,13107,21627,32768,39322,52429,62259,65536,98304,-43692,52429,-2147483648,2147483647
+get 0 count 2
+get 1 count 0
+get 3 none
+get 200 none
+index_map_offset 5000 store_offset 0
+index_map: An offset was out of bounds
+store none
+maxp num_glyphs 0
+HVAR version 1.0 store An offset was out of bounds advance none lsb none rsb none min 0..20
+at  scalars 0 []
+  advance hash 57e5ce1e0222d208 [0,0]
+  lsb hash 57e5ce1e0222d208 [0,0]
+  rsb hash 57e5ce1e0222d208 [0,0]
+at  scalars 0 []
+  advance hash 57e5ce1e0222d208 [0,0]
+  lsb hash 57e5ce1e0222d208 [0,0]
+  rsb hash 57e5ce1e0222d208 [0,0]
+at  scalars 0 []
+  advance hash 57e5ce1e0222d208 [0,0]
+  lsb hash 57e5ce1e0222d208 [0,0]
+  rsb hash 57e5ce1e0222d208 [0,0]
+at  scalars 0 []
+  advance hash 57e5ce1e0222d208 [0,0]
+  lsb hash 57e5ce1e0222d208 [0,0]
+  rsb hash 57e5ce1e0222d208 [0,0]
+at  scalars 0 []
+  advance hash 57e5ce1e0222d208 [0,0]
+  lsb hash 57e5ce1e0222d208 [0,0]
+  rsb hash 57e5ce1e0222d208 [0,0]
+at  scalars 0 []
+  advance hash 57e5ce1e0222d208 [0,0]
+  lsb hash 57e5ce1e0222d208 [0,0]
+  rsb hash 57e5ce1e0222d208 [0,0]
+at 11469 scalars 0 []
+  advance hash 1eaf7268fe435f7a [none,none]
+  lsb hash e4bc4fd9252be94f [none,none]
+  rsb hash e4bc4fd9252be94f [none,none]
+plain advance 0 lsb 0 rsb 0
+VVAR: An offset was out of bounds
+MVAR version 1.0 record_size 6 count 2 store_offset 0 store none min 0..28
+records [hasc:0:0,hdsc:0:1]
+at  instance none 
+at  instance none 
+at  instance none 
+at  instance none 
+at  instance none 
+at  instance none 
+at 11469 instance none 
+cvar version 1.0 count 1 shared false data_offset 65520 data An offset was out of bounds headers 8..19 min 0..19
+variation_data 0 none
+variation_data 1 none
+deltas at  none []
+deltas at  none []
+deltas at  none []
+deltas at  none []
+deltas at  none []
+deltas at  none []
+deltas at 11469 none []
+deltas short none [7,7,7]

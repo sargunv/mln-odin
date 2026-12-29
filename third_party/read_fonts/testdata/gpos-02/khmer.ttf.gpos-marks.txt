@@ -1,0 +1,68 @@
+file 3816
+font 0
+GPOS len 288
+lookup_list count 4
+lookup 0 single type 1 flag 0 mark_filtering_set none
+lookup 0 subtables single len 1 empty false
+lookup 0 sub 0 single format 1 min 0..10 bytes 10
+lookup 0 subtables get_end error Invalid index 1 for font collection
+lookup 0 subtables iter ok 1 err 0
+lookup 1 chain_contextual type 8 flag 0 mark_filtering_set none
+lookup 1 subtables chain_contextual len 1 empty false
+lookup 1 sub 0 chain format 3 min 0..22 bytes 22
+lookup 1 subtables get_end error Invalid index 1 for font collection
+lookup 1 subtables iter ok 1 err 0
+lookup 2 mark_to_base type 4 flag 0 mark_filtering_set none
+lookup 2 subtables mark_to_base len 1 empty false
+lookup 2 sub 0 mark_base format 1 class_count 1 data 132 min 0..12 bytes 12
+lookup 2 sub 0 f1 offsets 64 12 74 22 ranges 0..2 2..4 4..6 6..8 8..10 10..12
+lookup 2 sub 0 mark_coverage format 1 population 3 min 0..10
+lookup 2 sub 0 base_coverage format 1 population 3 min 0..10
+lookup 2 sub 0 mark_array count 3 ranges 0..2 2..14 min 0..14 bytes 14 data 58
+lookup 2 sub 0 mark_array m0 class 0 offset 14 a1 -317 16 min 0..6 xdev - ydev -
+lookup 2 sub 0 mark_array m1 class 0 offset 20 a1 -340 16 min 0..6 xdev - ydev -
+lookup 2 sub 0 mark_array m2 class 0 offset 26 a1 -182 16 min 0..6 xdev - ydev -
+lookup 2 sub 0 base_array count 3 ranges 0..2 2..8 min 0..8 bytes 8 data 110
+lookup 2 sub 0 base_array records len 3 empty false
+lookup 2 sub 0 base_array b0 anchors 1 len 1
+lookup 2 sub 0 base_array b0.0 8 null false a1 317 -10 min 0..6 xdev - ydev -
+lookup 2 sub 0 base_array b0 get_end error Invalid index 1 for font collection
+lookup 2 sub 0 base_array b0 iter some 1 none 0
+lookup 2 sub 0 base_array b1 anchors 1 len 1
+lookup 2 sub 0 base_array b1.0 8 null false a1 317 -10 min 0..6 xdev - ydev -
+lookup 2 sub 0 base_array b1 get_end error Invalid index 1 for font collection
+lookup 2 sub 0 base_array b1 iter some 1 none 0
+lookup 2 sub 0 base_array b2 anchors 1 len 1
+lookup 2 sub 0 base_array b2.0 14 null false a1 149 -10 min 0..6 xdev - ydev -
+lookup 2 sub 0 base_array b2 get_end error Invalid index 1 for font collection
+lookup 2 sub 0 base_array b2 iter some 1 none 0
+lookup 2 sub 0 base_array records get_end error An offset was out of bounds
+lookup 2 subtables get_end error Invalid index 1 for font collection
+lookup 2 subtables iter ok 1 err 0
+lookup 3 mark_to_mark type 6 flag 16 mark_filtering_set 0
+lookup 3 subtables mark_to_mark len 1 empty false
+lookup 3 sub 0 mark_mark format 1 class_count 1 data 80 min 0..12 bytes 12
+lookup 3 sub 0 f1 offsets 12 12 22 54 ranges 0..2 2..4 4..6 6..8 8..10 10..12
+lookup 3 sub 0 mark1_coverage format 1 population 3 min 0..10
+lookup 3 sub 0 mark2_coverage format 1 population 3 min 0..10
+lookup 3 sub 0 mark1_array count 3 ranges 0..2 2..14 min 0..14 bytes 14 data 58
+lookup 3 sub 0 mark1_array m0 class 0 offset 14 a1 -317 16 min 0..6 xdev - ydev -
+lookup 3 sub 0 mark1_array m1 class 0 offset 20 a1 -340 16 min 0..6 xdev - ydev -
+lookup 3 sub 0 mark1_array m2 class 0 offset 26 a1 -182 16 min 0..6 xdev - ydev -
+lookup 3 sub 0 mark2_array count 3 ranges 0..2 2..8 min 0..8 bytes 8 data 26
+lookup 3 sub 0 mark2_array records len 3 empty false
+lookup 3 sub 0 mark2_array n0 anchors 1 len 1
+lookup 3 sub 0 mark2_array n0.0 8 null false a1 -320 -254 min 0..6 xdev - ydev -
+lookup 3 sub 0 mark2_array n0 get_end error Invalid index 1 for font collection
+lookup 3 sub 0 mark2_array n0 iter some 1 none 0
+lookup 3 sub 0 mark2_array n1 anchors 1 len 1
+lookup 3 sub 0 mark2_array n1.0 14 null false a1 -310 -254 min 0..6 xdev - ydev -
+lookup 3 sub 0 mark2_array n1 get_end error Invalid index 1 for font collection
+lookup 3 sub 0 mark2_array n1 iter some 1 none 0
+lookup 3 sub 0 mark2_array n2 anchors 1 len 1
+lookup 3 sub 0 mark2_array n2.0 20 null false a1 -188 -244 min 0..6 xdev - ydev -
+lookup 3 sub 0 mark2_array n2 get_end error Invalid index 1 for font collection
+lookup 3 sub 0 mark2_array n2 iter some 1 none 0
+lookup 3 sub 0 mark2_array records get_end error An offset was out of bounds
+lookup 3 subtables get_end error Invalid index 1 for font collection
+lookup 3 subtables iter ok 1 err 0

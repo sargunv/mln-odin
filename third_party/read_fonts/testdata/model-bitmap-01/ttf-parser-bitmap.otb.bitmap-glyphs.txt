@@ -1,0 +1,62 @@
+face 0: num_glyphs 14 units_per_em 800
+order -: source Ebdt len 1 empty false
+order BITMAPS: source Ebdt len 1 empty false
+order DEFAULT: source none len 0 empty true
+order ALL: source Ebdt len 1 empty false
+order OUTLINES: source none len 0 empty true
+order EMPTY: source none len 0 empty true
+order Cbdt,Sbix: source none len 0 empty true
+order Glyf,Ebdt,Colr,Cbdt: source Ebdt len 1 empty false
+Ebdt: len 1 empty false
+Ebdt strike 0: ppem 8x8 8 source Ebdt
+  glyph 0: glyph 0 source Ebdt size 0x0 bearing 0,0 inner 0,0 advance 0 ppem 8x8 8 origin TopLeft extents 0x00000000 0x00000000 0x00000000 0x00000000 pixels Mask 0x0 bits 8 packed false 0 cbf29ce484222325
+  glyph 1: glyph 1 source Ebdt size 0x0 bearing 0,0 inner 0,0 advance 0 ppem 8x8 8 origin TopLeft extents 0x00000000 0x00000000 0x00000000 0x00000000 pixels Mask 0x0 bits 8 packed false 0 cbf29ce484222325
+  glyph 2: glyph 2 source Ebdt size 0x0 bearing 0,0 inner 0,0 advance 0 ppem 8x8 8 origin TopLeft extents 0x00000000 0x00000000 0x00000000 0x00000000 pixels Mask 0x0 bits 8 packed false 0 cbf29ce484222325
+  glyph 3: glyph 3 source Ebdt size 0x0 bearing 0,0 inner 0,0 advance 0 ppem 8x8 8 origin TopLeft extents 0x00000000 0x00000000 0x00000000 0x00000000 pixels Mask 0x0 bits 8 packed false 0 cbf29ce484222325
+  glyph 4: glyph 4 source Ebdt size 3x2 bearing 0,0 inner 1,6 advance 5 ppem 8x8 8 origin TopLeft extents 0x42c80000 0x44160000 0x43960000 0x43480000 pixels Mask 3x2 bits 8 packed false 6 7bc36c0ad8c01fdd
+  glyph 5: glyph 5 source Ebdt size 0x0 bearing 0,0 inner 0,0 advance 0 ppem 8x8 8 origin TopLeft extents 0x00000000 0x00000000 0x00000000 0x00000000 pixels Mask 0x0 bits 8 packed false 0 cbf29ce484222325
+  glyph 6: glyph 6 source Ebdt size 4x6 bearing 0,0 inner 0,6 advance 5 ppem 8x8 8 origin TopLeft extents 0x00000000 0x44160000 0x43c80000 0x44160000 pixels Mask 4x6 bits 8 packed false 24 e4d0c80bae69397b
+  glyph 7: glyph 7 source Ebdt size 4x6 bearing 0,0 inner 0,6 advance 5 ppem 8x8 8 origin TopLeft extents 0x00000000 0x44160000 0x43c80000 0x44160000 pixels Mask 4x6 bits 8 packed false 24 672e4b326717ed0e
+  glyph 8: glyph 8 source Ebdt size 4x6 bearing 0,0 inner 0,6 advance 5 ppem 8x8 8 origin TopLeft extents 0x00000000 0x44160000 0x43c80000 0x44160000 pixels Mask 4x6 bits 8 packed false 24 707680a2f4525ef5
+  glyph 9: glyph 9 source Ebdt size 4x6 bearing 0,0 inner 0,6 advance 5 ppem 8x8 8 origin TopLeft extents 0x00000000 0x44160000 0x43c80000 0x44160000 pixels Mask 4x6 bits 8 packed false 24 378914d0496788fd
+  glyph 10: glyph 10 source Ebdt size 4x4 bearing 0,0 inner 0,4 advance 5 ppem 8x8 8 origin TopLeft extents 0x00000000 0x43c80000 0x43c80000 0x43c80000 pixels Mask 4x4 bits 8 packed false 16 6abd8fb3c7561279
+  glyph 11: glyph 11 source Ebdt size 4x6 bearing 0,0 inner 0,6 advance 5 ppem 8x8 8 origin TopLeft extents 0x00000000 0x44160000 0x43c80000 0x44160000 pixels Mask 4x6 bits 8 packed false 24 b7802e3ca3d53089
+  glyph 12: glyph 12 source Ebdt size 4x4 bearing 0,0 inner 0,4 advance 5 ppem 8x8 8 origin TopLeft extents 0x00000000 0x43c80000 0x43c80000 0x43c80000 pixels Mask 4x4 bits 8 packed false 16 7284b6994fbe5845
+  glyph 13: glyph 13 source Ebdt size 4x6 bearing 0,0 inner 0,6 advance 5 ppem 8x8 8 origin TopLeft extents 0x00000000 0x44160000 0x43c80000 0x44160000 pixels Mask 4x6 bits 8 packed false 24 16c144500f920dc9
+  glyphs 14 digest 161a126e12b451e8
+Ebdt strike 1: none
+Ebdt iter: 8
+Ebdt select none: ppem 8x8 8 source Ebdt glyphs 14 digest bfcf5c565c97a6fb
+Ebdt select_bitmap none: 14 digest bfcf5c565c97a6fb
+Ebdt select 0x41000000: ppem 8x8 8 source Ebdt glyphs 14 digest bfcf5c565c97a6fb
+Ebdt select_bitmap 0x41000000: 14 digest bfcf5c565c97a6fb
+Ebdt select 0x41400000: ppem 8x8 8 source Ebdt glyphs 14 digest bfcf5c565c97a6fb
+Ebdt select_bitmap 0x41400000: 14 digest bfcf5c565c97a6fb
+Ebdt select 0x41780000: ppem 8x8 8 source Ebdt glyphs 14 digest bfcf5c565c97a6fb
+Ebdt select_bitmap 0x41780000: 14 digest bfcf5c565c97a6fb
+Ebdt select 0x41800000: ppem 8x8 8 source Ebdt glyphs 14 digest bfcf5c565c97a6fb
+Ebdt select_bitmap 0x41800000: 14 digest bfcf5c565c97a6fb
+Ebdt select 0x41840000: ppem 8x8 8 source Ebdt glyphs 14 digest bfcf5c565c97a6fb
+Ebdt select_bitmap 0x41840000: 14 digest bfcf5c565c97a6fb
+Ebdt select 0x41c00000: ppem 8x8 8 source Ebdt glyphs 14 digest bfcf5c565c97a6fb
+Ebdt select_bitmap 0x41c00000: 14 digest bfcf5c565c97a6fb
+Ebdt select 0x42400000: ppem 8x8 8 source Ebdt glyphs 14 digest bfcf5c565c97a6fb
+Ebdt select_bitmap 0x42400000: 14 digest bfcf5c565c97a6fb
+Ebdt select 0x42c00000: ppem 8x8 8 source Ebdt glyphs 14 digest bfcf5c565c97a6fb
+Ebdt select_bitmap 0x42c00000: 14 digest bfcf5c565c97a6fb
+Ebdt select 0x43200000: ppem 8x8 8 source Ebdt glyphs 14 digest bfcf5c565c97a6fb
+Ebdt select_bitmap 0x43200000: 14 digest bfcf5c565c97a6fb
+Ebdt select 0x447a0000: ppem 8x8 8 source Ebdt glyphs 14 digest bfcf5c565c97a6fb
+Ebdt select_bitmap 0x447a0000: 14 digest bfcf5c565c97a6fb
+Ebdt select 0x00800000: ppem 8x8 8 source Ebdt glyphs 14 digest bfcf5c565c97a6fb
+Ebdt select_bitmap 0x00800000: 14 digest bfcf5c565c97a6fb
+Ebdt select 0x00000000: ppem 8x8 8 source Ebdt glyphs 14 digest bfcf5c565c97a6fb
+Ebdt select_bitmap 0x00000000: 14 digest bfcf5c565c97a6fb
+Ebdt select 0x80000000: ppem 8x8 8 source Ebdt glyphs 14 digest bfcf5c565c97a6fb
+Ebdt select_bitmap 0x80000000: 14 digest bfcf5c565c97a6fb
+Ebdt select 0xc1400000: ppem 8x8 8 source Ebdt glyphs 14 digest bfcf5c565c97a6fb
+Ebdt select_bitmap 0xc1400000: 14 digest bfcf5c565c97a6fb
+Ebdt select 0x7fc00000: ppem 8x8 8 source Ebdt glyphs 14 digest bfcf5c565c97a6fb
+Ebdt select_bitmap 0x7fc00000: 14 digest bfcf5c565c97a6fb
+Ebdt select 0x7f800000: ppem 8x8 8 source Ebdt glyphs 14 digest bfcf5c565c97a6fb
+Ebdt select_bitmap 0x7f800000: 14 digest bfcf5c565c97a6fb

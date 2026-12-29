@@ -1,0 +1,8 @@
+map synth: format 0 entry_format 0 entry_size 1 bit_count 1 count 0 map_data 0 debug (empty)
+get 0: 0 0
+get 1: 0 1
+get 2: 0 2
+get 65535: 0 65535
+get 65536: 1 0
+get 65537: 1 1
+get 4294967295: 65535 65535

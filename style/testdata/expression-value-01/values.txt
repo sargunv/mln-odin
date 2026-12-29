@@ -1,0 +1,176 @@
+null
+0xbd60acb658c79e45
+null
+Null
+0xbd60acb658c79e45
+null
+Null
+
+boolean
+0xa4d31070d122b816
+true
+Bool(true)
+0xc926504fa8313a74
+true
+Bool(true)
+
+number
+0x1e9f734161d62dd9
+0
+Number(-0.0)
+0x9efc058f06098283
+-0.0
+Number(-0.0)
+
+number
+0x1e9f734161d62dd9
+1e+21
+Number(1e21)
+0xedbbbf3bdf82b07a
+1e+21
+Number(1e21)
+
+number
+0x1e9f734161d62dd9
+0.1
+Number(0.1)
+0xae91853c15f62265
+0.1
+Number(0.1)
+
+number
+0x1e9f734161d62dd9
+null
+Number(NaN)
+0xdc34823d0f40b1c0
+null
+Number(NaN)
+
+string
+0xfd8c671699409cfa
+"é\"\n"
+String("é\"\n")
+0xee68aeb9055937b7
+"é\"\n"
+String("é\"\n")
+
+color
+0x55d754f7c9ed6591
+"rgba(255,128,0,0.25)"
+Color(Color { r: 1.0, g: 0.5, b: 0.0, a: 0.25 })
+0x55d754f7c9ed6591
+["rgba",255.0,127.5,0.0,0.25]
+Array([String("rgba"), Number(255.0), Number(127.5), Number(0.0), Number(0.25)])
+
+numberArray
+0xdb30eb0519197f1c
+[0.10000000149011612,2]
+NumberArray(NumberArray { values: [0.1, 2.0] })
+0xdb30eb0519197f1c
+[0.10000000149011612,2.0]
+Array([Number(0.10000000149011612), Number(2.0)])
+
+colorArray
+0xfbd8f25ee5d0c5a8
+["rgba(255,128,0,0.25)","rgba(0,0,0,1)"]
+ColorArray(ColorArray { values: [Color { r: 1.0, g: 0.5, b: 0.0, a: 0.25 }, Color { r: 0.0, g: 0.0, b: 0.0, a: 1.0 }] })
+0xfbd8f25ee5d0c5a8
+["rgba(255,127.5,0,0.25)","rgba(0,0,0,1)"]
+Array([String("rgba(255,127.5,0,0.25)"), String("rgba(0,0,0,1)")])
+
+variableAnchorOffsetCollection
+0xb5add7fc67e64910
+["top-left",[1,0.5]]
+VariableAnchorOffsetCollection(VariableAnchorOffsetCollection { anchor_offsets: [AnchorOffsetPair { anchor_type: TopLeft, offset: [1.0, 0.5] }] })
+0x6634b0bda4fe8a7b
+["top-left",[1.0,0.5]]
+Array([String("top-left"), Array([Number(1.0), Number(0.5)])])
+
+padding
+0x6634b0bda4fe8a7b
+[1,2.5,0.10000000149011612,null]
+Padding(Padding { top: 1.0, right: 2.5, bottom: 0.1, left: inf })
+0x157dbcb1260ec7ee
+[1.0,2.5,0.10000000149011612,null]
+Array([Number(1.0), Number(2.5), Number(0.10000000149011612), Number(inf)])
+
+projectionDefinition
+0x215d83d34b64736a
+["mercator","globe",0.5]
+ProjectionDefinition(ProjectionDefinition { from: "mercator", to: "globe", transition: 0.5 })
+0x819e0257143b0bb8
+["mercator","globe",0.5]
+Array([String("mercator"), String("globe"), Number(0.5)])
+
+projectionDefinition
+0x215d83d34b64736a
+"EPSG:3413"
+ProjectionDefinition(ProjectionDefinition { from: "EPSG:3413", to: "EPSG:3413", transition: 1.0 })
+0x819e0257143b0bb8
+"EPSG:3413"
+String("EPSG:3413")
+
+array<value, 0>
+0x1438ea46bbba4262
+[]
+Array([])
+0x32ed1fc65b894869
+[]
+Array([])
+
+array<number, 2>
+0x72600a189737084a
+[1,2]
+Array([Number(1.0), Number(2.0)])
+0x977cb396b018b05c
+[1.0,2.0]
+Array([Number(1.0), Number(2.0)])
+
+array<value, 3>
+0xff490a4743b248d0
+[1,"x",2]
+Array([Number(1.0), String("x"), Number(2.0)])
+0x00af012f48931cb2
+[1.0,"x",2.0]
+Array([Number(1.0), String("x"), Number(2.0)])
+
+array<array<number, 1>, 2>
+0x840d01cec6b4f33c
+[[1],[2]]
+Array([Array([Number(1.0)]), Array([Number(2.0)])])
+0x11da39a4cc868f4b
+[[1.0],[2.0]]
+Array([Array([Number(1.0)]), Array([Number(2.0)])])
+
+array<value, 2>
+0x89c1551bf1d3c6ee
+[[1],[]]
+Array([Array([Number(1.0)]), Array([])])
+0xd7cdfdacd3136d33
+[[1.0],[]]
+Array([Array([Number(1.0)]), Array([])])
+
+object
+0xee4a2cc9e1a0a487
+{"a":null,"b":1}
+Object({"a": Null, "b": Number(1.0)})
+0x16f61d279d209292
+{"a":null,"b":1.0}
+Object({"a": Null, "b": Number(1.0)})
+
+formatted
+0x16f61d279d209292
+["format","a\"b",{"font-scale":1.5,"text-color":["rgba",255,127.5,0,0.25],"text-font":["literal",["Noto Sans","Arial"]],"vertical-align":"center"},["image","star"],["image","pin"],{"vertical-align":"top"},"plain",{}]
+Formatted(Formatted { sections: [FormattedSection { text: "a\"b", image: None, font_scale: Some(1.5), font_stack: Some(["Noto Sans", "Arial"]), text_color: Some(Color { r: 1.0, g: 0.5, b: 0.0, a: 0.25 }), vertical_align: Some(Center) }, FormattedSection { text: "", image: Some(Image { image_id: "star", available: false }), font_scale: None, font_stack: None, text_color: None, vertical_align: None }, FormattedSection { text: "", image: Some(Image { image_id: "pin", available: false }), font_scale: None, font_stack: None, text_color: None, vertical_align: Some(Top) }, FormattedSection { text: "plain", image: None, font_scale: None, font_stack: None, text_color: None, vertical_align: None }] })
+0xb5add7fc67e64910
+["format","a\"b",{"font-scale":1.5,"text-color":["rgba",255.0,127.5,0.0,0.25],"text-font":["literal",["Noto Sans","Arial"]],"vertical-align":"center"},["image","star"],["image","pin"],{"vertical-align":"top"},"plain",{}]
+Array([String("format"), String("a\"b"), Object({"font-scale": Number(1.5), "text-color": Array([String("rgba"), Number(255.0), Number(127.5), Number(0.0), Number(0.25)]), "text-font": Array([String("literal"), Array([String("Noto Sans"), String("Arial")])]), "vertical-align": String("center")}), Array([String("image"), String("star")]), Array([String("image"), String("pin")]), Object({"vertical-align": String("top")}), String("plain"), Object({})])
+
+resolvedImage
+0x6125131ca9af2ee3
+{"available":false,"name":"star"}
+Image(Image { image_id: "star", available: false })
+0xee4a2cc9e1a0a487
+{"available":false,"name":"star"}
+Object({"available": Bool(false), "name": String("star")})
+

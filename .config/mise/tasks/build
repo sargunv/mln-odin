@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+#MISE description="Build the C library (dylib or static) or a program into target/"
+#USAGE arg "<kind>" help="`dylib` or `lib` for libmaplibre_native_c, or `exe` for a program"
+#USAGE arg "[package]" help="For `exe`: the program's package, such as `examples/desktop`"
+#USAGE flag "--release" help="Optimize (-o:speed, no asserts) into target/release"
+# A dev build (-o:minimal) goes to target/debug. The libraries export
+# exactly the C API's functions (ffi/c/exports_generated.txt).
+set -euo pipefail
+args=("$usage_kind")
+if [[ -n ${usage_package:-} ]]; then
+    args+=("$usage_package")
+fi
+if [[ ${usage_release:-false} == true ]]; then
+    args+=(--release)
+fi
+exec sh build.sh build "${args[@]}"

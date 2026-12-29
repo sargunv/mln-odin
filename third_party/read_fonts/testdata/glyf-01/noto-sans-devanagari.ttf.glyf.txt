@@ -1,0 +1,10 @@
+file 204336
+font 0
+head loca_format 0
+loca short len=1234 empty=false ascending=true
+glyf len=123354
+block 0..256 fnv=fa00c17bb16c2ce0
+block 256..512 fnv=c6f08e0f41abd9a5
+block 512..768 fnv=8421dae8e3e2376f
+block 768..1024 fnv=29fb21e5710a64e4
+block 1024..1236 fnv=3fd966269da7320e

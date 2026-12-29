@@ -1,0 +1,76 @@
+D 
+E geojson_url	x
+S custom	{"type":"test:custom","volatile":true,"b":[1,2.5,null],"a":{"z":1,"y":-2}}
+S refused	{"type":"test:custom"}
+S v1	{"type":"vector","url":"u.json"}
+D 
+J {"tiles":["t/{z}"],"minzoom":3,"attribution":"T","bounds":[-10,-20,30,40],"scheme":"tms","encoding":"mlt","sparse":true}
+J {"tiles":["t/{z}"]}
+J {"minzoom":3,"attribution":"none"}
+J [1]
+J {"tiles":3}
+J {"tiles":["t"],"minzoom":-1}
+J {"tiles":["t"
+J 
+S v2	{"type":"vector","url":"u.json","tiles":["a/{z}/{x}/{y}","b"],"minzoom":2,"maxzoom":9,"scheme":"xyz","bounds":[-10.5,-20,30,40],"encoding":"mvt","promoteId":"id","attribution":"Mine","sparse":false,"tileSize":300}
+J {"tiles":["t/{z}"],"minzoom":3,"attribution":"T","bounds":[0,0,1,1],"scheme":"tms","encoding":"mlt","sparse":true}
+S v3	{"type":"vector","tiles":["a"],"promoteId":{"water":"w","roads":"osm_id"},"volatile":false,"sparse":true}
+S v4	{"type":"vector","tiles":["a"],"promoteId":{}}
+S v5	{"type":"vector","tiles":["a"],"promoteId":{"a":"b","water":3}}
+S v5	{"type":"vector","tiles":["a"],"promoteId":3}
+S v5	{"type":"vector","tiles":["a"],"tileSize":0}
+S v5	{"type":"vector","tiles":["a"],"tileSize":-1}
+S v5	{"type":"vector","url":3}
+S v5	{"type":"vector"}
+S v5	{"type":"vector","url":"u","minzoom":9,"maxzoom":3}
+S r1	{"type":"raster","tiles":["a"],"tileSize":0.5}
+S r1	{"type":"raster","tiles":["a"],"tileSize":1.9,"promoteId":3,"encoding":"mvt","sparse":true}
+S r1	{"type":"raster","tiles":["a"],"tileSize":65535}
+S r1	{"type":"raster","tiles":["a"],"tileSize":65536}
+S r1	{"type":"raster","tiles":["a"],"tileSize":"256"}
+S r1	{"type":"raster","url":"u"}
+J {"tiles":["r"],"maxzoom":30,"sparse":true}
+S d1	{"type":"raster-dem","tiles":["d"],"encoding":"terrarium"}
+S d2	{"type":"raster-dem","tiles":["d"],"encoding":"mapbox","maxzoom":12}
+S d3	{"type":"raster-dem","tiles":["d"],"encoding":"custom","redFactor":0.1,"greenFactor":1e-7,"blueFactor":16777216,"baseShift":-32768.3}
+S d4	{"type":"raster-dem","url":"d","encoding":"custom","redFactor":1e30}
+J {"tiles":["d"],"encoding":"terrarium"}
+S d5	{"type":"raster-dem","tiles":["d"],"encoding":"nope"}
+S g1	{"type":"geojson"}
+E synchronous	false
+E synchronous	true
+E synchronous	true
+W 
+E geojson_url	new.geojson
+E geojson_url	newer.geojson
+D 
+E image_url	x
+S g2	{"type":"geojson","data":"u.geojson","minzoom":1,"maxzoom":12,"buffer":64,"tolerance":0.1,"lineMetrics":true,"cluster":true,"clusterRadius":60,"clusterMaxZoom":9,"clusterMinPoints":4,"clusterProperties":{"total":["+",["get","weight"]],"any":[["any",["accumulated"],["get","any"]],["has","x"]]},"generateId":true,"promoteId":"pid","filter":["==",["get","kind"],"a"],"synchronousUpdate":true,"attribution":"G \"q\"","volatile":true}
+E synchronous	false
+S g3	{"type":"geojson","data":{"type":"Point","coordinates":[1,2]},"filter":["==","kind","a"]}
+E geojson_url	new.geojson
+S g4	{"type":"geojson","data":{"type":"Nope"}}
+S g5	{"type":"geojson","data":3}
+S g5	{"type":"geojson","clusterProperties":3}
+S g5	{"type":"geojson","clusterProperties":{"a":3}}
+S g5	{"type":"geojson","minzoom":"x"}
+S g5	{"type":"geojson","filter":3}
+S i1	{"type":"image","url":"i.png","coordinates":[[-10.5,20],[10,20],[10,-20],[-10,-20]]}
+E image_url	j.png
+E image	[[0,1],[2,3],[4,5],[6,7]]
+E video	[[0,1],[2,3],[4,5],[6,7]]
+D 
+S i2	{"type":"image","coordinates":[[-10,20],[10,20],[10,-20],[-10,-20]]}
+E image_url	k.png
+S i3	{"type":"image","coordinates":[[-10,20]]}
+S i3	{"type":"image","url":3,"coordinates":[[-10,20],[10,20],[10,-20],[-10,-20]]}
+S w1	{"type":"video","urls":["a.mp4","b.webm"],"coordinates":[[-10,20],[10,20],[10,-20],[-10,-20]]}
+E video	[[0,1],[2,3],[4,5],[6,7]]
+E image	[[0,1],[2,3],[4,5],[6,7]]
+S w2	{"type":"video","urls":[],"coordinates":[[-10,20],[10,20],[10,-20],[-10,-20]]}
+S w3	{"type":"video","urls":"a","coordinates":[[-10,20],[10,20],[10,-20],[-10,-20]]}
+S e	3
+S e	{}
+S e	{"type":3}
+S e	{"type":"nope"}
+S e	{"type":"vector","tiles":["a"],"volatile":1}

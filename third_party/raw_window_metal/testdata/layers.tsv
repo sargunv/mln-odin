@@ -1,0 +1,72 @@
+default_root	root calayer	none sublayers=0
+default_root	adopt	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,0.0,0.0 position=0.0,0.0 frame=0.0,0.0,0.0,0.0 scale=1.0
+configured_root	root calayer	none sublayers=0
+configured_root	bounds 0 0 800 600	none sublayers=0
+configured_root	scale 2	none sublayers=0
+configured_root	adopt	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,800.0,600.0 position=400.0,300.0 frame=0.0,0.0,800.0,600.0 scale=2.0
+configured_root	scale 3	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,800.0,600.0 position=400.0,300.0 frame=0.0,0.0,800.0,600.0 scale=3.0
+configured_root	bounds 10 20 30 40	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,30.0,40.0 position=25.0,40.0 frame=10.0,20.0,30.0,40.0 scale=3.0
+fractional_values	root calayer	none sublayers=0
+fractional_values	adopt	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,0.0,0.0 position=0.0,0.0 frame=0.0,0.0,0.0,0.0 scale=1.0
+fractional_values	bounds 0.5 0.25 333.3 222.7	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,333.3,222.7 position=167.15,111.6 frame=0.5,0.25,333.3,222.7 scale=1.0
+fractional_values	scale 1.5	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,333.3,222.7 position=167.15,111.6 frame=0.5,0.25,333.3,222.7 scale=1.5
+fractional_values	bounds -12.75 8.125 0.1 0.001	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,0.1,0.001 position=-12.7,8.1255 frame=-12.75,8.125,0.1,0.001 scale=1.5
+fractional_values	scale 2.625	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,0.1,0.001 position=-12.7,8.1255 frame=-12.75,8.125,0.1,0.001 scale=2.625
+fractional_values	bounds 0.1 0.2 0.30000000000000004 1e-7	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,0.30000000000000004,1e-7 position=0.25,0.20000005 frame=0.09999999999999998,0.2,0.30000000000000004,1e-7 scale=2.625
+root_geometry_setters	root calayer	none sublayers=0
+root_geometry_setters	adopt	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,0.0,0.0 position=0.0,0.0 frame=0.0,0.0,0.0,0.0 scale=1.0
+root_geometry_setters	frame 100 200 300 400	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,300.0,400.0 position=150.0,200.0 frame=0.0,0.0,300.0,400.0 scale=1.0
+root_geometry_setters	position 50 60	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,300.0,400.0 position=150.0,200.0 frame=0.0,0.0,300.0,400.0 scale=1.0
+root_geometry_setters	anchor 0 0	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,300.0,400.0 position=150.0,200.0 frame=0.0,0.0,300.0,400.0 scale=1.0
+root_geometry_setters	bounds 1 2 3 4	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,3.0,4.0 position=2.5,4.0 frame=1.0,2.0,3.0,4.0 scale=1.0
+root_geometry_setters	frame -7 -8 9.5 10.5	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,9.5,10.5 position=5.75,7.25 frame=1.0,2.0,9.5,10.5 scale=1.0
+zero_and_large	root calayer	none sublayers=0
+zero_and_large	adopt	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,0.0,0.0 position=0.0,0.0 frame=0.0,0.0,0.0,0.0 scale=1.0
+zero_and_large	bounds 0 0 0 0	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,0.0,0.0 position=0.0,0.0 frame=0.0,0.0,0.0,0.0 scale=1.0
+zero_and_large	scale 0.5	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,0.0,0.0 position=0.0,0.0 frame=0.0,0.0,0.0,0.0 scale=0.5
+zero_and_large	bounds 0 0 1000000000 1000000000	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,1000000000.0,1000000000.0 position=500000000.0,500000000.0 frame=0.0,0.0,1000000000.0,1000000000.0 scale=0.5
+zero_and_large	scale 1	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,1000000000.0,1000000000.0 position=500000000.0,500000000.0 frame=0.0,0.0,1000000000.0,1000000000.0 scale=1.0
+zero_and_large	bounds -1000000 -1000000 2000000 2000000	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,2000000.0,2000000.0 position=0.0,0.0 frame=-1000000.0,-1000000.0,2000000.0,2000000.0 scale=1.0
+zero_and_large	scale 0	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,2000000.0,2000000.0 position=0.0,0.0 frame=-1000000.0,-1000000.0,2000000.0,2000000.0 scale=0.0
+removed_still_tracks	root calayer	none sublayers=0
+removed_still_tracks	adopt	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,0.0,0.0 position=0.0,0.0 frame=0.0,0.0,0.0,0.0 scale=1.0
+removed_still_tracks	remove	pre_existing=false same=false sublayers=0 attached=false bounds=0.0,0.0,0.0,0.0 position=0.0,0.0 frame=0.0,0.0,0.0,0.0 scale=1.0
+removed_still_tracks	scale 2	pre_existing=false same=false sublayers=0 attached=false bounds=0.0,0.0,0.0,0.0 position=0.0,0.0 frame=0.0,0.0,0.0,0.0 scale=2.0
+removed_still_tracks	bounds 0 0 10 10	pre_existing=false same=false sublayers=0 attached=false bounds=0.0,0.0,10.0,10.0 position=5.0,5.0 frame=0.0,0.0,10.0,10.0 scale=2.0
+dropped_layer_stays_in_root	root calayer	none sublayers=0
+dropped_layer_stays_in_root	adopt	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,0.0,0.0 position=0.0,0.0 frame=0.0,0.0,0.0,0.0 scale=1.0
+dropped_layer_stays_in_root	drop	pre_existing=- same=false sublayers=1 attached=true bounds=0.0,0.0,0.0,0.0 position=0.0,0.0 frame=0.0,0.0,0.0,0.0 scale=1.0
+dropped_layer_stays_in_root	scale 4	pre_existing=- same=false sublayers=1 attached=true bounds=0.0,0.0,0.0,0.0 position=0.0,0.0 frame=0.0,0.0,0.0,0.0 scale=4.0
+dropped_layer_stays_in_root	bounds 0 0 5 5	pre_existing=- same=false sublayers=1 attached=true bounds=0.0,0.0,5.0,5.0 position=2.5,2.5 frame=0.0,0.0,5.0,5.0 scale=4.0
+removed_then_dropped	root calayer	none sublayers=0
+removed_then_dropped	adopt	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,0.0,0.0 position=0.0,0.0 frame=0.0,0.0,0.0,0.0 scale=1.0
+removed_then_dropped	remove	pre_existing=false same=false sublayers=0 attached=false bounds=0.0,0.0,0.0,0.0 position=0.0,0.0 frame=0.0,0.0,0.0,0.0 scale=1.0
+removed_then_dropped	drop	none sublayers=0
+removed_then_dropped	scale 2	none sublayers=0
+removed_then_dropped	bounds 0 0 5 5	none sublayers=0
+clone_shares_the_layer	root calayer	none sublayers=0
+clone_shares_the_layer	adopt	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,0.0,0.0 position=0.0,0.0 frame=0.0,0.0,0.0,0.0 scale=1.0
+clone_shares_the_layer	clone	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,0.0,0.0 position=0.0,0.0 frame=0.0,0.0,0.0,0.0 scale=1.0
+clone_shares_the_layer	scale 2	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,0.0,0.0 position=0.0,0.0 frame=0.0,0.0,0.0,0.0 scale=2.0
+clone_shares_the_layer	drop	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,0.0,0.0 position=0.0,0.0 frame=0.0,0.0,0.0,0.0 scale=2.0
+clone_shares_the_layer	bounds 0 0 6 7	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,6.0,7.0 position=3.0,3.5 frame=0.0,0.0,6.0,7.0 scale=2.0
+clone_shares_the_layer	drop	pre_existing=- same=false sublayers=1 attached=true bounds=0.0,0.0,6.0,7.0 position=3.0,3.5 frame=0.0,0.0,6.0,7.0 scale=2.0
+clone_shares_the_layer	scale 3	pre_existing=- same=false sublayers=1 attached=true bounds=0.0,0.0,6.0,7.0 position=3.0,3.5 frame=0.0,0.0,6.0,7.0 scale=3.0
+metal_root	root metal	none sublayers=0
+metal_root	bounds 0 0 64 32	none sublayers=0
+metal_root	scale 2	none sublayers=0
+metal_root	adopt	pre_existing=true same=true sublayers=0 attached=false bounds=0.0,0.0,64.0,32.0 position=0.0,0.0 frame=-32.0,-16.0,64.0,32.0 scale=2.0
+metal_root	scale 3	pre_existing=true same=true sublayers=0 attached=false bounds=0.0,0.0,64.0,32.0 position=0.0,0.0 frame=-32.0,-16.0,64.0,32.0 scale=3.0
+metal_root	bounds 1 2 3 4	pre_existing=true same=true sublayers=0 attached=false bounds=1.0,2.0,3.0,4.0 position=0.0,0.0 frame=-1.5,-2.0,3.0,4.0 scale=3.0
+two_sublayers	root calayer	none sublayers=0
+two_sublayers	adopt	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,0.0,0.0 position=0.0,0.0 frame=0.0,0.0,0.0,0.0 scale=1.0
+two_sublayers	adopt	pre_existing=false same=false sublayers=2 attached=true bounds=0.0,0.0,0.0,0.0 position=0.0,0.0 frame=0.0,0.0,0.0,0.0 scale=1.0
+two_sublayers	scale 2	pre_existing=false same=false sublayers=2 attached=true bounds=0.0,0.0,0.0,0.0 position=0.0,0.0 frame=0.0,0.0,0.0,0.0 scale=2.0
+two_sublayers	bounds 0 0 8 9	pre_existing=false same=false sublayers=2 attached=true bounds=0.0,0.0,8.0,9.0 position=4.0,4.5 frame=0.0,0.0,8.0,9.0 scale=2.0
+two_sublayers	drop	pre_existing=false same=false sublayers=2 attached=true bounds=0.0,0.0,8.0,9.0 position=4.0,4.5 frame=0.0,0.0,8.0,9.0 scale=2.0
+two_sublayers	scale 5	pre_existing=false same=false sublayers=2 attached=true bounds=0.0,0.0,8.0,9.0 position=4.0,4.5 frame=0.0,0.0,8.0,9.0 scale=5.0
+adopt_own_sublayer	root calayer	none sublayers=0
+adopt_own_sublayer	adopt	pre_existing=false same=false sublayers=1 attached=true bounds=0.0,0.0,0.0,0.0 position=0.0,0.0 frame=0.0,0.0,0.0,0.0 scale=1.0
+adopt_own_sublayer	adopt_top	pre_existing=true same=false sublayers=1 attached=true bounds=0.0,0.0,0.0,0.0 position=0.0,0.0 frame=0.0,0.0,0.0,0.0 scale=1.0
+adopt_own_sublayer	scale 2	pre_existing=true same=false sublayers=1 attached=true bounds=0.0,0.0,0.0,0.0 position=0.0,0.0 frame=0.0,0.0,0.0,0.0 scale=2.0
+adopt_own_sublayer	bounds 3 4 5 6	pre_existing=true same=false sublayers=1 attached=true bounds=0.0,0.0,5.0,6.0 position=5.5,7.0 frame=3.0,4.0,5.0,6.0 scale=2.0

@@ -1,0 +1,2880 @@
+base_glyph 8
+  at 1276 Glyph format=10 min=0..6 data_len=5005
+    PaintGlyph format=10 paint_offset=6 glyph_id=8
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060008 data_len=5005
+      paint: LinearGradient format=4 min=0..16 data_len=4999
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 5005: err An offset was out of bounds
+    at 1282 LinearGradient format=4 min=0..16 data_len=4999
+base_glyph 9
+  at 1298 Glyph format=10 min=0..6 data_len=4983
+    PaintGlyph format=10 paint_offset=6 glyph_id=9
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060009 data_len=4983
+      paint: LinearGradient format=4 min=0..16 data_len=4977
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4983: err An offset was out of bounds
+    at 1304 LinearGradient format=4 min=0..16 data_len=4977
+base_glyph 10
+  at 1335 Glyph format=10 min=0..6 data_len=4946
+    PaintGlyph format=10 paint_offset=6 glyph_id=10
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a000006000a data_len=4946
+      paint: LinearGradient format=4 min=0..16 data_len=4940
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4946: err An offset was out of bounds
+    at 1341 LinearGradient format=4 min=0..16 data_len=4940
+base_glyph 11
+  at 1372 Glyph format=10 min=0..6 data_len=4909
+    PaintGlyph format=10 paint_offset=6 glyph_id=11
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a000006000b data_len=4909
+      paint: LinearGradient format=4 min=0..16 data_len=4903
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4909: err An offset was out of bounds
+    at 1378 LinearGradient format=4 min=0..16 data_len=4903
+base_glyph 12
+  at 1409 Glyph format=10 min=0..6 data_len=4872
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4872
+      paint: SweepGradient format=8 min=0..12 data_len=4866
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4872: err An offset was out of bounds
+    at 1415 SweepGradient format=8 min=0..12 data_len=4866
+base_glyph 13
+  at 1427 Glyph format=10 min=0..6 data_len=4854
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4854
+      paint: SweepGradient format=8 min=0..12 data_len=4848
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4854: err An offset was out of bounds
+    at 1433 SweepGradient format=8 min=0..12 data_len=4848
+base_glyph 14
+  at 1445 Glyph format=10 min=0..6 data_len=4836
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4836
+      paint: SweepGradient format=8 min=0..12 data_len=4830
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4836: err An offset was out of bounds
+    at 1451 SweepGradient format=8 min=0..12 data_len=4830
+base_glyph 15
+  at 1463 Glyph format=10 min=0..6 data_len=4818
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4818
+      paint: SweepGradient format=8 min=0..12 data_len=4812
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4818: err An offset was out of bounds
+    at 1469 SweepGradient format=8 min=0..12 data_len=4812
+base_glyph 16
+  at 1481 Glyph format=10 min=0..6 data_len=4800
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4800
+      paint: SweepGradient format=8 min=0..12 data_len=4794
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4800: err An offset was out of bounds
+    at 1487 SweepGradient format=8 min=0..12 data_len=4794
+base_glyph 17
+  at 1499 Glyph format=10 min=0..6 data_len=4782
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4782
+      paint: SweepGradient format=8 min=0..12 data_len=4776
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4782: err An offset was out of bounds
+    at 1505 SweepGradient format=8 min=0..12 data_len=4776
+base_glyph 18
+  at 1517 Glyph format=10 min=0..6 data_len=4764
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4764
+      paint: SweepGradient format=8 min=0..12 data_len=4758
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4764: err An offset was out of bounds
+    at 1523 SweepGradient format=8 min=0..12 data_len=4758
+base_glyph 19
+  at 1535 Glyph format=10 min=0..6 data_len=4746
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4746
+      paint: SweepGradient format=8 min=0..12 data_len=4740
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4746: err An offset was out of bounds
+    at 1541 SweepGradient format=8 min=0..12 data_len=4740
+base_glyph 20
+  at 1553 Glyph format=10 min=0..6 data_len=4728
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4728
+      paint: SweepGradient format=8 min=0..12 data_len=4722
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4728: err An offset was out of bounds
+    at 1559 SweepGradient format=8 min=0..12 data_len=4722
+base_glyph 21
+  at 1571 Glyph format=10 min=0..6 data_len=4710
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4710
+      paint: SweepGradient format=8 min=0..12 data_len=4704
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4710: err An offset was out of bounds
+    at 1577 SweepGradient format=8 min=0..12 data_len=4704
+base_glyph 22
+  at 1589 Glyph format=10 min=0..6 data_len=4692
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4692
+      paint: SweepGradient format=8 min=0..12 data_len=4686
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4692: err An offset was out of bounds
+    at 1595 SweepGradient format=8 min=0..12 data_len=4686
+base_glyph 23
+  at 1607 Glyph format=10 min=0..6 data_len=4674
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4674
+      paint: SweepGradient format=8 min=0..12 data_len=4668
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4674: err An offset was out of bounds
+    at 1613 SweepGradient format=8 min=0..12 data_len=4668
+base_glyph 24
+  at 1652 Glyph format=10 min=0..6 data_len=4629
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4629
+      paint: SweepGradient format=8 min=0..12 data_len=4623
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4629: err An offset was out of bounds
+    at 1658 SweepGradient format=8 min=0..12 data_len=4623
+base_glyph 25
+  at 1670 Glyph format=10 min=0..6 data_len=4611
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4611
+      paint: SweepGradient format=8 min=0..12 data_len=4605
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4611: err An offset was out of bounds
+    at 1676 SweepGradient format=8 min=0..12 data_len=4605
+base_glyph 26
+  at 1688 Glyph format=10 min=0..6 data_len=4593
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4593
+      paint: SweepGradient format=8 min=0..12 data_len=4587
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4593: err An offset was out of bounds
+    at 1694 SweepGradient format=8 min=0..12 data_len=4587
+base_glyph 27
+  at 1706 Glyph format=10 min=0..6 data_len=4575
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4575
+      paint: SweepGradient format=8 min=0..12 data_len=4569
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4575: err An offset was out of bounds
+    at 1712 SweepGradient format=8 min=0..12 data_len=4569
+base_glyph 28
+  at 1724 Glyph format=10 min=0..6 data_len=4557
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4557
+      paint: SweepGradient format=8 min=0..12 data_len=4551
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4557: err An offset was out of bounds
+    at 1730 SweepGradient format=8 min=0..12 data_len=4551
+base_glyph 29
+  at 1742 Glyph format=10 min=0..6 data_len=4539
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4539
+      paint: SweepGradient format=8 min=0..12 data_len=4533
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4539: err An offset was out of bounds
+    at 1748 SweepGradient format=8 min=0..12 data_len=4533
+base_glyph 30
+  at 1760 Glyph format=10 min=0..6 data_len=4521
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4521
+      paint: SweepGradient format=8 min=0..12 data_len=4515
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4521: err An offset was out of bounds
+    at 1766 SweepGradient format=8 min=0..12 data_len=4515
+base_glyph 31
+  at 1778 Glyph format=10 min=0..6 data_len=4503
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4503
+      paint: SweepGradient format=8 min=0..12 data_len=4497
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4503: err An offset was out of bounds
+    at 1784 SweepGradient format=8 min=0..12 data_len=4497
+base_glyph 32
+  at 1796 Glyph format=10 min=0..6 data_len=4485
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4485
+      paint: SweepGradient format=8 min=0..12 data_len=4479
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4485: err An offset was out of bounds
+    at 1802 SweepGradient format=8 min=0..12 data_len=4479
+base_glyph 33
+  at 1814 Glyph format=10 min=0..6 data_len=4467
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4467
+      paint: SweepGradient format=8 min=0..12 data_len=4461
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4467: err An offset was out of bounds
+    at 1820 SweepGradient format=8 min=0..12 data_len=4461
+base_glyph 34
+  at 1832 Glyph format=10 min=0..6 data_len=4449
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4449
+      paint: SweepGradient format=8 min=0..12 data_len=4443
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4449: err An offset was out of bounds
+    at 1838 SweepGradient format=8 min=0..12 data_len=4443
+base_glyph 35
+  at 1850 Glyph format=10 min=0..6 data_len=4431
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4431
+      paint: SweepGradient format=8 min=0..12 data_len=4425
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4431: err An offset was out of bounds
+    at 1856 SweepGradient format=8 min=0..12 data_len=4425
+base_glyph 36
+  at 1895 Glyph format=10 min=0..6 data_len=4386
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4386
+      paint: SweepGradient format=8 min=0..12 data_len=4380
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4386: err An offset was out of bounds
+    at 1901 SweepGradient format=8 min=0..12 data_len=4380
+base_glyph 37
+  at 1913 Glyph format=10 min=0..6 data_len=4368
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4368
+      paint: SweepGradient format=8 min=0..12 data_len=4362
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4368: err An offset was out of bounds
+    at 1919 SweepGradient format=8 min=0..12 data_len=4362
+base_glyph 38
+  at 1931 Glyph format=10 min=0..6 data_len=4350
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4350
+      paint: SweepGradient format=8 min=0..12 data_len=4344
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4350: err An offset was out of bounds
+    at 1937 SweepGradient format=8 min=0..12 data_len=4344
+base_glyph 39
+  at 1949 Glyph format=10 min=0..6 data_len=4332
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4332
+      paint: SweepGradient format=8 min=0..12 data_len=4326
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4332: err An offset was out of bounds
+    at 1955 SweepGradient format=8 min=0..12 data_len=4326
+base_glyph 40
+  at 1967 Glyph format=10 min=0..6 data_len=4314
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4314
+      paint: SweepGradient format=8 min=0..12 data_len=4308
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4314: err An offset was out of bounds
+    at 1973 SweepGradient format=8 min=0..12 data_len=4308
+base_glyph 41
+  at 1985 Glyph format=10 min=0..6 data_len=4296
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4296
+      paint: SweepGradient format=8 min=0..12 data_len=4290
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4296: err An offset was out of bounds
+    at 1991 SweepGradient format=8 min=0..12 data_len=4290
+base_glyph 42
+  at 2003 Glyph format=10 min=0..6 data_len=4278
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4278
+      paint: SweepGradient format=8 min=0..12 data_len=4272
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4278: err An offset was out of bounds
+    at 2009 SweepGradient format=8 min=0..12 data_len=4272
+base_glyph 43
+  at 2021 Glyph format=10 min=0..6 data_len=4260
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4260
+      paint: SweepGradient format=8 min=0..12 data_len=4254
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4260: err An offset was out of bounds
+    at 2027 SweepGradient format=8 min=0..12 data_len=4254
+base_glyph 44
+  at 2039 Glyph format=10 min=0..6 data_len=4242
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4242
+      paint: SweepGradient format=8 min=0..12 data_len=4236
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4242: err An offset was out of bounds
+    at 2045 SweepGradient format=8 min=0..12 data_len=4236
+base_glyph 45
+  at 2057 Glyph format=10 min=0..6 data_len=4224
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4224
+      paint: SweepGradient format=8 min=0..12 data_len=4218
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4224: err An offset was out of bounds
+    at 2063 SweepGradient format=8 min=0..12 data_len=4218
+base_glyph 46
+  at 2075 Glyph format=10 min=0..6 data_len=4206
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4206
+      paint: SweepGradient format=8 min=0..12 data_len=4200
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4206: err An offset was out of bounds
+    at 2081 SweepGradient format=8 min=0..12 data_len=4200
+base_glyph 47
+  at 2093 Glyph format=10 min=0..6 data_len=4188
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4188
+      paint: SweepGradient format=8 min=0..12 data_len=4182
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4188: err An offset was out of bounds
+    at 2099 SweepGradient format=8 min=0..12 data_len=4182
+base_glyph 48
+  at 2138 Glyph format=10 min=0..6 data_len=4143
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4143
+      paint: SweepGradient format=8 min=0..12 data_len=4137
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4143: err An offset was out of bounds
+    at 2144 SweepGradient format=8 min=0..12 data_len=4137
+base_glyph 49
+  at 2156 Glyph format=10 min=0..6 data_len=4125
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4125
+      paint: SweepGradient format=8 min=0..12 data_len=4119
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4125: err An offset was out of bounds
+    at 2162 SweepGradient format=8 min=0..12 data_len=4119
+base_glyph 50
+  at 2174 Glyph format=10 min=0..6 data_len=4107
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4107
+      paint: SweepGradient format=8 min=0..12 data_len=4101
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4107: err An offset was out of bounds
+    at 2180 SweepGradient format=8 min=0..12 data_len=4101
+base_glyph 51
+  at 2192 Glyph format=10 min=0..6 data_len=4089
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4089
+      paint: SweepGradient format=8 min=0..12 data_len=4083
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4089: err An offset was out of bounds
+    at 2198 SweepGradient format=8 min=0..12 data_len=4083
+base_glyph 52
+  at 2210 Glyph format=10 min=0..6 data_len=4071
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4071
+      paint: SweepGradient format=8 min=0..12 data_len=4065
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4071: err An offset was out of bounds
+    at 2216 SweepGradient format=8 min=0..12 data_len=4065
+base_glyph 53
+  at 2228 Glyph format=10 min=0..6 data_len=4053
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4053
+      paint: SweepGradient format=8 min=0..12 data_len=4047
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4053: err An offset was out of bounds
+    at 2234 SweepGradient format=8 min=0..12 data_len=4047
+base_glyph 54
+  at 2246 Glyph format=10 min=0..6 data_len=4035
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4035
+      paint: SweepGradient format=8 min=0..12 data_len=4029
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4035: err An offset was out of bounds
+    at 2252 SweepGradient format=8 min=0..12 data_len=4029
+base_glyph 55
+  at 2264 Glyph format=10 min=0..6 data_len=4017
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=4017
+      paint: SweepGradient format=8 min=0..12 data_len=4011
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 4017: err An offset was out of bounds
+    at 2270 SweepGradient format=8 min=0..12 data_len=4011
+base_glyph 56
+  at 2282 Glyph format=10 min=0..6 data_len=3999
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=3999
+      paint: SweepGradient format=8 min=0..12 data_len=3993
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3999: err An offset was out of bounds
+    at 2288 SweepGradient format=8 min=0..12 data_len=3993
+base_glyph 57
+  at 2300 Glyph format=10 min=0..6 data_len=3981
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=3981
+      paint: SweepGradient format=8 min=0..12 data_len=3975
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3981: err An offset was out of bounds
+    at 2306 SweepGradient format=8 min=0..12 data_len=3975
+base_glyph 58
+  at 2318 Glyph format=10 min=0..6 data_len=3963
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=3963
+      paint: SweepGradient format=8 min=0..12 data_len=3957
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3963: err An offset was out of bounds
+    at 2324 SweepGradient format=8 min=0..12 data_len=3957
+base_glyph 59
+  at 2336 Glyph format=10 min=0..6 data_len=3945
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=3945
+      paint: SweepGradient format=8 min=0..12 data_len=3939
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3945: err An offset was out of bounds
+    at 2342 SweepGradient format=8 min=0..12 data_len=3939
+base_glyph 60
+  at 2381 Glyph format=10 min=0..6 data_len=3900
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=3900
+      paint: SweepGradient format=8 min=0..12 data_len=3894
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3900: err An offset was out of bounds
+    at 2387 SweepGradient format=8 min=0..12 data_len=3894
+base_glyph 61
+  at 2399 Glyph format=10 min=0..6 data_len=3882
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=3882
+      paint: SweepGradient format=8 min=0..12 data_len=3876
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3882: err An offset was out of bounds
+    at 2405 SweepGradient format=8 min=0..12 data_len=3876
+base_glyph 62
+  at 2417 Glyph format=10 min=0..6 data_len=3864
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=3864
+      paint: SweepGradient format=8 min=0..12 data_len=3858
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3864: err An offset was out of bounds
+    at 2423 SweepGradient format=8 min=0..12 data_len=3858
+base_glyph 63
+  at 2435 Glyph format=10 min=0..6 data_len=3846
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=3846
+      paint: SweepGradient format=8 min=0..12 data_len=3840
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3846: err An offset was out of bounds
+    at 2441 SweepGradient format=8 min=0..12 data_len=3840
+base_glyph 64
+  at 2453 Glyph format=10 min=0..6 data_len=3828
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=3828
+      paint: SweepGradient format=8 min=0..12 data_len=3822
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3828: err An offset was out of bounds
+    at 2459 SweepGradient format=8 min=0..12 data_len=3822
+base_glyph 65
+  at 2471 Glyph format=10 min=0..6 data_len=3810
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=3810
+      paint: SweepGradient format=8 min=0..12 data_len=3804
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3810: err An offset was out of bounds
+    at 2477 SweepGradient format=8 min=0..12 data_len=3804
+base_glyph 66
+  at 2489 Glyph format=10 min=0..6 data_len=3792
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=3792
+      paint: SweepGradient format=8 min=0..12 data_len=3786
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3792: err An offset was out of bounds
+    at 2495 SweepGradient format=8 min=0..12 data_len=3786
+base_glyph 67
+  at 2507 Glyph format=10 min=0..6 data_len=3774
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=3774
+      paint: SweepGradient format=8 min=0..12 data_len=3768
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3774: err An offset was out of bounds
+    at 2513 SweepGradient format=8 min=0..12 data_len=3768
+base_glyph 68
+  at 2525 Glyph format=10 min=0..6 data_len=3756
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=3756
+      paint: SweepGradient format=8 min=0..12 data_len=3750
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3756: err An offset was out of bounds
+    at 2531 SweepGradient format=8 min=0..12 data_len=3750
+base_glyph 69
+  at 2543 Glyph format=10 min=0..6 data_len=3738
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=3738
+      paint: SweepGradient format=8 min=0..12 data_len=3732
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3738: err An offset was out of bounds
+    at 2549 SweepGradient format=8 min=0..12 data_len=3732
+base_glyph 70
+  at 2561 Glyph format=10 min=0..6 data_len=3720
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=3720
+      paint: SweepGradient format=8 min=0..12 data_len=3714
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3720: err An offset was out of bounds
+    at 2567 SweepGradient format=8 min=0..12 data_len=3714
+base_glyph 71
+  at 2579 Glyph format=10 min=0..6 data_len=3702
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=3702
+      paint: SweepGradient format=8 min=0..12 data_len=3696
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3702: err An offset was out of bounds
+    at 2585 SweepGradient format=8 min=0..12 data_len=3696
+base_glyph 72
+  at 2624 Glyph format=10 min=0..6 data_len=3657
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=3657
+      paint: SweepGradient format=8 min=0..12 data_len=3651
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3657: err An offset was out of bounds
+    at 2630 SweepGradient format=8 min=0..12 data_len=3651
+base_glyph 73
+  at 2642 Glyph format=10 min=0..6 data_len=3639
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=3639
+      paint: SweepGradient format=8 min=0..12 data_len=3633
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3639: err An offset was out of bounds
+    at 2648 SweepGradient format=8 min=0..12 data_len=3633
+base_glyph 74
+  at 2660 Glyph format=10 min=0..6 data_len=3621
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=3621
+      paint: SweepGradient format=8 min=0..12 data_len=3615
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3621: err An offset was out of bounds
+    at 2666 SweepGradient format=8 min=0..12 data_len=3615
+base_glyph 75
+  at 2678 Glyph format=10 min=0..6 data_len=3603
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=3603
+      paint: SweepGradient format=8 min=0..12 data_len=3597
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3603: err An offset was out of bounds
+    at 2684 SweepGradient format=8 min=0..12 data_len=3597
+base_glyph 76
+  at 2696 Glyph format=10 min=0..6 data_len=3585
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=3585
+      paint: SweepGradient format=8 min=0..12 data_len=3579
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3585: err An offset was out of bounds
+    at 2702 SweepGradient format=8 min=0..12 data_len=3579
+base_glyph 77
+  at 2714 Glyph format=10 min=0..6 data_len=3567
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=3567
+      paint: SweepGradient format=8 min=0..12 data_len=3561
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3567: err An offset was out of bounds
+    at 2720 SweepGradient format=8 min=0..12 data_len=3561
+base_glyph 78
+  at 2732 Glyph format=10 min=0..6 data_len=3549
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=3549
+      paint: SweepGradient format=8 min=0..12 data_len=3543
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3549: err An offset was out of bounds
+    at 2738 SweepGradient format=8 min=0..12 data_len=3543
+base_glyph 79
+  at 2750 Glyph format=10 min=0..6 data_len=3531
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=3531
+      paint: SweepGradient format=8 min=0..12 data_len=3525
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3531: err An offset was out of bounds
+    at 2756 SweepGradient format=8 min=0..12 data_len=3525
+base_glyph 80
+  at 2768 Glyph format=10 min=0..6 data_len=3513
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=3513
+      paint: SweepGradient format=8 min=0..12 data_len=3507
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3513: err An offset was out of bounds
+    at 2774 SweepGradient format=8 min=0..12 data_len=3507
+base_glyph 81
+  at 2786 Glyph format=10 min=0..6 data_len=3495
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=3495
+      paint: SweepGradient format=8 min=0..12 data_len=3489
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3495: err An offset was out of bounds
+    at 2792 SweepGradient format=8 min=0..12 data_len=3489
+base_glyph 82
+  at 2804 Glyph format=10 min=0..6 data_len=3477
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=3477
+      paint: SweepGradient format=8 min=0..12 data_len=3471
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3477: err An offset was out of bounds
+    at 2810 SweepGradient format=8 min=0..12 data_len=3471
+base_glyph 83
+  at 2822 Glyph format=10 min=0..6 data_len=3459
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=3459
+      paint: SweepGradient format=8 min=0..12 data_len=3453
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3459: err An offset was out of bounds
+    at 2828 SweepGradient format=8 min=0..12 data_len=3453
+base_glyph 84
+  at 2867 Composite format=32 min=0..8 data_len=3414
+    PaintComposite format=32 source_paint_offset=8 composite_mode=DestOver backdrop_paint_offset=826
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000080400033a data_len=3414
+      source_paint: ScaleAroundCenter format=18 min=0..12 data_len=3406
+      backdrop_paint: Glyph format=10 min=0..6 data_len=2588
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3414: err An offset was out of bounds
+    at 2875 ScaleAroundCenter format=18 min=0..12 data_len=3406
+      PaintScaleAroundCenter format=18 paint_offset=807 scale_x=8192 scale_y=24576 center_x=500 center_y=500
+        ranges format=0..1 paint_offset=1..4 scale_x=4..6 scale_y=6..8 center_x=8..10 center_y=10..12
+        min=0..12 min_bytes=120003272000600001f401f4 data_len=3406
+        paint: Glyph format=10 min=0..6 data_len=2599
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 3406: err An offset was out of bounds
+      at 3682 Glyph format=10 min=0..6 data_len=2599
+        PaintGlyph format=10 paint_offset=6 glyph_id=3
+          ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+          min=0..6 min_bytes=0a0000060003 data_len=2599
+          paint: Solid format=2 min=0..5 data_len=2593
+          resolve_offset 0: err An offset was unexpectedly null
+          resolve_offset 1: err Invalid format '0'
+          resolve_offset 2599: err An offset was out of bounds
+        at 3688 Solid format=2 min=0..5 data_len=2593
+    at 3693 Glyph format=10 min=0..6 data_len=2588
+      PaintGlyph format=10 paint_offset=6 glyph_id=3
+        ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+        min=0..6 min_bytes=0a0000060003 data_len=2588
+        paint: Solid format=2 min=0..5 data_len=2582
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 2588: err An offset was out of bounds
+      at 3699 Solid format=2 min=0..5 data_len=2582
+base_glyph 85
+  at 2887 Composite format=32 min=0..8 data_len=3394
+    PaintComposite format=32 source_paint_offset=8 composite_mode=DestOver backdrop_paint_offset=806
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=2000000804000326 data_len=3394
+      source_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=3386
+      backdrop_paint: Glyph format=10 min=0..6 data_len=2588
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3394: err An offset was out of bounds
+    at 2895 ScaleUniformAroundCenter format=22 min=0..10 data_len=3386
+      PaintScaleUniformAroundCenter format=22 paint_offset=787 scale=24576 center_x=500 center_y=500
+        ranges format=0..1 paint_offset=1..4 scale=4..6 center_x=6..8 center_y=8..10
+        min=0..10 min_bytes=16000313600001f401f4 data_len=3386
+        paint: Glyph format=10 min=0..6 data_len=2599
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 3386: err An offset was out of bounds
+      at 3682 Glyph (seen)
+    at 3693 Glyph (seen)
+base_glyph 86
+  at 2905 Composite format=32 min=0..8 data_len=3376
+    PaintComposite format=32 source_paint_offset=8 composite_mode=DestOver backdrop_paint_offset=788
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=2000000804000314 data_len=3376
+      source_paint: Scale format=16 min=0..8 data_len=3368
+      backdrop_paint: Glyph format=10 min=0..6 data_len=2588
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3376: err An offset was out of bounds
+    at 2913 Scale format=16 min=0..8 data_len=3368
+      PaintScale format=16 paint_offset=769 scale_x=8192 scale_y=24576
+        ranges format=0..1 paint_offset=1..4 scale_x=4..6 scale_y=6..8
+        min=0..8 min_bytes=1000030120006000 data_len=3368
+        paint: Glyph format=10 min=0..6 data_len=2599
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 3368: err An offset was out of bounds
+      at 3682 Glyph (seen)
+    at 3693 Glyph (seen)
+base_glyph 87
+  at 2921 Composite format=32 min=0..8 data_len=3360
+    PaintComposite format=32 source_paint_offset=8 composite_mode=DestOver backdrop_paint_offset=772
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=2000000804000304 data_len=3360
+      source_paint: ScaleUniform format=20 min=0..6 data_len=3352
+      backdrop_paint: Glyph format=10 min=0..6 data_len=2588
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3360: err An offset was out of bounds
+    at 2929 ScaleUniform format=20 min=0..6 data_len=3352
+      PaintScaleUniform format=20 paint_offset=753 scale=24576
+        ranges format=0..1 paint_offset=1..4 scale=4..6
+        min=0..6 min_bytes=140002f16000 data_len=3352
+        paint: Glyph format=10 min=0..6 data_len=2599
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 3352: err An offset was out of bounds
+      at 3682 Glyph (seen)
+    at 3693 Glyph (seen)
+base_glyph 88
+  at 2935 Composite format=32 min=0..8 data_len=3346
+    PaintComposite format=32 source_paint_offset=8 composite_mode=DestOver backdrop_paint_offset=758
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=20000008040002f6 data_len=3346
+      source_paint: ScaleAroundCenter format=18 min=0..12 data_len=3338
+      backdrop_paint: Glyph format=10 min=0..6 data_len=2588
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3346: err An offset was out of bounds
+    at 2943 ScaleAroundCenter format=18 min=0..12 data_len=3338
+      PaintScaleAroundCenter format=18 paint_offset=739 scale_x=8192 scale_y=24576 center_x=1000 center_y=1000
+        ranges format=0..1 paint_offset=1..4 scale_x=4..6 scale_y=6..8 center_x=8..10 center_y=10..12
+        min=0..12 min_bytes=120002e32000600003e803e8 data_len=3338
+        paint: Glyph format=10 min=0..6 data_len=2599
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 3338: err An offset was out of bounds
+      at 3682 Glyph (seen)
+    at 3693 Glyph (seen)
+base_glyph 89
+  at 2955 Composite format=32 min=0..8 data_len=3326
+    PaintComposite format=32 source_paint_offset=8 composite_mode=DestOver backdrop_paint_offset=738
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=20000008040002e2 data_len=3326
+      source_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=3318
+      backdrop_paint: Glyph format=10 min=0..6 data_len=2588
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3326: err An offset was out of bounds
+    at 2963 ScaleUniformAroundCenter format=22 min=0..10 data_len=3318
+      PaintScaleUniformAroundCenter format=22 paint_offset=719 scale=24576 center_x=1000 center_y=1000
+        ranges format=0..1 paint_offset=1..4 scale=4..6 center_x=6..8 center_y=8..10
+        min=0..10 min_bytes=160002cf600003e803e8 data_len=3318
+        paint: Glyph format=10 min=0..6 data_len=2599
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 3318: err An offset was out of bounds
+      at 3682 Glyph (seen)
+    at 3693 Glyph (seen)
+base_glyph 90
+  at 2973 Glyph format=10 min=0..6 data_len=3308
+    PaintGlyph format=10 paint_offset=6 glyph_id=2
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060002 data_len=3308
+      paint: LinearGradient format=4 min=0..16 data_len=3302
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3308: err An offset was out of bounds
+    at 2979 LinearGradient format=4 min=0..16 data_len=3302
+base_glyph 91
+  at 2995 Glyph format=10 min=0..6 data_len=3286
+    PaintGlyph format=10 paint_offset=6 glyph_id=2
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060002 data_len=3286
+      paint: LinearGradient format=4 min=0..16 data_len=3280
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3286: err An offset was out of bounds
+    at 3001 LinearGradient format=4 min=0..16 data_len=3280
+base_glyph 92
+  at 3017 Glyph format=10 min=0..6 data_len=3264
+    PaintGlyph format=10 paint_offset=6 glyph_id=2
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060002 data_len=3264
+      paint: LinearGradient format=4 min=0..16 data_len=3258
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3264: err An offset was out of bounds
+    at 3023 LinearGradient format=4 min=0..16 data_len=3258
+base_glyph 93
+  at 3039 Glyph format=10 min=0..6 data_len=3242
+    PaintGlyph format=10 paint_offset=6 glyph_id=2
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060002 data_len=3242
+      paint: RadialGradient format=6 min=0..16 data_len=3236
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3242: err An offset was out of bounds
+    at 3045 RadialGradient format=6 min=0..16 data_len=3236
+base_glyph 94
+  at 3061 Glyph format=10 min=0..6 data_len=3220
+    PaintGlyph format=10 paint_offset=6 glyph_id=2
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060002 data_len=3220
+      paint: RadialGradient format=6 min=0..16 data_len=3214
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3220: err An offset was out of bounds
+    at 3067 RadialGradient format=6 min=0..16 data_len=3214
+base_glyph 95
+  at 3083 Glyph format=10 min=0..6 data_len=3198
+    PaintGlyph format=10 paint_offset=6 glyph_id=2
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060002 data_len=3198
+      paint: RadialGradient format=6 min=0..16 data_len=3192
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3198: err An offset was out of bounds
+    at 3089 RadialGradient format=6 min=0..16 data_len=3192
+base_glyph 96
+  at 3105 Glyph format=10 min=0..6 data_len=3176
+    PaintGlyph format=10 paint_offset=6 glyph_id=2
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060002 data_len=3176
+      paint: RadialGradient format=6 min=0..16 data_len=3170
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3176: err An offset was out of bounds
+    at 3111 RadialGradient format=6 min=0..16 data_len=3170
+base_glyph 97
+  at 3148 Glyph format=10 min=0..6 data_len=3133
+    PaintGlyph format=10 paint_offset=6 glyph_id=2
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060002 data_len=3133
+      paint: RadialGradient format=6 min=0..16 data_len=3127
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3133: err An offset was out of bounds
+    at 3154 RadialGradient format=6 min=0..16 data_len=3127
+base_glyph 98
+  at 3191 Glyph format=10 min=0..6 data_len=3090
+    PaintGlyph format=10 paint_offset=6 glyph_id=2
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060002 data_len=3090
+      paint: RadialGradient format=6 min=0..16 data_len=3084
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3090: err An offset was out of bounds
+    at 3197 RadialGradient format=6 min=0..16 data_len=3084
+base_glyph 99
+  at 3234 Composite format=32 min=0..8 data_len=3047
+    PaintComposite format=32 source_paint_offset=8 composite_mode=DestOver backdrop_paint_offset=459
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=20000008040001cb data_len=3047
+      source_paint: Rotate format=24 min=0..6 data_len=3039
+      backdrop_paint: Glyph format=10 min=0..6 data_len=2588
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3047: err An offset was out of bounds
+    at 3242 Rotate format=24 min=0..6 data_len=3039
+      PaintRotate format=24 paint_offset=440 angle=910
+        ranges format=0..1 paint_offset=1..4 angle=4..6
+        min=0..6 min_bytes=180001b8038e data_len=3039
+        paint: Glyph format=10 min=0..6 data_len=2599
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 3039: err An offset was out of bounds
+      at 3682 Glyph (seen)
+    at 3693 Glyph (seen)
+base_glyph 100
+  at 3248 Composite format=32 min=0..8 data_len=3033
+    PaintComposite format=32 source_paint_offset=8 composite_mode=DestOver backdrop_paint_offset=445
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=20000008040001bd data_len=3033
+      source_paint: RotateAroundCenter format=26 min=0..10 data_len=3025
+      backdrop_paint: Glyph format=10 min=0..6 data_len=2588
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3033: err An offset was out of bounds
+    at 3256 RotateAroundCenter format=26 min=0..10 data_len=3025
+      PaintRotateAroundCenter format=26 paint_offset=426 angle=-910 center_x=1000 center_y=1000
+        ranges format=0..1 paint_offset=1..4 angle=4..6 center_x=6..8 center_y=8..10
+        min=0..10 min_bytes=1a0001aafc7203e803e8 data_len=3025
+        paint: Glyph format=10 min=0..6 data_len=2599
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 3025: err An offset was out of bounds
+      at 3682 Glyph (seen)
+    at 3693 Glyph (seen)
+base_glyph 101
+  at 3266 Composite format=32 min=0..8 data_len=3015
+    PaintComposite format=32 source_paint_offset=8 composite_mode=DestOver backdrop_paint_offset=427
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=20000008040001ab data_len=3015
+      source_paint: RotateAroundCenter format=26 min=0..10 data_len=3007
+      backdrop_paint: Glyph format=10 min=0..6 data_len=2588
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 3015: err An offset was out of bounds
+    at 3274 RotateAroundCenter format=26 min=0..10 data_len=3007
+      PaintRotateAroundCenter format=26 paint_offset=408 angle=2276 center_x=500 center_y=500
+        ranges format=0..1 paint_offset=1..4 angle=4..6 center_x=6..8 center_y=8..10
+        min=0..10 min_bytes=1a00019808e401f401f4 data_len=3007
+        paint: Glyph format=10 min=0..6 data_len=2599
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 3007: err An offset was out of bounds
+      at 3682 Glyph (seen)
+    at 3693 Glyph (seen)
+base_glyph 102
+  at 3284 Composite format=32 min=0..8 data_len=2997
+    PaintComposite format=32 source_paint_offset=8 composite_mode=DestOver backdrop_paint_offset=409
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=2000000804000199 data_len=2997
+      source_paint: RotateAroundCenter format=26 min=0..10 data_len=2989
+      backdrop_paint: Glyph format=10 min=0..6 data_len=2588
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2997: err An offset was out of bounds
+    at 3292 RotateAroundCenter format=26 min=0..10 data_len=2989
+      PaintRotateAroundCenter format=26 paint_offset=390 angle=-1365 center_x=500 center_y=500
+        ranges format=0..1 paint_offset=1..4 angle=4..6 center_x=6..8 center_y=8..10
+        min=0..10 min_bytes=1a000186faab01f401f4 data_len=2989
+        paint: Glyph format=10 min=0..6 data_len=2599
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 2989: err An offset was out of bounds
+      at 3682 Glyph (seen)
+    at 3693 Glyph (seen)
+base_glyph 103
+  at 3302 Composite format=32 min=0..8 data_len=2979
+    PaintComposite format=32 source_paint_offset=8 composite_mode=DestOver backdrop_paint_offset=391
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=2000000804000187 data_len=2979
+      source_paint: Skew format=28 min=0..8 data_len=2971
+      backdrop_paint: Glyph format=10 min=0..6 data_len=2588
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2979: err An offset was out of bounds
+    at 3310 Skew format=28 min=0..8 data_len=2971
+      PaintSkew format=28 paint_offset=372 x_skew_angle=2276 y_skew_angle=0
+        ranges format=0..1 paint_offset=1..4 x_skew_angle=4..6 y_skew_angle=6..8
+        min=0..8 min_bytes=1c00017408e40000 data_len=2971
+        paint: Glyph format=10 min=0..6 data_len=2599
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 2971: err An offset was out of bounds
+      at 3682 Glyph (seen)
+    at 3693 Glyph (seen)
+base_glyph 104
+  at 3318 Composite format=32 min=0..8 data_len=2963
+    PaintComposite format=32 source_paint_offset=8 composite_mode=DestOver backdrop_paint_offset=375
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=2000000804000177 data_len=2963
+      source_paint: SkewAroundCenter format=30 min=0..12 data_len=2955
+      backdrop_paint: Glyph format=10 min=0..6 data_len=2588
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2963: err An offset was out of bounds
+    at 3326 SkewAroundCenter format=30 min=0..12 data_len=2955
+      PaintSkewAroundCenter format=30 paint_offset=356 x_skew_angle=2276 y_skew_angle=0 center_x=500 center_y=500
+        ranges format=0..1 paint_offset=1..4 x_skew_angle=4..6 y_skew_angle=6..8 center_x=8..10 center_y=10..12
+        min=0..12 min_bytes=1e00016408e4000001f401f4 data_len=2955
+        paint: Glyph format=10 min=0..6 data_len=2599
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 2955: err An offset was out of bounds
+      at 3682 Glyph (seen)
+    at 3693 Glyph (seen)
+base_glyph 105
+  at 3338 Composite format=32 min=0..8 data_len=2943
+    PaintComposite format=32 source_paint_offset=8 composite_mode=DestOver backdrop_paint_offset=355
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=2000000804000163 data_len=2943
+      source_paint: Skew format=28 min=0..8 data_len=2935
+      backdrop_paint: Glyph format=10 min=0..6 data_len=2588
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2943: err An offset was out of bounds
+    at 3346 Skew format=28 min=0..8 data_len=2935
+      PaintSkew format=28 paint_offset=336 x_skew_angle=0 y_skew_angle=1365
+        ranges format=0..1 paint_offset=1..4 x_skew_angle=4..6 y_skew_angle=6..8
+        min=0..8 min_bytes=1c00015000000555 data_len=2935
+        paint: Glyph format=10 min=0..6 data_len=2599
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 2935: err An offset was out of bounds
+      at 3682 Glyph (seen)
+    at 3693 Glyph (seen)
+base_glyph 106
+  at 3354 Composite format=32 min=0..8 data_len=2927
+    PaintComposite format=32 source_paint_offset=8 composite_mode=DestOver backdrop_paint_offset=339
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=2000000804000153 data_len=2927
+      source_paint: SkewAroundCenter format=30 min=0..12 data_len=2919
+      backdrop_paint: Glyph format=10 min=0..6 data_len=2588
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2927: err An offset was out of bounds
+    at 3362 SkewAroundCenter format=30 min=0..12 data_len=2919
+      PaintSkewAroundCenter format=30 paint_offset=320 x_skew_angle=0 y_skew_angle=1365 center_x=500 center_y=500
+        ranges format=0..1 paint_offset=1..4 x_skew_angle=4..6 y_skew_angle=6..8 center_x=8..10 center_y=10..12
+        min=0..12 min_bytes=1e0001400000055501f401f4 data_len=2919
+        paint: Glyph format=10 min=0..6 data_len=2599
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 2919: err An offset was out of bounds
+      at 3682 Glyph (seen)
+    at 3693 Glyph (seen)
+base_glyph 107
+  at 3374 Composite format=32 min=0..8 data_len=2907
+    PaintComposite format=32 source_paint_offset=8 composite_mode=DestOver backdrop_paint_offset=319
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000080400013f data_len=2907
+      source_paint: SkewAroundCenter format=30 min=0..12 data_len=2899
+      backdrop_paint: Glyph format=10 min=0..6 data_len=2588
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2907: err An offset was out of bounds
+    at 3382 SkewAroundCenter format=30 min=0..12 data_len=2899
+      PaintSkewAroundCenter format=30 paint_offset=300 x_skew_angle=-910 y_skew_angle=1820 center_x=500 center_y=500
+        ranges format=0..1 paint_offset=1..4 x_skew_angle=4..6 y_skew_angle=6..8 center_x=8..10 center_y=10..12
+        min=0..12 min_bytes=1e00012cfc72071c01f401f4 data_len=2899
+        paint: Glyph format=10 min=0..6 data_len=2599
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 2899: err An offset was out of bounds
+      at 3682 Glyph (seen)
+    at 3693 Glyph (seen)
+base_glyph 108
+  at 3394 Composite format=32 min=0..8 data_len=2887
+    PaintComposite format=32 source_paint_offset=8 composite_mode=DestOver backdrop_paint_offset=299
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000080400012b data_len=2887
+      source_paint: SkewAroundCenter format=30 min=0..12 data_len=2879
+      backdrop_paint: Glyph format=10 min=0..6 data_len=2588
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2887: err An offset was out of bounds
+    at 3402 SkewAroundCenter format=30 min=0..12 data_len=2879
+      PaintSkewAroundCenter format=30 paint_offset=280 x_skew_angle=-910 y_skew_angle=1820 center_x=1000 center_y=1000
+        ranges format=0..1 paint_offset=1..4 x_skew_angle=4..6 y_skew_angle=6..8 center_x=8..10 center_y=10..12
+        min=0..12 min_bytes=1e000118fc72071c03e803e8 data_len=2879
+        paint: Glyph format=10 min=0..6 data_len=2599
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 2879: err An offset was out of bounds
+      at 3682 Glyph (seen)
+    at 3693 Glyph (seen)
+base_glyph 109
+  at 3414 Composite format=32 min=0..8 data_len=2867
+    PaintComposite format=32 source_paint_offset=8 composite_mode=DestOver backdrop_paint_offset=279
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=2000000804000117 data_len=2867
+      source_paint: Transform format=12 min=0..7 data_len=2859
+      backdrop_paint: Glyph format=10 min=0..6 data_len=2588
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2867: err An offset was out of bounds
+    at 3422 Transform format=12 min=0..7 data_len=2859
+      PaintTransform format=12 paint_offset=260 transform_offset=7
+        ranges format=0..1 paint_offset=1..4 transform_offset=4..7
+        min=0..7 min_bytes=0c000104000007 data_len=2859
+        paint: Glyph format=10 min=0..6 data_len=2599
+        transform:
+          Affine2x3 xx=65536 yx=0 xy=0 yy=65536 dx=8192000 dy=8192000
+            ranges xx=0..4 yx=4..8 xy=8..12 yy=12..16 dx=16..20 dy=20..24
+            min=0..24 min_bytes=00010000000000000000000000010000007d0000007d0000 data_len=2852
+            resolve_offset 0: err An offset was unexpectedly null
+            resolve_offset 1: ColrLayers format=1 min=0..6 data_len=2851
+            resolve_offset 2852: err An offset was out of bounds
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 2859: err An offset was out of bounds
+      at 3682 Glyph (seen)
+    at 3693 Glyph (seen)
+base_glyph 110
+  at 3453 Composite format=32 min=0..8 data_len=2828
+    PaintComposite format=32 source_paint_offset=8 composite_mode=DestOver backdrop_paint_offset=240
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=20000008040000f0 data_len=2828
+      source_paint: Transform format=12 min=0..7 data_len=2820
+      backdrop_paint: Glyph format=10 min=0..6 data_len=2588
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2828: err An offset was out of bounds
+    at 3461 Transform format=12 min=0..7 data_len=2820
+      PaintTransform format=12 paint_offset=221 transform_offset=7
+        ranges format=0..1 paint_offset=1..4 transform_offset=4..7
+        min=0..7 min_bytes=0c0000dd000007 data_len=2820
+        paint: Glyph format=10 min=0..6 data_len=2599
+        transform:
+          Affine2x3 xx=98304 yx=0 xy=0 yy=98304 dx=0 dy=0
+            ranges xx=0..4 yx=4..8 xy=8..12 yy=12..16 dx=16..20 dy=20..24
+            min=0..24 min_bytes=000180000000000000000000000180000000000000000000 data_len=2813
+            resolve_offset 0: err An offset was unexpectedly null
+            resolve_offset 1: ColrLayers format=1 min=0..6 data_len=2812
+            resolve_offset 2813: err An offset was out of bounds
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 2820: err An offset was out of bounds
+      at 3682 Glyph (seen)
+    at 3693 Glyph (seen)
+base_glyph 111
+  at 3492 Composite format=32 min=0..8 data_len=2789
+    PaintComposite format=32 source_paint_offset=8 composite_mode=DestOver backdrop_paint_offset=201
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=20000008040000c9 data_len=2789
+      source_paint: Transform format=12 min=0..7 data_len=2781
+      backdrop_paint: Glyph format=10 min=0..6 data_len=2588
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2789: err An offset was out of bounds
+    at 3500 Transform format=12 min=0..7 data_len=2781
+      PaintTransform format=12 paint_offset=182 transform_offset=7
+        ranges format=0..1 paint_offset=1..4 transform_offset=4..7
+        min=0..7 min_bytes=0c0000b6000007 data_len=2781
+        paint: Glyph format=10 min=0..6 data_len=2599
+        transform:
+          Affine2x3 xx=63301 yx=16961 xy=-16961 yy=63301 dx=0 dy=0
+            ranges xx=0..4 yx=4..8 xy=8..12 yy=12..16 dx=16..20 dy=20..24
+            min=0..24 min_bytes=0000f74500004241ffffbdbf0000f7450000000000000000 data_len=2774
+            resolve_offset 0: err An offset was unexpectedly null
+            resolve_offset 1: err Invalid format '0'
+            resolve_offset 2774: err An offset was out of bounds
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 2781: err An offset was out of bounds
+      at 3682 Glyph (seen)
+    at 3693 Glyph (seen)
+base_glyph 112
+  at 3531 Composite format=32 min=0..8 data_len=2750
+    PaintComposite format=32 source_paint_offset=8 composite_mode=DestOver backdrop_paint_offset=162
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=20000008040000a2 data_len=2750
+      source_paint: Transform format=12 min=0..7 data_len=2742
+      backdrop_paint: Glyph format=10 min=0..6 data_len=2588
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2750: err An offset was out of bounds
+    at 3539 Transform format=12 min=0..7 data_len=2742
+      PaintTransform format=12 paint_offset=143 transform_offset=7
+        ranges format=0..1 paint_offset=1..4 transform_offset=4..7
+        min=0..7 min_bytes=0c00008f000007 data_len=2742
+        paint: Glyph format=10 min=0..6 data_len=2599
+        transform:
+          Affine2x3 xx=65536 yx=0 xy=39322 yy=65536 dx=-19660800 dy=0
+            ranges xx=0..4 yx=4..8 xy=8..12 yy=12..16 dx=16..20 dy=20..24
+            min=0..24 min_bytes=00010000000000000000999a00010000fed4000000000000 data_len=2735
+            resolve_offset 0: err An offset was unexpectedly null
+            resolve_offset 1: ColrLayers format=1 min=0..6 data_len=2734
+            resolve_offset 2735: err An offset was out of bounds
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 2742: err An offset was out of bounds
+      at 3682 Glyph (seen)
+    at 3693 Glyph (seen)
+base_glyph 113
+  at 3570 Composite format=32 min=0..8 data_len=2711
+    PaintComposite format=32 source_paint_offset=8 composite_mode=DestOver backdrop_paint_offset=123
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000080400007b data_len=2711
+      source_paint: Translate format=14 min=0..8 data_len=2703
+      backdrop_paint: Glyph format=10 min=0..6 data_len=2588
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2711: err An offset was out of bounds
+    at 3578 Translate format=14 min=0..8 data_len=2703
+      PaintTranslate format=14 paint_offset=104 dx=0 dy=0
+        ranges format=0..1 paint_offset=1..4 dx=4..6 dy=6..8
+        min=0..8 min_bytes=0e00006800000000 data_len=2703
+        paint: Glyph format=10 min=0..6 data_len=2599
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 2703: err An offset was out of bounds
+      at 3682 Glyph (seen)
+    at 3693 Glyph (seen)
+base_glyph 114
+  at 3586 Composite format=32 min=0..8 data_len=2695
+    PaintComposite format=32 source_paint_offset=8 composite_mode=DestOver backdrop_paint_offset=107
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000080400006b data_len=2695
+      source_paint: Translate format=14 min=0..8 data_len=2687
+      backdrop_paint: Glyph format=10 min=0..6 data_len=2588
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2695: err An offset was out of bounds
+    at 3594 Translate format=14 min=0..8 data_len=2687
+      PaintTranslate format=14 paint_offset=88 dx=0 dy=100
+        ranges format=0..1 paint_offset=1..4 dx=4..6 dy=6..8
+        min=0..8 min_bytes=0e00005800000064 data_len=2687
+        paint: Glyph format=10 min=0..6 data_len=2599
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 2687: err An offset was out of bounds
+      at 3682 Glyph (seen)
+    at 3693 Glyph (seen)
+base_glyph 115
+  at 3602 Composite format=32 min=0..8 data_len=2679
+    PaintComposite format=32 source_paint_offset=8 composite_mode=DestOver backdrop_paint_offset=91
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000080400005b data_len=2679
+      source_paint: Translate format=14 min=0..8 data_len=2671
+      backdrop_paint: Glyph format=10 min=0..6 data_len=2588
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2679: err An offset was out of bounds
+    at 3610 Translate format=14 min=0..8 data_len=2671
+      PaintTranslate format=14 paint_offset=72 dx=0 dy=-100
+        ranges format=0..1 paint_offset=1..4 dx=4..6 dy=6..8
+        min=0..8 min_bytes=0e0000480000ff9c data_len=2671
+        paint: Glyph format=10 min=0..6 data_len=2599
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 2671: err An offset was out of bounds
+      at 3682 Glyph (seen)
+    at 3693 Glyph (seen)
+base_glyph 116
+  at 3618 Composite format=32 min=0..8 data_len=2663
+    PaintComposite format=32 source_paint_offset=8 composite_mode=DestOver backdrop_paint_offset=75
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000080400004b data_len=2663
+      source_paint: Translate format=14 min=0..8 data_len=2655
+      backdrop_paint: Glyph format=10 min=0..6 data_len=2588
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2663: err An offset was out of bounds
+    at 3626 Translate format=14 min=0..8 data_len=2655
+      PaintTranslate format=14 paint_offset=56 dx=100 dy=0
+        ranges format=0..1 paint_offset=1..4 dx=4..6 dy=6..8
+        min=0..8 min_bytes=0e00003800640000 data_len=2655
+        paint: Glyph format=10 min=0..6 data_len=2599
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 2655: err An offset was out of bounds
+      at 3682 Glyph (seen)
+    at 3693 Glyph (seen)
+base_glyph 117
+  at 3634 Composite format=32 min=0..8 data_len=2647
+    PaintComposite format=32 source_paint_offset=8 composite_mode=DestOver backdrop_paint_offset=59
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000080400003b data_len=2647
+      source_paint: Translate format=14 min=0..8 data_len=2639
+      backdrop_paint: Glyph format=10 min=0..6 data_len=2588
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2647: err An offset was out of bounds
+    at 3642 Translate format=14 min=0..8 data_len=2639
+      PaintTranslate format=14 paint_offset=40 dx=-100 dy=0
+        ranges format=0..1 paint_offset=1..4 dx=4..6 dy=6..8
+        min=0..8 min_bytes=0e000028ff9c0000 data_len=2639
+        paint: Glyph format=10 min=0..6 data_len=2599
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 2639: err An offset was out of bounds
+      at 3682 Glyph (seen)
+    at 3693 Glyph (seen)
+base_glyph 118
+  at 3650 Composite format=32 min=0..8 data_len=2631
+    PaintComposite format=32 source_paint_offset=8 composite_mode=DestOver backdrop_paint_offset=43
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000080400002b data_len=2631
+      source_paint: Translate format=14 min=0..8 data_len=2623
+      backdrop_paint: Glyph format=10 min=0..6 data_len=2588
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2631: err An offset was out of bounds
+    at 3658 Translate format=14 min=0..8 data_len=2623
+      PaintTranslate format=14 paint_offset=24 dx=200 dy=200
+        ranges format=0..1 paint_offset=1..4 dx=4..6 dy=6..8
+        min=0..8 min_bytes=0e00001800c800c8 data_len=2623
+        paint: Glyph format=10 min=0..6 data_len=2599
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 2623: err An offset was out of bounds
+      at 3682 Glyph (seen)
+    at 3693 Glyph (seen)
+base_glyph 119
+  at 3666 Composite format=32 min=0..8 data_len=2615
+    PaintComposite format=32 source_paint_offset=8 composite_mode=DestOver backdrop_paint_offset=27
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000080400001b data_len=2615
+      source_paint: Translate format=14 min=0..8 data_len=2607
+      backdrop_paint: Glyph format=10 min=0..6 data_len=2588
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2615: err An offset was out of bounds
+    at 3674 Translate format=14 min=0..8 data_len=2607
+      PaintTranslate format=14 paint_offset=8 dx=-200 dy=-200
+        ranges format=0..1 paint_offset=1..4 dx=4..6 dy=6..8
+        min=0..8 min_bytes=0e000008ff38ff38 data_len=2607
+        paint: Glyph format=10 min=0..6 data_len=2599
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 2607: err An offset was out of bounds
+      at 3682 Glyph (seen)
+    at 3693 Glyph (seen)
+base_glyph 120
+  at 3704 ColrLayers format=1 min=0..6 data_len=2577
+base_glyph 121
+  at 3710 ColrLayers format=1 min=0..6 data_len=2571
+base_glyph 122
+  at 3716 ColrLayers format=1 min=0..6 data_len=2565
+base_glyph 123
+  at 3722 ColrLayers format=1 min=0..6 data_len=2559
+base_glyph 124
+  at 3728 ColrLayers format=1 min=0..6 data_len=2553
+base_glyph 125
+  at 3734 ColrLayers format=1 min=0..6 data_len=2547
+base_glyph 126
+  at 3740 ColrLayers format=1 min=0..6 data_len=2541
+base_glyph 127
+  at 3746 ColrLayers format=1 min=0..6 data_len=2535
+base_glyph 128
+  at 3752 ColrLayers format=1 min=0..6 data_len=2529
+base_glyph 129
+  at 3758 ColrLayers format=1 min=0..6 data_len=2523
+base_glyph 130
+  at 3764 ColrLayers format=1 min=0..6 data_len=2517
+base_glyph 131
+  at 3770 ColrLayers format=1 min=0..6 data_len=2511
+base_glyph 132
+  at 3776 ColrLayers format=1 min=0..6 data_len=2505
+base_glyph 133
+  at 3782 ColrLayers format=1 min=0..6 data_len=2499
+base_glyph 134
+  at 3788 ColrLayers format=1 min=0..6 data_len=2493
+base_glyph 135
+  at 3794 ColrLayers format=1 min=0..6 data_len=2487
+base_glyph 136
+  at 3800 ColrLayers format=1 min=0..6 data_len=2481
+base_glyph 137
+  at 3806 ColrLayers format=1 min=0..6 data_len=2475
+base_glyph 138
+  at 3812 ColrLayers format=1 min=0..6 data_len=2469
+base_glyph 139
+  at 3818 ColrLayers format=1 min=0..6 data_len=2463
+base_glyph 140
+  at 3824 ColrLayers format=1 min=0..6 data_len=2457
+base_glyph 141
+  at 3830 ColrLayers format=1 min=0..6 data_len=2451
+base_glyph 142
+  at 3836 ColrLayers format=1 min=0..6 data_len=2445
+base_glyph 143
+  at 3842 ColrLayers format=1 min=0..6 data_len=2439
+base_glyph 144
+  at 3848 ColrLayers format=1 min=0..6 data_len=2433
+base_glyph 145
+  at 3854 ColrLayers format=1 min=0..6 data_len=2427
+base_glyph 146
+  at 3860 ColrLayers format=1 min=0..6 data_len=2421
+base_glyph 147
+  at 3866 ColrLayers format=1 min=0..6 data_len=2415
+base_glyph 148
+  at 3872 Glyph format=10 min=0..6 data_len=2409
+    PaintGlyph format=10 paint_offset=6 glyph_id=148
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060094 data_len=2409
+      paint: LinearGradient format=4 min=0..16 data_len=2403
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2409: err An offset was out of bounds
+    at 3878 LinearGradient format=4 min=0..16 data_len=2403
+base_glyph 149
+  at 3894 Glyph format=10 min=0..6 data_len=2387
+    PaintGlyph format=10 paint_offset=6 glyph_id=149
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060095 data_len=2387
+      paint: LinearGradient format=4 min=0..16 data_len=2381
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2387: err An offset was out of bounds
+    at 3900 LinearGradient format=4 min=0..16 data_len=2381
+base_glyph 150
+  at 3916 Glyph format=10 min=0..6 data_len=2365
+    PaintGlyph format=10 paint_offset=6 glyph_id=150
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060096 data_len=2365
+      paint: RadialGradient format=6 min=0..16 data_len=2359
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2365: err An offset was out of bounds
+    at 3922 RadialGradient format=6 min=0..16 data_len=2359
+base_glyph 151
+  at 3938 Glyph format=10 min=0..6 data_len=2343
+    PaintGlyph format=10 paint_offset=6 glyph_id=151
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060097 data_len=2343
+      paint: RadialGradient format=6 min=0..16 data_len=2337
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2343: err An offset was out of bounds
+    at 3944 RadialGradient format=6 min=0..16 data_len=2337
+base_glyph 152
+  at 3960 Glyph format=10 min=0..6 data_len=2321
+    PaintGlyph format=10 paint_offset=6 glyph_id=152
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060098 data_len=2321
+      paint: SweepGradient format=8 min=0..12 data_len=2315
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2321: err An offset was out of bounds
+    at 3966 SweepGradient format=8 min=0..12 data_len=2315
+base_glyph 153
+  at 3999 Glyph format=10 min=0..6 data_len=2282
+    PaintGlyph format=10 paint_offset=6 glyph_id=153
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060099 data_len=2282
+      paint: SweepGradient format=8 min=0..12 data_len=2276
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2282: err An offset was out of bounds
+    at 4005 SweepGradient format=8 min=0..12 data_len=2276
+base_glyph 154
+  at 4038 Glyph format=10 min=0..6 data_len=2243
+    PaintGlyph format=10 paint_offset=6 glyph_id=154
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a000006009a data_len=2243
+      paint: Solid format=2 min=0..5 data_len=2237
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2243: err An offset was out of bounds
+    at 4044 Solid format=2 min=0..5 data_len=2237
+base_glyph 155
+  at 4049 Glyph format=10 min=0..6 data_len=2232
+    PaintGlyph format=10 paint_offset=6 glyph_id=155
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a000006009b data_len=2232
+      paint: Solid format=2 min=0..5 data_len=2226
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2232: err An offset was out of bounds
+    at 4055 Solid format=2 min=0..5 data_len=2226
+base_glyph 156
+  at 4060 Composite format=32 min=0..8 data_len=2221
+    PaintComposite format=32 source_paint_offset=8 composite_mode=SrcOver backdrop_paint_offset=75
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000080300004b data_len=2221
+      source_paint: Glyph format=10 min=0..6 data_len=2213
+      backdrop_paint: ColrGlyph format=11 min=0..3 data_len=2146
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2221: err An offset was out of bounds
+    at 4068 Glyph format=10 min=0..6 data_len=2213
+      PaintGlyph format=10 paint_offset=62 glyph_id=161
+        ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+        min=0..6 min_bytes=0a00003e00a1 data_len=2213
+        paint: Solid format=2 min=0..5 data_len=2151
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 2213: err An offset was out of bounds
+      at 4130 Solid format=2 min=0..5 data_len=2151
+    at 4135 ColrGlyph format=11 min=0..3 data_len=2146
+      PaintColrGlyph format=11 glyph_id=166
+        ranges format=0..1 glyph_id=1..3
+        min=0..3 min_bytes=0b00a6 data_len=2146
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 2146: err An offset was out of bounds
+base_glyph 157
+  at 4074 Composite format=32 min=0..8 data_len=2207
+    PaintComposite format=32 source_paint_offset=8 composite_mode=SrcOver backdrop_paint_offset=61
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000080300003d data_len=2207
+      source_paint: Glyph format=10 min=0..6 data_len=2199
+      backdrop_paint: ColrGlyph format=11 min=0..3 data_len=2146
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2207: err An offset was out of bounds
+    at 4082 Glyph format=10 min=0..6 data_len=2199
+      PaintGlyph format=10 paint_offset=48 glyph_id=162
+        ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+        min=0..6 min_bytes=0a00003000a2 data_len=2199
+        paint: Solid format=2 min=0..5 data_len=2151
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 2199: err An offset was out of bounds
+      at 4130 Solid (seen)
+    at 4135 ColrGlyph (seen)
+base_glyph 158
+  at 4088 Composite format=32 min=0..8 data_len=2193
+    PaintComposite format=32 source_paint_offset=8 composite_mode=SrcOver backdrop_paint_offset=47
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000080300002f data_len=2193
+      source_paint: Glyph format=10 min=0..6 data_len=2185
+      backdrop_paint: ColrGlyph format=11 min=0..3 data_len=2146
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2193: err An offset was out of bounds
+    at 4096 Glyph format=10 min=0..6 data_len=2185
+      PaintGlyph format=10 paint_offset=34 glyph_id=163
+        ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+        min=0..6 min_bytes=0a00002200a3 data_len=2185
+        paint: Solid format=2 min=0..5 data_len=2151
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 2185: err An offset was out of bounds
+      at 4130 Solid (seen)
+    at 4135 ColrGlyph (seen)
+base_glyph 159
+  at 4102 Composite format=32 min=0..8 data_len=2179
+    PaintComposite format=32 source_paint_offset=8 composite_mode=SrcOver backdrop_paint_offset=33
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=2000000803000021 data_len=2179
+      source_paint: Glyph format=10 min=0..6 data_len=2171
+      backdrop_paint: ColrGlyph format=11 min=0..3 data_len=2146
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2179: err An offset was out of bounds
+    at 4110 Glyph format=10 min=0..6 data_len=2171
+      PaintGlyph format=10 paint_offset=20 glyph_id=164
+        ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+        min=0..6 min_bytes=0a00001400a4 data_len=2171
+        paint: Solid format=2 min=0..5 data_len=2151
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 2171: err An offset was out of bounds
+      at 4130 Solid (seen)
+    at 4135 ColrGlyph (seen)
+base_glyph 160
+  at 4116 Composite format=32 min=0..8 data_len=2165
+    PaintComposite format=32 source_paint_offset=8 composite_mode=SrcOver backdrop_paint_offset=19
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=2000000803000013 data_len=2165
+      source_paint: Glyph format=10 min=0..6 data_len=2157
+      backdrop_paint: ColrGlyph format=11 min=0..3 data_len=2146
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2165: err An offset was out of bounds
+    at 4124 Glyph format=10 min=0..6 data_len=2157
+      PaintGlyph format=10 paint_offset=6 glyph_id=165
+        ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+        min=0..6 min_bytes=0a00000600a5 data_len=2157
+        paint: Solid format=2 min=0..5 data_len=2151
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 2157: err An offset was out of bounds
+      at 4130 Solid (seen)
+    at 4135 ColrGlyph (seen)
+base_glyph 166
+  at 4138 ColrGlyph format=11 min=0..3 data_len=2143
+    PaintColrGlyph format=11 glyph_id=95
+      ranges format=0..1 glyph_id=1..3
+      min=0..3 min_bytes=0b005f data_len=2143
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2143: err An offset was out of bounds
+base_glyph 167
+  at 4141 Glyph format=10 min=0..6 data_len=2140
+    PaintGlyph format=10 paint_offset=6 glyph_id=167
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600a7 data_len=2140
+      paint: LinearGradient format=4 min=0..16 data_len=2134
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2140: err An offset was out of bounds
+    at 4147 LinearGradient format=4 min=0..16 data_len=2134
+base_glyph 169
+  at 4184 ColrLayers format=1 min=0..6 data_len=2097
+base_glyph 177
+  at 4190 ColrLayers format=1 min=0..6 data_len=2091
+base_glyph 178
+  at 4196 ColrGlyph format=11 min=0..3 data_len=2085
+    PaintColrGlyph format=11 glyph_id=179
+      ranges format=0..1 glyph_id=1..3
+      min=0..3 min_bytes=0b00b3 data_len=2085
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2085: err An offset was out of bounds
+base_glyph 179
+  at 4199 ColrGlyph format=11 min=0..3 data_len=2082
+    PaintColrGlyph format=11 glyph_id=178
+      ranges format=0..1 glyph_id=1..3
+      min=0..3 min_bytes=0b00b2 data_len=2082
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2082: err An offset was out of bounds
+base_glyph 180
+  at 4202 ColrLayers format=1 min=0..6 data_len=2079
+base_glyph 181
+  at 4208 Glyph format=10 min=0..6 data_len=2073
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=2073
+      paint: SweepGradient format=8 min=0..12 data_len=2067
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2073: err An offset was out of bounds
+    at 4214 SweepGradient format=8 min=0..12 data_len=2067
+base_glyph 182
+  at 4253 Glyph format=10 min=0..6 data_len=2028
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=2028
+      paint: SweepGradient format=8 min=0..12 data_len=2022
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 2028: err An offset was out of bounds
+    at 4259 SweepGradient format=8 min=0..12 data_len=2022
+base_glyph 183
+  at 4298 Glyph format=10 min=0..6 data_len=1983
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=1983
+      paint: SweepGradient format=8 min=0..12 data_len=1977
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1983: err An offset was out of bounds
+    at 4304 SweepGradient format=8 min=0..12 data_len=1977
+base_glyph 184
+  at 4343 Glyph format=10 min=0..6 data_len=1938
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=1938
+      paint: SweepGradient format=8 min=0..12 data_len=1932
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1938: err An offset was out of bounds
+    at 4349 SweepGradient format=8 min=0..12 data_len=1932
+base_glyph 185
+  at 4388 Glyph format=10 min=0..6 data_len=1893
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=1893
+      paint: SweepGradient format=8 min=0..12 data_len=1887
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1893: err An offset was out of bounds
+    at 4394 SweepGradient format=8 min=0..12 data_len=1887
+base_glyph 186
+  at 4433 Glyph format=10 min=0..6 data_len=1848
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=1848
+      paint: SweepGradient format=8 min=0..12 data_len=1842
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1848: err An offset was out of bounds
+    at 4439 SweepGradient format=8 min=0..12 data_len=1842
+base_glyph 187
+  at 4208 Glyph (seen)
+base_glyph 188
+  at 4253 Glyph (seen)
+base_glyph 189
+  at 4298 Glyph (seen)
+base_glyph 190
+  at 4343 Glyph (seen)
+base_glyph 191
+  at 4388 Glyph (seen)
+base_glyph 192
+  at 4433 Glyph (seen)
+base_glyph 193
+  at 4478 Glyph format=10 min=0..6 data_len=1803
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=1803
+      paint: SweepGradient format=8 min=0..12 data_len=1797
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1803: err An offset was out of bounds
+    at 4484 SweepGradient format=8 min=0..12 data_len=1797
+base_glyph 194
+  at 4523 Glyph format=10 min=0..6 data_len=1758
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=1758
+      paint: SweepGradient format=8 min=0..12 data_len=1752
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1758: err An offset was out of bounds
+    at 4529 SweepGradient format=8 min=0..12 data_len=1752
+base_glyph 195
+  at 4568 Glyph format=10 min=0..6 data_len=1713
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=1713
+      paint: SweepGradient format=8 min=0..12 data_len=1707
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1713: err An offset was out of bounds
+    at 4574 SweepGradient format=8 min=0..12 data_len=1707
+base_glyph 196
+  at 4613 Glyph format=10 min=0..6 data_len=1668
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=1668
+      paint: SweepGradient format=8 min=0..12 data_len=1662
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1668: err An offset was out of bounds
+    at 4619 SweepGradient format=8 min=0..12 data_len=1662
+base_glyph 197
+  at 4658 Glyph format=10 min=0..6 data_len=1623
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=1623
+      paint: SweepGradient format=8 min=0..12 data_len=1617
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1623: err An offset was out of bounds
+    at 4664 SweepGradient format=8 min=0..12 data_len=1617
+base_glyph 198
+  at 4703 Glyph format=10 min=0..6 data_len=1578
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=1578
+      paint: SweepGradient format=8 min=0..12 data_len=1572
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1578: err An offset was out of bounds
+    at 4709 SweepGradient format=8 min=0..12 data_len=1572
+base_glyph 199
+  at 4748 Glyph format=10 min=0..6 data_len=1533
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=1533
+      paint: SweepGradient format=8 min=0..12 data_len=1527
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1533: err An offset was out of bounds
+    at 4754 SweepGradient format=8 min=0..12 data_len=1527
+base_glyph 200
+  at 4793 Glyph format=10 min=0..6 data_len=1488
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=1488
+      paint: SweepGradient format=8 min=0..12 data_len=1482
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1488: err An offset was out of bounds
+    at 4799 SweepGradient format=8 min=0..12 data_len=1482
+base_glyph 201
+  at 4838 Glyph format=10 min=0..6 data_len=1443
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=1443
+      paint: SweepGradient format=8 min=0..12 data_len=1437
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1443: err An offset was out of bounds
+    at 4844 SweepGradient format=8 min=0..12 data_len=1437
+base_glyph 202
+  at 4883 Glyph format=10 min=0..6 data_len=1398
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=1398
+      paint: SweepGradient format=8 min=0..12 data_len=1392
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1398: err An offset was out of bounds
+    at 4889 SweepGradient format=8 min=0..12 data_len=1392
+base_glyph 203
+  at 4928 Glyph format=10 min=0..6 data_len=1353
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=1353
+      paint: SweepGradient format=8 min=0..12 data_len=1347
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1353: err An offset was out of bounds
+    at 4934 SweepGradient format=8 min=0..12 data_len=1347
+base_glyph 204
+  at 4973 Glyph format=10 min=0..6 data_len=1308
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=1308
+      paint: SweepGradient format=8 min=0..12 data_len=1302
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1308: err An offset was out of bounds
+    at 4979 SweepGradient format=8 min=0..12 data_len=1302
+base_glyph 205
+  at 5018 Glyph format=10 min=0..6 data_len=1263
+    PaintGlyph format=10 paint_offset=6 glyph_id=7
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060007 data_len=1263
+      paint: Translate format=14 min=0..8 data_len=1257
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1263: err An offset was out of bounds
+    at 5024 Translate format=14 min=0..8 data_len=1257
+      PaintTranslate format=14 paint_offset=170 dx=0 dy=0
+        ranges format=0..1 paint_offset=1..4 dx=4..6 dy=6..8
+        min=0..8 min_bytes=0e0000aa00000000 data_len=1257
+        paint: Glyph format=10 min=0..6 data_len=1087
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 1257: err An offset was out of bounds
+      at 5194 Glyph format=10 min=0..6 data_len=1087
+        PaintGlyph format=10 paint_offset=6 glyph_id=6
+          ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+          min=0..6 min_bytes=0a0000060006 data_len=1087
+          paint: Translate format=14 min=0..8 data_len=1081
+          resolve_offset 0: err An offset was unexpectedly null
+          resolve_offset 1: err Invalid format '0'
+          resolve_offset 1087: err An offset was out of bounds
+        at 5200 Translate format=14 min=0..8 data_len=1081
+          PaintTranslate format=14 paint_offset=98 dx=0 dy=0
+            ranges format=0..1 paint_offset=1..4 dx=4..6 dy=6..8
+            min=0..8 min_bytes=0e00006200000000 data_len=1081
+            paint: LinearGradient format=4 min=0..16 data_len=983
+            resolve_offset 0: err An offset was unexpectedly null
+            resolve_offset 1: err Invalid format '0'
+            resolve_offset 1081: err An offset was out of bounds
+          at 5298 LinearGradient format=4 min=0..16 data_len=983
+base_glyph 206
+  at 5032 Glyph format=10 min=0..6 data_len=1249
+    PaintGlyph format=10 paint_offset=6 glyph_id=7
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060007 data_len=1249
+      paint: Translate format=14 min=0..8 data_len=1243
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1249: err An offset was out of bounds
+    at 5038 Translate format=14 min=0..8 data_len=1243
+      PaintTranslate format=14 paint_offset=186 dx=0 dy=0
+        ranges format=0..1 paint_offset=1..4 dx=4..6 dy=6..8
+        min=0..8 min_bytes=0e0000ba00000000 data_len=1243
+        paint: Glyph format=10 min=0..6 data_len=1057
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 1243: err An offset was out of bounds
+      at 5224 Glyph format=10 min=0..6 data_len=1057
+        PaintGlyph format=10 paint_offset=6 glyph_id=6
+          ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+          min=0..6 min_bytes=0a0000060006 data_len=1057
+          paint: Translate format=14 min=0..8 data_len=1051
+          resolve_offset 0: err An offset was unexpectedly null
+          resolve_offset 1: err Invalid format '0'
+          resolve_offset 1057: err An offset was out of bounds
+        at 5230 Translate format=14 min=0..8 data_len=1051
+          PaintTranslate format=14 paint_offset=68 dx=120 dy=120
+            ranges format=0..1 paint_offset=1..4 dx=4..6 dy=6..8
+            min=0..8 min_bytes=0e00004400780078 data_len=1051
+            paint: LinearGradient format=4 min=0..16 data_len=983
+            resolve_offset 0: err An offset was unexpectedly null
+            resolve_offset 1: err Invalid format '0'
+            resolve_offset 1051: err An offset was out of bounds
+          at 5298 LinearGradient (seen)
+base_glyph 207
+  at 5046 Glyph format=10 min=0..6 data_len=1235
+    PaintGlyph format=10 paint_offset=6 glyph_id=7
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060007 data_len=1235
+      paint: Translate format=14 min=0..8 data_len=1229
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1235: err An offset was out of bounds
+    at 5052 Translate format=14 min=0..8 data_len=1229
+      PaintTranslate format=14 paint_offset=202 dx=0 dy=0
+        ranges format=0..1 paint_offset=1..4 dx=4..6 dy=6..8
+        min=0..8 min_bytes=0e0000ca00000000 data_len=1229
+        paint: Glyph format=10 min=0..6 data_len=1027
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 1229: err An offset was out of bounds
+      at 5254 Glyph format=10 min=0..6 data_len=1027
+        PaintGlyph format=10 paint_offset=6 glyph_id=6
+          ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+          min=0..6 min_bytes=0a0000060006 data_len=1027
+          paint: Rotate format=24 min=0..6 data_len=1021
+          resolve_offset 0: err An offset was unexpectedly null
+          resolve_offset 1: err Invalid format '0'
+          resolve_offset 1027: err An offset was out of bounds
+        at 5260 Rotate format=24 min=0..6 data_len=1021
+          PaintRotate format=24 paint_offset=38 angle=910
+            ranges format=0..1 paint_offset=1..4 angle=4..6
+            min=0..6 min_bytes=18000026038e data_len=1021
+            paint: LinearGradient format=4 min=0..16 data_len=983
+            resolve_offset 0: err An offset was unexpectedly null
+            resolve_offset 1: err Invalid format '0'
+            resolve_offset 1021: err An offset was out of bounds
+          at 5298 LinearGradient (seen)
+base_glyph 208
+  at 5060 Glyph format=10 min=0..6 data_len=1221
+    PaintGlyph format=10 paint_offset=6 glyph_id=7
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060007 data_len=1221
+      paint: Translate format=14 min=0..8 data_len=1215
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1221: err An offset was out of bounds
+    at 5066 Translate format=14 min=0..8 data_len=1215
+      PaintTranslate format=14 paint_offset=216 dx=0 dy=0
+        ranges format=0..1 paint_offset=1..4 dx=4..6 dy=6..8
+        min=0..8 min_bytes=0e0000d800000000 data_len=1215
+        paint: Glyph format=10 min=0..6 data_len=999
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 1215: err An offset was out of bounds
+      at 5282 Glyph format=10 min=0..6 data_len=999
+        PaintGlyph format=10 paint_offset=6 glyph_id=6
+          ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+          min=0..6 min_bytes=0a0000060006 data_len=999
+          paint: RotateAroundCenter format=26 min=0..10 data_len=993
+          resolve_offset 0: err An offset was unexpectedly null
+          resolve_offset 1: err Invalid format '0'
+          resolve_offset 999: err An offset was out of bounds
+        at 5288 RotateAroundCenter format=26 min=0..10 data_len=993
+          PaintRotateAroundCenter format=26 paint_offset=10 angle=5461 center_x=500 center_y=510
+            ranges format=0..1 paint_offset=1..4 angle=4..6 center_x=6..8 center_y=8..10
+            min=0..10 min_bytes=1a00000a155501f401fe data_len=993
+            paint: LinearGradient format=4 min=0..16 data_len=983
+            resolve_offset 0: err An offset was unexpectedly null
+            resolve_offset 1: err Invalid format '0'
+            resolve_offset 993: err An offset was out of bounds
+          at 5298 LinearGradient (seen)
+base_glyph 209
+  at 5074 Translate format=14 min=0..8 data_len=1207
+    PaintTranslate format=14 paint_offset=8 dx=120 dy=120
+      ranges format=0..1 paint_offset=1..4 dx=4..6 dy=6..8
+      min=0..8 min_bytes=0e00000800780078 data_len=1207
+      paint: Glyph format=10 min=0..6 data_len=1199
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1207: err An offset was out of bounds
+    at 5082 Glyph format=10 min=0..6 data_len=1199
+      PaintGlyph format=10 paint_offset=216 glyph_id=6
+        ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+        min=0..6 min_bytes=0a0000d80006 data_len=1199
+        paint: LinearGradient format=4 min=0..16 data_len=983
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 1199: err An offset was out of bounds
+      at 5298 LinearGradient (seen)
+base_glyph 210
+  at 5088 Glyph format=10 min=0..6 data_len=1193
+    PaintGlyph format=10 paint_offset=6 glyph_id=7
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060007 data_len=1193
+      paint: Translate format=14 min=0..8 data_len=1187
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1193: err An offset was out of bounds
+    at 5094 Translate format=14 min=0..8 data_len=1187
+      PaintTranslate format=14 paint_offset=130 dx=120 dy=120
+        ranges format=0..1 paint_offset=1..4 dx=4..6 dy=6..8
+        min=0..8 min_bytes=0e00008200780078 data_len=1187
+        paint: Glyph format=10 min=0..6 data_len=1057
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 1187: err An offset was out of bounds
+      at 5224 Glyph (seen)
+base_glyph 211
+  at 5102 Glyph format=10 min=0..6 data_len=1179
+    PaintGlyph format=10 paint_offset=6 glyph_id=7
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060007 data_len=1179
+      paint: Translate format=14 min=0..8 data_len=1173
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1179: err An offset was out of bounds
+    at 5108 Translate format=14 min=0..8 data_len=1173
+      PaintTranslate format=14 paint_offset=146 dx=120 dy=120
+        ranges format=0..1 paint_offset=1..4 dx=4..6 dy=6..8
+        min=0..8 min_bytes=0e00009200780078 data_len=1173
+        paint: Glyph format=10 min=0..6 data_len=1027
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 1173: err An offset was out of bounds
+      at 5254 Glyph (seen)
+base_glyph 212
+  at 5116 Glyph format=10 min=0..6 data_len=1165
+    PaintGlyph format=10 paint_offset=6 glyph_id=7
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060007 data_len=1165
+      paint: Translate format=14 min=0..8 data_len=1159
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1165: err An offset was out of bounds
+    at 5122 Translate format=14 min=0..8 data_len=1159
+      PaintTranslate format=14 paint_offset=160 dx=120 dy=120
+        ranges format=0..1 paint_offset=1..4 dx=4..6 dy=6..8
+        min=0..8 min_bytes=0e0000a000780078 data_len=1159
+        paint: Glyph format=10 min=0..6 data_len=999
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 1159: err An offset was out of bounds
+      at 5282 Glyph (seen)
+base_glyph 213
+  at 5130 Glyph format=10 min=0..6 data_len=1151
+    PaintGlyph format=10 paint_offset=6 glyph_id=7
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060007 data_len=1151
+      paint: Rotate format=24 min=0..6 data_len=1145
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1151: err An offset was out of bounds
+    at 5136 Rotate format=24 min=0..6 data_len=1145
+      PaintRotate format=24 paint_offset=58 angle=910
+        ranges format=0..1 paint_offset=1..4 angle=4..6
+        min=0..6 min_bytes=1800003a038e data_len=1145
+        paint: Glyph format=10 min=0..6 data_len=1087
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 1145: err An offset was out of bounds
+      at 5194 Glyph (seen)
+base_glyph 214
+  at 5142 Glyph format=10 min=0..6 data_len=1139
+    PaintGlyph format=10 paint_offset=6 glyph_id=7
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060007 data_len=1139
+      paint: Rotate format=24 min=0..6 data_len=1133
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1139: err An offset was out of bounds
+    at 5148 Rotate format=24 min=0..6 data_len=1133
+      PaintRotate format=24 paint_offset=76 angle=910
+        ranges format=0..1 paint_offset=1..4 angle=4..6
+        min=0..6 min_bytes=1800004c038e data_len=1133
+        paint: Glyph format=10 min=0..6 data_len=1057
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 1133: err An offset was out of bounds
+      at 5224 Glyph (seen)
+base_glyph 215
+  at 5154 Glyph format=10 min=0..6 data_len=1127
+    PaintGlyph format=10 paint_offset=6 glyph_id=7
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060007 data_len=1127
+      paint: Rotate format=24 min=0..6 data_len=1121
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1127: err An offset was out of bounds
+    at 5160 Rotate format=24 min=0..6 data_len=1121
+      PaintRotate format=24 paint_offset=94 angle=910
+        ranges format=0..1 paint_offset=1..4 angle=4..6
+        min=0..6 min_bytes=1800005e038e data_len=1121
+        paint: Glyph format=10 min=0..6 data_len=1027
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 1121: err An offset was out of bounds
+      at 5254 Glyph (seen)
+base_glyph 216
+  at 5166 Glyph format=10 min=0..6 data_len=1115
+    PaintGlyph format=10 paint_offset=6 glyph_id=7
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060007 data_len=1115
+      paint: Rotate format=24 min=0..6 data_len=1109
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1115: err An offset was out of bounds
+    at 5172 Rotate format=24 min=0..6 data_len=1109
+      PaintRotate format=24 paint_offset=110 angle=910
+        ranges format=0..1 paint_offset=1..4 angle=4..6
+        min=0..6 min_bytes=1800006e038e data_len=1109
+        paint: Glyph format=10 min=0..6 data_len=999
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 1109: err An offset was out of bounds
+      at 5282 Glyph (seen)
+base_glyph 217
+  at 5178 Glyph format=10 min=0..6 data_len=1103
+    PaintGlyph format=10 paint_offset=6 glyph_id=7
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060007 data_len=1103
+      paint: RotateAroundCenter format=26 min=0..10 data_len=1097
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1103: err An offset was out of bounds
+    at 5184 RotateAroundCenter format=26 min=0..10 data_len=1097
+      PaintRotateAroundCenter format=26 paint_offset=10 angle=5461 center_x=500 center_y=510
+        ranges format=0..1 paint_offset=1..4 angle=4..6 center_x=6..8 center_y=8..10
+        min=0..10 min_bytes=1a00000a155501f401fe data_len=1097
+        paint: Glyph format=10 min=0..6 data_len=1087
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 1097: err An offset was out of bounds
+      at 5194 Glyph (seen)
+base_glyph 218
+  at 5208 Glyph format=10 min=0..6 data_len=1073
+    PaintGlyph format=10 paint_offset=6 glyph_id=7
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060007 data_len=1073
+      paint: RotateAroundCenter format=26 min=0..10 data_len=1067
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1073: err An offset was out of bounds
+    at 5214 RotateAroundCenter format=26 min=0..10 data_len=1067
+      PaintRotateAroundCenter format=26 paint_offset=10 angle=5461 center_x=500 center_y=510
+        ranges format=0..1 paint_offset=1..4 angle=4..6 center_x=6..8 center_y=8..10
+        min=0..10 min_bytes=1a00000a155501f401fe data_len=1067
+        paint: Glyph format=10 min=0..6 data_len=1057
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 1067: err An offset was out of bounds
+      at 5224 Glyph (seen)
+base_glyph 219
+  at 5238 Glyph format=10 min=0..6 data_len=1043
+    PaintGlyph format=10 paint_offset=6 glyph_id=7
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060007 data_len=1043
+      paint: RotateAroundCenter format=26 min=0..10 data_len=1037
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1043: err An offset was out of bounds
+    at 5244 RotateAroundCenter format=26 min=0..10 data_len=1037
+      PaintRotateAroundCenter format=26 paint_offset=10 angle=5461 center_x=500 center_y=510
+        ranges format=0..1 paint_offset=1..4 angle=4..6 center_x=6..8 center_y=8..10
+        min=0..10 min_bytes=1a00000a155501f401fe data_len=1037
+        paint: Glyph format=10 min=0..6 data_len=1027
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 1037: err An offset was out of bounds
+      at 5254 Glyph (seen)
+base_glyph 220
+  at 5266 Glyph format=10 min=0..6 data_len=1015
+    PaintGlyph format=10 paint_offset=6 glyph_id=7
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060007 data_len=1015
+      paint: RotateAroundCenter format=26 min=0..10 data_len=1009
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 1015: err An offset was out of bounds
+    at 5272 RotateAroundCenter format=26 min=0..10 data_len=1009
+      PaintRotateAroundCenter format=26 paint_offset=10 angle=5461 center_x=500 center_y=510
+        ranges format=0..1 paint_offset=1..4 angle=4..6 center_x=6..8 center_y=8..10
+        min=0..10 min_bytes=1a00000a155501f401fe data_len=1009
+        paint: Glyph format=10 min=0..6 data_len=999
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 1009: err An offset was out of bounds
+      at 5282 Glyph (seen)
+layer 0
+  at 5818 Glyph format=10 min=0..6 data_len=463
+    PaintGlyph format=10 paint_offset=134 glyph_id=3
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000860003 data_len=463
+      paint: Solid format=2 min=0..5 data_len=329
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 463: err An offset was out of bounds
+    at 5952 Solid format=2 min=0..5 data_len=329
+layer 1
+  at 5602 Composite format=32 min=0..8 data_len=679
+    PaintComposite format=32 source_paint_offset=230 composite_mode=Clear backdrop_paint_offset=251
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000e6000000fb data_len=679
+      source_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=449
+      backdrop_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=428
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 679: err An offset was out of bounds
+    at 5832 ScaleUniformAroundCenter format=22 min=0..10 data_len=449
+      PaintScaleUniformAroundCenter format=22 paint_offset=10 scale=8192 center_x=667 center_y=333
+        ranges format=0..1 paint_offset=1..4 scale=4..6 center_x=6..8 center_y=8..10
+        min=0..10 min_bytes=1600000a2000029b014d data_len=449
+        paint: Glyph format=10 min=0..6 data_len=439
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 449: err An offset was out of bounds
+      at 5842 Glyph format=10 min=0..6 data_len=439
+        PaintGlyph format=10 paint_offset=6 glyph_id=2
+          ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+          min=0..6 min_bytes=0a0000060002 data_len=439
+          paint: Solid format=2 min=0..5 data_len=433
+          resolve_offset 0: err An offset was unexpectedly null
+          resolve_offset 1: err Invalid format '0'
+          resolve_offset 439: err An offset was out of bounds
+        at 5848 Solid format=2 min=0..5 data_len=433
+    at 5853 ScaleUniformAroundCenter format=22 min=0..10 data_len=428
+      PaintScaleUniformAroundCenter format=22 paint_offset=10 scale=8192 center_x=333 center_y=667
+        ranges format=0..1 paint_offset=1..4 scale=4..6 center_x=6..8 center_y=8..10
+        min=0..10 min_bytes=1600000a2000014d029b data_len=428
+        paint: Glyph format=10 min=0..6 data_len=418
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 428: err An offset was out of bounds
+      at 5863 Glyph format=10 min=0..6 data_len=418
+        PaintGlyph format=10 paint_offset=6 glyph_id=2
+          ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+          min=0..6 min_bytes=0a0000060002 data_len=418
+          paint: Solid format=2 min=0..5 data_len=412
+          resolve_offset 0: err An offset was unexpectedly null
+          resolve_offset 1: err Invalid format '0'
+          resolve_offset 418: err An offset was out of bounds
+        at 5869 Solid format=2 min=0..5 data_len=412
+layer 2
+  at 5818 Glyph (seen)
+layer 3
+  at 5610 Composite format=32 min=0..8 data_len=671
+    PaintComposite format=32 source_paint_offset=222 composite_mode=Src backdrop_paint_offset=243
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000de010000f3 data_len=671
+      source_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=449
+      backdrop_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=428
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 671: err An offset was out of bounds
+    at 5832 ScaleUniformAroundCenter (seen)
+    at 5853 ScaleUniformAroundCenter (seen)
+layer 4
+  at 5818 Glyph (seen)
+layer 5
+  at 5618 Composite format=32 min=0..8 data_len=663
+    PaintComposite format=32 source_paint_offset=214 composite_mode=Dest backdrop_paint_offset=235
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000d6020000eb data_len=663
+      source_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=449
+      backdrop_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=428
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 663: err An offset was out of bounds
+    at 5832 ScaleUniformAroundCenter (seen)
+    at 5853 ScaleUniformAroundCenter (seen)
+layer 6
+  at 5818 Glyph (seen)
+layer 7
+  at 5626 Composite format=32 min=0..8 data_len=655
+    PaintComposite format=32 source_paint_offset=206 composite_mode=SrcOver backdrop_paint_offset=227
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000ce030000e3 data_len=655
+      source_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=449
+      backdrop_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=428
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 655: err An offset was out of bounds
+    at 5832 ScaleUniformAroundCenter (seen)
+    at 5853 ScaleUniformAroundCenter (seen)
+layer 8
+  at 5818 Glyph (seen)
+layer 9
+  at 5634 Composite format=32 min=0..8 data_len=647
+    PaintComposite format=32 source_paint_offset=198 composite_mode=DestOver backdrop_paint_offset=219
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000c6040000db data_len=647
+      source_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=449
+      backdrop_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=428
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 647: err An offset was out of bounds
+    at 5832 ScaleUniformAroundCenter (seen)
+    at 5853 ScaleUniformAroundCenter (seen)
+layer 10
+  at 5818 Glyph (seen)
+layer 11
+  at 5642 Composite format=32 min=0..8 data_len=639
+    PaintComposite format=32 source_paint_offset=190 composite_mode=SrcIn backdrop_paint_offset=211
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000be050000d3 data_len=639
+      source_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=449
+      backdrop_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=428
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 639: err An offset was out of bounds
+    at 5832 ScaleUniformAroundCenter (seen)
+    at 5853 ScaleUniformAroundCenter (seen)
+layer 12
+  at 5818 Glyph (seen)
+layer 13
+  at 5650 Composite format=32 min=0..8 data_len=631
+    PaintComposite format=32 source_paint_offset=182 composite_mode=DestIn backdrop_paint_offset=203
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000b6060000cb data_len=631
+      source_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=449
+      backdrop_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=428
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 631: err An offset was out of bounds
+    at 5832 ScaleUniformAroundCenter (seen)
+    at 5853 ScaleUniformAroundCenter (seen)
+layer 14
+  at 5818 Glyph (seen)
+layer 15
+  at 5658 Composite format=32 min=0..8 data_len=623
+    PaintComposite format=32 source_paint_offset=174 composite_mode=SrcOut backdrop_paint_offset=195
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000ae070000c3 data_len=623
+      source_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=449
+      backdrop_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=428
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 623: err An offset was out of bounds
+    at 5832 ScaleUniformAroundCenter (seen)
+    at 5853 ScaleUniformAroundCenter (seen)
+layer 16
+  at 5818 Glyph (seen)
+layer 17
+  at 5666 Composite format=32 min=0..8 data_len=615
+    PaintComposite format=32 source_paint_offset=166 composite_mode=DestOut backdrop_paint_offset=187
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000a6080000bb data_len=615
+      source_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=449
+      backdrop_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=428
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 615: err An offset was out of bounds
+    at 5832 ScaleUniformAroundCenter (seen)
+    at 5853 ScaleUniformAroundCenter (seen)
+layer 18
+  at 5818 Glyph (seen)
+layer 19
+  at 5674 Composite format=32 min=0..8 data_len=607
+    PaintComposite format=32 source_paint_offset=158 composite_mode=SrcAtop backdrop_paint_offset=179
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=2000009e090000b3 data_len=607
+      source_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=449
+      backdrop_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=428
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 607: err An offset was out of bounds
+    at 5832 ScaleUniformAroundCenter (seen)
+    at 5853 ScaleUniformAroundCenter (seen)
+layer 20
+  at 5818 Glyph (seen)
+layer 21
+  at 5682 Composite format=32 min=0..8 data_len=599
+    PaintComposite format=32 source_paint_offset=150 composite_mode=DestAtop backdrop_paint_offset=171
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000960a0000ab data_len=599
+      source_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=449
+      backdrop_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=428
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 599: err An offset was out of bounds
+    at 5832 ScaleUniformAroundCenter (seen)
+    at 5853 ScaleUniformAroundCenter (seen)
+layer 22
+  at 5818 Glyph (seen)
+layer 23
+  at 5690 Composite format=32 min=0..8 data_len=591
+    PaintComposite format=32 source_paint_offset=142 composite_mode=Xor backdrop_paint_offset=163
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=2000008e0b0000a3 data_len=591
+      source_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=449
+      backdrop_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=428
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 591: err An offset was out of bounds
+    at 5832 ScaleUniformAroundCenter (seen)
+    at 5853 ScaleUniformAroundCenter (seen)
+layer 24
+  at 5818 Glyph (seen)
+layer 25
+  at 5698 Composite format=32 min=0..8 data_len=583
+    PaintComposite format=32 source_paint_offset=134 composite_mode=Plus backdrop_paint_offset=155
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000860c00009b data_len=583
+      source_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=449
+      backdrop_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=428
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 583: err An offset was out of bounds
+    at 5832 ScaleUniformAroundCenter (seen)
+    at 5853 ScaleUniformAroundCenter (seen)
+layer 26
+  at 5818 Glyph (seen)
+layer 27
+  at 5706 Composite format=32 min=0..8 data_len=575
+    PaintComposite format=32 source_paint_offset=126 composite_mode=Screen backdrop_paint_offset=147
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=2000007e0d000093 data_len=575
+      source_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=449
+      backdrop_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=428
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 575: err An offset was out of bounds
+    at 5832 ScaleUniformAroundCenter (seen)
+    at 5853 ScaleUniformAroundCenter (seen)
+layer 28
+  at 5818 Glyph (seen)
+layer 29
+  at 5714 Composite format=32 min=0..8 data_len=567
+    PaintComposite format=32 source_paint_offset=118 composite_mode=Overlay backdrop_paint_offset=139
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000760e00008b data_len=567
+      source_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=449
+      backdrop_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=428
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 567: err An offset was out of bounds
+    at 5832 ScaleUniformAroundCenter (seen)
+    at 5853 ScaleUniformAroundCenter (seen)
+layer 30
+  at 5818 Glyph (seen)
+layer 31
+  at 5722 Composite format=32 min=0..8 data_len=559
+    PaintComposite format=32 source_paint_offset=110 composite_mode=Darken backdrop_paint_offset=131
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=2000006e0f000083 data_len=559
+      source_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=449
+      backdrop_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=428
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 559: err An offset was out of bounds
+    at 5832 ScaleUniformAroundCenter (seen)
+    at 5853 ScaleUniformAroundCenter (seen)
+layer 32
+  at 5818 Glyph (seen)
+layer 33
+  at 5730 Composite format=32 min=0..8 data_len=551
+    PaintComposite format=32 source_paint_offset=102 composite_mode=Lighten backdrop_paint_offset=123
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000661000007b data_len=551
+      source_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=449
+      backdrop_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=428
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 551: err An offset was out of bounds
+    at 5832 ScaleUniformAroundCenter (seen)
+    at 5853 ScaleUniformAroundCenter (seen)
+layer 34
+  at 5818 Glyph (seen)
+layer 35
+  at 5738 Composite format=32 min=0..8 data_len=543
+    PaintComposite format=32 source_paint_offset=94 composite_mode=ColorDodge backdrop_paint_offset=115
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=2000005e11000073 data_len=543
+      source_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=449
+      backdrop_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=428
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 543: err An offset was out of bounds
+    at 5832 ScaleUniformAroundCenter (seen)
+    at 5853 ScaleUniformAroundCenter (seen)
+layer 36
+  at 5818 Glyph (seen)
+layer 37
+  at 5746 Composite format=32 min=0..8 data_len=535
+    PaintComposite format=32 source_paint_offset=86 composite_mode=ColorBurn backdrop_paint_offset=107
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000561200006b data_len=535
+      source_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=449
+      backdrop_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=428
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 535: err An offset was out of bounds
+    at 5832 ScaleUniformAroundCenter (seen)
+    at 5853 ScaleUniformAroundCenter (seen)
+layer 38
+  at 5818 Glyph (seen)
+layer 39
+  at 5754 Composite format=32 min=0..8 data_len=527
+    PaintComposite format=32 source_paint_offset=78 composite_mode=HardLight backdrop_paint_offset=99
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=2000004e13000063 data_len=527
+      source_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=449
+      backdrop_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=428
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 527: err An offset was out of bounds
+    at 5832 ScaleUniformAroundCenter (seen)
+    at 5853 ScaleUniformAroundCenter (seen)
+layer 40
+  at 5818 Glyph (seen)
+layer 41
+  at 5762 Composite format=32 min=0..8 data_len=519
+    PaintComposite format=32 source_paint_offset=70 composite_mode=SoftLight backdrop_paint_offset=91
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000461400005b data_len=519
+      source_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=449
+      backdrop_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=428
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 519: err An offset was out of bounds
+    at 5832 ScaleUniformAroundCenter (seen)
+    at 5853 ScaleUniformAroundCenter (seen)
+layer 42
+  at 5818 Glyph (seen)
+layer 43
+  at 5770 Composite format=32 min=0..8 data_len=511
+    PaintComposite format=32 source_paint_offset=62 composite_mode=Difference backdrop_paint_offset=83
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=2000003e15000053 data_len=511
+      source_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=449
+      backdrop_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=428
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 511: err An offset was out of bounds
+    at 5832 ScaleUniformAroundCenter (seen)
+    at 5853 ScaleUniformAroundCenter (seen)
+layer 44
+  at 5818 Glyph (seen)
+layer 45
+  at 5778 Composite format=32 min=0..8 data_len=503
+    PaintComposite format=32 source_paint_offset=54 composite_mode=Exclusion backdrop_paint_offset=75
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000361600004b data_len=503
+      source_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=449
+      backdrop_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=428
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 503: err An offset was out of bounds
+    at 5832 ScaleUniformAroundCenter (seen)
+    at 5853 ScaleUniformAroundCenter (seen)
+layer 46
+  at 5818 Glyph (seen)
+layer 47
+  at 5786 Composite format=32 min=0..8 data_len=495
+    PaintComposite format=32 source_paint_offset=46 composite_mode=Multiply backdrop_paint_offset=67
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=2000002e17000043 data_len=495
+      source_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=449
+      backdrop_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=428
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 495: err An offset was out of bounds
+    at 5832 ScaleUniformAroundCenter (seen)
+    at 5853 ScaleUniformAroundCenter (seen)
+layer 48
+  at 5818 Glyph (seen)
+layer 49
+  at 5794 Composite format=32 min=0..8 data_len=487
+    PaintComposite format=32 source_paint_offset=38 composite_mode=HslHue backdrop_paint_offset=59
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000261800003b data_len=487
+      source_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=449
+      backdrop_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=428
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 487: err An offset was out of bounds
+    at 5832 ScaleUniformAroundCenter (seen)
+    at 5853 ScaleUniformAroundCenter (seen)
+layer 50
+  at 5818 Glyph (seen)
+layer 51
+  at 5802 Composite format=32 min=0..8 data_len=479
+    PaintComposite format=32 source_paint_offset=30 composite_mode=HslSaturation backdrop_paint_offset=51
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=2000001e19000033 data_len=479
+      source_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=449
+      backdrop_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=428
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 479: err An offset was out of bounds
+    at 5832 ScaleUniformAroundCenter (seen)
+    at 5853 ScaleUniformAroundCenter (seen)
+layer 52
+  at 5818 Glyph (seen)
+layer 53
+  at 5810 Composite format=32 min=0..8 data_len=471
+    PaintComposite format=32 source_paint_offset=22 composite_mode=HslColor backdrop_paint_offset=43
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000161a00002b data_len=471
+      source_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=449
+      backdrop_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=428
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 471: err An offset was out of bounds
+    at 5832 ScaleUniformAroundCenter (seen)
+    at 5853 ScaleUniformAroundCenter (seen)
+layer 54
+  at 5818 Glyph (seen)
+layer 55
+  at 5824 Composite format=32 min=0..8 data_len=457
+    PaintComposite format=32 source_paint_offset=8 composite_mode=HslLuminosity backdrop_paint_offset=29
+      ranges format=0..1 source_paint_offset=1..4 composite_mode=4..5 backdrop_paint_offset=5..8
+      min=0..8 min_bytes=200000081b00001d data_len=457
+      source_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=449
+      backdrop_paint: ScaleUniformAroundCenter format=22 min=0..10 data_len=428
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 457: err An offset was out of bounds
+    at 5832 ScaleUniformAroundCenter (seen)
+    at 5853 ScaleUniformAroundCenter (seen)
+layer 56
+  at 5874 Glyph format=10 min=0..6 data_len=407
+    PaintGlyph format=10 paint_offset=6 glyph_id=176
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600b0 data_len=407
+      paint: Solid format=2 min=0..5 data_len=401
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 407: err An offset was out of bounds
+    at 5880 Solid format=2 min=0..5 data_len=401
+layer 57
+  at 5885 Glyph format=10 min=0..6 data_len=396
+    PaintGlyph format=10 paint_offset=6 glyph_id=175
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600af data_len=396
+      paint: Solid format=2 min=0..5 data_len=390
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 396: err An offset was out of bounds
+    at 5891 Solid format=2 min=0..5 data_len=390
+layer 58
+  at 5896 Glyph format=10 min=0..6 data_len=385
+    PaintGlyph format=10 paint_offset=6 glyph_id=174
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600ae data_len=385
+      paint: Solid format=2 min=0..5 data_len=379
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 385: err An offset was out of bounds
+    at 5902 Solid format=2 min=0..5 data_len=379
+layer 59
+  at 5907 Glyph format=10 min=0..6 data_len=374
+    PaintGlyph format=10 paint_offset=64 glyph_id=173
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00004000ad data_len=374
+      paint: Solid format=2 min=0..5 data_len=310
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 374: err An offset was out of bounds
+    at 5971 Solid format=2 min=0..5 data_len=310
+layer 60
+  at 5913 Glyph format=10 min=0..6 data_len=368
+    PaintGlyph format=10 paint_offset=6 glyph_id=172
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600ac data_len=368
+      paint: Solid format=2 min=0..5 data_len=362
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 368: err An offset was out of bounds
+    at 5919 Solid format=2 min=0..5 data_len=362
+layer 61
+  at 5924 Glyph format=10 min=0..6 data_len=357
+    PaintGlyph format=10 paint_offset=6 glyph_id=171
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600ab data_len=357
+      paint: Solid format=2 min=0..5 data_len=351
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 357: err An offset was out of bounds
+    at 5930 Solid format=2 min=0..5 data_len=351
+layer 62
+  at 5935 Glyph format=10 min=0..6 data_len=346
+    PaintGlyph format=10 paint_offset=6 glyph_id=170
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a00000600aa data_len=346
+      paint: Solid format=2 min=0..5 data_len=340
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 346: err An offset was out of bounds
+    at 5941 Solid format=2 min=0..5 data_len=340
+layer 63
+  at 5946 Glyph format=10 min=0..6 data_len=335
+    PaintGlyph format=10 paint_offset=6 glyph_id=4
+      ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+      min=0..6 min_bytes=0a0000060004 data_len=335
+      paint: Solid format=2 min=0..5 data_len=329
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 335: err An offset was out of bounds
+    at 5952 Solid (seen)
+layer 64
+  at 5957 Translate format=14 min=0..8 data_len=324
+    PaintTranslate format=14 paint_offset=8 dx=150 dy=0
+      ranges format=0..1 paint_offset=1..4 dx=4..6 dy=6..8
+      min=0..8 min_bytes=0e00000800960000 data_len=324
+      paint: Glyph format=10 min=0..6 data_len=316
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 324: err An offset was out of bounds
+    at 5965 Glyph format=10 min=0..6 data_len=316
+      PaintGlyph format=10 paint_offset=6 glyph_id=176
+        ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+        min=0..6 min_bytes=0a00000600b0 data_len=316
+        paint: Solid format=2 min=0..5 data_len=310
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 316: err An offset was out of bounds
+      at 5971 Solid (seen)
+layer 65
+  at 5976 Translate format=14 min=0..8 data_len=305
+    PaintTranslate format=14 paint_offset=8 dx=-150 dy=0
+      ranges format=0..1 paint_offset=1..4 dx=4..6 dy=6..8
+      min=0..8 min_bytes=0e000008ff6a0000 data_len=305
+      paint: Glyph format=10 min=0..6 data_len=297
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 305: err An offset was out of bounds
+    at 5984 Glyph format=10 min=0..6 data_len=297
+      PaintGlyph format=10 paint_offset=6 glyph_id=176
+        ranges format=0..1 paint_offset=1..4 glyph_id=4..6
+        min=0..6 min_bytes=0a00000600b0 data_len=297
+        paint: LinearGradient format=4 min=0..16 data_len=291
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 297: err An offset was out of bounds
+      at 5990 LinearGradient format=4 min=0..16 data_len=291
+layer 66
+  at 6021 ScaleAroundCenter format=18 min=0..12 data_len=260
+    PaintScaleAroundCenter format=18 paint_offset=70 scale_x=16384 scale_y=16384 center_x=500 center_y=600
+      ranges format=0..1 paint_offset=1..4 scale_x=4..6 scale_y=6..8 center_x=8..10 center_y=10..12
+      min=0..12 min_bytes=120000464000400001f40258 data_len=260
+      paint: RotateAroundCenter format=26 min=0..10 data_len=190
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 260: err An offset was out of bounds
+    at 6091 RotateAroundCenter format=26 min=0..10 data_len=190
+      PaintRotateAroundCenter format=26 paint_offset=10 angle=16384 center_x=500 center_y=600
+        ranges format=0..1 paint_offset=1..4 angle=4..6 center_x=6..8 center_y=8..10
+        min=0..10 min_bytes=1a00000a400001f40258 data_len=190
+        paint: ColrGlyph format=11 min=0..3 data_len=180
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 190: err An offset was out of bounds
+      at 6101 ColrGlyph format=11 min=0..3 data_len=180
+        PaintColrGlyph format=11 glyph_id=177
+          ranges format=0..1 glyph_id=1..3
+          min=0..3 min_bytes=0b00b1 data_len=180
+          resolve_offset 0: err An offset was unexpectedly null
+          resolve_offset 1: err Invalid format '0'
+          resolve_offset 180: err An offset was out of bounds
+layer 67
+  at 6033 ScaleAroundCenter format=18 min=0..12 data_len=248
+    PaintScaleAroundCenter format=18 paint_offset=36 scale_x=13435 scale_y=13435 center_x=500 center_y=600
+      ranges format=0..1 paint_offset=1..4 scale_x=4..6 scale_y=6..8 center_x=8..10 center_y=10..12
+      min=0..12 min_bytes=12000024347b347b01f40258 data_len=248
+      paint: RotateAroundCenter format=26 min=0..10 data_len=212
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 248: err An offset was out of bounds
+    at 6069 RotateAroundCenter format=26 min=0..10 data_len=212
+      PaintRotateAroundCenter format=26 paint_offset=32 angle=-16384 center_x=500 center_y=600
+        ranges format=0..1 paint_offset=1..4 angle=4..6 center_x=6..8 center_y=8..10
+        min=0..10 min_bytes=1a000020c00001f40258 data_len=212
+        paint: ColrGlyph format=11 min=0..3 data_len=180
+        resolve_offset 0: err An offset was unexpectedly null
+        resolve_offset 1: err Invalid format '0'
+        resolve_offset 212: err An offset was out of bounds
+      at 6101 ColrGlyph (seen)
+layer 68
+  at 6045 ScaleAroundCenter format=18 min=0..12 data_len=236
+    PaintScaleAroundCenter format=18 paint_offset=46 scale_x=10486 scale_y=10486 center_x=500 center_y=600
+      ranges format=0..1 paint_offset=1..4 scale_x=4..6 scale_y=6..8 center_x=8..10 center_y=10..12
+      min=0..12 min_bytes=1200002e28f628f601f40258 data_len=236
+      paint: RotateAroundCenter format=26 min=0..10 data_len=190
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 236: err An offset was out of bounds
+    at 6091 RotateAroundCenter (seen)
+layer 69
+  at 6057 ScaleAroundCenter format=18 min=0..12 data_len=224
+    PaintScaleAroundCenter format=18 paint_offset=12 scale_x=7537 scale_y=7537 center_x=500 center_y=600
+      ranges format=0..1 paint_offset=1..4 scale_x=4..6 scale_y=6..8 center_x=8..10 center_y=10..12
+      min=0..12 min_bytes=1200000c1d711d7101f40258 data_len=224
+      paint: RotateAroundCenter format=26 min=0..10 data_len=212
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 224: err An offset was out of bounds
+    at 6069 RotateAroundCenter (seen)
+layer 70
+  at 6079 ScaleAroundCenter format=18 min=0..12 data_len=202
+    PaintScaleAroundCenter format=18 paint_offset=12 scale_x=4588 scale_y=4588 center_x=500 center_y=600
+      ranges format=0..1 paint_offset=1..4 scale_x=4..6 scale_y=6..8 center_x=8..10 center_y=10..12
+      min=0..12 min_bytes=1200000c11ec11ec01f40258 data_len=202
+      paint: RotateAroundCenter format=26 min=0..10 data_len=190
+      resolve_offset 0: err An offset was unexpectedly null
+      resolve_offset 1: err Invalid format '0'
+      resolve_offset 202: err An offset was out of bounds
+    at 6091 RotateAroundCenter (seen)

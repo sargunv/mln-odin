@@ -1,0 +1,673 @@
+package mln_builtins
+
+import "base:intrinsics"
+import "base:runtime"
+import "core:math/linalg"
+import "core:slice"
+import "core:sync"
+import mln_engine "mln:engine"
+import mln_gfx "mln:gfx"
+import mln_style "mln:style"
+import "mln:support"
+import mln_wire "mln:wire"
+
+// derive(PaintPropertyBinders(mln_style.Line_Paint_Properties(.Possibly_Evaluated)))
+@(private)
+Line_Binders :: struct {
+	interleaved_vertex_buffer: mln_engine.Interleaved_Vertex_Buffer,
+	line_blur:                 mln_engine.Paint_Property_Binder(f32) `attributes:"blur"`,
+	line_color:                mln_engine.Paint_Property_Binder(mln_style.Color) `attributes:"color"`,
+	line_floor_width:          mln_engine.Paint_Property_Binder(f32) `attributes:"floorwidth"`,
+	line_gap_width:            mln_engine.Paint_Property_Binder(f32) `attributes:"gapwidth"`,
+	line_offset:               mln_engine.Paint_Property_Binder(f32) `attributes:"offset"`,
+	line_opacity:              mln_engine.Paint_Property_Binder(f32) `attributes:"opacity"`,
+	line_pattern:              mln_engine.Cross_Faded_Paint_Property_Binder(
+		mln_style.Expression_Image,
+	) `attributes:"pattern_from,pattern_to"`,
+	line_width:                mln_engine.Paint_Property_Binder(f32) `attributes:"width"`,
+	line_dasharray:            Dash_Array_Binder `attributes:"dasharray"`,
+}
+
+// The binder of `line-dasharray`. Where the dash array differs by feature,
+// each feature's vertices hold its pattern's `Dash_Entry` in the bucket's
+// `Dash_Atlas`, as four floats with the last unused.
+//
+// The interface is a field beside the variants, as the generated code of
+// `Line_Binders` reads it. Free it with `dash_array_binder_destroy`.
+// derive(Wire)
+@(private)
+Dash_Array_Binder :: struct {
+	paint_property_binder_base: mln_engine.Paint_Property_Binder_Base `wire:"skip"`, // set by `dash_array_binder_default`
+	variant:                    union #no_nil {
+		Dash_Array_Binder_Constant,
+		^Per_Feature_Dashes, // Owned.
+	} `wire:"with=dash_array_binder_variant"`,
+	allocator:                  runtime.Allocator, // the variant's
+}
+
+@(private)
+Dash_Array_Binder_Constant :: struct {}
+
+// The data of a `Dash_Array_Binder` whose dash array differs by feature.
+//
+// It holds no allocator: what it owns comes from its binder's. Free it with
+// `per_feature_dashes_destroy`.
+// derive(Wire)
+@(private)
+Per_Feature_Dashes :: struct {
+	expression:    mln_style.Property_Expression([dynamic]f32), // Owned.
+	default_value: [dynamic]f32, // Owned.
+	zoom:          f32,
+	cap:           mln_style.Evaluated(mln_style.Line_Cap_Type), // Owned.
+	atlas:         Dash_Atlas, // Owned.
+	vertex_data:   mln_engine.Interleaved_Vertex_Data,
+}
+
+// Returns memory from `allocator`; free it with `per_feature_dashes_destroy`.
+@(private, require_results)
+per_feature_dashes_clone :: proc(self: ^Per_Feature_Dashes, allocator := context.allocator) -> Per_Feature_Dashes {
+	return {
+		expression = mln_style.property_expression_clone(&self.expression, allocator),
+		default_value = slice.clone_to_dynamic(self.default_value[:], allocator),
+		zoom = self.zoom,
+		cap = mln_style.evaluated_clone(&self.cap, allocator),
+		atlas = dash_atlas_clone(&self.atlas, allocator),
+		vertex_data = self.vertex_data,
+	}
+}
+
+// `allocator` is the one that the memory of `self` is from.
+@(private)
+per_feature_dashes_destroy :: proc(self: ^Per_Feature_Dashes, allocator := context.allocator) {
+	mln_style.property_expression_destroy(&self.expression, allocator)
+	delete(self.default_value)
+	mln_style.evaluated_destroy(&self.cap, allocator)
+	dash_atlas_destroy(&self.atlas)
+	self^ = {}
+}
+
+// The size of a dash vertex: four floats.
+@(private = "file")
+DASH_VERTEX_SIZE :: 16
+
+// A constant binder. The generated `dash_array_binder_read` starts from it,
+// since the interface doesn't cross the wire.
+@(private, require_results)
+dash_array_binder_default :: proc(allocator := context.allocator) -> Dash_Array_Binder {
+	return {
+		paint_property_binder_base = {vtable = &dash_array_binder_vtable},
+		variant = Dash_Array_Binder_Constant{},
+		allocator = allocator,
+	}
+}
+
+// Returns memory from `allocator`; free it with `dash_array_binder_destroy`.
+@(private, require_results)
+dash_array_binder_clone :: proc(self: ^Dash_Array_Binder, allocator := context.allocator) -> Dash_Array_Binder {
+	clone := dash_array_binder_default(allocator)
+	switch dashes in self.variant {
+	case Dash_Array_Binder_Constant:
+	case ^Per_Feature_Dashes:
+		clone.variant = new_clone(per_feature_dashes_clone(dashes, allocator), allocator)
+	}
+	return clone
+}
+
+@(private)
+dash_array_binder_destroy :: proc(self: ^Dash_Array_Binder) {
+	switch dashes in self.variant {
+	case Dash_Array_Binder_Constant:
+	case ^Per_Feature_Dashes:
+		per_feature_dashes_destroy(dashes, self.allocator)
+		free(dashes, self.allocator)
+	}
+	self^ = {}
+}
+
+// Writes the variant's index, then its value.
+@(private)
+dash_array_binder_variant_write :: proc(
+	self: ^intrinsics.type_field_type(Dash_Array_Binder, "variant"),
+	w: ^mln_wire.Writer,
+) {
+	switch dashes in self {
+	case Dash_Array_Binder_Constant:
+		mln_wire.write_tag(w, 0)
+	case ^Per_Feature_Dashes:
+		mln_wire.write_tag(w, 1)
+		per_feature_dashes_write(dashes, w)
+	}
+}
+
+// Reads what `dash_array_binder_variant_write` wrote, into memory from
+// `context.allocator`.
+@(private)
+dash_array_binder_variant_read :: proc(
+	$T: typeid,
+	r: ^mln_wire.Reader,
+) -> (
+	value: T,
+	ok: bool,
+) where T ==
+	intrinsics.type_field_type(Dash_Array_Binder, "variant") {
+	switch mln_wire.reader_tag(r) or_return {
+	case 0:
+		return Dash_Array_Binder_Constant{}, true
+	case 1:
+		dashes := per_feature_dashes_read(Per_Feature_Dashes, r) or_return
+		return new_clone(dashes), true
+	case:
+		mln_wire.reader_fail_tag(r)
+	}
+	return
+}
+
+// The binder of `value`, `line-dasharray` evaluated for a tile at `zoom`.
+// Copies what it keeps. Returns memory from `allocator`; free it with
+// `dash_array_binder_destroy`.
+@(private, require_results)
+dash_array_binder_make :: proc(
+	value: ^mln_style.Evaluated([dynamic]f32),
+	zoom: f32,
+	allocator := context.allocator,
+) -> Dash_Array_Binder {
+	binder := dash_array_binder_default(allocator)
+	switch &v in value {
+	case [dynamic]f32, mln_style.Faded([dynamic]f32):
+	case mln_style.Evaluated_Per_Feature([dynamic]f32):
+		binder.variant = new_clone(
+			Per_Feature_Dashes {
+				expression = mln_style.property_expression_clone(&v.expression, allocator),
+				default_value = slice.clone_to_dynamic(v.default[:], allocator),
+				zoom = zoom,
+				cap = mln_style.Line_Cap_Type.Butt,
+				atlas = dash_atlas_default(allocator),
+				vertex_data = mln_engine.Interleaved_Vertex_Data_Uninitialized{},
+			},
+			allocator,
+		)
+	}
+	return binder
+}
+
+// Sets the `line-cap` that gives a feature round dashes. Copies `line_cap`.
+@(private)
+dash_array_binder_set_line_cap :: proc(
+	self: ^Dash_Array_Binder,
+	line_cap: ^mln_style.Evaluated(mln_style.Line_Cap_Type),
+) {
+	if dashes, ok := self.variant.(^Per_Feature_Dashes); ok {
+		cap_ := mln_style.evaluated_clone(line_cap, self.allocator)
+		mln_style.evaluated_destroy(&dashes.cap, self.allocator)
+		dashes.cap = cap_
+	}
+}
+
+// The patterns of the features, or nil if the dash array doesn't differ by
+// feature. Borrowed: valid while `self` is.
+@(private, require_results)
+dash_array_binder_atlas :: proc(self: ^Dash_Array_Binder) -> ^Dash_Atlas {
+	dashes, ok := self.variant.(^Per_Feature_Dashes)
+	return &dashes.atlas if ok else nil
+}
+
+@(private = "file", require_results)
+dash_array_binder_vertex_offset :: proc(self: ^Dash_Array_Binder) -> (offset: int, ok: bool) {
+	dashes := self.variant.(^Per_Feature_Dashes) or_return
+	return mln_engine.interleaved_vertex_data_offset(dashes.vertex_data)
+}
+
+// The procs for feature state, which the binder never reads, are nil.
+@(private = "file", rodata)
+dash_array_binder_vtable := mln_engine.Paint_Property_Binder_Base_VTable {
+	set_interleaved     = dash_array_binder_set_interleaved,
+	populate            = dash_array_binder_populate,
+	binder_vertex_count = dash_array_binder_binder_vertex_count,
+	attribute           = dash_array_binder_attribute,
+}
+
+@(private = "file")
+dash_array_binder_set_interleaved :: proc(
+	base: ^mln_engine.Paint_Property_Binder_Base,
+	buffer: ^mln_engine.Interleaved_Vertex_Buffer,
+) {
+	self := container_of(base, Dash_Array_Binder, "paint_property_binder_base")
+	dashes, ok := self.variant.(^Per_Feature_Dashes)
+	if !ok {
+		return
+	}
+	new_vertex_offset := mln_engine.interleaved_vertex_buffer_extend_vertex_format(
+		buffer,
+		DASH_VERTEX_SIZE,
+		align_of(f32),
+	)
+	if _, uninitialized := dashes.vertex_data.(mln_engine.Interleaved_Vertex_Data_Uninitialized); uninitialized {
+		dashes.vertex_data = mln_engine.Interleaved_Vertex_Data_Interleaved{new_vertex_offset}
+	}
+}
+
+@(private = "file")
+dash_array_binder_populate :: proc(
+	base: ^mln_engine.Paint_Property_Binder_Base,
+	buffer: ^mln_engine.Interleaved_Vertex_Buffer,
+	cx: ^mln_engine.Populate_Context,
+) {
+	self := container_of(base, Dash_Array_Binder, "paint_property_binder_base")
+	dashes, ok := self.variant.(^Per_Feature_Dashes)
+	if !ok {
+		return
+	}
+	vertex_offset, placed := mln_engine.interleaved_vertex_data_offset(dashes.vertex_data)
+	if !placed {
+		return
+	}
+	context_ := mln_style.Evaluation_Context {
+		zoom      = f64(dashes.zoom),
+		feature   = cx.feature,
+		canonical = cx.canonical,
+		world     = cx.world,
+	}
+	dasharray := mln_style.property_expression_evaluate(
+		&dashes.expression,
+		&context_,
+		slice.clone_to_dynamic(dashes.default_value[:], context.temp_allocator),
+		context.temp_allocator,
+	)
+	line_cap := mln_style.evaluated_evaluate(&dashes.cap, &context_, context.temp_allocator)
+	cap_: Line_Pattern_Cap = .Round if line_cap == .Round else .Square
+	entry := dash_atlas_add(&dashes.atlas, dasharray[:], cap_)
+	value := [4]f32{entry.y, entry.height, entry.width, 0.0}
+	#assert(size_of(value) == DASH_VERTEX_SIZE)
+	mln_engine.interleaved_vertex_buffer_fill(
+		buffer,
+		{buffer.vertex_count, cx.length},
+		vertex_offset,
+		slice.to_bytes(value[:]),
+	)
+}
+
+@(private = "file")
+dash_array_binder_binder_vertex_count :: proc(
+	base: ^mln_engine.Paint_Property_Binder_Base,
+	buffer: ^mln_engine.Interleaved_Vertex_Buffer,
+) -> int {
+	self := container_of(base, Dash_Array_Binder, "paint_property_binder_base")
+	_, placed := dash_array_binder_vertex_offset(self)
+	return buffer.vertex_count if placed else 0
+}
+
+@(private = "file")
+dash_array_binder_attribute :: proc(
+	base: ^mln_engine.Paint_Property_Binder_Base,
+	buffer: ^mln_engine.Interleaved_Vertex_Buffer,
+	index: int,
+) -> (
+	format: mln_gfx.Attribute_Data_Type,
+	offset: u32,
+	ok: bool,
+) {
+	self := container_of(base, Dash_Array_Binder, "paint_property_binder_base")
+	vertex_offset := dash_array_binder_vertex_offset(self) or_return
+	return .Float4, u32(vertex_offset), true
+}
+
+// Free it with `line_bucket_destroy`. `line_bucket_write` and
+// `line_bucket_read` are written by hand: they need the binders' table.
+@(private)
+Line_Bucket :: struct {
+	layout:                  mln_style.Line_Layout_Properties(.Possibly_Evaluated), // Owned, from `allocator`.
+	vertices:                mln_engine.Geometry_List(Line_Layout_Vertex), // Owned.
+	// A vertex for each of `vertices` once a line is clipped, and none
+	// before: zeros for the vertices of a line that isn't.
+	progress:                mln_engine.Geometry_List(Line_Progress_Vertex), // Owned.
+	// The parts of their whole lines that the clipped lines are, from and
+	// to a fraction of the whole line's length: a row each of the tile's
+	// color ramp, which `progress` indexes.
+	clips:                   [dynamic][2]f64, // Owned.
+	// The length of the longest clipped line, in tile units.
+	max_clip_length:         f64,
+	triangles:               mln_engine.Geometry_List(u16), // Owned.
+	segments:                [dynamic]Segment_Base, // Owned.
+	paint_property_binders:  mln_engine.Layer_Binders(Line_Binders), // Owned.
+	zoom:                    f32,
+	// How many times the tile is magnified past its data's zoom.
+	overscaling:             u32,
+	subdivision_granularity: mln_style.Subdivision_Granularity_Setting,
+	allocator:               runtime.Allocator, // the layout's
+}
+
+// A copy whose geometry keeps its identities. Returns memory from `allocator`;
+// free it with `line_bucket_destroy`.
+@(private, require_results)
+line_bucket_clone :: proc(self: ^Line_Bucket, allocator := context.allocator) -> Line_Bucket {
+	return {
+		layout = mln_style.line_layout_properties_clone(&self.layout, allocator),
+		vertices = mln_engine.geometry_list_clone(&self.vertices, allocator),
+		progress = mln_engine.geometry_list_clone(&self.progress, allocator),
+		clips = slice.clone_to_dynamic(self.clips[:], allocator),
+		max_clip_length = self.max_clip_length,
+		triangles = mln_engine.geometry_list_clone(&self.triangles, allocator),
+		segments = slice.clone_to_dynamic(self.segments[:], allocator),
+		paint_property_binders = mln_engine.layer_binders_clone(
+			&self.paint_property_binders,
+			line_binders_type.clone,
+			allocator,
+		),
+		zoom = self.zoom,
+		overscaling = self.overscaling,
+		subdivision_granularity = self.subdivision_granularity,
+		allocator = allocator,
+	}
+}
+
+@(private)
+line_bucket_destroy :: proc(self: ^Line_Bucket) {
+	allocator := self.allocator if self.allocator.procedure != nil else context.allocator
+	mln_style.line_layout_properties_destroy(&self.layout, allocator)
+	mln_engine.geometry_list_destroy(&self.vertices)
+	mln_engine.geometry_list_destroy(&self.progress)
+	delete(self.clips)
+	mln_engine.geometry_list_destroy(&self.triangles)
+	delete(self.segments)
+	mln_engine.layer_binders_destroy(&self.paint_property_binders)
+	self^ = {}
+}
+
+// Writes the fields in order.
+@(private)
+line_bucket_write :: proc(self: ^Line_Bucket, w: ^mln_wire.Writer) {
+	mln_style.line_layout_properties_write(&self.layout, w)
+	mln_engine.geometry_list_write(&self.vertices, w)
+	mln_engine.geometry_list_write(&self.progress, w)
+	mln_wire.write_varint(w, u64(len(self.clips)))
+	for &clip in self.clips {
+		mln_wire.f64_write(&clip[0], w)
+		mln_wire.f64_write(&clip[1], w)
+	}
+	mln_wire.f64_write(&self.max_clip_length, w)
+	mln_engine.geometry_list_write(&self.triangles, w)
+	mln_wire.write_varint(w, u64(len(self.segments)))
+	for &segment in self.segments {
+		segment_base_write(&segment, w)
+	}
+	mln_engine.layer_binders_write(&self.paint_property_binders, w, &line_binders_type)
+	mln_wire.f32_write(&self.zoom, w)
+	mln_wire.u32_write(&self.overscaling, w)
+	mln_style.subdivision_granularity_setting_write(&self.subdivision_granularity, w)
+}
+
+// Reads what `line_bucket_write` wrote, into memory from `context.allocator`.
+// Free it with `line_bucket_destroy`.
+@(private)
+line_bucket_read :: proc(r: ^mln_wire.Reader) -> (value: Line_Bucket, ok: bool) {
+	read: {
+		value.allocator = context.allocator
+		value.layout = mln_style.line_layout_properties_read(type_of(value.layout), r) or_break read
+		value.vertices = mln_engine.geometry_list_read(type_of(value.vertices), r) or_break read
+		value.progress = mln_engine.geometry_list_read(type_of(value.progress), r) or_break read
+		clips_len := mln_wire.reader_length(r) or_break read
+		value.clips = make([dynamic][2]f64, clips_len)
+		for &clip in value.clips {
+			clip[0] = mln_wire.f64_read(f64, r) or_break read
+			clip[1] = mln_wire.f64_read(f64, r) or_break read
+		}
+		value.max_clip_length = mln_wire.f64_read(f64, r) or_break read
+		value.triangles = mln_engine.geometry_list_read(type_of(value.triangles), r) or_break read
+		segments_len := mln_wire.reader_length(r) or_break read
+		value.segments = make([dynamic]Segment_Base, segments_len)
+		for &segment in value.segments {
+			segment = segment_base_read(Segment_Base, r) or_break read
+		}
+		value.paint_property_binders = mln_engine.layer_binders_read(r, &line_binders_type) or_break read
+		value.zoom = mln_wire.f32_read(f32, r) or_break read
+		value.overscaling = mln_wire.u32_read(u32, r) or_break read
+		value.subdivision_granularity = mln_style.subdivision_granularity_setting_read(
+			mln_style.Subdivision_Granularity_Setting,
+			r,
+		) or_break read
+		return value, true
+	}
+	line_bucket_destroy(&value)
+	return {}, false
+}
+
+// A bucket with no features, for the tile `tile`, of the layers of
+// `paint_property_binders`, laid out as `layout` says and split as
+// `subdivision_granularity` says.
+//
+// Takes ownership of `layout`, whose memory is from `allocator`, and of
+// `paint_property_binders`. Returns memory from `allocator`; free it with
+// `line_bucket_destroy`.
+@(private, require_results)
+line_bucket_make :: proc(
+	layout: mln_style.Line_Layout_Properties(.Possibly_Evaluated),
+	paint_property_binders: mln_engine.Layer_Binders(Line_Binders),
+	tile: mln_engine.Overscaled_Tile_ID,
+	subdivision_granularity: mln_style.Subdivision_Granularity_Setting,
+	allocator := context.allocator,
+) -> Line_Bucket {
+	layout, paint_property_binders := layout, paint_property_binders
+	for &layer in paint_property_binders.layers {
+		dash_array_binder_set_line_cap(&layer.binders.line_dasharray, &layout.line_cap)
+	}
+	return {
+		layout = layout,
+		vertices = mln_engine.geometry_list_default(Line_Layout_Vertex, allocator),
+		progress = mln_engine.geometry_list_default(Line_Progress_Vertex, allocator),
+		clips = make([dynamic][2]f64, allocator),
+		triangles = mln_engine.geometry_list_default(u16, allocator),
+		segments = make([dynamic]Segment_Base, allocator),
+		paint_property_binders = paint_property_binders,
+		zoom = f32(tile.overscaled_z),
+		overscaling = mln_engine.overscaled_tile_id_overscale_factor(tile),
+		subdivision_granularity = subdivision_granularity,
+		allocator = allocator,
+	}
+}
+
+// How far outside a feature a query for `layer` still hits it, from
+// the layer's current values and the bucket's statistics of them.
+@(private, require_results)
+line_bucket_query_radius :: proc(self: ^Line_Bucket, layer: ^mln_engine.Evaluated_Layer(mln_style.Line)) -> f32 {
+	evaluated := &layer.paint
+	binders := mln_engine.layer_binders_get(&self.paint_property_binders, layer.style.id)
+	translate := mln_style.evaluated_uniform(&evaluated.line_translate)
+	// A line is offset to either side, so the farthest is the larger of
+	// the smallest and the largest offsets' sizes.
+	offset_max, line_width_max, gap_width_max: Maybe(f32)
+	if binders != nil {
+		statistics := &binders.line_offset.statistics
+		min_, has_min := statistics.min.?
+		max_, has_max := statistics.max.?
+		if has_min && has_max {
+			offset_max = support.max_num(abs(min_), abs(max_))
+		}
+		line_width_max = binders.line_width.statistics.max
+		gap_width_max = binders.line_gap_width.statistics.max
+	}
+	offset :=
+		offset_max.? or_else mln_style.evaluated_constant_or(
+			&evaluated.line_offset,
+			mln_style.LINE_PAINT_PROPERTIES_DEFAULT_LINE_OFFSET,
+		)
+	line_width :=
+		line_width_max.? or_else mln_style.evaluated_constant_or(
+			&evaluated.line_width,
+			mln_style.LINE_PAINT_PROPERTIES_DEFAULT_LINE_WIDTH,
+		)
+	gap_width :=
+		gap_width_max.? or_else mln_style.evaluated_constant_or(
+			&evaluated.line_gap_width,
+			mln_style.LINE_PAINT_PROPERTIES_DEFAULT_LINE_GAP_WIDTH,
+		)
+	if gap_width != 0.0 {
+		line_width = gap_width + 2.0 * line_width
+	}
+
+	return line_width / 2.0 + abs(offset) + linalg.length(translate)
+}
+
+// Whether the bucket has anything to draw.
+@(private, require_results)
+line_bucket_has_data :: proc(self: ^Line_Bucket) -> bool {
+	return len(self.segments) != 0
+}
+
+// Adds `lines`, the lines of `feature`'s geometry in the tile
+// `canonical` of the world square of `world`. The feature's layout
+// values and clip range are read once, for the first line it draws.
+// Borrows every argument.
+@(private)
+line_bucket_add_geometry :: proc(
+	self: ^Line_Bucket,
+	lines: []mln_style.Geometry_Coordinates,
+	feature: ^mln_style.Geometry_Tile_Feature,
+	canonical: ^mln_style.Canonical_Tile_ID,
+	world: ^mln_style.World_Mapping,
+	tessellator: ^Tessellator,
+) {
+	// Without a line layer, a build's `Tessellator` has no `Line_Scratch`.
+	when FEATURE_LAYER_LINE {
+		closed := mln_style.geometry_tile_feature_feature_type(feature) == .Polygon
+		granularity := mln_style.subdivision_granularity_expression_granularity_for_zoom_level(
+			self.subdivision_granularity.line,
+			canonical.z,
+		)
+		feature_options: Maybe(Line_Options)
+		for &whole_line in lines {
+			if len(whole_line) < (3 if closed else 2) {
+				warn_invalid_geometry()
+				continue
+			}
+			if feature_options == nil {
+				feature_options = line_bucket_line_options(self, feature, closed, canonical, world)
+			}
+			options, _ := feature_options.?
+			line := whole_line[:]
+			subdivided: mln_style.Geometry_Coordinates
+			defer delete(subdivided)
+			if granularity >= 2 {
+				subdivided = subdivide_vertex_line(line, granularity, false)
+				line = subdivided[:]
+			}
+			if clip, ok := options.clip.?; ok {
+				options.clip = line_bucket_add_clip(self, clip, line)
+			}
+			vertices := mln_engine.geometry_list_values(&self.vertices)
+			progress := mln_engine.geometry_list_values(&self.progress)
+			if options.clip != nil {
+				grow_progress(progress, len(vertices))
+			}
+			triangles := Indexed {
+				indexes  = mln_engine.geometry_list_values(&self.triangles),
+				segments = &self.segments,
+			}
+			add_line(vertices, progress, &triangles, &tessellator.line, line, &options)
+			if len(progress) != 0 {
+				grow_progress(progress, len(vertices))
+			}
+		}
+	}
+}
+
+// Lengthens `progress` to `len_` with zeros. Its buffer grows to twice its
+// capacity at least: `resize` allocates exactly `len_`, so that a line at a
+// time would copy it for each.
+@(private = "file")
+grow_progress :: proc(progress: ^[dynamic]Line_Progress_Vertex, len_: int) {
+	if len_ > cap(progress) {
+		reserve(progress, max(len_, 2 * cap(progress)))
+	}
+	resize(progress, len_)
+}
+
+// `clip`, of the clipped line `line`, with the row of the color ramp
+// that covers it: the last row if the line before covered the same
+// part, and a new one otherwise.
+@(private = "file", require_results)
+line_bucket_add_clip :: proc(self: ^Line_Bucket, clip: Line_Clip, line: [][2]i16) -> Line_Clip {
+	clip := clip
+	self.max_clip_length = support.max_num(self.max_clip_length, mesh_line_length(line))
+	range := [2]f64{clip.start, clip.end}
+	if len(self.clips) == 0 || self.clips[len(self.clips) - 1] != range {
+		append(&self.clips, range)
+	}
+	clip.row = u32(len(self.clips) - 1)
+	return clip
+}
+
+// How the lines of `feature` draw: its layout values, and the range of
+// it that draws if it is clipped.
+@(private = "file", require_results)
+line_bucket_line_options :: proc(
+	self: ^Line_Bucket,
+	feature: ^mln_style.Geometry_Tile_Feature,
+	closed: bool,
+	canonical: ^mln_style.Canonical_Tile_ID,
+	world: ^mln_style.World_Mapping,
+) -> Line_Options {
+	clip: Maybe(Line_Clip)
+	start_value, has_start := mln_style.geometry_tile_feature_value(
+		feature,
+		"mapbox_clip_start",
+		context.temp_allocator,
+	)
+	end_value, has_end := mln_style.geometry_tile_feature_value(feature, "mapbox_clip_end", context.temp_allocator)
+	if has_start && has_end {
+		start, start_ok := mln_engine.numeric_value_f64(&start_value)
+		end, end_ok := mln_engine.numeric_value_f64(&end_value)
+		if start_ok && end_ok && start <= end {
+			clip = Line_Clip {
+				start = start,
+				end   = end,
+			}
+		}
+	}
+	context_ := mln_style.Evaluation_Context {
+		zoom      = f64(self.zoom),
+		feature   = feature,
+		canonical = canonical,
+		world     = world,
+	}
+	return {
+		closed = closed,
+		join = mln_style.evaluated_evaluate(&self.layout.line_join, &context_, context.temp_allocator),
+		cap = mln_style.evaluated_evaluate(&self.layout.line_cap, &context_, context.temp_allocator),
+		miter_limit = mln_style.evaluated_evaluate(&self.layout.line_miter_limit, &context_, context.temp_allocator),
+		round_limit = mln_style.evaluated_evaluate(&self.layout.line_round_limit, &context_, context.temp_allocator),
+		overscaling = self.overscaling,
+		clip = clip,
+	}
+}
+
+@(private = "file")
+warned_invalid_geometry: sync.Once
+
+// Warns, once, of a line too short for a line layer to draw. A line layer
+// can't draw a source's points, such as a GeoJSON `MultiPoint`. The layer
+// and source aren't known here.
+@(private = "file")
+warn_invalid_geometry :: proc() {
+	sync.once_do(&warned_invalid_geometry, proc() {
+		support.log_event(.Warn, LOG_TARGET_GENERAL, "Invalid geometry in line layer")
+	})
+}
+
+@(private, rodata)
+line_bucket_type := mln_engine.Bucket_Type(Line_Bucket) {
+	upload = line_bucket_upload,
+	clone = proc(self: ^Line_Bucket) -> Line_Bucket {return line_bucket_clone(self)},
+	destroy = line_bucket_destroy,
+	write = line_bucket_write,
+	read = line_bucket_read,
+}
+
+@(private)
+line_bucket_upload :: proc(self: ^Line_Bucket, up: ^mln_engine.Upload) {
+	mln_engine.upload_list(up, &self.vertices)
+	if len(self.clips) != 0 {
+		mln_engine.upload_list(up, &self.progress)
+	}
+	mln_engine.upload_indexes(up, &self.triangles)
+	mln_engine.upload_binders(up, &self.paint_property_binders, &line_binders_type)
+}

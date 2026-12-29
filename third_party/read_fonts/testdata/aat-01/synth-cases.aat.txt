@@ -1,0 +1,675 @@
+case l0-basic lookup-u16 20
+lookup u16 format=0 min_byte_range=0..20 min_table_bytes=20 offset_data=20
+  values_data=18 values=9
+    0: 0
+    1: 2
+    2: 4
+    3: 6
+    4: 8
+    5: 10
+    6: 12
+    7: 14
+    8: 16
+    9..=65535: error An offset was out of bounds
+case l0-basic lookup-u32 20
+lookup u32 format=0 min_byte_range=0..20 min_table_bytes=20 offset_data=20
+  values_data=18 values=4
+    0: 2
+    1: 262150
+    2: 524298
+    3: 786446
+    4..=65535: error An offset was out of bounds
+case l0-basic lookup-gid 20
+lookup gid format=0 min_byte_range=0..20 min_table_bytes=20 offset_data=20
+  values_data=18 values=9
+    0: 0
+    1: 2
+    2: 4
+    3: 6
+    4: 8
+    5: 10
+    6: 12
+    7: 14
+    8: 16
+    9..=65535: error An offset was out of bounds
+case l0-odd lookup-u16 7
+lookup u16 format=0 min_byte_range=0..7 min_table_bytes=7 offset_data=7
+  values_data=5 values=2
+    0: 7
+    1: 9
+    2..=65535: error An offset was out of bounds
+case l0-odd lookup-u32 10
+lookup u32 format=0 min_byte_range=0..10 min_table_bytes=10 offset_data=10
+  values_data=8 values=2
+    0: 458761
+    1: 721154
+    2..=65535: error An offset was out of bounds
+case l0-empty lookup-u16 2
+lookup u16 format=0 min_byte_range=0..2 min_table_bytes=2 offset_data=2
+  values_data=0 values=0
+    0..=65535: error An offset was out of bounds
+case l2-example lookup-u16 30
+lookup u16 format=2 min_byte_range=0..30 min_table_bytes=30 offset_data=30
+  unit_size=6 n_units=3 search_range=12 entry_selector=1 range_shift=6 segments_data=18 segments=3
+    0..=19: error An offset was out of bounds
+    20..=22: 4
+    23..=24: 5
+    25..=28: 6
+    29..=65535: error An offset was out of bounds
+case l2-example lookup-gid 30
+lookup gid format=2 min_byte_range=0..30 min_table_bytes=30 offset_data=30
+  unit_size=6 n_units=3 search_range=12 entry_selector=1 range_shift=6 segments_data=18 segments=3
+    0..=19: error An offset was out of bounds
+    20..=22: 4
+    23..=24: 5
+    25..=28: 6
+    29..=65535: error An offset was out of bounds
+case l2-unsorted lookup-u16 48
+lookup u16 format=2 min_byte_range=0..48 min_table_bytes=48 offset_data=48
+  unit_size=6 n_units=6 search_range=0 entry_selector=0 range_shift=0 segments_data=36 segments=6
+    0..=4: error An offset was out of bounds
+    5..=9: 2
+    10..=12: 4
+    13..=65535: error An offset was out of bounds
+case l2-u32 lookup-u32 28
+lookup u32 format=2 min_byte_range=0..28 min_table_bytes=28 offset_data=28
+  unit_size=8 n_units=2 search_range=0 entry_selector=0 range_shift=0 segments_data=16 segments=2
+    0..=2: error An offset was out of bounds
+    3..=5: 3735928559
+    6..=65519: error An offset was out of bounds
+    65520..=65535: 7
+case l2-truncated lookup-u16 24
+lookup u16 format=2 min_byte_range=0..42 min_table_bytes=0 offset_data=24
+  unit_size=6 n_units=5 search_range=0 entry_selector=0 range_shift=0 segments_data=0 segments=error An offset was out of bounds
+    0..=65535: error An offset was out of bounds
+case l2-bad-unit-size lookup-u16 24
+lookup u16 format=2 min_byte_range=0..20 min_table_bytes=20 offset_data=24
+  unit_size=4 n_units=2 search_range=0 entry_selector=0 range_shift=0 segments_data=8 segments=error An offset was out of bounds
+    0..=65535: error An offset was out of bounds
+case l2-empty lookup-u16 12
+lookup u16 format=2 min_byte_range=0..12 min_table_bytes=12 offset_data=12
+  unit_size=6 n_units=0 search_range=0 entry_selector=0 range_shift=0 segments_data=0 segments=0
+    0..=65535: error An offset was out of bounds
+case l4-example lookup-u16 48
+lookup u16 format=4 min_byte_range=0..30 min_table_bytes=30 offset_data=48
+  unit_size=6 n_units=3 search_range=12 entry_selector=1 range_shift=6 segments=3
+  segment 0: 20..=22 @30 3,2,1
+  segment 1: 23..=24 @36 100,150
+  segment 2: 25..=28 @40 8,6,7,9
+  segment 3: error An offset was out of bounds
+    0..=19: error An offset was out of bounds
+    20: 3
+    21: 2
+    22: 1
+    23: 100
+    24: 150
+    25: 8
+    26: 6
+    27: 7
+    28: 9
+    29..=65535: error An offset was out of bounds
+case l4-example lookup-gid 48
+lookup gid format=4 min_byte_range=0..30 min_table_bytes=30 offset_data=48
+  unit_size=6 n_units=3 search_range=12 entry_selector=1 range_shift=6 segments=3
+  segment 0: 20..=22 @30 3,2,1
+  segment 1: 23..=24 @36 100,150
+  segment 2: 25..=28 @40 8,6,7,9
+  segment 3: error An offset was out of bounds
+    0..=19: error An offset was out of bounds
+    20: 3
+    21: 2
+    22: 1
+    23: 100
+    24: 150
+    25: 8
+    26: 6
+    27: 7
+    28: 9
+    29..=65535: error An offset was out of bounds
+case l4-example lookup-u32 48
+lookup u32 format=4 min_byte_range=0..30 min_table_bytes=30 offset_data=48
+  unit_size=6 n_units=3 search_range=12 entry_selector=1 range_shift=6 segments=3
+  segment 0: 20..=22 @30 196610,65636,9830408
+  segment 1: 23..=24 @36 6553750,524294
+  segment 2: 25..=28 @40 error An offset was out of bounds
+  segment 3: error An offset was out of bounds
+    0..=19: error An offset was out of bounds
+    20: 196610
+    21: 65636
+    22: 9830408
+    23: 6553750
+    24..=25: 524294
+    26: 458761
+    27..=65535: error An offset was out of bounds
+case l4-bad lookup-u16 60
+lookup u16 format=4 min_byte_range=0..42 min_table_bytes=42 offset_data=60
+  unit_size=6 n_units=5 search_range=0 entry_selector=0 range_shift=0 segments=5
+  segment 0: 9..=5 @42 error Malformed data: 'invalid segment in format 4 AAT lookup table'
+  segment 1: 10..=12 @43 256,512,768
+  segment 2: 20..=20 @1000 error An offset was out of bounds
+  segment 3: 25..=30 @44 2,3,4,5,6,7
+  segment 4: 65520..=65535 @50 error An offset was out of bounds
+  segment 5: error An offset was out of bounds
+    0..=9: error An offset was out of bounds
+    10: 256
+    11: 512
+    12: 768
+    13..=24: error An offset was out of bounds
+    25: 2
+    26: 3
+    27: 4
+    28: 5
+    29: 6
+    30: 7
+    31..=65519: error An offset was out of bounds
+    65520: 5
+    65521: 6
+    65522: 7
+    65523: 8
+    65524: 9
+    65525..=65535: error An offset was out of bounds
+case l6-example lookup-u16 28
+lookup u16 format=6 min_byte_range=0..28 min_table_bytes=28 offset_data=28
+  unit_size=4 n_units=4 search_range=16 entry_selector=2 range_shift=0 entries_data=16 entries=4
+    0..=49: error An offset was out of bounds
+    50: 600
+    51: 601
+    52..=200: error An offset was out of bounds
+    201: 602
+    202: 900
+    203..=65535: error An offset was out of bounds
+case l6-example lookup-gid 28
+lookup gid format=6 min_byte_range=0..28 min_table_bytes=28 offset_data=28
+  unit_size=4 n_units=4 search_range=16 entry_selector=2 range_shift=0 entries_data=16 entries=4
+    0..=49: error An offset was out of bounds
+    50: 600
+    51: 601
+    52..=200: error An offset was out of bounds
+    201: 602
+    202: 900
+    203..=65535: error An offset was out of bounds
+case l6-dups lookup-u16 40
+lookup u16 format=6 min_byte_range=0..40 min_table_bytes=40 offset_data=40
+  unit_size=4 n_units=7 search_range=0 entry_selector=0 range_shift=0 entries_data=28 entries=7
+    0..=4: error An offset was out of bounds
+    5: 3
+    6..=8: error An offset was out of bounds
+    9: 6
+    10..=19: error An offset was out of bounds
+    20: 7
+    21..=65535: error An offset was out of bounds
+case l6-u32 lookup-u32 24
+lookup u32 format=6 min_byte_range=0..24 min_table_bytes=24 offset_data=24
+  unit_size=6 n_units=2 search_range=0 entry_selector=0 range_shift=0 entries_data=12 entries=2
+    0..=6: error An offset was out of bounds
+    7: 70000
+    8..=65534: error An offset was out of bounds
+    65535: 4294967295
+case l6-truncated lookup-u16 16
+lookup u16 format=6 min_byte_range=0..24 min_table_bytes=0 offset_data=16
+  unit_size=4 n_units=3 search_range=0 entry_selector=0 range_shift=0 entries_data=0 entries=error An offset was out of bounds
+    0..=65535: error An offset was out of bounds
+case l8-example lookup-u16 20
+lookup u16 format=8 min_byte_range=0..20 min_table_bytes=20 offset_data=20
+  first_glyph=201 glyph_count=7 value_array=7
+    0..=200: error An offset was out of bounds
+    201: 3
+    202: 8
+    203: 2
+    204: 9
+    205: 1
+    206: 200
+    207: 60
+    208..=65535: error An offset was out of bounds
+case l8-example lookup-u32 20
+lookup u32 format=8 min_byte_range=0..20 min_table_bytes=20 offset_data=20
+  first_glyph=201 glyph_count=7 value_array=7
+    0..=200: error An offset was out of bounds
+    201: 3
+    202: 8
+    203: 2
+    204: 9
+    205: 1
+    206: 200
+    207: 60
+    208..=65535: error An offset was out of bounds
+case l8-example lookup-gid 20
+lookup gid format=8 min_byte_range=0..20 min_table_bytes=20 offset_data=20
+  first_glyph=201 glyph_count=7 value_array=7
+    0..=200: error An offset was out of bounds
+    201: 3
+    202: 8
+    203: 2
+    204: 9
+    205: 1
+    206: 200
+    207: 60
+    208..=65535: error An offset was out of bounds
+case l8-last-glyph lookup-u16 8
+lookup u16 format=8 min_byte_range=0..8 min_table_bytes=8 offset_data=8
+  first_glyph=65535 glyph_count=1 value_array=1
+    0..=65534: error An offset was out of bounds
+    65535: 77
+case l8-truncated lookup-u16 12
+lookup u16 format=8 min_byte_range=0..26 min_table_bytes=0 offset_data=12
+  first_glyph=3 glyph_count=10 value_array=0
+    0..=65535: error An offset was out of bounds
+case l10-example lookup-u32 36
+lookup u32 format=10 min_byte_range=0..36 min_table_bytes=36 offset_data=36
+  unit_size=4 first_glyph=201 glyph_count=7 values_data=28
+    0..=200: error An offset was out of bounds
+    201: 3
+    202: 8
+    203: 2902384
+    204: 9
+    205: 1
+    206: 4294967295
+    207: 60
+    208..=65535: error An offset was out of bounds
+case l10-example lookup-u16 36
+lookup u16 format=10 min_byte_range=0..36 min_table_bytes=36 offset_data=36
+  unit_size=4 first_glyph=201 glyph_count=7 values_data=28
+    0..=200: error An offset was out of bounds
+    201: 3
+    202: 8
+    203: 18800
+    204: 9
+    205: 1
+    206: 65535
+    207: 60
+    208..=65535: error An offset was out of bounds
+case l10-example lookup-gid 36
+lookup gid format=10 min_byte_range=0..36 min_table_bytes=36 offset_data=36
+  unit_size=4 first_glyph=201 glyph_count=7 values_data=28
+    0..=200: error An offset was out of bounds
+    201: 3
+    202: 8
+    203: 18800
+    204: 9
+    205: 1
+    206: 65535
+    207: 60
+    208..=65535: error An offset was out of bounds
+case l10-unit1 lookup-u16 12
+lookup u16 format=10 min_byte_range=0..12 min_table_bytes=12 offset_data=12
+  unit_size=1 first_glyph=3 glyph_count=4 values_data=4
+    0..=2: error An offset was out of bounds
+    3: 9
+    4: 8
+    5: 7
+    6: 255
+    7..=65535: error An offset was out of bounds
+case l10-unit2 lookup-u32 14
+lookup u32 format=10 min_byte_range=0..14 min_table_bytes=14 offset_data=14
+  unit_size=2 first_glyph=0 glyph_count=3 values_data=6
+    0: 1
+    1: 65535
+    2: 3
+    3..=65535: error An offset was out of bounds
+case l10-unit8 lookup-u16 16
+lookup u16 format=10 min_byte_range=0..16 min_table_bytes=16 offset_data=16
+  unit_size=8 first_glyph=0 glyph_count=1 values_data=8
+    0..=65535: error Malformed data: 'invalid unit_size in format 10 AAT lookup table'
+case l10-unit3 lookup-u16 14
+lookup u16 format=10 min_byte_range=0..14 min_table_bytes=14 offset_data=14
+  unit_size=3 first_glyph=0 glyph_count=2 values_data=6
+    0..=65535: error Malformed data: 'invalid unit_size in format 10 AAT lookup table'
+case l10-unit0 lookup-u16 8
+lookup u16 format=10 min_byte_range=0..8 min_table_bytes=8 offset_data=8
+  unit_size=0 first_glyph=5 glyph_count=4 values_data=0
+    0..=4: error An offset was out of bounds
+    5..=65535: error Malformed data: 'invalid unit_size in format 10 AAT lookup table'
+case l10-truncated lookup-u32 16
+lookup u32 format=10 min_byte_range=0..20 min_table_bytes=0 offset_data=16
+  unit_size=4 first_glyph=0 glyph_count=3 values_data=0
+    0..=65535: error An offset was out of bounds
+case l12-unknown lookup-u16 8
+lookup u16 error Invalid format '12'
+case l-short lookup-u16 1
+lookup u16 error An offset was out of bounds
+case l2-short lookup-u16 6
+lookup u16 error An offset was out of bounds
+case stx-example stx-4 116
+parts n_classes=6 class_table_offset=20 state_array_offset=56 entry_table_offset=92
+stx payload=4 n_classes=6 states=5
+  lookup u16 format=6 min_byte_range=0..32 min_table_bytes=32 offset_data=96
+    unit_size=4 n_units=5 search_range=16 entry_selector=2 range_shift=0 entries_data=20 entries=5
+    0..=49: error An offset was out of bounds
+    50..=51: 4
+    52..=79: error An offset was out of bounds
+    80: 5
+    81..=200: error An offset was out of bounds
+    201..=202: 4
+    203..=65535: error An offset was out of bounds
+classes 0:!An offset was out of bounds 1:!An offset was out of bounds 2:!An offset was out of bounds 50:4 65534:!An offset was out of bounds 65535:2 65536:!An offset was out of bounds 74565:!An offset was out of bounds
+  state 0: 0/0/ffffffff 0/0/ffffffff 0/0/ffffffff 0/0/ffffffff 0/0/ffffffff 2/0/ffffffff 0/0/ffffffff
+  state 1: 0/0/ffffffff 0/0/ffffffff 0/0/ffffffff 0/0/ffffffff 0/0/ffffffff 2/0/ffffffff 0/0/ffffffff
+  state 2: 0/0/ffffffff 0/0/ffffffff 0/0/ffffffff 0/0/ffffffff 0/0/ffff0000 2/0/ffffffff 0/0/ffffffff
+  state 3: 0/0/ffffffff 0/0/ffffffff !An offset was out of bounds !An offset was out of bounds 0/0/ffff0000 0/0/ffffffff 0/0/ffffffff
+  state 4: !An offset was out of bounds !An offset was out of bounds 0/0/ffffffff 0/0/ffffffff !An offset was out of bounds 0/0/ffffffff !An offset was out of bounds
+  state 5: !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds
+from_parts same=true
+case stx-example stx-2 116
+parts n_classes=6 class_table_offset=20 state_array_offset=56 entry_table_offset=92
+stx payload=2 n_classes=6 states=5
+  lookup u16 format=6 min_byte_range=0..32 min_table_bytes=32 offset_data=96
+    unit_size=4 n_units=5 search_range=16 entry_selector=2 range_shift=0 entries_data=20 entries=5
+    0..=49: error An offset was out of bounds
+    50..=51: 4
+    52..=79: error An offset was out of bounds
+    80: 5
+    81..=200: error An offset was out of bounds
+    201..=202: 4
+    203..=65535: error An offset was out of bounds
+classes 0:!An offset was out of bounds 1:!An offset was out of bounds 2:!An offset was out of bounds 50:4 65534:!An offset was out of bounds 65535:2 65536:!An offset was out of bounds 74565:!An offset was out of bounds
+  state 0: 0/0/ffff 0/0/ffff 0/0/ffff 0/0/ffff 0/0/ffff 65535/2/0000 0/0/ffff
+  state 1: 0/0/ffff 0/0/ffff 0/0/ffff 0/0/ffff 0/0/ffff 65535/2/0000 0/0/ffff
+  state 2: 0/0/ffff 0/0/ffff 0/0/ffff 0/0/ffff 65535/ffff/0000 65535/2/0000 0/0/ffff
+  state 3: 0/0/ffff 0/0/ffff !An offset was out of bounds !An offset was out of bounds 65535/ffff/0000 0/0/ffff 0/0/ffff
+  state 4: !An offset was out of bounds !An offset was out of bounds 0/0/ffff 0/0/ffff !An offset was out of bounds 0/0/ffff !An offset was out of bounds
+  state 5: !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds
+from_parts same=true
+case stx-example stx-0 116
+parts n_classes=6 class_table_offset=20 state_array_offset=56 entry_table_offset=92
+stx payload=0 n_classes=6 states=5
+  lookup u16 format=6 min_byte_range=0..32 min_table_bytes=32 offset_data=96
+    unit_size=4 n_units=5 search_range=16 entry_selector=2 range_shift=0 entries_data=20 entries=5
+    0..=49: error An offset was out of bounds
+    50..=51: 4
+    52..=79: error An offset was out of bounds
+    80: 5
+    81..=200: error An offset was out of bounds
+    201..=202: 4
+    203..=65535: error An offset was out of bounds
+classes 0:!An offset was out of bounds 1:!An offset was out of bounds 2:!An offset was out of bounds 50:4 65534:!An offset was out of bounds 65535:2 65536:!An offset was out of bounds 74565:!An offset was out of bounds
+  state 0: 0/0/- 0/0/- 0/0/- 0/0/- 0/0/- 65535/ffff/- 0/0/-
+  state 1: 0/0/- 0/0/- 0/0/- 0/0/- 0/0/- 65535/ffff/- 0/0/-
+  state 2: 0/0/- 0/0/- 0/0/- 0/0/- 2/0/- 65535/ffff/- 0/0/-
+  state 3: 0/0/- 0/0/- !An offset was out of bounds !An offset was out of bounds 2/0/- 0/0/- 0/0/-
+  state 4: !An offset was out of bounds !An offset was out of bounds 0/0/- 0/0/- !An offset was out of bounds 0/0/- !An offset was out of bounds
+  state 5: !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds
+from_parts same=true
+case stx-zero-classes stx-2 48
+parts n_classes=0 class_table_offset=16 state_array_offset=30 entry_table_offset=34
+stx payload=2 n_classes=0 states=9
+  lookup u16 format=8 min_byte_range=0..10 min_table_bytes=10 offset_data=32
+    first_glyph=0 glyph_count=2 value_array=2
+    0: 2
+    1: 9
+    2..=65535: error An offset was out of bounds
+classes 0:2 1:9 2:!An offset was out of bounds 50:!An offset was out of bounds 65534:!An offset was out of bounds 65535:2 65536:!An offset was out of bounds 74565:!An offset was out of bounds
+  state 0: 0/3/4000
+  state 1: 0/3/4000
+  state 2: 0/3/4000
+  state 3: 0/3/4000
+  state 4: 0/3/4000
+  state 5: 0/3/4000
+  state 6: 0/3/4000
+  state 7: 0/3/4000
+  state 8: 0/3/4000
+  state 9: 0/3/4000
+from_parts same=true
+case stx-bad-class-offset stx-0 20
+parts n_classes=4 class_table_offset=400 state_array_offset=16 entry_table_offset=16
+stx error An offset was out of bounds
+case stx-bad-state-offset stx-0 24
+parts n_classes=4 class_table_offset=16 state_array_offset=400 entry_table_offset=16
+stx error An offset was out of bounds
+case stx-bad-entry-offset stx-0 24
+parts n_classes=4 class_table_offset=16 state_array_offset=24 entry_table_offset=400
+stx error An offset was out of bounds
+case stx-odd stx-4 53
+parts n_classes=3 class_table_offset=16 state_array_offset=30 entry_table_offset=36
+stx payload=4 n_classes=3 states=3
+  lookup u16 format=8 min_byte_range=0..8 min_table_bytes=8 offset_data=37
+    first_glyph=0 glyph_count=1 value_array=1
+    0: 7
+    1..=65535: error An offset was out of bounds
+classes 0:7 1:!An offset was out of bounds 2:!An offset was out of bounds 50:!An offset was out of bounds 65534:!An offset was out of bounds 65535:2 65536:!An offset was out of bounds 74565:!An offset was out of bounds
+  state 0: 1/8000/0000ffff 0/0/00010002 !An offset was out of bounds 0/0/00010002
+  state 1: 0/0/00010002 !An offset was out of bounds 1/8000/0000ffff !An offset was out of bounds
+  state 2: !An offset was out of bounds 1/8000/0000ffff 1/8000/0000ffff 1/8000/0000ffff
+  state 3: 0/0/00010002 !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds
+from_parts same=true
+case stx-short stx-0 12
+parts error An offset was out of bounds
+stx error An offset was out of bounds
+case state-example state-0 60
+parts n_classes=7 class_table_offset=10 state_array_offset=18 entry_table_offset=40
+state payload=0 n_classes=7 first_glyph=3 classes=01020304 states=6
+    0..=2: error An offset was out of bounds
+    3: 1
+    4: 2
+    5: 3
+    6: 4
+    7..=65534: error An offset was out of bounds
+    65535: 2
+  state 0: 0/0/- 0/8112/- 0/8112/- 0/0/- 2/8112/- 0/8112/- 0/8112/- 0/8112/-
+  state 1: 0/0/- 0/8112/- 0/8112/- 0/0/- 2/8112/- 0/8112/- 0/8112/- 0/8112/-
+  state 2: 0/0/- 2/8114/- 2/8114/- 0/0/- 2/8114/- 0/8116/- !An offset was out of bounds 2/8114/-
+  state 3: 0/8112/- 0/8112/- !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds 0/8112/- !An offset was out of bounds 0/8112/-
+  state 4: !An offset was out of bounds !An offset was out of bounds 0/8112/- !An offset was out of bounds 0/8112/- 0/8112/- 0/8112/- !An offset was out of bounds
+  state 5: !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds 0/8112/- !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds
+  state 6: !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds
+read_value 0:7 1:1792 2:10 58:33046 59:!An offset was out of bounds 60:!An offset was out of bounds
+from_parts same=true
+case state-example state-2 60
+parts n_classes=7 class_table_offset=10 state_array_offset=18 entry_table_offset=40
+state payload=2 n_classes=7 first_glyph=3 classes=01020304 states=6
+    0..=2: error An offset was out of bounds
+    3: 1
+    4: 2
+    5: 3
+    6: 4
+    7..=65534: error An offset was out of bounds
+    65535: 2
+  state 0: 2/8114/0012 0/8112/0020 0/8112/0020 2/8114/0012 4717/12/0000 0/8112/0020 0/8112/0020 0/8112/0020
+  state 1: 2/8114/0012 0/8112/0020 0/8112/0020 2/8114/0012 4717/12/0000 0/8112/0020 0/8112/0020 0/8112/0020
+  state 2: 2/8114/0012 !An offset was out of bounds !An offset was out of bounds 2/8114/0012 !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds
+  state 3: 0/8112/0020 0/8112/0020 !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds 0/8112/0020 !An offset was out of bounds 0/8112/0020
+  state 4: !An offset was out of bounds !An offset was out of bounds 0/8112/0020 !An offset was out of bounds 0/8112/0020 0/8112/0020 0/8112/0020 !An offset was out of bounds
+  state 5: !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds 0/8112/0020 !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds
+  state 6: !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds
+read_value 0:7 1:1792 2:10 58:33046 59:!An offset was out of bounds 60:!An offset was out of bounds
+from_parts same=true
+case state-zero state-0 8
+parts n_classes=0 class_table_offset=8 state_array_offset=8 entry_table_offset=8
+state error Malformed data: 'empty AAT state table'
+case state-negative state-0 38
+parts n_classes=4 class_table_offset=8 state_array_offset=14 entry_table_offset=22
+state payload=0 n_classes=4 first_glyph=0 classes=0103 states=6
+    0: 1
+    1: 3
+    2..=65534: error An offset was out of bounds
+    65535: 2
+  state 0: 0/1/- !An offset was out of bounds 16380/3/- !An offset was out of bounds !An offset was out of bounds
+  state 1: !An offset was out of bounds 16380/3/- !An offset was out of bounds 0/1/- 16380/3/-
+  state 2: 0/1/- !An offset was out of bounds 0/1/- !An offset was out of bounds !An offset was out of bounds
+  state 3: 0/1/- !An offset was out of bounds 0/1/- 16380/3/- !An offset was out of bounds
+  state 4: !An offset was out of bounds !An offset was out of bounds 0/1/- !An offset was out of bounds !An offset was out of bounds
+  state 5: 0/1/- 0/1/- 0/1/- !An offset was out of bounds 0/1/-
+  state 6: !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds
+read_value 0:4 1:1024 2:8 36:4 37:!An offset was out of bounds 38:!An offset was out of bounds
+from_parts same=true
+case state-bad-class state-0 8
+parts n_classes=4 class_table_offset=200 state_array_offset=8 entry_table_offset=8
+state error An offset was out of bounds
+case state-bad-arrays state-0 12
+parts n_classes=4 class_table_offset=8 state_array_offset=300 entry_table_offset=400
+state error An offset was out of bounds
+case state-short state-0 4
+parts error An offset was out of bounds
+state error An offset was out of bounds
+case entry-full entry-2 6
+entry payload=2 5/8000/1234
+case entry-short-payload entry-2 5
+entry payload=2 !An offset was out of bounds
+case entry-no-payload entry-0 4
+entry payload=0 5/8000/-
+case entry-long entry-4 10
+entry payload=4 1/2/00030004
+case entry-short entry-0 2
+entry payload=0 !An offset was out of bounds
+case ankr-example ankr 66
+ankr version=0 flags=0 lookup_table_offset=12 glyph_data_table_offset=22 min_byte_range=0..12
+  lookup u16 format=0 min_byte_range=0..54 min_table_bytes=54 offset_data=54
+    values_data=52 values=26
+    0: 0
+    1: 8
+    2: 24
+    3: 32
+    4: 0
+    5: 1
+    6: 65516
+    7: 20
+    8: 0
+    9: 3
+    10: 42
+    11: 65526
+    12: 65336
+    13: 300
+    14: 32768
+    15: 32767
+    16: 0
+    17: 1
+    18: 0
+    19: 4
+    20: 0
+    21: 2
+    22..=23: 0
+    24: 64
+    25: 65472
+    26..=65535: error An offset was out of bounds
+  anchor_points
+    0: (-20,20)
+    1: (42,-10)(-200,300)(-32768,32767)
+    2: (0,4)
+    3: (0,0)(64,-64)
+    4: (-20,20)
+    5: -
+    6: error An offset was out of bounds
+    7: -
+    8: (-20,20)
+    9: -
+    10..=15: error An offset was out of bounds
+    65535..=65536: error An offset was out of bounds
+case ankr-bad ankr 42
+ankr version=0 flags=0 lookup_table_offset=12 glyph_data_table_offset=26 min_byte_range=0..12
+  lookup u16 format=8 min_byte_range=0..16 min_table_bytes=16 offset_data=30
+    first_glyph=0 glyph_count=5 value_array=5
+    0: 0
+    1: 4
+    2: 1000
+    3: 65520
+    4: 0
+    5..=65535: error An offset was out of bounds
+  anchor_points
+    0: (5,6)
+    1: -
+    2..=3: error An offset was out of bounds
+    4: (5,6)
+    5..=15: error An offset was out of bounds
+    65535..=65536: error An offset was out of bounds
+case ankr-bad-lookup ankr 12
+ankr version=0 flags=0 lookup_table_offset=400 glyph_data_table_offset=12 min_byte_range=0..12
+  lookup_table error An offset was out of bounds
+  anchor_points
+    0..=15: error An offset was out of bounds
+    65535..=65536: error An offset was out of bounds
+case ankr-null-lookup ankr 12
+ankr version=0 flags=0 lookup_table_offset=0 glyph_data_table_offset=12 min_byte_range=0..12
+  lookup_table error An offset was unexpectedly null
+  anchor_points
+    0..=15: error An offset was unexpectedly null
+    65535: error An offset was unexpectedly null
+    65536: error An offset was out of bounds
+case ankr-short ankr 8
+ankr error An offset was out of bounds
+case trak-example trak 64
+trak version=1.0 format=0 horiz_offset=12 vert_offset=0 min_byte_range=0..12 min_table_bytes=12
+  horiz n_tracks=3 n_sizes=2 size_table_offset=44 min_byte_range=0..32 tracks=3 sizes=[000c0000,00180000]
+    track ffff0000 name_index=256 offset=52 values=[-15,-7] values+1=[-15,-7,50]
+    track 00000000 name_index=258 offset=60 values=[0,0] values+1=none
+    track 00010000 name_index=257 offset=56 values=[50,20] values+1=[50,20,0]
+  vert none
+case trak-truncated trak 63
+trak version=1.0 format=0 horiz_offset=12 vert_offset=0 min_byte_range=0..12 min_table_bytes=12
+  horiz n_tracks=3 n_sizes=2 size_table_offset=44 min_byte_range=0..32 tracks=3 sizes=[000c0000,00180000]
+    track ffff0000 name_index=256 offset=52 values=[-15,-7] values+1=[-15,-7,50]
+    track 00000000 name_index=258 offset=60 values=none values+1=none
+    track 00010000 name_index=257 offset=56 values=[50,20] values+1=[50,20,0]
+  vert none
+case trak-bad-offset trak 64
+trak version=1.0 format=0 horiz_offset=12 vert_offset=0 min_byte_range=0..12 min_table_bytes=12
+  horiz n_tracks=3 n_sizes=2 size_table_offset=44 min_byte_range=0..32 tracks=3 sizes=[000c0000,00180000]
+    track ffff0000 name_index=256 offset=65332 values=none values+1=none
+    track 00000000 name_index=258 offset=60 values=[0,0] values+1=none
+    track 00010000 name_index=257 offset=56 values=[50,20] values+1=[50,20,0]
+  vert none
+case trak-vert-only trak 64
+trak version=1.0 format=0 horiz_offset=0 vert_offset=12 min_byte_range=0..12 min_table_bytes=12
+  horiz none
+  vert n_tracks=3 n_sizes=2 size_table_offset=44 min_byte_range=0..32 tracks=3 sizes=[000c0000,00180000]
+    track ffff0000 name_index=256 offset=52 values=[-15,-7] values+1=[-15,-7,50]
+    track 00000000 name_index=258 offset=60 values=[0,0] values+1=none
+    track 00010000 name_index=257 offset=56 values=[50,20] values+1=[50,20,0]
+case trak-bad-vert trak 64
+trak version=1.0 format=0 horiz_offset=12 vert_offset=200 min_byte_range=0..12 min_table_bytes=12
+  horiz n_tracks=3 n_sizes=2 size_table_offset=44 min_byte_range=0..32 tracks=3 sizes=[000c0000,00180000]
+    track ffff0000 name_index=256 offset=52 values=[-15,-7] values+1=[-15,-7,50]
+    track 00000000 name_index=258 offset=60 values=[0,0] values+1=none
+    track 00010000 name_index=257 offset=56 values=[50,20] values+1=[50,20,0]
+  vert error An offset was out of bounds
+case trak-no-sizes trak 28
+trak version=2.1 format=1 horiz_offset=12 vert_offset=12 min_byte_range=0..12 min_table_bytes=12
+  horiz n_tracks=1 n_sizes=0 size_table_offset=400 min_byte_range=0..16 tracks=1 sizes=[none]
+    track 00008000 name_index=300 offset=7 values=[] values+1=[3072]
+  vert n_tracks=1 n_sizes=0 size_table_offset=400 min_byte_range=0..16 tracks=1 sizes=[none]
+    track 00008000 name_index=300 offset=7 values=[] values+1=[3072]
+case trak-short trak 8
+trak error An offset was out of bounds
+case feat-example feat 88
+feat version=1.0 feature_name_count=4 min_byte_range=0..60 names=4
+  name feature=0 n_settings=1 setting_table_offset=60 flags=0 name_index=260 exclusive=false default=0 settings=0..4 [0:261]
+  name feature=1 n_settings=1 setting_table_offset=64 flags=0 name_index=256 exclusive=false default=0 settings=0..4 [2:257]
+  name feature=3 n_settings=3 setting_table_offset=68 flags=8000 name_index=262 exclusive=true default=0 settings=0..12 [0:268,3:264,4:265]
+  name feature=6 n_settings=2 setting_table_offset=80 flags=c001 name_index=258 exclusive=true default=1 settings=0..8 [0:259,1:260]
+  find 260 256 - 262 - - 258 -
+case feat-unsorted feat 80
+feat version=1.0 feature_name_count=5 min_byte_range=0..72 names=5
+  name feature=9 n_settings=1 setting_table_offset=72 flags=4003 name_index=300 exclusive=false default=3 settings=0..4 [7:400]
+  name feature=2 n_settings=2 setting_table_offset=1000 flags=c0ff name_index=301 exclusive=true default=255 settings=error An offset was out of bounds
+  name feature=2 n_settings=0 setting_table_offset=0 flags=7fff name_index=302 exclusive=false default=255 settings=error An offset was unexpectedly null
+  name feature=5 n_settings=40 setting_table_offset=72 flags=80 name_index=303 exclusive=false default=0 settings=0..160 []
+  name feature=1 n_settings=1 setting_table_offset=76 flags=0 name_index=304 exclusive=false default=0 settings=0..4 [8:401]
+  find - - 302 - - - - - - - -
+case feat-truncated feat 20
+feat version=1.0 feature_name_count=3 min_byte_range=0..48 names=0
+  find - -
+case feat-empty feat 12
+feat version=2.0 feature_name_count=0 min_byte_range=0..12 names=0
+  find - -
+case feat-short feat 6
+feat error An offset was out of bounds
+case ltag-example ltag 30
+ltag version=1 flags=0 num_tags=3 min_byte_range=0..24 tag_ranges=3
+  tag 0 2 'en' index_for_tag=0
+  tag 1 2 'sp' index_for_tag=1
+  tag 2 2 'sr' index_for_tag=2
+  index_for_tag ''=none
+  index_for_tag 'zz'=none
+case ltag-edges ltag 57
+ltag version=1 flags=7 num_tags=8 min_byte_range=0..44 tag_ranges=8
+  tag 0 2 'en' index_for_tag=0
+  tag 1 2 'fr' index_for_tag=1
+  tag 2 0 '' index_for_tag=2
+  tag 3 2 'en' index_for_tag=0
+  tag 4 3 'éx' index_for_tag=4
+  index_for_tag ''=2
+  index_for_tag 'zz'=none
+case ltag-huge-count ltag 17
+ltag version=1 flags=0 num_tags=4294967295 min_byte_range=0..17179869192 tag_ranges=0
+  index_for_tag ''=none
+  index_for_tag 'zz'=none
+case ltag-short ltag 8
+ltag error An offset was out of bounds

@@ -1,0 +1,545 @@
+min_size gsub 10 single 6 6 9 9 multiple 6 9 sequence 2 2 alternate 6 9 alternate_set 2 2 ligature_subst 6 9 ligature_set 2 2 ligature 4 5 extension 8 reverse 10 13
+default gsub
+version 0.0 script_list_offset 0 feature_list_offset 0 lookup_list_offset 0
+feature_variations_offset none script_list2_offset none feature_list2_offset none lookup_list2_offset none
+ranges 0..4 4..6 6..8 8..10 10..10 10..10 10..10 10..10 min 0..10 bytes 10 data 262
+script_list error An offset was unexpectedly null original null extended null
+feature_list error An offset was unexpectedly null original null extended null
+feature_variations null
+lookup_list original null extended null
+lookup_list error An offset was unexpectedly null
+default lookup single type 0 flag 0 mark_filtering_set none
+ subtables error Invalid format '0'
+default single single format 1 data 264 min 0..6 bytes 6
+default single single1 format 1 coverage_offset 0 delta 0 ranges 0..2 2..4 4..6 min 0..6 bytes 6
+default single coverage error An offset was unexpectedly null
+default single1 single1 format 1 coverage_offset 0 delta 0 ranges 0..2 2..4 4..6 min 0..6 bytes 6
+default single1 coverage error An offset was unexpectedly null
+default multiple multiple format 1 data 264 min 0..6 bytes 6 coverage error An offset was unexpectedly null
+default multiple multiple1 format 1 coverage_offset 0 sequence_count 0 offsets [] ranges 0..2 2..4 4..6 6..6 min 0..6 bytes 6
+default multiple coverage error An offset was unexpectedly null
+default multiple sequences len 0 empty true get_end error Invalid index 0 for font collection
+default multiple1 multiple1 format 1 coverage_offset 0 sequence_count 0 offsets [] ranges 0..2 2..4 4..6 6..6 min 0..6 bytes 6
+default multiple1 coverage error An offset was unexpectedly null
+default multiple1 sequences len 0 empty true get_end error Invalid index 0 for font collection
+default sequence sequence glyph_count 0 substitutes [] ranges 0..2 2..2 min 0..2 bytes 2
+default sequence2 sequence2 glyph_count 0 substitutes [] ranges 0..2 2..2 min 0..2 bytes 2
+default alternate alternate format 1 data 264 min 0..6 bytes 6
+default alternate alternate1 format 1 coverage_offset 0 alternate_set_count 0 offsets [] ranges 0..2 2..4 4..6 6..6 min 0..6 bytes 6
+default alternate coverage error An offset was unexpectedly null
+default alternate alternate_sets len 0 empty true get_end error Invalid index 0 for font collection
+default alternate1 alternate1 format 1 coverage_offset 0 alternate_set_count 0 offsets [] ranges 0..2 2..4 4..6 6..6 min 0..6 bytes 6
+default alternate1 coverage error An offset was unexpectedly null
+default alternate1 alternate_sets len 0 empty true get_end error Invalid index 0 for font collection
+default alternate_set alternate_set glyph_count 0 alternates [] ranges 0..2 2..2 min 0..2 bytes 2
+default alternate_set2 alternate_set2 glyph_count 0 alternates [] ranges 0..2 2..2 min 0..2 bytes 2
+default ligature_subst ligature format 1 data 264 min 0..6 bytes 6
+default ligature_subst ligature1 format 1 coverage_offset 0 ligature_set_count 0 offsets [] ranges 0..2 2..4 4..6 6..6 min 0..6 bytes 6
+default ligature_subst coverage error An offset was unexpectedly null
+default ligature_subst ligature_sets len 0 empty true get_end error Invalid index 0 for font collection
+default ligature1 ligature1 format 1 coverage_offset 0 ligature_set_count 0 offsets [] ranges 0..2 2..4 4..6 6..6 min 0..6 bytes 6
+default ligature1 coverage error An offset was unexpectedly null
+default ligature1 ligature_sets len 0 empty true get_end error Invalid index 0 for font collection
+default ligature_set ligature_set ligature_count 0 offsets [] ranges 0..2 2..2 min 0..2 bytes 2
+default ligature_set ligatures len 0 empty true get_end error Invalid index 0 for font collection
+default ligature_set2 ligature_set2 ligature_count 0 offsets [] ranges 0..2 2..2 min 0..2 bytes 2
+default ligature_set2 ligatures len 0 empty true get_end error Invalid index 0 for font collection
+default ligature ligature glyph 0 component_count 0 components [] ranges 0..2 2..4 4..4 min 0..4 bytes 4
+default ligature2 ligature2 glyph 0 component_count 0 components [] ranges 0..3 3..5 5..5 min 0..5 bytes 5
+default extension single format 1 type 0 offset 0 ranges 0..2 2..4 4..8 min 0..8 bytes 8 extension error An offset was unexpectedly null
+default extension1 reverse format 1 type 0 offset 0 ranges 0..2 2..4 4..8 min 0..8 bytes 8 extension error An offset was unexpectedly null
+default reverse reverse format 1 data 264 backtrack 0 lookahead 0 min 0..10 bytes 10
+default reverse reverse1 format 1 coverage_offset 0 backtrack 0 [] lookahead 0 [] glyph_count 0 substitutes []
+default reverse ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..10 min 0..10 bytes 10
+default reverse coverage error An offset was unexpectedly null
+default reverse backtrack_coverages len 0 empty true get_end error Invalid index 0 for font collection
+default reverse lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+default reverse1 reverse1 format 1 coverage_offset 0 backtrack 0 [] lookahead 0 [] glyph_count 0 substitutes []
+default reverse1 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..10 min 0..10 bytes 10
+default reverse1 coverage error An offset was unexpectedly null
+default reverse1 backtrack_coverages len 0 empty true get_end error Invalid index 0 for font collection
+default reverse1 lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+case gsub v1-0 00010000000a000c000e0000000000030008001e01f4000100000001000800010006000500010002000a0014000900000000
+version 1.0 script_list_offset 10 feature_list_offset 12 lookup_list_offset 14
+feature_variations_offset none script_list2_offset none feature_list2_offset none lookup_list2_offset none
+ranges 0..4 4..6 6..8 8..10 10..10 10..10 10..10 10..10 min 0..10 bytes 10 data 50
+script_list count 0 original count 0 extended null
+feature_list count 0 original count 0 extended null
+feature_variations null
+lookup_list original count 3 extended null
+lookup_list original count 3 data 36
+lookup 0 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 1 data 20 min 0..6 bytes 6
+ subtable 0 single1 format 1 coverage_offset 6 delta 5 ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 coverage format 1 population 2 min 0..8
+ subtable 0 covered [10 20]
+ subtables get_end error Invalid index 1 for font collection
+lookup 1 error Invalid format '9'
+lookup 2 error An offset was out of bounds
+lookups len 3 empty false get_end error Invalid index 3 for font collection
+case gsub v1-0-null 00010000000000000000
+version 1.0 script_list_offset 0 feature_list_offset 0 lookup_list_offset 0
+feature_variations_offset none script_list2_offset none feature_list2_offset none lookup_list2_offset none
+ranges 0..4 4..6 6..8 8..10 10..10 10..10 10..10 10..10 min 0..10 bytes 10 data 10
+script_list error An offset was unexpectedly null original null extended null
+feature_list error An offset was unexpectedly null original null extended null
+feature_variations null
+lookup_list original null extended null
+lookup_list error An offset was unexpectedly null
+case gsub v1-0-lookup-list-out-of-bounds 00010000000a000a012c0000
+version 1.0 script_list_offset 10 feature_list_offset 10 lookup_list_offset 300
+feature_variations_offset none script_list2_offset none feature_list2_offset none lookup_list2_offset none
+ranges 0..4 4..6 6..8 8..10 10..10 10..10 10..10 10..10 min 0..10 bytes 10 data 12
+script_list count 0 original count 0 extended null
+feature_list count 0 original count 0 extended null
+feature_variations null
+lookup_list original error An offset was out of bounds extended null
+lookup_list error An offset was out of bounds
+case gsub v1-1-null-variations 00010001000e0010001200000000000000000000
+version 1.1 script_list_offset 14 feature_list_offset 16 lookup_list_offset 18
+feature_variations_offset 0 script_list2_offset none feature_list2_offset none lookup_list2_offset none
+ranges 0..4 4..6 6..8 8..10 10..14 14..14 14..14 14..14 min 0..10 bytes 10 data 20
+script_list count 0 original count 0 extended null
+feature_list count 0 original count 0 extended null
+feature_variations null
+lookup_list original count 0 extended null
+lookup_list original count 0 data 2
+lookups len 0 empty true get_end error Invalid index 0 for font collection
+case gsub v1-1-variations 00010001000e00100012000000140000000000000001000000000000
+version 1.1 script_list_offset 14 feature_list_offset 16 lookup_list_offset 18
+feature_variations_offset 20 script_list2_offset none feature_list2_offset none lookup_list2_offset none
+ranges 0..4 4..6 6..8 8..10 10..14 14..14 14..14 14..14 min 0..10 bytes 10 data 28
+script_list count 0 original count 0 extended null
+feature_list count 0 original count 0 extended null
+feature_variations count 0
+lookup_list original count 0 extended null
+lookup_list original count 0 data 10
+lookups len 0 empty true get_end error Invalid index 0 for font collection
+case gsub v1-1-bad-variations 00010001000e00100012000000c8000000000000
+version 1.1 script_list_offset 14 feature_list_offset 16 lookup_list_offset 18
+feature_variations_offset 200 script_list2_offset none feature_list2_offset none lookup_list2_offset none
+ranges 0..4 4..6 6..8 8..10 10..14 14..14 14..14 14..14 min 0..10 bytes 10 data 20
+script_list count 0 original count 0 extended null
+feature_list count 0 original count 0 extended null
+feature_variations error An offset was out of bounds
+lookup_list original count 0 extended null
+lookup_list original count 0 data 2
+lookups len 0 empty true get_end error Invalid index 0 for font collection
+case gsub v1-1-short 00010001000a000a000a0000
+version 1.1 script_list_offset 10 feature_list_offset 10 lookup_list_offset 10
+feature_variations_offset none script_list2_offset none feature_list2_offset none lookup_list2_offset none
+ranges 0..4 4..6 6..8 8..10 10..14 14..14 14..14 14..14 min 0..10 bytes 10 data 12
+script_list count 0 original count 0 extended null
+feature_list count 0 original count 0 extended null
+feature_variations null
+lookup_list original count 0 extended null
+lookup_list original count 0 data 2
+lookups len 0 empty true get_end error Invalid index 0 for font collection
+case gsub v1-2-extended 00010002001a001c001e0000000000000020000000220000002400000000000000020003000100000006000100000001000800010006000500010002000a0014
+version 1.2 script_list_offset 26 feature_list_offset 28 lookup_list_offset 30
+feature_variations_offset 0 script_list2_offset 32 feature_list2_offset 34 lookup_list2_offset 36
+ranges 0..4 4..6 6..8 8..10 10..14 14..18 18..22 22..26 min 0..10 bytes 10 data 64
+script_list count 2 original count 0 extended count 2
+feature_list count 3 original count 0 extended count 3
+feature_variations null
+lookup_list original count 0 extended count 1
+lookup_list extended count 1 data 28
+lookup 0 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 1 data 14 min 0..6 bytes 6
+ subtable 0 single1 format 1 coverage_offset 6 delta 5 ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 coverage format 1 population 2 min 0..8
+ subtable 0 covered [10 20]
+ subtables get_end error Invalid index 1 for font collection
+lookups len 1 empty false get_end error Invalid index 1 for font collection
+case gsub v1-2-zero-extended 00010002001a001c001e000000000000000000000000000000000001000100010004000100000001000800010006000500010002000a0014
+version 1.2 script_list_offset 26 feature_list_offset 28 lookup_list_offset 30
+feature_variations_offset 0 script_list2_offset 0 feature_list2_offset 0 lookup_list2_offset 0
+ranges 0..4 4..6 6..8 8..10 10..14 14..18 18..22 22..26 min 0..10 bytes 10 data 56
+script_list count 1 original count 1 extended null
+feature_list count 1 original count 1 extended null
+feature_variations null
+lookup_list original count 1 extended null
+lookup_list original count 1 data 26
+lookup 0 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 1 data 14 min 0..6 bytes 6
+ subtable 0 single1 format 1 coverage_offset 6 delta 5 ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 coverage format 1 population 2 min 0..8
+ subtable 0 covered [10 20]
+ subtables get_end error Invalid index 1 for font collection
+lookups len 1 empty false get_end error Invalid index 1 for font collection
+case gsub v1-2-truncated 00010002000e000e000e000000000000
+version 1.2 script_list_offset 14 feature_list_offset 14 lookup_list_offset 14
+feature_variations_offset 0 script_list2_offset none feature_list2_offset none lookup_list2_offset none
+ranges 0..4 4..6 6..8 8..10 10..14 14..18 18..22 22..26 min 0..10 bytes 10 data 16
+script_list error An offset was out of bounds original count 0 extended null
+feature_list error An offset was out of bounds original count 0 extended null
+feature_variations null
+lookup_list original count 0 extended null
+lookup_list error An offset was out of bounds
+case gsub v2-0 00020000000a000c000e000000000000
+version 2.0 script_list_offset 10 feature_list_offset 12 lookup_list_offset 14
+feature_variations_offset none script_list2_offset none feature_list2_offset none lookup_list2_offset none
+ranges 0..4 4..6 6..8 8..10 10..10 10..10 10..10 10..10 min 0..10 bytes 10 data 16
+script_list count 0 original count 0 extended null
+feature_list count 0 original count 0 extended null
+feature_variations null
+lookup_list original count 0 extended null
+lookup_list original count 0 data 2
+lookups len 0 empty true get_end error Invalid index 0 for font collection
+case gsub short 0001000000000000
+gsub error An offset was out of bounds
+case gsub empty 
+gsub error An offset was out of bounds
+case lookup single-f1 000100000001000800010006000500010002000a0014
+lookup single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 1 data 14 min 0..6 bytes 6
+ subtable 0 single1 format 1 coverage_offset 6 delta 5 ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 coverage format 1 population 2 min 0..8
+ subtable 0 covered [10 20]
+ subtables get_end error Invalid index 1 for font collection
+case lookup single-f1-negative-delta 000100000001000800010006fffb000100010003
+lookup single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 1 data 12 min 0..6 bytes 6
+ subtable 0 single1 format 1 coverage_offset 6 delta -5 ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 coverage format 1 population 1 min 0..6
+ subtable 0 covered [3]
+ subtables get_end error Invalid index 1 for font collection
+case lookup single-f2 000100100001000a00070002000a00020064006500020001000a000b0000
+lookup single type 1 flag 16 mark_filtering_set 7
+ subtables single len 1 empty false ext false
+ subtable 0 single format 2 data 20 min 0..10 bytes 10
+ subtable 0 single2 format 2 coverage_offset 10 glyph_count 2 ranges 0..2 2..4 4..6 6..10 min 0..10 bytes 10
+ subtable 0 substitutes [100 101]
+ subtable 0 coverage format 2 population 2 min 0..10
+ subtable 0 covered [10 11]
+ subtables get_end error Invalid index 1 for font collection
+case lookup single-f2-truncated 00010000000100080002000000050064
+lookup single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 2 data 8 min 0..16 bytes 0
+ subtable 0 single2 format 2 coverage_offset 0 glyph_count 5 ranges 0..2 2..4 4..6 6..16 min 0..16 bytes 0
+ subtable 0 substitutes []
+ subtable 0 coverage error An offset was unexpectedly null
+ subtables get_end error Invalid index 1 for font collection
+case lookup single-f3 0001000000010008000300000009ffffff000100010046
+lookup single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 3 data 15 min 0..9 bytes 9
+ subtable 0 single3 format 3 coverage_offset 9 delta -1 ranges 0..2 2..6 6..9 min 0..9 bytes 9
+ subtable 0 coverage format 1 population 1 min 0..6
+ subtable 0 covered [70]
+ subtables get_end error Invalid index 1 for font collection
+case lookup single-f4 000100000001000800040000000f0000020111700111710001000200050006
+lookup single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 4 data 23 min 0..15 bytes 15
+ subtable 0 single4 format 4 coverage_offset 15 glyph_count 2 ranges 0..2 2..6 6..9 9..15 min 0..15 bytes 15
+ subtable 0 substitutes [70000 70001]
+ subtable 0 coverage format 1 population 2 min 0..8
+ subtable 0 covered [5 6]
+ subtables get_end error Invalid index 1 for font collection
+case lookup single-f3-short 00010000000100080003000000000000
+lookup single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 error An offset was out of bounds
+ subtables get_end error Invalid index 1 for font collection
+case lookup single-mixed 000100000004000e001a00c80000000100060001000100010003000900000000
+lookup single type 1 flag 0 mark_filtering_set none
+ subtables single len 4 empty false ext false
+ subtable 0 single format 1 data 18 min 0..6 bytes 6
+ subtable 0 single1 format 1 coverage_offset 6 delta 1 ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 coverage format 1 population 1 min 0..6
+ subtable 0 covered [3]
+ subtable 1 error Invalid format '9'
+ subtable 2 error An offset was out of bounds
+ subtable 3 error An offset was unexpectedly null
+ subtables get_end error Invalid index 4 for font collection
+case lookup multiple-f1 00020000000100080001000c000300160000012c00010003000100020003000200070008
+lookup multiple type 2 flag 0 mark_filtering_set none
+ subtables multiple len 1 empty false ext false
+ subtable 0 multiple format 1 data 28 min 0..12 bytes 12 coverage format 1 population 3 min 0..10
+ subtable 0 multiple1 format 1 coverage_offset 12 sequence_count 3 offsets [22 0 300] ranges 0..2 2..4 4..6 6..12 min 0..12 bytes 12
+ subtable 0 coverage format 1 population 3 min 0..10
+ subtable 0 covered [1 2 3]
+ subtable 0 sequence 0 sequence glyph_count 2 substitutes [7 8] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 sequence 1 error An offset was unexpectedly null
+ subtable 0 sequence 2 error An offset was out of bounds
+ subtable 0 sequences len 3 empty false get_end error Invalid index 3 for font collection
+ subtables get_end error Invalid index 1 for font collection
+case lookup multiple-f2 000200000001000800020000000f00000200001700001c000100020004000900010111700000
+lookup multiple type 2 flag 0 mark_filtering_set none
+ subtables multiple len 1 empty false ext false
+ subtable 0 multiple format 2 data 30 min 0..15 bytes 15 coverage format 1 population 2 min 0..8
+ subtable 0 multiple2 format 2 coverage_offset 15 sequence_count 2 offsets [23 28] ranges 0..2 2..6 6..9 9..15 min 0..15 bytes 15
+ subtable 0 coverage format 1 population 2 min 0..8
+ subtable 0 covered [4 9]
+ subtable 0 sequence 0 sequence2 glyph_count 1 substitutes [70000] ranges 0..2 2..5 min 0..5 bytes 5
+ subtable 0 sequence 1 sequence2 glyph_count 0 substitutes [] ranges 0..2 2..2 min 0..2 bytes 2
+ subtable 0 sequences len 2 empty false get_end error Invalid index 2 for font collection
+ subtables get_end error Invalid index 1 for font collection
+case lookup multiple-f3 0002000000010008000300000000
+lookup multiple type 2 flag 0 mark_filtering_set none
+ subtables multiple len 1 empty false ext false
+ subtable 0 error Invalid format '3'
+ subtables get_end error Invalid index 1 for font collection
+case lookup alternate-f1 00030000000100080001000a0002001000160001000100050002001e001f00010028
+lookup alternate type 3 flag 0 mark_filtering_set none
+ subtables alternate len 1 empty false ext false
+ subtable 0 alternate format 1 data 26 min 0..10 bytes 10
+ subtable 0 alternate1 format 1 coverage_offset 10 alternate_set_count 2 offsets [16 22] ranges 0..2 2..4 4..6 6..10 min 0..10 bytes 10
+ subtable 0 coverage format 1 population 1 min 0..6
+ subtable 0 covered [5]
+ subtable 0 alternate_set 0 alternate_set glyph_count 2 alternates [30 31] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 alternate_set 1 alternate_set glyph_count 1 alternates [40] ranges 0..2 2..4 min 0..4 bytes 4
+ subtable 0 alternate_sets len 2 empty false get_end error Invalid index 2 for font collection
+ subtables get_end error Invalid index 1 for font collection
+case lookup alternate-f2 000300000001000800020000000c0000010000120001000100050002011170000003
+lookup alternate type 3 flag 0 mark_filtering_set none
+ subtables alternate len 1 empty false ext false
+ subtable 0 alternate format 2 data 26 min 0..12 bytes 12
+ subtable 0 alternate2 format 2 coverage_offset 12 alternate_set_count 1 offsets [18] ranges 0..2 2..6 6..9 9..12 min 0..12 bytes 12
+ subtable 0 coverage format 1 population 1 min 0..6
+ subtable 0 covered [5]
+ subtable 0 alternate_set 0 alternate_set2 glyph_count 2 alternates [70000 3] ranges 0..2 2..8 min 0..8 bytes 8
+ subtable 0 alternate_sets len 1 empty false get_end error Invalid index 1 for font collection
+ subtables get_end error Invalid index 1 for font collection
+case lookup ligature-f1 0004000000010008000100080001000e00010001000500020006000e006400030006000700650000
+lookup ligature type 4 flag 0 mark_filtering_set none
+ subtables ligature len 1 empty false ext false
+ subtable 0 ligature format 1 data 32 min 0..8 bytes 8
+ subtable 0 ligature1 format 1 coverage_offset 8 ligature_set_count 1 offsets [14] ranges 0..2 2..4 4..6 6..8 min 0..8 bytes 8
+ subtable 0 coverage format 1 population 1 min 0..6
+ subtable 0 covered [5]
+ subtable 0 ligature_set 0 ligature_set ligature_count 2 offsets [6 14] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 ligature_set 0 ligature 0 ligature glyph 100 component_count 3 components [6 7] ranges 0..2 2..4 4..8 min 0..8 bytes 8
+ subtable 0 ligature_set 0 ligature 1 ligature glyph 101 component_count 0 components [] ranges 0..2 2..4 4..4 min 0..4 bytes 4
+ subtable 0 ligature_set 0 ligatures len 2 empty false get_end error Invalid index 2 for font collection
+ subtable 0 ligature_sets len 1 empty false get_end error Invalid index 1 for font collection
+ subtables get_end error Invalid index 1 for font collection
+case lookup ligature-f2 000400000001000800020000000c00000100001200010001000500010000050111700002011171
+lookup ligature type 4 flag 0 mark_filtering_set none
+ subtables ligature len 1 empty false ext false
+ subtable 0 ligature format 2 data 31 min 0..12 bytes 12
+ subtable 0 ligature2 format 2 coverage_offset 12 ligature_set_count 1 offsets [18] ranges 0..2 2..6 6..9 9..12 min 0..12 bytes 12
+ subtable 0 coverage format 1 population 1 min 0..6
+ subtable 0 covered [5]
+ subtable 0 ligature_set 0 ligature_set2 ligature_count 1 offsets [5] ranges 0..2 2..5 min 0..5 bytes 5
+ subtable 0 ligature_set 0 ligature 0 ligature2 glyph 70000 component_count 2 components [70001] ranges 0..3 3..5 5..8 min 0..8 bytes 8
+ subtable 0 ligature_set 0 ligatures len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 0 ligature_sets len 1 empty false get_end error Invalid index 1 for font collection
+ subtables get_end error Invalid index 1 for font collection
+case lookup ligature-f1-truncated 0004000000010008000100000002000a000000030002
+lookup ligature type 4 flag 0 mark_filtering_set none
+ subtables ligature len 1 empty false ext false
+ subtable 0 ligature format 1 data 14 min 0..10 bytes 10
+ subtable 0 ligature1 format 1 coverage_offset 0 ligature_set_count 2 offsets [10 0] ranges 0..2 2..4 4..6 6..10 min 0..10 bytes 10
+ subtable 0 coverage error An offset was unexpectedly null
+ subtable 0 ligature_set 0 ligature_set ligature_count 3 offsets [] ranges 0..2 2..8 min 0..8 bytes 0
+ subtable 0 ligature_set 0 ligatures len 0 empty true get_end error Invalid index 0 for font collection
+ subtable 0 ligature_set 1 error An offset was unexpectedly null
+ subtable 0 ligature_sets len 2 empty false get_end error Invalid index 2 for font collection
+ subtables get_end error Invalid index 1 for font collection
+case lookup contextual 0005000000010008000300000000
+lookup contextual type 5 flag 0 mark_filtering_set none
+ subtables contextual len 1 empty false ext false
+ subtable 0 context format 3 min 0..6 bytes 6
+ subtables get_end error Invalid index 1 for font collection
+case lookup chain-contextual 000600000001000800030000000000000000
+lookup chain_contextual type 6 flag 0 mark_filtering_set none
+ subtables chain_contextual len 1 empty false ext false
+ subtable 0 chain format 3 min 0..10 bytes 10
+ subtables get_end error Invalid index 1 for font collection
+case lookup reverse-f1 0008000000010008000100120001001a000100200002003200330001000200050006000100010004000100010007
+lookup reverse type 8 flag 0 mark_filtering_set none
+ subtables reverse len 1 empty false ext false
+ subtable 0 reverse format 1 data 38 backtrack 1 lookahead 1 min 0..18 bytes 18
+ subtable 0 reverse1 format 1 coverage_offset 18 backtrack 1 [26] lookahead 1 [32] glyph_count 2 substitutes [50 51]
+ subtable 0 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..18 min 0..18 bytes 18
+ subtable 0 coverage format 1 population 2 min 0..8
+ subtable 0 covered [5 6]
+ subtable 0 backtrack_coverage 0 format 1 population 1 min 0..6
+ subtable 0 backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 0 lookahead_coverage 0 format 1 population 1 min 0..6
+ subtable 0 lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtables get_end error Invalid index 1 for font collection
+case lookup reverse-f1-truncated 000800000001000800010000000300010002
+lookup reverse type 8 flag 0 mark_filtering_set none
+ subtables reverse len 1 empty false ext false
+ subtable 0 reverse format 1 data 10 backtrack 3 lookahead 0 min 0..16 bytes 0
+ subtable 0 reverse1 format 1 coverage_offset 0 backtrack 3 [] lookahead 0 [] glyph_count 0 substitutes []
+ subtable 0 ranges 0..2 2..4 4..6 6..12 12..14 14..14 14..16 16..16 min 0..16 bytes 0
+ subtable 0 coverage error An offset was unexpectedly null
+ subtable 0 backtrack_coverages len 0 empty true get_end error Invalid index 0 for font collection
+ subtable 0 lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+ subtables get_end error Invalid index 1 for font collection
+case lookup reverse-f2 000800000001000800020000001300010000190000000001011170000100010005000100010004
+lookup reverse type 8 flag 0 mark_filtering_set none
+ subtables reverse len 1 empty false ext false
+ subtable 0 reverse format 2 data 31 backtrack 1 lookahead 0 min 0..19 bytes 19
+ subtable 0 reverse2 format 2 coverage_offset 19 backtrack 1 [25] lookahead 0 [] glyph_count 1 substitutes [70000]
+ subtable 0 ranges 0..2 2..6 6..8 8..11 11..13 13..13 13..16 16..19 min 0..19 bytes 19
+ subtable 0 coverage format 1 population 1 min 0..6
+ subtable 0 covered [5]
+ subtable 0 backtrack_coverage 0 format 1 population 1 min 0..6
+ subtable 0 backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+ subtable 0 lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+ subtables get_end error Invalid index 1 for font collection
+case lookup extension-single 000700000002000a001200010001000000100001000100000014000100060003000100010009000200080001004d000100010009
+lookup extension type 7 flag 0 mark_filtering_set none
+ subtables single len 2 empty false ext true
+ subtable 0 single format 1 data 26 min 0..6 bytes 6
+ subtable 0 single1 format 1 coverage_offset 6 delta 3 ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 coverage format 1 population 1 min 0..6
+ subtable 0 covered [9]
+ subtable 1 single format 2 data 14 min 0..8 bytes 8
+ subtable 1 single2 format 2 coverage_offset 8 glyph_count 1 ranges 0..2 2..4 4..6 6..8 min 0..8 bytes 8
+ subtable 1 substitutes [77]
+ subtable 1 coverage format 1 population 1 min 0..6
+ subtable 1 covered [9]
+ subtables get_end error Invalid index 2 for font collection
+ ext 0 single format 1 type 1 offset 16 ranges 0..2 2..4 4..8 min 0..8 bytes 8 extension ok
+ ext 1 single format 1 type 1 offset 20 ranges 0..2 2..4 4..8 min 0..8 bytes 8 extension ok
+ exts len 2 empty false get_end error Invalid index 2 for font collection
+case lookup extension-multiple 00070000000100080001000200000008000100000000
+lookup extension type 7 flag 0 mark_filtering_set none
+ subtables multiple len 1 empty false ext true
+ subtable 0 multiple format 1 data 6 min 0..6 bytes 6 coverage error An offset was unexpectedly null
+ subtable 0 multiple1 format 1 coverage_offset 0 sequence_count 0 offsets [] ranges 0..2 2..4 4..6 6..6 min 0..6 bytes 6
+ subtable 0 coverage error An offset was unexpectedly null
+ subtable 0 sequences len 0 empty true get_end error Invalid index 0 for font collection
+ subtables get_end error Invalid index 1 for font collection
+ ext 0 multiple format 1 type 2 offset 8 ranges 0..2 2..4 4..8 min 0..8 bytes 8 extension ok
+ exts len 1 empty false get_end error Invalid index 1 for font collection
+case lookup extension-alternate 00070000000100080001000300000008000100000000
+lookup extension type 7 flag 0 mark_filtering_set none
+ subtables alternate len 1 empty false ext true
+ subtable 0 alternate format 1 data 6 min 0..6 bytes 6
+ subtable 0 alternate1 format 1 coverage_offset 0 alternate_set_count 0 offsets [] ranges 0..2 2..4 4..6 6..6 min 0..6 bytes 6
+ subtable 0 coverage error An offset was unexpectedly null
+ subtable 0 alternate_sets len 0 empty true get_end error Invalid index 0 for font collection
+ subtables get_end error Invalid index 1 for font collection
+ ext 0 alternate format 1 type 3 offset 8 ranges 0..2 2..4 4..8 min 0..8 bytes 8 extension ok
+ exts len 1 empty false get_end error Invalid index 1 for font collection
+case lookup extension-ligature 00070000000100080001000400000008000100000000
+lookup extension type 7 flag 0 mark_filtering_set none
+ subtables ligature len 1 empty false ext true
+ subtable 0 ligature format 1 data 6 min 0..6 bytes 6
+ subtable 0 ligature1 format 1 coverage_offset 0 ligature_set_count 0 offsets [] ranges 0..2 2..4 4..6 6..6 min 0..6 bytes 6
+ subtable 0 coverage error An offset was unexpectedly null
+ subtable 0 ligature_sets len 0 empty true get_end error Invalid index 0 for font collection
+ subtables get_end error Invalid index 1 for font collection
+ ext 0 ligature format 1 type 4 offset 8 ranges 0..2 2..4 4..8 min 0..8 bytes 8 extension ok
+ exts len 1 empty false get_end error Invalid index 1 for font collection
+case lookup extension-contextual 00070000000100080001000500000008000300000000
+lookup extension type 7 flag 0 mark_filtering_set none
+ subtables contextual len 1 empty false ext true
+ subtable 0 context format 3 min 0..6 bytes 6
+ subtables get_end error Invalid index 1 for font collection
+ ext 0 contextual format 1 type 5 offset 8 ranges 0..2 2..4 4..8 min 0..8 bytes 8 extension ok
+ exts len 1 empty false get_end error Invalid index 1 for font collection
+case lookup extension-chain-contextual 0007000000010008000100060000000800030000000000000000
+lookup extension type 7 flag 0 mark_filtering_set none
+ subtables chain_contextual len 1 empty false ext true
+ subtable 0 chain format 3 min 0..10 bytes 10
+ subtables get_end error Invalid index 1 for font collection
+ ext 0 chain_contextual format 1 type 6 offset 8 ranges 0..2 2..4 4..8 min 0..8 bytes 8 extension ok
+ exts len 1 empty false get_end error Invalid index 1 for font collection
+case lookup extension-reverse 0007000000010008000100080000000800010000000000000000
+lookup extension type 7 flag 0 mark_filtering_set none
+ subtables reverse len 1 empty false ext true
+ subtable 0 reverse format 1 data 10 backtrack 0 lookahead 0 min 0..10 bytes 10
+ subtable 0 reverse1 format 1 coverage_offset 0 backtrack 0 [] lookahead 0 [] glyph_count 0 substitutes []
+ subtable 0 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..10 min 0..10 bytes 10
+ subtable 0 coverage error An offset was unexpectedly null
+ subtable 0 backtrack_coverages len 0 empty true get_end error Invalid index 0 for font collection
+ subtable 0 lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+ subtables get_end error Invalid index 1 for font collection
+ ext 0 reverse format 1 type 8 offset 8 ranges 0..2 2..4 4..8 min 0..8 bytes 8 extension ok
+ exts len 1 empty false get_end error Invalid index 1 for font collection
+case lookup extension-first-bad 00070000000200c8000a0001000400000008000100000000
+lookup extension type 7 flag 0 mark_filtering_set none
+ subtables ligature len 2 empty false ext true
+ subtable 0 error An offset was out of bounds
+ subtable 1 ligature format 1 data 6 min 0..6 bytes 6
+ subtable 1 ligature1 format 1 coverage_offset 0 ligature_set_count 0 offsets [] ranges 0..2 2..4 4..6 6..6 min 0..6 bytes 6
+ subtable 1 coverage error An offset was unexpectedly null
+ subtable 1 ligature_sets len 0 empty true get_end error Invalid index 0 for font collection
+ subtables get_end error Invalid index 2 for font collection
+ ext 0 error An offset was out of bounds
+ ext 1 ligature format 1 type 4 offset 8 ranges 0..2 2..4 4..8 min 0..8 bytes 8 extension ok
+ exts len 2 empty false get_end error Invalid index 2 for font collection
+case lookup extension-mixed 000700000003000c0014001c000100020000001800010003000000100001000100000008000100000000
+lookup extension type 7 flag 0 mark_filtering_set none
+ subtables multiple len 3 empty false ext true
+ subtable 0 multiple format 1 data 6 min 0..6 bytes 6 coverage error An offset was unexpectedly null
+ subtable 0 multiple1 format 1 coverage_offset 0 sequence_count 0 offsets [] ranges 0..2 2..4 4..6 6..6 min 0..6 bytes 6
+ subtable 0 coverage error An offset was unexpectedly null
+ subtable 0 sequences len 0 empty true get_end error Invalid index 0 for font collection
+ subtable 1 multiple format 1 data 6 min 0..6 bytes 6 coverage error An offset was unexpectedly null
+ subtable 1 multiple1 format 1 coverage_offset 0 sequence_count 0 offsets [] ranges 0..2 2..4 4..6 6..6 min 0..6 bytes 6
+ subtable 1 coverage error An offset was unexpectedly null
+ subtable 1 sequences len 0 empty true get_end error Invalid index 0 for font collection
+ subtable 2 multiple format 1 data 6 min 0..6 bytes 6 coverage error An offset was unexpectedly null
+ subtable 2 multiple1 format 1 coverage_offset 0 sequence_count 0 offsets [] ranges 0..2 2..4 4..6 6..6 min 0..6 bytes 6
+ subtable 2 coverage error An offset was unexpectedly null
+ subtable 2 sequences len 0 empty true get_end error Invalid index 0 for font collection
+ subtables get_end error Invalid index 3 for font collection
+ ext 0 multiple format 1 type 2 offset 24 ranges 0..2 2..4 4..8 min 0..8 bytes 8 extension ok
+ ext 1 alternate format 1 type 3 offset 16 ranges 0..2 2..4 4..8 min 0..8 bytes 8 extension ok
+ ext 2 single format 1 type 1 offset 8 ranges 0..2 2..4 4..8 min 0..8 bytes 8 extension ok
+ exts len 3 empty false get_end error Invalid index 3 for font collection
+case lookup extension-empty 000700000000
+lookup extension type 7 flag 0 mark_filtering_set none
+ subtables empty_extension
+ exts len 0 empty true get_end error Invalid index 0 for font collection
+case lookup extension-all-bad 0007000000010064
+lookup extension type 7 flag 0 mark_filtering_set none
+ subtables empty_extension
+ ext 0 error An offset was out of bounds
+ exts len 1 empty false get_end error Invalid index 1 for font collection
+case lookup extension-type-7 00070000000100080001000700000008000100000000
+lookup extension type 7 flag 0 mark_filtering_set none
+ subtables error Invalid format '7'
+ ext 0 error Invalid format '7'
+ exts len 1 empty false get_end error Invalid index 1 for font collection
+case lookup extension-type-9 00070000000100080001000900000008000100000000
+lookup extension type 7 flag 0 mark_filtering_set none
+ subtables error Invalid format '9'
+ ext 0 error Invalid format '9'
+ exts len 1 empty false get_end error Invalid index 1 for font collection
+case lookup extension-null-offset 00070000000100080001000100000000
+lookup extension type 7 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext true
+ subtable 0 error An offset was unexpectedly null
+ subtables get_end error Invalid index 1 for font collection
+ ext 0 single format 1 type 1 offset 0 ranges 0..2 2..4 4..8 min 0..8 bytes 8 extension error An offset was unexpectedly null
+ exts len 1 empty false get_end error Invalid index 1 for font collection
+case lookup type-0 000000000001000800010006000500010002000a0014
+lookup error Invalid format '0'
+case lookup type-9 000900000001000800010006000500010002000a0014
+lookup error Invalid format '9'
+case lookup mark-filtering-missing 000100100000
+lookup single type 1 flag 16 mark_filtering_set none
+ subtables single len 0 empty true ext false
+ subtables get_end error Invalid index 0 for font collection
+case lookup short 00010000
+lookup error An offset was out of bounds
+case lookup empty 
+lookup error An offset was out of bounds
+case extension single 000100010000000800010006000500010002000a0014
+extension single format 1 type 1 offset 8 ranges 0..2 2..4 4..8 min 0..8 bytes 8 extension ok
+case extension reverse-bad-target 0001000800000064
+extension reverse format 1 type 8 offset 100 ranges 0..2 2..4 4..8 min 0..8 bytes 8 extension error An offset was out of bounds
+case extension type-7 0001000700000008
+extension error Invalid format '7'
+case extension short 000100010000
+extension error An offset was out of bounds
+case extension one-byte 00
+extension error An offset was out of bounds
+case extension empty 
+extension error An offset was out of bounds

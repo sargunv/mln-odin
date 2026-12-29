@@ -1,0 +1,39 @@
+font 0 num_glyphs=12
+morx length=168
+provider same=true
+morx version=2 n_chains=1 min_byte_range=0..168 min_table_bytes=168 chains_byte_range=8..168
+ chain 0 default_flags=1 chain_length=160 n_feature_entries=1 n_subtables=1 features=1 features_byte_range=16..28 subtables_byte_range=28..160 min_byte_range=0..160 min_table_bytes=160
+  feature 0 type=4 setting=0 enable=1 disable=ffffffff
+  subtable 0 length=132 coverage=20000001 sub_feature_flags=1 logical=false all_directions=true backwards=false vertical=false data=120 min_byte_range=0..132
+   kind same=true
+   contextual
+   stx n_classes=5 states=2
+    0..=1: !An offset was out of bounds
+    2..=6: 4
+    7..=13: !An offset was out of bounds
+    65535: 2
+   state 0: 0/0/65535,65535 0/0/65535,65535 0/0/65535,65535 0/0/65535,65535 1/8000/65535,0 0/0/65535,65535
+   state 1: 0/0/65535,65535 0/0/65535,65535 0/0/65535,65535 0/0/1,65535 1/8000/65535,0 0/0/65535,65535
+   state 2: 0/0/65535,65535 0/0/65535,65535 !An offset was out of bounds !An offset was out of bounds 1/8000/65535,0 0/0/65535,65535
+   lookup 0
+   lookup format=8
+    0..=1: error An offset was out of bounds
+    2: 7
+    3: 8
+    4: 9
+    5: 10
+    6: 11
+    7..=13: error An offset was out of bounds
+    65535: error An offset was out of bounds
+   lookup 1
+   lookup format=6
+    0..=2: error An offset was out of bounds
+    3: 20
+    4..=13: error An offset was out of bounds
+    65535: error An offset was out of bounds
+   lookup 2 none
+   parts format=1 n_classes=5 class_table_offset=20 state_array_offset=36 entry_table_offset=56 extra=80,0,0
+   from_parts same=true
+  get 0:132 1:none
+ get 0:160 1:none
+mort missing

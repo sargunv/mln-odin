@@ -1,0 +1,69 @@
+file len 332 fnv 281fd59dc1d109cf
+font 0
+head err the head table is missing
+name err the name table is missing
+hhea err the hhea table is missing
+vhea err the vhea table is missing
+hhea_extended err the HHEA table is missing
+selected_hhea err the hhea table is missing
+vhea_extended err the VHEA table is missing
+selected_vhea err the vhea table is missing
+hmtx err the hhea table is missing
+hmtx_extended err the HHEA table is missing
+h_glyph_metric_records err the HHEA table is missing
+hdmx err the maxp table is missing
+vmtx err the vhea table is missing
+vmtx_extended err the VHEA table is missing
+v_glyph_metric_records err the VHEA table is missing
+vorg err the VORG table is missing
+fvar err the fvar table is missing
+avar err the avar table is missing
+hvar err the HVAR table is missing
+vvar err the VVAR table is missing
+mvar err the MVAR table is missing
+maxp err the maxp table is missing
+maxp_extended err the MAXP table is missing
+selected_maxp err the maxp table is missing
+os2 err the OS/2 table is missing
+post err the post table is missing
+gasp err the gasp table is missing
+loca None err the head table is missing
+loca false ok Short len 3
+loca true ok Long len 1
+glyf ok len 0 fnv cbf29ce484222325
+glyf_extended err the GLYF table is missing
+loca_extended None err the head table is missing
+loca_extended false ok Short len 7
+loca_extended true ok Long len 3
+selected_glyf_loca None err the head table is missing
+selected_glyf_loca false ok glyf len 0 fnv cbf29ce484222325 loca Short len 3 glyph1 -
+selected_glyf_loca true ok glyf len 0 fnv cbf29ce484222325 loca Long len 1 glyph1 -
+gvar err the gvar table is missing
+gvar_extended ok len 33 fnv 562877b5297db0d2
+selected_gvar ok Extended glyph_count 5 len 33 fnv 562877b5297db0d2
+cvt ok count 2 first [1 -2]
+fpgm err the fpgm table is missing
+prep err the prep table is missing
+cvar err the cvar table is missing
+cff err the CFF  table is missing
+cff2 err the CFF2 table is missing
+cmap err the cmap table is missing
+dmap err the DMAP table is missing
+gdef err the GDEF table is missing
+gpos err the GPOS table is missing
+gsub err the GSUB table is missing
+feat err the feat table is missing
+ltag err the ltag table is missing
+ankr err the ankr table is missing
+trak err the trak table is missing
+morx err the morx table is missing
+mort err the mort table is missing
+kerx err the kerx table is missing
+kern err the kern table is missing
+colr err the COLR table is missing
+cblc err the CBLC table is missing
+cbdt err the CBDT table is missing
+eblc err the EBLC table is missing
+ebdt err the EBDT table is missing
+sbix err the maxp table is missing
+varc err the VARC table is missing

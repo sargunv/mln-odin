@@ -1,0 +1,47 @@
+# A trailing `_` for files not gated to the OS, `_darwin` with stubs, Apple-only tests with
+# `#+build darwin`, and tests of portable code beside its Apple part.
+-- engine/gpu_windows_.odin --
+package mln_engine
+-- engine/pacer_darwin.odin --
+package mln_engine
+-- engine/pacer_stub.odin --
+#+build !darwin
+package mln_engine
+-- engine/pacer_darwin_test.odin --
+#+build darwin
+#+test
+#+private file
+package mln_engine
+-- gfx/device_darwin.odin --
+package mln_gfx
+-- gfx/gfx_stub.odin --
+#+build !darwin
+package mln_gfx
+-- sys/darwin/objc_darwin.odin --
+package mln_sys_darwin
+-- engine/surface_darwin.odin --
+package mln_engine
+-- engine/surface_stub.odin --
+#+build !darwin
+package mln_engine
+-- engine/surface_test.odin --
+#+build darwin
+#+test
+#+private file
+package mln_engine
+-- engine/net.odin --
+package mln_engine
+-- engine/net_darwin.odin --
+package mln_engine
+-- engine/net_stub.odin --
+#+build !darwin
+package mln_engine
+-- engine/net_test.odin --
+#+test
+#+private file
+package mln_engine
+-- gfx/device_test.odin --
+#+build darwin
+#+test
+#+private file
+package mln_gfx

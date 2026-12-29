@@ -1,0 +1,35 @@
+{
+"package": "mln-rs-mtl",
+"binaries": [
+ {"binary_id":"mln-rs-mtl","binary_name":"mln_mtl","cargo_kind":"lib"},
+ {"binary_id":"mln-rs-mtl::log_test","binary_name":"log_test","cargo_kind":"test"}
+],
+"tests": [
+ {"binary_id":"mln-rs-mtl","path":"device::tests::a_power_preference_picks_a_gpu_of_its_kind_or_else_the_default_one","result":"pass"},
+ {"binary_id":"mln-rs-mtl","path":"gpu::tests::a_backend_rejects_another_backends_ids","result":"pass"},
+ {"binary_id":"mln-rs-mtl","path":"gpu::tests::a_destroyed_buffer_stays_for_the_flushes_before","result":"pass"},
+ {"binary_id":"mln-rs-mtl","path":"gpu::tests::a_faulted_command_buffer_fails_flush_and_readback","result":"pass"},
+ {"binary_id":"mln-rs-mtl","path":"gpu::tests::a_flush_finishes_once_its_completed_handlers_run","result":"pass"},
+ {"binary_id":"mln-rs-mtl","path":"gpu::tests::custom_layers_get_the_backends_encoder_and_pass","result":"pass"},
+ {"binary_id":"mln-rs-mtl","path":"gpu::tests::dynamic_images_copy_a_subregion_in_row_order_and_release_after_gpu_use","result":"pass"},
+ {"binary_id":"mln-rs-mtl","path":"gpu::tests::encode_native_and_signal_share_the_frames_command_buffer","result":"pass"},
+ {"binary_id":"mln-rs-mtl","path":"gpu::tests::flushes_wait_for_and_signal_events","result":"pass"},
+ {"binary_id":"mln-rs-mtl","path":"gpu::tests::imported_textures_draw_like_the_backends_own","result":"pass"},
+ {"binary_id":"mln-rs-mtl","path":"gpu::tests::io_surface_image_copies_a_subregion_and_releases_after_gpu_use","result":"pass"},
+ {"binary_id":"mln-rs-mtl","path":"gpu::tests::shader_table_respects_variants_and_texel_reads","result":"pass"},
+ {"binary_id":"mln-rs-mtl","path":"gpu::tests::shader_tables_fit_before_vertex_buffers_for_every_program","result":"pass"},
+ {"binary_id":"mln-rs-mtl","path":"gpu::tests::small_buffers_share_pages_and_zero_reused_slots","result":"pass"},
+ {"binary_id":"mln-rs-mtl","path":"gpu::tests::stage_bound_tracks_offset_only_and_global_index_transitions","result":"pass"},
+ {"binary_id":"mln-rs-mtl","path":"gpu::tests::the_backend_passes_the_conformance_checks","result":"pass"},
+ {"binary_id":"mln-rs-mtl","path":"gpu::video::tests::imported_planes_keep_their_frame_until_the_gpu_is_done","result":"pass"},
+ {"binary_id":"mln-rs-mtl","path":"gpu::video::tests::other_pixel_formats_are_unsupported","result":"pass"},
+ {"binary_id":"mln-rs-mtl","path":"shaders::declarations::tests::a_pulled_program_reads_its_vertices_as_words","result":"pass"},
+ {"binary_id":"mln-rs-mtl","path":"shaders::declarations::tests::a_stage_takes_what_it_reads","result":"pass"},
+ {"binary_id":"mln-rs-mtl","path":"shaders::declarations::tests::a_union_stride_pads_the_block_to_it","result":"pass"},
+ {"binary_id":"mln-rs-mtl","path":"shaders::declarations::tests::a_variant_reads_a_property_per_vertex_where_it_has_no_uniform","result":"pass"},
+ {"binary_id":"mln-rs-mtl","path":"shaders::msl_compile_test::every_shader_source_compiles","result":"pass"},
+ {"binary_id":"mln-rs-mtl","path":"shaders::msl_compile_test::pipelines_build_with_the_programs_attributes","result":"pass"},
+ {"binary_id":"mln-rs-mtl","path":"shaders::msl_compile_test::the_programs_fit_the_argument_tables","result":"pass"},
+ {"binary_id":"mln-rs-mtl::log_test","path":"a_device_logs_its_gpu","result":"pass"}
+]
+}

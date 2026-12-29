@@ -1,0 +1,32 @@
+# A header put back, a type without one, and a file-private type of the same name as one that has it.
+-- engine/a.odin --
+package mln_engine
+
+import "mln:support"
+
+Node :: struct {
+	using arc: support.Arc,
+	name:      string,
+}
+
+node_destroy :: proc(self: ^Node) {
+	arc := self.arc
+	self^ = {}
+	self.arc = arc
+}
+
+node_reset :: proc(self: ^Node) {
+	self^ = {}
+}
+-- engine/b.odin --
+package mln_engine
+
+@(private = "file")
+Node :: struct {
+	name: string,
+}
+
+@(private = "file")
+node_free_destroy :: proc(self: ^Node) {
+	self^ = {}
+}

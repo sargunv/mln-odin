@@ -1,0 +1,29 @@
+font 0
+head version 26826.9104
+head font_revision 140420896
+head checksum_adjustment 0xa8f22bb0 magic_number 0x4886af40
+head flags 0x681a LSB_AT_X_0 | FORCE_INTEGER_PPEM | INSTRUCTIONS_MAY_ALTER_ADVANCE_WIDTH | LOSSLESS_TRANSFORMED_FONT_DATA | OPTIMIZED_FOR_CLEARTYPE | LAST_RESORT_FONT
+head units_per_em 13264
+head created -8597733014983525392 modified -3974779062879370480
+head bbox 2302 -14432 -22382 19248
+head mac_style 0x0026 ITALIC | UNDERLINE | CONDENSED
+head lowest_rec_ppem 53184 font_direction_hint -5958 index_to_loc_format 21328 glyph_data_format -30642
+head ranges 0..4 16..18 20..28 44..46 52..54 0..54
+head min_table_bytes 54 bytes
+head trunc 0 error An offset was out of bounds
+head trunc 53 error An offset was out of bounds
+head trunc 54 ok
+maxp missing
+hhea missing
+hmtx present false
+vhea missing
+vmtx present false
+font 1 error An offset was out of bounds
+font 2 error Invalid sfnt version 0x01020304
+font 3
+head missing
+maxp missing
+hhea missing
+hmtx present false
+vhea missing
+vmtx present false

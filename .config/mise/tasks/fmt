@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+#MISE description="Format the hand-written files with odinfmt (odinfmt.json)"
+#USAGE flag "--check" help="Write nothing; fail when a file is not formatted"
+#USAGE arg "[packages]..." var=#true help="Packages, such as `engine`; every package by default"
+set -euo pipefail
+eval "set -- ${usage_packages:-}"
+if [[ ${usage_check:-false} == true ]]; then
+    set -- --check "$@"
+fi
+exec sh build.sh fmt "$@"

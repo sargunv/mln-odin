@@ -1,0 +1,26 @@
+# Value first, then the hasher; procs named `_hash` that take no hasher (a digest) and the
+# hasher's own procs are something else.
+-- engine/a.odin --
+package mln_engine
+
+import "mln:support"
+
+Tile :: struct {}
+
+tile_hash :: proc(t: ^Tile, h: ^support.Hasher) {}
+
+map_hash :: proc(m: ^Tile, h: ^support.Hasher, hash_k: proc(k: ^int, h: ^support.Hasher)) {}
+
+color_hash :: proc(t: ^Tile) -> u64 {
+	return 0
+}
+
+write_tile :: proc(h: ^support.Hasher, t: ^Tile) {}
+-- support/hash.odin --
+package mln_support
+
+Hasher :: struct {}
+
+hasher_write_u64 :: proc(h: ^Hasher, x: u64) {}
+
+string_hash :: proc(s: string, h: ^Hasher) {}

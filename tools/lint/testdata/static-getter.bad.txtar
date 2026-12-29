@@ -1,0 +1,46 @@
+# A proc that only returns a variable, its address, its slice, or a literal.
+want engine/a.odin:6 static-getter
+want engine/a.odin:10 static-getter
+want engine/a.odin:14 static-getter
+want engine/a.odin:18 static-getter
+want engine/a.odin:22 static-getter
+want engine/a.odin:26 static-getter
+-- engine/a.odin --
+package mln_engine
+
+@(private = "file", rodata)
+table_static := [2]int{1, 2}
+
+TABLE :: proc "contextless" () -> ^[2]int {
+	return &table_static
+}
+
+TABLE_LIST :: proc() -> []int {
+	return table_static[:]
+}
+
+table_value :: proc() -> [2]int {
+	return (table_static)
+}
+
+LIMIT :: proc() -> f32 {
+	return -0.5
+}
+
+mode_default :: proc() -> Mode {
+	return .Fast
+}
+
+spring_default :: proc() -> Spring {
+	return {stiffness = f32(100), mode = .Fast}
+}
+
+Mode :: enum {
+	Slow,
+	Fast,
+}
+
+Spring :: struct {
+	stiffness: f32,
+	mode:      Mode,
+}

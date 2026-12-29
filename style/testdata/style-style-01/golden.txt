@@ -1,0 +1,2187 @@
+# 1
+  log WARN mln_style::parse_style center coordinate must be a longitude, latitude pair
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 2
+  log WARN mln_style::parse_style Layer property is invalid error=value must be a number
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers circle_blur_example@source/visible
+  debug Style { name: "", layers: [Layer { id: "circle_blur_example", type: "circle", .. }], sources: ["source"], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 3
+  log WARN mln_style::parse_style Layer property is invalid error=value must be a string
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers circle_color_example@source/visible
+  debug Style { name: "", layers: [Layer { id: "circle_color_example", type: "circle", .. }], sources: ["source"], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 4
+  log WARN mln_style::parse_style Layer property is invalid error=value must be a number
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers circle_opacity_example@source/visible
+  debug Style { name: "", layers: [Layer { id: "circle_opacity_example", type: "circle", .. }], sources: ["source"], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 5
+  log WARN mln_style::parse_style Layer property is invalid error=value must be a number
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers circle_radius_example@source/visible
+  debug Style { name: "", layers: [Layer { id: "circle_radius_example", type: "circle", .. }], sources: ["source"], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 6
+  log WARN mln_style::parse_style Layer property is invalid error=value must be a valid color
+  log WARN mln_style::parse_style Layer property is invalid error=value must be a valid color
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers background@/visible landcover_snow@source/visible landcover_crop@source/visible
+  debug Style { name: "", layers: [Layer { id: "background", type: "background", .. }, Layer { id: "landcover_snow", type: "fill", .. }, Layer { id: "landcover_crop", type: "fill", .. }], sources: ["source"], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 7
+  log WARN mln_style::parse_style Layer property is invalid error=Expected color but found number instead.
+  log WARN mln_style::parse_style Layer property is invalid error=[2]: Expected number but found string instead.
+  log WARN mln_style::parse_style Layer property is invalid error="zoom" expression may only be used as input to a top-level "step" or "interpolate" expression.
+  log WARN mln_style::parse_style Layer property is invalid error=Expected string but found boolean instead.
+  log WARN mln_style::parse_style Style layer is invalid error=value must be a string
+  log WARN mln_style::parse_style Layer property is invalid error=[0]: Expression name must be a string, but found number instead. If you wanted a literal array, use ["literal", [...]].
+  log WARN mln_style::parse_style Layer property is invalid error=data expressions not supported
+  log WARN mln_style::parse_style Layer property is invalid error=Type array<number> is not interpolatable.
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers valid expression@source/visible invalid expression type - color@source/visible invalid expression - fails type checking@source/visible invalid expression - nested zoom expression@source/visible invalid expression - not allowed in visibility@source/visible invalid value - must be a string (enum)@source/visible invalid expression - not a DDS property@source/visible invalid expression - line-dasharray must use step interpolation@source/visible
+  debug Style { name: "", layers: [Layer { id: "valid expression", type: "fill", .. }, Layer { id: "invalid expression type - color", type: "fill", .. }, Layer { id: "invalid expression - fails type checking", type: "fill", .. }, Layer { id: "invalid expression - nested zoom expression", type: "fill", .. }, Layer { id: "invalid expression - not allowed in visibility", type: "fill", .. }, Layer { id: "invalid value - must be a string (enum)", type: "fill", .. }, Layer { id: "invalid expression - not a DDS property", type: "fill-extrusion", .. }, Layer { id: "invalid expression - line-dasharray must use step interpolation", type: "line", .. }], sources: ["source"], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 8
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers a@source/visible a,b@source/visible a,b;a,b,c@source/visible
+  debug Style { name: "", layers: [Layer { id: "a", type: "symbol", .. }, Layer { id: "a,b", type: "symbol", .. }, Layer { id: "a,b;a,b,c", type: "symbol", .. }], sources: ["source"], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 9
+  log WARN mln_style::parse_style Layer property is invalid error=function stop must be an array
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers waterway_river_canal@source/visible
+  debug Style { name: "", layers: [Layer { id: "waterway_river_canal", type: "line", .. }], sources: ["source"], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 10
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers waterway_river_canal@source/visible label@source/visible
+  debug Style { name: "", layers: [Layer { id: "waterway_river_canal", type: "line", .. }, Layer { id: "label", type: "symbol", .. }], sources: ["source"], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 11
+  log WARN mln_style::parse_style Layer property is invalid error=function value must specify stops
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers waterway_river_canal@source/visible
+  debug Style { name: "", layers: [Layer { id: "waterway_river_canal", type: "line", .. }], sources: ["source"], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 12
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: ["source"], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 13
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: ["source"], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 14
+  log WARN mln_style::parse_style Style source is invalid error=GeoJSON data must be a URL or an object
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 15
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: ["source"], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 16
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: ["source"], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 17
+  log WARN mln_style::parse_style Style source is invalid error=Image coordinates must be an array of four longitude latitude pairs
+  name "" glyphs ""
+  camera 405447df3b645a1d 4052c7df3b645a1d 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 18
+  log WARN mln_style::parse_style Style source is invalid error=Image source must have a coordinates values
+  name "" glyphs ""
+  camera 405447df3b645a1d 4052c7df3b645a1d 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 19
+  log WARN mln_style::parse_style Layer property is invalid error=value must be a number
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers contour_line_loud@source/visible
+  debug Style { name: "", layers: [Layer { id: "contour_line_loud", type: "line", .. }], sources: ["source"], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 20
+  log WARN mln_style::parse_style Layer property is invalid error=value must be an array of 2 numbers
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers line_translate_example@source/visible
+  debug Style { name: "", layers: [Layer { id: "line_translate_example", type: "line", .. }], sources: ["source"], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 21
+  log WARN mln_style::parse_style Layer property is invalid error=value must be a number
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers waterway_river_canal@source/visible
+  debug Style { name: "", layers: [Layer { id: "waterway_river_canal", type: "line", .. }], sources: ["source"], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 22
+  err InvalidArgument style must be an object
+# 23
+  log WARN mln_style::parse_style Style layer is invalid error=layer 'background': paint must be an object
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 24
+  log WARN mln_style::parse_style Style projection is invalid error=projection must be an object
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 25
+  log WARN mln_style::parse_style Style sprite is invalid error=url must be defined for sprite object
+  log WARN mln_style::parse_style Style sprite is invalid error=id must be defined for sprite object
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 26
+  log WARN mln_style::parse_style sprite ids must be unique
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  sprite "default" "https://example.com"
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 27
+  log WARN mln_style::parse_style Layer property is invalid error=function must have at least one stop
+  log WARN mln_style::parse_style Layer property is invalid error=function stop must have two elements
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers landcover_grass@source/visible landcover_scrub@source/visible landcover_wood@source/visible
+  debug Style { name: "", layers: [Layer { id: "landcover_grass", type: "fill", .. }, Layer { id: "landcover_scrub", type: "fill", .. }, Layer { id: "landcover_wood", type: "fill", .. }], sources: ["source"], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 28
+  log WARN mln_style::parse_style Layer property is invalid error=function stops must be an array
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers waterway_river_canal@source/visible
+  debug Style { name: "", layers: [Layer { id: "waterway_river_canal", type: "line", .. }], sources: ["source"], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 29
+  log WARN mln_style::parse_style Layer has an invalid value for text-font and will not render text. Output values must be contained as literals within the expression. layer_id=invalid expression - get
+  log WARN mln_style::parse_style Layer has an invalid value for text-font and will not render text. Output values must be contained as literals within the expression. layer_id=invalid expression - case
+  log WARN mln_style::parse_style Layer has an invalid value for text-font and will not render text. Output values must be contained as literals within the expression. layer_id=invalid expression - match
+  log WARN mln_style::parse_style Layer has an invalid value for text-font and will not render text. Output values must be contained as literals within the expression. layer_id=invalid expression - at
+  log WARN mln_style::parse_style Layer has an invalid value for text-font and will not render text. Output values must be contained as literals within the expression. layer_id=invalid expression - coalesce
+  log WARN mln_style::parse_style Layer has an invalid value for text-font and will not render text. Output values must be contained as literals within the expression. layer_id=invalid expression - step
+  log WARN mln_style::parse_style Layer has an invalid value for text-font and will not render text. Output values must be contained as literals within the expression. layer_id=invalid expression - let/var
+  log WARN mln_style::parse_style Layer has an invalid value for text-font and will not render text. Output values must be contained as literals within the expression. layer_id=invalid expression - identity function
+  name "" glyphs "https://example.com/{fontstack}/{range}"
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers minimum@vector/visible valid expression - case@vector/visible valid expression - match@vector/visible valid expression - step@vector/visible invalid expression - get@vector/visible invalid expression - case@vector/visible invalid expression - match@vector/visible invalid expression - at@vector/visible invalid expression - coalesce@vector/visible invalid expression - step@vector/visible invalid expression - let/var@vector/visible invalid expression - identity function@vector/visible
+  debug Style { name: "", layers: [Layer { id: "minimum", type: "symbol", .. }, Layer { id: "valid expression - case", type: "symbol", .. }, Layer { id: "valid expression - match", type: "symbol", .. }, Layer { id: "valid expression - step", type: "symbol", .. }, Layer { id: "invalid expression - get", type: "symbol", .. }, Layer { id: "invalid expression - case", type: "symbol", .. }, Layer { id: "invalid expression - match", type: "symbol", .. }, Layer { id: "invalid expression - at", type: "symbol", .. }, Layer { id: "invalid expression - coalesce", type: "symbol", .. }, Layer { id: "invalid expression - step", type: "symbol", .. }, Layer { id: "invalid expression - let/var", type: "symbol", .. }, Layer { id: "invalid expression - identity function", type: "symbol", .. }], sources: ["vector"], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 30
+  log WARN mln_style::parse_style Layer property is invalid error=value must be a number
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers country_label@source/visible
+  debug Style { name: "", layers: [Layer { id: "country_label", type: "symbol", .. }], sources: ["source"], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 31
+  log WARN mln_style::parse_style current renderer implementation only supports style spec version 8; using an outdated style will cause rendering errors
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 32
+  err InvalidArgument EOF while parsing a value at line 1 column 0
+# 33
+  err InvalidArgument style must be an object
+# 34
+  err InvalidArgument style must be an object
+# 35
+  err InvalidArgument EOF while parsing an object at line 1 column 1
+# 36
+  err InvalidArgument trailing comma at line 1 column 8
+# 37
+  err InvalidArgument style must be an object
+# 38
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 39
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 40
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 41
+  log WARN mln_style::parse_style current renderer implementation only supports style spec version 8; using an outdated style will cause rendering errors
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 42
+  log WARN mln_style::parse_style current renderer implementation only supports style spec version 8; using an outdated style will cause rendering errors
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 43
+  log WARN mln_style::parse_style current renderer implementation only supports style spec version 8; using an outdated style will cause rendering errors
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 44
+  log WARN mln_style::parse_style current renderer implementation only supports style spec version 8; using an outdated style will cause rendering errors
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 45
+  log WARN mln_style::parse_style current renderer implementation only supports style spec version 8; using an outdated style will cause rendering errors
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 46
+  log WARN mln_style::parse_style current renderer implementation only supports style spec version 8; using an outdated style will cause rendering errors
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 47
+  log WARN mln_style::parse_style current renderer implementation only supports style spec version 8; using an outdated style will cause rendering errors
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 48
+  err InvalidArgument number out of range at line 1 column 72
+# 49
+  log WARN mln_style::parse_style center coordinate must be a longitude, latitude pair
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 43f0000000000000 c008000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 50
+  log WARN mln_style::parse_style center coordinate must be a longitude, latitude pair
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 51
+  log WARN mln_style::parse_style center coordinate must be a longitude, latitude pair
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 52
+  log WARN mln_style::parse_style center coordinate must be a longitude, latitude pair
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 53
+  log WARN mln_style::parse_style center coordinate must be a longitude, latitude pair
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 54
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(0) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 55
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(1000000) Some(0)
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 56
+  log WARN mln_style::parse_style Style transition is invalid error=transition must be an object
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 57
+  log WARN mln_style::parse_style Style transition is invalid error=transition must be an object
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 58
+  log WARN mln_style::parse_style Style transition is invalid error=transition must be an object
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 59
+  log WARN mln_style::parse_style Style transition is invalid error=duration must be a number
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 60
+  log WARN mln_style::parse_style Style light is invalid error=light must be an object
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 61
+  log WARN mln_style::parse_style Style light is invalid error=value must be a valid enumeration value
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 62
+  log WARN mln_style::parse_style Style light is invalid error=value must be a string
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 63
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 64
+  log WARN mln_style::parse_style Style light is invalid error=light must be an object
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 65
+  log WARN mln_style::parse_style Style light is invalid error=value must be an array of 3 numbers
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 66
+  log WARN mln_style::parse_style Style sky is invalid error=sky must be an object
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 67
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky true terrain None
+  projection None
+  state 
+  defaults 
+# 68
+  log WARN mln_style::parse_style Style sky is invalid error=value must be a string
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 69
+  log WARN mln_style::parse_style Style sky is invalid error=sky must be an object
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 70
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky true terrain None
+  projection None
+  state 
+  defaults 
+# 71
+  log WARN mln_style::parse_style Style projection is invalid error=projection must be an object
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state p:String("globe")
+  defaults p:String("globe")
+# 72
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state p:String("globe")
+  defaults p:String("globe")
+# 73
+  log WARN mln_style::parse_style Style projection is invalid error=value must be a string or an array of [from, to, transition]
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state p:String("globe")
+  defaults p:String("globe")
+# 74
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection Some("identity")
+  state p:String("globe")
+  defaults p:String("globe")
+# 75
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection Some("EPSG:3413")
+  state p:String("globe")
+  defaults p:String("globe")
+# 76
+  log WARN mln_style::parse_style Style projection is invalid error=projection type must be mercator, vertical-perspective, globe, identity or a registered name with a colon or dot
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state p:String("globe")
+  defaults p:String("globe")
+# 77
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state p:String("globe")
+  defaults p:String("globe")
+# 78
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state p:String("globe")
+  defaults p:String("globe")
+# 79
+  log WARN mln_style::parse_style state must be an object
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 80
+  log WARN mln_style::parse_style state property must be an object property=a
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state b:Uint(2) d:Null
+  defaults b:Uint(2) d:Null
+# 81
+  log WARN mln_style::parse_style state must be an object
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 82
+  log WARN mln_style::parse_style sources must be an object
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 83
+  log WARN mln_style::parse_style Style source is invalid error=source must be an object
+  log WARN mln_style::parse_style Style source is invalid error=source must have a type
+  log WARN mln_style::parse_style Style source is invalid error=invalid source type
+  log WARN mln_style::parse_style Style source is invalid error=source must have a url or tiles
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: ["e", "é"], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 84
+  log WARN mln_style::parse_style sources must be an object
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 85
+  log WARN mln_style::parse_style sprite must be an object or string
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 86
+  log WARN mln_style::parse_style sprite must be an object or string
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 87
+  log WARN mln_style::parse_style sprite child must be an object
+  log WARN mln_style::parse_style Style sprite is invalid error=id must be defined for sprite object
+  log WARN mln_style::parse_style Style sprite is invalid error=url must be defined for sprite object
+  log WARN mln_style::parse_style Style sprite is invalid error=id must be defined for sprite object
+  log WARN mln_style::parse_style sprite ids must be unique
+  log WARN mln_style::parse_style Style sprite is invalid error=sprite id must be a string
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  sprite "a" "u"
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 88
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  sprite "default" ""
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 89
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 90
+  log WARN mln_style::parse_style font-face must be an object or array
+  log WARN mln_style::parse_style Invalid font-face definition font_face=C
+  log WARN mln_style::parse_style Invalid font-face definition font_face=C
+  log WARN mln_style::parse_style Invalid font-face definition font_face=C
+  log WARN mln_style::parse_style Invalid font-face definition font_face=C
+  log WARN mln_style::parse_style Invalid font-face definition font_face=C
+  log WARN mln_style::parse_style Font-face definition is invalid warning=Invalid unicode-range in font-face: 0-100000000
+  log WARN mln_style::parse_style Font-face definition is invalid warning=Invalid unicode-range in font-face: zz-1
+  log WARN mln_style::parse_style Font-face definition is invalid warning=Invalid unicode-range in font-face: 1-2-3
+  log WARN mln_style::parse_style Font-face definition is invalid warning=Invalid unicode-range in font-face: 1- 2
+  log WARN mln_style::parse_style Font-face definition is invalid warning=Invalid unicode-range in font-face: é-2
+  log WARN mln_style::parse_style Font-face definition is invalid warning=Invalid unicode-range in font-face: a-É
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  face "B" "b.ttf" [(0, 1114111)]
+  face "C" "u" [(5, 15), (0, 4294967295), (1, 2), (1, 2)]
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 91
+  log WARN mln_style::parse_style Invalid font-face definition font_face=
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  face "A" "y" [(0, 1114111)]
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 92
+  log WARN mln_style::parse_style no extension registered the style member member=org.x:a place=the style's root
+  log WARN mln_style::parse_style Style member is invalid error=member "org.maplibre.mlnrs:targets" requires experimental style features
+  name "" glyphs "h"
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 93
+  log WARN mln_style::parse_style layer must be an object
+  log WARN mln_style::parse_style layer must have an id
+  log WARN mln_style::parse_style layer id must be a string
+  log WARN mln_style::parse_style duplicate layer id layer_id=a
+  log WARN mln_style::parse_style Style layer is invalid error=Unsupported layer type! Null factory for type: nope
+  log WARN mln_style::parse_style Style layer is invalid error=layer must have a type
+  log WARN mln_style::parse_style layer reference is circular layer_id=c
+  log WARN mln_style::parse_style layer reference is circular layer_id=d
+  log WARN mln_style::parse_style layer reference is circular layer_id=e
+  log WARN mln_style::parse_style layer ref must be a string layer_id=f
+  log WARN mln_style::parse_style layer references an unknown layer layer_id=g ref_layer_id=zz
+  log WARN mln_style::parse_style layer reference is circular layer_id=h
+  log WARN mln_style::parse_style Style layer is invalid error=layer 'j': paint must be an object
+  log WARN mln_style::parse_style Style layer is invalid error=layer 'j': paint must be an object
+  log WARN mln_style::parse_style Style layer is invalid error=layer 'j': paint must be an object
+  log WARN mln_style::parse_style Style layer is invalid error=value must be a number
+  log WARN mln_style::parse_style Style layer is invalid error=Unsupported layer type! Null factory for type: nope
+  log ERROR mln_style::parse_style Layer is invalid error=Layer 'l' is not compatible with source 'dem'
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers n@p/none @/visible
+  debug Style { name: "", layers: [Layer { id: "n", type: "fill", .. }, Layer { id: "", type: "background", .. }], sources: ["dem", "p"], .. }
+  sky false terrain None
+  projection None
+  state v:Bool(false)
+  defaults v:Bool(false)
+# 94
+  log WARN mln_style::parse_style layers must be an array
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 95
+  log WARN mln_style::parse_style layers must be an array
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: [], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 96
+  log ERROR mln_style::parse_style Terrain is invalid error=Terrain source 'p' is not a raster-dem source
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: ["dem", "p"], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 97
+  log ERROR mln_style::parse_style Terrain is invalid error=Terrain exaggeration must be a finite number of at least 0
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: ["dem", "p"], .. }
+  sky false terrain None
+  projection None
+  state 
+  defaults 
+# 98
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: ["dem", "p"], .. }
+  sky false terrain Some(("dem", 0))
+  projection None
+  state 
+  defaults 
+# 99
+  name "" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers 
+  debug Style { name: "", layers: [], sources: ["dem", "p"], .. }
+  sky false terrain Some(("q", 1036831949))
+  projection None
+  state 
+  defaults 
+# 100
+  err InvalidArgument EOF while parsing a value at line 1 column 0
+# 101
+  err InvalidArgument fallback font faces must be an array
+# 102
+  err InvalidArgument each fallback font face must be an object
+# 103
+  err InvalidArgument each fallback font face must have a url
+# 104
+  face "" "a" [(0, 1114111)]
+# 105
+  err InvalidArgument each fallback font face must cover a unicode-range
+# 106
+  err InvalidArgument Invalid unicode-range in font-face: q-2
+# 107
+  err InvalidArgument each fallback font face must have a url
+# 108
+# 109
+  name "edits" glyphs ""
+  camera 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000 0000000000000000
+  transition Some(300000000) None
+  faces none
+  layers bg@/visible c@p/visible
+  debug Style { name: "edits", layers: [Layer { id: "bg", type: "background", .. }, Layer { id: "c", type: "circle", .. }], sources: ["dem", "p"], .. }
+  sky false terrain None
+  projection None
+  state n:Uint(5) v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 110
+  ok
+  changed layers,projection,state same false
+  layers bg@/none c@p/visible
+  state n:Uint(5) v:Bool(false)
+  defaults n:Uint(5) v:Bool(true)
+# 111
+  ok
+  changed layers,projection,state same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 112
+  ok
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 113
+  ok
+  changed state same false
+  layers bg@/visible c@p/visible
+  state n:Int(-5) v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 114
+  ok
+  changed state same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 115
+  ok
+  changed state same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Array([Uint(1), Object({"a": Uint(1)})]) v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 116
+  ok
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Array([Uint(1), Object({"a": Uint(1)})]) v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 117
+  ok
+  changed state same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Array([Double(1.0), Object({"b": Double(1.0)})]) v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 118
+  ok
+  changed state same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:String("x") v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 119
+  ok
+  changed state same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 120
+  ok
+  changed state same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 121
+  ok
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 122
+  ok
+  changed layers same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 123
+  err InvalidArgument property "circle-radius" of layer "c": value must be a number
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 124
+  err InvalidArgument property "circle-radius" of layer "c": value must be a number
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 125
+  err InvalidArgument property "circle-radius" of layer "c": function value must specify stops
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 126
+  err InvalidArgument property "circle-radius" of layer "c": value must be a number
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 127
+  err InvalidArgument property "circle-radius" of layer "c": value must be a number
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 128
+  err InvalidArgument property "circle-radius-transition" of layer "c": transition must be an object
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 129
+  err InvalidArgument property "circle-radius-transition" of layer "c": transition must be an object
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 130
+  err InvalidArgument property "circle-radius-transition" of layer "c": transition must be an object
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 131
+  err InvalidArgument property "circle-radius-transition" of layer "c": transition must be an object
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 132
+  ok
+  changed layers same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 133
+  err InvalidArgument property "circle-radius-transition" of layer "c": transition must be an object
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 134
+  err InvalidArgument property "circle-radius-transition" of layer "c": transition must be an object
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 135
+  err InvalidArgument property "nope" of layer "c": layer 'c' doesn't support property 'nope'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 136
+  err InvalidArgument property "nope" of layer "c": layer 'c' doesn't support property 'nope'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 137
+  err InvalidArgument property "nope" of layer "c": layer 'c' doesn't support property 'nope'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 138
+  err InvalidArgument property "nope" of layer "c": layer 'c' doesn't support property 'nope'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 139
+  err InvalidArgument property "nope" of layer "c": layer 'c' doesn't support property 'nope'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 140
+  err InvalidArgument property "nope" of layer "c": layer 'c' doesn't support property 'nope'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 141
+  err InvalidArgument property "nope" of layer "c": layer 'c' doesn't support property 'nope'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 142
+  ok
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 143
+  err InvalidArgument property "filter" of layer "c": filter value must be a non empty array
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 144
+  err InvalidArgument property "filter" of layer "c": filter value must be a non empty array
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 145
+  err InvalidArgument property "filter" of layer "c": [0]: Unknown expression "a". If you wanted a literal array, use ["literal", [...]].
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 146
+  err InvalidArgument property "filter" of layer "c": filter value must be a non empty array
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 147
+  err InvalidArgument property "filter" of layer "c": filter value must be a non empty array
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 148
+  err InvalidArgument property "filter" of layer "c": filter value must be a non empty array
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 149
+  ok
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 150
+  ok
+  changed layers same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 151
+  err InvalidArgument property "minzoom" of layer "c": value must be a number
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 152
+  err InvalidArgument property "minzoom" of layer "c": value must be a number
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 153
+  err InvalidArgument property "minzoom" of layer "c": value must be a number
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 154
+  err InvalidArgument property "minzoom" of layer "c": value must be a number
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 155
+  err InvalidArgument property "minzoom" of layer "c": value must be a number
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 156
+  ok
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 157
+  ok
+  changed layers same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 158
+  err InvalidArgument property "maxzoom" of layer "c": value must be a number
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 159
+  err InvalidArgument property "maxzoom" of layer "c": value must be a number
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 160
+  err InvalidArgument property "maxzoom" of layer "c": value must be a number
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 161
+  err InvalidArgument property "maxzoom" of layer "c": value must be a number
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 162
+  err InvalidArgument property "maxzoom" of layer "c": value must be a number
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 163
+  err InvalidArgument property "source" of layer "c": value must be a string
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 164
+  err InvalidArgument property "source" of layer "c": value must be a string
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 165
+  ok
+  changed layers same false
+  layers bg@/visible c@x/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 166
+  err InvalidArgument property "source" of layer "c": value must be a string
+  changed  same true
+  layers bg@/visible c@x/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 167
+  err InvalidArgument property "source" of layer "c": value must be a string
+  changed  same true
+  layers bg@/visible c@x/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 168
+  err InvalidArgument Layer 'c' is not compatible with source 'dem'
+  changed  same true
+  layers bg@/visible c@x/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 169
+  ok
+  changed layers same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 170
+  err InvalidArgument property "source-layer" of layer "c": value must be a string
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 171
+  err InvalidArgument property "source-layer" of layer "c": value must be a string
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 172
+  ok
+  changed layers same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 173
+  err InvalidArgument property "source-layer" of layer "c": value must be a string
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 174
+  err InvalidArgument property "source-layer" of layer "c": value must be a string
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 175
+  ok
+  changed layers same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 176
+  ok
+  changed layers same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 177
+  ok
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 178
+  err InvalidArgument property "visibility" of layer "c": value must be a string
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 179
+  err InvalidArgument property "visibility" of layer "c": value must be a valid enumeration value
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 180
+  err InvalidArgument property "visibility" of layer "c": [0]: Unknown expression "a". If you wanted a literal array, use ["literal", [...]].
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 181
+  err InvalidArgument property "visibility" of layer "c": value must be a string
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 182
+  err InvalidArgument property "visibility" of layer "c": value must be a valid enumeration value
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 183
+  err InvalidArgument property "visibility" of layer "c": value must be a valid enumeration value
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 184
+  ok
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 185
+  log WARN mln_style::parse_style no extension registered the style member member=org.x:m place=a layer
+  ok
+  changed layers same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 186
+  log WARN mln_style::parse_style no extension registered the style member member=org.x:m place=a layer
+  ok
+  changed layers same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 187
+  log WARN mln_style::parse_style no extension registered the style member member=org.x:m place=a layer
+  ok
+  changed layers same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 188
+  log WARN mln_style::parse_style no extension registered the style member member=org.x:m place=a layer
+  ok
+  changed layers same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 189
+  log WARN mln_style::parse_style no extension registered the style member member=org.x:m place=a layer
+  ok
+  changed layers same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 190
+  log WARN mln_style::parse_style no extension registered the style member member=org.x:m place=a layer
+  ok
+  changed layers same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 191
+  err InvalidArgument property "circle-foo" of layer "c": layer 'c' doesn't support property 'circle-foo'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 192
+  err InvalidArgument property "circle-foo" of layer "c": layer 'c' doesn't support property 'circle-foo'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 193
+  err InvalidArgument property "circle-foo" of layer "c": layer 'c' doesn't support property 'circle-foo'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 194
+  err InvalidArgument property "circle-foo" of layer "c": layer 'c' doesn't support property 'circle-foo'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 195
+  err InvalidArgument property "circle-foo" of layer "c": layer 'c' doesn't support property 'circle-foo'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 196
+  err InvalidArgument property "circle-foo" of layer "c": layer 'c' doesn't support property 'circle-foo'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 197
+  err InvalidArgument property "circle-foo" of layer "c": layer 'c' doesn't support property 'circle-foo'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 198
+  err InvalidArgument property "id" of layer "c": layer 'c' doesn't support property 'id'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 199
+  err InvalidArgument property "id" of layer "c": layer 'c' doesn't support property 'id'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 200
+  err InvalidArgument property "id" of layer "c": layer 'c' doesn't support property 'id'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 201
+  err InvalidArgument property "id" of layer "c": layer 'c' doesn't support property 'id'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 202
+  err InvalidArgument property "id" of layer "c": layer 'c' doesn't support property 'id'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 203
+  err InvalidArgument property "id" of layer "c": layer 'c' doesn't support property 'id'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 204
+  err InvalidArgument property "id" of layer "c": layer 'c' doesn't support property 'id'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 205
+  err InvalidArgument property "type" of layer "c": layer 'c' doesn't support property 'type'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 206
+  err InvalidArgument property "type" of layer "c": layer 'c' doesn't support property 'type'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 207
+  err InvalidArgument property "type" of layer "c": layer 'c' doesn't support property 'type'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 208
+  err InvalidArgument property "type" of layer "c": layer 'c' doesn't support property 'type'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 209
+  err InvalidArgument property "type" of layer "c": layer 'c' doesn't support property 'type'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 210
+  err InvalidArgument property "type" of layer "c": layer 'c' doesn't support property 'type'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 211
+  err InvalidArgument property "type" of layer "c": layer 'c' doesn't support property 'type'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 212
+  err InvalidArgument property "" of layer "c": layer 'c' doesn't support property ''
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 213
+  err InvalidArgument property "" of layer "c": layer 'c' doesn't support property ''
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 214
+  err InvalidArgument property "" of layer "c": layer 'c' doesn't support property ''
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 215
+  err InvalidArgument property "" of layer "c": layer 'c' doesn't support property ''
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 216
+  err InvalidArgument property "" of layer "c": layer 'c' doesn't support property ''
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 217
+  err InvalidArgument property "" of layer "c": layer 'c' doesn't support property ''
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 218
+  err InvalidArgument property "" of layer "c": layer 'c' doesn't support property ''
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 219
+  err InvalidArgument background layer "bg" does not take a source
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 220
+  err InvalidArgument background layer "bg" does not take a source
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 221
+  err InvalidArgument background layer "bg" does not take a source
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 222
+  err InvalidArgument background layer "bg" does not take a source
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 223
+  err InvalidArgument background layer "bg" does not take a source-layer
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 224
+  err InvalidArgument background layer "bg" does not take a source-layer
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 225
+  err InvalidArgument background layer "bg" does not take a source-layer
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 226
+  err InvalidArgument background layer "bg" does not take a source-layer
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 227
+  ok
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 228
+  err InvalidArgument property "background-color" of layer "bg": value must be a valid color
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 229
+  ok
+  changed layers same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 230
+  ok
+  changed layers same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 231
+  ok
+  changed layers same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 232
+  err InvalidArgument property "visibility" of layer "bg": value must be a valid enumeration value
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 233
+  err InvalidArgument property "visibility" of layer "bg": value must be a valid enumeration value
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 234
+  log WARN mln_style::parse_style visibility expression did not evaluate to "visible" or "none"; defaulting to "visible"
+  ok
+  changed layers same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 235
+  ok
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 236
+  err InvalidArgument property "filter" of layer "bg": filter value must be a non empty array
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 237
+  err InvalidArgument property "filter" of layer "bg": filter value must be a non empty array
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 238
+  log WARN mln_style::parse_style visibility expression did not evaluate to "visible" or "none"; defaulting to "visible"
+  ok
+  changed layers same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 239
+  err InvalidArgument property "ref" of layer "bg": layer 'bg' doesn't support property 'ref'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 240
+  err InvalidArgument property "ref" of layer "bg": layer 'bg' doesn't support property 'ref'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 241
+  err InvalidArgument property "ref" of layer "bg": layer 'bg' doesn't support property 'ref'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 242
+  err InvalidArgument property "ref" of layer "bg": layer 'bg' doesn't support property 'ref'
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 243
+  err NotFound layer "zz" does not exist
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 244
+  log WARN mln_style::parse_style no extension registered the style member member=org.x:a place=the style's root
+  ok
+  changed members same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 245
+  log WARN mln_style::parse_style no extension registered the style member member=org.x:a place=the style's root
+  ok
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 246
+  log WARN mln_style::parse_style no extension registered the style member member=org.x:a place=the style's root
+  ok
+  changed members same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 247
+  ok
+  changed members same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 248
+  ok
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 249
+  log WARN mln_style::parse_style no extension registered the style member member=org.x:a place=the style's root
+  ok
+  changed members same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 250
+  log WARN mln_style::parse_style no extension registered the style member member=org.x:a place=the style's root
+  ok
+  changed members same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 251
+  err InvalidArgument member "org.maplibre.mlnrs:targets" requires experimental style features
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 252
+  err InvalidArgument member "org.maplibre.mlnrs:targets" requires experimental style features
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 253
+  err InvalidArgument member "org.maplibre.mlnrs:targets" requires experimental style features
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 254
+  ok
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 255
+  ok
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 256
+  err InvalidArgument member "org.maplibre.mlnrs:targets" requires experimental style features
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 257
+  err InvalidArgument member "org.maplibre.mlnrs:targets" requires experimental style features
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 258
+  ok
+  changed layers same false
+  layers c@p/visible bg@/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 259
+  ok
+  changed  same true
+  layers c@p/visible bg@/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 260
+  ok
+  changed layers same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 261
+  err NotFound layer "zz" does not exist
+  changed  same true
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 262
+  ok
+  changed layers same false
+  layers bg@/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 263
+  ok
+  changed layers same false
+  layers bg@/visible f@p/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 264
+  err AlreadyExists Layer f already exists
+  changed  same true
+  layers bg@/visible f@p/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 265
+  err InvalidArgument Layer 'h' is not compatible with source 'p'
+  changed  same true
+  layers bg@/visible f@p/visible c@p/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 266
+  ok
+  changed layers same false
+  layers bg@/visible f@p/visible c@p/visible h@dem/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 267
+  ok
+  changed  same false
+  layers bg@/visible f@p/visible c@p/visible h@dem/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 268
+  ok
+  changed  same true
+  layers bg@/visible f@p/visible c@p/visible h@dem/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 269
+  err InvalidArgument Terrain source 'p' is not a raster-dem source
+  changed  same true
+  layers bg@/visible f@p/visible c@p/visible h@dem/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 270
+  err InvalidArgument Terrain exaggeration must be a finite number of at least 0
+  changed  same true
+  layers bg@/visible f@p/visible c@p/visible h@dem/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 271
+  err InvalidArgument Terrain exaggeration must be a finite number of at least 0
+  changed  same true
+  layers bg@/visible f@p/visible c@p/visible h@dem/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 272
+  ok
+  changed sources same false
+  layers bg@/visible f@p/visible c@p/visible h@dem/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 273
+  err NotFound source "dem" does not exist
+  changed  same true
+  layers bg@/visible f@p/visible c@p/visible h@dem/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 274
+  ok
+  changed layers same false
+  layers bg@/visible f@p/visible h@dem/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 275
+  err NotFound layer "c" does not exist
+  changed  same true
+  layers bg@/visible f@p/visible h@dem/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)
+# 276
+  log WARN mln_style::general Image is not present in style, cannot remove image_id=i"q
+  ok
+  changed  same true
+  layers bg@/visible f@p/visible h@dem/visible
+  state n:Uint(5) new:Null other:Null v:Bool(true)
+  defaults n:Uint(5) v:Bool(true)

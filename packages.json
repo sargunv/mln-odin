@@ -1,0 +1,1871 @@
+[
+  {
+    "dir": "support",
+    "kind": "support",
+    "layer": 0,
+    "depends_on": ["support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "support/testkit",
+    "kind": "support",
+    "layer": 0,
+    "depends_on": []
+  },
+  {
+    "dir": "sys/darwin",
+    "kind": "support",
+    "layer": 0,
+    "depends_on": ["support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "sys/sqlite3",
+    "kind": "support",
+    "layer": 0,
+    "depends_on": ["support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "tools/c_abi_gen",
+    "kind": "tool",
+    "layer": 0,
+    "depends_on": ["support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "tools/derive_gen",
+    "kind": "tool",
+    "layer": 0,
+    "depends_on": ["support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "tools/lint",
+    "kind": "tool",
+    "layer": 0,
+    "depends_on": ["support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "tools/parity",
+    "kind": "tool",
+    "layer": 0,
+    "depends_on": ["support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "plugin_sdk",
+    "kind": "plugin-sdk",
+    "layer": 1,
+    "rust_sources": ["crates/plugin-sdk (mln_plugin)"],
+    "depends_on": ["support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/ab_glyph_rasterizer",
+    "kind": "dep",
+    "layer": 1,
+    "depends_on": ["support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/brotli_decompressor",
+    "kind": "dep",
+    "layer": 1,
+    "depends_on": ["support", "support/testkit", "sys/darwin"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/earcut",
+    "kind": "dep",
+    "layer": 1,
+    "depends_on": ["support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/etagere",
+    "kind": "dep",
+    "layer": 1,
+    "depends_on": ["support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/fast_hilbert",
+    "kind": "dep",
+    "layer": 1,
+    "depends_on": ["support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/fastpfor",
+    "kind": "dep",
+    "layer": 1,
+    "depends_on": ["support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/font_types",
+    "kind": "dep",
+    "layer": 1,
+    "depends_on": ["support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/fsst",
+    "kind": "dep",
+    "layer": 1,
+    "depends_on": ["support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/geo_index",
+    "kind": "dep",
+    "layer": 1,
+    "depends_on": ["support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/geo_straight_skeleton",
+    "kind": "dep",
+    "layer": 1,
+    "depends_on": ["support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/geo_types",
+    "kind": "dep",
+    "layer": 1,
+    "depends_on": ["support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/glam",
+    "kind": "dep",
+    "layer": 1,
+    "depends_on": ["support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/httpdate",
+    "kind": "dep",
+    "layer": 1,
+    "depends_on": ["support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/i_float",
+    "kind": "dep",
+    "layer": 1,
+    "depends_on": ["support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/i_key_sort",
+    "kind": "dep",
+    "layer": 1,
+    "depends_on": ["support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/i_tree",
+    "kind": "dep",
+    "layer": 1,
+    "depends_on": ["support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/opening_hours_syntax",
+    "kind": "dep",
+    "layer": 1,
+    "depends_on": ["support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/percent_encoding",
+    "kind": "dep",
+    "layer": 1,
+    "depends_on": ["support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/raw_window_handle",
+    "kind": "dep",
+    "layer": 1,
+    "depends_on": ["support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/raw_window_metal",
+    "kind": "dep",
+    "layer": 1,
+    "depends_on": ["support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/regex",
+    "kind": "dep",
+    "layer": 1,
+    "depends_on": ["support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/rusqlite",
+    "kind": "dep",
+    "layer": 1,
+    "depends_on": ["support", "support/testkit", "sys/sqlite3"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/serde_json",
+    "kind": "dep",
+    "layer": 1,
+    "depends_on": ["support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/unicode_bidi",
+    "kind": "dep",
+    "layer": 1,
+    "depends_on": ["support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/unicode_linebreak",
+    "kind": "dep",
+    "layer": 1,
+    "depends_on": ["support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/unicode_properties",
+    "kind": "dep",
+    "layer": 1,
+    "depends_on": ["support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "tools/common",
+    "kind": "tool",
+    "layer": 1,
+    "depends_on": ["support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "gfx",
+    "kind": "core",
+    "layer": 2,
+    "rust_sources": ["crates/core/gfx (mln_gfx)"],
+    "depends_on": [
+      "support",
+      "support/testkit",
+      "third_party/raw_window_handle"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "plugins/camera_scale",
+    "kind": "plugin",
+    "layer": 2,
+    "rust_sources": ["crates/plugins/camera-scale (mln_camera_scale)"],
+    "depends_on": ["plugin_sdk", "support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "plugins/color_expressions",
+    "kind": "plugin",
+    "layer": 2,
+    "rust_sources": [
+      "crates/plugins/color-expressions (mln_color_expressions)"
+    ],
+    "depends_on": ["plugin_sdk", "support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "plugins/debug_overlays",
+    "kind": "plugin",
+    "layer": 2,
+    "rust_sources": ["crates/plugins/debug-overlays (mln_debug_overlays)"],
+    "depends_on": ["plugin_sdk", "support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "plugins/ngon",
+    "kind": "plugin",
+    "layer": 2,
+    "rust_sources": ["crates/plugins/ngon (mln_ngon)"],
+    "depends_on": [
+      "plugin_sdk",
+      "support",
+      "support/testkit",
+      "third_party/glam"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "plugins/projections",
+    "kind": "plugin",
+    "layer": 2,
+    "rust_sources": ["crates/plugins/projections (mln_projections)"],
+    "depends_on": ["plugin_sdk", "support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "plugins/regex",
+    "kind": "plugin",
+    "layer": 2,
+    "rust_sources": ["crates/plugins/regex (mln_regex)"],
+    "depends_on": [
+      "plugin_sdk",
+      "support",
+      "support/testkit",
+      "third_party/regex"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "plugins/space",
+    "kind": "plugin",
+    "layer": 2,
+    "rust_sources": ["crates/plugins/space (mln_space)"],
+    "depends_on": [
+      "plugin_sdk",
+      "support",
+      "support/testkit",
+      "third_party/glam"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/blazediff",
+    "kind": "dep",
+    "layer": 2,
+    "depends_on": [
+      "support",
+      "support/testkit",
+      "third_party/serde_json"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/buffa",
+    "kind": "dep",
+    "layer": 2,
+    "depends_on": [
+      "support",
+      "support/testkit",
+      "third_party/serde_json"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/cheap_ruler",
+    "kind": "dep",
+    "layer": 2,
+    "depends_on": [
+      "support",
+      "support/testkit",
+      "third_party/geo_types"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/geojson",
+    "kind": "dep",
+    "layer": 2,
+    "depends_on": [
+      "support",
+      "support/testkit",
+      "third_party/geo_types",
+      "third_party/serde_json"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/httpmock",
+    "kind": "dep",
+    "layer": 2,
+    "depends_on": [
+      "support",
+      "support/testkit",
+      "third_party/regex",
+      "third_party/serde_json"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/i_shape",
+    "kind": "dep",
+    "layer": 2,
+    "depends_on": [
+      "support",
+      "support/testkit",
+      "third_party/i_float"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/opening_hours",
+    "kind": "dep",
+    "layer": 2,
+    "depends_on": [
+      "support",
+      "support/testkit",
+      "third_party/opening_hours_syntax"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/pmtiles",
+    "kind": "dep",
+    "layer": 2,
+    "depends_on": [
+      "support",
+      "support/testkit",
+      "third_party/fast_hilbert"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/read_fonts",
+    "kind": "dep",
+    "layer": 2,
+    "depends_on": [
+      "support",
+      "support/testkit",
+      "third_party/font_types"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/wuff",
+    "kind": "dep",
+    "layer": 2,
+    "depends_on": [
+      "support",
+      "support/testkit",
+      "third_party/brotli_decompressor"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "tools/c_abi_test",
+    "kind": "tool",
+    "layer": 2,
+    "depends_on": [
+      "support",
+      "support/testkit",
+      "third_party/regex",
+      "tools/common"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "tools/unicode_tables",
+    "kind": "tool",
+    "layer": 2,
+    "depends_on": [
+      "support",
+      "support/testkit",
+      "third_party/unicode_bidi"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "wire",
+    "kind": "core",
+    "layer": 2,
+    "rust_sources": ["crates/core/wire (mln_wire)"],
+    "depends_on": [
+      "support",
+      "support/testkit",
+      "third_party/geo_types",
+      "third_party/glam"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "backends/metal",
+    "kind": "backend",
+    "layer": 3,
+    "rust_sources": ["crates/backends/metal (mln_mtl)"],
+    "depends_on": [
+      "gfx",
+      "support",
+      "support/testkit",
+      "sys/darwin",
+      "third_party/raw_window_handle",
+      "third_party/raw_window_metal"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "ffi/plugin_abi",
+    "kind": "ffi",
+    "layer": 3,
+    "rust_sources": ["ffi/plugin-abi (mln_plugin_abi)"],
+    "depends_on": [
+      "support",
+      "support/testkit",
+      "third_party/serde_json",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "plugins/opening_hours",
+    "kind": "plugin",
+    "layer": 3,
+    "rust_sources": ["crates/plugins/opening-hours (mln_opening_hours)"],
+    "depends_on": [
+      "plugin_sdk",
+      "support",
+      "support/testkit",
+      "third_party/opening_hours",
+      "third_party/opening_hours_syntax"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "style",
+    "kind": "core",
+    "layer": 3,
+    "rust_sources": ["crates/core/style (mln_style)"],
+    "depends_on": [
+      "support",
+      "support/testkit",
+      "third_party/cheap_ruler",
+      "third_party/geo_types",
+      "third_party/geojson",
+      "third_party/serde_json",
+      "third_party/unicode_properties",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/fast_mvt",
+    "kind": "dep",
+    "layer": 3,
+    "depends_on": [
+      "support",
+      "support/testkit",
+      "third_party/buffa",
+      "third_party/geo_types",
+      "third_party/serde_json"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/harfrust",
+    "kind": "dep",
+    "layer": 3,
+    "depends_on": [
+      "support",
+      "support/testkit",
+      "third_party/font_types",
+      "third_party/read_fonts"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/i_overlay",
+    "kind": "dep",
+    "layer": 3,
+    "depends_on": [
+      "support",
+      "support/testkit",
+      "third_party/i_float",
+      "third_party/i_key_sort",
+      "third_party/i_shape",
+      "third_party/i_tree"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/skrifa",
+    "kind": "dep",
+    "layer": 3,
+    "depends_on": [
+      "support",
+      "support/testkit",
+      "third_party/font_types",
+      "third_party/read_fonts"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "tools/image_diff",
+    "kind": "tool",
+    "layer": 3,
+    "rust_sources": ["tools/image-diff (image_diff)"],
+    "depends_on": [
+      "support",
+      "support/testkit",
+      "third_party/blazediff"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "ffi/plugin_c",
+    "kind": "ffi",
+    "layer": 4,
+    "rust_sources": ["ffi/plugin-c/src (mln_plugin_c)"],
+    "depends_on": [
+      "ffi/plugin_abi",
+      "plugin_sdk",
+      "support",
+      "support/testkit",
+      "third_party/serde_json",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "plugins/clip",
+    "kind": "plugin",
+    "layer": 4,
+    "rust_sources": ["crates/plugins/clip (mln_clip)"],
+    "depends_on": [
+      "plugin_sdk",
+      "support",
+      "support/testkit",
+      "third_party/i_float",
+      "third_party/i_overlay",
+      "third_party/i_shape",
+      "third_party/serde_json"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/mlt_core",
+    "kind": "dep",
+    "layer": 4,
+    "depends_on": [
+      "support",
+      "support/testkit",
+      "third_party/earcut",
+      "third_party/fast_mvt",
+      "third_party/fastpfor",
+      "third_party/fsst",
+      "third_party/geo_types",
+      "third_party/serde_json"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "tools/expression_test",
+    "kind": "tool",
+    "layer": 4,
+    "rust_sources": ["tools/expression-test (expression_test)"],
+    "depends_on": [
+      "support",
+      "style",
+      "support/testkit",
+      "third_party/geo_types",
+      "third_party/geojson",
+      "third_party/serde_json",
+      "tools/common",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "tools/style_codegen",
+    "kind": "tool",
+    "layer": 4,
+    "depends_on": [
+      "support",
+      "style",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/serde_json",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "engine",
+    "kind": "core",
+    "layer": 5,
+    "rust_sources": ["crates/core/engine (mln_engine)"],
+    "depends_on": [
+      "backends/metal",
+      "gfx",
+      "plugin_sdk",
+      "style",
+      "support",
+      "support/testkit",
+      "sys/darwin",
+      "sys/sqlite3",
+      "third_party/ab_glyph_rasterizer",
+      "third_party/buffa",
+      "third_party/etagere",
+      "third_party/fast_mvt",
+      "third_party/font_types",
+      "third_party/geo_index",
+      "third_party/geo_types",
+      "third_party/geojson",
+      "third_party/glam",
+      "third_party/harfrust",
+      "third_party/httpdate",
+      "third_party/httpmock",
+      "third_party/i_float",
+      "third_party/i_overlay",
+      "third_party/i_shape",
+      "third_party/mlt_core",
+      "third_party/percent_encoding",
+      "third_party/pmtiles",
+      "third_party/raw_window_handle",
+      "third_party/read_fonts",
+      "third_party/rusqlite",
+      "third_party/serde_json",
+      "third_party/skrifa",
+      "third_party/unicode_bidi",
+      "third_party/unicode_linebreak",
+      "third_party/unicode_properties",
+      "third_party/wuff",
+      "wire"
+    ],
+    "test_only": ["support/testkit", "third_party/httpmock"]
+  },
+  {
+    "dir": "ffi/plugin_c/examples/dynamic_test_plugin",
+    "kind": "ffi",
+    "layer": 5,
+    "depends_on": [
+      "ffi/plugin_abi",
+      "ffi/plugin_c",
+      "plugin_sdk",
+      "support",
+      "support/testkit",
+      "third_party/serde_json",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "tools/bench_snapshot",
+    "kind": "tool",
+    "layer": 5,
+    "depends_on": [
+      "support",
+      "support/testkit",
+      "third_party/fast_mvt",
+      "third_party/geo_types",
+      "third_party/mlt_core",
+      "third_party/pmtiles",
+      "third_party/serde_json",
+      "tools/common"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "tools/expression_test/main",
+    "kind": "tool",
+    "layer": 5,
+    "depends_on": [
+      "style",
+      "support",
+      "support/testkit",
+      "third_party/geo_types",
+      "third_party/geojson",
+      "third_party/serde_json",
+      "tools/common",
+      "tools/expression_test",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "tools/expression_test/tests/corpus_test",
+    "kind": "tool",
+    "layer": 5,
+    "depends_on": [
+      "support",
+      "style",
+      "support/testkit",
+      "third_party/geo_types",
+      "third_party/geojson",
+      "third_party/serde_json",
+      "tools/expression_test",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "tools/style_codegen/main",
+    "kind": "tool",
+    "layer": 5,
+    "depends_on": [
+      "style",
+      "support",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/serde_json",
+      "tools/common",
+      "tools/style_codegen",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "tools/style_codegen/tests/generated_code_test",
+    "kind": "tool",
+    "layer": 5,
+    "depends_on": [
+      "support",
+      "style",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/serde_json",
+      "tools/style_codegen",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "builtins",
+    "kind": "core",
+    "layer": 6,
+    "rust_sources": ["crates/core/builtins (mln_builtins)"],
+    "depends_on": [
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "style",
+      "support",
+      "support/testkit",
+      "sys/darwin",
+      "third_party/earcut",
+      "third_party/fast_mvt",
+      "third_party/geo_index",
+      "third_party/geo_straight_skeleton",
+      "third_party/geo_types",
+      "third_party/geojson",
+      "third_party/glam",
+      "third_party/mlt_core",
+      "third_party/raw_window_handle",
+      "third_party/serde_json",
+      "wire"
+    ],
+    "test_only": [
+      "support/testkit",
+      "third_party/fast_mvt",
+      "third_party/mlt_core"
+    ]
+  },
+  {
+    "dir": "engine/tests/layer_type",
+    "kind": "core",
+    "layer": 6,
+    "depends_on": [
+      "support",
+      "backends/metal",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "style",
+      "support/testkit",
+      "third_party/ab_glyph_rasterizer",
+      "third_party/buffa",
+      "third_party/etagere",
+      "third_party/fast_mvt",
+      "third_party/font_types",
+      "third_party/geo_index",
+      "third_party/geo_types",
+      "third_party/geojson",
+      "third_party/glam",
+      "third_party/harfrust",
+      "third_party/httpdate",
+      "third_party/httpmock",
+      "third_party/i_float",
+      "third_party/i_overlay",
+      "third_party/i_shape",
+      "third_party/mlt_core",
+      "third_party/percent_encoding",
+      "third_party/pmtiles",
+      "third_party/raw_window_handle",
+      "third_party/read_fonts",
+      "third_party/rusqlite",
+      "third_party/serde_json",
+      "third_party/skrifa",
+      "third_party/unicode_bidi",
+      "third_party/unicode_linebreak",
+      "third_party/unicode_properties",
+      "third_party/wuff",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "plugins/camera_scale/tests/integration",
+    "kind": "plugin",
+    "layer": 6,
+    "depends_on": [
+      "support",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "plugins/camera_scale",
+      "style",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/raw_window_handle",
+      "third_party/serde_json",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "plugins/color_expressions/tests/integration",
+    "kind": "plugin",
+    "layer": 6,
+    "depends_on": [
+      "support",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "plugins/color_expressions",
+      "style",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/raw_window_handle",
+      "third_party/serde_json",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "plugins/location_puck",
+    "kind": "plugin",
+    "layer": 6,
+    "rust_sources": ["crates/plugins/location-puck (mln_location_puck)"],
+    "depends_on": [
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "style",
+      "support",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/glam",
+      "third_party/raw_window_handle",
+      "wire"
+    ],
+    "test_only": [
+      "engine",
+      "gfx",
+      "style",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/raw_window_handle",
+      "wire"
+    ]
+  },
+  {
+    "dir": "plugins/opening_hours/tests/integration",
+    "kind": "plugin",
+    "layer": 6,
+    "depends_on": [
+      "support",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "plugins/opening_hours",
+      "style",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/opening_hours",
+      "third_party/opening_hours_syntax",
+      "third_party/raw_window_handle",
+      "third_party/serde_json",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "plugins/regex/tests/integration",
+    "kind": "plugin",
+    "layer": 6,
+    "depends_on": [
+      "support",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "plugins/regex",
+      "style",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/raw_window_handle",
+      "third_party/regex",
+      "third_party/serde_json",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "tools/bench/workload",
+    "kind": "tool",
+    "layer": 6,
+    "rust_sources": ["tools/bench/workload (mln_bench_workload)"],
+    "depends_on": [
+      "support",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "style",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/raw_window_handle",
+      "third_party/serde_json",
+      "tools/common",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "backends/metal/tests/log_test",
+    "kind": "backend",
+    "layer": 7,
+    "depends_on": [
+      "support",
+      "backends/metal",
+      "builtins",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "style",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/raw_window_handle",
+      "third_party/raw_window_metal",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "backends/metal/tests/unit",
+    "kind": "backend",
+    "layer": 7,
+    "depends_on": [
+      "support",
+      "backends/metal",
+      "builtins",
+      "gfx",
+      "support/testkit",
+      "third_party/raw_window_handle",
+      "third_party/raw_window_metal"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "builtins/tests/avfoundation",
+    "kind": "core",
+    "layer": 7,
+    "depends_on": [
+      "builtins",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "style",
+      "support",
+      "support/testkit",
+      "sys/darwin",
+      "third_party/earcut",
+      "third_party/fast_mvt",
+      "third_party/geo_index",
+      "third_party/geo_straight_skeleton",
+      "third_party/geo_types",
+      "third_party/geojson",
+      "third_party/glam",
+      "third_party/mlt_core",
+      "third_party/raw_window_handle",
+      "third_party/serde_json",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "facade",
+    "kind": "core",
+    "layer": 7,
+    "rust_sources": ["src (mln_rs)"],
+    "depends_on": [
+      "support",
+      "backends/metal",
+      "builtins",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "style",
+      "support/testkit",
+      "third_party/geo_types",
+      "third_party/geojson",
+      "third_party/glam",
+      "third_party/raw_window_handle",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "ffi/runtime",
+    "kind": "ffi",
+    "layer": 7,
+    "rust_sources": ["ffi/runtime/src (mln_runtime)"],
+    "depends_on": [
+      "backends/metal",
+      "builtins",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "style",
+      "support",
+      "support/testkit",
+      "sys/darwin",
+      "third_party/geo_types",
+      "third_party/geojson",
+      "third_party/raw_window_handle",
+      "third_party/serde_json",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "plugins/gltf",
+    "kind": "plugin",
+    "layer": 7,
+    "rust_sources": ["crates/plugins/gltf (mln_gltf)"],
+    "depends_on": [
+      "builtins",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "style",
+      "support",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/glam",
+      "third_party/raw_window_handle",
+      "third_party/serde_json",
+      "wire"
+    ],
+    "test_only": [
+      "builtins",
+      "engine",
+      "gfx",
+      "style",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/raw_window_handle",
+      "wire"
+    ]
+  },
+  {
+    "dir": "plugins/image_process",
+    "kind": "plugin",
+    "layer": 7,
+    "rust_sources": ["crates/plugins/image-process (mln_image_process)"],
+    "depends_on": [
+      "builtins",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "style",
+      "support",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/raw_window_handle",
+      "third_party/serde_json",
+      "wire"
+    ],
+    "test_only": [
+      "builtins",
+      "engine",
+      "gfx",
+      "style",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/raw_window_handle",
+      "wire"
+    ]
+  },
+  {
+    "dir": "plugins/particles",
+    "kind": "plugin",
+    "layer": 7,
+    "rust_sources": ["crates/plugins/particles (mln_particles)"],
+    "depends_on": [
+      "builtins",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "style",
+      "support",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/raw_window_handle",
+      "wire"
+    ],
+    "test_only": [
+      "builtins",
+      "engine",
+      "gfx",
+      "style",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/raw_window_handle",
+      "wire"
+    ]
+  },
+  {
+    "dir": "tools/render_test",
+    "kind": "tool",
+    "layer": 7,
+    "rust_sources": ["tools/render-test/src (render_test)"],
+    "depends_on": [
+      "builtins",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "plugins/debug_overlays",
+      "style",
+      "support",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/percent_encoding",
+      "third_party/raw_window_handle",
+      "third_party/regex",
+      "third_party/serde_json",
+      "tools/common",
+      "tools/image_diff",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "examples/common",
+    "kind": "example",
+    "layer": 8,
+    "rust_sources": ["examples/common (mln_example_common)"],
+    "depends_on": [
+      "backends/metal",
+      "builtins",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "plugins/camera_scale",
+      "plugins/clip",
+      "plugins/debug_overlays",
+      "plugins/gltf",
+      "plugins/image_process",
+      "plugins/location_puck",
+      "plugins/opening_hours",
+      "plugins/particles",
+      "plugins/projections",
+      "plugins/regex",
+      "plugins/space",
+      "style",
+      "support",
+      "support/testkit",
+      "third_party/geo_types",
+      "third_party/geojson",
+      "third_party/raw_window_handle",
+      "third_party/serde_json",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "examples/custom_layer",
+    "kind": "example",
+    "layer": 8,
+    "depends_on": [
+      "backends/metal",
+      "builtins",
+      "engine",
+      "facade",
+      "gfx",
+      "plugin_sdk",
+      "plugins/ngon",
+      "style",
+      "support",
+      "support/testkit",
+      "third_party/geo_types",
+      "third_party/geojson",
+      "third_party/glam",
+      "third_party/raw_window_handle",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "facade/tests/integration",
+    "kind": "core",
+    "layer": 8,
+    "depends_on": [
+      "support",
+      "backends/metal",
+      "builtins",
+      "engine",
+      "facade",
+      "gfx",
+      "plugin_sdk",
+      "style",
+      "support/testkit",
+      "third_party/geo_types",
+      "third_party/geojson",
+      "third_party/glam",
+      "third_party/raw_window_handle",
+      "third_party/serde_json",
+      "tools/image_diff",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "ffi/c",
+    "kind": "ffi",
+    "layer": 8,
+    "rust_sources": ["ffi/c/src (maplibre_native_c)"],
+    "depends_on": [
+      "backends/metal",
+      "builtins",
+      "engine",
+      "ffi/plugin_abi",
+      "ffi/runtime",
+      "gfx",
+      "plugin_sdk",
+      "style",
+      "support",
+      "support/testkit",
+      "sys/darwin",
+      "third_party/geo_types",
+      "third_party/geojson",
+      "third_party/glam",
+      "third_party/raw_window_handle",
+      "third_party/serde_json",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "ffi/runtime/tests/integration",
+    "kind": "ffi",
+    "layer": 8,
+    "depends_on": [
+      "support",
+      "backends/metal",
+      "builtins",
+      "engine",
+      "ffi/runtime",
+      "gfx",
+      "plugin_sdk",
+      "style",
+      "support/testkit",
+      "sys/darwin",
+      "third_party/geo_types",
+      "third_party/geojson",
+      "third_party/glam",
+      "third_party/httpmock",
+      "third_party/raw_window_handle",
+      "third_party/serde_json",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "plugins/clip/tests/clip",
+    "kind": "plugin",
+    "layer": 8,
+    "depends_on": [
+      "support",
+      "builtins",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "plugins/clip",
+      "style",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/i_float",
+      "third_party/i_overlay",
+      "third_party/i_shape",
+      "third_party/raw_window_handle",
+      "third_party/serde_json",
+      "tools/render_test",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "plugins/debug_overlays/tests/render_tests",
+    "kind": "plugin",
+    "layer": 8,
+    "depends_on": [
+      "support",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "plugins/debug_overlays",
+      "style",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/raw_window_handle",
+      "third_party/serde_json",
+      "tools/render_test",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "plugins/debug_overlays/tests/tile_debug_color",
+    "kind": "plugin",
+    "layer": 8,
+    "depends_on": [
+      "support",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "plugins/debug_overlays",
+      "style",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/raw_window_handle",
+      "third_party/serde_json",
+      "tools/render_test",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "plugins/gltf/tests/render_tests",
+    "kind": "plugin",
+    "layer": 8,
+    "depends_on": [
+      "support",
+      "builtins",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "plugins/gltf",
+      "plugins/projections",
+      "style",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/glam",
+      "third_party/raw_window_handle",
+      "third_party/serde_json",
+      "tools/render_test",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "plugins/image_process/tests/animated_noise",
+    "kind": "plugin",
+    "layer": 8,
+    "depends_on": [
+      "support",
+      "builtins",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "plugins/image_process",
+      "style",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/raw_window_handle",
+      "third_party/serde_json",
+      "tools/render_test",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "plugins/image_process/tests/render_tests",
+    "kind": "plugin",
+    "layer": 8,
+    "depends_on": [
+      "support",
+      "builtins",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "plugins/image_process",
+      "style",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/raw_window_handle",
+      "third_party/serde_json",
+      "tools/render_test",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "plugins/image_process/tests/target_scale",
+    "kind": "plugin",
+    "layer": 8,
+    "depends_on": [
+      "support",
+      "builtins",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "plugins/image_process",
+      "style",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/raw_window_handle",
+      "third_party/serde_json",
+      "tools/render_test",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "plugins/image_process/tests/without_the_crate",
+    "kind": "plugin",
+    "layer": 8,
+    "depends_on": [
+      "support",
+      "builtins",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "style",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/raw_window_handle",
+      "third_party/serde_json",
+      "tools/render_test",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "plugins/location_puck/tests/images",
+    "kind": "plugin",
+    "layer": 8,
+    "depends_on": [
+      "support",
+      "builtins",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "plugins/location_puck",
+      "plugins/projections",
+      "style",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/glam",
+      "third_party/raw_window_handle",
+      "third_party/serde_json",
+      "tools/render_test",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "plugins/location_puck/tests/queries",
+    "kind": "plugin",
+    "layer": 8,
+    "depends_on": [
+      "support",
+      "builtins",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "plugins/location_puck",
+      "plugins/projections",
+      "style",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/glam",
+      "third_party/raw_window_handle",
+      "third_party/serde_json",
+      "tools/render_test",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "plugins/location_puck/tests/render_tests",
+    "kind": "plugin",
+    "layer": 8,
+    "depends_on": [
+      "support",
+      "builtins",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "plugins/location_puck",
+      "plugins/projections",
+      "style",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/glam",
+      "third_party/raw_window_handle",
+      "third_party/serde_json",
+      "tools/render_test",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "plugins/ngon/tests/render_tests",
+    "kind": "plugin",
+    "layer": 8,
+    "depends_on": [
+      "support",
+      "engine",
+      "plugin_sdk",
+      "plugins/ngon",
+      "support/testkit",
+      "third_party/glam",
+      "tools/render_test"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "plugins/particles/tests/render_tests",
+    "kind": "plugin",
+    "layer": 8,
+    "depends_on": [
+      "support",
+      "builtins",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "plugins/particles",
+      "plugins/projections",
+      "style",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/raw_window_handle",
+      "tools/render_test",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "plugins/projections/tests/integration",
+    "kind": "plugin",
+    "layer": 8,
+    "depends_on": [
+      "support",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "plugins/projections",
+      "style",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/raw_window_handle",
+      "tools/render_test",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "plugins/projections/tests/render_tests",
+    "kind": "plugin",
+    "layer": 8,
+    "depends_on": [
+      "support",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "plugins/projections",
+      "style",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/raw_window_handle",
+      "tools/render_test",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "plugins/space/tests/render_tests",
+    "kind": "plugin",
+    "layer": 8,
+    "depends_on": [
+      "support",
+      "builtins",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "plugins/space",
+      "style",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/glam",
+      "third_party/raw_window_handle",
+      "tools/render_test",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "tools/render_test/main",
+    "kind": "tool",
+    "layer": 8,
+    "depends_on": [
+      "builtins",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "plugins/debug_overlays",
+      "style",
+      "support",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/percent_encoding",
+      "third_party/raw_window_handle",
+      "third_party/regex",
+      "third_party/serde_json",
+      "tools/image_diff",
+      "tools/render_test",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "tools/render_test/tests/integration",
+    "kind": "tool",
+    "layer": 8,
+    "depends_on": [
+      "support",
+      "builtins",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "plugins/debug_overlays",
+      "style",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/percent_encoding",
+      "third_party/raw_window_handle",
+      "third_party/regex",
+      "third_party/serde_json",
+      "tools/image_diff",
+      "tools/render_test",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "examples/desktop",
+    "kind": "example",
+    "layer": 9,
+    "depends_on": [
+      "backends/metal",
+      "engine",
+      "examples/common",
+      "gfx",
+      "plugin_sdk",
+      "plugins/opening_hours",
+      "style",
+      "support",
+      "support/testkit",
+      "sys/darwin",
+      "third_party/geojson",
+      "third_party/raw_window_handle",
+      "third_party/raw_window_metal",
+      "third_party/serde_json",
+      "tools/bench/workload",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "examples/desktop/tests/liberty_style_test",
+    "kind": "example",
+    "layer": 9,
+    "depends_on": [
+      "support",
+      "backends/metal",
+      "engine",
+      "examples/common",
+      "gfx",
+      "plugin_sdk",
+      "plugins/opening_hours",
+      "style",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/raw_window_handle",
+      "third_party/raw_window_metal",
+      "third_party/serde_json",
+      "tools/bench/workload",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "ffi/plugin_c/tests/plugin_c",
+    "kind": "ffi",
+    "layer": 9,
+    "depends_on": [
+      "support",
+      "engine",
+      "ffi/c",
+      "ffi/plugin_abi",
+      "ffi/plugin_c",
+      "gfx",
+      "plugin_sdk",
+      "plugins/clip",
+      "plugins/debug_overlays",
+      "plugins/gltf",
+      "plugins/image_process",
+      "plugins/location_puck",
+      "plugins/ngon",
+      "plugins/projections",
+      "plugins/space",
+      "style",
+      "support/testkit",
+      "third_party/geojson",
+      "third_party/raw_window_handle",
+      "third_party/serde_json",
+      "tools/render_test",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "tools/bench",
+    "kind": "tool",
+    "layer": 9,
+    "depends_on": [
+      "backends/metal",
+      "builtins",
+      "engine",
+      "facade",
+      "ffi/c",
+      "ffi/plugin_abi",
+      "ffi/plugin_c",
+      "gfx",
+      "plugin_sdk",
+      "plugins/location_puck",
+      "plugins/ngon",
+      "plugins/projections",
+      "plugins/regex",
+      "style",
+      "support",
+      "support/testkit",
+      "sys/darwin",
+      "third_party/geo_types",
+      "third_party/geojson",
+      "third_party/glam",
+      "third_party/percent_encoding",
+      "third_party/pmtiles",
+      "third_party/raw_window_handle",
+      "third_party/serde_json",
+      "tools/bench/workload",
+      "tools/common",
+      "wire"
+    ],
+    "test_only": ["support/testkit"]
+  }
+]

@@ -1,0 +1,41 @@
+file 5568
+font 0
+axes Some(1)
+gdef store 18
+GSUB version 0x00010000 no feature variations
+GPOS feature_variations 244
+ fv version 1.0 records 1 min 0..16 min_bytes 16 lookup_variation_record_count None
+ record 0 condition_set 20 substitution 34
+  condition_set count 1 min 0..6 min_bytes 6 offsets [6]
+   member 0
+   condition format 1 min 0..8 min_bytes 8 axis 0 min 12763 max 16384
+  substitution version 1.0 count 14 min 0..90 min_bytes 90
+   sub 0 feature 1 offset 90 params 0 lookups 2 [1,3]
+   sub 1 feature 1 offset 90 params 0 lookups 2 [1,3]
+   sub 2 feature 1 offset 90 params 0 lookups 2 [1,3]
+   sub 3 feature 1 offset 90 params 0 lookups 2 [1,3]
+   sub 4 feature 1 offset 90 params 0 lookups 2 [1,3]
+   sub 5 feature 1 offset 90 params 0 lookups 2 [1,3]
+   sub 6 feature 1 offset 90 params 0 lookups 2 [1,3]
+   sub 7 feature 2 offset 98 params 0 lookups 2 [2,4]
+   sub 8 feature 2 offset 98 params 0 lookups 2 [2,4]
+   sub 9 feature 2 offset 98 params 0 lookups 2 [2,4]
+   sub 10 feature 2 offset 98 params 0 lookups 2 [2,4]
+   sub 11 feature 2 offset 98 params 0 lookups 2 [2,4]
+   sub 12 feature 2 offset 98 params 0 lookups 2 [2,4]
+   sub 13 feature 2 offset 98 params 0 lookups 2 [2,4]
+ lookup_variation_records None
+ lookup_variations None
+ at [] index None zero None synth None store None
+ at [0] index None zero None synth None store None
+ at [-16384] index None zero None synth None store None
+ at [-8192] index None zero None synth None store None
+ at [-1] index None zero None synth None store None
+ at [1] index None zero None synth None store None
+ at [4096] index None zero None synth None store None
+ at [8192] index None zero None synth None store None
+ at [12288] index None zero None synth None store None
+ at [16383] index Some(0) zero Some(0) synth Some(0) store Some(0)
+ at [16384] index Some(0) zero Some(0) synth Some(0) store Some(0)
+ at [16384] index Some(0) zero Some(0) synth Some(0) store Some(0)
+ at [-16384] index None zero None synth None store None

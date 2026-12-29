@@ -1,0 +1,43 @@
+fvar: the fvar table is missing
+avar: the avar table is missing
+maxp num_glyphs 5
+HVAR: the HVAR table is missing
+VVAR version 1.0 store format 1 advance format0 count 5 tsb none bsb none vorg format0 count 1 min 0..24
+at  scalars 2 [0,0]
+  advance hash 011d6d0374c716bf [0,0,0,0,0,0,0]
+  tsb hash 011d6d0374c716bf [0,0,0,0,0,0,0]
+  bsb hash 011d6d0374c716bf [0,0,0,0,0,0,0]
+  vorg hash 011d6d0374c716bf [0,0,0,0,0,0,0]
+at  scalars 2 [0,0]
+  advance hash 011d6d0374c716bf [0,0,0,0,0,0,0]
+  tsb hash 011d6d0374c716bf [0,0,0,0,0,0,0]
+  bsb hash 011d6d0374c716bf [0,0,0,0,0,0,0]
+  vorg hash 011d6d0374c716bf [0,0,0,0,0,0,0]
+at  scalars 2 [0,0]
+  advance hash 011d6d0374c716bf [0,0,0,0,0,0,0]
+  tsb hash 011d6d0374c716bf [0,0,0,0,0,0,0]
+  bsb hash 011d6d0374c716bf [0,0,0,0,0,0,0]
+  vorg hash 011d6d0374c716bf [0,0,0,0,0,0,0]
+at  scalars 2 [0,0]
+  advance hash 011d6d0374c716bf [0,0,0,0,0,0,0]
+  tsb hash 011d6d0374c716bf [0,0,0,0,0,0,0]
+  bsb hash 011d6d0374c716bf [0,0,0,0,0,0,0]
+  vorg hash 011d6d0374c716bf [0,0,0,0,0,0,0]
+at  scalars 2 [0,0]
+  advance hash 011d6d0374c716bf [0,0,0,0,0,0,0]
+  tsb hash 011d6d0374c716bf [0,0,0,0,0,0,0]
+  bsb hash 011d6d0374c716bf [0,0,0,0,0,0,0]
+  vorg hash 011d6d0374c716bf [0,0,0,0,0,0,0]
+at  scalars 2 [0,0]
+  advance hash 011d6d0374c716bf [0,0,0,0,0,0,0]
+  tsb hash 011d6d0374c716bf [0,0,0,0,0,0,0]
+  bsb hash 011d6d0374c716bf [0,0,0,0,0,0,0]
+  vorg hash 011d6d0374c716bf [0,0,0,0,0,0,0]
+at 11469 scalars 2 [0,45876]
+  advance hash 011d6d0374c716bf [0,0,0,0,0,0,0]
+  tsb hash 69d307cc20f6ef8d [none,none,none,none,none,none,none]
+  bsb hash 69d307cc20f6ef8d [none,none,none,none,none,none,none]
+  vorg hash 011d6d0374c716bf [0,0,0,0,0,0,0]
+plain advance 0 tsb 0 bsb 0 vorg 0
+MVAR: the MVAR table is missing
+cvar: the cvar table is missing

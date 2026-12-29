@@ -1,0 +1,79 @@
+file 196004
+font 0
+GDEF len 740
+gdef version 1.0 offsets 262 0 0 12 versioned none none none none none none none
+gdef ranges 0..4 4..6 6..8 8..10 10..12 12..12 12..12 12..12 12..12 12..12 12..12 12..12 min 0..12 bytes 12 data 740
+glyph_class_def format 2 population 515 min 0..478 original format 2 population 515 min 0..478 extended null
+glyph_classes [4:Base 5:Base 6:Base 7:Base 8:Base 9:Base 10:Base 11:Base 12:Base 13:Base 14:Base 15:Base 16:Base 17:Base 18:Base 19:Base 20:Base 21:Base 22:Base 23:Base 24:Base 25:Base 26:Base 27:Base]
+mark_attach_class_def format 2 population 241 min 0..250 original format 2 population 241 min 0..250 extended null
+attach_list null
+original_attach_list null
+attach_list2 null
+lig_caret_list null
+original_lig_caret_list null lig_caret_list2 null
+mark_glyph_sets null
+original_mark_glyph_sets null
+mark_glyph_sets2 null
+item_var_store null
+GPOS len 6888
+version 1.0 script_list_offset 10 feature_list_offset 34 lookup_list_offset 76
+feature_variations_offset none script_list2_offset none feature_list2_offset none lookup_list2_offset none
+ranges 0..4 4..6 6..8 8..10 10..10 10..10 10..10 10..10 min 0..10 bytes 10 data 6888
+script_list count 1 original count 1 extended null
+feature_list count 3 original count 3 extended null
+feature_variations null
+lookup_list original count 12 extended null
+lookup_list original count 12 data 6812
+lookup 0 chain_contextual type 8 flag 256 mark_filtering_set none
+lookup 0 subtables 1
+lookup 1 single type 1 flag 0 mark_filtering_set none
+lookup 1 subtables 1
+lookup 1 sub 0 single format 1 vf 4 data 1170 min 0..8 bytes 8
+lookup 1 sub 0 coverage format 2 population 139 min 0..142
+lookup 1 sub 0 f1 coverage_offset 8 ranges 0..2 2..4 4..6 6..8
+lookup 1 sub 0 record 4@6 - - 280 - - - - - bytes 2
+lookup 2 single type 1 flag 0 mark_filtering_set none
+lookup 2 subtables 1
+lookup 2 sub 0 single format 1 vf 4 data 1186 min 0..8 bytes 8
+lookup 2 sub 0 coverage format 2 population 139 min 0..142
+lookup 2 sub 0 f1 coverage_offset 24 ranges 0..2 2..4 4..6 6..8
+lookup 2 sub 0 record 4@6 - - 350 - - - - - bytes 2
+lookup 3 single type 1 flag 0 mark_filtering_set none
+lookup 3 subtables 1
+lookup 3 sub 0 single format 1 vf 4 data 1202 min 0..8 bytes 8
+lookup 3 sub 0 coverage format 2 population 139 min 0..142
+lookup 3 sub 0 f1 coverage_offset 40 ranges 0..2 2..4 4..6 6..8
+lookup 3 sub 0 record 4@6 - - 175 - - - - - bytes 2
+lookup 4 single type 1 flag 0 mark_filtering_set none
+lookup 4 subtables 1
+lookup 4 sub 0 single format 1 vf 4 data 1218 min 0..8 bytes 8
+lookup 4 sub 0 coverage format 2 population 139 min 0..142
+lookup 4 sub 0 f1 coverage_offset 56 ranges 0..2 2..4 4..6 6..8
+lookup 4 sub 0 record 4@6 - - 80 - - - - - bytes 2
+lookup 5 single type 1 flag 0 mark_filtering_set none
+lookup 5 subtables 1
+lookup 5 sub 0 single format 1 vf 4 data 1240 min 0..8 bytes 8
+lookup 5 sub 0 coverage format 1 population 1 min 0..6
+lookup 5 sub 0 f1 coverage_offset 8 ranges 0..2 2..4 4..6 6..8
+lookup 5 sub 0 record 4@6 - - 280 - - - - - bytes 2
+lookup 6 single type 1 flag 0 mark_filtering_set none
+lookup 6 subtables 1
+lookup 6 sub 0 single format 1 vf 4 data 1256 min 0..8 bytes 8
+lookup 6 sub 0 coverage format 1 population 1 min 0..6
+lookup 6 sub 0 f1 coverage_offset 24 ranges 0..2 2..4 4..6 6..8
+lookup 6 sub 0 record 4@6 - - 160 - - - - - bytes 2
+lookup 7 single type 1 flag 0 mark_filtering_set none
+lookup 7 subtables 1
+lookup 7 sub 0 single format 1 vf 4 data 1272 min 0..8 bytes 8
+lookup 7 sub 0 coverage format 1 population 1 min 0..6
+lookup 7 sub 0 f1 coverage_offset 40 ranges 0..2 2..4 4..6 6..8
+lookup 7 sub 0 record 4@6 - - 275 - - - - - bytes 2
+lookup 8 mark_to_base type 4 flag 0 mark_filtering_set none
+lookup 8 subtables 1
+lookup 9 mark_to_base type 4 flag 0 mark_filtering_set none
+lookup 9 subtables 1
+lookup 10 mark_to_base type 4 flag 0 mark_filtering_set none
+lookup 10 subtables 1
+lookup 11 mark_to_mark type 6 flag 512 mark_filtering_set none
+lookup 11 subtables 1
+lookups len 12 get_end error Invalid index 12 for font collection

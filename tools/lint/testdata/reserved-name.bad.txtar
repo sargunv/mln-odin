@@ -1,0 +1,29 @@
+# Parameters, named results and package-level names never take a reserved name: portmap's
+# RESERVED_IMPORTS, or a name the package imports a port package by (in any of its files).
+want engine/a.odin:5 reserved-name
+want engine/a.odin:5 reserved-name
+want engine/a.odin:5 reserved-name
+want engine/a.odin:9 reserved-name
+want engine/a.odin:14 reserved-name
+want engine/b.odin:4 reserved-name
+-- engine/a.odin --
+package mln_engine
+
+import mln_style "mln:style"
+
+read :: proc(time: f64, c: int) -> (bytes: []u8) {
+	return nil
+}
+
+log :: proc() {}
+
+each :: proc(f: proc(slice: []int)) -> proc(json: string) {
+	_ = mln_style.X
+	_ = f
+	return proc(json: string) {}
+}
+-- engine/b.odin --
+package mln_engine
+
+// `mln_style` is imported in a.odin.
+draw :: proc(mln_style: int) {}

@@ -1,0 +1,32 @@
+face 0
+maxp num_glyphs None
+OS/2 missing
+name len 20
+name version 28354 count 18324 storage_offset 9798 lang_tag_count None lang_tag_records None string_data 0
+name ranges 0..2 2..4 4..6 6..219894 219894..219896 219896..219896
+name min_byte_range 0..219894 min_table_bytes 0
+name @0 error An offset was out of bounds
+name @1 error An offset was out of bounds
+name @2 error An offset was out of bounds
+name @3 error An offset was out of bounds
+name @4 error An offset was out of bounds
+name @5 error An offset was out of bounds
+name @6 count 18324 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..219894
+name @7 count 18324 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..219894
+name @8 count 18324 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..219894
+name @9 count 18324 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..219894
+name @10 count 18324 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..219894
+name @11 count 18324 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..219894
+name @12 count 18324 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..219894
+name @13 count 18324 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..219894
+name @14 count 18324 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..219894
+name @15 count 18324 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..219894
+name @16 count 18324 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..219894
+name @17 count 18324 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..219894
+name @18 count 18324 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..219894
+name @19 count 18324 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..219894
+name @20 count 18324 records 0 lang_tag_count None lang_tag_records None string_data 0 min 0..219894
+post missing
+hdmx missing
+gasp missing
+VORG missing

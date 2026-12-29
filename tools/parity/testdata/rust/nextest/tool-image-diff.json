@@ -1,0 +1,13 @@
+{
+"package": "mln-rs-image-diff",
+"binaries": [
+ {"binary_id":"mln-rs-image-diff","binary_name":"image_diff","cargo_kind":"lib"}
+],
+"tests": [
+ {"binary_id":"mln-rs-image-diff","path":"tests::a_difference_within_the_threshold_is_none","result":"pass"},
+ {"binary_id":"mln-rs-image-diff","path":"tests::a_pixel_of_another_color_differs_and_is_drawn_red","result":"pass"},
+ {"binary_id":"mln-rs-image-diff","path":"tests::a_semi_transparent_pixel_compares_as_composited_over_white","result":"pass"},
+ {"binary_id":"mln-rs-image-diff","path":"tests::a_transparent_pixel_matches_a_white_one","result":"pass"},
+ {"binary_id":"mln-rs-image-diff","path":"tests::equal_images_differ_nowhere","result":"pass"}
+]
+}

@@ -1,0 +1,41 @@
+# https://mise.jdx.dev: the tools that build and check the tree, and the tasks
+# that run them. `mise install` installs the tools, `mise tasks` lists the tasks
+# and `mise run <task>` runs one. The tasks are scripts in .config/mise/tasks/;
+# all but `deps:` and `bench:fixtures` are commands of build.sh.
+
+min_version = "2026.10.0"
+
+[settings]
+experimental = true
+pin = true
+lockfile = true
+lockfile_mode = "generate"
+lockfile_platforms = ["linux-arm64", "linux-x64", "macos-arm64", "windows-x64"]
+task.disable_spec_from_run_scripts = true
+
+[tools]
+odin = "dev-2026-12"
+# odinfmt, the formatter (`mise run fmt`), ships in ols's release of the same
+# name as the compiler's.
+ols = "dev-2026-12"
+# Builds the C ABI suite.
+"aqua:Kitware/CMake" = "4.5.1"
+
+[bootstrap.packages]
+# The Vulkan loader and headers, which the C ABI suite's graphics fixtures
+# include and load whatever the backend (`mise bootstrap packages apply`).
+"brew:vulkan-loader" = { version = "latest", os = "macos" }
+"brew:vulkan-headers" = { version = "latest", os = "macos" }
+
+# The style spec's shared tests, which the render and expression suites and some
+# unit tests read, at the commit that the task pins: any `mise run` or
+# `mise exec` downloads them while they are missing or older than the pin.
+[deps.style-spec]
+auto = true
+description = "Download the MapLibre Style Spec's shared tests"
+sources = [".config/mise/tasks/deps/style-spec"]
+outputs = [
+  "upstream/tools/render-test/testdata/style-spec/COMMIT",
+  "upstream/tools/expression-test/testdata/style-spec/COMMIT",
+]
+run = "mise run --no-deps deps:style-spec"

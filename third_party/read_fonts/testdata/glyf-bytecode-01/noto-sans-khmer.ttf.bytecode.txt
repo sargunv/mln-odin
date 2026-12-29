@@ -1,0 +1,7 @@
+file 101444
+font 0
+hint_reliant false
+fpgm missing
+prep len=7
+block 5 fnv=3e837d16594353e6
+glyphs 678 instructed=0 errors=0

@@ -1,0 +1,222 @@
+// Render session wakes that name a delivery queue.
+
+#include <string.h>
+
+#include "support/delivery.h"
+#include "support/frames.h"
+#include "support/test_support.h"
+
+// Set on the thread that runs the case, which is the only one that dispatches.
+static MLN_TEST_THREAD_LOCAL bool on_case_thread;
+
+typedef struct queued_wake {
+  atomic_int off_thread;
+  atomic_int abandoned;
+  int calls;
+  int releases;
+  int calls_at_release;
+} queued_wake;
+
+static void count_call(void* user_data) {
+  queued_wake* wake = user_data;
+  if (!on_case_thread) {
+    atomic_fetch_add(&wake->off_thread, 1);
+    return;
+  }
+  wake->calls += 1;
+}
+
+static void count_release(void* user_data) {
+  queued_wake* wake = user_data;
+  if (!on_case_thread) {
+    atomic_fetch_add(&wake->off_thread, 1);
+    return;
+  }
+  wake->releases += 1;
+  wake->calls_at_release = wake->calls;
+}
+
+typedef struct release_wait {
+  mln_delivery_queue queue;
+  const queued_wake* wake;
+  mln_status failure;
+} release_wait;
+
+static bool dispatched_release(void* context) {
+  release_wait* wait = context;
+  const mln_status status = mln_delivery_queue_dispatch(wait->queue, NULL);
+  if (status != MLN_STATUS_OK) {
+    wait->failure = status;
+    return true;
+  }
+  return wait->wake->releases != 0;
+}
+
+typedef struct queue_wakes_wait {
+  const mln_test_delivery_queue* queue;
+  int count;
+} queue_wakes_wait;
+
+static bool queue_woken(void* context) {
+  const queue_wakes_wait* wait = context;
+  return atomic_load(&wait->queue->wakes) >= wait->count;
+}
+
+// Services the fixture until the queue's own wake has run `count` times: each
+// time, the empty queue gained the frame wake's call.
+static void wait_for_queue_wakes(
+  const mln_test_render_fixture* fixture, const mln_test_delivery_queue* queue,
+  int count
+) {
+  queue_wakes_wait wait = {.queue = queue, .count = count};
+  MLN_TEST_OK(mln_test_render_step_until(
+    fixture, queue_woken, &wait, mln_test_deadline_default(),
+    "the frame wake's queued call"
+  ));
+}
+
+static void a_queued_frame_wake_runs_only_while_its_results_wait(void) {
+  on_case_thread = true;
+  static queued_wake wake;
+  memset(&wake, 0, sizeof(wake));
+  mln_test_delivery_queue queue;
+  mln_test_delivery_queue_create(&queue);
+  mln_runtime runtime = mln_test_create_runtime();
+  mln_map map = mln_test_create_map(runtime);
+  mln_test_render_prepare_map(map);
+  mln_render_attach_options options = {
+    .size = sizeof(mln_render_attach_options)
+  };
+  options.frame_wake = (mln_wake){
+    .callback = count_call,
+    .user_data = &wake,
+    .release_user_data = count_release,
+    .queue = queue.handle,
+  };
+  options.driver_work_wake = mln_test_pulse_wake();
+  mln_test_completion attach = mln_test_completion_default(0);
+  mln_test_render_fixture fixture = {0};
+  MLN_TEST_OK(mln_test_render_fixture_start_attach(
+    map, &options, &attach.descriptor, &fixture
+  ));
+  MLN_TEST_OK(mln_test_render_fixture_finish_operation(&fixture, &attach));
+  mln_test_completion_destroy(&attach);
+
+  // A drain that takes the results before the queue runs the call skips it.
+  mln_test_render_demand_forced(&fixture, 1);
+  wait_for_queue_wakes(&fixture, &queue, 1);
+  mln_render_frame_batch batch = MLN_HANDLE_NULL;
+  MLN_TEST_OK(mln_test_drain_frame_results(fixture.map, &batch, NULL));
+  TEST_ASSERT_NOT_EQUAL_UINT64(MLN_HANDLE_NULL, batch);
+  mln_handle_dispose(batch, NULL);
+  MLN_TEST_OK(mln_delivery_queue_dispatch(queue.handle, NULL));
+  TEST_ASSERT_EQUAL_INT(0, wake.calls);
+
+  // Results that still wait when the queue runs the call wake the host once.
+  mln_test_render_demand_forced(&fixture, 2);
+  wait_for_queue_wakes(&fixture, &queue, 2);
+  MLN_TEST_OK(mln_delivery_queue_dispatch(queue.handle, NULL));
+  TEST_ASSERT_EQUAL_INT(1, wake.calls);
+  mln_handle_dispose(mln_test_render_wait_for_results(&fixture), NULL);
+
+  MLN_TEST_OK(mln_test_map_detach_target(fixture.map));
+  release_wait wait = {
+    .queue = queue.handle, .wake = &wake, .failure = MLN_STATUS_OK
+  };
+  TEST_ASSERT_TRUE(mln_test_await(
+    dispatched_release, &wait, mln_test_deadline_default(),
+    "the queued wake's release"
+  ));
+  MLN_TEST_OK(wait.failure);
+  TEST_ASSERT_EQUAL_INT(1, wake.calls);
+  TEST_ASSERT_EQUAL_INT(1, wake.releases);
+  TEST_ASSERT_EQUAL_INT(1, wake.calls_at_release);
+  TEST_ASSERT_EQUAL_INT(0, atomic_load(&wake.off_thread));
+
+  mln_test_render_fixture_destroy(&fixture);
+  mln_test_destroy_map(map);
+  mln_test_destroy_runtime(runtime);
+  mln_test_delivery_queue_release(&queue);
+}
+
+static void count_abandoned(void* user_data) {
+  queued_wake* wake = user_data;
+  atomic_fetch_add(&wake->abandoned, 1);
+  mln_test_pulse();
+}
+
+static void releasing_the_queue_reports_an_abandoned_wake(void) {
+  on_case_thread = true;
+  static queued_wake wake;
+  memset(&wake, 0, sizeof(wake));
+  mln_test_delivery_queue queue;
+  mln_test_delivery_queue_create_abandoning(&queue, count_abandoned);
+  mln_runtime runtime = mln_test_create_runtime();
+  mln_map map = mln_test_create_map(runtime);
+  mln_test_render_prepare_map(map);
+  mln_render_attach_options options = {
+    .size = sizeof(mln_render_attach_options)
+  };
+  options.frame_wake = (mln_wake){
+    .callback = count_call,
+    .user_data = &wake,
+    .release_user_data = count_release,
+    .queue = queue.handle,
+  };
+  options.driver_work_wake = mln_test_pulse_wake();
+  mln_test_completion attach = mln_test_completion_default(0);
+  mln_test_render_fixture fixture = {0};
+  MLN_TEST_OK(mln_test_render_fixture_start_attach(
+    map, &options, &attach.descriptor, &fixture
+  ));
+  MLN_TEST_OK(mln_test_render_fixture_finish_operation(&fixture, &attach));
+  mln_test_completion_destroy(&attach);
+
+  mln_test_delivery_queue_release(&queue);
+
+  MLN_TEST_OK(mln_test_map_detach_target(fixture.map));
+  mln_test_render_fixture_destroy(&fixture);
+  mln_test_destroy_map(map);
+  mln_test_destroy_runtime(runtime);
+  TEST_ASSERT_TRUE(mln_test_wait_for_count(&wake.abandoned, 1));
+  TEST_ASSERT_EQUAL_INT(1, atomic_load(&wake.abandoned));
+  TEST_ASSERT_EQUAL_INT(0, wake.releases);
+  TEST_ASSERT_EQUAL_INT(0, atomic_load(&wake.off_thread));
+}
+
+static void ignore_wake(void* user_data) { (void)user_data; }
+
+static void attach_checks_a_wake_queue(void) {
+  mln_test_delivery_queue queue;
+  mln_test_delivery_queue_create(&queue);
+  mln_runtime runtime = mln_test_create_runtime();
+  mln_map map = mln_test_create_map(runtime);
+  mln_render_attach_options options = {
+    .size = sizeof(mln_render_attach_options)
+  };
+  options.frame_wake.queue = queue.handle;
+  mln_test_completion attach = mln_test_completion_default(0);
+  mln_test_render_fixture fixture = {0};
+  MLN_TEST_STATUS(
+    MLN_STATUS_INVALID_ARGUMENT, mln_test_render_fixture_start_attach(
+                                   map, &options, &attach.descriptor, &fixture
+                                 )
+  );
+  mln_test_delivery_queue_release(&queue);
+  options.frame_wake.callback = ignore_wake;
+  MLN_TEST_STATUS(
+    MLN_STATUS_INVALID_STATE, mln_test_render_fixture_start_attach(
+                                map, &options, &attach.descriptor, &fixture
+                              )
+  );
+  mln_test_completion_reject(&attach);
+  mln_test_completion_destroy(&attach);
+  mln_test_destroy_map(map);
+  mln_test_destroy_runtime(runtime);
+}
+
+MLN_TEST_GROUP {
+  RUN_TEST(a_queued_frame_wake_runs_only_while_its_results_wait);
+  RUN_TEST(releasing_the_queue_reports_an_abandoned_wake);
+  RUN_TEST(attach_checks_a_wake_queue);
+}

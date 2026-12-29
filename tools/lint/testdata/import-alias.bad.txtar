@@ -1,0 +1,31 @@
+# Port imports take the Rust lib name; support, testkit and sys/* take none.
+want tools/bench/a.odin:3 import-alias
+want tools/bench/a.odin:4 import-alias
+want tools/bench/b.odin:3 import-alias
+want style/a.odin:3 import-alias
+-- tools/bench/a.odin --
+package mln_tools_bench
+
+import "mln:engine"
+import sup "mln:support"
+
+f :: proc() {
+	_ = engine.X
+	_ = sup.Y
+}
+-- tools/bench/b.odin --
+package mln_tools_bench
+
+import engine "mln:engine"
+
+g :: proc() {
+	_ = engine.X
+}
+-- style/a.odin --
+package mln_style
+
+import geo "mln:third_party/geo_types"
+
+f :: proc(n: int) -> geo.Point {
+	return {}
+}

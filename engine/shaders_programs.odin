@@ -1,0 +1,95 @@
+package mln_engine
+
+// The engine's programs.
+//
+// A program's address is its identity.
+
+import mln_gfx "mln:gfx"
+
+// Not written after start.
+programs_clipping_mask := mln_gfx.Program {
+	name                = "ClippingMaskProgram",
+	projection          = .Per_Draw,
+	attributes          = []mln_gfx.Attribute{POS},
+	instance_attributes = {},
+	textures            = {},
+	sources             = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_clipping_mask),
+}
+
+// Not written after start.
+programs_globe_depth := mln_gfx.Program {
+	name                = "GlobeDepthShader",
+	projection          = .Per_Draw,
+	attributes          = []mln_gfx.Attribute{POS},
+	instance_attributes = {},
+	textures            = {},
+	sources             = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_globe_depth),
+}
+
+// Not written after start.
+programs_sky := mln_gfx.Program {
+	name                = "SkyShader",
+	buffers             = []mln_gfx.Program_Buffer {
+		mln_gfx.program_buffer_uniform(&sky_props_ubo_block, "sky", 0, .Both),
+	},
+	projection          = .None,
+	attributes          = []mln_gfx.Attribute{POS},
+	instance_attributes = {},
+	textures            = {},
+	sources             = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_sky),
+}
+
+// Not written after start.
+programs_atmosphere := mln_gfx.Program {
+	name                = "AtmosphereShader",
+	buffers             = []mln_gfx.Program_Buffer {
+		mln_gfx.program_buffer_uniform(&atmosphere_props_ubo_block, "atmosphere", 0, .Both),
+	},
+	projection          = .None,
+	attributes          = []mln_gfx.Attribute{POS},
+	instance_attributes = {},
+	textures            = {},
+	sources             = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_atmosphere),
+}
+
+// A layer drawn into a texture, composited onto the frame. Not written after
+// start.
+programs_layer_composite := mln_gfx.Program {
+	name                = "LayerCompositeShader",
+	buffers             = []mln_gfx.Program_Buffer {
+		mln_gfx.program_buffer_uniform(&layer_composite_ubo_block, "props", 0, .Fragment),
+	},
+	projection          = .None,
+	attributes          = []mln_gfx.Attribute{POS},
+	instance_attributes = {},
+	textures            = []mln_gfx.Program_Texture {
+		{name = "image", read = .Texels, stages = .Fragment},
+		{name = "backdrop", read = .Texels, stages = .Fragment},
+	},
+	sources             = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_layer_composite),
+}
+
+// A video frame's planes, in memory or imported from the GPU, drawn into
+// an RGBA texture of the frame's size. NV12 stores Cb and Cr together
+// in the second plane. I420 stores Cr in a separate third plane. Not written
+// after start.
+programs_video_frame := mln_gfx.Program {
+	name                = "VideoFrameShader",
+	buffers             = []mln_gfx.Program_Buffer {
+		mln_gfx.program_buffer_uniform(&video_frame_props_ubo_block, "props", 0, .Fragment),
+	},
+	projection          = .None,
+	attributes          = []mln_gfx.Attribute{POS},
+	instance_attributes = {},
+	textures            = []mln_gfx.Program_Texture {
+		{name = "plane0", stages = .Fragment},
+		{name = "plane1", stages = .Fragment, variants = "VIDEO_CHROMA"},
+		{name = "plane2", stages = .Fragment, variants = "VIDEO_CR"},
+	},
+	// `EXTERNAL_u_plane0` is only declared here (not in a `Variants` string or
+	// `Sources.defines`) so GL ES can declare `u_plane0` as
+	// `samplerExternalOES` without adding variants to the offline Vulkan SPIR-V
+	// pack.
+	defines             = []string{"VIDEO_CHROMA", "VIDEO_CR", "EXTERNAL_u_plane0"},
+	sources             = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_video_frame),
+}

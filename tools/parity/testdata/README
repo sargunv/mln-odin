@@ -1,0 +1,16 @@
+Made-up inputs of the parity tool's tests (parity_test.odin), not Rust output:
+two baselines, the recorded outcomes of a Rust crate's nextest run, a names.tsv
+with their test rows, and test reports in core:testing's JSON shape.
+
+- demo: crate `mln-rs-demo` (lib `mln_demo`, test target `integration`), whose
+  tests names.tsv places in demo, demo/tests/unit (a moved test) and
+  demo/tests/integration, with one dropped row and one row the baseline
+  has no result for.
+- tool: a bin-only crate `mln-rs-tool` (binary `tool`) whose tests are in tools/tool,
+  with one test names.tsv has no row for.
+
+reports/mln_demo.json disagrees with the baseline in every way the tool
+reports; reports/mismatch-free/ holds reports that agree with it; reports/open/
+holds reports in build.sh test's shape (`status`, `file`) with gated and
+skipped tests, and one of third_party/lib, which names.tsv does not cover.
+collection/ is the collection that holds the packages: one file each.

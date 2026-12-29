@@ -1,0 +1,10 @@
+version 1 empty false
+glyph 1 v1
+ v1
+  clip_box none
+  extents 0x42c80000 0x446d8000 0x44480000 0x442f0000
+  paint 1 e2e245b35dd01b30 ok
+   fill_glyph 1 - linear 0x42c80000 0x437a0000 0x44610000 0x437a0000 extend 1 stops 2 (0x00000000 0 0x3f800000) (0x3f800000 1 0x3f800000)
+  defaults 3 564dff8d1b8919e8 ok
+  caching 3 564dff8d1b8919e8 ok
+found 1

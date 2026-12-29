@@ -1,0 +1,244 @@
+x283f503cc3a93e6129	-	0 Group 0,1,1-9,1,9 CaptureName 1 4,1,5-6,1,6 xc3a9 1 Literal 7,1,7-8,1,8 Verbatim 97
+x283f503ccea9313e6129	-	0 Group 0,1,1-10,1,10 CaptureName 1 4,1,5-7,1,7 xcea931 1 Literal 8,1,8-9,1,9 Verbatim 97
+x283f503c61d9a13e7829	-	0 Group 0,1,1-10,1,10 CaptureName 1 4,1,5-7,1,7 x61d9a1 1 Literal 8,1,8-9,1,9 Verbatim 120
+x283f503c61e285ab3e7829	-	0 Group 0,1,1-11,1,10 CaptureName 1 4,1,5-8,1,7 x61e285ab 1 Literal 9,1,8-10,1,9 Verbatim 120
+x283f503ce285ab3e7829	-	0 Group 0,1,1-10,1,9 CaptureName 1 4,1,5-7,1,6 xe285ab 1 Literal 8,1,7-9,1,8 Verbatim 120
+x283f503c61c2bd3e7829	-	0 Group 0,1,1-10,1,10 CaptureName 1 4,1,5-7,1,7 x61c2bd 1 Literal 8,1,8-9,1,9 Verbatim 120
+x283f503ccab03e7829	-	0 Group 0,1,1-9,1,9 CaptureName 1 4,1,5-6,1,6 xcab0 1 Literal 7,1,7-8,1,8 Verbatim 120
+x283f503c61cd853e7829	-	0 Group 0,1,1-10,1,10 CaptureName 1 4,1,5-7,1,7 x61cd85 1 Literal 8,1,8-9,1,9 Verbatim 120
+x283f503ccd853e7829	-	0 Group 0,1,1-9,1,9 CaptureName 1 4,1,5-6,1,6 xcd85 1 Literal 7,1,7-8,1,8 Verbatim 120
+x283f503ce4b8ade696873e7829	-	0 Group 0,1,1-13,1,10 CaptureName 1 4,1,5-10,1,7 xe4b8ade69687 1 Literal 11,1,8-12,1,9 Verbatim 120
+x283f503c5f3e7829	-	0 Group 0,1,1-8,1,9 CaptureName 1 4,1,5-5,1,6 x5f 1 Literal 6,1,7-7,1,8 Verbatim 120
+x283f503c5f313e7829	-	0 Group 0,1,1-9,1,10 CaptureName 1 4,1,5-6,1,7 x5f31 1 Literal 7,1,8-8,1,9 Verbatim 120
+x283f503c612e625b305d3e7829	-	0 Group 0,1,1-13,1,14 CaptureName 1 4,1,5-10,1,11 x612e625b305d 1 Literal 11,1,12-12,1,13 Verbatim 120
+x283f503c613e7829283f3c623e7929283f503c633e7a29	-	0 Concat 0,1,1-23,1,24 3 Group 0,1,1-8,1,9 CaptureName 1 4,1,5-5,1,6 x61 1 Literal 6,1,7-7,1,8 Verbatim 120 Group 8,1,9-15,1,16 CaptureName 0 11,1,12-12,1,13 x62 2 Literal 13,1,14-14,1,15 Verbatim 121 Group 15,1,16-23,1,24 CaptureName 1 19,1,20-20,1,21 x63 3 Literal 21,1,22-22,1,23 Verbatim 122
+x286129283f503c6e3e6229286329283f3a6429283f3c6d3e6529	-	0 Concat 0,1,1-26,1,27 5 Group 0,1,1-3,1,4 CaptureIndex 1 Literal 1,1,2-2,1,3 Verbatim 97 Group 3,1,4-11,1,12 CaptureName 1 7,1,8-8,1,9 x6e 2 Literal 9,1,10-10,1,11 Verbatim 98 Group 11,1,12-14,1,15 CaptureIndex 3 Literal 12,1,13-13,1,14 Verbatim 99 Group 14,1,15-19,1,20 NonCapturing 16,1,17-16,1,17 0 Literal 17,1,18-18,1,19 Verbatim 100 Group 19,1,20-26,1,27 CaptureName 0 22,1,23-23,1,24 x6d 4 Literal 24,1,25-25,1,26 Verbatim 101
+x283f503c613e3e29	-	0 Group 0,1,1-8,1,9 CaptureName 1 4,1,5-5,1,6 x61 1 Literal 6,1,7-7,1,8 Verbatim 62
+x283f782961e2808362e3808063c28564c2a065e19a8066e280a867	-	0 Concat 0,1,1-27,1,18 8 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace Literal 4,1,5-5,1,6 Verbatim 97 Literal 8,1,7-9,1,8 Verbatim 98 Literal 12,1,9-13,1,10 Verbatim 99 Literal 15,1,11-16,1,12 Verbatim 100 Literal 18,1,13-19,1,14 Verbatim 101 Literal 22,1,15-23,1,16 Verbatim 102 Literal 26,1,17-27,1,18 Verbatim 103
+x283f782961e2808e62	-	0 Concat 0,1,1-9,1,8 4 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace Literal 4,1,5-5,1,6 Verbatim 97 Literal 5,1,6-8,1,7 Verbatim 8206 Literal 8,1,7-9,1,8 Verbatim 98
+x283f782961e1a08e62	-	0 Concat 0,1,1-9,1,8 4 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace Literal 4,1,5-5,1,6 Verbatim 97 Literal 5,1,6-8,1,7 Verbatim 6158 Literal 8,1,7-9,1,8 Verbatim 98
+x283f78295c787b20342031207d	-	0 Concat 0,1,1-13,1,14 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace Literal 4,1,5-13,1,14 HexBrace X 65
+x283f78295c7820342031	-	0 Concat 0,1,1-10,1,11 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace Literal 4,1,5-10,1,11 HexFixed X 65
+x283f78295c752030203020342031	-	0 Concat 0,1,1-14,1,15 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace Literal 4,1,5-14,1,15 HexFixed UnicodeShort 65
+x283f78295c5520302030203020302030203020342031	-	0 Concat 0,1,1-22,1,23 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace Literal 4,1,5-22,1,23 HexFixed UnicodeLong 65
+x283f7829617b2032202c2033207d203f	-	0 Concat 0,1,1-16,1,17 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace Repetition 4,1,5-16,1,17 5,1,6-16,1,17 Bounded 2 3 0 Literal 4,1,5-5,1,6 Verbatim 97
+x283f7829617b2032207d	-	0 Concat 0,1,1-10,1,11 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace Repetition 4,1,5-10,1,11 5,1,6-10,1,11 Exactly 2 1 Literal 4,1,5-5,1,6 Verbatim 97
+x283f7829617b2032202c207d	-	0 Concat 0,1,1-12,1,13 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace Repetition 4,1,5-12,1,13 5,1,6-12,1,13 AtLeast 2 1 Literal 4,1,5-5,1,6 Verbatim 97
+x283f7829617b32202320630a2c20337d	-	1 8,1,9-12,2,1 x2063 Concat 0,1,1-16,2,5 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace Repetition 4,1,5-16,2,5 5,1,6-16,2,5 Bounded 2 3 1 Literal 4,1,5-5,1,6 Verbatim 97
+x283f78295c627b207374617274207d	-	0 Concat 0,1,1-15,1,16 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace Assertion 4,1,5-15,1,16 WordBoundaryStart
+x283f78295c627b20732074206120722074207d	-	0 Concat 0,1,1-19,1,20 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace Assertion 4,1,5-19,1,20 WordBoundaryStart
+x283f78295c627b2035207d	-	0 Concat 0,1,1-11,1,12 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace Repetition 4,1,5-11,1,12 6,1,7-11,1,12 Exactly 5 1 Assertion 4,1,5-6,1,7 WordBoundary
+x283f78295c707b20477265656b207d	-	0 Concat 0,1,1-15,1,16 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace ClassUnicode 4,1,5-15,1,16 0 Named x477265656b
+x283f78295c707b20736378203d20477265656b207d	-	0 Concat 0,1,1-21,1,22 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace ClassUnicode 4,1,5-21,1,22 0 NamedValue Equal x736378 x477265656b
+x283f78295c70204c	-	0 Concat 0,1,1-8,1,9 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace ClassUnicode 4,1,5-8,1,9 0 OneLetter 76
+x283f78295c50204c	-	0 Concat 0,1,1-8,1,9 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace ClassUnicode 4,1,5-8,1,9 1 OneLetter 76
+x283f78295b205e2061205d	-	0 Concat 0,1,1-11,1,12 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace ClassBracketed 4,1,5-11,1,12 1 Item Literal 8,1,9-9,1,10 Verbatim 97
+x283f78295b205d205d	-	0 Concat 0,1,1-9,1,10 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace ClassBracketed 4,1,5-9,1,10 0 Item Literal 6,1,7-7,1,8 Verbatim 93
+x283f78295b202d2061205d	-	0 Concat 0,1,1-11,1,12 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace ClassBracketed 4,1,5-11,1,12 0 Item Union 6,1,7-9,1,10 2 Literal 6,1,7-7,1,8 Verbatim 45 Literal 8,1,9-9,1,10 Verbatim 97
+x283f78295b2061202d207a205d	-	0 Concat 0,1,1-13,1,14 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace ClassBracketed 4,1,5-13,1,14 0 Item Range 6,1,7-11,1,12 6,1,7-7,1,8 Verbatim 97 10,1,11-11,1,12 Verbatim 122
+x283f78295b2061202d2d2062205d	-	0 Concat 0,1,1-14,1,15 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace ClassBracketed 4,1,5-14,1,15 0 BinaryOp 6,1,7-12,1,13 Difference Item Literal 6,1,7-7,1,8 Verbatim 97 Item Literal 11,1,12-12,1,13 Verbatim 98
+x283f78295b2061202620262062205d	-	0 Concat 0,1,1-15,1,16 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace ClassBracketed 4,1,5-15,1,16 0 Item Union 6,1,7-13,1,14 4 Literal 6,1,7-7,1,8 Verbatim 97 Literal 8,1,9-9,1,10 Verbatim 38 Literal 10,1,11-11,1,12 Verbatim 38 Literal 12,1,13-13,1,14 Verbatim 98
+x283f78295b205b3a616c7068613a5d205d	-	0 Concat 0,1,1-17,1,18 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace ClassBracketed 4,1,5-17,1,18 0 Item Ascii 6,1,7-15,1,16 Alpha 0
+x283f78295b205b203a20616c706861203a205d205d	-	0 Concat 0,1,1-21,1,22 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace ClassBracketed 4,1,5-21,1,22 0 Item Bracketed 6,1,7-19,1,20 0 Item Union 8,1,9-17,1,18 7 Literal 8,1,9-9,1,10 Verbatim 58 Literal 10,1,11-11,1,12 Verbatim 97 Literal 11,1,12-12,1,13 Verbatim 108 Literal 12,1,13-13,1,14 Verbatim 112 Literal 13,1,14-14,1,15 Verbatim 104 Literal 14,1,15-15,1,16 Verbatim 97 Literal 16,1,17-17,1,18 Verbatim 58
+x283f78295b202320630a2061205d	-	1 6,1,7-10,2,1 x2063 Concat 0,1,1-14,2,5 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace ClassBracketed 4,1,5-14,2,5 0 Item Literal 11,2,2-12,2,3 Verbatim 97
+x283f78295b612d2320630a7a5d	-	1 7,1,8-11,2,1 x2063 Concat 0,1,1-13,2,3 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace ClassBracketed 4,1,5-13,2,3 0 Item Range 5,1,6-12,2,2 5,1,6-6,1,7 Verbatim 97 11,2,1-12,2,2 Verbatim 122
+x283f78292820612029	-	0 Concat 0,1,1-9,1,10 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace Group 4,1,5-9,1,10 CaptureIndex 1 Literal 6,1,7-7,1,8 Verbatim 97
+x283f782928203f3a20612029	-	0 Concat 0,1,1-12,1,13 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace Group 4,1,5-12,1,13 NonCapturing 7,1,8-7,1,8 0 Literal 9,1,10-10,1,11 Verbatim 97
+x283f7829283f3a20612029	-	0 Concat 0,1,1-11,1,12 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace Group 4,1,5-11,1,12 NonCapturing 6,1,7-6,1,7 0 Literal 8,1,9-9,1,10 Verbatim 97
+x283f782928203f503c6e3e20612029	-	0 Concat 0,1,1-15,1,16 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace Group 4,1,5-15,1,16 CaptureName 1 9,1,10-10,1,11 x6e 1 Literal 12,1,13-13,1,14 Verbatim 97
+x283f782961207c2062	-	0 Alternation 0,1,1-9,1,10 2 Concat 0,1,1-6,1,7 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace Literal 4,1,5-5,1,6 Verbatim 97 Literal 8,1,9-9,1,10 Verbatim 98
+x283f782961202a203f	-	0 Concat 0,1,1-9,1,10 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace Repetition 4,1,5-9,1,10 8,1,9-9,1,10 ZeroOrOne 1 Repetition 4,1,5-7,1,8 6,1,7-7,1,8 ZeroOrMore 1 Literal 4,1,5-5,1,6 Verbatim 97
+x283f78296120232063	-	1 6,1,7-9,1,10 x2063 Concat 0,1,1-9,1,10 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace Literal 4,1,5-5,1,6 Verbatim 97
+x283f7829612023	-	1 6,1,7-7,1,8 x Concat 0,1,1-7,1,8 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace Literal 4,1,5-5,1,6 Verbatim 97
+x283f7829230a230a61	-	2 4,1,5-6,2,1 x 6,2,1-8,3,1 x Concat 0,1,1-9,3,2 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace Literal 8,3,1-9,3,2 Verbatim 97
+x283f7829615c2062	-	0 Concat 0,1,1-8,1,9 4 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace Literal 4,1,5-5,1,6 Verbatim 97 Literal 5,1,6-7,1,8 Superfluous 32 Literal 7,1,8-8,1,9 Verbatim 98
+x283f78295c23	-	0 Concat 0,1,1-6,1,7 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace Literal 4,1,5-6,1,7 Meta 35
+x283f78295b5c205d	-	0 Concat 0,1,1-8,1,9 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace ClassBracketed 4,1,5-8,1,9 0 Item Literal 5,1,6-7,1,8 Superfluous 32
+x283f783a206120283f2d783a2062202920632029	-	0 Group 0,1,1-20,1,21 NonCapturing 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace Concat 4,1,5-19,1,20 3 Literal 5,1,6-6,1,7 Verbatim 97 Group 7,1,8-16,1,17 NonCapturing 9,1,10-11,1,12 2 9,1,10-10,1,11 Negation 10,1,11-11,1,12 Flag IgnoreWhitespace Concat 12,1,13-15,1,16 3 Literal 12,1,13-13,1,14 Verbatim 32 Literal 13,1,14-14,1,15 Verbatim 98 Literal 14,1,15-15,1,16 Verbatim 32 Literal 17,1,18-18,1,19 Verbatim 99
+x283f7829283f2d78292061	-	0 Concat 0,1,1-11,1,12 4 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace Flags 4,1,5-9,1,10 6,1,7-8,1,9 2 6,1,7-7,1,8 Negation 7,1,8-8,1,9 Flag IgnoreWhitespace Literal 9,1,10-10,1,11 Verbatim 32 Literal 10,1,11-11,1,12 Verbatim 97
+x61283f7829622063283f2d7829642065	-	0 Concat 0,1,1-16,1,17 8 Literal 0,1,1-1,1,2 Verbatim 97 Flags 1,1,2-5,1,6 3,1,4-4,1,5 1 3,1,4-4,1,5 Flag IgnoreWhitespace Literal 5,1,6-6,1,7 Verbatim 98 Literal 7,1,8-8,1,9 Verbatim 99 Flags 8,1,9-13,1,14 10,1,11-12,1,13 2 10,1,11-11,1,12 Negation 11,1,12-12,1,13 Flag IgnoreWhitespace Literal 13,1,14-14,1,15 Verbatim 100 Literal 14,1,15-15,1,16 Verbatim 32 Literal 15,1,16-16,1,17 Verbatim 101
+x283f7829286120283f2d78292062292063	-	0 Concat 0,1,1-17,1,18 3 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace Group 4,1,5-15,1,16 CaptureIndex 1 Concat 5,1,6-14,1,15 4 Literal 5,1,6-6,1,7 Verbatim 97 Flags 7,1,8-12,1,13 9,1,10-11,1,12 2 9,1,10-10,1,11 Negation 10,1,11-11,1,12 Flag IgnoreWhitespace Literal 12,1,13-13,1,14 Verbatim 32 Literal 13,1,14-14,1,15 Verbatim 98 Literal 16,1,17-17,1,18 Verbatim 99
+x28283f7829612062292063	-	0 Concat 0,1,1-11,1,12 3 Group 0,1,1-9,1,10 CaptureIndex 1 Concat 1,1,2-8,1,9 3 Flags 1,1,2-5,1,6 3,1,4-4,1,5 1 3,1,4-4,1,5 Flag IgnoreWhitespace Literal 5,1,6-6,1,7 Verbatim 97 Literal 7,1,8-8,1,9 Verbatim 98 Literal 9,1,10-10,1,11 Verbatim 32 Literal 10,1,11-11,1,12 Verbatim 99
+x283f7829283f69292061	-	0 Concat 0,1,1-10,1,11 3 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace Flags 4,1,5-8,1,9 6,1,7-7,1,8 1 6,1,7-7,1,8 Flag CaseInsensitive Literal 9,1,10-10,1,11 Verbatim 97
+x283f7829	-	0 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace
+x283f782920	-	0 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace
+x283f78295c20	-	0 Concat 0,1,1-6,1,7 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace Literal 4,1,5-6,1,7 Superfluous 32
+x612062	w	0 Concat 0,1,1-3,1,4 2 Literal 0,1,1-1,1,2 Verbatim 97 Literal 2,1,3-3,1,4 Verbatim 98
+x20	w	0 Empty 0,1,1-1,1,2
+x23	w	1 0,1,1-1,1,2 x Empty 0,1,1-1,1,2
+x2320630a	w	1 0,1,1-4,2,1 x2063 Empty 0,1,1-4,2,1
+x283f2d7829612062	w	0 Concat 0,1,1-8,1,9 4 Flags 0,1,1-5,1,6 2,1,3-4,1,5 2 2,1,3-3,1,4 Negation 3,1,4-4,1,5 Flag IgnoreWhitespace Literal 5,1,6-6,1,7 Verbatim 97 Literal 6,1,7-7,1,8 Verbatim 32 Literal 7,1,8-8,1,9 Verbatim 98
+x283f2d783a20612062202920632064	w	0 Concat 0,1,1-15,1,16 3 Group 0,1,1-11,1,12 NonCapturing 2,1,3-4,1,5 2 2,1,3-3,1,4 Negation 3,1,4-4,1,5 Flag IgnoreWhitespace Concat 5,1,6-10,1,11 5 Literal 5,1,6-6,1,7 Verbatim 32 Literal 6,1,7-7,1,8 Verbatim 97 Literal 7,1,8-8,1,9 Verbatim 32 Literal 8,1,9-9,1,10 Verbatim 98 Literal 9,1,10-10,1,11 Verbatim 32 Literal 12,1,13-13,1,14 Verbatim 99 Literal 14,1,15-15,1,16 Verbatim 100
+x5b2061205d	w	0 ClassBracketed 0,1,1-5,1,6 0 Item Literal 2,1,3-3,1,4 Verbatim 97
+x5c787b20342031207d	w	0 Literal 0,1,1-9,1,10 HexBrace X 65
+x61207b2031202c2032207d	w	0 Repetition 0,1,1-11,1,12 2,1,3-11,1,12 Bounded 1 2 1 Literal 0,1,1-1,1,2 Verbatim 97
+x5c20	w	0 Literal 0,1,1-2,1,3 Superfluous 32
+x5c0a	w	0 Literal 0,1,1-2,2,1 Superfluous 10
+x610d0a62	-	0 Concat 0,1,1-4,2,2 4 Literal 0,1,1-1,1,2 Verbatim 97 Literal 1,1,2-2,1,3 Verbatim 13 Literal 2,1,3-3,2,1 Verbatim 10 Literal 3,2,1-4,2,2 Verbatim 98
+x61202320630d0a2062	w	1 2,1,3-7,2,1 x20630d Concat 0,1,1-9,2,3 2 Literal 0,1,1-1,1,2 Verbatim 97 Literal 8,2,2-9,2,3 Verbatim 98
+x617b343239343936373239357d	-	0 Repetition 0,1,1-13,1,14 1,1,2-13,1,14 Exactly 4294967295 1 Literal 0,1,1-1,1,2 Verbatim 97
+x617b307d	-	0 Repetition 0,1,1-4,1,5 1,1,2-4,1,5 Exactly 0 1 Literal 0,1,1-1,1,2 Verbatim 97
+x617b30317d	-	0 Repetition 0,1,1-5,1,6 1,1,2-5,1,6 Exactly 1 1 Literal 0,1,1-1,1,2 Verbatim 97
+x617b20317d	-	0 Repetition 0,1,1-5,1,6 1,1,2-5,1,6 Exactly 1 1 Literal 0,1,1-1,1,2 Verbatim 97
+x617b31207d	-	0 Repetition 0,1,1-5,1,6 1,1,2-5,1,6 Exactly 1 1 Literal 0,1,1-1,1,2 Verbatim 97
+x617b2031202c2032207d	-	0 Repetition 0,1,1-10,1,11 1,1,2-10,1,11 Bounded 1 2 1 Literal 0,1,1-1,1,2 Verbatim 97
+x617b312c7d	-	0 Repetition 0,1,1-5,1,6 1,1,2-5,1,6 AtLeast 1 1 Literal 0,1,1-1,1,2 Verbatim 97
+x617be28083317d	-	0 Repetition 0,1,1-7,1,6 1,1,2-7,1,6 Exactly 1 1 Literal 0,1,1-1,1,2 Verbatim 97
+x617b317d7b327d	-	0 Repetition 0,1,1-7,1,8 4,1,5-7,1,8 Exactly 2 1 Repetition 0,1,1-4,1,5 1,1,2-4,1,5 Exactly 1 1 Literal 0,1,1-1,1,2 Verbatim 97
+x617b317d3f3f	-	0 Repetition 0,1,1-6,1,7 5,1,6-6,1,7 ZeroOrOne 1 Repetition 0,1,1-5,1,6 1,1,2-5,1,6 Exactly 1 0 Literal 0,1,1-1,1,2 Verbatim 97
+x787b317d2a	-	0 Repetition 0,1,1-5,1,6 4,1,5-5,1,6 ZeroOrMore 1 Repetition 0,1,1-4,1,5 1,1,2-4,1,5 Exactly 1 1 Literal 0,1,1-1,1,2 Verbatim 120
+x617b343239343936373239352c343239343936373239357d	-	0 Repetition 0,1,1-24,1,25 1,1,2-24,1,25 Bounded 4294967295 4294967295 1 Literal 0,1,1-1,1,2 Verbatim 97
+x617b2c357d	e	0 Repetition 0,1,1-5,1,6 1,1,2-5,1,6 Bounded 0 5 1 Literal 0,1,1-1,1,2 Verbatim 97
+x617b202c357d	e	0 Repetition 0,1,1-6,1,7 1,1,2-6,1,7 Bounded 0 5 1 Literal 0,1,1-1,1,2 Verbatim 97
+x617b2c307d3f	e	0 Repetition 0,1,1-6,1,7 1,1,2-6,1,7 Bounded 0 0 0 Literal 0,1,1-1,1,2 Verbatim 97
+x5c787b303030303030303030303030303034317d	-	0 Literal 0,1,1-20,1,21 HexBrace X 65
+x5c787b453030307d	-	0 Literal 0,1,1-8,1,9 HexBrace X 57344
+x5c553030313046464646	-	0 Literal 0,1,1-10,1,11 HexFixed UnicodeLong 1114111
+x5c757b34317d	-	0 Literal 0,1,1-6,1,7 HexBrace UnicodeShort 65
+x5c557b34317d	-	0 Literal 0,1,1-6,1,7 HexBrace UnicodeLong 65
+x5c627b73746172742d68616c667d	-	0 Assertion 0,1,1-14,1,15 WordBoundaryStartHalf
+x5c627b656e642d68616c667d	-	0 Assertion 0,1,1-12,1,13 WordBoundaryEndHalf
+x5c627b357d	-	0 Repetition 0,1,1-5,1,6 2,1,3-5,1,6 Exactly 5 1 Assertion 0,1,1-2,1,3 WordBoundary
+x5c627b352c7d	-	0 Repetition 0,1,1-6,1,7 2,1,3-6,1,7 AtLeast 5 1 Assertion 0,1,1-2,1,3 WordBoundary
+x5c627b73746172747d7b327d	-	0 Repetition 0,1,1-12,1,13 9,1,10-12,1,13 Exactly 2 1 Assertion 0,1,1-9,1,10 WordBoundaryStart
+x5c627b73746172747d3f	-	0 Repetition 0,1,1-10,1,11 9,1,10-10,1,11 ZeroOrOne 1 Assertion 0,1,1-9,1,10 WordBoundaryStart
+x5c707b61213d623a633d647d	-	0 ClassUnicode 0,1,1-12,1,13 0 NamedValue NotEqual x61 x623a633d64
+x5c707b613a623d637d	-	0 ClassUnicode 0,1,1-9,1,10 0 NamedValue Colon x61 x623d63
+x5c707b613d62213d637d	-	0 ClassUnicode 0,1,1-10,1,11 0 NamedValue NotEqual x613d62 x63
+x5c707b3a7d	-	0 ClassUnicode 0,1,1-5,1,6 0 NamedValue Colon x x
+x5c707b3d7d	-	0 ClassUnicode 0,1,1-5,1,6 0 NamedValue Equal x x
+x5c707b213d7d	-	0 ClassUnicode 0,1,1-6,1,7 0 NamedValue NotEqual x x
+x5c707b217d	-	0 ClassUnicode 0,1,1-5,1,6 0 Named x21
+x5c70c3a9	-	0 ClassUnicode 0,1,1-4,1,4 0 OneLetter 233
+x5c707bc3a97d	-	0 ClassUnicode 0,1,1-6,1,6 0 Named xc3a9
+x5c707b7d	-	0 ClassUnicode 0,1,1-4,1,5 0 Named x
+x5c507b207d	-	0 ClassUnicode 0,1,1-5,1,6 1 Named x20
+x5c707b4c7d7b327d	-	0 Repetition 0,1,1-8,1,9 5,1,6-8,1,9 Exactly 2 1 ClassUnicode 0,1,1-5,1,6 0 Named x4c
+x5c704c2b	-	0 Repetition 0,1,1-4,1,5 3,1,4-4,1,5 OneOrMore 1 ClassUnicode 0,1,1-3,1,4 0 OneLetter 76
+x5c3c5c3e	-	0 Concat 0,1,1-4,1,5 2 Assertion 0,1,1-2,1,3 WordBoundaryStartAngle Assertion 2,1,3-4,1,5 WordBoundaryEndAngle
+x5c20	-	0 Literal 0,1,1-2,1,3 Superfluous 32
+x5c0a	-	0 Literal 0,1,1-2,2,1 Superfluous 10
+x5c30	o	0 Literal 0,1,1-2,1,3 Octal 0
+x5c3037	o	0 Literal 0,1,1-3,1,4 Octal 7
+x5c303737	o	0 Literal 0,1,1-4,1,5 Octal 63
+x5c30373737	o	0 Concat 0,1,1-5,1,6 2 Literal 0,1,1-4,1,5 Octal 63 Literal 4,1,5-5,1,6 Verbatim 55
+x5c37373737	o	0 Concat 0,1,1-5,1,6 2 Literal 0,1,1-4,1,5 Octal 511 Literal 4,1,5-5,1,6 Verbatim 55
+x5c3138	o	0 Concat 0,1,1-3,1,4 2 Literal 0,1,1-2,1,3 Octal 1 Literal 2,1,3-3,1,4 Verbatim 56
+x5b5c302d5c375d	o	0 ClassBracketed 0,1,1-7,1,8 0 Item Range 1,1,2-6,1,7 1,1,2-3,1,4 Octal 0 4,1,5-6,1,7 Octal 7
+x5c3161	o	0 Concat 0,1,1-3,1,4 2 Literal 0,1,1-2,1,3 Octal 1 Literal 2,1,3-3,1,4 Verbatim 97
+x5b5b3a5e616c7068613a5d5d	-	0 ClassBracketed 0,1,1-12,1,13 0 Item Ascii 1,1,2-11,1,12 Alpha 1
+x5b5b3a666f6f3a5d5d	-	0 ClassBracketed 0,1,1-9,1,10 0 Item Bracketed 1,1,2-8,1,9 0 Item Union 2,1,3-7,1,8 5 Literal 2,1,3-3,1,4 Verbatim 58 Literal 3,1,4-4,1,5 Verbatim 102 Literal 4,1,5-5,1,6 Verbatim 111 Literal 5,1,6-6,1,7 Verbatim 111 Literal 6,1,7-7,1,8 Verbatim 58
+x5b5b3a5d5d	-	0 ClassBracketed 0,1,1-5,1,6 0 Item Bracketed 1,1,2-4,1,5 0 Item Literal 2,1,3-3,1,4 Verbatim 58
+x5b5b3a5e5d5d	-	0 ClassBracketed 0,1,1-6,1,7 0 Item Bracketed 1,1,2-5,1,6 0 Item Union 2,1,3-4,1,5 2 Literal 2,1,3-3,1,4 Verbatim 58 Literal 3,1,4-4,1,5 Verbatim 94
+x5b5b3a616c7068613a5d5d78	-	0 Concat 0,1,1-12,1,13 2 ClassBracketed 0,1,1-11,1,12 0 Item Ascii 1,1,2-10,1,11 Alpha 0 Literal 11,1,12-12,1,13 Verbatim 120
+x5b5b3a616c7068613a5d2d615d	-	0 ClassBracketed 0,1,1-13,1,14 0 Item Union 1,1,2-12,1,13 3 Ascii 1,1,2-10,1,11 Alpha 0 Literal 10,1,11-11,1,12 Verbatim 45 Literal 11,1,12-12,1,13 Verbatim 97
+x5b5b3a616c7068613a5d26265b3a64696769743a5d5d	-	0 ClassBracketed 0,1,1-22,1,23 0 BinaryOp 1,1,2-21,1,22 Intersection Item Ascii 1,1,2-10,1,11 Alpha 0 Item Ascii 12,1,13-21,1,22 Digit 0
+x5b5b3a616c7068613a5d5b3a64696769743a5d5d	-	0 ClassBracketed 0,1,1-20,1,21 0 Item Union 1,1,2-19,1,20 2 Ascii 1,1,2-10,1,11 Alpha 0 Ascii 10,1,11-19,1,20 Digit 0
+x5b3a616c7068613a5d	-	0 ClassBracketed 0,1,1-9,1,10 0 Item Union 1,1,2-8,1,9 7 Literal 1,1,2-2,1,3 Verbatim 58 Literal 2,1,3-3,1,4 Verbatim 97 Literal 3,1,4-4,1,5 Verbatim 108 Literal 4,1,5-5,1,6 Verbatim 112 Literal 5,1,6-6,1,7 Verbatim 104 Literal 6,1,7-7,1,8 Verbatim 97 Literal 7,1,8-8,1,9 Verbatim 58
+x5b2d2d615d	-	0 ClassBracketed 0,1,1-5,1,6 0 Item Union 1,1,2-4,1,5 3 Literal 1,1,2-2,1,3 Verbatim 45 Literal 2,1,3-3,1,4 Verbatim 45 Literal 3,1,4-4,1,5 Verbatim 97
+x5b612d2d5d	-	0 ClassBracketed 0,1,1-5,1,6 0 BinaryOp 1,1,2-4,1,5 Difference Item Literal 1,1,2-2,1,3 Verbatim 97 Item Empty 4,1,5-4,1,5
+x5b262626265d	-	0 ClassBracketed 0,1,1-6,1,7 0 BinaryOp 1,1,2-5,1,6 Intersection BinaryOp 1,1,2-3,1,4 Intersection Item Empty 1,1,2-1,1,2 Item Empty 3,1,4-3,1,4 Item Empty 5,1,6-5,1,6
+x5b7e7e7e7e5d	-	0 ClassBracketed 0,1,1-6,1,7 0 BinaryOp 1,1,2-5,1,6 SymmetricDifference BinaryOp 1,1,2-3,1,4 SymmetricDifference Item Empty 1,1,2-1,1,2 Item Empty 3,1,4-3,1,4 Item Empty 5,1,6-5,1,6
+x5b26262d2d7e7e5d	-	0 ClassBracketed 0,1,1-8,1,9 0 BinaryOp 1,1,2-7,1,8 SymmetricDifference BinaryOp 1,1,2-5,1,6 Difference BinaryOp 1,1,2-3,1,4 Intersection Item Empty 1,1,2-1,1,2 Item Empty 3,1,4-3,1,4 Item Empty 5,1,6-5,1,6 Item Empty 7,1,8-7,1,8
+x5b612d622d635d	-	0 ClassBracketed 0,1,1-7,1,8 0 Item Union 1,1,2-6,1,7 3 Range 1,1,2-4,1,5 1,1,2-2,1,3 Verbatim 97 3,1,4-4,1,5 Verbatim 98 Literal 4,1,5-5,1,6 Verbatim 45 Literal 5,1,6-6,1,7 Verbatim 99
+x5b2d5d	-	0 ClassBracketed 0,1,1-3,1,4 0 Item Literal 1,1,2-2,1,3 Verbatim 45
+x5b5e2d5d	-	0 ClassBracketed 0,1,1-4,1,5 1 Item Literal 2,1,3-3,1,4 Verbatim 45
+x5b2d2d5d	-	0 ClassBracketed 0,1,1-4,1,5 0 Item Union 1,1,2-3,1,4 2 Literal 1,1,2-2,1,3 Verbatim 45 Literal 2,1,3-3,1,4 Verbatim 45
+x5b2d2d2d5d	-	0 ClassBracketed 0,1,1-5,1,6 0 Item Union 1,1,2-4,1,5 3 Literal 1,1,2-2,1,3 Verbatim 45 Literal 2,1,3-3,1,4 Verbatim 45 Literal 3,1,4-4,1,5 Verbatim 45
+x5b5d2d615d	-	0 ClassBracketed 0,1,1-5,1,6 0 Item Union 1,1,2-4,1,5 3 Literal 1,1,2-2,1,3 Verbatim 93 Literal 2,1,3-3,1,4 Verbatim 45 Literal 3,1,4-4,1,5 Verbatim 97
+x5b5d2d2d615d	-	0 ClassBracketed 0,1,1-6,1,7 0 BinaryOp 1,1,2-5,1,6 Difference Item Literal 1,1,2-2,1,3 Verbatim 93 Item Literal 4,1,5-5,1,6 Verbatim 97
+x5b2e5d	-	0 ClassBracketed 0,1,1-3,1,4 0 Item Literal 1,1,2-2,1,3 Verbatim 46
+x5b5e5c7830302d5c787b3130464646467d5d	-	0 ClassBracketed 0,1,1-18,1,19 1 Item Range 2,1,3-17,1,18 2,1,3-6,1,7 HexFixed X 0 7,1,8-17,1,18 HexBrace X 1114111
+x5b61262d625d	-	0 ClassBracketed 0,1,1-6,1,7 0 Item Union 1,1,2-5,1,6 2 Literal 1,1,2-2,1,3 Verbatim 97 Range 2,1,3-5,1,6 2,1,3-3,1,4 Verbatim 38 4,1,5-5,1,6 Verbatim 98
+x5b617e625d	-	0 ClassBracketed 0,1,1-5,1,6 0 Item Union 1,1,2-4,1,5 3 Literal 1,1,2-2,1,3 Verbatim 97 Literal 2,1,3-3,1,4 Verbatim 126 Literal 3,1,4-4,1,5 Verbatim 98
+x5b6126625d	-	0 ClassBracketed 0,1,1-5,1,6 0 Item Union 1,1,2-4,1,5 3 Literal 1,1,2-2,1,3 Verbatim 97 Literal 2,1,3-3,1,4 Verbatim 38 Literal 3,1,4-4,1,5 Verbatim 98
+x5b612d5d	-	0 ClassBracketed 0,1,1-4,1,5 0 Item Union 1,1,2-3,1,4 2 Literal 1,1,2-2,1,3 Verbatim 97 Literal 2,1,3-3,1,4 Verbatim 45
+x5b612d2d622d2d635d	-	0 ClassBracketed 0,1,1-9,1,10 0 BinaryOp 1,1,2-8,1,9 Difference BinaryOp 1,1,2-5,1,6 Difference Item Literal 1,1,2-2,1,3 Verbatim 97 Item Literal 4,1,5-5,1,6 Verbatim 98 Item Literal 7,1,8-8,1,9 Verbatim 99
+x5b612626622626635d	-	0 ClassBracketed 0,1,1-9,1,10 0 BinaryOp 1,1,2-8,1,9 Intersection BinaryOp 1,1,2-5,1,6 Intersection Item Literal 1,1,2-2,1,3 Verbatim 97 Item Literal 4,1,5-5,1,6 Verbatim 98 Item Literal 7,1,8-8,1,9 Verbatim 99
+x5b5b615d26265b625d2d2d5b635d7e7e5b645d5d	-	0 ClassBracketed 0,1,1-20,1,21 0 BinaryOp 1,1,2-19,1,20 SymmetricDifference BinaryOp 1,1,2-14,1,15 Difference BinaryOp 1,1,2-9,1,10 Intersection Item Bracketed 1,1,2-4,1,5 0 Item Literal 2,1,3-3,1,4 Verbatim 97 Item Bracketed 6,1,7-9,1,10 0 Item Literal 7,1,8-8,1,9 Verbatim 98 Item Bracketed 11,1,12-14,1,15 0 Item Literal 12,1,13-13,1,14 Verbatim 99 Item Bracketed 16,1,17-19,1,20 0 Item Literal 17,1,18-18,1,19 Verbatim 100
+x5b615b625b635b645d5d5d5d	-	0 ClassBracketed 0,1,1-12,1,13 0 Item Union 1,1,2-11,1,12 2 Literal 1,1,2-2,1,3 Verbatim 97 Bracketed 2,1,3-11,1,12 0 Item Union 3,1,4-10,1,11 2 Literal 3,1,4-4,1,5 Verbatim 98 Bracketed 4,1,5-10,1,11 0 Item Union 5,1,6-9,1,10 2 Literal 5,1,6-6,1,7 Verbatim 99 Bracketed 6,1,7-9,1,10 0 Item Literal 7,1,8-8,1,9 Verbatim 100
+x5b5b5e615d5d	-	0 ClassBracketed 0,1,1-6,1,7 0 Item Bracketed 1,1,2-5,1,6 1 Item Literal 3,1,4-4,1,5 Verbatim 97
+x5b612d7a26265d	-	0 ClassBracketed 0,1,1-7,1,8 0 BinaryOp 1,1,2-6,1,7 Intersection Item Range 1,1,2-4,1,5 1,1,2-2,1,3 Verbatim 97 3,1,4-4,1,5 Verbatim 122 Item Empty 6,1,7-6,1,7
+x5b2626612d7a5d	-	0 ClassBracketed 0,1,1-7,1,8 0 BinaryOp 1,1,2-6,1,7 Intersection Item Empty 1,1,2-1,1,2 Item Range 3,1,4-6,1,7 3,1,4-4,1,5 Verbatim 97 5,1,6-6,1,7 Verbatim 122
+x5b5c5b2d5c5d5d	-	0 ClassBracketed 0,1,1-7,1,8 0 Item Range 1,1,2-6,1,7 1,1,2-3,1,4 Meta 91 4,1,5-6,1,7 Meta 93
+x5b5c787b36317d2d5c787b37417d5d	-	0 ClassBracketed 0,1,1-15,1,16 0 Item Range 1,1,2-14,1,15 1,1,2-7,1,8 HexBrace X 97 8,1,9-14,1,15 HexBrace X 122
+x5b5c75303036312d7a5d	-	0 ClassBracketed 0,1,1-10,1,11 0 Item Range 1,1,2-9,1,10 1,1,2-7,1,8 HexFixed UnicodeShort 97 8,1,9-9,1,10 Verbatim 122
+x5b612d5c787b3130464646467d5d	-	0 ClassBracketed 0,1,1-14,1,15 0 Item Range 1,1,2-13,1,14 1,1,2-2,1,3 Verbatim 97 3,1,4-13,1,14 HexBrace X 1114111
+x5bc3a92de298835d	-	0 ClassBracketed 0,1,1-8,1,6 0 Item Range 1,1,2-7,1,5 1,1,2-3,1,3 Verbatim 233 4,1,4-7,1,5 Verbatim 9731
+x5b5c707b477265656b7d2d2d5c707b4c757d5d	-	0 ClassBracketed 0,1,1-19,1,20 0 BinaryOp 1,1,2-18,1,19 Difference Item Unicode 1,1,2-10,1,11 0 Named x477265656b Item Unicode 12,1,13-18,1,19 0 Named x4c75
+x5b5c507b477265656b7d7e7e615d	-	0 ClassBracketed 0,1,1-14,1,15 0 BinaryOp 1,1,2-13,1,14 SymmetricDifference Item Unicode 1,1,2-10,1,11 1 Named x477265656b Item Literal 12,1,13-13,1,14 Verbatim 97
+x5b5c704c5c704e5d	-	0 ClassBracketed 0,1,1-8,1,9 0 Item Union 1,1,2-7,1,8 2 Unicode 1,1,2-4,1,5 0 OneLetter 76 Unicode 4,1,5-7,1,8 0 OneLetter 78
+x5b612d615d	-	0 ClassBracketed 0,1,1-5,1,6 0 Item Range 1,1,2-4,1,5 1,1,2-2,1,3 Verbatim 97 3,1,4-4,1,5 Verbatim 97
+x5b5c2d2d5c2d5d	-	0 ClassBracketed 0,1,1-7,1,8 0 Item Range 1,1,2-6,1,7 1,1,2-3,1,4 Meta 45 4,1,5-6,1,7 Meta 45
+x5b5e5e5d	-	0 ClassBracketed 0,1,1-4,1,5 1 Item Literal 2,1,3-3,1,4 Verbatim 94
+x5b615e5d	-	0 ClassBracketed 0,1,1-4,1,5 0 Item Union 1,1,2-3,1,4 2 Literal 1,1,2-2,1,3 Verbatim 97 Literal 2,1,3-3,1,4 Verbatim 94
+x283f6929	-	0 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag CaseInsensitive
+x283f782920282061202920	-	0 Concat 0,1,1-11,1,12 2 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag IgnoreWhitespace Group 5,1,6-10,1,11 CaptureIndex 1 Literal 7,1,8-8,1,9 Verbatim 97
+x617c283f7829622063	-	0 Alternation 0,1,1-9,1,10 2 Literal 0,1,1-1,1,2 Verbatim 97 Concat 2,1,3-9,1,10 3 Flags 2,1,3-6,1,7 4,1,5-5,1,6 1 4,1,5-5,1,6 Flag IgnoreWhitespace Literal 6,1,7-7,1,8 Verbatim 98 Literal 8,1,9-9,1,10 Verbatim 99
+x283f6929283f7329283f2d6929	-	0 Concat 0,1,1-13,1,14 3 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag CaseInsensitive Flags 4,1,5-8,1,9 6,1,7-7,1,8 1 6,1,7-7,1,8 Flag DotMatchesNewLine Flags 8,1,9-13,1,14 10,1,11-12,1,13 2 10,1,11-11,1,12 Negation 11,1,12-12,1,13 Flag CaseInsensitive
+x283f3a283f692929	-	0 Group 0,1,1-8,1,9 NonCapturing 2,1,3-2,1,3 0 Flags 3,1,4-7,1,8 5,1,6-6,1,7 1 5,1,6-6,1,7 Flag CaseInsensitive
+x283f693a29	-	0 Group 0,1,1-5,1,6 NonCapturing 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag CaseInsensitive Empty 4,1,5-4,1,5
+x28282929	-	0 Group 0,1,1-4,1,5 CaptureIndex 1 Group 1,1,2-3,1,4 CaptureIndex 2 Empty 2,1,3-2,1,3
+x287c617c29	-	0 Group 0,1,1-5,1,6 CaptureIndex 1 Alternation 1,1,2-4,1,5 3 Empty 1,1,2-1,1,2 Literal 2,1,3-3,1,4 Verbatim 97 Empty 4,1,5-4,1,5
+x617c627c	-	0 Alternation 0,1,1-4,1,5 3 Literal 0,1,1-1,1,2 Verbatim 97 Literal 2,1,3-3,1,4 Verbatim 98 Empty 4,1,5-4,1,5
+x7c	-	0 Alternation 0,1,1-1,1,2 2 Empty 0,1,1-0,1,1 Empty 1,1,2-1,1,2
+x7c7c	-	0 Alternation 0,1,1-2,1,3 3 Empty 0,1,1-0,1,1 Empty 1,1,2-1,1,2 Empty 2,1,3-2,1,3
+x283f3a617c62297c283f3a637c6429	-	0 Alternation 0,1,1-15,1,16 2 Group 0,1,1-7,1,8 NonCapturing 2,1,3-2,1,3 0 Alternation 3,1,4-6,1,7 2 Literal 3,1,4-4,1,5 Verbatim 97 Literal 5,1,6-6,1,7 Verbatim 98 Group 8,1,9-15,1,16 NonCapturing 10,1,11-10,1,11 0 Alternation 11,1,12-14,1,15 2 Literal 11,1,12-12,1,13 Verbatim 99 Literal 13,1,14-14,1,15 Verbatim 100
+x2861297c2862297c286329	-	0 Alternation 0,1,1-11,1,12 3 Group 0,1,1-3,1,4 CaptureIndex 1 Literal 1,1,2-2,1,3 Verbatim 97 Group 4,1,5-7,1,8 CaptureIndex 2 Literal 5,1,6-6,1,7 Verbatim 98 Group 8,1,9-11,1,12 CaptureIndex 3 Literal 9,1,10-10,1,11 Verbatim 99
+x283f503c613e787c79297c7a	-	0 Alternation 0,1,1-12,1,13 2 Group 0,1,1-10,1,11 CaptureName 1 4,1,5-5,1,6 x61 1 Alternation 6,1,7-9,1,10 2 Literal 6,1,7-7,1,8 Verbatim 120 Literal 8,1,9-9,1,10 Verbatim 121 Literal 11,1,12-12,1,13 Verbatim 122
+x5e2a	-	0 Repetition 0,1,1-2,1,3 1,1,2-2,1,3 ZeroOrMore 1 Assertion 0,1,1-1,1,2 StartLine
+x242b	-	0 Repetition 0,1,1-2,1,3 1,1,2-2,1,3 OneOrMore 1 Assertion 0,1,1-1,1,2 EndLine
+x5c623f	-	0 Repetition 0,1,1-3,1,4 2,1,3-3,1,4 ZeroOrOne 1 Assertion 0,1,1-2,1,3 WordBoundary
+x283f3a292a	-	0 Repetition 0,1,1-5,1,6 4,1,5-5,1,6 ZeroOrMore 1 Group 0,1,1-4,1,5 NonCapturing 2,1,3-2,1,3 0 Empty 3,1,4-3,1,4
+x28292b	-	0 Repetition 0,1,1-3,1,4 2,1,3-3,1,4 OneOrMore 1 Group 0,1,1-2,1,3 CaptureIndex 1 Empty 1,1,2-1,1,2
+x612a3f2a	-	0 Repetition 0,1,1-4,1,5 3,1,4-4,1,5 ZeroOrMore 1 Repetition 0,1,1-3,1,4 1,1,2-3,1,4 ZeroOrMore 0 Literal 0,1,1-1,1,2 Verbatim 97
+x612b2b2b	-	0 Repetition 0,1,1-4,1,5 3,1,4-4,1,5 OneOrMore 1 Repetition 0,1,1-3,1,4 2,1,3-3,1,4 OneOrMore 1 Repetition 0,1,1-2,1,3 1,1,2-2,1,3 OneOrMore 1 Literal 0,1,1-1,1,2 Verbatim 97
+x613f3f3f	-	0 Repetition 0,1,1-4,1,5 3,1,4-4,1,5 ZeroOrOne 1 Repetition 0,1,1-3,1,4 1,1,2-3,1,4 ZeroOrOne 0 Literal 0,1,1-1,1,2 Verbatim 97
+x5b615d2a	-	0 Repetition 0,1,1-4,1,5 3,1,4-4,1,5 ZeroOrMore 1 ClassBracketed 0,1,1-3,1,4 0 Item Literal 1,1,2-2,1,3 Verbatim 97
+x5c704c2a	-	0 Repetition 0,1,1-4,1,5 3,1,4-4,1,5 ZeroOrMore 1 ClassUnicode 0,1,1-3,1,4 0 OneLetter 76
+x5c642b3f	-	0 Repetition 0,1,1-4,1,5 2,1,3-4,1,5 OneOrMore 0 ClassPerl 0,1,1-2,1,3 Digit 0
+x2e2a	-	0 Repetition 0,1,1-2,1,3 1,1,2-2,1,3 ZeroOrMore 1 Dot 0,1,1-1,1,2
+x612a2a3f	-	0 Repetition 0,1,1-4,1,5 2,1,3-4,1,5 ZeroOrMore 0 Repetition 0,1,1-2,1,3 1,1,2-2,1,3 ZeroOrMore 1 Literal 0,1,1-1,1,2 Verbatim 97
+x61	n0	0 Literal 0,1,1-1,1,2 Verbatim 97
+x5c704c	n0	0 ClassUnicode 0,1,1-3,1,4 0 OneLetter 76
+x283f6929	n0	0 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag CaseInsensitive
+x61	n1	0 Literal 0,1,1-1,1,2 Verbatim 97
+x6162	n1	0 Concat 0,1,1-2,1,3 2 Literal 0,1,1-1,1,2 Verbatim 97 Literal 1,1,2-2,1,3 Verbatim 98
+x286129	n1	0 Group 0,1,1-3,1,4 CaptureIndex 1 Literal 1,1,2-2,1,3 Verbatim 97
+x283f3a6129	n1	0 Group 0,1,1-5,1,6 NonCapturing 2,1,3-2,1,3 0 Literal 3,1,4-4,1,5 Verbatim 97
+x612a	n1	0 Repetition 0,1,1-2,1,3 1,1,2-2,1,3 ZeroOrMore 1 Literal 0,1,1-1,1,2 Verbatim 97
+x617c62	n1	0 Alternation 0,1,1-3,1,4 2 Literal 0,1,1-1,1,2 Verbatim 97 Literal 2,1,3-3,1,4 Verbatim 98
+x5b615d	n1	0 ClassBracketed 0,1,1-3,1,4 0 Item Literal 1,1,2-2,1,3 Verbatim 97
+x5c704c	n1	0 ClassUnicode 0,1,1-3,1,4 0 OneLetter 76
+x283f6929	n1	0 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag CaseInsensitive
+x61	n2	0 Literal 0,1,1-1,1,2 Verbatim 97
+x6162	n2	0 Concat 0,1,1-2,1,3 2 Literal 0,1,1-1,1,2 Verbatim 97 Literal 1,1,2-2,1,3 Verbatim 98
+x286129	n2	0 Group 0,1,1-3,1,4 CaptureIndex 1 Literal 1,1,2-2,1,3 Verbatim 97
+x283f3a6129	n2	0 Group 0,1,1-5,1,6 NonCapturing 2,1,3-2,1,3 0 Literal 3,1,4-4,1,5 Verbatim 97
+x612a	n2	0 Repetition 0,1,1-2,1,3 1,1,2-2,1,3 ZeroOrMore 1 Literal 0,1,1-1,1,2 Verbatim 97
+x617c62	n2	0 Alternation 0,1,1-3,1,4 2 Literal 0,1,1-1,1,2 Verbatim 97 Literal 2,1,3-3,1,4 Verbatim 98
+x5b615d	n2	0 ClassBracketed 0,1,1-3,1,4 0 Item Literal 1,1,2-2,1,3 Verbatim 97
+x5b61625d	n2	0 ClassBracketed 0,1,1-4,1,5 0 Item Union 1,1,2-3,1,4 2 Literal 1,1,2-2,1,3 Verbatim 97 Literal 2,1,3-3,1,4 Verbatim 98
+x5b612626625d	n2	0 ClassBracketed 0,1,1-6,1,7 0 BinaryOp 1,1,2-5,1,6 Intersection Item Literal 1,1,2-2,1,3 Verbatim 97 Item Literal 4,1,5-5,1,6 Verbatim 98
+x5b5b615d5d	n2	0 ClassBracketed 0,1,1-5,1,6 0 Item Bracketed 1,1,2-4,1,5 0 Item Literal 2,1,3-3,1,4 Verbatim 97
+x2861292a	n2	0 Repetition 0,1,1-4,1,5 3,1,4-4,1,5 ZeroOrMore 1 Group 0,1,1-3,1,4 CaptureIndex 1 Literal 1,1,2-2,1,3 Verbatim 97
+x28617c6229	n2	0 Group 0,1,1-5,1,6 CaptureIndex 1 Alternation 1,1,2-4,1,5 2 Literal 1,1,2-2,1,3 Verbatim 97 Literal 3,1,4-4,1,5 Verbatim 98
+x2828612929	n2	0 Group 0,1,1-5,1,6 CaptureIndex 1 Group 1,1,2-4,1,5 CaptureIndex 2 Literal 2,1,3-3,1,4 Verbatim 97
+x5c704c	n2	0 ClassUnicode 0,1,1-3,1,4 0 OneLetter 76
+x283f6929	n2	0 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag CaseInsensitive
+x61	n3	0 Literal 0,1,1-1,1,2 Verbatim 97
+x6162	n3	0 Concat 0,1,1-2,1,3 2 Literal 0,1,1-1,1,2 Verbatim 97 Literal 1,1,2-2,1,3 Verbatim 98
+x286129	n3	0 Group 0,1,1-3,1,4 CaptureIndex 1 Literal 1,1,2-2,1,3 Verbatim 97
+x283f3a6129	n3	0 Group 0,1,1-5,1,6 NonCapturing 2,1,3-2,1,3 0 Literal 3,1,4-4,1,5 Verbatim 97
+x612a	n3	0 Repetition 0,1,1-2,1,3 1,1,2-2,1,3 ZeroOrMore 1 Literal 0,1,1-1,1,2 Verbatim 97
+x617c62	n3	0 Alternation 0,1,1-3,1,4 2 Literal 0,1,1-1,1,2 Verbatim 97 Literal 2,1,3-3,1,4 Verbatim 98
+x5b615d	n3	0 ClassBracketed 0,1,1-3,1,4 0 Item Literal 1,1,2-2,1,3 Verbatim 97
+x5b61625d	n3	0 ClassBracketed 0,1,1-4,1,5 0 Item Union 1,1,2-3,1,4 2 Literal 1,1,2-2,1,3 Verbatim 97 Literal 2,1,3-3,1,4 Verbatim 98
+x5b612626625d	n3	0 ClassBracketed 0,1,1-6,1,7 0 BinaryOp 1,1,2-5,1,6 Intersection Item Literal 1,1,2-2,1,3 Verbatim 97 Item Literal 4,1,5-5,1,6 Verbatim 98
+x5b5b615d5d	n3	0 ClassBracketed 0,1,1-5,1,6 0 Item Bracketed 1,1,2-4,1,5 0 Item Literal 2,1,3-3,1,4 Verbatim 97
+x5b615b625d5d	n3	0 ClassBracketed 0,1,1-6,1,7 0 Item Union 1,1,2-5,1,6 2 Literal 1,1,2-2,1,3 Verbatim 97 Bracketed 2,1,3-5,1,6 0 Item Literal 3,1,4-4,1,5 Verbatim 98
+x2861292a	n3	0 Repetition 0,1,1-4,1,5 3,1,4-4,1,5 ZeroOrMore 1 Group 0,1,1-3,1,4 CaptureIndex 1 Literal 1,1,2-2,1,3 Verbatim 97
+x28617c6229	n3	0 Group 0,1,1-5,1,6 CaptureIndex 1 Alternation 1,1,2-4,1,5 2 Literal 1,1,2-2,1,3 Verbatim 97 Literal 3,1,4-4,1,5 Verbatim 98
+x2828612929	n3	0 Group 0,1,1-5,1,6 CaptureIndex 1 Group 1,1,2-4,1,5 CaptureIndex 2 Literal 2,1,3-3,1,4 Verbatim 97
+x5c704c	n3	0 ClassUnicode 0,1,1-3,1,4 0 OneLetter 76
+x283f6929	n3	0 Flags 0,1,1-4,1,5 2,1,3-3,1,4 1 2,1,3-3,1,4 Flag CaseInsensitive

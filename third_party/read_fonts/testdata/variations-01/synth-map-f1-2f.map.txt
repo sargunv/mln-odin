@@ -1,0 +1,13 @@
+map synth: format 1 entry_format 47 entry_size 3 bit_count 16 count 5 map_data 15 debug INNER_INDEX_BIT_COUNT_MASK
+get 0: 11 12373
+get 1: 122 40900
+get 2: 233 3635
+get 3: 88 32162
+get 4: 199 60433
+get 5: 199 60433
+get 6: 199 60433
+get 7: 199 60433
+get 65535: 199 60433
+get 65536: 199 60433
+get 65537: 199 60433
+get 4294967295: 199 60433

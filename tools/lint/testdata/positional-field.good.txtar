@@ -1,0 +1,10 @@
+# Names, padding, and names that begin with `_`.
+-- engine/a.odin --
+package mln_engine
+
+Pair :: struct {
+	key:  int,
+	_:    int,
+	_pad: int,
+	_1st: int,
+}

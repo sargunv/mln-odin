@@ -1,0 +1,27 @@
+# The alias after its union in the union's file; aliases outside cycles and distinct types anywhere.
+-- style/value.odin --
+package mln_style
+
+Sorted_Map :: struct($K, $V: typeid) {
+	entries: [dynamic]struct {
+		key:   K,
+		value: V,
+	},
+}
+
+Value :: union #no_nil {
+	Value_Null,
+	f64,
+	[dynamic]Value,
+	Object_Type,
+	Boxed,
+}
+Value_Null :: struct {}
+
+Object_Type :: Sorted_Map(string, Value)
+-- style/other.odin --
+package mln_style
+
+Names :: [dynamic]string
+Boxed :: distinct ^Value
+Callback :: proc(v: Value) -> Names

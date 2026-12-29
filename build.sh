@@ -1,0 +1,1494 @@
+#!/bin/sh
+# Checks, tests, generates, lints, formats and builds the tree, whose root is the
+# Odin collection `mln`. The mise tasks of the same names run it.
+#
+# usage: build.sh [--root <collection dir>] <command> [arguments]
+#
+#   gate                           every check of the tree, below, a line per step;
+#                                  fails when any step does
+#   check [pkg...]                 type-check each package with its tests and the
+#                                  vet flags, then each library without its tests,
+#                                  then each library for linux_arm64
+#   check-features [--list] [set...]
+#                                  the check under each feature set (all by default)
+#   test [--gated] [--isolated] [--define NAME=VALUE]... [--run-ignored] [--verbose]
+#        [pkg [test...]]           run the tests of one package, or of every one:
+#                                  PASS or FAIL per package. A test that a feature
+#                                  define compiles out is GATED and an `#[ignore]`
+#                                  one SKIPPED, neither a failure; --gated runs the
+#                                  gated tests, in builds with their defines, and
+#                                  --run-ignored runs the ignored ones too
+#   parity [--complete] [pkg...]   join the test reports to the Rust baseline: fails
+#                                  on a test that is missing, extra or ends
+#                                  differently, not on one a feature define compiles
+#                                  out, which it counts; --complete fails on those
+#                                  too
+#   gen [--check]                  run the generators; --check fails on stale files
+#   lint [pkg...]                  run tools/lint
+#   build dylib|lib|exe <pkg> [--release] [--exports <file>]
+#                                  build the C library or a program
+#   fmt [--check] [pkg...]         format with odinfmt; --check fails on changes
+#   render-test [--compare <json>] [arguments]
+#   expression-test [--compare <json>] [arguments]
+#   c-abi-test [--build-dir <dir>] [--record <json>] [--compare <json> | --no-compare]
+#              [runner arguments]  the suites, below
+#   bench --build [--layout-probe] build tools/bench and print its path
+#   bench [--layout-probe] [--compare <ref>] [arguments]
+#                                  build it, then run its `run` (or `compare`)
+#   packages                       list the packages, lowest layer first
+#
+# gate runs, whatever fails on the way: check, check-features, gen --check, lint,
+# fmt --check, test, test --gated, parity --complete, and expression-test,
+# render-test and c-abi-test, each compared test by test with the Rust renderer's
+# outcomes. It draws on Metal and builds into <out>/gate, where nothing but another
+# gate writes, with each step's output in <out>/gate/logs/<step>.log and the test
+# reports, made anew, in <out>/gate/reports. It also fails when a file of the
+# collection changes meanwhile, as its steps then checked different trees.
+# MLN_ODIN_GATE_LOCK names a file that each step holds locked, one step at a time,
+# on a machine that others build on.
+#
+# The suites, and what each needs. A run in which no test ran fails. With
+# --compare, expression-test and render-test instead pass exactly when every test
+# has its outcome in a recorded run of Rust's: expression.json and
+# render-macos-metal.json in <collection>/tools/parity/testdata/rust.
+#   expression-test  the style spec's and mln-rs's expression tests through
+#       tools/expression_test/main; passes when every failure is in
+#       upstream/tools/expression-test/expected_failures.txt. Needs the style
+#       spec's data (`mise run deps:style-spec`, which the mise task runs first).
+#       Arguments: [--filter <substring>] [--verbose].
+#   render-test      the render and query tests on Metal, through
+#       tools/render_test/main with manifests/macos-metal.json of
+#       upstream/tools/render-test unless --manifest names another. Needs the style
+#       spec's data, a Metal device, and `--output <dir>`. Arguments: the runner's,
+#       such as `--filter <regex> --jobs 0`, whose paths are relative to
+#       upstream/tools/render-test; `--self-check`, which only compares each
+#       expected image with itself, needs no device.
+#   c-abi-test       the C and C++ cases and exit programs of
+#       upstream/tools/c-abi-test against this tree's dylib on Metal, compared case
+#       by case with the Rust library's outcomes, c-abi.json beside those two: a
+#       difference fails it, a case both libraries fail does not. Needs CMake
+#       3.25, a C23 and C++23 compiler, the Vulkan headers and loader (`mise
+#       bootstrap packages apply`), and the network for CMake's first configure,
+#       which fetches Unity.
+#
+# A package is a directory under the collection holding .odin files (dot
+# directories, testdata/, target/ and upstream/ are skipped), named by its path
+# there (`engine`, `ffi/c`). Packages run in the order of their layer: packages.json's when it
+# lists them (MLN_ODIN_PACKAGES_JSON, by default <collection>/packages.json),
+# else 1 + the highest layer they import. The collection defaults to this
+# script's directory. The generators, tests and suites read files of mln-rs, the
+# Rust renderer, from <collection>/upstream. Artifacts and test reports go to
+# MLN_ODIN_OUT (default <collection>/target); ODIN names the compiler (default: odin
+# on PATH). gen and the tests of tools/unicode_tables read the Unicode Character Database
+# from MLN_UCD_DIR (default <collection>/target/ucd, where a missing file is
+# downloaded). The test command needs python3, for tools/test_runner
+# (MLN_ODIN_TEST_RUNNER names another copy of its test_runner.py). parity reads
+# the recorded outcomes from MLN_ODIN_BASELINES (default
+# <collection>/tools/parity/testdata/rust/nextest) and the names of the tests from
+# MLN_ODIN_NAMES (default <collection>/names.tsv). Tests and render-test draw on
+# the backend MLN_RENDER_BACKEND names (default metal). On macOS a test that finds
+# no Metal device fails, and render-test and c-abi-test refuse to start;
+# MLN_REQUIRE_METAL=0 lets the tests pass unrun and the suites start.
+set -eu
+
+if [ "${1:-}" = --root ]; then
+	[ $# -ge 2 ] || { echo "build.sh: --root needs a directory" >&2; exit 2; }
+	COLL=$(cd "$2" && pwd)
+	shift 2
+else
+	COLL=$(cd "$(dirname "$0")" && pwd)
+fi
+# The files of mln-rs that the tree reads (README.md there).
+UPSTREAM=$COLL/upstream
+SELF=$(cd "$(dirname "$0")" && pwd)/$(basename "$0")
+OUT=${MLN_ODIN_OUT:-$COLL/target}
+ODIN=${ODIN:-odin}
+COLLFLAG=-collection:mln=$COLL
+VET="-vet -strict-style -vet-tabs -warnings-as-errors -vet-atomic-access -vet-nil-deref -vet-uninitialized"
+DIAG="-error-pos-style:unix -terse-errors -max-error-count:10000"
+
+# The defines that a package's own Cargo.toml fixes for every build of it:
+# tools/render-test turns on mln_engine's `testing`, tools/bench its `bench`.
+# Every command that checks, tests or builds the package passes them.
+package_defines() {
+	case $1 in
+	tools/render_test | tools/render_test/*) echo "MLN_TESTING=true" ;;
+	tools/bench) echo "MLN_BENCH=true" ;;
+	esac
+}
+
+# The same as `-define:` flags for a build of the package, whose program may read
+# only some of them.
+package_define_flags() {
+	for d in $(package_defines "$1"); do printf ' -define:%s -ignore-unused-defineables' "$d"; done
+}
+
+# The Rust renderer's recorded outcomes (README.md there).
+RUST_OUTCOMES=$COLL/tools/parity/testdata/rust
+
+T=$(mktemp -d "${TMPDIR:-/tmp}/mln-odin.XXXXXX")
+trap 'rm -rf "$T"' EXIT
+trap 'exit 130' INT TERM
+
+die() {
+	echo "build.sh: $*" >&2
+	exit 1
+}
+
+# Exits non-zero, naming the tool that a command needs and does not have yet.
+not_available() {
+	echo "build.sh $1: not available yet: $2" >&2
+	exit 1
+}
+
+# Makes a test that finds no Metal device fail on macOS (testkit.require_metal, which
+# otherwise lets it pass unrun), unless MLN_REQUIRE_METAL says 0.
+require_metal() {
+	[ "$(uname -s)" = Darwin ] || return 0
+	export MLN_REQUIRE_METAL="${MLN_REQUIRE_METAL:-1}"
+	[ "$MLN_REQUIRE_METAL" != 0 ] ||
+		echo "$1: note: MLN_REQUIRE_METAL=0: a test that finds no Metal device passes without running" >&2
+}
+
+# require_metal, for a suite whose programs are not testkit's: exits where the machine
+# has no Metal device, without which every ignored test of the render suite, say, still
+# passes.
+require_metal_device() {
+	require_metal "$1"
+	[ "${MLN_REQUIRE_METAL:-0}" != 0 ] || return 0
+	command -v python3 >/dev/null 2>&1 || not_available "$1" "no python3, which looks for the Metal device"
+	python3 -I -c '
+import ctypes, sys
+ctypes.CDLL("/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics")
+create = ctypes.CDLL("/System/Library/Frameworks/Metal.framework/Metal").MTLCreateSystemDefaultDevice
+create.restype = ctypes.c_void_p
+sys.exit(0 if create() else 1)' || die "$1: this machine has no Metal device (MLN_REQUIRE_METAL=0 runs it all the same)"
+}
+
+need_odin() {
+	command -v "$ODIN" >/dev/null 2>&1 || die "no Odin compiler: put odin on PATH (mise install) or set ODIN"
+}
+
+# ---------------------------------------------------------------------------
+# Packages
+
+# Every package directory, relative to the collection, unordered.
+find_packages() {
+	find -H "$COLL" -mindepth 1 \( -name '.*' -o -name testdata -o -path "$COLL/target" -o -path "$COLL/upstream" \) -prune -o -type f -name '*.odin' -print |
+		sed 's#/[^/]*$##' | sort -u | sed "s#^$COLL/##" | grep -v "^$COLL\$" || true
+}
+
+# `J <pkg> <layer>` for each entry of packages.json.
+packages_json_layers() {
+	json=${MLN_ODIN_PACKAGES_JSON:-$COLL/packages.json}
+	[ -f "$json" ] || return 0
+	awk '{
+		s = $0
+		while (1) {
+			a = match(s, /"dir"[ \t]*:[ \t]*"[^"]*"/); ra = RSTART; la = RLENGTH
+			b = match(s, /"layer"[ \t]*:[ \t]*[0-9]+/); rb = RSTART; lb = RLENGTH
+			if (!a && !b) break
+			if (a && (!b || ra < rb)) {
+				t = substr(s, ra, la); sub(/^"dir"[ \t]*:[ \t]*"/, "", t); sub(/"$/, "", t)
+				cur = t; s = substr(s, ra + la)
+			} else {
+				t = substr(s, rb, lb); sub(/^"layer"[ \t]*:[ \t]*/, "", t)
+				if (cur != "") { print "J", cur, t; cur = "" }
+				s = substr(s, rb + lb)
+			}
+		}
+	}' "$json"
+}
+
+# Every package, one per line, lowest layer first.
+all_packages() {
+	{
+		packages_json_layers
+		for p in $(find_packages); do
+			echo "P $p"
+			grep -ho '"mln:[^"]*"' "$COLL/$p"/*.odin 2>/dev/null | sed 's/^"mln:\(.*\)"$/\1/' |
+				sort -u | sed "s#^#E $p #"
+		done
+	} | awk '
+		$1 == "J" { json[$2] = $3; next }
+		$1 == "P" { pkg[$2] = 1; order[++n] = $2; next }
+		$1 == "E" { edges[$2] = edges[$2] " " $3 }
+		function layer(p,    deps, k, i, l, best) {
+			if (p in done) return done[p]
+			if (p in json) return done[p] = json[p]
+			if (p in visiting) return 0
+			visiting[p] = 1
+			best = 0
+			k = split(edges[p], deps, " ")
+			for (i = 1; i <= k; i++) {
+				if (!(deps[i] in pkg) || deps[i] == p) continue
+				l = layer(deps[i]) + 1
+				if (l > best) best = l
+			}
+			return done[p] = best
+		}
+		END { for (i = 1; i <= n; i++) print layer(order[i]), order[i] }
+	' | sort -k1,1n -k2,2 | awk '{ print $2 }'
+}
+
+# The package an argument names: `engine`, `./engine/` or a path.
+resolve_package() {
+	a=${1%/}
+	case $a in
+	"$COLL"/*) a=${a#"$COLL"/} ;;
+	/*) die "$1 is not under the collection $COLL" ;;
+	esac
+	a=${a#./}
+	[ -d "$COLL/$a" ] || die "no package $1 under $COLL"
+	ls "$COLL/$a"/*.odin >/dev/null 2>&1 || die "$1 has no .odin files"
+	echo "$a"
+}
+
+# The packages that arguments name, in layer order; every package without arguments.
+packages_from_args() {
+	if [ $# -eq 0 ]; then
+		all_packages
+		return
+	fi
+	want=" "
+	for a in "$@"; do
+		want="$want$(resolve_package "$a") "
+	done
+	for p in $(all_packages); do
+		case $want in *" $p "*) echo "$p" ;; esac
+	done
+}
+
+package_clause() {
+	sed -n 's/^package[[:space:]]\{1,\}\([A-Za-z0-9_]*\).*/\1/p' "$COLL/$1"/*.odin | head -n 1
+}
+
+has_tests() {
+	grep -qE '^[[:space:]]*@[(]test[)]' "$COLL/$1"/*.odin 2>/dev/null
+}
+
+is_test_package() {
+	case /$1/ in */tests/*) return 0 ;; esac
+	return 1
+}
+
+# ---------------------------------------------------------------------------
+# check
+
+# A library: a package outside tests/, examples/ and main/ directories
+# (tools/lint has the same definition).
+is_library_package() {
+	case /$1/ in */tests/* | */examples/* | */main/*) return 1 ;; esac
+	return 0
+}
+
+# Runs the compiler, and once more if a signal ended it: this compiler now and then crashes in its
+# parser threads on sources it accepts the next time.
+compiler_once_more() {
+	"$@" && return 0
+	crashed=$?
+	[ "$crashed" -ge 128 ] || return "$crashed"
+	echo "build.sh: the compiler ended with signal $((crashed - 128)); running it once more" >&2
+	"$@"
+}
+
+# check_one <pkg> <target> [-define:...]...: the check of one package,
+# for <target> (`linux_arm64`) or, with "", this machine: the test-mode build
+# with the vet flags, which type-checks the library and its #+test files
+# without codegen. A package with no @(test) proc for that target, which the
+# test-mode build refuses, is checked with `odin check -no-entry-point`: with
+# the vet flags here, with -strict-style alone cross-target. That check does not
+# read the package's #+test files, so a define only they reach is not an error
+# there. Adds the package's own defines (package_defines) that the arguments do not
+# set. Prints the diagnostics; fails when there are any.
+check_one() {
+	pkg=$1 target=$2
+	shift 2
+	checks=$((checks + 1))
+	for d in $(package_defines "$pkg"); do
+		case " $* " in
+		*" -define:${d%%=*}="*) ;;
+		*) set -- "$@" "-define:$d" ;;
+		esac
+	done
+	clause=$(package_clause "$pkg")
+	tflag=""
+	[ -z "$target" ] || tflag=-target:$target
+	mode="test"
+	has_tests "$pkg" || mode="check"
+	if [ $mode = test ]; then
+		# shellcheck disable=SC2086
+		if compiler_once_more "$ODIN" build "$COLL/$pkg" -build-mode:test -internal-ignore-llvm-build $tflag "$COLLFLAG" $VET \
+			-vet-packages:"$clause" $DIAG "$@" -out:"$T/check" >"$T/check.log" 2>&1; then
+			rc=0
+		elif grep -q 'no procedures with @(test) attribute found' "$T/check.log"; then
+			# Every test is in files this target does not build.
+			mode="check"
+		else
+			rc=1
+		fi
+	fi
+	if [ $mode = check ]; then
+		case " $* " in
+		*" -ignore-unused-defineables "*) ;;
+		*) set -- "$@" -ignore-unused-defineables ;;
+		esac
+		flags="$VET -vet-packages:$clause"
+		[ -z "$target" ] || flags=-strict-style
+		# shellcheck disable=SC2086
+		if compiler_once_more "$ODIN" check "$COLL/$pkg" -no-entry-point $tflag "$COLLFLAG" $flags $DIAG \
+			"$@" >"$T/check.log" 2>&1; then
+			rc=0
+		else
+			rc=1
+		fi
+	fi
+	grep -v 'LLVM object generation has been ignored' "$T/check.log" || true
+	return "$rc"
+}
+
+checks=0 # how many times check_one and check_library compiled
+
+# Whether the package has a file that is not a `#+test` one.
+has_library_file() {
+	for f in "$COLL/$1"/*.odin; do
+		sed -n '/^package /q;/^#+test/p' "$f" | grep -q . || return 0
+	done
+	return 1
+}
+
+# Checks the package as the packages that import it build it, without its tests and
+# ODIN_TEST: check_one's test mode does not show a name that only a `when ODIN_TEST`
+# block declares, or a branch that only a library build takes. An import that only
+# a generic proc uses reads as unused there, so -vet's other parts stand in for it.
+check_library() {
+	checks=$((checks + 1))
+	flags=$(echo "$VET" |
+		sed 's/^-vet /-vet-cast -vet-shadowing -vet-unused-variables -vet-using-stmt -vet-when-shadowing /')
+	for d in $(package_defines "$1"); do
+		flags="$flags -define:$d"
+	done
+	rc=0
+	# shellcheck disable=SC2086
+	"$ODIN" check "$COLL/$1" -no-entry-point "$COLLFLAG" $flags -vet-packages:"$(package_clause "$1")" $DIAG \
+		-ignore-unused-defineables >"$T/check.log" 2>&1 || rc=1
+	cat "$T/check.log"
+	return "$rc"
+}
+
+# Checks each library among the packages for linux_arm64, which keeps the
+# non-Darwin stubs complete. `cross_failed` then lists those that failed.
+check_cross_target() {
+	: >"$T/cross.failed"
+	for p in "$@"; do
+		is_library_package "$p" || continue
+		echo "== $p (linux_arm64)"
+		check_one "$p" linux_arm64 || echo "$p@linux_arm64" >>"$T/cross.failed"
+	done
+}
+
+# The packages the last check_cross_target failed, as `<pkg>@linux_arm64`.
+cross_failed() {
+	tr '\n' ' ' <"$T/cross.failed" | sed 's/ $//'
+}
+
+cmd_check() {
+	need_odin
+	pkgs=$(packages_from_args "$@")
+	[ -n "$pkgs" ] || die "check: no packages under $COLL"
+	failed=""
+	for p in $pkgs; do
+		echo "== $p"
+		check_one "$p" "" || failed="$failed $p"
+	done
+	here=$checks
+	for p in $pkgs; do
+		# One without tests has had this check, and a test package has no importers.
+		! is_test_package "$p" && has_tests "$p" && has_library_file "$p" || continue
+		echo "== $p (without its tests)"
+		check_library "$p" || failed="$failed $p(library)"
+	done
+	libraries=$((checks - here))
+	# shellcheck disable=SC2086
+	check_cross_target $pkgs
+	cross=$(cross_failed)
+	[ -z "$cross" ] || failed="$failed $cross"
+	if [ -n "$failed" ]; then
+		echo "check failed:$failed" >&2
+		return 1
+	fi
+	echo "check: $here packages clean, $libraries of them also without their tests" \
+		"and $((checks - here - libraries)) for linux_arm64"
+}
+
+# ---------------------------------------------------------------------------
+# check-features
+
+# Feature sets: `<name> <NAME=VALUE>...`. The defines are the Cargo features'
+# (MLN_<CRATE>_<FEATURE>, read by the crate that declares the
+# feature); `default` is the C library's default features.
+feature_sets() {
+	layers="BACKGROUND CIRCLE COLOR_RELIEF FILL FILL_EXTRUSION HEATMAP HILLSHADE LINE RASTER SYMBOL"
+	echo "default"
+	# `--no-default-features --features metal`, Rust CI's clippy set.
+	printf 'no-default-features MLN_ENGINE_MLT=false MLN_ENGINE_SQLITE_CACHE=false'
+	printf ' MLN_ENGINE_FONT_FACE_SHAPER=false MLN_ENGINE_SYSTEM_FONTS=false'
+	for l in $layers; do printf ' MLN_BUILTINS_LAYER_%s=false' "$l"; done
+	printf ' MLN_BUILTINS_VIDEO=false MLN_FFI_C_PLUGINS=false\n'
+	echo "no-sqlite-cache MLN_ENGINE_SQLITE_CACHE=false"
+	echo "memory-cache MLN_ENGINE_MEMORY_CACHE=true"
+	for l in $layers; do
+		echo "no-layer-$(echo "$l" | tr 'A-Z_' 'a-z-') MLN_BUILTINS_LAYER_$l=false"
+	done
+	# With the other defines that are off by default: the benchmarks' and the shading
+	# languages of the other backends.
+	printf 'testing-bench MLN_TESTING=true MLN_BENCH=true MLN_BENCH_FIXED_HASH=true MLN_BENCH_LAYOUT_PROBE=true'
+	for l in GLSL GLSL_ES HLSL SPIRV WGSL; do printf ' MLN_GFX_%s=true' "$l"; done
+	echo
+}
+
+# The defines that no feature set gives, and why nothing is unchecked for it.
+# check-features fails on a define of the tree that is neither here nor in a set.
+UNCHECKED_DEFINES="
+MLN_BUILTINS_GPU_CONFORMANCE on in a test build of every layer, off in one without a layer
+MLN_ENGINE_METAL off is what linux_arm64 builds, which has no Metal
+MLN_ENGINE_STUB_FILE_SOURCE its code is in every test build
+MLN_GFX_MSL off is what linux_arm64 builds
+MLN_STYLE_DSL its code is in every test build
+MLN_BENCH_HARNESS a string that no when reads
+MLN_RUN_IGNORED a setting of a test run that no when reads
+MLN_TEST_HANG_SECONDS a setting of a test run that no when reads
+"
+
+# `<package> <define>` for each MLN_* define that a package's program reads: those that
+# a `#config` of its files, or of a file that builds into them, names. It is read from
+# the sources: `odin -show-defineables` writes into the middle of its own lines when its
+# output goes to a file, which hides a define or glues it to a path.
+defines_read() {
+	for p in "$@"; do
+		printf '%s\n' "$COLL/$p"/*.odin
+	done >"$T/defines.files"
+	awk -v coll="$COLL/" '
+		{ files[++n_files] = $0 }
+		END {
+			for (i = 1; i <= n_files; i++) read_file(files[i])
+			for (p in pkg) {
+				split("", seen); split("", reads)
+				seen[p] = 1
+				visit(p, "library"); visit(p, "test")
+				for (d in reads) print p, d
+			}
+		}
+		function add(p, kind, what, name) { rows[p, kind] = rows[p, kind] " " what name }
+		function read_file(path,    p, kind, line, head) {
+			p = substr(path, length(coll) + 1); sub(/\/[^\/]*$/, "", p)
+			pkg[p] = 1; kind = "library"; head = 1
+			while ((getline line < path) > 0) {
+				if (head && line ~ /^#\+test/) kind = "test"
+				if (line ~ /^package /) head = 0
+				if (line ~ /^[ \t]*\/\//) continue
+				if (line ~ /^[^"]*import .*"mln:[^"]*"/) {
+					sub(/^[^"]*"mln:/, "", line); sub(/".*/, "", line)
+					add(p, kind, "+", line)
+					continue
+				}
+				while (match(line, /#config\([ \t]*MLN_[A-Z0-9_]*/)) {
+					name = substr(line, RSTART, RLENGTH); sub(/^.*[ \t(]/, "", name)
+					add(p, kind, "=", name)
+					line = substr(line, RSTART + RLENGTH)
+				}
+			}
+			close(path)
+		}
+		# Of the packages imported, only the files outside their tests build.
+		function visit(p, kind,    n, i, part, name) {
+			n = split(rows[p, kind], part, " ")
+			for (i = 1; i <= n; i++) {
+				name = substr(part[i], 2)
+				if (part[i] ~ /^=/) reads[name] = 1
+				else if (!(name in seen)) { seen[name] = 1; visit(name, "library") }
+			}
+		}
+	' "$T/defines.files" | sort
+}
+
+cmd_check_features() {
+	need_odin
+	if [ "${1:-}" = --list ]; then
+		feature_sets
+		return 0
+	fi
+	sets=$(feature_sets)
+	if [ $# -gt 0 ]; then
+		for s in "$@"; do
+			echo "$sets" | awk -v s="$s" '$1 == s { f = 1 } END { exit !f }' ||
+				die "no feature set $s (check-features --list)"
+		done
+	fi
+	pkgs=$(all_packages)
+	[ -n "$pkgs" ] || die "check-features: no packages under $COLL"
+	# shellcheck disable=SC2086
+	defines_read $pkgs >"$T/defines"
+	failed=""
+	for d in $(awk '{ print $2 }' "$T/defines" | sort -u); do
+		! echo "$sets" | grep -q " $d=" || continue
+		why=$(echo "$UNCHECKED_DEFINES" | sed -n "s/^$d //p")
+		echo "in no feature set: $d (${why:-add it to one, or to UNCHECKED_DEFINES with the reason})"
+		[ -n "$why" ] || failed="$failed (no-set):$d"
+	done
+	echo "$sets" >"$T/sets"
+	n_sets=0
+	while read -r name defines; do
+		if [ $# -gt 0 ]; then
+			case " $* " in *" $name "*) ;; *) continue ;; esac
+		fi
+		echo "=== feature set $name"
+		n_sets=$((n_sets + 1))
+		before=$checks
+		if [ "$name" = default ]; then
+			for p in $pkgs; do
+				echo "== $p"
+				check_one "$p" "" || failed="$failed $name:$p"
+			done
+			# shellcheck disable=SC2086
+			check_cross_target $pkgs
+			for p in $(cross_failed); do
+				failed="$failed $name:$p"
+			done
+			echo "$name: $((checks - before)) checks"
+			continue
+		fi
+		read_by_none=" $defines "
+		for p in $pkgs; do
+			# A package that reads none of the set's defines checks as in the
+			# default set. A read in a file that this target leaves out, or in a
+			# `when` not taken, is no error.
+			flags=""
+			for d in $defines; do
+				if grep -qx "$p ${d%%=*}" "$T/defines"; then
+					flags="$flags -define:$d"
+					read_by_none=$(echo "$read_by_none" | sed "s/ $d / /")
+				fi
+			done
+			[ -n "$flags" ] || continue
+			echo "== $p:$flags"
+			# shellcheck disable=SC2086
+			check_one "$p" "" $flags -ignore-unused-defineables || failed="$failed $name:$p"
+		done
+		if [ -n "${read_by_none# }" ]; then
+			echo "no package reads the set's defines:$read_by_none"
+			failed="$failed $name:(unread-defines)"
+		fi
+		echo "$name: $((checks - before)) packages read its defines"
+	done <"$T/sets"
+	if [ -n "$failed" ]; then
+		echo "check-features failed:$failed" >&2
+		return 1
+	fi
+	echo "check-features: $n_sets feature sets clean, $checks checks"
+}
+
+# ---------------------------------------------------------------------------
+# test
+
+# A `harness = false` test target: a package
+# under tests/ with no @(test) proc and a `main` proc, which lists and runs
+# its tests through libtest's `--list`/`--exact`/`--format json` interface.
+is_harness_package() {
+	is_test_package "$1" || return 1
+	has_tests "$1" && return 1
+	grep -qE '^main[[:space:]]*::[[:space:]]*proc' "$COLL/$1"/*.odin 2>/dev/null
+}
+
+# `test [options] [pkg [test...]]`: runs each package's tests (every package
+# with tests, lowest layer first, or the one named, optionally only the named
+# tests or glob patterns) and prints one line per package, PASS, FAIL,
+# ERROR (its tests, or a binary or example they need, did not build or
+# were not run), SKIPPED or GATED (all of its tests are) or NO TESTS (none for
+# this target), then a total. A FAIL or
+# a leak (a test that fails only on ODIN_TEST_FAIL_ON_BAD_MEMORY) is listed under
+# its package, and so is each line in which a passing test says that it left
+# something out (`skipped: ..`, `skipping ..`); --verbose lists every test. Fails on a
+# FAIL, a leak, an ERROR or NO TESTS. A test that did not run to its end is
+# counted, never as a pass:
+#   GATED    a file-scope `when` over feature defines compiles it out of this
+#            build; the summary names the defines that build it, read from the
+#            condition, and --gated runs it with them. A test that is missing from
+#            the binary for no such reason is a FAIL;
+#   SKIPPED  an `#[ignore]` test (`testkit.require_ignored`).
+# A whole run of a package (no test names, no --define) writes its report to
+# <out>/reports/<clause>.json (removed when it did not build), which `parity`
+# reads; --gated puts its results in the report in place of the gated entries.
+#   --gated               run only the gated tests, of the packages that have any,
+#                         in one build per set of defines they need
+#   --isolated            every test in a process of its own (the default for
+#                         the packages whose code runs on library threads: a
+#                         fault there ends the whole binary)
+#   --define NAME=VALUE   a define for the builds
+#   --run-ignored         run `#[ignore]` tests too (-define:MLN_RUN_IGNORED=true)
+#   --verbose             list every test
+# tools/test_runner/test_runner.py does the work. At its top are the time limits,
+# the isolated packages and those that run one test at a time; MLN_ODIN_TEST_JOBS
+# sets how many isolated tests run at once.
+cmd_test() {
+	need_odin
+	require_metal test
+	flags="" DEFINES=""
+	while [ $# -gt 0 ]; do
+		case $1 in
+		--gated | --isolated | --run-ignored | --verbose) flags="$flags $1" ;;
+		-v) flags="$flags --verbose" ;;
+		--define)
+			[ $# -ge 2 ] || die "--define needs NAME=VALUE"
+			DEFINES="$DEFINES $2"
+			shift
+			;;
+		--define=*) DEFINES="$DEFINES ${1#--define=}" ;;
+		--) shift && break ;;
+		-*) die "test: unknown option $1" ;;
+		*) break ;;
+		esac
+		shift
+	done
+	runner=${MLN_ODIN_TEST_RUNNER:-$COLL/tools/test_runner/test_runner.py}
+	[ -f "$runner" ] || not_available test "no test runner $runner"
+	command -v python3 >/dev/null 2>&1 || not_available test "no python3, which runs $runner"
+	if [ $# -gt 0 ]; then
+		pkgs=$(resolve_package "$1")
+		shift
+		has_tests "$pkgs" || is_harness_package "$pkgs" || die "$pkgs has no tests"
+	else
+		pkgs="" untested=""
+		for p in $(all_packages); do
+			if has_tests "$p" || is_harness_package "$p"; then
+				pkgs="$pkgs $p"
+			else
+				untested="$untested $p"
+			fi
+		done
+		[ -n "$pkgs" ] || die "test: no package under $COLL has tests"
+		[ -z "$untested" ] || echo "packages without tests:$untested"
+	fi
+	# The compiler's own path: a version manager's shim (mise's) picks the
+	# compiler by the working directory, and the runner builds from temporary ones.
+	odin_bin=$ODIN
+	if root=$(cd "$COLL" && "$ODIN" root 2>/dev/null) && [ -x "${root%/}/odin" ]; then
+		odin_bin=${root%/}/odin
+	fi
+	case " $pkgs " in
+	# Without the files its tests fail, and say what to run.
+	*" tools/unicode_tables "*) ! ucd=$(ucd_dir) || export MLN_UCD_DIR="$ucd" ;;
+	esac
+	table=""
+	for p in $(find_packages); do
+		d=$(package_defines "$p")
+		[ -z "$d" ] || table="$table $p:$(echo "$d" | tr ' ' ',')"
+	done
+	mkdir -p "$T/test"
+	# shellcheck disable=SC2086
+	python3 -I "$runner" --coll "$COLL" --odin "$odin_bin" --reports "$OUT/reports" --work "$T/test" \
+		--defines="$DEFINES" --package-defines="$table" --packages="$pkgs" --jobs="${MLN_ODIN_TEST_JOBS:-}" $flags -- "$@"
+}
+
+# ---------------------------------------------------------------------------
+# gen
+
+# Builds a tool package into $T and prints the binary's path.
+build_tool() {
+	bin=$T/tool-$(echo "$1" | tr / _)
+	"$ODIN" build "$COLL/$1" "$COLLFLAG" -out:"$bin" >&2 || return 1
+	echo "$bin"
+}
+
+# The UCD files tools/unicode_tables reads, `<version>/[<subdirectory>/]<name>.txt`
+# one per line: those its fetch_ucd.sh downloads, from its `fetch "$1" <version>
+# "<subdirectory>" <name>,<name>...` lines.
+ucd_files() {
+	awk '$1 == "fetch" && $2 == "\"$1\"" {
+		sub_ = $4; gsub(/"/, "", sub_)
+		n = split($5, names, ",")
+		for (i = 1; i <= n; i++) print $3 "/" (sub_ == "" ? "" : sub_ "/") names[i] ".txt"
+	}' "$COLL/tools/unicode_tables/fetch_ucd.sh"
+}
+
+# The UCD files of ucd_files that <dir> lacks (or holds empty), space-separated.
+ucd_missing() {
+	missing=""
+	for f in $(ucd_files); do
+		[ -s "$1/$f" ] || missing="$missing $f"
+	done
+	echo "${missing# }"
+}
+
+# The UCD directory that tools/unicode_tables reads: one directory per Unicode
+# version (16.0.0/, 15.0.0/, 17.0.0/, 18.0.0/). MLN_UCD_DIR overrides the default,
+# <collection>/target/ucd, which the tool's tests also read, wherever
+# MLN_ODIN_OUT puts the artifacts. When the default lacks a file,
+# tools/unicode_tables/fetch_ucd.sh fills it; a directory MLN_UCD_DIR names is the
+# caller's, so a file it lacks fails with the command that fetches it.
+ucd_dir() {
+	dir=${MLN_UCD_DIR:-$COLL/target/ucd}
+	fetch=$COLL/tools/unicode_tables/fetch_ucd.sh
+	[ -f "$fetch" ] || {
+		echo "no $fetch, which lists the UCD files" >&2
+		return 1
+	}
+	missing=$(ucd_missing "$dir")
+	if [ -n "$missing" ]; then
+		if [ -n "${MLN_UCD_DIR:-}" ]; then
+			echo "MLN_UCD_DIR $dir lacks $missing; run: sh $fetch $dir" >&2
+			return 1
+		fi
+		echo "fetching the UCD files into $dir (missing: $missing)" >&2
+		sh "$fetch" "$dir" >&2 || return 1
+		missing=$(ucd_missing "$dir")
+		if [ -n "$missing" ]; then
+			echo "$dir still lacks $missing after fetch_ucd.sh" >&2
+			return 1
+		fi
+	fi
+	echo "$dir"
+}
+
+# Runs each generator: c_abi_gen, style_codegen,
+# unicode_tables, derive_gen (it reads the others' output). A generator that is
+# missing or fails does not stop the others: every one runs, and the command fails
+# at the end naming each failure.
+cmd_gen() {
+	need_odin
+	check=""
+	case ${1:-} in
+	--check) check=--check ;;
+	"") ;;
+	*) die "gen: unknown argument $1" ;;
+	esac
+	ran=0
+	failed=""
+	for tool in tools/c_abi_gen tools/style_codegen/main tools/unicode_tables tools/derive_gen; do
+		if ! ls "$COLL/$tool"/*.odin >/dev/null 2>&1; then
+			echo "build.sh: gen: no $COLL/$tool" >&2
+			failed="$failed $tool"
+			continue
+		fi
+		echo "== $tool $check"
+		if ! bin=$(build_tool "$tool"); then
+			echo "build.sh: gen: $tool does not build" >&2
+			failed="$failed $tool"
+			continue
+		fi
+		case $tool in
+		tools/c_abi_gen)
+			# shellcheck disable=SC2086
+			set -- $check --root "$COLL" --ffi-c "$COLL/ffi/c" --plugin-abi "$COLL/ffi/plugin_abi"
+			;;
+		tools/style_codegen/main)
+			# shellcheck disable=SC2086
+			set -- --spec "$UPSTREAM/tools/style-codegen/v8.json" --out "$COLL/style" $check
+			;;
+		tools/unicode_tables)
+			if ! ucd=$(ucd_dir); then
+				echo "build.sh: gen: $tool has no UCD files to read" >&2
+				failed="$failed $tool"
+				continue
+			fi
+			# shellcheck disable=SC2086
+			set -- $check --collection "$COLL" --ucd "$ucd"
+			;;
+		tools/derive_gen)
+			# shellcheck disable=SC2086
+			set -- $check -r -collection:mln="$COLL" "$COLL"
+			;;
+		esac
+		ran=$((ran + 1))
+		if ! (cd "$COLL" && "$bin" "$@"); then
+			echo "build.sh: gen: $tool failed" >&2
+			failed="$failed $tool"
+		fi
+	done
+	[ -z "$failed" ] || die "gen: failed:$failed"
+	echo "gen: $ran generators ran${check:+ (check)}"
+}
+
+# ---------------------------------------------------------------------------
+# lint, parity
+
+cmd_lint() {
+	need_odin
+	ls "$COLL/tools/lint"/*.odin >/dev/null 2>&1 ||
+		not_available lint "no tools/lint"
+	bin=$(build_tool tools/lint) || die "lint: tools/lint does not build"
+	selected=$(packages_from_args "$@")
+	[ -n "$selected" ] || die "lint: no packages under $COLL"
+	pkgs=""
+	for p in $selected; do
+		pkgs="$pkgs $COLL/$p"
+	done
+	# shellcheck disable=SC2086
+	said=$("$bin" "$COLL" $pkgs 2>&1) || {
+		echo "$said"
+		die "lint: failed with $(echo "$said" | grep -c 'Error: lint(' || :) findings"
+	}
+	echo "$said"
+	echo "lint: $(echo "$selected" | wc -l | tr -d ' ') packages have no finding"
+}
+
+# `parity [--complete] [pkg...]`: tools/parity over the reports in <out>/reports,
+# the outcomes of Rust's tests in RUST_OUTCOMES/nextest (MLN_ODIN_BASELINES) and
+# names.tsv (MLN_ODIN_NAMES). Without packages, every package with
+# tests and every package the baseline places tests in. The reports are those of
+# the last whole `test` run of each package, with the last `test --gated` run's
+# results in them; one older than its package's files fails the command, as it is not
+# this tree's.
+cmd_parity() {
+	need_odin
+	complete=""
+	if [ "${1:-}" = --complete ]; then
+		complete=-complete
+		shift
+	fi
+	ls "$COLL/tools/parity"/*.odin >/dev/null 2>&1 || not_available parity "no tools/parity"
+	baselines=${MLN_ODIN_BASELINES:-$RUST_OUTCOMES/nextest}
+	names=${MLN_ODIN_NAMES:-$COLL/names.tsv}
+	[ -d "$baselines" ] || not_available parity "no Rust baseline $baselines"
+	[ -f "$names" ] || not_available parity "no names table $names"
+	bin=$(build_tool tools/parity) || die "parity: tools/parity does not build"
+	if [ $# -gt 0 ]; then
+		# parity says that a package which doesn't exist is not in the collection.
+		pkgs=""
+		for a in "$@"; do
+			if [ -d "$COLL/$a" ] || [ -d "$a" ]; then
+				a=$(resolve_package "$a")
+			else
+				a=${a%/}
+				a=${a#./}
+			fi
+			pkgs="$pkgs $a"
+		done
+		# shellcheck disable=SC2086
+		set -- $pkgs
+		present=$pkgs
+	else
+		all=""
+		for p in $(all_packages); do
+			if has_tests "$p" || is_harness_package "$p"; then
+				all="$all $p"
+			fi
+		done
+		# shellcheck disable=SC2086
+		set -- -all $all
+		present=$all
+	fi
+	stale=""
+	for p in $present; do
+		[ -d "$COLL/$p" ] || continue
+		report=$OUT/reports/$(package_clause "$p").json
+		[ -f "$report" ] || continue
+		if [ -n "$(find "$COLL/$p" -maxdepth 1 -name '*.odin' -newer "$report" | head -n 1)" ]; then
+			stale="$stale $p"
+		fi
+	done
+	"$bin" $complete -names:"$names" -baselines:"$baselines" -reports:"$OUT/reports" "$COLL" "$@"
+	[ -z "$stale" ] || die "parity: reports older than their packages' files, which build.sh test writes anew:$stale"
+}
+
+# ---------------------------------------------------------------------------
+# build
+
+# The release flags; dev builds use -o:minimal.
+# One LLVM module, so that core's small procs and the bounds checks inline into their callers: a release
+# artifact then takes minutes and up to 10 GB to build, and runs about a third faster.
+RELEASE_FLAGS="-o:speed -use-single-module -disable-assert"
+if [ "$(uname -s)" = Darwin ] && [ "$(uname -m)" = arm64 ]; then
+	# The CPU Rust's aarch64-apple-darwin target assumes; without it atomics are load-exclusive loops.
+	RELEASE_FLAGS="$RELEASE_FLAGS -microarch:apple-m1"
+fi
+
+# Fails unless the library's global symbols are exactly the export list's.
+check_exports() {
+	sort -u "$2" >"$T/exports.expected"
+	nm -gU "$1" 2>/dev/null | awk 'NF == 3 { print $3 }' | sort -u >"$T/exports.actual"
+	if ! cmp -s "$T/exports.expected" "$T/exports.actual"; then
+		echo "build.sh build: $1 does not export exactly the symbols of $2:" >&2
+		diff "$T/exports.expected" "$T/exports.actual" | sed -n 's/^[<>]/  &/p' | head -n 40 >&2
+		return 1
+	fi
+	echo "$1: exports the $(wc -l <"$T/exports.expected" | tr -d ' ') symbols of $(basename "$2")"
+}
+
+cmd_build() {
+	need_odin
+	[ $# -ge 1 ] || die "build: dylib, lib or exe <pkg>"
+	kind=$1
+	shift
+	target=""
+	if [ "$kind" = exe ]; then
+		[ $# -ge 1 ] || die "build exe: name a package, such as examples/desktop"
+		target=$1
+		shift
+	fi
+	profile=debug
+	opt=-o:minimal
+	exports=$COLL/ffi/c/exports_generated.txt
+	while [ $# -gt 0 ]; do
+		case $1 in
+		--release)
+			profile=release
+			opt=$RELEASE_FLAGS
+			;;
+		--exports)
+			[ $# -ge 2 ] || die "--exports needs a file"
+			exports=$2
+			shift
+			;;
+		*) die "build: unknown argument $1" ;;
+		esac
+		shift
+	done
+	dest=$OUT/$profile
+	mkdir -p "$dest"
+	case $kind in
+	dylib)
+		[ -f "$exports" ] || die "build dylib: no export list $exports (run gen)"
+		lib=$dest/libmaplibre_native_c.dylib
+		# With the compiler's rpath, the library's own directory, dlopen would
+		# find a plugin there that the host names without a directory.
+		# shellcheck disable=SC2086
+		"$ODIN" build "$COLL/ffi/c" -build-mode:dll -no-entry-point -no-rpath $opt "$COLLFLAG" \
+			-extra-linker-flags:"-Wl,-exported_symbols_list,$exports -Wl,-install_name,@rpath/libmaplibre_native_c.dylib" \
+			-out:"$lib"
+		check_exports "$lib" "$exports"
+		;;
+	lib)
+		[ -f "$exports" ] || die "build lib: no export list $exports (run gen)"
+		lib=$dest/libmaplibre_native_c.a
+		# The compiler adds to an existing archive instead of replacing it.
+		rm -f "$T/raw.a" "$lib"
+		# shellcheck disable=SC2086
+		"$ODIN" build "$COLL/ffi/c" -build-mode:lib -no-entry-point $opt "$COLLFLAG" -out:"$T/raw.a"
+		# One relocatable object whose only globals are the exports, so the
+		# runtime's symbols cannot clash with another Odin library's.
+		mkdir "$T/objects"
+		(cd "$T/objects" && ar x ../raw.a && ld -r -exported_symbols_list "$exports" ./*.o -o ../merged.o) ||
+			die "build lib: ld -r failed"
+		ar rcs "$lib" "$T/merged.o"
+		check_exports "$lib" "$exports"
+		;;
+	exe)
+		pkg=$(resolve_package "$target")
+		name=$(basename "${pkg%/main}")
+		# shellcheck disable=SC2046,SC2086
+		"$ODIN" build "$COLL/$pkg" $opt $(package_define_flags "$pkg") "$COLLFLAG" -out:"$dest/$name"
+		BUILT=$dest/$name
+		echo "$BUILT"
+		;;
+	*) die "build: unknown kind $kind (dylib, lib or exe <pkg>)" ;;
+	esac
+}
+
+# ---------------------------------------------------------------------------
+# fmt
+
+# Formats the hand-written files (generated ones stay as their generator writes
+# them) with odinfmt and the collection's odinfmt.json, in a copy, then copies
+# back the files that changed, or with --check lists them and fails.
+cmd_fmt() {
+	check=0
+	if [ "${1:-}" = --check ]; then
+		check=1
+		shift
+	fi
+	command -v odinfmt >/dev/null 2>&1 || die "fmt: no odinfmt on PATH (mise install installs ols, which has it)"
+	mkdir "$T/fmt"
+	selected=$(packages_from_args "$@")
+	[ -n "$selected" ] || die "fmt: no packages under $COLL"
+	for p in $selected; do
+		for f in "$COLL/$p"/*.odin; do
+			case $f in *_generated.odin | *_derived.odin) continue ;; esac
+			mkdir -p "$T/fmt/$p"
+			cp "$f" "$T/fmt/$p/"
+		done
+	done
+	config=""
+	[ -f "$COLL/odinfmt.json" ] && config=-config:$COLL/odinfmt.json
+	# shellcheck disable=SC2086
+	odinfmt $config -w "$T/fmt" >"$T/fmt.log" 2>&1 || {
+		grep -v '^Formatted\|^Peak memory\|^/.*\.odin$' "$T/fmt.log" | sed "s#$T/fmt/##g" >&2
+		die "fmt: odinfmt failed (nothing was changed)"
+	}
+	changed=0
+	files=$(cd "$T/fmt" && find . -name '*.odin' | sed 's#^\./##' | sort)
+	for f in $files; do
+		cmp -s "$T/fmt/$f" "$COLL/$f" && continue
+		changed=$((changed + 1))
+		if [ $check = 1 ]; then
+			echo "not formatted: $f"
+		else
+			cp "$T/fmt/$f" "$COLL/$f"
+			echo "formatted: $f"
+		fi
+	done
+	if [ $check = 1 ] && [ $changed -gt 0 ]; then
+		echo "fmt: $changed files need \`mise run fmt\`" >&2
+		return 1
+	fi
+	[ $check = 0 ] || echo "fmt: $(echo "$files" | wc -l | tr -d ' ') files are formatted"
+}
+
+# ---------------------------------------------------------------------------
+# Suites
+
+# Rust's render runs on macOS use this environment (mln-rs's .config/mise/tasks/ci/test):
+# the Metal backend, under Metal's API validation, which aborts on an error.
+render_env() {
+	export MLN_RENDER_BACKEND="${MLN_RENDER_BACKEND:-metal}"
+	export MTL_DEBUG_LAYER="${MTL_DEBUG_LAYER:-1}" MTL_DEBUG_LAYER_ERROR_MODE="${MTL_DEBUG_LAYER_ERROR_MODE:-assert}"
+}
+
+# run_suite <suite> <directory> <program> <arguments>...: runs a suite's program there,
+# with its output in $T/suite.log too. Both programs succeed when their filter or their
+# suites hold no test; this fails then.
+run_suite() {
+	suite=$1 dir=$2
+	shift 2
+	{
+		rc=0
+		(cd "$dir" && "$@") || rc=$?
+		echo "$rc" >"$T/suite.status"
+	} | tee "$T/suite.log"
+	rc=$(cat "$T/suite.status")
+	[ "$rc" = 0 ] || return "$rc"
+	case " $* " in *" --help "* | *" -h "*) return 0 ;; esac
+	grep -qE '^[0-9]+ (passed|failed|errored|ignored)' "$T/suite.log" || die "$suite: no test ran"
+}
+
+# compare_outcomes <suite> <recorded json> <this run's> [<json>]: passes when the same
+# tests have the same outcomes in both, else names each that differs. This run's file
+# is the render suite's or the C ABI suite's report, or the expression suite's
+# --verbose output. The fourth file is the render suite's render-varying.json, the
+# tests whose images vary from run to run: another test whose image differs from the
+# expected one by another amount than Rust's, within its allowance, is named but no
+# failure.
+compare_outcomes() {
+	command -v python3 >/dev/null 2>&1 || not_available "$1" "no python3, which compares the outcomes"
+	python3 -I - "$@" <<'PY'
+import collections
+import json
+import re
+import sys
+
+suite, recorded, ran = sys.argv[1:4]
+varying = set(json.load(open(sys.argv[4]))) if sys.argv[4:] else set()
+
+
+def outcomes(path):
+    if suite == "expression-test" and not path.endswith(".json"):
+        return dict((i, s) for s, i in re.findall(r"(?m)^\* (\w+) (\S.*)$", open(path).read()))
+    data = json.load(open(path))
+    if suite == "render-test":
+        return {t["id"]: t["status"] + (" (ignored)" if t.get("ignored") is not None else "") for t in data}
+    if suite == "expression-test":
+        return {t["id"]: t["status"] for t in data["cases"]}
+    return {i: t["outcome"] for part in ("cases", "exit_programs") for i, t in data[part].items()}
+
+
+rust, here = outcomes(recorded), outcomes(ran)
+if not rust:
+    sys.exit(f"{suite}: {recorded} records no test")
+different = [i for i in sorted(rust.keys() | here.keys()) if rust.get(i) != here.get(i)]
+for i in different:
+    print(f"differs: {i}: Rust {rust.get(i, 'has no such test')}, here {here.get(i, 'missing')}")
+drift = []
+if suite == "render-test":
+    drawn = [{t["id"]: t["difference"] for t in json.load(open(p))} for p in (recorded, ran)]
+    drift = [i for i in sorted(rust.keys() & here.keys()) if i not in different and i not in varying
+             and drawn[0][i] != drawn[1][i]]
+    for i in drift:
+        print(f"draws differently: {i}: {drawn[0][i]} from its expected image in Rust, {drawn[1][i]} here")
+counts = ", ".join(f"{n} {k}" for k, n in sorted(collections.Counter(here.values()).items()))
+more = f"; {len(drift)} draw differently within their allowance" if drift else ""
+if different:
+    print(f"{suite}: {len(different)} of {len(rust.keys() | here.keys())} outcomes differ from Rust's{more}")
+    sys.exit(1)
+print(f"{suite}: all {len(here)} outcomes equal Rust's ({counts}){more}")
+PY
+}
+
+# Takes `--compare <json>` off a suite's arguments: the file's absolute path, or
+# nothing.
+compare_argument() {
+	[ "${1:-}" = --compare ] || return 0
+	[ $# -ge 2 ] || die "--compare needs a recorded run"
+	[ -f "$2" ] || die "no recorded run $2"
+	echo "$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"
+}
+
+# `render-test [--compare <json>] [arguments]` (--help says what it needs).
+cmd_render_test() {
+	need_odin
+	compare=$(compare_argument "$@")
+	[ -z "$compare" ] || shift 2
+	ls "$COLL/tools/render_test/main"/*.odin >/dev/null 2>&1 ||
+		not_available render-test "no tools/render_test"
+	need_style_spec render-test tools/render-test
+	cmd_build exe tools/render_test/main
+	bin=$BUILT
+	case " $* " in
+	*" --manifest "* | *" --manifest="*) ;;
+	*) set -- --manifest manifests/macos-metal.json "$@" ;;
+	esac
+	render_env
+	case " $* " in
+	*" --self-check "* | *" --help "* | *" -h "*) ;;
+	*) require_metal_device render-test ;;
+	esac
+	if [ -z "$compare" ]; then
+		run_suite render-test "$UPSTREAM/tools/render-test" "$bin" "$@"
+		return
+	fi
+	# The report of <manifest>.json is <output>/<manifest>.json.
+	output="" manifest="" previous=""
+	for a in "$@"; do
+		case $previous in --output) output=$a ;; --manifest) manifest=$a ;; esac
+		case $a in --output=*) output=${a#*=} ;; --manifest=*) manifest=${a#*=} ;; esac
+		previous=$a
+	done
+	[ -n "$output" ] || die "render-test: --compare needs --output <dir>"
+	case $output in /*) ;; *) output=$UPSTREAM/tools/render-test/$output ;; esac
+	report=$output/$(basename "$manifest")
+	rm -f "$report"
+	run_suite render-test "$UPSTREAM/tools/render-test" "$bin" "$@" || echo "render-test: the runner failed ($?)"
+	[ -f "$report" ] || die "render-test: the runner wrote no $report"
+	compare_outcomes render-test "$compare" "$report" "$RUST_OUTCOMES/render-varying.json"
+}
+
+# Fails when the style spec's test data, which `mise run deps:style-spec`
+# installs, is missing.
+need_style_spec() {
+	[ -d "$UPSTREAM/$2/testdata/style-spec" ] ||
+		not_available "$1" "no upstream/$2/testdata/style-spec: run \`mise run deps:style-spec\`"
+}
+
+# `expression-test [--compare <json>] [arguments]` (--help says what it needs).
+cmd_expression_test() {
+	need_odin
+	compare=$(compare_argument "$@")
+	[ -z "$compare" ] || shift 2
+	ls "$COLL/tools/expression_test/main"/*.odin >/dev/null 2>&1 ||
+		not_available expression-test "no tools/expression_test"
+	need_style_spec expression-test tools/expression-test
+	cmd_build exe tools/expression_test/main
+	bin=$BUILT
+	if [ -z "$compare" ]; then
+		run_suite expression-test "$UPSTREAM/tools/expression-test" "$bin" "$@"
+		return
+	fi
+	run_suite expression-test "$UPSTREAM/tools/expression-test" "$bin" --verbose "$@" ||
+		echo "expression-test: the runner failed ($?)"
+	compare_outcomes expression-test "$compare" "$T/suite.log"
+}
+
+# The C ABI suite (upstream/tools/c-abi-test's cases and exit programs) under the
+# Metal CMake build, against this tree's library: tools/c_abi_test/run.sh, which builds
+# the library, the suite and its runner, compared by default with the Rust
+# library's recorded outcomes, RUST_OUTCOMES/c-abi.json.
+# Its build directory is <out>/c-abi-test-metal-odin.
+cmd_c_abi_test() {
+	need_odin
+	require_metal_device c-abi-test
+	run=$COLL/tools/c_abi_test/run.sh
+	[ -f "$run" ] || not_available c-abi-test "no tools/c_abi_test/run.sh"
+	ls "$COLL/ffi/c"/*.odin >/dev/null 2>&1 || not_available c-abi-test "no ffi/c"
+	build_dir="" record="" compare=$RUST_OUTCOMES/c-abi.json
+	while [ $# -gt 0 ]; do
+		case $1 in
+		--build-dir | --record | --compare)
+			[ $# -ge 2 ] || die "c-abi-test: $1 needs a path"
+			case $1 in
+			--build-dir) build_dir=$2 ;;
+			--record) record=$2 ;;
+			--compare) compare=$2 ;;
+			esac
+			shift 2
+			;;
+		--no-compare)
+			compare=""
+			shift
+			;;
+		--)
+			shift
+			break
+			;;
+		*) break ;;
+		esac
+	done
+	[ -z "$compare" ] || [ -f "$compare" ] ||
+		not_available c-abi-test "no recorded outcomes $compare to compare with (or pass --no-compare)"
+	outcomes=${record:-$T/c-abi.json}
+	rm -f "$outcomes"
+	ODIN=$ODIN MLN_ODIN_OUT=$OUT sh "$run" ${build_dir:+--build-dir "$build_dir"} --record "$outcomes" \
+		${compare:+--compare "$compare"} odin "$@" || return
+	[ -z "$compare" ] || compare_outcomes c-abi-test "$compare" "$outcomes"
+}
+
+# FNV-1a 64 (hex) of the files and text a manifest lists, one entry a line:
+# `F<tab><name><tab><path>` adds the name, a 0 byte, the file's bytes and a 0
+# byte, as tools/bench's build.rs does; `R<tab><path>` adds the file's bytes.
+fnv_manifest() {
+	if [ ! -x "$T/fnv" ]; then
+		mkdir -p "$T/fnv-src"
+		cat >"$T/fnv-src/fnv.odin" <<'ODIN'
+package fnv
+
+import "core:fmt"
+import "core:os"
+import "core:strings"
+
+write :: proc(h: ^u64, bytes: []byte) {
+	for b in bytes {
+		h^ = (h^ ~ u64(b)) * 0x100000001b3
+	}
+}
+
+main :: proc() {
+	manifest, err := os.read_entire_file(os.args[1], context.allocator)
+	if err != nil {
+		fmt.eprintln("fnv: cannot read the manifest")
+		os.exit(1)
+	}
+	h: u64 = 0xcbf29ce484222325
+	text := string(manifest)
+	for line in strings.split_lines_iterator(&text) {
+		if line == "" {
+			continue
+		}
+		fields := strings.split(line, "\t")
+		path := fields[len(fields) - 1]
+		data, rerr := os.read_entire_file(path, context.allocator)
+		if rerr != nil {
+			fmt.eprintfln("fnv: cannot read %s", path)
+			os.exit(1)
+		}
+		if fields[0] == "F" {
+			write(&h, transmute([]byte)fields[1])
+			write(&h, {0})
+			write(&h, data)
+			write(&h, {0})
+		} else {
+			write(&h, data)
+		}
+	}
+	fmt.printf("%016x\n", h)
+}
+ODIN
+		"$ODIN" build "$T/fnv-src" -out:"$T/fnv" >&2 || return 1
+	fi
+	"$T/fnv" "$1"
+}
+
+# The bench harness id (computed as tools/bench's build.rs computes
+# Rust's): FNV-1a over every file under tools/bench (by its path there; dot
+# entries and `target` skipped), then mln-rs's tools/bench/fixtures.json,
+# which bench/workload embeds, then every library `bench` module file
+# (`bench.odin`, `bench_<N>.odin`, `bench_darwin.odin`, `bench_stub.odin`,
+# `bench_test.odin`, by its path under the collection; dot directories,
+# testdata, target, upstream and tools/bench skipped), then `odin version`.
+bench_harness_id() {
+	m=$T/harness.manifest
+	: >"$m"
+	(cd "$COLL/tools/bench" && find . \( -name '.*' -o -name target \) ! -name . -prune -o -type f -print) |
+		sed 's#^\./##' | LC_ALL=C sort | while read -r f; do
+		printf 'F\t%s\t%s\n' "$f" "$COLL/tools/bench/$f"
+	done >>"$m"
+	printf 'F\t%s\t%s\n' fixtures.json "$UPSTREAM/tools/bench/fixtures.json" >>"$m"
+	(cd "$COLL" && find . \( -name '.*' -o -name testdata -o -path ./tools/bench -o -path ./target -o -path ./upstream \) ! -name . -prune -o -type f \
+		\( -name bench.odin -o -name 'bench_[0-9]*.odin' -o -name bench_darwin.odin -o -name bench_stub.odin \
+		-o -name bench_test.odin \) -print) | sed 's#^\./##' | LC_ALL=C sort | while read -r f; do
+		printf 'F\t%s\t%s\n' "$f" "$COLL/$f"
+	done >>"$m"
+	"$ODIN" version >"$T/odin-version" 2>&1 || return 1
+	printf 'R\t%s\n' "$T/odin-version" >>"$m"
+	fnv_manifest "$m"
+}
+
+# Builds tools/bench (with the release flags, MLN_BENCH, the
+# harness id, and MLN_BENCH_FIXED_HASH, tools/bench/profile.toml's `--cfg
+# mln_bench_fixed_hash`, without which the harness refuses to run;
+# MLN_BENCH_LAYOUT_PROBE with --layout-probe) into
+# <out>/release/bench (bench-layout-probe with the probe) and sets BUILT to its
+# path. The compiler's output goes to stderr.
+build_bench() {
+	probe=$1
+	harness=$(bench_harness_id) || die "bench: cannot compute the harness id"
+	mkdir -p "$OUT/release"
+	bin=$OUT/release/bench
+	defines="$(package_define_flags tools/bench) -define:MLN_BENCH_FIXED_HASH=true -define:MLN_BENCH_HARNESS=$harness"
+	if [ "$probe" = 1 ]; then
+		bin=$OUT/release/bench-layout-probe
+		defines="$defines -define:MLN_BENCH_LAYOUT_PROBE=true"
+	fi
+	# shellcheck disable=SC2086
+	"$ODIN" build "$COLL/tools/bench" $RELEASE_FLAGS $defines "$COLLFLAG" -out:"$bin" >&2 ||
+		die "bench: tools/bench does not build"
+	BUILT=$bin
+}
+
+# `bench --build [--layout-probe]` builds the harness and prints its path (what
+# `compare` runs in the base worktree in place of cargo); `bench
+# [--layout-probe] [--compare <ref>] [arguments]` builds it, then runs its
+# `run`, or its `compare` against <ref>.
+cmd_bench() {
+	need_odin
+	ls "$COLL/tools/bench"/*.odin >/dev/null 2>&1 || not_available bench "no tools/bench"
+	build_only=0 probe=0 ref=""
+	while [ $# -gt 0 ]; do
+		case $1 in
+		--build) build_only=1 ;;
+		--layout-probe) probe=1 ;;
+		--compare)
+			[ $# -ge 2 ] || die "bench: --compare needs a ref"
+			ref=$2
+			shift
+			;;
+		--)
+			shift
+			break
+			;;
+		*) break ;;
+		esac
+		shift
+	done
+	build_bench "$probe"
+	if [ $build_only = 1 ]; then
+		[ $# -eq 0 ] && [ -z "$ref" ] || die "bench --build takes no other arguments"
+		echo "$BUILT"
+		return 0
+	fi
+	if [ -n "$ref" ]; then
+		cd "$COLL" && "$BUILT" compare "$ref" "$@"
+	else
+		cd "$COLL" && "$BUILT" run "$@"
+	fi
+}
+
+# ---------------------------------------------------------------------------
+# gate
+
+# `<hash>  <path>` for each file of the collection outside its dot directories and target.
+tree_files() {
+	(
+		cd "$COLL"
+		find . \( -name '.?*' -o -path ./target \) -prune -o -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum
+	)
+}
+
+# gate_step <name> <command> [arguments]: runs a command of this script in a process of
+# its own, with its output in the step's log, and prints the step's line: the outcome,
+# the time and the last line of the log.
+gate_step() {
+	name=$1
+	shift
+	log=$gate/logs/$(echo "$name" | tr ' ' '_').log
+	rc=0
+	date +%s >"$T/begun"
+	if [ -n "${MLN_ODIN_GATE_LOCK:-}" ]; then
+		# The wait for the lock is not the step's time.
+		# shellcheck disable=SC2016
+		lockf -k "$MLN_ODIN_GATE_LOCK" sh -c 'date +%s >"$1"; shift; exec sh "$@"' step "$T/begun" \
+			"$SCRIPT" --root "$COLL" "$@" >"$log" 2>&1 || rc=$?
+	else
+		sh "$SCRIPT" --root "$COLL" "$@" >"$log" 2>&1 || rc=$?
+	fi
+	outcome=ok
+	if [ "$rc" != 0 ]; then
+		outcome=FAIL
+		gate_failed="$gate_failed, $name"
+	fi
+	# test and parity say more after their total.
+	said=$(grep '^total: ' "$log" | tail -n 1)
+	[ -n "$said" ] || said=$(grep -v '^[[:space:]]*$' "$log" | tail -n 1)
+	printf '%-4s  %-18s %5ss  %s\n' "$outcome" "$name" "$(($(date +%s) - $(cat "$T/begun")))" "$(echo "$said" | cut -c1-240)"
+}
+
+# `gate` (the head of this file says what it does). Every step runs, whatever fails
+# before it.
+cmd_gate() {
+	[ $# -eq 0 ] || die "gate takes no arguments"
+	need_odin
+	gate=$OUT/gate
+	mkdir -p "$gate"
+	if ! mkdir "$gate/running" 2>/dev/null; then
+		other=$(cat "$gate/running/pid" 2>/dev/null || true)
+		[ -z "$other" ] || ! kill -0 "$other" 2>/dev/null || die "gate: process $other runs one in $gate"
+	fi
+	echo $$ >"$gate/running/pid"
+	trap 'rm -rf "$T" "$gate/running"' EXIT
+	# What an earlier gate left must not read as this one's.
+	rm -rf "$gate/logs" "$gate/reports" "$gate/render"
+	mkdir -p "$gate/logs"
+	# The steps read this script as it was at the start, and nothing of the caller's
+	# environment that would have them test something else; each sets Metal's
+	# validation as its Rust outcomes were recorded.
+	SCRIPT=$T/build.sh
+	cp "$SELF" "$SCRIPT"
+	export ODIN MLN_ODIN_OUT="$gate" MLN_RENDER_BACKEND=metal
+	unset MTL_DEBUG_LAYER MTL_DEBUG_LAYER_ERROR_MODE MLN_TEST_TIMEOUT_SCALE
+	unset MLN_ODIN_BASELINES MLN_ODIN_NAMES MLN_ODIN_PACKAGES_JSON MLN_ODIN_TEST_RUNNER
+	require_metal gate
+
+	echo "gate: $COLL with $("$ODIN" version), logs in $gate/logs"
+	tree_files >"$T/tree.before"
+	gate_failed=""
+	started=$(date +%s)
+	gate_step "check" check
+	# The default set is what check has just checked.
+	# shellcheck disable=SC2046
+	gate_step "check-features" check-features $(feature_sets | awk '$1 != "default" { print $1 }')
+	gate_step "gen --check" gen --check
+	gate_step "lint" lint
+	gate_step "fmt --check" fmt --check
+	gate_step "test" test
+	gate_step "test --gated" test --gated
+	gate_step "parity" parity --complete
+	gate_step "expression-test" expression-test --compare "$RUST_OUTCOMES/expression.json"
+	gate_step "render-test" render-test --compare "$RUST_OUTCOMES/render-macos-metal.json" --jobs 4 --output "$gate/render"
+	gate_step "c-abi-test" c-abi-test
+	tree_files >"$T/tree.after"
+	if ! diff "$T/tree.before" "$T/tree.after" >"$gate/logs/tree.log"; then
+		gate_failed="$gate_failed, tree"
+		changed=$(sed -n 's/^[<>] [0-9a-f]*  //p' "$gate/logs/tree.log" | sort -u)
+		printf '%-4s  %-18s %6s  %s\n' FAIL tree "" "$(echo "$changed" | wc -l | tr -d ' ') files changed during the gate, so its steps saw different ones: $(echo "$changed" | head -n 3 | tr '\n' ' ')"
+	fi
+	if [ -n "$gate_failed" ]; then
+		echo "gate: FAILED in $(($(date +%s) - started))s: ${gate_failed#, }"
+		return 1
+	fi
+	echo "gate: every step passed in $(($(date +%s) - started))s ($(wc -l <"$T/tree.before" | tr -d ' ') files)"
+}
+
+# ---------------------------------------------------------------------------
+
+[ $# -ge 1 ] || {
+	sed -n '2,/^set -eu/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//' >&2
+	exit 2
+}
+command=$1
+shift
+case $command in
+gate) cmd_gate "$@" ;;
+check) cmd_check "$@" ;;
+check-features) cmd_check_features "$@" ;;
+test) cmd_test "$@" ;;
+parity) cmd_parity "$@" ;;
+gen) cmd_gen "$@" ;;
+lint) cmd_lint "$@" ;;
+build) cmd_build "$@" ;;
+fmt) cmd_fmt "$@" ;;
+render-test) cmd_render_test "$@" ;;
+expression-test) cmd_expression_test "$@" ;;
+c-abi-test) cmd_c_abi_test "$@" ;;
+bench) cmd_bench "$@" ;;
+packages) all_packages ;;
+__bench-harness) need_odin && bench_harness_id ;;
+-h | --help | help) sed -n '2,/^set -eu/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//' ;;
+*) die "unknown command $command (build.sh --help)" ;;
+esac

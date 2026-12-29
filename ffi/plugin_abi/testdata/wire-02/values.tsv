@@ -1,0 +1,1048 @@
+WireColor	0201010201e30400010101000103001e	{ r: 9.477712e-38, g: 4.48776e-40, b: 9.2196e-41, a: 6.776885e-21 }	=
+WireColor	0201010201e30400010101000103	wire decode failed: unexpected end of input	!
+WireColor	02720100ef03010100010101014c0001	{ r: 1.32734e-40, g: 2.369638e-38, b: 2.3694275e-38, a: 2.3564417e-38 }	=
+WireColor	02720100ef03010100010101014c000100	wire decode failed: bytes after the end	!
+WireColor	020000000100000392000402000300f7	{ r: 3e-45, g: 3.7615824e-37, b: 9.697992e-38, a: -2.596386e33 }	=
+WireColor	0200000001eb000392000402000300f7	{ r: 3e-45, g: 3.788559e-37, b: 9.697992e-38, a: -2.596386e33 }	=
+WireColor	002546024e000181036a012e0e290000	{ r: 1.4557361e-37, g: -2.3693777e-38, b: 2.942536e-11, a: 1.4728e-41 }	=
+WireColor	002546024e000181036a012e42290000	{ r: 1.4557361e-37, g: -2.3693777e-38, b: 2.942536e-11, a: 1.48e-41 }	=
+WireVec2	9576000467020166	{ x: 1.5100778e-36, y: 1.523074e23 }	=
+WireVec2	9576	wire decode failed: unexpected end of input	!
+WireVec2	a801010001020101	{ x: 9.243e-41, y: 2.3694996e-38 }	=
+WireVec2	a801010001025101	{ x: 9.243e-41, y: 3.8388675e-38 }	=
+WireVec2	0001007c04010101	{ x: 2.658537e36, y: 2.3694287e-38 }	=
+WireVec2	0001007c0401	wire decode failed: unexpected end of input	!
+WireVec2	000003031b4e0000	{ x: 3.849744e-37, y: 2.8019e-41 }	=
+WireVec2	000003031b4e000000	wire decode failed: bytes after the end	!
+WireLatLng	0400008e7a000200000100456d010000	{ latitude: 2.7839429284444e-309, longitude: 7.75100408007e-312 }	=
+WireLatLng	0400008e7a000200000100456d140000	{ latitude: 2.7839429284444e-309, longitude: 1.1096487935262e-310 }	=
+WireLatLng	0200c200000001014001020101097f02	{ latitude: 7.746817166362035e-304, longitude: 1.1863652974273731e-296 }	=
+WireLatLng		wire decode failed: unexpected end of input	!
+WireLatLng	020135014300040101c0015401010001	{ latitude: 9.114368432069874e-304, longitude: 7.292911313754562e-304 }	=
+WireLatLng	020135014300040101c001	wire decode failed: unexpected end of input	!
+WireLatLng	0e000400010201013204010157030444	{ latitude: 7.750384217732514e-304, longitude: 4.614694296039445e19 }	=
+WireLatLng	0e00040001020101325f010157030444	{ latitude: 7.750384217732514e-304, longitude: 4.614694296058529e19 }	=
+WireScreenPoint	00007f33010054000100010000024100	{ x: 4.450151795173257e-307, y: 1.8921819492330042e-307 }	=
+WireScreenPoint	00007f3301005400010001000002410000	wire decode failed: bytes after the end	!
+WireScreenPoint	010172000101010402006f0200010101	{ x: 2.1810381783800915e-289, y: 7.74859727096565e-304 }	=
+WireScreenPoint	db0172000101010402006f0200010101	{ x: 2.181038178380191e-289, y: 7.74859727096565e-304 }	=
+WireScreenPoint	00000000150000000103007601016402	{ x: 4.45619116103e-313, y: 3.8233986530339395e-297 }	=
+WireScreenPoint	0000000015000000010300760101640200	wire decode failed: bytes after the end	!
+WireScreenPoint	00003400010100006400750100010001	{ x: 5.453546019906e-312, y: 7.292902118218587e-304 }	=
+WireScreenPoint	000034000101000064007501000100	wire decode failed: unexpected end of input	!
+WirePointI16	0404	{ x: 2, y: 2 }	=
+WirePointI16	04bf	wire decode failed: unexpected end of input	!
+WirePointI16	0400	{ x: 2, y: 0 }	=
+WirePointI16	b700	wire decode failed: unexpected end of input	!
+WirePointI16	005b	{ x: 0, y: -46 }	=
+WirePointI16	315b	{ x: -25, y: -46 }	=
+WirePointI16	01db1f	{ x: -1, y: -2030 }	=
+WirePointI16	01	wire decode failed: unexpected end of input	!
+WireCanonicalTileId	010201	{ z: 1, x: 2, y: 1 }	=
+WireCanonicalTileId	01020100	wire decode failed: bytes after the end	!
+WireCanonicalTileId	000102	{ z: 0, x: 1, y: 2 }	=
+WireCanonicalTileId	970102	wire decode failed: unexpected end of input	!
+WireCanonicalTileId	01cd0000	{ z: 1, x: 77, y: 0 }	014d00
+WireCanonicalTileId	01cd00aa	wire decode failed: unexpected end of input	!
+WireCanonicalTileId	777d00	{ z: 119, x: 125, y: 0 }	=
+WireCanonicalTileId	777d0000	wire decode failed: bytes after the end	!
+WireTileId	0000020101	{ overscaled_z: 0, wrap: 0, canonical_z: 2, canonical_x: 1, canonical_y: 1 }	=
+WireTileId	0000026e01	{ overscaled_z: 0, wrap: 0, canonical_z: 2, canonical_x: 110, canonical_y: 1 }	=
+WireTileId	38010425c400	{ overscaled_z: 56, wrap: -1, canonical_z: 4, canonical_x: 37, canonical_y: 68 }	3801042544
+WireTileId	38010425c40000	wire decode failed: bytes after the end	!
+WireTileId	0e00010000	{ overscaled_z: 14, wrap: 0, canonical_z: 1, canonical_x: 0, canonical_y: 0 }	=
+WireTileId	0e0001000000	wire decode failed: bytes after the end	!
+WireTileId	0068000100	{ overscaled_z: 0, wrap: 52, canonical_z: 0, canonical_x: 1, canonical_y: 0 }	=
+WireTileId	006800010000	wire decode failed: bytes after the end	!
+WireDrawRange	0101010201	{ first_index: 1, index_count: 1, base_vertex: -1, first_instance: 2, instance_count: 1 }	=
+WireDrawRange	4301010201	{ first_index: 67, index_count: 1, base_vertex: -1, first_instance: 2, instance_count: 1 }	=
+WireDrawRange	0300040817	{ first_index: 3, index_count: 0, base_vertex: 2, first_instance: 8, instance_count: 23 }	=
+WireDrawRange	030004d317	wire decode failed: unexpected end of input	!
+WireDrawRange	0101030300	{ first_index: 1, index_count: 1, base_vertex: -2, first_instance: 3, instance_count: 0 }	=
+WireDrawRange	010103	wire decode failed: unexpected end of input	!
+WireDrawRange	0000010000	{ first_index: 0, index_count: 0, base_vertex: -1, first_instance: 0, instance_count: 0 }	=
+WireDrawRange	00f2010000	wire decode failed: unexpected end of input	!
+WireProjectionUbo	030201009b000104012d00010401790000030202000100000103000000020375010001010000030101010100003b01000100018801000008010100000000002601015e0001d90100000001450101000101010103000000008700010101020000020001000301000003005b000001000000f560200081700101000500010101a7000100015001016ac70001000000000101b2010100010401340001003201010000600003000102011e0101016e04d70101010100010101010101220101010101020104040100cf270001040300007a00	{ matrix: [9.2557e-41, 1.5164155e-36, 2.3542176e-38, 1.111246e-38, 9.551753e-38, 3.59e-43, 1.078e-42, 1.6607213e32, 2.369356e-38, 2.40609e-38, 9.2196e-41, 1.13001e-40, -3.881953e-34, 3.8518603e-34, 3.6e-43, 4.440892e-16], fallback_matrix: [8.632897e-39, 1.69682e-40, 2064.0, 2.3510607e-38, 3.7910845e-37, 0.0, 2.3693936e-38, 7.19e-43, 9.1838e-41, 3.63e-43, 8.357034e-39, 3.59e-43, 1.9054602e-19, 4.417359e-38, 4.59179e-40, -1.790289e-15], tile_mercator_coords: [2.3510604e-38, 3.8989407e25, 9.2114e-41, 2.3509887e-38], clipping_plane: [2.382127e-38, 2.4245288e-38, 9.1908e-41, 9.2264e-41], projection_transition: 3.772602e-37, depth_offset: 2.3877946e-38, translate: [2.369436e-38, 7.8984883e-38], anchor: [9.2196e-41, 2.3694278e-38, 2.975542e-38, 2.3694278e-38], anchor_angles: [1.5516988e-36, 5.7454046e-15, 3.879246e-37, 1.120393e-38] }	=
+WireProjectionUbo	039b01009b000104012d00010401790000030202000100000103000000020375010001010000030101010100003b01000100018801000008010100000000002601015e0001d90100000001450101000101010103000000008700010101020000020001000301000003005b000001000000f560200081700101000500010101a7000100015001016ac70001000000000101b2010100010401340001003201010000600003000102011e0101016e04d70101010100010101010101220101010101020104040100cf270001040300007a00	{ matrix: [1.47443e-40, 1.5164155e-36, 2.3542176e-38, 1.111246e-38, 9.551753e-38, 3.59e-43, 1.078e-42, 1.6607213e32, 2.369356e-38, 2.40609e-38, 9.2196e-41, 1.13001e-40, -3.881953e-34, 3.8518603e-34, 3.6e-43, 4.440892e-16], fallback_matrix: [8.632897e-39, 1.69682e-40, 2064.0, 2.3510607e-38, 3.7910845e-37, 0.0, 2.3693936e-38, 7.19e-43, 9.1838e-41, 3.63e-43, 8.357034e-39, 3.59e-43, 1.9054602e-19, 4.417359e-38, 4.59179e-40, -1.790289e-15], tile_mercator_coords: [2.3510604e-38, 3.8989407e25, 9.2114e-41, 2.3509887e-38], clipping_plane: [2.382127e-38, 2.4245288e-38, 9.1908e-41, 9.2264e-41], projection_transition: 3.772602e-37, depth_offset: 2.3877946e-38, translate: [2.369436e-38, 7.8984883e-38], anchor: [9.2196e-41, 2.3694278e-38, 2.975542e-38, 2.3694278e-38], anchor_angles: [1.5516988e-36, 5.7454046e-15, 3.879246e-37, 1.120393e-38] }	=
+WireProjectionUbo	01fc00000000700400000100020100002b200100010001170038000201000126010104000001170101013701010001f55f31043d01010101047a010101b3000100360055dc030003000002020101d1007300dc010001000afe010100430000000100000100010a003feb087c7e0062000020010000030179007b0155000001010101010103013801010003014b0100018c01000001000002000001e601000100010101010036040111000102010101007b87010000010001a4037401000067010101040000000101006bf90001000003	{ matrix: [9.0402e-41, 2.8211864e-36, 9.1835e-41, 3.62e-43, 1.03375e-40, 4.1682153e-25, 9.420026e-38, 4.475587e-16, 3.67702e-40, 2.7735037e-38, 3.3612512e-38, -1.6352695e32, 0.032273646, 2.3694278e-38, 2.37811e-38, 2.3638316e-38], fallback_matrix: [8810589000000.0, 3.762025e-37, 9.550892e-38, 1.9193979e-38, 8.081588e-38, 6.163164e-33, 9.255e-41, 9.4e-44, 2.350989e-38, 9.18714e-40, 2.843695e36, 9.000055e-39, 1.03315e-40, 4.1866696e34, 8897830000000.0, 2.3693558e-38], tile_mercator_coords: [2.3694278e-38, 3.3796188e-38, 2.4060903e-38, 2.3510815e-38], clipping_plane: [5.55e-43, 9.403956e-38, -1.5229632e23, 9.1837e-41], projection_transition: 2.3694278e-38, depth_offset: 2.4283314e-38, translate: [9.477442e-38, 9.2196e-41], anchor: [1.40437e-40, 2.3510604e-38, 4.4818334e-38, 4.2428e-38], anchor_angles: [3.67702e-40, 2.3693558e-38, 2.2905423e-38, 3.7615824e-37] }	=
+WireProjectionUbo	01fc00be0000700400000100020100002b200100010001170038000201000126010104000001170101013701010001f55f31043d01010101047a010101b3000100360055dc030003000002020101d1007300dc010001000afe010100430000000100000100010a003feb087c7e0062000020010000030179007b0155000001010101010103013801010003014b0100018c01000001000002000001e601000100010101010036040111000102010101007b87010000010001a4037401000067010101040000000101006bf90001000003	{ matrix: [-0.12596132, 2.8211864e-36, 9.1835e-41, 3.62e-43, 1.03375e-40, 4.1682153e-25, 9.420026e-38, 4.475587e-16, 3.67702e-40, 2.7735037e-38, 3.3612512e-38, -1.6352695e32, 0.032273646, 2.3694278e-38, 2.37811e-38, 2.3638316e-38], fallback_matrix: [8810589000000.0, 3.762025e-37, 9.550892e-38, 1.9193979e-38, 8.081588e-38, 6.163164e-33, 9.255e-41, 9.4e-44, 2.350989e-38, 9.18714e-40, 2.843695e36, 9.000055e-39, 1.03315e-40, 4.1866696e34, 8897830000000.0, 2.3693558e-38], tile_mercator_coords: [2.3694278e-38, 3.3796188e-38, 2.4060903e-38, 2.3510815e-38], clipping_plane: [5.55e-43, 9.403956e-38, -1.5229632e23, 9.1837e-41], projection_transition: 2.3694278e-38, depth_offset: 2.4283314e-38, translate: [9.477442e-38, 9.2196e-41], anchor: [1.40437e-40, 2.3510604e-38, 4.4818334e-38, 4.2428e-38], anchor_angles: [3.67702e-40, 2.3693558e-38, 2.2905423e-38, 3.7615824e-37] }	=
+WireProjectionUbo	5504d93b4401030201010001010100015c6d02010101010100013b000001000003420001180a010101485900000101010102014200000002000028010101000001170127020100010104010101000001000301000000010101010300010301016a0056010b010001010101000401014b0100003f0100a501012e0045510000010004af0138b50101020f00000000bb0103b80001000101014477010416ac01000000001a01d6045e01000000010100000002000003010101000000000122580100c801000400010100ed00010d010101	{ matrix: [0.006622831, 9.624723e-38, 2.3510607e-38, 2.3510607e-38, 2.395569e-38, 2.3694278e-38, 5.418653e-39, 3.59e-43, 2.3557248e-38, 2.37008e-38, 8.199189e-39, 2.3694275e-38, 32.251957, 9.403955e-38, 3.0856727e-38, 3.6e-43], fallback_matrix: [1.7914817e-15, 2.351061e-38, 2.369643e-38, 2.350989e-38, 9.2912e-41, 2.3693558e-38, 2.75867e-40, 2.3695713e-38, 3.930589e-38, 2.3510635e-38, 9.2196e-41, 8454404.0, 0.50000006, 6.0611433e-38, 2050.8752, 2.3510114e-38], tile_mercator_coords: [6.4290587e-38, 2.3823576e-38, 5.384e-42, 6.869295e-38], clipping_plane: [2.364191e-38, 2.3694275e-38, 1.5218641e-36, 1.53568e-40], projection_transition: 2.646978e-23, depth_offset: 2.3929598e18, translate: [1e-45, 3.6e-43], anchor: [7.17e-43, 2.3694284e-38, 0.0, 3.969733e-38], anchor_angles: [1.63582e-40, 2.369357e-38, 2.3679926e-38, 2.3694312e-38] }	=
+WireProjectionUbo	5504d93b4401030201010001010100015c6d02010101010100013b000001000003420001180a010101485900000101010102014200000002000028010101000001170127020100010104010101000001000301	wire decode failed: unexpected end of input	!
+WireProjectionUbo	733400000301000100000100010000012d00bb00010101013d0101d2010101032e01be0224005d030a0201000177000101010001000101010100000101008a00000000007900000000020002010100ea6700660100d30201006301005f660101000301015da30001000001265541e33801000304030301000101000001001000008a0100620100010101005800010000010100010000000202010035010001020200010000010052030123000100020102010102000000020101020400000000010100000000000362f3000400000100	{ matrix: [1.8815e-41, 2.3510613e-38, 9.1835e-41, 2.350989e-38, 1.7173301e-38, 2.3694278e-38, -138517890000.0, 3.7910845e-37, 2.7918668e-37, 6.4946224e-37, 9.2567e-41, 2.3595268e-38, 2.3510607e-38, 2.3694275e-38, 2.350989e-38, 1.26733e-38], fallback_matrix: [0.0, 1.7e-43, 9.404529e-38, -3.868681e25, 4.2244617e-38, 2.4028614e-38, 1.2735e-40, 2.3767006e-38, 2.369571e-38, 2.3627094e-38, 4.4755866e-16, 0.000108363725, 1.5398978e-36, 9.2916e-41, 3.6e-43, 1.46937e-39], tile_mercator_coords: [1.4134e-40, 2.351088e-38, 562967200000000.0, 3.59e-43], clipping_plane: [2.3510607e-38, 9.403955e-38, 4.768518e-7, 9.477424e-38], projection_transition: 9.1838e-41, depth_offset: 137443150000.0, translate: [3.214605e-39, 2.3877232e-38], anchor: [9.477712e-38, 9.403955e-38, 1.5281888e-36, 0.0], anchor_angles: [3.6e-43, 3.761582e-37, 1.5158084e-36, 9.1835e-41] }	=
+WireProjectionUbo	733400000301000100000100010000012d00bb00010101013d0101d2010101032e01be0224005d030a02010001770001010100010001010101	wire decode failed: unexpected end of input	!
+WireCollisionShapeKind	011400015e01007f0001010000	{ center: { x: 2.323863e18, y: 1.166311e-38 }, radius: 3.6e-43 }	=
+WireCollisionShapeKind	011400015e01007f	wire decode failed: unexpected end of input	!
+WireCollisionShapeKind	00000000a0010200030001015b01010002	{ min: { x: -1.0842022e-19, y: 3.761812e-37 }, max: { x: 3.631137e16, y: 9.404243e-38 } }	=
+WireCollisionShapeKind	0000000077010200030001015b01010002	{ min: { x: 2.5961484e33, y: 3.761812e-37 }, max: { x: 3.631137e16, y: 9.404243e-38 } }	=
+WireCollisionShapeKind	010a693e0201000100f6016800	{ center: { x: 1.398914e-37, y: 9.1837e-41 }, radius: 9.551595e-39 }	=
+WireCollisionShapeKind	010a693e028a000100f6016800	{ center: { x: 1.398914e-37, y: 9.2029e-41 }, radius: 9.551595e-39 }	=
+WireCollisionShapeKind	01030400eb01690000014f2501	{ center: { x: -1.5476145e26, y: 3.7668e-41 }, radius: 3.0362396e-38 }	=
+WireCollisionShapeKind	01035b00eb01690000014f2501	{ center: { x: -1.551723e26, y: 3.7668e-41 }, radius: 3.0362396e-38 }	=
+WireCollisionShape	005401000001003f0100013b00e006040101	{ kind: { min: { x: 4.76e-43, y: 3.5081162e-38 }, max: { x: 5.418653e-39, y: 2.4249504e-38 } }, placed: true }	=
+WireCollisionShape	005401000001003f0100013b00e00604010100	wire decode failed: bytes after the end	!
+WireCollisionShape	0100010327010100010100015400	{ kind: { center: { x: 1.8180444e-15, y: 2.3510607e-38 }, radius: 2216203400000.0 }, placed: false }	=
+WireCollisionShape	010001032701010001010001ab00	{ kind: { center: { x: 1.8180444e-15, y: 2.3510607e-38 }, radius: -4.583001e-13 }, placed: false }	=
+WireCollisionShape	000101000101000000000100000101016a00	{ kind: { min: { x: 2.3510607e-38, y: 1e-45 }, max: { x: 3.59e-43, y: 3.8989043e25 } }, placed: false }	=
+WireCollisionShape	000601000101000000000100000101016a00	{ kind: { min: { x: 2.351062e-38, y: 1e-45 }, max: { x: 3.59e-43, y: 3.8989043e25 } }, placed: false }	=
+WireCollisionShape	000100af0001000000365500020001010500	{ kind: { min: { x: 1.6071213e-38, y: 1e-45 }, max: { x: 9.428409e-38, y: 6.0657345e-36 } }, placed: false }	=
+WireCollisionShape	000100af9f01000000365500020001010500	{ kind: { min: { x: -7.411539e-20, y: 1e-45 }, max: { x: 9.428409e-38, y: 6.0657345e-36 } }, placed: false }	=
+WireMapMode	01	Static	=
+WireMapMode		wire decode failed: unexpected end of input	!
+WireMapMode	01	Static	=
+WireMapMode	84	wire decode failed: unexpected end of input	!
+WireMapMode	01	Static	=
+WireMapMode	8d	wire decode failed: unexpected end of input	!
+WireMapMode	00	Continuous	=
+WireMapMode	0000	wire decode failed: bytes after the end	!
+WireProjectionVariant	01	Globe	=
+WireProjectionVariant	0100	wire decode failed: bytes after the end	!
+WireProjectionVariant	00	Mercator	=
+WireProjectionVariant	b8	wire decode failed: unexpected end of input	!
+WireProjectionVariant	00	Mercator	=
+WireProjectionVariant	70	wire decode failed: unknown variant	!
+WireProjectionVariant	01	Globe	=
+WireProjectionVariant	0100	wire decode failed: bytes after the end	!
+WireAlignment	00	Map	=
+WireAlignment	e8	wire decode failed: unexpected end of input	!
+WireAlignment	00	Map	=
+WireAlignment		wire decode failed: unexpected end of input	!
+WireAlignment	01	Viewport	=
+WireAlignment	6e	wire decode failed: unknown variant	!
+WireAlignment	01	Viewport	=
+WireAlignment	d0	wire decode failed: unexpected end of input	!
+WireFeatureType	00	Unknown	=
+WireFeatureType	56	wire decode failed: unknown variant	!
+WireFeatureType	00	Unknown	=
+WireFeatureType	81	wire decode failed: unexpected end of input	!
+WireFeatureType	01	Point	=
+WireFeatureType	0100	wire decode failed: bytes after the end	!
+WireFeatureType	00	Unknown	=
+WireFeatureType		wire decode failed: unexpected end of input	!
+WireFeatureId	0003	3	=
+WireFeatureId	00d9	wire decode failed: unexpected end of input	!
+WireFeatureId	0000	0	=
+WireFeatureId	000000	wire decode failed: bytes after the end	!
+WireFeatureId	0001	1	=
+WireFeatureId	0039	57	=
+WireFeatureId	0101	-1	=
+WireFeatureId	01	wire decode failed: unexpected end of input	!
+WireStyleImageInfo	01000001000100	{ width: 1, height: 0, pixel_ratio: 2.3510604e-38, sdf: false }	=
+WireStyleImageInfo	01008f01000100	{ width: 1, height: 0, pixel_ratio: 2.3511005e-38, sdf: false }	=
+WireStyleImageInfo	00630000010101	{ width: 0, height: 99, pixel_ratio: 2.3693558e-38, sdf: true }	=
+WireStyleImageInfo		wire decode failed: unexpected end of input	!
+WireStyleImageInfo	56030101000001	{ width: 86, height: 3, pixel_ratio: 3.6e-43, sdf: true }	=
+WireStyleImageInfo	560301	wire decode failed: unexpected end of input	!
+WireStyleImageInfo	1a000101000100	{ width: 26, height: 0, pixel_ratio: 2.3510607e-38, sdf: false }	=
+WireStyleImageInfo	1ac30101000100	wire decode failed: unexpected end of input	!
+WireTextureChannelType	00	UnsignedByte	=
+WireTextureChannelType		wire decode failed: unexpected end of input	!
+WireTextureChannelType	00	UnsignedByte	=
+WireTextureChannelType	b5	wire decode failed: unexpected end of input	!
+WireTextureChannelType	00	UnsignedByte	=
+WireTextureChannelType		wire decode failed: unexpected end of input	!
+WireTextureChannelType	01	HalfFloat	=
+WireTextureChannelType		wire decode failed: unexpected end of input	!
+WireSharedTargetInfo	010100	{ width: 1, height: 1, channel_type: UnsignedByte }	=
+WireSharedTargetInfo	8d0100	wire decode failed: unexpected end of input	!
+WireSharedTargetInfo	000000	{ width: 0, height: 0, channel_type: UnsignedByte }	=
+WireSharedTargetInfo	0b0000	{ width: 11, height: 0, channel_type: UnsignedByte }	=
+WireSharedTargetInfo	010101	{ width: 1, height: 1, channel_type: HalfFloat }	=
+WireSharedTargetInfo	01010100	wire decode failed: bytes after the end	!
+WireSharedTargetInfo	000301	{ width: 0, height: 3, channel_type: HalfFloat }	=
+WireSharedTargetInfo	006b01	{ width: 0, height: 107, channel_type: HalfFloat }	=
+WireTileMatrix	01	NearClipped	=
+WireTileMatrix		wire decode failed: unexpected end of input	!
+WireTileMatrix	01	NearClipped	=
+WireTileMatrix	0100	wire decode failed: bytes after the end	!
+WireTileMatrix	00	Main	=
+WireTileMatrix	70	wire decode failed: unknown variant	!
+WireTileMatrix	00	Main	=
+WireTileMatrix	0000	wire decode failed: bytes after the end	!
+WireTileTransform	000003000001010101020100000001	{ translate: [2.75506e-40, 2.3694275e-38], translate_anchor: Viewport, matrix: PixelAligned, volume_depth: true, depth_setback: 2.3509887e-38 }	=
+WireTileTransform	00000300000101010102010000000100	wire decode failed: bytes after the end	!
+WireTileTransform	000001010000010101000000000000	{ translate: [2.3693558e-38, 2.3693558e-38], translate_anchor: Viewport, matrix: Main, volume_depth: false, depth_setback: 0.0 }	=
+WireTileTransform	00000101000001010100000000000000	wire decode failed: bytes after the end	!
+WireTileTransform	5802ec01010099000101000000c101	{ translate: [8.669607e-38, 1.4050832e-38], translate_anchor: Viewport, matrix: NearClipped, volume_depth: false, depth_setback: 7.0897003e-38 }	=
+WireTileTransform	58024e01010099000101000000c101	{ translate: [3.7837906e-38, 1.4050832e-38], translate_anchor: Viewport, matrix: NearClipped, volume_depth: false, depth_setback: 7.0897003e-38 }	=
+WireTileTransform	0001e30101b4010000010001000100	{ translate: [8.3388065e-38, 1.56409e-40], translate_anchor: Map, matrix: NearClipped, volume_depth: false, depth_setback: 9.1837e-41 }	=
+WireTileTransform	0001e30101b401000001000100b800	{ translate: [8.3388065e-38, 1.56409e-40], translate_anchor: Map, matrix: NearClipped, volume_depth: false, depth_setback: 1.6897733e-38 }	=
+WireLightAnchor	01	Viewport	=
+WireLightAnchor	a5	wire decode failed: unexpected end of input	!
+WireLightAnchor	01	Viewport	=
+WireLightAnchor		wire decode failed: unexpected end of input	!
+WireLightAnchor	00	Map	=
+WireLightAnchor	0000	wire decode failed: bytes after the end	!
+WireLightAnchor	01	Viewport	=
+WireLightAnchor	04	wire decode failed: unknown variant	!
+WireAmbientLight	0001000101010100000000010401000003010100	{ color: { r: 2.3510604e-38, g: 9.2196e-41, b: 2.3509887e-38, a: 3.64e-43 }, intensity: 9.2198e-41 }	=
+WireAmbientLight	0001000101010100c30000010401000003010100	{ color: { r: 2.3510604e-38, g: 9.2196e-41, b: 2.3510434e-38, a: 3.64e-43 }, intensity: 9.2198e-41 }	=
+WireAmbientLight	0001230102029fd5010138010158410000000400	{ color: { r: 2.993909e-38, g: -21853872000000.0, b: 3.3796183e-38, a: 6.000877e-39 }, intensity: 3.67342e-40 }	=
+WireAmbientLight	0001230102029fd50101380101584100000004	wire decode failed: unexpected end of input	!
+WireAmbientLight	6500000000006600010301000100020060000301	{ color: { r: 1.42e-43, g: 9.36722e-39, b: 9.2913e-41, a: 1.83672e-40 }, intensity: 2.406117e-38 }	=
+WireAmbientLight	650000000000660001030100010002006000030100	wire decode failed: bytes after the end	!
+WireAmbientLight	00000136018a0002870049010493010101010201	{ color: { r: 1.9222498e-6, g: 9.44356e-38, b: 3.6918248e-38, a: 2.3799037e-38 }, intensity: 2.387795e-38 }	=
+WireAmbientLight	0000019f018a0002870049010493010101010201	{ color: { r: -2.7316813e-20, g: 9.44356e-38, b: 3.6918248e-38, a: 2.3799037e-38 }, intensity: 2.387795e-38 }	=
+WireLightInfo	00597c010001017b00040000017801010000730000200000014300017d000000000101010a010100000104040200005e000000646b00	{ anchor: Map, position: [1.36443e-40, 1.1296126e-38, 2.3509898e-38], color: { r: 9.2362e-41, g: 4.1254e-41, b: 2.3509977e-38, a: 1.0716986e37 }, intensity: 0.0, ambient: { color: { r: 2.5347317e-38, g: 2.350989e-38, b: 1.85112e-40, a: 3.3721e-41 }, intensity: 9.862271e-39 } }	=
+WireLightInfo	00597c010001017b00040000017801010000730000200000014300017d00000000010101e1010100000104040200005e000000646b00	{ anchor: Map, position: [1.36443e-40, 1.1296126e-38, 2.3509898e-38], color: { r: 9.2362e-41, g: 4.1254e-41, b: 2.3509977e-38, a: 1.0716986e37 }, intensity: 0.0, ambient: { color: { r: 8.2653387e-38, g: 2.350989e-38, b: 1.85112e-40, a: 3.3721e-41 }, intensity: 9.862271e-39 } }	=
+WireLightInfo	010102f4010000020001010401000001040075000101030101000101280001010100	{ anchor: Viewport, position: [8.963432e-38, 1.83671e-40, 2.424529e-38], color: { r: 1.5163877e-36, g: 2.359383e-38, b: 2.3695713e-38, a: 7.161155e-15 }, intensity: 2.3694275e-38, ambient: None }	=
+WireLightInfo	010102f4010000020001010401000001040075ac0101030101000101280001010100	{ anchor: Viewport, position: [8.963432e-38, 1.83671e-40, 2.424529e-38], color: { r: 1.5163877e-36, g: 6.335071e-38, b: 2.3695713e-38, a: 7.161155e-15 }, intensity: 2.3694275e-38, ambient: None }	=
+WireLightInfo	01030000001900000100100002554104007d010001010300010e5d00010300ec0100	{ anchor: Viewport, position: [4e-45, 2.3509957e-38, 9.408547e-38], color: { r: 3.90779e-40, g: 2.3510955e-38, b: 2.3512042e-38, a: 2.357665e-38 }, intensity: 8.6692725e-38, ambient: None }	=
+WireLightInfo	01030000001900000100100002554104007d010001010300010e5d00010300200100	{ anchor: Viewport, position: [4e-45, 2.3509957e-38, 9.408547e-38], color: { r: 3.90779e-40, g: 2.3510955e-38, b: 2.3512042e-38, a: 2.357665e-38 }, intensity: 2.9387367e-38, ambient: None }	=
+WireLightInfo	0010000000016f00000074000100000100010300a30201013b010001017b000001010000007e03bf2a0104016c005900b20004019a02	{ anchor: Map, position: [2.2e-44, 3.982e-41, 2.3593113e-38], color: { r: 9.1835e-41, g: -6.93953e-18, b: 0.0019684439, a: 2.369356e-38 }, intensity: 2.3510232e-38, ambient: { color: { r: 4.2535296e37, g: 3.1361113e-38, b: 9.918598e-39, a: 1.6346843e-38 }, intensity: 2.262885e-37 } }	=
+WireLightInfo	00	wire decode failed: unexpected end of input	!
+WireCollisionItem	01030004010001000400010101010100010001000100000304000401000000000000	{ anchor: [1.5047707e-36, 9.1837e-41], elevation: 2.369357e-38, base_box_px: [9.2196e-41, 9.1837e-41, 3.7615824e-37, 2.4244582e-38], sort_key: 0.0, cross_tile_key: 0, feature_index: 0 }	=
+WireCollisionItem	01030004010001000400	wire decode failed: unexpected end of input	!
+WireCollisionItem	020000011e020002000136010100010100d1190101000300007900000003360100deac01	{ anchor: [2.3509893e-38, 9.404562e-38], elevation: 3.3428838e-38, base_box_px: [2.369356e-38, 2.8251612e-38, 2.75508e-40, 4.3407e-41], sort_key: 3.3430273e-38, cross_tile_key: 0, feature_index: 22110 }	=
+WireCollisionItem	020000011e020002000136010100010100d1197b01000300007900000003360100deac01	{ anchor: [2.3509893e-38, 9.404562e-38], elevation: 3.3428838e-38, base_box_px: [2.369356e-38, 7.9866044e35, 2.75508e-40, 4.3407e-41], sort_key: 3.3430273e-38, cross_tile_key: 0, feature_index: 22110 }	=
+WireCollisionItem	01012201ee010001040148012404b601120101000141f800014e70010003ce01016d	{ anchor: [2.975542e-38, 2.3511271e-38], elevation: 3.6734927e-38, base_box_px: [6.686218e-38, 9.222e-41, 2.2798522e-38, 4.4137003e-38], sort_key: 7.5676754e-38, cross_tile_key: 1, feature_index: 109 }	=
+WireCollisionItem	01012201ee010001040148012404b60112	wire decode failed: unexpected end of input	!
+WireCollisionItem	03010401010300000100000001037e01000001037e00647d0000050000009b000001	{ anchor: [2.4245297e-38, 1.078e-42], elevation: 1e-45, base_box_px: [4.6654587e-38, 3.7909693e-37, 1.8941659e37, 4.59177e-40], sort_key: 1.4234502e-38, cross_tile_key: 0, feature_index: 1 }	=
+WireCollisionItem	03010401010300000100000001037e01000001037e0064be0000050000009b000001	{ anchor: [2.4245297e-38, 1.078e-42], elevation: 1e-45, base_box_px: [4.6654587e-38, 3.7909693e-37, -0.22265813, 4.59177e-40], sort_key: 1.4234502e-38, cross_tile_key: 0, feature_index: 1 }	=
+WirePlacementItemState	0002000101	{ opacity: 2.3511322e-38, placed: true }	=
+WirePlacementItemState	0002008301	{ opacity: -3.7618115e-37, placed: true }	=
+WirePlacementItemState	0300490001	{ opacity: 6.703995e-39, placed: true }	=
+WirePlacementItemState	0300f20001	{ opacity: 2.2224194e-38, placed: true }	=
+WirePlacementItemState	0101000100	{ opacity: 2.3510607e-38, placed: false }	=
+WirePlacementItemState	ff01000100	{ opacity: 2.351132e-38, placed: false }	=
+WirePlacementItemState	0000007001	{ opacity: 1.5845633e29, placed: true }	=
+WirePlacementItemState	00	wire decode failed: unexpected end of input	!
+WireFrameInfo	00010245020100000100014b01ca41040000520101010001010001010101013a00	{ width: 0, height: 1, pixel_ratio: 2.392674e-38, pixel_scale: -3.159215555440327e48, pixels_to_gl_units: [1.526e-42, 2.3694505e-38], camera_moving: false, terrain: true, composites_with_frame_depth: true, drape_lit: false, has_ground: true, time_point_ns: -1, placement_fade: 5.326819e-39 }	=
+WireFrameInfo	00010245020100000100014b01ca410400005201010100010100010101016e3a00	{ width: 0, height: 1, pixel_ratio: 2.392674e-38, pixel_scale: -3.159215555440327e48, pixels_to_gl_units: [1.526e-42, 2.3694505e-38], camera_moving: false, terrain: true, composites_with_frame_depth: true, drape_lit: false, has_ground: true, time_point_ns: -1, placement_fade: 5.365921e-39 }	=
+WireFrameInfo	0101000001010101004301604b0101004f3c0101000100010101000001000166	{ width: 1, height: 1, pixel_ratio: 2.3693558e-38, pixel_scale: 1.995946056562334e-302, pixels_to_gl_units: [0.012634278, 2.3510607e-38], camera_moving: false, terrain: true, composites_with_frame_depth: true, drape_lit: true, has_ground: false, time_point_ns: None, placement_fade: 1.5229634e23 }	=
+WireFrameInfo	01010000e2010101004301604b0101004f3c0101000100010101000001000166	{ width: 1, height: 1, pixel_ratio: 8.301929e-38, pixel_scale: 1.995946056562334e-302, pixels_to_gl_units: [0.012634278, 2.3510607e-38], camera_moving: false, terrain: true, composites_with_frame_depth: true, drape_lit: true, has_ground: false, time_point_ns: None, placement_fade: 1.5229634e23 }	=
+WireFrameInfo	001d00010000010200000200000127000000000001010101010000010201000001	{ width: 0, height: 29, pixel_ratio: 3.59e-43, pixel_scale: 7.291135926268844e-304, pixels_to_gl_units: [5.5e-44, 2.3693558e-38], camera_moving: true, terrain: true, composites_with_frame_depth: true, drape_lit: false, has_ground: false, time_point_ns: 1, placement_fade: 2.350989e-38 }	=
+WireFrameInfo	001d00010000010200000200000127000000000001010101013f00010201000001	wire decode failed: invalid bool	!
+WireFrameInfo	070004010101005a000003000103f6000101010100570001000101000004fb01	{ width: 7, height: 0, pixel_ratio: 2.3694287e-38, pixel_scale: 3.3272415882679044e-294, pixels_to_gl_units: [2.3694247e-38, 140741800000000.0], camera_moving: false, terrain: true, composites_with_frame_depth: false, drape_lit: true, has_ground: true, time_point_ns: None, placement_fade: 9.220858e-38 }	=
+WireFrameInfo	070004010101005a000003000103f6000101010100570001000101000004fb0100	wire decode failed: bytes after the end	!
+WireViewInfo	010000000101012e0101015402000001dd00000104000100000001040100040201000101019400000001a16b01000100000000000094517b2f006f01012c570302000500da	{ width: 1, height: 0, zoom: 7.828706844395191e-304, integer_zoom: 1, angle_rad: 1.200561558657367e-309, pitch_rad: 7.291122046719603e-304, camera_to_center_distance: 7.292916094001424e-304, is_globe: true, world_wraps: true, center: { latitude: 8.057833519573245e-302, longitude: 1.265e-321 }, roll_rad: 7.944404994090864e-304, fov_rad: -3.3887381853928246e125 }	=
+WireViewInfo	010000000101012e0101015402000001dd0000010400010000000104010004021e000101019400000001a16b01000100000000000094517b2f006f01012c570302000500da	{ width: 1, height: 0, zoom: 7.828706844395191e-304, integer_zoom: 1, angle_rad: 1.200561558657367e-309, pitch_rad: 7.291122046719603e-304, camera_to_center_distance: 7.344537807518791e-304, is_globe: true, world_wraps: true, center: { latitude: 8.057833519573245e-302, longitude: 1.265e-321 }, roll_rad: 7.944404994090864e-304, fov_rad: -3.3887381853928246e125 }	=
+WireViewInfo	0300000000017b016c000301da01792618000000000003000301000100005d0101020100010101018b007501015d120000000101990301010101010000014e000004000201	{ width: 3, height: 0, zoom: 1.2462987190660558e-306, integer_zoom: 3, angle_rad: 1.3119181014273e-310, pitch_rad: 1.406968337912996e-309, camera_to_center_distance: 8.204301810467352e-304, is_globe: false, world_wraps: true, center: { latitude: 7.955087834496374e-304, longitude: -3.053102750797744e-188 }, roll_rad: 5.45361239831e-312, fov_rad: 8.202540085456507e-304 }	=
+WireViewInfo	0300000000017b016c000301da0179261800000000000300030100	wire decode failed: unexpected end of input	!
+WireViewInfo	00ea010200010001010302000003010101024137040100010100000101e3010400003b70010001010001040000010957000100530000000047f101000007340100001d860001	{ width: 0, height: 234, zoom: 5.675413937043498e-299, integer_zoom: 0, angle_rad: 1.52531475223975e-42, pitch_rad: 7.291129000074172e-304, camera_to_center_distance: 4.1917988862950304e232, is_globe: true, world_wraps: false, center: { latitude: 7.291149860141591e-304, longitude: 4.50881748664844e-310 }, roll_rad: 5.77663270397395e-275, fov_rad: 7.529851584507295e-304 }	=
+WireViewInfo	00ea010200010001010302000003010101024137040100010100000101e3010400003b70010001010001040000010957000100530000000047f101000007340100001d86000100	wire decode failed: bytes after the end	!
+WireViewInfo	fc010103002d020100011e0018010129000100b401030000010000000014002d27010100000100043c01000142010001010002d3000101000101010001020100010000015100	{ width: 252, height: 1, zoom: 3.690130170519083e-164, integer_zoom: 0, angle_rad: -3.186962185869047e-58, pitch_rad: 2.121996171e-314, camera_to_center_distance: 1.39693477924637e-309, is_globe: false, world_wraps: true, center: { latitude: 1.312686778338711e-302, longitude: 7.666728393690543e-304 }, roll_rad: 5.076958659478898e-299, fov_rad: 3.783494728990029e-307 }	=
+WireViewInfo	fc010103002d020100011e0018010129000100b401030000010000000014002d27010100000100043c0100014201	wire decode failed: unexpected end of input	!
+WireGroundFrame	ff010101490000015404000100000101	{ east: { x: 2.369499e-38, y: 2.3510092e-38 }, north: { x: 2.3512992e-38, y: 2.3693558e-38 } }	=
+WireGroundFrame	07010101490000015404000100000101	{ east: { x: 2.3694295e-38, y: 2.3510092e-38 }, north: { x: 2.3512992e-38, y: 2.3693558e-38 } }	=
+WireGroundFrame	04025d00030100020100645534040400	{ east: { x: 8.541424e-39, y: 9.404245e-38 }, north: { x: 15668042000000.0, y: 3.6885e-40 } }	=
+WireGroundFrame	04025d00030100	wire decode failed: unexpected end of input	!
+WireGroundFrame	00008d030401b400029c01010001a7d1	{ east: { x: 8.287235e-37, y: 1.6530754e-38 }, north: { x: 2.3805488e-38, y: -89659540000.0 } }	=
+WireGroundFrame	00008d030401b400029c0101000138d1	{ east: { x: 8.287235e-37, y: 1.6530754e-38 }, north: { x: 2.3805488e-38, y: -49393172000.0 } }	=
+WireGroundFrame	00000001000100ebee00000001020101	{ east: { x: 2.3509887e-38, y: -1.5474723e26 }, north: { x: 3.34e-43, y: 2.3694996e-38 } }	=
+WireGroundFrame	00000001000100ebee008c0001020101	{ east: { x: 2.3509887e-38, y: -1.5474723e26 }, north: { x: 1.2857303e-38, y: 2.3694996e-38 } }	=
+WireProjectedPoint	00ce01004a0100010001014200000101010000010000b50201	{ clip_x: 7.29341662716446e-304, clip_y: 7.74681893854723e-304, signed_distance_from_camera: 1.2844096581923272e-295, occluded: true }	=
+WireProjectedPoint	00ce0100490100010001014200000101010000010000b50201	{ clip_x: 7.293409673808652e-304, clip_y: 7.74681893854723e-304, signed_distance_from_camera: 1.2844096581923272e-295, occluded: true }	=
+WireProjectedPoint	0100030101010001000203000000010100be01530001020000	{ clip_x: 7.292909059478858e-304, clip_y: 7.7468171460978e-304, signed_distance_from_camera: 2.786781512831206e-309, occluded: false }	=
+WireProjectedPoint	0100030101010001000203000000010100be0153000102a300	{ clip_x: 7.292909059478858e-304, clip_y: 7.7468171460978e-304, signed_distance_from_camera: -4.7245330030100455e-140, occluded: false }	=
+WireProjectedPoint	0301560000000101000000010319000101040000020104a201	{ clip_x: 7.746817154903674e-304, clip_y: 7.335644383955511e-304, signed_distance_from_camera: -8.009908727897428e-145, occluded: true }	=
+WireProjectedPoint	0301560000450101000000010319000101040000020104a201	{ clip_x: 7.869641231893271e-304, clip_y: 7.335644383955511e-304, signed_distance_from_camera: -8.009908727897428e-145, occluded: true }	=
+WireProjectedPoint	000400030401000400000000040101676e0000340102010100	{ clip_x: 2.0527772944582e-289, clip_y: 1.479713268328016e188, signed_distance_from_camera: 7.750385629708668e-304, occluded: false }	=
+WireProjectedPoint	000400030405000400000000040101676e0000340102010100	{ clip_x: 2.054781462818209e-289, clip_y: 1.479713268328016e188, signed_distance_from_camera: 7.750385629708668e-304, occluded: false }	=
+WireColorMode	00	AlphaBlended	=
+WireColorMode	0000	wire decode failed: bytes after the end	!
+WireColorMode	01	Unblended	=
+WireColorMode	74	wire decode failed: unknown variant	!
+WireColorMode	01	Unblended	=
+WireColorMode	8c	wire decode failed: unexpected end of input	!
+WireColorMode	04	DestinationOver	=
+WireColorMode	0400	wire decode failed: bytes after the end	!
+WireCullFaceSide	00	Back	=
+WireCullFaceSide	0000	wire decode failed: bytes after the end	!
+WireCullFaceSide	01	Front	=
+WireCullFaceSide	7c	wire decode failed: unknown variant	!
+WireCullFaceSide	00	Back	=
+WireCullFaceSide		wire decode failed: unexpected end of input	!
+WireCullFaceSide	01	Front	=
+WireCullFaceSide		wire decode failed: unexpected end of input	!
+WireCullFaceWinding	00	Ccw	=
+WireCullFaceWinding		wire decode failed: unexpected end of input	!
+WireCullFaceWinding	00	Ccw	=
+WireCullFaceWinding	cd	wire decode failed: unexpected end of input	!
+WireCullFaceWinding	01	Cw	=
+WireCullFaceWinding		wire decode failed: unexpected end of input	!
+WireCullFaceWinding	01	Cw	=
+WireCullFaceWinding	34	wire decode failed: unknown variant	!
+WireCullFaceMode	000100	{ enabled: false, side: Front, winding: Ccw }	=
+WireCullFaceMode	0001	wire decode failed: unexpected end of input	!
+WireCullFaceMode	010100	{ enabled: true, side: Front, winding: Ccw }	=
+WireCullFaceMode	3a0100	wire decode failed: invalid bool	!
+WireCullFaceMode	010100	{ enabled: true, side: Front, winding: Ccw }	=
+WireCullFaceMode	0101	wire decode failed: unexpected end of input	!
+WireCullFaceMode	000100	{ enabled: false, side: Front, winding: Ccw }	=
+WireCullFaceMode		wire decode failed: unexpected end of input	!
+WireDrawMode	01	TriangleStrip	=
+WireDrawMode	0a	wire decode failed: unknown variant	!
+WireDrawMode	00	Triangles	=
+WireDrawMode		wire decode failed: unexpected end of input	!
+WireDrawMode	01	TriangleStrip	=
+WireDrawMode		wire decode failed: unexpected end of input	!
+WireDrawMode	01	TriangleStrip	=
+WireDrawMode	90	wire decode failed: unexpected end of input	!
+WireDepthMode	01	Off	=
+WireDepthMode	32	wire decode failed: unknown variant	!
+WireDepthMode	000001	{ sub_layer: 0, write: true }	=
+WireDepthMode		wire decode failed: unexpected end of input	!
+WireDepthMode	01	Off	=
+WireDepthMode	0100	wire decode failed: bytes after the end	!
+WireDepthMode	01	Off	=
+WireDepthMode		wire decode failed: unexpected end of input	!
+WireDrawOptions	01000100	{ order: -1, opaque: false, depth: Off, clip: false }	=
+WireDrawOptions		wire decode failed: unexpected end of input	!
+WireDrawOptions	000000000101	{ order: 0, opaque: false, depth: { sub_layer: 0, write: true }, clip: true }	=
+WireDrawOptions	00000000010100	wire decode failed: bytes after the end	!
+WireDrawOptions	41000100	{ order: -33, opaque: false, depth: Off, clip: false }	=
+WireDrawOptions	89000100	wire decode failed: unexpected end of input	!
+WireDrawOptions	00010100	{ order: 0, opaque: true, depth: Off, clip: false }	=
+WireDrawOptions	00017000	wire decode failed: unknown variant	!
+WireTextureFormat	00	Rgba8Unorm	=
+WireTextureFormat		wire decode failed: unexpected end of input	!
+WireTextureFormat	01	R8Unorm	=
+WireTextureFormat	3e	wire decode failed: unknown variant	!
+WireTextureFormat	01	R8Unorm	=
+WireTextureFormat	2f	wire decode failed: unknown variant	!
+WireTextureFormat	00	Rgba8Unorm	=
+WireTextureFormat	08	wire decode failed: unknown variant	!
+WireTextureFilter	01	Linear	=
+WireTextureFilter	0100	wire decode failed: bytes after the end	!
+WireTextureFilter	00	Nearest	=
+WireTextureFilter		wire decode failed: unexpected end of input	!
+WireTextureFilter	01	Linear	=
+WireTextureFilter	0100	wire decode failed: bytes after the end	!
+WireTextureFilter	00	Nearest	=
+WireTextureFilter	0000	wire decode failed: bytes after the end	!
+WireTextureWrap	00	Clamp	=
+WireTextureWrap		wire decode failed: unexpected end of input	!
+WireTextureWrap	01	Repeat	=
+WireTextureWrap		wire decode failed: unexpected end of input	!
+WireTextureWrap	01	Repeat	=
+WireTextureWrap	c1	wire decode failed: unexpected end of input	!
+WireTextureWrap	00	Clamp	=
+WireTextureWrap	0000	wire decode failed: bytes after the end	!
+WireSamplerState	0001010001	{ filter: Nearest, wrap_u: Repeat, wrap_v: Repeat, max_anisotropy: 0, mipmapped: true }	=
+WireSamplerState	000101000100	wire decode failed: bytes after the end	!
+WireSamplerState	0100010000	{ filter: Linear, wrap_u: Clamp, wrap_v: Repeat, max_anisotropy: 0, mipmapped: false }	=
+WireSamplerState	010001000000	wire decode failed: bytes after the end	!
+WireSamplerState	0000010001	{ filter: Nearest, wrap_u: Clamp, wrap_v: Repeat, max_anisotropy: 0, mipmapped: true }	=
+WireSamplerState	0000320001	wire decode failed: unknown variant	!
+WireSamplerState	0001000100	{ filter: Nearest, wrap_u: Repeat, wrap_v: Clamp, max_anisotropy: 1, mipmapped: false }	=
+WireSamplerState	00010e0100	wire decode failed: unknown variant	!
+WireLayerBlend	00	Normal	=
+WireLayerBlend	0000	wire decode failed: bytes after the end	!
+WireLayerBlend	01	Multiply	=
+WireLayerBlend	8d	wire decode failed: unexpected end of input	!
+WireLayerBlend	01	Multiply	=
+WireLayerBlend	8b	wire decode failed: unexpected end of input	!
+WireLayerBlend	00	Normal	=
+WireLayerBlend	0c	Hue	=
+WireComposite	030001010101	{ opacity: 2.3693566e-38, blend: Multiply, frame_depth: true }	=
+WireComposite		wire decode failed: unexpected end of input	!
+WireComposite	007875010101	{ opacity: 4.508549e-38, blend: Multiply, frame_depth: true }	=
+WireComposite	007875	wire decode failed: unexpected end of input	!
+WireComposite	000100210101	{ opacity: 4.336941e-19, blend: Multiply, frame_depth: true }	=
+WireComposite	0001	wire decode failed: unexpected end of input	!
+WireComposite	002a7a010401	{ opacity: 4.5947882e-38, blend: Darken, frame_depth: true }	=
+WireComposite	002aed010401	{ opacity: 8.712032e-38, blend: Darken, frame_depth: true }	=
+WireImageAlpha	01	Straight	=
+WireImageAlpha	0100	wire decode failed: bytes after the end	!
+WireImageAlpha	00	Premultiplied	=
+WireImageAlpha		wire decode failed: unexpected end of input	!
+WireImageAlpha	00	Premultiplied	=
+WireImageAlpha	38	wire decode failed: unknown variant	!
+WireImageAlpha	01	Straight	=
+WireImageAlpha	84	wire decode failed: unexpected end of input	!
+WireAttributeFormat	01	Byte2	=
+WireAttributeFormat	80	wire decode failed: unexpected end of input	!
+WireAttributeFormat	00	Byte	=
+WireAttributeFormat	d8	wire decode failed: unexpected end of input	!
+WireAttributeFormat	00	Byte	=
+WireAttributeFormat		wire decode failed: unexpected end of input	!
+WireAttributeFormat	00	Byte	=
+WireAttributeFormat	8c	wire decode failed: unexpected end of input	!
+WirePropertyScope	00	Paint	=
+WirePropertyScope	0000	wire decode failed: bytes after the end	!
+WirePropertyScope	00	Paint	=
+WirePropertyScope	25	wire decode failed: unknown variant	!
+WirePropertyScope	00	Paint	=
+WirePropertyScope	8b	wire decode failed: unexpected end of input	!
+WirePropertyScope	00	Paint	=
+WirePropertyScope	0000	wire decode failed: bytes after the end	!
+WireVertexAttribute	0201000027	{ name: "\u{1}\0", format: Byte, offset: 39 }	=
+WireVertexAttribute	020100002700	wire decode failed: bytes after the end	!
+WireVertexAttribute	0200030300	{ name: "\0\u{3}", format: Byte4, offset: 0 }	=
+WireVertexAttribute	025c030300	{ name: "\\\u{3}", format: Byte4, offset: 0 }	=
+WireVertexAttribute	01000001	{ name: "\0", format: Byte, offset: 1 }	=
+WireVertexAttribute	01006101	wire decode failed: unknown variant	!
+WireVertexAttribute	046b4d5f0100e700	{ name: "kM_\u{1}", format: Byte, offset: 103 }	046b4d5f010067
+WireVertexAttribute	046b4d5f01	wire decode failed: unexpected end of input	!
+WireVertexBinding	03010100	{ buffer_handle: 3, stride: 1, first_vertex: 1, attributes: [] }	=
+WireVertexBinding	03	wire decode failed: unexpected end of input	!
+WireVertexBinding	0131640101010003	{ buffer_handle: 1, stride: 49, first_vertex: 100, attributes: [{ name: "\u{1}", format: Byte, offset: 3 }] }	=
+WireVertexBinding	013164010101000300	wire decode failed: bytes after the end	!
+WireVertexBinding	01000000	{ buffer_handle: 1, stride: 0, first_vertex: 0, attributes: [] }	=
+WireVertexBinding	0100000000	wire decode failed: bytes after the end	!
+WireVertexBinding	021c3500	{ buffer_handle: 2, stride: 28, first_vertex: 53, attributes: [] }	=
+WireVertexBinding	021c352c	wire decode failed: length too large	!
+WireMeshDesc	3d010001e401010001000100000100011a000000030104000100	{ program_handle: 61, projection_variant: Globe, extra_defines: [], paint_attributes_handle: 228, color_mode: Unblended, cull_face_mode: { enabled: false, side: Front, winding: Ccw }, draw_mode: TriangleStrip, vertex_bindings: [], vertex_count: 0, instance_bindings: [{ buffer_handle: 0, stride: 1, first_vertex: 26, attributes: [] }], indexes_handle: 0, ranges: [], texture_handles: [4, None, 0] }	=
+WireMeshDesc	3d010001e401010001000100000100011a320000030104000100	wire decode failed: length too large	!
+WireMeshDesc	0000020300000100000001010000010101030004008e0203010193014c010103010143000001040400	{ program_handle: 0, projection_variant: Mercator, extra_defines: ["\0\0\u{1}", ""], paint_attributes_handle: None, color_mode: AlphaBlended, cull_face_mode: { enabled: true, side: Front, winding: Ccw }, draw_mode: Triangles, vertex_bindings: [{ buffer_handle: 1, stride: 1, first_vertex: 3, attributes: [] }], vertex_count: 4, instance_bindings: [], indexes_handle: 270, ranges: [{ first_index: 1, index_count: 1, base_vertex: -74, first_instance: 76, instance_count: 1 }, { first_index: 1, index_count: 3, base_vertex: -1, first_instance: 1, instance_count: 67 }, { first_index: 0, index_count: 0, base_vertex: -1, first_instance: 4, instance_count: 4 }], texture_handles: [] }	=
+WireMeshDesc	00000203008f0100000001010000010101030004008e0203010193014c010103010143000001040400	wire decode failed: invalid UTF-8	!
+WireMeshDesc	00010000000001010001030001012e0001020100000040002a0001003b010000330102003d19000000010001010001007d00017b010101010101010300000003013f123d00ea010126040001c20200	{ program_handle: 0, projection_variant: Globe, extra_defines: [], paint_attributes_handle: None, color_mode: AlphaBlended, cull_face_mode: { enabled: false, side: Front, winding: Cw }, draw_mode: Triangles, vertex_bindings: [{ buffer_handle: 3, stride: 0, first_vertex: 1, attributes: [{ name: "\0\u{1}\u{2}\u{1}\0\0\0@\0*\0\u{1}\0;\u{1}\0\03\u{1}\u{2}\0=\u{19}\0\0\0\u{1}\0\u{1}\u{1}\0\u{1}\0}\0\u{1}{\u{1}\u{1}\u{1}\u{1}\u{1}\u{1}\u{1}\u{3}\0", format: Byte, offset: 0 }] }], vertex_count: 3, instance_bindings: [{ buffer_handle: 63, stride: 18, first_vertex: 61, attributes: [] }], indexes_handle: 234, ranges: [{ first_index: 38, index_count: 4, base_vertex: 0, first_instance: 1, instance_count: 322 }], texture_handles: [] }	=
+WireMeshDesc	00010000000001010001030001012e0001020100000040002a0001003b010000330102003d19000000010001010001007d00017b0101010101	wire decode failed: length too large	!
+WireMeshDesc	3c0001012200010000000001000100000000440000	{ program_handle: 60, projection_variant: Mercator, extra_defines: ["\""], paint_attributes_handle: None, color_mode: Unblended, cull_face_mode: { enabled: false, side: Back, winding: Ccw }, draw_mode: Triangles, vertex_bindings: [{ buffer_handle: 0, stride: 1, first_vertex: 0, attributes: [] }], vertex_count: 0, instance_bindings: [], indexes_handle: 68, ranges: [], texture_handles: [] }	=
+WireMeshDesc	3c0001012200010000000001690100000000440000	{ program_handle: 60, projection_variant: Mercator, extra_defines: ["\""], paint_attributes_handle: None, color_mode: Unblended, cull_face_mode: { enabled: false, side: Back, winding: Ccw }, draw_mode: Triangles, vertex_bindings: [{ buffer_handle: 105, stride: 1, first_vertex: 0, attributes: [] }], vertex_count: 0, instance_bindings: [], indexes_handle: 68, ranges: [], texture_handles: [] }	=
+WireLoadedFeatureInfo	020001010001	{ feature_index: 2, feature_type: Unknown, ring_count: 1, id: 1 }	=
+WireLoadedFeatureInfo	020001010089	wire decode failed: unexpected end of input	!
+WireLoadedFeatureInfo	04010001014c	{ feature_index: 4, feature_type: Point, ring_count: 0, id: 38 }	=
+WireLoadedFeatureInfo	04010001cb4c	wire decode failed: unknown variant	!
+WireLoadedFeatureInfo	00020100	{ feature_index: 0, feature_type: LineString, ring_count: 1, id: None }	=
+WireLoadedFeatureInfo	00a90100	wire decode failed: unknown variant	!
+WireLoadedFeatureInfo	000101010100	{ feature_index: 0, feature_type: Point, ring_count: 1, id: 0 }	=
+WireLoadedFeatureInfo	0001	wire decode failed: unexpected end of input	!
+NameReq	0100	{ name: "\0" }	=
+NameReq	01	wire decode failed: length too large	!
+NameReq	00	{ name: "" }	=
+NameReq	0000	wire decode failed: bytes after the end	!
+NameReq	00	{ name: "" }	=
+NameReq	ec	wire decode failed: unexpected end of input	!
+NameReq	0101	{ name: "\u{1}" }	=
+NameReq	c601	wire decode failed: length too large	!
+U32Req	e74a	{ value: 9575 }	=
+U32Req	e74a00	wire decode failed: bytes after the end	!
+U32Req	01	{ value: 1 }	=
+U32Req	70	{ value: 112 }	=
+U32Req	01	{ value: 1 }	=
+U32Req	a7	wire decode failed: unexpected end of input	!
+U32Req	00	{ value: 0 }	=
+U32Req	e1	wire decode failed: unexpected end of input	!
+U32Reply	01	{ value: 1 }	=
+U32Reply	8f	wire decode failed: unexpected end of input	!
+U32Reply	01	{ value: 1 }	=
+U32Reply	c3	wire decode failed: unexpected end of input	!
+U32Reply	00	{ value: 0 }	=
+U32Reply	b4	wire decode failed: unexpected end of input	!
+U32Reply	01	{ value: 1 }	=
+U32Reply	f0	wire decode failed: unexpected end of input	!
+HandleReq	01	{ handle: 1 }	=
+HandleReq	2d	{ handle: 45 }	=
+HandleReq	00	{ handle: 0 }	=
+HandleReq		wire decode failed: unexpected end of input	!
+HandleReq	00	{ handle: 0 }	=
+HandleReq	0000	wire decode failed: bytes after the end	!
+HandleReq	00	{ handle: 0 }	=
+HandleReq	7f	{ handle: 127 }	=
+BoolReply	00	{ value: false }	=
+BoolReply	18	wire decode failed: invalid bool	!
+BoolReply	00	{ value: false }	=
+BoolReply		wire decode failed: unexpected end of input	!
+BoolReply	01	{ value: true }	=
+BoolReply	00	{ value: false }	=
+BoolReply	01	{ value: true }	=
+BoolReply	f7	wire decode failed: invalid bool	!
+StringReply	0104	{ value: "\u{4}" }	=
+StringReply	0149	{ value: "I" }	=
+StringReply	0101	{ value: "\u{1}" }	=
+StringReply	b201	wire decode failed: length too large	!
+StringReply	00	{ value: "" }	=
+StringReply	93	wire decode failed: unexpected end of input	!
+StringReply	00	{ value: "" }	=
+StringReply	0000	wire decode failed: bytes after the end	!
+MemberValueRef	0003	{ registration_id: 0, value_handle: 3 }	=
+MemberValueRef	000300	wire decode failed: bytes after the end	!
+MemberValueRef	0100	{ registration_id: 1, value_handle: 0 }	=
+MemberValueRef	010000	wire decode failed: bytes after the end	!
+MemberValueRef	0002	{ registration_id: 0, value_handle: 2 }	=
+MemberValueRef	00	wire decode failed: unexpected end of input	!
+MemberValueRef	0131	{ registration_id: 1, value_handle: 49 }	=
+MemberValueRef	01de	wire decode failed: unexpected end of input	!
+OptionalMemberValueReply	00	{ value: None }	=
+OptionalMemberValueReply	ae	wire decode failed: invalid option	!
+OptionalMemberValueReply	015560	{ value: { registration_id: 85, value_handle: 96 } }	=
+OptionalMemberValueReply	01	wire decode failed: unexpected end of input	!
+OptionalMemberValueReply	00	{ value: None }	=
+OptionalMemberValueReply	43	wire decode failed: invalid option	!
+OptionalMemberValueReply	010100	{ value: { registration_id: 1, value_handle: 0 } }	=
+OptionalMemberValueReply	0101	wire decode failed: unexpected end of input	!
+TextureInfoReply	7500	{ handle: 117, id: 0 }	=
+TextureInfoReply	7531	{ handle: 117, id: 49 }	=
+TextureInfoReply	0000	{ handle: 0, id: 0 }	=
+TextureInfoReply	1b00	{ handle: 27, id: 0 }	=
+TextureInfoReply	0000	{ handle: 0, id: 0 }	=
+TextureInfoReply	6d00	{ handle: 109, id: 0 }	=
+TextureInfoReply	0403	{ handle: 4, id: 3 }	=
+TextureInfoReply	04be	wire decode failed: unexpected end of input	!
+MeshInfoReply	018904	{ handle: 1, seq: -261 }	=
+MeshInfoReply	0189ce	wire decode failed: unexpected end of input	!
+MeshInfoReply	0000	{ handle: 0, seq: 0 }	=
+MeshInfoReply	00ce	wire decode failed: unexpected end of input	!
+MeshInfoReply	1802	{ handle: 24, seq: 1 }	=
+MeshInfoReply	18d4	wire decode failed: unexpected end of input	!
+MeshInfoReply	515a	{ handle: 81, seq: 45 }	=
+MeshInfoReply	5166	{ handle: 81, seq: 51 }	=
+LoadedResourceMeta	01000401	{ handle: 1, id: 0, buffer_count: 4, image_count: 1 }	=
+LoadedResourceMeta	01090401	{ handle: 1, id: 9, buffer_count: 4, image_count: 1 }	=
+LoadedResourceMeta	020100cd23	{ handle: 2, id: 1, buffer_count: 0, image_count: 4557 }	=
+LoadedResourceMeta	020100	wire decode failed: unexpected end of input	!
+LoadedResourceMeta	019e2c0000	{ handle: 1, id: 5662, buffer_count: 0, image_count: 0 }	=
+LoadedResourceMeta		wire decode failed: unexpected end of input	!
+LoadedResourceMeta	01010102	{ handle: 1, id: 1, buffer_count: 1, image_count: 2 }	=
+LoadedResourceMeta		wire decode failed: unexpected end of input	!
+DecodedImageMeta	140001	{ width: 20, height: 0, alpha: Straight }	=
+DecodedImageMeta	145c01	{ width: 20, height: 92, alpha: Straight }	=
+DecodedImageMeta	000000	{ width: 0, height: 0, alpha: Premultiplied }	=
+DecodedImageMeta	f00000	wire decode failed: unexpected end of input	!
+DecodedImageMeta	010101	{ width: 1, height: 1, alpha: Straight }	=
+DecodedImageMeta		wire decode failed: unexpected end of input	!
+DecodedImageMeta	000001	{ width: 0, height: 0, alpha: Straight }	=
+DecodedImageMeta	720001	{ width: 114, height: 0, alpha: Straight }	=
+RasterTileMeta	0001f09301	{ image_id: 0, width: 1, height: 18928 }	=
+RasterTileMeta	0001f0930100	wire decode failed: bytes after the end	!
+RasterTileMeta	000100	{ image_id: 0, width: 1, height: 0 }	=
+RasterTileMeta	00	wire decode failed: unexpected end of input	!
+RasterTileMeta	000100	{ image_id: 0, width: 1, height: 0 }	=
+RasterTileMeta		wire decode failed: unexpected end of input	!
+RasterTileMeta	010101	{ image_id: 1, width: 1, height: 1 }	=
+RasterTileMeta	01010100	wire decode failed: bytes after the end	!
+VertexStreamInfo	0000	{ count: 0, stride: 0 }	=
+VertexStreamInfo	000000	wire decode failed: bytes after the end	!
+VertexStreamInfo	5000	{ count: 80, stride: 0 }	=
+VertexStreamInfo	50a4	wire decode failed: unexpected end of input	!
+VertexStreamInfo	0100	{ count: 1, stride: 0 }	=
+VertexStreamInfo	010000	wire decode failed: bytes after the end	!
+VertexStreamInfo	0001	{ count: 0, stride: 1 }	=
+VertexStreamInfo		wire decode failed: unexpected end of input	!
+GroundHeightsApplyReq	01720004000101000101	{ mesh_handle: 1, resources_handle: 114, frame_handle: 0, tile_id: { overscaled_z: 4, wrap: 0, canonical_z: 1, canonical_x: 1, canonical_y: 0 }, attribute_name: "\u{1}" }	=
+GroundHeightsApplyReq	0172000400010100010100	wire decode failed: bytes after the end	!
+GroundHeightsApplyReq	01030100010101020100	{ mesh_handle: 1, resources_handle: 3, frame_handle: 1, tile_id: { overscaled_z: 0, wrap: -1, canonical_z: 1, canonical_x: 1, canonical_y: 2 }, attribute_name: "\0" }	=
+GroundHeightsApplyReq	01a30100010101020100	{ mesh_handle: 1, resources_handle: 163, frame_handle: 0, tile_id: { overscaled_z: 1, wrap: -1, canonical_z: 1, canonical_x: 2, canonical_y: 1 }, attribute_name: "" }	=
+GroundHeightsApplyReq	0100aa01030000000000	{ mesh_handle: 1, resources_handle: 0, frame_handle: 170, tile_id: { overscaled_z: 3, wrap: 0, canonical_z: 0, canonical_x: 0, canonical_y: 0 }, attribute_name: "" }	=
+GroundHeightsApplyReq	0100aa01030000000083	wire decode failed: unexpected end of input	!
+GroundHeightsApplyReq	01000155248a02006c0100	{ mesh_handle: 1, resources_handle: 0, frame_handle: 1, tile_id: { overscaled_z: 85, wrap: 18, canonical_z: 266, canonical_x: 0, canonical_y: 108 }, attribute_name: "\0" }	=
+GroundHeightsApplyReq	01000155248a02006c	wire decode failed: unexpected end of input	!
+EvaluatedPaintQuery	01	F32	=
+EvaluatedPaintQuery	07	LatLng	=
+EvaluatedPaintQuery	00	IsConstant	=
+EvaluatedPaintQuery		wire decode failed: unexpected end of input	!
+EvaluatedPaintQuery	00	IsConstant	=
+EvaluatedPaintQuery		wire decode failed: unexpected end of input	!
+EvaluatedPaintQuery	01	F32	=
+EvaluatedPaintQuery		wire decode failed: unexpected end of input	!
+EvaluatedPaintReq	0103	{ slot: 1, query: Bool }	=
+EvaluatedPaintReq	01	wire decode failed: unexpected end of input	!
+EvaluatedPaintReq	0100	{ slot: 1, query: IsConstant }	=
+EvaluatedPaintReq	010000	wire decode failed: bytes after the end	!
+EvaluatedPaintReq	0100	{ slot: 1, query: IsConstant }	=
+EvaluatedPaintReq	a200	wire decode failed: unexpected end of input	!
+EvaluatedPaintReq	6401	{ slot: 100, query: F32 }	=
+EvaluatedPaintReq	7201	{ slot: 114, query: F32 }	=
+PropertyValueReply	0000	false	=
+PropertyValueReply	9700	wire decode failed: unknown variant	!
+PropertyValueReply	0102050000	1.796e-42	=
+PropertyValueReply	01027e0000	4.5203e-41	=
+PropertyValueReply	04012f030001031003ae00010000010201	{ latitude: 6.267619275543016e-294, longitude: 8.204292331194134e-304 }	=
+PropertyValueReply	04012f	wire decode failed: unexpected end of input	!
+PropertyValueReply	0001	true	=
+PropertyValueReply	000100	wire decode failed: bytes after the end	!
+CompiledExprValue	01f500347e0100001101020002014dd200	{ r: 5.98165e37, g: 1.0097421e-28, b: 9.40453e-38, a: 1.9313078e-38 }	=
+CompiledExprValue	01f500340b0100001101020002014dd200	{ r: 3.466746e-32, g: 1.0097421e-28, b: 9.40453e-38, a: 1.9313078e-38 }	=
+CompiledExprValue	0145040001010001007101010001030002	{ r: 2.351295e-38, g: 9.1837e-41, b: 9.2353e-41, a: 9.404817e-38 }	=
+CompiledExprValue	01450400b1010001007101010001030002	{ r: -1.8628878e-9, g: 9.1837e-41, b: 9.2353e-41, a: 9.404817e-38 }	=
+CompiledExprValue	0100000004000101424e02010101780400	{ r: 1.5046328e-36, g: 32.250977, b: 2.3695212e-38, a: 4.10391e-40 }	=
+CompiledExprValue	0100000004000101424e0201010178040000	wire decode failed: bytes after the end	!
+CompiledExprValue	0001000101	2.369356e-38	=
+CompiledExprValue	8001000101	wire decode failed: unknown variant	!
+EvalCompiledExprReq	02014a010155000100000301010101020100	{ expr_handle: 2, fallback: { r: 8865159000000.0, g: 3.59e-43, b: 2.3694284e-38, a: 9.2554e-41 } }	=
+EvalCompiledExprReq	02014a010183000100000301010101020100	{ expr_handle: 2, fallback: { r: -3.7911173e-37, g: 3.59e-43, b: 2.3694284e-38, a: 9.2554e-41 } }	=
+EvalCompiledExprReq	010004010001	{ expr_handle: 1, fallback: 2.3510616e-38 }	=
+EvalCompiledExprReq	01000401000100	wire decode failed: bytes after the end	!
+EvalCompiledExprReq	010000010102	{ expr_handle: 1, fallback: 9.47771e-38 }	=
+EvalCompiledExprReq	01000001010200	wire decode failed: bytes after the end	!
+EvalCompiledExprReq	00010301010079000100e500000115010100	{ expr_handle: 0, fallback: { r: 9.2198e-41, g: 9.2005e-41, b: 2.351053e-38, a: 9.2224e-41 } }	=
+EvalCompiledExprReq	00010301010079000100e50000011501010000	wire decode failed: bytes after the end	!
+ProjectTilePointReq	1c009601000000000101000101010118030202010400015a010201000104	{ tile_id: { overscaled_z: 28, wrap: 0, canonical_z: 150, canonical_x: 0, canonical_y: 0 }, x: 7.748597232133124e-304, y: 5.56815956219135e-309, elevation_m: 2.1805371482163817e-289 }	=
+ProjectTilePointReq	1c009601750000000101000101010118030202010400015a010201000104	{ tile_id: { overscaled_z: 28, wrap: 0, canonical_z: 150, canonical_x: 117, canonical_y: 0 }, x: 7.748597232133124e-304, y: 5.56815956219135e-309, elevation_m: 2.1805371482163817e-289 }	=
+ProjectTilePointReq	020101010100000001012a00000465004d010001010112010100010000	{ tile_id: { overscaled_z: 2, wrap: -1, canonical_z: 1, canonical_x: 1, canonical_y: 1 }, x: 2.28178290292956e-310, y: 7.746826190615398e-304, elevation_m: 5.432392461894e-312 }	=
+ProjectTilePointReq	020101010100000001012a00000465004dee0001010112010100010000	{ tile_id: { overscaled_z: 2, wrap: -1, canonical_z: 1, canonical_x: 1, canonical_y: 1 }, x: 2.28178290292956e-310, y: 7.748474135941855e-304, elevation_m: 5.432392461894e-312 }	=
+ProjectTilePointReq	0000010100010000000104695200000101010200013e00010129000101	{ tile_id: { overscaled_z: 0, wrap: 0, canonical_z: 1, canonical_x: 1, canonical_y: 0 }, x: 9.952687339491145e88, y: 7.294689118353463e-304, elevation_m: 7.74710226063454e-304 }	=
+ProjectTilePointReq	000001010001000000010469520000010101021f013e00010129000101	{ tile_id: { overscaled_z: 0, wrap: 0, canonical_z: 1, canonical_x: 1, canonical_y: 0 }, x: 9.952687339491145e88, y: 2.826023202337517e-303, elevation_m: 7.74710226063454e-304 }	=
+ProjectTilePointReq	0100000001000100004a0001010104020000005001b301010168010000	{ tile_id: { overscaled_z: 1, wrap: 0, canonical_z: 0, canonical_x: 0, canonical_y: 1 }, x: 7.747331694108867e-304, y: 2.333159046326482e-302, elevation_m: 7.639268063876e-312 }	=
+ProjectTilePointReq	0100000001000100004a0001010197020000005001b301010168010000	{ tile_id: { overscaled_z: 1, wrap: 0, canonical_z: 0, canonical_x: 0, canonical_y: 1 }, x: 7.747331694108867e-304, y: 2.333159046345978e-302, elevation_m: 7.639268063876e-312 }	=
+TilePointF64Req	75020100a3030100000000002d01008c009601016301	{ tile_id: { overscaled_z: 117, wrap: 1, canonical_z: 1, canonical_x: 0, canonical_y: 419 }, x: 5.286063464178389e-303, y: 5.542399030371698e-302 }	=
+TilePointF64Req	75020100a3030100000000002d90008c009601016301	{ tile_id: { overscaled_z: 117, wrap: 1, canonical_z: 1, canonical_x: 0, canonical_y: 419 }, x: -9.339665715915844e-231, y: 5.542399030371698e-302 }	=
+TilePointF64Req	01000102000000010047010100000000011b000101	{ tile_id: { overscaled_z: 1, wrap: 0, canonical_z: 1, canonical_x: 2, canonical_y: 0 }, x: 1.39761008812725e-309, y: 7.74700491354703e-304 }	=
+TilePointF64Req	01000102000000010047010100000000011b00010100	wire decode failed: bytes after the end	!
+TilePointF64Req	000000040001000700000078001000010401003b00	{ tile_id: { overscaled_z: 0, wrap: 0, canonical_z: 0, canonical_x: 4, canonical_y: 0 }, x: 2.136070904311972e-306, y: 1.5019257165661058e-307 }	=
+TilePointF64Req	000000040001000700000043001000010401003b00	{ tile_id: { overscaled_z: 0, wrap: 0, canonical_z: 0, canonical_x: 4, canonical_y: 0 }, x: 2.1138201657631646e-307, y: 1.5019257165661058e-307 }	=
+TilePointF64Req	03000101003300010229704d000101030300006c00	{ tile_id: { overscaled_z: 3, wrap: 0, canonical_z: 1, canonical_x: 1, canonical_y: 0 }, x: 3.275100200240628e-307, y: 1.2460413687526415e-306 }	=
+TilePointF64Req	03000101003300010229704d00b701030300006c00	{ tile_id: { overscaled_z: 3, wrap: 0, canonical_z: 1, canonical_x: 1, canonical_y: 0 }, x: 3.275100200240628e-307, y: 1.2460413687526703e-306 }	=
+TileUnitTranslationReq	0300003000f80000fe0101010101	{ tile_id: { overscaled_z: 3, wrap: 0, canonical_z: 0, canonical_x: 48, canonical_y: 0 }, translate: { x: -4.2536553e37, y: 2.3694278e-38 }, anchor: Viewport }	=
+TileUnitTranslationReq	0300003000f80000fe010101010100	wire decode failed: bytes after the end	!
+TileUnitTranslationReq	7c01007101010157000000000000	{ tile_id: { overscaled_z: 124, wrap: -1, canonical_z: 0, canonical_x: 113, canonical_y: 1 }, translate: { x: 7.990048e-39, y: 0.0 }, anchor: Map }	=
+TileUnitTranslationReq	7c0100710101017b000000000000	{ tile_id: { overscaled_z: 124, wrap: -1, canonical_z: 0, canonical_x: 113, canonical_y: 1 }, translate: { x: 1.1296126e-38, y: 0.0 }, anchor: Map }	=
+TileUnitTranslationReq	0101030100000201670200010101	{ tile_id: { overscaled_z: 1, wrap: -1, canonical_z: 3, canonical_x: 1, canonical_y: 0 }, translate: { x: 6.092222e23, y: 2.3693564e-38 }, anchor: Viewport }	=
+TileUnitTranslationReq	010103010000020167020001010100	wire decode failed: bytes after the end	!
+TileUnitTranslationReq	001f010301008200016b28730101	{ tile_id: { overscaled_z: 0, wrap: -16, canonical_z: 1, canonical_x: 3, canonical_y: 1 }, translate: { x: 2.3603157e-38, y: 4.466105e-38 }, anchor: Viewport }	=
+TileUnitTranslationReq	691f010301008200016b28730101	{ tile_id: { overscaled_z: 105, wrap: -16, canonical_z: 1, canonical_x: 3, canonical_y: 1 }, translate: { x: 2.3603157e-38, y: 4.466105e-38 }, anchor: Viewport }	=
+FrameMetaReply	01d4012000010100000101000100000103011d01000000010000010101000101b603100137010100ff01000001b8010101fb39020001041100010100020000000000015201000004010000000001000404010200000100010000	{ info: { width: 1, height: 212, pixel_ratio: 2.3693648e-38, pixel_scale: 5.432392439123e-312, pixels_to_gl_units: [1.707456e-21, 1e-45], camera_moving: true, terrain: false, composites_with_frame_depth: false, drape_lit: true, has_ground: true, time_point_ns: 0, placement_fade: 1.0697229e-36 }, view_handle: 16, light: { anchor: Viewport, position: [9.2271e-41, 7.16e-43, 2.3825574e-38], color: { r: 1.3663688e-37, g: 1.0413272e-28, b: 9.2194e-41, a: 3e-45 }, intensity: 138512700000.0, ambient: { color: { r: 2.424457e-38, g: 0.0, b: 1.5516527e-36, a: 7.19e-43 }, intensity: 9.1837e-41 } }, shadow: None }	=
+FrameMetaReply	01d4012000010100000101000100000103011d01000000010000010101000101b603100137010100ff01000001b8010101fb390200010411000101000200000000000152010000040100000000010004040102000001000100	wire decode failed: unexpected end of input	!
+FrameMetaReply	000401015e01490113033d00010101020101006d0a0100010100010100040000df010001000001170401016601009e000100010101002d01650000050104580001010100010001010001016300010000015f01000101010044d7000001010101000004040401040101b70000030001014a0101000101530001543f000100000000014e0401010001004769010000010000000004010062610100050101	{ info: { width: 0, height: 4, pixel_ratio: 4.077568e-38, pixel_scale: 7.747241383984017e-304, pixels_to_gl_units: [2.3694996e-38, 2.54248e-38], camera_moving: false, terrain: true, composites_with_frame_depth: true, drape_lit: false, has_ground: true, time_point_ns: 0, placement_fade: -9.223376e18 }, view_handle: 1, light: { anchor: Map, position: [2.350989e-38, 2.3696492e-38, -6.776553e-21], color: { r: 2.3510604e-38, g: 7.2761805e-12, b: 3.6233e-41, a: 580559650000000.0 }, intensity: 2.3694275e-38, ambient: None }, shadow: { intensity: 9.2194e-41, ground_darkening: 9.092074e-39, normal_bias_m: 2.350989e-38, depth_bias: 2.351087e-38, slope_bias: 512.0157, texel_size: 2.351049e-38, flat_z: [9.2196e-41, 1.5518362e-36, 2.369643e-38, 3.761664e-37], globe_rows: [[2113600.0, 2.3510607e-38, 2.356944e-38, 2.3555323e-38], [0.0, 2.4300536e-38, 9.1837e-41, 1.29602e-40], [3.59e-43, 2.424457e-38, 4.1396285e-38, 2.3697145e-38]] } }	=
+FrameMetaReply	000401015e01490113033d00010101020101006d0a0100010100010100040000ac010001000001170401016601009e000100010101002d01650000050104580001010100010001010001016300010000015f01000101010044d7000001010101000004040401040101b70000030001014a0101000101530001543f000100000000014e0401010001004769010000010000000004010062610100050101	{ info: { width: 0, height: 4, pixel_ratio: 4.077568e-38, pixel_scale: 7.747241383984017e-304, pixels_to_gl_units: [2.3694996e-38, 2.54248e-38], camera_moving: false, terrain: true, composites_with_frame_depth: true, drape_lit: false, has_ground: true, time_point_ns: 0, placement_fade: -1.8189903e-12 }, view_handle: 1, light: { anchor: Map, position: [2.350989e-38, 2.3696492e-38, -6.776553e-21], color: { r: 2.3510604e-38, g: 7.2761805e-12, b: 3.6233e-41, a: 580559650000000.0 }, intensity: 2.3694275e-38, ambient: None }, shadow: { intensity: 9.2194e-41, ground_darkening: 9.092074e-39, normal_bias_m: 2.350989e-38, depth_bias: 2.351087e-38, slope_bias: 512.0157, texel_size: 2.351049e-38, flat_z: [9.2196e-41, 1.5518362e-36, 2.369643e-38, 3.761664e-37], globe_rows: [[2113600.0, 2.3510607e-38, 2.356944e-38, 2.3555323e-38], [0.0, 2.4300536e-38, 9.1837e-41, 1.29602e-40], [3.59e-43, 2.424457e-38, 4.1396285e-38, 2.3697145e-38]] } }	=
+FrameMetaReply	6a03010200004201fb57440102010117060000000001000001000100000300000001264388f63a0002000000000000005300000035000101010100790115010101000000	{ info: { width: 106, height: 3, pixel_ratio: 7.19e-43, pixel_scale: 8.204767548968767e-304, pixels_to_gl_units: [5.59265e-40, 2.3509887e-38], camera_moving: false, terrain: false, composites_with_frame_depth: true, drape_lit: false, has_ground: true, time_point_ns: None, placement_fade: 1.076e-42 }, view_handle: 0, light: { anchor: Viewport, position: [-1.3818639e33, 1.83752e-40, 0.0], color: { r: 7.622346e-39, g: 4.867281e-39, b: 2.3694278e-38, a: 2.6146795e-26 }, intensity: 9.2196e-41, ambient: None }, shadow: None }	=
+FrameMetaReply	6a03010200004201fb57440102010117060000000001000001000100000300000001264388f63a000200000000000000530000003500010101010079011501010100000000	wire decode failed: bytes after the end	!
+FrameMetaReply	000138000103005ddeec006c0200010400010101014a0100000101000101010101010001005500000101000100000000010101000300010100ed00010401010100040166034401000100000102040001017b001301000000	{ info: { width: 0, height: 1, pixel_ratio: 3.7909944e-37, pixel_scale: 3.368051353567977e-309, pixels_to_gl_units: [2.351276e-38, 2113600.3], camera_moving: true, terrain: false, composites_with_frame_depth: false, drape_lit: true, has_ground: true, time_point_ns: None, placement_fade: 2.3694278e-38 }, view_handle: 1, light: { anchor: Viewport, position: [8796361000000.0, 2.3693558e-38, 3.59e-43], color: { r: 2.3693558e-38, g: 2.75508e-40, b: -2.475956e27, a: 2.4245288e-38 }, intensity: 1.5046789e-36, ambient: { color: { r: 3.6001953e-38, g: 3.59e-43, b: 3.68061e-40, a: 1.1296126e-38 }, intensity: 3.85e-43 } }, shadow: None }	=
+FrameMetaReply	000138000103005ddeec006c0200010400010101014a0100000101000101d10101010001005500000101000100000000010101000300010100ed00010401010100040166034401000100000102040001017b001301000000	{ info: { width: 0, height: 1, pixel_ratio: 3.7909944e-37, pixel_scale: 3.368051353567977e-309, pixels_to_gl_units: [2.351276e-38, 2113600.3], camera_moving: true, terrain: false, composites_with_frame_depth: false, drape_lit: true, has_ground: true, time_point_ns: None, placement_fade: 7.6775915e-38 }, view_handle: 1, light: { anchor: Viewport, position: [8796361000000.0, 2.3693558e-38, 3.59e-43], color: { r: 2.3693558e-38, g: 2.75508e-40, b: -2.475956e27, a: 2.4245288e-38 }, intensity: 1.5046789e-36, ambient: { color: { r: 3.6001953e-38, g: 3.59e-43, b: 3.68061e-40, a: 1.1296126e-38 }, intensity: 3.85e-43 } }, shadow: None }	=
+TileProjectionReq	020035150000000001000d2d2501010126000001	{ tile_id: { overscaled_z: 2, wrap: 0, canonical_z: 53, canonical_x: 21, canonical_y: 0 }, transform: { translate: [2.3509887e-38, 1.5009763e-16], translate_anchor: Viewport, matrix: NearClipped, volume_depth: true, depth_setback: 2.3509994e-38 } }	=
+TileProjectionReq	f00035150000000001000d2d2501010126000001	wire decode failed: invalid bool	!
+TileProjectionReq	000000000001000700000100000100000004011b	{ tile_id: { overscaled_z: 0, wrap: 0, canonical_z: 0, canonical_x: 0, canonical_y: 0 }, transform: { translate: [6.4285e-40, 3.59e-43], translate_anchor: Viewport, matrix: Main, volume_depth: false, depth_setback: 1.0671922e-22 } }	=
+TileProjectionReq	000000000001000700000100000100000004011b00	wire decode failed: bytes after the end	!
+TileProjectionReq	0101010001000000b60000000101000000010400	{ tile_id: { overscaled_z: 1, wrap: -1, canonical_z: 1, canonical_x: 0, canonical_y: 1 }, transform: { translate: [-1.9073486e-6, 2.3509887e-38], translate_anchor: Viewport, matrix: Main, volume_depth: false, depth_setback: 3.67701e-40 } }	=
+TileProjectionReq	4501010001000000b60000000101000000010400	{ tile_id: { overscaled_z: 69, wrap: -1, canonical_z: 1, canonical_x: 0, canonical_y: 1 }, transform: { translate: [-1.9073486e-6, 2.3509887e-38], translate_anchor: Viewport, matrix: Main, volume_depth: false, depth_setback: 3.67701e-40 } }	=
+TileProjectionReq	010300011b0172000101000f010001000101f500	{ tile_id: { overscaled_z: 1, wrap: -2, canonical_z: 0, canonical_x: 1, canonical_y: 27 }, transform: { translate: [2.359168e-38, 2.6264955e-38], translate_anchor: Map, matrix: NearClipped, volume_depth: false, depth_setback: 2.2500057e-38 } }	=
+TileProjectionReq	010300ed1b0172000101000f010001000101f500	wire decode failed: unexpected end of input	!
+CameraRelativeProjectionReq	6200e5006f00017c0301010085002e010000e2172e00000101	{ origin_world: [2.071085557513628e289, 5.4687114332388826e-303, 7.291442522617671e-304], volume_depth: true }	=
+CameraRelativeProjectionReq	6200e5006f00017c0301010085942e010000e2172e00000101	{ origin_world: [2.071085557513628e289, 5.5740909311777836e-303, 7.291442522617671e-304], volume_depth: true }	=
+CameraRelativeProjectionReq	0001010102000104010c000100000003000001010102350201	{ origin_world: [2.180539097756367e-289, 3.131513074181952e-294, 5.0190954001674205e-298], volume_depth: true }	=
+CameraRelativeProjectionReq	0001012402000104010c000100000003000001010102350201	{ origin_world: [2.180539365341712e-289, 3.131513074181952e-294, 5.0190954001674205e-298], volume_depth: true }	=
+CameraRelativeProjectionReq	0001043300000200040101000001000101030101fa01010201	{ origin_world: [2.78134655184392e-309, 7.292902078749724e-304, 5.079259919867136e-299], volume_depth: true }	=
+CameraRelativeProjectionReq	0001043300000200040101670001000101030101fa01010201	{ origin_world: [2.78134655184392e-309, 7.292904876388975e-304, 5.079259919867136e-299], volume_depth: true }	=
+CameraRelativeProjectionReq	007b048b01000000010001000000010001620026013e5e9e01	{ origin_world: [3.2743182666e-314, 1.390671161890797e-309, -2.1006601818904561e-162], volume_depth: true }	=
+CameraRelativeProjectionReq	007b048b0100000001000100000001000162fc26013e5e9e01	{ origin_world: [3.2743182666e-314, 1.390671161890797e-309, -2.1006601859659761e-162], volume_depth: true }	=
+GroundHeightF32Req	e200000001e50001001e0000003b01	{ tile_id: { overscaled_z: 98, wrap: 0, canonical_z: 0, canonical_x: 1, canonical_y: 101 }, x: 2.755066e-39, y: 3.4346476e-38 }	620000016501001e0000003b01
+GroundHeightF32Req	e200000001e50001001e0005003b01	{ tile_id: { overscaled_z: 98, wrap: 0, canonical_z: 0, canonical_x: 1, canonical_y: 101 }, x: 2.755066e-39, y: 3.434649e-38 }	620000016501001e0005003b01
+GroundHeightF32Req	01015f0000fe08000000000000	{ tile_id: { overscaled_z: 1, wrap: -1, canonical_z: 95, canonical_x: 0, canonical_y: 0 }, x: 3.226e-42, y: 0.0 }	=
+GroundHeightF32Req	01015f	wire decode failed: unexpected end of input	!
+GroundHeightF32Req	01000103012201015501d10101	{ tile_id: { overscaled_z: 1, wrap: 0, canonical_z: 1, canonical_x: 3, canonical_y: 1 }, x: 8865117000000.0, y: 2.384351e-38 }	=
+GroundHeightF32Req	010001030122010155013a0101	{ tile_id: { overscaled_z: 1, wrap: 0, canonical_z: 1, canonical_x: 3, canonical_y: 1 }, x: 8865117000000.0, y: 2.3735174e-38 }	=
+GroundHeightF32Req	01030100010003010000000003	{ tile_id: { overscaled_z: 1, wrap: -2, canonical_z: 1, canonical_x: 0, canonical_y: 1 }, x: 9.2912e-41, y: 3.761582e-37 }	=
+GroundHeightF32Req	0103010001000301000000000300	wire decode failed: bytes after the end	!
+WireShadowFrame	00301100027f00000151004001040001016b00010101000042000100007904010100002704000103db000101002b000400005f39d9000100017e010101010101000103010100000103000101000a030100dc010101050126	{ intensity: 1.578423e-39, ground_darkening: 4.5562e-41, normal_bias_m: 2.004944, depth_bias: 2.351276e-38, slope_bias: 2.3586659e-38, texel_size: 3.6e-43, flat_z: [9.1928e-41, 2.4331384e-38, 1.776357e-15, 3.790971e-37], globe_rows: [[2.3694172e-38, 1.5066072e-36, 0.00021266937, 9.214e-41], [2.378396e-38, 2.3694278e-38, 2.4061617e-38, 2.350989e-38], [2.3693566e-38, 2.4068075e-38, 2.38514e-38, 4.4762647e-16]] }	=
+WireShadowFrame	00301100027f00000151004001040001016b00010134000042000100007904010100002704000103db000101002b000400005f39d9000100017e010101010101000103010100000103000101000a030100dc010101050126	{ intensity: 1.578423e-39, ground_darkening: 4.5562e-41, normal_bias_m: 2.004944, depth_bias: 2.351276e-38, slope_bias: 2.3586659e-38, texel_size: 1.8655e-41, flat_z: [9.1928e-41, 2.4331384e-38, 1.776357e-15, 3.790971e-37], globe_rows: [[2.3694172e-38, 1.5066072e-36, 0.00021266937, 9.214e-41], [2.378396e-38, 2.3694278e-38, 2.4061617e-38, 2.350989e-38], [2.3693566e-38, 2.4068075e-38, 2.38514e-38, 4.4762647e-16]] }	=
+WireShadowFrame	01014c01030000012bc60001000000030000010101001a00010300011e040f0101d205000001020002030100010101010101000101000104010101010100240143580002551f01da010000ad6d0000000000005f0e012400	{ intensity: 3.7469603e-38, ground_darkening: 2.3509895e-38, normal_bias_m: 2.3652066e-38, depth_bias: 3.761582e-37, slope_bias: 2.3693558e-38, texel_size: 2.387724e-39, flat_z: [2.3512042e-38, 2.6267906e-38, 5.34513e-40, 1.8403e-40], globe_rows: [[9.2914e-41, 2.3694278e-38, 2.3510607e-38, 1.5163879e-36], [2.3694278e-38, 3.0122046e-38, 9.429285e-38, -9086180000000000.0], [-7.2759585e-12, 1.53e-43, 9.223372e18, 3.306456e-39]] }	=
+WireShadowFrame	01014c01030000012bc60001000000030000010101001a004f0300011e040f0101d205000001020002030100010101010101000101000104010101010100240143580002551f01da010000ad6d0000000000005f0e012400	{ intensity: 3.7469603e-38, ground_darkening: 2.3509895e-38, normal_bias_m: 2.3652066e-38, depth_bias: 3.761582e-37, slope_bias: 2.3693558e-38, texel_size: 2.387724e-39, flat_z: [2.351226e-38, 2.6267906e-38, 5.34513e-40, 1.8403e-40], globe_rows: [[9.2914e-41, 2.3694278e-38, 2.3510607e-38, 1.5163879e-36], [2.3694278e-38, 3.0122046e-38, 9.429285e-38, -9086180000000000.0], [-7.2759585e-12, 1.53e-43, 9.223372e18, 3.306456e-39]] }	=
+WireShadowFrame	0000040003000401010173000111000004000000000000007903db00000101016701000011cf010001010101000302010c0101010101974e000001011603040100a102015e01010001000000360000040100000101000400	{ intensity: 3.67342e-40, ground_darkening: 2.424458e-38, normal_bias_m: 1.0561442e-38, depth_bias: 6.1e-42, slope_bias: 6e-45, texel_size: 0.0, flat_z: [2.011322e-38, 2.3694275e-38, 5.03e-43, 1.66117e-40], globe_rows: [[2.3694278e-38, 2.387938e-38, 2.369431e-38, 1266712700.0], [2.3693558e-38, 2.4246785e-38, 2.399274e-38, 9.2326e-41], [1e-45, 1.5046425e-36, 2.350989e-38, 3.67343e-40]] }	=
+WireShadowFrame	0000040003000401010173000111000004000000000000007903dbdd000101016701000011cf010001010101000302010c0101010101974e000001011603040100a102015e01010001000000360000040100000101000400	{ intensity: 3.67342e-40, ground_darkening: 2.424458e-38, normal_bias_m: 1.0561442e-38, depth_bias: 6.1e-42, slope_bias: 6e-45, texel_size: 0.0, flat_z: [-1.9726988e18, 2.3694275e-38, 5.03e-43, 1.66117e-40], globe_rows: [[2.3694278e-38, 2.387938e-38, 2.369431e-38, 1266712700.0], [2.3693558e-38, 2.4246785e-38, 2.399274e-38, 9.2326e-41], [1e-45, 1.5046425e-36, 2.350989e-38, 3.67343e-40]] }	=
+WireShadowFrame	380001120001000300010100010100000101000000000000010100000000000404000033000131010034010000010201010100000000010100002a01016000010103000100040101010155000200011c0002000100016402	{ intensity: 4.070549e-28, ground_darkening: 3.7616967e-37, normal_bias_m: 9.2194e-41, depth_bias: 3.6e-43, slope_bias: 3.6e-43, texel_size: 0.0, flat_z: [3.6e-43, 1.5046328e-36, 2.9802337e-8, 3.2510483e-38], globe_rows: [[1.1049e-40, 2.3877946e-38, 3.6e-43, 2.3693558e-38], [3.122407e-38, 2.3578766e-38, 2.3512042e-38, 2.3696428e-38], [7.806377e-39, 4.268253e-22, 2.3511322e-38, 1.6751081e-37]] }	=
+WireShadowFrame	380001120001000300010100010100000101000000000000010100000000000404000033000131010034010000010201010100000000010100002a01016000010103000100040101010155000200011c000200010001640200	wire decode failed: bytes after the end	!
+WireShadowTileReceiver	a100000000030000b70101ae9401ca0101030000cb0100000000c50100010172	{ flat: [2.26e-43, 1.076e-42, -2.9332727e-11, 7.4205345e-38], globe: [1.078e-42, 6.43e-43, 7.236637e-38, 2.5551856e30] }	=
+WireShadowTileReceiver	a100000000030000bb0101ae9401ca0101030000cb0100000000c50100010172	{ flat: [2.26e-43, 1.076e-42, -2.933274e-11, 7.4205345e-38], globe: [1.078e-42, 6.43e-43, 7.236637e-38, 2.5551856e30] }	=
+WireShadowTileReceiver	0103011f01040101000002000003014c01010055010024000153010040000200	{ flat: [2.7319297e-20, 2.369643e-38, 1.83671e-40, 33819650.0], globe: [8796363000000.0, 3.306079e-39, 1.21612e-40, 1.8376e-40] }	=
+WireShadowTileReceiver	0103011f01040101000002000003014c	wire decode failed: unexpected end of input	!
+WireShadowTileReceiver	00012b017100010100010102010000030102014d0001ab000001010103000081	{ flat: [3.1408457e-38, 2.3693875e-38, 9.47771e-38, 3.7615824e-37], globe: [135274510.0, 1.5704229e-38, 2.3694275e-38, -2.3509895e-38] }	=
+WireShadowTileReceiver	00012b017100010100010102010000030102014d0001ab0000010101030000fc	{ flat: [3.1408457e-38, 2.3693875e-38, 9.47771e-38, 3.7615824e-37], globe: [135274510.0, 1.5704229e-38, 2.3694275e-38, -2.658457e36] }	=
+WireShadowTileReceiver	010201060377001b0000020000006d010001048200020300c800000100000100	{ flat: [2.4263676e-35, 1.0626367e-22, 1.83671e-40, 4.3530025e-38], globe: [-9.698115e-38, 2.76224e-40, 2.3510448e-38, 9.1835e-41] }	=
+WireShadowTileReceiver	010201060377001b0000020000006d01000104d000020300c800000100000100	{ flat: [2.4263676e-35, 1.0626367e-22, 1.83671e-40, 4.3530025e-38], globe: [-8858632000.0, 2.76224e-40, 2.3510448e-38, 9.1835e-41] }	=
+TileInfoReply	0164000001000000030069010401	{ id: { overscaled_z: 1, wrap: 50, canonical_z: 0, canonical_x: 0, canonical_y: 1 }, draw_id: { overscaled_z: 0, wrap: 0, canonical_z: 0, canonical_x: 3, canonical_y: 0 }, render_passes: 105, data_passes: 1, geometry_handle: 4, placement_version: 1 }	=
+TileInfoReply	01640000010000	wire decode failed: unexpected end of input	!
+TileInfoReply	01ae0101010100000019b80001000001	{ id: { overscaled_z: 1, wrap: 87, canonical_z: 1, canonical_x: 1, canonical_y: 1 }, draw_id: { overscaled_z: 0, wrap: 0, canonical_z: 0, canonical_x: 25, canonical_y: 56 }, render_passes: 1, data_passes: 0, geometry_handle: 0, placement_version: 1 }	01ae01010101000000193801000001
+TileInfoReply	01ae0101016c00000019b80001000001	{ id: { overscaled_z: 1, wrap: 87, canonical_z: 1, canonical_x: 1, canonical_y: 108 }, draw_id: { overscaled_z: 0, wrap: 0, canonical_z: 0, canonical_x: 25, canonical_y: 56 }, render_passes: 1, data_passes: 0, geometry_handle: 0, placement_version: 1 }	01ae0101016c000000193801000001
+TileInfoReply	0403000153350100320000a6030001	{ id: { overscaled_z: 4, wrap: -2, canonical_z: 0, canonical_x: 1, canonical_y: 83 }, draw_id: { overscaled_z: 53, wrap: -1, canonical_z: 0, canonical_x: 50, canonical_y: 0 }, render_passes: 0, data_passes: 422, geometry_handle: 0, placement_version: 1 }	=
+TileInfoReply	0403000153350100320000a603bd01	wire decode failed: unexpected end of input	!
+TileInfoReply	000103660000015a00af0135000100	{ id: { overscaled_z: 0, wrap: -1, canonical_z: 3, canonical_x: 102, canonical_y: 0 }, draw_id: { overscaled_z: 0, wrap: -1, canonical_z: 90, canonical_x: 0, canonical_y: 175 }, render_passes: 53, data_passes: 0, geometry_handle: 1, placement_version: 0 }	=
+TileInfoReply	000103660000015a00af0135bc0100	wire decode failed: unexpected end of input	!
+TilePaintAttributesReq	b60001	{ resources_handle: 54, evaluated_handle: 1 }	3601
+TilePaintAttributesReq	b600	wire decode failed: unexpected end of input	!
+TilePaintAttributesReq	0100	{ resources_handle: 1, evaluated_handle: 0 }	=
+TilePaintAttributesReq	2100	{ resources_handle: 33, evaluated_handle: 0 }	=
+TilePaintAttributesReq	0000	{ resources_handle: 0, evaluated_handle: 0 }	=
+TilePaintAttributesReq	0003	{ resources_handle: 0, evaluated_handle: 3 }	=
+TilePaintAttributesReq	0301	{ resources_handle: 3, evaluated_handle: 1 }	=
+TilePaintAttributesReq	030100	wire decode failed: bytes after the end	!
+TileGeometryInfoReply	a10301000e000000b100014600000402000b010000010100be010256010000010100030c0101000001700001000100040300010100000100000001010001031f6e007f7f5eb60000036224010101010000010100010103010003000075280100680157030101010000bd02581e03012900710100a70402014d0000000101160001000104010487000004010100d300e300004600e0000034000001010101070016a30103002f0102000400015c000000206501020100013f01290400000101010001010000c401100058010129000b0002041c0103d500013567000000040001000101010100002401000101044ea200010100010001000110010001000100010107000004013b01041aa60000000000010086020000000000010101000101010179000400017d0138010000015152007c0104005e000001850000000000040d016c3b0100d1028700320103010147000000010402010000000001021200027f0017010300770100019b00790100010001010000005c000001020002010001000100010100010101010a0001000100030200020041001cd001ec000101150101014000000000010001000201010101ce000c0100030001ad000001015403010013700000f6010402f20001010004000000040101000001160100010101000004010001003c01e90101000002004303683300030001005a0000005c00005501e101004201013a000142000101000201010000000200604d010000030353000201180000001801004304850100010100000008010100000000000100010047000101000101000000022200a1010201010200000100ab000001000100000103000f000201020c00008001013001410000010400010003073c01660200030001dc00000001000000e20051008d005b01000100000100000d042900019d010302001e0102000401010002010001040104000377000801664e19030001f301040201010101010101b42c0000001504000101014700031a0000000301010101d33700010101004600000101000404744c01000101d3010100014e01000000dd013b01020071010300000401240101000100450301000001017a0101030000010c010401010100650301010001010001000002890032020100ad01010001d200000001460400cf0101010303e20000000000000000010100110090000339a9010101010000010101000101000100010101000001030004017c01de006b010400014daffc	{ vertex_streams: [{ count: 1, stride: 0 }, { count: 14, stride: 0 }, { count: 0, stride: 0 }, { count: 49, stride: 1 }, { count: 70, stride: 0 }, { count: 0, stride: 4 }, { count: 2, stride: 0 }, { count: 11, stride: 1 }, { count: 0, stride: 0 }, { count: 1, stride: 1 }, { count: 0, stride: 190 }, { count: 2, stride: 86 }, { count: 1, stride: 0 }, { count: 0, stride: 1 }, { count: 1, stride: 0 }, { count: 3, stride: 12 }, { count: 1, stride: 1 }, { count: 0, stride: 0 }, { count: 1, stride: 112 }, { count: 0, stride: 1 }, { count: 0, stride: 1 }, { count: 0, stride: 4 }, { count: 3, stride: 0 }, { count: 1, stride: 1 }, { count: 0, stride: 0 }, { count: 1, stride: 0 }, { count: 0, stride: 0 }, { count: 1, stride: 1 }, { count: 0, stride: 1 }, { count: 3, stride: 31 }, { count: 110, stride: 0 }, { count: 127, stride: 127 }, { count: 94, stride: 54 }, { count: 0, stride: 3 }, { count: 98, stride: 36 }, { count: 1, stride: 1 }, { count: 1, stride: 1 }, { count: 0, stride: 0 }, { count: 1, stride: 1 }, { count: 0, stride: 1 }, { count: 1, stride: 3 }, { count: 1, stride: 0 }, { count: 3, stride: 0 }, { count: 0, stride: 117 }, { count: 40, stride: 1 }, { count: 0, stride: 104 }, { count: 1, stride: 87 }, { count: 3, stride: 1 }, { count: 1, stride: 1 }, { count: 0, stride: 0 }, { count: 317, stride: 88 }, { count: 30, stride: 3 }, { count: 1, stride: 41 }, { count: 0, stride: 113 }, { count: 1, stride: 0 }, { count: 551, stride: 2 }, { count: 1, stride: 77 }, { count: 0, stride: 0 }, { count: 0, stride: 1 }, { count: 1, stride: 22 }, { count: 0, stride: 1 }, { count: 0, stride: 1 }, { count: 4, stride: 1 }, { count: 4, stride: 7 }, { count: 0, stride: 4 }, { count: 1, stride: 1 }, { count: 0, stride: 83 }, { count: 99, stride: 0 }, { count: 70, stride: 0 }, { count: 96, stride: 0 }, { count: 52, stride: 0 }, { count: 0, stride: 1 }, { count: 1, stride: 1 }, { count: 1, stride: 7 }, { count: 0, stride: 22 }, { count: 163, stride: 3 }, { count: 0, stride: 47 }, { count: 1, stride: 2 }, { count: 0, stride: 4 }, { count: 0, stride: 1 }, { count: 92, stride: 0 }, { count: 0, stride: 0 }, { count: 32, stride: 101 }, { count: 1, stride: 2 }, { count: 1, stride: 0 }, { count: 1, stride: 63 }, { count: 1, stride: 41 }, { count: 4, stride: 0 }, { count: 0, stride: 1 }, { count: 1, stride: 1 }, { count: 0, stride: 1 }, { count: 1, stride: 0 }, { count: 0, stride: 196 }, { count: 16, stride: 0 }, { count: 88, stride: 1 }, { count: 1, stride: 41 }, { count: 0, stride: 11 }, { count: 0, stride: 2 }, { count: 4, stride: 28 }, { count: 1, stride: 3 }, { count: 85, stride: 1 }, { count: 53, stride: 103 }, { count: 0, stride: 0 }, { count: 0, stride: 4 }, { count: 0, stride: 1 }, { count: 0, stride: 1 }, { count: 1, stride: 1 }, { count: 1, stride: 0 }, { count: 0, stride: 36 }, { count: 1, stride: 0 }, { count: 1, stride: 1 }, { count: 4, stride: 78 }, { count: 34, stride: 1 }, { count: 1, stride: 0 }, { count: 1, stride: 0 }, { count: 1, stride: 0 }, { count: 1, stride: 16 }, { count: 1, stride: 0 }, { count: 1, stride: 0 }, { count: 1, stride: 0 }, { count: 1, stride: 1 }, { count: 7, stride: 0 }, { count: 0, stride: 4 }, { count: 1, stride: 59 }, { count: 1, stride: 4 }, { count: 26, stride: 38 }, { count: 0, stride: 0 }, { count: 0, stride: 0 }, { count: 1, stride: 0 }, { count: 262, stride: 0 }, { count: 0, stride: 0 }, { count: 0, stride: 0 }, { count: 1, stride: 1 }, { count: 1, stride: 0 }, { count: 1, stride: 1 }, { count: 1, stride: 1 }, { count: 121, stride: 0 }, { count: 4, stride: 0 }, { count: 1, stride: 125 }, { count: 1, stride: 56 }, { count: 1, stride: 0 }, { count: 0, stride: 1 }, { count: 81, stride: 82 }, { count: 0, stride: 124 }, { count: 1, stride: 4 }, { count: 0, stride: 94 }, { count: 0, stride: 0 }, { count: 1, stride: 5 }, { count: 0, stride: 0 }, { count: 0, stride: 0 }, { count: 4, stride: 13 }, { count: 1, stride: 108 }, { count: 59, stride: 1 }, { count: 0, stride: 337 }, { count: 7, stride: 50 }, { count: 1, stride: 3 }, { count: 1, stride: 1 }, { count: 71, stride: 0 }, { count: 0, stride: 0 }, { count: 1, stride: 4 }, { count: 2, stride: 1 }, { count: 0, stride: 0 }, { count: 0, stride: 0 }, { count: 1, stride: 2 }, { count: 18, stride: 0 }, { count: 2, stride: 127 }, { count: 0, stride: 23 }, { count: 1, stride: 3 }, { count: 0, stride: 119 }, { count: 1, stride: 0 }, { count: 1, stride: 27 }, { count: 121, stride: 1 }, { count: 0, stride: 1 }, { count: 0, stride: 1 }, { count: 1, stride: 0 }, { count: 0, stride: 0 }, { count: 92, stride: 0 }, { count: 0, stride: 1 }, { count: 2, stride: 0 }, { count: 2, stride: 1 }, { count: 0, stride: 1 }, { count: 0, stride: 1 }, { count: 0, stride: 1 }, { count: 1, stride: 0 }, { count: 1, stride: 1 }, { count: 1, stride: 1 }, { count: 10, stride: 0 }, { count: 1, stride: 0 }, { count: 1, stride: 0 }, { count: 3, stride: 2 }, { count: 0, stride: 2 }, { count: 0, stride: 65 }, { count: 0, stride: 28 }, { count: 208, stride: 108 }, { count: 1, stride: 1 }, { count: 21, stride: 1 }, { count: 1, stride: 1 }, { count: 64, stride: 0 }, { count: 0, stride: 0 }, { count: 0, stride: 1 }, { count: 0, stride: 1 }, { count: 0, stride: 2 }, { count: 1, stride: 1 }, { count: 1, stride: 1 }, { count: 78, stride: 12 }, { count: 1, stride: 0 }, { count: 3, stride: 0 }, { count: 1, stride: 45 }, { count: 0, stride: 1 }, { count: 1, stride: 84 }, { count: 3, stride: 1 }, { count: 0, stride: 19 }, { count: 112, stride: 0 }, { count: 0, stride: 246 }, { count: 4, stride: 2 }, { count: 114, stride: 1 }, { count: 1, stride: 0 }, { count: 4, stride: 0 }, { count: 0, stride: 0 }, { count: 4, stride: 1 }, { count: 1, stride: 0 }, { count: 0, stride: 1 }, { count: 22, stride: 1 }, { count: 0, stride: 1 }, { count: 1, stride: 1 }, { count: 0, stride: 0 }, { count: 4, stride: 1 }, { count: 0, stride: 1 }, { count: 0, stride: 60 }, { count: 1, stride: 233 }, { count: 1, stride: 0 }, { count: 0, stride: 2 }, { count: 0, stride: 67 }, { count: 3, stride: 104 }, { count: 51, stride: 0 }, { count: 3, stride: 0 }, { count: 1, stride: 0 }, { count: 90, stride: 0 }, { count: 0, stride: 0 }, { count: 92, stride: 0 }, { count: 0, stride: 85 }, { count: 1, stride: 225 }, { count: 0, stride: 66 }, { count: 1, stride: 1 }, { count: 58, stride: 0 }, { count: 1, stride: 66 }, { count: 0, stride: 1 }, { count: 1, stride: 0 }, { count: 2, stride: 1 }, { count: 1, stride: 0 }, { count: 0, stride: 0 }, { count: 2, stride: 0 }, { count: 96, stride: 77 }, { count: 1, stride: 0 }, { count: 0, stride: 3 }, { count: 3, stride: 83 }, { count: 0, stride: 2 }, { count: 1, stride: 24 }, { count: 0, stride: 0 }, { count: 0, stride: 24 }, { count: 1, stride: 0 }, { count: 67, stride: 4 }, { count: 133, stride: 0 }, { count: 1, stride: 1 }, { count: 0, stride: 0 }, { count: 0, stride: 8 }, { count: 1, stride: 1 }, { count: 0, stride: 0 }, { count: 0, stride: 0 }, { count: 0, stride: 1 }, { count: 0, stride: 1 }, { count: 0, stride: 71 }, { count: 0, stride: 1 }, { count: 1, stride: 0 }, { count: 1, stride: 1 }, { count: 0, stride: 0 }, { count: 0, stride: 2 }, { count: 34, stride: 0 }, { count: 161, stride: 2 }, { count: 1, stride: 1 }, { count: 2, stride: 0 }, { count: 0, stride: 1 }, { count: 0, stride: 43 }, { count: 0, stride: 1 }, { count: 0, stride: 1 }, { count: 0, stride: 0 }, { count: 1, stride: 3 }, { count: 0, stride: 15 }, { count: 0, stride: 2 }, { count: 1, stride: 2 }, { count: 12, stride: 0 }, { count: 0, stride: 128 }, { count: 1, stride: 48 }, { count: 1, stride: 65 }, { count: 0, stride: 0 }, { count: 1, stride: 4 }, { count: 0, stride: 1 }, { count: 0, stride: 3 }, { count: 7, stride: 60 }, { count: 1, stride: 102 }, { count: 2, stride: 0 }, { count: 3, stride: 0 }, { count: 1, stride: 92 }, { count: 0, stride: 0 }, { count: 1, stride: 0 }, { count: 0, stride: 0 }, { count: 98, stride: 81 }, { count: 0, stride: 13 }, { count: 91, stride: 1 }, { count: 0, stride: 1 }, { count: 0, stride: 0 }, { count: 1, stride: 0 }, { count: 0, stride: 13 }, { count: 4, stride: 41 }, { count: 0, stride: 1 }, { count: 157, stride: 3 }, { count: 2, stride: 0 }, { count: 30, stride: 1 }, { count: 2, stride: 0 }, { count: 4, stride: 1 }, { count: 1, stride: 0 }, { count: 2, stride: 1 }, { count: 0, stride: 1 }, { count: 4, stride: 1 }, { count: 4, stride: 0 }, { count: 3, stride: 119 }, { count: 0, stride: 8 }, { count: 1, stride: 102 }, { count: 78, stride: 25 }, { count: 3, stride: 0 }, { count: 1, stride: 243 }, { count: 4, stride: 2 }, { count: 1, stride: 1 }, { count: 1, stride: 1 }, { count: 1, stride: 1 }, { count: 1, stride: 5684 }, { count: 0, stride: 0 }, { count: 0, stride: 21 }, { count: 4, stride: 0 }, { count: 1, stride: 1 }, { count: 1, stride: 71 }, { count: 0, stride: 3 }, { count: 26, stride: 0 }, { count: 0, stride: 0 }, { count: 3, stride: 1 }, { count: 1, stride: 1 }, { count: 1, stride: 7123 }, { count: 0, stride: 1 }, { count: 1, stride: 1 }, { count: 0, stride: 70 }, { count: 0, stride: 0 }, { count: 1, stride: 1 }, { count: 0, stride: 4 }, { count: 4, stride: 116 }, { count: 76, stride: 1 }, { count: 0, stride: 1 }, { count: 1, stride: 211 }, { count: 1, stride: 0 }, { count: 1, stride: 78 }, { count: 1, stride: 0 }, { count: 0, stride: 0 }, { count: 221, stride: 59 }, { count: 1, stride: 2 }, { count: 0, stride: 113 }, { count: 1, stride: 3 }, { count: 0, stride: 0 }, { count: 4, stride: 1 }, { count: 36, stride: 1 }, { count: 1, stride: 0 }, { count: 1, stride: 0 }, { count: 69, stride: 3 }, { count: 1, stride: 0 }, { count: 0, stride: 1 }, { count: 1, stride: 122 }, { count: 1, stride: 1 }, { count: 3, stride: 0 }, { count: 0, stride: 1 }, { count: 12, stride: 1 }, { count: 4, stride: 1 }, { count: 1, stride: 1 }, { count: 0, stride: 101 }, { count: 3, stride: 1 }, { count: 1, stride: 0 }, { count: 1, stride: 1 }, { count: 0, stride: 1 }, { count: 0, stride: 0 }, { count: 2, stride: 9 }, { count: 50, stride: 2 }, { count: 1, stride: 0 }, { count: 173, stride: 1 }, { count: 0, stride: 1 }, { count: 82, stride: 0 }, { count: 0, stride: 1 }, { count: 70, stride: 4 }, { count: 0, stride: 207 }, { count: 1, stride: 1 }, { count: 3, stride: 3 }, { count: 98, stride: 0 }, { count: 0, stride: 0 }, { count: 0, stride: 0 }, { count: 0, stride: 0 }, { count: 1, stride: 1 }, { count: 0, stride: 17 }, { count: 0, stride: 16 }, { count: 3, stride: 57 }, { count: 169, stride: 1 }, { count: 1, stride: 1 }, { count: 0, stride: 0 }, { count: 1, stride: 1 }, { count: 1, stride: 0 }, { count: 1, stride: 1 }, { count: 0, stride: 1 }, { count: 0, stride: 1 }, { count: 1, stride: 1 }, { count: 0, stride: 0 }, { count: 1, stride: 3 }, { count: 0, stride: 4 }], index_counts: [124], draw_ranges: [{ first_index: 94, index_count: 107, base_vertex: -1, first_instance: 4, instance_count: 0 }], max_elevation: -7.28171e36 }	a10301000e00000031014600000402000b010000010100be010256010000010100030c0101000001700001000100040300010100000100000001010001031f6e007f7f5e3600036224010101010000010100010103010003000075280100680157030101010000bd02581e03012900710100a70402014d000000010116000100010401040700040101005363004600600034000001010101070016a30103002f0102000400015c000000206501020100013f01290400000101010001010000c401100058010129000b0002041c010355013567000000040001000101010100002401000101044e22010100010001000110010001000100010107000004013b01041a2600000000010086020000000000010101000101010179000400017d0138010000015152007c0104005e0000010500000000040d016c3b0100d10207320103010147000000010402010000000001021200027f0017010300770100011b790100010001010000005c000001020002010001000100010100010101010a0001000100030200020041001cd0016c01011501010140000000000100010002010101014e0c01000300012d0001015403010013700000f60104027201010004000000040101000001160100010101000004010001003c01e90101000002004303683300030001005a0000005c00005501e101004201013a000142000101000201010000000200604d010000030353000201180000001801004304850100010100000008010100000000000100010047000101000101000000022200a10102010102000001002b0001000100000103000f000201020c00008001013001410000010400010003073c016602000300015c0000010000006251000d5b01000100000100000d042900019d010302001e0102000401010002010001040104000377000801664e19030001f301040201010101010101b42c0000001504000101014700031a0000000301010101d33700010101004600000101000404744c01000101d3010100014e01000000dd013b01020071010300000401240101000100450301000001017a0101030000010c0104010101006503010100010100010000020932020100ad0101000152000001460400cf010101030362000000000000000101001100100339a9010101010000010101000101000100010101000001030004017c015e6b010400014daffc
+TileGeometryInfoReply	a10301000e000000b119014600000402000b010000010100be010256010000010100030c0101000001700001000100040300010100000100000001010001031f6e007f7f5eb60000036224010101010000010100010103010003000075280100680157030101010000bd02581e03012900710100a70402014d0000000101160001000104010487000004010100d300e300004600e0000034000001010101070016a30103002f0102000400015c000000206501020100013f01290400000101010001010000c401100058010129000b0002041c0103d500013567000000040001000101010100002401000101044ea200010100010001000110010001000100010107000004013b01041aa60000000000010086020000000000010101000101010179000400017d0138010000015152007c0104005e000001850000000000040d016c3b0100d1028700320103010147000000010402010000000001021200027f0017010300770100019b00790100010001010000005c000001020002010001000100010100010101010a0001000100030200020041001cd001ec000101150101014000000000010001000201010101ce000c0100030001ad000001015403010013700000f6010402f20001010004000000040101000001160100010101000004010001003c01e90101000002004303683300030001005a0000005c00005501e101004201013a000142000101000201010000000200604d010000030353000201180000001801004304850100010100000008010100000000000100010047000101000101000000022200a1010201010200000100ab000001000100000103000f000201020c00008001013001410000010400010003073c01660200030001dc00000001000000e20051008d005b01000100000100000d042900019d010302001e0102000401010002010001040104000377000801664e19030001f301040201010101010101b42c0000001504000101014700031a0000000301010101d33700010101004600000101000404744c01000101d3010100014e01000000dd013b01020071010300000401240101000100450301000001017a0101030000010c010401010100650301010001010001000002890032020100ad01010001d200000001460400cf0101010303e20000000000000000010100110090000339a9010101010000010101000101000100010101000001030004017c01de006b010400014daffc	{ vertex_streams: [{ count: 1, stride: 0 }, { count: 14, stride: 0 }, { count: 0, stride: 0 }, { count: 3249, stride: 1 }, { count: 70, stride: 0 }, { count: 0, stride: 4 }, { count: 2, stride: 0 }, { count: 11, stride: 1 }, { count: 0, stride: 0 }, { count: 1, stride: 1 }, { count: 0, stride: 190 }, { count: 2, stride: 86 }, { count: 1, stride: 0 }, { count: 0, stride: 1 }, { count: 1, stride: 0 }, { count: 3, stride: 12 }, { count: 1, stride: 1 }, { count: 0, stride: 0 }, { count: 1, stride: 112 }, { count: 0, stride: 1 }, { count: 0, stride: 1 }, { count: 0, stride: 4 }, { count: 3, stride: 0 }, { count: 1, stride: 1 }, { count: 0, stride: 0 }, { count: 1, stride: 0 }, { count: 0, stride: 0 }, { count: 1, stride: 1 }, { count: 0, stride: 1 }, { count: 3, stride: 31 }, { count: 110, stride: 0 }, { count: 127, stride: 127 }, { count: 94, stride: 54 }, { count: 0, stride: 3 }, { count: 98, stride: 36 }, { count: 1, stride: 1 }, { count: 1, stride: 1 }, { count: 0, stride: 0 }, { count: 1, stride: 1 }, { count: 0, stride: 1 }, { count: 1, stride: 3 }, { count: 1, stride: 0 }, { count: 3, stride: 0 }, { count: 0, stride: 117 }, { count: 40, stride: 1 }, { count: 0, stride: 104 }, { count: 1, stride: 87 }, { count: 3, stride: 1 }, { count: 1, stride: 1 }, { count: 0, stride: 0 }, { count: 317, stride: 88 }, { count: 30, stride: 3 }, { count: 1, stride: 41 }, { count: 0, stride: 113 }, { count: 1, stride: 0 }, { count: 551, stride: 2 }, { count: 1, stride: 77 }, { count: 0, stride: 0 }, { count: 0, stride: 1 }, { count: 1, stride: 22 }, { count: 0, stride: 1 }, { count: 0, stride: 1 }, { count: 4, stride: 1 }, { count: 4, stride: 7 }, { count: 0, stride: 4 }, { count: 1, stride: 1 }, { count: 0, stride: 83 }, { count: 99, stride: 0 }, { count: 70, stride: 0 }, { count: 96, stride: 0 }, { count: 52, stride: 0 }, { count: 0, stride: 1 }, { count: 1, stride: 1 }, { count: 1, stride: 7 }, { count: 0, stride: 22 }, { count: 163, stride: 3 }, { count: 0, stride: 47 }, { count: 1, stride: 2 }, { count: 0, stride: 4 }, { count: 0, stride: 1 }, { count: 92, stride: 0 }, { count: 0, stride: 0 }, { count: 32, stride: 101 }, { count: 1, stride: 2 }, { count: 1, stride: 0 }, { count: 1, stride: 63 }, { count: 1, stride: 41 }, { count: 4, stride: 0 }, { count: 0, stride: 1 }, { count: 1, stride: 1 }, { count: 0, stride: 1 }, { count: 1, stride: 0 }, { count: 0, stride: 196 }, { count: 16, stride: 0 }, { count: 88, stride: 1 }, { count: 1, stride: 41 }, { count: 0, stride: 11 }, { count: 0, stride: 2 }, { count: 4, stride: 28 }, { count: 1, stride: 3 }, { count: 85, stride: 1 }, { count: 53, stride: 103 }, { count: 0, stride: 0 }, { count: 0, stride: 4 }, { count: 0, stride: 1 }, { count: 0, stride: 1 }, { count: 1, stride: 1 }, { count: 1, stride: 0 }, { count: 0, stride: 36 }, { count: 1, stride: 0 }, { count: 1, stride: 1 }, { count: 4, stride: 78 }, { count: 34, stride: 1 }, { count: 1, stride: 0 }, { count: 1, stride: 0 }, { count: 1, stride: 0 }, { count: 1, stride: 16 }, { count: 1, stride: 0 }, { count: 1, stride: 0 }, { count: 1, stride: 0 }, { count: 1, stride: 1 }, { count: 7, stride: 0 }, { count: 0, stride: 4 }, { count: 1, stride: 59 }, { count: 1, stride: 4 }, { count: 26, stride: 38 }, { count: 0, stride: 0 }, { count: 0, stride: 0 }, { count: 1, stride: 0 }, { count: 262, stride: 0 }, { count: 0, stride: 0 }, { count: 0, stride: 0 }, { count: 1, stride: 1 }, { count: 1, stride: 0 }, { count: 1, stride: 1 }, { count: 1, stride: 1 }, { count: 121, stride: 0 }, { count: 4, stride: 0 }, { count: 1, stride: 125 }, { count: 1, stride: 56 }, { count: 1, stride: 0 }, { count: 0, stride: 1 }, { count: 81, stride: 82 }, { count: 0, stride: 124 }, { count: 1, stride: 4 }, { count: 0, stride: 94 }, { count: 0, stride: 0 }, { count: 1, stride: 5 }, { count: 0, stride: 0 }, { count: 0, stride: 0 }, { count: 4, stride: 13 }, { count: 1, stride: 108 }, { count: 59, stride: 1 }, { count: 0, stride: 337 }, { count: 7, stride: 50 }, { count: 1, stride: 3 }, { count: 1, stride: 1 }, { count: 71, stride: 0 }, { count: 0, stride: 0 }, { count: 1, stride: 4 }, { count: 2, stride: 1 }, { count: 0, stride: 0 }, { count: 0, stride: 0 }, { count: 1, stride: 2 }, { count: 18, stride: 0 }, { count: 2, stride: 127 }, { count: 0, stride: 23 }, { count: 1, stride: 3 }, { count: 0, stride: 119 }, { count: 1, stride: 0 }, { count: 1, stride: 27 }, { count: 121, stride: 1 }, { count: 0, stride: 1 }, { count: 0, stride: 1 }, { count: 1, stride: 0 }, { count: 0, stride: 0 }, { count: 92, stride: 0 }, { count: 0, stride: 1 }, { count: 2, stride: 0 }, { count: 2, stride: 1 }, { count: 0, stride: 1 }, { count: 0, stride: 1 }, { count: 0, stride: 1 }, { count: 1, stride: 0 }, { count: 1, stride: 1 }, { count: 1, stride: 1 }, { count: 10, stride: 0 }, { count: 1, stride: 0 }, { count: 1, stride: 0 }, { count: 3, stride: 2 }, { count: 0, stride: 2 }, { count: 0, stride: 65 }, { count: 0, stride: 28 }, { count: 208, stride: 108 }, { count: 1, stride: 1 }, { count: 21, stride: 1 }, { count: 1, stride: 1 }, { count: 64, stride: 0 }, { count: 0, stride: 0 }, { count: 0, stride: 1 }, { count: 0, stride: 1 }, { count: 0, stride: 2 }, { count: 1, stride: 1 }, { count: 1, stride: 1 }, { count: 78, stride: 12 }, { count: 1, stride: 0 }, { count: 3, stride: 0 }, { count: 1, stride: 45 }, { count: 0, stride: 1 }, { count: 1, stride: 84 }, { count: 3, stride: 1 }, { count: 0, stride: 19 }, { count: 112, stride: 0 }, { count: 0, stride: 246 }, { count: 4, stride: 2 }, { count: 114, stride: 1 }, { count: 1, stride: 0 }, { count: 4, stride: 0 }, { count: 0, stride: 0 }, { count: 4, stride: 1 }, { count: 1, stride: 0 }, { count: 0, stride: 1 }, { count: 22, stride: 1 }, { count: 0, stride: 1 }, { count: 1, stride: 1 }, { count: 0, stride: 0 }, { count: 4, stride: 1 }, { count: 0, stride: 1 }, { count: 0, stride: 60 }, { count: 1, stride: 233 }, { count: 1, stride: 0 }, { count: 0, stride: 2 }, { count: 0, stride: 67 }, { count: 3, stride: 104 }, { count: 51, stride: 0 }, { count: 3, stride: 0 }, { count: 1, stride: 0 }, { count: 90, stride: 0 }, { count: 0, stride: 0 }, { count: 92, stride: 0 }, { count: 0, stride: 85 }, { count: 1, stride: 225 }, { count: 0, stride: 66 }, { count: 1, stride: 1 }, { count: 58, stride: 0 }, { count: 1, stride: 66 }, { count: 0, stride: 1 }, { count: 1, stride: 0 }, { count: 2, stride: 1 }, { count: 1, stride: 0 }, { count: 0, stride: 0 }, { count: 2, stride: 0 }, { count: 96, stride: 77 }, { count: 1, stride: 0 }, { count: 0, stride: 3 }, { count: 3, stride: 83 }, { count: 0, stride: 2 }, { count: 1, stride: 24 }, { count: 0, stride: 0 }, { count: 0, stride: 24 }, { count: 1, stride: 0 }, { count: 67, stride: 4 }, { count: 133, stride: 0 }, { count: 1, stride: 1 }, { count: 0, stride: 0 }, { count: 0, stride: 8 }, { count: 1, stride: 1 }, { count: 0, stride: 0 }, { count: 0, stride: 0 }, { count: 0, stride: 1 }, { count: 0, stride: 1 }, { count: 0, stride: 71 }, { count: 0, stride: 1 }, { count: 1, stride: 0 }, { count: 1, stride: 1 }, { count: 0, stride: 0 }, { count: 0, stride: 2 }, { count: 34, stride: 0 }, { count: 161, stride: 2 }, { count: 1, stride: 1 }, { count: 2, stride: 0 }, { count: 0, stride: 1 }, { count: 0, stride: 43 }, { count: 0, stride: 1 }, { count: 0, stride: 1 }, { count: 0, stride: 0 }, { count: 1, stride: 3 }, { count: 0, stride: 15 }, { count: 0, stride: 2 }, { count: 1, stride: 2 }, { count: 12, stride: 0 }, { count: 0, stride: 128 }, { count: 1, stride: 48 }, { count: 1, stride: 65 }, { count: 0, stride: 0 }, { count: 1, stride: 4 }, { count: 0, stride: 1 }, { count: 0, stride: 3 }, { count: 7, stride: 60 }, { count: 1, stride: 102 }, { count: 2, stride: 0 }, { count: 3, stride: 0 }, { count: 1, stride: 92 }, { count: 0, stride: 0 }, { count: 1, stride: 0 }, { count: 0, stride: 0 }, { count: 98, stride: 81 }, { count: 0, stride: 13 }, { count: 91, stride: 1 }, { count: 0, stride: 1 }, { count: 0, stride: 0 }, { count: 1, stride: 0 }, { count: 0, stride: 13 }, { count: 4, stride: 41 }, { count: 0, stride: 1 }, { count: 157, stride: 3 }, { count: 2, stride: 0 }, { count: 30, stride: 1 }, { count: 2, stride: 0 }, { count: 4, stride: 1 }, { count: 1, stride: 0 }, { count: 2, stride: 1 }, { count: 0, stride: 1 }, { count: 4, stride: 1 }, { count: 4, stride: 0 }, { count: 3, stride: 119 }, { count: 0, stride: 8 }, { count: 1, stride: 102 }, { count: 78, stride: 25 }, { count: 3, stride: 0 }, { count: 1, stride: 243 }, { count: 4, stride: 2 }, { count: 1, stride: 1 }, { count: 1, stride: 1 }, { count: 1, stride: 1 }, { count: 1, stride: 5684 }, { count: 0, stride: 0 }, { count: 0, stride: 21 }, { count: 4, stride: 0 }, { count: 1, stride: 1 }, { count: 1, stride: 71 }, { count: 0, stride: 3 }, { count: 26, stride: 0 }, { count: 0, stride: 0 }, { count: 3, stride: 1 }, { count: 1, stride: 1 }, { count: 1, stride: 7123 }, { count: 0, stride: 1 }, { count: 1, stride: 1 }, { count: 0, stride: 70 }, { count: 0, stride: 0 }, { count: 1, stride: 1 }, { count: 0, stride: 4 }, { count: 4, stride: 116 }, { count: 76, stride: 1 }, { count: 0, stride: 1 }, { count: 1, stride: 211 }, { count: 1, stride: 0 }, { count: 1, stride: 78 }, { count: 1, stride: 0 }, { count: 0, stride: 0 }, { count: 221, stride: 59 }, { count: 1, stride: 2 }, { count: 0, stride: 113 }, { count: 1, stride: 3 }, { count: 0, stride: 0 }, { count: 4, stride: 1 }, { count: 36, stride: 1 }, { count: 1, stride: 0 }, { count: 1, stride: 0 }, { count: 69, stride: 3 }, { count: 1, stride: 0 }, { count: 0, stride: 1 }, { count: 1, stride: 122 }, { count: 1, stride: 1 }, { count: 3, stride: 0 }, { count: 0, stride: 1 }, { count: 12, stride: 1 }, { count: 4, stride: 1 }, { count: 1, stride: 1 }, { count: 0, stride: 101 }, { count: 3, stride: 1 }, { count: 1, stride: 0 }, { count: 1, stride: 1 }, { count: 0, stride: 1 }, { count: 0, stride: 0 }, { count: 2, stride: 9 }, { count: 50, stride: 2 }, { count: 1, stride: 0 }, { count: 173, stride: 1 }, { count: 0, stride: 1 }, { count: 82, stride: 0 }, { count: 0, stride: 1 }, { count: 70, stride: 4 }, { count: 0, stride: 207 }, { count: 1, stride: 1 }, { count: 3, stride: 3 }, { count: 98, stride: 0 }, { count: 0, stride: 0 }, { count: 0, stride: 0 }, { count: 0, stride: 0 }, { count: 1, stride: 1 }, { count: 0, stride: 17 }, { count: 0, stride: 16 }, { count: 3, stride: 57 }, { count: 169, stride: 1 }, { count: 1, stride: 1 }, { count: 0, stride: 0 }, { count: 1, stride: 1 }, { count: 1, stride: 0 }, { count: 1, stride: 1 }, { count: 0, stride: 1 }, { count: 0, stride: 1 }, { count: 1, stride: 1 }, { count: 0, stride: 0 }, { count: 1, stride: 3 }, { count: 0, stride: 4 }], index_counts: [124], draw_ranges: [{ first_index: 94, index_count: 107, base_vertex: -1, first_instance: 4, instance_count: 0 }], max_elevation: -7.28171e36 }	a10301000e000000b119014600000402000b010000010100be010256010000010100030c0101000001700001000100040300010100000100000001010001031f6e007f7f5e3600036224010101010000010100010103010003000075280100680157030101010000bd02581e03012900710100a70402014d000000010116000100010401040700040101005363004600600034000001010101070016a30103002f0102000400015c000000206501020100013f01290400000101010001010000c401100058010129000b0002041c010355013567000000040001000101010100002401000101044e22010100010001000110010001000100010107000004013b01041a2600000000010086020000000000010101000101010179000400017d0138010000015152007c0104005e0000010500000000040d016c3b0100d10207320103010147000000010402010000000001021200027f0017010300770100011b790100010001010000005c000001020002010001000100010100010101010a0001000100030200020041001cd0016c01011501010140000000000100010002010101014e0c01000300012d0001015403010013700000f60104027201010004000000040101000001160100010101000004010001003c01e90101000002004303683300030001005a0000005c00005501e101004201013a000142000101000201010000000200604d010000030353000201180000001801004304850100010100000008010100000000000100010047000101000101000000022200a10102010102000001002b0001000100000103000f000201020c00008001013001410000010400010003073c016602000300015c0000010000006251000d5b01000100000100000d042900019d010302001e0102000401010002010001040104000377000801664e19030001f301040201010101010101b42c0000001504000101014700031a0000000301010101d33700010101004600000101000404744c01000101d3010100014e01000000dd013b01020071010300000401240101000100450301000001017a0101030000010c0104010101006503010100010100010000020932020100ad0101000152000001460400cf010101030362000000000000000101001100100339a9010101010000010101000101000100010101000001030004017c015e6b010400014daffc
+TileGeometryInfoReply	00010001420122040002004101	{ vertex_streams: [], index_counts: [0], draw_ranges: [{ first_index: 66, index_count: 1, base_vertex: 17, first_instance: 4, instance_count: 0 }], max_elevation: 3.5448507e-38 }	=
+TileGeometryInfoReply	0001d401420122040002004101	wire decode failed: length too large	!
+TileGeometryInfoReply	00000100c60001020265010001	{ vertex_streams: [], index_counts: [], draw_ranges: [{ first_index: 0, index_count: 70, base_vertex: -1, first_instance: 2, instance_count: 2 }], max_elevation: 2.3510888e-38 }	000001004601020265010001
+TileGeometryInfoReply	00000100c6000102026501	wire decode failed: unexpected end of input	!
+TileGeometryInfoReply	0009e10000000100010101003c1601000101012100002700000150010000020101000040544300010101e20100030101000000010001fa0100190001010100014c0003000000017b00281a0001000000000100d10000010101000165010016000001010000000100210001005702050001030001020104010201010100e7012a02000103010101011900000100010001010200016f0100000003010000027501040303010000015b0000000001d90100000100030301017c010000000001000314013e010101030400017a01000100000000000200010101015e00f1010200004d010000010004020100010101045304000000040001010101000000e3010000ea01010101966d03010000000101690101000102040103010101010e51010101000101001e01a9004e00010201000175000538010101008c62012101000107005504010000012300	{ vertex_streams: [], index_counts: [97, 0, 0, 1, 0, 1, 1, 1, 0], draw_ranges: [{ first_index: 22, index_count: 1, base_vertex: 0, first_instance: 1, instance_count: 1 }, { first_index: 1, index_count: 33, base_vertex: 0, first_instance: 0, instance_count: 39 }, { first_index: 0, index_count: 0, base_vertex: -1, first_instance: 80, instance_count: 1 }, { first_index: 0, index_count: 0, base_vertex: 1, first_instance: 1, instance_count: 1 }, { first_index: 0, index_count: 0, base_vertex: 32, first_instance: 84, instance_count: 67 }, { first_index: 0, index_count: 1, base_vertex: -1, first_instance: 1, instance_count: 226 }, { first_index: 0, index_count: 3, base_vertex: -1, first_instance: 1, instance_count: 0 }, { first_index: 0, index_count: 0, base_vertex: -1, first_instance: 0, instance_count: 1 }, { first_index: 250, index_count: 0, base_vertex: -13, first_instance: 0, instance_count: 1 }, { first_index: 1, index_count: 1, base_vertex: 0, first_instance: 1, instance_count: 76 }, { first_index: 0, index_count: 3, base_vertex: 0, first_instance: 0, instance_count: 0 }, { first_index: 1, index_count: 123, base_vertex: 0, first_instance: 40, instance_count: 26 }, { first_index: 0, index_count: 1, base_vertex: 0, first_instance: 0, instance_count: 0 }, { first_index: 0, index_count: 1, base_vertex: 0, first_instance: 81, instance_count: 0 }, { first_index: 1, index_count: 1, base_vertex: -1, first_instance: 0, instance_count: 1 }, { first_index: 101, index_count: 1, base_vertex: 0, first_instance: 22, instance_count: 0 }, { first_index: 0, index_count: 1, base_vertex: -1, first_instance: 0, instance_count: 0 }, { first_index: 0, index_count: 1, base_vertex: 0, first_instance: 33, instance_count: 0 }, { first_index: 1, index_count: 0, base_vertex: -44, first_instance: 2, instance_count: 5 }, { first_index: 0, index_count: 1, base_vertex: -2, first_instance: 0, instance_count: 1 }, { first_index: 2, index_count: 1, base_vertex: 2, first_instance: 1, instance_count: 2 }, { first_index: 1, index_count: 1, base_vertex: -1, first_instance: 0, instance_count: 231 }, { first_index: 42, index_count: 2, base_vertex: 0, first_instance: 1, instance_count: 3 }, { first_index: 1, index_count: 1, base_vertex: -1, first_instance: 1, instance_count: 25 }, { first_index: 0, index_count: 0, base_vertex: -1, first_instance: 0, instance_count: 1 }, { first_index: 0, index_count: 1, base_vertex: -1, first_instance: 2, instance_count: 0 }, { first_index: 1, index_count: 111, base_vertex: -1, first_instance: 0, instance_count: 0 }, { first_index: 0, index_count: 3, base_vertex: -1, first_instance: 0, instance_count: 0 }, { first_index: 2, index_count: 117, base_vertex: -1, first_instance: 4, instance_count: 3 }, { first_index: 3, index_count: 1, base_vertex: 0, first_instance: 0, instance_count: 1 }, { first_index: 91, index_count: 0, base_vertex: 0, first_instance: 0, instance_count: 0 }, { first_index: 1, index_count: 217, base_vertex: 0, first_instance: 0, instance_count: 1 }, { first_index: 0, index_count: 3, base_vertex: -2, first_instance: 1, instance_count: 1 }, { first_index: 124, index_count: 1, base_vertex: 0, first_instance: 0, instance_count: 0 }, { first_index: 0, index_count: 1, base_vertex: 0, first_instance: 3, instance_count: 20 }, { first_index: 1, index_count: 62, base_vertex: -1, first_instance: 1, instance_count: 1 }, { first_index: 3, index_count: 4, base_vertex: 0, first_instance: 1, instance_count: 122 }, { first_index: 1, index_count: 0, base_vertex: -1, first_instance: 0, instance_count: 0 }, { first_index: 0, index_count: 0, base_vertex: 0, first_instance: 2, instance_count: 0 }, { first_index: 1, index_count: 1, base_vertex: -1, first_instance: 1, instance_count: 94 }, { first_index: 0, index_count: 241, base_vertex: 1, first_instance: 0, instance_count: 0 }, { first_index: 77, index_count: 1, base_vertex: 0, first_instance: 0, instance_count: 1 }, { first_index: 0, index_count: 4, base_vertex: 1, first_instance: 1, instance_count: 0 }, { first_index: 1, index_count: 1, base_vertex: -1, first_instance: 4, instance_count: 83 }, { first_index: 4, index_count: 0, base_vertex: 0, first_instance: 0, instance_count: 4 }, { first_index: 0, index_count: 1, base_vertex: -1, first_instance: 1, instance_count: 1 }, { first_index: 0, index_count: 0, base_vertex: 0, first_instance: 227, instance_count: 0 }, { first_index: 0, index_count: 234, base_vertex: -1, first_instance: 1, instance_count: 1 }, { first_index: 13974, index_count: 3, base_vertex: -1, first_instance: 0, instance_count: 0 }, { first_index: 0, index_count: 1, base_vertex: -1, first_instance: 105, instance_count: 1 }, { first_index: 1, index_count: 0, base_vertex: -1, first_instance: 2, instance_count: 4 }, { first_index: 1, index_count: 3, base_vertex: -1, first_instance: 1, instance_count: 1 }, { first_index: 1, index_count: 14, base_vertex: -41, first_instance: 1, instance_count: 1 }, { first_index: 1, index_count: 0, base_vertex: -1, first_instance: 1, instance_count: 0 }, { first_index: 30, index_count: 1, base_vertex: -21, first_instance: 78, instance_count: 0 }, { first_index: 1, index_count: 2, base_vertex: -1, first_instance: 0, instance_count: 1 }, { first_index: 117, index_count: 0, base_vertex: -3, first_instance: 56, instance_count: 1 }, { first_index: 1, index_count: 1, base_vertex: 0, first_instance: 12556, instance_count: 1 }, { first_index: 33, index_count: 1, base_vertex: 0, first_instance: 1, instance_count: 7 }, { first_index: 0, index_count: 85, base_vertex: 2, first_instance: 1, instance_count: 0 }], max_elevation: 3.214601e-39 }	00096100000100010101003c1601000101012100002700000150010000020101000040544300010101e20100030101000000010001fa0100190001010100014c0003000000017b00281a00010000000001005100010101000165010016000001010000000100210001005702050001030001020104010201010100e7012a02000103010101011900000100010001010200016f0100000003010000027501040303010000015b0000000001d90100000100030301017c010000000001000314013e010101030400017a01000100000000000200010101015e00f1010200004d010000010004020100010101045304000000040001010101000000e3010000ea01010101966d03010000000101690101000102040103010101010e51010101000101001e01294e00010201000175000538010101008c62012101000107005504010000012300
+TileGeometryInfoReply	0009e10000000100010101003c16010001010121f7002700000150010000020101000040544300010101e20100030101000000010001fa0100190001010100014c0003000000017b00281a0001000000000100d10000010101000165010016000001010000000100210001005702050001030001020104010201010100e7012a02000103010101011900000100010001010200016f0100000003010000027501040303010000015b0000000001d90100000100030301017c010000000001000314013e010101030400017a01000100000000000200010101015e00f1010200004d010000010004020100010101045304000000040001010101000000e3010000ea01010101966d03010000000101690101000102040103010101010e51010101000101001e01a9004e00010201000175000538010101008c62012101000107005504010000012300	wire decode failed: unexpected end of input	!
+BinderInterpReq	000101de0301	{ layer_id: "", paint_slot: 1, zoom: 2.422018e-38 }	=
+BinderInterpReq	4d0101de0301	wire decode failed: length too large	!
+BinderInterpReq	01001000040101	{ layer_id: "\0", paint_slot: 16, zoom: 2.3696428e-38 }	=
+BinderInterpReq	01001000044701	{ layer_id: "\0", paint_slot: 16, zoom: 3.6553397e-38 }	=
+BinderInterpReq	000100040100	{ layer_id: "", paint_slot: 1, zoom: 9.327e-41 }	=
+BinderInterpReq	00010004010000	wire decode failed: bytes after the end	!
+BinderInterpReq	04013801000103010000	{ layer_id: "\u{1}8\u{1}\0", paint_slot: 1, zoom: 3.63e-43 }	=
+BinderInterpReq	0401380100010301	wire decode failed: unexpected end of input	!
+BinderStatsReq	02010101	{ layer_id: "\u{1}\u{1}", paint_slot: 1 }	=
+BinderStatsReq	020101	wire decode failed: unexpected end of input	!
+BinderStatsReq	010201	{ layer_id: "\u{2}", paint_slot: 1 }	=
+BinderStatsReq	0102	wire decode failed: unexpected end of input	!
+BinderStatsReq	010200	{ layer_id: "\u{2}", paint_slot: 0 }	=
+BinderStatsReq	01	wire decode failed: length too large	!
+BinderStatsReq	010000	{ layer_id: "\0", paint_slot: 0 }	=
+BinderStatsReq	010030	{ layer_id: "\0", paint_slot: 48 }	=
+UpdateCxInfoReply	0000	{ source_max_zoom: None, tile_handles: [] }	=
+UpdateCxInfoReply	00	wire decode failed: unexpected end of input	!
+UpdateCxInfoReply	0000	{ source_max_zoom: None, tile_handles: [] }	=
+UpdateCxInfoReply	00	wire decode failed: unexpected end of input	!
+UpdateCxInfoReply	000100	{ source_max_zoom: None, tile_handles: [0] }	=
+UpdateCxInfoReply	00010000	wire decode failed: bytes after the end	!
+UpdateCxInfoReply	01010101	{ source_max_zoom: 1, tile_handles: [1] }	=
+UpdateCxInfoReply	010101	wire decode failed: length too large	!
+PrepareCxInfoReply	040053010202020002a345010102000200010101037c0300000034003d01707b000000006b0202005801017a620201000460010001007a240100f3005a00010400100101010113012b0100005d0403d34e010152010001bd8201010090000001000002030001010011c6030200020300010101010001000162000201680000014c007a430422032100013a01019a01007904010100010103000101000401000000011e010100010136000101000100820104008d01010001003600000000010101041d007d0101010000010100010101600000010100000101010000a90c000001ae00012f01010a8782bf000000002d2500010101040001000058fc000157480001007a4b00000196020140010f00010400010101010102001b1401010300fd603a00010001010101000c01030f00010000020104030100000001010102031e4e03020101010263c6010200000204010101005c0101020100000100030101320001000100c301440101010429000401010001666d42020001000000020001010100010000000101440003010100000001c4010202000000000400012401000000000a00c5010101030100000c0415010101780203010c0100020000	{ resources_handle: 4, tile_handles: [], picked_tiles: [{ overscaled_z: 1, wrap: 1, canonical_z: 2, canonical_x: 2, canonical_y: 0 }, { overscaled_z: 2, wrap: -4434, canonical_z: 1, canonical_x: 1, canonical_y: 2 }, { overscaled_z: 0, wrap: 1, canonical_z: 0, canonical_x: 1, canonical_y: 1 }, { overscaled_z: 1, wrap: -2, canonical_z: 124, canonical_x: 3, canonical_y: 0 }, { overscaled_z: 0, wrap: 0, canonical_z: 52, canonical_x: 0, canonical_y: 61 }, { overscaled_z: 1, wrap: 56, canonical_z: 123, canonical_x: 0, canonical_y: 0 }, { overscaled_z: 0, wrap: 0, canonical_z: 107, canonical_x: 2, canonical_y: 2 }, { overscaled_z: 0, wrap: 44, canonical_z: 1, canonical_x: 1, canonical_y: 122 }, { overscaled_z: 98, wrap: 1, canonical_z: 1, canonical_x: 0, canonical_y: 4 }, { overscaled_z: 96, wrap: -1, canonical_z: 0, canonical_x: 1, canonical_y: 0 }, { overscaled_z: 122, wrap: 18, canonical_z: 1, canonical_x: 0, canonical_y: 115 }, { overscaled_z: 90, wrap: 0, canonical_z: 1, canonical_x: 4, canonical_y: 0 }, { overscaled_z: 16, wrap: -1, canonical_z: 1, canonical_x: 1, canonical_y: 1 }, { overscaled_z: 19, wrap: -1, canonical_z: 43, canonical_x: 1, canonical_y: 0 }, { overscaled_z: 0, wrap: -47, canonical_z: 4, canonical_x: 3, canonical_y: 10067 }, { overscaled_z: 1, wrap: -1, canonical_z: 82, canonical_x: 1, canonical_y: 0 }, { overscaled_z: 1, wrap: -8351, canonical_z: 1, canonical_x: 0, canonical_y: 16 }, { overscaled_z: 0, wrap: -1, canonical_z: 0, canonical_x: 0, canonical_y: 2 }, { overscaled_z: 3, wrap: 0, canonical_z: 1, canonical_x: 1, canonical_y: 0 }, { overscaled_z: 17, wrap: 227, canonical_z: 2, canonical_x: 0, canonical_y: 2 }, { overscaled_z: 3, wrap: 0, canonical_z: 1, canonical_x: 1, canonical_y: 1 }, { overscaled_z: 1, wrap: 0, canonical_z: 1, canonical_x: 0, canonical_y: 1 }, { overscaled_z: 98, wrap: 0, canonical_z: 2, canonical_x: 1, canonical_y: 104 }, { overscaled_z: 0, wrap: 0, canonical_z: 1, canonical_x: 76, canonical_y: 0 }, { overscaled_z: 122, wrap: -34, canonical_z: 4, canonical_x: 34, canonical_y: 3 }, { overscaled_z: 33, wrap: 0, canonical_z: 1, canonical_x: 58, canonical_y: 1 }, { overscaled_z: 1, wrap: 77, canonical_z: 0, canonical_x: 121, canonical_y: 4 }, { overscaled_z: 1, wrap: -1, canonical_z: 0, canonical_x: 1, canonical_y: 1 }, { overscaled_z: 3, wrap: 0, canonical_z: 1, canonical_x: 1, canonical_y: 0 }, { overscaled_z: 4, wrap: -1, canonical_z: 0, canonical_x: 0, canonical_y: 0 }, { overscaled_z: 1, wrap: 15, canonical_z: 1, canonical_x: 1, canonical_y: 0 }, { overscaled_z: 1, wrap: -1, canonical_z: 54, canonical_x: 0, canonical_y: 1 }, { overscaled_z: 1, wrap: 0, canonical_z: 1, canonical_x: 0, canonical_y: 130 }, { overscaled_z: 4, wrap: 0, canonical_z: 141, canonical_x: 1, canonical_y: 0 }, { overscaled_z: 1, wrap: 0, canonical_z: 54, canonical_x: 0, canonical_y: 0 }, { overscaled_z: 0, wrap: 0, canonical_z: 1, canonical_x: 1, canonical_y: 1 }, { overscaled_z: 4, wrap: -15, canonical_z: 0, canonical_x: 125, canonical_y: 1 }, { overscaled_z: 1, wrap: -1, canonical_z: 0, canonical_x: 0, canonical_y: 1 }, { overscaled_z: 1, wrap: 0, canonical_z: 1, canonical_x: 1, canonical_y: 1 }, { overscaled_z: 96, wrap: 0, canonical_z: 0, canonical_x: 1, canonical_y: 1 }, { overscaled_z: 0, wrap: 0, canonical_z: 1, canonical_x: 1, canonical_y: 1 }, { overscaled_z: 0, wrap: 0, canonical_z: 1577, canonical_x: 0, canonical_y: 0 }, { overscaled_z: 1, wrap: 23, canonical_z: 1, canonical_x: 47, canonical_y: 1 }, { overscaled_z: 1, wrap: 5, canonical_z: 1032455, canonical_x: 0, canonical_y: 0 }, { overscaled_z: 0, wrap: -23, canonical_z: 37, canonical_x: 0, canonical_y: 1 }, { overscaled_z: 1, wrap: -1, canonical_z: 4, canonical_x: 0, canonical_y: 1 }, { overscaled_z: 0, wrap: 0, canonical_z: 88, canonical_x: 124, canonical_y: 1 }, { overscaled_z: 87, wrap: 36, canonical_z: 0, canonical_x: 1, canonical_y: 0 }, { overscaled_z: 122, wrap: -38, canonical_z: 0, canonical_x: 0, canonical_y: 1 }, { overscaled_z: 278, wrap: -1, canonical_z: 64, canonical_x: 1, canonical_y: 15 }, { overscaled_z: 0, wrap: -1, canonical_z: 4, canonical_x: 0, canonical_y: 1 }, { overscaled_z: 1, wrap: -1, canonical_z: 1, canonical_x: 1, canonical_y: 2 }, { overscaled_z: 0, wrap: -14, canonical_z: 20, canonical_x: 1, canonical_y: 1 }, { overscaled_z: 3, wrap: 0, canonical_z: 12413, canonical_x: 58, canonical_y: 0 }, { overscaled_z: 1, wrap: 0, canonical_z: 1, canonical_x: 1, canonical_y: 1 }, { overscaled_z: 1, wrap: 0, canonical_z: 12, canonical_x: 1, canonical_y: 3 }, { overscaled_z: 15, wrap: 0, canonical_z: 1, canonical_x: 0, canonical_y: 0 }, { overscaled_z: 2, wrap: -1, canonical_z: 4, canonical_x: 3, canonical_y: 1 }, { overscaled_z: 0, wrap: 0, canonical_z: 0, canonical_x: 1, canonical_y: 1 }, { overscaled_z: 1, wrap: 1, canonical_z: 3, canonical_x: 30, canonical_y: 78 }, { overscaled_z: 3, wrap: 1, canonical_z: 1, canonical_x: 1, canonical_y: 1 }, { overscaled_z: 2, wrap: -50, canonical_z: 198, canonical_x: 2, canonical_y: 0 }, { overscaled_z: 0, wrap: 1, canonical_z: 4, canonical_x: 1, canonical_y: 1 }, { overscaled_z: 1, wrap: 0, canonical_z: 92, canonical_x: 1, canonical_y: 1 }, { overscaled_z: 2, wrap: -1, canonical_z: 0, canonical_x: 0, canonical_y: 1 }, { overscaled_z: 0, wrap: -2, canonical_z: 1, canonical_x: 1, canonical_y: 50 }, { overscaled_z: 0, wrap: -1, canonical_z: 0, canonical_x: 1, canonical_y: 0 }, { overscaled_z: 195, wrap: 34, canonical_z: 1, canonical_x: 1, canonical_y: 1 }, { overscaled_z: 4, wrap: -21, canonical_z: 0, canonical_x: 4, canonical_y: 1 }, { overscaled_z: 1, wrap: 0, canonical_z: 1, canonical_x: 102, canonical_y: 109 }, { overscaled_z: 66, wrap: 1, canonical_z: 0, canonical_x: 1, canonical_y: 0 }, { overscaled_z: 0, wrap: 0, canonical_z: 2, canonical_x: 0, canonical_y: 1 }, { overscaled_z: 1, wrap: -1, canonical_z: 0, canonical_x: 1, canonical_y: 0 }, { overscaled_z: 0, wrap: 0, canonical_z: 1, canonical_x: 1, canonical_y: 68 }, { overscaled_z: 0, wrap: -2, canonical_z: 1, canonical_x: 1, canonical_y: 0 }, { overscaled_z: 0, wrap: 0, canonical_z: 1, canonical_x: 196, canonical_y: 2 }, { overscaled_z: 2, wrap: 0, canonical_z: 0, canonical_x: 0, canonical_y: 0 }, { overscaled_z: 4, wrap: 0, canonical_z: 1, canonical_x: 36, canonical_y: 1 }, { overscaled_z: 0, wrap: 0, canonical_z: 0, canonical_x: 0, canonical_y: 10 }, { overscaled_z: 0, wrap: -99, canonical_z: 1, canonical_x: 1, canonical_y: 3 }, { overscaled_z: 1, wrap: 0, canonical_z: 0, canonical_x: 12, canonical_y: 4 }, { overscaled_z: 21, wrap: -1, canonical_z: 1, canonical_x: 1, canonical_y: 120 }, { overscaled_z: 2, wrap: -2, canonical_z: 1, canonical_x: 12, canonical_y: 1 }], destination: { width: 0, height: 2, channel_type: UnsignedByte }, style_image_version: 0 }	040053010202020002a345010102000200010101037c0300000034003d01707b000000006b0202005801017a620201000460010001007a240100735a00010400100101010113012b0100005d0403d34e010152010001bd82010100100001000002030001010011c6030200020300010101010001000162000201680000014c007a430422032100013a01019a01007904010100010103000101000401000000011e010100010136000101000100820104008d01010001003600000000010101041d007d0101010000010100010101600000010100000101010000a90c0000012e012f01010a87823f0000002d25000101010400010000587c0157480001007a4b00000196020140010f00010400010101010102001b1401010300fd603a00010001010101000c01030f00010000020104030100000001010102031e4e03020101010263c6010200000204010101005c0101020100000100030101320001000100c301440101010429000401010001666d42020001000000020001010100010000000101440003010100000001c4010202000000000400012401000000000a00c5010101030100000c0415010101780203010c0100020000
+PrepareCxInfoReply	040053010202020002a345010102000200010101037c0300000034003d01707b000000006b0202005801017a620201000460010001007a240100f3005a00010400100101010113012b0100005d	wire decode failed: length too large	!
+PrepareCxInfoReply	00000000450101	{ resources_handle: 0, tile_handles: [], picked_tiles: [], destination: { width: 0, height: 69, channel_type: HalfFloat }, style_image_version: 1 }	=
+PrepareCxInfoReply	81000000450101	wire decode failed: unexpected end of input	!
+PrepareCxInfoReply	0601000000010002	{ resources_handle: 6, tile_handles: [0], picked_tiles: [], destination: { width: 0, height: 1, channel_type: UnsignedByte }, style_image_version: 2 }	=
+PrepareCxInfoReply	0601000000	wire decode failed: unexpected end of input	!
+PrepareCxInfoReply	01010200047f00ec04	{ resources_handle: 1, tile_handles: [2], picked_tiles: [], destination: { width: 4, height: 127, channel_type: UnsignedByte }, style_image_version: 620 }	=
+PrepareCxInfoReply	01010200047f00ec0400	wire decode failed: bytes after the end	!
+StyleImageReq	0001	{ name: "", include_pixels: true }	=
+StyleImageReq	000100	wire decode failed: bytes after the end	!
+StyleImageReq	010100	{ name: "\u{1}", include_pixels: false }	=
+StyleImageReq	430100	wire decode failed: length too large	!
+StyleImageReq	0303000000	{ name: "\u{3}\0\0", include_pixels: false }	=
+StyleImageReq	03	wire decode failed: length too large	!
+StyleImageReq	0c02040000000400040101000101	{ name: "\u{2}\u{4}\0\0\0\u{4}\0\u{4}\u{1}\u{1}\0\u{1}", include_pixels: true }	=
+StyleImageReq	0c0204000000040004010100010100	wire decode failed: bytes after the end	!
+TileBuildCxInfoReply	0402010002016b03174d030201000001010400011b240000d3000201030001000102010155000200e100002000000b7f2e00	{ tile_id: { overscaled_z: 4, wrap: 1, canonical_z: 1, canonical_x: 0, canonical_y: 2 }, zoom: 8.208388482736776e-304, mode: Continuous, pixel_ratio: 1.5164336e-36, first_load: false, feature_count: 1, layer_handles: [36, 0, 0, 83, 2, 1, 3, 0, 1, 0, 1, 2, 1, 1, 85, 0, 2, 0, 97, 0, 32, 0, 0, 11, 127, 46, 0] }	0402010002016b03174d030201000001010400011b24000053020103000100010201015500020061002000000b7f2e00
+TileBuildCxInfoReply	0402010002016b03174d036301000001010400011b240000d3000201030001000102010155000200e100002000000b7f2e00	{ tile_id: { overscaled_z: 4, wrap: 1, canonical_z: 1, canonical_x: 0, canonical_y: 2 }, zoom: 5.545013509733793e-302, mode: Continuous, pixel_ratio: 1.5164336e-36, first_load: false, feature_count: 1, layer_handles: [36, 0, 0, 83, 2, 1, 3, 0, 1, 0, 1, 2, 1, 1, 85, 0, 2, 0, 97, 0, 32, 0, 0, 11, 127, 46, 0] }	0402010002016b03174d036301000001010400011b24000053020103000100010201015500020061002000000b7f2e00
+TileBuildCxInfoReply	03000000040c00375a000100010001020001010000	{ tile_id: { overscaled_z: 3, wrap: 0, canonical_z: 0, canonical_x: 0, canonical_y: 4 }, zoom: 7.292904529017862e-304, mode: Continuous, pixel_ratio: 2.3511325e-38, first_load: true, feature_count: 0, layer_handles: [] }	=
+TileBuildCxInfoReply	03000000040c00375a00010001000102000101000000	wire decode failed: bytes after the end	!
+TileBuildCxInfoReply	0101000003413c000101043d01000102010000006a000001010002020001000101010075010104015c000125001d02000001000003000100030100010400014601bc010000010335903002013d01010003000003000001010000010000010100000106000100010006000001c901002d0001006b0104000000000103000500000001	{ tile_id: { overscaled_z: 1, wrap: -1, canonical_z: 0, canonical_x: 0, canonical_y: 3 }, zoom: 1.0577828701868416e-302, mode: Continuous, pixel_ratio: 9.2554e-41, first_load: false, feature_count: 0, layer_handles: [0, 0, 1, 1, 0, 2, 2, 0, 1, 0, 1, 1, 1, 0, 117, 1, 1, 4, 1, 92, 0, 1, 37, 0, 29, 2, 0, 0, 1, 0, 0, 3, 0, 1, 0, 3, 1, 0, 1, 4, 0, 1, 70, 1, 188, 0, 0, 1, 3, 53, 6160, 2, 1, 61, 1, 1, 0, 3, 0, 0, 3, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 6, 0, 1, 0, 1, 0, 6, 0, 0, 1, 201, 0, 45, 0, 1, 0, 107, 1, 4, 0, 0, 0, 0, 1, 3, 0, 5, 0, 0, 0, 1] }	=
+TileBuildCxInfoReply	0101870003413c000101043d01000102010000006a000001010002020001000101010075010104015c000125001d02000001000003000100030100010400014601bc010000010335903002013d01010003000003000001010000010000010100000106000100010006000001c901002d0001006b0104000000000103000500000001	wire decode failed: bytes after the end	!
+TileBuildCxInfoReply	01cb030401010100000000000003000101010200de0001e303	{ tile_id: { overscaled_z: 1, wrap: -230, canonical_z: 4, canonical_x: 1, canonical_y: 1 }, zoom: 3.131513062514021e-294, mode: Continuous, pixel_ratio: 9.477711e-38, first_load: false, feature_count: 94, layer_handles: [483] }	01cb0304010101000000000000030001010102005e01e303
+TileBuildCxInfoReply	01cb030401010100000000000003000101010200de0001e30300	wire decode failed: bytes after the end	!
+LayoutValueKind	01	Bool	=
+LayoutValueKind		wire decode failed: unexpected end of input	!
+LayoutValueKind	01	Bool	=
+LayoutValueKind	0100	wire decode failed: bytes after the end	!
+LayoutValueKind	01	Bool	=
+LayoutValueKind		wire decode failed: unexpected end of input	!
+LayoutValueKind	05	RotationDegrees	=
+LayoutValueKind	05	RotationDegrees	=
+TileBuildEvalLayoutReq	10000002	{ layer_index: 16, layout_slot: 0, for_current_feature: false, kind: Color }	=
+TileBuildEvalLayoutReq	b5000002	wire decode failed: invalid bool	!
+TileBuildEvalLayoutReq	b849010002	{ layer_index: 9400, layout_slot: 1, for_current_feature: false, kind: Color }	=
+TileBuildEvalLayoutReq	b849010092	wire decode failed: unexpected end of input	!
+TileBuildEvalLayoutReq	02010001	{ layer_index: 2, layout_slot: 1, for_current_feature: false, kind: Bool }	=
+TileBuildEvalLayoutReq	02	wire decode failed: unexpected end of input	!
+TileBuildEvalLayoutReq	01010101	{ layer_index: 1, layout_slot: 1, for_current_feature: true, kind: Bool }	=
+TileBuildEvalLayoutReq	01019501	wire decode failed: invalid bool	!
+TileBuildResourceReq	000000	{ layer_index: 0, layout_slot: 0, for_current_feature: false }	=
+TileBuildResourceReq	fe0000	wire decode failed: unexpected end of input	!
+TileBuildResourceReq	012001	{ layer_index: 1, layout_slot: 32, for_current_feature: true }	=
+TileBuildResourceReq	01200100	wire decode failed: bytes after the end	!
+TileBuildResourceReq	010001	{ layer_index: 1, layout_slot: 0, for_current_feature: true }	=
+TileBuildResourceReq	01	wire decode failed: unexpected end of input	!
+TileBuildResourceReq	6a0000	{ layer_index: 106, layout_slot: 0, for_current_feature: false }	=
+TileBuildResourceReq	6a002d	wire decode failed: invalid bool	!
+AddVerticesReq	0501	{ vertex_count: 5, stride: 1 }	=
+AddVerticesReq	0540	{ vertex_count: 5, stride: 64 }	=
+AddVerticesReq	0100	{ vertex_count: 1, stride: 0 }	=
+AddVerticesReq	f700	wire decode failed: unexpected end of input	!
+AddVerticesReq	000b	{ vertex_count: 0, stride: 11 }	=
+AddVerticesReq		wire decode failed: unexpected end of input	!
+AddVerticesReq	0101	{ vertex_count: 1, stride: 1 }	=
+AddVerticesReq	01	wire decode failed: unexpected end of input	!
+CreateVerticesReq	017c00	{ vertex_count: 1, stride: 124, dynamic: false }	=
+CreateVerticesReq	01	wire decode failed: unexpected end of input	!
+CreateVerticesReq	330300	{ vertex_count: 51, stride: 3, dynamic: false }	=
+CreateVerticesReq	d70300	wire decode failed: unexpected end of input	!
+CreateVerticesReq	b9000d01	{ vertex_count: 57, stride: 13, dynamic: true }	390d01
+CreateVerticesReq	b9d60d01	wire decode failed: unexpected end of input	!
+CreateVerticesReq	000100	{ vertex_count: 0, stride: 1, dynamic: false }	=
+CreateVerticesReq	000136	wire decode failed: invalid bool	!
+CreateTextureReq	000000006e01	{ format: Rgba8Unorm, sampler: { filter: Nearest, wrap_u: Clamp, wrap_v: Clamp, max_anisotropy: 110, mipmapped: true } }	=
+CreateTextureReq	0000	wire decode failed: unexpected end of input	!
+CreateTextureReq	030100000401	{ format: R32Float, sampler: { filter: Linear, wrap_u: Clamp, wrap_v: Clamp, max_anisotropy: 4, mipmapped: true } }	=
+CreateTextureReq	03010000040100	wire decode failed: bytes after the end	!
+CreateTextureReq	000001010001	{ format: Rgba8Unorm, sampler: { filter: Nearest, wrap_u: Repeat, wrap_v: Repeat, max_anisotropy: 0, mipmapped: true } }	=
+CreateTextureReq	00e901010001	wire decode failed: unknown variant	!
+CreateTextureReq	010100017200	{ format: R8Unorm, sampler: { filter: Linear, wrap_u: Clamp, wrap_v: Repeat, max_anisotropy: 114, mipmapped: false } }	=
+CreateTextureReq	01010001720000	wire decode failed: bytes after the end	!
+WriteTextureReq	01860201010100	{ texture_handle: 1, x: 262, y: 1, width: 1, height: 1, is_region: false }	=
+WriteTextureReq	018602	wire decode failed: unexpected end of input	!
+WriteTextureReq	74000104980100	{ texture_handle: 116, x: 0, y: 1, width: 4, height: 152, is_region: false }	=
+WriteTextureReq	7400a904980100	wire decode failed: unexpected end of input	!
+WriteTextureReq	420002000100	{ texture_handle: 66, x: 0, y: 2, width: 0, height: 1, is_region: false }	=
+WriteTextureReq	420040000100	{ texture_handle: 66, x: 0, y: 64, width: 0, height: 1, is_region: false }	=
+WriteTextureReq	010100010000	{ texture_handle: 1, x: 1, y: 0, width: 1, height: 0, is_region: false }	=
+WriteTextureReq	0101e0010000	wire decode failed: unexpected end of input	!
+CreateTargetReq	010101005900002d420101000100016a000029	{ width: 1, height: 1, channel_type: HalfFloat, clear_color: { r: 3.1927e-41, g: 2.3741037e-38, b: 2.3510604e-38, a: 2.842207e-14 } }	=
+CreateTargetReq	010101005900002d420101000100016a00002900	wire decode failed: bytes after the end	!
+CreateTargetReq	0100010002012c00010002e477000003500100	{ width: 1, height: 0, channel_type: HalfFloat, clear_color: { r: 1.8333113e-12, g: 9.404242e-38, b: 4.3009e-41, a: 1.20538e-40 } }	=
+CreateTargetReq	0100010002011000010002e477000003500100	{ width: 1, height: 0, channel_type: HalfFloat, clear_color: { r: 2.5442305e-29, g: 9.404242e-38, b: 4.3009e-41, a: 1.20538e-40 } }	=
+CreateTargetReq	010100030100009d0100010100000201000001	{ width: 1, height: 1, channel_type: UnsignedByte, clear_color: { r: 3.63e-43, g: 2.3511044e-38, b: 9.403956e-38, a: 2.350989e-38 } }	=
+CreateTargetReq	010100030100009d010001010000020100000100	wire decode failed: bytes after the end	!
+CreateTargetReq	00010101010004010100d1000201010101019b	{ width: 0, height: 1, channel_type: HalfFloat, clear_color: { r: 1.5046789e-36, g: -34360790000.0, b: 2.3694993e-38, a: -1.0670954e-22 } }	=
+CreateTargetReq	00010101010004010100d10002013d0101019b	{ width: 0, height: 1, channel_type: HalfFloat, clear_color: { r: 1.5046789e-36, g: -34360790000.0, b: 0.031496048, a: -1.0670954e-22 } }	=
+TargetSetSizeReq	00f50001	{ target_handle: 0, width: 117, height: 1 }	007501
+TargetSetSizeReq	00f5000100	wire decode failed: bytes after the end	!
+TargetSetSizeReq	006c01	{ target_handle: 0, width: 108, height: 1 }	=
+TargetSetSizeReq	636c01	{ target_handle: 99, width: 108, height: 1 }	=
+TargetSetSizeReq	010068	{ target_handle: 1, width: 0, height: 104 }	=
+TargetSetSizeReq	0100d1	wire decode failed: unexpected end of input	!
+TargetSetSizeReq	000101	{ target_handle: 0, width: 1, height: 1 }	=
+TargetSetSizeReq	00	wire decode failed: unexpected end of input	!
+MeshSetTextureReq	000000	{ mesh_handle: 0, slot: 0, texture_handle: None }	=
+MeshSetTextureReq	00000000	wire decode failed: bytes after the end	!
+MeshSetTextureReq	00030104	{ mesh_handle: 0, slot: 3, texture_handle: 4 }	=
+MeshSetTextureReq	0003	wire decode failed: unexpected end of input	!
+MeshSetTextureReq	002701cc01	{ mesh_handle: 0, slot: 39, texture_handle: 204 }	=
+MeshSetTextureReq	002701ccc2	wire decode failed: unexpected end of input	!
+MeshSetTextureReq	2a0000	{ mesh_handle: 42, slot: 0, texture_handle: None }	=
+MeshSetTextureReq	480000	{ mesh_handle: 72, slot: 0, texture_handle: None }	=
+MeshSetSamplerReq	00010101000101	{ mesh_handle: 0, slot: 1, sampler: { filter: Linear, wrap_u: Repeat, wrap_v: Clamp, max_anisotropy: 1, mipmapped: true } }	=
+MeshSetSamplerReq	00014c01000101	wire decode failed: unknown variant	!
+MeshSetSamplerReq	01030000000000	{ mesh_handle: 1, slot: 3, sampler: { filter: Nearest, wrap_u: Clamp, wrap_v: Clamp, max_anisotropy: 0, mipmapped: false } }	=
+MeshSetSamplerReq	010300	wire decode failed: unexpected end of input	!
+MeshSetSamplerReq	2c000101010101	{ mesh_handle: 44, slot: 0, sampler: { filter: Linear, wrap_u: Repeat, wrap_v: Repeat, max_anisotropy: 1, mipmapped: true } }	=
+MeshSetSamplerReq	2c00010101010100	wire decode failed: bytes after the end	!
+MeshSetSamplerReq	18010101010000	{ mesh_handle: 24, slot: 1, sampler: { filter: Linear, wrap_u: Repeat, wrap_v: Repeat, max_anisotropy: 0, mipmapped: false } }	=
+MeshSetSamplerReq	18010101e60000	wire decode failed: unknown variant	!
+MeshSetPaintReq	0300	{ mesh_handle: 3, paint_handle: 0 }	=
+MeshSetPaintReq	03	wire decode failed: unexpected end of input	!
+MeshSetPaintReq	0101	{ mesh_handle: 1, paint_handle: 1 }	=
+MeshSetPaintReq	6c01	{ mesh_handle: 108, paint_handle: 1 }	=
+MeshSetPaintReq	bd0200	{ mesh_handle: 317, paint_handle: 0 }	=
+MeshSetPaintReq		wire decode failed: unexpected end of input	!
+MeshSetPaintReq	2901	{ mesh_handle: 41, paint_handle: 1 }	=
+MeshSetPaintReq	290100	wire decode failed: bytes after the end	!
+MeshBindVerticesReq	ca0001000001000101	{ mesh_handle: 74, binding: { buffer_handle: 1, stride: 0, first_vertex: 0, attributes: [{ name: "", format: Byte2, offset: 1 }] } }	4a01000001000101
+MeshBindVerticesReq	ca004f000001000101	{ mesh_handle: 74, binding: { buffer_handle: 79, stride: 0, first_vertex: 0, attributes: [{ name: "", format: Byte2, offset: 1 }] } }	4a4f000001000101
+MeshBindVerticesReq	0001010000	{ mesh_handle: 0, binding: { buffer_handle: 1, stride: 1, first_vertex: 0, attributes: [] } }	=
+MeshBindVerticesReq	00	wire decode failed: unexpected end of input	!
+MeshBindVerticesReq	000001010104000103010001	{ mesh_handle: 0, binding: { buffer_handle: 0, stride: 1, first_vertex: 1, attributes: [{ name: "\0\u{1}\u{3}\u{1}", format: Byte, offset: 1 }] } }	=
+MeshBindVerticesReq	000001b40104000103010001	wire decode failed: unexpected end of input	!
+MeshBindVerticesReq	0204010300	{ mesh_handle: 2, binding: { buffer_handle: 4, stride: 1, first_vertex: 3, attributes: [] } }	=
+MeshBindVerticesReq	02040103	wire decode failed: unexpected end of input	!
+TileDrawAt	01000001000100006846ad01b2da00010001010002aa00010201010100dc012600000c430001030100010046006e011101b400020000000000010000010077010100010300f50f03010001000000000101010325010400005401500bbd0000010136bc4c0000808d0100040301280000000200010479cc510004000243010127000069010000015e000001020101000401003537010100b10406020300011e0352340400010000a6012800010301f20474010c0014001b01000101000000000301000000053108020203010200be01000101030301	{ tile_id: { overscaled_z: 1, wrap: 0, canonical_z: 0, canonical_x: 1, canonical_y: 0 }, projection: { matrix: [2.417852e24, -7.548186e-9, 9.2141e-41, 9.404243e-38, 9.477614e-38, 9.2196e-41, 3.490416e-39, 6.157283e-39, 9.2913e-41, 6.428486e-39, 2.663332e-38, 1.83923e-40, 0.0, 2.350989e-38, 2.3778936e-38, 2.75865e-40], fallback_matrix: [2.407235e-38, 3.59e-43, 2.3693558e-38, 3.030787e-38, 2199024300000.0, -0.034011845, 2.3693558e-38, 7.047015e-39, 5.197889e-38, 2.406377e-38, 5.6e-44, 1.516388e-36, 7.512026e-39, 130.00006, 3.581944e-39, 1.29502e-40], tile_mercator_coords: [8.632895e-39, 2.3877946e-38, 2.4244574e-38, 3.3649817e-38], clipping_plane: [4.1612504e-36, 2.76232e-40, 140786020000.0, 2.3512903e-38], projection_transition: 6.097877e-38, depth_offset: 3.790987e-37, translate: [4.2132056e31, 6.464716e-27], anchor: [1.01521e-40, 3.6e-43, 2.40609e-38, 6.018531e-36], anchor_angles: [9.553242e-38, 1.84034e-40, 2.3511137e-38, 2.4063055e-38] } }	=
+TileDrawAt	01000001000100006846ad01b2da00010001010002aa00010201010100dc012600000c430001030100010046006e011101b400020000000000010000010077010100010300f50f03010001000000000101010325010400005401500bbd0000010136bc4c0000808d0100040301280000000200010479cc510004000243010127000069010000015e000001020101000401003537010100b10406020300011e0352340400010000a6012800010301f20474010c0014001b01000101000000000301000000053108020203010200be0100010103030100	wire decode failed: bytes after the end	!
+TileDrawAt	00010045010001044701000401010001028dbd000100a9f501180000000103007b0100000100f50001002f0000000011000001010000030100019801010000011a010101050301017d010001000100000701013d00010100010002925501009b040101d502000101640301000101000301010100ea820000000100005e000002044001e400030001020002000102cf00000100b100010001000101310000030bb60001420000014201003703595e002c3600580301000000040108000001570001100000030101010067013504010000000300566f	{ tile_id: { overscaled_z: 0, wrap: -1, canonical_z: 0, canonical_x: 69, canonical_y: 1 }, projection: { matrix: [33793.0, 2.4244574e-38, 9.477424e-38, 2.3645883e-38, 9.024129e-38, 3.4e-44, 6.646749e35, 2.350989e-38, 2.3685666e-38, 1.686e-41, 1.561203e-39, 9.2194e-41, 9.2912e-41, 2.3802615e-38, 2.6676575e-23, 6.065735e-36], fallback_matrix: [1.0717229e37, 9.1837e-41, 9.629651e-35, 5.602325e-39, 2.3510607e-38, 20067160000000.0, 3.644033e-36, 3.1298113e-37, 9.518808e21, 2.3510613e-38, 2.4060903e-38, -3.868681e25, 1.82e-43, 2.3058433e18, 1.5281427e-36, 2.0938942e-38], tile_mercator_coords: [9.477427e-38, 2.3511322e-38, 7.426e-41, 1.6254884e-38], clipping_plane: [9.1837e-41, 4.5003e-39, -2.071436e-6, 6.061501e-39], projection_transition: 3.563289e-38, depth_offset: 2308356000000000.0, translate: [2.563021e-6, 2.4124037e-38], anchor: [1.5046328e-36, 2.871e-42, 2.357231e-38, 3.761589e-37], anchor_angles: [9.2196e-41, 2.1277092e-36, 1e-45, 6.6229806e28] } }	=
+TileDrawAt	00010045010001044701000401010001028dbd000100a9f501180000000103f17b0100000100f50001002f0000000011000001010000030100019801010000011a010101050301017d010001000100000701013d00010100010002925501009b040101d502000101640301000101000301010100ea820000000100005e000002044001e400030001020002000102cf00000100b100010001000101310000030bb60001420000014201003703595e002c3600580301000000040108000001570001100000030101010067013504010000000300566f	{ tile_id: { overscaled_z: 0, wrap: -1, canonical_z: 0, canonical_x: 69, canonical_y: 1 }, projection: { matrix: [33793.0, 2.4244574e-38, 9.477424e-38, 2.3645883e-38, 9.024129e-38, 3.4e-44, 2.502809e36, 2.350989e-38, 2.3685666e-38, 1.686e-41, 1.561203e-39, 9.2194e-41, 9.2912e-41, 2.3802615e-38, 2.6676575e-23, 6.065735e-36], fallback_matrix: [1.0717229e37, 9.1837e-41, 9.629651e-35, 5.602325e-39, 2.3510607e-38, 20067160000000.0, 3.644033e-36, 3.1298113e-37, 9.518808e21, 2.3510613e-38, 2.4060903e-38, -3.868681e25, 1.82e-43, 2.3058433e18, 1.5281427e-36, 2.0938942e-38], tile_mercator_coords: [9.477427e-38, 2.3511322e-38, 7.426e-41, 1.6254884e-38], clipping_plane: [9.1837e-41, 4.5003e-39, -2.071436e-6, 6.061501e-39], projection_transition: 3.563289e-38, depth_offset: 2308356000000000.0, translate: [2.563021e-6, 2.4124037e-38], anchor: [1.5046328e-36, 2.871e-42, 2.357231e-38, 3.761589e-37], anchor_angles: [9.2196e-41, 2.1277092e-36, 1e-45, 6.6229806e28] } }	=
+TileDrawAt	020279aa01010101007013010000010101000801860101560102030304000001760403000000b012004802007e010300af0100c3e01d01440001000101f95b000078010053000001010100000001010101430101000100010100000000bf00006604000100010002000135010100010001010100004d00010103009a0123010001f40100520101000101000001020000bc0100042b00000000bf0004010101000000010f0104016e01100203020001019e2e002f0100040001d7020400014904013b03932801010300000100043f013f01010100016d	{ tile_id: { overscaled_z: 2, wrap: 1, canonical_z: 121, canonical_x: 170, canonical_y: 1 }, projection: { matrix: [1.5846118e29, 3.85e-43, 9.2196e-41, 4.9225306e-38, 9.502105e-38, 3.68422e-40, 2.891762e-36, 4e-45, 131146.75, 4.6652438e-38, 6.4284864e-38, 5.949393e-21, 2.3558677e-38, -4.186416e34, 1.0384706e34, 7.622348e-39], fallback_matrix: [2.3694275e-38, 2.3509887e-38, 129.00392, 2.3510607e-38, 9.2194e-41, -0.5, 2.703637e-36, 2.3510604e-38, 2.3511322e-38, 9.2268e-41, 2.369356e-38, 134217740.0, 3.791084e-37, 7.025715e-18, -4.0881737e31, 3.857091e-38], tile_mercator_coords: [2.369356e-38, 9.477423e-38, 6.9060293e-38, 3.950361e-39], clipping_plane: [-0.5, 2.3696428e-38, 1e-45, 1.5170767e-36], projection_transition: 2.5525508e-29, depth_offset: 1.8475e-40, translate: [7.1851865e-11, 1.08696e-40], anchor: [-141837070000000.0, 2.3512762e-38, 0.0019686392, 3.0962202e-38], anchor_angles: [1.078e-42, 0.51562506, 2.373876e-38, 2.4952232e27] } }	=
+TileDrawAt	020279aa01010101007013010000010101000801860101560102030304000001760403000000b012004802007e010300af0100c3e01d01440001000101f95b000078010053000001010100000001010101430101000100010100000000bf00006604000100010002000135010100010001010100004d00010103009a0123010001f40100520101000101000001020000bc0100042b00000000bf0004010101000000010f0104016e01100203020001019e2e002f0100040001d7020400014904013b03932801010300000100043f013f01010100016d00	wire decode failed: bytes after the end	!
+TileDrawAt	0103d0010100010001000104710400010001010101010101010c011cd61f01790000000000010200000103fd010000009a00020166b03f01a200f80002010100010400000401020001010400fc00010003000100010001003df0090100030000028003003b01000000003e0001016001b2000101020300010101030101012d007801030100003e01440101030104040101470000c201010101010037010203010000000000000301fe000103010100ae0100000001030002010100010002009501000001010001000030005901002300010001fd0100	{ tile_id: { overscaled_z: 1, wrap: -2, canonical_z: 208, canonical_x: 1, canonical_y: 0 }, projection: { matrix: [9.1837e-41, 2.8331252e-36, 2.3510604e-38, 2.3694278e-38, 9.938101e-32, 9.0678854e-20, 4.3408e-41, 2.3509887e-38, 2.3509893e-38, 1.82599e-40, 1.4142666e-38, -8.3674945e-10, 1.4877797e-38, 2.3877924e-38, 1.5163879e-36, 2.424457e-38], fallback_matrix: [2.3693564e-38, 2.314255e-38, 2.75508e-40, 9.1837e-41, -2.3397069e29, 3.7617008e-37, -1.83671e-40, 3.4346484e-38, 0.0, 2.3693732e-38, 1.6347212e-38, 3.820472e-37, 2.3694275e-38, 2.3694284e-38, 4.5550532e-38, 3.63e-43], tile_mercator_coords: [3.6000406e-38, 1.5165256e-36, 33025.016, 7.1264345e-38], clipping_plane: [2.3694278e-38, 9.493207e-38, 3.63e-43, 0.0], projection_transition: 2.3326579e-38, depth_offset: 2.3695713e-38, translate: [1.54255e-40, 3.7909693e-37], anchor: [2.3694993e-38, 9.404242e-38, 1.45287e-40, 9.2194e-41], anchor_angles: [4.6566134e-10, 1.23763e-40, 9.1885e-41, 1.82596e-40] } }	=
+TileDrawAt	0103d0010100010001000104710400ad0001010101010101010c011cd61f01790000000000010200000103fd010000009a00020166b03f01a200f80002010100010400000401020001010400fc00010003000100010001003df0090100030000028003003b01000000003e0001016001b2000101020300010101030101012d007801030100003e01440101030104040101470000c201010101010037010203010000000000000301fe000103010100ae0100000001030002010100010002009501000001010001000030005901002300010001fd0100	{ tile_id: { overscaled_z: 1, wrap: -2, canonical_z: 208, canonical_x: 1, canonical_y: 0 }, projection: { matrix: [9.1837e-41, 2.8331252e-36, 2.3634008e-38, 2.3694278e-38, 9.938101e-32, 9.0678854e-20, 4.3408e-41, 2.3509887e-38, 2.3509893e-38, 1.82599e-40, 1.4142666e-38, -8.3674945e-10, 1.4877797e-38, 2.3877924e-38, 1.5163879e-36, 2.424457e-38], fallback_matrix: [2.3693564e-38, 2.314255e-38, 2.75508e-40, 9.1837e-41, -2.3397069e29, 3.7617008e-37, -1.83671e-40, 3.4346484e-38, 0.0, 2.3693732e-38, 1.6347212e-38, 3.820472e-37, 2.3694275e-38, 2.3694284e-38, 4.5550532e-38, 3.63e-43], tile_mercator_coords: [3.6000406e-38, 1.5165256e-36, 33025.016, 7.1264345e-38], clipping_plane: [2.3694278e-38, 9.493207e-38, 3.63e-43, 0.0], projection_transition: 2.3326579e-38, depth_offset: 2.3695713e-38, translate: [1.54255e-40, 3.7909693e-37], anchor: [2.3694993e-38, 9.404242e-38, 1.45287e-40, 9.2194e-41], anchor_angles: [4.6566134e-10, 1.23763e-40, 9.1885e-41, 1.82596e-40] } }	=
+DrawsPushReq	0004010dd252001c0101010000000101012e9200010101b9003100010000013401000101010001010201346800000102e00400410100636c0101045402020301010001000000000100010101050101010100580095030000f001010001000100000184011fad010001000001010301010000000101040004010038003508040000016a000178010001000000010001012d01010101010001010101010000010001030001037a000101000101010100000000004200012900ca073100b700010102010101000102000001000074000300000300400000010000010101000100	{ target_handle: None, mesh_handle: 4, tile: { tile_id: { overscaled_z: 13, wrap: 5289, canonical_z: 0, canonical_x: 28, canonical_y: 1 }, projection: { matrix: [3.6e-43, 2.3694275e-38, 2.3614766e-38, 1.6989927e-38, 9.1904e-41, 3.3061496e-38, 2.3694275e-38, 9.47771e-38, 9.569547e-39, -3.7471075e19, 3.5448513e-38, 4.3417383e-38, 1.5576449e-37, 2.3695716e-38, 3.59e-43, 9.1835e-41], fallback_matrix: [6.065735e-36, 2.3694278e-38, -2.5918814e-26, -1.5845638e29, 2.3510607e-38, 3.59e-43, 2.7426004e-20, 2.351109e-38, 2.3693558e-38, 9.2198e-41, 2.3693558e-38, 2.4244582e-38, 4.7765207e-7, 1.446e-42, 2.358594e-38, 2.351094e-38], tile_mercator_coords: [2.3509887e-38, 7.333023e-12, 2.3694278e-38, 2.369356e-38], clipping_plane: [9.2196e-41, 2.3510604e-38, 3.7909706e-37, 2.36939e-38], projection_transition: 2.3694275e-38, depth_offset: 1e-45, translate: [6.061143e-39, -2099776.3], anchor: [-7.64081e-6, 9.47771e-38, 9.2196e-41, 7.19e-43], anchor_angles: [4.0564824e31, 1.076e-42, 5.877476e-39, 3.59e-43] } }, options: { order: -1, opaque: true, depth: Off, clip: false }, block_lengths: [0] }	=
+DrawsPushReq	0004010dd252001c0101010000000101012e9200010101b9003100010000013401000101010001010201346800000102e00400410100636c0101045402020301010001000000000100010101050101010100580095030000f001010001000100000184011fad010001000001010301010000000101040004010038003508040000016a000178010001000000010001012d01010101010001010101010000010001030001037a000101000101010100000000004200012900ca073100b70001010201	wire decode failed: unexpected end of input	!
+DrawsPushReq	0001000100000000010101	{ target_handle: None, mesh_handle: 1, tile: None, options: { order: -1, opaque: false, depth: { sub_layer: 0, write: false }, clip: true }, block_lengths: [1] }	=
+DrawsPushReq	000100010000000001010100	wire decode failed: bytes after the end	!
+DrawsPushReq	0100000002010101037e0101	{ target_handle: 0, mesh_handle: 0, tile: None, options: { order: 1, opaque: true, depth: Off, clip: true }, block_lengths: [126, 1, 1] }	=
+DrawsPushReq	0100000002010101037e01e1	wire decode failed: unexpected end of input	!
+DrawsPushReq	0000006f01010000	{ target_handle: None, mesh_handle: 0, tile: None, options: { order: -56, opaque: true, depth: Off, clip: false }, block_lengths: [] }	=
+DrawsPushReq	0000006f0101000000	wire decode failed: bytes after the end	!
+DrawsSetBlockReq	005e0101	{ target_handle: None, program_handle: 94, buffer_name: "\u{1}" }	=
+DrawsSetBlockReq	005e4101	wire decode failed: length too large	!
+DrawsSetBlockReq	00020166	{ target_handle: None, program_handle: 2, buffer_name: "f" }	=
+DrawsSetBlockReq	0002016600	wire decode failed: bytes after the end	!
+DrawsSetBlockReq	0000020400	{ target_handle: None, program_handle: 0, buffer_name: "\u{4}\0" }	=
+DrawsSetBlockReq	000002fd00	wire decode failed: invalid UTF-8	!
+DrawsSetBlockReq	00020101	{ target_handle: None, program_handle: 2, buffer_name: "\u{1}" }	=
+DrawsSetBlockReq	0002010100	wire decode failed: bytes after the end	!
+DrawsSetCompositeReq	0000	{ target_handle: None, composite: None }	=
+DrawsSetCompositeReq		wire decode failed: unexpected end of input	!
+DrawsSetCompositeReq	010100	{ target_handle: 1, composite: None }	=
+DrawsSetCompositeReq		wire decode failed: unexpected end of input	!
+DrawsSetCompositeReq	010200	{ target_handle: 2, composite: None }	=
+DrawsSetCompositeReq	011100	{ target_handle: 17, composite: None }	=
+DrawsSetCompositeReq	0001f1d300600000	{ target_handle: None, composite: { opacity: 3.7132113e19, blend: Normal, frame_depth: false } }	=
+DrawsSetCompositeReq	0001f1d30060000000	wire decode failed: bytes after the end	!
+HitCxInfoReply	610101000000049b010200007201010100040002000102010100a4010101000101020001013a0055000401020100000000010002010101010100ce01010001006e3102000301010001002730000001036c0104036500000000009f0000000100010100010315d6b2000401007a01000100010001000103040133045103010001000000000012ee2401010000850000002b020272107d000084010004000100010200651d010071006d5400010300040141010101000002010003000000017d0100010000015b1e904b0101019f010101025201116e02040000000101010d220101390100010104008c01000000020000030202030100010047010101010201020100790101d918020104ee0000c700	{ evaluated_handle: 97, view_handle: 1, tile_id: { overscaled_z: 1, wrap: 0, canonical_z: 0, canonical_x: 0, canonical_y: 4 }, pixels_to_tile_units: 1.84247e-40, has_ground: false, query_geometry: [{ x: -1, y: -1 }, { x: -1, y: 0 }, { x: 2, y: 0 }, { x: 1, y: 0 }, { x: -1, y: 1 }, { x: -1, y: -1 }, { x: 0, y: 82 }, { x: -1, y: -1 }, { x: 0, y: -1 }, { x: -1, y: 1 }, { x: 0, y: -1 }, { x: -1, y: 29 }, { x: 0, y: -43 }, { x: 0, y: 2 }, { x: -1, y: 1 }, { x: -1, y: 0 }, { x: 0, y: 0 }, { x: 0, y: -1 }, { x: 0, y: 1 }, { x: -1, y: -1 }, { x: -1, y: -1 }, { x: -1, y: 0 }, { x: 103, y: -1 }, { x: 0, y: -1 }, { x: 0, y: 55 }, { x: -25, y: 1 }, { x: 0, y: -2 }, { x: -1, y: -1 }, { x: 0, y: -1 }, { x: 0, y: -20 }, { x: 24, y: 0 }, { x: 0, y: -1 }, { x: -2, y: 54 }, { x: -1, y: 2 }, { x: -2, y: -51 }, { x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: -16 }, { x: 0, y: 0 }, { x: -1, y: 0 }, { x: -1, y: -1 }, { x: 0, y: -1 }, { x: -2, y: -11 }, { x: 3243, y: 2 }, { x: -1, y: 0 }, { x: 61, y: -1 }, { x: 0, y: -1 }, { x: 0, y: -1 }, { x: 0, y: -1 }, { x: 0, y: -1 }, { x: -2, y: 2 }, { x: -1, y: -26 }, { x: 2, y: -41 }, { x: -2, y: -1 }, { x: 0, y: -1 }, { x: 0, y: 0 }, { x: 0, y: 0 }, { x: 0, y: 9 }, { x: 2359, y: -1 }, { x: -1, y: 0 }, { x: 0, y: -3 }, { x: 0, y: 0 }, { x: -22, y: 1 }, { x: 1, y: 57 }, { x: 8, y: -63 }, { x: 0, y: 0 }, { x: 66, y: 0 }, { x: 2, y: 0 }, { x: -1, y: 0 }, { x: -1, y: 1 }, { x: 0, y: -51 }, { x: -15, y: -1 }, { x: 0, y: -57 }, { x: 0, y: -55 }, { x: 42, y: 0 }, { x: -1, y: -2 }, { x: 0, y: 2 }, { x: -1, y: -33 }, { x: -1, y: -1 }, { x: -1, y: 0 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: -2, y: 0 }, { x: 0, y: 0 }, { x: -1, y: -63 }, { x: -1, y: 0 }, { x: -1, y: 0 }, { x: 0, y: -1 }, { x: -46, y: 15 }, { x: 4808, y: -1 }, { x: -1, y: -1 }, { x: -80, y: -1 }, { x: -1, y: 1 }, { x: 41, y: -1 }, { x: -9, y: 55 }, { x: 1, y: 2 }, { x: 0, y: 0 }, { x: 0, y: -1 }, { x: -1, y: -1 }, { x: -7, y: 17 }, { x: -1, y: -1 }, { x: -29, y: -1 }, { x: 0, y: -1 }, { x: -1, y: 2 }, { x: 0, y: 70 }, { x: 0, y: 0 }, { x: 0, y: 1 }, { x: 0, y: 0 }, { x: -2, y: 1 }, { x: 1, y: -2 }, { x: -1, y: 0 }, { x: -1, y: 0 }, { x: -36, y: -1 }, { x: -1, y: -1 }], screen_geometry: [{ x: 7.962204322656333e-304, y: 1.29297455892043e-309 }], feature_ring_count: 71 }	610101000000049b010200007201010100040002000102010100a4010101000101020001013a0055000401020100000000010002010101010100ce01010001006e3102000301010001002730000001036c0104036500000000001f00000100010100010315d6320401007a01000100010001000103040133045103010001000000000012ee24010100000500002b020272107d000084010004000100010200651d010071006d5400010300040141010101000002010003000000017d0100010000015b1e904b0101019f010101025201116e02040000000101010d220101390100010104008c01000000020000030202030100010047010101010201020100790101d918020104ee000047
+HitCxInfoReply	610101000000049b010200	wire decode failed: unexpected end of input	!
+HitCxInfoReply	04a10000f40000040101d403040101310101000401330400010156d400040001030000	{ evaluated_handle: 4, view_handle: 33, tile_id: { overscaled_z: 0, wrap: 58, canonical_z: 0, canonical_x: 4, canonical_y: 1 }, pixels_to_tile_units: 1.5496323e-36, has_ground: true, query_geometry: [{ x: -25, y: -1 }], screen_geometry: [{ x: 7.746846344548514e-304, y: 4.17744612575628e-309 }], feature_ring_count: 0 }	0421007400040101d403040101310101000401330400010156d400040001030000
+HitCxInfoReply	04a10000f40000040101d403040101310101000401330400010156d400040028030000	{ evaluated_handle: 4, view_handle: 33, tile_id: { overscaled_z: 0, wrap: 58, canonical_z: 0, canonical_x: 4, canonical_y: 1 }, pixels_to_tile_units: 1.5496323e-36, has_ground: true, query_geometry: [{ x: -25, y: -1 }], screen_geometry: [{ x: 7.746846344548514e-304, y: 4.389306185526253e-309 }], feature_ring_count: 0 }	0421007400040101d403040101310101000401330400010156d400040028030000
+HitCxInfoReply	0001735400000103000100000016000103a900010000a900430001440001100000e5010000df01c003000101010401011b0100046e2700000000000104000100000100000700b8290001010402209f692f020001030101b6000101010001000001000000000201010201006f0000012c01576c0001010e010001f301010100010001290402030000003700000100010101000074020001fd01010104005100000000011f0102010100000132000201050103017c0103010402007f12740000010400000130040101010100673001000201f0000202010101000001013f01000100020401010000011a01010e0c7c75005f0042000001010300fe010000710001010000000002000000000100010200002400000001000001001000750001000101261e0473000101765f00020000000000000101000400040000010700320100010111010100646401013b000103019d007c000101000000150100000101010101010400000101006201000100db00	{ evaluated_handle: 0, view_handle: 1, tile_id: { overscaled_z: 115, wrap: 42, canonical_z: 0, canonical_x: 0, canonical_y: 1 }, pixels_to_tile_units: 9.184e-41, has_ground: false, query_geometry: [], screen_geometry: [{ x: 5.446318685347e-312, y: 7.412172997923957e-304 }, { x: -4.091745652682921e149, y: 2.181038175087421e-289 }, { x: 9.299061355945747e-119, y: 5.568116955492875e-309 }, { x: 9.73469821385947e-309, y: 1.679584799820143e-154 }, { x: 8.659987516663585e-304, y: 7.292909059235989e-304 }, { x: 4.778309726806014e-299, y: 6.02986407500004e-310 }, { x: 7.747570471384769e-304, y: 7.750286897488765e-304 }, { x: 3.526132769406105e-294, y: 1.390675720542333e-309 }, { x: 3.41149019354411e-309, y: 1.5191936638925273e82 }, { x: 5.113122606825773e-299, y: 4.836643259844467e-299 }, { x: 3.422037315387023e-294, y: 1.7864895828924716e-306 }, { x: 1.6422155542870118e-288, y: 5.979574506212362e-303 }, { x: 8.206078909052557e-304, y: 1.130266874026684e-302 }, { x: 1.396188516405697e-309, y: 3.417523606509479e289 }, { x: 7.291580951119384e-304, y: 2.034920380074654e236 }, { x: 4.778309726806286e-299, y: 5.076958641608773e-299 }, { x: 1.39067117322347e-309, y: 7.499389367297824e-304 }, { x: 1.6924877475566303e-306, y: 1.087253125209e-311 }, { x: 2.0527713999348544e-289, y: 7.431097326836167e-68 }, { x: 1.39646429329059e-309, y: 3.3274088408215545e-294 }, { x: 1.396113749407564e-309, y: 7.746817175168314e-304 }, { x: 7.291149860247691e-304, y: -2.218677303772741e130 }], feature_ring_count: 0 }	=
+HitCxInfoReply	0001735400000103000100000016000103a9000100	wire decode failed: length too large	!
+HitCxInfoReply	0101010100000101010000010101711c03010001010200ec004800000000007100310000000101250101010e2a0102003fa100028b0001eb9c01000002595c000100eae16d000101000100010000000101000001010144020000dc040001012d0101000001000f00010002010003013e00000101010001010100010173000051017a0103010104577500010000010000b00404040001000101000002fb010200010101040400013c00000101010001000000013df1010301218c4101002700012d00000101000001000401000159000101000001022235010400030000010e01010101010004011300000101e7017701040000000201310001010300020100f700000103000100030101010001010102010101000000010001017900000000cf0003b501000000030101190000014c0101000001000201620137010100000201010000000001fb811d00030400011a47014c0100000101015aed36009700010100de6c1f014f000101000187015703017500e004010147010001000100001a01000100000400020104010e0101000001000100010115eb4b0000010104140064000201008a0101000001310117010170000000000301012b01045346d00001e90000790103320001010001000000035100	{ evaluated_handle: 1, view_handle: 1, tile_id: { overscaled_z: 1, wrap: -1, canonical_z: 0, canonical_x: 0, canonical_y: 1 }, pixels_to_tile_units: 3.6e-43, has_ground: true, query_geometry: [{ x: -1, y: -57 }], screen_geometry: [{ x: -1.684066996266847e212, y: 2.0349165139487136e236 }, { x: 1.916463657537777e-130, y: 2.787667031382587e-309 }, { x: -2.729292833051432e207, y: 6.307569677569185e-307 }, { x: 7.747581197736957e-304, y: 7.291122046718358e-304 }, { x: 9.558493300312934e-298, y: 6.521388006116132e-92 }, { x: 2.086008864346419e-308, y: 4.951061800259139e-10 }, { x: 7.746824126402126e-304, y: 1.517876528855626e82 }, { x: 1.5033619810117136e111, y: 5.43230954924e-312 }, { x: 7.29290218771573e-304, y: 2.79210100757512e-309 }, { x: 1.1519689603406217e-19, y: 1.39069246473916e-309 }, { x: 8.66166487302013e-304, y: 7.360544358057931e-304 }, { x: 7.291129000073824e-304, y: 7.449554231745676e-304 }, { x: 7.704106874793865e-303, y: 1.3672633846073357e-303 }, { x: 3.85621324735872e-217, y: 1.341999899476273e-301 }, { x: 9.45875379831189e-308, y: -1.612623647941973e265 }, { x: 3.132277627113253e-294, y: 5.078125221201708e-299 }, { x: 1.39067116189206e-309, y: -3.5336941357790344e72 }, { x: 3.131513082428431e-294, y: 2.041798975354146e-302 }, { x: 1.224266920630566e164, y: 8.20251229929139e-304 }, { x: -4.0322821216954706e-299, y: 3.375500049326913e34 }, { x: 7.748597205003078e-304, y: 7.747867108333415e-304 }, { x: 7.431754494328576e-304, y: 8.81308315904596e-304 }, { x: 1.677244007674826e-302, y: 2.3696146617882213e-303 }, { x: 8.202540085424593e-304, y: 7.29112900155957e-304 }, { x: 5.3123987972591485e57, y: 4.970780277292606e173 }, { x: 1.399031825309725e-309, y: 3.299927132840125e231 }, { x: 1.5183830287583113e-101, y: -6.355025102938059e197 }, { x: 7.38014587396373e-304, y: 1.802280710583065e82 }], feature_ring_count: 0 }	=
+HitCxInfoReply	0101010100000101013a00010101711c03010001010200ec004800000000007100310000000101250101010e2a0102003fa100028b0001eb9c01000002595c000100eae16d000101000100010000000101000001010144020000dc040001012d0101000001000f00010002010003013e00000101010001010100010173000051017a0103010104577500010000010000b00404040001000101000002fb010200010101040400013c00000101010001000000013df1010301218c4101002700012d00000101000001000401000159000101000001022235010400030000010e01010101010004011300000101e7017701040000000201310001010300020100f700000103000100030101010001010102010101000000010001017900000000cf0003b501000000030101190000014c0101000001000201620137010100000201010000000001fb811d00030400011a47014c0100000101015aed36009700010100de6c1f014f000101000187015703017500e004010147010001000100001a01000100000400020104010e0101000001000100010115eb4b0000010104140064000201008a0101000001310117010170000000000301012b01045346d00001e90000790103320001010001000000035100	{ evaluated_handle: 1, view_handle: 1, tile_id: { overscaled_z: 1, wrap: -1, canonical_z: 0, canonical_x: 0, canonical_y: 1 }, pixels_to_tile_units: 5.326819e-39, has_ground: true, query_geometry: [{ x: -1, y: -57 }], screen_geometry: [{ x: -1.684066996266847e212, y: 2.0349165139487136e236 }, { x: 1.916463657537777e-130, y: 2.787667031382587e-309 }, { x: -2.729292833051432e207, y: 6.307569677569185e-307 }, { x: 7.747581197736957e-304, y: 7.291122046718358e-304 }, { x: 9.558493300312934e-298, y: 6.521388006116132e-92 }, { x: 2.086008864346419e-308, y: 4.951061800259139e-10 }, { x: 7.746824126402126e-304, y: 1.517876528855626e82 }, { x: 1.5033619810117136e111, y: 5.43230954924e-312 }, { x: 7.29290218771573e-304, y: 2.79210100757512e-309 }, { x: 1.1519689603406217e-19, y: 1.39069246473916e-309 }, { x: 8.66166487302013e-304, y: 7.360544358057931e-304 }, { x: 7.291129000073824e-304, y: 7.449554231745676e-304 }, { x: 7.704106874793865e-303, y: 1.3672633846073357e-303 }, { x: 3.85621324735872e-217, y: 1.341999899476273e-301 }, { x: 9.45875379831189e-308, y: -1.612623647941973e265 }, { x: 3.132277627113253e-294, y: 5.078125221201708e-299 }, { x: 1.39067116189206e-309, y: -3.5336941357790344e72 }, { x: 3.131513082428431e-294, y: 2.041798975354146e-302 }, { x: 1.224266920630566e164, y: 8.20251229929139e-304 }, { x: -4.0322821216954706e-299, y: 3.375500049326913e34 }, { x: 7.748597205003078e-304, y: 7.747867108333415e-304 }, { x: 7.431754494328576e-304, y: 8.81308315904596e-304 }, { x: 1.677244007674826e-302, y: 2.3696146617882213e-303 }, { x: 8.202540085424593e-304, y: 7.29112900155957e-304 }, { x: 5.3123987972591485e57, y: 4.970780277292606e173 }, { x: 1.399031825309725e-309, y: 3.299927132840125e231 }, { x: 1.5183830287583113e-101, y: -6.355025102938059e197 }, { x: 7.38014587396373e-304, y: 1.802280710583065e82 }], feature_ring_count: 0 }	=
+HitValueKind	00	F32	=
+HitValueKind		wire decode failed: unexpected end of input	!
+HitValueKind	00	F32	=
+HitValueKind	28	wire decode failed: unknown variant	!
+HitValueKind	00	F32	=
+HitValueKind		wire decode failed: unexpected end of input	!
+HitValueKind	01	Bool	=
+HitValueKind	0100	wire decode failed: bytes after the end	!
+HitEvalPropertyReq	010001	{ scope: Layout, slot: 0, kind: Bool }	=
+HitEvalPropertyReq	01000100	wire decode failed: bytes after the end	!
+HitEvalPropertyReq	010001	{ scope: Layout, slot: 0, kind: Bool }	=
+HitEvalPropertyReq	01000100	wire decode failed: bytes after the end	!
+HitEvalPropertyReq	000200	{ scope: Paint, slot: 2, kind: F32 }	=
+HitEvalPropertyReq	00020000	wire decode failed: bytes after the end	!
+HitEvalPropertyReq	005000	{ scope: Paint, slot: 80, kind: F32 }	=
+HitEvalPropertyReq	00500000	wire decode failed: bytes after the end	!
+HitTranslatedGeometryReq	000000000001025d00	{ translate: { x: 0.0, y: 5.8548554e17 }, anchor: Map }	=
+HitTranslatedGeometryReq	000000000001025d0000	wire decode failed: bytes after the end	!
+HitTranslatedGeometryReq	6f0100010101014000	{ translate: { x: 2.3510916e-38, y: 2.0156863 }, anchor: Map }	=
+HitTranslatedGeometryReq		wire decode failed: unexpected end of input	!
+HitTranslatedGeometryReq	010001032d00110001	{ translate: { x: 3.7909697e-37, y: 1.561266e-39 }, anchor: Viewport }	=
+HitTranslatedGeometryReq	01000103	wire decode failed: unexpected end of input	!
+HitTranslatedGeometryReq	013200000000010d00	{ translate: { x: 1.7938e-41, y: 3.9751194e-31 }, anchor: Map }	=
+HitTranslatedGeometryReq	01320000000001	wire decode failed: unexpected end of input	!
+HitPlaneGeometryReq	0000010001684b01000476000041002b00	{ elevation_m: 1.9982242410385804e-302, translate: { x: 1.0838023e-38, y: 4.556494e-13 }, anchor: Map }	=
+HitPlaneGeometryReq	00006e0001684b01000476000041002b00	{ elevation_m: 1.9982242428889607e-302, translate: { x: 1.0838023e-38, y: 4.556494e-13 }, anchor: Map }	=
+HitPlaneGeometryReq	01000100000201020100e6030004000101	{ elevation_m: 5.079287243773303e-299, translate: { x: 1.3518186e-36, y: 2.3512757e-38 }, anchor: Viewport }	=
+HitPlaneGeometryReq	01	wire decode failed: unexpected end of input	!
+HitPlaneGeometryReq	00010169000101010053002e0001010001	{ elevation_m: 7.748600056934335e-304, translate: { x: 2.917755e-11, y: 9.2194e-41 }, anchor: Viewport }	=
+HitPlaneGeometryReq	00010169000101010053002e0001550001	{ elevation_m: 7.748600056934335e-304, translate: { x: 2.917755e-11, y: 7.806376e-39 }, anchor: Viewport }	=
+HitPlaneGeometryReq	2f0100b901cd040001000002004a400401	{ elevation_m: 6.676344592061193e-309, translate: { x: 9.403956e-38, y: 2.260347e-36 }, anchor: Viewport }	=
+HitPlaneGeometryReq	2f0100b901cd040001000002004a4004bd	wire decode failed: unexpected end of input	!
+HitPoint3Req	01010000040003011204014201de000000010100173d0000	{ x: 8.65823521164687e-304, y: 1.20599933897863e-309, elevation_m: 3.31858922074115e-310 }	=
+HitPoint3Req	010100000400030112040142bfde000000010100173d0000	{ x: 8.65823521164687e-304, y: 1.210031130981465e-309, elevation_m: 3.31858922074115e-310 }	=
+HitPoint3Req	00000000007e01350401040100010103040f040603000001	{ x: 2.282836984976359e-53, y: 3.327997170325678e-294, elevation_m: 7.29114304302372e-304 }	=
+HitPoint3Req	00000000007e01170401040100010103040f040603000001	{ x: 7.312686938687882e-198, y: 3.327997170325678e-294, elevation_m: 7.29114304302372e-304 }	=
+HitPoint3Req	010100014d00016300010083010001010200010003000401	{ x: 8.020224447043905e168, y: 7.746827657297437e-304, elevation_m: 9.113923384619023e-304 }	=
+HitPoint3Req	010100014d0001630001	wire decode failed: unexpected end of input	!
+HitPoint3Req	6202560004fd0001014601f20101007d2e00010004280202	{ x: 7.741504791067056e-304, y: 1.2776520178844014e294, elevation_m: 5.422279851378333e-299 }	=
+HitPoint3Req	6202560004fd0001014601f20101007d2e0001000428020200	wire decode failed: bytes after the end	!
+HitPitchScaledSizeReq	000000000034cb010102070393000100	{ size: 0.0, point: { x: 0, y: 26 }, elevation_m: 6.768434612034554e-306, pitch_scale: Viewport, pitch_alignment: Map }	=
+HitPitchScaledSizeReq	000000000034cb01010207039300b200	wire decode failed: unknown variant	!
+HitPitchScaledSizeReq	00ec0165010165010000010000040101	{ size: 3.834617e22, point: { x: -1, y: -1 }, elevation_m: 2.052270357845015e-289, pitch_scale: Viewport, pitch_alignment: Viewport }	=
+HitPitchScaledSizeReq	00ec010c010165010000010000040101	{ size: 1.0008817e-31, point: { x: -1, y: -1 }, elevation_m: 2.052270357845015e-289, pitch_scale: Viewport, pitch_alignment: Viewport }	=
+HitPitchScaledSizeReq	00000001000003000000010001010000	{ size: 2.3509887e-38, point: { x: 0, y: 0 }, elevation_m: 7.746824099134485e-304, pitch_scale: Map, pitch_alignment: Map }	=
+HitPitchScaledSizeReq	000000010000030000000100010100c5	wire decode failed: unexpected end of input	!
+HitPitchScaledSizeReq	013300eb0100010101bcf80101010000	{ size: -1.5498336e26, point: { x: -1, y: 0 }, elevation_m: 7.750326743583008e-304, pitch_scale: Map, pitch_alignment: Map }	=
+HitPitchScaledSizeReq	013300eb0100010101bcf80101010044	wire decode failed: unknown variant	!
+FrameQueryCxInfoReply	04020000	{ evaluated_handle: 4, view_handle: 2, has_ground: false, geometry: [] }	=
+FrameQueryCxInfoReply	04810000	wire decode failed: unexpected end of input	!
+FrameQueryCxInfoReply	11620100	{ evaluated_handle: 17, view_handle: 98, has_ground: true, geometry: [] }	=
+FrameQueryCxInfoReply	11e50100	wire decode failed: unexpected end of input	!
+FrameQueryCxInfoReply	01010126010101000303000001000104030410340e0101010101020101040001037a03880100010269030001000000045301010000014a1b010004010000000401040000da01010101c80100040401010101004949000a0100154801000104000001010101000168000000010200010139030400046803aa7c0002980000010003e60300230101000104000000040101d0010100000001000100010060010003006c000000007a548d85011b00e100020001b1010101a70001014c019504010000000001010000040104000000000101010100010003ad011d0001100203e601010003040401000101010002000300040101040000001268010101003c04000055031f8701000000000000a8ad00000100800101004c010102010004000000000101010000008e0000010000000100352e00000127010001510104000000030101000d000101016e0101000001000103045a0001000066680000003c00039396004d001d0401002501000101020000020103d90001004801a00103020502000100000000010d000401014a000100520100011b460100010023fc0201014f00010000010430010001cf1b010001030000000100010100aa002a0002cd00010002006a00460300000000eb010300010200290104014d0000010100cc4f00010101010f002801020402015e000101010066000101000401010001037e00007403000100010000c200cb0104023d0000020001460000520100000000010000010000007b01000000040100e701010302010100290200000300ff0101005500015101000101013a000100000301006b000100010101019301017401674300002200bc3201ea01	{ evaluated_handle: 1, view_handle: 1, has_ground: true, geometry: [{ x: 1.6360587873403e-311, y: 6.378608986346151e-58 }, { x: 8.204299311711644e-304, y: -4.6083688141979625e-270 }, { x: 7.297192353605831e-304, y: 1.397865058860215e-309 }, { x: 9.113910219014849e-304, y: 2.1750788419236e-311 }, { x: 2.477154309715723e-309, y: 4.46124221349113e43 }, { x: 1.7558502877408287e-302, y: 7.748597205290292e-304 }, { x: 7.291124844463296e-304, y: 5.58019119475773e-309 }, { x: -4.932092199155158e-193, y: 5.421508266618875e-309 }, { x: 2.1750457182623e-311, y: 1.40051730525639e-309 }, { x: 1.3906923818487e-309, y: 5.866896449592e-310 }, { x: 1.3512276300091322e-178, y: 1.5869127187009172e-300 }, { x: 2.0418000903016624e-302, y: 7.291122019664396e-304 }, { x: 2.175078841924e-311, y: 7.292909059266657e-304 }, { x: 1.368779749579003e-231, y: 2.4370706974810416e-289 }, { x: 4.779480881011739e-299, y: 5.56813850701642e-309 }, { x: 1.39613331718592e-309, y: -2.239380864209027e-274 }, { x: -5.0758836746313e-116, y: 7.974664736051636e-304 }, { x: 2.0527733648145445e-289, y: 1.39612469074978e-309 }, { x: 5.432355203173e-312, y: 7.291443313485917e-304 }, { x: 5.569835854975475e-309, y: 1.8078746404190754e-308 }, { x: 5.462647458506e-312, y: 7.451355232382887e-304 }, { x: 1.0842025941474355e-19, y: 5.39909662246318e-169 }, { x: 7.746825104112108e-304, y: 1.424715667562024e-304 }, { x: 5.676138515031664e-299, y: 8.2893015e-317 }, { x: 2.8930323249202474e-307, y: 5.3486746978248956e29 }, { x: 8.651330529435375e-304, y: 2.1805351833442744e-289 }, { x: 1.54173612481778e-309, y: 7.292902078644448e-304 }, { x: -9.25629270312635e62, y: 1.6255700258926213e29 }, { x: 3.50689707464644e-294, y: 9.115967671333038e-304 }, { x: 2.5329533378075752e76, y: 5.094476975545761e-116 }, { x: 7.458454581820269e-304, y: 1.39611192562012e-309 }, { x: 2.671132991677928e-306, y: 1.390692382643e-309 }, { x: 8.000556820912227e-15, y: 3.8028286634647e-310 }, { x: 1.39067116156867e-309, y: 2.05884519622741e-309 }, { x: 8.158010822416748e-304, y: 3.004067084570513e-309 }, { x: 2.800369773112193e101, y: 7.748597240621522e-304 }, { x: 1.40696808956569e-309, y: 7.748604158327559e-304 }, { x: 2.1585848604409487e-307, y: 1.9415377698883348e-299 }] }	=
+FrameQueryCxInfoReply	01010126010101000303000001000104030410340e0101010101020101040001037a03880100010269030001000000045301010000014a1b010004010000000401040000da01010101c80100040401010101004949000a0100154801000104000001010101000168000000010200010139030400046803aa7c0002980000010003e60300230101000104000000040101d0010100000001000100010060010003006c000000007a548d85011b00e100020001b1010101a70001014c019504010000000001010000040104000000000101010100010003ad011d0001100203e601010003040401000101010002000300040101040000001268010101003c04000055031f8701000000000000a8ad00000100800101004c010102010004000000000101010000008e0000010000000100352e00000127010001510104000000030101000d000101016e0101000001000103045a0001000066680000003c00	wire decode failed: unexpected end of input	!
+FrameQueryCxInfoReply	00000100	{ evaluated_handle: 0, view_handle: 0, has_ground: true, geometry: [] }	=
+FrameQueryCxInfoReply	00006200	wire decode failed: invalid bool	!
+GroundVisibilityReq	000a010100011d01000001630186040000010001643e0101010100001a	{ tile_id: { overscaled_z: 0, wrap: 5, canonical_z: 1, canonical_x: 1, canonical_y: 0 }, x: 5.542391972754015e-302, y: 5.255775748757774e173, elevation_m: 1.8827516971831674e-183 }	=
+GroundVisibilityReq	000a010100016301000001630186040000010001643e0101010100001a	{ tile_id: { overscaled_z: 0, wrap: 5, canonical_z: 1, canonical_x: 1, canonical_y: 0 }, x: 5.542391972772582e-302, y: 5.255775748757774e173, elevation_m: 1.8827516971831674e-183 }	=
+GroundVisibilityReq	0301c10000000166000101000001017f010001020000000160b400013b00	{ tile_id: { overscaled_z: 3, wrap: -1, canonical_z: 65, canonical_x: 0, canonical_y: 0 }, x: 7.291129000116027e-304, y: 1.088583889208e-311, elevation_m: 1.5021427449160795e-307 }	03014100000166000101000001017f010001020000000160b400013b00
+GroundVisibilityReq	0301c10000000166000101000001017f01fd01020000000160b400013b00	{ tile_id: { overscaled_z: 3, wrap: -1, canonical_z: 65, canonical_x: 0, canonical_y: 0 }, x: 7.291129000116027e-304, y: 1.0906810178606e-311, elevation_m: 1.5021427449160795e-307 }	03014100000166000101000001017f01fd01020000000160b400013b00
+GroundVisibilityReq	4c1300010200000100010001010100000100000101007b020401000125	{ tile_id: { overscaled_z: 76, wrap: -10, canonical_z: 0, canonical_x: 1, canonical_y: 2 }, x: 7.74682409924058e-304, y: 7.74681717294022e-304, elevation_m: 1.9160251415170485e-130 }	=
+GroundVisibilityReq	4c1300010200000100010001010100000100000101007b02040100012500	wire decode failed: bytes after the end	!
+GroundVisibilityReq	0000010100020001001a01012254010100a80001020100010101014b01	{ tile_id: { overscaled_z: 0, wrap: 0, canonical_z: 1, canonical_x: 1, canonical_y: 0 }, x: 6.808805507824789e-145, y: 5.077719652539458e-299, elevation_m: 1.968888871633869e-302 }	=
+GroundVisibilityReq	0000010100020001001a01012254010100	wire decode failed: unexpected end of input	!
+CompiledExprKind	01	Color	=
+CompiledExprKind		wire decode failed: unexpected end of input	!
+CompiledExprKind	01	Color	=
+CompiledExprKind	0100	wire decode failed: bytes after the end	!
+CompiledExprKind	00	F32	=
+CompiledExprKind		wire decode failed: unexpected end of input	!
+CompiledExprKind	01	Color	=
+CompiledExprKind	0100	wire decode failed: bytes after the end	!
+ExprCompileReq	00	{ kind: F32 }	=
+ExprCompileReq	61	wire decode failed: unknown variant	!
+ExprCompileReq	01	{ kind: Color }	=
+ExprCompileReq		wire decode failed: unexpected end of input	!
+ExprCompileReq	00	{ kind: F32 }	=
+ExprCompileReq		wire decode failed: unexpected end of input	!
+ExprCompileReq	02	{ kind: Vec2 }	=
+ExprCompileReq	0200	wire decode failed: bytes after the end	!
+StyleViewLayerMemberReq	010100	{ layer_index: 1, name: "\0" }	=
+StyleViewLayerMemberReq	01010000	wire decode failed: bytes after the end	!
+StyleViewLayerMemberReq	040100	{ layer_index: 4, name: "\0" }	=
+StyleViewLayerMemberReq	04010000	wire decode failed: bytes after the end	!
+StyleViewLayerMemberReq	0100	{ layer_index: 1, name: "" }	=
+StyleViewLayerMemberReq	015d	wire decode failed: length too large	!
+StyleViewLayerMemberReq	0100	{ layer_index: 1, name: "" }	=
+StyleViewLayerMemberReq	018b	wire decode failed: unexpected end of input	!
+StyleViewLayerInfo	00010000010000010000f11a010001	{ id: "", layer_type: "\0", source: None, source_layer: "", visible: false, min_zoom: -6.338254e29, max_zoom: 2.3510677e-38 }	=
+StyleViewLayerInfo	0001000001000001	wire decode failed: unexpected end of input	!
+StyleViewLayerInfo	00010201015400000000487300470000	{ id: "", layer_type: "\u{2}", source: "T", source_layer: None, visible: false, min_zoom: 1.5845633e31, max_zoom: 2.547e-41 }	=
+StyleViewLayerInfo	0001020101540000000048c800470000	{ id: "", layer_type: "\u{2}", source: "T", source_layer: None, visible: false, min_zoom: -204800.0, max_zoom: 2.547e-41 }	=
+StyleViewLayerInfo	00010001000000001901010a110204	{ id: "", layer_type: "\0", source: "", source_layer: None, visible: false, min_zoom: 2.3711495e-38, max_zoom: 1.528925e-36 }	=
+StyleViewLayerInfo	a6010001000000001901010a110204	wire decode failed: length too large	!
+StyleViewLayerInfo	04160101370001010100000101020110010101	{ id: "\u{16}\u{1}\u{1}7", layer_type: "", source: "\u{1}", source_layer: None, visible: false, min_zoom: 2.387795e-38, max_zoom: 2.369432e-38 }	=
+StyleViewLayerInfo	04400101370001010100000101020110010101	{ id: "@\u{1}\u{1}7", layer_type: "", source: "\u{1}", source_layer: None, visible: false, min_zoom: 2.387795e-38, max_zoom: 2.369432e-38 }	=
+WireEmptyAux	00	PassThrough	=
+WireEmptyAux	0000	wire decode failed: bytes after the end	!
+WireEmptyAux	00	PassThrough	=
+WireEmptyAux	0000	wire decode failed: bytes after the end	!
+WireEmptyAux	00	PassThrough	=
+WireEmptyAux	8f	wire decode failed: unexpected end of input	!
+WireEmptyAux	00	PassThrough	=
+WireEmptyAux	0000	wire decode failed: bytes after the end	!
+WireTransformAux	00	None	=
+WireTransformAux		wire decode failed: unexpected end of input	!
+WireTransformAux	00	None	=
+WireTransformAux		wire decode failed: unexpected end of input	!
+WireTransformAux	010100	"\0"	=
+WireTransformAux	1e0100	wire decode failed: unknown variant	!
+WireTransformAux	00	None	=
+WireTransformAux	bc	wire decode failed: unexpected end of input	!
+TransformPlanAttachReq	0001010401	{ target_layer: "", aux: "\u{4}", empty_aux: Run }	=
+TransformPlanAttachReq	0001013d01	{ target_layer: "", aux: "=", empty_aux: Run }	=
+TransformPlanAttachReq	0400012d000000	{ target_layer: "\0\u{1}-\0", aux: None, empty_aux: PassThrough }	=
+TransformPlanAttachReq	0400012dd20000	wire decode failed: invalid UTF-8	!
+TransformPlanAttachReq	000001	{ target_layer: "", aux: None, empty_aux: Run }	=
+TransformPlanAttachReq	0000	wire decode failed: unexpected end of input	!
+TransformPlanAttachReq	030004010000	{ target_layer: "\0\u{4}\u{1}", aux: None, empty_aux: PassThrough }	=
+TransformPlanAttachReq	03000401db00	wire decode failed: unknown variant	!
+TransformCxInfoReply	010002000100002e040101011e006c	{ tile_id: { overscaled_z: 1, wrap: 0, canonical_z: 2, canonical_x: 0, canonical_y: 1 }, zoom: 3.690978111618319e-164, feature_count: 0, aux_feature_count: 108 }	=
+TransformCxInfoReply	0100020001	wire decode failed: unexpected end of input	!
+TransformCxInfoReply	000001cc0401000000010b0100017900	{ tile_id: { overscaled_z: 0, wrap: 0, canonical_z: 1, canonical_x: 588, canonical_y: 1 }, zoom: 7.292978592718636e-304, feature_count: 121, aux_feature_count: 0 }	=
+TransformCxInfoReply	000001cc0401000000010b011c017900	{ tile_id: { overscaled_z: 0, wrap: 0, canonical_z: 1, canonical_x: 588, canonical_y: 1 }, zoom: 2.5522640214771867e-303, feature_count: 121, aux_feature_count: 0 }	=
+TransformCxInfoReply	fc000148000001010a73006900010001	{ tile_id: { overscaled_z: 124, wrap: -1, canonical_z: 72, canonical_x: 0, canonical_y: 0 }, zoom: 7.47803134831022e-304, feature_count: 0, aux_feature_count: 1 }	7c0148000001010a73006900010001
+TransformCxInfoReply	fc000148000a01010a73006900010001	{ tile_id: { overscaled_z: 124, wrap: -1, canonical_z: 72, canonical_x: 0, canonical_y: 10 }, zoom: 7.47803134831022e-304, feature_count: 0, aux_feature_count: 1 }	7c0148000a01010a73006900010001
+TransformCxInfoReply	00010101004a01612d000376010000	{ tile_id: { overscaled_z: 0, wrap: -1, canonical_z: 1, canonical_x: 1, canonical_y: 0 }, zoom: 1.2839211758991684e-301, feature_count: 0, aux_feature_count: 0 }	=
+TransformCxInfoReply	00010101004a01	wire decode failed: unexpected end of input	!
+WireTransformFeatureInfo	0001010101010101010000	{ feature_index: 0, feature_type: Point, ring_count: 1, id: -1, bounds: [-1, -1, 0, 0] }	=
+WireTransformFeatureInfo	0001010701010101010000	wire decode failed: invalid option	!
+WireTransformFeatureInfo	00010301020000	{ feature_index: 0, feature_type: Point, ring_count: 3, id: "", bounds: None }	=
+WireTransformFeatureInfo	00010301	wire decode failed: unexpected end of input	!
+WireTransformFeatureInfo	0101010100000100000000	{ feature_index: 1, feature_type: Point, ring_count: 1, id: 0, bounds: [0, 0, 0, 0] }	=
+WireTransformFeatureInfo	010101010000010000000000	wire decode failed: bytes after the end	!
+WireTransformFeatureInfo	010001000101000353	{ feature_index: 1, feature_type: Unknown, ring_count: 1, id: None, bounds: [-1, 0, -2, -42] }	=
+WireTransformFeatureInfo	01000100010100	wire decode failed: unexpected end of input	!
+TransformBuilderReplaceGeometryReq	76015a000052220a010100370102953600000100020004000101000101010101650001010110010101010000480100005300550036010100620003000101000101087b010101f1530100003b0fae00390001011c464bab0100010154006074016d	{ feature_index: 118, feature_type: Point, ring_lengths: [0, 0, 82, 34, 10, 1, 1, 0, 55, 1, 2, 6933, 0, 0, 1, 0, 2, 0, 4, 0, 1, 1, 0, 1, 1, 1, 1, 1, 101, 0, 1, 1, 1, 16, 1, 1, 1, 1, 0, 0, 72, 1, 0, 0, 83, 0, 85, 0, 54, 1, 1, 0, 98, 0, 3, 0, 1, 1, 0, 1, 1, 8, 123, 1, 1, 1, 10737, 1, 0, 0, 59, 15, 46, 57, 0, 1, 1, 28, 70, 75, 171, 0, 1, 1, 84, 0, 96, 116, 1, 109] }	76015a000052220a010100370102953600000100020004000101000101010101650001010110010101010000480100005300550036010100620003000101000101087b010101f1530100003b0f2e390001011c464bab0100010154006074016d
+TransformBuilderReplaceGeometryReq	760112000052220a010100370102953600000100020004000101000101010101650001010110010101010000480100005300550036010100620003000101000101087b010101f1530100003b0fae00390001011c464bab0100010154006074016d	wire decode failed: bytes after the end	!
+TransformBuilderReplaceGeometryReq	00010100	{ feature_index: 0, feature_type: Point, ring_lengths: [0] }	=
+TransformBuilderReplaceGeometryReq	0001010000	wire decode failed: bytes after the end	!
+TransformBuilderReplaceGeometryReq	3f0000	{ feature_index: 63, feature_type: Unknown, ring_lengths: [] }	=
+TransformBuilderReplaceGeometryReq	190000	{ feature_index: 25, feature_type: Unknown, ring_lengths: [] }	=
+TransformBuilderReplaceGeometryReq	0300019003	{ feature_index: 3, feature_type: Unknown, ring_lengths: [400] }	=
+TransformBuilderReplaceGeometryReq	03000f9003	wire decode failed: length too large	!
+DecodeResourceReq	010300010000	{ kind: 1, url: "\0\u{1}\0", builder_handle: 0 }	=
+DecodeResourceReq	010300015e00	{ kind: 1, url: "\0\u{1}^", builder_handle: 0 }	=
+DecodeResourceReq	010000	{ kind: 1, url: "", builder_handle: 0 }	=
+DecodeResourceReq	019800	wire decode failed: length too large	!
+DecodeResourceReq	000001	{ kind: 0, url: "", builder_handle: 1 }	=
+DecodeResourceReq	00000100	wire decode failed: bytes after the end	!
+DecodeResourceReq	04010138	{ kind: 4, url: "\u{1}", builder_handle: 56 }	=
+DecodeResourceReq	0401	wire decode failed: length too large	!
+LayerHitReply	01	InPlace	=
+LayerHitReply	a1	wire decode failed: unexpected end of input	!
+LayerHitReply	02010004000300bf01	2.893121489588704e-300	=
+LayerHitReply	02010004000300bf0100	wire decode failed: bytes after the end	!
+LayerHitReply	00	Miss	=
+LayerHitReply	d4	wire decode failed: unexpected end of input	!
+LayerHitReply	00	Miss	=
+LayerHitReply	ce	wire decode failed: unexpected end of input	!
+WireExprCamera	010400000101000001010001006001010401000108010100000145010100012f000101000400000100004a0300010201cc00b20101000100000102010001010101016d0143010001fc040100010000007c02010042013d0400	{ zoom: 5.453529187845e-312, bearing: 7.917702845273988e-304, pitch: 1.396273313346894e-309, roll: 2.800273854591107e-82, field_of_view: 7.291149833086143e-304, center: { latitude: 8.204292420423776e-304, longitude: 1.39069252205115e-309 }, center_altitude: 7.748597232239638e-304, viewport_width: 7.293367992209167e-304, viewport_height: 2.1220288005e-314, meters_per_pixel: 2.976293354568511e-288, is_globe: false }	=
+WireExprCamera	010400000101000001010001006001010401000108010150000145010100012f000101000400000100004a0300010201cc00b20101000100000102010001010101016d0143010001fc040100010000007c02010042013d0400	{ zoom: 5.453529187845e-312, bearing: 7.917702845273988e-304, pitch: 2.4611649644516627e77, roll: 2.800273854591107e-82, field_of_view: 7.291149833086143e-304, center: { latitude: 8.204292420423776e-304, longitude: 1.39069252205115e-309 }, center_altitude: 7.748597232239638e-304, viewport_width: 7.293367992209167e-304, viewport_height: 2.1220288005e-314, meters_per_pixel: 2.976293354568511e-288, is_globe: false }	=
+WireExprCamera	010001010001d50100010000006c0403010000004401010400020101010000030104010104000100006a00005d650101010301000101c2010020010b01a1007e0000010001000101030001f600000332010101010103005f01	{ zoom: 7.840872642168607e-300, bearing: 3.9969605202207093e-294, pitch: 2.181169307084922e-289, roll: 3.13151606066932e-294, field_of_view: 1.390756124617955e-309, center: { latitude: 7.927249775680115e-304, longitude: 3.360480986952051e-300 }, center_altitude: 8.70021153696718e298, viewport_width: 7.74682409924058e-304, viewport_height: 8.80937140638247e-68, meters_per_pixel: 4.094739055966858e149, is_globe: true }	=
+WireExprCamera	010001010001d50100010000006c04030100000044010104000201010100000301040101040001da006a00005d650101010301000101c2010020010b01a1007e0000010001000101030001f600000332010101010103005f01	{ zoom: 7.840872642168607e-300, bearing: 3.9969605202207093e-294, pitch: 2.181169307084922e-289, roll: 3.13151606066932e-294, field_of_view: -3.596157394127008e125, center: { latitude: 7.927249775680115e-304, longitude: 3.360480986952051e-300 }, center_altitude: 8.70021153696718e298, viewport_width: 7.74682409924058e-304, viewport_height: 8.80937140638247e-68, meters_per_pixel: 4.094739055966858e149, is_globe: true }	=
+WireExprCamera	600342003c0102010101000101024800a702025d015800010018010000050100011a0225010300040503000101010000020101010103044f0100000065d7780004010300002b000000005a00000000000002002c0004040001	{ zoom: 8.204709539440208e-304, bearing: 2.6709595039125922e-307, pitch: 7.4477766987882e-304, roll: 1.417832708045503e-309, field_of_view: 2.053773767053557e-289, center: { latitude: 5.45361207706e-312, longitude: 4.4197092000350016e72 }, center_altitude: 2.210956644909068e-306, viewport_width: 2.33589297642114e-310, viewport_height: 2.914118e-317, meters_per_pixel: 5.584417530350283e-309, is_globe: true }	=
+WireExprCamera	600342003c0102010101000101024800a702025d015800010018010000050100011a0225010300040503000101010000020101010103044f0100000065d7780004010300002b000000005a00000000000002002c000404000100	wire decode failed: bytes after the end	!
+WireExprCamera	007000400100000101010000007844591c105fa9000000010301010300030154037500040001770400030001000100010001000001000000003f00000001010001010160000002650000010005641401008600000000000001	{ zoom: 7.291130711297576e-304, bearing: 1.0571085438418754e122, pitch: 7.291126619943849e-304, roll: 4.5421013863970255e96, field_of_view: 3.776815230231095e-287, center: { latitude: 7.292902105805993e-304, longitude: 2.1219959174e-314 }, center_altitude: 1.396103470871555e-309, viewport_width: 3.647036327370427e178, viewport_height: 1.8583886400022424e-303, meters_per_pixel: 1.69484e-319, is_globe: true }	=
+WireExprCamera	007000400100000101010000007844591c105fa9000000010301010300030154037500049301770400030001000100010001000001000000003f00000001010001010160000002650000010005641401008600000000000001	{ zoom: 7.291130711297576e-304, bearing: 1.0571085438418754e122, pitch: 7.291126619943849e-304, roll: 4.5421013863970255e96, field_of_view: 3.7771834961672464e-287, center: { latitude: 7.292902105805993e-304, longitude: 2.1219959174e-314 }, center_altitude: 1.396103470871555e-309, viewport_width: 3.647036327370427e178, viewport_height: 1.8583886400022424e-303, meters_per_pixel: 1.69484e-319, is_globe: true }	=
+WireExprArg	04012501030100001801010c0004000101	{ r: 3.795217e-37, g: 1.6543614e-24, b: 1.102386e-39, a: 2.369357e-38 }	=
+WireExprArg	04012501030100001801010c00b5000101	{ r: 3.795217e-37, g: 1.6543614e-24, b: 1.102386e-39, a: 2.3694065e-38 }	=
+WireExprArg	0101	true	=
+WireExprArg	0d01	wire decode failed: unknown variant	!
+WireExprArg	00	Null	=
+WireExprArg		wire decode failed: unexpected end of input	!
+WireExprArg	0101	true	=
+WireExprArg	01	wire decode failed: unexpected end of input	!
+ExprEvalReq	01010301030001250100	{ overload_index: 1, args: ["\u{3}"], camera: None, tile: { z: 37, x: 1, y: 0 } }	=
+ExprEvalReq	01010301030001258f00	wire decode failed: unexpected end of input	!
+ExprEvalReq	00000000	{ overload_index: 0, args: [], camera: None, tile: None }	=
+ExprEvalReq	0000000000	wire decode failed: bytes after the end	!
+ExprEvalReq	0100010100010065010101680002019e016101550001010200000001010301af011e6e014d00040003010300010301011c01010302010000010100000104010001007d0103000101040004014001bd0001770000000000040000000001010300	{ overload_index: 1, args: [], camera: { zoom: 7.749299493908171e-304, bearing: 4.959805351972499e-302, pitch: 4.252313049e-314, roll: 2.7116477173408213e222, field_of_view: 3.329526264266868e-294, center: { latitude: 7.796665781045301e-304, longitude: 1.396103471118207e-309 }, center_altitude: 1.277649652983463e294, viewport_width: 2.054274533850507e-289, viewport_height: 2.0474166202859318e-306, meters_per_pixel: 8.487983164e-314, is_globe: false }, tile: { z: 1, x: 3, y: 0 } }	=
+ExprEvalReq	0100010100010065010101680002019e016101550001010200000001010301af011e6e014d00040003010300010301011c0101030201000001	wire decode failed: unexpected end of input	!
+ExprEvalReq	0101000000	{ overload_index: 1, args: [Null], camera: None, tile: None }	=
+ExprEvalReq	0101e70000	wire decode failed: unknown variant	!
+WireExprValue	020101010001004703	7.20248482216517e-293	=
+WireExprValue	02010101000100a103	3.407089270180325e-291	=
+WireExprValue	00	Null	=
+WireExprValue	bc	wire decode failed: unexpected end of input	!
+WireExprValue	00	Null	=
+WireExprValue		wire decode failed: unexpected end of input	!
+WireExprValue	00	Null	=
+WireExprValue	0000	wire decode failed: bytes after the end	!
+ExprEvalReply	000100	false	=
+ExprEvalReply	0001	wire decode failed: unexpected end of input	!
+ExprEvalReply	000400010001010101010002010001010000	{ r: 2.3510604e-38, g: 2.3694278e-38, b: 9.2553e-41, a: 3.6e-43 }	=
+ExprEvalReply	00040001000101010101000201000101000000	wire decode failed: bytes after the end	!
+ExprEvalReply	0100	""	=
+ExprEvalReply	010000	wire decode failed: bytes after the end	!
+ExprEvalReply	0000	Null	=
+ExprEvalReply	000000	wire decode failed: bytes after the end	!

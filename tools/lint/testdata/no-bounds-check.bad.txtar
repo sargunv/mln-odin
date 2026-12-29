@@ -1,0 +1,24 @@
+# Library code keeps bounds and type-assertion checks.
+want engine/a.odin:4 no-bounds-check
+want engine/a.odin:9 no-bounds-check
+want engine/a.odin:17 no-bounds-check
+-- engine/a.odin --
+package mln_engine
+
+f :: proc(xs: []int) -> int {
+	#no_bounds_check {
+		return xs[0]
+	}
+}
+
+g :: proc(xs: []int) -> int #no_bounds_check {
+	return xs[1]
+}
+
+h :: proc(v: union {
+		int,
+		f64,
+	}) -> int {
+	#no_type_assert x, _ := v.(int)
+	return x
+}

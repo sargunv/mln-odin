@@ -1,0 +1,40 @@
+# Integer, string and Rust-name formatting, in library and test code; programs may print floats.
+-- engine/a.odin --
+package mln_engine
+
+import "core:fmt"
+import "core:strings"
+
+Kind :: enum {
+	Constant,
+	Data_Driven,
+}
+
+@(private, rodata)
+kind_debug_names := [Kind]string {
+	.Constant    = "Constant",
+	.Data_Driven = "DataDriven",
+}
+
+describe :: proc(b: ^strings.Builder, kind: Kind, n: int, name: string) -> string {
+	fmt.sbprintf(b, "%s value %d%% of %v", kind_debug_names[kind], n, name)
+	return fmt.tprintf("%v", n)
+}
+-- tools/gen/main.odin --
+package mln_tools_gen
+
+import "core:fmt"
+
+main :: proc() {
+	fmt.printf("%.3f\n", 1.5)
+}
+-- engine/a_test.odin --
+#+test
+#+private file
+package mln_engine
+
+import "core:fmt"
+
+expected :: proc(n: int, name: string) -> string {
+	return fmt.tprintf("%v %d %s", n, n, name)
+}

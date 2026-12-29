@@ -1,0 +1,52 @@
+# A public variable that may be written, inside a `when` too, and writes of one that never is after start: of a
+# public one whose initializer has an address, of one that says so, and of another package's.
+want engine/a.odin:3 public-variable
+want engine/a.odin:6 public-variable
+want engine/a.odin:9 public-variable
+want engine/a.odin:24 public-variable
+want engine/a.odin:25 public-variable
+want engine/a.odin:26 public-variable
+want engine/a.odin:27 public-variable
+want ffi/c/b.odin:6 public-variable
+-- engine/a.odin --
+package mln_engine
+
+counter: int
+
+@(thread_local)
+scratch: int
+
+when ODIN_TEST {
+	test_state := 0
+}
+
+@(private)
+layout: [2]int
+
+type_table := Table{layout = &layout}
+
+@(private)
+other_table := Table{layout = &layout} // Not written after start.
+
+// Not written after start.
+made_table := table_make()
+
+start :: proc() {
+	made_table = {}
+	type_table = {}
+	type_table.layout = nil
+	other_table.names[0] = "x"
+}
+
+Table :: struct {
+	layout: ^[2]int,
+	names:  [2]string,
+}
+-- ffi/c/b.odin --
+package mln_ffi_c
+
+import mln_engine "mln:engine"
+
+start :: proc() {
+	mln_engine.type_table.layout = nil
+}

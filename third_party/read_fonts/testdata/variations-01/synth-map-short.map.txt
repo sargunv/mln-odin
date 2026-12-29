@@ -1,0 +1,12 @@
+map synth: format 1 entry_format 16 entry_size 2 bit_count 1 count 4 map_data 0 debug (empty)
+get 0: An offset was out of bounds
+get 1: An offset was out of bounds
+get 2: An offset was out of bounds
+get 3: An offset was out of bounds
+get 4: An offset was out of bounds
+get 5: An offset was out of bounds
+get 6: An offset was out of bounds
+get 65535: An offset was out of bounds
+get 65536: An offset was out of bounds
+get 65537: An offset was out of bounds
+get 4294967295: An offset was out of bounds

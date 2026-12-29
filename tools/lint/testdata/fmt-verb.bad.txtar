@@ -1,0 +1,50 @@
+# Float and enum formatting in library and test code, a tool's library included: %f/%e/%g
+# whatever the argument, %v and unformatted prints of a float or an enum.
+want engine/a.odin:12 fmt-verb
+want engine/a.odin:13 fmt-verb
+want engine/a.odin:14 fmt-verb
+want engine/a.odin:15 fmt-verb
+want engine/a.odin:16 fmt-verb
+want engine/a.odin:17 fmt-verb
+want engine/a_test.odin:8 fmt-verb
+want engine/a_test.odin:9 fmt-verb
+want tools/render/lib.odin:6 fmt-verb
+-- engine/a.odin --
+package mln_engine
+
+import "core:fmt"
+import "core:strings"
+
+Kind :: enum {
+	Constant,
+	Data_Driven,
+}
+
+describe :: proc(b: ^strings.Builder, x: f64, kind: Kind, n: int) -> string {
+	fmt.sbprintf(b, "%f", x)
+	fmt.sbprintf(b, "%d %v", n, x)
+	fmt.sbprintf(b, "%v", kind)
+	fmt.sbprintf(b, "%v", Kind.Constant)
+	_ = fmt.tprint("zoom", 1.5)
+	return fmt.tprintf("%.2e", x)
+}
+-- engine/a_test.odin --
+#+test
+#+private file
+package mln_engine
+
+import "core:fmt"
+
+expected :: proc(x: f64, n: int) -> (string, string) {
+	a := fmt.tprintf("%v", x)
+	b := fmt.tprintf("%g", n)
+	return a, b
+}
+-- tools/render/lib.odin --
+package mln_tools_render
+
+import "core:fmt"
+
+describe :: proc(scale: f64) -> string {
+	return fmt.aprintf("%.1f", scale)
+}

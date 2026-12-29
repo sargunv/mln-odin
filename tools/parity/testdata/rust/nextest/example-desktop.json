@@ -1,0 +1,18 @@
+{
+"package": "mln-rs-desktop",
+"binaries": [
+ {"binary_id":"mln-rs-desktop::bin/mln-desktop","binary_name":"mln-desktop","cargo_kind":"bin"},
+ {"binary_id":"mln-rs-desktop::liberty_style_test","binary_name":"liberty_style_test","cargo_kind":"test"}
+],
+"tests": [
+ {"binary_id":"mln-rs-desktop::bin/mln-desktop","path":"network::tests::an_answer_takes_a_round_trip_and_its_bytes","result":"pass"},
+ {"binary_id":"mln-rs-desktop::bin/mln-desktop","path":"network::tests::answers_in_flight_together_share_the_link","result":"pass"},
+ {"binary_id":"mln-rs-desktop::bin/mln-desktop","path":"network::tests::the_command_line_names_each_network","result":"pass"},
+ {"binary_id":"mln-rs-desktop::bin/mln-desktop","path":"ui::tests::dock_sheet_expands_and_instruments_stay_compact_at_right_edge","result":"pass"},
+ {"binary_id":"mln-rs-desktop::bin/mln-desktop","path":"webgpu_overlay::tests::a_clipped_overlay_draws_the_updated_atlas_and_preserves_the_rest_of_the_frame","result":"pass"},
+ {"binary_id":"mln-rs-desktop::liberty_style_test","path":"liberty_3d_shades_the_ground_under_libertys_buildings","result":"ignored"},
+ {"binary_id":"mln-rs-desktop::liberty_style_test","path":"loads_liberty_over_https","result":"ignored"},
+ {"binary_id":"mln-rs-desktop::liberty_style_test","path":"projections_override_the_style_and_style_restores_it","result":"ignored"},
+ {"binary_id":"mln-rs-desktop::liberty_style_test","path":"satellite_3d_adds_mapterhorn_terrain_to_satellite","result":"ignored"}
+]
+}

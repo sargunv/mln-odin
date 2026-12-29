@@ -1,0 +1,14 @@
+faces 1
+face 0
+glyphs 65535 unicode false symbol false mac_roman false variants true
+map count 0
+unicodes = map
+batch up 9948 0 27d844404ca517e5
+batch down 9948 0 27d844404ca517e5
+batch listed 0 0 cbf29ce484222325
+uvs 65039 48 30
+mv 0 0:1:None 47:3:None 1114111:1:None
+mv 65038 0:1:None 47:3:None 1114111:1:None
+mv 65039 0:1:None 47:1:None 48:1:30 49:1:None 1114111:1:None
+mv 65040 0:1:None 47:3:None 1114111:1:None
+face 1 none

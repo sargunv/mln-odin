@@ -1,0 +1,9 @@
+golden.tsv: what Rust's GeoJSON tiler and clusters (mln-rs-builtins) make of
+the fixtures in crates/core/builtins/testdata, for sources_geojson_test.odin.
+
+A Rust program that is not in this tree wrote it, optimized.
+
+Rows: `case`, name, fixture, world, the source's options; then, for that case,
+name, what was asked, the count of features, the FNV-1a 64 hash of their text.
+`tile z x y` is the source's tile, `cut<i> z x y` a tile that `cut_tile` cuts
+without an index, `children id` and `leaves id` a cluster's queries.

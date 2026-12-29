@@ -1,0 +1,300 @@
+file len=53096 fnv=5da171d56d9d21bb
+face 0
+  kind sfnt index=0
+  glyphs=221 upem=1000 hint_reliant=false,false
+  cid_keyed=false max_cid=-
+  cids n=0 fnv=8cf51a8bfca3883d
+  axes n=44 empty=false
+  axis 0 SWPS name=256 hidden=false min=0xc2b40000 default=0x00000000 max=0x42b40000
+  axis 1 SWPE name=257 hidden=false min=0xc2b40000 default=0x00000000 max=0x42b40000
+  axis 2 SWC1 name=258 hidden=false min=0xc0000000 default=0x00000000 max=0x40000000
+  axis 3 SWC2 name=259 hidden=false min=0xc0000000 default=0x00000000 max=0x40000000
+  axis 4 SWC3 name=260 hidden=false min=0xc0000000 default=0x00000000 max=0x40000000
+  axis 5 SWC4 name=261 hidden=false min=0xc0000000 default=0x00000000 max=0x40000000
+  axis 6 SCOX name=262 hidden=false min=0xc3480000 default=0x00000000 max=0x43480000
+  axis 7 SCOY name=263 hidden=false min=0xc3480000 default=0x00000000 max=0x43480000
+  axis 8 SCSX name=264 hidden=false min=0xc0000000 default=0x00000000 max=0x3ffffe00
+  axis 9 SCSY name=265 hidden=false min=0xc0000000 default=0x00000000 max=0x3ffffe00
+  axis 10 GRX0 name=266 hidden=false min=0xc47a0000 default=0x00000000 max=0x447a0000
+  axis 11 GRY0 name=267 hidden=false min=0xc47a0000 default=0x00000000 max=0x447a0000
+  axis 12 GRX1 name=268 hidden=false min=0xc47a0000 default=0x00000000 max=0x447a0000
+  axis 13 GRY1 name=269 hidden=false min=0xc47a0000 default=0x00000000 max=0x447a0000
+  axis 14 GRX2 name=270 hidden=false min=0xc47a0000 default=0x00000000 max=0x447a0000
+  axis 15 GRY2 name=271 hidden=false min=0xc47a0000 default=0x00000000 max=0x447a0000
+  axis 16 GRR0 name=272 hidden=false min=0xc47a0000 default=0x00000000 max=0x447a0000
+  axis 17 GRR1 name=273 hidden=false min=0xc47a0000 default=0x00000000 max=0x447a0000
+  axis 18 COL1 name=274 hidden=false min=0xc0000000 default=0x00000000 max=0x40000000
+  axis 19 COL2 name=275 hidden=false min=0xc0000000 default=0x00000000 max=0x40000000
+  axis 20 COL3 name=276 hidden=false min=0xc0000000 default=0x00000000 max=0x40000000
+  axis 21 ROTA name=277 hidden=false min=0x00000000 default=0x00000000 max=0x4406ff4c
+  axis 22 ROTX name=278 hidden=false min=0xc3fa0000 default=0x00000000 max=0x43fa0000
+  axis 23 ROTY name=279 hidden=false min=0xc3fa0000 default=0x00000000 max=0x43fa0000
+  axis 24 SKXA name=280 hidden=false min=0xc2b40000 default=0x00000000 max=0x42b40000
+  axis 25 SKYA name=281 hidden=false min=0xc2b40000 default=0x00000000 max=0x42b40000
+  axis 26 SKCX name=282 hidden=false min=0xc3fa0000 default=0x00000000 max=0x43fa0000
+  axis 27 SKCY name=283 hidden=false min=0xc3fa0000 default=0x00000000 max=0x43fa0000
+  axis 28 TRXX name=284 hidden=false min=0xc0000000 default=0x00000000 max=0x40000000
+  axis 29 TRYX name=285 hidden=false min=0xc0000000 default=0x00000000 max=0x40000000
+  axis 30 TRXY name=286 hidden=false min=0xc0000000 default=0x00000000 max=0x40000000
+  axis 31 TRYY name=287 hidden=false min=0xc0000000 default=0x00000000 max=0x40000000
+  axis 32 TRDX name=288 hidden=false min=0xc3fa0000 default=0x00000000 max=0x43fa0000
+  axis 33 TRDY name=289 hidden=false min=0xc3fa0000 default=0x00000000 max=0x43fa0000
+  axis 34 TLDX name=290 hidden=false min=0xc3fa0000 default=0x00000000 max=0x43fa0000
+  axis 35 TLDY name=291 hidden=false min=0xc3fa0000 default=0x00000000 max=0x43fa0000
+  axis 36 CLXI name=292 hidden=false min=0xc3fa0000 default=0x00000000 max=0x43fa0000
+  axis 37 CLYI name=293 hidden=false min=0xc3fa0000 default=0x00000000 max=0x43fa0000
+  axis 38 CLXA name=294 hidden=false min=0xc3fa0000 default=0x00000000 max=0x43fa0000
+  axis 39 CLYA name=295 hidden=false min=0xc3fa0000 default=0x00000000 max=0x43fa0000
+  axis 40 CLIO name=296 hidden=false min=0xc3fa0000 default=0x00000000 max=0x43fa0000
+  axis 41 APH1 name=297 hidden=false min=0xbf800000 default=0x00000000 max=0x00000000
+  axis 42 APH2 name=298 hidden=false min=0xbf800000 default=0x00000000 max=0x00000000
+  axis 43 APH3 name=299 hidden=false min=0xbf800000 default=0x00000000 max=0x00000000
+  by_tag - - - - - -
+  named n=0 empty=true
+  attributes width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+    coords=[] gsub=- gpos=- lookups=false
+  weight 1 italic=false
+    coords=[] gsub=- gpos=- lookups=false
+    [] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  weight 1 italic=true
+    coords=[] gsub=- gpos=- lookups=false
+    [] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  weight 100 italic=false
+    coords=[] gsub=- gpos=- lookups=false
+    [] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  weight 100 italic=true
+    coords=[] gsub=- gpos=- lookups=false
+    [] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  weight 250 italic=false
+    coords=[] gsub=- gpos=- lookups=false
+    [] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  weight 250 italic=true
+    coords=[] gsub=- gpos=- lookups=false
+    [] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  weight 400 italic=false
+    coords=[] gsub=- gpos=- lookups=false
+    [] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  weight 400 italic=true
+    coords=[] gsub=- gpos=- lookups=false
+    [] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  weight 650 italic=false
+    coords=[] gsub=- gpos=- lookups=false
+    [] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  weight 650 italic=true
+    coords=[] gsub=- gpos=- lookups=false
+    [] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  weight 700 italic=false
+    coords=[] gsub=- gpos=- lookups=false
+    [] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  weight 700 italic=true
+    coords=[] gsub=- gpos=- lookups=false
+    [] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  weight 900 italic=false
+    coords=[] gsub=- gpos=- lookups=false
+    [] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  weight 900 italic=true
+    coords=[] gsub=- gpos=- lookups=false
+    [] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  weight 1000 italic=false
+    coords=[] gsub=- gpos=- lookups=false
+    [] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  weight 1000 italic=true
+    coords=[] gsub=- gpos=- lookups=false
+    [] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 0 at 0xc33e0000
+    coords=[-16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWPS:0xc2b40000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 0 at 0xc2b40000
+    coords=[-16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWPS:0xc2b40000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 0 at 0xc2340000
+    coords=[-8192,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWPS:0xc2340000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 0 at 0x00000000
+    coords=[] gsub=- gpos=- lookups=false
+    [SWPS:0x00000000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 0 at 0x42340000
+    coords=[8192,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWPS:0x42340000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 0 at 0x42b40000
+    coords=[16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWPS:0x42b40000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 0 at 0x433e0000
+    coords=[16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWPS:0x42b40000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 1 at 0xc33e0000
+    coords=[0,-16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWPE:0xc2b40000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 1 at 0xc2b40000
+    coords=[0,-16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWPE:0xc2b40000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 1 at 0xc2340000
+    coords=[0,-8192,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWPE:0xc2340000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 1 at 0x00000000
+    coords=[] gsub=- gpos=- lookups=false
+    [SWPE:0x00000000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 1 at 0x42340000
+    coords=[0,8192,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWPE:0x42340000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 1 at 0x42b40000
+    coords=[0,16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWPE:0x42b40000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 1 at 0x433e0000
+    coords=[0,16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWPE:0x42b40000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 2 at 0xc2cc0000
+    coords=[0,0,-16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWC1:0xc0000000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 2 at 0xc0000000
+    coords=[0,0,-16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWC1:0xc0000000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 2 at 0xbf800000
+    coords=[0,0,-8192,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWC1:0xbf800000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 2 at 0x00000000
+    coords=[] gsub=- gpos=- lookups=false
+    [SWC1:0x00000000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 2 at 0x3f800000
+    coords=[0,0,8192,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWC1:0x3f800000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 2 at 0x40000000
+    coords=[0,0,16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWC1:0x40000000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 2 at 0x42cc0000
+    coords=[0,0,16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWC1:0x40000000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 3 at 0xc2cc0000
+    coords=[0,0,0,-16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWC2:0xc0000000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 3 at 0xc0000000
+    coords=[0,0,0,-16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWC2:0xc0000000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 3 at 0xbf800000
+    coords=[0,0,0,-8192,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWC2:0xbf800000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 3 at 0x00000000
+    coords=[] gsub=- gpos=- lookups=false
+    [SWC2:0x00000000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 3 at 0x3f800000
+    coords=[0,0,0,8192,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWC2:0x3f800000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 3 at 0x40000000
+    coords=[0,0,0,16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWC2:0x40000000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 3 at 0x42cc0000
+    coords=[0,0,0,16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWC2:0x40000000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 4 at 0xc2cc0000
+    coords=[0,0,0,0,-16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWC3:0xc0000000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 4 at 0xc0000000
+    coords=[0,0,0,0,-16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWC3:0xc0000000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 4 at 0xbf800000
+    coords=[0,0,0,0,-8192,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWC3:0xbf800000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 4 at 0x00000000
+    coords=[] gsub=- gpos=- lookups=false
+    [SWC3:0x00000000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 4 at 0x3f800000
+    coords=[0,0,0,0,8192,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWC3:0x3f800000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 4 at 0x40000000
+    coords=[0,0,0,0,16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWC3:0x40000000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 4 at 0x42cc0000
+    coords=[0,0,0,0,16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWC3:0x40000000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 5 at 0xc2cc0000
+    coords=[0,0,0,0,0,-16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWC4:0xc0000000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 5 at 0xc0000000
+    coords=[0,0,0,0,0,-16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWC4:0xc0000000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 5 at 0xbf800000
+    coords=[0,0,0,0,0,-8192,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWC4:0xbf800000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 5 at 0x00000000
+    coords=[] gsub=- gpos=- lookups=false
+    [SWC4:0x00000000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 5 at 0x3f800000
+    coords=[0,0,0,0,0,8192,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWC4:0x3f800000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 5 at 0x40000000
+    coords=[0,0,0,0,0,16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWC4:0x40000000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 5 at 0x42cc0000
+    coords=[0,0,0,0,0,16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SWC4:0x40000000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 6 at 0xc3960000
+    coords=[0,0,0,0,0,0,-16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SCOX:0xc3480000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 6 at 0xc3480000
+    coords=[0,0,0,0,0,0,-16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SCOX:0xc3480000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 6 at 0xc2c80000
+    coords=[0,0,0,0,0,0,-8192,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SCOX:0xc2c80000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 6 at 0x00000000
+    coords=[] gsub=- gpos=- lookups=false
+    [SCOX:0x00000000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 6 at 0x42c80000
+    coords=[0,0,0,0,0,0,8192,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SCOX:0x42c80000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 6 at 0x43480000
+    coords=[0,0,0,0,0,0,16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SCOX:0x43480000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 6 at 0x43960000
+    coords=[0,0,0,0,0,0,16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SCOX:0x43480000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 7 at 0xc3960000
+    coords=[0,0,0,0,0,0,0,-16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SCOY:0xc3480000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 7 at 0xc3480000
+    coords=[0,0,0,0,0,0,0,-16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SCOY:0xc3480000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 7 at 0xc2c80000
+    coords=[0,0,0,0,0,0,0,-8192,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SCOY:0xc2c80000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 7 at 0x00000000
+    coords=[] gsub=- gpos=- lookups=false
+    [SCOY:0x00000000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 7 at 0x42c80000
+    coords=[0,0,0,0,0,0,0,8192,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SCOY:0x42c80000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 7 at 0x43480000
+    coords=[0,0,0,0,0,0,0,16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SCOY:0x43480000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  axis 7 at 0x43960000
+    coords=[0,0,0,0,0,0,0,16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+    [SCOY:0x43480000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  maxima
+    coords=[16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,0,0,0] gsub=- gpos=- lookups=false
+    [SWPS:0x42b40000 SWPE:0x42b40000 SWC1:0x40000000 SWC2:0x40000000 SWC3:0x40000000 SWC4:0x40000000 SCOX:0x43480000 SCOY:0x43480000 SCSX:0x3ffffe00 SCSY:0x3ffffe00 GRX0:0x447a0000 GRY0:0x447a0000 GRX1:0x447a0000 GRY1:0x447a0000 GRX2:0x447a0000 GRY2:0x447a0000 GRR0:0x447a0000 GRR1:0x447a0000 COL1:0x40000000 COL2:0x40000000 COL3:0x40000000 ROTA:0x4406ff4c ROTX:0x43fa0000 ROTY:0x43fa0000 SKXA:0x42b40000 SKYA:0x42b40000 SKCX:0x43fa0000 SKCY:0x43fa0000 TRXX:0x40000000 TRYX:0x40000000 TRXY:0x40000000 TRYY:0x40000000 TRDX:0x43fa0000 TRDY:0x43fa0000 TLDX:0x43fa0000 TLDY:0x43fa0000 CLXI:0x43fa0000 CLYI:0x43fa0000 CLXA:0x43fa0000 CLYA:0x43fa0000 CLIO:0x43fa0000 APH1:0x00000000 APH2:0x00000000 APH3:0x00000000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  minima
+    coords=[-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,0,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384] gsub=- gpos=- lookups=false
+    [SWPS:0xc2b40000 SWPE:0xc2b40000 SWC1:0xc0000000 SWC2:0xc0000000 SWC3:0xc0000000 SWC4:0xc0000000 SCOX:0xc3480000 SCOY:0xc3480000 SCSX:0xc0000000 SCSY:0xc0000000 GRX0:0xc47a0000 GRY0:0xc47a0000 GRX1:0xc47a0000 GRY1:0xc47a0000 GRX2:0xc47a0000 GRY2:0xc47a0000 GRR0:0xc47a0000 GRR1:0xc47a0000 COL1:0xc0000000 COL2:0xc0000000 COL3:0xc0000000 ROTA:0x00000000 ROTX:0xc3fa0000 ROTY:0xc3fa0000 SKXA:0xc2b40000 SKYA:0xc2b40000 SKCX:0xc3fa0000 SKCY:0xc3fa0000 TRXX:0xc0000000 TRYX:0xc0000000 TRXY:0xc0000000 TRYY:0xc0000000 TRDX:0xc3fa0000 TRDY:0xc3fa0000 TLDX:0xc3fa0000 TLDY:0xc3fa0000 CLXI:0xc3fa0000 CLYI:0xc3fa0000 CLXA:0xc3fa0000 CLYA:0xc3fa0000 CLIO:0xc3fa0000 APH1:0xbf800000 APH2:0xbf800000 APH3:0xbf800000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  mixed
+    coords=[16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384,-16384] gsub=- gpos=- lookups=false
+    [SWPS:0x42b40000 SWPE:0x42b40000 SWC1:0x40000000 SWC2:0x40000000 SWC3:0x40000000 SWC4:0x40000000 SCOX:0x43480000 SCOY:0x43480000 SCSX:0x3ffffe00 SCSY:0x3ffffe00 GRX0:0x447a0000 GRY0:0x447a0000 GRX1:0x447a0000 GRY1:0x447a0000 GRX2:0x447a0000 GRY2:0x447a0000 GRR0:0x447a0000 GRR1:0x447a0000 COL1:0x40000000 COL2:0x40000000 COL3:0x40000000 ROTA:0x4406ff4c ROTX:0xc3fa0000 ROTY:0xc3fa0000 SKXA:0xc2b40000 SKYA:0xc2b40000 SKCX:0xc3fa0000 SKCY:0xc3fa0000 TRXX:0xc0000000 TRYX:0xc0000000 TRXY:0xc0000000 TRYY:0xc0000000 TRDX:0xc3fa0000 TRDY:0xc3fa0000 TLDX:0xc3fa0000 TLDY:0xc3fa0000 CLXI:0xc3fa0000 CLYI:0xc3fa0000 CLXA:0xc3fa0000 CLYA:0xc3fa0000 CLIO:0xc3fa0000 APH1:0xbf800000 APH2:0xbf800000 APH3:0xbf800000] width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+  normalized n=0
+    coords=[] gsub=- gpos=- lookups=false
+  normalized n=1
+    coords=[16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+  normalized n=3
+    coords=[-16384,-16384,-16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+  normalized n=5
+    coords=[4096,-8192,16384,12288,-4096,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0] gsub=- gpos=- lookups=false
+  normalized n=70
+    coords=[8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192,8192] gsub=- gpos=- lookups=false
+  normalized n=4
+    coords=[] gsub=- gpos=- lookups=false
+  named instance 0
+    coords=[] gsub=- gpos=- lookups=false
+    width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+    coords=[] gsub=- gpos=- lookups=false
+    width=0x3f800000/0x42c80000 style=normal weight=0x43c80000
+    coords=[] gsub=- gpos=- lookups=false
+face 1
+  none

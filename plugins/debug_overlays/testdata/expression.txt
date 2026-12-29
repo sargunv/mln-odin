@@ -1,0 +1,68 @@
+< expression
+> name org.maplibre.mlnrs.plugin.tile-debug-color
+> overload Fixed([]) Color 4
+> overload Fixed([Number]) Color 4
+< evaluate 0 10/500/300
+> color 3f59999a 3e9851ec 3edb3736 3f800000
+< evaluate 0 10/501/300
+> color 3f1b4f58 3e9851ec 3f59999a 3f800000
+< evaluate 0 0/0/0
+> color 3f403dba 3e9851ec 3f59999a 3f800000
+< evaluate 0 22/4194303/4194303
+> color 3f59999a 3e9851ec 3ec2e5a4 3f800000
+< evaluate 0 4294967295/4294967295/4294967295
+> color 3f59999a 3f120c04 3e9851ec 3f800000
+< evaluate 0 1/0/1
+> color 3f59999a 3eedea12 3e9851ec 3f800000
+< evaluate 0 1/1/0
+> color 3f59999a 3e9851ec 3f44aa5a 3f800000
+< evaluate 1 10/500/300 number:3fe8000000000000
+> color 3f59999a 3e9851ec 3edb3736 3f400000
+< evaluate 1 10/500/300 number:0000000000000000
+> color 3f59999a 3e9851ec 3edb3736 00000000
+< evaluate 1 10/500/300 number:8000000000000000
+> color 3f59999a 3e9851ec 3edb3736 80000000
+< evaluate 1 10/500/300 number:3ff0000000000000
+> color 3f59999a 3e9851ec 3edb3736 3f800000
+< evaluate 1 10/500/300 number:3fb999999999999a
+> color 3f59999a 3e9851ec 3edb3736 3dcccccd
+< evaluate 1 10/500/300 number:bfe0000000000000
+> color 3f59999a 3e9851ec 3edb3736 00000000
+< evaluate 1 10/500/300 number:3ff8000000000000
+> color 3f59999a 3e9851ec 3edb3736 3f800000
+< evaluate 1 10/500/300 number:3379b604aaaca626
+> color 3f59999a 3e9851ec 3edb3736 00000000
+< evaluate 1 10/500/300 number:7e37e43c8800759c
+> color 3f59999a 3e9851ec 3edb3736 3f800000
+< evaluate 1 10/500/300 number:nan
+> error org.maplibre.mlnrs.plugin.tile-debug-color alpha must be finite
+< evaluate 1 10/500/300 number:7ff0000000000000
+> error org.maplibre.mlnrs.plugin.tile-debug-color alpha must be finite
+< evaluate 1 10/500/300 number:fff0000000000000
+> error org.maplibre.mlnrs.plugin.tile-debug-color alpha must be finite
+< evaluate 0 none
+> error org.maplibre.mlnrs.plugin.tile-debug-color requires canonical tile context
+< evaluate 1 none number:3fe0000000000000
+> error org.maplibre.mlnrs.plugin.tile-debug-color requires canonical tile context
+< evaluate 1 none number:nan
+> error org.maplibre.mlnrs.plugin.tile-debug-color alpha must be finite
+< evaluate 0 10/500/300 number:3fe0000000000000
+> error org.maplibre.mlnrs.plugin.tile-debug-color expects () or (number)
+< evaluate 1 10/500/300
+> error org.maplibre.mlnrs.plugin.tile-debug-color expects () or (number)
+< evaluate 1 none
+> error org.maplibre.mlnrs.plugin.tile-debug-color expects () or (number)
+< evaluate 2 10/500/300
+> error org.maplibre.mlnrs.plugin.tile-debug-color expects () or (number)
+< evaluate 2 10/500/300 number:3fe0000000000000
+> error org.maplibre.mlnrs.plugin.tile-debug-color expects () or (number)
+< evaluate 1 10/500/300 null
+> error org.maplibre.mlnrs.plugin.tile-debug-color expects () or (number)
+< evaluate 1 10/500/300 boolean:1
+> error org.maplibre.mlnrs.plugin.tile-debug-color expects () or (number)
+< evaluate 1 10/500/300 string:0.5
+> error org.maplibre.mlnrs.plugin.tile-debug-color expects () or (number)
+< evaluate 1 10/500/300 number:3fe0000000000000 number:3fe0000000000000
+> error org.maplibre.mlnrs.plugin.tile-debug-color expects () or (number)
+< sweep 9
+> hash 1719de6d91573f0c

@@ -1,0 +1,589 @@
+file 196004
+font 0
+GSUB len 47600
+lookup 1 type 5 subtables 1
+ subtable 0 context len 78
+  context format 1 min 0..8 bytes 8 data 78
+  f1 format 1 coverage_offset 8 count 1 offsets [14] min 0..8 bytes 8 data 78 ranges 0..2 2..4 4..6 6..8
+  coverage format 1 population 1 min 0..6
+  rule_set 0 count 3 offsets [28 18 8] min 0..8 bytes 8 data 64 ranges 0..2 2..8
+  rule_set 0 rule 0 glyph_count 2 seq_lookup_count 1 input [378] records [1:2] min 0..10 bytes 10 data 36 ranges 0..2 2..4 4..6 6..10
+  rule_set 0 rule 1 glyph_count 2 seq_lookup_count 1 input [383] records [1:3] min 0..10 bytes 10 data 46 ranges 0..2 2..4 4..6 6..10
+  rule_set 0 rule 2 glyph_count 2 seq_lookup_count 1 input [413] records [1:3] min 0..10 bytes 10 data 56 ranges 0..2 2..4 4..6 6..10
+  rule_set 0 rules len 3 empty false get_end error Invalid index 3 for font collection
+  rule_sets len 1 empty false get_end error Invalid index 1 for font collection
+lookup 10 type 5 subtables 1
+ subtable 0 context len 1022
+  context format 2 min 0..12 bytes 12 data 1022
+  f2 format 2 coverage_offset 42 class_def_offset 26 count 2 offsets [0 12] min 0..12 bytes 12 data 1022 ranges 0..2 2..4 4..6 6..8 8..12
+  coverage format 1 population 1 min 0..6
+  class_def format 2 population 2 min 0..16
+  rule_set 0 null
+  rule_set 1 count 1 offsets [4] min 0..4 bytes 4 data 1010 ranges 0..2 2..4
+  rule_set 1 rule 0 glyph_count 2 seq_lookup_count 1 input [2] records [0:28] min 0..10 bytes 10 data 1006 ranges 0..2 2..4 4..6 6..10
+  rule_set 1 rules len 1 empty false get_end error Invalid index 1 for font collection
+  rule_sets len 2 empty false get_end error Invalid index 2 for font collection
+lookup 14 type 5 subtables 1
+ subtable 0 context len 3276
+  context format 2 min 0..22 bytes 22 data 3276
+  f2 format 2 coverage_offset 1006 class_def_offset 156 count 7 offsets [0 82 0 0 48 38 22] min 0..22 bytes 22 data 3276 ranges 0..2 2..4 4..6 6..8 8..22
+  coverage format 1 population 96 min 0..196
+  class_def format 2 population 179 min 0..850
+  rule_set 0 null
+  rule_set 1 count 4 offsets [58 42 26 10] min 0..10 bytes 10 data 3194 ranges 0..2 2..10
+  rule_set 1 rule 0 glyph_count 3 seq_lookup_count 2 input [2 3] records [1:15 2:15] min 0..16 bytes 16 data 3136 ranges 0..2 2..4 4..8 8..16
+  rule_set 1 rule 1 glyph_count 3 seq_lookup_count 2 input [3 2] records [1:15 2:15] min 0..16 bytes 16 data 3152 ranges 0..2 2..4 4..8 8..16
+  rule_set 1 rule 2 glyph_count 3 seq_lookup_count 2 input [2 2] records [1:15 2:15] min 0..16 bytes 16 data 3168 ranges 0..2 2..4 4..8 8..16
+  rule_set 1 rule 3 glyph_count 3 seq_lookup_count 2 input [3 3] records [1:15 2:15] min 0..16 bytes 16 data 3184 ranges 0..2 2..4 4..8 8..16
+  rule_set 1 rules len 4 empty false get_end error Invalid index 4 for font collection
+  rule_set 2 null
+  rule_set 3 null
+  rule_set 4 count 6 offsets [24 14 60 92 76 44] min 0..14 bytes 14 data 3228 ranges 0..2 2..14
+  rule_set 4 rule 0 glyph_count 2 seq_lookup_count 1 input [2] records [1:15] min 0..10 bytes 10 data 3204 ranges 0..2 2..4 4..6 6..10
+  rule_set 4 rule 1 glyph_count 2 seq_lookup_count 1 input [3] records [1:15] min 0..10 bytes 10 data 3214 ranges 0..2 2..4 4..6 6..10
+  rule_set 4 rule 2 glyph_count 3 seq_lookup_count 2 input [2 2] records [1:15 2:15] min 0..16 bytes 16 data 3168 ranges 0..2 2..4 4..8 8..16
+  rule_set 4 rule 3 glyph_count 3 seq_lookup_count 2 input [2 3] records [1:15 2:15] min 0..16 bytes 16 data 3136 ranges 0..2 2..4 4..8 8..16
+  rule_set 4 rule 4 glyph_count 3 seq_lookup_count 2 input [3 2] records [1:15 2:15] min 0..16 bytes 16 data 3152 ranges 0..2 2..4 4..8 8..16
+  rule_set 4 rule 5 glyph_count 3 seq_lookup_count 2 input [3 3] records [1:15 2:15] min 0..16 bytes 16 data 3184 ranges 0..2 2..4 4..8 8..16
+  rule_set 4 rules len 6 empty false get_end error Invalid index 6 for font collection
+  rule_set 5 count 4 offsets [70 102 86 54] min 0..10 bytes 10 data 3238 ranges 0..2 2..10
+  rule_set 5 rule 0 glyph_count 3 seq_lookup_count 2 input [2 2] records [1:15 2:15] min 0..16 bytes 16 data 3168 ranges 0..2 2..4 4..8 8..16
+  rule_set 5 rule 1 glyph_count 3 seq_lookup_count 2 input [2 3] records [1:15 2:15] min 0..16 bytes 16 data 3136 ranges 0..2 2..4 4..8 8..16
+  rule_set 5 rule 2 glyph_count 3 seq_lookup_count 2 input [3 2] records [1:15 2:15] min 0..16 bytes 16 data 3152 ranges 0..2 2..4 4..8 8..16
+  rule_set 5 rule 3 glyph_count 3 seq_lookup_count 2 input [3 3] records [1:15 2:15] min 0..16 bytes 16 data 3184 ranges 0..2 2..4 4..8 8..16
+  rule_set 5 rules len 4 empty false get_end error Invalid index 4 for font collection
+  rule_set 6 count 1 offsets [4] min 0..4 bytes 4 data 3254 ranges 0..2 2..4
+  rule_set 6 rule 0 glyph_count 3 seq_lookup_count 1 input [1 2] records [2:15] min 0..12 bytes 12 data 3250 ranges 0..2 2..4 4..8 8..12
+  rule_set 6 rules len 1 empty false get_end error Invalid index 1 for font collection
+  rule_sets len 7 empty false get_end error Invalid index 7 for font collection
+lookup 16 type 5 subtables 1
+ subtable 0 context len 3828
+  context format 2 min 0..12 bytes 12 data 3828
+  f2 format 2 coverage_offset 192 class_def_offset 44 count 2 offsets [0 12] min 0..12 bytes 12 data 3828 ranges 0..2 2..4 4..6 6..8 8..12
+  coverage format 1 population 1 min 0..6
+  class_def format 2 population 136 min 0..148
+  rule_set 0 null
+  rule_set 1 count 2 offsets [20 6] min 0..6 bytes 6 data 3816 ranges 0..2 2..6
+  rule_set 1 rule 0 glyph_count 3 seq_lookup_count 1 input [4 2] records [2:35] min 0..12 bytes 12 data 3796 ranges 0..2 2..4 4..8 8..12
+  rule_set 1 rule 1 glyph_count 4 seq_lookup_count 1 input [4 3 2] records [3:35] min 0..14 bytes 14 data 3810 ranges 0..2 2..4 4..10 10..14
+  rule_set 1 rules len 2 empty false get_end error Invalid index 2 for font collection
+  rule_sets len 2 empty false get_end error Invalid index 2 for font collection
+lookup 17 type 5 subtables 1
+ subtable 0 context len 4048
+  context format 2 min 0..12 bytes 12 data 4048
+  f2 format 2 coverage_offset 412 class_def_offset 28 count 2 offsets [0 12] min 0..12 bytes 12 data 4048 ranges 0..2 2..4 4..6 6..8 8..12
+  coverage format 1 population 1 min 0..6
+  class_def format 2 population 115 min 0..184
+  rule_set 0 null
+  rule_set 1 count 1 offsets [4] min 0..4 bytes 4 data 4036 ranges 0..2 2..4
+  rule_set 1 rule 0 glyph_count 3 seq_lookup_count 1 input [3 2] records [0:18] min 0..12 bytes 12 data 4032 ranges 0..2 2..4 4..8 8..12
+  rule_set 1 rules len 1 empty false get_end error Invalid index 1 for font collection
+  rule_sets len 2 empty false get_end error Invalid index 2 for font collection
+lookup 20 type 6 subtables 1
+ subtable 0 chain len 6064
+  chain format 2 min 0..38 bytes 38 data 6064
+  c2 format 2 coverage_offset 1804 class_def_offsets 1188 1004 550 count 13 offsets [0 532 478 412 370 348 330 284 276 110 66 48 38] min 0..38 bytes 38 data 6064 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..38
+  coverage format 1 population 44 min 0..92
+  backtrack_class_def format 2 population 339 min 0..616
+  input_class_def format 2 population 44 min 0..184
+  lookahead_class_def format 2 population 236 min 0..454
+  rule_set 0 null
+  rule_set 1 count 1 offsets [4] min 0..4 bytes 4 data 5532 ranges 0..2 2..4
+  rule_set 1 rule 0 backtrack 0 [] input 2 [11] lookahead 0 [] seq_lookup_count 1 records [1:29] min 0..14 bytes 14 data 5528 ranges 0..2 2..2 2..4 4..6 6..8 8..8 8..10 10..14
+  rule_set 1 rules len 1 empty false get_end error Invalid index 1 for font collection
+  rule_set 2 count 3 offsets [40 26 8] min 0..8 bytes 8 data 5586 ranges 0..2 2..8
+  rule_set 2 rule 0 backtrack 0 [] input 1 [] lookahead 1 [2] seq_lookup_count 1 records [0:29] min 0..14 bytes 14 data 5546 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 2 rule 1 backtrack 0 [] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:29] min 0..14 bytes 14 data 5560 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 2 rule 2 backtrack 0 [] input 2 [11] lookahead 0 [] seq_lookup_count 2 records [1:28 0:29] min 0..18 bytes 18 data 5578 ranges 0..2 2..2 2..4 4..6 6..8 8..8 8..10 10..18
+  rule_set 2 rules len 3 empty false get_end error Invalid index 3 for font collection
+  rule_set 3 count 4 offsets [52 38 24 10] min 0..10 bytes 10 data 5652 ranges 0..2 2..10
+  rule_set 3 rule 0 backtrack 0 [] input 1 [] lookahead 1 [2] seq_lookup_count 1 records [0:28] min 0..14 bytes 14 data 5600 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 3 rule 1 backtrack 0 [] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:28] min 0..14 bytes 14 data 5614 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 3 rule 2 backtrack 0 [] input 1 [] lookahead 1 [3] seq_lookup_count 1 records [0:28] min 0..14 bytes 14 data 5628 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 3 rule 3 backtrack 0 [] input 2 [11] lookahead 0 [] seq_lookup_count 1 records [1:30] min 0..14 bytes 14 data 5642 ranges 0..2 2..2 2..4 4..6 6..8 8..8 8..10 10..14
+  rule_set 3 rules len 4 empty false get_end error Invalid index 4 for font collection
+  rule_set 4 count 6 offsets [148 134 66 28 116 14] min 0..14 bytes 14 data 5694 ranges 0..2 2..14
+  rule_set 4 rule 0 backtrack 0 [] input 1 [] lookahead 1 [2] seq_lookup_count 1 records [0:29] min 0..14 bytes 14 data 5546 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 4 rule 1 backtrack 0 [] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:29] min 0..14 bytes 14 data 5560 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 4 rule 2 backtrack 0 [] input 1 [] lookahead 1 [3] seq_lookup_count 1 records [0:28] min 0..14 bytes 14 data 5628 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 4 rule 3 backtrack 0 [] input 1 [] lookahead 1 [4] seq_lookup_count 1 records [0:28] min 0..14 bytes 14 data 5666 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 4 rule 4 backtrack 0 [] input 2 [11] lookahead 0 [] seq_lookup_count 2 records [1:28 0:29] min 0..18 bytes 18 data 5578 ranges 0..2 2..2 2..4 4..6 6..8 8..8 8..10 10..18
+  rule_set 4 rule 5 backtrack 1 [4] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:28] min 0..14 bytes 14 data 5680 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 4 rules len 6 empty false get_end error Invalid index 6 for font collection
+  rule_set 5 count 3 offsets [170 156 8] min 0..8 bytes 8 data 5716 ranges 0..2 2..8
+  rule_set 5 rule 0 backtrack 0 [] input 1 [] lookahead 1 [2] seq_lookup_count 1 records [0:29] min 0..14 bytes 14 data 5546 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 5 rule 1 backtrack 0 [] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:29] min 0..14 bytes 14 data 5560 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 5 rule 2 backtrack 0 [] input 2 [11] lookahead 0 [] seq_lookup_count 1 records [0:29] min 0..14 bytes 14 data 5708 ranges 0..2 2..2 2..4 4..6 6..8 8..8 8..10 10..14
+  rule_set 5 rules len 3 empty false get_end error Invalid index 3 for font collection
+  rule_set 6 count 1 offsets [4] min 0..4 bytes 4 data 5734 ranges 0..2 2..4
+  rule_set 6 rule 0 backtrack 0 [] input 2 [11] lookahead 0 [] seq_lookup_count 1 records [1:28] min 0..14 bytes 14 data 5730 ranges 0..2 2..2 2..4 4..6 6..8 8..8 8..10 10..14
+  rule_set 6 rules len 1 empty false get_end error Invalid index 1 for font collection
+  rule_set 7 count 6 offsets [100 32 180 166 152 14] min 0..14 bytes 14 data 5780 ranges 0..2 2..14
+  rule_set 7 rule 0 backtrack 1 [4] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:28] min 0..14 bytes 14 data 5680 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 7 rule 1 backtrack 0 [] input 2 [12] lookahead 0 [] seq_lookup_count 1 records [0:34] min 0..14 bytes 14 data 5748 ranges 0..2 2..2 2..4 4..6 6..8 8..8 8..10 10..14
+  rule_set 7 rule 2 backtrack 0 [] input 1 [] lookahead 1 [2] seq_lookup_count 1 records [0:28] min 0..14 bytes 14 data 5600 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 7 rule 3 backtrack 0 [] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:28] min 0..14 bytes 14 data 5614 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 7 rule 4 backtrack 0 [] input 1 [] lookahead 1 [3] seq_lookup_count 1 records [0:28] min 0..14 bytes 14 data 5628 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 7 rule 5 backtrack 0 [] input 2 [11] lookahead 0 [] seq_lookup_count 2 records [0:28 1:29] min 0..18 bytes 18 data 5766 ranges 0..2 2..2 2..4 4..6 6..8 8..8 8..10 10..18
+  rule_set 7 rules len 6 empty false get_end error Invalid index 6 for font collection
+  rule_set 8 count 3 offsets [174 188 160] min 0..8 bytes 8 data 5788 ranges 0..2 2..8
+  rule_set 8 rule 0 backtrack 0 [] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:28] min 0..14 bytes 14 data 5614 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 8 rule 1 backtrack 0 [] input 1 [] lookahead 1 [2] seq_lookup_count 1 records [0:28] min 0..14 bytes 14 data 5600 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 8 rule 2 backtrack 0 [] input 1 [] lookahead 1 [3] seq_lookup_count 1 records [0:28] min 0..14 bytes 14 data 5628 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 8 rules len 3 empty false get_end error Invalid index 3 for font collection
+  rule_set 9 count 10 offsets [152 138 124 110 96 82 68 52 38 22] min 0..22 bytes 22 data 5954 ranges 0..2 2..22
+  rule_set 9 rule 0 backtrack 1 [1] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:37] min 0..14 bytes 14 data 5802 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 9 rule 1 backtrack 1 [2] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:37] min 0..14 bytes 14 data 5816 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 9 rule 2 backtrack 1 [3] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:37] min 0..14 bytes 14 data 5830 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 9 rule 3 backtrack 1 [6] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:37] min 0..14 bytes 14 data 5844 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 9 rule 4 backtrack 1 [7] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:37] min 0..14 bytes 14 data 5858 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 9 rule 5 backtrack 1 [8] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:37] min 0..14 bytes 14 data 5872 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 9 rule 6 backtrack 1 [9] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:37] min 0..14 bytes 14 data 5886 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 9 rule 7 backtrack 2 [10 4] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:37] min 0..16 bytes 16 data 5902 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 9 rule 8 backtrack 1 [11] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:37] min 0..14 bytes 14 data 5916 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 9 rule 9 backtrack 2 [5 4] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:37] min 0..16 bytes 16 data 5932 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 9 rules len 10 empty false get_end error Invalid index 10 for font collection
+  rule_set 10 count 6 offsets [182 126 112 30 82 14] min 0..14 bytes 14 data 5998 ranges 0..2 2..14
+  rule_set 10 rule 0 backtrack 1 [2] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:37] min 0..14 bytes 14 data 5816 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 10 rule 1 backtrack 1 [8] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:37] min 0..14 bytes 14 data 5872 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 10 rule 2 backtrack 1 [9] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:37] min 0..14 bytes 14 data 5886 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 10 rule 3 backtrack 1 [10] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:37] min 0..14 bytes 14 data 5968 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 10 rule 4 backtrack 1 [11] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:37] min 0..14 bytes 14 data 5916 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 10 rule 5 backtrack 2 [5 4] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:38] min 0..16 bytes 16 data 5984 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 10 rules len 6 empty false get_end error Invalid index 6 for font collection
+  rule_set 11 count 1 offsets [4] min 0..4 bytes 4 data 6016 ranges 0..2 2..4
+  rule_set 11 rule 0 backtrack 1 [1] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:28] min 0..14 bytes 14 data 6012 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 11 rules len 1 empty false get_end error Invalid index 1 for font collection
+  rule_set 12 count 4 offsets [224 210 196 182] min 0..10 bytes 10 data 6026 ranges 0..2 2..10
+  rule_set 12 rule 0 backtrack 1 [1] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:37] min 0..14 bytes 14 data 5802 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 12 rule 1 backtrack 1 [2] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:37] min 0..14 bytes 14 data 5816 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 12 rule 2 backtrack 1 [3] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:37] min 0..14 bytes 14 data 5830 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 12 rule 3 backtrack 1 [6] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:37] min 0..14 bytes 14 data 5844 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 12 rules len 4 empty false get_end error Invalid index 4 for font collection
+  rule_sets len 13 empty false get_end error Invalid index 13 for font collection
+lookup 21 type 6 subtables 1
+ subtable 0 chain len 6922
+  chain format 2 min 0..16 bytes 16 data 6922
+  c2 format 2 coverage_offset 6852 class_def_offsets 0 708 272 count 2 offsets [0 16] min 0..16 bytes 16 data 6922 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..16
+  coverage format 1 population 1 min 0..6
+  backtrack_class_def error An offset was unexpectedly null
+  input_class_def format 2 population 32 min 0..142
+  lookahead_class_def format 2 population 89 min 0..436
+  rule_set 0 null
+  rule_set 1 count 13 offsets [238 224 202 184 166 152 134 116 102 80 62 44 28] min 0..28 bytes 28 data 6906 ranges 0..2 2..28
+  rule_set 1 rule 0 backtrack 0 [] input 2 [2] lookahead 2 [1 2] seq_lookup_count 1 records [0:31] min 0..18 bytes 18 data 6668 ranges 0..2 2..2 2..4 4..6 6..8 8..12 12..14 14..18
+  rule_set 1 rule 1 backtrack 0 [] input 2 [2] lookahead 0 [] seq_lookup_count 1 records [0:29] min 0..14 bytes 14 data 6682 ranges 0..2 2..2 2..4 4..6 6..8 8..8 8..10 10..14
+  rule_set 1 rule 2 backtrack 0 [] input 2 [3] lookahead 2 [1 2] seq_lookup_count 2 records [0:29 1:40] min 0..22 bytes 22 data 6704 ranges 0..2 2..2 2..4 4..6 6..8 8..12 12..14 14..22
+  rule_set 1 rule 3 backtrack 0 [] input 2 [3] lookahead 0 [] seq_lookup_count 2 records [0:29 1:39] min 0..18 bytes 18 data 6722 ranges 0..2 2..2 2..4 4..6 6..8 8..8 8..10 10..18
+  rule_set 1 rule 4 backtrack 0 [] input 2 [4] lookahead 2 [1 2] seq_lookup_count 1 records [1:40] min 0..18 bytes 18 data 6740 ranges 0..2 2..2 2..4 4..6 6..8 8..12 12..14 14..18
+  rule_set 1 rule 5 backtrack 0 [] input 2 [4] lookahead 0 [] seq_lookup_count 1 records [1:39] min 0..14 bytes 14 data 6754 ranges 0..2 2..2 2..4 4..6 6..8 8..8 8..10 10..14
+  rule_set 1 rule 6 backtrack 0 [] input 2 [5] lookahead 2 [1 2] seq_lookup_count 1 records [0:30] min 0..18 bytes 18 data 6772 ranges 0..2 2..2 2..4 4..6 6..8 8..12 12..14 14..18
+  rule_set 1 rule 7 backtrack 0 [] input 2 [6] lookahead 2 [1 2] seq_lookup_count 1 records [0:32] min 0..18 bytes 18 data 6790 ranges 0..2 2..2 2..4 4..6 6..8 8..12 12..14 14..18
+  rule_set 1 rule 8 backtrack 0 [] input 2 [6] lookahead 0 [] seq_lookup_count 1 records [0:28] min 0..14 bytes 14 data 6804 ranges 0..2 2..2 2..4 4..6 6..8 8..8 8..10 10..14
+  rule_set 1 rule 9 backtrack 0 [] input 2 [8] lookahead 2 [1 2] seq_lookup_count 2 records [0:28 1:40] min 0..22 bytes 22 data 6826 ranges 0..2 2..2 2..4 4..6 6..8 8..12 12..14 14..22
+  rule_set 1 rule 10 backtrack 0 [] input 2 [8] lookahead 0 [] seq_lookup_count 2 records [0:28 1:39] min 0..18 bytes 18 data 6844 ranges 0..2 2..2 2..4 4..6 6..8 8..8 8..10 10..18
+  rule_set 1 rule 11 backtrack 0 [] input 2 [7] lookahead 0 [] seq_lookup_count 2 records [1:28 0:33] min 0..18 bytes 18 data 6862 ranges 0..2 2..2 2..4 4..6 6..8 8..8 8..10 10..18
+  rule_set 1 rule 12 backtrack 0 [] input 1 [] lookahead 2 [1 2] seq_lookup_count 1 records [0:30] min 0..16 bytes 16 data 6878 ranges 0..2 2..2 2..4 4..4 4..6 6..10 10..12 12..16
+  rule_set 1 rules len 13 empty false get_end error Invalid index 13 for font collection
+  rule_sets len 2 empty false get_end error Invalid index 2 for font collection
+lookup 22 type 5 subtables 1
+ subtable 0 context len 7438
+  context format 2 min 0..12 bytes 12 data 7438
+  f2 format 2 coverage_offset 494 class_def_offset 28 count 2 offsets [0 12] min 0..12 bytes 12 data 7438 ranges 0..2 2..4 4..6 6..8 8..12
+  coverage format 1 population 5 min 0..14
+  class_def format 2 population 96 min 0..466
+  rule_set 0 null
+  rule_set 1 count 1 offsets [4] min 0..4 bytes 4 data 7426 ranges 0..2 2..4
+  rule_set 1 rule 0 glyph_count 3 seq_lookup_count 1 input [2 3] records [0:41] min 0..12 bytes 12 data 7422 ranges 0..2 2..4 4..8 8..12
+  rule_set 1 rules len 1 empty false get_end error Invalid index 1 for font collection
+  rule_sets len 2 empty false get_end error Invalid index 2 for font collection
+lookup 23 type 5 subtables 1
+ subtable 0 context len 7646
+  context format 2 min 0..12 bytes 12 data 7646
+  f2 format 2 coverage_offset 4010 class_def_offset 28 count 2 offsets [0 12] min 0..12 bytes 12 data 7646 ranges 0..2 2..4 4..6 6..8 8..12
+  coverage format 1 population 1 min 0..6
+  class_def format 2 population 129 min 0..172
+  rule_set 0 null
+  rule_set 1 count 1 offsets [4] min 0..4 bytes 4 data 7634 ranges 0..2 2..4
+  rule_set 1 rule 0 glyph_count 3 seq_lookup_count 1 input [3 2] records [2:36] min 0..12 bytes 12 data 7630 ranges 0..2 2..4 4..8 8..12
+  rule_set 1 rules len 1 empty false get_end error Invalid index 1 for font collection
+  rule_sets len 2 empty false get_end error Invalid index 2 for font collection
+lookup 24 type 5 subtables 1
+ subtable 0 context len 7992
+  context format 2 min 0..22 bytes 22 data 7992
+  f2 format 2 coverage_offset 320 class_def_offset 82 count 7 offsets [0 36 0 0 22 22 22] min 0..22 bytes 22 data 7992 ranges 0..2 2..4 4..6 6..8 8..22
+  coverage format 1 population 7 min 0..18
+  class_def format 2 population 160 min 0..238
+  rule_set 0 null
+  rule_set 1 count 4 offsets [34 4160 22 10] min 0..10 bytes 10 data 7956 ranges 0..2 2..10
+  rule_set 1 rule 0 glyph_count 3 seq_lookup_count 1 input [3 2] records [2:35] min 0..12 bytes 12 data 7922 ranges 0..2 2..4 4..8 8..12
+  rule_set 1 rule 1 glyph_count 3 seq_lookup_count 1 input [4 2] records [2:35] min 0..12 bytes 12 data 3796 ranges 0..2 2..4 4..8 8..12
+  rule_set 1 rule 2 glyph_count 3 seq_lookup_count 1 input [5 2] records [2:35] min 0..12 bytes 12 data 7934 ranges 0..2 2..4 4..8 8..12
+  rule_set 1 rule 3 glyph_count 3 seq_lookup_count 1 input [6 2] records [2:35] min 0..12 bytes 12 data 7946 ranges 0..2 2..4 4..8 8..12
+  rule_set 1 rules len 4 empty false get_end error Invalid index 4 for font collection
+  rule_set 2 null
+  rule_set 3 null
+  rule_set 4 count 1 offsets [4] min 0..4 bytes 4 data 7970 ranges 0..2 2..4
+  rule_set 4 rule 0 glyph_count 2 seq_lookup_count 1 input [2] records [1:35] min 0..10 bytes 10 data 7966 ranges 0..2 2..4 4..6 6..10
+  rule_set 4 rules len 1 empty false get_end error Invalid index 1 for font collection
+  rule_set 5 count 1 offsets [4] min 0..4 bytes 4 data 7970 ranges 0..2 2..4
+  rule_set 5 rule 0 glyph_count 2 seq_lookup_count 1 input [2] records [1:35] min 0..10 bytes 10 data 7966 ranges 0..2 2..4 4..6 6..10
+  rule_set 5 rules len 1 empty false get_end error Invalid index 1 for font collection
+  rule_set 6 count 1 offsets [4] min 0..4 bytes 4 data 7970 ranges 0..2 2..4
+  rule_set 6 rule 0 glyph_count 2 seq_lookup_count 1 input [2] records [1:35] min 0..10 bytes 10 data 7966 ranges 0..2 2..4 4..6 6..10
+  rule_set 6 rules len 1 empty false get_end error Invalid index 1 for font collection
+  rule_sets len 7 empty false get_end error Invalid index 7 for font collection
+lookup 25 type 5 subtables 1
+ subtable 0 context len 8388
+  context format 2 min 0..20 bytes 20 data 8388
+  f2 format 2 coverage_offset 374 class_def_offset 70 count 6 offsets [0 0 0 0 0 20] min 0..20 bytes 20 data 8388 ranges 0..2 2..4 4..6 6..8 8..20
+  coverage format 1 population 5 min 0..14
+  class_def format 2 population 90 min 0..304
+  rule_set 0 null
+  rule_set 1 null
+  rule_set 2 null
+  rule_set 3 null
+  rule_set 4 null
+  rule_set 5 count 4 offsets [40 30 20 10] min 0..10 bytes 10 data 8368 ranges 0..2 2..10
+  rule_set 5 rule 0 glyph_count 2 seq_lookup_count 1 input [4] records [0:42] min 0..10 bytes 10 data 8328 ranges 0..2 2..4 4..6 6..10
+  rule_set 5 rule 1 glyph_count 2 seq_lookup_count 1 input [1] records [0:43] min 0..10 bytes 10 data 8338 ranges 0..2 2..4 4..6 6..10
+  rule_set 5 rule 2 glyph_count 2 seq_lookup_count 1 input [2] records [0:44] min 0..10 bytes 10 data 8348 ranges 0..2 2..4 4..6 6..10
+  rule_set 5 rule 3 glyph_count 2 seq_lookup_count 1 input [3] records [0:45] min 0..10 bytes 10 data 8358 ranges 0..2 2..4 4..6 6..10
+  rule_set 5 rules len 4 empty false get_end error Invalid index 4 for font collection
+  rule_sets len 6 empty false get_end error Invalid index 6 for font collection
+lookup 26 type 5 subtables 1
+ subtable 0 context len 8864
+  context format 2 min 0..12 bytes 12 data 8864
+  f2 format 2 coverage_offset 414 class_def_offset 56 count 2 offsets [0 12] min 0..12 bytes 12 data 8864 ranges 0..2 2..4 4..6 6..8 8..12
+  coverage format 1 population 25 min 0..54
+  class_def format 2 population 204 min 0..358
+  rule_set 0 null
+  rule_set 1 count 3 offsets [32 18 8] min 0..8 bytes 8 data 8852 ranges 0..2 2..8
+  rule_set 1 rule 0 glyph_count 3 seq_lookup_count 1 input [3 2] records [0:46] min 0..12 bytes 12 data 8820 ranges 0..2 2..4 4..8 8..12
+  rule_set 1 rule 1 glyph_count 4 seq_lookup_count 1 input [3 4 2] records [0:46] min 0..14 bytes 14 data 8834 ranges 0..2 2..4 4..10 10..14
+  rule_set 1 rule 2 glyph_count 2 seq_lookup_count 1 input [5] records [0:46] min 0..10 bytes 10 data 8844 ranges 0..2 2..4 4..6 6..10
+  rule_set 1 rules len 3 empty false get_end error Invalid index 3 for font collection
+  rule_sets len 2 empty false get_end error Invalid index 2 for font collection
+lookup 27 type 5 subtables 1
+ subtable 0 context len 10246
+  context format 2 min 0..12 bytes 12 data 10246
+  f2 format 2 coverage_offset 1350 class_def_offset 176 count 2 offsets [0 12] min 0..12 bytes 12 data 10246 ranges 0..2 2..4 4..6 6..8 8..12
+  coverage format 1 population 10 min 0..24
+  class_def format 1 population 584 min 0..1174
+  rule_set 0 null
+  rule_set 1 count 12 offsets [152 140 128 118 108 96 84 74 62 50 38 26] min 0..26 bytes 26 data 10234 ranges 0..2 2..26
+  rule_set 1 rule 0 glyph_count 3 seq_lookup_count 1 input [2 3] records [0:47] min 0..12 bytes 12 data 10082 ranges 0..2 2..4 4..8 8..12
+  rule_set 1 rule 1 glyph_count 3 seq_lookup_count 1 input [2 8] records [0:48] min 0..12 bytes 12 data 10094 ranges 0..2 2..4 4..8 8..12
+  rule_set 1 rule 2 glyph_count 3 seq_lookup_count 1 input [2 9] records [0:47] min 0..12 bytes 12 data 10106 ranges 0..2 2..4 4..8 8..12
+  rule_set 1 rule 3 glyph_count 2 seq_lookup_count 1 input [4] records [0:47] min 0..10 bytes 10 data 10116 ranges 0..2 2..4 4..6 6..10
+  rule_set 1 rule 4 glyph_count 2 seq_lookup_count 1 input [5] records [0:48] min 0..10 bytes 10 data 10126 ranges 0..2 2..4 4..6 6..10
+  rule_set 1 rule 5 glyph_count 3 seq_lookup_count 1 input [7 3] records [0:47] min 0..12 bytes 12 data 10138 ranges 0..2 2..4 4..8 8..12
+  rule_set 1 rule 6 glyph_count 3 seq_lookup_count 1 input [7 8] records [0:48] min 0..12 bytes 12 data 10150 ranges 0..2 2..4 4..8 8..12
+  rule_set 1 rule 7 glyph_count 2 seq_lookup_count 1 input [6] records [0:49] min 0..10 bytes 10 data 10160 ranges 0..2 2..4 4..6 6..10
+  rule_set 1 rule 8 glyph_count 3 seq_lookup_count 1 input [2 10] records [0:47] min 0..12 bytes 12 data 10172 ranges 0..2 2..4 4..8 8..12
+  rule_set 1 rule 9 glyph_count 3 seq_lookup_count 1 input [2 11] records [0:47] min 0..12 bytes 12 data 10184 ranges 0..2 2..4 4..8 8..12
+  rule_set 1 rule 10 glyph_count 3 seq_lookup_count 1 input [7 10] records [0:47] min 0..12 bytes 12 data 10196 ranges 0..2 2..4 4..8 8..12
+  rule_set 1 rule 11 glyph_count 3 seq_lookup_count 1 input [7 11] records [0:47] min 0..12 bytes 12 data 10208 ranges 0..2 2..4 4..8 8..12
+  rule_set 1 rules len 12 empty false get_end error Invalid index 12 for font collection
+  rule_sets len 2 empty false get_end error Invalid index 2 for font collection
+lookup 50 type 6 subtables 1
+ subtable 0 chain len 14758
+  chain format 2 min 0..32 bytes 32 data 14758
+  c2 format 2 coverage_offset 3166 class_def_offsets 2232 1646 1318 count 10 offsets [0 960 724 538 282 224 36 32 32 32] min 0..32 bytes 32 data 14758 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..32
+  coverage format 2 population 130 min 0..214
+  backtrack_class_def format 2 population 373 min 0..934
+  input_class_def format 2 population 130 min 0..586
+  lookahead_class_def format 2 population 59 min 0..328
+  rule_set 0 null
+  rule_set 1 count 20 offsets [340 322 304 286 268 250 234 218 202 186 170 154 140 126 112 98 84 70 56 42] min 0..42 bytes 42 data 13798 ranges 0..2 2..42
+  rule_set 1 rule 0 backtrack 2 [1 3] input 1 [] lookahead 1 [3] seq_lookup_count 1 records [0:55] min 0..18 bytes 18 data 13458 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 1 rule 1 backtrack 2 [1 3] input 1 [] lookahead 1 [4] seq_lookup_count 1 records [0:56] min 0..18 bytes 18 data 13476 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 1 rule 2 backtrack 2 [1 3] input 1 [] lookahead 1 [5] seq_lookup_count 1 records [0:58] min 0..18 bytes 18 data 13494 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 1 rule 3 backtrack 2 [1 3] input 1 [] lookahead 1 [6] seq_lookup_count 1 records [0:59] min 0..18 bytes 18 data 13512 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 1 rule 4 backtrack 2 [1 3] input 1 [] lookahead 1 [7] seq_lookup_count 1 records [0:59] min 0..18 bytes 18 data 13530 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 1 rule 5 backtrack 2 [1 3] input 1 [] lookahead 1 [8] seq_lookup_count 1 records [0:61] min 0..18 bytes 18 data 13548 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 1 rule 6 backtrack 1 [2] input 1 [] lookahead 1 [3] seq_lookup_count 1 records [0:54] min 0..16 bytes 16 data 13564 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 1 rule 7 backtrack 1 [2] input 1 [] lookahead 1 [4] seq_lookup_count 1 records [0:56] min 0..16 bytes 16 data 13580 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 1 rule 8 backtrack 1 [2] input 1 [] lookahead 1 [5] seq_lookup_count 1 records [0:57] min 0..16 bytes 16 data 13596 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 1 rule 9 backtrack 1 [2] input 1 [] lookahead 1 [6] seq_lookup_count 1 records [0:59] min 0..16 bytes 16 data 13612 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 1 rule 10 backtrack 1 [2] input 1 [] lookahead 1 [7] seq_lookup_count 1 records [0:59] min 0..16 bytes 16 data 13628 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 1 rule 11 backtrack 1 [2] input 1 [] lookahead 1 [8] seq_lookup_count 1 records [0:60] min 0..16 bytes 16 data 13644 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 1 rule 12 backtrack 1 [1] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:34] min 0..14 bytes 14 data 13658 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 1 rule 13 backtrack 0 [] input 1 [] lookahead 1 [3] seq_lookup_count 1 records [0:55] min 0..14 bytes 14 data 13672 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 1 rule 14 backtrack 0 [] input 1 [] lookahead 1 [4] seq_lookup_count 1 records [0:56] min 0..14 bytes 14 data 13686 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 1 rule 15 backtrack 0 [] input 1 [] lookahead 1 [5] seq_lookup_count 1 records [0:58] min 0..14 bytes 14 data 13700 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 1 rule 16 backtrack 0 [] input 1 [] lookahead 1 [6] seq_lookup_count 1 records [0:59] min 0..14 bytes 14 data 13714 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 1 rule 17 backtrack 0 [] input 1 [] lookahead 1 [7] seq_lookup_count 1 records [0:59] min 0..14 bytes 14 data 13728 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 1 rule 18 backtrack 0 [] input 1 [] lookahead 1 [8] seq_lookup_count 1 records [0:60] min 0..14 bytes 14 data 13742 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 1 rule 19 backtrack 0 [] input 1 [] lookahead 1 [9] seq_lookup_count 1 records [0:52] min 0..14 bytes 14 data 13756 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 1 rules len 20 empty false get_end error Invalid index 20 for font collection
+  rule_set 2 count 22 offsets [576 558 218 522 504 486 200 184 168 152 136 120 104 88 376 362 348 74 320 60 46 278] min 0..46 bytes 46 data 14034 ranges 0..2 2..46
+  rule_set 2 rule 0 backtrack 2 [1 3] input 1 [] lookahead 1 [3] seq_lookup_count 1 records [0:55] min 0..18 bytes 18 data 13458 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 2 rule 1 backtrack 2 [1 3] input 1 [] lookahead 1 [4] seq_lookup_count 1 records [0:56] min 0..18 bytes 18 data 13476 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 2 rule 2 backtrack 2 [1 3] input 1 [] lookahead 1 [5] seq_lookup_count 1 records [0:57] min 0..18 bytes 18 data 13816 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 2 rule 3 backtrack 2 [1 3] input 1 [] lookahead 1 [6] seq_lookup_count 1 records [0:59] min 0..18 bytes 18 data 13512 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 2 rule 4 backtrack 2 [1 3] input 1 [] lookahead 1 [7] seq_lookup_count 1 records [0:59] min 0..18 bytes 18 data 13530 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 2 rule 5 backtrack 2 [1 3] input 1 [] lookahead 1 [8] seq_lookup_count 1 records [0:61] min 0..18 bytes 18 data 13548 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 2 rule 6 backtrack 2 [1 3] input 1 [] lookahead 1 [9] seq_lookup_count 1 records [0:52] min 0..18 bytes 18 data 13834 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 2 rule 7 backtrack 1 [2] input 1 [] lookahead 1 [3] seq_lookup_count 1 records [0:52] min 0..16 bytes 16 data 13850 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 2 rule 8 backtrack 1 [2] input 1 [] lookahead 1 [4] seq_lookup_count 1 records [0:54] min 0..16 bytes 16 data 13866 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 2 rule 9 backtrack 1 [2] input 1 [] lookahead 1 [5] seq_lookup_count 1 records [0:55] min 0..16 bytes 16 data 13882 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 2 rule 10 backtrack 1 [2] input 1 [] lookahead 1 [6] seq_lookup_count 1 records [0:56] min 0..16 bytes 16 data 13898 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 2 rule 11 backtrack 1 [2] input 1 [] lookahead 1 [7] seq_lookup_count 1 records [0:56] min 0..16 bytes 16 data 13914 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 2 rule 12 backtrack 1 [2] input 1 [] lookahead 1 [8] seq_lookup_count 1 records [0:59] min 0..16 bytes 16 data 13930 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 2 rule 13 backtrack 1 [2] input 1 [] lookahead 1 [9] seq_lookup_count 1 records [0:52] min 0..16 bytes 16 data 13946 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 2 rule 14 backtrack 1 [1] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:34] min 0..14 bytes 14 data 13658 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 2 rule 15 backtrack 0 [] input 1 [] lookahead 1 [3] seq_lookup_count 1 records [0:55] min 0..14 bytes 14 data 13672 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 2 rule 16 backtrack 0 [] input 1 [] lookahead 1 [4] seq_lookup_count 1 records [0:56] min 0..14 bytes 14 data 13686 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 2 rule 17 backtrack 0 [] input 1 [] lookahead 1 [5] seq_lookup_count 1 records [0:57] min 0..14 bytes 14 data 13960 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 2 rule 18 backtrack 0 [] input 1 [] lookahead 1 [6] seq_lookup_count 1 records [0:59] min 0..14 bytes 14 data 13714 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 2 rule 19 backtrack 0 [] input 1 [] lookahead 1 [7] seq_lookup_count 1 records [0:60] min 0..14 bytes 14 data 13974 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 2 rule 20 backtrack 0 [] input 1 [] lookahead 1 [8] seq_lookup_count 1 records [0:61] min 0..14 bytes 14 data 13988 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 2 rule 21 backtrack 0 [] input 1 [] lookahead 1 [9] seq_lookup_count 1 records [0:52] min 0..14 bytes 14 data 13756 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 2 rules len 22 empty false get_end error Invalid index 22 for font collection
+  rule_set 3 count 22 offsets [762 744 404 168 150 672 386 370 134 338 322 118 102 274 562 88 74 260 60 46 232 464] min 0..46 bytes 46 data 14220 ranges 0..2 2..46
+  rule_set 3 rule 0 backtrack 2 [1 3] input 1 [] lookahead 1 [3] seq_lookup_count 1 records [0:55] min 0..18 bytes 18 data 13458 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 3 rule 1 backtrack 2 [1 3] input 1 [] lookahead 1 [4] seq_lookup_count 1 records [0:56] min 0..18 bytes 18 data 13476 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 3 rule 2 backtrack 2 [1 3] input 1 [] lookahead 1 [5] seq_lookup_count 1 records [0:57] min 0..18 bytes 18 data 13816 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 3 rule 3 backtrack 2 [1 3] input 1 [] lookahead 1 [6] seq_lookup_count 1 records [0:57] min 0..18 bytes 18 data 14052 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 3 rule 4 backtrack 2 [1 3] input 1 [] lookahead 1 [7] seq_lookup_count 1 records [0:58] min 0..18 bytes 18 data 14070 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 3 rule 5 backtrack 2 [1 3] input 1 [] lookahead 1 [8] seq_lookup_count 1 records [0:61] min 0..18 bytes 18 data 13548 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 3 rule 6 backtrack 2 [1 3] input 1 [] lookahead 1 [9] seq_lookup_count 1 records [0:52] min 0..18 bytes 18 data 13834 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 3 rule 7 backtrack 1 [2] input 1 [] lookahead 1 [3] seq_lookup_count 1 records [0:52] min 0..16 bytes 16 data 13850 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 3 rule 8 backtrack 1 [2] input 1 [] lookahead 1 [4] seq_lookup_count 1 records [0:53] min 0..16 bytes 16 data 14086 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 3 rule 9 backtrack 1 [2] input 1 [] lookahead 1 [5] seq_lookup_count 1 records [0:55] min 0..16 bytes 16 data 13882 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 3 rule 10 backtrack 1 [2] input 1 [] lookahead 1 [6] seq_lookup_count 1 records [0:56] min 0..16 bytes 16 data 13898 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 3 rule 11 backtrack 1 [2] input 1 [] lookahead 1 [7] seq_lookup_count 1 records [0:55] min 0..16 bytes 16 data 14102 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 3 rule 12 backtrack 1 [2] input 1 [] lookahead 1 [8] seq_lookup_count 1 records [0:58] min 0..16 bytes 16 data 14118 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 3 rule 13 backtrack 1 [2] input 1 [] lookahead 1 [9] seq_lookup_count 1 records [0:52] min 0..16 bytes 16 data 13946 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 3 rule 14 backtrack 1 [1] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:34] min 0..14 bytes 14 data 13658 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 3 rule 15 backtrack 0 [] input 1 [] lookahead 1 [3] seq_lookup_count 1 records [0:54] min 0..14 bytes 14 data 14132 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 3 rule 16 backtrack 0 [] input 1 [] lookahead 1 [4] seq_lookup_count 1 records [0:55] min 0..14 bytes 14 data 14146 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 3 rule 17 backtrack 0 [] input 1 [] lookahead 1 [5] seq_lookup_count 1 records [0:57] min 0..14 bytes 14 data 13960 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 3 rule 18 backtrack 0 [] input 1 [] lookahead 1 [6] seq_lookup_count 1 records [0:58] min 0..14 bytes 14 data 14160 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 3 rule 19 backtrack 0 [] input 1 [] lookahead 1 [7] seq_lookup_count 1 records [0:58] min 0..14 bytes 14 data 14174 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 3 rule 20 backtrack 0 [] input 1 [] lookahead 1 [8] seq_lookup_count 1 records [0:61] min 0..14 bytes 14 data 13988 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 3 rule 21 backtrack 0 [] input 1 [] lookahead 1 [9] seq_lookup_count 1 records [0:52] min 0..14 bytes 14 data 13756 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 3 rules len 22 empty false get_end error Invalid index 22 for font collection
+  rule_set 4 count 15 offsets [238 220 202 184 166 150 134 118 102 818 88 74 60 46 32] min 0..32 bytes 32 data 14476 ranges 0..2 2..32
+  rule_set 4 rule 0 backtrack 2 [1 3] input 1 [] lookahead 1 [4] seq_lookup_count 1 records [0:52] min 0..18 bytes 18 data 14238 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 4 rule 1 backtrack 2 [1 3] input 1 [] lookahead 1 [5] seq_lookup_count 1 records [0:52] min 0..18 bytes 18 data 14256 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 4 rule 2 backtrack 2 [1 3] input 1 [] lookahead 1 [6] seq_lookup_count 1 records [0:53] min 0..18 bytes 18 data 14274 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 4 rule 3 backtrack 2 [1 3] input 1 [] lookahead 1 [7] seq_lookup_count 1 records [0:52] min 0..18 bytes 18 data 14292 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 4 rule 4 backtrack 2 [1 3] input 1 [] lookahead 1 [8] seq_lookup_count 1 records [0:52] min 0..18 bytes 18 data 14310 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 4 rule 5 backtrack 1 [2] input 1 [] lookahead 1 [4] seq_lookup_count 1 records [0:52] min 0..16 bytes 16 data 14326 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 4 rule 6 backtrack 1 [2] input 1 [] lookahead 1 [5] seq_lookup_count 1 records [0:53] min 0..16 bytes 16 data 14342 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 4 rule 7 backtrack 1 [2] input 1 [] lookahead 1 [6] seq_lookup_count 1 records [0:52] min 0..16 bytes 16 data 14358 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 4 rule 8 backtrack 1 [2] input 1 [] lookahead 1 [8] seq_lookup_count 1 records [0:52] min 0..16 bytes 16 data 14374 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 4 rule 9 backtrack 1 [1] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:34] min 0..14 bytes 14 data 13658 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 4 rule 10 backtrack 0 [] input 1 [] lookahead 1 [4] seq_lookup_count 1 records [0:52] min 0..14 bytes 14 data 14388 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 4 rule 11 backtrack 0 [] input 1 [] lookahead 1 [5] seq_lookup_count 1 records [0:52] min 0..14 bytes 14 data 14402 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 4 rule 12 backtrack 0 [] input 1 [] lookahead 1 [6] seq_lookup_count 1 records [0:53] min 0..14 bytes 14 data 14416 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 4 rule 13 backtrack 0 [] input 1 [] lookahead 1 [7] seq_lookup_count 1 records [0:52] min 0..14 bytes 14 data 14430 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 4 rule 14 backtrack 0 [] input 1 [] lookahead 1 [8] seq_lookup_count 1 records [0:52] min 0..14 bytes 14 data 14444 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 4 rules len 15 empty false get_end error Invalid index 15 for font collection
+  rule_set 5 count 4 offsets [40 24 876 10] min 0..10 bytes 10 data 14534 ranges 0..2 2..10
+  rule_set 5 rule 0 backtrack 2 [1 3] input 1 [] lookahead 1 [11] seq_lookup_count 1 records [0:53] min 0..18 bytes 18 data 14494 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 5 rule 1 backtrack 1 [2] input 1 [] lookahead 1 [11] seq_lookup_count 1 records [0:52] min 0..16 bytes 16 data 14510 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 5 rule 2 backtrack 1 [1] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:34] min 0..14 bytes 14 data 13658 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 5 rule 3 backtrack 0 [] input 1 [] lookahead 1 [11] seq_lookup_count 1 records [0:54] min 0..14 bytes 14 data 14524 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 5 rules len 4 empty false get_end error Invalid index 4 for font collection
+  rule_set 6 count 13 offsets [170 652 152 134 118 102 86 70 1064 56 748 42 28] min 0..28 bytes 28 data 14722 ranges 0..2 2..28
+  rule_set 6 rule 0 backtrack 2 [1 3] input 1 [] lookahead 1 [3] seq_lookup_count 1 records [0:58] min 0..18 bytes 18 data 14552 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 6 rule 1 backtrack 2 [1 3] input 1 [] lookahead 1 [7] seq_lookup_count 1 records [0:58] min 0..18 bytes 18 data 14070 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 6 rule 2 backtrack 2 [1 3] input 1 [] lookahead 1 [9] seq_lookup_count 1 records [0:57] min 0..18 bytes 18 data 14570 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 6 rule 3 backtrack 2 [1 3] input 1 [] lookahead 1 [10] seq_lookup_count 1 records [0:52] min 0..18 bytes 18 data 14588 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 6 rule 4 backtrack 1 [2] input 1 [] lookahead 1 [3] seq_lookup_count 1 records [0:55] min 0..16 bytes 16 data 14604 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 6 rule 5 backtrack 1 [2] input 1 [] lookahead 1 [7] seq_lookup_count 1 records [0:57] min 0..16 bytes 16 data 14620 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 6 rule 6 backtrack 1 [2] input 1 [] lookahead 1 [9] seq_lookup_count 1 records [0:55] min 0..16 bytes 16 data 14636 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 6 rule 7 backtrack 1 [2] input 1 [] lookahead 1 [10] seq_lookup_count 1 records [0:52] min 0..16 bytes 16 data 14652 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 6 rule 8 backtrack 1 [1] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:34] min 0..14 bytes 14 data 13658 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 6 rule 9 backtrack 0 [] input 1 [] lookahead 1 [3] seq_lookup_count 1 records [0:58] min 0..14 bytes 14 data 14666 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 6 rule 10 backtrack 0 [] input 1 [] lookahead 1 [7] seq_lookup_count 1 records [0:60] min 0..14 bytes 14 data 13974 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 6 rule 11 backtrack 0 [] input 1 [] lookahead 1 [9] seq_lookup_count 1 records [0:57] min 0..14 bytes 14 data 14680 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 6 rule 12 backtrack 0 [] input 1 [] lookahead 1 [10] seq_lookup_count 1 records [0:54] min 0..14 bytes 14 data 14694 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 6 rules len 13 empty false get_end error Invalid index 13 for font collection
+  rule_set 7 count 1 offsets [1068] min 0..4 bytes 4 data 14726 ranges 0..2 2..4
+  rule_set 7 rule 0 backtrack 1 [1] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:34] min 0..14 bytes 14 data 13658 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 7 rules len 1 empty false get_end error Invalid index 1 for font collection
+  rule_set 8 count 1 offsets [1068] min 0..4 bytes 4 data 14726 ranges 0..2 2..4
+  rule_set 8 rule 0 backtrack 1 [1] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:34] min 0..14 bytes 14 data 13658 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 8 rules len 1 empty false get_end error Invalid index 1 for font collection
+  rule_set 9 count 1 offsets [1068] min 0..4 bytes 4 data 14726 ranges 0..2 2..4
+  rule_set 9 rule 0 backtrack 1 [1] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:34] min 0..14 bytes 14 data 13658 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 9 rules len 1 empty false get_end error Invalid index 1 for font collection
+  rule_sets len 10 empty false get_end error Invalid index 10 for font collection
+lookup 51 type 6 subtables 1
+ subtable 0 chain len 19546
+  chain format 2 min 0..24 bytes 24 data 19546
+  c2 format 2 coverage_offset 4452 class_def_offsets 3476 3082 2574 count 6 offsets [0 2112 1248 724 442 24] min 0..24 bytes 24 data 19546 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..24
+  coverage format 2 population 249 min 0..328
+  backtrack_class_def format 2 population 214 min 0..976
+  input_class_def format 2 population 250 min 0..394
+  lookahead_class_def format 2 population 96 min 0..508
+  rule_set 0 null
+  rule_set 1 count 26 offsets [446 430 414 398 382 366 350 334 318 302 286 270 254 238 224 210 196 182 168 152 136 120 104 88 72 54] min 0..54 bytes 54 data 17434 ranges 0..2 2..54
+  rule_set 1 rule 0 backtrack 2 [3 10] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:53] min 0..16 bytes 16 data 16988 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 1 rule 1 backtrack 2 [4 10] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:53] min 0..16 bytes 16 data 17004 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 1 rule 2 backtrack 2 [5 10] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:59] min 0..16 bytes 16 data 17020 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 1 rule 3 backtrack 2 [6 10] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:60] min 0..16 bytes 16 data 17036 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 1 rule 4 backtrack 2 [3 11] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:54] min 0..16 bytes 16 data 17052 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 1 rule 5 backtrack 2 [4 11] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:54] min 0..16 bytes 16 data 17068 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 1 rule 6 backtrack 2 [5 11] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:57] min 0..16 bytes 16 data 17084 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 1 rule 7 backtrack 2 [6 11] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:59] min 0..16 bytes 16 data 17100 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 1 rule 8 backtrack 2 [3 12] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:54] min 0..16 bytes 16 data 17116 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 1 rule 9 backtrack 2 [4 12] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:53] min 0..16 bytes 16 data 17132 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 1 rule 10 backtrack 2 [5 12] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:56] min 0..16 bytes 16 data 17148 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 1 rule 11 backtrack 2 [6 12] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:59] min 0..16 bytes 16 data 17164 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 1 rule 12 backtrack 2 [5 13] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:52] min 0..16 bytes 16 data 17180 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 1 rule 13 backtrack 2 [6 13] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:54] min 0..16 bytes 16 data 17196 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 1 rule 14 backtrack 1 [8] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:52] min 0..14 bytes 14 data 17210 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 1 rule 15 backtrack 1 [21] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:52] min 0..14 bytes 14 data 17224 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 1 rule 16 backtrack 1 [23] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:55] min 0..14 bytes 14 data 17238 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 1 rule 17 backtrack 1 [24] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:58] min 0..14 bytes 14 data 17252 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 1 rule 18 backtrack 1 [25] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:58] min 0..14 bytes 14 data 17266 ranges 0..2 2..4 4..6 6..6 6..8 8..8 8..10 10..14
+  rule_set 1 rule 19 backtrack 2 [9 10] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:56] min 0..16 bytes 16 data 17282 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 1 rule 20 backtrack 2 [19 8] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:52] min 0..16 bytes 16 data 17298 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 1 rule 21 backtrack 2 [19 21] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:52] min 0..16 bytes 16 data 17314 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 1 rule 22 backtrack 2 [19 23] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:55] min 0..16 bytes 16 data 17330 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 1 rule 23 backtrack 2 [19 24] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:58] min 0..16 bytes 16 data 17346 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 1 rule 24 backtrack 2 [19 25] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:58] min 0..16 bytes 16 data 17362 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 1 rule 25 backtrack 3 [19 9 10] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:56] min 0..18 bytes 18 data 17380 ranges 0..2 2..8 8..10 10..10 10..12 12..12 12..14 14..18
+  rule_set 1 rules len 26 empty false get_end error Invalid index 26 for font collection
+  rule_set 2 count 42 offsets [846 828 810 792 774 756 738 720 702 684 666 648 630 612 594 574 554 534 514 494 474 454 434 414 394 374 354 334 314 294 278 262 246 230 214 196 178 160 142 124 106 86] min 0..86 bytes 86 data 18298 ranges 0..2 2..86
+  rule_set 2 rule 0 backtrack 2 [3 10] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:53] min 0..18 bytes 18 data 17452 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 2 rule 1 backtrack 2 [4 10] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:53] min 0..18 bytes 18 data 17470 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 2 rule 2 backtrack 2 [5 10] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:58] min 0..18 bytes 18 data 17488 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 2 rule 3 backtrack 2 [6 10] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:60] min 0..18 bytes 18 data 17506 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 2 rule 4 backtrack 2 [3 11] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:52] min 0..18 bytes 18 data 17524 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 2 rule 5 backtrack 2 [4 11] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:53] min 0..18 bytes 18 data 17542 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 2 rule 6 backtrack 2 [5 11] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:56] min 0..18 bytes 18 data 17560 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 2 rule 7 backtrack 2 [6 11] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:58] min 0..18 bytes 18 data 17578 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 2 rule 8 backtrack 2 [3 12] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:53] min 0..18 bytes 18 data 17596 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 2 rule 9 backtrack 2 [4 12] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:52] min 0..18 bytes 18 data 17614 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 2 rule 10 backtrack 2 [5 12] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:55] min 0..18 bytes 18 data 17632 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 2 rule 11 backtrack 2 [6 12] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:58] min 0..18 bytes 18 data 17650 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 2 rule 12 backtrack 2 [5 13] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:53] min 0..18 bytes 18 data 17668 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 2 rule 13 backtrack 2 [6 13] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:55] min 0..18 bytes 18 data 17686 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 2 rule 14 backtrack 2 [6 17] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:53] min 0..18 bytes 18 data 17704 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 2 rule 15 backtrack 3 [19 3 10] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:53] min 0..20 bytes 20 data 17724 ranges 0..2 2..8 8..10 10..10 10..12 12..14 14..16 16..20
+  rule_set 2 rule 16 backtrack 3 [19 4 10] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:53] min 0..20 bytes 20 data 17744 ranges 0..2 2..8 8..10 10..10 10..12 12..14 14..16 16..20
+  rule_set 2 rule 17 backtrack 3 [19 5 10] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:58] min 0..20 bytes 20 data 17764 ranges 0..2 2..8 8..10 10..10 10..12 12..14 14..16 16..20
+  rule_set 2 rule 18 backtrack 3 [19 6 10] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:60] min 0..20 bytes 20 data 17784 ranges 0..2 2..8 8..10 10..10 10..12 12..14 14..16 16..20
+  rule_set 2 rule 19 backtrack 3 [19 3 11] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:52] min 0..20 bytes 20 data 17804 ranges 0..2 2..8 8..10 10..10 10..12 12..14 14..16 16..20
+  rule_set 2 rule 20 backtrack 3 [19 4 11] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:53] min 0..20 bytes 20 data 17824 ranges 0..2 2..8 8..10 10..10 10..12 12..14 14..16 16..20
+  rule_set 2 rule 21 backtrack 3 [19 5 11] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:56] min 0..20 bytes 20 data 17844 ranges 0..2 2..8 8..10 10..10 10..12 12..14 14..16 16..20
+  rule_set 2 rule 22 backtrack 3 [19 6 11] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:58] min 0..20 bytes 20 data 17864 ranges 0..2 2..8 8..10 10..10 10..12 12..14 14..16 16..20
+  rule_set 2 rule 23 backtrack 3 [19 3 12] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:53] min 0..20 bytes 20 data 17884 ranges 0..2 2..8 8..10 10..10 10..12 12..14 14..16 16..20
+  rule_set 2 rule 24 backtrack 3 [19 4 12] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:52] min 0..20 bytes 20 data 17904 ranges 0..2 2..8 8..10 10..10 10..12 12..14 14..16 16..20
+  rule_set 2 rule 25 backtrack 3 [19 5 12] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:55] min 0..20 bytes 20 data 17924 ranges 0..2 2..8 8..10 10..10 10..12 12..14 14..16 16..20
+  rule_set 2 rule 26 backtrack 3 [19 6 12] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:58] min 0..20 bytes 20 data 17944 ranges 0..2 2..8 8..10 10..10 10..12 12..14 14..16 16..20
+  rule_set 2 rule 27 backtrack 3 [19 5 13] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:53] min 0..20 bytes 20 data 17964 ranges 0..2 2..8 8..10 10..10 10..12 12..14 14..16 16..20
+  rule_set 2 rule 28 backtrack 3 [19 6 13] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:54] min 0..20 bytes 20 data 17984 ranges 0..2 2..8 8..10 10..10 10..12 12..14 14..16 16..20
+  rule_set 2 rule 29 backtrack 3 [19 6 17] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:53] min 0..20 bytes 20 data 18004 ranges 0..2 2..8 8..10 10..10 10..12 12..14 14..16 16..20
+  rule_set 2 rule 30 backtrack 1 [8] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:52] min 0..16 bytes 16 data 18020 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 2 rule 31 backtrack 1 [21] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:52] min 0..16 bytes 16 data 18036 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 2 rule 32 backtrack 1 [23] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:52] min 0..16 bytes 16 data 18052 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 2 rule 33 backtrack 1 [24] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:57] min 0..16 bytes 16 data 18068 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 2 rule 34 backtrack 1 [25] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:61] min 0..16 bytes 16 data 18084 ranges 0..2 2..4 4..6 6..6 6..8 8..10 10..12 12..16
+  rule_set 2 rule 35 backtrack 2 [9 10] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:56] min 0..18 bytes 18 data 18102 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 2 rule 36 backtrack 2 [19 8] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:52] min 0..18 bytes 18 data 18120 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 2 rule 37 backtrack 2 [19 21] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:52] min 0..18 bytes 18 data 18138 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 2 rule 38 backtrack 2 [19 23] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:52] min 0..18 bytes 18 data 18156 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 2 rule 39 backtrack 2 [19 24] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:57] min 0..18 bytes 18 data 18174 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 2 rule 40 backtrack 2 [19 25] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:61] min 0..18 bytes 18 data 18192 ranges 0..2 2..6 6..8 8..8 8..10 10..12 12..14 14..18
+  rule_set 2 rule 41 backtrack 3 [19 9 10] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:56] min 0..20 bytes 20 data 18212 ranges 0..2 2..8 8..10 10..10 10..12 12..14 14..16 16..20
+  rule_set 2 rules len 42 empty false get_end error Invalid index 42 for font collection
+  rule_set 3 count 29 offsets [508 492 476 460 444 428 412 396 380 364 348 332 316 300 284 268 252 236 220 204 188 172 156 140 124 108 92 76 60] min 0..60 bytes 60 data 18822 ranges 0..2 2..60
+  rule_set 3 rule 0 backtrack 2 [1 10] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:54] min 0..16 bytes 16 data 18314 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 3 rule 1 backtrack 2 [3 10] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:62] min 0..16 bytes 16 data 18330 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 3 rule 2 backtrack 2 [4 10] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:62] min 0..16 bytes 16 data 18346 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 3 rule 3 backtrack 2 [5 10] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:63] min 0..16 bytes 16 data 18362 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 3 rule 4 backtrack 2 [6 10] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:64] min 0..16 bytes 16 data 18378 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 3 rule 5 backtrack 2 [7 10] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:65] min 0..16 bytes 16 data 18394 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 3 rule 6 backtrack 2 [1 11] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:52] min 0..16 bytes 16 data 18410 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 3 rule 7 backtrack 2 [3 11] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:62] min 0..16 bytes 16 data 18426 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 3 rule 8 backtrack 2 [4 11] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:62] min 0..16 bytes 16 data 18442 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 3 rule 9 backtrack 2 [5 11] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:63] min 0..16 bytes 16 data 18458 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 3 rule 10 backtrack 2 [6 11] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:64] min 0..16 bytes 16 data 18474 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 3 rule 11 backtrack 2 [7 11] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:65] min 0..16 bytes 16 data 18490 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 3 rule 12 backtrack 2 [1 12] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:52] min 0..16 bytes 16 data 18506 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 3 rule 13 backtrack 2 [3 12] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:62] min 0..16 bytes 16 data 18522 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 3 rule 14 backtrack 2 [4 12] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:62] min 0..16 bytes 16 data 18538 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 3 rule 15 backtrack 2 [5 12] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:63] min 0..16 bytes 16 data 18554 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 3 rule 16 backtrack 2 [6 12] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:64] min 0..16 bytes 16 data 18570 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 3 rule 17 backtrack 2 [7 12] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:65] min 0..16 bytes 16 data 18586 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 3 rule 18 backtrack 2 [1 13] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:52] min 0..16 bytes 16 data 18602 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 3 rule 19 backtrack 2 [3 13] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:53] min 0..16 bytes 16 data 18618 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 3 rule 20 backtrack 2 [4 13] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:53] min 0..16 bytes 16 data 18634 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 3 rule 21 backtrack 2 [5 13] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:56] min 0..16 bytes 16 data 18650 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 3 rule 22 backtrack 2 [6 13] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:57] min 0..16 bytes 16 data 18666 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 3 rule 23 backtrack 2 [1 17] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:53] min 0..16 bytes 16 data 18682 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 3 rule 24 backtrack 2 [5 17] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:52] min 0..16 bytes 16 data 18698 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 3 rule 25 backtrack 2 [6 17] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:54] min 0..16 bytes 16 data 18714 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 3 rule 26 backtrack 2 [1 18] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:53] min 0..16 bytes 16 data 18730 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 3 rule 27 backtrack 2 [5 18] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:54] min 0..16 bytes 16 data 18746 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 3 rule 28 backtrack 2 [6 18] input 1 [] lookahead 0 [] seq_lookup_count 1 records [0:55] min 0..16 bytes 16 data 18762 ranges 0..2 2..6 6..8 8..8 8..10 10..10 10..12 12..16
+  rule_set 3 rules len 29 empty false get_end error Invalid index 29 for font collection
+  rule_set 4 count 14 offsets [264 246 228 210 192 174 156 138 120 102 84 66 48 30] min 0..30 bytes 30 data 19104 ranges 0..2 2..30
+  rule_set 4 rule 0 backtrack 2 [3 10] input 2 [1] lookahead 0 [] seq_lookup_count 1 records [1:53] min 0..18 bytes 18 data 18840 ranges 0..2 2..6 6..8 8..10 10..12 12..12 12..14 14..18
+  rule_set 4 rule 1 backtrack 2 [4 10] input 2 [1] lookahead 0 [] seq_lookup_count 1 records [1:53] min 0..18 bytes 18 data 18858 ranges 0..2 2..6 6..8 8..10 10..12 12..12 12..14 14..18
+  rule_set 4 rule 2 backtrack 2 [5 10] input 2 [1] lookahead 0 [] seq_lookup_count 1 records [1:59] min 0..18 bytes 18 data 18876 ranges 0..2 2..6 6..8 8..10 10..12 12..12 12..14 14..18
+  rule_set 4 rule 3 backtrack 2 [6 10] input 2 [1] lookahead 0 [] seq_lookup_count 1 records [1:59] min 0..18 bytes 18 data 18894 ranges 0..2 2..6 6..8 8..10 10..12 12..12 12..14 14..18
+  rule_set 4 rule 4 backtrack 2 [3 11] input 2 [1] lookahead 0 [] seq_lookup_count 1 records [1:54] min 0..18 bytes 18 data 18912 ranges 0..2 2..6 6..8 8..10 10..12 12..12 12..14 14..18
+  rule_set 4 rule 5 backtrack 2 [4 11] input 2 [1] lookahead 0 [] seq_lookup_count 1 records [1:54] min 0..18 bytes 18 data 18930 ranges 0..2 2..6 6..8 8..10 10..12 12..12 12..14 14..18
+  rule_set 4 rule 6 backtrack 2 [5 11] input 2 [1] lookahead 0 [] seq_lookup_count 1 records [1:57] min 0..18 bytes 18 data 18948 ranges 0..2 2..6 6..8 8..10 10..12 12..12 12..14 14..18
+  rule_set 4 rule 7 backtrack 2 [6 11] input 2 [1] lookahead 0 [] seq_lookup_count 1 records [1:59] min 0..18 bytes 18 data 18966 ranges 0..2 2..6 6..8 8..10 10..12 12..12 12..14 14..18
+  rule_set 4 rule 8 backtrack 2 [3 12] input 2 [1] lookahead 0 [] seq_lookup_count 1 records [1:54] min 0..18 bytes 18 data 18984 ranges 0..2 2..6 6..8 8..10 10..12 12..12 12..14 14..18
+  rule_set 4 rule 9 backtrack 2 [4 12] input 2 [1] lookahead 0 [] seq_lookup_count 1 records [1:53] min 0..18 bytes 18 data 19002 ranges 0..2 2..6 6..8 8..10 10..12 12..12 12..14 14..18
+  rule_set 4 rule 10 backtrack 2 [5 12] input 2 [1] lookahead 0 [] seq_lookup_count 1 records [1:56] min 0..18 bytes 18 data 19020 ranges 0..2 2..6 6..8 8..10 10..12 12..12 12..14 14..18
+  rule_set 4 rule 11 backtrack 2 [6 12] input 2 [1] lookahead 0 [] seq_lookup_count 1 records [1:59] min 0..18 bytes 18 data 19038 ranges 0..2 2..6 6..8 8..10 10..12 12..12 12..14 14..18
+  rule_set 4 rule 12 backtrack 2 [5 13] input 2 [1] lookahead 0 [] seq_lookup_count 1 records [1:52] min 0..18 bytes 18 data 19056 ranges 0..2 2..6 6..8 8..10 10..12 12..12 12..14 14..18
+  rule_set 4 rule 13 backtrack 2 [6 13] input 2 [1] lookahead 0 [] seq_lookup_count 1 records [1:54] min 0..18 bytes 18 data 19074 ranges 0..2 2..6 6..8 8..10 10..12 12..12 12..14 14..18
+  rule_set 4 rules len 14 empty false get_end error Invalid index 14 for font collection
+  rule_set 5 count 21 offsets [402 386 370 352 334 316 298 278 260 242 224 206 188 170 152 134 116 98 80 62 44] min 0..44 bytes 44 data 19522 ranges 0..2 2..44
+  rule_set 5 rule 0 backtrack 1 [23] input 2 [6] lookahead 0 [] seq_lookup_count 1 records [0:53] min 0..16 bytes 16 data 19120 ranges 0..2 2..4 4..6 6..8 8..10 10..10 10..12 12..16
+  rule_set 5 rule 1 backtrack 1 [24] input 2 [6] lookahead 0 [] seq_lookup_count 1 records [0:58] min 0..16 bytes 16 data 19136 ranges 0..2 2..4 4..6 6..8 8..10 10..10 10..12 12..16
+  rule_set 5 rule 2 backtrack 1 [25] input 2 [6] lookahead 0 [] seq_lookup_count 1 records [0:61] min 0..16 bytes 16 data 19152 ranges 0..2 2..4 4..6 6..8 8..10 10..10 10..12 12..16
+  rule_set 5 rule 3 backtrack 2 [9 10] input 2 [6] lookahead 0 [] seq_lookup_count 1 records [0:53] min 0..18 bytes 18 data 19170 ranges 0..2 2..6 6..8 8..10 10..12 12..12 12..14 14..18
+  rule_set 5 rule 4 backtrack 2 [19 23] input 2 [6] lookahead 0 [] seq_lookup_count 1 records [0:53] min 0..18 bytes 18 data 19188 ranges 0..2 2..6 6..8 8..10 10..12 12..12 12..14 14..18
+  rule_set 5 rule 5 backtrack 2 [19 24] input 2 [6] lookahead 0 [] seq_lookup_count 1 records [0:58] min 0..18 bytes 18 data 19206 ranges 0..2 2..6 6..8 8..10 10..12 12..12 12..14 14..18
+  rule_set 5 rule 6 backtrack 2 [19 25] input 2 [6] lookahead 0 [] seq_lookup_count 1 records [0:61] min 0..18 bytes 18 data 19224 ranges 0..2 2..6 6..8 8..10 10..12 12..12 12..14 14..18
+  rule_set 5 rule 7 backtrack 3 [19 9 10] input 2 [6] lookahead 0 [] seq_lookup_count 1 records [0:53] min 0..20 bytes 20 data 19244 ranges 0..2 2..8 8..10 10..12 12..14 14..14 14..16 16..20
+  rule_set 5 rule 8 backtrack 2 [3 10] input 2 [6] lookahead 0 [] seq_lookup_count 1 records [0:53] min 0..18 bytes 18 data 19262 ranges 0..2 2..6 6..8 8..10 10..12 12..12 12..14 14..18
+  rule_set 5 rule 9 backtrack 2 [4 10] input 2 [6] lookahead 0 [] seq_lookup_count 1 records [0:52] min 0..18 bytes 18 data 19280 ranges 0..2 2..6 6..8 8..10 10..12 12..12 12..14 14..18
+  rule_set 5 rule 10 backtrack 2 [5 10] input 2 [6] lookahead 0 [] seq_lookup_count 1 records [0:56] min 0..18 bytes 18 data 19298 ranges 0..2 2..6 6..8 8..10 10..12 12..12 12..14 14..18
+  rule_set 5 rule 11 backtrack 2 [6 10] input 2 [6] lookahead 0 [] seq_lookup_count 1 records [0:58] min 0..18 bytes 18 data 19316 ranges 0..2 2..6 6..8 8..10 10..12 12..12 12..14 14..18
+  rule_set 5 rule 12 backtrack 2 [3 11] input 2 [6] lookahead 0 [] seq_lookup_count 1 records [0:52] min 0..18 bytes 18 data 19334 ranges 0..2 2..6 6..8 8..10 10..12 12..12 12..14 14..18
+  rule_set 5 rule 13 backtrack 2 [4 11] input 2 [6] lookahead 0 [] seq_lookup_count 1 records [0:52] min 0..18 bytes 18 data 19352 ranges 0..2 2..6 6..8 8..10 10..12 12..12 12..14 14..18
+  rule_set 5 rule 14 backtrack 2 [5 11] input 2 [6] lookahead 0 [] seq_lookup_count 1 records [0:55] min 0..18 bytes 18 data 19370 ranges 0..2 2..6 6..8 8..10 10..12 12..12 12..14 14..18
+  rule_set 5 rule 15 backtrack 2 [6 11] input 2 [6] lookahead 0 [] seq_lookup_count 1 records [0:58] min 0..18 bytes 18 data 19388 ranges 0..2 2..6 6..8 8..10 10..12 12..12 12..14 14..18
+  rule_set 5 rule 16 backtrack 2 [3 12] input 2 [6] lookahead 0 [] seq_lookup_count 1 records [0:52] min 0..18 bytes 18 data 19406 ranges 0..2 2..6 6..8 8..10 10..12 12..12 12..14 14..18
+  rule_set 5 rule 17 backtrack 2 [4 12] input 2 [6] lookahead 0 [] seq_lookup_count 1 records [0:52] min 0..18 bytes 18 data 19424 ranges 0..2 2..6 6..8 8..10 10..12 12..12 12..14 14..18
+  rule_set 5 rule 18 backtrack 2 [5 12] input 2 [6] lookahead 0 [] seq_lookup_count 1 records [0:54] min 0..18 bytes 18 data 19442 ranges 0..2 2..6 6..8 8..10 10..12 12..12 12..14 14..18
+  rule_set 5 rule 19 backtrack 2 [6 12] input 2 [6] lookahead 0 [] seq_lookup_count 1 records [0:56] min 0..18 bytes 18 data 19460 ranges 0..2 2..6 6..8 8..10 10..12 12..12 12..14 14..18
+  rule_set 5 rule 20 backtrack 2 [6 13] input 2 [6] lookahead 0 [] seq_lookup_count 1 records [0:53] min 0..18 bytes 18 data 19478 ranges 0..2 2..6 6..8 8..10 10..12 12..12 12..14 14..18
+  rule_set 5 rules len 21 empty false get_end error Invalid index 21 for font collection
+  rule_sets len 6 empty false get_end error Invalid index 6 for font collection
+GPOS len 6888
+lookup 0 type 8 subtables 1
+ subtable 0 chain len 1012
+  chain format 2 min 0..18 bytes 18 data 1012
+  c2 format 2 coverage_offset 870 class_def_offsets 862 600 146 count 3 offsets [0 92 18] min 0..18 bytes 18 data 1012 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..18
+  coverage format 2 population 138 min 0..142
+  backtrack_class_def format 1 population 1 min 0..8
+  input_class_def format 2 population 173 min 0..262
+  lookahead_class_def format 2 population 174 min 0..454
+  rule_set 0 null
+  rule_set 1 count 3 offsets [38 22 8] min 0..8 bytes 8 data 920 ranges 0..2 2..8
+  rule_set 1 rule 0 backtrack 0 [] input 1 [] lookahead 2 [2 3] seq_lookup_count 1 records [0:6] min 0..16 bytes 16 data 882 ranges 0..2 2..2 2..4 4..4 4..6 6..10 10..12 12..16
+  rule_set 1 rule 1 backtrack 0 [] input 1 [] lookahead 2 [2 4] seq_lookup_count 1 records [0:7] min 0..16 bytes 16 data 898 ranges 0..2 2..2 2..4 4..4 4..6 6..10 10..12 12..16
+  rule_set 1 rule 2 backtrack 0 [] input 1 [] lookahead 1 [1] seq_lookup_count 1 records [0:5] min 0..14 bytes 14 data 912 ranges 0..2 2..2 2..4 4..4 4..6 6..8 8..10 10..14
+  rule_set 1 rules len 3 empty false get_end error Invalid index 3 for font collection
+  rule_set 2 count 4 offsets [58 42 26 10] min 0..10 bytes 10 data 994 ranges 0..2 2..10
+  rule_set 2 rule 0 backtrack 0 [] input 2 [3] lookahead 1 [5] seq_lookup_count 1 records [0:3] min 0..16 bytes 16 data 936 ranges 0..2 2..2 2..4 4..6 6..8 8..10 10..12 12..16
+  rule_set 2 rule 1 backtrack 0 [] input 2 [4] lookahead 1 [5] seq_lookup_count 1 records [0:1] min 0..16 bytes 16 data 952 ranges 0..2 2..2 2..4 4..6 6..8 8..10 10..12 12..16
+  rule_set 2 rule 2 backtrack 0 [] input 2 [5] lookahead 1 [5] seq_lookup_count 1 records [0:2] min 0..16 bytes 16 data 968 ranges 0..2 2..2 2..4 4..6 6..8 8..10 10..12 12..16
+  rule_set 2 rule 3 backtrack 0 [] input 2 [5] lookahead 1 [1] seq_lookup_count 1 records [0:4] min 0..16 bytes 16 data 984 ranges 0..2 2..2 2..4 4..6 6..8 8..10 10..12 12..16
+  rule_set 2 rules len 4 empty false get_end error Invalid index 4 for font collection
+  rule_sets len 3 empty false get_end error Invalid index 3 for font collection

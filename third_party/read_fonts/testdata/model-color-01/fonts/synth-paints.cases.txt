@@ -1,0 +1,309 @@
+1: a fill without a clip
+2: a fill outside the alpha range
+3: a filled outline
+4: a filled outline, by a 24-bit glyph id
+5: an outline past the font
+6: an outline without ink
+7: an outline clipped by another
+8: transforms before a fill
+9: transforms before an outline
+10: translate
+11: variable translate
+12: scale
+13: variable scale
+14: scale around a center
+15: variable scale around a center
+16: uniform scale
+17: variable uniform scale
+18: uniform scale around a center
+19: variable uniform scale around a center
+20: rotate
+21: variable rotate
+22: rotate around a center
+23: variable rotate around a center
+24: skew
+25: variable skew
+26: skew around a center
+27: variable skew around a center
+28: transform
+29: variable transform
+30: a skew of a right angle
+31: a scale to nothing
+32: variable solid
+33: no variation index
+34: a variation index past the store
+35: a variation index that overflows
+36: a delta set the store lacks
+37: linear, extend 0, no stops
+38: radial, extend 0, no stops
+39: sweep, extend 0, no stops
+40: linear, extend 0, one stop
+41: radial, extend 0, one stop
+42: sweep, extend 0, one stop
+43: linear, extend 0, two stops
+44: radial, extend 0, two stops
+45: sweep, extend 0, two stops
+46: linear, extend 0, stops at one place
+47: radial, extend 0, stops at one place
+48: sweep, extend 0, stops at one place
+49: linear, extend 0, stops out of order
+50: radial, extend 0, stops out of order
+51: sweep, extend 0, stops out of order
+52: linear, extend 0, stops past the ends
+53: radial, extend 0, stops past the ends
+54: sweep, extend 0, stops past the ends
+55: sweep backwards, extend 0
+56: sweep of no angle, extend 0
+57: variable linear, extend 0
+58: variable radial, extend 0
+59: variable sweep, extend 0
+60: linear, extend 1, no stops
+61: radial, extend 1, no stops
+62: sweep, extend 1, no stops
+63: linear, extend 1, one stop
+64: radial, extend 1, one stop
+65: sweep, extend 1, one stop
+66: linear, extend 1, two stops
+67: radial, extend 1, two stops
+68: sweep, extend 1, two stops
+69: linear, extend 1, stops at one place
+70: radial, extend 1, stops at one place
+71: sweep, extend 1, stops at one place
+72: linear, extend 1, stops out of order
+73: radial, extend 1, stops out of order
+74: sweep, extend 1, stops out of order
+75: linear, extend 1, stops past the ends
+76: radial, extend 1, stops past the ends
+77: sweep, extend 1, stops past the ends
+78: sweep backwards, extend 1
+79: sweep of no angle, extend 1
+80: variable linear, extend 1
+81: variable radial, extend 1
+82: variable sweep, extend 1
+83: linear, extend 2, no stops
+84: radial, extend 2, no stops
+85: sweep, extend 2, no stops
+86: linear, extend 2, one stop
+87: radial, extend 2, one stop
+88: sweep, extend 2, one stop
+89: linear, extend 2, two stops
+90: radial, extend 2, two stops
+91: sweep, extend 2, two stops
+92: linear, extend 2, stops at one place
+93: radial, extend 2, stops at one place
+94: sweep, extend 2, stops at one place
+95: linear, extend 2, stops out of order
+96: radial, extend 2, stops out of order
+97: sweep, extend 2, stops out of order
+98: linear, extend 2, stops past the ends
+99: radial, extend 2, stops past the ends
+100: sweep, extend 2, stops past the ends
+101: sweep backwards, extend 2
+102: sweep of no angle, extend 2
+103: variable linear, extend 2
+104: variable radial, extend 2
+105: variable sweep, extend 2
+106: linear, extend 3, no stops
+107: radial, extend 3, no stops
+108: sweep, extend 3, no stops
+109: linear, extend 3, one stop
+110: radial, extend 3, one stop
+111: sweep, extend 3, one stop
+112: linear, extend 3, two stops
+113: radial, extend 3, two stops
+114: sweep, extend 3, two stops
+115: linear, extend 3, stops at one place
+116: radial, extend 3, stops at one place
+117: sweep, extend 3, stops at one place
+118: linear, extend 3, stops out of order
+119: radial, extend 3, stops out of order
+120: sweep, extend 3, stops out of order
+121: linear, extend 3, stops past the ends
+122: radial, extend 3, stops past the ends
+123: sweep, extend 3, stops past the ends
+124: sweep backwards, extend 3
+125: sweep of no angle, extend 3
+126: variable linear, extend 3
+127: variable radial, extend 3
+128: variable sweep, extend 3
+129: linear, first two points together
+130: linear, outer points together
+131: linear, points on one line
+132: linear, points on one line, no stops
+133: radial with a radius that turns negative
+134: composite mode 0
+135: composite mode 1
+136: composite mode 2
+137: composite mode 3
+138: composite mode 4
+139: composite mode 5
+140: composite mode 6
+141: composite mode 7
+142: composite mode 8
+143: composite mode 9
+144: composite mode 10
+145: composite mode 11
+146: composite mode 12
+147: composite mode 13
+148: composite mode 14
+149: composite mode 15
+150: composite mode 16
+151: composite mode 17
+152: composite mode 18
+153: composite mode 19
+154: composite mode 20
+155: composite mode 21
+156: composite mode 22
+157: composite mode 23
+158: composite mode 24
+159: composite mode 25
+160: composite mode 26
+161: composite mode 27
+162: composite mode 28
+163: composite mode 29
+164: composite mode 0, source without a clip
+165: composite mode 0, halves apart
+166: composite mode 0, backdrop without ink
+167: composite mode 1, source without a clip
+168: composite mode 1, halves apart
+169: composite mode 1, backdrop without ink
+170: composite mode 3, source without a clip
+171: composite mode 3, halves apart
+172: composite mode 3, backdrop without ink
+173: composite mode 5, source without a clip
+174: composite mode 5, halves apart
+175: composite mode 5, backdrop without ink
+176: composite mode 6, source without a clip
+177: composite mode 6, halves apart
+178: composite mode 6, backdrop without ink
+179: composite mode 9, source without a clip
+180: composite mode 9, halves apart
+181: composite mode 9, backdrop without ink
+182: an empty composite in a composite
+183: a paint past the table
+184: a paint past the table, in a transform
+185: a broken backdrop
+186: a broken source
+187: a broken paint in an outline
+188: an unknown paint format in a transform
+189: a color line past the table
+190: a color glyph the table lacks
+191: layers past the list
+192: no layers
+193: two layers
+194: two layers of three in an outline
+195: a layer that paints itself
+196: 3 levels of doubled layers
+197: 11 levels of doubled layers
+198: 12 levels of doubled layers
+199: 13 levels of doubled layers
+200: 14 levels of doubled layers
+201: a clip box
+202: a variable clip box
+203: a clip box with its corners reversed
+204: a clip box without area
+205: a clip box around a broken paint
+206: a boxed color glyph
+207: a boxed color glyph, moved
+208: a variably boxed color glyph
+209: a variably boxed color glyph, moved
+210: a reversed box's color glyph
+211: a reversed box's color glyph, moved
+212: an empty box's color glyph
+213: an empty box's color glyph, moved
+214: a broken color glyph
+215: a broken color glyph, moved
+216: an unboxed color glyph
+217: an unboxed color glyph, moved
+218: a color glyph that paints itself
+219: ring of five color glyphs, 0
+220: ring of five color glyphs, 1
+221: ring of five color glyphs, 2
+222: ring of five color glyphs, 3
+223: ring of five color glyphs, 4
+224: 61 nested transforms
+225: 61 nested transforms in an outline
+226: 62 nested transforms
+227: 62 nested transforms in an outline
+228: 63 nested transforms
+229: 63 nested transforms in an outline
+230: 64 nested transforms
+231: 64 nested transforms in an outline
+232: 65 nested transforms
+233: 65 nested transforms in an outline
+234: chain of color glyphs, 66 from its end
+235: chain of color glyphs, 65 from its end
+236: chain of color glyphs, 64 from its end
+237: chain of color glyphs, 63 from its end
+238: chain of color glyphs, 62 from its end
+239: chain of color glyphs, 61 from its end
+240: chain of color glyphs, 60 from its end
+241: chain of color glyphs, 59 from its end
+242: chain of color glyphs, 58 from its end
+243: chain of color glyphs, 57 from its end
+244: chain of color glyphs, 56 from its end
+245: chain of color glyphs, 55 from its end
+246: chain of color glyphs, 54 from its end
+247: chain of color glyphs, 53 from its end
+248: chain of color glyphs, 52 from its end
+249: chain of color glyphs, 51 from its end
+250: chain of color glyphs, 50 from its end
+251: chain of color glyphs, 49 from its end
+252: chain of color glyphs, 48 from its end
+253: chain of color glyphs, 47 from its end
+254: chain of color glyphs, 46 from its end
+255: chain of color glyphs, 45 from its end
+256: chain of color glyphs, 44 from its end
+257: chain of color glyphs, 43 from its end
+258: chain of color glyphs, 42 from its end
+259: chain of color glyphs, 41 from its end
+260: chain of color glyphs, 40 from its end
+261: chain of color glyphs, 39 from its end
+262: chain of color glyphs, 38 from its end
+263: chain of color glyphs, 37 from its end
+264: chain of color glyphs, 36 from its end
+265: chain of color glyphs, 35 from its end
+266: chain of color glyphs, 34 from its end
+267: chain of color glyphs, 33 from its end
+268: chain of color glyphs, 32 from its end
+269: chain of color glyphs, 31 from its end
+270: chain of color glyphs, 30 from its end
+271: chain of color glyphs, 29 from its end
+272: chain of color glyphs, 28 from its end
+273: chain of color glyphs, 27 from its end
+274: chain of color glyphs, 26 from its end
+275: chain of color glyphs, 25 from its end
+276: chain of color glyphs, 24 from its end
+277: chain of color glyphs, 23 from its end
+278: chain of color glyphs, 22 from its end
+279: chain of color glyphs, 21 from its end
+280: chain of color glyphs, 20 from its end
+281: chain of color glyphs, 19 from its end
+282: chain of color glyphs, 18 from its end
+283: chain of color glyphs, 17 from its end
+284: chain of color glyphs, 16 from its end
+285: chain of color glyphs, 15 from its end
+286: chain of color glyphs, 14 from its end
+287: chain of color glyphs, 13 from its end
+288: chain of color glyphs, 12 from its end
+289: chain of color glyphs, 11 from its end
+290: chain of color glyphs, 10 from its end
+291: chain of color glyphs, 9 from its end
+292: chain of color glyphs, 8 from its end
+293: chain of color glyphs, 7 from its end
+294: chain of color glyphs, 6 from its end
+295: chain of color glyphs, 5 from its end
+296: chain of color glyphs, 4 from its end
+297: chain of color glyphs, 3 from its end
+298: chain of color glyphs, 2 from its end
+299: chain of color glyphs, 1 from its end
+300: chain of color glyphs, 0 from its end
+301: a clip box without height
+302: a flat box's color glyph beside an outline
+303: a flat box's color glyph
+304: a variable transform whose indices wrap
+3: version 0 of a glyph version 1 has too
+380: version 0, one layer
+381: version 0, three layers, one without ink
+382: version 0, layers past the list
+383: version 0, no layers

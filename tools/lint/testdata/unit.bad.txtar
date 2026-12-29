@@ -1,0 +1,29 @@
+# The named empty type, its value, and a destroy that takes the header.
+want support/unit.odin:3 unit
+want engine/a.odin:5 unit
+want engine/a.odin:6 unit
+want engine/a.odin:9 unit
+want engine/a.odin:13 unit
+-- support/unit.odin --
+package mln_support
+
+Unit :: struct {}
+
+Arc :: struct {}
+-- engine/a.odin --
+package mln_engine
+
+import "mln:support"
+
+f :: proc(x: support.Unit) {
+	g(struct {}{})
+}
+
+drop :: proc(h: ^support.Arc) {
+}
+
+Slot :: struct {
+	drop: proc(h: ^support.Arc),
+}
+
+g :: proc(x: struct {}) {}

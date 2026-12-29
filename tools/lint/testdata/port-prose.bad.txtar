@@ -1,0 +1,35 @@
+# Comments that tell where the code came from, in tests too, line by line, and a name that says it.
+want engine/a.odin:1 port-prose
+want engine/a.odin:4 port-prose
+want engine/a.odin:5 port-prose
+want engine/a.odin:7 port-prose
+want engine/a.odin:12 port-prose
+want engine/a_test.odin:4 port-prose
+-- upstream/crates/core/engine/src/a.rs --
+fn f() {}
+-- engine/a.odin --
+// Port of crates/core/engine/src/a.rs.
+package mln_engine
+
+// Rust's `f`, but shorter.
+// It was ported by hand.
+// This line says what it does.
+RUST_NAMES :: 1
+
+f :: proc() {
+	n: u8
+	/*
+		As Rust does,
+		and fine.
+	*/
+	n += 1
+	g()
+}
+
+g :: proc() {}
+-- engine/a_test.odin --
+#+test
+package mln_engine
+
+// The Rust test's values.
+VALUES :: 1

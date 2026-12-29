@@ -1,0 +1,532 @@
+sight
+blank_area_frames Count Count 40cd8d8000000000
+stand_in_area_frames Count Count 4091740000000000
+sight
+blank_area_frames Count Count 40cd4c0000000000
+stand_in_area_frames Count Count 0000000000000000
+frames_to_first_paint Count Count 402e000000000000
+frames_to_complete Count Count 4000000000000000
+sight
+blank_area_frames Count Count 40b3880000000000
+stand_in_area_frames Count Count 0000000000000000
+frames_to_first_paint Count Count 4014000000000000
+frames_to_complete Count Count 4014000000000000
+sight
+blank_area_frames Count Count 40d1940000000000
+stand_in_area_frames Count Count 0000000000000000
+sight
+blank_area_frames Count Count 40af400000000000
+stand_in_area_frames Count Count 0000000000000000
+frames_to_first_paint Count Count 4010000000000000
+sight
+blank_area_frames Count Count 40cd248000000000
+stand_in_area_frames Count Count 408f500000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40c31e8000000000
+stand_in_area_frames Count Count 4082000000000000
+frames_to_complete Count Count 4018000000000000
+sight
+blank_area_frames Count Count 40b7700000000000
+stand_in_area_frames Count Count 0000000000000000
+frames_to_first_paint Count Count 4018000000000000
+frames_to_complete Count Count 4018000000000000
+sight
+blank_area_frames Count Count 40bf4e0000000000
+stand_in_area_frames Count Count 409bc00000000000
+frames_to_complete Count Count 4010000000000000
+sight
+blank_area_frames Count Count 40c5580000000000
+stand_in_area_frames Count Count 406ba00000000000
+sight
+blank_area_frames Count Count 40cbef8000000000
+stand_in_area_frames Count Count 4091f80000000000
+frames_to_complete Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40aece0000000000
+stand_in_area_frames Count Count 408da80000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 4014000000000000
+sight
+blank_area_frames Count Count 40a7700000000000
+stand_in_area_frames Count Count 0000000000000000
+frames_to_first_paint Count Count 4008000000000000
+sight
+blank_area_frames Count Count 40b7700000000000
+stand_in_area_frames Count Count 0000000000000000
+sight
+blank_area_frames Count Count 40b54e0000000000
+stand_in_area_frames Count Count 406a800000000000
+frames_to_first_paint Count Count 4000000000000000
+frames_to_complete Count Count 401c000000000000
+sight
+blank_area_frames Count Count 408f400000000000
+stand_in_area_frames Count Count 0000000000000000
+frames_to_complete Count Count 4000000000000000
+sight
+blank_area_frames Count Count 40d08e8000000000
+stand_in_area_frames Count Count 40a0000000000000
+frames_to_complete Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 408f400000000000
+stand_in_area_frames Count Count 0000000000000000
+frames_to_complete Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 408f400000000000
+stand_in_area_frames Count Count 0000000000000000
+frames_to_complete Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40dc520000000000
+stand_in_area_frames Count Count 0000000000000000
+frames_to_first_paint Count Count 403d000000000000
+frames_to_complete Count Count 4014000000000000
+sight
+blank_area_frames Count Count 40c5720000000000
+stand_in_area_frames Count Count 409ee00000000000
+sight
+blank_area_frames Count Count 40c9e08000000000
+stand_in_area_frames Count Count 4085a00000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 4000000000000000
+sight
+blank_area_frames Count Count 0000000000000000
+stand_in_area_frames Count Count 0000000000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40c1428000000000
+stand_in_area_frames Count Count 4093640000000000
+frames_to_first_paint Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40c1190000000000
+stand_in_area_frames Count Count 4081c80000000000
+frames_to_first_paint Count Count 4008000000000000
+frames_to_complete Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40c7120000000000
+stand_in_area_frames Count Count 4072e00000000000
+frames_to_complete Count Count 4018000000000000
+sight
+blank_area_frames Count Count 40b7700000000000
+stand_in_area_frames Count Count 0000000000000000
+frames_to_first_paint Count Count 4018000000000000
+frames_to_complete Count Count 4008000000000000
+sight
+blank_area_frames Count Count 409b740000000000
+stand_in_area_frames Count Count 4076a00000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 4008000000000000
+sight
+blank_area_frames Count Count 40d018c000000000
+stand_in_area_frames Count Count 4097340000000000
+sight
+blank_area_frames Count Count 40c62c8000000000
+stand_in_area_frames Count Count 408d900000000000
+frames_to_first_paint Count Count 4000000000000000
+frames_to_complete Count Count 4000000000000000
+sight
+blank_area_frames Count Count 40c6ea8000000000
+stand_in_area_frames Count Count 409b700000000000
+frames_to_first_paint Count Count 4008000000000000
+sight
+blank_area_frames Count Count 40b5ed0000000000
+stand_in_area_frames Count Count 4097280000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 4000000000000000
+sight
+blank_area_frames Count Count 408f400000000000
+stand_in_area_frames Count Count 0000000000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 4090680000000000
+stand_in_area_frames Count Count 4067e00000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40cc7c8000000000
+stand_in_area_frames Count Count 40956c0000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40cac70000000000
+stand_in_area_frames Count Count 40a1380000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 4008000000000000
+sight
+blank_area_frames Count Count 40b39d0000000000
+stand_in_area_frames Count Count 4097280000000000
+frames_to_complete Count Count 4000000000000000
+sight
+blank_area_frames Count Count 40c0a80000000000
+stand_in_area_frames Count Count 408d400000000000
+sight
+blank_area_frames Count Count 40d0fb4000000000
+stand_in_area_frames Count Count 40a32a0000000000
+frames_to_first_paint Count Count 4008000000000000
+frames_to_complete Count Count 4000000000000000
+sight
+blank_area_frames Count Count 40ba3b0000000000
+stand_in_area_frames Count Count 4089180000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 4000000000000000
+sight
+blank_area_frames Count Count 40a2f60000000000
+stand_in_area_frames Count Count 408c780000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40c1620000000000
+stand_in_area_frames Count Count 40a3180000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 4008000000000000
+sight
+blank_area_frames Count Count 40b06f0000000000
+stand_in_area_frames Count Count 406ce00000000000
+frames_to_complete Count Count 4018000000000000
+sight
+blank_area_frames Count Count 40af400000000000
+stand_in_area_frames Count Count 0000000000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40ccc28000000000
+stand_in_area_frames Count Count 408e380000000000
+frames_to_first_paint Count Count 4000000000000000
+sight
+blank_area_frames Count Count 408f400000000000
+stand_in_area_frames Count Count 0000000000000000
+sight
+blank_area_frames Count Count 40c6ad0000000000
+stand_in_area_frames Count Count 4097e00000000000
+frames_to_complete Count Count 4008000000000000
+sight
+blank_area_frames Count Count 40d12cc000000000
+stand_in_area_frames Count Count 4094480000000000
+frames_to_complete Count Count 4010000000000000
+sight
+blank_area_frames Count Count 40c69e0000000000
+stand_in_area_frames Count Count 405f800000000000
+sight
+blank_area_frames Count Count 40c1d00000000000
+stand_in_area_frames Count Count 408b500000000000
+frames_to_first_paint Count Count 4010000000000000
+sight
+blank_area_frames Count Count 40b7700000000000
+stand_in_area_frames Count Count 0000000000000000
+frames_to_complete Count Count 4018000000000000
+sight
+blank_area_frames Count Count 40a7700000000000
+stand_in_area_frames Count Count 0000000000000000
+frames_to_first_paint Count Count 4000000000000000
+sight
+blank_area_frames Count Count 40c4e60000000000
+stand_in_area_frames Count Count 4096cc0000000000
+frames_to_first_paint Count Count 4014000000000000
+frames_to_complete Count Count 4010000000000000
+sight
+blank_area_frames Count Count 40a8a80000000000
+stand_in_area_frames Count Count 40a0a20000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40b0240000000000
+stand_in_area_frames Count Count 4077000000000000
+frames_to_first_paint Count Count 4008000000000000
+frames_to_complete Count Count 4008000000000000
+sight
+blank_area_frames Count Count 40c1d98000000000
+stand_in_area_frames Count Count 4099440000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40cd928000000000
+stand_in_area_frames Count Count 4093a40000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40a9660000000000
+stand_in_area_frames Count Count 4092240000000000
+sight
+blank_area_frames Count Count 40a0d80000000000
+stand_in_area_frames Count Count 402c000000000000
+frames_to_first_paint Count Count 4000000000000000
+sight
+blank_area_frames Count Count 40a01e0000000000
+stand_in_area_frames Count Count 4049800000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 4014000000000000
+sight
+blank_area_frames Count Count 40a1540000000000
+stand_in_area_frames Count Count 406f600000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 4000000000000000
+sight
+blank_area_frames Count Count 40baf50000000000
+stand_in_area_frames Count Count 4081c80000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 4008000000000000
+sight
+blank_area_frames Count Count 40c7620000000000
+stand_in_area_frames Count Count 409b5c0000000000
+frames_to_first_paint Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40d0b20000000000
+stand_in_area_frames Count Count 4064200000000000
+frames_to_first_paint Count Count 4014000000000000
+frames_to_complete Count Count 4010000000000000
+sight
+blank_area_frames Count Count 40da5e0000000000
+stand_in_area_frames Count Count 0000000000000000
+frames_to_complete Count Count 4022000000000000
+sight
+blank_area_frames Count Count 40cc2f8000000000
+stand_in_area_frames Count Count 408ae80000000000
+frames_to_first_paint Count Count 4000000000000000
+frames_to_complete Count Count 401c000000000000
+sight
+blank_area_frames Count Count 40b4ff0000000000
+stand_in_area_frames Count Count 407da00000000000
+frames_to_first_paint Count Count 4018000000000000
+frames_to_complete Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40cd250000000000
+stand_in_area_frames Count Count 407ee00000000000
+frames_to_complete Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40b9310000000000
+stand_in_area_frames Count Count 4067400000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 4024000000000000
+sight
+blank_area_frames Count Count 40c0050000000000
+stand_in_area_frames Count Count 4092d00000000000
+frames_to_complete Count Count 4028000000000000
+sight
+blank_area_frames Count Count 40a7700000000000
+stand_in_area_frames Count Count 0000000000000000
+frames_to_complete Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40bfcf0000000000
+stand_in_area_frames Count Count 4090c40000000000
+frames_to_first_paint Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40d080c000000000
+stand_in_area_frames Count Count 409aa40000000000
+frames_to_first_paint Count Count 4008000000000000
+frames_to_complete Count Count 4031000000000000
+sight
+blank_area_frames Count Count 40c6490000000000
+stand_in_area_frames Count Count 409a2c0000000000
+frames_to_first_paint Count Count 4000000000000000
+frames_to_complete Count Count 4026000000000000
+sight
+blank_area_frames Count Count 40b4e10000000000
+stand_in_area_frames Count Count 4095ac0000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40a7700000000000
+stand_in_area_frames Count Count 0000000000000000
+frames_to_first_paint Count Count 4008000000000000
+sight
+blank_area_frames Count Count 40c4b28000000000
+stand_in_area_frames Count Count 4094880000000000
+frames_to_complete Count Count 4010000000000000
+sight
+blank_area_frames Count Count 40dd4c0000000000
+stand_in_area_frames Count Count 0000000000000000
+frames_to_complete Count Count 4008000000000000
+sight
+blank_area_frames Count Count 40c7738000000000
+stand_in_area_frames Count Count 4083a00000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 4034000000000000
+sight
+blank_area_frames Count Count 40b9690000000000
+stand_in_area_frames Count Count 4082100000000000
+frames_to_first_paint Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40a7e60000000000
+stand_in_area_frames Count Count 4083c00000000000
+frames_to_first_paint Count Count 4008000000000000
+frames_to_complete Count Count 4010000000000000
+sight
+blank_area_frames Count Count 40c1388000000000
+stand_in_area_frames Count Count 4095640000000000
+frames_to_first_paint Count Count 4000000000000000
+frames_to_complete Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40c3748000000000
+stand_in_area_frames Count Count 4080200000000000
+frames_to_complete Count Count 4020000000000000
+sight
+blank_area_frames Count Count 40c8f10000000000
+stand_in_area_frames Count Count 406c600000000000
+frames_to_first_paint Count Count 4014000000000000
+frames_to_complete Count Count 401c000000000000
+sight
+blank_area_frames Count Count 40cf400000000000
+stand_in_area_frames Count Count 0000000000000000
+frames_to_first_paint Count Count 4030000000000000
+frames_to_complete Count Count 4000000000000000
+sight
+blank_area_frames Count Count 40c7bb8000000000
+stand_in_area_frames Count Count 4082800000000000
+frames_to_first_paint Count Count 4000000000000000
+frames_to_complete Count Count 4010000000000000
+sight
+blank_area_frames Count Count 40d2760000000000
+stand_in_area_frames Count Count 40a1440000000000
+frames_to_first_paint Count Count 4000000000000000
+sight
+blank_area_frames Count Count 40b28b0000000000
+stand_in_area_frames Count Count 4077d00000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 4024000000000000
+sight
+blank_area_frames Count Count 40b3f40000000000
+stand_in_area_frames Count Count 4075600000000000
+frames_to_first_paint Count Count 4008000000000000
+sight
+blank_area_frames Count Count 40c55d8000000000
+stand_in_area_frames Count Count 4091300000000000
+frames_to_complete Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40c4a90000000000
+stand_in_area_frames Count Count 408e880000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 4000000000000000
+sight
+blank_area_frames Count Count 40c9640000000000
+stand_in_area_frames Count Count 0000000000000000
+sight
+blank_area_frames Count Count 40b1d20000000000
+stand_in_area_frames Count Count 408a480000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40cfe18000000000
+stand_in_area_frames Count Count 4083e00000000000
+frames_to_first_paint Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40d57c0000000000
+stand_in_area_frames Count Count 0000000000000000
+frames_to_first_paint Count Count 4036000000000000
+frames_to_complete Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40dc520000000000
+stand_in_area_frames Count Count 0000000000000000
+frames_to_first_paint Count Count 403d000000000000
+frames_to_complete Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40b3880000000000
+stand_in_area_frames Count Count 0000000000000000
+frames_to_first_paint Count Count 4000000000000000
+frames_to_complete Count Count 4014000000000000
+sight
+blank_area_frames Count Count 40c2000000000000
+stand_in_area_frames Count Count 407f500000000000
+frames_to_first_paint Count Count 4000000000000000
+frames_to_complete Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40ce3b0000000000
+stand_in_area_frames Count Count 408a380000000000
+frames_to_first_paint Count Count 4000000000000000
+sight
+blank_area_frames Count Count 40a37c0000000000
+stand_in_area_frames Count Count 4045800000000000
+sight
+blank_area_frames Count Count 40b1c60000000000
+stand_in_area_frames Count Count 4076c00000000000
+frames_to_first_paint Count Count 4000000000000000
+sight
+blank_area_frames Count Count 40d23ac000000000
+stand_in_area_frames Count Count 40a4340000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 4022000000000000
+sight
+blank_area_frames Count Count 40af400000000000
+stand_in_area_frames Count Count 0000000000000000
+frames_to_first_paint Count Count 4008000000000000
+frames_to_complete Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40c0fd8000000000
+stand_in_area_frames Count Count 405c400000000000
+frames_to_complete Count Count 4000000000000000
+sight
+blank_area_frames Count Count 40c3ea0000000000
+stand_in_area_frames Count Count 4030000000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40c8608000000000
+stand_in_area_frames Count Count 409ee40000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 4022000000000000
+sight
+blank_area_frames Count Count 40c7700000000000
+stand_in_area_frames Count Count 0000000000000000
+frames_to_first_paint Count Count 4028000000000000
+frames_to_complete Count Count 4018000000000000
+sight
+blank_area_frames Count Count 40cdaf0000000000
+stand_in_area_frames Count Count 4098180000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 4000000000000000
+sight
+blank_area_frames Count Count 40c60d8000000000
+stand_in_area_frames Count Count 408d680000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40a5f20000000000
+stand_in_area_frames Count Count 4092200000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 4014000000000000
+sight
+blank_area_frames Count Count 40c1028000000000
+stand_in_area_frames Count Count 409ccc0000000000
+frames_to_first_paint Count Count 4008000000000000
+frames_to_complete Count Count 4028000000000000
+sight
+blank_area_frames Count Count 40dd4c0000000000
+stand_in_area_frames Count Count 0000000000000000
+frames_to_first_paint Count Count 403e000000000000
+frames_to_complete Count Count 4010000000000000
+sight
+blank_area_frames Count Count 40afa00000000000
+stand_in_area_frames Count Count 4053800000000000
+frames_to_first_paint Count Count 4010000000000000
+frames_to_complete Count Count 4010000000000000
+sight
+blank_area_frames Count Count 409f400000000000
+stand_in_area_frames Count Count 0000000000000000
+frames_to_first_paint Count Count 4000000000000000
+frames_to_complete Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40ce600000000000
+stand_in_area_frames Count Count 40a17c0000000000
+sight
+blank_area_frames Count Count 40a7700000000000
+stand_in_area_frames Count Count 0000000000000000
+frames_to_first_paint Count Count 4008000000000000
+frames_to_complete Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40af400000000000
+stand_in_area_frames Count Count 0000000000000000
+frames_to_complete Count Count 4010000000000000
+sight
+blank_area_frames Count Count 40b47f0000000000
+stand_in_area_frames Count Count 4082a00000000000
+frames_to_complete Count Count 4008000000000000
+sight
+blank_area_frames Count Count 40cd440000000000
+stand_in_area_frames Count Count 4081f00000000000
+frames_to_first_paint Count Count 3ff0000000000000
+sight
+blank_area_frames Count Count 40b3000000000000
+stand_in_area_frames Count Count 4070c00000000000
+frames_to_first_paint Count Count 3ff0000000000000
+frames_to_complete Count Count 4014000000000000

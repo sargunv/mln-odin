@@ -1,0 +1,26 @@
+# A suppression covers the statement after it, a trailing one its own statement, and one at the end of a doc comment the whole declaration after it.
+-- engine/a.odin --
+package mln_engine
+
+import "core:fmt"
+
+f :: proc() {
+	// lint: panic (the Rust code panics here too, under review)
+	panic(
+		"spans lines",
+	)
+	unreachable() // lint: panic (a trailing suppression)
+}
+
+// The platform-log fallback.
+// lint: stderr (platform log)
+@(private)
+platform_log :: proc(message: string) {
+	fmt.eprintln(message)
+	fmt.eprintln("twice")
+}
+
+g :: proc() {
+	// lint: panic, stderr (both rules on one statement)
+	fmt.println(unreachable())
+}

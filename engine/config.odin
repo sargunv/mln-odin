@@ -1,0 +1,68 @@
+package mln_engine
+
+// The backends that render targets draw with, each where its platform has it:
+// Metal on Apple's.
+FEATURE_METAL :: #config(MLN_ENGINE_METAL, true)
+
+// The style's font faces shaped in-process with `Shaper` (harfrust), the
+// default `Font_Face_Engine` (text_font_face_engine.odin).
+// `FEATURE_SYSTEM_FONTS` turns it on too.
+FEATURE_FONT_FACE_SHAPER :: #config(MLN_ENGINE_FONT_FACE_SHAPER, true) || FEATURE_SYSTEM_FONTS
+
+// MapLibre Tiles (MLT), decoded with mlt_core. Without it, MLT sources draw
+// nothing: their tiles load, keep their bytes and read as tiles without
+// layers.
+FEATURE_MLT :: #config(MLN_ENGINE_MLT, true)
+
+// SQLite: `Offline_Database`, the database file source (the ambient cache
+// and offline regions, under `Resource_Options.cache_path`), the MBTiles
+// file source and offline downloads (`offline`). Without it there are no
+// mbtiles:// URLs, and no cache unless `memory-cache` is on.
+FEATURE_SQLITE_CACHE :: #config(MLN_ENGINE_SQLITE_CACHE, true)
+
+// `Memory_Cache`, an in-memory ambient cache. Unused when `sqlite-cache` is
+// on too.
+FEATURE_MEMORY_CACHE :: #config(MLN_ENGINE_MEMORY_CACHE, false)
+
+// The entry points to internal stages that the benchmarks (tools/bench)
+// measure, and `storage_simulated_network.odin`, the online file source over a
+// transport and a clock of the caller's. The package's own tests build the
+// latter without the feature. Not API.
+FEATURE_BENCH :: #config(MLN_BENCH, false)
+
+// Test-only hooks, such as display refreshes for frame pacer tests. On in test
+// builds. Not API.
+FEATURE_TESTING :: #config(MLN_TESTING, ODIN_TEST)
+
+// The device's fonts, found through CoreText, as font faces for the glyphs
+// that no style font has (text_system_fonts.odin).
+FEATURE_SYSTEM_FONTS :: #config(MLN_ENGINE_SYSTEM_FONTS, true)
+
+// `Stub_File_Source`, the file source that the tests of this package's
+// dependents answer requests with. This package's own tests build it without
+// the feature.
+FEATURE_STUB_FILE_SOURCE :: #config(MLN_ENGINE_STUB_FILE_SOURCE, false)
+
+// The backends that the target platform has and this package's features enable.
+// Only Metal has an implementation.
+
+// Metal, on Apple platforms.
+HAS_METAL :: FEATURE_METAL && ODIN_OS == .Darwin
+HAS_VULKAN :: false
+HAS_D3D12 :: false
+HAS_NATIVE_WEBGPU :: false
+HAS_GL_DEVICE :: false
+HAS_GL_WINDOW :: false
+// The SQLite cache database, with the ambient cache and offline regions (the
+// `sqlite-cache` feature).
+HAS_CACHE_DATABASE :: FEATURE_SQLITE_CACHE
+
+// The in-memory ambient cache (`memory-cache` without `sqlite-cache`).
+HAS_MEMORY_CACHE :: FEATURE_MEMORY_CACHE && !FEATURE_SQLITE_CACHE
+
+// Either ambient cache (`sqlite-cache` or `memory-cache`).
+HAS_AMBIENT_CACHE :: FEATURE_SQLITE_CACHE || FEATURE_MEMORY_CACHE
+
+// At least one graphics backend is available for this target and feature
+// set.
+HAS_ANY_BACKEND :: HAS_METAL

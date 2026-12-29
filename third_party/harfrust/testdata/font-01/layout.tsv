@@ -1,0 +1,874 @@
+# font	weight	table	query	result
+cjk-100.otf	400	gsub	lookups	4 0 0 0 0 -
+cjk-100.otf	400	gsub	variations	- 0 0
+cjk-100.otf	400	gsub	features	aalt:0; fwid:1; hwid:2; pwid:3; -:-
+cjk-100.otf	400	gsub	substitutions	-
+cjk-100.otf	400	gsub	feature_index	- - - - - - - - - - 0 - -
+cjk-100.otf	400	gsub	scripts	0:0:DFLT 1:6:latn 1:1:cyrl 0:0:DFLT 0:0:DFLT 0:0:DFLT 1:4:hani 1:0:DFLT 0:0:DFLT
+cjk-100.otf	400	gsub	languages	-,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,-
+cjk-100.otf	400	gsub	language_features	-:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+cjk-100.otf	400	gpos	lookups	3 0 0 0 -
+cjk-100.otf	400	gpos	variations	- 0 0
+cjk-100.otf	400	gpos	features	kern:0; palt:1; vpal:2; -:-
+cjk-100.otf	400	gpos	substitutions	-
+cjk-100.otf	400	gpos	feature_index	0 - - - - - - - - - - - -
+cjk-100.otf	400	gpos	scripts	0:0:DFLT 1:6:latn 1:1:cyrl 0:0:DFLT 0:0:DFLT 0:0:DFLT 1:4:hani 1:0:DFLT 0:0:DFLT
+cjk-100.otf	400	gpos	languages	-,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,-
+cjk-100.otf	400	gpos	language_features	-:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+cjk-100.otf	400	-	tables	1 1 gsub gpos
+cjk-400.otf	400	gsub	lookups	4 0 0 0 0 -
+cjk-400.otf	400	gsub	variations	- 0 0
+cjk-400.otf	400	gsub	features	aalt:0; fwid:1; hwid:2; pwid:3; -:-
+cjk-400.otf	400	gsub	substitutions	-
+cjk-400.otf	400	gsub	feature_index	- - - - - - - - - - 0 - -
+cjk-400.otf	400	gsub	scripts	0:0:DFLT 1:6:latn 1:1:cyrl 0:0:DFLT 0:0:DFLT 0:0:DFLT 1:4:hani 1:0:DFLT 0:0:DFLT
+cjk-400.otf	400	gsub	languages	-,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,-
+cjk-400.otf	400	gsub	language_features	-:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+cjk-400.otf	400	gpos	lookups	3 0 0 0 -
+cjk-400.otf	400	gpos	variations	- 0 0
+cjk-400.otf	400	gpos	features	kern:0; palt:1; vpal:2; -:-
+cjk-400.otf	400	gpos	substitutions	-
+cjk-400.otf	400	gpos	feature_index	0 - - - - - - - - - - - -
+cjk-400.otf	400	gpos	scripts	0:0:DFLT 1:6:latn 1:1:cyrl 0:0:DFLT 0:0:DFLT 0:0:DFLT 1:4:hani 1:0:DFLT 0:0:DFLT
+cjk-400.otf	400	gpos	languages	-,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,-
+cjk-400.otf	400	gpos	language_features	-:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+cjk-400.otf	400	-	tables	1 1 gsub gpos
+cjk-vf.otf	400	gsub	lookups	4 0 0 0 0 -
+cjk-vf.otf	400	gsub	variations	- 0 0
+cjk-vf.otf	400	gsub	features	aalt:0; fwid:1; hwid:2; pwid:3; -:-
+cjk-vf.otf	400	gsub	substitutions	-
+cjk-vf.otf	400	gsub	feature_index	- - - - - - - - - - 0 - -
+cjk-vf.otf	400	gsub	scripts	0:0:DFLT 1:6:latn 1:1:cyrl 0:0:DFLT 0:0:DFLT 0:0:DFLT 1:4:hani 1:0:DFLT 0:0:DFLT
+cjk-vf.otf	400	gsub	languages	-,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,-
+cjk-vf.otf	400	gsub	language_features	-:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+cjk-vf.otf	400	gpos	lookups	5 0 0 0 0 0 -
+cjk-vf.otf	400	gpos	variations	- 0 0
+cjk-vf.otf	400	gpos	features	kern:0; palt:1; vpal:2; -:-
+cjk-vf.otf	400	gpos	substitutions	0:1:1,3; 0:2:2,4;
+cjk-vf.otf	400	gpos	feature_index	0 - - - - - - - - - - - -
+cjk-vf.otf	400	gpos	scripts	0:0:DFLT 1:6:latn 1:1:cyrl 0:0:DFLT 0:0:DFLT 0:0:DFLT 1:4:hani 1:0:DFLT 0:0:DFLT
+cjk-vf.otf	400	gpos	languages	-,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,-
+cjk-vf.otf	400	gpos	language_features	-:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+cjk-vf.otf	400	-	tables	1 1 gsub gpos
+cjk-vf.otf	700	gsub	lookups	4 0 0 0 0 -
+cjk-vf.otf	700	gsub	variations	- 0 0
+cjk-vf.otf	700	gsub	features	aalt:0; fwid:1; hwid:2; pwid:3; -:-
+cjk-vf.otf	700	gsub	substitutions	-
+cjk-vf.otf	700	gsub	feature_index	- - - - - - - - - - 0 - -
+cjk-vf.otf	700	gsub	scripts	0:0:DFLT 1:6:latn 1:1:cyrl 0:0:DFLT 0:0:DFLT 0:0:DFLT 1:4:hani 1:0:DFLT 0:0:DFLT
+cjk-vf.otf	700	gsub	languages	-,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,-
+cjk-vf.otf	700	gsub	language_features	-:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+cjk-vf.otf	700	gpos	lookups	5 0 0 0 0 0 -
+cjk-vf.otf	700	gpos	variations	0 0 0
+cjk-vf.otf	700	gpos	features	kern:0; palt:1; vpal:2; -:-
+cjk-vf.otf	700	gpos	substitutions	0:1:1,3; 0:2:2,4;
+cjk-vf.otf	700	gpos	feature_index	0 - - - - - - - - - - - -
+cjk-vf.otf	700	gpos	scripts	0:0:DFLT 1:6:latn 1:1:cyrl 0:0:DFLT 0:0:DFLT 0:0:DFLT 1:4:hani 1:0:DFLT 0:0:DFLT
+cjk-vf.otf	700	gpos	languages	-,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,-
+cjk-vf.otf	700	gpos	language_features	-:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+cjk-vf.otf	700	-	tables	1 1 gsub gpos
+collection.ttc#0	400	gsub	lookups	5 0 0 0 0 0 -
+collection.ttc#0	400	gsub	variations	- 0 0
+collection.ttc#0	400	gsub	features	blwf:1,3; pref:0; pres:4; -:-
+collection.ttc#0	400	gsub	substitutions	-
+collection.ttc#0	400	gsub	feature_index	- - - - - - - - - - - - -
+collection.ttc#0	400	gsub	scripts	0:1:latn 1:1:latn 1:1:latn 0:1:latn 0:1:latn 0:1:latn 0:1:latn 0:1:latn 0:1:latn
+collection.ttc#0	400	gsub	languages	-,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,-
+collection.ttc#0	400	gsub	language_features	-:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+collection.ttc#0	400	gpos	lookups	4 0 0 0 10 -
+collection.ttc#0	400	gpos	variations	- 0 0
+collection.ttc#0	400	gpos	features	abvm:2,3; dist:1; -:-
+collection.ttc#0	400	gpos	substitutions	-
+collection.ttc#0	400	gpos	feature_index	- - - - - - - - - - - - -
+collection.ttc#0	400	gpos	scripts	0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 1:0:DFLT 0:0:DFLT
+collection.ttc#0	400	gpos	languages	-,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,-
+collection.ttc#0	400	gpos	language_features	-:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+collection.ttc#0	400	-	tables	1 1 gsub gpos
+collection.ttc#1	400	gsub	lookups	0 -
+collection.ttc#1	400	gsub	variations	- 0 0
+collection.ttc#1	400	gsub	features	-:-
+collection.ttc#1	400	gsub	substitutions	-
+collection.ttc#1	400	gsub	feature_index	- - - - - - - - - - - - -
+collection.ttc#1	400	gsub	scripts	0:0:DFLT 1:6:latn 1:1:cyrl 0:0:DFLT 0:0:DFLT 0:0:DFLT 1:4:hani 1:0:DFLT 0:0:DFLT
+collection.ttc#1	400	gsub	languages	-,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,-
+collection.ttc#1	400	gsub	language_features	-:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+collection.ttc#1	400	gpos	lookups	0 -
+collection.ttc#1	400	gpos	variations	- 0 0
+collection.ttc#1	400	gpos	features	-:-
+collection.ttc#1	400	gpos	substitutions	-
+collection.ttc#1	400	gpos	feature_index	- - - - - - - - - - - - -
+collection.ttc#1	400	gpos	scripts	0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 1:0:DFLT 0:0:DFLT
+collection.ttc#1	400	gpos	languages	-,-,-,-,-,- -,-,-,-,-,-
+collection.ttc#1	400	gpos	language_features	-:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+collection.ttc#1	400	-	tables	1 1 gsub gpos
+fraction.ttf	400	gsub	lookups	15 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -
+fraction.ttf	400	gsub	variations	- 0 0
+fraction.ttf	400	gsub	features	aalt:0,1; case:14; dnom:5; frac:6,7; lnum:10; numr:4; onum:13; pnum:11; subs:2; sups:3; tnum:12; -:-
+fraction.ttf	400	gsub	substitutions	-
+fraction.ttf	400	gsub	feature_index	- - - - - - - - - 3 0 - -
+fraction.ttf	400	gsub	scripts	0:0:DFLT 1:3:latn 1:1:cyrl 0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 1:0:DFLT 0:0:DFLT
+fraction.ttf	400	gsub	languages	-,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,-
+fraction.ttf	400	gsub	language_features	-:-,-,-,-,-,-,-,-,-,3,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,3,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,3,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,3,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+fraction.ttf	400	gpos	lookups	0 -
+fraction.ttf	400	gpos	variations	- 0 0
+fraction.ttf	400	gpos	features	-:-
+fraction.ttf	400	gpos	substitutions	-
+fraction.ttf	400	gpos	feature_index	- - - - - - - - - - - - -
+fraction.ttf	400	gpos	scripts	0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 1:0:DFLT 0:0:DFLT
+fraction.ttf	400	gpos	languages	-,-,-,-,-,- -,-,-,-,-,-
+fraction.ttf	400	gpos	language_features	-:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+fraction.ttf	400	-	tables	1 1 gsub gpos
+khmer.ttf	400	gsub	lookups	5 0 0 0 0 0 -
+khmer.ttf	400	gsub	variations	- 0 0
+khmer.ttf	400	gsub	features	blwf:1,3; pref:0; pres:4; -:-
+khmer.ttf	400	gsub	substitutions	-
+khmer.ttf	400	gsub	feature_index	- - - - - - - - - - - - -
+khmer.ttf	400	gsub	scripts	0:1:latn 1:1:latn 1:1:latn 0:1:latn 0:1:latn 0:1:latn 0:1:latn 0:1:latn 0:1:latn
+khmer.ttf	400	gsub	languages	-,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,-
+khmer.ttf	400	gsub	language_features	-:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+khmer.ttf	400	gpos	lookups	4 0 0 0 10 -
+khmer.ttf	400	gpos	variations	- 0 0
+khmer.ttf	400	gpos	features	abvm:2,3; dist:1; -:-
+khmer.ttf	400	gpos	substitutions	-
+khmer.ttf	400	gpos	feature_index	- - - - - - - - - - - - -
+khmer.ttf	400	gpos	scripts	0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 1:0:DFLT 0:0:DFLT
+khmer.ttf	400	gpos	languages	-,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,-
+khmer.ttf	400	gpos	language_features	-:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+khmer.ttf	400	-	tables	1 1 gsub gpos
+mac-roman.ttf	400	gsub	lookups	0 -
+mac-roman.ttf	400	gsub	variations	- 0 0
+mac-roman.ttf	400	gsub	features	-:-
+mac-roman.ttf	400	gsub	substitutions	-
+mac-roman.ttf	400	gsub	feature_index	- - - - - - - - - - - - -
+mac-roman.ttf	400	gsub	scripts	0:0:DFLT 1:3:latn 1:1:cyrl 0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 1:0:DFLT 0:0:DFLT
+mac-roman.ttf	400	gsub	languages	-,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,-
+mac-roman.ttf	400	gsub	language_features	-:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+mac-roman.ttf	400	gpos	lookups	1 8 -
+mac-roman.ttf	400	gpos	variations	- 0 0
+mac-roman.ttf	400	gpos	features	kern:0; -:-
+mac-roman.ttf	400	gpos	substitutions	-
+mac-roman.ttf	400	gpos	feature_index	0 - - - - - - - - - - - -
+mac-roman.ttf	400	gpos	scripts	0:0:DFLT 1:3:latn 1:1:cyrl 0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 1:0:DFLT 0:0:DFLT
+mac-roman.ttf	400	gpos	languages	-,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,-
+mac-roman.ttf	400	gpos	language_features	-:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+mac-roman.ttf	400	-	tables	1 1 gsub gpos
+serbian-forms.ttf	400	gsub	lookups	3 0 0 0 -
+serbian-forms.ttf	400	gsub	variations	- 0 0
+serbian-forms.ttf	400	gsub	features	aalt:0; locl:2; locl:1; -:-
+serbian-forms.ttf	400	gsub	substitutions	-
+serbian-forms.ttf	400	gsub	feature_index	- - 1 - - - - - - - 0 - -
+serbian-forms.ttf	400	gsub	scripts	0:0:DFLT 1:3:latn 1:1:cyrl 0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 1:0:DFLT 0:0:DFLT
+serbian-forms.ttf	400	gsub	languages	-,-,-,-,-,- -,1,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,-
+serbian-forms.ttf	400	gsub	language_features	-:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,1,-,-,-,-,-,-,-,0,-,- -:-,-,2,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+serbian-forms.ttf	400	gpos	lookups	0 -
+serbian-forms.ttf	400	gpos	variations	- 0 0
+serbian-forms.ttf	400	gpos	features	-:-
+serbian-forms.ttf	400	gpos	substitutions	-
+serbian-forms.ttf	400	gpos	feature_index	- - - - - - - - - - - - -
+serbian-forms.ttf	400	gpos	scripts	0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 1:0:DFLT 0:0:DFLT
+serbian-forms.ttf	400	gpos	languages	-,-,-,-,-,- -,-,-,-,-,-
+serbian-forms.ttf	400	gpos	language_features	-:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+serbian-forms.ttf	400	-	tables	1 1 gsub gpos
+unpositioned-marks.ttf	400	-	tables	0 0 -
+noto-sans-devanagari.ttf	400	gsub	lookups	394 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 100 0 0 0 0 0 0 0 0 0 0 0 200 200 200 200 0 0 0 0 200 0 0 0 0 0 0 0 200 200 0 0 0 0 0 0 0 0 -
+noto-sans-devanagari.ttf	400	gsub	variations	- 0 0
+noto-sans-devanagari.ttf	400	gsub	features	aalt:0; abvs:312,355,356,357,358,360,367; akhn:39; blwf:307; blws:368,370,372,373,374,375,376,377; ccmp:389,389,389,389,389,389,389,391,391,391,391,391,391,391; cjct:309; half:41; half:178; haln:378; locl:33; locl:392; locl:34; locl:393; nukt:38; pres:310; pres:311; psts:379,380,384; rkrf:35,36; rphf:40; vatu:386,388; -:-
+noto-sans-devanagari.ttf	400	gsub	substitutions	-
+noto-sans-devanagari.ttf	400	gsub	feature_index	- - 10 5 - - - 19 - - 0 - -
+noto-sans-devanagari.ttf	400	gsub	scripts	0:0:DFLT 1:2:latn 1:2:latn 0:0:DFLT 1:1:dev2 0:0:DFLT 0:0:DFLT 1:0:DFLT 0:0:DFLT
+noto-sans-devanagari.ttf	400	gsub	languages	-,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,-
+noto-sans-devanagari.ttf	400	gsub	language_features	-:-,-,-,5,-,-,-,19,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,5,-,-,-,19,-,-,0,-,- -:-,-,10,5,-,-,-,19,-,-,0,-,- -:-,-,12,5,-,-,-,19,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,5,-,-,-,19,-,-,0,-,- -:-,-,11,5,-,-,-,-,-,-,0,-,- -:-,-,13,5,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+noto-sans-devanagari.ttf	400	gpos	lookups	41 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 10 0 0 10010 20010 30010 30010 0 200 0 0 0 0 0 0 -
+noto-sans-devanagari.ttf	400	gpos	variations	- 0 0
+noto-sans-devanagari.ttf	400	gpos	features	abvm:24,25,26; dist:31,33,34,35,36,37,38; dist:33,34,35,36,37,38; dist:31; kern:32; mark:27,28; mkmk:29,30; -:-
+noto-sans-devanagari.ttf	400	gpos	substitutions	-
+noto-sans-devanagari.ttf	400	gpos	feature_index	4 - - - 5 6 - - - - - - -
+noto-sans-devanagari.ttf	400	gpos	scripts	0:0:DFLT 1:3:latn 1:3:latn 0:0:DFLT 1:1:dev2 0:0:DFLT 0:0:DFLT 1:0:DFLT 0:0:DFLT
+noto-sans-devanagari.ttf	400	gpos	languages	-,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,-
+noto-sans-devanagari.ttf	400	gpos	language_features	-:-,-,-,-,5,6,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,5,6,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:4,-,-,-,5,6,-,-,-,-,-,-,- -:4,-,-,-,-,-,-,-,-,-,-,-,- -:4,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+noto-sans-devanagari.ttf	400	-	tables	1 1 gsub gpos
+noto-sans-khmer.ttf	400	gsub	lookups	44 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 8 8 0 0 0 0 0 0 0 0 -
+noto-sans-khmer.ttf	400	gsub	variations	- 0 0
+noto-sans-khmer.ttf	400	gsub	features	abvf:7; abvs:14,16,18,19; blwf:1,3,4,5,6; blws:10,11,12,13; ccmp:36,36,36,36,36,36,36,39,39,39,39,39,39,39; clig:30,33,34; liga:35; locl:40; locl:41; ordn:42; pref:0; pres:9; pstf:8; psts:20,22,25,27,29; -:-
+noto-sans-khmer.ttf	400	gsub	substitutions	-
+noto-sans-khmer.ttf	400	gsub	feature_index	- 6 7 4 - - - - - - - - -
+noto-sans-khmer.ttf	400	gsub	scripts	0:1:latn 1:1:latn 1:1:latn 0:1:latn 0:1:latn 0:1:latn 0:1:latn 0:1:latn 0:1:latn
+noto-sans-khmer.ttf	400	gsub	languages	-,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,-
+noto-sans-khmer.ttf	400	gsub	language_features	-:-,6,-,4,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,7,4,-,-,-,-,-,-,-,-,- -:-,-,8,4,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+noto-sans-khmer.ttf	400	gpos	lookups	32 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 10 10010 8 0 0 -
+noto-sans-khmer.ttf	400	gpos	variations	- 0 0
+noto-sans-khmer.ttf	400	gpos	features	abvm:23,24,25,26,27,28,15,16,17,18; blwm:21,22; dist:29; dist:3,4,5; kern:29; mark:30,31; -:-
+noto-sans-khmer.ttf	400	gpos	substitutions	-
+noto-sans-khmer.ttf	400	gpos	feature_index	4 - - - 5 - - - - - - - -
+noto-sans-khmer.ttf	400	gpos	scripts	0:0:DFLT 1:2:latn 1:2:latn 0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 1:0:DFLT 0:0:DFLT
+noto-sans-khmer.ttf	400	gpos	languages	-,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,-
+noto-sans-khmer.ttf	400	gpos	language_features	-:4,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,5,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:4,-,-,-,-,-,-,-,-,-,-,-,- -:4,-,-,-,5,-,-,-,-,-,-,-,- -:4,-,-,-,5,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+noto-sans-khmer.ttf	400	-	tables	1 1 gsub gpos
+noto-sans-myanmar.ttf	400	gsub	lookups	66 200 0 0 200 200 0 0 0 0 100 100 200 0 0 200 0 200 200 202 200 200 200 200 0 200 0 100 200 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 200 200 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -
+noto-sans-myanmar.ttf	400	gsub	variations	- 0 0
+noto-sans-myanmar.ttf	400	gsub	features	abvs:8,9,10,7; blwf:11,12,13; blws:14,16,17,19,20,21,22,23,24,25,26,27,50,51; locl:0,1,4; locl:5,6; -:-
+noto-sans-myanmar.ttf	400	gsub	substitutions	-
+noto-sans-myanmar.ttf	400	gsub	feature_index	- - 3 - - - - - - - - - -
+noto-sans-myanmar.ttf	400	gsub	scripts	- - - - - 1:0:mym2 - - -
+noto-sans-myanmar.ttf	400	gsub	languages	-,-,-,-,-,- -,-,-,-,-,-
+noto-sans-myanmar.ttf	400	gsub	language_features	-:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,3,-,-,-,-,-,-,-,-,-,- -:-,-,4,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+noto-sans-myanmar.ttf	400	gpos	lookups	12 100 0 0 0 0 0 0 0 0 0 0 200 -
+noto-sans-myanmar.ttf	400	gpos	variations	- 0 0
+noto-sans-myanmar.ttf	400	gpos	features	kern:0; mark:8,9,10; mkmk:11; -:-
+noto-sans-myanmar.ttf	400	gpos	substitutions	-
+noto-sans-myanmar.ttf	400	gpos	feature_index	0 - - - 1 2 - - - - - - -
+noto-sans-myanmar.ttf	400	gpos	scripts	- - - - - 1:0:mym2 - - -
+noto-sans-myanmar.ttf	400	gpos	languages	-,-,-,-,-,- -,-,-,-,-,-
+noto-sans-myanmar.ttf	400	gpos	language_features	-:0,-,-,-,1,2,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+noto-sans-myanmar.ttf	400	-	tables	1 1 gsub gpos
+iowan	400	gsub	lookups	sha256:0fffe244e7c9d05b8a04a3a9c83c1e0afa334e0502b817f68c6465e2ef26144a
+iowan	400	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+iowan	400	gsub	features	sha256:5a3fefa1fd5e9a0686b45d54d3999c702c2eea648f7d35ec1e5a2a25488ef771
+iowan	400	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+iowan	400	gsub	feature_index	sha256:b61541455ffe8ff0184c971463bfdf8f17742509a0465d7190509fbbe6814678
+iowan	400	gsub	scripts	sha256:da6665c7410bc3a81c6bf8acc5880b047b6a252579fcb0b4b7831ad3e7649348
+iowan	400	gsub	languages	sha256:b1502e0f2311b1de0df4099cd4f381dd2a28c0e3edd9192beb55d5acf327faec
+iowan	400	gsub	language_features	sha256:119698b2bea73870da9b3a7f85610a8c455d778b7c2750a7d0c8a599f4b2aed7
+iowan	400	gpos	lookups	sha256:40f4f8f1465a956107a605e6d2fa82177865d350a5d6b3ffdb779160db1f760e
+iowan	400	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+iowan	400	gpos	features	sha256:206e28b165db84a5a70452bb419dcb6fdd60556758fe0460ba22aeda81c42f81
+iowan	400	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+iowan	400	gpos	feature_index	sha256:024d35f5df51fc90a7da9d41cecddaf323716469517c3af515d077f97351ab50
+iowan	400	gpos	scripts	sha256:da6665c7410bc3a81c6bf8acc5880b047b6a252579fcb0b4b7831ad3e7649348
+iowan	400	gpos	languages	sha256:b1502e0f2311b1de0df4099cd4f381dd2a28c0e3edd9192beb55d5acf327faec
+iowan	400	gpos	language_features	sha256:2befc22fc05f9b6a8ba8658bdc6ce4deee0a3bc7c5083305d40f68d3d30729aa
+iowan	400	-	tables	sha256:d24f3ba991d765baefd25a79b868e9f07a74eb2d48e5d00ba91709e9473f789c
+arial	400	gsub	lookups	sha256:1367cd6c4437ba49b95667d830b059afce21be1426fd467dfdc6be4467cf81b7
+arial	400	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+arial	400	gsub	features	sha256:38104c94c72472f5a32e7d422436982137d116a6ac5b9fbc9492334669b933e9
+arial	400	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+arial	400	gsub	feature_index	sha256:7ed254f3dc5175ac250aea9ea693387e9a8cf28123cd2ec4f288f67a53fc0aab
+arial	400	gsub	scripts	sha256:fbb0cdab9c2c5ccf516dcb89f7dfb31ae45742d6cfcf4dfcb310390734ba1299
+arial	400	gsub	languages	sha256:7ca2419cbfde01ebeee2eb3a6a53412511970a35c58109b6a83a71ae32347fcf
+arial	400	gsub	language_features	sha256:1a3ac402256d030f29b3c74a08f74ae1bbf18274647979d704fe908b4a599c59
+arial	400	gpos	lookups	sha256:d589bc20bb4889fd491753786ac627aa98717bfbf06b272e6713b91889d113e2
+arial	400	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+arial	400	gpos	features	sha256:65b4c290da26a8c0dda519fd1f6fe73d21062ad9719354a29de0d3a6b84c5675
+arial	400	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+arial	400	gpos	feature_index	sha256:b57fc5df287258846540bef85e51daa1355723b596a55a359ef5ea6c2e256e0a
+arial	400	gpos	scripts	sha256:fbb0cdab9c2c5ccf516dcb89f7dfb31ae45742d6cfcf4dfcb310390734ba1299
+arial	400	gpos	languages	sha256:7ca2419cbfde01ebeee2eb3a6a53412511970a35c58109b6a83a71ae32347fcf
+arial	400	gpos	language_features	sha256:9cc42ed81e111d270fbf7c3d4798d77f292d94bc31f68714dd9d8d390418c30e
+arial	400	-	tables	sha256:d24f3ba991d765baefd25a79b868e9f07a74eb2d48e5d00ba91709e9473f789c
+arial-narrow	400	-	tables	sha256:279c02c2cbb9fe7461918e9ff7a3c35bd67ac6b5fc2acb0d34518d6cb5c4f4e4
+sfns	400	gsub	lookups	sha256:a9d0ebce2d5c360e9a92c97b186b6af5ccfc3a686c3893f19e5c1e5a6ece0c47
+sfns	400	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+sfns	400	gsub	features	sha256:18d2144a8d9c7cdca6d44fbef51679d9f7e435acc96d22c67437f8a17420b7ce
+sfns	400	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+sfns	400	gsub	feature_index	sha256:3f45d61822f9537c859a4625e92287c2b2658b01224fe14f6794ae146ec40826
+sfns	400	gsub	scripts	sha256:62a353c614bbffe271cb8d4af877a84156e0a52d4aea314cdeed36147f9573e7
+sfns	400	gsub	languages	sha256:9033385db3b979cbed0e7c599f969a813b99311a1b57d3dbf7f9a076129330fe
+sfns	400	gsub	language_features	sha256:82bd6e8d96c87e4f316ab30e68c02c1a2c012a53a67a296f975ef9dd218ec1e7
+sfns	400	gpos	lookups	sha256:2b6cc40181f232c08ac0169994fe818019605b8004f8ad8fdc60b88915272541
+sfns	400	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+sfns	400	gpos	features	sha256:6c154c82f20fc258c4fa983b19e3d0f55247efe3b917371ca462ece3dc0437f2
+sfns	400	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+sfns	400	gpos	feature_index	sha256:024d35f5df51fc90a7da9d41cecddaf323716469517c3af515d077f97351ab50
+sfns	400	gpos	scripts	sha256:62a353c614bbffe271cb8d4af877a84156e0a52d4aea314cdeed36147f9573e7
+sfns	400	gpos	languages	sha256:9033385db3b979cbed0e7c599f969a813b99311a1b57d3dbf7f9a076129330fe
+sfns	400	gpos	language_features	sha256:6259727157680895f4f790ceb15fed4068a357eb91b858504968816d90244a71
+sfns	400	-	tables	sha256:d24f3ba991d765baefd25a79b868e9f07a74eb2d48e5d00ba91709e9473f789c
+sfns	700	gsub	lookups	sha256:a9d0ebce2d5c360e9a92c97b186b6af5ccfc3a686c3893f19e5c1e5a6ece0c47
+sfns	700	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+sfns	700	gsub	features	sha256:18d2144a8d9c7cdca6d44fbef51679d9f7e435acc96d22c67437f8a17420b7ce
+sfns	700	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+sfns	700	gsub	feature_index	sha256:3f45d61822f9537c859a4625e92287c2b2658b01224fe14f6794ae146ec40826
+sfns	700	gsub	scripts	sha256:62a353c614bbffe271cb8d4af877a84156e0a52d4aea314cdeed36147f9573e7
+sfns	700	gsub	languages	sha256:9033385db3b979cbed0e7c599f969a813b99311a1b57d3dbf7f9a076129330fe
+sfns	700	gsub	language_features	sha256:82bd6e8d96c87e4f316ab30e68c02c1a2c012a53a67a296f975ef9dd218ec1e7
+sfns	700	gpos	lookups	sha256:2b6cc40181f232c08ac0169994fe818019605b8004f8ad8fdc60b88915272541
+sfns	700	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+sfns	700	gpos	features	sha256:6c154c82f20fc258c4fa983b19e3d0f55247efe3b917371ca462ece3dc0437f2
+sfns	700	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+sfns	700	gpos	feature_index	sha256:024d35f5df51fc90a7da9d41cecddaf323716469517c3af515d077f97351ab50
+sfns	700	gpos	scripts	sha256:62a353c614bbffe271cb8d4af877a84156e0a52d4aea314cdeed36147f9573e7
+sfns	700	gpos	languages	sha256:9033385db3b979cbed0e7c599f969a813b99311a1b57d3dbf7f9a076129330fe
+sfns	700	gpos	language_features	sha256:6259727157680895f4f790ceb15fed4068a357eb91b858504968816d90244a71
+sfns	700	-	tables	sha256:d24f3ba991d765baefd25a79b868e9f07a74eb2d48e5d00ba91709e9473f789c
+sfns-italic	400	gsub	lookups	sha256:c883a92faf27f945b808c2169fe2a49cfd4f4d89cea3542af960c24faa25ac21
+sfns-italic	400	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+sfns-italic	400	gsub	features	sha256:53c3239510862a1bdda2b94fdaaa5ab1bbdcd19a0b6847bdf4d11656ad750275
+sfns-italic	400	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+sfns-italic	400	gsub	feature_index	sha256:02ed4930e44efc1f1d0b310852285991d1a14d949df446a9c614db9415ff8e74
+sfns-italic	400	gsub	scripts	sha256:fcc6b8e8187c9de4177a30c4a02b001bc3a777039e825f83f08cdd49f2b86182
+sfns-italic	400	gsub	languages	sha256:3ac168001330b6a28ec88f900183265639115afd2ace4bbbac9080290b089ec4
+sfns-italic	400	gsub	language_features	sha256:372758103b6365823345c705353bc16bf717ba1445cc463f23e3ae75073f2587
+sfns-italic	400	gpos	lookups	sha256:49a259808b02bb9598d2f8485e4998279e6fe4349e6cd0b2c44b754e97092fd8
+sfns-italic	400	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+sfns-italic	400	gpos	features	sha256:39840b68ef3e73805c1c48ef1a1f247f108d6e07dc701863c9b0226d6a03adde
+sfns-italic	400	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+sfns-italic	400	gpos	feature_index	sha256:024d35f5df51fc90a7da9d41cecddaf323716469517c3af515d077f97351ab50
+sfns-italic	400	gpos	scripts	sha256:fcc6b8e8187c9de4177a30c4a02b001bc3a777039e825f83f08cdd49f2b86182
+sfns-italic	400	gpos	languages	sha256:3ac168001330b6a28ec88f900183265639115afd2ace4bbbac9080290b089ec4
+sfns-italic	400	gpos	language_features	sha256:f0c620e0cf6a1d24a8500662014e08c47f08a019944ef40824d78300330bf65b
+sfns-italic	400	-	tables	sha256:d24f3ba991d765baefd25a79b868e9f07a74eb2d48e5d00ba91709e9473f789c
+sfns-italic	700	gsub	lookups	sha256:c883a92faf27f945b808c2169fe2a49cfd4f4d89cea3542af960c24faa25ac21
+sfns-italic	700	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+sfns-italic	700	gsub	features	sha256:53c3239510862a1bdda2b94fdaaa5ab1bbdcd19a0b6847bdf4d11656ad750275
+sfns-italic	700	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+sfns-italic	700	gsub	feature_index	sha256:02ed4930e44efc1f1d0b310852285991d1a14d949df446a9c614db9415ff8e74
+sfns-italic	700	gsub	scripts	sha256:fcc6b8e8187c9de4177a30c4a02b001bc3a777039e825f83f08cdd49f2b86182
+sfns-italic	700	gsub	languages	sha256:3ac168001330b6a28ec88f900183265639115afd2ace4bbbac9080290b089ec4
+sfns-italic	700	gsub	language_features	sha256:372758103b6365823345c705353bc16bf717ba1445cc463f23e3ae75073f2587
+sfns-italic	700	gpos	lookups	sha256:49a259808b02bb9598d2f8485e4998279e6fe4349e6cd0b2c44b754e97092fd8
+sfns-italic	700	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+sfns-italic	700	gpos	features	sha256:39840b68ef3e73805c1c48ef1a1f247f108d6e07dc701863c9b0226d6a03adde
+sfns-italic	700	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+sfns-italic	700	gpos	feature_index	sha256:024d35f5df51fc90a7da9d41cecddaf323716469517c3af515d077f97351ab50
+sfns-italic	700	gpos	scripts	sha256:fcc6b8e8187c9de4177a30c4a02b001bc3a777039e825f83f08cdd49f2b86182
+sfns-italic	700	gpos	languages	sha256:3ac168001330b6a28ec88f900183265639115afd2ace4bbbac9080290b089ec4
+sfns-italic	700	gpos	language_features	sha256:f0c620e0cf6a1d24a8500662014e08c47f08a019944ef40824d78300330bf65b
+sfns-italic	700	-	tables	sha256:d24f3ba991d765baefd25a79b868e9f07a74eb2d48e5d00ba91709e9473f789c
+geeza-pro	400	-	tables	sha256:279c02c2cbb9fe7461918e9ff7a3c35bd67ac6b5fc2acb0d34518d6cb5c4f4e4
+sf-arabic	400	gsub	lookups	sha256:dd7ff836ef5795234028e3e4a00e558a100d00b1c832a61273977ff6488fa18b
+sf-arabic	400	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+sf-arabic	400	gsub	features	sha256:2106399ec7896ce0bf30b473dc6ebfac42b1ad8756598397037c2b3f4eb09f6e
+sf-arabic	400	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+sf-arabic	400	gsub	feature_index	sha256:a9985d9f208f2cedb901c7bbcc02ec196d0823cc30eba3904dbb4fdc4aaf25e7
+sf-arabic	400	gsub	scripts	sha256:7045a8e374b1cd819f621b9c4ed45353758c335977ad90f3b0e13fb3fed83545
+sf-arabic	400	gsub	languages	sha256:435de3875ed39ebf5f4abe212c93f034ff514235d0d24956a63e3d8e4b0010d7
+sf-arabic	400	gsub	language_features	sha256:8b406041afc2369ca446026ed25e62dda10e610bb888a46f1446d00c06a11e87
+sf-arabic	400	gpos	lookups	sha256:5785de8c69142887a47b6dc7bd16cc1383a1c0d55183e45419ffca4f1f5843f4
+sf-arabic	400	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+sf-arabic	400	gpos	features	sha256:31a2c0a6b368d66a6ff245d04b1eea56732648c8046e559cd677e56ce4ccd2d7
+sf-arabic	400	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+sf-arabic	400	gpos	feature_index	sha256:d2d53a98aa57e3f2cf5189b57d4c17239d73c1f0f45fdf7b6f0d1f14513103f5
+sf-arabic	400	gpos	scripts	sha256:7045a8e374b1cd819f621b9c4ed45353758c335977ad90f3b0e13fb3fed83545
+sf-arabic	400	gpos	languages	sha256:435de3875ed39ebf5f4abe212c93f034ff514235d0d24956a63e3d8e4b0010d7
+sf-arabic	400	gpos	language_features	sha256:7c0137f87043bccc2d1daf757b8bc34cb1fc40ca7dfed80e7aa42e9668853f26
+sf-arabic	400	-	tables	sha256:d24f3ba991d765baefd25a79b868e9f07a74eb2d48e5d00ba91709e9473f789c
+sf-arabic	700	gsub	lookups	sha256:dd7ff836ef5795234028e3e4a00e558a100d00b1c832a61273977ff6488fa18b
+sf-arabic	700	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+sf-arabic	700	gsub	features	sha256:2106399ec7896ce0bf30b473dc6ebfac42b1ad8756598397037c2b3f4eb09f6e
+sf-arabic	700	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+sf-arabic	700	gsub	feature_index	sha256:a9985d9f208f2cedb901c7bbcc02ec196d0823cc30eba3904dbb4fdc4aaf25e7
+sf-arabic	700	gsub	scripts	sha256:7045a8e374b1cd819f621b9c4ed45353758c335977ad90f3b0e13fb3fed83545
+sf-arabic	700	gsub	languages	sha256:435de3875ed39ebf5f4abe212c93f034ff514235d0d24956a63e3d8e4b0010d7
+sf-arabic	700	gsub	language_features	sha256:8b406041afc2369ca446026ed25e62dda10e610bb888a46f1446d00c06a11e87
+sf-arabic	700	gpos	lookups	sha256:5785de8c69142887a47b6dc7bd16cc1383a1c0d55183e45419ffca4f1f5843f4
+sf-arabic	700	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+sf-arabic	700	gpos	features	sha256:31a2c0a6b368d66a6ff245d04b1eea56732648c8046e559cd677e56ce4ccd2d7
+sf-arabic	700	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+sf-arabic	700	gpos	feature_index	sha256:d2d53a98aa57e3f2cf5189b57d4c17239d73c1f0f45fdf7b6f0d1f14513103f5
+sf-arabic	700	gpos	scripts	sha256:7045a8e374b1cd819f621b9c4ed45353758c335977ad90f3b0e13fb3fed83545
+sf-arabic	700	gpos	languages	sha256:435de3875ed39ebf5f4abe212c93f034ff514235d0d24956a63e3d8e4b0010d7
+sf-arabic	700	gpos	language_features	sha256:7c0137f87043bccc2d1daf757b8bc34cb1fc40ca7dfed80e7aa42e9668853f26
+sf-arabic	700	-	tables	sha256:d24f3ba991d765baefd25a79b868e9f07a74eb2d48e5d00ba91709e9473f789c
+noto-nastaliq	400	gsub	lookups	sha256:1860f0498b30f4f31ff1da3d1efaad9d3901124a754f2c4e495678ff89e302fe
+noto-nastaliq	400	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+noto-nastaliq	400	gsub	features	sha256:24dfeb67a95bd2942e302ffc0356c50d8810ee702f3604aee0f58da8eee542f0
+noto-nastaliq	400	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+noto-nastaliq	400	gsub	feature_index	sha256:eb70001f72ff205618c59f92f500f2b059ed9ff91d781bc6efb1d2a23b2e4a86
+noto-nastaliq	400	gsub	scripts	sha256:2529507445fc46ac19253138adc316a8a564e1415c47ff0af4fc68acb2333b1c
+noto-nastaliq	400	gsub	languages	sha256:2ff92494ca6435348c8b4bc950da59f654f3d4483c3231e21711225234f709d1
+noto-nastaliq	400	gsub	language_features	sha256:776fe7ae00e6a3be783919c6fced5ecfb8d726558a6df0e7feb444da2c77311d
+noto-nastaliq	400	gpos	lookups	sha256:b0a2e70796faf509a8d0b485c884711411634d0891eb6ba543f49d3c29cb7bbd
+noto-nastaliq	400	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+noto-nastaliq	400	gpos	features	sha256:7ff595fc2b05d7657aa2c83e449689e805bea90da6244edf5308b36ca4d1f3f6
+noto-nastaliq	400	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+noto-nastaliq	400	gpos	feature_index	sha256:2e54b2d5d7822184f0f90799010803cd7f84ea1eb8261fcc3269f953f3bdc428
+noto-nastaliq	400	gpos	scripts	sha256:2529507445fc46ac19253138adc316a8a564e1415c47ff0af4fc68acb2333b1c
+noto-nastaliq	400	gpos	languages	sha256:2ff92494ca6435348c8b4bc950da59f654f3d4483c3231e21711225234f709d1
+noto-nastaliq	400	gpos	language_features	sha256:013dfd452f91407b9a2443b3160ed9684049e40dcf8b564fbb50c572eca2fd5e
+noto-nastaliq	400	-	tables	sha256:d24f3ba991d765baefd25a79b868e9f07a74eb2d48e5d00ba91709e9473f789c
+hiragino-sans-gb	400	gsub	lookups	sha256:df357979f067d9db8b6224f0ecfcbb46303fd065bf43f9647c3de038c344b4b1
+hiragino-sans-gb	400	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+hiragino-sans-gb	400	gsub	features	sha256:b852db518c1886d82e204f33b77e45fa498ceed3672fd15cefd49494bff64b19
+hiragino-sans-gb	400	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+hiragino-sans-gb	400	gsub	feature_index	sha256:d9ed103c92e380466df29f897807ba255d6b7747afe9f91b4b93ca11468aef5d
+hiragino-sans-gb	400	gsub	scripts	sha256:5ce0f78f7f11bf4eea5f66f568a542b97f1ec1531c6459c5a88f4f7631c038cd
+hiragino-sans-gb	400	gsub	languages	sha256:082f41f19bc2160e6a1a188864cccf70ee3a6bcbc7c37c5d3762bd25714c792b
+hiragino-sans-gb	400	gsub	language_features	sha256:744f526d055f1bb3217014f26420db7610b896f1776257fc13d3e56ba746c157
+hiragino-sans-gb	400	gpos	lookups	sha256:454cd6ab85244a61c5eabd424625e86266f4cf146df4b5b759cf2b17e027620d
+hiragino-sans-gb	400	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+hiragino-sans-gb	400	gpos	features	sha256:22fbaedf9ce1adc685fd681712d4b86638ffc31ad8f48ab773a37383a625a4e6
+hiragino-sans-gb	400	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+hiragino-sans-gb	400	gpos	feature_index	sha256:c737b73c039d1ecd19e36937761bb6c52b9a7837799888cf8a478dfb088e4253
+hiragino-sans-gb	400	gpos	scripts	sha256:5ce0f78f7f11bf4eea5f66f568a542b97f1ec1531c6459c5a88f4f7631c038cd
+hiragino-sans-gb	400	gpos	languages	sha256:082f41f19bc2160e6a1a188864cccf70ee3a6bcbc7c37c5d3762bd25714c792b
+hiragino-sans-gb	400	gpos	language_features	sha256:63bd1887e20cb13efa454543295cfd363cb3dce80afdcdc30a3e999801266306
+hiragino-sans-gb	400	-	tables	sha256:d24f3ba991d765baefd25a79b868e9f07a74eb2d48e5d00ba91709e9473f789c
+hoefler-text	400	-	tables	sha256:279c02c2cbb9fe7461918e9ff7a3c35bd67ac6b5fc2acb0d34518d6cb5c4f4e4
+kailasa	400	gpos	lookups	sha256:d22224abac0c248718dee8c554b457eb5b793d72e0f2289bc64572ae72c04deb
+kailasa	400	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+kailasa	400	gpos	features	sha256:f58d3b76352354f253ad5799ff620df28161b05f00e2b86600763daa6058d0ae
+kailasa	400	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+kailasa	400	gpos	feature_index	sha256:024d35f5df51fc90a7da9d41cecddaf323716469517c3af515d077f97351ab50
+kailasa	400	gpos	scripts	sha256:f09611cabfd8c8f283a10b0fdfa981d099f50c51d5f85a1d7447eafefe8e7685
+kailasa	400	gpos	languages	sha256:faabd001f425cf6d11e0f291e8ab502aa9b5429df05baac812486c7b8cc192d5
+kailasa	400	gpos	language_features	sha256:fd207176ee7e49df70b0f1e153cce3915089d33d07911e02cfba32e34b684485
+kailasa	400	-	tables	sha256:b46857cd7f92a63209da233d130c99965e846687fed66eb467b823728d5c931c
+apple-sd-gothic-neo	400	gsub	lookups	sha256:36916770d10e26beae2290062973d93881018c219d83979a6a7f08b1124e1765
+apple-sd-gothic-neo	400	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+apple-sd-gothic-neo	400	gsub	features	sha256:5a0a009a2b099fdf5578bb365675ec2548afde1cec625c4d0563cb592db24490
+apple-sd-gothic-neo	400	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+apple-sd-gothic-neo	400	gsub	feature_index	sha256:443ba25521f9b4fe16948dba25d6c677d700cc04909ca20a1373bf56d6e7acd2
+apple-sd-gothic-neo	400	gsub	scripts	sha256:282f29b718a980cc770d886798fa72b1ba59b7906067ab557d168c37e09ee041
+apple-sd-gothic-neo	400	gsub	languages	sha256:55beacd0206c4cfc2330779e0d75a46d0bf675350710e7c7e153b0a60b01ac3b
+apple-sd-gothic-neo	400	gsub	language_features	sha256:997bbee2c99be937a85551565e5fe3c5875384d3e655cd006c4662c2347b125a
+apple-sd-gothic-neo	400	gpos	lookups	sha256:454cd6ab85244a61c5eabd424625e86266f4cf146df4b5b759cf2b17e027620d
+apple-sd-gothic-neo	400	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+apple-sd-gothic-neo	400	gpos	features	sha256:46deaea6eb77f029ef818599fae0683faebd5adf85fe11f3e2999f4387a938be
+apple-sd-gothic-neo	400	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+apple-sd-gothic-neo	400	gpos	feature_index	sha256:3b8944ce44c653f21b1e878819f09761782304b40945db90b4f9ef3944ada44d
+apple-sd-gothic-neo	400	gpos	scripts	sha256:282f29b718a980cc770d886798fa72b1ba59b7906067ab557d168c37e09ee041
+apple-sd-gothic-neo	400	gpos	languages	sha256:55beacd0206c4cfc2330779e0d75a46d0bf675350710e7c7e153b0a60b01ac3b
+apple-sd-gothic-neo	400	gpos	language_features	sha256:5e39f5c3fea9a0558024b179fddefef8b0ddff5f56174a961ecf162bdfa58f1f
+apple-sd-gothic-neo	400	-	tables	sha256:d24f3ba991d765baefd25a79b868e9f07a74eb2d48e5d00ba91709e9473f789c
+thonburi-ui	400	gsub	lookups	sha256:3f43f90e5217694716f07a8e81d5cd9804d148f457d3422e75e803e6b7d31687
+thonburi-ui	400	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+thonburi-ui	400	gsub	features	sha256:e163cc02cd08125253e3e73c01cd9d29ce4f32b640e6fd831706a23c8c8aadf8
+thonburi-ui	400	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+thonburi-ui	400	gsub	feature_index	sha256:31a71de934e9dac3f75697a9158ea34e749a2c2b647ac6af8327b2e5b7ba5ce4
+thonburi-ui	400	gsub	scripts	sha256:29fd338c530fc5b52c49e1a5fae37bf1ce93f961b9cca4353a3e2bf87183e7e3
+thonburi-ui	400	gsub	languages	sha256:2037b1f6601df4b53ec4e788762173226041cc22c3125ede0e56fe8e4e3521fd
+thonburi-ui	400	gsub	language_features	sha256:74dc1587c12fc160d78340cbfbd29435dbc9a9b33d7965aa67d8de4b384ba76d
+thonburi-ui	400	gpos	lookups	sha256:309b70bd9ad61716fb65557f622fe5711bde88a7ec7eb65cd5ba2be2d2592bde
+thonburi-ui	400	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+thonburi-ui	400	gpos	features	sha256:569d89b887494401b0bccfe611d12f3739d06e7c0552c3688cf255a937e11cbd
+thonburi-ui	400	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+thonburi-ui	400	gpos	feature_index	sha256:20efb2f2e7a62126578e299e47d356470ce1b560d601c1edf39310c3a8c8b28b
+thonburi-ui	400	gpos	scripts	sha256:29fd338c530fc5b52c49e1a5fae37bf1ce93f961b9cca4353a3e2bf87183e7e3
+thonburi-ui	400	gpos	languages	sha256:2037b1f6601df4b53ec4e788762173226041cc22c3125ede0e56fe8e4e3521fd
+thonburi-ui	400	gpos	language_features	sha256:1f5d4604160eb1131bb34b332dd0d1ab22e130ab999de3b43d8603fc200c9259
+thonburi-ui	400	-	tables	sha256:d24f3ba991d765baefd25a79b868e9f07a74eb2d48e5d00ba91709e9473f789c
+thonburi-ui	700	gsub	lookups	sha256:3f43f90e5217694716f07a8e81d5cd9804d148f457d3422e75e803e6b7d31687
+thonburi-ui	700	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+thonburi-ui	700	gsub	features	sha256:e163cc02cd08125253e3e73c01cd9d29ce4f32b640e6fd831706a23c8c8aadf8
+thonburi-ui	700	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+thonburi-ui	700	gsub	feature_index	sha256:31a71de934e9dac3f75697a9158ea34e749a2c2b647ac6af8327b2e5b7ba5ce4
+thonburi-ui	700	gsub	scripts	sha256:29fd338c530fc5b52c49e1a5fae37bf1ce93f961b9cca4353a3e2bf87183e7e3
+thonburi-ui	700	gsub	languages	sha256:2037b1f6601df4b53ec4e788762173226041cc22c3125ede0e56fe8e4e3521fd
+thonburi-ui	700	gsub	language_features	sha256:74dc1587c12fc160d78340cbfbd29435dbc9a9b33d7965aa67d8de4b384ba76d
+thonburi-ui	700	gpos	lookups	sha256:309b70bd9ad61716fb65557f622fe5711bde88a7ec7eb65cd5ba2be2d2592bde
+thonburi-ui	700	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+thonburi-ui	700	gpos	features	sha256:569d89b887494401b0bccfe611d12f3739d06e7c0552c3688cf255a937e11cbd
+thonburi-ui	700	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+thonburi-ui	700	gpos	feature_index	sha256:20efb2f2e7a62126578e299e47d356470ce1b560d601c1edf39310c3a8c8b28b
+thonburi-ui	700	gpos	scripts	sha256:29fd338c530fc5b52c49e1a5fae37bf1ce93f961b9cca4353a3e2bf87183e7e3
+thonburi-ui	700	gpos	languages	sha256:2037b1f6601df4b53ec4e788762173226041cc22c3125ede0e56fe8e4e3521fd
+thonburi-ui	700	gpos	language_features	sha256:1f5d4604160eb1131bb34b332dd0d1ab22e130ab999de3b43d8603fc200c9259
+thonburi-ui	700	-	tables	sha256:d24f3ba991d765baefd25a79b868e9f07a74eb2d48e5d00ba91709e9473f789c
+ayuthaya	400	gsub	lookups	sha256:28425c4fcd2e0bf4b0ad1993bba788fdd95507c58103439d1cce5356a60a7b21
+ayuthaya	400	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+ayuthaya	400	gsub	features	sha256:0b5f018d2730302fbaab04b48ebd4524b6c4c4e52dbc6600f95692f94210400c
+ayuthaya	400	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+ayuthaya	400	gsub	feature_index	sha256:c2a2b4a2e539c224456d861040424b90915e8e95a3a001291840abbe9d9c8c4c
+ayuthaya	400	gsub	scripts	sha256:f09611cabfd8c8f283a10b0fdfa981d099f50c51d5f85a1d7447eafefe8e7685
+ayuthaya	400	gsub	languages	sha256:faabd001f425cf6d11e0f291e8ab502aa9b5429df05baac812486c7b8cc192d5
+ayuthaya	400	gsub	language_features	sha256:bcd0700992efe4acf2ea63c09d9244b203866ed3b444dce7fd34e471f7ff0699
+ayuthaya	400	-	tables	sha256:c88515ef6c81165fc153a58ead9d2e723d97dcd2d1db834787009b99ee1a86b6
+lao-sangam	400	gsub	lookups	sha256:2688879c1435d19c9efb51ac7111471db49468c3814ea1f42270af5a503d9653
+lao-sangam	400	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+lao-sangam	400	gsub	features	sha256:f02f41a5f8c35f818711bca43f2d210d0a2f772cd9d83fd4a29866cd442af2c7
+lao-sangam	400	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+lao-sangam	400	gsub	feature_index	sha256:0518392893d1e50c0ebf072d82930afa101bafb8cc9e9f2b76ff1dce00ccb459
+lao-sangam	400	gsub	scripts	sha256:29fd338c530fc5b52c49e1a5fae37bf1ce93f961b9cca4353a3e2bf87183e7e3
+lao-sangam	400	gsub	languages	sha256:2037b1f6601df4b53ec4e788762173226041cc22c3125ede0e56fe8e4e3521fd
+lao-sangam	400	gsub	language_features	sha256:096a571472363a20823d9f2b59fcdbbc6182f44bf46ac54461c916cdaeb8dbb1
+lao-sangam	400	gpos	lookups	sha256:d22224abac0c248718dee8c554b457eb5b793d72e0f2289bc64572ae72c04deb
+lao-sangam	400	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+lao-sangam	400	gpos	features	sha256:987d10a819c00076bb8e8ded9379afb0a0863afeb6dfea272a0d37820a2e2a9e
+lao-sangam	400	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+lao-sangam	400	gpos	feature_index	sha256:024d35f5df51fc90a7da9d41cecddaf323716469517c3af515d077f97351ab50
+lao-sangam	400	gpos	scripts	sha256:29fd338c530fc5b52c49e1a5fae37bf1ce93f961b9cca4353a3e2bf87183e7e3
+lao-sangam	400	gpos	languages	sha256:2037b1f6601df4b53ec4e788762173226041cc22c3125ede0e56fe8e4e3521fd
+lao-sangam	400	gpos	language_features	sha256:cd70a0a2cf50830c37339a4e2120b216c1a840772b6511ed7983a59cbaf2527e
+lao-sangam	400	-	tables	sha256:d24f3ba991d765baefd25a79b868e9f07a74eb2d48e5d00ba91709e9473f789c
+sf-hebrew	400	gsub	lookups	sha256:2c5d9a41c6093ba678c5029179e86078d7a1bf6269315bb582489ccba6f68e84
+sf-hebrew	400	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+sf-hebrew	400	gsub	features	sha256:d550dff15c6e5a4c9c45a5c53a0c03958b892e525854814ce372e410eaff7680
+sf-hebrew	400	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+sf-hebrew	400	gsub	feature_index	sha256:5e7fb5b319623f9680555e71e3541e4d51a46d95e28498a747371b13d326f386
+sf-hebrew	400	gsub	scripts	sha256:29fd338c530fc5b52c49e1a5fae37bf1ce93f961b9cca4353a3e2bf87183e7e3
+sf-hebrew	400	gsub	languages	sha256:2037b1f6601df4b53ec4e788762173226041cc22c3125ede0e56fe8e4e3521fd
+sf-hebrew	400	gsub	language_features	sha256:a984f96c88fdbfdcb17993ff3789a51d6440eab27d6674f813ef66a496e8d0be
+sf-hebrew	400	gpos	lookups	sha256:51fbf7ab1d504efcdc31a0d95144753361d9f17d2be7ca3cbce13c2b1895f2da
+sf-hebrew	400	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+sf-hebrew	400	gpos	features	sha256:397e684585063c17a7a7f6db0ed8dbd4b6bc335618753e3d52309467651c56ed
+sf-hebrew	400	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+sf-hebrew	400	gpos	feature_index	sha256:d2d53a98aa57e3f2cf5189b57d4c17239d73c1f0f45fdf7b6f0d1f14513103f5
+sf-hebrew	400	gpos	scripts	sha256:29fd338c530fc5b52c49e1a5fae37bf1ce93f961b9cca4353a3e2bf87183e7e3
+sf-hebrew	400	gpos	languages	sha256:2037b1f6601df4b53ec4e788762173226041cc22c3125ede0e56fe8e4e3521fd
+sf-hebrew	400	gpos	language_features	sha256:a770d49c1b4059e32af2d9180a36613724ad9cb4ec0d7b306ae623e5bfb42830
+sf-hebrew	400	-	tables	sha256:d24f3ba991d765baefd25a79b868e9f07a74eb2d48e5d00ba91709e9473f789c
+sf-hebrew	700	gsub	lookups	sha256:2c5d9a41c6093ba678c5029179e86078d7a1bf6269315bb582489ccba6f68e84
+sf-hebrew	700	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+sf-hebrew	700	gsub	features	sha256:d550dff15c6e5a4c9c45a5c53a0c03958b892e525854814ce372e410eaff7680
+sf-hebrew	700	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+sf-hebrew	700	gsub	feature_index	sha256:5e7fb5b319623f9680555e71e3541e4d51a46d95e28498a747371b13d326f386
+sf-hebrew	700	gsub	scripts	sha256:29fd338c530fc5b52c49e1a5fae37bf1ce93f961b9cca4353a3e2bf87183e7e3
+sf-hebrew	700	gsub	languages	sha256:2037b1f6601df4b53ec4e788762173226041cc22c3125ede0e56fe8e4e3521fd
+sf-hebrew	700	gsub	language_features	sha256:a984f96c88fdbfdcb17993ff3789a51d6440eab27d6674f813ef66a496e8d0be
+sf-hebrew	700	gpos	lookups	sha256:51fbf7ab1d504efcdc31a0d95144753361d9f17d2be7ca3cbce13c2b1895f2da
+sf-hebrew	700	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+sf-hebrew	700	gpos	features	sha256:397e684585063c17a7a7f6db0ed8dbd4b6bc335618753e3d52309467651c56ed
+sf-hebrew	700	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+sf-hebrew	700	gpos	feature_index	sha256:d2d53a98aa57e3f2cf5189b57d4c17239d73c1f0f45fdf7b6f0d1f14513103f5
+sf-hebrew	700	gpos	scripts	sha256:29fd338c530fc5b52c49e1a5fae37bf1ce93f961b9cca4353a3e2bf87183e7e3
+sf-hebrew	700	gpos	languages	sha256:2037b1f6601df4b53ec4e788762173226041cc22c3125ede0e56fe8e4e3521fd
+sf-hebrew	700	gpos	language_features	sha256:a770d49c1b4059e32af2d9180a36613724ad9cb4ec0d7b306ae623e5bfb42830
+sf-hebrew	700	-	tables	sha256:d24f3ba991d765baefd25a79b868e9f07a74eb2d48e5d00ba91709e9473f789c
+noto-myanmar	400	gsub	lookups	sha256:b646306366299e5ba325b4013e128cbe1d46f5914422f7212a6acadaa40d1120
+noto-myanmar	400	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+noto-myanmar	400	gsub	features	sha256:dbd24413695dcb8d7b06d649662c1615b3d11e14a1851ef58b867313798a870e
+noto-myanmar	400	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+noto-myanmar	400	gsub	feature_index	sha256:528074caed53ab7ccae0637f6d45ce478c6e8a53772d254bd6e750387ae78787
+noto-myanmar	400	gsub	scripts	sha256:f5e00811a6ac21895d715b304d3099fb769daf2d12ec4270e5ac5007bd736d75
+noto-myanmar	400	gsub	languages	sha256:faabd001f425cf6d11e0f291e8ab502aa9b5429df05baac812486c7b8cc192d5
+noto-myanmar	400	gsub	language_features	sha256:d3e7a8d7f9a6bc71717e30f51f80a11a8666f02c902e5b4b10f794d77f62efee
+noto-myanmar	400	gpos	lookups	sha256:cb8f84970faad44344a7e91491e6b59002cb0c7d9bad721aca6726d60284ce46
+noto-myanmar	400	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+noto-myanmar	400	gpos	features	sha256:4d32a8c64ca91c88f5273b55fa2baed458e52dfc7904ded24130a8cee9b18df0
+noto-myanmar	400	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+noto-myanmar	400	gpos	feature_index	sha256:d2d53a98aa57e3f2cf5189b57d4c17239d73c1f0f45fdf7b6f0d1f14513103f5
+noto-myanmar	400	gpos	scripts	sha256:f5e00811a6ac21895d715b304d3099fb769daf2d12ec4270e5ac5007bd736d75
+noto-myanmar	400	gpos	languages	sha256:faabd001f425cf6d11e0f291e8ab502aa9b5429df05baac812486c7b8cc192d5
+noto-myanmar	400	gpos	language_features	sha256:e0336d23ccba1c3af91c8002f05bf675825c6af6b57ade682bd9333518f03712
+noto-myanmar	400	-	tables	sha256:d24f3ba991d765baefd25a79b868e9f07a74eb2d48e5d00ba91709e9473f789c
+kohinoor-bangla	400	gsub	lookups	sha256:7b699c649947f5ecaf7f055bdd97af0d86ac1ffc5d10eecc9729bb98bf72cd3a
+kohinoor-bangla	400	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+kohinoor-bangla	400	gsub	features	sha256:4870ecebb4a12c96941b9a4a99bd23f8e34daf0392b4042f7966c093a4a9cdd5
+kohinoor-bangla	400	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+kohinoor-bangla	400	gsub	feature_index	sha256:07aeff1c0497bebba1e86c6c2bdc6f4739fd06ac7ca766a7454860a547f032e0
+kohinoor-bangla	400	gsub	scripts	sha256:29fd338c530fc5b52c49e1a5fae37bf1ce93f961b9cca4353a3e2bf87183e7e3
+kohinoor-bangla	400	gsub	languages	sha256:94b518cf641df095c15700025e5d5d1170c154c671dd11dc19dd4bffe65bc848
+kohinoor-bangla	400	gsub	language_features	sha256:dccf6a1844d5a415f4b443a02404f8a2e9b5c43a03d4cc0b6fe3da56773587f4
+kohinoor-bangla	400	gpos	lookups	sha256:2688879c1435d19c9efb51ac7111471db49468c3814ea1f42270af5a503d9653
+kohinoor-bangla	400	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+kohinoor-bangla	400	gpos	features	sha256:2b8126d3fdd52568ee63c74ae51c134751e40a88758568632c4d6f085209f0b4
+kohinoor-bangla	400	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+kohinoor-bangla	400	gpos	feature_index	sha256:ef344432f74b4223ac0c966561b25a3aa953879f09ff913276c7aa28e24edca5
+kohinoor-bangla	400	gpos	scripts	sha256:29fd338c530fc5b52c49e1a5fae37bf1ce93f961b9cca4353a3e2bf87183e7e3
+kohinoor-bangla	400	gpos	languages	sha256:94b518cf641df095c15700025e5d5d1170c154c671dd11dc19dd4bffe65bc848
+kohinoor-bangla	400	gpos	language_features	sha256:0aa1b4d77c2d54bcf9624db7e7d6a62ad184b6d4e2d52902f191eb366417da7f
+kohinoor-bangla	400	-	tables	sha256:d24f3ba991d765baefd25a79b868e9f07a74eb2d48e5d00ba91709e9473f789c
+tamil-sangam	400	gsub	lookups	sha256:c17bbdd8a94a247cd0d89e42daf38e5f682383b6b9e7bbc4e857285cdeb40150
+tamil-sangam	400	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+tamil-sangam	400	gsub	features	sha256:6dd82996107dad3d0da7d9d296cfde9d161c86e7cf1aff92172f4979865814fe
+tamil-sangam	400	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+tamil-sangam	400	gsub	feature_index	sha256:47b5e0cfe1b5ad13cbb52c5580d8dd8ad56a7eedea7cbae6f328d1fd25c4c571
+tamil-sangam	400	gsub	scripts	sha256:da449db44e7c79b081865d76ac0dbfa7d68079a933ca7d598b514492789f6e54
+tamil-sangam	400	gsub	languages	sha256:8602e1096c8e2229be24a12a41542aa16f678f3db6a8ad8744067da841d32534
+tamil-sangam	400	gsub	language_features	sha256:9cfd9a1bdd8a7feb7f3cc66a3d630a8c912487eb364e1a52ffed4f49edcb67e0
+tamil-sangam	400	gpos	lookups	sha256:b070f1d0482e4a79244640aff67abf455ee23c479f5614096179490665a1bcf1
+tamil-sangam	400	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+tamil-sangam	400	gpos	features	sha256:4c008ddc8bc529b304241487e20a2004a6044dd4741dcd181f9113b3ccb73059
+tamil-sangam	400	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+tamil-sangam	400	gpos	feature_index	sha256:0ca34eedd658e099b259559a13b2e4e5b54db4d1b891744ca733977c29fcd26e
+tamil-sangam	400	gpos	scripts	sha256:da449db44e7c79b081865d76ac0dbfa7d68079a933ca7d598b514492789f6e54
+tamil-sangam	400	gpos	languages	sha256:8602e1096c8e2229be24a12a41542aa16f678f3db6a8ad8744067da841d32534
+tamil-sangam	400	gpos	language_features	sha256:c1e942a827dda75bfeb3d226597a0765017e15992861c46308d6c90eb15ecfd6
+tamil-sangam	400	-	tables	sha256:d24f3ba991d765baefd25a79b868e9f07a74eb2d48e5d00ba91709e9473f789c
+malayalam-sangam	400	-	tables	sha256:279c02c2cbb9fe7461918e9ff7a3c35bd67ac6b5fc2acb0d34518d6cb5c4f4e4
+sinhala-sangam	400	gsub	lookups	sha256:a3297b18565cab17cf13b7642e9b0fc401a4f50681a6c60990456e9fe6856377
+sinhala-sangam	400	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+sinhala-sangam	400	gsub	features	sha256:542132f69475c222b209f7aa0205b933e15fd589b99653f7b858cb06f55ecca9
+sinhala-sangam	400	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+sinhala-sangam	400	gsub	feature_index	sha256:8ccac667a1908c93f6bfe71c6320bc910c07900098822898c1e6da273c70cd94
+sinhala-sangam	400	gsub	scripts	sha256:da6665c7410bc3a81c6bf8acc5880b047b6a252579fcb0b4b7831ad3e7649348
+sinhala-sangam	400	gsub	languages	sha256:94b518cf641df095c15700025e5d5d1170c154c671dd11dc19dd4bffe65bc848
+sinhala-sangam	400	gsub	language_features	sha256:8ced30b9e014bea24c72b4723ea48a3b75fea567f3895d8b6ac6bdc28ccca5c1
+sinhala-sangam	400	gpos	lookups	sha256:d22224abac0c248718dee8c554b457eb5b793d72e0f2289bc64572ae72c04deb
+sinhala-sangam	400	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+sinhala-sangam	400	gpos	features	sha256:987d10a819c00076bb8e8ded9379afb0a0863afeb6dfea272a0d37820a2e2a9e
+sinhala-sangam	400	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+sinhala-sangam	400	gpos	feature_index	sha256:024d35f5df51fc90a7da9d41cecddaf323716469517c3af515d077f97351ab50
+sinhala-sangam	400	gpos	scripts	sha256:29fd338c530fc5b52c49e1a5fae37bf1ce93f961b9cca4353a3e2bf87183e7e3
+sinhala-sangam	400	gpos	languages	sha256:2037b1f6601df4b53ec4e788762173226041cc22c3125ede0e56fe8e4e3521fd
+sinhala-sangam	400	gpos	language_features	sha256:cd70a0a2cf50830c37339a4e2120b216c1a840772b6511ed7983a59cbaf2527e
+sinhala-sangam	400	-	tables	sha256:d24f3ba991d765baefd25a79b868e9f07a74eb2d48e5d00ba91709e9473f789c
+noto-javanese	400	gsub	lookups	sha256:0a3be2cb8ffef1b3aaadaeb18ac567772cc96b335850aa0bdb7e1227e102425e
+noto-javanese	400	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+noto-javanese	400	gsub	features	sha256:1c0a98542afb366e7956501caf88cedd77e0a4a80aa314913b3907a476fa8e6f
+noto-javanese	400	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+noto-javanese	400	gsub	feature_index	sha256:c737b73c039d1ecd19e36937761bb6c52b9a7837799888cf8a478dfb088e4253
+noto-javanese	400	gsub	scripts	sha256:2a4ff8ee612330ddd6b26579dd14ddb9f7b92e01d34e000db3895585cbcf1df8
+noto-javanese	400	gsub	languages	sha256:faabd001f425cf6d11e0f291e8ab502aa9b5429df05baac812486c7b8cc192d5
+noto-javanese	400	gsub	language_features	sha256:dc93fee0355de739714245d47da829b5d4433d6d5a5c7e1f0288a723df631714
+noto-javanese	400	gpos	lookups	sha256:4ac83f54517911eeb287960ad5965be3f772e055da9b9779dbb600ce5665d6d8
+noto-javanese	400	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+noto-javanese	400	gpos	features	sha256:99ba586aa6a8a8d7021fa2f1122360fc06ad11a150df542af00f36b07d4e2fed
+noto-javanese	400	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+noto-javanese	400	gpos	feature_index	sha256:d2d53a98aa57e3f2cf5189b57d4c17239d73c1f0f45fdf7b6f0d1f14513103f5
+noto-javanese	400	gpos	scripts	sha256:2a4ff8ee612330ddd6b26579dd14ddb9f7b92e01d34e000db3895585cbcf1df8
+noto-javanese	400	gpos	languages	sha256:faabd001f425cf6d11e0f291e8ab502aa9b5429df05baac812486c7b8cc192d5
+noto-javanese	400	gpos	language_features	sha256:e0336d23ccba1c3af91c8002f05bf675825c6af6b57ade682bd9333518f03712
+noto-javanese	400	-	tables	sha256:d24f3ba991d765baefd25a79b868e9f07a74eb2d48e5d00ba91709e9473f789c
+noto-balinese	400	gsub	lookups	sha256:fd9669165ceedfad43b6d87df0a947015c927171dd71f9e53e72011e9dc049ad
+noto-balinese	400	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+noto-balinese	400	gsub	features	sha256:2760088f5e8a923e6f7cf3cfe5310f4bdc5f390868ac212757b31c6a21e8113f
+noto-balinese	400	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+noto-balinese	400	gsub	feature_index	sha256:132b193a5693661194044010c675a42d75cdd391476ce9ec32714f41e56b09f3
+noto-balinese	400	gsub	scripts	sha256:2a4ff8ee612330ddd6b26579dd14ddb9f7b92e01d34e000db3895585cbcf1df8
+noto-balinese	400	gsub	languages	sha256:faabd001f425cf6d11e0f291e8ab502aa9b5429df05baac812486c7b8cc192d5
+noto-balinese	400	gsub	language_features	sha256:229cdfcd8115b3f31512c8331aa3458eefbea68a35b700d4fe7a8aab5134ca50
+noto-balinese	400	gpos	lookups	sha256:1c90e34a18d9130d626acc16dc28da446cecc1f460bce331ab01fa3dea8f2128
+noto-balinese	400	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+noto-balinese	400	gpos	features	sha256:bd2674797b1bb0ae47ff76e14105ef355152945dc2d1fea9352ee244d90e2f8b
+noto-balinese	400	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+noto-balinese	400	gpos	feature_index	sha256:2e54b2d5d7822184f0f90799010803cd7f84ea1eb8261fcc3269f953f3bdc428
+noto-balinese	400	gpos	scripts	sha256:2a4ff8ee612330ddd6b26579dd14ddb9f7b92e01d34e000db3895585cbcf1df8
+noto-balinese	400	gpos	languages	sha256:faabd001f425cf6d11e0f291e8ab502aa9b5429df05baac812486c7b8cc192d5
+noto-balinese	400	gpos	language_features	sha256:777681953043b67389068a696112c69e3089b69e0008617b97e247baaeb00160
+noto-balinese	400	-	tables	sha256:d24f3ba991d765baefd25a79b868e9f07a74eb2d48e5d00ba91709e9473f789c
+noto-buginese	400	gsub	lookups	sha256:d22224abac0c248718dee8c554b457eb5b793d72e0f2289bc64572ae72c04deb
+noto-buginese	400	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+noto-buginese	400	gsub	features	sha256:3b30e8fe2292e05d9a2f899dcc8aa52f11100e48b66b2a9e23a8a57894f92fa9
+noto-buginese	400	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+noto-buginese	400	gsub	feature_index	sha256:0518392893d1e50c0ebf072d82930afa101bafb8cc9e9f2b76ff1dce00ccb459
+noto-buginese	400	gsub	scripts	sha256:2a4ff8ee612330ddd6b26579dd14ddb9f7b92e01d34e000db3895585cbcf1df8
+noto-buginese	400	gsub	languages	sha256:faabd001f425cf6d11e0f291e8ab502aa9b5429df05baac812486c7b8cc192d5
+noto-buginese	400	gsub	language_features	sha256:f4d729c2f24f10a05bb6c6894e94dada332dc4616ac6b3f8f2008c76dd0189ba
+noto-buginese	400	gpos	lookups	sha256:d22224abac0c248718dee8c554b457eb5b793d72e0f2289bc64572ae72c04deb
+noto-buginese	400	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+noto-buginese	400	gpos	features	sha256:19b5f30d9b48140fe26eb1aa8a04e5809702dd041e149e82aedcb980b0a79ef5
+noto-buginese	400	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+noto-buginese	400	gpos	feature_index	sha256:754877d2b2a59b088fad181abfa66083d172c049c00b84089740cabc7b214b45
+noto-buginese	400	gpos	scripts	sha256:2a4ff8ee612330ddd6b26579dd14ddb9f7b92e01d34e000db3895585cbcf1df8
+noto-buginese	400	gpos	languages	sha256:faabd001f425cf6d11e0f291e8ab502aa9b5429df05baac812486c7b8cc192d5
+noto-buginese	400	gpos	language_features	sha256:2300c40d9d40df30ceb2628e8acea61f2836bd3fed9f5906d0238ccafaebe0a9
+noto-buginese	400	-	tables	sha256:d24f3ba991d765baefd25a79b868e9f07a74eb2d48e5d00ba91709e9473f789c
+noto-sundanese	400	gsub	lookups	sha256:40f4f8f1465a956107a605e6d2fa82177865d350a5d6b3ffdb779160db1f760e
+noto-sundanese	400	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+noto-sundanese	400	gsub	features	sha256:08127427e4d11e3149ba01936d086520844aec02129b1ecf83ea7a6ac4b5979f
+noto-sundanese	400	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+noto-sundanese	400	gsub	feature_index	sha256:c2a2b4a2e539c224456d861040424b90915e8e95a3a001291840abbe9d9c8c4c
+noto-sundanese	400	gsub	scripts	sha256:2a4ff8ee612330ddd6b26579dd14ddb9f7b92e01d34e000db3895585cbcf1df8
+noto-sundanese	400	gsub	languages	sha256:faabd001f425cf6d11e0f291e8ab502aa9b5429df05baac812486c7b8cc192d5
+noto-sundanese	400	gsub	language_features	sha256:bcd0700992efe4acf2ea63c09d9244b203866ed3b444dce7fd34e471f7ff0699
+noto-sundanese	400	gpos	lookups	sha256:454cd6ab85244a61c5eabd424625e86266f4cf146df4b5b759cf2b17e027620d
+noto-sundanese	400	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+noto-sundanese	400	gpos	features	sha256:20ddc02bf0de3ec00db9a19de034bf4bd82418015f4f3688c3db168e06b9996c
+noto-sundanese	400	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+noto-sundanese	400	gpos	feature_index	sha256:0ffc396ab2348d9b32ad24903d111d9cfe90ebbc5ddb9fcbb57633573d0d1ea6
+noto-sundanese	400	gpos	scripts	sha256:2a4ff8ee612330ddd6b26579dd14ddb9f7b92e01d34e000db3895585cbcf1df8
+noto-sundanese	400	gpos	languages	sha256:faabd001f425cf6d11e0f291e8ab502aa9b5429df05baac812486c7b8cc192d5
+noto-sundanese	400	gpos	language_features	sha256:5b4de6beb8af7b1fec5085da67b2a7bb49126dd21e1db080ea116e0941c839eb
+noto-sundanese	400	-	tables	sha256:d24f3ba991d765baefd25a79b868e9f07a74eb2d48e5d00ba91709e9473f789c
+noto-chakma	400	gsub	lookups	sha256:1a6091745b1eb5809f724e7f20c50f010c015ed0d6c7546abd7f6bef3f07d0e3
+noto-chakma	400	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+noto-chakma	400	gsub	features	sha256:ef5954d2c8cb0bd7ff06401a88a89073fe39165b29ceadfa2c105465ea3852dd
+noto-chakma	400	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+noto-chakma	400	gsub	feature_index	sha256:5b4926f517fb85ca59c45a1feb329016f18586004186bb13da0e97909f1fa9a7
+noto-chakma	400	gsub	scripts	sha256:b5fe8824451587ebeae6b6128b38c93e38053d91436fd94081ba3db0561b5319
+noto-chakma	400	gsub	languages	sha256:94b518cf641df095c15700025e5d5d1170c154c671dd11dc19dd4bffe65bc848
+noto-chakma	400	gsub	language_features	sha256:eade5f5d07d43cd3af7d0abd9e4ff53e17b07d46c45e51cb94e371264065541d
+noto-chakma	400	gpos	lookups	sha256:8a97694a319a27098e9f087110f67bb8b11e9edb2963e33950feb696688a96c8
+noto-chakma	400	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+noto-chakma	400	gpos	features	sha256:e75f2caa529012f35448037d8ece0f1720056ba472840d1109714d443de035e8
+noto-chakma	400	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+noto-chakma	400	gpos	feature_index	sha256:2e54b2d5d7822184f0f90799010803cd7f84ea1eb8261fcc3269f953f3bdc428
+noto-chakma	400	gpos	scripts	sha256:b5fe8824451587ebeae6b6128b38c93e38053d91436fd94081ba3db0561b5319
+noto-chakma	400	gpos	languages	sha256:94b518cf641df095c15700025e5d5d1170c154c671dd11dc19dd4bffe65bc848
+noto-chakma	400	gpos	language_features	sha256:f76a80063008d0052d3e5f918d2d68ef4a7b21d17b89d3d3eec4ae072860c6a4
+noto-chakma	400	-	tables	sha256:d24f3ba991d765baefd25a79b868e9f07a74eb2d48e5d00ba91709e9473f789c
+noto-tai-tham	400	gsub	lookups	sha256:db4179166230a8c26947bdaa53f3c9ce1f8ee1cac3ee5fe2f4e71fd788ae5cc4
+noto-tai-tham	400	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+noto-tai-tham	400	gsub	features	sha256:776f949bb52460eb1921044e10c09989bf5fca6ed39d499687881af6235f4f1a
+noto-tai-tham	400	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+noto-tai-tham	400	gsub	feature_index	sha256:c2a2b4a2e539c224456d861040424b90915e8e95a3a001291840abbe9d9c8c4c
+noto-tai-tham	400	gsub	scripts	sha256:29fd338c530fc5b52c49e1a5fae37bf1ce93f961b9cca4353a3e2bf87183e7e3
+noto-tai-tham	400	gsub	languages	sha256:faabd001f425cf6d11e0f291e8ab502aa9b5429df05baac812486c7b8cc192d5
+noto-tai-tham	400	gsub	language_features	sha256:bcd0700992efe4acf2ea63c09d9244b203866ed3b444dce7fd34e471f7ff0699
+noto-tai-tham	400	gpos	lookups	sha256:d618c05c8687f40fa3bbcdc1b53c15578abbfd081f1dcd186851905e7473c692
+noto-tai-tham	400	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+noto-tai-tham	400	gpos	features	sha256:8644b2c1c29bd4f8f8c5513a638bf27cda421b270276638628566d05f7754433
+noto-tai-tham	400	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+noto-tai-tham	400	gpos	feature_index	sha256:2e54b2d5d7822184f0f90799010803cd7f84ea1eb8261fcc3269f953f3bdc428
+noto-tai-tham	400	gpos	scripts	sha256:29fd338c530fc5b52c49e1a5fae37bf1ce93f961b9cca4353a3e2bf87183e7e3
+noto-tai-tham	400	gpos	languages	sha256:faabd001f425cf6d11e0f291e8ab502aa9b5429df05baac812486c7b8cc192d5
+noto-tai-tham	400	gpos	language_features	sha256:777681953043b67389068a696112c69e3089b69e0008617b97e247baaeb00160
+noto-tai-tham	400	-	tables	sha256:d24f3ba991d765baefd25a79b868e9f07a74eb2d48e5d00ba91709e9473f789c
+noto-syriac	400	gsub	lookups	sha256:b2e37a0c91ccb785ccf63fcf926d29109560e42b0694227d5e6d58c067ad6941
+noto-syriac	400	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+noto-syriac	400	gsub	features	sha256:f4d01e94bb2cd465865e5ab08baf4e70055501b9acb6a65ef2ceb7643324d676
+noto-syriac	400	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+noto-syriac	400	gsub	feature_index	sha256:6df4d5c9d8f7616a8ba4919031dc1f82515f461ad1f1296110d0f6dead970d94
+noto-syriac	400	gsub	scripts	sha256:29fd338c530fc5b52c49e1a5fae37bf1ce93f961b9cca4353a3e2bf87183e7e3
+noto-syriac	400	gsub	languages	sha256:2037b1f6601df4b53ec4e788762173226041cc22c3125ede0e56fe8e4e3521fd
+noto-syriac	400	gsub	language_features	sha256:c4866a8c0420a7f58f9c70d160561bd929ef63d0f187eb35256c5dc58b5d023a
+noto-syriac	400	gpos	lookups	sha256:088bd6734b45871707d7f99b51afd1b6e68f0b05fa2c8baf029e9e2da5a5da51
+noto-syriac	400	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+noto-syriac	400	gpos	features	sha256:b520fe20dc1656cf207f4adb6342f79b6718227502e67dd65414fe8234d94f3c
+noto-syriac	400	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+noto-syriac	400	gpos	feature_index	sha256:d2d53a98aa57e3f2cf5189b57d4c17239d73c1f0f45fdf7b6f0d1f14513103f5
+noto-syriac	400	gpos	scripts	sha256:29fd338c530fc5b52c49e1a5fae37bf1ce93f961b9cca4353a3e2bf87183e7e3
+noto-syriac	400	gpos	languages	sha256:2037b1f6601df4b53ec4e788762173226041cc22c3125ede0e56fe8e4e3521fd
+noto-syriac	400	gpos	language_features	sha256:a3d4cd2fb11850c2255b55ec06e7a3a32875f52f2a8db023edcf734ed23d08e3
+noto-syriac	400	-	tables	sha256:d24f3ba991d765baefd25a79b868e9f07a74eb2d48e5d00ba91709e9473f789c
+noto-syriac	700	gsub	lookups	sha256:b2e37a0c91ccb785ccf63fcf926d29109560e42b0694227d5e6d58c067ad6941
+noto-syriac	700	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+noto-syriac	700	gsub	features	sha256:f4d01e94bb2cd465865e5ab08baf4e70055501b9acb6a65ef2ceb7643324d676
+noto-syriac	700	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+noto-syriac	700	gsub	feature_index	sha256:6df4d5c9d8f7616a8ba4919031dc1f82515f461ad1f1296110d0f6dead970d94
+noto-syriac	700	gsub	scripts	sha256:29fd338c530fc5b52c49e1a5fae37bf1ce93f961b9cca4353a3e2bf87183e7e3
+noto-syriac	700	gsub	languages	sha256:2037b1f6601df4b53ec4e788762173226041cc22c3125ede0e56fe8e4e3521fd
+noto-syriac	700	gsub	language_features	sha256:c4866a8c0420a7f58f9c70d160561bd929ef63d0f187eb35256c5dc58b5d023a
+noto-syriac	700	gpos	lookups	sha256:088bd6734b45871707d7f99b51afd1b6e68f0b05fa2c8baf029e9e2da5a5da51
+noto-syriac	700	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+noto-syriac	700	gpos	features	sha256:b520fe20dc1656cf207f4adb6342f79b6718227502e67dd65414fe8234d94f3c
+noto-syriac	700	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+noto-syriac	700	gpos	feature_index	sha256:d2d53a98aa57e3f2cf5189b57d4c17239d73c1f0f45fdf7b6f0d1f14513103f5
+noto-syriac	700	gpos	scripts	sha256:29fd338c530fc5b52c49e1a5fae37bf1ce93f961b9cca4353a3e2bf87183e7e3
+noto-syriac	700	gpos	languages	sha256:2037b1f6601df4b53ec4e788762173226041cc22c3125ede0e56fe8e4e3521fd
+noto-syriac	700	gpos	language_features	sha256:a3d4cd2fb11850c2255b55ec06e7a3a32875f52f2a8db023edcf734ed23d08e3
+noto-syriac	700	-	tables	sha256:d24f3ba991d765baefd25a79b868e9f07a74eb2d48e5d00ba91709e9473f789c
+noto-mongolian	400	gsub	lookups	sha256:c72e486a8dbce24bc62df56945a26460b88a0219c20bd2ea6a1d00a91b0ad84c
+noto-mongolian	400	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+noto-mongolian	400	gsub	features	sha256:53879c42ba10edc879137ab96bfd18183f0bc801215eda73d4dfcf014f2c8b94
+noto-mongolian	400	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+noto-mongolian	400	gsub	feature_index	sha256:eaf4ec9ac56a6590926d1ad88c25b1af26b1520afa5713fa9bc6005df73f78eb
+noto-mongolian	400	gsub	scripts	sha256:29fd338c530fc5b52c49e1a5fae37bf1ce93f961b9cca4353a3e2bf87183e7e3
+noto-mongolian	400	gsub	languages	sha256:2037b1f6601df4b53ec4e788762173226041cc22c3125ede0e56fe8e4e3521fd
+noto-mongolian	400	gsub	language_features	sha256:9a3707f97525f8424c7d8cb3893d0a5bdb8ddd062a8fe0f6218fa2f033bbada7
+noto-mongolian	400	gpos	lookups	sha256:28425c4fcd2e0bf4b0ad1993bba788fdd95507c58103439d1cce5356a60a7b21
+noto-mongolian	400	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+noto-mongolian	400	gpos	features	sha256:cd806fcedad4a906006dd8ca9ab077b33578b489ea19f6d6aaea2ce2ad058163
+noto-mongolian	400	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+noto-mongolian	400	gpos	feature_index	sha256:bca8997a043d5fb4cfe759ee2d376f41bab24c170d8f3d752a72cdf2a1429f2b
+noto-mongolian	400	gpos	scripts	sha256:29fd338c530fc5b52c49e1a5fae37bf1ce93f961b9cca4353a3e2bf87183e7e3
+noto-mongolian	400	gpos	languages	sha256:2037b1f6601df4b53ec4e788762173226041cc22c3125ede0e56fe8e4e3521fd
+noto-mongolian	400	gpos	language_features	sha256:970144e840cff0f3c40c7c31db00325485ed3c833fe9cc20bde600232d9b4519
+noto-mongolian	400	-	tables	sha256:d24f3ba991d765baefd25a79b868e9f07a74eb2d48e5d00ba91709e9473f789c
+noto-nko	400	gsub	lookups	sha256:05b4a5289c90fe7d8951afd280e71e47cef9c920f72abce41238d8785845c664
+noto-nko	400	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+noto-nko	400	gsub	features	sha256:7df3cd6c1073aa76dcbd6d3184d1f73b14f954d7f4759c6246e67f6bef5c51ba
+noto-nko	400	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+noto-nko	400	gsub	feature_index	sha256:d5b91b5de2892fd7cb3be8f453d57fab51122a9bd8739f7462286073fa043b27
+noto-nko	400	gsub	scripts	sha256:29fd338c530fc5b52c49e1a5fae37bf1ce93f961b9cca4353a3e2bf87183e7e3
+noto-nko	400	gsub	languages	sha256:2037b1f6601df4b53ec4e788762173226041cc22c3125ede0e56fe8e4e3521fd
+noto-nko	400	gsub	language_features	sha256:fc158d288fe391b80c730a4600e68a28249b38e90f797902ea640a116d5d4e74
+noto-nko	400	gpos	lookups	sha256:53fa9734c4b61dfe609cabf2ef938d5941509b76905ed3a8c4d8b5da352a208c
+noto-nko	400	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+noto-nko	400	gpos	features	sha256:8094547855a9b70011bb6265d503be03dacc1f20a665f997584ccbec4fcfab2a
+noto-nko	400	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+noto-nko	400	gpos	feature_index	sha256:aa73b9ce6714e7906237d5d2c36a53e22ac5094847caa69dda2267cbfff27b50
+noto-nko	400	gpos	scripts	sha256:29fd338c530fc5b52c49e1a5fae37bf1ce93f961b9cca4353a3e2bf87183e7e3
+noto-nko	400	gpos	languages	sha256:2037b1f6601df4b53ec4e788762173226041cc22c3125ede0e56fe8e4e3521fd
+noto-nko	400	gpos	language_features	sha256:e82ef7af340951154c5ba4196823beb00c0241746a3eaa907f79ec196bc78960
+noto-nko	400	-	tables	sha256:d24f3ba991d765baefd25a79b868e9f07a74eb2d48e5d00ba91709e9473f789c
+noto-tifinagh	400	gsub	lookups	sha256:28425c4fcd2e0bf4b0ad1993bba788fdd95507c58103439d1cce5356a60a7b21
+noto-tifinagh	400	gsub	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+noto-tifinagh	400	gsub	features	sha256:09aaee979e65f5e33ff026ba26ef1442494e4c5676f6e07348c036a4df487618
+noto-tifinagh	400	gsub	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+noto-tifinagh	400	gsub	feature_index	sha256:c737b73c039d1ecd19e36937761bb6c52b9a7837799888cf8a478dfb088e4253
+noto-tifinagh	400	gsub	scripts	sha256:da6665c7410bc3a81c6bf8acc5880b047b6a252579fcb0b4b7831ad3e7649348
+noto-tifinagh	400	gsub	languages	sha256:94b518cf641df095c15700025e5d5d1170c154c671dd11dc19dd4bffe65bc848
+noto-tifinagh	400	gsub	language_features	sha256:30f0407ebe3281aa774ce0eaeda80f2f1143f9ee3dbd59c80ca6afa653f224b7
+noto-tifinagh	400	gpos	lookups	sha256:df88a1c1ba317f2e628b8dee8e282ce22abbc768257b4939a6a8c98c415f40fe
+noto-tifinagh	400	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+noto-tifinagh	400	gpos	features	sha256:afca68c3520a131efc8334f4cd2917bc478de4beda8e877d792f50cd57136b44
+noto-tifinagh	400	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+noto-tifinagh	400	gpos	feature_index	sha256:aa73b9ce6714e7906237d5d2c36a53e22ac5094847caa69dda2267cbfff27b50
+noto-tifinagh	400	gpos	scripts	sha256:da6665c7410bc3a81c6bf8acc5880b047b6a252579fcb0b4b7831ad3e7649348
+noto-tifinagh	400	gpos	languages	sha256:94b518cf641df095c15700025e5d5d1170c154c671dd11dc19dd4bffe65bc848
+noto-tifinagh	400	gpos	language_features	sha256:f9d1980d0697f8572a3b62418308134c09c5dc43291487b6eca95883bef2dec1
+noto-tifinagh	400	-	tables	sha256:d24f3ba991d765baefd25a79b868e9f07a74eb2d48e5d00ba91709e9473f789c
+apple-color-emoji	400	gpos	lookups	sha256:d22224abac0c248718dee8c554b457eb5b793d72e0f2289bc64572ae72c04deb
+apple-color-emoji	400	gpos	variations	sha256:03afc908716e3395d8ba2cf45033573fcdd99dfdc0ea7fdd993aad74c2a65204
+apple-color-emoji	400	gpos	features	sha256:19b5f30d9b48140fe26eb1aa8a04e5809702dd041e149e82aedcb980b0a79ef5
+apple-color-emoji	400	gpos	substitutions	sha256:3973e022e93220f9212c18d0d0c543ae7c309e46640da93a4a0314de999f5112
+apple-color-emoji	400	gpos	feature_index	sha256:754877d2b2a59b088fad181abfa66083d172c049c00b84089740cabc7b214b45
+apple-color-emoji	400	gpos	scripts	sha256:29fd338c530fc5b52c49e1a5fae37bf1ce93f961b9cca4353a3e2bf87183e7e3
+apple-color-emoji	400	gpos	languages	sha256:faabd001f425cf6d11e0f291e8ab502aa9b5429df05baac812486c7b8cc192d5
+apple-color-emoji	400	gpos	language_features	sha256:2300c40d9d40df30ceb2628e8acea61f2836bd3fed9f5906d0238ccafaebe0a9
+apple-color-emoji	400	-	tables	sha256:b46857cd7f92a63209da233d130c99965e846687fed66eb467b823728d5c931c
+last-resort	400	-	tables	sha256:279c02c2cbb9fe7461918e9ff7a3c35bd67ac6b5fc2acb0d34518d6cb5c4f4e4
+roboto	400	gsub	lookups	35 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -
+roboto	400	gsub	variations	- 0 0
+roboto	400	gsub	features	c2sc:0; ccmp:3,4,6,7,8,12; dlig:18; dnom:33; frac:31,32,34; liga:17; liga:16,17,16,17; liga:16,17; lnum:30; locl:15; locl:13; locl:14; numr:34; onum:27; pnum:28; salt:19; smcp:1; ss01:20; ss02:21; ss03:22; ss04:23; ss05:24; ss06:25; ss07:26; tnum:29; unic:2; -:-
+roboto	400	gsub	substitutions	-
+roboto	400	gsub	feature_index	- 5 9 1 - - - - - 4 - - -
+roboto	400	gsub	scripts	0:0:DFLT 1:3:latn 1:1:cyrl 0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 1:0:DFLT 0:0:DFLT
+roboto	400	gsub	languages	-,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,6 -,-,-,-,-,-
+roboto	400	gsub	language_features	-:-,-,-,1,-,-,-,-,-,4,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,1,-,-,-,-,-,4,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,1,-,-,-,-,-,4,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,7,-,1,-,-,-,-,-,4,-,-,- -:-,5,-,1,-,-,-,-,-,4,-,-,- -:-,5,-,1,-,-,-,-,-,4,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+roboto	400	gpos	lookups	14 0 0 0 0 0 0 0 0 0 0 0 0 10 10010 -
+roboto	400	gpos	variations	- 0 0
+roboto	400	gpos	features	cpsp:0; kern:1; mark:2,3,4,5,6,7,8,9,10,11; mkmk:12,13; -:-
+roboto	400	gpos	substitutions	-
+roboto	400	gpos	feature_index	1 - - - 2 3 - - - - - - -
+roboto	400	gpos	scripts	0:0:DFLT 1:3:latn 1:1:cyrl 0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 1:0:DFLT 0:0:DFLT
+roboto	400	gpos	languages	-,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,-
+roboto	400	gpos	language_features	-:1,-,-,-,2,3,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:1,-,-,-,2,3,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:1,-,-,-,2,3,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:1,-,-,-,2,3,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+roboto	400	-	tables	1 1 gsub gpos
+simp-arabic-test	400	-	tables	0 0 -
+trad-arabic-test	400	-	tables	0 0 -
+cmap14-font1	400	-	tables	0 0 -
+cmap4-symbol-pua	400	-	tables	0 0 -
+charmap-symbol	400	-	tables	0 0 -
+charmap-uvs-dmap	400	-	tables	0 0 -
+charmap-none	400	-	tables	0 0 -
+vorg	400	gsub	lookups	4 0 0 0 0 -
+vorg	400	gsub	variations	- 0 0
+vorg	400	gsub	features	aalt:0; aalt:0; aalt:0; aalt:0; aalt:0; aalt:0; aalt:0; fwid:1; fwid:1; fwid:1; fwid:1; fwid:1; fwid:1; fwid:1; hwid:2; hwid:2; hwid:2; hwid:2; hwid:2; hwid:2; hwid:2; pwid:3; pwid:3; pwid:3; pwid:3; pwid:3; pwid:3; pwid:3; -:-
+vorg	400	gsub	substitutions	-
+vorg	400	gsub	feature_index	- - - - - - - - - - 0 - -
+vorg	400	gsub	scripts	0:0:DFLT 1:6:latn 1:1:cyrl 0:0:DFLT 0:0:DFLT 0:0:DFLT 1:4:hani 1:0:DFLT 0:0:DFLT
+vorg	400	gsub	languages	-,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,-
+vorg	400	gsub	language_features	-:-,-,-,-,-,-,-,-,-,-,0,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,1,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,2,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,3,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,4,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,5,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,6,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+vorg	400	gpos	lookups	3 0 0 0 -
+vorg	400	gpos	variations	- 0 0
+vorg	400	gpos	features	kern:0; kern:0; kern:0; kern:0; kern:0; kern:0; kern:0; palt:1; palt:1; palt:1; palt:1; palt:1; palt:1; palt:1; vpal:2; vpal:2; vpal:2; vpal:2; vpal:2; vpal:2; vpal:2; -:-
+vorg	400	gpos	substitutions	-
+vorg	400	gpos	feature_index	0 - - - - - - - - - - - -
+vorg	400	gpos	scripts	0:0:DFLT 1:6:latn 1:1:cyrl 0:0:DFLT 0:0:DFLT 0:0:DFLT 1:4:hani 1:0:DFLT 0:0:DFLT
+vorg	400	gpos	languages	-,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,-
+vorg	400	gpos	language_features	-:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:1,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:2,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:3,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:4,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:5,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:6,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+vorg	400	-	tables	1 1 gsub gpos
+mplus1code-vertical	400	-	tables	0 0 -
+mplus1code-vertical	700	-	tables	0 0 -
+amstelvar-avar2	400	gsub	lookups	0 -
+amstelvar-avar2	400	gsub	variations	- 0 0
+amstelvar-avar2	400	gsub	features	-:-
+amstelvar-avar2	400	gsub	substitutions	-
+amstelvar-avar2	400	gsub	feature_index	- - - - - - - - - - - - -
+amstelvar-avar2	400	gsub	scripts	0:0:DFLT 1:1:latn 1:1:latn 0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 1:0:DFLT 0:0:DFLT
+amstelvar-avar2	400	gsub	languages	-,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,-
+amstelvar-avar2	400	gsub	language_features	-:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+amstelvar-avar2	400	gpos	lookups	1 8 -
+amstelvar-avar2	400	gpos	variations	- 0 0
+amstelvar-avar2	400	gpos	features	kern:0; -:-
+amstelvar-avar2	400	gpos	substitutions	-
+amstelvar-avar2	400	gpos	feature_index	0 - - - - - - - - - - - -
+amstelvar-avar2	400	gpos	scripts	0:0:DFLT 1:1:latn 1:1:latn 0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 1:0:DFLT 0:0:DFLT
+amstelvar-avar2	400	gpos	languages	-,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,-
+amstelvar-avar2	400	gpos	language_features	-:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+amstelvar-avar2	400	-	tables	1 1 gsub gpos
+amstelvar-avar2	700	gsub	lookups	0 -
+amstelvar-avar2	700	gsub	variations	- 0 0
+amstelvar-avar2	700	gsub	features	-:-
+amstelvar-avar2	700	gsub	substitutions	-
+amstelvar-avar2	700	gsub	feature_index	- - - - - - - - - - - - -
+amstelvar-avar2	700	gsub	scripts	0:0:DFLT 1:1:latn 1:1:latn 0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 1:0:DFLT 0:0:DFLT
+amstelvar-avar2	700	gsub	languages	-,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,-
+amstelvar-avar2	700	gsub	language_features	-:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+amstelvar-avar2	700	gpos	lookups	1 8 -
+amstelvar-avar2	700	gpos	variations	- 0 0
+amstelvar-avar2	700	gpos	features	kern:0; -:-
+amstelvar-avar2	700	gpos	substitutions	-
+amstelvar-avar2	700	gpos	feature_index	0 - - - - - - - - - - - -
+amstelvar-avar2	700	gpos	scripts	0:0:DFLT 1:1:latn 1:1:latn 0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 1:0:DFLT 0:0:DFLT
+amstelvar-avar2	700	gpos	languages	-,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,-
+amstelvar-avar2	700	gpos	language_features	-:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:0,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+amstelvar-avar2	700	-	tables	1 1 gsub gpos
+vazirmatn-var	400	-	tables	0 0 -
+vazirmatn-var	700	-	tables	0 0 -
+negative-var-advances	400	-	tables	0 0 -
+negative-var-advances	700	-	tables	0 0 -
+noto-handwriting-sbix	400	gsub	lookups	1 0 -
+noto-handwriting-sbix	400	gsub	variations	- 0 0
+noto-handwriting-sbix	400	gsub	features	ccmp:0; -:-
+noto-handwriting-sbix	400	gsub	substitutions	-
+noto-handwriting-sbix	400	gsub	feature_index	- - - 0 - - - - - - - - -
+noto-handwriting-sbix	400	gsub	scripts	0:0:DFLT 1:1:latn 1:1:latn 0:0:DFLT 0:0:DFLT 0:0:DFLT 0:0:DFLT 1:0:DFLT 0:0:DFLT
+noto-handwriting-sbix	400	gsub	languages	-,-,-,-,-,- -,-,-,-,-,- -,-,-,-,-,-
+noto-handwriting-sbix	400	gsub	language_features	-:-,-,-,0,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,0,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,- -:-,-,-,-,-,-,-,-,-,-,-,-,-
+noto-handwriting-sbix	400	-	tables	1 0 gsub
+cbdt	400	-	tables	0 0 -
+colr	400	-	tables	0 0 -

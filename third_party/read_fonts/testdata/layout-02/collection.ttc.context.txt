@@ -1,0 +1,37 @@
+file 7188
+font 0
+GSUB len 272
+lookup 3 type 6 subtables 1
+ subtable 0 chain len 80
+  chain format 3 min 0..18 bytes 18 data 80
+  c3 format 3 backtrack 1 [18] input 1 [24] lookahead 0 [] seq_lookup_count 1 records [0:2] min 0..18 bytes 18 data 80 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..12 12..14 14..18
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+lookup 4 type 6 subtables 1
+ subtable 0 chain len 42
+  chain format 3 min 0..20 bytes 20 data 42
+  c3 format 3 backtrack 0 [] input 1 [20] lookahead 2 [26 34] seq_lookup_count 1 records [0:2] min 0..20 bytes 20 data 42 ranges 0..2 2..4 4..4 4..6 6..8 8..10 10..14 14..16 16..20
+  backtrack_coverages len 0 empty true get_end error Invalid index 0 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 2 min 0..8
+  lookahead_coverage 1 format 1 population 2 min 0..8
+  lookahead_coverages len 2 empty false get_end error Invalid index 2 for font collection
+GPOS len 288
+lookup 1 type 8 subtables 1
+ subtable 0 chain len 176
+  chain format 3 min 0..22 bytes 22 data 176
+  c3 format 3 backtrack 2 [28 22] input 1 [22] lookahead 1 [28] seq_lookup_count 1 records [0:0] min 0..22 bytes 22 data 176 ranges 0..2 2..4 4..8 8..10 10..12 12..14 14..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 2 min 0..8
+  backtrack_coverage 1 format 1 population 1 min 0..6
+  backtrack_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverage 0 format 1 population 2 min 0..8
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+font 1
+GSUB len 72
+GPOS len 32

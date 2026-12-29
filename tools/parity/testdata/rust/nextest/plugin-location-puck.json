@@ -1,0 +1,29 @@
+{
+"package": "mln-rs-location-puck",
+"binaries": [
+ {"binary_id":"mln-rs-location-puck","binary_name":"mln_location_puck","cargo_kind":"lib"},
+ {"binary_id":"mln-rs-location-puck::images","binary_name":"images","cargo_kind":"test"},
+ {"binary_id":"mln-rs-location-puck::queries","binary_name":"queries","cargo_kind":"test"},
+ {"binary_id":"mln-rs-location-puck::render_tests","binary_name":"render_tests","cargo_kind":"test"}
+],
+"tests": [
+ {"binary_id":"mln-rs-location-puck","path":"anchor::tests::an_anchor_is_the_position_in_a_tile_of_the_views_integer_zoom","result":"pass"},
+ {"binary_id":"mln-rs-location-puck","path":"anchor::tests::an_anchor_just_west_of_the_antimeridian_lies_in_a_tile_of_the_zoom","result":"pass"},
+ {"binary_id":"mln-rs-location-puck","path":"anchor::tests::in_a_registered_projection_a_meter_spans_finite_tile_units_at_the_highest_zoom","result":"pass"},
+ {"binary_id":"mln-rs-location-puck","path":"anchor::tests::in_a_registered_projection_a_meter_spans_what_the_maps_meters_per_pixel_make_it","result":"pass"},
+ {"binary_id":"mln-rs-location-puck","path":"anchor::tests::in_a_registered_projection_a_position_anchors_once_where_the_projection_places_it","result":"pass"},
+ {"binary_id":"mln-rs-location-puck","path":"anchor::tests::on_the_globe_a_logical_pixel_at_an_anchor_spans_one_on_the_screen_at_any_latitude","result":"pass"},
+ {"binary_id":"mln-rs-location-puck","path":"anchor::tests::the_copy_across_the_antimeridian_anchors_beside_the_center","result":"pass"},
+ {"binary_id":"mln-rs-location-puck","path":"anchor::tests::the_globe_anchors_a_position_once_where_it_shows","result":"pass"},
+ {"binary_id":"mln-rs-location-puck","path":"parts::tests::the_parts_draw_from_the_bottom_up_and_only_with_a_size","result":"pass"},
+ {"binary_id":"mln-rs-location-puck::images","path":"dynamic_style_image_frame_updates_render_without_style_change","result":"pass"},
+ {"binary_id":"mln-rs-location-puck::images","path":"globe_map_aligned_image_hit_testing_matches_rendered_northern_edge","result":"pass"},
+ {"binary_id":"mln-rs-location-puck::images","path":"late_added_and_replaced_style_image_updates_render_and_hit_testing","result":"pass"},
+ {"binary_id":"mln-rs-location-puck::images","path":"pitch_alignment_controls_billboard_vs_foreshortened_hit_bounds","result":"pass"},
+ {"binary_id":"mln-rs-location-puck::queries","path":"a_query_finds_the_puck_in_the_layers_order_with_tile_features","result":"pass"},
+ {"binary_id":"mln-rs-location-puck::queries","path":"a_query_finds_the_puck_where_its_filter_takes_it","result":"pass"},
+ {"binary_id":"mln-rs-location-puck::queries","path":"a_query_finds_the_puck_within_a_polygon_around_it","result":"pass"},
+ {"binary_id":"mln-rs-location-puck::render_tests","path":"render_tests","result":"pass"},
+ {"binary_id":"mln-rs-location-puck::render_tests","path":"render_tests_through_the_codec","result":"skipped"}
+]
+}

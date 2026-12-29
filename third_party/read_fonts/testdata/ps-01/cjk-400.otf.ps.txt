@@ -1,0 +1,97 @@
+font cjk-400.otf member 0 CFF2
+dict m0-cff2-top 9d 0c 25 f7 6d 0c 24 a3 11
+  int I32(18)
+  op 12 37
+  int I32(217)
+  op 12 36
+  int I32(24)
+  op 17
+dict m0-cff2-fd0 9b f7 8c 12
+  int I32(16)
+  int I32(248)
+  op 18
+dict m0-cff2-fd0-private fb 8e 8b 1c 05 46 8b 06 ae 0a a7 0b a7 9d 0c 0d
+  int I32(-250)
+  int I32(0)
+  int I32(1350)
+  int I32(0)
+  op 6
+  int I32(35)
+  op 10
+  int I32(28)
+  op 11
+  int I32(28)
+  int I32(18)
+  op 12 13
+dict m0-cff2-fd1 9e f7 9c 12
+  int I32(19)
+  int I32(264)
+  op 18
+dict m0-cff2-fd1-private fb 8e 8b 1c 05 46 8b 06 ae 0a a7 0b a7 9d 0c 0d 8c 0c 11
+  int I32(-250)
+  int I32(0)
+  int I32(1350)
+  int I32(0)
+  op 6
+  int I32(35)
+  op 10
+  int I32(28)
+  op 11
+  int I32(28)
+  int I32(18)
+  op 12 13
+  int I32(1)
+  op 12 17
+dict m0-cff2-fd2 9b f7 af 12
+  int I32(16)
+  int I32(283)
+  op 18
+dict m0-cff2-fd2-private fb 8e 8b 1c 05 46 8b 06 ae 0a a7 0b a7 9d 0c 0d
+  int I32(-250)
+  int I32(0)
+  int I32(1350)
+  int I32(0)
+  op 6
+  int I32(35)
+  op 10
+  int I32(28)
+  op 11
+  int I32(28)
+  int I32(18)
+  op 12 13
+dict m0-cff2-fd3 9e f7 bf 12
+  int I32(19)
+  int I32(299)
+  op 18
+dict m0-cff2-fd3-private fb 8e 8b 1c 05 46 8b 06 ae 0a a7 0b a7 9d 0c 0d 8c 0c 11
+  int I32(-250)
+  int I32(0)
+  int I32(1350)
+  int I32(0)
+  op 6
+  int I32(35)
+  op 10
+  int I32(28)
+  op 11
+  int I32(28)
+  int I32(18)
+  op 12 13
+  int I32(1)
+  op 12 17
+dict m0-cff2-fd4 9b f7 d2 12
+  int I32(16)
+  int I32(318)
+  op 18
+dict m0-cff2-fd4-private fb 8e 8b 1c 05 46 8b 06 ae 0a a7 0b a7 9d 0c 0d
+  int I32(-250)
+  int I32(0)
+  int I32(1350)
+  int I32(0)
+  op 6
+  int I32(35)
+  op 10
+  int I32(28)
+  op 11
+  int I32(28)
+  int I32(18)
+  op 12 13

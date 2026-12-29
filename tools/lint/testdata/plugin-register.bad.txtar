@@ -1,0 +1,33 @@
+# A plugin's `register` takes `^mln_plugin.Plugin_Registrar`, never a generic `$R`.
+want plugins/ngon/lib.odin:5 plugin-register
+want plugins/ngon/extra.odin:5 plugin-register
+want plugins/ngon/extra.odin:7 plugin-register
+want plugin_sdk/registrar.odin:5 plugin-register
+-- packages.json --
+[
+{"dir": "support", "kind": "support", "layer": 0, "rust_sources": ["Rust std semantics"], "depends_on": []},
+{"dir": "plugin_sdk", "kind": "core", "layer": 1, "rust_sources": ["crates/plugin-sdk (mln_plugin)"], "depends_on": ["support"]},
+{"dir": "plugins/ngon", "kind": "plugin", "layer": 2, "rust_sources": ["crates/plugins/ngon (mln_ngon)"], "depends_on": ["plugin_sdk", "support"]}
+]
+-- plugins/ngon/lib.odin --
+package mln_plugins_ngon
+
+import mln_plugin "mln:plugin_sdk"
+
+register :: proc(registrar: ^$R) -> mln_plugin.Error {
+	return nil
+}
+-- plugins/ngon/extra.odin --
+package mln_plugins_ngon
+
+import mln_plugin "mln:plugin_sdk"
+
+extra_register :: proc(r: ^$R, x: int) {}
+
+layers_register :: proc(registrar: rawptr, plugin: ^mln_plugin.Plugin) {}
+-- plugin_sdk/registrar.odin --
+package mln_plugin_sdk
+
+Plugin_Registrar :: struct {}
+
+default_register :: proc(registrar: Plugin_Registrar) {}

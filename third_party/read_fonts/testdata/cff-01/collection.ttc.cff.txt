@@ -1,0 +1,80 @@
+font collection.ttc member 1 CFF2 len=118
+header m1 major=2 minor=0 header_size=5 top_dict_length=8 padding= top_dict=8 trailing=105 min=118
+index m1-global_subrs count=0 off_size=0 offsets=0 data=100 size=4 min=105
+  common Format2 count=0 subr_bias=107 size=4 off_size=0
+  offsets - -
+  object 0 -
+dict m1-cff2-top 9c0c25cd0c249f11
+  token Operand(I32(17))
+  token Operator(FdSelectOffset)
+  token Operand(I32(66))
+  token Operator(FdArrayOffset)
+  token Operand(I32(20))
+  token Operator(CharstringsOffset)
+  entry FdSelectOffset 17
+  entry FdArrayOffset 66
+  entry CharstringsOffset 20
+index m1-cff2-charstrings count=2 off_size=1 offsets=3 data=90 size=46 min=98
+  common Format2 count=2 subr_bias=107 size=46 off_size=1
+  offsets 0 0 38 -
+  object 0 
+  object 1 ebf92915fc6fd6f826f922fc21d8f86a07fd92fbe71541f972d507fc30f89a15fe2bdafa2b07
+  object 2 -
+index m1-cff2-fdarray count=2 off_size=1 offsets=3 data=44 size=14 min=52
+  common Format2 count=2 subr_bias=107 size=14 off_size=1
+  offsets 0 3 6 -
+  object 0 9edb12
+  object 1 9eee12
+  object 2 -
+dict m1-cff2-fd0 9edb12
+  token Operand(I32(19))
+  token Operand(I32(80))
+  token Operator(PrivateDictRange)
+  entry PrivateDictRange 80..99
+dict m1-cff2-fd0-private fb8e8b1c05468b06ae0aa70ba79d0c0d8c0c11
+  token Operand(I32(-250))
+  token Operand(I32(0))
+  token Operand(I32(1350))
+  token Operand(I32(0))
+  token Operator(BlueValues)
+  token Operand(I32(35))
+  token Operator(StdHw)
+  token Operand(I32(28))
+  token Operator(StdVw)
+  token Operand(I32(28))
+  token Operand(I32(18))
+  token Operator(StemSnapV)
+  token Operand(I32(1))
+  token Operator(LanguageGroup)
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  entry LanguageGroup 1
+dict m1-cff2-fd1 9eee12
+  token Operand(I32(19))
+  token Operand(I32(99))
+  token Operator(PrivateDictRange)
+  entry PrivateDictRange 99..118
+dict m1-cff2-fd1-private fb8e8b1c05468b06ae0aa70ba79d0c0d8c0c11
+  token Operand(I32(-250))
+  token Operand(I32(0))
+  token Operand(I32(1350))
+  token Operand(I32(0))
+  token Operator(BlueValues)
+  token Operand(I32(35))
+  token Operator(StdHw)
+  token Operand(I32(28))
+  token Operator(StdVw)
+  token Operand(I32(28))
+  token Operand(I32(18))
+  token Operator(StemSnapV)
+  token Operand(I32(1))
+  token Operator(LanguageGroup)
+  entry BlueValues [ff060000:ff060000 044c0000:044c0000]
+  entry StdHw 00230000
+  entry StdVw 001c0000
+  entry StemSnapV [001c0000 002e0000]
+  entry LanguageGroup 1
+fdselect m1-cff2 offset=17
+  fdselect format=0 min=101 fds=00010000000201010127ebf92915fc6fd6f826f922fc21d8f86a07fd92fbe71541f972d507fc30f89a15fe2bdafa2b0700000002010104079edb129eee12fb8e8b1c05468b06ae0aa70ba79d0c0d8c0c11fb8e8b1c05468b06ae0aa70ba79d0c0d8c0c11

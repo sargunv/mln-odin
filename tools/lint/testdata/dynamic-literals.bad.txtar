@@ -1,0 +1,7 @@
+# Library files never enable dynamic literals.
+want engine/a.odin:1 dynamic-literals
+-- engine/a.odin --
+#+feature dynamic-literals
+package mln_engine
+
+@(private) NAMES := map[string]int{"a" = 1}

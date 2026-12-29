@@ -1,0 +1,20 @@
+{
+	"total": 11,
+	"success": 8,
+	"duration": 1000,
+	"packages": {
+		"mln_demo": [
+			{"success": true, "name": "a__tests__passes", "start_time": 1, "end_time": 2, "runtime": 1, "fail_reason": null},
+			{"success": false, "name": "a__tests__fails_in_odin", "start_time": 1, "end_time": 2, "runtime": 1, "fail_reason": "expected 2, got 3\nat a.odin:3"},
+			{"success": true, "name": "a__tests__ignored_in_rust", "start_time": 1, "end_time": 2, "runtime": 1, "fail_reason": null},
+			{"success": true, "name": "a__tests__fails_in_rust", "start_time": 1, "end_time": 2, "runtime": 1, "fail_reason": null},
+			{"success": true, "name": "a__tests__type__case_1_one", "start_time": 1, "end_time": 2, "runtime": 1, "fail_reason": null},
+			{"success": true, "name": "b__tests__moved", "start_time": 1, "end_time": 2, "runtime": 1, "fail_reason": null},
+			{"success": false, "name": "c__tests__dropped_one", "start_time": 1, "end_time": 2, "runtime": 1, "fail_reason": "panicked"},
+			{"success": true, "name": "d__tests__gated", "start_time": 1, "end_time": 2, "runtime": 1, "fail_reason": null},
+			{"success": true, "name": "e__tests__on_webgpu", "start_time": 1, "end_time": 2, "runtime": 1, "fail_reason": null},
+			{"success": true, "name": "port__a__odin_only", "start_time": 1, "end_time": 2, "runtime": 1, "fail_reason": null},
+			{"success": true, "name": "stray", "start_time": 1, "end_time": 2, "runtime": 1, "fail_reason": null}
+		]
+	}
+}

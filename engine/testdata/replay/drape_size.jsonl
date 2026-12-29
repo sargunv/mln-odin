@@ -1,0 +1,4 @@
+{"test":"placement/projection/globe/terrain/icon-text-translate-map","in":{"tile_size":512,"max_texture_size":16384},"out":{"drape_size":1024,"lit_drape_size":512}}
+{"test":"runtime/terrain-shading/default","in":{"tile_size":1024,"max_texture_size":16384},"out":{"drape_size":2048,"lit_drape_size":1024}}
+{"test":"runtime/terrain/dem-cell-centre-hillshade-peak","in":{"tile_size":128,"max_texture_size":16384},"out":{"drape_size":256,"lit_drape_size":128}}
+{"test":"static/terrain/tile-transparency-overlap-fill","in":{"tile_size":2048,"max_texture_size":16384},"out":{"drape_size":4096,"lit_drape_size":2048}}

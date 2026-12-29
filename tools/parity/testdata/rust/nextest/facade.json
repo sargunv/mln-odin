@@ -1,0 +1,10 @@
+{
+"package": "mln-rs",
+"binaries": [
+ {"binary_id":"mln-rs","binary_name":"mln_rs","cargo_kind":"lib"}
+],
+"tests": [
+ {"binary_id":"mln-rs","path":"tests::context_uses_builtin_registry","result":"pass"},
+ {"binary_id":"mln-rs","path":"tests::facade_exports_ring_target_types","result":"pass"}
+]
+}

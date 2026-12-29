@@ -1,0 +1,273 @@
+package mln_builtins
+
+import "core:math"
+import "core:slice"
+import "core:strings"
+import mln_engine "mln:engine"
+import mln_style "mln:style"
+import "mln:support"
+import geo_types "mln:third_party/geo_types"
+
+// Writes features in a tile's coordinates.
+
+// A tile's features.
+//
+// All it owns comes from one allocator.
+@(private)
+Tile :: struct {
+	features:       Tile_Features, // Owned.
+	// The polygons that the tile holds a part of, whole
+	// (`mln_engine.Feature_Parts.whole_polygons`).
+	whole_polygons: [dynamic]mln_engine.Whole_Polygon, // Owned.
+	// The points of the features it was written from.
+	num_points:     u32,
+}
+
+// Writes `features` in the coordinates of tile `id`, `extent` units
+// wide, leaving out what simplifying with `tolerance` (in the unit
+// square) drops. A polygon that the tile holds a part of, and that is
+// less than `whole_under` across (in the unit square), is written whole
+// as well. Returns memory from `allocator`.
+@(private, require_results)
+tile_make :: proc(
+	features: []Feature,
+	id: Tile_Id,
+	extent: u16,
+	tolerance: f64,
+	whole_under: f64,
+	line_metrics: bool,
+	allocator := context.allocator,
+) -> Tile {
+	writer := Writer {
+		z2           = support.powi(f64(2.0), i32(id.z)),
+		x            = f64(id.x),
+		y            = f64(id.y),
+		extent       = f64(extent),
+		tolerance    = tolerance,
+		sq_tolerance = tolerance * tolerance,
+		whole_under  = whole_under,
+		line_metrics = line_metrics,
+	}
+	tile := Tile {
+		features       = make(Tile_Features, 0, len(features), allocator),
+		whole_polygons = make([dynamic]mln_engine.Whole_Polygon, allocator),
+	}
+	for &feature in features {
+		tile.num_points += feature.num_points
+		writer_write(&writer, &feature, &tile)
+	}
+	return tile
+}
+
+@(private = "file")
+Writer :: struct {
+	z2:           f64,
+	x:            f64,
+	y:            f64,
+	extent:       f64,
+	tolerance:    f64,
+	sq_tolerance: f64,
+	whole_under:  f64,
+	line_metrics: bool,
+}
+
+// What it adds to `out` comes from the allocator of `out.features`.
+@(private = "file")
+writer_write :: proc(self: ^Writer, feature: ^Feature, out: ^Tile) {
+	allocator := out.features.allocator
+	// Strong: a map of its own, or nil for the feature's.
+	properties: ^mln_style.Shared_Property_Map
+	geometry: geo_types.Geometry(i16)
+	switch &parts in feature.geometry {
+	case Geometry_Points:
+		vertices := parts_slice(&parts)
+		switch len(vertices) {
+		case 0:
+			return
+		case 1:
+			geometry = geo_types.Point(i16){writer_transform(self, vertices[0])}
+		case:
+			points := make([dynamic]geo_types.Point(i16), 0, len(vertices), allocator)
+			for p in vertices {
+				append(&points, geo_types.Point(i16){writer_transform(self, p)})
+			}
+			geometry = geo_types.Multi_Point(i16){points}
+		}
+	case Geometry_Lines:
+		kept: Parts(geo_types.Line_String(i16))
+		first: ^Line
+		for &line_ in parts_slice(&parts) {
+			if !(line_.length > self.tolerance) {
+				continue
+			}
+			if first == nil {
+				first = &line_
+			}
+			parts_push(&kept, writer_line(self, &line_, allocator), allocator)
+		}
+		switch kept.state {
+		case .Empty:
+			return
+		case .One:
+			coords := kept.storage.one
+			if self.line_metrics {
+				properties = mln_style.shared_property_map_create(
+					with_clip_range(&feature.properties.property_map, first, allocator),
+					allocator,
+				)
+			}
+			geometry = coords
+		case .Many:
+			geometry = geo_types.Multi_Line_String(i16){kept.storage.many}
+		}
+	case Geometry_Polygons:
+		polygons: Parts(geo_types.Polygon(i16))
+		for &polygon in parts_slice(&parts) {
+			part := writer_polygon(self, polygon.rings[:], allocator) or_continue
+			// The polygon again, as it was before it was cut.
+			if rings := writer_whole(self, &polygon); rings != nil {
+				if whole, ok := writer_polygon(self, rings, allocator); ok {
+					append(
+						&out.whole_polygons,
+						mln_engine.Whole_Polygon {
+							feature = u32(len(out.features)),
+							part = u32(len(parts_slice(&polygons))),
+							polygon = whole,
+						},
+					)
+				}
+			}
+			parts_push(&polygons, part, allocator)
+		}
+		switch polygons.state {
+		case .Empty:
+			return
+		case .One:
+			geometry = polygons.storage.one
+		case .Many:
+			geometry = geo_types.Multi_Polygon(i16){polygons.storage.many}
+		}
+	}
+	if properties == nil {
+		properties = support.arc_clone(feature.properties)
+	}
+	append(
+		&out.features,
+		mln_engine.Geo_Json_Feature {
+			geometry = geometry,
+			properties = properties,
+			id = mln_style.identifier_clone(&feature.id, allocator),
+			destroy_p = mln_style.shared_property_map_release,
+		},
+	)
+}
+
+// The rings of `polygon` before it was cut, if it was and the tile has
+// it whole, else nil. Borrowed: valid while `polygon` lives.
+@(private = "file", require_results)
+writer_whole :: proc(self: ^Writer, polygon: ^Polygon) -> []Ring {
+	whole := polygon.whole
+	if whole == nil || !whole_is_under(whole.bbox, self.whole_under) {
+		return nil
+	}
+	return whole.rings[:]
+}
+
+@(private = "file", require_results)
+writer_transform :: proc(self: ^Writer, p: Vertex) -> [2]i16 {
+	return {
+		support.saturating_cast(i16, math.round((p.x * self.z2 - self.x) * self.extent)),
+		support.saturating_cast(i16, math.round((p.y * self.z2 - self.y) * self.extent)),
+	}
+}
+
+// The points of `points` that matter more than the tolerance. Returns memory
+// from `allocator`.
+@(private = "file", require_results)
+writer_kept :: proc(self: ^Writer, points: []Vertex, allocator := context.allocator) -> [dynamic][2]i16 {
+	kept := make([dynamic][2]i16, allocator)
+	for p in points {
+		if p.importance > self.sq_tolerance {
+			append(&kept, writer_transform(self, p))
+		}
+	}
+	return kept
+}
+
+// Returns memory from `allocator`; free it with
+// `geo_types.line_string_destroy`.
+@(private = "file", require_results)
+writer_line :: proc(self: ^Writer, line_: ^Line, allocator := context.allocator) -> geo_types.Line_String(i16) {
+	return geo_types.Line_String(i16){writer_kept(self, line_.points[:], allocator)}
+}
+
+// The polygon of the rings larger than the tolerance, if any is. Returns
+// memory from `allocator`; free it with `geo_types.polygon_destroy`.
+@(private = "file", require_results)
+writer_polygon :: proc(
+	self: ^Writer,
+	rings: []Ring,
+	allocator := context.allocator,
+) -> (
+	polygon: geo_types.Polygon(i16),
+	ok: bool,
+) {
+	exterior: geo_types.Line_String(i16)
+	interiors := make([dynamic]geo_types.Line_String(i16), allocator)
+	has_exterior := false
+	for ring_, i in rings {
+		if !(ring_.area > self.sq_tolerance) {
+			continue
+		}
+		coords := writer_kept(self, ring_.points[:], allocator)
+		rewind(coords[:], i == 0)
+		if !has_exterior {
+			exterior = geo_types.Line_String(i16){coords}
+			has_exterior = true
+		} else {
+			append(&interiors, geo_types.Line_String(i16){coords})
+		}
+	}
+	if !has_exterior {
+		delete(interiors)
+		return {}, false
+	}
+	return geo_types.polygon_make(exterior, interiors), true
+}
+
+// `properties` with where along its whole line `line` starts and ends, as a
+// fraction of the line's length, in `mapbox_clip_start` and
+// `mapbox_clip_end`, unless they're there already. A line gradient reads
+// them. Copies `properties` into memory from `allocator`; free the result with
+// `mln_style.sorted_map_destroy`.
+@(private = "file", require_results)
+with_clip_range :: proc(
+	properties: ^mln_style.Property_Map,
+	line_: ^Line,
+	allocator := context.allocator,
+) -> mln_style.Property_Map {
+	result := property_map_clone(properties, allocator)
+	start := mln_style.sorted_map_entry(&result, strings.clone("mapbox_clip_start", allocator))
+	mln_style.entry_or_insert(start, mln_style.Feature_Value(line_.start / line_.length))
+	end := mln_style.sorted_map_entry(&result, strings.clone("mapbox_clip_end", allocator))
+	mln_style.entry_or_insert(end, mln_style.Feature_Value(line_.end / line_.length))
+	return result
+}
+
+// Winds an outer ring clockwise and a hole counterclockwise, with y down,
+// as the vector tile spec wants, so that a fill layer can tell a polygon's
+// rings apart by their winding. This works on the rounded coordinates, so
+// that the winding holds for the coordinates the tile carries.
+@(private = "file")
+rewind :: proc(ring_: [][2]i16, outer: bool) {
+	area := i64(0)
+	j := len(ring_) - 1
+	for p, i in ring_ {
+		q := ring_[j]
+		area += (i64(p.x) - i64(q.x)) * (i64(p.y) + i64(q.y))
+		j = i
+	}
+	if (area > 0) == outer {
+		slice.reverse(ring_)
+	}
+}

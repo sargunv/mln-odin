@@ -1,0 +1,232 @@
+fvar axis_count 1
+table HVAR
+store format 1 data_count 1
+regions axis_count 1 region_count 1
+region 0: 0/16384/16384
+data 0: items 5 words 0 regions 1 row_len 1 delta_sets 5 indexes [0]
+row 0 0: 0
+row 0 1: 86
+row 0 2: 0
+row 0 3: 0
+row 0 4: 0
+row 0 5: 
+data 1: Invalid index 1 for font collection
+coords 0: -16384 scalars 1: 0
+delta 0 0 0: 0 0 0
+delta 0 0 1: 0 0 0
+delta 0 0 2: 0 0 0
+delta 0 0 3: 0 0 0
+delta 0 0 4: 0 0 0
+delta 0 0 5: 0 0 0
+delta 0 65535 65535: 0 0 0
+delta 0 1 0: none none none
+delta 0 no coords: 0
+coords 1: -8192 scalars 1: 0
+delta 1 0 0: 0 0 0
+delta 1 0 1: 0 0 0
+delta 1 0 2: 0 0 0
+delta 1 0 3: 0 0 0
+delta 1 0 4: 0 0 0
+delta 1 0 5: 0 0 0
+delta 1 65535 65535: 0 0 0
+delta 1 1 0: none none none
+delta 1 no coords: 0
+coords 2: 0 scalars 1: 0
+delta 2 0 0: 0 0 0
+delta 2 0 1: 0 0 0
+delta 2 0 2: 0 0 0
+delta 2 0 3: 0 0 0
+delta 2 0 4: 0 0 0
+delta 2 0 5: 0 0 0
+delta 2 65535 65535: 0 0 0
+delta 2 1 0: none none none
+delta 2 no coords: 0
+coords 3: 4915 scalars 1: 19660
+delta 3 0 0: 0 0 0
+delta 3 0 1: 1690760 1690760 1690760
+delta 3 0 2: 0 0 0
+delta 3 0 3: 0 0 0
+delta 3 0 4: 0 0 0
+delta 3 0 5: 0 0 0
+delta 3 65535 65535: 0 0 0
+delta 3 1 0: none none none
+delta 3 no coords: 0
+coords 4: 16384 scalars 1: 65536
+delta 4 0 0: 0 0 0
+delta 4 0 1: 5636096 5636096 5636096
+delta 4 0 2: 0 0 0
+delta 4 0 3: 0 0 0
+delta 4 0 4: 0 0 0
+delta 4 0 5: 0 0 0
+delta 4 65535 65535: 0 0 0
+delta 4 1 0: none none none
+delta 4 no coords: 0
+coords 5: -16384 scalars 1: 0
+delta 5 0 0: 0 0 0
+delta 5 0 1: 0 0 0
+delta 5 0 2: 0 0 0
+delta 5 0 3: 0 0 0
+delta 5 0 4: 0 0 0
+delta 5 0 5: 0 0 0
+delta 5 65535 65535: 0 0 0
+delta 5 1 0: none none none
+delta 5 no coords: 0
+coords 6: -8192 scalars 1: 0
+delta 6 0 0: 0 0 0
+delta 6 0 1: 0 0 0
+delta 6 0 2: 0 0 0
+delta 6 0 3: 0 0 0
+delta 6 0 4: 0 0 0
+delta 6 0 5: 0 0 0
+delta 6 65535 65535: 0 0 0
+delta 6 1 0: none none none
+delta 6 no coords: 0
+coords 7: 4915 scalars 1: 19660
+delta 7 0 0: 0 0 0
+delta 7 0 1: 1690760 1690760 1690760
+delta 7 0 2: 0 0 0
+delta 7 0 3: 0 0 0
+delta 7 0 4: 0 0 0
+delta 7 0 5: 0 0 0
+delta 7 65535 65535: 0 0 0
+delta 7 1 0: none none none
+delta 7 no coords: 0
+coords 8: 16384 scalars 1: 65536
+delta 8 0 0: 0 0 0
+delta 8 0 1: 5636096 5636096 5636096
+delta 8 0 2: 0 0 0
+delta 8 0 3: 0 0 0
+delta 8 0 4: 0 0 0
+delta 8 0 5: 0 0 0
+delta 8 65535 65535: 0 0 0
+delta 8 1 0: none none none
+delta 8 no coords: 0
+coords 9: 11469 scalars 1: 45876
+delta 9 0 0: 0 0 0
+delta 9 0 1: 3945336 3945336 3945336
+delta 9 0 2: 0 0 0
+delta 9 0 3: 0 0 0
+delta 9 0 4: 0 0 0
+delta 9 0 5: 0 0 0
+delta 9 65535 65535: 0 0 0
+delta 9 1 0: none none none
+delta 9 no coords: 0
+map advance: none
+map lsb: none
+map rsb: none
+table VVAR
+store format 1 data_count 2
+regions axis_count 1 region_count 1
+region 0: 0/16384/16384
+data 0: items 1 words 0 regions 0 row_len 0 delta_sets 0 indexes []
+row 0 0: 
+row 0 1: 
+data 1: items 1 words 0 regions 1 row_len 1 delta_sets 1 indexes [0]
+row 1 0: 11
+row 1 1: 
+data 2: Invalid index 2 for font collection
+coords 0: -16384 scalars 1: 0
+delta 0 0 0: 0 0 0
+delta 0 0 1: 0 0 0
+delta 0 1 0: 0 0 0
+delta 0 1 1: 0 0 0
+delta 0 65535 65535: 0 0 0
+delta 0 2 0: none none none
+delta 0 no coords: 0
+coords 1: -8192 scalars 1: 0
+delta 1 0 0: 0 0 0
+delta 1 0 1: 0 0 0
+delta 1 1 0: 0 0 0
+delta 1 1 1: 0 0 0
+delta 1 65535 65535: 0 0 0
+delta 1 2 0: none none none
+delta 1 no coords: 0
+coords 2: 0 scalars 1: 0
+delta 2 0 0: 0 0 0
+delta 2 0 1: 0 0 0
+delta 2 1 0: 0 0 0
+delta 2 1 1: 0 0 0
+delta 2 65535 65535: 0 0 0
+delta 2 2 0: none none none
+delta 2 no coords: 0
+coords 3: 4915 scalars 1: 19660
+delta 3 0 0: 0 0 0
+delta 3 0 1: 0 0 0
+delta 3 1 0: 216260 216260 216260
+delta 3 1 1: 0 0 0
+delta 3 65535 65535: 0 0 0
+delta 3 2 0: none none none
+delta 3 no coords: 0
+coords 4: 16384 scalars 1: 65536
+delta 4 0 0: 0 0 0
+delta 4 0 1: 0 0 0
+delta 4 1 0: 720896 720896 720896
+delta 4 1 1: 0 0 0
+delta 4 65535 65535: 0 0 0
+delta 4 2 0: none none none
+delta 4 no coords: 0
+coords 5: -16384 scalars 1: 0
+delta 5 0 0: 0 0 0
+delta 5 0 1: 0 0 0
+delta 5 1 0: 0 0 0
+delta 5 1 1: 0 0 0
+delta 5 65535 65535: 0 0 0
+delta 5 2 0: none none none
+delta 5 no coords: 0
+coords 6: -8192 scalars 1: 0
+delta 6 0 0: 0 0 0
+delta 6 0 1: 0 0 0
+delta 6 1 0: 0 0 0
+delta 6 1 1: 0 0 0
+delta 6 65535 65535: 0 0 0
+delta 6 2 0: none none none
+delta 6 no coords: 0
+coords 7: 4915 scalars 1: 19660
+delta 7 0 0: 0 0 0
+delta 7 0 1: 0 0 0
+delta 7 1 0: 216260 216260 216260
+delta 7 1 1: 0 0 0
+delta 7 65535 65535: 0 0 0
+delta 7 2 0: none none none
+delta 7 no coords: 0
+coords 8: 16384 scalars 1: 65536
+delta 8 0 0: 0 0 0
+delta 8 0 1: 0 0 0
+delta 8 1 0: 720896 720896 720896
+delta 8 1 1: 0 0 0
+delta 8 65535 65535: 0 0 0
+delta 8 2 0: none none none
+delta 8 no coords: 0
+coords 9: 11469 scalars 1: 45876
+delta 9 0 0: 0 0 0
+delta 9 0 1: 0 0 0
+delta 9 1 0: 504636 504636 504636
+delta 9 1 1: 0 0 0
+delta 9 65535 65535: 0 0 0
+delta 9 2 0: none none none
+delta 9 no coords: 0
+map advance: format 0 entry_format 0 entry_size 1 bit_count 1 count 1 map_data 1 debug (empty)
+get 0: 0 0
+get 1: 0 0
+get 2: 0 0
+get 3: 0 0
+get 65535: 0 0
+get 65536: 0 0
+get 65537: 0 0
+get 4294967295: 0 0
+map tsb: none
+map bsb: none
+map vorg: format 0 entry_format 0 entry_size 1 bit_count 1 count 5 map_data 5 debug (empty)
+get 0: 0 0
+get 1: 0 0
+get 2: 0 0
+get 3: 1 0
+get 4: 0 0
+get 5: 0 0
+get 6: 0 0
+get 7: 0 0
+get 65535: 0 0
+get 65536: 0 0
+get 65537: 0 0
+get 4294967295: 0 0
+table MVAR: the MVAR table is missing

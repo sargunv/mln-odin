@@ -1,0 +1,10 @@
+{
+"package": "mln-rs-camera-scale",
+"binaries": [
+ {"binary_id":"mln-rs-camera-scale","binary_name":"mln_camera_scale","cargo_kind":"lib"},
+ {"binary_id":"mln-rs-camera-scale::integration","binary_name":"integration","cargo_kind":"test"}
+],
+"tests": [
+ {"binary_id":"mln-rs-camera-scale::integration","path":"camera_scale_reads_meters_per_pixel_and_enforces_placement_rules","result":"pass"}
+]
+}

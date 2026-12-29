@@ -1,0 +1,69 @@
+# style's time.odin, testkit, the bench, support's receiver_recv_timeout deadline, programs and
+# `// lint: clock` lines may read the clock; durations are not reads.
+-- style/time.odin --
+package mln_style
+
+import "core:time"
+
+system_now :: proc() -> time.Tick {
+	return time.tick_now()
+}
+-- support/testkit/testkit.odin --
+package mln_support_testkit
+
+import "core:time"
+
+pause :: proc() {
+	time.sleep(time.Millisecond)
+}
+-- tools/bench/meter.odin --
+package mln_tools_bench
+
+import "core:time"
+
+elapsed :: proc(start: time.Tick) -> time.Duration {
+	return time.tick_since(start)
+}
+-- tools/gen/main.odin --
+package mln_tools_gen
+
+import "core:time"
+
+main :: proc() {
+	_ = time.now()
+}
+-- engine/a.odin --
+package mln_engine
+
+import "core:time"
+
+TIMEOUT :: 5 * time.Second
+
+f :: proc(d: time.Duration) -> f64 {
+	return time.duration_seconds(d)
+}
+-- support/channel.odin --
+package mln_support
+
+import "core:time"
+
+receiver_recv_timeout :: proc(timeout: time.Duration) -> bool {
+	start := time.tick_now()
+	return timeout - time.tick_since(start) > 0
+}
+-- examples/demo/main.odin --
+package mln_examples_demo
+
+import "core:time"
+
+main :: proc() {
+	_ = time.now()
+}
+-- third_party/geo_types/server.odin --
+package mln_third_party_geo_types
+
+import "core:time"
+
+date :: proc() -> time.Time {
+	return time.now() // lint: clock (the Date header is wall-clock time)
+}

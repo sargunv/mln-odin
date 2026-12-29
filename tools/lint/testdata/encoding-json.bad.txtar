@@ -1,0 +1,21 @@
+# JSON goes through third_party/serde_json in library and test code outside tools.
+want engine/a.odin:3 encoding-json
+want engine/a_test.odin:5 encoding-json
+-- engine/a.odin --
+package mln_engine
+
+import "core:encoding/json"
+
+f :: proc(s: string) {
+	_, _ = json.parse_string(s)
+}
+-- engine/a_test.odin --
+#+test
+#+private file
+package mln_engine
+
+import "core:encoding/json"
+
+helper :: proc() {
+	_, _ = json.parse_string("1")
+}

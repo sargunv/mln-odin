@@ -1,0 +1,42 @@
+{
+"package": "mln-rs-plugin-c",
+"binaries": [
+ {"binary_id":"mln-rs-plugin-c","binary_name":"mln_plugin_c","cargo_kind":"lib"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","binary_name":"plugin_c","cargo_kind":"test"}
+],
+"tests": [
+ {"binary_id":"mln-rs-plugin-c","path":"extension::tests::member_value_lookup_rejects_mismatched_registration_id","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c","path":"tests::clock_now_ns_is_none_outside_a_plugin_callback","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"clip_plugin::clip_plugin_works_across_c_plugin_abi","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"debug_overlays_plugin::debug_overlays_render_tests_via_c_plugin_abi","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"dynamic_loading::library_path_loads_dynamic_test_plugin_with_config_and_default","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"dynamic_loading::library_path_reports_not_found_for_missing_file_or_symbol","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"expression_plugin::expression_plugins_round_trip_and_drop_cleanly_over_c_plugin_abi","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"gltf_plugin::gltf_render_tests_via_c_plugin_abi","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"image_process_plugin::image_process_render_tests_via_c_plugin_abi","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"layer_lifecycle_api::paint_map_properties_round_trip_over_c_abi","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"layer_lifecycle_api::phase1_c_plugin_abi_surface","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"lend_plugin::lend_plugin_layer_receives_before_passes_and_pass_and_runs_after_gpu","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"location_puck_plugin::location_puck_query_orders_with_tile_features_via_c_api","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"location_puck_plugin::location_puck_query_respects_filter_via_c_api","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"location_puck_plugin::location_puck_query_respects_within_polygon_via_c_api","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"location_puck_plugin::location_puck_render_tests_via_c_plugin_abi","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"ngon_plugin::ngon_render_tests_via_c_plugin_abi","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"placement_api::phase3_c_plugin_interleaves_with_builtin_symbol_layer","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"placement_api::phase3_c_plugin_placement_and_query","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"projection_plugin::projection_plugins_round_trip_panic_safely_and_drop_cleanly_over_c_plugin_abi","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"projection_plugin::source_plugin_receives_registered_projection_name_and_tile_bounds","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"render_frame_api::phase2_c_plugin_abi_surface","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"resource_plugin::a_still_image_draws_with_the_file_a_feature_names_through_the_c_abi","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"resource_plugin::layout_resources_compose_with_reads_style_images","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"resource_plugin::layout_resources_cross_the_c_abi","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"resource_plugin::paint_resources_cross_the_c_abi","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"source_plugin::async_worker_thread_source_delivers_and_invalidates","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"source_plugin::delivery_queue_source_runs_callbacks_and_release_on_queue_thread","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"source_plugin::direct_geojson_source_renders_queries_and_drops_cleanly","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"source_plugin::invalid_style_option_override_rejects_source","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"source_plugin::missing_failed_and_unanswered_tile_requests_complete_cleanly","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"space_plugin::space_layers_render_through_the_plugin_abi","result":"pass"},
+ {"binary_id":"mln-rs-plugin-c::plugin_c","path":"tile_geometry_plugin::plugin_tile_geometry_empty_unsupported_and_error_do_not_blank_sibling_layers","result":"pass"}
+]
+}

@@ -1,0 +1,5 @@
+file 502
+font 0
+GSUB missing
+font 1
+GSUB missing

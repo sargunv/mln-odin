@@ -1,0 +1,15 @@
+member 0
+tables error the glyf table is missing
+member 1
+tables upem=13264 gvar=0 hmtx=0 os2=0 hvar=0 glyphs=4 axes=0
+loc default
+glyph 0
+ plan error a required part of the font was missing
+glyph 1
+ plan error a required part of the font was missing
+glyph 2
+ plan error a required part of the font was missing
+glyph 3
+ plan error a required part of the font was missing
+glyph 4
+ plan error a required part of the font was missing

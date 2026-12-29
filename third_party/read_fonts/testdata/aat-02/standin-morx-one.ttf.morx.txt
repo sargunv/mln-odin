@@ -1,0 +1,21 @@
+font 0 num_glyphs=12
+morx length=68
+provider same=true
+morx version=2 n_chains=1 min_byte_range=0..68 min_table_bytes=68 chains_byte_range=8..68
+ chain 0 default_flags=1 chain_length=60 n_feature_entries=1 n_subtables=1 features=1 features_byte_range=16..28 subtables_byte_range=28..60 min_byte_range=0..60 min_table_bytes=60
+  feature 0 type=4 setting=0 enable=1 disable=ffffffff
+  subtable 0 length=32 coverage=20000004 sub_feature_flags=1 logical=false all_directions=true backwards=false vertical=false data=20 min_byte_range=0..32
+   kind same=true
+   noncontextual
+   lookup format=6
+    0..=1: error An offset was out of bounds
+    2: 5
+    3: error An offset was out of bounds
+    4: 7
+    5..=13: error An offset was out of bounds
+    65535: error An offset was out of bounds
+   parts format=4 n_classes=0 class_table_offset=0 state_array_offset=0 entry_table_offset=0 extra=0,0,0
+   from_parts same=true
+  get 0:32 1:none
+ get 0:60 1:none
+mort missing

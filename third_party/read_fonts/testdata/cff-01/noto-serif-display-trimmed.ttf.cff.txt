@@ -1,0 +1,133 @@
+font noto-serif-display-trimmed.ttf member 0 CFF len=608
+header m0 major=1 minor=0 hdr_size=4 off_size=2 padding= trailing=604 min=608
+index m0-names count=1 off_size=1 offsets=2 data=599 size=29 min=604
+  common Format1 count=1 subr_bias=107 size=29 off_size=1
+  offsets 0 24 -
+  object 0 4e6f746f5365726966446973706c61792d526567756c6172
+  object 1 -
+index m0-top_dicts count=1 off_size=1 offsets=2 data=570 size=41 min=575
+  common Format1 count=1 subr_bias=107 size=41 off_size=1
+  offsets 0 36 -
+  object 0 f81b00f81c01f81d0c00f81e02f81f03fd49fc6a1c0aedfaac05f8990fb1f8b912f89d11
+  object 1 -
+index m0-strings count=5 off_size=1 offsets=6 data=525 size=175 min=534
+  common Format1 count=5 subr_bias=107 size=175 off_size=1
+  offsets 0 3 37 122 148 166 -
+  object 0 322e39
+  object 1 4e6f746f20697320612074726164656d61726b206f6620476f6f676c65204c4c432e
+  object 2 436f70797269676874203230323220546865204e6f746f2050726f6a65637420417574686f72732068747470733a6769746875622e636f6d6e6f746f666f6e74736c6174696e2d677265656b2d637972696c6c6963
+  object 3 4e6f746f20536572696620446973706c617920526567756c6172
+  object 4 4e6f746f20536572696620446973706c6179
+  object 5 -
+index m0-global_subrs count=17 off_size=1 offsets=18 data=338 size=268 min=359
+  common Format1 count=17 subr_bias=107 size=268 off_size=1
+  offsets 0 19 26 30 36 67 73 78 89 94 99 125 158 171 187 193 229 247 -
+  object 0 15a39f9ab4b577997372787d61629e7ca41f0b
+  object 1 07547475501e0b
+  object 2 06251d0b
+  object 3 fb47818e070b
+  object 4 159b06f708ddc0f7471ff8b4231dc6a275531ffc5d07fb466260431e84060e
+  object 5 5074a2c61f0b
+  object 6 9816291d0b
+  object 7 fb51819807c6a275531f0b
+  object 8 9d16301d0b
+  object 9 2e1d2c1d0b
+  object 10 2d1d0551b0b079da1bb7958806717791e94e1ffb2ef7812f1d0b
+  object 11 f734f90c201dfb1dfd0c15f7b0957e221df850231dc6a275531ffbfd211d7e060b
+  object 12 251df930271dfcdd211d7e060b
+  object 13 f7a19588221df70c07c6cdf714fb5e0b
+  object 14 f7b0957e060b
+  object 15 d9e305e1d8a190be1b95fb718107c8a883747a7a726b671ffb3efb52058db38bb2b31a0b
+  object 16 2a1df832231dc6a275531ffcdd211d83060b
+  object 17 -
+dict m0-cff0-top f81b00f81c01f81d0c00f81e02f81f03fd49fc6a1c0aedfaac05f8990fb1f8b912f89d11
+  token Operand(I32(391))
+  token Operator(Version)
+  token Operand(I32(392))
+  token Operator(Notice)
+  token Operand(I32(393))
+  token Operator(Copyright)
+  token Operand(I32(394))
+  token Operator(FullName)
+  token Operand(I32(395))
+  token Operator(FamilyName)
+  token Operand(I32(-693))
+  token Operand(I32(-470))
+  token Operand(I32(2797))
+  token Operand(I32(1048))
+  token Operator(FontBbox)
+  token Operand(I32(517))
+  token Operator(Charset)
+  token Operand(I32(38))
+  token Operand(I32(549))
+  token Operator(PrivateDictRange)
+  token Operand(I32(521))
+  token Operator(CharstringsOffset)
+  entry Version 391
+  entry Notice 392
+  entry Copyright 393
+  entry FullName 394
+  entry FamilyName 395
+  entry FontBbox fd4b0000 fe2a0000 0aed0000 04180000
+  entry Charset 517
+  entry PrivateDictRange 549..587
+  entry CharstringsOffset 521
+index m0-cff0-charstrings count=5 off_size=1 offsets=6 data=78 size=28 min=87
+  common Format1 count=5 subr_bias=107 size=28 off_size=1
+  offsets 0 2 6 10 14 19 -
+  object 0 8d0e
+  object 1 fbaa210a
+  object 2 fbbe200a
+  object 3 7e281d0e
+  object 4 fbb4261d0e
+  object 5 -
+charset m0-cff0 offset=517
+  charset Custom1 num_glyphs=5
+  sids 0 74 75 76 77 - -
+  gids 0:0 1:- 2:- 3:- 4:- 5:- 6:- 7:- 8:- 9:- 10:- 74:1 75:2 76:3 77:4 78:- 228:- 229:- 378:- 379:- 1200:- 65535:-
+  iter 0:0 1:74 2:75 3:76 4:77
+dict m0-cff0-private 7c9af8ac96a396f71897ad9706fb939a071ea05f0c098b0c0b950ae90be9920c0df8ea15b113
+  token Operand(I32(-15))
+  token Operand(I32(15))
+  token Operand(I32(536))
+  token Operand(I32(11))
+  token Operand(I32(24))
+  token Operand(I32(11))
+  token Operand(I32(132))
+  token Operand(I32(12))
+  token Operand(I32(34))
+  token Operand(I32(12))
+  token Operator(BlueValues)
+  token Operand(I32(-255))
+  token Operand(I32(15))
+  token Operator(OtherBlues)
+  token Operand(Fixed(0)) bcd BcdComponents { error: None, number: 5, sign: 1, exponent: 0, exponent_add: -1, integer_len: 0, fraction_len: 1 }
+  token Operator(BlueScale)
+  token Operand(I32(0))
+  token Operator(BlueFuzz)
+  token Operand(I32(10))
+  token Operator(StdHw)
+  token Operand(I32(94))
+  token Operator(StdVw)
+  token Operand(I32(94))
+  token Operand(I32(7))
+  token Operator(StemSnapV)
+  token Operand(I32(598))
+  token Operator(NominalWidthX)
+  token Operand(I32(38))
+  token Operator(SubrsOffset)
+  entry BlueValues [fff10000:00000000 02180000:02230000 023b0000:02460000 02ca0000:02d60000 02f80000:03040000]
+  entry OtherBlues [ff010000:ff100000]
+  entry BlueScale 00000ccd
+  entry BlueFuzz 00000000
+  entry StdHw 000a0000
+  entry StdVw 005e0000
+  entry StemSnapV [005e0000 00650000]
+  entry NominalWidthX 02560000
+  entry SubrsOffset 38
+index m0-cff0-subrs count=2 off_size=1 offsets=3 data=15 size=21 min=21
+  common Format1 count=2 subr_bias=107 size=21 off_size=1
+  offsets 0 12 15 -
+  object 0 f72af90c201dfb36fdfc241d
+  object 1 2b1d0e
+  object 2 -

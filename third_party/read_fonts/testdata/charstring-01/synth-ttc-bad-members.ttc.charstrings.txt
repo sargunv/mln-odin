@@ -1,0 +1,1 @@
+font synth-ttc-bad-members.ttc member 0 CFF len=40 err=Malformed

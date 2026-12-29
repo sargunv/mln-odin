@@ -1,0 +1,15 @@
+# Per order: FNV-1a 64 of xy2h over x in 0..2^order (outer), y in 0..2^order
+# (inner), each u64 little-endian; then of h2xy over h in 0..4^order, x then y
+# as u32 little-endian (testdata/README.md).
+# order	xy2h_fnv	h2xy_fnv
+0	a8c7f832281a39c5	a8c7f832281a39c5
+1	94df1a82b381bfc5	a30aadc6e889a685
+2	f83377de325d98a5	5901acaebd6fcbe5
+3	e1f855acb4c0e625	55d1ecbb2dd3b5a5
+4	fb9bd8779222c925	225f2817188e8425
+5	dad7700008a4c525	be9bdad236778625
+6	a4311ea67242dee5	3b00715e974c2325
+7	8fa63c922856ce65	5da56dc2489ec725
+8	d9f7799b4d0d7745	27a25e81d87a9325
+9	b2bf0b6ba79fb3a5	bac5230730f6c625
+10	8125876773ab4ce5	dd1b186df8774725

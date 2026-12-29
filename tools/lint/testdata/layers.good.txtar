@@ -1,0 +1,50 @@
+# Listed edges, test-only edges from test files, testkit from any test code, and support
+# from a third-party package whether or not packages.json lists the edge.
+-- engine/a.odin --
+package mln_engine
+
+import mln_style "mln:style"
+import "mln:support"
+
+f :: proc() {
+	_ = mln_style.X
+	_ = support.Y
+}
+-- engine/a_test.odin --
+#+test
+#+private file
+package mln_engine
+
+import "mln:support/testkit"
+
+helper :: proc() {
+	_ = testkit.Y
+}
+-- engine/tests/layer_type/layer_type.odin --
+package mln_engine_tests_layer_type
+
+import mln_engine "mln:engine"
+import "mln:support/testkit"
+
+helper :: proc() {
+	_ = mln_engine.X
+	_ = testkit.Y
+}
+-- tools/gen/main_test.odin --
+#+test
+#+private file
+package mln_tools_gen
+
+import "mln:support/testkit"
+
+helper :: proc() {
+	_ = testkit.Y
+}
+-- third_party/geo_types/a.odin --
+package mln_third_party_geo_types
+
+import "mln:support"
+
+f :: proc() {
+	_ = support.Z
+}

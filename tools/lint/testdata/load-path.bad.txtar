@@ -1,0 +1,26 @@
+# #load paths exist, point into the Rust tree, and are the files the Rust code includes.
+want engine/shaders.odin:3 load-path
+want engine/shaders.odin:4 load-path
+want engine/shaders.odin:5 load-path
+-- upstream/crates/core/engine/Cargo.toml --
+[package]
+-- upstream/crates/core/engine/src/shaders.rs --
+pub const SOURCES: Sources = Sources {
+	msl: include_str!("fill.metal"),
+	data: include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/data/table.bin")),
+};
+-- upstream/crates/core/engine/src/fill.metal --
+// fill
+-- upstream/crates/core/engine/src/line.metal --
+// line
+-- engine/copy.metal --
+// a copy
+-- engine/shaders.odin --
+package mln_engine
+
+MISSING :: #load("../upstream/crates/core/engine/src/missing.metal", string)
+COPY :: #load("copy.metal", string)
+LINE :: #load("../upstream/crates/core/engine/src/line.metal", string)
+-- rust_files.tsv --
+odin_file	source	license
+engine/shaders.odin	crates/core/engine/src/shaders.rs	

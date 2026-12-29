@@ -1,0 +1,181 @@
+font 0
+varc version 1.0 min_byte_range 0..24
+offsets coverage=24 multi_var_store=0 condition_list=30 axis_indices_list=133 var_composite_glyphs=150
+coverage [1]
+condition_list count=5 min_byte_range 0..24
+  condition 0 format=1 axis=0 min=8192 max=16384
+  condition 1 format=2 default=1 var_index=2
+  condition 2 format=3 count=2 [(format=1 axis=0 min=8192 max=16384),(format=2 default=1 var_index=2)]
+  condition 3 format=4 count=2 [(format=1 axis=0 min=8192 max=16384),(format=2 default=1 var_index=2)]
+  condition 4 format=5 [(format=1 axis=0 min=8192 max=16384)]
+  condition 5 Err(Invalid index 5 for font collection)
+axis_indices_list count=2
+axis_indices 0 count=2 [0,1]
+axis_indices 1 count=5 [2,3,4,5,6]
+axis_indices 2 Err(An offset was out of bounds)
+multi_var_store None
+var_composite_glyphs count=1
+glyph 0
+  component 0 flags=0x00000092 (HAVE_AXES | HAVE_TRANSLATE_X | HAVE_CONDITION) gid=2 condition=Some(4) axis_indices_index=Some(1) axis_values_var_index=None transform_var_index=None
+    axis_values count=5 [1,2,3,4,5]
+    fetch_f32 Ok [0x3fc00000,0x40200000,0x40600000,0x40900000,0x40b00000]
+    fetch_f64 Ok [0x3fe8000000000000,0x3ff4000000000000,0x3ffc000000000000,0x4002000000000000,0x4006000000000000]
+    transform [0x41100000,0x00000000,0x00000000,0x3f800000,0x3f800000,0x00000000,0x00000000,0x00000000,0x00000000] matrix [0x3f800000,0x00000000,0x00000000,0x3f800000,0x41100000,0x00000000]
+  component 1 flags=0x00000002 (HAVE_AXES) gid=3 condition=None axis_indices_index=Some(0) axis_values_var_index=None transform_var_index=None
+    axis_values count=2 [-8192,8192]
+    fetch_f32 Ok [0xc5fffc00,0x46000200]
+    fetch_f64 Ok [0xc0afff8000000000,0x40b0004000000000]
+    transform [0x00000000,0x00000000,0x00000000,0x3f800000,0x3f800000,0x00000000,0x00000000,0x00000000,0x00000000] matrix [0x3f800000,0x00000000,0x00000000,0x3f800000,0x00000000,0x00000000]
+glyph 1 Err(An offset was out of bounds)
+cut 0
+varc Err(An offset was out of bounds)
+cut 1
+varc Err(An offset was out of bounds)
+cut 12
+varc Err(An offset was out of bounds)
+cut 23
+varc Err(An offset was out of bounds)
+cut 24
+varc version 1.0 min_byte_range 0..24
+offsets coverage=24 multi_var_store=0 condition_list=30 axis_indices_list=133 var_composite_glyphs=150
+coverage Err(An offset was out of bounds)
+condition_list Err(An offset was out of bounds)
+axis_indices_list Err(An offset was out of bounds)
+axis_indices 0 Err(An offset was out of bounds)
+multi_var_store None
+var_composite_glyphs Err(An offset was out of bounds)
+glyph 0 Err(An offset was out of bounds)
+cut 25
+varc version 1.0 min_byte_range 0..24
+offsets coverage=24 multi_var_store=0 condition_list=30 axis_indices_list=133 var_composite_glyphs=150
+coverage Err(An offset was out of bounds)
+condition_list Err(An offset was out of bounds)
+axis_indices_list Err(An offset was out of bounds)
+axis_indices 0 Err(An offset was out of bounds)
+multi_var_store None
+var_composite_glyphs Err(An offset was out of bounds)
+glyph 0 Err(An offset was out of bounds)
+cut 40
+varc version 1.0 min_byte_range 0..24
+offsets coverage=24 multi_var_store=0 condition_list=30 axis_indices_list=133 var_composite_glyphs=150
+coverage [1]
+condition_list count=5 min_byte_range 0..24
+  condition 0 Err(Invalid index 0 for font collection)
+axis_indices_list Err(An offset was out of bounds)
+axis_indices 0 Err(An offset was out of bounds)
+multi_var_store None
+var_composite_glyphs Err(An offset was out of bounds)
+glyph 0 Err(An offset was out of bounds)
+cut 45
+varc version 1.0 min_byte_range 0..24
+offsets coverage=24 multi_var_store=0 condition_list=30 axis_indices_list=133 var_composite_glyphs=150
+coverage [1]
+condition_list count=5 min_byte_range 0..24
+  condition 0 Err(Invalid index 0 for font collection)
+axis_indices_list Err(An offset was out of bounds)
+axis_indices 0 Err(An offset was out of bounds)
+multi_var_store None
+var_composite_glyphs Err(An offset was out of bounds)
+glyph 0 Err(An offset was out of bounds)
+cut 60
+varc version 1.0 min_byte_range 0..24
+offsets coverage=24 multi_var_store=0 condition_list=30 axis_indices_list=133 var_composite_glyphs=150
+coverage [1]
+condition_list count=5 min_byte_range 0..24
+  condition 0 Err(An offset was out of bounds)
+  condition 1 Err(An offset was out of bounds)
+  condition 2 Err(An offset was out of bounds)
+  condition 3 Err(An offset was out of bounds)
+  condition 4 Err(An offset was out of bounds)
+  condition 5 Err(Invalid index 5 for font collection)
+axis_indices_list Err(An offset was out of bounds)
+axis_indices 0 Err(An offset was out of bounds)
+multi_var_store None
+var_composite_glyphs Err(An offset was out of bounds)
+glyph 0 Err(An offset was out of bounds)
+cut 90
+varc version 1.0 min_byte_range 0..24
+offsets coverage=24 multi_var_store=0 condition_list=30 axis_indices_list=133 var_composite_glyphs=150
+coverage [1]
+condition_list count=5 min_byte_range 0..24
+  condition 0 format=1 axis=0 min=8192 max=16384
+  condition 1 format=2 default=1 var_index=2
+  condition 2 format=3 count=2 [(format=1 axis=0 min=8192 max=16384),Err(An offset was out of bounds)]
+  condition 3 Err(An offset was out of bounds)
+  condition 4 Err(An offset was out of bounds)
+  condition 5 Err(Invalid index 5 for font collection)
+axis_indices_list Err(An offset was out of bounds)
+axis_indices 0 Err(An offset was out of bounds)
+multi_var_store None
+var_composite_glyphs Err(An offset was out of bounds)
+glyph 0 Err(An offset was out of bounds)
+cut 120
+varc version 1.0 min_byte_range 0..24
+offsets coverage=24 multi_var_store=0 condition_list=30 axis_indices_list=133 var_composite_glyphs=150
+coverage [1]
+condition_list count=5 min_byte_range 0..24
+  condition 0 format=1 axis=0 min=8192 max=16384
+  condition 1 format=2 default=1 var_index=2
+  condition 2 format=3 count=2 [(format=1 axis=0 min=8192 max=16384),(format=2 default=1 var_index=2)]
+  condition 3 format=4 count=2 [(format=1 axis=0 min=8192 max=16384),(format=2 default=1 var_index=2)]
+  condition 4 Err(An offset was out of bounds)
+  condition 5 Err(Invalid index 5 for font collection)
+axis_indices_list Err(An offset was out of bounds)
+axis_indices 0 Err(An offset was out of bounds)
+multi_var_store None
+var_composite_glyphs Err(An offset was out of bounds)
+glyph 0 Err(An offset was out of bounds)
+cut 135
+varc version 1.0 min_byte_range 0..24
+offsets coverage=24 multi_var_store=0 condition_list=30 axis_indices_list=133 var_composite_glyphs=150
+coverage [1]
+condition_list count=5 min_byte_range 0..24
+  condition 0 format=1 axis=0 min=8192 max=16384
+  condition 1 format=2 default=1 var_index=2
+  condition 2 format=3 count=2 [(format=1 axis=0 min=8192 max=16384),(format=2 default=1 var_index=2)]
+  condition 3 format=4 count=2 [(format=1 axis=0 min=8192 max=16384),(format=2 default=1 var_index=2)]
+  condition 4 format=5 [(format=1 axis=0 min=8192 max=16384)]
+  condition 5 Err(Invalid index 5 for font collection)
+axis_indices_list Err(An offset was out of bounds)
+axis_indices 0 Err(An offset was out of bounds)
+multi_var_store None
+var_composite_glyphs Err(An offset was out of bounds)
+glyph 0 Err(An offset was out of bounds)
+cut 171
+varc version 1.0 min_byte_range 0..24
+offsets coverage=24 multi_var_store=0 condition_list=30 axis_indices_list=133 var_composite_glyphs=150
+coverage [1]
+condition_list count=5 min_byte_range 0..24
+  condition 0 format=1 axis=0 min=8192 max=16384
+  condition 1 format=2 default=1 var_index=2
+  condition 2 format=3 count=2 [(format=1 axis=0 min=8192 max=16384),(format=2 default=1 var_index=2)]
+  condition 3 format=4 count=2 [(format=1 axis=0 min=8192 max=16384),(format=2 default=1 var_index=2)]
+  condition 4 format=5 [(format=1 axis=0 min=8192 max=16384)]
+  condition 5 Err(Invalid index 5 for font collection)
+axis_indices_list count=2
+axis_indices 0 count=2 [0,1]
+axis_indices 1 count=5 [2,3,4,5,6]
+axis_indices 2 Err(An offset was out of bounds)
+multi_var_store None
+var_composite_glyphs count=1
+glyph 0 Err(An offset was out of bounds)
+glyph 1 Err(An offset was out of bounds)
+cut 179
+varc version 1.0 min_byte_range 0..24
+offsets coverage=24 multi_var_store=0 condition_list=30 axis_indices_list=133 var_composite_glyphs=150
+coverage [1]
+condition_list count=5 min_byte_range 0..24
+  condition 0 format=1 axis=0 min=8192 max=16384
+  condition 1 format=2 default=1 var_index=2
+  condition 2 format=3 count=2 [(format=1 axis=0 min=8192 max=16384),(format=2 default=1 var_index=2)]
+  condition 3 format=4 count=2 [(format=1 axis=0 min=8192 max=16384),(format=2 default=1 var_index=2)]
+  condition 4 format=5 [(format=1 axis=0 min=8192 max=16384)]
+  condition 5 Err(Invalid index 5 for font collection)
+axis_indices_list count=2
+axis_indices 0 count=2 [0,1]
+axis_indices 1 count=5 [2,3,4,5,6]
+axis_indices 2 Err(An offset was out of bounds)
+multi_var_store None
+var_composite_glyphs count=1
+glyph 0 Err(An offset was out of bounds)
+glyph 1 Err(An offset was out of bounds)

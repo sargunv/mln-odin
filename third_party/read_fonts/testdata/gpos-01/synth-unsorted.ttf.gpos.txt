@@ -1,0 +1,25 @@
+file 281
+font 0
+GDEF len 32
+gdef version 18312.53016 offsets 25496 58160 32680 63304 versioned none none none none none none none
+gdef ranges 0..4 4..6 6..8 8..10 10..12 12..12 12..12 12..12 12..12 12..12 12..12 12..12 min 0..12 bytes 12 data 32
+glyph_class_def error An offset was out of bounds original error An offset was out of bounds extended null
+mark_attach_class_def error An offset was out of bounds original error An offset was out of bounds extended null
+attach_list error An offset was out of bounds
+original_attach_list error An offset was out of bounds
+attach_list2 null
+lig_caret_list error An offset was out of bounds
+original_lig_caret_list error An offset was out of bounds lig_caret_list2 null
+mark_glyph_sets null
+original_mark_glyph_sets null
+mark_glyph_sets2 null
+item_var_store null
+GPOS len 20
+version 18336.60748 script_list_offset 25568 feature_list_offset 10648 lookup_list_offset 32544
+feature_variations_offset none script_list2_offset none feature_list2_offset none lookup_list2_offset none
+ranges 0..4 4..6 6..8 8..10 10..10 10..10 10..10 10..10 min 0..10 bytes 10 data 20
+script_list error An offset was out of bounds original error An offset was out of bounds extended null
+feature_list error An offset was out of bounds original error An offset was out of bounds extended null
+feature_variations null
+lookup_list original error An offset was out of bounds extended null
+lookup_list error An offset was out of bounds

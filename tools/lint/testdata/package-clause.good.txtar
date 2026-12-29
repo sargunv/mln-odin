@@ -1,0 +1,14 @@
+# `mln_` + the directory: a test target's and a `main/` package's directories included.
+-- gfx/a.odin --
+package mln_gfx
+-- gfx/a_test.odin --
+#+test
+#+private file
+package mln_gfx
+-- engine/tests/layer_type/layer_type.odin --
+package mln_engine_tests_layer_type
+-- tools/render/main/main.odin --
+package mln_tools_render_main
+
+@(private)
+main :: proc() {}

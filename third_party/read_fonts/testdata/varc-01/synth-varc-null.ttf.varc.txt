@@ -1,0 +1,42 @@
+font 0
+varc version 1.0 min_byte_range 0..24
+offsets coverage=0 multi_var_store=0 condition_list=0 axis_indices_list=0 var_composite_glyphs=0
+coverage Err(An offset was unexpectedly null)
+condition_list None
+axis_indices_list None
+axis_indices 0 Err(An offset was unexpectedly null)
+multi_var_store None
+var_composite_glyphs Err(An offset was unexpectedly null)
+glyph 0 Err(An offset was unexpectedly null)
+cut 0
+varc Err(An offset was out of bounds)
+cut 1
+varc Err(An offset was out of bounds)
+cut 12
+varc Err(An offset was out of bounds)
+cut 23
+varc Err(An offset was out of bounds)
+cut 24
+varc version 1.0 min_byte_range 0..24
+offsets coverage=0 multi_var_store=0 condition_list=0 axis_indices_list=0 var_composite_glyphs=0
+coverage Err(An offset was unexpectedly null)
+condition_list None
+axis_indices_list None
+axis_indices 0 Err(An offset was unexpectedly null)
+multi_var_store None
+var_composite_glyphs Err(An offset was unexpectedly null)
+glyph 0 Err(An offset was unexpectedly null)
+cut 6
+varc Err(An offset was out of bounds)
+cut 8
+varc Err(An offset was out of bounds)
+cut 12
+varc Err(An offset was out of bounds)
+cut 16
+varc Err(An offset was out of bounds)
+cut 18
+varc Err(An offset was out of bounds)
+cut 15
+varc Err(An offset was out of bounds)
+cut 23
+varc Err(An offset was out of bounds)

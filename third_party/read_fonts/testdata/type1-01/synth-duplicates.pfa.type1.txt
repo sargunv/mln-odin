@@ -1,0 +1,758 @@
+new ok
+name 44757032
+full_name -
+family_name -
+weight -
+version -
+notice -
+italic_angle 7
+is_fixed_pitch true
+underline_position 5
+underline_thickness 255
+bbox 7fffffff 80000000 03e80000 00010000
+num_glyphs 3
+upem 1000
+matrix [00010000 00000000 00000000 00010000 00007fff ffff8000]
+transform - [00010000 00000000 00000000 00010000 00007fff ffff8000] -
+transform 0x41800000 [00010000 00000000 00000000 00010000 00007fff ffff8000] 00010625
+transform 0x42900000 [00010000 00000000 00000000 00010000 00007fff ffff8000] 00049ba6
+transform 0x41180000 [00010000 00000000 00000000 00010000 00007fff ffff8000] 00009ba6
+context weight_vector [] build_char_len 0
+unicode_charmap 0
+glyph 0 2e6e6f74646566 remapped 2
+glyph 1 42 remapped 1
+glyph 2 48 remapped 0
+glyph 3 - remapped 3
+glyph 4 - remapped 4
+glyph_names 0 2e6e6f74646566
+glyph_names 1 42
+glyph_names 2 48
+encoding custom
+code 0 42 1
+code 1 48 2
+code 2 2e6e6f74646566 0
+code 3 - -
+code 4 - -
+code 5 - -
+code 6 - -
+code 7 - -
+code 8 - -
+code 9 - -
+code 10 - -
+code 11 - -
+code 12 - -
+code 13 - -
+code 14 - -
+code 15 - -
+code 16 - -
+code 17 - -
+code 18 - -
+code 19 - -
+code 20 - -
+code 21 - -
+code 22 - -
+code 23 - -
+code 24 - -
+code 25 - -
+code 26 - -
+code 27 - -
+code 28 - -
+code 29 - -
+code 30 - -
+code 31 - -
+code 32 - -
+code 33 - -
+code 34 - -
+code 35 - -
+code 36 - -
+code 37 - -
+code 38 - -
+code 39 - -
+code 40 - -
+code 41 - -
+code 42 - -
+code 43 - -
+code 44 - -
+code 45 - -
+code 46 - -
+code 47 - -
+code 48 - -
+code 49 - -
+code 50 - -
+code 51 - -
+code 52 - -
+code 53 - -
+code 54 - -
+code 55 - -
+code 56 - -
+code 57 - -
+code 58 - -
+code 59 - -
+code 60 - -
+code 61 - -
+code 62 - -
+code 63 - -
+code 64 - -
+code 65 - -
+code 66 - -
+code 67 - -
+code 68 - -
+code 69 - -
+code 70 - -
+code 71 - -
+code 72 - -
+code 73 - -
+code 74 - -
+code 75 - -
+code 76 - -
+code 77 - -
+code 78 - -
+code 79 - -
+code 80 - -
+code 81 - -
+code 82 - -
+code 83 - -
+code 84 - -
+code 85 - -
+code 86 - -
+code 87 - -
+code 88 - -
+code 89 - -
+code 90 - -
+code 91 - -
+code 92 - -
+code 93 - -
+code 94 - -
+code 95 - -
+code 96 - -
+code 97 - -
+code 98 - -
+code 99 - -
+code 100 - -
+code 101 - -
+code 102 - -
+code 103 - -
+code 104 - -
+code 105 - -
+code 106 - -
+code 107 - -
+code 108 - -
+code 109 - -
+code 110 - -
+code 111 - -
+code 112 - -
+code 113 - -
+code 114 - -
+code 115 - -
+code 116 - -
+code 117 - -
+code 118 - -
+code 119 - -
+code 120 - -
+code 121 - -
+code 122 - -
+code 123 - -
+code 124 - -
+code 125 - -
+code 126 - -
+code 127 - -
+code 128 - -
+code 129 - -
+code 130 - -
+code 131 - -
+code 132 - -
+code 133 - -
+code 134 - -
+code 135 - -
+code 136 - -
+code 137 - -
+code 138 - -
+code 139 - -
+code 140 - -
+code 141 - -
+code 142 - -
+code 143 - -
+code 144 - -
+code 145 - -
+code 146 - -
+code 147 - -
+code 148 - -
+code 149 - -
+code 150 - -
+code 151 - -
+code 152 - -
+code 153 - -
+code 154 - -
+code 155 - -
+code 156 - -
+code 157 - -
+code 158 - -
+code 159 - -
+code 160 - -
+code 161 - -
+code 162 - -
+code 163 - -
+code 164 - -
+code 165 - -
+code 166 - -
+code 167 - -
+code 168 - -
+code 169 - -
+code 170 - -
+code 171 - -
+code 172 - -
+code 173 - -
+code 174 - -
+code 175 - -
+code 176 - -
+code 177 - -
+code 178 - -
+code 179 - -
+code 180 - -
+code 181 - -
+code 182 - -
+code 183 - -
+code 184 - -
+code 185 - -
+code 186 - -
+code 187 - -
+code 188 - -
+code 189 - -
+code 190 - -
+code 191 - -
+code 192 - -
+code 193 - -
+code 194 - -
+code 195 - -
+code 196 - -
+code 197 - -
+code 198 - -
+code 199 - -
+code 200 - -
+code 201 - -
+code 202 - -
+code 203 - -
+code 204 - -
+code 205 - -
+code 206 - -
+code 207 - -
+code 208 - -
+code 209 - -
+code 210 - -
+code 211 - -
+code 212 - -
+code 213 - -
+code 214 - -
+code 215 - -
+code 216 - -
+code 217 - -
+code 218 - -
+code 219 - -
+code 220 - -
+code 221 - -
+code 222 - -
+code 223 - -
+code 224 - -
+code 225 - -
+code 226 - -
+code 227 - -
+code 228 - -
+code 229 - -
+code 230 - -
+code 231 - -
+code 232 - -
+code 233 - -
+code 234 - -
+code 235 - -
+code 236 - -
+code 237 - -
+code 238 - -
+code 239 - -
+code 240 - -
+code 241 - -
+code 242 - -
+code 243 - -
+code 244 - -
+code 245 - -
+code 246 - -
+code 247 - -
+code 248 - -
+code 249 - -
+code 250 - -
+code 251 - -
+code 252 - -
+code 253 - -
+code 254 - -
+code 255 - -
+mm -
+subr -2 err Malformed
+subr -1 err Malformed
+subr 0 0b
+subr 1 err Malformed
+subr 2 err Malformed
+subr 3 err Malformed
+subr 4 err Malformed
+subr 5 err Malformed
+subr 6 err Malformed
+subr 7 err Malformed
+subr 8 err Malformed
+subr 9 err Malformed
+subr 10 err Malformed
+subr 11 err Malformed
+subr 12 err Malformed
+subr 13 err Malformed
+subr 14 err Malformed
+subr 15 err Malformed
+subr 16 err Malformed
+subr 17 err Malformed
+subr 18 err Malformed
+subr 19 err Malformed
+subr 20 err Malformed
+subr 21 err Malformed
+subr 22 err Malformed
+subr 23 err Malformed
+subr 24 err Malformed
+subr 25 err Malformed
+subr 26 err Malformed
+subr 27 err Malformed
+subr 28 err Malformed
+subr 29 err Malformed
+subr 30 err Malformed
+subr 31 err Malformed
+subr 32 err Malformed
+subr 33 err Malformed
+subr 34 err Malformed
+subr 35 err Malformed
+subr 36 err Malformed
+subr 37 err Malformed
+subr 38 err Malformed
+subr 39 err Malformed
+subr 40 err Malformed
+subr -2147483648 err Malformed
+subr 2147483647 err Malformed
+subr 1000 err Malformed
+global_subr 0 err MissingResource
+seac 120 105 err InvalidOperation
+seac 65 194 err InvalidOperation
+seac 72 102 err InvalidOperation
+seac 67 65 err InvalidOperation
+seac 0 0 8bf7e10d0e 8bf7e10d0e
+seac -1 65 err InvalidOperation
+seac 65 256 err InvalidOperation
+seac 32 105 err InvalidOperation
+g 0
+  raw
+   finish
+  = 014d0000
+  width 814c0000
+  advance - 0x00000000
+  advance 0x41800000 0x44046600
+  advance 0x42900000 0x4514f340
+  advance 0x41180000 0x439d3a00
+  eext -
+  ext - -
+  ext 0x41800000 -
+  ext 0x42900000 -
+  ext 0x41180000 -
+  draw -
+  = 0x00000000
+  draw 0x41800000
+  = 0x44046600
+g 1
+  raw
+   m 00000000 00000000
+   z
+   finish
+  = 02580000
+  width 82570000
+  advance - 0x00000000
+  advance 0x41800000 0x44057800
+  advance 0x42900000 0x451626c0
+  advance 0x41180000 0x439e7e00
+  eext -
+  ext - -
+  ext 0x41800000 -
+  ext 0x42900000 -
+  ext 0x41180000 -
+  draw -
+  = 0x00000000
+  draw 0x41800000
+  = 0x44057800
+g 2
+  raw
+   m 00000000 00000000
+   l 00640000 00640000
+   z
+   finish
+  = 02580000
+  width 82570000
+  advance - 0x00000000
+  advance 0x41800000 0x44057800
+  advance 0x42900000 0x451626c0
+  advance 0x41180000 0x439e7e00
+  eext 80630000 80000000 7fff0000 80640000
+  ext - 0xc6ff3a00 0xc7000000 0x46fffe00 0xc6ff3800
+  ext 0x41800000 0x44031100 0xc4031300 0x44037800 0xc402ac00
+  ext 0x42900000 0x45137380 0xc51374c0 0x4513e6c0 0xc5130180
+  ext 0x41180000 0x439ba400 0xc39ba600 0x439c1e00 0xc39b2c00
+  draw -
+   pm 0x46fffe00 0xc7000000
+   pl 0xc6ff3a00 0xc6ff3800
+   pz
+  = 0x00000000
+  draw 0x41800000
+   pm 0x44031100 0xc4031300
+   pl 0x44037800 0xc402ac00
+   pz
+  = 0x44057800
+g 3
+  raw
+  = err Malformed
+  width err Malformed
+  advance - err Malformed
+  advance 0x41800000 err Malformed
+  advance 0x42900000 err Malformed
+  advance 0x41180000 err Malformed
+  eext err Malformed
+  ext - err Malformed
+  ext 0x41800000 err Malformed
+  ext 0x42900000 err Malformed
+  ext 0x41180000 err Malformed
+  draw -
+  = err Malformed
+  draw 0x41800000
+  = err Malformed
+inst 0 g 0 weights []
+  raw
+   finish
+  = 014d0000
+  width 814c0000
+  advance 0x44046600
+  eext -
+  ext -
+  draw
+  = 0x00000000
+inst 0 g 1 weights []
+  raw
+   m 00000000 00000000
+   z
+   finish
+  = 02580000
+  width 82570000
+  advance 0x44057800
+  eext -
+  ext -
+  draw
+  = 0x00000000
+inst 0 g 2 weights []
+  raw
+   m 00000000 00000000
+   l 00640000 00640000
+   z
+   finish
+  = 02580000
+  width 82570000
+  advance 0x44057800
+  eext 80630000 80000000 7fff0000 80640000
+  ext 0x44031100 0xc4031300 0x44037800 0xc402ac00
+  draw
+   pm 0x46fffe00 0xc7000000
+   pl 0xc6ff3a00 0xc6ff3800
+   pz
+  = 0x00000000
+inst 1 g 0 weights [00010000 00000000]
+  raw
+   finish
+  = 014d0000
+  width 814c0000
+  advance 0x44046600
+  eext -
+  ext -
+  draw
+  = 0x00000000
+inst 1 g 1 weights [00010000 00000000]
+  raw
+   m 00000000 00000000
+   z
+   finish
+  = 02580000
+  width 82570000
+  advance 0x44057800
+  eext -
+  ext -
+  draw
+  = 0x00000000
+inst 1 g 2 weights [00010000 00000000]
+  raw
+   m 00000000 00000000
+   l 00640000 00640000
+   z
+   finish
+  = 02580000
+  width 82570000
+  advance 0x44057800
+  eext 80630000 80000000 7fff0000 80640000
+  ext 0x44031100 0xc4031300 0x44037800 0xc402ac00
+  draw
+   pm 0x46fffe00 0xc7000000
+   pl 0xc6ff3a00 0xc6ff3800
+   pz
+  = 0x00000000
+inst 2 g 0 weights [00000000 00010000]
+  raw
+   finish
+  = 014d0000
+  width 814c0000
+  advance 0x44046600
+  eext -
+  ext -
+  draw
+  = 0x00000000
+inst 2 g 1 weights [00000000 00010000]
+  raw
+   m 00000000 00000000
+   z
+   finish
+  = 02580000
+  width 82570000
+  advance 0x44057800
+  eext -
+  ext -
+  draw
+  = 0x00000000
+inst 2 g 2 weights [00000000 00010000]
+  raw
+   m 00000000 00000000
+   l 00640000 00640000
+   z
+   finish
+  = 02580000
+  width 82570000
+  advance 0x44057800
+  eext 80630000 80000000 7fff0000 80640000
+  ext 0x44031100 0xc4031300 0x44037800 0xc402ac00
+  draw
+   pm 0x46fffe00 0xc7000000
+   pl 0xc6ff3a00 0xc6ff3800
+   pz
+  = 0x00000000
+inst 3 g 0 weights [00004000 0000c000]
+  raw
+   finish
+  = 014d0000
+  width 814c0000
+  advance 0x44046600
+  eext -
+  ext -
+  draw
+  = 0x00000000
+inst 3 g 1 weights [00004000 0000c000]
+  raw
+   m 00000000 00000000
+   z
+   finish
+  = 02580000
+  width 82570000
+  advance 0x44057800
+  eext -
+  ext -
+  draw
+  = 0x00000000
+inst 3 g 2 weights [00004000 0000c000]
+  raw
+   m 00000000 00000000
+   l 00640000 00640000
+   z
+   finish
+  = 02580000
+  width 82570000
+  advance 0x44057800
+  eext 80630000 80000000 7fff0000 80640000
+  ext 0x44031100 0xc4031300 0x44037800 0xc402ac00
+  draw
+   pm 0x46fffe00 0xc7000000
+   pl 0xc6ff3a00 0xc6ff3800
+   pz
+  = 0x00000000
+inst 4 g 0 weights [00004000 00004000 00004000 00004000]
+  raw
+   finish
+  = 014d0000
+  width 814c0000
+  advance 0x44046600
+  eext -
+  ext -
+  draw
+  = 0x00000000
+inst 4 g 1 weights [00004000 00004000 00004000 00004000]
+  raw
+   m 00000000 00000000
+   z
+   finish
+  = 02580000
+  width 82570000
+  advance 0x44057800
+  eext -
+  ext -
+  draw
+  = 0x00000000
+inst 4 g 2 weights [00004000 00004000 00004000 00004000]
+  raw
+   m 00000000 00000000
+   l 00640000 00640000
+   z
+   finish
+  = 02580000
+  width 82570000
+  advance 0x44057800
+  eext 80630000 80000000 7fff0000 80640000
+  ext 0x44031100 0xc4031300 0x44037800 0xc402ac00
+  draw
+   pm 0x46fffe00 0xc7000000
+   pl 0xc6ff3a00 0xc6ff3800
+   pz
+  = 0x00000000
+inst 5 g 0 weights [ffff8000 00018000]
+  raw
+   finish
+  = 014d0000
+  width 814c0000
+  advance 0x44046600
+  eext -
+  ext -
+  draw
+  = 0x00000000
+inst 5 g 1 weights [ffff8000 00018000]
+  raw
+   m 00000000 00000000
+   z
+   finish
+  = 02580000
+  width 82570000
+  advance 0x44057800
+  eext -
+  ext -
+  draw
+  = 0x00000000
+inst 5 g 2 weights [ffff8000 00018000]
+  raw
+   m 00000000 00000000
+   l 00640000 00640000
+   z
+   finish
+  = 02580000
+  width 82570000
+  advance 0x44057800
+  eext 80630000 80000000 7fff0000 80640000
+  ext 0x44031100 0xc4031300 0x44037800 0xc402ac00
+  draw
+   pm 0x46fffe00 0xc7000000
+   pl 0xc6ff3a00 0xc6ff3800
+   pz
+  = 0x00000000
+cut 0 err Malformed
+cut 11 err Malformed
+cut 22 err Malformed
+cut 33 err Malformed
+cut 44 err Malformed
+cut 55 err Malformed
+cut 66 err Malformed
+cut 77 err Malformed
+cut 88 err Malformed
+cut 99 err Malformed
+cut 110 err Malformed
+cut 121 err Malformed
+cut 132 err Malformed
+cut 143 err Malformed
+cut 154 err Malformed
+cut 165 err Malformed
+cut 176 err Malformed
+cut 187 err Malformed
+cut 198 err Malformed
+cut 209 err Malformed
+cut 220 err Malformed
+cut 231 err Malformed
+cut 242 err Malformed
+cut 253 err Malformed
+cut 264 err Malformed
+cut 275 err Malformed
+cut 286 err Malformed
+cut 297 err Malformed
+cut 308 err Malformed
+cut 319 err Malformed
+cut 330 err Malformed
+cut 341 err Malformed
+cut 352 err Malformed
+cut 363 err Malformed
+cut 374 err Malformed
+cut 385 err Malformed
+cut 396 err Malformed
+cut 407 err Malformed
+cut 418 err Malformed
+cut 429 err Malformed
+cut 440 err Malformed
+cut 451 err Malformed
+cut 462 err Malformed
+cut 473 err Malformed
+cut 484 err Malformed
+cut 495 err Malformed
+cut 506 err Malformed
+cut 517 err Malformed
+cut 528 err Malformed
+cut 539 err Malformed
+cut 550 err Malformed
+cut 561 err Malformed
+cut 572 err Malformed
+cut 583 err Malformed
+cut 594 err Malformed
+cut 605 err Malformed
+cut 616 err Malformed
+cut 627 err Malformed
+cut 638 err Malformed
+cut 649 err Malformed
+cut 660 err Malformed
+cut 671 err Malformed
+cut 682 err Malformed
+cut 693 err Malformed
+cut 704 err Malformed
+cut 715 err Malformed
+cut 726 err Malformed
+cut 737 ok 1 44757032
+cut 748 ok 1 44757032
+cut 759 ok 1 44757032
+cut 770 ok 1 44757032
+cut 781 err Malformed
+cut 792 err Malformed
+cut 803 err Malformed
+cut 814 ok 2 44757032
+cut 825 err Malformed
+cut 836 err Malformed
+cut 847 err Malformed
+cut 858 ok 3 44757032
+cut 869 ok 3 44757032
+cut 880 ok 3 44757032
+cut 891 ok 3 44757032
+cut 902 ok 3 44757032
+cut 913 ok 3 44757032
+cut 924 ok 3 44757032
+cut 935 ok 3 44757032
+cut 946 ok 3 44757032
+cut 957 ok 3 44757032
+cut 968 ok 3 44757032
+cut 979 ok 3 44757032
+cut 990 ok 3 44757032
+cut 1001 ok 3 44757032
+cut 1012 ok 3 44757032
+cut 1023 ok 3 44757032
+cut 1034 ok 3 44757032
+cut 1045 ok 3 44757032
+cut 1056 ok 3 44757032
+cut 1067 ok 3 44757032
+cut 1070 ok 3 44757032
+cut 1069 ok 3 44757032
+cut 1068 ok 3 44757032
+cut 1067 ok 3 44757032
+cut 1066 ok 3 44757032
+cut 1065 ok 3 44757032
+cut 1064 ok 3 44757032
+cut 1063 ok 3 44757032

@@ -1,0 +1,115 @@
+font collection.ttc member 1 CFF2 len=118 axes=0 head_upem=1000
+cff2 header=2.0 size=5 top=9c0c25cd0c249f11 gsubrs=0
+ctor new(0) ok version=2 upem=1000
+ctor new(1) ok version=2 upem=1000
+ctor new(65536) ok version=2 upem=1000
+ctor new_cff(0) err Malformed
+ctor new_cff2 ok version=2 upem=1000
+ctor new(0,1000) ok version=2 upem=1000
+props version=2 upem=1000 cid=0 glyphs=2 subfonts=2 gsubrs=0 charstrings=2 strings=- matrix=- vstore=0 data=118
+  string 0 =2e6e6f74646566
+  string 1 =7370616365
+  string 2 =6578636c616d
+  string 389 =526f6d616e
+  string 390 =53656d69626f6c64
+  string 391 -
+  charset -
+  metadata -
+subfont 0 coords - subrs=0 default=- nominal=00000000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform-upem - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform-upem 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  transform-upem 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=0 default=- nominal=00000000 matrix=- vs=0 blues=[ff060000:ff060000,044c0000:044c0000] fblues=[] oblues=[] foblues=[] scale=00000a25 shift=00070000 fuzz=00010000 lang=1
+subfont 1 coords - subrs=0 default=- nominal=00000000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform-upem - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform-upem 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  transform-upem 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=0 default=- nominal=00000000 matrix=- vs=0 blues=[ff060000:ff060000,044c0000:044c0000] fblues=[] oblues=[] foblues=[] scale=00000a25 shift=00070000 fuzz=00010000 lang=1
+subfont 2 coords - err Malformed
+  hinted err Malformed
+glyph 0 subfont=0
+  at -
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 1 subfont=1
+  at -
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00600000,ffb10000,03860000,03480000
+    extents - 0x42c00000,0xc29e0000,0x44618000,0x44520000
+    extents 16 0x3fc40000,0xbfa20000,0x41670000,0x41570000
+    draw -
+    m 0x42c00000 0x44254000
+    l 0x42c00000 0x433a0000
+    l 0x432b0000 0x433a0000
+    l 0x432b0000 0x44130000
+    l 0x444e4000 0x44130000
+    l 0x444e4000 0x433f0000
+    l 0x44618000 0x433f0000
+    l 0x44618000 0x44254000
+    z
+    m 0x43080000 0x43a10000
+    l 0x43080000 0x43780000
+    l 0x44598000 0x43780000
+    l 0x44598000 0x43a10000
+    z
+    m 0x43e50000 0x44520000
+    l 0x43e50000 0xc29e0000
+    l 0x44064000 0xc29e0000
+    l 0x44064000 0x44520000
+    z
+    = -
+    draw 16
+    m 0x3fc40000 0x41294000
+    l 0x3fc40000 0x403e0000
+    l 0x402f0000 0x403e0000
+    l 0x402f0000 0x41168000
+    l 0x41534000 0x41168000
+    l 0x41534000 0x40440000
+    l 0x41670000 0x40440000
+    l 0x41670000 0x41294000
+    z
+    m 0x400b0000 0x40a50000
+    l 0x400b0000 0x407e0000
+    l 0x415ec000 0x407e0000
+    l 0x415ec000 0x40a50000
+    z
+    m 0x40ea8000 0x41570000
+    l 0x40ea8000 0xbfa20000
+    l 0x41098000 0xbfa20000
+    l 0x41098000 0x41570000
+    z
+    = -
+glyph 2 subfont=0
+  at -
+    width err Malformed
+    eval err Malformed
+    advance - err Malformed
+    advance 16 err Malformed
+    advance 72 err Malformed
+    dextents err Malformed
+    extents - err Malformed
+    extents 16 err Malformed
+    draw -
+    = err Malformed
+    draw 16
+    = err Malformed

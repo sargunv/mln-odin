@@ -1,0 +1,69 @@
+file len 580 fnv 657b0e22d9adc25e
+font 0
+head ok len 54 fnv c0e492760d3f5a5a
+name err the name table is missing
+hhea ok len 36 fnv 3449ee5b4e584856
+vhea ok len 36 fnv 936d490490cbb906
+hhea_extended err An offset was out of bounds
+selected_hhea err An offset was out of bounds
+vhea_extended err An offset was out of bounds
+selected_vhea err An offset was out of bounds
+hmtx ok h_metrics 2 left_side_bearings 1 len 10 fnv 0524ac754a0644e1
+hmtx_extended err the HMTX table is missing
+h_glyph_metric_records ok long 2 side 1 0:500/0 1:501/-1 2:501/-10 65535:501/- 65536:501/- 70000:501/- 70001:501/- 70002:501/-
+hdmx err An offset was out of bounds
+vmtx ok v_metrics 2 top_side_bearings 1 len 10 fnv 0524ac754a0644e1
+vmtx_extended err the VMTX table is missing
+v_glyph_metric_records ok long 2 side 1 0:500/0 1:501/-1 2:501/-10 65535:501/- 65536:501/- 70000:501/- 70001:501/- 70002:501/-
+vorg err the VORG table is missing
+fvar err the fvar table is missing
+avar err the avar table is missing
+hvar err the HVAR table is missing
+vvar err the VVAR table is missing
+mvar err the MVAR table is missing
+maxp ok num_glyphs 3
+maxp_extended err An offset was out of bounds
+selected_maxp err An offset was out of bounds
+os2 err the OS/2 table is missing
+post err the post table is missing
+gasp err the gasp table is missing
+loca None ok Short len 3
+loca false ok Short len 3
+loca true ok Long len 1
+glyf ok len 0 fnv cbf29ce484222325
+glyf_extended ok len 0 fnv cbf29ce484222325
+loca_extended None err Specified array length not a multiple of item size
+loca_extended false err Specified array length not a multiple of item size
+loca_extended true err Specified array length not a multiple of item size
+selected_glyf_loca None err Specified array length not a multiple of item size
+selected_glyf_loca false err Specified array length not a multiple of item size
+selected_glyf_loca true err Specified array length not a multiple of item size
+gvar ok len 28 fnv 978e08af7503afeb
+gvar_extended err An offset was out of bounds
+selected_gvar err An offset was out of bounds
+cvt err Specified array length not a multiple of item size
+fpgm ok len 2 fnv 09af2707b62ed02a
+prep ok len 0 fnv cbf29ce484222325
+cvar err the cvar table is missing
+cff err the CFF  table is missing
+cff2 err the CFF2 table is missing
+cmap err the cmap table is missing
+dmap err the DMAP table is missing
+gdef err the GDEF table is missing
+gpos err the GPOS table is missing
+gsub err the GSUB table is missing
+feat err the feat table is missing
+ltag err the ltag table is missing
+ankr err the ankr table is missing
+trak err the trak table is missing
+morx err the morx table is missing
+mort err the mort table is missing
+kerx err the kerx table is missing
+kern err the kern table is missing
+colr err the COLR table is missing
+cblc err the CBLC table is missing
+cbdt err the CBDT table is missing
+eblc err the EBLC table is missing
+ebdt err the EBDT table is missing
+sbix err An offset was out of bounds
+varc err the VARC table is missing

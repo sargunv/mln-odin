@@ -1,0 +1,9 @@
+{
+	"packages": {
+		"mln_demo_tests_unit": [
+			{"name": "b__tests__moved", "success": true}
+		]
+	},
+	"total": 1,
+	"success": 1
+}

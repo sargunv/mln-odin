@@ -1,0 +1,19 @@
+file 3956
+font 0
+GPOS len 204
+lookup_list count 3
+lookup 0 pair type 2 flag 0 mark_filtering_set none
+lookup 0 subtables pair len 1 empty false
+lookup 0 sub 0 pair format 2 min 0..20 bytes 20
+lookup 0 subtables get_end error Invalid index 1 for font collection
+lookup 0 subtables iter ok 1 err 0
+lookup 1 single type 1 flag 0 mark_filtering_set none
+lookup 1 subtables single len 1 empty false
+lookup 1 sub 0 single format 1 min 0..10 bytes 10
+lookup 1 subtables get_end error Invalid index 1 for font collection
+lookup 1 subtables iter ok 1 err 0
+lookup 2 single type 1 flag 0 mark_filtering_set none
+lookup 2 subtables single len 1 empty false
+lookup 2 sub 0 single format 1 min 0..10 bytes 10
+lookup 2 subtables get_end error Invalid index 1 for font collection
+lookup 2 subtables iter ok 1 err 0

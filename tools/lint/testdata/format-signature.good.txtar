@@ -1,0 +1,18 @@
+# The writer first, then the value; a `_format` accessor that writes nothing is something else.
+-- engine/a.odin --
+package mln_engine
+
+import "core:io"
+import "core:strings"
+
+Error :: enum u8 {None, Bad}
+
+Trak :: struct {}
+
+error_format :: proc(b: ^strings.Builder, err: Error) {}
+
+error_debug_format :: proc(w: io.Writer, err: Error) {}
+
+trak_format :: proc(self: ^Trak) -> u16 {
+	return 0
+}

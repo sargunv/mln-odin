@@ -1,0 +1,83 @@
+face 0: num_glyphs 16 units_per_em 1000
+order -: source Sbix len 0 empty true
+order BITMAPS: source Sbix len 0 empty true
+order DEFAULT: source Sbix len 0 empty true
+order ALL: source Sbix len 0 empty true
+order OUTLINES: source none len 0 empty true
+order EMPTY: source none len 0 empty true
+order Cbdt,Sbix: source Sbix len 0 empty true
+order Glyf,Ebdt,Colr,Cbdt: source Ebdt len 0 empty true
+Sbix: len 0 empty true
+Sbix strike 0: none
+Sbix iter:
+Sbix select none: none
+Sbix select_bitmap none: 0 digest cbf29ce484222325
+Sbix select 0x41000000: none
+Sbix select_bitmap 0x41000000: 0 digest cbf29ce484222325
+Sbix select 0x41400000: none
+Sbix select_bitmap 0x41400000: 0 digest cbf29ce484222325
+Sbix select 0x41780000: none
+Sbix select_bitmap 0x41780000: 0 digest cbf29ce484222325
+Sbix select 0x41800000: none
+Sbix select_bitmap 0x41800000: 0 digest cbf29ce484222325
+Sbix select 0x41840000: none
+Sbix select_bitmap 0x41840000: 0 digest cbf29ce484222325
+Sbix select 0x41c00000: none
+Sbix select_bitmap 0x41c00000: 0 digest cbf29ce484222325
+Sbix select 0x42400000: none
+Sbix select_bitmap 0x42400000: 0 digest cbf29ce484222325
+Sbix select 0x42c00000: none
+Sbix select_bitmap 0x42c00000: 0 digest cbf29ce484222325
+Sbix select 0x43200000: none
+Sbix select_bitmap 0x43200000: 0 digest cbf29ce484222325
+Sbix select 0x447a0000: none
+Sbix select_bitmap 0x447a0000: 0 digest cbf29ce484222325
+Sbix select 0x00800000: none
+Sbix select_bitmap 0x00800000: 0 digest cbf29ce484222325
+Sbix select 0x00000000: none
+Sbix select_bitmap 0x00000000: 0 digest cbf29ce484222325
+Sbix select 0x80000000: none
+Sbix select_bitmap 0x80000000: 0 digest cbf29ce484222325
+Sbix select 0xc1400000: none
+Sbix select_bitmap 0xc1400000: 0 digest cbf29ce484222325
+Sbix select 0x7fc00000: none
+Sbix select_bitmap 0x7fc00000: 0 digest cbf29ce484222325
+Sbix select 0x7f800000: none
+Sbix select_bitmap 0x7f800000: 0 digest cbf29ce484222325
+Ebdt: len 0 empty true
+Ebdt strike 0: none
+Ebdt iter:
+Ebdt select none: none
+Ebdt select_bitmap none: 0 digest cbf29ce484222325
+Ebdt select 0x41000000: none
+Ebdt select_bitmap 0x41000000: 0 digest cbf29ce484222325
+Ebdt select 0x41400000: none
+Ebdt select_bitmap 0x41400000: 0 digest cbf29ce484222325
+Ebdt select 0x41780000: none
+Ebdt select_bitmap 0x41780000: 0 digest cbf29ce484222325
+Ebdt select 0x41800000: none
+Ebdt select_bitmap 0x41800000: 0 digest cbf29ce484222325
+Ebdt select 0x41840000: none
+Ebdt select_bitmap 0x41840000: 0 digest cbf29ce484222325
+Ebdt select 0x41c00000: none
+Ebdt select_bitmap 0x41c00000: 0 digest cbf29ce484222325
+Ebdt select 0x42400000: none
+Ebdt select_bitmap 0x42400000: 0 digest cbf29ce484222325
+Ebdt select 0x42c00000: none
+Ebdt select_bitmap 0x42c00000: 0 digest cbf29ce484222325
+Ebdt select 0x43200000: none
+Ebdt select_bitmap 0x43200000: 0 digest cbf29ce484222325
+Ebdt select 0x447a0000: none
+Ebdt select_bitmap 0x447a0000: 0 digest cbf29ce484222325
+Ebdt select 0x00800000: none
+Ebdt select_bitmap 0x00800000: 0 digest cbf29ce484222325
+Ebdt select 0x00000000: none
+Ebdt select_bitmap 0x00000000: 0 digest cbf29ce484222325
+Ebdt select 0x80000000: none
+Ebdt select_bitmap 0x80000000: 0 digest cbf29ce484222325
+Ebdt select 0xc1400000: none
+Ebdt select_bitmap 0xc1400000: 0 digest cbf29ce484222325
+Ebdt select 0x7fc00000: none
+Ebdt select_bitmap 0x7fc00000: 0 digest cbf29ce484222325
+Ebdt select 0x7f800000: none
+Ebdt select_bitmap 0x7f800000: 0 digest cbf29ce484222325

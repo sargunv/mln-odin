@@ -1,0 +1,7 @@
+location 0 source=Varc
+glyph 0 size=182
+  units Ok n=35 fnv=47679317274c0052
+  16 Ok n=35 fnv=6036ef282c698ff1
+  37.5 Ok n=35 fnv=1c26c374fd69d1af
+  extents 3f800000,4452c000,44620000,44674000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0

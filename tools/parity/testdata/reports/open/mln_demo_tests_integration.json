@@ -1,0 +1,9 @@
+{
+	"total": 1,
+	"success": 1,
+	"packages": {
+		"mln_demo_tests_integration": [
+			{"name": "round_trip", "success": true, "status": "skipped", "file": "demo/tests/integration/integration.odin", "skip_reason": "ignored: --run-ignored runs it"}
+		]
+	}
+}

@@ -1,0 +1,4 @@
+# name	source	directory	path	index	sha256
+khmer-mn	system	-	/System/Library/Fonts/Supplemental/Khmer MN.ttc	0	31c1b638e2fb35f7f9a664f39111a4fad36da9381f38175995d25c802da51643
+khmer-sangam	system	-	/System/Library/Fonts/Supplemental/Khmer Sangam MN.ttf	0	1251c224653c4120e4722e394bfa8557b03fc06213256af210b9d0218ee32e60
+noto-serif-myanmar	system	-	/System/Library/Fonts/NotoSerifMyanmar.ttc	0	0e5bef6a9ae9a989e95da5d999a9a34d894c5de454938293b8ec06fe13b1cf6b

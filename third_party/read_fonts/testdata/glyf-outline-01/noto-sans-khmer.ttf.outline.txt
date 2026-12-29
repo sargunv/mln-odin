@@ -1,0 +1,1336 @@
+member 0
+tables upem=1000 gvar=0 hmtx=1 os2=1 hvar=0 glyphs=678 axes=0
+loc default
+glyph 0
+ plan OutlinePlan { glyph: GlyphId(0), is_empty: false, num_points: 12, num_contours: 2, max_simple_points: 12, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none len=12,2,12,0,0,0 packed=212 n=8 c=2 pts=6144,0;6144,45696;34432,45696;34432,0;12032,4288;28544,4288;28544,41408;12032,41408 fl=0101010101010101 ct=3,7 ph=0,0;40576,0;0,68416;0,-18752 lsb=0 adv=40576 path=ok:M0x42c00000,0x00000000 L0x42c00000,0x44328000 L0x44068000,0x44328000 L0x44068000,0x00000000 Z M0x433c0000,0x42860000 L0x43df0000,0x42860000 L0x43df0000,0x4421c000 L0x433c0000,0x4421c000 Z
+ fx-12 len=12,2,12,0,0,0 packed=212 n=8 c=2 pts=74,0;74,548;413,548;413,0;144,51;343,51;343,497;144,497 fl=0101010101010101 ct=3,7 ph=0,0;487,0;0,821;0,-225 lsb=0 adv=487
+ fx-24 len=12,2,12,0,0,0 packed=212 n=8 c=2 pts=147,0;147,1097;826,1097;826,0;289,103;685,103;685,994;289,994 fl=0101010101010101 ct=3,7 ph=0,0;974,0;0,1642;0,-450 lsb=0 adv=974 path=ok:M0x40130000,0x00000000 L0x40130000,0x41892000 L0x414e8000,0x41892000 L0x414e8000,0x00000000 Z M0x40908000,0x3fce0000 L0x412b4000,0x3fce0000 L0x412b4000,0x41788000 L0x40908000,0x41788000 Z
+ f32-none len=12,2,0,0,0,0 packed=116 n=8 c=2 pts=0x42c00000,0x00000000;0x42c00000,0x44328000;0x44068000,0x44328000;0x44068000,0x00000000;0x433c0000,0x42860000;0x43df0000,0x42860000;0x43df0000,0x4421c000;0x433c0000,0x4421c000 fl=0101010101010101 ct=3,7 ph=0x00000000,0x00000000;0x441e8000,0x00000000;0x00000000,0x4485a000;0x00000000,0xc3928000 lsb=0x00000000 adv=0x441e8000
+ f32-12 len=12,2,0,0,0,0 packed=116 n=8 c=2 pts=0x3f9374bc,0x00000000;0x3f9374bc,0x41091687;0x40ce978d,0x41091687;0x40ce978d,0x00000000;0x4010624e,0x3f4dd2f2;0x40ab4396,0x3f4dd2f2;0x40ab4396,0x40f872b0;0x4010624e,0x40f872b0 fl=0101010101010101 ct=3,7 ph=0x00000000,0x00000000;0x40f374bd,0x00000000;0x00000000,0x414d3f7d;0x00000000,0xc0610625 lsb=0x00000000 adv=0x40f374bd
+ f32-24 len=12,2,0,0,0,0 packed=116 n=8 c=2 pts=0x401374bc,0x00000000;0x401374bc,0x41891687;0x414e978d,0x41891687;0x414e978d,0x00000000;0x4090624e,0x3fcdd2f2;0x412b4396,0x3fcdd2f2;0x412b4396,0x417872b0;0x4090624e,0x417872b0 fl=0101010101010101 ct=3,7 ph=0x00000000,0x00000000;0x417374bd,0x00000000;0x00000000,0x41cd3f7d;0x00000000,0xc0e10625 lsb=0x00000000 adv=0x417374bd path=ok:M0x401374bc,0x00000000 L0x401374bc,0x41891687 L0x414e978d,0x41891687 L0x414e978d,0x00000000 Z M0x4090624e,0x3fcdd2f2 L0x412b4396,0x3fcdd2f2 L0x412b4396,0x417872b0 L0x4090624e,0x417872b0 Z
+ raw len=12,2,0,0,0,0 packed=116 n=8 c=2 pts=96,0;96,714;538,714;538,0;188,67;446,67;446,647;188,647 fl=0101010101010101 ct=3,7 ph=0,0;634,0;0,1069;0,-293 lsb=0 adv=634 path=ok:M0x42c00000,0x00000000 L0x42c00000,0x44328000 L0x44068000,0x44328000 L0x44068000,0x00000000 Z M0x433c0000,0x42860000 L0x43df0000,0x42860000 L0x43df0000,0x4421c000 L0x433c0000,0x4421c000 Z
+ hint-a-12 len=12,2,12,0,0,0 packed=212 n=8 c=2 pts=74,0;74,548;413,548;413,0;144,51;343,51;343,497;144,497 fl=0101010101010101 ct=3,7 ph=0,0;487,0;0,821;0,-225 lsb=0 adv=487 path=ok:M0x3f940000,0x00000000 L0x3f940000,0x41090000 L0x40ce8000,0x41090000 L0x40ce8000,0x00000000 Z M0x40100000,0x3f4c0000 L0x40ab8000,0x3f4c0000 L0x40ab8000,0x40f88000 L0x40100000,0x40f88000 Z zones=
+ hint-b-24 len=12,2,12,0,0,0 packed=212 n=8 c=2 pts=147,0;147,1097;826,1097;826,0;289,103;685,103;685,994;289,994 fl=0101010101010101 ct=3,7 ph=0,0;960,0;0,1664;0,-448 lsb=0 adv=960 path=ok:M0x40130000,0x00000000 L0x40130000,0x41892000 L0x414e8000,0x41892000 L0x414e8000,0x00000000 Z M0x40908000,0x3fce0000 L0x412b4000,0x3fce0000 L0x412b4000,0x41788000 L0x40908000,0x41788000 Z zones=
+glyph 1
+ plan OutlinePlan { glyph: GlyphId(1), is_empty: true, num_points: 4, num_contours: 0, max_simple_points: 0, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: false, applies_variations: false }
+ fx-none len=4,0,0,0,0,0 packed=40 n=0 c=0 pts= fl= ct= ph=0,0;0,0;0,68416;0,-18752 lsb=0 adv=0 path=ok:
+ fx-12 len=4,0,0,0,0,0 packed=40 n=0 c=0 pts= fl= ct= ph=0,0;0,0;0,821;0,-225 lsb=0 adv=0
+ fx-24 len=4,0,0,0,0,0 packed=40 n=0 c=0 pts= fl= ct= ph=0,0;0,0;0,1642;0,-450 lsb=0 adv=0 path=ok:
+ f32-none len=4,0,0,0,0,0 packed=40 n=0 c=0 pts= fl= ct= ph=0x00000000,0x00000000;0x00000000,0x00000000;0x00000000,0x4485a000;0x00000000,0xc3928000 lsb=0x00000000 adv=0x00000000
+ f32-12 len=4,0,0,0,0,0 packed=40 n=0 c=0 pts= fl= ct= ph=0x00000000,0x00000000;0x00000000,0x00000000;0x00000000,0x414d3f7d;0x00000000,0xc0610625 lsb=0x00000000 adv=0x00000000
+ f32-24 len=4,0,0,0,0,0 packed=40 n=0 c=0 pts= fl= ct= ph=0x00000000,0x00000000;0x00000000,0x00000000;0x00000000,0x41cd3f7d;0x00000000,0xc0e10625 lsb=0x00000000 adv=0x00000000 path=ok:
+ raw len=4,0,0,0,0,0 packed=40 n=0 c=0 pts= fl= ct= ph=0,0;0,0;0,1069;0,-293 lsb=0 adv=0 path=ok:
+ hint-a-12 len=4,0,0,0,0,0 packed=40 n=0 c=0 pts= fl= ct= ph=0,0;0,0;0,821;0,-225 lsb=0 adv=0 path=ok: zones=
+ hint-b-24 len=4,0,0,0,0,0 packed=40 n=0 c=0 pts= fl= ct= ph=0,0;0,0;0,1642;0,-450 lsb=0 adv=0 path=ok: zones=
+glyph 2
+ plan OutlinePlan { glyph: GlyphId(2), is_empty: true, num_points: 4, num_contours: 0, max_simple_points: 0, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: false, applies_variations: false }
+ fx-none len=4,0,0,0,0,0 packed=40 n=0 c=0 pts= fl= ct= ph=0,0;16640,0;0,68416;0,-18752 lsb=0 adv=16640 path=ok:
+ fx-12 len=4,0,0,0,0,0 packed=40 n=0 c=0 pts= fl= ct= ph=0,0;200,0;0,821;0,-225 lsb=0 adv=200
+ fx-24 len=4,0,0,0,0,0 packed=40 n=0 c=0 pts= fl= ct= ph=0,0;399,0;0,1642;0,-450 lsb=0 adv=399 path=ok:
+ f32-none len=4,0,0,0,0,0 packed=40 n=0 c=0 pts= fl= ct= ph=0x00000000,0x00000000;0x43820000,0x00000000;0x00000000,0x4485a000;0x00000000,0xc3928000 lsb=0x00000000 adv=0x43820000
+ f32-12 len=4,0,0,0,0,0 packed=40 n=0 c=0 pts= fl= ct= ph=0x00000000,0x00000000;0x4047ae15,0x00000000;0x00000000,0x414d3f7d;0x00000000,0xc0610625 lsb=0x00000000 adv=0x4047ae15
+ f32-24 len=4,0,0,0,0,0 packed=40 n=0 c=0 pts= fl= ct= ph=0x00000000,0x00000000;0x40c7ae15,0x00000000;0x00000000,0x41cd3f7d;0x00000000,0xc0e10625 lsb=0x00000000 adv=0x40c7ae15 path=ok:
+ raw len=4,0,0,0,0,0 packed=40 n=0 c=0 pts= fl= ct= ph=0,0;260,0;0,1069;0,-293 lsb=0 adv=260 path=ok:
+ hint-a-12 len=4,0,0,0,0,0 packed=40 n=0 c=0 pts= fl= ct= ph=0,0;200,0;0,821;0,-225 lsb=0 adv=200 path=ok: zones=
+ hint-b-24 len=4,0,0,0,0,0 packed=40 n=0 c=0 pts= fl= ct= ph=0,0;399,0;0,1642;0,-450 lsb=0 adv=399 path=ok: zones=
+glyph 3
+ plan OutlinePlan { glyph: GlyphId(3), is_empty: true, num_points: 4, num_contours: 0, max_simple_points: 0, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: false, applies_variations: false }
+ fx-none len=4,0,0,0,0,0 packed=40 n=0 c=0 pts= fl= ct= ph=0,0;16640,0;0,68416;0,-18752 lsb=0 adv=16640 path=ok:
+ fx-12 len=4,0,0,0,0,0 packed=40 n=0 c=0 pts= fl= ct= ph=0,0;200,0;0,821;0,-225 lsb=0 adv=200
+ fx-24 len=4,0,0,0,0,0 packed=40 n=0 c=0 pts= fl= ct= ph=0,0;399,0;0,1642;0,-450 lsb=0 adv=399 path=ok:
+ f32-none len=4,0,0,0,0,0 packed=40 n=0 c=0 pts= fl= ct= ph=0x00000000,0x00000000;0x43820000,0x00000000;0x00000000,0x4485a000;0x00000000,0xc3928000 lsb=0x00000000 adv=0x43820000
+ f32-12 len=4,0,0,0,0,0 packed=40 n=0 c=0 pts= fl= ct= ph=0x00000000,0x00000000;0x4047ae15,0x00000000;0x00000000,0x414d3f7d;0x00000000,0xc0610625 lsb=0x00000000 adv=0x4047ae15
+ f32-24 len=4,0,0,0,0,0 packed=40 n=0 c=0 pts= fl= ct= ph=0x00000000,0x00000000;0x40c7ae15,0x00000000;0x00000000,0x41cd3f7d;0x00000000,0xc0e10625 lsb=0x00000000 adv=0x40c7ae15 path=ok:
+ raw len=4,0,0,0,0,0 packed=40 n=0 c=0 pts= fl= ct= ph=0,0;260,0;0,1069;0,-293 lsb=0 adv=260 path=ok:
+ hint-a-12 len=4,0,0,0,0,0 packed=40 n=0 c=0 pts= fl= ct= ph=0,0;200,0;0,821;0,-225 lsb=0 adv=200 path=ok: zones=
+ hint-b-24 len=4,0,0,0,0,0 packed=40 n=0 c=0 pts= fl= ct= ph=0,0;399,0;0,1642;0,-450 lsb=0 adv=399 path=ok: zones=
+glyph 4
+ plan OutlinePlan { glyph: GlyphId(4), is_empty: false, num_points: 20, num_contours: 2, max_simple_points: 20, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none len=20,2,20,0,0,0 packed=348 n=16 c=2 pts=10432,12864;6784,12864;5184,45696;12032,45696;4608,3456;4608,5824;6912,7744;8576,7744;10176,7744;12544,5824;12544,3456;12544,1152;10176,-896;8576,-896;6912,-896;4608,1152 fl=01010101010000010000010000010000 ct=3,15 ph=0,0;17216,0;0,68416;0,-18752 lsb=0 adv=17216 path=ok:M0x43230000,0x43490000 L0x42d40000,0x43490000 L0x42a20000,0x44328000 L0x433c0000,0x44328000 Z M0x42900000,0x42580000 Q0x42900000,0x42b60000,0x42b40000,0x42d40000 Q0x42d80000,0x42f20000,0x43060000,0x42f20000 Q0x431f0000,0x42f20000,0x43318000,0x42d40000 Q0x43440000,0x42b60000,0x43440000,0x42580000 Q0x43440000,0x41900000,0x43318000,0x40000000 Q0x431f0000,0xc1600000,0x43060000,0xc1600000 Q0x42d80000,0xc1600000,0x42b40000,0x40000000 Q0x42900000,0x41900000,0x42900000,0x42580000 Z
+ fx-12 len=20,2,20,0,0,0 packed=348 n=16 c=2 pts=125,154;81,154;62,548;144,548;55,41;55,70;83,93;103,93;122,93;151,70;151,41;151,14;122,-11;103,-11;83,-11;55,14 fl=01010101010000010000010000010000 ct=3,15 ph=0,0;207,0;0,821;0,-225 lsb=0 adv=207
+ fx-24 len=20,2,20,0,0,0 packed=348 n=16 c=2 pts=250,309;163,309;124,1097;289,1097;111,83;111,140;166,186;206,186;244,186;301,140;301,83;301,28;244,-22;206,-22;166,-22;111,28 fl=01010101010000010000010000010000 ct=3,15 ph=0,0;413,0;0,1642;0,-450 lsb=0 adv=413 path=ok:M0x407a0000,0x409a8000 L0x40230000,0x409a8000 L0x3ff80000,0x41892000 L0x40908000,0x41892000 Z M0x3fde0000,0x3fa60000 Q0x3fde0000,0x400c0000,0x400a0000,0x40230000 Q0x40260000,0x403a0000,0x404e0000,0x403a0000 Q0x40740000,0x403a0000,0x40880000,0x40230000 Q0x40968000,0x400c0000,0x40968000,0x3fa60000 Q0x40968000,0x3ee00000,0x40880000,0x3d400000 Q0x40740000,0xbeb00000,0x404e0000,0xbeb00000 Q0x40260000,0xbeb00000,0x400a0000,0x3d400000 Q0x3fde0000,0x3ee00000,0x3fde0000,0x3fa60000 Z
+ f32-none len=20,2,0,0,0,0 packed=188 n=16 c=2 pts=0x43230000,0x43490000;0x42d40000,0x43490000;0x42a20000,0x44328000;0x433c0000,0x44328000;0x42900000,0x42580000;0x42900000,0x42b60000;0x42d80000,0x42f20000;0x43060000,0x42f20000;0x431f0000,0x42f20000;0x43440000,0x42b60000;0x43440000,0x42580000;0x43440000,0x41900000;0x431f0000,0xc1600000;0x43060000,0xc1600000;0x42d80000,0xc1600000;0x42900000,0x41900000 fl=01010101010000010000010000010000 ct=3,15 ph=0x00000000,0x00000000;0x43868000,0x00000000;0x00000000,0x4485a000;0x00000000,0xc3928000 lsb=0x00000000 adv=0x43868000
+ f32-12 len=20,2,0,0,0,0 packed=188 n=16 c=2 pts=0x3ffa5e35,0x401a5e35;0x3fa2d0e5,0x401a5e35;0x3f78d4fe,0x41091687;0x4010624e,0x41091687;0x3f5d2f1b,0x3f25e354;0x3f5d2f1b,0x3f8bc6a8;0x3fa5e354,0x3fb9db23;0x3fcdd2f2,0x3fb9db23;0x3ff43958,0x3fb9db23;0x4016872b,0x3f8bc6a8;0x4016872b,0x3f25e354;0x4016872b,0x3e5d2f1b;0x3ff43958,0xbe2c0831;0x3fcdd2f2,0xbe2c0831;0x3fa5e354,0xbe2c0831;0x3f5d2f1b,0x3e5d2f1b fl=01010101010000010000010000010000 ct=3,15 ph=0x00000000,0x00000000;0x404e978d,0x00000000;0x00000000,0x414d3f7d;0x00000000,0xc0610625 lsb=0x00000000 adv=0x404e978d
+ f32-24 len=20,2,0,0,0,0 packed=188 n=16 c=2 pts=0x407a5e35,0x409a5e35;0x4022d0e5,0x409a5e35;0x3ff8d4fe,0x41891687;0x4090624e,0x41891687;0x3fdd2f1b,0x3fa5e354;0x3fdd2f1b,0x400bc6a8;0x4025e354,0x4039db23;0x404dd2f2,0x4039db23;0x40743958,0x4039db23;0x4096872b,0x400bc6a8;0x4096872b,0x3fa5e354;0x4096872b,0x3edd2f1b;0x40743958,0xbeac0831;0x404dd2f2,0xbeac0831;0x4025e354,0xbeac0831;0x3fdd2f1b,0x3edd2f1b fl=01010101010000010000010000010000 ct=3,15 ph=0x00000000,0x00000000;0x40ce978d,0x00000000;0x00000000,0x41cd3f7d;0x00000000,0xc0e10625 lsb=0x00000000 adv=0x40ce978d path=ok:M0x407a5e35,0x409a5e35 L0x4022d0e5,0x409a5e35 L0x3ff8d4fe,0x41891687 L0x4090624e,0x41891687 Z M0x3fdd2f1b,0x3fa5e354 Q0x3fdd2f1b,0x400bc6a8,0x400a3d71,0x4022d0e6 Q0x4025e354,0x4039db23,0x404dd2f2,0x4039db23 Q0x40743958,0x4039db23,0x408851ec,0x4022d0e6 Q0x4096872b,0x400bc6a8,0x4096872b,0x3fa5e354 Q0x4096872b,0x3edd2f1b,0x408851ec,0x3d449ba8 Q0x40743958,0xbeac0831,0x404dd2f2,0xbeac0831 Q0x4025e354,0xbeac0831,0x400a3d71,0x3d449ba8 Q0x3fdd2f1b,0x3edd2f1b,0x3fdd2f1b,0x3fa5e354 Z
+ raw len=20,2,0,0,0,0 packed=188 n=16 c=2 pts=163,201;106,201;81,714;188,714;72,54;72,91;108,121;134,121;159,121;196,91;196,54;196,18;159,-14;134,-14;108,-14;72,18 fl=01010101010000010000010000010000 ct=3,15 ph=0,0;269,0;0,1069;0,-293 lsb=0 adv=269 path=ok:M0x43230000,0x43490000 L0x42d40000,0x43490000 L0x42a20000,0x44328000 L0x433c0000,0x44328000 Z M0x42900000,0x42580000 Q0x42900000,0x42b60000,0x42b40000,0x42d40000 Q0x42d80000,0x42f20000,0x43060000,0x42f20000 Q0x431f0000,0x42f20000,0x43310000,0x42d40000 Q0x43440000,0x42b60000,0x43440000,0x42580000 Q0x43440000,0x41900000,0x43310000,0x40000000 Q0x431f0000,0xc1600000,0x43060000,0xc1600000 Q0x42d80000,0xc1600000,0x42b40000,0x40000000 Q0x42900000,0x41900000,0x42900000,0x42580000 Z
+ hint-a-12 len=20,2,20,0,0,0 packed=348 n=16 c=2 pts=125,154;81,154;62,548;144,548;55,41;55,70;83,93;103,93;122,93;151,70;151,41;151,14;122,-11;103,-11;83,-11;55,14 fl=01010101010000010000010000010000 ct=3,15 ph=0,0;207,0;0,821;0,-225 lsb=0 adv=207 path=ok:M0x3ffa0000,0x401a0000 L0x3fa20000,0x401a0000 L0x3f780000,0x41090000 L0x40100000,0x41090000 Z M0x3f5c0000,0x3f240000 Q0x3f5c0000,0x3f8c0000,0x3f8a0000,0x3fa20000 Q0x3fa60000,0x3fba0000,0x3fce0000,0x3fba0000 Q0x3ff40000,0x3fba0000,0x40080000,0x3fa20000 Q0x40170000,0x3f8c0000,0x40170000,0x3f240000 Q0x40170000,0x3e600000,0x40080000,0x3c800000 Q0x3ff40000,0xbe300000,0x3fce0000,0xbe300000 Q0x3fa60000,0xbe300000,0x3f8a0000,0x3c800000 Q0x3f5c0000,0x3e600000,0x3f5c0000,0x3f240000 Z zones=
+ hint-b-24 len=20,2,20,0,0,0 packed=348 n=16 c=2 pts=250,309;163,309;124,1097;289,1097;111,83;111,140;166,186;206,186;244,186;301,140;301,83;301,28;244,-22;206,-22;166,-22;111,28 fl=01010101010000010000010000010000 ct=3,15 ph=0,0;384,0;0,1664;0,-448 lsb=0 adv=384 path=ok:M0x407a0000,0x409a8000 L0x40230000,0x409a8000 L0x3ff80000,0x41892000 L0x40908000,0x41892000 Z M0x3fde0000,0x3fa60000 Q0x3fde0000,0x400c0000,0x400a0000,0x40230000 Q0x40260000,0x403a0000,0x404e0000,0x403a0000 Q0x40740000,0x403a0000,0x40880000,0x40230000 Q0x40968000,0x400c0000,0x40968000,0x3fa60000 Q0x40968000,0x3ee00000,0x40880000,0x3d400000 Q0x40740000,0xbeb00000,0x404e0000,0xbeb00000 Q0x40260000,0xbeb00000,0x400a0000,0x3d400000 Q0x3fde0000,0x3ee00000,0x3fde0000,0x3fa60000 Z zones=
+glyph 5
+ plan OutlinePlan { glyph: GlyphId(5), is_empty: false, num_points: 12, num_contours: 2, max_simple_points: 12, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none len=12,2,12,0,0,0 packed=212 n=8 c=2 pts=5440,29184;4160,45696;10304,45696;9024,29184;16704,29184;15424,45696;21568,45696;20288,29184 fl=0101010101010101 ct=3,7 ph=0,0;25728,0;0,68416;0,-18752 lsb=0 adv=25728 path=ok:M0x42aa0000,0x43e40000 L0x42820000,0x44328000 L0x43210000,0x44328000 L0x430d0000,0x43e40000 Z M0x43828000,0x43e40000 L0x43710000,0x44328000 L0x43a88000,0x44328000 L0x439e8000,0x43e40000 Z
+ fx-12 len=12,2,12,0,0,0 packed=212 n=8 c=2 pts=65,350;50,548;124,548;108,350;200,350;185,548;259,548;243,350 fl=0101010101010101 ct=3,7 ph=0,0;309,0;0,821;0,-225 lsb=0 adv=309
+ fx-24 len=12,2,12,0,0,0 packed=212 n=8 c=2 pts=131,700;100,1097;247,1097;217,700;401,700;370,1097;518,1097;487,700 fl=0101010101010101 ct=3,7 ph=0,0;617,0;0,1642;0,-450 lsb=0 adv=617 path=ok:M0x40030000,0x412f0000 L0x3fc80000,0x41892000 L0x40770000,0x41892000 L0x40590000,0x412f0000 Z M0x40c88000,0x412f0000 L0x40b90000,0x41892000 L0x41018000,0x41892000 L0x40f38000,0x412f0000 Z
+ f32-none len=12,2,0,0,0,0 packed=116 n=8 c=2 pts=0x42aa0000,0x43e40000;0x42820000,0x44328000;0x43210000,0x44328000;0x430d0000,0x43e40000;0x43828000,0x43e40000;0x43710000,0x44328000;0x43a88000,0x44328000;0x439e8000,0x43e40000 fl=0101010101010101 ct=3,7 ph=0x00000000,0x00000000;0x43c90000,0x00000000;0x00000000,0x4485a000;0x00000000,0xc3928000 lsb=0x00000000 adv=0x43c90000
+ f32-12 len=12,2,0,0,0,0 packed=116 n=8 c=2 pts=0x3f828f5c,0x40af1aa0;0x3f47ae15,0x41091687;0x3ff74bc7,0x41091687;0x3fd89375,0x40af1aa0;0x404872b0,0x40af1aa0;0x40391687,0x41091687;0x40816873,0x41091687;0x407374bd,0x40af1aa0 fl=0101010101010101 ct=3,7 ph=0x00000000,0x00000000;0x409a5e35,0x00000000;0x00000000,0x414d3f7d;0x00000000,0xc0610625 lsb=0x00000000 adv=0x409a5e35
+ f32-24 len=12,2,0,0,0,0 packed=116 n=8 c=2 pts=0x40028f5c,0x412f1aa0;0x3fc7ae15,0x41891687;0x40774bc7,0x41891687;0x40589375,0x412f1aa0;0x40c872b0,0x412f1aa0;0x40b91687,0x41891687;0x41016873,0x41891687;0x40f374bd,0x412f1aa0 fl=0101010101010101 ct=3,7 ph=0x00000000,0x00000000;0x411a5e35,0x00000000;0x00000000,0x41cd3f7d;0x00000000,0xc0e10625 lsb=0x00000000 adv=0x411a5e35 path=ok:M0x40028f5c,0x412f1aa0 L0x3fc7ae15,0x41891687 L0x40774bc7,0x41891687 L0x40589375,0x412f1aa0 Z M0x40c872b0,0x412f1aa0 L0x40b91687,0x41891687 L0x41016873,0x41891687 L0x40f374bd,0x412f1aa0 Z
+ raw len=12,2,0,0,0,0 packed=116 n=8 c=2 pts=85,456;65,714;161,714;141,456;261,456;241,714;337,714;317,456 fl=0101010101010101 ct=3,7 ph=0,0;402,0;0,1069;0,-293 lsb=0 adv=402 path=ok:M0x42aa0000,0x43e40000 L0x42820000,0x44328000 L0x43210000,0x44328000 L0x430d0000,0x43e40000 Z M0x43828000,0x43e40000 L0x43710000,0x44328000 L0x43a88000,0x44328000 L0x439e8000,0x43e40000 Z
+ hint-a-12 len=12,2,12,0,0,0 packed=212 n=8 c=2 pts=65,350;50,548;124,548;108,350;200,350;185,548;259,548;243,350 fl=0101010101010101 ct=3,7 ph=0,0;309,0;0,821;0,-225 lsb=0 adv=309 path=ok:M0x3f820000,0x40af0000 L0x3f480000,0x41090000 L0x3ff80000,0x41090000 L0x3fd80000,0x40af0000 Z M0x40480000,0x40af0000 L0x40390000,0x41090000 L0x40818000,0x41090000 L0x40730000,0x40af0000 Z zones=
+ hint-b-24 len=12,2,12,0,0,0 packed=212 n=8 c=2 pts=131,700;100,1097;247,1097;217,700;401,700;370,1097;518,1097;487,700 fl=0101010101010101 ct=3,7 ph=0,0;640,0;0,1664;0,-448 lsb=0 adv=640 path=ok:M0x40030000,0x412f0000 L0x3fc80000,0x41892000 L0x40770000,0x41892000 L0x40590000,0x412f0000 Z M0x40c88000,0x412f0000 L0x40b90000,0x41892000 L0x41018000,0x41892000 L0x40f38000,0x412f0000 Z zones=
+glyph 6
+ plan OutlinePlan { glyph: GlyphId(6), is_empty: false, num_points: 36, num_contours: 2, max_simple_points: 36, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=905484ab20b224e8
+ fx-12 fnv=2c3d664f85fe5e09
+ fx-24 fnv=f84d46b4fbc510eb
+ f32-none fnv=14c24f0212b75c98
+ f32-12 fnv=3222f5d032b357c2
+ f32-24 fnv=8b544a8d924f569c
+ raw fnv=8736453931619412
+ hint-a-12 fnv=530946b7fbd8ffb0
+ hint-b-24 fnv=ee7c9e0be92cfbfa
+glyph 7
+ plan OutlinePlan { glyph: GlyphId(7), is_empty: false, num_points: 58, num_contours: 3, max_simple_points: 58, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=a926b6d814145e11
+ fx-12 fnv=53dbfb4e202f704b
+ fx-24 fnv=8bbe3fd7f9dc6f3f
+ f32-none fnv=f74e6651ac93313c
+ f32-12 fnv=e0e5834d79669d4f
+ f32-24 fnv=d232df568ac0e102
+ raw fnv=ee888a72abd513c2
+ hint-a-12 fnv=1995b767e11113cf
+ hint-b-24 fnv=50bb7642b4ff2194
+glyph 8
+ plan OutlinePlan { glyph: GlyphId(8), is_empty: false, num_points: 56, num_contours: 5, max_simple_points: 56, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=3df9ec529a6ffa0c
+ fx-12 fnv=5526975bd51e998b
+ fx-24 fnv=d05764b0f19f7ead
+ f32-none fnv=8599803e9782ed5c
+ f32-12 fnv=024994a390a639ea
+ f32-24 fnv=a56a1b3dfcb595a9
+ raw fnv=ad66d7d443fd01bc
+ hint-a-12 fnv=68745592abed44bc
+ hint-b-24 fnv=5aab035c816b14b6
+glyph 9
+ plan OutlinePlan { glyph: GlyphId(9), is_empty: false, num_points: 63, num_contours: 3, max_simple_points: 63, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=5ec4fa45e0144fd3
+ fx-12 fnv=4cfcd69206fed499
+ fx-24 fnv=6e5f928dbdcfa552
+ f32-none fnv=265e678458e07b00
+ f32-12 fnv=3e56a1d38e68d8ee
+ f32-24 fnv=de026ba4fbac191f
+ raw fnv=c14e5743eb7560f8
+ hint-a-12 fnv=f94a936036f99ff1
+ hint-b-24 fnv=5e69142176befba5
+glyph 10
+ plan OutlinePlan { glyph: GlyphId(10), is_empty: false, num_points: 8, num_contours: 1, max_simple_points: 8, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=7fd0ed0bcd32fab3
+ fx-12 fnv=cd7600e92d1b20d6
+ fx-24 fnv=cd498f045710a917
+ f32-none fnv=6e96d5ce3fb86dbd
+ f32-12 fnv=bb18698e045faae7
+ f32-24 fnv=6d9542e657977de0
+ raw fnv=27dbf235ad1051ca
+ hint-a-12 fnv=fc6f5efbc87b27e7
+ hint-b-24 fnv=771796a2ea28edf0
+glyph 11
+ plan OutlinePlan { glyph: GlyphId(11), is_empty: false, num_points: 18, num_contours: 1, max_simple_points: 18, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=cd01dec307d95e4e
+ fx-12 fnv=540dc98faf74c26a
+ fx-24 fnv=6972e11bd7ab917c
+ f32-none fnv=7d105128a5dd6fe0
+ f32-12 fnv=345c1577324c19ca
+ f32-24 fnv=e879eb5709117b95
+ raw fnv=6a11df7be2228ee3
+ hint-a-12 fnv=4dc30c28a40d8f30
+ hint-b-24 fnv=34b2f65a6fa86dfb
+glyph 12
+ plan OutlinePlan { glyph: GlyphId(12), is_empty: false, num_points: 18, num_contours: 1, max_simple_points: 18, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=3cc1253daac37326
+ fx-12 fnv=7589c096bbe8f8e6
+ fx-24 fnv=d9b20aec00030d8e
+ f32-none fnv=79fe0df4b1c1f31f
+ f32-12 fnv=db716551ffaa0cbb
+ f32-24 fnv=0c20ca0d178e4533
+ raw fnv=f36c799a14840ab7
+ hint-a-12 fnv=f5aced5306cba378
+ hint-b-24 fnv=65d4c27d5f142b7d
+glyph 13
+ plan OutlinePlan { glyph: GlyphId(13), is_empty: false, num_points: 19, num_contours: 1, max_simple_points: 19, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=d1dea0d808541056
+ fx-12 fnv=e6ff530dfd87a5a3
+ fx-24 fnv=ffce516b02d00967
+ f32-none fnv=b8838ea1ce4a70a4
+ f32-12 fnv=2604ac0f99563106
+ f32-24 fnv=d10221c237358616
+ raw fnv=03f76ff90c6ae8a3
+ hint-a-12 fnv=dbcead0d23c115e1
+ hint-b-24 fnv=aa6029b7d783698a
+glyph 14
+ plan OutlinePlan { glyph: GlyphId(14), is_empty: false, num_points: 16, num_contours: 1, max_simple_points: 16, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=f371d7c5e8d4eb9d
+ fx-12 fnv=8567415c4549133a
+ fx-24 fnv=218c8830154eea7f
+ f32-none fnv=4f1c8b04fd965afa
+ f32-12 fnv=1a5e475e8759625d
+ f32-24 fnv=8fe6964c84ea38f6
+ raw fnv=3e42dc16af09b1db
+ hint-a-12 fnv=94562b95434e4cad
+ hint-b-24 fnv=d73e7c6fa8ea244c
+glyph 15
+ plan OutlinePlan { glyph: GlyphId(15), is_empty: false, num_points: 13, num_contours: 1, max_simple_points: 13, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=f56c60b6e27942a0
+ fx-12 fnv=60b21dad62b7ab07
+ fx-24 fnv=62c01d877edc0606
+ f32-none fnv=aef8bb28e5c06da1
+ f32-12 fnv=b57104bdbd9246b8
+ f32-24 fnv=70381a27b82357ed
+ raw fnv=94747c2dc86c4805
+ hint-a-12 fnv=0ddd022a1fcd4451
+ hint-b-24 fnv=2d06242820ab6e3d
+glyph 16
+ plan OutlinePlan { glyph: GlyphId(16), is_empty: false, num_points: 8, num_contours: 1, max_simple_points: 8, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=8694b9397ecfe991
+ fx-12 fnv=fe3e5c894f8394c4
+ fx-24 fnv=db89d31b7f26f96b
+ f32-none fnv=77283995212e2512
+ f32-12 fnv=3326fa13c82bf787
+ f32-24 fnv=d01e1878d028cfa8
+ raw fnv=870bcb351a7eb1c9
+ hint-a-12 fnv=5487bc4210d38531
+ hint-b-24 fnv=eb29de3c8481b234
+glyph 17
+ plan OutlinePlan { glyph: GlyphId(17), is_empty: false, num_points: 16, num_contours: 1, max_simple_points: 16, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=e9c90017cdb65b21
+ fx-12 fnv=84eaa824b48f41e4
+ fx-24 fnv=3dd1c86cee7e0ca0
+ f32-none fnv=4e21dedd7d36e352
+ f32-12 fnv=748280b9cbe1d78d
+ f32-24 fnv=7c37799c7437a726
+ raw fnv=dc931b6a13a2ff4a
+ hint-a-12 fnv=56a98eddeff1b30e
+ hint-b-24 fnv=e1ff0ddc399faca3
+glyph 18
+ plan OutlinePlan { glyph: GlyphId(18), is_empty: false, num_points: 8, num_contours: 1, max_simple_points: 8, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=445a2077392fc2b3
+ fx-12 fnv=ea93da6e86125f34
+ fx-24 fnv=257fbe7e3d803ea7
+ f32-none fnv=61abc64b21708b88
+ f32-12 fnv=6b6145b7b3723177
+ f32-24 fnv=b5f916103e00d8be
+ raw fnv=48d62a532ecc49eb
+ hint-a-12 fnv=9619dd91d90e6f60
+ hint-b-24 fnv=74f62fc3402a23b0
+glyph 19
+ plan OutlinePlan { glyph: GlyphId(19), is_empty: false, num_points: 37, num_contours: 2, max_simple_points: 37, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=74fc6b19a5963ef7
+ fx-12 fnv=621b8808cdfe55bc
+ fx-24 fnv=ef7f6a6899046416
+ f32-none fnv=3dedf985c5a1b6cb
+ f32-12 fnv=1b60528406ea8297
+ f32-24 fnv=7478b9e9d6923cd2
+ raw fnv=88b633962cd652cd
+ hint-a-12 fnv=d100ff71207776a0
+ hint-b-24 fnv=e8a8bffaad67fcdd
+glyph 20
+ plan OutlinePlan { glyph: GlyphId(20), is_empty: false, num_points: 18, num_contours: 1, max_simple_points: 18, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=5c032de083033884
+ fx-12 fnv=d14f4ff289f248e0
+ fx-24 fnv=5c1038e41b8fd134
+ f32-none fnv=e9f3c1f3953a2432
+ f32-12 fnv=1748633a9961f83b
+ f32-24 fnv=e5e3db8825070f1a
+ raw fnv=4b4a518c488aae77
+ hint-a-12 fnv=4b452721b81799fb
+ hint-b-24 fnv=80e9a51864bdd105
+glyph 21
+ plan OutlinePlan { glyph: GlyphId(21), is_empty: false, num_points: 34, num_contours: 1, max_simple_points: 34, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=9e0f7b171641e4a5
+ fx-12 fnv=b613662f7aa6ebeb
+ fx-24 fnv=4390f0c465bcd212
+ f32-none fnv=e51b8d9bb94706f1
+ f32-12 fnv=5f895ca125d1f7e5
+ f32-24 fnv=8d92b2f62bf559c8
+ raw fnv=7a9f1f95ec08cd6a
+ hint-a-12 fnv=5852f2306ed4f557
+ hint-b-24 fnv=1c23dea35cd8074b
+glyph 22
+ plan OutlinePlan { glyph: GlyphId(22), is_empty: false, num_points: 51, num_contours: 1, max_simple_points: 51, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=3101d7ae307e4449
+ fx-12 fnv=c7a14466cd333b33
+ fx-24 fnv=5a1f26f36c3b7c63
+ f32-none fnv=5300d266763653ec
+ f32-12 fnv=4a602c111d718b43
+ f32-24 fnv=7671e63147271260
+ raw fnv=1627dac5faba4494
+ hint-a-12 fnv=06769e4ae53ffc18
+ hint-b-24 fnv=79f9ce05a7374fd0
+glyph 23
+ plan OutlinePlan { glyph: GlyphId(23), is_empty: false, num_points: 27, num_contours: 2, max_simple_points: 27, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=9eff4a44c0adc02e
+ fx-12 fnv=2e67774595d50462
+ fx-24 fnv=faa68a5fc362e473
+ f32-none fnv=280b428f06006375
+ f32-12 fnv=1350ac8a2a068af4
+ f32-24 fnv=6282e80f0b7e059e
+ raw fnv=3f87dcbb1c3faa3f
+ hint-a-12 fnv=91ae426e1a04e022
+ hint-b-24 fnv=1b8aa36a7ffc15d6
+glyph 24
+ plan OutlinePlan { glyph: GlyphId(24), is_empty: false, num_points: 38, num_contours: 1, max_simple_points: 38, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=cabf8688da459a4a
+ fx-12 fnv=1492411b54bfe1d8
+ fx-24 fnv=4474d4dc16017319
+ f32-none fnv=155a8ecbdcfa5b68
+ f32-12 fnv=7c74535c6c642b8a
+ f32-24 fnv=03dac126c16ac514
+ raw fnv=b2384bd340dc9685
+ hint-a-12 fnv=b29f2a021cc420a6
+ hint-b-24 fnv=478607957db0c6e8
+glyph 25
+ plan OutlinePlan { glyph: GlyphId(25), is_empty: false, num_points: 55, num_contours: 2, max_simple_points: 55, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=25f9a438c0aab392
+ fx-12 fnv=9bcb22fa9506d3f6
+ fx-24 fnv=1c92ddb208f6d0fa
+ f32-none fnv=098c7e5868eba541
+ f32-12 fnv=eba0515829f67817
+ f32-24 fnv=8d0f32ebcde42f6e
+ raw fnv=649e08074d49bf49
+ hint-a-12 fnv=e8e48ba687aa4ce5
+ hint-b-24 fnv=d1266ac9daebfeb9
+glyph 26
+ plan OutlinePlan { glyph: GlyphId(26), is_empty: false, num_points: 11, num_contours: 1, max_simple_points: 11, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=ad94c798f95d1e02
+ fx-12 fnv=33e43bcab3c8aa87
+ fx-24 fnv=93b07749e99868f5
+ f32-none fnv=bad79c6fd667b902
+ f32-12 fnv=0b901085bdef0862
+ f32-24 fnv=631dcd321f5cca0b
+ raw fnv=32b87386d344c760
+ hint-a-12 fnv=4bcf3c70fc790200
+ hint-b-24 fnv=e125a4f4bdaee49c
+glyph 27
+ plan OutlinePlan { glyph: GlyphId(27), is_empty: false, num_points: 64, num_contours: 3, max_simple_points: 64, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=ef34cbad1d4093d3
+ fx-12 fnv=21a3530de0358732
+ fx-24 fnv=b7062907b61be806
+ f32-none fnv=15349103502bf9db
+ f32-12 fnv=67f70f2b08db3533
+ f32-24 fnv=dd5d6e0dce5e7ec5
+ raw fnv=57b380359d90db76
+ hint-a-12 fnv=062395afc4998cee
+ hint-b-24 fnv=836508d3e9bf1759
+glyph 28
+ plan OutlinePlan { glyph: GlyphId(28), is_empty: false, num_points: 54, num_contours: 2, max_simple_points: 54, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=66c7dd0f5b18e3cf
+ fx-12 fnv=0f70232893dc6415
+ fx-24 fnv=e4eb7f05806f4a44
+ f32-none fnv=50619075b1b936f3
+ f32-12 fnv=172fe5f9001ce411
+ f32-24 fnv=edae7128dd93a679
+ raw fnv=f1c4b0e431c880a0
+ hint-a-12 fnv=e3881e63a8fa7cff
+ hint-b-24 fnv=0469080df30c0e09
+glyph 29
+ plan OutlinePlan { glyph: GlyphId(29), is_empty: false, num_points: 28, num_contours: 2, max_simple_points: 28, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=e8acb77c622a0f7e
+ fx-12 fnv=ec8a1980c611db04
+ fx-24 fnv=783e42baa9deda7c
+ f32-none fnv=60ce4b45e8439cea
+ f32-12 fnv=267312b459af3b4f
+ f32-24 fnv=d09cb722efab4a6b
+ raw fnv=1e9eb8a0c0c96104
+ hint-a-12 fnv=9a78975dd27f3330
+ hint-b-24 fnv=a43a98889a840f69
+glyph 30
+ plan OutlinePlan { glyph: GlyphId(30), is_empty: false, num_points: 28, num_contours: 2, max_simple_points: 28, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=6d06d251acf71871
+ fx-12 fnv=9357d3874b07f94c
+ fx-24 fnv=cb03573994af5ff7
+ f32-none fnv=abf34f599978366a
+ f32-12 fnv=4537624c8c547852
+ f32-24 fnv=6af5fc142b7dbee6
+ raw fnv=cfc1bf26caab13fc
+ hint-a-12 fnv=0e1ac33e318c982a
+ hint-b-24 fnv=0fc07053030f63f6
+glyph 31
+ plan OutlinePlan { glyph: GlyphId(31), is_empty: false, num_points: 11, num_contours: 1, max_simple_points: 11, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=6042f4f1353582bb
+ fx-12 fnv=fbb06f713d5f06c3
+ fx-24 fnv=51639e5b9fdbe482
+ f32-none fnv=2547718da746bfc0
+ f32-12 fnv=021ac5f6440e25aa
+ f32-24 fnv=3ddaa211949dd36d
+ raw fnv=33abb46f3c4e0b47
+ hint-a-12 fnv=79f99508cfce3ba6
+ hint-b-24 fnv=c0266bd95c3f515d
+glyph 32
+ plan OutlinePlan { glyph: GlyphId(32), is_empty: false, num_points: 12, num_contours: 2, max_simple_points: 12, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=d97294f52ba3ca87
+ fx-12 fnv=9044940fac1794d7
+ fx-24 fnv=3a95c4521f7937f9
+ f32-none fnv=67105a044c04784b
+ f32-12 fnv=957808d5676d99e4
+ f32-24 fnv=cd6100987a00a70e
+ raw fnv=9e8254acfb6ac055
+ hint-a-12 fnv=e25dbfae426cc6a7
+ hint-b-24 fnv=3fee4f88d9102162
+glyph 33
+ plan OutlinePlan { glyph: GlyphId(33), is_empty: false, num_points: 11, num_contours: 1, max_simple_points: 11, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=d88dd1ede72d0ead
+ fx-12 fnv=94dc5da9b8de4f49
+ fx-24 fnv=d604f9acb2fc79c9
+ f32-none fnv=28202509ec88a5cf
+ f32-12 fnv=43692b3f52163806
+ f32-24 fnv=b159b6b479ae5225
+ raw fnv=065373e77b755eed
+ hint-a-12 fnv=0ec05835bac715b5
+ hint-b-24 fnv=6e7f6ab9891d7c78
+glyph 34
+ plan OutlinePlan { glyph: GlyphId(34), is_empty: false, num_points: 48, num_contours: 2, max_simple_points: 48, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=9b54bfacac635a17
+ fx-12 fnv=b3f472d15066d303
+ fx-24 fnv=93a67d0dee969947
+ f32-none fnv=28705384cd429959
+ f32-12 fnv=3e502ec258a82e4c
+ f32-24 fnv=34945f14e782b054
+ raw fnv=db555b3a71ec014c
+ hint-a-12 fnv=a794b0701d7083bc
+ hint-b-24 fnv=0fb5064dec25092a
+glyph 35
+ plan OutlinePlan { glyph: GlyphId(35), is_empty: false, num_points: 85, num_contours: 2, max_simple_points: 85, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=73c722d6ab434d9f
+ fx-12 fnv=f8a3f4b22d785fbd
+ fx-24 fnv=a868d3e54aeabe7d
+ f32-none fnv=c67019295cb5d7d9
+ f32-12 fnv=52cf1b4a7861e794
+ f32-24 fnv=d2055fb2fb32c79a
+ raw fnv=04466333dde23759
+ hint-a-12 fnv=79679ef0011abdb3
+ hint-b-24 fnv=cf2663990c7b8fc0
+glyph 36
+ plan OutlinePlan { glyph: GlyphId(36), is_empty: false, num_points: 42, num_contours: 1, max_simple_points: 42, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=66adff89a9f6492f
+ fx-12 fnv=b19c4f1c5974715c
+ fx-24 fnv=2989b5585a7e8b5d
+ f32-none fnv=df5157ff0409cbe5
+ f32-12 fnv=de7d89d683d06ac9
+ f32-24 fnv=71bbf5816771765f
+ raw fnv=99d0077fe01b3d4a
+ hint-a-12 fnv=cf32e56dc7f1fc32
+ hint-b-24 fnv=8a027134119a6c26
+glyph 37
+ plan OutlinePlan { glyph: GlyphId(37), is_empty: false, num_points: 8, num_contours: 1, max_simple_points: 8, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=214a1488a23288bf
+ fx-12 fnv=a38aa52d013b4d18
+ fx-24 fnv=1807a9457d0ce17d
+ f32-none fnv=082630a83c159808
+ f32-12 fnv=2e029def673eff27
+ f32-24 fnv=84fa814d36fde152
+ raw fnv=7e63027e0e54f187
+ hint-a-12 fnv=e5780bf02adce9a9
+ hint-b-24 fnv=98dd45fa1a9dee3a
+glyph 38
+ plan OutlinePlan { glyph: GlyphId(38), is_empty: false, num_points: 42, num_contours: 1, max_simple_points: 42, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=7c2bf684317a90c7
+ fx-12 fnv=2a38c9547bea5a58
+ fx-24 fnv=2a4e3f157362c13b
+ f32-none fnv=e2af0ad5f7e9aba9
+ f32-12 fnv=81ac40393b497d42
+ f32-24 fnv=e41551e5fa74f52d
+ raw fnv=24f928265e1521b8
+ hint-a-12 fnv=2c5f1f1c5aa29690
+ hint-b-24 fnv=e610fad4ec3f372c
+glyph 39
+ plan OutlinePlan { glyph: GlyphId(39), is_empty: false, num_points: 30, num_contours: 1, max_simple_points: 30, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=0b01e916b3c8650e
+ fx-12 fnv=58e8436664ba3748
+ fx-24 fnv=22197a4b284f10ba
+ f32-none fnv=d00e08192ddba3df
+ f32-12 fnv=b58fc4ebe941d4d3
+ f32-24 fnv=b0381e15ed979adc
+ raw fnv=d5266116101e7092
+ hint-a-12 fnv=765ed1d2c03683a0
+ hint-b-24 fnv=6fe7198ba0777e05
+glyph 40
+ plan OutlinePlan { glyph: GlyphId(40), is_empty: true, num_points: 4, num_contours: 0, max_simple_points: 0, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: false, applies_variations: false }
+ fx-none fnv=a2d89531d23774e7
+ fx-12 fnv=4545e0672681b6bb
+ fx-24 fnv=55e6b04cb7b8a0fb
+ f32-none fnv=9633bf724e5e1df3
+ f32-12 fnv=19dd988e6f449764
+ f32-24 fnv=a1122006eb90e2f0
+ raw fnv=a9792ac9cf8a54eb
+ hint-a-12 fnv=eeb4326325d89c0b
+ hint-b-24 fnv=33706e64d718b02f
+glyph 41
+ plan OutlinePlan { glyph: GlyphId(41), is_empty: true, num_points: 4, num_contours: 0, max_simple_points: 0, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: false, applies_variations: false }
+ fx-none fnv=13c577aad28b12d5
+ fx-12 fnv=13da6a04ab142883
+ fx-24 fnv=f61304164494531f
+ f32-none fnv=797d17f1aebffdb9
+ f32-12 fnv=589dd76882bf8032
+ f32-24 fnv=deaacf4f0dbd8f98
+ raw fnv=9fafabd612b804d7
+ hint-a-12 fnv=e11341aa0fa180e3
+ hint-b-24 fnv=c0882d836aff795b
+glyph 42
+ plan OutlinePlan { glyph: GlyphId(42), is_empty: false, num_points: 18, num_contours: 2, max_simple_points: 18, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=d5aa604e4a620f4f
+ fx-12 fnv=210d5bde79258e6d
+ fx-24 fnv=6415c7f652bf487f
+ f32-none fnv=eade456c72a83fb3
+ f32-12 fnv=afafb0d5acd7b482
+ f32-24 fnv=399a6909b4f25a59
+ raw fnv=2ab0061d024b99ca
+ hint-a-12 fnv=37971622241cb81d
+ hint-b-24 fnv=820d68db61c6c774
+glyph 43
+ plan OutlinePlan { glyph: GlyphId(43), is_empty: false, num_points: 8, num_contours: 1, max_simple_points: 8, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=8694b9397ecfe991
+ fx-12 fnv=fe3e5c894f8394c4
+ fx-24 fnv=db89d31b7f26f96b
+ f32-none fnv=77283995212e2512
+ f32-12 fnv=3326fa13c82bf787
+ f32-24 fnv=d01e1878d028cfa8
+ raw fnv=870bcb351a7eb1c9
+ hint-a-12 fnv=5487bc4210d38531
+ hint-b-24 fnv=eb29de3c8481b234
+glyph 44
+ plan OutlinePlan { glyph: GlyphId(44), is_empty: false, num_points: 18, num_contours: 2, max_simple_points: 18, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=7e7e85437a59d0e0
+ fx-12 fnv=c0feec8080c0730b
+ fx-24 fnv=6ae716ed04dd2c64
+ f32-none fnv=589689c41490eee1
+ f32-12 fnv=21ab1fdb68298eec
+ f32-24 fnv=09e27b0ff3e8abab
+ raw fnv=7a7bc2497ad110f7
+ hint-a-12 fnv=de34ee7b7dbd9f14
+ hint-b-24 fnv=125c5a0e956ac6e1
+glyph 45
+ plan OutlinePlan { glyph: GlyphId(45), is_empty: false, num_points: 15, num_contours: 1, max_simple_points: 15, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=a641336fbe20593c
+ fx-12 fnv=1f16039ed6e80f79
+ fx-24 fnv=e1956fd3c21af1f3
+ f32-none fnv=c4741e2e7b5f6354
+ f32-12 fnv=e4fc37e4f7744b93
+ f32-24 fnv=0e1a478c853b18cd
+ raw fnv=5d8ed02153567f8e
+ hint-a-12 fnv=ed19fc06d7e152fd
+ hint-b-24 fnv=37c45e0bc1876b7a
+glyph 46
+ plan OutlinePlan { glyph: GlyphId(46), is_empty: false, num_points: 16, num_contours: 1, max_simple_points: 16, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=3e5025cf2f82c275
+ fx-12 fnv=db47e6dd73c7d52e
+ fx-24 fnv=e09cd082661d868b
+ f32-none fnv=9b8b22fd51f92ad5
+ f32-12 fnv=f1d66307912e9e10
+ f32-24 fnv=f2a2cb875ad6c091
+ raw fnv=16aaa9e205028182
+ hint-a-12 fnv=c7d856b18209a0da
+ hint-b-24 fnv=fced8593c729def0
+glyph 47
+ plan OutlinePlan { glyph: GlyphId(47), is_empty: false, num_points: 26, num_contours: 2, max_simple_points: 26, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=e06050d4afc9b41d
+ fx-12 fnv=91ff8733b47fa838
+ fx-24 fnv=42d8f03eec559adf
+ f32-none fnv=f5a2a8f7bcb5f5fc
+ f32-12 fnv=37523b8cbb7025e1
+ f32-24 fnv=421cd7f505a69426
+ raw fnv=b2f59cf3428e8431
+ hint-a-12 fnv=695ff0f20f2865a8
+ hint-b-24 fnv=b3a09b94a3ffb2f8
+glyph 48
+ plan OutlinePlan { glyph: GlyphId(48), is_empty: false, num_points: 27, num_contours: 2, max_simple_points: 27, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=d2f9bd3ad9fe25c6
+ fx-12 fnv=ce6396e194faac10
+ fx-24 fnv=02bf72b102c87469
+ f32-none fnv=17f4a71f28ec927a
+ f32-12 fnv=e68f11a03a84c9df
+ f32-24 fnv=620f9470d05be0fd
+ raw fnv=445a7f2926660c16
+ hint-a-12 fnv=bf65151bf8dbc4d1
+ hint-b-24 fnv=6cf02a256e534ed0
+glyph 49
+ plan OutlinePlan { glyph: GlyphId(49), is_empty: false, num_points: 26, num_contours: 2, max_simple_points: 26, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=3368db382f54f19c
+ fx-12 fnv=9104f4cdc01bceff
+ fx-24 fnv=a338e6b013328d5c
+ f32-none fnv=4c33becd062655e0
+ f32-12 fnv=85b82cccebf28237
+ f32-24 fnv=d29d365631cd9fa5
+ raw fnv=2d3354bb93321cd0
+ hint-a-12 fnv=637dcdda5c81fa33
+ hint-b-24 fnv=885965a6f37f8f71
+glyph 50
+ plan OutlinePlan { glyph: GlyphId(50), is_empty: false, num_points: 54, num_contours: 1, max_simple_points: 54, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=79415fb66d1e5ab9
+ fx-12 fnv=608ae3c635d94b6c
+ fx-24 fnv=3b8cf83b3de8bd99
+ f32-none fnv=99e11a557e379e53
+ f32-12 fnv=55d19e2da1444b70
+ f32-24 fnv=24b15775bcecd563
+ raw fnv=a951a06af23187ee
+ hint-a-12 fnv=f0e21d0fd4d8963b
+ hint-b-24 fnv=0e97c4a60bdcba08
+glyph 51
+ plan OutlinePlan { glyph: GlyphId(51), is_empty: false, num_points: 36, num_contours: 2, max_simple_points: 36, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=0afb3d822228e531
+ fx-12 fnv=78679dd245ebe1dd
+ fx-24 fnv=b88bfb6bbdf03c67
+ f32-none fnv=ec82ffac555d2aaa
+ f32-12 fnv=f85f34b170f84de3
+ f32-24 fnv=564e6e3c72bf5e0e
+ raw fnv=4e2dc485367817e6
+ hint-a-12 fnv=b45864e879de9af9
+ hint-b-24 fnv=d8f31c524fe258ac
+glyph 52
+ plan OutlinePlan { glyph: GlyphId(52), is_empty: false, num_points: 76, num_contours: 3, max_simple_points: 76, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=e61358a5031be8ee
+ fx-12 fnv=f7ae49cc87f7e43c
+ fx-24 fnv=2696df9b172a2614
+ f32-none fnv=b047e69755124fba
+ f32-12 fnv=9a44e5c6979d1fdf
+ f32-24 fnv=ef50a968e0295ed9
+ raw fnv=c516a09072aaccfe
+ hint-a-12 fnv=a65a2964bb65dc23
+ hint-b-24 fnv=91452722065f1b9f
+glyph 53
+ plan OutlinePlan { glyph: GlyphId(53), is_empty: false, num_points: 59, num_contours: 1, max_simple_points: 59, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=615fae3bb9733752
+ fx-12 fnv=55308bdc7f46bdfd
+ fx-24 fnv=f7666060ffcb61fd
+ f32-none fnv=ac1170faaef7e127
+ f32-12 fnv=0da9ab6eeef5bafa
+ f32-24 fnv=76d0e4892132b468
+ raw fnv=3eaee32697d2e73d
+ hint-a-12 fnv=a817d49162098a3f
+ hint-b-24 fnv=ae664701c683e4d0
+glyph 54
+ plan OutlinePlan { glyph: GlyphId(54), is_empty: false, num_points: 60, num_contours: 3, max_simple_points: 60, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=b82bf030dea8d9ec
+ fx-12 fnv=7fb3bb21fe0f31f3
+ fx-24 fnv=f7a43f324b89ad9f
+ f32-none fnv=f79d08f6a8ec25ba
+ f32-12 fnv=20662b2f31dd46fc
+ f32-24 fnv=b7ab28a62e38e9be
+ raw fnv=5f3e61f76f075b38
+ hint-a-12 fnv=0d3dc37fc0943c49
+ hint-b-24 fnv=102613899b52e8e0
+glyph 55
+ plan OutlinePlan { glyph: GlyphId(55), is_empty: false, num_points: 79, num_contours: 3, max_simple_points: 79, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=0538a227f94996b8
+ fx-12 fnv=2b953336ab777d2b
+ fx-24 fnv=36c1c1525168767c
+ f32-none fnv=78fad2a8e0e6ccec
+ f32-12 fnv=abb17aadf40ea0e9
+ f32-24 fnv=907712463590d1df
+ raw fnv=4b5f2ea0735d246c
+ hint-a-12 fnv=4467a5c4366b0ab4
+ hint-b-24 fnv=d310906f6f0e7f87
+glyph 56
+ plan OutlinePlan { glyph: GlyphId(56), is_empty: false, num_points: 43, num_contours: 1, max_simple_points: 43, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=31d24d435b0be4e3
+ fx-12 fnv=86242cb5048c314c
+ fx-24 fnv=34c1586d067085d9
+ f32-none fnv=06d5165cabc2d500
+ f32-12 fnv=567bd7183a76a4af
+ f32-24 fnv=6189061e5ff487cd
+ raw fnv=acada27b406b6f5c
+ hint-a-12 fnv=a9effae085fbb130
+ hint-b-24 fnv=9fd52c7b9a458b60
+glyph 57
+ plan OutlinePlan { glyph: GlyphId(57), is_empty: false, num_points: 109, num_contours: 5, max_simple_points: 109, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=5fa976f8d272583e
+ fx-12 fnv=253c84b496c1d907
+ fx-24 fnv=5c5b3b48127fd0e0
+ f32-none fnv=d8d061dd2e8bf126
+ f32-12 fnv=fdff95d76981d99a
+ f32-24 fnv=1496c31adc430eca
+ raw fnv=5e2b23ee56e862e7
+ hint-a-12 fnv=25c4bc38e7891b2b
+ hint-b-24 fnv=a2d417120bfa2d77
+glyph 58
+ plan OutlinePlan { glyph: GlyphId(58), is_empty: false, num_points: 110, num_contours: 5, max_simple_points: 110, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=2c697d522143b2ed
+ fx-12 fnv=fbcafeac4a5c01bb
+ fx-24 fnv=6ffb42e6ac7b847c
+ f32-none fnv=14893f8feac6df3e
+ f32-12 fnv=1fca74df3a7d3383
+ f32-24 fnv=8298137cb5e2e360
+ raw fnv=3262be3a4b288b02
+ hint-a-12 fnv=bacae393b7fab8a1
+ hint-b-24 fnv=dd5bc991766c2221
+glyph 59
+ plan OutlinePlan { glyph: GlyphId(59), is_empty: false, num_points: 80, num_contours: 4, max_simple_points: 80, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=6bf7091962448e56
+ fx-12 fnv=10e64b1c053e3a86
+ fx-24 fnv=01ad671dee205e5d
+ f32-none fnv=fc4e4ffcbd3a1531
+ f32-12 fnv=de0fd4506b83bbfd
+ f32-24 fnv=25a7b79a2978498e
+ raw fnv=b3e28b1bc2eff94e
+ hint-a-12 fnv=c6d1a9ef2ee7d4f4
+ hint-b-24 fnv=733ce3c20e83d6f8
+glyph 60
+ plan OutlinePlan { glyph: GlyphId(60), is_empty: false, num_points: 31, num_contours: 2, max_simple_points: 31, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=b6fce1be08b2b6c2
+ fx-12 fnv=b1a593f2818a76d7
+ fx-24 fnv=406557622e9fd046
+ f32-none fnv=f8a4661065057efc
+ f32-12 fnv=d0183c39a2dc17fb
+ f32-24 fnv=2a76e5f4c3709c40
+ raw fnv=dadfbc715d708344
+ hint-a-12 fnv=56d422d575eecaa1
+ hint-b-24 fnv=17c82ba91b1cf199
+glyph 61
+ plan OutlinePlan { glyph: GlyphId(61), is_empty: false, num_points: 51, num_contours: 1, max_simple_points: 51, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=7e24ee3e59ea4d4b
+ fx-12 fnv=86ebfeee71c215d9
+ fx-24 fnv=79e2636f1cce1f6c
+ f32-none fnv=82681731db9c20bb
+ f32-12 fnv=73ea0862032bce0a
+ f32-24 fnv=10707001f68b233a
+ raw fnv=d143335f2575ce7a
+ hint-a-12 fnv=bd4054e179b73d6d
+ hint-b-24 fnv=76789832a9a54d15
+glyph 62
+ plan OutlinePlan { glyph: GlyphId(62), is_empty: false, num_points: 79, num_contours: 1, max_simple_points: 79, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=8b0fdd38e6d5e1b1
+ fx-12 fnv=1208768ec7654343
+ fx-24 fnv=434f4f383511a4ba
+ f32-none fnv=fd6acf44e168c392
+ f32-12 fnv=b202abc3e9e40dde
+ f32-24 fnv=ffef795eb482a873
+ raw fnv=c84deee2afc3d645
+ hint-a-12 fnv=ff74b66ca43f8201
+ hint-b-24 fnv=aff841d50a31e36b
+glyph 63
+ plan OutlinePlan { glyph: GlyphId(63), is_empty: false, num_points: 98, num_contours: 5, max_simple_points: 98, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=22895a9fd284c1d6
+ fx-12 fnv=e816366b3c0023ae
+ fx-24 fnv=47369f978c1b9560
+ f32-none fnv=de15ecd5d7afb61d
+ f32-12 fnv=231a24c6361e2679
+ f32-24 fnv=8f2008f3e53d2e76
+ raw fnv=740fcb8ef7d801bb
+ hint-a-12 fnv=f5edf556b3e9e9ab
+ hint-b-24 fnv=aa55ba36fd3927b1
+glyph 64
+ plan OutlinePlan { glyph: GlyphId(64), is_empty: false, num_points: 66, num_contours: 3, max_simple_points: 66, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=2ca58b98c9cbea9c
+ fx-12 fnv=2f1d933c98641d1a
+ fx-24 fnv=d39380fb0f5b7511
+ f32-none fnv=4400a4f22ac199bc
+ f32-12 fnv=f8313b4b873499b6
+ f32-24 fnv=41c446dffe0f933b
+ raw fnv=669fa4a18e660150
+ hint-a-12 fnv=a2a4974ba5794ddf
+ hint-b-24 fnv=7a808de2bd0f6a08
+glyph 65
+ plan OutlinePlan { glyph: GlyphId(65), is_empty: false, num_points: 68, num_contours: 6, max_simple_points: 68, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=6204afbdfb68198c
+ fx-12 fnv=4b56200313d4c660
+ fx-24 fnv=e637a566cd644983
+ f32-none fnv=710ef5b1bf137f93
+ f32-12 fnv=140a200fdccde29c
+ f32-24 fnv=cb5161375282f755
+ raw fnv=6b172f472585ddca
+ hint-a-12 fnv=51801cb266dd791d
+ hint-b-24 fnv=76c8c18ecd72ea2c
+glyph 66
+ plan OutlinePlan { glyph: GlyphId(66), is_empty: false, num_points: 68, num_contours: 3, max_simple_points: 68, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=2051bfa83db5805a
+ fx-12 fnv=94c47d84565d8364
+ fx-24 fnv=478b58c275954cbb
+ f32-none fnv=bec3435d25b96092
+ f32-12 fnv=580e01cbd3051aa1
+ f32-24 fnv=9de6e486e5d50f02
+ raw fnv=8e13b9bed5664ff1
+ hint-a-12 fnv=b99fc3ed1d7858bc
+ hint-b-24 fnv=d78fa4b9a9102e08
+glyph 67
+ plan OutlinePlan { glyph: GlyphId(67), is_empty: false, num_points: 56, num_contours: 1, max_simple_points: 56, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=7c21446a55c85d32
+ fx-12 fnv=81a8603bbc90c525
+ fx-24 fnv=ab60c75dde901806
+ f32-none fnv=a5dc505c625cb32c
+ f32-12 fnv=e4c45ccbc8b8e5ee
+ f32-24 fnv=3d0ab0bbc36b2474
+ raw fnv=8d25a35da9a7748b
+ hint-a-12 fnv=5e3c19751ce11c79
+ hint-b-24 fnv=fe7024963ddc4cf3
+glyph 68
+ plan OutlinePlan { glyph: GlyphId(68), is_empty: false, num_points: 55, num_contours: 3, max_simple_points: 55, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=f8e2769919615936
+ fx-12 fnv=7a76ccb7605018ae
+ fx-24 fnv=c1ac4e49c652618d
+ f32-none fnv=2244180bc9e14064
+ f32-12 fnv=2f58d203cc1b7b9d
+ f32-24 fnv=3d954e1fb477bf90
+ raw fnv=fd34290c417f5ee4
+ hint-a-12 fnv=bfde6d64c5728078
+ hint-b-24 fnv=255b640c76ffbe2c
+glyph 69
+ plan OutlinePlan { glyph: GlyphId(69), is_empty: false, num_points: 73, num_contours: 1, max_simple_points: 73, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=b97a869c01005109
+ fx-12 fnv=b51f89a413826418
+ fx-24 fnv=a47524454faa8165
+ f32-none fnv=13454fa550870d65
+ f32-12 fnv=e8fc34f542c0aea0
+ f32-24 fnv=58237ba47470097a
+ raw fnv=02cfbf850ae3d3f1
+ hint-a-12 fnv=8c6d4ee3bb56925b
+ hint-b-24 fnv=2d027caa88543cd0
+glyph 70
+ plan OutlinePlan { glyph: GlyphId(70), is_empty: false, num_points: 52, num_contours: 3, max_simple_points: 52, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=12f17ee85db89fa4
+ fx-12 fnv=d76dcf86d3136cd5
+ fx-24 fnv=1618d3dcf4a149bb
+ f32-none fnv=8e455cf6925959c6
+ f32-12 fnv=03d3e3d38caf793f
+ f32-24 fnv=28ec8c018a924d4a
+ raw fnv=2b3e5dfb023e4e4c
+ hint-a-12 fnv=0c058753aa4b45fb
+ hint-b-24 fnv=ddf44522b2becd00
+glyph 71
+ plan OutlinePlan { glyph: GlyphId(71), is_empty: false, num_points: 51, num_contours: 2, max_simple_points: 51, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=b84f689cd50c57b5
+ fx-12 fnv=4cdabea096a159a2
+ fx-24 fnv=4a88636e063e1199
+ f32-none fnv=f998c18af7f265c0
+ f32-12 fnv=67ce84a7571d26cb
+ f32-24 fnv=6915e9a72dea5f79
+ raw fnv=ca30177c3707bca9
+ hint-a-12 fnv=7222d44bb51df3e2
+ hint-b-24 fnv=769a9fe63884af58
+glyph 72
+ plan OutlinePlan { glyph: GlyphId(72), is_empty: false, num_points: 47, num_contours: 1, max_simple_points: 47, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=150152a0dcb1ae0e
+ fx-12 fnv=108d0e6858428620
+ fx-24 fnv=dedcc570bd10b92c
+ f32-none fnv=b92fb8778f6152e2
+ f32-12 fnv=9ea9097b77e3927d
+ f32-24 fnv=7f470c6cbafb3f96
+ raw fnv=9216d93cea3a614c
+ hint-a-12 fnv=650913c40972bee7
+ hint-b-24 fnv=6024b5b4acb35fa7
+glyph 73
+ plan OutlinePlan { glyph: GlyphId(73), is_empty: false, num_points: 63, num_contours: 3, max_simple_points: 63, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=3981755d4d3be4a6
+ fx-12 fnv=d803eaa7599f04e0
+ fx-24 fnv=f2e4eea5953b3e46
+ f32-none fnv=a8abb0e9368084f1
+ f32-12 fnv=1ef279544503c18b
+ f32-24 fnv=718d0e97b4090a8e
+ raw fnv=58cec01fa8a94b6d
+ hint-a-12 fnv=47152e5afe7e6b17
+ hint-b-24 fnv=cc3ba9aefb405d01
+glyph 74
+ plan OutlinePlan { glyph: GlyphId(74), is_empty: false, num_points: 63, num_contours: 3, max_simple_points: 63, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=4f8400bf7e1c5a0a
+ fx-12 fnv=43dfe7359b15d81f
+ fx-24 fnv=cc679a93f3bf035b
+ f32-none fnv=e2274daf71e0a70f
+ f32-12 fnv=31920e74b4afa23c
+ f32-24 fnv=a001fe49b2510a2b
+ raw fnv=9037a0ca8fb74149
+ hint-a-12 fnv=2f8156106f957693
+ hint-b-24 fnv=78b9c5495336e5f8
+glyph 75
+ plan OutlinePlan { glyph: GlyphId(75), is_empty: false, num_points: 47, num_contours: 2, max_simple_points: 47, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=b9190740125dbc74
+ fx-12 fnv=c11fdbe404af8a6f
+ fx-24 fnv=5a1865dc6a32505a
+ f32-none fnv=449d3efc1166a547
+ f32-12 fnv=c8fb1d5e5c4bd209
+ f32-24 fnv=980903a0038f9f05
+ raw fnv=3998ba84d086fd35
+ hint-a-12 fnv=8e81b6da5cb8eb02
+ hint-b-24 fnv=90e0cc845b2a0e57
+glyph 76
+ plan OutlinePlan { glyph: GlyphId(76), is_empty: false, num_points: 56, num_contours: 4, max_simple_points: 56, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=122e407b698a0a7a
+ fx-12 fnv=a5871784c6c404d0
+ fx-24 fnv=1f42ef8a8d7c60cb
+ f32-none fnv=cf114cfb30004bc4
+ f32-12 fnv=75970462fe991fa5
+ f32-24 fnv=b76da3a90080bf67
+ raw fnv=7b5b27d1c5bb82ad
+ hint-a-12 fnv=c3341b82fbc65a77
+ hint-b-24 fnv=44e9fff0390078ec
+glyph 77
+ plan OutlinePlan { glyph: GlyphId(77), is_empty: false, num_points: 80, num_contours: 3, max_simple_points: 80, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=eebf404f89f4311a
+ fx-12 fnv=a771a465bbccfe83
+ fx-24 fnv=d77caba6802e85eb
+ f32-none fnv=c9724ebf42c61c03
+ f32-12 fnv=6ee0e5deface67a7
+ f32-24 fnv=d26ae7a753b6bd41
+ raw fnv=d58ddf97721cdfea
+ hint-a-12 fnv=890e3d2846420ff7
+ hint-b-24 fnv=0fc220e879e96ea8
+glyph 78
+ plan OutlinePlan { glyph: GlyphId(78), is_empty: false, num_points: 42, num_contours: 3, max_simple_points: 42, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=57057e079ef46b34
+ fx-12 fnv=b6fd28d7891ab127
+ fx-24 fnv=62125a0ddb9b160d
+ f32-none fnv=f84f2a10a2485b4e
+ f32-12 fnv=49a22c64a671d918
+ f32-24 fnv=a7e9d6b28d189ae3
+ raw fnv=2e6356200a313067
+ hint-a-12 fnv=f4642a70e69877f5
+ hint-b-24 fnv=ae986cacebe303fe
+glyph 79
+ plan OutlinePlan { glyph: GlyphId(79), is_empty: false, num_points: 71, num_contours: 4, max_simple_points: 71, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=c590d932f4ab4af5
+ fx-12 fnv=b5952f8129bf5d1f
+ fx-24 fnv=2d0ad643d8fed885
+ f32-none fnv=d15d019d569ab059
+ f32-12 fnv=4b5e7d9e124c286e
+ f32-24 fnv=73f601b722a87c6f
+ raw fnv=44ccf1ba1e8fe385
+ hint-a-12 fnv=ade185f1bbb7753e
+ hint-b-24 fnv=089df4c4fc63d2ce
+glyph 80
+ plan OutlinePlan { glyph: GlyphId(80), is_empty: false, num_points: 51, num_contours: 3, max_simple_points: 51, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=a44b42a3a65cdd2e
+ fx-12 fnv=2b880678989512a0
+ fx-24 fnv=7a071e171ab2888e
+ f32-none fnv=a0dc1e806cf0dadd
+ f32-12 fnv=39ea01b915c64786
+ f32-24 fnv=96c5e20600f58578
+ raw fnv=446152492ba9ffe1
+ hint-a-12 fnv=cfdce577e2199641
+ hint-b-24 fnv=6e4dcf5403c504f5
+glyph 81
+ plan OutlinePlan { glyph: GlyphId(81), is_empty: false, num_points: 40, num_contours: 3, max_simple_points: 40, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=f10eee639694902e
+ fx-12 fnv=8af1ac54cf4ef315
+ fx-24 fnv=77dcfb2e8f51047e
+ f32-none fnv=c068a8d7ed3f216a
+ f32-12 fnv=1832c3de0e76419f
+ f32-24 fnv=758a3721024ebe45
+ raw fnv=6e14508374515c47
+ hint-a-12 fnv=955fdebdcda2a4da
+ hint-b-24 fnv=c8f12428982f4757
+glyph 82
+ plan OutlinePlan { glyph: GlyphId(82), is_empty: false, num_points: 56, num_contours: 4, max_simple_points: 56, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=2113ebccca0ab3c4
+ fx-12 fnv=cf959e7ab316d568
+ fx-24 fnv=ade2c7e18a36f94d
+ f32-none fnv=a425e3986bb89a10
+ f32-12 fnv=e77864b10d2b5a41
+ f32-24 fnv=dbca2ab602240ded
+ raw fnv=0138c560413a8329
+ hint-a-12 fnv=5448c57da4f9e477
+ hint-b-24 fnv=658556029789055a
+glyph 83
+ plan OutlinePlan { glyph: GlyphId(83), is_empty: false, num_points: 89, num_contours: 5, max_simple_points: 89, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=0893559128a7eccb
+ fx-12 fnv=17b9d22d8e600f91
+ fx-24 fnv=c9be543e6bfd669f
+ f32-none fnv=d01edcd858187cfa
+ f32-12 fnv=706d8f77438a4e70
+ f32-24 fnv=473bb3e21101118f
+ raw fnv=56552061b85f6bee
+ hint-a-12 fnv=b7df142c5d1778cc
+ hint-b-24 fnv=f6dc0accd341c800
+glyph 84
+ plan OutlinePlan { glyph: GlyphId(84), is_empty: false, num_points: 51, num_contours: 2, max_simple_points: 51, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=058ee82dd90a9855
+ fx-12 fnv=67726832263c19c9
+ fx-24 fnv=6ca86cfa7164dfc3
+ f32-none fnv=34e4041fae02c09e
+ f32-12 fnv=d1997f0f9cc8beb8
+ f32-24 fnv=71482a0da5741a10
+ raw fnv=3849aa7c2e452080
+ hint-a-12 fnv=a6d5b4800ef3896c
+ hint-b-24 fnv=c2b086e0e6a14f3e
+glyph 85
+ plan OutlinePlan { glyph: GlyphId(85), is_empty: false, num_points: 91, num_contours: 3, max_simple_points: 91, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=9cf997086c7df984
+ fx-12 fnv=5e96a7949f05d701
+ fx-24 fnv=bc43019b719fb59f
+ f32-none fnv=ca7cb9e2f25760da
+ f32-12 fnv=637b96b4d94847fb
+ f32-24 fnv=667e75dfe58886d3
+ raw fnv=79ebf86808cb5491
+ hint-a-12 fnv=0150bbaaa6934551
+ hint-b-24 fnv=5653fad874253614
+glyph 86
+ plan OutlinePlan { glyph: GlyphId(86), is_empty: false, num_points: 62, num_contours: 3, max_simple_points: 62, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=3a13234a3fc36a73
+ fx-12 fnv=b632be2dca95f2a8
+ fx-24 fnv=4d647805dba64709
+ f32-none fnv=98dab5ac542f8588
+ f32-12 fnv=0110f69032b3b5d5
+ f32-24 fnv=beca595fdcd21e14
+ raw fnv=fb34595a262746ab
+ hint-a-12 fnv=e237cb86e978c217
+ hint-b-24 fnv=d436d877e1691f02
+glyph 87
+ plan OutlinePlan { glyph: GlyphId(87), is_empty: false, num_points: 62, num_contours: 3, max_simple_points: 62, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=3a13234a3fc36a73
+ fx-12 fnv=b632be2dca95f2a8
+ fx-24 fnv=4d647805dba64709
+ f32-none fnv=98dab5ac542f8588
+ f32-12 fnv=0110f69032b3b5d5
+ f32-24 fnv=beca595fdcd21e14
+ raw fnv=fb34595a262746ab
+ hint-a-12 fnv=e237cb86e978c217
+ hint-b-24 fnv=d436d877e1691f02
+glyph 88
+ plan OutlinePlan { glyph: GlyphId(88), is_empty: false, num_points: 75, num_contours: 4, max_simple_points: 75, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=56a311cbe1f2667f
+ fx-12 fnv=36677fc21cbd27d3
+ fx-24 fnv=e25a737b33694995
+ f32-none fnv=c66f7337cf4cdfe9
+ f32-12 fnv=7361196bf65b8c76
+ f32-24 fnv=d9109aa6cf9107ff
+ raw fnv=26434bde66ac69ec
+ hint-a-12 fnv=8de23914f87bffdd
+ hint-b-24 fnv=17c952e16d2a87a6
+glyph 89
+ plan OutlinePlan { glyph: GlyphId(89), is_empty: false, num_points: 68, num_contours: 4, max_simple_points: 68, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=1b831302758d28d2
+ fx-12 fnv=58fb56f21494876b
+ fx-24 fnv=10748a9e782e4e49
+ f32-none fnv=61f890f507d26bd6
+ f32-12 fnv=cf45fb684acb09c4
+ f32-24 fnv=ea2c88ec7d38ef43
+ raw fnv=01890bfca889129e
+ hint-a-12 fnv=7dcac04dd04b748c
+ hint-b-24 fnv=14d7a9223ee226cc
+glyph 90
+ plan OutlinePlan { glyph: GlyphId(90), is_empty: false, num_points: 106, num_contours: 5, max_simple_points: 106, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=a0641b7e50682e71
+ fx-12 fnv=6fdf59db931807ea
+ fx-24 fnv=7b52a9e916b84f85
+ f32-none fnv=0c09f727c7c9a6e1
+ f32-12 fnv=3726f8dff8871090
+ f32-24 fnv=b17c3218f775afcf
+ raw fnv=9a57e974356246c9
+ hint-a-12 fnv=4f5c7c50454d168d
+ hint-b-24 fnv=9e7788fc81ac74fc
+glyph 91
+ plan OutlinePlan { glyph: GlyphId(91), is_empty: false, num_points: 60, num_contours: 1, max_simple_points: 60, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=4763a9a2520078cb
+ fx-12 fnv=d5ae755c5b4ec8f3
+ fx-24 fnv=f937a9f854d4750e
+ f32-none fnv=5af98d4cd7d4c66d
+ f32-12 fnv=5f745da027b62a2c
+ f32-24 fnv=9e967d77591f8c2f
+ raw fnv=3860e9cfd8bc8505
+ hint-a-12 fnv=af23df198cb10efb
+ hint-b-24 fnv=0d9503351d1cc61f
+glyph 92
+ plan OutlinePlan { glyph: GlyphId(92), is_empty: false, num_points: 64, num_contours: 2, max_simple_points: 64, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=916009f2075a9bd1
+ fx-12 fnv=64949687ac2edb88
+ fx-24 fnv=d1f0b3103f0bbefa
+ f32-none fnv=11ed6cee80004f85
+ f32-12 fnv=e48c281e2ef911d8
+ f32-24 fnv=b08d2db13e1d4428
+ raw fnv=c85a1045af6777ee
+ hint-a-12 fnv=29f3ceefbf9951f9
+ hint-b-24 fnv=53d156d3e557954f
+glyph 93
+ plan OutlinePlan { glyph: GlyphId(93), is_empty: false, num_points: 64, num_contours: 2, max_simple_points: 64, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=509e46813838a061
+ fx-12 fnv=244a76b5395099ca
+ fx-24 fnv=b99309ce6f599fb2
+ f32-none fnv=964a46a4314e038b
+ f32-12 fnv=92049aaf0d165cbc
+ f32-24 fnv=7d9b049801343036
+ raw fnv=f46c99da4ec861a6
+ hint-a-12 fnv=4176ee0625e52299
+ hint-b-24 fnv=00f9b1d242fbbe91
+glyph 94
+ plan OutlinePlan { glyph: GlyphId(94), is_empty: false, num_points: 86, num_contours: 2, max_simple_points: 86, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=45735fbc406d005c
+ fx-12 fnv=9f823ee604fe9a31
+ fx-24 fnv=444c96776b6e5689
+ f32-none fnv=7d3850190e1c2fc4
+ f32-12 fnv=d72304aeff215a5f
+ f32-24 fnv=26546c8b971e8db4
+ raw fnv=c0c4d2a9d8a608d2
+ hint-a-12 fnv=f6e57c80786d7fea
+ hint-b-24 fnv=9f571ffb2a3b7ea6
+glyph 95
+ plan OutlinePlan { glyph: GlyphId(95), is_empty: false, num_points: 66, num_contours: 4, max_simple_points: 66, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=2128bd2a107cf0b3
+ fx-12 fnv=068f9064bbd1897b
+ fx-24 fnv=39ec4cc7ab6696bb
+ f32-none fnv=4e08644afb50b195
+ f32-12 fnv=5e024119323810d8
+ f32-24 fnv=37aa3a7a1b6f5e39
+ raw fnv=c9c64895dfbe7d28
+ hint-a-12 fnv=e2b947e6f6a076a5
+ hint-b-24 fnv=272727b29374f59c
+glyph 96
+ plan OutlinePlan { glyph: GlyphId(96), is_empty: false, num_points: 76, num_contours: 5, max_simple_points: 76, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=30d5977cdd181c0e
+ fx-12 fnv=51a71790ebab74f2
+ fx-24 fnv=5e5d3f63d672ad41
+ f32-none fnv=0dddcef97eec72ff
+ f32-12 fnv=217932c584c00e27
+ f32-24 fnv=728a98e1459e559c
+ raw fnv=d9fad3afb46ef09e
+ hint-a-12 fnv=bc2dcc7e52835cab
+ hint-b-24 fnv=9b677956130a34ae
+glyph 97
+ plan OutlinePlan { glyph: GlyphId(97), is_empty: false, num_points: 77, num_contours: 4, max_simple_points: 77, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=c1dbf2db2438b6ff
+ fx-12 fnv=e7893e0a7298efe4
+ fx-24 fnv=1b38e0a627623b34
+ f32-none fnv=1cb6550da34aadb7
+ f32-12 fnv=48a1905bdca89b2b
+ f32-24 fnv=ae3d2f1da84d0e0c
+ raw fnv=0375c0afee3232c1
+ hint-a-12 fnv=945dbed4fdeb4b45
+ hint-b-24 fnv=4f310ff22186ea99
+glyph 98
+ plan OutlinePlan { glyph: GlyphId(98), is_empty: false, num_points: 87, num_contours: 5, max_simple_points: 87, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=4196c61f6b98f8cb
+ fx-12 fnv=f153f31ebe544306
+ fx-24 fnv=5502a04b78c3e031
+ f32-none fnv=537b14c6996b0f9a
+ f32-12 fnv=10be750c79512cbe
+ f32-24 fnv=b481dfb8e813376e
+ raw fnv=391d009fa5bd551c
+ hint-a-12 fnv=3eb6aa60ee8a6e00
+ hint-b-24 fnv=f0c767df762d52b4
+glyph 99
+ plan OutlinePlan { glyph: GlyphId(99), is_empty: false, num_points: 40, num_contours: 1, max_simple_points: 40, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=19bb496eb6c78e61
+ fx-12 fnv=c270fff361eda91d
+ fx-24 fnv=bfb22cf37be072eb
+ f32-none fnv=1b094abf9822d5d3
+ f32-12 fnv=b40059fa754f5682
+ f32-24 fnv=2028702617a116d7
+ raw fnv=47755de9900b23fc
+ hint-a-12 fnv=65da01b9ef57e06a
+ hint-b-24 fnv=ceb55b1b75e5cf28
+glyph 100
+ plan OutlinePlan { glyph: GlyphId(100), is_empty: false, num_points: 105, num_contours: 6, max_simple_points: 105, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=3d061c0f80cc7602
+ fx-12 fnv=58bc7f4fb2d3eef9
+ fx-24 fnv=204e4677cf7b2ace
+ f32-none fnv=82b74b57c652fb08
+ f32-12 fnv=5135d3264656a1f5
+ f32-24 fnv=aa156cda7db43232
+ raw fnv=9588a6696e117f52
+ hint-a-12 fnv=880e1b9ea4a9a7e1
+ hint-b-24 fnv=7c71caa403594947
+glyph 101
+ plan OutlinePlan { glyph: GlyphId(101), is_empty: false, num_points: 85, num_contours: 2, max_simple_points: 85, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=9a8e11f69505dffd
+ fx-12 fnv=993d5cd0351136ad
+ fx-24 fnv=3be723ddc3fa8e9f
+ f32-none fnv=fa2e95fd6eb76b5f
+ f32-12 fnv=5b5889f8b75412b2
+ f32-24 fnv=8f3327c8dfc4f451
+ raw fnv=7ef509a6c835b9b0
+ hint-a-12 fnv=a4893c09058778d3
+ hint-b-24 fnv=70c9f6d0f89bd106
+glyph 102
+ plan OutlinePlan { glyph: GlyphId(102), is_empty: false, num_points: 58, num_contours: 1, max_simple_points: 58, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=a2cbb81cf8c92f37
+ fx-12 fnv=3c84d7eea726162b
+ fx-24 fnv=7515be0210956ea4
+ f32-none fnv=d258147dc133d392
+ f32-12 fnv=446e54c1d4eb4eb9
+ f32-24 fnv=f073066cd34effe9
+ raw fnv=1296b145d21fb16c
+ hint-a-12 fnv=e29082cdcc24e5f8
+ hint-b-24 fnv=401ceb3670dd7297
+glyph 103
+ plan OutlinePlan { glyph: GlyphId(103), is_empty: false, num_points: 94, num_contours: 2, max_simple_points: 94, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=154b72d566b0305b
+ fx-12 fnv=d91e1c47c9fb3012
+ fx-24 fnv=2ef782f6f16dc23f
+ f32-none fnv=c34b34a21328e027
+ f32-12 fnv=3d92770ecdda8713
+ f32-24 fnv=6506883809a55a93
+ raw fnv=cf69786aacd1fb0c
+ hint-a-12 fnv=0dc6f96e8f2ed460
+ hint-b-24 fnv=98fd14c48b53509a
+glyph 104
+ plan OutlinePlan { glyph: GlyphId(104), is_empty: false, num_points: 17, num_contours: 1, max_simple_points: 17, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=faa1710fc1cee349
+ fx-12 fnv=09f5f1f0dfbaf23a
+ fx-24 fnv=7717062899ca744a
+ f32-none fnv=13da09366c5b0afb
+ f32-12 fnv=fa7ff19a56bedde3
+ f32-24 fnv=6d1fea4112101b90
+ raw fnv=f331f15b9901885a
+ hint-a-12 fnv=3530aaeba5d68c77
+ hint-b-24 fnv=323d335124a9e1ad
+glyph 105
+ plan OutlinePlan { glyph: GlyphId(105), is_empty: false, num_points: 27, num_contours: 2, max_simple_points: 27, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=cf55abf797bba66a
+ fx-12 fnv=d75bdab387552e88
+ fx-24 fnv=5649f5fe3528944e
+ f32-none fnv=26a0b80e70497663
+ f32-12 fnv=2d48baa2cd0c7ffd
+ f32-24 fnv=5cfbe7138b2219ec
+ raw fnv=b44dc84dab390cf4
+ hint-a-12 fnv=ce387cdd9dac0cc2
+ hint-b-24 fnv=d192c1ca1f050d0d
+glyph 106
+ plan OutlinePlan { glyph: GlyphId(106), is_empty: false, num_points: 26, num_contours: 2, max_simple_points: 26, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=3f8aab846c000b89
+ fx-12 fnv=f96ca8945a840f79
+ fx-24 fnv=286ecfe1c6ae1411
+ f32-none fnv=806192207fd1fc98
+ f32-12 fnv=0803dbf2d590fe4e
+ f32-24 fnv=ab68dc83e8974110
+ raw fnv=b0ca3ebd217e9b76
+ hint-a-12 fnv=4d3b4ef49d52e1d8
+ hint-b-24 fnv=8500a3b795c8a5f2
+glyph 107
+ plan OutlinePlan { glyph: GlyphId(107), is_empty: false, num_points: 43, num_contours: 3, max_simple_points: 43, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=9af41f03c1e14bfe
+ fx-12 fnv=ba45d00eb1e637ec
+ fx-24 fnv=9ea110708b6c5907
+ f32-none fnv=237459ca742d38b2
+ f32-12 fnv=0a229b4ff823c3df
+ f32-24 fnv=0daca9c3a6f9790b
+ raw fnv=b8afbf670061759e
+ hint-a-12 fnv=560da235ce6647a7
+ hint-b-24 fnv=6893cc2bfea0065e
+glyph 108
+ plan OutlinePlan { glyph: GlyphId(108), is_empty: false, num_points: 42, num_contours: 3, max_simple_points: 42, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=94f8510c1cac7fa7
+ fx-12 fnv=af0aaf83fa9ae1a7
+ fx-24 fnv=8eedfcf0915e6fa3
+ f32-none fnv=8883022c9de7104f
+ f32-12 fnv=c46088a58992f90c
+ f32-24 fnv=35f3fbd46c979c53
+ raw fnv=6778189781a6069e
+ hint-a-12 fnv=e75431d34f63db54
+ hint-b-24 fnv=7be51b83a202deac
+glyph 109
+ plan OutlinePlan { glyph: GlyphId(109), is_empty: false, num_points: 31, num_contours: 3, max_simple_points: 31, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=5f81146989db7fc8
+ fx-12 fnv=2efba9fe34df5451
+ fx-24 fnv=449988cc78ad97fe
+ f32-none fnv=98cbc0a8d50147dc
+ f32-12 fnv=39521ff2eeffdca6
+ f32-24 fnv=f4b1015998f1a538
+ raw fnv=34980719bcd5328a
+ hint-a-12 fnv=21990aa68d06e7b8
+ hint-b-24 fnv=48b742b1e72fac95
+glyph 110
+ plan OutlinePlan { glyph: GlyphId(110), is_empty: false, num_points: 30, num_contours: 3, max_simple_points: 30, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=484cfb2612a58a5d
+ fx-12 fnv=59fc13755859e484
+ fx-24 fnv=3a606301b702f3d9
+ f32-none fnv=b87bb1ff8767ebe2
+ f32-12 fnv=8137e0844aa85a50
+ f32-24 fnv=1be09bb19a6220db
+ raw fnv=413c64b8e3d642f3
+ hint-a-12 fnv=b88df7de27d6b234
+ hint-b-24 fnv=cf71f3dcd0da12de
+glyph 111
+ plan OutlinePlan { glyph: GlyphId(111), is_empty: false, num_points: 47, num_contours: 4, max_simple_points: 47, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=5582da55c24536e7
+ fx-12 fnv=426df71b6c189885
+ fx-24 fnv=55403cb2b412f7a0
+ f32-none fnv=ee0f9d165e7a65eb
+ f32-12 fnv=6c4563e16e81aa7b
+ f32-24 fnv=f6e3bca2a525090c
+ raw fnv=b521507480fdeb7c
+ hint-a-12 fnv=2983b5b8ad40ff5a
+ hint-b-24 fnv=1e984fe9001d8f79
+glyph 112
+ plan OutlinePlan { glyph: GlyphId(112), is_empty: false, num_points: 46, num_contours: 4, max_simple_points: 46, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=d2f4ed8798ee7029
+ fx-12 fnv=b560b58c44421c15
+ fx-24 fnv=5d39c303796dbab7
+ f32-none fnv=26e5ef740877a1ac
+ f32-12 fnv=a9a41bb6bfe6018b
+ f32-24 fnv=22bed3cfe8136194
+ raw fnv=fec56bd40de81910
+ hint-a-12 fnv=2ca0ffb0ee959fd0
+ hint-b-24 fnv=273dca6ff8cbb74e
+glyph 113
+ plan OutlinePlan { glyph: GlyphId(113), is_empty: false, num_points: 35, num_contours: 4, max_simple_points: 35, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=a4b689991f1db6a1
+ fx-12 fnv=b5f1fa8ee879f2eb
+ fx-24 fnv=5a148ecf6addf0c1
+ f32-none fnv=a3cc94e506cef379
+ f32-12 fnv=050e489f92ec728f
+ f32-24 fnv=2c66bb636a936de0
+ raw fnv=29e79889dd322ff0
+ hint-a-12 fnv=e4131c5d7f02a193
+ hint-b-24 fnv=c6621ed8ed026c80
+glyph 114
+ plan OutlinePlan { glyph: GlyphId(114), is_empty: false, num_points: 34, num_contours: 4, max_simple_points: 34, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=3bffd11ba4e4e0d6
+ fx-12 fnv=df1daff48da8d3a6
+ fx-24 fnv=5d6768f853686428
+ f32-none fnv=93be0882d671b005
+ f32-12 fnv=25b1e1418e7bd467
+ f32-24 fnv=8c6926fd1c1e614f
+ raw fnv=b44cde99f19316c7
+ hint-a-12 fnv=620c4c25582565c1
+ hint-b-24 fnv=f5c291c8c91175e5
+glyph 115
+ plan OutlinePlan { glyph: GlyphId(115), is_empty: false, num_points: 10, num_contours: 1, max_simple_points: 10, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=ae8e3a8c4e7e294a
+ fx-12 fnv=6b7ef14e06bc4d09
+ fx-24 fnv=16feaf94ff9966e4
+ f32-none fnv=7e6cf4ac615e0aaf
+ f32-12 fnv=b439ec3536327d74
+ f32-24 fnv=3ddd9d5c56405b1d
+ raw fnv=6eb91b31e65bf46a
+ hint-a-12 fnv=2593f020b4f2ae94
+ hint-b-24 fnv=742046f69f259d2d
+glyph 116
+ plan OutlinePlan { glyph: GlyphId(116), is_empty: false, num_points: 10, num_contours: 1, max_simple_points: 10, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=ae8e3a8c4e7e294a
+ fx-12 fnv=6b7ef14e06bc4d09
+ fx-24 fnv=16feaf94ff9966e4
+ f32-none fnv=7e6cf4ac615e0aaf
+ f32-12 fnv=b439ec3536327d74
+ f32-24 fnv=3ddd9d5c56405b1d
+ raw fnv=6eb91b31e65bf46a
+ hint-a-12 fnv=2593f020b4f2ae94
+ hint-b-24 fnv=742046f69f259d2d
+glyph 117
+ plan OutlinePlan { glyph: GlyphId(117), is_empty: false, num_points: 23, num_contours: 1, max_simple_points: 23, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=36db1b4931181f5a
+ fx-12 fnv=2a9e8aaa9b6a3c79
+ fx-24 fnv=5420780a36f628df
+ f32-none fnv=49db3497c15c4eca
+ f32-12 fnv=7d0478540b82bef1
+ f32-24 fnv=4f040b5b200dca5e
+ raw fnv=11e3b86c52d67d75
+ hint-a-12 fnv=d6645b9690f54b95
+ hint-b-24 fnv=99a55c5810428560
+glyph 118
+ plan OutlinePlan { glyph: GlyphId(118), is_empty: false, num_points: 23, num_contours: 1, max_simple_points: 23, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=36db1b4931181f5a
+ fx-12 fnv=2a9e8aaa9b6a3c79
+ fx-24 fnv=5420780a36f628df
+ f32-none fnv=49db3497c15c4eca
+ f32-12 fnv=7d0478540b82bef1
+ f32-24 fnv=4f040b5b200dca5e
+ raw fnv=11e3b86c52d67d75
+ hint-a-12 fnv=d6645b9690f54b95
+ hint-b-24 fnv=99a55c5810428560
+glyph 119
+ plan OutlinePlan { glyph: GlyphId(119), is_empty: false, num_points: 16, num_contours: 1, max_simple_points: 16, max_hinted_composite_points: 0, max_component_delta_stack: 0, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=8c992755b74446ff
+ fx-12 fnv=8aa46e3db3a37644
+ fx-24 fnv=de70748b25bfd6fe
+ f32-none fnv=66dd20d5a74fec8a
+ f32-12 fnv=09dea2a571d03d18
+ f32-24 fnv=ee7eb17d30e7d2fa
+ raw fnv=3c0fd14c49ab0d2d
+ hint-a-12 fnv=28a387a6ab88f1c1
+ hint-b-24 fnv=d3d9b8c22eee9ec7
+glyph 677
+ plan OutlinePlan { glyph: GlyphId(677), is_empty: false, num_points: 8, num_contours: 1, max_simple_points: 8, max_hinted_composite_points: 0, max_component_delta_stack: 5, has_hinting: false, has_overlaps: true, applies_variations: false }
+ fx-none fnv=8694b9397ecfe991
+ fx-12 fnv=fe3e5c894f8394c4
+ fx-24 fnv=db89d31b7f26f96b
+ f32-none fnv=77283995212e2512
+ f32-12 fnv=3326fa13c82bf787
+ f32-24 fnv=d01e1878d028cfa8
+ raw fnv=870bcb351a7eb1c9
+ hint-a-12 fnv=5487bc4210d38531
+ hint-b-24 fnv=eb29de3c8481b234
+glyph 678
+ plan error a required part of the font was missing

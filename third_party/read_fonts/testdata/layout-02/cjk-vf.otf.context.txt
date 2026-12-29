@@ -1,0 +1,8 @@
+file 5568
+font 0
+GSUB len 258
+GPOS len 446
+lookup 1 type 9 subtables 1
+lookup 2 type 9 subtables 1
+lookup 3 type 9 subtables 1
+lookup 4 type 9 subtables 1

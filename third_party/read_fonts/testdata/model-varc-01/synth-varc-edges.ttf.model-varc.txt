@@ -1,0 +1,280 @@
+location 0 source=Varc
+glyph 1 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 2 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 3 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 4 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 5 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 6 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 7 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 8 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 9 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 10 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 11 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+location 1 source=Varc
+glyph 1 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 2 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 3 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 4 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 5 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 6 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 7 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 8 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 9 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 10 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 11 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+location 2 source=Varc
+glyph 1 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 2 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 3 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 4 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 5 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 6 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 7 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 8 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 9 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 10 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 11 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+location 3 source=Varc
+glyph 1 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 2 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 3 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 4 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 5 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 6 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 7 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 8 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 9 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 10 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 11 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+location 4 source=Varc
+glyph 1 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 2 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 3 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 4 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 5 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 6 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 7 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 8 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 9 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 10 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+glyph 11 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)

@@ -1,0 +1,87 @@
+#+test
+#+private file
+// The layer plugin's render and query tests (render-tests/), which expect the
+// same images on every backend, through tools/render_test's runner with the
+// built-in types and `Ngon_Plugin`.
+package mln_plugins_ngon_tests_render_tests
+
+import "core:strings"
+import "core:testing"
+import "core:time"
+
+import mln_engine "mln:engine"
+import mln_plugin "mln:plugin_sdk"
+import mln_ngon "mln:plugins/ngon"
+import "mln:support"
+import "mln:support/testkit"
+import render_test "mln:tools/render_test"
+
+// How long one run of the suite may take.
+RENDER_TIMEOUT :: 15 * time.Minute
+
+// The text of the error with which the Metal backend's device fails on a
+// machine that has none.
+NO_METAL_DEVICE :: "No Metal device"
+
+// Whether this machine has a Metal device: the tests render nothing without
+// one, and only that skips them. A device that fails otherwise fails the tests
+// that need it, as the runner reports them.
+has_metal_device :: proc() -> bool {
+	device, err := mln_engine.target_device_with_backend(.Metal, mln_engine.DEVICE_OPTIONS_DEFAULT)
+	if err != nil {
+		return err.message != NO_METAL_DEVICE
+	}
+	mln_engine.target_device_destroy(&device)
+	return true
+}
+
+// Adds the types that the suite draws with; returns the text of the error, in
+// temp memory.
+register :: proc(env: rawptr, builder: ^mln_engine.Registry_Builder) -> Maybe(string) {
+	add :: proc(builder: ^mln_engine.Registry_Builder) -> (err: mln_plugin.Error) {
+		mln_engine.registry_builder_add_layer_plugin(
+			builder,
+			mln_ngon.Ngon_Plugin{},
+			&mln_ngon.ngon_plugin_type,
+		) or_return
+		return nil
+	}
+	err := add(builder)
+	if err == nil {
+		return nil
+	}
+	// In temp memory.
+	b := strings.builder_make(context.temp_allocator)
+	mln_plugin.error_format(&b, err)
+	return strings.to_string(b)
+}
+
+run :: proc(t: ^testing.T, name: string, tile_worker_codec: int, loc := #caller_location) {
+	// Where render-tests/ is, and where the report goes.
+	built, tmp := testkit.crate_file("crates/plugins/ngon", ""), testkit.temp_dir(t)
+	testing.expectf(
+		t,
+		render_test.crate_tests_pass(built, tmp, name, tile_worker_codec, {call = register}),
+		"ngon render tests failed (tile_worker_codec=%d)",
+		tile_worker_codec,
+		loc = loc,
+	)
+}
+
+@(test)
+render_tests :: proc(t: ^testing.T) {
+	testkit.begin(t, RENDER_TIMEOUT)
+	// The maps render on this thread, whose engine caches own memory.
+	defer support.run_thread_destructors()
+	if !testkit.require_metal(t, has_metal_device()) do return
+	run(t, "ngon_render_tests", 0)
+}
+
+@(test)
+render_tests_through_the_codec :: proc(t: ^testing.T) {
+	testkit.begin(t, RENDER_TIMEOUT)
+	// The maps render on this thread, whose engine caches own memory.
+	defer support.run_thread_destructors()
+	if !testkit.require_metal(t, has_metal_device()) do return
+	run(t, "ngon_render_tests_through_the_codec", 2)
+}

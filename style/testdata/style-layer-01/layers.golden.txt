@@ -1,0 +1,921 @@
+# 1
+  Layer { id: "bg", type: "background", .. } LayerStyle { id: "bg", type: "background", .. } LayerTypeInfo { name: "background", source: None, from_json: true } Visible
+  json {"id":"bg","type":"background"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 0002626700000000000000000000f0ff000000000000f07f00000000000000000000
+  read 0 true false
+  copy {"id":"copy","type":"background"}
+  evaluated Normal None None mask 0 state  host 
+  paint 000000000000000000000000000000803f000000803f0100000000
+  differs 
+# 2
+  Layer { id: "bg", type: "background", .. } LayerStyle { id: "bg", type: "background", .. } LayerTypeInfo { name: "background", source: None, from_json: true } None
+  json {"id":"bg","layout":{"visibility":"none"},"maxzoom":20.0,"minzoom":2.5,"paint":{"background-color":["rgba",1.0,2.0,3.0,["number",["global-state","a"]]],"background-color-transition":{"delay":0,"duration":300},"background-opacity":["test:host"],"background-pattern":"dots"},"type":"background"}
+  zooms 2.5 20.0
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 0002626700000000000000000000044000000000000034400102020104726762610004000102000000000000f03f00010200000000000000400001020000000000000840020101010c676c6f62616c2d737461746500010003030161010000000000010080c6868f0101000002020109746573743a686f737400000000000000000104646f7473000000
+  read 0 true false
+  copy {"id":"copy","layout":{"visibility":"none"},"maxzoom":20.0,"minzoom":2.5,"type":"background"}
+  evaluated Normal GlobalState|Host None mask 0 state  host 
+  paint 000000000000000000000000000000803f00000020400104646f74730004646f747300
+  differs 0
+# 3
+  log WARN mln_style::general 'source' property cannot be set on the layer layer_id=bg
+  ok new false property Undefined null differs false
+# 4
+  log WARN mln_style::general 'source-layer' property cannot be set on the layer layer_id=bg
+  ok new false property Undefined null differs false
+# 5
+  err value must be a string new false property Undefined null differs false
+# 6
+  ok new true property Undefined null differs false
+# 7
+  Layer { id: "c1", type: "circle", .. } LayerStyle { id: "c1", type: "circle", .. } LayerTypeInfo { name: "circle", source: Geometry, from_json: true } Visible
+  json {"filter":["all",["==",["get","kind"],["global-state","kind"]],[">",["test:host"],1.0]],"id":"c1","layout":{"circle-sort-key":["number",["get","rank"]],"visibility":["string",["global-state","shown"]]},"paint":{"circle-color":["to-color",["get","color"]],"circle-pitch-alignment":"map","circle-radius":["interpolate",["linear"],["zoom"],2.0,["number",["get","r"]],8.0,["number",["global-state","width"]]],"circle-stroke-width":3.0,"circle-translate":[1.0,2.0]},"source":"s","source-layer":"roads","type":"circle"}
+  zooms -inf inf
+  visibility ["string",["global-state","shown"]]
+  layout Feature|GlobalState|Host
+  state kind host test:host
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 0102020301010c676c6f62616c2d737461746500010003030573686f776e0100026331017305726f6164730102050204000301036765740001000303046b696e64010c676c6f62616c2d73746174650001000303046b696e64000403000109746573743a686f73740000000102000000000000f03f0000000000000000f0ff000000000000f07f000202020101010367657400010003030472616e6b01000000000000000002020304010103676574000100030305636f6c6f72000000000000000000010000000000000202100100000000000000f03f0001047a6f6f6d00000200000000000000400000000000002040020201010103676574000100030301720100020101010c676c6f62616c2d7374617465000100030305776964746801000000000000000000000000000001000040400000010000803f000000400000000000
+  read 0 true false
+  copy {"filter":["all",["==",["get","kind"],["global-state","kind"]],[">",["test:host"],1.0]],"id":"copy","layout":{"circle-sort-key":["number",["get","rank"]],"visibility":["string",["global-state","shown"]]},"source":"s","source-layer":"roads","type":"circle"}
+  evaluated Normal Feature|Zoom|GlobalState Feature|Zoom|GlobalState mask 1110101 state width host 
+  paint 000000000002020304010103676574000100030305636f6c6f72000000000000000000000000000000000000803f000000803f000000000202100100000000000000f03f0001047a6f6f6d00000200000000000000400000000000002040020201010103676574000100030301720100020101010c676c6f62616c2d737461746500010003030577696474680100000102046e616d650504626c756505776964746802030000000000a040000000000000000000000000000000803f000000803f0000004040000000803f000000400000
+  differs 33
+# 8
+  None {"filter":["all",["==",["get","kind"],["global-state","kind"]],[">",["test:host"],1.0]],"id":"c1","layout":{"circle-sort-key":["number",["get","rank"]],"visibility":["string",["global-state","shown"]]},"paint":{"circle-color":["to-color",["get","color"]],"circle-pitch-alignment":"map","circle-radius":["interpolate",["linear"],["zoom"],2.0,["number",["get","r"]],8.0,["number",["global-state","width"]]],"circle-stroke-width":3.0,"circle-translate":[1.0,2.0]},"source":"s","source-layer":"roads","type":"circle"}
+# 9
+  Visible {"filter":["all",["==",["get","kind"],["global-state","kind"]],[">",["test:host"],1.0]],"id":"c1","layout":{"circle-sort-key":["number",["get","rank"]],"visibility":["string",["global-state","shown"]]},"paint":{"circle-color":["to-color",["get","color"]],"circle-pitch-alignment":"map","circle-radius":["interpolate",["linear"],["zoom"],2.0,["number",["get","r"]],8.0,["number",["global-state","width"]]],"circle-stroke-width":3.0,"circle-translate":[1.0,2.0]},"source":"s","source-layer":"roads","type":"circle"}
+# 10
+  log WARN mln_style::parse_style visibility expression did not evaluate to "visible" or "none"; defaulting to "visible"
+  Visible {"filter":["all",["==",["get","kind"],["global-state","kind"]],[">",["test:host"],1.0]],"id":"c1","layout":{"circle-sort-key":["number",["get","rank"]],"visibility":["string",["global-state","shown"]]},"paint":{"circle-color":["to-color",["get","color"]],"circle-pitch-alignment":"map","circle-radius":["interpolate",["linear"],["zoom"],2.0,["number",["get","r"]],8.0,["number",["global-state","width"]]],"circle-stroke-width":3.0,"circle-translate":[1.0,2.0]},"source":"s","source-layer":"roads","type":"circle"}
+# 11
+  log WARN mln_style::parse_style visibility expression did not evaluate to "visible" or "none"; defaulting to "visible"
+  Visible {"filter":["all",["==",["get","kind"],["global-state","kind"]],[">",["test:host"],1.0]],"id":"c1","layout":{"circle-sort-key":["number",["get","rank"]],"visibility":["string",["global-state","shown"]]},"paint":{"circle-color":["to-color",["get","color"]],"circle-pitch-alignment":"map","circle-radius":["interpolate",["linear"],["zoom"],2.0,["number",["get","r"]],8.0,["number",["global-state","width"]]],"circle-stroke-width":3.0,"circle-translate":[1.0,2.0]},"source":"s","source-layer":"roads","type":"circle"}
+# 12
+  Layer { id: "c2", type: "circle", .. } LayerStyle { id: "c2", type: "circle", .. } LayerTypeInfo { name: "circle", source: Geometry, from_json: true } Visible
+  json {"filter":["==","kind","a"],"id":"c2","paint":{"circle-color":"rgba(255,0,0,1)","circle-radius":["number",["global-state","width"]]},"source":"s","source-layer":"roads","type":"circle"}
+  zooms -inf inf
+  visibility null
+  layout Feature
+  state  host 
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 00026332017305726f616473010204000301036765740001000303046b696e6400030301610001060305023d3d05046b696e64050161000000000000f0ff000000000000f07f0000000000010000803f00000000000000000000803f00000000000000000000000202020101010c676c6f62616c2d737461746500010003030577696474680100000000000000000000000000000000000000000000
+  read 0 true false
+  copy {"filter":["==","kind","a"],"id":"copy","source":"s","source-layer":"roads","type":"circle"}
+  evaluated Normal GlobalState None mask 1111111 state  host 
+  paint 0000000000000000803f00000000000000000000803f000000803f000100000000004040000000000000000000000000000000803f000000803f00000000000000000000000000000000
+  differs 333
+# 13
+  Layer { id: "f1", type: "fill", .. } LayerStyle { id: "f1", type: "fill", .. } LayerTypeInfo { name: "fill", source: Geometry, from_json: true } Visible
+  json {"id":"f1","layout":{"fill-sort-key":2.0},"paint":{"fill-antialias":false,"fill-color":"rgba(170,187,204,1)","fill-layer-blend":"multiply","fill-opacity":0.25,"fill-pattern":["get","pattern"]},"source":"s","type":"fill"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 000266310173000000000000000000f0ff000000000000f07f0001000000400100000001abaa2a3fbcbb3b3fcdcc4c3f0000803f000001010000000000010000803e0000000000020203100101036765740001000303077061747465726e000000000000000000000000000000
+  read 0 true false
+  copy {"id":"copy","layout":{"fill-sort-key":2.0},"source":"s","type":"fill"}
+  evaluated Multiply Feature Feature mask 111 state  host 
+  paint 000000abaa2a3fbcbb3b3fcdcc4c3f0000803f0001000000803f000000803e0000000000000000000000000000000000020203100101036765740001000303077061747465726e00000000000000000000000000000000000000000000
+  differs 3333
+# 14
+  Layer { id: "f2", type: "fill", .. } LayerStyle { id: "f2", type: "fill", .. } LayerTypeInfo { name: "fill", source: Geometry, from_json: true } Visible
+  json {"id":"f2","layout":{"fill-sort-key":["test:host"]},"paint":{"fill-color":["to-color",["get","c"]],"fill-outline-color":"rgba(0,0,255,1)","fill-pattern":["step",["zoom"],"a",4.0,"b"],"fill-rounded-corner-distance":["interpolate",["linear"],["zoom"],0.0,1.0,10.0,3.0]},"source":"s","type":"fill"}
+  zooms -inf inf
+  visibility null
+  layout Host
+  state  host test:host
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 000266320173000000000000000000f0ff000000000000f07f0002020109746573743a686f737400000000000000000002020304010103676574000100030301630000000000000000000000000000000100000000000000000000803f0000803f000002020f1001047a6f6f6d000002000000000000f0ff000000000000104002031001000303016103100100030301620000000000000202100100000000000000f03f0001047a6f6f6d0000020000000000000000000000000000244002000102000000000000f03f000102000000000000084000000000000000000000000000
+  read 0 true false
+  copy {"id":"copy","layout":{"fill-sort-key":["test:host"]},"source":"s","type":"fill"}
+  evaluated Normal Feature|Zoom Feature mask 1110 state  host 
+  paint 00010202030401010367657400010003030163000000000000000000000000000000000000803f0000000000803f000000803f0000000000000000000000803f0000803f01016100016100003333d33f0000000000000000000000
+  differs 33333
+# 15
+  Layer { id: "f3", type: "fill", .. } LayerStyle { id: "f3", type: "fill", .. } LayerTypeInfo { name: "fill", source: Geometry, from_json: true } Visible
+  json {"id":"f3","paint":{"fill-outline-color":["to-color",["get","c"]],"fill-rounded-corner-distance":4.0},"source":"s","type":"fill"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 000266330173000000000000000000f0ff000000000000f07f0000000000000000000000000000000000020203040101036765740001000303016300000000000000000001000080400000000000000000
+  read 0 true false
+  copy {"id":"copy","source":"s","type":"fill"}
+  evaluated Normal Feature Feature mask 1011 state  host 
+  paint 0001000000000000000000000000000000803f0000000000803f000000803f02020304010103676574000100030301630000000000000000000000000000000000000000010000000000000080400000000000000000000000
+  differs 333333
+# 16
+  ok new true property Constant -1.0 differs false
+# 17
+  ok new true property Constant 0.0 differs false
+# 18
+  ok new true property Constant "dots" differs true
+# 19
+  ok new true property Undefined null differs true
+# 20
+  ok new true property Expression ["step",["zoom"],true,3.0,false] differs false
+# 21
+  err layer 'f3' doesn't support property 'fill-antialias' new false property Expression ["step",["zoom"],true,3.0,false] differs false
+# 22
+  err layer 'f3' doesn't support property 'fill-sort-key' new false property Undefined null differs false
+# 23
+  ok new true property Constant 1.0 differs true
+# 24
+  err layer 'f3' doesn't support property 'fill-sort-key-transition' new false property Undefined null differs false
+# 25
+  ok new true property Transition {"duration":3} differs false
+# 26
+  ok new false property Transition {"duration":3} differs false
+# 27
+  err layer 'f3' doesn't support property 'fill-color-transition' new false property Transition {"duration":3} differs false
+# 28
+  err duration must be a number new false property Transition {"duration":3} differs false
+# 29
+  err delay must be a number new false property Transition {"duration":3} differs false
+# 30
+  err transition must be an object new false property Transition {"duration":3} differs false
+# 31
+  err value must be a string new false property Undefined null differs false
+# 32
+  err Expected arguments of type (string) | (string, object), but found () instead. new false property Undefined null differs false
+# 33
+  err layer 'f3' doesn't support property 'nothing' new false property Undefined null differs false
+# 34
+  err layer 'f3' doesn't support property 'nothing' new false property Undefined null differs false
+# 35
+  err layer 'f3' doesn't support property 'minzoom' new false property Undefined null differs false
+# 36
+  ok new true property Undefined null differs false
+# 37
+  err value must be a number new false property Undefined null differs false
+# 38
+  ok new true property Undefined null differs false
+# 39
+  err value must be a number new false property Undefined null differs false
+# 40
+  ok new true property Undefined null differs true
+# 41
+  err Expected boolean but found number instead. new false property Undefined null differs false
+# 42
+  ok new true property Undefined null differs true
+# 43
+  ok new true property Undefined null differs true
+# 44
+  err value must be a string new false property Undefined null differs false
+# 45
+  err layer 'f3' doesn't support property 'source' new false property Undefined null differs false
+# 46
+  ok new true property Undefined null differs true
+# 47
+  err value must be a string new false property Undefined null differs false
+# 48
+  err layer 'f3' doesn't support property 'visibility' new false property Undefined null differs false
+# 49
+  ok new true property Undefined null differs true
+# 50
+  ok new true property Undefined null differs true
+# 51
+  err value must be a valid enumeration value new false property Undefined null differs false
+# 52
+  ok new true property Undefined null differs false
+# 53
+  ok new true property Undefined null differs false
+# 54
+  err Expected string but found number instead. new false property Undefined null differs false
+# 55
+  err Expected arguments of type (string) | (string, object), but found () instead. new false property Undefined null differs false
+# 56
+  ok new true property Undefined null differs false
+# 57
+  err layer 'f3' doesn't support property 'id' new false property Undefined null differs false
+# 58
+  Layer { id: "f4", type: "fill", .. } LayerStyle { id: "f4", type: "fill", .. } LayerTypeInfo { name: "fill", source: Geometry, from_json: true } Visible
+  json {"id":"f4","paint":{"fill-antialias":false,"fill-outline-color":"rgba(255,0,0,1)"},"source":"s","type":"fill"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 000266340173000000000000000000f0ff000000000000f07f000001000000000000000000000000000000010000803f00000000000000000000803f0000000000000000000000000000
+  read 0 true false
+  copy {"id":"copy","source":"s","type":"fill"}
+  evaluated Normal None None mask 1111 state  host 
+  paint 0000000000000000000000000000000000803f0000000000803f000000803f000000803f00000000000000000000803f010000000000000000000000000000000000000000
+  differs 3333333
+# 59
+  Layer { id: "f5", type: "fill", .. } LayerStyle { id: "f5", type: "fill", .. } LayerTypeInfo { name: "fill", source: Geometry, from_json: true } Visible
+  json {"id":"f5","paint":{"fill-outline-color":"rgba(255,0,0,1)"},"source":"s","type":"fill"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 000266350173000000000000000000f0ff000000000000f07f0000000000000000000000000000000000010000803f00000000000000000000803f0000000000000000000000000000
+  read 0 true false
+  copy {"id":"copy","source":"s","type":"fill"}
+  evaluated Normal None None mask 1111 state  host 
+  paint 0001000000000000000000000000000000803f0000000000803f000000803f000000803f00000000000000000000803f010000000000000000000000000000000000000000
+  differs 33333331
+# 60
+  Layer { id: "f6", type: "fill", .. } LayerStyle { id: "f6", type: "fill", .. } LayerTypeInfo { name: "fill", source: Geometry, from_json: true } Visible
+  json {"id":"f6","paint":{"fill-antialias":["step",["zoom"],true,3.0,false],"fill-outline-color":"rgba(255,0,0,1)"},"source":"s","type":"fill"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 000266360173000000000000000000f0ff000000000000f07f000002020f0201047a6f6f6d000002000000000000f0ff0000000000000840020002010100020100000000000000000000000000000000000000010000803f00000000000000000000803f0000000000000000000000000000
+  read 0 true false
+  copy {"id":"copy","source":"s","type":"fill"}
+  evaluated Normal Zoom None mask 1111 state  host 
+  paint 0000000000000000000000000000000000803f0000000000803f000000803f000000803f00000000000000000000803f010000000000000000000000000000000000000000
+  differs 333333310
+# 61
+  Layer { id: "f7", type: "fill", .. } LayerStyle { id: "f7", type: "fill", .. } LayerTypeInfo { name: "fill", source: Geometry, from_json: true } Visible
+  json {"id":"f7","paint":{"fill-rounded-corner-distance":0.0},"source":"s","type":"fill"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 000266370173000000000000000000f0ff000000000000f07f000000000000000000000000000000000000000000000001000000000000000000000000
+  read 0 true false
+  copy {"id":"copy","source":"s","type":"fill"}
+  evaluated Normal None None mask 1111 state  host 
+  paint 0001000000000000000000000000000000803f0000000000803f000000803f0000000000000000000000000000000000010000000000000000000000000000000000000000
+  differs 3333333100
+# 62
+  Layer { id: "x1", type: "fill-extrusion", .. } LayerStyle { id: "x1", type: "fill-extrusion", .. } LayerTypeInfo { name: "fill-extrusion", source: Geometry, from_json: true } Visible
+  json {"id":"x1","paint":{"fill-extrusion-base":2.0,"fill-extrusion-color":["interpolate",["linear"],["elevation"],0.0,["rgba",255.0,0.0,0.0,1.0],100.0,["rgba",0.0,0.0,255.0,1.0]],"fill-extrusion-height":["number",["global-state","h"]]},"source":"s","type":"fill-extrusion"}
+  zooms -inf inf
+  visibility null
+  layout GlobalState
+  state h host 
+  fonts []
+  urls 
+  elevation Expression ["number",["global-state","h"]] false
+  groups none
+  wire 000278310173000000000000000000f0ff000000000000f07f0000000000000000000000000000000000010000004000000202100400000000000000f03f000109656c65766174696f6e00000200000000000000000000000000005940020004040000803f00000000000000000000803f00040400000000000000000000803f0000803f010000000000000202020101010c676c6f62616c2d7374617465000100030301680100000000000000000000000000000000000000000000000000000000
+  read 0 true false
+  copy {"id":"copy","source":"s","type":"fill-extrusion"}
+  evaluated Normal Elevation|GlobalState Elevation mask 1111101 state  host 
+  paint 000000000000000040400000000000000000404000000000400202100400000000000000f03f000109656c65766174696f6e00000200000000000000000000000000005940020004040000803f00000000000000000000803f00040400000000000000000000803f0000803f01000000000000000000000000000000000000803f0000000000000000803f010000000000ffff7fff00000000000000000000000000ffff7fff00000000000000000000000001
+  differs 33333333333
+# 63
+  Layer { id: "x2", type: "fill-extrusion", .. } LayerStyle { id: "x2", type: "fill-extrusion", .. } LayerTypeInfo { name: "fill-extrusion", source: Geometry, from_json: true } Visible
+  json {"id":"x2","paint":{"fill-extrusion-color":["interpolate",["linear"],["elevation"],0.0,["rgba",255.0,0.0,0.0,1.0],100.0,["rgba",0.0,0.0,255.0,1.0]],"fill-extrusion-height":["+",["test:host"],["number",["get","h"]]]},"source":"s","type":"fill-extrusion"}
+  zooms -inf inf
+  visibility null
+  layout Host
+  state  host test:host
+  fonts []
+  urls 
+  elevation Expression ["+",["test:host"],["number",["get","h"]]] false
+  groups none
+  wire 000278320173000000000000000000f0ff000000000000f07f00000000000000000000000000000000000000000202100400000000000000f03f000109656c65766174696f6e00000200000000000000000000000000005940020004040000803f00000000000000000000803f00040400000000000000000000803f0000803f01000000000000020201012b00020109746573743a686f737400000201010103676574000100030301680100000000000000000000000000000000000000000000000000000000
+  read 0 true false
+  copy {"id":"copy","source":"s","type":"fill-extrusion"}
+  evaluated Normal Feature|Elevation|Host Feature|Elevation|Host mask 1111001 state  host test:host
+  paint 000000000000000040400000000000000000404000000000000202100400000000000000f03f000109656c65766174696f6e00000200000000000000000000000000005940020004040000803f00000000000000000000803f00040400000000000000000000803f0000803f01000000000000000000000000000000000000803f020201012b00020109746573743a686f7374000002010101036765740001000303016801000000000000000000000000803f010000000000ffff7fff00000000000000000000000000ffff7fff00000000000000000000000001
+  differs 333333333333
+# 64
+  Layer { id: "x3", type: "fill-extrusion", .. } LayerStyle { id: "x3", type: "fill-extrusion", .. } LayerTypeInfo { name: "fill-extrusion", source: Geometry, from_json: true } Visible
+  json {"id":"x3","paint":{"fill-extrusion-base":10.0,"fill-extrusion-color":["interpolate",["linear"],["elevation"],0.0,["rgba",255.0,0.0,0.0,1.0],100.0,["rgba",0.0,0.0,255.0,1.0]],"fill-extrusion-height":10.0},"source":"s","type":"fill-extrusion"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation Constant 10.0 false
+  groups none
+  wire 000278330173000000000000000000f0ff000000000000f07f0000000000000000000000000000000000010000204100000202100400000000000000f03f000109656c65766174696f6e00000200000000000000000000000000005940020004040000803f00000000000000000000803f00040400000000000000000000803f0000803f0100000000000001000020410000000000000000000000000000000000000000000000
+  read 0 true false
+  copy {"id":"copy","source":"s","type":"fill-extrusion"}
+  evaluated Normal Elevation Elevation mask 1111101 state  host 
+  paint 000000000000000040400000000000000000404000000020410202100400000000000000f03f000109656c65766174696f6e00000200000000000000000000000000005940020004040000803f00000000000000000000803f00040400000000000000000000803f0000803f01000000000000000000000000000000000000803f0000002041000000803f010000000000ffff7fff00000000000000000000000000ffff7fff00000000000000000000000001
+  differs 3333333333333
+# 65
+  Layer { id: "x4", type: "fill-extrusion", .. } LayerStyle { id: "x4", type: "fill-extrusion", .. } LayerTypeInfo { name: "fill-extrusion", source: Geometry, from_json: true } Visible
+  json {"id":"x4","paint":{"fill-extrusion-base":11.0,"fill-extrusion-height":10.0},"source":"s","type":"fill-extrusion"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation Constant 11.0 false
+  groups none
+  wire 000278340173000000000000000000f0ff000000000000f07f00000000000000000000000000000000000100003041000000000001000020410000000000000000000000000000000000000000000000
+  read 0 true false
+  copy {"id":"copy","source":"s","type":"fill-extrusion"}
+  evaluated Normal None None mask 1111111 state  host 
+  paint 00000000000000004040000000000000000040400000003041000000000000000000000000000000803f0000002041000000803f010000000000ffff7fff00000000000000000000000000ffff7fff00000000000000000000000001
+  differs 33333333333333
+# 66
+  Layer { id: "x4", type: "fill-extrusion", .. } LayerStyle { id: "x4", type: "fill-extrusion", .. } LayerTypeInfo { name: "fill-extrusion", source: Geometry, from_json: true } Visible
+  json {"id":"x4","paint":{"fill-extrusion-height":12.0},"source":"s","type":"fill-extrusion"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation Constant 12.0 false
+  groups none
+  wire 000278340173000000000000000000f0ff000000000000f07f000000000000000000000000000000000000000000000001000040410000000000000000000000000000000000000000000000
+  read 0 true false
+  copy {"id":"copy","source":"s","type":"fill-extrusion"}
+  evaluated Normal None None mask 1111111 state  host 
+  paint 00000000000000004040000000000000000040400000000000000000000000000000000000000000803f0000004041000000803f010000000000ffff7fff00000000000000000000000000ffff7fff00000000000000000000000001
+  differs 333333333333330
+# 67
+  Layer { id: "x5", type: "fill-extrusion", .. } LayerStyle { id: "x5", type: "fill-extrusion", .. } LayerTypeInfo { name: "fill-extrusion", source: Geometry, from_json: true } Visible
+  json {"id":"x5","paint":{"fill-extrusion-base":["number",["get","b"]],"fill-extrusion-height":10.0},"source":"s","type":"fill-extrusion"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation Expression ["number",["get","b"]] false
+  groups none
+  wire 000278350173000000000000000000f0ff000000000000f07f00000000000000000000000000000000000202020101010367657400010003030162010000000000000000000001000020410000000000000000000000000000000000000000000000
+  read 0 true false
+  copy {"id":"copy","source":"s","type":"fill-extrusion"}
+  evaluated Normal Feature Feature mask 1111110 state  host 
+  paint 0000000000000000404000000000000000004040020202010101036765740001000303016201000000000000000000000000000000000000000000000000803f0000002041000000803f010000000000ffff7fff00000000000000000000000000ffff7fff00000000000000000000000001
+  differs 3333333333333333
+# 68
+  Layer { id: "x6", type: "fill-extrusion", .. } LayerStyle { id: "x6", type: "fill-extrusion", .. } LayerTypeInfo { name: "fill-extrusion", source: Geometry, from_json: true } Visible
+  json {"id":"x6","paint":{"fill-extrusion-ambient-occlusion-wall-intensity":0.5,"fill-extrusion-base":4.0},"source":"s","type":"fill-extrusion"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation Constant 4.0 false
+  groups none
+  wire 000278360173000000000000000000f0ff000000000000f07f0000000000000000000000010000003f000000000001000080400000000000000000000000000000000000000000000000000000000000
+  read 0 true false
+  copy {"id":"copy","source":"s","type":"fill-extrusion"}
+  evaluated Normal None None mask 1111111 state  host 
+  paint 00000000000000004040000000003f00000040400000008040000000000000000000000000000000803f0000000000000000803f010000000000ffff7fff00000000000000000000000000ffff7fff00000000000000000000000001
+  differs 33333333333333113
+# 69
+  Layer { id: "x7", type: "fill-extrusion", .. } LayerStyle { id: "x7", type: "fill-extrusion", .. } LayerTypeInfo { name: "fill-extrusion", source: Geometry, from_json: true } Visible
+  json {"id":"x7","paint":{"fill-extrusion-ambient-occlusion-wall-intensity":["interpolate",["linear"],["zoom"],0.0,1.0,10.0,3.0],"fill-extrusion-ambient-occlusion-wall-radius":0.0,"fill-extrusion-base":["number",["get","b"]]},"source":"s","type":"fill-extrusion"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation Expression ["number",["get","b"]] false
+  groups none
+  wire 000278370173000000000000000000f0ff000000000000f07f00000000000000000000000202100100000000000000f03f0001047a6f6f6d0000020000000000000000000000000000244002000102000000000000f03f0001020000000000000840000000000000000100000000000002020201010103676574000100030301620100000000000000000000000000000000000000000000000000000000000000000000
+  read 0 true false
+  copy {"id":"copy","source":"s","type":"fill-extrusion"}
+  evaluated Normal Feature|Zoom Feature mask 1111110 state  host 
+  paint 00000000000000004040003333d33f0000000000020202010101036765740001000303016201000000000000000000000000000000000000000000000000803f0000000000000000803f010000000000ffff7fff00000000000000000000000000ffff7fff00000000000000000000000001
+  differs 333333333333333303
+# 70
+  Layer { id: "x8", type: "fill-extrusion", .. } LayerStyle { id: "x8", type: "fill-extrusion", .. } LayerTypeInfo { name: "fill-extrusion", source: Geometry, from_json: true } Visible
+  json {"id":"x8","layout":{"fill-extrusion-roof-shape":["to-string",["get","roof"]],"fill-extrusion-rounded-corner-distance":1.5},"paint":{"fill-extrusion-ambient-occlusion-wall-intensity":1.0,"fill-extrusion-ambient-occlusion-wall-radius":["interpolate",["linear"],["zoom"],0.0,1.0,10.0,3.0]},"source":"s","type":"fill-extrusion"}
+  zooms -inf inf
+  visibility null
+  layout Feature
+  state  host 
+  fonts []
+  urls 
+  elevation Undefined null false
+  groups none
+  wire 000278380173000000000000000000f0ff000000000000f07f000002020303010103676574000100030304726f6f6600000000010000c03f00000000000000010000803f00000202100100000000000000f03f0001047a6f6f6d0000020000000000000000000000000000244002000102000000000000f03f000102000000000000084000000000000000000000000000000000000000000000000000000000000000000000000000
+  read 0 true false
+  copy {"id":"copy","layout":{"fill-extrusion-roof-shape":["to-string",["get","roof"]],"fill-extrusion-rounded-corner-distance":1.5},"source":"s","type":"fill-extrusion"}
+  evaluated Normal Zoom None mask 1111111 state  host 
+  paint 00000000000000004040000000803f003333d33f0000000000000000000000000000000000000000803f0000000000000000803f010000000000ffff7fff00000000000000000000000000ffff7fff00000000000000000000000001
+  differs 3333333333333333333
+# 71
+  err layer 'x9': enable experimental style features to use 'org.maplibre.mlnrs:fill-extrusion-roof-orientation'
+# 72
+  Layer { id: "x9", type: "fill-extrusion", .. } LayerStyle { id: "x9", type: "fill-extrusion", .. } LayerTypeInfo { name: "fill-extrusion", source: Geometry, from_json: true } Visible
+  json {"id":"x9","layout":{"org.maplibre.mlnrs:fill-extrusion-roof-orientation":"along"},"source":"s","type":"fill-extrusion"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation Undefined null false
+  groups none
+  wire 000278390173000000000000000000f0ff000000000000f07f000000000100000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+  read 0 true false
+  copy {"id":"copy","layout":{"org.maplibre.mlnrs:fill-extrusion-roof-orientation":"along"},"source":"s","type":"fill-extrusion"}
+  evaluated Normal None None mask 1111111 state  host 
+  paint 00000000000000004040000000000000000040400000000000000000000000000000000000000000803f0000000000000000803f010000000000ffff7fff00000000000000000000000000ffff7fff00000000000000000000000001
+  differs 33333333333333333333
+# 73
+  err layer 'x9' doesn't support property 'org.maplibre.mlnrs:fill-extrusion-roof-orientation' new false property Constant "along" differs false
+# 74
+  Layer { id: "x9", type: "fill-extrusion", .. } LayerStyle { id: "x9", type: "fill-extrusion", .. } LayerTypeInfo { name: "fill-extrusion", source: Geometry, from_json: true } Visible
+  json {"id":"x9","source":"s","type":"fill-extrusion"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation Undefined null false
+  groups none
+  wire 000278390173000000000000000000f0ff000000000000f07f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+  read 0 true false
+  copy {"id":"copy","source":"s","type":"fill-extrusion"}
+  evaluated Normal None None mask 1111111 state  host 
+  paint 00000000000000004040000000000000000040400000000000000000000000000000000000000000803f0000000000000000803f010000000000ffff7fff00000000000000000000000000ffff7fff00000000000000000000000001
+  differs 333333333333330032333
+# 75
+  err layer 'x9' doesn't support property 'org.maplibre.mlnrs:fill-extrusion-roof-orientation' new false property Undefined null differs false
+# 76
+  err layer 'x9': enable experimental style features to use 'org.maplibre.mlnrs:fill-extrusion-roof-orientation' new false property Undefined null differs false
+# 77
+  err layer 'x9' doesn't support property 'org.maplibre.mlnrs:symbol-collision-groups' new false property Undefined null differs false
+# 78
+  Layer { id: "h", type: "heatmap", .. } LayerStyle { id: "h", type: "heatmap", .. } LayerTypeInfo { name: "heatmap", source: Geometry, from_json: true } Visible
+  json {"id":"h","paint":{"heatmap-color":["interpolate",["linear"],["heatmap-density"],0.0,["rgba",0.0,0.0,0.0,0.0],1.0,["rgba",255.0,0.0,0.0,1.0]],"heatmap-intensity":["test:host"],"heatmap-weight":["number",["get","w"]]},"source":"s","type":"heatmap"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 0001680173000000000000000000f0ff000000000000f07f00000102100400000000000000f03f00010f686561746d61702d64656e736974790000020000000000000000000000000000f03f02000404000000000000000000000000000000000004040000803f00000000000000000000803f01000002020109746573743a686f7374000000000000000000000000000002020201010103676574000100030301770100000000000000
+  read 0 true false
+  copy {"id":"copy","source":"s","type":"heatmap"}
+  evaluated Normal Feature|PropertyInput|Host Feature mask 1 state  host 
+  paint 00000000000000000000000000000000000000002040000000803f000000f04102020201010103676574000100030301770100000000000000803f
+  differs 3333333333333333333333
+# 79
+  Layer { id: "hs", type: "hillshade", .. } LayerStyle { id: "hs", type: "hillshade", .. } LayerTypeInfo { name: "hillshade", source: RasterDem, from_json: true } Visible
+  json {"id":"hs","paint":{"hillshade-exaggeration":["interpolate",["linear"],["zoom"],0.0,1.0,10.0,3.0],"hillshade-shadow-color":["to-color",["global-state","name"]]},"source":"s","source-layer":"none","type":"hillshade"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 000268730173046e6f6e650000000000000000f0ff000000000000f07f000000000202100100000000000000f03f0001047a6f6f6d0000020000000000000000000000000000244002000102000000000000f03f0001020000000000000840000000000000000000000000000000000000000000000202030601030401010c676c6f62616c2d73746174650001000303046e616d65000000000000000000
+  read 0 true false
+  copy {"id":"copy","source":"s","source-layer":"none","type":"hillshade"}
+  evaluated Normal Zoom|GlobalState None mask 0 state  host 
+  paint 000000000000000000000000000000803f003333d33f00010000803f0000803f0000803f0000803f000100003442000100010080a7430000000100000000000000000000803f0000803f0000
+  differs 33333333333333333333333
+# 80
+  ok new true property Undefined null differs false
+# 81
+  Layer { id: "cr", type: "color-relief", .. } LayerStyle { id: "cr", type: "color-relief", .. } LayerTypeInfo { name: "color-relief", source: RasterDem, from_json: true } Visible
+  json {"id":"cr","paint":{"color-relief-opacity":0.5},"source":"s","type":"color-relief"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 000263720173000000000000000000f0ff000000000000f07f00000000010000003f0000000000
+  read 0 true false
+  copy {"id":"copy","source":"s","type":"color-relief"}
+  evaluated Normal None None mask 0 state  host 
+  paint 0000000000000000000000000000000000000000003f0000
+  differs 333333333333333333333333
+# 82
+  Layer { id: "ln", type: "line", .. } LayerStyle { id: "ln", type: "line", .. } LayerTypeInfo { name: "line", source: Geometry, from_json: true } Visible
+  json {"id":"ln","layout":{"line-cap":"round","line-join":["to-string",["get","join"]]},"paint":{"line-dasharray":[2.0,1.0],"line-gradient":["interpolate",["linear"],["line-progress"],0.0,["rgba",255.0,0.0,0.0,1.0],1.0,["rgba",0.0,0.0,255.0,1.0]],"line-layer-blend":"screen","line-width":["number",["get","width"]]},"source":"s","type":"line"}
+  zooms -inf inf
+  visibility null
+  layout Feature
+  state  host 
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 00026c6e0173000000000000000000f0ff000000000000f07f000100020203030101036765740001000303046a6f696e000000000000000000000000000102000000400000803f00000000000102100400000000000000f03f00010d6c696e652d70726f67726573730000020000000000000000000000000000f03f020004040000803f00000000000000000000803f00040400000000000000000000803f0000803f010000010500000000000000000000000000000000000000000202020101010367657400010003030577696474680100000000000000
+  read 0 true false
+  copy {"id":"copy","layout":{"line-cap":"round","line-join":["to-string",["get","join"]]},"source":"s","type":"line"}
+  evaluated Screen Feature|PropertyInput Feature mask 1111111 state  host 
+  paint 0000000000000000000000000000000000000000803f0102000000400000803f02000000400000803f000000000000000000000000000000000000000000000005000000803f0000000000000000803f010000000000000000000000000000000202020101010367657400010003030577696474680100000000000000803f0202020101010367657400010003030577696474680100000100000000803f
+  differs 3333333333333333333333333
+# 83
+  Layer { id: "ln", type: "line", .. } LayerStyle { id: "ln", type: "line", .. } LayerTypeInfo { name: "line", source: Geometry, from_json: true } Visible
+  json {"id":"ln","layout":{"line-miter-limit":3.0},"paint":{"line-color":["to-color",["feature-state","c"]],"line-dasharray":["step",["zoom"],["literal",[1.0,2.0]],4.0,["literal",[3.0,4.0]]],"line-pattern":"dots","line-width":2.0},"source":"s","type":"line"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 00026c6e0173000000000000000000f0ff000000000000f07f000000010000404000000000000202030401010d666561747572652d73746174650001000303016300000000000002020f0c010001047a6f6f6d000002000000000000f0ff000000000000104002000c0101020d0202000000000000f03f020000000000000040000c0101020d020200000000000008400200000000000010400000000000000000000000000000000000000000000000000104646f747300000000000000000001000000400000
+  read 0 true false
+  copy {"id":"copy","layout":{"line-miter-limit":3.0},"source":"s","type":"line"}
+  evaluated Normal Feature|Zoom|FeatureState Feature|FeatureState mask 111111101 state  host 
+  paint 00000000000202030401010d666561747572652d737461746500010003030163000000000000000000000000000000000000803f01020000803f00000040020000803f00000040000000000000000000000000000000000000000000000000000000803f0000000000000000803f0104646f74730004646f747300000000000000000000000000000000400000000040
+  differs 33333333333333333333333333
+# 84
+  Layer { id: "r", type: "raster", .. } LayerStyle { id: "r", type: "raster", .. } LayerTypeInfo { name: "raster", source: Raster, from_json: true } Visible
+  json {"id":"r","paint":{"raster-fade-duration":100.0,"raster-layer-blend":"darken","raster-opacity":0.5},"source":"s","type":"raster"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 0001720173000000000000000000f0ff000000000000f07f00000000000000000000010000c8420000000000010b0000010000003f0000000000000000000000
+  read 0 true false
+  copy {"id":"copy","source":"s","type":"raster"}
+  evaluated Darken None None mask 0 state  host 
+  paint 000000803f00000000000000000000000000c8420000000000000b000000003f000000000000000000
+  differs 333333333333333333333333333
+# 85
+  Layer { id: "s1", type: "symbol", .. } LayerStyle { id: "s1", type: "symbol", .. } LayerTypeInfo { name: "symbol", source: Geometry, from_json: true } Visible
+  json {"id":"s1","layout":{"text-field":["format","a",{}]},"source":"s","type":"symbol"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts [["Open Sans Regular", "Arial Unicode MS Regular"]]
+  urls 
+  elevation Undefined null false
+  groups Undefined null
+  wire 000273310173000000000000000000f0ff000000000000f07f0000000000000000000000000000000000000000000000000000010101610000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+  read 0 true false
+  copy {"id":"copy","layout":{"text-field":["format","a",{}]},"source":"s","type":"symbol"}
+  evaluated Normal None None mask 1111111111 state  host 
+  paint 000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000
+  overrides 000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000
+  overrides 000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000
+  differs 3333333333333333333333333333
+# 86
+  Layer { id: "s2", type: "symbol", .. } LayerStyle { id: "s2", type: "symbol", .. } LayerTypeInfo { name: "symbol", source: Geometry, from_json: true } Visible
+  json {"filter":["all",["has","name"],[">",["pitch"],30.0]],"id":"s2","layout":{"symbol-height-offset":["number",["get","h"]],"text-field":["format",["get","name"],{}],"text-font":["match",["get","k"],"a",["literal",["A","B"]],["literal",["C"]]]},"paint":{"text-color":"rgba(0,128,0,1)"},"source":"s","type":"symbol"}
+  zooms -inf inf
+  visibility null
+  layout Feature|Camera
+  state  host 
+  fonts [["A", "B"], ["C"]]
+  urls 
+  elevation Expression ["number",["get","h"]] false
+  groups Undefined null
+  wire 000273320173000102050201036861730001000303046e616d650403000105706974636800000001020000000000003e400000000000000000f0ff000000000000f07f0000000000000000000000000000000000000002020201010103676574000100030301680100000000000000000000000202030e0101036765740001000303046e616d650000000002020e0c030001036765740001000303016b010101610001000c0301020d02030141030142000c0301010d0103014300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001000000008180003f000000000000803f0000000000000000000000000000000000000000
+  read 0 true false
+  copy {"filter":["all",["has","name"],[">",["pitch"],30.0]],"id":"copy","layout":{"symbol-height-offset":["number",["get","h"]],"text-field":["format",["get","name"],{}],"text-font":["match",["get","k"],"a",["literal",["A","B"]],["literal",["C"]]]},"source":"s","type":"symbol"}
+  evaluated Normal None None mask 1111111111 state  host 
+  paint 000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f000000000000000000000000000000008180003f000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000
+  overrides 000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f000000000000000000000000000000008180003f000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000
+  overrides 000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f000000000000000000000000000000008180003f000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000
+  differs 33333333333333333333333333333
+# 87
+  Layer { id: "s3", type: "symbol", .. } LayerStyle { id: "s3", type: "symbol", .. } LayerTypeInfo { name: "symbol", source: Geometry, from_json: true } Visible
+  json {"id":"s3","layout":{"symbol-height-offset":3.0,"text-field":["format","a",{"text-color":["to-color",["get","c"]]},["get","b"],{}],"text-font":["array","string",["get","font"]]},"paint":{"text-color":["to-color",["global-state","name"]]},"source":"s","type":"symbol"}
+  zooms -inf inf
+  visibility null
+  layout Feature
+  state  host 
+  log WARN mln_style::parse_style Layer has an invalid value for text-font and will not render text. Output values must be contained as literals within the expression. layer_id=s3
+  fonts []
+  urls 
+  elevation Constant 3.0 false
+  groups Undefined null
+  wire 000273330173000000000000000000f0ff000000000000f07f0000000000000000000000000000000000000001000040400000000000000202140200030301610000010304010103676574000100030301630001036765740001000303016200000000000000000202020c0300010103676574000100030304666f6e7401000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000202030401010c676c6f62616c2d73746174650001000303046e616d65000000000000000000000000000000000000000000000000
+  read 0 true false
+  copy {"id":"copy","layout":{"symbol-height-offset":3.0,"text-field":["format","a",{"text-color":["to-color",["get","c"]]},["get","b"],{}],"text-font":["array","string",["get","font"]]},"source":"s","type":"symbol"}
+  evaluated Normal GlobalState None mask 1111111111 state  host 
+  paint 000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f00000000000000000000000000000000000000000000803f0000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000
+  overrides 000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f000000000000000000000002021a01030401010c676c6f62616c2d73746174650001000303046e616d65000a746578742d636f6c6f72000000000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000
+  overrides 000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f000000000000000000000002021a01030401010c676c6f62616c2d73746174650001000303046e616d650102046e616d650504626c756505776964746802030a746578742d636f6c6f72000000000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000
+  differs 333333333333333333333333333333
+# 88
+  ok new true property Constant "rgba(255,0,0,1)" differs false
+# 89
+  Layer { id: "s4", type: "symbol", .. } LayerStyle { id: "s4", type: "symbol", .. } LayerTypeInfo { name: "symbol", source: Geometry, from_json: true } Visible
+  json {"id":"s4","layout":{"text-field":["case",["has","x"],["format","a",{"text-color":["rgba",255.0,0.0,0.0,1.0]}],["format","b",{}]],"text-font":["A","B"]},"paint":{"text-color":"rgba(255,0,0,1)"},"source":"s","type":"symbol"}
+  zooms -inf inf
+  visibility null
+  layout Feature
+  state  host 
+  fonts [["A", "B"]]
+  urls 
+  elevation Undefined null false
+  groups Undefined null
+  wire 000273340173000000000000000000f0ff000000000000f07f000000000000000000000000000000000000000000000000000002020c0e01010368617300010003030178000e09010161000000010000803f00000000000000000000803f00000e090101620000000000000000000102014101420000000000000000000000000000000000000000000000000000000000000000000000000000000000010000803f00000000000000000000803f0000000000000000000000000000000000000000
+  read 0 true false
+  copy {"id":"copy","layout":{"text-field":["case",["has","x"],["format","a",{"text-color":["rgba",255.0,0.0,0.0,1.0]}],["format","b",{}]],"text-font":["A","B"]},"source":"s","type":"symbol"}
+  evaluated Normal None None mask 1111111111 state  host 
+  paint 000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000000000803f00000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000
+  overrides 000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f000000000000000000000002021a000000803f00000000000000000000803f0a746578742d636f6c6f72000000000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000
+  overrides 000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f000000000000000000000002021a000000803f00000000000000000000803f0a746578742d636f6c6f72000000000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000
+  differs 3333333333333333333333333333333
+# 90
+  Layer { id: "s5", type: "symbol", .. } LayerStyle { id: "s5", type: "symbol", .. } LayerTypeInfo { name: "symbol", source: Geometry, from_json: true } Visible
+  json {"id":"s5","layout":{"text-field":["format","a",{"text-color":["rgba",255.0,0.0,0.0,1.0]}],"text-font":["case",["has","a"],["literal",["X"]],["array","string",["get","font"]]]},"paint":{"text-color":["to-color",["get","color"]],"text-opacity":["number",["get","o"]]},"source":"s","type":"symbol"}
+  zooms -inf inf
+  visibility null
+  layout Feature
+  state  host 
+  log WARN mln_style::parse_style Layer has an invalid value for text-font and will not render text. Output values must be contained as literals within the expression. layer_id=s5
+  fonts [["X"]]
+  urls 
+  elevation Undefined null false
+  groups Undefined null
+  wire 000273350173000000000000000000f0ff000000000000f07f000000000000000000000000000000000000000000000000000001010161000000010000803f00000000000000000000803f0002020c0c030001010368617300010003030161000c0301010d01030158020c0300010103676574000100030304666f6e74010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002020304010103676574000100030305636f6c6f72000000000000000000000000000000020202010101036765740001000303016f0100000000000000000000000000
+  read 0 true false
+  copy {"id":"copy","layout":{"text-field":["format","a",{"text-color":["rgba",255.0,0.0,0.0,1.0]}],"text-font":["case",["has","a"],["literal",["X"]],["array","string",["get","font"]]]},"source":"s","type":"symbol"}
+  evaluated Normal Feature Feature mask 111011111 state  host 
+  paint 000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f000000000000000000000002020304010103676574000100030305636f6c6f72000000000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000020202010101036765740001000303016f0100000000000000803f0000000000000000000000
+  overrides 000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f000000000000000000000002021a010304010103676574000100030305636f6c6f72000a746578742d636f6c6f72000000000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000020202010101036765740001000303016f0100000000000000803f0000000000000000000000
+  overrides 000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f000000000000000000000002021a010304010103676574000100030305636f6c6f72000a746578742d636f6c6f72000000000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000020202010101036765740001000303016f0100000000000000803f0000000000000000000000
+  differs 33333333333333333333333333333333
+# 91
+  ok new true property Constant "rgba(0,0,255,1)" differs true
+# 92
+  Layer { id: "s5", type: "symbol", .. } LayerStyle { id: "s5", type: "symbol", .. } LayerTypeInfo { name: "symbol", source: Geometry, from_json: true } Visible
+  json {"id":"s5","layout":{"text-field":["format","a",{"text-color":["rgba",255.0,0.0,0.0,1.0]}]},"paint":{"text-color":["interpolate",["linear"],["zoom"],2.0,["rgba",255.0,0.0,0.0,1.0],6.0,["rgba",0.0,0.0,255.0,1.0]]},"source":"s","type":"symbol"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts [["Open Sans Regular", "Arial Unicode MS Regular"]]
+  urls 
+  elevation Undefined null false
+  groups Undefined null
+  wire 000273350173000000000000000000f0ff000000000000f07f000000000000000000000000000000000000000000000000000001010161000000010000803f00000000000000000000803f000000000000000000000000000000000000000000000000000000000000000000000000000000000000000202100400000000000000f03f0001047a6f6f6d00000200000000000000400000000000001840020004040000803f00000000000000000000803f00040400000000000000000000803f0000803f01000000000000000000000000000000000000000000000000
+  read 0 true false
+  copy {"id":"copy","layout":{"text-field":["format","a",{"text-color":["rgba",255.0,0.0,0.0,1.0]}]},"source":"s","type":"symbol"}
+  evaluated Normal Zoom None mask 1111111111 state  host 
+  paint 000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000000000303f000000000000a03e0000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000
+  overrides 000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f000000000000000000000002021a000000303f000000000000a03e0000803f0a746578742d636f6c6f72000000000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000
+  overrides 000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f000000000000000000000002021a000000303f000000000000a03e0000803f0a746578742d636f6c6f72000000000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000
+  differs 333333333333333333333333333333333
+# 93
+  Layer { id: "s5", type: "symbol", .. } LayerStyle { id: "s5", type: "symbol", .. } LayerTypeInfo { name: "symbol", source: Geometry, from_json: true } Visible
+  json {"id":"s5","layout":{"text-field":["format","a",{"text-color":["rgba",255.0,0.0,0.0,1.0]}]},"paint":{"text-color":["case",["has","x"],["to-color",["global-state","name"]],["to-color",["get","c"]]]},"source":"s","type":"symbol"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts [["Open Sans Regular", "Arial Unicode MS Regular"]]
+  urls 
+  elevation Undefined null false
+  groups Undefined null
+  wire 000273350173000000000000000000f0ff000000000000f07f000000000000000000000000000000000000000000000000000001010161000000010000803f00000000000000000000803f0000000000000000000000000000000000000000000000000000000000000000000000000000000000000002020c0401010368617300010003030178030401010c676c6f62616c2d73746174650001000303046e616d65030401010367657400010003030163000000000000000000000000000000000000000000000000
+  read 0 true false
+  copy {"id":"copy","layout":{"text-field":["format","a",{"text-color":["rgba",255.0,0.0,0.0,1.0]}]},"source":"s","type":"symbol"}
+  evaluated Normal Feature|GlobalState Feature|GlobalState mask 1111011111 state name host 
+  paint 000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f000000000000000000000002020c0401010368617300010003030178030401010c676c6f62616c2d73746174650001000303046e616d650304010103676574000100030301630102046e616d650504626c756505776964746802030000000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000
+  overrides 000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f000000000000000000000002021a010c0401010368617300010003030178030401010c676c6f62616c2d73746174650001000303046e616d650304010103676574000100030301630102046e616d650504626c756505776964746802030a746578742d636f6c6f72000000000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000
+  overrides 000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f000000000000000000000002021a010c0401010368617300010003030178030401010c676c6f62616c2d73746174650001000303046e616d650304010103676574000100030301630102046e616d650504626c756505776964746802030a746578742d636f6c6f72000000000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000
+  differs 3333333333333333333333333333333333
+# 94
+  Layer { id: "s6", type: "symbol", .. } LayerStyle { id: "s6", type: "symbol", .. } LayerTypeInfo { name: "symbol", source: Geometry, from_json: true } Visible
+  json {"id":"s6","layout":{"icon-image":["image",["string",["get","i"]]],"icon-size":2.0,"text-font":["A"]},"source":"s","type":"symbol"}
+  zooms -inf inf
+  visibility null
+  layout Feature|Image
+  state  host 
+  fonts []
+  urls 
+  elevation Undefined null false
+  groups Undefined null
+  wire 000273360173000000000000000000f0ff000000000000f07f000000000202150203010103676574000100030301690100000000000000000000000000010000004000000000000000000000000000010101410000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+  read 0 true false
+  copy {"id":"copy","layout":{"icon-image":["image",["string",["get","i"]]],"icon-size":2.0,"text-font":["A"]},"source":"s","type":"symbol"}
+  evaluated Normal None None mask 1111111111 state  host 
+  paint 000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000
+  overrides 000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000
+  overrides 000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000
+  differs 33333333333333333333333333333333333
+# 95
+  err layer 's7': enable experimental style features to use 'org.maplibre.mlnrs:symbol-collision-groups'
+# 96
+  Layer { id: "s7", type: "symbol", .. } LayerStyle { id: "s7", type: "symbol", .. } LayerTypeInfo { name: "symbol", source: Geometry, from_json: true } Visible
+  json {"id":"s7","layout":{"org.maplibre.mlnrs:symbol-collision-groups":["a","b"],"text-field":["format",["to-string",["get","name"]],{}]},"source":"s","type":"symbol"}
+  zooms -inf inf
+  visibility null
+  layout Feature
+  state  host 
+  fonts [["Open Sans Regular", "Arial Unicode MS Regular"]]
+  urls 
+  elevation Undefined null false
+  groups Constant ["a","b"]
+  wire 000273370173000000000000000000f0ff000000000000f07f000000000000000000000000000000000102016101620000000000000000000202030e0103030101036765740001000303046e616d6500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+  read 0 true false
+  copy {"id":"copy","layout":{"org.maplibre.mlnrs:symbol-collision-groups":["a","b"],"text-field":["format",["to-string",["get","name"]],{}]},"source":"s","type":"symbol"}
+  evaluated Normal None None mask 1111111111 state  host 
+  paint 000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000
+  overrides 000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000
+  overrides 000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000000000000000000000000000000000803f000000000000000000000000000000000000000000000000000000000000803f0000000000000000000000
+  differs 333333333333333333333333333333333333
+# 97
+  ok new true property Constant [] differs true
+# 98
+  err [1][0]: Unknown expression "distance-from-center". If you wanted a literal array, use ["literal", [...]]. new false property Undefined null differs false
+# 99
+  log WARN mln_style::parse_style no extension registered the style member member=org.example:one place=a layer
+  Layer { id: "m", type: "line", .. } LayerStyle { id: "m", type: "line", .. } LayerTypeInfo { name: "line", source: Geometry, from_json: true } Visible
+  json {"id":"m","org.example:one":{"a":[1.5,null],"b":1},"paint":{"line-color":"rgba(255,0,0,1)"},"source":"s","type":"line"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 00016d0173000000000000000000f0ff000000000000f07f000000000000000000010000803f00000000000000000000803f0000000000000000000000000000000000000000000000000000000000000000000000
+  read 0 true false
+  copy {"id":"copy","org.example:one":{"a":[1.5,null],"b":1},"source":"s","type":"line"}
+  evaluated Normal None None mask 111111111 state  host 
+  paint 0000000000000000803f00000000000000000000803f010000000000000000000000000000000000000000000000000000000000803f0000000000000000803f01000000000000000000000000000000000000803f000000803f
+  differs 3333333333333333333333333333333333333
+# 100
+  log WARN mln_style::parse_style no extension registered the style member member=org.maplibre.mlnrs:target place=a layer
+  Layer { id: "m", type: "line", .. } LayerStyle { id: "m", type: "line", .. } LayerTypeInfo { name: "line", source: Geometry, from_json: true } Visible
+  json {"id":"m","org.maplibre.mlnrs:target":"heat","source":"s","type":"line"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 00016d0173000000000000000000f0ff000000000000f07f000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+  read 0 true false
+  copy {"id":"copy","org.maplibre.mlnrs:target":"heat","source":"s","type":"line"}
+  evaluated Normal None None mask 111111111 state  host 
+  paint 0000000000000000000000000000000000000000803f010000000000000000000000000000000000000000000000000000000000803f0000000000000000803f01000000000000000000000000000000000000803f000000803f
+  differs 33333333333333333333333333333333333330
+# 101
+  log WARN mln_style::parse_style no extension registered the style member member=org.maplibre.mlnrs:target place=a layer
+  Layer { id: "m", type: "line", .. } LayerStyle { id: "m", type: "line", .. } LayerTypeInfo { name: "line", source: Geometry, from_json: true } Visible
+  json {"id":"m","org.maplibre.mlnrs:target":3,"source":"s","type":"line"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 00016d0173000000000000000000f0ff000000000000f07f000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+  read 0 true false
+  copy {"id":"copy","org.maplibre.mlnrs:target":3,"source":"s","type":"line"}
+  evaluated Normal None None mask 111111111 state  host 
+  paint 0000000000000000000000000000000000000000803f010000000000000000000000000000000000000000000000000000000000803f0000000000000000803f01000000000000000000000000000000000000803f000000803f
+  differs 333333333333333333333333333333333333300
+# 102
+  log WARN mln_style::parse_style no extension registered the style member member=org.maplibre.mlnrs:target place=a layer
+  Layer { id: "m", type: "line", .. } LayerStyle { id: "m", type: "line", .. } LayerTypeInfo { name: "line", source: Geometry, from_json: true } Visible
+  json {"id":"m","org.maplibre.mlnrs:target":"heat","source":"s","type":"line"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 00016d0173000000000000000000f0ff000000000000f07f000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
+  read 0 true false
+  copy {"id":"copy","org.maplibre.mlnrs:target":"heat","source":"s","type":"line"}
+  evaluated Normal None None mask 111111111 state  host 
+  paint 0000000000000000000000000000000000000000803f010000000000000000000000000000000000000000000000000000000000803f0000000000000000803f01000000000000000000000000000000000000803f000000803f
+  differs 3333333333333333333333333333333333333000
+# 103
+  err layer must be an object
+# 104
+  err layer must have an id
+# 105
+  err layer id must be a string
+# 106
+  err layer must have a type
+# 107
+  err layer type must be a string
+# 108
+  err Unsupported layer type! Null factory for type: nope
+# 109
+  err Error parsing layer e of type: line
+# 110
+  err Error parsing layer e of type: line
+# 111
+  err value must be a number
+# 112
+  err value must be a number
+# 113
+  err filter value must be a non empty array
+# 114
+  err Expected arguments of type (string) | (string, object), but found () instead.
+# 115
+  err value must be a string
+# 116
+  Layer { id: "e", type: "background", .. } LayerStyle { id: "e", type: "background", .. } LayerTypeInfo { name: "background", source: None, from_json: true } Visible
+  json {"id":"e","type":"background"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 00016500000000000000000000f0ff000000000000f07f00000000000000000000
+  read 0 true false
+  copy {"id":"copy","type":"background"}
+  evaluated Normal None None mask 0 state  host 
+  paint 000000000000000000000000000000803f000000803f0100000000
+  differs 00333333333333333333333333333333333333333
+# 117
+  err layer 'e': layout must be an object
+# 118
+  err layer 'e': paint must be an object
+# 119
+  err value must be a valid enumeration value
+# 120
+  err layer 'e' doesn't support property 'line-color'
+# 121
+  err layer 'e' doesn't support property 'line-cap'
+# 122
+  err Expected arguments of type (string) | (string, object), but found () instead.
+# 123
+  Layer { id: "e", type: "line", .. } LayerStyle { id: "e", type: "line", .. } LayerTypeInfo { name: "line", source: Geometry, from_json: true } Visible
+  json {"id":"e","paint":{"line-blur":["pitch"],"line-width":["pitch"]},"source":"s","type":"line"}
+  zooms -inf inf
+  visibility null
+  layout None
+  state  host 
+  fonts []
+  urls 
+  elevation none false
+  groups none
+  wire 0001650173000000000000000000f0ff000000000000f07f00000000000002020105706974636800000000000000000000000000000000000000000000000000000000000000000000000000000000000202010570697463680000000000000000
+  read 0 true false
+  copy {"id":"copy","source":"s","type":"line"}
+  evaluated Normal Camera None mask 111111111 state  host 
+  paint 0000000000000000000000000000000000000000803f010000000000000000000000000000000000000000000000000000000000803f0000000000000000803f0100000000000000000000000000000000000000000000000000
+  differs 333333333333333333333333333333333333300003
+# 124
+  err visibility expressions may only use the "global-state" expression

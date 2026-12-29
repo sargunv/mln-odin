@@ -1,0 +1,6 @@
+member 0
+tables error the glyf table is missing
+member 1 error An offset was out of bounds
+member 2 error Invalid sfnt version 0x01020304
+member 3
+tables error the glyf table is missing

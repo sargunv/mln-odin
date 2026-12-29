@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+#MISE description="Build the benchmarks and run them, or compare them with another commit's"
+#USAGE flag "--build" help="Only build tools/bench, optimized, and print its path"
+#USAGE flag "--layout-probe" help="Build with MLN_BENCH_LAYOUT_PROBE, into target/release/bench-layout-probe"
+#USAGE flag "--compare <ref>" help="Compare this checkout's benchmarks with the commit's"
+#USAGE arg "[args]..." var=#true help="Arguments to the bench tool, such as `--filter micro/`"
+# Without --filter it runs every scenario. It needs the benchmarks' map data
+# (`mise run bench:fixtures`).
+set -euo pipefail
+eval "set -- ${usage_args:-}"
+flags=()
+if [[ ${usage_build:-false} == true ]]; then
+    flags+=(--build)
+fi
+if [[ ${usage_layout_probe:-false} == true ]]; then
+    flags+=(--layout-probe)
+fi
+if [[ -n ${usage_compare:-} ]]; then
+    flags+=(--compare "$usage_compare")
+fi
+exec sh build.sh bench ${flags[@]+"${flags[@]}"} -- "$@"

@@ -1,0 +1,32 @@
+{
+"package": "mln-rs-example-common",
+"binaries": [
+ {"binary_id":"mln-rs-example-common","binary_name":"mln_example_common","cargo_kind":"lib"}
+],
+"tests": [
+ {"binary_id":"mln-rs-example-common","path":"catalog::tests::camera_takes_a_center_and_a_zoom","result":"pass"},
+ {"binary_id":"mln-rs-example-common","path":"catalog::tests::shared_catalog_is_valid","result":"pass"},
+ {"binary_id":"mln-rs-example-common","path":"lab::camera::tests::camera_panel_tabs_configure_limits_and_per_axis_elasticity","result":"pass"},
+ {"binary_id":"mln-rs-example-common","path":"lab::lod::tests::the_controls_set_the_maps_tile_settings_and_the_tile_overlays","result":"pass"},
+ {"binary_id":"mln-rs-example-common","path":"lab::probes::forecast::tests::a_failed_forecast_says_so","result":"pass"},
+ {"binary_id":"mln-rs-example-common","path":"lab::probes::forecast::tests::a_gpu_map_draws_the_icons_and_pattern_from_one_shared_texture","result":"pass"},
+ {"binary_id":"mln-rs-example-common","path":"lab::probes::forecast::tests::forecast_publishes_dynamic_frames_without_editing_the_style","result":"pass"},
+ {"binary_id":"mln-rs-example-common","path":"lab::probes::landmarks::tests::offset_ring_expands_outward_regardless_of_winding","result":"pass"},
+ {"binary_id":"mln-rs-example-common","path":"lab::probes::landmarks::tests::parses_assets_and_builds_liberty_layers_with_clip","result":"pass"},
+ {"binary_id":"mln-rs-example-common","path":"lab::probes::roof_gallery::tests::the_gallery_shows_every_roof_shape_of_the_style_spec","result":"pass"},
+ {"binary_id":"mln-rs-example-common","path":"lab::probes::starfield::tests::controls_edit_the_selected_population_and_keep_the_other_stars","result":"pass"},
+ {"binary_id":"mln-rs-example-common","path":"lab::probes::tests::aerial_video_updates_coordinates_and_scrubs_without_reopening_player","result":"pass"},
+ {"binary_id":"mln-rs-example-common","path":"lab::probes::tests::every_showcase_has_a_unique_id_plain_copy_and_serializable_controls","result":"pass"},
+ {"binary_id":"mln-rs-example-common","path":"lab::probes::tests::follow_gesture_options_anchor_zoom_and_rotate_at_camera_center","result":"pass"},
+ {"binary_id":"mln-rs-example-common","path":"lab::probes::tests::global_atmosphere_plays_concurrent_feeds_scrubs_and_reorders_without_reopening","result":"pass"},
+ {"binary_id":"mln-rs-example-common","path":"lab::probes::tests::live_location_ticks_smoothly_and_unlocks_on_pan","result":"pass"},
+ {"binary_id":"mln-rs-example-common","path":"lab::probes::tests::open_now_default_timestamp_is_wednesday_afternoon","result":"pass"},
+ {"binary_id":"mln-rs-example-common","path":"lab::probes::tests::runtime_overlay_layers_validate_against_lab_registry","result":"pass"},
+ {"binary_id":"mln-rs-example-common","path":"lab::probes::tests::standalone_showcase_styles_parse_against_lab_registry","result":"pass"},
+ {"binary_id":"mln-rs-example-common","path":"style::tests::only_a_geographic_style_projection_gives_way_to_an_override","result":"pass"},
+ {"binary_id":"mln-rs-example-common","path":"style::tests::terrain_takes_an_optional_hillshade_and_sky","result":"pass"},
+ {"binary_id":"mln-rs-example-common","path":"tests::registry_registers_all_lab_plugins","result":"pass"},
+ {"binary_id":"mln-rs-example-common","path":"tests::the_arctic_style_draws_in_epsg_3413","result":"pass"},
+ {"binary_id":"mln-rs-example-common","path":"theme::tests::tokens_parse_for_both_polarities","result":"pass"}
+]
+}

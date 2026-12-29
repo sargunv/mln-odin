@@ -1,0 +1,64 @@
+file 5352
+font 0
+head loca_format 0
+loca short len=6 empty=false ascending=true
+glyf len=350
+g 0 raw 0 0 empty gg=ok_none
+g 1 raw 0 110 simple n=1 bbox=160,-20,1069,1098 data=110 min=0..110 min_bytes=110 gg=ok_some
+  simple n=1 bbox=160,-20,1069,1098 data=110 min=0..110 min_bytes=110
+  ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..62 62..110
+  ends [17]
+  instr len=48 bytes=48 fnv=1380ea6bce9f652b
+  gdata len=48 fnv=0ac7b6fa4cb3311b
+  npts 18 overlap=false
+  pts 18 922,0,o- 895,147,o- 885,147,o- 780,-20,-- 551,-20,o- 160,-20,-- 160,381,o- 160,1098,o- 342,1098,o- 342,391,o- 342,131,-- 578,131,o- 739,131,-- 887,316,-- 887,528,o- 887,1098,o- 1069,1098,o- 1069,0,o-
+  fast_i32 ok = pts
+  fast_f32 = i32
+  fast_f26 = i32
+  fast_fixed = i32
+  fast_badlen err Specified array length not a multiple of item size
+g 2 raw 110 218 simple n=2 bbox=330,1292,897,1497 data=108 min=0..108 min_bytes=108 gg=ok_some
+  simple n=2 bbox=330,1292,897,1497 data=108 min=0..108 min_bytes=108
+  ranges 0..2 2..4 4..6 6..8 8..10 10..14 14..16 16..71 71..108
+  ends [7,15]
+  instr len=55 bytes=55 fnv=764b6c55dfd6c2fa
+  gdata len=37 fnv=c028027db9d06338
+  npts 16 overlap=false
+  pts 16 426,1497,o- 522,1497,-- 522,1395,o- 522,1292,-- 426,1292,o- 330,1292,-- 330,1395,o- 330,1497,-- 801,1497,o- 897,1497,-- 897,1395,o- 897,1292,-- 801,1292,o- 705,1292,-- 705,1395,o- 705,1497,--
+  fast_i32 ok = pts
+  fast_f32 = i32
+  fast_f26 = i32
+  fast_fixed = i32
+  fast_badlen err Specified array length not a multiple of item size
+g 3 raw 218 286 simple n=1 bbox=418,1241,811,1569 data=68 min=0..68 min_bytes=68 gg=ok_some
+  simple n=1 bbox=418,1241,811,1569 data=68 min=0..68 min_bytes=68
+  ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..45 45..68
+  ends [7]
+  instr len=31 bytes=31 fnv=0802906dbc48595c
+  gdata len=23 fnv=f1094b38f2d2828f
+  npts 8 overlap=false
+  pts 8 418,1268,o- 512,1401,-- 592,1569,o- 811,1569,o- 811,1548,o- 699,1375,-- 539,1241,o- 418,1241,o-
+  fast_i32 ok = pts
+  fast_f32 = i32
+  fast_f26 = i32
+  fast_fixed = i32
+  fast_badlen err Specified array length not a multiple of item size
+g 4 raw 286 334 composite n=-1 bbox=160,-20,1069,1497 data=48 min=0..48 min_bytes=48 gg=ok_some
+  composite n=-1 bbox=160,-20,1069,1497 data=48 min=0..48 min_bytes=48
+  ranges 0..2 2..4 4..6 6..8 8..10 10..48
+  cdata len=38 fnv=495f699bac0261fd
+  comp flags=0x0226 gid=1 anchor=off(0,0) xf=16384,0,0,16384 af=0x0002 tf=0x0000
+  comp flags=0x0106 gid=2 anchor=off(2,0) xf=16384,0,0,16384 af=0x0002 tf=0x0000
+  gf 1:0x0226 2:0x0106
+  cai 2 some 23 2e3d5ac5f2e52c94
+  instructions some 23 2e3d5ac5f2e52c94
+g 5 raw 334 350 composite n=-1 bbox=418,1241,811,1569 data=16 min=0..16 min_bytes=16 gg=ok_some
+  composite n=-1 bbox=418,1241,811,1569 data=16 min=0..16 min_bytes=16
+  ranges 0..2 2..4 4..6 6..8 8..10 10..16
+  cdata len=6 fnv=5db78e0afc2a2ce8
+  comp flags=0x0206 gid=3 anchor=off(0,0) xf=16384,0,0,16384 af=0x0002 tf=0x0000
+  gf 3:0x0206
+  cai 1 none
+  instructions none
+g 6 raw 350 None none gg=err:An offset was out of bounds
+g 7 raw None None none gg=err:An offset was out of bounds

@@ -1,0 +1,99 @@
+package mln_builtins
+
+import "core:math"
+import "core:slice"
+import mln_style "mln:style"
+import "mln:support"
+
+// The coordinate, rounded, at which the line from `a0` to `a1` on one axis
+// meets `edge` on the other, along which it goes from `b0` to `b1`.
+@(private = "file", require_results)
+intersect :: proc(a0, a1, edge, b0, b1: i16) -> i16 {
+	t := (f32(edge) - f32(b0)) / (f32(b1) - f32(b0))
+	return support.saturating_cast(i16, math.round(f32(a0) + (f32(a1) - f32(a0)) * t))
+}
+
+// Cuts `segment` where it leaves the side of the line at `edge` where `inside`
+// holds, with `cut` giving the point where it crosses that line. False if the
+// segment is entirely outside.
+//
+// `inside` and `cut` get `edge` first.
+@(private = "file", require_results)
+clip_segment :: proc(
+	segment: ^[2]mln_style.Geometry_Coordinate,
+	edge: i16,
+	$inside: proc(edge: i16, p: mln_style.Geometry_Coordinate) -> bool,
+	$cut: proc(edge: i16, p0, p1: mln_style.Geometry_Coordinate) -> mln_style.Geometry_Coordinate,
+) -> bool {
+	p0, p1 := segment[0], segment[1]
+	p0_inside, p1_inside := inside(edge, p0), inside(edge, p1)
+	switch {
+	case !p0_inside && !p1_inside:
+		return false
+	case !p0_inside:
+		segment[0] = cut(edge, p0, p1)
+	case !p1_inside:
+		segment[1] = cut(edge, p0, p1)
+	}
+	return true
+}
+
+// Clips one segment to a half-open box. A crossing may end on either
+// side, but a segment along the upper bound belongs to the next box. Not ok if
+// the segment is entirely outside.
+@(private, require_results)
+clip_to_box :: proc(
+	segment: [2]mln_style.Geometry_Coordinate,
+	x1, y1, x2, y2: i16,
+) -> (
+	clipped: [2]mln_style.Geometry_Coordinate,
+	ok: bool,
+) {
+	at_x :: proc(x: i16, p0, p1: mln_style.Geometry_Coordinate) -> mln_style.Geometry_Coordinate {
+		return {x, intersect(p0.y, p1.y, x, p0.x, p1.x)}
+	}
+	at_y :: proc(y: i16, p0, p1: mln_style.Geometry_Coordinate) -> mln_style.Geometry_Coordinate {
+		return {intersect(p0.x, p1.x, y, p0.y, p1.y), y}
+	}
+	right_of :: proc(x1: i16, p: mln_style.Geometry_Coordinate) -> bool {return p.x >= x1}
+	below :: proc(y1: i16, p: mln_style.Geometry_Coordinate) -> bool {return p.y >= y1}
+	left_of :: proc(x2: i16, p: mln_style.Geometry_Coordinate) -> bool {return p.x < x2}
+	above :: proc(y2: i16, p: mln_style.Geometry_Coordinate) -> bool {return p.y < y2}
+
+	segment := segment
+	if clip_segment(&segment, x1, right_of, at_x) &&
+	   clip_segment(&segment, y1, below, at_y) &&
+	   clip_segment(&segment, x2, left_of, at_x) &&
+	   clip_segment(&segment, y2, above, at_y) {
+		return segment, true
+	}
+	return {}, false
+}
+
+// Clips `lines` to the box `[x1, x2) × [y1, y2)`. A segment that crosses
+// the box is cut where it meets an edge, so it can end on `x2` or `y2`.
+// Consecutive clipped segments that meet are joined into one line, also
+// across the input lines. Returns memory from `allocator`; free it with
+// `mln_style.tile_feature_geometry_collection_destroy`.
+@(private, require_results)
+clip_lines :: proc(
+	lines: ^mln_style.Tile_Feature_Geometry_Collection,
+	x1, y1, x2, y2: i16,
+	allocator := context.allocator,
+) -> mln_style.Tile_Feature_Geometry_Collection {
+	clipped_lines := mln_style.tile_feature_geometry_collection_make(allocator)
+	for line in lines.rings {
+		for i in 1 ..< len(line) {
+			segment := clip_to_box({line[i - 1], line[i]}, x1, y1, x2, y2) or_continue
+			if count := len(clipped_lines.rings); count > 0 {
+				last := &clipped_lines.rings[count - 1]
+				if last[len(last) - 1] == segment[0] {
+					append(last, segment[1])
+					continue
+				}
+			}
+			append(&clipped_lines.rings, slice.clone_to_dynamic(segment[:], allocator))
+		}
+	}
+	return clipped_lines
+}

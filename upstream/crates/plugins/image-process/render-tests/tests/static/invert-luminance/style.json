@@ -1,0 +1,47 @@
+{
+  "version": 8,
+  "metadata": {
+    "test": {
+      "width": 128,
+      "height": 96
+    }
+  },
+  "org.maplibre.mlnrs:targets": [
+    {
+      "id": "raster"
+    }
+  ],
+  "center": [0.0, 0.0],
+  "zoom": 0,
+  "sources": {
+    "gradient": {
+      "type": "raster",
+      "tiles": ["local://tiles/gradient-{z}-{x}-{y}.png"],
+      "maxzoom": 0,
+      "tileSize": 256
+    }
+  },
+  "layers": [
+    {
+      "id": "background",
+      "type": "background",
+      "paint": { "background-color": "#f6efe4" }
+    },
+    {
+      "id": "tile",
+      "type": "raster",
+      "org.maplibre.mlnrs:destination-target": "raster",
+      "source": "gradient"
+    },
+    {
+      "id": "process",
+      "type": "org.maplibre.mlnrs.plugin.image-process",
+      "org.maplibre.mlnrs.plugin:source-target": "raster",
+      "org.maplibre.mlnrs.plugin:operations": [
+        { "type": "luminance" },
+        { "type": "invert" },
+        { "type": "color", "color": "#1c3f60" }
+      ]
+    }
+  ]
+}

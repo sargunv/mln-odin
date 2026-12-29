@@ -1,0 +1,13 @@
+# The package clause is `mln_` + the directory under the collection, `/` → `_`: every file is checked.
+want gfx/a.odin:1 package-clause
+want engine/tests/layer_type/layer_type.odin:1 package-clause
+want tools/render/main/main.odin:1 package-clause
+-- gfx/a.odin --
+package gfx
+-- engine/tests/layer_type/layer_type.odin --
+package mln_layer_type
+-- tools/render/main/main.odin --
+package mln_tools_render
+
+@(private)
+main :: proc() {}

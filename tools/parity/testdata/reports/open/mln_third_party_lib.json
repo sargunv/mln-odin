@@ -1,0 +1,11 @@
+{
+	"total": 3,
+	"success": 3,
+	"packages": {
+		"mln_third_party_lib": [
+			{"name": "port__lib__tests__parses", "success": true, "status": "pass", "file": "third_party/lib/lib_test.odin"},
+			{"name": "tests__parses", "success": true, "status": "pass", "file": "third_party/lib/lib_test.odin"},
+			{"name": "a__tests__passes", "success": true, "status": "pass", "file": "third_party/lib/lib_test.odin"}
+		]
+	}
+}

@@ -1,0 +1,21 @@
+file 8352
+font 0
+GSUB len 662
+lookup 7 type 6 subtables 2
+ subtable 0 chain len 236
+  chain format 3 min 0..18 bytes 18 data 236
+  c3 format 3 backtrack 1 [18] input 1 [64] lookahead 0 [] seq_lookup_count 1 records [0:8] min 0..18 bytes 18 data 236 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..12 12..14 14..18
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 2 min 0..8
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+ subtable 1 chain len 212
+  chain format 3 min 0..18 bytes 18 data 212
+  c3 format 3 backtrack 1 [18] input 1 [40] lookahead 0 [] seq_lookup_count 1 records [0:9] min 0..18 bytes 18 data 212 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..12 12..14 14..18
+  backtrack_coverage 0 format 1 population 2 min 0..8
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 2 min 0..8
+  input_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+GPOS len 32

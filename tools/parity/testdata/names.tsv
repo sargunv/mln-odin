@@ -1,0 +1,14 @@
+# A comment, as names.tsv has above its header.
+rust_path	kind	odin_dir	odin_file	odin_ident	origin
+mln_demo::a	module	demo	a.odin	a.odin	rust
+mln_demo::a::tests::passes	test	demo	a_test.odin	a__tests__passes	rust
+mln_demo::a::tests::fails_in_odin	test	demo	a_test.odin	a__tests__fails_in_odin	rust
+mln_demo::a::tests::missing_in_odin	test	demo	a_test.odin	a__tests__missing_in_odin	rust
+mln_demo::a::tests::ignored_in_rust	test	demo	a_test.odin	a__tests__ignored_in_rust	rust
+mln_demo::a::tests::fails_in_rust	test	demo	a_test.odin	a__tests__fails_in_rust	rust
+mln_demo::a::tests::r#type::case_1_one	test	demo	a_test.odin	a__tests__type__case_1_one	rust
+mln_demo::b::tests::moved	test	demo/tests/unit	b_test.odin	b__tests__moved	rust
+mln_demo::c::tests::dropped_one	test	demo	c_test.odin	-	dropped: tests unwinding (#[should_panic])
+mln_demo::d::tests::gated	test	demo	d_test.odin	d__tests__gated	rust
+mln_demo[test:integration]::round_trip	test	demo/tests/integration	integration.odin	round_trip	rust
+mln_rs_tool[bin:tool]::tests::runs	test	tools/tool	main_test.odin	tests__runs	rust

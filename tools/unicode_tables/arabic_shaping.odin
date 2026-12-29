@@ -1,0 +1,281 @@
+package mln_tools_unicode_tables
+
+// The tables that the engine's Arabic shaping reads
+// (`engine/text_arabic.odin`): the presentation forms from the `<isolated>`,
+// `<final>`, `<initial>` and `<medial>` decompositions in `UnicodeData.txt`,
+// checked against the joining types in `ArabicShaping.txt`.
+
+import "core:fmt"
+import "core:slice"
+import "core:strings"
+
+@(private = "file")
+LAM :: 0x0644
+@(private = "file")
+TATWEEL :: 0x0640
+@(private = "file")
+SPACE :: 0x0020
+// The decompositions' tags of the forms, in the order the tables store them.
+@(private = "file", rodata)
+form_tags := [4]string{"<isolated>", "<final>", "<initial>", "<medial>"}
+@(private = "file")
+ISOLATED :: 0
+@(private = "file")
+MEDIAL :: 3
+
+// A presentation form, its form's index in form_tags and what it decomposes to.
+@(private = "file")
+Presentation_Form :: struct {
+	code:       u16,
+	form:       int,
+	components: []u32,
+}
+
+// The text of `engine/text_arabic_tables_generated.odin`, from the texts of
+// `ArabicShaping.txt` and `UnicodeData.txt`. Returns memory from
+// `context.allocator`; error text is in temp memory.
+arabic_shaping_table :: proc(arabic_shaping, unicode_data: string) -> (out: string, err: Maybe(string)) {
+	version := ucd_version(arabic_shaping, "ArabicShaping", UNICODE_BIDI_VERSION, "unicode-bidi's") or_return
+	categories := make(map[u32]string)
+	presentation_forms := make([dynamic]Presentation_Form)
+	rows := ucd_rows(unicode_data)
+	defer ucd_rows_destroy(&rows)
+	for fields in ucd_rows_next(&rows) {
+		if len(fields) < 6 {
+			return "", fmt.tprintf("%s isn't a UnicodeData.txt row", debug_fields(fields))
+		}
+		code := code_point(fields[0]) or_return
+		categories[code] = fields[2]
+		decomposition := strings.fields(fields[5], context.temp_allocator)
+		if len(decomposition) == 0 {
+			continue
+		}
+		form := slice.linear_search(form_tags[:], decomposition[0]) or_continue
+		components := make([]u32, len(decomposition) - 1)
+		for component, i in decomposition[1:] {
+			components[i] = code_point(component) or_return
+		}
+		append(&presentation_forms, Presentation_Form{bmp(code) or_return, form, components})
+	}
+	joining_types := joining_types_make(arabic_shaping, categories) or_return
+
+	letters := make(map[u16][4]u16)
+	lam_alef := make(map[u16][2]u16)
+	marks := make(map[u16][2]u16)
+	for p in presentation_forms {
+		components := p.components
+		switch {
+		case len(components) == 1:
+			letter := bmp(components[0]) or_return
+			forms := letters[letter]
+			if forms[p.form] != 0 {
+				return "", fmt.tprintf("two %s forms of U+%04X", form_tags[p.form], components[0])
+			}
+			forms[p.form] = p.code
+			letters[letter] = forms
+		// Lam with a right-joining letter, which ends the join: the
+		// lam-alef ligatures, isolated or final.
+		case len(components) == 2 && components[0] == LAM && joining_types_get(&joining_types, components[1]) == "R":
+			alef := bmp(components[1]) or_return
+			forms := lam_alef[alef]
+			if p.form >= len(forms) {
+				return "", fmt.tprintf("U+%04X is a lam-alef ligature's %s form", p.code, form_tags[p.form])
+			}
+			forms[p.form] = p.code
+			lam_alef[alef] = forms
+		// A mark on its own (on a space) or on a tatweel.
+		case len(components) == 2 &&
+		     joining_types_get(&joining_types, components[1]) == "T" &&
+		     ((p.form == ISOLATED && components[0] == SPACE) || (p.form == MEDIAL && components[0] == TATWEEL)):
+			mark := bmp(components[1]) or_return
+			forms := marks[mark]
+			forms[1 if p.form == MEDIAL else 0] = p.code
+			marks[mark] = forms
+		}
+	}
+
+	letter_keys := sorted_keys(letters)
+	for letter in letter_keys {
+		forms := letters[letter]
+		// A letter has the forms of its joining type, at most: dual-joining
+		// letters all four, right-joining ones isolated and final, and
+		// non-joining ones isolated.
+		joining_type := joining_types_get(&joining_types, u32(letter))
+		possible: int
+		switch joining_type {
+		case "D":
+			possible = 4
+		case "R":
+			possible = 2
+		case "U":
+			possible = 1
+		case:
+			return "", fmt.tprintf("U+%04X has forms but joining type %s", letter, joining_type)
+		}
+		for form in forms[possible:] {
+			if form != 0 {
+				return "", fmt.tprintf("U+%04X (%s) has forms %s", letter, joining_type, debug_forms(forms[:]))
+			}
+		}
+	}
+	lam_alef_keys := sorted_keys(lam_alef)
+	lam_alef_complete := len(lam_alef) > 0
+	for alef in lam_alef_keys {
+		forms := lam_alef[alef]
+		if slice.contains(forms[:], 0) {
+			lam_alef_complete = false
+		}
+	}
+	if !lam_alef_complete {
+		return "", fmt.tprintf("lam-alef ligatures without both forms: %s", debug_form_map(lam_alef, lam_alef_keys))
+	}
+	mark_keys := sorted_keys(marks)
+	marks_complete := len(marks) > 0
+	for mark in mark_keys {
+		if marks[mark][0] == 0 {
+			marks_complete = false
+		}
+	}
+	if !marks_complete {
+		return "", fmt.tprintf("marks without an isolated form: %s", debug_form_map(marks, mark_keys))
+	}
+
+	b := strings.builder_make()
+	fmt.sbprintf(
+		&b,
+		"// Generated by tools/unicode_tables from the Unicode Character Database's\n" +
+		"// ArabicShaping-%s.txt and UnicodeData.txt. Do not edit.\n" +
+		"package mln_engine\n",
+		version,
+	)
+	write_table(
+		&b,
+		{
+			"Each letter with presentation forms, and its isolated, final, initial and",
+			"medial forms (0 where it has none), sorted by letter.",
+		},
+		"letter_forms",
+		"A letter and its forms.",
+		letter_keys,
+		letters,
+	)
+	write_table(
+		&b,
+		{
+			"Each letter that a lam before it ligates with, and the ligature's isolated",
+			"and final forms, sorted by letter.",
+		},
+		"lam_alef_forms",
+		"A letter and the forms of its ligature with a lam before it.",
+		lam_alef_keys,
+		lam_alef,
+	)
+	write_table(
+		&b,
+		{
+			"Each mark with presentation forms, and its forms on its own and on a",
+			"tatweel (0 where it has none), sorted by mark.",
+		},
+		"mark_forms",
+		"A mark and its forms.",
+		mark_keys,
+		marks,
+	)
+	return strings.to_string(b), nil
+}
+
+// Writes the table `<name>_table`, the items of `forms` in the order of `keys`, and
+// their struct, `<Name>_Entry`.
+@(private = "file")
+write_table :: proc(b: ^strings.Builder, doc: []string, name, entry_doc: string, keys: []u16, forms: map[u16][$N]u16) {
+	entry := fmt.tprintf("%s_Entry", ada_case_of_snake(name, context.temp_allocator))
+	fmt.sbprintf(
+		b,
+		"\n// %s\n@(private)\n%s :: struct {{\n\tchar:  u16,\n\tforms: [%d]u16,\n}}\n\n",
+		entry_doc,
+		entry,
+		N,
+	)
+	for line in doc {
+		fmt.sbprintf(b, "// %s\n", line)
+	}
+	fmt.sbprintf(b, "@(private, rodata)\n%s_table := [%d]%s{{\n", name, len(keys), entry)
+	for c in keys {
+		fmt.sbprintf(b, "\t{{0x%04x, {{", c)
+		for form, i in forms[c] {
+			fmt.sbprintf(b, "%s0x%04x", ", " if i > 0 else "", form)
+		}
+		strings.write_string(b, "}},\n")
+	}
+	strings.write_string(b, "}\n")
+}
+
+// `forms` as `[FE80, 0000]`, in temp memory.
+@(private = "file")
+debug_forms :: proc(forms: []u16) -> string {
+	b := strings.builder_make(context.temp_allocator)
+	strings.write_byte(&b, '[')
+	for form, i in forms {
+		fmt.sbprintf(&b, "%s%04X", ", " if i > 0 else "", form)
+	}
+	strings.write_byte(&b, ']')
+	return strings.to_string(b)
+}
+
+// The items of `m` in the order of `keys`, as `{0622: [FEF5, FEF6]}`, in temp
+// memory.
+@(private = "file")
+debug_form_map :: proc(m: map[u16][$N]u16, keys: []u16) -> string {
+	b := strings.builder_make(context.temp_allocator)
+	strings.write_byte(&b, '{')
+	for k, i in keys {
+		forms := m[k]
+		fmt.sbprintf(&b, "%s%04X: %s", ", " if i > 0 else "", k, debug_forms(forms[:]))
+	}
+	strings.write_byte(&b, '}')
+	return strings.to_string(b)
+}
+
+// The joining types of `ArabicShaping.txt`, and the general categories that
+// give the ones it doesn't list.
+Joining_Types :: struct {
+	listed:     map[u32]string, // Borrowed: valid while the ArabicShaping.txt text is.
+	// Each `UnicodeData.txt` row's general category. This leaves out the
+	// characters inside the ranges that `<..., First>` and `<..., Last>` rows
+	// bound, which are all letters, surrogates or private use: `Non_Joining`,
+	// as an absent category gives.
+	categories: map[u32]string, // Borrowed: valid while the UnicodeData.txt text is.
+}
+
+// Takes ownership of `categories`.
+joining_types_make :: proc(
+	arabic_shaping: string,
+	categories: map[u32]string,
+) -> (
+	types: Joining_Types,
+	err: Maybe(string),
+) {
+	listed := make(map[u32]string)
+	rows := ucd_rows(arabic_shaping)
+	defer ucd_rows_destroy(&rows)
+	for fields in ucd_rows_next(&rows) {
+		if len(fields) < 3 {
+			return {}, fmt.tprintf("%s isn't an ArabicShaping.txt row", debug_fields(fields))
+		}
+		listed[code_point(fields[0]) or_return] = fields[2]
+	}
+	return {listed = listed, categories = categories}, nil
+}
+
+joining_types_get :: proc(j: ^Joining_Types, c_: u32) -> string {
+	if joining_type, ok := j.listed[c_]; ok {
+		return joining_type
+	}
+	// ArabicShaping.txt: characters it doesn't list are Transparent if
+	// their general category is Mn, Me or Cf, and Non_Joining otherwise.
+	switch j.categories[c_] {
+	case "Mn", "Me", "Cf":
+		return "T"
+	}
+	return "U"
+}

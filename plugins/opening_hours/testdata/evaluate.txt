@@ -1,0 +1,600 @@
+1780876800 1	24/7
+1780909199 1	24/7
+1780909200 1	24/7
+1780914600 1	24/7
+1780937999 1	24/7
+1780938000 1	24/7
+1780952400 1	24/7
+1781305259 1	24/7
+1781314199 1	24/7
+1781316000 1	24/7
+1781433000 1	24/7
+1798196400 1	24/7
+0 1	24/7
+-1 1	24/7
+-2208988801 0	24/7
+-2208988800 1	24/7
+-62167219201 0	24/7
+-8334601228800 0	24/7
+-8334601228801 !	24/7	opening_hours timestamp out of range: -8334601228801
+253402300799 1	24/7
+253402300800 !	24/7	opening_hours timestamp out of range: 253402300800
+8210266876799 !	24/7	opening_hours timestamp out of range: 8210266876799
+8210266876800 !	24/7	opening_hours timestamp out of range: 8210266876800
+9223372036854775807 !	24/7	opening_hours timestamp out of range: 9223372036854775807
+-9223372036854775808 !	24/7	opening_hours timestamp out of range: -9223372036854775808
+1780876800 0	Mo-Fr 09:00-17:00
+1780909199 0	Mo-Fr 09:00-17:00
+1780909200 1	Mo-Fr 09:00-17:00
+1780914600 1	Mo-Fr 09:00-17:00
+1780937999 1	Mo-Fr 09:00-17:00
+1780938000 0	Mo-Fr 09:00-17:00
+1780952400 0	Mo-Fr 09:00-17:00
+1781305259 0	Mo-Fr 09:00-17:00
+1781314199 0	Mo-Fr 09:00-17:00
+1781316000 0	Mo-Fr 09:00-17:00
+1781433000 0	Mo-Fr 09:00-17:00
+1798196400 1	Mo-Fr 09:00-17:00
+0 0	Mo-Fr 09:00-17:00
+-1 0	Mo-Fr 09:00-17:00
+-2208988801 0	Mo-Fr 09:00-17:00
+-2208988800 0	Mo-Fr 09:00-17:00
+-62167219201 0	Mo-Fr 09:00-17:00
+-8334601228800 0	Mo-Fr 09:00-17:00
+-8334601228801 !	Mo-Fr 09:00-17:00	opening_hours timestamp out of range: -8334601228801
+253402300799 0	Mo-Fr 09:00-17:00
+253402300800 !	Mo-Fr 09:00-17:00	opening_hours timestamp out of range: 253402300800
+8210266876799 !	Mo-Fr 09:00-17:00	opening_hours timestamp out of range: 8210266876799
+8210266876800 !	Mo-Fr 09:00-17:00	opening_hours timestamp out of range: 8210266876800
+9223372036854775807 !	Mo-Fr 09:00-17:00	opening_hours timestamp out of range: 9223372036854775807
+-9223372036854775808 !	Mo-Fr 09:00-17:00	opening_hours timestamp out of range: -9223372036854775808
+1780876800 0	Mo-Fr 08:00-12:00,13:00-18:30; Sa 09:00-14:00; Su,PH off
+1780909199 1	Mo-Fr 08:00-12:00,13:00-18:30; Sa 09:00-14:00; Su,PH off
+1780909200 1	Mo-Fr 08:00-12:00,13:00-18:30; Sa 09:00-14:00; Su,PH off
+1780914600 1	Mo-Fr 08:00-12:00,13:00-18:30; Sa 09:00-14:00; Su,PH off
+1780937999 1	Mo-Fr 08:00-12:00,13:00-18:30; Sa 09:00-14:00; Su,PH off
+1780938000 1	Mo-Fr 08:00-12:00,13:00-18:30; Sa 09:00-14:00; Su,PH off
+1780952400 0	Mo-Fr 08:00-12:00,13:00-18:30; Sa 09:00-14:00; Su,PH off
+1781305259 0	Mo-Fr 08:00-12:00,13:00-18:30; Sa 09:00-14:00; Su,PH off
+1781314199 0	Mo-Fr 08:00-12:00,13:00-18:30; Sa 09:00-14:00; Su,PH off
+1781316000 0	Mo-Fr 08:00-12:00,13:00-18:30; Sa 09:00-14:00; Su,PH off
+1781433000 0	Mo-Fr 08:00-12:00,13:00-18:30; Sa 09:00-14:00; Su,PH off
+1798196400 1	Mo-Fr 08:00-12:00,13:00-18:30; Sa 09:00-14:00; Su,PH off
+0 0	Mo-Fr 08:00-12:00,13:00-18:30; Sa 09:00-14:00; Su,PH off
+-1 0	Mo-Fr 08:00-12:00,13:00-18:30; Sa 09:00-14:00; Su,PH off
+-2208988801 0	Mo-Fr 08:00-12:00,13:00-18:30; Sa 09:00-14:00; Su,PH off
+-2208988800 0	Mo-Fr 08:00-12:00,13:00-18:30; Sa 09:00-14:00; Su,PH off
+-62167219201 0	Mo-Fr 08:00-12:00,13:00-18:30; Sa 09:00-14:00; Su,PH off
+-8334601228800 0	Mo-Fr 08:00-12:00,13:00-18:30; Sa 09:00-14:00; Su,PH off
+-8334601228801 !	Mo-Fr 08:00-12:00,13:00-18:30; Sa 09:00-14:00; Su,PH off	opening_hours timestamp out of range: -8334601228801
+253402300799 0	Mo-Fr 08:00-12:00,13:00-18:30; Sa 09:00-14:00; Su,PH off
+253402300800 !	Mo-Fr 08:00-12:00,13:00-18:30; Sa 09:00-14:00; Su,PH off	opening_hours timestamp out of range: 253402300800
+8210266876799 !	Mo-Fr 08:00-12:00,13:00-18:30; Sa 09:00-14:00; Su,PH off	opening_hours timestamp out of range: 8210266876799
+8210266876800 !	Mo-Fr 08:00-12:00,13:00-18:30; Sa 09:00-14:00; Su,PH off	opening_hours timestamp out of range: 8210266876800
+9223372036854775807 !	Mo-Fr 08:00-12:00,13:00-18:30; Sa 09:00-14:00; Su,PH off	opening_hours timestamp out of range: 9223372036854775807
+-9223372036854775808 !	Mo-Fr 08:00-12:00,13:00-18:30; Sa 09:00-14:00; Su,PH off	opening_hours timestamp out of range: -9223372036854775808
+1780876800 1	Mo-Su 18:00-02:00
+1780909199 0	Mo-Su 18:00-02:00
+1780909200 0	Mo-Su 18:00-02:00
+1780914600 0	Mo-Su 18:00-02:00
+1780937999 0	Mo-Su 18:00-02:00
+1780938000 0	Mo-Su 18:00-02:00
+1780952400 1	Mo-Su 18:00-02:00
+1781305259 1	Mo-Su 18:00-02:00
+1781314199 1	Mo-Su 18:00-02:00
+1781316000 0	Mo-Su 18:00-02:00
+1781433000 0	Mo-Su 18:00-02:00
+1798196400 0	Mo-Su 18:00-02:00
+0 1	Mo-Su 18:00-02:00
+-1 1	Mo-Su 18:00-02:00
+-2208988801 0	Mo-Su 18:00-02:00
+-2208988800 1	Mo-Su 18:00-02:00
+-62167219201 0	Mo-Su 18:00-02:00
+-8334601228800 0	Mo-Su 18:00-02:00
+-8334601228801 !	Mo-Su 18:00-02:00	opening_hours timestamp out of range: -8334601228801
+253402300799 1	Mo-Su 18:00-02:00
+253402300800 !	Mo-Su 18:00-02:00	opening_hours timestamp out of range: 253402300800
+8210266876799 !	Mo-Su 18:00-02:00	opening_hours timestamp out of range: 8210266876799
+8210266876800 !	Mo-Su 18:00-02:00	opening_hours timestamp out of range: 8210266876800
+9223372036854775807 !	Mo-Su 18:00-02:00	opening_hours timestamp out of range: 9223372036854775807
+-9223372036854775808 !	Mo-Su 18:00-02:00	opening_hours timestamp out of range: -9223372036854775808
+1780876800 0	Fr-Sa 22:00-26:00
+1780909199 0	Fr-Sa 22:00-26:00
+1780909200 0	Fr-Sa 22:00-26:00
+1780914600 0	Fr-Sa 22:00-26:00
+1780937999 0	Fr-Sa 22:00-26:00
+1780938000 0	Fr-Sa 22:00-26:00
+1780952400 0	Fr-Sa 22:00-26:00
+1781305259 1	Fr-Sa 22:00-26:00
+1781314199 1	Fr-Sa 22:00-26:00
+1781316000 0	Fr-Sa 22:00-26:00
+1781433000 0	Fr-Sa 22:00-26:00
+1798196400 0	Fr-Sa 22:00-26:00
+0 0	Fr-Sa 22:00-26:00
+-1 0	Fr-Sa 22:00-26:00
+-2208988801 0	Fr-Sa 22:00-26:00
+-2208988800 0	Fr-Sa 22:00-26:00
+-62167219201 0	Fr-Sa 22:00-26:00
+-8334601228800 0	Fr-Sa 22:00-26:00
+-8334601228801 !	Fr-Sa 22:00-26:00	opening_hours timestamp out of range: -8334601228801
+253402300799 1	Fr-Sa 22:00-26:00
+253402300800 !	Fr-Sa 22:00-26:00	opening_hours timestamp out of range: 253402300800
+8210266876799 !	Fr-Sa 22:00-26:00	opening_hours timestamp out of range: 8210266876799
+8210266876800 !	Fr-Sa 22:00-26:00	opening_hours timestamp out of range: 8210266876800
+9223372036854775807 !	Fr-Sa 22:00-26:00	opening_hours timestamp out of range: 9223372036854775807
+-9223372036854775808 !	Fr-Sa 22:00-26:00	opening_hours timestamp out of range: -9223372036854775808
+1780876800 0	Jan-Mar 10:00-16:00; Apr-Oct 09:00-20:00
+1780909199 0	Jan-Mar 10:00-16:00; Apr-Oct 09:00-20:00
+1780909200 1	Jan-Mar 10:00-16:00; Apr-Oct 09:00-20:00
+1780914600 1	Jan-Mar 10:00-16:00; Apr-Oct 09:00-20:00
+1780937999 1	Jan-Mar 10:00-16:00; Apr-Oct 09:00-20:00
+1780938000 1	Jan-Mar 10:00-16:00; Apr-Oct 09:00-20:00
+1780952400 0	Jan-Mar 10:00-16:00; Apr-Oct 09:00-20:00
+1781305259 0	Jan-Mar 10:00-16:00; Apr-Oct 09:00-20:00
+1781314199 0	Jan-Mar 10:00-16:00; Apr-Oct 09:00-20:00
+1781316000 0	Jan-Mar 10:00-16:00; Apr-Oct 09:00-20:00
+1781433000 1	Jan-Mar 10:00-16:00; Apr-Oct 09:00-20:00
+1798196400 0	Jan-Mar 10:00-16:00; Apr-Oct 09:00-20:00
+0 0	Jan-Mar 10:00-16:00; Apr-Oct 09:00-20:00
+-1 0	Jan-Mar 10:00-16:00; Apr-Oct 09:00-20:00
+-2208988801 0	Jan-Mar 10:00-16:00; Apr-Oct 09:00-20:00
+-2208988800 0	Jan-Mar 10:00-16:00; Apr-Oct 09:00-20:00
+-62167219201 0	Jan-Mar 10:00-16:00; Apr-Oct 09:00-20:00
+-8334601228800 0	Jan-Mar 10:00-16:00; Apr-Oct 09:00-20:00
+-8334601228801 !	Jan-Mar 10:00-16:00; Apr-Oct 09:00-20:00	opening_hours timestamp out of range: -8334601228801
+253402300799 0	Jan-Mar 10:00-16:00; Apr-Oct 09:00-20:00
+253402300800 !	Jan-Mar 10:00-16:00; Apr-Oct 09:00-20:00	opening_hours timestamp out of range: 253402300800
+8210266876799 !	Jan-Mar 10:00-16:00; Apr-Oct 09:00-20:00	opening_hours timestamp out of range: 8210266876799
+8210266876800 !	Jan-Mar 10:00-16:00; Apr-Oct 09:00-20:00	opening_hours timestamp out of range: 8210266876800
+9223372036854775807 !	Jan-Mar 10:00-16:00; Apr-Oct 09:00-20:00	opening_hours timestamp out of range: 9223372036854775807
+-9223372036854775808 !	Jan-Mar 10:00-16:00; Apr-Oct 09:00-20:00	opening_hours timestamp out of range: -9223372036854775808
+1780876800 0	Jun 08-12 10:00-11:00
+1780909199 0	Jun 08-12 10:00-11:00
+1780909200 0	Jun 08-12 10:00-11:00
+1780914600 1	Jun 08-12 10:00-11:00
+1780937999 0	Jun 08-12 10:00-11:00
+1780938000 0	Jun 08-12 10:00-11:00
+1780952400 0	Jun 08-12 10:00-11:00
+1781305259 0	Jun 08-12 10:00-11:00
+1781314199 0	Jun 08-12 10:00-11:00
+1781316000 0	Jun 08-12 10:00-11:00
+1781433000 0	Jun 08-12 10:00-11:00
+1798196400 0	Jun 08-12 10:00-11:00
+0 0	Jun 08-12 10:00-11:00
+-1 0	Jun 08-12 10:00-11:00
+-2208988801 0	Jun 08-12 10:00-11:00
+-2208988800 0	Jun 08-12 10:00-11:00
+-62167219201 0	Jun 08-12 10:00-11:00
+-8334601228800 0	Jun 08-12 10:00-11:00
+-8334601228801 !	Jun 08-12 10:00-11:00	opening_hours timestamp out of range: -8334601228801
+253402300799 0	Jun 08-12 10:00-11:00
+253402300800 !	Jun 08-12 10:00-11:00	opening_hours timestamp out of range: 253402300800
+8210266876799 !	Jun 08-12 10:00-11:00	opening_hours timestamp out of range: 8210266876799
+8210266876800 !	Jun 08-12 10:00-11:00	opening_hours timestamp out of range: 8210266876800
+9223372036854775807 !	Jun 08-12 10:00-11:00	opening_hours timestamp out of range: 9223372036854775807
+-9223372036854775808 !	Jun 08-12 10:00-11:00	opening_hours timestamp out of range: -9223372036854775808
+1780876800 0	week 1-53/2 Mo 10:00-22:00
+1780909199 0	week 1-53/2 Mo 10:00-22:00
+1780909200 0	week 1-53/2 Mo 10:00-22:00
+1780914600 0	week 1-53/2 Mo 10:00-22:00
+1780937999 0	week 1-53/2 Mo 10:00-22:00
+1780938000 0	week 1-53/2 Mo 10:00-22:00
+1780952400 0	week 1-53/2 Mo 10:00-22:00
+1781305259 0	week 1-53/2 Mo 10:00-22:00
+1781314199 0	week 1-53/2 Mo 10:00-22:00
+1781316000 0	week 1-53/2 Mo 10:00-22:00
+1781433000 0	week 1-53/2 Mo 10:00-22:00
+1798196400 0	week 1-53/2 Mo 10:00-22:00
+0 0	week 1-53/2 Mo 10:00-22:00
+-1 0	week 1-53/2 Mo 10:00-22:00
+-2208988801 0	week 1-53/2 Mo 10:00-22:00
+-2208988800 0	week 1-53/2 Mo 10:00-22:00
+-62167219201 0	week 1-53/2 Mo 10:00-22:00
+-8334601228800 0	week 1-53/2 Mo 10:00-22:00
+-8334601228801 !	week 1-53/2 Mo 10:00-22:00	opening_hours timestamp out of range: -8334601228801
+253402300799 0	week 1-53/2 Mo 10:00-22:00
+253402300800 !	week 1-53/2 Mo 10:00-22:00	opening_hours timestamp out of range: 253402300800
+8210266876799 !	week 1-53/2 Mo 10:00-22:00	opening_hours timestamp out of range: 8210266876799
+8210266876800 !	week 1-53/2 Mo 10:00-22:00	opening_hours timestamp out of range: 8210266876800
+9223372036854775807 !	week 1-53/2 Mo 10:00-22:00	opening_hours timestamp out of range: 9223372036854775807
+-9223372036854775808 !	week 1-53/2 Mo 10:00-22:00	opening_hours timestamp out of range: -9223372036854775808
+1780876800 0	2026 Mo-We 10:00-22:00 unknown
+1780909199 0	2026 Mo-We 10:00-22:00 unknown
+1780909200 0	2026 Mo-We 10:00-22:00 unknown
+1780914600 0	2026 Mo-We 10:00-22:00 unknown
+1780937999 0	2026 Mo-We 10:00-22:00 unknown
+1780938000 0	2026 Mo-We 10:00-22:00 unknown
+1780952400 0	2026 Mo-We 10:00-22:00 unknown
+1781305259 0	2026 Mo-We 10:00-22:00 unknown
+1781314199 0	2026 Mo-We 10:00-22:00 unknown
+1781316000 0	2026 Mo-We 10:00-22:00 unknown
+1781433000 0	2026 Mo-We 10:00-22:00 unknown
+1798196400 0	2026 Mo-We 10:00-22:00 unknown
+0 0	2026 Mo-We 10:00-22:00 unknown
+-1 0	2026 Mo-We 10:00-22:00 unknown
+-2208988801 0	2026 Mo-We 10:00-22:00 unknown
+-2208988800 0	2026 Mo-We 10:00-22:00 unknown
+-62167219201 0	2026 Mo-We 10:00-22:00 unknown
+-8334601228800 0	2026 Mo-We 10:00-22:00 unknown
+-8334601228801 !	2026 Mo-We 10:00-22:00 unknown	opening_hours timestamp out of range: -8334601228801
+253402300799 0	2026 Mo-We 10:00-22:00 unknown
+253402300800 !	2026 Mo-We 10:00-22:00 unknown	opening_hours timestamp out of range: 253402300800
+8210266876799 !	2026 Mo-We 10:00-22:00 unknown	opening_hours timestamp out of range: 8210266876799
+8210266876800 !	2026 Mo-We 10:00-22:00 unknown	opening_hours timestamp out of range: 8210266876800
+9223372036854775807 !	2026 Mo-We 10:00-22:00 unknown	opening_hours timestamp out of range: 9223372036854775807
+-9223372036854775808 !	2026 Mo-We 10:00-22:00 unknown	opening_hours timestamp out of range: -9223372036854775808
+1780876800 0	Mo 10:00-11:00 || Mo 21:00-22:00 "on call"
+1780909199 0	Mo 10:00-11:00 || Mo 21:00-22:00 "on call"
+1780909200 0	Mo 10:00-11:00 || Mo 21:00-22:00 "on call"
+1780914600 1	Mo 10:00-11:00 || Mo 21:00-22:00 "on call"
+1780937999 0	Mo 10:00-11:00 || Mo 21:00-22:00 "on call"
+1780938000 0	Mo 10:00-11:00 || Mo 21:00-22:00 "on call"
+1780952400 0	Mo 10:00-11:00 || Mo 21:00-22:00 "on call"
+1781305259 0	Mo 10:00-11:00 || Mo 21:00-22:00 "on call"
+1781314199 0	Mo 10:00-11:00 || Mo 21:00-22:00 "on call"
+1781316000 0	Mo 10:00-11:00 || Mo 21:00-22:00 "on call"
+1781433000 0	Mo 10:00-11:00 || Mo 21:00-22:00 "on call"
+1798196400 0	Mo 10:00-11:00 || Mo 21:00-22:00 "on call"
+0 0	Mo 10:00-11:00 || Mo 21:00-22:00 "on call"
+-1 0	Mo 10:00-11:00 || Mo 21:00-22:00 "on call"
+-2208988801 0	Mo 10:00-11:00 || Mo 21:00-22:00 "on call"
+-2208988800 0	Mo 10:00-11:00 || Mo 21:00-22:00 "on call"
+-62167219201 0	Mo 10:00-11:00 || Mo 21:00-22:00 "on call"
+-8334601228800 0	Mo 10:00-11:00 || Mo 21:00-22:00 "on call"
+-8334601228801 !	Mo 10:00-11:00 || Mo 21:00-22:00 "on call"	opening_hours timestamp out of range: -8334601228801
+253402300799 0	Mo 10:00-11:00 || Mo 21:00-22:00 "on call"
+253402300800 !	Mo 10:00-11:00 || Mo 21:00-22:00 "on call"	opening_hours timestamp out of range: 253402300800
+8210266876799 !	Mo 10:00-11:00 || Mo 21:00-22:00 "on call"	opening_hours timestamp out of range: 8210266876799
+8210266876800 !	Mo 10:00-11:00 || Mo 21:00-22:00 "on call"	opening_hours timestamp out of range: 8210266876800
+9223372036854775807 !	Mo 10:00-11:00 || Mo 21:00-22:00 "on call"	opening_hours timestamp out of range: 9223372036854775807
+-9223372036854775808 !	Mo 10:00-11:00 || Mo 21:00-22:00 "on call"	opening_hours timestamp out of range: -9223372036854775808
+1780876800 0	sunrise-sunset
+1780909199 1	sunrise-sunset
+1780909200 1	sunrise-sunset
+1780914600 1	sunrise-sunset
+1780937999 1	sunrise-sunset
+1780938000 1	sunrise-sunset
+1780952400 0	sunrise-sunset
+1781305259 0	sunrise-sunset
+1781314199 0	sunrise-sunset
+1781316000 0	sunrise-sunset
+1781433000 1	sunrise-sunset
+1798196400 1	sunrise-sunset
+0 0	sunrise-sunset
+-1 0	sunrise-sunset
+-2208988801 0	sunrise-sunset
+-2208988800 0	sunrise-sunset
+-62167219201 0	sunrise-sunset
+-8334601228800 0	sunrise-sunset
+-8334601228801 !	sunrise-sunset	opening_hours timestamp out of range: -8334601228801
+253402300799 0	sunrise-sunset
+253402300800 !	sunrise-sunset	opening_hours timestamp out of range: 253402300800
+8210266876799 !	sunrise-sunset	opening_hours timestamp out of range: 8210266876799
+8210266876800 !	sunrise-sunset	opening_hours timestamp out of range: 8210266876800
+9223372036854775807 !	sunrise-sunset	opening_hours timestamp out of range: 9223372036854775807
+-9223372036854775808 !	sunrise-sunset	opening_hours timestamp out of range: -9223372036854775808
+1780876800 0	10:00+
+1780909199 0	10:00+
+1780909200 0	10:00+
+1780914600 1	10:00+
+1780937999 1	10:00+
+1780938000 1	10:00+
+1780952400 1	10:00+
+1781305259 1	10:00+
+1781314199 0	10:00+
+1781316000 0	10:00+
+1781433000 1	10:00+
+1798196400 1	10:00+
+0 0	10:00+
+-1 1	10:00+
+-2208988801 0	10:00+
+-2208988800 0	10:00+
+-62167219201 0	10:00+
+-8334601228800 0	10:00+
+-8334601228801 !	10:00+	opening_hours timestamp out of range: -8334601228801
+253402300799 1	10:00+
+253402300800 !	10:00+	opening_hours timestamp out of range: 253402300800
+8210266876799 !	10:00+	opening_hours timestamp out of range: 8210266876799
+8210266876800 !	10:00+	opening_hours timestamp out of range: 8210266876800
+9223372036854775807 !	10:00+	opening_hours timestamp out of range: 9223372036854775807
+-9223372036854775808 !	10:00+	opening_hours timestamp out of range: -9223372036854775808
+1780876800 0	off
+1780909199 0	off
+1780909200 0	off
+1780914600 0	off
+1780937999 0	off
+1780938000 0	off
+1780952400 0	off
+1781305259 0	off
+1781314199 0	off
+1781316000 0	off
+1781433000 0	off
+1798196400 0	off
+0 0	off
+-1 0	off
+-2208988801 0	off
+-2208988800 0	off
+-62167219201 0	off
+-8334601228800 0	off
+-8334601228801 !	off	opening_hours timestamp out of range: -8334601228801
+253402300799 0	off
+253402300800 !	off	opening_hours timestamp out of range: 253402300800
+8210266876799 !	off	opening_hours timestamp out of range: 8210266876799
+8210266876800 !	off	opening_hours timestamp out of range: 8210266876800
+9223372036854775807 !	off	opening_hours timestamp out of range: 9223372036854775807
+-9223372036854775808 !	off	opening_hours timestamp out of range: -9223372036854775808
+1780876800 !		invalid opening_hours '':  --> 1:1\n  |\n1 | \n  | ^---\n  |\n  = unknown parsing error
+1780909199 !		invalid opening_hours '':  --> 1:1\n  |\n1 | \n  | ^---\n  |\n  = unknown parsing error
+1780909200 !		invalid opening_hours '':  --> 1:1\n  |\n1 | \n  | ^---\n  |\n  = unknown parsing error
+1780914600 !		invalid opening_hours '':  --> 1:1\n  |\n1 | \n  | ^---\n  |\n  = unknown parsing error
+1780937999 !		invalid opening_hours '':  --> 1:1\n  |\n1 | \n  | ^---\n  |\n  = unknown parsing error
+1780938000 !		invalid opening_hours '':  --> 1:1\n  |\n1 | \n  | ^---\n  |\n  = unknown parsing error
+1780952400 !		invalid opening_hours '':  --> 1:1\n  |\n1 | \n  | ^---\n  |\n  = unknown parsing error
+1781305259 !		invalid opening_hours '':  --> 1:1\n  |\n1 | \n  | ^---\n  |\n  = unknown parsing error
+1781314199 !		invalid opening_hours '':  --> 1:1\n  |\n1 | \n  | ^---\n  |\n  = unknown parsing error
+1781316000 !		invalid opening_hours '':  --> 1:1\n  |\n1 | \n  | ^---\n  |\n  = unknown parsing error
+1781433000 !		invalid opening_hours '':  --> 1:1\n  |\n1 | \n  | ^---\n  |\n  = unknown parsing error
+1798196400 !		invalid opening_hours '':  --> 1:1\n  |\n1 | \n  | ^---\n  |\n  = unknown parsing error
+0 !		invalid opening_hours '':  --> 1:1\n  |\n1 | \n  | ^---\n  |\n  = unknown parsing error
+-1 !		invalid opening_hours '':  --> 1:1\n  |\n1 | \n  | ^---\n  |\n  = unknown parsing error
+-2208988801 !		invalid opening_hours '':  --> 1:1\n  |\n1 | \n  | ^---\n  |\n  = unknown parsing error
+-2208988800 !		invalid opening_hours '':  --> 1:1\n  |\n1 | \n  | ^---\n  |\n  = unknown parsing error
+-62167219201 !		invalid opening_hours '':  --> 1:1\n  |\n1 | \n  | ^---\n  |\n  = unknown parsing error
+-8334601228800 !		invalid opening_hours '':  --> 1:1\n  |\n1 | \n  | ^---\n  |\n  = unknown parsing error
+-8334601228801 !		opening_hours timestamp out of range: -8334601228801
+253402300799 !		invalid opening_hours '':  --> 1:1\n  |\n1 | \n  | ^---\n  |\n  = unknown parsing error
+253402300800 !		opening_hours timestamp out of range: 253402300800
+8210266876799 !		opening_hours timestamp out of range: 8210266876799
+8210266876800 !		opening_hours timestamp out of range: 8210266876800
+9223372036854775807 !		opening_hours timestamp out of range: 9223372036854775807
+-9223372036854775808 !		opening_hours timestamp out of range: -9223372036854775808
+1780876800 !	 	invalid opening_hours ' ':  --> 1:2\n  |\n1 |  \n  |  ^---\n  |\n  = unexpected EOI
+1780909199 !	 	invalid opening_hours ' ':  --> 1:2\n  |\n1 |  \n  |  ^---\n  |\n  = unexpected EOI
+1780909200 !	 	invalid opening_hours ' ':  --> 1:2\n  |\n1 |  \n  |  ^---\n  |\n  = unexpected EOI
+1780914600 !	 	invalid opening_hours ' ':  --> 1:2\n  |\n1 |  \n  |  ^---\n  |\n  = unexpected EOI
+1780937999 !	 	invalid opening_hours ' ':  --> 1:2\n  |\n1 |  \n  |  ^---\n  |\n  = unexpected EOI
+1780938000 !	 	invalid opening_hours ' ':  --> 1:2\n  |\n1 |  \n  |  ^---\n  |\n  = unexpected EOI
+1780952400 !	 	invalid opening_hours ' ':  --> 1:2\n  |\n1 |  \n  |  ^---\n  |\n  = unexpected EOI
+1781305259 !	 	invalid opening_hours ' ':  --> 1:2\n  |\n1 |  \n  |  ^---\n  |\n  = unexpected EOI
+1781314199 !	 	invalid opening_hours ' ':  --> 1:2\n  |\n1 |  \n  |  ^---\n  |\n  = unexpected EOI
+1781316000 !	 	invalid opening_hours ' ':  --> 1:2\n  |\n1 |  \n  |  ^---\n  |\n  = unexpected EOI
+1781433000 !	 	invalid opening_hours ' ':  --> 1:2\n  |\n1 |  \n  |  ^---\n  |\n  = unexpected EOI
+1798196400 !	 	invalid opening_hours ' ':  --> 1:2\n  |\n1 |  \n  |  ^---\n  |\n  = unexpected EOI
+0 !	 	invalid opening_hours ' ':  --> 1:2\n  |\n1 |  \n  |  ^---\n  |\n  = unexpected EOI
+-1 !	 	invalid opening_hours ' ':  --> 1:2\n  |\n1 |  \n  |  ^---\n  |\n  = unexpected EOI
+-2208988801 !	 	invalid opening_hours ' ':  --> 1:2\n  |\n1 |  \n  |  ^---\n  |\n  = unexpected EOI
+-2208988800 !	 	invalid opening_hours ' ':  --> 1:2\n  |\n1 |  \n  |  ^---\n  |\n  = unexpected EOI
+-62167219201 !	 	invalid opening_hours ' ':  --> 1:2\n  |\n1 |  \n  |  ^---\n  |\n  = unexpected EOI
+-8334601228800 !	 	invalid opening_hours ' ':  --> 1:2\n  |\n1 |  \n  |  ^---\n  |\n  = unexpected EOI
+-8334601228801 !	 	opening_hours timestamp out of range: -8334601228801
+253402300799 !	 	invalid opening_hours ' ':  --> 1:2\n  |\n1 |  \n  |  ^---\n  |\n  = unexpected EOI
+253402300800 !	 	opening_hours timestamp out of range: 253402300800
+8210266876799 !	 	opening_hours timestamp out of range: 8210266876799
+8210266876800 !	 	opening_hours timestamp out of range: 8210266876800
+9223372036854775807 !	 	opening_hours timestamp out of range: 9223372036854775807
+-9223372036854775808 !	 	opening_hours timestamp out of range: -9223372036854775808
+1780876800 !	not valid hours ???	invalid opening_hours 'not valid hours ???':  --> 1:1\n  |\n1 | not valid hours ???\n  | ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, always_open, small_range_selectors, week_selector, monthday_range, year, or comment
+1780909199 !	not valid hours ???	invalid opening_hours 'not valid hours ???':  --> 1:1\n  |\n1 | not valid hours ???\n  | ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, always_open, small_range_selectors, week_selector, monthday_range, year, or comment
+1780909200 !	not valid hours ???	invalid opening_hours 'not valid hours ???':  --> 1:1\n  |\n1 | not valid hours ???\n  | ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, always_open, small_range_selectors, week_selector, monthday_range, year, or comment
+1780914600 !	not valid hours ???	invalid opening_hours 'not valid hours ???':  --> 1:1\n  |\n1 | not valid hours ???\n  | ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, always_open, small_range_selectors, week_selector, monthday_range, year, or comment
+1780937999 !	not valid hours ???	invalid opening_hours 'not valid hours ???':  --> 1:1\n  |\n1 | not valid hours ???\n  | ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, always_open, small_range_selectors, week_selector, monthday_range, year, or comment
+1780938000 !	not valid hours ???	invalid opening_hours 'not valid hours ???':  --> 1:1\n  |\n1 | not valid hours ???\n  | ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, always_open, small_range_selectors, week_selector, monthday_range, year, or comment
+1780952400 !	not valid hours ???	invalid opening_hours 'not valid hours ???':  --> 1:1\n  |\n1 | not valid hours ???\n  | ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, always_open, small_range_selectors, week_selector, monthday_range, year, or comment
+1781305259 !	not valid hours ???	invalid opening_hours 'not valid hours ???':  --> 1:1\n  |\n1 | not valid hours ???\n  | ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, always_open, small_range_selectors, week_selector, monthday_range, year, or comment
+1781314199 !	not valid hours ???	invalid opening_hours 'not valid hours ???':  --> 1:1\n  |\n1 | not valid hours ???\n  | ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, always_open, small_range_selectors, week_selector, monthday_range, year, or comment
+1781316000 !	not valid hours ???	invalid opening_hours 'not valid hours ???':  --> 1:1\n  |\n1 | not valid hours ???\n  | ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, always_open, small_range_selectors, week_selector, monthday_range, year, or comment
+1781433000 !	not valid hours ???	invalid opening_hours 'not valid hours ???':  --> 1:1\n  |\n1 | not valid hours ???\n  | ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, always_open, small_range_selectors, week_selector, monthday_range, year, or comment
+1798196400 !	not valid hours ???	invalid opening_hours 'not valid hours ???':  --> 1:1\n  |\n1 | not valid hours ???\n  | ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, always_open, small_range_selectors, week_selector, monthday_range, year, or comment
+0 !	not valid hours ???	invalid opening_hours 'not valid hours ???':  --> 1:1\n  |\n1 | not valid hours ???\n  | ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, always_open, small_range_selectors, week_selector, monthday_range, year, or comment
+-1 !	not valid hours ???	invalid opening_hours 'not valid hours ???':  --> 1:1\n  |\n1 | not valid hours ???\n  | ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, always_open, small_range_selectors, week_selector, monthday_range, year, or comment
+-2208988801 !	not valid hours ???	invalid opening_hours 'not valid hours ???':  --> 1:1\n  |\n1 | not valid hours ???\n  | ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, always_open, small_range_selectors, week_selector, monthday_range, year, or comment
+-2208988800 !	not valid hours ???	invalid opening_hours 'not valid hours ???':  --> 1:1\n  |\n1 | not valid hours ???\n  | ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, always_open, small_range_selectors, week_selector, monthday_range, year, or comment
+-62167219201 !	not valid hours ???	invalid opening_hours 'not valid hours ???':  --> 1:1\n  |\n1 | not valid hours ???\n  | ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, always_open, small_range_selectors, week_selector, monthday_range, year, or comment
+-8334601228800 !	not valid hours ???	invalid opening_hours 'not valid hours ???':  --> 1:1\n  |\n1 | not valid hours ???\n  | ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, always_open, small_range_selectors, week_selector, monthday_range, year, or comment
+-8334601228801 !	not valid hours ???	opening_hours timestamp out of range: -8334601228801
+253402300799 !	not valid hours ???	invalid opening_hours 'not valid hours ???':  --> 1:1\n  |\n1 | not valid hours ???\n  | ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, always_open, small_range_selectors, week_selector, monthday_range, year, or comment
+253402300800 !	not valid hours ???	opening_hours timestamp out of range: 253402300800
+8210266876799 !	not valid hours ???	opening_hours timestamp out of range: 8210266876799
+8210266876800 !	not valid hours ???	opening_hours timestamp out of range: 8210266876800
+9223372036854775807 !	not valid hours ???	opening_hours timestamp out of range: 9223372036854775807
+-9223372036854775808 !	not valid hours ???	opening_hours timestamp out of range: -9223372036854775808
+1780876800 !	Mo-Fr 09:00-17:00;;	invalid opening_hours 'Mo-Fr 09:00-17:00;;':  --> 1:19\n  |\n1 | Mo-Fr 09:00-17:00;;\n  |                   ^---\n  |\n  = unexpected normal_rule_separator
+1780909199 !	Mo-Fr 09:00-17:00;;	invalid opening_hours 'Mo-Fr 09:00-17:00;;':  --> 1:19\n  |\n1 | Mo-Fr 09:00-17:00;;\n  |                   ^---\n  |\n  = unexpected normal_rule_separator
+1780909200 !	Mo-Fr 09:00-17:00;;	invalid opening_hours 'Mo-Fr 09:00-17:00;;':  --> 1:19\n  |\n1 | Mo-Fr 09:00-17:00;;\n  |                   ^---\n  |\n  = unexpected normal_rule_separator
+1780914600 !	Mo-Fr 09:00-17:00;;	invalid opening_hours 'Mo-Fr 09:00-17:00;;':  --> 1:19\n  |\n1 | Mo-Fr 09:00-17:00;;\n  |                   ^---\n  |\n  = unexpected normal_rule_separator
+1780937999 !	Mo-Fr 09:00-17:00;;	invalid opening_hours 'Mo-Fr 09:00-17:00;;':  --> 1:19\n  |\n1 | Mo-Fr 09:00-17:00;;\n  |                   ^---\n  |\n  = unexpected normal_rule_separator
+1780938000 !	Mo-Fr 09:00-17:00;;	invalid opening_hours 'Mo-Fr 09:00-17:00;;':  --> 1:19\n  |\n1 | Mo-Fr 09:00-17:00;;\n  |                   ^---\n  |\n  = unexpected normal_rule_separator
+1780952400 !	Mo-Fr 09:00-17:00;;	invalid opening_hours 'Mo-Fr 09:00-17:00;;':  --> 1:19\n  |\n1 | Mo-Fr 09:00-17:00;;\n  |                   ^---\n  |\n  = unexpected normal_rule_separator
+1781305259 !	Mo-Fr 09:00-17:00;;	invalid opening_hours 'Mo-Fr 09:00-17:00;;':  --> 1:19\n  |\n1 | Mo-Fr 09:00-17:00;;\n  |                   ^---\n  |\n  = unexpected normal_rule_separator
+1781314199 !	Mo-Fr 09:00-17:00;;	invalid opening_hours 'Mo-Fr 09:00-17:00;;':  --> 1:19\n  |\n1 | Mo-Fr 09:00-17:00;;\n  |                   ^---\n  |\n  = unexpected normal_rule_separator
+1781316000 !	Mo-Fr 09:00-17:00;;	invalid opening_hours 'Mo-Fr 09:00-17:00;;':  --> 1:19\n  |\n1 | Mo-Fr 09:00-17:00;;\n  |                   ^---\n  |\n  = unexpected normal_rule_separator
+1781433000 !	Mo-Fr 09:00-17:00;;	invalid opening_hours 'Mo-Fr 09:00-17:00;;':  --> 1:19\n  |\n1 | Mo-Fr 09:00-17:00;;\n  |                   ^---\n  |\n  = unexpected normal_rule_separator
+1798196400 !	Mo-Fr 09:00-17:00;;	invalid opening_hours 'Mo-Fr 09:00-17:00;;':  --> 1:19\n  |\n1 | Mo-Fr 09:00-17:00;;\n  |                   ^---\n  |\n  = unexpected normal_rule_separator
+0 !	Mo-Fr 09:00-17:00;;	invalid opening_hours 'Mo-Fr 09:00-17:00;;':  --> 1:19\n  |\n1 | Mo-Fr 09:00-17:00;;\n  |                   ^---\n  |\n  = unexpected normal_rule_separator
+-1 !	Mo-Fr 09:00-17:00;;	invalid opening_hours 'Mo-Fr 09:00-17:00;;':  --> 1:19\n  |\n1 | Mo-Fr 09:00-17:00;;\n  |                   ^---\n  |\n  = unexpected normal_rule_separator
+-2208988801 !	Mo-Fr 09:00-17:00;;	invalid opening_hours 'Mo-Fr 09:00-17:00;;':  --> 1:19\n  |\n1 | Mo-Fr 09:00-17:00;;\n  |                   ^---\n  |\n  = unexpected normal_rule_separator
+-2208988800 !	Mo-Fr 09:00-17:00;;	invalid opening_hours 'Mo-Fr 09:00-17:00;;':  --> 1:19\n  |\n1 | Mo-Fr 09:00-17:00;;\n  |                   ^---\n  |\n  = unexpected normal_rule_separator
+-62167219201 !	Mo-Fr 09:00-17:00;;	invalid opening_hours 'Mo-Fr 09:00-17:00;;':  --> 1:19\n  |\n1 | Mo-Fr 09:00-17:00;;\n  |                   ^---\n  |\n  = unexpected normal_rule_separator
+-8334601228800 !	Mo-Fr 09:00-17:00;;	invalid opening_hours 'Mo-Fr 09:00-17:00;;':  --> 1:19\n  |\n1 | Mo-Fr 09:00-17:00;;\n  |                   ^---\n  |\n  = unexpected normal_rule_separator
+-8334601228801 !	Mo-Fr 09:00-17:00;;	opening_hours timestamp out of range: -8334601228801
+253402300799 !	Mo-Fr 09:00-17:00;;	invalid opening_hours 'Mo-Fr 09:00-17:00;;':  --> 1:19\n  |\n1 | Mo-Fr 09:00-17:00;;\n  |                   ^---\n  |\n  = unexpected normal_rule_separator
+253402300800 !	Mo-Fr 09:00-17:00;;	opening_hours timestamp out of range: 253402300800
+8210266876799 !	Mo-Fr 09:00-17:00;;	opening_hours timestamp out of range: 8210266876799
+8210266876800 !	Mo-Fr 09:00-17:00;;	opening_hours timestamp out of range: 8210266876800
+9223372036854775807 !	Mo-Fr 09:00-17:00;;	opening_hours timestamp out of range: 9223372036854775807
+-9223372036854775808 !	Mo-Fr 09:00-17:00;;	opening_hours timestamp out of range: -9223372036854775808
+1780876800 !	Mo-Fr 99:00-17:00	invalid opening_hours 'Mo-Fr 99:00-17:00':  --> 1:7\n  |\n1 | Mo-Fr 99:00-17:00\n  |       ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+1780909199 !	Mo-Fr 99:00-17:00	invalid opening_hours 'Mo-Fr 99:00-17:00':  --> 1:7\n  |\n1 | Mo-Fr 99:00-17:00\n  |       ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+1780909200 !	Mo-Fr 99:00-17:00	invalid opening_hours 'Mo-Fr 99:00-17:00':  --> 1:7\n  |\n1 | Mo-Fr 99:00-17:00\n  |       ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+1780914600 !	Mo-Fr 99:00-17:00	invalid opening_hours 'Mo-Fr 99:00-17:00':  --> 1:7\n  |\n1 | Mo-Fr 99:00-17:00\n  |       ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+1780937999 !	Mo-Fr 99:00-17:00	invalid opening_hours 'Mo-Fr 99:00-17:00':  --> 1:7\n  |\n1 | Mo-Fr 99:00-17:00\n  |       ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+1780938000 !	Mo-Fr 99:00-17:00	invalid opening_hours 'Mo-Fr 99:00-17:00':  --> 1:7\n  |\n1 | Mo-Fr 99:00-17:00\n  |       ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+1780952400 !	Mo-Fr 99:00-17:00	invalid opening_hours 'Mo-Fr 99:00-17:00':  --> 1:7\n  |\n1 | Mo-Fr 99:00-17:00\n  |       ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+1781305259 !	Mo-Fr 99:00-17:00	invalid opening_hours 'Mo-Fr 99:00-17:00':  --> 1:7\n  |\n1 | Mo-Fr 99:00-17:00\n  |       ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+1781314199 !	Mo-Fr 99:00-17:00	invalid opening_hours 'Mo-Fr 99:00-17:00':  --> 1:7\n  |\n1 | Mo-Fr 99:00-17:00\n  |       ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+1781316000 !	Mo-Fr 99:00-17:00	invalid opening_hours 'Mo-Fr 99:00-17:00':  --> 1:7\n  |\n1 | Mo-Fr 99:00-17:00\n  |       ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+1781433000 !	Mo-Fr 99:00-17:00	invalid opening_hours 'Mo-Fr 99:00-17:00':  --> 1:7\n  |\n1 | Mo-Fr 99:00-17:00\n  |       ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+1798196400 !	Mo-Fr 99:00-17:00	invalid opening_hours 'Mo-Fr 99:00-17:00':  --> 1:7\n  |\n1 | Mo-Fr 99:00-17:00\n  |       ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+0 !	Mo-Fr 99:00-17:00	invalid opening_hours 'Mo-Fr 99:00-17:00':  --> 1:7\n  |\n1 | Mo-Fr 99:00-17:00\n  |       ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+-1 !	Mo-Fr 99:00-17:00	invalid opening_hours 'Mo-Fr 99:00-17:00':  --> 1:7\n  |\n1 | Mo-Fr 99:00-17:00\n  |       ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+-2208988801 !	Mo-Fr 99:00-17:00	invalid opening_hours 'Mo-Fr 99:00-17:00':  --> 1:7\n  |\n1 | Mo-Fr 99:00-17:00\n  |       ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+-2208988800 !	Mo-Fr 99:00-17:00	invalid opening_hours 'Mo-Fr 99:00-17:00':  --> 1:7\n  |\n1 | Mo-Fr 99:00-17:00\n  |       ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+-62167219201 !	Mo-Fr 99:00-17:00	invalid opening_hours 'Mo-Fr 99:00-17:00':  --> 1:7\n  |\n1 | Mo-Fr 99:00-17:00\n  |       ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+-8334601228800 !	Mo-Fr 99:00-17:00	invalid opening_hours 'Mo-Fr 99:00-17:00':  --> 1:7\n  |\n1 | Mo-Fr 99:00-17:00\n  |       ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+-8334601228801 !	Mo-Fr 99:00-17:00	opening_hours timestamp out of range: -8334601228801
+253402300799 !	Mo-Fr 99:00-17:00	invalid opening_hours 'Mo-Fr 99:00-17:00':  --> 1:7\n  |\n1 | Mo-Fr 99:00-17:00\n  |       ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+253402300800 !	Mo-Fr 99:00-17:00	opening_hours timestamp out of range: 253402300800
+8210266876799 !	Mo-Fr 99:00-17:00	opening_hours timestamp out of range: 8210266876799
+8210266876800 !	Mo-Fr 99:00-17:00	opening_hours timestamp out of range: 8210266876800
+9223372036854775807 !	Mo-Fr 99:00-17:00	opening_hours timestamp out of range: 9223372036854775807
+-9223372036854775808 !	Mo-Fr 99:00-17:00	opening_hours timestamp out of range: -9223372036854775808
+1780876800 !	2030-2020	invalid opening_hours '2030-2020': Inverted year ranges are ambiguous, do you mean '2020-2030'?
+1780909199 !	2030-2020	invalid opening_hours '2030-2020': Inverted year ranges are ambiguous, do you mean '2020-2030'?
+1780909200 !	2030-2020	invalid opening_hours '2030-2020': Inverted year ranges are ambiguous, do you mean '2020-2030'?
+1780914600 !	2030-2020	invalid opening_hours '2030-2020': Inverted year ranges are ambiguous, do you mean '2020-2030'?
+1780937999 !	2030-2020	invalid opening_hours '2030-2020': Inverted year ranges are ambiguous, do you mean '2020-2030'?
+1780938000 !	2030-2020	invalid opening_hours '2030-2020': Inverted year ranges are ambiguous, do you mean '2020-2030'?
+1780952400 !	2030-2020	invalid opening_hours '2030-2020': Inverted year ranges are ambiguous, do you mean '2020-2030'?
+1781305259 !	2030-2020	invalid opening_hours '2030-2020': Inverted year ranges are ambiguous, do you mean '2020-2030'?
+1781314199 !	2030-2020	invalid opening_hours '2030-2020': Inverted year ranges are ambiguous, do you mean '2020-2030'?
+1781316000 !	2030-2020	invalid opening_hours '2030-2020': Inverted year ranges are ambiguous, do you mean '2020-2030'?
+1781433000 !	2030-2020	invalid opening_hours '2030-2020': Inverted year ranges are ambiguous, do you mean '2020-2030'?
+1798196400 !	2030-2020	invalid opening_hours '2030-2020': Inverted year ranges are ambiguous, do you mean '2020-2030'?
+0 !	2030-2020	invalid opening_hours '2030-2020': Inverted year ranges are ambiguous, do you mean '2020-2030'?
+-1 !	2030-2020	invalid opening_hours '2030-2020': Inverted year ranges are ambiguous, do you mean '2020-2030'?
+-2208988801 !	2030-2020	invalid opening_hours '2030-2020': Inverted year ranges are ambiguous, do you mean '2020-2030'?
+-2208988800 !	2030-2020	invalid opening_hours '2030-2020': Inverted year ranges are ambiguous, do you mean '2020-2030'?
+-62167219201 !	2030-2020	invalid opening_hours '2030-2020': Inverted year ranges are ambiguous, do you mean '2020-2030'?
+-8334601228800 !	2030-2020	invalid opening_hours '2030-2020': Inverted year ranges are ambiguous, do you mean '2020-2030'?
+-8334601228801 !	2030-2020	opening_hours timestamp out of range: -8334601228801
+253402300799 !	2030-2020	invalid opening_hours '2030-2020': Inverted year ranges are ambiguous, do you mean '2020-2030'?
+253402300800 !	2030-2020	opening_hours timestamp out of range: 253402300800
+8210266876799 !	2030-2020	opening_hours timestamp out of range: 8210266876799
+8210266876800 !	2030-2020	opening_hours timestamp out of range: 8210266876800
+9223372036854775807 !	2030-2020	opening_hours timestamp out of range: 9223372036854775807
+-9223372036854775808 !	2030-2020	opening_hours timestamp out of range: -9223372036854775808
+1780876800 !	week 40-10	invalid opening_hours 'week 40-10': Inverted week ranges are ambiguous, do you mean '10-40'?
+1780909199 !	week 40-10	invalid opening_hours 'week 40-10': Inverted week ranges are ambiguous, do you mean '10-40'?
+1780909200 !	week 40-10	invalid opening_hours 'week 40-10': Inverted week ranges are ambiguous, do you mean '10-40'?
+1780914600 !	week 40-10	invalid opening_hours 'week 40-10': Inverted week ranges are ambiguous, do you mean '10-40'?
+1780937999 !	week 40-10	invalid opening_hours 'week 40-10': Inverted week ranges are ambiguous, do you mean '10-40'?
+1780938000 !	week 40-10	invalid opening_hours 'week 40-10': Inverted week ranges are ambiguous, do you mean '10-40'?
+1780952400 !	week 40-10	invalid opening_hours 'week 40-10': Inverted week ranges are ambiguous, do you mean '10-40'?
+1781305259 !	week 40-10	invalid opening_hours 'week 40-10': Inverted week ranges are ambiguous, do you mean '10-40'?
+1781314199 !	week 40-10	invalid opening_hours 'week 40-10': Inverted week ranges are ambiguous, do you mean '10-40'?
+1781316000 !	week 40-10	invalid opening_hours 'week 40-10': Inverted week ranges are ambiguous, do you mean '10-40'?
+1781433000 !	week 40-10	invalid opening_hours 'week 40-10': Inverted week ranges are ambiguous, do you mean '10-40'?
+1798196400 !	week 40-10	invalid opening_hours 'week 40-10': Inverted week ranges are ambiguous, do you mean '10-40'?
+0 !	week 40-10	invalid opening_hours 'week 40-10': Inverted week ranges are ambiguous, do you mean '10-40'?
+-1 !	week 40-10	invalid opening_hours 'week 40-10': Inverted week ranges are ambiguous, do you mean '10-40'?
+-2208988801 !	week 40-10	invalid opening_hours 'week 40-10': Inverted week ranges are ambiguous, do you mean '10-40'?
+-2208988800 !	week 40-10	invalid opening_hours 'week 40-10': Inverted week ranges are ambiguous, do you mean '10-40'?
+-62167219201 !	week 40-10	invalid opening_hours 'week 40-10': Inverted week ranges are ambiguous, do you mean '10-40'?
+-8334601228800 !	week 40-10	invalid opening_hours 'week 40-10': Inverted week ranges are ambiguous, do you mean '10-40'?
+-8334601228801 !	week 40-10	opening_hours timestamp out of range: -8334601228801
+253402300799 !	week 40-10	invalid opening_hours 'week 40-10': Inverted week ranges are ambiguous, do you mean '10-40'?
+253402300800 !	week 40-10	opening_hours timestamp out of range: 253402300800
+8210266876799 !	week 40-10	opening_hours timestamp out of range: 8210266876799
+8210266876800 !	week 40-10	opening_hours timestamp out of range: 8210266876800
+9223372036854775807 !	week 40-10	opening_hours timestamp out of range: 9223372036854775807
+-9223372036854775808 !	week 40-10	opening_hours timestamp out of range: -9223372036854775808
+1780876800 !	Mo 09:00-17:00\n"é"	invalid opening_hours 'Mo 09:00-17:00\n"é"':  --> 1:15\n  |\n1 | Mo 09:00-17:00␊\n  |               ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, or timespan_plus
+1780909199 !	Mo 09:00-17:00\n"é"	invalid opening_hours 'Mo 09:00-17:00\n"é"':  --> 1:15\n  |\n1 | Mo 09:00-17:00␊\n  |               ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, or timespan_plus
+1780909200 !	Mo 09:00-17:00\n"é"	invalid opening_hours 'Mo 09:00-17:00\n"é"':  --> 1:15\n  |\n1 | Mo 09:00-17:00␊\n  |               ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, or timespan_plus
+1780914600 !	Mo 09:00-17:00\n"é"	invalid opening_hours 'Mo 09:00-17:00\n"é"':  --> 1:15\n  |\n1 | Mo 09:00-17:00␊\n  |               ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, or timespan_plus
+1780937999 !	Mo 09:00-17:00\n"é"	invalid opening_hours 'Mo 09:00-17:00\n"é"':  --> 1:15\n  |\n1 | Mo 09:00-17:00␊\n  |               ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, or timespan_plus
+1780938000 !	Mo 09:00-17:00\n"é"	invalid opening_hours 'Mo 09:00-17:00\n"é"':  --> 1:15\n  |\n1 | Mo 09:00-17:00␊\n  |               ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, or timespan_plus
+1780952400 !	Mo 09:00-17:00\n"é"	invalid opening_hours 'Mo 09:00-17:00\n"é"':  --> 1:15\n  |\n1 | Mo 09:00-17:00␊\n  |               ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, or timespan_plus
+1781305259 !	Mo 09:00-17:00\n"é"	invalid opening_hours 'Mo 09:00-17:00\n"é"':  --> 1:15\n  |\n1 | Mo 09:00-17:00␊\n  |               ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, or timespan_plus
+1781314199 !	Mo 09:00-17:00\n"é"	invalid opening_hours 'Mo 09:00-17:00\n"é"':  --> 1:15\n  |\n1 | Mo 09:00-17:00␊\n  |               ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, or timespan_plus
+1781316000 !	Mo 09:00-17:00\n"é"	invalid opening_hours 'Mo 09:00-17:00\n"é"':  --> 1:15\n  |\n1 | Mo 09:00-17:00␊\n  |               ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, or timespan_plus
+1781433000 !	Mo 09:00-17:00\n"é"	invalid opening_hours 'Mo 09:00-17:00\n"é"':  --> 1:15\n  |\n1 | Mo 09:00-17:00␊\n  |               ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, or timespan_plus
+1798196400 !	Mo 09:00-17:00\n"é"	invalid opening_hours 'Mo 09:00-17:00\n"é"':  --> 1:15\n  |\n1 | Mo 09:00-17:00␊\n  |               ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, or timespan_plus
+0 !	Mo 09:00-17:00\n"é"	invalid opening_hours 'Mo 09:00-17:00\n"é"':  --> 1:15\n  |\n1 | Mo 09:00-17:00␊\n  |               ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, or timespan_plus
+-1 !	Mo 09:00-17:00\n"é"	invalid opening_hours 'Mo 09:00-17:00\n"é"':  --> 1:15\n  |\n1 | Mo 09:00-17:00␊\n  |               ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, or timespan_plus
+-2208988801 !	Mo 09:00-17:00\n"é"	invalid opening_hours 'Mo 09:00-17:00\n"é"':  --> 1:15\n  |\n1 | Mo 09:00-17:00␊\n  |               ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, or timespan_plus
+-2208988800 !	Mo 09:00-17:00\n"é"	invalid opening_hours 'Mo 09:00-17:00\n"é"':  --> 1:15\n  |\n1 | Mo 09:00-17:00␊\n  |               ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, or timespan_plus
+-62167219201 !	Mo 09:00-17:00\n"é"	invalid opening_hours 'Mo 09:00-17:00\n"é"':  --> 1:15\n  |\n1 | Mo 09:00-17:00␊\n  |               ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, or timespan_plus
+-8334601228800 !	Mo 09:00-17:00\n"é"	invalid opening_hours 'Mo 09:00-17:00\n"é"':  --> 1:15\n  |\n1 | Mo 09:00-17:00␊\n  |               ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, or timespan_plus
+-8334601228801 !	Mo 09:00-17:00\n"é"	opening_hours timestamp out of range: -8334601228801
+253402300799 !	Mo 09:00-17:00\n"é"	invalid opening_hours 'Mo 09:00-17:00\n"é"':  --> 1:15\n  |\n1 | Mo 09:00-17:00␊\n  |               ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, or timespan_plus
+253402300800 !	Mo 09:00-17:00\n"é"	opening_hours timestamp out of range: 253402300800
+8210266876799 !	Mo 09:00-17:00\n"é"	opening_hours timestamp out of range: 8210266876799
+8210266876800 !	Mo 09:00-17:00\n"é"	opening_hours timestamp out of range: 8210266876800
+9223372036854775807 !	Mo 09:00-17:00\n"é"	opening_hours timestamp out of range: 9223372036854775807
+-9223372036854775808 !	Mo 09:00-17:00\n"é"	opening_hours timestamp out of range: -9223372036854775808
+1780876800 !	Mo é一'\\	invalid opening_hours 'Mo é一'\\':  --> 1:4\n  |\n1 | Mo é一'\\\n  |    ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+1780909199 !	Mo é一'\\	invalid opening_hours 'Mo é一'\\':  --> 1:4\n  |\n1 | Mo é一'\\\n  |    ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+1780909200 !	Mo é一'\\	invalid opening_hours 'Mo é一'\\':  --> 1:4\n  |\n1 | Mo é一'\\\n  |    ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+1780914600 !	Mo é一'\\	invalid opening_hours 'Mo é一'\\':  --> 1:4\n  |\n1 | Mo é一'\\\n  |    ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+1780937999 !	Mo é一'\\	invalid opening_hours 'Mo é一'\\':  --> 1:4\n  |\n1 | Mo é一'\\\n  |    ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+1780938000 !	Mo é一'\\	invalid opening_hours 'Mo é一'\\':  --> 1:4\n  |\n1 | Mo é一'\\\n  |    ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+1780952400 !	Mo é一'\\	invalid opening_hours 'Mo é一'\\':  --> 1:4\n  |\n1 | Mo é一'\\\n  |    ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+1781305259 !	Mo é一'\\	invalid opening_hours 'Mo é一'\\':  --> 1:4\n  |\n1 | Mo é一'\\\n  |    ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+1781314199 !	Mo é一'\\	invalid opening_hours 'Mo é一'\\':  --> 1:4\n  |\n1 | Mo é一'\\\n  |    ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+1781316000 !	Mo é一'\\	invalid opening_hours 'Mo é一'\\':  --> 1:4\n  |\n1 | Mo é一'\\\n  |    ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+1781433000 !	Mo é一'\\	invalid opening_hours 'Mo é一'\\':  --> 1:4\n  |\n1 | Mo é一'\\\n  |    ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+1798196400 !	Mo é一'\\	invalid opening_hours 'Mo é一'\\':  --> 1:4\n  |\n1 | Mo é一'\\\n  |    ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+0 !	Mo é一'\\	invalid opening_hours 'Mo é一'\\':  --> 1:4\n  |\n1 | Mo é一'\\\n  |    ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+-1 !	Mo é一'\\	invalid opening_hours 'Mo é一'\\':  --> 1:4\n  |\n1 | Mo é一'\\\n  |    ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+-2208988801 !	Mo é一'\\	invalid opening_hours 'Mo é一'\\':  --> 1:4\n  |\n1 | Mo é一'\\\n  |    ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+-2208988800 !	Mo é一'\\	invalid opening_hours 'Mo é一'\\':  --> 1:4\n  |\n1 | Mo é一'\\\n  |    ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+-62167219201 !	Mo é一'\\	invalid opening_hours 'Mo é一'\\':  --> 1:4\n  |\n1 | Mo é一'\\\n  |    ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+-8334601228800 !	Mo é一'\\	invalid opening_hours 'Mo é一'\\':  --> 1:4\n  |\n1 | Mo é一'\\\n  |    ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+-8334601228801 !	Mo é一'\\	opening_hours timestamp out of range: -8334601228801
+253402300799 !	Mo é一'\\	invalid opening_hours 'Mo é一'\\':  --> 1:4\n  |\n1 | Mo é一'\\\n  |    ^---\n  |\n  = expected EOI, any_rule_separator, rules_modifier, timespan, or holiday
+253402300800 !	Mo é一'\\	opening_hours timestamp out of range: 253402300800
+8210266876799 !	Mo é一'\\	opening_hours timestamp out of range: 8210266876799
+8210266876800 !	Mo é一'\\	opening_hours timestamp out of range: 8210266876800
+9223372036854775807 !	Mo é一'\\	opening_hours timestamp out of range: 9223372036854775807
+-9223372036854775808 !	Mo é一'\\	opening_hours timestamp out of range: -9223372036854775808
+1780876800 0	SH 10:00-12:00
+1780909199 0	SH 10:00-12:00
+1780909200 0	SH 10:00-12:00
+1780914600 0	SH 10:00-12:00
+1780937999 0	SH 10:00-12:00
+1780938000 0	SH 10:00-12:00
+1780952400 0	SH 10:00-12:00
+1781305259 0	SH 10:00-12:00
+1781314199 0	SH 10:00-12:00
+1781316000 0	SH 10:00-12:00
+1781433000 0	SH 10:00-12:00
+1798196400 0	SH 10:00-12:00
+0 0	SH 10:00-12:00
+-1 0	SH 10:00-12:00
+-2208988801 0	SH 10:00-12:00
+-2208988800 0	SH 10:00-12:00
+-62167219201 0	SH 10:00-12:00
+-8334601228800 0	SH 10:00-12:00
+-8334601228801 !	SH 10:00-12:00	opening_hours timestamp out of range: -8334601228801
+253402300799 0	SH 10:00-12:00
+253402300800 !	SH 10:00-12:00	opening_hours timestamp out of range: 253402300800
+8210266876799 !	SH 10:00-12:00	opening_hours timestamp out of range: 8210266876799
+8210266876800 !	SH 10:00-12:00	opening_hours timestamp out of range: 8210266876800
+9223372036854775807 !	SH 10:00-12:00	opening_hours timestamp out of range: 9223372036854775807
+-9223372036854775808 !	SH 10:00-12:00	opening_hours timestamp out of range: -9223372036854775808
+1780876800 0	easter -1 day
+1780909199 0	easter -1 day
+1780909200 0	easter -1 day
+1780914600 0	easter -1 day
+1780937999 0	easter -1 day
+1780938000 0	easter -1 day
+1780952400 0	easter -1 day
+1781305259 0	easter -1 day
+1781314199 0	easter -1 day
+1781316000 0	easter -1 day
+1781433000 0	easter -1 day
+1798196400 0	easter -1 day
+0 0	easter -1 day
+-1 0	easter -1 day
+-2208988801 0	easter -1 day
+-2208988800 0	easter -1 day
+-62167219201 0	easter -1 day
+-8334601228800 0	easter -1 day
+-8334601228801 !	easter -1 day	opening_hours timestamp out of range: -8334601228801
+253402300799 0	easter -1 day
+253402300800 !	easter -1 day	opening_hours timestamp out of range: 253402300800
+8210266876799 !	easter -1 day	opening_hours timestamp out of range: 8210266876799
+8210266876800 !	easter -1 day	opening_hours timestamp out of range: 8210266876800
+9223372036854775807 !	easter -1 day	opening_hours timestamp out of range: 9223372036854775807
+-9223372036854775808 !	easter -1 day	opening_hours timestamp out of range: -9223372036854775808

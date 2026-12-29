@@ -1,0 +1,22 @@
+derive_gen's fixtures: small packages with the clauses of the packages whose markers they
+stand in for (mln_wire, mln_style, mln_engine, mln_builtins, mln_gfx), importing each other by
+relative path so that derive_gen_test.odin can import them. The hand-written files have real
+types (style's image.rs and circle_layer_properties.rs, builtins' SegmentBase, Triangles and
+CircleBinders, gfx's TestUBO) onto minimal stand-ins of the APIs that generated code calls.
+json/json.odin has each form of `derive(Json)`; no test imports it, as this package depends on
+none that owns the readers, and the packages that derive their JSON compile and run the same code.
+style/json.odin has hand-written serde impls (`impl(Serialize)`, `impl(Deserialize)`)
+for the `to_json` / `from_json` groups.
+style/forms.odin has made-up types that give each form of a
+derived read (a generic default, kept drop procs, a stored allocator, boxed, `with` and
+polymorphic union variants) and a flag enum too wide for a Debug table.
+
+The *_derived.odin and *_traits_generated.odin files are derive_gen's golden outputs. After a
+change to derive_gen or to a fixture, regenerate them from the repository root with
+
+	odin run tools/derive_gen -collection:mln=$PWD -- --all -r tools/derive_gen/testdata
+
+and review the diff; port__derive_gen__fixtures_are_up_to_date fails while they are stale.
+
+The Wire bytes that derive_gen_test.odin expects are what crates/core/wire writes for the same
+values.

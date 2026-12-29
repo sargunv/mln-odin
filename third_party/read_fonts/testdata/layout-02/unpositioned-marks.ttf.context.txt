@@ -1,0 +1,4 @@
+file 5352
+font 0
+GSUB missing
+GPOS missing

@@ -1,0 +1,7 @@
+file 502
+font 0
+GDEF missing
+GPOS missing
+font 1
+GDEF missing
+GPOS missing

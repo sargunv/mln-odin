@@ -1,0 +1,26 @@
+# Every @(test) proc starts with testkit.begin(t).
+want engine/a_test.odin:9 test-begin
+want engine/a_test.odin:15 test-begin
+want engine/a_test.odin:18 test-begin
+-- engine/a_test.odin --
+#+test
+#+private file
+package mln_engine
+
+import "core:testing"
+import "mln:support/testkit"
+
+@(test)
+exec__queue__tests__runs_in_order :: proc(t: ^testing.T) {
+	testing.expect(t, true)
+	testkit.begin(t)
+}
+
+@(test)
+exec__queue__tests__empty :: proc(t: ^testing.T) {}
+
+@(test)
+exec__queue__tests__other_param :: proc(t: ^testing.T) {
+	other: ^testing.T
+	testkit.begin(other)
+}

@@ -1,0 +1,88 @@
+ok
+Unsupported: an offscreen session keeps its target
+Unsupported: an offscreen session keeps its target
+Unsupported: an offscreen session keeps its target
+Unsupported: an offscreen session keeps its target
+Unsupported: an offscreen session keeps its target
+Unsupported: an offscreen session keeps its target
+Unsupported: an offscreen session keeps its target
+Unsupported: an offscreen session keeps its target
+Unsupported: an offscreen session keeps its target
+Unsupported: an offscreen session keeps its target
+ok
+Unsupported: an offscreen session keeps its target
+Unsupported: an offscreen session keeps its target
+Unsupported: an offscreen session keeps its target
+Unsupported: an offscreen session keeps its target
+Unsupported: an offscreen session keeps its target
+Unsupported: an offscreen session keeps its target
+Unsupported: an offscreen session keeps its target
+Unsupported: an offscreen session keeps its target
+Unsupported: an offscreen session keeps its target
+Unsupported: an offscreen session keeps its target
+ok
+ok
+InvalidState: no area
+Unsupported: only a borrowed ring takes a caller-owned texture
+Unsupported: only a borrowed ring takes a caller-owned texture
+Unsupported: only a borrowed ring takes a caller-owned texture
+Unsupported: only an exported ring target restores exported images
+Unsupported: only an exported ring target restores exported images
+Unsupported: only an exported ring target restores exported images
+Unsupported: only an exported ring target restores exported images
+ok
+ok
+ok
+InvalidState: no area
+Unsupported: only a borrowed ring takes a caller-owned texture
+Unsupported: only a borrowed ring takes a caller-owned texture
+Unsupported: only a borrowed ring takes a caller-owned texture
+Unsupported: only an exported ring target restores exported images
+Unsupported: only an exported ring target restores exported images
+Unsupported: only an exported ring target restores exported images
+Unsupported: only an exported ring target restores exported images
+ok
+Unsupported: a borrowed ring is sized by its owner: give it new textures instead
+Unsupported: a texture ring takes no native surface
+Unsupported: a texture ring takes no native surface
+ok
+InvalidArgument: replacement ring depth must match the attached ring depth
+InvalidArgument: a borrowed ring needs textures of a size
+Unsupported: only an exported ring target restores exported images
+Unsupported: only an exported ring target restores exported images
+Unsupported: only an exported ring target restores exported images
+Unsupported: only an exported ring target restores exported images
+ok
+Unsupported: a borrowed ring is sized by its owner: give it new textures instead
+Unsupported: a texture ring takes no native surface
+Unsupported: a texture ring takes no native surface
+InvalidState: release or discard every acquired frame before replacing or releasing the ring
+InvalidArgument: replacement ring depth must match the attached ring depth
+InvalidArgument: a borrowed ring needs textures of a size
+Unsupported: only an exported ring target restores exported images
+Unsupported: only an exported ring target restores exported images
+Unsupported: only an exported ring target restores exported images
+Unsupported: only an exported ring target restores exported images
+InvalidState: release or discard every acquired frame before replacing or releasing the ring
+ok
+Unsupported: a texture ring takes no native surface
+Unsupported: a texture ring takes no native surface
+Unsupported: only a borrowed ring takes a caller-owned texture
+Unsupported: only a borrowed ring takes a caller-owned texture
+Unsupported: only a borrowed ring takes a caller-owned texture
+ok
+ok
+InvalidArgument: an exported ring takes the depth and kinds that it attached with
+InvalidArgument: an exported ring takes the depth and kinds that it attached with
+ok
+ok
+Unsupported: a texture ring takes no native surface
+Unsupported: a texture ring takes no native surface
+Unsupported: only a borrowed ring takes a caller-owned texture
+Unsupported: only a borrowed ring takes a caller-owned texture
+Unsupported: only a borrowed ring takes a caller-owned texture
+InvalidState: release or discard every acquired frame before replacing or releasing the ring
+InvalidState: release or discard every acquired frame before replacing or releasing the ring
+InvalidArgument: an exported ring takes the depth and kinds that it attached with
+InvalidArgument: an exported ring takes the depth and kinds that it attached with
+InvalidState: release or discard every acquired frame before replacing or releasing the ring

@@ -1,0 +1,1 @@
+font synth-ttc-v2-dsig.ttc member 0 CFF len=40 err=Malformed

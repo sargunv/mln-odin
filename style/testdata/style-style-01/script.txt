@@ -1,0 +1,276 @@
+D {"version": 8, "center": [75.123, 181.123]}
+D {"version": 8, "sources": {"source": {"type": "vector", "url": "maptiler://sources/streets", "maxzoom": 14}}, "layers": [{"id": "circle_blur_example", "type": "circle", "source": "source", "paint": {"circle-blur": "no"}}]}
+D {"version": 8, "sources": {"source": {"type": "vector", "url": "maptiler://sources/streets", "maxzoom": 14}}, "layers": [{"id": "circle_color_example", "type": "circle", "source": "source", "paint": {"circle-color": 1}}]}
+D {"version": 8, "sources": {"source": {"type": "vector", "url": "maptiler://sources/streets", "maxzoom": 14}}, "layers": [{"id": "circle_opacity_example", "type": "circle", "source": "source", "paint": {"circle-opacity": "no"}}]}
+D {"version": 8, "sources": {"source": {"type": "vector", "url": "maptiler://sources/streets", "maxzoom": 14}}, "layers": [{"id": "circle_radius_example", "type": "circle", "source": "source", "paint": {"circle-radius": "no"}}]}
+D {"version": 8, "sources": {"source": {"type": "vector", "url": "maptiler://sources/streets", "maxzoom": 14}}, "layers": [{"id": "background", "type": "background", "paint": {"background-color": "rgb(44,239,225)"}}, {"id": "landcover_snow", "type": "fill", "source": "source", "source-layer": "globallandcover", "filter": ["==", "class", "snow"], "paint": {"fill-color": "f4f8foNGbjf#"}}, {"id": "landcover_crop", "type": "fill", "source": "source", "source-layer": "globallandcover", "filter": ["==", "class", "crop"], "paint": {"fill-color": "#eerLznieed4"}}]}
+D {"version": 8, "sources": {"source": {"type": "vector", "url": "maptiler://sources/streets"}}, "layers": [{"id": "valid expression", "type": "fill", "source": "source", "source-layer": "layer", "paint": {"fill-color": ["rgba", 10, ["number", ["get", "x"]], 30, 1]}}, {"id": "invalid expression type - color", "type": "fill", "source": "source", "source-layer": "layer", "paint": {"fill-color": ["pi"]}}, {"id": "invalid expression - fails type checking", "type": "fill", "source": "source", "source-layer": "layer", "paint": {"fill-color": ["rgba", 1, "should be a number", 0, 1]}}, {"id": "invalid expression - nested zoom expression", "type": "fill", "source": "source", "source-layer": "layer", "paint": {"fill-opacity": ["+", 0.5, ["interpolate", ["linear"], ["zoom"], 0, 0, 1, 1]]}}, {"id": "invalid expression - not allowed in visibility", "type": "fill", "source": "source", "source-layer": "layer", "layout": {"visibility": ["literal", true]}}, {"id": "invalid value - must be a string", "type": "fill", "source": "source", "source-layer": 42069, "layout": {"visibility": "visible"}}, {"id": "invalid value - must be a string (enum)", "type": "fill", "source": "source", "source-layer": "layer", "layout": {"visibility": [42069, true]}}, {"id": "invalid expression - not a DDS property", "type": "fill-extrusion", "source": "source", "source-layer": "layer", "paint": {"fill-extrusion-vertical-gradient": ["get", "gradient"]}}, {"id": "invalid expression - line-dasharray must use step interpolation", "type": "line", "source": "source", "source-layer": "layer", "paint": {"line-dasharray": ["interpolate", ["linear"], ["zoom"], 0, ["literal", [1, 2]], 1, ["literal", [3, 4]]]}}]}
+D {"version": 8, "sources": {"source": {"type": "vector", "tiles": []}}, "layers": [{"id": "a", "type": "symbol", "source": "source", "source-layer": "source-layer", "layout": {"text-field": "a", "text-font": ["a"]}}, {"id": "a,b", "type": "symbol", "source": "source", "source-layer": "source-layer", "layout": {"text-field": "a", "text-font": {"stops": [[0, ["a", "b"]]]}}}, {"id": "a,b;a,b,c", "type": "symbol", "source": "source", "source-layer": "source-layer", "layout": {"text-field": "a", "text-font": {"stops": [[0, ["a", "b"]], [1, ["a", "b", "c"]]]}}}]}
+D {"version": 8, "sources": {"source": {"type": "vector", "url": "maptiler://sources/streets", "maxzoom": 14}}, "layers": [{"id": "waterway_river_canal", "type": "line", "source": "source", "source-layer": "waterway", "filter": ["in", "type", "river", "canal"], "paint": {"line-width": {"stops": [0]}}}]}
+D {"version": 8, "sources": {"source": {"type": "vector", "url": "maptiler://sources/streets", "maxzoom": 14}}, "layers": [{"id": "waterway_river_canal", "type": "line", "source": "source", "source-layer": "waterway", "filter": ["in", "type", "river", "canal"], "layout": {"line-cap": {"stops": [[0, "round"], [10, "round"]]}}, "paint": {"line-translate-anchor": {"stops": [[0, "map"], [10, "viewport"]]}}}, {"id": "label", "type": "symbol", "source": "source", "source-layer": "waterway", "layout": {"text-font": {"stops": [[0, ["Open Sans Regular"]]]}, "text-keep-upright": {"stops": [[0, false], [10, true]]}}, "paint": {}}]}
+D {"version": 8, "sources": {"source": {"type": "vector", "url": "maptiler://sources/streets", "maxzoom": 14}}, "layers": [{"id": "waterway_river_canal", "type": "line", "source": "source", "source-layer": "waterway", "filter": ["in", "type", "river", "canal"], "paint": {"line-width": {}}}]}
+D {"version": 8, "sources": {"source": {"type": "geojson", "data": {"type": "Feature", "geometry": {"type": "Point", "coordinates": [100.0, 0.0]}, "properties": {}}}}}
+D {"version": 8, "sources": {"source": {"type": "geojson", "data": "asset://TEST_DATA/fixtures/geojson/point.json"}}}
+D {"version": 8, "sources": {"source": {"type": "geojson", "data": 24}}}
+D {"version": 8, "sources": {"source": {"type": "geojson"}}}
+D {"version": 8, "sources": {"source": {"type": "geojson", "data": {"type": "Feature", "geometry": {"type": "Point", "coordinates": [100.0, 0.0]}}}}}
+D {"version": 8, "center": [75.123, 81.123], "sources": {"image": {"type": "image", "url": "local://0.png", "coordinates": [[12.2344, 87.23434], [-12.234, 12.41242]]}}}
+D {"version": 8, "center": [75.123, 81.123], "sources": {"image": {"type": "image"}}}
+D {"version": 8, "sources": {"source": {"type": "vector", "url": "maptiler://sources/outdoor", "maxzoom": 14}}, "layers": [{"id": "contour_line_loud", "type": "line", "source": "source", "source-layer": "contour", "filter": ["==", "index", 5], "paint": {"line-color": "#008", "line-width": 0.9, "line-opacity": "no"}}]}
+D {"version": 8, "sources": {"source": {"type": "vector", "url": "maptiler://sources/streets", "maxzoom": 14}}, "layers": [{"id": "line_translate_example", "type": "line", "source": "source", "paint": {"line-translate": "no"}}]}
+D {"version": 8, "sources": {"source": {"type": "vector", "url": "maptiler://sources/streets", "maxzoom": 14}}, "layers": [{"id": "waterway_river_canal", "type": "line", "source": "source", "source-layer": "waterway", "filter": ["in", "type", "river", "canal"], "paint": {"line-width": "no"}}]}
+D ""
+D {"version": 8, "layers": [{"id": "background", "type": "background", "paint": true}]}
+D {"version": 8, "projection": "globe"}
+D {"version": 8, "sprite": [{"id": "default"}, {"url": "https://example.com"}]}
+D {"version": 8, "sprite": [{"id": "default", "url": "https://example.com"}, {"id": "default", "url": "https://example2.com"}]}
+D {"version": 8, "sources": {"source": {"type": "vector", "url": "maptiler://sources/streets", "maxzoom": 14}}, "layers": [{"id": "landcover_grass", "type": "fill", "source": "source", "source-layer": "globallandcover", "filter": ["==", "class", "grass"], "paint": {"fill-opacity": {"stops": []}}}, {"id": "landcover_scrub", "type": "fill", "source": "source", "source-layer": "globallandcover", "filter": ["==", "class", "scrub"], "paint": {"fill-opacity": {"stops": [[12]]}}}, {"id": "landcover_wood", "type": "fill", "source": "source", "source-layer": "globallandcover", "filter": ["==", "class", "wood"], "paint": {"fill-color": "#001100", "fill-opacity": {"stops": [[12, 1], [13, 0.8], [16, 0.2]]}}}]}
+D {"version": 8, "sources": {"source": {"type": "vector", "url": "maptiler://sources/streets", "maxzoom": 14}}, "layers": [{"id": "waterway_river_canal", "type": "line", "source": "source", "source-layer": "waterway", "filter": ["in", "type", "river", "canal"], "paint": {"line-width": {"stops": null}}}]}
+D {"version": 8, "glyphs": "https://example.com/{fontstack}/{range}", "sources": {"vector": {"type": "vector", "url": "maptiler://sources/streets"}}, "layers": [{"id": "minimum", "type": "symbol", "source": "vector", "source-layer": "layer", "layout": {"text-font": ["Helvetica"], "text-field": "{foo}"}}, {"id": "valid expression - case", "type": "symbol", "source": "vector", "source-layer": "layer", "layout": {"text-font": ["case", ["==", "a", ["string", ["get", "text-font"]]], ["literal", ["Arial"]], ["literal", ["Helvetica"]]], "text-field": "{foo}"}}, {"id": "valid expression - match", "type": "symbol", "source": "vector", "source-layer": "layer", "layout": {"text-font": ["match", ["get", "text-font"], "a", ["literal", ["Arial"]], ["literal", ["Helvetica"]]], "text-field": "{foo}"}}, {"id": "valid expression - step", "type": "symbol", "source": "vector", "source-layer": "layer", "layout": {"text-font": ["array", "string", ["step", ["get", "text-font"], ["literal", ["Arial"]], 0, ["literal", ["Helvetica"]]]], "text-field": "{foo}"}}, {"id": "invalid expression - get", "type": "symbol", "source": "vector", "source-layer": "layer", "layout": {"text-font": ["array", "string", ["get", "text-font"]], "text-field": "{foo}"}}, {"id": "invalid expression - case", "type": "symbol", "source": "vector", "source-layer": "layer", "layout": {"text-font": ["case", ["==", "a", ["string", ["get", "text-font"]]], ["array", "string", ["get", "text-font-a"]], ["literal", ["Helvetica"]]], "text-field": "{foo}"}}, {"id": "invalid expression - match", "type": "symbol", "source": "vector", "source-layer": "layer", "layout": {"text-font": ["match", ["get", "text-font"], "a", ["array", "string", ["get", "text-font-a"]], ["literal", ["Helvetica"]]], "text-field": "{foo}"}}, {"id": "invalid expression - at", "type": "symbol", "source": "vector", "source-layer": "layer", "layout": {"text-font": ["array", "string", ["at", 0, ["array", ["get", "text-font"]]]], "text-field": "{foo}"}}, {"id": "invalid expression - coalesce", "type": "symbol", "source": "vector", "source-layer": "layer", "layout": {"text-font": ["array", "string", ["coalesce", ["get", "text-font"]]], "text-field": "{foo}"}}, {"id": "invalid expression - step", "type": "symbol", "source": "vector", "source-layer": "layer", "layout": {"text-font": ["step", ["zoom"], ["array", "string", ["get", "text-font-0"]], 0, ["array", "string", ["get", "text-font-1"]]], "text-field": "{foo}"}}, {"id": "invalid expression - let/var", "type": "symbol", "source": "vector", "source-layer": "layer", "layout": {"text-font": ["let", "p", ["array", "string", ["get", "text-font"]], ["var", "p"]], "text-field": "{foo}"}}, {"id": "invalid expression - identity function", "type": "symbol", "source": "vector", "source-layer": "layer", "layout": {"text-font": {"type": "identity", "property": "text-font"}, "text-field": "{foo}"}}]}
+D {"version": 8, "sources": {"source": {"type": "vector", "url": "maptiler://sources/streets", "maxzoom": 14}}, "layers": [{"id": "country_label", "type": "symbol", "source": "source", "source-layer": "place", "filter": ["==", "$type", "Point"], "layout": {"text-size": "no"}}]}
+D {"version":"8"}
+D 
+D null
+D []
+D {
+D {"a":1,}
+D "x"
+D {}
+D {"version":8.0}
+D {"version":8.9}
+D {"version":7.99}
+D {"version":1e300}
+D {"version":-8}
+D {"version":"8"}
+D {"version":null}
+D {"version":18446744073709551615}
+D {"version":8,"version":7}
+D {"version":8,"name":"a","name":"b","center":[1,2],"centerAltitude":1e400,"zoom":-0.0}
+D {"version":8,"center":[1,"x"],"zoom":"1","bearing":18446744073709551615,"pitch":-3,"roll":true,"centerAltitude":null}
+D {"version":8,"center":[200,95]}
+D {"version":8,"center":[1]}
+D {"version":8,"center":{"lng":1,"lat":2}}
+D {"version":8,"center":null}
+D {"version":8,"transition":{"duration":-1}}
+D {"version":8,"transition":{"duration":1.5,"delay":0}}
+D {"version":8,"transition":[]}
+D {"version":8,"transition":"x"}
+D {"version":8,"transition":null}
+D {"version":8,"transition":{"duration":"x"}}
+D {"version":8,"light":[]}
+D {"version":8,"light":{"anchor":"x"}}
+D {"version":8,"light":{"color":1}}
+D {"version":8,"light":{"intensity":2,"zzz":1}}
+D {"version":8,"light":null}
+D {"version":8,"light":{"position":[1,2]}}
+D {"version":8,"sky":[]}
+D {"version":8,"sky":{}}
+D {"version":8,"sky":{"sky-color":1}}
+D {"version":8,"sky":null}
+D {"version":8,"sky":{"atmosphere-blend":["interpolate",["linear"],["zoom"],0,1]}}
+D {"version":8,"projection":1,"state":{"p":{"default":"globe"}}}
+D {"version":8,"projection":{},"state":{"p":{"default":"globe"}}}
+D {"version":8,"projection":{"type":1},"state":{"p":{"default":"globe"}}}
+D {"version":8,"projection":{"type":"identity"},"state":{"p":{"default":"globe"}}}
+D {"version":8,"projection":{"type":"EPSG:3413"},"state":{"p":{"default":"globe"}}}
+D {"version":8,"projection":{"type":"foo"},"state":{"p":{"default":"globe"}}}
+D {"version":8,"projection":{"type":["global-state","p"]},"state":{"p":{"default":"globe"}}}
+D {"version":8,"projection":{"type":["interpolate",["linear"],["zoom"],1,"globe",2,"mercator"]},"state":{"p":{"default":"globe"}}}
+D {"version":8,"state":1}
+D {"version":8,"state":{"a":1,"b":{"default":[1,-1,1.5,{"k":null}]},"b":{"default":2},"c":{},"d":{"default":null}}}
+D {"version":8,"state":[]}
+D {"version":8,"sources":1}
+D {"version":8,"sources":{"a":1,"b":{},"c":{"type":"foo"},"d":{"type":"vector"},"e":{"type":"vector","url":"u"},"e":{"type":"raster","url":"v"},"é":{"type":"geojson","data":"x"}}}
+D {"version":8,"sources":[]}
+D {"version":8,"sprite":1}
+D {"version":8,"sprite":null}
+D {"version":8,"sprite":[1,{},{"id":"a"},{"url":"u"},{"id":"a","url":"u"},{"id":"a","url":"v"},{"id":1,"url":"v"}]}
+D {"version":8,"sprite":""}
+D {"version":8,"glyphs":1,"font-faces":1}
+D {"version":8,"glyphs":1,"font-faces":{"A":1,"B":"b.ttf","C":[1,{},{"url":1},{"url":""},{"url":"u","unicode-range":1},{"url":"u","unicode-range":[]},{"url":"u","unicode-range":[1,"U+","U+-","U+1-","U+-1","U+1","U++5-+F","U+0-FFFFFFFF","U+0-100000000","U+zz-1","xx1-2","U+1-2-3","U+1- 2","é1-2","éé-2","U+a-É"]}],"D":[]}}
+D {"version":8,"glyphs":1,"font-faces":{"A":"x","A":"y","":"z","":[{"url":"u"}]}}
+D {"version":8,"glyphs":"g","glyphs":"h","org.x:a":1,":b":2,"c:":3,"org.x:n":null,"org.maplibre.mlnrs:targets":[]}
+D {"version":8,"sources":{"dem":{"type":"raster-dem","tiles":["t"]},"p":{"type":"geojson","data":"x"}},"state":{"v":{"default":false}},"layers":[1,{"type":"background"},{"id":1},{"id":"a","type":"nope"},{"id":"a","type":"background"},{"id":"b"},{"id":"c","ref":"d"},{"id":"d","ref":"e"},{"id":"e","ref":"c"},{"id":"f","ref":1},{"id":"g","ref":"zz"},{"id":"h","ref":"h"},{"id":"i","ref":"j","paint":{"circle-radius":"x","nope":1},"layout":{"visibility":"none"}},{"id":"j","type":"circle","source":"p","paint":1},{"id":"k","ref":"i"},{"id":"l","type":"circle","source":"dem"},{"id":"m","type":"fill","source":"p","source-layer":1,"minzoom":"x","maxzoom":5,"filter":["=="]},{"id":"n","type":"fill","source":"p","layout":{"visibility":["case",["global-state","v"],"visible","none"]}},{"id":"","type":"background"},{"id":"o","ref":"a","paint":3}]}
+D {"version":8,"layers":{}}
+D {"version":8,"layers":null}
+D {"version":8,"sources":{"dem":{"type":"raster-dem","tiles":["t"]},"p":{"type":"geojson","data":"x"}},"terrain":{"source":"p"}}
+D {"version":8,"sources":{"dem":{"type":"raster-dem","tiles":["t"]},"p":{"type":"geojson","data":"x"}},"terrain":{"source":"dem","exaggeration":1e39}}
+D {"version":8,"sources":{"dem":{"type":"raster-dem","tiles":["t"]},"p":{"type":"geojson","data":"x"}},"terrain":{"source":"dem","exaggeration":0}}
+D {"version":8,"sources":{"dem":{"type":"raster-dem","tiles":["t"]},"p":{"type":"geojson","data":"x"}},"terrain":{"source":"q","exaggeration":0.1}}
+F 
+F {}
+F [1]
+F [{}]
+F [{"url":"a"}]
+F [{"url":"a","unicode-range":[]}]
+F [{"url":"a","unicode-range":["U+1-2","U+q-2","U+w-1"]}]
+F [{"url":"a","unicode-range":["U+1-2"]},{"unicode-range":["U+1-2"]}]
+F []
+D {"version":8,"name":"edits","sources":{"dem":{"type":"raster-dem","tiles":["t"]},"p":{"type":"geojson","data":"x"}},"state":{"v":{"default":true},"n":{"default":5}},"projection":{"type":["case",["global-state","v"],"globe","mercator"]},"layers":[{"id":"bg","type":"background","layout":{"visibility":["case",["to-boolean",["global-state","v"]],"visible","none"]}},{"id":"c","type":"circle","source":"p"}]}
+E state	v	false
+E state	v	null
+E state	n	5.0
+E state	n	-5
+E state	n	null
+E state	new	[1,{"a":1}]
+E state	new	[1.0,{"a":1.0}]
+E state	new	[1.0,{"b":1.0}]
+E state	new	"x"
+E state	new	null
+E state	other	null
+E prop	c	circle-radius	null
+E prop	c	circle-radius	1
+E prop	c	circle-radius	"x"
+E prop	c	circle-radius	["a"]
+E prop	c	circle-radius	{"duration":5}
+E prop	c	circle-radius	"dem"
+E prop	c	circle-radius	"p"
+E prop	c	circle-radius-transition	null
+E prop	c	circle-radius-transition	1
+E prop	c	circle-radius-transition	"x"
+E prop	c	circle-radius-transition	["a"]
+E prop	c	circle-radius-transition	{"duration":5}
+E prop	c	circle-radius-transition	"dem"
+E prop	c	circle-radius-transition	"p"
+E prop	c	nope	null
+E prop	c	nope	1
+E prop	c	nope	"x"
+E prop	c	nope	["a"]
+E prop	c	nope	{"duration":5}
+E prop	c	nope	"dem"
+E prop	c	nope	"p"
+E prop	c	filter	null
+E prop	c	filter	1
+E prop	c	filter	"x"
+E prop	c	filter	["a"]
+E prop	c	filter	{"duration":5}
+E prop	c	filter	"dem"
+E prop	c	filter	"p"
+E prop	c	minzoom	null
+E prop	c	minzoom	1
+E prop	c	minzoom	"x"
+E prop	c	minzoom	["a"]
+E prop	c	minzoom	{"duration":5}
+E prop	c	minzoom	"dem"
+E prop	c	minzoom	"p"
+E prop	c	maxzoom	null
+E prop	c	maxzoom	1
+E prop	c	maxzoom	"x"
+E prop	c	maxzoom	["a"]
+E prop	c	maxzoom	{"duration":5}
+E prop	c	maxzoom	"dem"
+E prop	c	maxzoom	"p"
+E prop	c	source	null
+E prop	c	source	1
+E prop	c	source	"x"
+E prop	c	source	["a"]
+E prop	c	source	{"duration":5}
+E prop	c	source	"dem"
+E prop	c	source	"p"
+E prop	c	source-layer	null
+E prop	c	source-layer	1
+E prop	c	source-layer	"x"
+E prop	c	source-layer	["a"]
+E prop	c	source-layer	{"duration":5}
+E prop	c	source-layer	"dem"
+E prop	c	source-layer	"p"
+E prop	c	visibility	null
+E prop	c	visibility	1
+E prop	c	visibility	"x"
+E prop	c	visibility	["a"]
+E prop	c	visibility	{"duration":5}
+E prop	c	visibility	"dem"
+E prop	c	visibility	"p"
+E prop	c	org.x:m	null
+E prop	c	org.x:m	1
+E prop	c	org.x:m	"x"
+E prop	c	org.x:m	["a"]
+E prop	c	org.x:m	{"duration":5}
+E prop	c	org.x:m	"dem"
+E prop	c	org.x:m	"p"
+E prop	c	circle-foo	null
+E prop	c	circle-foo	1
+E prop	c	circle-foo	"x"
+E prop	c	circle-foo	["a"]
+E prop	c	circle-foo	{"duration":5}
+E prop	c	circle-foo	"dem"
+E prop	c	circle-foo	"p"
+E prop	c	id	null
+E prop	c	id	1
+E prop	c	id	"x"
+E prop	c	id	["a"]
+E prop	c	id	{"duration":5}
+E prop	c	id	"dem"
+E prop	c	id	"p"
+E prop	c	type	null
+E prop	c	type	1
+E prop	c	type	"x"
+E prop	c	type	["a"]
+E prop	c	type	{"duration":5}
+E prop	c	type	"dem"
+E prop	c	type	"p"
+E prop	c		null
+E prop	c		1
+E prop	c		"x"
+E prop	c		["a"]
+E prop	c		{"duration":5}
+E prop	c		"dem"
+E prop	c		"p"
+E prop	bg	source	null
+E prop	bg	source	"p"
+E prop	bg	source	"red"
+E prop	bg	source	["global-state","v"]
+E prop	bg	source-layer	null
+E prop	bg	source-layer	"p"
+E prop	bg	source-layer	"red"
+E prop	bg	source-layer	["global-state","v"]
+E prop	bg	background-color	null
+E prop	bg	background-color	"p"
+E prop	bg	background-color	"red"
+E prop	bg	background-color	["global-state","v"]
+E prop	bg	visibility	null
+E prop	bg	visibility	"p"
+E prop	bg	visibility	"red"
+E prop	bg	visibility	["global-state","v"]
+E prop	bg	filter	null
+E prop	bg	filter	"p"
+E prop	bg	filter	"red"
+E prop	bg	filter	["global-state","v"]
+E prop	bg	ref	null
+E prop	bg	ref	"p"
+E prop	bg	ref	"red"
+E prop	bg	ref	["global-state","v"]
+E prop	zz	x	1
+E member	org.x:a	1
+E member	org.x:a	1
+E member	org.x:a	1.0
+E member	org.x:a	null
+E member	org.x:a	null
+E member	org.x:a	{"a":[1]}
+E member	org.x:a	[]
+E member	org.maplibre.mlnrs:targets	1
+E member	org.maplibre.mlnrs:targets	1
+E member	org.maplibre.mlnrs:targets	1.0
+E member	org.maplibre.mlnrs:targets	null
+E member	org.maplibre.mlnrs:targets	null
+E member	org.maplibre.mlnrs:targets	{"a":[1]}
+E member	org.maplibre.mlnrs:targets	[]
+E move	bg	
+E move	bg	bg
+E move	bg	c
+E move	zz	
+E move	c	zz
+E add	fill	f	p	c
+E add	fill	f	p	
+E add	hillshade	h	p	
+E add	hillshade	h	dem	nope
+E terrain	dem	2
+E terrain	dem	2
+E terrain	p	1
+E terrain	dem	-1
+E terrain	dem	NaN
+E remove_source	dem
+E remove_source	dem
+E remove	c
+E remove	c
+E remove_image	i"q

@@ -1,0 +1,2748 @@
+0	10ffff	00-7f c2-df,80-bf e0-e0,a0-bf,80-bf e1-ec,80-bf,80-bf ed-ed,80-9f,80-bf ee-ef,80-bf,80-bf f0-f0,90-bf,80-bf,80-bf f1-f3,80-bf,80-bf,80-bf f4-f4,80-8f,80-bf,80-bf
+0	7f	00-7f
+7f	80	7f-7f c2-c2,80-80
+7ff	800	df-df,bf-bf e0-e0,a0-a0,80-80
+ffff	10000	ef-ef,bf-bf,bf-bf f0-f0,90-90,80-80,80-80
+d7ff	e000	ed-ed,9f-9f,bf-bf ee-ee,80-80,80-80
+e000	ffff	ee-ef,80-bf,80-bf
+10000	10ffff	f0-f0,90-bf,80-bf,80-bf f1-f3,80-bf,80-bf,80-bf f4-f4,80-8f,80-bf,80-bf
+80	10ffff	c2-df,80-bf e0-e0,a0-bf,80-bf e1-ec,80-bf,80-bf ed-ed,80-9f,80-bf ee-ef,80-bf,80-bf f0-f0,90-bf,80-bf,80-bf f1-f3,80-bf,80-bf,80-bf f4-f4,80-8f,80-bf,80-bf
+10ffff	10ffff	f4-f4,8f-8f,bf-bf,bf-bf
+0	0	00-00
+80	7ff	c2-df,80-bf
+800	ffff	e0-e0,a0-bf,80-bf e1-ec,80-bf,80-bf ed-ed,80-9f,80-bf ee-ef,80-bf,80-bf
+61	7a	61-7a
+3ff	401	cf-cf,bf-bf d0-d0,80-81
+fff	1001	e0-e0,bf-bf,bf-bf e1-e1,80-80,80-81
+3ffff	40001	f0-f0,bf-bf,bf-bf,bf-bf f1-f1,80-80,80-80,80-81
+30	39	30-39
+41	5a	41-5a
+5f	5f	5f-5f
+61	7a	61-7a
+aa	aa	c2-c2,aa-aa
+b5	b5	c2-c2,b5-b5
+ba	ba	c2-c2,ba-ba
+c0	d6	c3-c3,80-96
+d8	f6	c3-c3,98-b6
+f8	2c1	c3-c3,b8-bf c4-ca,80-bf cb-cb,80-81
+2c6	2d1	cb-cb,86-91
+2e0	2e4	cb-cb,a0-a4
+2ec	2ec	cb-cb,ac-ac
+2ee	2ee	cb-cb,ae-ae
+300	374	cc-cc,80-bf cd-cd,80-b4
+376	377	cd-cd,b6-b7
+37a	37d	cd-cd,ba-bd
+37f	37f	cd-cd,bf-bf
+386	386	ce-ce,86-86
+388	38a	ce-ce,88-8a
+38c	38c	ce-ce,8c-8c
+38e	3a1	ce-ce,8e-a1
+3a3	3f5	ce-ce,a3-bf cf-cf,80-b5
+3f7	481	cf-cf,b7-bf d0-d1,80-bf d2-d2,80-81
+483	52f	d2-d2,83-bf d3-d3,80-bf d4-d4,80-af
+531	556	d4-d4,b1-bf d5-d5,80-96
+559	559	d5-d5,99-99
+560	588	d5-d5,a0-bf d6-d6,80-88
+591	5bd	d6-d6,91-bd
+5bf	5bf	d6-d6,bf-bf
+5c1	5c2	d7-d7,81-82
+5c4	5c5	d7-d7,84-85
+5c7	5c7	d7-d7,87-87
+5d0	5ea	d7-d7,90-aa
+5ef	5f2	d7-d7,af-b2
+610	61a	d8-d8,90-9a
+620	669	d8-d8,a0-bf d9-d9,80-a9
+66e	6d3	d9-d9,ae-bf da-da,80-bf db-db,80-93
+6d5	6dc	db-db,95-9c
+6df	6e8	db-db,9f-a8
+6ea	6fc	db-db,aa-bc
+6ff	6ff	db-db,bf-bf
+710	74a	dc-dc,90-bf dd-dd,80-8a
+74d	7b1	dd-dd,8d-bf de-de,80-b1
+7c0	7f5	df-df,80-b5
+7fa	7fa	df-df,ba-ba
+7fd	7fd	df-df,bd-bd
+800	82d	e0-e0,a0-a0,80-ad
+840	85b	e0-e0,a1-a1,80-9b
+860	86a	e0-e0,a1-a1,a0-aa
+870	887	e0-e0,a1-a1,b0-bf e0-e0,a2-a2,80-87
+889	88e	e0-e0,a2-a2,89-8e
+897	8e1	e0-e0,a2-a2,97-bf e0-e0,a3-a3,80-a1
+8e3	963	e0-e0,a3-a3,a3-bf e0-e0,a4-a4,80-bf e0-e0,a5-a5,80-a3
+966	96f	e0-e0,a5-a5,a6-af
+971	983	e0-e0,a5-a5,b1-bf e0-e0,a6-a6,80-83
+985	98c	e0-e0,a6-a6,85-8c
+98f	990	e0-e0,a6-a6,8f-90
+993	9a8	e0-e0,a6-a6,93-a8
+9aa	9b0	e0-e0,a6-a6,aa-b0
+9b2	9b2	e0-e0,a6-a6,b2-b2
+9b6	9b9	e0-e0,a6-a6,b6-b9
+9bc	9c4	e0-e0,a6-a6,bc-bf e0-e0,a7-a7,80-84
+9c7	9c8	e0-e0,a7-a7,87-88
+9cb	9ce	e0-e0,a7-a7,8b-8e
+9d7	9d7	e0-e0,a7-a7,97-97
+9dc	9dd	e0-e0,a7-a7,9c-9d
+9df	9e3	e0-e0,a7-a7,9f-a3
+9e6	9f1	e0-e0,a7-a7,a6-b1
+9fc	9fc	e0-e0,a7-a7,bc-bc
+9fe	9fe	e0-e0,a7-a7,be-be
+a01	a03	e0-e0,a8-a8,81-83
+a05	a0a	e0-e0,a8-a8,85-8a
+a0f	a10	e0-e0,a8-a8,8f-90
+a13	a28	e0-e0,a8-a8,93-a8
+a2a	a30	e0-e0,a8-a8,aa-b0
+a32	a33	e0-e0,a8-a8,b2-b3
+a35	a36	e0-e0,a8-a8,b5-b6
+a38	a39	e0-e0,a8-a8,b8-b9
+a3c	a3c	e0-e0,a8-a8,bc-bc
+a3e	a42	e0-e0,a8-a8,be-bf e0-e0,a9-a9,80-82
+a47	a48	e0-e0,a9-a9,87-88
+a4b	a4d	e0-e0,a9-a9,8b-8d
+a51	a51	e0-e0,a9-a9,91-91
+a59	a5c	e0-e0,a9-a9,99-9c
+a5e	a5e	e0-e0,a9-a9,9e-9e
+a66	a75	e0-e0,a9-a9,a6-b5
+a81	a83	e0-e0,aa-aa,81-83
+a85	a8d	e0-e0,aa-aa,85-8d
+a8f	a91	e0-e0,aa-aa,8f-91
+a93	aa8	e0-e0,aa-aa,93-a8
+aaa	ab0	e0-e0,aa-aa,aa-b0
+ab2	ab3	e0-e0,aa-aa,b2-b3
+ab5	ab9	e0-e0,aa-aa,b5-b9
+abc	ac5	e0-e0,aa-aa,bc-bf e0-e0,ab-ab,80-85
+ac7	ac9	e0-e0,ab-ab,87-89
+acb	acd	e0-e0,ab-ab,8b-8d
+ad0	ad0	e0-e0,ab-ab,90-90
+ae0	ae3	e0-e0,ab-ab,a0-a3
+ae6	aef	e0-e0,ab-ab,a6-af
+af9	aff	e0-e0,ab-ab,b9-bf
+b01	b03	e0-e0,ac-ac,81-83
+b05	b0c	e0-e0,ac-ac,85-8c
+b0f	b10	e0-e0,ac-ac,8f-90
+b13	b28	e0-e0,ac-ac,93-a8
+b2a	b30	e0-e0,ac-ac,aa-b0
+b32	b33	e0-e0,ac-ac,b2-b3
+b35	b39	e0-e0,ac-ac,b5-b9
+b3c	b44	e0-e0,ac-ac,bc-bf e0-e0,ad-ad,80-84
+b47	b48	e0-e0,ad-ad,87-88
+b4b	b4d	e0-e0,ad-ad,8b-8d
+b55	b57	e0-e0,ad-ad,95-97
+b5c	b5d	e0-e0,ad-ad,9c-9d
+b5f	b63	e0-e0,ad-ad,9f-a3
+b66	b6f	e0-e0,ad-ad,a6-af
+b71	b71	e0-e0,ad-ad,b1-b1
+b82	b83	e0-e0,ae-ae,82-83
+b85	b8a	e0-e0,ae-ae,85-8a
+b8e	b90	e0-e0,ae-ae,8e-90
+b92	b95	e0-e0,ae-ae,92-95
+b99	b9a	e0-e0,ae-ae,99-9a
+b9c	b9c	e0-e0,ae-ae,9c-9c
+b9e	b9f	e0-e0,ae-ae,9e-9f
+ba3	ba4	e0-e0,ae-ae,a3-a4
+ba8	baa	e0-e0,ae-ae,a8-aa
+bae	bb9	e0-e0,ae-ae,ae-b9
+bbe	bc2	e0-e0,ae-ae,be-bf e0-e0,af-af,80-82
+bc6	bc8	e0-e0,af-af,86-88
+bca	bcd	e0-e0,af-af,8a-8d
+bd0	bd0	e0-e0,af-af,90-90
+bd7	bd7	e0-e0,af-af,97-97
+be6	bef	e0-e0,af-af,a6-af
+c00	c0c	e0-e0,b0-b0,80-8c
+c0e	c10	e0-e0,b0-b0,8e-90
+c12	c28	e0-e0,b0-b0,92-a8
+c2a	c39	e0-e0,b0-b0,aa-b9
+c3c	c44	e0-e0,b0-b0,bc-bf e0-e0,b1-b1,80-84
+c46	c48	e0-e0,b1-b1,86-88
+c4a	c4d	e0-e0,b1-b1,8a-8d
+c55	c56	e0-e0,b1-b1,95-96
+c58	c5a	e0-e0,b1-b1,98-9a
+c5d	c5d	e0-e0,b1-b1,9d-9d
+c60	c63	e0-e0,b1-b1,a0-a3
+c66	c6f	e0-e0,b1-b1,a6-af
+c80	c83	e0-e0,b2-b2,80-83
+c85	c8c	e0-e0,b2-b2,85-8c
+c8e	c90	e0-e0,b2-b2,8e-90
+c92	ca8	e0-e0,b2-b2,92-a8
+caa	cb3	e0-e0,b2-b2,aa-b3
+cb5	cb9	e0-e0,b2-b2,b5-b9
+cbc	cc4	e0-e0,b2-b2,bc-bf e0-e0,b3-b3,80-84
+cc6	cc8	e0-e0,b3-b3,86-88
+cca	ccd	e0-e0,b3-b3,8a-8d
+cd5	cd6	e0-e0,b3-b3,95-96
+cdd	cde	e0-e0,b3-b3,9d-9e
+ce0	ce3	e0-e0,b3-b3,a0-a3
+ce6	cef	e0-e0,b3-b3,a6-af
+cf1	cf3	e0-e0,b3-b3,b1-b3
+d00	d0c	e0-e0,b4-b4,80-8c
+d0e	d10	e0-e0,b4-b4,8e-90
+d12	d44	e0-e0,b4-b4,92-bf e0-e0,b5-b5,80-84
+d46	d48	e0-e0,b5-b5,86-88
+d4a	d4e	e0-e0,b5-b5,8a-8e
+d54	d57	e0-e0,b5-b5,94-97
+d5f	d63	e0-e0,b5-b5,9f-a3
+d66	d6f	e0-e0,b5-b5,a6-af
+d7a	d7f	e0-e0,b5-b5,ba-bf
+d81	d83	e0-e0,b6-b6,81-83
+d85	d96	e0-e0,b6-b6,85-96
+d9a	db1	e0-e0,b6-b6,9a-b1
+db3	dbb	e0-e0,b6-b6,b3-bb
+dbd	dbd	e0-e0,b6-b6,bd-bd
+dc0	dc6	e0-e0,b7-b7,80-86
+dca	dca	e0-e0,b7-b7,8a-8a
+dcf	dd4	e0-e0,b7-b7,8f-94
+dd6	dd6	e0-e0,b7-b7,96-96
+dd8	ddf	e0-e0,b7-b7,98-9f
+de6	def	e0-e0,b7-b7,a6-af
+df2	df3	e0-e0,b7-b7,b2-b3
+e01	e3a	e0-e0,b8-b8,81-ba
+e40	e4e	e0-e0,b9-b9,80-8e
+e50	e59	e0-e0,b9-b9,90-99
+e81	e82	e0-e0,ba-ba,81-82
+e84	e84	e0-e0,ba-ba,84-84
+e86	e8a	e0-e0,ba-ba,86-8a
+e8c	ea3	e0-e0,ba-ba,8c-a3
+ea5	ea5	e0-e0,ba-ba,a5-a5
+ea7	ebd	e0-e0,ba-ba,a7-bd
+ec0	ec4	e0-e0,bb-bb,80-84
+ec6	ec6	e0-e0,bb-bb,86-86
+ec8	ece	e0-e0,bb-bb,88-8e
+ed0	ed9	e0-e0,bb-bb,90-99
+edc	edf	e0-e0,bb-bb,9c-9f
+f00	f00	e0-e0,bc-bc,80-80
+f18	f19	e0-e0,bc-bc,98-99
+f20	f29	e0-e0,bc-bc,a0-a9
+f35	f35	e0-e0,bc-bc,b5-b5
+f37	f37	e0-e0,bc-bc,b7-b7
+f39	f39	e0-e0,bc-bc,b9-b9
+f3e	f47	e0-e0,bc-bc,be-bf e0-e0,bd-bd,80-87
+f49	f6c	e0-e0,bd-bd,89-ac
+f71	f84	e0-e0,bd-bd,b1-bf e0-e0,be-be,80-84
+f86	f97	e0-e0,be-be,86-97
+f99	fbc	e0-e0,be-be,99-bc
+fc6	fc6	e0-e0,bf-bf,86-86
+1000	1049	e1-e1,80-80,80-bf e1-e1,81-81,80-89
+1050	109d	e1-e1,81-81,90-bf e1-e1,82-82,80-9d
+10a0	10c5	e1-e1,82-82,a0-bf e1-e1,83-83,80-85
+10c7	10c7	e1-e1,83-83,87-87
+10cd	10cd	e1-e1,83-83,8d-8d
+10d0	10fa	e1-e1,83-83,90-ba
+10fc	1248	e1-e1,83-83,bc-bf e1-e1,84-88,80-bf e1-e1,89-89,80-88
+124a	124d	e1-e1,89-89,8a-8d
+1250	1256	e1-e1,89-89,90-96
+1258	1258	e1-e1,89-89,98-98
+125a	125d	e1-e1,89-89,9a-9d
+1260	1288	e1-e1,89-89,a0-bf e1-e1,8a-8a,80-88
+128a	128d	e1-e1,8a-8a,8a-8d
+1290	12b0	e1-e1,8a-8a,90-b0
+12b2	12b5	e1-e1,8a-8a,b2-b5
+12b8	12be	e1-e1,8a-8a,b8-be
+12c0	12c0	e1-e1,8b-8b,80-80
+12c2	12c5	e1-e1,8b-8b,82-85
+12c8	12d6	e1-e1,8b-8b,88-96
+12d8	1310	e1-e1,8b-8b,98-bf e1-e1,8c-8c,80-90
+1312	1315	e1-e1,8c-8c,92-95
+1318	135a	e1-e1,8c-8c,98-bf e1-e1,8d-8d,80-9a
+135d	135f	e1-e1,8d-8d,9d-9f
+1380	138f	e1-e1,8e-8e,80-8f
+13a0	13f5	e1-e1,8e-8e,a0-bf e1-e1,8f-8f,80-b5
+13f8	13fd	e1-e1,8f-8f,b8-bd
+1401	166c	e1-e1,90-90,81-bf e1-e1,91-98,80-bf e1-e1,99-99,80-ac
+166f	167f	e1-e1,99-99,af-bf
+1681	169a	e1-e1,9a-9a,81-9a
+16a0	16ea	e1-e1,9a-9a,a0-bf e1-e1,9b-9b,80-aa
+16ee	16f8	e1-e1,9b-9b,ae-b8
+1700	1715	e1-e1,9c-9c,80-95
+171f	1734	e1-e1,9c-9c,9f-b4
+1740	1753	e1-e1,9d-9d,80-93
+1760	176c	e1-e1,9d-9d,a0-ac
+176e	1770	e1-e1,9d-9d,ae-b0
+1772	1773	e1-e1,9d-9d,b2-b3
+1780	17d3	e1-e1,9e-9e,80-bf e1-e1,9f-9f,80-93
+17d7	17d7	e1-e1,9f-9f,97-97
+17dc	17dd	e1-e1,9f-9f,9c-9d
+17e0	17e9	e1-e1,9f-9f,a0-a9
+180b	180d	e1-e1,a0-a0,8b-8d
+180f	1819	e1-e1,a0-a0,8f-99
+1820	1878	e1-e1,a0-a0,a0-bf e1-e1,a1-a1,80-b8
+1880	18aa	e1-e1,a2-a2,80-aa
+18b0	18f5	e1-e1,a2-a2,b0-bf e1-e1,a3-a3,80-b5
+1900	191e	e1-e1,a4-a4,80-9e
+1920	192b	e1-e1,a4-a4,a0-ab
+1930	193b	e1-e1,a4-a4,b0-bb
+1946	196d	e1-e1,a5-a5,86-ad
+1970	1974	e1-e1,a5-a5,b0-b4
+1980	19ab	e1-e1,a6-a6,80-ab
+19b0	19c9	e1-e1,a6-a6,b0-bf e1-e1,a7-a7,80-89
+19d0	19d9	e1-e1,a7-a7,90-99
+1a00	1a1b	e1-e1,a8-a8,80-9b
+1a20	1a5e	e1-e1,a8-a8,a0-bf e1-e1,a9-a9,80-9e
+1a60	1a7c	e1-e1,a9-a9,a0-bc
+1a7f	1a89	e1-e1,a9-a9,bf-bf e1-e1,aa-aa,80-89
+1a90	1a99	e1-e1,aa-aa,90-99
+1aa7	1aa7	e1-e1,aa-aa,a7-a7
+1ab0	1ace	e1-e1,aa-aa,b0-bf e1-e1,ab-ab,80-8e
+1b00	1b4c	e1-e1,ac-ac,80-bf e1-e1,ad-ad,80-8c
+1b50	1b59	e1-e1,ad-ad,90-99
+1b6b	1b73	e1-e1,ad-ad,ab-b3
+1b80	1bf3	e1-e1,ae-ae,80-bf e1-e1,af-af,80-b3
+1c00	1c37	e1-e1,b0-b0,80-b7
+1c40	1c49	e1-e1,b1-b1,80-89
+1c4d	1c7d	e1-e1,b1-b1,8d-bd
+1c80	1c8a	e1-e1,b2-b2,80-8a
+1c90	1cba	e1-e1,b2-b2,90-ba
+1cbd	1cbf	e1-e1,b2-b2,bd-bf
+1cd0	1cd2	e1-e1,b3-b3,90-92
+1cd4	1cfa	e1-e1,b3-b3,94-ba
+1d00	1f15	e1-e1,b4-bb,80-bf e1-e1,bc-bc,80-95
+1f18	1f1d	e1-e1,bc-bc,98-9d
+1f20	1f45	e1-e1,bc-bc,a0-bf e1-e1,bd-bd,80-85
+1f48	1f4d	e1-e1,bd-bd,88-8d
+1f50	1f57	e1-e1,bd-bd,90-97
+1f59	1f59	e1-e1,bd-bd,99-99
+1f5b	1f5b	e1-e1,bd-bd,9b-9b
+1f5d	1f5d	e1-e1,bd-bd,9d-9d
+1f5f	1f7d	e1-e1,bd-bd,9f-bd
+1f80	1fb4	e1-e1,be-be,80-b4
+1fb6	1fbc	e1-e1,be-be,b6-bc
+1fbe	1fbe	e1-e1,be-be,be-be
+1fc2	1fc4	e1-e1,bf-bf,82-84
+1fc6	1fcc	e1-e1,bf-bf,86-8c
+1fd0	1fd3	e1-e1,bf-bf,90-93
+1fd6	1fdb	e1-e1,bf-bf,96-9b
+1fe0	1fec	e1-e1,bf-bf,a0-ac
+1ff2	1ff4	e1-e1,bf-bf,b2-b4
+1ff6	1ffc	e1-e1,bf-bf,b6-bc
+200c	200d	e2-e2,80-80,8c-8d
+203f	2040	e2-e2,80-80,bf-bf e2-e2,81-81,80-80
+2054	2054	e2-e2,81-81,94-94
+2071	2071	e2-e2,81-81,b1-b1
+207f	207f	e2-e2,81-81,bf-bf
+2090	209c	e2-e2,82-82,90-9c
+20d0	20f0	e2-e2,83-83,90-b0
+2102	2102	e2-e2,84-84,82-82
+2107	2107	e2-e2,84-84,87-87
+210a	2113	e2-e2,84-84,8a-93
+2115	2115	e2-e2,84-84,95-95
+2119	211d	e2-e2,84-84,99-9d
+2124	2124	e2-e2,84-84,a4-a4
+2126	2126	e2-e2,84-84,a6-a6
+2128	2128	e2-e2,84-84,a8-a8
+212a	212d	e2-e2,84-84,aa-ad
+212f	2139	e2-e2,84-84,af-b9
+213c	213f	e2-e2,84-84,bc-bf
+2145	2149	e2-e2,85-85,85-89
+214e	214e	e2-e2,85-85,8e-8e
+2160	2188	e2-e2,85-85,a0-bf e2-e2,86-86,80-88
+24b6	24e9	e2-e2,92-92,b6-bf e2-e2,93-93,80-a9
+2c00	2ce4	e2-e2,b0-b2,80-bf e2-e2,b3-b3,80-a4
+2ceb	2cf3	e2-e2,b3-b3,ab-b3
+2d00	2d25	e2-e2,b4-b4,80-a5
+2d27	2d27	e2-e2,b4-b4,a7-a7
+2d2d	2d2d	e2-e2,b4-b4,ad-ad
+2d30	2d67	e2-e2,b4-b4,b0-bf e2-e2,b5-b5,80-a7
+2d6f	2d6f	e2-e2,b5-b5,af-af
+2d7f	2d96	e2-e2,b5-b5,bf-bf e2-e2,b6-b6,80-96
+2da0	2da6	e2-e2,b6-b6,a0-a6
+2da8	2dae	e2-e2,b6-b6,a8-ae
+2db0	2db6	e2-e2,b6-b6,b0-b6
+2db8	2dbe	e2-e2,b6-b6,b8-be
+2dc0	2dc6	e2-e2,b7-b7,80-86
+2dc8	2dce	e2-e2,b7-b7,88-8e
+2dd0	2dd6	e2-e2,b7-b7,90-96
+2dd8	2dde	e2-e2,b7-b7,98-9e
+2de0	2dff	e2-e2,b7-b7,a0-bf
+2e2f	2e2f	e2-e2,b8-b8,af-af
+3005	3007	e3-e3,80-80,85-87
+3021	302f	e3-e3,80-80,a1-af
+3031	3035	e3-e3,80-80,b1-b5
+3038	303c	e3-e3,80-80,b8-bc
+3041	3096	e3-e3,81-81,81-bf e3-e3,82-82,80-96
+3099	309a	e3-e3,82-82,99-9a
+309d	309f	e3-e3,82-82,9d-9f
+30a1	30fa	e3-e3,82-82,a1-bf e3-e3,83-83,80-ba
+30fc	30ff	e3-e3,83-83,bc-bf
+3105	312f	e3-e3,84-84,85-af
+3131	318e	e3-e3,84-84,b1-bf e3-e3,85-85,80-bf e3-e3,86-86,80-8e
+31a0	31bf	e3-e3,86-86,a0-bf
+31f0	31ff	e3-e3,87-87,b0-bf
+3400	4dbf	e3-e3,90-bf,80-bf e4-e4,80-b6,80-bf
+4e00	a48c	e4-e4,b8-bf,80-bf e5-e9,80-bf,80-bf ea-ea,80-91,80-bf ea-ea,92-92,80-8c
+a4d0	a4fd	ea-ea,93-93,90-bd
+a500	a60c	ea-ea,94-97,80-bf ea-ea,98-98,80-8c
+a610	a62b	ea-ea,98-98,90-ab
+a640	a672	ea-ea,99-99,80-b2
+a674	a67d	ea-ea,99-99,b4-bd
+a67f	a6f1	ea-ea,99-99,bf-bf ea-ea,9a-9a,80-bf ea-ea,9b-9b,80-b1
+a717	a71f	ea-ea,9c-9c,97-9f
+a722	a788	ea-ea,9c-9c,a2-bf ea-ea,9d-9d,80-bf ea-ea,9e-9e,80-88
+a78b	a7cd	ea-ea,9e-9e,8b-bf ea-ea,9f-9f,80-8d
+a7d0	a7d1	ea-ea,9f-9f,90-91
+a7d3	a7d3	ea-ea,9f-9f,93-93
+a7d5	a7dc	ea-ea,9f-9f,95-9c
+a7f2	a827	ea-ea,9f-9f,b2-bf ea-ea,a0-a0,80-a7
+a82c	a82c	ea-ea,a0-a0,ac-ac
+a840	a873	ea-ea,a1-a1,80-b3
+a880	a8c5	ea-ea,a2-a2,80-bf ea-ea,a3-a3,80-85
+a8d0	a8d9	ea-ea,a3-a3,90-99
+a8e0	a8f7	ea-ea,a3-a3,a0-b7
+a8fb	a8fb	ea-ea,a3-a3,bb-bb
+a8fd	a92d	ea-ea,a3-a3,bd-bf ea-ea,a4-a4,80-ad
+a930	a953	ea-ea,a4-a4,b0-bf ea-ea,a5-a5,80-93
+a960	a97c	ea-ea,a5-a5,a0-bc
+a980	a9c0	ea-ea,a6-a6,80-bf ea-ea,a7-a7,80-80
+a9cf	a9d9	ea-ea,a7-a7,8f-99
+a9e0	a9fe	ea-ea,a7-a7,a0-be
+aa00	aa36	ea-ea,a8-a8,80-b6
+aa40	aa4d	ea-ea,a9-a9,80-8d
+aa50	aa59	ea-ea,a9-a9,90-99
+aa60	aa76	ea-ea,a9-a9,a0-b6
+aa7a	aac2	ea-ea,a9-a9,ba-bf ea-ea,aa-aa,80-bf ea-ea,ab-ab,80-82
+aadb	aadd	ea-ea,ab-ab,9b-9d
+aae0	aaef	ea-ea,ab-ab,a0-af
+aaf2	aaf6	ea-ea,ab-ab,b2-b6
+ab01	ab06	ea-ea,ac-ac,81-86
+ab09	ab0e	ea-ea,ac-ac,89-8e
+ab11	ab16	ea-ea,ac-ac,91-96
+ab20	ab26	ea-ea,ac-ac,a0-a6
+ab28	ab2e	ea-ea,ac-ac,a8-ae
+ab30	ab5a	ea-ea,ac-ac,b0-bf ea-ea,ad-ad,80-9a
+ab5c	ab69	ea-ea,ad-ad,9c-a9
+ab70	abea	ea-ea,ad-ad,b0-bf ea-ea,ae-ae,80-bf ea-ea,af-af,80-aa
+abec	abed	ea-ea,af-af,ac-ad
+abf0	abf9	ea-ea,af-af,b0-b9
+ac00	d7a3	ea-ea,b0-bf,80-bf eb-ec,80-bf,80-bf ed-ed,80-9d,80-bf ed-ed,9e-9e,80-a3
+d7b0	d7c6	ed-ed,9e-9e,b0-bf ed-ed,9f-9f,80-86
+d7cb	d7fb	ed-ed,9f-9f,8b-bb
+f900	fa6d	ef-ef,a4-a8,80-bf ef-ef,a9-a9,80-ad
+fa70	fad9	ef-ef,a9-a9,b0-bf ef-ef,aa-aa,80-bf ef-ef,ab-ab,80-99
+fb00	fb06	ef-ef,ac-ac,80-86
+fb13	fb17	ef-ef,ac-ac,93-97
+fb1d	fb28	ef-ef,ac-ac,9d-a8
+fb2a	fb36	ef-ef,ac-ac,aa-b6
+fb38	fb3c	ef-ef,ac-ac,b8-bc
+fb3e	fb3e	ef-ef,ac-ac,be-be
+fb40	fb41	ef-ef,ad-ad,80-81
+fb43	fb44	ef-ef,ad-ad,83-84
+fb46	fbb1	ef-ef,ad-ad,86-bf ef-ef,ae-ae,80-b1
+fbd3	fd3d	ef-ef,af-af,93-bf ef-ef,b0-b3,80-bf ef-ef,b4-b4,80-bd
+fd50	fd8f	ef-ef,b5-b5,90-bf ef-ef,b6-b6,80-8f
+fd92	fdc7	ef-ef,b6-b6,92-bf ef-ef,b7-b7,80-87
+fdf0	fdfb	ef-ef,b7-b7,b0-bb
+fe00	fe0f	ef-ef,b8-b8,80-8f
+fe20	fe2f	ef-ef,b8-b8,a0-af
+fe33	fe34	ef-ef,b8-b8,b3-b4
+fe4d	fe4f	ef-ef,b9-b9,8d-8f
+fe70	fe74	ef-ef,b9-b9,b0-b4
+fe76	fefc	ef-ef,b9-b9,b6-bf ef-ef,ba-ba,80-bf ef-ef,bb-bb,80-bc
+ff10	ff19	ef-ef,bc-bc,90-99
+ff21	ff3a	ef-ef,bc-bc,a1-ba
+ff3f	ff3f	ef-ef,bc-bc,bf-bf
+ff41	ff5a	ef-ef,bd-bd,81-9a
+ff66	ffbe	ef-ef,bd-bd,a6-bf ef-ef,be-be,80-be
+ffc2	ffc7	ef-ef,bf-bf,82-87
+ffca	ffcf	ef-ef,bf-bf,8a-8f
+ffd2	ffd7	ef-ef,bf-bf,92-97
+ffda	ffdc	ef-ef,bf-bf,9a-9c
+10000	1000b	f0-f0,90-90,80-80,80-8b
+1000d	10026	f0-f0,90-90,80-80,8d-a6
+10028	1003a	f0-f0,90-90,80-80,a8-ba
+1003c	1003d	f0-f0,90-90,80-80,bc-bd
+1003f	1004d	f0-f0,90-90,80-80,bf-bf f0-f0,90-90,81-81,80-8d
+10050	1005d	f0-f0,90-90,81-81,90-9d
+10080	100fa	f0-f0,90-90,82-82,80-bf f0-f0,90-90,83-83,80-ba
+10140	10174	f0-f0,90-90,85-85,80-b4
+101fd	101fd	f0-f0,90-90,87-87,bd-bd
+10280	1029c	f0-f0,90-90,8a-8a,80-9c
+102a0	102d0	f0-f0,90-90,8a-8a,a0-bf f0-f0,90-90,8b-8b,80-90
+102e0	102e0	f0-f0,90-90,8b-8b,a0-a0
+10300	1031f	f0-f0,90-90,8c-8c,80-9f
+1032d	1034a	f0-f0,90-90,8c-8c,ad-bf f0-f0,90-90,8d-8d,80-8a
+10350	1037a	f0-f0,90-90,8d-8d,90-ba
+10380	1039d	f0-f0,90-90,8e-8e,80-9d
+103a0	103c3	f0-f0,90-90,8e-8e,a0-bf f0-f0,90-90,8f-8f,80-83
+103c8	103cf	f0-f0,90-90,8f-8f,88-8f
+103d1	103d5	f0-f0,90-90,8f-8f,91-95
+10400	1049d	f0-f0,90-90,90-91,80-bf f0-f0,90-90,92-92,80-9d
+104a0	104a9	f0-f0,90-90,92-92,a0-a9
+104b0	104d3	f0-f0,90-90,92-92,b0-bf f0-f0,90-90,93-93,80-93
+104d8	104fb	f0-f0,90-90,93-93,98-bb
+10500	10527	f0-f0,90-90,94-94,80-a7
+10530	10563	f0-f0,90-90,94-94,b0-bf f0-f0,90-90,95-95,80-a3
+10570	1057a	f0-f0,90-90,95-95,b0-ba
+1057c	1058a	f0-f0,90-90,95-95,bc-bf f0-f0,90-90,96-96,80-8a
+1058c	10592	f0-f0,90-90,96-96,8c-92
+10594	10595	f0-f0,90-90,96-96,94-95
+10597	105a1	f0-f0,90-90,96-96,97-a1
+105a3	105b1	f0-f0,90-90,96-96,a3-b1
+105b3	105b9	f0-f0,90-90,96-96,b3-b9
+105bb	105bc	f0-f0,90-90,96-96,bb-bc
+105c0	105f3	f0-f0,90-90,97-97,80-b3
+10600	10736	f0-f0,90-90,98-9b,80-bf f0-f0,90-90,9c-9c,80-b6
+10740	10755	f0-f0,90-90,9d-9d,80-95
+10760	10767	f0-f0,90-90,9d-9d,a0-a7
+10780	10785	f0-f0,90-90,9e-9e,80-85
+10787	107b0	f0-f0,90-90,9e-9e,87-b0
+107b2	107ba	f0-f0,90-90,9e-9e,b2-ba
+10800	10805	f0-f0,90-90,a0-a0,80-85
+10808	10808	f0-f0,90-90,a0-a0,88-88
+1080a	10835	f0-f0,90-90,a0-a0,8a-b5
+10837	10838	f0-f0,90-90,a0-a0,b7-b8
+1083c	1083c	f0-f0,90-90,a0-a0,bc-bc
+1083f	10855	f0-f0,90-90,a0-a0,bf-bf f0-f0,90-90,a1-a1,80-95
+10860	10876	f0-f0,90-90,a1-a1,a0-b6
+10880	1089e	f0-f0,90-90,a2-a2,80-9e
+108e0	108f2	f0-f0,90-90,a3-a3,a0-b2
+108f4	108f5	f0-f0,90-90,a3-a3,b4-b5
+10900	10915	f0-f0,90-90,a4-a4,80-95
+10920	10939	f0-f0,90-90,a4-a4,a0-b9
+10980	109b7	f0-f0,90-90,a6-a6,80-b7
+109be	109bf	f0-f0,90-90,a6-a6,be-bf
+10a00	10a03	f0-f0,90-90,a8-a8,80-83
+10a05	10a06	f0-f0,90-90,a8-a8,85-86
+10a0c	10a13	f0-f0,90-90,a8-a8,8c-93
+10a15	10a17	f0-f0,90-90,a8-a8,95-97
+10a19	10a35	f0-f0,90-90,a8-a8,99-b5
+10a38	10a3a	f0-f0,90-90,a8-a8,b8-ba
+10a3f	10a3f	f0-f0,90-90,a8-a8,bf-bf
+10a60	10a7c	f0-f0,90-90,a9-a9,a0-bc
+10a80	10a9c	f0-f0,90-90,aa-aa,80-9c
+10ac0	10ac7	f0-f0,90-90,ab-ab,80-87
+10ac9	10ae6	f0-f0,90-90,ab-ab,89-a6
+10b00	10b35	f0-f0,90-90,ac-ac,80-b5
+10b40	10b55	f0-f0,90-90,ad-ad,80-95
+10b60	10b72	f0-f0,90-90,ad-ad,a0-b2
+10b80	10b91	f0-f0,90-90,ae-ae,80-91
+10c00	10c48	f0-f0,90-90,b0-b0,80-bf f0-f0,90-90,b1-b1,80-88
+10c80	10cb2	f0-f0,90-90,b2-b2,80-b2
+10cc0	10cf2	f0-f0,90-90,b3-b3,80-b2
+10d00	10d27	f0-f0,90-90,b4-b4,80-a7
+10d30	10d39	f0-f0,90-90,b4-b4,b0-b9
+10d40	10d65	f0-f0,90-90,b5-b5,80-a5
+10d69	10d6d	f0-f0,90-90,b5-b5,a9-ad
+10d6f	10d85	f0-f0,90-90,b5-b5,af-bf f0-f0,90-90,b6-b6,80-85
+10e80	10ea9	f0-f0,90-90,ba-ba,80-a9
+10eab	10eac	f0-f0,90-90,ba-ba,ab-ac
+10eb0	10eb1	f0-f0,90-90,ba-ba,b0-b1
+10ec2	10ec4	f0-f0,90-90,bb-bb,82-84
+10efc	10f1c	f0-f0,90-90,bb-bb,bc-bf f0-f0,90-90,bc-bc,80-9c
+10f27	10f27	f0-f0,90-90,bc-bc,a7-a7
+10f30	10f50	f0-f0,90-90,bc-bc,b0-bf f0-f0,90-90,bd-bd,80-90
+10f70	10f85	f0-f0,90-90,bd-bd,b0-bf f0-f0,90-90,be-be,80-85
+10fb0	10fc4	f0-f0,90-90,be-be,b0-bf f0-f0,90-90,bf-bf,80-84
+10fe0	10ff6	f0-f0,90-90,bf-bf,a0-b6
+11000	11046	f0-f0,91-91,80-80,80-bf f0-f0,91-91,81-81,80-86
+11066	11075	f0-f0,91-91,81-81,a6-b5
+1107f	110ba	f0-f0,91-91,81-81,bf-bf f0-f0,91-91,82-82,80-ba
+110c2	110c2	f0-f0,91-91,83-83,82-82
+110d0	110e8	f0-f0,91-91,83-83,90-a8
+110f0	110f9	f0-f0,91-91,83-83,b0-b9
+11100	11134	f0-f0,91-91,84-84,80-b4
+11136	1113f	f0-f0,91-91,84-84,b6-bf
+11144	11147	f0-f0,91-91,85-85,84-87
+11150	11173	f0-f0,91-91,85-85,90-b3
+11176	11176	f0-f0,91-91,85-85,b6-b6
+11180	111c4	f0-f0,91-91,86-86,80-bf f0-f0,91-91,87-87,80-84
+111c9	111cc	f0-f0,91-91,87-87,89-8c
+111ce	111da	f0-f0,91-91,87-87,8e-9a
+111dc	111dc	f0-f0,91-91,87-87,9c-9c
+11200	11211	f0-f0,91-91,88-88,80-91
+11213	11237	f0-f0,91-91,88-88,93-b7
+1123e	11241	f0-f0,91-91,88-88,be-bf f0-f0,91-91,89-89,80-81
+11280	11286	f0-f0,91-91,8a-8a,80-86
+11288	11288	f0-f0,91-91,8a-8a,88-88
+1128a	1128d	f0-f0,91-91,8a-8a,8a-8d
+1128f	1129d	f0-f0,91-91,8a-8a,8f-9d
+1129f	112a8	f0-f0,91-91,8a-8a,9f-a8
+112b0	112ea	f0-f0,91-91,8a-8a,b0-bf f0-f0,91-91,8b-8b,80-aa
+112f0	112f9	f0-f0,91-91,8b-8b,b0-b9
+11300	11303	f0-f0,91-91,8c-8c,80-83
+11305	1130c	f0-f0,91-91,8c-8c,85-8c
+1130f	11310	f0-f0,91-91,8c-8c,8f-90
+11313	11328	f0-f0,91-91,8c-8c,93-a8
+1132a	11330	f0-f0,91-91,8c-8c,aa-b0
+11332	11333	f0-f0,91-91,8c-8c,b2-b3
+11335	11339	f0-f0,91-91,8c-8c,b5-b9
+1133b	11344	f0-f0,91-91,8c-8c,bb-bf f0-f0,91-91,8d-8d,80-84
+11347	11348	f0-f0,91-91,8d-8d,87-88
+1134b	1134d	f0-f0,91-91,8d-8d,8b-8d
+11350	11350	f0-f0,91-91,8d-8d,90-90
+11357	11357	f0-f0,91-91,8d-8d,97-97
+1135d	11363	f0-f0,91-91,8d-8d,9d-a3
+11366	1136c	f0-f0,91-91,8d-8d,a6-ac
+11370	11374	f0-f0,91-91,8d-8d,b0-b4
+11380	11389	f0-f0,91-91,8e-8e,80-89
+1138b	1138b	f0-f0,91-91,8e-8e,8b-8b
+1138e	1138e	f0-f0,91-91,8e-8e,8e-8e
+11390	113b5	f0-f0,91-91,8e-8e,90-b5
+113b7	113c0	f0-f0,91-91,8e-8e,b7-bf f0-f0,91-91,8f-8f,80-80
+113c2	113c2	f0-f0,91-91,8f-8f,82-82
+113c5	113c5	f0-f0,91-91,8f-8f,85-85
+113c7	113ca	f0-f0,91-91,8f-8f,87-8a
+113cc	113d3	f0-f0,91-91,8f-8f,8c-93
+113e1	113e2	f0-f0,91-91,8f-8f,a1-a2
+11400	1144a	f0-f0,91-91,90-90,80-bf f0-f0,91-91,91-91,80-8a
+11450	11459	f0-f0,91-91,91-91,90-99
+1145e	11461	f0-f0,91-91,91-91,9e-a1
+11480	114c5	f0-f0,91-91,92-92,80-bf f0-f0,91-91,93-93,80-85
+114c7	114c7	f0-f0,91-91,93-93,87-87
+114d0	114d9	f0-f0,91-91,93-93,90-99
+11580	115b5	f0-f0,91-91,96-96,80-b5
+115b8	115c0	f0-f0,91-91,96-96,b8-bf f0-f0,91-91,97-97,80-80
+115d8	115dd	f0-f0,91-91,97-97,98-9d
+11600	11640	f0-f0,91-91,98-98,80-bf f0-f0,91-91,99-99,80-80
+11644	11644	f0-f0,91-91,99-99,84-84
+11650	11659	f0-f0,91-91,99-99,90-99
+11680	116b8	f0-f0,91-91,9a-9a,80-b8
+116c0	116c9	f0-f0,91-91,9b-9b,80-89
+116d0	116e3	f0-f0,91-91,9b-9b,90-a3
+11700	1171a	f0-f0,91-91,9c-9c,80-9a
+1171d	1172b	f0-f0,91-91,9c-9c,9d-ab
+11730	11739	f0-f0,91-91,9c-9c,b0-b9
+11740	11746	f0-f0,91-91,9d-9d,80-86
+11800	1183a	f0-f0,91-91,a0-a0,80-ba
+118a0	118e9	f0-f0,91-91,a2-a2,a0-bf f0-f0,91-91,a3-a3,80-a9
+118ff	11906	f0-f0,91-91,a3-a3,bf-bf f0-f0,91-91,a4-a4,80-86
+11909	11909	f0-f0,91-91,a4-a4,89-89
+1190c	11913	f0-f0,91-91,a4-a4,8c-93
+11915	11916	f0-f0,91-91,a4-a4,95-96
+11918	11935	f0-f0,91-91,a4-a4,98-b5
+11937	11938	f0-f0,91-91,a4-a4,b7-b8
+1193b	11943	f0-f0,91-91,a4-a4,bb-bf f0-f0,91-91,a5-a5,80-83
+11950	11959	f0-f0,91-91,a5-a5,90-99
+119a0	119a7	f0-f0,91-91,a6-a6,a0-a7
+119aa	119d7	f0-f0,91-91,a6-a6,aa-bf f0-f0,91-91,a7-a7,80-97
+119da	119e1	f0-f0,91-91,a7-a7,9a-a1
+119e3	119e4	f0-f0,91-91,a7-a7,a3-a4
+11a00	11a3e	f0-f0,91-91,a8-a8,80-be
+11a47	11a47	f0-f0,91-91,a9-a9,87-87
+11a50	11a99	f0-f0,91-91,a9-a9,90-bf f0-f0,91-91,aa-aa,80-99
+11a9d	11a9d	f0-f0,91-91,aa-aa,9d-9d
+11ab0	11af8	f0-f0,91-91,aa-aa,b0-bf f0-f0,91-91,ab-ab,80-b8
+11bc0	11be0	f0-f0,91-91,af-af,80-a0
+11bf0	11bf9	f0-f0,91-91,af-af,b0-b9
+11c00	11c08	f0-f0,91-91,b0-b0,80-88
+11c0a	11c36	f0-f0,91-91,b0-b0,8a-b6
+11c38	11c40	f0-f0,91-91,b0-b0,b8-bf f0-f0,91-91,b1-b1,80-80
+11c50	11c59	f0-f0,91-91,b1-b1,90-99
+11c72	11c8f	f0-f0,91-91,b1-b1,b2-bf f0-f0,91-91,b2-b2,80-8f
+11c92	11ca7	f0-f0,91-91,b2-b2,92-a7
+11ca9	11cb6	f0-f0,91-91,b2-b2,a9-b6
+11d00	11d06	f0-f0,91-91,b4-b4,80-86
+11d08	11d09	f0-f0,91-91,b4-b4,88-89
+11d0b	11d36	f0-f0,91-91,b4-b4,8b-b6
+11d3a	11d3a	f0-f0,91-91,b4-b4,ba-ba
+11d3c	11d3d	f0-f0,91-91,b4-b4,bc-bd
+11d3f	11d47	f0-f0,91-91,b4-b4,bf-bf f0-f0,91-91,b5-b5,80-87
+11d50	11d59	f0-f0,91-91,b5-b5,90-99
+11d60	11d65	f0-f0,91-91,b5-b5,a0-a5
+11d67	11d68	f0-f0,91-91,b5-b5,a7-a8
+11d6a	11d8e	f0-f0,91-91,b5-b5,aa-bf f0-f0,91-91,b6-b6,80-8e
+11d90	11d91	f0-f0,91-91,b6-b6,90-91
+11d93	11d98	f0-f0,91-91,b6-b6,93-98
+11da0	11da9	f0-f0,91-91,b6-b6,a0-a9
+11ee0	11ef6	f0-f0,91-91,bb-bb,a0-b6
+11f00	11f10	f0-f0,91-91,bc-bc,80-90
+11f12	11f3a	f0-f0,91-91,bc-bc,92-ba
+11f3e	11f42	f0-f0,91-91,bc-bc,be-bf f0-f0,91-91,bd-bd,80-82
+11f50	11f5a	f0-f0,91-91,bd-bd,90-9a
+11fb0	11fb0	f0-f0,91-91,be-be,b0-b0
+12000	12399	f0-f0,92-92,80-8d,80-bf f0-f0,92-92,8e-8e,80-99
+12400	1246e	f0-f0,92-92,90-90,80-bf f0-f0,92-92,91-91,80-ae
+12480	12543	f0-f0,92-92,92-94,80-bf f0-f0,92-92,95-95,80-83
+12f90	12ff0	f0-f0,92-92,be-be,90-bf f0-f0,92-92,bf-bf,80-b0
+13000	1342f	f0-f0,93-93,80-8f,80-bf f0-f0,93-93,90-90,80-af
+13440	13455	f0-f0,93-93,91-91,80-95
+13460	143fa	f0-f0,93-93,91-91,a0-bf f0-f0,93-93,92-bf,80-bf f0-f0,94-94,80-8e,80-bf f0-f0,94-94,8f-8f,80-ba
+14400	14646	f0-f0,94-94,90-98,80-bf f0-f0,94-94,99-99,80-86
+16100	16139	f0-f0,96-96,84-84,80-b9
+16800	16a38	f0-f0,96-96,a0-a7,80-bf f0-f0,96-96,a8-a8,80-b8
+16a40	16a5e	f0-f0,96-96,a9-a9,80-9e
+16a60	16a69	f0-f0,96-96,a9-a9,a0-a9
+16a70	16abe	f0-f0,96-96,a9-a9,b0-bf f0-f0,96-96,aa-aa,80-be
+16ac0	16ac9	f0-f0,96-96,ab-ab,80-89
+16ad0	16aed	f0-f0,96-96,ab-ab,90-ad
+16af0	16af4	f0-f0,96-96,ab-ab,b0-b4
+16b00	16b36	f0-f0,96-96,ac-ac,80-b6
+16b40	16b43	f0-f0,96-96,ad-ad,80-83
+16b50	16b59	f0-f0,96-96,ad-ad,90-99
+16b63	16b77	f0-f0,96-96,ad-ad,a3-b7
+16b7d	16b8f	f0-f0,96-96,ad-ad,bd-bf f0-f0,96-96,ae-ae,80-8f
+16d40	16d6c	f0-f0,96-96,b5-b5,80-ac
+16d70	16d79	f0-f0,96-96,b5-b5,b0-b9
+16e40	16e7f	f0-f0,96-96,b9-b9,80-bf
+16f00	16f4a	f0-f0,96-96,bc-bc,80-bf f0-f0,96-96,bd-bd,80-8a
+16f4f	16f87	f0-f0,96-96,bd-bd,8f-bf f0-f0,96-96,be-be,80-87
+16f8f	16f9f	f0-f0,96-96,be-be,8f-9f
+16fe0	16fe1	f0-f0,96-96,bf-bf,a0-a1
+16fe3	16fe4	f0-f0,96-96,bf-bf,a3-a4
+16ff0	16ff1	f0-f0,96-96,bf-bf,b0-b1
+17000	187f7	f0-f0,97-97,80-bf,80-bf f0-f0,98-98,80-9e,80-bf f0-f0,98-98,9f-9f,80-b7
+18800	18cd5	f0-f0,98-98,a0-b2,80-bf f0-f0,98-98,b3-b3,80-95
+18cff	18d08	f0-f0,98-98,b3-b3,bf-bf f0-f0,98-98,b4-b4,80-88
+1aff0	1aff3	f0-f0,9a-9a,bf-bf,b0-b3
+1aff5	1affb	f0-f0,9a-9a,bf-bf,b5-bb
+1affd	1affe	f0-f0,9a-9a,bf-bf,bd-be
+1b000	1b122	f0-f0,9b-9b,80-83,80-bf f0-f0,9b-9b,84-84,80-a2
+1b132	1b132	f0-f0,9b-9b,84-84,b2-b2
+1b150	1b152	f0-f0,9b-9b,85-85,90-92
+1b155	1b155	f0-f0,9b-9b,85-85,95-95
+1b164	1b167	f0-f0,9b-9b,85-85,a4-a7
+1b170	1b2fb	f0-f0,9b-9b,85-85,b0-bf f0-f0,9b-9b,86-8a,80-bf f0-f0,9b-9b,8b-8b,80-bb
+1bc00	1bc6a	f0-f0,9b-9b,b0-b0,80-bf f0-f0,9b-9b,b1-b1,80-aa
+1bc70	1bc7c	f0-f0,9b-9b,b1-b1,b0-bc
+1bc80	1bc88	f0-f0,9b-9b,b2-b2,80-88
+1bc90	1bc99	f0-f0,9b-9b,b2-b2,90-99
+1bc9d	1bc9e	f0-f0,9b-9b,b2-b2,9d-9e
+1ccf0	1ccf9	f0-f0,9c-9c,b3-b3,b0-b9
+1cf00	1cf2d	f0-f0,9c-9c,bc-bc,80-ad
+1cf30	1cf46	f0-f0,9c-9c,bc-bc,b0-bf f0-f0,9c-9c,bd-bd,80-86
+1d165	1d169	f0-f0,9d-9d,85-85,a5-a9
+1d16d	1d172	f0-f0,9d-9d,85-85,ad-b2
+1d17b	1d182	f0-f0,9d-9d,85-85,bb-bf f0-f0,9d-9d,86-86,80-82
+1d185	1d18b	f0-f0,9d-9d,86-86,85-8b
+1d1aa	1d1ad	f0-f0,9d-9d,86-86,aa-ad
+1d242	1d244	f0-f0,9d-9d,89-89,82-84
+1d400	1d454	f0-f0,9d-9d,90-90,80-bf f0-f0,9d-9d,91-91,80-94
+1d456	1d49c	f0-f0,9d-9d,91-91,96-bf f0-f0,9d-9d,92-92,80-9c
+1d49e	1d49f	f0-f0,9d-9d,92-92,9e-9f
+1d4a2	1d4a2	f0-f0,9d-9d,92-92,a2-a2
+1d4a5	1d4a6	f0-f0,9d-9d,92-92,a5-a6
+1d4a9	1d4ac	f0-f0,9d-9d,92-92,a9-ac
+1d4ae	1d4b9	f0-f0,9d-9d,92-92,ae-b9
+1d4bb	1d4bb	f0-f0,9d-9d,92-92,bb-bb
+1d4bd	1d4c3	f0-f0,9d-9d,92-92,bd-bf f0-f0,9d-9d,93-93,80-83
+1d4c5	1d505	f0-f0,9d-9d,93-93,85-bf f0-f0,9d-9d,94-94,80-85
+1d507	1d50a	f0-f0,9d-9d,94-94,87-8a
+1d50d	1d514	f0-f0,9d-9d,94-94,8d-94
+1d516	1d51c	f0-f0,9d-9d,94-94,96-9c
+1d51e	1d539	f0-f0,9d-9d,94-94,9e-b9
+1d53b	1d53e	f0-f0,9d-9d,94-94,bb-be
+1d540	1d544	f0-f0,9d-9d,95-95,80-84
+1d546	1d546	f0-f0,9d-9d,95-95,86-86
+1d54a	1d550	f0-f0,9d-9d,95-95,8a-90
+1d552	1d6a5	f0-f0,9d-9d,95-95,92-bf f0-f0,9d-9d,96-99,80-bf f0-f0,9d-9d,9a-9a,80-a5
+1d6a8	1d6c0	f0-f0,9d-9d,9a-9a,a8-bf f0-f0,9d-9d,9b-9b,80-80
+1d6c2	1d6da	f0-f0,9d-9d,9b-9b,82-9a
+1d6dc	1d6fa	f0-f0,9d-9d,9b-9b,9c-ba
+1d6fc	1d714	f0-f0,9d-9d,9b-9b,bc-bf f0-f0,9d-9d,9c-9c,80-94
+1d716	1d734	f0-f0,9d-9d,9c-9c,96-b4
+1d736	1d74e	f0-f0,9d-9d,9c-9c,b6-bf f0-f0,9d-9d,9d-9d,80-8e
+1d750	1d76e	f0-f0,9d-9d,9d-9d,90-ae
+1d770	1d788	f0-f0,9d-9d,9d-9d,b0-bf f0-f0,9d-9d,9e-9e,80-88
+1d78a	1d7a8	f0-f0,9d-9d,9e-9e,8a-a8
+1d7aa	1d7c2	f0-f0,9d-9d,9e-9e,aa-bf f0-f0,9d-9d,9f-9f,80-82
+1d7c4	1d7cb	f0-f0,9d-9d,9f-9f,84-8b
+1d7ce	1d7ff	f0-f0,9d-9d,9f-9f,8e-bf
+1da00	1da36	f0-f0,9d-9d,a8-a8,80-b6
+1da3b	1da6c	f0-f0,9d-9d,a8-a8,bb-bf f0-f0,9d-9d,a9-a9,80-ac
+1da75	1da75	f0-f0,9d-9d,a9-a9,b5-b5
+1da84	1da84	f0-f0,9d-9d,aa-aa,84-84
+1da9b	1da9f	f0-f0,9d-9d,aa-aa,9b-9f
+1daa1	1daaf	f0-f0,9d-9d,aa-aa,a1-af
+1df00	1df1e	f0-f0,9d-9d,bc-bc,80-9e
+1df25	1df2a	f0-f0,9d-9d,bc-bc,a5-aa
+1e000	1e006	f0-f0,9e-9e,80-80,80-86
+1e008	1e018	f0-f0,9e-9e,80-80,88-98
+1e01b	1e021	f0-f0,9e-9e,80-80,9b-a1
+1e023	1e024	f0-f0,9e-9e,80-80,a3-a4
+1e026	1e02a	f0-f0,9e-9e,80-80,a6-aa
+1e030	1e06d	f0-f0,9e-9e,80-80,b0-bf f0-f0,9e-9e,81-81,80-ad
+1e08f	1e08f	f0-f0,9e-9e,82-82,8f-8f
+1e100	1e12c	f0-f0,9e-9e,84-84,80-ac
+1e130	1e13d	f0-f0,9e-9e,84-84,b0-bd
+1e140	1e149	f0-f0,9e-9e,85-85,80-89
+1e14e	1e14e	f0-f0,9e-9e,85-85,8e-8e
+1e290	1e2ae	f0-f0,9e-9e,8a-8a,90-ae
+1e2c0	1e2f9	f0-f0,9e-9e,8b-8b,80-b9
+1e4d0	1e4f9	f0-f0,9e-9e,93-93,90-b9
+1e5d0	1e5fa	f0-f0,9e-9e,97-97,90-ba
+1e7e0	1e7e6	f0-f0,9e-9e,9f-9f,a0-a6
+1e7e8	1e7eb	f0-f0,9e-9e,9f-9f,a8-ab
+1e7ed	1e7ee	f0-f0,9e-9e,9f-9f,ad-ae
+1e7f0	1e7fe	f0-f0,9e-9e,9f-9f,b0-be
+1e800	1e8c4	f0-f0,9e-9e,a0-a2,80-bf f0-f0,9e-9e,a3-a3,80-84
+1e8d0	1e8d6	f0-f0,9e-9e,a3-a3,90-96
+1e900	1e94b	f0-f0,9e-9e,a4-a4,80-bf f0-f0,9e-9e,a5-a5,80-8b
+1e950	1e959	f0-f0,9e-9e,a5-a5,90-99
+1ee00	1ee03	f0-f0,9e-9e,b8-b8,80-83
+1ee05	1ee1f	f0-f0,9e-9e,b8-b8,85-9f
+1ee21	1ee22	f0-f0,9e-9e,b8-b8,a1-a2
+1ee24	1ee24	f0-f0,9e-9e,b8-b8,a4-a4
+1ee27	1ee27	f0-f0,9e-9e,b8-b8,a7-a7
+1ee29	1ee32	f0-f0,9e-9e,b8-b8,a9-b2
+1ee34	1ee37	f0-f0,9e-9e,b8-b8,b4-b7
+1ee39	1ee39	f0-f0,9e-9e,b8-b8,b9-b9
+1ee3b	1ee3b	f0-f0,9e-9e,b8-b8,bb-bb
+1ee42	1ee42	f0-f0,9e-9e,b9-b9,82-82
+1ee47	1ee47	f0-f0,9e-9e,b9-b9,87-87
+1ee49	1ee49	f0-f0,9e-9e,b9-b9,89-89
+1ee4b	1ee4b	f0-f0,9e-9e,b9-b9,8b-8b
+1ee4d	1ee4f	f0-f0,9e-9e,b9-b9,8d-8f
+1ee51	1ee52	f0-f0,9e-9e,b9-b9,91-92
+1ee54	1ee54	f0-f0,9e-9e,b9-b9,94-94
+1ee57	1ee57	f0-f0,9e-9e,b9-b9,97-97
+1ee59	1ee59	f0-f0,9e-9e,b9-b9,99-99
+1ee5b	1ee5b	f0-f0,9e-9e,b9-b9,9b-9b
+1ee5d	1ee5d	f0-f0,9e-9e,b9-b9,9d-9d
+1ee5f	1ee5f	f0-f0,9e-9e,b9-b9,9f-9f
+1ee61	1ee62	f0-f0,9e-9e,b9-b9,a1-a2
+1ee64	1ee64	f0-f0,9e-9e,b9-b9,a4-a4
+1ee67	1ee6a	f0-f0,9e-9e,b9-b9,a7-aa
+1ee6c	1ee72	f0-f0,9e-9e,b9-b9,ac-b2
+1ee74	1ee77	f0-f0,9e-9e,b9-b9,b4-b7
+1ee79	1ee7c	f0-f0,9e-9e,b9-b9,b9-bc
+1ee7e	1ee7e	f0-f0,9e-9e,b9-b9,be-be
+1ee80	1ee89	f0-f0,9e-9e,ba-ba,80-89
+1ee8b	1ee9b	f0-f0,9e-9e,ba-ba,8b-9b
+1eea1	1eea3	f0-f0,9e-9e,ba-ba,a1-a3
+1eea5	1eea9	f0-f0,9e-9e,ba-ba,a5-a9
+1eeab	1eebb	f0-f0,9e-9e,ba-ba,ab-bb
+1f130	1f149	f0-f0,9f-9f,84-84,b0-bf f0-f0,9f-9f,85-85,80-89
+1f150	1f169	f0-f0,9f-9f,85-85,90-a9
+1f170	1f189	f0-f0,9f-9f,85-85,b0-bf f0-f0,9f-9f,86-86,80-89
+1fbf0	1fbf9	f0-f0,9f-9f,af-af,b0-b9
+20000	2a6df	f0-f0,a0-a9,80-bf,80-bf f0-f0,aa-aa,80-9a,80-bf f0-f0,aa-aa,9b-9b,80-9f
+2a700	2b739	f0-f0,aa-aa,9c-bf,80-bf f0-f0,ab-ab,80-9b,80-bf f0-f0,ab-ab,9c-9c,80-b9
+2b740	2b81d	f0-f0,ab-ab,9d-9f,80-bf f0-f0,ab-ab,a0-a0,80-9d
+2b820	2cea1	f0-f0,ab-ab,a0-a0,a0-bf f0-f0,ab-ab,a1-bf,80-bf f0-f0,ac-ac,80-b9,80-bf f0-f0,ac-ac,ba-ba,80-a1
+2ceb0	2ebe0	f0-f0,ac-ac,ba-ba,b0-bf f0-f0,ac-ac,bb-bf,80-bf f0-f0,ad-ad,80-bf,80-bf f0-f0,ae-ae,80-ae,80-bf f0-f0,ae-ae,af-af,80-a0
+2ebf0	2ee5d	f0-f0,ae-ae,af-af,b0-bf f0-f0,ae-ae,b0-b8,80-bf f0-f0,ae-ae,b9-b9,80-9d
+2f800	2fa1d	f0-f0,af-af,a0-a7,80-bf f0-f0,af-af,a8-a8,80-9d
+30000	3134a	f0-f0,b0-b0,80-bf,80-bf f0-f0,b1-b1,80-8c,80-bf f0-f0,b1-b1,8d-8d,80-8a
+31350	323af	f0-f0,b1-b1,8d-8d,90-bf f0-f0,b1-b1,8e-bf,80-bf f0-f0,b2-b2,80-8d,80-bf f0-f0,b2-b2,8e-8e,80-af
+e0100	e01ef	f3-f3,a0-a0,84-86,80-bf f3-f3,a0-a0,87-87,80-af
+30	39	30-39
+660	669	d9-d9,a0-a9
+6f0	6f9	db-db,b0-b9
+7c0	7c9	df-df,80-89
+966	96f	e0-e0,a5-a5,a6-af
+9e6	9ef	e0-e0,a7-a7,a6-af
+a66	a6f	e0-e0,a9-a9,a6-af
+ae6	aef	e0-e0,ab-ab,a6-af
+b66	b6f	e0-e0,ad-ad,a6-af
+be6	bef	e0-e0,af-af,a6-af
+c66	c6f	e0-e0,b1-b1,a6-af
+ce6	cef	e0-e0,b3-b3,a6-af
+d66	d6f	e0-e0,b5-b5,a6-af
+de6	def	e0-e0,b7-b7,a6-af
+e50	e59	e0-e0,b9-b9,90-99
+ed0	ed9	e0-e0,bb-bb,90-99
+f20	f29	e0-e0,bc-bc,a0-a9
+1040	1049	e1-e1,81-81,80-89
+1090	1099	e1-e1,82-82,90-99
+17e0	17e9	e1-e1,9f-9f,a0-a9
+1810	1819	e1-e1,a0-a0,90-99
+1946	194f	e1-e1,a5-a5,86-8f
+19d0	19d9	e1-e1,a7-a7,90-99
+1a80	1a89	e1-e1,aa-aa,80-89
+1a90	1a99	e1-e1,aa-aa,90-99
+1b50	1b59	e1-e1,ad-ad,90-99
+1bb0	1bb9	e1-e1,ae-ae,b0-b9
+1c40	1c49	e1-e1,b1-b1,80-89
+1c50	1c59	e1-e1,b1-b1,90-99
+a620	a629	ea-ea,98-98,a0-a9
+a8d0	a8d9	ea-ea,a3-a3,90-99
+a900	a909	ea-ea,a4-a4,80-89
+a9d0	a9d9	ea-ea,a7-a7,90-99
+a9f0	a9f9	ea-ea,a7-a7,b0-b9
+aa50	aa59	ea-ea,a9-a9,90-99
+abf0	abf9	ea-ea,af-af,b0-b9
+ff10	ff19	ef-ef,bc-bc,90-99
+104a0	104a9	f0-f0,90-90,92-92,a0-a9
+10d30	10d39	f0-f0,90-90,b4-b4,b0-b9
+10d40	10d49	f0-f0,90-90,b5-b5,80-89
+11066	1106f	f0-f0,91-91,81-81,a6-af
+110f0	110f9	f0-f0,91-91,83-83,b0-b9
+11136	1113f	f0-f0,91-91,84-84,b6-bf
+111d0	111d9	f0-f0,91-91,87-87,90-99
+112f0	112f9	f0-f0,91-91,8b-8b,b0-b9
+11450	11459	f0-f0,91-91,91-91,90-99
+114d0	114d9	f0-f0,91-91,93-93,90-99
+11650	11659	f0-f0,91-91,99-99,90-99
+116c0	116c9	f0-f0,91-91,9b-9b,80-89
+116d0	116e3	f0-f0,91-91,9b-9b,90-a3
+11730	11739	f0-f0,91-91,9c-9c,b0-b9
+118e0	118e9	f0-f0,91-91,a3-a3,a0-a9
+11950	11959	f0-f0,91-91,a5-a5,90-99
+11bf0	11bf9	f0-f0,91-91,af-af,b0-b9
+11c50	11c59	f0-f0,91-91,b1-b1,90-99
+11d50	11d59	f0-f0,91-91,b5-b5,90-99
+11da0	11da9	f0-f0,91-91,b6-b6,a0-a9
+11f50	11f59	f0-f0,91-91,bd-bd,90-99
+16130	16139	f0-f0,96-96,84-84,b0-b9
+16a60	16a69	f0-f0,96-96,a9-a9,a0-a9
+16ac0	16ac9	f0-f0,96-96,ab-ab,80-89
+16b50	16b59	f0-f0,96-96,ad-ad,90-99
+16d70	16d79	f0-f0,96-96,b5-b5,b0-b9
+1ccf0	1ccf9	f0-f0,9c-9c,b3-b3,b0-b9
+1d7ce	1d7ff	f0-f0,9d-9d,9f-9f,8e-bf
+1e140	1e149	f0-f0,9e-9e,85-85,80-89
+1e2f0	1e2f9	f0-f0,9e-9e,8b-8b,b0-b9
+1e4f0	1e4f9	f0-f0,9e-9e,93-93,b0-b9
+1e5f1	1e5fa	f0-f0,9e-9e,97-97,b1-ba
+1e950	1e959	f0-f0,9e-9e,a5-a5,90-99
+1fbf0	1fbf9	f0-f0,9f-9f,af-af,b0-b9
+9	d	09-0d
+20	20	20-20
+85	85	c2-c2,85-85
+a0	a0	c2-c2,a0-a0
+1680	1680	e1-e1,9a-9a,80-80
+2000	200a	e2-e2,80-80,80-8a
+2028	2029	e2-e2,80-80,a8-a9
+202f	202f	e2-e2,80-80,af-af
+205f	205f	e2-e2,81-81,9f-9f
+3000	3000	e3-e3,80-80,80-80
+0	2f	00-2f
+3a	40	3a-40
+5b	5e	5b-5e
+60	60	60-60
+7b	a9	7b-7f c2-c2,80-a9
+ab	b4	c2-c2,ab-b4
+b6	b9	c2-c2,b6-b9
+bb	bf	c2-c2,bb-bf
+d7	d7	c3-c3,97-97
+f7	f7	c3-c3,b7-b7
+2c2	2c5	cb-cb,82-85
+2d2	2df	cb-cb,92-9f
+2e5	2eb	cb-cb,a5-ab
+2ed	2ed	cb-cb,ad-ad
+2ef	2ff	cb-cb,af-bf
+375	375	cd-cd,b5-b5
+378	379	cd-cd,b8-b9
+37e	37e	cd-cd,be-be
+380	385	ce-ce,80-85
+387	387	ce-ce,87-87
+38b	38b	ce-ce,8b-8b
+38d	38d	ce-ce,8d-8d
+3a2	3a2	ce-ce,a2-a2
+3f6	3f6	cf-cf,b6-b6
+482	482	d2-d2,82-82
+530	530	d4-d4,b0-b0
+557	558	d5-d5,97-98
+55a	55f	d5-d5,9a-9f
+589	590	d6-d6,89-90
+5be	5be	d6-d6,be-be
+5c0	5c0	d7-d7,80-80
+5c3	5c3	d7-d7,83-83
+5c6	5c6	d7-d7,86-86
+5c8	5cf	d7-d7,88-8f
+5eb	5ee	d7-d7,ab-ae
+5f3	60f	d7-d7,b3-bf d8-d8,80-8f
+61b	61f	d8-d8,9b-9f
+66a	66d	d9-d9,aa-ad
+6d4	6d4	db-db,94-94
+6dd	6de	db-db,9d-9e
+6e9	6e9	db-db,a9-a9
+6fd	6fe	db-db,bd-be
+700	70f	dc-dc,80-8f
+74b	74c	dd-dd,8b-8c
+7b2	7bf	de-de,b2-bf
+7f6	7f9	df-df,b6-b9
+7fb	7fc	df-df,bb-bc
+7fe	7ff	df-df,be-bf
+82e	83f	e0-e0,a0-a0,ae-bf
+85c	85f	e0-e0,a1-a1,9c-9f
+86b	86f	e0-e0,a1-a1,ab-af
+888	888	e0-e0,a2-a2,88-88
+88f	896	e0-e0,a2-a2,8f-96
+8e2	8e2	e0-e0,a3-a3,a2-a2
+964	965	e0-e0,a5-a5,a4-a5
+970	970	e0-e0,a5-a5,b0-b0
+984	984	e0-e0,a6-a6,84-84
+98d	98e	e0-e0,a6-a6,8d-8e
+991	992	e0-e0,a6-a6,91-92
+9a9	9a9	e0-e0,a6-a6,a9-a9
+9b1	9b1	e0-e0,a6-a6,b1-b1
+9b3	9b5	e0-e0,a6-a6,b3-b5
+9ba	9bb	e0-e0,a6-a6,ba-bb
+9c5	9c6	e0-e0,a7-a7,85-86
+9c9	9ca	e0-e0,a7-a7,89-8a
+9cf	9d6	e0-e0,a7-a7,8f-96
+9d8	9db	e0-e0,a7-a7,98-9b
+9de	9de	e0-e0,a7-a7,9e-9e
+9e4	9e5	e0-e0,a7-a7,a4-a5
+9f2	9fb	e0-e0,a7-a7,b2-bb
+9fd	9fd	e0-e0,a7-a7,bd-bd
+9ff	a00	e0-e0,a7-a7,bf-bf e0-e0,a8-a8,80-80
+a04	a04	e0-e0,a8-a8,84-84
+a0b	a0e	e0-e0,a8-a8,8b-8e
+a11	a12	e0-e0,a8-a8,91-92
+a29	a29	e0-e0,a8-a8,a9-a9
+a31	a31	e0-e0,a8-a8,b1-b1
+a34	a34	e0-e0,a8-a8,b4-b4
+a37	a37	e0-e0,a8-a8,b7-b7
+a3a	a3b	e0-e0,a8-a8,ba-bb
+a3d	a3d	e0-e0,a8-a8,bd-bd
+a43	a46	e0-e0,a9-a9,83-86
+a49	a4a	e0-e0,a9-a9,89-8a
+a4e	a50	e0-e0,a9-a9,8e-90
+a52	a58	e0-e0,a9-a9,92-98
+a5d	a5d	e0-e0,a9-a9,9d-9d
+a5f	a65	e0-e0,a9-a9,9f-a5
+a76	a80	e0-e0,a9-a9,b6-bf e0-e0,aa-aa,80-80
+a84	a84	e0-e0,aa-aa,84-84
+a8e	a8e	e0-e0,aa-aa,8e-8e
+a92	a92	e0-e0,aa-aa,92-92
+aa9	aa9	e0-e0,aa-aa,a9-a9
+ab1	ab1	e0-e0,aa-aa,b1-b1
+ab4	ab4	e0-e0,aa-aa,b4-b4
+aba	abb	e0-e0,aa-aa,ba-bb
+ac6	ac6	e0-e0,ab-ab,86-86
+aca	aca	e0-e0,ab-ab,8a-8a
+ace	acf	e0-e0,ab-ab,8e-8f
+ad1	adf	e0-e0,ab-ab,91-9f
+ae4	ae5	e0-e0,ab-ab,a4-a5
+af0	af8	e0-e0,ab-ab,b0-b8
+b00	b00	e0-e0,ac-ac,80-80
+b04	b04	e0-e0,ac-ac,84-84
+b0d	b0e	e0-e0,ac-ac,8d-8e
+b11	b12	e0-e0,ac-ac,91-92
+b29	b29	e0-e0,ac-ac,a9-a9
+b31	b31	e0-e0,ac-ac,b1-b1
+b34	b34	e0-e0,ac-ac,b4-b4
+b3a	b3b	e0-e0,ac-ac,ba-bb
+b45	b46	e0-e0,ad-ad,85-86
+b49	b4a	e0-e0,ad-ad,89-8a
+b4e	b54	e0-e0,ad-ad,8e-94
+b58	b5b	e0-e0,ad-ad,98-9b
+b5e	b5e	e0-e0,ad-ad,9e-9e
+b64	b65	e0-e0,ad-ad,a4-a5
+b70	b70	e0-e0,ad-ad,b0-b0
+b72	b81	e0-e0,ad-ad,b2-bf e0-e0,ae-ae,80-81
+b84	b84	e0-e0,ae-ae,84-84
+b8b	b8d	e0-e0,ae-ae,8b-8d
+b91	b91	e0-e0,ae-ae,91-91
+b96	b98	e0-e0,ae-ae,96-98
+b9b	b9b	e0-e0,ae-ae,9b-9b
+b9d	b9d	e0-e0,ae-ae,9d-9d
+ba0	ba2	e0-e0,ae-ae,a0-a2
+ba5	ba7	e0-e0,ae-ae,a5-a7
+bab	bad	e0-e0,ae-ae,ab-ad
+bba	bbd	e0-e0,ae-ae,ba-bd
+bc3	bc5	e0-e0,af-af,83-85
+bc9	bc9	e0-e0,af-af,89-89
+bce	bcf	e0-e0,af-af,8e-8f
+bd1	bd6	e0-e0,af-af,91-96
+bd8	be5	e0-e0,af-af,98-a5
+bf0	bff	e0-e0,af-af,b0-bf
+c0d	c0d	e0-e0,b0-b0,8d-8d
+c11	c11	e0-e0,b0-b0,91-91
+c29	c29	e0-e0,b0-b0,a9-a9
+c3a	c3b	e0-e0,b0-b0,ba-bb
+c45	c45	e0-e0,b1-b1,85-85
+c49	c49	e0-e0,b1-b1,89-89
+c4e	c54	e0-e0,b1-b1,8e-94
+c57	c57	e0-e0,b1-b1,97-97
+c5b	c5c	e0-e0,b1-b1,9b-9c
+c5e	c5f	e0-e0,b1-b1,9e-9f
+c64	c65	e0-e0,b1-b1,a4-a5
+c70	c7f	e0-e0,b1-b1,b0-bf
+c84	c84	e0-e0,b2-b2,84-84
+c8d	c8d	e0-e0,b2-b2,8d-8d
+c91	c91	e0-e0,b2-b2,91-91
+ca9	ca9	e0-e0,b2-b2,a9-a9
+cb4	cb4	e0-e0,b2-b2,b4-b4
+cba	cbb	e0-e0,b2-b2,ba-bb
+cc5	cc5	e0-e0,b3-b3,85-85
+cc9	cc9	e0-e0,b3-b3,89-89
+cce	cd4	e0-e0,b3-b3,8e-94
+cd7	cdc	e0-e0,b3-b3,97-9c
+cdf	cdf	e0-e0,b3-b3,9f-9f
+ce4	ce5	e0-e0,b3-b3,a4-a5
+cf0	cf0	e0-e0,b3-b3,b0-b0
+cf4	cff	e0-e0,b3-b3,b4-bf
+d0d	d0d	e0-e0,b4-b4,8d-8d
+d11	d11	e0-e0,b4-b4,91-91
+d45	d45	e0-e0,b5-b5,85-85
+d49	d49	e0-e0,b5-b5,89-89
+d4f	d53	e0-e0,b5-b5,8f-93
+d58	d5e	e0-e0,b5-b5,98-9e
+d64	d65	e0-e0,b5-b5,a4-a5
+d70	d79	e0-e0,b5-b5,b0-b9
+d80	d80	e0-e0,b6-b6,80-80
+d84	d84	e0-e0,b6-b6,84-84
+d97	d99	e0-e0,b6-b6,97-99
+db2	db2	e0-e0,b6-b6,b2-b2
+dbc	dbc	e0-e0,b6-b6,bc-bc
+dbe	dbf	e0-e0,b6-b6,be-bf
+dc7	dc9	e0-e0,b7-b7,87-89
+dcb	dce	e0-e0,b7-b7,8b-8e
+dd5	dd5	e0-e0,b7-b7,95-95
+dd7	dd7	e0-e0,b7-b7,97-97
+de0	de5	e0-e0,b7-b7,a0-a5
+df0	df1	e0-e0,b7-b7,b0-b1
+df4	e00	e0-e0,b7-b7,b4-bf e0-e0,b8-b8,80-80
+e3b	e3f	e0-e0,b8-b8,bb-bf
+e4f	e4f	e0-e0,b9-b9,8f-8f
+e5a	e80	e0-e0,b9-b9,9a-bf e0-e0,ba-ba,80-80
+e83	e83	e0-e0,ba-ba,83-83
+e85	e85	e0-e0,ba-ba,85-85
+e8b	e8b	e0-e0,ba-ba,8b-8b
+ea4	ea4	e0-e0,ba-ba,a4-a4
+ea6	ea6	e0-e0,ba-ba,a6-a6
+ebe	ebf	e0-e0,ba-ba,be-bf
+ec5	ec5	e0-e0,bb-bb,85-85
+ec7	ec7	e0-e0,bb-bb,87-87
+ecf	ecf	e0-e0,bb-bb,8f-8f
+eda	edb	e0-e0,bb-bb,9a-9b
+ee0	eff	e0-e0,bb-bb,a0-bf
+f01	f17	e0-e0,bc-bc,81-97
+f1a	f1f	e0-e0,bc-bc,9a-9f
+f2a	f34	e0-e0,bc-bc,aa-b4
+f36	f36	e0-e0,bc-bc,b6-b6
+f38	f38	e0-e0,bc-bc,b8-b8
+f3a	f3d	e0-e0,bc-bc,ba-bd
+f48	f48	e0-e0,bd-bd,88-88
+f6d	f70	e0-e0,bd-bd,ad-b0
+f85	f85	e0-e0,be-be,85-85
+f98	f98	e0-e0,be-be,98-98
+fbd	fc5	e0-e0,be-be,bd-bf e0-e0,bf-bf,80-85
+fc7	fff	e0-e0,bf-bf,87-bf
+104a	104f	e1-e1,81-81,8a-8f
+109e	109f	e1-e1,82-82,9e-9f
+10c6	10c6	e1-e1,83-83,86-86
+10c8	10cc	e1-e1,83-83,88-8c
+10ce	10cf	e1-e1,83-83,8e-8f
+10fb	10fb	e1-e1,83-83,bb-bb
+1249	1249	e1-e1,89-89,89-89
+124e	124f	e1-e1,89-89,8e-8f
+1257	1257	e1-e1,89-89,97-97
+1259	1259	e1-e1,89-89,99-99
+125e	125f	e1-e1,89-89,9e-9f
+1289	1289	e1-e1,8a-8a,89-89
+128e	128f	e1-e1,8a-8a,8e-8f
+12b1	12b1	e1-e1,8a-8a,b1-b1
+12b6	12b7	e1-e1,8a-8a,b6-b7
+12bf	12bf	e1-e1,8a-8a,bf-bf
+12c1	12c1	e1-e1,8b-8b,81-81
+12c6	12c7	e1-e1,8b-8b,86-87
+12d7	12d7	e1-e1,8b-8b,97-97
+1311	1311	e1-e1,8c-8c,91-91
+1316	1317	e1-e1,8c-8c,96-97
+135b	135c	e1-e1,8d-8d,9b-9c
+1360	137f	e1-e1,8d-8d,a0-bf
+1390	139f	e1-e1,8e-8e,90-9f
+13f6	13f7	e1-e1,8f-8f,b6-b7
+13fe	1400	e1-e1,8f-8f,be-bf e1-e1,90-90,80-80
+166d	166e	e1-e1,99-99,ad-ae
+1680	1680	e1-e1,9a-9a,80-80
+169b	169f	e1-e1,9a-9a,9b-9f
+16eb	16ed	e1-e1,9b-9b,ab-ad
+16f9	16ff	e1-e1,9b-9b,b9-bf
+1716	171e	e1-e1,9c-9c,96-9e
+1735	173f	e1-e1,9c-9c,b5-bf
+1754	175f	e1-e1,9d-9d,94-9f
+176d	176d	e1-e1,9d-9d,ad-ad
+1771	1771	e1-e1,9d-9d,b1-b1
+1774	177f	e1-e1,9d-9d,b4-bf
+17d4	17d6	e1-e1,9f-9f,94-96
+17d8	17db	e1-e1,9f-9f,98-9b
+17de	17df	e1-e1,9f-9f,9e-9f
+17ea	180a	e1-e1,9f-9f,aa-bf e1-e1,a0-a0,80-8a
+180e	180e	e1-e1,a0-a0,8e-8e
+181a	181f	e1-e1,a0-a0,9a-9f
+1879	187f	e1-e1,a1-a1,b9-bf
+18ab	18af	e1-e1,a2-a2,ab-af
+18f6	18ff	e1-e1,a3-a3,b6-bf
+191f	191f	e1-e1,a4-a4,9f-9f
+192c	192f	e1-e1,a4-a4,ac-af
+193c	1945	e1-e1,a4-a4,bc-bf e1-e1,a5-a5,80-85
+196e	196f	e1-e1,a5-a5,ae-af
+1975	197f	e1-e1,a5-a5,b5-bf
+19ac	19af	e1-e1,a6-a6,ac-af
+19ca	19cf	e1-e1,a7-a7,8a-8f
+19da	19ff	e1-e1,a7-a7,9a-bf
+1a1c	1a1f	e1-e1,a8-a8,9c-9f
+1a5f	1a5f	e1-e1,a9-a9,9f-9f
+1a7d	1a7e	e1-e1,a9-a9,bd-be
+1a8a	1a8f	e1-e1,aa-aa,8a-8f
+1a9a	1aa6	e1-e1,aa-aa,9a-a6
+1aa8	1aaf	e1-e1,aa-aa,a8-af
+1acf	1aff	e1-e1,ab-ab,8f-bf
+1b4d	1b4f	e1-e1,ad-ad,8d-8f
+1b5a	1b6a	e1-e1,ad-ad,9a-aa
+1b74	1b7f	e1-e1,ad-ad,b4-bf
+1bf4	1bff	e1-e1,af-af,b4-bf
+1c38	1c3f	e1-e1,b0-b0,b8-bf
+1c4a	1c4c	e1-e1,b1-b1,8a-8c
+1c7e	1c7f	e1-e1,b1-b1,be-bf
+1c8b	1c8f	e1-e1,b2-b2,8b-8f
+1cbb	1cbc	e1-e1,b2-b2,bb-bc
+1cc0	1ccf	e1-e1,b3-b3,80-8f
+1cd3	1cd3	e1-e1,b3-b3,93-93
+1cfb	1cff	e1-e1,b3-b3,bb-bf
+1f16	1f17	e1-e1,bc-bc,96-97
+1f1e	1f1f	e1-e1,bc-bc,9e-9f
+1f46	1f47	e1-e1,bd-bd,86-87
+1f4e	1f4f	e1-e1,bd-bd,8e-8f
+1f58	1f58	e1-e1,bd-bd,98-98
+1f5a	1f5a	e1-e1,bd-bd,9a-9a
+1f5c	1f5c	e1-e1,bd-bd,9c-9c
+1f5e	1f5e	e1-e1,bd-bd,9e-9e
+1f7e	1f7f	e1-e1,bd-bd,be-bf
+1fb5	1fb5	e1-e1,be-be,b5-b5
+1fbd	1fbd	e1-e1,be-be,bd-bd
+1fbf	1fc1	e1-e1,be-be,bf-bf e1-e1,bf-bf,80-81
+1fc5	1fc5	e1-e1,bf-bf,85-85
+1fcd	1fcf	e1-e1,bf-bf,8d-8f
+1fd4	1fd5	e1-e1,bf-bf,94-95
+1fdc	1fdf	e1-e1,bf-bf,9c-9f
+1fed	1ff1	e1-e1,bf-bf,ad-b1
+1ff5	1ff5	e1-e1,bf-bf,b5-b5
+1ffd	200b	e1-e1,bf-bf,bd-bf e2-e2,80-80,80-8b
+200e	203e	e2-e2,80-80,8e-be
+2041	2053	e2-e2,81-81,81-93
+2055	2070	e2-e2,81-81,95-b0
+2072	207e	e2-e2,81-81,b2-be
+2080	208f	e2-e2,82-82,80-8f
+209d	20cf	e2-e2,82-82,9d-bf e2-e2,83-83,80-8f
+20f1	2101	e2-e2,83-83,b1-bf e2-e2,84-84,80-81
+2103	2106	e2-e2,84-84,83-86
+2108	2109	e2-e2,84-84,88-89
+2114	2114	e2-e2,84-84,94-94
+2116	2118	e2-e2,84-84,96-98
+211e	2123	e2-e2,84-84,9e-a3
+2125	2125	e2-e2,84-84,a5-a5
+2127	2127	e2-e2,84-84,a7-a7
+2129	2129	e2-e2,84-84,a9-a9
+212e	212e	e2-e2,84-84,ae-ae
+213a	213b	e2-e2,84-84,ba-bb
+2140	2144	e2-e2,85-85,80-84
+214a	214d	e2-e2,85-85,8a-8d
+214f	215f	e2-e2,85-85,8f-9f
+2189	24b5	e2-e2,86-86,89-bf e2-e2,87-91,80-bf e2-e2,92-92,80-b5
+24ea	2bff	e2-e2,93-93,aa-bf e2-e2,94-af,80-bf
+2ce5	2cea	e2-e2,b3-b3,a5-aa
+2cf4	2cff	e2-e2,b3-b3,b4-bf
+2d26	2d26	e2-e2,b4-b4,a6-a6
+2d28	2d2c	e2-e2,b4-b4,a8-ac
+2d2e	2d2f	e2-e2,b4-b4,ae-af
+2d68	2d6e	e2-e2,b5-b5,a8-ae
+2d70	2d7e	e2-e2,b5-b5,b0-be
+2d97	2d9f	e2-e2,b6-b6,97-9f
+2da7	2da7	e2-e2,b6-b6,a7-a7
+2daf	2daf	e2-e2,b6-b6,af-af
+2db7	2db7	e2-e2,b6-b6,b7-b7
+2dbf	2dbf	e2-e2,b6-b6,bf-bf
+2dc7	2dc7	e2-e2,b7-b7,87-87
+2dcf	2dcf	e2-e2,b7-b7,8f-8f
+2dd7	2dd7	e2-e2,b7-b7,97-97
+2ddf	2ddf	e2-e2,b7-b7,9f-9f
+2e00	2e2e	e2-e2,b8-b8,80-ae
+2e30	3004	e2-e2,b8-b8,b0-bf e2-e2,b9-bf,80-bf e3-e3,80-80,80-84
+3008	3020	e3-e3,80-80,88-a0
+3030	3030	e3-e3,80-80,b0-b0
+3036	3037	e3-e3,80-80,b6-b7
+303d	3040	e3-e3,80-80,bd-bf e3-e3,81-81,80-80
+3097	3098	e3-e3,82-82,97-98
+309b	309c	e3-e3,82-82,9b-9c
+30a0	30a0	e3-e3,82-82,a0-a0
+30fb	30fb	e3-e3,83-83,bb-bb
+3100	3104	e3-e3,84-84,80-84
+3130	3130	e3-e3,84-84,b0-b0
+318f	319f	e3-e3,86-86,8f-9f
+31c0	31ef	e3-e3,87-87,80-af
+3200	33ff	e3-e3,88-8f,80-bf
+4dc0	4dff	e4-e4,b7-b7,80-bf
+a48d	a4cf	ea-ea,92-92,8d-bf ea-ea,93-93,80-8f
+a4fe	a4ff	ea-ea,93-93,be-bf
+a60d	a60f	ea-ea,98-98,8d-8f
+a62c	a63f	ea-ea,98-98,ac-bf
+a673	a673	ea-ea,99-99,b3-b3
+a67e	a67e	ea-ea,99-99,be-be
+a6f2	a716	ea-ea,9b-9b,b2-bf ea-ea,9c-9c,80-96
+a720	a721	ea-ea,9c-9c,a0-a1
+a789	a78a	ea-ea,9e-9e,89-8a
+a7ce	a7cf	ea-ea,9f-9f,8e-8f
+a7d2	a7d2	ea-ea,9f-9f,92-92
+a7d4	a7d4	ea-ea,9f-9f,94-94
+a7dd	a7f1	ea-ea,9f-9f,9d-b1
+a828	a82b	ea-ea,a0-a0,a8-ab
+a82d	a83f	ea-ea,a0-a0,ad-bf
+a874	a87f	ea-ea,a1-a1,b4-bf
+a8c6	a8cf	ea-ea,a3-a3,86-8f
+a8da	a8df	ea-ea,a3-a3,9a-9f
+a8f8	a8fa	ea-ea,a3-a3,b8-ba
+a8fc	a8fc	ea-ea,a3-a3,bc-bc
+a92e	a92f	ea-ea,a4-a4,ae-af
+a954	a95f	ea-ea,a5-a5,94-9f
+a97d	a97f	ea-ea,a5-a5,bd-bf
+a9c1	a9ce	ea-ea,a7-a7,81-8e
+a9da	a9df	ea-ea,a7-a7,9a-9f
+a9ff	a9ff	ea-ea,a7-a7,bf-bf
+aa37	aa3f	ea-ea,a8-a8,b7-bf
+aa4e	aa4f	ea-ea,a9-a9,8e-8f
+aa5a	aa5f	ea-ea,a9-a9,9a-9f
+aa77	aa79	ea-ea,a9-a9,b7-b9
+aac3	aada	ea-ea,ab-ab,83-9a
+aade	aadf	ea-ea,ab-ab,9e-9f
+aaf0	aaf1	ea-ea,ab-ab,b0-b1
+aaf7	ab00	ea-ea,ab-ab,b7-bf ea-ea,ac-ac,80-80
+ab07	ab08	ea-ea,ac-ac,87-88
+ab0f	ab10	ea-ea,ac-ac,8f-90
+ab17	ab1f	ea-ea,ac-ac,97-9f
+ab27	ab27	ea-ea,ac-ac,a7-a7
+ab2f	ab2f	ea-ea,ac-ac,af-af
+ab5b	ab5b	ea-ea,ad-ad,9b-9b
+ab6a	ab6f	ea-ea,ad-ad,aa-af
+abeb	abeb	ea-ea,af-af,ab-ab
+abee	abef	ea-ea,af-af,ae-af
+abfa	abff	ea-ea,af-af,ba-bf
+d7a4	d7af	ed-ed,9e-9e,a4-af
+d7c7	d7ca	ed-ed,9f-9f,87-8a
+d7fc	f8ff	ed-ed,9f-9f,bc-bf ee-ee,80-bf,80-bf ef-ef,80-a3,80-bf
+fa6e	fa6f	ef-ef,a9-a9,ae-af
+fada	faff	ef-ef,ab-ab,9a-bf
+fb07	fb12	ef-ef,ac-ac,87-92
+fb18	fb1c	ef-ef,ac-ac,98-9c
+fb29	fb29	ef-ef,ac-ac,a9-a9
+fb37	fb37	ef-ef,ac-ac,b7-b7
+fb3d	fb3d	ef-ef,ac-ac,bd-bd
+fb3f	fb3f	ef-ef,ac-ac,bf-bf
+fb42	fb42	ef-ef,ad-ad,82-82
+fb45	fb45	ef-ef,ad-ad,85-85
+fbb2	fbd2	ef-ef,ae-ae,b2-bf ef-ef,af-af,80-92
+fd3e	fd4f	ef-ef,b4-b4,be-bf ef-ef,b5-b5,80-8f
+fd90	fd91	ef-ef,b6-b6,90-91
+fdc8	fdef	ef-ef,b7-b7,88-af
+fdfc	fdff	ef-ef,b7-b7,bc-bf
+fe10	fe1f	ef-ef,b8-b8,90-9f
+fe30	fe32	ef-ef,b8-b8,b0-b2
+fe35	fe4c	ef-ef,b8-b8,b5-bf ef-ef,b9-b9,80-8c
+fe50	fe6f	ef-ef,b9-b9,90-af
+fe75	fe75	ef-ef,b9-b9,b5-b5
+fefd	ff0f	ef-ef,bb-bb,bd-bf ef-ef,bc-bc,80-8f
+ff1a	ff20	ef-ef,bc-bc,9a-a0
+ff3b	ff3e	ef-ef,bc-bc,bb-be
+ff40	ff40	ef-ef,bd-bd,80-80
+ff5b	ff65	ef-ef,bd-bd,9b-a5
+ffbf	ffc1	ef-ef,be-be,bf-bf ef-ef,bf-bf,80-81
+ffc8	ffc9	ef-ef,bf-bf,88-89
+ffd0	ffd1	ef-ef,bf-bf,90-91
+ffd8	ffd9	ef-ef,bf-bf,98-99
+ffdd	ffff	ef-ef,bf-bf,9d-bf
+1000c	1000c	f0-f0,90-90,80-80,8c-8c
+10027	10027	f0-f0,90-90,80-80,a7-a7
+1003b	1003b	f0-f0,90-90,80-80,bb-bb
+1003e	1003e	f0-f0,90-90,80-80,be-be
+1004e	1004f	f0-f0,90-90,81-81,8e-8f
+1005e	1007f	f0-f0,90-90,81-81,9e-bf
+100fb	1013f	f0-f0,90-90,83-83,bb-bf f0-f0,90-90,84-84,80-bf
+10175	101fc	f0-f0,90-90,85-85,b5-bf f0-f0,90-90,86-86,80-bf f0-f0,90-90,87-87,80-bc
+101fe	1027f	f0-f0,90-90,87-87,be-bf f0-f0,90-90,88-89,80-bf
+1029d	1029f	f0-f0,90-90,8a-8a,9d-9f
+102d1	102df	f0-f0,90-90,8b-8b,91-9f
+102e1	102ff	f0-f0,90-90,8b-8b,a1-bf
+10320	1032c	f0-f0,90-90,8c-8c,a0-ac
+1034b	1034f	f0-f0,90-90,8d-8d,8b-8f
+1037b	1037f	f0-f0,90-90,8d-8d,bb-bf
+1039e	1039f	f0-f0,90-90,8e-8e,9e-9f
+103c4	103c7	f0-f0,90-90,8f-8f,84-87
+103d0	103d0	f0-f0,90-90,8f-8f,90-90
+103d6	103ff	f0-f0,90-90,8f-8f,96-bf
+1049e	1049f	f0-f0,90-90,92-92,9e-9f
+104aa	104af	f0-f0,90-90,92-92,aa-af
+104d4	104d7	f0-f0,90-90,93-93,94-97
+104fc	104ff	f0-f0,90-90,93-93,bc-bf
+10528	1052f	f0-f0,90-90,94-94,a8-af
+10564	1056f	f0-f0,90-90,95-95,a4-af
+1057b	1057b	f0-f0,90-90,95-95,bb-bb
+1058b	1058b	f0-f0,90-90,96-96,8b-8b
+10593	10593	f0-f0,90-90,96-96,93-93
+10596	10596	f0-f0,90-90,96-96,96-96
+105a2	105a2	f0-f0,90-90,96-96,a2-a2
+105b2	105b2	f0-f0,90-90,96-96,b2-b2
+105ba	105ba	f0-f0,90-90,96-96,ba-ba
+105bd	105bf	f0-f0,90-90,96-96,bd-bf
+105f4	105ff	f0-f0,90-90,97-97,b4-bf
+10737	1073f	f0-f0,90-90,9c-9c,b7-bf
+10756	1075f	f0-f0,90-90,9d-9d,96-9f
+10768	1077f	f0-f0,90-90,9d-9d,a8-bf
+10786	10786	f0-f0,90-90,9e-9e,86-86
+107b1	107b1	f0-f0,90-90,9e-9e,b1-b1
+107bb	107ff	f0-f0,90-90,9e-9e,bb-bf f0-f0,90-90,9f-9f,80-bf
+10806	10807	f0-f0,90-90,a0-a0,86-87
+10809	10809	f0-f0,90-90,a0-a0,89-89
+10836	10836	f0-f0,90-90,a0-a0,b6-b6
+10839	1083b	f0-f0,90-90,a0-a0,b9-bb
+1083d	1083e	f0-f0,90-90,a0-a0,bd-be
+10856	1085f	f0-f0,90-90,a1-a1,96-9f
+10877	1087f	f0-f0,90-90,a1-a1,b7-bf
+1089f	108df	f0-f0,90-90,a2-a2,9f-bf f0-f0,90-90,a3-a3,80-9f
+108f3	108f3	f0-f0,90-90,a3-a3,b3-b3
+108f6	108ff	f0-f0,90-90,a3-a3,b6-bf
+10916	1091f	f0-f0,90-90,a4-a4,96-9f
+1093a	1097f	f0-f0,90-90,a4-a4,ba-bf f0-f0,90-90,a5-a5,80-bf
+109b8	109bd	f0-f0,90-90,a6-a6,b8-bd
+109c0	109ff	f0-f0,90-90,a7-a7,80-bf
+10a04	10a04	f0-f0,90-90,a8-a8,84-84
+10a07	10a0b	f0-f0,90-90,a8-a8,87-8b
+10a14	10a14	f0-f0,90-90,a8-a8,94-94
+10a18	10a18	f0-f0,90-90,a8-a8,98-98
+10a36	10a37	f0-f0,90-90,a8-a8,b6-b7
+10a3b	10a3e	f0-f0,90-90,a8-a8,bb-be
+10a40	10a5f	f0-f0,90-90,a9-a9,80-9f
+10a7d	10a7f	f0-f0,90-90,a9-a9,bd-bf
+10a9d	10abf	f0-f0,90-90,aa-aa,9d-bf
+10ac8	10ac8	f0-f0,90-90,ab-ab,88-88
+10ae7	10aff	f0-f0,90-90,ab-ab,a7-bf
+10b36	10b3f	f0-f0,90-90,ac-ac,b6-bf
+10b56	10b5f	f0-f0,90-90,ad-ad,96-9f
+10b73	10b7f	f0-f0,90-90,ad-ad,b3-bf
+10b92	10bff	f0-f0,90-90,ae-ae,92-bf f0-f0,90-90,af-af,80-bf
+10c49	10c7f	f0-f0,90-90,b1-b1,89-bf
+10cb3	10cbf	f0-f0,90-90,b2-b2,b3-bf
+10cf3	10cff	f0-f0,90-90,b3-b3,b3-bf
+10d28	10d2f	f0-f0,90-90,b4-b4,a8-af
+10d3a	10d3f	f0-f0,90-90,b4-b4,ba-bf
+10d66	10d68	f0-f0,90-90,b5-b5,a6-a8
+10d6e	10d6e	f0-f0,90-90,b5-b5,ae-ae
+10d86	10e7f	f0-f0,90-90,b6-b6,86-bf f0-f0,90-90,b7-b9,80-bf
+10eaa	10eaa	f0-f0,90-90,ba-ba,aa-aa
+10ead	10eaf	f0-f0,90-90,ba-ba,ad-af
+10eb2	10ec1	f0-f0,90-90,ba-ba,b2-bf f0-f0,90-90,bb-bb,80-81
+10ec5	10efb	f0-f0,90-90,bb-bb,85-bb
+10f1d	10f26	f0-f0,90-90,bc-bc,9d-a6
+10f28	10f2f	f0-f0,90-90,bc-bc,a8-af
+10f51	10f6f	f0-f0,90-90,bd-bd,91-af
+10f86	10faf	f0-f0,90-90,be-be,86-af
+10fc5	10fdf	f0-f0,90-90,bf-bf,85-9f
+10ff7	10fff	f0-f0,90-90,bf-bf,b7-bf
+11047	11065	f0-f0,91-91,81-81,87-a5
+11076	1107e	f0-f0,91-91,81-81,b6-be
+110bb	110c1	f0-f0,91-91,82-82,bb-bf f0-f0,91-91,83-83,80-81
+110c3	110cf	f0-f0,91-91,83-83,83-8f
+110e9	110ef	f0-f0,91-91,83-83,a9-af
+110fa	110ff	f0-f0,91-91,83-83,ba-bf
+11135	11135	f0-f0,91-91,84-84,b5-b5
+11140	11143	f0-f0,91-91,85-85,80-83
+11148	1114f	f0-f0,91-91,85-85,88-8f
+11174	11175	f0-f0,91-91,85-85,b4-b5
+11177	1117f	f0-f0,91-91,85-85,b7-bf
+111c5	111c8	f0-f0,91-91,87-87,85-88
+111cd	111cd	f0-f0,91-91,87-87,8d-8d
+111db	111db	f0-f0,91-91,87-87,9b-9b
+111dd	111ff	f0-f0,91-91,87-87,9d-bf
+11212	11212	f0-f0,91-91,88-88,92-92
+11238	1123d	f0-f0,91-91,88-88,b8-bd
+11242	1127f	f0-f0,91-91,89-89,82-bf
+11287	11287	f0-f0,91-91,8a-8a,87-87
+11289	11289	f0-f0,91-91,8a-8a,89-89
+1128e	1128e	f0-f0,91-91,8a-8a,8e-8e
+1129e	1129e	f0-f0,91-91,8a-8a,9e-9e
+112a9	112af	f0-f0,91-91,8a-8a,a9-af
+112eb	112ef	f0-f0,91-91,8b-8b,ab-af
+112fa	112ff	f0-f0,91-91,8b-8b,ba-bf
+11304	11304	f0-f0,91-91,8c-8c,84-84
+1130d	1130e	f0-f0,91-91,8c-8c,8d-8e
+11311	11312	f0-f0,91-91,8c-8c,91-92
+11329	11329	f0-f0,91-91,8c-8c,a9-a9
+11331	11331	f0-f0,91-91,8c-8c,b1-b1
+11334	11334	f0-f0,91-91,8c-8c,b4-b4
+1133a	1133a	f0-f0,91-91,8c-8c,ba-ba
+11345	11346	f0-f0,91-91,8d-8d,85-86
+11349	1134a	f0-f0,91-91,8d-8d,89-8a
+1134e	1134f	f0-f0,91-91,8d-8d,8e-8f
+11351	11356	f0-f0,91-91,8d-8d,91-96
+11358	1135c	f0-f0,91-91,8d-8d,98-9c
+11364	11365	f0-f0,91-91,8d-8d,a4-a5
+1136d	1136f	f0-f0,91-91,8d-8d,ad-af
+11375	1137f	f0-f0,91-91,8d-8d,b5-bf
+1138a	1138a	f0-f0,91-91,8e-8e,8a-8a
+1138c	1138d	f0-f0,91-91,8e-8e,8c-8d
+1138f	1138f	f0-f0,91-91,8e-8e,8f-8f
+113b6	113b6	f0-f0,91-91,8e-8e,b6-b6
+113c1	113c1	f0-f0,91-91,8f-8f,81-81
+113c3	113c4	f0-f0,91-91,8f-8f,83-84
+113c6	113c6	f0-f0,91-91,8f-8f,86-86
+113cb	113cb	f0-f0,91-91,8f-8f,8b-8b
+113d4	113e0	f0-f0,91-91,8f-8f,94-a0
+113e3	113ff	f0-f0,91-91,8f-8f,a3-bf
+1144b	1144f	f0-f0,91-91,91-91,8b-8f
+1145a	1145d	f0-f0,91-91,91-91,9a-9d
+11462	1147f	f0-f0,91-91,91-91,a2-bf
+114c6	114c6	f0-f0,91-91,93-93,86-86
+114c8	114cf	f0-f0,91-91,93-93,88-8f
+114da	1157f	f0-f0,91-91,93-93,9a-bf f0-f0,91-91,94-95,80-bf
+115b6	115b7	f0-f0,91-91,96-96,b6-b7
+115c1	115d7	f0-f0,91-91,97-97,81-97
+115de	115ff	f0-f0,91-91,97-97,9e-bf
+11641	11643	f0-f0,91-91,99-99,81-83
+11645	1164f	f0-f0,91-91,99-99,85-8f
+1165a	1167f	f0-f0,91-91,99-99,9a-bf
+116b9	116bf	f0-f0,91-91,9a-9a,b9-bf
+116ca	116cf	f0-f0,91-91,9b-9b,8a-8f
+116e4	116ff	f0-f0,91-91,9b-9b,a4-bf
+1171b	1171c	f0-f0,91-91,9c-9c,9b-9c
+1172c	1172f	f0-f0,91-91,9c-9c,ac-af
+1173a	1173f	f0-f0,91-91,9c-9c,ba-bf
+11747	117ff	f0-f0,91-91,9d-9d,87-bf f0-f0,91-91,9e-9f,80-bf
+1183b	1189f	f0-f0,91-91,a0-a0,bb-bf f0-f0,91-91,a1-a1,80-bf f0-f0,91-91,a2-a2,80-9f
+118ea	118fe	f0-f0,91-91,a3-a3,aa-be
+11907	11908	f0-f0,91-91,a4-a4,87-88
+1190a	1190b	f0-f0,91-91,a4-a4,8a-8b
+11914	11914	f0-f0,91-91,a4-a4,94-94
+11917	11917	f0-f0,91-91,a4-a4,97-97
+11936	11936	f0-f0,91-91,a4-a4,b6-b6
+11939	1193a	f0-f0,91-91,a4-a4,b9-ba
+11944	1194f	f0-f0,91-91,a5-a5,84-8f
+1195a	1199f	f0-f0,91-91,a5-a5,9a-bf f0-f0,91-91,a6-a6,80-9f
+119a8	119a9	f0-f0,91-91,a6-a6,a8-a9
+119d8	119d9	f0-f0,91-91,a7-a7,98-99
+119e2	119e2	f0-f0,91-91,a7-a7,a2-a2
+119e5	119ff	f0-f0,91-91,a7-a7,a5-bf
+11a3f	11a46	f0-f0,91-91,a8-a8,bf-bf f0-f0,91-91,a9-a9,80-86
+11a48	11a4f	f0-f0,91-91,a9-a9,88-8f
+11a9a	11a9c	f0-f0,91-91,aa-aa,9a-9c
+11a9e	11aaf	f0-f0,91-91,aa-aa,9e-af
+11af9	11bbf	f0-f0,91-91,ab-ab,b9-bf f0-f0,91-91,ac-ae,80-bf
+11be1	11bef	f0-f0,91-91,af-af,a1-af
+11bfa	11bff	f0-f0,91-91,af-af,ba-bf
+11c09	11c09	f0-f0,91-91,b0-b0,89-89
+11c37	11c37	f0-f0,91-91,b0-b0,b7-b7
+11c41	11c4f	f0-f0,91-91,b1-b1,81-8f
+11c5a	11c71	f0-f0,91-91,b1-b1,9a-b1
+11c90	11c91	f0-f0,91-91,b2-b2,90-91
+11ca8	11ca8	f0-f0,91-91,b2-b2,a8-a8
+11cb7	11cff	f0-f0,91-91,b2-b2,b7-bf f0-f0,91-91,b3-b3,80-bf
+11d07	11d07	f0-f0,91-91,b4-b4,87-87
+11d0a	11d0a	f0-f0,91-91,b4-b4,8a-8a
+11d37	11d39	f0-f0,91-91,b4-b4,b7-b9
+11d3b	11d3b	f0-f0,91-91,b4-b4,bb-bb
+11d3e	11d3e	f0-f0,91-91,b4-b4,be-be
+11d48	11d4f	f0-f0,91-91,b5-b5,88-8f
+11d5a	11d5f	f0-f0,91-91,b5-b5,9a-9f
+11d66	11d66	f0-f0,91-91,b5-b5,a6-a6
+11d69	11d69	f0-f0,91-91,b5-b5,a9-a9
+11d8f	11d8f	f0-f0,91-91,b6-b6,8f-8f
+11d92	11d92	f0-f0,91-91,b6-b6,92-92
+11d99	11d9f	f0-f0,91-91,b6-b6,99-9f
+11daa	11edf	f0-f0,91-91,b6-b6,aa-bf f0-f0,91-91,b7-ba,80-bf f0-f0,91-91,bb-bb,80-9f
+11ef7	11eff	f0-f0,91-91,bb-bb,b7-bf
+11f11	11f11	f0-f0,91-91,bc-bc,91-91
+11f3b	11f3d	f0-f0,91-91,bc-bc,bb-bd
+11f43	11f4f	f0-f0,91-91,bd-bd,83-8f
+11f5b	11faf	f0-f0,91-91,bd-bd,9b-bf f0-f0,91-91,be-be,80-af
+11fb1	11fff	f0-f0,91-91,be-be,b1-bf f0-f0,91-91,bf-bf,80-bf
+1239a	123ff	f0-f0,92-92,8e-8e,9a-bf f0-f0,92-92,8f-8f,80-bf
+1246f	1247f	f0-f0,92-92,91-91,af-bf
+12544	12f8f	f0-f0,92-92,95-95,84-bf f0-f0,92-92,96-bd,80-bf f0-f0,92-92,be-be,80-8f
+12ff1	12fff	f0-f0,92-92,bf-bf,b1-bf
+13430	1343f	f0-f0,93-93,90-90,b0-bf
+13456	1345f	f0-f0,93-93,91-91,96-9f
+143fb	143ff	f0-f0,94-94,8f-8f,bb-bf
+14647	160ff	f0-f0,94-94,99-99,87-bf f0-f0,94-94,9a-bf,80-bf f0-f0,95-95,80-bf,80-bf f0-f0,96-96,80-83,80-bf
+1613a	167ff	f0-f0,96-96,84-84,ba-bf f0-f0,96-96,85-9f,80-bf
+16a39	16a3f	f0-f0,96-96,a8-a8,b9-bf
+16a5f	16a5f	f0-f0,96-96,a9-a9,9f-9f
+16a6a	16a6f	f0-f0,96-96,a9-a9,aa-af
+16abf	16abf	f0-f0,96-96,aa-aa,bf-bf
+16aca	16acf	f0-f0,96-96,ab-ab,8a-8f
+16aee	16aef	f0-f0,96-96,ab-ab,ae-af
+16af5	16aff	f0-f0,96-96,ab-ab,b5-bf
+16b37	16b3f	f0-f0,96-96,ac-ac,b7-bf
+16b44	16b4f	f0-f0,96-96,ad-ad,84-8f
+16b5a	16b62	f0-f0,96-96,ad-ad,9a-a2
+16b78	16b7c	f0-f0,96-96,ad-ad,b8-bc
+16b90	16d3f	f0-f0,96-96,ae-ae,90-bf f0-f0,96-96,af-b4,80-bf
+16d6d	16d6f	f0-f0,96-96,b5-b5,ad-af
+16d7a	16e3f	f0-f0,96-96,b5-b5,ba-bf f0-f0,96-96,b6-b8,80-bf
+16e80	16eff	f0-f0,96-96,ba-bb,80-bf
+16f4b	16f4e	f0-f0,96-96,bd-bd,8b-8e
+16f88	16f8e	f0-f0,96-96,be-be,88-8e
+16fa0	16fdf	f0-f0,96-96,be-be,a0-bf f0-f0,96-96,bf-bf,80-9f
+16fe2	16fe2	f0-f0,96-96,bf-bf,a2-a2
+16fe5	16fef	f0-f0,96-96,bf-bf,a5-af
+16ff2	16fff	f0-f0,96-96,bf-bf,b2-bf
+187f8	187ff	f0-f0,98-98,9f-9f,b8-bf
+18cd6	18cfe	f0-f0,98-98,b3-b3,96-be
+18d09	1afef	f0-f0,98-98,b4-b4,89-bf f0-f0,98-98,b5-bf,80-bf f0-f0,99-99,80-bf,80-bf f0-f0,9a-9a,80-be,80-bf f0-f0,9a-9a,bf-bf,80-af
+1aff4	1aff4	f0-f0,9a-9a,bf-bf,b4-b4
+1affc	1affc	f0-f0,9a-9a,bf-bf,bc-bc
+1afff	1afff	f0-f0,9a-9a,bf-bf,bf-bf
+1b123	1b131	f0-f0,9b-9b,84-84,a3-b1
+1b133	1b14f	f0-f0,9b-9b,84-84,b3-bf f0-f0,9b-9b,85-85,80-8f
+1b153	1b154	f0-f0,9b-9b,85-85,93-94
+1b156	1b163	f0-f0,9b-9b,85-85,96-a3
+1b168	1b16f	f0-f0,9b-9b,85-85,a8-af
+1b2fc	1bbff	f0-f0,9b-9b,8b-8b,bc-bf f0-f0,9b-9b,8c-af,80-bf
+1bc6b	1bc6f	f0-f0,9b-9b,b1-b1,ab-af
+1bc7d	1bc7f	f0-f0,9b-9b,b1-b1,bd-bf
+1bc89	1bc8f	f0-f0,9b-9b,b2-b2,89-8f
+1bc9a	1bc9c	f0-f0,9b-9b,b2-b2,9a-9c
+1bc9f	1ccef	f0-f0,9b-9b,b2-b2,9f-bf f0-f0,9b-9b,b3-bf,80-bf f0-f0,9c-9c,80-b2,80-bf f0-f0,9c-9c,b3-b3,80-af
+1ccfa	1ceff	f0-f0,9c-9c,b3-b3,ba-bf f0-f0,9c-9c,b4-bb,80-bf
+1cf2e	1cf2f	f0-f0,9c-9c,bc-bc,ae-af
+1cf47	1d164	f0-f0,9c-9c,bd-bd,87-bf f0-f0,9c-9c,be-bf,80-bf f0-f0,9d-9d,80-84,80-bf f0-f0,9d-9d,85-85,80-a4
+1d16a	1d16c	f0-f0,9d-9d,85-85,aa-ac
+1d173	1d17a	f0-f0,9d-9d,85-85,b3-ba
+1d183	1d184	f0-f0,9d-9d,86-86,83-84
+1d18c	1d1a9	f0-f0,9d-9d,86-86,8c-a9
+1d1ae	1d241	f0-f0,9d-9d,86-86,ae-bf f0-f0,9d-9d,87-88,80-bf f0-f0,9d-9d,89-89,80-81
+1d245	1d3ff	f0-f0,9d-9d,89-89,85-bf f0-f0,9d-9d,8a-8f,80-bf
+1d455	1d455	f0-f0,9d-9d,91-91,95-95
+1d49d	1d49d	f0-f0,9d-9d,92-92,9d-9d
+1d4a0	1d4a1	f0-f0,9d-9d,92-92,a0-a1
+1d4a3	1d4a4	f0-f0,9d-9d,92-92,a3-a4
+1d4a7	1d4a8	f0-f0,9d-9d,92-92,a7-a8
+1d4ad	1d4ad	f0-f0,9d-9d,92-92,ad-ad
+1d4ba	1d4ba	f0-f0,9d-9d,92-92,ba-ba
+1d4bc	1d4bc	f0-f0,9d-9d,92-92,bc-bc
+1d4c4	1d4c4	f0-f0,9d-9d,93-93,84-84
+1d506	1d506	f0-f0,9d-9d,94-94,86-86
+1d50b	1d50c	f0-f0,9d-9d,94-94,8b-8c
+1d515	1d515	f0-f0,9d-9d,94-94,95-95
+1d51d	1d51d	f0-f0,9d-9d,94-94,9d-9d
+1d53a	1d53a	f0-f0,9d-9d,94-94,ba-ba
+1d53f	1d53f	f0-f0,9d-9d,94-94,bf-bf
+1d545	1d545	f0-f0,9d-9d,95-95,85-85
+1d547	1d549	f0-f0,9d-9d,95-95,87-89
+1d551	1d551	f0-f0,9d-9d,95-95,91-91
+1d6a6	1d6a7	f0-f0,9d-9d,9a-9a,a6-a7
+1d6c1	1d6c1	f0-f0,9d-9d,9b-9b,81-81
+1d6db	1d6db	f0-f0,9d-9d,9b-9b,9b-9b
+1d6fb	1d6fb	f0-f0,9d-9d,9b-9b,bb-bb
+1d715	1d715	f0-f0,9d-9d,9c-9c,95-95
+1d735	1d735	f0-f0,9d-9d,9c-9c,b5-b5
+1d74f	1d74f	f0-f0,9d-9d,9d-9d,8f-8f
+1d76f	1d76f	f0-f0,9d-9d,9d-9d,af-af
+1d789	1d789	f0-f0,9d-9d,9e-9e,89-89
+1d7a9	1d7a9	f0-f0,9d-9d,9e-9e,a9-a9
+1d7c3	1d7c3	f0-f0,9d-9d,9f-9f,83-83
+1d7cc	1d7cd	f0-f0,9d-9d,9f-9f,8c-8d
+1d800	1d9ff	f0-f0,9d-9d,a0-a7,80-bf
+1da37	1da3a	f0-f0,9d-9d,a8-a8,b7-ba
+1da6d	1da74	f0-f0,9d-9d,a9-a9,ad-b4
+1da76	1da83	f0-f0,9d-9d,a9-a9,b6-bf f0-f0,9d-9d,aa-aa,80-83
+1da85	1da9a	f0-f0,9d-9d,aa-aa,85-9a
+1daa0	1daa0	f0-f0,9d-9d,aa-aa,a0-a0
+1dab0	1deff	f0-f0,9d-9d,aa-aa,b0-bf f0-f0,9d-9d,ab-bb,80-bf
+1df1f	1df24	f0-f0,9d-9d,bc-bc,9f-a4
+1df2b	1dfff	f0-f0,9d-9d,bc-bc,ab-bf f0-f0,9d-9d,bd-bf,80-bf
+1e007	1e007	f0-f0,9e-9e,80-80,87-87
+1e019	1e01a	f0-f0,9e-9e,80-80,99-9a
+1e022	1e022	f0-f0,9e-9e,80-80,a2-a2
+1e025	1e025	f0-f0,9e-9e,80-80,a5-a5
+1e02b	1e02f	f0-f0,9e-9e,80-80,ab-af
+1e06e	1e08e	f0-f0,9e-9e,81-81,ae-bf f0-f0,9e-9e,82-82,80-8e
+1e090	1e0ff	f0-f0,9e-9e,82-82,90-bf f0-f0,9e-9e,83-83,80-bf
+1e12d	1e12f	f0-f0,9e-9e,84-84,ad-af
+1e13e	1e13f	f0-f0,9e-9e,84-84,be-bf
+1e14a	1e14d	f0-f0,9e-9e,85-85,8a-8d
+1e14f	1e28f	f0-f0,9e-9e,85-85,8f-bf f0-f0,9e-9e,86-89,80-bf f0-f0,9e-9e,8a-8a,80-8f
+1e2af	1e2bf	f0-f0,9e-9e,8a-8a,af-bf
+1e2fa	1e4cf	f0-f0,9e-9e,8b-8b,ba-bf f0-f0,9e-9e,8c-92,80-bf f0-f0,9e-9e,93-93,80-8f
+1e4fa	1e5cf	f0-f0,9e-9e,93-93,ba-bf f0-f0,9e-9e,94-96,80-bf f0-f0,9e-9e,97-97,80-8f
+1e5fb	1e7df	f0-f0,9e-9e,97-97,bb-bf f0-f0,9e-9e,98-9e,80-bf f0-f0,9e-9e,9f-9f,80-9f
+1e7e7	1e7e7	f0-f0,9e-9e,9f-9f,a7-a7
+1e7ec	1e7ec	f0-f0,9e-9e,9f-9f,ac-ac
+1e7ef	1e7ef	f0-f0,9e-9e,9f-9f,af-af
+1e7ff	1e7ff	f0-f0,9e-9e,9f-9f,bf-bf
+1e8c5	1e8cf	f0-f0,9e-9e,a3-a3,85-8f
+1e8d7	1e8ff	f0-f0,9e-9e,a3-a3,97-bf
+1e94c	1e94f	f0-f0,9e-9e,a5-a5,8c-8f
+1e95a	1edff	f0-f0,9e-9e,a5-a5,9a-bf f0-f0,9e-9e,a6-b7,80-bf
+1ee04	1ee04	f0-f0,9e-9e,b8-b8,84-84
+1ee20	1ee20	f0-f0,9e-9e,b8-b8,a0-a0
+1ee23	1ee23	f0-f0,9e-9e,b8-b8,a3-a3
+1ee25	1ee26	f0-f0,9e-9e,b8-b8,a5-a6
+1ee28	1ee28	f0-f0,9e-9e,b8-b8,a8-a8
+1ee33	1ee33	f0-f0,9e-9e,b8-b8,b3-b3
+1ee38	1ee38	f0-f0,9e-9e,b8-b8,b8-b8
+1ee3a	1ee3a	f0-f0,9e-9e,b8-b8,ba-ba
+1ee3c	1ee41	f0-f0,9e-9e,b8-b8,bc-bf f0-f0,9e-9e,b9-b9,80-81
+1ee43	1ee46	f0-f0,9e-9e,b9-b9,83-86
+1ee48	1ee48	f0-f0,9e-9e,b9-b9,88-88
+1ee4a	1ee4a	f0-f0,9e-9e,b9-b9,8a-8a
+1ee4c	1ee4c	f0-f0,9e-9e,b9-b9,8c-8c
+1ee50	1ee50	f0-f0,9e-9e,b9-b9,90-90
+1ee53	1ee53	f0-f0,9e-9e,b9-b9,93-93
+1ee55	1ee56	f0-f0,9e-9e,b9-b9,95-96
+1ee58	1ee58	f0-f0,9e-9e,b9-b9,98-98
+1ee5a	1ee5a	f0-f0,9e-9e,b9-b9,9a-9a
+1ee5c	1ee5c	f0-f0,9e-9e,b9-b9,9c-9c
+1ee5e	1ee5e	f0-f0,9e-9e,b9-b9,9e-9e
+1ee60	1ee60	f0-f0,9e-9e,b9-b9,a0-a0
+1ee63	1ee63	f0-f0,9e-9e,b9-b9,a3-a3
+1ee65	1ee66	f0-f0,9e-9e,b9-b9,a5-a6
+1ee6b	1ee6b	f0-f0,9e-9e,b9-b9,ab-ab
+1ee73	1ee73	f0-f0,9e-9e,b9-b9,b3-b3
+1ee78	1ee78	f0-f0,9e-9e,b9-b9,b8-b8
+1ee7d	1ee7d	f0-f0,9e-9e,b9-b9,bd-bd
+1ee7f	1ee7f	f0-f0,9e-9e,b9-b9,bf-bf
+1ee8a	1ee8a	f0-f0,9e-9e,ba-ba,8a-8a
+1ee9c	1eea0	f0-f0,9e-9e,ba-ba,9c-a0
+1eea4	1eea4	f0-f0,9e-9e,ba-ba,a4-a4
+1eeaa	1eeaa	f0-f0,9e-9e,ba-ba,aa-aa
+1eebc	1f12f	f0-f0,9e-9e,ba-ba,bc-bf f0-f0,9e-9e,bb-bf,80-bf f0-f0,9f-9f,80-83,80-bf f0-f0,9f-9f,84-84,80-af
+1f14a	1f14f	f0-f0,9f-9f,85-85,8a-8f
+1f16a	1f16f	f0-f0,9f-9f,85-85,aa-af
+1f18a	1fbef	f0-f0,9f-9f,86-86,8a-bf f0-f0,9f-9f,87-ae,80-bf f0-f0,9f-9f,af-af,80-af
+1fbfa	1ffff	f0-f0,9f-9f,af-af,ba-bf f0-f0,9f-9f,b0-bf,80-bf
+2a6e0	2a6ff	f0-f0,aa-aa,9b-9b,a0-bf
+2b73a	2b73f	f0-f0,ab-ab,9c-9c,ba-bf
+2b81e	2b81f	f0-f0,ab-ab,a0-a0,9e-9f
+2cea2	2ceaf	f0-f0,ac-ac,ba-ba,a2-af
+2ebe1	2ebef	f0-f0,ae-ae,af-af,a1-af
+2ee5e	2f7ff	f0-f0,ae-ae,b9-b9,9e-bf f0-f0,ae-ae,ba-bf,80-bf f0-f0,af-af,80-9f,80-bf
+2fa1e	2ffff	f0-f0,af-af,a8-a8,9e-bf f0-f0,af-af,a9-bf,80-bf
+3134b	3134f	f0-f0,b1-b1,8d-8d,8b-8f
+323b0	e00ff	f0-f0,b2-b2,8e-8e,b0-bf f0-f0,b2-b2,8f-bf,80-bf f0-f0,b3-bf,80-bf,80-bf f1-f2,80-bf,80-bf,80-bf f3-f3,80-9f,80-bf,80-bf f3-f3,a0-a0,80-83,80-bf
+e01f0	10ffff	f3-f3,a0-a0,87-87,b0-bf f3-f3,a0-a0,88-bf,80-bf f3-f3,a1-bf,80-bf,80-bf f4-f4,80-8f,80-bf,80-bf
+41	5a	41-5a
+61	7a	61-7a
+aa	aa	c2-c2,aa-aa
+b5	b5	c2-c2,b5-b5
+ba	ba	c2-c2,ba-ba
+c0	d6	c3-c3,80-96
+d8	f6	c3-c3,98-b6
+f8	2c1	c3-c3,b8-bf c4-ca,80-bf cb-cb,80-81
+2c6	2d1	cb-cb,86-91
+2e0	2e4	cb-cb,a0-a4
+2ec	2ec	cb-cb,ac-ac
+2ee	2ee	cb-cb,ae-ae
+370	374	cd-cd,b0-b4
+376	377	cd-cd,b6-b7
+37a	37d	cd-cd,ba-bd
+37f	37f	cd-cd,bf-bf
+386	386	ce-ce,86-86
+388	38a	ce-ce,88-8a
+38c	38c	ce-ce,8c-8c
+38e	3a1	ce-ce,8e-a1
+3a3	3f5	ce-ce,a3-bf cf-cf,80-b5
+3f7	481	cf-cf,b7-bf d0-d1,80-bf d2-d2,80-81
+48a	52f	d2-d2,8a-bf d3-d3,80-bf d4-d4,80-af
+531	556	d4-d4,b1-bf d5-d5,80-96
+559	559	d5-d5,99-99
+560	588	d5-d5,a0-bf d6-d6,80-88
+5d0	5ea	d7-d7,90-aa
+5ef	5f2	d7-d7,af-b2
+620	64a	d8-d8,a0-bf d9-d9,80-8a
+66e	66f	d9-d9,ae-af
+671	6d3	d9-d9,b1-bf da-da,80-bf db-db,80-93
+6d5	6d5	db-db,95-95
+6e5	6e6	db-db,a5-a6
+6ee	6ef	db-db,ae-af
+6fa	6fc	db-db,ba-bc
+6ff	6ff	db-db,bf-bf
+710	710	dc-dc,90-90
+712	72f	dc-dc,92-af
+74d	7a5	dd-dd,8d-bf de-de,80-a5
+7b1	7b1	de-de,b1-b1
+7ca	7ea	df-df,8a-aa
+7f4	7f5	df-df,b4-b5
+7fa	7fa	df-df,ba-ba
+800	815	e0-e0,a0-a0,80-95
+81a	81a	e0-e0,a0-a0,9a-9a
+824	824	e0-e0,a0-a0,a4-a4
+828	828	e0-e0,a0-a0,a8-a8
+840	858	e0-e0,a1-a1,80-98
+860	86a	e0-e0,a1-a1,a0-aa
+870	887	e0-e0,a1-a1,b0-bf e0-e0,a2-a2,80-87
+889	88e	e0-e0,a2-a2,89-8e
+8a0	8c9	e0-e0,a2-a2,a0-bf e0-e0,a3-a3,80-89
+904	939	e0-e0,a4-a4,84-b9
+93d	93d	e0-e0,a4-a4,bd-bd
+950	950	e0-e0,a5-a5,90-90
+958	961	e0-e0,a5-a5,98-a1
+971	980	e0-e0,a5-a5,b1-bf e0-e0,a6-a6,80-80
+985	98c	e0-e0,a6-a6,85-8c
+98f	990	e0-e0,a6-a6,8f-90
+993	9a8	e0-e0,a6-a6,93-a8
+9aa	9b0	e0-e0,a6-a6,aa-b0
+9b2	9b2	e0-e0,a6-a6,b2-b2
+9b6	9b9	e0-e0,a6-a6,b6-b9
+9bd	9bd	e0-e0,a6-a6,bd-bd
+9ce	9ce	e0-e0,a7-a7,8e-8e
+9dc	9dd	e0-e0,a7-a7,9c-9d
+9df	9e1	e0-e0,a7-a7,9f-a1
+9f0	9f1	e0-e0,a7-a7,b0-b1
+9fc	9fc	e0-e0,a7-a7,bc-bc
+a05	a0a	e0-e0,a8-a8,85-8a
+a0f	a10	e0-e0,a8-a8,8f-90
+a13	a28	e0-e0,a8-a8,93-a8
+a2a	a30	e0-e0,a8-a8,aa-b0
+a32	a33	e0-e0,a8-a8,b2-b3
+a35	a36	e0-e0,a8-a8,b5-b6
+a38	a39	e0-e0,a8-a8,b8-b9
+a59	a5c	e0-e0,a9-a9,99-9c
+a5e	a5e	e0-e0,a9-a9,9e-9e
+a72	a74	e0-e0,a9-a9,b2-b4
+a85	a8d	e0-e0,aa-aa,85-8d
+a8f	a91	e0-e0,aa-aa,8f-91
+a93	aa8	e0-e0,aa-aa,93-a8
+aaa	ab0	e0-e0,aa-aa,aa-b0
+ab2	ab3	e0-e0,aa-aa,b2-b3
+ab5	ab9	e0-e0,aa-aa,b5-b9
+abd	abd	e0-e0,aa-aa,bd-bd
+ad0	ad0	e0-e0,ab-ab,90-90
+ae0	ae1	e0-e0,ab-ab,a0-a1
+af9	af9	e0-e0,ab-ab,b9-b9
+b05	b0c	e0-e0,ac-ac,85-8c
+b0f	b10	e0-e0,ac-ac,8f-90
+b13	b28	e0-e0,ac-ac,93-a8
+b2a	b30	e0-e0,ac-ac,aa-b0
+b32	b33	e0-e0,ac-ac,b2-b3
+b35	b39	e0-e0,ac-ac,b5-b9
+b3d	b3d	e0-e0,ac-ac,bd-bd
+b5c	b5d	e0-e0,ad-ad,9c-9d
+b5f	b61	e0-e0,ad-ad,9f-a1
+b71	b71	e0-e0,ad-ad,b1-b1
+b83	b83	e0-e0,ae-ae,83-83
+b85	b8a	e0-e0,ae-ae,85-8a
+b8e	b90	e0-e0,ae-ae,8e-90
+b92	b95	e0-e0,ae-ae,92-95
+b99	b9a	e0-e0,ae-ae,99-9a
+b9c	b9c	e0-e0,ae-ae,9c-9c
+b9e	b9f	e0-e0,ae-ae,9e-9f
+ba3	ba4	e0-e0,ae-ae,a3-a4
+ba8	baa	e0-e0,ae-ae,a8-aa
+bae	bb9	e0-e0,ae-ae,ae-b9
+bd0	bd0	e0-e0,af-af,90-90
+c05	c0c	e0-e0,b0-b0,85-8c
+c0e	c10	e0-e0,b0-b0,8e-90
+c12	c28	e0-e0,b0-b0,92-a8
+c2a	c39	e0-e0,b0-b0,aa-b9
+c3d	c3d	e0-e0,b0-b0,bd-bd
+c58	c5a	e0-e0,b1-b1,98-9a
+c5d	c5d	e0-e0,b1-b1,9d-9d
+c60	c61	e0-e0,b1-b1,a0-a1
+c80	c80	e0-e0,b2-b2,80-80
+c85	c8c	e0-e0,b2-b2,85-8c
+c8e	c90	e0-e0,b2-b2,8e-90
+c92	ca8	e0-e0,b2-b2,92-a8
+caa	cb3	e0-e0,b2-b2,aa-b3
+cb5	cb9	e0-e0,b2-b2,b5-b9
+cbd	cbd	e0-e0,b2-b2,bd-bd
+cdd	cde	e0-e0,b3-b3,9d-9e
+ce0	ce1	e0-e0,b3-b3,a0-a1
+cf1	cf2	e0-e0,b3-b3,b1-b2
+d04	d0c	e0-e0,b4-b4,84-8c
+d0e	d10	e0-e0,b4-b4,8e-90
+d12	d3a	e0-e0,b4-b4,92-ba
+d3d	d3d	e0-e0,b4-b4,bd-bd
+d4e	d4e	e0-e0,b5-b5,8e-8e
+d54	d56	e0-e0,b5-b5,94-96
+d5f	d61	e0-e0,b5-b5,9f-a1
+d7a	d7f	e0-e0,b5-b5,ba-bf
+d85	d96	e0-e0,b6-b6,85-96
+d9a	db1	e0-e0,b6-b6,9a-b1
+db3	dbb	e0-e0,b6-b6,b3-bb
+dbd	dbd	e0-e0,b6-b6,bd-bd
+dc0	dc6	e0-e0,b7-b7,80-86
+e01	e30	e0-e0,b8-b8,81-b0
+e32	e33	e0-e0,b8-b8,b2-b3
+e40	e46	e0-e0,b9-b9,80-86
+e81	e82	e0-e0,ba-ba,81-82
+e84	e84	e0-e0,ba-ba,84-84
+e86	e8a	e0-e0,ba-ba,86-8a
+e8c	ea3	e0-e0,ba-ba,8c-a3
+ea5	ea5	e0-e0,ba-ba,a5-a5
+ea7	eb0	e0-e0,ba-ba,a7-b0
+eb2	eb3	e0-e0,ba-ba,b2-b3
+ebd	ebd	e0-e0,ba-ba,bd-bd
+ec0	ec4	e0-e0,bb-bb,80-84
+ec6	ec6	e0-e0,bb-bb,86-86
+edc	edf	e0-e0,bb-bb,9c-9f
+f00	f00	e0-e0,bc-bc,80-80
+f40	f47	e0-e0,bd-bd,80-87
+f49	f6c	e0-e0,bd-bd,89-ac
+f88	f8c	e0-e0,be-be,88-8c
+1000	102a	e1-e1,80-80,80-aa
+103f	103f	e1-e1,80-80,bf-bf
+1050	1055	e1-e1,81-81,90-95
+105a	105d	e1-e1,81-81,9a-9d
+1061	1061	e1-e1,81-81,a1-a1
+1065	1066	e1-e1,81-81,a5-a6
+106e	1070	e1-e1,81-81,ae-b0
+1075	1081	e1-e1,81-81,b5-bf e1-e1,82-82,80-81
+108e	108e	e1-e1,82-82,8e-8e
+10a0	10c5	e1-e1,82-82,a0-bf e1-e1,83-83,80-85
+10c7	10c7	e1-e1,83-83,87-87
+10cd	10cd	e1-e1,83-83,8d-8d
+10d0	10fa	e1-e1,83-83,90-ba
+10fc	1248	e1-e1,83-83,bc-bf e1-e1,84-88,80-bf e1-e1,89-89,80-88
+124a	124d	e1-e1,89-89,8a-8d
+1250	1256	e1-e1,89-89,90-96
+1258	1258	e1-e1,89-89,98-98
+125a	125d	e1-e1,89-89,9a-9d
+1260	1288	e1-e1,89-89,a0-bf e1-e1,8a-8a,80-88
+128a	128d	e1-e1,8a-8a,8a-8d
+1290	12b0	e1-e1,8a-8a,90-b0
+12b2	12b5	e1-e1,8a-8a,b2-b5
+12b8	12be	e1-e1,8a-8a,b8-be
+12c0	12c0	e1-e1,8b-8b,80-80
+12c2	12c5	e1-e1,8b-8b,82-85
+12c8	12d6	e1-e1,8b-8b,88-96
+12d8	1310	e1-e1,8b-8b,98-bf e1-e1,8c-8c,80-90
+1312	1315	e1-e1,8c-8c,92-95
+1318	135a	e1-e1,8c-8c,98-bf e1-e1,8d-8d,80-9a
+1380	138f	e1-e1,8e-8e,80-8f
+13a0	13f5	e1-e1,8e-8e,a0-bf e1-e1,8f-8f,80-b5
+13f8	13fd	e1-e1,8f-8f,b8-bd
+1401	166c	e1-e1,90-90,81-bf e1-e1,91-98,80-bf e1-e1,99-99,80-ac
+166f	167f	e1-e1,99-99,af-bf
+1681	169a	e1-e1,9a-9a,81-9a
+16a0	16ea	e1-e1,9a-9a,a0-bf e1-e1,9b-9b,80-aa
+16f1	16f8	e1-e1,9b-9b,b1-b8
+1700	1711	e1-e1,9c-9c,80-91
+171f	1731	e1-e1,9c-9c,9f-b1
+1740	1751	e1-e1,9d-9d,80-91
+1760	176c	e1-e1,9d-9d,a0-ac
+176e	1770	e1-e1,9d-9d,ae-b0
+1780	17b3	e1-e1,9e-9e,80-b3
+17d7	17d7	e1-e1,9f-9f,97-97
+17dc	17dc	e1-e1,9f-9f,9c-9c
+1820	1878	e1-e1,a0-a0,a0-bf e1-e1,a1-a1,80-b8
+1880	1884	e1-e1,a2-a2,80-84
+1887	18a8	e1-e1,a2-a2,87-a8
+18aa	18aa	e1-e1,a2-a2,aa-aa
+18b0	18f5	e1-e1,a2-a2,b0-bf e1-e1,a3-a3,80-b5
+1900	191e	e1-e1,a4-a4,80-9e
+1950	196d	e1-e1,a5-a5,90-ad
+1970	1974	e1-e1,a5-a5,b0-b4
+1980	19ab	e1-e1,a6-a6,80-ab
+19b0	19c9	e1-e1,a6-a6,b0-bf e1-e1,a7-a7,80-89
+1a00	1a16	e1-e1,a8-a8,80-96
+1a20	1a54	e1-e1,a8-a8,a0-bf e1-e1,a9-a9,80-94
+1aa7	1aa7	e1-e1,aa-aa,a7-a7
+1b05	1b33	e1-e1,ac-ac,85-b3
+1b45	1b4c	e1-e1,ad-ad,85-8c
+1b83	1ba0	e1-e1,ae-ae,83-a0
+1bae	1baf	e1-e1,ae-ae,ae-af
+1bba	1be5	e1-e1,ae-ae,ba-bf e1-e1,af-af,80-a5
+1c00	1c23	e1-e1,b0-b0,80-a3
+1c4d	1c4f	e1-e1,b1-b1,8d-8f
+1c5a	1c7d	e1-e1,b1-b1,9a-bd
+1c80	1c8a	e1-e1,b2-b2,80-8a
+1c90	1cba	e1-e1,b2-b2,90-ba
+1cbd	1cbf	e1-e1,b2-b2,bd-bf
+1ce9	1cec	e1-e1,b3-b3,a9-ac
+1cee	1cf3	e1-e1,b3-b3,ae-b3
+1cf5	1cf6	e1-e1,b3-b3,b5-b6
+1cfa	1cfa	e1-e1,b3-b3,ba-ba
+1d00	1dbf	e1-e1,b4-b6,80-bf
+1e00	1f15	e1-e1,b8-bb,80-bf e1-e1,bc-bc,80-95
+1f18	1f1d	e1-e1,bc-bc,98-9d
+1f20	1f45	e1-e1,bc-bc,a0-bf e1-e1,bd-bd,80-85
+1f48	1f4d	e1-e1,bd-bd,88-8d
+1f50	1f57	e1-e1,bd-bd,90-97
+1f59	1f59	e1-e1,bd-bd,99-99
+1f5b	1f5b	e1-e1,bd-bd,9b-9b
+1f5d	1f5d	e1-e1,bd-bd,9d-9d
+1f5f	1f7d	e1-e1,bd-bd,9f-bd
+1f80	1fb4	e1-e1,be-be,80-b4
+1fb6	1fbc	e1-e1,be-be,b6-bc
+1fbe	1fbe	e1-e1,be-be,be-be
+1fc2	1fc4	e1-e1,bf-bf,82-84
+1fc6	1fcc	e1-e1,bf-bf,86-8c
+1fd0	1fd3	e1-e1,bf-bf,90-93
+1fd6	1fdb	e1-e1,bf-bf,96-9b
+1fe0	1fec	e1-e1,bf-bf,a0-ac
+1ff2	1ff4	e1-e1,bf-bf,b2-b4
+1ff6	1ffc	e1-e1,bf-bf,b6-bc
+2071	2071	e2-e2,81-81,b1-b1
+207f	207f	e2-e2,81-81,bf-bf
+2090	209c	e2-e2,82-82,90-9c
+2102	2102	e2-e2,84-84,82-82
+2107	2107	e2-e2,84-84,87-87
+210a	2113	e2-e2,84-84,8a-93
+2115	2115	e2-e2,84-84,95-95
+2119	211d	e2-e2,84-84,99-9d
+2124	2124	e2-e2,84-84,a4-a4
+2126	2126	e2-e2,84-84,a6-a6
+2128	2128	e2-e2,84-84,a8-a8
+212a	212d	e2-e2,84-84,aa-ad
+212f	2139	e2-e2,84-84,af-b9
+213c	213f	e2-e2,84-84,bc-bf
+2145	2149	e2-e2,85-85,85-89
+214e	214e	e2-e2,85-85,8e-8e
+2183	2184	e2-e2,86-86,83-84
+2c00	2ce4	e2-e2,b0-b2,80-bf e2-e2,b3-b3,80-a4
+2ceb	2cee	e2-e2,b3-b3,ab-ae
+2cf2	2cf3	e2-e2,b3-b3,b2-b3
+2d00	2d25	e2-e2,b4-b4,80-a5
+2d27	2d27	e2-e2,b4-b4,a7-a7
+2d2d	2d2d	e2-e2,b4-b4,ad-ad
+2d30	2d67	e2-e2,b4-b4,b0-bf e2-e2,b5-b5,80-a7
+2d6f	2d6f	e2-e2,b5-b5,af-af
+2d80	2d96	e2-e2,b6-b6,80-96
+2da0	2da6	e2-e2,b6-b6,a0-a6
+2da8	2dae	e2-e2,b6-b6,a8-ae
+2db0	2db6	e2-e2,b6-b6,b0-b6
+2db8	2dbe	e2-e2,b6-b6,b8-be
+2dc0	2dc6	e2-e2,b7-b7,80-86
+2dc8	2dce	e2-e2,b7-b7,88-8e
+2dd0	2dd6	e2-e2,b7-b7,90-96
+2dd8	2dde	e2-e2,b7-b7,98-9e
+2e2f	2e2f	e2-e2,b8-b8,af-af
+3005	3006	e3-e3,80-80,85-86
+3031	3035	e3-e3,80-80,b1-b5
+303b	303c	e3-e3,80-80,bb-bc
+3041	3096	e3-e3,81-81,81-bf e3-e3,82-82,80-96
+309d	309f	e3-e3,82-82,9d-9f
+30a1	30fa	e3-e3,82-82,a1-bf e3-e3,83-83,80-ba
+30fc	30ff	e3-e3,83-83,bc-bf
+3105	312f	e3-e3,84-84,85-af
+3131	318e	e3-e3,84-84,b1-bf e3-e3,85-85,80-bf e3-e3,86-86,80-8e
+31a0	31bf	e3-e3,86-86,a0-bf
+31f0	31ff	e3-e3,87-87,b0-bf
+3400	4dbf	e3-e3,90-bf,80-bf e4-e4,80-b6,80-bf
+4e00	a48c	e4-e4,b8-bf,80-bf e5-e9,80-bf,80-bf ea-ea,80-91,80-bf ea-ea,92-92,80-8c
+a4d0	a4fd	ea-ea,93-93,90-bd
+a500	a60c	ea-ea,94-97,80-bf ea-ea,98-98,80-8c
+a610	a61f	ea-ea,98-98,90-9f
+a62a	a62b	ea-ea,98-98,aa-ab
+a640	a66e	ea-ea,99-99,80-ae
+a67f	a69d	ea-ea,99-99,bf-bf ea-ea,9a-9a,80-9d
+a6a0	a6e5	ea-ea,9a-9a,a0-bf ea-ea,9b-9b,80-a5
+a717	a71f	ea-ea,9c-9c,97-9f
+a722	a788	ea-ea,9c-9c,a2-bf ea-ea,9d-9d,80-bf ea-ea,9e-9e,80-88
+a78b	a7cd	ea-ea,9e-9e,8b-bf ea-ea,9f-9f,80-8d
+a7d0	a7d1	ea-ea,9f-9f,90-91
+a7d3	a7d3	ea-ea,9f-9f,93-93
+a7d5	a7dc	ea-ea,9f-9f,95-9c
+a7f2	a801	ea-ea,9f-9f,b2-bf ea-ea,a0-a0,80-81
+a803	a805	ea-ea,a0-a0,83-85
+a807	a80a	ea-ea,a0-a0,87-8a
+a80c	a822	ea-ea,a0-a0,8c-a2
+a840	a873	ea-ea,a1-a1,80-b3
+a882	a8b3	ea-ea,a2-a2,82-b3
+a8f2	a8f7	ea-ea,a3-a3,b2-b7
+a8fb	a8fb	ea-ea,a3-a3,bb-bb
+a8fd	a8fe	ea-ea,a3-a3,bd-be
+a90a	a925	ea-ea,a4-a4,8a-a5
+a930	a946	ea-ea,a4-a4,b0-bf ea-ea,a5-a5,80-86
+a960	a97c	ea-ea,a5-a5,a0-bc
+a984	a9b2	ea-ea,a6-a6,84-b2
+a9cf	a9cf	ea-ea,a7-a7,8f-8f
+a9e0	a9e4	ea-ea,a7-a7,a0-a4
+a9e6	a9ef	ea-ea,a7-a7,a6-af
+a9fa	a9fe	ea-ea,a7-a7,ba-be
+aa00	aa28	ea-ea,a8-a8,80-a8
+aa40	aa42	ea-ea,a9-a9,80-82
+aa44	aa4b	ea-ea,a9-a9,84-8b
+aa60	aa76	ea-ea,a9-a9,a0-b6
+aa7a	aa7a	ea-ea,a9-a9,ba-ba
+aa7e	aaaf	ea-ea,a9-a9,be-bf ea-ea,aa-aa,80-af
+aab1	aab1	ea-ea,aa-aa,b1-b1
+aab5	aab6	ea-ea,aa-aa,b5-b6
+aab9	aabd	ea-ea,aa-aa,b9-bd
+aac0	aac0	ea-ea,ab-ab,80-80
+aac2	aac2	ea-ea,ab-ab,82-82
+aadb	aadd	ea-ea,ab-ab,9b-9d
+aae0	aaea	ea-ea,ab-ab,a0-aa
+aaf2	aaf4	ea-ea,ab-ab,b2-b4
+ab01	ab06	ea-ea,ac-ac,81-86
+ab09	ab0e	ea-ea,ac-ac,89-8e
+ab11	ab16	ea-ea,ac-ac,91-96
+ab20	ab26	ea-ea,ac-ac,a0-a6
+ab28	ab2e	ea-ea,ac-ac,a8-ae
+ab30	ab5a	ea-ea,ac-ac,b0-bf ea-ea,ad-ad,80-9a
+ab5c	ab69	ea-ea,ad-ad,9c-a9
+ab70	abe2	ea-ea,ad-ad,b0-bf ea-ea,ae-ae,80-bf ea-ea,af-af,80-a2
+ac00	d7a3	ea-ea,b0-bf,80-bf eb-ec,80-bf,80-bf ed-ed,80-9d,80-bf ed-ed,9e-9e,80-a3
+d7b0	d7c6	ed-ed,9e-9e,b0-bf ed-ed,9f-9f,80-86
+d7cb	d7fb	ed-ed,9f-9f,8b-bb
+f900	fa6d	ef-ef,a4-a8,80-bf ef-ef,a9-a9,80-ad
+fa70	fad9	ef-ef,a9-a9,b0-bf ef-ef,aa-aa,80-bf ef-ef,ab-ab,80-99
+fb00	fb06	ef-ef,ac-ac,80-86
+fb13	fb17	ef-ef,ac-ac,93-97
+fb1d	fb1d	ef-ef,ac-ac,9d-9d
+fb1f	fb28	ef-ef,ac-ac,9f-a8
+fb2a	fb36	ef-ef,ac-ac,aa-b6
+fb38	fb3c	ef-ef,ac-ac,b8-bc
+fb3e	fb3e	ef-ef,ac-ac,be-be
+fb40	fb41	ef-ef,ad-ad,80-81
+fb43	fb44	ef-ef,ad-ad,83-84
+fb46	fbb1	ef-ef,ad-ad,86-bf ef-ef,ae-ae,80-b1
+fbd3	fd3d	ef-ef,af-af,93-bf ef-ef,b0-b3,80-bf ef-ef,b4-b4,80-bd
+fd50	fd8f	ef-ef,b5-b5,90-bf ef-ef,b6-b6,80-8f
+fd92	fdc7	ef-ef,b6-b6,92-bf ef-ef,b7-b7,80-87
+fdf0	fdfb	ef-ef,b7-b7,b0-bb
+fe70	fe74	ef-ef,b9-b9,b0-b4
+fe76	fefc	ef-ef,b9-b9,b6-bf ef-ef,ba-ba,80-bf ef-ef,bb-bb,80-bc
+ff21	ff3a	ef-ef,bc-bc,a1-ba
+ff41	ff5a	ef-ef,bd-bd,81-9a
+ff66	ffbe	ef-ef,bd-bd,a6-bf ef-ef,be-be,80-be
+ffc2	ffc7	ef-ef,bf-bf,82-87
+ffca	ffcf	ef-ef,bf-bf,8a-8f
+ffd2	ffd7	ef-ef,bf-bf,92-97
+ffda	ffdc	ef-ef,bf-bf,9a-9c
+10000	1000b	f0-f0,90-90,80-80,80-8b
+1000d	10026	f0-f0,90-90,80-80,8d-a6
+10028	1003a	f0-f0,90-90,80-80,a8-ba
+1003c	1003d	f0-f0,90-90,80-80,bc-bd
+1003f	1004d	f0-f0,90-90,80-80,bf-bf f0-f0,90-90,81-81,80-8d
+10050	1005d	f0-f0,90-90,81-81,90-9d
+10080	100fa	f0-f0,90-90,82-82,80-bf f0-f0,90-90,83-83,80-ba
+10280	1029c	f0-f0,90-90,8a-8a,80-9c
+102a0	102d0	f0-f0,90-90,8a-8a,a0-bf f0-f0,90-90,8b-8b,80-90
+10300	1031f	f0-f0,90-90,8c-8c,80-9f
+1032d	10340	f0-f0,90-90,8c-8c,ad-bf f0-f0,90-90,8d-8d,80-80
+10342	10349	f0-f0,90-90,8d-8d,82-89
+10350	10375	f0-f0,90-90,8d-8d,90-b5
+10380	1039d	f0-f0,90-90,8e-8e,80-9d
+103a0	103c3	f0-f0,90-90,8e-8e,a0-bf f0-f0,90-90,8f-8f,80-83
+103c8	103cf	f0-f0,90-90,8f-8f,88-8f
+10400	1049d	f0-f0,90-90,90-91,80-bf f0-f0,90-90,92-92,80-9d
+104b0	104d3	f0-f0,90-90,92-92,b0-bf f0-f0,90-90,93-93,80-93
+104d8	104fb	f0-f0,90-90,93-93,98-bb
+10500	10527	f0-f0,90-90,94-94,80-a7
+10530	10563	f0-f0,90-90,94-94,b0-bf f0-f0,90-90,95-95,80-a3
+10570	1057a	f0-f0,90-90,95-95,b0-ba
+1057c	1058a	f0-f0,90-90,95-95,bc-bf f0-f0,90-90,96-96,80-8a
+1058c	10592	f0-f0,90-90,96-96,8c-92
+10594	10595	f0-f0,90-90,96-96,94-95
+10597	105a1	f0-f0,90-90,96-96,97-a1
+105a3	105b1	f0-f0,90-90,96-96,a3-b1
+105b3	105b9	f0-f0,90-90,96-96,b3-b9
+105bb	105bc	f0-f0,90-90,96-96,bb-bc
+105c0	105f3	f0-f0,90-90,97-97,80-b3
+10600	10736	f0-f0,90-90,98-9b,80-bf f0-f0,90-90,9c-9c,80-b6
+10740	10755	f0-f0,90-90,9d-9d,80-95
+10760	10767	f0-f0,90-90,9d-9d,a0-a7
+10780	10785	f0-f0,90-90,9e-9e,80-85
+10787	107b0	f0-f0,90-90,9e-9e,87-b0
+107b2	107ba	f0-f0,90-90,9e-9e,b2-ba
+10800	10805	f0-f0,90-90,a0-a0,80-85
+10808	10808	f0-f0,90-90,a0-a0,88-88
+1080a	10835	f0-f0,90-90,a0-a0,8a-b5
+10837	10838	f0-f0,90-90,a0-a0,b7-b8
+1083c	1083c	f0-f0,90-90,a0-a0,bc-bc
+1083f	10855	f0-f0,90-90,a0-a0,bf-bf f0-f0,90-90,a1-a1,80-95
+10860	10876	f0-f0,90-90,a1-a1,a0-b6
+10880	1089e	f0-f0,90-90,a2-a2,80-9e
+108e0	108f2	f0-f0,90-90,a3-a3,a0-b2
+108f4	108f5	f0-f0,90-90,a3-a3,b4-b5
+10900	10915	f0-f0,90-90,a4-a4,80-95
+10920	10939	f0-f0,90-90,a4-a4,a0-b9
+10980	109b7	f0-f0,90-90,a6-a6,80-b7
+109be	109bf	f0-f0,90-90,a6-a6,be-bf
+10a00	10a00	f0-f0,90-90,a8-a8,80-80
+10a10	10a13	f0-f0,90-90,a8-a8,90-93
+10a15	10a17	f0-f0,90-90,a8-a8,95-97
+10a19	10a35	f0-f0,90-90,a8-a8,99-b5
+10a60	10a7c	f0-f0,90-90,a9-a9,a0-bc
+10a80	10a9c	f0-f0,90-90,aa-aa,80-9c
+10ac0	10ac7	f0-f0,90-90,ab-ab,80-87
+10ac9	10ae4	f0-f0,90-90,ab-ab,89-a4
+10b00	10b35	f0-f0,90-90,ac-ac,80-b5
+10b40	10b55	f0-f0,90-90,ad-ad,80-95
+10b60	10b72	f0-f0,90-90,ad-ad,a0-b2
+10b80	10b91	f0-f0,90-90,ae-ae,80-91
+10c00	10c48	f0-f0,90-90,b0-b0,80-bf f0-f0,90-90,b1-b1,80-88
+10c80	10cb2	f0-f0,90-90,b2-b2,80-b2
+10cc0	10cf2	f0-f0,90-90,b3-b3,80-b2
+10d00	10d23	f0-f0,90-90,b4-b4,80-a3
+10d4a	10d65	f0-f0,90-90,b5-b5,8a-a5
+10d6f	10d85	f0-f0,90-90,b5-b5,af-bf f0-f0,90-90,b6-b6,80-85
+10e80	10ea9	f0-f0,90-90,ba-ba,80-a9
+10eb0	10eb1	f0-f0,90-90,ba-ba,b0-b1
+10ec2	10ec4	f0-f0,90-90,bb-bb,82-84
+10f00	10f1c	f0-f0,90-90,bc-bc,80-9c
+10f27	10f27	f0-f0,90-90,bc-bc,a7-a7
+10f30	10f45	f0-f0,90-90,bc-bc,b0-bf f0-f0,90-90,bd-bd,80-85
+10f70	10f81	f0-f0,90-90,bd-bd,b0-bf f0-f0,90-90,be-be,80-81
+10fb0	10fc4	f0-f0,90-90,be-be,b0-bf f0-f0,90-90,bf-bf,80-84
+10fe0	10ff6	f0-f0,90-90,bf-bf,a0-b6
+11003	11037	f0-f0,91-91,80-80,83-b7
+11071	11072	f0-f0,91-91,81-81,b1-b2
+11075	11075	f0-f0,91-91,81-81,b5-b5
+11083	110af	f0-f0,91-91,82-82,83-af
+110d0	110e8	f0-f0,91-91,83-83,90-a8
+11103	11126	f0-f0,91-91,84-84,83-a6
+11144	11144	f0-f0,91-91,85-85,84-84
+11147	11147	f0-f0,91-91,85-85,87-87
+11150	11172	f0-f0,91-91,85-85,90-b2
+11176	11176	f0-f0,91-91,85-85,b6-b6
+11183	111b2	f0-f0,91-91,86-86,83-b2
+111c1	111c4	f0-f0,91-91,87-87,81-84
+111da	111da	f0-f0,91-91,87-87,9a-9a
+111dc	111dc	f0-f0,91-91,87-87,9c-9c
+11200	11211	f0-f0,91-91,88-88,80-91
+11213	1122b	f0-f0,91-91,88-88,93-ab
+1123f	11240	f0-f0,91-91,88-88,bf-bf f0-f0,91-91,89-89,80-80
+11280	11286	f0-f0,91-91,8a-8a,80-86
+11288	11288	f0-f0,91-91,8a-8a,88-88
+1128a	1128d	f0-f0,91-91,8a-8a,8a-8d
+1128f	1129d	f0-f0,91-91,8a-8a,8f-9d
+1129f	112a8	f0-f0,91-91,8a-8a,9f-a8
+112b0	112de	f0-f0,91-91,8a-8a,b0-bf f0-f0,91-91,8b-8b,80-9e
+11305	1130c	f0-f0,91-91,8c-8c,85-8c
+1130f	11310	f0-f0,91-91,8c-8c,8f-90
+11313	11328	f0-f0,91-91,8c-8c,93-a8
+1132a	11330	f0-f0,91-91,8c-8c,aa-b0
+11332	11333	f0-f0,91-91,8c-8c,b2-b3
+11335	11339	f0-f0,91-91,8c-8c,b5-b9
+1133d	1133d	f0-f0,91-91,8c-8c,bd-bd
+11350	11350	f0-f0,91-91,8d-8d,90-90
+1135d	11361	f0-f0,91-91,8d-8d,9d-a1
+11380	11389	f0-f0,91-91,8e-8e,80-89
+1138b	1138b	f0-f0,91-91,8e-8e,8b-8b
+1138e	1138e	f0-f0,91-91,8e-8e,8e-8e
+11390	113b5	f0-f0,91-91,8e-8e,90-b5
+113b7	113b7	f0-f0,91-91,8e-8e,b7-b7
+113d1	113d1	f0-f0,91-91,8f-8f,91-91
+113d3	113d3	f0-f0,91-91,8f-8f,93-93
+11400	11434	f0-f0,91-91,90-90,80-b4
+11447	1144a	f0-f0,91-91,91-91,87-8a
+1145f	11461	f0-f0,91-91,91-91,9f-a1
+11480	114af	f0-f0,91-91,92-92,80-af
+114c4	114c5	f0-f0,91-91,93-93,84-85
+114c7	114c7	f0-f0,91-91,93-93,87-87
+11580	115ae	f0-f0,91-91,96-96,80-ae
+115d8	115db	f0-f0,91-91,97-97,98-9b
+11600	1162f	f0-f0,91-91,98-98,80-af
+11644	11644	f0-f0,91-91,99-99,84-84
+11680	116aa	f0-f0,91-91,9a-9a,80-aa
+116b8	116b8	f0-f0,91-91,9a-9a,b8-b8
+11700	1171a	f0-f0,91-91,9c-9c,80-9a
+11740	11746	f0-f0,91-91,9d-9d,80-86
+11800	1182b	f0-f0,91-91,a0-a0,80-ab
+118a0	118df	f0-f0,91-91,a2-a2,a0-bf f0-f0,91-91,a3-a3,80-9f
+118ff	11906	f0-f0,91-91,a3-a3,bf-bf f0-f0,91-91,a4-a4,80-86
+11909	11909	f0-f0,91-91,a4-a4,89-89
+1190c	11913	f0-f0,91-91,a4-a4,8c-93
+11915	11916	f0-f0,91-91,a4-a4,95-96
+11918	1192f	f0-f0,91-91,a4-a4,98-af
+1193f	1193f	f0-f0,91-91,a4-a4,bf-bf
+11941	11941	f0-f0,91-91,a5-a5,81-81
+119a0	119a7	f0-f0,91-91,a6-a6,a0-a7
+119aa	119d0	f0-f0,91-91,a6-a6,aa-bf f0-f0,91-91,a7-a7,80-90
+119e1	119e1	f0-f0,91-91,a7-a7,a1-a1
+119e3	119e3	f0-f0,91-91,a7-a7,a3-a3
+11a00	11a00	f0-f0,91-91,a8-a8,80-80
+11a0b	11a32	f0-f0,91-91,a8-a8,8b-b2
+11a3a	11a3a	f0-f0,91-91,a8-a8,ba-ba
+11a50	11a50	f0-f0,91-91,a9-a9,90-90
+11a5c	11a89	f0-f0,91-91,a9-a9,9c-bf f0-f0,91-91,aa-aa,80-89
+11a9d	11a9d	f0-f0,91-91,aa-aa,9d-9d
+11ab0	11af8	f0-f0,91-91,aa-aa,b0-bf f0-f0,91-91,ab-ab,80-b8
+11bc0	11be0	f0-f0,91-91,af-af,80-a0
+11c00	11c08	f0-f0,91-91,b0-b0,80-88
+11c0a	11c2e	f0-f0,91-91,b0-b0,8a-ae
+11c40	11c40	f0-f0,91-91,b1-b1,80-80
+11c72	11c8f	f0-f0,91-91,b1-b1,b2-bf f0-f0,91-91,b2-b2,80-8f
+11d00	11d06	f0-f0,91-91,b4-b4,80-86
+11d08	11d09	f0-f0,91-91,b4-b4,88-89
+11d0b	11d30	f0-f0,91-91,b4-b4,8b-b0
+11d46	11d46	f0-f0,91-91,b5-b5,86-86
+11d60	11d65	f0-f0,91-91,b5-b5,a0-a5
+11d67	11d68	f0-f0,91-91,b5-b5,a7-a8
+11d6a	11d89	f0-f0,91-91,b5-b5,aa-bf f0-f0,91-91,b6-b6,80-89
+11d98	11d98	f0-f0,91-91,b6-b6,98-98
+11ee0	11ef2	f0-f0,91-91,bb-bb,a0-b2
+11f02	11f02	f0-f0,91-91,bc-bc,82-82
+11f04	11f10	f0-f0,91-91,bc-bc,84-90
+11f12	11f33	f0-f0,91-91,bc-bc,92-b3
+11fb0	11fb0	f0-f0,91-91,be-be,b0-b0
+12000	12399	f0-f0,92-92,80-8d,80-bf f0-f0,92-92,8e-8e,80-99
+12480	12543	f0-f0,92-92,92-94,80-bf f0-f0,92-92,95-95,80-83
+12f90	12ff0	f0-f0,92-92,be-be,90-bf f0-f0,92-92,bf-bf,80-b0
+13000	1342f	f0-f0,93-93,80-8f,80-bf f0-f0,93-93,90-90,80-af
+13441	13446	f0-f0,93-93,91-91,81-86
+13460	143fa	f0-f0,93-93,91-91,a0-bf f0-f0,93-93,92-bf,80-bf f0-f0,94-94,80-8e,80-bf f0-f0,94-94,8f-8f,80-ba
+14400	14646	f0-f0,94-94,90-98,80-bf f0-f0,94-94,99-99,80-86
+16100	1611d	f0-f0,96-96,84-84,80-9d
+16800	16a38	f0-f0,96-96,a0-a7,80-bf f0-f0,96-96,a8-a8,80-b8
+16a40	16a5e	f0-f0,96-96,a9-a9,80-9e
+16a70	16abe	f0-f0,96-96,a9-a9,b0-bf f0-f0,96-96,aa-aa,80-be
+16ad0	16aed	f0-f0,96-96,ab-ab,90-ad
+16b00	16b2f	f0-f0,96-96,ac-ac,80-af
+16b40	16b43	f0-f0,96-96,ad-ad,80-83
+16b63	16b77	f0-f0,96-96,ad-ad,a3-b7
+16b7d	16b8f	f0-f0,96-96,ad-ad,bd-bf f0-f0,96-96,ae-ae,80-8f
+16d40	16d6c	f0-f0,96-96,b5-b5,80-ac
+16e40	16e7f	f0-f0,96-96,b9-b9,80-bf
+16f00	16f4a	f0-f0,96-96,bc-bc,80-bf f0-f0,96-96,bd-bd,80-8a
+16f50	16f50	f0-f0,96-96,bd-bd,90-90
+16f93	16f9f	f0-f0,96-96,be-be,93-9f
+16fe0	16fe1	f0-f0,96-96,bf-bf,a0-a1
+16fe3	16fe3	f0-f0,96-96,bf-bf,a3-a3
+17000	187f7	f0-f0,97-97,80-bf,80-bf f0-f0,98-98,80-9e,80-bf f0-f0,98-98,9f-9f,80-b7
+18800	18cd5	f0-f0,98-98,a0-b2,80-bf f0-f0,98-98,b3-b3,80-95
+18cff	18d08	f0-f0,98-98,b3-b3,bf-bf f0-f0,98-98,b4-b4,80-88
+1aff0	1aff3	f0-f0,9a-9a,bf-bf,b0-b3
+1aff5	1affb	f0-f0,9a-9a,bf-bf,b5-bb
+1affd	1affe	f0-f0,9a-9a,bf-bf,bd-be
+1b000	1b122	f0-f0,9b-9b,80-83,80-bf f0-f0,9b-9b,84-84,80-a2
+1b132	1b132	f0-f0,9b-9b,84-84,b2-b2
+1b150	1b152	f0-f0,9b-9b,85-85,90-92
+1b155	1b155	f0-f0,9b-9b,85-85,95-95
+1b164	1b167	f0-f0,9b-9b,85-85,a4-a7
+1b170	1b2fb	f0-f0,9b-9b,85-85,b0-bf f0-f0,9b-9b,86-8a,80-bf f0-f0,9b-9b,8b-8b,80-bb
+1bc00	1bc6a	f0-f0,9b-9b,b0-b0,80-bf f0-f0,9b-9b,b1-b1,80-aa
+1bc70	1bc7c	f0-f0,9b-9b,b1-b1,b0-bc
+1bc80	1bc88	f0-f0,9b-9b,b2-b2,80-88
+1bc90	1bc99	f0-f0,9b-9b,b2-b2,90-99
+1d400	1d454	f0-f0,9d-9d,90-90,80-bf f0-f0,9d-9d,91-91,80-94
+1d456	1d49c	f0-f0,9d-9d,91-91,96-bf f0-f0,9d-9d,92-92,80-9c
+1d49e	1d49f	f0-f0,9d-9d,92-92,9e-9f
+1d4a2	1d4a2	f0-f0,9d-9d,92-92,a2-a2
+1d4a5	1d4a6	f0-f0,9d-9d,92-92,a5-a6
+1d4a9	1d4ac	f0-f0,9d-9d,92-92,a9-ac
+1d4ae	1d4b9	f0-f0,9d-9d,92-92,ae-b9
+1d4bb	1d4bb	f0-f0,9d-9d,92-92,bb-bb
+1d4bd	1d4c3	f0-f0,9d-9d,92-92,bd-bf f0-f0,9d-9d,93-93,80-83
+1d4c5	1d505	f0-f0,9d-9d,93-93,85-bf f0-f0,9d-9d,94-94,80-85
+1d507	1d50a	f0-f0,9d-9d,94-94,87-8a
+1d50d	1d514	f0-f0,9d-9d,94-94,8d-94
+1d516	1d51c	f0-f0,9d-9d,94-94,96-9c
+1d51e	1d539	f0-f0,9d-9d,94-94,9e-b9
+1d53b	1d53e	f0-f0,9d-9d,94-94,bb-be
+1d540	1d544	f0-f0,9d-9d,95-95,80-84
+1d546	1d546	f0-f0,9d-9d,95-95,86-86
+1d54a	1d550	f0-f0,9d-9d,95-95,8a-90
+1d552	1d6a5	f0-f0,9d-9d,95-95,92-bf f0-f0,9d-9d,96-99,80-bf f0-f0,9d-9d,9a-9a,80-a5
+1d6a8	1d6c0	f0-f0,9d-9d,9a-9a,a8-bf f0-f0,9d-9d,9b-9b,80-80
+1d6c2	1d6da	f0-f0,9d-9d,9b-9b,82-9a
+1d6dc	1d6fa	f0-f0,9d-9d,9b-9b,9c-ba
+1d6fc	1d714	f0-f0,9d-9d,9b-9b,bc-bf f0-f0,9d-9d,9c-9c,80-94
+1d716	1d734	f0-f0,9d-9d,9c-9c,96-b4
+1d736	1d74e	f0-f0,9d-9d,9c-9c,b6-bf f0-f0,9d-9d,9d-9d,80-8e
+1d750	1d76e	f0-f0,9d-9d,9d-9d,90-ae
+1d770	1d788	f0-f0,9d-9d,9d-9d,b0-bf f0-f0,9d-9d,9e-9e,80-88
+1d78a	1d7a8	f0-f0,9d-9d,9e-9e,8a-a8
+1d7aa	1d7c2	f0-f0,9d-9d,9e-9e,aa-bf f0-f0,9d-9d,9f-9f,80-82
+1d7c4	1d7cb	f0-f0,9d-9d,9f-9f,84-8b
+1df00	1df1e	f0-f0,9d-9d,bc-bc,80-9e
+1df25	1df2a	f0-f0,9d-9d,bc-bc,a5-aa
+1e030	1e06d	f0-f0,9e-9e,80-80,b0-bf f0-f0,9e-9e,81-81,80-ad
+1e100	1e12c	f0-f0,9e-9e,84-84,80-ac
+1e137	1e13d	f0-f0,9e-9e,84-84,b7-bd
+1e14e	1e14e	f0-f0,9e-9e,85-85,8e-8e
+1e290	1e2ad	f0-f0,9e-9e,8a-8a,90-ad
+1e2c0	1e2eb	f0-f0,9e-9e,8b-8b,80-ab
+1e4d0	1e4eb	f0-f0,9e-9e,93-93,90-ab
+1e5d0	1e5ed	f0-f0,9e-9e,97-97,90-ad
+1e5f0	1e5f0	f0-f0,9e-9e,97-97,b0-b0
+1e7e0	1e7e6	f0-f0,9e-9e,9f-9f,a0-a6
+1e7e8	1e7eb	f0-f0,9e-9e,9f-9f,a8-ab
+1e7ed	1e7ee	f0-f0,9e-9e,9f-9f,ad-ae
+1e7f0	1e7fe	f0-f0,9e-9e,9f-9f,b0-be
+1e800	1e8c4	f0-f0,9e-9e,a0-a2,80-bf f0-f0,9e-9e,a3-a3,80-84
+1e900	1e943	f0-f0,9e-9e,a4-a4,80-bf f0-f0,9e-9e,a5-a5,80-83
+1e94b	1e94b	f0-f0,9e-9e,a5-a5,8b-8b
+1ee00	1ee03	f0-f0,9e-9e,b8-b8,80-83
+1ee05	1ee1f	f0-f0,9e-9e,b8-b8,85-9f
+1ee21	1ee22	f0-f0,9e-9e,b8-b8,a1-a2
+1ee24	1ee24	f0-f0,9e-9e,b8-b8,a4-a4
+1ee27	1ee27	f0-f0,9e-9e,b8-b8,a7-a7
+1ee29	1ee32	f0-f0,9e-9e,b8-b8,a9-b2
+1ee34	1ee37	f0-f0,9e-9e,b8-b8,b4-b7
+1ee39	1ee39	f0-f0,9e-9e,b8-b8,b9-b9
+1ee3b	1ee3b	f0-f0,9e-9e,b8-b8,bb-bb
+1ee42	1ee42	f0-f0,9e-9e,b9-b9,82-82
+1ee47	1ee47	f0-f0,9e-9e,b9-b9,87-87
+1ee49	1ee49	f0-f0,9e-9e,b9-b9,89-89
+1ee4b	1ee4b	f0-f0,9e-9e,b9-b9,8b-8b
+1ee4d	1ee4f	f0-f0,9e-9e,b9-b9,8d-8f
+1ee51	1ee52	f0-f0,9e-9e,b9-b9,91-92
+1ee54	1ee54	f0-f0,9e-9e,b9-b9,94-94
+1ee57	1ee57	f0-f0,9e-9e,b9-b9,97-97
+1ee59	1ee59	f0-f0,9e-9e,b9-b9,99-99
+1ee5b	1ee5b	f0-f0,9e-9e,b9-b9,9b-9b
+1ee5d	1ee5d	f0-f0,9e-9e,b9-b9,9d-9d
+1ee5f	1ee5f	f0-f0,9e-9e,b9-b9,9f-9f
+1ee61	1ee62	f0-f0,9e-9e,b9-b9,a1-a2
+1ee64	1ee64	f0-f0,9e-9e,b9-b9,a4-a4
+1ee67	1ee6a	f0-f0,9e-9e,b9-b9,a7-aa
+1ee6c	1ee72	f0-f0,9e-9e,b9-b9,ac-b2
+1ee74	1ee77	f0-f0,9e-9e,b9-b9,b4-b7
+1ee79	1ee7c	f0-f0,9e-9e,b9-b9,b9-bc
+1ee7e	1ee7e	f0-f0,9e-9e,b9-b9,be-be
+1ee80	1ee89	f0-f0,9e-9e,ba-ba,80-89
+1ee8b	1ee9b	f0-f0,9e-9e,ba-ba,8b-9b
+1eea1	1eea3	f0-f0,9e-9e,ba-ba,a1-a3
+1eea5	1eea9	f0-f0,9e-9e,ba-ba,a5-a9
+1eeab	1eebb	f0-f0,9e-9e,ba-ba,ab-bb
+20000	2a6df	f0-f0,a0-a9,80-bf,80-bf f0-f0,aa-aa,80-9a,80-bf f0-f0,aa-aa,9b-9b,80-9f
+2a700	2b739	f0-f0,aa-aa,9c-bf,80-bf f0-f0,ab-ab,80-9b,80-bf f0-f0,ab-ab,9c-9c,80-b9
+2b740	2b81d	f0-f0,ab-ab,9d-9f,80-bf f0-f0,ab-ab,a0-a0,80-9d
+2b820	2cea1	f0-f0,ab-ab,a0-a0,a0-bf f0-f0,ab-ab,a1-bf,80-bf f0-f0,ac-ac,80-b9,80-bf f0-f0,ac-ac,ba-ba,80-a1
+2ceb0	2ebe0	f0-f0,ac-ac,ba-ba,b0-bf f0-f0,ac-ac,bb-bf,80-bf f0-f0,ad-ad,80-bf,80-bf f0-f0,ae-ae,80-ae,80-bf f0-f0,ae-ae,af-af,80-a0
+2ebf0	2ee5d	f0-f0,ae-ae,af-af,b0-bf f0-f0,ae-ae,b0-b8,80-bf f0-f0,ae-ae,b9-b9,80-9d
+2f800	2fa1d	f0-f0,af-af,a0-a7,80-bf f0-f0,af-af,a8-a8,80-9d
+30000	3134a	f0-f0,b0-b0,80-bf,80-bf f0-f0,b1-b1,80-8c,80-bf f0-f0,b1-b1,8d-8d,80-8a
+31350	323af	f0-f0,b1-b1,8d-8d,90-bf f0-f0,b1-b1,8e-bf,80-bf f0-f0,b2-b2,80-8d,80-bf f0-f0,b2-b2,8e-8e,80-af
+370	373	cd-cd,b0-b3
+375	377	cd-cd,b5-b7
+37a	37d	cd-cd,ba-bd
+37f	37f	cd-cd,bf-bf
+384	384	ce-ce,84-84
+386	386	ce-ce,86-86
+388	38a	ce-ce,88-8a
+38c	38c	ce-ce,8c-8c
+38e	3a1	ce-ce,8e-a1
+3a3	3e1	ce-ce,a3-bf cf-cf,80-a1
+3f0	3ff	cf-cf,b0-bf
+1d26	1d2a	e1-e1,b4-b4,a6-aa
+1d5d	1d61	e1-e1,b5-b5,9d-a1
+1d66	1d6a	e1-e1,b5-b5,a6-aa
+1dbf	1dbf	e1-e1,b6-b6,bf-bf
+1f00	1f15	e1-e1,bc-bc,80-95
+1f18	1f1d	e1-e1,bc-bc,98-9d
+1f20	1f45	e1-e1,bc-bc,a0-bf e1-e1,bd-bd,80-85
+1f48	1f4d	e1-e1,bd-bd,88-8d
+1f50	1f57	e1-e1,bd-bd,90-97
+1f59	1f59	e1-e1,bd-bd,99-99
+1f5b	1f5b	e1-e1,bd-bd,9b-9b
+1f5d	1f5d	e1-e1,bd-bd,9d-9d
+1f5f	1f7d	e1-e1,bd-bd,9f-bd
+1f80	1fb4	e1-e1,be-be,80-b4
+1fb6	1fc4	e1-e1,be-be,b6-bf e1-e1,bf-bf,80-84
+1fc6	1fd3	e1-e1,bf-bf,86-93
+1fd6	1fdb	e1-e1,bf-bf,96-9b
+1fdd	1fef	e1-e1,bf-bf,9d-af
+1ff2	1ff4	e1-e1,bf-bf,b2-b4
+1ff6	1ffe	e1-e1,bf-bf,b6-be
+2126	2126	e2-e2,84-84,a6-a6
+ab65	ab65	ea-ea,ad-ad,a5-a5
+10140	1018e	f0-f0,90-90,85-85,80-bf f0-f0,90-90,86-86,80-8e
+101a0	101a0	f0-f0,90-90,86-86,a0-a0
+1d200	1d245	f0-f0,9d-9d,88-88,80-bf f0-f0,9d-9d,89-89,80-85
+0	10ffff	00-7f c2-df,80-bf e0-e0,a0-bf,80-bf e1-ec,80-bf,80-bf ed-ed,80-9f,80-bf ee-ef,80-bf,80-bf f0-f0,90-bf,80-bf,80-bf f1-f3,80-bf,80-bf,80-bf f4-f4,80-8f,80-bf,80-bf
+0	9	00-09
+b	10ffff	0b-7f c2-df,80-bf e0-e0,a0-bf,80-bf e1-ec,80-bf,80-bf ed-ed,80-9f,80-bf ee-ef,80-bf,80-bf f0-f0,90-bf,80-bf,80-bf f1-f3,80-bf,80-bf,80-bf f4-f4,80-8f,80-bf,80-bf
+0	60	00-60
+62	10ffff	62-7f c2-df,80-bf e0-e0,a0-bf,80-bf e1-ec,80-bf,80-bf ed-ed,80-9f,80-bf ee-ef,80-bf,80-bf f0-f0,90-bf,80-bf,80-bf f1-f3,80-bf,80-bf,80-bf f4-f4,80-8f,80-bf,80-bf
+4b	4b	4b-4b
+6b	6b	6b-6b
+212a	212a	e2-e2,84-84,aa-aa
+41	5a	41-5a
+61	7a	61-7a
+17f	17f	c5-c5,bf-bf
+212a	212a	e2-e2,84-84,aa-aa
+2e80	2e99	e2-e2,ba-ba,80-99
+2e9b	2ef3	e2-e2,ba-ba,9b-bf e2-e2,bb-bb,80-b3
+2f00	2fd5	e2-e2,bc-be,80-bf e2-e2,bf-bf,80-95
+3005	3005	e3-e3,80-80,85-85
+3007	3007	e3-e3,80-80,87-87
+3021	3029	e3-e3,80-80,a1-a9
+3038	303b	e3-e3,80-80,b8-bb
+3041	3096	e3-e3,81-81,81-bf e3-e3,82-82,80-96
+309d	309f	e3-e3,82-82,9d-9f
+3400	4dbf	e3-e3,90-bf,80-bf e4-e4,80-b6,80-bf
+4e00	9fff	e4-e4,b8-bf,80-bf e5-e9,80-bf,80-bf
+f900	fa6d	ef-ef,a4-a8,80-bf ef-ef,a9-a9,80-ad
+fa70	fad9	ef-ef,a9-a9,b0-bf ef-ef,aa-aa,80-bf ef-ef,ab-ab,80-99
+16fe2	16fe3	f0-f0,96-96,bf-bf,a2-a3
+16ff0	16ff1	f0-f0,96-96,bf-bf,b0-b1
+1b001	1b11f	f0-f0,9b-9b,80-80,81-bf f0-f0,9b-9b,81-83,80-bf f0-f0,9b-9b,84-84,80-9f
+1b132	1b132	f0-f0,9b-9b,84-84,b2-b2
+1b150	1b152	f0-f0,9b-9b,85-85,90-92
+1f200	1f200	f0-f0,9f-9f,88-88,80-80
+20000	2a6df	f0-f0,a0-a9,80-bf,80-bf f0-f0,aa-aa,80-9a,80-bf f0-f0,aa-aa,9b-9b,80-9f
+2a700	2b739	f0-f0,aa-aa,9c-bf,80-bf f0-f0,ab-ab,80-9b,80-bf f0-f0,ab-ab,9c-9c,80-b9
+2b740	2b81d	f0-f0,ab-ab,9d-9f,80-bf f0-f0,ab-ab,a0-a0,80-9d
+2b820	2cea1	f0-f0,ab-ab,a0-a0,a0-bf f0-f0,ab-ab,a1-bf,80-bf f0-f0,ac-ac,80-b9,80-bf f0-f0,ac-ac,ba-ba,80-a1
+2ceb0	2ebe0	f0-f0,ac-ac,ba-ba,b0-bf f0-f0,ac-ac,bb-bf,80-bf f0-f0,ad-ad,80-bf,80-bf f0-f0,ae-ae,80-ae,80-bf f0-f0,ae-ae,af-af,80-a0
+2ebf0	2ee5d	f0-f0,ae-ae,af-af,b0-bf f0-f0,ae-ae,b0-b8,80-bf f0-f0,ae-ae,b9-b9,80-9d
+2f800	2fa1d	f0-f0,af-af,a0-a7,80-bf f0-f0,af-af,a8-a8,80-9d
+30000	3134a	f0-f0,b0-b0,80-bf,80-bf f0-f0,b1-b1,80-8c,80-bf f0-f0,b1-b1,8d-8d,80-8a
+31350	323af	f0-f0,b1-b1,8d-8d,90-bf f0-f0,b1-b1,8e-bf,80-bf f0-f0,b2-b2,80-8d,80-bf f0-f0,b2-b2,8e-8e,80-af
+23	23	23-23
+2a	2a	2a-2a
+30	39	30-39
+a9	a9	c2-c2,a9-a9
+ae	ae	c2-c2,ae-ae
+203c	203c	e2-e2,80-80,bc-bc
+2049	2049	e2-e2,81-81,89-89
+2122	2122	e2-e2,84-84,a2-a2
+2139	2139	e2-e2,84-84,b9-b9
+2194	2199	e2-e2,86-86,94-99
+21a9	21aa	e2-e2,86-86,a9-aa
+231a	231b	e2-e2,8c-8c,9a-9b
+2328	2328	e2-e2,8c-8c,a8-a8
+23cf	23cf	e2-e2,8f-8f,8f-8f
+23e9	23f3	e2-e2,8f-8f,a9-b3
+23f8	23fa	e2-e2,8f-8f,b8-ba
+24c2	24c2	e2-e2,93-93,82-82
+25aa	25ab	e2-e2,96-96,aa-ab
+25b6	25b6	e2-e2,96-96,b6-b6
+25c0	25c0	e2-e2,97-97,80-80
+25fb	25fe	e2-e2,97-97,bb-be
+2600	2604	e2-e2,98-98,80-84
+260e	260e	e2-e2,98-98,8e-8e
+2611	2611	e2-e2,98-98,91-91
+2614	2615	e2-e2,98-98,94-95
+2618	2618	e2-e2,98-98,98-98
+261d	261d	e2-e2,98-98,9d-9d
+2620	2620	e2-e2,98-98,a0-a0
+2622	2623	e2-e2,98-98,a2-a3
+2626	2626	e2-e2,98-98,a6-a6
+262a	262a	e2-e2,98-98,aa-aa
+262e	262f	e2-e2,98-98,ae-af
+2638	263a	e2-e2,98-98,b8-ba
+2640	2640	e2-e2,99-99,80-80
+2642	2642	e2-e2,99-99,82-82
+2648	2653	e2-e2,99-99,88-93
+265f	2660	e2-e2,99-99,9f-a0
+2663	2663	e2-e2,99-99,a3-a3
+2665	2666	e2-e2,99-99,a5-a6
+2668	2668	e2-e2,99-99,a8-a8
+267b	267b	e2-e2,99-99,bb-bb
+267e	267f	e2-e2,99-99,be-bf
+2692	2697	e2-e2,9a-9a,92-97
+2699	2699	e2-e2,9a-9a,99-99
+269b	269c	e2-e2,9a-9a,9b-9c
+26a0	26a1	e2-e2,9a-9a,a0-a1
+26a7	26a7	e2-e2,9a-9a,a7-a7
+26aa	26ab	e2-e2,9a-9a,aa-ab
+26b0	26b1	e2-e2,9a-9a,b0-b1
+26bd	26be	e2-e2,9a-9a,bd-be
+26c4	26c5	e2-e2,9b-9b,84-85
+26c8	26c8	e2-e2,9b-9b,88-88
+26ce	26cf	e2-e2,9b-9b,8e-8f
+26d1	26d1	e2-e2,9b-9b,91-91
+26d3	26d4	e2-e2,9b-9b,93-94
+26e9	26ea	e2-e2,9b-9b,a9-aa
+26f0	26f5	e2-e2,9b-9b,b0-b5
+26f7	26fa	e2-e2,9b-9b,b7-ba
+26fd	26fd	e2-e2,9b-9b,bd-bd
+2702	2702	e2-e2,9c-9c,82-82
+2705	2705	e2-e2,9c-9c,85-85
+2708	270d	e2-e2,9c-9c,88-8d
+270f	270f	e2-e2,9c-9c,8f-8f
+2712	2712	e2-e2,9c-9c,92-92
+2714	2714	e2-e2,9c-9c,94-94
+2716	2716	e2-e2,9c-9c,96-96
+271d	271d	e2-e2,9c-9c,9d-9d
+2721	2721	e2-e2,9c-9c,a1-a1
+2728	2728	e2-e2,9c-9c,a8-a8
+2733	2734	e2-e2,9c-9c,b3-b4
+2744	2744	e2-e2,9d-9d,84-84
+2747	2747	e2-e2,9d-9d,87-87
+274c	274c	e2-e2,9d-9d,8c-8c
+274e	274e	e2-e2,9d-9d,8e-8e
+2753	2755	e2-e2,9d-9d,93-95
+2757	2757	e2-e2,9d-9d,97-97
+2763	2764	e2-e2,9d-9d,a3-a4
+2795	2797	e2-e2,9e-9e,95-97
+27a1	27a1	e2-e2,9e-9e,a1-a1
+27b0	27b0	e2-e2,9e-9e,b0-b0
+27bf	27bf	e2-e2,9e-9e,bf-bf
+2934	2935	e2-e2,a4-a4,b4-b5
+2b05	2b07	e2-e2,ac-ac,85-87
+2b1b	2b1c	e2-e2,ac-ac,9b-9c
+2b50	2b50	e2-e2,ad-ad,90-90
+2b55	2b55	e2-e2,ad-ad,95-95
+3030	3030	e3-e3,80-80,b0-b0
+303d	303d	e3-e3,80-80,bd-bd
+3297	3297	e3-e3,8a-8a,97-97
+3299	3299	e3-e3,8a-8a,99-99
+1f004	1f004	f0-f0,9f-9f,80-80,84-84
+1f0cf	1f0cf	f0-f0,9f-9f,83-83,8f-8f
+1f170	1f171	f0-f0,9f-9f,85-85,b0-b1
+1f17e	1f17f	f0-f0,9f-9f,85-85,be-bf
+1f18e	1f18e	f0-f0,9f-9f,86-86,8e-8e
+1f191	1f19a	f0-f0,9f-9f,86-86,91-9a
+1f1e6	1f1ff	f0-f0,9f-9f,87-87,a6-bf
+1f201	1f202	f0-f0,9f-9f,88-88,81-82
+1f21a	1f21a	f0-f0,9f-9f,88-88,9a-9a
+1f22f	1f22f	f0-f0,9f-9f,88-88,af-af
+1f232	1f23a	f0-f0,9f-9f,88-88,b2-ba
+1f250	1f251	f0-f0,9f-9f,89-89,90-91
+1f300	1f321	f0-f0,9f-9f,8c-8c,80-a1
+1f324	1f393	f0-f0,9f-9f,8c-8c,a4-bf f0-f0,9f-9f,8d-8d,80-bf f0-f0,9f-9f,8e-8e,80-93
+1f396	1f397	f0-f0,9f-9f,8e-8e,96-97
+1f399	1f39b	f0-f0,9f-9f,8e-8e,99-9b
+1f39e	1f3f0	f0-f0,9f-9f,8e-8e,9e-bf f0-f0,9f-9f,8f-8f,80-b0
+1f3f3	1f3f5	f0-f0,9f-9f,8f-8f,b3-b5
+1f3f7	1f4fd	f0-f0,9f-9f,8f-8f,b7-bf f0-f0,9f-9f,90-92,80-bf f0-f0,9f-9f,93-93,80-bd
+1f4ff	1f53d	f0-f0,9f-9f,93-93,bf-bf f0-f0,9f-9f,94-94,80-bd
+1f549	1f54e	f0-f0,9f-9f,95-95,89-8e
+1f550	1f567	f0-f0,9f-9f,95-95,90-a7
+1f56f	1f570	f0-f0,9f-9f,95-95,af-b0
+1f573	1f57a	f0-f0,9f-9f,95-95,b3-ba
+1f587	1f587	f0-f0,9f-9f,96-96,87-87
+1f58a	1f58d	f0-f0,9f-9f,96-96,8a-8d
+1f590	1f590	f0-f0,9f-9f,96-96,90-90
+1f595	1f596	f0-f0,9f-9f,96-96,95-96
+1f5a4	1f5a5	f0-f0,9f-9f,96-96,a4-a5
+1f5a8	1f5a8	f0-f0,9f-9f,96-96,a8-a8
+1f5b1	1f5b2	f0-f0,9f-9f,96-96,b1-b2
+1f5bc	1f5bc	f0-f0,9f-9f,96-96,bc-bc
+1f5c2	1f5c4	f0-f0,9f-9f,97-97,82-84
+1f5d1	1f5d3	f0-f0,9f-9f,97-97,91-93
+1f5dc	1f5de	f0-f0,9f-9f,97-97,9c-9e
+1f5e1	1f5e1	f0-f0,9f-9f,97-97,a1-a1
+1f5e3	1f5e3	f0-f0,9f-9f,97-97,a3-a3
+1f5e8	1f5e8	f0-f0,9f-9f,97-97,a8-a8
+1f5ef	1f5ef	f0-f0,9f-9f,97-97,af-af
+1f5f3	1f5f3	f0-f0,9f-9f,97-97,b3-b3
+1f5fa	1f64f	f0-f0,9f-9f,97-97,ba-bf f0-f0,9f-9f,98-98,80-bf f0-f0,9f-9f,99-99,80-8f
+1f680	1f6c5	f0-f0,9f-9f,9a-9a,80-bf f0-f0,9f-9f,9b-9b,80-85
+1f6cb	1f6d2	f0-f0,9f-9f,9b-9b,8b-92
+1f6d5	1f6d7	f0-f0,9f-9f,9b-9b,95-97
+1f6dc	1f6e5	f0-f0,9f-9f,9b-9b,9c-a5
+1f6e9	1f6e9	f0-f0,9f-9f,9b-9b,a9-a9
+1f6eb	1f6ec	f0-f0,9f-9f,9b-9b,ab-ac
+1f6f0	1f6f0	f0-f0,9f-9f,9b-9b,b0-b0
+1f6f3	1f6fc	f0-f0,9f-9f,9b-9b,b3-bc
+1f7e0	1f7eb	f0-f0,9f-9f,9f-9f,a0-ab
+1f7f0	1f7f0	f0-f0,9f-9f,9f-9f,b0-b0
+1f90c	1f93a	f0-f0,9f-9f,a4-a4,8c-ba
+1f93c	1f945	f0-f0,9f-9f,a4-a4,bc-bf f0-f0,9f-9f,a5-a5,80-85
+1f947	1f9ff	f0-f0,9f-9f,a5-a5,87-bf f0-f0,9f-9f,a6-a7,80-bf
+1fa70	1fa7c	f0-f0,9f-9f,a9-a9,b0-bc
+1fa80	1fa89	f0-f0,9f-9f,aa-aa,80-89
+1fa8f	1fac6	f0-f0,9f-9f,aa-aa,8f-bf f0-f0,9f-9f,ab-ab,80-86
+1face	1fadc	f0-f0,9f-9f,ab-ab,8e-9c
+1fadf	1fae9	f0-f0,9f-9f,ab-ab,9f-a9
+1faf0	1faf8	f0-f0,9f-9f,ab-ab,b0-b8
+30	39	30-39
+660	669	d9-d9,a0-a9
+6f0	6f9	db-db,b0-b9
+7c0	7c9	df-df,80-89
+966	96f	e0-e0,a5-a5,a6-af
+9e6	9ef	e0-e0,a7-a7,a6-af
+a66	a6f	e0-e0,a9-a9,a6-af
+ae6	aef	e0-e0,ab-ab,a6-af
+b66	b6f	e0-e0,ad-ad,a6-af
+be6	bef	e0-e0,af-af,a6-af
+c66	c6f	e0-e0,b1-b1,a6-af
+ce6	cef	e0-e0,b3-b3,a6-af
+d66	d6f	e0-e0,b5-b5,a6-af
+de6	def	e0-e0,b7-b7,a6-af
+e50	e59	e0-e0,b9-b9,90-99
+ed0	ed9	e0-e0,bb-bb,90-99
+f20	f29	e0-e0,bc-bc,a0-a9
+1040	1049	e1-e1,81-81,80-89
+1090	1099	e1-e1,82-82,90-99
+17e0	17e9	e1-e1,9f-9f,a0-a9
+1810	1819	e1-e1,a0-a0,90-99
+1946	194f	e1-e1,a5-a5,86-8f
+19d0	19d9	e1-e1,a7-a7,90-99
+1a80	1a89	e1-e1,aa-aa,80-89
+1a90	1a99	e1-e1,aa-aa,90-99
+1b50	1b59	e1-e1,ad-ad,90-99
+1bb0	1bb9	e1-e1,ae-ae,b0-b9
+1c40	1c49	e1-e1,b1-b1,80-89
+1c50	1c59	e1-e1,b1-b1,90-99
+a620	a629	ea-ea,98-98,a0-a9
+a8d0	a8d9	ea-ea,a3-a3,90-99
+a900	a909	ea-ea,a4-a4,80-89
+a9d0	a9d9	ea-ea,a7-a7,90-99
+a9f0	a9f9	ea-ea,a7-a7,b0-b9
+aa50	aa59	ea-ea,a9-a9,90-99
+abf0	abf9	ea-ea,af-af,b0-b9
+ff10	ff19	ef-ef,bc-bc,90-99
+104a0	104a9	f0-f0,90-90,92-92,a0-a9
+10d30	10d39	f0-f0,90-90,b4-b4,b0-b9
+10d40	10d49	f0-f0,90-90,b5-b5,80-89
+11066	1106f	f0-f0,91-91,81-81,a6-af
+110f0	110f9	f0-f0,91-91,83-83,b0-b9
+11136	1113f	f0-f0,91-91,84-84,b6-bf
+111d0	111d9	f0-f0,91-91,87-87,90-99
+112f0	112f9	f0-f0,91-91,8b-8b,b0-b9
+11450	11459	f0-f0,91-91,91-91,90-99
+114d0	114d9	f0-f0,91-91,93-93,90-99
+11650	11659	f0-f0,91-91,99-99,90-99
+116c0	116c9	f0-f0,91-91,9b-9b,80-89
+116d0	116e3	f0-f0,91-91,9b-9b,90-a3
+11730	11739	f0-f0,91-91,9c-9c,b0-b9
+118e0	118e9	f0-f0,91-91,a3-a3,a0-a9
+11950	11959	f0-f0,91-91,a5-a5,90-99
+11bf0	11bf9	f0-f0,91-91,af-af,b0-b9
+11c50	11c59	f0-f0,91-91,b1-b1,90-99
+11d50	11d59	f0-f0,91-91,b5-b5,90-99
+11da0	11da9	f0-f0,91-91,b6-b6,a0-a9
+11f50	11f59	f0-f0,91-91,bd-bd,90-99
+16130	16139	f0-f0,96-96,84-84,b0-b9
+16a60	16a69	f0-f0,96-96,a9-a9,a0-a9
+16ac0	16ac9	f0-f0,96-96,ab-ab,80-89
+16b50	16b59	f0-f0,96-96,ad-ad,90-99
+16d70	16d79	f0-f0,96-96,b5-b5,b0-b9
+1ccf0	1ccf9	f0-f0,9c-9c,b3-b3,b0-b9
+1d7ce	1d7ff	f0-f0,9d-9d,9f-9f,8e-bf
+1e140	1e149	f0-f0,9e-9e,85-85,80-89
+1e2f0	1e2f9	f0-f0,9e-9e,8b-8b,b0-b9
+1e4f0	1e4f9	f0-f0,9e-9e,93-93,b0-b9
+1e5f1	1e5fa	f0-f0,9e-9e,97-97,b1-ba
+1e950	1e959	f0-f0,9e-9e,a5-a5,90-99
+1fbf0	1fbf9	f0-f0,9f-9f,af-af,b0-b9
+30	39	30-39
+660	669	d9-d9,a0-a9
+6f0	6f9	db-db,b0-b9
+7c0	7c9	df-df,80-89
+966	96f	e0-e0,a5-a5,a6-af
+9e6	9ef	e0-e0,a7-a7,a6-af
+a66	a6f	e0-e0,a9-a9,a6-af
+ae6	aef	e0-e0,ab-ab,a6-af
+b66	b6f	e0-e0,ad-ad,a6-af
+be6	bef	e0-e0,af-af,a6-af
+c66	c6f	e0-e0,b1-b1,a6-af
+ce6	cef	e0-e0,b3-b3,a6-af
+d66	d6f	e0-e0,b5-b5,a6-af
+de6	def	e0-e0,b7-b7,a6-af
+e50	e59	e0-e0,b9-b9,90-99
+ed0	ed9	e0-e0,bb-bb,90-99
+f20	f29	e0-e0,bc-bc,a0-a9
+1040	1049	e1-e1,81-81,80-89
+1090	1099	e1-e1,82-82,90-99
+17e0	17e9	e1-e1,9f-9f,a0-a9
+1810	1819	e1-e1,a0-a0,90-99
+1946	194f	e1-e1,a5-a5,86-8f
+19d0	19d9	e1-e1,a7-a7,90-99
+1a80	1a89	e1-e1,aa-aa,80-89
+1a90	1a99	e1-e1,aa-aa,90-99
+1b50	1b59	e1-e1,ad-ad,90-99
+1bb0	1bb9	e1-e1,ae-ae,b0-b9
+1c40	1c49	e1-e1,b1-b1,80-89
+1c50	1c59	e1-e1,b1-b1,90-99
+a620	a629	ea-ea,98-98,a0-a9
+a8d0	a8d9	ea-ea,a3-a3,90-99
+a900	a909	ea-ea,a4-a4,80-89
+a9d0	a9d9	ea-ea,a7-a7,90-99
+a9f0	a9f9	ea-ea,a7-a7,b0-b9
+aa50	aa59	ea-ea,a9-a9,90-99
+abf0	abf9	ea-ea,af-af,b0-b9
+ff10	ff19	ef-ef,bc-bc,90-99
+104a0	104a9	f0-f0,90-90,92-92,a0-a9
+10d30	10d39	f0-f0,90-90,b4-b4,b0-b9
+10d40	10d49	f0-f0,90-90,b5-b5,80-89
+11066	1106f	f0-f0,91-91,81-81,a6-af
+110f0	110f9	f0-f0,91-91,83-83,b0-b9
+11136	1113f	f0-f0,91-91,84-84,b6-bf
+111d0	111d9	f0-f0,91-91,87-87,90-99
+112f0	112f9	f0-f0,91-91,8b-8b,b0-b9
+11450	11459	f0-f0,91-91,91-91,90-99
+114d0	114d9	f0-f0,91-91,93-93,90-99
+11650	11659	f0-f0,91-91,99-99,90-99
+116c0	116c9	f0-f0,91-91,9b-9b,80-89
+116d0	116e3	f0-f0,91-91,9b-9b,90-a3
+11730	11739	f0-f0,91-91,9c-9c,b0-b9
+118e0	118e9	f0-f0,91-91,a3-a3,a0-a9
+11950	11959	f0-f0,91-91,a5-a5,90-99
+11bf0	11bf9	f0-f0,91-91,af-af,b0-b9
+11c50	11c59	f0-f0,91-91,b1-b1,90-99
+11d50	11d59	f0-f0,91-91,b5-b5,90-99
+11da0	11da9	f0-f0,91-91,b6-b6,a0-a9
+11f50	11f59	f0-f0,91-91,bd-bd,90-99
+16130	16139	f0-f0,96-96,84-84,b0-b9
+16a60	16a69	f0-f0,96-96,a9-a9,a0-a9
+16ac0	16ac9	f0-f0,96-96,ab-ab,80-89
+16b50	16b59	f0-f0,96-96,ad-ad,90-99
+16d70	16d79	f0-f0,96-96,b5-b5,b0-b9
+1ccf0	1ccf9	f0-f0,9c-9c,b3-b3,b0-b9
+1d7ce	1d7ff	f0-f0,9d-9d,9f-9f,8e-bf
+1e140	1e149	f0-f0,9e-9e,85-85,80-89
+1e2f0	1e2f9	f0-f0,9e-9e,8b-8b,b0-b9
+1e4f0	1e4f9	f0-f0,9e-9e,93-93,b0-b9
+1e5f1	1e5fa	f0-f0,9e-9e,97-97,b1-ba
+1e950	1e959	f0-f0,9e-9e,a5-a5,90-99
+1fbf0	1fbf9	f0-f0,9f-9f,af-af,b0-b9
+41	5a	41-5a
+61	7a	61-7a
+9	d	09-0d
+20	20	20-20
+85	85	c2-c2,85-85
+a0	a0	c2-c2,a0-a0
+1680	1680	e1-e1,9a-9a,80-80
+2000	200a	e2-e2,80-80,80-8a
+2028	2029	e2-e2,80-80,a8-a9
+202f	202f	e2-e2,80-80,af-af
+205f	205f	e2-e2,81-81,9f-9f
+3000	3000	e3-e3,80-80,80-80

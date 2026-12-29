@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+#MISE description="Type-check the packages under each Cargo feature set"
+#USAGE flag "--list" help="List the feature sets and their defines instead"
+#USAGE arg "[sets]..." var=#true help="Feature sets to check, such as `memory-cache`; every set by default"
+# A package is checked again under a set only when it reads one of the set's
+# defines: `when` branches a build doesn't take are never type-checked.
+set -euo pipefail
+eval "set -- ${usage_sets:-}"
+if [[ ${usage_list:-false} == true ]]; then
+    exec sh build.sh check-features --list
+fi
+exec sh build.sh check-features "$@"

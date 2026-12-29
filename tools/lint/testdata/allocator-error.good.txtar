@@ -1,0 +1,29 @@
+# Allocator procs return Allocator_Error by definition; programs are free to.
+-- support/oom.odin --
+package mln_support
+
+import "base:runtime"
+
+abort_on_oom_proc :: proc(
+	data: rawptr,
+	mode: runtime.Allocator_Mode,
+	size, alignment: int,
+	old_memory: rawptr,
+	old_size: int,
+	loc := #caller_location,
+) -> (
+	[]byte,
+	runtime.Allocator_Error,
+) {
+	return nil, nil
+}
+-- tools/gen/main.odin --
+package mln_tools_gen
+
+import "core:mem"
+
+grow :: proc() -> mem.Allocator_Error {
+	return nil
+}
+
+main :: proc() {}

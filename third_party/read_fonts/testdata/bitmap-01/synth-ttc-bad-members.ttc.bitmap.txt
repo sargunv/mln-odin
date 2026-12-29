@@ -1,0 +1,16 @@
+face 0
+maxp: missing
+EBDT: missing
+EBLC: missing
+CBDT: missing
+CBLC: missing
+sbix: missing
+face 1: An offset was out of bounds
+face 2: Invalid sfnt version 0x01020304
+face 3
+maxp: missing
+EBDT: missing
+EBLC: missing
+CBDT: missing
+CBLC: missing
+sbix: missing

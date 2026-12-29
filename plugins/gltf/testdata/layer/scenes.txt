@@ -1,0 +1,2227 @@
+< plugin 1
+> layer org.maplibre.mlnrs.plugin.gltf 2 0 1 1 1 0 0
+> property model-url 1 1 0 '' 0 resource '' 0
+> property model-heading 0 1 0 'heading' 1 rotation 00000000
+> property model-pitch 0 1 0 'pitch' 1 float 00000000
+> property model-roll 0 1 0 'roll' 1 float 00000000
+> property model-scale 0 1 0 'scale' 1 float 3f800000
+> property model-scale-mode 0 0 0 '' 0 enum meters,viewport 0
+> property model-altitude 0 1 0 'altitude' 1 float 00000000
+> property model-color 0 1 0 'color' 1 color 3f800000 3f800000 3f800000 3f800000
+> property model-opacity 0 0 0 '' 1 float 3f800000
+> property model-occlusion 0 0 0 '' 0 bool 1
+> property model-material-colors 0 1 0 'material_color' 1 map color ff7fffff 00000000 00000000 00000000
+> error InvalidState: GltfPlugin::init must run before create_instance
+> init
+> create_program
+> program 0 GltfShader
+> buffer drawableVector 2 0 2 all 112
+> block GltfDrawableUBO 112
+> member base_color_factor vec4 0
+> member emissive_and_cutoff vec4 16
+> member interp_a vec4 32
+> member interp_b vec4 48
+> member alpha_mode int 64
+> member unlit int 68
+> member has_texture int 72
+> member pixels_to_tile_units float 76
+> member shadow_flat vec4 80
+> member shadow_globe vec4 96
+> buffer props 0 1 2 all 0
+> block GltfPropsUBO 192
+> member color vec4 0
+> member light_dir vec4 16
+> member globe_light_dir vec4 32
+> member light_color vec4 48
+> member ambient_light vec4 64
+> member heading float 80
+> member pitch float 84
+> member roll float 88
+> member scale float 92
+> member altitude float 96
+> member scale_mode int 100
+> member pad1 float 104
+> member pad2 float 108
+> member shadow_params vec4 112
+> member shadow_flat_z vec4 128
+> member shadow_globe_row0 vec4 144
+> member shadow_globe_row1 vec4 160
+> member shadow_globe_row2 vec4 176
+> paint_params 2 projection 1
+> attribute pos_u 27 all
+> attribute normal_v 27 all
+> attribute vertex_color 28 all
+> instance attribute anchor 9 all
+> instance attribute ground_frame 27 all
+> instance attribute heading 25 all
+> instance attribute pitch 25 all
+> instance attribute roll 25 all
+> instance attribute scale 25 all
+> instance attribute altitude 25 all
+> instance attribute color 27 all
+> instance attribute material_color 27 all
+> instance attribute ground_height 24 standing
+> texture 'base_color' 0 1 all
+> texture 'shadow_map' 3 1 defined SHADOWS
+> properties heading pitch roll scale altitude color material_color
+> msl vertexMain fragmentMain 1 13194 68b1041cdb2c8eb0
+> texture_slot 0 base_color
+> texture_slot 0 shadow_map
+> create
+> init
+> create_program
+> program 1 GltfShader
+> buffer drawableVector 2 0 2 all 112
+> block GltfDrawableUBO 112
+> member base_color_factor vec4 0
+> member emissive_and_cutoff vec4 16
+> member interp_a vec4 32
+> member interp_b vec4 48
+> member alpha_mode int 64
+> member unlit int 68
+> member has_texture int 72
+> member pixels_to_tile_units float 76
+> member shadow_flat vec4 80
+> member shadow_globe vec4 96
+> buffer props 0 1 2 all 0
+> block GltfPropsUBO 192
+> member color vec4 0
+> member light_dir vec4 16
+> member globe_light_dir vec4 32
+> member light_color vec4 48
+> member ambient_light vec4 64
+> member heading float 80
+> member pitch float 84
+> member roll float 88
+> member scale float 92
+> member altitude float 96
+> member scale_mode int 100
+> member pad1 float 104
+> member pad2 float 108
+> member shadow_params vec4 112
+> member shadow_flat_z vec4 128
+> member shadow_globe_row0 vec4 144
+> member shadow_globe_row1 vec4 160
+> member shadow_globe_row2 vec4 176
+> paint_params 2 projection 1
+> attribute pos_u 27 all
+> attribute normal_v 27 all
+> attribute vertex_color 28 all
+> instance attribute anchor 9 all
+> instance attribute ground_frame 27 all
+> instance attribute heading 25 all
+> instance attribute pitch 25 all
+> instance attribute roll 25 all
+> instance attribute scale 25 all
+> instance attribute altitude 25 all
+> instance attribute color 27 all
+> instance attribute material_color 27 all
+> instance attribute ground_height 24 standing
+> texture 'base_color' 0 1 all
+> texture 'shadow_map' 3 1 defined SHADOWS
+> properties heading pitch roll scale altitude color material_color
+> msl vertexMain fragmentMain 1 13194 68b1041cdb2c8eb0
+> texture_slot 1 base_color
+> texture_slot 1 shadow_map
+> create
+> drop program 0
+> init
+> create_program
+> program 2 GltfShader
+> buffer drawableVector 2 0 2 all 112
+> block GltfDrawableUBO 112
+> member base_color_factor vec4 0
+> member emissive_and_cutoff vec4 16
+> member interp_a vec4 32
+> member interp_b vec4 48
+> member alpha_mode int 64
+> member unlit int 68
+> member has_texture int 72
+> member pixels_to_tile_units float 76
+> member shadow_flat vec4 80
+> member shadow_globe vec4 96
+> buffer props 0 1 2 all 0
+> block GltfPropsUBO 192
+> member color vec4 0
+> member light_dir vec4 16
+> member globe_light_dir vec4 32
+> member light_color vec4 48
+> member ambient_light vec4 64
+> member heading float 80
+> member pitch float 84
+> member roll float 88
+> member scale float 92
+> member altitude float 96
+> member scale_mode int 100
+> member pad1 float 104
+> member pad2 float 108
+> member shadow_params vec4 112
+> member shadow_flat_z vec4 128
+> member shadow_globe_row0 vec4 144
+> member shadow_globe_row1 vec4 160
+> member shadow_globe_row2 vec4 176
+> paint_params 2 projection 1
+> attribute pos_u 27 all
+> attribute normal_v 27 all
+> attribute vertex_color 28 all
+> instance attribute anchor 9 all
+> instance attribute ground_frame 27 all
+> instance attribute heading 25 all
+> instance attribute pitch 25 all
+> instance attribute roll 25 all
+> instance attribute scale 25 all
+> instance attribute altitude 25 all
+> instance attribute color 27 all
+> instance attribute material_color 27 all
+> instance attribute ground_height 24 standing
+> texture 'base_color' 0 1 all
+> texture 'shadow_map' 3 1 defined SHADOWS
+> properties heading pitch roll scale altitude color material_color
+> msl vertexMain fragmentMain 1 13194 68b1041cdb2c8eb0
+> texture_slot 2 base_color
+> texture_slot 2 shadow_map
+> create
+> drop program 1
+> init
+> create_program
+> program 3 GltfShader
+> buffer drawableVector 2 0 2 all 112
+> block GltfDrawableUBO 112
+> member base_color_factor vec4 0
+> member emissive_and_cutoff vec4 16
+> member interp_a vec4 32
+> member interp_b vec4 48
+> member alpha_mode int 64
+> member unlit int 68
+> member has_texture int 72
+> member pixels_to_tile_units float 76
+> member shadow_flat vec4 80
+> member shadow_globe vec4 96
+> buffer props 0 1 2 all 0
+> block GltfPropsUBO 192
+> member color vec4 0
+> member light_dir vec4 16
+> member globe_light_dir vec4 32
+> member light_color vec4 48
+> member ambient_light vec4 64
+> member heading float 80
+> member pitch float 84
+> member roll float 88
+> member scale float 92
+> member altitude float 96
+> member scale_mode int 100
+> member pad1 float 104
+> member pad2 float 108
+> member shadow_params vec4 112
+> member shadow_flat_z vec4 128
+> member shadow_globe_row0 vec4 144
+> member shadow_globe_row1 vec4 160
+> member shadow_globe_row2 vec4 176
+> paint_params 2 projection 1
+> attribute pos_u 27 all
+> attribute normal_v 27 all
+> attribute vertex_color 28 all
+> instance attribute anchor 9 all
+> instance attribute ground_frame 27 all
+> instance attribute heading 25 all
+> instance attribute pitch 25 all
+> instance attribute roll 25 all
+> instance attribute scale 25 all
+> instance attribute altitude 25 all
+> instance attribute color 27 all
+> instance attribute material_color 27 all
+> instance attribute ground_height 24 standing
+> texture 'base_color' 0 1 all
+> texture 'shadow_map' 3 1 defined SHADOWS
+> properties heading pitch roll scale altitude color material_color
+> msl vertexMain fragmentMain 1 13194 68b1041cdb2c8eb0
+> texture_slot 3 base_color
+> texture_slot 3 shadow_map
+> create
+> drop program 2
+> drop plugin
+> drop instance
+> drop program 3
+< plugin 1000 60
+> 13684 71935c698588b848
+< decode 1
+> decode invalid 986e16387c067b34
+> error InvalidArgument: invalid GLB declared length 1853190772 for 17 byte input
+> failed
+< decode 2
+> decode arrow b073664c1f7380f9
+> add_buffer 192 01e333ee68e39d32
+> add_buffer 2376 25cb0a9789a24732
+> add_buffer 180 5c5bcc8670f116ec
+> add_buffer 12 7f4e21ff7e380401
+> add_buffer 4 4d25767f9dce13f5
+> ok
+< decode 3
+> decode quantized-pyramid 0e688270f267547b
+> add_buffer 64 9a408482699409d8
+> add_buffer 648 d78c0f5b99cfd59d
+> add_buffer 36 55b1f18172f7816c
+> add_buffer 12 80203b7970ea9095
+> add_buffer 4 4d25767f9dce13f5
+> ok
+< decode 4
+> decode invalid 72beb5eb9f317243
+> error InvalidArgument: invalid GLB magic (expected 'glTF')
+> failed
+< decode 5
+> decode textured-cube e97139e375a892ae
+> add_encoded_image 0 134 65d7dad44dd176e4
+> add_buffer 64 6ef3b5c6e4595d4a
+> add_buffer 864 c5f2376c303edc65
+> add_buffer 72 38b7b89a9ff6b085
+> add_buffer 12 90f4ef1584ba53f4
+> add_buffer 4 4d25767f9dce13f5
+> ok
+< decode 1000 60
+> 319 b46211fb30e438c7
+< decode 2000 60
+> 358 a3bf19b5c6cbd553
+< decode 3000 60
+> 331 49f5ef228ad4ce2f
+< decode 4000 60
+> 344 12a8fcb373bc1fa9
+< decode 5000 60
+> 342 be538658124d1113
+< build 1
+> mode 1
+> feature_count 4
+> load_feature 0
+> type 1 rings 3
+> eval_draw_resource 0 0 1
+> = 2
+> feature_ring 0
+> feature_ring 1
+> = 6693,3575
+> feature_ring 2
+> = 7288,2182 16382,4521 4838,5419
+> load_feature 1
+> type 1 rings 1
+> eval_draw_resource 0 0 1
+> = 2
+> feature_ring 0
+> = 4098,2300 -1,-16384 1451,3465
+> load_feature 2
+> type 1 rings 3
+> eval_draw_resource 0 0 1
+> = 2
+> feature_ring 0
+> = 1773,8192 1679,4369
+> feature_ring 1
+> = 44,5992 0,3750 3345,2690
+> feature_ring 2
+> = -245,7053 8192,3860 3730,830
+> load_feature 3
+> type 1 rings 2
+> eval_draw_resource 0 0 1
+> = 1
+> feature_ring 0
+> = 6479,8191 -259,-75 16382,1
+> feature_ring 1
+> = 2522,-76 3594,2627
+> ground_frames 6693,3575 7288,2182 4838,5419 4098,2300 1451,3465 1679,4369 44,5992 0,3750 3345,2690 3730,830 6479,8191 3594,2627
+> = 3f258f4a 3db6bbb1 3f29a5f6 befdf096
+> = bf10fc97 3f1ddb29 bf09b2fa bed85b4c
+> = bf2e1042 3f5ed913 bf7e8e79 bf2dcd76
+> = bed78b64 be965f79 3f374b0c bdfe37c9
+> = be13cf7e be1d19da bf739fd3 3f42e274
+> = bf455649 bea4757d 3f5964ff 3f14ea0c
+> = bf447ae0 be104a36 3eb92202 beb6dcae
+> = bed4faaa bf5d4ff8 bec71490 3eeaf342
+> = bf31754a 3f768e77 bf4eb8c4 beca5bcf
+> = bf3c91c6 be378065 be13bd2a 3eb20923
+> = 3f7795dc bf5d2b16 bf30df4c be48d1b4
+> none
+> load_feature 3
+> type 1 rings 0
+> populate_binders 1
+> index_current_feature
+> load_feature 0
+> type 1 rings 2
+> populate_binders 4
+> index_current_feature
+> load_feature 1
+> type 1 rings 1
+> populate_binders 6
+> index_current_feature
+> load_feature 2
+> type 1 rings 3
+> populate_binders 11
+> index_current_feature
+> add_vertices 11 20 220 a0e7b86bb02cd051
+> set_metadata 72 fb56fd00109920fe
+> layer_count 3
+> layer 0
+> paint_f32_constant_or 5 00000000
+> = c174e1df
+> paint_enum 4
+> = 0
+> paint_f32_constant_or 3 3f800000
+> = 40c1e5e4
+> layer 1
+> paint_f32_constant_or 5 00000000
+> = 41700000
+> paint_enum 4
+> = 0
+> paint_f32_constant_or 3 3f800000
+> = 40490969
+> layer 2
+> paint_f32_constant_or 5 00000000
+> = 00000000
+> paint_enum 4
+> = 0
+> paint_f32_constant_or 3 3f800000
+> = 80000000
+> set_max_elevation 42725f5d
+> ok
+< build 2
+> mode 2
+> feature_count 1
+> load_feature 0
+> type 1 rings 2
+> eval_draw_resource 0 0 1
+> = 0
+> feature_ring 0
+> feature_ring 1
+> ok
+< build 3
+> mode 2
+> feature_count 6
+> load_feature 0
+> type 1 rings 0
+> eval_draw_resource 0 0 1
+> = 2
+> load_feature 1
+> type 1 rings 1
+> eval_draw_resource 0 0 1
+> = 2
+> feature_ring 0
+> = -16383,7424
+> load_feature 2
+> type 1 rings 3
+> eval_draw_resource 0 0 1
+> = 1
+> feature_ring 0
+> = 1558,2543 6471,7015
+> feature_ring 1
+> = -16383,8464 301,1075
+> feature_ring 2
+> = 4171,137 3725,1173
+> load_feature 3
+> type 2 rings 3
+> load_feature 4
+> type 2 rings 1
+> load_feature 5
+> type 1 rings 2
+> eval_draw_resource 0 0 1
+> = 1
+> feature_ring 0
+> feature_ring 1
+> = 756,16384 3802,7088 6757,32767 -32767,708
+> ground_frames -16383,7424 1558,2543 6471,7015 -16383,8464 301,1075 4171,137 3725,1173 756,16384 3802,7088 6757,32767 -32767,708
+> = bdd5ce08 be0b9bf5 3eac6a6c bf2b1be1
+> = bf0d994f bef331f2 3fa84c36 3f908624
+> = 3f6f467d bee12489 be8e9a96 beda43f3
+> none
+> = 3f3d524a 3daa3030 c0047895 be6e2ae9
+> none
+> none
+> = 3f18c89d bea24cc9 be624f24 3f3c9d4a
+> = 3f755181 bf5eef86 bf27dc52 3f6425b1
+> = bebc9ecd bf5a3836 3f00c76c becd2033
+> = 3f2a7c9e 3f64ae54 3e71ccd2 3f54c8e3
+> load_feature 2
+> type 1 rings 0
+> populate_binders 2
+> index_current_feature
+> load_feature 5
+> type 1 rings 3
+> populate_binders 6
+> index_current_feature
+> load_feature 1
+> type 1 rings 2
+> populate_binders 7
+> index_current_feature
+> add_vertices 7 20 140 cb426352cbf20d1a
+> set_metadata 56 8378b022590da61c
+> layer_count 3
+> layer 0
+> paint_f32_constant_or 5 00000000
+> = 428f8ad3
+> paint_enum 4
+> = 0
+> paint_f32_constant_or 3 3f800000
+> = 4190f71a
+> layer 1
+> paint_f32_constant_or 5 00000000
+> = nan
+> paint_enum 4
+> = 0
+> paint_f32_constant_or 3 3f800000
+> = 416a354e
+> layer 2
+> none
+> set_max_elevation 437cfa4a
+> ok
+< build 4
+> mode 2
+> feature_count 1
+> load_feature 0
+> type 2 rings 0
+> ok
+< build 5
+> mode 2
+> feature_count 3
+> load_feature 0
+> type 2 rings 3
+> load_feature 1
+> type 1 rings 1
+> eval_draw_resource 0 0 1
+> = 0
+> feature_ring 0
+> =
+> load_feature 2
+> type 1 rings 1
+> eval_draw_resource 0 0 1
+> none
+> ok
+< build 1000 100
+> 2899 b35fce9bc52121ce
+< build 2000 100
+> 3116 284767c70c45811a
+< build 3000 100
+> 3403 c8b8fdb4647e9a4c
+< build 4000 100
+> 2904 669b7e97cd43ac21
+< build 5000 100
+> 3283 339aa4bb85796f93
+< build 6000 100
+> 3434 ac016294d0f70921
+< build 7000 100
+> 3268 40a92c555b110d32
+< build 8000 100
+> 3166 256644fedb08b5ef
+< build 9000 100
+> 3247 e9dd46b0ae6519a8
+< build 10000 100
+> 3542 dc785043490b34da
+< build 11000 100
+> 2908 91c723974939e146
+< build 12000 100
+> 3273 d8e5c0ba1b867c93
+< build 13000 100
+> 3271 339140dd1c366d24
+< build 14000 100
+> 2825 ba3d1618dd85347d
+< build 15000 100
+> 3205 2d962271f3062ffa
+< build 16000 100
+> 3396 3b86959b2667c360
+< build 17000 100
+> 2935 b52667fefb2028c2
+< build 18000 100
+> 3417 d1fc55759b43de15
+< build 19000 100
+> 2806 c8cffc75c4235fce
+< build 20000 100
+> 3089 1db4d081752f80b8
+< query_radius 1
+> id
+> binder_statistics_max_f32 layer-7 3
+> = 419d3540
+> paint_enum 4
+> = 0
+> radius 41800000
+< query_radius 2
+> id
+> binder_statistics_max_f32 layer-7 3
+> = 4106ff3a
+> paint_enum 4
+> = 2
+> radius 41800000
+< query_radius 3
+> id
+> binder_statistics_max_f32 layer-7 3
+> paint_is_constant 3 0
+> paint_enum 4
+> = 0
+> radius 41800000
+< query_radius 4
+> id
+> binder_statistics_max_f32 layer-7 3
+> paint_is_constant 3 0
+> paint_enum 4
+> = 0
+> radius 41800000
+< query_radius 1000 200
+> 1292 714885de8e9a4f68
+< query_radius 2000 200
+> 1286 3f53d5e87565468d
+< query_radius 3000 200
+> 1280 b07c4a30e439e5ba
+< query_radius 4000 200
+> 1284 9809c99101d22fa8
+< query_radius 5000 200
+> 1278 bcfd2201e33d31b9
+< evaluate 1
+> paint_f32 7
+> = 3f434d0c
+> paint_f32_constant_or 3 3f800000
+> = 3f800000
+> paint_enum 4
+> = 0
+> passes 2 casts_shadow 1
+> drop program 0
+< evaluate 2
+> paint_f32 7
+> = 80000000
+> paint_f32_constant_or 3 3f800000
+> = 3ec1e030
+> passes 0 casts_shadow 0
+> drop program 0
+< evaluate 3
+> paint_f32 7
+> = 3f22df77
+> paint_f32_constant_or 3 3f800000
+> = 403f6191
+> paint_enum 4
+> = 0
+> passes 2 casts_shadow 1
+> drop program 0
+< evaluate 4
+> paint_f32 7
+> = 3f16332c
+> paint_f32_constant_or 3 3f800000
+> = 41a719da
+> paint_enum 4
+> = 0
+> passes 2 casts_shadow 1
+> drop program 0
+< evaluate 1000 200
+> 1468 422fd565dd0c1039
+< evaluate 2000 200
+> 1452 96fb95d224d2b633
+< evaluate 3000 200
+> 1460 d6f9d792e880722d
+< evaluate 4000 200
+> 1466 01b74e06b59e7dc9
+< evaluate 5000 200
+> 1504 cb268f1c2a78ca89
+< update 1
+> paint_f32 7
+> = 3f434d0c
+> paint_enum 4
+> = 0
+> tile_count 3
+> id
+> paint_is_constant 1 1
+> paint_f32 1
+> = c32832ac
+> paint_is_constant 3 1
+> paint_f32 3
+> = 40b02f99
+> paint_is_constant 5 1
+> paint_f32 5
+> = 42ff9b60
+> tile 0
+> has_data_for_pass 1 1
+> tile geometry
+> metadata 40
+> tile resource 3
+> resource 1
+> buffer 1 3
+> drop resource 1
+> tile resource 3
+> resource 2
+> buffer 2 3
+> drop resource 2
+> tile 1
+> has_data_for_pass 1 1
+> tile geometry
+> metadata 28
+> tile resource 3
+> resource 3
+> buffer 3 3
+> drop resource 3
+> tile 2
+> has_data_for_pass 1 1
+> tile geometry
+> metadata 24
+> tile resource 2
+> resource 4
+> buffer 4 3
+> drop resource 4
+> set_elevation_bounds 00000000 430ab2f0
+> updated
+> drop program 0
+< update 2
+> paint_f32 7
+> = 80000000
+> paint_enum 4
+> = 2
+> updated
+> drop program 0
+< update 3
+> paint_f32 7
+> = 3f22df77
+> paint_enum 4
+> = 0
+> tile_count 0
+> updated
+> drop program 0
+< update 4
+> paint_f32 7
+> = 3f16332c
+> paint_enum 4
+> = 0
+> tile_count 2
+> id
+> paint_is_constant 1 0
+> paint_is_constant 3 0
+> paint_is_constant 5 0
+> tile 0
+> has_data_for_pass 1 1
+> tile geometry
+> binder_statistics_max_f32 layer-7 3
+> = 41293470
+> binder_statistics_max_f32 layer-7 5
+> metadata 20
+> tile resource 1
+> resource 1
+> buffer 1 3
+> drop resource 1
+> tile 1
+> has_data_for_pass 1 1
+> tile geometry
+> binder_statistics_max_f32 layer-7 3
+> binder_statistics_max_f32 layer-7 5
+> metadata 48
+> tile resource 3
+> resource 2
+> buffer 2 3
+> drop resource 2
+> tile resource 3
+> no resource
+> tile resource 1
+> resource 3
+> buffer 3 3
+> drop resource 3
+> set_elevation_bounds c2a5143f 42a5143f
+> updated
+> drop program 0
+< update 1000 100
+> 1919 a045582874f369e6
+< update 2000 100
+> 1986 56616fb5f7d11632
+< update 3000 100
+> 2015 573c728d8ac98aec
+< update 4000 100
+> 1909 bb37216f16e57b44
+< update 5000 100
+> 1964 638482570b54d44a
+< update 6000 100
+> 1638 d8a313516564886a
+< update 7000 100
+> 1863 25954f60fd573c1e
+< update 8000 100
+> 2082 454599128d32ba6f
+< update 9000 100
+> 1927 f5550d2d62409864
+< update 10000 100
+> 1981 18004f8623651bdb
+< update 11000 100
+> 2000 f75e2bc5022bcf1f
+< update 12000 100
+> 2042 59245192a0e3993d
+< update 13000 100
+> 1972 11910fd7cdbe3f23
+< update 14000 100
+> 2014 459be5fd733c7a9e
+< update 15000 100
+> 1689 2d7dbf6b5b60d73a
+< update 16000 100
+> 1791 50bbeb673f6bde32
+< update 17000 100
+> 1975 bc785f574f4851af
+< update 18000 100
+> 1976 aa0e8cdc1c6e7c2e
+< update 19000 100
+> 1876 4ddbe78aab889361
+< update 20000 100
+> 1997 e1bea80f3e9a6f15
+< tile 1
+> create_tile_resources
+> has_data_for_pass 1 1
+> tile geometry
+> metadata 44
+> frame info 0 0 1
+> paint_f32 7
+> = 3f434d0c
+> paint_bool 8
+> = 1
+> paint_enum 4
+> = 0
+> shadow_frame 0
+> geometry_vertices 0
+> vertices 1
+> paint_is_constant 9 1
+> id
+> paint_attributes layer-7
+> paint 2
+> create_texture 0 1 0 0 0 0
+> texture 3
+> write_texture 3 1 1 4 994f76653e2a3951
+> tile resource 2
+> resource 4
+> buffer 4 0
+> buffer 4 1
+> buffer 4 2
+> buffer 4 4
+> create_vertices 2 36 72 4cfaaa6b3ca41189
+> vertices 5
+> create_indexes 6 0baeb1cfe195b496
+> indexes 6
+> image_count 4 = 3
+> image_count 4 = 3
+> image 4 0
+> image 4 1
+> create_texture 0 1 0 0 0 0
+> texture 7
+> write_texture 7 1 2 8 e90c629469547c02
+> image 4 2
+> create_texture 0 1 0 0 0 0
+> texture 8
+> write_texture 8 1 3 12 07199d65ccc4a0ce
+> downgrade 4
+> weak 9
+> create_mesh program 0 variant 2 defines [] paint 2 color 0 cull 0 0 0
+> vertex binding 5 36 0
+> attribute pos_u 27 0
+> attribute normal_v 27 16
+> attribute vertex_color 28 32
+> instance binding 1 20 0
+> attribute anchor 9 0
+> attribute ground_frame 27 4
+> range 28 11 21 2 2
+> binds 1 3
+> triangles 1 vertices 2 indexes 6
+> mesh 10
+> mesh_set_sampler 10 1 1 1 1 1 0
+> create_ground_heights
+> heights 11
+> create_mesh program 0 variant 2 defines [DEPTH_ONLY] paint 2 color 4 cull 0 0 0
+> vertex binding 5 36 0
+> attribute pos_u 27 0
+> attribute normal_v 27 16
+> attribute vertex_color 28 32
+> instance binding 1 20 0
+> attribute anchor 9 0
+> attribute ground_frame 27 4
+> range 28 11 21 2 2
+> binds 1 3
+> triangles 1 vertices 2 indexes 6
+> mesh 12
+> create_ground_heights
+> heights 13
+> create_mesh program 0 variant 2 defines [] paint 2 color 0 cull 1 0 0
+> vertex binding 5 36 0
+> attribute pos_u 27 0
+> attribute normal_v 27 16
+> attribute vertex_color 28 32
+> instance binding 1 20 0
+> attribute anchor 9 0
+> attribute ground_frame 27 4
+> range 17 6 24 2 2
+> binds 1 7
+> triangles 1 vertices 2 indexes 6
+> mesh 14
+> mesh_set_sampler 14 1 1 1 0 1 0
+> create_ground_heights
+> heights 15
+> create_mesh program 0 variant 2 defines [DEPTH_ONLY] paint 2 color 4 cull 1 0 0
+> vertex binding 5 36 0
+> attribute pos_u 27 0
+> attribute normal_v 27 16
+> attribute vertex_color 28 32
+> instance binding 1 20 0
+> attribute anchor 9 0
+> attribute ground_frame 27 4
+> range 17 6 24 2 2
+> binds 1 3
+> triangles 1 vertices 2 indexes 6
+> mesh 16
+> create_ground_heights
+> heights 17
+> create_mesh program 0 variant 2 defines [] paint 2 color 0 cull 1 0 0
+> vertex binding 5 36 0
+> attribute pos_u 27 0
+> attribute normal_v 27 16
+> attribute vertex_color 28 32
+> instance binding 1 20 0
+> attribute anchor 9 0
+> attribute ground_frame 27 4
+> range 20 16 45 2 2
+> binds 1 3
+> triangles 1 vertices 2 indexes 6
+> mesh 18
+> mesh_set_sampler 18 1 1 0 1 1 0
+> create_ground_heights
+> heights 19
+> drop resource 4
+> tile resource 3
+> resource 20
+> buffer 20 0
+> buffer 20 1
+> buffer 20 2
+> buffer 20 4
+> create_vertices 4 36 144 12e14640c397ede3
+> vertices 21
+> create_indexes 7 6fa5375c50fdf93e
+> indexes 22
+> image_count 20 = 0
+> image_count 20 = 0
+> downgrade 20
+> weak 23
+> create_mesh program 0 variant 2 defines [] paint 2 color 0 cull 0 0 0
+> vertex binding 21 36 0
+> attribute pos_u 27 0
+> attribute normal_v 27 16
+> attribute vertex_color 28 32
+> instance binding 1 20 0
+> attribute anchor 9 0
+> attribute ground_frame 27 4
+> range 30 21 6 6 4
+> binds 1 3
+> triangles 1 vertices 4 indexes 22
+> mesh 24
+> create_ground_heights
+> heights 25
+> create_mesh program 0 variant 2 defines [] paint 2 color 0 cull 1 0 0
+> vertex binding 21 36 0
+> attribute pos_u 27 0
+> attribute normal_v 27 16
+> attribute vertex_color 28 32
+> instance binding 1 20 0
+> attribute anchor 9 0
+> attribute ground_frame 27 4
+> range 29 2 48 6 4
+> binds 1 3
+> triangles 1 vertices 4 indexes 22
+> mesh 26
+> mesh_set_sampler 26 1 1 1 0 1 0
+> create_ground_heights
+> heights 27
+> create_mesh program 0 variant 2 defines [] paint 2 color 0 cull 0 0 0
+> vertex binding 21 36 0
+> attribute pos_u 27 0
+> attribute normal_v 27 16
+> attribute vertex_color 28 32
+> instance binding 1 20 0
+> attribute anchor 9 0
+> attribute ground_frame 27 4
+> range 13 8 0 6 4
+> binds 1 3
+> triangles 1 vertices 4 indexes 22
+> mesh 28
+> mesh_set_sampler 28 1 1 0 1 1 0
+> create_ground_heights
+> heights 29
+> drop resource 20
+> drop paint 2
+> drop vertices 1
+> made
+> create_tile_resources
+> has_data_for_pass 1 1
+> tile geometry
+> metadata 44
+> frame info 0 0 1
+> paint_f32 7
+> = 3f434d0c
+> paint_bool 8
+> = 1
+> paint_enum 4
+> = 0
+> shadow_frame 0
+> geometry_vertices 0
+> vertices 30
+> paint_is_constant 9 0
+> id
+> paint_attributes layer-7
+> no paint
+> tile resource 2
+> resource 31
+> paint_map_is_constant 9 '' 0
+> id
+> paint_attributes_with_keys layer-7
+> key 9 ''
+> paint 32
+> create_mesh program 0 variant 2 defines [] paint 32 color 0 cull 0 0 0
+> vertex binding 5 36 0
+> attribute pos_u 27 0
+> attribute normal_v 27 16
+> attribute vertex_color 28 32
+> instance binding 30 20 0
+> attribute anchor 9 0
+> attribute ground_frame 27 4
+> range 28 11 21 3 1
+> binds 1 3
+> triangles 1 vertices 2 indexes 6
+> mesh 33
+> mesh_set_sampler 33 1 1 1 1 1 0
+> create_ground_heights
+> heights 34
+> create_mesh program 0 variant 2 defines [DEPTH_ONLY] paint none color 4 cull 0 0 0
+> vertex binding 5 36 0
+> attribute pos_u 27 0
+> attribute normal_v 27 16
+> attribute vertex_color 28 32
+> instance binding 30 20 0
+> attribute anchor 9 0
+> attribute ground_frame 27 4
+> range 28 11 21 3 1
+> binds 1 3
+> triangles 1 vertices 2 indexes 6
+> mesh 35
+> create_ground_heights
+> heights 36
+> paint_map_is_constant 9 '' 1
+> create_mesh program 0 variant 2 defines [] paint none color 0 cull 1 0 0
+> vertex binding 5 36 0
+> attribute pos_u 27 0
+> attribute normal_v 27 16
+> attribute vertex_color 28 32
+> instance binding 30 20 0
+> attribute anchor 9 0
+> attribute ground_frame 27 4
+> range 17 6 24 3 1
+> binds 1 7
+> triangles 1 vertices 2 indexes 6
+> mesh 37
+> mesh_set_sampler 37 1 1 1 0 1 0
+> create_ground_heights
+> heights 38
+> create_mesh program 0 variant 2 defines [DEPTH_ONLY] paint none color 4 cull 1 0 0
+> vertex binding 5 36 0
+> attribute pos_u 27 0
+> attribute normal_v 27 16
+> attribute vertex_color 28 32
+> instance binding 30 20 0
+> attribute anchor 9 0
+> attribute ground_frame 27 4
+> range 17 6 24 3 1
+> binds 1 3
+> triangles 1 vertices 2 indexes 6
+> mesh 39
+> create_ground_heights
+> heights 40
+> create_mesh program 0 variant 2 defines [] paint none color 0 cull 1 0 0
+> vertex binding 5 36 0
+> attribute pos_u 27 0
+> attribute normal_v 27 16
+> attribute vertex_color 28 32
+> instance binding 30 20 0
+> attribute anchor 9 0
+> attribute ground_frame 27 4
+> range 20 16 45 3 1
+> binds 1 3
+> triangles 1 vertices 2 indexes 6
+> mesh 41
+> mesh_set_sampler 41 1 1 0 1 1 0
+> create_ground_heights
+> heights 42
+> drop resource 31
+> tile resource 3
+> resource 43
+> paint_map_is_constant 9 'body' 1
+> create_mesh program 0 variant 2 defines [] paint none color 0 cull 0 0 0
+> vertex binding 21 36 0
+> attribute pos_u 27 0
+> attribute normal_v 27 16
+> attribute vertex_color 28 32
+> instance binding 30 20 0
+> attribute anchor 9 0
+> attribute ground_frame 27 4
+> range 30 21 6 5 4
+> binds 1 3
+> triangles 1 vertices 4 indexes 22
+> mesh 44
+> create_ground_heights
+> heights 45
+> create_mesh program 0 variant 2 defines [] paint none color 0 cull 1 0 0
+> vertex binding 21 36 0
+> attribute pos_u 27 0
+> attribute normal_v 27 16
+> attribute vertex_color 28 32
+> instance binding 30 20 0
+> attribute anchor 9 0
+> attribute ground_frame 27 4
+> range 29 2 48 5 4
+> binds 1 3
+> triangles 1 vertices 4 indexes 22
+> mesh 46
+> mesh_set_sampler 46 1 1 1 0 1 0
+> create_ground_heights
+> heights 47
+> create_mesh program 0 variant 2 defines [] paint none color 0 cull 0 0 0
+> vertex binding 21 36 0
+> attribute pos_u 27 0
+> attribute normal_v 27 16
+> attribute vertex_color 28 32
+> instance binding 30 20 0
+> attribute anchor 9 0
+> attribute ground_frame 27 4
+> range 13 8 0 5 4
+> binds 1 3
+> triangles 1 vertices 4 indexes 22
+> mesh 48
+> mesh_set_sampler 48 1 1 0 1 1 0
+> create_ground_heights
+> heights 49
+> drop resource 43
+> tile resource 2
+> resource 50
+> paint_map_is_constant 9 '' 1
+> create_mesh program 0 variant 2 defines [] paint none color 0 cull 0 0 0
+> vertex binding 5 36 0
+> attribute pos_u 27 0
+> attribute normal_v 27 16
+> attribute vertex_color 28 32
+> instance binding 30 20 0
+> attribute anchor 9 0
+> attribute ground_frame 27 4
+> range 28 11 21 4 4
+> binds 1 3
+> triangles 1 vertices 2 indexes 6
+> mesh 51
+> mesh_set_sampler 51 1 1 1 1 1 0
+> create_ground_heights
+> heights 52
+> create_mesh program 0 variant 2 defines [DEPTH_ONLY] paint none color 4 cull 0 0 0
+> vertex binding 5 36 0
+> attribute pos_u 27 0
+> attribute normal_v 27 16
+> attribute vertex_color 28 32
+> instance binding 30 20 0
+> attribute anchor 9 0
+> attribute ground_frame 27 4
+> range 28 11 21 4 4
+> binds 1 3
+> triangles 1 vertices 2 indexes 6
+> mesh 53
+> create_ground_heights
+> heights 54
+> paint_map_is_constant 9 '' 1
+> create_mesh program 0 variant 2 defines [] paint none color 0 cull 1 0 0
+> vertex binding 5 36 0
+> attribute pos_u 27 0
+> attribute normal_v 27 16
+> attribute vertex_color 28 32
+> instance binding 30 20 0
+> attribute anchor 9 0
+> attribute ground_frame 27 4
+> range 17 6 24 4 4
+> binds 1 7
+> triangles 1 vertices 2 indexes 6
+> mesh 55
+> mesh_set_sampler 55 1 1 1 0 1 0
+> create_ground_heights
+> heights 56
+> create_mesh program 0 variant 2 defines [DEPTH_ONLY] paint none color 4 cull 1 0 0
+> vertex binding 5 36 0
+> attribute pos_u 27 0
+> attribute normal_v 27 16
+> attribute vertex_color 28 32
+> instance binding 30 20 0
+> attribute anchor 9 0
+> attribute ground_frame 27 4
+> range 17 6 24 4 4
+> binds 1 3
+> triangles 1 vertices 2 indexes 6
+> mesh 57
+> create_ground_heights
+> heights 58
+> create_mesh program 0 variant 2 defines [] paint none color 0 cull 1 0 0
+> vertex binding 5 36 0
+> attribute pos_u 27 0
+> attribute normal_v 27 16
+> attribute vertex_color 28 32
+> instance binding 30 20 0
+> attribute anchor 9 0
+> attribute ground_frame 27 4
+> range 20 16 45 4 4
+> binds 1 3
+> triangles 1 vertices 2 indexes 6
+> mesh 59
+> mesh_set_sampler 59 1 1 0 1 1 0
+> create_ground_heights
+> heights 60
+> drop resource 50
+> drop paint 32
+> drop vertices 30
+> made
+> drop first
+> drop mesh 10
+> drop heights 11
+> drop mesh 12
+> drop heights 13
+> drop mesh 14
+> drop heights 15
+> drop mesh 16
+> drop heights 17
+> drop mesh 18
+> drop heights 19
+> drop mesh 24
+> drop heights 25
+> drop mesh 26
+> drop heights 27
+> drop mesh 28
+> drop heights 29
+> drop instance
+> drop program 0
+> drop texture 3
+> drop weak 9
+> drop vertices 5
+> drop indexes 6
+> drop texture 7
+> drop texture 8
+> drop weak 23
+> drop vertices 21
+> drop indexes 22
+> drop second
+> drop mesh 33
+> drop heights 34
+> drop mesh 35
+> drop heights 36
+> drop mesh 37
+> drop heights 38
+> drop mesh 39
+> drop heights 40
+> drop mesh 41
+> drop heights 42
+> drop mesh 44
+> drop heights 45
+> drop mesh 46
+> drop heights 47
+> drop mesh 48
+> drop heights 49
+> drop mesh 51
+> drop heights 52
+> drop mesh 53
+> drop heights 54
+> drop mesh 55
+> drop heights 56
+> drop mesh 57
+> drop heights 58
+> drop mesh 59
+> drop heights 60
+< tile 2
+> create_tile_resources
+> has_data_for_pass 1 1
+> tile geometry
+> metadata 48
+> frame info 0 0 1
+> paint_f32 7
+> = 80000000
+> paint_bool 8
+> = 0
+> paint_enum 4
+> = 2
+> shadow_frame 1
+> shadow_map_texture
+> texture 1
+> geometry_vertices 0
+> vertices 2
+> paint_is_constant 9 1
+> id
+> paint_attributes layer-7
+> paint 3
+> create_texture 0 1 0 0 0 0
+> texture 4
+> write_texture 4 1 1 4 994f76653e2a3951
+> tile resource 0
+> resource 5
+> buffer 5 0
+> buffer 5 1
+> buffer 5 2
+> buffer 5 4
+> drop resource 5
+> tile resource 3
+> resource 6
+> buffer 6 0
+> buffer 6 1
+> buffer 6 2
+> buffer 6 4
+> drop resource 6
+> tile resource 0
+> resource 7
+> buffer 7 0
+> buffer 7 1
+> buffer 7 2
+> buffer 7 4
+> drop resource 7
+> drop paint 3
+> drop vertices 2
+> drop texture 1
+> made
+> create_tile_resources
+> has_data_for_pass 1 1
+> tile geometry
+> metadata 40
+> frame info 0 0 1
+> paint_f32 7
+> = 80000000
+> paint_bool 8
+> = 0
+> paint_enum 4
+> = 2
+> shadow_frame 1
+> shadow_map_texture
+> texture 8
+> geometry_vertices 0
+> vertices 9
+> paint_is_constant 9 0
+> id
+> paint_attributes layer-7
+> no paint
+> tile resource 0
+> resource 10
+> buffer 10 0
+> buffer 10 1
+> buffer 10 2
+> buffer 10 4
+> drop resource 10
+> drop vertices 9
+> drop texture 8
+> made
+> drop first
+> drop instance
+> drop program 0
+> drop texture 4
+> drop second
+< tile 1000 50
+> 7088 0c145a1c366209cd
+< tile 2000 50
+> 6400 3b255108c4ecfe9c
+< tile 3000 50
+> 5420 5863506b5532d79e
+< tile 4000 50
+> 7221 c63dbf1685baac65
+< tile 5000 50
+> 6917 05d80cb0e673ceca
+< tile 6000 50
+> 6907 e929a7c9442a1423
+< tile 7000 50
+> 6242 1a12445f7c5fe474
+< tile 8000 50
+> 5576 ad3af209f8e142f4
+< tile 9000 50
+> 8417 495427d347dc5fe0
+< tile 10000 50
+> 5401 617d3471d45a27c9
+< tile 11000 50
+> 5966 5b8743d076f021d9
+< tile 12000 50
+> 7304 c832b5bb1f75b9d7
+< tile 13000 50
+> 6242 e48f60ad64eca329
+< tile 14000 50
+> 6939 90f67924db34451f
+< tile 15000 50
+> 6568 7ae1a5fefa009654
+< tile 16000 50
+> 5992 d51e4a45e4080b4f
+< tile 17000 50
+> 6933 1f231b4b0f3dd854
+< tile 18000 50
+> 6892 fabe4fbf3f8d3a56
+< tile 19000 50
+> 5011 d004d96a61ceb600
+< tile 20000 50
+> 7065 8747b17f451a38c9
+< tile 21000 50
+> 6710 5fc0d14763e57f06
+< tile 22000 50
+> 6096 5fb2aeba5fb6aa0f
+< tile 23000 50
+> 5420 c712994a61cbda3b
+< tile 24000 50
+> 6238 95673096be5c8794
+< tile 25000 50
+> 7385 f6230edca72e2b7a
+< tile 26000 50
+> 6310 253cdb7cf29cf021
+< tile 27000 50
+> 5254 72fffc341010fe56
+< tile 28000 50
+> 6639 61f7741148f1a4b9
+< tile 29000 50
+> 7301 e3d2bce65d1805be
+< tile 30000 50
+> 6776 44ead171805cfbb4
+< tile 31000 50
+> 6687 edf38952df839b0a
+< tile 32000 50
+> 6088 ac60e81f04d445ba
+< tile 33000 50
+> 6710 e35d0c6009e83ef5
+< tile 34000 50
+> 6667 8633d9cc5b11908b
+< tile 35000 50
+> 8113 b23b7604678b4bd0
+< tile 36000 50
+> 7562 336b7731b2bbd5bf
+< tile 37000 50
+> 7320 a2d39a45c90dfb18
+< tile 38000 50
+> 6267 265aeb68696309d4
+< tile 39000 50
+> 8210 ddd7e971ec421ec2
+< tile 40000 50
+> 6065 44fec69a8c0ff04c
+< prepare 1
+> prepare
+> frame info 0 0 1
+> frame view
+> view info 400eb36273d00677 85 c0004f1b88835d28 c052f59cb8b600bf c0166f324a7372c0
+> height_meters_per_world_unit = 417809bec22f1990
+> paint_f32 7
+> = 3f434d0c
+> paint_bool 8
+> = 1
+> paint_f32 7
+> = 3f434d0c
+> paint_enum 4
+> = 0
+> shadow_frame 0
+> id
+> paint_is_constant 9 0
+> tile_count 0
+> light 0 nan 00000000 3f800000 nan nan 3f27dfda 3db3a7c6 nan
+> paint_color_constant_or 6 3f800000 3f800000 3f800000 3f800000
+> = 3f6dd345 3f6ada9f 3f33b400 nan
+> paint_rotation_degrees 0
+> = 3727c5ac
+> paint_f32_constant_or 1 00000000
+> = 00000000
+> paint_f32_constant_or 2 00000000
+> = c12ae679
+> paint_f32_constant_or 3 3f800000
+> = 3f3cf547
+> paint_f32_constant_or 5 00000000
+> = 421b71b7
+> paint_enum 4
+> = 0
+> main
+> set_block 0 props nan nan nan nan 00000000 00000000 3f800000 nan bcc3e343 bf783822 3e79579f 3f434d0c nan nan 3ec66d0b 00000000 00000000 00000000 00000000 nan 3727c5ac 00000000 c12ae679 3f3cf547 421b71b7 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+> prepared
+> prepare
+> frame info 0 0 1
+> frame view
+> view info 4014f1f7c42c664e 92 c01b6eba8bfe9693 c037e473522fb4dc c06513e37f2d08eb
+> height_meters_per_world_unit = 416297c7fa6ccd37
+> paint_f32 7
+> = 3f434d0c
+> paint_bool 8
+> = 1
+> paint_f32 7
+> = 3f434d0c
+> paint_enum 4
+> = 0
+> shadow_frame 0
+> id
+> paint_is_constant 9 1
+> tile_count 0
+> light 0 00000000 00000000 00000000 3cc7a630 3f44af1a 3ef5a78e 3f62e754 3d93324e
+> paint_color_constant_or 6 3f800000 3f800000 3f800000 3f800000
+> = nan 3e864c57 3f15024c 3f74cba1
+> paint_rotation_degrees 0
+> = c31842f9
+> paint_f32_constant_or 1 00000000
+> = 3727c5ac
+> paint_f32_constant_or 2 00000000
+> = c4340000
+> paint_f32_constant_or 3 3f800000
+> = 41ad92c5
+> paint_f32_constant_or 5 00000000
+> = c22d8c9d
+> paint_enum 4
+> = 0
+> main
+> set_block 0 props nan 3e806b96 3f0e7cb7 3f74cba1 00000000 00000000 3f800000 3ed628bf be38b652 becf5eca bf65765e 3f434d0c 3af73e59 3f0d2dc8 3e488339 00000000 00000000 00000000 00000000 3f76ccdb c31842f9 3727c5ac c4340000 41ad92c5 c22d8c9d 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000 00000000
+> prepared
+> prepare
+> frame info 0 1 1
+> frame view
+> view info 40298ecfef1c8950 46 3fde3fb81f89a9c0 c049f45426dbdef4 40481985d595ecb8
+> height_meters_per_world_unit = 413e6be1b8935162
+> paint_f32 7
+> = nan
+> paint_bool 8
+> = 1
+> paint_f32 7
+> = nan
+> paint_enum 4
+> = 0
+> shadow_frame 1
+> shadow_map_texture
+> texture 1
+> id
+> paint_is_constant 9 1
+> tile_count 0
+> light 1 bf130414 3ed1ba8d 3eb6969d 3f474d36 3f51cf7f bf800000 00000000 3fc00000
+> ambient 3e8e4370 3e63ab22 00000000 3f0efcdc 3e9dc8d2
+> paint_color_constant_or 6 3f800000 3f800000 3f800000 3f800000
+> = 3f800000 3f012d2d 3f42bdf1 3d43563a
+> paint_rotation_degrees 0
+> = c4340000
+> paint_f32_constant_or 1 00000000
+> = b58637bd
+> paint_f32_constant_or 2 00000000
+> = 358637bd
+> paint_f32_constant_or 3 3f800000
+> = 40fb5dfe
+> paint_f32_constant_or 5 00000000
+> = 4185d1b3
+> paint_enum 4
+> = 0
+> main
+> set_block 0 props 3d43563a 3cc521d7 3d149847 3d43563a bed26b7b 3f4acbf9 3ee70031 3f800000 bf07fdc4 bf5802b6 3d9c515e nan 3f116c73 3f23357d 00000000 00000000 3bd2407a 3b8f5590 00000000 00000000 c4340000 b58637bd 358637bd 40fb5dfe 4185d1b3 00000000 00000000 00000000 3eb25370 3f3a4c26 3b7ef528 3e823b8f bf78ba03 3f225bf3 bf04c712 be99caed 3e5463f5 3f0df80b 3ed1eea7 3e4572da bf53ead4 bb4aed1e 3f586a55 bf1aa9d7 be084b86 3ec9cf76 3f7e8351 3f48bf24
+> drop texture 1
+> prepared
+> drop tiles
+> drop instance
+> drop program 0
+< prepare 2
+> create_tile_resources
+> has_data_for_pass 1 1
+> tile geometry
+> metadata 20
+> frame info 0 0 1
+> paint_f32 7
+> = 80000000
+> paint_bool 8
+> = 0
+> paint_enum 4
+> = 2
+> shadow_frame 1
+> shadow_map_texture
+> texture 1
+> geometry_vertices 0
+> vertices 2
+> paint_is_constant 9 1
+> id
+> paint_attributes layer-7
+> paint 3
+> create_texture 0 1 0 0 0 0
+> texture 4
+> write_texture 4 1 1 4 994f76653e2a3951
+> tile resource 1
+> resource 5
+> buffer 5 0
+> buffer 5 1
+> buffer 5 2
+> buffer 5 4
+> create_vertices 4 36 144 88b0a3e1523f824b
+> vertices 6
+> create_indexes 9 de5c4c47ae94261d
+> indexes 7
+> image_count 5 = 0
+> image_count 5 = 0
+> downgrade 5
+> weak 8
+> create_mesh program 0 variant 3 defines [SHADOWS] paint 3 color 0 cull 1 0 0
+> vertex binding 6 36 0
+> attribute pos_u 27 0
+> attribute normal_v 27 16
+> attribute vertex_color 28 32
+> instance binding 2 20 0
+> attribute anchor 9 0
+> attribute ground_frame 27 4
+> range 11 29 19 7 1
+> binds 1 4
+> binds 1 1
+> triangles 1 vertices 4 indexes 7
+> create_mesh fails
+> drop resource 5
+> drop paint 3
+> drop vertices 2
+> drop texture 1
+> error NativeError: failed
+> nothing
+> create_tile_resources
+> has_data_for_pass 1 1
+> tile geometry
+> metadata 36
+> frame info 0 0 1
+> paint_f32 7
+> = 80000000
+> paint_bool 8
+> = 0
+> paint_enum 4
+> = 2
+> shadow_frame 1
+> shadow_map_texture
+> texture 9
+> geometry_vertices 0
+> vertices 10
+> paint_is_constant 9 1
+> id
+> paint_attributes layer-7
+> paint 11
+> tile resource 0
+> resource 12
+> buffer 12 0
+> buffer 12 1
+> buffer 12 2
+> buffer 12 4
+> drop resource 12
+> tile resource 1
+> no resource
+> drop paint 11
+> drop vertices 10
+> drop texture 9
+> made
+> prepare
+> is_alive 8 = 1
+> frame info 0 0 1
+> frame view
+> view info 40056cdedce08b15 70 4015b447f3537c0c c03912790d032a94 c06071a05b4f0386
+> height_meters_per_world_unit = 417000df30accfe9
+> paint_f32 7
+> paint_f32 fails
+> paint_bool 8
+> = 0
+> paint_f32 7
+> = 80000000
+> paint_enum 4
+> = 2
+> shadow_frame 1
+> shadow_map_texture
+> texture 13
+> id
+> paint_is_constant 9 1
+> tile_count 2
+> light 1 3ed4ea07 3f40cea2 bf3bc383 3fc00000 3f61c5a3 3f4791d8 3fc00000 3e9b62f6
+> paint_color_constant_or 6 3f800000 3f800000 3f800000 3f800000
+> = 3f703522 3d77c697 3f7a2e54 3eefc65c
+> paint_rotation_degrees 0
+> = b58637bd
+> paint_f32_constant_or 1 00000000
+> = 00000000
+> paint_f32_constant_or 2 00000000
+> = nan
+> paint_f32_constant_or 3 3f800000
+> = 41687d7a
+> paint_f32_constant_or 5 00000000
+> = c1a00000
+> paint_enum 4
+> = 2
+> main
+> set_block 0 props 3ee0fbba 3ce81264 3eea531a 3eefc65c be8691b0 3f36d353 bf26154d 3f23689b 3f573010 bebe7056 3ec9a0dd 80000000 3f800000 3f408a65 3f11dcce 00000000 00000000 00000000 00000000 3f592742 b58637bd 00000000 nan 41687d7a c1a00000 00000002 00000000 00000000 3f269153 3f570ca1 3f21b5f4 3f4db994 3b52bed1 3ea7d655 3f19fd50 be804eca 3eb63aaa bf6b33e7 bef5f724 3ecebe7f 3e25a8ab 3ecb7d8e 3f21fd1b 3f2a4786 3eeeda76 bd1418b7 bf7bb555 be8b39fc
+> tile 0
+> has_data_for_pass 1 1
+> tile geometry
+> tile id 4/0/4/9/7
+> tile draw_id 6/0/4/6/2
+> take_tile_changes 4/0/4/9/7 13
+> tile_resources_and_allocator 4/0/4/9/7
+> tile 1
+> has_data_for_pass 1 1
+> tile geometry
+> tile id 5/-1/3/4/1
+> tile draw_id 4/0/4/8/9
+> take_tile_changes 5/-1/3/4/1 6
+> tile_resources_and_allocator 5/-1/3/4/1
+> paint_is_constant 9 1
+> id
+> paint_attributes layer-7
+> no paint
+> drop texture 13
+> prepared
+> prepare
+> is_alive 8 = 1
+> frame info 0 0 1
+> frame view
+> view info 402224e13e9c8efa 98 401667a02abf1f78 c01880fae4a49930 403355a9bc6a3a70
+> height_meters_per_world_unit = 41814d989ee6c0c3
+> paint_f32 7
+> = 3fc00000
+> paint_bool 8
+> = 0
+> paint_f32 7
+> = 3fc00000
+> paint_enum 4
+> = 2
+> shadow_frame 1
+> shadow_map_texture
+> texture 14
+> id
+> paint_is_constant 9 0
+> tile_count 2
+> light 1 3ea83839 bff11277 bf970c79 3f191d07 3d118e52 bf800000 3f000000 3becb6d3
+> paint_color_constant_or 6 3f800000 3f800000 3f800000 3f800000
+> = 3f800000 3f800000 3f2f88fd 3e69819e
+> paint_rotation_degrees 0
+> = b58637bd
+> paint_f32_constant_or 1 00000000
+> = 3727c5ac
+> paint_f32_constant_or 2 00000000
+> = 42b40000
+> paint_f32_constant_or 3 3f800000
+> = 41a937fe
+> paint_f32_constant_or 5 00000000
+> = 4341a10e
+> paint_enum 4
+> = 2
+> main
+> set_block 0 props 3e69819e 3e69819e 3e201c8f 3e69819e 3f2455cc bf0f0080 bf06769f 3eb6b6b7 3ee7b5a4 3f1c88da bf262a15 3f800000 3ea1f65c 3b34414a 00000000 00000000 00000000 00000000 00000000 3f7f1349 b58637bd 3727c5ac 42b40000 41a937fe 4341a10e 00000002 00000000 00000000 bce29daa 3f4c433a 3f7143b8 3f3e2358 3ddcb79f be968939 3de1d97e be4ed12b bf2cf25b 3f29a89a 3f780698 bf66429c bf49b454 3f0fb96d bf697148 bf03fa88 3eb05f81 bf3d23b5 3d67df49 3f0c3b36
+> tile 0
+> has_data_for_pass 1 1
+> tile geometry
+> tile id 4/0/4/9/7
+> tile draw_id 6/0/4/6/2
+> take_tile_changes 4/0/4/9/7 11
+> tile_resources_and_allocator 4/0/4/9/7
+> tile 1
+> has_data_for_pass 1 1
+> tile geometry
+> tile id 5/-1/3/4/1
+> tile draw_id 4/0/4/8/9
+> take_tile_changes 5/-1/3/4/1 9
+> tile_resources_and_allocator 5/-1/3/4/1
+> paint_is_constant 9 0
+> id
+> paint_attributes layer-7
+> paint 15
+> drop paint 15
+> drop texture 14
+> prepared
+> prepare
+> is_alive 8 = 1
+> frame info 0 0 1
+> frame view
+> view info 4016b7351ada90f9 58 40108fb0764a6d84 c04f768b98fae95a c04957ad7a96e380
+> height_meters_per_world_unit = 410635fbbfee2448
+> paint_f32 7
+> = 3fc00000
+> paint_bool 8
+> = 0
+> paint_f32 7
+> = 3fc00000
+> paint_enum 4
+> = 2
+> shadow_frame 1
+> shadow_map_texture
+> texture 16
+> id
+> paint_is_constant 9 1
+> tile_count 2
+> light 0 bf922c8c 3fc11d59 bdb2a30f 3f800000 3f2e0f44 3e92cf95 3f56dba9 3f0c04e6
+> ambient 00000000 3ee65a21 bf800000 3f546598 3f800000
+> paint_color_constant_or 6 3f800000 3f800000 3f800000 3f800000
+> = 3f800000 3f800000 3f800000 3f800000
+> paint_rotation_degrees 0
+> = c2cef2d0
+> paint_f32_constant_or 1 00000000
+> = 3727c5ac
+> paint_f32_constant_or 2 00000000
+> = 4290d7bf
+> paint_f32_constant_or 3 3f800000
+> = 40ddb6cd
+> paint_f32_constant_or 5 00000000
+> = 41464520
+> paint_enum 4
+> = 2
+> main
+> set_block 0 props 3f800000 3f800000 3f800000 3f800000 bf1a56f9 3f4be711 bd3c9dbc 3f0c04e6 3e3b5373 bea49d51 bf6dd74a 3f800000 3f800000 3ed70050 3d88e5a3 00000000 00000000 3deb5248 00000000 00000000 c2cef2d0 3727c5ac 4290d7bf 40ddb6cd 41464520 00000002 00000000 00000000 bec194f3 bf133ac6 3eda095f bf29afb9 3f066d0b 3ca563ac bf63f1e7 3e8e807f 3f6dde4d 3f62fc36 3f6b0240 bf785135 bf266153 3f20c3ea 3ec9164c bef52cff 3f23ef0e be423cfb 3d598cbe be5f3e2b
+> tile 0
+> has_data_for_pass 1 1
+> tile geometry
+> tile id 4/0/4/9/7
+> tile draw_id 6/0/4/6/2
+> take_tile_changes 4/0/4/9/7 12
+> tile_resources_and_allocator 4/0/4/9/7
+> tile 1
+> has_data_for_pass 1 1
+> tile geometry
+> tile id 5/-1/3/4/1
+> tile draw_id 4/0/4/8/9
+> take_tile_changes 5/-1/3/4/1 6
+> tile_resources_and_allocator 5/-1/3/4/1
+> paint_is_constant 9 0
+> id
+> paint_attributes layer-7
+> paint 17
+> drop paint 17
+> drop texture 16
+> prepared
+> drop tiles
+> drop instance
+> drop texture 4
+> drop weak 8
+> drop vertices 6
+> drop indexes 7
+> drop program 0
+< prepare 1000 25
+> 6926 c41267172b8c19bb
+< prepare 2000 25
+> 9019 5a39cd7875691551
+< prepare 3000 25
+> 8793 98ac4a67bca60107
+< prepare 4000 25
+> 7528 db39b588e07cad65
+< prepare 5000 25
+> 7064 fbeb2eb01e7f5feb
+< prepare 6000 25
+> 6792 884def58ec11ab41
+< prepare 7000 25
+> 6709 ff95d662a4ab0c3e
+< prepare 8000 25
+> 8374 ff9dbb9ff0f5bdf3
+< prepare 9000 25
+> 7962 92c9a0fcd0e489c3
+< prepare 10000 25
+> 7801 09cff7db7c37631b
+< prepare 11000 25
+> 7655 6ec9620e0efc2002
+< prepare 12000 25
+> 7040 29cc29dc5f21bbd9
+< prepare 13000 25
+> 7079 c952349d45be4328
+< prepare 14000 25
+> 8224 abaff91bc76f49c6
+< prepare 15000 25
+> 7897 b847e0226c800315
+< prepare 16000 25
+> 6808 5386bff1e7a13594
+< prepare 17000 25
+> 7162 6a608d360881c198
+< prepare 18000 25
+> 9935 44a3bb4cd4b4b63e
+< prepare 19000 25
+> 7644 99268c81e75fb554
+< prepare 20000 25
+> 6974 0553a1a2c01d7cda
+< prepare 21000 25
+> 7970 161fbf8620145ca5
+< prepare 22000 25
+> 8337 f5ade4726fbeb06d
+< prepare 23000 25
+> 7212 fd8fafd248181c3b
+< prepare 24000 25
+> 7049 37396c7d54faa46c
+< prepare 25000 25
+> 7771 42734380eb061c46
+< prepare 26000 25
+> 6986 0f9e8ad479aa4699
+< prepare 27000 25
+> 7556 f0f65ab3e561df66
+< prepare 28000 25
+> 9592 a4f9e271644f63bf
+< prepare 29000 25
+> 8755 391295e1bc7c244b
+< prepare 30000 25
+> 8666 2716387a1a7cbe91
+< prepare 31000 25
+> 8254 7c650f0fac15f6a0
+< prepare 32000 25
+> 8359 0b07006d2ee6f27c
+< prepare 33000 25
+> 5949 82271e4444d93e27
+< prepare 34000 25
+> 7573 4ccf7b6f29b9aaed
+< prepare 35000 25
+> 6824 987050fa34fb7015
+< prepare 36000 25
+> 7567 50417bc0b0a23d5f
+< prepare 37000 25
+> 11756 71daf722771c08ef
+< prepare 38000 25
+> 6860 ee66e08a566f5013
+< prepare 39000 25
+> 10961 dc8d7df78f288400
+< prepare 40000 25
+> 6570 388d5362fbc3487e
+< prepare 41000 25
+> 7058 bc288bf20ee814f6
+< prepare 42000 25
+> 7660 7946bd777973420a
+< prepare 43000 25
+> 7477 113c5c7095469dde
+< prepare 44000 25
+> 7702 bd60e7973df3ce6b
+< prepare 45000 25
+> 6108 06c19b54e532111f
+< prepare 46000 25
+> 8534 ec3e629b55655244
+< prepare 47000 25
+> 7281 72632fd4aa672bb3
+< prepare 48000 25
+> 8171 f2ebf66ca0b9765e
+< prepare 49000 25
+> 7526 811e0c266747426a
+< prepare 50000 25
+> 10990 c3dd8b160a285be0
+< prepare 51000 25
+> 9796 79bc9cf89ef84566
+< prepare 52000 25
+> 6417 0a04502e1b9e632b
+< prepare 53000 25
+> 7402 56b14ccaeaa9169f
+< prepare 54000 25
+> 6686 479283fcfb7c1a6e
+< prepare 55000 25
+> 6399 dbba0679b5b40b42
+< prepare 56000 25
+> 7946 42dc276ded7d2855
+< prepare 57000 25
+> 7345 5e84c13608039ece
+< prepare 58000 25
+> 7825 91400f69f84c4d21
+< prepare 59000 25
+> 9571 894ceffa3524fb00
+< prepare 60000 25
+> 6682 b7eac167ba4b5686
+< prepare 61000 25
+> 10619 92edffb1edc4e298
+< prepare 62000 25
+> 8376 cc942d3cca1bdb88
+< prepare 63000 25
+> 9021 9341defc0853ac25
+< prepare 64000 25
+> 7186 bfb2335c0d9ce08c
+< prepare 65000 25
+> 9074 ed7ea201286c6133
+< prepare 66000 25
+> 6245 d382c28b6188840b
+< prepare 67000 25
+> 8967 0d79d63faa45ff70
+< prepare 68000 25
+> 8585 e36e93c24d1d75c4
+< prepare 69000 25
+> 11637 6e12f471c6566ac0
+< prepare 70000 25
+> 8351 21df92dbcd8c4786
+< prepare 71000 25
+> 6308 ffbfa919f2ee73a6
+< prepare 72000 25
+> 7338 664151cb1d921e0b
+< prepare 73000 25
+> 9413 0e0bb9c6904a3abd
+< prepare 74000 25
+> 7618 6197f26f43160dd1
+< prepare 75000 25
+> 7647 a5a80be85ec40d88
+< prepare 76000 25
+> 7244 a88f9d792dcbd743
+< prepare 77000 25
+> 6825 c691d1a2c2c3d01a
+< prepare 78000 25
+> 10039 1fe69d25f5302da9
+< prepare 79000 25
+> 6989 174455e20d0b1020
+< prepare 80000 25
+> 9314 446422a4db975b0e
+< hit 1
+> paint_f32 7
+> = 3f434d0c
+> eval_paint_f32 3
+> = 4161e9fb
+> eval_paint_f32 5
+> = 415517b4
+> paint_enum 4
+> = 0
+> hit info 1 1
+> view info 402dedee05380854 88 4002e156a1c347d8 4050484307e5f62e 4053c6eb5bf28330
+> feature_ring 0
+> = 52,38 38,17
+> ground_height 52,38 = 4039d340692963f0
+> viewport_point 404a000000000000 4043000000000000 4043925dd494b1f8
+> = 4189ea69 c19bc745
+> ground_height 38,17 = 404c6342a0b44224
+> viewport_point 4043000000000000 4031000000000000 40518600205a2112
+> = 42a9ffed 429625cd
+> miss
+> drop program 0
+< hit 2
+> paint_f32 7
+> = 80000000
+> miss
+> drop program 0
+< hit 3
+> paint_f32 7
+> = 3f22df77
+> eval_paint_f32 3
+> = nan
+> eval_paint_f32 5
+> = 80000000
+> paint_enum 4
+> = 0
+> hit info 1 3
+> view info 4010f5d993ce102e 23 4002ff044db1eca4 c035e4ef121887f4 c048c2519bbd5634
+> feature_ring 0
+> =
+> feature_ring 1
+> =
+> feature_ring 2
+> = 37,38 3,31 35,27
+> ground_height 37,38 = 404bdba963dfc7d6
+> viewport_point 4042800000000000 4043000000000000 404bdba963dfc7d6
+> = 412d7a47 c0d07ecd
+> ground_height 3,31 = 4055c9302a8c9016
+> viewport_point 4008000000000000 403f000000000000 4055c9302a8c9016
+> = 41f8a535 41713b6d
+> ground_height 35,27 = 4047672fa846b5b3
+> viewport_point 4041800000000000 403b000000000000 4047672fa846b5b3
+> = 426334cc 41b7ea6e
+> miss
+> drop program 0
+< hit 4
+> paint_f32 7
+> = 3f16332c
+> eval_paint_f32 3
+> = 41bd3545
+> eval_paint_f32 5
+> = 80000000
+> paint_enum 4
+> = 0
+> hit info 0 1
+> view info 4014da246ccf7f4a 21 3fb030e762f92400 40550a122599b00c c036033aa83d97b0
+> feature_ring 0
+> = 20,22
+> viewport_point 4034000000000000 4036000000000000 0000000000000000
+> = 428f18bb 42991bcc
+> miss
+> drop program 0
+< hit 5
+> paint_f32 7
+> = 3ec2df2c
+> eval_paint_f32 3
+> = 41172ce3
+> eval_paint_f32 5
+> = 422cbbf6
+> paint_enum 4
+> paint_enum fails
+> hit info 0 0
+> view info 3fa135ca8ec71b00 26 3ffcdffe498b4800 c01885eb68eabcc0 c0548c406becf5a7
+> miss
+> drop program 0
+< hit 6
+> paint_f32 7
+> = 00000000
+> miss
+> drop program 0
+< hit 1000 100
+> 1332 90e08a24621fe6b1
+< hit 2000 100
+> 1356 a489ba033d6b0548
+< hit 3000 100
+> 1412 1c480379cf310412
+< hit 4000 100
+> 1353 5744b901b237016f
+< hit 5000 100
+> 1615 9b4c4377c9c18855
+< hit 6000 100
+> 1387 e8d414f058f2d258
+< hit 7000 100
+> 1547 6d470adc8ef583d9
+< hit 8000 100
+> 1449 2e0bbb719e206c4a
+< hit 9000 100
+> 1460 84d2e623cc136962
+< hit 10000 100
+> 1361 a7bd6fc6b9322ea9
+< hit 11000 100
+> 1463 5a35acf4e1d24905
+< hit 12000 100
+> 1468 f3175b39e5e89e39
+< hit 13000 100
+> 1480 3c5f31bdc2d01535
+< hit 14000 100
+> 1435 4aed32b46458c9dc
+< hit 15000 100
+> 1325 23cf8b301f6716ca
+< hit 16000 100
+> 1375 7355188bc69599d6
+< hit 17000 100
+> 1485 600c37759ced70d8
+< hit 18000 100
+> 1367 f01d315d21efd80b
+< hit 19000 100
+> 1432 56cc02f45de187e4
+< hit 20000 100
+> 1529 a28c76d850296c0a
+< hit 21000 100
+> 1393 05b85133f853eb7c
+< hit 22000 100
+> 1338 43abde53b9666fd2
+< hit 23000 100
+> 1425 37004ba238f533d5
+< hit 24000 100
+> 1498 06062f8f70c61e2e
+< hit 25000 100
+> 1541 384a118df4bcf45b
+< hit 26000 100
+> 1347 962766727bb80081
+< hit 27000 100
+> 1424 6c60358ffa00113b
+< hit 28000 100
+> 1294 2a032a63981c5ed9
+< hit 29000 100
+> 1586 31fedd78e3b15cc4
+< hit 30000 100
+> 1462 8529e23f3c95e85c
+< hit 31000 100
+> 1419 cf3a189d230a16e7
+< hit 32000 100
+> 1350 cb6782edef143cb2
+< hit 33000 100
+> 1478 72cd5181429ea20f
+< hit 34000 100
+> 1486 8f3d6d9c06a030a9
+< hit 35000 100
+> 1529 559b332ab6adcf14
+< hit 36000 100
+> 1292 9e1a9b45a9742419
+< hit 37000 100
+> 1409 7f1e3b9db939d3ce
+< hit 38000 100
+> 1368 4caacebdcc1e1333
+< hit 39000 100
+> 1265 eeb2fff3f9b77204
+< hit 40000 100
+> 1272 0ae1008a75c5c3f8
+< build 1000000 100
+> 2663 6c4dc7a099b3998b
+< build 1001000 100
+> 2758 661d59453d1c7e8d
+< build 1002000 100
+> 2691 4edb021be35090a8
+< build 1003000 100
+> 2929 1c8867aa9835aae7
+< build 1004000 100
+> 3154 ae19b5b3768ed609
+< update 1000000 100
+> 1866 dbf03de34607acd3
+< update 1001000 100
+> 2236 18bf878866b9ee44
+< update 1002000 100
+> 1909 f6b4c61f4a755ef4
+< update 1003000 100
+> 1843 8049d436d95a484a
+< update 1004000 100
+> 1840 84eb85620f01b46b
+< update 1005000 100
+> 1844 8fb37633dc7cc5ad
+< update 1006000 100
+> 1978 94d062597da9c336
+< update 1007000 100
+> 2121 9e182b1dfb504062
+< update 1008000 100
+> 2069 2aed4bb5afa4d6fd
+< update 1009000 100
+> 1880 0702bdcf0523bdd9
+< update 1010000 100
+> 2264 ca10d483f9af8dce
+< update 1011000 100
+> 1795 bc58fe8b14e83cd2
+< update 1012000 100
+> 1898 f7b732b2da4b3a57
+< update 1013000 100
+> 1881 cfcac29b58fba119
+< update 1014000 100
+> 1987 e75fcdbccfc4dbfd
+< update 1015000 100
+> 2075 974be5e548a670b2
+< update 1016000 100
+> 1819 dc19c9184a82462e
+< update 1017000 100
+> 2314 d31ecb3b5495900a
+< update 1018000 100
+> 1665 c73dda39117b1be6
+< update 1019000 100
+> 1803 ec6702809bc3cd31
+< prepare 1000000 25
+> 9258 16eb8c5df7536640
+< prepare 1001000 25
+> 7045 171abe1acbc15dde
+< prepare 1002000 25
+> 7024 61de94de3cfb27e7
+< prepare 1003000 25
+> 6400 2b19fc5c5054f157
+< prepare 1004000 25
+> 6909 8155a250e55e6fc5
+< prepare 1005000 25
+> 9022 15ac3b00fd15488c
+< prepare 1006000 25
+> 6899 158420a355b2abf7
+< prepare 1007000 25
+> 6118 ba2c1346e7f4abb4
+< prepare 1008000 25
+> 8305 c2b4145bdee56b00
+< prepare 1009000 25
+> 9532 1fb27b7bd282f253
+< prepare 1010000 25
+> 7106 fad6134017f8d15d
+< prepare 1011000 25
+> 7525 66f28698d3a521e0
+< prepare 1012000 25
+> 8464 dab815fc3a729e0a
+< prepare 1013000 25
+> 6745 20fb7ebfcd80d3f6
+< prepare 1014000 25
+> 7564 e26b5c353a8ef996
+< prepare 1015000 25
+> 8067 469b6da2b1109e77
+< prepare 1016000 25
+> 9332 f3e0e64ae17c2f72
+< prepare 1017000 25
+> 7686 fd25a70a4e276f33
+< prepare 1018000 25
+> 9511 7d8661f09e9c75e9
+< prepare 1019000 25
+> 7729 34176cd7ee097e83
+< hit 1000000 100
+> 1291 7c4bf498dc77d5bc
+< hit 1001000 100
+> 1333 d53afdc8dae1b2c1
+< hit 1002000 100
+> 1426 5684dd9d3c4c9b10
+< hit 1003000 100
+> 1251 057400d46523a54f
+< hit 1004000 100
+> 1490 721c54ca9ee6bf9b
+< hit 1005000 100
+> 1362 1c488b1077b833c0
+< hit 1006000 100
+> 1307 cda4142fe350260a
+< hit 1007000 100
+> 1448 9aa93d3b1651e20f
+< hit 1008000 100
+> 1388 2bfca250f459b7f9
+< hit 1009000 100
+> 1329 6c2ae4b8bc188940
+< hit 1010000 100
+> 1463 39230ca006c145e4
+< hit 1011000 100
+> 1406 d4c04bf91a66e2a2
+< hit 1012000 100
+> 1395 bff3f25dd5f96bfa
+< hit 1013000 100
+> 1362 da73b4a7f10f1f7d
+< hit 1014000 100
+> 1416 16f9f848603f5214
+< hit 1015000 100
+> 1299 8c55785382446af7
+< hit 1016000 100
+> 1360 f1ff6f4f3e3b7f93
+< hit 1017000 100
+> 1314 a946a6d982a73ea2
+< hit 1018000 100
+> 1339 c8c1390a9527d70c
+< hit 1019000 100
+> 1185 1a91deec77c3e22e

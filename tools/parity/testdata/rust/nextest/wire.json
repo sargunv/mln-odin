@@ -1,0 +1,17 @@
+{
+"package": "mln-rs-wire",
+"binaries": [
+ {"binary_id":"mln-rs-wire","binary_name":"mln_wire","cargo_kind":"lib"}
+],
+"tests": [
+ {"binary_id":"mln-rs-wire","path":"payload::tests::large_arrays_travel_beside_the_message","result":"pass"},
+ {"binary_id":"mln-rs-wire","path":"payload::tests::missing_payloads_are_errors","result":"pass"},
+ {"binary_id":"mln-rs-wire","path":"shared::tests::the_copies_forget_dead_values_and_an_unsent_message_defines_nothing","result":"pass"},
+ {"binary_id":"mln-rs-wire","path":"shared::tests::values_cross_once","result":"pass"},
+ {"binary_id":"mln-rs-wire","path":"tests::a_length_past_the_bytes_left_is_an_error","result":"pass"},
+ {"binary_id":"mln-rs-wire","path":"tests::truncated_input_is_an_error","result":"pass"},
+ {"binary_id":"mln-rs-wire","path":"tests::values_ask_the_context_for_their_parts","result":"pass"},
+ {"binary_id":"mln-rs-wire","path":"tests::values_round_trip","result":"pass"},
+ {"binary_id":"mln-rs-wire","path":"tests::varints_past_64_bits_are_errors","result":"pass"}
+]
+}

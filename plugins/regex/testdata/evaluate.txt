@@ -1,0 +1,818 @@
+match		^I-\\d+	0
+replace		^I-\\d+		=	
+replace		^I-\\d+	US-$1	=	
+replace		^I-\\d+	<$0>	=	
+replace		^I-\\d+	${num}:$kind	=	
+replace		^I-\\d+	$1a	=	
+replace		^I-\\d+	${1}a	=	
+replace		^I-\\d+	$$	=	
+replace		^I-\\d+	$	=	
+replace		^I-\\d+	東$9${nope}	=	
+match		Route (\\d+)	0
+replace		Route (\\d+)		=	
+replace		Route (\\d+)	US-$1	=	
+replace		Route (\\d+)	<$0>	=	
+replace		Route (\\d+)	${num}:$kind	=	
+replace		Route (\\d+)	$1a	=	
+replace		Route (\\d+)	${1}a	=	
+replace		Route (\\d+)	$$	=	
+replace		Route (\\d+)	$	=	
+replace		Route (\\d+)	東$9${nope}	=	
+match		(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	0
+replace		(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)		=	
+replace		(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	US-$1	=	
+replace		(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	<$0>	=	
+replace		(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	${num}:$kind	=	
+replace		(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	$1a	=	
+replace		(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	${1}a	=	
+replace		(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	$$	=	
+replace		(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	$	=	
+replace		(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	東$9${nope}	=	
+match			1
+replace				=	
+replace			US-$1	=	US-
+replace			<$0>	=	<>
+replace			${num}:$kind	=	:
+replace			$1a	=	
+replace			${1}a	=	a
+replace			$$	=	$
+replace			$	=	$
+replace			東$9${nope}	=	東
+match		a*	1
+replace		a*		=	
+replace		a*	US-$1	=	US-
+replace		a*	<$0>	=	<>
+replace		a*	${num}:$kind	=	:
+replace		a*	$1a	=	
+replace		a*	${1}a	=	a
+replace		a*	$$	=	$
+replace		a*	$	=	$
+replace		a*	東$9${nope}	=	東
+match		(a)|(b)	0
+replace		(a)|(b)		=	
+replace		(a)|(b)	US-$1	=	
+replace		(a)|(b)	<$0>	=	
+replace		(a)|(b)	${num}:$kind	=	
+replace		(a)|(b)	$1a	=	
+replace		(a)|(b)	${1}a	=	
+replace		(a)|(b)	$$	=	
+replace		(a)|(b)	$	=	
+replace		(a)|(b)	東$9${nope}	=	
+match		(?i)NORTH$	0
+replace		(?i)NORTH$		=	
+replace		(?i)NORTH$	US-$1	=	
+replace		(?i)NORTH$	<$0>	=	
+replace		(?i)NORTH$	${num}:$kind	=	
+replace		(?i)NORTH$	$1a	=	
+replace		(?i)NORTH$	${1}a	=	
+replace		(?i)NORTH$	$$	=	
+replace		(?i)NORTH$	$	=	
+replace		(?i)NORTH$	東$9${nope}	=	
+match		(?m)^SR	0
+replace		(?m)^SR		=	
+replace		(?m)^SR	US-$1	=	
+replace		(?m)^SR	<$0>	=	
+replace		(?m)^SR	${num}:$kind	=	
+replace		(?m)^SR	$1a	=	
+replace		(?m)^SR	${1}a	=	
+replace		(?m)^SR	$$	=	
+replace		(?m)^SR	$	=	
+replace		(?m)^SR	東$9${nope}	=	
+match		\\p{Han}+	0
+replace		\\p{Han}+		=	
+replace		\\p{Han}+	US-$1	=	
+replace		\\p{Han}+	<$0>	=	
+replace		\\p{Han}+	${num}:$kind	=	
+replace		\\p{Han}+	$1a	=	
+replace		\\p{Han}+	${1}a	=	
+replace		\\p{Han}+	$$	=	
+replace		\\p{Han}+	$	=	
+replace		\\p{Han}+	東$9${nope}	=	
+match		\\b	0
+replace		\\b		=	
+replace		\\b	US-$1	=	
+replace		\\b	<$0>	=	
+replace		\\b	${num}:$kind	=	
+replace		\\b	$1a	=	
+replace		\\b	${1}a	=	
+replace		\\b	$$	=	
+replace		\\b	$	=	
+replace		\\b	東$9${nope}	=	
+match		(?x) \\s # space	0
+replace		(?x) \\s # space		=	
+replace		(?x) \\s # space	US-$1	=	
+replace		(?x) \\s # space	<$0>	=	
+replace		(?x) \\s # space	${num}:$kind	=	
+replace		(?x) \\s # space	$1a	=	
+replace		(?x) \\s # space	${1}a	=	
+replace		(?x) \\s # space	$$	=	
+replace		(?x) \\s # space	$	=	
+replace		(?x) \\s # space	東$9${nope}	=	
+match		[unclosed	!	invalid regex '[unclosed': regex parse error:\n    [unclosed\n    ^\nerror: unclosed character class
+replace		[unclosed		!	invalid regex '[unclosed': regex parse error:\n    [unclosed\n    ^\nerror: unclosed character class
+match		(	!	invalid regex '(': regex parse error:\n    (\n    ^\nerror: unclosed group
+replace		(		!	invalid regex '(': regex parse error:\n    (\n    ^\nerror: unclosed group
+match		a{2,1}	!	invalid regex 'a{2,1}': regex parse error:\n    a{2,1}\n     ^^^^^\nerror: invalid repetition count range, the start must be <= the end
+replace		a{2,1}		!	invalid regex 'a{2,1}': regex parse error:\n    a{2,1}\n     ^^^^^\nerror: invalid repetition count range, the start must be <= the end
+match		\\p{Nope}	!	invalid regex '\\p{Nope}': regex parse error:\n    \\p{Nope}\n    ^^^^^^^^\nerror: Unicode property not found
+replace		\\p{Nope}		!	invalid regex '\\p{Nope}': regex parse error:\n    \\p{Nope}\n    ^^^^^^^^\nerror: Unicode property not found
+match		(?P<n>a)(?P<n>b)	!	invalid regex '(?P<n>a)(?P<n>b)': regex parse error:\n    (?P<n>a)(?P<n>b)\n        ^       ^\nerror: duplicate capture group name
+replace		(?P<n>a)(?P<n>b)		!	invalid regex '(?P<n>a)(?P<n>b)': regex parse error:\n    (?P<n>a)(?P<n>b)\n        ^       ^\nerror: duplicate capture group name
+match		x**	1
+replace		x**		=	
+replace		x**	US-$1	=	US-
+replace		x**	<$0>	=	<>
+replace		x**	${num}:$kind	=	:
+replace		x**	$1a	=	
+replace		x**	${1}a	=	a
+replace		x**	$$	=	$
+replace		x**	$	=	$
+replace		x**	東$9${nope}	=	東
+match		(?=a)	!	invalid regex '(?=a)': regex parse error:\n    (?=a)\n    ^^^\nerror: look-around, including look-ahead and look-behind, is not supported
+replace		(?=a)		!	invalid regex '(?=a)': regex parse error:\n    (?=a)\n    ^^^\nerror: look-around, including look-ahead and look-behind, is not supported
+match		\\1	!	invalid regex '\\1': regex parse error:\n    \\1\n    ^^\nerror: backreferences are not supported
+replace		\\1		!	invalid regex '\\1': regex parse error:\n    \\1\n    ^^\nerror: backreferences are not supported
+match		a\n(?z)é	!	invalid regex 'a\n(?z)é': regex parse error:\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n1: a\n2: (?z)é\n     ^\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nerror: unrecognized flag
+replace		a\n(?z)é		!	invalid regex 'a\n(?z)é': regex parse error:\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n1: a\n2: (?z)é\n     ^\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nerror: unrecognized flag
+match		\\w{1000}{1000}	!	invalid regex '\\w{1000}{1000}': Compiled regex exceeds size limit of 10485760 bytes.
+replace		\\w{1000}{1000}		!	invalid regex '\\w{1000}{1000}': Compiled regex exceeds size limit of 10485760 bytes.
+match	I-95 North	^I-\\d+	1
+replace	I-95 North	^I-\\d+		=	 North
+replace	I-95 North	^I-\\d+	US-$1	=	US- North
+replace	I-95 North	^I-\\d+	<$0>	=	<I-95> North
+replace	I-95 North	^I-\\d+	${num}:$kind	=	: North
+replace	I-95 North	^I-\\d+	$1a	=	 North
+replace	I-95 North	^I-\\d+	${1}a	=	a North
+replace	I-95 North	^I-\\d+	$$	=	$ North
+replace	I-95 North	^I-\\d+	$	=	$ North
+replace	I-95 North	^I-\\d+	東$9${nope}	=	東 North
+match	I-95 North	Route (\\d+)	0
+replace	I-95 North	Route (\\d+)		=	I-95 North
+replace	I-95 North	Route (\\d+)	US-$1	=	I-95 North
+replace	I-95 North	Route (\\d+)	<$0>	=	I-95 North
+replace	I-95 North	Route (\\d+)	${num}:$kind	=	I-95 North
+replace	I-95 North	Route (\\d+)	$1a	=	I-95 North
+replace	I-95 North	Route (\\d+)	${1}a	=	I-95 North
+replace	I-95 North	Route (\\d+)	$$	=	I-95 North
+replace	I-95 North	Route (\\d+)	$	=	I-95 North
+replace	I-95 North	Route (\\d+)	東$9${nope}	=	I-95 North
+match	I-95 North	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	0
+replace	I-95 North	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)		=	I-95 North
+replace	I-95 North	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	US-$1	=	I-95 North
+replace	I-95 North	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	<$0>	=	I-95 North
+replace	I-95 North	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	${num}:$kind	=	I-95 North
+replace	I-95 North	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	$1a	=	I-95 North
+replace	I-95 North	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	${1}a	=	I-95 North
+replace	I-95 North	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	$$	=	I-95 North
+replace	I-95 North	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	$	=	I-95 North
+replace	I-95 North	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	東$9${nope}	=	I-95 North
+match	I-95 North		1
+replace	I-95 North			=	I-95 North
+replace	I-95 North		US-$1	=	US-IUS--US-9US-5US- US-NUS-oUS-rUS-tUS-hUS-
+replace	I-95 North		<$0>	=	<>I<>-<>9<>5<> <>N<>o<>r<>t<>h<>
+replace	I-95 North		${num}:$kind	=	:I:-:9:5: :N:o:r:t:h:
+replace	I-95 North		$1a	=	I-95 North
+replace	I-95 North		${1}a	=	aIa-a9a5a aNaoarataha
+replace	I-95 North		$$	=	$I$-$9$5$ $N$o$r$t$h$
+replace	I-95 North		$	=	$I$-$9$5$ $N$o$r$t$h$
+replace	I-95 North		東$9${nope}	=	東I東-東9東5東 東N東o東r東t東h東
+match	I-95 North	a*	1
+replace	I-95 North	a*		=	I-95 North
+replace	I-95 North	a*	US-$1	=	US-IUS--US-9US-5US- US-NUS-oUS-rUS-tUS-hUS-
+replace	I-95 North	a*	<$0>	=	<>I<>-<>9<>5<> <>N<>o<>r<>t<>h<>
+replace	I-95 North	a*	${num}:$kind	=	:I:-:9:5: :N:o:r:t:h:
+replace	I-95 North	a*	$1a	=	I-95 North
+replace	I-95 North	a*	${1}a	=	aIa-a9a5a aNaoarataha
+replace	I-95 North	a*	$$	=	$I$-$9$5$ $N$o$r$t$h$
+replace	I-95 North	a*	$	=	$I$-$9$5$ $N$o$r$t$h$
+replace	I-95 North	a*	東$9${nope}	=	東I東-東9東5東 東N東o東r東t東h東
+match	I-95 North	(a)|(b)	0
+replace	I-95 North	(a)|(b)		=	I-95 North
+replace	I-95 North	(a)|(b)	US-$1	=	I-95 North
+replace	I-95 North	(a)|(b)	<$0>	=	I-95 North
+replace	I-95 North	(a)|(b)	${num}:$kind	=	I-95 North
+replace	I-95 North	(a)|(b)	$1a	=	I-95 North
+replace	I-95 North	(a)|(b)	${1}a	=	I-95 North
+replace	I-95 North	(a)|(b)	$$	=	I-95 North
+replace	I-95 North	(a)|(b)	$	=	I-95 North
+replace	I-95 North	(a)|(b)	東$9${nope}	=	I-95 North
+match	I-95 North	(?i)NORTH$	1
+replace	I-95 North	(?i)NORTH$		=	I-95 
+replace	I-95 North	(?i)NORTH$	US-$1	=	I-95 US-
+replace	I-95 North	(?i)NORTH$	<$0>	=	I-95 <North>
+replace	I-95 North	(?i)NORTH$	${num}:$kind	=	I-95 :
+replace	I-95 North	(?i)NORTH$	$1a	=	I-95 
+replace	I-95 North	(?i)NORTH$	${1}a	=	I-95 a
+replace	I-95 North	(?i)NORTH$	$$	=	I-95 $
+replace	I-95 North	(?i)NORTH$	$	=	I-95 $
+replace	I-95 North	(?i)NORTH$	東$9${nope}	=	I-95 東
+match	I-95 North	(?m)^SR	0
+replace	I-95 North	(?m)^SR		=	I-95 North
+replace	I-95 North	(?m)^SR	US-$1	=	I-95 North
+replace	I-95 North	(?m)^SR	<$0>	=	I-95 North
+replace	I-95 North	(?m)^SR	${num}:$kind	=	I-95 North
+replace	I-95 North	(?m)^SR	$1a	=	I-95 North
+replace	I-95 North	(?m)^SR	${1}a	=	I-95 North
+replace	I-95 North	(?m)^SR	$$	=	I-95 North
+replace	I-95 North	(?m)^SR	$	=	I-95 North
+replace	I-95 North	(?m)^SR	東$9${nope}	=	I-95 North
+match	I-95 North	\\p{Han}+	0
+replace	I-95 North	\\p{Han}+		=	I-95 North
+replace	I-95 North	\\p{Han}+	US-$1	=	I-95 North
+replace	I-95 North	\\p{Han}+	<$0>	=	I-95 North
+replace	I-95 North	\\p{Han}+	${num}:$kind	=	I-95 North
+replace	I-95 North	\\p{Han}+	$1a	=	I-95 North
+replace	I-95 North	\\p{Han}+	${1}a	=	I-95 North
+replace	I-95 North	\\p{Han}+	$$	=	I-95 North
+replace	I-95 North	\\p{Han}+	$	=	I-95 North
+replace	I-95 North	\\p{Han}+	東$9${nope}	=	I-95 North
+match	I-95 North	\\b	1
+replace	I-95 North	\\b		=	I-95 North
+replace	I-95 North	\\b	US-$1	=	US-IUS--US-95US- US-NorthUS-
+replace	I-95 North	\\b	<$0>	=	<>I<>-<>95<> <>North<>
+replace	I-95 North	\\b	${num}:$kind	=	:I:-:95: :North:
+replace	I-95 North	\\b	$1a	=	I-95 North
+replace	I-95 North	\\b	${1}a	=	aIa-a95a aNortha
+replace	I-95 North	\\b	$$	=	$I$-$95$ $North$
+replace	I-95 North	\\b	$	=	$I$-$95$ $North$
+replace	I-95 North	\\b	東$9${nope}	=	東I東-東95東 東North東
+match	I-95 North	(?x) \\s # space	1
+replace	I-95 North	(?x) \\s # space		=	I-95North
+replace	I-95 North	(?x) \\s # space	US-$1	=	I-95US-North
+replace	I-95 North	(?x) \\s # space	<$0>	=	I-95< >North
+replace	I-95 North	(?x) \\s # space	${num}:$kind	=	I-95:North
+replace	I-95 North	(?x) \\s # space	$1a	=	I-95North
+replace	I-95 North	(?x) \\s # space	${1}a	=	I-95aNorth
+replace	I-95 North	(?x) \\s # space	$$	=	I-95$North
+replace	I-95 North	(?x) \\s # space	$	=	I-95$North
+replace	I-95 North	(?x) \\s # space	東$9${nope}	=	I-95東North
+match	I-95 North	[unclosed	!	invalid regex '[unclosed': regex parse error:\n    [unclosed\n    ^\nerror: unclosed character class
+replace	I-95 North	[unclosed		!	invalid regex '[unclosed': regex parse error:\n    [unclosed\n    ^\nerror: unclosed character class
+match	I-95 North	(	!	invalid regex '(': regex parse error:\n    (\n    ^\nerror: unclosed group
+replace	I-95 North	(		!	invalid regex '(': regex parse error:\n    (\n    ^\nerror: unclosed group
+match	I-95 North	a{2,1}	!	invalid regex 'a{2,1}': regex parse error:\n    a{2,1}\n     ^^^^^\nerror: invalid repetition count range, the start must be <= the end
+replace	I-95 North	a{2,1}		!	invalid regex 'a{2,1}': regex parse error:\n    a{2,1}\n     ^^^^^\nerror: invalid repetition count range, the start must be <= the end
+match	I-95 North	\\p{Nope}	!	invalid regex '\\p{Nope}': regex parse error:\n    \\p{Nope}\n    ^^^^^^^^\nerror: Unicode property not found
+replace	I-95 North	\\p{Nope}		!	invalid regex '\\p{Nope}': regex parse error:\n    \\p{Nope}\n    ^^^^^^^^\nerror: Unicode property not found
+match	I-95 North	(?P<n>a)(?P<n>b)	!	invalid regex '(?P<n>a)(?P<n>b)': regex parse error:\n    (?P<n>a)(?P<n>b)\n        ^       ^\nerror: duplicate capture group name
+replace	I-95 North	(?P<n>a)(?P<n>b)		!	invalid regex '(?P<n>a)(?P<n>b)': regex parse error:\n    (?P<n>a)(?P<n>b)\n        ^       ^\nerror: duplicate capture group name
+match	I-95 North	x**	1
+replace	I-95 North	x**		=	I-95 North
+replace	I-95 North	x**	US-$1	=	US-IUS--US-9US-5US- US-NUS-oUS-rUS-tUS-hUS-
+replace	I-95 North	x**	<$0>	=	<>I<>-<>9<>5<> <>N<>o<>r<>t<>h<>
+replace	I-95 North	x**	${num}:$kind	=	:I:-:9:5: :N:o:r:t:h:
+replace	I-95 North	x**	$1a	=	I-95 North
+replace	I-95 North	x**	${1}a	=	aIa-a9a5a aNaoarataha
+replace	I-95 North	x**	$$	=	$I$-$9$5$ $N$o$r$t$h$
+replace	I-95 North	x**	$	=	$I$-$9$5$ $N$o$r$t$h$
+replace	I-95 North	x**	東$9${nope}	=	東I東-東9東5東 東N東o東r東t東h東
+match	I-95 North	(?=a)	!	invalid regex '(?=a)': regex parse error:\n    (?=a)\n    ^^^\nerror: look-around, including look-ahead and look-behind, is not supported
+replace	I-95 North	(?=a)		!	invalid regex '(?=a)': regex parse error:\n    (?=a)\n    ^^^\nerror: look-around, including look-ahead and look-behind, is not supported
+match	I-95 North	\\1	!	invalid regex '\\1': regex parse error:\n    \\1\n    ^^\nerror: backreferences are not supported
+replace	I-95 North	\\1		!	invalid regex '\\1': regex parse error:\n    \\1\n    ^^\nerror: backreferences are not supported
+match	I-95 North	a\n(?z)é	!	invalid regex 'a\n(?z)é': regex parse error:\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n1: a\n2: (?z)é\n     ^\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nerror: unrecognized flag
+replace	I-95 North	a\n(?z)é		!	invalid regex 'a\n(?z)é': regex parse error:\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n1: a\n2: (?z)é\n     ^\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nerror: unrecognized flag
+match	Route 66 West	^I-\\d+	0
+replace	Route 66 West	^I-\\d+		=	Route 66 West
+replace	Route 66 West	^I-\\d+	US-$1	=	Route 66 West
+replace	Route 66 West	^I-\\d+	<$0>	=	Route 66 West
+replace	Route 66 West	^I-\\d+	${num}:$kind	=	Route 66 West
+replace	Route 66 West	^I-\\d+	$1a	=	Route 66 West
+replace	Route 66 West	^I-\\d+	${1}a	=	Route 66 West
+replace	Route 66 West	^I-\\d+	$$	=	Route 66 West
+replace	Route 66 West	^I-\\d+	$	=	Route 66 West
+replace	Route 66 West	^I-\\d+	東$9${nope}	=	Route 66 West
+match	Route 66 West	Route (\\d+)	1
+replace	Route 66 West	Route (\\d+)		=	 West
+replace	Route 66 West	Route (\\d+)	US-$1	=	US-66 West
+replace	Route 66 West	Route (\\d+)	<$0>	=	<Route 66> West
+replace	Route 66 West	Route (\\d+)	${num}:$kind	=	: West
+replace	Route 66 West	Route (\\d+)	$1a	=	 West
+replace	Route 66 West	Route (\\d+)	${1}a	=	66a West
+replace	Route 66 West	Route (\\d+)	$$	=	$ West
+replace	Route 66 West	Route (\\d+)	$	=	$ West
+replace	Route 66 West	Route (\\d+)	東$9${nope}	=	東 West
+match	Route 66 West	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	0
+replace	Route 66 West	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)		=	Route 66 West
+replace	Route 66 West	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	US-$1	=	Route 66 West
+replace	Route 66 West	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	<$0>	=	Route 66 West
+replace	Route 66 West	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	${num}:$kind	=	Route 66 West
+replace	Route 66 West	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	$1a	=	Route 66 West
+replace	Route 66 West	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	${1}a	=	Route 66 West
+replace	Route 66 West	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	$$	=	Route 66 West
+replace	Route 66 West	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	$	=	Route 66 West
+replace	Route 66 West	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	東$9${nope}	=	Route 66 West
+match	Route 66 West		1
+replace	Route 66 West			=	Route 66 West
+replace	Route 66 West		US-$1	=	US-RUS-oUS-uUS-tUS-eUS- US-6US-6US- US-WUS-eUS-sUS-tUS-
+replace	Route 66 West		<$0>	=	<>R<>o<>u<>t<>e<> <>6<>6<> <>W<>e<>s<>t<>
+replace	Route 66 West		${num}:$kind	=	:R:o:u:t:e: :6:6: :W:e:s:t:
+replace	Route 66 West		$1a	=	Route 66 West
+replace	Route 66 West		${1}a	=	aRaoauataea a6a6a aWaeasata
+replace	Route 66 West		$$	=	$R$o$u$t$e$ $6$6$ $W$e$s$t$
+replace	Route 66 West		$	=	$R$o$u$t$e$ $6$6$ $W$e$s$t$
+replace	Route 66 West		東$9${nope}	=	東R東o東u東t東e東 東6東6東 東W東e東s東t東
+match	Route 66 West	a*	1
+replace	Route 66 West	a*		=	Route 66 West
+replace	Route 66 West	a*	US-$1	=	US-RUS-oUS-uUS-tUS-eUS- US-6US-6US- US-WUS-eUS-sUS-tUS-
+replace	Route 66 West	a*	<$0>	=	<>R<>o<>u<>t<>e<> <>6<>6<> <>W<>e<>s<>t<>
+replace	Route 66 West	a*	${num}:$kind	=	:R:o:u:t:e: :6:6: :W:e:s:t:
+replace	Route 66 West	a*	$1a	=	Route 66 West
+replace	Route 66 West	a*	${1}a	=	aRaoauataea a6a6a aWaeasata
+replace	Route 66 West	a*	$$	=	$R$o$u$t$e$ $6$6$ $W$e$s$t$
+replace	Route 66 West	a*	$	=	$R$o$u$t$e$ $6$6$ $W$e$s$t$
+replace	Route 66 West	a*	東$9${nope}	=	東R東o東u東t東e東 東6東6東 東W東e東s東t東
+match	Route 66 West	(a)|(b)	0
+replace	Route 66 West	(a)|(b)		=	Route 66 West
+replace	Route 66 West	(a)|(b)	US-$1	=	Route 66 West
+replace	Route 66 West	(a)|(b)	<$0>	=	Route 66 West
+replace	Route 66 West	(a)|(b)	${num}:$kind	=	Route 66 West
+replace	Route 66 West	(a)|(b)	$1a	=	Route 66 West
+replace	Route 66 West	(a)|(b)	${1}a	=	Route 66 West
+replace	Route 66 West	(a)|(b)	$$	=	Route 66 West
+replace	Route 66 West	(a)|(b)	$	=	Route 66 West
+replace	Route 66 West	(a)|(b)	東$9${nope}	=	Route 66 West
+match	Route 66 West	(?i)NORTH$	0
+replace	Route 66 West	(?i)NORTH$		=	Route 66 West
+replace	Route 66 West	(?i)NORTH$	US-$1	=	Route 66 West
+replace	Route 66 West	(?i)NORTH$	<$0>	=	Route 66 West
+replace	Route 66 West	(?i)NORTH$	${num}:$kind	=	Route 66 West
+replace	Route 66 West	(?i)NORTH$	$1a	=	Route 66 West
+replace	Route 66 West	(?i)NORTH$	${1}a	=	Route 66 West
+replace	Route 66 West	(?i)NORTH$	$$	=	Route 66 West
+replace	Route 66 West	(?i)NORTH$	$	=	Route 66 West
+replace	Route 66 West	(?i)NORTH$	東$9${nope}	=	Route 66 West
+match	Route 66 West	(?m)^SR	0
+replace	Route 66 West	(?m)^SR		=	Route 66 West
+replace	Route 66 West	(?m)^SR	US-$1	=	Route 66 West
+replace	Route 66 West	(?m)^SR	<$0>	=	Route 66 West
+replace	Route 66 West	(?m)^SR	${num}:$kind	=	Route 66 West
+replace	Route 66 West	(?m)^SR	$1a	=	Route 66 West
+replace	Route 66 West	(?m)^SR	${1}a	=	Route 66 West
+replace	Route 66 West	(?m)^SR	$$	=	Route 66 West
+replace	Route 66 West	(?m)^SR	$	=	Route 66 West
+replace	Route 66 West	(?m)^SR	東$9${nope}	=	Route 66 West
+match	Route 66 West	\\p{Han}+	0
+replace	Route 66 West	\\p{Han}+		=	Route 66 West
+replace	Route 66 West	\\p{Han}+	US-$1	=	Route 66 West
+replace	Route 66 West	\\p{Han}+	<$0>	=	Route 66 West
+replace	Route 66 West	\\p{Han}+	${num}:$kind	=	Route 66 West
+replace	Route 66 West	\\p{Han}+	$1a	=	Route 66 West
+replace	Route 66 West	\\p{Han}+	${1}a	=	Route 66 West
+replace	Route 66 West	\\p{Han}+	$$	=	Route 66 West
+replace	Route 66 West	\\p{Han}+	$	=	Route 66 West
+replace	Route 66 West	\\p{Han}+	東$9${nope}	=	Route 66 West
+match	Route 66 West	\\b	1
+replace	Route 66 West	\\b		=	Route 66 West
+replace	Route 66 West	\\b	US-$1	=	US-RouteUS- US-66US- US-WestUS-
+replace	Route 66 West	\\b	<$0>	=	<>Route<> <>66<> <>West<>
+replace	Route 66 West	\\b	${num}:$kind	=	:Route: :66: :West:
+replace	Route 66 West	\\b	$1a	=	Route 66 West
+replace	Route 66 West	\\b	${1}a	=	aRoutea a66a aWesta
+replace	Route 66 West	\\b	$$	=	$Route$ $66$ $West$
+replace	Route 66 West	\\b	$	=	$Route$ $66$ $West$
+replace	Route 66 West	\\b	東$9${nope}	=	東Route東 東66東 東West東
+match	Route 66 West	(?x) \\s # space	1
+replace	Route 66 West	(?x) \\s # space		=	Route66West
+replace	Route 66 West	(?x) \\s # space	US-$1	=	RouteUS-66US-West
+replace	Route 66 West	(?x) \\s # space	<$0>	=	Route< >66< >West
+replace	Route 66 West	(?x) \\s # space	${num}:$kind	=	Route:66:West
+replace	Route 66 West	(?x) \\s # space	$1a	=	Route66West
+replace	Route 66 West	(?x) \\s # space	${1}a	=	Routea66aWest
+replace	Route 66 West	(?x) \\s # space	$$	=	Route$66$West
+replace	Route 66 West	(?x) \\s # space	$	=	Route$66$West
+replace	Route 66 West	(?x) \\s # space	東$9${nope}	=	Route東66東West
+match	Route 66 West	[unclosed	!	invalid regex '[unclosed': regex parse error:\n    [unclosed\n    ^\nerror: unclosed character class
+replace	Route 66 West	[unclosed		!	invalid regex '[unclosed': regex parse error:\n    [unclosed\n    ^\nerror: unclosed character class
+match	Route 66 West	(	!	invalid regex '(': regex parse error:\n    (\n    ^\nerror: unclosed group
+replace	Route 66 West	(		!	invalid regex '(': regex parse error:\n    (\n    ^\nerror: unclosed group
+match	Route 66 West	a{2,1}	!	invalid regex 'a{2,1}': regex parse error:\n    a{2,1}\n     ^^^^^\nerror: invalid repetition count range, the start must be <= the end
+replace	Route 66 West	a{2,1}		!	invalid regex 'a{2,1}': regex parse error:\n    a{2,1}\n     ^^^^^\nerror: invalid repetition count range, the start must be <= the end
+match	Route 66 West	\\p{Nope}	!	invalid regex '\\p{Nope}': regex parse error:\n    \\p{Nope}\n    ^^^^^^^^\nerror: Unicode property not found
+replace	Route 66 West	\\p{Nope}		!	invalid regex '\\p{Nope}': regex parse error:\n    \\p{Nope}\n    ^^^^^^^^\nerror: Unicode property not found
+match	Route 66 West	(?P<n>a)(?P<n>b)	!	invalid regex '(?P<n>a)(?P<n>b)': regex parse error:\n    (?P<n>a)(?P<n>b)\n        ^       ^\nerror: duplicate capture group name
+replace	Route 66 West	(?P<n>a)(?P<n>b)		!	invalid regex '(?P<n>a)(?P<n>b)': regex parse error:\n    (?P<n>a)(?P<n>b)\n        ^       ^\nerror: duplicate capture group name
+match	Route 66 West	x**	1
+replace	Route 66 West	x**		=	Route 66 West
+replace	Route 66 West	x**	US-$1	=	US-RUS-oUS-uUS-tUS-eUS- US-6US-6US- US-WUS-eUS-sUS-tUS-
+replace	Route 66 West	x**	<$0>	=	<>R<>o<>u<>t<>e<> <>6<>6<> <>W<>e<>s<>t<>
+replace	Route 66 West	x**	${num}:$kind	=	:R:o:u:t:e: :6:6: :W:e:s:t:
+replace	Route 66 West	x**	$1a	=	Route 66 West
+replace	Route 66 West	x**	${1}a	=	aRaoauataea a6a6a aWaeasata
+replace	Route 66 West	x**	$$	=	$R$o$u$t$e$ $6$6$ $W$e$s$t$
+replace	Route 66 West	x**	$	=	$R$o$u$t$e$ $6$6$ $W$e$s$t$
+replace	Route 66 West	x**	東$9${nope}	=	東R東o東u東t東e東 東6東6東 東W東e東s東t東
+match	Route 66 West	(?=a)	!	invalid regex '(?=a)': regex parse error:\n    (?=a)\n    ^^^\nerror: look-around, including look-ahead and look-behind, is not supported
+replace	Route 66 West	(?=a)		!	invalid regex '(?=a)': regex parse error:\n    (?=a)\n    ^^^\nerror: look-around, including look-ahead and look-behind, is not supported
+match	Route 66 West	\\1	!	invalid regex '\\1': regex parse error:\n    \\1\n    ^^\nerror: backreferences are not supported
+replace	Route 66 West	\\1		!	invalid regex '\\1': regex parse error:\n    \\1\n    ^^\nerror: backreferences are not supported
+match	Route 66 West	a\n(?z)é	!	invalid regex 'a\n(?z)é': regex parse error:\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n1: a\n2: (?z)é\n     ^\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nerror: unrecognized flag
+replace	Route 66 West	a\n(?z)é		!	invalid regex 'a\n(?z)é': regex parse error:\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n1: a\n2: (?z)é\n     ^\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nerror: unrecognized flag
+match	US 1 / US 101\nSR-520	^I-\\d+	0
+replace	US 1 / US 101\nSR-520	^I-\\d+		=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	^I-\\d+	US-$1	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	^I-\\d+	<$0>	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	^I-\\d+	${num}:$kind	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	^I-\\d+	$1a	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	^I-\\d+	${1}a	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	^I-\\d+	$$	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	^I-\\d+	$	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	^I-\\d+	東$9${nope}	=	US 1 / US 101\nSR-520
+match	US 1 / US 101\nSR-520	Route (\\d+)	0
+replace	US 1 / US 101\nSR-520	Route (\\d+)		=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	Route (\\d+)	US-$1	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	Route (\\d+)	<$0>	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	Route (\\d+)	${num}:$kind	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	Route (\\d+)	$1a	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	Route (\\d+)	${1}a	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	Route (\\d+)	$$	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	Route (\\d+)	$	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	Route (\\d+)	東$9${nope}	=	US 1 / US 101\nSR-520
+match	US 1 / US 101\nSR-520	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	1
+replace	US 1 / US 101\nSR-520	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)		=	 / \n
+replace	US 1 / US 101\nSR-520	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	US-$1	=	US-US / US-US\nUS-SR
+replace	US 1 / US 101\nSR-520	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	<$0>	=	<US 1> / <US 101>\n<SR-520>
+replace	US 1 / US 101\nSR-520	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	${num}:$kind	=	1:US / 101:US\n520:SR
+replace	US 1 / US 101\nSR-520	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	$1a	=	 / \n
+replace	US 1 / US 101\nSR-520	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	${1}a	=	USa / USa\nSRa
+replace	US 1 / US 101\nSR-520	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	$$	=	$ / $\n$
+replace	US 1 / US 101\nSR-520	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	$	=	$ / $\n$
+replace	US 1 / US 101\nSR-520	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	東$9${nope}	=	東 / 東\n東
+match	US 1 / US 101\nSR-520		1
+replace	US 1 / US 101\nSR-520			=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520		US-$1	=	US-UUS-SUS- US-1US- US-/US- US-UUS-SUS- US-1US-0US-1US-\nUS-SUS-RUS--US-5US-2US-0US-
+replace	US 1 / US 101\nSR-520		<$0>	=	<>U<>S<> <>1<> <>/<> <>U<>S<> <>1<>0<>1<>\n<>S<>R<>-<>5<>2<>0<>
+replace	US 1 / US 101\nSR-520		${num}:$kind	=	:U:S: :1: :/: :U:S: :1:0:1:\n:S:R:-:5:2:0:
+replace	US 1 / US 101\nSR-520		$1a	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520		${1}a	=	aUaSa a1a a/a aUaSa a1a0a1a\naSaRa-a5a2a0a
+replace	US 1 / US 101\nSR-520		$$	=	$U$S$ $1$ $/$ $U$S$ $1$0$1$\n$S$R$-$5$2$0$
+replace	US 1 / US 101\nSR-520		$	=	$U$S$ $1$ $/$ $U$S$ $1$0$1$\n$S$R$-$5$2$0$
+replace	US 1 / US 101\nSR-520		東$9${nope}	=	東U東S東 東1東 東/東 東U東S東 東1東0東1東\n東S東R東-東5東2東0東
+match	US 1 / US 101\nSR-520	a*	1
+replace	US 1 / US 101\nSR-520	a*		=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	a*	US-$1	=	US-UUS-SUS- US-1US- US-/US- US-UUS-SUS- US-1US-0US-1US-\nUS-SUS-RUS--US-5US-2US-0US-
+replace	US 1 / US 101\nSR-520	a*	<$0>	=	<>U<>S<> <>1<> <>/<> <>U<>S<> <>1<>0<>1<>\n<>S<>R<>-<>5<>2<>0<>
+replace	US 1 / US 101\nSR-520	a*	${num}:$kind	=	:U:S: :1: :/: :U:S: :1:0:1:\n:S:R:-:5:2:0:
+replace	US 1 / US 101\nSR-520	a*	$1a	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	a*	${1}a	=	aUaSa a1a a/a aUaSa a1a0a1a\naSaRa-a5a2a0a
+replace	US 1 / US 101\nSR-520	a*	$$	=	$U$S$ $1$ $/$ $U$S$ $1$0$1$\n$S$R$-$5$2$0$
+replace	US 1 / US 101\nSR-520	a*	$	=	$U$S$ $1$ $/$ $U$S$ $1$0$1$\n$S$R$-$5$2$0$
+replace	US 1 / US 101\nSR-520	a*	東$9${nope}	=	東U東S東 東1東 東/東 東U東S東 東1東0東1東\n東S東R東-東5東2東0東
+match	US 1 / US 101\nSR-520	(a)|(b)	0
+replace	US 1 / US 101\nSR-520	(a)|(b)		=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	(a)|(b)	US-$1	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	(a)|(b)	<$0>	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	(a)|(b)	${num}:$kind	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	(a)|(b)	$1a	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	(a)|(b)	${1}a	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	(a)|(b)	$$	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	(a)|(b)	$	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	(a)|(b)	東$9${nope}	=	US 1 / US 101\nSR-520
+match	US 1 / US 101\nSR-520	(?i)NORTH$	0
+replace	US 1 / US 101\nSR-520	(?i)NORTH$		=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	(?i)NORTH$	US-$1	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	(?i)NORTH$	<$0>	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	(?i)NORTH$	${num}:$kind	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	(?i)NORTH$	$1a	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	(?i)NORTH$	${1}a	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	(?i)NORTH$	$$	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	(?i)NORTH$	$	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	(?i)NORTH$	東$9${nope}	=	US 1 / US 101\nSR-520
+match	US 1 / US 101\nSR-520	(?m)^SR	1
+replace	US 1 / US 101\nSR-520	(?m)^SR		=	US 1 / US 101\n-520
+replace	US 1 / US 101\nSR-520	(?m)^SR	US-$1	=	US 1 / US 101\nUS--520
+replace	US 1 / US 101\nSR-520	(?m)^SR	<$0>	=	US 1 / US 101\n<SR>-520
+replace	US 1 / US 101\nSR-520	(?m)^SR	${num}:$kind	=	US 1 / US 101\n:-520
+replace	US 1 / US 101\nSR-520	(?m)^SR	$1a	=	US 1 / US 101\n-520
+replace	US 1 / US 101\nSR-520	(?m)^SR	${1}a	=	US 1 / US 101\na-520
+replace	US 1 / US 101\nSR-520	(?m)^SR	$$	=	US 1 / US 101\n$-520
+replace	US 1 / US 101\nSR-520	(?m)^SR	$	=	US 1 / US 101\n$-520
+replace	US 1 / US 101\nSR-520	(?m)^SR	東$9${nope}	=	US 1 / US 101\n東-520
+match	US 1 / US 101\nSR-520	\\p{Han}+	0
+replace	US 1 / US 101\nSR-520	\\p{Han}+		=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	\\p{Han}+	US-$1	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	\\p{Han}+	<$0>	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	\\p{Han}+	${num}:$kind	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	\\p{Han}+	$1a	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	\\p{Han}+	${1}a	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	\\p{Han}+	$$	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	\\p{Han}+	$	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	\\p{Han}+	東$9${nope}	=	US 1 / US 101\nSR-520
+match	US 1 / US 101\nSR-520	\\b	1
+replace	US 1 / US 101\nSR-520	\\b		=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	\\b	US-$1	=	US-USUS- US-1US- / US-USUS- US-101US-\nUS-SRUS--US-520US-
+replace	US 1 / US 101\nSR-520	\\b	<$0>	=	<>US<> <>1<> / <>US<> <>101<>\n<>SR<>-<>520<>
+replace	US 1 / US 101\nSR-520	\\b	${num}:$kind	=	:US: :1: / :US: :101:\n:SR:-:520:
+replace	US 1 / US 101\nSR-520	\\b	$1a	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	\\b	${1}a	=	aUSa a1a / aUSa a101a\naSRa-a520a
+replace	US 1 / US 101\nSR-520	\\b	$$	=	$US$ $1$ / $US$ $101$\n$SR$-$520$
+replace	US 1 / US 101\nSR-520	\\b	$	=	$US$ $1$ / $US$ $101$\n$SR$-$520$
+replace	US 1 / US 101\nSR-520	\\b	東$9${nope}	=	東US東 東1東 / 東US東 東101東\n東SR東-東520東
+match	US 1 / US 101\nSR-520	(?x) \\s # space	1
+replace	US 1 / US 101\nSR-520	(?x) \\s # space		=	US1/US101SR-520
+replace	US 1 / US 101\nSR-520	(?x) \\s # space	US-$1	=	USUS-1US-/US-USUS-101US-SR-520
+replace	US 1 / US 101\nSR-520	(?x) \\s # space	<$0>	=	US< >1< >/< >US< >101<\n>SR-520
+replace	US 1 / US 101\nSR-520	(?x) \\s # space	${num}:$kind	=	US:1:/:US:101:SR-520
+replace	US 1 / US 101\nSR-520	(?x) \\s # space	$1a	=	US1/US101SR-520
+replace	US 1 / US 101\nSR-520	(?x) \\s # space	${1}a	=	USa1a/aUSa101aSR-520
+replace	US 1 / US 101\nSR-520	(?x) \\s # space	$$	=	US$1$/$US$101$SR-520
+replace	US 1 / US 101\nSR-520	(?x) \\s # space	$	=	US$1$/$US$101$SR-520
+replace	US 1 / US 101\nSR-520	(?x) \\s # space	東$9${nope}	=	US東1東/東US東101東SR-520
+match	US 1 / US 101\nSR-520	[unclosed	!	invalid regex '[unclosed': regex parse error:\n    [unclosed\n    ^\nerror: unclosed character class
+replace	US 1 / US 101\nSR-520	[unclosed		!	invalid regex '[unclosed': regex parse error:\n    [unclosed\n    ^\nerror: unclosed character class
+match	US 1 / US 101\nSR-520	(	!	invalid regex '(': regex parse error:\n    (\n    ^\nerror: unclosed group
+replace	US 1 / US 101\nSR-520	(		!	invalid regex '(': regex parse error:\n    (\n    ^\nerror: unclosed group
+match	US 1 / US 101\nSR-520	a{2,1}	!	invalid regex 'a{2,1}': regex parse error:\n    a{2,1}\n     ^^^^^\nerror: invalid repetition count range, the start must be <= the end
+replace	US 1 / US 101\nSR-520	a{2,1}		!	invalid regex 'a{2,1}': regex parse error:\n    a{2,1}\n     ^^^^^\nerror: invalid repetition count range, the start must be <= the end
+match	US 1 / US 101\nSR-520	\\p{Nope}	!	invalid regex '\\p{Nope}': regex parse error:\n    \\p{Nope}\n    ^^^^^^^^\nerror: Unicode property not found
+replace	US 1 / US 101\nSR-520	\\p{Nope}		!	invalid regex '\\p{Nope}': regex parse error:\n    \\p{Nope}\n    ^^^^^^^^\nerror: Unicode property not found
+match	US 1 / US 101\nSR-520	(?P<n>a)(?P<n>b)	!	invalid regex '(?P<n>a)(?P<n>b)': regex parse error:\n    (?P<n>a)(?P<n>b)\n        ^       ^\nerror: duplicate capture group name
+replace	US 1 / US 101\nSR-520	(?P<n>a)(?P<n>b)		!	invalid regex '(?P<n>a)(?P<n>b)': regex parse error:\n    (?P<n>a)(?P<n>b)\n        ^       ^\nerror: duplicate capture group name
+match	US 1 / US 101\nSR-520	x**	1
+replace	US 1 / US 101\nSR-520	x**		=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	x**	US-$1	=	US-UUS-SUS- US-1US- US-/US- US-UUS-SUS- US-1US-0US-1US-\nUS-SUS-RUS--US-5US-2US-0US-
+replace	US 1 / US 101\nSR-520	x**	<$0>	=	<>U<>S<> <>1<> <>/<> <>U<>S<> <>1<>0<>1<>\n<>S<>R<>-<>5<>2<>0<>
+replace	US 1 / US 101\nSR-520	x**	${num}:$kind	=	:U:S: :1: :/: :U:S: :1:0:1:\n:S:R:-:5:2:0:
+replace	US 1 / US 101\nSR-520	x**	$1a	=	US 1 / US 101\nSR-520
+replace	US 1 / US 101\nSR-520	x**	${1}a	=	aUaSa a1a a/a aUaSa a1a0a1a\naSaRa-a5a2a0a
+replace	US 1 / US 101\nSR-520	x**	$$	=	$U$S$ $1$ $/$ $U$S$ $1$0$1$\n$S$R$-$5$2$0$
+replace	US 1 / US 101\nSR-520	x**	$	=	$U$S$ $1$ $/$ $U$S$ $1$0$1$\n$S$R$-$5$2$0$
+replace	US 1 / US 101\nSR-520	x**	東$9${nope}	=	東U東S東 東1東 東/東 東U東S東 東1東0東1東\n東S東R東-東5東2東0東
+match	US 1 / US 101\nSR-520	(?=a)	!	invalid regex '(?=a)': regex parse error:\n    (?=a)\n    ^^^\nerror: look-around, including look-ahead and look-behind, is not supported
+replace	US 1 / US 101\nSR-520	(?=a)		!	invalid regex '(?=a)': regex parse error:\n    (?=a)\n    ^^^\nerror: look-around, including look-ahead and look-behind, is not supported
+match	US 1 / US 101\nSR-520	\\1	!	invalid regex '\\1': regex parse error:\n    \\1\n    ^^\nerror: backreferences are not supported
+replace	US 1 / US 101\nSR-520	\\1		!	invalid regex '\\1': regex parse error:\n    \\1\n    ^^\nerror: backreferences are not supported
+match	US 1 / US 101\nSR-520	a\n(?z)é	!	invalid regex 'a\n(?z)é': regex parse error:\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n1: a\n2: (?z)é\n     ^\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nerror: unrecognized flag
+replace	US 1 / US 101\nSR-520	a\n(?z)é		!	invalid regex 'a\n(?z)é': regex parse error:\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n1: a\n2: (?z)é\n     ^\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nerror: unrecognized flag
+match	Straße 12, 東京都 😀	^I-\\d+	0
+replace	Straße 12, 東京都 😀	^I-\\d+		=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	^I-\\d+	US-$1	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	^I-\\d+	<$0>	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	^I-\\d+	${num}:$kind	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	^I-\\d+	$1a	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	^I-\\d+	${1}a	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	^I-\\d+	$$	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	^I-\\d+	$	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	^I-\\d+	東$9${nope}	=	Straße 12, 東京都 😀
+match	Straße 12, 東京都 😀	Route (\\d+)	0
+replace	Straße 12, 東京都 😀	Route (\\d+)		=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	Route (\\d+)	US-$1	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	Route (\\d+)	<$0>	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	Route (\\d+)	${num}:$kind	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	Route (\\d+)	$1a	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	Route (\\d+)	${1}a	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	Route (\\d+)	$$	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	Route (\\d+)	$	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	Route (\\d+)	東$9${nope}	=	Straße 12, 東京都 😀
+match	Straße 12, 東京都 😀	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	0
+replace	Straße 12, 東京都 😀	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)		=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	US-$1	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	<$0>	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	${num}:$kind	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	$1a	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	${1}a	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	$$	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	$	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	東$9${nope}	=	Straße 12, 東京都 😀
+match	Straße 12, 東京都 😀		1
+replace	Straße 12, 東京都 😀			=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀		US-$1	=	US-SUS-tUS-rUS-aUS-ßUS-eUS- US-1US-2US-,US- US-東US-京US-都US- US-😀US-
+replace	Straße 12, 東京都 😀		<$0>	=	<>S<>t<>r<>a<>ß<>e<> <>1<>2<>,<> <>東<>京<>都<> <>😀<>
+replace	Straße 12, 東京都 😀		${num}:$kind	=	:S:t:r:a:ß:e: :1:2:,: :東:京:都: :😀:
+replace	Straße 12, 東京都 😀		$1a	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀		${1}a	=	aSataraaaßaea a1a2a,a a東a京a都a a😀a
+replace	Straße 12, 東京都 😀		$$	=	$S$t$r$a$ß$e$ $1$2$,$ $東$京$都$ $😀$
+replace	Straße 12, 東京都 😀		$	=	$S$t$r$a$ß$e$ $1$2$,$ $東$京$都$ $😀$
+replace	Straße 12, 東京都 😀		東$9${nope}	=	東S東t東r東a東ß東e東 東1東2東,東 東東東京東都東 東😀東
+match	Straße 12, 東京都 😀	a*	1
+replace	Straße 12, 東京都 😀	a*		=	Strße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	a*	US-$1	=	US-SUS-tUS-rUS-ßUS-eUS- US-1US-2US-,US- US-東US-京US-都US- US-😀US-
+replace	Straße 12, 東京都 😀	a*	<$0>	=	<>S<>t<>r<a>ß<>e<> <>1<>2<>,<> <>東<>京<>都<> <>😀<>
+replace	Straße 12, 東京都 😀	a*	${num}:$kind	=	:S:t:r:ß:e: :1:2:,: :東:京:都: :😀:
+replace	Straße 12, 東京都 😀	a*	$1a	=	Strße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	a*	${1}a	=	aSataraßaea a1a2a,a a東a京a都a a😀a
+replace	Straße 12, 東京都 😀	a*	$$	=	$S$t$r$ß$e$ $1$2$,$ $東$京$都$ $😀$
+replace	Straße 12, 東京都 😀	a*	$	=	$S$t$r$ß$e$ $1$2$,$ $東$京$都$ $😀$
+replace	Straße 12, 東京都 😀	a*	東$9${nope}	=	東S東t東r東ß東e東 東1東2東,東 東東東京東都東 東😀東
+match	Straße 12, 東京都 😀	(a)|(b)	1
+replace	Straße 12, 東京都 😀	(a)|(b)		=	Strße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(a)|(b)	US-$1	=	StrUS-aße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(a)|(b)	<$0>	=	Str<a>ße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(a)|(b)	${num}:$kind	=	Str:ße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(a)|(b)	$1a	=	Strße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(a)|(b)	${1}a	=	Straaße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(a)|(b)	$$	=	Str$ße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(a)|(b)	$	=	Str$ße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(a)|(b)	東$9${nope}	=	Str東ße 12, 東京都 😀
+match	Straße 12, 東京都 😀	(?i)NORTH$	0
+replace	Straße 12, 東京都 😀	(?i)NORTH$		=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(?i)NORTH$	US-$1	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(?i)NORTH$	<$0>	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(?i)NORTH$	${num}:$kind	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(?i)NORTH$	$1a	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(?i)NORTH$	${1}a	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(?i)NORTH$	$$	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(?i)NORTH$	$	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(?i)NORTH$	東$9${nope}	=	Straße 12, 東京都 😀
+match	Straße 12, 東京都 😀	(?m)^SR	0
+replace	Straße 12, 東京都 😀	(?m)^SR		=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(?m)^SR	US-$1	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(?m)^SR	<$0>	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(?m)^SR	${num}:$kind	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(?m)^SR	$1a	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(?m)^SR	${1}a	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(?m)^SR	$$	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(?m)^SR	$	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	(?m)^SR	東$9${nope}	=	Straße 12, 東京都 😀
+match	Straße 12, 東京都 😀	\\p{Han}+	1
+replace	Straße 12, 東京都 😀	\\p{Han}+		=	Straße 12,  😀
+replace	Straße 12, 東京都 😀	\\p{Han}+	US-$1	=	Straße 12, US- 😀
+replace	Straße 12, 東京都 😀	\\p{Han}+	<$0>	=	Straße 12, <東京都> 😀
+replace	Straße 12, 東京都 😀	\\p{Han}+	${num}:$kind	=	Straße 12, : 😀
+replace	Straße 12, 東京都 😀	\\p{Han}+	$1a	=	Straße 12,  😀
+replace	Straße 12, 東京都 😀	\\p{Han}+	${1}a	=	Straße 12, a 😀
+replace	Straße 12, 東京都 😀	\\p{Han}+	$$	=	Straße 12, $ 😀
+replace	Straße 12, 東京都 😀	\\p{Han}+	$	=	Straße 12, $ 😀
+replace	Straße 12, 東京都 😀	\\p{Han}+	東$9${nope}	=	Straße 12, 東 😀
+match	Straße 12, 東京都 😀	\\b	1
+replace	Straße 12, 東京都 😀	\\b		=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	\\b	US-$1	=	US-StraßeUS- US-12US-, US-東京都US- 😀
+replace	Straße 12, 東京都 😀	\\b	<$0>	=	<>Straße<> <>12<>, <>東京都<> 😀
+replace	Straße 12, 東京都 😀	\\b	${num}:$kind	=	:Straße: :12:, :東京都: 😀
+replace	Straße 12, 東京都 😀	\\b	$1a	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	\\b	${1}a	=	aStraßea a12a, a東京都a 😀
+replace	Straße 12, 東京都 😀	\\b	$$	=	$Straße$ $12$, $東京都$ 😀
+replace	Straße 12, 東京都 😀	\\b	$	=	$Straße$ $12$, $東京都$ 😀
+replace	Straße 12, 東京都 😀	\\b	東$9${nope}	=	東Straße東 東12東, 東東京都東 😀
+match	Straße 12, 東京都 😀	(?x) \\s # space	1
+replace	Straße 12, 東京都 😀	(?x) \\s # space		=	Straße12,東京都😀
+replace	Straße 12, 東京都 😀	(?x) \\s # space	US-$1	=	StraßeUS-12,US-東京都US-😀
+replace	Straße 12, 東京都 😀	(?x) \\s # space	<$0>	=	Straße< >12,< >東京都< >😀
+replace	Straße 12, 東京都 😀	(?x) \\s # space	${num}:$kind	=	Straße:12,:東京都:😀
+replace	Straße 12, 東京都 😀	(?x) \\s # space	$1a	=	Straße12,東京都😀
+replace	Straße 12, 東京都 😀	(?x) \\s # space	${1}a	=	Straßea12,a東京都a😀
+replace	Straße 12, 東京都 😀	(?x) \\s # space	$$	=	Straße$12,$東京都$😀
+replace	Straße 12, 東京都 😀	(?x) \\s # space	$	=	Straße$12,$東京都$😀
+replace	Straße 12, 東京都 😀	(?x) \\s # space	東$9${nope}	=	Straße東12,東東京都東😀
+match	Straße 12, 東京都 😀	[unclosed	!	invalid regex '[unclosed': regex parse error:\n    [unclosed\n    ^\nerror: unclosed character class
+replace	Straße 12, 東京都 😀	[unclosed		!	invalid regex '[unclosed': regex parse error:\n    [unclosed\n    ^\nerror: unclosed character class
+match	Straße 12, 東京都 😀	(	!	invalid regex '(': regex parse error:\n    (\n    ^\nerror: unclosed group
+replace	Straße 12, 東京都 😀	(		!	invalid regex '(': regex parse error:\n    (\n    ^\nerror: unclosed group
+match	Straße 12, 東京都 😀	a{2,1}	!	invalid regex 'a{2,1}': regex parse error:\n    a{2,1}\n     ^^^^^\nerror: invalid repetition count range, the start must be <= the end
+replace	Straße 12, 東京都 😀	a{2,1}		!	invalid regex 'a{2,1}': regex parse error:\n    a{2,1}\n     ^^^^^\nerror: invalid repetition count range, the start must be <= the end
+match	Straße 12, 東京都 😀	\\p{Nope}	!	invalid regex '\\p{Nope}': regex parse error:\n    \\p{Nope}\n    ^^^^^^^^\nerror: Unicode property not found
+replace	Straße 12, 東京都 😀	\\p{Nope}		!	invalid regex '\\p{Nope}': regex parse error:\n    \\p{Nope}\n    ^^^^^^^^\nerror: Unicode property not found
+match	Straße 12, 東京都 😀	(?P<n>a)(?P<n>b)	!	invalid regex '(?P<n>a)(?P<n>b)': regex parse error:\n    (?P<n>a)(?P<n>b)\n        ^       ^\nerror: duplicate capture group name
+replace	Straße 12, 東京都 😀	(?P<n>a)(?P<n>b)		!	invalid regex '(?P<n>a)(?P<n>b)': regex parse error:\n    (?P<n>a)(?P<n>b)\n        ^       ^\nerror: duplicate capture group name
+match	Straße 12, 東京都 😀	x**	1
+replace	Straße 12, 東京都 😀	x**		=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	x**	US-$1	=	US-SUS-tUS-rUS-aUS-ßUS-eUS- US-1US-2US-,US- US-東US-京US-都US- US-😀US-
+replace	Straße 12, 東京都 😀	x**	<$0>	=	<>S<>t<>r<>a<>ß<>e<> <>1<>2<>,<> <>東<>京<>都<> <>😀<>
+replace	Straße 12, 東京都 😀	x**	${num}:$kind	=	:S:t:r:a:ß:e: :1:2:,: :東:京:都: :😀:
+replace	Straße 12, 東京都 😀	x**	$1a	=	Straße 12, 東京都 😀
+replace	Straße 12, 東京都 😀	x**	${1}a	=	aSataraaaßaea a1a2a,a a東a京a都a a😀a
+replace	Straße 12, 東京都 😀	x**	$$	=	$S$t$r$a$ß$e$ $1$2$,$ $東$京$都$ $😀$
+replace	Straße 12, 東京都 😀	x**	$	=	$S$t$r$a$ß$e$ $1$2$,$ $東$京$都$ $😀$
+replace	Straße 12, 東京都 😀	x**	東$9${nope}	=	東S東t東r東a東ß東e東 東1東2東,東 東東東京東都東 東😀東
+match	Straße 12, 東京都 😀	(?=a)	!	invalid regex '(?=a)': regex parse error:\n    (?=a)\n    ^^^\nerror: look-around, including look-ahead and look-behind, is not supported
+replace	Straße 12, 東京都 😀	(?=a)		!	invalid regex '(?=a)': regex parse error:\n    (?=a)\n    ^^^\nerror: look-around, including look-ahead and look-behind, is not supported
+match	Straße 12, 東京都 😀	\\1	!	invalid regex '\\1': regex parse error:\n    \\1\n    ^^\nerror: backreferences are not supported
+replace	Straße 12, 東京都 😀	\\1		!	invalid regex '\\1': regex parse error:\n    \\1\n    ^^\nerror: backreferences are not supported
+match	Straße 12, 東京都 😀	a\n(?z)é	!	invalid regex 'a\n(?z)é': regex parse error:\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n1: a\n2: (?z)é\n     ^\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nerror: unrecognized flag
+replace	Straße 12, 東京都 😀	a\n(?z)é		!	invalid regex 'a\n(?z)é': regex parse error:\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n1: a\n2: (?z)é\n     ^\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nerror: unrecognized flag
+match	aaa-bbb\tccc\\$1	^I-\\d+	0
+replace	aaa-bbb\tccc\\$1	^I-\\d+		=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	^I-\\d+	US-$1	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	^I-\\d+	<$0>	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	^I-\\d+	${num}:$kind	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	^I-\\d+	$1a	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	^I-\\d+	${1}a	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	^I-\\d+	$$	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	^I-\\d+	$	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	^I-\\d+	東$9${nope}	=	aaa-bbb\tccc\\$1
+match	aaa-bbb\tccc\\$1	Route (\\d+)	0
+replace	aaa-bbb\tccc\\$1	Route (\\d+)		=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	Route (\\d+)	US-$1	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	Route (\\d+)	<$0>	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	Route (\\d+)	${num}:$kind	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	Route (\\d+)	$1a	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	Route (\\d+)	${1}a	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	Route (\\d+)	$$	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	Route (\\d+)	$	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	Route (\\d+)	東$9${nope}	=	aaa-bbb\tccc\\$1
+match	aaa-bbb\tccc\\$1	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	0
+replace	aaa-bbb\tccc\\$1	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)		=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	US-$1	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	<$0>	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	${num}:$kind	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	$1a	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	${1}a	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	$$	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	$	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(?P<kind>[A-Z]{2})[ -](?P<num>\\d+)	東$9${nope}	=	aaa-bbb\tccc\\$1
+match	aaa-bbb\tccc\\$1		1
+replace	aaa-bbb\tccc\\$1			=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1		US-$1	=	US-aUS-aUS-aUS--US-bUS-bUS-bUS-\tUS-cUS-cUS-cUS-\\US-$US-1US-
+replace	aaa-bbb\tccc\\$1		<$0>	=	<>a<>a<>a<>-<>b<>b<>b<>\t<>c<>c<>c<>\\<>$<>1<>
+replace	aaa-bbb\tccc\\$1		${num}:$kind	=	:a:a:a:-:b:b:b:\t:c:c:c:\\:$:1:
+replace	aaa-bbb\tccc\\$1		$1a	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1		${1}a	=	aaaaaaa-abababa\tacacaca\\a$a1a
+replace	aaa-bbb\tccc\\$1		$$	=	$a$a$a$-$b$b$b$\t$c$c$c$\\$$$1$
+replace	aaa-bbb\tccc\\$1		$	=	$a$a$a$-$b$b$b$\t$c$c$c$\\$$$1$
+replace	aaa-bbb\tccc\\$1		東$9${nope}	=	東a東a東a東-東b東b東b東\t東c東c東c東\\東$東1東
+match	aaa-bbb\tccc\\$1	a*	1
+replace	aaa-bbb\tccc\\$1	a*		=	-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	a*	US-$1	=	US--US-bUS-bUS-bUS-\tUS-cUS-cUS-cUS-\\US-$US-1US-
+replace	aaa-bbb\tccc\\$1	a*	<$0>	=	<aaa>-<>b<>b<>b<>\t<>c<>c<>c<>\\<>$<>1<>
+replace	aaa-bbb\tccc\\$1	a*	${num}:$kind	=	:-:b:b:b:\t:c:c:c:\\:$:1:
+replace	aaa-bbb\tccc\\$1	a*	$1a	=	-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	a*	${1}a	=	a-abababa\tacacaca\\a$a1a
+replace	aaa-bbb\tccc\\$1	a*	$$	=	$-$b$b$b$\t$c$c$c$\\$$$1$
+replace	aaa-bbb\tccc\\$1	a*	$	=	$-$b$b$b$\t$c$c$c$\\$$$1$
+replace	aaa-bbb\tccc\\$1	a*	東$9${nope}	=	東-東b東b東b東\t東c東c東c東\\東$東1東
+match	aaa-bbb\tccc\\$1	(a)|(b)	1
+replace	aaa-bbb\tccc\\$1	(a)|(b)		=	-\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(a)|(b)	US-$1	=	US-aUS-aUS-a-US-US-US-\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(a)|(b)	<$0>	=	<a><a><a>-<b><b><b>\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(a)|(b)	${num}:$kind	=	:::-:::\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(a)|(b)	$1a	=	-\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(a)|(b)	${1}a	=	aaaaaa-aaa\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(a)|(b)	$$	=	$$$-$$$\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(a)|(b)	$	=	$$$-$$$\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(a)|(b)	東$9${nope}	=	東東東-東東東\tccc\\$1
+match	aaa-bbb\tccc\\$1	(?i)NORTH$	0
+replace	aaa-bbb\tccc\\$1	(?i)NORTH$		=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(?i)NORTH$	US-$1	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(?i)NORTH$	<$0>	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(?i)NORTH$	${num}:$kind	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(?i)NORTH$	$1a	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(?i)NORTH$	${1}a	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(?i)NORTH$	$$	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(?i)NORTH$	$	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(?i)NORTH$	東$9${nope}	=	aaa-bbb\tccc\\$1
+match	aaa-bbb\tccc\\$1	(?m)^SR	0
+replace	aaa-bbb\tccc\\$1	(?m)^SR		=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(?m)^SR	US-$1	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(?m)^SR	<$0>	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(?m)^SR	${num}:$kind	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(?m)^SR	$1a	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(?m)^SR	${1}a	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(?m)^SR	$$	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(?m)^SR	$	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	(?m)^SR	東$9${nope}	=	aaa-bbb\tccc\\$1
+match	aaa-bbb\tccc\\$1	\\p{Han}+	0
+replace	aaa-bbb\tccc\\$1	\\p{Han}+		=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	\\p{Han}+	US-$1	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	\\p{Han}+	<$0>	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	\\p{Han}+	${num}:$kind	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	\\p{Han}+	$1a	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	\\p{Han}+	${1}a	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	\\p{Han}+	$$	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	\\p{Han}+	$	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	\\p{Han}+	東$9${nope}	=	aaa-bbb\tccc\\$1
+match	aaa-bbb\tccc\\$1	\\b	1
+replace	aaa-bbb\tccc\\$1	\\b		=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	\\b	US-$1	=	US-aaaUS--US-bbbUS-\tUS-cccUS-\\$US-1US-
+replace	aaa-bbb\tccc\\$1	\\b	<$0>	=	<>aaa<>-<>bbb<>\t<>ccc<>\\$<>1<>
+replace	aaa-bbb\tccc\\$1	\\b	${num}:$kind	=	:aaa:-:bbb:\t:ccc:\\$:1:
+replace	aaa-bbb\tccc\\$1	\\b	$1a	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	\\b	${1}a	=	aaaaa-abbba\taccca\\$a1a
+replace	aaa-bbb\tccc\\$1	\\b	$$	=	$aaa$-$bbb$\t$ccc$\\$$1$
+replace	aaa-bbb\tccc\\$1	\\b	$	=	$aaa$-$bbb$\t$ccc$\\$$1$
+replace	aaa-bbb\tccc\\$1	\\b	東$9${nope}	=	東aaa東-東bbb東\t東ccc東\\$東1東
+match	aaa-bbb\tccc\\$1	(?x) \\s # space	1
+replace	aaa-bbb\tccc\\$1	(?x) \\s # space		=	aaa-bbbccc\\$1
+replace	aaa-bbb\tccc\\$1	(?x) \\s # space	US-$1	=	aaa-bbbUS-ccc\\$1
+replace	aaa-bbb\tccc\\$1	(?x) \\s # space	<$0>	=	aaa-bbb<\t>ccc\\$1
+replace	aaa-bbb\tccc\\$1	(?x) \\s # space	${num}:$kind	=	aaa-bbb:ccc\\$1
+replace	aaa-bbb\tccc\\$1	(?x) \\s # space	$1a	=	aaa-bbbccc\\$1
+replace	aaa-bbb\tccc\\$1	(?x) \\s # space	${1}a	=	aaa-bbbaccc\\$1
+replace	aaa-bbb\tccc\\$1	(?x) \\s # space	$$	=	aaa-bbb$ccc\\$1
+replace	aaa-bbb\tccc\\$1	(?x) \\s # space	$	=	aaa-bbb$ccc\\$1
+replace	aaa-bbb\tccc\\$1	(?x) \\s # space	東$9${nope}	=	aaa-bbb東ccc\\$1
+match	aaa-bbb\tccc\\$1	[unclosed	!	invalid regex '[unclosed': regex parse error:\n    [unclosed\n    ^\nerror: unclosed character class
+replace	aaa-bbb\tccc\\$1	[unclosed		!	invalid regex '[unclosed': regex parse error:\n    [unclosed\n    ^\nerror: unclosed character class
+match	aaa-bbb\tccc\\$1	(	!	invalid regex '(': regex parse error:\n    (\n    ^\nerror: unclosed group
+replace	aaa-bbb\tccc\\$1	(		!	invalid regex '(': regex parse error:\n    (\n    ^\nerror: unclosed group
+match	aaa-bbb\tccc\\$1	a{2,1}	!	invalid regex 'a{2,1}': regex parse error:\n    a{2,1}\n     ^^^^^\nerror: invalid repetition count range, the start must be <= the end
+replace	aaa-bbb\tccc\\$1	a{2,1}		!	invalid regex 'a{2,1}': regex parse error:\n    a{2,1}\n     ^^^^^\nerror: invalid repetition count range, the start must be <= the end
+match	aaa-bbb\tccc\\$1	\\p{Nope}	!	invalid regex '\\p{Nope}': regex parse error:\n    \\p{Nope}\n    ^^^^^^^^\nerror: Unicode property not found
+replace	aaa-bbb\tccc\\$1	\\p{Nope}		!	invalid regex '\\p{Nope}': regex parse error:\n    \\p{Nope}\n    ^^^^^^^^\nerror: Unicode property not found
+match	aaa-bbb\tccc\\$1	(?P<n>a)(?P<n>b)	!	invalid regex '(?P<n>a)(?P<n>b)': regex parse error:\n    (?P<n>a)(?P<n>b)\n        ^       ^\nerror: duplicate capture group name
+replace	aaa-bbb\tccc\\$1	(?P<n>a)(?P<n>b)		!	invalid regex '(?P<n>a)(?P<n>b)': regex parse error:\n    (?P<n>a)(?P<n>b)\n        ^       ^\nerror: duplicate capture group name
+match	aaa-bbb\tccc\\$1	x**	1
+replace	aaa-bbb\tccc\\$1	x**		=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	x**	US-$1	=	US-aUS-aUS-aUS--US-bUS-bUS-bUS-\tUS-cUS-cUS-cUS-\\US-$US-1US-
+replace	aaa-bbb\tccc\\$1	x**	<$0>	=	<>a<>a<>a<>-<>b<>b<>b<>\t<>c<>c<>c<>\\<>$<>1<>
+replace	aaa-bbb\tccc\\$1	x**	${num}:$kind	=	:a:a:a:-:b:b:b:\t:c:c:c:\\:$:1:
+replace	aaa-bbb\tccc\\$1	x**	$1a	=	aaa-bbb\tccc\\$1
+replace	aaa-bbb\tccc\\$1	x**	${1}a	=	aaaaaaa-abababa\tacacaca\\a$a1a
+replace	aaa-bbb\tccc\\$1	x**	$$	=	$a$a$a$-$b$b$b$\t$c$c$c$\\$$$1$
+replace	aaa-bbb\tccc\\$1	x**	$	=	$a$a$a$-$b$b$b$\t$c$c$c$\\$$$1$
+replace	aaa-bbb\tccc\\$1	x**	東$9${nope}	=	東a東a東a東-東b東b東b東\t東c東c東c東\\東$東1東
+match	aaa-bbb\tccc\\$1	(?=a)	!	invalid regex '(?=a)': regex parse error:\n    (?=a)\n    ^^^\nerror: look-around, including look-ahead and look-behind, is not supported
+replace	aaa-bbb\tccc\\$1	(?=a)		!	invalid regex '(?=a)': regex parse error:\n    (?=a)\n    ^^^\nerror: look-around, including look-ahead and look-behind, is not supported
+match	aaa-bbb\tccc\\$1	\\1	!	invalid regex '\\1': regex parse error:\n    \\1\n    ^^\nerror: backreferences are not supported
+replace	aaa-bbb\tccc\\$1	\\1		!	invalid regex '\\1': regex parse error:\n    \\1\n    ^^\nerror: backreferences are not supported
+match	aaa-bbb\tccc\\$1	a\n(?z)é	!	invalid regex 'a\n(?z)é': regex parse error:\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n1: a\n2: (?z)é\n     ^\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nerror: unrecognized flag
+replace	aaa-bbb\tccc\\$1	a\n(?z)é		!	invalid regex 'a\n(?z)é': regex parse error:\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\n1: a\n2: (?z)é\n     ^\n~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\nerror: unrecognized flag

@@ -1,0 +1,49 @@
+# The first statement of a proc, a `"c"` proc's context, programs and tests.
+-- engine/a.odin --
+package mln_engine
+
+import "base:runtime"
+
+f :: proc(allocator := context.allocator) {
+	context.allocator = allocator
+	g(1)
+}
+
+g :: proc(n: int) {}
+
+render :: proc(renderer: ^Renderer) {
+	self := container_of(renderer, Map, "renderer")
+	allocator := self.allocator
+	context.allocator = allocator
+	g(1)
+}
+
+Renderer :: struct {}
+
+Map :: struct {
+	renderer:  Renderer,
+	allocator: runtime.Allocator,
+}
+
+callback :: proc "c" (allocator: ^runtime.Allocator) {
+	context = {}
+	context.allocator = allocator^
+	g(1)
+}
+-- examples/demo/main.odin --
+package mln_examples_demo
+
+main :: proc() {
+	n := 1
+	context.allocator = {}
+	_ = n
+}
+-- engine/a_test.odin --
+#+test
+package mln_engine
+
+h :: proc() {
+	n := 1
+	context.allocator = {}
+	_ = n
+}

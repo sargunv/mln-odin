@@ -1,0 +1,140 @@
+# Rust 1.99.1 float methods and integer helpers on macOS. See README.md.
+# fn <ty> <name> <count> <fnv64 of result bits, NaN canonical>
+# int <name> <count> <fnv64 of results>
+fn	f64	sin	20022	835b112d6c3795af
+fn	f64	cos	20022	069fddac20790f9d
+fn	f64	tan	20022	0da7b05c2052ecd3
+fn	f64	asin	20022	b568dafc8e38c356
+fn	f64	acos	20022	fa0d809dfee86034
+fn	f64	atan	20022	a519b5710b8fd731
+fn	f64	sinh	20022	235e1d6fb37b980b
+fn	f64	cosh	20022	cc022a8c3a0d5fd7
+fn	f64	tanh	20022	8179f6983ecc6265
+fn	f64	asinh	20022	297918018e15d6a8
+fn	f64	acosh	20022	40d1c1be738e4e1b
+fn	f64	atanh	20022	7509ceaafdcb50ea
+fn	f64	ln	20022	a85dc5333915e866
+fn	f64	log2	20022	1053596ef1ff546c
+fn	f64	log10	20022	6676ead8e5858999
+fn	f64	exp	20022	ed68848e12823eb7
+fn	f64	exp2	20022	a0e259fe65c1f0d1
+fn	f64	exp_m1	20022	815919a89268c4d0
+fn	f64	ln_1p	20022	f9e021f879983896
+fn	f64	sqrt	20022	0c1d861cc5239379
+fn	f64	cbrt	20022	b75b9d37a1c7c870
+fn	f64	floor	20022	7674466aed495323
+fn	f64	ceil	20022	33c1ea92a70565b0
+fn	f64	trunc	20022	1c063cb284e4132f
+fn	f64	round	20022	54efbefb9e15e72f
+fn	f64	fract	20022	8c329f6fc865fdf7
+fn	f64	abs	20022	727aa19203047647
+fn	f64	signum	20022	44de42cdafc1fadd
+fn	f64	to_degrees	20022	a3f3921c7cdd01ad
+fn	f64	to_radians	20022	7bce2c431adbd7bf
+fn	f64	next_up	20022	78141b0ae3707e82
+fn	f64	next_down	20022	cbfa373fcc9bbaa4
+fn	f64	atan2	20484	8e44fb06ee98559f
+fn	f64	powf	20484	ca99bd64f25cd863
+fn	f64	hypot	20484	8ce21078762b9444
+fn	f64	copysign	20484	f37fd1b9f55aa330
+fn	f64	max	20484	e38a95ff7593706c
+fn	f64	min	20484	ac341d3b80047067
+fn	f64	rem	20484	046d355e3cd7f93a
+fn	f64	rem_euclid	20484	3bfc0f48b0ec2047
+fn	f64	div_euclid	20484	054e9de756998968
+fn	f64	midpoint	20484	e24fae80761db897
+fn	f64	log	20484	ff74b8b2acf704d0
+fn	f64	powi	20220	99e99386825cca64
+fn	f64	mul_add	20484	c01546193c9ec41b
+fn	f64	clamp	20044	574e29d877f9be29
+fn	f32	sin	20022	8f65a93c94f84d94
+fn	f32	cos	20022	a4c128d8817f3094
+fn	f32	tan	20022	89c174a22dd213d7
+fn	f32	asin	20022	262e778b51e5344e
+fn	f32	acos	20022	443d3b68dd114997
+fn	f32	atan	20022	36dffeed0bdc3ba7
+fn	f32	sinh	20022	48d157cc9ec42353
+fn	f32	cosh	20022	e4e3a0bfd49e5d42
+fn	f32	tanh	20022	f35ea4f85373012b
+fn	f32	asinh	20022	a3f1d1c8841c8e48
+fn	f32	acosh	20022	202c07fb30ec2482
+fn	f32	atanh	20022	feb75d4a892edcd1
+fn	f32	ln	20022	b61e92c8aa722882
+fn	f32	log2	20022	f640bf8a34108a75
+fn	f32	log10	20022	ca9e0702e7ffd607
+fn	f32	exp	20022	c715862ce95090ae
+fn	f32	exp2	20022	99be6d028c48286d
+fn	f32	exp_m1	20022	71893da6a5944537
+fn	f32	ln_1p	20022	4dc4b96304e4f5e8
+fn	f32	sqrt	20022	15fe0b6bb8241600
+fn	f32	cbrt	20022	df4df7c0817d3c1b
+fn	f32	floor	20022	d6e011021f222e09
+fn	f32	ceil	20022	b1723ec7dfadeb78
+fn	f32	trunc	20022	fb5e20ab5e90064b
+fn	f32	round	20022	2792c4a8e412bedd
+fn	f32	fract	20022	79c423ab86ac342c
+fn	f32	abs	20022	c85402d6707e5e30
+fn	f32	signum	20022	8c0822e21c267395
+fn	f32	to_degrees	20022	0d803774385d7eeb
+fn	f32	to_radians	20022	82aee7c06d16848e
+fn	f32	next_up	20022	e8c557acc60580b2
+fn	f32	next_down	20022	2560f8da99ff1ffa
+fn	f32	atan2	20484	e3cb73bdeaf8eefd
+fn	f32	powf	20484	367a22368b161ed6
+fn	f32	hypot	20484	ccc70699c712108b
+fn	f32	copysign	20484	0d1cff47900f3f85
+fn	f32	max	20484	26d49a3e11b1c1a2
+fn	f32	min	20484	0fc2aeaa3c6e9cee
+fn	f32	rem	20484	ccf995b1e8aebe02
+fn	f32	rem_euclid	20484	7152a32a85567dec
+fn	f32	div_euclid	20484	64adc290692d9de8
+fn	f32	midpoint	20484	06cfd90959ef5149
+fn	f32	log	20484	8731f788e65983eb
+fn	f32	powi	20220	dc134a351e698732
+fn	f32	mul_add	20484	cdd0016967f80065
+fn	f32	clamp	20044	253ef835472430dd
+int	cast_f64_i8	20022	bc2324f921d4e94b
+int	cast_f32_i8	20022	22e45f68205257c0
+int	cast_f64_i16	20022	5615b9f5bbfca996
+int	cast_f32_i16	20022	18550497906d83e1
+int	cast_f64_i32	20022	1926ec65387f5329
+int	cast_f32_i32	20022	5c983ed02aafa63d
+int	cast_f64_i64	20022	316135034e0c89ff
+int	cast_f32_i64	20022	61e0902d934badbc
+int	cast_f64_u8	20022	116cf2df9d3ed615
+int	cast_f32_u8	20022	126b459fd6749e23
+int	cast_f64_u16	20022	40d2c7f2b24a0e12
+int	cast_f32_u16	20022	d89341c88ae4ff18
+int	cast_f64_u32	20022	4866e1e391cf4e46
+int	cast_f32_u32	20022	9bfe8cef56adc682
+int	cast_f64_u64	20022	9c161d9611966b38
+int	cast_f32_u64	20022	53a8407c82282a5a
+int	try_i64_u8	20000	313345fa44677df3
+int	try_i64_i8	20000	8bb0de3a31c3eaa6
+int	try_i64_i16	20000	4203b8689d388782
+int	try_i64_u16	20000	e21b8c7b5db677d6
+int	try_i64_i32	20000	9f7d5b28b7245444
+int	try_i64_u32	20000	55126eaac44a11ae
+int	try_i64_u64	20000	1588f8dcc7953366
+int	try_u64_i64	20000	5cd976a36c8c0dc2
+int	try_u64_u8	20000	92acb2f53a52c480
+int	try_u64_i32	20000	c1239bcc01c8b9b2
+int	try_u64_u32	20000	ef5623295a899251
+int	try_i32_u16	20000	a47fffb50c53bc6d
+int	try_i32_u64	20000	2a463b5c13c1ac48
+int	try_u32_i32	20000	1bd0e5a74fe7a7b3
+int	try_u32_u16	20000	088238a39a61608b
+int	try_i16_u8	20000	dc3c8b508471252d
+int	try_u8_i8	20000	440815ce19ac1654
+int	saturating_mul_i8	20000	12009252547d8c6a
+int	saturating_mul_i16	20000	25ca2cc23f2d6967
+int	saturating_mul_i32	20000	2b33b58a21789812
+int	saturating_mul_i64	20000	5efc3cce8c3eab4a
+int	saturating_mul_u8	20000	4c9179ce5b17524d
+int	saturating_mul_u16	20000	4d5b48dc590bf8f9
+int	saturating_mul_u32	20000	cbae7b57efcca2f2
+int	saturating_mul_u64	20000	f520f499405ad3b2
+int	euclid_i32	20000	529420016a915f2e
+int	euclid_i64	20000	fa846c3ee95320a6
+int	total_cmp_f64	20484	26f83d66d203b27d
+int	total_cmp_f32	20484	67258254e25854cb

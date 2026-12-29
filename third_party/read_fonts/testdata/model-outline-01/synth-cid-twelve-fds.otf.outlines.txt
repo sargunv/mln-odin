@@ -1,0 +1,86 @@
+file len=1104 fnv=954144a4040e949a
+face 0 glyphs=16
+order default source=Cff underlying=Cff empty=false len=16 cff_font=true
+  iter count=14 fnv=ed41379c2816c46e
+order base source=Cff underlying=Cff empty=false len=16 cff_font=true
+  iter count=14 fnv=ed41379c2816c46e
+order bitmaps source=none underlying=none empty=true len=0 cff_font=false
+  iter count=0 fnv=cbf29ce484222325
+order cff-first source=Cff underlying=Cff empty=false len=16 cff_font=true
+  iter count=14 fnv=ed41379c2816c46e
+order varc-only source=none underlying=none empty=true len=0 cff_font=false
+  iter count=0 fnv=cbf29ce484222325
+order type1-only source=none underlying=none empty=true len=0 cff_font=false
+  iter count=0 fnv=cbf29ce484222325
+glyphs default
+g0 glyph=0 source=Cff memory=0 unscaled_memory=0 cff id=0 subfont=0 coords=0 font_glyphs=16 nominal_width=0
+  draw ppem=none backward ok h_advance=0x00000000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=47d3a547cecd9a64 M0x00000000,0x41a00000 L0x42480000,0x41a00000 L0x42480000,0x42f00000 Z
+  draw ppem=none forward ok h_advance=0x00000000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=47d3a547cecd9a64
+  draw ppem=0x41800000 backward ok h_advance=0x00000000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=86ede3cb1880eebb
+  draw ppem=0x41800000 forward ok h_advance=0x00000000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=86ede3cb1880eebb
+  draw ppem=0x4155eb85 backward ok h_advance=0x00000000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=49240cf83a47c661
+  draw ppem=0x4155eb85 forward ok h_advance=0x00000000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=49240cf83a47c661
+  draw buffer=0 ok h_advance=0x00000000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=dc9bea03181872cc
+  draw buffer=0 ok h_advance=0x00000000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=dc9bea03181872cc
+  draw buffer=0 ok h_advance=0x00000000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=dc9bea03181872cc
+  unscaled ok h_advance=0x00000000 x_bearing=none has_overlaps=false dropout_control=Simple commands=5 fnv=d4ae3e44cc116f19 [ 0,20,1 50,20,1 50,120,1 ]
+  unscaled buffer=0 ok h_advance=0x00000000 x_bearing=none has_overlaps=false dropout_control=Simple commands=5 fnv=d4ae3e44cc116f19
+  unscaled buffer=0 ok h_advance=0x00000000 x_bearing=none has_overlaps=false dropout_control=Simple commands=5 fnv=d4ae3e44cc116f19
+  extents x_bearing=0x00000000 y_bearing=0x42f00000 width=0x42480000 height=0x42c80000
+g1 glyph=1 source=Cff memory=0 unscaled_memory=0 cff id=1 subfont=1 coords=0 font_glyphs=16 nominal_width=655360
+  draw ppem=none backward ok h_advance=0x40d00000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=dc66d53c563630ee M0x40a00000,0x40f00000 L0x41fc0000,0x40f00000 L0x41fc0000,0x42740000 Z
+  draw ppem=none forward ok h_advance=0x40d00000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=dc66d53c563630ee
+  draw ppem=0x41800000 backward ok h_advance=0x3de00000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=8be67109127add7a
+  draw ppem=0x41800000 forward ok h_advance=0x3de00000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=8be67109127add7a
+  draw ppem=0x4155eb85 backward ok h_advance=0x3dc00000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=7557b1e025753f7d
+  draw ppem=0x4155eb85 forward ok h_advance=0x3dc00000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=7557b1e025753f7d
+  draw buffer=0 ok h_advance=0x3e000000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=0af1de2a60445083
+  draw buffer=0 ok h_advance=0x3e000000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=0af1de2a60445083
+  draw buffer=0 ok h_advance=0x3e000000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=0af1de2a60445083
+  unscaled ok h_advance=0x40d00000 x_bearing=none has_overlaps=false dropout_control=Simple commands=5 fnv=3593c10c1ae61828 [ 5,7,1 31,7,1 31,61,1 ]
+  unscaled buffer=0 ok h_advance=0x40d00000 x_bearing=none has_overlaps=false dropout_control=Simple commands=5 fnv=3593c10c1ae61828
+  unscaled buffer=0 ok h_advance=0x40d00000 x_bearing=none has_overlaps=false dropout_control=Simple commands=5 fnv=3593c10c1ae61828
+  extents x_bearing=0x40a00000 y_bearing=0x42740000 width=0x41d40000 height=0x42560000
+g2 glyph=2 source=Cff memory=0 unscaled_memory=0 cff id=2 subfont=2 coords=0 font_glyphs=16 nominal_width=1310720
+  draw ppem=none backward ok h_advance=0x41d00000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=b0fc8b311974725a M0x41a00000,0x41200000 L0x42980000,0x41200000 L0x42980000,0x42f80000 Z
+  draw ppem=none forward ok h_advance=0x41d00000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=b0fc8b311974725a
+  draw ppem=0x41800000 backward ok h_advance=0x3ed80000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=c84499e95484e3dd
+  draw ppem=0x41800000 forward ok h_advance=0x3ed80000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=c84499e95484e3dd
+  draw ppem=0x4155eb85 backward ok h_advance=0x3eb00000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=f02913079a1be731
+  draw ppem=0x4155eb85 forward ok h_advance=0x3eb00000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=f02913079a1be731
+  draw buffer=0 ok h_advance=0x3f040000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=ca42d49a897257a1
+  draw buffer=0 ok h_advance=0x3f040000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=ca42d49a897257a1
+  draw buffer=0 ok h_advance=0x3f040000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=ca42d49a897257a1
+  unscaled ok h_advance=0x41d00000 x_bearing=none has_overlaps=false dropout_control=Simple commands=5 fnv=11e650bc45d4317f [ 20,10,1 76,10,1 76,124,1 ]
+  unscaled buffer=0 ok h_advance=0x41d00000 x_bearing=none has_overlaps=false dropout_control=Simple commands=5 fnv=11e650bc45d4317f
+  unscaled buffer=0 ok h_advance=0x41d00000 x_bearing=none has_overlaps=false dropout_control=Simple commands=5 fnv=11e650bc45d4317f
+  extents x_bearing=0x41a00000 y_bearing=0x42f80000 width=0x42600000 height=0x42e40000
+g3 none
+g4 glyph=4 source=Cff memory=0 unscaled_memory=0 cff id=4 subfont=4 coords=0 font_glyphs=16 nominal_width=2621440
+  draw ppem=none backward ok h_advance=0x42500000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=7acc9872971e336d M0x42200000,0x00000000 L0x42cc0000,0x00000000 L0x42cc0000,0x43000000 Z
+  draw ppem=none forward ok h_advance=0x42500000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=7acc9872971e336d
+  draw ppem=0x41800000 backward ok h_advance=0x3f540000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=0de2ea2ad1388b02
+  draw ppem=0x41800000 forward ok h_advance=0x3f540000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=0de2ea2ad1388b02
+  draw ppem=0x4155eb85 backward ok h_advance=0x3f300000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=ca2a3e999d397d57
+  draw ppem=0x4155eb85 forward ok h_advance=0x3f300000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=ca2a3e999d397d57
+  draw buffer=0 ok h_advance=0x3f860000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=343daf92e6cb75b8
+  draw buffer=0 ok h_advance=0x3f860000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=343daf92e6cb75b8
+  draw buffer=0 ok h_advance=0x3f860000 x_bearing=none has_overlaps=false dropout_control=Simple commands=4 fnv=343daf92e6cb75b8
+  unscaled ok h_advance=0x42500000 x_bearing=none has_overlaps=false dropout_control=Simple commands=5 fnv=b42ec5ee93a69fcd [ 40,0,1 102,0,1 102,128,1 ]
+  unscaled buffer=0 ok h_advance=0x42500000 x_bearing=none has_overlaps=false dropout_control=Simple commands=5 fnv=b42ec5ee93a69fcd
+  unscaled buffer=0 ok h_advance=0x42500000 x_bearing=none has_overlaps=false dropout_control=Simple commands=5 fnv=b42ec5ee93a69fcd
+  extents x_bearing=0x42200000 y_bearing=0x43000000 width=0x42780000 height=0x43000000
+g5 fnv=d424649fbcb07e8f
+g6 fnv=56e1c0d78043d190
+g7 fnv=2b42293f11cfc944
+g8 fnv=e7cb0aebc4d8ef8a
+g9 fnv=c35a527003300cba
+g10 fnv=0ba1539c99c412fb
+g11 fnv=bbacba36de2f2e1b
+g12 fnv=6a9d6011378a30ef
+g13 fnv=681dde6e58a6200e
+g14 fnv=9b1453fc3b7d55c6
+g15 none
+g16 none
+location none
+location none

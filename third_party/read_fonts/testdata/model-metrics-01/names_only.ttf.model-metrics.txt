@@ -1,0 +1,128 @@
+file len=200 faces=1
+face 0 axes=0
+at default
+ metrics upem=1000 raw=0 glyphs=0 bounds=0,0,0,0 hhea=- vhea=- typo=- win=- h_line=-
+  max_h=- max_v=- x_height=- cap_height=- average=- use_typo=false
+ style upem=1000 sub=- super=- underline=- strike=- angle=- fixed=-
+ scaled f32 16 ppem=0x41800000 upem=1000 glyphs=0 bounds=0x00000000,0x00000000,0x00000000,0x00000000 hhea=- vhea=- typo=- win=- h_line=-
+  max_h=- max_v=- x_height=- cap_height=- average=- use_typo=false
+  sub=- super=- underline=- strike=- angle=- fixed=-
+ run f32 16
+  0 h=0x41000000 v=0x41800000 o=0x414ccccd e=-
+  1 h=0x41000000 v=0x41800000 o=0x414ccccd e=-
+  4294967295 h=0x41000000 v=0x41800000 o=0x414ccccd e=-
+  all n=3 fnv=712caf34a20d2733
+ run line
+  0 h=0x41000000 v=0x41801894 o=0x41334396 e=-
+  1 h=0x41000000 v=0x41801894 o=0x41334396 e=-
+  4294967295 h=0x41000000 v=0x41801894 o=0x41334396 e=-
+  all n=3 fnv=4a96235237af322b
+ run line and ink
+  0 h=0x41000000 v=0x41801894 o=0x41334396 e=-
+  1 h=0x41000000 v=0x41801894 o=0x4159e355 e=0x3e2c0832,0x4119cac1,0x40cced92,0x41000000
+  4294967295 h=0x41000000 v=0x41801894 o=0x41334396 e=-
+  all n=3 fnv=1304e222866d7b3e
+ scaled f32 20,-11 ppem=0x41a00000 upem=1000 glyphs=0 bounds=0x00000000,0x80000000,0x00000000,0x80000000 hhea=- vhea=- typo=- win=- h_line=-
+  max_h=- max_v=- x_height=- cap_height=- average=- use_typo=false
+  sub=- super=- underline=- strike=- angle=- fixed=-
+ run f32 20,-11
+  0 h=0x41200000 v=0xc1300000 o=0xc10ccccd e=-
+  1 h=0x41200000 v=0xc1300000 o=0xc10ccccd e=-
+  4294967295 h=0x41200000 v=0xc1300000 o=0xc10ccccd e=-
+  all n=3 fnv=7174319c2ca42a6a
+ run line
+  0 h=0x41200000 v=0xc13021ca o=0xc0f67ced e=-
+  1 h=0x41200000 v=0xc13021ca o=0xc0f67ced e=-
+  4294967295 h=0x41200000 v=0xc13021ca o=0xc0f67ced e=-
+  all n=3 fnv=1a7c1e344a7f2631
+ run line and ink
+  0 h=0x41200000 v=0xc13021ca o=0xc0f67ced e=-
+  1 h=0x41200000 v=0xc13021ca o=0xc115cc4a e=0x3e570a3d,0xc0d376c9,0x4100147b,0xc0b00000
+  4294967295 h=0x41200000 v=0xc13021ca o=0xc0f67ced e=-
+  all n=3 fnv=645c955b3f0f2bb0
+ scaled 26.6 13.3 ppem=0x4154cccd upem=1000 glyphs=0 bounds=0,0,0,0 hhea=- vhea=- typo=- win=- h_line=-
+  max_h=- max_v=- x_height=- cap_height=- average=- use_typo=false
+  sub=- super=- underline=- strike=- angle=- fixed=-
+ run 26.6 13.3
+  0 h=425 v=851 o=681 e=-
+  1 h=425 v=851 o=681 e=-
+  4294967295 h=425 v=851 o=681 e=-
+  all n=3 fnv=559a8ba6ff2ae3c8
+ run line
+  0 h=425 v=851 o=596 e=-
+  1 h=425 v=851 o=596 e=-
+  4294967295 h=425 v=851 o=596 e=-
+  all n=3 fnv=c878b3dba4b55543
+ run line and ink
+  0 h=425 v=851 o=596 e=-
+  1 h=425 v=851 o=724 e=9,511,340,425
+  4294967295 h=425 v=851 o=596 e=-
+  all n=3 fnv=d02781cb7812f5f9
+ scaled 26.6 31,7 ppem=0x41f80000 upem=1000 glyphs=0 bounds=0,0,0,0 hhea=- vhea=- typo=- win=- h_line=-
+  max_h=- max_v=- x_height=- cap_height=- average=- use_typo=false
+  sub=- super=- underline=- strike=- angle=- fixed=-
+ run 26.6 31,7
+  0 h=992 v=448 o=358 e=-
+  1 h=992 v=448 o=358 e=-
+  4294967295 h=992 v=448 o=358 e=-
+  all n=3 fnv=bd69febd47677f32
+ run line
+  0 h=992 v=448 o=314 e=-
+  1 h=992 v=448 o=314 e=-
+  4294967295 h=992 v=448 o=314 e=-
+  all n=3 fnv=9c6eacdbcbb0d7c2
+ run line and ink
+  0 h=992 v=448 o=314 e=-
+  1 h=992 v=448 o=381 e=22,269,794,224
+  4294967295 h=992 v=448 o=314 e=-
+  all n=3 fnv=3651372b38fcf346
+ run exact
+  0 h=32768000 v=65536000 o=52428800 e=-
+  1 h=32768000 v=65536000 o=52428800 e=-
+  4294967295 h=32768000 v=65536000 o=52428800 e=-
+  all n=3 fnv=043e79acc5f3eb86
+ run narrowed
+  0 h=0x43fa0000 v=0x447a0000 o=0x44480000 e=-
+  1 h=0x43fa0000 v=0x447a0000 o=0x44480000 e=-
+  4294967295 h=0x43fa0000 v=0x447a0000 o=0x44480000 e=-
+  all n=3 fnv=9b78d1886e63764e
+ run all
+  0 e=-
+  1 e=-
+  4294967295 e=-
+  all n=3 fnv=d2ba2cc9d761e800
+ run outlines
+  0 e=-
+  1 e=-
+  4294967295 e=-
+  all n=3 fnv=d2ba2cc9d761e800
+ run base
+  0 e=-
+  1 e=-
+  4294967295 e=-
+  all n=3 fnv=d2ba2cc9d761e800
+ run bitmaps
+  0 e=-
+  1 e=-
+  4294967295 e=-
+  all n=3 fnv=d2ba2cc9d761e800
+ run color
+  0 e=-
+  1 e=-
+  4294967295 e=-
+  all n=3 fnv=d2ba2cc9d761e800
+ run cff,glyf,colr
+  0 e=-
+  1 e=-
+  4294967295 e=-
+  all n=3 fnv=d2ba2cc9d761e800
+ run cff,colr,glyf
+  0 e=-
+  1 e=-
+  4294967295 e=-
+  all n=3 fnv=d2ba2cc9d761e800
+ run empty
+  0 e=-
+  1 e=-
+  4294967295 e=-
+  all n=3 fnv=d2ba2cc9d761e800

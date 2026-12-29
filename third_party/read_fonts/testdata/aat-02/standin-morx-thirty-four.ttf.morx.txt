@@ -1,0 +1,24 @@
+font 0 num_glyphs=12
+morx length=146
+provider same=true
+morx version=2 n_chains=1 min_byte_range=0..146 min_table_bytes=146 chains_byte_range=8..146
+ chain 0 default_flags=1 chain_length=138 n_feature_entries=1 n_subtables=1 features=1 features_byte_range=16..28 subtables_byte_range=28..138 min_byte_range=0..138 min_table_bytes=138
+  feature 0 type=4 setting=0 enable=1 disable=ffffffff
+  subtable 0 length=110 coverage=20000005 sub_feature_flags=1 logical=false all_directions=true backwards=false vertical=false data=98 min_byte_range=0..110
+   kind same=true
+   insertion glyphs=18
+   glyphs 3,2,3,2,3,2,3,2,3,2,3,2,3,2,3,2,3,2
+   stx n_classes=4 states=2
+    0..=1: !An offset was out of bounds
+    2: 1
+    3: 2
+    4..=13: !An offset was out of bounds
+    65535: 2
+   state 0: 0/0/65535,65535 0/0/65535,65535 0/0/65535,65535 1/8c00/0,4 0/0/65535,65535
+   state 1: 0/0/65535,65535 0/0/65535,65535 1/8c00/0,4 1/8c00/0,4 0/0/65535,65535
+   state 2: 0/0/65535,65535 0/0/65535,65535 !An offset was out of bounds !An offset was out of bounds 0/0/65535,65535
+   parts format=5 n_classes=4 class_table_offset=20 state_array_offset=30 entry_table_offset=46 extra=62,0,0
+   from_parts same=true
+  get 0:110 1:none
+ get 0:138 1:none
+mort missing

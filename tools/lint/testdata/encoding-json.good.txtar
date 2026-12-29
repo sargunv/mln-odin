@@ -1,0 +1,25 @@
+# Tools, their libraries included, and other programs may read JSON with core:encoding/json.
+-- tools/gen/main.odin --
+package mln_tools_gen
+
+import "core:encoding/json"
+
+main :: proc() {
+	_, _ = json.parse_string("1")
+}
+-- tools/render/lib.odin --
+package mln_tools_render
+
+import "core:encoding/json"
+
+read :: proc(s: string) {
+	_, _ = json.parse_string(s)
+}
+-- examples/demo/main.odin --
+package mln_examples_demo
+
+import "core:encoding/json"
+
+main :: proc() {
+	_, _ = json.parse_string("1")
+}

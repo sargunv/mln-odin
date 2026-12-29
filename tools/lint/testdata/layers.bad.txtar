@@ -1,0 +1,40 @@
+# Imports follow packages.json's edges; every package is listed. The implicit edge to
+# support is a third-party package's alone, and only to support.
+want gfx/a.odin:3 layers
+want engine/a.odin:3 layers
+want engine/a.odin:4 layers
+want unlisted/a.odin:1 layers
+want third_party/geo_types/a.odin:3 layers
+want third_party/geo_types/a.odin:4 layers
+-- gfx/a.odin --
+package mln_gfx
+
+import mln_engine "mln:engine"
+
+f :: proc() {
+	_ = mln_engine.X
+}
+-- engine/a.odin --
+package mln_engine
+
+import nowhere "mln:nowhere"
+import "mln:support/testkit"
+
+f :: proc() {
+	_ = nowhere.X
+	_ = testkit.Y
+}
+-- unlisted/a.odin --
+package mln_unlisted
+-- third_party/geo_types/a.odin --
+package mln_third_party_geo_types
+
+import mln_gfx "mln:gfx"
+import "mln:support/testkit"
+import "mln:support"
+
+f :: proc() {
+	_ = mln_gfx.X
+	_ = testkit.Y
+	_ = support.Z
+}

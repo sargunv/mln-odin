@@ -1,0 +1,11 @@
+< register 0
+refused org.maplibre.mlnrs.plugin.starfield
+error AlreadyExists: org.maplibre.mlnrs.plugin.starfield
+< register 1
+added org.maplibre.mlnrs.plugin.starfield
+refused org.maplibre.mlnrs.plugin.backdrop
+error AlreadyExists: org.maplibre.mlnrs.plugin.backdrop
+< register 2
+added org.maplibre.mlnrs.plugin.starfield
+added org.maplibre.mlnrs.plugin.backdrop
+ok

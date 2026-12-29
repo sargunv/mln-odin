@@ -1,0 +1,265 @@
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+again {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456.0}]}
+display macos 26.0 aarch64, Apple M4, Apple "M4" (Metal)
+family macos
+equal true true
+differences 
+count_differences 
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 27.1","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+again {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 27.1","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456.0}]}
+display macos 27.1 aarch64, Apple M4, Apple "M4" (Metal)
+family macos
+equal false true
+differences os: macos 26.0 / macos 27.1
+count_differences 
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"linux 6.1","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+again {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"linux 6.1","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456.0}]}
+display linux 6.1 aarch64, Apple M4, Apple "M4" (Metal)
+family linux
+equal false true
+differences os: macos 26.0 / linux 6.1
+count_differences os: linux / macos
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"  ","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+again {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"  ","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456.0}]}
+display    aarch64, Apple M4, Apple "M4" (Metal)
+family   
+equal false true
+differences os: macos 26.0 /   
+count_differences os:    / macos
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"x86_64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+again {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"x86_64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456.0}]}
+display macos 26.0 x86_64, Apple M4, Apple "M4" (Metal)
+family macos
+equal false true
+differences arch: aarch64 / x86_64
+count_differences arch: x86_64 / aarch64
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M5","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+again {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M5","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456.0}]}
+display macos 26.0 aarch64, Apple M5, Apple "M4" (Metal)
+family macos
+equal false false
+differences cpu: Apple M4 / Apple M5
+count_differences 
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":null,"gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+again {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":null,"gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456.0}]}
+display macos 26.0 aarch64, Apple M4, Apple "M4" (Metal), no instruction counter
+family macos
+equal false false
+differences instruction counter: Some("proc_pid_rusage") / None
+count_differences 
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+again {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":null,"gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456.0}]}
+display macos 26.0 aarch64, Apple M4, Apple "M4" (Metal), no instruction counter
+family macos
+equal false false
+differences instruction counter: Some("proc_pid_rusage") / None
+count_differences 
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Vulkan","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+again {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Vulkan","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456.0}]}
+display macos 26.0 aarch64, Apple M4, Apple "M4" (Vulkan)
+family macos
+equal false true
+differences gpu: Some(Gpu { name: "Apple \"M4\"", backend: "Metal", software: false }) / Some(Gpu { name: "Apple \"M4\"", backend: "Vulkan", software: false })
+count_differences gpu: Some(Gpu { name: "Apple \"M4\"", backend: "Vulkan", software: false }) / Some(Gpu { name: "Apple \"M4\"", backend: "Metal", software: false })
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":true},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+again {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":true},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456.0}]}
+display macos 26.0 aarch64, Apple M4, Apple "M4" (Metal, CPU rasterizer)
+family macos
+equal false true
+differences gpu: Some(Gpu { name: "Apple \"M4\"", backend: "Metal", software: false }) / Some(Gpu { name: "Apple \"M4\"", backend: "Metal", software: true })
+count_differences gpu: Some(Gpu { name: "Apple \"M4\"", backend: "Metal", software: true }) / Some(Gpu { name: "Apple \"M4\"", backend: "Metal", software: false })
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Other","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+again {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Other","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456.0}]}
+display macos 26.0 aarch64, Apple M4, Other (Metal)
+family macos
+equal false true
+differences gpu: Some(Gpu { name: "Apple \"M4\"", backend: "Metal", software: false }) / Some(Gpu { name: "Other", backend: "Metal", software: false })
+count_differences 
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":null,"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+again {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":null,"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456.0}]}
+display macos 26.0 aarch64, Apple M4
+family macos
+equal false true
+differences gpu: Some(Gpu { name: "Apple \"M4\"", backend: "Metal", software: false }) / None
+count_differences gpu: None / Some(Gpu { name: "Apple \"M4\"", backend: "Metal", software: false })
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":null},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+again {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":null},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456.0}]}
+display macos 26.0 aarch64, Apple M4, Apple "M4" (Metal)
+family macos
+equal false true
+differences fixtures: Some("abc") / None
+count_differences fixtures: None / Some("abc")
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abd"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+again {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abd"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456.0}]}
+display macos 26.0 aarch64, Apple M4, Apple "M4" (Metal)
+family macos
+equal false true
+differences fixtures: Some("abc") / Some("abd")
+count_differences fixtures: Some("abd") / Some("abc")
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[["wall","context",{"count":null},7],{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+again {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"context","unit":"count","value":7.0},{"name":"allocated","kind":"count","unit":"bytes","value":123456.0}]}
+display macos 26.0 aarch64, Apple M4, Apple "M4" (Metal)
+family macos
+equal true true
+differences 
+count_differences 
+json {"scenario":"micro/test/case","kind":{"macro":null},"more":[1e999,{}],"harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+again {"scenario":"micro/test/case","kind":"macro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456.0}]}
+display macos 26.0 aarch64, Apple M4, Apple "M4" (Metal)
+family macos
+equal true true
+differences 
+count_differences 
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":1e-7},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+again {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":1e-7},{"name":"allocated","kind":"count","unit":"bytes","value":123456.0}]}
+display macos 26.0 aarch64, Apple M4, Apple "M4" (Metal)
+family macos
+equal true true
+differences 
+count_differences 
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":-12345678.9},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+again {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":-12345678.9},{"name":"allocated","kind":"count","unit":"bytes","value":123456.0}]}
+display macos 26.0 aarch64, Apple M4, Apple "M4" (Metal)
+family macos
+equal true true
+differences 
+count_differences 
+json {"scenario":"micro/test/case","kind":"Micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+error unknown variant `Micro`, expected `micro` or `macro` at line 1 column 44
+json {"scenario":"micro/test/case","kind":3,"harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+error expected value at line 1 column 38
+json {"scenario":"micro/test/case","kind":{},"harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+error expected value at line 1 column 39
+json {"scenario":"micro/test/case","kind":{1:null},"harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+error key must be a string at line 1 column 39
+json {"scenario":"micro/test/case","kind":{"micro":1},"harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+error invalid type: integer `1`, expected unit at line 1 column 47
+json {"scenario":"micro/test/case","kind":{"micro":null,"macro":null},"harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+error expected value at line 1 column 50
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"times","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+error unknown variant `times`, expected one of `count`, `time`, `context` at line 1 column 290
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"s","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+error unknown variant `s`, expected one of `count`, `bytes`, `ms` at line 1 column 300
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":"0.25"},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+error invalid type: string "0.25", expected f64 at line 1 column 316
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":null},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+error invalid type: null, expected f64 at line 1 column 314
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":1e999},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+error number out of range at line 1 column 315
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":0},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+error invalid type: integer `0`, expected a boolean at line 1 column 226
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":falsy},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+error expected ident at line 1 column 230
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+error missing field `arch` at line 1 column 232
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"a","arch":"b","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+error duplicate field `arch` at line 1 column 110
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","soft":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+error missing field `software` at line 1 column 227
+json {"scenario":"micro/test/case","kind":"micro","harness":null,"environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+error invalid type: null, expected a string at line 1 column 59
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+error invalid type: map, expected a sequence at line 1 column 260
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[["wall","time","ms"],{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+error invalid length 3, expected struct Metric with 4 elements at line 1 column 281
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[["wall","time","ms",1,2],{"name":"allocated","kind":"count","unit":"bytes","value":123456}]}
+error trailing characters at line 1 column 284
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]
+error EOF while parsing an object at line 1 column 382
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456}]} x
+error trailing characters at line 1 column 385
+json {"scenario":"micro/test/case","kind":"micro","harness":"01","environment":{"os":"macos 26.0","arch":"aarch64","cpu":"Apple M4","instruction_counter":"proc_pid_rusage","gpu":{"name":"Apple \"M4\"","backend":"Metal","software":false},"fixtures":"abc"},"metrics":[{"name":"wall","kind":"time","unit":"ms","value":0.25},{"name":"allocated","kind":"count","unit":"bytes","value":123456},]}
+error trailing comma at line 1 column 383
+runs
+machine: macos 26.0 aarch64, Apple M4
+
+micro/test/case
+  gpu: Apple "M4" (Metal)
+  wall        250 µs
+  allocated  121 KiB
+
+micro/test/case
+  gpu: Apple "M4" (Metal)
+  wall        250 µs
+  allocated  121 KiB
+
+micro/test/case
+  gpu: Apple "M4" (Metal)
+  wall        250 µs
+  allocated  121 KiB
+
+micro/test/case
+  gpu: Apple "M4" (Metal)
+  wall        250 µs
+  allocated  121 KiB
+
+micro/test/case
+  gpu: Apple "M4" (Metal)
+  wall        250 µs
+  allocated  121 KiB
+
+micro/test/case
+  gpu: Apple "M4" (Metal)
+  wall        250 µs
+  allocated  121 KiB
+
+micro/test/case
+  gpu: Apple "M4" (Metal)
+  wall        250 µs
+  allocated  121 KiB
+
+micro/test/case
+  gpu: Apple "M4" (Metal)
+  wall        250 µs
+  allocated  121 KiB
+
+micro/test/case
+  gpu: Apple "M4" (Vulkan)
+  wall        250 µs
+  allocated  121 KiB
+
+micro/test/case
+  gpu: Apple "M4" (Metal, CPU rasterizer)
+  wall        250 µs
+  allocated  121 KiB
+
+micro/test/case
+  gpu: Other (Metal)
+  wall        250 µs
+  allocated  121 KiB
+
+micro/test/case
+  wall        250 µs
+  allocated  121 KiB
+
+micro/test/case
+  gpu: Apple "M4" (Metal)
+  wall        250 µs
+  allocated  121 KiB
+
+micro/test/case
+  gpu: Apple "M4" (Metal)
+  wall        250 µs
+  allocated  121 KiB
+
+micro/test/case
+  gpu: Apple "M4" (Metal)
+  wall             7
+  allocated  121 KiB
+
+micro/test/case
+  gpu: Apple "M4" (Metal)
+  wall        250 µs
+  allocated  121 KiB
+
+micro/test/case
+  gpu: Apple "M4" (Metal)
+  wall       0.00 µs
+  allocated  121 KiB
+
+micro/test/case
+  gpu: Apple "M4" (Metal)
+  wall       -12345679 ms
+  allocated       121 KiB
+
+no runs

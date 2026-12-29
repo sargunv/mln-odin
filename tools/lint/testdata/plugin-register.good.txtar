@@ -1,0 +1,38 @@
+# The registrar is `^mln_plugin.Plugin_Registrar` (`^Plugin_Registrar` inside plugin_sdk);
+# other `register` procs, and type parameters, are not registrars.
+-- packages.json --
+[
+{"dir": "support", "kind": "support", "layer": 0, "rust_sources": ["Rust std semantics"], "depends_on": []},
+{"dir": "plugin_sdk", "kind": "core", "layer": 1, "rust_sources": ["crates/plugin-sdk (mln_plugin)"], "depends_on": ["support"]},
+{"dir": "plugins/ngon", "kind": "plugin", "layer": 2, "rust_sources": ["crates/plugins/ngon (mln_ngon)"], "depends_on": ["plugin_sdk", "support"]}
+]
+-- plugins/ngon/lib.odin --
+package mln_plugins_ngon
+
+import mln_plugin "mln:plugin_sdk"
+
+register :: proc(registrar: ^mln_plugin.Plugin_Registrar, allocator := context.allocator) -> mln_plugin.Error {
+	return nil
+}
+
+kind_register :: proc($T: typeid, table: ^int) {}
+-- plugin_sdk/registrar.odin --
+package mln_plugin_sdk
+
+Plugin_Registrar :: struct {}
+
+default_register :: proc(registrar: ^Plugin_Registrar) {}
+-- support/thread_destructors.odin --
+package mln_support
+
+Thread_Destructor :: struct {}
+
+thread_destructor_register :: proc(d: Thread_Destructor) {}
+-- support/session.odin --
+package mln_support
+
+Resolver :: struct($T: typeid) {
+	value: T,
+}
+
+session_register :: proc(self: ^int, resolver: Resolver($T)) {}

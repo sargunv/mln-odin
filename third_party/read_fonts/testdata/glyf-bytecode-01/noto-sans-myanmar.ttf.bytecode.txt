@@ -1,0 +1,32 @@
+file 196004
+font 0
+hint_reliant false
+fpgm len=3596
+block 256 fnv=1739f43a5fe8bdc4
+block 256 fnv=cd338598e455cd2d
+block 256 fnv=c7d452e50c7b4f5c
+block 256 fnv=1bd26c3da5f7b42f
+block 256 fnv=740e21f437a22814
+block 256 fnv=189a9810c3f3363b
+block 256 fnv=981e84c077442c61
+block 256 fnv=19f0af8d4d940f77
+block 256 fnv=f20c0b4a1e24cabc
+block 256 fnv=19721c6213455054
+block 75 fnv=8b6bddc61a5aa1ce
+prep len=167
+block 82 fnv=1c5267c663421730
+block 256 fnv=70b43a7482369d8d
+block 256 fnv=cd71a4b3f66ceb0c
+block 256 fnv=001687c195fd01e2
+block 256 fnv=7d2f7ccc811a9253
+block 256 fnv=be9bf86616ca0312
+block 256 fnv=ade7a22cdbbdf88b
+block 256 fnv=b2d44adf158e555b
+block 256 fnv=b95e17804e95fa2a
+block 256 fnv=6ad2616ed45dcc60
+block 256 fnv=5ef398d1972e49b0
+block 256 fnv=06128f2872107e77
+block 256 fnv=43bd6959f6f663e9
+block 256 fnv=ccdf90620b03e8bc
+block 117 fnv=b09417b16e2f1043
+glyphs 610 instructed=549 errors=0

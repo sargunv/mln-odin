@@ -1,0 +1,129 @@
+file 8352
+font 0
+GSUB len 662
+version 1.0 script_list_offset 10 feature_list_offset 68 lookup_list_offset 206
+feature_variations_offset none script_list2_offset none feature_list2_offset none lookup_list2_offset none
+ranges 0..4 4..6 6..8 8..10 10..10 10..10 10..10 10..10 min 0..10 bytes 10 data 662
+script_list count 4 original count 4 extended null
+feature_list count 11 original count 11 extended null
+feature_variations null
+lookup_list original count 15 extended null
+lookup_list original count 15 data 456
+lookup 0 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 1 data 178 min 0..6 bytes 6
+ subtable 0 single1 format 1 coverage_offset 6 delta -2 ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 coverage format 1 population 2 min 0..8
+ subtable 0 covered [16 17]
+ subtables get_end error Invalid index 1 for font collection
+lookup 1 alternate type 3 flag 0 mark_filtering_set none
+ subtables alternate len 1 empty false ext false
+ subtable 0 alternate format 1 data 416 min 0..22 bytes 22
+ subtable 0 alternate1 format 1 coverage_offset 86 alternate_set_count 8 offsets [22 36 50 56 62 68 74 80] ranges 0..2 2..4 4..6 6..22 min 0..22 bytes 22
+ subtable 0 coverage format 2 population 8 min 0..16
+ subtable 0 covered [1 2 6 7 8 9 10 11]
+ subtable 0 alternate_set 0 alternate_set glyph_count 6 alternates [4 6 10 12 14 16] ranges 0..2 2..14 min 0..14 bytes 14
+ subtable 0 alternate_set 1 alternate_set glyph_count 6 alternates [3 7 11 13 15 17] ranges 0..2 2..14 min 0..14 bytes 14
+ subtable 0 alternate_set 2 alternate_set glyph_count 2 alternates [8 10] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 alternate_set 3 alternate_set glyph_count 2 alternates [9 11] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 alternate_set 4 alternate_set glyph_count 2 alternates [6 10] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 alternate_set 5 alternate_set glyph_count 2 alternates [7 11] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 alternate_set 6 alternate_set glyph_count 2 alternates [1 8] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 alternate_set 7 alternate_set glyph_count 2 alternates [2 9] ranges 0..2 2..6 min 0..6 bytes 6
+ subtable 0 alternate_sets len 8 empty false get_end error Invalid index 8 for font collection
+ subtables get_end error Invalid index 1 for font collection
+lookup 2 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 1 data 306 min 0..6 bytes 6
+ subtable 0 single1 format 1 coverage_offset 52 delta 11 ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 coverage format 1 population 2 min 0..8
+ subtable 0 covered [1 2]
+ subtables get_end error Invalid index 1 for font collection
+lookup 3 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 2 data 292 min 0..10 bytes 10
+ subtable 0 single2 format 2 coverage_offset 38 glyph_count 2 ranges 0..2 2..4 4..6 6..10 min 0..10 bytes 10
+ subtable 0 substitutes [4 3]
+ subtable 0 coverage format 1 population 2 min 0..8
+ subtable 0 covered [1 2]
+ subtables get_end error Invalid index 1 for font collection
+lookup 4 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 1 data 260 min 0..6 bytes 6
+ subtable 0 single1 format 1 coverage_offset 6 delta 15 ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 coverage format 1 population 2 min 0..8
+ subtable 0 covered [1 2]
+ subtables get_end error Invalid index 1 for font collection
+lookup 5 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 1 data 274 min 0..6 bytes 6
+ subtable 0 single1 format 1 coverage_offset 20 delta 13 ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 coverage format 1 population 2 min 0..8
+ subtable 0 covered [1 2]
+ subtables get_end error Invalid index 1 for font collection
+lookup 6 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 1 data 260 min 0..6 bytes 6
+ subtable 0 single1 format 1 coverage_offset 6 delta 15 ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 coverage format 1 population 2 min 0..8
+ subtable 0 covered [1 2]
+ subtables get_end error Invalid index 1 for font collection
+lookup 7 chain_contextual type 6 flag 0 mark_filtering_set none
+ subtables chain_contextual len 2 empty false ext false
+ subtable 0 chain format 3 min 0..18 bytes 18
+ subtable 1 chain format 3 min 0..18 bytes 18
+ subtables get_end error Invalid index 2 for font collection
+lookup 8 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 1 data 178 min 0..6 bytes 6
+ subtable 0 single1 format 1 coverage_offset 6 delta -2 ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 coverage format 1 population 2 min 0..8
+ subtable 0 covered [16 17]
+ subtables get_end error Invalid index 1 for font collection
+lookup 9 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 1 data 178 min 0..6 bytes 6
+ subtable 0 single1 format 1 coverage_offset 6 delta -2 ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 coverage format 1 population 2 min 0..8
+ subtable 0 covered [16 17]
+ subtables get_end error Invalid index 1 for font collection
+lookup 10 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 1 data 156 min 0..6 bytes 6
+ subtable 0 single1 format 1 coverage_offset 6 delta 2 ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 coverage format 1 population 2 min 0..8
+ subtable 0 covered [8 9]
+ subtables get_end error Invalid index 1 for font collection
+lookup 11 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 2 data 134 min 0..14 bytes 14
+ subtable 0 single2 format 2 coverage_offset 14 glyph_count 4 ranges 0..2 2..4 4..6 6..14 min 0..14 bytes 14
+ subtable 0 substitutes [10 11 8 9]
+ subtable 0 coverage format 1 population 4 min 0..12
+ subtable 0 covered [1 2 6 7]
+ subtables get_end error Invalid index 1 for font collection
+lookup 12 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 2 data 100 min 0..14 bytes 14
+ subtable 0 single2 format 2 coverage_offset 14 glyph_count 4 ranges 0..2 2..4 4..6 6..14 min 0..14 bytes 14
+ subtable 0 substitutes [6 7 1 2]
+ subtable 0 coverage format 2 population 4 min 0..10
+ subtable 0 covered [8 9 10 11]
+ subtables get_end error Invalid index 1 for font collection
+lookup 13 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 2 data 68 min 0..14 bytes 14
+ subtable 0 single2 format 2 coverage_offset 14 glyph_count 4 ranges 0..2 2..4 4..6 6..14 min 0..14 bytes 14
+ subtable 0 substitutes [6 7 8 9]
+ subtable 0 coverage format 1 population 4 min 0..12
+ subtable 0 covered [1 2 10 11]
+ subtables get_end error Invalid index 1 for font collection
+lookup 14 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 2 data 34 min 0..18 bytes 18
+ subtable 0 single2 format 2 coverage_offset 18 glyph_count 6 ranges 0..2 2..4 4..6 6..18 min 0..18 bytes 18
+ subtable 0 substitutes [10 11 10 11 10 11]
+ subtable 0 coverage format 1 population 6 min 0..16
+ subtable 0 covered [1 2 6 7 8 9]
+ subtables get_end error Invalid index 1 for font collection
+lookups len 15 empty false get_end error Invalid index 15 for font collection

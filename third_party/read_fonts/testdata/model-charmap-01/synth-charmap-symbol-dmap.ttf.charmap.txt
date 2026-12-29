@@ -1,0 +1,39 @@
+faces 1
+face 0
+glyphs 65535 unicode true symbol true mac_roman false variants false
+map 32 33 1 +
+map 65 2 3 +
+map 67 1 9 .
+map 68 1 6 .
+map 69 58 38 +
+map 255 1 20 .
+map 256 256 200 +
+map 61505 4 3 +
+map 61695 2 20 +
+map 128512 17 500 +
+map count 375
+unicodes 67 1 9 .
+unicodes 61505 4 3 +
+unicodes 61695 2 20 +
+unicodes 32 33 1 +
+unicodes 69 58 38 +
+unicodes 256 256 200 +
+unicodes 128512 17 500 +
+unicodes count 371
+batch up 9948 0 64ff46e150353ddc
+batch down 9948 0 58f6bfae7c54682c
+batch listed 371 371 e11119831415234b
+mv 0 0:1:None 1114111:1:None
+encoding 0 kind 756e6963 table cmap 0 ids 3 10
+  codes 32 95 1 +
+  codes 256 256 200 +
+  codes 128512 17 500 +
+  codes count 368
+  map = e0.codes
+encoding 1 kind 73796d62 table DMAP 0 ids 3 0
+  codes 67 1 9 .
+  codes 61505 4 3 +
+  codes 61695 2 20 +
+  codes count 7
+  map = e1.codes
+face 1 none

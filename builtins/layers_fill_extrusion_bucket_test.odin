@@ -1,0 +1,916 @@
+#+test
+#+private file
+package mln_builtins
+
+// feature: bench
+@(require) import "base:runtime"
+@(require) import "core:fmt" // feature: bench
+@(require) import "core:math" // feature: layer-fill-extrusion
+import "core:os"
+import "core:slice"
+import "core:strings"
+import "core:testing"
+import mln_engine "mln:engine"
+import mln_gfx "mln:gfx"
+import mln_style "mln:style"
+import "mln:support"
+import "mln:support/testkit"
+import geo_types "mln:third_party/geo_types"
+import mln_wire "mln:wire"
+
+// The helpers whose names other files of the package have too are outside the
+// `when`s below, where Odin rejects them.
+
+// `EXTENT` as a tile coordinate.
+E :: i16(mln_style.EXTENT)
+
+// An error ends the test with its text.
+expect_ok :: proc(t: ^testing.T, err: mln_style.Error, what: string, loc := #caller_location) {
+	if err != nil {
+		testing.fail_now(t, strings.concatenate({what, ": ", err.message}, context.temp_allocator), loc)
+	}
+}
+
+// The bucket without features and binders of `tile` on a Mercator map, laid out
+// as `layout`. Free it with `fill_extrusion_bucket_destroy`.
+empty_bucket :: proc(
+	layout: mln_style.Fill_Extrusion_Layout_Properties(.Possibly_Evaluated),
+	granularity: mln_style.Subdivision_Granularity_Setting,
+	tile: mln_style.Canonical_Tile_ID,
+) -> Fill_Extrusion_Bucket {
+	return fill_extrusion_bucket_make(
+		layout,
+		mln_engine.layer_binders_default(Fill_Extrusion_Binders, fill_extrusion_binders_type.destroy),
+		granularity,
+		tile_units_per_ground_meter(&mln_style.mercator, tile),
+	)
+}
+
+// Features of squares: that of the feature `i` starts at x = 1000 i, and its
+// properties are the values of `properties[i]` under `keys`. Free them with
+// `mln_engine.tile_tile_data_destroy`.
+squares_with :: proc(keys: []string, properties: [][]f64) -> mln_engine.Tile_Tile_Data {
+	features := make([dynamic]mln_engine.Geo_Json_Feature)
+	for values, i in properties {
+		x := i16(1000 * i)
+		ring := make([dynamic][2]i16)
+		append(&ring, [2]i16{x, 0}, [2]i16{x + 500, 0}, [2]i16{x + 500, 500}, [2]i16{x, 500}, [2]i16{x, 0})
+		property_map := mln_style.value_object_make(context.allocator)
+		for key, k in keys {
+			mln_style.sorted_map_insert(
+				&property_map,
+				strings.clone(key, property_map.allocator),
+				mln_style.Feature_Value(values[k]),
+			)
+		}
+		append(
+			&features,
+			mln_engine.Geo_Json_Feature {
+				geometry = geo_types.Geometry(i16)(geo_types.polygon_make(geo_types.Line_String(i16){ring}, nil)),
+				properties = mln_style.shared_property_map_create(property_map),
+				id = mln_style.Identifier_Null{},
+				destroy_p = mln_style.shared_property_map_release,
+			},
+		)
+	}
+	return mln_engine.shared_geo_json_features_create(features)
+}
+
+@(test)
+layers__fill_extrusion__bucket__tests__walls_by_clip_lines_keep_their_own_normals :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// The edge from (-64, 100) to (-64, 0) is a clip line, and the ring goes
+	// on almost straight from it.
+	ring := [][2]i16{{-64, 100}, {-64, 0}, {-60, -100}, {-56, -200}}
+	shared := shared_wall_normals(ring, proc(a, b: [2]i16) -> bool {
+		return a != b && !is_boundary_edge(a, b)
+	})
+	defer delete(shared, context.allocator)
+	testing.expect_value(t, shared[1], nil)
+	testing.expect(t, shared[2] != nil)
+}
+
+when FEATURE_LAYER_FILL_EXTRUSION {
+	@(test)
+	layers__fill_extrusion__bucket__tests__a_polygon_rounded_off_the_tile_adds_nothing :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		// Only the corner at (0, 100) is on the tile, and rounding cuts it off.
+		triangle := collection({{{0, 100}, {-10, 90}, {-10, 110}, {0, 100}}})
+		defer mln_style.tile_feature_geometry_collection_destroy(&triangle)
+		layout := mln_style.Fill_Extrusion_Layout_Properties(.Possibly_Evaluated) {
+			fill_extrusion_rounded_corner_distance = f32(100.0),
+		}
+		tile := mln_style.canonical_tile_id_make(16, 32768, 32768)
+		bucket := empty_bucket(layout, mln_style.SUBDIVISION_GRANULARITY_SETTING_NONE, tile)
+		defer fill_extrusion_bucket_destroy(&bucket)
+		tessellator := tessellator_default()
+		defer tessellator_destroy(&tessellator)
+		fill_extrusion_bucket_add_geometry(&bucket, &triangle, tile, &roof_style_flat, &tessellator)
+		testing.expect(t, !fill_extrusion_bucket_has_data(&bucket))
+	}
+
+	// Extrudes `polygon` on the globe tile `tile`, and checks that every
+	// segment has something to draw, stays within its 16-bit indexes and keeps
+	// to its own vertices. Free the bucket with `fill_extrusion_bucket_destroy`.
+	extrude_on_the_globe :: proc(
+		t: ^testing.T,
+		polygon: ^mln_style.Tile_Feature_Geometry_Collection,
+		tile: mln_style.Canonical_Tile_ID,
+	) -> Fill_Extrusion_Bucket {
+		bucket := empty_bucket({}, mln_style.SUBDIVISION_GRANULARITY_SETTING_GLOBE, tile)
+		tessellator := tessellator_default()
+		defer tessellator_destroy(&tessellator)
+		fill_extrusion_bucket_add_geometry(&bucket, polygon, tile, &roof_style_flat, &tessellator)
+		segments_end := 0
+		triangles := mln_engine.geometry_list_data(&bucket.triangles)
+		for segment in bucket.triangle_segments {
+			testing.expect(t, segment.vertex_length <= MAX_SEGMENT_VERTICES)
+			testing.expect(t, segment.index_length > 0)
+			testing.expect(t, segment.vertex_offset >= segments_end)
+			indexes := triangles[segment.index_offset:segment.index_offset + segment.index_length]
+			within := true
+			for i in indexes {
+				within &&= int(i) < segment.vertex_length
+			}
+			testing.expect(t, within)
+			segments_end = segment.vertex_offset + segment.vertex_length
+		}
+		testing.expect(t, segments_end <= mln_engine.geometry_list_len(&bucket.vertices))
+		return bucket
+	}
+
+	// A ring with a fine zigzag along two of its sides: about 9,600 vertices on
+	// a tile, whatever the granularity. Free it with
+	// `mln_style.tile_feature_geometry_collection_destroy`.
+	fine_zigzag :: proc() -> mln_style.Tile_Feature_Geometry_Collection {
+		ring := make(mln_style.Geometry_Coordinates)
+		for x in 0 ..< E {
+			append(&ring, [2]i16{x, 0 if x % 2 == 0 else 2})
+		}
+		for y := i16(0); y < E; y += 6 {
+			append(&ring, [2]i16{E if y % 12 == 0 else E - 2, y})
+		}
+		append(&ring, [2]i16{E, E}, [2]i16{0, E}, [2]i16{0, 0})
+		return polygon_of(ring)
+	}
+
+	// A collection of one ring. Takes ownership of `ring`.
+	polygon_of :: proc(ring: mln_style.Geometry_Coordinates) -> mln_style.Tile_Feature_Geometry_Collection {
+		rings := make([dynamic]mln_style.Geometry_Coordinates)
+		append(&rings, ring)
+		return {rings = rings}
+	}
+
+	// The positions of the corners of the triangles that `bucket`'s segments
+	// draw, in order. The caller frees them.
+	drawn_corners :: proc(bucket: ^Fill_Extrusion_Bucket) -> [][2]i16 {
+		vertices := mln_engine.geometry_list_data(&bucket.vertices)
+		triangles := mln_engine.geometry_list_data(&bucket.triangles)
+		corners := make([dynamic][2]i16)
+		for segment in bucket.triangle_segments {
+			for i in triangles[segment.index_offset:segment.index_offset + segment.index_length] {
+				append(&corners, vertices[segment.vertex_offset + int(i)].a1)
+			}
+		}
+		return corners[:]
+	}
+
+	@(test)
+	layers__fill_extrusion__bucket__tests__a_roof_beyond_the_index_limit_splits_across_segments :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		// At zoom 1 the zigzag's roof needs more vertices than a 16-bit index
+		// space holds, so it spreads over several segments, each within its
+		// indexes (`extrude_on_the_globe`), which together draw every triangle
+		// of the roof that the zoom's granularity subdivides, once.
+		polygon := fine_zigzag()
+		defer mln_style.tile_feature_geometry_collection_destroy(&polygon)
+		tile := mln_style.canonical_tile_id_make(1, 0, 0)
+		granularity := mln_style.subdivision_granularity_expression_granularity_for_zoom_level(
+			mln_style.SUBDIVISION_GRANULARITY_SETTING_GLOBE.fill,
+			tile.z,
+		)
+		tessellator := tessellator_default()
+		defer tessellator_destroy(&tessellator)
+		roof := subdivide_polygon(&polygon, tile, granularity, false, &tessellator)
+		defer subdivided_polygon_destroy(&roof)
+		testing.expect(t, len(roof.vertices) > MAX_SEGMENT_VERTICES)
+		bucket := extrude_on_the_globe(t, &polygon, tile)
+		defer fill_extrusion_bucket_destroy(&bucket)
+		testing.expect(t, len(bucket.triangle_segments) >= 2)
+		roof_corners := make([dynamic][2]i16)
+		defer delete(roof_corners)
+		for triangle in roof.triangles {
+			for i in triangle {
+				v := roof.vertices[i]
+				append(&roof_corners, v)
+			}
+		}
+		corners := drawn_corners(&bucket)
+		defer delete(corners, context.allocator)
+		testing.expectf(
+			t,
+			slice.equal(corners, roof_corners[:]),
+			"the segments draw %d corners, the roof has %d, or they differ",
+			len(corners),
+			len(roof_corners),
+		)
+	}
+
+	// A bucket of the polygons `polygons`, each under a roof of `shape`. Free it
+	// with `fill_extrusion_bucket_destroy`.
+	roofed :: proc(
+		polygons: []mln_style.Tile_Feature_Geometry_Collection,
+		shape: mln_style.Fill_Extrusion_Roof_Shape_Type,
+	) -> Fill_Extrusion_Bucket {
+		tile := mln_style.canonical_tile_id_make(14, 4824, 6156)
+		tessellator := tessellator_default()
+		defer tessellator_destroy(&tessellator)
+		bucket := empty_bucket({}, mln_style.SUBDIVISION_GRANULARITY_SETTING_NONE, tile)
+		for &polygon in polygons {
+			style := roof_style_flat
+			style.shape = shape
+			fill_extrusion_bucket_add_geometry(&bucket, &polygon, tile, &style, &tessellator)
+		}
+		return bucket
+	}
+
+	// The quads of walls that aren't instanced: each vertex, roof and paint value once for
+	// each corner of the static quad, the paint of only as many vertices as there are walls.
+	@(test)
+	port__layers__fill_extrusion__bucket__wall_quads_repeat_each_wall_for_its_corners :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		first, second := Fill_Extrusion_Layout_Vertex{{1, 2}, {3, 4}}, Fill_Extrusion_Layout_Vertex{{5, 6}, {7, 8}}
+		quads := wall_quad_vertices({first, second})
+		defer delete(quads)
+		corners := [4]Fill_Extrusion_Static_Vertex{{1, 0}, {1, 1}, {0, 0}, {0, 1}}
+		testing.expect_value(t, len(quads), 8)
+		for quad, i in quads {
+			testing.expect_value(t, quad, Fill_Extrusion_Wall_Vertex{corners[i % 4], first if i < 4 else second})
+		}
+
+		roofs := wall_quad_roofs({{{1, 2, 3, 4}}, {{5, 6, 7, 8}}})
+		defer delete(roofs)
+		testing.expect_value(t, len(roofs), 8)
+		for roof, i in roofs {
+			testing.expect_value(t, roof.a1, [4]u16{1, 2, 3, 4} if i < 4 else [4]u16{5, 6, 7, 8})
+		}
+
+		// Three whole vertices, of which two have walls.
+		paint := wall_quad_paint({1, 2, 3, 4, 5, 6, 7}, 2, 2)
+		defer delete(paint)
+		testing.expect(t, slice.equal(paint[:], []u8{1, 2, 1, 2, 1, 2, 1, 2, 3, 4, 3, 4, 3, 4, 3, 4}))
+		fewer := wall_quad_paint({1, 2, 3}, 2, 5)
+		defer delete(fewer)
+		testing.expect(t, slice.equal(fewer[:], []u8{1, 2, 1, 2, 1, 2, 1, 2}))
+		none := wall_quad_paint({}, 0, 5)
+		defer delete(none)
+		testing.expect_value(t, len(none), 0)
+	}
+
+	// An upload keeps the positions of a bucket whose walls the ground may darken, with
+	// their bounds, moves the vertices and roofs, and makes quads of the walls where the
+	// device doesn't draw them as instances.
+	@(test)
+	port__layers__fill_extrusion__bucket__an_upload_keeps_positions_and_makes_wall_quads :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		with_resources(t, proc(t: ^testing.T, res: ^mln_engine.Resources) {
+			for keep in ([2]bool{true, false}) {
+				polygons := [1]mln_style.Tile_Feature_Geometry_Collection{square(-20, 30, 300, 170)}
+				defer mln_style.tile_feature_geometry_collection_destroy(&polygons[0])
+				bucket := roofed(polygons[:], .Hipped)
+				defer fill_extrusion_bucket_destroy(&bucket)
+				testing.expect(t, fill_extrusion_bucket_has_pitched_roofs(&bucket))
+				bucket.keep_positions = keep
+				expected := make([dynamic][2]i16)
+				defer delete(expected)
+				for vertex in mln_engine.geometry_list_data(&bucket.vertices) {
+					append(&expected, vertex.a1)
+				}
+
+				geometry := mln_engine.bucket_geometry_default()
+				defer mln_engine.bucket_geometry_destroy(&geometry)
+				up := mln_engine.upload_geometry(&geometry, res)
+				mln_engine.upload_caps(&up).cpu_rasterizer = keep
+				fill_extrusion_bucket_type.upload(&bucket, &up)
+				testing.expect(t, mln_engine.geometry_list_is_moved(&bucket.vertices))
+				testing.expect(t, mln_engine.geometry_list_is_moved(&bucket.roofs))
+				testing.expect(t, mln_engine.geometry_list_is_moved(&bucket.triangles))
+				if keep {
+					testing.expect(t, slice.equal(bucket.positions[:], expected[:]))
+					testing.expect_value(
+						t,
+						bucket.position_bounds,
+						Fill_Extrusion_Bucket_Position_Bounds{{-20, 30}, {300, 170}},
+					)
+				} else {
+					testing.expect_value(t, len(bucket.positions), 0)
+					testing.expect_value(t, bucket.position_bounds, Fill_Extrusion_Bucket_Position_Bounds{})
+				}
+
+				if !keep {
+					continue
+				}
+				quads, has_quads := mln_engine.derived_vertices(&geometry, &bucket.vertices)
+				defer mln_engine.vertex_buffer_destroy(&quads)
+				roofs, has_roofs := mln_engine.derived_vertices(&geometry, &bucket.roofs)
+				defer mln_engine.vertex_buffer_destroy(&roofs)
+				testing.expect(t, has_quads && has_roofs)
+				testing.expect_value(t, quads.count, 4 * len(expected))
+				testing.expect_value(t, roofs.count, 4 * len(expected))
+			}
+		})
+	}
+
+	// The draws of a bucket whose roofs are all flat read no roof vertices: it
+	// is the bucket of a layer without roof shapes.
+	@(test)
+	layers__fill_extrusion__bucket__tests__a_bucket_of_flat_roofs_has_no_roof_vertices :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		polygons := [2]mln_style.Tile_Feature_Geometry_Collection{square(0, 0, 150, 150), square(200, 0, 350, 150)}
+		defer for &polygon in polygons {
+			mln_style.tile_feature_geometry_collection_destroy(&polygon)
+		}
+		bucket := roofed(polygons[:], .Flat)
+		defer fill_extrusion_bucket_destroy(&bucket)
+		testing.expect(t, fill_extrusion_bucket_has_data(&bucket))
+		testing.expect(t, !fill_extrusion_bucket_has_pitched_roofs(&bucket))
+		testing.expect(t, mln_engine.geometry_list_is_empty(&bucket.roofs))
+	}
+
+	// A roof with more vertices than a segment's indexes address is flat rather
+	// than spread over several segments.
+	@(test)
+	layers__fill_extrusion__bucket__tests__a_roof_too_large_for_a_segment_is_flat :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		// A dome over a ring of 4,500 vertices rises in steps of as many each.
+		ring := make(mln_style.Geometry_Coordinates)
+		for i in 0 ..< 4500 {
+			angle := f64(math.TAU) * f64(i) / 4500.0
+			sin, cos := support.sin_cos(angle)
+			append(
+				&ring,
+				[2]i16 {
+					support.saturating_cast(i16, 4096.0 + 4000.0 * cos),
+					support.saturating_cast(i16, 4096.0 + 4000.0 * sin),
+				},
+			)
+		}
+		append(&ring, ring[0])
+		polygons := [1]mln_style.Tile_Feature_Geometry_Collection{polygon_of(ring)}
+		defer mln_style.tile_feature_geometry_collection_destroy(&polygons[0])
+		bucket := roofed(polygons[:], .Dome)
+		defer fill_extrusion_bucket_destroy(&bucket)
+		testing.expect(t, fill_extrusion_bucket_has_data(&bucket))
+		testing.expect(t, !fill_extrusion_bucket_has_pitched_roofs(&bucket))
+	}
+}
+
+when mln_engine.FEATURE_BENCH && FEATURE_LAYER_FILL_EXTRUSION {
+	// The buckets of tile 0/0/0 of `data`, laid out for the layers of
+	// `style_json` on the source `source`. Takes ownership of `data`. Free them
+	// with `mln_engine.laid_out_destroy`.
+	lay_out :: proc(
+		t: ^testing.T,
+		style_json: string,
+		data: mln_engine.Tile_Tile_Data,
+		loc := #caller_location,
+	) -> mln_engine.Laid_Out {
+		data := data
+		registry_ := registry()
+		defer support.arc_release(registry_)
+		style, style_err := mln_style.style_from_json(registry_.style, style_json)
+		expect_ok(t, style_err, "the style", loc)
+		defer mln_style.style_destroy(&style)
+		layout, layout_err := mln_engine.tile_layout_make(
+			registry_,
+			&style,
+			"source",
+			proc(type_name: string) -> bool {return true},
+			0,
+			0,
+			0,
+			&data,
+			proc(url: string, allocator: runtime.Allocator, _: ^testing.T) -> (pbf: [dynamic]u8, ok: bool) {return},
+			t,
+		)
+		expect_ok(t, layout_err, "a layout", loc)
+		defer mln_engine.tile_layout_destroy(&layout)
+		laid_out, run_err := mln_engine.tile_layout_run(&layout, data)
+		expect_ok(t, run_err, "the layout's buckets", loc)
+		return laid_out
+	}
+
+	// A bucket's elevation is its tallest extrusion's roof elevation
+	// (`max(height, base)`), whether driven by feature or zoom. `height` and `base`
+	// are the texts of JSON values.
+	a_buckets_elevation_is_its_tallest_extrusions_height :: proc(
+		t: ^testing.T,
+		height: string,
+		base: string,
+		expected: f32,
+		loc := #caller_location,
+	) {
+		// The layout tessellates with the thread's shared tessellator.
+		defer support.run_thread_destructors()
+		style := strings.concatenate(
+			{
+				`{
+        "version": 8,
+        "sources": {"source": {"type": "vector", "tiles": ["tiles"]}},
+        "layers": [{
+            "id": "extrusion", "type": "fill-extrusion", "source": "source",
+            "paint": {"fill-extrusion-height": `,
+				height,
+				`, "fill-extrusion-base": `,
+				base,
+				`}
+        }]
+    }`,
+			},
+			context.temp_allocator,
+		)
+		laid_out := lay_out(t, style, squares_with({"height"}, {{10.0}, {30.0}, {20.0}}), loc)
+		defer mln_engine.laid_out_destroy(&laid_out)
+		bucket := mln_engine.laid_out_bucket(&laid_out, Fill_Extrusion_Bucket, "extrusion")
+		if !testing.expect(t, bucket != nil, loc = loc) {
+			return
+		}
+		testing.expect_value(t, fill_extrusion_bucket_type.max_elevation(bucket), expected, loc)
+	}
+
+	@(test)
+	layers__fill_extrusion__bucket__tests__a_buckets_elevation_is_its_tallest_extrusions_height__case_1_by_feature :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		a_buckets_elevation_is_its_tallest_extrusions_height(t, `["get", "height"]`, `0`, 30.0)
+	}
+
+	@(test)
+	layers__fill_extrusion__bucket__tests__a_buckets_elevation_is_its_tallest_extrusions_height__case_2_by_zoom :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		a_buckets_elevation_is_its_tallest_extrusions_height(
+			t,
+			`["interpolate", ["linear"], ["zoom"], 0, 12, 10, 112]`,
+			`0`,
+			12.0,
+		)
+	}
+
+	@(test)
+	layers__fill_extrusion__bucket__tests__a_buckets_elevation_is_its_tallest_extrusions_height__case_3_base_above_height :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		a_buckets_elevation_is_its_tallest_extrusions_height(t, `0`, `["get", "height"]`, 30.0)
+	}
+
+	// A bucket's minimum elevation tracks each layer's negative data-driven base
+	// and height, ignoring constants (which are read from live layer evaluation).
+	@(test)
+	layers__fill_extrusion__bucket__tests__a_buckets_min_elevation_tracks_negative_data_driven_values_per_layer :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		// The layout tessellates with the thread's shared tessellator.
+		defer support.run_thread_destructors()
+		style :: `{
+        "version": 8,
+        "sources": {"source": {"type": "vector", "tiles": ["tiles"]}},
+        "layers": [
+            {
+                "id": "ground", "type": "fill-extrusion", "source": "source",
+                "paint": {"fill-extrusion-base": -50, "fill-extrusion-height": 10}
+            },
+            {
+                "id": "underground", "type": "fill-extrusion", "source": "source",
+                "paint": {
+                    "fill-extrusion-base": ["get", "base"],
+                    "fill-extrusion-height": ["get", "height"]
+                }
+            }
+        ]
+    }`
+		data := squares_with({"base", "height"}, {{-10.0, -4.0}, {-30.0, -20.0}, {0.0, 12.0}})
+		laid_out := lay_out(t, style, data)
+		defer mln_engine.laid_out_destroy(&laid_out)
+		bucket := mln_engine.laid_out_bucket(&laid_out, Fill_Extrusion_Bucket, "underground")
+		if !testing.expect(t, bucket != nil) {
+			return
+		}
+		testing.expect_value(t, fill_extrusion_bucket_type.min_elevation(bucket, "ground"), 0.0)
+		testing.expect_value(t, fill_extrusion_bucket_type.min_elevation(bucket, "underground"), -30.0)
+	}
+}
+
+// The fill and the fill extrusion layer's buckets against
+// testdata/layers_fill_layouts, which holds what the oracle makes of the same
+// tiles (README.md there).
+
+// The text of `file` of the testdata, in temp memory.
+golden_text :: proc(t: ^testing.T, file: string) -> string {
+	path := testkit.package_file(strings.concatenate({"testdata/layers_fill_layouts/", file}, context.temp_allocator))
+	text, read_err := os.read_entire_file(path, context.temp_allocator)
+	if read_err != nil {
+		testing.fail_now(t, path)
+	}
+	return string(text)
+}
+
+// The words of a line of the testdata.
+Words :: struct {
+	rest: string, // Borrowed: valid while the file's text is.
+}
+
+next_word :: proc(words: ^Words) -> string {
+	word, ok := support.split_whitespace_next(&words.rest)
+	assert(ok, "a word")
+	return word
+}
+
+next_int :: proc(words: ^Words) -> int {
+	value, ok := support.parse_int(int, next_word(words))
+	assert(ok, "an integer")
+	return value
+}
+
+next_f64 :: proc(words: ^Words) -> f64 {
+	value, ok := support.parse_f64(next_word(words))
+	assert(ok, "a float")
+	return value
+}
+
+// FNV-1a of `bytes_`.
+fnv :: proc(bytes_: []u8) -> u64 {
+	hash_ := u64(0xcbf2_9ce4_8422_2325)
+	for byte_ in bytes_ {
+		hash_ = (hash_ ~ u64(byte_)) * 0x100_0000_01b3
+	}
+	return hash_
+}
+
+// The bytes that `type` writes `bucket` as. Free them with `delete`.
+written :: proc(bucket: ^$B, type: ^mln_engine.Bucket_Type(B)) -> []u8 {
+	w := mln_wire.writer_make()
+	type.write(bucket, &w)
+	return w.bytes[:]
+}
+
+// Reads the bucket that the oracle wrote as `bytes_`, whose clone writes the
+// same bytes. One cut short fails to read, and leaks nothing.
+bucket_reads_and_writes :: proc(
+	t: ^testing.T,
+	name: string,
+	bytes_: []u8,
+	functions: ^mln_style.Functions,
+	type: ^mln_engine.Bucket_Type($B),
+) {
+	parts := [?]any{functions^}
+	r := mln_wire.Reader {
+		bytes    = bytes_,
+		context_ = parts[:],
+	}
+	bucket, ok := type.read(&r)
+	if !testing.expectf(t, ok && len(r.bytes) == 0, "%s: %s, %d bytes left", name, r.error, len(r.bytes)) {
+		type.destroy(&bucket)
+		return
+	}
+	clone := type.clone(&bucket)
+	type.destroy(&bucket)
+	defer type.destroy(&clone)
+	bytes_again := written(&clone, type)
+	defer delete(bytes_again, context.allocator)
+	testing.expectf(t, slice.equal(bytes_again, bytes_), "%s: the clone writes other bytes", name)
+
+	for cut := 0; cut < len(bytes_); cut += 1 if cut < 400 else 37 {
+		cut_reader := mln_wire.Reader {
+			bytes    = bytes_[:cut],
+			context_ = parts[:],
+		}
+		cut_bucket, cut_ok := type.read(&cut_reader)
+		testing.expectf(t, !cut_ok, "%s: read of %d bytes", name, cut)
+		type.destroy(&cut_bucket)
+	}
+}
+
+// Buckets that the oracle laid out and wrote
+// (testdata/layers_fill_layouts/buckets.txt) read back, and their clones write
+// the same bytes.
+@(test)
+port__layers__fill__bucket__rusts_buckets_read_and_write :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	functions := mln_style.functions_make()
+	defer mln_style.functions_destroy(&functions)
+	if err := mln_style.register_builtin_functions(&functions); err != nil {
+		testing.fail_now(t, "register_builtin_functions failed")
+	}
+	text := golden_text(t, "buckets.txt")
+	fills, extrusions := 0, 0
+	for line in support.lines_next(&text) {
+		words := Words{line}
+		kind, name, digits := next_word(&words), next_word(&words), next_word(&words)
+		bytes_ := make([]u8, len(digits) / 2)
+		defer delete(bytes_)
+		for &byte_, i in bytes_ {
+			value, ok := support.parse_int_radix(u8, digits[2 * i:2 * i + 2], 16)
+			assert(ok, "a byte")
+			byte_ = value
+		}
+		if kind == "fill" {
+			bucket_reads_and_writes(t, name, bytes_, &functions, &fill_bucket_type)
+			fills += 1
+		} else {
+			bucket_reads_and_writes(t, name, bytes_, &functions, &fill_extrusion_bucket_type)
+			extrusions += 1
+		}
+	}
+	testing.expect(t, fills == 11 && extrusions == 8)
+}
+
+// The colors' texture holds their texels in rows of 1024, the last one's rest
+// empty, and a single empty texel where there are none. Its texels are read one
+// at a time.
+@(test)
+port__layers__fill_extrusion__elevation__the_texture_wraps_the_texels_into_rows :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	with_resources(
+		t,
+		proc(t: ^testing.T, res: ^mln_engine.Resources) {
+			for expected in ([][3]int{{0, 1, 1}, {2, 2, 1}, {1024, 1024, 1}, {1026, 1024, 2}, {2050, 1024, 3}}) {
+				count, width, height := expected[0], expected[1], expected[2]
+				colors: Elevation_Colors
+				defer delete(colors.texels)
+				for i in 0 ..< 4 * count {
+					append(&colors.texels, u8(i % 251 + 1))
+				}
+				texture := elevation_colors_texture(&colors, res)
+				defer mln_engine.store_shared_destroy(&texture)
+				// The texture's entry in the context's store of them, whose image no
+				// draw uploaded yet.
+				entry := texture.holder.key
+				chunks := res.context_.textures.chunks[:]
+				held := &chunks[entry.slot / len(chunks[0].slots)].slots[entry.slot % len(chunks[0].slots)].value
+				held_image, _ := held.image.?
+				shared, is_shared := held_image.(^mln_style.Shared_Premultiplied_Image)
+				if !testing.expect(t, is_shared) {
+					continue
+				}
+				image := &shared.premultiplied_image
+				testing.expect_value(t, image.size, {u32(width), u32(height)})
+				testing.expect(t, slice.equal(image.data[:4 * count], colors.texels[:]))
+				testing.expect_value(t, len(image.data), 4 * width * height)
+				for byte in image.data[4 * count:] {
+					testing.expect_value(t, byte, 0)
+				}
+				testing.expect_value(
+					t,
+					held.sampler,
+					mln_gfx.Sampler_State{filter = .Nearest, wrap_u = .Clamp, wrap_v = .Clamp, max_anisotropy = 1},
+				)
+			}
+		},
+	)
+}
+
+when mln_engine.FEATURE_BENCH && FEATURE_LAYER_FILL && FEATURE_LAYER_FILL_EXTRUSION {
+	// The registrations that the layouts need. Release it with `support.arc_release`.
+	fill_registry :: proc(t: ^testing.T) -> ^mln_engine.Registry {
+		register :: proc(builder: ^mln_engine.Registry_Builder) -> mln_style.Register_Error {
+			mln_style.register_builtin_functions(&builder.functions) or_return
+			mln_engine.register_builtin_projections(builder) or_return
+			fill_register(builder) or_return
+			fill_extrusion_register(builder) or_return
+			return mln_engine.registry_builder_add_source_type(builder, &vector_source_type)
+		}
+		builder := mln_engine.registry_builder_make()
+		if err := register(&builder); err != nil {
+			mln_engine.registry_builder_destroy(&builder)
+			testing.fail_now(t, "the types register into an empty builder")
+		}
+		return mln_engine.registry_builder_build(builder)
+	}
+
+	// The feature of a line `feature ..` of layouts.txt.
+	feature_of :: proc(words: ^Words) -> mln_engine.Geo_Json_Feature {
+		id := mln_style.Identifier(mln_style.Identifier_Null{})
+		if word := next_word(words); word != "null" {
+			value, ok := support.parse_int(u64, word)
+			assert(ok, "an id")
+			id = value
+		}
+		properties := mln_style.value_object_make(context.allocator)
+		allocator := properties.allocator
+		property_count := next_int(words)
+		for _ in 0 ..< property_count {
+			name := strings.clone(next_word(words), allocator)
+			word := next_word(words)
+			value: mln_style.Feature_Value
+			ok := true
+			switch word[0] {
+			case 'u':
+				value, ok = support.parse_int(u64, word[1:])
+			case 'i':
+				value, ok = support.parse_int(i64, word[1:])
+			case 'd':
+				value, ok = support.parse_f64(word[1:])
+			case:
+				value = strings.clone(word[1:], allocator)
+			}
+			assert(ok, "a value")
+			mln_style.sorted_map_insert(&properties, name, value)
+		}
+		polygons := make([dynamic]geo_types.Polygon(i16))
+		polygon_count := next_int(words)
+		for _ in 0 ..< polygon_count {
+			outer: geo_types.Line_String(i16)
+			holes := make([dynamic]geo_types.Line_String(i16))
+			ring_count := next_int(words)
+			for r in 0 ..< ring_count {
+				ring := make([dynamic][2]i16)
+				point_count := next_int(words)
+				for _ in 0 ..< point_count {
+					x := next_int(words)
+					append(&ring, [2]i16{i16(x), i16(next_int(words))})
+				}
+				if r == 0 {
+					outer = geo_types.Line_String(i16){ring}
+				} else {
+					append(&holes, geo_types.Line_String(i16){ring})
+				}
+			}
+			append(&polygons, geo_types.polygon_make(outer, holes))
+		}
+		geometry: geo_types.Geometry(i16)
+		if len(polygons) == 1 {
+			geometry = polygons[0]
+			delete(polygons)
+		} else {
+			geometry = geo_types.Multi_Polygon(i16){polygons}
+		}
+		return {
+			geometry = geometry,
+			properties = mln_style.shared_property_map_create(properties),
+			id = id,
+			destroy_p = mln_style.shared_property_map_release,
+		}
+	}
+
+	add_image :: proc(t: ^testing.T, style: ^mln_style.Style, id: string, sdf: bool) {
+		image, image_err := mln_style.style_image_make(
+			strings.clone(id),
+			mln_style.bitmap_image_make(mln_style.Premultiplied, {8, 6}),
+			2.0,
+			sdf,
+			make(mln_style.Image_Stretches),
+			make(mln_style.Image_Stretches),
+			nil,
+			nil,
+			nil,
+		)
+		if image_err != nil {
+			testing.fail_now(t, image_err.message)
+		}
+		edit := mln_style.Edit(support.arc_create(image, mln_style.style_image_destroy))
+		if err := mln_style.style_apply(style, edit); err != nil {
+			testing.fail_now(t, err.message)
+		}
+	}
+
+	// Checks the bucket of the layer `id` against the line `bucket ..` of its case.
+	bucket_is_as_rusts :: proc(
+		t: ^testing.T,
+		laid_out: ^mln_engine.Laid_Out,
+		id, case_: string,
+		overscaled_z: u8,
+		type: ^mln_engine.Bucket_Type($B),
+		words: ^Words,
+	) {
+		bucket := mln_engine.laid_out_bucket(laid_out, B, id)
+		first := next_word(words)
+		if first == "none" {
+			testing.expectf(t, bucket == nil, "%s, %s: a bucket", case_, id)
+			return
+		}
+		if !testing.expectf(t, bucket != nil, "%s, %s: no bucket", case_, id) {
+			return
+		}
+		bytes_ := written(bucket, type)
+		defer delete(bytes_, context.allocator)
+		length := fmt.tprint(len(bytes_))
+		testing.expectf(t, length == first, "%s, %s: %s bytes, not %s", case_, id, length, first)
+		hash_, _ := support.parse_int_radix(u64, next_word(words), 16)
+		testing.expectf(t, fnv(bytes_) == hash_, "%s, %s: other bytes", case_, id)
+		max_elevation, min_elevation: f32
+		if type.max_elevation != nil {
+			max_elevation = type.max_elevation(bucket)
+		}
+		if type.min_elevation != nil {
+			min_elevation = type.min_elevation(bucket, id)
+		}
+		testing.expectf(t, max_elevation == f32(next_f64(words)), "%s, %s: up to %v", case_, id, max_elevation)
+		testing.expectf(t, min_elevation == f32(next_f64(words)), "%s, %s: from %v", case_, id, min_elevation)
+		// How far between the colors of the tile's zoom and the next each zoom is.
+		when B == Fill_Extrusion_Bucket {
+			binders := mln_engine.layer_binders_get(&bucket.paint_property_binders, id)
+			for past in ([5]f32{-0.5, 0.0, 0.3, 0.75, 1.5}) {
+				factor := fill_extrusion_color_binder_interpolation_factor(
+					&binders.fill_extrusion_color,
+					f32(overscaled_z) + past,
+				)
+				expected := f32(next_f64(words))
+				testing.expectf(t, factor == expected, "%s, %s: %v past %v, not %v", case_, id, factor, past, expected)
+			}
+		}
+	}
+
+	// Every generated tile (testdata/layers_fill_layouts/layouts.txt) lays out
+	// the buckets, bit by bit, that the oracle lays out: walls, roofs,
+	// outlines, rounded corners, segments, centroids, paint values, patterns
+	// and colors by elevation, in the order of the
+	// features' sort keys.
+	@(test)
+	port__layers__fill_extrusion__bucket__tiles_lay_out_as_rust :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		// The layouts tessellate with the thread's shared tessellator.
+		defer support.run_thread_destructors()
+		registry_ := fill_registry(t)
+		defer support.arc_release(registry_)
+		text := golden_text(t, "layouts.txt")
+		lines := strings.split_lines(strings.trim_suffix(text, "\n"), context.temp_allocator)
+		cases, buckets := 0, 0
+		for at := 0; at < len(lines); {
+			case_ := lines[at]
+			words := Words{case_}
+			next_word(&words)
+			next_word(&words)
+			next_word(&words)
+			overscaled_z, z := u8(next_int(&words)), u8(next_int(&words))
+			x, y := u32(next_int(&words)), u32(next_int(&words))
+			style, style_err := mln_style.style_from_json(
+				registry_.style,
+				strings.trim_prefix(lines[at + 1], "style "),
+			)
+			if style_err != nil {
+				testing.fail_now(t, style_err.message)
+			}
+			defer mln_style.style_destroy(&style)
+			add_image(t, &style, "sdf", true)
+			add_image(t, &style, "rgb", false)
+
+			at += 2
+			features := make([dynamic]mln_engine.Geo_Json_Feature)
+			for ; strings.has_prefix(lines[at], "feature "); at += 1 {
+				line := Words{strings.trim_prefix(lines[at], "feature ")}
+				append(&features, feature_of(&line))
+			}
+			data := mln_engine.Tile_Tile_Data(mln_engine.shared_geo_json_features_create(features))
+			defer mln_engine.tile_tile_data_destroy(&data)
+			layout, layout_err := mln_engine.tile_layout_overscaled(
+				registry_,
+				&style,
+				"source",
+				proc(type_name: string) -> bool {return true},
+				z,
+				x,
+				y,
+				overscaled_z,
+				&data,
+				proc(
+					url: string,
+					allocator: runtime.Allocator,
+					_: ^testing.T,
+				) -> (
+					pbf: [dynamic]u8,
+					ok: bool,
+				) {return},
+				t,
+			)
+			if layout_err != nil {
+				testing.fail_now(t, layout_err.message)
+			}
+			defer mln_engine.tile_layout_destroy(&layout)
+			laid_out, run_err := mln_engine.tile_layout_run(&layout, mln_engine.tile_tile_data_clone(&data))
+			if run_err != nil {
+				testing.fail_now(t, run_err.message)
+			}
+			defer mln_engine.laid_out_destroy(&laid_out)
+			for ; at < len(lines) && strings.has_prefix(lines[at], "bucket "); at += 1 {
+				line := Words{strings.trim_prefix(lines[at], "bucket ")}
+				id := next_word(&line)
+				if strings.contains(case_, " fill/") {
+					bucket_is_as_rusts(t, &laid_out, id, case_, overscaled_z, &fill_bucket_type, &line)
+				} else {
+					bucket_is_as_rusts(t, &laid_out, id, case_, overscaled_z, &fill_extrusion_bucket_type, &line)
+				}
+				buckets += 1
+			}
+			cases += 1
+		}
+		testing.expect_value(t, cases, 97)
+		testing.expect_value(t, buckets, 125)
+	}
+}

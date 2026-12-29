@@ -1,0 +1,495 @@
+case coverage cov1-empty 00010000
+ coverage format 1 population 0 cost 0 min 0..4 min_bytes 4
+ coverage iter 0 []
+ coverage get 0..2 [0-1@-]
+ coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+case coverage cov1-spec 0001000500010007000d001b002c
+ coverage format 1 population 5 cost 3 min 0..14 min_bytes 14
+ coverage iter 5 [1@0 7@1 13@2 27@3 44@4]
+ coverage get 0..46 [0@- 1@0 2-6@- 7@1 8-12@- 13@2 14-26@- 27@3 28-43@- 44@4 45@-]
+ coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+case coverage cov1-duplicates 000100070003000500050005000500090009
+ coverage format 1 population 7 cost 3 min 0..18 min_bytes 18
+ coverage iter 7 [3@0 5@4 5@4 5@4 5@4 9@6 9@6]
+ coverage get 0..11 [0-2@- 3@0 4@- 5@4 6-8@- 9@6 10@-]
+ coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+case coverage cov1-unsorted 0001000600280002001e0007ffff0001
+ coverage format 1 population 6 cost 3 min 0..16 min_bytes 16
+ coverage iter 6 [40@- 2@1 30@- 7@3 65535@- 1@-]
+ coverage get 0..65537 [0-1@- 2@1 3-6@- 7@3 8-65536@-]
+ coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+case coverage cov1-truncated 0001000500010002
+ coverage format 1 population 5 cost 3 min 0..14 min_bytes 0
+ coverage iter 0 []
+ coverage get 0..2 [0-1@-]
+ coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+case coverage cov1-odd-length 00010002000400
+ coverage format 1 population 2 cost 2 min 0..8 min_bytes 0
+ coverage iter 0 []
+ coverage get 0..2 [0-1@-]
+ coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+case coverage cov1-header-only 000100
+ coverage error An offset was out of bounds
+case coverage cov2-empty 00020000
+ coverage format 2 population 0 cost 0 min 0..4 min_bytes 4
+ coverage iter 0 []
+ coverage get 0..2 [0-1@-]
+ coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+case coverage cov2-spec 00020002000500090000001e00270005
+ coverage format 2 population 15 cost 2 min 0..16 min_bytes 16
+ coverage iter 15 [5-9@0 30-39@5]
+ coverage get 0..41 [0-4@- 5-9@0 10-29@- 30-39@5 40@-]
+ coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+case coverage cov2-no-u16-overflow 000200019c409c4a9c40
+ coverage format 2 population 11 cost 1 min 0..10 min_bytes 10
+ coverage iter 11 [40000-40010@40000]
+ coverage get 0..40012 [0-39999@- 40000-40010@40000 40011@-]
+ coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+case coverage cov2-overflowing-index 0002000100010002ffff
+ coverage format 2 population 2 cost 1 min 0..10 min_bytes 10
+ coverage iter 2 [1@65535 2@-]
+ coverage get 0..4 [0@- 1@65535 2-3@-]
+ coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+case coverage cov2-overlapping 00020004000a00140000000f00190064000c000d00c8001e001d012c
+ coverage format 2 population 24 cost 3 min 0..28 min_bytes 28
+ coverage iter 24 [10-11@0 12-13@200 14-20@- 15-25@- 12-13@200]
+ coverage get 0..27 [0-9@- 10-11@0 12-13@200 14-26@-]
+ coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+case coverage cov2-reversed-range 00020002000900030000001400160001
+ coverage format 2 population 3 cost 2 min 0..16 min_bytes 16
+ coverage iter 3 [20-22@1]
+ coverage get 0..24 [0-19@- 20-22@1 23@-]
+ coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+case coverage cov2-many 00020009000000030000000a000d0004001400170008001e0021000c0028002b0010003200350014003c003f001800460049001c005000530020
+ coverage format 2 population 36 cost 4 min 0..58 min_bytes 58
+ coverage iter 36 [0-3@0 10-13@4 20-23@8 30-33@12 40-43@16 50-53@20 60-63@24 70-73@28 80-83@32]
+ coverage get 0..85 [0-3@0 4-9@- 10-13@4 14-19@- 20-23@8 24-29@- 30-33@12 34-39@- 40-43@16 44-49@- 50-53@20 54-59@- 60-63@24 64-69@- 70-73@28 74-79@- 80-83@32 84@-]
+ coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+case coverage cov2-top 00020001fffaffff0007
+ coverage format 2 population 6 cost 1 min 0..10 min_bytes 10
+ coverage iter 6 [65530-65535@7]
+ coverage get 0..65537 [0-65529@- 65530-65535@7 65536@-]
+ coverage probes 65535:Some(12) 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+case coverage cov2-truncated 00020003000100020000
+ coverage format 2 population 0 cost 2 min 0..22 min_bytes 0
+ coverage iter 0 []
+ coverage get 0..2 [0-1@-]
+ coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+case coverage cov3-wide 000300000300ffff010000ffffff
+ coverage format 3 population 3 cost 2 min 0..14 min_bytes 14
+ coverage iter 3 [65535-65536@0 16777215@2]
+ coverage get 0..131072 [0-65534@- 65535-65536@0 65537-131071@-]
+ coverage probes 65535:Some(0) 65536:Some(1) 65537:None 16777215:Some(2) 16777216:None 4294967295:None
+case coverage cov3-duplicates 0003000004000005011170011170011171
+ coverage format 3 population 4 cost 3 min 0..17 min_bytes 17
+ coverage iter 4 [5@0 70000@2 70000-70001@2]
+ coverage get 0..70003 [0-4@- 5@0 6-69999@- 70000-70001@2 70002@-]
+ coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+case coverage cov3-truncated 0003000001
+ coverage format 3 population 1 cost 1 min 0..8 min_bytes 0
+ coverage iter 0 []
+ coverage get 0..2 [0-1@-]
+ coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+case coverage cov3-header-short 00030000
+ coverage error An offset was out of bounds
+case coverage cov4-wide 0004000001010000010002010000
+ coverage format 4 population 3 cost 1 min 0..14 min_bytes 14
+ coverage iter 3 [65536-65538@65536]
+ coverage get 0..65540 [0-65535@- 65536-65538@65536 65539@-]
+ coverage probes 65535:None 65536:Some(65536) 65537:Some(65537) 16777215:None 16777216:None 4294967295:None
+case coverage cov4-ranges 000400000300000500000900000000fffe010001000005fffffefffffffffffe
+ coverage format 4 population 11 cost 2 min 0..32 min_bytes 32
+ coverage iter 11 [5-9@0 65534-65537@5 16777214-16777215@16777214]
+ coverage get 0..131072 [0-4@- 5-9@0 10-65533@- 65534-65537@5 65538-131071@-]
+ coverage probes 65535:Some(6) 65536:Some(7) 65537:Some(8) 16777215:Some(16777215) 16777216:None 4294967295:None
+case coverage cov4-reversed 0004000002000009000003000000000014000015000004
+ coverage format 4 population 2 cost 2 min 0..23 min_bytes 23
+ coverage iter 2 [20-21@4]
+ coverage get 0..23 [0-19@- 20-21@4 22@-]
+ coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+case coverage cov4-truncated 0004000001
+ coverage format 4 population 0 cost 1 min 0..14 min_bytes 0
+ coverage iter 0 []
+ coverage get 0..2 [0-1@-]
+ coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+case coverage cov-format-0 00000000
+ coverage error Invalid format '0'
+case coverage cov-format-5 00050000
+ coverage error Invalid format '5'
+case coverage cov-empty-data 
+ coverage error An offset was out of bounds
+case coverage cov-one-byte 00
+ coverage error An offset was out of bounds
+default coverage format 1 population 0 cost 0 min 0..4 min_bytes 4
+default coverage iter 0 []
+default coverage get 0..2 [0-1@-]
+default coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+case classdef cd1-empty 000100000000
+ class_def format 1 population 0 cost 1 min 0..6 min_bytes 6
+ class_def iter 0 []
+ class_def get 0..2 [0-1=0]
+ class_def probes 65535:0 65536:0 65537:0 16777215:0 16777216:0 4294967295:0
+case classdef cd1-empty-start-60 0001003c0000
+ class_def format 1 population 0 cost 1 min 0..6 min_bytes 6
+ class_def iter 0 []
+ class_def get 0..2 [0-1=0]
+ class_def probes 65535:0 65536:0 65537:0 16777215:0 16777216:0 4294967295:0
+case classdef cd1-basic 0001000a00050001000200000002ffff
+ class_def format 1 population 5 cost 1 min 0..16 min_bytes 16
+ class_def iter 5 [10=1 11=2 12=0 13=2 14=65535]
+ class_def get 0..16 [0-9=0 10=1 11=2 12=0 13=2 14=65535 15=0]
+ class_def probes 65535:0 65536:0 65537:0 16777215:0 16777216:0 4294967295:0
+case classdef cd1-short 0001000a00050001
+ class_def format 1 population 5 cost 1 min 0..16 min_bytes 0
+ class_def iter 0 []
+ class_def get 0..2 [0-1=0]
+ class_def probes 65535:0 65536:0 65537:0 16777215:0 16777216:0 4294967295:0
+case classdef cd1-top 0001fffe00040001000200030004
+ class_def format 1 population 4 cost 1 min 0..14 min_bytes 14
+ class_def iter 4 [65534=1 65535=2 65535=3 65535=4]
+ class_def get 0..65537 [0-65533=0 65534=1 65535=2 65536=3]
+ class_def probes 65535:2 65536:3 65537:4 16777215:0 16777216:0 4294967295:0
+case classdef cd2-empty 00020000
+ class_def format 2 population 0 cost 0 min 0..4 min_bytes 4
+ class_def iter 0 []
+ class_def get 0..2 [0-1=0]
+ class_def probes 65535:0 65536:0 65537:0 16777215:0 16777216:0 4294967295:0
+case classdef cd2-mark-attach-spec 000200040268026a0001027002720001028c028f0002029502950002
+ class_def format 2 population 11 cost 3 min 0..28 min_bytes 28
+ class_def iter 11 [616-618=1 624-626=1 652-655=2 661=2]
+ class_def get 0..663 [0-615=0 616-618=1 619-623=0 624-626=1 627-651=0 652-655=2 656-660=0 661=2 662=0]
+ class_def probes 65535:0 65536:0 65537:0 16777215:0 16777216:0 4294967295:0
+case classdef cd2-overlapping 00020004000a00140001000f00190002000f00100003000500060004
+ class_def format 2 population 26 cost 3 min 0..28 min_bytes 28
+ class_def iter 26 [10-20=1 15-25=2 15-16=3 5-6=4]
+ class_def get 0..27 [0-9=0 10-14=1 15-26=0]
+ class_def probes 65535:0 65536:0 65537:0 16777215:0 16777216:0 4294967295:0
+case classdef cd2-reversed 00020002000900030007001400160008
+ class_def format 2 population 3 cost 2 min 0..16 min_bytes 16
+ class_def iter 3 [20-22=8]
+ class_def get 0..24 [0-19=0 20-22=8 23=0]
+ class_def probes 65535:0 65536:0 65537:0 16777215:0 16777216:0 4294967295:0
+case classdef cd2-many 0002000b000000020000000700090001000e00100002001500170003001c001e0000002300250001002a002c00020031003300030038003a0000003f00410001004600480002
+ class_def format 2 population 33 cost 4 min 0..70 min_bytes 70
+ class_def iter 33 [0-2=0 7-9=1 14-16=2 21-23=3 28-30=0 35-37=1 42-44=2 49-51=3 56-58=0 63-65=1 70-72=2]
+ class_def get 0..74 [0-6=0 7-9=1 10-13=0 14-16=2 17-20=0 21-23=3 24-34=0 35-37=1 38-41=0 42-44=2 45-48=0 49-51=3 52-62=0 63-65=1 66-69=0 70-72=2 73=0]
+ class_def probes 65535:0 65536:0 65537:0 16777215:0 16777216:0 4294967295:0
+case classdef cd2-truncated 00020002000100020003
+ class_def format 2 population 0 cost 2 min 0..16 min_bytes 0
+ class_def iter 0 []
+ class_def get 0..2 [0-1=0]
+ class_def probes 65535:0 65536:0 65537:0 16777215:0 16777216:0 4294967295:0
+case classdef cd3-wide 0003010000000002010000ffffff
+ class_def format 3 population 2 cost 1 min 0..14 min_bytes 14
+ class_def iter 2 [65536=65536 65537=16777215]
+ class_def get 0..65539 [0-65535=0 65536=65536 65537=16777215 65538=0]
+ class_def probes 65535:0 65536:65536 65537:16777215 16777215:0 16777216:0 4294967295:0
+case classdef cd3-near-limit 0003fffffe000003000001000002000003
+ class_def format 3 population 3 cost 1 min 0..17 min_bytes 17
+ class_def iter 2 [16777214=1 16777215=2]
+ class_def get 0..131072 [0-131071=0]
+ class_def probes 65535:0 65536:0 65537:0 16777215:2 16777216:0 4294967295:0
+case classdef cd3-short 0003010000000001
+ class_def format 3 population 1 cost 1 min 0..11 min_bytes 0
+ class_def iter 0 []
+ class_def get 0..2 [0-1=0]
+ class_def probes 65535:0 65536:0 65537:0 16777215:0 16777216:0 4294967295:0
+case classdef cd4-wide 0004000001010000010002ffff
+ class_def format 4 population 3 cost 1 min 0..13 min_bytes 13
+ class_def iter 3 [65536-65538=65535]
+ class_def get 0..65540 [0-65535=0 65536-65538=65535 65539=0]
+ class_def probes 65535:0 65536:65535 65537:65535 16777215:0 16777216:0 4294967295:0
+case classdef cd4-ranges 00040000040000030000050001000004000008000200fffa010004000300001e00001d0004
+ class_def format 4 population 19 cost 3 min 0..37 min_bytes 37
+ class_def iter 19 [3-5=1 4-8=2 65530-65540=3]
+ class_def get 0..65542 [0-2=0 3=1 4-8=2 9-65541=0]
+ class_def probes 65535:0 65536:0 65537:0 16777215:0 16777216:0 4294967295:0
+case classdef cd4-truncated 0004000001
+ class_def format 4 population 0 cost 1 min 0..13 min_bytes 0
+ class_def iter 0 []
+ class_def get 0..2 [0-1=0]
+ class_def probes 65535:0 65536:0 65537:0 16777215:0 16777216:0 4294967295:0
+case classdef cd-format-0 00000000
+ class_def error Invalid format '0'
+case classdef cd-format-9 00090000
+ class_def error Invalid format '9'
+case classdef cd-empty-data 
+ class_def error An offset was out of bounds
+default class_def format 1 population 0 cost 1 min 0..6 min_bytes 6
+default class_def iter 0 []
+default class_def get 0..2 [0-1=0]
+default class_def probes 65535:0 65536:0 65537:0 16777215:0 16777216:0 4294967295:0
+case lookup lookup-plain 000100090002000a000e0000000000010002
+ lookup type 1 flag 0x0009 rtl true ib false il false im true mfs false mac None filtering None subtables 2 offsets 2 min 0..10
+ subtable 0 8
+ subtable 1 4
+ subtables get 2 error Invalid index 2 for font collection
+case lookup lookup-filtering 000403100001000a000700020003
+ lookup type 4 flag 0x0310 rtl false ib false il false im false mfs true mac Some(3) filtering Some(7) subtables 1 offsets 1 min 0..8
+ subtable 0 4
+ subtables get 1 error Invalid index 1 for font collection
+case lookup lookup-filtering-truncated 0004001000010008
+ lookup type 4 flag 0x0010 rtl false ib false il false im false mfs true mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 0
+ subtables get 1 error Invalid index 1 for font collection
+case lookup lookup-null-and-oob 000200e00003000000c8000c0001
+ lookup type 2 flag 0x00e0 rtl false ib false il false im false mfs false mac None filtering None subtables 3 offsets 3 min 0..12
+ subtable 0 error An offset was unexpectedly null
+ subtable 1 error An offset was out of bounds
+ subtable 2 2
+ subtables get 3 error Invalid index 3 for font collection
+case lookup lookup-short 00010000
+ lookup error An offset was out of bounds
+case lookup lookup-count-past-end 0001000000090008
+ lookup type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 9 offsets 0 min 0..24
+ subtables get 0 error Invalid index 0 for font collection
+default lookup type 0 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 0 offsets 0 min 0..6
+case lookup_list lookup-list 00030008000000640001000000000000
+ lookup_list count 3 min 0..8 min_bytes 8
+ selected count 3 width 16 len 3 empty false data 16
+ iter [8, error An offset was unexpectedly null, error An offset was out of bounds]
+ iter_as_nullable [8, None, error An offset was out of bounds]
+ get 0 8
+ get 1 error An offset was unexpectedly null
+ get 2 error An offset was out of bounds
+ get 3 error Invalid index 3 for font collection
+case lookup_list lookup-list-empty 0000
+ lookup_list count 0 min 0..2 min_bytes 2
+ selected count 0 width 16 len 0 empty true data 2
+ iter []
+ iter_as_nullable []
+ get 0 error Invalid index 0 for font collection
+case lookup_list lookup-list-truncated 0004000a
+ lookup_list count 4 min 0..10 min_bytes 0
+ selected count 4 width 16 len 0 empty true data 4
+ iter []
+ iter_as_nullable []
+ get 0 error Invalid index 0 for font collection
+case lookup_list2 lookup-list2 00030000000e0000000000011170000100000000
+ lookup_list2 count 3 min 0..14 min_bytes 14
+ selected count 3 width 32 len 3 empty false data 20
+ iter [6, error An offset was unexpectedly null, error An offset was out of bounds]
+ iter_as_nullable [6, None, error An offset was out of bounds]
+ get 0 6
+ get 1 error An offset was unexpectedly null
+ get 2 error An offset was out of bounds
+ get 3 error Invalid index 3 for font collection
+case lookup_list2 lookup-list2-empty 0000
+ lookup_list2 count 0 min 0..2 min_bytes 2
+ selected count 0 width 32 len 0 empty true data 2
+ iter []
+ iter_as_nullable []
+ get 0 error Invalid index 0 for font collection
+case lookup_list2 lookup-list2-truncated 000200000006
+ lookup_list2 count 2 min 0..10 min_bytes 0
+ selected count 2 width 32 len 0 empty true data 6
+ iter []
+ iter_as_nullable []
+ get 0 error Invalid index 0 for font collection
+case script_list script-list-example-1 000368616e6900146b616e6100186c61746e001c000000000000000000000000
+scripts count 3 records 3 min 0..20
+script 0 hani offset 20 index_for_tag Some(0)
+ get hani
+ default_lang_sys_offset 0 lang_sys_count 0 records 0
+ default None
+ lang_sys get 0 error An offset was out of bounds
+script 1 kana offset 24 index_for_tag Some(1)
+ get kana
+ default_lang_sys_offset 0 lang_sys_count 0 records 0
+ default None
+ lang_sys get 0 error An offset was out of bounds
+script 2 latn offset 28 index_for_tag Some(2)
+ get latn
+ default_lang_sys_offset 0 lang_sys_count 0 records 0
+ default None
+ lang_sys get 0 error An offset was out of bounds
+script get 3 error An offset was out of bounds
+script index_for_tag zzzz None
+select Latn [Tag(latn)] -> latn 2 false
+select Cyrl [Tag(cyrl)] -> latn 2 true
+select Grek [Tag(grek)] -> latn 2 true
+select Hebr [Tag(hebr)] -> latn 2 true
+select Deva [Tag(dev3), Tag(dev2), Tag(deva)] -> latn 2 true
+select Beng [Tag(bng3), Tag(bng2), Tag(beng)] -> latn 2 true
+select Khmr [Tag(khmr)] -> latn 2 true
+select Mymr [Tag(mym2), Tag(mymr)] -> latn 2 true
+select Hani [Tag(hani)] -> hani 0 false
+select Arab [Tag(arab)] -> latn 2 true
+select Zmth [Tag(math)] -> latn 2 true
+select Hira [Tag(kana)] -> kana 1 false
+select [] -> latn 2 true
+case script_list script-list-unsorted 00036c61746e001444464c5400146379726c00c800000000
+scripts count 3 records 3 min 0..20
+script 0 latn offset 20 index_for_tag None
+ get latn
+ default_lang_sys_offset 0 lang_sys_count 0 records 0
+ default None
+ lang_sys get 0 error An offset was out of bounds
+script 1 DFLT offset 20 index_for_tag Some(1)
+ get DFLT
+ default_lang_sys_offset 0 lang_sys_count 0 records 0
+ default None
+ lang_sys get 0 error An offset was out of bounds
+script 2 cyrl offset 200 index_for_tag Some(2)
+ get error An offset was out of bounds
+script get 3 error An offset was out of bounds
+script index_for_tag zzzz None
+select Latn [Tag(latn)] -> DFLT 1 true
+select Cyrl [Tag(cyrl)] -> cyrl 2 false
+select Grek [Tag(grek)] -> DFLT 1 true
+select Hebr [Tag(hebr)] -> DFLT 1 true
+select Deva [Tag(dev3), Tag(dev2), Tag(deva)] -> DFLT 1 true
+select Beng [Tag(bng3), Tag(bng2), Tag(beng)] -> DFLT 1 true
+select Khmr [Tag(khmr)] -> DFLT 1 true
+select Mymr [Tag(mym2), Tag(mymr)] -> DFLT 1 true
+select Hani [Tag(hani)] -> DFLT 1 true
+select Arab [Tag(arab)] -> DFLT 1 true
+select Zmth [Tag(math)] -> DFLT 1 true
+select Hira [Tag(kana)] -> DFLT 1 true
+select [] -> DFLT 1 true
+case script_list script-list-dflt 000261726162000e64666c74000e00000000
+scripts count 2 records 2 min 0..14
+script 0 arab offset 14 index_for_tag Some(0)
+ get arab
+ default_lang_sys_offset 0 lang_sys_count 0 records 0
+ default None
+ lang_sys get 0 error An offset was out of bounds
+script 1 dflt offset 14 index_for_tag Some(1)
+ get dflt
+ default_lang_sys_offset 0 lang_sys_count 0 records 0
+ default None
+ lang_sys get 0 error An offset was out of bounds
+script get 2 error An offset was out of bounds
+script index_for_tag zzzz None
+select Latn [Tag(latn)] -> dflt 1 true
+select Cyrl [Tag(cyrl)] -> dflt 1 true
+select Grek [Tag(grek)] -> dflt 1 true
+select Hebr [Tag(hebr)] -> dflt 1 true
+select Deva [Tag(dev3), Tag(dev2), Tag(deva)] -> dflt 1 true
+select Beng [Tag(bng3), Tag(bng2), Tag(beng)] -> dflt 1 true
+select Khmr [Tag(khmr)] -> dflt 1 true
+select Mymr [Tag(mym2), Tag(mymr)] -> dflt 1 true
+select Hani [Tag(hani)] -> dflt 1 true
+select Arab [Tag(arab)] -> arab 0 false
+select Zmth [Tag(math)] -> dflt 1 true
+select Hira [Tag(kana)] -> dflt 1 true
+select [] -> dflt 1 true
+case script_list script-list-truncated 00026c61746e
+scripts count 2 records 0 min 0..14
+script get 0 error An offset was out of bounds
+script index_for_tag zzzz None
+select Latn [Tag(latn)] -> None
+select Cyrl [Tag(cyrl)] -> None
+select Grek [Tag(grek)] -> None
+select Hebr [Tag(hebr)] -> None
+select Deva [Tag(dev3), Tag(dev2), Tag(deva)] -> None
+select Beng [Tag(bng3), Tag(bng2), Tag(beng)] -> None
+select Khmr [Tag(khmr)] -> None
+select Mymr [Tag(mym2), Tag(mymr)] -> None
+select Hani [Tag(hani)] -> None
+select Arab [Tag(arab)] -> None
+select Zmth [Tag(math)] -> None
+select Hira [Tag(kana)] -> None
+select [] -> None
+case script_list script-list-empty 0000
+scripts count 0 records 0 min 0..2
+script get 0 error An offset was out of bounds
+script index_for_tag zzzz None
+select Latn [Tag(latn)] -> None
+select Cyrl [Tag(cyrl)] -> None
+select Grek [Tag(grek)] -> None
+select Hebr [Tag(hebr)] -> None
+select Deva [Tag(dev3), Tag(dev2), Tag(deva)] -> None
+select Beng [Tag(bng3), Tag(bng2), Tag(beng)] -> None
+select Khmr [Tag(khmr)] -> None
+select Mymr [Tag(mym2), Tag(mymr)] -> None
+select Hani [Tag(hani)] -> None
+select Arab [Tag(arab)] -> None
+select Zmth [Tag(math)] -> None
+select Hira [Tag(kana)] -> None
+select [] -> None
+case script script-example-2 000a00015552442000160000ffff0003000000010002000000030003000000010002
+ default_lang_sys_offset 10 lang_sys_count 1 records 1
+ default required 65535 count 3 indices [0 1 2]
+ lang_sys 0 URD  offset 22 index_for_tag Some(0)
+  URD  required 3 count 3 indices [0 1 2]
+ lang_sys get 1 error An offset was out of bounds
+case script script-no-default 0000000254524b200010415a452000c80000ffff00010004
+ default_lang_sys_offset 0 lang_sys_count 2 records 2
+ default None
+ lang_sys 0 TRK  offset 16 index_for_tag None
+  TRK  required 65535 count 1 indices [4]
+ lang_sys 1 AZE  offset 200 index_for_tag Some(1)
+  error An offset was out of bounds
+ lang_sys get 2 error An offset was out of bounds
+case script script-default-oob 00640000
+ default_lang_sys_offset 100 lang_sys_count 0 records 0
+ default error An offset was out of bounds
+ lang_sys get 0 error An offset was out of bounds
+case script script-truncated 000000
+ script error An offset was out of bounds
+case feature_list feature-list-example-3 00036c69676100146c696761001a736d637000200000000100000000000100010000000200020003
+features count 3 records 3 min 0..20
+feature 0 liga offset 20
+ params_offset 0 lookup_index_count 1 indices [0]
+ get liga 1
+feature 1 liga offset 26
+ params_offset 0 lookup_index_count 1 indices [1]
+ get liga 1
+feature 2 smcp offset 32
+ params_offset 0 lookup_index_count 2 indices [2 3]
+ get smcp 2
+feature get 3 error An offset was out of bounds
+case feature_list feature-list-bad 00026b65726e00006d61726b01f4
+features count 2 records 2 min 0..14
+feature 0 kern offset 0
+ error An offset was unexpectedly null
+ get error An offset was unexpectedly null
+feature 1 mark offset 500
+ error An offset was out of bounds
+ get error An offset was out of bounds
+feature get 2 error An offset was out of bounds
+case feature_list feature-list-truncated 00010000
+features count 1 records 0 min 0..8
+feature get 0 error An offset was out of bounds
+flag 0x0000 -> 0x0000 rtl false ib false il false im false mfs false mac None set [0x0000 0x0100 0xff00 0xff00] or 0x0008 or_assign 0x0001 sub 0x0000 default true
+flag 0x0001 -> 0x0001 rtl true ib false il false im false mfs false mac None set [0x0001 0x0101 0xff01 0xff01] or 0x0009 or_assign 0x0001 sub 0x0000 default true
+flag 0x0002 -> 0x0002 rtl false ib true il false im false mfs false mac None set [0x0002 0x0102 0xff02 0xff02] or 0x000a or_assign 0x0003 sub 0x0000 default true
+flag 0x0004 -> 0x0004 rtl false ib false il true im false mfs false mac None set [0x0004 0x0104 0xff04 0xff04] or 0x000c or_assign 0x0005 sub 0x0000 default true
+flag 0x0008 -> 0x0008 rtl false ib false il false im true mfs false mac None set [0x0008 0x0108 0xff08 0xff08] or 0x0008 or_assign 0x0009 sub 0x0000 default true
+flag 0x0010 -> 0x0010 rtl false ib false il false im false mfs true mac None set [0x0010 0x0110 0xff10 0xff10] or 0x0018 or_assign 0x0011 sub 0x0010 default true
+flag 0x001f -> 0x001f rtl true ib true il true im true mfs true mac None set [0x001f 0x011f 0xff1f 0xff1f] or 0x001f or_assign 0x001f sub 0x0010 default true
+flag 0x00e0 -> 0x0000 rtl false ib false il false im false mfs false mac None set [0x0000 0x0100 0xff00 0xff00] or 0x0008 or_assign 0x0001 sub 0x0000 default true
+flag 0x00ff -> 0x001f rtl true ib true il true im true mfs true mac None set [0x001f 0x011f 0xff1f 0xff1f] or 0x001f or_assign 0x001f sub 0x0010 default true
+flag 0x0100 -> 0x0100 rtl false ib false il false im false mfs false mac Some(1) set [0x0000 0x0100 0xff00 0xff00] or 0x0108 or_assign 0x0101 sub 0x0000 default true
+flag 0x0f00 -> 0x0f00 rtl false ib false il false im false mfs false mac Some(15) set [0x0000 0x0100 0xff00 0xff00] or 0x0f08 or_assign 0x0f01 sub 0x0000 default true
+flag 0xff00 -> 0xff00 rtl false ib false il false im false mfs false mac Some(255) set [0x0000 0x0100 0xff00 0xff00] or 0xff08 or_assign 0xff01 sub 0xf000 default true
+flag 0xffff -> 0xff1f rtl true ib true il true im true mfs true mac Some(255) set [0x001f 0x011f 0xff1f 0xff1f] or 0xff1f or_assign 0xff1f sub 0xf010 default true
+flag 0x8017 -> 0x8017 rtl true ib true il true im false mfs true mac Some(128) set [0x0017 0x0117 0xff17 0xff17] or 0x801f or_assign 0x8017 sub 0x8010 default true
+script_tags Beng [Tag(bng3), Tag(bng2), Tag(beng)] len 3
+script_tags Deva [Tag(dev3), Tag(dev2), Tag(deva)] len 3
+script_tags Gujr [Tag(gjr3), Tag(gjr2), Tag(gujr)] len 3
+script_tags Guru [Tag(gur3), Tag(gur2), Tag(guru)] len 3
+script_tags Knda [Tag(knd3), Tag(knd2), Tag(knda)] len 3
+script_tags Mlym [Tag(mlm3), Tag(mlm2), Tag(mlym)] len 3
+script_tags Mymr [Tag(mym2), Tag(mymr)] len 2
+script_tags Orya [Tag(ory3), Tag(ory2), Tag(orya)] len 3
+script_tags Taml [Tag(tml3), Tag(tml2), Tag(taml)] len 3
+script_tags Telu [Tag(tel3), Tag(tel2), Tag(telu)] len 3
+script_tags Zmth [Tag(math)] len 1
+script_tags Hira [Tag(kana)] len 1
+script_tags Kana [Tag(kana)] len 1
+script_tags Laoo [Tag(lao )] len 1
+script_tags Yiii [Tag(yi  )] len 1
+script_tags Nkoo [Tag(nko )] len 1
+script_tags Vaii [Tag(vai )] len 1
+script_tags Latn [Tag(latn)] len 1
+script_tags Cyrl [Tag(cyrl)] len 1
+script_tags Grek [Tag(grek)] len 1
+script_tags Hebr [Tag(hebr)] len 1
+script_tags Zyyy [Tag(zyyy)] len 1
+script_tags latn [Tag(latn)] len 1
+script_tags Aaaa [Tag(aaaa)] len 1
+script_tags Zzzz [Tag(zzzz)] len 1
+script_tags 1234 [Tag(1234)] len 1
+script_tags default [] eq false

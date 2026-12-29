@@ -1,0 +1,23 @@
+bytes 56 fnv=a2fda211b26ba8df
+outline: the glyf table is missing
+table selected gvar
+axis_count 0 shared 0 glyphs 1 flags 1 data_offset 4294967285 bytes 28
+shared_tuples 
+for_range 0..4: An offset was out of bounds
+scalars 0 written 0: 2147483647 2147483647
+scalars 1 written 0: 2147483647 2147483647
+scalars 2 written 0: 2147483647 2147483647
+scalars 3 written 0: 2147483647 2147483647
+scalars 4 written 0: 2147483647 2147483647
+glyph 0 data An offset was out of bounds var An offset was out of bounds
+table gvar
+axis_count 0 shared 0 glyphs 1 flags 1 data_offset 4294967285 bytes 28
+shared_tuples 
+for_range 0..4: An offset was out of bounds
+scalars 0 written 0: 2147483647 2147483647
+scalars 1 written 0: 2147483647 2147483647
+scalars 2 written 0: 2147483647 2147483647
+scalars 3 written 0: 2147483647 2147483647
+scalars 4 written 0: 2147483647 2147483647
+glyph 0 data An offset was out of bounds var An offset was out of bounds
+table GVAR: the GVAR table is missing

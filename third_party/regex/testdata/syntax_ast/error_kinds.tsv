@@ -1,0 +1,37 @@
+CaptureLimitExceeded	exceeded the maximum number of capturing groups (4294967295)
+ClassEscapeInvalid	invalid escape sequence found in character class
+ClassRangeInvalid	invalid character class range, the start must be <= the end
+ClassRangeLiteral	invalid range boundary, must be a literal
+ClassUnclosed	unclosed character class
+DecimalEmpty	decimal literal empty
+DecimalInvalid	decimal literal invalid
+EscapeHexEmpty	hexadecimal literal empty
+EscapeHexInvalid	hexadecimal literal is not a Unicode scalar value
+EscapeHexInvalidDigit	invalid hexadecimal digit
+EscapeUnexpectedEof	incomplete escape sequence, reached end of pattern prematurely
+EscapeUnrecognized	unrecognized escape sequence
+FlagDanglingNegation	dangling flag negation operator
+FlagDuplicate:3,1,4-5,2,1	duplicate flag
+FlagRepeatedNegation:3,1,4-5,2,1	flag negation operator repeated
+FlagUnexpectedEof	expected flag but got end of regex
+FlagUnrecognized	unrecognized flag
+GroupNameDuplicate:3,1,4-5,2,1	duplicate capture group name
+GroupNameEmpty	empty capture group name
+GroupNameInvalid	invalid capture group character
+GroupNameUnexpectedEof	unclosed capture group name
+GroupUnclosed	unclosed group
+GroupUnopened	unopened group
+NestLimitExceeded:0	exceed the maximum number of nested parentheses/brackets (0)
+NestLimitExceeded:1	exceed the maximum number of nested parentheses/brackets (1)
+NestLimitExceeded:250	exceed the maximum number of nested parentheses/brackets (250)
+NestLimitExceeded:4294967295	exceed the maximum number of nested parentheses/brackets (4294967295)
+RepetitionCountInvalid	invalid repetition count range, the start must be <= the end
+RepetitionCountDecimalEmpty	repetition quantifier expects a valid decimal
+RepetitionCountUnclosed	unclosed counted repetition
+RepetitionMissing	repetition operator missing expression
+SpecialWordBoundaryUnclosed	special word boundary assertion is either unclosed or contains an invalid character
+SpecialWordBoundaryUnrecognized	unrecognized special word boundary assertion, valid choices are: start, end, start-half or end-half
+SpecialWordOrRepetitionUnexpectedEof	found either the beginning of a special word boundary or a bounded repetition on a \b with an opening brace, but no closing brace
+UnicodeClassInvalid	invalid Unicode character class
+UnsupportedBackreference	backreferences are not supported
+UnsupportedLookAround	look-around, including look-ahead and look-behind, is not supported

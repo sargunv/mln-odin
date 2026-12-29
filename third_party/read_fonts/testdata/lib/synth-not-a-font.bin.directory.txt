@@ -1,0 +1,17 @@
+file 10
+file_ref error An offset was out of bounds |
+collection error An offset was out of bounds
+ttc_header error An offset was out of bounds
+fonts 0
+font 0 error An offset was out of bounds
+trunc 0 error An offset was out of bounds |
+trunc 1 error An offset was out of bounds |
+trunc 2 error An offset was out of bounds |
+trunc 3 error An offset was out of bounds |
+trunc 4 error An offset was out of bounds |
+trunc 5 error An offset was out of bounds |
+trunc 6 error An offset was out of bounds |
+trunc 7 error An offset was out of bounds |
+trunc 8 error An offset was out of bounds |
+trunc 9 error An offset was out of bounds |
+trunc 10 error An offset was out of bounds |

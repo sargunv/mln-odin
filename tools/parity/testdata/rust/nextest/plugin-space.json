@@ -1,0 +1,19 @@
+{
+"package": "mln-rs-space",
+"binaries": [
+ {"binary_id":"mln-rs-space","binary_name":"mln_space","cargo_kind":"lib"},
+ {"binary_id":"mln-rs-space::render_tests","binary_name":"render_tests","cargo_kind":"test"}
+],
+"tests": [
+ {"binary_id":"mln-rs-space","path":"starfield::tests::a_rate_change_preserves_phase_and_a_fixed_time_ignores_the_frame_clock","result":"pass"},
+ {"binary_id":"mln-rs-space::render_tests","path":"only_visible_live_twinkles_request_frames::case_1_steady","result":"pass"},
+ {"binary_id":"mln-rs-space::render_tests","path":"only_visible_live_twinkles_request_frames::case_2_sampled","result":"pass"},
+ {"binary_id":"mln-rs-space::render_tests","path":"only_visible_live_twinkles_request_frames::case_3_live","result":"pass"},
+ {"binary_id":"mln-rs-space::render_tests","path":"only_visible_live_twinkles_request_frames::case_4_frozen","result":"pass"},
+ {"binary_id":"mln-rs-space::render_tests","path":"only_visible_live_twinkles_request_frames::case_5_stopped","result":"pass"},
+ {"binary_id":"mln-rs-space::render_tests","path":"only_visible_live_twinkles_request_frames::case_6_empty","result":"pass"},
+ {"binary_id":"mln-rs-space::render_tests","path":"only_visible_live_twinkles_request_frames::case_7_transparent","result":"pass"},
+ {"binary_id":"mln-rs-space::render_tests","path":"only_visible_live_twinkles_request_frames::case_8_off_at_this_zoom","result":"pass"},
+ {"binary_id":"mln-rs-space::render_tests","path":"render_tests","result":"pass"}
+]
+}

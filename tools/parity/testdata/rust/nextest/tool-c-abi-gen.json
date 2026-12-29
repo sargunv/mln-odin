@@ -1,0 +1,11 @@
+{
+"package": "mln-rs-c-abi-gen",
+"binaries": [
+ {"binary_id":"mln-rs-c-abi-gen::bin/c-abi-gen","binary_name":"c-abi-gen","cargo_kind":"bin"}
+],
+"tests": [
+ {"binary_id":"mln-rs-c-abi-gen::bin/c-abi-gen","path":"tests::generates_known_masks_for_bitmask_enums_only","result":"pass"},
+ {"binary_id":"mln-rs-c-abi-gen::bin/c-abi-gen","path":"tests::generates_versioned_impls_only_for_leading_u32_size_structs","result":"pass"},
+ {"binary_id":"mln-rs-c-abi-gen::bin/c-abi-gen","path":"tests::scans_only_host_headers_excluding_plugin_abi","result":"pass"}
+]
+}

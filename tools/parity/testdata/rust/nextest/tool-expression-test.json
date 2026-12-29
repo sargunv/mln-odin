@@ -1,0 +1,12 @@
+{
+"package": "mln-rs-expression-test",
+"binaries": [
+ {"binary_id":"mln-rs-expression-test","binary_name":"expression_test","cargo_kind":"lib"},
+ {"binary_id":"mln-rs-expression-test::bin/expression-test","binary_name":"expression-test","cargo_kind":"bin"},
+ {"binary_id":"mln-rs-expression-test::corpus_test","binary_name":"corpus_test","cargo_kind":"test"}
+],
+"tests": [
+ {"binary_id":"mln-rs-expression-test","path":"test_runner_common::tests::color_output_equal_absorbs_f32_rounding_only","result":"pass"},
+ {"binary_id":"mln-rs-expression-test::corpus_test","path":"expression_corpus","result":"pass"}
+]
+}

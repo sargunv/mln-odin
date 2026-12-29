@@ -1,0 +1,27 @@
+package mln_builtins
+
+// The color reliefs' program.
+
+@(require) import mln_engine "mln:engine" // feature: layer-color-relief
+@(require) import mln_gfx "mln:gfx" // feature: layer-color-relief
+
+when FEATURE_LAYER_COLOR_RELIEF {
+	programs_color_relief := mln_gfx.Program {
+		name             = "ColorReliefShader",
+		buffers          = []mln_gfx.Program_Buffer {
+			mln_gfx.program_buffer_storage(&color_relief_tile_props_ubo_block, "tilePropsVector", .Both),
+			mln_gfx.program_buffer_uniform(&color_relief_evaluated_props_ubo_block, "props", 1, .Fragment),
+		},
+		paint_params     = mln_gfx.Stages.Fragment,
+		projection       = .Per_Draw,
+		clip_layer_depth = true,
+		attributes       = []mln_gfx.Attribute{mln_engine.POS, TEXTURE_POS},
+		textures         = []mln_gfx.Program_Texture {
+			IMAGE,
+			{name = "elevation_stops", read = .Unfiltered, stages = .Fragment},
+			{name = "color_stops", stages = .Fragment},
+		},
+		sources          = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_color_relief),
+	}
+
+}

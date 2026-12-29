@@ -1,0 +1,42 @@
+{
+"package": "mln-rs-render-test",
+"binaries": [
+ {"binary_id":"mln-rs-render-test","binary_name":"render_test","cargo_kind":"lib"},
+ {"binary_id":"mln-rs-render-test::bin/render-test","binary_name":"render-test","cargo_kind":"bin"},
+ {"binary_id":"mln-rs-render-test::integration","binary_name":"integration","cargo_kind":"test"}
+],
+"tests": [
+ {"binary_id":"mln-rs-render-test","path":"compare::tests::json_compares_to_six_significant_digits","result":"pass"},
+ {"binary_id":"mln-rs-render-test","path":"compare::tests::the_closest_expected_image_wins","result":"pass"},
+ {"binary_id":"mln-rs-render-test","path":"file_source::tests::a_missing_sparse_tile_has_no_content","result":"pass"},
+ {"binary_id":"mln-rs-render-test","path":"file_source::tests::the_first_directory_with_the_file_wins","result":"pass"},
+ {"binary_id":"mln-rs-render-test","path":"file_source::tests::urls_name_files_of_the_assets","result":"pass"},
+ {"binary_id":"mln-rs-render-test","path":"national_grid::tests::projects_the_guides_transverse_mercator_example","result":"pass"},
+ {"binary_id":"mln-rs-render-test","path":"national_grid::tests::the_registered_projection_converts_the_helmert_example_at_sea_level","result":"pass"},
+ {"binary_id":"mln-rs-render-test","path":"national_grid::tests::the_registered_projections_inverse_undoes_its_forward","result":"pass"},
+ {"binary_id":"mln-rs-render-test","path":"national_grid::tests::transforms_the_guides_helmert_example","result":"pass"},
+ {"binary_id":"mln-rs-render-test","path":"national_grid::tests::unprojects_the_guides_transverse_mercator_example","result":"pass"},
+ {"binary_id":"mln-rs-render-test","path":"overlays::tests::tile_source_prefers_vector_then_detail_then_order","result":"pass"},
+ {"binary_id":"mln-rs-render-test","path":"padding::tests::a_rectangle_off_the_image_is_cut_to_it","result":"pass"},
+ {"binary_id":"mln-rs-render-test","path":"padding::tests::the_lines_mark_the_padding_and_the_crosshair_the_visible_areas_middle","result":"pass"},
+ {"binary_id":"mln-rs-render-test","path":"report::tests::png_urls_are_base64","result":"pass"},
+ {"binary_id":"mln-rs-render-test","path":"tests::a_manifest_lists_its_suites_tests","result":"pass"},
+ {"binary_id":"mln-rs-render-test","path":"tests::a_self_check_passes_only_when_every_test_does","result":"pass"},
+ {"binary_id":"mln-rs-render-test","path":"tests::arguments_parse","result":"pass"},
+ {"binary_id":"mln-rs-render-test","path":"tests::operations_parse","result":"pass"},
+ {"binary_id":"mln-rs-render-test","path":"tests::operations_run_in_order_from_the_styles_camera","result":"pass"},
+ {"binary_id":"mln-rs-render-test","path":"tests::options_parse_from_metadata","result":"pass"},
+ {"binary_id":"mln-rs-render-test","path":"tests::query_tests_compare_features","result":"pass"},
+ {"binary_id":"mln-rs-render-test","path":"tests::source_replace_renders_with_the_sources_swapped","result":"pass"},
+ {"binary_id":"mln-rs-render-test","path":"tests::tests_pass_fail_and_error","result":"pass"},
+ {"binary_id":"mln-rs-render-test","path":"tests::the_timeout_scale_multiplies_the_default_timeout","result":"pass"},
+ {"binary_id":"mln-rs-render-test","path":"tests::tile_mode_puts_the_tiles_together","result":"pass"},
+ {"binary_id":"mln-rs-render-test::integration","path":"jobs::every_test_errors_without_workers","result":"pass"},
+ {"binary_id":"mln-rs-render-test::integration","path":"jobs::jobs_match_a_run_in_one_process","result":"pass"},
+ {"binary_id":"mln-rs-render-test::integration","path":"layer_round_trip::every_layer_crosses","result":"pass"},
+ {"binary_id":"mln-rs-render-test::integration","path":"layer_round_trip::every_layer_reparses","result":"pass"},
+ {"binary_id":"mln-rs-render-test::integration","path":"render_tests::render_tests","result":"pass"},
+ {"binary_id":"mln-rs-render-test::integration","path":"render_tests::render_tests_through_the_codec","result":"skipped"},
+ {"binary_id":"mln-rs-render-test::integration","path":"self_check::self_check","result":"pass"}
+]
+}

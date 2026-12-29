@@ -1,0 +1,10 @@
+{
+"package": "mln-rs-regex",
+"binaries": [
+ {"binary_id":"mln-rs-regex","binary_name":"mln_regex","cargo_kind":"lib"},
+ {"binary_id":"mln-rs-regex::integration","binary_name":"integration","cargo_kind":"test"}
+],
+"tests": [
+ {"binary_id":"mln-rs-regex::integration","path":"regex_match_and_replace","result":"pass"}
+]
+}

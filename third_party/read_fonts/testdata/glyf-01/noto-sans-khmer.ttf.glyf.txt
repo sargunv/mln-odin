@@ -1,0 +1,8 @@
+file 101444
+font 0
+head loca_format 0
+loca short len=678 empty=false ascending=true
+glyf len=72222
+block 0..256 fnv=c79f01698c6792c9
+block 256..512 fnv=7b3daf9502fbf52e
+block 512..680 fnv=d81cb332d9da28ea

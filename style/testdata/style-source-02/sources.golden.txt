@@ -1,0 +1,399 @@
+CustomStyleSourceType { info: SourceTypeInfo { name: "test:custom", layer_kind: Geometry, from_json: true }, has_parser: true, .. }
+  Source { id: "first", instance: SourceInstance, type: "test:custom", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "test:custom", layer_kind: Geometry, from_json: true }
+  json {"a":1,"type":"test:custom"}
+  load 0 false
+# 1
+  same false load 0
+  json true true
+  itself true
+  common false true Source { id: "first", instance: SourceInstance, type: "test:custom", common: SourceCommon { prefetch_zoom_delta: Some(5), max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: true }, .. }
+  log WARN mln_style::style Parent tile overscale factor caps the prefetch delta delta=3
+  log WARN mln_style::style Parent tile overscale factor caps the prefetch delta delta=3
+  common false true Source { id: "first", instance: SourceInstance, type: "test:custom", common: SourceCommon { prefetch_zoom_delta: Some(5), max_overscale_factor: Some(3), minimum_tile_update_interval: 1.5s, volatile: true }, .. }
+  common false true Source { id: "first", instance: SourceInstance, type: "test:custom", common: SourceCommon { prefetch_zoom_delta: Some(5), max_overscale_factor: Some(5), minimum_tile_update_interval: 90s, volatile: true }, .. }
+  log WARN mln_style::style Parent tile overscale factor caps the prefetch delta delta=4
+  log WARN mln_style::style Parent tile overscale factor caps the prefetch delta delta=4
+  common false true Source { id: "first", instance: SourceInstance, type: "test:custom", common: SourceCommon { prefetch_zoom_delta: Some(5), max_overscale_factor: Some(4), minimum_tile_update_interval: 2µs, volatile: true }, .. }
+  log WARN mln_style::style Parent tile overscale factor caps the prefetch delta delta=0
+  log WARN mln_style::style Parent tile overscale factor caps the prefetch delta delta=0
+  common false true Source { id: "first", instance: SourceInstance, type: "test:custom", common: SourceCommon { prefetch_zoom_delta: Some(5), max_overscale_factor: Some(0), minimum_tile_update_interval: 1.000000001s, volatile: true }, .. }
+# 2
+  s err InvalidArgument source "first" is not a GeoJSON source
+# 3
+  Source { id: "custom", instance: SourceInstance, type: "test:custom", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: true }, .. }
+  info SourceTypeInfo { name: "test:custom", layer_kind: Geometry, from_json: true }
+  json {"a":{"y":-2,"z":1},"b":[1,2.5,null],"type":"test:custom","volatile":true}
+  load 0 true
+# 4
+  err refused: {"type":"test:custom"}
+# 5
+  Source { id: "v1", instance: SourceInstance, type: "vector", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "vector", layer_kind: Geometry, from_json: true }
+  json {"type":"vector","url":"u.json"}
+  load 0 false
+  promote none
+  size 512
+  tileset none
+# 6
+  same false load 0
+  json true true
+  itself true
+  common false true Source { id: "v1", instance: SourceInstance, type: "vector", common: SourceCommon { prefetch_zoom_delta: Some(5), max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: true }, .. }
+  log WARN mln_style::style Parent tile overscale factor caps the prefetch delta delta=3
+  log WARN mln_style::style Parent tile overscale factor caps the prefetch delta delta=3
+  common false true Source { id: "v1", instance: SourceInstance, type: "vector", common: SourceCommon { prefetch_zoom_delta: Some(5), max_overscale_factor: Some(3), minimum_tile_update_interval: 1.5s, volatile: true }, .. }
+  common false true Source { id: "v1", instance: SourceInstance, type: "vector", common: SourceCommon { prefetch_zoom_delta: Some(5), max_overscale_factor: Some(5), minimum_tile_update_interval: 90s, volatile: true }, .. }
+  log WARN mln_style::style Parent tile overscale factor caps the prefetch delta delta=4
+  log WARN mln_style::style Parent tile overscale factor caps the prefetch delta delta=4
+  common false true Source { id: "v1", instance: SourceInstance, type: "vector", common: SourceCommon { prefetch_zoom_delta: Some(5), max_overscale_factor: Some(4), minimum_tile_update_interval: 2µs, volatile: true }, .. }
+  log WARN mln_style::style Parent tile overscale factor caps the prefetch delta delta=0
+  log WARN mln_style::style Parent tile overscale factor caps the prefetch delta delta=0
+  common false true Source { id: "v1", instance: SourceInstance, type: "vector", common: SourceCommon { prefetch_zoom_delta: Some(5), max_overscale_factor: Some(0), minimum_tile_update_interval: 1.000000001s, volatile: true }, .. }
+# 7
+  {"type":"raster-dem","tiles":["t/{z}"],"minzoom":3,"maxzoom":22,"attribution":"T","scheme":"tms","bounds":[-10.0,-20.0,30.0,40.0],"encoding":"mlt","tileSize":1} sparse true
+# 8
+  {"type":"raster-dem","tiles":["t/{z}"],"minzoom":0,"maxzoom":22,"attribution":"","scheme":"xyz","tileSize":1} sparse false
+# 9
+  err source must have tiles
+# 10
+  err source must have tiles
+# 11
+  err invalid tiles
+# 12
+  err invalid minzoom
+# 13
+  err EOF while parsing a list at line 1 column 13
+# 14
+  err EOF while parsing a value at line 1 column 0
+# 15
+  Source { id: "v2", instance: SourceInstance, type: "vector", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "vector", layer_kind: Geometry, from_json: true }
+  json {"type":"vector","url":"u.json","tiles":["a/{z}/{x}/{y}","b"],"minzoom":2,"maxzoom":9,"attribution":"Mine","scheme":"xyz","bounds":[-10.5,-20.0,30.0,40.0],"sparse":false,"encoding":"mvt","promoteId":"id"}
+  load 0 false
+  promote Some("id") Some("id") Some("id") 00026964
+  size 512
+  tileset none
+# 16
+  {"type":"raster-dem","tiles":["a/{z}/{x}/{y}","b"],"minzoom":2,"maxzoom":9,"attribution":"Mine","scheme":"xyz","bounds":[-10.5,-20.0,30.0,40.0],"encoding":"mvt","tileSize":1} sparse false
+# 17
+  Source { id: "v3", instance: SourceInstance, type: "vector", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "vector", layer_kind: Geometry, from_json: true }
+  json {"type":"vector","tiles":["a"],"sparse":true,"promoteId":{"roads":"osm_id","water":"w"}}
+  load 0 false
+  promote Some("osm_id") Some("w") None 010205726f616473066f736d5f69640577617465720177
+  size 512
+  tileset {"type":"raster-dem","tiles":["a"],"minzoom":0,"maxzoom":22,"attribution":"","scheme":"xyz","tileSize":1} sparse true
+# 18
+  Source { id: "v4", instance: SourceInstance, type: "vector", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "vector", layer_kind: Geometry, from_json: true }
+  json {"type":"vector","tiles":["a"],"promoteId":{}}
+  load 0 false
+  promote None None None 0100
+  size 512
+  tileset {"type":"raster-dem","tiles":["a"],"minzoom":0,"maxzoom":22,"attribution":"","scheme":"xyz","tileSize":1} sparse false
+# 19
+  err invalid promoteId
+# 20
+  err invalid promoteId
+# 21
+  Source { id: "v5", instance: SourceInstance, type: "vector", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "vector", layer_kind: Geometry, from_json: true }
+  json {"type":"vector","tiles":["a"]}
+  load 0 false
+  promote none
+  size 512
+  tileset {"type":"raster-dem","tiles":["a"],"minzoom":0,"maxzoom":22,"attribution":"","scheme":"xyz","tileSize":1} sparse false
+# 22
+  err invalid tileSize
+# 23
+  err invalid url
+# 24
+  err source must have a url or tiles
+# 25
+  Source { id: "v5", instance: SourceInstance, type: "vector", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "vector", layer_kind: Geometry, from_json: true }
+  json {"type":"vector","url":"u","minzoom":9,"maxzoom":3}
+  load 0 false
+  promote none
+  size 512
+  tileset none
+# 26
+  err invalid tileSize
+# 27
+  Source { id: "r1", instance: SourceInstance, type: "raster", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "raster", layer_kind: Raster, from_json: true }
+  json {"type":"raster","tiles":["a"],"tileSize":1}
+  load 0 false
+  promote none
+  size 1
+  tileset {"type":"raster-dem","tiles":["a"],"minzoom":0,"maxzoom":22,"attribution":"","scheme":"xyz","tileSize":1} sparse false
+# 28
+  Source { id: "r1", instance: SourceInstance, type: "raster", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "raster", layer_kind: Raster, from_json: true }
+  json {"type":"raster","tiles":["a"],"tileSize":65535}
+  load 0 false
+  promote none
+  size 65535
+  tileset {"type":"raster-dem","tiles":["a"],"minzoom":0,"maxzoom":22,"attribution":"","scheme":"xyz","tileSize":1} sparse false
+# 29
+  err invalid tileSize
+# 30
+  err invalid tileSize
+# 31
+  Source { id: "r1", instance: SourceInstance, type: "raster", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "raster", layer_kind: Raster, from_json: true }
+  json {"type":"raster","url":"u","tileSize":512}
+  load 0 false
+  promote none
+  size 512
+  tileset none
+# 32
+  {"type":"raster-dem","tiles":["r"],"minzoom":0,"maxzoom":30,"attribution":"","scheme":"xyz","tileSize":1} sparse false
+# 33
+  Source { id: "d1", instance: SourceInstance, type: "raster-dem", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "raster-dem", layer_kind: RasterDem, from_json: true }
+  json {"type":"raster-dem","tiles":["d"],"encoding":"terrarium","tileSize":512}
+  load 0 false
+  promote none
+  size 512
+  tileset {"type":"raster-dem","tiles":["d"],"minzoom":0,"maxzoom":22,"attribution":"","scheme":"xyz","encoding":"terrarium","tileSize":1} sparse false
+# 34
+  Source { id: "d2", instance: SourceInstance, type: "raster-dem", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "raster-dem", layer_kind: RasterDem, from_json: true }
+  json {"type":"raster-dem","tiles":["d"],"maxzoom":12,"encoding":"mapbox","tileSize":512}
+  load 0 false
+  promote none
+  size 512
+  tileset {"type":"raster-dem","tiles":["d"],"minzoom":0,"maxzoom":12,"attribution":"","scheme":"xyz","encoding":"mapbox","tileSize":1} sparse false
+# 35
+  Source { id: "d3", instance: SourceInstance, type: "raster-dem", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "raster-dem", layer_kind: RasterDem, from_json: true }
+  json {"type":"raster-dem","tiles":["d"],"encoding":"custom","redFactor":0.1,"greenFactor":1e-7,"blueFactor":16777216.0,"baseShift":-32768.3,"tileSize":512}
+  load 0 false
+  promote none
+  size 512
+  tileset {"type":"raster-dem","tiles":["d"],"minzoom":0,"maxzoom":22,"attribution":"","scheme":"xyz","encoding":"custom","redFactor":0.1,"greenFactor":1e-7,"blueFactor":16777216.0,"baseShift":-32768.3,"tileSize":1} sparse false
+# 36
+  Source { id: "d4", instance: SourceInstance, type: "raster-dem", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "raster-dem", layer_kind: RasterDem, from_json: true }
+  json {"type":"raster-dem","url":"d","encoding":"custom","redFactor":1e+30,"greenFactor":1.0,"blueFactor":1.0,"baseShift":0.0,"tileSize":512}
+  load 0 false
+  promote none
+  size 512
+  tileset none
+# 37
+  {"type":"raster-dem","tiles":["d"],"minzoom":0,"maxzoom":22,"attribution":"","scheme":"xyz","encoding":"custom","redFactor":1e+30,"greenFactor":1.0,"blueFactor":1.0,"baseShift":0.0,"tileSize":1} sparse false
+# 38
+  err invalid encoding: a raster-dem source's is 'mapbox', 'terrarium' or 'custom'
+# 39
+  Source { id: "g1", instance: SourceInstance, type: "geojson", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "geojson", layer_kind: Geometry, from_json: true }
+  json {"type":"geojson","minzoom":0,"maxzoom":18,"buffer":128,"tolerance":0.375,"lineMetrics":false,"cluster":false,"clusterRadius":50,"clusterMaxZoom":17,"clusterMinPoints":2,"generateId":false,"synchronousUpdate":false}
+  load 0 false
+  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: None, synchronous_update: false, attribution: None }
+  url None inline None again false zooms (0, 18) synchronous false
+# 40
+  s updated false
+# 41
+  s updated true
+  same false instance true
+  Source { id: "g1", instance: SourceInstance, type: "geojson", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "geojson", layer_kind: Geometry, from_json: true }
+  json {"type":"geojson","minzoom":0,"maxzoom":18,"buffer":128,"tolerance":0.375,"lineMetrics":false,"cluster":false,"clusterRadius":50,"clusterMaxZoom":17,"clusterMinPoints":2,"generateId":false,"synchronousUpdate":true}
+  load 0 false
+  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: None, synchronous_update: false, attribution: None }
+  url None inline None again false zooms (0, 18) synchronous true
+# 42
+  s updated false
+# 43
+  Source { id: "g1", instance: SourceInstance, type: "geojson", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "geojson", layer_kind: Geometry, from_json: true }
+  json {"type":"geojson","minzoom":0,"maxzoom":18,"buffer":128,"tolerance":0.375,"lineMetrics":false,"cluster":false,"clusterRadius":50,"clusterMaxZoom":17,"clusterMinPoints":2,"generateId":false,"synchronousUpdate":true}
+  load 0 true
+  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: None, synchronous_update: false, attribution: None }
+  url None inline None again false zooms (0, 18) synchronous true
+# 44
+  s updated true
+  same false instance true
+  Source { id: "g1", instance: SourceInstance, type: "geojson", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "geojson", layer_kind: Geometry, from_json: true }
+  json {"type":"geojson","data":"new.geojson","minzoom":0,"maxzoom":18,"buffer":128,"tolerance":0.375,"lineMetrics":false,"cluster":false,"clusterRadius":50,"clusterMaxZoom":17,"clusterMinPoints":2,"generateId":false,"synchronousUpdate":true}
+  load 1 true
+  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: None, synchronous_update: false, attribution: None }
+  url Some("new.geojson") inline None again true zooms (0, 18) synchronous true
+# 45
+  s updated true
+  same false instance true
+  Source { id: "g1", instance: SourceInstance, type: "geojson", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "geojson", layer_kind: Geometry, from_json: true }
+  json {"type":"geojson","data":"newer.geojson","minzoom":0,"maxzoom":18,"buffer":128,"tolerance":0.375,"lineMetrics":false,"cluster":false,"clusterRadius":50,"clusterMaxZoom":17,"clusterMinPoints":2,"generateId":false,"synchronousUpdate":true}
+  load 2 true
+  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: None, synchronous_update: false, attribution: None }
+  url Some("newer.geojson") inline None again true zooms (0, 18) synchronous true
+# 46
+  same false load 2
+  json true true
+  itself true
+  common false true Source { id: "g1", instance: SourceInstance, type: "geojson", common: SourceCommon { prefetch_zoom_delta: Some(5), max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: true }, .. }
+  log WARN mln_style::style Parent tile overscale factor caps the prefetch delta delta=3
+  log WARN mln_style::style Parent tile overscale factor caps the prefetch delta delta=3
+  common false true Source { id: "g1", instance: SourceInstance, type: "geojson", common: SourceCommon { prefetch_zoom_delta: Some(5), max_overscale_factor: Some(3), minimum_tile_update_interval: 1.5s, volatile: true }, .. }
+  common false true Source { id: "g1", instance: SourceInstance, type: "geojson", common: SourceCommon { prefetch_zoom_delta: Some(5), max_overscale_factor: Some(5), minimum_tile_update_interval: 90s, volatile: true }, .. }
+  log WARN mln_style::style Parent tile overscale factor caps the prefetch delta delta=4
+  log WARN mln_style::style Parent tile overscale factor caps the prefetch delta delta=4
+  common false true Source { id: "g1", instance: SourceInstance, type: "geojson", common: SourceCommon { prefetch_zoom_delta: Some(5), max_overscale_factor: Some(4), minimum_tile_update_interval: 2µs, volatile: true }, .. }
+  log WARN mln_style::style Parent tile overscale factor caps the prefetch delta delta=0
+  log WARN mln_style::style Parent tile overscale factor caps the prefetch delta delta=0
+  common false true Source { id: "g1", instance: SourceInstance, type: "geojson", common: SourceCommon { prefetch_zoom_delta: Some(5), max_overscale_factor: Some(0), minimum_tile_update_interval: 1.000000001s, volatile: true }, .. }
+# 47
+  s err InvalidArgument source "g1" is not an image source
+# 48
+  Source { id: "g2", instance: SourceInstance, type: "geojson", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: true }, .. }
+  info SourceTypeInfo { name: "geojson", layer_kind: Geometry, from_json: true }
+  json {"type":"geojson","data":"u.geojson","minzoom":1,"maxzoom":12,"buffer":64,"tolerance":0.10000000149011612,"lineMetrics":true,"cluster":true,"clusterRadius":60,"clusterMaxZoom":9,"clusterMinPoints":4,"clusterProperties":{"any":[["any",["boolean",["accumulated"]],["boolean",["get","any"]]],["has","x"]],"total":[["+",["number",["accumulated"]],["number",["get","total"]]],["get","weight"]]},"generateId":true,"promoteId":"pid","filter":["==",["get","kind"],"a"],"synchronousUpdate":true,"attribution":"G \"q\"","volatile":true}
+  load 0 false
+  options GeoJSONOptions { minzoom: 1, maxzoom: 12, tile_size: 512, buffer: 64, tolerance: 0.10000000149011612, line_metrics: true, cluster: true, cluster_radius: 60, cluster_max_zoom: 9, cluster_min_points: 4, cluster_properties: ["any", "total"], generate_id: true, promote_id: Some("pid"), filter: Some(Array([String("=="), Array([String("get"), String("kind")]), String("a")])), synchronous_update: true, attribution: Some("G \"q\"") }
+  url Some("u.geojson") inline None again true zooms (1, 12) synchronous true
+# 49
+  s updated true
+  same false instance true
+  Source { id: "g2", instance: SourceInstance, type: "geojson", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: true }, .. }
+  info SourceTypeInfo { name: "geojson", layer_kind: Geometry, from_json: true }
+  json {"type":"geojson","data":"u.geojson","minzoom":1,"maxzoom":12,"buffer":64,"tolerance":0.10000000149011612,"lineMetrics":true,"cluster":true,"clusterRadius":60,"clusterMaxZoom":9,"clusterMinPoints":4,"clusterProperties":{"any":[["any",["boolean",["accumulated"]],["boolean",["get","any"]]],["has","x"]],"total":[["+",["number",["accumulated"]],["number",["get","total"]]],["get","weight"]]},"generateId":true,"promoteId":"pid","filter":["==",["get","kind"],"a"],"synchronousUpdate":false,"attribution":"G \"q\"","volatile":true}
+  load 0 false
+  options GeoJSONOptions { minzoom: 1, maxzoom: 12, tile_size: 512, buffer: 64, tolerance: 0.10000000149011612, line_metrics: true, cluster: true, cluster_radius: 60, cluster_max_zoom: 9, cluster_min_points: 4, cluster_properties: ["any", "total"], generate_id: true, promote_id: Some("pid"), filter: Some(Array([String("=="), Array([String("get"), String("kind")]), String("a")])), synchronous_update: true, attribution: Some("G \"q\"") }
+  url Some("u.geojson") inline None again true zooms (1, 12) synchronous false
+# 50
+  Source { id: "g3", instance: SourceInstance, type: "geojson", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "geojson", layer_kind: Geometry, from_json: true }
+  json {"type":"geojson","minzoom":0,"maxzoom":18,"buffer":128,"tolerance":0.375,"lineMetrics":false,"cluster":false,"clusterRadius":50,"clusterMaxZoom":17,"clusterMinPoints":2,"generateId":false,"filter":["==","kind","a"],"synchronousUpdate":false}
+  load 0 false
+  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: Some(Array([String("=="), String("kind"), String("a")])), synchronous_update: false, attribution: None }
+  url None inline Some("ok") again true zooms (0, 18) synchronous false
+# 51
+  s updated true
+  same false instance true
+  Source { id: "g3", instance: SourceInstance, type: "geojson", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "geojson", layer_kind: Geometry, from_json: true }
+  json {"type":"geojson","data":"new.geojson","minzoom":0,"maxzoom":18,"buffer":128,"tolerance":0.375,"lineMetrics":false,"cluster":false,"clusterRadius":50,"clusterMaxZoom":17,"clusterMinPoints":2,"generateId":false,"filter":["==","kind","a"],"synchronousUpdate":false}
+  load 1 false
+  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: Some(Array([String("=="), String("kind"), String("a")])), synchronous_update: false, attribution: None }
+  url Some("new.geojson") inline None again true zooms (0, 18) synchronous false
+# 52
+  Source { id: "g4", instance: SourceInstance, type: "geojson", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "geojson", layer_kind: Geometry, from_json: true }
+  json {"type":"geojson","minzoom":0,"maxzoom":18,"buffer":128,"tolerance":0.375,"lineMetrics":false,"cluster":false,"clusterRadius":50,"clusterMaxZoom":17,"clusterMinPoints":2,"generateId":false,"synchronousUpdate":false}
+  load 0 false
+  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: None, synchronous_update: false, attribution: None }
+  url None inline Some("unknown variant `Nope`, expected one of `Feature`, `FeatureCollection`, `Point`, `LineString`, `Polygon`, `MultiPoint`, `MultiLineString`, `MultiPolygon`, `GeometryCollection`") again true zooms (0, 18) synchronous false
+# 53
+  err GeoJSON data must be a URL or an object
+# 54
+  Source { id: "g5", instance: SourceInstance, type: "geojson", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "geojson", layer_kind: Geometry, from_json: true }
+  json {"type":"geojson","minzoom":0,"maxzoom":18,"buffer":128,"tolerance":0.375,"lineMetrics":false,"cluster":false,"clusterRadius":50,"clusterMaxZoom":17,"clusterMinPoints":2,"generateId":false,"synchronousUpdate":false}
+  load 0 false
+  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: None, synchronous_update: false, attribution: None }
+  url None inline None again false zooms (0, 18) synchronous false
+# 55
+  Source { id: "g5", instance: SourceInstance, type: "geojson", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "geojson", layer_kind: Geometry, from_json: true }
+  json {"type":"geojson","minzoom":0,"maxzoom":18,"buffer":128,"tolerance":0.375,"lineMetrics":false,"cluster":false,"clusterRadius":50,"clusterMaxZoom":17,"clusterMinPoints":2,"generateId":false,"synchronousUpdate":false}
+  load 0 false
+  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: None, synchronous_update: false, attribution: None }
+  url None inline None again false zooms (0, 18) synchronous false
+# 56
+  Source { id: "g5", instance: SourceInstance, type: "geojson", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "geojson", layer_kind: Geometry, from_json: true }
+  json {"type":"geojson","minzoom":0,"maxzoom":18,"buffer":128,"tolerance":0.375,"lineMetrics":false,"cluster":false,"clusterRadius":50,"clusterMaxZoom":17,"clusterMinPoints":2,"generateId":false,"synchronousUpdate":false}
+  load 0 false
+  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: None, synchronous_update: false, attribution: None }
+  url None inline None again false zooms (0, 18) synchronous false
+# 57
+  Source { id: "g5", instance: SourceInstance, type: "geojson", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "geojson", layer_kind: Geometry, from_json: true }
+  json {"type":"geojson","minzoom":0,"maxzoom":18,"buffer":128,"tolerance":0.375,"lineMetrics":false,"cluster":false,"clusterRadius":50,"clusterMaxZoom":17,"clusterMinPoints":2,"generateId":false,"synchronousUpdate":false}
+  load 0 false
+  options GeoJSONOptions { minzoom: 0, maxzoom: 18, tile_size: 512, buffer: 128, tolerance: 0.375, line_metrics: false, cluster: false, cluster_radius: 50, cluster_max_zoom: 17, cluster_min_points: 2, cluster_properties: [], generate_id: false, promote_id: None, filter: None, synchronous_update: false, attribution: None }
+  url None inline None again false zooms (0, 18) synchronous false
+# 58
+  Source { id: "i1", instance: SourceInstance, type: "image", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "image", layer_kind: Raster, from_json: true }
+  json {"type":"image","url":"i.png","coordinates":[[-10.5,20.0],[10.0,20.0],[10.0,-20.0],[-10.0,-20.0]]}
+  load 0 false
+# 59
+  s updated true
+  same false instance true
+  Source { id: "i1", instance: SourceInstance, type: "image", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "image", layer_kind: Raster, from_json: true }
+  json {"type":"image","url":"j.png","coordinates":[[-10.5,20.0],[10.0,20.0],[10.0,-20.0],[-10.0,-20.0]]}
+  load 1 false
+# 60
+  s updated true
+  same false instance true
+  Source { id: "i1", instance: SourceInstance, type: "image", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "image", layer_kind: Raster, from_json: true }
+  json {"type":"image","url":"j.png","coordinates":[[0.0,1.0],[2.0,3.0],[4.0,5.0],[6.0,7.0]]}
+  load 1 false
+# 61
+  s err InvalidArgument source "i1" is not a video source
+# 62
+  same false load 1
+  json true true
+  itself true
+  common false true Source { id: "i1", instance: SourceInstance, type: "image", common: SourceCommon { prefetch_zoom_delta: Some(5), max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: true }, .. }
+  log WARN mln_style::style Parent tile overscale factor caps the prefetch delta delta=3
+  log WARN mln_style::style Parent tile overscale factor caps the prefetch delta delta=3
+  common false true Source { id: "i1", instance: SourceInstance, type: "image", common: SourceCommon { prefetch_zoom_delta: Some(5), max_overscale_factor: Some(3), minimum_tile_update_interval: 1.5s, volatile: true }, .. }
+  common false true Source { id: "i1", instance: SourceInstance, type: "image", common: SourceCommon { prefetch_zoom_delta: Some(5), max_overscale_factor: Some(5), minimum_tile_update_interval: 90s, volatile: true }, .. }
+  log WARN mln_style::style Parent tile overscale factor caps the prefetch delta delta=4
+  log WARN mln_style::style Parent tile overscale factor caps the prefetch delta delta=4
+  common false true Source { id: "i1", instance: SourceInstance, type: "image", common: SourceCommon { prefetch_zoom_delta: Some(5), max_overscale_factor: Some(4), minimum_tile_update_interval: 2µs, volatile: true }, .. }
+  log WARN mln_style::style Parent tile overscale factor caps the prefetch delta delta=0
+  log WARN mln_style::style Parent tile overscale factor caps the prefetch delta delta=0
+  common false true Source { id: "i1", instance: SourceInstance, type: "image", common: SourceCommon { prefetch_zoom_delta: Some(5), max_overscale_factor: Some(0), minimum_tile_update_interval: 1.000000001s, volatile: true }, .. }
+# 63
+  Source { id: "i2", instance: SourceInstance, type: "image", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "image", layer_kind: Raster, from_json: true }
+  json {"type":"image","coordinates":[[-10.0,20.0],[10.0,20.0],[10.0,-20.0],[-10.0,-20.0]]}
+  load 0 false
+# 64
+  s updated true
+  same false instance true
+  Source { id: "i2", instance: SourceInstance, type: "image", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "image", layer_kind: Raster, from_json: true }
+  json {"type":"image","url":"k.png","coordinates":[[-10.0,20.0],[10.0,20.0],[10.0,-20.0],[-10.0,-20.0]]}
+  load 1 false
+# 65
+  err Image coordinates must be an array of four longitude latitude pairs
+# 66
+  err Image url must be a URL string
+# 67
+  Source { id: "w1", instance: SourceInstance, type: "video", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "video", layer_kind: Raster, from_json: true }
+  json {"type":"video","urls":["a.mp4","b.webm"],"coordinates":[[-10.0,20.0],[10.0,20.0],[10.0,-20.0],[-10.0,-20.0]]}
+  load 0 false
+# 68
+  s updated true
+  same false instance true
+  Source { id: "w1", instance: SourceInstance, type: "video", common: SourceCommon { prefetch_zoom_delta: None, max_overscale_factor: None, minimum_tile_update_interval: 0ns, volatile: false }, .. }
+  info SourceTypeInfo { name: "video", layer_kind: Raster, from_json: true }
+  json {"type":"video","urls":["a.mp4","b.webm"],"coordinates":[[0.0,1.0],[2.0,3.0],[4.0,5.0],[6.0,7.0]]}
+  load 0 false
+# 69
+  s err InvalidArgument source "w1" is not an image source
+# 70
+  err Video urls must be an array of URL strings
+# 71
+  err Video urls must be an array of URL strings
+# 72
+  err source must be an object
+# 73
+  err source must have a type
+# 74
+  err source type must be a string
+# 75
+  err invalid source type
+# 76
+  err source volatile must be a boolean

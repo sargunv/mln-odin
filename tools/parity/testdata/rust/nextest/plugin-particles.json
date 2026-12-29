@@ -1,0 +1,39 @@
+{
+"package": "mln-rs-particles",
+"binaries": [
+ {"binary_id":"mln-rs-particles","binary_name":"mln_particles","cargo_kind":"lib"},
+ {"binary_id":"mln-rs-particles::render_tests","binary_name":"render_tests","cargo_kind":"test"}
+],
+"tests": [
+ {"binary_id":"mln-rs-particles","path":"camera::tests::quantized_instance_count_stays_stable_within_power_of_two_bands","result":"pass"},
+ {"binary_id":"mln-rs-particles","path":"camera::tests::viewport_density_scales_with_area_and_caps_cleanly","result":"pass"},
+ {"binary_id":"mln-rs-particles","path":"camera::tests::volume_lattice_crossfades_without_jumps_at_integer_zooms","result":"pass"},
+ {"binary_id":"mln-rs-particles","path":"camera::tests::volume_lattice_phase_advances_proportionally_to_pan","result":"pass"},
+ {"binary_id":"mln-rs-particles","path":"schema::tests::layer_blend_indices_cover_all_variants","result":"pass"},
+ {"binary_id":"mln-rs-particles","path":"schema::tests::property_table_slots_and_transitions_match_schema","result":"pass"},
+ {"binary_id":"mln-rs-particles","path":"tests::overlay_idle_and_repaint_contract","result":"pass"},
+ {"binary_id":"mln-rs-particles","path":"tests::register_adds_particle_overlay_layer_type","result":"pass"},
+ {"binary_id":"mln-rs-particles","path":"travel::tests::a_change_of_speed_moves_particles_one_frame_at_the_old_speed","result":"pass"},
+ {"binary_id":"mln-rs-particles","path":"travel::tests::a_fixed_time_is_the_closed_form_and_the_clock_starts_over_after_it","result":"pass"},
+ {"binary_id":"mln-rs-particles","path":"travel::tests::a_layer_added_later_is_in_step_with_one_that_moved_since_the_origin","result":"pass"},
+ {"binary_id":"mln-rs-particles","path":"travel::tests::a_resize_moves_particles_one_frame_at_the_new_box","result":"pass"},
+ {"binary_id":"mln-rs-particles","path":"travel::tests::scatter_share_makes_the_widest_angle_the_spread_up_to_a_right_angle","result":"pass"},
+ {"binary_id":"mln-rs-particles","path":"travel::tests::sim_time_is_the_fixed_time_then_the_clock_then_zero","result":"pass"},
+ {"binary_id":"mln-rs-particles","path":"travel::tests::spin_settles_over_the_first_turn_and_stays_settled","result":"pass"},
+ {"binary_id":"mln-rs-particles","path":"travel::tests::totals_stay_below_the_wrap_however_long_the_clock_runs","result":"pass"},
+ {"binary_id":"mln-rs-particles::render_tests","path":"a_layer_added_later_animates_on_the_clock_earlier_layers_started","result":"pass"},
+ {"binary_id":"mln-rs-particles::render_tests","path":"a_motion_transition_starts_from_where_particles_are::case_1_speed","result":"pass"},
+ {"binary_id":"mln-rs-particles::render_tests","path":"a_motion_transition_starts_from_where_particles_are::case_2_direction","result":"pass"},
+ {"binary_id":"mln-rs-particles::render_tests","path":"a_motion_transition_starts_from_where_particles_are::case_3_elevation","result":"pass"},
+ {"binary_id":"mln-rs-particles::render_tests","path":"a_motion_transition_starts_from_where_particles_are::case_4_spread","result":"pass"},
+ {"binary_id":"mln-rs-particles::render_tests","path":"custom_rgba_and_sdf_style_images_render_and_missing_image_draws_nothing","result":"pass"},
+ {"binary_id":"mln-rs-particles::render_tests","path":"frozen_moving_particles_stay_world_locked_across_fractional_zooms","result":"pass"},
+ {"binary_id":"mln-rs-particles::render_tests","path":"host_frame_clock_drives_animation_and_particle_time_freezes_it","result":"pass"},
+ {"binary_id":"mln-rs-particles::render_tests","path":"layer_blend_plus_lighter_brightens_over_background","result":"pass"},
+ {"binary_id":"mln-rs-particles::render_tests","path":"layer_blend_set_back_to_normal_draws_like_a_normal_layer","result":"pass"},
+ {"binary_id":"mln-rs-particles::render_tests","path":"near_plane_clips_tail_behind_eye_without_culling_visible_head","result":"pass"},
+ {"binary_id":"mln-rs-particles::render_tests","path":"rectangular_sprite_preserves_aspect_ratio","result":"pass"},
+ {"binary_id":"mln-rs-particles::render_tests","path":"render_tests","result":"pass"},
+ {"binary_id":"mln-rs-particles::render_tests","path":"render_tests_through_the_codec","result":"skipped"}
+]
+}

@@ -1,0 +1,8 @@
+# @(init) and names that merely mention fini are fine.
+-- engine/a.odin --
+package mln_engine
+
+@(init)
+start :: proc() {}
+
+fini_registry :: proc() {}

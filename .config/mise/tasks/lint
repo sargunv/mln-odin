@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+#MISE description="Lint the packages with tools/lint"
+#USAGE arg "[packages]..." var=#true help="Packages, such as `engine`; every package by default"
+set -euo pipefail
+eval "set -- ${usage_packages:-}"
+exec sh build.sh lint "$@"

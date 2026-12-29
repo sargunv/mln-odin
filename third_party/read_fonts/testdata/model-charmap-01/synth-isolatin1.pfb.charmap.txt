@@ -1,0 +1,17 @@
+faces 1
+face 0
+glyphs 11 unicode false symbol false mac_roman false variants false
+map count 0
+unicodes = map
+batch up 9948 0 27d844404ca517e5
+batch down 9948 0 27d844404ca517e5
+batch listed 0 0 cbf29ce484222325
+mv 0 0:1:None 1114111:1:None
+encoding 0 kind 6c617431 table None ids None
+  codes 32 1 7 .
+  codes 65 2 1 +
+  codes 180 1 4 .
+  codes 193 1 5 .
+  codes 199 1 6 .
+  codes count 6
+  map = e0.codes

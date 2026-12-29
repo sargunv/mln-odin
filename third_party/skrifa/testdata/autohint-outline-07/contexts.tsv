@@ -1,0 +1,34 @@
+# font	face	instance	glyphs	units_per_em	style	fixed_pitch	symbol	mappings	gsub	gdef	lookups	coords
+cjk-100.otf	0	default	5	1000	normal	false	false	2:91bf973acd5ec09d	true	false	4	
+cjk-vf.otf	0	default	5	1000	normal	false	false	2:91bf973acd5ec09d	true	true	4	
+cjk-vf.otf	0	wght=700	5	1000	normal	false	false	2:91bf973acd5ec09d	true	true	4	12780
+collection.ttc	0	default	11	1000	normal	false	false	5:5db2209b9c0b07b4	true	true	5	
+collection.ttc	1	default	2	1000	normal	false	false	1:2d3da9ad33229e65	true	false	0	
+fraction.ttf	0	default	18	1000	normal	false	false	3:a32cdcf499c9a114	true	false	15	
+khmer.ttf	0	default	11	1000	normal	false	false	5:5db2209b9c0b07b4	true	true	5	
+mac-roman.ttf	0	default	4	1000	normal	false	false	3:fc740c48e59ad571	true	true	0	
+serbian-forms.ttf	0	default	3	1000	normal	false	false	1:0881111f8d7b2f2c	true	true	3	
+unpositioned-marks.ttf	0	default	6	2048	normal	true	false	3:c649515c3d1836f4	false	false	0	
+noto-sans-devanagari.ttf	0	default	1234	1000	normal	false	false	552:0eacf0f4d1381f96	true	true	394	
+noto-sans-khmer.ttf	0	default	678	1000	normal	false	false	487:30c2475bc88db272	true	true	44	
+noto-sans-myanmar.ttf	0	default	610	1000	normal	false	false	239:09607c00c68c61f7	true	true	66	
+fill-glyf-serbian-forms.ttf	0	default	3	1000	normal	false	false	1:0881111f8d7b2f2c	true	true	3	
+fill-cff2-cjk-vf.otf	0	default	5	1000	normal	false	false	2:91bf973acd5ec09d	true	true	4	
+fill-cff2-cjk-vf.otf	0	wght=700	5	1000	normal	false	false	2:91bf973acd5ec09d	true	true	4	12780
+trunc-mac-roman.ttf	0	default	0	1000	normal	false	false	3:fc740c48e59ad571	false	false	0	
+notoserif_autohint_shaping.ttf	0	default	9	1000	normal	false	false	4:26518b33542a0880	true	true	2	
+notoserifhebrew_autohint_metrics.ttf	0	default	47	1000	normal	false	false	46:a784188aee39228c	true	true	0	
+notoseriftc_autohint_metrics.ttf	0	default	77	1000	normal	false	false	76:a9a63e85d1b0f0c9	true	false	0	
+mostly_off_curve.ttf	0	default	3	1024	normal	false	false	2:cbaf757fa8b797d5	false	false	0	
+starts_off_curve.ttf	0	default	3	1024	normal	false	false	2:cbaf757fa8b797d5	false	false	0	
+tinos_subset.ttf	0	default	7	2048	normal	false	false	7:dc1ef86db523e439	true	true	0	
+vazirmatn_var_trimmed.ttf	0	default	4	2048	normal	false	false	3:a56efb1ca4cbcb06	false	false	0	
+vazirmatn_var_trimmed.ttf	0	wght=700	4	2048	normal	false	false	3:a56efb1ca4cbcb06	false	false	0	11102
+cubic_glyf.ttf	0	default	3	1024	normal	false	false	2:296ae4f91515a9ce	false	false	0	
+cantarell_vf_trimmed.ttf	0	default	6	1000	normal	false	false	4:0ca48b656be78b1a	true	true	1	
+cantarell_vf_trimmed.ttf	0	wght=700	6	1000	normal	false	false	4:0ca48b656be78b1a	true	true	1	8374
+NotoSansJP-Regular.subset.otf	0	default	60	1000	normal	false	false	7:6eed4d3c28622776	true	false	0	
+varc-6868.ttf	0	default	10	1000	normal	false	false	1:cd45088fd4aca15a	false	false	0	
+varc-6868.ttf	0	wght=700	10	1000	normal	false	false	1:cd45088fd4aca15a	false	false	0	16384,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+cmap4_symbol_pua.ttf	0	default	0	1000	normal	false	true	4:89223cc536080f04	false	false	0	
+notoserif-regular.subset.pfa	0	default	9	1000	normal	false	false	0:cbf29ce484222325	false	false	0	

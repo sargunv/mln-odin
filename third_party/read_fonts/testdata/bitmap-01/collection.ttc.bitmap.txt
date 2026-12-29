@@ -1,0 +1,14 @@
+face 0
+maxp: num_glyphs 11
+EBDT: missing
+EBLC: missing
+CBDT: missing
+CBLC: missing
+sbix: missing
+face 1
+maxp: num_glyphs 2
+EBDT: missing
+EBLC: missing
+CBDT: missing
+CBLC: missing
+sbix: missing

@@ -1,0 +1,114 @@
+file 6976
+font 0
+GDEF len 20 version 0x00010000
+glyph_class_def format 1 population 1 cost 1 min 0..8 min_bytes 8
+glyph_class_def iter 1 [1=1]
+glyph_class_def get 0..3 [0=0 1=1 2=0]
+glyph_class_def probes 65535:0 65536:0 65537:0 16777215:0 16777216:0 4294967295:0
+mark_attach_class_def error An offset was unexpectedly null
+GSUB len 150 version 0x00010000
+scripts count 4 records 4 min 0..26
+script 0 DFLT offset 62 index_for_tag Some(0)
+ get DFLT
+ default_lang_sys_offset 4 lang_sys_count 0 records 0
+ default required 65535 count 1 indices [0]
+ default feature_index_for_tag aalt:Some(0) locl:None zzzz:None
+ lang_sys get 0 error An offset was out of bounds
+script 1 cyrl offset 26 index_for_tag Some(1)
+ get cyrl
+ default_lang_sys_offset 40 lang_sys_count 2 records 2
+ default required 65535 count 1 indices [0]
+ default feature_index_for_tag aalt:Some(0) locl:None zzzz:None
+ lang_sys 0 MKD  offset 16 index_for_tag Some(0)
+  MKD  required 65535 count 2 indices [0 1]
+  MKD  feature_index_for_tag aalt:Some(0) locl:Some(1) zzzz:None
+ lang_sys 1 SRB  offset 26 index_for_tag Some(1)
+  SRB  required 65535 count 2 indices [0 2]
+  SRB  feature_index_for_tag aalt:Some(0) locl:Some(2) zzzz:None
+ lang_sys get 2 error An offset was out of bounds
+script 2 grek offset 62 index_for_tag Some(2)
+ get grek
+ default_lang_sys_offset 4 lang_sys_count 0 records 0
+ default required 65535 count 1 indices [0]
+ default feature_index_for_tag aalt:Some(0) locl:None zzzz:None
+ lang_sys get 0 error An offset was out of bounds
+script 3 latn offset 62 index_for_tag Some(3)
+ get latn
+ default_lang_sys_offset 4 lang_sys_count 0 records 0
+ default required 65535 count 1 indices [0]
+ default feature_index_for_tag aalt:Some(0) locl:None zzzz:None
+ lang_sys get 0 error An offset was out of bounds
+script get 4 error An offset was out of bounds
+script index_for_tag zzzz None
+select Latn [Tag(latn)] -> latn 3 false
+select Cyrl [Tag(cyrl)] -> cyrl 1 false
+select Grek [Tag(grek)] -> grek 2 false
+select Hebr [Tag(hebr)] -> DFLT 0 true
+select Deva [Tag(dev3), Tag(dev2), Tag(deva)] -> DFLT 0 true
+select Beng [Tag(bng3), Tag(bng2), Tag(beng)] -> DFLT 0 true
+select Khmr [Tag(khmr)] -> DFLT 0 true
+select Mymr [Tag(mym2), Tag(mymr)] -> DFLT 0 true
+select Hani [Tag(hani)] -> DFLT 0 true
+select Arab [Tag(arab)] -> DFLT 0 true
+select Zmth [Tag(math)] -> DFLT 0 true
+select Hira [Tag(kana)] -> DFLT 0 true
+select [] -> DFLT 0 true
+features count 3 records 3 min 0..20
+feature 0 aalt offset 20
+ params_offset 0 lookup_index_count 1 indices [0]
+ get aalt 1
+feature 1 locl offset 26
+ params_offset 0 lookup_index_count 1 indices [2]
+ get locl 1
+feature 2 locl offset 32
+ params_offset 0 lookup_index_count 1 indices [1]
+ get locl 1
+feature get 3 error An offset was out of bounds
+lookups count 3 offsets 3
+lookup 0 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 12 get_subtable 12
+  format 1
+  coverage format 1 population 1 cost 1 min 0..6 min_bytes 6
+  coverage iter 1 [1@0]
+  coverage get 0..3 [0@- 1@0 2@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 1 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 12 get_subtable 12
+  format 1
+  coverage format 1 population 1 cost 1 min 0..6 min_bytes 6
+  coverage iter 1 [1@0]
+  coverage get 0..3 [0@- 1@0 2@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+lookup 2 type 1 flag 0x0000 rtl false ib false il false im false mfs false mac None filtering None subtables 1 offsets 1 min 0..8
+ subtable 0 offset 8 len 12 get_subtable 12
+  format 1
+  coverage format 1 population 1 cost 1 min 0..6 min_bytes 6
+  coverage iter 1 [1@0]
+  coverage get 0..3 [0@- 1@0 2@-]
+  coverage probes 65535:None 65536:None 65537:None 16777215:None 16777216:None 4294967295:None
+GPOS len 32 version 0x00010000
+scripts count 1 records 1 min 0..8
+script 0 DFLT offset 8 index_for_tag Some(0)
+ get DFLT
+ default_lang_sys_offset 4 lang_sys_count 0 records 0
+ default required 65535 count 0 indices []
+ default feature_index_for_tag zzzz:None
+ lang_sys get 0 error An offset was out of bounds
+script get 1 error An offset was out of bounds
+script index_for_tag zzzz None
+select Latn [Tag(latn)] -> DFLT 0 true
+select Cyrl [Tag(cyrl)] -> DFLT 0 true
+select Grek [Tag(grek)] -> DFLT 0 true
+select Hebr [Tag(hebr)] -> DFLT 0 true
+select Deva [Tag(dev3), Tag(dev2), Tag(deva)] -> DFLT 0 true
+select Beng [Tag(bng3), Tag(bng2), Tag(beng)] -> DFLT 0 true
+select Khmr [Tag(khmr)] -> DFLT 0 true
+select Mymr [Tag(mym2), Tag(mymr)] -> DFLT 0 true
+select Hani [Tag(hani)] -> DFLT 0 true
+select Arab [Tag(arab)] -> DFLT 0 true
+select Zmth [Tag(math)] -> DFLT 0 true
+select Hira [Tag(kana)] -> DFLT 0 true
+select [] -> DFLT 0 true
+features count 0 records 0 min 0..2
+feature get 0 error An offset was out of bounds
+lookups count 0 offsets 0

@@ -1,0 +1,16 @@
+{
+	"total": 8,
+	"success": 5,
+	"packages": {
+		"mln_demo": [
+			{"name": "a__tests__passes", "success": true, "status": "pass", "file": "demo/a_test.odin"},
+			{"name": "a__tests__fails_in_odin", "success": false, "status": "gated", "file": "demo/a_test.odin", "defines": ["MLN_DEMO_Y=true"], "fail_reason": "compiled out by `when FEATURE_Y`: needs MLN_DEMO_Y=true"},
+			{"name": "a__tests__missing_in_odin", "success": false, "status": "gated", "file": "demo/a_test.odin", "defines": ["MLN_DEMO_X=true"], "fail_reason": "compiled out by `when FEATURE_X`: needs MLN_DEMO_X=true"},
+			{"name": "a__tests__ignored_in_rust", "success": true, "status": "skipped", "file": "demo/a_test.odin", "skip_reason": "ignored: --run-ignored runs it"},
+			{"name": "a__tests__fails_in_rust", "success": false, "status": "gated", "file": "demo/a_test.odin", "defines": ["MLN_DEMO_Y=true"], "fail_reason": "compiled out by `when FEATURE_Y`: needs MLN_DEMO_Y=true"},
+			{"name": "a__tests__type__case_1_one", "success": true, "status": "pass", "file": "demo/a_test.odin"},
+			{"name": "port__a__odin_only", "success": true, "status": "pass", "file": "demo/a_test.odin"},
+			{"name": "odin_only", "success": true, "status": "pass", "file": "demo/odin_only_test.odin"}
+		]
+	}
+}

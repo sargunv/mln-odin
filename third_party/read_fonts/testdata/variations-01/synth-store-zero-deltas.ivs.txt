@@ -1,0 +1,79 @@
+store format 1 data_count 1
+regions axis_count 1 region_count 2
+region 0: 0/16384/16384
+region 1: -16384/-16384/0
+data 0: items 2 words 2 regions 2 row_len 4 delta_sets 8 indexes [0,1]
+row 0 0: 0,120
+row 0 1: -40,0
+row 0 2: 
+data 1: Invalid index 1 for font collection
+coords 0: -16384 scalars 2: 0,65536
+delta 0 0 0: 7864320 7864320 7864320
+delta 0 0 1: 0 0 0
+delta 0 0 2: 0 0 0
+delta 0 65535 65535: 0 0 0
+delta 0 1 0: none none none
+delta 0 no coords: 0
+coords 1: -8192 scalars 2: 0,32768
+delta 1 0 0: 3932160 3932160 3932160
+delta 1 0 1: 0 0 0
+delta 1 0 2: 0 0 0
+delta 1 65535 65535: 0 0 0
+delta 1 1 0: none none none
+delta 1 no coords: 0
+coords 2: 0 scalars 2: 0,0
+delta 2 0 0: 0 0 0
+delta 2 0 1: 0 0 0
+delta 2 0 2: 0 0 0
+delta 2 65535 65535: 0 0 0
+delta 2 1 0: none none none
+delta 2 no coords: 0
+coords 3: 4915 scalars 2: 19660,0
+delta 3 0 0: 0 0 0
+delta 3 0 1: -786400 -786400 -786400
+delta 3 0 2: 0 0 0
+delta 3 65535 65535: 0 0 0
+delta 3 1 0: none none none
+delta 3 no coords: 0
+coords 4: 16384 scalars 2: 65536,0
+delta 4 0 0: 0 0 0
+delta 4 0 1: -2621440 -2621440 -2621440
+delta 4 0 2: 0 0 0
+delta 4 65535 65535: 0 0 0
+delta 4 1 0: none none none
+delta 4 no coords: 0
+coords 5: -16384 scalars 2: 0,65536
+delta 5 0 0: 7864320 7864320 7864320
+delta 5 0 1: 0 0 0
+delta 5 0 2: 0 0 0
+delta 5 65535 65535: 0 0 0
+delta 5 1 0: none none none
+delta 5 no coords: 0
+coords 6: -8192 scalars 2: 0,32768
+delta 6 0 0: 3932160 3932160 3932160
+delta 6 0 1: 0 0 0
+delta 6 0 2: 0 0 0
+delta 6 65535 65535: 0 0 0
+delta 6 1 0: none none none
+delta 6 no coords: 0
+coords 7: 4915 scalars 2: 19660,0
+delta 7 0 0: 0 0 0
+delta 7 0 1: -786400 -786400 -786400
+delta 7 0 2: 0 0 0
+delta 7 65535 65535: 0 0 0
+delta 7 1 0: none none none
+delta 7 no coords: 0
+coords 8: 16384 scalars 2: 65536,0
+delta 8 0 0: 0 0 0
+delta 8 0 1: -2621440 -2621440 -2621440
+delta 8 0 2: 0 0 0
+delta 8 65535 65535: 0 0 0
+delta 8 1 0: none none none
+delta 8 no coords: 0
+coords 9: 11469 scalars 2: 45876,0
+delta 9 0 0: 0 0 0
+delta 9 0 1: -1835040 -1835040 -1835040
+delta 9 0 2: 0 0 0
+delta 9 65535 65535: 0 0 0
+delta 9 1 0: none none none
+delta 9 no coords: 0

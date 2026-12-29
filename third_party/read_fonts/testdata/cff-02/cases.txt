@@ -1,0 +1,3912 @@
+fdselect 00
+  map - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+fdselect 0000010203fa
+  map 0 1 2 3 250 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+fdselect 0300000000
+  map - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+fdselect 030000000a
+  map - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+fdselect 030004000000000a0400200100220c0028
+  map 0 0 0 0 0 0 0 0 0 0 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 1 1 12 12 12 12 12 12 - - - - - - - -
+fdselect 030002000300000a010014
+  map - - - 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+fdselect 030005000005000006000007000801000802001e
+  map 7 7 7 7 7 7 7 7 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 - - - - - - - - - - - - - - - - - -
+fdselect 030004000a01000002001403000504001e
+  map 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 4 4 4 4 4 4 4 4 4 4 - - - - - - - - - - - - - - - - - -
+fdselect 030002000001000a020005
+  map 1 1 1 1 1 - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+fdselect 030005000001000a02000a03000a04000c050028
+  map 1 1 1 1 1 1 1 1 1 1 4 4 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 - - - - - - - -
+fdselect 040000000000000003
+  map - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+fdselect 040000000400000000012c0000000a000400000020000100000022ffff00000028
+  map 300 300 300 300 300 300 300 300 300 300 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 1 1 65535 65535 65535 65535 65535 65535 - - - - - - - -
+fdselect 04000000020000000300000000000a000100000014
+  map - - - 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+fdselect 04000000050000000000050000000000060000000000070000000800010000000800020000001e
+  map 7 7 7 7 7 7 7 7 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 - - - - - - - - - - - - - - - - - -
+fdselect 04000000040000000a00010000000000020000001400030000000500040000001e
+  map 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 4 4 4 4 4 4 4 4 4 4 - - - - - - - - - - - - - - - - - -
+fdselect 010000
+  err Invalid format '1'
+fdselect 
+  err An offset was out of bounds
+fdselect 
+  err An offset was out of bounds
+fdselect 03
+  err An offset was out of bounds
+fdselect 0300
+  err An offset was out of bounds
+fdselect 030002
+  err An offset was out of bounds
+fdselect 03000200
+  err An offset was out of bounds
+fdselect 0300020000
+  map - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+fdselect 030002000000
+  map - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+fdselect 03000200000000
+  map - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+fdselect 030002000000000a
+  map - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+fdselect 030002000000000a04
+  map - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+fdselect 030002000000000a0400
+  map - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+fdselect 
+  err An offset was out of bounds
+fdselect 04
+  err An offset was out of bounds
+fdselect 0400
+  err An offset was out of bounds
+fdselect 040000
+  err An offset was out of bounds
+fdselect 04000000
+  err An offset was out of bounds
+fdselect 0400000002
+  err An offset was out of bounds
+fdselect 040000000200
+  err An offset was out of bounds
+fdselect 04000000020000
+  err An offset was out of bounds
+fdselect 0400000002000000
+  err An offset was out of bounds
+fdselect 040000000200000000
+  map - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+fdselect 04000000020000000000
+  map - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+fdselect 0400000002000000000000
+  map - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+fdselect 040000000200000000000000
+  map - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+fdselect 04000000020000000000000000
+  map - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+fdselect 0400000002000000000000000000
+  map - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+fdselect 04000000020000000000000000000a
+  map - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+fdselect 04000000020000000000000000000a00
+  map - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+fdselect 04000000020000000000000000000a0004
+  map - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+fdselect 04000000020000000000000000000a000400
+  map - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+fdselect 04000000020000000000000000000a00040000
+  map - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+fdselect 04000000020000000000000000000a0004000000
+  map - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+cut noto 0 err Malformed
+cut noto 1 err Malformed
+cut noto 2 err Malformed
+cut noto 3 err Malformed
+cut noto 4 err Malformed
+cut noto 5 err Malformed
+cut noto 6 err Malformed
+cut noto 7 err Malformed
+cut noto 8 err Malformed
+cut noto 9 err Malformed
+cut noto 10 err Malformed
+cut noto 11 err Malformed
+cut noto 12 err Malformed
+cut noto 13 err Malformed
+cut noto 14 err Malformed
+cut noto 15 err Malformed
+cut noto 16 err Malformed
+cut noto 17 err Malformed
+cut noto 18 err Malformed
+cut noto 19 err Malformed
+cut noto 20 err Malformed
+cut noto 21 err Malformed
+cut noto 22 err Malformed
+cut noto 23 err Malformed
+cut noto 24 err Malformed
+cut noto 25 err Malformed
+cut noto 26 err Malformed
+cut noto 27 err Malformed
+cut noto 28 err Malformed
+cut noto 29 err Malformed
+cut noto 30 err Malformed
+cut noto 31 err Malformed
+cut noto 32 err Malformed
+cut noto 33 err Malformed
+cut noto 34 err Malformed
+cut noto 35 err Malformed
+cut noto 36 err Malformed
+cut noto 37 err Malformed
+cut noto 38 err Malformed
+cut noto 39 err Malformed
+cut noto 40 err Malformed
+cut noto 41 err Malformed
+cut noto 42 err Malformed
+cut noto 43 err Malformed
+cut noto 44 err Malformed
+cut noto 45 err Malformed
+cut noto 46 err Malformed
+cut noto 47 err Malformed
+cut noto 48 err Malformed
+cut noto 49 err Malformed
+cut noto 50 err Malformed
+cut noto 51 err Malformed
+cut noto 52 err Malformed
+cut noto 53 err Malformed
+cut noto 54 err Malformed
+cut noto 55 err Malformed
+cut noto 56 err Malformed
+cut noto 57 err Malformed
+cut noto 58 err Malformed
+cut noto 59 err Malformed
+cut noto 60 err Malformed
+cut noto 61 err Malformed
+cut noto 62 err Malformed
+cut noto 63 err Malformed
+cut noto 64 err Malformed
+cut noto 65 err Malformed
+cut noto 66 err Malformed
+cut noto 67 err Malformed
+cut noto 68 err Malformed
+cut noto 69 err Malformed
+cut noto 70 err Malformed
+cut noto 71 err Malformed
+cut noto 72 err Malformed
+cut noto 73 err Malformed
+cut noto 74 err Malformed
+cut noto 75 err Malformed
+cut noto 76 err Malformed
+cut noto 77 err Malformed
+cut noto 78 err Malformed
+cut noto 79 err Malformed
+cut noto 80 err Malformed
+cut noto 81 err Malformed
+cut noto 82 err Malformed
+cut noto 83 err Malformed
+cut noto 84 err Malformed
+cut noto 85 err Malformed
+cut noto 86 err Malformed
+cut noto 87 err Malformed
+cut noto 88 err Malformed
+cut noto 89 err Malformed
+cut noto 90 err Malformed
+cut noto 91 err Malformed
+cut noto 92 err Malformed
+cut noto 93 err Malformed
+cut noto 94 err Malformed
+cut noto 95 err Malformed
+cut noto 96 err Malformed
+cut noto 97 err Malformed
+cut noto 98 err Malformed
+cut noto 99 err Malformed
+cut noto 100 err Malformed
+cut noto 101 err Malformed
+cut noto 102 err Malformed
+cut noto 103 err Malformed
+cut noto 104 err Malformed
+cut noto 105 err Malformed
+cut noto 106 err Malformed
+cut noto 107 err Malformed
+cut noto 108 err Malformed
+cut noto 109 err Malformed
+cut noto 110 err Malformed
+cut noto 111 err Malformed
+cut noto 112 err Malformed
+cut noto 113 err Malformed
+cut noto 114 err Malformed
+cut noto 115 err Malformed
+cut noto 116 err Malformed
+cut noto 117 err Malformed
+cut noto 118 err Malformed
+cut noto 119 err Malformed
+cut noto 120 err Malformed
+cut noto 121 err Malformed
+cut noto 122 err Malformed
+cut noto 123 err Malformed
+cut noto 124 err Malformed
+cut noto 125 err Malformed
+cut noto 126 err Malformed
+cut noto 127 err Malformed
+cut noto 128 err Malformed
+cut noto 129 err Malformed
+cut noto 130 err Malformed
+cut noto 131 err Malformed
+cut noto 132 err Malformed
+cut noto 133 err Malformed
+cut noto 134 err Malformed
+cut noto 135 err Malformed
+cut noto 136 err Malformed
+cut noto 137 err Malformed
+cut noto 138 err Malformed
+cut noto 139 err Malformed
+cut noto 140 err Malformed
+cut noto 141 err Malformed
+cut noto 142 err Malformed
+cut noto 143 err Malformed
+cut noto 144 err Malformed
+cut noto 145 err Malformed
+cut noto 146 err Malformed
+cut noto 147 err Malformed
+cut noto 148 err Malformed
+cut noto 149 err Malformed
+cut noto 150 err Malformed
+cut noto 151 err Malformed
+cut noto 152 err Malformed
+cut noto 153 err Malformed
+cut noto 154 err Malformed
+cut noto 155 err Malformed
+cut noto 156 err Malformed
+cut noto 157 err Malformed
+cut noto 158 err Malformed
+cut noto 159 err Malformed
+cut noto 160 err Malformed
+cut noto 161 err Malformed
+cut noto 162 err Malformed
+cut noto 163 err Malformed
+cut noto 164 err Malformed
+cut noto 165 err Malformed
+cut noto 166 err Malformed
+cut noto 167 err Malformed
+cut noto 168 err Malformed
+cut noto 169 err Malformed
+cut noto 170 err Malformed
+cut noto 171 err Malformed
+cut noto 172 err Malformed
+cut noto 173 err Malformed
+cut noto 174 err Malformed
+cut noto 175 err Malformed
+cut noto 176 err Malformed
+cut noto 177 err Malformed
+cut noto 178 err Malformed
+cut noto 179 err Malformed
+cut noto 180 err Malformed
+cut noto 181 err Malformed
+cut noto 182 err Malformed
+cut noto 183 err Malformed
+cut noto 184 err Malformed
+cut noto 185 err Malformed
+cut noto 186 err Malformed
+cut noto 187 err Malformed
+cut noto 188 err Malformed
+cut noto 189 err Malformed
+cut noto 190 err Malformed
+cut noto 191 err Malformed
+cut noto 192 err Malformed
+cut noto 193 err Malformed
+cut noto 194 err Malformed
+cut noto 195 err Malformed
+cut noto 196 err Malformed
+cut noto 197 err Malformed
+cut noto 198 err Malformed
+cut noto 199 err Malformed
+cut noto 200 err Malformed
+cut noto 201 err Malformed
+cut noto 202 err Malformed
+cut noto 203 err Malformed
+cut noto 204 err Malformed
+cut noto 205 err Malformed
+cut noto 206 err Malformed
+cut noto 207 err Malformed
+cut noto 208 err Malformed
+cut noto 209 err Malformed
+cut noto 210 err Malformed
+cut noto 211 err Malformed
+cut noto 212 err Malformed
+cut noto 213 err Malformed
+cut noto 214 err Malformed
+cut noto 215 err Malformed
+cut noto 216 err Malformed
+cut noto 217 err Malformed
+cut noto 218 err Malformed
+cut noto 219 err Malformed
+cut noto 220 err Malformed
+cut noto 221 err Malformed
+cut noto 222 err Malformed
+cut noto 223 err Malformed
+cut noto 224 err Malformed
+cut noto 225 err Malformed
+cut noto 226 err Malformed
+cut noto 227 err Malformed
+cut noto 228 err Malformed
+cut noto 229 err Malformed
+cut noto 230 err Malformed
+cut noto 231 err Malformed
+cut noto 232 err Malformed
+cut noto 233 err Malformed
+cut noto 234 err Malformed
+cut noto 235 err Malformed
+cut noto 236 err Malformed
+cut noto 237 err Malformed
+cut noto 238 err Malformed
+cut noto 239 err Malformed
+cut noto 240 err Malformed
+cut noto 241 err Malformed
+cut noto 242 err Malformed
+cut noto 243 err Malformed
+cut noto 244 err Malformed
+cut noto 245 err Malformed
+cut noto 246 err Malformed
+cut noto 247 err Malformed
+cut noto 248 err Malformed
+cut noto 249 err Malformed
+cut noto 250 err Malformed
+cut noto 251 err Malformed
+cut noto 252 err Malformed
+cut noto 253 err Malformed
+cut noto 254 err Malformed
+cut noto 255 err Malformed
+cut noto 256 err Malformed
+cut noto 257 err Malformed
+cut noto 258 err Malformed
+cut noto 259 err Malformed
+cut noto 260 err Malformed
+cut noto 261 err Malformed
+cut noto 262 err Malformed
+cut noto 263 err Malformed
+cut noto 264 err Malformed
+cut noto 265 err Malformed
+cut noto 266 err Malformed
+cut noto 267 err Malformed
+cut noto 268 err Malformed
+cut noto 269 err Malformed
+cut noto 270 err Malformed
+cut noto 271 err Malformed
+cut noto 272 err Malformed
+cut noto 273 err Malformed
+cut noto 274 err Malformed
+cut noto 275 err Malformed
+cut noto 276 err Malformed
+cut noto 277 err Malformed
+cut noto 278 err Malformed
+cut noto 279 err Malformed
+cut noto 280 err Malformed
+cut noto 281 err Malformed
+cut noto 282 err Malformed
+cut noto 283 err Malformed
+cut noto 284 err Malformed
+cut noto 285 err Malformed
+cut noto 286 err Malformed
+cut noto 287 err Malformed
+cut noto 288 err Malformed
+cut noto 289 err Malformed
+cut noto 290 err Malformed
+cut noto 291 err Malformed
+cut noto 292 err Malformed
+cut noto 293 err Malformed
+cut noto 294 err Malformed
+cut noto 295 err Malformed
+cut noto 296 err Malformed
+cut noto 297 err Malformed
+cut noto 298 err Malformed
+cut noto 299 err Malformed
+cut noto 300 err Malformed
+cut noto 301 err Malformed
+cut noto 302 err Malformed
+cut noto 303 err Malformed
+cut noto 304 err Malformed
+cut noto 305 err Malformed
+cut noto 306 err Malformed
+cut noto 307 err Malformed
+cut noto 308 err Malformed
+cut noto 309 err Malformed
+cut noto 310 err Malformed
+cut noto 311 err Malformed
+cut noto 312 err Malformed
+cut noto 313 err Malformed
+cut noto 314 err Malformed
+cut noto 315 err Malformed
+cut noto 316 err Malformed
+cut noto 317 err Malformed
+cut noto 318 err Malformed
+cut noto 319 err Malformed
+cut noto 320 err Malformed
+cut noto 321 err Malformed
+cut noto 322 err Malformed
+cut noto 323 err Malformed
+cut noto 324 err Malformed
+cut noto 325 err Malformed
+cut noto 326 err Malformed
+cut noto 327 err Malformed
+cut noto 328 err Malformed
+cut noto 329 err Malformed
+cut noto 330 err Malformed
+cut noto 331 err Malformed
+cut noto 332 err Malformed
+cut noto 333 err Malformed
+cut noto 334 err Malformed
+cut noto 335 err Malformed
+cut noto 336 err Malformed
+cut noto 337 err Malformed
+cut noto 338 err Malformed
+cut noto 339 err Malformed
+cut noto 340 err Malformed
+cut noto 341 err Malformed
+cut noto 342 err Malformed
+cut noto 343 err Malformed
+cut noto 344 err Malformed
+cut noto 345 err Malformed
+cut noto 346 err Malformed
+cut noto 347 err Malformed
+cut noto 348 err Malformed
+cut noto 349 err Malformed
+cut noto 350 err Malformed
+cut noto 351 err Malformed
+cut noto 352 err Malformed
+cut noto 353 err Malformed
+cut noto 354 err Malformed
+cut noto 355 err Malformed
+cut noto 356 err Malformed
+cut noto 357 err Malformed
+cut noto 358 err Malformed
+cut noto 359 err Malformed
+cut noto 360 err Malformed
+cut noto 361 err Malformed
+cut noto 362 err Malformed
+cut noto 363 err Malformed
+cut noto 364 err Malformed
+cut noto 365 err Malformed
+cut noto 366 err Malformed
+cut noto 367 err Malformed
+cut noto 368 err Malformed
+cut noto 369 err Malformed
+cut noto 370 err Malformed
+cut noto 371 err Malformed
+cut noto 372 err Malformed
+cut noto 373 err Malformed
+cut noto 374 err Malformed
+cut noto 375 err Malformed
+cut noto 376 err Malformed
+cut noto 377 err Malformed
+cut noto 378 err Malformed
+cut noto 379 err Malformed
+cut noto 380 err Malformed
+cut noto 381 err Malformed
+cut noto 382 err Malformed
+cut noto 383 err Malformed
+cut noto 384 err Malformed
+cut noto 385 err Malformed
+cut noto 386 err Malformed
+cut noto 387 err Malformed
+cut noto 388 err Malformed
+cut noto 389 err Malformed
+cut noto 390 err Malformed
+cut noto 391 err Malformed
+cut noto 392 err Malformed
+cut noto 393 err Malformed
+cut noto 394 err Malformed
+cut noto 395 err Malformed
+cut noto 396 err Malformed
+cut noto 397 err Malformed
+cut noto 398 err Malformed
+cut noto 399 err Malformed
+cut noto 400 err Malformed
+cut noto 401 err Malformed
+cut noto 402 err Malformed
+cut noto 403 err Malformed
+cut noto 404 err Malformed
+cut noto 405 err Malformed
+cut noto 406 err Malformed
+cut noto 407 err Malformed
+cut noto 408 err Malformed
+cut noto 409 err Malformed
+cut noto 410 err Malformed
+cut noto 411 err Malformed
+cut noto 412 err Malformed
+cut noto 413 err Malformed
+cut noto 414 err Malformed
+cut noto 415 err Malformed
+cut noto 416 err Malformed
+cut noto 417 err Malformed
+cut noto 418 err Malformed
+cut noto 419 err Malformed
+cut noto 420 err Malformed
+cut noto 421 err Malformed
+cut noto 422 err Malformed
+cut noto 423 err Malformed
+cut noto 424 err Malformed
+cut noto 425 err Malformed
+cut noto 426 err Malformed
+cut noto 427 err Malformed
+cut noto 428 err Malformed
+cut noto 429 err Malformed
+cut noto 430 err Malformed
+cut noto 431 err Malformed
+cut noto 432 err Malformed
+cut noto 433 err Malformed
+cut noto 434 err Malformed
+cut noto 435 err Malformed
+cut noto 436 err Malformed
+cut noto 437 err Malformed
+cut noto 438 err Malformed
+cut noto 439 err Malformed
+cut noto 440 err Malformed
+cut noto 441 err Malformed
+cut noto 442 err Malformed
+cut noto 443 err Malformed
+cut noto 444 err Malformed
+cut noto 445 err Malformed
+cut noto 446 err Malformed
+cut noto 447 err Malformed
+cut noto 448 err Malformed
+cut noto 449 err Malformed
+cut noto 450 err Malformed
+cut noto 451 err Malformed
+cut noto 452 err Malformed
+cut noto 453 err Malformed
+cut noto 454 err Malformed
+cut noto 455 err Malformed
+cut noto 456 err Malformed
+cut noto 457 err Malformed
+cut noto 458 err Malformed
+cut noto 459 err Malformed
+cut noto 460 err Malformed
+cut noto 461 err Malformed
+cut noto 462 err Malformed
+cut noto 463 err Malformed
+cut noto 464 err Malformed
+cut noto 465 err Malformed
+cut noto 466 err Malformed
+cut noto 467 err Malformed
+cut noto 468 err Malformed
+cut noto 469 err Malformed
+cut noto 470 err Malformed
+cut noto 471 err Malformed
+cut noto 472 err Malformed
+cut noto 473 err Malformed
+cut noto 474 err Malformed
+cut noto 475 err Malformed
+cut noto 476 err Malformed
+cut noto 477 err Malformed
+cut noto 478 err Malformed
+cut noto 479 err Malformed
+cut noto 480 err Malformed
+cut noto 481 err Malformed
+cut noto 482 err Malformed
+cut noto 483 err Malformed
+cut noto 484 err Malformed
+cut noto 485 err Malformed
+cut noto 486 err Malformed
+cut noto 487 err Malformed
+cut noto 488 err Malformed
+cut noto 489 err Malformed
+cut noto 490 err Malformed
+cut noto 491 err Malformed
+cut noto 492 err Malformed
+cut noto 493 err Malformed
+cut noto 494 err Malformed
+cut noto 495 err Malformed
+cut noto 496 err Malformed
+cut noto 497 err Malformed
+cut noto 498 err Malformed
+cut noto 499 err Malformed
+cut noto 500 err Malformed
+cut noto 501 err Malformed
+cut noto 502 err Malformed
+cut noto 503 err Malformed
+cut noto 504 err Malformed
+cut noto 505 err Malformed
+cut noto 506 err Malformed
+cut noto 507 err Malformed
+cut noto 508 err Malformed
+cut noto 509 err Malformed
+cut noto 510 err Malformed
+cut noto 511 err Malformed
+cut noto 512 err Malformed
+cut noto 513 err Malformed
+cut noto 514 err Malformed
+cut noto 515 err Malformed
+cut noto 516 err Malformed
+cut noto 517 err Malformed
+cut noto 518 err Malformed
+cut noto 519 err Malformed
+cut noto 520 err Malformed
+cut noto 521 err Malformed
+cut noto 522 err Malformed
+cut noto 523 err Malformed
+cut noto 524 err Malformed
+cut noto 525 err Malformed
+cut noto 526 err Malformed
+cut noto 527 err Malformed
+cut noto 528 err Malformed
+cut noto 529 err Malformed
+cut noto 530 err Malformed
+cut noto 531 err Malformed
+cut noto 532 err Malformed
+cut noto 533 err Malformed
+cut noto 534 err Malformed
+cut noto 535 err Malformed
+cut noto 536 err Malformed
+cut noto 537 err Malformed
+cut noto 538 err Malformed
+cut noto 539 err Malformed
+cut noto 540 err Malformed
+cut noto 541 err Malformed
+cut noto 542 err Malformed
+cut noto 543 err Malformed
+cut noto 544 err Malformed
+cut noto 545 err Malformed
+cut noto 546 err Malformed
+cut noto 547 err Malformed
+cut noto 548 err Malformed
+cut noto 549 err Malformed
+cut noto 550 err Malformed
+cut noto 551 err Malformed
+cut noto 552 err Malformed
+cut noto 553 err Malformed
+cut noto 554 err Malformed
+cut noto 555 err Malformed
+cut noto 556 err Malformed
+cut noto 557 err Malformed
+cut noto 558 err Malformed
+cut noto 559 err Malformed
+cut noto 560 err Malformed
+cut noto 561 err Malformed
+cut noto 562 err Malformed
+cut noto 563 err Malformed
+cut noto 564 err Malformed
+cut noto 565 err Malformed
+cut noto 566 err Malformed
+cut noto 567 err Malformed
+cut noto 568 err Malformed
+cut noto 569 err Malformed
+cut noto 570 err Malformed
+cut noto 571 err Malformed
+cut noto 572 err Malformed
+cut noto 573 err Malformed
+cut noto 574 err Malformed
+cut noto 575 err Malformed
+cut noto 576 err Malformed
+cut noto 577 err Malformed
+cut noto 578 err Malformed
+cut noto 579 err Malformed
+cut noto 580 err Malformed
+cut noto 581 err Malformed
+cut noto 582 err Malformed
+cut noto 583 err Malformed
+cut noto 584 err Malformed
+cut noto 585 err Malformed
+cut noto 586 err Malformed
+cut noto 587 ok glyphs=5 subfonts=1 charset=5 sub0 subrs=587 default=- nominal=02560000 matrix=- vs=0
+cut noto 588 ok glyphs=5 subfonts=1 charset=5 sub0 subrs=587 default=- nominal=02560000 matrix=- vs=0
+cut noto 589 ok glyphs=5 subfonts=1 charset=5 sub0 subrs=587 default=- nominal=02560000 matrix=- vs=0
+cut noto 590 ok glyphs=5 subfonts=1 charset=5 sub0 subrs=587 default=- nominal=02560000 matrix=- vs=0
+cut noto 591 ok glyphs=5 subfonts=1 charset=5 sub0 subrs=587 default=- nominal=02560000 matrix=- vs=0
+cut noto 592 ok glyphs=5 subfonts=1 charset=5 sub0 subrs=587 default=- nominal=02560000 matrix=- vs=0
+cut noto 593 ok glyphs=5 subfonts=1 charset=5 sub0 subrs=587 default=- nominal=02560000 matrix=- vs=0
+cut noto 594 ok glyphs=5 subfonts=1 charset=5 sub0 subrs=587 default=- nominal=02560000 matrix=- vs=0
+cut noto 595 ok glyphs=5 subfonts=1 charset=5 sub0 subrs=587 default=- nominal=02560000 matrix=- vs=0
+cut noto 596 ok glyphs=5 subfonts=1 charset=5 sub0 subrs=587 default=- nominal=02560000 matrix=- vs=0
+cut noto 597 ok glyphs=5 subfonts=1 charset=5 sub0 subrs=587 default=- nominal=02560000 matrix=- vs=0
+cut noto 598 ok glyphs=5 subfonts=1 charset=5 sub0 subrs=587 default=- nominal=02560000 matrix=- vs=0
+cut noto 599 ok glyphs=5 subfonts=1 charset=5 sub0 subrs=587 default=- nominal=02560000 matrix=- vs=0
+cut noto 600 ok glyphs=5 subfonts=1 charset=5 sub0 subrs=587 default=- nominal=02560000 matrix=- vs=0
+cut noto 601 ok glyphs=5 subfonts=1 charset=5 sub0 subrs=587 default=- nominal=02560000 matrix=- vs=0
+cut noto 602 ok glyphs=5 subfonts=1 charset=5 sub0 subrs=587 default=- nominal=02560000 matrix=- vs=0
+cut noto 603 ok glyphs=5 subfonts=1 charset=5 sub0 subrs=587 default=- nominal=02560000 matrix=- vs=0
+cut noto 604 ok glyphs=5 subfonts=1 charset=5 sub0 subrs=587 default=- nominal=02560000 matrix=- vs=0
+cut noto 605 ok glyphs=5 subfonts=1 charset=5 sub0 subrs=587 default=- nominal=02560000 matrix=- vs=0
+cut noto 606 ok glyphs=5 subfonts=1 charset=5 sub0 subrs=587 default=- nominal=02560000 matrix=- vs=0
+cut noto 607 ok glyphs=5 subfonts=1 charset=5 sub0 subrs=587 default=- nominal=02560000 matrix=- vs=0
+cut noto 608 ok glyphs=5 subfonts=1 charset=5 sub0 subrs=587 default=- nominal=02560000 matrix=- vs=0
+cut material-matrix 0 err Malformed
+cut material-matrix 1 err Malformed
+cut material-matrix 2 err Malformed
+cut material-matrix 3 err Malformed
+cut material-matrix 4 err Malformed
+cut material-matrix 5 err Malformed
+cut material-matrix 6 err Malformed
+cut material-matrix 7 err Malformed
+cut material-matrix 8 err Malformed
+cut material-matrix 9 err Malformed
+cut material-matrix 10 err Malformed
+cut material-matrix 11 err Malformed
+cut material-matrix 12 err Malformed
+cut material-matrix 13 err Malformed
+cut material-matrix 14 err Malformed
+cut material-matrix 15 err Malformed
+cut material-matrix 16 err Malformed
+cut material-matrix 17 err Malformed
+cut material-matrix 18 err Malformed
+cut material-matrix 19 err Malformed
+cut material-matrix 20 err Malformed
+cut material-matrix 21 err Malformed
+cut material-matrix 22 err Malformed
+cut material-matrix 23 err Malformed
+cut material-matrix 24 err Malformed
+cut material-matrix 25 err Malformed
+cut material-matrix 26 err Malformed
+cut material-matrix 27 err Malformed
+cut material-matrix 28 err Malformed
+cut material-matrix 29 err Malformed
+cut material-matrix 30 err Malformed
+cut material-matrix 31 err Malformed
+cut material-matrix 32 err Malformed
+cut material-matrix 33 err Malformed
+cut material-matrix 34 err Malformed
+cut material-matrix 35 err Malformed
+cut material-matrix 36 err Malformed
+cut material-matrix 37 err Malformed
+cut material-matrix 38 err Malformed
+cut material-matrix 39 err Malformed
+cut material-matrix 40 err Malformed
+cut material-matrix 41 err Malformed
+cut material-matrix 42 err Malformed
+cut material-matrix 43 err Malformed
+cut material-matrix 44 err Malformed
+cut material-matrix 45 err Malformed
+cut material-matrix 46 err Malformed
+cut material-matrix 47 err Malformed
+cut material-matrix 48 err Malformed
+cut material-matrix 49 err Malformed
+cut material-matrix 50 err Malformed
+cut material-matrix 51 err Malformed
+cut material-matrix 52 err Malformed
+cut material-matrix 53 err Malformed
+cut material-matrix 54 err Malformed
+cut material-matrix 55 err Malformed
+cut material-matrix 56 err Malformed
+cut material-matrix 57 err Malformed
+cut material-matrix 58 err Malformed
+cut material-matrix 59 err Malformed
+cut material-matrix 60 err Malformed
+cut material-matrix 61 err Malformed
+cut material-matrix 62 err Malformed
+cut material-matrix 63 err Malformed
+cut material-matrix 64 err Malformed
+cut material-matrix 65 err Malformed
+cut material-matrix 66 err Malformed
+cut material-matrix 67 err Malformed
+cut material-matrix 68 err Malformed
+cut material-matrix 69 err Malformed
+cut material-matrix 70 err Malformed
+cut material-matrix 71 err Malformed
+cut material-matrix 72 err Malformed
+cut material-matrix 73 err Malformed
+cut material-matrix 74 err Malformed
+cut material-matrix 75 err Malformed
+cut material-matrix 76 err Malformed
+cut material-matrix 77 err Malformed
+cut material-matrix 78 err Malformed
+cut material-matrix 79 err Malformed
+cut material-matrix 80 err Malformed
+cut material-matrix 81 err Malformed
+cut material-matrix 82 err Malformed
+cut material-matrix 83 err Malformed
+cut material-matrix 84 err Malformed
+cut material-matrix 85 err Malformed
+cut material-matrix 86 err Malformed
+cut material-matrix 87 err Malformed
+cut material-matrix 88 err Malformed
+cut material-matrix 89 err Malformed
+cut material-matrix 90 err Malformed
+cut material-matrix 91 err Malformed
+cut material-matrix 92 err Malformed
+cut material-matrix 93 err Malformed
+cut material-matrix 94 err Malformed
+cut material-matrix 95 err Malformed
+cut material-matrix 96 err Malformed
+cut material-matrix 97 err Malformed
+cut material-matrix 98 err Malformed
+cut material-matrix 99 err Malformed
+cut material-matrix 100 err Malformed
+cut material-matrix 101 err Malformed
+cut material-matrix 102 err Malformed
+cut material-matrix 103 err Malformed
+cut material-matrix 104 err Malformed
+cut material-matrix 105 err Malformed
+cut material-matrix 106 err Malformed
+cut material-matrix 107 err Malformed
+cut material-matrix 108 err Malformed
+cut material-matrix 109 err Malformed
+cut material-matrix 110 err Malformed
+cut material-matrix 111 err Malformed
+cut material-matrix 112 err Malformed
+cut material-matrix 113 err Malformed
+cut material-matrix 114 err Malformed
+cut material-matrix 115 err Malformed
+cut material-matrix 116 err Malformed
+cut material-matrix 117 err Malformed
+cut material-matrix 118 err Malformed
+cut material-matrix 119 err Malformed
+cut material-matrix 120 err Malformed
+cut material-matrix 121 err Malformed
+cut material-matrix 122 err Malformed
+cut material-matrix 123 err Malformed
+cut material-matrix 124 err Malformed
+cut material-matrix 125 err Malformed
+cut material-matrix 126 err Malformed
+cut material-matrix 127 err Malformed
+cut material-matrix 128 err Malformed
+cut material-matrix 129 err Malformed
+cut material-matrix 130 err Malformed
+cut material-matrix 131 err Malformed
+cut material-matrix 132 err Malformed
+cut material-matrix 133 err Malformed
+cut material-matrix 134 err Malformed
+cut material-matrix 135 err Malformed
+cut material-matrix 136 err Malformed
+cut material-matrix 137 err Malformed
+cut material-matrix 138 err Malformed
+cut material-matrix 139 err Malformed
+cut material-matrix 140 err Malformed
+cut material-matrix 141 err Malformed
+cut material-matrix 142 err Malformed
+cut material-matrix 143 err Malformed
+cut material-matrix 144 err Malformed
+cut material-matrix 145 err Malformed
+cut material-matrix 146 err Malformed
+cut material-matrix 147 err Malformed
+cut material-matrix 148 err Malformed
+cut material-matrix 149 err Malformed
+cut material-matrix 150 err Malformed
+cut material-matrix 151 err Malformed
+cut material-matrix 152 err Malformed
+cut material-matrix 153 err Malformed
+cut material-matrix 154 err Malformed
+cut material-matrix 155 err Malformed
+cut material-matrix 156 err Malformed
+cut material-matrix 157 err Malformed
+cut material-matrix 158 err Malformed
+cut material-matrix 159 err Malformed
+cut material-matrix 160 err Malformed
+cut material-matrix 161 err Malformed
+cut material-matrix 162 err Malformed
+cut material-matrix 163 err Malformed
+cut material-matrix 164 err Malformed
+cut material-matrix 165 err Malformed
+cut material-matrix 166 err Malformed
+cut material-matrix 167 err Malformed
+cut material-matrix 168 err Malformed
+cut material-matrix 169 err Malformed
+cut material-matrix 170 err Malformed
+cut material-matrix 171 err Malformed
+cut material-matrix 172 err Malformed
+cut material-matrix 173 err Malformed
+cut material-matrix 174 err Malformed
+cut material-matrix 175 err Malformed
+cut material-matrix 176 err Malformed
+cut material-matrix 177 err Malformed
+cut material-matrix 178 err Malformed
+cut material-matrix 179 err Malformed
+cut material-matrix 180 err Malformed
+cut material-matrix 181 err Malformed
+cut material-matrix 182 err Malformed
+cut material-matrix 183 err Malformed
+cut material-matrix 184 err Malformed
+cut material-matrix 185 err Malformed
+cut material-matrix 186 err Malformed
+cut material-matrix 187 err Malformed
+cut material-matrix 188 err Malformed
+cut material-matrix 189 err Malformed
+cut material-matrix 190 err Malformed
+cut material-matrix 191 err Malformed
+cut material-matrix 192 err Malformed
+cut material-matrix 193 err Malformed
+cut material-matrix 194 err Malformed
+cut material-matrix 195 err Malformed
+cut material-matrix 196 err Malformed
+cut material-matrix 197 err Malformed
+cut material-matrix 198 err Malformed
+cut material-matrix 199 err Malformed
+cut material-matrix 200 err Malformed
+cut material-matrix 201 err Malformed
+cut material-matrix 202 err Malformed
+cut material-matrix 203 err Malformed
+cut material-matrix 204 err Malformed
+cut material-matrix 205 err Malformed
+cut material-matrix 206 err Malformed
+cut material-matrix 207 err Malformed
+cut material-matrix 208 err Malformed
+cut material-matrix 209 err Malformed
+cut material-matrix 210 err Malformed
+cut material-matrix 211 err Malformed
+cut material-matrix 212 err Malformed
+cut material-matrix 213 err Malformed
+cut material-matrix 214 err Malformed
+cut material-matrix 215 err Malformed
+cut material-matrix 216 err Malformed
+cut material-matrix 217 err Malformed
+cut material-matrix 218 err Malformed
+cut material-matrix 219 err Malformed
+cut material-matrix 220 err Malformed
+cut material-matrix 221 err Malformed
+cut material-matrix 222 err Malformed
+cut material-matrix 223 err Malformed
+cut material-matrix 224 err Malformed
+cut material-matrix 225 err Malformed
+cut material-matrix 226 err Malformed
+cut material-matrix 227 err Malformed
+cut material-matrix 228 err Malformed
+cut material-matrix 229 err Malformed
+cut material-matrix 230 err Malformed
+cut material-matrix 231 err Malformed
+cut material-matrix 232 err Malformed
+cut material-matrix 233 err Malformed
+cut material-matrix 234 err Malformed
+cut material-matrix 235 err Malformed
+cut material-matrix 236 err Malformed
+cut material-matrix 237 err Malformed
+cut material-matrix 238 err Malformed
+cut material-matrix 239 err Malformed
+cut material-matrix 240 err Malformed
+cut material-matrix 241 err Malformed
+cut material-matrix 242 err Malformed
+cut material-matrix 243 err Malformed
+cut material-matrix 244 err Malformed
+cut material-matrix 245 err Malformed
+cut material-matrix 246 err Malformed
+cut material-matrix 247 err Malformed
+cut material-matrix 248 err Malformed
+cut material-matrix 249 err Malformed
+cut material-matrix 250 err Malformed
+cut material-matrix 251 err Malformed
+cut material-matrix 252 err Malformed
+cut material-matrix 253 err Malformed
+cut material-matrix 254 err Malformed
+cut material-matrix 255 err Malformed
+cut material-matrix 256 err Malformed
+cut material-matrix 257 err Malformed
+cut material-matrix 258 err Malformed
+cut material-matrix 259 err Malformed
+cut material-matrix 260 err Malformed
+cut material-matrix 261 err Malformed
+cut material-matrix 262 err Malformed
+cut material-matrix 263 err Malformed
+cut material-matrix 264 err Malformed
+cut material-matrix 265 err Malformed
+cut material-matrix 266 err Malformed
+cut material-matrix 267 err Malformed
+cut material-matrix 268 err Malformed
+cut material-matrix 269 err Malformed
+cut material-matrix 270 err Malformed
+cut material-matrix 271 err Malformed
+cut material-matrix 272 err Malformed
+cut material-matrix 273 err Malformed
+cut material-matrix 274 err Malformed
+cut material-matrix 275 err Malformed
+cut material-matrix 276 err Malformed
+cut material-matrix 277 err Malformed
+cut material-matrix 278 err Malformed
+cut material-matrix 279 err Malformed
+cut material-matrix 280 err Malformed
+cut material-matrix 281 err Malformed
+cut material-matrix 282 err Malformed
+cut material-matrix 283 err Malformed
+cut material-matrix 284 err Malformed
+cut material-matrix 285 err Malformed
+cut material-matrix 286 err Malformed
+cut material-matrix 287 err Malformed
+cut material-matrix 288 err Malformed
+cut material-matrix 289 err Malformed
+cut material-matrix 290 err Malformed
+cut material-matrix 291 err Malformed
+cut material-matrix 292 err Malformed
+cut material-matrix 293 err Malformed
+cut material-matrix 294 err Malformed
+cut material-matrix 295 err Malformed
+cut material-matrix 296 err Malformed
+cut material-matrix 297 err Malformed
+cut material-matrix 298 err Malformed
+cut material-matrix 299 err Malformed
+cut material-matrix 300 err Malformed
+cut material-matrix 301 err Malformed
+cut material-matrix 302 err Malformed
+cut material-matrix 303 err Malformed
+cut material-matrix 304 err Malformed
+cut material-matrix 305 err Malformed
+cut material-matrix 306 err Malformed
+cut material-matrix 307 err Malformed
+cut material-matrix 308 err Malformed
+cut material-matrix 309 err Malformed
+cut material-matrix 310 err Malformed
+cut material-matrix 311 err Malformed
+cut material-matrix 312 err Malformed
+cut material-matrix 313 err Malformed
+cut material-matrix 314 err Malformed
+cut material-matrix 315 err Malformed
+cut material-matrix 316 err Malformed
+cut material-matrix 317 err Malformed
+cut material-matrix 318 err Malformed
+cut material-matrix 319 err Malformed
+cut material-matrix 320 err Malformed
+cut material-matrix 321 err Malformed
+cut material-matrix 322 err Malformed
+cut material-matrix 323 err Malformed
+cut material-matrix 324 err Malformed
+cut material-matrix 325 err Malformed
+cut material-matrix 326 err Malformed
+cut material-matrix 327 err Malformed
+cut material-matrix 328 err Malformed
+cut material-matrix 329 err Malformed
+cut material-matrix 330 err Malformed
+cut material-matrix 331 err Malformed
+cut material-matrix 332 err Malformed
+cut material-matrix 333 err Malformed
+cut material-matrix 334 err Malformed
+cut material-matrix 335 err Malformed
+cut material-matrix 336 err Malformed
+cut material-matrix 337 err Malformed
+cut material-matrix 338 err Malformed
+cut material-matrix 339 err Malformed
+cut material-matrix 340 err Malformed
+cut material-matrix 341 err Malformed
+cut material-matrix 342 err Malformed
+cut material-matrix 343 err Malformed
+cut material-matrix 344 err Malformed
+cut material-matrix 345 err Malformed
+cut material-matrix 346 err Malformed
+cut material-matrix 347 err Malformed
+cut material-matrix 348 err Malformed
+cut material-matrix 349 err Malformed
+cut material-matrix 350 err Malformed
+cut material-matrix 351 err Malformed
+cut material-matrix 352 err Malformed
+cut material-matrix 353 err Malformed
+cut material-matrix 354 err Malformed
+cut material-matrix 355 err Malformed
+cut material-matrix 356 err Malformed
+cut material-matrix 357 err Malformed
+cut material-matrix 358 ok glyphs=2 subfonts=1 charset=2 sub0 subrs=0 default=- nominal=00000000 matrix=00050000,00000000,00000000,00050000,00000000,00000000/10 vs=0
+cut cantarell 0 err Malformed
+cut cantarell 1 err Malformed
+cut cantarell 2 err Malformed
+cut cantarell 3 err Malformed
+cut cantarell 4 err Malformed
+cut cantarell 5 err Malformed
+cut cantarell 6 err Malformed
+cut cantarell 7 err Malformed
+cut cantarell 8 err Malformed
+cut cantarell 9 err Malformed
+cut cantarell 10 err Malformed
+cut cantarell 11 err Malformed
+cut cantarell 12 err Malformed
+cut cantarell 13 err Malformed
+cut cantarell 14 err Malformed
+cut cantarell 15 err Malformed
+cut cantarell 16 err Malformed
+cut cantarell 17 err Malformed
+cut cantarell 18 err Malformed
+cut cantarell 19 err Malformed
+cut cantarell 20 err Malformed
+cut cantarell 21 err Malformed
+cut cantarell 22 err Malformed
+cut cantarell 23 err Malformed
+cut cantarell 24 err Malformed
+cut cantarell 25 err Malformed
+cut cantarell 26 err MissingResource
+cut cantarell 27 err MissingResource
+cut cantarell 28 err MissingResource
+cut cantarell 29 err MissingResource
+cut cantarell 30 err MissingResource
+cut cantarell 31 err MissingResource
+cut cantarell 32 err MissingResource
+cut cantarell 33 err MissingResource
+cut cantarell 34 err MissingResource
+cut cantarell 35 err MissingResource
+cut cantarell 36 err MissingResource
+cut cantarell 37 err MissingResource
+cut cantarell 38 err MissingResource
+cut cantarell 39 err MissingResource
+cut cantarell 40 err MissingResource
+cut cantarell 41 err MissingResource
+cut cantarell 42 err MissingResource
+cut cantarell 43 err MissingResource
+cut cantarell 44 err MissingResource
+cut cantarell 45 err MissingResource
+cut cantarell 46 err MissingResource
+cut cantarell 47 err MissingResource
+cut cantarell 48 err MissingResource
+cut cantarell 49 err MissingResource
+cut cantarell 50 err MissingResource
+cut cantarell 51 err MissingResource
+cut cantarell 52 err MissingResource
+cut cantarell 53 err MissingResource
+cut cantarell 54 err MissingResource
+cut cantarell 55 err MissingResource
+cut cantarell 56 err MissingResource
+cut cantarell 57 err MissingResource
+cut cantarell 58 err MissingResource
+cut cantarell 59 err MissingResource
+cut cantarell 60 err MissingResource
+cut cantarell 61 err MissingResource
+cut cantarell 62 err MissingResource
+cut cantarell 63 err MissingResource
+cut cantarell 64 err MissingResource
+cut cantarell 65 err MissingResource
+cut cantarell 66 err MissingResource
+cut cantarell 67 err MissingResource
+cut cantarell 68 err MissingResource
+cut cantarell 69 err MissingResource
+cut cantarell 70 err MissingResource
+cut cantarell 71 err MissingResource
+cut cantarell 72 err MissingResource
+cut cantarell 73 err MissingResource
+cut cantarell 74 err MissingResource
+cut cantarell 75 err MissingResource
+cut cantarell 76 err MissingResource
+cut cantarell 77 err MissingResource
+cut cantarell 78 err MissingResource
+cut cantarell 79 err MissingResource
+cut cantarell 80 err MissingResource
+cut cantarell 81 err MissingResource
+cut cantarell 82 err MissingResource
+cut cantarell 83 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 84 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 85 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 86 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 87 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 88 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 89 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 90 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 91 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 92 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 93 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 94 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 95 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 96 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 97 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 98 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 99 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 100 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 101 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 102 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 103 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 104 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 105 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 106 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 107 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 108 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 109 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 110 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 111 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 112 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 113 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 114 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 115 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 116 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 117 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 118 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 119 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 120 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 121 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 122 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 123 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 124 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 125 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 126 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 127 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 128 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 129 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 130 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 131 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 132 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 133 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 134 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 135 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 136 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 137 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 138 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 139 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 140 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 141 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 142 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 143 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 144 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 145 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 146 ok glyphs=6 subfonts=1 charset=- sub0 err Malformed
+cut cantarell 147 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 148 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 149 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 150 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 151 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 152 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 153 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 154 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 155 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 156 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 157 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 158 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 159 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 160 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 161 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 162 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 163 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 164 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 165 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 166 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 167 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 168 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 169 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 170 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 171 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 172 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 173 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 174 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 175 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 176 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 177 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 178 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 179 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 180 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 181 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 182 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 183 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 184 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 185 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 186 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 187 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 188 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 189 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 190 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 191 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 192 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 193 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 194 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 195 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 196 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 197 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 198 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 199 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 200 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 201 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 202 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 203 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 204 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 205 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 206 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 207 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 208 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 209 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 210 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 211 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 212 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 213 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 214 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 215 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 216 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 217 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 218 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 219 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 220 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 221 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 222 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 223 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 224 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 225 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 226 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 227 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 228 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 229 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 230 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 231 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 232 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 233 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 234 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 235 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 236 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 237 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 238 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 239 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 240 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 241 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 242 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 243 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 244 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 245 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 246 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 247 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 248 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 249 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 250 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 251 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 252 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 253 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 254 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 255 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 256 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 257 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 258 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 259 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 260 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 261 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 262 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 263 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 264 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 265 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 266 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 267 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 268 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 269 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 270 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 271 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 272 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 273 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 274 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 275 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 276 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 277 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 278 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 279 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 280 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 281 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 282 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 283 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 284 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 285 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 286 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 287 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 288 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 289 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 290 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 291 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 292 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 293 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 294 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 295 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 296 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 297 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 298 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 299 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 300 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 301 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 302 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 303 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 304 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 305 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 306 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 307 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 308 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 309 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 310 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 311 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 312 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 313 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 314 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 315 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 316 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 317 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 318 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 319 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 320 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 321 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 322 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 323 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 324 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 325 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 326 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 327 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 328 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 329 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 330 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 331 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 332 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 333 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 334 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 335 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 336 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 337 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 338 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 339 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 340 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 341 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 342 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 343 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 344 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 345 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 346 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 347 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 348 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 349 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 350 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 351 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 352 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 353 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 354 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 355 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 356 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 357 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 358 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 359 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 360 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 361 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 362 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 363 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 364 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 365 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 366 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 367 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 368 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 369 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 370 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 371 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 372 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 373 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 374 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 375 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 376 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 377 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 378 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 379 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 380 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 381 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 382 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 383 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 384 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 385 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 386 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 387 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 388 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 389 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 390 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 391 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 392 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 393 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 394 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 395 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 396 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 397 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 398 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 399 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 400 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 401 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 402 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 403 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 404 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 405 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 406 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 407 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 408 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 409 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 410 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 411 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 412 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 413 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 414 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 415 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 416 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 417 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 418 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 419 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 420 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 421 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 422 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 423 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 424 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 425 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 426 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 427 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 428 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 429 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 430 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 431 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 432 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 433 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 434 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 435 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 436 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 437 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 438 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 439 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 440 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 441 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 442 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 443 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 444 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 445 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 446 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 447 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 448 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 449 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 450 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 451 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 452 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 453 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 454 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 455 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 456 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 457 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 458 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 459 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 460 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 461 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 462 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 463 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 464 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 465 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 466 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 467 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 468 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 469 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 470 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 471 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 472 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 473 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 474 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 475 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 476 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 477 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 478 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 479 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 480 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 481 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 482 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 483 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 484 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 485 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 486 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 487 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 488 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 489 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 490 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 491 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 492 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 493 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 494 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 495 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 496 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 497 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 498 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 499 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 500 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 501 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 502 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 503 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 504 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 505 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 506 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 507 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 508 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 509 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 510 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 511 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 512 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 513 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 514 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 515 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 516 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 517 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 518 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 519 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 520 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 521 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 522 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 523 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 524 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 525 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 526 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 527 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 528 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 529 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 530 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 531 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 532 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 533 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 534 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 535 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 536 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 537 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 538 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 539 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 540 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 541 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 542 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 543 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 544 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 545 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 546 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 547 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 548 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 549 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 550 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 551 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 552 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 553 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 554 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 555 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 556 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 557 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 558 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 559 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 560 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 561 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 562 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 563 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 564 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 565 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 566 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 567 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 568 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 569 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 570 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 571 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 572 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 573 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 574 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 575 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 576 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 577 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 578 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 579 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 580 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 581 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 582 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 583 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 584 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 585 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 586 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 587 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 588 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 589 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 590 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 591 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 592 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 593 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 594 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 595 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 596 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 597 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 598 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 599 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 600 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 601 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 602 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 603 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 604 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 605 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 606 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 607 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 608 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 609 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 610 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 611 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 612 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 613 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 614 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 615 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 616 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 617 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 618 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 619 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 620 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 621 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 622 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 623 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 624 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 625 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 626 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 627 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 628 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 629 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 630 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 631 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 632 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 633 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 634 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 635 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 636 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 637 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 638 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 639 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 640 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 641 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 642 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 643 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 644 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 645 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 646 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 647 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 648 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 649 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 650 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 651 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 652 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 653 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 654 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 655 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 656 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 657 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 658 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 659 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 660 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 661 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 662 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 663 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 664 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 665 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 666 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 667 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 668 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 669 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 670 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 671 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 672 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 673 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 674 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 675 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 676 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 677 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 678 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 679 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 680 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 681 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 682 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 683 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 684 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 685 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 686 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 687 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 688 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 689 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 690 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 691 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 692 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 693 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 694 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 695 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 696 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 697 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 698 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 699 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 700 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 701 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 702 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 703 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 704 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 705 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 706 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 707 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 708 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 709 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 710 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 711 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 712 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 713 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 714 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 715 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 716 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut cantarell 717 ok glyphs=6 subfonts=1 charset=- sub0 subrs=147 default=- nominal=00000000 matrix=- vs=0
+cut example 0 err Malformed
+cut example 1 err Malformed
+cut example 2 err Malformed
+cut example 3 err Malformed
+cut example 4 err Malformed
+cut example 5 err Malformed
+cut example 6 err Malformed
+cut example 7 err Malformed
+cut example 8 err Malformed
+cut example 9 err Malformed
+cut example 10 err Malformed
+cut example 11 err Malformed
+cut example 12 err Malformed
+cut example 13 err Malformed
+cut example 14 err Malformed
+cut example 15 err Malformed
+cut example 16 err Malformed
+cut example 17 err Malformed
+cut example 18 err Malformed
+cut example 19 err Malformed
+cut example 20 err Malformed
+cut example 21 err Malformed
+cut example 22 err Malformed
+cut example 23 err Malformed
+cut example 24 err Malformed
+cut example 25 err Malformed
+cut example 26 err MissingResource
+cut example 27 err MissingResource
+cut example 28 err MissingResource
+cut example 29 err MissingResource
+cut example 30 err MissingResource
+cut example 31 err MissingResource
+cut example 32 err MissingResource
+cut example 33 err MissingResource
+cut example 34 err MissingResource
+cut example 35 err MissingResource
+cut example 36 err MissingResource
+cut example 37 err MissingResource
+cut example 38 err MissingResource
+cut example 39 err MissingResource
+cut example 40 err MissingResource
+cut example 41 err MissingResource
+cut example 42 err MissingResource
+cut example 43 err MissingResource
+cut example 44 err MissingResource
+cut example 45 err MissingResource
+cut example 46 err MissingResource
+cut example 47 err MissingResource
+cut example 48 err MissingResource
+cut example 49 err MissingResource
+cut example 50 err MissingResource
+cut example 51 err MissingResource
+cut example 52 err MissingResource
+cut example 53 err MissingResource
+cut example 54 err MissingResource
+cut example 55 err MissingResource
+cut example 56 err MissingResource
+cut example 57 err MissingResource
+cut example 58 err MissingResource
+cut example 59 err MissingResource
+cut example 60 err MissingResource
+cut example 61 err MissingResource
+cut example 62 err MissingResource
+cut example 63 err MissingResource
+cut example 64 err MissingResource
+cut example 65 err MissingResource
+cut example 66 err MissingResource
+cut example 67 err MissingResource
+cut example 68 err MissingResource
+cut example 69 err MissingResource
+cut example 70 err MissingResource
+cut example 71 err MissingResource
+cut example 72 err MissingResource
+cut example 73 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 74 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 75 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 76 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 77 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 78 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 79 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 80 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 81 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 82 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 83 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 84 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 85 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 86 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 87 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 88 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 89 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 90 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 91 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 92 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 93 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 94 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 95 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 96 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 97 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 98 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 99 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 100 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 101 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 102 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 103 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 104 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 105 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 106 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 107 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 108 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 109 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 110 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 111 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 112 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 113 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 114 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 115 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 116 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 117 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 118 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 119 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 120 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 121 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 122 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 123 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 124 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 125 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 126 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 127 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 128 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 129 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 130 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 131 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 132 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 133 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 134 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 135 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 136 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 137 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 138 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 139 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 140 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 141 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 142 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 143 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 144 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 145 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 146 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 147 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 148 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 149 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 150 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 151 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 152 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 153 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 154 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 155 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 156 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 157 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 158 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 159 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 160 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 161 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 162 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 163 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 164 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 165 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 166 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 167 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 168 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 169 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 170 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 171 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 172 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 173 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 174 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 175 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 176 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 177 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 178 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 179 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 180 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 181 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 182 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 183 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 184 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 185 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 186 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 187 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 188 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 189 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 190 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 191 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 192 ok glyphs=2 subfonts=1 charset=- sub0 err Malformed
+cut example 193 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 194 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 195 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 196 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 197 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 198 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 199 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 200 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 201 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 202 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 203 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 204 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 205 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 206 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 207 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 208 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 209 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 210 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 211 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 212 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 213 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 214 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 215 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 216 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 217 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 218 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 219 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 220 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 221 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 222 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 223 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 224 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 225 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+cut example 226 ok glyphs=2 subfonts=1 charset=- sub0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+bytes empty axes=0 
+cff err An offset was out of bounds
+ctor new(0) err Malformed
+ctor new(1) err Malformed
+ctor new(65536) err Malformed
+ctor new_cff(0) err Malformed
+ctor new_cff2 err Malformed
+bytes v0 axes=0 00
+cff err An offset was out of bounds
+ctor new(0) err Malformed
+ctor new(1) err Malformed
+ctor new(65536) err Malformed
+ctor new_cff(0) err Malformed
+ctor new_cff2 err Malformed
+bytes v1 axes=0 01
+cff err An offset was out of bounds
+ctor new(0) err Malformed
+ctor new(1) err Malformed
+ctor new(65536) err Malformed
+ctor new_cff(0) err Malformed
+ctor new_cff2 err Malformed
+bytes v2 axes=0 02
+cff2 err An offset was out of bounds
+ctor new(0) err Malformed
+ctor new(1) err Malformed
+ctor new(65536) err Malformed
+ctor new_cff(0) err Malformed
+ctor new_cff2 err Malformed
+bytes v3 axes=0 03
+cff err An offset was out of bounds
+ctor new(0) err Malformed
+ctor new(1) err Malformed
+ctor new(65536) err Malformed
+ctor new_cff(0) err Malformed
+ctor new_cff2 err Malformed
+bytes spoof0 axes=0 00010405
+cff err An offset was out of bounds
+ctor new(0) err Malformed
+ctor new(1) err Malformed
+ctor new(65536) err Malformed
+ctor new_cff(0) err Malformed
+ctor new_cff2 err Malformed
+bytes spoof1 axes=0 01010405
+cff err An offset was out of bounds
+ctor new(0) err Malformed
+ctor new(1) err Malformed
+ctor new(65536) err Malformed
+ctor new_cff(0) err Malformed
+ctor new_cff2 err Malformed
+bytes spoof2 axes=0 02010405
+cff2 err An offset was out of bounds
+ctor new(0) err Malformed
+ctor new(1) err Malformed
+ctor new(65536) err Malformed
+ctor new_cff(0) err Malformed
+ctor new_cff2 err Malformed
+bytes empty-indexes axes=0 010004010000000000000000
+cff err An offset was out of bounds
+ctor new(0) err Malformed
+ctor new(1) err Malformed
+ctor new(65536) err Malformed
+ctor new_cff(0) err Malformed
+ctor new_cff2 err Malformed
+bytes sid-basic axes=0 0100040400010400000001000000024100010400000001000000671d00000187001d00000188011d00000189021d0000018a031d0000018b041d0000018c0c001dffffffce1dffffff381d000003e81d00000384051d000000010c011ee12a5f0c021dffffff880c031d0000003c0c041d000000bd111d000000631d000000ee12000504000000010000000a00000012000000160000001c0000002056657273696f6e203141206e6f7469636546756c6c46616d696c79426f6c6400000004040000000100000002000000090000000f0000001b0ebd959f15200a0e959f15a9060eb3959f159fa9bdc7d1db080e1dfffffff61d0000000a1d000001f41d0000000a061dffffff061d0000000a071dfffffff41d0000000c081dfffffefc1d0000000a091e0a05ff0c091d000000050c0a1d000000020c0b1d000000010c111d00000063131e500a75ff141ee300a5ff150001040000000100000005959f050b
+cff header=1.0 names=1 top_dicts=1 strings=5 gsubrs=0
+  name 0 =41
+  name 1 -
+  string 0 =2e6e6f74646566
+  string 1 =7370616365
+  string 2 =6578636c616d
+  string 389 =526f6d616e
+  string 390 =53656d69626f6c64
+  string 391 =56657273696f6e2031
+  string 392 =41206e6f74696365
+  string 393 =46756c6c
+  string 394 =46616d696c79
+  string 395 =426f6c64
+  string 396 -
+  charset 0 -
+  charset 1 -
+ctor new(0) ok version=1 upem=1000
+ctor new(1) err Malformed
+ctor new(65536) err Malformed
+ctor new_cff(0) ok version=1 upem=1000
+ctor new_cff2 err Malformed
+props version=1 upem=1000 cid=0 glyphs=4 subfonts=1 gsubrs=0 charstrings=4 strings=5 matrix=- vstore=0 data=352
+  string 0 =2e6e6f74646566
+  string 1 =7370616365
+  string 2 =6578636c616d
+  string 389 =526f6d616e
+  string 390 =53656d69626f6c64
+  string 391 =56657273696f6e2031
+  string 392 =41206e6f74696365
+  string 393 =46756c6c
+  string 394 =46616d696c79
+  string 395 =426f6c64
+  string 396 -
+  charset n=4 0 1 2 3
+  metadata name==41 version==56657273696f6e2031 notice==41206e6f74696365 copyright=- full==46756c6c family==46616d696c79 weight==426f6c64 bbox=ffce0000,ff380000,03e80000,03840000 italic=fff38000 pitch=1 upos=ff880000 uthick=003c0000
+subfont 0 coords - subrs=337 default=01f40000 nominal=fed30000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=337 default=01f40000 nominal=fed30000 matrix=- vs=0 blues=[fff60000:00000000,01f40000:01fe0000] fblues=[fff40000:00000000] oblues=[ff060000:ff100000] foblues=[fefc0000:ff060000] scale=00000ccd shift=00050000 fuzz=00020000 lang=1
+subfont 1 coords - subrs=337 default=01f40000 nominal=fed30000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=337 default=01f40000 nominal=fed30000 matrix=- vs=0 blues=[fff60000:00000000,01f40000:01fe0000] fblues=[fff40000:00000000] oblues=[ff060000:ff100000] foblues=[fefc0000:ff060000] scale=00000ccd shift=00050000 fuzz=00020000 lang=1
+glyph 0 subfont=0
+  at -
+    width 01f40000
+    eval 01f40000
+    advance - 0x43fa0000
+    advance 16 0x41000000
+    advance 72 0x42100000
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = 0x43fa0000
+    draw 16
+    = 0x41000000
+glyph 1 subfont=0
+  at -
+    width ff050000
+    eval ff050000
+    advance - 0x00000000
+    advance 16 0x00000000
+    advance 72 0x00000000
+    dextents 000a0000,00140000,00140000,00280000
+    extents - 0x41200000,0x41a00000,0x41a00000,0x42200000
+    extents 16 0x3e200000,0x3ea00000,0x3ea00000,0x3f240000
+    draw -
+    m 0x41200000 0x41a00000
+    l 0x41a00000 0x42200000
+    z
+    = 0x00000000
+    draw 16
+    m 0x3e200000 0x3ea00000
+    l 0x3ea00000 0x3f240000
+    z
+    = 0x00000000
+glyph 2 subfont=0
+  at -
+    width 01f40000
+    eval 01f40000
+    advance - 0x43fa0000
+    advance 16 0x41000000
+    advance 72 0x42100000
+    dextents 000a0000,00140000,00280000,00140000
+    extents - 0x41200000,0x41a00000,0x42200000,0x41a00000
+    extents 16 0x3e200000,0x3ea00000,0x3f240000,0x3ea00000
+    draw -
+    m 0x41200000 0x41a00000
+    l 0x42200000 0x41a00000
+    z
+    = 0x43fa0000
+    draw 16
+    m 0x3e200000 0x3ea00000
+    l 0x3f240000 0x3ea00000
+    z
+    = 0x41000000
+glyph 3 subfont=0
+  at -
+    width fefb0000
+    eval fefb0000
+    advance - 0x00000000
+    advance 16 0x00000000
+    advance 72 0x00000000
+    dextents 000a0000,00140000,00960000,00be0000
+    extents - 0x41200000,0x41a00000,0x43160000,0x433e0000
+    extents 16 0x3e200000,0x3ea00000,0x401a0000,0x40430000
+    draw -
+    m 0x41200000 0x41a00000
+    c 0x41f00000 0x42480000 0x42a00000 0x42dc0000 0x43160000 0x433e0000
+    z
+    = 0x00000000
+    draw 16
+    m 0x3e200000 0x3ea00000
+    c 0x3ef80000 0x3f4c0000 0x3fa40000 0x3fe20000 0x401a0000 0x40430000
+    z
+    = 0x00000000
+glyph 4 subfont=0
+  at -
+    width err Malformed
+    eval err Malformed
+    advance - err Malformed
+    advance 16 err Malformed
+    advance 72 err Malformed
+    dextents err Malformed
+    extents - err Malformed
+    extents 16 err Malformed
+    draw -
+    = err Malformed
+    draw 16
+    = err Malformed
+bytes sid-private-oob axes=0 0100040400010400000001000000024100010400000001000000121d00000068111d000186a01d0000009912000504000000010000000a00000012000000160000001c0000002056657273696f6e203141206e6f7469636546756c6c46616d696c79426f6c6400000004040000000100000002000000090000000f0000001b0ebd959f15200a0e959f15a9060eb3959f159fa9bdc7d1db080e1dfffffff61d0000000a1d000001f41d0000000a061dffffff061d0000000a071dfffffff41d0000000c081dfffffefc1d0000000a091e0a05ff0c091d000000050c0a1d000000020c0b1d000000010c111d00000063131e500a75ff141ee300a5ff150001040000000100000005959f050b
+cff header=1.0 names=1 top_dicts=1 strings=5 gsubrs=0
+  name 0 =41
+  name 1 -
+  string 0 =2e6e6f74646566
+  string 1 =7370616365
+  string 2 =6578636c616d
+  string 389 =526f6d616e
+  string 390 =53656d69626f6c64
+  string 391 =56657273696f6e2031
+  string 392 =41206e6f74696365
+  string 393 =46756c6c
+  string 394 =46616d696c79
+  string 395 =426f6c64
+  string 396 -
+  charset 0 -
+  charset 1 -
+ctor new(0) err Malformed
+ctor new(1) err Malformed
+ctor new(65536) err Malformed
+ctor new_cff(0) err Malformed
+ctor new_cff2 err Malformed
+bytes sid-private-negative axes=0 0100040400010400000001000000024100010400000001000000121d00000068111dfffffffb1d0000009912000504000000010000000a00000012000000160000001c0000002056657273696f6e203141206e6f7469636546756c6c46616d696c79426f6c6400000004040000000100000002000000090000000f0000001b0ebd959f15200a0e959f15a9060eb3959f159fa9bdc7d1db080e1dfffffff61d0000000a1d000001f41d0000000a061dffffff061d0000000a071dfffffff41d0000000c081dfffffefc1d0000000a091e0a05ff0c091d000000050c0a1d000000020c0b1d000000010c111d00000063131e500a75ff141ee300a5ff150001040000000100000005959f050b
+cff header=1.0 names=1 top_dicts=1 strings=5 gsubrs=0
+  name 0 =41
+  name 1 -
+  string 0 =2e6e6f74646566
+  string 1 =7370616365
+  string 2 =6578636c616d
+  string 389 =526f6d616e
+  string 390 =53656d69626f6c64
+  string 391 =56657273696f6e2031
+  string 392 =41206e6f74696365
+  string 393 =46756c6c
+  string 394 =46616d696c79
+  string 395 =426f6c64
+  string 396 -
+  charset 0 -
+  charset 1 -
+ctor new(0) ok version=1 upem=1000
+ctor new(1) err Malformed
+ctor new(65536) err Malformed
+ctor new_cff(0) ok version=1 upem=1000
+ctor new_cff2 err Malformed
+props version=1 upem=1000 cid=0 glyphs=4 subfonts=1 gsubrs=0 charstrings=4 strings=5 matrix=- vstore=0 data=267
+  string 0 =2e6e6f74646566
+  string 1 =7370616365
+  string 2 =6578636c616d
+  string 389 =526f6d616e
+  string 390 =53656d69626f6c64
+  string 391 =56657273696f6e2031
+  string 392 =41206e6f74696365
+  string 393 =46756c6c
+  string 394 =46616d696c79
+  string 395 =426f6c64
+  string 396 -
+  charset n=4 0 1 2 3
+  metadata name==41 version=- notice=- copyright=- full=- family=- weight=- bbox=00000000,00000000,00000000,00000000 italic=00000000 pitch=0 upos=ff9c0000 uthick=00320000
+subfont 0 coords - subrs=0 default=- nominal=00000000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=0 default=- nominal=00000000 matrix=- vs=0 blues=[] fblues=[] oblues=[] foblues=[] scale=00000a25 shift=00070000 fuzz=00010000 lang=0
+subfont 1 coords - subrs=0 default=- nominal=00000000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=0 default=- nominal=00000000 matrix=- vs=0 blues=[] fblues=[] oblues=[] foblues=[] scale=00000a25 shift=00070000 fuzz=00010000 lang=0
+glyph 0 subfont=0
+  at -
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = -
+    draw 16
+    = -
+glyph 1 subfont=0
+  at -
+    width 00320000
+    eval err Malformed
+    advance - 0x42480000
+    advance 16 0x3f4c0000
+    advance 72 0x40660000
+    dextents err Malformed
+    extents - err Malformed
+    extents 16 err Malformed
+    draw -
+    = err Malformed
+    draw 16
+    = err Malformed
+glyph 2 subfont=0
+  at -
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 000a0000,00140000,00280000,00140000
+    extents - 0x41200000,0x41a00000,0x42200000,0x41a00000
+    extents 16 0x3e200000,0x3ea00000,0x3f240000,0x3ea00000
+    draw -
+    m 0x41200000 0x41a00000
+    l 0x42200000 0x41a00000
+    z
+    = -
+    draw 16
+    m 0x3e200000 0x3ea00000
+    l 0x3f240000 0x3ea00000
+    z
+    = -
+glyph 3 subfont=0
+  at -
+    width 00280000
+    eval 00280000
+    advance - 0x42200000
+    advance 16 0x3f240000
+    advance 72 0x40380000
+    dextents 000a0000,00140000,00960000,00be0000
+    extents - 0x41200000,0x41a00000,0x43160000,0x433e0000
+    extents 16 0x3e200000,0x3ea00000,0x401a0000,0x40430000
+    draw -
+    m 0x41200000 0x41a00000
+    c 0x41f00000 0x42480000 0x42a00000 0x42dc0000 0x43160000 0x433e0000
+    z
+    = 0x42200000
+    draw 16
+    m 0x3e200000 0x3ea00000
+    c 0x3ef80000 0x3f4c0000 0x3fa40000 0x3fe20000 0x401a0000 0x40430000
+    z
+    = 0x3f240000
+glyph 4 subfont=0
+  at -
+    width err Malformed
+    eval err Malformed
+    advance - err Malformed
+    advance 16 err Malformed
+    advance 72 err Malformed
+    dextents err Malformed
+    extents - err Malformed
+    extents 16 err Malformed
+    draw -
+    = err Malformed
+    draw 16
+    = err Malformed
+bytes sid-no-charstrings axes=0 01000404000104000000010000000241000104000000010000000c1d000000631d0000009312000504000000010000000a00000012000000160000001c0000002056657273696f6e203141206e6f7469636546756c6c46616d696c79426f6c6400000004040000000100000002000000090000000f0000001b0ebd959f15200a0e959f15a9060eb3959f159fa9bdc7d1db080e1dfffffff61d0000000a1d000001f41d0000000a061dffffff061d0000000a071dfffffff41d0000000c081dfffffefc1d0000000a091e0a05ff0c091d000000050c0a1d000000020c0b1d000000010c111d00000063131e500a75ff141ee300a5ff150001040000000100000005959f050b
+cff header=1.0 names=1 top_dicts=1 strings=5 gsubrs=0
+  name 0 =41
+  name 1 -
+  string 0 =2e6e6f74646566
+  string 1 =7370616365
+  string 2 =6578636c616d
+  string 389 =526f6d616e
+  string 390 =53656d69626f6c64
+  string 391 =56657273696f6e2031
+  string 392 =41206e6f74696365
+  string 393 =46756c6c
+  string 394 =46616d696c79
+  string 395 =426f6c64
+  string 396 -
+  charset 0 -
+  charset 1 -
+ctor new(0) err MissingResource
+ctor new(1) err Malformed
+ctor new(65536) err Malformed
+ctor new_cff(0) err MissingResource
+ctor new_cff2 err Malformed
+bytes sid-charstrings-twice axes=0 0100040400010400000001000000024100010400000001000000181d0000006e111dffffffff111d000000631d0000009f12000504000000010000000a00000012000000160000001c0000002056657273696f6e203141206e6f7469636546756c6c46616d696c79426f6c6400000004040000000100000002000000090000000f0000001b0ebd959f15200a0e959f15a9060eb3959f159fa9bdc7d1db080e1dfffffff61d0000000a1d000001f41d0000000a061dffffff061d0000000a071dfffffff41d0000000c081dfffffefc1d0000000a091e0a05ff0c091d000000050c0a1d000000020c0b1d000000010c111d00000063131e500a75ff141ee300a5ff150001040000000100000005959f050b
+cff header=1.0 names=1 top_dicts=1 strings=5 gsubrs=0
+  name 0 =41
+  name 1 -
+  string 0 =2e6e6f74646566
+  string 1 =7370616365
+  string 2 =6578636c616d
+  string 389 =526f6d616e
+  string 390 =53656d69626f6c64
+  string 391 =56657273696f6e2031
+  string 392 =41206e6f74696365
+  string 393 =46756c6c
+  string 394 =46616d696c79
+  string 395 =426f6c64
+  string 396 -
+  charset 0 -
+  charset 1 -
+ctor new(0) err MissingResource
+ctor new(1) err Malformed
+ctor new(65536) err Malformed
+ctor new_cff(0) err MissingResource
+ctor new_cff2 err Malformed
+bytes ros-no-fdarray axes=0 0100040400010400000001000000024100010400000001000000231d000001871d000001881d000000000c1e1d00000079111d000000631d000000aa12000504000000010000000a00000012000000160000001c0000002056657273696f6e203141206e6f7469636546756c6c46616d696c79426f6c6400000004040000000100000002000000090000000f0000001b0ebd959f15200a0e959f15a9060eb3959f159fa9bdc7d1db080e1dfffffff61d0000000a1d000001f41d0000000a061dffffff061d0000000a071dfffffff41d0000000c081dfffffefc1d0000000a091e0a05ff0c091d000000050c0a1d000000020c0b1d000000010c111d00000063131e500a75ff141ee300a5ff150001040000000100000005959f050b
+cff header=1.0 names=1 top_dicts=1 strings=5 gsubrs=0
+  name 0 =41
+  name 1 -
+  string 0 =2e6e6f74646566
+  string 1 =7370616365
+  string 2 =6578636c616d
+  string 389 =526f6d616e
+  string 390 =53656d69626f6c64
+  string 391 =56657273696f6e2031
+  string 392 =41206e6f74696365
+  string 393 =46756c6c
+  string 394 =46616d696c79
+  string 395 =426f6c64
+  string 396 -
+  charset 0 -
+  charset 1 -
+ctor new(0) err MissingResource
+ctor new(1) err Malformed
+ctor new(65536) err Malformed
+ctor new_cff(0) err MissingResource
+ctor new_cff2 err Malformed
+bytes sid-subrs-overflow axes=0 0100040400010400000001000000024100010400000001000000121d00000068111d0000000c1d0000009912000504000000010000000a00000012000000160000001c0000002056657273696f6e203141206e6f7469636546756c6c46616d696c79426f6c6400000004040000000100000002000000090000000f0000001b0ebd959f15200a0e959f15a9060eb3959f159fa9bdc7d1db080e1dffffffff131d0000000714
+cff header=1.0 names=1 top_dicts=1 strings=5 gsubrs=0
+  name 0 =41
+  name 1 -
+  string 0 =2e6e6f74646566
+  string 1 =7370616365
+  string 2 =6578636c616d
+  string 389 =526f6d616e
+  string 390 =53656d69626f6c64
+  string 391 =56657273696f6e2031
+  string 392 =41206e6f74696365
+  string 393 =46756c6c
+  string 394 =46616d696c79
+  string 395 =426f6c64
+  string 396 -
+  charset 0 -
+  charset 1 -
+ctor new(0) ok version=1 upem=1000
+ctor new(1) err Malformed
+ctor new(65536) err Malformed
+ctor new_cff(0) ok version=1 upem=1000
+ctor new_cff2 err Malformed
+props version=1 upem=1000 cid=0 glyphs=4 subfonts=1 gsubrs=0 charstrings=4 strings=5 matrix=- vstore=0 data=165
+  string 0 =2e6e6f74646566
+  string 1 =7370616365
+  string 2 =6578636c616d
+  string 389 =526f6d616e
+  string 390 =53656d69626f6c64
+  string 391 =56657273696f6e2031
+  string 392 =41206e6f74696365
+  string 393 =46756c6c
+  string 394 =46616d696c79
+  string 395 =426f6c64
+  string 396 -
+  charset n=4 0 1 2 3
+  metadata name==41 version=- notice=- copyright=- full=- family=- weight=- bbox=00000000,00000000,00000000,00000000 italic=00000000 pitch=0 upos=ff9c0000 uthick=00320000
+subfont 0 coords - err Malformed
+  hinted err Malformed
+subfont 1 coords - err Malformed
+  hinted err Malformed
+glyph 0 subfont=0
+  at - subfont err Malformed
+glyph 1 subfont=0
+  at - subfont err Malformed
+glyph 2 subfont=0
+  at - subfont err Malformed
+glyph 3 subfont=0
+  at - subfont err Malformed
+glyph 4 subfont=0
+  at - subfont err Malformed
+bytes sid-subrs-oob axes=0 0100040400010400000001000000024100010400000001000000121d00000068111d000000061d0000009912000504000000010000000a00000012000000160000001c0000002056657273696f6e203141206e6f7469636546756c6c46616d696c79426f6c6400000004040000000100000002000000090000000f0000001b0ebd959f15200a0e959f15a9060eb3959f159fa9bdc7d1db080e1d0000c35013
+cff header=1.0 names=1 top_dicts=1 strings=5 gsubrs=0
+  name 0 =41
+  name 1 -
+  string 0 =2e6e6f74646566
+  string 1 =7370616365
+  string 2 =6578636c616d
+  string 389 =526f6d616e
+  string 390 =53656d69626f6c64
+  string 391 =56657273696f6e2031
+  string 392 =41206e6f74696365
+  string 393 =46756c6c
+  string 394 =46616d696c79
+  string 395 =426f6c64
+  string 396 -
+  charset 0 -
+  charset 1 -
+ctor new(0) ok version=1 upem=1000
+ctor new(1) err Malformed
+ctor new(65536) err Malformed
+ctor new_cff(0) ok version=1 upem=1000
+ctor new_cff2 err Malformed
+props version=1 upem=1000 cid=0 glyphs=4 subfonts=1 gsubrs=0 charstrings=4 strings=5 matrix=- vstore=0 data=159
+  string 0 =2e6e6f74646566
+  string 1 =7370616365
+  string 2 =6578636c616d
+  string 389 =526f6d616e
+  string 390 =53656d69626f6c64
+  string 391 =56657273696f6e2031
+  string 392 =41206e6f74696365
+  string 393 =46756c6c
+  string 394 =46616d696c79
+  string 395 =426f6c64
+  string 396 -
+  charset n=4 0 1 2 3
+  metadata name==41 version=- notice=- copyright=- full=- family=- weight=- bbox=00000000,00000000,00000000,00000000 italic=00000000 pitch=0 upos=ff9c0000 uthick=00320000
+subfont 0 coords - subrs=50153 default=- nominal=00000000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=50153 default=- nominal=00000000 matrix=- vs=0 blues=[] fblues=[] oblues=[] foblues=[] scale=00000a25 shift=00070000 fuzz=00010000 lang=0
+subfont 1 coords - subrs=50153 default=- nominal=00000000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=50153 default=- nominal=00000000 matrix=- vs=0 blues=[] fblues=[] oblues=[] foblues=[] scale=00000a25 shift=00070000 fuzz=00010000 lang=0
+glyph 0 subfont=0
+  at -
+    width err Malformed
+    eval err Malformed
+    advance - err Malformed
+    advance 16 err Malformed
+    advance 72 err Malformed
+    dextents err Malformed
+    extents - err Malformed
+    extents 16 err Malformed
+    draw -
+    = err Malformed
+    draw 16
+    = err Malformed
+glyph 1 subfont=0
+  at -
+    width err Malformed
+    eval err Malformed
+    advance - err Malformed
+    advance 16 err Malformed
+    advance 72 err Malformed
+    dextents err Malformed
+    extents - err Malformed
+    extents 16 err Malformed
+    draw -
+    = err Malformed
+    draw 16
+    = err Malformed
+glyph 2 subfont=0
+  at -
+    width err Malformed
+    eval err Malformed
+    advance - err Malformed
+    advance 16 err Malformed
+    advance 72 err Malformed
+    dextents err Malformed
+    extents - err Malformed
+    extents 16 err Malformed
+    draw -
+    = err Malformed
+    draw 16
+    = err Malformed
+glyph 3 subfont=0
+  at -
+    width err Malformed
+    eval err Malformed
+    advance - err Malformed
+    advance 16 err Malformed
+    advance 72 err Malformed
+    dextents err Malformed
+    extents - err Malformed
+    extents 16 err Malformed
+    draw -
+    = err Malformed
+    draw 16
+    = err Malformed
+glyph 4 subfont=0
+  at -
+    width err Malformed
+    eval err Malformed
+    advance - err Malformed
+    advance 16 err Malformed
+    advance 72 err Malformed
+    dextents err Malformed
+    extents - err Malformed
+    extents 16 err Malformed
+    draw -
+    = err Malformed
+    draw 16
+    = err Malformed
+bytes sid-charset-matrix axes=0 01000404000104000000010000000241000104000000010000003e1d00000094111d000000631d000000c5121d000001370f1d00000137101e0a0005ff1d000000001e0a0001ff1e0a0005ff1d000000001d000000000c07000504000000010000000a00000012000000160000001c0000002056657273696f6e203141206e6f7469636546756c6c46616d696c79426f6c6400000004040000000100000002000000090000000f0000001b0ebd959f15200a0e959f15a9060eb3959f159fa9bdc7d1db080e1dfffffff61d0000000a1d000001f41d0000000a061dffffff061d0000000a071dfffffff41d0000000c081dfffffefc1d0000000a091e0a05ff0c091d000000050c0a1d000000020c0b1d000000010c111d00000063131e500a75ff141ee300a5ff150001040000000100000005959f050b0001870188270f
+cff header=1.0 names=1 top_dicts=1 strings=5 gsubrs=0
+  name 0 =41
+  name 1 -
+  string 0 =2e6e6f74646566
+  string 1 =7370616365
+  string 2 =6578636c616d
+  string 389 =526f6d616e
+  string 390 =53656d69626f6c64
+  string 391 =56657273696f6e2031
+  string 392 =41206e6f74696365
+  string 393 =46756c6c
+  string 394 =46616d696c79
+  string 395 =426f6c64
+  string 396 -
+  charset 0 n=4 0 391 392 9999
+  charset 1 -
+ctor new(0) ok version=1 upem=2000
+ctor new(1) err Malformed
+ctor new(65536) err Malformed
+ctor new_cff(0) ok version=1 upem=2000
+ctor new_cff2 err Malformed
+props version=1 upem=2000 cid=0 glyphs=4 subfonts=1 gsubrs=0 charstrings=4 strings=5 matrix=00010000,00000000,00003333,00010000,00000000,00000000/2000 vstore=0 data=318
+  string 0 =2e6e6f74646566
+  string 1 =7370616365
+  string 2 =6578636c616d
+  string 389 =526f6d616e
+  string 390 =53656d69626f6c64
+  string 391 =56657273696f6e2031
+  string 392 =41206e6f74696365
+  string 393 =46756c6c
+  string 394 =46616d696c79
+  string 395 =426f6c64
+  string 396 -
+  charset n=4 0 391 392 9999
+  metadata name==41 version=- notice=- copyright=- full=- family=- weight=- bbox=00000000,00000000,00000000,00000000 italic=00000000 pitch=0 upos=ff9c0000 uthick=00320000
+subfont 0 coords - subrs=296 default=01f40000 nominal=fed30000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00003333,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00003333,00010000,00000000,00000000 scale=00008312
+  transform 72 matrix=00010000,00000000,00003333,00010000,00000000,00000000 scale=00024dd3
+  hinted subrs=296 default=01f40000 nominal=fed30000 matrix=- vs=0 blues=[fff60000:00000000,01f40000:01fe0000] fblues=[fff40000:00000000] oblues=[ff060000:ff100000] foblues=[fefc0000:ff060000] scale=00000ccd shift=00050000 fuzz=00020000 lang=1
+subfont 1 coords - subrs=296 default=01f40000 nominal=fed30000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00003333,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00003333,00010000,00000000,00000000 scale=00008312
+  transform 72 matrix=00010000,00000000,00003333,00010000,00000000,00000000 scale=00024dd3
+  hinted subrs=296 default=01f40000 nominal=fed30000 matrix=- vs=0 blues=[fff60000:00000000,01f40000:01fe0000] fblues=[fff40000:00000000] oblues=[ff060000:ff100000] foblues=[fefc0000:ff060000] scale=00000ccd shift=00050000 fuzz=00020000 lang=1
+glyph 0 subfont=0
+  at -
+    width 01f40000
+    eval 01f40000
+    advance - 0x43fa0000
+    advance 16 0x40800000
+    advance 72 0x41900000
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = 0x43fa0000
+    draw 16
+    = 0x40800000
+glyph 1 subfont=0
+  at -
+    width ff050000
+    eval ff050000
+    advance - 0x00000000
+    advance 16 0x00000000
+    advance 72 0x00000000
+    dextents 000e0000,00140000,001c0000,00280000
+    extents - 0x41600000,0x41a00000,0x41e00000,0x42200000
+    extents 16 0x3de00000,0x3e200000,0x3e600000,0x3ea00000
+    draw -
+    m 0x41600000 0x41a00000
+    l 0x41e00000 0x42200000
+    z
+    = 0x00000000
+    draw 16
+    m 0x3de00000 0x3e200000
+    l 0x3e600000 0x3ea00000
+    z
+    = 0x00000000
+glyph 2 subfont=0
+  at -
+    width 01f40000
+    eval 01f40000
+    advance - 0x43fa0000
+    advance 16 0x40800000
+    advance 72 0x41900000
+    dextents 000e0000,00140000,002c0000,00140000
+    extents - 0x41600000,0x41a00000,0x42300000,0x41a00000
+    extents 16 0x3de00000,0x3e200000,0x3eb80000,0x3e200000
+    draw -
+    m 0x41600000 0x41a00000
+    l 0x42300000 0x41a00000
+    z
+    = 0x43fa0000
+    draw 16
+    m 0x3de00000 0x3e200000
+    l 0x3eb80000 0x3e200000
+    z
+    = 0x40800000
+glyph 3 subfont=0
+  at -
+    width fefb0000
+    eval fefb0000
+    advance - 0x00000000
+    advance 16 0x00000000
+    advance 72 0x00000000
+    dextents 000e0000,00140000,00bc0000,00be0000
+    extents - 0x41600000,0x41a00000,0x433c0000,0x433e0000
+    extents 16 0x3de00000,0x3e200000,0x3fc00000,0x3fc20000
+    draw -
+    m 0x41600000 0x41a00000
+    c 0x42200000 0x42480000 0x42cc0000 0x42dc0000 0x433c0000 0x433e0000
+    z
+    = 0x00000000
+    draw 16
+    m 0x3de00000 0x3e200000
+    c 0x3ea00000 0x3ed00000 0x3f500000 0x3f600000 0x3fc00000 0x3fc20000
+    z
+    = 0x00000000
+glyph 4 subfont=0
+  at -
+    width err Malformed
+    eval err Malformed
+    advance - err Malformed
+    advance 16 err Malformed
+    advance 72 err Malformed
+    dextents err Malformed
+    extents - err Malformed
+    extents 16 err Malformed
+    draw -
+    = err Malformed
+    draw 16
+    = err Malformed
+bytes sid-charset-huge axes=0 0100040400010400000001000000024100010400000001000000181d0000006e111d000000631d0000009f121dffffffff0f000504000000010000000a00000012000000160000001c0000002056657273696f6e203141206e6f7469636546756c6c46616d696c79426f6c6400000004040000000100000002000000090000000f0000001b0ebd959f15200a0e959f15a9060eb3959f159fa9bdc7d1db080e1dfffffff61d0000000a1d000001f41d0000000a061dffffff061d0000000a071dfffffff41d0000000c081dfffffefc1d0000000a091e0a05ff0c091d000000050c0a1d000000020c0b1d000000010c111d00000063131e500a75ff141ee300a5ff150001040000000100000005959f050b
+cff header=1.0 names=1 top_dicts=1 strings=5 gsubrs=0
+  name 0 =41
+  name 1 -
+  string 0 =2e6e6f74646566
+  string 1 =7370616365
+  string 2 =6578636c616d
+  string 389 =526f6d616e
+  string 390 =53656d69626f6c64
+  string 391 =56657273696f6e2031
+  string 392 =41206e6f74696365
+  string 393 =46756c6c
+  string 394 =46616d696c79
+  string 395 =426f6c64
+  string 396 -
+  charset 0 -
+  charset 1 -
+ctor new(0) ok version=1 upem=1000
+ctor new(1) err Malformed
+ctor new(65536) err Malformed
+ctor new_cff(0) ok version=1 upem=1000
+ctor new_cff2 err Malformed
+props version=1 upem=1000 cid=0 glyphs=4 subfonts=1 gsubrs=0 charstrings=4 strings=5 matrix=- vstore=0 data=273
+  string 0 =2e6e6f74646566
+  string 1 =7370616365
+  string 2 =6578636c616d
+  string 389 =526f6d616e
+  string 390 =53656d69626f6c64
+  string 391 =56657273696f6e2031
+  string 392 =41206e6f74696365
+  string 393 =46756c6c
+  string 394 =46616d696c79
+  string 395 =426f6c64
+  string 396 -
+  charset -
+  metadata name==41 version=- notice=- copyright=- full=- family=- weight=- bbox=00000000,00000000,00000000,00000000 italic=00000000 pitch=0 upos=ff9c0000 uthick=00320000
+subfont 0 coords - subrs=258 default=01f40000 nominal=fed30000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=258 default=01f40000 nominal=fed30000 matrix=- vs=0 blues=[fff60000:00000000,01f40000:01fe0000] fblues=[fff40000:00000000] oblues=[ff060000:ff100000] foblues=[fefc0000:ff060000] scale=00000ccd shift=00050000 fuzz=00020000 lang=1
+subfont 1 coords - subrs=258 default=01f40000 nominal=fed30000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=258 default=01f40000 nominal=fed30000 matrix=- vs=0 blues=[fff60000:00000000,01f40000:01fe0000] fblues=[fff40000:00000000] oblues=[ff060000:ff100000] foblues=[fefc0000:ff060000] scale=00000ccd shift=00050000 fuzz=00020000 lang=1
+glyph 0 subfont=0
+  at -
+    width 01f40000
+    eval 01f40000
+    advance - 0x43fa0000
+    advance 16 0x41000000
+    advance 72 0x42100000
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = 0x43fa0000
+    draw 16
+    = 0x41000000
+glyph 1 subfont=0
+  at -
+    width ff050000
+    eval ff050000
+    advance - 0x00000000
+    advance 16 0x00000000
+    advance 72 0x00000000
+    dextents 000a0000,00140000,00140000,00280000
+    extents - 0x41200000,0x41a00000,0x41a00000,0x42200000
+    extents 16 0x3e200000,0x3ea00000,0x3ea00000,0x3f240000
+    draw -
+    m 0x41200000 0x41a00000
+    l 0x41a00000 0x42200000
+    z
+    = 0x00000000
+    draw 16
+    m 0x3e200000 0x3ea00000
+    l 0x3ea00000 0x3f240000
+    z
+    = 0x00000000
+glyph 2 subfont=0
+  at -
+    width 01f40000
+    eval 01f40000
+    advance - 0x43fa0000
+    advance 16 0x41000000
+    advance 72 0x42100000
+    dextents 000a0000,00140000,00280000,00140000
+    extents - 0x41200000,0x41a00000,0x42200000,0x41a00000
+    extents 16 0x3e200000,0x3ea00000,0x3f240000,0x3ea00000
+    draw -
+    m 0x41200000 0x41a00000
+    l 0x42200000 0x41a00000
+    z
+    = 0x43fa0000
+    draw 16
+    m 0x3e200000 0x3ea00000
+    l 0x3f240000 0x3ea00000
+    z
+    = 0x41000000
+glyph 3 subfont=0
+  at -
+    width fefb0000
+    eval fefb0000
+    advance - 0x00000000
+    advance 16 0x00000000
+    advance 72 0x00000000
+    dextents 000a0000,00140000,00960000,00be0000
+    extents - 0x41200000,0x41a00000,0x43160000,0x433e0000
+    extents 16 0x3e200000,0x3ea00000,0x401a0000,0x40430000
+    draw -
+    m 0x41200000 0x41a00000
+    c 0x41f00000 0x42480000 0x42a00000 0x42dc0000 0x43160000 0x433e0000
+    z
+    = 0x00000000
+    draw 16
+    m 0x3e200000 0x3ea00000
+    c 0x3ef80000 0x3f4c0000 0x3fa40000 0x3fe20000 0x401a0000 0x40430000
+    z
+    = 0x00000000
+glyph 4 subfont=0
+  at -
+    width err Malformed
+    eval err Malformed
+    advance - err Malformed
+    advance 16 err Malformed
+    advance 72 err Malformed
+    dextents err Malformed
+    extents - err Malformed
+    extents 16 err Malformed
+    draw -
+    = err Malformed
+    draw 16
+    = err Malformed
+bytes sid-charset-oob axes=0 0100040400010400000001000000024100010400000001000000181d0000006e111d000000631d0000009f121d000111700f000504000000010000000a00000012000000160000001c0000002056657273696f6e203141206e6f7469636546756c6c46616d696c79426f6c6400000004040000000100000002000000090000000f0000001b0ebd959f15200a0e959f15a9060eb3959f159fa9bdc7d1db080e1dfffffff61d0000000a1d000001f41d0000000a061dffffff061d0000000a071dfffffff41d0000000c081dfffffefc1d0000000a091e0a05ff0c091d000000050c0a1d000000020c0b1d000000010c111d00000063131e500a75ff141ee300a5ff150001040000000100000005959f050b
+cff header=1.0 names=1 top_dicts=1 strings=5 gsubrs=0
+  name 0 =41
+  name 1 -
+  string 0 =2e6e6f74646566
+  string 1 =7370616365
+  string 2 =6578636c616d
+  string 389 =526f6d616e
+  string 390 =53656d69626f6c64
+  string 391 =56657273696f6e2031
+  string 392 =41206e6f74696365
+  string 393 =46756c6c
+  string 394 =46616d696c79
+  string 395 =426f6c64
+  string 396 -
+  charset 0 -
+  charset 1 -
+ctor new(0) ok version=1 upem=1000
+ctor new(1) err Malformed
+ctor new(65536) err Malformed
+ctor new_cff(0) ok version=1 upem=1000
+ctor new_cff2 err Malformed
+props version=1 upem=1000 cid=0 glyphs=4 subfonts=1 gsubrs=0 charstrings=4 strings=5 matrix=- vstore=0 data=273
+  string 0 =2e6e6f74646566
+  string 1 =7370616365
+  string 2 =6578636c616d
+  string 389 =526f6d616e
+  string 390 =53656d69626f6c64
+  string 391 =56657273696f6e2031
+  string 392 =41206e6f74696365
+  string 393 =46756c6c
+  string 394 =46616d696c79
+  string 395 =426f6c64
+  string 396 -
+  charset -
+  metadata name==41 version=- notice=- copyright=- full=- family=- weight=- bbox=00000000,00000000,00000000,00000000 italic=00000000 pitch=0 upos=ff9c0000 uthick=00320000
+subfont 0 coords - subrs=258 default=01f40000 nominal=fed30000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=258 default=01f40000 nominal=fed30000 matrix=- vs=0 blues=[fff60000:00000000,01f40000:01fe0000] fblues=[fff40000:00000000] oblues=[ff060000:ff100000] foblues=[fefc0000:ff060000] scale=00000ccd shift=00050000 fuzz=00020000 lang=1
+subfont 1 coords - subrs=258 default=01f40000 nominal=fed30000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=258 default=01f40000 nominal=fed30000 matrix=- vs=0 blues=[fff60000:00000000,01f40000:01fe0000] fblues=[fff40000:00000000] oblues=[ff060000:ff100000] foblues=[fefc0000:ff060000] scale=00000ccd shift=00050000 fuzz=00020000 lang=1
+glyph 0 subfont=0
+  at -
+    width 01f40000
+    eval 01f40000
+    advance - 0x43fa0000
+    advance 16 0x41000000
+    advance 72 0x42100000
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = 0x43fa0000
+    draw 16
+    = 0x41000000
+glyph 1 subfont=0
+  at -
+    width ff050000
+    eval ff050000
+    advance - 0x00000000
+    advance 16 0x00000000
+    advance 72 0x00000000
+    dextents 000a0000,00140000,00140000,00280000
+    extents - 0x41200000,0x41a00000,0x41a00000,0x42200000
+    extents 16 0x3e200000,0x3ea00000,0x3ea00000,0x3f240000
+    draw -
+    m 0x41200000 0x41a00000
+    l 0x41a00000 0x42200000
+    z
+    = 0x00000000
+    draw 16
+    m 0x3e200000 0x3ea00000
+    l 0x3ea00000 0x3f240000
+    z
+    = 0x00000000
+glyph 2 subfont=0
+  at -
+    width 01f40000
+    eval 01f40000
+    advance - 0x43fa0000
+    advance 16 0x41000000
+    advance 72 0x42100000
+    dextents 000a0000,00140000,00280000,00140000
+    extents - 0x41200000,0x41a00000,0x42200000,0x41a00000
+    extents 16 0x3e200000,0x3ea00000,0x3f240000,0x3ea00000
+    draw -
+    m 0x41200000 0x41a00000
+    l 0x42200000 0x41a00000
+    z
+    = 0x43fa0000
+    draw 16
+    m 0x3e200000 0x3ea00000
+    l 0x3f240000 0x3ea00000
+    z
+    = 0x41000000
+glyph 3 subfont=0
+  at -
+    width fefb0000
+    eval fefb0000
+    advance - 0x00000000
+    advance 16 0x00000000
+    advance 72 0x00000000
+    dextents 000a0000,00140000,00960000,00be0000
+    extents - 0x41200000,0x41a00000,0x43160000,0x433e0000
+    extents 16 0x3e200000,0x3ea00000,0x401a0000,0x40430000
+    draw -
+    m 0x41200000 0x41a00000
+    c 0x41f00000 0x42480000 0x42a00000 0x42dc0000 0x43160000 0x433e0000
+    z
+    = 0x00000000
+    draw 16
+    m 0x3e200000 0x3ea00000
+    c 0x3ef80000 0x3f4c0000 0x3fa40000 0x3fe20000 0x401a0000 0x40430000
+    z
+    = 0x00000000
+glyph 4 subfont=0
+  at -
+    width err Malformed
+    eval err Malformed
+    advance - err Malformed
+    advance 16 err Malformed
+    advance 72 err Malformed
+    dextents err Malformed
+    extents - err Malformed
+    extents 16 err Malformed
+    draw -
+    = err Malformed
+    draw 16
+    = err Malformed
+bytes cid-fdselect3 axes=0 0100040400010400000001000000024100010400000001000000441d000001871d000001881d000000000c1e1d0000009a111d000000f40c241d000000e90c251e0a002f1d000000001e0a0003ff1e0a002f1d000000001d000000000c07000504000000010000000a00000012000000160000001c0000002056657273696f6e203141206e6f7469636546756c6c46616d696c79426f6c6400000004040000000100000002000000090000000f0000001b0ebd959f15200a0e959f15a9060eb3959f159fa9bdc7d1db080e1d00000064141d0000000a151d000000c8141dffffffec151d00000001160300020000000002010004000204000000010000000c000000331d0000000c1d000000cb121d000000121d000000d7121e0a5f1d000000001d000000001e0a5f1d000000001d000000000c07
+cff header=1.0 names=1 top_dicts=1 strings=5 gsubrs=0
+  name 0 =41
+  name 1 -
+  string 0 =2e6e6f74646566
+  string 1 =7370616365
+  string 2 =6578636c616d
+  string 389 =526f6d616e
+  string 390 =53656d69626f6c64
+  string 391 =56657273696f6e2031
+  string 392 =41206e6f74696365
+  string 393 =46756c6c
+  string 394 =46616d696c79
+  string 395 =426f6c64
+  string 396 -
+  charset 0 -
+  charset 1 -
+ctor new(0) ok version=1 upem=500
+ctor new(1) err Malformed
+ctor new(65536) err Malformed
+ctor new_cff(0) ok version=1 upem=500
+ctor new_cff2 err Malformed
+props version=1 upem=500 cid=1 glyphs=4 subfonts=2 gsubrs=0 charstrings=4 strings=- matrix=00010000,00000000,00002667,00010000,00000000,00000000/500 vstore=0 data=309
+  string 0 =2e6e6f74646566
+  string 1 =7370616365
+  string 2 =6578636c616d
+  string 389 =526f6d616e
+  string 390 =53656d69626f6c64
+  string 391 -
+  charset n=4 0 1 2 3
+  metadata name==41 version=- notice=- copyright=- full=- family=- weight=- bbox=00000000,00000000,00000000,00000000 italic=00000000 pitch=0 upos=ff9c0000 uthick=00320000
+subfont 0 coords - subrs=0 default=00640000 nominal=000a0000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00002667,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00002667,00010000,00000000,00000000 scale=00020c4a
+  transform 72 matrix=00010000,00000000,00002667,00010000,00000000,00000000 scale=0009374c
+  hinted subrs=0 default=00640000 nominal=000a0000 matrix=- vs=0 blues=[] fblues=[] oblues=[] foblues=[] scale=00000a25 shift=00070000 fuzz=00010000 lang=0
+subfont 1 coords - subrs=0 default=00c80000 nominal=ffec0000 matrix=00050000,00000000,00000000,00050000,00000000,00000000/10 vs=0
+  transform - matrix=00010000,00000000,00002668,00010000,00000000,00000000 scale=00200000
+  transform 16 matrix=00010000,00000000,00002668,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00002668,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=0 default=00c80000 nominal=ffec0000 matrix=00050000,00000000,00000000,00050000,00000000,00000000/10 vs=0 blues=[] fblues=[] oblues=[] foblues=[] scale=00000a25 shift=00070000 fuzz=00010000 lang=0
+subfont 2 coords - err Malformed
+  hinted err Malformed
+glyph 0 subfont=0
+  at -
+    width 00640000
+    eval 00640000
+    advance - 0x42c80000
+    advance 16 0x404d0000
+    advance 72 0x41668000
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = 0x42c80000
+    draw 16
+    = 0x404d0000
+glyph 1 subfont=0
+  at -
+    width 003c0000
+    eval err Malformed
+    advance - 0x42700000
+    advance 16 0x3ff60000
+    advance 72 0x410a4000
+    dextents err Malformed
+    extents - err Malformed
+    extents 16 err Malformed
+    draw -
+    = err Malformed
+    draw 16
+    = err Malformed
+glyph 2 subfont=1
+  at -
+    width 00640000
+    eval 00c80000
+    advance - 0x42c80000
+    advance 16 0x404d0000
+    advance 72 0x41668000
+    dextents 00068000,000a0000,00158000,000a0000
+    extents - 0x40d00000,0x41200000,0x41ac0000,0x41200000
+    extents 16 0x3e500000,0x3ea00000,0x3f300000,0x3ea00000
+    draw -
+    m 0x40d00000 0x41200000
+    l 0x41ac0000 0x41200000
+    z
+    = 0x42c80000
+    draw 16
+    m 0x3e500000 0x3ea00000
+    l 0x3f300000 0x3ea00000
+    z
+    = 0x404d0000
+glyph 3 subfont=1
+  at -
+    width 000a0000
+    eval 00140000
+    advance - 0x41200000
+    advance 16 0x3ea00000
+    advance 72 0x3fb80000
+    dextents 00068000,000a0000,00598000,005f0000
+    extents - 0x40d00000,0x41200000,0x42b30000,0x42be0000
+    extents 16 0x3e500000,0x3ea00000,0x40370000,0x40430000
+    draw -
+    m 0x40d00000 0x41200000
+    c 0x41980000 0x41c80000 0x42420000 0x425c0000 0x42b30000 0x42be0000
+    z
+    = 0x41200000
+    draw 16
+    m 0x3e500000 0x3ea00000
+    c 0x3f1c0000 0x3f4c0000 0x3fc60000 0x3fe20000 0x40370000 0x40430000
+    z
+    = 0x3ea00000
+glyph 4 subfont=-
+  at -
+    width err Malformed
+    eval err Malformed
+    advance - err Malformed
+    advance 16 err Malformed
+    advance 72 err Malformed
+    dextents err Malformed
+    extents - err Malformed
+    extents 16 err Malformed
+    draw -
+    = err Malformed
+    draw 16
+    = err Malformed
+bytes cid-fd-no-private axes=0 0100040400010400000001000000024100010400000001000000441d000001871d000001881d000000000c1e1d0000009a111d000000f40c241d000000e90c251e0a002f1d000000001e0a0003ff1e0a002f1d000000001d000000000c07000504000000010000000a00000012000000160000001c0000002056657273696f6e203141206e6f7469636546756c6c46616d696c79426f6c6400000004040000000100000002000000090000000f0000001b0ebd959f15200a0e959f15a9060eb3959f159fa9bdc7d1db080e1d00000064141d0000000a151d000000c8141dffffffec151d00000001160300020000000002010004000204000000010000000c000000281d0000000c1d000000cb121e0a5f1d000000001d000000001e0a5f1d000000001d000000000c07
+cff header=1.0 names=1 top_dicts=1 strings=5 gsubrs=0
+  name 0 =41
+  name 1 -
+  string 0 =2e6e6f74646566
+  string 1 =7370616365
+  string 2 =6578636c616d
+  string 389 =526f6d616e
+  string 390 =53656d69626f6c64
+  string 391 =56657273696f6e2031
+  string 392 =41206e6f74696365
+  string 393 =46756c6c
+  string 394 =46616d696c79
+  string 395 =426f6c64
+  string 396 -
+  charset 0 -
+  charset 1 -
+ctor new(0) ok version=1 upem=500
+ctor new(1) err Malformed
+ctor new(65536) err Malformed
+ctor new_cff(0) ok version=1 upem=500
+ctor new_cff2 err Malformed
+props version=1 upem=500 cid=1 glyphs=4 subfonts=2 gsubrs=0 charstrings=4 strings=- matrix=00010000,00000000,00002667,00010000,00000000,00000000/500 vstore=0 data=298
+  string 0 =2e6e6f74646566
+  string 1 =7370616365
+  string 2 =6578636c616d
+  string 389 =526f6d616e
+  string 390 =53656d69626f6c64
+  string 391 -
+  charset n=4 0 1 2 3
+  metadata name==41 version=- notice=- copyright=- full=- family=- weight=- bbox=00000000,00000000,00000000,00000000 italic=00000000 pitch=0 upos=ff9c0000 uthick=00320000
+subfont 0 coords - subrs=0 default=00640000 nominal=000a0000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00002667,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00002667,00010000,00000000,00000000 scale=00020c4a
+  transform 72 matrix=00010000,00000000,00002667,00010000,00000000,00000000 scale=0009374c
+  hinted subrs=0 default=00640000 nominal=000a0000 matrix=- vs=0 blues=[] fblues=[] oblues=[] foblues=[] scale=00000a25 shift=00070000 fuzz=00010000 lang=0
+subfont 1 coords - err MissingResource
+  hinted err MissingResource
+subfont 2 coords - err Malformed
+  hinted err Malformed
+glyph 0 subfont=0
+  at -
+    width 00640000
+    eval 00640000
+    advance - 0x42c80000
+    advance 16 0x404d0000
+    advance 72 0x41668000
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = 0x42c80000
+    draw 16
+    = 0x404d0000
+glyph 1 subfont=0
+  at -
+    width 003c0000
+    eval err Malformed
+    advance - 0x42700000
+    advance 16 0x3ff60000
+    advance 72 0x410a4000
+    dextents err Malformed
+    extents - err Malformed
+    extents 16 err Malformed
+    draw -
+    = err Malformed
+    draw 16
+    = err Malformed
+glyph 2 subfont=1
+  at - subfont err MissingResource
+glyph 3 subfont=1
+  at - subfont err MissingResource
+glyph 4 subfont=-
+  at -
+    width err Malformed
+    eval err Malformed
+    advance - err Malformed
+    advance 16 err Malformed
+    advance 72 err Malformed
+    dextents err Malformed
+    extents - err Malformed
+    extents 16 err Malformed
+    draw -
+    = err Malformed
+    draw 16
+    = err Malformed
+bytes cid-fdselect-oob axes=0 0100040400010400000001000000024100010400000001000000441d000001871d000001881d000000000c1e1d0000009a111d000000f40c241d00015f900c251e0a002f1d000000001e0a0003ff1e0a002f1d000000001d000000000c07000504000000010000000a00000012000000160000001c0000002056657273696f6e203141206e6f7469636546756c6c46616d696c79426f6c6400000004040000000100000002000000090000000f0000001b0ebd959f15200a0e959f15a9060eb3959f159fa9bdc7d1db080e1d00000064141d0000000a151d000000c8141dffffffec151d00000001160300020000000002010004000204000000010000000c000000331d0000000c1d000000cb121d000000121d000000d7121e0a5f1d000000001d000000001e0a5f1d000000001d000000000c07
+cff header=1.0 names=1 top_dicts=1 strings=5 gsubrs=0
+  name 0 =41
+  name 1 -
+  string 0 =2e6e6f74646566
+  string 1 =7370616365
+  string 2 =6578636c616d
+  string 389 =526f6d616e
+  string 390 =53656d69626f6c64
+  string 391 =56657273696f6e2031
+  string 392 =41206e6f74696365
+  string 393 =46756c6c
+  string 394 =46616d696c79
+  string 395 =426f6c64
+  string 396 -
+  charset 0 -
+  charset 1 -
+ctor new(0) ok version=1 upem=500
+ctor new(1) err Malformed
+ctor new(65536) err Malformed
+ctor new_cff(0) ok version=1 upem=500
+ctor new_cff2 err Malformed
+props version=1 upem=500 cid=1 glyphs=4 subfonts=2 gsubrs=0 charstrings=4 strings=- matrix=00010000,00000000,00002667,00010000,00000000,00000000/500 vstore=0 data=309
+  string 0 =2e6e6f74646566
+  string 1 =7370616365
+  string 2 =6578636c616d
+  string 389 =526f6d616e
+  string 390 =53656d69626f6c64
+  string 391 -
+  charset n=4 0 1 2 3
+  metadata name==41 version=- notice=- copyright=- full=- family=- weight=- bbox=00000000,00000000,00000000,00000000 italic=00000000 pitch=0 upos=ff9c0000 uthick=00320000
+subfont 0 coords - subrs=0 default=00640000 nominal=000a0000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00002667,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00002667,00010000,00000000,00000000 scale=00020c4a
+  transform 72 matrix=00010000,00000000,00002667,00010000,00000000,00000000 scale=0009374c
+  hinted subrs=0 default=00640000 nominal=000a0000 matrix=- vs=0 blues=[] fblues=[] oblues=[] foblues=[] scale=00000a25 shift=00070000 fuzz=00010000 lang=0
+subfont 1 coords - subrs=0 default=00c80000 nominal=ffec0000 matrix=00050000,00000000,00000000,00050000,00000000,00000000/10 vs=0
+  transform - matrix=00010000,00000000,00002668,00010000,00000000,00000000 scale=00200000
+  transform 16 matrix=00010000,00000000,00002668,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00002668,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=0 default=00c80000 nominal=ffec0000 matrix=00050000,00000000,00000000,00050000,00000000,00000000/10 vs=0 blues=[] fblues=[] oblues=[] foblues=[] scale=00000a25 shift=00070000 fuzz=00010000 lang=0
+subfont 2 coords - err Malformed
+  hinted err Malformed
+glyph 0 subfont=0
+  at -
+    width 00640000
+    eval 00640000
+    advance - 0x42c80000
+    advance 16 0x404d0000
+    advance 72 0x41668000
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = 0x42c80000
+    draw 16
+    = 0x404d0000
+glyph 1 subfont=0
+  at -
+    width 003c0000
+    eval err Malformed
+    advance - 0x42700000
+    advance 16 0x3ff60000
+    advance 72 0x410a4000
+    dextents err Malformed
+    extents - err Malformed
+    extents 16 err Malformed
+    draw -
+    = err Malformed
+    draw 16
+    = err Malformed
+glyph 2 subfont=0
+  at -
+    width 00640000
+    eval 00640000
+    advance - 0x42c80000
+    advance 16 0x404d0000
+    advance 72 0x41668000
+    dextents 000d0000,00140000,002b0000,00140000
+    extents - 0x41500000,0x41a00000,0x422c0000,0x41a00000
+    extents 16 0x3ed80000,0x3f240000,0x3fb00000,0x3f240000
+    draw -
+    m 0x41500000 0x41a00000
+    l 0x422c0000 0x41a00000
+    z
+    = 0x42c80000
+    draw 16
+    m 0x3ed80000 0x3f240000
+    l 0x3fb00000 0x3f240000
+    z
+    = 0x404d0000
+glyph 3 subfont=0
+  at -
+    width 00320000
+    eval 00320000
+    advance - 0x42480000
+    advance 16 0x3fcc0000
+    advance 72 0x40e68000
+    dextents 000d0000,00140000,00b30000,00be0000
+    extents - 0x41500000,0x41a00000,0x43330000,0x433e0000
+    extents 16 0x3ed80000,0x3f240000,0x40b78000,0x40c28000
+    draw -
+    m 0x41500000 0x41a00000
+    c 0x42180000 0x42480000 0x42c20000 0x42dc0000 0x43330000 0x433e0000
+    z
+    = 0x42480000
+    draw 16
+    m 0x3ed80000 0x3f240000
+    c 0x3f9c0000 0x3fcc0000 0x40470000 0x40610000 0x40b78000 0x40c28000
+    z
+    = 0x3fcc0000
+glyph 4 subfont=0
+  at -
+    width err Malformed
+    eval err Malformed
+    advance - err Malformed
+    advance 16 err Malformed
+    advance 72 err Malformed
+    dextents err Malformed
+    extents - err Malformed
+    extents 16 err Malformed
+    draw -
+    = err Malformed
+    draw 16
+    = err Malformed
+bytes cid-fdselect-bad-format axes=0 0100040400010400000001000000024100010400000001000000441d000001871d000001881d000000000c1e1d0000009a111d000000ec0c241d000000e90c251e0a002f1d000000001e0a0003ff1e0a002f1d000000001d000000000c07000504000000010000000a00000012000000160000001c0000002056657273696f6e203141206e6f7469636546756c6c46616d696c79426f6c6400000004040000000100000002000000090000000f0000001b0ebd959f15200a0e959f15a9060eb3959f159fa9bdc7d1db080e1d00000064141d0000000a151d000000c8141dffffffec151d0000000116070000000204000000010000000c000000331d0000000c1d000000cb121d000000121d000000d7121e0a5f1d000000001d000000001e0a5f1d000000001d000000000c07
+cff header=1.0 names=1 top_dicts=1 strings=5 gsubrs=0
+  name 0 =41
+  name 1 -
+  string 0 =2e6e6f74646566
+  string 1 =7370616365
+  string 2 =6578636c616d
+  string 389 =526f6d616e
+  string 390 =53656d69626f6c64
+  string 391 =56657273696f6e2031
+  string 392 =41206e6f74696365
+  string 393 =46756c6c
+  string 394 =46616d696c79
+  string 395 =426f6c64
+  string 396 -
+  charset 0 -
+  charset 1 -
+ctor new(0) ok version=1 upem=500
+ctor new(1) err Malformed
+ctor new(65536) err Malformed
+ctor new_cff(0) ok version=1 upem=500
+ctor new_cff2 err Malformed
+props version=1 upem=500 cid=1 glyphs=4 subfonts=2 gsubrs=0 charstrings=4 strings=- matrix=00010000,00000000,00002667,00010000,00000000,00000000/500 vstore=0 data=301
+  string 0 =2e6e6f74646566
+  string 1 =7370616365
+  string 2 =6578636c616d
+  string 389 =526f6d616e
+  string 390 =53656d69626f6c64
+  string 391 -
+  charset n=4 0 1 2 3
+  metadata name==41 version=- notice=- copyright=- full=- family=- weight=- bbox=00000000,00000000,00000000,00000000 italic=00000000 pitch=0 upos=ff9c0000 uthick=00320000
+subfont 0 coords - subrs=0 default=00640000 nominal=000a0000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00002667,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00002667,00010000,00000000,00000000 scale=00020c4a
+  transform 72 matrix=00010000,00000000,00002667,00010000,00000000,00000000 scale=0009374c
+  hinted subrs=0 default=00640000 nominal=000a0000 matrix=- vs=0 blues=[] fblues=[] oblues=[] foblues=[] scale=00000a25 shift=00070000 fuzz=00010000 lang=0
+subfont 1 coords - subrs=0 default=00c80000 nominal=ffec0000 matrix=00050000,00000000,00000000,00050000,00000000,00000000/10 vs=0
+  transform - matrix=00010000,00000000,00002668,00010000,00000000,00000000 scale=00200000
+  transform 16 matrix=00010000,00000000,00002668,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00002668,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=0 default=00c80000 nominal=ffec0000 matrix=00050000,00000000,00000000,00050000,00000000,00000000/10 vs=0 blues=[] fblues=[] oblues=[] foblues=[] scale=00000a25 shift=00070000 fuzz=00010000 lang=0
+subfont 2 coords - err Malformed
+  hinted err Malformed
+glyph 0 subfont=0
+  at -
+    width 00640000
+    eval 00640000
+    advance - 0x42c80000
+    advance 16 0x404d0000
+    advance 72 0x41668000
+    dextents -
+    extents - -
+    extents 16 -
+    draw -
+    = 0x42c80000
+    draw 16
+    = 0x404d0000
+glyph 1 subfont=0
+  at -
+    width 003c0000
+    eval err Malformed
+    advance - 0x42700000
+    advance 16 0x3ff60000
+    advance 72 0x410a4000
+    dextents err Malformed
+    extents - err Malformed
+    extents 16 err Malformed
+    draw -
+    = err Malformed
+    draw 16
+    = err Malformed
+glyph 2 subfont=0
+  at -
+    width 00640000
+    eval 00640000
+    advance - 0x42c80000
+    advance 16 0x404d0000
+    advance 72 0x41668000
+    dextents 000d0000,00140000,002b0000,00140000
+    extents - 0x41500000,0x41a00000,0x422c0000,0x41a00000
+    extents 16 0x3ed80000,0x3f240000,0x3fb00000,0x3f240000
+    draw -
+    m 0x41500000 0x41a00000
+    l 0x422c0000 0x41a00000
+    z
+    = 0x42c80000
+    draw 16
+    m 0x3ed80000 0x3f240000
+    l 0x3fb00000 0x3f240000
+    z
+    = 0x404d0000
+glyph 3 subfont=0
+  at -
+    width 00320000
+    eval 00320000
+    advance - 0x42480000
+    advance 16 0x3fcc0000
+    advance 72 0x40e68000
+    dextents 000d0000,00140000,00b30000,00be0000
+    extents - 0x41500000,0x41a00000,0x43330000,0x433e0000
+    extents 16 0x3ed80000,0x3f240000,0x40b78000,0x40c28000
+    draw -
+    m 0x41500000 0x41a00000
+    c 0x42180000 0x42480000 0x42c20000 0x42dc0000 0x43330000 0x433e0000
+    z
+    = 0x42480000
+    draw 16
+    m 0x3ed80000 0x3f240000
+    c 0x3f9c0000 0x3fcc0000 0x40470000 0x40610000 0x40b78000 0x40c28000
+    z
+    = 0x3fcc0000
+glyph 4 subfont=0
+  at -
+    width err Malformed
+    eval err Malformed
+    advance - err Malformed
+    advance 16 err Malformed
+    advance 72 err Malformed
+    dextents err Malformed
+    extents - err Malformed
+    extents 16 err Malformed
+    draw -
+    = err Malformed
+    draw 16
+    = err Malformed
+bytes cff2-no-fdarray axes=0 02000500061d0000000f1100000000000000020400000001000000060000000b959f15a9068b8b159506
+cff2 header=2.0 size=5 top=1d0000000f11 gsubrs=0
+ctor new(0) err MissingResource
+ctor new(1) err MissingResource
+ctor new(65536) err MissingResource
+ctor new_cff(0) err Malformed
+ctor new_cff2 err MissingResource
+bytes cff2-vstore-overflow axes=0 02000500131d0000001c111d000000370c241dffffffff1800000000000000020400000001000000060000000b959f15a9068b8b15950600000001040000000100000001
+cff2 header=2.0 size=5 top=1d0000001c111d000000370c241dffffffff18 gsubrs=0
+ctor new(0) err Malformed
+ctor new(1) err Malformed
+ctor new(65536) err Malformed
+ctor new_cff(0) err Malformed
+ctor new_cff2 err Malformed
+bytes cff2-vstore-overflow2 axes=0 02000500131d0000001c111d000000370c241dfffffffe1800000000000000020400000001000000060000000b959f15a9068b8b15950600000001040000000100000001
+cff2 header=2.0 size=5 top=1d0000001c111d000000370c241dfffffffe18 gsubrs=0
+ctor new(0) err Malformed
+ctor new(1) err Malformed
+ctor new(65536) err Malformed
+ctor new_cff(0) err Malformed
+ctor new_cff2 err Malformed
+bytes cff2-vstore-oob axes=0 02000500131d0000001c111d000000370c241d0000ea601800000000000000020400000001000000060000000b959f15a9068b8b15950600000001040000000100000001
+cff2 header=2.0 size=5 top=1d0000001c111d000000370c241d0000ea6018 gsubrs=0
+ctor new(0) err Malformed
+ctor new(1) err Malformed
+ctor new(65536) err Malformed
+ctor new_cff(0) err Malformed
+ctor new_cff2 err Malformed
+bytes cff2-fdselect4 axes=0 02000500141d0000001d111d000000530c241d0000003e0c2500000000000000020400000001000000060000000b959f15a9068b8b1595061dffffffe2150400000002000000000001000000010000000000020000000204000000010000000c000000171d000000061d00000038121d000000061d0000003812
+cff2 header=2.0 size=5 top=1d0000001d111d000000530c241d0000003e0c25 gsubrs=0
+ctor new(0) ok version=2 upem=1000
+ctor new(1) ok version=2 upem=1000
+ctor new(65536) ok version=2 upem=1000
+ctor new_cff(0) err Malformed
+ctor new_cff2 ok version=2 upem=1000
+props version=2 upem=1000 cid=0 glyphs=2 subfonts=2 gsubrs=0 charstrings=2 strings=- matrix=- vstore=0 data=122
+  string 0 =2e6e6f74646566
+  string 1 =7370616365
+  string 2 =6578636c616d
+  string 389 =526f6d616e
+  string 390 =53656d69626f6c64
+  string 391 -
+  charset -
+  metadata -
+subfont 0 coords - subrs=0 default=- nominal=ffe20000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=0 default=- nominal=ffe20000 matrix=- vs=0 blues=[] fblues=[] oblues=[] foblues=[] scale=00000a25 shift=00070000 fuzz=00010000 lang=0
+subfont 1 coords - subrs=0 default=- nominal=ffe20000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=0 default=- nominal=ffe20000 matrix=- vs=0 blues=[] fblues=[] oblues=[] foblues=[] scale=00000a25 shift=00070000 fuzz=00010000 lang=0
+subfont 2 coords - err Malformed
+  hinted err Malformed
+glyph 0 subfont=1
+  at -
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 000a0000,00140000,00280000,00140000
+    extents - 0x41200000,0x41a00000,0x42200000,0x41a00000
+    extents 16 0x3e200000,0x3ea00000,0x3f240000,0x3ea00000
+    draw -
+    m 0x41200000 0x41a00000
+    l 0x42200000 0x41a00000
+    z
+    = -
+    draw 16
+    m 0x3e200000 0x3ea00000
+    l 0x3f240000 0x3ea00000
+    z
+    = -
+glyph 1 subfont=0
+  at -
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00000000,00000000,000a0000,00000000
+    extents - 0x00000000,0x00000000,0x41200000,0x00000000
+    extents 16 0x00000000,0x00000000,0x3e200000,0x00000000
+    draw -
+    m 0x00000000 0x00000000
+    l 0x41200000 0x00000000
+    z
+    = -
+    draw 16
+    m 0x00000000 0x00000000
+    l 0x3e200000 0x00000000
+    z
+    = -
+glyph 2 subfont=-
+  at -
+    width err Malformed
+    eval err Malformed
+    advance - err Malformed
+    advance 16 err Malformed
+    advance 72 err Malformed
+    dextents err Malformed
+    extents - err Malformed
+    extents 16 err Malformed
+    draw -
+    = err Malformed
+    draw 16
+    = err Malformed
+bytes example axes=1 0200050007cf0c24c3119b1800000000002600010000000c00010000001c00010002c000e0000000c000c000e000000000000002000000010000000201010305200a200a00000001010105f706da12779ff86c9dae9af49a959fb39f8b8b8b8b859a8b8b97738b8b8c808b8b8b8d8b8b8c8a8b8b971706fb8e95869d8b8b8d1707779ff86d9dad9af39a959fb39f08fb8d95091ea0375f0c098b0c0bc26e9e8c170adb57f7028c170bb39a779f828a8d170c0cdb9557f702858b8d170c0df706130000000101011bbdbdef8c108b15f88827fb5c8c1006f88807fc88eff75c8c1006
+cff2 header=2.0 size=5 top=cf0c24c3119b18 gsubrs=0
+ctor new(0) ok version=2 upem=1000
+ctor new(1) ok version=2 upem=1000
+ctor new(65536) ok version=2 upem=1000
+ctor new_cff(0) err Malformed
+ctor new_cff2 ok version=2 upem=1000
+props version=2 upem=1000 cid=0 glyphs=2 subfonts=1 gsubrs=0 charstrings=2 strings=- matrix=- vstore=1 data=226
+  string 0 =2e6e6f74646566
+  string 1 =7370616365
+  string 2 =6578636c616d
+  string 389 =526f6d616e
+  string 390 =53656d69626f6c64
+  string 391 -
+  charset -
+  metadata -
+subfont 0 coords 0 subrs=193 default=- nominal=00000000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=193 default=- nominal=00000000 matrix=- vs=0 blues=[ffec0000:00000000,01d80000:01ea0000,020d0000:021c0000,02850000:02940000,029e0000:02b20000,02da0000:02ee0000] fblues=[ffec0000:00000000,01d90000:01eb0000,020d0000:021c0000,02840000:02930000,029d0000:02b10000,02d90000:02ed0000] oblues=[ff060000:ff100000] foblues=[ff070000:ff110000] scale=0000099a shift=00070000 fuzz=00000000 lang=0
+subfont 0 coords -16384 subrs=193 default=- nominal=00000000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=193 default=- nominal=00000000 matrix=- vs=0 blues=[ffec0000:00000000,01e70000:01f90000,02040000:02130000,02710000:02800000,028c0000:02a00000,02c70000:02db0000] fblues=[ffec0000:00000000,01d90000:01eb0000,020d0000:021c0000,02840000:02930000,029d0000:02b10000,02d90000:02ed0000] oblues=[ff180000:ff220000] foblues=[ff070000:ff110000] scale=0000099a shift=00070000 fuzz=00000000 lang=0
+subfont 0 coords 16384 subrs=193 default=- nominal=00000000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=193 default=- nominal=00000000 matrix=- vs=0 blues=[ffec0000:00000000,01d80000:01ea0000,020d0000:021c0000,02850000:02940000,029e0000:02b20000,02da0000:02ee0000] fblues=[ffec0000:00000000,01d90000:01eb0000,020d0000:021c0000,02840000:02930000,029d0000:02b10000,02d90000:02ed0000] oblues=[ff060000:ff100000] foblues=[ff070000:ff110000] scale=0000099a shift=00070000 fuzz=00000000 lang=0
+subfont 0 coords 8192 subrs=193 default=- nominal=00000000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=193 default=- nominal=00000000 matrix=- vs=0 blues=[ffec0000:00000000,01d80000:01ea0000,020d0000:021c0000,02850000:02940000,029e0000:02b20000,02da0000:02ee0000] fblues=[ffec0000:00000000,01d90000:01eb0000,020d0000:021c0000,02840000:02930000,029d0000:02b10000,02d90000:02ed0000] oblues=[ff060000:ff100000] foblues=[ff070000:ff110000] scale=0000099a shift=00070000 fuzz=00000000 lang=0
+subfont 0 coords -5000 subrs=193 default=- nominal=00000000 matrix=- vs=0
+  transform - matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=-
+  transform 16 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00010625
+  transform 72 matrix=00010000,00000000,00000000,00010000,00000000,00000000 scale=00049ba6
+  hinted subrs=193 default=- nominal=00000000 matrix=- vs=0 blues=[ffec0000:00000000,01d45680:01e65680,0210a980:021fa980,028945c0:029845c0,02a245c0:02b645c0,02dee200:02f2e200] fblues=[ffec0000:00000000,01d90000:01eb0000,020d0000:021c0000,02840000:02930000,029d0000:02b10000,02d90000:02ed0000] oblues=[ff02f2c0:ff0cf2c0] foblues=[ff070000:ff110000] scale=0000099a shift=00070000 fuzz=00000000 lang=0
+subfont 1 coords 0 err Malformed
+  hinted err Malformed
+subfont 1 coords -16384 err Malformed
+  hinted err Malformed
+subfont 1 coords 16384 err Malformed
+  hinted err Malformed
+subfont 1 coords 8192 err Malformed
+  hinted err Malformed
+subfont 1 coords -5000 err Malformed
+  hinted err Malformed
+glyph 0 subfont=0
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00320000,00000000,02260000,01f40000
+    extents - 0x42480000,0x00000000,0x44098000,0x43fa0000
+    extents 16 0x3f4c0000,0x00000000,0x410cc000,0x41000000
+    draw -
+    m 0x42480000 0x00000000
+    l 0x44098000 0x00000000
+    l 0x44098000 0x43fa0000
+    l 0x42480000 0x43fa0000
+    z
+    = -
+    draw 16
+    m 0x3f4c0000 0x00000000
+    l 0x410cc000 0x00000000
+    l 0x410cc000 0x41000000
+    l 0x3f4c0000 0x41000000
+    z
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00960000,00000000,01c20000,01f40000
+    extents - 0x43160000,0x00000000,0x43e10000,0x43fa0000
+    extents 16 0x401a0000,0x00000000,0x40e68000,0x41000000
+    draw -
+    m 0x43160000 0x00000000
+    l 0x43e10000 0x00000000
+    l 0x43e10000 0x43fa0000
+    l 0x43160000 0x43fa0000
+    z
+    = -
+    draw 16
+    m 0x401a0000 0x00000000
+    l 0x40e68000 0x00000000
+    l 0x40e68000 0x41000000
+    l 0x401a0000 0x41000000
+    z
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00320000,00000000,02260000,01f40000
+    extents - 0x42480000,0x00000000,0x44098000,0x43fa0000
+    extents 16 0x3f4c0000,0x00000000,0x410cc000,0x41000000
+    draw -
+    m 0x42480000 0x00000000
+    l 0x44098000 0x00000000
+    l 0x44098000 0x43fa0000
+    l 0x42480000 0x43fa0000
+    z
+    = -
+    draw 16
+    m 0x3f4c0000 0x00000000
+    l 0x410cc000 0x00000000
+    l 0x410cc000 0x41000000
+    l 0x3f4c0000 0x41000000
+    z
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00320000,00000000,02260000,01f40000
+    extents - 0x42480000,0x00000000,0x44098000,0x43fa0000
+    extents 16 0x3f4c0000,0x00000000,0x410cc000,0x41000000
+    draw -
+    m 0x42480000 0x00000000
+    l 0x44098000 0x00000000
+    l 0x44098000 0x43fa0000
+    l 0x42480000 0x43fa0000
+    z
+    = -
+    draw 16
+    m 0x3f4c0000 0x00000000
+    l 0x410cc000 0x00000000
+    l 0x410cc000 0x41000000
+    l 0x3f4c0000 0x41000000
+    z
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00500000,00000000,02070000,01f40000
+    extents - 0x42a00000,0x00000000,0x4401c000,0x43fa0000
+    extents 16 0x3fa40000,0x00000000,0x4104c000,0x41000000
+    draw -
+    m 0x42a00000 0x00000000
+    l 0x4401c000 0x00000000
+    l 0x4401c000 0x43fa0000
+    l 0x42a00000 0x43fa0000
+    z
+    = -
+    draw 16
+    m 0x3fa40000 0x00000000
+    l 0x4104c000 0x00000000
+    l 0x4104c000 0x41000000
+    l 0x3fa40000 0x41000000
+    z
+    = -
+glyph 1 subfont=0
+  at 0
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00320000,00000000,02260000,01f40000
+    extents - 0x42480000,0x00000000,0x44098000,0x43fa0000
+    extents 16 0x3f4c0000,0x00000000,0x410cc000,0x41000000
+    draw -
+    m 0x42480000 0x00000000
+    l 0x44098000 0x00000000
+    l 0x44098000 0x43fa0000
+    l 0x42480000 0x43fa0000
+    z
+    = -
+    draw 16
+    m 0x3f4c0000 0x00000000
+    l 0x410cc000 0x00000000
+    l 0x410cc000 0x41000000
+    l 0x3f4c0000 0x41000000
+    z
+    = -
+  at -16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00960000,00000000,01c20000,01f40000
+    extents - 0x43160000,0x00000000,0x43e10000,0x43fa0000
+    extents 16 0x401a0000,0x00000000,0x40e68000,0x41000000
+    draw -
+    m 0x43160000 0x00000000
+    l 0x43e10000 0x00000000
+    l 0x43e10000 0x43fa0000
+    l 0x43160000 0x43fa0000
+    z
+    = -
+    draw 16
+    m 0x401a0000 0x00000000
+    l 0x40e68000 0x00000000
+    l 0x40e68000 0x41000000
+    l 0x401a0000 0x41000000
+    z
+    = -
+  at 16384
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00320000,00000000,02260000,01f40000
+    extents - 0x42480000,0x00000000,0x44098000,0x43fa0000
+    extents 16 0x3f4c0000,0x00000000,0x410cc000,0x41000000
+    draw -
+    m 0x42480000 0x00000000
+    l 0x44098000 0x00000000
+    l 0x44098000 0x43fa0000
+    l 0x42480000 0x43fa0000
+    z
+    = -
+    draw 16
+    m 0x3f4c0000 0x00000000
+    l 0x410cc000 0x00000000
+    l 0x410cc000 0x41000000
+    l 0x3f4c0000 0x41000000
+    z
+    = -
+  at 8192
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00320000,00000000,02260000,01f40000
+    extents - 0x42480000,0x00000000,0x44098000,0x43fa0000
+    extents 16 0x3f4c0000,0x00000000,0x410cc000,0x41000000
+    draw -
+    m 0x42480000 0x00000000
+    l 0x44098000 0x00000000
+    l 0x44098000 0x43fa0000
+    l 0x42480000 0x43fa0000
+    z
+    = -
+    draw 16
+    m 0x3f4c0000 0x00000000
+    l 0x410cc000 0x00000000
+    l 0x410cc000 0x41000000
+    l 0x3f4c0000 0x41000000
+    z
+    = -
+  at -5000
+    width -
+    eval -
+    advance - -
+    advance 16 -
+    advance 72 -
+    dextents 00500000,00000000,02070000,01f40000
+    extents - 0x42a00000,0x00000000,0x4401c000,0x43fa0000
+    extents 16 0x3fa40000,0x00000000,0x4104c000,0x41000000
+    draw -
+    m 0x42a00000 0x00000000
+    l 0x4401c000 0x00000000
+    l 0x4401c000 0x43fa0000
+    l 0x42a00000 0x43fa0000
+    z
+    = -
+    draw 16
+    m 0x3fa40000 0x00000000
+    l 0x4104c000 0x00000000
+    l 0x4104c000 0x41000000
+    l 0x3fa40000 0x41000000
+    z
+    = -
+glyph 2 subfont=0
+  at 0
+    width err Malformed
+    eval err Malformed
+    advance - err Malformed
+    advance 16 err Malformed
+    advance 72 err Malformed
+    dextents err Malformed
+    extents - err Malformed
+    extents 16 err Malformed
+    draw -
+    = err Malformed
+    draw 16
+    = err Malformed
+  at -16384
+    width err Malformed
+    eval err Malformed
+    advance - err Malformed
+    advance 16 err Malformed
+    advance 72 err Malformed
+    dextents err Malformed
+    extents - err Malformed
+    extents 16 err Malformed
+    draw -
+    = err Malformed
+    draw 16
+    = err Malformed
+  at 16384
+    width err Malformed
+    eval err Malformed
+    advance - err Malformed
+    advance 16 err Malformed
+    advance 72 err Malformed
+    dextents err Malformed
+    extents - err Malformed
+    extents 16 err Malformed
+    draw -
+    = err Malformed
+    draw 16
+    = err Malformed
+  at 8192
+    width err Malformed
+    eval err Malformed
+    advance - err Malformed
+    advance 16 err Malformed
+    advance 72 err Malformed
+    dextents err Malformed
+    extents - err Malformed
+    extents 16 err Malformed
+    draw -
+    = err Malformed
+    draw 16
+    = err Malformed
+  at -5000
+    width err Malformed
+    eval err Malformed
+    advance - err Malformed
+    advance 16 err Malformed
+    advance 72 err Malformed
+    dextents err Malformed
+    extents - err Malformed
+    extents 16 err Malformed
+    draw -
+    = err Malformed
+    draw 16
+    = err Malformed

@@ -1,0 +1,2012 @@
+opcode 00 SVTCA[y] SVTCA[y] push=false
+opcode 01 SVTCA[x] SVTCA[x] push=false
+opcode 02 SPVTCA[y] SPVTCA[y] push=false
+opcode 03 SPVTCA[x] SPVTCA[x] push=false
+opcode 04 SFVTCA[y] SFVTCA[y] push=false
+opcode 05 SFVTCA[x] SFVTCA[x] push=false
+opcode 06 SPVTL[||] SPVTL[||] push=false
+opcode 07 SPVTL[+] SPVTL[+] push=false
+opcode 08 SFVTL[||] SFVTL[||] push=false
+opcode 09 SFVTL[+] SFVTL[+] push=false
+opcode 0a SPVFS SPVFS push=false
+opcode 0b SFVFS SFVFS push=false
+opcode 0c GPV GPV push=false
+opcode 0d GFV GFV push=false
+opcode 0e SFVTPV SFVTPV push=false
+opcode 0f ISECT ISECT push=false
+opcode 10 SRP0 SRP0 push=false
+opcode 11 SRP1 SRP1 push=false
+opcode 12 SRP2 SRP2 push=false
+opcode 13 SZP0 SZP0 push=false
+opcode 14 SZP1 SZP1 push=false
+opcode 15 SZP2 SZP2 push=false
+opcode 16 SZPS SZPS push=false
+opcode 17 SLOOP SLOOP push=false
+opcode 18 RTG RTG push=false
+opcode 19 RTHG RTHG push=false
+opcode 1a SMD SMD push=false
+opcode 1b ELSE ELSE push=false
+opcode 1c JMPR JMPR push=false
+opcode 1d SCVTCI SCVTCI push=false
+opcode 1e SSWCI SSWCI push=false
+opcode 1f SSW SSW push=false
+opcode 20 DUP DUP push=false
+opcode 21 POP POP push=false
+opcode 22 CLEAR CLEAR push=false
+opcode 23 SWAP SWAP push=false
+opcode 24 DEPTH DEPTH push=false
+opcode 25 CINDEX CINDEX push=false
+opcode 26 MINDEX MINDEX push=false
+opcode 27 ALIGNPTS ALIGNPTS push=false
+opcode 28 INS_$28 INS_$28 push=false
+opcode 29 UTP UTP push=false
+opcode 2a LOOPCALL LOOPCALL push=false
+opcode 2b CALL CALL push=false
+opcode 2c FDEF FDEF push=false
+opcode 2d ENDF ENDF push=false
+opcode 2e MDAP[] MDAP[] push=false
+opcode 2f MDAP[rnd] MDAP[rnd] push=false
+opcode 30 IUP[y] IUP[y] push=false
+opcode 31 IUP[x] IUP[x] push=false
+opcode 32 SHP[rp2] SHP[rp2] push=false
+opcode 33 SHP[rp1] SHP[rp1] push=false
+opcode 34 SHC[rp2] SHC[rp2] push=false
+opcode 35 SHC[rp1] SHC[rp1] push=false
+opcode 36 SHZ[rp2] SHZ[rp2] push=false
+opcode 37 SHZ[rp1] SHZ[rp1] push=false
+opcode 38 SHPIX SHPIX push=false
+opcode 39 IP IP push=false
+opcode 3a MSIRP[] MSIRP[] push=false
+opcode 3b MSIRP[rp0] MSIRP[rp0] push=false
+opcode 3c ALIGNRP ALIGNRP push=false
+opcode 3d RTDG RTDG push=false
+opcode 3e MIAP[] MIAP[] push=false
+opcode 3f MIAP[rnd] MIAP[rnd] push=false
+opcode 40 NPUSHB NPUSHB push=true
+opcode 41 NPUSHW NPUSHW push=true
+opcode 42 WS WS push=false
+opcode 43 RS RS push=false
+opcode 44 WCVTP WCVTP push=false
+opcode 45 RCVT RCVT push=false
+opcode 46 GC[curr] GC[curr] push=false
+opcode 47 GC[orig] GC[orig] push=false
+opcode 48 SCFS SCFS push=false
+opcode 49 MD[curr] MD[curr] push=false
+opcode 4a MD[orig] MD[orig] push=false
+opcode 4b MPPEM MPPEM push=false
+opcode 4c MPS MPS push=false
+opcode 4d FLIPON FLIPON push=false
+opcode 4e FLIPOFF FLIPOFF push=false
+opcode 4f DEBUG DEBUG push=false
+opcode 50 LT LT push=false
+opcode 51 LTEQ LTEQ push=false
+opcode 52 GT GT push=false
+opcode 53 GTEQ GTEQ push=false
+opcode 54 EQ EQ push=false
+opcode 55 NEQ NEQ push=false
+opcode 56 ODD ODD push=false
+opcode 57 EVEN EVEN push=false
+opcode 58 IF IF push=false
+opcode 59 EIF EIF push=false
+opcode 5a AND AND push=false
+opcode 5b OR OR push=false
+opcode 5c NOT NOT push=false
+opcode 5d DELTAP1 DELTAP1 push=false
+opcode 5e SDB SDB push=false
+opcode 5f SDS SDS push=false
+opcode 60 ADD ADD push=false
+opcode 61 SUB SUB push=false
+opcode 62 DIV DIV push=false
+opcode 63 MUL MUL push=false
+opcode 64 ABS ABS push=false
+opcode 65 NEG NEG push=false
+opcode 66 FLOOR FLOOR push=false
+opcode 67 CEILING CEILING push=false
+opcode 68 ROUND[G] ROUND[G] push=false
+opcode 69 ROUND[B] ROUND[B] push=false
+opcode 6a ROUND[W] ROUND[W] push=false
+opcode 6b ROUND[] ROUND[] push=false
+opcode 6c NROUND[G] NROUND[G] push=false
+opcode 6d NROUND[B] NROUND[B] push=false
+opcode 6e NROUND[W] NROUND[W] push=false
+opcode 6f NROUND[] NROUND[] push=false
+opcode 70 WCVTF WCVTF push=false
+opcode 71 DELTAP2 DELTAP2 push=false
+opcode 72 DELTAP3 DELTAP3 push=false
+opcode 73 DELTAC1 DELTAC1 push=false
+opcode 74 DELTAC2 DELTAC2 push=false
+opcode 75 DELTAC3 DELTAC3 push=false
+opcode 76 SROUND SROUND push=false
+opcode 77 S45ROUND S45ROUND push=false
+opcode 78 JROT JROT push=false
+opcode 79 JROF JROF push=false
+opcode 7a ROFF ROFF push=false
+opcode 7b INS_$7B INS_$7B push=false
+opcode 7c RUTG RUTG push=false
+opcode 7d RDTG RDTG push=false
+opcode 7e SANGW SANGW push=false
+opcode 7f AA AA push=false
+opcode 80 FLIPPT FLIPPT push=false
+opcode 81 FLIPRGON FLIPRGON push=false
+opcode 82 FLIPRGOFF FLIPRGOFF push=false
+opcode 83 INS_$83 INS_$83 push=false
+opcode 84 INS_$84 INS_$84 push=false
+opcode 85 SCANCTRL SCANCTRL push=false
+opcode 86 SDPVTL[||] SDPVTL[||] push=false
+opcode 87 SDPVTL[+] SDPVTL[+] push=false
+opcode 88 GETINFO GETINFO push=false
+opcode 89 IDEF IDEF push=false
+opcode 8a ROLL ROLL push=false
+opcode 8b MAX MAX push=false
+opcode 8c MIN MIN push=false
+opcode 8d SCANTYPE SCANTYPE push=false
+opcode 8e INSTCTRL INSTCTRL push=false
+opcode 8f INS_$8F INS_$8F push=false
+opcode 90 INS_$90 INS_$90 push=false
+opcode 91 GETVARIATION GETVARIATION push=false
+opcode 92 GETDATA GETDATA push=false
+opcode 93 INS_$93 INS_$93 push=false
+opcode 94 INS_$94 INS_$94 push=false
+opcode 95 INS_$95 INS_$95 push=false
+opcode 96 INS_$96 INS_$96 push=false
+opcode 97 INS_$97 INS_$97 push=false
+opcode 98 INS_$98 INS_$98 push=false
+opcode 99 INS_$99 INS_$99 push=false
+opcode 9a INS_$9A INS_$9A push=false
+opcode 9b INS_$9B INS_$9B push=false
+opcode 9c INS_$9C INS_$9C push=false
+opcode 9d INS_$9D INS_$9D push=false
+opcode 9e INS_$9E INS_$9E push=false
+opcode 9f INS_$9F INS_$9F push=false
+opcode a0 INS_$A0 INS_$A0 push=false
+opcode a1 INS_$A1 INS_$A1 push=false
+opcode a2 INS_$A2 INS_$A2 push=false
+opcode a3 INS_$A3 INS_$A3 push=false
+opcode a4 INS_$A4 INS_$A4 push=false
+opcode a5 INS_$A5 INS_$A5 push=false
+opcode a6 INS_$A6 INS_$A6 push=false
+opcode a7 INS_$A7 INS_$A7 push=false
+opcode a8 INS_$A8 INS_$A8 push=false
+opcode a9 INS_$A9 INS_$A9 push=false
+opcode aa INS_$AA INS_$AA push=false
+opcode ab INS_$AB INS_$AB push=false
+opcode ac INS_$AC INS_$AC push=false
+opcode ad INS_$AD INS_$AD push=false
+opcode ae INS_$AE INS_$AE push=false
+opcode af INS_$AF INS_$AF push=false
+opcode b0 PUSHB[0] PUSHB[0] push=true
+opcode b1 PUSHB[1] PUSHB[1] push=true
+opcode b2 PUSHB[2] PUSHB[2] push=true
+opcode b3 PUSHB[3] PUSHB[3] push=true
+opcode b4 PUSHB[4] PUSHB[4] push=true
+opcode b5 PUSHB[5] PUSHB[5] push=true
+opcode b6 PUSHB[6] PUSHB[6] push=true
+opcode b7 PUSHB[7] PUSHB[7] push=true
+opcode b8 PUSHW[0] PUSHW[0] push=true
+opcode b9 PUSHW[1] PUSHW[1] push=true
+opcode ba PUSHW[2] PUSHW[2] push=true
+opcode bb PUSHW[3] PUSHW[3] push=true
+opcode bc PUSHW[4] PUSHW[4] push=true
+opcode bd PUSHW[5] PUSHW[5] push=true
+opcode be PUSHW[6] PUSHW[6] push=true
+opcode bf PUSHW[7] PUSHW[7] push=true
+opcode c0 MDRP[G] MDRP[G] push=false
+opcode c1 MDRP[B] MDRP[B] push=false
+opcode c2 MDRP[W] MDRP[W] push=false
+opcode c3 MDRP[] MDRP[] push=false
+opcode c4 MDRP[rG] MDRP[rG] push=false
+opcode c5 MDRP[rB] MDRP[rB] push=false
+opcode c6 MDRP[rW] MDRP[rW] push=false
+opcode c7 MDRP[r] MDRP[r] push=false
+opcode c8 MDRP[mG] MDRP[mG] push=false
+opcode c9 MDRP[mB] MDRP[mB] push=false
+opcode ca MDRP[mW] MDRP[mW] push=false
+opcode cb MDRP[m] MDRP[m] push=false
+opcode cc MDRP[mrG] MDRP[mrG] push=false
+opcode cd MDRP[mrB] MDRP[mrB] push=false
+opcode ce MDRP[mrW] MDRP[mrW] push=false
+opcode cf MDRP[mr] MDRP[mr] push=false
+opcode d0 MDRP[pG] MDRP[pG] push=false
+opcode d1 MDRP[pB] MDRP[pB] push=false
+opcode d2 MDRP[pW] MDRP[pW] push=false
+opcode d3 MDRP[p] MDRP[p] push=false
+opcode d4 MDRP[prG] MDRP[prG] push=false
+opcode d5 MDRP[prB] MDRP[prB] push=false
+opcode d6 MDRP[prW] MDRP[prW] push=false
+opcode d7 MDRP[pr] MDRP[pr] push=false
+opcode d8 MDRP[pmG] MDRP[pmG] push=false
+opcode d9 MDRP[pmB] MDRP[pmB] push=false
+opcode da MDRP[pmW] MDRP[pmW] push=false
+opcode db MDRP[pm] MDRP[pm] push=false
+opcode dc MDRP[pmrG] MDRP[pmrG] push=false
+opcode dd MDRP[pmrB] MDRP[pmrB] push=false
+opcode de MDRP[pmrW] MDRP[pmrW] push=false
+opcode df MDRP[pmr] MDRP[pmr] push=false
+opcode e0 MIRP[G] MIRP[G] push=false
+opcode e1 MIRP[B] MIRP[B] push=false
+opcode e2 MIRP[W] MIRP[W] push=false
+opcode e3 MIRP[] MIRP[] push=false
+opcode e4 MIRP[rG] MIRP[rG] push=false
+opcode e5 MIRP[rB] MIRP[rB] push=false
+opcode e6 MIRP[rW] MIRP[rW] push=false
+opcode e7 MIRP[r] MIRP[r] push=false
+opcode e8 MIRP[mG] MIRP[mG] push=false
+opcode e9 MIRP[mB] MIRP[mB] push=false
+opcode ea MIRP[mW] MIRP[mW] push=false
+opcode eb MIRP[m] MIRP[m] push=false
+opcode ec MIRP[mrG] MIRP[mrG] push=false
+opcode ed MIRP[mrB] MIRP[mrB] push=false
+opcode ee MIRP[mrW] MIRP[mrW] push=false
+opcode ef MIRP[mr] MIRP[mr] push=false
+opcode f0 MIRP[pG] MIRP[pG] push=false
+opcode f1 MIRP[pB] MIRP[pB] push=false
+opcode f2 MIRP[pW] MIRP[pW] push=false
+opcode f3 MIRP[p] MIRP[p] push=false
+opcode f4 MIRP[prG] MIRP[prG] push=false
+opcode f5 MIRP[prB] MIRP[prB] push=false
+opcode f6 MIRP[prW] MIRP[prW] push=false
+opcode f7 MIRP[pr] MIRP[pr] push=false
+opcode f8 MIRP[pmG] MIRP[pmG] push=false
+opcode f9 MIRP[pmB] MIRP[pmB] push=false
+opcode fa MIRP[pmW] MIRP[pmW] push=false
+opcode fb MIRP[pm] MIRP[pm] push=false
+opcode fc MIRP[pmrG] MIRP[pmrG] push=false
+opcode fd MIRP[pmrB] MIRP[pmrB] push=false
+opcode fe MIRP[pmrW] MIRP[pmrW] push=false
+opcode ff MIRP[pmr] MIRP[pmr] push=false
+input b0 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b080 pc=0
+  0 b0 PUSHB[0] 128 n=1 empty=false
+  end pc=2
+input b0f04b pc=0
+  0 b0 PUSHB[0] 240 n=1 empty=false
+  2 4b MPPEM n=0 empty=true
+  end pc=3
+input b1 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b180 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b18087 pc=0
+  0 b1 PUSHB[1] 128 135 n=2 empty=false
+  end pc=3
+input b1f0ed4b pc=0
+  0 b1 PUSHB[1] 240 237 n=2 empty=false
+  3 4b MPPEM n=0 empty=true
+  end pc=4
+input b2 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b280 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b28087 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b280878e pc=0
+  0 b2 PUSHB[2] 128 135 142 n=3 empty=false
+  end pc=4
+input b2f0edea4b pc=0
+  0 b2 PUSHB[2] 240 237 234 n=3 empty=false
+  4 4b MPPEM n=0 empty=true
+  end pc=5
+input b3 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b380 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b38087 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b380878e pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b380878e95 pc=0
+  0 b3 PUSHB[3] 128 135 142 149 n=4 empty=false
+  end pc=5
+input b3f0edeae74b pc=0
+  0 b3 PUSHB[3] 240 237 234 231 n=4 empty=false
+  5 4b MPPEM n=0 empty=true
+  end pc=6
+input b4 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b480 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b48087 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b480878e pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b480878e95 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b480878e959c pc=0
+  0 b4 PUSHB[4] 128 135 142 149 156 n=5 empty=false
+  end pc=6
+input b4f0edeae7e44b pc=0
+  0 b4 PUSHB[4] 240 237 234 231 228 n=5 empty=false
+  6 4b MPPEM n=0 empty=true
+  end pc=7
+input b5 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b580 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b58087 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b580878e pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b580878e95 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b580878e959c pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b580878e959ca3 pc=0
+  0 b5 PUSHB[5] 128 135 142 149 156 163 n=6 empty=false
+  end pc=7
+input b5f0edeae7e4e14b pc=0
+  0 b5 PUSHB[5] 240 237 234 231 228 225 n=6 empty=false
+  7 4b MPPEM n=0 empty=true
+  end pc=8
+input b6 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b680 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b68087 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b680878e pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b680878e95 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b680878e959c pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b680878e959ca3 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b680878e959ca3aa pc=0
+  0 b6 PUSHB[6] 128 135 142 149 156 163 170 n=7 empty=false
+  end pc=8
+input b6f0edeae7e4e1de4b pc=0
+  0 b6 PUSHB[6] 240 237 234 231 228 225 222 n=7 empty=false
+  8 4b MPPEM n=0 empty=true
+  end pc=9
+input b7 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b780 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b78087 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b780878e pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b780878e95 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b780878e959c pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b780878e959ca3 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b780878e959ca3aa pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b780878e959ca3aab1 pc=0
+  0 b7 PUSHB[7] 128 135 142 149 156 163 170 177 n=8 empty=false
+  end pc=9
+input b7f0edeae7e4e1dedb4b pc=0
+  0 b7 PUSHB[7] 240 237 234 231 228 225 222 219 n=8 empty=false
+  9 4b MPPEM n=0 empty=true
+  end pc=10
+input b8 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b880 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b88087 pc=0
+  0 b8 PUSHW[0] -32633 n=1 empty=false
+  end pc=3
+input b8f0ed4b pc=0
+  0 b8 PUSHW[0] -3859 n=1 empty=false
+  3 4b MPPEM n=0 empty=true
+  end pc=4
+input b9 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b980 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b98087 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b980878e pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b980878e95 pc=0
+  0 b9 PUSHW[1] -32633 -29035 n=2 empty=false
+  end pc=5
+input b9f0edeae74b pc=0
+  0 b9 PUSHW[1] -3859 -5401 n=2 empty=false
+  5 4b MPPEM n=0 empty=true
+  end pc=6
+input ba pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input ba80 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input ba8087 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input ba80878e pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input ba80878e95 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input ba80878e959c pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input ba80878e959ca3 pc=0
+  0 ba PUSHW[2] -32633 -29035 -25437 n=3 empty=false
+  end pc=7
+input baf0edeae7e4e14b pc=0
+  0 ba PUSHW[2] -3859 -5401 -6943 n=3 empty=false
+  7 4b MPPEM n=0 empty=true
+  end pc=8
+input bb pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bb80 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bb8087 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bb80878e pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bb80878e95 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bb80878e959c pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bb80878e959ca3 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bb80878e959ca3aa pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bb80878e959ca3aab1 pc=0
+  0 bb PUSHW[3] -32633 -29035 -25437 -21839 n=4 empty=false
+  end pc=9
+input bbf0edeae7e4e1dedb4b pc=0
+  0 bb PUSHW[3] -3859 -5401 -6943 -8485 n=4 empty=false
+  9 4b MPPEM n=0 empty=true
+  end pc=10
+input bc pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bc80 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bc8087 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bc80878e pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bc80878e95 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bc80878e959c pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bc80878e959ca3 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bc80878e959ca3aa pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bc80878e959ca3aab1 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bc80878e959ca3aab1b8 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bc80878e959ca3aab1b8bf pc=0
+  0 bc PUSHW[4] -32633 -29035 -25437 -21839 -18241 n=5 empty=false
+  end pc=11
+input bcf0edeae7e4e1dedbd8d54b pc=0
+  0 bc PUSHW[4] -3859 -5401 -6943 -8485 -10027 n=5 empty=false
+  11 4b MPPEM n=0 empty=true
+  end pc=12
+input bd pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bd80 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bd8087 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bd80878e pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bd80878e95 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bd80878e959c pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bd80878e959ca3 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bd80878e959ca3aa pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bd80878e959ca3aab1 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bd80878e959ca3aab1b8 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bd80878e959ca3aab1b8bf pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bd80878e959ca3aab1b8bfc6 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bd80878e959ca3aab1b8bfc6cd pc=0
+  0 bd PUSHW[5] -32633 -29035 -25437 -21839 -18241 -14643 n=6 empty=false
+  end pc=13
+input bdf0edeae7e4e1dedbd8d5d2cf4b pc=0
+  0 bd PUSHW[5] -3859 -5401 -6943 -8485 -10027 -11569 n=6 empty=false
+  13 4b MPPEM n=0 empty=true
+  end pc=14
+input be pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input be80 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input be8087 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input be80878e pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input be80878e95 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input be80878e959c pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input be80878e959ca3 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input be80878e959ca3aa pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input be80878e959ca3aab1 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input be80878e959ca3aab1b8 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input be80878e959ca3aab1b8bf pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input be80878e959ca3aab1b8bfc6 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input be80878e959ca3aab1b8bfc6cd pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input be80878e959ca3aab1b8bfc6cdd4 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input be80878e959ca3aab1b8bfc6cdd4db pc=0
+  0 be PUSHW[6] -32633 -29035 -25437 -21839 -18241 -14643 -11045 n=7 empty=false
+  end pc=15
+input bef0edeae7e4e1dedbd8d5d2cfccc94b pc=0
+  0 be PUSHW[6] -3859 -5401 -6943 -8485 -10027 -11569 -13111 n=7 empty=false
+  15 4b MPPEM n=0 empty=true
+  end pc=16
+input bf pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bf80 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bf8087 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bf80878e pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bf80878e95 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bf80878e959c pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bf80878e959ca3 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bf80878e959ca3aa pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bf80878e959ca3aab1 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bf80878e959ca3aab1b8 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bf80878e959ca3aab1b8bf pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bf80878e959ca3aab1b8bfc6 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bf80878e959ca3aab1b8bfc6cd pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bf80878e959ca3aab1b8bfc6cdd4 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bf80878e959ca3aab1b8bfc6cdd4db pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bf80878e959ca3aab1b8bfc6cdd4dbe2 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bf80878e959ca3aab1b8bfc6cdd4dbe2e9 pc=0
+  0 bf PUSHW[7] -32633 -29035 -25437 -21839 -18241 -14643 -11045 -7447 n=8 empty=false
+  end pc=17
+input bff0edeae7e4e1dedbd8d5d2cfccc9c6c34b pc=0
+  0 bf PUSHW[7] -3859 -5401 -6943 -8485 -10027 -11569 -13111 -14653 n=8 empty=false
+  17 4b MPPEM n=0 empty=true
+  end pc=18
+input 40 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input 4000 pc=0
+  0 40 NPUSHB n=0 empty=true
+  end pc=2
+input 40004b pc=0
+  0 40 NPUSHB n=0 empty=true
+  2 4b MPPEM n=0 empty=true
+  end pc=3
+input 40030102 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input 40030102ff pc=0
+  0 40 NPUSHB 1 2 255 n=3 empty=false
+  end pc=5
+input 41 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input 4100 pc=0
+  0 41 NPUSHW n=0 empty=true
+  end pc=2
+input 4102ffff80 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input 4102ffff8000 pc=0
+  0 41 NPUSHW -1 -32768 n=2 empty=false
+  end pc=6
+input 41027fff00012b pc=0
+  0 41 NPUSHW 32767 1 n=2 empty=false
+  6 2b CALL n=0 empty=true
+  end pc=7
+input 40ff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfe pc=0
+  0 40 NPUSHB 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 128 129 130 131 132 133 134 135 136 137 138 139 140 141 142 143 144 145 146 147 148 149 150 151 152 153 154 155 156 157 158 159 160 161 162 163 164 165 166 167 168 169 170 171 172 173 174 175 176 177 178 179 180 181 182 183 184 185 186 187 188 189 190 191 192 193 194 195 196 197 198 199 200 201 202 203 204 205 206 207 208 209 210 211 212 213 214 215 216 217 218 219 220 221 222 223 224 225 226 227 228 229 230 231 232 233 234 235 236 237 238 239 240 241 242 243 244 245 246 247 248 249 250 251 252 253 254 n=255 empty=false
+  end pc=257
+input 40ff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfd pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input 41ff001f3e5d7c9bbad9f81736557493b2d1f00f2e4d6c8baac9e80726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504234261809fbeddfc1b3a597897b6d5f4133251708faecdec0b2a496887a6c5e4032241607f9ebddcfb1a39587796b5d4f31231506f8eadcceb0a29486786a5c4e30221405f7e9dbcdbfa1938577695b4d3f211304f6e8daccbea0928476685a4c3e201203f5e7d9cbbdaf91837567594b3d2f1102f4e6d8cabcae90827466584a3c2e1001f3e5d7c9bbad9f81736557493b2d1f00f2e4d6c8baac9e80726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504234261809fbeddfc1b3a597897b6d5f4133251708faecdec0b2a496887a6c5e4032241607f9ebddcfb1a39587796b5d4f31231506f8eadcceb0a29486786a5c4e30221405f7e9dbcdbfa1938577695b4d3f211304f6e8daccbea0928476685a4c3e201203f5e7d9cbbdaf91837567594b3d2f1102f4e6d8cabcae90827466584a3 pc=0
+  0 41 NPUSHW 31 15965 31899 -17703 -2025 13909 29843 -19759 -4081 11853 27787 -21815 -6137 9797 25731 -23871 -7937 7741 23675 -25927 -9993 5685 21619 -27983 -12049 3629 19563 -30039 -14105 1573 17507 -32095 -16161 -483 15451 31385 -18217 -2539 13395 29329 -20273 -4595 11339 27273 -22329 -6651 9283 25217 -24385 -8451 7227 23161 -26441 -10507 5171 21105 -28497 -12563 3115 19049 -30553 -14619 1059 16993 -32609 -16675 -997 14937 30871 -18731 -3053 12881 28815 -20787 -5109 10825 26759 -22843 -7165 8769 24703 -24899 -8965 6713 22647 -26955 -11021 4657 20591 -29011 -13077 2601 18535 -31067 -15133 545 16479 32413 -17189 -1511 14423 30357 -19245 -3567 12367 28301 -21301 -5623 10311 26245 -23357 -7679 8255 24189 -25413 -9479 6199 22133 -27469 -11535 4143 20077 -29525 -13591 2087 18021 -31581 -15647 31 15965 31899 -17703 -2025 13909 29843 -19759 -4081 11853 27787 -21815 -6137 9797 25731 -23871 -7937 7741 23675 -25927 -9993 5685 21619 -27983 -12049 3629 19563 -30039 -14105 1573 17507 -32095 -16161 -483 15451 31385 -18217 -2539 13395 29329 -20273 -4595 11339 27273 -22329 -6651 9283 25217 -24385 -8451 7227 23161 -26441 -10507 5171 21105 -28497 -12563 3115 19049 -30553 -14619 1059 16993 -32609 -16675 -997 14937 30871 -18731 -3053 12881 28815 -20787 -5109 10825 26759 -22843 -7165 8769 24703 -24899 -8965 6713 22647 -26955 -11021 4657 20591 -29011 -13077 2601 18535 -31067 -15133 545 16479 32413 -17189 -1511 14423 30357 -19245 -3567 12367 28301 -21301 -5623 10311 26245 -23357 -7679 8255 24189 -25413 -9479 6199 22133 -27469 -11535 4143 20077 -29525 -13591 2087 18021 -31581 n=255 empty=false
+  end pc=512
+input 41ff001f3e5d7c9bbad9f81736557493b2d1f00f2e4d6c8baac9e80726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504234261809fbeddfc1b3a597897b6d5f4133251708faecdec0b2a496887a6c5e4032241607f9ebddcfb1a39587796b5d4f31231506f8eadcceb0a29486786a5c4e30221405f7e9dbcdbfa1938577695b4d3f211304f6e8daccbea0928476685a4c3e201203f5e7d9cbbdaf91837567594b3d2f1102f4e6d8cabcae90827466584a3c2e1001f3e5d7c9bbad9f81736557493b2d1f00f2e4d6c8baac9e80726456483a2c1e0ff1e3d5c7b9ab9d8f71635547392b1d0ef0e2d4c6b8aa9c8e70625446382a1c0dffe1d3c5b7a99b8d7f61534537291b0cfee0d2c4b6a89a8c7e60524436281a0bfdefd1c3b5a7998b7d6f51433527190afceed0c2b4a6988a7c6e504234261809fbeddfc1b3a597897b6d5f4133251708faecdec0b2a496887a6c5e4032241607f9ebddcfb1a39587796b5d4f31231506f8eadcceb0a29486786a5c4e30221405f7e9dbcdbfa1938577695b4d3f211304f6e8daccbea0928476685a4c3e201203f5e7d9cbbdaf91837567594b3d2f1102f4e6d8cabcae90827466584 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff pc=0
+  0 00 SVTCA[y] n=0 empty=true
+  1 01 SVTCA[x] n=0 empty=true
+  2 02 SPVTCA[y] n=0 empty=true
+  3 03 SPVTCA[x] n=0 empty=true
+  4 04 SFVTCA[y] n=0 empty=true
+  5 05 SFVTCA[x] n=0 empty=true
+  6 06 SPVTL[||] n=0 empty=true
+  7 07 SPVTL[+] n=0 empty=true
+  8 08 SFVTL[||] n=0 empty=true
+  9 09 SFVTL[+] n=0 empty=true
+  10 0a SPVFS n=0 empty=true
+  11 0b SFVFS n=0 empty=true
+  12 0c GPV n=0 empty=true
+  13 0d GFV n=0 empty=true
+  14 0e SFVTPV n=0 empty=true
+  15 0f ISECT n=0 empty=true
+  16 10 SRP0 n=0 empty=true
+  17 11 SRP1 n=0 empty=true
+  18 12 SRP2 n=0 empty=true
+  19 13 SZP0 n=0 empty=true
+  20 14 SZP1 n=0 empty=true
+  21 15 SZP2 n=0 empty=true
+  22 16 SZPS n=0 empty=true
+  23 17 SLOOP n=0 empty=true
+  24 18 RTG n=0 empty=true
+  25 19 RTHG n=0 empty=true
+  26 1a SMD n=0 empty=true
+  27 1b ELSE n=0 empty=true
+  28 1c JMPR n=0 empty=true
+  29 1d SCVTCI n=0 empty=true
+  30 1e SSWCI n=0 empty=true
+  31 1f SSW n=0 empty=true
+  32 20 DUP n=0 empty=true
+  33 21 POP n=0 empty=true
+  34 22 CLEAR n=0 empty=true
+  35 23 SWAP n=0 empty=true
+  36 24 DEPTH n=0 empty=true
+  37 25 CINDEX n=0 empty=true
+  38 26 MINDEX n=0 empty=true
+  39 27 ALIGNPTS n=0 empty=true
+  40 28 INS_$28 n=0 empty=true
+  41 29 UTP n=0 empty=true
+  42 2a LOOPCALL n=0 empty=true
+  43 2b CALL n=0 empty=true
+  44 2c FDEF n=0 empty=true
+  45 2d ENDF n=0 empty=true
+  46 2e MDAP[] n=0 empty=true
+  47 2f MDAP[rnd] n=0 empty=true
+  48 30 IUP[y] n=0 empty=true
+  49 31 IUP[x] n=0 empty=true
+  50 32 SHP[rp2] n=0 empty=true
+  51 33 SHP[rp1] n=0 empty=true
+  52 34 SHC[rp2] n=0 empty=true
+  53 35 SHC[rp1] n=0 empty=true
+  54 36 SHZ[rp2] n=0 empty=true
+  55 37 SHZ[rp1] n=0 empty=true
+  56 38 SHPIX n=0 empty=true
+  57 39 IP n=0 empty=true
+  58 3a MSIRP[] n=0 empty=true
+  59 3b MSIRP[rp0] n=0 empty=true
+  60 3c ALIGNRP n=0 empty=true
+  61 3d RTDG n=0 empty=true
+  62 3e MIAP[] n=0 empty=true
+  63 3f MIAP[rnd] n=0 empty=true
+  64 40 NPUSHB 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 128 129 130 n=65 empty=false
+  131 83 INS_$83 n=0 empty=true
+  132 84 INS_$84 n=0 empty=true
+  133 85 SCANCTRL n=0 empty=true
+  134 86 SDPVTL[||] n=0 empty=true
+  135 87 SDPVTL[+] n=0 empty=true
+  136 88 GETINFO n=0 empty=true
+  137 89 IDEF n=0 empty=true
+  138 8a ROLL n=0 empty=true
+  139 8b MAX n=0 empty=true
+  140 8c MIN n=0 empty=true
+  141 8d SCANTYPE n=0 empty=true
+  142 8e INSTCTRL n=0 empty=true
+  143 8f INS_$8F n=0 empty=true
+  144 90 INS_$90 n=0 empty=true
+  145 91 GETVARIATION n=0 empty=true
+  146 92 GETDATA n=0 empty=true
+  147 93 INS_$93 n=0 empty=true
+  148 94 INS_$94 n=0 empty=true
+  149 95 INS_$95 n=0 empty=true
+  150 96 INS_$96 n=0 empty=true
+  151 97 INS_$97 n=0 empty=true
+  152 98 INS_$98 n=0 empty=true
+  153 99 INS_$99 n=0 empty=true
+  154 9a INS_$9A n=0 empty=true
+  155 9b INS_$9B n=0 empty=true
+  156 9c INS_$9C n=0 empty=true
+  157 9d INS_$9D n=0 empty=true
+  158 9e INS_$9E n=0 empty=true
+  159 9f INS_$9F n=0 empty=true
+  160 a0 INS_$A0 n=0 empty=true
+  161 a1 INS_$A1 n=0 empty=true
+  162 a2 INS_$A2 n=0 empty=true
+  163 a3 INS_$A3 n=0 empty=true
+  164 a4 INS_$A4 n=0 empty=true
+  165 a5 INS_$A5 n=0 empty=true
+  166 a6 INS_$A6 n=0 empty=true
+  167 a7 INS_$A7 n=0 empty=true
+  168 a8 INS_$A8 n=0 empty=true
+  169 a9 INS_$A9 n=0 empty=true
+  170 aa INS_$AA n=0 empty=true
+  171 ab INS_$AB n=0 empty=true
+  172 ac INS_$AC n=0 empty=true
+  173 ad INS_$AD n=0 empty=true
+  174 ae INS_$AE n=0 empty=true
+  175 af INS_$AF n=0 empty=true
+  176 b0 PUSHB[0] 177 n=1 empty=false
+  178 b2 PUSHB[2] 179 180 181 n=3 empty=false
+  182 b6 PUSHB[6] 183 184 185 186 187 188 189 n=7 empty=false
+  190 be PUSHW[6] -16448 -15934 -15420 -14906 -14392 -13878 -13364 n=7 empty=false
+  205 cd MDRP[mrB] n=0 empty=true
+  206 ce MDRP[mrW] n=0 empty=true
+  207 cf MDRP[mr] n=0 empty=true
+  208 d0 MDRP[pG] n=0 empty=true
+  209 d1 MDRP[pB] n=0 empty=true
+  210 d2 MDRP[pW] n=0 empty=true
+  211 d3 MDRP[p] n=0 empty=true
+  212 d4 MDRP[prG] n=0 empty=true
+  213 d5 MDRP[prB] n=0 empty=true
+  214 d6 MDRP[prW] n=0 empty=true
+  215 d7 MDRP[pr] n=0 empty=true
+  216 d8 MDRP[pmG] n=0 empty=true
+  217 d9 MDRP[pmB] n=0 empty=true
+  218 da MDRP[pmW] n=0 empty=true
+  219 db MDRP[pm] n=0 empty=true
+  220 dc MDRP[pmrG] n=0 empty=true
+  221 dd MDRP[pmrB] n=0 empty=true
+  222 de MDRP[pmrW] n=0 empty=true
+  223 df MDRP[pmr] n=0 empty=true
+  224 e0 MIRP[G] n=0 empty=true
+  225 e1 MIRP[B] n=0 empty=true
+  226 e2 MIRP[W] n=0 empty=true
+  227 e3 MIRP[] n=0 empty=true
+  228 e4 MIRP[rG] n=0 empty=true
+  229 e5 MIRP[rB] n=0 empty=true
+  230 e6 MIRP[rW] n=0 empty=true
+  231 e7 MIRP[r] n=0 empty=true
+  232 e8 MIRP[mG] n=0 empty=true
+  233 e9 MIRP[mB] n=0 empty=true
+  234 ea MIRP[mW] n=0 empty=true
+  235 eb MIRP[m] n=0 empty=true
+  236 ec MIRP[mrG] n=0 empty=true
+  237 ed MIRP[mrB] n=0 empty=true
+  238 ee MIRP[mrW] n=0 empty=true
+  239 ef MIRP[mr] n=0 empty=true
+  240 f0 MIRP[pG] n=0 empty=true
+  241 f1 MIRP[pB] n=0 empty=true
+  242 f2 MIRP[pW] n=0 empty=true
+  243 f3 MIRP[p] n=0 empty=true
+  244 f4 MIRP[prG] n=0 empty=true
+  245 f5 MIRP[prB] n=0 empty=true
+  246 f6 MIRP[prW] n=0 empty=true
+  247 f7 MIRP[pr] n=0 empty=true
+  248 f8 MIRP[pmG] n=0 empty=true
+  249 f9 MIRP[pmB] n=0 empty=true
+  250 fa MIRP[pmW] n=0 empty=true
+  251 fb MIRP[pm] n=0 empty=true
+  252 fc MIRP[pmrG] n=0 empty=true
+  253 fd MIRP[pmrB] n=0 empty=true
+  254 fe MIRP[pmrW] n=0 empty=true
+  255 ff MIRP[pmr] n=0 empty=true
+  end pc=256
+input 000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f42434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff pc=0
+  0 00 SVTCA[y] n=0 empty=true
+  1 01 SVTCA[x] n=0 empty=true
+  2 02 SPVTCA[y] n=0 empty=true
+  3 03 SPVTCA[x] n=0 empty=true
+  4 04 SFVTCA[y] n=0 empty=true
+  5 05 SFVTCA[x] n=0 empty=true
+  6 06 SPVTL[||] n=0 empty=true
+  7 07 SPVTL[+] n=0 empty=true
+  8 08 SFVTL[||] n=0 empty=true
+  9 09 SFVTL[+] n=0 empty=true
+  10 0a SPVFS n=0 empty=true
+  11 0b SFVFS n=0 empty=true
+  12 0c GPV n=0 empty=true
+  13 0d GFV n=0 empty=true
+  14 0e SFVTPV n=0 empty=true
+  15 0f ISECT n=0 empty=true
+  16 10 SRP0 n=0 empty=true
+  17 11 SRP1 n=0 empty=true
+  18 12 SRP2 n=0 empty=true
+  19 13 SZP0 n=0 empty=true
+  20 14 SZP1 n=0 empty=true
+  21 15 SZP2 n=0 empty=true
+  22 16 SZPS n=0 empty=true
+  23 17 SLOOP n=0 empty=true
+  24 18 RTG n=0 empty=true
+  25 19 RTHG n=0 empty=true
+  26 1a SMD n=0 empty=true
+  27 1b ELSE n=0 empty=true
+  28 1c JMPR n=0 empty=true
+  29 1d SCVTCI n=0 empty=true
+  30 1e SSWCI n=0 empty=true
+  31 1f SSW n=0 empty=true
+  32 20 DUP n=0 empty=true
+  33 21 POP n=0 empty=true
+  34 22 CLEAR n=0 empty=true
+  35 23 SWAP n=0 empty=true
+  36 24 DEPTH n=0 empty=true
+  37 25 CINDEX n=0 empty=true
+  38 26 MINDEX n=0 empty=true
+  39 27 ALIGNPTS n=0 empty=true
+  40 28 INS_$28 n=0 empty=true
+  41 29 UTP n=0 empty=true
+  42 2a LOOPCALL n=0 empty=true
+  43 2b CALL n=0 empty=true
+  44 2c FDEF n=0 empty=true
+  45 2d ENDF n=0 empty=true
+  46 2e MDAP[] n=0 empty=true
+  47 2f MDAP[rnd] n=0 empty=true
+  48 30 IUP[y] n=0 empty=true
+  49 31 IUP[x] n=0 empty=true
+  50 32 SHP[rp2] n=0 empty=true
+  51 33 SHP[rp1] n=0 empty=true
+  52 34 SHC[rp2] n=0 empty=true
+  53 35 SHC[rp1] n=0 empty=true
+  54 36 SHZ[rp2] n=0 empty=true
+  55 37 SHZ[rp1] n=0 empty=true
+  56 38 SHPIX n=0 empty=true
+  57 39 IP n=0 empty=true
+  58 3a MSIRP[] n=0 empty=true
+  59 3b MSIRP[rp0] n=0 empty=true
+  60 3c ALIGNRP n=0 empty=true
+  61 3d RTDG n=0 empty=true
+  62 3e MIAP[] n=0 empty=true
+  63 3f MIAP[rnd] n=0 empty=true
+  64 42 WS n=0 empty=true
+  65 43 RS n=0 empty=true
+  66 44 WCVTP n=0 empty=true
+  67 45 RCVT n=0 empty=true
+  68 46 GC[curr] n=0 empty=true
+  69 47 GC[orig] n=0 empty=true
+  70 48 SCFS n=0 empty=true
+  71 49 MD[curr] n=0 empty=true
+  72 4a MD[orig] n=0 empty=true
+  73 4b MPPEM n=0 empty=true
+  74 4c MPS n=0 empty=true
+  75 4d FLIPON n=0 empty=true
+  76 4e FLIPOFF n=0 empty=true
+  77 4f DEBUG n=0 empty=true
+  78 50 LT n=0 empty=true
+  79 51 LTEQ n=0 empty=true
+  80 52 GT n=0 empty=true
+  81 53 GTEQ n=0 empty=true
+  82 54 EQ n=0 empty=true
+  83 55 NEQ n=0 empty=true
+  84 56 ODD n=0 empty=true
+  85 57 EVEN n=0 empty=true
+  86 58 IF n=0 empty=true
+  87 59 EIF n=0 empty=true
+  88 5a AND n=0 empty=true
+  89 5b OR n=0 empty=true
+  90 5c NOT n=0 empty=true
+  91 5d DELTAP1 n=0 empty=true
+  92 5e SDB n=0 empty=true
+  93 5f SDS n=0 empty=true
+  94 60 ADD n=0 empty=true
+  95 61 SUB n=0 empty=true
+  96 62 DIV n=0 empty=true
+  97 63 MUL n=0 empty=true
+  98 64 ABS n=0 empty=true
+  99 65 NEG n=0 empty=true
+  100 66 FLOOR n=0 empty=true
+  101 67 CEILING n=0 empty=true
+  102 68 ROUND[G] n=0 empty=true
+  103 69 ROUND[B] n=0 empty=true
+  104 6a ROUND[W] n=0 empty=true
+  105 6b ROUND[] n=0 empty=true
+  106 6c NROUND[G] n=0 empty=true
+  107 6d NROUND[B] n=0 empty=true
+  108 6e NROUND[W] n=0 empty=true
+  109 6f NROUND[] n=0 empty=true
+  110 70 WCVTF n=0 empty=true
+  111 71 DELTAP2 n=0 empty=true
+  112 72 DELTAP3 n=0 empty=true
+  113 73 DELTAC1 n=0 empty=true
+  114 74 DELTAC2 n=0 empty=true
+  115 75 DELTAC3 n=0 empty=true
+  116 76 SROUND n=0 empty=true
+  117 77 S45ROUND n=0 empty=true
+  118 78 JROT n=0 empty=true
+  119 79 JROF n=0 empty=true
+  120 7a ROFF n=0 empty=true
+  121 7b INS_$7B n=0 empty=true
+  122 7c RUTG n=0 empty=true
+  123 7d RDTG n=0 empty=true
+  124 7e SANGW n=0 empty=true
+  125 7f AA n=0 empty=true
+  126 80 FLIPPT n=0 empty=true
+  127 81 FLIPRGON n=0 empty=true
+  128 82 FLIPRGOFF n=0 empty=true
+  129 83 INS_$83 n=0 empty=true
+  130 84 INS_$84 n=0 empty=true
+  131 85 SCANCTRL n=0 empty=true
+  132 86 SDPVTL[||] n=0 empty=true
+  133 87 SDPVTL[+] n=0 empty=true
+  134 88 GETINFO n=0 empty=true
+  135 89 IDEF n=0 empty=true
+  136 8a ROLL n=0 empty=true
+  137 8b MAX n=0 empty=true
+  138 8c MIN n=0 empty=true
+  139 8d SCANTYPE n=0 empty=true
+  140 8e INSTCTRL n=0 empty=true
+  141 8f INS_$8F n=0 empty=true
+  142 90 INS_$90 n=0 empty=true
+  143 91 GETVARIATION n=0 empty=true
+  144 92 GETDATA n=0 empty=true
+  145 93 INS_$93 n=0 empty=true
+  146 94 INS_$94 n=0 empty=true
+  147 95 INS_$95 n=0 empty=true
+  148 96 INS_$96 n=0 empty=true
+  149 97 INS_$97 n=0 empty=true
+  150 98 INS_$98 n=0 empty=true
+  151 99 INS_$99 n=0 empty=true
+  152 9a INS_$9A n=0 empty=true
+  153 9b INS_$9B n=0 empty=true
+  154 9c INS_$9C n=0 empty=true
+  155 9d INS_$9D n=0 empty=true
+  156 9e INS_$9E n=0 empty=true
+  157 9f INS_$9F n=0 empty=true
+  158 a0 INS_$A0 n=0 empty=true
+  159 a1 INS_$A1 n=0 empty=true
+  160 a2 INS_$A2 n=0 empty=true
+  161 a3 INS_$A3 n=0 empty=true
+  162 a4 INS_$A4 n=0 empty=true
+  163 a5 INS_$A5 n=0 empty=true
+  164 a6 INS_$A6 n=0 empty=true
+  165 a7 INS_$A7 n=0 empty=true
+  166 a8 INS_$A8 n=0 empty=true
+  167 a9 INS_$A9 n=0 empty=true
+  168 aa INS_$AA n=0 empty=true
+  169 ab INS_$AB n=0 empty=true
+  170 ac INS_$AC n=0 empty=true
+  171 ad INS_$AD n=0 empty=true
+  172 ae INS_$AE n=0 empty=true
+  173 af INS_$AF n=0 empty=true
+  174 c0 MDRP[G] n=0 empty=true
+  175 c1 MDRP[B] n=0 empty=true
+  176 c2 MDRP[W] n=0 empty=true
+  177 c3 MDRP[] n=0 empty=true
+  178 c4 MDRP[rG] n=0 empty=true
+  179 c5 MDRP[rB] n=0 empty=true
+  180 c6 MDRP[rW] n=0 empty=true
+  181 c7 MDRP[r] n=0 empty=true
+  182 c8 MDRP[mG] n=0 empty=true
+  183 c9 MDRP[mB] n=0 empty=true
+  184 ca MDRP[mW] n=0 empty=true
+  185 cb MDRP[m] n=0 empty=true
+  186 cc MDRP[mrG] n=0 empty=true
+  187 cd MDRP[mrB] n=0 empty=true
+  188 ce MDRP[mrW] n=0 empty=true
+  189 cf MDRP[mr] n=0 empty=true
+  190 d0 MDRP[pG] n=0 empty=true
+  191 d1 MDRP[pB] n=0 empty=true
+  192 d2 MDRP[pW] n=0 empty=true
+  193 d3 MDRP[p] n=0 empty=true
+  194 d4 MDRP[prG] n=0 empty=true
+  195 d5 MDRP[prB] n=0 empty=true
+  196 d6 MDRP[prW] n=0 empty=true
+  197 d7 MDRP[pr] n=0 empty=true
+  198 d8 MDRP[pmG] n=0 empty=true
+  199 d9 MDRP[pmB] n=0 empty=true
+  200 da MDRP[pmW] n=0 empty=true
+  201 db MDRP[pm] n=0 empty=true
+  202 dc MDRP[pmrG] n=0 empty=true
+  203 dd MDRP[pmrB] n=0 empty=true
+  204 de MDRP[pmrW] n=0 empty=true
+  205 df MDRP[pmr] n=0 empty=true
+  206 e0 MIRP[G] n=0 empty=true
+  207 e1 MIRP[B] n=0 empty=true
+  208 e2 MIRP[W] n=0 empty=true
+  209 e3 MIRP[] n=0 empty=true
+  210 e4 MIRP[rG] n=0 empty=true
+  211 e5 MIRP[rB] n=0 empty=true
+  212 e6 MIRP[rW] n=0 empty=true
+  213 e7 MIRP[r] n=0 empty=true
+  214 e8 MIRP[mG] n=0 empty=true
+  215 e9 MIRP[mB] n=0 empty=true
+  216 ea MIRP[mW] n=0 empty=true
+  217 eb MIRP[m] n=0 empty=true
+  218 ec MIRP[mrG] n=0 empty=true
+  219 ed MIRP[mrB] n=0 empty=true
+  220 ee MIRP[mrW] n=0 empty=true
+  221 ef MIRP[mr] n=0 empty=true
+  222 f0 MIRP[pG] n=0 empty=true
+  223 f1 MIRP[pB] n=0 empty=true
+  224 f2 MIRP[pW] n=0 empty=true
+  225 f3 MIRP[p] n=0 empty=true
+  226 f4 MIRP[prG] n=0 empty=true
+  227 f5 MIRP[prB] n=0 empty=true
+  228 f6 MIRP[prW] n=0 empty=true
+  229 f7 MIRP[pr] n=0 empty=true
+  230 f8 MIRP[pmG] n=0 empty=true
+  231 f9 MIRP[pmB] n=0 empty=true
+  232 fa MIRP[pmW] n=0 empty=true
+  233 fb MIRP[pm] n=0 empty=true
+  234 fc MIRP[pmrG] n=0 empty=true
+  235 fd MIRP[pmrB] n=0 empty=true
+  236 fe MIRP[pmrW] n=0 empty=true
+  237 ff MIRP[pmr] n=0 empty=true
+  end pc=238
+input 4bb00741 pc=0
+  0 4b MPPEM n=0 empty=true
+  1 b0 PUSHB[0] 7 n=1 empty=false
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=3
+input 4bb00741 pc=1
+  1 b0 PUSHB[0] 7 n=1 empty=false
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=3
+input 4bb00741 pc=2
+  2 07 SPVTL[+] n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=3
+input 4bb00741 pc=3
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=3
+input 4bb00741 pc=4
+  end pc=4
+input 4bb00741 pc=5
+  end pc=5
+input  pc=0
+  end pc=0
+input feb3790d5aa24040cbb87240aa65483fcc90d7b347b240de401eba4109fdba1d3669105e6de772cfb3ba pc=0
+  0 fe MIRP[pmrW] n=0 empty=true
+  1 b3 PUSHB[3] 121 13 90 162 n=4 empty=false
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=6
+input 1c1eb24182b9ced131418db31286a0a4157241983ccb4150baf940de41b3181559ba6c9fd541406b9b2065 pc=0
+  0 1c JMPR n=0 empty=true
+  1 1e SSWCI n=0 empty=true
+  2 b2 PUSHB[2] 65 130 185 n=3 empty=false
+  6 ce MDRP[mrW] n=0 empty=true
+  7 d1 MDRP[pB] n=0 empty=true
+  8 31 IUP[x] n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=9
+input 2500ba3308bab79a8dba2c6eba35be2fb3741d840c46afba4064831941260194ba pc=0
+  0 25 CINDEX n=0 empty=true
+  1 00 SVTCA[y] n=0 empty=true
+  2 ba PUSHW[2] 13064 -17737 -25971 n=3 empty=false
+  9 ba PUSHW[2] 11374 -17867 -16849 n=3 empty=false
+  16 b3 PUSHB[3] 116 29 132 12 n=4 empty=false
+  21 46 GC[curr] n=0 empty=true
+  22 af INS_$AF n=0 empty=true
+  23 ba PUSHW[2] 16484 -31975 16678 n=3 empty=false
+  30 01 SVTCA[x] n=0 empty=true
+  31 94 INS_$94 n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=32
+input ed0c51b35640 pc=0
+  0 ed MIRP[mrB] n=0 empty=true
+  1 0c GPV n=0 empty=true
+  2 51 LTEQ n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=3
+input 473cb041b3eab945816591fcd02e41ba2501d3bc3bba286bba4e3941aabae85640444dba07e3 pc=0
+  0 47 GC[orig] n=0 empty=true
+  1 3c ALIGNRP n=0 empty=true
+  2 b0 PUSHB[0] 65 n=1 empty=false
+  4 b3 PUSHB[3] 234 185 69 129 n=4 empty=false
+  9 65 NEG n=0 empty=true
+  10 91 GETVARIATION n=0 empty=true
+  11 fc MIRP[pmrG] n=0 empty=true
+  12 d0 MDRP[pG] n=0 empty=true
+  13 2e MDAP[] n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=14
+input 90234114cea7bac6124151a26241f1cbaa82b13608d22d02dbae1e7f19b384a6dbd518fb1ea056624741 pc=0
+  0 90 INS_$90 n=0 empty=true
+  1 23 SWAP n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=2
+input baba2fae0e pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input 24b3749605c02f41de6de47140b96d92b34b3741a66099a4a9b1e2f440eba21235ba59d541eb94b240cb752a pc=0
+  0 24 DEPTH n=0 empty=true
+  1 b3 PUSHB[3] 116 150 5 192 n=4 empty=false
+  6 2f MDAP[rnd] n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=7
+input a312bdb3baa5 pc=0
+  0 a3 INS_$A3 n=0 empty=true
+  1 12 SRP2 n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=2
+input da82f0427563dcbaa00a272bf6fb0a7a9f8db38a414140e5b3fbdb3d4fe417cb8435b340 pc=0
+  0 da MDRP[pmW] n=0 empty=true
+  1 82 FLIPRGOFF n=0 empty=true
+  2 f0 MIRP[pG] n=0 empty=true
+  3 42 WS n=0 empty=true
+  4 75 DELTAC3 n=0 empty=true
+  5 63 MUL n=0 empty=true
+  6 dc MDRP[pmrG] n=0 empty=true
+  7 ba PUSHW[2] -24566 10027 -2309 n=3 empty=false
+  14 0a SPVFS n=0 empty=true
+  15 7a ROFF n=0 empty=true
+  16 9f INS_$9F n=0 empty=true
+  17 8d SCANTYPE n=0 empty=true
+  18 b3 PUSHB[3] 138 65 65 64 n=4 empty=false
+  23 e5 MIRP[rB] n=0 empty=true
+  24 b3 PUSHB[3] 251 219 61 79 n=4 empty=false
+  29 e4 MIRP[rG] n=0 empty=true
+  30 17 SLOOP n=0 empty=true
+  31 cb MDRP[m] n=0 empty=true
+  32 84 INS_$84 n=0 empty=true
+  33 35 SHC[rp1] n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=34
+input 1540274312babfa4850adbba7f8241e61c40 pc=0
+  0 15 SZP2 n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=1
+input b54141a39741f206cbbaba73e8418cb34066a78a011fa1423bf2baba40293eacc70d40bfe541c978b3d34141c4ec7d5b pc=0
+  0 b5 PUSHB[5] 65 65 163 151 65 242 n=6 empty=false
+  7 06 SPVTL[||] n=0 empty=true
+  8 cb MDRP[m] n=0 empty=true
+  9 ba PUSHW[2] -17805 -6079 -29517 n=3 empty=false
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=16
+input 4b4183179b3be740a74590e0aece40b36d616615b3b3a4b640b6b340ba04b3dd40418b56b3044042 pc=0
+  0 4b MPPEM n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=1
+input a1614181079840be9229de40b3056ce75604448a066c97cbba963040ba40df3d0a5f693281b76a41417adf30b70cadb3 pc=0
+  0 a1 INS_$A1 n=0 empty=true
+  1 61 SUB n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=2
+input 8f00ba4100e19241b121eeb340714167f98cbaafee36bf pc=0
+  0 8f INS_$8F n=0 empty=true
+  1 00 SVTCA[y] n=0 empty=true
+  2 ba PUSHW[2] 16640 -7790 16817 n=3 empty=false
+  9 21 POP n=0 empty=true
+  10 ee MIRP[mrW] n=0 empty=true
+  11 b3 PUSHB[3] 64 113 65 103 n=4 empty=false
+  16 f9 MIRP[pmB] n=0 empty=true
+  17 8c MIN n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=18
+input 409df8736ad666fe410340838578f258264041d88f418653864195f7e582fc1ab47404 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input 40ec98cf1241b3b3a1 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b34037b5b341b3b1b32d40b340ebe8c340b39b3b6d2140b1690d19e8b340b3b33b5c40d8e540 pc=0
+  0 b3 PUSHB[3] 64 55 181 179 n=4 empty=false
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=5
+input 9f89073ff6e43ff0f6841f pc=0
+  0 9f INS_$9F n=0 empty=true
+  1 89 IDEF n=0 empty=true
+  2 07 SPVTL[+] n=0 empty=true
+  3 3f MIAP[rnd] n=0 empty=true
+  4 f6 MIRP[prW] n=0 empty=true
+  5 e4 MIRP[rG] n=0 empty=true
+  6 3f MIAP[rnd] n=0 empty=true
+  7 f0 MIRP[pG] n=0 empty=true
+  8 f6 MIRP[prW] n=0 empty=true
+  9 84 INS_$84 n=0 empty=true
+  10 1f SSW n=0 empty=true
+  end pc=11
+input 09c241415eb320baaaa7b339 pc=0
+  0 09 SFVTL[+] n=0 empty=true
+  1 c2 MDRP[W] n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=2
+input 40427108ba81ba4186d6babfd6f5d4407a362f2ecdb3e3ba38daf1419eb2e6689559b3c52ddfe4 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input 5d75af4041b385633a2dc36ac21141974014d15a884dba26b3bf2532c29d8db3452702ad76437448b32d75 pc=0
+  0 5d DELTAP1 n=0 empty=true
+  1 75 DELTAC3 n=0 empty=true
+  2 af INS_$AF n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=3
+input 5241af405b410fb124177d99b340942873baa4b19df829db4b87d3400e25605650bae0b3540d4011ba9ee0b38f42 pc=0
+  0 52 GT n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=1
+input eaba404937ba0940a24007e28af9b0ba6ab3e8b31e308bd84d44b3c4b3fab3415f42b3 pc=0
+  0 ea MIRP[mW] n=0 empty=true
+  1 ba PUSHW[2] 16457 14266 2368 n=3 empty=false
+  8 a2 INS_$A2 n=0 empty=true
+  9 40 NPUSHB 226 138 249 176 186 106 179 n=7 empty=false
+  18 e8 MIRP[mG] n=0 empty=true
+  19 b3 PUSHB[3] 30 48 139 216 n=4 empty=false
+  24 4d FLIPON n=0 empty=true
+  25 44 WCVTP n=0 empty=true
+  26 b3 PUSHB[3] 196 179 250 179 n=4 empty=false
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=31
+input 4e24b3ba84cc411c7cdc15410ce91e47 pc=0
+  0 4e FLIPOFF n=0 empty=true
+  1 24 DEPTH n=0 empty=true
+  2 b3 PUSHB[3] 186 132 204 65 n=4 empty=false
+  7 1c JMPR n=0 empty=true
+  8 7c RUTG n=0 empty=true
+  9 dc MDRP[pmrG] n=0 empty=true
+  10 15 SZP2 n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=11
+input 401ce9bac4417fb340f21641738041c32d1eb3 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input 41c3be03aacf68 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input bdd51c14ff25 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input 085eba86587bea34169641b34db3baf762416f8fc57a88b37ce8d22cdab3c655c34057616e pc=0
+  0 08 SFVTL[||] n=0 empty=true
+  1 5e SDB n=0 empty=true
+  2 ba PUSHW[2] -31144 31722 13334 n=3 empty=false
+  9 96 INS_$96 n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=10
+input 10b31b4153b5e7bb3caedeb3ba32d9f435f50aba41404053ea408e5bb33a57af64d7b398b39b0a89 pc=0
+  0 10 SRP0 n=0 empty=true
+  1 b3 PUSHB[3] 27 65 83 181 n=4 empty=false
+  6 e7 MIRP[r] n=0 empty=true
+  7 bb PUSHW[3] 15534 -8525 -17870 -9740 n=4 empty=false
+  16 35 SHC[rp1] n=0 empty=true
+  17 f5 MIRP[prB] n=0 empty=true
+  18 0a SPVFS n=0 empty=true
+  19 ba PUSHW[2] 16704 16467 -5568 n=3 empty=false
+  26 8e INSTCTRL n=0 empty=true
+  27 5b OR n=0 empty=true
+  28 b3 PUSHB[3] 58 87 175 100 n=4 empty=false
+  33 d7 MDRP[pr] n=0 empty=true
+  34 b3 PUSHB[3] 152 179 155 10 n=4 empty=false
+  39 89 IDEF n=0 empty=true
+  end pc=40
+input 5dbada03401e0629d5baef8021615f58ba35c165ba68912b4008872e3792 pc=0
+  0 5d DELTAP1 n=0 empty=true
+  1 ba PUSHW[2] -9725 16414 1577 n=3 empty=false
+  8 d5 MDRP[prB] n=0 empty=true
+  9 ba PUSHW[2] -4224 8545 24408 n=3 empty=false
+  16 ba PUSHW[2] 13761 26042 26769 n=3 empty=false
+  23 2b CALL n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=24
+input e9f653b34040b39faa89e2d3c76291c54b355e164102ba8c0c3c274f44d4b3e7b8fd0940b1b886103df041ba34c7 pc=0
+  0 e9 MIRP[mB] n=0 empty=true
+  1 f6 MIRP[prW] n=0 empty=true
+  2 53 GTEQ n=0 empty=true
+  3 b3 PUSHB[3] 64 64 179 159 n=4 empty=false
+  8 aa INS_$AA n=0 empty=true
+  9 89 IDEF n=0 empty=true
+  10 e2 MIRP[W] n=0 empty=true
+  11 d3 MDRP[p] n=0 empty=true
+  12 c7 MDRP[r] n=0 empty=true
+  13 62 DIV n=0 empty=true
+  14 91 GETVARIATION n=0 empty=true
+  15 c5 MDRP[rB] n=0 empty=true
+  16 4b MPPEM n=0 empty=true
+  17 35 SHC[rp1] n=0 empty=true
+  18 5e SDB n=0 empty=true
+  19 16 SZPS n=0 empty=true
+  20 41 NPUSHW -17780 3132 n=2 empty=false
+  26 27 ALIGNPTS n=0 empty=true
+  27 4f DEBUG n=0 empty=true
+  28 44 WCVTP n=0 empty=true
+  29 d4 MDRP[prG] n=0 empty=true
+  30 b3 PUSHB[3] 231 184 253 9 n=4 empty=false
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=35
+input 40be64ba74b3ba9312bd4179c9b3c1bd1bf5e40541407db65f6441a8e79963257072402de9e0b3b465b3419db3 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input c988cf541dfd41532d4e2f88b9fa8c02f2ba3128bb419841b3952cebe138babad742c814a4835824ac41bad0f049e9 pc=0
+  0 c9 MDRP[mB] n=0 empty=true
+  1 88 GETINFO n=0 empty=true
+  2 cf MDRP[mr] n=0 empty=true
+  3 54 EQ n=0 empty=true
+  4 1d SCVTCI n=0 empty=true
+  5 fd MIRP[pmrB] n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=6
+input b3ba7c9b403941232706d403b3b3453d0cd793cb40ba5fbc6ae8d437415ab3b36aba2c pc=0
+  0 b3 PUSHB[3] 186 124 155 64 n=4 empty=false
+  5 39 IP n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=6
+input 8363 pc=0
+  0 83 INS_$83 n=0 empty=true
+  1 63 MUL n=0 empty=true
+  end pc=2
+input 7f84b331ff47524059ad79edd0b3f7ba6b74b3065d0ee2a1ba504040e2b15d20418812 pc=0
+  0 7f AA n=0 empty=true
+  1 84 INS_$84 n=0 empty=true
+  2 b3 PUSHB[3] 49 255 71 82 n=4 empty=false
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=7
+input e2744d66b9403394d6bab2ba41 pc=0
+  0 e2 MIRP[W] n=0 empty=true
+  1 74 DELTAC2 n=0 empty=true
+  2 4d FLIPON n=0 empty=true
+  3 66 FLOOR n=0 empty=true
+  4 b9 PUSHW[1] 16435 -27434 n=2 empty=false
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=9
+input 405c73b641c0ba40590e3de64179fef5b338 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input 3a4546ba4e429d85185175ece2fdbafdd8d0bcd85677ba54a682b347943e5f41b3 pc=0
+  0 3a MSIRP[] n=0 empty=true
+  1 45 RCVT n=0 empty=true
+  2 46 GC[curr] n=0 empty=true
+  3 ba PUSHW[2] 20034 -25211 6225 n=3 empty=false
+  10 75 DELTAC3 n=0 empty=true
+  11 ec MIRP[mrG] n=0 empty=true
+  12 e2 MIRP[W] n=0 empty=true
+  13 fd MIRP[pmrB] n=0 empty=true
+  14 ba PUSHW[2] -552 -12100 -10154 n=3 empty=false
+  21 77 S45ROUND n=0 empty=true
+  22 ba PUSHW[2] 21670 -32077 18324 n=3 empty=false
+  29 3e MIAP[] n=0 empty=true
+  30 5f SDS n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=31
+input 1ec156df1fa8181e1d05d0efc6d3141145f8b3ca92 pc=0
+  0 1e SSWCI n=0 empty=true
+  1 c1 MDRP[B] n=0 empty=true
+  2 56 ODD n=0 empty=true
+  3 df MDRP[pmr] n=0 empty=true
+  4 1f SSW n=0 empty=true
+  5 a8 INS_$A8 n=0 empty=true
+  6 18 RTG n=0 empty=true
+  7 1e SSWCI n=0 empty=true
+  8 1d SCVTCI n=0 empty=true
+  9 05 SFVTCA[x] n=0 empty=true
+  10 d0 MDRP[pG] n=0 empty=true
+  11 ef MIRP[mr] n=0 empty=true
+  12 c6 MDRP[rW] n=0 empty=true
+  13 d3 MDRP[p] n=0 empty=true
+  14 14 SZP1 n=0 empty=true
+  15 11 SRP1 n=0 empty=true
+  16 45 RCVT n=0 empty=true
+  17 f8 MIRP[pmG] n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=18
+input f040c212b3d5bab342a72b417c20a16917 pc=0
+  0 f0 MIRP[pG] n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=1
+input 5fa3cad275fab7e3210dbaea8aa130850d0b614c41f540b3d241bad94eb36bba03dcee736c40ba5fe75a pc=0
+  0 5f SDS n=0 empty=true
+  1 a3 INS_$A3 n=0 empty=true
+  2 ca MDRP[mW] n=0 empty=true
+  3 d2 MDRP[pW] n=0 empty=true
+  4 75 DELTAC3 n=0 empty=true
+  5 fa MIRP[pmW] n=0 empty=true
+  6 b7 PUSHB[7] 227 33 13 186 234 138 161 48 n=8 empty=false
+  15 85 SCANCTRL n=0 empty=true
+  16 0d GFV n=0 empty=true
+  17 0b SFVFS n=0 empty=true
+  18 61 SUB n=0 empty=true
+  19 4c MPS n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=20
+input d0ba23f7b3fda4b30492ad634a9fa041aec541baa923b2224007fad94063f3 pc=0
+  0 d0 MDRP[pG] n=0 empty=true
+  1 ba PUSHW[2] 9207 -19459 -23373 n=3 empty=false
+  8 04 SFVTCA[y] n=0 empty=true
+  9 92 GETDATA n=0 empty=true
+  10 ad INS_$AD n=0 empty=true
+  11 63 MUL n=0 empty=true
+  12 4a MD[orig] n=0 empty=true
+  13 9f INS_$9F n=0 empty=true
+  14 a0 INS_$A0 n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=15
+input 4074b9ba41211fc48041b30758b341d8fcf72ebab477 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input 20e8babd33b6684040baa5e336cfa41e98c6904041b405cee140e18d4a41 pc=0
+  0 20 DUP n=0 empty=true
+  1 e8 MIRP[mG] n=0 empty=true
+  2 ba PUSHW[2] -17101 -18840 16448 n=3 empty=false
+  9 ba PUSHW[2] -23069 14031 -23522 n=3 empty=false
+  16 98 INS_$98 n=0 empty=true
+  17 c6 MDRP[rW] n=0 empty=true
+  18 90 INS_$90 n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=19
+input bbf610b3baa75ef3afba1054e4acd44740eac863caa58925bababa9fa71e9e8ab33ebaba20 pc=0
+  0 bb PUSHW[3] -2544 -19526 -22690 -3153 n=4 empty=false
+  9 ba PUSHW[2] 4180 -6996 -11193 n=3 empty=false
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=16
+input 8467fe20ab8b4140ca410d17414040 pc=0
+  0 84 INS_$84 n=0 empty=true
+  1 67 CEILING n=0 empty=true
+  2 fe MIRP[pmrW] n=0 empty=true
+  3 20 DUP n=0 empty=true
+  4 ab INS_$AB n=0 empty=true
+  5 8b MAX n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=6
+input 24a7 pc=0
+  0 24 DEPTH n=0 empty=true
+  1 a7 INS_$A7 n=0 empty=true
+  end pc=2
+input 40b3e8af1c88d0f22bbab3ba pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input 6a5dba5241c6ba38b3f8956412417d3b41bacdb3b37e05a292baae5f2ec541f65f40a4 pc=0
+  0 6a ROUND[W] n=0 empty=true
+  1 5d DELTAP1 n=0 empty=true
+  2 ba PUSHW[2] 21057 -14662 14515 n=3 empty=false
+  9 f8 MIRP[pmG] n=0 empty=true
+  10 95 INS_$95 n=0 empty=true
+  11 64 ABS n=0 empty=true
+  12 12 SRP2 n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=13
+input 7640e8d9285f401941dc9fb341bae33e3c413b pc=0
+  0 76 SROUND n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=1
+input f421bad505b21b pc=0
+  0 f4 MIRP[prG] n=0 empty=true
+  1 21 POP n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=2
+input 40997cf6b82a027bdef7c414a641408c3f84850e4023 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input  pc=0
+  end pc=0
+input 020756a940402e6377171177f6413640d430909040c0e56b14b2bd41e4b31c87b31f539f451b400e40015b pc=0
+  0 02 SPVTCA[y] n=0 empty=true
+  1 07 SPVTL[+] n=0 empty=true
+  2 56 ODD n=0 empty=true
+  3 a9 INS_$A9 n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=4
+input d49a pc=0
+  0 d4 MDRP[prG] n=0 empty=true
+  1 9a INS_$9A n=0 empty=true
+  end pc=2
+input 903740eb1e4191 pc=0
+  0 90 INS_$90 n=0 empty=true
+  1 37 SHZ[rp1] n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=2
+input 7c2c41bab3ba30f859d4d1b6facbba5840baa6b392c0d83eba7c51b3b33ae5f1e755dbbad3a06aef5808f8 pc=0
+  0 7c RUTG n=0 empty=true
+  1 2c FDEF n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=2
+input 7920ba00ba001041275b405c445e4091fbb3b0 pc=0
+  0 79 JROF n=0 empty=true
+  1 20 DUP n=0 empty=true
+  2 ba PUSHW[2] 186 16 16679 n=3 empty=false
+  9 5b OR n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=10
+input 55f8c8069b08476d40a0224cba40f4fad9 pc=0
+  0 55 NEQ n=0 empty=true
+  1 f8 MIRP[pmG] n=0 empty=true
+  2 c8 MDRP[mG] n=0 empty=true
+  3 06 SPVTL[||] n=0 empty=true
+  4 9b INS_$9B n=0 empty=true
+  5 08 SFVTL[||] n=0 empty=true
+  6 47 GC[orig] n=0 empty=true
+  7 6d NROUND[B] n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=8
+input 7dba98 pc=0
+  0 7d RDTG n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=1
+input 9281130d4893b596fa659ac4d173 pc=0
+  0 92 GETDATA n=0 empty=true
+  1 81 FLIPRGON n=0 empty=true
+  2 13 SZP0 n=0 empty=true
+  3 0d GFV n=0 empty=true
+  4 48 SCFS n=0 empty=true
+  5 93 INS_$93 n=0 empty=true
+  6 b5 PUSHB[5] 150 250 101 154 196 209 n=6 empty=false
+  13 73 DELTAC1 n=0 empty=true
+  end pc=14
+input 86410e4164cb823b03 pc=0
+  0 86 SDPVTL[||] n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=1
+input 6a40ecb312766d pc=0
+  0 6a ROUND[W] n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=1
+input 9673b3bc4048979fbefbbaaaa7f97463a8a898b8b346814048a4a02d9c5b41e141db464065e7 pc=0
+  0 96 INS_$96 n=0 empty=true
+  1 73 DELTAC1 n=0 empty=true
+  2 b3 PUSHB[3] 188 64 72 151 n=4 empty=false
+  7 9f INS_$9F n=0 empty=true
+  8 be PUSHW[6] -1094 -21849 -1676 25512 -22376 -18253 18049 n=7 empty=false
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=23
+input 41bad840b00cf4b4893c508798aa977eb31a755d92dd72b32c5cba37ba5a7ff2ba0f pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input 8dd2418a33 pc=0
+  0 8d SCANTYPE n=0 empty=true
+  1 d2 MDRP[pW] n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=2
+input 41b5ba404451baba67fcb3ba8241b156abc6401d018ced4a4162bcfb28badf9b14f6b3b313 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input b377b308b3c0582a6541407cac41857f432f1726ec4892 pc=0
+  0 b3 PUSHB[3] 119 179 8 179 n=4 empty=false
+  5 c0 MDRP[G] n=0 empty=true
+  6 58 IF n=0 empty=true
+  7 2a LOOPCALL n=0 empty=true
+  8 65 NEG n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=9
+input 116abab33d6440 pc=0
+  0 11 SRP1 n=0 empty=true
+  1 6a ROUND[W] n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=2
+input bdbeaf4f53d0414a4178d401417eac41bb99b3e3cecbac2cb1a28f5f94779fb3131d727f790d pc=0
+  0 bd PUSHW[5] -16721 20307 -12223 19009 30932 321 n=6 empty=false
+  13 7e SANGW n=0 empty=true
+  14 ac INS_$AC n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=15
+input c41f7bc898a6e8e7f6212339cb pc=0
+  0 c4 MDRP[rG] n=0 empty=true
+  1 1f SSW n=0 empty=true
+  2 7b INS_$7B n=0 empty=true
+  3 c8 MDRP[mG] n=0 empty=true
+  4 98 INS_$98 n=0 empty=true
+  5 a6 INS_$A6 n=0 empty=true
+  6 e8 MIRP[mG] n=0 empty=true
+  7 e7 MIRP[r] n=0 empty=true
+  8 f6 MIRP[prW] n=0 empty=true
+  9 21 POP n=0 empty=true
+  10 23 SWAP n=0 empty=true
+  11 39 IP n=0 empty=true
+  12 cb MDRP[m] n=0 empty=true
+  end pc=13
+input ba pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input 646e14ac4e377741e7d141eb607ae6b3bad01fcaa84e4f40964cd740814c41fe96cadc41c89806f8 pc=0
+  0 64 ABS n=0 empty=true
+  1 6e NROUND[W] n=0 empty=true
+  2 14 SZP1 n=0 empty=true
+  3 ac INS_$AC n=0 empty=true
+  4 4e FLIPOFF n=0 empty=true
+  5 37 SHZ[rp1] n=0 empty=true
+  6 77 S45ROUND n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=7
+input 0c1d0c6995db8bb302ce40 pc=0
+  0 0c GPV n=0 empty=true
+  1 1d SCVTCI n=0 empty=true
+  2 0c GPV n=0 empty=true
+  3 69 ROUND[B] n=0 empty=true
+  4 95 INS_$95 n=0 empty=true
+  5 db MDRP[pm] n=0 empty=true
+  6 8b MAX n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=7
+input 03404a531315f96314ba641fd34b41bafe41b3ef062a4ac79099958a4d5c322e1e5eba416c93405bc2da pc=0
+  0 03 SPVTCA[x] n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=1
+input cc41bab344fe822f48b8798f4ab35540a91568ec pc=0
+  0 cc MDRP[mrG] n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=1
+input 40da pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input 47ba0180405740ee58b3e4 pc=0
+  0 47 GC[orig] n=0 empty=true
+  1 ba PUSHW[2] 384 16471 16622 n=3 empty=false
+  8 58 IF n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=9
+input 0d5c40e90e4081b8414040b3b341392585e640b376c941cab3fa339ad873c6ba4e41b2b5c340356fae2fd84166 pc=0
+  0 0d GFV n=0 empty=true
+  1 5c NOT n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=2
+input a1b39591a11f88d9b340ddb54d24dc72b3cd62e94ae5384113279fa7b3ca406dd0c70bbae9e4bab39a40e1 pc=0
+  0 a1 INS_$A1 n=0 empty=true
+  1 b3 PUSHB[3] 149 145 161 31 n=4 empty=false
+  6 88 GETINFO n=0 empty=true
+  7 d9 MDRP[pmB] n=0 empty=true
+  8 b3 PUSHB[3] 64 221 181 77 n=4 empty=false
+  13 24 DEPTH n=0 empty=true
+  14 dc MDRP[pmrG] n=0 empty=true
+  15 72 DELTAP3 n=0 empty=true
+  16 b3 PUSHB[3] 205 98 233 74 n=4 empty=false
+  21 e5 MIRP[rB] n=0 empty=true
+  22 38 SHPIX n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=23
+input 89 pc=0
+  0 89 IDEF n=0 empty=true
+  end pc=1
+input d58805554193b404bb pc=0
+  0 d5 MDRP[prB] n=0 empty=true
+  1 88 GETINFO n=0 empty=true
+  2 05 SFVTCA[x] n=0 empty=true
+  3 55 NEQ n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=4
+input 40492db30340e9340b6d5f pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input aefce8638ae841cc1940e70f7e4095b54eda32bd5310a1687741854f0bfbe1a275baec2bda402f97f6417b4cdd pc=0
+  0 ae INS_$AE n=0 empty=true
+  1 fc MIRP[pmrG] n=0 empty=true
+  2 e8 MIRP[mG] n=0 empty=true
+  3 63 MUL n=0 empty=true
+  4 8a ROLL n=0 empty=true
+  5 e8 MIRP[mG] n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=6
+input 401c3a5b7a4140110ac04251aeb1414189fcb841f3e2b391c2dd6482401740 pc=0
+  0 40 NPUSHB 58 91 122 65 64 17 10 192 66 81 174 177 65 65 137 252 184 65 243 226 179 145 194 221 100 130 64 23 n=28 empty=false
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=30
+input 41361440cc943d35fab3a38928cfe54095d871b3a96689c2410489a1c3f95bbabadb404c46b3461b91730ac9cc89 pc=0
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=0
+input c0774041ba5141ba49d0bad958e8ba218fb3bad0ba66c1f3b34141becd7726f556a14183b378c0ca412aba pc=0
+  0 c0 MDRP[G] n=0 empty=true
+  1 77 S45ROUND n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=2
+input 234dba3841eaa4407241 pc=0
+  0 23 SWAP n=0 empty=true
+  1 4d FLIPON n=0 empty=true
+  2 ba PUSHW[2] 14401 -5468 16498 n=3 empty=false
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=9
+input b36e838a1d4136cb40fd8040 pc=0
+  0 b3 PUSHB[3] 110 131 138 29 n=4 empty=false
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=5
+input 3706ca92b338b3ba2ea9ebb357494141407e25e10cba6341babab3b54b4113c9baba215ca6bab3ba4188 pc=0
+  0 37 SHZ[rp1] n=0 empty=true
+  1 06 SPVTL[||] n=0 empty=true
+  2 ca MDRP[mW] n=0 empty=true
+  3 92 GETDATA n=0 empty=true
+  4 b3 PUSHB[3] 56 179 186 46 n=4 empty=false
+  9 a9 INS_$A9 n=0 empty=true
+  10 eb MIRP[m] n=0 empty=true
+  11 b3 PUSHB[3] 87 73 65 65 n=4 empty=false
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=16
+input cb416d2b24baf592faa1700d pc=0
+  0 cb MDRP[m] n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=1
+input 57bb4c37bac3fc3d0388ba0023407a pc=0
+  0 57 EVEN n=0 empty=true
+  1 bb PUSHW[3] 19511 -17725 -963 904 n=4 empty=false
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=10
+input 88b340d95540f620ed9c2c549f5e5af1b341f27b939341fc pc=0
+  0 88 GETINFO n=0 empty=true
+  1 b3 PUSHB[3] 64 217 85 64 n=4 empty=false
+  6 f6 MIRP[prW] n=0 empty=true
+  7 20 DUP n=0 empty=true
+  8 ed MIRP[mrB] n=0 empty=true
+  9 9c INS_$9C n=0 empty=true
+  10 2c FDEF n=0 empty=true
+  11 54 EQ n=0 empty=true
+  12 9f INS_$9F n=0 empty=true
+  13 5e SDB n=0 empty=true
+  14 5a AND n=0 empty=true
+  15 f1 MIRP[pB] n=0 empty=true
+  16 b3 PUSHB[3] 65 242 123 147 n=4 empty=false
+  21 93 INS_$93 n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=22
+input b658b3bab39041f42e4741b3f8342419bb41f0ed77 pc=0
+  0 b6 PUSHB[6] 88 179 186 179 144 65 244 n=7 empty=false
+  8 2e MDAP[] n=0 empty=true
+  9 47 GC[orig] n=0 empty=true
+  error unexpected end of bytecode kind=unexpected end of bytecode
+  end pc=10
+decode_error unexpected end of bytecode
+kind unexpected end of bytecode
+kind unhandled instruction opcode SVTCA[y]
+kind unhandled instruction opcode INS_$28
+kind unhandled instruction opcode MIRP[pmr]
+kind function or instruction definition present in glyph program
+kind nested function or instruction definition
+kind function or instruction definition exceeded the maximum size of 64k
+kind too many function or instruction definitions
+kind function or instruction definition 0 not found
+kind function or instruction definition 18446744073709551615 not found
+kind value stack overflow
+kind value stack underflow
+kind call stack overflow
+kind call stack underflow
+kind stack value 0 was invalid for the current operation
+kind stack value -1 was invalid for the current operation
+kind stack value -2147483648 was invalid for the current operation
+kind stack value 2147483647 was invalid for the current operation
+kind point index 7 was out of bounds
+kind point index 18446744073709551615 was out of bounds
+kind point range 3..2 was out of bounds
+kind point range 0..18446744073709551615 was out of bounds
+kind contour index 12 was out of bounds
+kind cvt index 65535 was out of bounds
+kind storage area index 1 was out of bounds
+kind attempt to divide by 0
+kind zone index 2 was invalid (only 0 or 1 are permitted)
+kind zone index -7 was invalid (only 0 or 1 are permitted)
+kind attempt to set the loop counter to a negative value
+kind the target of a jump instruction was invalid
+kind too many instructions executed
+hint_error fpgm@0: unexpected end of bytecode model=a program in the font did something invalid
+hint_error fpgm@17: unhandled instruction opcode SVTCA[y] model=a program in the font did something invalid
+hint_error fpgm@18446744073709551615: unhandled instruction opcode INS_$28 model=a program in the font did something invalid
+hint_error fpgm@0:SVTCA[y]: unhandled instruction opcode MIRP[pmr] model=a program in the font did something invalid
+hint_error fpgm@17:SVTCA[y]: function or instruction definition present in glyph program model=a program in the font did something invalid
+hint_error fpgm@18446744073709551615:SVTCA[y]: nested function or instruction definition model=a program in the font did something invalid
+hint_error fpgm@0:NPUSHB: function or instruction definition exceeded the maximum size of 64k model=a program in the font did something invalid
+hint_error fpgm@17:NPUSHB: too many function or instruction definitions model=a program in the font did something invalid
+hint_error fpgm@18446744073709551615:NPUSHB: function or instruction definition 0 not found model=a program in the font did something invalid
+hint_error fpgm@0:INS_$AF: function or instruction definition 18446744073709551615 not found model=a program in the font did something invalid
+hint_error fpgm@17:INS_$AF: value stack overflow model=a program in the font did something invalid
+hint_error fpgm@18446744073709551615:INS_$AF: value stack underflow model=a program in the font did something invalid
+hint_error fpgm[0]@0: call stack overflow model=a program in the font did something invalid
+hint_error fpgm[0]@17: call stack underflow model=a program in the font did something invalid
+hint_error fpgm[0]@18446744073709551615: stack value 0 was invalid for the current operation model=a program in the font did something invalid
+hint_error fpgm[0]@0:SVTCA[y]: stack value -1 was invalid for the current operation model=a program in the font did something invalid
+hint_error fpgm[0]@17:SVTCA[y]: stack value -2147483648 was invalid for the current operation model=a program in the font did something invalid
+hint_error fpgm[0]@18446744073709551615:SVTCA[y]: stack value 2147483647 was invalid for the current operation model=a program in the font did something invalid
+hint_error fpgm[0]@0:NPUSHB: point index 7 was out of bounds model=a program in the font did something invalid
+hint_error fpgm[0]@17:NPUSHB: point index 18446744073709551615 was out of bounds model=a program in the font did something invalid
+hint_error fpgm[0]@18446744073709551615:NPUSHB: point range 3..2 was out of bounds model=a program in the font did something invalid
+hint_error fpgm[0]@0:INS_$AF: point range 0..18446744073709551615 was out of bounds model=a program in the font did something invalid
+hint_error fpgm[0]@17:INS_$AF: contour index 12 was out of bounds model=a program in the font did something invalid
+hint_error fpgm[0]@18446744073709551615:INS_$AF: cvt index 65535 was out of bounds model=a program in the font did something invalid
+hint_error fpgm[42]@0: storage area index 1 was out of bounds model=a program in the font did something invalid
+hint_error fpgm[42]@17: attempt to divide by 0 model=a program in the font did something invalid
+hint_error fpgm[42]@18446744073709551615: zone index 2 was invalid (only 0 or 1 are permitted) model=a program in the font did something invalid
+hint_error fpgm[42]@0:SVTCA[y]: zone index -7 was invalid (only 0 or 1 are permitted) model=a program in the font did something invalid
+hint_error fpgm[42]@17:SVTCA[y]: attempt to set the loop counter to a negative value model=a program in the font did something invalid
+hint_error fpgm[42]@18446744073709551615:SVTCA[y]: the target of a jump instruction was invalid model=a program in the font did something invalid
+hint_error fpgm[42]@0:NPUSHB: too many instructions executed model=a program in the font did something invalid
+hint_error fpgm[42]@17:NPUSHB: unexpected end of bytecode model=a program in the font did something invalid
+hint_error fpgm[42]@18446744073709551615:NPUSHB: unhandled instruction opcode SVTCA[y] model=a program in the font did something invalid
+hint_error fpgm[42]@0:INS_$AF: unhandled instruction opcode INS_$28 model=a program in the font did something invalid
+hint_error fpgm[42]@17:INS_$AF: unhandled instruction opcode MIRP[pmr] model=a program in the font did something invalid
+hint_error fpgm[42]@18446744073709551615:INS_$AF: function or instruction definition present in glyph program model=a program in the font did something invalid
+hint_error fpgm[4294967295]@0: nested function or instruction definition model=a program in the font did something invalid
+hint_error fpgm[4294967295]@17: function or instruction definition exceeded the maximum size of 64k model=a program in the font did something invalid
+hint_error fpgm[4294967295]@18446744073709551615: too many function or instruction definitions model=a program in the font did something invalid
+hint_error fpgm[4294967295]@0:SVTCA[y]: function or instruction definition 0 not found model=a program in the font did something invalid
+hint_error fpgm[4294967295]@17:SVTCA[y]: function or instruction definition 18446744073709551615 not found model=a program in the font did something invalid
+hint_error fpgm[4294967295]@18446744073709551615:SVTCA[y]: value stack overflow model=a program in the font did something invalid
+hint_error fpgm[4294967295]@0:NPUSHB: value stack underflow model=a program in the font did something invalid
+hint_error fpgm[4294967295]@17:NPUSHB: call stack overflow model=a program in the font did something invalid
+hint_error fpgm[4294967295]@18446744073709551615:NPUSHB: call stack underflow model=a program in the font did something invalid
+hint_error fpgm[4294967295]@0:INS_$AF: stack value 0 was invalid for the current operation model=a program in the font did something invalid
+hint_error fpgm[4294967295]@17:INS_$AF: stack value -1 was invalid for the current operation model=a program in the font did something invalid
+hint_error fpgm[4294967295]@18446744073709551615:INS_$AF: stack value -2147483648 was invalid for the current operation model=a program in the font did something invalid
+hint_error prep@0: stack value 2147483647 was invalid for the current operation model=a program in the font did something invalid
+hint_error prep@17: point index 7 was out of bounds model=a program in the font did something invalid
+hint_error prep@18446744073709551615: point index 18446744073709551615 was out of bounds model=a program in the font did something invalid
+hint_error prep@0:SVTCA[y]: point range 3..2 was out of bounds model=a program in the font did something invalid
+hint_error prep@17:SVTCA[y]: point range 0..18446744073709551615 was out of bounds model=a program in the font did something invalid
+hint_error prep@18446744073709551615:SVTCA[y]: contour index 12 was out of bounds model=a program in the font did something invalid
+hint_error prep@0:NPUSHB: cvt index 65535 was out of bounds model=a program in the font did something invalid
+hint_error prep@17:NPUSHB: storage area index 1 was out of bounds model=a program in the font did something invalid
+hint_error prep@18446744073709551615:NPUSHB: attempt to divide by 0 model=a program in the font did something invalid
+hint_error prep@0:INS_$AF: zone index 2 was invalid (only 0 or 1 are permitted) model=a program in the font did something invalid
+hint_error prep@17:INS_$AF: zone index -7 was invalid (only 0 or 1 are permitted) model=a program in the font did something invalid
+hint_error prep@18446744073709551615:INS_$AF: attempt to set the loop counter to a negative value model=a program in the font did something invalid
+hint_error prep[0]@0: the target of a jump instruction was invalid model=a program in the font did something invalid
+hint_error prep[0]@17: too many instructions executed model=a program in the font did something invalid
+hint_error prep[0]@18446744073709551615: unexpected end of bytecode model=a program in the font did something invalid
+hint_error prep[0]@0:SVTCA[y]: unhandled instruction opcode SVTCA[y] model=a program in the font did something invalid
+hint_error prep[0]@17:SVTCA[y]: unhandled instruction opcode INS_$28 model=a program in the font did something invalid
+hint_error prep[0]@18446744073709551615:SVTCA[y]: unhandled instruction opcode MIRP[pmr] model=a program in the font did something invalid
+hint_error prep[0]@0:NPUSHB: function or instruction definition present in glyph program model=a program in the font did something invalid
+hint_error prep[0]@17:NPUSHB: nested function or instruction definition model=a program in the font did something invalid
+hint_error prep[0]@18446744073709551615:NPUSHB: function or instruction definition exceeded the maximum size of 64k model=a program in the font did something invalid
+hint_error prep[0]@0:INS_$AF: too many function or instruction definitions model=a program in the font did something invalid
+hint_error prep[0]@17:INS_$AF: function or instruction definition 0 not found model=a program in the font did something invalid
+hint_error prep[0]@18446744073709551615:INS_$AF: function or instruction definition 18446744073709551615 not found model=a program in the font did something invalid
+hint_error prep[42]@0: value stack overflow model=a program in the font did something invalid
+hint_error prep[42]@17: value stack underflow model=a program in the font did something invalid
+hint_error prep[42]@18446744073709551615: call stack overflow model=a program in the font did something invalid
+hint_error prep[42]@0:SVTCA[y]: call stack underflow model=a program in the font did something invalid
+hint_error prep[42]@17:SVTCA[y]: stack value 0 was invalid for the current operation model=a program in the font did something invalid
+hint_error prep[42]@18446744073709551615:SVTCA[y]: stack value -1 was invalid for the current operation model=a program in the font did something invalid
+hint_error prep[42]@0:NPUSHB: stack value -2147483648 was invalid for the current operation model=a program in the font did something invalid
+hint_error prep[42]@17:NPUSHB: stack value 2147483647 was invalid for the current operation model=a program in the font did something invalid
+hint_error prep[42]@18446744073709551615:NPUSHB: point index 7 was out of bounds model=a program in the font did something invalid
+hint_error prep[42]@0:INS_$AF: point index 18446744073709551615 was out of bounds model=a program in the font did something invalid
+hint_error prep[42]@17:INS_$AF: point range 3..2 was out of bounds model=a program in the font did something invalid
+hint_error prep[42]@18446744073709551615:INS_$AF: point range 0..18446744073709551615 was out of bounds model=a program in the font did something invalid
+hint_error prep[4294967295]@0: contour index 12 was out of bounds model=a program in the font did something invalid
+hint_error prep[4294967295]@17: cvt index 65535 was out of bounds model=a program in the font did something invalid
+hint_error prep[4294967295]@18446744073709551615: storage area index 1 was out of bounds model=a program in the font did something invalid
+hint_error prep[4294967295]@0:SVTCA[y]: attempt to divide by 0 model=a program in the font did something invalid
+hint_error prep[4294967295]@17:SVTCA[y]: zone index 2 was invalid (only 0 or 1 are permitted) model=a program in the font did something invalid
+hint_error prep[4294967295]@18446744073709551615:SVTCA[y]: zone index -7 was invalid (only 0 or 1 are permitted) model=a program in the font did something invalid
+hint_error prep[4294967295]@0:NPUSHB: attempt to set the loop counter to a negative value model=a program in the font did something invalid
+hint_error prep[4294967295]@17:NPUSHB: the target of a jump instruction was invalid model=a program in the font did something invalid
+hint_error prep[4294967295]@18446744073709551615:NPUSHB: too many instructions executed model=a program in the font did something invalid
+hint_error prep[4294967295]@0:INS_$AF: unexpected end of bytecode model=a program in the font did something invalid
+hint_error prep[4294967295]@17:INS_$AF: unhandled instruction opcode SVTCA[y] model=a program in the font did something invalid
+hint_error prep[4294967295]@18446744073709551615:INS_$AF: unhandled instruction opcode INS_$28 model=a program in the font did something invalid
+hint_error glyf@0: unhandled instruction opcode MIRP[pmr] model=a program in the font did something invalid
+hint_error glyf@17: function or instruction definition present in glyph program model=a program in the font did something invalid
+hint_error glyf@18446744073709551615: nested function or instruction definition model=a program in the font did something invalid
+hint_error glyf@0:SVTCA[y]: function or instruction definition exceeded the maximum size of 64k model=a program in the font did something invalid
+hint_error glyf@17:SVTCA[y]: too many function or instruction definitions model=a program in the font did something invalid
+hint_error glyf@18446744073709551615:SVTCA[y]: function or instruction definition 0 not found model=a program in the font did something invalid
+hint_error glyf@0:NPUSHB: function or instruction definition 18446744073709551615 not found model=a program in the font did something invalid
+hint_error glyf@17:NPUSHB: value stack overflow model=a program in the font did something invalid
+hint_error glyf@18446744073709551615:NPUSHB: value stack underflow model=a program in the font did something invalid
+hint_error glyf@0:INS_$AF: call stack overflow model=a program in the font did something invalid
+hint_error glyf@17:INS_$AF: call stack underflow model=a program in the font did something invalid
+hint_error glyf@18446744073709551615:INS_$AF: stack value 0 was invalid for the current operation model=a program in the font did something invalid
+hint_error glyf[0]@0: stack value -1 was invalid for the current operation model=a program in the font did something invalid
+hint_error glyf[0]@17: stack value -2147483648 was invalid for the current operation model=a program in the font did something invalid
+hint_error glyf[0]@18446744073709551615: stack value 2147483647 was invalid for the current operation model=a program in the font did something invalid
+hint_error glyf[0]@0:SVTCA[y]: point index 7 was out of bounds model=a program in the font did something invalid
+hint_error glyf[0]@17:SVTCA[y]: point index 18446744073709551615 was out of bounds model=a program in the font did something invalid
+hint_error glyf[0]@18446744073709551615:SVTCA[y]: point range 3..2 was out of bounds model=a program in the font did something invalid
+hint_error glyf[0]@0:NPUSHB: point range 0..18446744073709551615 was out of bounds model=a program in the font did something invalid
+hint_error glyf[0]@17:NPUSHB: contour index 12 was out of bounds model=a program in the font did something invalid
+hint_error glyf[0]@18446744073709551615:NPUSHB: cvt index 65535 was out of bounds model=a program in the font did something invalid
+hint_error glyf[0]@0:INS_$AF: storage area index 1 was out of bounds model=a program in the font did something invalid
+hint_error glyf[0]@17:INS_$AF: attempt to divide by 0 model=a program in the font did something invalid
+hint_error glyf[0]@18446744073709551615:INS_$AF: zone index 2 was invalid (only 0 or 1 are permitted) model=a program in the font did something invalid
+hint_error glyf[42]@0: zone index -7 was invalid (only 0 or 1 are permitted) model=a program in the font did something invalid
+hint_error glyf[42]@17: attempt to set the loop counter to a negative value model=a program in the font did something invalid
+hint_error glyf[42]@18446744073709551615: the target of a jump instruction was invalid model=a program in the font did something invalid
+hint_error glyf[42]@0:SVTCA[y]: too many instructions executed model=a program in the font did something invalid
+hint_error glyf[42]@17:SVTCA[y]: unexpected end of bytecode model=a program in the font did something invalid
+hint_error glyf[42]@18446744073709551615:SVTCA[y]: unhandled instruction opcode SVTCA[y] model=a program in the font did something invalid
+hint_error glyf[42]@0:NPUSHB: unhandled instruction opcode INS_$28 model=a program in the font did something invalid
+hint_error glyf[42]@17:NPUSHB: unhandled instruction opcode MIRP[pmr] model=a program in the font did something invalid
+hint_error glyf[42]@18446744073709551615:NPUSHB: function or instruction definition present in glyph program model=a program in the font did something invalid
+hint_error glyf[42]@0:INS_$AF: nested function or instruction definition model=a program in the font did something invalid
+hint_error glyf[42]@17:INS_$AF: function or instruction definition exceeded the maximum size of 64k model=a program in the font did something invalid
+hint_error glyf[42]@18446744073709551615:INS_$AF: too many function or instruction definitions model=a program in the font did something invalid
+hint_error glyf[4294967295]@0: function or instruction definition 0 not found model=a program in the font did something invalid
+hint_error glyf[4294967295]@17: function or instruction definition 18446744073709551615 not found model=a program in the font did something invalid
+hint_error glyf[4294967295]@18446744073709551615: value stack overflow model=a program in the font did something invalid
+hint_error glyf[4294967295]@0:SVTCA[y]: value stack underflow model=a program in the font did something invalid
+hint_error glyf[4294967295]@17:SVTCA[y]: call stack overflow model=a program in the font did something invalid
+hint_error glyf[4294967295]@18446744073709551615:SVTCA[y]: call stack underflow model=a program in the font did something invalid
+hint_error glyf[4294967295]@0:NPUSHB: stack value 0 was invalid for the current operation model=a program in the font did something invalid
+hint_error glyf[4294967295]@17:NPUSHB: stack value -1 was invalid for the current operation model=a program in the font did something invalid
+hint_error glyf[4294967295]@18446744073709551615:NPUSHB: stack value -2147483648 was invalid for the current operation model=a program in the font did something invalid
+hint_error glyf[4294967295]@0:INS_$AF: stack value 2147483647 was invalid for the current operation model=a program in the font did something invalid
+hint_error glyf[4294967295]@17:INS_$AF: point index 7 was out of bounds model=a program in the font did something invalid
+hint_error glyf[4294967295]@18446744073709551615:INS_$AF: point index 18446744073709551615 was out of bounds model=a program in the font did something invalid

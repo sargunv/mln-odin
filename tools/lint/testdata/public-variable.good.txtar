@@ -1,0 +1,57 @@
+# Read-only tables, a public variable whose initializer has the address or a slice of another, one that says it is not
+# written after start, private ones, `#+private`
+# files, constants, procs' statics, foreign variables. A local may have the name of a table, and a write through a
+# table's pointer is not one of the table.
+-- engine/a.odin --
+package mln_engine
+
+foreign import libc_ "system:c"
+
+@(rodata)
+TABLE := [2]int{1, 2}
+
+@(rodata)
+A, B := 1, 2
+
+type_table := Table{layout = &layout}
+
+list_table := List{items = items[:]}
+
+// Not written after start.
+made_table := table_make()
+
+@(private)
+layout: [2]int
+
+@(private = "file")
+items: [2]int
+
+LIMIT :: 3
+
+next :: proc() -> int {
+	@(static) n: int
+	n += 1
+	layout[0] = n
+	type_table.layout[0] = n
+	type_table.layout^ = {}
+	type_table := Table{}
+	type_table.layout = nil
+	return n
+}
+
+Table :: struct {
+	layout: ^[2]int,
+}
+
+List :: struct {
+	items: []int,
+}
+
+foreign libc_ {
+	errno_value: i32
+}
+-- engine/b.odin --
+#+private
+package mln_engine
+
+shared_state: int

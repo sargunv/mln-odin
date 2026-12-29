@@ -1,0 +1,29 @@
+{
+"package": "mln-rs-gltf",
+"binaries": [
+ {"binary_id":"mln-rs-gltf","binary_name":"mln_gltf","cargo_kind":"lib"},
+ {"binary_id":"mln-rs-gltf::render_tests","binary_name":"render_tests","cargo_kind":"test"}
+],
+"tests": [
+ {"binary_id":"mln-rs-gltf","path":"glb::tests::a_component_past_the_end_of_its_slice_is_an_error","result":"pass"},
+ {"binary_id":"mln-rs-gltf","path":"glb::tests::applies_node_hierarchy_trs_and_negative_determinant_winding_fix","result":"pass"},
+ {"binary_id":"mln-rs-gltf","path":"glb::tests::extracts_deduplicated_material_names_and_handles_unnamed","result":"pass"},
+ {"binary_id":"mln-rs-gltf","path":"glb::tests::parses_embedded_texture_and_deduplicates_images","result":"pass"},
+ {"binary_id":"mln-rs-gltf","path":"glb::tests::parses_indexed_triangle_and_generates_flat_normals","result":"pass"},
+ {"binary_id":"mln-rs-gltf","path":"glb::tests::primitives_that_draw_nothing_count_toward_the_primitive_cap","result":"pass"},
+ {"binary_id":"mln-rs-gltf","path":"glb::tests::rejects_hostile_and_corrupt_inputs_without_panicking","result":"pass"},
+ {"binary_id":"mln-rs-gltf","path":"glb::tests::rejects_unsupported_required_extensions","result":"pass"},
+ {"binary_id":"mln-rs-gltf","path":"glb::tests::splits_primitives_exceeding_u16_vertex_limit","result":"pass"},
+ {"binary_id":"mln-rs-gltf","path":"glb::tests::supports_khr_mesh_quantization_normalized_i16_positions","result":"pass"},
+ {"binary_id":"mln-rs-gltf","path":"glb::tests::supports_triangle_strip_fan_and_sparse_accessors","result":"pass"},
+ {"binary_id":"mln-rs-gltf","path":"layer::tests::layer_descriptor_matches_3d_model_contracts","result":"pass"},
+ {"binary_id":"mln-rs-gltf","path":"layer::tests::registers_on_engine_registry_and_parses_style_properties","result":"pass"},
+ {"binary_id":"mln-rs-gltf","path":"wire::tests::material_names_round_trip_and_reject_malformed","result":"pass"},
+ {"binary_id":"mln-rs-gltf","path":"wire::tests::model_bounds_compute_and_round_trip","result":"pass"},
+ {"binary_id":"mln-rs-gltf","path":"wire::tests::primitive_struct_layout_and_sampler_flags","result":"pass"},
+ {"binary_id":"mln-rs-gltf","path":"wire::tests::tile_metadata_round_trips","result":"pass"},
+ {"binary_id":"mln-rs-gltf","path":"wire::tests::truncated_metadata_returns_empty","result":"pass"},
+ {"binary_id":"mln-rs-gltf::render_tests","path":"render_tests","result":"pass"},
+ {"binary_id":"mln-rs-gltf::render_tests","path":"render_tests_through_the_codec","result":"skipped"}
+]
+}

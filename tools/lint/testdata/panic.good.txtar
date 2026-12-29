@@ -1,0 +1,36 @@
+# Asserts, test files and programs (bin-only tools, `main/` packages) may stop.
+-- engine/a.odin --
+package mln_engine
+
+filter_parse :: proc(text: string) -> int {
+	assert(len(text) > 0)
+	return len(text)
+}
+-- engine/a_test.odin --
+#+test
+#+private file
+package mln_engine
+
+helper :: proc() {
+	panic("tests may panic")
+}
+-- tools/gen/main.odin --
+package mln_tools_gen
+
+main :: proc() {
+	unreachable()
+}
+-- tools/render/lib_test.odin --
+#+test
+#+private file
+package mln_tools_render
+
+helper :: proc() {
+	panic("a tool library's tests may panic")
+}
+-- tools/render/main/main.odin --
+package mln_tools_render_main
+
+main :: proc() {
+	unreachable()
+}

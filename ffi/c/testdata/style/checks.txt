@@ -1,0 +1,231 @@
+set_global_state_property ok	-1 mln_map handle must not be null
+set_global_state_property 0 empty	-1 value must not be empty
+set_global_state_property 0 null	-1 property_name is null with a nonzero size
+set_global_state_property 0 utf-8	-1 property_name is not valid UTF-8: invalid utf-8 sequence of 1 bytes from index 1
+set_global_state_property 1 empty	-1 value must not be empty
+set_global_state_property 1 null	-1 value is null with a nonzero size
+set_global_state_property 1 utf-8	-1 value is not valid UTF-8: invalid utf-8 sequence of 1 bytes from index 1
+add_style_source_json ok	-1 mln_map handle must not be null
+add_style_source_json 0 empty	-1 source_id must not be empty
+add_style_source_json 0 null	-1 source_id is null with a nonzero size
+add_style_source_json 0 utf-8	-1 source_id is not valid UTF-8: invalid utf-8 sequence of 1 bytes from index 1
+add_style_source_json 1 empty	-1 source_json must not be empty
+add_style_source_json 1 null	-1 source_json is null with a nonzero size
+add_style_source_json 1 utf-8	-1 source_json is not valid UTF-8: invalid utf-8 sequence of 1 bytes from index 1
+remove_style_source ok	-1 mln_map handle must not be null
+remove_style_source 0 empty	-1 source_id must not be empty
+remove_style_source 0 null	-1 source_id is null with a nonzero size
+remove_style_source 0 utf-8	-1 source_id is not valid UTF-8: invalid utf-8 sequence of 1 bytes from index 1
+get_style_source_json ok	-1 mln_map handle must not be null
+get_style_source_json 0 empty	-1 source_id must not be empty
+get_style_source_json 0 null	-1 source_id is null with a nonzero size
+get_style_source_json 0 utf-8	-1 source_id is not valid UTF-8: invalid utf-8 sequence of 1 bytes from index 1
+remove_style_image ok	-1 mln_map handle must not be null
+remove_style_image 0 empty	-1 image_id must not be empty
+remove_style_image 0 null	-1 image_id is null with a nonzero size
+remove_style_image 0 utf-8	-1 image_id is not valid UTF-8: invalid utf-8 sequence of 1 bytes from index 1
+get_style_image ok	-1 mln_map handle must not be null
+get_style_image 0 empty	-1 image_id must not be empty
+get_style_image 0 null	-1 image_id is null with a nonzero size
+get_style_image 0 utf-8	-1 image_id is not valid UTF-8: invalid utf-8 sequence of 1 bytes from index 1
+add_style_layer_json ok	-1 mln_map handle must not be null
+add_style_layer_json 0 empty	-1 layer_json must not be empty
+add_style_layer_json 0 null	-1 layer_json is null with a nonzero size
+add_style_layer_json 0 utf-8	-1 layer_json is not valid UTF-8: invalid utf-8 sequence of 1 bytes from index 1
+add_style_layer_json 1 empty	-1 mln_map handle must not be null
+add_style_layer_json 1 null	-1 before_layer_id is null with a nonzero size
+add_style_layer_json 1 utf-8	-1 before_layer_id is not valid UTF-8: invalid utf-8 sequence of 1 bytes from index 1
+remove_style_layer ok	-1 mln_map handle must not be null
+remove_style_layer 0 empty	-1 layer_id must not be empty
+remove_style_layer 0 null	-1 layer_id is null with a nonzero size
+remove_style_layer 0 utf-8	-1 layer_id is not valid UTF-8: invalid utf-8 sequence of 1 bytes from index 1
+move_style_layer ok	-1 mln_map handle must not be null
+move_style_layer 0 empty	-1 layer_id must not be empty
+move_style_layer 0 null	-1 layer_id is null with a nonzero size
+move_style_layer 0 utf-8	-1 layer_id is not valid UTF-8: invalid utf-8 sequence of 1 bytes from index 1
+move_style_layer 1 empty	-1 mln_map handle must not be null
+move_style_layer 1 null	-1 before_layer_id is null with a nonzero size
+move_style_layer 1 utf-8	-1 before_layer_id is not valid UTF-8: invalid utf-8 sequence of 1 bytes from index 1
+get_style_layer_json ok	-1 mln_map handle must not be null
+get_style_layer_json 0 empty	-1 layer_id must not be empty
+get_style_layer_json 0 null	-1 layer_id is null with a nonzero size
+get_style_layer_json 0 utf-8	-1 layer_id is not valid UTF-8: invalid utf-8 sequence of 1 bytes from index 1
+set_style_layer_property ok	-1 mln_map handle must not be null
+set_style_layer_property 0 empty	-1 layer_id must not be empty
+set_style_layer_property 0 null	-1 layer_id is null with a nonzero size
+set_style_layer_property 0 utf-8	-1 layer_id is not valid UTF-8: invalid utf-8 sequence of 1 bytes from index 1
+set_style_layer_property 1 empty	-1 property_name must not be empty
+set_style_layer_property 1 null	-1 property_name is null with a nonzero size
+set_style_layer_property 1 utf-8	-1 property_name is not valid UTF-8: invalid utf-8 sequence of 1 bytes from index 1
+set_style_layer_property 2 empty	-1 value must not be empty
+set_style_layer_property 2 null	-1 value is null with a nonzero size
+set_style_layer_property 2 utf-8	-1 value is not valid UTF-8: invalid utf-8 sequence of 1 bytes from index 1
+get_style_layer_property ok	-1 mln_map handle must not be null
+get_style_layer_property 0 empty	-1 layer_id must not be empty
+get_style_layer_property 0 null	-1 layer_id is null with a nonzero size
+get_style_layer_property 0 utf-8	-1 layer_id is not valid UTF-8: invalid utf-8 sequence of 1 bytes from index 1
+get_style_layer_property 1 empty	-1 property_name must not be empty
+get_style_layer_property 1 null	-1 property_name is null with a nonzero size
+get_style_layer_property 1 utf-8	-1 property_name is not valid UTF-8: invalid utf-8 sequence of 1 bytes from index 1
+set_style_root_property ok	-1 mln_map handle must not be null
+set_style_root_property 0 empty	-1 property_name must not be empty
+set_style_root_property 0 null	-1 property_name is null with a nonzero size
+set_style_root_property 0 utf-8	-1 property_name is not valid UTF-8: invalid utf-8 sequence of 1 bytes from index 1
+set_style_root_property 1 empty	-1 value must not be empty
+set_style_root_property 1 null	-1 value is null with a nonzero size
+set_style_root_property 1 utf-8	-1 value is not valid UTF-8: invalid utf-8 sequence of 1 bytes from index 1
+get_style_root_property ok	-1 mln_map handle must not be null
+get_style_root_property 0 empty	-1 property_name must not be empty
+get_style_root_property 0 null	-1 property_name is null with a nonzero size
+get_style_root_property 0 utf-8	-1 property_name is not valid UTF-8: invalid utf-8 sequence of 1 bytes from index 1
+get_global_state	-1 mln_map handle must not be null
+list_style_sources	-1 mln_map handle must not be null
+list_style_layers	-1 mln_map handle must not be null
+source options ok	-1 mln_map handle must not be null
+source options null	-1 mln_style_source_options must not be null
+source options id	-1 source_id must not be empty
+source options bit	-1 mln_style_source_options.fields has unknown bits 0x4
+source options size	-1 mln_style_source_options.size is too small
+geojson url	-1 mln_map handle must not be null
+geojson url empty	-1 data URL must not be empty
+geojson url utf-8	-1 data is not valid UTF-8: invalid utf-8 sequence of 1 bytes from index 1
+geojson text	-1 mln_map handle must not be null
+geojson text empty	-1 data text must not be empty
+geojson text null	-1 data is null with a nonzero size
+geojson text utf-8	-1 mln_map handle must not be null
+geojson kind	-1 data kind is invalid
+geojson id	-1 source_id must not be empty
+geojson null	-1 data must not be null
+image ok	-1 mln_map handle must not be null
+image id	-1 image_id must not be empty
+image width	-1 image dimensions must be positive
+image height	-1 image dimensions must be positive
+image row overflow	-1 image row byte length overflows
+image row overflow before stride	-1 image row byte length overflows
+image widest row	-1 image stride must be at least width * 4
+image stride	-1 image stride must be at least width * 4
+image pixels	-1 image pixels must not be null
+image length	-1 image byte_length is too small
+image length without padding	-1 mln_map handle must not be null
+image tall length	-1 image byte_length is too small
+image size	-1 mln_premultiplied_rgba8_image.size is too small
+image null	-1 image must not be null
+image before options	-1 image dimensions must be positive
+image no options	-1 mln_map handle must not be null
+image bit	-1 mln_style_image_options.fields has unknown bits 0x100
+image options size	-1 mln_style_image_options.size is too small
+image pixel_ratio 0.0	-1 pixel_ratio must be finite and positive
+image pixel_ratio -1.0	-1 pixel_ratio must be finite and positive
+image pixel_ratio nan	-1 pixel_ratio must be finite and positive
+image pixel_ratio inf	-1 pixel_ratio must be finite and positive
+image pixel_ratio 0.5	-1 mln_map handle must not be null
+image pixel_ratio unset	-1 mln_map handle must not be null
+image stretch_x ok	-1 mln_map handle must not be null
+image stretch_x same	-1 stretch_x intervals must have a positive width
+image stretch_x backwards	-1 stretch_x intervals must have a positive width
+image stretch_x overlap	-1 stretch_x intervals must increase and must not overlap
+image stretch_x from nan	-1 stretch_x intervals must be finite
+image stretch_x to inf	-1 stretch_x intervals must be finite
+image stretch_x negative	-1 stretchX is out of bounds or overlapping
+image stretch_x outside	-1 stretchX is out of bounds or overlapping
+image stretch_x second backwards	-1 stretch_x intervals must have a positive width
+image stretch_x null	-1 stretch_x must not be null when its count is non-zero
+image stretch_x none	-1 mln_map handle must not be null
+image stretch_x unset	-1 mln_map handle must not be null
+image stretch_y ok	-1 mln_map handle must not be null
+image stretch_y same	-1 stretch_y intervals must have a positive width
+image stretch_y backwards	-1 stretch_y intervals must have a positive width
+image stretch_y overlap	-1 stretch_y intervals must increase and must not overlap
+image stretch_y from nan	-1 stretch_y intervals must be finite
+image stretch_y to inf	-1 stretch_y intervals must be finite
+image stretch_y negative	-1 stretchY is out of bounds or overlapping
+image stretch_y outside	-1 stretchY is out of bounds or overlapping
+image stretch_y second backwards	-1 stretch_y intervals must have a positive width
+image stretch_y null	-1 stretch_y must not be null when its count is non-zero
+image stretch_y none	-1 mln_map handle must not be null
+image stretch_y unset	-1 mln_map handle must not be null
+image both stretches	-1 stretch_x must not be null when its count is non-zero
+image content ok	-1 mln_map handle must not be null
+image content point	-1 mln_map handle must not be null
+image content x	-1 content insets must not run backwards
+image content y	-1 content insets must not run backwards
+image content left nan	-1 content insets must be finite
+image content top inf	-1 content insets must be finite
+image content right inf	-1 content insets must be finite
+image content bottom nan	-1 content insets must be finite
+image content negative	-1 content area is invalid
+image content outside	-1 content area is invalid
+image content unset	-1 mln_map handle must not be null
+image text_fit_width 0	-1 mln_map handle must not be null
+image text_fit_height 0	-1 mln_map handle must not be null
+image text_fit_width 1	-1 mln_map handle must not be null
+image text_fit_height 1	-1 mln_map handle must not be null
+image text_fit_width 2	-1 mln_map handle must not be null
+image text_fit_height 2	-1 mln_map handle must not be null
+image text_fit_width 3	-1 text_fit_width is invalid
+image text_fit_height 3	-1 text_fit_height is invalid
+image text fits	-1 text_fit_width is invalid
+image text fits unset	-1 mln_map handle must not be null
+image flags	-1 mln_map handle must not be null
+image order	-1 pixel_ratio must be finite and positive
+image order stretch	-1 stretch_y must not be null when its count is non-zero
+image order content	-1 content insets must be finite
+dynamic image ok	-1 mln_map handle must not be null
+dynamic image id	-1 image_id must not be empty
+dynamic image utf-8	-1 image_id is not valid UTF-8: invalid utf-8 sequence of 1 bytes from index 1
+dynamic image width	-1 dimensions may not be zero
+dynamic image height	-1 dimensions may not be zero
+dynamic image huge	-1 mln_map handle must not be null
+dynamic image options	-1 pixel_ratio must be finite and positive
+update image ok	-1 mln_map handle must not be null
+update image id	-1 image_id must not be empty
+update image null	-1 image must not be null
+update image width	-1 image dimensions must be positive
+image source ok	-1 mln_map handle must not be null
+image source all	-1 mln_map handle must not be null
+image source id	-1 source_id must not be empty
+image source bit	-1 mln_image_source_options.fields has unknown bits 0x8
+image source null	-1 mln_image_source_options must not be null
+image source corners	-1 mln_map handle must not be null
+image source 3 corners	-1 image source coordinate_count must be 4
+image source 5 corners	-1 image source coordinate_count must be 4
+image source null corners	-1 coordinates must not be null
+image source nan corner	-1 latitude must be finite and within [-90, 90], and longitude must be finite
+image source steep corner	-1 latitude must be finite and within [-90, 90], and longitude must be finite
+image source corners unset	-1 mln_map handle must not be null
+image source url empty	-1 url must not be empty
+image source url utf-8	-1 url is not valid UTF-8: invalid utf-8 sequence of 1 bytes from index 1
+image source image	-1 mln_map handle must not be null
+image source image width	-1 image dimensions must be positive
+image source image stride	-1 image stride must be at least width * 4
+image source both	-1 image source options must not set both a url and an image
+image source corners before both	-1 image source coordinate_count must be 4
+video source ok	-1 mln_map handle must not be null
+video source all	-1 mln_map handle must not be null
+video source id	-1 source_id must not be empty
+video source bit	-1 mln_video_source_options.fields has unknown bits 0x8
+video source null	-1 mln_video_source_options must not be null
+video source 3 corners	-1 video source coordinate_count must be 4
+video source playback	-1 video source playback is invalid
+video source playback unset	-1 mln_map handle must not be null
+video source position 0.0	-1 mln_map handle must not be null
+video source position -1.0	-1 position_ms must be finite, not negative, and fit the native duration range
+video source position nan	-1 position_ms must be finite, not negative, and fit the native duration range
+video source position inf	-1 position_ms must be finite, not negative, and fit the native duration range
+video source position 1e+300	-1 position_ms must be finite, not negative, and fit the native duration range
+video source position 1e+17	-1 position_ms must be finite, not negative, and fit the native duration range
+video source order	-1 video source coordinate_count must be 4
+video source order playback	-1 video source playback is invalid
+cluster children	-1 mln_map handle must not be null
+cluster leaves	-1 mln_map handle must not be null
+cluster kind	-1 cluster feature kind 3 is invalid
+cluster kind 0	-1 cluster feature kind 0 is invalid
+cluster null	-1 mln_cluster_feature_selection must not be null
+cluster id	-1 source_id must not be empty
+cluster size	-1 mln_cluster_feature_selection.size is too small
+expansion zoom ok	-1 mln_map handle must not be null
+expansion zoom empty	-1 source_id must not be empty
+expansion zoom null	-1 source_id is null with a nonzero size
+expansion zoom utf-8	-1 source_id is not valid UTF-8: invalid utf-8 sequence of 1 bytes from index 1
+rendered map first	-1 mln_map handle must not be null
+source map first	-1 mln_map handle must not be null

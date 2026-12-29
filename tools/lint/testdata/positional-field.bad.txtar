@@ -1,0 +1,22 @@
+# Fields without a name, in tests too.
+want engine/a.odin:4 positional-field
+want engine/a.odin:5 positional-field
+want engine/a.odin:9 positional-field
+want engine/a.odin:9 positional-field
+want engine/a_test.odin:4 positional-field
+-- engine/a.odin --
+package mln_engine
+
+Pair :: struct {
+	_0:       int,
+	using _1: Inner,
+}
+
+Inner :: struct {
+	_0, _12: int,
+}
+-- engine/a_test.odin --
+#+test
+package mln_engine
+
+Local :: struct {_0: int}

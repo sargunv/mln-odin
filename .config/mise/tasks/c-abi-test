@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+#MISE description="Run the C ABI suite against the C library on Metal, compared with the Rust library's outcomes"
+#USAGE flag "--build-dir <dir>" help="The CMake build (default target/c-abi-test-metal-odin)"
+#USAGE flag "--record <json>" help="Also write every case's and exit program's outcome to this file"
+#USAGE flag "--compare <json>" help="The recorded outcomes to compare with, instead of those recorded from the Rust library"
+#USAGE flag "--no-compare" help="Don't compare: fail when any case or exit program fails"
+#USAGE arg "[args]..." var=#true help="Arguments to the suite's runner, such as `--jobs 8`"
+# Runs tools/c_abi_test/run.sh odin: builds the dylib, configures
+# tools/c_abi_test with MLN_C_TEST_BACKEND=metal, builds the runner and
+# runs every case and the exit programs. A case that fails in both libraries
+# passes. Needs a C23 and C++23 compiler, the Vulkan headers and loader (`mise
+# bootstrap packages apply`), and the network when CMake first configures.
+set -euo pipefail
+eval "set -- ${usage_args:-}"
+flags=()
+if [[ -n ${usage_build_dir:-} ]]; then
+    flags+=(--build-dir "$usage_build_dir")
+fi
+if [[ -n ${usage_record:-} ]]; then
+    flags+=(--record "$usage_record")
+fi
+if [[ -n ${usage_compare:-} ]]; then
+    flags+=(--compare "$usage_compare")
+fi
+if [[ ${usage_no_compare:-false} == true ]]; then
+    flags+=(--no-compare)
+fi
+exec sh build.sh c-abi-test ${flags[@]+"${flags[@]}"} -- "$@"

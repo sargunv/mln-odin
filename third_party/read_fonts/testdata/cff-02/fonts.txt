@@ -1,0 +1,10 @@
+cjk-100.otf
+cjk-400.otf
+cjk-vf.otf
+collection.ttc
+synth-unsorted.ttf
+synth-ttc-v2-dsig.ttc
+synth-ttc-v1-1-extended.ttc
+synth-ttc-v2-1-extended.ttc
+synth-ttc-bad-members.ttc
+system-lastresort.otf

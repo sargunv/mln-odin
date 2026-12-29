@@ -1,0 +1,38 @@
+# Integer conversions, saturating casts, suppressed exact conversions, int fields and map keys, and programs.
+-- engine/a.odin --
+package mln_engine
+
+import "mln:support"
+
+A :: struct {
+	scale: f32,
+}
+B :: struct {
+	scale: int,
+}
+
+f :: proc(x: f64, n: i64, s: []int, b: ^B) -> int {
+	a := i32(n)
+	c := int(len(s))
+	d := support.saturating_cast(i32, x)
+	e := int(b.scale)
+	g := int(x) // lint: float-to-int (exact: x is a whole number below 2^31)
+	return int(a) + c + int(d) + e + g
+}
+
+counts :: proc(m: map[f32]int, bs: []B) -> (total: int) {
+	for _, count in m {
+		total += int(count)
+	}
+	for item in bs {
+		total += int(item.scale)
+	}
+	return
+}
+-- tools/gen/main.odin --
+package mln_tools_gen
+
+main :: proc() {
+	x := 2.5
+	_ = int(x)
+}

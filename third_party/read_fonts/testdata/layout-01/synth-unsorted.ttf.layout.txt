@@ -1,0 +1,11 @@
+file 281
+font 0
+GDEF len 32 version 0x4788cf18
+glyph_class_def error An offset was out of bounds
+mark_attach_class_def error An offset was out of bounds
+mark_glyph_sets error An offset was out of bounds
+GSUB missing
+GPOS len 20 version 0x47a0ed4c
+script_list error An offset was out of bounds
+feature_list error An offset was out of bounds
+lookup_list error An offset was out of bounds

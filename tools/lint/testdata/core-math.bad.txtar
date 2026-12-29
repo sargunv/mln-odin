@@ -1,0 +1,58 @@
+# core:math procs whose last bits differ from libm (exp2 too), in library and test code.
+want engine/a.odin:6 core-math
+want engine/a.odin:7 core-math
+want engine/a.odin:8 core-math
+want engine/a.odin:8 core-math
+want engine/a.odin:8 core-math
+want engine/tests/layer_type/layer_type_test.odin:6 core-math
+want engine/b.odin:6 core-math
+want tools/render/lib.odin:6 core-math
+want tools/gen/main_test.odin:8 core-math
+-- engine/a.odin --
+package mln_engine
+
+import "core:math"
+
+f :: proc(x, y: f64, z: f32) -> f64 {
+	a := math.atan2(y, x)
+	b := f64(math.ln_f32(z))
+	return a + b + math.log(x, 10) + math.cbrt(x) + math.asinh(x)
+}
+-- engine/tests/layer_type/layer_type_test.odin --
+package mln_engine_tests_layer_type
+
+import "core:math"
+
+expected :: proc() -> f64 {
+	return math.tan(0.5)
+}
+-- engine/b.odin --
+package mln_engine
+
+import "core:math"
+
+g :: proc(x: f32) -> f32 {
+	return math.exp2_f32(x)
+}
+-- tools/render/lib.odin --
+package mln_tools_render
+
+import "core:math"
+
+angle :: proc(x: f64) -> f64 {
+	return math.atan(x)
+}
+-- tools/gen/main.odin --
+package mln_tools_gen
+
+main :: proc() {}
+-- tools/gen/main_test.odin --
+#+test
+#+private file
+package mln_tools_gen
+
+import "core:math"
+
+expected :: proc() -> f64 {
+	return math.tan(0.5)
+}

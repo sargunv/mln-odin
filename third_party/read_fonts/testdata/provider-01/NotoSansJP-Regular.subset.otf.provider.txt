@@ -1,0 +1,69 @@
+file len 3344 fnv 6462fc208eee2bfe
+font 0
+head ok len 54 fnv fa1e9473d18c985a
+name ok len 438 fnv aa47477db79c079a
+hhea ok len 36 fnv 5627d01f776059fb
+vhea ok len 36 fnv f6d90e07d1fa2b0b
+hhea_extended err the HHEA table is missing
+selected_hhea ok Original number_of_h_metrics 60
+vhea_extended err the VHEA table is missing
+selected_vhea ok Original number_of_long_ver_metrics 60
+hmtx ok h_metrics 60 left_side_bearings 0 len 240 fnv ef26a7f92c95a7db
+hmtx_extended err the HMTX table is missing
+h_glyph_metric_records ok long 60 side 0 0:1000/100 1:0/0 2:0/0 65535:603/- 65536:603/- 70000:603/- 70001:603/- 70002:603/-
+hdmx err the hdmx table is missing
+vmtx ok v_metrics 60 top_side_bearings 0 len 240 fnv 1d5b37603ea15d9f
+vmtx_extended err the VMTX table is missing
+v_glyph_metric_records ok long 60 side 0 0:1000/0 1:0/0 2:0/0 65535:1000/- 65536:1000/- 70000:1000/- 70001:1000/- 70002:1000/-
+vorg ok len 8 fnv 0da0a0a1a5901529
+fvar err the fvar table is missing
+avar err the avar table is missing
+hvar err the HVAR table is missing
+vvar err the VVAR table is missing
+mvar err the MVAR table is missing
+maxp ok num_glyphs 60
+maxp_extended err the MAXP table is missing
+selected_maxp ok Original num_glyphs 60
+os2 ok len 96 fnv 5260b0d0d8e0189d
+post ok len 32 fnv 67e119b193f2c050
+gasp err the gasp table is missing
+loca None err the loca table is missing
+loca false err the loca table is missing
+loca true err the loca table is missing
+glyf err the glyf table is missing
+glyf_extended err the GLYF table is missing
+loca_extended None err the LOCA table is missing
+loca_extended false err the LOCA table is missing
+loca_extended true err the LOCA table is missing
+selected_glyf_loca None err the glyf table is missing
+selected_glyf_loca false err the glyf table is missing
+selected_glyf_loca true err the glyf table is missing
+gvar err the gvar table is missing
+gvar_extended err the GVAR table is missing
+selected_gvar err the gvar table is missing
+cvt err the cvt  table is missing
+fpgm err the fpgm table is missing
+prep err the prep table is missing
+cvar err the cvar table is missing
+cff ok len 1208 fnv 0c868b2231000490
+cff2 err the CFF2 table is missing
+cmap ok len 76 fnv 2a9a3c1dadd9be36
+dmap err the DMAP table is missing
+gdef err the GDEF table is missing
+gpos ok len 320 fnv f02ed127129a75b7
+gsub ok len 70 fnv 5b31ff693d854404
+feat err the feat table is missing
+ltag err the ltag table is missing
+ankr err the ankr table is missing
+trak err the trak table is missing
+morx err the morx table is missing
+mort err the mort table is missing
+kerx err the kerx table is missing
+kern err the kern table is missing
+colr err the COLR table is missing
+cblc err the CBLC table is missing
+cbdt err the CBDT table is missing
+eblc err the EBLC table is missing
+ebdt err the EBDT table is missing
+sbix err the sbix table is missing
+varc err the VARC table is missing

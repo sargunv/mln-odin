@@ -1,0 +1,9 @@
+file 514
+font 0
+GSUB missing
+GPOS missing
+font 1 error An offset was out of bounds
+font 2 error Invalid sfnt version 0x01020304
+font 3
+GSUB missing
+GPOS missing

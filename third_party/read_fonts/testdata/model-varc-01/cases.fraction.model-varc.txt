@@ -1,0 +1,970 @@
+case leaves
+location 0 source=Varc
+glyph 0 size=728
+  units Ok n=56 fnv=009c80cbf4a88ce4
+  16 Ok n=56 fnv=2f96d1757ac6caab
+  37.5 Ok n=56 fnv=9239f481d13f8d17
+  extents 41c00000,44554000,43f80000,44554000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case own_base_outline
+location 0 source=Varc
+glyph 0 size=473
+  units Ok n=12 M43b18000,00000000 L43868000,00000000 L43868000,43f98000 Q43868000,44078000,43870000,440e0000 Q43878000,44148000,43888000,441b8000 Q43808000,44178000,43740000,4414c000 Q43670000,44120000,43530000,440dc000 L43070000,43fc8000 L42b20000,440d0000 L438d0000,44328000 L43b18000,44328000 Z
+  16 Ok n=12 fnv=e3e85061cdfbf6ca
+  37.5 Ok n=12 fnv=edabd98a41fe0c47
+  extents 42b20000,44328000,43850000,44328000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case gid_24_bit
+location 0 source=Varc
+glyph 0 size=728
+  units Ok n=23 M440e8000,00000000 L42c40000,00000000 L42c40000,42920000 L438e8000,43830000 Q43a98000,439e0000,43bc0000,43b30000 Q43ce8000,43c80000,43d80000,43dc4000 Q43e18000,43f08000,43e18000,44044000 Q43e18000,44130000,43d00000,441aa000 Q43be8000,44224000,43a28000,44224000 Q43888000,44224000,43698000,441dc000 Q43420000,44194000,43190000,44114000 L42d40000,44200000 Q43140000,4428c000,434a8000,442ee000 Q43808000,44350000,43a28000,44350000 Q43d48000,44350000,43f18000,44286000 Q44074000,441bc000,44074000,44058000 Q44074000,43ef0000,44018000,43d68000 Q43f78000,43be0000,43e30000,43a64000 Q43ce8000,438e8000,43b30000,43670000 L43510000,42a80000 L43510000,42a00000 L440e8000,42a00000 Z
+  16 Ok n=23 fnv=47a850a4a57f2327
+  37.5 Ok n=23 fnv=ae8126bb6a73be63
+  extents 42c40000,44350000,43ec0000,44350000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case no_components
+location 0 source=Varc
+glyph 0 size=178
+  units Ok n=0 
+  16 Ok n=0 fnv=cbf29ce484222325
+  37.5 Ok n=0 fnv=cbf29ce484222325
+  extents 00000000,00000000,00000000,00000000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case missing_leaf
+location 0 source=Varc
+glyph 0 size=728
+  units Err(a required part of the font was missing) n=12 M43b18000,00000000 L43868000,00000000 L43868000,43f98000 Q43868000,44078000,43870000,440e0000 Q43878000,44148000,43888000,441b8000 Q43808000,44178000,43740000,4414c000 Q43670000,44120000,43530000,440dc000 L43070000,43fc8000 L42b20000,440d0000 L438d0000,44328000 L43b18000,44328000 Z
+  16 Err(a required part of the font was missing) n=12 fnv=e3e85061cdfbf6ca
+  37.5 Err(a required part of the font was missing) n=12 fnv=edabd98a41fe0c47
+  extents Err(a required part of the font was missing)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case transforms
+location 0 source=Varc
+glyph 0 size=728
+  units Ok n=131 fnv=14c309cf9e50e376
+  16 Ok n=131 fnv=8a149f736b475fe2
+  37.5 Ok n=131 fnv=f9140194e102a6bd
+  extents c3f6e6da,4485e000,448689f8,44bcdf8f
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case nested_transforms
+location 0 source=Varc
+glyph 0 size=776
+  units Ok n=56 fnv=bd1a98741a2be653
+  16 Ok n=56 fnv=4246663d5636e185
+  37.5 Ok n=56 fnv=7fd0466661c61cf3
+  extents c474218a,44350000,44bb10c5,45296efb
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case transform_deltas_0
+location 0 source=Varc
+glyph 0 size=728
+  units Ok n=223 fnv=01079a9c3b2e2c5f
+  16 Ok n=223 fnv=bb174ca7a8f3794c
+  37.5 Ok n=223 fnv=a949696613be85fb
+  extents c3f6e6da,448421c0,44deb07e,44d19208
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case transform_deltas_1
+location 0 source=Varc
+glyph 0 size=728
+  units Ok n=223 fnv=39fc52ba41037c76
+  16 Ok n=223 fnv=b031a1733a3c4092
+  37.5 Ok n=223 fnv=e16c4fe12ceef349
+  extents c48cd350,449c3000,44e83350,45092355
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case large_transform_deltas
+location 0 source=Varc
+glyph 0 size=473
+  units Ok n=12 M495777d2,4686a0b0 L49560ea7,46a070a8 L495a7b58,468969dc Q495adcf3,46876de4,495b1c2b,4685ede9 Q495b5b62,46846dee,495ba357,4682897c Q495b3bd4,468813e4,495aec44,468c7cb6 Q495a9cb3,4690e58a,495a221f,4697af1a L49585637,46b15b20 L49581af5,46bc70a4 L495c99f8,46772e46 L495dcc8a,464b5c16 Z
+  16 Ok n=12 fnv=477ce36ab107bed7
+  37.5 Ok n=12 fnv=37c013f211c37363
+  extents 49560ea7,46bc70a4,46f7bc60,462d8532
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case axes_0
+location 0 source=Varc
+glyph 0 size=728
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case axes_0_deltas_0
+location 0 source=Varc
+glyph 0 size=728
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case axes_0_deltas_1
+location 0 source=Varc
+glyph 0 size=728
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case axes_0_no_deltas
+location 0 source=Varc
+glyph 0 size=728
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case axes_1
+location 0 source=Varc
+glyph 0 size=728
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case axes_1_deltas_0
+location 0 source=Varc
+glyph 0 size=728
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case axes_1_deltas_1
+location 0 source=Varc
+glyph 0 size=728
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case axes_1_no_deltas
+location 0 source=Varc
+glyph 0 size=728
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case axes_2
+location 0 source=Varc
+glyph 0 size=728
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case axes_2_deltas_0
+location 0 source=Varc
+glyph 0 size=728
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case axes_2_deltas_1
+location 0 source=Varc
+glyph 0 size=728
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case axes_2_no_deltas
+location 0 source=Varc
+glyph 0 size=728
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case axes_3
+location 0 source=Varc
+glyph 0 size=728
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case axes_3_deltas_0
+location 0 source=Varc
+glyph 0 size=728
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case axes_3_deltas_1
+location 0 source=Varc
+glyph 0 size=728
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case axes_3_no_deltas
+location 0 source=Varc
+glyph 0 size=728
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case axis_values_clamp
+location 0 source=Varc
+glyph 0 size=473
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case empty_axis_list
+location 0 source=Varc
+glyph 0 size=728
+  units Ok n=35 fnv=e4751f5625b015e4
+  16 Ok n=35 fnv=139a276304dea475
+  37.5 Ok n=35 fnv=7eb5f6cf9d27e695
+  extents 42400000,44350000,43ec0000,44350000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case axis_past_the_font
+location 0 source=Varc
+glyph 0 size=473
+  units Err(font data was malformed) n=12 M43b18000,00000000 L43868000,00000000 L43868000,43f98000 Q43868000,44078000,43870000,440e0000 Q43878000,44148000,43888000,441b8000 Q43808000,44178000,43740000,4414c000 Q43670000,44120000,43530000,440dc000 L43070000,43fc8000 L42b20000,440d0000 L438d0000,44328000 L43b18000,44328000 Z
+  16 Err(font data was malformed) n=12 fnv=e3e85061cdfbf6ca
+  37.5 Err(font data was malformed) n=12 fnv=edabd98a41fe0c47
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case negative_axis_index
+location 0 source=Varc
+glyph 0 size=473
+  units Err(font data was malformed) n=12 M43b18000,00000000 L43868000,00000000 L43868000,43f98000 Q43868000,44078000,43870000,440e0000 Q43878000,44148000,43888000,441b8000 Q43808000,44178000,43740000,4414c000 Q43670000,44120000,43530000,440dc000 L43070000,43fc8000 L42b20000,440d0000 L438d0000,44328000 L43b18000,44328000 Z
+  16 Err(font data was malformed) n=12 fnv=e3e85061cdfbf6ca
+  37.5 Err(font data was malformed) n=12 fnv=edabd98a41fe0c47
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case axis_index_past_u16
+location 0 source=Varc
+glyph 0 size=473
+  units Err(font data was malformed) n=12 M43b18000,00000000 L43868000,00000000 L43868000,43f98000 Q43868000,44078000,43870000,440e0000 Q43878000,44148000,43888000,441b8000 Q43808000,44178000,43740000,4414c000 Q43670000,44120000,43530000,440dc000 L43070000,43fc8000 L42b20000,440d0000 L438d0000,44328000 L43b18000,44328000 Z
+  16 Err(font data was malformed) n=12 fnv=e3e85061cdfbf6ca
+  37.5 Err(font data was malformed) n=12 fnv=edabd98a41fe0c47
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case nested_locations
+location 0 source=Varc
+glyph 0 size=776
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case condition_0
+location 0 source=Varc
+glyph 0 size=752
+  units Ok n=68 fnv=0368c9a39e99da1c
+  16 Ok n=68 fnv=c5e606e6faa1c62c
+  37.5 Ok n=68 fnv=660b41804e5ffab7
+  extents 41c00000,44554000,43f80000,44554000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case condition_1
+location 0 source=Varc
+glyph 0 size=752
+  units Ok n=23 M44020000,00000000 L42400000,00000000 L42400000,42920000 L436b0000,43830000 Q43908000,439e0000,43a30000,43b30000 Q43b58000,43c80000,43bf0000,43dc4000 Q43c88000,43f08000,43c88000,44044000 Q43c88000,44130000,43b70000,441aa000 Q43a58000,44224000,43898000,44224000 Q435f0000,44224000,43378000,441dc000 Q43100000,44194000,42ce0000,44114000 L42600000,44200000 Q42c40000,4428c000,43188000,442ee000 Q434f0000,44350000,43898000,44350000 Q43bb8000,44350000,43d88000,44286000 Q43f58000,441bc000,43f58000,44058000 Q43f58000,43ef0000,43ea0000,43d68000 Q43de8000,43be0000,43ca0000,43a64000 Q43b58000,438e8000,439a0000,43670000 L431f0000,42a80000 L431f0000,42a00000 L44020000,42a00000 Z
+  16 Ok n=23 fnv=a248875285d36d84
+  37.5 Ok n=23 fnv=ff200e190584bd75
+  extents 42400000,44350000,43ec0000,44350000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case condition_2
+location 0 source=Varc
+glyph 0 size=752
+  units Ok n=68 fnv=0368c9a39e99da1c
+  16 Ok n=68 fnv=c5e606e6faa1c62c
+  37.5 Ok n=68 fnv=660b41804e5ffab7
+  extents 41c00000,44554000,43f80000,44554000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case condition_3
+location 0 source=Varc
+glyph 0 size=752
+  units Ok n=23 M44020000,00000000 L42400000,00000000 L42400000,42920000 L436b0000,43830000 Q43908000,439e0000,43a30000,43b30000 Q43b58000,43c80000,43bf0000,43dc4000 Q43c88000,43f08000,43c88000,44044000 Q43c88000,44130000,43b70000,441aa000 Q43a58000,44224000,43898000,44224000 Q435f0000,44224000,43378000,441dc000 Q43100000,44194000,42ce0000,44114000 L42600000,44200000 Q42c40000,4428c000,43188000,442ee000 Q434f0000,44350000,43898000,44350000 Q43bb8000,44350000,43d88000,44286000 Q43f58000,441bc000,43f58000,44058000 Q43f58000,43ef0000,43ea0000,43d68000 Q43de8000,43be0000,43ca0000,43a64000 Q43b58000,438e8000,439a0000,43670000 L431f0000,42a80000 L431f0000,42a00000 L44020000,42a00000 Z
+  16 Ok n=23 fnv=a248875285d36d84
+  37.5 Ok n=23 fnv=ff200e190584bd75
+  extents 42400000,44350000,43ec0000,44350000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case condition_4
+location 0 source=Varc
+glyph 0 size=752
+  units Ok n=68 fnv=0368c9a39e99da1c
+  16 Ok n=68 fnv=c5e606e6faa1c62c
+  37.5 Ok n=68 fnv=660b41804e5ffab7
+  extents 41c00000,44554000,43f80000,44554000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case condition_5
+location 0 source=Varc
+glyph 0 size=752
+  units Ok n=23 M44020000,00000000 L42400000,00000000 L42400000,42920000 L436b0000,43830000 Q43908000,439e0000,43a30000,43b30000 Q43b58000,43c80000,43bf0000,43dc4000 Q43c88000,43f08000,43c88000,44044000 Q43c88000,44130000,43b70000,441aa000 Q43a58000,44224000,43898000,44224000 Q435f0000,44224000,43378000,441dc000 Q43100000,44194000,42ce0000,44114000 L42600000,44200000 Q42c40000,4428c000,43188000,442ee000 Q434f0000,44350000,43898000,44350000 Q43bb8000,44350000,43d88000,44286000 Q43f58000,441bc000,43f58000,44058000 Q43f58000,43ef0000,43ea0000,43d68000 Q43de8000,43be0000,43ca0000,43a64000 Q43b58000,438e8000,439a0000,43670000 L431f0000,42a80000 L431f0000,42a00000 L44020000,42a00000 Z
+  16 Ok n=23 fnv=a248875285d36d84
+  37.5 Ok n=23 fnv=ff200e190584bd75
+  extents 42400000,44350000,43ec0000,44350000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case condition_6
+location 0 source=Varc
+glyph 0 size=752
+  units Ok n=68 fnv=0368c9a39e99da1c
+  16 Ok n=68 fnv=c5e606e6faa1c62c
+  37.5 Ok n=68 fnv=660b41804e5ffab7
+  extents 41c00000,44554000,43f80000,44554000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case condition_7
+location 0 source=Varc
+glyph 0 size=752
+  units Ok n=68 fnv=0368c9a39e99da1c
+  16 Ok n=68 fnv=c5e606e6faa1c62c
+  37.5 Ok n=68 fnv=660b41804e5ffab7
+  extents 41c00000,44554000,43f80000,44554000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case condition_8
+location 0 source=Varc
+glyph 0 size=752
+  units Ok n=23 M44020000,00000000 L42400000,00000000 L42400000,42920000 L436b0000,43830000 Q43908000,439e0000,43a30000,43b30000 Q43b58000,43c80000,43bf0000,43dc4000 Q43c88000,43f08000,43c88000,44044000 Q43c88000,44130000,43b70000,441aa000 Q43a58000,44224000,43898000,44224000 Q435f0000,44224000,43378000,441dc000 Q43100000,44194000,42ce0000,44114000 L42600000,44200000 Q42c40000,4428c000,43188000,442ee000 Q434f0000,44350000,43898000,44350000 Q43bb8000,44350000,43d88000,44286000 Q43f58000,441bc000,43f58000,44058000 Q43f58000,43ef0000,43ea0000,43d68000 Q43de8000,43be0000,43ca0000,43a64000 Q43b58000,438e8000,439a0000,43670000 L431f0000,42a80000 L431f0000,42a00000 L44020000,42a00000 Z
+  16 Ok n=23 fnv=a248875285d36d84
+  37.5 Ok n=23 fnv=ff200e190584bd75
+  extents 42400000,44350000,43ec0000,44350000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case condition_9
+location 0 source=Varc
+glyph 0 size=752
+  units Ok n=23 M44020000,00000000 L42400000,00000000 L42400000,42920000 L436b0000,43830000 Q43908000,439e0000,43a30000,43b30000 Q43b58000,43c80000,43bf0000,43dc4000 Q43c88000,43f08000,43c88000,44044000 Q43c88000,44130000,43b70000,441aa000 Q43a58000,44224000,43898000,44224000 Q435f0000,44224000,43378000,441dc000 Q43100000,44194000,42ce0000,44114000 L42600000,44200000 Q42c40000,4428c000,43188000,442ee000 Q434f0000,44350000,43898000,44350000 Q43bb8000,44350000,43d88000,44286000 Q43f58000,441bc000,43f58000,44058000 Q43f58000,43ef0000,43ea0000,43d68000 Q43de8000,43be0000,43ca0000,43a64000 Q43b58000,438e8000,439a0000,43670000 L431f0000,42a80000 L431f0000,42a00000 L44020000,42a00000 Z
+  16 Ok n=23 fnv=a248875285d36d84
+  37.5 Ok n=23 fnv=ff200e190584bd75
+  extents 42400000,44350000,43ec0000,44350000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case condition_10
+location 0 source=Varc
+glyph 0 size=752
+  units Err(font data was malformed) n=23 M44020000,00000000 L42400000,00000000 L42400000,42920000 L436b0000,43830000 Q43908000,439e0000,43a30000,43b30000 Q43b58000,43c80000,43bf0000,43dc4000 Q43c88000,43f08000,43c88000,44044000 Q43c88000,44130000,43b70000,441aa000 Q43a58000,44224000,43898000,44224000 Q435f0000,44224000,43378000,441dc000 Q43100000,44194000,42ce0000,44114000 L42600000,44200000 Q42c40000,4428c000,43188000,442ee000 Q434f0000,44350000,43898000,44350000 Q43bb8000,44350000,43d88000,44286000 Q43f58000,441bc000,43f58000,44058000 Q43f58000,43ef0000,43ea0000,43d68000 Q43de8000,43be0000,43ca0000,43a64000 Q43b58000,438e8000,439a0000,43670000 L431f0000,42a80000 L431f0000,42a00000 L44020000,42a00000 Z
+  16 Err(font data was malformed) n=23 fnv=a248875285d36d84
+  37.5 Err(font data was malformed) n=23 fnv=ff200e190584bd75
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case condition_11
+location 0 source=Varc
+glyph 0 size=752
+  units Err(font data was malformed) n=23 M44020000,00000000 L42400000,00000000 L42400000,42920000 L436b0000,43830000 Q43908000,439e0000,43a30000,43b30000 Q43b58000,43c80000,43bf0000,43dc4000 Q43c88000,43f08000,43c88000,44044000 Q43c88000,44130000,43b70000,441aa000 Q43a58000,44224000,43898000,44224000 Q435f0000,44224000,43378000,441dc000 Q43100000,44194000,42ce0000,44114000 L42600000,44200000 Q42c40000,4428c000,43188000,442ee000 Q434f0000,44350000,43898000,44350000 Q43bb8000,44350000,43d88000,44286000 Q43f58000,441bc000,43f58000,44058000 Q43f58000,43ef0000,43ea0000,43d68000 Q43de8000,43be0000,43ca0000,43a64000 Q43b58000,438e8000,439a0000,43670000 L431f0000,42a80000 L431f0000,42a00000 L44020000,42a00000 Z
+  16 Err(font data was malformed) n=23 fnv=a248875285d36d84
+  37.5 Err(font data was malformed) n=23 fnv=ff200e190584bd75
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case condition_12
+location 0 source=Varc
+glyph 0 size=752
+  units Err(the font exceeded a processing limit) n=23 M44020000,00000000 L42400000,00000000 L42400000,42920000 L436b0000,43830000 Q43908000,439e0000,43a30000,43b30000 Q43b58000,43c80000,43bf0000,43dc4000 Q43c88000,43f08000,43c88000,44044000 Q43c88000,44130000,43b70000,441aa000 Q43a58000,44224000,43898000,44224000 Q435f0000,44224000,43378000,441dc000 Q43100000,44194000,42ce0000,44114000 L42600000,44200000 Q42c40000,4428c000,43188000,442ee000 Q434f0000,44350000,43898000,44350000 Q43bb8000,44350000,43d88000,44286000 Q43f58000,441bc000,43f58000,44058000 Q43f58000,43ef0000,43ea0000,43d68000 Q43de8000,43be0000,43ca0000,43a64000 Q43b58000,438e8000,439a0000,43670000 L431f0000,42a80000 L431f0000,42a00000 L44020000,42a00000 Z
+  16 Err(the font exceeded a processing limit) n=23 fnv=a248875285d36d84
+  37.5 Err(the font exceeded a processing limit) n=23 fnv=ff200e190584bd75
+  extents Err(the font exceeded a processing limit)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case condition_13
+location 0 source=Varc
+glyph 0 size=752
+  units Ok n=68 fnv=0368c9a39e99da1c
+  16 Ok n=68 fnv=c5e606e6faa1c62c
+  37.5 Ok n=68 fnv=660b41804e5ffab7
+  extents 41c00000,44554000,43f80000,44554000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case condition_past_the_list
+location 0 source=Varc
+glyph 0 size=728
+  units Err(font data was malformed) n=23 M44020000,00000000 L42400000,00000000 L42400000,42920000 L436b0000,43830000 Q43908000,439e0000,43a30000,43b30000 Q43b58000,43c80000,43bf0000,43dc4000 Q43c88000,43f08000,43c88000,44044000 Q43c88000,44130000,43b70000,441aa000 Q43a58000,44224000,43898000,44224000 Q435f0000,44224000,43378000,441dc000 Q43100000,44194000,42ce0000,44114000 L42600000,44200000 Q42c40000,4428c000,43188000,442ee000 Q434f0000,44350000,43898000,44350000 Q43bb8000,44350000,43d88000,44286000 Q43f58000,441bc000,43f58000,44058000 Q43f58000,43ef0000,43ea0000,43d68000 Q43de8000,43be0000,43ca0000,43a64000 Q43b58000,438e8000,439a0000,43670000 L431f0000,42a80000 L431f0000,42a00000 L44020000,42a00000 Z
+  16 Err(font data was malformed) n=23 fnv=a248875285d36d84
+  37.5 Err(font data was malformed) n=23 fnv=ff200e190584bd75
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case condition_without_a_list
+location 0 source=Varc
+glyph 0 size=678
+  units Err(font data was malformed) n=23 M44020000,00000000 L42400000,00000000 L42400000,42920000 L436b0000,43830000 Q43908000,439e0000,43a30000,43b30000 Q43b58000,43c80000,43bf0000,43dc4000 Q43c88000,43f08000,43c88000,44044000 Q43c88000,44130000,43b70000,441aa000 Q43a58000,44224000,43898000,44224000 Q435f0000,44224000,43378000,441dc000 Q43100000,44194000,42ce0000,44114000 L42600000,44200000 Q42c40000,4428c000,43188000,442ee000 Q434f0000,44350000,43898000,44350000 Q43bb8000,44350000,43d88000,44286000 Q43f58000,441bc000,43f58000,44058000 Q43f58000,43ef0000,43ea0000,43d68000 Q43de8000,43be0000,43ca0000,43a64000 Q43b58000,438e8000,439a0000,43670000 L431f0000,42a80000 L431f0000,42a00000 L44020000,42a00000 Z
+  16 Err(font data was malformed) n=23 fnv=a248875285d36d84
+  37.5 Err(font data was malformed) n=23 fnv=ff200e190584bd75
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case condition_deltas_without_a_store
+location 0 source=Varc
+glyph 0 size=630
+  units Err(font data was malformed) n=23 M44020000,00000000 L42400000,00000000 L42400000,42920000 L436b0000,43830000 Q43908000,439e0000,43a30000,43b30000 Q43b58000,43c80000,43bf0000,43dc4000 Q43c88000,43f08000,43c88000,44044000 Q43c88000,44130000,43b70000,441aa000 Q43a58000,44224000,43898000,44224000 Q435f0000,44224000,43378000,441dc000 Q43100000,44194000,42ce0000,44114000 L42600000,44200000 Q42c40000,4428c000,43188000,442ee000 Q434f0000,44350000,43898000,44350000 Q43bb8000,44350000,43d88000,44286000 Q43f58000,441bc000,43f58000,44058000 Q43f58000,43ef0000,43ea0000,43d68000 Q43de8000,43be0000,43ca0000,43a64000 Q43b58000,438e8000,439a0000,43670000 L431f0000,42a80000 L431f0000,42a00000 L44020000,42a00000 Z
+  16 Err(font data was malformed) n=23 fnv=a248875285d36d84
+  37.5 Err(font data was malformed) n=23 fnv=ff200e190584bd75
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case nested_conditions
+location 0 source=Varc
+glyph 0 size=752
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case transform_deltas_without_a_store
+location 0 source=Varc
+glyph 0 size=680
+  units Err(font data was malformed) n=23 M44020000,00000000 L42400000,00000000 L42400000,42920000 L436b0000,43830000 Q43908000,439e0000,43a30000,43b30000 Q43b58000,43c80000,43bf0000,43dc4000 Q43c88000,43f08000,43c88000,44044000 Q43c88000,44130000,43b70000,441aa000 Q43a58000,44224000,43898000,44224000 Q435f0000,44224000,43378000,441dc000 Q43100000,44194000,42ce0000,44114000 L42600000,44200000 Q42c40000,4428c000,43188000,442ee000 Q434f0000,44350000,43898000,44350000 Q43bb8000,44350000,43d88000,44286000 Q43f58000,441bc000,43f58000,44058000 Q43f58000,43ef0000,43ea0000,43d68000 Q43de8000,43be0000,43ca0000,43a64000 Q43b58000,438e8000,439a0000,43670000 L431f0000,42a80000 L431f0000,42a00000 L44020000,42a00000 Z
+  16 Err(font data was malformed) n=23 fnv=a248875285d36d84
+  37.5 Err(font data was malformed) n=23 fnv=ff200e190584bd75
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case no_transform_deltas_without_a_store
+location 0 source=Varc
+glyph 0 size=680
+  units Ok n=35 fnv=d46612112551133f
+  16 Ok n=35 fnv=bba111039331e3d6
+  37.5 Ok n=35 fnv=8fdf0a0dc668cb78
+  extents 42400000,44350000,43ec0000,44350000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case axis_deltas_without_a_store
+location 0 source=Varc
+glyph 0 size=680
+  units Err(font data was malformed) n=23 M44020000,00000000 L42400000,00000000 L42400000,42920000 L436b0000,43830000 Q43908000,439e0000,43a30000,43b30000 Q43b58000,43c80000,43bf0000,43dc4000 Q43c88000,43f08000,43c88000,44044000 Q43c88000,44130000,43b70000,441aa000 Q43a58000,44224000,43898000,44224000 Q435f0000,44224000,43378000,441dc000 Q43100000,44194000,42ce0000,44114000 L42600000,44200000 Q42c40000,4428c000,43188000,442ee000 Q434f0000,44350000,43898000,44350000 Q43bb8000,44350000,43d88000,44286000 Q43f58000,441bc000,43f58000,44058000 Q43f58000,43ef0000,43ea0000,43d68000 Q43de8000,43be0000,43ca0000,43a64000 Q43b58000,438e8000,439a0000,43670000 L431f0000,42a80000 L431f0000,42a00000 L44020000,42a00000 Z
+  16 Err(font data was malformed) n=23 fnv=a248875285d36d84
+  37.5 Err(font data was malformed) n=23 fnv=ff200e190584bd75
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case deltas_past_the_data
+location 0 source=Varc
+glyph 0 size=728
+  units Err(font data was malformed) n=23 M44020000,00000000 L42400000,00000000 L42400000,42920000 L436b0000,43830000 Q43908000,439e0000,43a30000,43b30000 Q43b58000,43c80000,43bf0000,43dc4000 Q43c88000,43f08000,43c88000,44044000 Q43c88000,44130000,43b70000,441aa000 Q43a58000,44224000,43898000,44224000 Q435f0000,44224000,43378000,441dc000 Q43100000,44194000,42ce0000,44114000 L42600000,44200000 Q42c40000,4428c000,43188000,442ee000 Q434f0000,44350000,43898000,44350000 Q43bb8000,44350000,43d88000,44286000 Q43f58000,441bc000,43f58000,44058000 Q43f58000,43ef0000,43ea0000,43d68000 Q43de8000,43be0000,43ca0000,43a64000 Q43b58000,438e8000,439a0000,43670000 L431f0000,42a80000 L431f0000,42a00000 L44020000,42a00000 Z
+  16 Err(font data was malformed) n=23 fnv=a248875285d36d84
+  37.5 Err(font data was malformed) n=23 fnv=ff200e190584bd75
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case axis_deltas_past_the_data
+location 0 source=Varc
+glyph 0 size=728
+  units Err(font data was malformed) n=23 M44020000,00000000 L42400000,00000000 L42400000,42920000 L436b0000,43830000 Q43908000,439e0000,43a30000,43b30000 Q43b58000,43c80000,43bf0000,43dc4000 Q43c88000,43f08000,43c88000,44044000 Q43c88000,44130000,43b70000,441aa000 Q43a58000,44224000,43898000,44224000 Q435f0000,44224000,43378000,441dc000 Q43100000,44194000,42ce0000,44114000 L42600000,44200000 Q42c40000,4428c000,43188000,442ee000 Q434f0000,44350000,43898000,44350000 Q43bb8000,44350000,43d88000,44286000 Q43f58000,441bc000,43f58000,44058000 Q43f58000,43ef0000,43ea0000,43d68000 Q43de8000,43be0000,43ca0000,43a64000 Q43b58000,438e8000,439a0000,43670000 L431f0000,42a80000 L431f0000,42a00000 L44020000,42a00000 Z
+  16 Err(font data was malformed) n=23 fnv=a248875285d36d84
+  37.5 Err(font data was malformed) n=23 fnv=ff200e190584bd75
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case deltas_past_the_sets
+location 0 source=Varc
+glyph 0 size=728
+  units Err(font data was malformed) n=23 M44020000,00000000 L42400000,00000000 L42400000,42920000 L436b0000,43830000 Q43908000,439e0000,43a30000,43b30000 Q43b58000,43c80000,43bf0000,43dc4000 Q43c88000,43f08000,43c88000,44044000 Q43c88000,44130000,43b70000,441aa000 Q43a58000,44224000,43898000,44224000 Q435f0000,44224000,43378000,441dc000 Q43100000,44194000,42ce0000,44114000 L42600000,44200000 Q42c40000,4428c000,43188000,442ee000 Q434f0000,44350000,43898000,44350000 Q43bb8000,44350000,43d88000,44286000 Q43f58000,441bc000,43f58000,44058000 Q43f58000,43ef0000,43ea0000,43d68000 Q43de8000,43be0000,43ca0000,43a64000 Q43b58000,438e8000,439a0000,43670000 L431f0000,42a80000 L431f0000,42a00000 L44020000,42a00000 Z
+  16 Err(font data was malformed) n=23 fnv=a248875285d36d84
+  37.5 Err(font data was malformed) n=23 fnv=ff200e190584bd75
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case axis_deltas_past_the_sets
+location 0 source=Varc
+glyph 0 size=728
+  units Err(font data was malformed) n=23 M44020000,00000000 L42400000,00000000 L42400000,42920000 L436b0000,43830000 Q43908000,439e0000,43a30000,43b30000 Q43b58000,43c80000,43bf0000,43dc4000 Q43c88000,43f08000,43c88000,44044000 Q43c88000,44130000,43b70000,441aa000 Q43a58000,44224000,43898000,44224000 Q435f0000,44224000,43378000,441dc000 Q43100000,44194000,42ce0000,44114000 L42600000,44200000 Q42c40000,4428c000,43188000,442ee000 Q434f0000,44350000,43898000,44350000 Q43bb8000,44350000,43d88000,44286000 Q43f58000,441bc000,43f58000,44058000 Q43f58000,43ef0000,43ea0000,43d68000 Q43de8000,43be0000,43ca0000,43a64000 Q43b58000,438e8000,439a0000,43670000 L431f0000,42a80000 L431f0000,42a00000 L44020000,42a00000 Z
+  16 Err(font data was malformed) n=23 fnv=a248875285d36d84
+  37.5 Err(font data was malformed) n=23 fnv=ff200e190584bd75
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case deltas_too_short
+location 0 source=Varc
+glyph 0 size=728
+  units Err(font data was malformed) n=23 M44020000,00000000 L42400000,00000000 L42400000,42920000 L436b0000,43830000 Q43908000,439e0000,43a30000,43b30000 Q43b58000,43c80000,43bf0000,43dc4000 Q43c88000,43f08000,43c88000,44044000 Q43c88000,44130000,43b70000,441aa000 Q43a58000,44224000,43898000,44224000 Q435f0000,44224000,43378000,441dc000 Q43100000,44194000,42ce0000,44114000 L42600000,44200000 Q42c40000,4428c000,43188000,442ee000 Q434f0000,44350000,43898000,44350000 Q43bb8000,44350000,43d88000,44286000 Q43f58000,441bc000,43f58000,44058000 Q43f58000,43ef0000,43ea0000,43d68000 Q43de8000,43be0000,43ca0000,43a64000 Q43b58000,438e8000,439a0000,43670000 L431f0000,42a80000 L431f0000,42a00000 L44020000,42a00000 Z
+  16 Err(font data was malformed) n=23 fnv=a248875285d36d84
+  37.5 Err(font data was malformed) n=23 fnv=ff200e190584bd75
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case axis_deltas_too_short
+location 0 source=Varc
+glyph 0 size=728
+  units Err(font data was malformed) n=23 M44020000,00000000 L42400000,00000000 L42400000,42920000 L436b0000,43830000 Q43908000,439e0000,43a30000,43b30000 Q43b58000,43c80000,43bf0000,43dc4000 Q43c88000,43f08000,43c88000,44044000 Q43c88000,44130000,43b70000,441aa000 Q43a58000,44224000,43898000,44224000 Q435f0000,44224000,43378000,441dc000 Q43100000,44194000,42ce0000,44114000 L42600000,44200000 Q42c40000,4428c000,43188000,442ee000 Q434f0000,44350000,43898000,44350000 Q43bb8000,44350000,43d88000,44286000 Q43f58000,441bc000,43f58000,44058000 Q43f58000,43ef0000,43ea0000,43d68000 Q43de8000,43be0000,43ca0000,43a64000 Q43b58000,438e8000,439a0000,43670000 L431f0000,42a80000 L431f0000,42a00000 L44020000,42a00000 Z
+  16 Err(font data was malformed) n=23 fnv=a248875285d36d84
+  37.5 Err(font data was malformed) n=23 fnv=ff200e190584bd75
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case deltas_past_the_regions
+location 0 source=Varc
+glyph 0 size=728
+  units Err(font data was malformed) n=23 M44020000,00000000 L42400000,00000000 L42400000,42920000 L436b0000,43830000 Q43908000,439e0000,43a30000,43b30000 Q43b58000,43c80000,43bf0000,43dc4000 Q43c88000,43f08000,43c88000,44044000 Q43c88000,44130000,43b70000,441aa000 Q43a58000,44224000,43898000,44224000 Q435f0000,44224000,43378000,441dc000 Q43100000,44194000,42ce0000,44114000 L42600000,44200000 Q42c40000,4428c000,43188000,442ee000 Q434f0000,44350000,43898000,44350000 Q43bb8000,44350000,43d88000,44286000 Q43f58000,441bc000,43f58000,44058000 Q43f58000,43ef0000,43ea0000,43d68000 Q43de8000,43be0000,43ca0000,43a64000 Q43b58000,438e8000,439a0000,43670000 L431f0000,42a80000 L431f0000,42a00000 L44020000,42a00000 Z
+  16 Err(font data was malformed) n=23 fnv=a248875285d36d84
+  37.5 Err(font data was malformed) n=23 fnv=ff200e190584bd75
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case axis_deltas_past_the_regions
+location 0 source=Varc
+glyph 0 size=728
+  units Err(font data was malformed) n=23 M44020000,00000000 L42400000,00000000 L42400000,42920000 L436b0000,43830000 Q43908000,439e0000,43a30000,43b30000 Q43b58000,43c80000,43bf0000,43dc4000 Q43c88000,43f08000,43c88000,44044000 Q43c88000,44130000,43b70000,441aa000 Q43a58000,44224000,43898000,44224000 Q435f0000,44224000,43378000,441dc000 Q43100000,44194000,42ce0000,44114000 L42600000,44200000 Q42c40000,4428c000,43188000,442ee000 Q434f0000,44350000,43898000,44350000 Q43bb8000,44350000,43d88000,44286000 Q43f58000,441bc000,43f58000,44058000 Q43f58000,43ef0000,43ea0000,43d68000 Q43de8000,43be0000,43ca0000,43a64000 Q43b58000,438e8000,439a0000,43670000 L431f0000,42a80000 L431f0000,42a00000 L44020000,42a00000 Z
+  16 Err(font data was malformed) n=23 fnv=a248875285d36d84
+  37.5 Err(font data was malformed) n=23 fnv=ff200e190584bd75
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case truncated_record
+location 0 source=Varc
+glyph 0 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+case truncated_nested_record
+location 0 source=Varc
+glyph 0 size=0
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+case reserved_fields
+location 0 source=Varc
+glyph 0 size=728
+  units Ok n=35 fnv=f88d44990af15b13
+  16 Ok n=35 fnv=8ab02c21126d5912
+  37.5 Ok n=35 fnv=494b5dff8ba05643
+  extents 42400000,44350000,43ec0000,44350000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case nested_own_base_outline
+location 0 source=Varc
+glyph 0 size=752
+  units Ok n=56 fnv=009c80cbf4a88ce4
+  16 Ok n=56 fnv=2f96d1757ac6caab
+  37.5 Ok n=56 fnv=9239f481d13f8d17
+  extents 41c00000,44554000,43f80000,44554000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case cycles
+location 0 source=Varc
+glyph 0 size=800
+  units Ok n=114 fnv=aaebb51c1d58b998
+  16 Ok n=114 fnv=3f03be101fe8d200
+  37.5 Ok n=114 fnv=3877a080327c1363
+  extents 41c00000,44554000,43f80000,44554000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case depth_63
+location 0 source=Varc
+glyph 0 size=1961
+  units Ok n=12 M43d08000,00000000 L43a58000,00000000 L43a58000,43f98000 Q43a58000,44078000,43a60000,440e0000 Q43a68000,44148000,43a78000,441b8000 Q439f8000,44178000,43990000,4414c000 Q43928000,44120000,43888000,440dc000 L43450000,43fc8000 L43170000,440d0000 L43ac0000,44328000 L43d08000,44328000 Z
+  16 Ok n=12 fnv=c142a2e72c89b8b4
+  37.5 Ok n=12 fnv=56244f6a9fe48795
+  extents 43170000,44328000,43850000,44328000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case depth_64
+location 0 source=Varc
+glyph 0 size=1985
+  units Ok n=12 M43d10000,00000000 L43a60000,00000000 L43a60000,43f98000 Q43a60000,44078000,43a68000,440e0000 Q43a70000,44148000,43a80000,441b8000 Q43a00000,44178000,43998000,4414c000 Q43930000,44120000,43890000,440dc000 L43460000,43fc8000 L43180000,440d0000 L43ac8000,44328000 L43d10000,44328000 Z
+  16 Ok n=12 fnv=c0941f40ae6c3529
+  37.5 Ok n=12 fnv=37a7efcb7b006c19
+  extents 43180000,44328000,43850000,44328000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case depth_65
+location 0 source=Varc
+glyph 0 size=0
+  units Err(the font exceeded a processing limit) n=0 
+  16 Err(the font exceeded a processing limit) n=0 fnv=cbf29ce484222325
+  37.5 Err(the font exceeded a processing limit) n=0 fnv=cbf29ce484222325
+  extents Err(the font exceeded a processing limit)
+case edges_2048
+location 0 source=Varc
+glyph 0 size=473
+  units Ok n=24564 fnv=ab1f435635f49fab
+  16 Ok n=24564 fnv=fcf1010fe0a9b05c
+  37.5 Ok n=24564 fnv=373b4e5bbb778287
+  extents 42b20000,44328000,43850000,44328000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case edges_2049
+location 0 source=Varc
+glyph 0 size=0
+  units Err(the font exceeded a processing limit) n=0 
+  16 Err(the font exceeded a processing limit) n=0 fnv=cbf29ce484222325
+  37.5 Err(the font exceeded a processing limit) n=0 fnv=cbf29ce484222325
+  extents Err(the font exceeded a processing limit)
+case cycle_edges_33
+location 0 source=Varc
+glyph 0 size=497
+  units Ok n=12 M43b18000,00000000 L43868000,00000000 L43868000,43f98000 Q43868000,44078000,43870000,440e0000 Q43878000,44148000,43888000,441b8000 Q43808000,44178000,43740000,4414c000 Q43670000,44120000,43530000,440dc000 L43070000,43fc8000 L42b20000,440d0000 L438d0000,44328000 L43b18000,44328000 Z
+  16 Ok n=12 fnv=e3e85061cdfbf6ca
+  37.5 Ok n=12 fnv=edabd98a41fe0c47
+  extents 42b20000,44328000,43850000,44328000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case cycle_edges_34
+location 0 source=Varc
+glyph 0 size=0
+  units Err(the font exceeded a processing limit) n=0 
+  16 Err(the font exceeded a processing limit) n=0 fnv=cbf29ce484222325
+  37.5 Err(the font exceeded a processing limit) n=0 fnv=cbf29ce484222325
+  extents Err(the font exceeded a processing limit)
+case fan_out
+location 0 source=Varc
+glyph 0 size=0
+  units Err(the font exceeded a processing limit) n=0 
+  16 Err(the font exceeded a processing limit) n=0 fnv=cbf29ce484222325
+  37.5 Err(the font exceeded a processing limit) n=0 fnv=cbf29ce484222325
+  extents Err(the font exceeded a processing limit)
+case random_0
+location 0 source=Varc
+glyph 0 size=800
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_1
+location 0 source=Varc
+glyph 0 size=742
+  units Ok n=66 fnv=64e6b1784bd5af02
+  16 Ok n=66 fnv=c83c7fbed3542151
+  37.5 Ok n=66 fnv=188c7a27318e0d2d
+  extents c2ede860,41e195b8,450bbe66,4569e295
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_2
+location 0 source=Varc
+glyph 0 size=742
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_3
+location 0 source=Varc
+glyph 0 size=742
+  units Ok n=66 fnv=9aa448c40d8f8cba
+  16 Ok n=66 fnv=e04a05ad546668a3
+  37.5 Ok n=66 fnv=18452a5bcda40c98
+  extents c4a9076d,454ab4c9,4594a3df,457a52dd
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_4
+location 0 source=Varc
+glyph 0 size=473
+  units Ok n=12 Mc3c16180,c271d200 Lc3c16180,c1322800 Lc3bd4a40,c1322800 Lc3bd4a40,c22bc200 Qc3bd4a40,c237be00,c3bd6060,c2416c00 Qc3bd7680,c24b1a00,c3bd8540,c254c800 Qc3bcf1c0,c250a200,c3bc40c0,c24bcb00 Qc3bb8fc0,c246f400,c3bad000,c242ce00 Lc3b7b380,c230d400 Lc3b5af40,c2476a00 Lc3bd2cc0,c271d200 Z
+  16 Ok n=12 fnv=3c01f029ce4ba10e
+  37.5 Ok n=12 fnv=88e8de7511bfd0b9
+  extents c3c16180,c1322800,41bb2400,42454800
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_5
+location 0 source=Varc
+glyph 0 size=742
+  units Ok n=129 fnv=fb94a2baeca3d308
+  16 Ok n=129 fnv=f9ac7bb4e0e6d995
+  37.5 Ok n=129 fnv=efa0b68e29476f68
+  extents c462546d,43d8503a,4504a5d3,457c19c9
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_6
+location 0 source=Varc
+glyph 0 size=694
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_7
+location 0 source=Varc
+glyph 0 size=766
+  units Ok n=12 M448e1a20,c399c194 L442001ae,c370aede L4402e2e4,c34022a0 L4452f9f0,c36b3b12 Q445a8562,c36f4a5c,44613ae4,c373985a Q4467f066,c377e658,446e716a,c37bdcd2 Q4467bade,c3739e9c,445fc2e4,c369c658 Q4457caec,c35fee16,444fd962,c355a2bc L442e6260,c32a9f54 L442e3f82,c31a5764 L447e4378,c380cc69 Z
+  16 Ok n=12 fnv=46db133983a04dca
+  37.5 Ok n=12 fnv=372a0b32154a5ff5
+  extents 4402e2e4,c31a5764,4419515c,43192bc4
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_8
+location 0 source=Varc
+glyph 0 size=766
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_9
+location 0 source=Varc
+glyph 0 size=776
+  units Ok n=12 M441e3573,440ba09c L43b6a000,44084a20 L43913718,43eb2b18 L43e77e20,43ef7924 Q43ef9ec8,43efe0f6,43f6f9a6,43f0ff25 Q43fe5484,43f21d54,4402b5f8,43f2f812 Q43fd56d8,43ed8f3e,43f3bbf2,43e712a4 Q43ea210c,43e0960b,43e0774c,43d9988a L43b7d276,43bc88c9 L43b4b2b4,43aadb4f L440afa1c,43f0ca4a Z
+  16 Ok n=12 fnv=a651e830c515ef38
+  37.5 Ok n=12 fnv=ed9b274f60adc63f
+  extents 43913718,440ba09c,43ab33ce,4358cbd2
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_10
+location 0 source=Varc
+glyph 0 size=766
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_11
+location 0 source=Varc
+glyph 0 size=473
+  units Ok n=12 M43714a40,41289000 L43714a40,4315b800 L4382f100,4315b800 L4382f100,426fdc00 Q4382f100,424e0a00,4382b950,4232b900 Q438281a0,42176800,43825c80,41f82e00 Q4383cfc0,4207cc00,43858d40,42157480 Q43874ac0,42231d00,43892d60,422ed200 L43910220,42618d00 L43961580,4221d000 L43833b40,41289000 Z
+  16 Ok n=12 fnv=e98db1fa0314589e
+  37.5 Ok n=12 fnv=34b9ec1fccec1c9c
+  extents 43714a40,4315b800,426b8300,430b2f00
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_12
+location 0 source=Varc
+glyph 0 size=718
+  units Err(font data was malformed) n=12 M441e5174,c41fd41a L4350f564,c44a7066 L437b74e0,c428a1c9 L4403451a,c40d2776 Q4409b6c5,c40a90d0,440eb1bc,c409306f Q4413acb2,c407d00e,4418bad1,c40632bc Q4417fedb,c4025527,44173058,c3fb5406 Q441661d3,c3f1fdbe,441618ca,c3e76734 L441482ec,c3bbbe68 L4425e4b2,c390a7ff L44293df1,c3fa2364 Z
+  16 Err(font data was malformed) n=12 fnv=8dde5a660237a06f
+  37.5 Err(font data was malformed) n=12 fnv=9ca95759a5732aec
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_13
+location 0 source=Varc
+glyph 0 size=473
+  units Ok n=12 M439c8000,4577ef97 L439c8000,455d2f97 L43720000,45237183 L43720000,4534b183 Q43720000,45365183,43738000,4538d9cf Q43750000,453b621b,43760000,453d824e Q436c0000,4534d052,43600000,452a65f1 Q43540000,451ffb90,43470000,4514d8fc L43110000,44ccfc8e L42dc0000,449a2eac L43700000,453c911d Z
+  16 Ok n=12 fnv=cd98ad118a4f0231
+  37.5 Ok n=12 fnv=f2b95b74e824350d
+  extents 42dc0000,4577ef97,434b0000,452ad841
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_14
+location 0 source=Varc
+glyph 0 size=473
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_15
+location 0 source=Varc
+glyph 0 size=218
+  units Ok n=0 
+  16 Ok n=0 fnv=cbf29ce484222325
+  37.5 Ok n=0 fnv=cbf29ce484222325
+  extents 00000000,00000000,00000000,00000000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_16
+location 0 source=Varc
+glyph 0 size=218
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_17
+location 0 source=Varc
+glyph 0 size=742
+  units Ok n=42 fnv=339d6f6b57620e3b
+  16 Ok n=42 fnv=fd479afcdde08c18
+  37.5 Ok n=42 fnv=28e734ada61dc52b
+  extents c3a11a68,c301b4e2,43ea7d60,4333c85e
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_18
+location 0 source=Varc
+glyph 0 size=266
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_19
+location 0 source=Varc
+glyph 0 size=718
+  units Ok n=42 fnv=e93c3a470509295c
+  16 Ok n=42 fnv=55cc4c6e67eb3edf
+  37.5 Ok n=42 fnv=7cdf2b2fafbe1e25
+  extents c43289aa,450ac2b8,455656f2,4559f19e
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_20
+location 0 source=Varc
+glyph 0 size=718
+  units Err(font data was malformed) n=42 fnv=85c026317f4da4b8
+  16 Err(font data was malformed) n=42 fnv=25d129aafd9c0e46
+  37.5 Err(font data was malformed) n=42 fnv=aafd8d25458f20fc
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_21
+location 0 source=Varc
+glyph 0 size=752
+  units Ok n=23 Mc3f510ef,4289315e Lc3a0f1ef,4289315e Lc39ab196,42ccc901 Lc3abd617,433de46b Qc3b0d605,4356e465,c3b3d565,436a5627 Qc3b6d4c5,437dc7e9,c3b6bfc8,438843f2 Qc3b6aaca,4391a3f0,c3b28e81,439cc05f Qc3ad8112,43aa68a8,c3a4a78f,43b1780e Qc39bce0b,43b88774,c391d30b,43b88774 Qc3888e8b,43b88774,c3830ef6,43b45cca Qc37b1ec4,43b03222,c371fc90,43a8c9d8 Lc35720f2,43b67220 Qc3601add,43be8c30,c36f55c8,43c4380a Qc37e90b2,43c9e3e2,c38b66d9,43c9e3e2 Qc39d3959,43c9e3e2,c3abe2b1,43be334c Qc3ba8c08,43b282b8,c3c22b24,439de8aa Qc3c6f6cf,4390f229,c3c70fa4,43859a78 Qc3c72879,4374858d,c3c3eb2c,435e87f1 Qc3c0adde,43488a55,c3bb8050,432f8a5c Lc3ad88d0,42d6f867 Lc3ade080,42d34442 Lc3ee3720,42d34442 Z
+  16 Ok n=23 fnv=f4f2f44d7eab9b37
+  37.5 Ok n=23 fnv=8d35a3f2d9318b3b
+  extents c3f510ef,43c9e3e2,43898076,43a7978a
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_22
+location 0 source=Varc
+glyph 0 size=226
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_23
+location 0 source=Varc
+glyph 0 size=766
+  units Ok n=45 fnv=f4c17742af6f678d
+  16 Ok n=45 fnv=30ded9f58e9d3342
+  37.5 Ok n=45 fnv=e300945789160b47
+  extents c36722b0,4631ed14,4527dc41,4631ed14
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_24
+location 0 source=Varc
+glyph 0 size=742
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_25
+location 0 source=Varc
+glyph 0 size=545
+  units Ok n=0 
+  16 Ok n=0 fnv=cbf29ce484222325
+  37.5 Ok n=0 fnv=cbf29ce484222325
+  extents 00000000,00000000,00000000,00000000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_26
+location 0 source=Varc
+glyph 0 size=497
+  units Ok n=0 
+  16 Ok n=0 fnv=cbf29ce484222325
+  37.5 Ok n=0 fnv=cbf29ce484222325
+  extents 00000000,00000000,00000000,00000000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_27
+location 0 source=Varc
+glyph 0 size=766
+  units Ok n=75 fnv=2f84edbd7e94a4ae
+  16 Ok n=75 fnv=865cbd05f8eb5df3
+  37.5 Ok n=75 fnv=dab238a0e6b62472
+  extents c4720fe4,4652f851,449f67f2,46a69f51
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_28
+location 0 source=Varc
+glyph 0 size=766
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_29
+location 0 source=Varc
+glyph 0 size=800
+  units Ok n=35 fnv=92ac1d76f43f4a26
+  16 Ok n=35 fnv=9f2d7cc0afb184d0
+  37.5 Ok n=35 fnv=e451ef8c2ecc661b
+  extents c3c969db,40d574d6,44cb81fb,4180cc4c
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_30
+location 0 source=Varc
+glyph 0 size=718
+  units Err(font data was malformed) n=12 Mc49531ea,c47e7a40 Lc41c7e2d,c3fadc00 Lc416ff7d,c3fadc00 Lc4728071,c450a5c0 Qc47b1f23,c4587ca0,c4811998,c45ed190 Qc484a39f,c4652680,c48828b2,c46b7b70 Qc48647b4,c468c4c0,c484133e,c4659a48 Qc481deca,c4626fd0,c47fc027,c45fb920 Lc46ea43b,c453f6d0 Lc47c2d92,c462bd00 Lc4925ec2,c47e7a40 Z
+  16 Err(font data was malformed) n=12 fnv=0a13ca14dad5fc53
+  37.5 Err(font data was malformed) n=12 fnv=7b8fc85143f1c7e8
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_31
+location 0 source=Varc
+glyph 0 size=752
+  units Ok n=23 M44508000,00000000 L43b50000,00000000 L43b50000,42920000 L44094000,43830000 Q4416c000,439e0000,44200000,43b30000 Q44294000,43c80000,442e0000,43dc4000 Q4432c000,43f08000,4432c000,44044000 Q4432c000,44130000,442a0000,441aa000 Q44214000,44224000,44134000,44224000 Q44064000,44224000,43f8c000,441dc000 Q43e50000,44194000,43d08000,44114000 L43b90000,44200000 Q43ce0000,4428c000,43e94000,442ee000 Q44024000,44350000,44134000,44350000 Q442c4000,44350000,443ac000,44286000 Q44494000,441bc000,44494000,44058000 Q44494000,43ef0000,44438000,43d68000 Q443dc000,43be0000,44338000,43a64000 Q44294000,438e8000,441b8000,43670000 L43ec8000,42a80000 L43ec8000,42a00000 L44508000,42a00000 Z
+  16 Ok n=23 fnv=0938363dca6857e7
+  37.5 Ok n=23 fnv=560d72b510301bae
+  extents 43b50000,44350000,43ec0000,44350000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_32
+location 0 source=Varc
+glyph 0 size=766
+  units Err(font data was malformed) n=21 M42180000,43de0000 Lc3740000,43de0000 Lc3740000,43f82800 Lc3010000,44173400 Qc2b00000,4420a600,c2870000,44269500 Qc23c0000,442c8400,c21e0000,44313d00 Qc2000000,4435f600,c2000000,443b4a00 Qc2000000,44430a00,c24a0000,4446ea00 Qc28a0000,444aca00,c2c60000,444aca00 Qc3010000,444aca00,c3198000,44480100 Qc3320000,44453800,c34c0000,44406000 Lc36f0000,444b8400 Qc3520000,44519200,c32f8000,44553400 Qc30d0000,4458d600,c2c40000,4458d600 Qc2080000,4458d600,40200000,44513500 Q421c0000,44499400,421c0000,443c4200 Q421c0000,44306400,41180000,4426f200 Qc1a00000,441d8000,c2980000,4410aa00 Lc31d0000,43fc0800 L42180000,43fc0800 Z
+  16 Err(font data was malformed) n=21 fnv=a55fe9a6ed8d9ae2
+  37.5 Err(font data was malformed) n=21 fnv=f717dc2480d5b40a
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_33
+location 0 source=Varc
+glyph 0 size=473
+  units Ok n=12 M43700000,c4555707 L43700000,c3a8958f L43290000,c3d75106 L43290000,c43ee043 Q43290000,c446b723,432a8000,c44c8db3 Q432c0000,c4526443,432d0000,c45864f3 Q43230000,c458f8c3,43170000,c459c14a Q430b0000,c45a89d1,42fc0000,c45c1a61 L42900000,c4621d8d L42140000,c47c687b L43270000,c46d5d43 Z
+  16 Ok n=12 fnv=9f9151cee8122b8b
+  37.5 Ok n=12 fnv=9478e14af6a0f9d6
+  extents 42140000,c3a8958f,434b0000,44281db4
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_34
+location 0 source=Varc
+glyph 0 size=742
+  units Err(font data was malformed) n=21 Mc2d0bc60,c3f98c00 Lc3c12f18,c3f98c00 Lc3e8edd2,c4085ca0 Lc400ee7b,c42065a0 Qc40508b0,c428c430,c408ecd8,c42e0628 Qc40cd100,c4334820,c4121e1b,c4377768 Qc4176b36,c43ba6b0,c41f83d6,c4405f50 Qc42b4a92,c4473d50,c435cdf0,c44aac50 Qc440514e,c44e1b50,c447d14e,c44e1b50 Qc44f514e,c44e1b50,c45135e4,c44ba388 Qc4531a78,c4492bc0,c4523e42,c444e100 Lc46bebf0,c44ec020 Qc46ddf34,c4541d90,c46ac45c,c45755a0 Qc467a984,c45a8db0,c45ce984,c45a8db0 Qc44ce984,c45a8db0,c43831e2,c453cb28 Qc4237a42,c44d08a0,c40f3cae,c4413b10 Qc3fa68bc,c436b720,c3ec7452,c42e5890 Qc3de7fe8,c425fa00,c3d37d9a,c41a9a50 Lc3c35130,c40a1420 Lc343a260,c40a1420 Z
+  16 Err(font data was malformed) n=21 fnv=2a5f86a41d872d1d
+  37.5 Err(font data was malformed) n=21 fnv=2576c2796e6d94f2
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_35
+location 0 source=Varc
+glyph 0 size=718
+  units Ok n=0 
+  16 Ok n=0 fnv=cbf29ce484222325
+  37.5 Ok n=0 fnv=cbf29ce484222325
+  extents 00000000,00000000,00000000,00000000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_36
+location 0 source=Varc
+glyph 0 size=497
+  units Ok n=12 M42f95788,c56522c3 L43979ddc,c4e94114 L436a42ad,c4da1130 L42ee39be,c53595fe Q42d887f6,c53c6ba9,42c9ec48,c54219eb Q42bb5096,c547c82f,42abbc38,c54d68c1 Q429fd0e0,c549f94e,4291432a,c545ee28 Q4282b576,c541e301,4261ebf0,c53e216b L41a25838,c52e1a6b Lc2089a20,c5373d97 L4257055c,c55d540e Z
+  16 Ok n=12 fnv=7f7b0ee455be176e
+  37.5 Ok n=12 fnv=bdfb31e1a5bbabf6
+  extents c2089a20,c4da1130,43a8b120,44f03456
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_37
+location 0 source=Varc
+glyph 0 size=266
+  units Ok n=0 
+  16 Ok n=0 fnv=cbf29ce484222325
+  37.5 Ok n=0 fnv=cbf29ce484222325
+  extents 00000000,00000000,00000000,00000000
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_38
+location 0 source=Varc
+glyph 0 size=766
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_39
+location 0 source=Varc
+glyph 0 size=473
+  units Ok n=24 M43700000,44f6d886 L43700000,44c15886 L43290000,44aeb13e L43290000,44d1313e Q43290000,44d4713e,432a8000,44d77620 Q432c0000,44da7b04,432d0000,44dd5e46 Q43230000,44d99db2,43170000,44d5269c Q430b0000,44d0af84,42fc0000,44cc252c L42900000,44b91544 L42140000,44b60342 L43270000,44e3aaba Z M4383a9b4,430860f2 L439ca75c,42d3e65a L4397e2a0,42c8c87e L4387c509,42f0071c Q43864064,42f3b988,43852048,42f6f212 Q4384002a,42fa2a9c,4382d775,42fd4f1c Q4382b20d,42fa76ae,438280ae,42f7177a Q43824f50,42f3b848,4381f654,42f0679a L43809cd8,42e26783 L4376cd44,42e3e443 L437d852b,4302a9ee Z
+  16 Ok n=24 fnv=0c7086355492450e
+  37.5 Ok n=24 fnv=5ef973732df61674
+  extents 42140000,44f6d886,438a275c,44ea4bfe
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_40
+location 0 source=Varc
+glyph 0 size=694
+  units Ok n=21 M4498e6f0,43836c00 L44beaa40,43836c00 L44cc8cde,4398f000 L44d9f310,43c59000 Q44de7cc2,43d51a00,44e20abc,43dedd00 Q44e598b6,43e8a000,44e99b36,43f06500 Q44ed9db8,43f82a00,44f345e4,44007700 Q44fb8056,4406d700,45010be1,440a0700 Q45045797,440d3700,450659cf,440d3700 Q45085c07,440d3700,45088579,440aec80 Q4508aeeb,4408a200,4507da4f,4404a600 L45101c3c,440dd000 Q451161fc,4412cb00,45110055,4415c800 Q45109ead,4418c500,450dbda1,4418c500 Q450974a1,4418c500,4502f63c,44127e80 Q44f8efac,440c3800,44eacb3a,44014300 Q44de31be,43ef0000,44d81dd0,43df7600 Q44d209e4,43cfec00,44cbe8d8,43bace00 L44c2f502,439c2000 L44a8d82a,439c2000 Z
+  16 Ok n=21 fnv=9f791cdc062d5af4
+  37.5 Ok n=21 fnv=5d4faa1b4dec31dc
+  extents 4498e6f0,4418c500,4489dd08,43ae1e00
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_41
+location 0 source=Varc
+glyph 0 size=718
+  units Ok n=42 fnv=06824d89ed912b43
+  16 Ok n=42 fnv=cefc7cc6b9f5a6ea
+  37.5 Ok n=42 fnv=8e3d5a7e0420241b
+  extents c44ab8a0,4484fbf1,450766a8,44f9296c
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_42
+location 0 source=Varc
+glyph 0 size=218
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_43
+location 0 source=Varc
+glyph 0 size=776
+  units Ok n=132 fnv=7751d1cfdbb2918e
+  16 Ok n=132 fnv=a40cdbdbcbf6fae0
+  37.5 Ok n=132 fnv=e4d0d4951f4780bc
+  extents c3ec6800,449df67f,44192106,44dac854
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_44
+location 0 source=Varc
+glyph 0 size=545
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_45
+location 0 source=Varc
+glyph 0 size=800
+  units Ok n=23 M44020000,442f9ef4 L42400000,c4d2b787 L42400000,c4ca87c3 L436b0000,c3fc3fe8 Q43908000,c336d300,43a30000,42284660 Q43b58000,43857b10,43bf0000,43c7b758 Q43c88000,4404f9d0,43c88000,440fbde4 Q43c88000,441cf990,43b70000,43ef15d0 Q43a58000,43a43880,43898000,42345fa0 Q435f0000,c35a03f8,43378000,c3d90354 Q43100000,c4228254,42ce0000,c45d8c98 L42600000,c485e260 Q42c40000,c44eca68,43188000,c4045b20 Q434f0000,c367af60,43898000,42e0c2c0 Q43bb8000,441a96f8,43d88000,4458a144 Q43f58000,448b55c8,43f58000,44815aac Q43f58000,447625ec,43ea0000,444e106c Q43de8000,4425faec,43ca0000,43ceed58 Q43b58000,4323c9c0,439a0000,c322f260 L431f0000,c483179a L431f0000,c4838a70 L44020000,4441906c Z
+  16 Ok n=23 fnv=85d2d83540be1abc
+  37.5 Ok n=23 fnv=4d20423650afcfe0
+  extents 42400000,448b55c8,43ec0000,452f06a8
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_46
+location 0 source=Varc
+glyph 0 size=226
+  units Err(font data was malformed) n=0 
+  16 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  37.5 Err(font data was malformed) n=0 fnv=cbf29ce484222325
+  extents Err(font data was malformed)
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+case random_47
+location 0 source=Varc
+glyph 0 size=742
+  units Ok n=21 Mc3a32dc4,c38ad510 Lc39ec61d,c320aded Lc39392bc,c3225dcb Lc37c46dd,c3559270 Qc36d60fd,c367cc83,c363db0e,c371118a Qc35a5520,c37a5690,c3527a38,c37e0f02 Qc34a9f50,c380e3ba,c3417eee,c3813bb3 Qc334388e,c381bba9,c32d016a,c37c4a99 Qc325ca44,c3751ddf,c324da58,c368abe4 Qc323ea6a,c35c39ea,c327ebc4,c351b40f Qc32bed1e,c3472e34,c333692a,c33bc512 Lc31f3c16,c32eaffc Qc315c508,c33b7fb4,c3109ff6,c34a478a Qc30b7ae2,c3590f61,c30cd2c8,c36ae5f3 Qc30ed29e,c382b95a,c31d07d0,c389cd87 Qc32b3d00,c390e1b4,c3420df6,c39005c6 Qc35661ba,c38f41d4,c365a392,c3888770 Qc374e569,c381cd0c,c384910e,c36ab711 Lc39345d4,c346b51c Lc3965197,c38bccfc Z
+  16 Ok n=21 fnv=c86d9dc5bc644842
+  37.5 Ok n=21 fnv=a41ec6e0bf79e5b6
+  extents c3a32dc4,c320aded,433ae0a6,4301157b
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0

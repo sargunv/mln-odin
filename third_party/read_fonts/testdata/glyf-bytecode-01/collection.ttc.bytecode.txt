@@ -1,0 +1,16 @@
+file 7188
+font 0
+hint_reliant false
+fpgm missing
+prep len=7
+0 b8 PUSHW[0] 511 n=1 empty=false
+3 85 SCANCTRL n=0 empty=true
+4 b0 PUSHB[0] 4 n=1 empty=false
+6 8d SCANTYPE n=0 empty=true
+end count=4 failed=false
+glyphs 11 instructed=0 errors=0
+font 1
+hint_reliant false
+fpgm missing
+prep missing
+glyf missing

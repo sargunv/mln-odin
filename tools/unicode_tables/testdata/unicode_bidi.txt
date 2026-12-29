@@ -1,0 +1,143 @@
+# unicode-bidi 0.3.18 (Unicode 16.0.0): a sample of its generated tables, written by the oracle unicode_tables.
+table version 1
+0 16.0.0
+table bidi_class 23
+0 AL
+1 AN
+2 B
+3 BN
+4 CS
+5 EN
+6 ES
+7 ET
+8 FSI
+9 L
+10 LRE
+11 LRI
+12 LRO
+13 NSM
+14 ON
+15 PDF
+16 PDI
+17 R
+18 RLE
+19 RLI
+20 RLO
+21 S
+22 WS
+table bidi_class_table 1505
+0 0 8 BN
+31 aa aa L
+62 37e 37e ON
+93 608 608 AL
+124 7b1 7bf AL
+155 93b 93b L
+186 9f2 9f3 ET
+217 a93 aa8 L
+248 b47 b48 L
+279 bfa bfa ON
+310 cc6 cc8 L
+341 dcf dd1 L
+372 f1a f34 L
+403 105a 105d L
+434 135d 135f NSM
+465 17d4 17da L
+496 1980 19ab L
+527 1b3d 1b41 L
+558 1cd3 1cd3 L
+589 1fd6 1fdb L
+620 2070 2070 EN
+651 212f 2139 L
+682 2ceb 2cee L
+713 302e 302f L
+744 337b 33dd L
+775 a806 a806 NSM
+806 a9be a9cd L
+837 aaec aaed NSM
+868 fd50 fdce AL
+899 ff1a ff1a CS
+930 101a0 101a0 ON
+961 10760 10767 L
+992 10e60 10e7e AN
+1023 110c2 110c2 NSM
+1054 1123f 11240 L
+1085 11380 11389 L
+1116 114ba 114ba NSM
+1147 116b7 116b7 NSM
+1178 11950 11959 L
+1209 11c00 11c08 L
+1240 11d97 11d97 NSM
+1271 14400 14646 L
+1302 16fe4 16fe4 NSM
+1333 1d129 1d166 L
+1364 1d51e 1d539 L
+1395 1da3b 1da6c NSM
+1426 1e5d0 1e5ed L
+1457 1f130 1f169 L
+1488 1fb00 1fb92 ON
+1504 100000 10fffd L
+table bidi_pairs_table 64
+0 28 29 -
+1 5b 5d -
+2 7b 7d -
+3 f3a f3b -
+4 f3c f3d -
+5 169b 169c -
+6 2045 2046 -
+7 207d 207e -
+8 208d 208e -
+9 2308 2309 -
+10 230a 230b -
+11 2329 232a 3008
+12 2768 2769 -
+13 276a 276b -
+14 276c 276d -
+15 276e 276f -
+16 2770 2771 -
+17 2772 2773 -
+18 2774 2775 -
+19 27c5 27c6 -
+20 27e6 27e7 -
+21 27e8 27e9 -
+22 27ea 27eb -
+23 27ec 27ed -
+24 27ee 27ef -
+25 2983 2984 -
+26 2985 2986 -
+27 2987 2988 -
+28 2989 298a -
+29 298b 298c -
+30 298d 2990 -
+31 298f 298e -
+32 2991 2992 -
+33 2993 2994 -
+34 2995 2996 -
+35 2997 2998 -
+36 29d8 29d9 -
+37 29da 29db -
+38 29fc 29fd -
+39 2e22 2e23 -
+40 2e24 2e25 -
+41 2e26 2e27 -
+42 2e28 2e29 -
+43 2e55 2e56 -
+44 2e57 2e58 -
+45 2e59 2e5a -
+46 2e5b 2e5c -
+47 3008 3009 -
+48 300a 300b -
+49 300c 300d -
+50 300e 300f -
+51 3010 3011 -
+52 3014 3015 -
+53 3016 3017 -
+54 3018 3019 -
+55 301a 301b -
+56 fe59 fe5a -
+57 fe5b fe5c -
+58 fe5d fe5e -
+59 ff08 ff09 -
+60 ff3b ff3d -
+61 ff5b ff5d -
+62 ff5f ff60 -
+63 ff62 ff63 -

@@ -1,0 +1,6 @@
+file 281
+font 0
+axes None
+gdef store error An offset was out of bounds
+GSUB missing
+GPOS feature_variations error An offset was out of bounds

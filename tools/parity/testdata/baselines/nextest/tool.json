@@ -1,0 +1,10 @@
+{
+"package": "mln-rs-tool",
+"binaries": [
+ {"binary_id": "mln-rs-tool::bin/tool", "binary_name": "tool", "cargo_kind": "bin"}
+],
+"tests": [
+ {"binary_id": "mln-rs-tool::bin/tool", "path": "tests::runs", "result": "pass"},
+ {"binary_id": "mln-rs-tool::bin/tool", "path": "tests::unrowed", "result": "pass"}
+]
+}

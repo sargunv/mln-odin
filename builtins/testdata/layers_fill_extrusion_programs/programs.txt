@@ -1,0 +1,558 @@
+PROGRAM FillExtrusionShader
+buffer 2 false drawableVector vertex All
+ storage 96 FillExtrusionDrawableUBO 96
+  pixel_coord_upper vec2 0
+  pixel_coord_lower vec2 8
+  height_factor float 16
+  tile_ratio float 20
+  base_t float 24
+  height_t float 28
+  color_t float 32
+  opacity_t float 36
+  roof_height_t float 40
+  roof_color_t float 44
+  paint_layout uint 48
+  ground_occlusion_intensity float 52
+  ground_occlusion_radius vec2 56
+  shadow_flat vec4 64
+  shadow_globe vec4 80
+buffer 6 false props both All
+ uniform 0 FillExtrusionPropsUBO 208
+  color vec4 0
+  ambient_light vec4 16
+  light_color vec3 32
+  wall_occlusion_intensity float 44
+  light_position vec3 48
+  base float 60
+  height float 64
+  light_intensity float 68
+  vertical_gradient float 72
+  opacity float 76
+  fade float 80
+  from_scale float 84
+  to_scale float 88
+  wall_occlusion_radius float 92
+  globe_light_position vec3 96
+  roof_height float 108
+  roof_color vec4 112
+  shadow_params vec4 128
+  shadow_flat_z vec4 144
+  shadow_globe_row0 vec4 160
+  shadow_globe_row1 vec4 176
+  shadow_globe_row2 vec4 192
+paint_params fragment
+projection perdraw false
+attribute pos short2 All
+attribute decimals_ed ushort2 All
+attribute color float4 All
+attribute base float2 All
+attribute height float2 All
+attribute opacity float2 All
+attribute ground_height float Standing
+attribute roof ushort4 Defined(PITCHED_ROOFS)
+attribute roof_height float2 Defined(PITCHED_ROOFS)
+attribute roof_color float4 All
+texture elevation_colors texels fragment Defined(ELEVATION_COLOR)
+texture shadow_map depthcompare fragment Defined(SHADOWS)
+property base
+property color
+property height
+property opacity
+property roof_height
+property roof_color
+define ELEVATION_COLOR
+define PITCHED_ROOFS
+define WALL_OCCLUSION
+define SHADOWS
+source define WALL_OCCLUSION
+msl vertexMain fragmentMain true 15389 abbf3954fb61e3d3
+PROGRAM FillExtrusionInstancedShader
+buffer 2 false drawableVector vertex All
+ storage 96 FillExtrusionDrawableUBO 96
+  pixel_coord_upper vec2 0
+  pixel_coord_lower vec2 8
+  height_factor float 16
+  tile_ratio float 20
+  base_t float 24
+  height_t float 28
+  color_t float 32
+  opacity_t float 36
+  roof_height_t float 40
+  roof_color_t float 44
+  paint_layout uint 48
+  ground_occlusion_intensity float 52
+  ground_occlusion_radius vec2 56
+  shadow_flat vec4 64
+  shadow_globe vec4 80
+buffer 6 false props both All
+ uniform 0 FillExtrusionPropsUBO 208
+  color vec4 0
+  ambient_light vec4 16
+  light_color vec3 32
+  wall_occlusion_intensity float 44
+  light_position vec3 48
+  base float 60
+  height float 64
+  light_intensity float 68
+  vertical_gradient float 72
+  opacity float 76
+  fade float 80
+  from_scale float 84
+  to_scale float 88
+  wall_occlusion_radius float 92
+  globe_light_position vec3 96
+  roof_height float 108
+  roof_color vec4 112
+  shadow_params vec4 128
+  shadow_flat_z vec4 144
+  shadow_globe_row0 vec4 160
+  shadow_globe_row1 vec4 176
+  shadow_globe_row2 vec4 192
+paint_params fragment
+projection perdraw false
+attribute pos short2 All
+instance_attribute outline_pos short2 All
+instance_attribute decimals_ed ushort2 All
+instance_attribute color float4 All
+instance_attribute base float2 All
+instance_attribute height float2 All
+instance_attribute opacity float2 All
+instance_attribute next_outline_pos short2 All
+instance_attribute next_decimals_ed ushort2 All
+instance_attribute ground_height float3 Standing
+instance_attribute roof ushort4 Defined(PITCHED_ROOFS)
+instance_attribute roof_height float2 Defined(PITCHED_ROOFS)
+texture elevation_colors texels fragment Defined(ELEVATION_COLOR)
+texture shadow_map depthcompare fragment Defined(SHADOWS)
+property base
+property color
+property height
+property opacity
+property roof_height
+define ELEVATION_COLOR
+define PITCHED_ROOFS
+define WALL_OCCLUSION
+define SHADOWS
+source define WALL_OCCLUSION
+msl vertexMain fragmentMain true 15894 4a3eeac5cf6170de
+PROGRAM FillExtrusionWallShader
+buffer 2 false drawableVector vertex All
+ storage 96 FillExtrusionDrawableUBO 96
+  pixel_coord_upper vec2 0
+  pixel_coord_lower vec2 8
+  height_factor float 16
+  tile_ratio float 20
+  base_t float 24
+  height_t float 28
+  color_t float 32
+  opacity_t float 36
+  roof_height_t float 40
+  roof_color_t float 44
+  paint_layout uint 48
+  ground_occlusion_intensity float 52
+  ground_occlusion_radius vec2 56
+  shadow_flat vec4 64
+  shadow_globe vec4 80
+buffer 6 false props both All
+ uniform 0 FillExtrusionPropsUBO 208
+  color vec4 0
+  ambient_light vec4 16
+  light_color vec3 32
+  wall_occlusion_intensity float 44
+  light_position vec3 48
+  base float 60
+  height float 64
+  light_intensity float 68
+  vertical_gradient float 72
+  opacity float 76
+  fade float 80
+  from_scale float 84
+  to_scale float 88
+  wall_occlusion_radius float 92
+  globe_light_position vec3 96
+  roof_height float 108
+  roof_color vec4 112
+  shadow_params vec4 128
+  shadow_flat_z vec4 144
+  shadow_globe_row0 vec4 160
+  shadow_globe_row1 vec4 176
+  shadow_globe_row2 vec4 192
+paint_params fragment
+projection perdraw false
+attribute pos short2 All
+attribute outline_pos short2 All
+attribute decimals_ed ushort2 All
+attribute color float4 All
+attribute base float2 All
+attribute height float2 All
+attribute opacity float2 All
+attribute next_outline_pos short2 All
+attribute next_decimals_ed ushort2 All
+attribute ground_height float3 Standing
+attribute roof ushort4 Defined(PITCHED_ROOFS)
+attribute roof_height float2 Defined(PITCHED_ROOFS)
+texture elevation_colors texels fragment Defined(ELEVATION_COLOR)
+texture shadow_map depthcompare fragment Defined(SHADOWS)
+property base
+property color
+property height
+property opacity
+property roof_height
+define ELEVATION_COLOR
+define PITCHED_ROOFS
+define WALL_OCCLUSION
+define SHADOWS
+source define WALL_OCCLUSION
+no msl
+PROGRAM FillExtrusionPulledShader
+buffer 2 false drawableVector vertex All
+ storage 96 FillExtrusionDrawableUBO 96
+  pixel_coord_upper vec2 0
+  pixel_coord_lower vec2 8
+  height_factor float 16
+  tile_ratio float 20
+  base_t float 24
+  height_t float 28
+  color_t float 32
+  opacity_t float 36
+  roof_height_t float 40
+  roof_color_t float 44
+  paint_layout uint 48
+  ground_occlusion_intensity float 52
+  ground_occlusion_radius vec2 56
+  shadow_flat vec4 64
+  shadow_globe vec4 80
+buffer 6 false props both All
+ uniform 0 FillExtrusionPropsUBO 208
+  color vec4 0
+  ambient_light vec4 16
+  light_color vec3 32
+  wall_occlusion_intensity float 44
+  light_position vec3 48
+  base float 60
+  height float 64
+  light_intensity float 68
+  vertical_gradient float 72
+  opacity float 76
+  fade float 80
+  from_scale float 84
+  to_scale float 88
+  wall_occlusion_radius float 92
+  globe_light_position vec3 96
+  roof_height float 108
+  roof_color vec4 112
+  shadow_params vec4 128
+  shadow_flat_z vec4 144
+  shadow_globe_row0 vec4 160
+  shadow_globe_row1 vec4 176
+  shadow_globe_row2 vec4 192
+buffer 7 true wallVertices vertex All
+ vertices uint
+buffer 8 true wallPaint vertex PerVertex
+ vertices float
+buffer 9 true wallHeights vertex Standing
+ vertices float
+paint_params fragment
+projection perdraw false
+texture elevation_colors texels fragment Defined(ELEVATION_COLOR)
+texture shadow_map depthcompare fragment Defined(SHADOWS)
+property base
+property color
+property height
+property opacity
+define ELEVATION_COLOR
+define WALL_OCCLUSION
+define SHADOWS
+source define WALL_OCCLUSION
+msl vertexMain fragmentMain true 17604 22399841c897696f
+PROGRAM FillExtrusionPatternShader
+buffer 2 false drawableVector vertex All
+ storage 96 FillExtrusionDrawableUBO 96
+  pixel_coord_upper vec2 0
+  pixel_coord_lower vec2 8
+  height_factor float 16
+  tile_ratio float 20
+  base_t float 24
+  height_t float 28
+  color_t float 32
+  opacity_t float 36
+  roof_height_t float 40
+  roof_color_t float 44
+  paint_layout uint 48
+  ground_occlusion_intensity float 52
+  ground_occlusion_radius vec2 56
+  shadow_flat vec4 64
+  shadow_globe vec4 80
+buffer 5 false tilePropsVector both All
+ storage 48 FillExtrusionTilePropsUBO 48
+  pattern_from vec4 0
+  pattern_to vec4 16
+  texsize vec2 32
+  pixel_ratio_from float 40
+  pixel_ratio_to float 44
+buffer 6 false props both All
+ uniform 0 FillExtrusionPropsUBO 208
+  color vec4 0
+  ambient_light vec4 16
+  light_color vec3 32
+  wall_occlusion_intensity float 44
+  light_position vec3 48
+  base float 60
+  height float 64
+  light_intensity float 68
+  vertical_gradient float 72
+  opacity float 76
+  fade float 80
+  from_scale float 84
+  to_scale float 88
+  wall_occlusion_radius float 92
+  globe_light_position vec3 96
+  roof_height float 108
+  roof_color vec4 112
+  shadow_params vec4 128
+  shadow_flat_z vec4 144
+  shadow_globe_row0 vec4 160
+  shadow_globe_row1 vec4 176
+  shadow_globe_row2 vec4 192
+paint_params fragment
+projection perdraw false
+attribute pos short2 All
+attribute decimals_ed ushort2 All
+attribute base float2 All
+attribute height float2 All
+attribute opacity float2 All
+attribute pattern_from ushort4 All
+attribute pattern_to ushort4 All
+attribute pattern_pixel_ratio float2 All
+attribute ground_height float Standing
+attribute roof ushort4 Defined(PITCHED_ROOFS)
+attribute roof_height float2 Defined(PITCHED_ROOFS)
+texture image filtered fragment All
+texture shadow_map depthcompare fragment Defined(SHADOWS)
+property base
+property height
+property opacity
+property pattern_from
+property pattern_to
+property pattern_pixel_ratio
+property roof_height
+define PITCHED_ROOFS
+define WALL_OCCLUSION
+define SHADOWS
+source define WALL_OCCLUSION
+msl vertexMain fragmentMain true 13254 de0132faa8df82bd
+PROGRAM FillExtrusionPatternInstancedShader
+buffer 2 false drawableVector vertex All
+ storage 96 FillExtrusionDrawableUBO 96
+  pixel_coord_upper vec2 0
+  pixel_coord_lower vec2 8
+  height_factor float 16
+  tile_ratio float 20
+  base_t float 24
+  height_t float 28
+  color_t float 32
+  opacity_t float 36
+  roof_height_t float 40
+  roof_color_t float 44
+  paint_layout uint 48
+  ground_occlusion_intensity float 52
+  ground_occlusion_radius vec2 56
+  shadow_flat vec4 64
+  shadow_globe vec4 80
+buffer 5 false tilePropsVector both All
+ storage 48 FillExtrusionTilePropsUBO 48
+  pattern_from vec4 0
+  pattern_to vec4 16
+  texsize vec2 32
+  pixel_ratio_from float 40
+  pixel_ratio_to float 44
+buffer 6 false props both All
+ uniform 0 FillExtrusionPropsUBO 208
+  color vec4 0
+  ambient_light vec4 16
+  light_color vec3 32
+  wall_occlusion_intensity float 44
+  light_position vec3 48
+  base float 60
+  height float 64
+  light_intensity float 68
+  vertical_gradient float 72
+  opacity float 76
+  fade float 80
+  from_scale float 84
+  to_scale float 88
+  wall_occlusion_radius float 92
+  globe_light_position vec3 96
+  roof_height float 108
+  roof_color vec4 112
+  shadow_params vec4 128
+  shadow_flat_z vec4 144
+  shadow_globe_row0 vec4 160
+  shadow_globe_row1 vec4 176
+  shadow_globe_row2 vec4 192
+paint_params fragment
+projection perdraw false
+attribute pos short2 All
+instance_attribute outline_pos short2 All
+instance_attribute decimals_ed ushort2 All
+instance_attribute base float2 All
+instance_attribute height float2 All
+instance_attribute opacity float2 All
+instance_attribute pattern_from ushort4 All
+instance_attribute pattern_to ushort4 All
+instance_attribute pattern_pixel_ratio float2 All
+instance_attribute next_outline_pos short2 All
+instance_attribute next_decimals_ed ushort2 All
+instance_attribute ground_height float3 Standing
+instance_attribute roof ushort4 Defined(PITCHED_ROOFS)
+instance_attribute roof_height float2 Defined(PITCHED_ROOFS)
+texture image filtered fragment All
+texture shadow_map depthcompare fragment Defined(SHADOWS)
+property base
+property height
+property opacity
+property pattern_from
+property pattern_to
+property pattern_pixel_ratio
+property roof_height
+define PITCHED_ROOFS
+define WALL_OCCLUSION
+define SHADOWS
+source define WALL_OCCLUSION
+msl vertexMain fragmentMain true 14913 1d1572c565e50dbd
+PROGRAM FillExtrusionPatternWallShader
+buffer 2 false drawableVector vertex All
+ storage 96 FillExtrusionDrawableUBO 96
+  pixel_coord_upper vec2 0
+  pixel_coord_lower vec2 8
+  height_factor float 16
+  tile_ratio float 20
+  base_t float 24
+  height_t float 28
+  color_t float 32
+  opacity_t float 36
+  roof_height_t float 40
+  roof_color_t float 44
+  paint_layout uint 48
+  ground_occlusion_intensity float 52
+  ground_occlusion_radius vec2 56
+  shadow_flat vec4 64
+  shadow_globe vec4 80
+buffer 5 false tilePropsVector both All
+ storage 48 FillExtrusionTilePropsUBO 48
+  pattern_from vec4 0
+  pattern_to vec4 16
+  texsize vec2 32
+  pixel_ratio_from float 40
+  pixel_ratio_to float 44
+buffer 6 false props both All
+ uniform 0 FillExtrusionPropsUBO 208
+  color vec4 0
+  ambient_light vec4 16
+  light_color vec3 32
+  wall_occlusion_intensity float 44
+  light_position vec3 48
+  base float 60
+  height float 64
+  light_intensity float 68
+  vertical_gradient float 72
+  opacity float 76
+  fade float 80
+  from_scale float 84
+  to_scale float 88
+  wall_occlusion_radius float 92
+  globe_light_position vec3 96
+  roof_height float 108
+  roof_color vec4 112
+  shadow_params vec4 128
+  shadow_flat_z vec4 144
+  shadow_globe_row0 vec4 160
+  shadow_globe_row1 vec4 176
+  shadow_globe_row2 vec4 192
+paint_params fragment
+projection perdraw false
+attribute pos short2 All
+attribute outline_pos short2 All
+attribute decimals_ed ushort2 All
+attribute base float2 All
+attribute height float2 All
+attribute opacity float2 All
+attribute pattern_from ushort4 All
+attribute pattern_to ushort4 All
+attribute pattern_pixel_ratio float2 All
+attribute next_outline_pos short2 All
+attribute next_decimals_ed ushort2 All
+attribute ground_height float3 Standing
+attribute roof ushort4 Defined(PITCHED_ROOFS)
+attribute roof_height float2 Defined(PITCHED_ROOFS)
+texture image filtered fragment All
+texture shadow_map depthcompare fragment Defined(SHADOWS)
+property base
+property height
+property opacity
+property pattern_from
+property pattern_to
+property pattern_pixel_ratio
+property roof_height
+define PITCHED_ROOFS
+define WALL_OCCLUSION
+define SHADOWS
+source define WALL_OCCLUSION
+no msl
+PROGRAM FillExtrusionGroundOcclusionShader
+buffer 2 false drawableVector vertex All
+ storage 96 FillExtrusionDrawableUBO 96
+  pixel_coord_upper vec2 0
+  pixel_coord_lower vec2 8
+  height_factor float 16
+  tile_ratio float 20
+  base_t float 24
+  height_t float 28
+  color_t float 32
+  opacity_t float 36
+  roof_height_t float 40
+  roof_color_t float 44
+  paint_layout uint 48
+  ground_occlusion_intensity float 52
+  ground_occlusion_radius vec2 56
+  shadow_flat vec4 64
+  shadow_globe vec4 80
+buffer 6 false props vertex All
+ uniform 0 FillExtrusionPropsUBO 208
+  color vec4 0
+  ambient_light vec4 16
+  light_color vec3 32
+  wall_occlusion_intensity float 44
+  light_position vec3 48
+  base float 60
+  height float 64
+  light_intensity float 68
+  vertical_gradient float 72
+  opacity float 76
+  fade float 80
+  from_scale float 84
+  to_scale float 88
+  wall_occlusion_radius float 92
+  globe_light_position vec3 96
+  roof_height float 108
+  roof_color vec4 112
+  shadow_params vec4 128
+  shadow_flat_z vec4 144
+  shadow_globe_row0 vec4 160
+  shadow_globe_row1 vec4 176
+  shadow_globe_row2 vec4 192
+paint_params fragment
+projection perdraw false
+attribute pos short2 All
+instance_attribute outline_pos short2 All
+instance_attribute decimals_ed ushort2 All
+instance_attribute base float2 All
+instance_attribute height float2 All
+instance_attribute opacity float2 All
+instance_attribute next_outline_pos short2 All
+texture ground_occlusion filtered fragment Defined(OCCLUSION_RESOLVE)
+property base
+property height
+property opacity
+define OCCLUSION_RESOLVE
+msl vertexMain fragmentMain true 3173 a2516c0176869a57

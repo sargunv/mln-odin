@@ -1,0 +1,746 @@
+{
+  "cases": [
+    {
+      "liberty": "{",
+      "styles": {
+        "street": {
+          "err": "the style is JSON: Error(\"EOF while parsing an object\", line: 1, column: 1)"
+        },
+        "overzoom": {
+          "err": "the style is JSON: Error(\"EOF while parsing an object\", line: 1, column: 1)"
+        },
+        "globe": {
+          "err": "the style is JSON: Error(\"EOF while parsing an object\", line: 1, column: 1)"
+        },
+        "identity": {
+          "err": "the style is JSON: Error(\"EOF while parsing an object\", line: 1, column: 1)"
+        },
+        "antimeridian": {
+          "err": "the style is JSON: Error(\"EOF while parsing an object\", line: 1, column: 1)"
+        },
+        "earthquakes": {
+          "err": "the style is JSON: Error(\"EOF while parsing an object\", line: 1, column: 1)"
+        },
+        "terrain": {
+          "err": "the style is JSON: Error(\"EOF while parsing an object\", line: 1, column: 1)"
+        },
+        "terrain-3d": {
+          "err": "the style is JSON: Error(\"EOF while parsing an object\", line: 1, column: 1)"
+        },
+        "labels": {
+          "err": "the style is JSON: Error(\"EOF while parsing an object\", line: 1, column: 1)"
+        },
+        "buildings": {
+          "err": "the style is JSON: Error(\"EOF while parsing an object\", line: 1, column: 1)"
+        },
+        "buildings-globe": {
+          "err": "the style is JSON: Error(\"EOF while parsing an object\", line: 1, column: 1)"
+        },
+        "buildings-vertical-perspective": {
+          "err": "the style is JSON: Error(\"EOF while parsing an object\", line: 1, column: 1)"
+        }
+      }
+    },
+    {
+      "liberty": "{\"sources\": {},\n  \"layers\": [}",
+      "styles": {
+        "street": {
+          "err": "the style is JSON: Error(\"expected value\", line: 2, column: 14)"
+        },
+        "overzoom": {
+          "err": "the style is JSON: Error(\"expected value\", line: 2, column: 14)"
+        },
+        "globe": {
+          "err": "the style is JSON: Error(\"expected value\", line: 2, column: 14)"
+        },
+        "identity": {
+          "err": "the style is JSON: Error(\"expected value\", line: 2, column: 14)"
+        },
+        "antimeridian": {
+          "err": "the style is JSON: Error(\"expected value\", line: 2, column: 14)"
+        },
+        "earthquakes": {
+          "err": "the style is JSON: Error(\"expected value\", line: 2, column: 14)"
+        },
+        "terrain": {
+          "err": "the style is JSON: Error(\"expected value\", line: 2, column: 14)"
+        },
+        "terrain-3d": {
+          "err": "the style is JSON: Error(\"expected value\", line: 2, column: 14)"
+        },
+        "labels": {
+          "err": "the style is JSON: Error(\"expected value\", line: 2, column: 14)"
+        },
+        "buildings": {
+          "err": "the style is JSON: Error(\"expected value\", line: 2, column: 14)"
+        },
+        "buildings-globe": {
+          "err": "the style is JSON: Error(\"expected value\", line: 2, column: 14)"
+        },
+        "buildings-vertical-perspective": {
+          "err": "the style is JSON: Error(\"expected value\", line: 2, column: 14)"
+        }
+      }
+    },
+    {
+      "liberty": "{} x",
+      "styles": {
+        "street": {
+          "err": "the style is JSON: Error(\"trailing characters\", line: 1, column: 4)"
+        },
+        "overzoom": {
+          "err": "the style is JSON: Error(\"trailing characters\", line: 1, column: 4)"
+        },
+        "globe": {
+          "err": "the style is JSON: Error(\"trailing characters\", line: 1, column: 4)"
+        },
+        "identity": {
+          "err": "the style is JSON: Error(\"trailing characters\", line: 1, column: 4)"
+        },
+        "antimeridian": {
+          "err": "the style is JSON: Error(\"trailing characters\", line: 1, column: 4)"
+        },
+        "earthquakes": {
+          "err": "the style is JSON: Error(\"trailing characters\", line: 1, column: 4)"
+        },
+        "terrain": {
+          "err": "the style is JSON: Error(\"trailing characters\", line: 1, column: 4)"
+        },
+        "terrain-3d": {
+          "err": "the style is JSON: Error(\"trailing characters\", line: 1, column: 4)"
+        },
+        "labels": {
+          "err": "the style is JSON: Error(\"trailing characters\", line: 1, column: 4)"
+        },
+        "buildings": {
+          "err": "the style is JSON: Error(\"trailing characters\", line: 1, column: 4)"
+        },
+        "buildings-globe": {
+          "err": "the style is JSON: Error(\"trailing characters\", line: 1, column: 4)"
+        },
+        "buildings-vertical-perspective": {
+          "err": "the style is JSON: Error(\"trailing characters\", line: 1, column: 4)"
+        }
+      }
+    },
+    {
+      "liberty": "[]",
+      "styles": {
+        "street": {
+          "err": "cannot access key \"sources\" in JSON array"
+        },
+        "overzoom": {
+          "err": "cannot access key \"sources\" in JSON array"
+        },
+        "globe": {
+          "err": "cannot access key \"sources\" in JSON array"
+        },
+        "identity": {
+          "err": "cannot access key \"sources\" in JSON array"
+        },
+        "antimeridian": {
+          "err": "cannot access key \"sources\" in JSON array"
+        },
+        "earthquakes": {
+          "err": "cannot access key \"sources\" in JSON array"
+        },
+        "terrain": {
+          "err": "cannot access key \"sources\" in JSON array"
+        },
+        "terrain-3d": {
+          "err": "cannot access key \"sources\" in JSON array"
+        },
+        "labels": {
+          "err": "cannot access key \"sources\" in JSON array"
+        },
+        "buildings": {
+          "err": "cannot access key \"sources\" in JSON array"
+        },
+        "buildings-globe": {
+          "err": "cannot access key \"sources\" in JSON array"
+        },
+        "buildings-vertical-perspective": {
+          "err": "cannot access key \"sources\" in JSON array"
+        }
+      }
+    },
+    {
+      "liberty": "true",
+      "styles": {
+        "street": {
+          "err": "cannot access key \"sources\" in JSON boolean"
+        },
+        "overzoom": {
+          "err": "cannot access key \"sources\" in JSON boolean"
+        },
+        "globe": {
+          "err": "cannot access key \"sources\" in JSON boolean"
+        },
+        "identity": {
+          "err": "cannot access key \"sources\" in JSON boolean"
+        },
+        "antimeridian": {
+          "err": "cannot access key \"sources\" in JSON boolean"
+        },
+        "earthquakes": {
+          "err": "cannot access key \"sources\" in JSON boolean"
+        },
+        "terrain": {
+          "err": "cannot access key \"sources\" in JSON boolean"
+        },
+        "terrain-3d": {
+          "err": "cannot access key \"sources\" in JSON boolean"
+        },
+        "labels": {
+          "err": "cannot access key \"sources\" in JSON boolean"
+        },
+        "buildings": {
+          "err": "cannot access key \"sources\" in JSON boolean"
+        },
+        "buildings-globe": {
+          "err": "cannot access key \"sources\" in JSON boolean"
+        },
+        "buildings-vertical-perspective": {
+          "err": "cannot access key \"sources\" in JSON boolean"
+        }
+      }
+    },
+    {
+      "liberty": "null",
+      "styles": {
+        "street": {
+          "ok": "{\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}}}"
+        },
+        "overzoom": {
+          "ok": "{\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}}}"
+        },
+        "globe": {
+          "ok": "{\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/world.pmtiles\"}},\"projection\":{\"type\":\"globe\"}}"
+        },
+        "identity": {
+          "ok": "{\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/world.pmtiles\"}},\"projection\":{\"type\":\"identity\"}}"
+        },
+        "antimeridian": {
+          "ok": "{\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/world.pmtiles\"}}}"
+        },
+        "earthquakes": {
+          "err": "a style's layers"
+        },
+        "terrain": {
+          "err": "a style's layers"
+        },
+        "terrain-3d": {
+          "err": "a style's layers"
+        },
+        "labels": {
+          "err": "a style's layers"
+        },
+        "buildings": {
+          "ok": "{\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}}}"
+        },
+        "buildings-globe": {
+          "ok": "{\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}},\"projection\":{\"type\":\"globe\"}}"
+        },
+        "buildings-vertical-perspective": {
+          "ok": "{\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}},\"projection\":{\"type\":\"vertical-perspective\"}}"
+        }
+      }
+    },
+    {
+      "liberty": "7",
+      "styles": {
+        "street": {
+          "err": "cannot access key \"sources\" in JSON number"
+        },
+        "overzoom": {
+          "err": "cannot access key \"sources\" in JSON number"
+        },
+        "globe": {
+          "err": "cannot access key \"sources\" in JSON number"
+        },
+        "identity": {
+          "err": "cannot access key \"sources\" in JSON number"
+        },
+        "antimeridian": {
+          "err": "cannot access key \"sources\" in JSON number"
+        },
+        "earthquakes": {
+          "err": "cannot access key \"sources\" in JSON number"
+        },
+        "terrain": {
+          "err": "cannot access key \"sources\" in JSON number"
+        },
+        "terrain-3d": {
+          "err": "cannot access key \"sources\" in JSON number"
+        },
+        "labels": {
+          "err": "cannot access key \"sources\" in JSON number"
+        },
+        "buildings": {
+          "err": "cannot access key \"sources\" in JSON number"
+        },
+        "buildings-globe": {
+          "err": "cannot access key \"sources\" in JSON number"
+        },
+        "buildings-vertical-perspective": {
+          "err": "cannot access key \"sources\" in JSON number"
+        }
+      }
+    },
+    {
+      "liberty": "\"style\"",
+      "styles": {
+        "street": {
+          "err": "cannot access key \"sources\" in JSON string"
+        },
+        "overzoom": {
+          "err": "cannot access key \"sources\" in JSON string"
+        },
+        "globe": {
+          "err": "cannot access key \"sources\" in JSON string"
+        },
+        "identity": {
+          "err": "cannot access key \"sources\" in JSON string"
+        },
+        "antimeridian": {
+          "err": "cannot access key \"sources\" in JSON string"
+        },
+        "earthquakes": {
+          "err": "cannot access key \"sources\" in JSON string"
+        },
+        "terrain": {
+          "err": "cannot access key \"sources\" in JSON string"
+        },
+        "terrain-3d": {
+          "err": "cannot access key \"sources\" in JSON string"
+        },
+        "labels": {
+          "err": "cannot access key \"sources\" in JSON string"
+        },
+        "buildings": {
+          "err": "cannot access key \"sources\" in JSON string"
+        },
+        "buildings-globe": {
+          "err": "cannot access key \"sources\" in JSON string"
+        },
+        "buildings-vertical-perspective": {
+          "err": "cannot access key \"sources\" in JSON string"
+        }
+      }
+    },
+    {
+      "liberty": "{}",
+      "styles": {
+        "street": {
+          "ok": "{\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}}}"
+        },
+        "overzoom": {
+          "ok": "{\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}}}"
+        },
+        "globe": {
+          "ok": "{\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/world.pmtiles\"}},\"projection\":{\"type\":\"globe\"}}"
+        },
+        "identity": {
+          "ok": "{\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/world.pmtiles\"}},\"projection\":{\"type\":\"identity\"}}"
+        },
+        "antimeridian": {
+          "ok": "{\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/world.pmtiles\"}}}"
+        },
+        "earthquakes": {
+          "err": "a style's layers"
+        },
+        "terrain": {
+          "err": "a style's layers"
+        },
+        "terrain-3d": {
+          "err": "a style's layers"
+        },
+        "labels": {
+          "err": "a style's layers"
+        },
+        "buildings": {
+          "ok": "{\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}}}"
+        },
+        "buildings-globe": {
+          "ok": "{\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}},\"projection\":{\"type\":\"globe\"}}"
+        },
+        "buildings-vertical-perspective": {
+          "ok": "{\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}},\"projection\":{\"type\":\"vertical-perspective\"}}"
+        }
+      }
+    },
+    {
+      "liberty": "{\"sources\": []}",
+      "styles": {
+        "street": {
+          "err": "cannot access key \"openmaptiles\" in JSON array"
+        },
+        "overzoom": {
+          "err": "cannot access key \"openmaptiles\" in JSON array"
+        },
+        "globe": {
+          "err": "cannot access key \"openmaptiles\" in JSON array"
+        },
+        "identity": {
+          "err": "cannot access key \"openmaptiles\" in JSON array"
+        },
+        "antimeridian": {
+          "err": "cannot access key \"openmaptiles\" in JSON array"
+        },
+        "earthquakes": {
+          "err": "cannot access key \"openmaptiles\" in JSON array"
+        },
+        "terrain": {
+          "err": "cannot access key \"openmaptiles\" in JSON array"
+        },
+        "terrain-3d": {
+          "err": "cannot access key \"openmaptiles\" in JSON array"
+        },
+        "labels": {
+          "err": "cannot access key \"openmaptiles\" in JSON array"
+        },
+        "buildings": {
+          "err": "cannot access key \"openmaptiles\" in JSON array"
+        },
+        "buildings-globe": {
+          "err": "cannot access key \"openmaptiles\" in JSON array"
+        },
+        "buildings-vertical-perspective": {
+          "err": "cannot access key \"openmaptiles\" in JSON array"
+        }
+      }
+    },
+    {
+      "liberty": "{\"sources\": {\"openmaptiles\": 1.5}}",
+      "styles": {
+        "street": {
+          "err": "cannot access key \"url\" in JSON number"
+        },
+        "overzoom": {
+          "err": "cannot access key \"url\" in JSON number"
+        },
+        "globe": {
+          "err": "cannot access key \"url\" in JSON number"
+        },
+        "identity": {
+          "err": "cannot access key \"url\" in JSON number"
+        },
+        "antimeridian": {
+          "err": "cannot access key \"url\" in JSON number"
+        },
+        "earthquakes": {
+          "err": "cannot access key \"url\" in JSON number"
+        },
+        "terrain": {
+          "err": "cannot access key \"url\" in JSON number"
+        },
+        "terrain-3d": {
+          "err": "cannot access key \"url\" in JSON number"
+        },
+        "labels": {
+          "err": "cannot access key \"url\" in JSON number"
+        },
+        "buildings": {
+          "err": "cannot access key \"url\" in JSON number"
+        },
+        "buildings-globe": {
+          "err": "cannot access key \"url\" in JSON number"
+        },
+        "buildings-vertical-perspective": {
+          "err": "cannot access key \"url\" in JSON number"
+        }
+      }
+    },
+    {
+      "liberty": "{\"sources\": {\"openmaptiles\": null}, \"layers\": {}, \"projection\": {\"type\": \"mercator\"}}",
+      "styles": {
+        "street": {
+          "ok": "{\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}},\"layers\":{},\"projection\":{\"type\":\"mercator\"}}"
+        },
+        "overzoom": {
+          "ok": "{\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}},\"layers\":{},\"projection\":{\"type\":\"mercator\"}}"
+        },
+        "globe": {
+          "ok": "{\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/world.pmtiles\"}},\"layers\":{},\"projection\":{\"type\":\"globe\"}}"
+        },
+        "identity": {
+          "ok": "{\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/world.pmtiles\"}},\"layers\":{},\"projection\":{\"type\":\"identity\"}}"
+        },
+        "antimeridian": {
+          "ok": "{\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/world.pmtiles\"}},\"layers\":{},\"projection\":{\"type\":\"mercator\"}}"
+        },
+        "earthquakes": {
+          "err": "a style's layers"
+        },
+        "terrain": {
+          "err": "a style's layers"
+        },
+        "terrain-3d": {
+          "err": "a style's layers"
+        },
+        "labels": {
+          "err": "a style's layers"
+        },
+        "buildings": {
+          "ok": "{\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}},\"layers\":{},\"projection\":{\"type\":\"mercator\"}}"
+        },
+        "buildings-globe": {
+          "ok": "{\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}},\"layers\":{},\"projection\":{\"type\":\"globe\"}}"
+        },
+        "buildings-vertical-perspective": {
+          "ok": "{\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}},\"layers\":{},\"projection\":{\"type\":\"vertical-perspective\"}}"
+        }
+      }
+    },
+    {
+      "liberty": "{\"layers\": []}",
+      "styles": {
+        "street": {
+          "ok": "{\"layers\":[],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}}}"
+        },
+        "overzoom": {
+          "ok": "{\"layers\":[],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}}}"
+        },
+        "globe": {
+          "ok": "{\"layers\":[],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/world.pmtiles\"}},\"projection\":{\"type\":\"globe\"}}"
+        },
+        "identity": {
+          "ok": "{\"layers\":[],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/world.pmtiles\"}},\"projection\":{\"type\":\"identity\"}}"
+        },
+        "antimeridian": {
+          "ok": "{\"layers\":[],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/world.pmtiles\"}}}"
+        },
+        "earthquakes": {
+          "ok": "{\"layers\":[{\"id\":\"earthquakes-heat\",\"type\":\"heatmap\",\"source\":\"earthquakes\",\"maxzoom\":9,\"paint\":{\"heatmap-weight\":[\"interpolate\",[\"linear\"],[\"get\",\"mag\"],0,0,6,1],\"heatmap-intensity\":[\"interpolate\",[\"linear\"],[\"zoom\"],0,1,9,3],\"heatmap-color\":[\"interpolate\",[\"linear\"],[\"heatmap-density\"],0,\"rgba(33,102,172,0)\",0.2,\"rgb(103,169,207)\",0.4,\"rgb(209,229,240)\",0.6,\"rgb(253,219,199)\",0.8,\"rgb(239,138,98)\",1,\"rgb(178,24,43)\"],\"heatmap-radius\":[\"interpolate\",[\"linear\"],[\"zoom\"],0,2,9,20],\"heatmap-opacity\":[\"interpolate\",[\"linear\"],[\"zoom\"],7,1,9,0]}},{\"id\":\"earthquakes-point\",\"type\":\"circle\",\"source\":\"earthquakes\",\"minzoom\":7,\"paint\":{\"circle-radius\":[\"interpolate\",[\"linear\"],[\"zoom\"],7,[\"interpolate\",[\"linear\"],[\"get\",\"mag\"],1,1,6,4],16,[\"interpolate\",[\"linear\"],[\"get\",\"mag\"],1,5,6,50]],\"circle-color\":[\"interpolate\",[\"linear\"],[\"coalesce\",[\"get\",\"depth\"],0],0,\"rgb(178,24,43)\",50,\"rgb(239,138,98)\",300,\"rgb(103,169,207)\"],\"circle-stroke-color\":\"white\",\"circle-stroke-width\":1,\"circle-opacity\":[\"interpolate\",[\"linear\"],[\"zoom\"],7,0,8,1]}}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/world.pmtiles\"},\"earthquakes\":{\"type\":\"geojson\",\"data\":\"asset://geojson/earthquakes-2026-10.geojson\"}}}"
+        },
+        "terrain": {
+          "err": "Liberty draws roads"
+        },
+        "terrain-3d": {
+          "err": "Liberty draws roads"
+        },
+        "labels": {
+          "ok": "{\"layers\":[],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}}}"
+        },
+        "buildings": {
+          "ok": "{\"layers\":[],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}}}"
+        },
+        "buildings-globe": {
+          "ok": "{\"layers\":[],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}},\"projection\":{\"type\":\"globe\"}}"
+        },
+        "buildings-vertical-perspective": {
+          "ok": "{\"layers\":[],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}},\"projection\":{\"type\":\"vertical-perspective\"}}"
+        }
+      }
+    },
+    {
+      "liberty": "{\"layers\": [3, {\"source-layer\": 4}, {\"source-layer\": \"poi\"}, {\"source-layer\": \"transportation\"}]}",
+      "styles": {
+        "street": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\"},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}}}"
+        },
+        "overzoom": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\"},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}}}"
+        },
+        "globe": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\"},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/world.pmtiles\"}},\"projection\":{\"type\":\"globe\"}}"
+        },
+        "identity": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\"},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/world.pmtiles\"}},\"projection\":{\"type\":\"identity\"}}"
+        },
+        "antimeridian": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\"},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/world.pmtiles\"}}}"
+        },
+        "earthquakes": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\"},{\"source-layer\":\"transportation\"},{\"id\":\"earthquakes-heat\",\"type\":\"heatmap\",\"source\":\"earthquakes\",\"maxzoom\":9,\"paint\":{\"heatmap-weight\":[\"interpolate\",[\"linear\"],[\"get\",\"mag\"],0,0,6,1],\"heatmap-intensity\":[\"interpolate\",[\"linear\"],[\"zoom\"],0,1,9,3],\"heatmap-color\":[\"interpolate\",[\"linear\"],[\"heatmap-density\"],0,\"rgba(33,102,172,0)\",0.2,\"rgb(103,169,207)\",0.4,\"rgb(209,229,240)\",0.6,\"rgb(253,219,199)\",0.8,\"rgb(239,138,98)\",1,\"rgb(178,24,43)\"],\"heatmap-radius\":[\"interpolate\",[\"linear\"],[\"zoom\"],0,2,9,20],\"heatmap-opacity\":[\"interpolate\",[\"linear\"],[\"zoom\"],7,1,9,0]}},{\"id\":\"earthquakes-point\",\"type\":\"circle\",\"source\":\"earthquakes\",\"minzoom\":7,\"paint\":{\"circle-radius\":[\"interpolate\",[\"linear\"],[\"zoom\"],7,[\"interpolate\",[\"linear\"],[\"get\",\"mag\"],1,1,6,4],16,[\"interpolate\",[\"linear\"],[\"get\",\"mag\"],1,5,6,50]],\"circle-color\":[\"interpolate\",[\"linear\"],[\"coalesce\",[\"get\",\"depth\"],0],0,\"rgb(178,24,43)\",50,\"rgb(239,138,98)\",300,\"rgb(103,169,207)\"],\"circle-stroke-color\":\"white\",\"circle-stroke-width\":1,\"circle-opacity\":[\"interpolate\",[\"linear\"],[\"zoom\"],7,0,8,1]}}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/world.pmtiles\"},\"earthquakes\":{\"type\":\"geojson\",\"data\":\"asset://geojson/earthquakes-2026-10.geojson\"}}}"
+        },
+        "terrain": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\"},{\"id\":\"terrain-relief\",\"type\":\"color-relief\",\"source\":\"terrain\",\"paint\":{\"color-relief-color\":[\"interpolate\",[\"linear\"],[\"elevation\"],0,\"rgba(112,153,89,0.3)\",100,\"rgba(242,238,162,0.3)\",250,\"rgba(222,184,135,0.3)\",500,\"rgba(166,123,91,0.3)\"]}},{\"id\":\"terrain-hillshade\",\"type\":\"hillshade\",\"source\":\"terrain\",\"paint\":{\"hillshade-exaggeration\":0.5,\"hillshade-shadow-color\":\"#473B24\"}},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"},\"terrain\":{\"type\":\"raster-dem\",\"url\":\"pmtiles://asset://tiles/terrain.pmtiles\",\"encoding\":\"terrarium\",\"tileSize\":512}}}"
+        },
+        "terrain-3d": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\"},{\"id\":\"terrain-relief\",\"type\":\"color-relief\",\"source\":\"terrain\",\"paint\":{\"color-relief-color\":[\"interpolate\",[\"linear\"],[\"elevation\"],0,\"rgba(112,153,89,0.3)\",100,\"rgba(242,238,162,0.3)\",250,\"rgba(222,184,135,0.3)\",500,\"rgba(166,123,91,0.3)\"]}},{\"id\":\"terrain-hillshade\",\"type\":\"hillshade\",\"source\":\"terrain\",\"paint\":{\"hillshade-exaggeration\":0.5,\"hillshade-shadow-color\":\"#473B24\"}},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"},\"terrain\":{\"type\":\"raster-dem\",\"url\":\"pmtiles://asset://tiles/terrain.pmtiles\",\"encoding\":\"terrarium\",\"tileSize\":512}},\"terrain\":{\"source\":\"terrain\"}}"
+        },
+        "labels": {
+          "err": "a POI layer's layout"
+        },
+        "buildings": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\"},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}}}"
+        },
+        "buildings-globe": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\"},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}},\"projection\":{\"type\":\"globe\"}}"
+        },
+        "buildings-vertical-perspective": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\"},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}},\"projection\":{\"type\":\"vertical-perspective\"}}"
+        }
+      }
+    },
+    {
+      "liberty": "{\"layers\": [3, {\"source-layer\": 4}, {\"source-layer\": \"poi\", \"layout\": null}, {\"source-layer\": \"transportation\"}]}",
+      "styles": {
+        "street": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":null},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}}}"
+        },
+        "overzoom": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":null},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}}}"
+        },
+        "globe": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":null},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/world.pmtiles\"}},\"projection\":{\"type\":\"globe\"}}"
+        },
+        "identity": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":null},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/world.pmtiles\"}},\"projection\":{\"type\":\"identity\"}}"
+        },
+        "antimeridian": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":null},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/world.pmtiles\"}}}"
+        },
+        "earthquakes": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":null},{\"source-layer\":\"transportation\"},{\"id\":\"earthquakes-heat\",\"type\":\"heatmap\",\"source\":\"earthquakes\",\"maxzoom\":9,\"paint\":{\"heatmap-weight\":[\"interpolate\",[\"linear\"],[\"get\",\"mag\"],0,0,6,1],\"heatmap-intensity\":[\"interpolate\",[\"linear\"],[\"zoom\"],0,1,9,3],\"heatmap-color\":[\"interpolate\",[\"linear\"],[\"heatmap-density\"],0,\"rgba(33,102,172,0)\",0.2,\"rgb(103,169,207)\",0.4,\"rgb(209,229,240)\",0.6,\"rgb(253,219,199)\",0.8,\"rgb(239,138,98)\",1,\"rgb(178,24,43)\"],\"heatmap-radius\":[\"interpolate\",[\"linear\"],[\"zoom\"],0,2,9,20],\"heatmap-opacity\":[\"interpolate\",[\"linear\"],[\"zoom\"],7,1,9,0]}},{\"id\":\"earthquakes-point\",\"type\":\"circle\",\"source\":\"earthquakes\",\"minzoom\":7,\"paint\":{\"circle-radius\":[\"interpolate\",[\"linear\"],[\"zoom\"],7,[\"interpolate\",[\"linear\"],[\"get\",\"mag\"],1,1,6,4],16,[\"interpolate\",[\"linear\"],[\"get\",\"mag\"],1,5,6,50]],\"circle-color\":[\"interpolate\",[\"linear\"],[\"coalesce\",[\"get\",\"depth\"],0],0,\"rgb(178,24,43)\",50,\"rgb(239,138,98)\",300,\"rgb(103,169,207)\"],\"circle-stroke-color\":\"white\",\"circle-stroke-width\":1,\"circle-opacity\":[\"interpolate\",[\"linear\"],[\"zoom\"],7,0,8,1]}}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/world.pmtiles\"},\"earthquakes\":{\"type\":\"geojson\",\"data\":\"asset://geojson/earthquakes-2026-10.geojson\"}}}"
+        },
+        "terrain": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":null},{\"id\":\"terrain-relief\",\"type\":\"color-relief\",\"source\":\"terrain\",\"paint\":{\"color-relief-color\":[\"interpolate\",[\"linear\"],[\"elevation\"],0,\"rgba(112,153,89,0.3)\",100,\"rgba(242,238,162,0.3)\",250,\"rgba(222,184,135,0.3)\",500,\"rgba(166,123,91,0.3)\"]}},{\"id\":\"terrain-hillshade\",\"type\":\"hillshade\",\"source\":\"terrain\",\"paint\":{\"hillshade-exaggeration\":0.5,\"hillshade-shadow-color\":\"#473B24\"}},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"},\"terrain\":{\"type\":\"raster-dem\",\"url\":\"pmtiles://asset://tiles/terrain.pmtiles\",\"encoding\":\"terrarium\",\"tileSize\":512}}}"
+        },
+        "terrain-3d": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":null},{\"id\":\"terrain-relief\",\"type\":\"color-relief\",\"source\":\"terrain\",\"paint\":{\"color-relief-color\":[\"interpolate\",[\"linear\"],[\"elevation\"],0,\"rgba(112,153,89,0.3)\",100,\"rgba(242,238,162,0.3)\",250,\"rgba(222,184,135,0.3)\",500,\"rgba(166,123,91,0.3)\"]}},{\"id\":\"terrain-hillshade\",\"type\":\"hillshade\",\"source\":\"terrain\",\"paint\":{\"hillshade-exaggeration\":0.5,\"hillshade-shadow-color\":\"#473B24\"}},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"},\"terrain\":{\"type\":\"raster-dem\",\"url\":\"pmtiles://asset://tiles/terrain.pmtiles\",\"encoding\":\"terrarium\",\"tileSize\":512}},\"terrain\":{\"source\":\"terrain\"}}"
+        },
+        "labels": {
+          "err": "a POI layer's layout"
+        },
+        "buildings": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":null},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}}}"
+        },
+        "buildings-globe": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":null},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}},\"projection\":{\"type\":\"globe\"}}"
+        },
+        "buildings-vertical-perspective": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":null},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}},\"projection\":{\"type\":\"vertical-perspective\"}}"
+        }
+      }
+    },
+    {
+      "liberty": "{\"layers\": [3, {\"source-layer\": 4}, {\"source-layer\": \"poi\", \"layout\": []}, {\"source-layer\": \"transportation\"}]}",
+      "styles": {
+        "street": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":[]},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}}}"
+        },
+        "overzoom": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":[]},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}}}"
+        },
+        "globe": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":[]},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/world.pmtiles\"}},\"projection\":{\"type\":\"globe\"}}"
+        },
+        "identity": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":[]},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/world.pmtiles\"}},\"projection\":{\"type\":\"identity\"}}"
+        },
+        "antimeridian": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":[]},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/world.pmtiles\"}}}"
+        },
+        "earthquakes": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":[]},{\"source-layer\":\"transportation\"},{\"id\":\"earthquakes-heat\",\"type\":\"heatmap\",\"source\":\"earthquakes\",\"maxzoom\":9,\"paint\":{\"heatmap-weight\":[\"interpolate\",[\"linear\"],[\"get\",\"mag\"],0,0,6,1],\"heatmap-intensity\":[\"interpolate\",[\"linear\"],[\"zoom\"],0,1,9,3],\"heatmap-color\":[\"interpolate\",[\"linear\"],[\"heatmap-density\"],0,\"rgba(33,102,172,0)\",0.2,\"rgb(103,169,207)\",0.4,\"rgb(209,229,240)\",0.6,\"rgb(253,219,199)\",0.8,\"rgb(239,138,98)\",1,\"rgb(178,24,43)\"],\"heatmap-radius\":[\"interpolate\",[\"linear\"],[\"zoom\"],0,2,9,20],\"heatmap-opacity\":[\"interpolate\",[\"linear\"],[\"zoom\"],7,1,9,0]}},{\"id\":\"earthquakes-point\",\"type\":\"circle\",\"source\":\"earthquakes\",\"minzoom\":7,\"paint\":{\"circle-radius\":[\"interpolate\",[\"linear\"],[\"zoom\"],7,[\"interpolate\",[\"linear\"],[\"get\",\"mag\"],1,1,6,4],16,[\"interpolate\",[\"linear\"],[\"get\",\"mag\"],1,5,6,50]],\"circle-color\":[\"interpolate\",[\"linear\"],[\"coalesce\",[\"get\",\"depth\"],0],0,\"rgb(178,24,43)\",50,\"rgb(239,138,98)\",300,\"rgb(103,169,207)\"],\"circle-stroke-color\":\"white\",\"circle-stroke-width\":1,\"circle-opacity\":[\"interpolate\",[\"linear\"],[\"zoom\"],7,0,8,1]}}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/world.pmtiles\"},\"earthquakes\":{\"type\":\"geojson\",\"data\":\"asset://geojson/earthquakes-2026-10.geojson\"}}}"
+        },
+        "terrain": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":[]},{\"id\":\"terrain-relief\",\"type\":\"color-relief\",\"source\":\"terrain\",\"paint\":{\"color-relief-color\":[\"interpolate\",[\"linear\"],[\"elevation\"],0,\"rgba(112,153,89,0.3)\",100,\"rgba(242,238,162,0.3)\",250,\"rgba(222,184,135,0.3)\",500,\"rgba(166,123,91,0.3)\"]}},{\"id\":\"terrain-hillshade\",\"type\":\"hillshade\",\"source\":\"terrain\",\"paint\":{\"hillshade-exaggeration\":0.5,\"hillshade-shadow-color\":\"#473B24\"}},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"},\"terrain\":{\"type\":\"raster-dem\",\"url\":\"pmtiles://asset://tiles/terrain.pmtiles\",\"encoding\":\"terrarium\",\"tileSize\":512}}}"
+        },
+        "terrain-3d": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":[]},{\"id\":\"terrain-relief\",\"type\":\"color-relief\",\"source\":\"terrain\",\"paint\":{\"color-relief-color\":[\"interpolate\",[\"linear\"],[\"elevation\"],0,\"rgba(112,153,89,0.3)\",100,\"rgba(242,238,162,0.3)\",250,\"rgba(222,184,135,0.3)\",500,\"rgba(166,123,91,0.3)\"]}},{\"id\":\"terrain-hillshade\",\"type\":\"hillshade\",\"source\":\"terrain\",\"paint\":{\"hillshade-exaggeration\":0.5,\"hillshade-shadow-color\":\"#473B24\"}},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"},\"terrain\":{\"type\":\"raster-dem\",\"url\":\"pmtiles://asset://tiles/terrain.pmtiles\",\"encoding\":\"terrarium\",\"tileSize\":512}},\"terrain\":{\"source\":\"terrain\"}}"
+        },
+        "labels": {
+          "err": "a POI layer's layout"
+        },
+        "buildings": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":[]},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}}}"
+        },
+        "buildings-globe": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":[]},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}},\"projection\":{\"type\":\"globe\"}}"
+        },
+        "buildings-vertical-perspective": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":[]},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}},\"projection\":{\"type\":\"vertical-perspective\"}}"
+        }
+      }
+    },
+    {
+      "liberty": "{\"layers\": [3, {\"source-layer\": 4}, {\"source-layer\": \"poi\", \"layout\": {\"a\": 1}}, {\"source-layer\": \"transportation\"}]}",
+      "styles": {
+        "street": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":{\"a\":1}},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}}}"
+        },
+        "overzoom": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":{\"a\":1}},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}}}"
+        },
+        "globe": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":{\"a\":1}},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/world.pmtiles\"}},\"projection\":{\"type\":\"globe\"}}"
+        },
+        "identity": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":{\"a\":1}},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/world.pmtiles\"}},\"projection\":{\"type\":\"identity\"}}"
+        },
+        "antimeridian": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":{\"a\":1}},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/world.pmtiles\"}}}"
+        },
+        "earthquakes": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":{\"a\":1}},{\"source-layer\":\"transportation\"},{\"id\":\"earthquakes-heat\",\"type\":\"heatmap\",\"source\":\"earthquakes\",\"maxzoom\":9,\"paint\":{\"heatmap-weight\":[\"interpolate\",[\"linear\"],[\"get\",\"mag\"],0,0,6,1],\"heatmap-intensity\":[\"interpolate\",[\"linear\"],[\"zoom\"],0,1,9,3],\"heatmap-color\":[\"interpolate\",[\"linear\"],[\"heatmap-density\"],0,\"rgba(33,102,172,0)\",0.2,\"rgb(103,169,207)\",0.4,\"rgb(209,229,240)\",0.6,\"rgb(253,219,199)\",0.8,\"rgb(239,138,98)\",1,\"rgb(178,24,43)\"],\"heatmap-radius\":[\"interpolate\",[\"linear\"],[\"zoom\"],0,2,9,20],\"heatmap-opacity\":[\"interpolate\",[\"linear\"],[\"zoom\"],7,1,9,0]}},{\"id\":\"earthquakes-point\",\"type\":\"circle\",\"source\":\"earthquakes\",\"minzoom\":7,\"paint\":{\"circle-radius\":[\"interpolate\",[\"linear\"],[\"zoom\"],7,[\"interpolate\",[\"linear\"],[\"get\",\"mag\"],1,1,6,4],16,[\"interpolate\",[\"linear\"],[\"get\",\"mag\"],1,5,6,50]],\"circle-color\":[\"interpolate\",[\"linear\"],[\"coalesce\",[\"get\",\"depth\"],0],0,\"rgb(178,24,43)\",50,\"rgb(239,138,98)\",300,\"rgb(103,169,207)\"],\"circle-stroke-color\":\"white\",\"circle-stroke-width\":1,\"circle-opacity\":[\"interpolate\",[\"linear\"],[\"zoom\"],7,0,8,1]}}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/world.pmtiles\"},\"earthquakes\":{\"type\":\"geojson\",\"data\":\"asset://geojson/earthquakes-2026-10.geojson\"}}}"
+        },
+        "terrain": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":{\"a\":1}},{\"id\":\"terrain-relief\",\"type\":\"color-relief\",\"source\":\"terrain\",\"paint\":{\"color-relief-color\":[\"interpolate\",[\"linear\"],[\"elevation\"],0,\"rgba(112,153,89,0.3)\",100,\"rgba(242,238,162,0.3)\",250,\"rgba(222,184,135,0.3)\",500,\"rgba(166,123,91,0.3)\"]}},{\"id\":\"terrain-hillshade\",\"type\":\"hillshade\",\"source\":\"terrain\",\"paint\":{\"hillshade-exaggeration\":0.5,\"hillshade-shadow-color\":\"#473B24\"}},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"},\"terrain\":{\"type\":\"raster-dem\",\"url\":\"pmtiles://asset://tiles/terrain.pmtiles\",\"encoding\":\"terrarium\",\"tileSize\":512}}}"
+        },
+        "terrain-3d": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":{\"a\":1}},{\"id\":\"terrain-relief\",\"type\":\"color-relief\",\"source\":\"terrain\",\"paint\":{\"color-relief-color\":[\"interpolate\",[\"linear\"],[\"elevation\"],0,\"rgba(112,153,89,0.3)\",100,\"rgba(242,238,162,0.3)\",250,\"rgba(222,184,135,0.3)\",500,\"rgba(166,123,91,0.3)\"]}},{\"id\":\"terrain-hillshade\",\"type\":\"hillshade\",\"source\":\"terrain\",\"paint\":{\"hillshade-exaggeration\":0.5,\"hillshade-shadow-color\":\"#473B24\"}},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"},\"terrain\":{\"type\":\"raster-dem\",\"url\":\"pmtiles://asset://tiles/terrain.pmtiles\",\"encoding\":\"terrarium\",\"tileSize\":512}},\"terrain\":{\"source\":\"terrain\"}}"
+        },
+        "labels": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":{\"a\":1,\"text-variable-anchor\":[\"top\",\"bottom\",\"left\",\"right\"],\"text-radial-offset\":0.8,\"text-justify\":\"auto\"}},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}}}"
+        },
+        "buildings": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":{\"a\":1}},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}}}"
+        },
+        "buildings-globe": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":{\"a\":1}},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}},\"projection\":{\"type\":\"globe\"}}"
+        },
+        "buildings-vertical-perspective": {
+          "ok": "{\"layers\":[3,{\"source-layer\":4},{\"source-layer\":\"poi\",\"layout\":{\"a\":1}},{\"source-layer\":\"transportation\"}],\"sources\":{\"openmaptiles\":{\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}},\"projection\":{\"type\":\"vertical-perspective\"}}"
+        }
+      }
+    },
+    {
+      "liberty": "{\n  \"version\": 8,\n  \"center\": [0.1, -5, 1e21],\n  \"sources\": {\n    \"ne2_shaded\": {\"type\": \"raster\", \"tileSize\": 256},\n    \"openmaptiles\": {\"type\": \"vector\", \"url\": \"https://tiles.openfreemap.org/planet\"}\n  },\n  \"layers\": [\n    {\"id\": \"background\", \"type\": \"background\"},\n    {\"id\": \"roads\", \"type\": \"line\", \"source\": \"openmaptiles\", \"source-layer\": \"transportation\"},\n    {\"id\": \"bridges\", \"type\": \"line\", \"source\": \"openmaptiles\", \"source-layer\": \"transportation\"},\n    {\"id\": \"poi_1\", \"type\": \"symbol\", \"source\": \"openmaptiles\", \"source-layer\": \"poi\",\n     \"layout\": {\"text-anchor\": \"top\", \"icon-image\": \"é\\u0001\", \"text-offset\": [0, 0.5], \"text-justify\": \"left\", \"text-size\": 12}},\n    {\"id\": \"poi_2\", \"type\": \"symbol\", \"source\": \"openmaptiles\", \"source-layer\": \"poi\", \"layout\": {}},\n    {\"id\": \"names\", \"type\": \"symbol\", \"source\": \"openmaptiles\", \"source-layer\": \"place\"}\n  ]\n}",
+      "styles": {
+        "street": {
+          "ok": "{\"version\":8,\"center\":[0.1,-5,1e+21],\"sources\":{\"ne2_shaded\":{\"type\":\"raster\",\"tileSize\":256},\"openmaptiles\":{\"type\":\"vector\",\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}},\"layers\":[{\"id\":\"background\",\"type\":\"background\"},{\"id\":\"roads\",\"type\":\"line\",\"source\":\"openmaptiles\",\"source-layer\":\"transportation\"},{\"id\":\"bridges\",\"type\":\"line\",\"source\":\"openmaptiles\",\"source-layer\":\"transportation\"},{\"id\":\"poi_1\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"poi\",\"layout\":{\"text-anchor\":\"top\",\"icon-image\":\"é\\u0001\",\"text-offset\":[0,0.5],\"text-justify\":\"left\",\"text-size\":12}},{\"id\":\"poi_2\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"poi\",\"layout\":{}},{\"id\":\"names\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"place\"}]}"
+        },
+        "overzoom": {
+          "ok": "{\"version\":8,\"center\":[0.1,-5,1e+21],\"sources\":{\"ne2_shaded\":{\"type\":\"raster\",\"tileSize\":256},\"openmaptiles\":{\"type\":\"vector\",\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}},\"layers\":[{\"id\":\"background\",\"type\":\"background\"},{\"id\":\"roads\",\"type\":\"line\",\"source\":\"openmaptiles\",\"source-layer\":\"transportation\"},{\"id\":\"bridges\",\"type\":\"line\",\"source\":\"openmaptiles\",\"source-layer\":\"transportation\"},{\"id\":\"poi_1\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"poi\",\"layout\":{\"text-anchor\":\"top\",\"icon-image\":\"é\\u0001\",\"text-offset\":[0,0.5],\"text-justify\":\"left\",\"text-size\":12}},{\"id\":\"poi_2\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"poi\",\"layout\":{}},{\"id\":\"names\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"place\"}]}"
+        },
+        "globe": {
+          "ok": "{\"version\":8,\"center\":[0.1,-5,1e+21],\"sources\":{\"ne2_shaded\":{\"type\":\"raster\",\"tileSize\":256},\"openmaptiles\":{\"type\":\"vector\",\"url\":\"pmtiles://asset://tiles/world.pmtiles\"}},\"layers\":[{\"id\":\"background\",\"type\":\"background\"},{\"id\":\"roads\",\"type\":\"line\",\"source\":\"openmaptiles\",\"source-layer\":\"transportation\"},{\"id\":\"bridges\",\"type\":\"line\",\"source\":\"openmaptiles\",\"source-layer\":\"transportation\"},{\"id\":\"poi_1\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"poi\",\"layout\":{\"text-anchor\":\"top\",\"icon-image\":\"é\\u0001\",\"text-offset\":[0,0.5],\"text-justify\":\"left\",\"text-size\":12}},{\"id\":\"poi_2\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"poi\",\"layout\":{}},{\"id\":\"names\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"place\"}],\"projection\":{\"type\":\"globe\"}}"
+        },
+        "identity": {
+          "ok": "{\"version\":8,\"center\":[0.1,-5,1e+21],\"sources\":{\"ne2_shaded\":{\"type\":\"raster\",\"tileSize\":256},\"openmaptiles\":{\"type\":\"vector\",\"url\":\"pmtiles://asset://tiles/world.pmtiles\"}},\"layers\":[{\"id\":\"background\",\"type\":\"background\"},{\"id\":\"roads\",\"type\":\"line\",\"source\":\"openmaptiles\",\"source-layer\":\"transportation\"},{\"id\":\"bridges\",\"type\":\"line\",\"source\":\"openmaptiles\",\"source-layer\":\"transportation\"},{\"id\":\"poi_1\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"poi\",\"layout\":{\"text-anchor\":\"top\",\"icon-image\":\"é\\u0001\",\"text-offset\":[0,0.5],\"text-justify\":\"left\",\"text-size\":12}},{\"id\":\"poi_2\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"poi\",\"layout\":{}},{\"id\":\"names\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"place\"}],\"projection\":{\"type\":\"identity\"}}"
+        },
+        "antimeridian": {
+          "ok": "{\"version\":8,\"center\":[0.1,-5,1e+21],\"sources\":{\"ne2_shaded\":{\"type\":\"raster\",\"tileSize\":256},\"openmaptiles\":{\"type\":\"vector\",\"url\":\"pmtiles://asset://tiles/world.pmtiles\"}},\"layers\":[{\"id\":\"background\",\"type\":\"background\"},{\"id\":\"roads\",\"type\":\"line\",\"source\":\"openmaptiles\",\"source-layer\":\"transportation\"},{\"id\":\"bridges\",\"type\":\"line\",\"source\":\"openmaptiles\",\"source-layer\":\"transportation\"},{\"id\":\"poi_1\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"poi\",\"layout\":{\"text-anchor\":\"top\",\"icon-image\":\"é\\u0001\",\"text-offset\":[0,0.5],\"text-justify\":\"left\",\"text-size\":12}},{\"id\":\"poi_2\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"poi\",\"layout\":{}},{\"id\":\"names\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"place\"}]}"
+        },
+        "earthquakes": {
+          "ok": "{\"version\":8,\"center\":[0.1,-5,1e+21],\"sources\":{\"ne2_shaded\":{\"type\":\"raster\",\"tileSize\":256},\"openmaptiles\":{\"type\":\"vector\",\"url\":\"pmtiles://asset://tiles/world.pmtiles\"},\"earthquakes\":{\"type\":\"geojson\",\"data\":\"asset://geojson/earthquakes-2026-10.geojson\"}},\"layers\":[{\"id\":\"background\",\"type\":\"background\"},{\"id\":\"roads\",\"type\":\"line\",\"source\":\"openmaptiles\",\"source-layer\":\"transportation\"},{\"id\":\"bridges\",\"type\":\"line\",\"source\":\"openmaptiles\",\"source-layer\":\"transportation\"},{\"id\":\"earthquakes-heat\",\"type\":\"heatmap\",\"source\":\"earthquakes\",\"maxzoom\":9,\"paint\":{\"heatmap-weight\":[\"interpolate\",[\"linear\"],[\"get\",\"mag\"],0,0,6,1],\"heatmap-intensity\":[\"interpolate\",[\"linear\"],[\"zoom\"],0,1,9,3],\"heatmap-color\":[\"interpolate\",[\"linear\"],[\"heatmap-density\"],0,\"rgba(33,102,172,0)\",0.2,\"rgb(103,169,207)\",0.4,\"rgb(209,229,240)\",0.6,\"rgb(253,219,199)\",0.8,\"rgb(239,138,98)\",1,\"rgb(178,24,43)\"],\"heatmap-radius\":[\"interpolate\",[\"linear\"],[\"zoom\"],0,2,9,20],\"heatmap-opacity\":[\"interpolate\",[\"linear\"],[\"zoom\"],7,1,9,0]}},{\"id\":\"earthquakes-point\",\"type\":\"circle\",\"source\":\"earthquakes\",\"minzoom\":7,\"paint\":{\"circle-radius\":[\"interpolate\",[\"linear\"],[\"zoom\"],7,[\"interpolate\",[\"linear\"],[\"get\",\"mag\"],1,1,6,4],16,[\"interpolate\",[\"linear\"],[\"get\",\"mag\"],1,5,6,50]],\"circle-color\":[\"interpolate\",[\"linear\"],[\"coalesce\",[\"get\",\"depth\"],0],0,\"rgb(178,24,43)\",50,\"rgb(239,138,98)\",300,\"rgb(103,169,207)\"],\"circle-stroke-color\":\"white\",\"circle-stroke-width\":1,\"circle-opacity\":[\"interpolate\",[\"linear\"],[\"zoom\"],7,0,8,1]}},{\"id\":\"poi_1\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"poi\",\"layout\":{\"text-anchor\":\"top\",\"icon-image\":\"é\\u0001\",\"text-offset\":[0,0.5],\"text-justify\":\"left\",\"text-size\":12}},{\"id\":\"poi_2\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"poi\",\"layout\":{}},{\"id\":\"names\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"place\"}]}"
+        },
+        "terrain": {
+          "ok": "{\"version\":8,\"center\":[0.1,-5,1e+21],\"sources\":{\"ne2_shaded\":{\"type\":\"raster\",\"tileSize\":256},\"openmaptiles\":{\"type\":\"vector\",\"url\":\"pmtiles://asset://tiles/street.pmtiles\"},\"terrain\":{\"type\":\"raster-dem\",\"url\":\"pmtiles://asset://tiles/terrain.pmtiles\",\"encoding\":\"terrarium\",\"tileSize\":512}},\"layers\":[{\"id\":\"background\",\"type\":\"background\"},{\"id\":\"terrain-relief\",\"type\":\"color-relief\",\"source\":\"terrain\",\"paint\":{\"color-relief-color\":[\"interpolate\",[\"linear\"],[\"elevation\"],0,\"rgba(112,153,89,0.3)\",100,\"rgba(242,238,162,0.3)\",250,\"rgba(222,184,135,0.3)\",500,\"rgba(166,123,91,0.3)\"]}},{\"id\":\"terrain-hillshade\",\"type\":\"hillshade\",\"source\":\"terrain\",\"paint\":{\"hillshade-exaggeration\":0.5,\"hillshade-shadow-color\":\"#473B24\"}},{\"id\":\"roads\",\"type\":\"line\",\"source\":\"openmaptiles\",\"source-layer\":\"transportation\"},{\"id\":\"bridges\",\"type\":\"line\",\"source\":\"openmaptiles\",\"source-layer\":\"transportation\"},{\"id\":\"poi_1\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"poi\",\"layout\":{\"text-anchor\":\"top\",\"icon-image\":\"é\\u0001\",\"text-offset\":[0,0.5],\"text-justify\":\"left\",\"text-size\":12}},{\"id\":\"poi_2\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"poi\",\"layout\":{}},{\"id\":\"names\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"place\"}]}"
+        },
+        "terrain-3d": {
+          "ok": "{\"version\":8,\"center\":[0.1,-5,1e+21],\"sources\":{\"ne2_shaded\":{\"type\":\"raster\",\"tileSize\":256},\"openmaptiles\":{\"type\":\"vector\",\"url\":\"pmtiles://asset://tiles/street.pmtiles\"},\"terrain\":{\"type\":\"raster-dem\",\"url\":\"pmtiles://asset://tiles/terrain.pmtiles\",\"encoding\":\"terrarium\",\"tileSize\":512}},\"layers\":[{\"id\":\"background\",\"type\":\"background\"},{\"id\":\"terrain-relief\",\"type\":\"color-relief\",\"source\":\"terrain\",\"paint\":{\"color-relief-color\":[\"interpolate\",[\"linear\"],[\"elevation\"],0,\"rgba(112,153,89,0.3)\",100,\"rgba(242,238,162,0.3)\",250,\"rgba(222,184,135,0.3)\",500,\"rgba(166,123,91,0.3)\"]}},{\"id\":\"terrain-hillshade\",\"type\":\"hillshade\",\"source\":\"terrain\",\"paint\":{\"hillshade-exaggeration\":0.5,\"hillshade-shadow-color\":\"#473B24\"}},{\"id\":\"roads\",\"type\":\"line\",\"source\":\"openmaptiles\",\"source-layer\":\"transportation\"},{\"id\":\"bridges\",\"type\":\"line\",\"source\":\"openmaptiles\",\"source-layer\":\"transportation\"},{\"id\":\"poi_1\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"poi\",\"layout\":{\"text-anchor\":\"top\",\"icon-image\":\"é\\u0001\",\"text-offset\":[0,0.5],\"text-justify\":\"left\",\"text-size\":12}},{\"id\":\"poi_2\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"poi\",\"layout\":{}},{\"id\":\"names\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"place\"}],\"terrain\":{\"source\":\"terrain\"}}"
+        },
+        "labels": {
+          "ok": "{\"version\":8,\"center\":[0.1,-5,1e+21],\"sources\":{\"ne2_shaded\":{\"type\":\"raster\",\"tileSize\":256},\"openmaptiles\":{\"type\":\"vector\",\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}},\"layers\":[{\"id\":\"background\",\"type\":\"background\"},{\"id\":\"roads\",\"type\":\"line\",\"source\":\"openmaptiles\",\"source-layer\":\"transportation\"},{\"id\":\"bridges\",\"type\":\"line\",\"source\":\"openmaptiles\",\"source-layer\":\"transportation\"},{\"id\":\"poi_1\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"poi\",\"layout\":{\"text-size\":12,\"icon-image\":\"é\\u0001\",\"text-justify\":\"auto\",\"text-variable-anchor\":[\"top\",\"bottom\",\"left\",\"right\"],\"text-radial-offset\":0.8}},{\"id\":\"poi_2\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"poi\",\"layout\":{\"text-variable-anchor\":[\"top\",\"bottom\",\"left\",\"right\"],\"text-radial-offset\":0.8,\"text-justify\":\"auto\"}},{\"id\":\"names\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"place\"}]}"
+        },
+        "buildings": {
+          "ok": "{\"version\":8,\"center\":[0.1,-5,1e+21],\"sources\":{\"ne2_shaded\":{\"type\":\"raster\",\"tileSize\":256},\"openmaptiles\":{\"type\":\"vector\",\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}},\"layers\":[{\"id\":\"background\",\"type\":\"background\"},{\"id\":\"roads\",\"type\":\"line\",\"source\":\"openmaptiles\",\"source-layer\":\"transportation\"},{\"id\":\"bridges\",\"type\":\"line\",\"source\":\"openmaptiles\",\"source-layer\":\"transportation\"},{\"id\":\"poi_1\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"poi\",\"layout\":{\"text-anchor\":\"top\",\"icon-image\":\"é\\u0001\",\"text-offset\":[0,0.5],\"text-justify\":\"left\",\"text-size\":12}},{\"id\":\"poi_2\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"poi\",\"layout\":{}},{\"id\":\"names\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"place\"}]}"
+        },
+        "buildings-globe": {
+          "ok": "{\"version\":8,\"center\":[0.1,-5,1e+21],\"sources\":{\"ne2_shaded\":{\"type\":\"raster\",\"tileSize\":256},\"openmaptiles\":{\"type\":\"vector\",\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}},\"layers\":[{\"id\":\"background\",\"type\":\"background\"},{\"id\":\"roads\",\"type\":\"line\",\"source\":\"openmaptiles\",\"source-layer\":\"transportation\"},{\"id\":\"bridges\",\"type\":\"line\",\"source\":\"openmaptiles\",\"source-layer\":\"transportation\"},{\"id\":\"poi_1\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"poi\",\"layout\":{\"text-anchor\":\"top\",\"icon-image\":\"é\\u0001\",\"text-offset\":[0,0.5],\"text-justify\":\"left\",\"text-size\":12}},{\"id\":\"poi_2\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"poi\",\"layout\":{}},{\"id\":\"names\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"place\"}],\"projection\":{\"type\":\"globe\"}}"
+        },
+        "buildings-vertical-perspective": {
+          "ok": "{\"version\":8,\"center\":[0.1,-5,1e+21],\"sources\":{\"ne2_shaded\":{\"type\":\"raster\",\"tileSize\":256},\"openmaptiles\":{\"type\":\"vector\",\"url\":\"pmtiles://asset://tiles/street.pmtiles\"}},\"layers\":[{\"id\":\"background\",\"type\":\"background\"},{\"id\":\"roads\",\"type\":\"line\",\"source\":\"openmaptiles\",\"source-layer\":\"transportation\"},{\"id\":\"bridges\",\"type\":\"line\",\"source\":\"openmaptiles\",\"source-layer\":\"transportation\"},{\"id\":\"poi_1\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"poi\",\"layout\":{\"text-anchor\":\"top\",\"icon-image\":\"é\\u0001\",\"text-offset\":[0,0.5],\"text-justify\":\"left\",\"text-size\":12}},{\"id\":\"poi_2\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"poi\",\"layout\":{}},{\"id\":\"names\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"place\"}],\"projection\":{\"type\":\"vertical-perspective\"}}"
+        }
+      }
+    }
+  ],
+  "countries_identity": "{\"version\":8,\"projection\":{\"type\":\"identity\"},\"sources\":{\"countries\":{\"type\":\"geojson\",\"data\":\"asset://geojson/ne_10m_admin_0_countries.geojson\"}},\"layers\":[{\"id\":\"sea\",\"type\":\"background\",\"paint\":{\"background-color\":\"#dce8f2\"}},{\"id\":\"countries\",\"type\":\"fill\",\"source\":\"countries\",\"paint\":{\"fill-color\":[\"match\",[\"get\",\"MAPCOLOR7\"],1,\"#fbb4ae\",2,\"#b3cde3\",3,\"#ccebc5\",4,\"#decbe4\",5,\"#fed9a6\",6,\"#ffffcc\",7,\"#e5d8bd\",\"#f2f2f2\"]}},{\"id\":\"borders\",\"type\":\"line\",\"source\":\"countries\",\"paint\":{\"line-color\":\"#7f7f7f\",\"line-width\":0.5}}]}",
+  "terrain_source": "{\"type\":\"raster-dem\",\"url\":\"pmtiles://asset://tiles/terrain.pmtiles\",\"encoding\":\"terrarium\",\"tileSize\":512}",
+  "earthquakes_source": "{\"type\":\"geojson\",\"data\":\"asset://geojson/earthquakes-2026-10.geojson\"}",
+  "cjk": "{\"version\":8,\"center\":[0.1,-5,1e+21],\"sources\":{\"ne2_shaded\":{\"type\":\"raster\",\"tileSize\":256},\"openmaptiles\":{\"type\":\"vector\",\"url\":\"pmtiles://asset://tiles/cjk.pmtiles\"}},\"layers\":[{\"id\":\"background\",\"type\":\"background\"},{\"id\":\"roads\",\"type\":\"line\",\"source\":\"openmaptiles\",\"source-layer\":\"transportation\"},{\"id\":\"bridges\",\"type\":\"line\",\"source\":\"openmaptiles\",\"source-layer\":\"transportation\"},{\"id\":\"poi_1\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"poi\",\"layout\":{\"text-anchor\":\"top\",\"icon-image\":\"é\\u0001\",\"text-offset\":[0,0.5],\"text-justify\":\"left\",\"text-size\":12}},{\"id\":\"poi_2\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"poi\",\"layout\":{}},{\"id\":\"names\",\"type\":\"symbol\",\"source\":\"openmaptiles\",\"source-layer\":\"place\"}]}"
+}

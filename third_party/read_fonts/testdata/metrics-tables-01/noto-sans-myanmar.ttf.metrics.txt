@@ -1,0 +1,150 @@
+font 0
+head version 1.0
+head font_revision 131138
+head checksum_adjustment 0x6604aaee magic_number 0x5f0f3cf5
+head flags 0x0007 BASELINE_AT_Y_0 | LSB_AT_X_0 | INSTRUCTIONS_MAY_DEPEND_ON_POINT_SIZE
+head units_per_em 1000
+head created 3556530084 modified 3691746480
+head bbox -861 -690 2385 1252
+head mac_style 0x0000 (empty)
+head lowest_rec_ppem 6 font_direction_hint 2 index_to_loc_format 0 glyph_data_format 0
+head ranges 0..4 16..18 20..28 44..46 52..54 0..54
+head min_table_bytes 54 bytes
+head trunc 0 error An offset was out of bounds
+head trunc 53 error An offset was out of bounds
+head trunc 54 ok
+maxp version 0x00010000 num_glyphs 610
+maxp fields Some(144) Some(16) Some(178) Some(5) Some(2) Some(96) Some(168) Some(141) Some(0) Some(257) Some(3596) Some(4) Some(2)
+maxp ranges 6..8 30..32 0..6
+maxp selected 610 0x00010000 Some(144) Some(16) Some(178) Some(5) Some(2) Some(96) Some(168) Some(141) Some(0) Some(257) Some(3596) Some(4) Some(2)
+maxp trunc 0 error An offset was out of bounds
+maxp trunc 1 error An offset was out of bounds
+maxp trunc 2 error An offset was out of bounds
+maxp trunc 3 error An offset was out of bounds
+maxp trunc 4 error An offset was out of bounds
+maxp trunc 5 error An offset was out of bounds
+maxp trunc 6 None None None None None None None None None None None None None
+maxp trunc 7 None None None None None None None None None None None None None
+maxp trunc 8 Some(144) None None None None None None None None None None None None
+maxp trunc 9 Some(144) None None None None None None None None None None None None
+maxp trunc 10 Some(144) Some(16) None None None None None None None None None None None
+maxp trunc 11 Some(144) Some(16) None None None None None None None None None None None
+maxp trunc 12 Some(144) Some(16) Some(178) None None None None None None None None None None
+maxp trunc 13 Some(144) Some(16) Some(178) None None None None None None None None None None
+maxp trunc 14 Some(144) Some(16) Some(178) Some(5) None None None None None None None None None
+maxp trunc 15 Some(144) Some(16) Some(178) Some(5) None None None None None None None None None
+maxp trunc 16 Some(144) Some(16) Some(178) Some(5) Some(2) None None None None None None None None
+maxp trunc 17 Some(144) Some(16) Some(178) Some(5) Some(2) None None None None None None None None
+maxp trunc 18 Some(144) Some(16) Some(178) Some(5) Some(2) Some(96) None None None None None None None
+maxp trunc 19 Some(144) Some(16) Some(178) Some(5) Some(2) Some(96) None None None None None None None
+maxp trunc 20 Some(144) Some(16) Some(178) Some(5) Some(2) Some(96) Some(168) None None None None None None
+maxp trunc 21 Some(144) Some(16) Some(178) Some(5) Some(2) Some(96) Some(168) None None None None None None
+maxp trunc 22 Some(144) Some(16) Some(178) Some(5) Some(2) Some(96) Some(168) Some(141) None None None None None
+maxp trunc 23 Some(144) Some(16) Some(178) Some(5) Some(2) Some(96) Some(168) Some(141) None None None None None
+maxp trunc 24 Some(144) Some(16) Some(178) Some(5) Some(2) Some(96) Some(168) Some(141) Some(0) None None None None
+maxp trunc 25 Some(144) Some(16) Some(178) Some(5) Some(2) Some(96) Some(168) Some(141) Some(0) None None None None
+maxp trunc 26 Some(144) Some(16) Some(178) Some(5) Some(2) Some(96) Some(168) Some(141) Some(0) Some(257) None None None
+maxp trunc 27 Some(144) Some(16) Some(178) Some(5) Some(2) Some(96) Some(168) Some(141) Some(0) Some(257) None None None
+maxp trunc 28 Some(144) Some(16) Some(178) Some(5) Some(2) Some(96) Some(168) Some(141) Some(0) Some(257) Some(3596) None None
+maxp trunc 29 Some(144) Some(16) Some(178) Some(5) Some(2) Some(96) Some(168) Some(141) Some(0) Some(257) Some(3596) None None
+maxp trunc 30 Some(144) Some(16) Some(178) Some(5) Some(2) Some(96) Some(168) Some(141) Some(0) Some(257) Some(3596) Some(4) None
+maxp trunc 31 Some(144) Some(16) Some(178) Some(5) Some(2) Some(96) Some(168) Some(141) Some(0) Some(257) Some(3596) Some(4) None
+maxp trunc 32 Some(144) Some(16) Some(178) Some(5) Some(2) Some(96) Some(168) Some(141) Some(0) Some(257) Some(3596) Some(4) Some(2)
+hhea trunc 0 error An offset was out of bounds
+hhea trunc 35 error An offset was out of bounds
+hhea trunc 36 ok
+hhea version 1.0
+hhea ascender 1324 descender -860 line_gap 0
+hhea advance_width_max 2452 -861 -1502 2385 1 0
+hhea caret_offset 0 metric_data_format 0
+hhea number_of_h_metrics 609 609 ranges 24..26 34..36 0..36
+hhea selected 609 1.0 1324 -860 0 2452 -861 -1502 2385 1 0 0
+hhea selected metric_data_format 0
+hmtx len 2438 count 609 long 609 bare 1 first (600, 94) last (347, 63) first_bare 63 last_bare 63 ranges 0..2436 2436..2438 0..2438 min_table_bytes 2438
+hmtx len 2438 count 609 lookups 0..612 fnv 0x28d64f57f9da9e24
+hmtx len 2438 count 609 gid 0 advance Some(600) side_bearing Some(94)
+hmtx len 2438 count 609 gid 1 advance Some(0) side_bearing Some(0)
+hmtx len 2438 count 609 gid 2 advance Some(260) side_bearing Some(0)
+hmtx len 2438 count 609 gid 607 advance Some(608) side_bearing Some(63)
+hmtx len 2438 count 609 gid 608 advance Some(347) side_bearing Some(63)
+hmtx len 2438 count 609 gid 609 advance Some(347) side_bearing Some(63)
+hmtx len 2438 count 609 gid 610 advance Some(347) side_bearing None
+hmtx len 2438 count 609 gid 611 advance Some(347) side_bearing None
+hmtx len 2438 count 609 gid 612 advance Some(347) side_bearing None
+hmtx len 2438 count 609 gid 613 advance Some(347) side_bearing None
+hmtx len 2438 count 609 gid 614 advance Some(347) side_bearing None
+hmtx len 2438 count 609 gid 65535 advance Some(347) side_bearing None
+hmtx len 2438 count 609 gid 65536 advance Some(347) side_bearing None
+hmtx len 2438 count 609 gid 16777215 advance Some(347) side_bearing None
+hmtx len 2438 count 609 gid 4294967295 advance Some(347) side_bearing None
+hmtx len 2438 count 609 records long 609 bare 1 first (600, 94) last (347, 63) first_bare 63 last_bare 63 fnv 0x28d64f57f9da9e24
+hmtx len 2438 count 0 long 0 bare 1219 first_bare 600 last_bare 63 ranges 0..0 0..2438 0..2438 min_table_bytes 2438
+hmtx len 2438 count 0 lookups 0..1221 fnv 0x9c07d324c048daf7
+hmtx len 2438 count 0 gid 0 advance None side_bearing Some(600)
+hmtx len 2438 count 0 gid 1 advance None side_bearing Some(94)
+hmtx len 2438 count 0 gid 2 advance None side_bearing Some(0)
+hmtx len 2438 count 0 gid 1219 advance None side_bearing None
+hmtx len 2438 count 0 gid 1220 advance None side_bearing None
+hmtx len 2438 count 0 gid 1221 advance None side_bearing None
+hmtx len 2438 count 0 gid 1222 advance None side_bearing None
+hmtx len 2438 count 0 gid 1223 advance None side_bearing None
+hmtx len 2438 count 0 gid 65535 advance None side_bearing None
+hmtx len 2438 count 0 gid 65536 advance None side_bearing None
+hmtx len 2438 count 0 gid 16777215 advance None side_bearing None
+hmtx len 2438 count 0 gid 4294967295 advance None side_bearing None
+hmtx len 2438 count 0 records long 0 bare 1219 first_bare 600 last_bare 63 fnv 0x9c07d324c048daf7
+hmtx len 2438 count 610 long 0 bare 0 ranges 0..2440 2440..2440 0..2440 min_table_bytes 0
+hmtx len 2438 count 610 lookups 0..612 fnv 0xfeb57c1feb0618c5
+hmtx len 2438 count 610 gid 0 advance None side_bearing None
+hmtx len 2438 count 610 gid 1 advance None side_bearing None
+hmtx len 2438 count 610 gid 2 advance None side_bearing None
+hmtx len 2438 count 610 gid 608 advance None side_bearing None
+hmtx len 2438 count 610 gid 609 advance None side_bearing None
+hmtx len 2438 count 610 gid 610 advance None side_bearing None
+hmtx len 2438 count 610 gid 611 advance None side_bearing None
+hmtx len 2438 count 610 gid 612 advance None side_bearing None
+hmtx len 2438 count 610 gid 613 advance None side_bearing None
+hmtx len 2438 count 610 gid 614 advance None side_bearing None
+hmtx len 2438 count 610 gid 65535 advance None side_bearing None
+hmtx len 2438 count 610 gid 65536 advance None side_bearing None
+hmtx len 2438 count 610 gid 16777215 advance None side_bearing None
+hmtx len 2438 count 610 gid 4294967295 advance None side_bearing None
+hmtx len 2438 count 610 records long 0 bare 0 fnv 0xfeb57c1feb0618c5
+hmtx len 2437 count 609 long 609 bare 0 first (600, 94) last (347, 63) ranges 0..2436 2436..2436 0..2436 min_table_bytes 2436
+hmtx len 2437 count 609 lookups 0..612 fnv 0xd580b1a41ed659ae
+hmtx len 2437 count 609 gid 0 advance Some(600) side_bearing Some(94)
+hmtx len 2437 count 609 gid 1 advance Some(0) side_bearing Some(0)
+hmtx len 2437 count 609 gid 2 advance Some(260) side_bearing Some(0)
+hmtx len 2437 count 609 gid 607 advance Some(608) side_bearing Some(63)
+hmtx len 2437 count 609 gid 608 advance Some(347) side_bearing Some(63)
+hmtx len 2437 count 609 gid 609 advance Some(347) side_bearing None
+hmtx len 2437 count 609 gid 610 advance Some(347) side_bearing None
+hmtx len 2437 count 609 gid 611 advance Some(347) side_bearing None
+hmtx len 2437 count 609 gid 612 advance Some(347) side_bearing None
+hmtx len 2437 count 609 gid 613 advance Some(347) side_bearing None
+hmtx len 2437 count 609 gid 614 advance Some(347) side_bearing None
+hmtx len 2437 count 609 gid 65535 advance Some(347) side_bearing None
+hmtx len 2437 count 609 gid 65536 advance Some(347) side_bearing None
+hmtx len 2437 count 609 gid 16777215 advance Some(347) side_bearing None
+hmtx len 2437 count 609 gid 4294967295 advance Some(347) side_bearing None
+hmtx len 2437 count 609 records long 609 bare 0 first (600, 94) last (347, 63) fnv 0xd580b1a41ed659ae
+hmtx len 2435 count 609 long 0 bare 0 ranges 0..2436 2436..2436 0..2436 min_table_bytes 0
+hmtx len 2435 count 609 lookups 0..612 fnv 0xfeb57c1feb0618c5
+hmtx len 2435 count 609 gid 0 advance None side_bearing None
+hmtx len 2435 count 609 gid 1 advance None side_bearing None
+hmtx len 2435 count 609 gid 2 advance None side_bearing None
+hmtx len 2435 count 609 gid 607 advance None side_bearing None
+hmtx len 2435 count 609 gid 608 advance None side_bearing None
+hmtx len 2435 count 609 gid 609 advance None side_bearing None
+hmtx len 2435 count 609 gid 610 advance None side_bearing None
+hmtx len 2435 count 609 gid 611 advance None side_bearing None
+hmtx len 2435 count 609 gid 612 advance None side_bearing None
+hmtx len 2435 count 609 gid 613 advance None side_bearing None
+hmtx len 2435 count 609 gid 614 advance None side_bearing None
+hmtx len 2435 count 609 gid 65535 advance None side_bearing None
+hmtx len 2435 count 609 gid 65536 advance None side_bearing None
+hmtx len 2435 count 609 gid 16777215 advance None side_bearing None
+hmtx len 2435 count 609 gid 4294967295 advance None side_bearing None
+hmtx len 2435 count 609 records long 0 bare 0 fnv 0xfeb57c1feb0618c5
+vhea missing
+vmtx present false

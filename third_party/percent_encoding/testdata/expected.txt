@@ -1,0 +1,1959 @@
+-	borrowed	ok	0	0
+25	borrowed	ok	1	1
+2525	borrowed	ok	1	2
+252525	borrowed	ok	1	3
+2541	owned	ok	2	4
+2534	borrowed	ok	1	2
+253467	borrowed	ok	1	3
+256734	borrowed	ok	1	3
+257a7a	borrowed	ok	1	3
+255a5a	borrowed	ok	1	3
+6125	borrowed	ok	1	2
+612534	borrowed	ok	1	3
+4125	owned	ok	2	4
+412534	owned	ok	2	5
+252d31	borrowed	ok	1	3
+252b31	borrowed	ok	1	3
+252031	borrowed	ok	1	3
+253078	borrowed	ok	1	3
+257830	borrowed	ok	1	3
+25253431	owned	ok	2	6
+253431	owned	ok	2	5
+666f6f206261723f	owned	ok	4	12
+666f6f206261723f	owned	ok	4	12
+666f6f206261723f	borrowed	ok	3	8
+2b	borrowed	ok	1	1
+612b622b	owned	ok	2	6
+e282ac	owned	ok	3	9
+e282ac	owned	ok	3	9
+f09f9296	owned	ok	4	12
+c3a9	owned	ok	2	6
+009f9296	owned	err 1 1	4	12
+c080	owned	err 0 1	2	6
+c1bf	owned	err 0 1	2	6
+eda080	owned	err 0 1	3	9
+ed9fbf	owned	ok	3	9
+efbfbf	owned	ok	3	9
+f48fbfbf	owned	ok	4	12
+f4908080	owned	err 0 1	4	12
+f5808080	owned	err 0 1	4	12
+e08080	owned	err 0 1	3	9
+e0a080	owned	ok	3	9
+f0808080	owned	err 0 1	4	12
+f0908080	owned	ok	4	12
+e282	owned	err 0 none	2	6
+e2	owned	err 0 none	1	3
+f09f92	owned	err 0 none	3	9
+ff	owned	err 0 1	1	3
+feff	owned	err 0 1	2	6
+c3	owned	err 0 none	1	3
+c328	owned	err 0 1	2	6
+61c3	owned	err 1 none	2	4
+e282ac78e228a1	owned	err 4 1	7	19
+6bc3a920e59cb0e59bb3	borrowed	ok	4	10
+6bc3a920e59cb0e59bb3	owned	ok	4	12
+ff	borrowed	err 0 1	1	1
+c3	borrowed	err 0 none	1	1
+e282	borrowed	err 0 none	1	2
+c3a9	owned	ok	2	4
+c3a9	owned	ok	2	4
+616280636420	owned	err 2 1	3	8
+25ff	borrowed	err 1 1	1	2
+2534ff	borrowed	err 2 1	1	3
+25c3a9	borrowed	ok	1	3
+000000	owned	ok	2	5
+00	owned	ok	1	3
+01	owned	ok	1	3
+02	owned	ok	1	3
+03	owned	ok	1	3
+04	owned	ok	1	3
+05	owned	ok	1	3
+06	owned	ok	1	3
+07	owned	ok	1	3
+08	owned	ok	1	3
+09	owned	ok	1	3
+0a	owned	ok	1	3
+0a	owned	ok	1	3
+0b	owned	ok	1	3
+0b	owned	ok	1	3
+0c	owned	ok	1	3
+0c	owned	ok	1	3
+0d	owned	ok	1	3
+0d	owned	ok	1	3
+0e	owned	ok	1	3
+0e	owned	ok	1	3
+0f	owned	ok	1	3
+0f	owned	ok	1	3
+10	owned	ok	1	3
+11	owned	ok	1	3
+12	owned	ok	1	3
+13	owned	ok	1	3
+14	owned	ok	1	3
+15	owned	ok	1	3
+16	owned	ok	1	3
+17	owned	ok	1	3
+18	owned	ok	1	3
+19	owned	ok	1	3
+1a	owned	ok	1	3
+1a	owned	ok	1	3
+1b	owned	ok	1	3
+1b	owned	ok	1	3
+1c	owned	ok	1	3
+1c	owned	ok	1	3
+1d	owned	ok	1	3
+1d	owned	ok	1	3
+1e	owned	ok	1	3
+1e	owned	ok	1	3
+1f	owned	ok	1	3
+1f	owned	ok	1	3
+20	owned	ok	1	3
+21	owned	ok	1	3
+22	owned	ok	1	3
+23	owned	ok	1	3
+24	owned	ok	1	3
+25	owned	ok	1	3
+26	owned	ok	1	3
+27	owned	ok	1	3
+28	owned	ok	1	3
+29	owned	ok	1	3
+2a	owned	ok	1	3
+2a	owned	ok	1	3
+2b	owned	ok	1	3
+2b	owned	ok	1	3
+2c	owned	ok	1	3
+2c	owned	ok	1	3
+2d	owned	ok	1	3
+2d	owned	ok	1	3
+2e	owned	ok	1	3
+2e	owned	ok	1	3
+2f	owned	ok	1	3
+2f	owned	ok	1	3
+30	owned	ok	1	3
+31	owned	ok	1	3
+32	owned	ok	1	3
+33	owned	ok	1	3
+34	owned	ok	1	3
+35	owned	ok	1	3
+36	owned	ok	1	3
+37	owned	ok	1	3
+38	owned	ok	1	3
+39	owned	ok	1	3
+3a	owned	ok	1	3
+3a	owned	ok	1	3
+3b	owned	ok	1	3
+3b	owned	ok	1	3
+3c	owned	ok	1	3
+3c	owned	ok	1	3
+3d	owned	ok	1	3
+3d	owned	ok	1	3
+3e	owned	ok	1	3
+3e	owned	ok	1	3
+3f	owned	ok	1	3
+3f	owned	ok	1	3
+40	owned	ok	1	3
+41	owned	ok	1	3
+42	owned	ok	1	3
+43	owned	ok	1	3
+44	owned	ok	1	3
+45	owned	ok	1	3
+46	owned	ok	1	3
+47	owned	ok	1	3
+48	owned	ok	1	3
+49	owned	ok	1	3
+4a	owned	ok	1	3
+4a	owned	ok	1	3
+4b	owned	ok	1	3
+4b	owned	ok	1	3
+4c	owned	ok	1	3
+4c	owned	ok	1	3
+4d	owned	ok	1	3
+4d	owned	ok	1	3
+4e	owned	ok	1	3
+4e	owned	ok	1	3
+4f	owned	ok	1	3
+4f	owned	ok	1	3
+50	owned	ok	1	3
+51	owned	ok	1	3
+52	owned	ok	1	3
+53	owned	ok	1	3
+54	owned	ok	1	3
+55	owned	ok	1	3
+56	owned	ok	1	3
+57	owned	ok	1	3
+58	owned	ok	1	3
+59	owned	ok	1	3
+5a	owned	ok	1	3
+5a	owned	ok	1	3
+5b	owned	ok	1	3
+5b	owned	ok	1	3
+5c	owned	ok	1	3
+5c	owned	ok	1	3
+5d	owned	ok	1	3
+5d	owned	ok	1	3
+5e	owned	ok	1	3
+5e	owned	ok	1	3
+5f	owned	ok	1	3
+5f	owned	ok	1	3
+60	owned	ok	1	3
+61	owned	ok	1	3
+62	owned	ok	1	3
+63	owned	ok	1	3
+64	owned	ok	1	3
+65	owned	ok	1	3
+66	owned	ok	1	3
+67	owned	ok	1	3
+68	owned	ok	1	3
+69	owned	ok	1	3
+6a	owned	ok	1	3
+6a	owned	ok	1	3
+6b	owned	ok	1	3
+6b	owned	ok	1	3
+6c	owned	ok	1	3
+6c	owned	ok	1	3
+6d	owned	ok	1	3
+6d	owned	ok	1	3
+6e	owned	ok	1	3
+6e	owned	ok	1	3
+6f	owned	ok	1	3
+6f	owned	ok	1	3
+70	owned	ok	1	3
+71	owned	ok	1	3
+72	owned	ok	1	3
+73	owned	ok	1	3
+74	owned	ok	1	3
+75	owned	ok	1	3
+76	owned	ok	1	3
+77	owned	ok	1	3
+78	owned	ok	1	3
+79	owned	ok	1	3
+7a	owned	ok	1	3
+7a	owned	ok	1	3
+7b	owned	ok	1	3
+7b	owned	ok	1	3
+7c	owned	ok	1	3
+7c	owned	ok	1	3
+7d	owned	ok	1	3
+7d	owned	ok	1	3
+7e	owned	ok	1	3
+7e	owned	ok	1	3
+7f	owned	ok	1	3
+7f	owned	ok	1	3
+80	owned	err 0 1	1	3
+81	owned	err 0 1	1	3
+82	owned	err 0 1	1	3
+83	owned	err 0 1	1	3
+84	owned	err 0 1	1	3
+85	owned	err 0 1	1	3
+86	owned	err 0 1	1	3
+87	owned	err 0 1	1	3
+88	owned	err 0 1	1	3
+89	owned	err 0 1	1	3
+8a	owned	err 0 1	1	3
+8a	owned	err 0 1	1	3
+8b	owned	err 0 1	1	3
+8b	owned	err 0 1	1	3
+8c	owned	err 0 1	1	3
+8c	owned	err 0 1	1	3
+8d	owned	err 0 1	1	3
+8d	owned	err 0 1	1	3
+8e	owned	err 0 1	1	3
+8e	owned	err 0 1	1	3
+8f	owned	err 0 1	1	3
+8f	owned	err 0 1	1	3
+90	owned	err 0 1	1	3
+91	owned	err 0 1	1	3
+92	owned	err 0 1	1	3
+93	owned	err 0 1	1	3
+94	owned	err 0 1	1	3
+95	owned	err 0 1	1	3
+96	owned	err 0 1	1	3
+97	owned	err 0 1	1	3
+98	owned	err 0 1	1	3
+99	owned	err 0 1	1	3
+9a	owned	err 0 1	1	3
+9a	owned	err 0 1	1	3
+9b	owned	err 0 1	1	3
+9b	owned	err 0 1	1	3
+9c	owned	err 0 1	1	3
+9c	owned	err 0 1	1	3
+9d	owned	err 0 1	1	3
+9d	owned	err 0 1	1	3
+9e	owned	err 0 1	1	3
+9e	owned	err 0 1	1	3
+9f	owned	err 0 1	1	3
+9f	owned	err 0 1	1	3
+a0	owned	err 0 1	1	3
+a0	owned	err 0 1	1	3
+a1	owned	err 0 1	1	3
+a1	owned	err 0 1	1	3
+a2	owned	err 0 1	1	3
+a2	owned	err 0 1	1	3
+a3	owned	err 0 1	1	3
+a3	owned	err 0 1	1	3
+a4	owned	err 0 1	1	3
+a4	owned	err 0 1	1	3
+a5	owned	err 0 1	1	3
+a5	owned	err 0 1	1	3
+a6	owned	err 0 1	1	3
+a6	owned	err 0 1	1	3
+a7	owned	err 0 1	1	3
+a7	owned	err 0 1	1	3
+a8	owned	err 0 1	1	3
+a8	owned	err 0 1	1	3
+a9	owned	err 0 1	1	3
+a9	owned	err 0 1	1	3
+aa	owned	err 0 1	1	3
+aa	owned	err 0 1	1	3
+ab	owned	err 0 1	1	3
+ab	owned	err 0 1	1	3
+ac	owned	err 0 1	1	3
+ac	owned	err 0 1	1	3
+ad	owned	err 0 1	1	3
+ad	owned	err 0 1	1	3
+ae	owned	err 0 1	1	3
+ae	owned	err 0 1	1	3
+af	owned	err 0 1	1	3
+af	owned	err 0 1	1	3
+b0	owned	err 0 1	1	3
+b0	owned	err 0 1	1	3
+b1	owned	err 0 1	1	3
+b1	owned	err 0 1	1	3
+b2	owned	err 0 1	1	3
+b2	owned	err 0 1	1	3
+b3	owned	err 0 1	1	3
+b3	owned	err 0 1	1	3
+b4	owned	err 0 1	1	3
+b4	owned	err 0 1	1	3
+b5	owned	err 0 1	1	3
+b5	owned	err 0 1	1	3
+b6	owned	err 0 1	1	3
+b6	owned	err 0 1	1	3
+b7	owned	err 0 1	1	3
+b7	owned	err 0 1	1	3
+b8	owned	err 0 1	1	3
+b8	owned	err 0 1	1	3
+b9	owned	err 0 1	1	3
+b9	owned	err 0 1	1	3
+ba	owned	err 0 1	1	3
+ba	owned	err 0 1	1	3
+bb	owned	err 0 1	1	3
+bb	owned	err 0 1	1	3
+bc	owned	err 0 1	1	3
+bc	owned	err 0 1	1	3
+bd	owned	err 0 1	1	3
+bd	owned	err 0 1	1	3
+be	owned	err 0 1	1	3
+be	owned	err 0 1	1	3
+bf	owned	err 0 1	1	3
+bf	owned	err 0 1	1	3
+c0	owned	err 0 1	1	3
+c0	owned	err 0 1	1	3
+c1	owned	err 0 1	1	3
+c1	owned	err 0 1	1	3
+c2	owned	err 0 none	1	3
+c2	owned	err 0 none	1	3
+c3	owned	err 0 none	1	3
+c4	owned	err 0 none	1	3
+c4	owned	err 0 none	1	3
+c5	owned	err 0 none	1	3
+c5	owned	err 0 none	1	3
+c6	owned	err 0 none	1	3
+c6	owned	err 0 none	1	3
+c7	owned	err 0 none	1	3
+c7	owned	err 0 none	1	3
+c8	owned	err 0 none	1	3
+c8	owned	err 0 none	1	3
+c9	owned	err 0 none	1	3
+c9	owned	err 0 none	1	3
+ca	owned	err 0 none	1	3
+ca	owned	err 0 none	1	3
+cb	owned	err 0 none	1	3
+cb	owned	err 0 none	1	3
+cc	owned	err 0 none	1	3
+cc	owned	err 0 none	1	3
+cd	owned	err 0 none	1	3
+cd	owned	err 0 none	1	3
+ce	owned	err 0 none	1	3
+ce	owned	err 0 none	1	3
+cf	owned	err 0 none	1	3
+cf	owned	err 0 none	1	3
+d0	owned	err 0 none	1	3
+d0	owned	err 0 none	1	3
+d1	owned	err 0 none	1	3
+d1	owned	err 0 none	1	3
+d2	owned	err 0 none	1	3
+d2	owned	err 0 none	1	3
+d3	owned	err 0 none	1	3
+d3	owned	err 0 none	1	3
+d4	owned	err 0 none	1	3
+d4	owned	err 0 none	1	3
+d5	owned	err 0 none	1	3
+d5	owned	err 0 none	1	3
+d6	owned	err 0 none	1	3
+d6	owned	err 0 none	1	3
+d7	owned	err 0 none	1	3
+d7	owned	err 0 none	1	3
+d8	owned	err 0 none	1	3
+d8	owned	err 0 none	1	3
+d9	owned	err 0 none	1	3
+d9	owned	err 0 none	1	3
+da	owned	err 0 none	1	3
+da	owned	err 0 none	1	3
+db	owned	err 0 none	1	3
+db	owned	err 0 none	1	3
+dc	owned	err 0 none	1	3
+dc	owned	err 0 none	1	3
+dd	owned	err 0 none	1	3
+dd	owned	err 0 none	1	3
+de	owned	err 0 none	1	3
+de	owned	err 0 none	1	3
+df	owned	err 0 none	1	3
+df	owned	err 0 none	1	3
+e0	owned	err 0 none	1	3
+e0	owned	err 0 none	1	3
+e1	owned	err 0 none	1	3
+e1	owned	err 0 none	1	3
+e2	owned	err 0 none	1	3
+e3	owned	err 0 none	1	3
+e3	owned	err 0 none	1	3
+e4	owned	err 0 none	1	3
+e4	owned	err 0 none	1	3
+e5	owned	err 0 none	1	3
+e5	owned	err 0 none	1	3
+e6	owned	err 0 none	1	3
+e6	owned	err 0 none	1	3
+e7	owned	err 0 none	1	3
+e7	owned	err 0 none	1	3
+e8	owned	err 0 none	1	3
+e8	owned	err 0 none	1	3
+e9	owned	err 0 none	1	3
+e9	owned	err 0 none	1	3
+ea	owned	err 0 none	1	3
+ea	owned	err 0 none	1	3
+eb	owned	err 0 none	1	3
+eb	owned	err 0 none	1	3
+ec	owned	err 0 none	1	3
+ec	owned	err 0 none	1	3
+ed	owned	err 0 none	1	3
+ed	owned	err 0 none	1	3
+ee	owned	err 0 none	1	3
+ee	owned	err 0 none	1	3
+ef	owned	err 0 none	1	3
+ef	owned	err 0 none	1	3
+f0	owned	err 0 none	1	3
+f0	owned	err 0 none	1	3
+f1	owned	err 0 none	1	3
+f1	owned	err 0 none	1	3
+f2	owned	err 0 none	1	3
+f2	owned	err 0 none	1	3
+f3	owned	err 0 none	1	3
+f3	owned	err 0 none	1	3
+f4	owned	err 0 none	1	3
+f4	owned	err 0 none	1	3
+f5	owned	err 0 1	1	3
+f5	owned	err 0 1	1	3
+f6	owned	err 0 1	1	3
+f6	owned	err 0 1	1	3
+f7	owned	err 0 1	1	3
+f7	owned	err 0 1	1	3
+f8	owned	err 0 1	1	3
+f8	owned	err 0 1	1	3
+f9	owned	err 0 1	1	3
+f9	owned	err 0 1	1	3
+fa	owned	err 0 1	1	3
+fa	owned	err 0 1	1	3
+fb	owned	err 0 1	1	3
+fb	owned	err 0 1	1	3
+fc	owned	err 0 1	1	3
+fc	owned	err 0 1	1	3
+fd	owned	err 0 1	1	3
+fd	owned	err 0 1	1	3
+fe	owned	err 0 1	1	3
+fe	owned	err 0 1	1	3
+ff	owned	err 0 1	1	3
+780079	owned	ok	2	5
+780979	owned	ok	2	5
+780a79	owned	ok	2	5
+780f79	owned	ok	2	5
+253067	borrowed	ok	1	3
+7825306779	borrowed	ok	2	5
+780a79	owned	ok	2	5
+780f79	owned	ok	2	5
+253047	borrowed	ok	1	3
+7825304779	borrowed	ok	2	5
+253025	borrowed	ok	1	3
+7825302579	borrowed	ok	2	5
+253020	borrowed	ok	1	3
+7825302079	borrowed	ok	2	5
+25302f	borrowed	ok	1	3
+7825302f79	borrowed	ok	2	5
+253080	borrowed	err 2 1	1	3
+7825308079	borrowed	err 3 1	2	5
+2530ff	borrowed	err 2 1	1	3
+782530ff79	borrowed	err 3 1	2	5
+789079	owned	err 1 1	2	5
+789979	owned	err 1 1	2	5
+789a79	owned	err 1 1	2	5
+789f79	owned	err 1 1	2	5
+253967	borrowed	ok	1	3
+7825396779	borrowed	ok	2	5
+789a79	owned	err 1 1	2	5
+789f79	owned	err 1 1	2	5
+253947	borrowed	ok	1	3
+7825394779	borrowed	ok	2	5
+253925	borrowed	ok	1	3
+7825392579	borrowed	ok	2	5
+253920	borrowed	ok	1	3
+7825392079	borrowed	ok	2	5
+25392f	borrowed	ok	1	3
+7825392f79	borrowed	ok	2	5
+253980	borrowed	err 2 1	1	3
+7825398079	borrowed	err 3 1	2	5
+2539ff	borrowed	err 2 1	1	3
+782539ff79	borrowed	err 3 1	2	5
+78a079	owned	err 1 1	2	5
+78a979	owned	err 1 1	2	5
+78aa79	owned	err 1 1	2	5
+78af79	owned	err 1 1	2	5
+256167	borrowed	ok	1	3
+7825616779	borrowed	ok	2	5
+aa	owned	err 0 1	1	3
+78aa79	owned	err 1 1	2	5
+af	owned	err 0 1	1	3
+78af79	owned	err 1 1	2	5
+256147	borrowed	ok	1	3
+7825614779	borrowed	ok	2	5
+256125	borrowed	ok	1	3
+7825612579	borrowed	ok	2	5
+256120	borrowed	ok	1	3
+7825612079	borrowed	ok	2	5
+25612f	borrowed	ok	1	3
+7825612f79	borrowed	ok	2	5
+256180	borrowed	err 2 1	1	3
+7825618079	borrowed	err 3 1	2	5
+2561ff	borrowed	err 2 1	1	3
+782561ff79	borrowed	err 3 1	2	5
+78f079	owned	err 1 1	2	5
+78f979	owned	err 1 1	2	5
+78fa79	owned	err 1 1	2	5
+78ff79	owned	err 1 1	2	5
+256667	borrowed	ok	1	3
+7825666779	borrowed	ok	2	5
+fa	owned	err 0 1	1	3
+78fa79	owned	err 1 1	2	5
+ff	owned	err 0 1	1	3
+78ff79	owned	err 1 1	2	5
+256647	borrowed	ok	1	3
+7825664779	borrowed	ok	2	5
+256625	borrowed	ok	1	3
+7825662579	borrowed	ok	2	5
+256620	borrowed	ok	1	3
+7825662079	borrowed	ok	2	5
+25662f	borrowed	ok	1	3
+7825662f79	borrowed	ok	2	5
+256680	borrowed	err 2 1	1	3
+7825668079	borrowed	err 3 1	2	5
+2566ff	borrowed	err 2 1	1	3
+782566ff79	borrowed	err 3 1	2	5
+256730	borrowed	ok	1	3
+7825673079	borrowed	ok	2	5
+256739	borrowed	ok	1	3
+7825673979	borrowed	ok	2	5
+256761	borrowed	ok	1	3
+7825676179	borrowed	ok	2	5
+256766	borrowed	ok	1	3
+7825676679	borrowed	ok	2	5
+256767	borrowed	ok	1	3
+7825676779	borrowed	ok	2	5
+256741	borrowed	ok	1	3
+7825674179	borrowed	ok	2	5
+256746	borrowed	ok	1	3
+7825674679	borrowed	ok	2	5
+256747	borrowed	ok	1	3
+7825674779	borrowed	ok	2	5
+256725	borrowed	ok	1	3
+7825672579	borrowed	ok	2	5
+256720	borrowed	ok	1	3
+7825672079	borrowed	ok	2	5
+25672f	borrowed	ok	1	3
+7825672f79	borrowed	ok	2	5
+256780	borrowed	err 2 1	1	3
+7825678079	borrowed	err 3 1	2	5
+2567ff	borrowed	err 2 1	1	3
+782567ff79	borrowed	err 3 1	2	5
+78a079	owned	err 1 1	2	5
+78a979	owned	err 1 1	2	5
+aa	owned	err 0 1	1	3
+78aa79	owned	err 1 1	2	5
+af	owned	err 0 1	1	3
+78af79	owned	err 1 1	2	5
+254167	borrowed	ok	1	3
+7825416779	borrowed	ok	2	5
+78aa79	owned	err 1 1	2	5
+78af79	owned	err 1 1	2	5
+254147	borrowed	ok	1	3
+7825414779	borrowed	ok	2	5
+254125	borrowed	ok	1	3
+7825412579	borrowed	ok	2	5
+254120	borrowed	ok	1	3
+7825412079	borrowed	ok	2	5
+25412f	borrowed	ok	1	3
+7825412f79	borrowed	ok	2	5
+254180	borrowed	err 2 1	1	3
+7825418079	borrowed	err 3 1	2	5
+2541ff	borrowed	err 2 1	1	3
+782541ff79	borrowed	err 3 1	2	5
+78f079	owned	err 1 1	2	5
+78f979	owned	err 1 1	2	5
+fa	owned	err 0 1	1	3
+78fa79	owned	err 1 1	2	5
+ff	owned	err 0 1	1	3
+78ff79	owned	err 1 1	2	5
+254667	borrowed	ok	1	3
+7825466779	borrowed	ok	2	5
+78fa79	owned	err 1 1	2	5
+78ff79	owned	err 1 1	2	5
+254647	borrowed	ok	1	3
+7825464779	borrowed	ok	2	5
+254625	borrowed	ok	1	3
+7825462579	borrowed	ok	2	5
+254620	borrowed	ok	1	3
+7825462079	borrowed	ok	2	5
+25462f	borrowed	ok	1	3
+7825462f79	borrowed	ok	2	5
+254680	borrowed	err 2 1	1	3
+7825468079	borrowed	err 3 1	2	5
+2546ff	borrowed	err 2 1	1	3
+782546ff79	borrowed	err 3 1	2	5
+254730	borrowed	ok	1	3
+7825473079	borrowed	ok	2	5
+254739	borrowed	ok	1	3
+7825473979	borrowed	ok	2	5
+254761	borrowed	ok	1	3
+7825476179	borrowed	ok	2	5
+254766	borrowed	ok	1	3
+7825476679	borrowed	ok	2	5
+254767	borrowed	ok	1	3
+7825476779	borrowed	ok	2	5
+254741	borrowed	ok	1	3
+7825474179	borrowed	ok	2	5
+254746	borrowed	ok	1	3
+7825474679	borrowed	ok	2	5
+254747	borrowed	ok	1	3
+7825474779	borrowed	ok	2	5
+254725	borrowed	ok	1	3
+7825472579	borrowed	ok	2	5
+254720	borrowed	ok	1	3
+7825472079	borrowed	ok	2	5
+25472f	borrowed	ok	1	3
+7825472f79	borrowed	ok	2	5
+254780	borrowed	err 2 1	1	3
+7825478079	borrowed	err 3 1	2	5
+2547ff	borrowed	err 2 1	1	3
+782547ff79	borrowed	err 3 1	2	5
+252530	borrowed	ok	1	3
+7825253079	borrowed	ok	2	5
+252539	borrowed	ok	1	3
+7825253979	borrowed	ok	2	5
+252561	borrowed	ok	1	3
+7825256179	borrowed	ok	2	5
+252566	borrowed	ok	1	3
+7825256679	borrowed	ok	2	5
+252567	borrowed	ok	1	3
+7825256779	borrowed	ok	2	5
+252541	borrowed	ok	1	3
+7825254179	borrowed	ok	2	5
+252546	borrowed	ok	1	3
+7825254679	borrowed	ok	2	5
+252547	borrowed	ok	1	3
+7825254779	borrowed	ok	2	5
+7825252579	borrowed	ok	2	5
+252520	borrowed	ok	1	3
+7825252079	borrowed	ok	2	5
+25252f	borrowed	ok	1	3
+7825252f79	borrowed	ok	2	5
+252580	borrowed	err 2 1	1	3
+7825258079	borrowed	err 3 1	2	5
+2525ff	borrowed	err 2 1	1	3
+782525ff79	borrowed	err 3 1	2	5
+252030	borrowed	ok	1	3
+7825203079	borrowed	ok	2	5
+252039	borrowed	ok	1	3
+7825203979	borrowed	ok	2	5
+252061	borrowed	ok	1	3
+7825206179	borrowed	ok	2	5
+252066	borrowed	ok	1	3
+7825206679	borrowed	ok	2	5
+252067	borrowed	ok	1	3
+7825206779	borrowed	ok	2	5
+252041	borrowed	ok	1	3
+7825204179	borrowed	ok	2	5
+252046	borrowed	ok	1	3
+7825204679	borrowed	ok	2	5
+252047	borrowed	ok	1	3
+7825204779	borrowed	ok	2	5
+252025	borrowed	ok	1	3
+7825202579	borrowed	ok	2	5
+252020	borrowed	ok	1	3
+7825202079	borrowed	ok	2	5
+25202f	borrowed	ok	1	3
+7825202f79	borrowed	ok	2	5
+252080	borrowed	err 2 1	1	3
+7825208079	borrowed	err 3 1	2	5
+2520ff	borrowed	err 2 1	1	3
+782520ff79	borrowed	err 3 1	2	5
+252f30	borrowed	ok	1	3
+78252f3079	borrowed	ok	2	5
+252f39	borrowed	ok	1	3
+78252f3979	borrowed	ok	2	5
+252f61	borrowed	ok	1	3
+78252f6179	borrowed	ok	2	5
+252f66	borrowed	ok	1	3
+78252f6679	borrowed	ok	2	5
+252f67	borrowed	ok	1	3
+78252f6779	borrowed	ok	2	5
+252f41	borrowed	ok	1	3
+78252f4179	borrowed	ok	2	5
+252f46	borrowed	ok	1	3
+78252f4679	borrowed	ok	2	5
+252f47	borrowed	ok	1	3
+78252f4779	borrowed	ok	2	5
+252f25	borrowed	ok	1	3
+78252f2579	borrowed	ok	2	5
+252f20	borrowed	ok	1	3
+78252f2079	borrowed	ok	2	5
+252f2f	borrowed	ok	1	3
+78252f2f79	borrowed	ok	2	5
+252f80	borrowed	err 2 1	1	3
+78252f8079	borrowed	err 3 1	2	5
+252fff	borrowed	err 2 1	1	3
+78252fff79	borrowed	err 3 1	2	5
+258030	borrowed	err 1 1	1	3
+7825803079	borrowed	err 2 1	2	5
+258039	borrowed	err 1 1	1	3
+7825803979	borrowed	err 2 1	2	5
+258061	borrowed	err 1 1	1	3
+7825806179	borrowed	err 2 1	2	5
+258066	borrowed	err 1 1	1	3
+7825806679	borrowed	err 2 1	2	5
+258067	borrowed	err 1 1	1	3
+7825806779	borrowed	err 2 1	2	5
+258041	borrowed	err 1 1	1	3
+7825804179	borrowed	err 2 1	2	5
+258046	borrowed	err 1 1	1	3
+7825804679	borrowed	err 2 1	2	5
+258047	borrowed	err 1 1	1	3
+7825804779	borrowed	err 2 1	2	5
+258025	borrowed	err 1 1	1	3
+7825802579	borrowed	err 2 1	2	5
+258020	borrowed	err 1 1	1	3
+7825802079	borrowed	err 2 1	2	5
+25802f	borrowed	err 1 1	1	3
+7825802f79	borrowed	err 2 1	2	5
+258080	borrowed	err 1 1	1	3
+7825808079	borrowed	err 2 1	2	5
+2580ff	borrowed	err 1 1	1	3
+782580ff79	borrowed	err 2 1	2	5
+25ff30	borrowed	err 1 1	1	3
+7825ff3079	borrowed	err 2 1	2	5
+25ff39	borrowed	err 1 1	1	3
+7825ff3979	borrowed	err 2 1	2	5
+25ff61	borrowed	err 1 1	1	3
+7825ff6179	borrowed	err 2 1	2	5
+25ff66	borrowed	err 1 1	1	3
+7825ff6679	borrowed	err 2 1	2	5
+25ff67	borrowed	err 1 1	1	3
+7825ff6779	borrowed	err 2 1	2	5
+25ff41	borrowed	err 1 1	1	3
+7825ff4179	borrowed	err 2 1	2	5
+25ff46	borrowed	err 1 1	1	3
+7825ff4679	borrowed	err 2 1	2	5
+25ff47	borrowed	err 1 1	1	3
+7825ff4779	borrowed	err 2 1	2	5
+25ff25	borrowed	err 1 1	1	3
+7825ff2579	borrowed	err 2 1	2	5
+25ff20	borrowed	err 1 1	1	3
+7825ff2079	borrowed	err 2 1	2	5
+25ff2f	borrowed	err 1 1	1	3
+7825ff2f79	borrowed	err 2 1	2	5
+25ff80	borrowed	err 1 1	1	3
+7825ff8079	borrowed	err 2 1	2	5
+25ffff	borrowed	err 1 1	1	3
+7825ffff79	borrowed	err 2 1	2	5
+41414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141414141	owned	ok	100	300
+78787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787825	borrowed	ok	101	301
+7979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797979797e7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a7a	owned	ok	201	603
+612b41204633367a434225ff2b44	borrowed	err 11 1	5	14
+25ff8064ff3365f0	borrowed	err 1 1	3	8
+38d939622f36ac39e22b3566c3613625208265ff39	owned	err 1 1	8	23
+41806461252532f03580f037	borrowed	err 1 1	4	12
+44427aff612546f0	borrowed	err 3 1	3	8
+352538c37a9f414345679f6443652f2f38f080e24125	borrowed	err 3 1	8	22
+2065373362617a80	borrowed	err 7 1	3	8
+41a9622f33638242	borrowed	err 1 1	3	8
+6666	borrowed	ok	1	2
+2b4664316525202536	borrowed	ok	3	9
+ba626c44448020653942a9f0f0e2419f434139	owned	err 0 1	8	23
+643333204466e2	borrowed	err 6 none	3	7
+6146655334e282ff65829fa9acc331452bff	owned	err 5 2	7	20
+e2636242	borrowed	err 0 1	2	4
+65433137a9304262324246312541	borrowed	err 4 1	5	14
+30ff64a964429f4333c37a4425	borrowed	err 1 1	5	13
+ff66663730e26636f0253782372fac65f0803343	owned	err 0 1	8	22
+aca93241393182803520802f37446337ac3730349f7a2b80	borrowed	err 0 1	8	24
+9f4325ac	borrowed	err 0 1	2	4
+35f0ff36673482636742ff3625ac3762462561	borrowed	err 1 1	7	19
+4425ff9f0c45657b	owned	err 2 1	4	12
+80e267c3c367ff25ac66e2e22520ff41352025ff	borrowed	err 0 1	7	20
+80354635e234e2	borrowed	err 0 1	3	7
+63c337302b37256325c382c335	borrowed	err 1 1	5	13
+2538ff2046ff432543ac392f252030	borrowed	err 2 1	5	15
+25379f	borrowed	err 2 1	1	3
+2b25	borrowed	ok	1	2
+629a442b252b63373943fa	owned	err 1 1	5	15
+384482324133ac6525677ae231	borrowed	err 2 1	5	13
+a925e232336620416311426425e241c3	owned	err 0 1	6	18
+467a31	borrowed	ok	1	3
+32	borrowed	ok	1	1
+333561a92564fe67	owned	err 3 1	4	10
+2b209f38ac8042	borrowed	err 2 1	3	7
+9f82	borrowed	err 0 1	1	2
+80302b354366	borrowed	err 0 1	2	6
+6731347a4446	borrowed	ok	2	6
+41c366a930ac9f32672b2538	borrowed	err 1 1	4	12
+61664164ac38a966ff8232426725254125823834	borrowed	err 4 1	7	20
+4545302f2f259fc525342b3434	owned	err 6 1	5	15
+ac6733827a62	borrowed	err 0 1	2	6
+3939446433303136	borrowed	ok	3	8
+44662b2f20312b9f	borrowed	err 7 1	3	8
+37	borrowed	ok	1	1
+63663941390e644144	owned	ok	4	11
+803642622bf04425	borrowed	err 0 1	3	8
+6165f063c3	borrowed	err 2 1	2	5
+e26131acc33943a966ac4231204666206566e2373345	borrowed	err 0 1	8	22
+7a4631622f419f	borrowed	err 6 1	3	7
+4134622f2525e2392082e2f045342f6667	borrowed	err 6 1	6	17
+257a38	borrowed	ok	1	3
+80e27a662ff0302541673637	borrowed	err 0 1	4	12
+ff824443ff464667c3	borrowed	err 0 1	3	9
+c36437a9674234644630ff2b4143	borrowed	err 0 1	5	14
+3745624335	borrowed	ok	2	5
+634262e225312532f0372582434431e26667	borrowed	err 3 1	6	18
+4420a961	borrowed	err 2 1	2	4
+62ac2b37258025449f82632582ff203041	borrowed	err 1 1	6	17
+f38035f0672037333533423235422f7a	owned	err 0 2	6	18
+443237c3c038664131fca9	owned	err 3 1	5	15
+31	borrowed	ok	1	1
+7a206363314244374564254525802f3035359f253425ff45	borrowed	err 13 1	8	24
+f043436435ff7ae26466	borrowed	err 0 1	4	10
+a9353382381b41acebf07a42	owned	err 0 1	6	16
+3438c3434a37	owned	err 2 1	3	8
+25469f394531459f	borrowed	err 2 1	3	8
+39347a20366125259f356280	borrowed	err 8 1	4	12
+37679f3945e238343944d882372f	owned	err 2 1	6	16
+653130614380436435823346339f44372b	borrowed	err 5 1	6	17
+25368232436625206337ac4246809f6166256738	borrowed	err 2 1	7	20
+384239312530f025a980e2ff	borrowed	err 6 1	4	12
+3539ff336938ff663067e233359f25ffc3467a42	owned	err 2 1	8	22
+624442369f82f038	borrowed	err 4 1	3	8
+61312b6163413446396433cb36824415c3	owned	err 11 1	7	21
+25a9c39fac372b353334802538e220429f8038	borrowed	err 1 1	7	19
+6545616743a932362f2f45	borrowed	err 5 1	4	11
+2520373866433546c3e2448263c36737ff3033	borrowed	err 8 1	7	19
+34ac3130338030303338	borrowed	err 1 1	4	10
+336345c362202f396332	borrowed	err 3 1	4	10
+67acf09f7a34e23363806241259f34f0	borrowed	err 1 1	6	16
+42ff2b45647a2539c3254325a967303946	borrowed	err 1 1	6	17
+c3e2f082	borrowed	err 0 1	2	4
+3445373036804325a9458042453235a9ff3082	borrowed	err 5 1	7	19
+662567673744347a45442dff2b25	owned	err 11 1	6	16
+30c325ff10c345459fc3	owned	err 1 1	4	12
+c39f6334ffdf5346346480468025c3	owned	err 4 1	7	19
+4444804664343634337a2534a99f	owned	err 2 1	6	16
+2530	borrowed	ok	1	2
+334634209f4462ffff	borrowed	err 4 1	3	9
+80c3674137432b4125662565ac25	borrowed	err 0 1	5	14
+f025e2654338452bf044623063442b31252b802f82	borrowed	err 0 1	7	21
+3846	borrowed	ok	1	2
+6263254667806463c3384132454646808225	borrowed	err 5 1	6	18
+316244a925ac3965462f61656364	borrowed	err 3 1	5	14
+7a80c3	borrowed	err 1 1	1	3
+802fa9ff337a259f666620f0a92b2f9f20	borrowed	err 0 1	6	17
+259f673364e22f7af0346344e27e6238303725	owned	err 1 1	7	21
+67	borrowed	ok	1	1
+362b423838252566672567392525a9392f2543	borrowed	err 14 1	7	19
+31642536ff42636664302b3025d4ff37614262432562	owned	err 4 1	8	24
+623243e2413163352541	borrowed	err 3 1	4	10
+663744803635203625a944639f	borrowed	err 3 1	5	13
+652f7a30c3ff3931ac2061452f35ac4580	borrowed	err 4 1	6	17
+20	borrowed	ok	1	1
+f0417aac20674841ac25	owned	err 0 1	4	12
+443663a96482442525253025	borrowed	err 3 1	4	12
+426725f031313645c3e2a9a92b82966265f0	owned	err 3 1	7	20
+a9ac67c3251a3165	owned	err 0 1	4	10
+2b39c342ac6242209f254125	borrowed	err 2 1	4	12
+63447a802f45259f32f0f0352ce2	owned	err 3 1	6	16
+64f0f064252f3863352045424534e2ac446463	borrowed	err 1 1	7	19
+3033304365613242342f9f2f2f2b4565ba417ac345ff	owned	err 10 1	8	24
+309f61392b64412063206425259ff02f62a93025	borrowed	err 1 1	7	20
+6266899f6534c325e2806739	owned	err 2 1	5	14
+363880	borrowed	err 2 1	1	3
+372b252532e238826541	owned	err 5 1	4	12
+653463807aac31	borrowed	err 3 1	3	7
+3320659ff03963626234ff	borrowed	err 3 1	4	11
+ff206132258044633720f7e2f0	owned	err 0 1	5	15
+2531822546256380	borrowed	err 2 1	3	8
+41c3252b427a6443	borrowed	err 1 1	3	8
+302080c39fe24482826165806746443430319d63	owned	err 2 1	8	22
+356382462046416537803238652f9f33	borrowed	err 2 1	6	16
+ffe225307a252f46ff3835ff3530334163f0	borrowed	err 0 1	6	18
+2f3020ff	borrowed	err 3 1	2	4
+2564ac	borrowed	err 2 1	1	3
+9f4482432035ff3345	borrowed	err 0 1	3	9
+4338822b6143a96332443445a9a941	owned	err 2 1	6	17
+67ac3743a933	borrowed	err 1 1	2	6
+309f6463e241a97a1238	owned	err 1 1	4	12
+61ac8035307a2f452b38384445656225e29f32ac45	borrowed	err 1 1	7	21
+a934e2253925313d803035e2418039a963	owned	err 0 1	7	19
+e2f043808063ff2f2b67802b31432b2b36253480ff39	borrowed	err 0 1	8	22
+31802525fffff09f2ff03634465eac	owned	err 1 1	6	17
+45342b6244806162fff08035ac7a633343	borrowed	err 5 1	6	17
+80303266ac9fbd663635ac	owned	err 0 1	5	13
+6138622ff0ff46	borrowed	err 4 1	3	7
+6520f03862333139	borrowed	err 2 1	3	8
+632025254a	owned	ok	3	7
+ff3325c3ff41369f35332f253360	owned	err 0 1	6	16
+9f3138ac25c32525e27a2f31e2803032	borrowed	err 0 1	6	16
+e1c3453266679f2b3038624338	owned	err 0 1	5	15
+458236e28262ac8046353243338042ff	borrowed	err 1 1	6	16
+44f0c33967c3252b433465ff466437ac7a61ac622544	borrowed	err 1 1	8	22
+43453437ff4141	borrowed	err 4 1	3	7
+6480252532c3ac257a452f25f06225827ac3632539ff	borrowed	err 1 1	8	22
+8225347a44e2383563646338363961ff	borrowed	err 0 1	6	16
+3144	borrowed	ok	1	2
+46e2626238253267466533	borrowed	err 1 1	4	11
+a939e7823465362b	owned	err 0 1	4	10
+6436f3e26773	owned	err 2 1	4	10
+31f0f02bcaf0424645	owned	err 1 1	4	11
+ac4263313035	borrowed	err 0 1	2	6
+8ce24125662f642ff030374843fff0422f	owned	err 0 1	7	21
+a96530807a6545acff9f4664	borrowed	err 0 1	4	12
+623730ee	owned	err 3 none	2	6
+203838353931452525252543acff3743c3368032	borrowed	err 12 1	7	20
+2525674141ac2bac4465	owned	err 5 1	4	12
+8045a9c8373932202b34f039822538ac4545353225	owned	err 0 1	8	23
+2f2f2b	borrowed	ok	1	3
+f080433831	borrowed	err 0 1	2	5
+3036257a2525e225359fd56531252b	owned	err 6 1	6	17
+3025447a25c38244e22f6534252b67	borrowed	err 8 1	5	15
+62339f34	borrowed	err 2 1	2	4
+f0a93267ff353735437a	borrowed	err 0 2	4	10
+4546452539209f2b6542362ff0412520c338	borrowed	err 6 1	6	18
+4535202f2530256625359f	borrowed	err 10 1	4	11
+317a7a67807a34643980418031614434612b8025	borrowed	err 4 1	7	20
+626434259ff062436633373034656580ffe243ac37f02f32	borrowed	err 4 1	8	24
+4663637a644562c36343a946642b35ac2ff08237e1	owned	err 7 1	8	23
+f025652b2b644425e2c364bc6161fff06146e23042e2	owned	err 0 1	8	24
+2b2b7a3725ff	borrowed	err 5 1	2	6
+f043624343423536823630363066822031	owned	err 0 1	7	19
+352fc3f025412541a99fa9	borrowed	err 2 1	4	11
+2a6541803235e29f367a6432a94136636238	owned	err 3 1	7	20
+2541676636442542674633442c433931	owned	ok	6	18
+366482347a2562ff6645364580a96482	borrowed	err 2 1	6	16
+43366446393064ff65616225	borrowed	err 7 1	4	12
+80373425366720336263f065438025ff31	owned	err 0 1	7	19
+66322025	borrowed	ok	2	4
+afff42f0434432803134ff418066	owned	err 0 1	6	16
+39342f67426625ff6265356180ac3937	borrowed	err 7 1	6	16
+329f6561343975257a31ff4280	owned	err 1 1	5	15
+ff25	borrowed	err 0 1	1	2
+8043	borrowed	err 0 1	1	2
+9f6235253880313531316362388239386682	borrowed	err 0 1	6	18
+422b3735acc364362b4139692564ffe2	owned	err 4 1	6	18
+2565e238ff2582a9326133a92b0a38302b343525	owned	err 2 1	8	22
+6730a934a9f02b	borrowed	err 2 1	3	7
+6361306139f0e2363234436f9f2041206739366261a9	owned	err 5 1	8	24
+30ac257a822ff0ac4120614633619f8038	borrowed	err 1 1	6	17
+2bff25ac387a20363046329f39e22f39c3	borrowed	err 1 1	6	17
+f0a936c33042ff459f	borrowed	err 0 2	3	9
+6343e4b9417a206225e2623863ac43	owned	err 2 2	7	19
+46674139462539	borrowed	ok	3	7
+2532	borrowed	ok	1	2
+4161256467433245413125ac64252b2f32434537312080	borrowed	err 11 1	8	23
+7a38	borrowed	ok	1	2
+3720e2	borrowed	err 2 none	1	3
+f04536429f4d6664306161ac67a9ac2537	owned	err 0 1	7	19
+2541f04238	borrowed	err 2 1	2	5
+6625a938e2396266ac358241252f	borrowed	err 2 1	5	14
+252bc32f433033ff3425ac382f	borrowed	err 2 1	5	13
+a97af08061	borrowed	err 0 1	2	5
+25e2f043322032	borrowed	err 1 1	3	7
+e2a937662f369fac8263332525	borrowed	err 0 2	5	13
+64258032444445803980ac2b3245f0422f6233	borrowed	err 2 1	7	19
+416132367aa931306482374644c3258061f0ac	borrowed	err 5 1	7	19
+2b36353834424566	borrowed	ok	3	8
+31619f38451ca943422f4525322533	owned	err 2 1	6	17
+389f343943208232c345	borrowed	err 1 1	4	10
+2067a96335e245ff63652034349f399f6337	borrowed	err 2 1	6	18
+ac353f35309f203837	owned	err 0 1	4	11
+45662538a962626762342b334161	borrowed	err 4 1	5	14
+ff312b633242352b36a9ffffa934443465422b7a20826125	borrowed	err 0 1	8	24
+41346146206663ac348032373535469f8220	borrowed	err 7 1	6	18
+65c3	borrowed	err 1 none	1	2
+2542	borrowed	ok	1	2
+20386420452b3838a966c7ac38424682383936	owned	err 8 1	7	21
+2f317aae39ab	owned	err 3 1	4	10
+ac65207a329f62	borrowed	err 0 1	3	7
+9f253925412b	borrowed	err 0 1	2	6
+9f6143643425e231624125a931673561	borrowed	err 0 1	6	16
+3620a980a9	borrowed	err 2 1	2	5
+a944613961f0f0934130632ff0f034413638434525	owned	err 0 1	8	23
+612f37	borrowed	ok	1	3
+613865389f25a9632bac6367444338203545a934	borrowed	err 4 1	7	20
+3636663764302580314530447a36442520203034206135	borrowed	err 7 1	8	23
+64c335	borrowed	err 1 1	1	3
+c3f0ac203638c3659fc33245304636322f25f0	borrowed	err 0 1	7	19
+2f25649f45ff62e2313365f0359f	borrowed	err 3 1	5	14
+42	borrowed	ok	1	1
+46ff66a9823235f0ac613233e2a9392f2b2f4267ac	borrowed	err 1 1	7	21
+673441373830804532a98f6332	owned	err 6 1	5	15
+38ff474562372e4131e267ac4639	owned	err 1 1	6	18
+e2a9f0252564	borrowed	err 0 2	2	6
+61307a9f322f646367	borrowed	err 3 1	3	9
+46a92544c330a99f3182c36e61	owned	err 1 1	5	15
+4680a93534	borrowed	err 1 1	2	5
+66f0802565822561822561ff463aac25379f6142	owned	err 1 1	8	22
+257a3363ffff7ae2434244c325612533e2258044f063	borrowed	err 4 1	8	22
+82ff	borrowed	err 0 1	1	2
+322f61ff66ff	borrowed	err 3 1	2	6
+c3662b252563a9377a34647a4234	borrowed	err 0 1	5	14
+80364635f064	borrowed	err 0 1	2	6
+a9252044314637aca9f03461	borrowed	err 0 1	4	12
+3233	borrowed	ok	1	2
+353539673264622580	borrowed	err 8 1	3	9
+447a42823645e16525322525352544	owned	err 3 1	6	17
+ac	borrowed	err 0 1	1	1
+30367aff9f7a37f030368261	borrowed	err 3 1	4	12
+459f35ffac439fc366ff2580f034612f642f39	borrowed	err 1 1	7	19
+6dc363f08246	owned	err 1 1	3	8
+39257aac	borrowed	err 3 1	2	4
+30	borrowed	ok	1	1
+4533302b65c3462f6280f0f064ac6135	borrowed	err 5 1	6	16
+6241ff3133c3ac6266656536f0	borrowed	err 2 1	5	13
+256682453844a9652b432b336439659f7a2b2fff45	borrowed	err 2 1	7	21
+38	borrowed	ok	1	1
+f080	borrowed	err 0 1	1	2
+43332f6143f030432b3464	borrowed	err 5 1	4	11
+25c33039f080342b35ff643239a9302533c380658045	owned	err 1 1	8	24
+3967a934c3ffff3445663736448282382b34	borrowed	err 2 1	6	18
+80f043	borrowed	err 0 1	1	3
+64bf41	owned	err 1 1	2	5
+323035393345f564646634d437258245	owned	err 6 1	7	20
+452f464342612539ac7a39467a9fff80	owned	err 8 1	6	18
+44252562e2334565ff2537252b822b3161253225	borrowed	err 4 1	7	20
+252bff3880664525a9ac34fa42433880ac6363307a	owned	err 2 1	8	23
+652b38	borrowed	ok	1	3
+36f065432b7a25	borrowed	err 1 1	3	7
+412f653563329f619f7a35	borrowed	err 6 1	4	11
+2563c3304235ff2fac303025	borrowed	err 2 1	4	12
+a9e244323444448220623442617a36	borrowed	err 0 1	5	15
+621c7a	owned	ok	2	5
+31306642393665208a4146256420a9fd623231ff	owned	err 8 1	8	24
+ff7632252f824538e2f03837ff2f	owned	err 0 1	6	16
+6361e234416333fa	owned	err 2 1	4	10
+82e2207a443344ac454433	borrowed	err 0 1	4	11
+6725332fc3259f25e266377a42e2203261636141433520	borrowed	err 4 1	8	23
+2566252b8232253567a982254625e2356225412b363633	borrowed	err 4 1	8	23
+f0629f43ff457a3045209fff39	borrowed	err 0 1	5	13
+3745c3652b25ac436539ffc36544622f432b612545f09f61	borrowed	err 2 1	8	24
+7af06754653225	owned	err 1 1	3	9
+42f0ac82252f3825ac3235416436	borrowed	err 1 3	5	14
+ff674125662f7a44a966332b67	borrowed	err 0 1	5	13
+3061c34265ac45803925e2	borrowed	err 2 1	4	11
+80827a253825c165	owned	err 0 1	4	10
+364435	borrowed	ok	1	3
+63c3334235257a6432e230	borrowed	err 1 1	4	11
+363130392b9fa96265427a2525342025ac44a96163e225	borrowed	err 5 1	8	23
+3442629f9f38de41ffe27a	owned	err 3 1	5	13
+25e22542ff4666e2f06282f025f04342	owned	err 1 1	6	18
+25806445ff673265e2444134	borrowed	err 1 1	4	12
+674146453420	borrowed	ok	2	6
+652f2b463561669fff322520e239ac43f0	borrowed	err 7 1	6	17
+61	borrowed	ok	1	1
+35f067442fa9312b2544	borrowed	err 1 1	4	10
+e28267	borrowed	err 0 2	1	3
+38acac6180	borrowed	err 1 1	2	5
+ff2f62252b386664c3822b33	borrowed	err 0 1	4	12
+429fac64453866ff252b6263459f412042454280c3	borrowed	err 1 1	7	21
+7a4242a92b3246ac	borrowed	err 3 1	3	8
+3641c33380	borrowed	err 2 1	2	5
+3862ff4325ff65250f393142393925a964632561	owned	err 2 1	8	24
+3833307a317a2b6539444532433467a97a2564	borrowed	err 15 1	7	19
+62323045ffff	borrowed	err 4 1	2	6
+e8388042eb	owned	err 0 1	3	9
+36803037	borrowed	err 1 1	2	4
+6163342f25ac376146	borrowed	err 5 1	3	9
+43207a453163f0302b2be2f062457e7af0ac4425209f	owned	err 6 1	8	24
+3442252045257a4534372b6538803561666625bd2b	owned	err 13 1	8	23
+394431	borrowed	ok	1	3
+6563204141ff8041	borrowed	err 5 1	3	8
+39468f44803167642ffff046664638658082e2ac43ff	owned	err 2 1	8	24
+35414525437a4137ce80c32f6342424234	owned	err 10 1	7	19
+82422bff61632b2f6663447a4182427d35	owned	err 0 1	7	19
+9f3635fff0ff7c65372544	owned	err 0 1	5	13
+3337	borrowed	ok	1	2
+36203931a9259f62e2ffe2c3ac31344436677a	borrowed	err 4 1	7	19
+32a980	borrowed	err 1 1	1	3
+44427a6735826130	borrowed	err 5 1	3	8
+2b419f30	borrowed	err 2 1	2	4
+c3e220644682	borrowed	err 0 1	2	6
+803031364320427a653045c332ff4337	borrowed	err 0 1	6	16
+36e26133acff4233a92b2563c32b	borrowed	err 1 1	5	14
+2565	borrowed	ok	1	2
+62256282376125	borrowed	err 3 1	3	7
+413462336644ac37616334629f2f678025a9	borrowed	err 6 1	6	18
+359f2b25a9633125259145396464f080	owned	err 1 1	6	18
+818bf04225647a3845252b6245	owned	err 0 1	6	17
+8020c36382652025a9666234358045ac	borrowed	err 0 1	6	16
+34a942ff31	borrowed	err 1 1	2	5
+62	borrowed	ok	1	1
+f02535ca82e2f08025377a2b452f42a9822b6742	owned	err 0 1	8	22
+826520ac20ff7a9f2582626291323433ff6444	owned	err 0 1	7	21
+349f3382ff677aff8033372be265c3	borrowed	err 1 1	5	15
+3466257ac365	borrowed	err 4 1	2	6
+614246417a6667412025ac35f03531627ae2	borrowed	err 10 1	6	18
+7a	borrowed	ok	1	1
+352525ac34a9202f654233304635	borrowed	err 3 1	5	14
+4637432525f036e2ffa982322b8037444131	borrowed	err 5 1	6	18
+9fe2	borrowed	err 0 1	1	2
+326546a92b443744ff9f3465e239a9a96567	borrowed	err 3 1	6	18
+648037333865	borrowed	err 1 1	2	6
+663631467a304532362bac257af041c36382acca37	owned	err 10 1	8	23
+679f634264f03580354162	borrowed	err 1 1	4	11
+464225f025f0413867	borrowed	err 3 1	3	9
+467a374365c345358065	borrowed	err 5 1	4	10
+452038462b25632033308046	borrowed	err 10 1	4	12
+2525e23567	borrowed	err 2 1	2	5
+39a965643732257a45a94163626261	borrowed	err 1 1	5	15
+63623315f02f82ff36a7	owned	err 4 1	5	14
+9f35ff332fc33234252f39c36325a963	borrowed	err 0 1	6	16
+63314643e2397a33ac2042302b332f252532	borrowed	err 4 1	6	18
+25312f25	borrowed	ok	2	4
+456238a9a98045	borrowed	err 3 1	3	7
+204162433865f035468b25ff36334433314436462b	owned	err 6 1	8	23
+43ac257a366663f08025322532	borrowed	err 1 1	5	13
+252b306546f03430	borrowed	err 5 1	3	8
+ff206325206725ac	borrowed	err 0 1	3	8
+c625ff45804437672561a93e2525a9	owned	err 0 1	7	19
+6437e2e22be2373020456520622039a9ff3930349f39a9	borrowed	err 2 1	8	23
+3638386225	borrowed	ok	2	5
+33632b63414343644341422f6433652fc335612b257a6146	borrowed	err 16 1	8	24
+612be2388066312020	borrowed	err 2 1	3	9
+4133f045c33945	borrowed	err 2 1	3	7
+3031363125ac34612f33669f9fa9	borrowed	err 5 1	5	14
+6361676132	borrowed	ok	2	5
+36626136ff2036ab662b25612542f044	owned	err 4 1	6	18
+436531ff43674238f025ffff	borrowed	err 3 1	4	12
+7a62259f7a6431ff9fc3356633653843396243643434	borrowed	err 3 1	8	22
+fc	owned	err 0 1	1	3
+463920	borrowed	ok	1	3
+2531ac38c32564a98037ff3539379f25803735	borrowed	err 2 1	7	19
+6246ff338246f09f2f2f629f64e2e28282804635	borrowed	err 2 1	7	20
+3661a94537f04433f035252525379f9f4539ffa925e225	borrowed	err 2 1	8	23
+65822031412334393161e2339f25c32542	owned	err 1 1	7	19
+647a61636244342f31ac6135c343ac423846822525	borrowed	err 9 1	7	21
+25612b45	borrowed	ok	2	4
+6170703a2f2f666163652e747466	borrowed	ok	5	14
+666163652e747466	borrowed	ok	3	8
+6170703a2f2f6f6e652e747466	borrowed	ok	5	13
+6f6e652e747466	borrowed	ok	3	7
+6170703a2f2f74776f2e747466	borrowed	ok	5	13
+74776f2e747466	borrowed	ok	3	7
+61737364733a2f2f666f6f	borrowed	ok	4	11
+666f6f	borrowed	ok	1	3
+61737365743a2f2f	borrowed	ok	3	8
+61737365743a2f2f2e2e2f6d6274696c65732f67656f6772617068792d636c6173732d706e672e6d6274696c6573	owned	ok	17	50
+2e2e2f6d6274696c65732f67656f6772617068792d636c6173732d706e672e6d6274696c6573	owned	ok	14	42
+61737365743a2f2f2f6574632f706173737764	owned	ok	7	21
+2f6574632f706173737764	owned	ok	5	13
+61737365743a2f2f6e6f6e656d707479	owned	ok	6	18
+6e6f6e656d707479	owned	ok	4	10
+61737365743a2f2f2e2e2f6d6274696c65732f67656f6772617068792d636c6173732d706e672e6d6274696c6573	owned	ok	16	48
+2e2e2f6d6274696c65732f67656f6772617068792d636c6173732d706e672e6d6274696c6573	owned	ok	14	40
+61737365743a2f2f2e2e5c6d6274696c65735c67656f6772617068792d636c6173732d706e672e6d6274696c6573	owned	ok	17	50
+2e2e5c6d6274696c65735c67656f6772617068792d636c6173732d706e672e6d6274696c6573	owned	ok	14	42
+61737365743a2f2f2e2e2f6d6274696c65732f67656f6772617068792d636c6173732d706e672e6d6274696c6573	borrowed	ok	16	46
+2e2e2f6d6274696c65732f67656f6772617068792d636c6173732d706e672e6d6274696c6573	borrowed	ok	13	38
+61737365743a2f2f2e2f6e6f6e656d707479	borrowed	ok	6	18
+2e2f6e6f6e656d707479	borrowed	ok	4	10
+61737365743a2f2f2f	borrowed	ok	3	9
+2f	borrowed	ok	1	1
+61737365743a2f2f2f6e6f6e656d707479	borrowed	ok	6	17
+2f6e6f6e656d707479	borrowed	ok	3	9
+6e6f6e656d707479	borrowed	ok	3	8
+61737365743a2f2f2f74657374	borrowed	ok	5	13
+2f74657374	borrowed	ok	2	5
+74657374	borrowed	ok	2	4
+61737365743a2f2f544553545f444154412f66697874757265732f67656f6a736f6e2f706f696e742e6a736f6e	borrowed	ok	15	45
+544553545f444154412f66697874757265732f67656f6a736f6e2f706f696e742e6a736f6e	borrowed	ok	13	37
+61737365743a2f2f61	borrowed	ok	3	9
+61737365743a2f2f6361722e676c62	borrowed	ok	5	15
+6361722e676c62	borrowed	ok	3	7
+61737365743a2f2f6361722e706e67	borrowed	ok	5	15
+6361722e706e67	borrowed	ok	3	7
+61737365743a2f2f6361722e747874	borrowed	ok	5	15
+6361722e747874	borrowed	ok	3	7
+61737365743a2f2f636f6d706f73655265736f75726365732f6f72672e6d61706c696272652e636f6d706f73652e64656d6f6170702e67656e6572617465642e7265736f75726365732f66696c65732f7374796c65732f636f6c6f7266756c2e6a736f6e	borrowed	ok	34	100
+636f6d706f73655265736f75726365732f6f72672e6d61706c696272652e636f6d706f73652e64656d6f6170702e67656e6572617465642e7265736f75726365732f66696c65732f7374796c65732f636f6c6f7266756c2e6a736f6e	borrowed	ok	31	92
+61737365743a2f2f6469726563746f7279	borrowed	ok	6	17
+6469726563746f7279	borrowed	ok	3	9
+61737365743a2f2f6469726563746f72792f2e2e2f2e2e2f6d6274696c65732f67656f6772617068792d636c6173732d706e672e6d6274696c6573	borrowed	ok	20	59
+6469726563746f72792f2e2e2f2e2e2f6d6274696c65732f67656f6772617068792d636c6173732d706e672e6d6274696c6573	borrowed	ok	17	51
+61737365743a2f2f646f65735f6e6f745f6578697374	borrowed	ok	8	22
+646f65735f6e6f745f6578697374	borrowed	ok	5	14
+61737365743a2f2f656d707479	borrowed	ok	5	13
+656d707479	borrowed	ok	2	5
+61737365743a2f2f6573636170655f6c696e6b	borrowed	ok	7	19
+6573636170655f6c696e6b	borrowed	ok	4	11
+61737365743a2f2f6578616d706c652e6a736f6e	borrowed	ok	7	20
+6578616d706c652e6a736f6e	borrowed	ok	4	12
+61737365743a2f2f666f6e74732f4e6f746f53616e734a502d526567756c61722e6f7466	borrowed	ok	12	36
+666f6e74732f4e6f746f53616e734a502d526567756c61722e6f7466	borrowed	ok	10	28
+61737365743a2f2f676c797068732f4e6f746f2053616e7320526567756c61722f302d3235352e706266	owned	ok	16	46
+676c797068732f4e6f746f2053616e7320526567756c61722f302d3235352e706266	owned	ok	13	38
+61737365743a2f2f6bc3a920e59cb0e59bb32fe382b9e382bfe382a4e383ab2e6a736f6e3f763d31	owned	ok	28	82
+6bc3a920e59cb0e59bb32fe382b9e382bfe382a4e383ab2e6a736f6e3f763d31	owned	ok	25	74
+6bc3a920e59cb0e59bb32fe382b9e382bfe382a4e383ab2e6a736f6e	owned	ok	24	70
+61737365743a2f2f6c6f63616c2e747466	borrowed	ok	6	17
+6c6f63616c2e747466	borrowed	ok	3	9
+61737365743a2f2f6e6f6e656d707479	borrowed	ok	6	16
+61737365743a2f2f6e6f6e656d70747900	owned	ok	7	19
+6e6f6e656d70747900	owned	ok	4	11
+61737365743a2f2f6e6f6e656d7074793f763d312366726167	borrowed	ok	9	25
+6e6f6e656d7074793f763d312366726167	borrowed	ok	6	17
+61737365743a2f2f6f6b5f6c696e6b	borrowed	ok	5	15
+6f6b5f6c696e6b	borrowed	ok	3	7
+61737365743a2f2f7075636b2e747874	borrowed	ok	6	16
+7075636b2e747874	borrowed	ok	3	8
+61737365743a2f2f737072697465732f6f666d5f663338342f6f666d	borrowed	ok	10	28
+737072697465732f6f666d5f663338342f6f666d	borrowed	ok	7	20
+61737365743a2f2f7374796c652e6a736f6e	borrowed	ok	6	18
+7374796c652e6a736f6e	borrowed	ok	4	10
+637573746f6d3a2f2f	borrowed	ok	3	9
+637573746f6d3a2f2f636163686564	borrowed	ok	5	15
+636163686564	borrowed	ok	2	6
+637573746f6d3a2f2f64726f70706564	borrowed	ok	6	16
+64726f70706564	borrowed	ok	3	7
+637573746f6d3a2f2f68656c64	borrowed	ok	5	13
+68656c64	borrowed	ok	2	4
+637573746f6d3a2f2f68656c642e6a736f6e	borrowed	ok	6	18
+68656c642e6a736f6e	borrowed	ok	3	9
+637573746f6d3a2f2f696e6c696e65	borrowed	ok	5	15
+696e6c696e65	borrowed	ok	2	6
+637573746f6d3a2f2f6c617465	borrowed	ok	5	13
+6c617465	borrowed	ok	2	4
+637573746f6d3a2f2f6c696e676572696e67	borrowed	ok	6	18
+6c696e676572696e67	borrowed	ok	3	9
+637573746f6d3a2f2f6e65766572	borrowed	ok	5	14
+6e65766572	borrowed	ok	2	5
+637573746f6d3a2f2f7374796c652e6a736f6e	borrowed	ok	7	19
+637573746f6d3a2f2f7374796c65732f656d707479	borrowed	ok	7	21
+7374796c65732f656d707479	borrowed	ok	4	12
+66696c653a2f2f	borrowed	ok	3	7
+66696c653a2f2f2f433a2fff2e6a736f6e	owned	err 11 1	7	19
+2f433a2fff2e6a736f6e	owned	err 4 1	4	12
+433a2fff2e6a736f6e	owned	err 3 1	4	11
+66696c653a2f2f2f61	borrowed	ok	3	9
+2f61	borrowed	ok	1	2
+66696c653a2f2f2f612e62696e	borrowed	ok	5	13
+2f612e62696e	borrowed	ok	2	6
+612e62696e	borrowed	ok	2	5
+66696c653a2f2f2f612f622e6a736f6e	borrowed	ok	6	16
+2f612f622e6a736f6e	borrowed	ok	3	9
+612f622e6a736f6e	borrowed	ok	3	8
+66696c653a2f2f2f6574632f686f737473	borrowed	ok	6	17
+2f6574632f686f737473	borrowed	ok	4	10
+6574632f686f737473	borrowed	ok	3	9
+66696c653a2f2f2f6574632f706173737764	borrowed	ok	6	18
+2f6574632f706173737764	borrowed	ok	4	11
+6574632f706173737764	borrowed	ok	4	10
+66696c653a2f2f2f6d6f64656c732f6361722e676c62	borrowed	ok	8	22
+2f6d6f64656c732f6361722e676c62	borrowed	ok	5	15
+6d6f64656c732f6361722e676c62	borrowed	ok	5	14
+66696c653a2f2f2f71756172746572732e6d70343f746f6b656e3d70726976617465	borrowed	ok	12	34
+2f71756172746572732e6d70343f746f6b656e3d70726976617465	borrowed	ok	9	27
+71756172746572732e6d7034	borrowed	ok	4	12
+66696c653a2f2f2f7374796c652f6361722e676c62	borrowed	ok	7	21
+2f7374796c652f6361722e676c62	borrowed	ok	5	14
+7374796c652f6361722e676c62	borrowed	ok	5	13
+66696c653a2f2f2f74657374	borrowed	ok	4	12
+66696c653a2f2f656d707479	borrowed	ok	4	12
+66696c653a2f2f6578616d706c652e6a736f6e	borrowed	ok	7	19
+66696c653a2f2f766964656f	borrowed	ok	4	12
+766964656f	borrowed	ok	2	5
+666978747572653a2f2f636f6c6f72732e7765626d	borrowed	ok	7	21
+636f6c6f72732e7765626d	borrowed	ok	4	11
+666978747572653a2f2f696d6167652e706e67	borrowed	ok	7	19
+696d6167652e706e67	borrowed	ok	3	9
+666978747572653a2f2f706f696e74732e67656f6a736f6e	borrowed	ok	8	24
+706f696e74732e67656f6a736f6e	borrowed	ok	5	14
+666978747572653a2f2f7365636f6e642e67656f6a736f6e	borrowed	ok	8	24
+7365636f6e642e67656f6a736f6e	borrowed	ok	5	14
+666978747572653a2f2f74696c65732e6a736f6e	borrowed	ok	7	20
+74696c65732e6a736f6e	borrowed	ok	4	10
+666978747572653a2f2f766964656f2e6d7034	borrowed	ok	7	19
+766964656f2e6d7034	borrowed	ok	3	9
+666978747572653a2f2f766964656f2e7765626d	borrowed	ok	7	20
+766964656f2e7765626d	borrowed	ok	4	10
+666c69653a2f2f666f6f	borrowed	ok	4	10
+6674703a2f2f66696c65732e6c6f63616c686f73742f61	borrowed	ok	8	23
+66696c65732e6c6f63616c686f73742f61	borrowed	ok	6	17
+687474703a2f2f	borrowed	ok	3	7
+687474703a2f2f2f61	borrowed	ok	3	9
+687474703a2f2f3132372e302e302e313a312f74657374	borrowed	ok	8	23
+3132372e302e302e313a312f74657374	borrowed	ok	6	16
+687474703a2f2f3132372e302e302e313a312f756e73616665	borrowed	ok	9	25
+3132372e302e302e313a312f756e73616665	borrowed	ok	6	18
+687474703a2f2f3132372e302e302e313a333030302f302d302d302e766563746f722e706266	borrowed	ok	13	38
+3132372e302e302e313a333030302f302d302d302e766563746f722e706266	borrowed	ok	11	31
+687474703a2f2f3132372e302e302e313a333030302f67656f6a736f6e2e6a736f6e	borrowed	ok	12	34
+3132372e302e302e313a333030302f67656f6a736f6e2e6a736f6e	borrowed	ok	9	27
+687474703a2f2f3132372e302e302e313a333030302f72616461722e676966	borrowed	ok	11	31
+3132372e302e302e313a333030302f72616461722e676966	borrowed	ok	8	24
+687474703a2f2f3132372e302e302e313a333030302f737072697465	borrowed	ok	10	28
+3132372e302e302e313a333030302f737072697465	borrowed	ok	7	21
+687474703a2f2f3132372e302e302e313a333030302f737472656574732e6a736f6e	borrowed	ok	12	34
+3132372e302e302e313a333030302f737472656574732e6a736f6e	borrowed	ok	9	27
+687474703a2f2f3132372e302e302e313a333030302f7374796c652e6a736f6e	borrowed	ok	11	32
+3132372e302e302e313a333030302f7374796c652e6a736f6e	borrowed	ok	9	25
+687474703a2f2f3132372e302e302e313a333030302f74696c653f62626f783d302c34352c34352c3930	borrowed	ok	14	42
+3132372e302e302e313a333030302f74696c653f62626f783d302c34352c34352c3930	borrowed	ok	12	35
+3132372e302e302e313a333030302f74696c65	borrowed	ok	7	19
+687474703a2f2f5b3a3a315d3a383038302f61	borrowed	ok	7	19
+5b3a3a315d3a383038302f61	borrowed	ok	4	12
+687474703a2f2f5b3a3a315d3a383038302f62	borrowed	ok	7	19
+5b3a3a315d3a383038302f62	borrowed	ok	4	12
+687474703a2f2f5b3a3a315d3a383038312f62	borrowed	ok	7	19
+5b3a3a315d3a383038312f62	borrowed	ok	4	12
+687474703a2f2f6578616d706c652e636f6d	borrowed	ok	6	18
+6578616d706c652e636f6d	borrowed	ok	4	11
+687474703a2f2f6578616d706c652e636f6d2f	borrowed	ok	7	19
+6578616d706c652e636f6d2f	borrowed	ok	4	12
+687474703a2f2f6578616d706c652e636f6d2f302e706e67	borrowed	ok	8	24
+6578616d706c652e636f6d2f302e706e67	borrowed	ok	6	17
+687474703a2f2f6578616d706c652e636f6d2f302f302f302e706266	borrowed	ok	10	28
+6578616d706c652e636f6d2f302f302f302e706266	borrowed	ok	7	21
+687474703a2f2f6578616d706c652e636f6d2f30302e706e67	borrowed	ok	9	25
+6578616d706c652e636f6d2f30302e706e67	borrowed	ok	6	18
+687474703a2f2f6578616d706c652e636f6d2f3031313132332e706e67	borrowed	ok	10	29
+6578616d706c652e636f6d2f3031313132332e706e67	borrowed	ok	8	22
+687474703a2f2f6578616d706c652e636f6d2f30323330313332323133303030303233302e706e67	borrowed	ok	14	40
+6578616d706c652e636f6d2f30323330313332323133303030303233302e706e67	borrowed	ok	11	33
+687474703a2f2f6578616d706c652e636f6d2f30332e706e67	borrowed	ok	9	25
+6578616d706c652e636f6d2f30332e706e67	borrowed	ok	6	18
+687474703a2f2f6578616d706c652e636f6d2f31	borrowed	ok	7	20
+6578616d706c652e636f6d2f31	borrowed	ok	5	13
+687474703a2f2f6578616d706c652e636f6d2f312f312f303f62626f783d302c302c39302c3930	borrowed	ok	13	39
+6578616d706c652e636f6d2f312f312f303f62626f783d302c302c39302c3930	borrowed	ok	11	32
+6578616d706c652e636f6d2f312f312f30	borrowed	ok	6	17
+687474703a2f2f6578616d706c652e636f6d2f312f312f313f62626f783d302c302c39302c3930	borrowed	ok	13	39
+6578616d706c652e636f6d2f312f312f313f62626f783d302c302c39302c3930	borrowed	ok	11	32
+6578616d706c652e636f6d2f312f312f31	borrowed	ok	6	17
+687474703a2f2f6578616d706c652e636f6d2f31322f332f312f322e6d7674	borrowed	ok	11	31
+6578616d706c652e636f6d2f31322f332f312f322e6d7674	borrowed	ok	8	24
+687474703a2f2f6578616d706c652e636f6d2f313f62626f783d302c302c39302c3930	borrowed	ok	12	35
+6578616d706c652e636f6d2f313f62626f783d302c302c39302c3930	borrowed	ok	10	28
+687474703a2f2f6578616d706c652e636f6d2f332f312f322e706e67	borrowed	ok	10	28
+6578616d706c652e636f6d2f332f312f322e706e67	borrowed	ok	7	21
+687474703a2f2f6578616d706c652e636f6d2f332f312f324032782e706e67	borrowed	ok	11	31
+6578616d706c652e636f6d2f332f312f324032782e706e67	borrowed	ok	8	24
+687474703a2f2f6578616d706c652e636f6d2f332f312f354032782e706e67	borrowed	ok	11	31
+6578616d706c652e636f6d2f332f312f354032782e706e67	borrowed	ok	8	24
+687474703a2f2f6578616d706c652e636f6d2f342f372f363f62626f783d2d3532343238382c2d313034383537362c302c2d353234323838	borrowed	ok	19	56
+6578616d706c652e636f6d2f342f372f363f62626f783d2d3532343238382c2d313034383537362c302c2d353234323838	borrowed	ok	17	49
+6578616d706c652e636f6d2f342f372f36	borrowed	ok	6	17
+687474703a2f2f6578616d706c652e636f6d2f3f62626f783d2d32303033373530382e3334323738393234342c302c302c32303033373530382e333432373839323434	borrowed	ok	23	67
+6578616d706c652e636f6d2f3f62626f783d2d32303033373530382e3334323738393234342c302c302c32303033373530382e333432373839323434	borrowed	ok	20	60
+687474703a2f2f6578616d706c652e636f6d2f3f62626f783d2d39302c2d39302c302c30	borrowed	ok	12	36
+6578616d706c652e636f6d2f3f62626f783d2d39302c2d39302c302c30	borrowed	ok	10	29
+687474703a2f2f6578616d706c652e636f6d2f3f62626f783d302c302c39302c3930	borrowed	ok	12	34
+6578616d706c652e636f6d2f3f62626f783d302c302c39302c3930	borrowed	ok	9	27
+687474703a2f2f6578616d706c652e636f6d2f3f62626f783d34352c2d39302c39302c2d3435	borrowed	ok	13	38
+6578616d706c652e636f6d2f3f62626f783d34352c2d39302c39302c2d3435	borrowed	ok	11	31
+687474703a2f2f6578616d706c652e636f6d2f4f70656e2053616e732c63c3b82f302d323535	owned	ok	16	46
+6578616d706c652e636f6d2f4f70656e2053616e732c63c3b82f302d323535	owned	ok	13	39
+687474703a2f2f6578616d706c652e636f6d2f616d6269656e74312e6a736f6e	borrowed	ok	11	32
+6578616d706c652e636f6d2f616d6269656e74312e6a736f6e	borrowed	ok	9	25
+687474703a2f2f6578616d706c652e636f6d2f616d6269656e74322e6a736f6e	borrowed	ok	11	32
+6578616d706c652e636f6d2f616d6269656e74322e6a736f6e	borrowed	ok	9	25
+687474703a2f2f6578616d706c652e636f6d2f626967	borrowed	ok	8	22
+6578616d706c652e636f6d2f626967	borrowed	ok	5	15
+687474703a2f2f6578616d706c652e636f6d2f636f6d707265737369626c65	borrowed	ok	11	31
+6578616d706c652e636f6d2f636f6d707265737369626c65	borrowed	ok	8	24
+687474703a2f2f6578616d706c652e636f6d2f696e636f6d707265737369626c65	borrowed	ok	11	33
+6578616d706c652e636f6d2f696e636f6d707265737369626c65	borrowed	ok	9	26
+687474703a2f2f6578616d706c652e636f6d2f6e6f436f6e74656e74	borrowed	ok	10	28
+6578616d706c652e636f6d2f6e6f436f6e74656e74	borrowed	ok	7	21
+687474703a2f2f6578616d706c652e636f6d2f737072697465	borrowed	ok	9	25
+6578616d706c652e636f6d2f737072697465	borrowed	ok	6	18
+687474703a2f2f6578616d706c652e636f6d2f73707269746523667261676d656e743f69676e6f7265643d74727565	borrowed	ok	16	47
+6578616d706c652e636f6d2f73707269746523667261676d656e743f69676e6f7265643d74727565	borrowed	ok	14	40
+687474703a2f2f6578616d706c652e636f6d2f7370726974653f71756572793d74727565	borrowed	ok	12	36
+6578616d706c652e636f6d2f7370726974653f71756572793d74727565	borrowed	ok	10	29
+687474703a2f2f6578616d706c652e636f6d2f7370726974653f71756572793d7472756523667261676d656e74	borrowed	ok	15	45
+6578616d706c652e636f6d2f7370726974653f71756572793d7472756523667261676d656e74	borrowed	ok	13	38
+687474703a2f2f6578616d706c652e636f6d2f7370726974654032782e6a736f6e	borrowed	ok	11	33
+6578616d706c652e636f6d2f7370726974654032782e6a736f6e	borrowed	ok	9	26
+687474703a2f2f6578616d706c652e636f6d2f7370726974654032782e6a736f6e3f71756572793d74727565	borrowed	ok	15	44
+6578616d706c652e636f6d2f7370726974654032782e6a736f6e3f71756572793d74727565	borrowed	ok	13	37
+687474703a2f2f6578616d706c652e636f6d2f7370726974654032782e706e67	borrowed	ok	11	32
+6578616d706c652e636f6d2f7370726974654032782e706e67	borrowed	ok	9	25
+687474703a2f2f6578616d706c652e636f6d2f7370726974654032782e706e673f71756572793d74727565	borrowed	ok	15	43
+6578616d706c652e636f6d2f7370726974654032782e706e673f71756572793d74727565	borrowed	ok	12	36
+687474703a2f2f6578616d706c652e636f6d2f737461636b2f302d323535	borrowed	ok	10	30
+6578616d706c652e636f6d2f737461636b2f302d323535	borrowed	ok	8	23
+687474703a2f2f6578616d706c652e636f6d2f7374796c652e6a736f6e	borrowed	ok	10	29
+6578616d706c652e636f6d2f7374796c652e6a736f6e	borrowed	ok	8	22
+687474703a2f2f6578616d706c652e636f6d2f74696c652e706266	borrowed	ok	9	27
+6578616d706c652e636f6d2f74696c652e706266	borrowed	ok	7	20
+687474703a2f2f6578616d706c652e636f6d2f782e6a736f6e	borrowed	ok	9	25
+6578616d706c652e636f6d2f782e6a736f6e	borrowed	ok	6	18
+687474703a2f2f6578616d706c652e696e76616c6964	borrowed	ok	8	22
+6578616d706c652e696e76616c6964	borrowed	ok	5	15
+687474703a2f2f6578616d706c652e696e76616c69642f6f726967696e616c	borrowed	ok	11	31
+6578616d706c652e696e76616c69642f6f726967696e616c	borrowed	ok	8	24
+687474703a2f2f6578616d706c652e696e76616c69642f73746f726564	borrowed	ok	10	29
+6578616d706c652e696e76616c69642f73746f726564	borrowed	ok	8	22
+687474703a2f2f6578616d706c652e696e76616c69642f7374796c652e6a736f6e	borrowed	ok	11	33
+6578616d706c652e696e76616c69642f7374796c652e6a736f6e	borrowed	ok	9	26
+687474703a2f2f6578616d706c652e696e76616c69642f74657374	borrowed	ok	9	27
+6578616d706c652e696e76616c69642f74657374	borrowed	ok	7	20
+687474703a2f2f6578616d706c652e696e76616c69642f766f6c6174696c65	borrowed	ok	11	31
+6578616d706c652e696e76616c69642f766f6c6174696c65	borrowed	ok	8	24
+687474703a2f2f6578616d706c652e746573742f61	borrowed	ok	7	21
+6578616d706c652e746573742f61	borrowed	ok	5	14
+687474703a2f2f6578616d706c652e746573743f61	borrowed	ok	7	21
+6578616d706c652e746573743f61	borrowed	ok	5	14
+6578616d706c652e74657374	borrowed	ok	4	12
+687474703a2f2f6669727374	borrowed	ok	4	12
+6669727374	borrowed	ok	2	5
+687474703a2f2f68616e67696e672e746573742f7374796c652e6a736f6e	borrowed	ok	10	30
+68616e67696e672e746573742f7374796c652e6a736f6e	borrowed	ok	8	23
+687474703a2f2f686f73742e6c6f63616c686f7374	borrowed	ok	7	21
+686f73742e6c6f63616c686f7374	borrowed	ok	5	14
+687474703a2f2f686f73742e6c6f63616c686f73742f632e6a736f6e	borrowed	ok	10	28
+686f73742e6c6f63616c686f73742f632e6a736f6e	borrowed	ok	7	21
+687474703a2f2f686f73742e6c6f63616c686f73743f71	borrowed	ok	8	23
+686f73742e6c6f63616c686f73743f71	borrowed	ok	6	16
+687474703a2f2f6c6f63616c686f73743a323930302f	borrowed	ok	8	22
+6c6f63616c686f73743a323930302f	borrowed	ok	5	15
+687474703a2f2f6c6f63616c686f73743a323930302f74696c65732f302d302d302e6d7674	borrowed	ok	13	37
+6c6f63616c686f73743a323930302f74696c65732f302d302d302e6d7674	borrowed	ok	10	30
+687474703a2f2f6c6f63616c686f73743a323930312f6e6570616c2f31332d312d322e6d7674	borrowed	ok	13	38
+6c6f63616c686f73743a323930312f6e6570616c2f31332d312d322e6d7674	borrowed	ok	11	31
+687474703a2f2f6d617065616b2e746573742f7374796c652e6a736f6e	borrowed	ok	10	29
+6d617065616b2e746573742f7374796c652e6a736f6e	borrowed	ok	8	22
+687474703a2f2f6d7974696c6573	borrowed	ok	5	14
+6d7974696c6573	borrowed	ok	3	7
+687474703a2f2f6e6f77686572652e696e76616c6964	borrowed	ok	8	22
+6e6f77686572652e696e76616c6964	borrowed	ok	5	15
+687474703a2f2f6e6f77686572652e696e76616c69642f626c6f636b65642e6a736f6e	borrowed	ok	12	35
+6e6f77686572652e696e76616c69642f626c6f636b65642e6a736f6e	borrowed	ok	10	28
+687474703a2f2f6e6f77686572652e696e76616c69642f7374796c652e6a736f6e	borrowed	ok	11	33
+6e6f77686572652e696e76616c69642f7374796c652e6a736f6e	borrowed	ok	9	26
+687474703a2f2f6e6f77686572652e696e76616c69642f7374796c652e6a736f6e3f32	borrowed	ok	12	35
+6e6f77686572652e696e76616c69642f7374796c652e6a736f6e3f32	borrowed	ok	10	28
+687474703a2f2f706f696e7473	borrowed	ok	5	13
+706f696e7473	borrowed	ok	2	6
+687474703a2f2f7365636f6e64	borrowed	ok	5	13
+7365636f6e64	borrowed	ok	2	6
+687474703a2f2f736f6d652d75726c	borrowed	ok	5	15
+736f6d652d75726c	borrowed	ok	3	8
+687474703a2f2f736f757263652d75726c2e657874	borrowed	ok	7	21
+736f757263652d75726c2e657874	borrowed	ok	5	14
+687474703a2f2f7374796c65	borrowed	ok	4	12
+7374796c65	borrowed	ok	2	5
+687474703a2f2f75726c	borrowed	ok	4	10
+75726c	borrowed	ok	1	3
+687474703a2f2f75736572406578616d706c652e746573743a38302362	borrowed	ok	10	29
+75736572406578616d706c652e746573743a38302362	borrowed	ok	8	22
+75736572406578616d706c652e746573743a3830	borrowed	ok	7	20
+68747470733a2f2f	borrowed	ok	3	8
+68747470733a2f2f4558414d504c452e746573742f61	borrowed	ok	8	22
+4558414d504c452e746573742f61	borrowed	ok	5	14
+68747470733a2f2f62656e63682e696e76616c69642f	borrowed	ok	8	22
+62656e63682e696e76616c69642f	borrowed	ok	5	14
+68747470733a2f2f63646e2e6c6f63616c686f73742f62	borrowed	ok	8	23
+63646e2e6c6f63616c686f73742f62	borrowed	ok	5	15
+68747470733a2f2f64656d6f74696c65732e6d61706c696272652e6f72672f64656275672d74696c65732f6e756d6265722f332e706e67	borrowed	ok	19	55
+64656d6f74696c65732e6d61706c696272652e6f72672f64656275672d74696c65732f6e756d6265722f332e706e67	borrowed	ok	16	47
+68747470733a2f2f6578616d706c652e636f6d	borrowed	ok	7	19
+68747470733a2f2f6578616d706c652e636f6d2f	borrowed	ok	7	20
+68747470733a2f2f6578616d706c652e636f6d2f302f302f302e706e67	borrowed	ok	10	29
+6578616d706c652e636f6d2f302f302f302e706e67	borrowed	ok	7	21
+68747470733a2f2f6578616d706c652e636f6d2f31342e676c62	borrowed	ok	9	26
+6578616d706c652e636f6d2f31342e676c62	borrowed	ok	6	18
+68747470733a2f2f6578616d706c652e636f6d2f3430342e676c62	borrowed	ok	9	27
+6578616d706c652e636f6d2f3430342e676c62	borrowed	ok	7	19
+68747470733a2f2f6578616d706c652e636f6d2f61	borrowed	ok	7	21
+6578616d706c652e636f6d2f61	borrowed	ok	5	13
+68747470733a2f2f6578616d706c652e636f6d2f612e676c62	borrowed	ok	9	25
+6578616d706c652e636f6d2f612e676c62	borrowed	ok	6	17
+68747470733a2f2f6578616d706c652e636f6d2f612e6d7034	borrowed	ok	9	25
+6578616d706c652e636f6d2f612e6d7034	borrowed	ok	6	17
+68747470733a2f2f6578616d706c652e636f6d2f612e706e67	borrowed	ok	9	25
+6578616d706c652e636f6d2f612e706e67	borrowed	ok	6	17
+68747470733a2f2f6578616d706c652e636f6d2f616273656e74	borrowed	ok	9	26
+6578616d706c652e636f6d2f616273656e74	borrowed	ok	6	18
+68747470733a2f2f6578616d706c652e636f6d2f616c742e676c62	borrowed	ok	9	27
+6578616d706c652e636f6d2f616c742e676c62	borrowed	ok	7	19
+68747470733a2f2f6578616d706c652e636f6d2f616d6269656e74	borrowed	ok	9	27
+6578616d706c652e636f6d2f616d6269656e74	borrowed	ok	7	19
+68747470733a2f2f6578616d706c652e636f6d2f617263686976652e706d74696c6573	borrowed	ok	12	35
+6578616d706c652e636f6d2f617263686976652e706d74696c6573	borrowed	ok	9	27
+68747470733a2f2f6578616d706c652e636f6d2f617564696f2e776176	borrowed	ok	10	29
+6578616d706c652e636f6d2f617564696f2e776176	borrowed	ok	7	21
+68747470733a2f2f6578616d706c652e636f6d2f62	borrowed	ok	7	21
+6578616d706c652e636f6d2f62	borrowed	ok	5	13
+68747470733a2f2f6578616d706c652e636f6d2f622e7765626d	borrowed	ok	9	26
+6578616d706c652e636f6d2f622e7765626d	borrowed	ok	6	18
+68747470733a2f2f6578616d706c652e636f6d2f6261642e676c62	borrowed	ok	9	27
+6578616d706c652e636f6d2f6261642e676c62	borrowed	ok	7	19
+68747470733a2f2f6578616d706c652e636f6d2f626967	borrowed	ok	8	23
+68747470733a2f2f6578616d706c652e636f6d2f626f6775732e6d70343f746f6b656e3d70726976617465	borrowed	ok	15	43
+6578616d706c652e636f6d2f626f6775732e6d70343f746f6b656e3d70726976617465	borrowed	ok	12	35
+6578616d706c652e636f6d2f626f6775732e6d7034	borrowed	ok	7	21
+68747470733a2f2f6578616d706c652e636f6d2f626f782e676c62	borrowed	ok	9	27
+6578616d706c652e636f6d2f626f782e676c62	borrowed	ok	7	19
+68747470733a2f2f6578616d706c652e636f6d2f63	borrowed	ok	7	21
+6578616d706c652e636f6d2f63	borrowed	ok	5	13
+68747470733a2f2f6578616d706c652e636f6d2f6361722e676c62	borrowed	ok	9	27
+6578616d706c652e636f6d2f6361722e676c62	borrowed	ok	7	19
+68747470733a2f2f6578616d706c652e636f6d2f636c69702e6d7034	borrowed	ok	10	28
+6578616d706c652e636f6d2f636c69702e6d7034	borrowed	ok	7	20
+68747470733a2f2f6578616d706c652e636f6d2f636c69702e6d703423667261673f69676e6f726564	borrowed	ok	14	41
+6578616d706c652e636f6d2f636c69702e6d703423667261673f69676e6f726564	borrowed	ok	11	33
+68747470733a2f2f6578616d706c652e636f6d2f636c69702e6d703423743d31	borrowed	ok	11	32
+6578616d706c652e636f6d2f636c69702e6d703423743d31	borrowed	ok	8	24
+68747470733a2f2f6578616d706c652e636f6d2f636c69702e6d70343f746f6b656e3d616263	borrowed	ok	13	38
+6578616d706c652e636f6d2f636c69702e6d70343f746f6b656e3d616263	borrowed	ok	10	30
+68747470733a2f2f6578616d706c652e636f6d2f636c69702e6d70343f746f6b656e3d61626323743d31	borrowed	ok	14	42
+6578616d706c652e636f6d2f636c69702e6d70343f746f6b656e3d61626323743d31	borrowed	ok	12	34
+68747470733a2f2f6578616d706c652e636f6d2f636f6c6f72	borrowed	ok	9	25
+6578616d706c652e636f6d2f636f6c6f72	borrowed	ok	6	17
+68747470733a2f2f6578616d706c652e636f6d2f64656661756c742f6d61726b657273	borrowed	ok	12	35
+6578616d706c652e636f6d2f64656661756c742f6d61726b657273	borrowed	ok	9	27
+68747470733a2f2f6578616d706c652e636f6d2f646f776e2e676c62	borrowed	ok	10	28
+6578616d706c652e636f6d2f646f776e2e676c62	borrowed	ok	7	20
+68747470733a2f2f6578616d706c652e636f6d2f657272	borrowed	ok	8	23
+6578616d706c652e636f6d2f657272	borrowed	ok	5	15
+68747470733a2f2f6578616d706c652e636f6d2f66616c6c6261636b2e676c62	borrowed	ok	11	32
+6578616d706c652e636f6d2f66616c6c6261636b2e676c62	borrowed	ok	8	24
+68747470733a2f2f6578616d706c652e636f6d2f666c616b792e676c62	borrowed	ok	10	29
+6578616d706c652e636f6d2f666c616b792e676c62	borrowed	ok	7	21
+68747470733a2f2f6578616d706c652e636f6d2f666f6e742e747466	borrowed	ok	10	28
+6578616d706c652e636f6d2f666f6e742e747466	borrowed	ok	7	20
+68747470733a2f2f6578616d706c652e636f6d2f68696b696e672f6d61726b657273	borrowed	ok	12	34
+6578616d706c652e636f6d2f68696b696e672f6d61726b657273	borrowed	ok	9	26
+68747470733a2f2f6578616d706c652e636f6d2f69636f6e2e676c62	borrowed	ok	10	28
+6578616d706c652e636f6d2f69636f6e2e676c62	borrowed	ok	7	20
+68747470733a2f2f6578616d706c652e636f6d2f696d616765	borrowed	ok	9	25
+6578616d706c652e636f6d2f696d616765	borrowed	ok	6	17
+68747470733a2f2f6578616d706c652e636f6d2f6d61696e2e6a736f6e	borrowed	ok	10	29
+6578616d706c652e636f6d2f6d61696e2e6a736f6e	borrowed	ok	7	21
+68747470733a2f2f6578616d706c652e636f6d2f6d61696e7461696e6564	borrowed	ok	10	30
+6578616d706c652e636f6d2f6d61696e7461696e6564	borrowed	ok	8	22
+68747470733a2f2f6578616d706c652e636f6d2f6d61696e74656e616e6365	borrowed	ok	11	31
+6578616d706c652e636f6d2f6d61696e74656e616e6365	borrowed	ok	8	23
+68747470733a2f2f6578616d706c652e636f6d2f6d697373696e67	borrowed	ok	9	27
+6578616d706c652e636f6d2f6d697373696e67	borrowed	ok	7	19
+68747470733a2f2f6578616d706c652e636f6d2f6d697373696e672e676c62	borrowed	ok	11	31
+6578616d706c652e636f6d2f6d697373696e672e676c62	borrowed	ok	8	23
+68747470733a2f2f6578616d706c652e636f6d2f6d6f64656c732f7368617265642e676c62	borrowed	ok	13	37
+6578616d706c652e636f6d2f6d6f64656c732f7368617265642e676c62	borrowed	ok	10	29
+68747470733a2f2f6578616d706c652e636f6d2f6e657665722e6d7034	borrowed	ok	10	29
+6578616d706c652e636f6d2f6e657665722e6d7034	borrowed	ok	7	21
+68747470733a2f2f6578616d706c652e636f6d2f6e6577	borrowed	ok	8	23
+6578616d706c652e636f6d2f6e6577	borrowed	ok	5	15
+68747470733a2f2f6578616d706c652e636f6d2f6e6f2d636f6e74656e74	borrowed	ok	10	30
+6578616d706c652e636f6d2f6e6f2d636f6e74656e74	borrowed	ok	8	22
+68747470733a2f2f6578616d706c652e636f6d2f6e6f726d616c	borrowed	ok	9	26
+6578616d706c652e636f6d2f6e6f726d616c	borrowed	ok	6	18
+68747470733a2f2f6578616d706c652e636f6d2f6e73	borrowed	ok	8	22
+6578616d706c652e636f6d2f6e73	borrowed	ok	5	14
+68747470733a2f2f6578616d706c652e636f6d2f6f6c64	borrowed	ok	8	23
+6578616d706c652e636f6d2f6f6c64	borrowed	ok	5	15
+68747470733a2f2f6578616d706c652e636f6d2f7075636b2e676c62	borrowed	ok	10	28
+6578616d706c652e636f6d2f7075636b2e676c62	borrowed	ok	7	20
+68747470733a2f2f6578616d706c652e636f6d2f71756172746572732e6d7034	borrowed	ok	11	32
+6578616d706c652e636f6d2f71756172746572732e6d7034	borrowed	ok	8	24
+68747470733a2f2f6578616d706c652e636f6d2f71756172746572732e6d70343f746f6b656e3d61626323743d31	borrowed	ok	16	46
+6578616d706c652e636f6d2f71756172746572732e6d70343f746f6b656e3d61626323743d31	borrowed	ok	13	38
+68747470733a2f2f6578616d706c652e636f6d2f726567696f6e	borrowed	ok	9	26
+6578616d706c652e636f6d2f726567696f6e	borrowed	ok	6	18
+68747470733a2f2f6578616d706c652e636f6d2f72696e672e676c62	borrowed	ok	10	28
+6578616d706c652e636f6d2f72696e672e676c62	borrowed	ok	7	20
+68747470733a2f2f6578616d706c652e636f6d2f736861726564	borrowed	ok	9	26
+6578616d706c652e636f6d2f736861726564	borrowed	ok	6	18
+68747470733a2f2f6578616d706c652e636f6d2f736964652e6a736f6e	borrowed	ok	10	29
+6578616d706c652e636f6d2f736964652e6a736f6e	borrowed	ok	7	21
+68747470733a2f2f6578616d706c652e636f6d2f736c6f772e676c62	borrowed	ok	10	28
+6578616d706c652e636f6d2f736c6f772e676c62	borrowed	ok	7	20
+68747470733a2f2f6578616d706c652e636f6d2f736d616c6c	borrowed	ok	9	25
+6578616d706c652e636f6d2f736d616c6c	borrowed	ok	6	17
+68747470733a2f2f6578616d706c652e636f6d2f737072697465	borrowed	ok	9	26
+68747470733a2f2f6578616d706c652e636f6d2f7370726974652e6a736f6e	borrowed	ok	11	31
+6578616d706c652e636f6d2f7370726974652e6a736f6e	borrowed	ok	8	23
+68747470733a2f2f6578616d706c652e636f6d2f7374616c6c65642e6d7034	borrowed	ok	11	31
+6578616d706c652e636f6d2f7374616c6c65642e6d7034	borrowed	ok	8	23
+68747470733a2f2f6578616d706c652e636f6d2f7374796c65	borrowed	ok	9	25
+6578616d706c652e636f6d2f7374796c65	borrowed	ok	6	17
+68747470733a2f2f6578616d706c652e636f6d2f7374796c652e6a736f6e	borrowed	ok	10	30
+68747470733a2f2f6578616d706c652e636f6d2f74657374	borrowed	ok	8	24
+6578616d706c652e636f6d2f74657374	borrowed	ok	6	16
+68747470733a2f2f6578616d706c652e636f6d2f746573742f	borrowed	ok	9	25
+6578616d706c652e636f6d2f746573742f	borrowed	ok	6	17
+68747470733a2f2f6578616d706c652e636f6d2f74696c65732e6a736f6e	borrowed	ok	10	30
+6578616d706c652e636f6d2f74696c65732e6a736f6e	borrowed	ok	8	22
+68747470733a2f2f6578616d706c652e636f6d2f747265652e676c62	borrowed	ok	10	28
+6578616d706c652e636f6d2f747265652e676c62	borrowed	ok	7	20
+68747470733a2f2f6578616d706c652e636f6d2f756e6b6e6f776e	borrowed	ok	9	27
+6578616d706c652e636f6d2f756e6b6e6f776e	borrowed	ok	7	19
+68747470733a2f2f6578616d706c652e636f6d2f766964656f	borrowed	ok	9	25
+6578616d706c652e636f6d2f766964656f	borrowed	ok	6	17
+68747470733a2f2f6578616d706c652e636f6d2f766f6c6174696c65	borrowed	ok	10	28
+6578616d706c652e636f6d2f766f6c6174696c65	borrowed	ok	7	20
+68747470733a2f2f6578616d706c652e636f6d2f782e706d74696c6573	borrowed	ok	10	29
+6578616d706c652e636f6d2f782e706d74696c6573	borrowed	ok	7	21
+68747470733a2f2f6578616d706c652e636f6d2f782e706d74696c65733f5f6d6c6e52616e67653d302d313236	borrowed	ok	15	45
+6578616d706c652e636f6d2f782e706d74696c65733f5f6d6c6e52616e67653d302d313236	borrowed	ok	13	37
+68747470733a2f2f6578616d706c652e636f6d2f782e706d74696c65733f746f6b656e3d616263	borrowed	ok	13	39
+6578616d706c652e636f6d2f782e706d74696c65733f746f6b656e3d616263	borrowed	ok	11	31
+68747470733a2f2f6578616d706c652e636f6d2f782e706d74696c65733f746f6b656e3d616263265f6d6c6e52616e67653d3230302d333939	borrowed	ok	19	57
+6578616d706c652e636f6d2f782e706d74696c65733f746f6b656e3d616263265f6d6c6e52616e67653d3230302d333939	borrowed	ok	17	49
+68747470733a2f2f6578616d706c652e696e76616c69642f61	borrowed	ok	9	25
+6578616d706c652e696e76616c69642f61	borrowed	ok	6	17
+68747470733a2f2f6578616d706c652e746573742f61	borrowed	ok	8	22
+68747470733a2f2f6578616d706c652e746573742f62	borrowed	ok	8	22
+6578616d706c652e746573742f62	borrowed	ok	5	14
+68747470733a2f2f6578616d706c652e746573742f706f696e74732e67656f6a736f6e	borrowed	ok	12	35
+6578616d706c652e746573742f706f696e74732e67656f6a736f6e	borrowed	ok	9	27
+68747470733a2f2f6578616d706c652e746573742f74696c65732e6a736f6e	borrowed	ok	11	31
+6578616d706c652e746573742f74696c65732e6a736f6e	borrowed	ok	8	23
+68747470733a2f2f6578616d706c652e746573742f766964656f2e6d7034	borrowed	ok	10	30
+6578616d706c652e746573742f766964656f2e6d7034	borrowed	ok	8	22
+68747470733a2f2f6578616d706c652e746573743a3434332f62	borrowed	ok	9	26
+6578616d706c652e746573743a3434332f62	borrowed	ok	6	18
+68747470733a2f2f6578616d706c652e746573743a3434342f61	borrowed	ok	9	26
+6578616d706c652e746573743a3434342f61	borrowed	ok	6	18
+68747470733a2f2f6578616d706c65322e636f6d	borrowed	ok	7	20
+6578616d706c65322e636f6d	borrowed	ok	4	12
+68747470733a2f2f6d6c632d646174612e73617267756e762e6465762f62656e63686d61726b2d66697874757265732f323032362d31312d3137632f	borrowed	ok	20	60
+6d6c632d646174612e73617267756e762e6465762f62656e63686d61726b2d66697874757265732f323032362d31312d3137632f	borrowed	ok	18	52
+68747470733a2f2f6f746865722e6c6f63616c686f73742f61	borrowed	ok	9	25
+6f746865722e6c6f63616c686f73742f61	borrowed	ok	6	17
+68747470733a2f2f6f746865722e746573742f62	borrowed	ok	7	20
+6f746865722e746573742f62	borrowed	ok	4	12
+68747470733a2f2f742f31	borrowed	ok	4	11
+742f31	borrowed	ok	1	3
+68747470733a2f2f742f3130	borrowed	ok	4	12
+742f3130	borrowed	ok	2	4
+68747470733a2f2f742f31303030	borrowed	ok	5	14
+742f31303030	borrowed	ok	2	6
+68747470733a2f2f742f612f31303030	borrowed	ok	6	16
+742f612f31303030	borrowed	ok	3	8
+68747470733a2f2f742f622f31303030	borrowed	ok	6	16
+742f622f31303030	borrowed	ok	3	8
+68747470733a2f2f74696c65732e6c6f63616c686f73743a383434332f622f632e6a736f6e3f782379	borrowed	ok	14	41
+74696c65732e6c6f63616c686f73743a383434332f622f632e6a736f6e3f782379	borrowed	ok	11	33
+74696c65732e6c6f63616c686f73743a383434332f622f632e6a736f6e	borrowed	ok	10	29
+68747470733a2f2f74696c65732e6c6f63616c686f73743a383434332f726f6f742e6a736f6e	borrowed	ok	13	38
+74696c65732e6c6f63616c686f73743a383434332f726f6f742e6a736f6e	borrowed	ok	10	30
+68747470733a2f2f74696c65732e6c6f63616c686f73743a383434332f7374796c65732f75702e6a736f6e	borrowed	ok	15	43
+74696c65732e6c6f63616c686f73743a383434332f7374796c65732f75702e6a736f6e	borrowed	ok	12	35
+68747470733a2f2f74696c65732e6c6f63616c686f73743a383434332f7374796c65732f76312f6e6578742e6a736f6e	borrowed	ok	16	48
+74696c65732e6c6f63616c686f73743a383434332f7374796c65732f76312f6e6578742e6a736f6e	borrowed	ok	14	40
+68747470733a2f2f74696c65732e6c6f63616c686f73743a383434332f7374796c65732f76312f7374796c652e6a736f6e3f6b65793d3123626f74746f6d	borrowed	ok	21	62
+74696c65732e6c6f63616c686f73743a383434332f7374796c65732f76312f7374796c652e6a736f6e3f6b65793d3123626f74746f6d	borrowed	ok	18	54
+74696c65732e6c6f63616c686f73743a383434332f7374796c65732f76312f7374796c652e6a736f6e	borrowed	ok	14	41
+68747470733a2f2f74696c65732e6c6f63616c686f73743a383434332f7374796c65732f76312f7374796c652e6a736f6e3f6b65793d3123746f70	borrowed	ok	20	59
+74696c65732e6c6f63616c686f73743a383434332f7374796c65732f76312f7374796c652e6a736f6e3f6b65793d3123746f70	borrowed	ok	17	51
+68747470733a2f2f74696c65732e6c6f63616c686f73743a383434332f7374796c65732f76312f7374796c652e6a736f6e3f6b65793d32	borrowed	ok	19	55
+74696c65732e6c6f63616c686f73743a383434332f7374796c65732f76312f7374796c652e6a736f6e3f6b65793d32	borrowed	ok	16	47
+68747470733a2f2f76	borrowed	ok	3	9
+76	borrowed	ok	1	1
+68747470733a2f2f766964656f	borrowed	ok	5	13
+6a61723a2f2f757365723a70617373776f726440617263686976652f7374796c652e6a736f6e3f6163636573735f746f6b656e3d73656372657423746f6b656e	borrowed	ok	22	64
+757365723a70617373776f726440617263686976652f7374796c652e6a736f6e3f6163636573735f746f6b656e3d73656372657423746f6b656e	borrowed	ok	20	58
+757365723a70617373776f726440617263686976652f7374796c652e6a736f6e	borrowed	ok	11	32
+6c6f63616c3a2f2f	borrowed	ok	3	8
+6c6f63616c3a2f2f302e706e67	borrowed	ok	5	13
+302e706e67	borrowed	ok	2	5
+6c6f63616c3a2f2f612e6a736f6e	borrowed	ok	5	14
+612e6a736f6e	borrowed	ok	2	6
+6c6f63616c3a2f2f612e747466	borrowed	ok	5	13
+612e747466	borrowed	ok	2	5
+6c6f63616c3a2f2f622e6a736f6e	borrowed	ok	5	14
+622e6a736f6e	borrowed	ok	2	6
+6c6f63616c3a2f2f622e747466	borrowed	ok	5	13
+622e747466	borrowed	ok	2	5
+6c6f63616c3a2f2f632e6a736f6e	borrowed	ok	5	14
+632e6a736f6e	borrowed	ok	2	6
+6c6f63616c3a2f2f646174612f313231706f696e74732e67656f6a736f6e	borrowed	ok	10	30
+646174612f313231706f696e74732e67656f6a736f6e	borrowed	ok	8	22
+6c6f63616c3a2f2f646174612f6275726d6573652e67656f6a736f6e	borrowed	ok	10	28
+646174612f6275726d6573652e67656f6a736f6e	borrowed	ok	7	20
+6c6f63616c3a2f2f646174612f6368696e6573652e67656f6a736f6e	borrowed	ok	10	28
+646174612f6368696e6573652e67656f6a736f6e	borrowed	ok	7	20
+6c6f63616c3a2f2f646174612f646576616e61676172692e67656f6a736f6e	borrowed	ok	11	31
+646174612f646576616e61676172692e67656f6a736f6e	borrowed	ok	8	23
+6c6f63616c3a2f2f646174612f666561747572652e67656f6a736f6e	borrowed	ok	10	28
+646174612f666561747572652e67656f6a736f6e	borrowed	ok	7	20
+6c6f63616c3a2f2f646174612f696e76616c69642e67656f6a736f6e	borrowed	ok	10	28
+646174612f696e76616c69642e67656f6a736f6e	borrowed	ok	7	20
+6c6f63616c3a2f2f646174612f6b686d65722e67656f6a736f6e	borrowed	ok	9	26
+646174612f6b686d65722e67656f6a736f6e	borrowed	ok	6	18
+6c6f63616c3a2f2f646174612f6d616c666f726d65642e67656f6a736f6e	borrowed	ok	10	30
+646174612f6d616c666f726d65642e67656f6a736f6e	borrowed	ok	8	22
+6c6f63616c3a2f2f646174612f706c616365732e67656f6a736f6e	borrowed	ok	9	27
+646174612f706c616365732e67656f6a736f6e	borrowed	ok	7	19
+6c6f63616c3a2f2f646174612f736861646f772d6275696c64696e67732e67656f6a736f6e	borrowed	ok	13	37
+646174612f736861646f772d6275696c64696e67732e67656f6a736f6e	borrowed	ok	10	29
+6c6f63616c3a2f2f646174612f77696e64696e672e67656f6a736f6e	borrowed	ok	10	28
+646174612f77696e64696e672e67656f6a736f6e	borrowed	ok	7	20
+6c6f63616c3a2f2f666f6e742f4e6f746f5365726966434a4b6a702d526567756c61722e776f666632	borrowed	ok	14	41
+666f6e742f4e6f746f5365726966434a4b6a702d526567756c61722e776f666632	borrowed	ok	11	33
+6c6f63616c3a2f2f666f6e74732f6e6f746f2d73616e732d646576616e61676172692f66696c65732f6e6f746f2d73616e732d646576616e61676172692d646576616e61676172692d3430302d6e6f726d616c2e776f666632	borrowed	ok	30	89
+666f6e74732f6e6f746f2d73616e732d646576616e61676172692f66696c65732f6e6f746f2d73616e732d646576616e61676172692d646576616e61676172692d3430302d6e6f726d616c2e776f666632	borrowed	ok	27	81
+6c6f63616c3a2f2f666f6e74732f6e6f746f2d73616e732d6865627265772f66696c65732f6e6f746f2d73616e732d6865627265772d6865627265772d3430302d6e6f726d616c2e776f666632	borrowed	ok	26	77
+666f6e74732f6e6f746f2d73616e732d6865627265772f66696c65732f6e6f746f2d73616e732d6865627265772d6865627265772d3430302d6e6f726d616c2e776f666632	borrowed	ok	23	69
+6c6f63616c3a2f2f666f6e74732f6e6f746f2d73616e732d6865627265772f66696c65732f6e6f746f2d73616e732d6865627265772d6c6174696e2d3430302d6e6f726d616c2e776f666632	borrowed	ok	26	76
+666f6e74732f6e6f746f2d73616e732d6865627265772f66696c65732f6e6f746f2d73616e732d6865627265772d6c6174696e2d3430302d6e6f726d616c2e776f666632	borrowed	ok	23	68
+6c6f63616c3a2f2f666f6e74732f6e6f746f2d73616e732d6b686d65722f66696c65732f6e6f746f2d73616e732d6b686d65722d6b686d65722d3430302d6e6f726d616c2e776f666632	borrowed	ok	25	74
+666f6e74732f6e6f746f2d73616e732d6b686d65722f66696c65732f6e6f746f2d73616e732d6b686d65722d6b686d65722d3430302d6e6f726d616c2e776f666632	borrowed	ok	22	66
+6c6f63616c3a2f2f666f6e74732f6e6f746f2d73616e732d6d79616e6d61722f66696c65732f6e6f746f2d73616e732d6d79616e6d61722d6d79616e6d61722d3430302d6e6f726d616c2e776f666632	borrowed	ok	27	80
+666f6e74732f6e6f746f2d73616e732d6d79616e6d61722f66696c65732f6e6f746f2d73616e732d6d79616e6d61722d6d79616e6d61722d3430302d6e6f726d616c2e776f666632	borrowed	ok	24	72
+6c6f63616c3a2f2f666f6e74732f6e6f746f2d73616e732d746861692f66696c65732f6e6f746f2d73616e732d746861692d746861692d3430302d6e6f726d616c2e776f666632	borrowed	ok	24	71
+666f6e74732f6e6f746f2d73616e732d746861692f66696c65732f6e6f746f2d73616e732d746861692d746861692d3430302d6e6f726d616c2e776f666632	borrowed	ok	21	63
+6c6f63616c3a2f2f67656f6a736f6e2f616e63686f72732e6a736f6e	borrowed	ok	10	28
+67656f6a736f6e2f616e63686f72732e6a736f6e	borrowed	ok	7	20
+6c6f63616c3a2f2f67656f6a736f6e2f67656f6d657472792d6f6e2d7465727261696e2e6a736f6e	borrowed	ok	14	40
+67656f6a736f6e2f67656f6d657472792d6f6e2d7465727261696e2e6a736f6e	borrowed	ok	11	32
+6c6f63616c3a2f2f67656f6a736f6e2f677269642d74616c6c2e6a736f6e	borrowed	ok	10	30
+67656f6a736f6e2f677269642d74616c6c2e6a736f6e	borrowed	ok	8	22
+6c6f63616c3a2f2f67656f6a736f6e2f677269642e6a736f6e	borrowed	ok	9	25
+67656f6a736f6e2f677269642e6a736f6e	borrowed	ok	6	17
+6c6f63616c3a2f2f67656f6a736f6e2f6d657465722d677269642e6a736f6e	borrowed	ok	11	31
+67656f6a736f6e2f6d657465722d677269642e6a736f6e	borrowed	ok	8	23
+6c6f63616c3a2f2f67656f6a736f6e2f706f696e742e6a736f6e	borrowed	ok	9	26
+67656f6a736f6e2f706f696e742e6a736f6e	borrowed	ok	6	18
+6c6f63616c3a2f2f676c797068732f4e6f746f2053616e7320526567756c61722f302d3235352e706266	owned	ok	16	46
+6c6f63616c3a2f2f676c797068732f4e6f746f2053616e7320526567756c61722f646576616e61676172692e747466	owned	ok	17	51
+676c797068732f4e6f746f2053616e7320526567756c61722f646576616e61676172692e747466	owned	ok	15	43
+6c6f63616c3a2f2f676c797068732f4e6f746f2053616e7320526567756c61722f6b686d65722e747466	owned	ok	16	46
+676c797068732f4e6f746f2053616e7320526567756c61722f6b686d65722e747466	owned	ok	13	38
+6c6f63616c3a2f2f676c797068732f4e6f746f2053616e7320526567756c61722f6d79616e6d61722e747466	owned	ok	16	48
+676c797068732f4e6f746f2053616e7320526567756c61722f6d79616e6d61722e747466	owned	ok	14	40
+6c6f63616c3a2f2f676c797068732f4e6f746f434a4b2f302d3235352e7062663f69676e6f72653d782379	borrowed	ok	15	43
+676c797068732f4e6f746f434a4b2f302d3235352e7062663f69676e6f72653d782379	borrowed	ok	12	35
+676c797068732f4e6f746f434a4b2f302d3235352e706266	borrowed	ok	8	24
+6c6f63616c3a2f2f676c797068732f546573742f302d3235352e706266	borrowed	ok	10	29
+676c797068732f546573742f302d3235352e706266	borrowed	ok	7	21
+6c6f63616c3a2f2f696d6167652f302e706e67	borrowed	ok	7	19
+696d6167652f302e706e67	borrowed	ok	4	11
+6c6f63616c3a2f2f696d6167652f312e706e67	borrowed	ok	7	19
+696d6167652f312e706e67	borrowed	ok	4	11
+6c6f63616c3a2f2f696d6167652f626c75652e706e67	borrowed	ok	8	22
+696d6167652f626c75652e706e67	borrowed	ok	5	14
+6c6f63616c3a2f2f696d6167652f677265656e2e706e67	borrowed	ok	8	23
+696d6167652f677265656e2e706e67	borrowed	ok	5	15
+6c6f63616c3a2f2f696d6167652f70726f6a6563746976652d677269642e706e67	borrowed	ok	11	33
+696d6167652f70726f6a6563746976652d677269642e706e67	borrowed	ok	9	25
+6c6f63616c3a2f2f696d6167652f7261646172322e706e67	borrowed	ok	8	24
+696d6167652f7261646172322e706e67	borrowed	ok	6	16
+6c6f63616c3a2f2f696d6167652f7265642e706e67	borrowed	ok	7	21
+696d6167652f7265642e706e67	borrowed	ok	5	13
+6c6f63616c3a2f2f696d6167652f776f726c642d777261702e706e67	borrowed	ok	10	28
+696d6167652f776f726c642d777261702e706e67	borrowed	ok	7	20
+6c6f63616c3a2f2f6c6576656c2e706e67	borrowed	ok	6	17
+6c6576656c2e706e67	borrowed	ok	3	9
+6c6f63616c3a2f2f6d6170626f782d676c2d7374796c65732f7374796c65732f62617369632d76392e6a736f6e	borrowed	ok	15	45
+6d6170626f782d676c2d7374796c65732f7374796c65732f62617369632d76392e6a736f6e	borrowed	ok	13	37
+6c6f63616c3a2f2f6d6f64656c732f6172726f772e676c62	borrowed	ok	8	24
+6d6f64656c732f6172726f772e676c62	borrowed	ok	6	16
+6c6f63616c3a2f2f6d6f64656c732f696e76616c69642e676c62	borrowed	ok	9	26
+6d6f64656c732f696e76616c69642e676c62	borrowed	ok	6	18
+6c6f63616c3a2f2f6d6f64656c732f6d697373696e672e676c62	borrowed	ok	9	26
+6d6f64656c732f6d697373696e672e676c62	borrowed	ok	6	18
+6c6f63616c3a2f2f6d6f64656c732f6e616d65642d626f782e676c62	borrowed	ok	10	28
+6d6f64656c732f6e616d65642d626f782e676c62	borrowed	ok	7	20
+6c6f63616c3a2f2f6d6f64656c732f7175616e74697a65642d707972616d69642e676c62	borrowed	ok	12	36
+6d6f64656c732f7175616e74697a65642d707972616d69642e676c62	borrowed	ok	10	28
+6c6f63616c3a2f2f6d6f64656c732f74657874757265642d637562652e676c62	borrowed	ok	11	32
+6d6f64656c732f74657874757265642d637562652e676c62	borrowed	ok	8	24
+6c6f63616c3a2f2f737072697465732f3178	borrowed	ok	6	18
+737072697465732f3178	borrowed	ok	4	10
+6c6f63616c3a2f2f737072697465732f3278	borrowed	ok	6	18
+737072697465732f3278	borrowed	ok	4	10
+6c6f63616c3a2f2f737072697465732f62617369632d7639	borrowed	ok	8	24
+737072697465732f62617369632d7639	borrowed	ok	6	16
+6c6f63616c3a2f2f737072697465732f6272696768742d7639	borrowed	ok	9	25
+737072697465732f6272696768742d7639	borrowed	ok	6	17
+6c6f63616c3a2f2f737072697465732f6461726b	borrowed	ok	7	20
+737072697465732f6461726b	borrowed	ok	4	12
+6c6f63616c3a2f2f737072697465732f656d6572616c64	borrowed	ok	8	23
+737072697465732f656d6572616c64	borrowed	ok	5	15
+6c6f63616c3a2f2f737072697465732f656d6572616c64403278	borrowed	ok	9	26
+737072697465732f656d6572616c64403278	borrowed	ok	6	18
+6c6f63616c3a2f2f737072697465732f66696c6c2d7061747465726e2d736466	borrowed	ok	11	32
+737072697465732f66696c6c2d7061747465726e2d736466	borrowed	ok	8	24
+6c6f63616c3a2f2f737072697465732f69636f6e2d6f6666736574	borrowed	ok	9	27
+737072697465732f69636f6e2d6f6666736574	borrowed	ok	7	19
+6c6f63616c3a2f2f737072697465732f69636f6e2d746578742d666974	borrowed	ok	10	29
+737072697465732f69636f6e2d746578742d666974	borrowed	ok	7	21
+6c6f63616c3a2f2f737072697465732f69636f6e2d746578742d6669742d3178	borrowed	ok	11	32
+737072697465732f69636f6e2d746578742d6669742d3178	borrowed	ok	8	24
+6c6f63616c3a2f2f737072697465732f69636f6e2d746578742d6669742d3278	borrowed	ok	11	32
+737072697465732f69636f6e2d746578742d6669742d3278	borrowed	ok	8	24
+6c6f63616c3a2f2f737072697465732f6c69676874	borrowed	ok	7	21
+737072697465732f6c69676874	borrowed	ok	5	13
+6c6f63616c3a2f2f737072697465732f6c696d65	borrowed	ok	7	20
+737072697465732f6c696d65	borrowed	ok	4	12
+6c6f63616c3a2f2f737072697465732f7061727469636c6573	borrowed	ok	9	25
+737072697465732f7061727469636c6573	borrowed	ok	6	17
+6c6f63616c3a2f2f737072697465732f7075636b	borrowed	ok	7	20
+737072697465732f7075636b	borrowed	ok	4	12
+6c6f63616c3a2f2f737072697465732f736174656c6c6974652d7639	borrowed	ok	10	28
+737072697465732f736174656c6c6974652d7639	borrowed	ok	7	20
+6c6f63616c3a2f2f737072697465732f7364665f69636f6e5f3734783336	borrowed	ok	10	30
+737072697465732f7364665f69636f6e5f3734783336	borrowed	ok	8	22
+6c6f63616c3a2f2f737072697465732f736f6c69642d626c61636b	borrowed	ok	9	27
+737072697465732f736f6c69642d626c61636b	borrowed	ok	7	19
+6c6f63616c3a2f2f737072697465732f737072697465	borrowed	ok	8	22
+737072697465732f737072697465	borrowed	ok	5	14
+6c6f63616c3a2f2f737072697465732f73747265746368	borrowed	ok	8	23
+737072697465732f73747265746368	borrowed	ok	5	15
+6c6f63616c3a2f2f737072697465732f74657874466974	borrowed	ok	8	23
+737072697465732f74657874466974	borrowed	ok	5	15
+6c6f63616c3a2f2f7374796c65732f62616e676b6f6b2e6a736f6e	borrowed	ok	9	27
+7374796c65732f62616e676b6f6b2e6a736f6e	borrowed	ok	7	19
+6c6f63616c3a2f2f7374796c65732f62617369632d76392e6a736f6e	borrowed	ok	10	28
+7374796c65732f62617369632d76392e6a736f6e	borrowed	ok	7	20
+6c6f63616c3a2f2f7374796c65732f6272696768742d76392e6a736f6e	borrowed	ok	10	29
+7374796c65732f6272696768742d76392e6a736f6e	borrowed	ok	7	21
+6c6f63616c3a2f2f7374796c65732f6368696361676f2e6a736f6e	borrowed	ok	9	27
+7374796c65732f6368696361676f2e6a736f6e	borrowed	ok	7	19
+6c6f63616c3a2f2f7374796c65732f6e6570616c2e6a736f6e	borrowed	ok	9	25
+7374796c65732f6e6570616c2e6a736f6e	borrowed	ok	6	17
+6c6f63616c3a2f2f7374796c65732f6e6f727761792e6a736f6e	borrowed	ok	9	26
+7374796c65732f6e6f727761792e6a736f6e	borrowed	ok	6	18
+6c6f63616c3a2f2f7374796c65732f73616e6672616e636973636f2e6a736f6e	borrowed	ok	11	32
+7374796c65732f73616e6672616e636973636f2e6a736f6e	borrowed	ok	8	24
+6c6f63616c3a2f2f7374796c65732f757275677561792e6a736f6e	borrowed	ok	9	27
+7374796c65732f757275677561792e6a736f6e	borrowed	ok	7	19
+6c6f63616c3a2f2f74696c65732f302d302d302e6c617267652d6275636b65742e6d7674	borrowed	ok	12	36
+74696c65732f302d302d302e6c617267652d6275636b65742e6d7674	borrowed	ok	10	28
+6c6f63616c3a2f2f74696c65732f302d302d302e6d76743f6d6964646c65	borrowed	ok	10	30
+74696c65732f302d302d302e6d76743f6d6964646c65	borrowed	ok	8	22
+74696c65732f302d302d302e6d7674	borrowed	ok	5	15
+6c6f63616c3a2f2f74696c65732f302d302d302e6d76743f6e6f727468	borrowed	ok	10	29
+74696c65732f302d302d302e6d76743f6e6f727468	borrowed	ok	7	21
+6c6f63616c3a2f2f74696c65732f302d302d302e706e67	borrowed	ok	8	23
+74696c65732f302d302d302e706e67	borrowed	ok	5	15
+6c6f63616c3a2f2f74696c65732f302d302d302e76657273696f6e2d312d706f6c79676f6e732e6d7674	borrowed	ok	14	42
+74696c65732f302d302d302e76657273696f6e2d312d706f6c79676f6e732e6d7674	borrowed	ok	12	34
+6c6f63616c3a2f2f74696c65732f31322d3735382d313630382e7465727261696e2e706e67	borrowed	ok	13	37
+74696c65732f31322d3735382d313630382e7465727261696e2e706e67	borrowed	ok	10	29
+6c6f63616c3a2f2f74696c65732f31342d383830322d353337342e6d7674	borrowed	ok	10	30
+74696c65732f31342d383830322d353337342e6d7674	borrowed	ok	8	22
+6c6f63616c3a2f2f74696c65732f372d37302d34322e6d7674	borrowed	ok	9	25
+74696c65732f372d37302d34322e6d7674	borrowed	ok	6	17
+6c6f63616c3a2f2f74696c65732f616c7068612e706e67	borrowed	ok	8	23
+74696c65732f616c7068612e706e67	borrowed	ok	5	15
+6c6f63616c3a2f2f74696c65732f636865636b6572626f6172642e6d7674	borrowed	ok	10	30
+74696c65732f636865636b6572626f6172642e6d7674	borrowed	ok	8	22
+6c6f63616c3a2f2f74696c65732f636865636b6572626f6172642e706e67	borrowed	ok	10	30
+74696c65732f636865636b6572626f6172642e706e67	borrowed	ok	8	22
+6c6f63616c3a2f2f74696c65732f636c6966662d61742d736f7574682d656467652e7465727261696e2e706e67	borrowed	ok	15	45
+74696c65732f636c6966662d61742d736f7574682d656467652e7465727261696e2e706e67	borrowed	ok	13	37
+6c6f63616c3a2f2f74696c65732f636f6e746f7572732e6d7674	borrowed	ok	9	26
+74696c65732f636f6e746f7572732e6d7674	borrowed	ok	6	18
+6c6f63616c3a2f2f74696c65732f65617374776172642d736c6f70652e74657272617269756d2e706e67	borrowed	ok	14	42
+74696c65732f65617374776172642d736c6f70652e74657272617269756d2e706e67	borrowed	ok	12	34
+6c6f63616c3a2f2f74696c65732f657874656e74313032342d31342d383830322d353337342e6d6c74	borrowed	ok	14	41
+74696c65732f657874656e74313032342d31342d383830322d353337342e6d6c74	borrowed	ok	11	33
+6c6f63616c3a2f2f74696c65732f657874656e74313032342d31342d383830322d353337342e6d7674	borrowed	ok	14	41
+74696c65732f657874656e74313032342d31342d383830322d353337342e6d7674	borrowed	ok	11	33
+6c6f63616c3a2f2f74696c65732f657874656e7436353533362d302d302d302e6d7674	borrowed	ok	12	35
+74696c65732f657874656e7436353533362d302d302d302e6d7674	borrowed	ok	9	27
+6c6f63616c3a2f2f74696c65732f68696c6c2e7465727261696e2e706e67	borrowed	ok	10	30
+74696c65732f68696c6c2e7465727261696e2e706e67	borrowed	ok	8	22
+6c6f63616c3a2f2f74696c65732f6f6365616e2e6d7674	borrowed	ok	8	23
+74696c65732f6f6365616e2e6d7674	borrowed	ok	5	15
+6c6f63616c3a2f2f74696c65732f6f6365616e5f776974685f6f7574736964655f6f7665726c61702e6d7674	borrowed	ok	15	44
+74696c65732f6f6365616e5f776974685f6f7574736964655f6f7665726c61702e6d7674	borrowed	ok	12	36
+6c6f63616c3a2f2f74696c65732f6f7574736964655f72696e672e6d7674	borrowed	ok	10	30
+74696c65732f6f7574736964655f72696e672e6d7674	borrowed	ok	8	22
+6c6f63616c3a2f2f74696c65732f706c61746561752d323030302e7465727261696e2e706e67	borrowed	ok	13	38
+74696c65732f706c61746561752d323030302e7465727261696e2e706e67	borrowed	ok	10	30
+6c6f63616c3a2f2f74696c65732f706c61746561752d343030302e7465727261696e2e706e67	borrowed	ok	13	38
+74696c65732f706c61746561752d343030302e7465727261696e2e706e67	borrowed	ok	10	30
+6c6f63616c3a2f2f74696c65732f706c61746561752d34303030302e7465727261696e2e706e67	borrowed	ok	13	39
+74696c65732f706c61746561752d34303030302e7465727261696e2e706e67	borrowed	ok	11	31
+6c6f63616c3a2f2f74696c65732f7261737465722d6e706f742d6d69706d61702f74696c652e706e67	borrowed	ok	14	41
+74696c65732f7261737465722d6e706f742d6d69706d61702f74696c652e706e67	borrowed	ok	11	33
+6c6f63616c3a2f2f74696c65732f7365612d6c6576656c2e7465727261696e2e706e67	borrowed	ok	12	35
+74696c65732f7365612d6c6576656c2e7465727261696e2e706e67	borrowed	ok	9	27
+6c6f63616c3a2f2f74696c65732f7370617273653230342f312d302d302e706e67	borrowed	ok	11	33
+74696c65732f7370617273653230342f312d302d302e706e67	borrowed	ok	9	25
+6c6f63616c3a2f2f74696c65732f7370617273653230342f322d302d302e706e67	borrowed	ok	11	33
+74696c65732f7370617273653230342f322d302d302e706e67	borrowed	ok	9	25
+6c6f63616c3a2f2f74696c65732f737472656574732d76372f31362d31313233352d32363230382e6d7674	borrowed	ok	15	43
+74696c65732f737472656574732d76372f31362d31313233352d32363230382e6d7674	borrowed	ok	12	35
+6c6f63616c3a2f2f74696c65732f7465727261696e2f31302d3138392d3430312e7465727261696e2e706e67	borrowed	ok	15	44
+74696c65732f7465727261696e2f31302d3138392d3430312e7465727261696e2e706e67	borrowed	ok	12	36
+6c6f63616c3a2f2f74696c65732f77686974652d776974682d782e706e67	borrowed	ok	10	30
+74696c65732f77686974652d776974682d782e706e67	borrowed	ok	8	22
+6c6f63616c3a2f2f74696c65732f7a65726f2d656c65766174696f6e2d7465727261696e2d74696c652e706e67	borrowed	ok	15	45
+74696c65732f7a65726f2d656c65766174696f6e2d7465727261696e2d74696c652e706e67	borrowed	ok	13	37
+6c6f63616c3a2f2f74696c65736574732f7261737465722e6a736f6e	borrowed	ok	10	28
+74696c65736574732f7261737465722e6a736f6e	borrowed	ok	7	20
+6c6f63616c3a2f2f74696c65736574732f736174656c6c6974652e6a736f6e	borrowed	ok	11	31
+74696c65736574732f736174656c6c6974652e6a736f6e	borrowed	ok	8	23
+6c6f63616c3a2f2f74696c65736574732f737472656574732d76372e6a736f6e	borrowed	ok	11	32
+74696c65736574732f737472656574732d76372e6a736f6e	borrowed	ok	8	24
+6c6f63616c3a2f2f74696c65736574732f766563746f722e6a736f6e	borrowed	ok	10	28
+74696c65736574732f766563746f722e6a736f6e	borrowed	ok	7	20
+6c6f63616c3a2f2f766964656f2f302e7765626d	borrowed	ok	7	20
+766964656f2f302e7765626d	borrowed	ok	4	12
+6c6f63616c686f73743a2f2f74656d706f726172792d6572726f72	borrowed	ok	9	27
+74656d706f726172792d6572726f72	borrowed	ok	5	15
+6c6f63616c686f73743a2f2f74657374	borrowed	ok	6	16
+6d6170626f783a2f2f7374796c65732f6d6170626f782f737472656574732d763131	borrowed	ok	12	34
+7374796c65732f6d6170626f782f737472656574732d763131	borrowed	ok	9	25
+6d617074696c65723a2f2f736f75726365732f6f7574646f6f72	borrowed	ok	9	26
+736f75726365732f6f7574646f6f72	borrowed	ok	5	15
+6d617074696c65723a2f2f736f75726365732f73747265657473	borrowed	ok	9	26
+736f75726365732f73747265657473	borrowed	ok	5	15
+6d6274696c653a2f2f74657374	borrowed	ok	5	13
+6d6274696c65733a2f2f	borrowed	ok	4	10
+6d6274696c65733a2f2f2f74657374	borrowed	ok	5	15
+6d6274696c65733a2f2f6e6f745f6162736f6c757465	borrowed	ok	8	22
+6e6f745f6162736f6c757465	borrowed	ok	4	12
+6d6274696c65733a2f2f74696c6573	borrowed	ok	5	15
+74696c6573	borrowed	ok	2	5
+6d7074696c65723a2f2f74696c65732f636f6e746f757273	borrowed	ok	8	24
+74696c65732f636f6e746f757273	borrowed	ok	5	14
+706d74696c653a2f2f74657374	borrowed	ok	5	13
+706d74696c65733a2f2f	borrowed	ok	4	10
+706d74696c65733a2f2f2f646174612f74696c65732e706d74696c6573	borrowed	ok	10	29
+2f646174612f74696c65732e706d74696c6573	borrowed	ok	7	19
+646174612f74696c65732e706d74696c6573	borrowed	ok	6	18
+706d74696c65733a2f2f2f74657374	borrowed	ok	5	15
+706d74696c65733a2f2f61	borrowed	ok	4	11
+706d74696c65733a2f2f61737365743a2f2f	borrowed	ok	6	18
+746573743a2f2f666163652e747466	borrowed	ok	5	15
+746573743a2f2f676c7970682d73746f72652d746573742d666163652e747466	borrowed	ok	11	32
+676c7970682d73746f72652d746573742d666163652e747466	borrowed	ok	9	25
+746573743a2f2f77726f6e672d736368656d65	borrowed	ok	7	19
+77726f6e672d736368656d65	borrowed	ok	4	12

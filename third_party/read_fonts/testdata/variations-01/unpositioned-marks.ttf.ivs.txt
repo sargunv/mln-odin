@@ -1,0 +1,4 @@
+fvar axis_count 0
+table HVAR: the HVAR table is missing
+table VVAR: the VVAR table is missing
+table MVAR: the MVAR table is missing

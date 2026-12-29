@@ -1,0 +1,26 @@
+# The proc that takes a format, a plain text, a format as a later argument, and tests.
+-- engine/a.odin --
+package mln_engine
+
+import "core:fmt"
+
+f :: proc() {
+	error_newf("bad %d", 1)
+	error_new("bad")
+	error_new("bad", fmt.tprintf("%d", 1))
+	error_new(fmt.tprintf("%d", 1), "in a tile")
+	note(fmt.tprintf("%d", 1))
+}
+
+error_newf :: proc(format: string, args: ..any) {}
+error_new :: proc(text: string, detail := "") {}
+note :: proc(text: string) {}
+-- engine/a_test.odin --
+#+test
+package mln_engine
+
+import "core:fmt"
+
+g :: proc() {
+	error_new(fmt.tprintf("bad %d", 1))
+}

@@ -1,0 +1,5 @@
+cjk-100.otf
+cjk-400.otf
+cjk-vf.otf
+collection.ttc
+system-lastresort.otf

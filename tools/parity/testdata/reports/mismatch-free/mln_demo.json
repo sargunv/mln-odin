@@ -1,0 +1,15 @@
+{
+	"packages": {
+		"mln_demo": [
+			{"name": "a__tests__passes", "success": true},
+			{"name": "a__tests__fails_in_odin", "success": true},
+			{"name": "a__tests__missing_in_odin", "success": true},
+			{"name": "a__tests__ignored_in_rust", "success": true},
+			{"name": "a__tests__fails_in_rust", "success": false, "fail_reason": "expected 1, got 2"},
+			{"name": "a__tests__type__case_1_one", "success": true},
+			{"name": "port__a__odin_only", "success": false, "fail_reason": "a port-only test's outcome is not compared"}
+		]
+	},
+	"total": 7,
+	"success": 5
+}

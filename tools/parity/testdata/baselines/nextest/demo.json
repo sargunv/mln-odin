@@ -1,0 +1,21 @@
+{
+"package": "mln-rs-demo",
+"binaries": [
+ {"binary_id": "mln-rs-demo", "binary_name": "mln_demo", "cargo_kind": "lib"},
+ {"binary_id": "mln-rs-demo::integration", "binary_name": "integration", "cargo_kind": "test"}
+],
+"tests": [
+ {"binary_id": "mln-rs-demo", "path": "a::tests::passes", "result": "pass"},
+ {"binary_id": "mln-rs-demo", "path": "a::tests::fails_in_odin", "result": "pass"},
+ {"binary_id": "mln-rs-demo", "path": "a::tests::missing_in_odin", "result": "pass"},
+ {"binary_id": "mln-rs-demo", "path": "a::tests::ignored_in_rust", "result": "ignored"},
+ {"binary_id": "mln-rs-demo", "path": "a::tests::fails_in_rust", "result": "fail"},
+ {"binary_id": "mln-rs-demo", "path": "a::tests::r#type::case_1_one", "result": "pass"},
+ {"binary_id": "mln-rs-demo", "path": "b::tests::moved", "result": "pass"},
+ {"binary_id": "mln-rs-demo", "path": "c::tests::dropped_one", "result": "pass"},
+ {"binary_id": "mln-rs-demo::integration", "path": "round_trip", "result": "pass"}
+],
+"not_in_baseline": {"tests": [
+ {"binary_id": "mln-rs-demo", "path": "e::tests::on_webgpu"}
+]}
+}

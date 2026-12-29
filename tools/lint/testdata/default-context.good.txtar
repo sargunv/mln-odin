@@ -1,0 +1,68 @@
+# support.thread_context and ffi/c's entry_context, library_context, ensure_runtime and
+# scratch-key destructor make contexts; programs and tests may too.
+-- support/context.odin --
+package mln_support
+
+import "base:runtime"
+
+thread_context :: proc "contextless" (allocator: runtime.Allocator) -> runtime.Context {
+	c := runtime.default_context()
+	c.allocator = allocator
+	return c
+}
+-- ffi/c/boundary.odin --
+package mln_ffi_c
+
+import "base:runtime"
+import "core:sync"
+import "core:sys/posix"
+
+@(private = "file") scratch_key: posix.pthread_key_t
+@(private = "file") runtime_once: sync.Once
+
+@(private)
+entry_context :: proc "contextless" () -> runtime.Context {
+	context = runtime.default_context()
+	return context
+}
+
+@(private)
+library_context :: proc "contextless" () -> runtime.Context {
+	return runtime.default_context()
+}
+
+@(private)
+ensure_runtime :: proc "contextless" () {
+	context = library_context()
+	sync.once_do(&runtime_once, proc() {
+		context = runtime.default_context()
+	})
+}
+
+@(private)
+free_scratch :: proc "c" (value: rawptr) {
+	context = runtime.default_context()
+}
+
+@(private)
+register :: proc() {
+	_ = posix.pthread_key_create(&scratch_key, free_scratch)
+}
+-- engine/a_test.odin --
+#+test
+#+private file
+package mln_engine
+
+import "base:runtime"
+
+helper :: proc "c" () {
+	context = runtime.default_context()
+}
+-- tools/gen/main.odin --
+package mln_tools_gen
+
+import "base:runtime"
+
+main :: proc() {
+	context = runtime.default_context()
+}

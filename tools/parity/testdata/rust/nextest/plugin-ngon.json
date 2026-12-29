@@ -1,0 +1,14 @@
+{
+"package": "mln-rs-ngon",
+"binaries": [
+ {"binary_id":"mln-rs-ngon","binary_name":"mln_ngon","cargo_kind":"lib"},
+ {"binary_id":"mln-rs-ngon::render_tests","binary_name":"render_tests","cargo_kind":"test"}
+],
+"tests": [
+ {"binary_id":"mln-rs-ngon","path":"layer::tests::a_stroke_is_as_wide_along_each_edge","result":"pass"},
+ {"binary_id":"mln-rs-ngon","path":"layer::tests::an_outline_is_not_rounded_to_whole_units","result":"pass"},
+ {"binary_id":"mln-rs-ngon","path":"layer::tests::the_first_corner_is_on_top_and_corners_turn_clockwise","result":"pass"},
+ {"binary_id":"mln-rs-ngon::render_tests","path":"render_tests","result":"pass"},
+ {"binary_id":"mln-rs-ngon::render_tests","path":"render_tests_through_the_codec","result":"skipped"}
+]
+}

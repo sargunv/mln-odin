@@ -1,0 +1,12 @@
+# A file that does not parse is reported, and no other rule runs on it.
+want engine/broken.odin:4 parse
+want engine/broken_header.odin:1 parse
+-- engine/broken.odin --
+package mln_engine
+
+f :: proc() {
+	x := := 1
+}
+-- engine/broken_header.odin --
+x := 1
+package mln_engine

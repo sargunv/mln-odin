@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+#MISE description="Install the benchmarks' map data in the per-user cache, once"
+#USAGE flag "--from <dir>" help="Install from a directory laid out as the snapshot's base URL is"
+# The snapshot that upstream/tools/bench/fixtures.json names, with the hash of
+# each file. mln-rs's benchmarks read the same copy.
+set -euo pipefail
+args=(fixtures)
+if [[ -n "${usage_from:-}" ]]; then
+    args+=(--from "$usage_from")
+fi
+bench=$(sh build.sh build exe tools/bench | tail -n 1)
+exec "$bench" "${args[@]}"

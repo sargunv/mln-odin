@@ -1,0 +1,4332 @@
+case	states	geojson-vt/us-states.json	mercator	{}
+states	tile 0 0 0	80	599bf107ccf7a5a3
+states	tile 1 0 0	52	a0092d99c560c52c
+states	tile 1 0 1	35	0f37028167c5add1
+states	tile 1 1 0	2	b772c85ce0cbbec8
+states	tile 1 1 1	1	feb0118d5d5ab44f
+states	tile 2 0 0	1	8f44500f118a7329
+states	tile 2 0 1	51	9e132ef0179d88e4
+states	tile 2 0 2	1	3ab45e4c41ded561
+states	tile 2 0 3	0	cbf29ce484222325
+states	tile 2 1 0	0	cbf29ce484222325
+states	tile 2 1 1	46	142fa5809dd088e7
+states	tile 2 1 2	1	2b4b85933c3be4f2
+states	tile 2 1 3	0	cbf29ce484222325
+states	tile 2 2 0	0	cbf29ce484222325
+states	tile 2 2 1	0	cbf29ce484222325
+states	tile 2 2 2	0	cbf29ce484222325
+states	tile 2 2 3	0	cbf29ce484222325
+states	tile 2 3 0	1	96b017bda53da665
+states	tile 2 3 1	2	f264eb6b00b5f7e1
+states	tile 2 3 2	1	b14ab0b88a63e927
+states	tile 2 3 3	0	cbf29ce484222325
+states	tile 3 0 0	0	cbf29ce484222325
+states	tile 3 0 1	1	0118711e428ada9a
+states	tile 3 0 2	4	fedb1cd9517f62f1
+states	tile 3 0 3	4	73d9826fe0a4a0fe
+states	tile 3 0 4	0	cbf29ce484222325
+states	tile 3 0 5	0	cbf29ce484222325
+states	tile 3 0 6	0	cbf29ce484222325
+states	tile 3 0 7	0	cbf29ce484222325
+states	tile 3 1 0	0	cbf29ce484222325
+states	tile 3 1 1	1	259c40c6aa5c82a2
+states	tile 3 1 2	40	bd41f31a2655ad1e
+states	tile 3 1 3	40	8a8d88eda65c22bc
+states	tile 3 1 4	0	cbf29ce484222325
+states	tile 3 1 5	0	cbf29ce484222325
+states	tile 3 1 6	0	cbf29ce484222325
+states	tile 3 1 7	0	cbf29ce484222325
+states	tile 3 2 0	0	cbf29ce484222325
+states	tile 3 2 1	0	cbf29ce484222325
+states	tile 3 2 2	37	4fef0f68657fd2fe
+states	tile 3 2 3	39	8fe75d753788fbe1
+states	tile 3 2 4	0	cbf29ce484222325
+states	tile 3 2 5	0	cbf29ce484222325
+states	tile 3 2 6	0	cbf29ce484222325
+states	tile 3 2 7	0	cbf29ce484222325
+states	tile 3 3 0	0	cbf29ce484222325
+states	tile 3 3 1	0	cbf29ce484222325
+states	tile 3 3 2	0	cbf29ce484222325
+states	tile 3 3 3	0	cbf29ce484222325
+states	tile 3 3 4	0	cbf29ce484222325
+states	tile 3 3 5	0	cbf29ce484222325
+states	tile 3 3 6	0	cbf29ce484222325
+states	tile 3 3 7	0	cbf29ce484222325
+states	tile 3 4 0	0	cbf29ce484222325
+states	tile 3 4 1	0	cbf29ce484222325
+states	tile 3 4 2	0	cbf29ce484222325
+states	tile 3 4 3	0	cbf29ce484222325
+states	tile 3 4 4	0	cbf29ce484222325
+states	tile 3 4 5	0	cbf29ce484222325
+states	tile 3 4 6	0	cbf29ce484222325
+states	tile 3 4 7	0	cbf29ce484222325
+states	tile 3 5 0	0	cbf29ce484222325
+states	tile 3 5 1	0	cbf29ce484222325
+states	tile 3 5 2	0	cbf29ce484222325
+states	tile 3 5 3	0	cbf29ce484222325
+states	tile 3 5 4	0	cbf29ce484222325
+states	tile 3 5 5	0	cbf29ce484222325
+states	tile 3 5 6	0	cbf29ce484222325
+states	tile 3 5 7	0	cbf29ce484222325
+states	tile 3 6 0	0	cbf29ce484222325
+states	tile 3 6 1	0	cbf29ce484222325
+states	tile 3 6 2	0	cbf29ce484222325
+states	tile 3 6 3	0	cbf29ce484222325
+states	tile 3 6 4	0	cbf29ce484222325
+states	tile 3 6 5	0	cbf29ce484222325
+states	tile 3 6 6	0	cbf29ce484222325
+states	tile 3 6 7	0	cbf29ce484222325
+states	tile 3 7 0	0	cbf29ce484222325
+states	tile 3 7 1	1	b99cea4af5d89e49
+states	tile 3 7 2	1	112c9fcfe9e7f3c3
+states	tile 3 7 3	0	cbf29ce484222325
+states	tile 3 7 4	0	cbf29ce484222325
+states	tile 3 7 5	0	cbf29ce484222325
+states	tile 3 7 6	0	cbf29ce484222325
+states	tile 3 7 7	0	cbf29ce484222325
+states	tile 5 19 9	0	cbf29ce484222325
+states	tile 6 17 24	11	f5bb8aa2ed1d26d2
+states	tile 6 0 20	1	174a05d3b2d511d6
+states	tile 7 37 48	6	52cb225ccf267e71
+states	tile 7 0 60	0	cbf29ce484222325
+states	tile 7 127 60	0	cbf29ce484222325
+states	tile 8 60 95	2	3095195ecc561ac7
+states	tile 9 148 192	2	30b412cd87c0cf57
+states	tile 9 0 170	0	cbf29ce484222325
+states	tile 12 1171 1566	3	fa419214370453ed
+states	tile 13 2342 3133	2	2049090d7d1a9296
+states	tile 13 2343 3133	1	65fc3d1d2ea8e2a2
+states	tile 14 2620 6332	1	7b56f5e3d5841ea5
+states	tile 18 41929 101320	1	5d61c5f515d7bbe6
+states	tile 19 0 0	0	cbf29ce484222325
+states	tile 20 167719 405281	0	cbf29ce484222325
+states	tile 2 7 1	2	f264eb6b00b5f7e1
+states	tile 3 1 9	0	cbf29ce484222325
+states	cut0 0 0 0	52	8ec928850356067b
+states	cut0 1 0 0	52	0aa424cdfd73c1d6
+states	cut0 1 0 1	0	cbf29ce484222325
+states	cut0 1 1 0	1	5591df4aa77cbe91
+states	cut0 1 1 1	0	cbf29ce484222325
+states	cut0 2 0 0	1	005dcf84c2881a36
+states	cut0 2 0 1	30	18ab4af6e5e14cec
+states	cut0 2 0 2	0	cbf29ce484222325
+states	cut0 2 0 3	0	cbf29ce484222325
+states	cut0 2 1 0	0	cbf29ce484222325
+states	cut0 2 1 1	33	e58f62d43001cb13
+states	cut0 2 1 2	0	cbf29ce484222325
+states	cut0 2 1 3	0	cbf29ce484222325
+states	cut0 2 2 0	0	cbf29ce484222325
+states	cut0 2 2 1	0	cbf29ce484222325
+states	cut0 2 2 2	0	cbf29ce484222325
+states	cut0 2 2 3	0	cbf29ce484222325
+states	cut0 2 3 0	0	cbf29ce484222325
+states	cut0 2 3 1	1	bf169a66098a1be9
+states	cut0 2 3 2	0	cbf29ce484222325
+states	cut0 2 3 3	0	cbf29ce484222325
+states	cut0 5 19 9	0	cbf29ce484222325
+states	cut0 6 17 24	8	07da0dad8d29f695
+states	cut0 6 0 20	0	cbf29ce484222325
+states	cut0 7 37 48	6	0bb32b1c926dc876
+states	cut0 7 0 60	0	cbf29ce484222325
+states	cut0 7 127 60	0	cbf29ce484222325
+states	cut0 8 60 95	1	cd8b2e21ed1dfccc
+states	cut0 9 148 192	1	6646d9dd29a7d5ea
+states	cut0 9 0 170	0	cbf29ce484222325
+states	cut0 12 1171 1566	2	d5303061921c2766
+states	cut0 13 2342 3133	2	b0f7fdf7cd4deb0e
+states	cut0 13 2343 3133	2	2ed8ef63905d19fc
+states	cut0 14 2620 6332	1	a4af3d614deaddfa
+states	cut0 18 41929 101320	1	8056c7dda586b914
+states	cut0 19 0 0	0	cbf29ce484222325
+states	cut0 20 167719 405281	1	8056c7dda586b914
+states	cut0 2 7 1	0	cbf29ce484222325
+states	cut1 0 0 0	53	b47c2cbca482f8ee
+states	cut1 1 0 0	52	8e508959100ca582
+states	cut1 1 0 1	0	cbf29ce484222325
+states	cut1 1 1 0	1	03e595dc438faa50
+states	cut1 1 1 1	0	cbf29ce484222325
+states	cut1 2 0 0	1	b817a50418750d4b
+states	cut1 2 0 1	30	ae5c73468f9ab654
+states	cut1 2 0 2	0	cbf29ce484222325
+states	cut1 2 0 3	0	cbf29ce484222325
+states	cut1 2 1 0	0	cbf29ce484222325
+states	cut1 2 1 1	33	9bae8833fd4dadaa
+states	cut1 2 1 2	0	cbf29ce484222325
+states	cut1 2 1 3	0	cbf29ce484222325
+states	cut1 2 2 0	0	cbf29ce484222325
+states	cut1 2 2 1	0	cbf29ce484222325
+states	cut1 2 2 2	0	cbf29ce484222325
+states	cut1 2 2 3	0	cbf29ce484222325
+states	cut1 2 3 0	0	cbf29ce484222325
+states	cut1 2 3 1	1	b6850d90bd3d13e1
+states	cut1 2 3 2	0	cbf29ce484222325
+states	cut1 2 3 3	0	cbf29ce484222325
+states	cut1 5 19 9	0	cbf29ce484222325
+states	cut1 6 17 24	8	0daa5ded8a86f1dd
+states	cut1 6 0 20	0	cbf29ce484222325
+states	cut1 7 37 48	6	a2db03477c48db80
+states	cut1 7 0 60	0	cbf29ce484222325
+states	cut1 7 127 60	0	cbf29ce484222325
+states	cut1 8 60 95	1	f56d08fc5ada95a1
+states	cut1 9 148 192	1	e68027e6c7c2347f
+states	cut1 9 0 170	0	cbf29ce484222325
+states	cut1 12 1171 1566	2	0e841e92c88e3fb9
+states	cut1 13 2342 3133	2	fa18ee6dd890d8a1
+states	cut1 13 2343 3133	2	752295c8174195cf
+states	cut1 14 2620 6332	1	495b7435bd101dce
+states	cut1 18 41929 101320	1	3221e913417aae79
+states	cut1 19 0 0	0	cbf29ce484222325
+states	cut1 20 167719 405281	1	3221e913417aae79
+states	cut1 2 7 1	0	cbf29ce484222325
+states	cut2 0 0 0	156	835cf4b79bf52919
+states	cut2 1 0 0	105	960eefff7ac864ce
+states	cut2 1 0 1	105	eaf17860f89c1fb4
+states	cut2 1 1 0	104	8d183fb48925af69
+states	cut2 1 1 1	104	43201e13b6dc80a7
+states	cut2 2 0 0	52	a9b3645ec9b62442
+states	cut2 2 0 1	52	9cbc589883ba49fe
+states	cut2 2 0 2	52	630dc598f68a6538
+states	cut2 2 0 3	52	da4345b9f3fd80da
+states	cut2 2 1 0	52	928c86c05396ad22
+states	cut2 2 1 1	52	31fd8f5204f9c41c
+states	cut2 2 1 2	52	7571d5a2210ee7a8
+states	cut2 2 1 3	52	39cf68eec6a44471
+states	cut2 2 2 0	53	62b3d9808d33d999
+states	cut2 2 2 1	53	c5db50876a132ceb
+states	cut2 2 2 2	53	72e86ae217e7af17
+states	cut2 2 2 3	53	ac29d9e8086b2c7a
+states	cut2 2 3 0	61	61fc886d29792ec3
+states	cut2 2 3 1	61	ab6c7d3276289d9b
+states	cut2 2 3 2	61	ff34960272959daf
+states	cut2 2 3 3	61	ce3832d16758d87c
+states	cut2 5 19 9	0	cbf29ce484222325
+states	cut2 6 17 24	32	15909eb66f55115a
+states	cut2 6 0 20	1	b75f5d5bf0451ce7
+states	cut2 7 37 48	15	eed453b17d1733eb
+states	cut2 7 0 60	0	cbf29ce484222325
+states	cut2 7 127 60	0	cbf29ce484222325
+states	cut2 8 60 95	6	e6e4d5142ac7b40d
+states	cut2 9 148 192	3	aacc9c1c2997e3b8
+states	cut2 9 0 170	0	cbf29ce484222325
+states	cut2 12 1171 1566	3	68d243bb55ecae7d
+states	cut2 13 2342 3133	3	29c05b1f072efae9
+states	cut2 13 2343 3133	3	8336edb055956e02
+states	cut2 14 2620 6332	1	a82097d76d4eab50
+states	cut2 18 41929 101320	1	fd01aec7bf67e3a2
+states	cut2 19 0 0	0	cbf29ce484222325
+states	cut2 20 167719 405281	1	fd01aec7bf67e3a2
+states	cut2 2 7 1	32	5e9be2f3f2e3cd45
+case	states-metrics	geojson-vt/us-states.json	mercator	{"lineMetrics": true, "tolerance": 1, "buffer": 512}
+states-metrics	tile 0 0 0	150	824c973725b3f85a
+states-metrics	tile 1 0 0	52	d99e67ba53375955
+states-metrics	tile 1 0 1	52	89822451f91f6845
+states-metrics	tile 1 1 0	102	a8b0cffa4187c9c3
+states-metrics	tile 1 1 1	102	e0830592c51c8006
+states-metrics	tile 2 0 0	51	6eda74e0a51a4ebc
+states-metrics	tile 2 0 1	51	f8105c62d351eee0
+states-metrics	tile 2 0 2	51	eaf11ecdc37c5257
+states-metrics	tile 2 0 3	0	cbf29ce484222325
+states-metrics	tile 2 1 0	51	323d8e45abe9f364
+states-metrics	tile 2 1 1	51	11f47a6472792e8e
+states-metrics	tile 2 1 2	51	aa415e6df14d43bc
+states-metrics	tile 2 1 3	0	cbf29ce484222325
+states-metrics	tile 2 2 0	32	51d762212117bbf1
+states-metrics	tile 2 2 1	32	13bcc5bf982e8b0f
+states-metrics	tile 2 2 2	32	b0e7a2c9df8dd290
+states-metrics	tile 2 2 3	0	cbf29ce484222325
+states-metrics	tile 2 3 0	29	949fa40042d47ba4
+states-metrics	tile 2 3 1	29	2a13133e38f03586
+states-metrics	tile 2 3 2	29	577d0100ea42d1c7
+states-metrics	tile 2 3 3	0	cbf29ce484222325
+states-metrics	tile 3 0 0	1	cd89514dcdc856cc
+states-metrics	tile 3 0 1	18	4a709e97d0e2e510
+states-metrics	tile 3 0 2	29	4b4fd68281665666
+states-metrics	tile 3 0 3	29	8bd2b21cf60a5103
+states-metrics	tile 3 0 4	18	e2662c6d22918726
+states-metrics	tile 3 0 5	0	cbf29ce484222325
+states-metrics	tile 3 0 6	0	cbf29ce484222325
+states-metrics	tile 3 0 7	0	cbf29ce484222325
+states-metrics	tile 3 1 0	1	38d9659b77ef27d0
+states-metrics	tile 3 1 1	29	ff1a1871ebcc5f10
+states-metrics	tile 3 1 2	52	82b1889f6e981fc2
+states-metrics	tile 3 1 3	52	7e79fc58b7ea21fc
+states-metrics	tile 3 1 4	35	135b5f1dc4d54e01
+states-metrics	tile 3 1 5	0	cbf29ce484222325
+states-metrics	tile 3 1 6	0	cbf29ce484222325
+states-metrics	tile 3 1 7	0	cbf29ce484222325
+states-metrics	tile 3 2 0	0	cbf29ce484222325
+states-metrics	tile 3 2 1	29	9c19e4dd98a06ca3
+states-metrics	tile 3 2 2	51	1fe5a243dda5518b
+states-metrics	tile 3 2 3	51	cef292997af3fd81
+states-metrics	tile 3 2 4	34	29cbe90fa305dfa9
+states-metrics	tile 3 2 5	0	cbf29ce484222325
+states-metrics	tile 3 2 6	0	cbf29ce484222325
+states-metrics	tile 3 2 7	0	cbf29ce484222325
+states-metrics	tile 3 3 0	0	cbf29ce484222325
+states-metrics	tile 3 3 1	15	35b8a2bfeb004eeb
+states-metrics	tile 3 3 2	32	d20a364cc77e7e19
+states-metrics	tile 3 3 3	32	dd399dcedf5e9927
+states-metrics	tile 3 3 4	23	5fb6db616fc94d8f
+states-metrics	tile 3 3 5	0	cbf29ce484222325
+states-metrics	tile 3 3 6	0	cbf29ce484222325
+states-metrics	tile 3 3 7	0	cbf29ce484222325
+states-metrics	tile 3 4 0	0	cbf29ce484222325
+states-metrics	tile 3 4 1	0	cbf29ce484222325
+states-metrics	tile 3 4 2	0	cbf29ce484222325
+states-metrics	tile 3 4 3	0	cbf29ce484222325
+states-metrics	tile 3 4 4	0	cbf29ce484222325
+states-metrics	tile 3 4 5	0	cbf29ce484222325
+states-metrics	tile 3 4 6	0	cbf29ce484222325
+states-metrics	tile 3 4 7	0	cbf29ce484222325
+states-metrics	tile 3 5 0	0	cbf29ce484222325
+states-metrics	tile 3 5 1	0	cbf29ce484222325
+states-metrics	tile 3 5 2	0	cbf29ce484222325
+states-metrics	tile 3 5 3	0	cbf29ce484222325
+states-metrics	tile 3 5 4	0	cbf29ce484222325
+states-metrics	tile 3 5 5	0	cbf29ce484222325
+states-metrics	tile 3 5 6	0	cbf29ce484222325
+states-metrics	tile 3 5 7	0	cbf29ce484222325
+states-metrics	tile 3 6 0	0	cbf29ce484222325
+states-metrics	tile 3 6 1	1	562b20561bcc57f7
+states-metrics	tile 3 6 2	1	32423b9a8717c184
+states-metrics	tile 3 6 3	1	2ae58b049bed83c8
+states-metrics	tile 3 6 4	0	cbf29ce484222325
+states-metrics	tile 3 6 5	0	cbf29ce484222325
+states-metrics	tile 3 6 6	0	cbf29ce484222325
+states-metrics	tile 3 6 7	0	cbf29ce484222325
+states-metrics	tile 3 7 0	1	0575ed5311a40458
+states-metrics	tile 3 7 1	1	5862fd50b74bba50
+states-metrics	tile 3 7 2	2	64111bee753d7f32
+states-metrics	tile 3 7 3	2	438fe8f352271f3a
+states-metrics	tile 3 7 4	1	09214381e1028bbc
+states-metrics	tile 3 7 5	0	cbf29ce484222325
+states-metrics	tile 3 7 6	0	cbf29ce484222325
+states-metrics	tile 3 7 7	0	cbf29ce484222325
+states-metrics	tile 5 19 9	0	cbf29ce484222325
+states-metrics	tile 6 17 24	25	0071253a5572b3cf
+states-metrics	tile 6 0 20	1	f05ef12fbf945b15
+states-metrics	tile 7 37 48	14	7ac241116137d747
+states-metrics	tile 7 0 60	0	cbf29ce484222325
+states-metrics	tile 7 127 60	0	cbf29ce484222325
+states-metrics	tile 8 60 95	5	0fa7cd3f2e5a5f8e
+states-metrics	tile 9 148 192	3	c3b617f456d725b3
+states-metrics	tile 9 0 170	0	cbf29ce484222325
+states-metrics	tile 12 1171 1566	3	d1cca4f1a2a49505
+states-metrics	tile 13 2342 3133	3	037663405d2df3d9
+states-metrics	tile 13 2343 3133	3	447dc1eafae4bb72
+states-metrics	tile 14 2620 6332	1	0ac90e880147f37d
+states-metrics	tile 18 41929 101320	1	1bb59120e7ce029b
+states-metrics	tile 19 0 0	0	cbf29ce484222325
+states-metrics	tile 20 167719 405281	0	cbf29ce484222325
+states-metrics	tile 2 7 1	29	2a13133e38f03586
+states-metrics	tile 3 1 9	0	cbf29ce484222325
+states-metrics	cut0 0 0 0	52	8ec928850356067b
+states-metrics	cut0 1 0 0	52	0aa424cdfd73c1d6
+states-metrics	cut0 1 0 1	0	cbf29ce484222325
+states-metrics	cut0 1 1 0	1	5591df4aa77cbe91
+states-metrics	cut0 1 1 1	0	cbf29ce484222325
+states-metrics	cut0 2 0 0	1	005dcf84c2881a36
+states-metrics	cut0 2 0 1	30	18ab4af6e5e14cec
+states-metrics	cut0 2 0 2	0	cbf29ce484222325
+states-metrics	cut0 2 0 3	0	cbf29ce484222325
+states-metrics	cut0 2 1 0	0	cbf29ce484222325
+states-metrics	cut0 2 1 1	33	e58f62d43001cb13
+states-metrics	cut0 2 1 2	0	cbf29ce484222325
+states-metrics	cut0 2 1 3	0	cbf29ce484222325
+states-metrics	cut0 2 2 0	0	cbf29ce484222325
+states-metrics	cut0 2 2 1	0	cbf29ce484222325
+states-metrics	cut0 2 2 2	0	cbf29ce484222325
+states-metrics	cut0 2 2 3	0	cbf29ce484222325
+states-metrics	cut0 2 3 0	0	cbf29ce484222325
+states-metrics	cut0 2 3 1	1	bf169a66098a1be9
+states-metrics	cut0 2 3 2	0	cbf29ce484222325
+states-metrics	cut0 2 3 3	0	cbf29ce484222325
+states-metrics	cut0 5 19 9	0	cbf29ce484222325
+states-metrics	cut0 6 17 24	8	07da0dad8d29f695
+states-metrics	cut0 6 0 20	0	cbf29ce484222325
+states-metrics	cut0 7 37 48	6	0bb32b1c926dc876
+states-metrics	cut0 7 0 60	0	cbf29ce484222325
+states-metrics	cut0 7 127 60	0	cbf29ce484222325
+states-metrics	cut0 8 60 95	1	cd8b2e21ed1dfccc
+states-metrics	cut0 9 148 192	1	6646d9dd29a7d5ea
+states-metrics	cut0 9 0 170	0	cbf29ce484222325
+states-metrics	cut0 12 1171 1566	2	d5303061921c2766
+states-metrics	cut0 13 2342 3133	2	b0f7fdf7cd4deb0e
+states-metrics	cut0 13 2343 3133	2	2ed8ef63905d19fc
+states-metrics	cut0 14 2620 6332	1	a4af3d614deaddfa
+states-metrics	cut0 18 41929 101320	1	8056c7dda586b914
+states-metrics	cut0 19 0 0	0	cbf29ce484222325
+states-metrics	cut0 20 167719 405281	1	8056c7dda586b914
+states-metrics	cut0 2 7 1	0	cbf29ce484222325
+states-metrics	cut1 0 0 0	53	b47c2cbca482f8ee
+states-metrics	cut1 1 0 0	52	8e508959100ca582
+states-metrics	cut1 1 0 1	0	cbf29ce484222325
+states-metrics	cut1 1 1 0	1	03e595dc438faa50
+states-metrics	cut1 1 1 1	0	cbf29ce484222325
+states-metrics	cut1 2 0 0	1	b817a50418750d4b
+states-metrics	cut1 2 0 1	30	ae5c73468f9ab654
+states-metrics	cut1 2 0 2	0	cbf29ce484222325
+states-metrics	cut1 2 0 3	0	cbf29ce484222325
+states-metrics	cut1 2 1 0	0	cbf29ce484222325
+states-metrics	cut1 2 1 1	33	9bae8833fd4dadaa
+states-metrics	cut1 2 1 2	0	cbf29ce484222325
+states-metrics	cut1 2 1 3	0	cbf29ce484222325
+states-metrics	cut1 2 2 0	0	cbf29ce484222325
+states-metrics	cut1 2 2 1	0	cbf29ce484222325
+states-metrics	cut1 2 2 2	0	cbf29ce484222325
+states-metrics	cut1 2 2 3	0	cbf29ce484222325
+states-metrics	cut1 2 3 0	0	cbf29ce484222325
+states-metrics	cut1 2 3 1	1	b6850d90bd3d13e1
+states-metrics	cut1 2 3 2	0	cbf29ce484222325
+states-metrics	cut1 2 3 3	0	cbf29ce484222325
+states-metrics	cut1 5 19 9	0	cbf29ce484222325
+states-metrics	cut1 6 17 24	8	0daa5ded8a86f1dd
+states-metrics	cut1 6 0 20	0	cbf29ce484222325
+states-metrics	cut1 7 37 48	6	a2db03477c48db80
+states-metrics	cut1 7 0 60	0	cbf29ce484222325
+states-metrics	cut1 7 127 60	0	cbf29ce484222325
+states-metrics	cut1 8 60 95	1	f56d08fc5ada95a1
+states-metrics	cut1 9 148 192	1	e68027e6c7c2347f
+states-metrics	cut1 9 0 170	0	cbf29ce484222325
+states-metrics	cut1 12 1171 1566	2	0e841e92c88e3fb9
+states-metrics	cut1 13 2342 3133	2	fa18ee6dd890d8a1
+states-metrics	cut1 13 2343 3133	2	752295c8174195cf
+states-metrics	cut1 14 2620 6332	1	495b7435bd101dce
+states-metrics	cut1 18 41929 101320	1	3221e913417aae79
+states-metrics	cut1 19 0 0	0	cbf29ce484222325
+states-metrics	cut1 20 167719 405281	1	3221e913417aae79
+states-metrics	cut1 2 7 1	0	cbf29ce484222325
+states-metrics	cut2 0 0 0	156	835cf4b79bf52919
+states-metrics	cut2 1 0 0	105	960eefff7ac864ce
+states-metrics	cut2 1 0 1	105	eaf17860f89c1fb4
+states-metrics	cut2 1 1 0	104	8d183fb48925af69
+states-metrics	cut2 1 1 1	104	43201e13b6dc80a7
+states-metrics	cut2 2 0 0	52	a9b3645ec9b62442
+states-metrics	cut2 2 0 1	52	9cbc589883ba49fe
+states-metrics	cut2 2 0 2	52	630dc598f68a6538
+states-metrics	cut2 2 0 3	52	da4345b9f3fd80da
+states-metrics	cut2 2 1 0	52	928c86c05396ad22
+states-metrics	cut2 2 1 1	52	31fd8f5204f9c41c
+states-metrics	cut2 2 1 2	52	7571d5a2210ee7a8
+states-metrics	cut2 2 1 3	52	39cf68eec6a44471
+states-metrics	cut2 2 2 0	53	62b3d9808d33d999
+states-metrics	cut2 2 2 1	53	c5db50876a132ceb
+states-metrics	cut2 2 2 2	53	72e86ae217e7af17
+states-metrics	cut2 2 2 3	53	ac29d9e8086b2c7a
+states-metrics	cut2 2 3 0	61	61fc886d29792ec3
+states-metrics	cut2 2 3 1	61	ab6c7d3276289d9b
+states-metrics	cut2 2 3 2	61	ff34960272959daf
+states-metrics	cut2 2 3 3	61	ce3832d16758d87c
+states-metrics	cut2 5 19 9	0	cbf29ce484222325
+states-metrics	cut2 6 17 24	32	15909eb66f55115a
+states-metrics	cut2 6 0 20	1	b75f5d5bf0451ce7
+states-metrics	cut2 7 37 48	15	eed453b17d1733eb
+states-metrics	cut2 7 0 60	0	cbf29ce484222325
+states-metrics	cut2 7 127 60	0	cbf29ce484222325
+states-metrics	cut2 8 60 95	6	e6e4d5142ac7b40d
+states-metrics	cut2 9 148 192	3	aacc9c1c2997e3b8
+states-metrics	cut2 9 0 170	0	cbf29ce484222325
+states-metrics	cut2 12 1171 1566	3	68d243bb55ecae7d
+states-metrics	cut2 13 2342 3133	3	29c05b1f072efae9
+states-metrics	cut2 13 2343 3133	3	8336edb055956e02
+states-metrics	cut2 14 2620 6332	1	a82097d76d4eab50
+states-metrics	cut2 18 41929 101320	1	fd01aec7bf67e3a2
+states-metrics	cut2 19 0 0	0	cbf29ce484222325
+states-metrics	cut2 20 167719 405281	1	fd01aec7bf67e3a2
+states-metrics	cut2 2 7 1	32	5e9be2f3f2e3cd45
+case	states-exact	geojson-vt/us-states.json	mercator	{"tolerance": 0, "buffer": 0, "generateId": true, "maxzoom": 6}
+states-exact	tile 0 0 0	53	4cb2d99f79a40354
+states-exact	tile 1 0 0	52	91b0cdb7ec0c2721
+states-exact	tile 1 0 1	0	cbf29ce484222325
+states-exact	tile 1 1 0	1	d6da0be492c518bb
+states-exact	tile 1 1 1	0	cbf29ce484222325
+states-exact	tile 2 0 0	1	9056bbf2f98fa0e4
+states-exact	tile 2 0 1	29	54b2ee9a3cc2497c
+states-exact	tile 2 0 2	0	cbf29ce484222325
+states-exact	tile 2 0 3	0	cbf29ce484222325
+states-exact	tile 2 1 0	0	cbf29ce484222325
+states-exact	tile 2 1 1	32	3077efc6ead3cd9e
+states-exact	tile 2 1 2	0	cbf29ce484222325
+states-exact	tile 2 1 3	0	cbf29ce484222325
+states-exact	tile 2 2 0	0	cbf29ce484222325
+states-exact	tile 2 2 1	0	cbf29ce484222325
+states-exact	tile 2 2 2	0	cbf29ce484222325
+states-exact	tile 2 2 3	0	cbf29ce484222325
+states-exact	tile 2 3 0	0	cbf29ce484222325
+states-exact	tile 2 3 1	1	7ab7947a1407d6b9
+states-exact	tile 2 3 2	0	cbf29ce484222325
+states-exact	tile 2 3 3	0	cbf29ce484222325
+states-exact	tile 3 0 0	0	cbf29ce484222325
+states-exact	tile 3 0 1	1	b4f48a4297012a95
+states-exact	tile 3 0 2	1	d846f3c83ff04220
+states-exact	tile 3 0 3	1	ecbc37a74dbed0ad
+states-exact	tile 3 0 4	0	cbf29ce484222325
+states-exact	tile 3 0 5	0	cbf29ce484222325
+states-exact	tile 3 0 6	0	cbf29ce484222325
+states-exact	tile 3 0 7	0	cbf29ce484222325
+states-exact	tile 3 1 0	0	cbf29ce484222325
+states-exact	tile 3 1 1	0	cbf29ce484222325
+states-exact	tile 3 1 2	18	b3bddb8367c9d621
+states-exact	tile 3 1 3	17	8aad6c28c424de6a
+states-exact	tile 3 1 4	0	cbf29ce484222325
+states-exact	tile 3 1 5	0	cbf29ce484222325
+states-exact	tile 3 1 6	0	cbf29ce484222325
+states-exact	tile 3 1 7	0	cbf29ce484222325
+states-exact	tile 3 2 0	0	cbf29ce484222325
+states-exact	tile 3 2 1	0	cbf29ce484222325
+states-exact	tile 3 2 2	15	32c08c43ae0e11bd
+states-exact	tile 3 2 3	23	94c73b50ece893c0
+states-exact	tile 3 2 4	0	cbf29ce484222325
+states-exact	tile 3 2 5	0	cbf29ce484222325
+states-exact	tile 3 2 6	0	cbf29ce484222325
+states-exact	tile 3 2 7	0	cbf29ce484222325
+states-exact	tile 3 3 0	0	cbf29ce484222325
+states-exact	tile 3 3 1	0	cbf29ce484222325
+states-exact	tile 3 3 2	0	cbf29ce484222325
+states-exact	tile 3 3 3	0	cbf29ce484222325
+states-exact	tile 3 3 4	0	cbf29ce484222325
+states-exact	tile 3 3 5	0	cbf29ce484222325
+states-exact	tile 3 3 6	0	cbf29ce484222325
+states-exact	tile 3 3 7	0	cbf29ce484222325
+states-exact	tile 3 4 0	0	cbf29ce484222325
+states-exact	tile 3 4 1	0	cbf29ce484222325
+states-exact	tile 3 4 2	0	cbf29ce484222325
+states-exact	tile 3 4 3	0	cbf29ce484222325
+states-exact	tile 3 4 4	0	cbf29ce484222325
+states-exact	tile 3 4 5	0	cbf29ce484222325
+states-exact	tile 3 4 6	0	cbf29ce484222325
+states-exact	tile 3 4 7	0	cbf29ce484222325
+states-exact	tile 3 5 0	0	cbf29ce484222325
+states-exact	tile 3 5 1	0	cbf29ce484222325
+states-exact	tile 3 5 2	0	cbf29ce484222325
+states-exact	tile 3 5 3	0	cbf29ce484222325
+states-exact	tile 3 5 4	0	cbf29ce484222325
+states-exact	tile 3 5 5	0	cbf29ce484222325
+states-exact	tile 3 5 6	0	cbf29ce484222325
+states-exact	tile 3 5 7	0	cbf29ce484222325
+states-exact	tile 3 6 0	0	cbf29ce484222325
+states-exact	tile 3 6 1	0	cbf29ce484222325
+states-exact	tile 3 6 2	0	cbf29ce484222325
+states-exact	tile 3 6 3	0	cbf29ce484222325
+states-exact	tile 3 6 4	0	cbf29ce484222325
+states-exact	tile 3 6 5	0	cbf29ce484222325
+states-exact	tile 3 6 6	0	cbf29ce484222325
+states-exact	tile 3 6 7	0	cbf29ce484222325
+states-exact	tile 3 7 0	0	cbf29ce484222325
+states-exact	tile 3 7 1	0	cbf29ce484222325
+states-exact	tile 3 7 2	1	e36fd2e51c3a0cb8
+states-exact	tile 3 7 3	0	cbf29ce484222325
+states-exact	tile 3 7 4	0	cbf29ce484222325
+states-exact	tile 3 7 5	0	cbf29ce484222325
+states-exact	tile 3 7 6	0	cbf29ce484222325
+states-exact	tile 3 7 7	0	cbf29ce484222325
+states-exact	tile 5 19 9	0	cbf29ce484222325
+states-exact	tile 6 17 24	7	e38d4e5513d4a254
+states-exact	tile 6 0 20	0	cbf29ce484222325
+states-exact	tile 7 37 48	0	cbf29ce484222325
+states-exact	tile 7 0 60	0	cbf29ce484222325
+states-exact	tile 7 127 60	0	cbf29ce484222325
+states-exact	tile 8 60 95	0	cbf29ce484222325
+states-exact	tile 9 148 192	0	cbf29ce484222325
+states-exact	tile 9 0 170	0	cbf29ce484222325
+states-exact	tile 12 1171 1566	0	cbf29ce484222325
+states-exact	tile 13 2342 3133	0	cbf29ce484222325
+states-exact	tile 13 2343 3133	0	cbf29ce484222325
+states-exact	tile 14 2620 6332	0	cbf29ce484222325
+states-exact	tile 18 41929 101320	0	cbf29ce484222325
+states-exact	tile 19 0 0	0	cbf29ce484222325
+states-exact	tile 20 167719 405281	0	cbf29ce484222325
+states-exact	tile 2 7 1	1	7ab7947a1407d6b9
+states-exact	tile 3 1 9	0	cbf29ce484222325
+states-exact	cut0 0 0 0	52	8ec928850356067b
+states-exact	cut0 1 0 0	52	0aa424cdfd73c1d6
+states-exact	cut0 1 0 1	0	cbf29ce484222325
+states-exact	cut0 1 1 0	1	5591df4aa77cbe91
+states-exact	cut0 1 1 1	0	cbf29ce484222325
+states-exact	cut0 2 0 0	1	005dcf84c2881a36
+states-exact	cut0 2 0 1	30	18ab4af6e5e14cec
+states-exact	cut0 2 0 2	0	cbf29ce484222325
+states-exact	cut0 2 0 3	0	cbf29ce484222325
+states-exact	cut0 2 1 0	0	cbf29ce484222325
+states-exact	cut0 2 1 1	33	e58f62d43001cb13
+states-exact	cut0 2 1 2	0	cbf29ce484222325
+states-exact	cut0 2 1 3	0	cbf29ce484222325
+states-exact	cut0 2 2 0	0	cbf29ce484222325
+states-exact	cut0 2 2 1	0	cbf29ce484222325
+states-exact	cut0 2 2 2	0	cbf29ce484222325
+states-exact	cut0 2 2 3	0	cbf29ce484222325
+states-exact	cut0 2 3 0	0	cbf29ce484222325
+states-exact	cut0 2 3 1	1	bf169a66098a1be9
+states-exact	cut0 2 3 2	0	cbf29ce484222325
+states-exact	cut0 2 3 3	0	cbf29ce484222325
+states-exact	cut0 5 19 9	0	cbf29ce484222325
+states-exact	cut0 6 17 24	8	07da0dad8d29f695
+states-exact	cut0 6 0 20	0	cbf29ce484222325
+states-exact	cut0 7 37 48	6	0bb32b1c926dc876
+states-exact	cut0 7 0 60	0	cbf29ce484222325
+states-exact	cut0 7 127 60	0	cbf29ce484222325
+states-exact	cut0 8 60 95	1	cd8b2e21ed1dfccc
+states-exact	cut0 9 148 192	1	6646d9dd29a7d5ea
+states-exact	cut0 9 0 170	0	cbf29ce484222325
+states-exact	cut0 12 1171 1566	2	d5303061921c2766
+states-exact	cut0 13 2342 3133	2	b0f7fdf7cd4deb0e
+states-exact	cut0 13 2343 3133	2	2ed8ef63905d19fc
+states-exact	cut0 14 2620 6332	1	a4af3d614deaddfa
+states-exact	cut0 18 41929 101320	1	8056c7dda586b914
+states-exact	cut0 19 0 0	0	cbf29ce484222325
+states-exact	cut0 20 167719 405281	1	8056c7dda586b914
+states-exact	cut0 2 7 1	0	cbf29ce484222325
+states-exact	cut1 0 0 0	53	b47c2cbca482f8ee
+states-exact	cut1 1 0 0	52	8e508959100ca582
+states-exact	cut1 1 0 1	0	cbf29ce484222325
+states-exact	cut1 1 1 0	1	03e595dc438faa50
+states-exact	cut1 1 1 1	0	cbf29ce484222325
+states-exact	cut1 2 0 0	1	b817a50418750d4b
+states-exact	cut1 2 0 1	30	ae5c73468f9ab654
+states-exact	cut1 2 0 2	0	cbf29ce484222325
+states-exact	cut1 2 0 3	0	cbf29ce484222325
+states-exact	cut1 2 1 0	0	cbf29ce484222325
+states-exact	cut1 2 1 1	33	9bae8833fd4dadaa
+states-exact	cut1 2 1 2	0	cbf29ce484222325
+states-exact	cut1 2 1 3	0	cbf29ce484222325
+states-exact	cut1 2 2 0	0	cbf29ce484222325
+states-exact	cut1 2 2 1	0	cbf29ce484222325
+states-exact	cut1 2 2 2	0	cbf29ce484222325
+states-exact	cut1 2 2 3	0	cbf29ce484222325
+states-exact	cut1 2 3 0	0	cbf29ce484222325
+states-exact	cut1 2 3 1	1	b6850d90bd3d13e1
+states-exact	cut1 2 3 2	0	cbf29ce484222325
+states-exact	cut1 2 3 3	0	cbf29ce484222325
+states-exact	cut1 5 19 9	0	cbf29ce484222325
+states-exact	cut1 6 17 24	8	0daa5ded8a86f1dd
+states-exact	cut1 6 0 20	0	cbf29ce484222325
+states-exact	cut1 7 37 48	6	a2db03477c48db80
+states-exact	cut1 7 0 60	0	cbf29ce484222325
+states-exact	cut1 7 127 60	0	cbf29ce484222325
+states-exact	cut1 8 60 95	1	f56d08fc5ada95a1
+states-exact	cut1 9 148 192	1	e68027e6c7c2347f
+states-exact	cut1 9 0 170	0	cbf29ce484222325
+states-exact	cut1 12 1171 1566	2	0e841e92c88e3fb9
+states-exact	cut1 13 2342 3133	2	fa18ee6dd890d8a1
+states-exact	cut1 13 2343 3133	2	752295c8174195cf
+states-exact	cut1 14 2620 6332	1	495b7435bd101dce
+states-exact	cut1 18 41929 101320	1	3221e913417aae79
+states-exact	cut1 19 0 0	0	cbf29ce484222325
+states-exact	cut1 20 167719 405281	1	3221e913417aae79
+states-exact	cut1 2 7 1	0	cbf29ce484222325
+states-exact	cut2 0 0 0	156	835cf4b79bf52919
+states-exact	cut2 1 0 0	105	960eefff7ac864ce
+states-exact	cut2 1 0 1	105	eaf17860f89c1fb4
+states-exact	cut2 1 1 0	104	8d183fb48925af69
+states-exact	cut2 1 1 1	104	43201e13b6dc80a7
+states-exact	cut2 2 0 0	52	a9b3645ec9b62442
+states-exact	cut2 2 0 1	52	9cbc589883ba49fe
+states-exact	cut2 2 0 2	52	630dc598f68a6538
+states-exact	cut2 2 0 3	52	da4345b9f3fd80da
+states-exact	cut2 2 1 0	52	928c86c05396ad22
+states-exact	cut2 2 1 1	52	31fd8f5204f9c41c
+states-exact	cut2 2 1 2	52	7571d5a2210ee7a8
+states-exact	cut2 2 1 3	52	39cf68eec6a44471
+states-exact	cut2 2 2 0	53	62b3d9808d33d999
+states-exact	cut2 2 2 1	53	c5db50876a132ceb
+states-exact	cut2 2 2 2	53	72e86ae217e7af17
+states-exact	cut2 2 2 3	53	ac29d9e8086b2c7a
+states-exact	cut2 2 3 0	61	61fc886d29792ec3
+states-exact	cut2 2 3 1	61	ab6c7d3276289d9b
+states-exact	cut2 2 3 2	61	ff34960272959daf
+states-exact	cut2 2 3 3	61	ce3832d16758d87c
+states-exact	cut2 5 19 9	0	cbf29ce484222325
+states-exact	cut2 6 17 24	32	15909eb66f55115a
+states-exact	cut2 6 0 20	1	b75f5d5bf0451ce7
+states-exact	cut2 7 37 48	15	eed453b17d1733eb
+states-exact	cut2 7 0 60	0	cbf29ce484222325
+states-exact	cut2 7 127 60	0	cbf29ce484222325
+states-exact	cut2 8 60 95	6	e6e4d5142ac7b40d
+states-exact	cut2 9 148 192	3	aacc9c1c2997e3b8
+states-exact	cut2 9 0 170	0	cbf29ce484222325
+states-exact	cut2 12 1171 1566	3	68d243bb55ecae7d
+states-exact	cut2 13 2342 3133	3	29c05b1f072efae9
+states-exact	cut2 13 2343 3133	3	8336edb055956e02
+states-exact	cut2 14 2620 6332	1	a82097d76d4eab50
+states-exact	cut2 18 41929 101320	1	fd01aec7bf67e3a2
+states-exact	cut2 19 0 0	0	cbf29ce484222325
+states-exact	cut2 20 167719 405281	1	fd01aec7bf67e3a2
+states-exact	cut2 2 7 1	32	5e9be2f3f2e3cd45
+case	states-filter	geojson-vt/us-states.json	mercator	{"promoteId": "name", "filter": [">", ["get", "density"], 100]}
+states-filter	tile 0 0 0	32	bc28ac1e8e720fae
+states-filter	tile 1 0 0	26	6992cc47f591d3b3
+states-filter	tile 1 0 1	19	a8981e3d328d44a2
+states-filter	tile 1 1 0	1	524adf22a1782a7d
+states-filter	tile 1 1 1	1	cf5556625ae05f7a
+states-filter	tile 2 0 0	0	cbf29ce484222325
+states-filter	tile 2 0 1	25	7c0724e387ffd168
+states-filter	tile 2 0 2	1	31b738f69a141fe0
+states-filter	tile 2 0 3	0	cbf29ce484222325
+states-filter	tile 2 1 0	0	cbf29ce484222325
+states-filter	tile 2 1 1	23	82c1962844c0878d
+states-filter	tile 2 1 2	1	3986fa369acdc16f
+states-filter	tile 2 1 3	0	cbf29ce484222325
+states-filter	tile 2 2 0	0	cbf29ce484222325
+states-filter	tile 2 2 1	0	cbf29ce484222325
+states-filter	tile 2 2 2	0	cbf29ce484222325
+states-filter	tile 2 2 3	0	cbf29ce484222325
+states-filter	tile 2 3 0	0	cbf29ce484222325
+states-filter	tile 2 3 1	1	3d22c755a6c66f9c
+states-filter	tile 2 3 2	1	3baa2a89a05e180c
+states-filter	tile 2 3 3	0	cbf29ce484222325
+states-filter	tile 3 0 0	0	cbf29ce484222325
+states-filter	tile 3 0 1	0	cbf29ce484222325
+states-filter	tile 3 0 2	2	801068b29a133f03
+states-filter	tile 3 0 3	3	155c66deef23e01e
+states-filter	tile 3 0 4	0	cbf29ce484222325
+states-filter	tile 3 0 5	0	cbf29ce484222325
+states-filter	tile 3 0 6	0	cbf29ce484222325
+states-filter	tile 3 0 7	0	cbf29ce484222325
+states-filter	tile 3 1 0	0	cbf29ce484222325
+states-filter	tile 3 1 1	0	cbf29ce484222325
+states-filter	tile 3 1 2	16	009517f4b547608f
+states-filter	tile 3 1 3	17	df2a5c2fa44a325f
+states-filter	tile 3 1 4	0	cbf29ce484222325
+states-filter	tile 3 1 5	0	cbf29ce484222325
+states-filter	tile 3 1 6	0	cbf29ce484222325
+states-filter	tile 3 1 7	0	cbf29ce484222325
+states-filter	tile 3 2 0	0	cbf29ce484222325
+states-filter	tile 3 2 1	0	cbf29ce484222325
+states-filter	tile 3 2 2	21	68912226f5aa6011
+states-filter	tile 3 2 3	23	090ab5c8f6fa339b
+states-filter	tile 3 2 4	0	cbf29ce484222325
+states-filter	tile 3 2 5	0	cbf29ce484222325
+states-filter	tile 3 2 6	0	cbf29ce484222325
+states-filter	tile 3 2 7	0	cbf29ce484222325
+states-filter	tile 3 3 0	0	cbf29ce484222325
+states-filter	tile 3 3 1	0	cbf29ce484222325
+states-filter	tile 3 3 2	0	cbf29ce484222325
+states-filter	tile 3 3 3	0	cbf29ce484222325
+states-filter	tile 3 3 4	0	cbf29ce484222325
+states-filter	tile 3 3 5	0	cbf29ce484222325
+states-filter	tile 3 3 6	0	cbf29ce484222325
+states-filter	tile 3 3 7	0	cbf29ce484222325
+states-filter	tile 3 4 0	0	cbf29ce484222325
+states-filter	tile 3 4 1	0	cbf29ce484222325
+states-filter	tile 3 4 2	0	cbf29ce484222325
+states-filter	tile 3 4 3	0	cbf29ce484222325
+states-filter	tile 3 4 4	0	cbf29ce484222325
+states-filter	tile 3 4 5	0	cbf29ce484222325
+states-filter	tile 3 4 6	0	cbf29ce484222325
+states-filter	tile 3 4 7	0	cbf29ce484222325
+states-filter	tile 3 5 0	0	cbf29ce484222325
+states-filter	tile 3 5 1	0	cbf29ce484222325
+states-filter	tile 3 5 2	0	cbf29ce484222325
+states-filter	tile 3 5 3	0	cbf29ce484222325
+states-filter	tile 3 5 4	0	cbf29ce484222325
+states-filter	tile 3 5 5	0	cbf29ce484222325
+states-filter	tile 3 5 6	0	cbf29ce484222325
+states-filter	tile 3 5 7	0	cbf29ce484222325
+states-filter	tile 3 6 0	0	cbf29ce484222325
+states-filter	tile 3 6 1	0	cbf29ce484222325
+states-filter	tile 3 6 2	0	cbf29ce484222325
+states-filter	tile 3 6 3	0	cbf29ce484222325
+states-filter	tile 3 6 4	0	cbf29ce484222325
+states-filter	tile 3 6 5	0	cbf29ce484222325
+states-filter	tile 3 6 6	0	cbf29ce484222325
+states-filter	tile 3 6 7	0	cbf29ce484222325
+states-filter	tile 3 7 0	0	cbf29ce484222325
+states-filter	tile 3 7 1	0	cbf29ce484222325
+states-filter	tile 3 7 2	0	cbf29ce484222325
+states-filter	tile 3 7 3	0	cbf29ce484222325
+states-filter	tile 3 7 4	0	cbf29ce484222325
+states-filter	tile 3 7 5	0	cbf29ce484222325
+states-filter	tile 3 7 6	0	cbf29ce484222325
+states-filter	tile 3 7 7	0	cbf29ce484222325
+states-filter	tile 5 19 9	0	cbf29ce484222325
+states-filter	tile 6 17 24	9	d3276918fb904356
+states-filter	tile 6 0 20	0	cbf29ce484222325
+states-filter	tile 7 37 48	6	4111c4054d3b3d78
+states-filter	tile 7 0 60	0	cbf29ce484222325
+states-filter	tile 7 127 60	0	cbf29ce484222325
+states-filter	tile 8 60 95	0	cbf29ce484222325
+states-filter	tile 9 148 192	2	c0aedd2d00d958b8
+states-filter	tile 9 0 170	0	cbf29ce484222325
+states-filter	tile 12 1171 1566	3	5c9ac637745dc453
+states-filter	tile 13 2342 3133	2	3cd126fe36699c82
+states-filter	tile 13 2343 3133	1	b9bfec27aa7a3d45
+states-filter	tile 14 2620 6332	1	db81b126bd680c4d
+states-filter	tile 18 41929 101320	1	b31c51746778753a
+states-filter	tile 19 0 0	0	cbf29ce484222325
+states-filter	tile 20 167719 405281	0	cbf29ce484222325
+states-filter	tile 2 7 1	1	3d22c755a6c66f9c
+states-filter	tile 3 1 9	0	cbf29ce484222325
+states-filter	cut0 0 0 0	52	8ec928850356067b
+states-filter	cut0 1 0 0	52	0aa424cdfd73c1d6
+states-filter	cut0 1 0 1	0	cbf29ce484222325
+states-filter	cut0 1 1 0	1	5591df4aa77cbe91
+states-filter	cut0 1 1 1	0	cbf29ce484222325
+states-filter	cut0 2 0 0	1	005dcf84c2881a36
+states-filter	cut0 2 0 1	30	18ab4af6e5e14cec
+states-filter	cut0 2 0 2	0	cbf29ce484222325
+states-filter	cut0 2 0 3	0	cbf29ce484222325
+states-filter	cut0 2 1 0	0	cbf29ce484222325
+states-filter	cut0 2 1 1	33	e58f62d43001cb13
+states-filter	cut0 2 1 2	0	cbf29ce484222325
+states-filter	cut0 2 1 3	0	cbf29ce484222325
+states-filter	cut0 2 2 0	0	cbf29ce484222325
+states-filter	cut0 2 2 1	0	cbf29ce484222325
+states-filter	cut0 2 2 2	0	cbf29ce484222325
+states-filter	cut0 2 2 3	0	cbf29ce484222325
+states-filter	cut0 2 3 0	0	cbf29ce484222325
+states-filter	cut0 2 3 1	1	bf169a66098a1be9
+states-filter	cut0 2 3 2	0	cbf29ce484222325
+states-filter	cut0 2 3 3	0	cbf29ce484222325
+states-filter	cut0 5 19 9	0	cbf29ce484222325
+states-filter	cut0 6 17 24	8	07da0dad8d29f695
+states-filter	cut0 6 0 20	0	cbf29ce484222325
+states-filter	cut0 7 37 48	6	0bb32b1c926dc876
+states-filter	cut0 7 0 60	0	cbf29ce484222325
+states-filter	cut0 7 127 60	0	cbf29ce484222325
+states-filter	cut0 8 60 95	1	cd8b2e21ed1dfccc
+states-filter	cut0 9 148 192	1	6646d9dd29a7d5ea
+states-filter	cut0 9 0 170	0	cbf29ce484222325
+states-filter	cut0 12 1171 1566	2	d5303061921c2766
+states-filter	cut0 13 2342 3133	2	b0f7fdf7cd4deb0e
+states-filter	cut0 13 2343 3133	2	2ed8ef63905d19fc
+states-filter	cut0 14 2620 6332	1	a4af3d614deaddfa
+states-filter	cut0 18 41929 101320	1	8056c7dda586b914
+states-filter	cut0 19 0 0	0	cbf29ce484222325
+states-filter	cut0 20 167719 405281	1	8056c7dda586b914
+states-filter	cut0 2 7 1	0	cbf29ce484222325
+states-filter	cut1 0 0 0	53	b47c2cbca482f8ee
+states-filter	cut1 1 0 0	52	8e508959100ca582
+states-filter	cut1 1 0 1	0	cbf29ce484222325
+states-filter	cut1 1 1 0	1	03e595dc438faa50
+states-filter	cut1 1 1 1	0	cbf29ce484222325
+states-filter	cut1 2 0 0	1	b817a50418750d4b
+states-filter	cut1 2 0 1	30	ae5c73468f9ab654
+states-filter	cut1 2 0 2	0	cbf29ce484222325
+states-filter	cut1 2 0 3	0	cbf29ce484222325
+states-filter	cut1 2 1 0	0	cbf29ce484222325
+states-filter	cut1 2 1 1	33	9bae8833fd4dadaa
+states-filter	cut1 2 1 2	0	cbf29ce484222325
+states-filter	cut1 2 1 3	0	cbf29ce484222325
+states-filter	cut1 2 2 0	0	cbf29ce484222325
+states-filter	cut1 2 2 1	0	cbf29ce484222325
+states-filter	cut1 2 2 2	0	cbf29ce484222325
+states-filter	cut1 2 2 3	0	cbf29ce484222325
+states-filter	cut1 2 3 0	0	cbf29ce484222325
+states-filter	cut1 2 3 1	1	b6850d90bd3d13e1
+states-filter	cut1 2 3 2	0	cbf29ce484222325
+states-filter	cut1 2 3 3	0	cbf29ce484222325
+states-filter	cut1 5 19 9	0	cbf29ce484222325
+states-filter	cut1 6 17 24	8	0daa5ded8a86f1dd
+states-filter	cut1 6 0 20	0	cbf29ce484222325
+states-filter	cut1 7 37 48	6	a2db03477c48db80
+states-filter	cut1 7 0 60	0	cbf29ce484222325
+states-filter	cut1 7 127 60	0	cbf29ce484222325
+states-filter	cut1 8 60 95	1	f56d08fc5ada95a1
+states-filter	cut1 9 148 192	1	e68027e6c7c2347f
+states-filter	cut1 9 0 170	0	cbf29ce484222325
+states-filter	cut1 12 1171 1566	2	0e841e92c88e3fb9
+states-filter	cut1 13 2342 3133	2	fa18ee6dd890d8a1
+states-filter	cut1 13 2343 3133	2	752295c8174195cf
+states-filter	cut1 14 2620 6332	1	495b7435bd101dce
+states-filter	cut1 18 41929 101320	1	3221e913417aae79
+states-filter	cut1 19 0 0	0	cbf29ce484222325
+states-filter	cut1 20 167719 405281	1	3221e913417aae79
+states-filter	cut1 2 7 1	0	cbf29ce484222325
+states-filter	cut2 0 0 0	156	835cf4b79bf52919
+states-filter	cut2 1 0 0	105	960eefff7ac864ce
+states-filter	cut2 1 0 1	105	eaf17860f89c1fb4
+states-filter	cut2 1 1 0	104	8d183fb48925af69
+states-filter	cut2 1 1 1	104	43201e13b6dc80a7
+states-filter	cut2 2 0 0	52	a9b3645ec9b62442
+states-filter	cut2 2 0 1	52	9cbc589883ba49fe
+states-filter	cut2 2 0 2	52	630dc598f68a6538
+states-filter	cut2 2 0 3	52	da4345b9f3fd80da
+states-filter	cut2 2 1 0	52	928c86c05396ad22
+states-filter	cut2 2 1 1	52	31fd8f5204f9c41c
+states-filter	cut2 2 1 2	52	7571d5a2210ee7a8
+states-filter	cut2 2 1 3	52	39cf68eec6a44471
+states-filter	cut2 2 2 0	53	62b3d9808d33d999
+states-filter	cut2 2 2 1	53	c5db50876a132ceb
+states-filter	cut2 2 2 2	53	72e86ae217e7af17
+states-filter	cut2 2 2 3	53	ac29d9e8086b2c7a
+states-filter	cut2 2 3 0	61	61fc886d29792ec3
+states-filter	cut2 2 3 1	61	ab6c7d3276289d9b
+states-filter	cut2 2 3 2	61	ff34960272959daf
+states-filter	cut2 2 3 3	61	ce3832d16758d87c
+states-filter	cut2 5 19 9	0	cbf29ce484222325
+states-filter	cut2 6 17 24	32	15909eb66f55115a
+states-filter	cut2 6 0 20	1	b75f5d5bf0451ce7
+states-filter	cut2 7 37 48	15	eed453b17d1733eb
+states-filter	cut2 7 0 60	0	cbf29ce484222325
+states-filter	cut2 7 127 60	0	cbf29ce484222325
+states-filter	cut2 8 60 95	6	e6e4d5142ac7b40d
+states-filter	cut2 9 148 192	3	aacc9c1c2997e3b8
+states-filter	cut2 9 0 170	0	cbf29ce484222325
+states-filter	cut2 12 1171 1566	3	68d243bb55ecae7d
+states-filter	cut2 13 2342 3133	3	29c05b1f072efae9
+states-filter	cut2 13 2343 3133	3	8336edb055956e02
+states-filter	cut2 14 2620 6332	1	a82097d76d4eab50
+states-filter	cut2 18 41929 101320	1	fd01aec7bf67e3a2
+states-filter	cut2 19 0 0	0	cbf29ce484222325
+states-filter	cut2 20 167719 405281	1	fd01aec7bf67e3a2
+states-filter	cut2 2 7 1	32	5e9be2f3f2e3cd45
+case	states-identity	geojson-vt/us-states.json	identity	{}
+states-identity	tile 0 0 0	51	1fc33e5634af9631
+states-identity	tile 1 0 0	46	051a32e777539583
+states-identity	tile 1 0 1	1	ac3ded4884a4ea78
+states-identity	tile 1 1 0	0	cbf29ce484222325
+states-identity	tile 1 1 1	0	cbf29ce484222325
+states-identity	tile 2 0 0	36	3a321afafb971ed2
+states-identity	tile 2 0 1	39	c548df1fc806aa84
+states-identity	tile 2 0 2	0	cbf29ce484222325
+states-identity	tile 2 0 3	0	cbf29ce484222325
+states-identity	tile 2 1 0	0	cbf29ce484222325
+states-identity	tile 2 1 1	0	cbf29ce484222325
+states-identity	tile 2 1 2	0	cbf29ce484222325
+states-identity	tile 2 1 3	0	cbf29ce484222325
+states-identity	tile 2 2 0	0	cbf29ce484222325
+states-identity	tile 2 2 1	0	cbf29ce484222325
+states-identity	tile 2 2 2	0	cbf29ce484222325
+states-identity	tile 2 2 3	0	cbf29ce484222325
+states-identity	tile 2 3 0	0	cbf29ce484222325
+states-identity	tile 2 3 1	0	cbf29ce484222325
+states-identity	tile 2 3 2	0	cbf29ce484222325
+states-identity	tile 2 3 3	0	cbf29ce484222325
+states-identity	tile 3 0 0	0	cbf29ce484222325
+states-identity	tile 3 0 1	23	e44124da5d0681e3
+states-identity	tile 3 0 2	37	a8eeeaecb535aa6f
+states-identity	tile 3 0 3	2	7904211ee4bf59fc
+states-identity	tile 3 0 4	0	cbf29ce484222325
+states-identity	tile 3 0 5	0	cbf29ce484222325
+states-identity	tile 3 0 6	0	cbf29ce484222325
+states-identity	tile 3 0 7	0	cbf29ce484222325
+states-identity	tile 3 1 0	0	cbf29ce484222325
+states-identity	tile 3 1 1	7	975a438b3b38c474
+states-identity	tile 3 1 2	8	5892f59e88a10064
+states-identity	tile 3 1 3	1	c31871646726b06c
+states-identity	tile 3 1 4	0	cbf29ce484222325
+states-identity	tile 3 1 5	0	cbf29ce484222325
+states-identity	tile 3 1 6	0	cbf29ce484222325
+states-identity	tile 3 1 7	0	cbf29ce484222325
+states-identity	tile 3 2 0	0	cbf29ce484222325
+states-identity	tile 3 2 1	0	cbf29ce484222325
+states-identity	tile 3 2 2	0	cbf29ce484222325
+states-identity	tile 3 2 3	0	cbf29ce484222325
+states-identity	tile 3 2 4	0	cbf29ce484222325
+states-identity	tile 3 2 5	0	cbf29ce484222325
+states-identity	tile 3 2 6	0	cbf29ce484222325
+states-identity	tile 3 2 7	0	cbf29ce484222325
+states-identity	tile 3 3 0	0	cbf29ce484222325
+states-identity	tile 3 3 1	0	cbf29ce484222325
+states-identity	tile 3 3 2	0	cbf29ce484222325
+states-identity	tile 3 3 3	0	cbf29ce484222325
+states-identity	tile 3 3 4	0	cbf29ce484222325
+states-identity	tile 3 3 5	0	cbf29ce484222325
+states-identity	tile 3 3 6	0	cbf29ce484222325
+states-identity	tile 3 3 7	0	cbf29ce484222325
+states-identity	tile 3 4 0	0	cbf29ce484222325
+states-identity	tile 3 4 1	0	cbf29ce484222325
+states-identity	tile 3 4 2	0	cbf29ce484222325
+states-identity	tile 3 4 3	0	cbf29ce484222325
+states-identity	tile 3 4 4	0	cbf29ce484222325
+states-identity	tile 3 4 5	0	cbf29ce484222325
+states-identity	tile 3 4 6	0	cbf29ce484222325
+states-identity	tile 3 4 7	0	cbf29ce484222325
+states-identity	tile 3 5 0	0	cbf29ce484222325
+states-identity	tile 3 5 1	0	cbf29ce484222325
+states-identity	tile 3 5 2	0	cbf29ce484222325
+states-identity	tile 3 5 3	0	cbf29ce484222325
+states-identity	tile 3 5 4	0	cbf29ce484222325
+states-identity	tile 3 5 5	0	cbf29ce484222325
+states-identity	tile 3 5 6	0	cbf29ce484222325
+states-identity	tile 3 5 7	0	cbf29ce484222325
+states-identity	tile 3 6 0	0	cbf29ce484222325
+states-identity	tile 3 6 1	0	cbf29ce484222325
+states-identity	tile 3 6 2	0	cbf29ce484222325
+states-identity	tile 3 6 3	0	cbf29ce484222325
+states-identity	tile 3 6 4	0	cbf29ce484222325
+states-identity	tile 3 6 5	0	cbf29ce484222325
+states-identity	tile 3 6 6	0	cbf29ce484222325
+states-identity	tile 3 6 7	0	cbf29ce484222325
+states-identity	tile 3 7 0	0	cbf29ce484222325
+states-identity	tile 3 7 1	0	cbf29ce484222325
+states-identity	tile 3 7 2	0	cbf29ce484222325
+states-identity	tile 3 7 3	0	cbf29ce484222325
+states-identity	tile 3 7 4	0	cbf29ce484222325
+states-identity	tile 3 7 5	0	cbf29ce484222325
+states-identity	tile 3 7 6	0	cbf29ce484222325
+states-identity	tile 3 7 7	0	cbf29ce484222325
+states-identity	tile 5 19 9	0	cbf29ce484222325
+states-identity	tile 6 17 24	0	cbf29ce484222325
+states-identity	tile 6 0 20	5	d1b07f3bc07867c5
+states-identity	tile 7 37 48	0	cbf29ce484222325
+states-identity	tile 7 0 60	0	cbf29ce484222325
+states-identity	tile 7 127 60	0	cbf29ce484222325
+states-identity	tile 8 60 95	0	cbf29ce484222325
+states-identity	tile 9 148 192	0	cbf29ce484222325
+states-identity	tile 9 0 170	2	957bdbe5a7a100af
+states-identity	tile 12 1171 1566	0	cbf29ce484222325
+states-identity	tile 13 2342 3133	0	cbf29ce484222325
+states-identity	tile 13 2343 3133	0	cbf29ce484222325
+states-identity	tile 14 2620 6332	0	cbf29ce484222325
+states-identity	tile 18 41929 101320	0	cbf29ce484222325
+states-identity	tile 19 0 0	0	cbf29ce484222325
+states-identity	tile 20 167719 405281	0	cbf29ce484222325
+states-identity	tile 2 7 1	0	cbf29ce484222325
+states-identity	tile 3 1 9	0	cbf29ce484222325
+states-identity	cut0 0 0 0	33	ba78d1e85743b770
+states-identity	cut0 1 0 0	33	dbb31a31d5a5d4f0
+states-identity	cut0 1 0 1	0	cbf29ce484222325
+states-identity	cut0 1 1 0	0	cbf29ce484222325
+states-identity	cut0 1 1 1	0	cbf29ce484222325
+states-identity	cut0 2 0 0	7	b640a215affe59a3
+states-identity	cut0 2 0 1	32	f208d5e73aa9a75a
+states-identity	cut0 2 0 2	0	cbf29ce484222325
+states-identity	cut0 2 0 3	0	cbf29ce484222325
+states-identity	cut0 2 1 0	0	cbf29ce484222325
+states-identity	cut0 2 1 1	0	cbf29ce484222325
+states-identity	cut0 2 1 2	0	cbf29ce484222325
+states-identity	cut0 2 1 3	0	cbf29ce484222325
+states-identity	cut0 2 2 0	0	cbf29ce484222325
+states-identity	cut0 2 2 1	0	cbf29ce484222325
+states-identity	cut0 2 2 2	0	cbf29ce484222325
+states-identity	cut0 2 2 3	0	cbf29ce484222325
+states-identity	cut0 2 3 0	0	cbf29ce484222325
+states-identity	cut0 2 3 1	0	cbf29ce484222325
+states-identity	cut0 2 3 2	0	cbf29ce484222325
+states-identity	cut0 2 3 3	0	cbf29ce484222325
+states-identity	cut0 5 19 9	0	cbf29ce484222325
+states-identity	cut0 6 17 24	0	cbf29ce484222325
+states-identity	cut0 6 0 20	4	d0cccc14316ea266
+states-identity	cut0 7 37 48	0	cbf29ce484222325
+states-identity	cut0 7 0 60	0	cbf29ce484222325
+states-identity	cut0 7 127 60	0	cbf29ce484222325
+states-identity	cut0 8 60 95	0	cbf29ce484222325
+states-identity	cut0 9 148 192	0	cbf29ce484222325
+states-identity	cut0 9 0 170	1	2524facdbec7dac2
+states-identity	cut0 12 1171 1566	0	cbf29ce484222325
+states-identity	cut0 13 2342 3133	0	cbf29ce484222325
+states-identity	cut0 13 2343 3133	0	cbf29ce484222325
+states-identity	cut0 14 2620 6332	0	cbf29ce484222325
+states-identity	cut0 18 41929 101320	0	cbf29ce484222325
+states-identity	cut0 19 0 0	0	cbf29ce484222325
+states-identity	cut0 20 167719 405281	0	cbf29ce484222325
+states-identity	cut0 2 7 1	0	cbf29ce484222325
+states-identity	cut1 0 0 0	33	4f2c655ab70cf776
+states-identity	cut1 1 0 0	33	ff3eec73393a12b7
+states-identity	cut1 1 0 1	0	cbf29ce484222325
+states-identity	cut1 1 1 0	0	cbf29ce484222325
+states-identity	cut1 1 1 1	0	cbf29ce484222325
+states-identity	cut1 2 0 0	7	9798cd5bf5b25f31
+states-identity	cut1 2 0 1	32	9a87143c52ab8908
+states-identity	cut1 2 0 2	0	cbf29ce484222325
+states-identity	cut1 2 0 3	0	cbf29ce484222325
+states-identity	cut1 2 1 0	0	cbf29ce484222325
+states-identity	cut1 2 1 1	0	cbf29ce484222325
+states-identity	cut1 2 1 2	0	cbf29ce484222325
+states-identity	cut1 2 1 3	0	cbf29ce484222325
+states-identity	cut1 2 2 0	0	cbf29ce484222325
+states-identity	cut1 2 2 1	0	cbf29ce484222325
+states-identity	cut1 2 2 2	0	cbf29ce484222325
+states-identity	cut1 2 2 3	0	cbf29ce484222325
+states-identity	cut1 2 3 0	0	cbf29ce484222325
+states-identity	cut1 2 3 1	0	cbf29ce484222325
+states-identity	cut1 2 3 2	0	cbf29ce484222325
+states-identity	cut1 2 3 3	0	cbf29ce484222325
+states-identity	cut1 5 19 9	0	cbf29ce484222325
+states-identity	cut1 6 17 24	0	cbf29ce484222325
+states-identity	cut1 6 0 20	4	d726e57c32634363
+states-identity	cut1 7 37 48	0	cbf29ce484222325
+states-identity	cut1 7 0 60	0	cbf29ce484222325
+states-identity	cut1 7 127 60	0	cbf29ce484222325
+states-identity	cut1 8 60 95	0	cbf29ce484222325
+states-identity	cut1 9 148 192	0	cbf29ce484222325
+states-identity	cut1 9 0 170	1	c31249b9407a3659
+states-identity	cut1 12 1171 1566	0	cbf29ce484222325
+states-identity	cut1 13 2342 3133	0	cbf29ce484222325
+states-identity	cut1 13 2343 3133	0	cbf29ce484222325
+states-identity	cut1 14 2620 6332	0	cbf29ce484222325
+states-identity	cut1 18 41929 101320	0	cbf29ce484222325
+states-identity	cut1 19 0 0	0	cbf29ce484222325
+states-identity	cut1 20 167719 405281	0	cbf29ce484222325
+states-identity	cut1 2 7 1	0	cbf29ce484222325
+states-identity	cut2 0 0 0	52	17e171ecfd40ac67
+states-identity	cut2 1 0 0	52	ca4de74fa5776bc0
+states-identity	cut2 1 0 1	52	cf63ac77dc5924f0
+states-identity	cut2 1 1 0	52	7242ef95022a2d38
+states-identity	cut2 1 1 1	52	13af331849b12041
+states-identity	cut2 2 0 0	52	150394b753009b9f
+states-identity	cut2 2 0 1	52	cee36bef6e090732
+states-identity	cut2 2 0 2	52	6e13efdcde26ed0b
+states-identity	cut2 2 0 3	49	b616776f958fd038
+states-identity	cut2 2 1 0	51	d54e5dd386b7aac3
+states-identity	cut2 2 1 1	51	d9c95a0ee8570c71
+states-identity	cut2 2 1 2	51	61d54d3e7a4b044d
+states-identity	cut2 2 1 3	48	86cd2c08a671c2d6
+states-identity	cut2 2 2 0	32	95f9a3febac01e24
+states-identity	cut2 2 2 1	32	46ce9a7be7f493aa
+states-identity	cut2 2 2 2	32	8708cd744700efdc
+states-identity	cut2 2 2 3	31	06735bbe3a3c909c
+states-identity	cut2 2 3 0	0	cbf29ce484222325
+states-identity	cut2 2 3 1	0	cbf29ce484222325
+states-identity	cut2 2 3 2	0	cbf29ce484222325
+states-identity	cut2 2 3 3	0	cbf29ce484222325
+states-identity	cut2 5 19 9	0	cbf29ce484222325
+states-identity	cut2 6 17 24	0	cbf29ce484222325
+states-identity	cut2 6 0 20	15	87e5a055720022d9
+states-identity	cut2 7 37 48	0	cbf29ce484222325
+states-identity	cut2 7 0 60	0	cbf29ce484222325
+states-identity	cut2 7 127 60	0	cbf29ce484222325
+states-identity	cut2 8 60 95	0	cbf29ce484222325
+states-identity	cut2 9 148 192	0	cbf29ce484222325
+states-identity	cut2 9 0 170	2	c3b33e281b9bca47
+states-identity	cut2 12 1171 1566	0	cbf29ce484222325
+states-identity	cut2 13 2342 3133	0	cbf29ce484222325
+states-identity	cut2 13 2343 3133	0	cbf29ce484222325
+states-identity	cut2 14 2620 6332	0	cbf29ce484222325
+states-identity	cut2 18 41929 101320	0	cbf29ce484222325
+states-identity	cut2 19 0 0	0	cbf29ce484222325
+states-identity	cut2 20 167719 405281	0	cbf29ce484222325
+states-identity	cut2 2 7 1	0	cbf29ce484222325
+case	dateline	geojson-vt/dateline.json	mercator	{}
+dateline	tile 0 0 0	18	19585aa50770f020
+dateline	tile 1 0 0	7	16e23fe17d80af96
+dateline	tile 1 0 1	7	46d4a2dcd9bc08e6
+dateline	tile 1 1 0	9	5958cf03e3b65818
+dateline	tile 1 1 1	8	5a5094ec7c5aa99f
+dateline	tile 2 0 0	3	1c31f2f6ec39b617
+dateline	tile 2 0 1	6	38de58b935ad06cb
+dateline	tile 2 0 2	5	530a90cd02591c15
+dateline	tile 2 0 3	1	cc4bd8ea3ca0e857
+dateline	tile 2 1 0	1	2ec495d9c19b4db1
+dateline	tile 2 1 1	1	98ffdf0756aa19e7
+dateline	tile 2 1 2	2	9133763e65a4bd49
+dateline	tile 2 1 3	0	cbf29ce484222325
+dateline	tile 2 2 0	2	a137d90bc5235fa9
+dateline	tile 2 2 1	4	c4df43f06cd6cfab
+dateline	tile 2 2 2	4	2c8d6ded24cd7835
+dateline	tile 2 2 3	0	cbf29ce484222325
+dateline	tile 2 3 0	4	a842be8ce2d32b0f
+dateline	tile 2 3 1	6	a05ee7f278870003
+dateline	tile 2 3 2	4	158d7331a094dfad
+dateline	tile 2 3 3	1	9352e7bb3cefd75b
+dateline	tile 3 0 0	1	bb8321ba223cf494
+dateline	tile 3 0 1	2	b10abd56672e3b5e
+dateline	tile 3 0 2	2	0bbaffd440be789a
+dateline	tile 3 0 3	3	1fa442c36659f481
+dateline	tile 3 0 4	3	bf53f43937fd3ada
+dateline	tile 3 0 5	2	7d3aecff8e89c386
+dateline	tile 3 0 6	1	2736a219a311bd67
+dateline	tile 3 0 7	0	cbf29ce484222325
+dateline	tile 3 1 0	1	ace2bc0dc5e9ddea
+dateline	tile 3 1 1	1	5053175f07952715
+dateline	tile 3 1 2	2	e7a706f466c582e9
+dateline	tile 3 1 3	2	b0e4e631cea0e90c
+dateline	tile 3 1 4	1	9d7400625dd7941b
+dateline	tile 3 1 5	1	e84ab4d4f87a7f14
+dateline	tile 3 1 6	1	ae7e6be3ce5cf578
+dateline	tile 3 1 7	0	cbf29ce484222325
+dateline	tile 3 2 0	0	cbf29ce484222325
+dateline	tile 3 2 1	1	e0ae95654de94cc2
+dateline	tile 3 2 2	1	3af431287d02f3f2
+dateline	tile 3 2 3	1	546f34f1f6fff4ff
+dateline	tile 3 2 4	1	6eb668df4db9a8ef
+dateline	tile 3 2 5	0	cbf29ce484222325
+dateline	tile 3 2 6	0	cbf29ce484222325
+dateline	tile 3 2 7	0	cbf29ce484222325
+dateline	tile 3 3 0	0	cbf29ce484222325
+dateline	tile 3 3 1	1	7ca58cbf98e09e46
+dateline	tile 3 3 2	1	047ea133d8e4f81f
+dateline	tile 3 3 3	1	f2bb981a6e059958
+dateline	tile 3 3 4	1	8bb4a37d9716cbef
+dateline	tile 3 3 5	0	cbf29ce484222325
+dateline	tile 3 3 6	0	cbf29ce484222325
+dateline	tile 3 3 7	0	cbf29ce484222325
+dateline	tile 3 4 0	0	cbf29ce484222325
+dateline	tile 3 4 1	1	db91f82c184dd72d
+dateline	tile 3 4 2	1	97609614831c6bd6
+dateline	tile 3 4 3	1	d17e05769befd185
+dateline	tile 3 4 4	0	cbf29ce484222325
+dateline	tile 3 4 5	1	9706505112fbd6d2
+dateline	tile 3 4 6	0	cbf29ce484222325
+dateline	tile 3 4 7	0	cbf29ce484222325
+dateline	tile 3 5 0	0	cbf29ce484222325
+dateline	tile 3 5 1	1	00956cbbe05a81db
+dateline	tile 3 5 2	1	2ffae199691590d9
+dateline	tile 3 5 3	1	1a8f46e113afb12a
+dateline	tile 3 5 4	2	9b25097e1711cd4e
+dateline	tile 3 5 5	0	cbf29ce484222325
+dateline	tile 3 5 6	0	cbf29ce484222325
+dateline	tile 3 5 7	0	cbf29ce484222325
+dateline	tile 3 6 0	1	2241681f56f4b106
+dateline	tile 3 6 1	0	cbf29ce484222325
+dateline	tile 3 6 2	2	99a80d3967e3faa9
+dateline	tile 3 6 3	2	5d4cc5c21eaa80fd
+dateline	tile 3 6 4	3	63f3e5dd089323d0
+dateline	tile 3 6 5	1	e8c3235d8597e38c
+dateline	tile 3 6 6	0	cbf29ce484222325
+dateline	tile 3 6 7	0	cbf29ce484222325
+dateline	tile 3 7 0	1	9893e9bcbea762d2
+dateline	tile 3 7 1	2	b798d4faee382f3f
+dateline	tile 3 7 2	3	1092b99d351fc03d
+dateline	tile 3 7 3	3	bbacece886fbfbda
+dateline	tile 3 7 4	2	6e70c6d65ad7db05
+dateline	tile 3 7 5	2	499f3bb513449226
+dateline	tile 3 7 6	1	0c22d39a44c55c6a
+dateline	tile 3 7 7	0	cbf29ce484222325
+dateline	tile 5 19 9	1	dda835abde852fdc
+dateline	tile 6 17 24	1	20683b8605f6b07f
+dateline	tile 6 0 20	2	0492e9c55fb890a7
+dateline	tile 7 37 48	1	10a3664654d160e0
+dateline	tile 7 0 60	0	cbf29ce484222325
+dateline	tile 7 127 60	0	cbf29ce484222325
+dateline	tile 8 60 95	1	9aa67510ed9afdc5
+dateline	tile 9 148 192	0	cbf29ce484222325
+dateline	tile 9 0 170	1	5f4bbc091ca3be5b
+dateline	tile 12 1171 1566	1	5f4bbc091ca3be5b
+dateline	tile 13 2342 3133	1	46cfafbb8637b25f
+dateline	tile 13 2343 3133	1	46cfafbb8637b25f
+dateline	tile 14 2620 6332	0	cbf29ce484222325
+dateline	tile 18 41929 101320	0	cbf29ce484222325
+dateline	tile 19 0 0	0	cbf29ce484222325
+dateline	tile 20 167719 405281	0	cbf29ce484222325
+dateline	tile 2 7 1	6	a05ee7f278870003
+dateline	tile 3 1 9	0	cbf29ce484222325
+dateline	cut0 0 0 0	15	96ea30c1d4a5cbe8
+dateline	cut0 1 0 0	4	0b2029ce0f059990
+dateline	cut0 1 0 1	5	7593fa84c457aefd
+dateline	cut0 1 1 0	5	644c1e6233da3dec
+dateline	cut0 1 1 1	5	43cfe8aa4b1b1dac
+dateline	cut0 2 0 0	2	645a3d7da9033006
+dateline	cut0 2 0 1	3	23c3d612a0852aca
+dateline	cut0 2 0 2	5	4cb62071749daf6d
+dateline	cut0 2 0 3	1	fcf6fb623d230c01
+dateline	cut0 2 1 0	1	525e0634695d2b9e
+dateline	cut0 2 1 1	1	e7a2f087708540c9
+dateline	cut0 2 1 2	1	f7344112f6cefdc5
+dateline	cut0 2 1 3	0	cbf29ce484222325
+dateline	cut0 2 2 0	1	17d87fcfced047fb
+dateline	cut0 2 2 1	1	a1dd9e2f8b71ad66
+dateline	cut0 2 2 2	3	46570376bb262c80
+dateline	cut0 2 2 3	0	cbf29ce484222325
+dateline	cut0 2 3 0	2	391e95d16d127c23
+dateline	cut0 2 3 1	4	71e6dafc1087a5d3
+dateline	cut0 2 3 2	3	4df5d635c508c5e3
+dateline	cut0 2 3 3	1	92a445ecf7a58544
+dateline	cut0 5 19 9	1	fcf8dc72790fa351
+dateline	cut0 6 17 24	1	edae0de4e6d25726
+dateline	cut0 6 0 20	2	4a669832165df0da
+dateline	cut0 7 37 48	1	e79e0608e86483d5
+dateline	cut0 7 0 60	0	cbf29ce484222325
+dateline	cut0 7 127 60	0	cbf29ce484222325
+dateline	cut0 8 60 95	1	64b8676547916f7c
+dateline	cut0 9 148 192	1	25a808ad304f84fb
+dateline	cut0 9 0 170	1	fce498fea2b4c9c3
+dateline	cut0 12 1171 1566	1	fce498fea2b4c9c3
+dateline	cut0 13 2342 3133	1	fce498fea2b4c9c3
+dateline	cut0 13 2343 3133	1	fce498fea2b4c9c3
+dateline	cut0 14 2620 6332	0	cbf29ce484222325
+dateline	cut0 18 41929 101320	0	cbf29ce484222325
+dateline	cut0 19 0 0	0	cbf29ce484222325
+dateline	cut0 20 167719 405281	0	cbf29ce484222325
+dateline	cut0 2 7 1	0	cbf29ce484222325
+dateline	cut1 0 0 0	20	f249611b8dc39bf3
+dateline	cut1 1 0 0	5	438419177421e956
+dateline	cut1 1 0 1	6	af1f1579316b4e21
+dateline	cut1 1 1 0	6	6ae732afe69e105c
+dateline	cut1 1 1 1	6	e1eaf2202c0c46f5
+dateline	cut1 2 0 0	3	c24d6229534e1d42
+dateline	cut1 2 0 1	3	49df41fbbc1d81b0
+dateline	cut1 2 0 2	6	69dee676566ead37
+dateline	cut1 2 0 3	1	cd745795b60991d0
+dateline	cut1 2 1 0	1	b672bde465cdb7c1
+dateline	cut1 2 1 1	1	c8a90c39510b336b
+dateline	cut1 2 1 2	1	a2cd8b0569f4e5eb
+dateline	cut1 2 1 3	0	cbf29ce484222325
+dateline	cut1 2 2 0	1	4da6f7c31f9de90f
+dateline	cut1 2 2 1	1	eeb38f21a7a78a1d
+dateline	cut1 2 2 2	3	0e7b10ce291177c2
+dateline	cut1 2 2 3	0	cbf29ce484222325
+dateline	cut1 2 3 0	3	cc9aa15e3af134ed
+dateline	cut1 2 3 1	4	0865f87ff2ce8bf7
+dateline	cut1 2 3 2	4	3376084d1421cc17
+dateline	cut1 2 3 3	1	a6c8bf52cfb1aa3f
+dateline	cut1 5 19 9	1	4a1d27a727ecd2df
+dateline	cut1 6 17 24	1	167a2c3611475f57
+dateline	cut1 6 0 20	2	2cdfe93254dd95e6
+dateline	cut1 7 37 48	1	398bb5f479defc76
+dateline	cut1 7 0 60	0	cbf29ce484222325
+dateline	cut1 7 127 60	0	cbf29ce484222325
+dateline	cut1 8 60 95	1	f0b31a8d761edbd7
+dateline	cut1 9 148 192	1	23a17161e6afcdb3
+dateline	cut1 9 0 170	1	ea0f3c75ee3e8cb4
+dateline	cut1 12 1171 1566	1	ea0f3c75ee3e8cb4
+dateline	cut1 13 2342 3133	1	ea0f3c75ee3e8cb4
+dateline	cut1 13 2343 3133	1	ea0f3c75ee3e8cb4
+dateline	cut1 14 2620 6332	0	cbf29ce484222325
+dateline	cut1 18 41929 101320	0	cbf29ce484222325
+dateline	cut1 19 0 0	0	cbf29ce484222325
+dateline	cut1 20 167719 405281	0	cbf29ce484222325
+dateline	cut1 2 7 1	0	cbf29ce484222325
+dateline	cut2 0 0 0	26	6c789278cfd020e5
+dateline	cut2 1 0 0	20	833eb86b25fa22f1
+dateline	cut2 1 0 1	20	e180a76ee0ff82e4
+dateline	cut2 1 1 0	20	557225d2ab7c084e
+dateline	cut2 1 1 1	20	4b166a4979a9facd
+dateline	cut2 2 0 0	6	379fb232b7dc3a46
+dateline	cut2 2 0 1	11	24d33aae2f0bc0bd
+dateline	cut2 2 0 2	11	45cd0809b9d65ef2
+dateline	cut2 2 0 3	10	0465def071a657d2
+dateline	cut2 2 1 0	6	30c0d86796a2d818
+dateline	cut2 2 1 1	12	f56debfed0873712
+dateline	cut2 2 1 2	12	728919fba19cdee6
+dateline	cut2 2 1 3	11	e7b0c9fcbc79b4e8
+dateline	cut2 2 2 0	8	90f62d47d8806b21
+dateline	cut2 2 2 1	15	ce55e4dd48146f8a
+dateline	cut2 2 2 2	15	65686b496a5cb49f
+dateline	cut2 2 2 3	13	f1ed37df1a3fbf0b
+dateline	cut2 2 3 0	6	4919cbfbbd255bca
+dateline	cut2 2 3 1	11	ee8f44a6b4a24e5c
+dateline	cut2 2 3 2	11	728cf080566fcb52
+dateline	cut2 2 3 3	10	b4a14315315c021e
+dateline	cut2 5 19 9	1	fa53f46e228e8492
+dateline	cut2 6 17 24	1	5bee9fb9f43dd713
+dateline	cut2 6 0 20	2	88a5f0e5a9b8f28e
+dateline	cut2 7 37 48	1	5e2bac1975e69811
+dateline	cut2 7 0 60	0	cbf29ce484222325
+dateline	cut2 7 127 60	0	cbf29ce484222325
+dateline	cut2 8 60 95	1	17bc1fc0577e8bd5
+dateline	cut2 9 148 192	1	5ebd66f52e3346df
+dateline	cut2 9 0 170	1	d5ae6cc877e99819
+dateline	cut2 12 1171 1566	1	d5ae6cc877e99819
+dateline	cut2 13 2342 3133	1	d5ae6cc877e99819
+dateline	cut2 13 2343 3133	1	d5ae6cc877e99819
+dateline	cut2 14 2620 6332	0	cbf29ce484222325
+dateline	cut2 18 41929 101320	0	cbf29ce484222325
+dateline	cut2 19 0 0	0	cbf29ce484222325
+dateline	cut2 20 167719 405281	0	cbf29ce484222325
+dateline	cut2 2 7 1	6	bb51183b51460bcf
+case	dateline-metrics	geojson-vt/dateline.json	mercator	{"lineMetrics": true}
+dateline-metrics	tile 0 0 0	19	e696f63eb476ca9a
+dateline-metrics	tile 1 0 0	7	80a97f4f9da79164
+dateline-metrics	tile 1 0 1	7	9dfcec409cc08cfa
+dateline-metrics	tile 1 1 0	10	e003286b789456b7
+dateline-metrics	tile 1 1 1	8	b1c27da67be68f13
+dateline-metrics	tile 2 0 0	4	fffa39d713e0415c
+dateline-metrics	tile 2 0 1	6	d57a04b1c1494da2
+dateline-metrics	tile 2 0 2	6	73fcd871a5340289
+dateline-metrics	tile 2 0 3	2	11dc764e73488507
+dateline-metrics	tile 2 1 0	1	2ec495d9c19b4db1
+dateline-metrics	tile 2 1 1	1	98ffdf0756aa19e7
+dateline-metrics	tile 2 1 2	2	9133763e65a4bd49
+dateline-metrics	tile 2 1 3	0	cbf29ce484222325
+dateline-metrics	tile 2 2 0	2	a137d90bc5235fa9
+dateline-metrics	tile 2 2 1	4	b7d8c5ee586cdf29
+dateline-metrics	tile 2 2 2	4	d8cf2b9f1aa5547b
+dateline-metrics	tile 2 2 3	0	cbf29ce484222325
+dateline-metrics	tile 2 3 0	5	1d6ace4cfb8855d1
+dateline-metrics	tile 2 3 1	6	63198d49dfea821c
+dateline-metrics	tile 2 3 2	5	d0cd6b558b1d6944
+dateline-metrics	tile 2 3 3	1	43f2de289d9dc83e
+dateline-metrics	tile 3 0 0	2	b7fe717d33a91a5c
+dateline-metrics	tile 3 0 1	3	deae5d9060eef200
+dateline-metrics	tile 3 0 2	2	6dcfbc63723bc88a
+dateline-metrics	tile 3 0 3	3	24188511814fdc7b
+dateline-metrics	tile 3 0 4	3	f17deee699179cd4
+dateline-metrics	tile 3 0 5	3	7412be197b0c611c
+dateline-metrics	tile 3 0 6	2	fab9721bdfc5019d
+dateline-metrics	tile 3 0 7	0	cbf29ce484222325
+dateline-metrics	tile 3 1 0	1	f6c630532e4fd6bc
+dateline-metrics	tile 3 1 1	1	5053175f07952715
+dateline-metrics	tile 3 1 2	2	65bcc831ac250a28
+dateline-metrics	tile 3 1 3	2	b0e4e631cea0e90c
+dateline-metrics	tile 3 1 4	1	9d7400625dd7941b
+dateline-metrics	tile 3 1 5	2	83811a9dc6f02e6f
+dateline-metrics	tile 3 1 6	1	856ae007f2e68f1e
+dateline-metrics	tile 3 1 7	0	cbf29ce484222325
+dateline-metrics	tile 3 2 0	0	cbf29ce484222325
+dateline-metrics	tile 3 2 1	1	e0ae95654de94cc2
+dateline-metrics	tile 3 2 2	1	3af431287d02f3f2
+dateline-metrics	tile 3 2 3	1	546f34f1f6fff4ff
+dateline-metrics	tile 3 2 4	1	6eb668df4db9a8ef
+dateline-metrics	tile 3 2 5	0	cbf29ce484222325
+dateline-metrics	tile 3 2 6	0	cbf29ce484222325
+dateline-metrics	tile 3 2 7	0	cbf29ce484222325
+dateline-metrics	tile 3 3 0	0	cbf29ce484222325
+dateline-metrics	tile 3 3 1	1	7ca58cbf98e09e46
+dateline-metrics	tile 3 3 2	1	047ea133d8e4f81f
+dateline-metrics	tile 3 3 3	1	f2bb981a6e059958
+dateline-metrics	tile 3 3 4	1	8bb4a37d9716cbef
+dateline-metrics	tile 3 3 5	0	cbf29ce484222325
+dateline-metrics	tile 3 3 6	0	cbf29ce484222325
+dateline-metrics	tile 3 3 7	0	cbf29ce484222325
+dateline-metrics	tile 3 4 0	0	cbf29ce484222325
+dateline-metrics	tile 3 4 1	1	db91f82c184dd72d
+dateline-metrics	tile 3 4 2	1	97609614831c6bd6
+dateline-metrics	tile 3 4 3	1	d17e05769befd185
+dateline-metrics	tile 3 4 4	0	cbf29ce484222325
+dateline-metrics	tile 3 4 5	1	9706505112fbd6d2
+dateline-metrics	tile 3 4 6	0	cbf29ce484222325
+dateline-metrics	tile 3 4 7	0	cbf29ce484222325
+dateline-metrics	tile 3 5 0	0	cbf29ce484222325
+dateline-metrics	tile 3 5 1	1	00956cbbe05a81db
+dateline-metrics	tile 3 5 2	1	2ffae199691590d9
+dateline-metrics	tile 3 5 3	1	1a8f46e113afb12a
+dateline-metrics	tile 3 5 4	2	4d14de135626d2d3
+dateline-metrics	tile 3 5 5	0	cbf29ce484222325
+dateline-metrics	tile 3 5 6	0	cbf29ce484222325
+dateline-metrics	tile 3 5 7	0	cbf29ce484222325
+dateline-metrics	tile 3 6 0	1	a6ced27f9af5f043
+dateline-metrics	tile 3 6 1	0	cbf29ce484222325
+dateline-metrics	tile 3 6 2	2	99a80d3967e3faa9
+dateline-metrics	tile 3 6 3	2	abbb8b2418edfdfd
+dateline-metrics	tile 3 6 4	3	9a80fbae68722213
+dateline-metrics	tile 3 6 5	1	b782cc59a5f7fc94
+dateline-metrics	tile 3 6 6	0	cbf29ce484222325
+dateline-metrics	tile 3 6 7	0	cbf29ce484222325
+dateline-metrics	tile 3 7 0	2	1fe6eec98d846732
+dateline-metrics	tile 3 7 1	2	5a29106d4aa209b8
+dateline-metrics	tile 3 7 2	3	85467cc7089b9601
+dateline-metrics	tile 3 7 3	3	845940882907be8d
+dateline-metrics	tile 3 7 4	2	88cb919de834d08e
+dateline-metrics	tile 3 7 5	3	f2b464eb5288e62a
+dateline-metrics	tile 3 7 6	1	e955645e1076cead
+dateline-metrics	tile 3 7 7	0	cbf29ce484222325
+dateline-metrics	tile 5 19 9	1	dda835abde852fdc
+dateline-metrics	tile 6 17 24	1	20683b8605f6b07f
+dateline-metrics	tile 6 0 20	2	47c29db5577cd19d
+dateline-metrics	tile 7 37 48	1	10a3664654d160e0
+dateline-metrics	tile 7 0 60	0	cbf29ce484222325
+dateline-metrics	tile 7 127 60	0	cbf29ce484222325
+dateline-metrics	tile 8 60 95	1	9aa67510ed9afdc5
+dateline-metrics	tile 9 148 192	0	cbf29ce484222325
+dateline-metrics	tile 9 0 170	1	5f4bbc091ca3be5b
+dateline-metrics	tile 12 1171 1566	1	5f4bbc091ca3be5b
+dateline-metrics	tile 13 2342 3133	1	46cfafbb8637b25f
+dateline-metrics	tile 13 2343 3133	1	46cfafbb8637b25f
+dateline-metrics	tile 14 2620 6332	0	cbf29ce484222325
+dateline-metrics	tile 18 41929 101320	0	cbf29ce484222325
+dateline-metrics	tile 19 0 0	0	cbf29ce484222325
+dateline-metrics	tile 20 167719 405281	0	cbf29ce484222325
+dateline-metrics	tile 2 7 1	6	63198d49dfea821c
+dateline-metrics	tile 3 1 9	0	cbf29ce484222325
+dateline-metrics	cut0 0 0 0	15	96ea30c1d4a5cbe8
+dateline-metrics	cut0 1 0 0	4	0b2029ce0f059990
+dateline-metrics	cut0 1 0 1	5	7593fa84c457aefd
+dateline-metrics	cut0 1 1 0	5	644c1e6233da3dec
+dateline-metrics	cut0 1 1 1	5	43cfe8aa4b1b1dac
+dateline-metrics	cut0 2 0 0	2	645a3d7da9033006
+dateline-metrics	cut0 2 0 1	3	23c3d612a0852aca
+dateline-metrics	cut0 2 0 2	5	4cb62071749daf6d
+dateline-metrics	cut0 2 0 3	1	fcf6fb623d230c01
+dateline-metrics	cut0 2 1 0	1	525e0634695d2b9e
+dateline-metrics	cut0 2 1 1	1	e7a2f087708540c9
+dateline-metrics	cut0 2 1 2	1	f7344112f6cefdc5
+dateline-metrics	cut0 2 1 3	0	cbf29ce484222325
+dateline-metrics	cut0 2 2 0	1	17d87fcfced047fb
+dateline-metrics	cut0 2 2 1	1	a1dd9e2f8b71ad66
+dateline-metrics	cut0 2 2 2	3	46570376bb262c80
+dateline-metrics	cut0 2 2 3	0	cbf29ce484222325
+dateline-metrics	cut0 2 3 0	2	391e95d16d127c23
+dateline-metrics	cut0 2 3 1	4	71e6dafc1087a5d3
+dateline-metrics	cut0 2 3 2	3	4df5d635c508c5e3
+dateline-metrics	cut0 2 3 3	1	92a445ecf7a58544
+dateline-metrics	cut0 5 19 9	1	fcf8dc72790fa351
+dateline-metrics	cut0 6 17 24	1	edae0de4e6d25726
+dateline-metrics	cut0 6 0 20	2	4a669832165df0da
+dateline-metrics	cut0 7 37 48	1	e79e0608e86483d5
+dateline-metrics	cut0 7 0 60	0	cbf29ce484222325
+dateline-metrics	cut0 7 127 60	0	cbf29ce484222325
+dateline-metrics	cut0 8 60 95	1	64b8676547916f7c
+dateline-metrics	cut0 9 148 192	1	25a808ad304f84fb
+dateline-metrics	cut0 9 0 170	1	fce498fea2b4c9c3
+dateline-metrics	cut0 12 1171 1566	1	fce498fea2b4c9c3
+dateline-metrics	cut0 13 2342 3133	1	fce498fea2b4c9c3
+dateline-metrics	cut0 13 2343 3133	1	fce498fea2b4c9c3
+dateline-metrics	cut0 14 2620 6332	0	cbf29ce484222325
+dateline-metrics	cut0 18 41929 101320	0	cbf29ce484222325
+dateline-metrics	cut0 19 0 0	0	cbf29ce484222325
+dateline-metrics	cut0 20 167719 405281	0	cbf29ce484222325
+dateline-metrics	cut0 2 7 1	0	cbf29ce484222325
+dateline-metrics	cut1 0 0 0	20	f249611b8dc39bf3
+dateline-metrics	cut1 1 0 0	5	438419177421e956
+dateline-metrics	cut1 1 0 1	6	af1f1579316b4e21
+dateline-metrics	cut1 1 1 0	6	6ae732afe69e105c
+dateline-metrics	cut1 1 1 1	6	e1eaf2202c0c46f5
+dateline-metrics	cut1 2 0 0	3	c24d6229534e1d42
+dateline-metrics	cut1 2 0 1	3	49df41fbbc1d81b0
+dateline-metrics	cut1 2 0 2	6	69dee676566ead37
+dateline-metrics	cut1 2 0 3	1	cd745795b60991d0
+dateline-metrics	cut1 2 1 0	1	b672bde465cdb7c1
+dateline-metrics	cut1 2 1 1	1	c8a90c39510b336b
+dateline-metrics	cut1 2 1 2	1	a2cd8b0569f4e5eb
+dateline-metrics	cut1 2 1 3	0	cbf29ce484222325
+dateline-metrics	cut1 2 2 0	1	4da6f7c31f9de90f
+dateline-metrics	cut1 2 2 1	1	eeb38f21a7a78a1d
+dateline-metrics	cut1 2 2 2	3	0e7b10ce291177c2
+dateline-metrics	cut1 2 2 3	0	cbf29ce484222325
+dateline-metrics	cut1 2 3 0	3	cc9aa15e3af134ed
+dateline-metrics	cut1 2 3 1	4	0865f87ff2ce8bf7
+dateline-metrics	cut1 2 3 2	4	3376084d1421cc17
+dateline-metrics	cut1 2 3 3	1	a6c8bf52cfb1aa3f
+dateline-metrics	cut1 5 19 9	1	4a1d27a727ecd2df
+dateline-metrics	cut1 6 17 24	1	167a2c3611475f57
+dateline-metrics	cut1 6 0 20	2	2cdfe93254dd95e6
+dateline-metrics	cut1 7 37 48	1	398bb5f479defc76
+dateline-metrics	cut1 7 0 60	0	cbf29ce484222325
+dateline-metrics	cut1 7 127 60	0	cbf29ce484222325
+dateline-metrics	cut1 8 60 95	1	f0b31a8d761edbd7
+dateline-metrics	cut1 9 148 192	1	23a17161e6afcdb3
+dateline-metrics	cut1 9 0 170	1	ea0f3c75ee3e8cb4
+dateline-metrics	cut1 12 1171 1566	1	ea0f3c75ee3e8cb4
+dateline-metrics	cut1 13 2342 3133	1	ea0f3c75ee3e8cb4
+dateline-metrics	cut1 13 2343 3133	1	ea0f3c75ee3e8cb4
+dateline-metrics	cut1 14 2620 6332	0	cbf29ce484222325
+dateline-metrics	cut1 18 41929 101320	0	cbf29ce484222325
+dateline-metrics	cut1 19 0 0	0	cbf29ce484222325
+dateline-metrics	cut1 20 167719 405281	0	cbf29ce484222325
+dateline-metrics	cut1 2 7 1	0	cbf29ce484222325
+dateline-metrics	cut2 0 0 0	26	6c789278cfd020e5
+dateline-metrics	cut2 1 0 0	20	833eb86b25fa22f1
+dateline-metrics	cut2 1 0 1	20	e180a76ee0ff82e4
+dateline-metrics	cut2 1 1 0	20	557225d2ab7c084e
+dateline-metrics	cut2 1 1 1	20	4b166a4979a9facd
+dateline-metrics	cut2 2 0 0	6	379fb232b7dc3a46
+dateline-metrics	cut2 2 0 1	11	24d33aae2f0bc0bd
+dateline-metrics	cut2 2 0 2	11	45cd0809b9d65ef2
+dateline-metrics	cut2 2 0 3	10	0465def071a657d2
+dateline-metrics	cut2 2 1 0	6	30c0d86796a2d818
+dateline-metrics	cut2 2 1 1	12	f56debfed0873712
+dateline-metrics	cut2 2 1 2	12	728919fba19cdee6
+dateline-metrics	cut2 2 1 3	11	e7b0c9fcbc79b4e8
+dateline-metrics	cut2 2 2 0	8	90f62d47d8806b21
+dateline-metrics	cut2 2 2 1	15	ce55e4dd48146f8a
+dateline-metrics	cut2 2 2 2	15	65686b496a5cb49f
+dateline-metrics	cut2 2 2 3	13	f1ed37df1a3fbf0b
+dateline-metrics	cut2 2 3 0	6	4919cbfbbd255bca
+dateline-metrics	cut2 2 3 1	11	ee8f44a6b4a24e5c
+dateline-metrics	cut2 2 3 2	11	728cf080566fcb52
+dateline-metrics	cut2 2 3 3	10	b4a14315315c021e
+dateline-metrics	cut2 5 19 9	1	fa53f46e228e8492
+dateline-metrics	cut2 6 17 24	1	5bee9fb9f43dd713
+dateline-metrics	cut2 6 0 20	2	88a5f0e5a9b8f28e
+dateline-metrics	cut2 7 37 48	1	5e2bac1975e69811
+dateline-metrics	cut2 7 0 60	0	cbf29ce484222325
+dateline-metrics	cut2 7 127 60	0	cbf29ce484222325
+dateline-metrics	cut2 8 60 95	1	17bc1fc0577e8bd5
+dateline-metrics	cut2 9 148 192	1	5ebd66f52e3346df
+dateline-metrics	cut2 9 0 170	1	d5ae6cc877e99819
+dateline-metrics	cut2 12 1171 1566	1	d5ae6cc877e99819
+dateline-metrics	cut2 13 2342 3133	1	d5ae6cc877e99819
+dateline-metrics	cut2 13 2343 3133	1	d5ae6cc877e99819
+dateline-metrics	cut2 14 2620 6332	0	cbf29ce484222325
+dateline-metrics	cut2 18 41929 101320	0	cbf29ce484222325
+dateline-metrics	cut2 19 0 0	0	cbf29ce484222325
+dateline-metrics	cut2 20 167719 405281	0	cbf29ce484222325
+dateline-metrics	cut2 2 7 1	6	bb51183b51460bcf
+case	dateline-identity	geojson-vt/dateline.json	identity	{"lineMetrics": true}
+dateline-identity	tile 0 0 0	5	49e7a5ba2a4b9a66
+dateline-identity	tile 1 0 0	1	78d8d5b693cb9df0
+dateline-identity	tile 1 0 1	2	b5487ea094bb9b8f
+dateline-identity	tile 1 1 0	2	29657b24c0977e33
+dateline-identity	tile 1 1 1	3	b43c52b969c12b4d
+dateline-identity	tile 2 0 0	1	8d5a529f896db89d
+dateline-identity	tile 2 0 1	1	82e8c3e1f22c2779
+dateline-identity	tile 2 0 2	1	bab6a506b44eb8a4
+dateline-identity	tile 2 0 3	0	cbf29ce484222325
+dateline-identity	tile 2 1 0	1	93b657beed82bb2b
+dateline-identity	tile 2 1 1	1	911cb3b7c9715f96
+dateline-identity	tile 2 1 2	1	8d0741bc7e7a97e1
+dateline-identity	tile 2 1 3	0	cbf29ce484222325
+dateline-identity	tile 2 2 0	1	9189bacd7eeebd17
+dateline-identity	tile 2 2 1	1	5e4a82a3b9802c1e
+dateline-identity	tile 2 2 2	1	41e7e67b595cfd60
+dateline-identity	tile 2 2 3	1	c775aebd9367f742
+dateline-identity	tile 2 3 0	1	7b606dad0092f0ed
+dateline-identity	tile 2 3 1	1	1053717e893f6808
+dateline-identity	tile 2 3 2	1	284c5822f931ff04
+dateline-identity	tile 2 3 3	0	cbf29ce484222325
+dateline-identity	tile 3 0 0	1	8ba3bc4d54fa99fb
+dateline-identity	tile 3 0 1	1	4d3f4b6703e466b4
+dateline-identity	tile 3 0 2	1	b417bda8c2e004d0
+dateline-identity	tile 3 0 3	1	7ac2dd9d7be22c3f
+dateline-identity	tile 3 0 4	1	eca24f4edfc68214
+dateline-identity	tile 3 0 5	1	22f8b950a8cfa62e
+dateline-identity	tile 3 0 6	0	cbf29ce484222325
+dateline-identity	tile 3 0 7	0	cbf29ce484222325
+dateline-identity	tile 3 1 0	1	939c10c2775ab2e0
+dateline-identity	tile 3 1 1	1	07369b9e70c7bfe8
+dateline-identity	tile 3 1 2	1	fd64ee02df6a082f
+dateline-identity	tile 3 1 3	1	f0dd886e7eadc7cc
+dateline-identity	tile 3 1 4	1	794a243d5061010e
+dateline-identity	tile 3 1 5	1	d14854e7493a054f
+dateline-identity	tile 3 1 6	0	cbf29ce484222325
+dateline-identity	tile 3 1 7	0	cbf29ce484222325
+dateline-identity	tile 3 2 0	1	c24c52d6efbf0db8
+dateline-identity	tile 3 2 1	1	5f2d41adfe61ca4b
+dateline-identity	tile 3 2 2	1	612a65cf03dc6c59
+dateline-identity	tile 3 2 3	1	8b00742593f8668a
+dateline-identity	tile 3 2 4	1	4c35efd77ea5d5e1
+dateline-identity	tile 3 2 5	0	cbf29ce484222325
+dateline-identity	tile 3 2 6	0	cbf29ce484222325
+dateline-identity	tile 3 2 7	0	cbf29ce484222325
+dateline-identity	tile 3 3 0	1	b27a506dfb0bdb6c
+dateline-identity	tile 3 3 1	1	87b8f9f8d1678d3c
+dateline-identity	tile 3 3 2	1	0c5181368876c279
+dateline-identity	tile 3 3 3	1	34d268fe7972de91
+dateline-identity	tile 3 3 4	1	50f35d5ba00840c3
+dateline-identity	tile 3 3 5	0	cbf29ce484222325
+dateline-identity	tile 3 3 6	0	cbf29ce484222325
+dateline-identity	tile 3 3 7	0	cbf29ce484222325
+dateline-identity	tile 3 4 0	1	43ce4a6c9923d828
+dateline-identity	tile 3 4 1	1	73251fedbd869771
+dateline-identity	tile 3 4 2	1	79d082b93f41a2cf
+dateline-identity	tile 3 4 3	1	f07f9976c8298559
+dateline-identity	tile 3 4 4	0	cbf29ce484222325
+dateline-identity	tile 3 4 5	0	cbf29ce484222325
+dateline-identity	tile 3 4 6	1	2f9e89bb1b3e5d6f
+dateline-identity	tile 3 4 7	0	cbf29ce484222325
+dateline-identity	tile 3 5 0	1	1bfe24b81750f66e
+dateline-identity	tile 3 5 1	1	6aaf3a399076d2a2
+dateline-identity	tile 3 5 2	1	65f72a9f8c98a154
+dateline-identity	tile 3 5 3	1	7a25ef0fdc6b93d0
+dateline-identity	tile 3 5 4	0	cbf29ce484222325
+dateline-identity	tile 3 5 5	0	cbf29ce484222325
+dateline-identity	tile 3 5 6	1	e17d943d90f2217f
+dateline-identity	tile 3 5 7	0	cbf29ce484222325
+dateline-identity	tile 3 6 0	1	b1696bb4b138bf0b
+dateline-identity	tile 3 6 1	1	75b179bcd765d89b
+dateline-identity	tile 3 6 2	1	9e890665b274a370
+dateline-identity	tile 3 6 3	0	cbf29ce484222325
+dateline-identity	tile 3 6 4	0	cbf29ce484222325
+dateline-identity	tile 3 6 5	0	cbf29ce484222325
+dateline-identity	tile 3 6 6	0	cbf29ce484222325
+dateline-identity	tile 3 6 7	0	cbf29ce484222325
+dateline-identity	tile 3 7 0	1	b4e568519aba149f
+dateline-identity	tile 3 7 1	1	3b11b1347b952c65
+dateline-identity	tile 3 7 2	1	bab514462dd4b9a5
+dateline-identity	tile 3 7 3	0	cbf29ce484222325
+dateline-identity	tile 3 7 4	1	3712ed64e71bd526
+dateline-identity	tile 3 7 5	1	8cd5e4db46b5c10b
+dateline-identity	tile 3 7 6	0	cbf29ce484222325
+dateline-identity	tile 3 7 7	0	cbf29ce484222325
+dateline-identity	tile 5 19 9	1	5f4bbc091ca3be5b
+dateline-identity	tile 6 17 24	1	ade926181ba3711f
+dateline-identity	tile 6 0 20	1	46cfafbb8637b25f
+dateline-identity	tile 7 37 48	1	5f4bbc091ca3be5b
+dateline-identity	tile 7 0 60	1	88ea556d3fa1473b
+dateline-identity	tile 7 127 60	0	cbf29ce484222325
+dateline-identity	tile 8 60 95	0	cbf29ce484222325
+dateline-identity	tile 9 148 192	1	5f4bbc091ca3be5b
+dateline-identity	tile 9 0 170	1	5f4bbc091ca3be5b
+dateline-identity	tile 12 1171 1566	1	46cfafbb8637b25f
+dateline-identity	tile 13 2342 3133	1	5f4bbc091ca3be5b
+dateline-identity	tile 13 2343 3133	1	5f4bbc091ca3be5b
+dateline-identity	tile 14 2620 6332	1	5f4bbc091ca3be5b
+dateline-identity	tile 18 41929 101320	1	5f4bbc091ca3be5b
+dateline-identity	tile 19 0 0	0	cbf29ce484222325
+dateline-identity	tile 20 167719 405281	0	cbf29ce484222325
+dateline-identity	tile 2 7 1	0	cbf29ce484222325
+dateline-identity	tile 3 1 9	0	cbf29ce484222325
+dateline-identity	cut0 0 0 0	3	c4956611545a8b6f
+dateline-identity	cut0 1 0 0	1	5ab1e7e3594984b9
+dateline-identity	cut0 1 0 1	1	351befa46d4a9563
+dateline-identity	cut0 1 1 0	1	ad8b6e6989a1056c
+dateline-identity	cut0 1 1 1	2	e6f18b0fcc276cdb
+dateline-identity	cut0 2 0 0	1	cd383e5659a69732
+dateline-identity	cut0 2 0 1	1	6ca70fc3459c615d
+dateline-identity	cut0 2 0 2	1	d2ddc06e306d4394
+dateline-identity	cut0 2 0 3	0	cbf29ce484222325
+dateline-identity	cut0 2 1 0	1	ad29b347892880bf
+dateline-identity	cut0 2 1 1	1	730241edc6d869dd
+dateline-identity	cut0 2 1 2	1	5fb1adad2d9c2c8d
+dateline-identity	cut0 2 1 3	0	cbf29ce484222325
+dateline-identity	cut0 2 2 0	1	36a146762183ae80
+dateline-identity	cut0 2 2 1	1	05c9628fe0dfae6b
+dateline-identity	cut0 2 2 2	0	cbf29ce484222325
+dateline-identity	cut0 2 2 3	1	dce620e0d0be5de2
+dateline-identity	cut0 2 3 0	1	69bda4b2bb6ce4ce
+dateline-identity	cut0 2 3 1	1	e39096b57b7359c6
+dateline-identity	cut0 2 3 2	1	15db61b08325276f
+dateline-identity	cut0 2 3 3	0	cbf29ce484222325
+dateline-identity	cut0 5 19 9	1	fce498fea2b4c9c3
+dateline-identity	cut0 6 17 24	1	fce498fea2b4c9c3
+dateline-identity	cut0 6 0 20	1	fce498fea2b4c9c3
+dateline-identity	cut0 7 37 48	1	fce498fea2b4c9c3
+dateline-identity	cut0 7 0 60	1	4838a6550ac1aa94
+dateline-identity	cut0 7 127 60	0	cbf29ce484222325
+dateline-identity	cut0 8 60 95	1	25a808ad304f84fb
+dateline-identity	cut0 9 148 192	1	fce498fea2b4c9c3
+dateline-identity	cut0 9 0 170	1	fce498fea2b4c9c3
+dateline-identity	cut0 12 1171 1566	1	fce498fea2b4c9c3
+dateline-identity	cut0 13 2342 3133	1	fce498fea2b4c9c3
+dateline-identity	cut0 13 2343 3133	1	fce498fea2b4c9c3
+dateline-identity	cut0 14 2620 6332	1	fce498fea2b4c9c3
+dateline-identity	cut0 18 41929 101320	1	fce498fea2b4c9c3
+dateline-identity	cut0 19 0 0	0	cbf29ce484222325
+dateline-identity	cut0 20 167719 405281	1	fce498fea2b4c9c3
+dateline-identity	cut0 2 7 1	0	cbf29ce484222325
+dateline-identity	cut1 0 0 0	3	4c1e101061a4666e
+dateline-identity	cut1 1 0 0	1	5b9ae0b2b7ec5d06
+dateline-identity	cut1 1 0 1	1	1897346afb157d38
+dateline-identity	cut1 1 1 0	1	2526aaf62da15fdb
+dateline-identity	cut1 1 1 1	2	d4f417cd2f1ab15d
+dateline-identity	cut1 2 0 0	1	08018d7d11d58119
+dateline-identity	cut1 2 0 1	1	68e0aad8d1f0e039
+dateline-identity	cut1 2 0 2	1	86342ea01cca7186
+dateline-identity	cut1 2 0 3	0	cbf29ce484222325
+dateline-identity	cut1 2 1 0	1	9d51a5cf29d88e60
+dateline-identity	cut1 2 1 1	1	70ac312e9d017685
+dateline-identity	cut1 2 1 2	1	e7e7bb2979e39356
+dateline-identity	cut1 2 1 3	0	cbf29ce484222325
+dateline-identity	cut1 2 2 0	1	03327cf432d4203e
+dateline-identity	cut1 2 2 1	1	55023c92ed9abb31
+dateline-identity	cut1 2 2 2	0	cbf29ce484222325
+dateline-identity	cut1 2 2 3	1	c775aebd9367f742
+dateline-identity	cut1 2 3 0	1	2ce56685c825d08c
+dateline-identity	cut1 2 3 1	1	9f1e45b645beeeb4
+dateline-identity	cut1 2 3 2	1	284c5822f931ff04
+dateline-identity	cut1 2 3 3	0	cbf29ce484222325
+dateline-identity	cut1 5 19 9	1	ea0f3c75ee3e8cb4
+dateline-identity	cut1 6 17 24	1	ea0f3c75ee3e8cb4
+dateline-identity	cut1 6 0 20	1	ea0f3c75ee3e8cb4
+dateline-identity	cut1 7 37 48	1	ea0f3c75ee3e8cb4
+dateline-identity	cut1 7 0 60	1	14dea3e1874620e7
+dateline-identity	cut1 7 127 60	0	cbf29ce484222325
+dateline-identity	cut1 8 60 95	1	23a17161e6afcdb3
+dateline-identity	cut1 9 148 192	1	ea0f3c75ee3e8cb4
+dateline-identity	cut1 9 0 170	1	ea0f3c75ee3e8cb4
+dateline-identity	cut1 12 1171 1566	1	ea0f3c75ee3e8cb4
+dateline-identity	cut1 13 2342 3133	1	ea0f3c75ee3e8cb4
+dateline-identity	cut1 13 2343 3133	1	ea0f3c75ee3e8cb4
+dateline-identity	cut1 14 2620 6332	1	ea0f3c75ee3e8cb4
+dateline-identity	cut1 18 41929 101320	1	ea0f3c75ee3e8cb4
+dateline-identity	cut1 19 0 0	0	cbf29ce484222325
+dateline-identity	cut1 20 167719 405281	1	ea0f3c75ee3e8cb4
+dateline-identity	cut1 2 7 1	0	cbf29ce484222325
+dateline-identity	cut2 0 0 0	9	ca7d48ac81bc1348
+dateline-identity	cut2 1 0 0	7	275af64739a40735
+dateline-identity	cut2 1 0 1	7	ddf164ce9db76d9d
+dateline-identity	cut2 1 1 0	7	a4f1feeee072e2b1
+dateline-identity	cut2 1 1 1	7	29a5bf3460cb3fb2
+dateline-identity	cut2 2 0 0	2	93ac0fbf78fa7a1c
+dateline-identity	cut2 2 0 1	3	5dfa70cf74b80f01
+dateline-identity	cut2 2 0 2	4	06c9d600410b8e7e
+dateline-identity	cut2 2 0 3	4	7ad1932339c08a17
+dateline-identity	cut2 2 1 0	1	851692734031e23b
+dateline-identity	cut2 2 1 1	1	0d4d2b42db19934f
+dateline-identity	cut2 2 1 2	3	34ddef3c1e018dfe
+dateline-identity	cut2 2 1 3	3	25a16dc81efc10ca
+dateline-identity	cut2 2 2 0	1	c6527ee66be9ecbd
+dateline-identity	cut2 2 2 1	2	eec0e61ea87bc177
+dateline-identity	cut2 2 2 2	3	3ef952c88701da92
+dateline-identity	cut2 2 2 3	3	0f083f0a281f4fc1
+dateline-identity	cut2 2 3 0	2	5825d757ff331cc9
+dateline-identity	cut2 2 3 1	3	aa528a3514394a55
+dateline-identity	cut2 2 3 2	4	211be80f76737764
+dateline-identity	cut2 2 3 3	3	af28a09ce111490b
+dateline-identity	cut2 5 19 9	1	4bd31e4941a64f03
+dateline-identity	cut2 6 17 24	1	05e45c03e167d1de
+dateline-identity	cut2 6 0 20	1	a81485f09df30606
+dateline-identity	cut2 7 37 48	1	51f6b9655adee23b
+dateline-identity	cut2 7 0 60	1	4d9712ef77e5eb73
+dateline-identity	cut2 7 127 60	0	cbf29ce484222325
+dateline-identity	cut2 8 60 95	1	7186c4fadc2e5a52
+dateline-identity	cut2 9 148 192	1	d5ae6cc877e99819
+dateline-identity	cut2 9 0 170	1	d5ae6cc877e99819
+dateline-identity	cut2 12 1171 1566	1	d5ae6cc877e99819
+dateline-identity	cut2 13 2342 3133	1	d5ae6cc877e99819
+dateline-identity	cut2 13 2343 3133	1	d5ae6cc877e99819
+dateline-identity	cut2 14 2620 6332	1	d5ae6cc877e99819
+dateline-identity	cut2 18 41929 101320	1	d5ae6cc877e99819
+dateline-identity	cut2 19 0 0	0	cbf29ce484222325
+dateline-identity	cut2 20 167719 405281	1	d5ae6cc877e99819
+dateline-identity	cut2 2 7 1	4	9908e9971bcc7801
+case	triangle	geojson-vt/dateline-triangle.json	mercator	{}
+triangle	tile 0 0 0	2	58976c78744de47e
+triangle	tile 1 0 0	1	a1c33319b4d68a51
+triangle	tile 1 0 1	1	bac7eaafa0e0f924
+triangle	tile 1 1 0	1	c632b363feff19ef
+triangle	tile 1 1 1	1	8e3cb6c0bc4f89ca
+triangle	tile 2 0 0	0	cbf29ce484222325
+triangle	tile 2 0 1	1	c0fdd38522d8a179
+triangle	tile 2 0 2	1	bb93cba7a2f9b5a7
+triangle	tile 2 0 3	0	cbf29ce484222325
+triangle	tile 2 1 0	0	cbf29ce484222325
+triangle	tile 2 1 1	0	cbf29ce484222325
+triangle	tile 2 1 2	0	cbf29ce484222325
+triangle	tile 2 1 3	0	cbf29ce484222325
+triangle	tile 2 2 0	0	cbf29ce484222325
+triangle	tile 2 2 1	0	cbf29ce484222325
+triangle	tile 2 2 2	0	cbf29ce484222325
+triangle	tile 2 2 3	0	cbf29ce484222325
+triangle	tile 2 3 0	0	cbf29ce484222325
+triangle	tile 2 3 1	1	c745f806e39b23d9
+triangle	tile 2 3 2	1	8e74f0b5cb2ea5cd
+triangle	tile 2 3 3	0	cbf29ce484222325
+triangle	tile 3 0 0	0	cbf29ce484222325
+triangle	tile 3 0 1	0	cbf29ce484222325
+triangle	tile 3 0 2	0	cbf29ce484222325
+triangle	tile 3 0 3	1	40f219815f06feb3
+triangle	tile 3 0 4	1	0629558f7c1507b4
+triangle	tile 3 0 5	0	cbf29ce484222325
+triangle	tile 3 0 6	0	cbf29ce484222325
+triangle	tile 3 0 7	0	cbf29ce484222325
+triangle	tile 3 1 0	0	cbf29ce484222325
+triangle	tile 3 1 1	0	cbf29ce484222325
+triangle	tile 3 1 2	0	cbf29ce484222325
+triangle	tile 3 1 3	0	cbf29ce484222325
+triangle	tile 3 1 4	0	cbf29ce484222325
+triangle	tile 3 1 5	0	cbf29ce484222325
+triangle	tile 3 1 6	0	cbf29ce484222325
+triangle	tile 3 1 7	0	cbf29ce484222325
+triangle	tile 3 2 0	0	cbf29ce484222325
+triangle	tile 3 2 1	0	cbf29ce484222325
+triangle	tile 3 2 2	0	cbf29ce484222325
+triangle	tile 3 2 3	0	cbf29ce484222325
+triangle	tile 3 2 4	0	cbf29ce484222325
+triangle	tile 3 2 5	0	cbf29ce484222325
+triangle	tile 3 2 6	0	cbf29ce484222325
+triangle	tile 3 2 7	0	cbf29ce484222325
+triangle	tile 3 3 0	0	cbf29ce484222325
+triangle	tile 3 3 1	0	cbf29ce484222325
+triangle	tile 3 3 2	0	cbf29ce484222325
+triangle	tile 3 3 3	0	cbf29ce484222325
+triangle	tile 3 3 4	0	cbf29ce484222325
+triangle	tile 3 3 5	0	cbf29ce484222325
+triangle	tile 3 3 6	0	cbf29ce484222325
+triangle	tile 3 3 7	0	cbf29ce484222325
+triangle	tile 3 4 0	0	cbf29ce484222325
+triangle	tile 3 4 1	0	cbf29ce484222325
+triangle	tile 3 4 2	0	cbf29ce484222325
+triangle	tile 3 4 3	0	cbf29ce484222325
+triangle	tile 3 4 4	0	cbf29ce484222325
+triangle	tile 3 4 5	0	cbf29ce484222325
+triangle	tile 3 4 6	0	cbf29ce484222325
+triangle	tile 3 4 7	0	cbf29ce484222325
+triangle	tile 3 5 0	0	cbf29ce484222325
+triangle	tile 3 5 1	0	cbf29ce484222325
+triangle	tile 3 5 2	0	cbf29ce484222325
+triangle	tile 3 5 3	0	cbf29ce484222325
+triangle	tile 3 5 4	0	cbf29ce484222325
+triangle	tile 3 5 5	0	cbf29ce484222325
+triangle	tile 3 5 6	0	cbf29ce484222325
+triangle	tile 3 5 7	0	cbf29ce484222325
+triangle	tile 3 6 0	0	cbf29ce484222325
+triangle	tile 3 6 1	0	cbf29ce484222325
+triangle	tile 3 6 2	0	cbf29ce484222325
+triangle	tile 3 6 3	0	cbf29ce484222325
+triangle	tile 3 6 4	0	cbf29ce484222325
+triangle	tile 3 6 5	0	cbf29ce484222325
+triangle	tile 3 6 6	0	cbf29ce484222325
+triangle	tile 3 6 7	0	cbf29ce484222325
+triangle	tile 3 7 0	0	cbf29ce484222325
+triangle	tile 3 7 1	0	cbf29ce484222325
+triangle	tile 3 7 2	0	cbf29ce484222325
+triangle	tile 3 7 3	1	5c251da612c2c60e
+triangle	tile 3 7 4	1	fd87a745f7cec0b5
+triangle	tile 3 7 5	0	cbf29ce484222325
+triangle	tile 3 7 6	0	cbf29ce484222325
+triangle	tile 3 7 7	0	cbf29ce484222325
+triangle	tile 5 19 9	0	cbf29ce484222325
+triangle	tile 6 17 24	0	cbf29ce484222325
+triangle	tile 6 0 20	0	cbf29ce484222325
+triangle	tile 7 37 48	0	cbf29ce484222325
+triangle	tile 7 0 60	0	cbf29ce484222325
+triangle	tile 7 127 60	0	cbf29ce484222325
+triangle	tile 8 60 95	0	cbf29ce484222325
+triangle	tile 9 148 192	0	cbf29ce484222325
+triangle	tile 9 0 170	0	cbf29ce484222325
+triangle	tile 12 1171 1566	0	cbf29ce484222325
+triangle	tile 13 2342 3133	0	cbf29ce484222325
+triangle	tile 13 2343 3133	0	cbf29ce484222325
+triangle	tile 14 2620 6332	0	cbf29ce484222325
+triangle	tile 18 41929 101320	0	cbf29ce484222325
+triangle	tile 19 0 0	0	cbf29ce484222325
+triangle	tile 20 167719 405281	0	cbf29ce484222325
+triangle	tile 2 7 1	1	c745f806e39b23d9
+triangle	tile 3 1 9	0	cbf29ce484222325
+triangle	cut0 0 0 0	2	c25119966bc6c47c
+triangle	cut0 1 0 0	1	4d47dc7f147d18fa
+triangle	cut0 1 0 1	1	23d7223d037ffe35
+triangle	cut0 1 1 0	1	33217bbf43a432a9
+triangle	cut0 1 1 1	1	5a1c63e6e022b8cc
+triangle	cut0 2 0 0	0	cbf29ce484222325
+triangle	cut0 2 0 1	1	9c8d4c398357b9f4
+triangle	cut0 2 0 2	1	9bb7d934a4e0ee73
+triangle	cut0 2 0 3	0	cbf29ce484222325
+triangle	cut0 2 1 0	0	cbf29ce484222325
+triangle	cut0 2 1 1	0	cbf29ce484222325
+triangle	cut0 2 1 2	0	cbf29ce484222325
+triangle	cut0 2 1 3	0	cbf29ce484222325
+triangle	cut0 2 2 0	0	cbf29ce484222325
+triangle	cut0 2 2 1	0	cbf29ce484222325
+triangle	cut0 2 2 2	0	cbf29ce484222325
+triangle	cut0 2 2 3	0	cbf29ce484222325
+triangle	cut0 2 3 0	0	cbf29ce484222325
+triangle	cut0 2 3 1	1	7cbe140f64dd9910
+triangle	cut0 2 3 2	1	9b81a43cf95f9f89
+triangle	cut0 2 3 3	0	cbf29ce484222325
+triangle	cut0 5 19 9	0	cbf29ce484222325
+triangle	cut0 6 17 24	0	cbf29ce484222325
+triangle	cut0 6 0 20	0	cbf29ce484222325
+triangle	cut0 7 37 48	0	cbf29ce484222325
+triangle	cut0 7 0 60	0	cbf29ce484222325
+triangle	cut0 7 127 60	0	cbf29ce484222325
+triangle	cut0 8 60 95	0	cbf29ce484222325
+triangle	cut0 9 148 192	0	cbf29ce484222325
+triangle	cut0 9 0 170	0	cbf29ce484222325
+triangle	cut0 12 1171 1566	0	cbf29ce484222325
+triangle	cut0 13 2342 3133	0	cbf29ce484222325
+triangle	cut0 13 2343 3133	0	cbf29ce484222325
+triangle	cut0 14 2620 6332	0	cbf29ce484222325
+triangle	cut0 18 41929 101320	0	cbf29ce484222325
+triangle	cut0 19 0 0	0	cbf29ce484222325
+triangle	cut0 20 167719 405281	0	cbf29ce484222325
+triangle	cut0 2 7 1	0	cbf29ce484222325
+triangle	cut1 0 0 0	2	a4a911e6bfada829
+triangle	cut1 1 0 0	1	b99059571fb1f0fd
+triangle	cut1 1 0 1	1	cef057a1de80765d
+triangle	cut1 1 1 0	1	c10a56624bb925e1
+triangle	cut1 1 1 1	1	b92571c406dfc204
+triangle	cut1 2 0 0	0	cbf29ce484222325
+triangle	cut1 2 0 1	1	d4d20bb95d8f1d2e
+triangle	cut1 2 0 2	1	5f1bee32d1c668f6
+triangle	cut1 2 0 3	0	cbf29ce484222325
+triangle	cut1 2 1 0	0	cbf29ce484222325
+triangle	cut1 2 1 1	0	cbf29ce484222325
+triangle	cut1 2 1 2	0	cbf29ce484222325
+triangle	cut1 2 1 3	0	cbf29ce484222325
+triangle	cut1 2 2 0	0	cbf29ce484222325
+triangle	cut1 2 2 1	0	cbf29ce484222325
+triangle	cut1 2 2 2	0	cbf29ce484222325
+triangle	cut1 2 2 3	0	cbf29ce484222325
+triangle	cut1 2 3 0	0	cbf29ce484222325
+triangle	cut1 2 3 1	1	86044ed22a35e8ea
+triangle	cut1 2 3 2	1	b88d16f30ff56e92
+triangle	cut1 2 3 3	0	cbf29ce484222325
+triangle	cut1 5 19 9	0	cbf29ce484222325
+triangle	cut1 6 17 24	0	cbf29ce484222325
+triangle	cut1 6 0 20	0	cbf29ce484222325
+triangle	cut1 7 37 48	0	cbf29ce484222325
+triangle	cut1 7 0 60	0	cbf29ce484222325
+triangle	cut1 7 127 60	0	cbf29ce484222325
+triangle	cut1 8 60 95	0	cbf29ce484222325
+triangle	cut1 9 148 192	0	cbf29ce484222325
+triangle	cut1 9 0 170	0	cbf29ce484222325
+triangle	cut1 12 1171 1566	0	cbf29ce484222325
+triangle	cut1 13 2342 3133	0	cbf29ce484222325
+triangle	cut1 13 2343 3133	0	cbf29ce484222325
+triangle	cut1 14 2620 6332	0	cbf29ce484222325
+triangle	cut1 18 41929 101320	0	cbf29ce484222325
+triangle	cut1 19 0 0	0	cbf29ce484222325
+triangle	cut1 20 167719 405281	0	cbf29ce484222325
+triangle	cut1 2 7 1	0	cbf29ce484222325
+triangle	cut2 0 0 0	3	10d4f85c7b195994
+triangle	cut2 1 0 0	2	1a8de9d8ac61bcc8
+triangle	cut2 1 0 1	2	625dceff15705281
+triangle	cut2 1 1 0	2	d2bae5ccacc30a1f
+triangle	cut2 1 1 1	2	691fa3621d5a6aa9
+triangle	cut2 2 0 0	1	ec3ac5454c246cad
+triangle	cut2 2 0 1	1	c0fdd38522d8a179
+triangle	cut2 2 0 2	1	bb93cba7a2f9b5a7
+triangle	cut2 2 0 3	1	03b0c27d9084fb41
+triangle	cut2 2 1 0	1	e30f22f886b8126a
+triangle	cut2 2 1 1	1	657c52793d716139
+triangle	cut2 2 1 2	1	cc5577f3cec2b8d3
+triangle	cut2 2 1 3	1	400a8b6c6b05e2af
+triangle	cut2 2 2 0	2	73b3c91f5b1c0b76
+triangle	cut2 2 2 1	2	40bfe28966e12988
+triangle	cut2 2 2 2	2	6168f46c7413059a
+triangle	cut2 2 2 3	2	0e17f45135c4776e
+triangle	cut2 2 3 0	1	1bcea4945d4abfbe
+triangle	cut2 2 3 1	1	c745f806e39b23d9
+triangle	cut2 2 3 2	1	8e74f0b5cb2ea5cd
+triangle	cut2 2 3 3	1	8c6348864a6abec7
+triangle	cut2 5 19 9	0	cbf29ce484222325
+triangle	cut2 6 17 24	0	cbf29ce484222325
+triangle	cut2 6 0 20	0	cbf29ce484222325
+triangle	cut2 7 37 48	0	cbf29ce484222325
+triangle	cut2 7 0 60	1	8dcfc1499714f3ec
+triangle	cut2 7 127 60	1	9f037beb70bdb3f8
+triangle	cut2 8 60 95	0	cbf29ce484222325
+triangle	cut2 9 148 192	0	cbf29ce484222325
+triangle	cut2 9 0 170	0	cbf29ce484222325
+triangle	cut2 12 1171 1566	0	cbf29ce484222325
+triangle	cut2 13 2342 3133	0	cbf29ce484222325
+triangle	cut2 13 2343 3133	0	cbf29ce484222325
+triangle	cut2 14 2620 6332	0	cbf29ce484222325
+triangle	cut2 18 41929 101320	0	cbf29ce484222325
+triangle	cut2 19 0 0	0	cbf29ce484222325
+triangle	cut2 20 167719 405281	0	cbf29ce484222325
+triangle	cut2 2 7 1	1	c745f806e39b23d9
+case	feature	geojson-vt/feature.json	mercator	{}
+feature	tile 0 0 0	2	26626a6e9007e1ef
+feature	tile 1 0 0	0	cbf29ce484222325
+feature	tile 1 0 1	0	cbf29ce484222325
+feature	tile 1 1 0	1	6dd5ad5bc29874d4
+feature	tile 1 1 1	1	c8bfeadb5a9fa542
+feature	tile 2 0 0	0	cbf29ce484222325
+feature	tile 2 0 1	0	cbf29ce484222325
+feature	tile 2 0 2	0	cbf29ce484222325
+feature	tile 2 0 3	0	cbf29ce484222325
+feature	tile 2 1 0	0	cbf29ce484222325
+feature	tile 2 1 1	0	cbf29ce484222325
+feature	tile 2 1 2	0	cbf29ce484222325
+feature	tile 2 1 3	0	cbf29ce484222325
+feature	tile 2 2 0	0	cbf29ce484222325
+feature	tile 2 2 1	1	7084a4b73acea2f7
+feature	tile 2 2 2	1	b4a1b058a2e0e38f
+feature	tile 2 2 3	0	cbf29ce484222325
+feature	tile 2 3 0	0	cbf29ce484222325
+feature	tile 2 3 1	1	4597507805cf85d3
+feature	tile 2 3 2	1	57998d4454405027
+feature	tile 2 3 3	0	cbf29ce484222325
+feature	tile 3 0 0	0	cbf29ce484222325
+feature	tile 3 0 1	0	cbf29ce484222325
+feature	tile 3 0 2	0	cbf29ce484222325
+feature	tile 3 0 3	0	cbf29ce484222325
+feature	tile 3 0 4	0	cbf29ce484222325
+feature	tile 3 0 5	0	cbf29ce484222325
+feature	tile 3 0 6	0	cbf29ce484222325
+feature	tile 3 0 7	0	cbf29ce484222325
+feature	tile 3 1 0	0	cbf29ce484222325
+feature	tile 3 1 1	0	cbf29ce484222325
+feature	tile 3 1 2	0	cbf29ce484222325
+feature	tile 3 1 3	0	cbf29ce484222325
+feature	tile 3 1 4	0	cbf29ce484222325
+feature	tile 3 1 5	0	cbf29ce484222325
+feature	tile 3 1 6	0	cbf29ce484222325
+feature	tile 3 1 7	0	cbf29ce484222325
+feature	tile 3 2 0	0	cbf29ce484222325
+feature	tile 3 2 1	0	cbf29ce484222325
+feature	tile 3 2 2	0	cbf29ce484222325
+feature	tile 3 2 3	0	cbf29ce484222325
+feature	tile 3 2 4	0	cbf29ce484222325
+feature	tile 3 2 5	0	cbf29ce484222325
+feature	tile 3 2 6	0	cbf29ce484222325
+feature	tile 3 2 7	0	cbf29ce484222325
+feature	tile 3 3 0	0	cbf29ce484222325
+feature	tile 3 3 1	0	cbf29ce484222325
+feature	tile 3 3 2	0	cbf29ce484222325
+feature	tile 3 3 3	0	cbf29ce484222325
+feature	tile 3 3 4	0	cbf29ce484222325
+feature	tile 3 3 5	0	cbf29ce484222325
+feature	tile 3 3 6	0	cbf29ce484222325
+feature	tile 3 3 7	0	cbf29ce484222325
+feature	tile 3 4 0	0	cbf29ce484222325
+feature	tile 3 4 1	0	cbf29ce484222325
+feature	tile 3 4 2	0	cbf29ce484222325
+feature	tile 3 4 3	0	cbf29ce484222325
+feature	tile 3 4 4	0	cbf29ce484222325
+feature	tile 3 4 5	0	cbf29ce484222325
+feature	tile 3 4 6	0	cbf29ce484222325
+feature	tile 3 4 7	0	cbf29ce484222325
+feature	tile 3 5 0	0	cbf29ce484222325
+feature	tile 3 5 1	0	cbf29ce484222325
+feature	tile 3 5 2	0	cbf29ce484222325
+feature	tile 3 5 3	1	b4a7fce8af34a5e1
+feature	tile 3 5 4	1	7e42d32822dec421
+feature	tile 3 5 5	0	cbf29ce484222325
+feature	tile 3 5 6	0	cbf29ce484222325
+feature	tile 3 5 7	0	cbf29ce484222325
+feature	tile 3 6 0	0	cbf29ce484222325
+feature	tile 3 6 1	0	cbf29ce484222325
+feature	tile 3 6 2	0	cbf29ce484222325
+feature	tile 3 6 3	1	de4753648d7a98a6
+feature	tile 3 6 4	1	2c72b05fec49e31c
+feature	tile 3 6 5	0	cbf29ce484222325
+feature	tile 3 6 6	0	cbf29ce484222325
+feature	tile 3 6 7	0	cbf29ce484222325
+feature	tile 3 7 0	0	cbf29ce484222325
+feature	tile 3 7 1	0	cbf29ce484222325
+feature	tile 3 7 2	0	cbf29ce484222325
+feature	tile 3 7 3	0	cbf29ce484222325
+feature	tile 3 7 4	0	cbf29ce484222325
+feature	tile 3 7 5	0	cbf29ce484222325
+feature	tile 3 7 6	0	cbf29ce484222325
+feature	tile 3 7 7	0	cbf29ce484222325
+feature	tile 5 19 9	0	cbf29ce484222325
+feature	tile 6 17 24	0	cbf29ce484222325
+feature	tile 6 0 20	0	cbf29ce484222325
+feature	tile 7 37 48	0	cbf29ce484222325
+feature	tile 7 0 60	0	cbf29ce484222325
+feature	tile 7 127 60	0	cbf29ce484222325
+feature	tile 8 60 95	0	cbf29ce484222325
+feature	tile 9 148 192	0	cbf29ce484222325
+feature	tile 9 0 170	0	cbf29ce484222325
+feature	tile 12 1171 1566	0	cbf29ce484222325
+feature	tile 13 2342 3133	0	cbf29ce484222325
+feature	tile 13 2343 3133	0	cbf29ce484222325
+feature	tile 14 2620 6332	0	cbf29ce484222325
+feature	tile 18 41929 101320	0	cbf29ce484222325
+feature	tile 19 0 0	0	cbf29ce484222325
+feature	tile 20 167719 405281	0	cbf29ce484222325
+feature	tile 2 7 1	1	4597507805cf85d3
+feature	tile 3 1 9	0	cbf29ce484222325
+feature	cut0 0 0 0	1	8ed9555055c65ebf
+feature	cut0 1 0 0	0	cbf29ce484222325
+feature	cut0 1 0 1	0	cbf29ce484222325
+feature	cut0 1 1 0	1	423ab722c271877f
+feature	cut0 1 1 1	1	911acd115e655104
+feature	cut0 2 0 0	0	cbf29ce484222325
+feature	cut0 2 0 1	0	cbf29ce484222325
+feature	cut0 2 0 2	0	cbf29ce484222325
+feature	cut0 2 0 3	0	cbf29ce484222325
+feature	cut0 2 1 0	0	cbf29ce484222325
+feature	cut0 2 1 1	0	cbf29ce484222325
+feature	cut0 2 1 2	0	cbf29ce484222325
+feature	cut0 2 1 3	0	cbf29ce484222325
+feature	cut0 2 2 0	0	cbf29ce484222325
+feature	cut0 2 2 1	0	cbf29ce484222325
+feature	cut0 2 2 2	0	cbf29ce484222325
+feature	cut0 2 2 3	0	cbf29ce484222325
+feature	cut0 2 3 0	0	cbf29ce484222325
+feature	cut0 2 3 1	1	a0393d2f9033be4c
+feature	cut0 2 3 2	1	2d8da3b74d5806dd
+feature	cut0 2 3 3	0	cbf29ce484222325
+feature	cut0 5 19 9	0	cbf29ce484222325
+feature	cut0 6 17 24	0	cbf29ce484222325
+feature	cut0 6 0 20	0	cbf29ce484222325
+feature	cut0 7 37 48	0	cbf29ce484222325
+feature	cut0 7 0 60	0	cbf29ce484222325
+feature	cut0 7 127 60	0	cbf29ce484222325
+feature	cut0 8 60 95	0	cbf29ce484222325
+feature	cut0 9 148 192	0	cbf29ce484222325
+feature	cut0 9 0 170	0	cbf29ce484222325
+feature	cut0 12 1171 1566	0	cbf29ce484222325
+feature	cut0 13 2342 3133	0	cbf29ce484222325
+feature	cut0 13 2343 3133	0	cbf29ce484222325
+feature	cut0 14 2620 6332	0	cbf29ce484222325
+feature	cut0 18 41929 101320	0	cbf29ce484222325
+feature	cut0 19 0 0	0	cbf29ce484222325
+feature	cut0 20 167719 405281	0	cbf29ce484222325
+feature	cut0 2 7 1	0	cbf29ce484222325
+feature	cut1 0 0 0	1	173bfb18b1fc15ba
+feature	cut1 1 0 0	0	cbf29ce484222325
+feature	cut1 1 0 1	0	cbf29ce484222325
+feature	cut1 1 1 0	1	6dd5ad5bc29874d4
+feature	cut1 1 1 1	1	c8bfeadb5a9fa542
+feature	cut1 2 0 0	0	cbf29ce484222325
+feature	cut1 2 0 1	0	cbf29ce484222325
+feature	cut1 2 0 2	0	cbf29ce484222325
+feature	cut1 2 0 3	0	cbf29ce484222325
+feature	cut1 2 1 0	0	cbf29ce484222325
+feature	cut1 2 1 1	0	cbf29ce484222325
+feature	cut1 2 1 2	0	cbf29ce484222325
+feature	cut1 2 1 3	0	cbf29ce484222325
+feature	cut1 2 2 0	0	cbf29ce484222325
+feature	cut1 2 2 1	0	cbf29ce484222325
+feature	cut1 2 2 2	0	cbf29ce484222325
+feature	cut1 2 2 3	0	cbf29ce484222325
+feature	cut1 2 3 0	0	cbf29ce484222325
+feature	cut1 2 3 1	1	4597507805cf85d3
+feature	cut1 2 3 2	1	57998d4454405027
+feature	cut1 2 3 3	0	cbf29ce484222325
+feature	cut1 5 19 9	0	cbf29ce484222325
+feature	cut1 6 17 24	0	cbf29ce484222325
+feature	cut1 6 0 20	0	cbf29ce484222325
+feature	cut1 7 37 48	0	cbf29ce484222325
+feature	cut1 7 0 60	0	cbf29ce484222325
+feature	cut1 7 127 60	0	cbf29ce484222325
+feature	cut1 8 60 95	0	cbf29ce484222325
+feature	cut1 9 148 192	0	cbf29ce484222325
+feature	cut1 9 0 170	0	cbf29ce484222325
+feature	cut1 12 1171 1566	0	cbf29ce484222325
+feature	cut1 13 2342 3133	0	cbf29ce484222325
+feature	cut1 13 2343 3133	0	cbf29ce484222325
+feature	cut1 14 2620 6332	0	cbf29ce484222325
+feature	cut1 18 41929 101320	0	cbf29ce484222325
+feature	cut1 19 0 0	0	cbf29ce484222325
+feature	cut1 20 167719 405281	0	cbf29ce484222325
+feature	cut1 2 7 1	0	cbf29ce484222325
+feature	cut2 0 0 0	3	f1eadaca87321ab2
+feature	cut2 1 0 0	2	2bb5beccfe2b7a2d
+feature	cut2 1 0 1	2	1eae07cdfa44e857
+feature	cut2 1 1 0	2	0e2cec4fbede6a0b
+feature	cut2 1 1 1	2	ed1894b0478c4ea1
+feature	cut2 2 0 0	1	9baed08d003903bf
+feature	cut2 2 0 1	1	ea42b7598f17f303
+feature	cut2 2 0 2	1	5642f750d41efe73
+feature	cut2 2 0 3	1	11d6e09ba4f2f098
+feature	cut2 2 1 0	1	03ca8b32b49d187d
+feature	cut2 2 1 1	1	1b34e8270747efdb
+feature	cut2 2 1 2	1	d30cfb02a5a782b1
+feature	cut2 2 1 3	1	10320c8f2fc0ea36
+feature	cut2 2 2 0	1	4bf1767bd3361a9e
+feature	cut2 2 2 1	1	7084a4b73acea2f7
+feature	cut2 2 2 2	1	b4a1b058a2e0e38f
+feature	cut2 2 2 3	1	520a87bdedbf5250
+feature	cut2 2 3 0	1	4b3807b92d0863d0
+feature	cut2 2 3 1	1	4597507805cf85d3
+feature	cut2 2 3 2	1	57998d4454405027
+feature	cut2 2 3 3	1	5093da33fe555bc2
+feature	cut2 5 19 9	0	cbf29ce484222325
+feature	cut2 6 17 24	0	cbf29ce484222325
+feature	cut2 6 0 20	0	cbf29ce484222325
+feature	cut2 7 37 48	0	cbf29ce484222325
+feature	cut2 7 0 60	0	cbf29ce484222325
+feature	cut2 7 127 60	0	cbf29ce484222325
+feature	cut2 8 60 95	0	cbf29ce484222325
+feature	cut2 9 148 192	0	cbf29ce484222325
+feature	cut2 9 0 170	0	cbf29ce484222325
+feature	cut2 12 1171 1566	0	cbf29ce484222325
+feature	cut2 13 2342 3133	0	cbf29ce484222325
+feature	cut2 13 2343 3133	0	cbf29ce484222325
+feature	cut2 14 2620 6332	0	cbf29ce484222325
+feature	cut2 18 41929 101320	0	cbf29ce484222325
+feature	cut2 19 0 0	0	cbf29ce484222325
+feature	cut2 20 167719 405281	0	cbf29ce484222325
+feature	cut2 2 7 1	1	4597507805cf85d3
+case	collection	geojson-vt/collection.json	mercator	{"generateId": true}
+collection	tile 0 0 0	4	83fa106d798bfe76
+collection	tile 1 0 0	0	cbf29ce484222325
+collection	tile 1 0 1	0	cbf29ce484222325
+collection	tile 1 1 0	2	5c5cb8c8bc3bb0a5
+collection	tile 1 1 1	2	503ef86385c67647
+collection	tile 2 0 0	0	cbf29ce484222325
+collection	tile 2 0 1	0	cbf29ce484222325
+collection	tile 2 0 2	0	cbf29ce484222325
+collection	tile 2 0 3	0	cbf29ce484222325
+collection	tile 2 1 0	0	cbf29ce484222325
+collection	tile 2 1 1	0	cbf29ce484222325
+collection	tile 2 1 2	0	cbf29ce484222325
+collection	tile 2 1 3	0	cbf29ce484222325
+collection	tile 2 2 0	1	c0579cea7858b80a
+collection	tile 2 2 1	1	ffb53eb27cd3575a
+collection	tile 2 2 2	1	2c069ea4bb3e86c5
+collection	tile 2 2 3	1	35abd76c5c9370e6
+collection	tile 2 3 0	1	a62eda40991fe4ce
+collection	tile 2 3 1	1	e805b3fb0213daa5
+collection	tile 2 3 2	1	eb88fbdd8e3249ac
+collection	tile 2 3 3	1	878c40dd75a51bd6
+collection	tile 3 0 0	0	cbf29ce484222325
+collection	tile 3 0 1	0	cbf29ce484222325
+collection	tile 3 0 2	0	cbf29ce484222325
+collection	tile 3 0 3	0	cbf29ce484222325
+collection	tile 3 0 4	0	cbf29ce484222325
+collection	tile 3 0 5	0	cbf29ce484222325
+collection	tile 3 0 6	0	cbf29ce484222325
+collection	tile 3 0 7	0	cbf29ce484222325
+collection	tile 3 1 0	0	cbf29ce484222325
+collection	tile 3 1 1	0	cbf29ce484222325
+collection	tile 3 1 2	0	cbf29ce484222325
+collection	tile 3 1 3	0	cbf29ce484222325
+collection	tile 3 1 4	0	cbf29ce484222325
+collection	tile 3 1 5	0	cbf29ce484222325
+collection	tile 3 1 6	0	cbf29ce484222325
+collection	tile 3 1 7	0	cbf29ce484222325
+collection	tile 3 2 0	0	cbf29ce484222325
+collection	tile 3 2 1	0	cbf29ce484222325
+collection	tile 3 2 2	0	cbf29ce484222325
+collection	tile 3 2 3	0	cbf29ce484222325
+collection	tile 3 2 4	0	cbf29ce484222325
+collection	tile 3 2 5	0	cbf29ce484222325
+collection	tile 3 2 6	0	cbf29ce484222325
+collection	tile 3 2 7	0	cbf29ce484222325
+collection	tile 3 3 0	0	cbf29ce484222325
+collection	tile 3 3 1	0	cbf29ce484222325
+collection	tile 3 3 2	0	cbf29ce484222325
+collection	tile 3 3 3	0	cbf29ce484222325
+collection	tile 3 3 4	0	cbf29ce484222325
+collection	tile 3 3 5	0	cbf29ce484222325
+collection	tile 3 3 6	0	cbf29ce484222325
+collection	tile 3 3 7	0	cbf29ce484222325
+collection	tile 3 4 0	0	cbf29ce484222325
+collection	tile 3 4 1	0	cbf29ce484222325
+collection	tile 3 4 2	0	cbf29ce484222325
+collection	tile 3 4 3	0	cbf29ce484222325
+collection	tile 3 4 4	0	cbf29ce484222325
+collection	tile 3 4 5	0	cbf29ce484222325
+collection	tile 3 4 6	0	cbf29ce484222325
+collection	tile 3 4 7	0	cbf29ce484222325
+collection	tile 3 5 0	1	d9f6ef2bc6bb51b5
+collection	tile 3 5 1	0	cbf29ce484222325
+collection	tile 3 5 2	0	cbf29ce484222325
+collection	tile 3 5 3	1	484aec077e18d992
+collection	tile 3 5 4	1	c0e040b9126310fc
+collection	tile 3 5 5	0	cbf29ce484222325
+collection	tile 3 5 6	0	cbf29ce484222325
+collection	tile 3 5 7	1	70c30df405114be4
+collection	tile 3 6 0	1	e32a3dd5f797f358
+collection	tile 3 6 1	0	cbf29ce484222325
+collection	tile 3 6 2	0	cbf29ce484222325
+collection	tile 3 6 3	1	124db32a0040b2fa
+collection	tile 3 6 4	1	4ed8bff19812f521
+collection	tile 3 6 5	0	cbf29ce484222325
+collection	tile 3 6 6	0	cbf29ce484222325
+collection	tile 3 6 7	1	6df486ea018e52d5
+collection	tile 3 7 0	0	cbf29ce484222325
+collection	tile 3 7 1	0	cbf29ce484222325
+collection	tile 3 7 2	0	cbf29ce484222325
+collection	tile 3 7 3	0	cbf29ce484222325
+collection	tile 3 7 4	0	cbf29ce484222325
+collection	tile 3 7 5	0	cbf29ce484222325
+collection	tile 3 7 6	0	cbf29ce484222325
+collection	tile 3 7 7	0	cbf29ce484222325
+collection	tile 5 19 9	0	cbf29ce484222325
+collection	tile 6 17 24	0	cbf29ce484222325
+collection	tile 6 0 20	0	cbf29ce484222325
+collection	tile 7 37 48	0	cbf29ce484222325
+collection	tile 7 0 60	0	cbf29ce484222325
+collection	tile 7 127 60	0	cbf29ce484222325
+collection	tile 8 60 95	0	cbf29ce484222325
+collection	tile 9 148 192	0	cbf29ce484222325
+collection	tile 9 0 170	0	cbf29ce484222325
+collection	tile 12 1171 1566	0	cbf29ce484222325
+collection	tile 13 2342 3133	0	cbf29ce484222325
+collection	tile 13 2343 3133	0	cbf29ce484222325
+collection	tile 14 2620 6332	0	cbf29ce484222325
+collection	tile 18 41929 101320	0	cbf29ce484222325
+collection	tile 19 0 0	0	cbf29ce484222325
+collection	tile 20 167719 405281	0	cbf29ce484222325
+collection	tile 2 7 1	1	e805b3fb0213daa5
+collection	tile 3 1 9	0	cbf29ce484222325
+collection	cut0 0 0 0	2	75eca0031f9c3008
+collection	cut0 1 0 0	0	cbf29ce484222325
+collection	cut0 1 0 1	0	cbf29ce484222325
+collection	cut0 1 1 0	2	f26c2e5ad5751451
+collection	cut0 1 1 1	2	0f27c75c1612f013
+collection	cut0 2 0 0	0	cbf29ce484222325
+collection	cut0 2 0 1	0	cbf29ce484222325
+collection	cut0 2 0 2	0	cbf29ce484222325
+collection	cut0 2 0 3	0	cbf29ce484222325
+collection	cut0 2 1 0	0	cbf29ce484222325
+collection	cut0 2 1 1	0	cbf29ce484222325
+collection	cut0 2 1 2	0	cbf29ce484222325
+collection	cut0 2 1 3	0	cbf29ce484222325
+collection	cut0 2 2 0	0	cbf29ce484222325
+collection	cut0 2 2 1	0	cbf29ce484222325
+collection	cut0 2 2 2	0	cbf29ce484222325
+collection	cut0 2 2 3	0	cbf29ce484222325
+collection	cut0 2 3 0	1	70226eafed97c46f
+collection	cut0 2 3 1	1	bbe10011c696effb
+collection	cut0 2 3 2	1	28ad29d7ff7ef5f6
+collection	cut0 2 3 3	1	6090641ee8b004f0
+collection	cut0 5 19 9	0	cbf29ce484222325
+collection	cut0 6 17 24	0	cbf29ce484222325
+collection	cut0 6 0 20	0	cbf29ce484222325
+collection	cut0 7 37 48	0	cbf29ce484222325
+collection	cut0 7 0 60	0	cbf29ce484222325
+collection	cut0 7 127 60	0	cbf29ce484222325
+collection	cut0 8 60 95	0	cbf29ce484222325
+collection	cut0 9 148 192	0	cbf29ce484222325
+collection	cut0 9 0 170	0	cbf29ce484222325
+collection	cut0 12 1171 1566	0	cbf29ce484222325
+collection	cut0 13 2342 3133	0	cbf29ce484222325
+collection	cut0 13 2343 3133	0	cbf29ce484222325
+collection	cut0 14 2620 6332	0	cbf29ce484222325
+collection	cut0 18 41929 101320	0	cbf29ce484222325
+collection	cut0 19 0 0	0	cbf29ce484222325
+collection	cut0 20 167719 405281	0	cbf29ce484222325
+collection	cut0 2 7 1	0	cbf29ce484222325
+collection	cut1 0 0 0	2	b6ae6febda6ac01c
+collection	cut1 1 0 0	0	cbf29ce484222325
+collection	cut1 1 0 1	0	cbf29ce484222325
+collection	cut1 1 1 0	2	91f7d48dc81533c5
+collection	cut1 1 1 1	2	0752e98efc6bd8d3
+collection	cut1 2 0 0	0	cbf29ce484222325
+collection	cut1 2 0 1	0	cbf29ce484222325
+collection	cut1 2 0 2	0	cbf29ce484222325
+collection	cut1 2 0 3	0	cbf29ce484222325
+collection	cut1 2 1 0	0	cbf29ce484222325
+collection	cut1 2 1 1	0	cbf29ce484222325
+collection	cut1 2 1 2	0	cbf29ce484222325
+collection	cut1 2 1 3	0	cbf29ce484222325
+collection	cut1 2 2 0	0	cbf29ce484222325
+collection	cut1 2 2 1	0	cbf29ce484222325
+collection	cut1 2 2 2	0	cbf29ce484222325
+collection	cut1 2 2 3	0	cbf29ce484222325
+collection	cut1 2 3 0	1	0fbd0c2e184e364b
+collection	cut1 2 3 1	1	a2f7d70844f796e4
+collection	cut1 2 3 2	1	71bf43cbd5b4913b
+collection	cut1 2 3 3	1	04e256fbfe987173
+collection	cut1 5 19 9	0	cbf29ce484222325
+collection	cut1 6 17 24	0	cbf29ce484222325
+collection	cut1 6 0 20	0	cbf29ce484222325
+collection	cut1 7 37 48	0	cbf29ce484222325
+collection	cut1 7 0 60	0	cbf29ce484222325
+collection	cut1 7 127 60	0	cbf29ce484222325
+collection	cut1 8 60 95	0	cbf29ce484222325
+collection	cut1 9 148 192	0	cbf29ce484222325
+collection	cut1 9 0 170	0	cbf29ce484222325
+collection	cut1 12 1171 1566	0	cbf29ce484222325
+collection	cut1 13 2342 3133	0	cbf29ce484222325
+collection	cut1 13 2343 3133	0	cbf29ce484222325
+collection	cut1 14 2620 6332	0	cbf29ce484222325
+collection	cut1 18 41929 101320	0	cbf29ce484222325
+collection	cut1 19 0 0	0	cbf29ce484222325
+collection	cut1 20 167719 405281	0	cbf29ce484222325
+collection	cut1 2 7 1	0	cbf29ce484222325
+collection	cut2 0 0 0	6	4c3d65738c934a25
+collection	cut2 1 0 0	4	947247b9ec93c575
+collection	cut2 1 0 1	4	c51df69a05e7ca5d
+collection	cut2 1 1 0	4	8c94eff520f6eead
+collection	cut2 1 1 1	4	4ebb93b4c1c94359
+collection	cut2 2 0 0	2	0e1ec6af9ee073ee
+collection	cut2 2 0 1	2	4d01f54e3540a506
+collection	cut2 2 0 2	2	93e3332c6f333835
+collection	cut2 2 0 3	2	6d295e2c6e8aa759
+collection	cut2 2 1 0	2	a9e98deb00cbcc75
+collection	cut2 2 1 1	2	b21f15e91c3529e7
+collection	cut2 2 1 2	2	8940534892185c02
+collection	cut2 2 1 3	2	d6cd77f1eee2ee82
+collection	cut2 2 2 0	2	3731581c6ff9d6fe
+collection	cut2 2 2 1	2	dfe8a4b930bb791c
+collection	cut2 2 2 2	2	a1243a002292f645
+collection	cut2 2 2 3	2	4ad1919db133a8cc
+collection	cut2 2 3 0	2	7cfc6f0d90352ccd
+collection	cut2 2 3 1	2	61217f4e558944c5
+collection	cut2 2 3 2	2	400050ff32ca2d22
+collection	cut2 2 3 3	2	e3805b3a3641b113
+collection	cut2 5 19 9	0	cbf29ce484222325
+collection	cut2 6 17 24	0	cbf29ce484222325
+collection	cut2 6 0 20	0	cbf29ce484222325
+collection	cut2 7 37 48	0	cbf29ce484222325
+collection	cut2 7 0 60	0	cbf29ce484222325
+collection	cut2 7 127 60	0	cbf29ce484222325
+collection	cut2 8 60 95	0	cbf29ce484222325
+collection	cut2 9 148 192	0	cbf29ce484222325
+collection	cut2 9 0 170	0	cbf29ce484222325
+collection	cut2 12 1171 1566	0	cbf29ce484222325
+collection	cut2 13 2342 3133	0	cbf29ce484222325
+collection	cut2 13 2343 3133	0	cbf29ce484222325
+collection	cut2 14 2620 6332	0	cbf29ce484222325
+collection	cut2 18 41929 101320	0	cbf29ce484222325
+collection	cut2 19 0 0	0	cbf29ce484222325
+collection	cut2 20 167719 405281	0	cbf29ce484222325
+collection	cut2 2 7 1	2	61217f4e558944c5
+case	geometry	geojson-vt/single-geom.json	mercator	{}
+geometry	tile 0 0 0	1	1d407f17286a17a5
+geometry	tile 1 0 0	1	0580c1e09ebbe976
+geometry	tile 1 0 1	1	39d77b5f44e9af67
+geometry	tile 1 1 0	0	cbf29ce484222325
+geometry	tile 1 1 1	0	cbf29ce484222325
+geometry	tile 2 0 0	0	cbf29ce484222325
+geometry	tile 2 0 1	1	d484a7de76339c7e
+geometry	tile 2 0 2	0	cbf29ce484222325
+geometry	tile 2 0 3	0	cbf29ce484222325
+geometry	tile 2 1 0	0	cbf29ce484222325
+geometry	tile 2 1 1	1	255fb0f9f1c54843
+geometry	tile 2 1 2	0	cbf29ce484222325
+geometry	tile 2 1 3	0	cbf29ce484222325
+geometry	tile 2 2 0	0	cbf29ce484222325
+geometry	tile 2 2 1	0	cbf29ce484222325
+geometry	tile 2 2 2	0	cbf29ce484222325
+geometry	tile 2 2 3	0	cbf29ce484222325
+geometry	tile 2 3 0	0	cbf29ce484222325
+geometry	tile 2 3 1	0	cbf29ce484222325
+geometry	tile 2 3 2	0	cbf29ce484222325
+geometry	tile 2 3 3	0	cbf29ce484222325
+geometry	tile 3 0 0	0	cbf29ce484222325
+geometry	tile 3 0 1	0	cbf29ce484222325
+geometry	tile 3 0 2	0	cbf29ce484222325
+geometry	tile 3 0 3	0	cbf29ce484222325
+geometry	tile 3 0 4	0	cbf29ce484222325
+geometry	tile 3 0 5	0	cbf29ce484222325
+geometry	tile 3 0 6	0	cbf29ce484222325
+geometry	tile 3 0 7	0	cbf29ce484222325
+geometry	tile 3 1 0	0	cbf29ce484222325
+geometry	tile 3 1 1	0	cbf29ce484222325
+geometry	tile 3 1 2	1	fd113a4122bdc6ed
+geometry	tile 3 1 3	1	2298d08c5c5385ca
+geometry	tile 3 1 4	0	cbf29ce484222325
+geometry	tile 3 1 5	0	cbf29ce484222325
+geometry	tile 3 1 6	0	cbf29ce484222325
+geometry	tile 3 1 7	0	cbf29ce484222325
+geometry	tile 3 2 0	0	cbf29ce484222325
+geometry	tile 3 2 1	0	cbf29ce484222325
+geometry	tile 3 2 2	1	dfb444501ad8bba0
+geometry	tile 3 2 3	1	d385c16da0be2e87
+geometry	tile 3 2 4	0	cbf29ce484222325
+geometry	tile 3 2 5	0	cbf29ce484222325
+geometry	tile 3 2 6	0	cbf29ce484222325
+geometry	tile 3 2 7	0	cbf29ce484222325
+geometry	tile 3 3 0	0	cbf29ce484222325
+geometry	tile 3 3 1	0	cbf29ce484222325
+geometry	tile 3 3 2	0	cbf29ce484222325
+geometry	tile 3 3 3	0	cbf29ce484222325
+geometry	tile 3 3 4	0	cbf29ce484222325
+geometry	tile 3 3 5	0	cbf29ce484222325
+geometry	tile 3 3 6	0	cbf29ce484222325
+geometry	tile 3 3 7	0	cbf29ce484222325
+geometry	tile 3 4 0	0	cbf29ce484222325
+geometry	tile 3 4 1	0	cbf29ce484222325
+geometry	tile 3 4 2	0	cbf29ce484222325
+geometry	tile 3 4 3	0	cbf29ce484222325
+geometry	tile 3 4 4	0	cbf29ce484222325
+geometry	tile 3 4 5	0	cbf29ce484222325
+geometry	tile 3 4 6	0	cbf29ce484222325
+geometry	tile 3 4 7	0	cbf29ce484222325
+geometry	tile 3 5 0	0	cbf29ce484222325
+geometry	tile 3 5 1	0	cbf29ce484222325
+geometry	tile 3 5 2	0	cbf29ce484222325
+geometry	tile 3 5 3	0	cbf29ce484222325
+geometry	tile 3 5 4	0	cbf29ce484222325
+geometry	tile 3 5 5	0	cbf29ce484222325
+geometry	tile 3 5 6	0	cbf29ce484222325
+geometry	tile 3 5 7	0	cbf29ce484222325
+geometry	tile 3 6 0	0	cbf29ce484222325
+geometry	tile 3 6 1	0	cbf29ce484222325
+geometry	tile 3 6 2	0	cbf29ce484222325
+geometry	tile 3 6 3	0	cbf29ce484222325
+geometry	tile 3 6 4	0	cbf29ce484222325
+geometry	tile 3 6 5	0	cbf29ce484222325
+geometry	tile 3 6 6	0	cbf29ce484222325
+geometry	tile 3 6 7	0	cbf29ce484222325
+geometry	tile 3 7 0	0	cbf29ce484222325
+geometry	tile 3 7 1	0	cbf29ce484222325
+geometry	tile 3 7 2	0	cbf29ce484222325
+geometry	tile 3 7 3	0	cbf29ce484222325
+geometry	tile 3 7 4	0	cbf29ce484222325
+geometry	tile 3 7 5	0	cbf29ce484222325
+geometry	tile 3 7 6	0	cbf29ce484222325
+geometry	tile 3 7 7	0	cbf29ce484222325
+geometry	tile 5 19 9	0	cbf29ce484222325
+geometry	tile 6 17 24	0	cbf29ce484222325
+geometry	tile 6 0 20	0	cbf29ce484222325
+geometry	tile 7 37 48	0	cbf29ce484222325
+geometry	tile 7 0 60	0	cbf29ce484222325
+geometry	tile 7 127 60	0	cbf29ce484222325
+geometry	tile 8 60 95	0	cbf29ce484222325
+geometry	tile 9 148 192	0	cbf29ce484222325
+geometry	tile 9 0 170	0	cbf29ce484222325
+geometry	tile 12 1171 1566	0	cbf29ce484222325
+geometry	tile 13 2342 3133	0	cbf29ce484222325
+geometry	tile 13 2343 3133	0	cbf29ce484222325
+geometry	tile 14 2620 6332	0	cbf29ce484222325
+geometry	tile 18 41929 101320	0	cbf29ce484222325
+geometry	tile 19 0 0	0	cbf29ce484222325
+geometry	tile 20 167719 405281	0	cbf29ce484222325
+geometry	tile 2 7 1	0	cbf29ce484222325
+geometry	tile 3 1 9	0	cbf29ce484222325
+geometry	cut0 0 0 0	1	7980e8697496689f
+geometry	cut0 1 0 0	1	065316ae2a8849ab
+geometry	cut0 1 0 1	0	cbf29ce484222325
+geometry	cut0 1 1 0	0	cbf29ce484222325
+geometry	cut0 1 1 1	0	cbf29ce484222325
+geometry	cut0 2 0 0	0	cbf29ce484222325
+geometry	cut0 2 0 1	0	cbf29ce484222325
+geometry	cut0 2 0 2	0	cbf29ce484222325
+geometry	cut0 2 0 3	0	cbf29ce484222325
+geometry	cut0 2 1 0	0	cbf29ce484222325
+geometry	cut0 2 1 1	1	b5903da6deded268
+geometry	cut0 2 1 2	0	cbf29ce484222325
+geometry	cut0 2 1 3	0	cbf29ce484222325
+geometry	cut0 2 2 0	0	cbf29ce484222325
+geometry	cut0 2 2 1	0	cbf29ce484222325
+geometry	cut0 2 2 2	0	cbf29ce484222325
+geometry	cut0 2 2 3	0	cbf29ce484222325
+geometry	cut0 2 3 0	0	cbf29ce484222325
+geometry	cut0 2 3 1	0	cbf29ce484222325
+geometry	cut0 2 3 2	0	cbf29ce484222325
+geometry	cut0 2 3 3	0	cbf29ce484222325
+geometry	cut0 5 19 9	0	cbf29ce484222325
+geometry	cut0 6 17 24	0	cbf29ce484222325
+geometry	cut0 6 0 20	0	cbf29ce484222325
+geometry	cut0 7 37 48	0	cbf29ce484222325
+geometry	cut0 7 0 60	0	cbf29ce484222325
+geometry	cut0 7 127 60	0	cbf29ce484222325
+geometry	cut0 8 60 95	0	cbf29ce484222325
+geometry	cut0 9 148 192	0	cbf29ce484222325
+geometry	cut0 9 0 170	0	cbf29ce484222325
+geometry	cut0 12 1171 1566	0	cbf29ce484222325
+geometry	cut0 13 2342 3133	0	cbf29ce484222325
+geometry	cut0 13 2343 3133	0	cbf29ce484222325
+geometry	cut0 14 2620 6332	0	cbf29ce484222325
+geometry	cut0 18 41929 101320	0	cbf29ce484222325
+geometry	cut0 19 0 0	0	cbf29ce484222325
+geometry	cut0 20 167719 405281	0	cbf29ce484222325
+geometry	cut0 2 7 1	0	cbf29ce484222325
+geometry	cut1 0 0 0	1	a943f33504a50acb
+geometry	cut1 1 0 0	1	2428b5d03fde0e82
+geometry	cut1 1 0 1	0	cbf29ce484222325
+geometry	cut1 1 1 0	0	cbf29ce484222325
+geometry	cut1 1 1 1	0	cbf29ce484222325
+geometry	cut1 2 0 0	0	cbf29ce484222325
+geometry	cut1 2 0 1	0	cbf29ce484222325
+geometry	cut1 2 0 2	0	cbf29ce484222325
+geometry	cut1 2 0 3	0	cbf29ce484222325
+geometry	cut1 2 1 0	0	cbf29ce484222325
+geometry	cut1 2 1 1	1	6a9794fc3c4f8344
+geometry	cut1 2 1 2	0	cbf29ce484222325
+geometry	cut1 2 1 3	0	cbf29ce484222325
+geometry	cut1 2 2 0	0	cbf29ce484222325
+geometry	cut1 2 2 1	0	cbf29ce484222325
+geometry	cut1 2 2 2	0	cbf29ce484222325
+geometry	cut1 2 2 3	0	cbf29ce484222325
+geometry	cut1 2 3 0	0	cbf29ce484222325
+geometry	cut1 2 3 1	0	cbf29ce484222325
+geometry	cut1 2 3 2	0	cbf29ce484222325
+geometry	cut1 2 3 3	0	cbf29ce484222325
+geometry	cut1 5 19 9	0	cbf29ce484222325
+geometry	cut1 6 17 24	0	cbf29ce484222325
+geometry	cut1 6 0 20	0	cbf29ce484222325
+geometry	cut1 7 37 48	0	cbf29ce484222325
+geometry	cut1 7 0 60	0	cbf29ce484222325
+geometry	cut1 7 127 60	0	cbf29ce484222325
+geometry	cut1 8 60 95	0	cbf29ce484222325
+geometry	cut1 9 148 192	0	cbf29ce484222325
+geometry	cut1 9 0 170	0	cbf29ce484222325
+geometry	cut1 12 1171 1566	0	cbf29ce484222325
+geometry	cut1 13 2342 3133	0	cbf29ce484222325
+geometry	cut1 13 2343 3133	0	cbf29ce484222325
+geometry	cut1 14 2620 6332	0	cbf29ce484222325
+geometry	cut1 18 41929 101320	0	cbf29ce484222325
+geometry	cut1 19 0 0	0	cbf29ce484222325
+geometry	cut1 20 167719 405281	0	cbf29ce484222325
+geometry	cut1 2 7 1	0	cbf29ce484222325
+geometry	cut2 0 0 0	3	ee04ac73d310dce3
+geometry	cut2 1 0 0	2	1d617250fb2801fa
+geometry	cut2 1 0 1	2	bd1b4b6d25a98e42
+geometry	cut2 1 1 0	2	e83c5430a5798838
+geometry	cut2 1 1 1	2	85f1dbe24141dff4
+geometry	cut2 2 0 0	1	67de3ccf8a83f102
+geometry	cut2 2 0 1	1	efb6f0655e7ee2a0
+geometry	cut2 2 0 2	1	d6d4c408175e9b77
+geometry	cut2 2 0 3	1	a3dc175f69f919b1
+geometry	cut2 2 1 0	1	3abf68b1c9ba80b2
+geometry	cut2 2 1 1	1	6a9794fc3c4f8344
+geometry	cut2 2 1 2	1	a0d22a8303241613
+geometry	cut2 2 1 3	1	8399a481b694ca17
+geometry	cut2 2 2 0	1	a5e09d0fc04ebdb2
+geometry	cut2 2 2 1	1	e31dca9556d85216
+geometry	cut2 2 2 2	1	cd33de4fe49a0b5b
+geometry	cut2 2 2 3	1	41af28105d0ca7a9
+geometry	cut2 2 3 0	1	72533e6c18085c81
+geometry	cut2 2 3 1	1	01253f061193c407
+geometry	cut2 2 3 2	1	79ab87922f1f5c90
+geometry	cut2 2 3 3	1	7ee8844d5f9e5f6a
+geometry	cut2 5 19 9	0	cbf29ce484222325
+geometry	cut2 6 17 24	1	36e3a5ff9ccaafdb
+geometry	cut2 6 0 20	0	cbf29ce484222325
+geometry	cut2 7 37 48	0	cbf29ce484222325
+geometry	cut2 7 0 60	0	cbf29ce484222325
+geometry	cut2 7 127 60	0	cbf29ce484222325
+geometry	cut2 8 60 95	0	cbf29ce484222325
+geometry	cut2 9 148 192	0	cbf29ce484222325
+geometry	cut2 9 0 170	0	cbf29ce484222325
+geometry	cut2 12 1171 1566	0	cbf29ce484222325
+geometry	cut2 13 2342 3133	0	cbf29ce484222325
+geometry	cut2 13 2343 3133	0	cbf29ce484222325
+geometry	cut2 14 2620 6332	0	cbf29ce484222325
+geometry	cut2 18 41929 101320	0	cbf29ce484222325
+geometry	cut2 19 0 0	0	cbf29ce484222325
+geometry	cut2 20 167719 405281	0	cbf29ce484222325
+geometry	cut2 2 7 1	1	01253f061193c407
+case	polygon	geojson-vt/polygon-bug.json	mercator	{}
+polygon	tile 0 0 0	1	0d832e5675c38778
+polygon	tile 1 0 0	1	27a165608a1bbc5f
+polygon	tile 1 0 1	0	cbf29ce484222325
+polygon	tile 1 1 0	1	9e43c1760db840f7
+polygon	tile 1 1 1	0	cbf29ce484222325
+polygon	tile 2 0 0	0	cbf29ce484222325
+polygon	tile 2 0 1	0	cbf29ce484222325
+polygon	tile 2 0 2	0	cbf29ce484222325
+polygon	tile 2 0 3	0	cbf29ce484222325
+polygon	tile 2 1 0	0	cbf29ce484222325
+polygon	tile 2 1 1	0	cbf29ce484222325
+polygon	tile 2 1 2	0	cbf29ce484222325
+polygon	tile 2 1 3	0	cbf29ce484222325
+polygon	tile 2 2 0	1	f5f9e59f1c643f01
+polygon	tile 2 2 1	1	80e4b32e135c2f01
+polygon	tile 2 2 2	0	cbf29ce484222325
+polygon	tile 2 2 3	0	cbf29ce484222325
+polygon	tile 2 3 0	0	cbf29ce484222325
+polygon	tile 2 3 1	0	cbf29ce484222325
+polygon	tile 2 3 2	0	cbf29ce484222325
+polygon	tile 2 3 3	0	cbf29ce484222325
+polygon	tile 3 0 0	0	cbf29ce484222325
+polygon	tile 3 0 1	0	cbf29ce484222325
+polygon	tile 3 0 2	0	cbf29ce484222325
+polygon	tile 3 0 3	0	cbf29ce484222325
+polygon	tile 3 0 4	0	cbf29ce484222325
+polygon	tile 3 0 5	0	cbf29ce484222325
+polygon	tile 3 0 6	0	cbf29ce484222325
+polygon	tile 3 0 7	0	cbf29ce484222325
+polygon	tile 3 1 0	0	cbf29ce484222325
+polygon	tile 3 1 1	0	cbf29ce484222325
+polygon	tile 3 1 2	0	cbf29ce484222325
+polygon	tile 3 1 3	0	cbf29ce484222325
+polygon	tile 3 1 4	0	cbf29ce484222325
+polygon	tile 3 1 5	0	cbf29ce484222325
+polygon	tile 3 1 6	0	cbf29ce484222325
+polygon	tile 3 1 7	0	cbf29ce484222325
+polygon	tile 3 2 0	0	cbf29ce484222325
+polygon	tile 3 2 1	0	cbf29ce484222325
+polygon	tile 3 2 2	0	cbf29ce484222325
+polygon	tile 3 2 3	0	cbf29ce484222325
+polygon	tile 3 2 4	0	cbf29ce484222325
+polygon	tile 3 2 5	0	cbf29ce484222325
+polygon	tile 3 2 6	0	cbf29ce484222325
+polygon	tile 3 2 7	0	cbf29ce484222325
+polygon	tile 3 3 0	0	cbf29ce484222325
+polygon	tile 3 3 1	0	cbf29ce484222325
+polygon	tile 3 3 2	0	cbf29ce484222325
+polygon	tile 3 3 3	0	cbf29ce484222325
+polygon	tile 3 3 4	0	cbf29ce484222325
+polygon	tile 3 3 5	0	cbf29ce484222325
+polygon	tile 3 3 6	0	cbf29ce484222325
+polygon	tile 3 3 7	0	cbf29ce484222325
+polygon	tile 3 4 0	0	cbf29ce484222325
+polygon	tile 3 4 1	0	cbf29ce484222325
+polygon	tile 3 4 2	1	d21e6859d2612794
+polygon	tile 3 4 3	0	cbf29ce484222325
+polygon	tile 3 4 4	0	cbf29ce484222325
+polygon	tile 3 4 5	0	cbf29ce484222325
+polygon	tile 3 4 6	0	cbf29ce484222325
+polygon	tile 3 4 7	0	cbf29ce484222325
+polygon	tile 3 5 0	0	cbf29ce484222325
+polygon	tile 3 5 1	0	cbf29ce484222325
+polygon	tile 3 5 2	1	4aa4446b6fa41fa0
+polygon	tile 3 5 3	0	cbf29ce484222325
+polygon	tile 3 5 4	0	cbf29ce484222325
+polygon	tile 3 5 5	0	cbf29ce484222325
+polygon	tile 3 5 6	0	cbf29ce484222325
+polygon	tile 3 5 7	0	cbf29ce484222325
+polygon	tile 3 6 0	0	cbf29ce484222325
+polygon	tile 3 6 1	0	cbf29ce484222325
+polygon	tile 3 6 2	0	cbf29ce484222325
+polygon	tile 3 6 3	0	cbf29ce484222325
+polygon	tile 3 6 4	0	cbf29ce484222325
+polygon	tile 3 6 5	0	cbf29ce484222325
+polygon	tile 3 6 6	0	cbf29ce484222325
+polygon	tile 3 6 7	0	cbf29ce484222325
+polygon	tile 3 7 0	0	cbf29ce484222325
+polygon	tile 3 7 1	0	cbf29ce484222325
+polygon	tile 3 7 2	0	cbf29ce484222325
+polygon	tile 3 7 3	0	cbf29ce484222325
+polygon	tile 3 7 4	0	cbf29ce484222325
+polygon	tile 3 7 5	0	cbf29ce484222325
+polygon	tile 3 7 6	0	cbf29ce484222325
+polygon	tile 3 7 7	0	cbf29ce484222325
+polygon	tile 5 19 9	1	7c93a215fc243749
+polygon	tile 6 17 24	0	cbf29ce484222325
+polygon	tile 6 0 20	0	cbf29ce484222325
+polygon	tile 7 37 48	0	cbf29ce484222325
+polygon	tile 7 0 60	0	cbf29ce484222325
+polygon	tile 7 127 60	0	cbf29ce484222325
+polygon	tile 8 60 95	0	cbf29ce484222325
+polygon	tile 9 148 192	0	cbf29ce484222325
+polygon	tile 9 0 170	0	cbf29ce484222325
+polygon	tile 12 1171 1566	0	cbf29ce484222325
+polygon	tile 13 2342 3133	0	cbf29ce484222325
+polygon	tile 13 2343 3133	0	cbf29ce484222325
+polygon	tile 14 2620 6332	0	cbf29ce484222325
+polygon	tile 18 41929 101320	0	cbf29ce484222325
+polygon	tile 19 0 0	0	cbf29ce484222325
+polygon	tile 20 167719 405281	0	cbf29ce484222325
+polygon	tile 2 7 1	0	cbf29ce484222325
+polygon	tile 3 1 9	0	cbf29ce484222325
+polygon	cut0 0 0 0	1	293d0e08efc6a485
+polygon	cut0 1 0 0	0	cbf29ce484222325
+polygon	cut0 1 0 1	0	cbf29ce484222325
+polygon	cut0 1 1 0	1	fecb9c18d528cdc9
+polygon	cut0 1 1 1	0	cbf29ce484222325
+polygon	cut0 2 0 0	0	cbf29ce484222325
+polygon	cut0 2 0 1	0	cbf29ce484222325
+polygon	cut0 2 0 2	0	cbf29ce484222325
+polygon	cut0 2 0 3	0	cbf29ce484222325
+polygon	cut0 2 1 0	0	cbf29ce484222325
+polygon	cut0 2 1 1	0	cbf29ce484222325
+polygon	cut0 2 1 2	0	cbf29ce484222325
+polygon	cut0 2 1 3	0	cbf29ce484222325
+polygon	cut0 2 2 0	0	cbf29ce484222325
+polygon	cut0 2 2 1	1	a92d2f4d6f590004
+polygon	cut0 2 2 2	0	cbf29ce484222325
+polygon	cut0 2 2 3	0	cbf29ce484222325
+polygon	cut0 2 3 0	0	cbf29ce484222325
+polygon	cut0 2 3 1	0	cbf29ce484222325
+polygon	cut0 2 3 2	0	cbf29ce484222325
+polygon	cut0 2 3 3	0	cbf29ce484222325
+polygon	cut0 5 19 9	1	b46c6310165a3613
+polygon	cut0 6 17 24	0	cbf29ce484222325
+polygon	cut0 6 0 20	0	cbf29ce484222325
+polygon	cut0 7 37 48	0	cbf29ce484222325
+polygon	cut0 7 0 60	0	cbf29ce484222325
+polygon	cut0 7 127 60	0	cbf29ce484222325
+polygon	cut0 8 60 95	0	cbf29ce484222325
+polygon	cut0 9 148 192	0	cbf29ce484222325
+polygon	cut0 9 0 170	0	cbf29ce484222325
+polygon	cut0 12 1171 1566	0	cbf29ce484222325
+polygon	cut0 13 2342 3133	0	cbf29ce484222325
+polygon	cut0 13 2343 3133	0	cbf29ce484222325
+polygon	cut0 14 2620 6332	0	cbf29ce484222325
+polygon	cut0 18 41929 101320	0	cbf29ce484222325
+polygon	cut0 19 0 0	0	cbf29ce484222325
+polygon	cut0 20 167719 405281	0	cbf29ce484222325
+polygon	cut0 2 7 1	0	cbf29ce484222325
+polygon	cut1 0 0 0	1	0d832e5675c38778
+polygon	cut1 1 0 0	0	cbf29ce484222325
+polygon	cut1 1 0 1	0	cbf29ce484222325
+polygon	cut1 1 1 0	1	9e43c1760db840f7
+polygon	cut1 1 1 1	0	cbf29ce484222325
+polygon	cut1 2 0 0	0	cbf29ce484222325
+polygon	cut1 2 0 1	0	cbf29ce484222325
+polygon	cut1 2 0 2	0	cbf29ce484222325
+polygon	cut1 2 0 3	0	cbf29ce484222325
+polygon	cut1 2 1 0	0	cbf29ce484222325
+polygon	cut1 2 1 1	0	cbf29ce484222325
+polygon	cut1 2 1 2	0	cbf29ce484222325
+polygon	cut1 2 1 3	0	cbf29ce484222325
+polygon	cut1 2 2 0	0	cbf29ce484222325
+polygon	cut1 2 2 1	1	80e4b32e135c2f01
+polygon	cut1 2 2 2	0	cbf29ce484222325
+polygon	cut1 2 2 3	0	cbf29ce484222325
+polygon	cut1 2 3 0	0	cbf29ce484222325
+polygon	cut1 2 3 1	0	cbf29ce484222325
+polygon	cut1 2 3 2	0	cbf29ce484222325
+polygon	cut1 2 3 3	0	cbf29ce484222325
+polygon	cut1 5 19 9	1	c21c8ff434a57771
+polygon	cut1 6 17 24	0	cbf29ce484222325
+polygon	cut1 6 0 20	0	cbf29ce484222325
+polygon	cut1 7 37 48	0	cbf29ce484222325
+polygon	cut1 7 0 60	0	cbf29ce484222325
+polygon	cut1 7 127 60	0	cbf29ce484222325
+polygon	cut1 8 60 95	0	cbf29ce484222325
+polygon	cut1 9 148 192	0	cbf29ce484222325
+polygon	cut1 9 0 170	0	cbf29ce484222325
+polygon	cut1 12 1171 1566	0	cbf29ce484222325
+polygon	cut1 13 2342 3133	0	cbf29ce484222325
+polygon	cut1 13 2343 3133	0	cbf29ce484222325
+polygon	cut1 14 2620 6332	0	cbf29ce484222325
+polygon	cut1 18 41929 101320	0	cbf29ce484222325
+polygon	cut1 19 0 0	0	cbf29ce484222325
+polygon	cut1 20 167719 405281	0	cbf29ce484222325
+polygon	cut1 2 7 1	0	cbf29ce484222325
+polygon	cut2 0 0 0	3	5726548bb7968cc2
+polygon	cut2 1 0 0	2	8946e48c81a1cc28
+polygon	cut2 1 0 1	2	ce7531bc2977f8ca
+polygon	cut2 1 1 0	2	2f970ab98c8b0bc9
+polygon	cut2 1 1 1	2	93ad454ff21fd079
+polygon	cut2 2 0 0	1	cd106111ec74c032
+polygon	cut2 2 0 1	1	d4c52668fcad87e9
+polygon	cut2 2 0 2	1	f56618c3bf18d10d
+polygon	cut2 2 0 3	1	8617c1bb75ccbb10
+polygon	cut2 2 1 0	1	91abdd9d929184b3
+polygon	cut2 2 1 1	1	12a7f2368ff88d82
+polygon	cut2 2 1 2	1	b1543311a631e532
+polygon	cut2 2 1 3	1	5c347432c7ede47b
+polygon	cut2 2 2 0	1	7d6675bab3f2275e
+polygon	cut2 2 2 1	1	80e4b32e135c2f01
+polygon	cut2 2 2 2	1	0528892823958d93
+polygon	cut2 2 2 3	1	bc912a8c799b6cc4
+polygon	cut2 2 3 0	1	640627ae67f2d148
+polygon	cut2 2 3 1	1	ccd01693a20eae9f
+polygon	cut2 2 3 2	1	5218e4f34a02584f
+polygon	cut2 2 3 3	1	3898341f9c489a6e
+polygon	cut2 5 19 9	1	7c93a215fc243749
+polygon	cut2 6 17 24	0	cbf29ce484222325
+polygon	cut2 6 0 20	0	cbf29ce484222325
+polygon	cut2 7 37 48	0	cbf29ce484222325
+polygon	cut2 7 0 60	0	cbf29ce484222325
+polygon	cut2 7 127 60	0	cbf29ce484222325
+polygon	cut2 8 60 95	0	cbf29ce484222325
+polygon	cut2 9 148 192	0	cbf29ce484222325
+polygon	cut2 9 0 170	0	cbf29ce484222325
+polygon	cut2 12 1171 1566	0	cbf29ce484222325
+polygon	cut2 13 2342 3133	0	cbf29ce484222325
+polygon	cut2 13 2343 3133	0	cbf29ce484222325
+polygon	cut2 14 2620 6332	0	cbf29ce484222325
+polygon	cut2 18 41929 101320	0	cbf29ce484222325
+polygon	cut2 19 0 0	0	cbf29ce484222325
+polygon	cut2 20 167719 405281	0	cbf29ce484222325
+polygon	cut2 2 7 1	1	ccd01693a20eae9f
+case	line	geojson-vt/linestring.json	mercator	{"lineMetrics": true, "maxzoom": 20}
+line	tile 0 0 0	0	cbf29ce484222325
+line	tile 1 0 0	0	cbf29ce484222325
+line	tile 1 0 1	0	cbf29ce484222325
+line	tile 1 1 0	0	cbf29ce484222325
+line	tile 1 1 1	0	cbf29ce484222325
+line	tile 2 0 0	0	cbf29ce484222325
+line	tile 2 0 1	0	cbf29ce484222325
+line	tile 2 0 2	0	cbf29ce484222325
+line	tile 2 0 3	0	cbf29ce484222325
+line	tile 2 1 0	0	cbf29ce484222325
+line	tile 2 1 1	0	cbf29ce484222325
+line	tile 2 1 2	0	cbf29ce484222325
+line	tile 2 1 3	0	cbf29ce484222325
+line	tile 2 2 0	0	cbf29ce484222325
+line	tile 2 2 1	0	cbf29ce484222325
+line	tile 2 2 2	0	cbf29ce484222325
+line	tile 2 2 3	0	cbf29ce484222325
+line	tile 2 3 0	0	cbf29ce484222325
+line	tile 2 3 1	0	cbf29ce484222325
+line	tile 2 3 2	0	cbf29ce484222325
+line	tile 2 3 3	0	cbf29ce484222325
+line	tile 3 0 0	0	cbf29ce484222325
+line	tile 3 0 1	0	cbf29ce484222325
+line	tile 3 0 2	0	cbf29ce484222325
+line	tile 3 0 3	0	cbf29ce484222325
+line	tile 3 0 4	0	cbf29ce484222325
+line	tile 3 0 5	0	cbf29ce484222325
+line	tile 3 0 6	0	cbf29ce484222325
+line	tile 3 0 7	0	cbf29ce484222325
+line	tile 3 1 0	0	cbf29ce484222325
+line	tile 3 1 1	0	cbf29ce484222325
+line	tile 3 1 2	0	cbf29ce484222325
+line	tile 3 1 3	0	cbf29ce484222325
+line	tile 3 1 4	0	cbf29ce484222325
+line	tile 3 1 5	0	cbf29ce484222325
+line	tile 3 1 6	0	cbf29ce484222325
+line	tile 3 1 7	0	cbf29ce484222325
+line	tile 3 2 0	0	cbf29ce484222325
+line	tile 3 2 1	0	cbf29ce484222325
+line	tile 3 2 2	0	cbf29ce484222325
+line	tile 3 2 3	0	cbf29ce484222325
+line	tile 3 2 4	0	cbf29ce484222325
+line	tile 3 2 5	0	cbf29ce484222325
+line	tile 3 2 6	0	cbf29ce484222325
+line	tile 3 2 7	0	cbf29ce484222325
+line	tile 3 3 0	0	cbf29ce484222325
+line	tile 3 3 1	0	cbf29ce484222325
+line	tile 3 3 2	0	cbf29ce484222325
+line	tile 3 3 3	0	cbf29ce484222325
+line	tile 3 3 4	0	cbf29ce484222325
+line	tile 3 3 5	0	cbf29ce484222325
+line	tile 3 3 6	0	cbf29ce484222325
+line	tile 3 3 7	0	cbf29ce484222325
+line	tile 3 4 0	0	cbf29ce484222325
+line	tile 3 4 1	0	cbf29ce484222325
+line	tile 3 4 2	0	cbf29ce484222325
+line	tile 3 4 3	0	cbf29ce484222325
+line	tile 3 4 4	0	cbf29ce484222325
+line	tile 3 4 5	0	cbf29ce484222325
+line	tile 3 4 6	0	cbf29ce484222325
+line	tile 3 4 7	0	cbf29ce484222325
+line	tile 3 5 0	0	cbf29ce484222325
+line	tile 3 5 1	0	cbf29ce484222325
+line	tile 3 5 2	0	cbf29ce484222325
+line	tile 3 5 3	0	cbf29ce484222325
+line	tile 3 5 4	0	cbf29ce484222325
+line	tile 3 5 5	0	cbf29ce484222325
+line	tile 3 5 6	0	cbf29ce484222325
+line	tile 3 5 7	0	cbf29ce484222325
+line	tile 3 6 0	0	cbf29ce484222325
+line	tile 3 6 1	0	cbf29ce484222325
+line	tile 3 6 2	0	cbf29ce484222325
+line	tile 3 6 3	0	cbf29ce484222325
+line	tile 3 6 4	0	cbf29ce484222325
+line	tile 3 6 5	0	cbf29ce484222325
+line	tile 3 6 6	0	cbf29ce484222325
+line	tile 3 6 7	0	cbf29ce484222325
+line	tile 3 7 0	0	cbf29ce484222325
+line	tile 3 7 1	0	cbf29ce484222325
+line	tile 3 7 2	0	cbf29ce484222325
+line	tile 3 7 3	0	cbf29ce484222325
+line	tile 3 7 4	0	cbf29ce484222325
+line	tile 3 7 5	0	cbf29ce484222325
+line	tile 3 7 6	0	cbf29ce484222325
+line	tile 3 7 7	0	cbf29ce484222325
+line	tile 5 19 9	0	cbf29ce484222325
+line	tile 6 17 24	0	cbf29ce484222325
+line	tile 6 0 20	0	cbf29ce484222325
+line	tile 7 37 48	0	cbf29ce484222325
+line	tile 7 0 60	0	cbf29ce484222325
+line	tile 7 127 60	0	cbf29ce484222325
+line	tile 8 60 95	0	cbf29ce484222325
+line	tile 9 148 192	0	cbf29ce484222325
+line	tile 9 0 170	0	cbf29ce484222325
+line	tile 12 1171 1566	0	cbf29ce484222325
+line	tile 13 2342 3133	0	cbf29ce484222325
+line	tile 13 2343 3133	0	cbf29ce484222325
+line	tile 14 2620 6332	1	f9bac9fd4f2a7190
+line	tile 18 41929 101320	1	1a832915ede3d87c
+line	tile 19 0 0	0	cbf29ce484222325
+line	tile 20 167719 405281	1	f4a8be6e10663927
+line	tile 2 7 1	0	cbf29ce484222325
+line	tile 3 1 9	0	cbf29ce484222325
+line	cut0 0 0 0	0	cbf29ce484222325
+line	cut0 1 0 0	0	cbf29ce484222325
+line	cut0 1 0 1	0	cbf29ce484222325
+line	cut0 1 1 0	0	cbf29ce484222325
+line	cut0 1 1 1	0	cbf29ce484222325
+line	cut0 2 0 0	0	cbf29ce484222325
+line	cut0 2 0 1	0	cbf29ce484222325
+line	cut0 2 0 2	0	cbf29ce484222325
+line	cut0 2 0 3	0	cbf29ce484222325
+line	cut0 2 1 0	0	cbf29ce484222325
+line	cut0 2 1 1	0	cbf29ce484222325
+line	cut0 2 1 2	0	cbf29ce484222325
+line	cut0 2 1 3	0	cbf29ce484222325
+line	cut0 2 2 0	0	cbf29ce484222325
+line	cut0 2 2 1	0	cbf29ce484222325
+line	cut0 2 2 2	0	cbf29ce484222325
+line	cut0 2 2 3	0	cbf29ce484222325
+line	cut0 2 3 0	0	cbf29ce484222325
+line	cut0 2 3 1	0	cbf29ce484222325
+line	cut0 2 3 2	0	cbf29ce484222325
+line	cut0 2 3 3	0	cbf29ce484222325
+line	cut0 5 19 9	0	cbf29ce484222325
+line	cut0 6 17 24	0	cbf29ce484222325
+line	cut0 6 0 20	0	cbf29ce484222325
+line	cut0 7 37 48	0	cbf29ce484222325
+line	cut0 7 0 60	0	cbf29ce484222325
+line	cut0 7 127 60	0	cbf29ce484222325
+line	cut0 8 60 95	0	cbf29ce484222325
+line	cut0 9 148 192	0	cbf29ce484222325
+line	cut0 9 0 170	0	cbf29ce484222325
+line	cut0 12 1171 1566	0	cbf29ce484222325
+line	cut0 13 2342 3133	0	cbf29ce484222325
+line	cut0 13 2343 3133	0	cbf29ce484222325
+line	cut0 14 2620 6332	1	32e4cc422ea0aca6
+line	cut0 18 41929 101320	1	562f247455f46655
+line	cut0 19 0 0	0	cbf29ce484222325
+line	cut0 20 167719 405281	1	ea55333941f930c3
+line	cut0 2 7 1	0	cbf29ce484222325
+line	cut1 0 0 0	0	cbf29ce484222325
+line	cut1 1 0 0	0	cbf29ce484222325
+line	cut1 1 0 1	0	cbf29ce484222325
+line	cut1 1 1 0	0	cbf29ce484222325
+line	cut1 1 1 1	0	cbf29ce484222325
+line	cut1 2 0 0	0	cbf29ce484222325
+line	cut1 2 0 1	0	cbf29ce484222325
+line	cut1 2 0 2	0	cbf29ce484222325
+line	cut1 2 0 3	0	cbf29ce484222325
+line	cut1 2 1 0	0	cbf29ce484222325
+line	cut1 2 1 1	0	cbf29ce484222325
+line	cut1 2 1 2	0	cbf29ce484222325
+line	cut1 2 1 3	0	cbf29ce484222325
+line	cut1 2 2 0	0	cbf29ce484222325
+line	cut1 2 2 1	0	cbf29ce484222325
+line	cut1 2 2 2	0	cbf29ce484222325
+line	cut1 2 2 3	0	cbf29ce484222325
+line	cut1 2 3 0	0	cbf29ce484222325
+line	cut1 2 3 1	0	cbf29ce484222325
+line	cut1 2 3 2	0	cbf29ce484222325
+line	cut1 2 3 3	0	cbf29ce484222325
+line	cut1 5 19 9	0	cbf29ce484222325
+line	cut1 6 17 24	0	cbf29ce484222325
+line	cut1 6 0 20	0	cbf29ce484222325
+line	cut1 7 37 48	0	cbf29ce484222325
+line	cut1 7 0 60	0	cbf29ce484222325
+line	cut1 7 127 60	0	cbf29ce484222325
+line	cut1 8 60 95	0	cbf29ce484222325
+line	cut1 9 148 192	0	cbf29ce484222325
+line	cut1 9 0 170	0	cbf29ce484222325
+line	cut1 12 1171 1566	0	cbf29ce484222325
+line	cut1 13 2342 3133	0	cbf29ce484222325
+line	cut1 13 2343 3133	0	cbf29ce484222325
+line	cut1 14 2620 6332	1	f9bac9fd4f2a7190
+line	cut1 18 41929 101320	1	99d42c2f3888d6be
+line	cut1 19 0 0	0	cbf29ce484222325
+line	cut1 20 167719 405281	1	94002b151d261330
+line	cut1 2 7 1	0	cbf29ce484222325
+line	cut2 0 0 0	0	cbf29ce484222325
+line	cut2 1 0 0	0	cbf29ce484222325
+line	cut2 1 0 1	0	cbf29ce484222325
+line	cut2 1 1 0	0	cbf29ce484222325
+line	cut2 1 1 1	0	cbf29ce484222325
+line	cut2 2 0 0	0	cbf29ce484222325
+line	cut2 2 0 1	0	cbf29ce484222325
+line	cut2 2 0 2	0	cbf29ce484222325
+line	cut2 2 0 3	0	cbf29ce484222325
+line	cut2 2 1 0	0	cbf29ce484222325
+line	cut2 2 1 1	0	cbf29ce484222325
+line	cut2 2 1 2	0	cbf29ce484222325
+line	cut2 2 1 3	0	cbf29ce484222325
+line	cut2 2 2 0	0	cbf29ce484222325
+line	cut2 2 2 1	0	cbf29ce484222325
+line	cut2 2 2 2	0	cbf29ce484222325
+line	cut2 2 2 3	0	cbf29ce484222325
+line	cut2 2 3 0	0	cbf29ce484222325
+line	cut2 2 3 1	0	cbf29ce484222325
+line	cut2 2 3 2	0	cbf29ce484222325
+line	cut2 2 3 3	0	cbf29ce484222325
+line	cut2 5 19 9	0	cbf29ce484222325
+line	cut2 6 17 24	0	cbf29ce484222325
+line	cut2 6 0 20	0	cbf29ce484222325
+line	cut2 7 37 48	0	cbf29ce484222325
+line	cut2 7 0 60	0	cbf29ce484222325
+line	cut2 7 127 60	0	cbf29ce484222325
+line	cut2 8 60 95	0	cbf29ce484222325
+line	cut2 9 148 192	0	cbf29ce484222325
+line	cut2 9 0 170	0	cbf29ce484222325
+line	cut2 12 1171 1566	0	cbf29ce484222325
+line	cut2 13 2342 3133	0	cbf29ce484222325
+line	cut2 13 2343 3133	0	cbf29ce484222325
+line	cut2 14 2620 6332	1	9422163e75e94c9a
+line	cut2 18 41929 101320	1	f0914140eab2edb9
+line	cut2 19 0 0	0	cbf29ce484222325
+line	cut2 20 167719 405281	1	583a1c3a2e65ac4e
+line	cut2 2 7 1	0	cbf29ce484222325
+case	single	geojson-vt/single-tile.json	mercator	{}
+single	tile 0 0 0	0	cbf29ce484222325
+single	tile 1 0 0	0	cbf29ce484222325
+single	tile 1 0 1	0	cbf29ce484222325
+single	tile 1 1 0	0	cbf29ce484222325
+single	tile 1 1 1	0	cbf29ce484222325
+single	tile 2 0 0	0	cbf29ce484222325
+single	tile 2 0 1	1	096ae2308011398f
+single	tile 2 0 2	0	cbf29ce484222325
+single	tile 2 0 3	0	cbf29ce484222325
+single	tile 2 1 0	0	cbf29ce484222325
+single	tile 2 1 1	1	566f00e04f57772d
+single	tile 2 1 2	0	cbf29ce484222325
+single	tile 2 1 3	0	cbf29ce484222325
+single	tile 2 2 0	0	cbf29ce484222325
+single	tile 2 2 1	0	cbf29ce484222325
+single	tile 2 2 2	0	cbf29ce484222325
+single	tile 2 2 3	0	cbf29ce484222325
+single	tile 2 3 0	0	cbf29ce484222325
+single	tile 2 3 1	0	cbf29ce484222325
+single	tile 2 3 2	0	cbf29ce484222325
+single	tile 2 3 3	0	cbf29ce484222325
+single	tile 3 0 0	0	cbf29ce484222325
+single	tile 3 0 1	0	cbf29ce484222325
+single	tile 3 0 2	0	cbf29ce484222325
+single	tile 3 0 3	0	cbf29ce484222325
+single	tile 3 0 4	0	cbf29ce484222325
+single	tile 3 0 5	0	cbf29ce484222325
+single	tile 3 0 6	0	cbf29ce484222325
+single	tile 3 0 7	0	cbf29ce484222325
+single	tile 3 1 0	0	cbf29ce484222325
+single	tile 3 1 1	0	cbf29ce484222325
+single	tile 3 1 2	0	cbf29ce484222325
+single	tile 3 1 3	0	cbf29ce484222325
+single	tile 3 1 4	0	cbf29ce484222325
+single	tile 3 1 5	0	cbf29ce484222325
+single	tile 3 1 6	0	cbf29ce484222325
+single	tile 3 1 7	0	cbf29ce484222325
+single	tile 3 2 0	0	cbf29ce484222325
+single	tile 3 2 1	0	cbf29ce484222325
+single	tile 3 2 2	1	fff822880ce26fe9
+single	tile 3 2 3	1	1e71ce377087f33b
+single	tile 3 2 4	0	cbf29ce484222325
+single	tile 3 2 5	0	cbf29ce484222325
+single	tile 3 2 6	0	cbf29ce484222325
+single	tile 3 2 7	0	cbf29ce484222325
+single	tile 3 3 0	0	cbf29ce484222325
+single	tile 3 3 1	0	cbf29ce484222325
+single	tile 3 3 2	0	cbf29ce484222325
+single	tile 3 3 3	0	cbf29ce484222325
+single	tile 3 3 4	0	cbf29ce484222325
+single	tile 3 3 5	0	cbf29ce484222325
+single	tile 3 3 6	0	cbf29ce484222325
+single	tile 3 3 7	0	cbf29ce484222325
+single	tile 3 4 0	0	cbf29ce484222325
+single	tile 3 4 1	0	cbf29ce484222325
+single	tile 3 4 2	0	cbf29ce484222325
+single	tile 3 4 3	0	cbf29ce484222325
+single	tile 3 4 4	0	cbf29ce484222325
+single	tile 3 4 5	0	cbf29ce484222325
+single	tile 3 4 6	0	cbf29ce484222325
+single	tile 3 4 7	0	cbf29ce484222325
+single	tile 3 5 0	0	cbf29ce484222325
+single	tile 3 5 1	0	cbf29ce484222325
+single	tile 3 5 2	0	cbf29ce484222325
+single	tile 3 5 3	0	cbf29ce484222325
+single	tile 3 5 4	0	cbf29ce484222325
+single	tile 3 5 5	0	cbf29ce484222325
+single	tile 3 5 6	0	cbf29ce484222325
+single	tile 3 5 7	0	cbf29ce484222325
+single	tile 3 6 0	0	cbf29ce484222325
+single	tile 3 6 1	0	cbf29ce484222325
+single	tile 3 6 2	0	cbf29ce484222325
+single	tile 3 6 3	0	cbf29ce484222325
+single	tile 3 6 4	0	cbf29ce484222325
+single	tile 3 6 5	0	cbf29ce484222325
+single	tile 3 6 6	0	cbf29ce484222325
+single	tile 3 6 7	0	cbf29ce484222325
+single	tile 3 7 0	0	cbf29ce484222325
+single	tile 3 7 1	0	cbf29ce484222325
+single	tile 3 7 2	0	cbf29ce484222325
+single	tile 3 7 3	0	cbf29ce484222325
+single	tile 3 7 4	0	cbf29ce484222325
+single	tile 3 7 5	0	cbf29ce484222325
+single	tile 3 7 6	0	cbf29ce484222325
+single	tile 3 7 7	0	cbf29ce484222325
+single	tile 5 19 9	0	cbf29ce484222325
+single	tile 6 17 24	0	cbf29ce484222325
+single	tile 6 0 20	0	cbf29ce484222325
+single	tile 7 37 48	0	cbf29ce484222325
+single	tile 7 0 60	0	cbf29ce484222325
+single	tile 7 127 60	0	cbf29ce484222325
+single	tile 8 60 95	0	cbf29ce484222325
+single	tile 9 148 192	0	cbf29ce484222325
+single	tile 9 0 170	0	cbf29ce484222325
+single	tile 12 1171 1566	1	fb9016d6f90a42b6
+single	tile 13 2342 3133	1	d60d59efca11be1a
+single	tile 13 2343 3133	1	e7238bcb3931895b
+single	tile 14 2620 6332	0	cbf29ce484222325
+single	tile 18 41929 101320	0	cbf29ce484222325
+single	tile 19 0 0	0	cbf29ce484222325
+single	tile 20 167719 405281	0	cbf29ce484222325
+single	tile 2 7 1	0	cbf29ce484222325
+single	tile 3 1 9	0	cbf29ce484222325
+single	cut0 0 0 0	0	cbf29ce484222325
+single	cut0 1 0 0	0	cbf29ce484222325
+single	cut0 1 0 1	0	cbf29ce484222325
+single	cut0 1 1 0	0	cbf29ce484222325
+single	cut0 1 1 1	0	cbf29ce484222325
+single	cut0 2 0 0	0	cbf29ce484222325
+single	cut0 2 0 1	0	cbf29ce484222325
+single	cut0 2 0 2	0	cbf29ce484222325
+single	cut0 2 0 3	0	cbf29ce484222325
+single	cut0 2 1 0	0	cbf29ce484222325
+single	cut0 2 1 1	1	545bbfff3d922f97
+single	cut0 2 1 2	0	cbf29ce484222325
+single	cut0 2 1 3	0	cbf29ce484222325
+single	cut0 2 2 0	0	cbf29ce484222325
+single	cut0 2 2 1	0	cbf29ce484222325
+single	cut0 2 2 2	0	cbf29ce484222325
+single	cut0 2 2 3	0	cbf29ce484222325
+single	cut0 2 3 0	0	cbf29ce484222325
+single	cut0 2 3 1	0	cbf29ce484222325
+single	cut0 2 3 2	0	cbf29ce484222325
+single	cut0 2 3 3	0	cbf29ce484222325
+single	cut0 5 19 9	0	cbf29ce484222325
+single	cut0 6 17 24	0	cbf29ce484222325
+single	cut0 6 0 20	0	cbf29ce484222325
+single	cut0 7 37 48	0	cbf29ce484222325
+single	cut0 7 0 60	0	cbf29ce484222325
+single	cut0 7 127 60	0	cbf29ce484222325
+single	cut0 8 60 95	0	cbf29ce484222325
+single	cut0 9 148 192	0	cbf29ce484222325
+single	cut0 9 0 170	0	cbf29ce484222325
+single	cut0 12 1171 1566	1	6271e37539f6815a
+single	cut0 13 2342 3133	1	85ec0df745e7a61e
+single	cut0 13 2343 3133	1	a61d1ba4d175c76c
+single	cut0 14 2620 6332	0	cbf29ce484222325
+single	cut0 18 41929 101320	0	cbf29ce484222325
+single	cut0 19 0 0	0	cbf29ce484222325
+single	cut0 20 167719 405281	0	cbf29ce484222325
+single	cut0 2 7 1	0	cbf29ce484222325
+single	cut1 0 0 0	1	9837a9edb51d6729
+single	cut1 1 0 0	1	878971ca719cd64e
+single	cut1 1 0 1	0	cbf29ce484222325
+single	cut1 1 1 0	0	cbf29ce484222325
+single	cut1 1 1 1	0	cbf29ce484222325
+single	cut1 2 0 0	0	cbf29ce484222325
+single	cut1 2 0 1	0	cbf29ce484222325
+single	cut1 2 0 2	0	cbf29ce484222325
+single	cut1 2 0 3	0	cbf29ce484222325
+single	cut1 2 1 0	0	cbf29ce484222325
+single	cut1 2 1 1	1	7c5529d5407f3e53
+single	cut1 2 1 2	0	cbf29ce484222325
+single	cut1 2 1 3	0	cbf29ce484222325
+single	cut1 2 2 0	0	cbf29ce484222325
+single	cut1 2 2 1	0	cbf29ce484222325
+single	cut1 2 2 2	0	cbf29ce484222325
+single	cut1 2 2 3	0	cbf29ce484222325
+single	cut1 2 3 0	0	cbf29ce484222325
+single	cut1 2 3 1	0	cbf29ce484222325
+single	cut1 2 3 2	0	cbf29ce484222325
+single	cut1 2 3 3	0	cbf29ce484222325
+single	cut1 5 19 9	0	cbf29ce484222325
+single	cut1 6 17 24	0	cbf29ce484222325
+single	cut1 6 0 20	0	cbf29ce484222325
+single	cut1 7 37 48	0	cbf29ce484222325
+single	cut1 7 0 60	0	cbf29ce484222325
+single	cut1 7 127 60	0	cbf29ce484222325
+single	cut1 8 60 95	0	cbf29ce484222325
+single	cut1 9 148 192	0	cbf29ce484222325
+single	cut1 9 0 170	0	cbf29ce484222325
+single	cut1 12 1171 1566	1	ea780e61ff32e4dc
+single	cut1 13 2342 3133	1	25f250b2cd2de2fb
+single	cut1 13 2343 3133	1	65fc45dd6117f864
+single	cut1 14 2620 6332	0	cbf29ce484222325
+single	cut1 18 41929 101320	0	cbf29ce484222325
+single	cut1 19 0 0	0	cbf29ce484222325
+single	cut1 20 167719 405281	0	cbf29ce484222325
+single	cut1 2 7 1	0	cbf29ce484222325
+single	cut2 0 0 0	3	9891ed0506b44f5e
+single	cut2 1 0 0	2	a523761bc953efa3
+single	cut2 1 0 1	2	4eec476b3963161b
+single	cut2 1 1 0	2	51b22f9f5ea29e0e
+single	cut2 1 1 1	2	d1e7125e91eff63e
+single	cut2 2 0 0	1	aa9942b8a235b663
+single	cut2 2 0 1	1	096ae2308011398f
+single	cut2 2 0 2	1	6f87a4f4a1181ad2
+single	cut2 2 0 3	1	140b10dbebf4aba9
+single	cut2 2 1 0	1	06f2fc3785053a5b
+single	cut2 2 1 1	1	566f00e04f57772d
+single	cut2 2 1 2	1	717b98cda5c3f5fe
+single	cut2 2 1 3	1	5f534f8fe5fb7e3f
+single	cut2 2 2 0	1	9ac64f59f4de0c35
+single	cut2 2 2 1	1	6a2189ea6c28edc3
+single	cut2 2 2 2	1	7e6ab432ae158264
+single	cut2 2 2 3	1	9bfb977a4b66430b
+single	cut2 2 3 0	1	4608ec99245c4630
+single	cut2 2 3 1	1	1b0c68a9f0bf5cc8
+single	cut2 2 3 2	1	8f21b7eedb21044d
+single	cut2 2 3 3	1	d56aa815032421ae
+single	cut2 5 19 9	0	cbf29ce484222325
+single	cut2 6 17 24	1	3955018afd47a833
+single	cut2 6 0 20	0	cbf29ce484222325
+single	cut2 7 37 48	1	3e5e7df4a2f06b6f
+single	cut2 7 0 60	0	cbf29ce484222325
+single	cut2 7 127 60	0	cbf29ce484222325
+single	cut2 8 60 95	0	cbf29ce484222325
+single	cut2 9 148 192	0	cbf29ce484222325
+single	cut2 9 0 170	0	cbf29ce484222325
+single	cut2 12 1171 1566	1	2c1fb36a29f70601
+single	cut2 13 2342 3133	1	a948176db404ea46
+single	cut2 13 2343 3133	1	1ddb9caefcd3ea43
+single	cut2 14 2620 6332	0	cbf29ce484222325
+single	cut2 18 41929 101320	0	cbf29ce484222325
+single	cut2 19 0 0	0	cbf29ce484222325
+single	cut2 20 167719 405281	0	cbf29ce484222325
+single	cut2 2 7 1	1	1b0c68a9f0bf5cc8
+case	places	supercluster/places.json	mercator	{}
+places	tile 0 0 0	231	f544849bac9a6a6b
+places	tile 1 0 0	134	a371d670f4c6499b
+places	tile 1 0 1	116	42451a144896f6a6
+places	tile 1 1 0	99	4f54593876f0c27e
+places	tile 1 1 1	81	60d4ac21f869a89e
+places	tile 2 0 0	8	70609923f634080a
+places	tile 2 0 1	48	3700355d50892c01
+places	tile 2 0 2	33	f9a2e084bff3b89c
+places	tile 2 0 3	4	b0d3902f73f00230
+places	tile 2 1 0	8	e2405d3187d24151
+places	tile 2 1 1	58	d1704b28df76d136
+places	tile 2 1 2	49	17afbe2351d63582
+places	tile 2 1 3	1	15acebd9964861c8
+places	tile 2 2 0	5	f0a32cc5ab80dc24
+places	tile 2 2 1	32	ab7718372abbfb0c
+places	tile 2 2 2	25	bf0390032c475887
+places	tile 2 2 3	0	cbf29ce484222325
+places	tile 2 3 0	6	8833274d150f2021
+places	tile 2 3 1	41	68b6245495c224ef
+places	tile 2 3 2	41	277c8c7a9e3496f7
+places	tile 2 3 3	1	503ee28ac8a91827
+places	tile 3 0 0	0	cbf29ce484222325
+places	tile 3 0 1	3	3ac84599a711f42d
+places	tile 3 0 2	4	82e2b04d8a50c5fd
+places	tile 3 0 3	10	1f4d7a8ae0381615
+places	tile 3 0 4	13	c5f393f9b4b73b00
+places	tile 3 0 5	1	eb37831f72c1a598
+places	tile 3 0 6	3	85fcd59c986a1dce
+places	tile 3 0 7	0	cbf29ce484222325
+places	tile 3 1 0	1	69cfdeb998155a40
+places	tile 3 1 1	0	cbf29ce484222325
+places	tile 3 1 2	4	81d99c3222689ab3
+places	tile 3 1 3	15	6a2ab6846b926888
+places	tile 3 1 4	5	573dd37382d7ec6c
+places	tile 3 1 5	2	83d0b8acc6c3de99
+places	tile 3 1 6	4	fd47455c70b0e0b7
+places	tile 3 1 7	0	cbf29ce484222325
+places	tile 3 2 0	0	cbf29ce484222325
+places	tile 3 2 1	1	7c1e57bdde0af6e4
+places	tile 3 2 2	11	2fc4b7881d6261d9
+places	tile 3 2 3	35	cd9724991325e021
+places	tile 3 2 4	20	e8c204808f12cf03
+places	tile 3 2 5	10	1c4e726258bbf921
+places	tile 3 2 6	0	cbf29ce484222325
+places	tile 3 2 7	0	cbf29ce484222325
+places	tile 3 3 0	1	c37dbceea735cd6e
+places	tile 3 3 1	3	f4d676661d5159ee
+places	tile 3 3 2	11	f43456a2f1eb9ee3
+places	tile 3 3 3	12	ac930e6b4a811c22
+places	tile 3 3 4	12	4cbc816c7d288083
+places	tile 3 3 5	1	e822473259cddb43
+places	tile 3 3 6	0	cbf29ce484222325
+places	tile 3 3 7	0	cbf29ce484222325
+places	tile 3 4 0	0	cbf29ce484222325
+places	tile 3 4 1	1	bf345c77c0e2e4e1
+places	tile 3 4 2	6	e8ba68edb761967a
+places	tile 3 4 3	13	607f372691287e0d
+places	tile 3 4 4	16	5340655931d2970f
+places	tile 3 4 5	3	cd5569ebe1280044
+places	tile 3 4 6	0	cbf29ce484222325
+places	tile 3 4 7	0	cbf29ce484222325
+places	tile 3 5 0	0	cbf29ce484222325
+places	tile 3 5 1	0	cbf29ce484222325
+places	tile 3 5 2	1	28b54b2febd52bef
+places	tile 3 5 3	10	707f3af119b65056
+places	tile 3 5 4	9	90b184cad65b6922
+places	tile 3 5 5	0	cbf29ce484222325
+places	tile 3 5 6	0	cbf29ce484222325
+places	tile 3 5 7	0	cbf29ce484222325
+places	tile 3 6 0	0	cbf29ce484222325
+places	tile 3 6 1	0	cbf29ce484222325
+places	tile 3 6 2	4	77b305edfafa80d7
+places	tile 3 6 3	8	afb1f6e600cb4717
+places	tile 3 6 4	14	669480e35eeaf7dd
+places	tile 3 6 5	8	2212126dd5e0da02
+places	tile 3 6 6	1	5e5836a1b407d48e
+places	tile 3 6 7	0	cbf29ce484222325
+places	tile 3 7 0	0	cbf29ce484222325
+places	tile 3 7 1	2	bc892c1f8c5dc20c
+places	tile 3 7 2	9	bbe6ae48c2ef9b5b
+places	tile 3 7 3	22	445e919e2b16c1e1
+places	tile 3 7 4	27	3f75704da4ce21c0
+places	tile 3 7 5	7	3d75ac76b10083f5
+places	tile 3 7 6	1	39d67ebee2061ae9
+places	tile 3 7 7	0	cbf29ce484222325
+places	tile 5 19 9	0	cbf29ce484222325
+places	tile 6 17 24	0	cbf29ce484222325
+places	tile 6 0 20	0	cbf29ce484222325
+places	tile 7 37 48	1	4452be5fab8de437
+places	tile 7 0 60	0	cbf29ce484222325
+places	tile 7 127 60	0	cbf29ce484222325
+places	tile 8 60 95	0	cbf29ce484222325
+places	tile 9 148 192	0	cbf29ce484222325
+places	tile 9 0 170	0	cbf29ce484222325
+places	tile 12 1171 1566	0	cbf29ce484222325
+places	tile 13 2342 3133	0	cbf29ce484222325
+places	tile 13 2343 3133	0	cbf29ce484222325
+places	tile 14 2620 6332	0	cbf29ce484222325
+places	tile 18 41929 101320	0	cbf29ce484222325
+places	tile 19 0 0	0	cbf29ce484222325
+places	tile 20 167719 405281	0	cbf29ce484222325
+places	tile 2 7 1	41	68b6245495c224ef
+places	tile 3 1 9	0	cbf29ce484222325
+places	cut0 0 0 0	165	09afc06574bc7245
+places	cut0 1 0 0	61	d91e297d6dda96e8
+places	cut0 1 0 1	32	98433958a755191b
+places	cut0 1 1 0	38	76b84ddbcec90db1
+places	cut0 1 1 1	39	305b688e02359e51
+places	cut0 2 0 0	3	c4baa8fff5105c9b
+places	cut0 2 0 1	9	bba93c304d766c07
+places	cut0 2 0 2	8	4c9ded3f60895e1b
+places	cut0 2 0 3	4	ceda8ba92f47ffef
+places	cut0 2 1 0	4	9520eb2cb43beadc
+places	cut0 2 1 1	45	066028c830c3618f
+places	cut0 2 1 2	20	201767eee3f05d7c
+places	cut0 2 1 3	0	cbf29ce484222325
+places	cut0 2 2 0	1	862f82cb3e8e277a
+places	cut0 2 2 1	11	afd77198cd30ed8b
+places	cut0 2 2 2	15	d8327c325a9de54e
+places	cut0 2 2 3	0	cbf29ce484222325
+places	cut0 2 3 0	1	9b3f1f7fd3d0b9f2
+places	cut0 2 3 1	25	797d168b2d3b0f91
+places	cut0 2 3 2	24	abd254c7cfb924ca
+places	cut0 2 3 3	0	cbf29ce484222325
+places	cut0 5 19 9	0	cbf29ce484222325
+places	cut0 6 17 24	0	cbf29ce484222325
+places	cut0 6 0 20	0	cbf29ce484222325
+places	cut0 7 37 48	1	1233205f7c643997
+places	cut0 7 0 60	0	cbf29ce484222325
+places	cut0 7 127 60	0	cbf29ce484222325
+places	cut0 8 60 95	0	cbf29ce484222325
+places	cut0 9 148 192	0	cbf29ce484222325
+places	cut0 9 0 170	0	cbf29ce484222325
+places	cut0 12 1171 1566	0	cbf29ce484222325
+places	cut0 13 2342 3133	0	cbf29ce484222325
+places	cut0 13 2343 3133	0	cbf29ce484222325
+places	cut0 14 2620 6332	0	cbf29ce484222325
+places	cut0 18 41929 101320	0	cbf29ce484222325
+places	cut0 19 0 0	0	cbf29ce484222325
+places	cut0 20 167719 405281	0	cbf29ce484222325
+places	cut0 2 7 1	0	cbf29ce484222325
+places	cut1 0 0 0	165	74e96ec5652e9f5a
+places	cut1 1 0 0	61	c88c3344b89a1960
+places	cut1 1 0 1	32	371df366e72970cf
+places	cut1 1 1 0	38	84c845915e14406f
+places	cut1 1 1 1	39	17493135fe51b861
+places	cut1 2 0 0	3	5a0bf307ee52f5dc
+places	cut1 2 0 1	9	b77d94cd6208cd71
+places	cut1 2 0 2	8	3388d3e002d53cc2
+places	cut1 2 0 3	4	b0d3902f73f00230
+places	cut1 2 1 0	4	b1d3c272ab57ae5c
+places	cut1 2 1 1	45	8769bce09a2ae77f
+places	cut1 2 1 2	20	5955de16e30c9108
+places	cut1 2 1 3	0	cbf29ce484222325
+places	cut1 2 2 0	1	b9cbcc25ad43159c
+places	cut1 2 2 1	11	0536afa28eed9b88
+places	cut1 2 2 2	15	0af2152fa37d0c5e
+places	cut1 2 2 3	0	cbf29ce484222325
+places	cut1 2 3 0	1	665c6b23fd1ac7f2
+places	cut1 2 3 1	25	ff39aaf28b14f9eb
+places	cut1 2 3 2	24	4bb4f790abc6c7c3
+places	cut1 2 3 3	0	cbf29ce484222325
+places	cut1 5 19 9	0	cbf29ce484222325
+places	cut1 6 17 24	0	cbf29ce484222325
+places	cut1 6 0 20	0	cbf29ce484222325
+places	cut1 7 37 48	1	4452be5fab8de437
+places	cut1 7 0 60	0	cbf29ce484222325
+places	cut1 7 127 60	0	cbf29ce484222325
+places	cut1 8 60 95	0	cbf29ce484222325
+places	cut1 9 148 192	0	cbf29ce484222325
+places	cut1 9 0 170	0	cbf29ce484222325
+places	cut1 12 1171 1566	0	cbf29ce484222325
+places	cut1 13 2342 3133	0	cbf29ce484222325
+places	cut1 13 2343 3133	0	cbf29ce484222325
+places	cut1 14 2620 6332	0	cbf29ce484222325
+places	cut1 18 41929 101320	0	cbf29ce484222325
+places	cut1 19 0 0	0	cbf29ce484222325
+places	cut1 20 167719 405281	0	cbf29ce484222325
+places	cut1 2 7 1	0	cbf29ce484222325
+places	cut2 0 0 0	486	1a88e7b8fc221837
+places	cut2 1 0 0	324	300c1080140f6780
+places	cut2 1 0 1	324	bb1163dae7fbeb70
+places	cut2 1 1 0	324	202aea0d75719826
+places	cut2 1 1 1	324	cb813bb58260fe7c
+places	cut2 2 0 0	94	48a2a85cfc5b9130
+places	cut2 2 0 1	158	53caf3b395c263c2
+places	cut2 2 0 2	162	a9581aeb9b6a5493
+places	cut2 2 0 3	153	01f9098af5171d9f
+places	cut2 2 1 0	94	c034e9542156fc1a
+places	cut2 2 1 1	158	f37b9a5447f97c7d
+places	cut2 2 1 2	162	4ddf9cb5de17807d
+places	cut2 2 1 3	153	c8014bdedfe6db76
+places	cut2 2 2 0	94	c2a26f427fbf7ce7
+places	cut2 2 2 1	158	02da50af1d5697e8
+places	cut2 2 2 2	162	d1dd21e1a444ef8e
+places	cut2 2 2 3	153	5202545fb410a0c5
+places	cut2 2 3 0	94	9a8ff5ae58df57e4
+places	cut2 2 3 1	158	a0eba96c2e962104
+places	cut2 2 3 2	162	ec6cf4556c2f23b5
+places	cut2 2 3 3	153	0199960ad8a86659
+places	cut2 5 19 9	0	cbf29ce484222325
+places	cut2 6 17 24	4	0c015e6ac43ebf0f
+places	cut2 6 0 20	1	3df7a9c157691662
+places	cut2 7 37 48	2	80dc0a4570250d62
+places	cut2 7 0 60	0	cbf29ce484222325
+places	cut2 7 127 60	1	f85a656b5454e62e
+places	cut2 8 60 95	0	cbf29ce484222325
+places	cut2 9 148 192	0	cbf29ce484222325
+places	cut2 9 0 170	0	cbf29ce484222325
+places	cut2 12 1171 1566	0	cbf29ce484222325
+places	cut2 13 2342 3133	0	cbf29ce484222325
+places	cut2 13 2343 3133	0	cbf29ce484222325
+places	cut2 14 2620 6332	0	cbf29ce484222325
+places	cut2 18 41929 101320	0	cbf29ce484222325
+places	cut2 19 0 0	0	cbf29ce484222325
+places	cut2 20 167719 405281	0	cbf29ce484222325
+places	cut2 2 7 1	140	3649047208d443e6
+case	clusters	supercluster/places.json	mercator	{"cluster": true}
+clusters	tile 0 0 0	33	e3977d9a8ba3543d
+clusters	tile 1 0 0	26	40535947c7264f5e
+clusters	tile 1 0 1	18	4cadd173aea61049
+clusters	tile 1 1 0	19	5371259c0baa8f64
+clusters	tile 1 1 1	14	7e605c4a39f7de9b
+clusters	tile 2 0 0	3	c2cce185f6bddd14
+clusters	tile 2 0 1	11	566657664780ff4f
+clusters	tile 2 0 2	10	6d85216390b99dfc
+clusters	tile 2 0 3	3	7eb2302e9a0be17d
+clusters	tile 2 1 0	4	ac70cbdbd9ef936a
+clusters	tile 2 1 1	22	c37241584245f616
+clusters	tile 2 1 2	12	fdce486e88df5462
+clusters	tile 2 1 3	0	cbf29ce484222325
+clusters	tile 2 2 0	1	b9cbcc25ad43159c
+clusters	tile 2 2 1	9	e965ef4fb26c6a4f
+clusters	tile 2 2 2	10	f682a2fdfef43c4c
+clusters	tile 2 2 3	0	cbf29ce484222325
+clusters	tile 2 3 0	1	665c6b23fd1ac7f2
+clusters	tile 2 3 1	15	dd294745ea05da6a
+clusters	tile 2 3 2	15	6eb3b02ec7336839
+clusters	tile 2 3 3	1	503ee28ac8a91827
+clusters	tile 3 0 0	0	cbf29ce484222325
+clusters	tile 3 0 1	2	bc714b2a84e27c16
+clusters	tile 3 0 2	1	9ded98e79a8343da
+clusters	tile 3 0 3	3	be779457b0bb1bc2
+clusters	tile 3 0 4	7	87090d3f05d2e76e
+clusters	tile 3 0 5	0	cbf29ce484222325
+clusters	tile 3 0 6	1	381c1720efb0bdc4
+clusters	tile 3 0 7	0	cbf29ce484222325
+clusters	tile 3 1 0	1	69cfdeb998155a40
+clusters	tile 3 1 1	0	cbf29ce484222325
+clusters	tile 3 1 2	2	dff241cf9a53575b
+clusters	tile 3 1 3	6	91cf4b6325c96071
+clusters	tile 3 1 4	1	b61b97cda2b1f229
+clusters	tile 3 1 5	1	631c5576122661d4
+clusters	tile 3 1 6	2	1a78f336485fd87b
+clusters	tile 3 1 7	0	cbf29ce484222325
+clusters	tile 3 2 0	0	cbf29ce484222325
+clusters	tile 3 2 1	1	7c1e57bdde0af6e4
+clusters	tile 3 2 2	8	c702c89812dacb9a
+clusters	tile 3 2 3	18	6232114809dfdd1d
+clusters	tile 3 2 4	11	00116fb44b63d668
+clusters	tile 3 2 5	4	3f370c315336aeff
+clusters	tile 3 2 6	0	cbf29ce484222325
+clusters	tile 3 2 7	0	cbf29ce484222325
+clusters	tile 3 3 0	1	c37dbceea735cd6e
+clusters	tile 3 3 1	2	4927cb9b16bce44b
+clusters	tile 3 3 2	6	75e10b6d0d74e979
+clusters	tile 3 3 3	8	cc4c1db3eb75dbf5
+clusters	tile 3 3 4	7	6ffc033e60b2a29f
+clusters	tile 3 3 5	0	cbf29ce484222325
+clusters	tile 3 3 6	0	cbf29ce484222325
+clusters	tile 3 3 7	0	cbf29ce484222325
+clusters	tile 3 4 0	0	cbf29ce484222325
+clusters	tile 3 4 1	1	bf345c77c0e2e4e1
+clusters	tile 3 4 2	1	6b87ffc3d5374d8c
+clusters	tile 3 4 3	5	f7ab04810b4a3f03
+clusters	tile 3 4 4	10	024de33629410929
+clusters	tile 3 4 5	0	cbf29ce484222325
+clusters	tile 3 4 6	0	cbf29ce484222325
+clusters	tile 3 4 7	0	cbf29ce484222325
+clusters	tile 3 5 0	0	cbf29ce484222325
+clusters	tile 3 5 1	0	cbf29ce484222325
+clusters	tile 3 5 2	0	cbf29ce484222325
+clusters	tile 3 5 3	4	a2055f01714513e5
+clusters	tile 3 5 4	4	cb824c1ae691f47a
+clusters	tile 3 5 5	0	cbf29ce484222325
+clusters	tile 3 5 6	0	cbf29ce484222325
+clusters	tile 3 5 7	0	cbf29ce484222325
+clusters	tile 3 6 0	0	cbf29ce484222325
+clusters	tile 3 6 1	0	cbf29ce484222325
+clusters	tile 3 6 2	0	cbf29ce484222325
+clusters	tile 3 6 3	2	83582e1f00badd51
+clusters	tile 3 6 4	7	d8ca6c6ed0a521a7
+clusters	tile 3 6 5	1	5dac335b70914f79
+clusters	tile 3 6 6	0	cbf29ce484222325
+clusters	tile 3 6 7	0	cbf29ce484222325
+clusters	tile 3 7 0	0	cbf29ce484222325
+clusters	tile 3 7 1	1	54152a46b76a9dd5
+clusters	tile 3 7 2	7	83eef55509eba7ac
+clusters	tile 3 7 3	9	cd815dcedf9f7878
+clusters	tile 3 7 4	15	3f35be0a412aa909
+clusters	tile 3 7 5	3	172edb02f9de2cff
+clusters	tile 3 7 6	0	cbf29ce484222325
+clusters	tile 3 7 7	0	cbf29ce484222325
+clusters	tile 5 19 9	0	cbf29ce484222325
+clusters	tile 6 17 24	0	cbf29ce484222325
+clusters	tile 6 0 20	0	cbf29ce484222325
+clusters	tile 7 37 48	1	4452be5fab8de437
+clusters	tile 7 0 60	0	cbf29ce484222325
+clusters	tile 7 127 60	0	cbf29ce484222325
+clusters	tile 8 60 95	0	cbf29ce484222325
+clusters	tile 9 148 192	0	cbf29ce484222325
+clusters	tile 9 0 170	0	cbf29ce484222325
+clusters	tile 12 1171 1566	0	cbf29ce484222325
+clusters	tile 13 2342 3133	0	cbf29ce484222325
+clusters	tile 13 2343 3133	0	cbf29ce484222325
+clusters	tile 14 2620 6332	0	cbf29ce484222325
+clusters	tile 18 41929 101320	0	cbf29ce484222325
+clusters	tile 19 0 0	0	cbf29ce484222325
+clusters	tile 20 167719 405281	0	cbf29ce484222325
+clusters	tile 2 7 1	0	cbf29ce484222325
+clusters	tile 3 1 9	0	cbf29ce484222325
+clusters	children 1	4	a2ac177f905c43b6
+clusters	leaves 1	7	0c3a85bdd1e7bbdc
+clusters	children 65	5	ecdd00e803b52f3b
+clusters	leaves 65	7	68621218ce451962
+clusters	children 97	3	534b7d0c1cd47d81
+clusters	leaves 97	6	54b8032f9c849c7c
+clusters	children 129	3	4a97a250bbd3a28d
+clusters	leaves 129	7	331d18be0f676a34
+clusters	children 161	2	54363dafb880c93a
+clusters	leaves 161	1	62dc8e6b2273f77b
+clusters	children 257	2	60f93d94e96f0f9d
+clusters	leaves 257	3	b7c8012cf7a7e674
+clusters	children 417	2	061317e6527b1499
+clusters	leaves 417	5	1772edc125d0ddc0
+clusters	children 449	2	ea7b95e5d2f8ced6
+clusters	leaves 449	0	cbf29ce484222325
+clusters	children 481	2	a021b95190b8fbf9
+clusters	leaves 481	0	cbf29ce484222325
+clusters	children 641	2	989b518a9993bae8
+clusters	leaves 641	1	b2b4c7f2b117768d
+clusters	children 705	3	1f252e3ac361ccf0
+clusters	leaves 705	3	948ce551a9cc4afb
+clusters	children 962	2	ac9c53ed7a1c3c0f
+clusters	leaves 962	0	cbf29ce484222325
+clusters	children 1123	2	171bbda14d2a7659
+clusters	leaves 1123	0	cbf29ce484222325
+clusters	children 897	5	ec9fc9c0c0b4939d
+clusters	leaves 897	7	9be1a120b17f2064
+clusters	children 1089	3	8e2aeaced08d9dee
+clusters	leaves 1089	7	d2b0f2048f73c402
+clusters	children 1345	2	f9d159c95016bdd9
+clusters	leaves 1345	4	451af41f4ddf2fcd
+clusters	children 1089	3	8e2aeaced08d9dee
+clusters	leaves 1089	7	d2b0f2048f73c402
+clusters	children 1345	2	f9d159c95016bdd9
+clusters	leaves 1345	4	451af41f4ddf2fcd
+clusters	children 705	3	1f252e3ac361ccf0
+clusters	leaves 705	3	948ce551a9cc4afb
+clusters	children 962	2	ac9c53ed7a1c3c0f
+clusters	leaves 962	0	cbf29ce484222325
+clusters	children 2	4	6fb1922e233e74e0
+clusters	leaves 2	4	b5e765f05b28735e
+clusters	children 34	3	1078fb708b9968a6
+clusters	leaves 34	7	ab91e10951cbbd3c
+clusters	children 258	2	6299ffeb336b890d
+clusters	leaves 258	4	7a4e3becb10ff99f
+clusters	children 290	2	cd4b2d737e8e8674
+clusters	leaves 290	1	8b03fb2edd129c58
+clusters	children 323	2	a572dd7eef051114
+clusters	leaves 323	0	cbf29ce484222325
+clusters	children 482	3	bef4c8da32a186b4
+clusters	leaves 482	1	d9f77f951250ef25
+clusters	children 674	2	6a5ec434bceaff61
+clusters	leaves 674	0	cbf29ce484222325
+clusters	children 802	3	7a6c4a324051b206
+clusters	leaves 802	0	cbf29ce484222325
+clusters	children 962	2	ac9c53ed7a1c3c0f
+clusters	leaves 962	0	cbf29ce484222325
+clusters	children 1123	2	171bbda14d2a7659
+clusters	leaves 1123	0	cbf29ce484222325
+clusters	children 1442	2	2298d4f1753e5e9b
+clusters	leaves 1442	0	cbf29ce484222325
+clusters	children 1730	2	87d0d308c5bf8398
+clusters	leaves 1730	0	cbf29ce484222325
+clusters	children 1986	2	ae45f3c37b74241b
+clusters	leaves 1986	1	f844c98805d3f0e9
+clusters	children 3267	2	b10951d0d9eb614a
+clusters	leaves 3267	0	cbf29ce484222325
+clusters	children 3683	2	faeada940cc914a6
+clusters	leaves 3683	0	cbf29ce484222325
+clusters	children 1602	2	8d574432b19b85c9
+clusters	leaves 1602	7	c9971ed1ceeb5915
+clusters	children 2082	2	764115ebf9b6d0a9
+clusters	leaves 2082	0	cbf29ce484222325
+clusters	children 34	3	1078fb708b9968a6
+clusters	leaves 34	7	ab91e10951cbbd3c
+clusters	children 66	3	c477c3bbd9376fe0
+clusters	leaves 66	5	708696b5132ebae2
+clusters	children 162	2	6754e17229cdeff2
+clusters	leaves 162	0	cbf29ce484222325
+clusters	children 418	2	dab4824c33b8565d
+clusters	leaves 418	2	4e5899e2bc096ff8
+clusters	children 482	3	bef4c8da32a186b4
+clusters	leaves 482	1	d9f77f951250ef25
+clusters	children 802	3	7a6c4a324051b206
+clusters	leaves 802	0	cbf29ce484222325
+clusters	children 1123	2	171bbda14d2a7659
+clusters	leaves 1123	0	cbf29ce484222325
+clusters	children 1155	2	894d38ca241f8095
+clusters	leaves 1155	0	cbf29ce484222325
+clusters	children 1730	2	87d0d308c5bf8398
+clusters	leaves 1730	0	cbf29ce484222325
+clusters	children 3683	2	faeada940cc914a6
+clusters	leaves 3683	0	cbf29ce484222325
+clusters	children 1602	2	8d574432b19b85c9
+clusters	leaves 1602	7	c9971ed1ceeb5915
+clusters	children 98	3	8e4ed59895e2e16a
+clusters	leaves 98	3	79c672ebe90ffa63
+clusters	children 482	3	bef4c8da32a186b4
+clusters	leaves 482	1	d9f77f951250ef25
+clusters	children 674	2	6a5ec434bceaff61
+clusters	leaves 674	0	cbf29ce484222325
+clusters	children 1282	2	f75ab40a9815f3a8
+clusters	leaves 1282	2	154c7a33516d12e8
+clusters	children 1570	2	715a034ae252e61a
+clusters	leaves 1570	0	cbf29ce484222325
+clusters	children 1602	2	8d574432b19b85c9
+clusters	leaves 1602	7	c9971ed1ceeb5915
+clusters	children 1986	2	ae45f3c37b74241b
+clusters	leaves 1986	1	f844c98805d3f0e9
+clusters	children 3012	2	45f8c00aec037ef0
+clusters	leaves 3012	0	cbf29ce484222325
+clusters	children 2050	3	f6b4f5b1deb37043
+clusters	leaves 2050	1	75699644e7bc94ea
+clusters	children 2082	2	764115ebf9b6d0a9
+clusters	leaves 2082	0	cbf29ce484222325
+clusters	children 2114	2	a20c93486744dc4a
+clusters	leaves 2114	0	cbf29ce484222325
+clusters	children 802	3	7a6c4a324051b206
+clusters	leaves 802	0	cbf29ce484222325
+clusters	children 130	4	5a0503a6f5c4612a
+clusters	leaves 130	4	91f4fd738ce82baa
+clusters	children 483	2	914e8d70fd4c2eef
+clusters	leaves 483	0	cbf29ce484222325
+clusters	children 482	3	bef4c8da32a186b4
+clusters	leaves 482	1	d9f77f951250ef25
+clusters	children 770	2	b09f63a61d97e83d
+clusters	leaves 770	1	5ddd92bbfb8d3c8b
+clusters	children 1154	3	2076f739dfebfafe
+clusters	leaves 1154	2	e19b8c652abd6cc0
+clusters	children 1250	2	fd125d491745918c
+clusters	leaves 1250	0	cbf29ce484222325
+clusters	children 1282	2	f75ab40a9815f3a8
+clusters	leaves 1282	2	154c7a33516d12e8
+clusters	children 1314	2	affae119f4d6404e
+clusters	leaves 1314	2	c3e7d34aeb106738
+clusters	children 1602	2	8d574432b19b85c9
+clusters	leaves 1602	7	c9971ed1ceeb5915
+clusters	children 3012	2	45f8c00aec037ef0
+clusters	leaves 3012	0	cbf29ce484222325
+clusters	children 802	3	7a6c4a324051b206
+clusters	leaves 802	0	cbf29ce484222325
+clusters	children 291	2	8dd91e0fa089b492
+clusters	leaves 291	0	cbf29ce484222325
+clusters	children 323	2	a572dd7eef051114
+clusters	leaves 323	0	cbf29ce484222325
+clusters	children 996	2	605ec09ff094d9b0
+clusters	leaves 996	0	cbf29ce484222325
+clusters	children 1763	2	04334e6ec8be9356
+clusters	leaves 1763	0	cbf29ce484222325
+clusters	children 196	2	89ca79e35cb06cda
+clusters	leaves 196	0	cbf29ce484222325
+clusters	children 1859	2	335febe40d7df27d
+clusters	leaves 1859	0	cbf29ce484222325
+clusters	children 3139	3	62b5583a06ce2a27
+clusters	leaves 3139	0	cbf29ce484222325
+clusters	children 1763	2	04334e6ec8be9356
+clusters	leaves 1763	0	cbf29ce484222325
+clusters	children 1123	2	171bbda14d2a7659
+clusters	leaves 1123	0	cbf29ce484222325
+clusters	children 259	4	c22e23736f030c22
+clusters	leaves 259	2	4a65b23be0147c28
+clusters	children 3	2	90150059ae6ecbe3
+clusters	leaves 3	0	cbf29ce484222325
+clusters	children 1060	2	94ba859ac5652ad3
+clusters	leaves 1060	0	cbf29ce484222325
+clusters	children 387	2	e96e8441a587f00b
+clusters	leaves 387	0	cbf29ce484222325
+clusters	children 2403	2	b4221bd9474de987
+clusters	leaves 2403	4	d03bf42ef6d762dc
+clusters	children 3267	2	b10951d0d9eb614a
+clusters	leaves 3267	0	cbf29ce484222325
+clusters	children 35	2	f228f4413f74d878
+clusters	leaves 35	5	05851b0e8958e722
+clusters	children 1859	2	335febe40d7df27d
+clusters	leaves 1859	0	cbf29ce484222325
+clusters	children 3683	2	faeada940cc914a6
+clusters	leaves 3683	0	cbf29ce484222325
+clusters	children 547	2	441376687265202c
+clusters	leaves 547	0	cbf29ce484222325
+clusters	children 1123	2	171bbda14d2a7659
+clusters	leaves 1123	0	cbf29ce484222325
+clusters	children 1155	2	894d38ca241f8095
+clusters	leaves 1155	0	cbf29ce484222325
+clusters	children 484	2	447310e480b2309b
+clusters	leaves 484	0	cbf29ce484222325
+clusters	children 67	2	7ec38e908f7720f4
+clusters	leaves 67	0	cbf29ce484222325
+clusters	children 3427	2	3c0dcd2da948278f
+clusters	leaves 3427	0	cbf29ce484222325
+clusters	children 3491	2	38adb0e28f61c1ef
+clusters	leaves 3491	0	cbf29ce484222325
+clusters	children 3747	2	3086ca4be9d9a3b9
+clusters	leaves 3747	0	cbf29ce484222325
+clusters	children 3683	2	faeada940cc914a6
+clusters	leaves 3683	0	cbf29ce484222325
+clusters	children 99	2	21c85e5c596df6ff
+clusters	leaves 99	0	cbf29ce484222325
+clusters	children 2563	2	89dee51139ba0eb3
+clusters	leaves 2563	0	cbf29ce484222325
+clusters	children 3012	2	45f8c00aec037ef0
+clusters	leaves 3012	0	cbf29ce484222325
+clusters	children 2916	2	d846a5db6fd515b6
+clusters	leaves 2916	0	cbf29ce484222325
+clusters	children 483	2	914e8d70fd4c2eef
+clusters	leaves 483	0	cbf29ce484222325
+clusters	children 1251	2	5fe100c1809103b8
+clusters	leaves 1251	0	cbf29ce484222325
+clusters	children 3587	2	c28aeca77a08d7cb
+clusters	leaves 3587	0	cbf29ce484222325
+clusters	children 3012	2	45f8c00aec037ef0
+clusters	leaves 3012	0	cbf29ce484222325
+clusters	children 3172	2	564c8f200c45d26e
+clusters	leaves 3172	0	cbf29ce484222325
+clusters	children 2723	2	18c575dafd41df27
+clusters	leaves 2723	0	cbf29ce484222325
+clusters	children 2051	3	5ace09bff6adeb32
+clusters	leaves 2051	6	4b67d8257cf0fcce
+clusters	children 2019	2	449a71ed648f5374
+clusters	leaves 2019	0	cbf29ce484222325
+clusters	children 1411	2	c9de26de8e1f2c48
+clusters	leaves 1411	0	cbf29ce484222325
+clusters	children 1603	2	0780dc4104b96010
+clusters	leaves 1603	0	cbf29ce484222325
+clusters	children 1699	2	bd12dac5a9ea0cd1
+clusters	leaves 1699	0	cbf29ce484222325
+clusters	children 2051	3	5ace09bff6adeb32
+clusters	leaves 2051	6	4b67d8257cf0fcce
+clusters	children 1539	3	f2b4e8fe3d1cbd99
+clusters	leaves 1539	1	e096a07749ba8d2e
+clusters	children 1475	2	630fee3d9d33f82d
+clusters	leaves 1475	0	cbf29ce484222325
+clusters	children 1315	2	2eed512e9361b487
+clusters	leaves 1315	0	cbf29ce484222325
+case	clusters-properties	supercluster/places.json	mercator	{"cluster": true, "clusterRadius": 100, "clusterMaxZoom": 5, "clusterMinPoints": 3, "generateId": true, "clusterProperties": {"max": ["max", ["get", "scalerank"]], "sum": [["+", ["accumulated"], ["get", "sum"]], ["get", "scalerank"]], "names": ["concat", ["get", "name"]]}}
+clusters-properties	tile 0 0 0	18	08d568f16a15c99b
+clusters-properties	tile 1 0 0	22	3ee3908339ec081d
+clusters-properties	tile 1 0 1	12	fa609be956d83489
+clusters-properties	tile 1 1 0	18	771d16c1665e94c7
+clusters-properties	tile 1 1 1	9	60a48d59b5f43bcc
+clusters-properties	tile 2 0 0	6	95b54dc59c08bfa6
+clusters-properties	tile 2 0 1	18	a27778590df396ee
+clusters-properties	tile 2 0 2	11	bae45c006ae38a2d
+clusters-properties	tile 2 0 3	2	440185edc35a7346
+clusters-properties	tile 2 1 0	7	f04e0bfe22676dbb
+clusters-properties	tile 2 1 1	21	d148b5b5f10d166b
+clusters-properties	tile 2 1 2	10	14f5745e8bac8c8a
+clusters-properties	tile 2 1 3	0	cbf29ce484222325
+clusters-properties	tile 2 2 0	1	323b81c87e0e88ab
+clusters-properties	tile 2 2 1	15	649397ffec646a1a
+clusters-properties	tile 2 2 2	7	fb960a3d976bc6cb
+clusters-properties	tile 2 2 3	0	cbf29ce484222325
+clusters-properties	tile 2 3 0	4	a52fe152577a2116
+clusters-properties	tile 2 3 1	17	f2883ba0084b3dec
+clusters-properties	tile 2 3 2	11	19d19b8738a19ddb
+clusters-properties	tile 2 3 3	1	6f22f9632b3f51f3
+clusters-properties	tile 3 0 0	0	cbf29ce484222325
+clusters-properties	tile 3 0 1	2	43bb7733200b522d
+clusters-properties	tile 3 0 2	2	4658de8248f1b02b
+clusters-properties	tile 3 0 3	4	5f9574c88eee6756
+clusters-properties	tile 3 0 4	8	0dbcf626dc442095
+clusters-properties	tile 3 0 5	1	b1f7cc84220ab35a
+clusters-properties	tile 3 0 6	3	a0e842e23567dae8
+clusters-properties	tile 3 0 7	0	cbf29ce484222325
+clusters-properties	tile 3 1 0	1	3643d136e19bc7af
+clusters-properties	tile 3 1 1	0	cbf29ce484222325
+clusters-properties	tile 3 1 2	3	0f80f34a4ca5f5cb
+clusters-properties	tile 3 1 3	5	07735ca8a9af04aa
+clusters-properties	tile 3 1 4	1	d27b498713d5a4ee
+clusters-properties	tile 3 1 5	1	398ac59841537a45
+clusters-properties	tile 3 1 6	3	50c9ee498621dc97
+clusters-properties	tile 3 1 7	0	cbf29ce484222325
+clusters-properties	tile 3 2 0	0	cbf29ce484222325
+clusters-properties	tile 3 2 1	1	b301a8f0be3a7595
+clusters-properties	tile 3 2 2	9	91ef8c03a2a803ee
+clusters-properties	tile 3 2 3	16	609f1334c5c58fc5
+clusters-properties	tile 3 2 4	12	58c33431cd21b9f5
+clusters-properties	tile 3 2 5	7	fbbd6c7b6f01987f
+clusters-properties	tile 3 2 6	0	cbf29ce484222325
+clusters-properties	tile 3 2 7	0	cbf29ce484222325
+clusters-properties	tile 3 3 0	1	153f38722408a099
+clusters-properties	tile 3 3 1	3	603855128f84ca5f
+clusters-properties	tile 3 3 2	6	03df5baf1680152b
+clusters-properties	tile 3 3 3	9	00f7294ac933b5ba
+clusters-properties	tile 3 3 4	8	e965f204d2a02799
+clusters-properties	tile 3 3 5	0	cbf29ce484222325
+clusters-properties	tile 3 3 6	0	cbf29ce484222325
+clusters-properties	tile 3 3 7	0	cbf29ce484222325
+clusters-properties	tile 3 4 0	0	cbf29ce484222325
+clusters-properties	tile 3 4 1	1	1adeb0d136713858
+clusters-properties	tile 3 4 2	3	6e9148219d943c11
+clusters-properties	tile 3 4 3	7	b0ff900cb99f288a
+clusters-properties	tile 3 4 4	9	bce692c729ebfeea
+clusters-properties	tile 3 4 5	1	55ed79be1d16b034
+clusters-properties	tile 3 4 6	0	cbf29ce484222325
+clusters-properties	tile 3 4 7	0	cbf29ce484222325
+clusters-properties	tile 3 5 0	0	cbf29ce484222325
+clusters-properties	tile 3 5 1	0	cbf29ce484222325
+clusters-properties	tile 3 5 2	0	cbf29ce484222325
+clusters-properties	tile 3 5 3	5	f28137034285d6ff
+clusters-properties	tile 3 5 4	4	5833843f35e03511
+clusters-properties	tile 3 5 5	0	cbf29ce484222325
+clusters-properties	tile 3 5 6	0	cbf29ce484222325
+clusters-properties	tile 3 5 7	0	cbf29ce484222325
+clusters-properties	tile 3 6 0	0	cbf29ce484222325
+clusters-properties	tile 3 6 1	0	cbf29ce484222325
+clusters-properties	tile 3 6 2	2	184c82e45d494a01
+clusters-properties	tile 3 6 3	4	c230586670199e3a
+clusters-properties	tile 3 6 4	8	de7be5a6d95563dc
+clusters-properties	tile 3 6 5	5	efd781f1015c5314
+clusters-properties	tile 3 6 6	1	c0af77f4c0d4efd6
+clusters-properties	tile 3 6 7	0	cbf29ce484222325
+clusters-properties	tile 3 7 0	0	cbf29ce484222325
+clusters-properties	tile 3 7 1	1	7d5567242a0c6889
+clusters-properties	tile 3 7 2	8	a21695008df24dbd
+clusters-properties	tile 3 7 3	9	fdca2d515e71b380
+clusters-properties	tile 3 7 4	15	cfef0aebadcb026d
+clusters-properties	tile 3 7 5	7	6e9fbcf25c8a6168
+clusters-properties	tile 3 7 6	1	b9715365022ca0bd
+clusters-properties	tile 3 7 7	0	cbf29ce484222325
+clusters-properties	tile 5 19 9	0	cbf29ce484222325
+clusters-properties	tile 6 17 24	0	cbf29ce484222325
+clusters-properties	tile 6 0 20	0	cbf29ce484222325
+clusters-properties	tile 7 37 48	1	14795473889d75db
+clusters-properties	tile 7 0 60	0	cbf29ce484222325
+clusters-properties	tile 7 127 60	0	cbf29ce484222325
+clusters-properties	tile 8 60 95	0	cbf29ce484222325
+clusters-properties	tile 9 148 192	0	cbf29ce484222325
+clusters-properties	tile 9 0 170	0	cbf29ce484222325
+clusters-properties	tile 12 1171 1566	0	cbf29ce484222325
+clusters-properties	tile 13 2342 3133	0	cbf29ce484222325
+clusters-properties	tile 13 2343 3133	0	cbf29ce484222325
+clusters-properties	tile 14 2620 6332	0	cbf29ce484222325
+clusters-properties	tile 18 41929 101320	0	cbf29ce484222325
+clusters-properties	tile 19 0 0	0	cbf29ce484222325
+clusters-properties	tile 20 167719 405281	0	cbf29ce484222325
+clusters-properties	tile 2 7 1	0	cbf29ce484222325
+clusters-properties	tile 3 1 9	0	cbf29ce484222325
+clusters-properties	children 1	7	625ba76d14cce6a9
+clusters-properties	leaves 1	7	7e87d1e22c6991b5
+clusters-properties	children 65	4	fa7cb920c3e57053
+clusters-properties	leaves 65	7	b386044eb94653f6
+clusters-properties	children 129	2	df8d2a0f886ed42f
+clusters-properties	leaves 129	2	9c85400bbfd176e4
+clusters-properties	children 257	3	beb137653740272d
+clusters-properties	leaves 257	4	fd18e5df452e76e1
+clusters-properties	children 353	2	1b7324690d8eb963
+clusters-properties	leaves 353	7	130576b3efae532e
+clusters-properties	children 385	3	7433723f6012c1bc
+clusters-properties	leaves 385	0	cbf29ce484222325
+clusters-properties	children 802	4	78538808c4a2336e
+clusters-properties	leaves 802	3	f35fcdc34ff501b9
+clusters-properties	children 545	4	45cdad42d792ea73
+clusters-properties	leaves 545	7	97c22ed5ace68b5f
+clusters-properties	children 353	2	1b7324690d8eb963
+clusters-properties	leaves 353	7	130576b3efae532e
+clusters-properties	children 545	4	45cdad42d792ea73
+clusters-properties	leaves 545	7	97c22ed5ace68b5f
+clusters-properties	children 129	2	df8d2a0f886ed42f
+clusters-properties	leaves 129	2	9c85400bbfd176e4
+clusters-properties	children 385	3	7433723f6012c1bc
+clusters-properties	leaves 385	0	cbf29ce484222325
+clusters-properties	children 802	4	78538808c4a2336e
+clusters-properties	leaves 802	3	f35fcdc34ff501b9
+clusters-properties	children 2	6	eacc443426a6f3a8
+clusters-properties	leaves 2	7	7e87d1e22c6991b5
+clusters-properties	children 66	6	649e52654f97b605
+clusters-properties	leaves 66	7	ed24bedcad5ca1fd
+clusters-properties	children 130	2	ae3f642cf2a75258
+clusters-properties	leaves 130	6	5a4a0f11c95c6d9a
+clusters-properties	children 258	2	020ef1951b8194e6
+clusters-properties	leaves 258	3	35505774435b140c
+clusters-properties	children 418	4	ba53fd752a1a4869
+clusters-properties	leaves 418	5	25c37dd9ab46dacc
+clusters-properties	children 674	5	4b1a1901fb7c2efc
+clusters-properties	leaves 674	2	ae04936b1f849e6d
+clusters-properties	children 802	4	78538808c4a2336e
+clusters-properties	leaves 802	3	f35fcdc34ff501b9
+clusters-properties	children 1314	5	f26ad1eae987e2a4
+clusters-properties	leaves 1314	7	a31abe1f81c302b6
+clusters-properties	children 1666	3	02941bf1ff143e36
+clusters-properties	leaves 1666	4	7c92c0470593072e
+clusters-properties	children 2	6	eacc443426a6f3a8
+clusters-properties	leaves 2	7	7e87d1e22c6991b5
+clusters-properties	children 66	6	649e52654f97b605
+clusters-properties	leaves 66	7	ed24bedcad5ca1fd
+clusters-properties	children 130	2	ae3f642cf2a75258
+clusters-properties	leaves 130	6	5a4a0f11c95c6d9a
+clusters-properties	children 162	2	1864a7be1c5ed304
+clusters-properties	leaves 162	1	bdf48fc56e27bc79
+clusters-properties	children 258	2	020ef1951b8194e6
+clusters-properties	leaves 258	3	35505774435b140c
+clusters-properties	children 418	4	ba53fd752a1a4869
+clusters-properties	leaves 418	5	25c37dd9ab46dacc
+clusters-properties	children 802	4	78538808c4a2336e
+clusters-properties	leaves 802	3	f35fcdc34ff501b9
+clusters-properties	children 1314	5	f26ad1eae987e2a4
+clusters-properties	leaves 1314	7	a31abe1f81c302b6
+clusters-properties	children 98	6	68f340748a91744c
+clusters-properties	leaves 98	7	b386044eb94653f6
+clusters-properties	children 130	2	ae3f642cf2a75258
+clusters-properties	leaves 130	6	5a4a0f11c95c6d9a
+clusters-properties	children 418	4	ba53fd752a1a4869
+clusters-properties	leaves 418	5	25c37dd9ab46dacc
+clusters-properties	children 674	5	4b1a1901fb7c2efc
+clusters-properties	leaves 674	2	ae04936b1f849e6d
+clusters-properties	children 1058	5	c4d56cfd60588102
+clusters-properties	leaves 1058	7	394340ca8a765e2f
+clusters-properties	children 1314	5	f26ad1eae987e2a4
+clusters-properties	leaves 1314	7	a31abe1f81c302b6
+clusters-properties	children 1666	3	02941bf1ff143e36
+clusters-properties	leaves 1666	4	7c92c0470593072e
+clusters-properties	children 802	4	78538808c4a2336e
+clusters-properties	leaves 802	3	f35fcdc34ff501b9
+clusters-properties	children 98	6	68f340748a91744c
+clusters-properties	leaves 98	7	b386044eb94653f6
+clusters-properties	children 130	2	ae3f642cf2a75258
+clusters-properties	leaves 130	6	5a4a0f11c95c6d9a
+clusters-properties	children 418	4	ba53fd752a1a4869
+clusters-properties	leaves 418	5	25c37dd9ab46dacc
+clusters-properties	children 1058	5	c4d56cfd60588102
+clusters-properties	leaves 1058	7	394340ca8a765e2f
+clusters-properties	children 1314	5	f26ad1eae987e2a4
+clusters-properties	leaves 1314	7	a31abe1f81c302b6
+clusters-properties	children 802	4	78538808c4a2336e
+clusters-properties	leaves 802	3	f35fcdc34ff501b9
+clusters-properties	children 355	3	718eaa44f43525cc
+clusters-properties	leaves 355	6	033b4ab7c9589947
+clusters-properties	children 387	3	793e16f3c2030b30
+clusters-properties	leaves 387	0	cbf29ce484222325
+clusters-properties	children 420	3	42de2d9f594cfe12
+clusters-properties	leaves 420	0	cbf29ce484222325
+clusters-properties	children 1027	3	29827da00a792f86
+clusters-properties	leaves 1027	0	cbf29ce484222325
+clusters-properties	children 3	5	405e94708a21bad3
+clusters-properties	leaves 3	2	40dc1aec610e7e8a
+clusters-properties	children 2372	4	89f13eed59e79d25
+clusters-properties	leaves 2372	1	b8d798296f4e7e03
+clusters-properties	children 2051	2	c0e46128319eedb5
+clusters-properties	leaves 2051	6	5bc9690edfa9e189
+clusters-properties	children 1027	3	29827da00a792f86
+clusters-properties	leaves 1027	0	cbf29ce484222325
+clusters-properties	children 2372	4	89f13eed59e79d25
+clusters-properties	leaves 2372	1	b8d798296f4e7e03
+clusters-properties	children 2051	2	c0e46128319eedb5
+clusters-properties	leaves 2051	6	5bc9690edfa9e189
+clusters-properties	children 227	3	a9ef25745fbc260f
+clusters-properties	leaves 227	0	cbf29ce484222325
+clusters-properties	children 3652	3	bc950dfdd4a0f672
+clusters-properties	leaves 3652	0	cbf29ce484222325
+clusters-properties	children 675	3	c7d0a21c876cba5d
+clusters-properties	leaves 675	0	cbf29ce484222325
+clusters-properties	children 355	3	718eaa44f43525cc
+clusters-properties	leaves 355	6	033b4ab7c9589947
+clusters-properties	children 3	5	405e94708a21bad3
+clusters-properties	leaves 3	2	40dc1aec610e7e8a
+clusters-properties	children 67	4	0ebbb2db89154c4d
+clusters-properties	leaves 67	7	96fbce78112d1ed0
+clusters-properties	children 675	3	c7d0a21c876cba5d
+clusters-properties	leaves 675	0	cbf29ce484222325
+clusters-properties	children 579	4	9be16b5b78de3729
+clusters-properties	leaves 579	1	02c00752290cd3bf
+clusters-properties	children 67	4	0ebbb2db89154c4d
+clusters-properties	leaves 67	7	96fbce78112d1ed0
+clusters-properties	children 99	4	ae9ae1f2bcc0bb65
+clusters-properties	leaves 99	5	5b6549c083ae15c6
+clusters-properties	children 1315	3	105c9e302a1f1edf
+clusters-properties	leaves 1315	0	cbf29ce484222325
+clusters-properties	children 3652	3	bc950dfdd4a0f672
+clusters-properties	leaves 3652	0	cbf29ce484222325
+clusters-properties	children 675	3	c7d0a21c876cba5d
+clusters-properties	leaves 675	0	cbf29ce484222325
+clusters-properties	children 995	2	2ef5448cb1fb35c6
+clusters-properties	leaves 995	2	37722de2a13e066f
+clusters-properties	children 163	3	7ca6a5a4e6e5cebe
+clusters-properties	leaves 163	2	f3491ce7a8a7ebe8
+clusters-properties	children 675	3	c7d0a21c876cba5d
+clusters-properties	leaves 675	0	cbf29ce484222325
+clusters-properties	children 612	3	00a07747b15bdb10
+clusters-properties	leaves 612	0	cbf29ce484222325
+clusters-properties	children 995	2	2ef5448cb1fb35c6
+clusters-properties	leaves 995	2	37722de2a13e066f
+clusters-properties	children 163	3	7ca6a5a4e6e5cebe
+clusters-properties	leaves 163	2	f3491ce7a8a7ebe8
+clusters-properties	children 195	4	356552f12b4929ca
+clusters-properties	leaves 195	3	dff5e542c54b9839
+clusters-properties	children 1667	2	2189090a03f347ac
+clusters-properties	leaves 1667	2	e2805f5656bf60f3
+clusters-properties	children 2627	5	1703bf76de5695f3
+clusters-properties	leaves 2627	2	0c4a0dfcd2be33eb
+clusters-properties	children 2372	4	89f13eed59e79d25
+clusters-properties	leaves 2372	1	b8d798296f4e7e03
+clusters-properties	children 2051	2	c0e46128319eedb5
+clusters-properties	leaves 2051	6	5bc9690edfa9e189
+clusters-properties	children 1027	3	29827da00a792f86
+clusters-properties	leaves 1027	0	cbf29ce484222325
+clusters-properties	children 1699	3	2f86ebaf2f4d37b1
+clusters-properties	leaves 1699	2	21a03185fa314882
+clusters-properties	children 1667	2	2189090a03f347ac
+clusters-properties	leaves 1667	2	e2805f5656bf60f3
+clusters-properties	children 1443	5	5299e8caf2ae1810
+clusters-properties	leaves 1443	2	43b2f6900e28d058
+clusters-properties	children 2372	4	89f13eed59e79d25
+clusters-properties	leaves 2372	1	b8d798296f4e7e03
+clusters-properties	children 2051	2	c0e46128319eedb5
+clusters-properties	leaves 2051	6	5bc9690edfa9e189
+clusters-properties	children 1603	3	cec3a442ae0b2cc4
+clusters-properties	leaves 1603	0	cbf29ce484222325
+clusters-properties	children 1027	3	29827da00a792f86
+clusters-properties	leaves 1027	0	cbf29ce484222325
+case	clusters-identity	supercluster/places.json	identity	{"cluster": true, "promoteId": "name"}
+clusters-identity	tile 0 0 0	23	673716248287760a
+clusters-identity	tile 1 0 0	22	09823e266c05e326
+clusters-identity	tile 1 0 1	12	dc9bd680e9b46c28
+clusters-identity	tile 1 1 0	10	a476fea9698cfb3f
+clusters-identity	tile 1 1 1	10	a6fc57983c5bee0c
+clusters-identity	tile 2 0 0	7	5895f397c058a802
+clusters-identity	tile 2 0 1	19	dae9733696679c88
+clusters-identity	tile 2 0 2	11	95e7c165dc6da7ff
+clusters-identity	tile 2 0 3	3	c97120b91cfc5da3
+clusters-identity	tile 2 1 0	7	e5592a58d72b1eed
+clusters-identity	tile 2 1 1	8	6a851bbf6a7d4fe1
+clusters-identity	tile 2 1 2	7	bec58a468801eee5
+clusters-identity	tile 2 1 3	0	cbf29ce484222325
+clusters-identity	tile 2 2 0	2	92d2054fae5efe2b
+clusters-identity	tile 2 2 1	5	463d41168ed3f9bf
+clusters-identity	tile 2 2 2	10	5ce7564a1d3bcede
+clusters-identity	tile 2 2 3	0	cbf29ce484222325
+clusters-identity	tile 2 3 0	0	cbf29ce484222325
+clusters-identity	tile 2 3 1	4	08baddd350389e88
+clusters-identity	tile 2 3 2	4	7f508d978a88a973
+clusters-identity	tile 2 3 3	0	cbf29ce484222325
+clusters-identity	tile 3 0 0	1	157272aa90ff1454
+clusters-identity	tile 3 0 1	2	0df9c10475a84427
+clusters-identity	tile 3 0 2	11	9cb0349a32811e23
+clusters-identity	tile 3 0 3	6	044a1cac19649b36
+clusters-identity	tile 3 0 4	2	3346e0b4167d63b7
+clusters-identity	tile 3 0 5	3	374ca74d526223e7
+clusters-identity	tile 3 0 6	3	6b5c24823f5580a0
+clusters-identity	tile 3 0 7	0	cbf29ce484222325
+clusters-identity	tile 3 1 0	1	8ba84304f87f24c4
+clusters-identity	tile 3 1 1	4	7b8d43706fded36e
+clusters-identity	tile 3 1 2	3	0973c3f2c8c7d85f
+clusters-identity	tile 3 1 3	8	b3d957c17b4c2761
+clusters-identity	tile 3 1 4	0	cbf29ce484222325
+clusters-identity	tile 3 1 5	6	a3e9c96ad72883e9
+clusters-identity	tile 3 1 6	4	9ea33f1d57f0a79d
+clusters-identity	tile 3 1 7	0	cbf29ce484222325
+clusters-identity	tile 3 2 0	2	c261942b0eb865aa
+clusters-identity	tile 3 2 1	2	9bb26f1cc9f7963a
+clusters-identity	tile 3 2 2	0	cbf29ce484222325
+clusters-identity	tile 3 2 3	0	cbf29ce484222325
+clusters-identity	tile 3 2 4	5	6b94ef09fd6ce2d1
+clusters-identity	tile 3 2 5	2	c863a2a79247d649
+clusters-identity	tile 3 2 6	0	cbf29ce484222325
+clusters-identity	tile 3 2 7	0	cbf29ce484222325
+clusters-identity	tile 3 3 0	2	9aa2b41984d0d2fa
+clusters-identity	tile 3 3 1	5	2fd9b91aff771f34
+clusters-identity	tile 3 3 2	5	fea464e293523751
+clusters-identity	tile 3 3 3	3	49b25fd6672a5736
+clusters-identity	tile 3 3 4	0	cbf29ce484222325
+clusters-identity	tile 3 3 5	0	cbf29ce484222325
+clusters-identity	tile 3 3 6	0	cbf29ce484222325
+clusters-identity	tile 3 3 7	0	cbf29ce484222325
+clusters-identity	tile 3 4 0	0	cbf29ce484222325
+clusters-identity	tile 3 4 1	0	cbf29ce484222325
+clusters-identity	tile 3 4 2	1	4fc2d06a374ca284
+clusters-identity	tile 3 4 3	1	5915dbaf409ef537
+clusters-identity	tile 3 4 4	3	072266cb063d13b8
+clusters-identity	tile 3 4 5	1	3fac4be4d4fd853e
+clusters-identity	tile 3 4 6	0	cbf29ce484222325
+clusters-identity	tile 3 4 7	0	cbf29ce484222325
+clusters-identity	tile 3 5 0	1	3474578cf8e73cc1
+clusters-identity	tile 3 5 1	0	cbf29ce484222325
+clusters-identity	tile 3 5 2	2	d9b6f8379da75cc2
+clusters-identity	tile 3 5 3	2	41bcadbf4b7f286e
+clusters-identity	tile 3 5 4	4	3ec18cddbe7f7766
+clusters-identity	tile 3 5 5	4	49af8e61016b60a8
+clusters-identity	tile 3 5 6	0	cbf29ce484222325
+clusters-identity	tile 3 5 7	0	cbf29ce484222325
+clusters-identity	tile 3 6 0	0	cbf29ce484222325
+clusters-identity	tile 3 6 1	0	cbf29ce484222325
+clusters-identity	tile 3 6 2	1	c84b3cab4ca94322
+clusters-identity	tile 3 6 3	4	1c7248c5691de520
+clusters-identity	tile 3 6 4	3	87c2cc4890f9f640
+clusters-identity	tile 3 6 5	1	6ec4c7536a56e767
+clusters-identity	tile 3 6 6	0	cbf29ce484222325
+clusters-identity	tile 3 6 7	0	cbf29ce484222325
+clusters-identity	tile 3 7 0	0	cbf29ce484222325
+clusters-identity	tile 3 7 1	0	cbf29ce484222325
+clusters-identity	tile 3 7 2	0	cbf29ce484222325
+clusters-identity	tile 3 7 3	2	afbd3eea3e3bbb4a
+clusters-identity	tile 3 7 4	0	cbf29ce484222325
+clusters-identity	tile 3 7 5	0	cbf29ce484222325
+clusters-identity	tile 3 7 6	0	cbf29ce484222325
+clusters-identity	tile 3 7 7	0	cbf29ce484222325
+clusters-identity	tile 5 19 9	0	cbf29ce484222325
+clusters-identity	tile 6 17 24	0	cbf29ce484222325
+clusters-identity	tile 6 0 20	0	cbf29ce484222325
+clusters-identity	tile 7 37 48	0	cbf29ce484222325
+clusters-identity	tile 7 0 60	0	cbf29ce484222325
+clusters-identity	tile 7 127 60	0	cbf29ce484222325
+clusters-identity	tile 8 60 95	0	cbf29ce484222325
+clusters-identity	tile 9 148 192	0	cbf29ce484222325
+clusters-identity	tile 9 0 170	0	cbf29ce484222325
+clusters-identity	tile 12 1171 1566	0	cbf29ce484222325
+clusters-identity	tile 13 2342 3133	0	cbf29ce484222325
+clusters-identity	tile 13 2343 3133	0	cbf29ce484222325
+clusters-identity	tile 14 2620 6332	0	cbf29ce484222325
+clusters-identity	tile 18 41929 101320	0	cbf29ce484222325
+clusters-identity	tile 19 0 0	0	cbf29ce484222325
+clusters-identity	tile 20 167719 405281	0	cbf29ce484222325
+clusters-identity	tile 2 7 1	0	cbf29ce484222325
+clusters-identity	tile 3 1 9	0	cbf29ce484222325
+clusters-identity	children 1	4	02260bd7bf74a31d
+clusters-identity	leaves 1	7	5d54e0081721549e
+clusters-identity	children 33	3	a42f8777c9ebc2fa
+clusters-identity	leaves 33	7	fb1048394608354f
+clusters-identity	children 65	3	3b365b200e929bbd
+clusters-identity	leaves 65	6	8f68fa0071f25eae
+clusters-identity	children 97	3	5af19d1cb27eccec
+clusters-identity	leaves 97	3	1cfc3326869357fe
+clusters-identity	children 129	5	7a074d421e3afb48
+clusters-identity	leaves 129	7	f13b0140845e7066
+clusters-identity	children 225	2	34d4b90617be390e
+clusters-identity	leaves 225	1	ece9ffce5567d924
+clusters-identity	children 289	3	6435275e68a0d3bd
+clusters-identity	leaves 289	1	0dfba7deea75510e
+clusters-identity	children 385	3	0b97f4ea0239e3b1
+clusters-identity	leaves 385	1	4242bc0a96a015e4
+clusters-identity	children 449	2	a2a6a70c56ed5a11
+clusters-identity	leaves 449	0	cbf29ce484222325
+clusters-identity	children 481	2	f734cf96c073e342
+clusters-identity	leaves 481	1	f769ccccda201931
+clusters-identity	children 546	2	0cfc07c44d3b182b
+clusters-identity	leaves 546	0	cbf29ce484222325
+clusters-identity	children 578	2	85e856ffa603e20b
+clusters-identity	leaves 578	0	cbf29ce484222325
+clusters-identity	children 770	2	a6276108a909f2b9
+clusters-identity	leaves 770	0	cbf29ce484222325
+clusters-identity	children 1090	2	b6cc8157327ae894
+clusters-identity	leaves 1090	0	cbf29ce484222325
+clusters-identity	children 1379	2	8211678fcf8a86c9
+clusters-identity	leaves 1379	0	cbf29ce484222325
+clusters-identity	children 1826	2	e9af97529546ab37
+clusters-identity	leaves 1826	0	cbf29ce484222325
+clusters-identity	children 2	2	0c42b087a5357cf9
+clusters-identity	leaves 2	0	cbf29ce484222325
+clusters-identity	children 34	2	c963c3e1e20972bb
+clusters-identity	leaves 34	5	4054f11fa850c94b
+clusters-identity	children 162	6	820da7ba9753147d
+clusters-identity	leaves 162	4	ec0b51e01489c088
+clusters-identity	children 194	2	d569373e8fb69b13
+clusters-identity	leaves 194	0	cbf29ce484222325
+clusters-identity	children 354	2	d5cb188858befe00
+clusters-identity	leaves 354	0	cbf29ce484222325
+clusters-identity	children 418	2	32fa8c0ad74bc0de
+clusters-identity	leaves 418	0	cbf29ce484222325
+clusters-identity	children 546	2	0cfc07c44d3b182b
+clusters-identity	leaves 546	0	cbf29ce484222325
+clusters-identity	children 770	2	a6276108a909f2b9
+clusters-identity	leaves 770	0	cbf29ce484222325
+clusters-identity	children 866	2	950eed364d0cd91e
+clusters-identity	leaves 866	4	0f95610f25ccede1
+clusters-identity	children 1090	2	b6cc8157327ae894
+clusters-identity	leaves 1090	0	cbf29ce484222325
+clusters-identity	children 1410	2	59fa27b7caf95904
+clusters-identity	leaves 1410	0	cbf29ce484222325
+clusters-identity	children 1826	2	e9af97529546ab37
+clusters-identity	leaves 1826	0	cbf29ce484222325
+clusters-identity	children 66	2	948797f7f34b2325
+clusters-identity	leaves 66	0	cbf29ce484222325
+clusters-identity	children 259	2	4ff969a932c6a20e
+clusters-identity	leaves 259	0	cbf29ce484222325
+clusters-identity	children 546	2	0cfc07c44d3b182b
+clusters-identity	leaves 546	0	cbf29ce484222325
+clusters-identity	children 578	2	85e856ffa603e20b
+clusters-identity	leaves 578	0	cbf29ce484222325
+clusters-identity	children 1602	2	9d5198f316e4abf3
+clusters-identity	leaves 1602	1	5a40189d37403eda
+clusters-identity	children 2019	2	e0d6f4399db15766
+clusters-identity	leaves 2019	0	cbf29ce484222325
+clusters-identity	children 1826	2	e9af97529546ab37
+clusters-identity	leaves 1826	0	cbf29ce484222325
+clusters-identity	children 1890	2	8ffe987af313439e
+clusters-identity	leaves 1890	0	cbf29ce484222325
+clusters-identity	children 98	2	46ed830c25334c80
+clusters-identity	leaves 98	0	cbf29ce484222325
+clusters-identity	children 418	2	32fa8c0ad74bc0de
+clusters-identity	leaves 418	0	cbf29ce484222325
+clusters-identity	children 1026	2	1f4326b9270ae9c2
+clusters-identity	leaves 1026	0	cbf29ce484222325
+clusters-identity	children 1379	2	8211678fcf8a86c9
+clusters-identity	leaves 1379	0	cbf29ce484222325
+clusters-identity	children 290	2	b6dbab4c50dec81d
+clusters-identity	leaves 290	0	cbf29ce484222325
+clusters-identity	children 674	2	706b2320e182eb96
+clusters-identity	leaves 674	0	cbf29ce484222325
+clusters-identity	children 1283	2	f286ce5dad645857
+clusters-identity	leaves 1283	0	cbf29ce484222325
+clusters-identity	children 1379	2	8211678fcf8a86c9
+clusters-identity	leaves 1379	0	cbf29ce484222325
+clusters-identity	children 1730	2	e758a0306011f769
+clusters-identity	leaves 1730	0	cbf29ce484222325
+clusters-identity	children 163	2	d62422d61e40d61d
+clusters-identity	leaves 163	0	cbf29ce484222325
+clusters-identity	children 1477	2	89065b160e3faa7e
+clusters-identity	leaves 1477	0	cbf29ce484222325
+clusters-identity	children 227	2	aa1815e709c4f774
+clusters-identity	leaves 227	0	cbf29ce484222325
+clusters-identity	children 1091	3	54d3457c11c15b3e
+clusters-identity	leaves 1091	4	e141db20d21929fe
+clusters-identity	children 995	2	40caa5abb629f097
+clusters-identity	leaves 995	2	c71e0b2c1056532c
+clusters-identity	children 2019	2	e0d6f4399db15766
+clusters-identity	leaves 2019	0	cbf29ce484222325
+clusters-identity	children 1923	2	f266f5314df20c12
+clusters-identity	leaves 1923	0	cbf29ce484222325
+clusters-identity	children 2500	2	b5737ae300aa0e9a
+clusters-identity	leaves 2500	0	cbf29ce484222325
+clusters-identity	children 2019	2	e0d6f4399db15766
+clusters-identity	leaves 2019	0	cbf29ce484222325
+clusters-identity	children 259	2	4ff969a932c6a20e
+clusters-identity	leaves 259	0	cbf29ce484222325
+clusters-identity	children 899	2	d2be477ddf2423b3
+clusters-identity	leaves 899	0	cbf29ce484222325
+clusters-identity	children 2500	2	b5737ae300aa0e9a
+clusters-identity	leaves 2500	0	cbf29ce484222325
+clusters-identity	children 1283	2	f286ce5dad645857
+clusters-identity	leaves 1283	0	cbf29ce484222325
+clusters-identity	children 2276	2	3dae07f9f0d6e21e
+clusters-identity	leaves 2276	0	cbf29ce484222325
+clusters-identity	children 292	2	bab2287e2259a4fc
+clusters-identity	leaves 292	0	cbf29ce484222325
+clusters-identity	children 1379	2	8211678fcf8a86c9
+clusters-identity	leaves 1379	0	cbf29ce484222325
+clusters-identity	children 99	2	bb3d82a321242fad
+clusters-identity	leaves 99	0	cbf29ce484222325
+clusters-identity	children 739	2	495023c91dba911c
+clusters-identity	leaves 739	0	cbf29ce484222325

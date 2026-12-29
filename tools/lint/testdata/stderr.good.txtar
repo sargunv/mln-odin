@@ -1,0 +1,38 @@
+# Formatting into memory, the marked platform-log fallback, test code and tools.
+-- engine/a.odin --
+package mln_engine
+
+import "core:fmt"
+import "core:strings"
+
+f :: proc(b: ^strings.Builder, x: int) -> string {
+	fmt.sbprintf(b, "%d", x)
+	return fmt.tprintf("%d", x)
+}
+
+// lint: stderr (platform log)
+platform_log :: proc(line: string) {
+	fmt.eprintln(line)
+}
+-- engine/a_test.odin --
+#+test
+#+private file
+package mln_engine
+
+import "core:fmt"
+import "core:log"
+
+helper :: proc() {
+	fmt.println("tests may print")
+	log.info("and log")
+}
+-- tools/gen/main.odin --
+package mln_tools_gen
+
+import "core:fmt"
+import "core:os"
+
+main :: proc() {
+	fmt.println("tools print")
+	fmt.fprintln(os.stderr, "and write to stderr")
+}

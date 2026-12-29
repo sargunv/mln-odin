@@ -1,0 +1,72 @@
+file 120
+file_ref error Invalid sfnt version 0xDEADBEEF |
+collection error Invalid ttc tag {0xDE}{0xAD}{0xBE}{0xEF}
+ttc_header tag {0xDE}{0xAD}{0xBE}{0xEF} version 2.16 num_fonts 0
+fonts 0
+font 0 error Invalid sfnt version 0xDEADBEEF
+trunc 0 error An offset was out of bounds |
+trunc 1 error An offset was out of bounds |
+trunc 2 error An offset was out of bounds |
+trunc 3 error An offset was out of bounds |
+trunc 4 error An offset was out of bounds |
+trunc 5 error An offset was out of bounds |
+trunc 6 error An offset was out of bounds |
+trunc 7 error An offset was out of bounds |
+trunc 8 error An offset was out of bounds |
+trunc 9 error An offset was out of bounds |
+trunc 10 error An offset was out of bounds |
+trunc 11 error An offset was out of bounds |
+trunc 12 error Invalid sfnt version 0xDEADBEEF |
+trunc 13 error Invalid sfnt version 0xDEADBEEF |
+trunc 14 error Invalid sfnt version 0xDEADBEEF |
+trunc 15 error Invalid sfnt version 0xDEADBEEF |
+trunc 16 error Invalid sfnt version 0xDEADBEEF |
+trunc 17 error Invalid sfnt version 0xDEADBEEF |
+trunc 18 error Invalid sfnt version 0xDEADBEEF |
+trunc 19 error Invalid sfnt version 0xDEADBEEF |
+trunc 20 error Invalid sfnt version 0xDEADBEEF |
+trunc 21 error Invalid sfnt version 0xDEADBEEF |
+trunc 22 error Invalid sfnt version 0xDEADBEEF |
+trunc 23 error Invalid sfnt version 0xDEADBEEF |
+trunc 24 error Invalid sfnt version 0xDEADBEEF |
+trunc 25 error Invalid sfnt version 0xDEADBEEF |
+trunc 26 error Invalid sfnt version 0xDEADBEEF |
+trunc 27 error Invalid sfnt version 0xDEADBEEF |
+trunc 28 error Invalid sfnt version 0xDEADBEEF |
+trunc 29 error Invalid sfnt version 0xDEADBEEF |
+trunc 30 error Invalid sfnt version 0xDEADBEEF |
+trunc 31 error Invalid sfnt version 0xDEADBEEF |
+trunc 32 error Invalid sfnt version 0xDEADBEEF |
+trunc 33 error Invalid sfnt version 0xDEADBEEF |
+trunc 34 error Invalid sfnt version 0xDEADBEEF |
+trunc 35 error Invalid sfnt version 0xDEADBEEF |
+trunc 36 error Invalid sfnt version 0xDEADBEEF |
+trunc 37 error Invalid sfnt version 0xDEADBEEF |
+trunc 38 error Invalid sfnt version 0xDEADBEEF |
+trunc 39 error Invalid sfnt version 0xDEADBEEF |
+trunc 40 error Invalid sfnt version 0xDEADBEEF |
+trunc 41 error Invalid sfnt version 0xDEADBEEF |
+trunc 42 error Invalid sfnt version 0xDEADBEEF |
+trunc 43 error Invalid sfnt version 0xDEADBEEF |
+trunc 44 error Invalid sfnt version 0xDEADBEEF |
+trunc 45 error Invalid sfnt version 0xDEADBEEF |
+trunc 46 error Invalid sfnt version 0xDEADBEEF |
+trunc 47 error Invalid sfnt version 0xDEADBEEF |
+trunc 48 error Invalid sfnt version 0xDEADBEEF |
+trunc 49 error Invalid sfnt version 0xDEADBEEF |
+trunc 50 error Invalid sfnt version 0xDEADBEEF |
+trunc 51 error Invalid sfnt version 0xDEADBEEF |
+trunc 52 error Invalid sfnt version 0xDEADBEEF |
+trunc 53 error Invalid sfnt version 0xDEADBEEF |
+trunc 54 error Invalid sfnt version 0xDEADBEEF |
+trunc 55 error Invalid sfnt version 0xDEADBEEF |
+trunc 56 error Invalid sfnt version 0xDEADBEEF |
+trunc 57 error Invalid sfnt version 0xDEADBEEF |
+trunc 58 error Invalid sfnt version 0xDEADBEEF |
+trunc 59 error Invalid sfnt version 0xDEADBEEF |
+trunc 60 error Invalid sfnt version 0xDEADBEEF |
+trunc 61 error Invalid sfnt version 0xDEADBEEF |
+trunc 62 error Invalid sfnt version 0xDEADBEEF |
+trunc 63 error Invalid sfnt version 0xDEADBEEF |
+trunc 64 error Invalid sfnt version 0xDEADBEEF |
+trunc 120 error Invalid sfnt version 0xDEADBEEF |

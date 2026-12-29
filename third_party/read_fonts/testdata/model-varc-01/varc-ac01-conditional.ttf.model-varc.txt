@@ -1,0 +1,125 @@
+location 0 source=Varc
+glyph 1 size=880
+  units Ok n=24 M42ac0000,438e0000 Q433f0000,43988000,43870000,43ab0000 Q43ae8000,43bd8000,43c90000,43d80000 Q43e38000,43f28000,43f0c000,440aa000 Q43fe0000,441c0000,43fe0000,44314000 L43fe0000,443a8000 L42a00000,443a8000 L42a00000,44290000 L43e80000,44290000 L43d50000,442c0000 Q43d50000,441c4000,43c98000,440ee000 Q43be0000,44018000,43a74000,43ed8000 Q43908000,43d80000,435c0000,43c80000 Q43170000,43b80000,426c0000,43ad8000 Z M443b4000,c2ba0000 L443b4000,433a0000 L443b4000,436c0000 L43440000,436c0000 L43440000,43260000 L44320000,43260000 L4428c000,43360000 L4428c000,c2ba0000 Z
+  16 Ok n=24 fnv=04b8127c6ff6a4bf
+  37.5 Ok n=24 fnv=eb7007f3e1e628a5
+  extents 426b1b18,443a8000,442c9756,4451deb0
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+glyph 2 size=852
+  units Ok n=15 M42ac0000,438e0000 Q433f0000,43988000,43870000,43ab0000 Q43ae8000,43bd8000,43c90000,43d80000 Q43e38000,43f28000,43f0c000,440aa000 Q43fe0000,441c0000,43fe0000,44314000 L43fe0000,443a8000 L42a00000,443a8000 L42a00000,44290000 L43e80000,44290000 L43d50000,442c0000 Q43d50000,441c4000,43c98000,440ee000 Q43be0000,44018000,43a74000,43ed8000 Q43908000,43d80000,435c0000,43c80000 Q43170000,43b80000,426c0000,43ad8000 Z
+  16 Ok n=15 fnv=b06479d4ad680613
+  37.5 Ok n=15 fnv=1e6fc2c72d24f2b7
+  extents 426b1b18,443a8000,43e0906d,43e6f140
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+glyph 4 size=590
+  units Ok n=10 M44314000,43fe0000 L445f8000,43fe0000 L445f8000,44108000 L44314000,44108000 Z M44284000,438f0000 L443b4000,438f0000 L443b4000,4448c000 L44284000,4448c000 Z
+  16 Ok n=10 fnv=5a75bd10f1958a01
+  37.5 Ok n=10 fnv=d9446b31db6d0dd3
+  extents 44284000,4448c000,435d0000,44015080
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+glyph 6 size=588
+  units Ok n=9 M443b4000,c2ba0000 L443b4000,433a0000 L443b4000,436c0000 L43440000,436c0000 L43440000,43260000 L44320000,43260000 L4428c000,43360000 L4428c000,c2ba0000 Z
+  16 Ok n=9 fnv=3b0bb8147cda9a1b
+  37.5 Ok n=9 fnv=bc9c2a3bbadbcb35
+  extents 43440000,436c0000,440a4908,43a4bd60
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+location 1 source=Varc
+glyph 1 size=880
+  units Ok n=34 fnv=0f16708f4ed2153e
+  16 Ok n=34 fnv=b57d942fcd773494
+  37.5 Ok n=34 fnv=2020f3d18e279536
+  extents 42317b68,444b4000,4456e84a,44651190
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+glyph 2 size=852
+  units Ok n=15 M42a40000,438b8000 Q433f0000,43960000,43884000,43a8c000 Q43b10000,43bb8000,43cc4000,43d70000 Q43e78000,43f28000,43f54000,440b0000 Q44018000,441cc000,44018000,4432c000 L44018000,443e8000 L42900000,443e8000 L42900000,4425c000 L43f48000,4425c000 L43d78000,442d8000 Q43d78000,441e8000,43cb8000,4411e000 Q43bf8000,44054000,43a78000,43f68000 Q438f8000,43e28000,43568000,43d30000 Q430e0000,43c38000,42300000,43b88000 Z
+  16 Ok n=15 fnv=bbecd79d530a87cf
+  37.5 Ok n=15 fnv=ceaa3cc2bdf512f1
+  extents 42317b68,443e8000,43ecc4b5,43f1a8d6
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+glyph 4 size=590
+  units Ok n=10 M44314000,43f90000 L44620000,43f90000 L44620000,44158000 L44314000,44158000 Z M44220000,43938000 L443dc000,43938000 L443dc000,444b4000 L44220000,444b4000 Z
+  16 Ok n=10 fnv=12a677cbbc3bb6c3
+  37.5 Ok n=10 fnv=2b73c9c12b861063
+  extents 44220000,444b4000,43800000,4401740e
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+glyph 6 size=588
+  units Ok n=9 M443dc000,c2ce0000 L443dc000,43350000 L443dc000,43710000 L43200000,43710000 L43200000,430f0000 L44340000,430f0000 L442a0000,431c0000 L442a0000,c2ce0000 Z
+  16 Ok n=9 fnv=db6b6412653bae38
+  37.5 Ok n=9 fnv=8e050b48495dfa08
+  extents 43200000,43710000,4415cbd0,43ac2320
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+location 2 source=Varc
+glyph 1 size=880
+  units Ok n=34 fnv=0b8d4552c46cc700
+  16 Ok n=34 fnv=f31eccfa7c7fe8c7
+  37.5 Ok n=34 fnv=6800ea102f13aa11
+  extents 41f1a010,444dc000,445cf300,446a0470
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+glyph 2 size=852
+  units Ok n=15 M429c0000,43888000 Q433f0000,43938000,43898000,43a6c000 Q43b38000,43ba0000,43cfc000,43d60000 Q43ec0000,43f20000,43fa0000,440b6000 Q44040000,441dc000,44040000,44344000 L44040000,44428000 L42820000,44428000 L42820000,44224000 L4400c000,44224000 L43da0000,442ec000 Q43da0000,4420c000,43cd8000,44150000 Q43c10000,44094000,43a80000,43ffc000 Q438f0000,43ed0000,43518000,43de0000 Q43050000,43cf0000,41f00000,43c40000 Z
+  16 Ok n=15 fnv=08f75a7525c0dc9a
+  37.5 Ok n=15 fnv=bdf561a3ff12038e
+  extents 41f1a010,44428000,43f8da71,43fc607c
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+glyph 4 size=590
+  units Ok n=10 M44314000,43f40000 L44648000,43f40000 L44648000,441a8000 L44314000,441a8000 Z M441bc000,43988000 L44404000,43988000 L44404000,444dc000 L441bc000,444dc000 Z
+  16 Ok n=10 fnv=9bce6666003382a1
+  37.5 Ok n=10 fnv=28866b76ce735e57
+  extents 441bc000,444dc000,43918000,4401979c
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+glyph 6 size=588
+  units Ok n=9 M44404000,c2e20000 L44404000,43300000 L44404000,43760000 L42f80000,43760000 L42f80000,42f00000 L44360000,42f00000 L442b4000,43020000 L442b4000,c2e20000 Z
+  16 Ok n=9 fnv=303be2fa20609d14
+  37.5 Ok n=9 fnv=77e5c290dab1a794
+  extents 42f80000,43760000,44214e98,43b388e0
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+location 3 source=Varc
+glyph 1 size=880
+  units Ok n=24 M42ac0000,438e0000 Q433f0000,43988000,43870000,43ab0000 Q43ae8000,43bd8000,43c90000,43d80000 Q43e38000,43f28000,43f0c000,440aa000 Q43fe0000,441c0000,43fe0000,44314000 L43fe0000,443a8000 L42a00000,443a8000 L42a00000,44290000 L43e80000,44290000 L43d50000,442c0000 Q43d50000,441c4000,43c98000,440ee000 Q43be0000,44018000,43a74000,43ed8000 Q43908000,43d80000,435c0000,43c80000 Q43170000,43b80000,426c0000,43ad8000 Z M443b4000,c2ba0000 L443b4000,433a0000 L443b4000,436c0000 L43440000,436c0000 L43440000,43260000 L44320000,43260000 L4428c000,43360000 L4428c000,c2ba0000 Z
+  16 Ok n=24 fnv=04b8127c6ff6a4bf
+  37.5 Ok n=24 fnv=eb7007f3e1e628a5
+  extents 426b1b18,443a8000,442c9756,4451deb0
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+glyph 2 size=852
+  units Ok n=15 M42ac0000,438e0000 Q433f0000,43988000,43870000,43ab0000 Q43ae8000,43bd8000,43c90000,43d80000 Q43e38000,43f28000,43f0c000,440aa000 Q43fe0000,441c0000,43fe0000,44314000 L43fe0000,443a8000 L42a00000,443a8000 L42a00000,44290000 L43e80000,44290000 L43d50000,442c0000 Q43d50000,441c4000,43c98000,440ee000 Q43be0000,44018000,43a74000,43ed8000 Q43908000,43d80000,435c0000,43c80000 Q43170000,43b80000,426c0000,43ad8000 Z
+  16 Ok n=15 fnv=b06479d4ad680613
+  37.5 Ok n=15 fnv=1e6fc2c72d24f2b7
+  extents 426b1b18,443a8000,43e0906d,43e6f140
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+glyph 4 size=590
+  units Ok n=10 M44314000,43fe0000 L44468000,43fe0000 L44468000,44108000 L44314000,44108000 Z M44284000,438f0000 L443b4000,438f0000 L443b4000,4448c000 L44284000,4448c000 Z
+  16 Ok n=10 fnv=f7fc47246b21901f
+  37.5 Ok n=10 fnv=e67a5707812cb20d
+  extents 44284000,4448c000,42f20000,44015080
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+glyph 6 size=588
+  units Ok n=9 M443b4000,c2ba0000 L443b4000,433a0000 L443b4000,436c0000 L43440000,436c0000 L43440000,43260000 L44320000,43260000 L4428c000,43360000 L4428c000,c2ba0000 Z
+  16 Ok n=9 fnv=3b0bb8147cda9a1b
+  37.5 Ok n=9 fnv=bc9c2a3bbadbcb35
+  extents 43440000,436c0000,440a4908,43a4bd60
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+location 4 source=Varc
+glyph 1 size=880
+  units Ok n=24 M42a80000,438c8000 Q433f0000,43970000,43880000,43a98000 Q43b08000,43bc0000,43cb4000,43d6c000 Q43e60000,43f18000,43f38000,440a4000 Q44008000,441bc000,44008000,44314000 L44008000,443c0000 L42960000,443c0000 L42960000,44260000 L43ef8000,44260000 L43d68000,442c0000 Q43d68000,441cc000,43cac000,44100000 Q43bf0000,44034000,43a78000,43f20000 Q43900000,43dd8000,43590000,43ce0000 Q43120000,43be8000,42480000,43b48000 Z M443cc000,c2c5fff0 L443cc000,43370008 L443cc000,436f0008 L433e0000,436f0008 L433e0000,43180008 L442ec000,43180008 L44250000,43260008 L44250000,c2c5fff0 Z
+  16 Ok n=24 fnv=2788cb18d0963f70
+  37.5 Ok n=24 fnv=80a46820185a873b
+  extents 4249c184,443bfffc,44302cec,4454d796
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+glyph 2 size=852
+  units Ok n=15 M42a80000,438c8000 Q433f0000,43970000,43880000,43a98000 Q43b08000,43bc0000,43cb4000,43d6c000 Q43e60000,43f18000,43f38000,440a4000 Q44008000,441bc000,44008000,44314000 L44008000,443c0000 L42960000,443c0000 L42960000,44260000 L43ef8000,44260000 L43d68000,442c0000 Q43d68000,441cc000,43cac000,44100000 Q43bf0000,44034000,43a78000,43f20000 Q43900000,43dd8000,43590000,43ce0000 Q43120000,43be8000,42480000,43b48000 Z
+  16 Ok n=15 fnv=b3eb71a9b3835018
+  37.5 Ok n=15 fnv=650a2b3fec9cf88d
+  extents 4249c184,443bfffc,43e7bbc6,43eb92bc
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+glyph 4 size=590
+  units Ok n=10 M44314000,43fb0000 L44610000,43fb0000 L44610000,44138000 L44314000,44138000 Z M44248000,43900000 L443cc000,43900000 L443cc000,444a4000 L44248000,444a4000 Z
+  16 Ok n=10 fnv=988efef3ac42e44b
+  37.5 Ok n=10 fnv=3ed33eda8a680157
+  extents 4424800a,444a3ffc,4371ffc8,44024c8f
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0
+glyph 6 size=588
+  units Ok n=9 M443cc000,c2c5fff0 L443cc000,43370008 L443cc000,436f0008 L433e0000,436f0008 L433e0000,43180008 L442ec000,43180008 L44250000,43260008 L44250000,c2c5fff0 Z
+  16 Ok n=9 fnv=9e174acd56475697
+  37.5 Ok n=9 fnv=fa7fbd9842211339
+  extents 433e0010,436efff8,440d4900,43a92f30
+  buffers same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, same, Err(the supplied memory was too small) n=0, Err(the supplied memory was too small) n=0

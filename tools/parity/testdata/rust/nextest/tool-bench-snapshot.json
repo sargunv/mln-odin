@@ -1,0 +1,10 @@
+{
+"package": "mln-rs-bench-snapshot",
+"binaries": [
+ {"binary_id":"mln-rs-bench-snapshot::bin/mln-bench-snapshot","binary_name":"mln-bench-snapshot","cargo_kind":"bin"}
+],
+"tests": [
+ {"binary_id":"mln-rs-bench-snapshot::bin/mln-bench-snapshot","path":"style::tests::localizing_keeps_the_vector_layers_and_drops_the_others","result":"pass"},
+ {"binary_id":"mln-rs-bench-snapshot::bin/mln-bench-snapshot","path":"tiles::tests::a_tile_set_covers_its_area_and_one_tile_more","result":"pass"}
+]
+}

@@ -1,0 +1,51 @@
+package mln_builtins
+
+import mln_engine "mln:engine"
+import mln_gfx "mln:gfx"
+
+// Not written after start.
+programs_hillshade := mln_gfx.Program {
+	name             = "HillshadeShader",
+	buffers          = []mln_gfx.Program_Buffer {
+		mln_gfx.program_buffer_storage(&hillshade_tile_props_ubo_block, "tilePropsVector", .Fragment),
+		mln_gfx.program_buffer_uniform(&hillshade_evaluated_props_ubo_block, "props", 0, .Fragment),
+	},
+	paint_params     = mln_gfx.Stages.Fragment,
+	projection       = .Per_Draw,
+	clip_layer_depth = true,
+	attributes       = []mln_gfx.Attribute{mln_engine.POS, TEXTURE_POS},
+	textures         = []mln_gfx.Program_Texture{IMAGE},
+	sources          = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_hillshade),
+}
+
+// Not written after start.
+programs_hillshade_prepare := mln_gfx.Program {
+	name       = "HillshadePrepareShader",
+	buffers    = []mln_gfx.Program_Buffer {
+		mln_gfx.program_buffer_draw_uniform(&hillshade_prepare_drawable_ubo_block, "drawable", .Vertex),
+		mln_gfx.program_buffer_draw_uniform(&hillshade_prepare_tile_props_ubo_block, "tileProps", .Both),
+	},
+	projection = .None,
+	attributes = []mln_gfx.Attribute{mln_engine.POS, TEXTURE_POS},
+	textures   = []mln_gfx.Program_Texture{IMAGE},
+	sources    = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_hillshade_prepare),
+}
+
+// Terrain surface shader that shades a viewport-lit hillshade drape holding
+// premultiplied slope vectors with per-frame bearing-rotated lights. Not
+// written after start.
+programs_terrain_hillshade := mln_gfx.Program {
+	name         = "TerrainHillshadeShader",
+	buffers      = []mln_gfx.Program_Buffer {
+		mln_engine.terrain_drawable,
+		mln_gfx.program_buffer_storage(&hillshade_tile_props_ubo_block, "lightVector", .Fragment),
+		mln_engine.terrain_surface_both,
+		mln_gfx.program_buffer_uniform(&hillshade_evaluated_props_ubo_block, "props", 1, .Fragment),
+	},
+	paint_params = mln_engine.programs_terrain.paint_params,
+	projection   = .Per_Draw,
+	attributes   = mln_engine.programs_terrain.attributes,
+	textures     = mln_engine.programs_terrain.textures,
+	defines      = mln_engine.programs_terrain.defines,
+	sources      = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, msl_terrain_hillshade()),
+}

@@ -1,0 +1,768 @@
+00 1;2;0;1;1;3;2;1 backward=0 = ok at=0;1;0 vectors=0,16384;0,16384;0,16384;2;2;2;16384
+00 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0 vectors=0,16384;0,16384;0,16384;2;2;2;16384
+00 - backward=0 = ok at=0;1;0 vectors=0,16384;0,16384;0,16384;2;2;2;16384
+01 1;2;0;1;1;3;2;1 backward=0 = ok at=0;1;0
+01 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0 vectors=16384,0;16384,0;16384,0;1;1;1;16384
+01 - backward=0 = ok at=0;1;0
+02 1;2;0;1;1;3;2;1 backward=0 = ok at=0;1;0 vectors=0,16384;0,16384;16384,0;2;2;0;16384
+02 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0 vectors=0,16384;0,16384;14254,8077;2;2;0;8077
+02 - backward=0 = ok at=0;1;0 vectors=0,16384;0,16384;16384,0;2;2;0;16384
+03 1;2;0;1;1;3;2;1 backward=0 = ok at=0;1;0
+03 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0 vectors=16384,0;16384,0;14254,8077;1;1;0;14254
+03 - backward=0 = ok at=0;1;0
+04 1;2;0;1;1;3;2;1 backward=0 = ok at=0;1;0 vectors=16384,0;16384,0;0,16384;1;1;0;16384
+04 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0 vectors=14254,8077;14254,8077;0,16384;0;0;0;8077
+04 - backward=0 = ok at=0;1;0 vectors=16384,0;16384,0;0,16384;1;1;0;16384
+05 1;2;0;1;1;3;2;1 backward=0 = ok at=0;1;0
+05 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0 vectors=14254,8077;14254,8077;16384,0;0;0;0;14254
+05 - backward=0 = ok at=0;1;0
+06 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 vectors=6243,-15147;6243,-15147;16384,0;0;0;0;6243
+06 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 vectors=8586,-13953;8586,-13953;14254,8077;0;0;0;16384
+06 - backward=0 = ok at=0;1;0
+07 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 vectors=15147,6243;15147,6243;16384,0;0;0;0;15147
+07 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 vectors=13953,8586;13953,8586;14254,8077;0;0;0;16371
+07 - backward=0 = ok at=0;1;0
+08 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 vectors=16384,0;16384,0;6243,-15147;1;1;0;6243
+08 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 vectors=14254,8077;14254,8077;8586,-13953;0;0;0;16384
+08 - backward=0 = ok at=0;1;0
+09 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 vectors=16384,0;16384,0;15147,6243;1;1;0;15147
+09 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 vectors=14254,8077;14254,8077;13953,8586;0;0;0;16371
+09 - backward=0 = ok at=0;1;0
+0a 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 vectors=14654,7327;14654,7327;16384,0;0;0;0;14654
+0a 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 vectors=16384,0;16384,0;14254,8077;1;1;0;14254
+0a - backward=0 = ok at=0;1;0
+0b 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 vectors=16384,0;16384,0;14654,7327;1;1;0;14654
+0b 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 vectors=14254,8077;14254,8077;16384,0;0;0;0;14254
+0b - backward=0 = ok at=0;1;0
+0c 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;1;16384;0 at=0;1;0
+0c 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2;0;14254;8077 at=0;1;0
+0c - backward=0 = ok stack=16384;0 at=0;1;0
+0d 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;1;16384;0 at=0;1;0
+0d 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2;0;14254;8077 at=0;1;0
+0d - backward=0 = ok stack=16384;0 at=0;1;0
+0e 1;2;0;1;1;3;2;1 backward=0 = ok at=0;1;0
+0e 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0
+0e - backward=0 = ok at=0;1;0
+0f 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0 at=0;1;0 glyph_flags=0;49;0;1
+0f 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:ISECT:_point_index_90_was_out_of_bounds stack=70;-3;2 at=0;1;0
+0f - backward=0 = ok at=0;1;0 glyph_flags=48;1;0;1
+10 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=1;0;0
+10 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0
+10 - backward=0 = ok at=0;1;0
+11 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=0;1;0
+11 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0
+11 - backward=0 = ok at=0;1;0
+12 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=0;0;1
+12 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0
+12 - backward=0 = ok at=0;1;0
+13 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0
+13 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0
+13 - backward=0 = ok at=0;1;0 zp=0;1;1
+14 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0
+14 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 zp=0;0;1
+14 - backward=0 = ok at=0;1;0 zp=1;0;1
+15 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0
+15 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 zp=0;1;0
+15 - backward=0 = ok at=0;1;0 zp=1;1;0
+16 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0
+16 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 zp=0;0;0
+16 - backward=0 = ok at=0;1;0 zp=0;0;0
+17 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0
+17 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 loop=0
+17 - backward=0 = ok at=0;1;0 loop=0
+18 1;2;0;1;1;3;2;1 backward=0 = ok at=0;1;0
+18 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0
+18 - backward=0 = ok at=0;1;0
+19 1;2;0;1;1;3;2;1 backward=0 = ok at=0;1;0 round=1;0;0;64
+19 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0 round=1;0;0;64
+19 - backward=0 = ok at=0;1;0 round=1;0;0;64
+1a 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 retained=1;68;9;3;0;1;0;0;0;0;36864;12;0;0
+1a 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 retained=1;68;9;3;0;0;0;0;0;0;36864;12;0;0
+1a - backward=0 = ok at=0;1;0 retained=1;68;9;3;0;0;0;0;0;0;36864;12;0;0
+1b 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:ELSE:_unexpected_end_of_bytecode at=0;1;0
+1b 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:ELSE:_unexpected_end_of_bytecode at=0;1;0
+1b - backward=0 = fpgm@0:ELSE:_unexpected_end_of_bytecode at=0;1;0
+1c 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0
+1c 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:JMPR:_the_target_of_a_jump_instruction_was_invalid stack=70;-3;2;90;3;1;2 at=0;1;0
+1c - backward=0 = fpgm@0:JMPR:_the_target_of_a_jump_instruction_was_invalid at=0;1;0
+1d 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 retained=1;1;9;3;0;64;0;0;0;0;36864;12;0;0
+1d 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 retained=1;0;9;3;0;64;0;0;0;0;36864;12;0;0
+1d - backward=0 = ok at=0;1;0 retained=1;0;9;3;0;64;0;0;0;0;36864;12;0;0
+1e 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 retained=1;68;9;3;0;64;0;0;1;0;36864;12;0;0
+1e 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0
+1e - backward=0 = ok at=0;1;0
+1f 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 retained=1;68;9;3;0;64;0;0;0;1;36864;12;0;0
+1f 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0
+1f - backward=0 = ok at=0;1;0
+20 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;1;1 at=0;1;0
+20 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2;0;0 at=0;1;0
+20 - backward=0 = ok stack=0 at=0;1;0
+21 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0
+21 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0
+21 - backward=0 = ok at=0;1;0
+22 1;2;0;1;1;3;2;1 backward=0 = ok stack=- at=0;1;0
+22 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=- at=0;1;0
+22 - backward=0 = ok at=0;1;0
+23 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;1;2 at=0;1;0
+23 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;0;2 at=0;1;0
+23 - backward=0 = ok stack=0;0 at=0;1;0
+24 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;1;8 at=0;1;0
+24 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2;0;8 at=0;1;0
+24 - backward=0 = ok stack=0 at=0;1;0
+25 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;2 at=0;1;0
+25 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0
+25 - backward=0 = fpgm@0:CINDEX:_value_stack_underflow at=0;1;0
+26 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0
+26 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;0 at=0;1;0
+26 - backward=0 = fpgm@0:MINDEX:_value_stack_underflow at=0;1;0
+27 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 glyph=-122,292;142,147;142,-280;406,-988 glyph_flags=0;17;16;1
+27 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 twilight=-30,39;20,-50;70,-120 twilight_flags=48;0;0 glyph=-122,292;54,147;230,-299;406,-988 glyph_flags=0;1;48;1
+27 - backward=0 = ok at=0;1;0 glyph_flags=16;1;0;1
+28 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$28:_unhandled_instruction_opcode_INS_$28 at=0;1;0
+28 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$28:_unhandled_instruction_opcode_INS_$28 at=0;1;0
+28 - backward=0 = fpgm@0:INS_$28:_unhandled_instruction_opcode_INS_$28 at=0;1;0
+29 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0
+29 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0
+29 - backward=0 = ok at=0;1;0
+2a 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:LOOPCALL:_function_or_instruction_definition_1_not_found stack=1;2;0;1;1;3 at=0;1;0 budget=100;0;2;0
+2a 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:LOOPCALL:_function_or_instruction_definition_0_not_found stack=70;-3;2;90;3;1 at=0;1;0 budget=100;0;2;0
+2a - backward=0 = ok at=0;1;0
+2b 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:CALL:_function_or_instruction_definition_1_not_found stack=1;2;0;1;1;3;2 at=0;1;0
+2b 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:CALL:_function_or_instruction_definition_0_not_found stack=70;-3;2;90;3;1;2 at=0;1;0
+2b - backward=0 = fpgm@0:CALL:_function_or_instruction_definition_0_not_found at=0;1;0
+2c 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:FDEF:_unexpected_end_of_bytecode stack=1;2;0;1;1;3;2 at=0;1;0 functions=0,0,0,0,0;0,0,1,0,1;0,0,0,0,0
+2c 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:FDEF:_unexpected_end_of_bytecode stack=70;-3;2;90;3;1;2 at=0;1;0 functions=0,0,0,0,1;0,0,0,0,0;0,0,0,0,0
+2c - backward=0 = fpgm@0:FDEF:_unexpected_end_of_bytecode at=0;1;0 functions=0,0,0,0,1;0,0,0,0,0;0,0,0,0,0
+2d 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:ENDF:_call_stack_underflow at=0;1;0
+2d 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:ENDF:_call_stack_underflow at=0;1;0
+2d - backward=0 = fpgm@0:ENDF:_call_stack_underflow at=0;1;0
+2e 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=1;1;0 glyph_flags=0;17;0;1
+2e 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 twilight_flags=48;0;0
+2e - backward=0 = ok at=0;1;0 glyph_flags=16;1;0;1
+2f 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=1;1;0 glyph=-122,292;64,147;230,-280;406,-988 glyph_flags=0;17;0;1
+2f 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 twilight=-30,28;20,-50;70,-120 twilight_flags=48;0;0
+2f - backward=0 = ok at=0;1;0 glyph=-128,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+30 1;2;0;1;1;3;2;1 backward=0 = ok at=0;1;0
+30 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0 modes=0;1;1;0;1
+30 - backward=0 = ok at=0;1;0
+31 1;2;0;1;1;3;2;1 backward=0 = ok at=0;1;0
+31 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0 modes=0;1;1;1;0
+31 - backward=0 = ok at=0;1;0
+32 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 glyph=-122,292;45,147;230,-280;406,-988 glyph_flags=0;17;0;1
+32 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,291;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+32 - backward=0 = ok at=0;1;0 glyph=-131,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+33 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 glyph=-122,292;45,147;230,-280;406,-988 glyph_flags=0;17;0;1
+33 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,295;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+33 - backward=0 = ok at=0;1;0 glyph=-131,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+34 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 glyph=-122,292;54,147;221,-280;397,-988 glyph_flags=0;1;16;17
+34 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,292;54,146;230,-280;406,-988 glyph_flags=0;49;0;1
+34 - backward=0 = ok at=0;1;0 glyph=-122,292;45,147;230,-280;406,-988 glyph_flags=0;17;0;1
+35 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 glyph=-122,292;54,147;221,-280;397,-988 glyph_flags=0;1;16;17
+35 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,295;54,150;230,-280;406,-988 glyph_flags=48;49;0;1
+35 - backward=0 = ok at=0;1;0 glyph=-122,292;45,147;230,-280;406,-988 glyph_flags=0;17;0;1
+36 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 glyph=-122,292;45,147;221,-280;397,-988
+36 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,292;54,146;230,-281;406,-989
+36 - backward=0 = ok at=0;1;0 glyph=-122,292;45,147;221,-280;397,-988
+37 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 glyph=-122,292;45,147;221,-280;397,-988
+37 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,295;54,150;230,-277;406,-985
+37 - backward=0 = ok at=0;1;0 glyph=-122,292;45,147;221,-280;397,-988
+38 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 glyph=-122,292;54,147;231,-280;406,-988 glyph_flags=0;1;16;1
+38 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 glyph_flags=0;1;48;1
+38 - backward=0 = ok at=0;1;0 glyph_flags=16;1;0;1
+39 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 glyph=-122,292;178,147;230,-280;406,-988 glyph_flags=0;17;0;1
+39 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph_flags=48;1;0;1
+39 - backward=0 = ok at=0;1;0 glyph_flags=16;1;0;1
+3a 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;-121,-280;406,-988 glyph_flags=0;1;16;1
+3a 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;230,-318;406,-988 glyph_flags=0;1;48;1
+3a - backward=0 = ok at=0;1;0 glyph_flags=16;1;0;1
+3b 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;-121,-280;406,-988 glyph_flags=0;1;16;1
+3b 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;230,-318;406,-988 glyph_flags=0;1;48;1
+3b - backward=0 = ok at=0;1;0 glyph_flags=16;1;0;1
+3c 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 glyph=-122,292;-122,147;230,-280;406,-988 glyph_flags=0;17;0;1
+3c 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,265;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+3c - backward=0 = ok at=0;1;0 glyph_flags=16;1;0;1
+3d 1;2;0;1;1;3;2;1 backward=0 = ok at=0;1;0 round=2;0;0;64
+3d 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0 round=2;0;0;64
+3d - backward=0 = ok at=0;1;0 round=2;0;0;64
+3e 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=2;2;0 glyph=-122,292;54,147;-30,-280;406,-988 glyph_flags=0;1;16;1
+3e 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=2;2;0 twilight=-30,20;20,-50;-61,-35 twilight_original=-32,10;16,-54;-61,-35 twilight_flags=0;0;48
+3e - backward=0 = ok at=0;1;0 glyph=-70,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+3f 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=2;2;0 glyph=-122,292;54,147;256,-280;406,-988 glyph_flags=0;1;16;1
+3f 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=2;2;0 twilight=-30,20;20,-50;-61,-32 twilight_original=-32,10;16,-54;-61,-35 twilight_flags=0;0;48
+3f - backward=0 = ok at=0;1;0 glyph=-64,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+4003caa64f 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;1;202;166;79 at=0;5;0
+4005c62bdbaba8 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2;0;198;43;219;171;168 at=0;7;0
+4005494ee78311 - backward=0 = ok stack=73;78;231;131;17 at=0;7;0
+41026b041d67 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;1;27396;7527 at=0;6;0
+4100 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;2;0
+410455421c983174ac90 - backward=0 = ok stack=21826;7320;12660;-21360 at=0;10;0
+42 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 storage=-4;-1;1;5
+42 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 storage=-4;-1;0;5
+42 - backward=0 = ok at=0;1;0 storage=0;-1;2;5
+43 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;-1 at=0;1;0
+43 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2;-4 at=0;1;0
+43 - backward=0 = ok stack=-4 at=0;1;0
+44 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 cvt=-70;-30;1;50;90;130
+44 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 cvt=-70;-30;0;50;90;130
+44 - backward=0 = ok at=0;1;0 cvt=0;-30;10;50;90;130
+45 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;-30 at=0;1;0
+45 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2;-70 at=0;1;0
+45 - backward=0 = ok stack=-70 at=0;1;0
+46 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;54 at=0;1;0
+46 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2;38 at=0;1;0
+46 - backward=0 = ok stack=-122 at=0;1;0
+47 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;56 at=0;1;0
+47 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2;40 at=0;1;0
+47 - backward=0 = ok stack=-113 at=0;1;0
+48 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 glyph=-122,292;54,147;1,-280;406,-988 glyph_flags=0;1;16;1
+48 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 glyph=-122,292;54,147;230,-311;406,-988 glyph_flags=0;1;48;1
+48 - backward=0 = ok at=0;1;0 glyph=0,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+49 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;176 at=0;1;0
+49 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;-36 at=0;1;0
+49 - backward=0 = ok stack=0 at=0;1;0
+4a 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;169 at=0;1;0
+4a 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;-43 at=0;1;0
+4a - backward=0 = ok stack=0 at=0;1;0
+4b 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;1;12 at=0;1;0
+4b 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2;0;12 at=0;1;0
+4b - backward=0 = ok stack=12 at=0;1;0
+4c 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;1;768 at=0;1;0
+4c 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2;0;768 at=0;1;0
+4c - backward=0 = ok stack=768 at=0;1;0
+4d 1;2;0;1;1;3;2;1 backward=0 = ok at=0;1;0
+4d 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0
+4d - backward=0 = ok at=0;1;0
+4e 1;2;0;1;1;3;2;1 backward=0 = ok at=0;1;0 retained=0;68;9;3;0;64;0;0;0;0;36864;12;0;0
+4e 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0 retained=0;68;9;3;0;64;0;0;0;0;36864;12;0;0
+4e - backward=0 = ok at=0;1;0 retained=0;68;9;3;0;64;0;0;0;0;36864;12;0;0
+4f 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0
+4f 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0
+4f - backward=0 = ok at=0;1;0
+50 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;0 at=0;1;0
+50 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;0 at=0;1;0
+50 - backward=0 = ok stack=0 at=0;1;0
+51 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;0 at=0;1;0
+51 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;0 at=0;1;0
+51 - backward=0 = ok stack=1 at=0;1;0
+52 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;1 at=0;1;0
+52 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;1 at=0;1;0
+52 - backward=0 = ok stack=0 at=0;1;0
+53 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;1 at=0;1;0
+53 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;1 at=0;1;0
+53 - backward=0 = ok stack=1 at=0;1;0
+54 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;0 at=0;1;0
+54 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;0 at=0;1;0
+54 - backward=0 = ok stack=1 at=0;1;0
+55 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;1 at=0;1;0
+55 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;1 at=0;1;0
+55 - backward=0 = ok stack=0 at=0;1;0
+56 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;0 at=0;1;0
+56 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0
+56 - backward=0 = ok stack=0 at=0;1;0
+57 1;2;0;1;1;3;2;1 backward=0 = ok at=0;1;0
+57 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2;1 at=0;1;0
+57 - backward=0 = ok stack=1 at=0;1;0
+58 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0
+58 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:IF:_unexpected_end_of_bytecode stack=70;-3;2;90;3;1;2 at=0;1;0
+58 - backward=0 = fpgm@0:IF:_unexpected_end_of_bytecode at=0;1;0
+59 1;2;0;1;1;3;2;1 backward=0 = ok at=0;1;0
+59 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0
+59 - backward=0 = ok at=0;1;0
+5a 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;1 at=0;1;0
+5a 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;0 at=0;1;0
+5a - backward=0 = ok stack=0 at=0;1;0
+5b 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;1 at=0;1;0
+5b 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;1 at=0;1;0
+5b - backward=0 = ok stack=0 at=0;1;0
+5c 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;0 at=0;1;0
+5c 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2;1 at=0;1;0
+5c - backward=0 = ok stack=1 at=0;1;0
+5d 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1 at=0;1;0
+5d 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0
+5d - backward=0 = ok at=0;1;0
+5e 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 retained=1;68;1;3;0;64;0;0;0;0;36864;12;0;0
+5e 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 retained=1;68;0;3;0;64;0;0;0;0;36864;12;0;0
+5e - backward=0 = ok at=0;1;0 retained=1;68;0;3;0;64;0;0;0;0;36864;12;0;0
+5f 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 retained=1;68;9;1;0;64;0;0;0;0;36864;12;0;0
+5f 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 retained=1;68;9;0;0;64;0;0;0;0;36864;12;0;0
+5f - backward=0 = ok at=0;1;0 retained=1;68;9;0;0;64;0;0;0;0;36864;12;0;0
+60 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;3 at=0;1;0
+60 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0
+60 - backward=0 = ok stack=0 at=0;1;0
+61 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;1 at=0;1;0
+61 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0
+61 - backward=0 = ok stack=0 at=0;1;0
+62 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;128 at=0;1;0
+62 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:DIV:_attempt_to_divide_by_0 stack=70;-3;2;90;3;1 at=0;1;0
+62 - backward=0 = fpgm@0:DIV:_attempt_to_divide_by_0 at=0;1;0
+63 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;0 at=0;1;0
+63 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;0 at=0;1;0
+63 - backward=0 = ok stack=0 at=0;1;0
+64 1;2;0;1;1;3;2;1 backward=0 = ok at=0;1;0
+64 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0
+64 - backward=0 = ok stack=0 at=0;1;0
+65 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;-1 at=0;1;0
+65 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0
+65 - backward=0 = ok stack=0 at=0;1;0
+66 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;0 at=0;1;0
+66 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0
+66 - backward=0 = ok stack=0 at=0;1;0
+67 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;64 at=0;1;0
+67 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0
+67 - backward=0 = ok stack=0 at=0;1;0
+68 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;0 at=0;1;0
+68 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0
+68 - backward=0 = ok stack=0 at=0;1;0
+69 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;0 at=0;1;0
+69 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0
+69 - backward=0 = ok stack=0 at=0;1;0
+6a 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;0 at=0;1;0
+6a 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0
+6a - backward=0 = ok stack=0 at=0;1;0
+6b 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;0 at=0;1;0
+6b 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0
+6b - backward=0 = ok stack=0 at=0;1;0
+6c 1;2;0;1;1;3;2;1 backward=0 = ok at=0;1;0
+6c 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0
+6c - backward=0 = ok at=0;1;0
+6d 1;2;0;1;1;3;2;1 backward=0 = ok at=0;1;0
+6d 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0
+6d - backward=0 = ok at=0;1;0
+6e 1;2;0;1;1;3;2;1 backward=0 = ok at=0;1;0
+6e 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0
+6e - backward=0 = ok at=0;1;0
+6f 1;2;0;1;1;3;2;1 backward=0 = ok at=0;1;0
+6f 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0
+6f - backward=0 = ok at=0;1;0
+70 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 cvt=-70;-30;1;50;90;130
+70 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 cvt=-70;-30;0;50;90;130
+70 - backward=0 = ok at=0;1;0 cvt=0;-30;10;50;90;130
+71 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1 at=0;1;0
+71 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0
+71 - backward=0 = ok at=0;1;0
+72 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1 at=0;1;0
+72 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0
+72 - backward=0 = ok at=0;1;0
+73 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1 at=0;1;0
+73 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0
+73 - backward=0 = ok at=0;1;0
+74 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1 at=0;1;0
+74 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0
+74 - backward=0 = ok at=0;1;0
+75 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1 at=0;1;0
+75 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0
+75 - backward=0 = ok at=0;1;0
+76 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 round=6;-12;0;32
+76 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 round=6;31;0;32
+76 - backward=0 = ok at=0;1;0 round=6;31;0;32
+77 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 round=7;-9;0;22
+77 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 round=7;22;0;22
+77 - backward=0 = ok at=0;1;0 round=7;22;0;22
+78 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;2;0
+78 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0
+78 - backward=0 = ok at=0;1;0
+79 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0
+79 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;2;0
+79 - backward=0 = fpgm@0:JROF:_the_target_of_a_jump_instruction_was_invalid at=0;1;0
+7a 1;2;0;1;1;3;2;1 backward=0 = ok at=0;1;0 round=5;0;0;64
+7a 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0 round=5;0;0;64
+7a - backward=0 = ok at=0;1;0 round=5;0;0;64
+7b 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$7B:_unhandled_instruction_opcode_INS_$7B at=0;1;0
+7b 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$7B:_unhandled_instruction_opcode_INS_$7B at=0;1;0
+7b - backward=0 = fpgm@0:INS_$7B:_unhandled_instruction_opcode_INS_$7B at=0;1;0
+7c 1;2;0;1;1;3;2;1 backward=0 = ok at=0;1;0 round=4;0;0;64
+7c 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0 round=4;0;0;64
+7c - backward=0 = ok at=0;1;0 round=4;0;0;64
+7d 1;2;0;1;1;3;2;1 backward=0 = ok at=0;1;0 round=3;0;0;64
+7d 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0 round=3;0;0;64
+7d - backward=0 = ok at=0;1;0 round=3;0;0;64
+7e 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0
+7e 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0
+7e - backward=0 = ok at=0;1;0
+7f 1;2;0;1;1;3;2;1 backward=0 = ok at=0;1;0
+7f 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0
+7f - backward=0 = ok at=0;1;0
+80 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 glyph_flags=0;0;0;1
+80 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph_flags=1;1;0;1
+80 - backward=0 = ok at=0;1;0 glyph_flags=1;1;0;1
+81 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0
+81 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:FLIPRGON:_point_range_2..1_was_out_of_bounds stack=70;-3;2;90;3;1 at=0;1;0
+81 - backward=0 = ok at=0;1;0 glyph_flags=1;1;0;1
+82 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0
+82 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:FLIPRGOFF:_point_range_2..1_was_out_of_bounds stack=70;-3;2;90;3;1 at=0;1;0
+82 - backward=0 = ok at=0;1;0
+83 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$83:_unhandled_instruction_opcode_INS_$83 at=0;1;0
+83 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$83:_unhandled_instruction_opcode_INS_$83 at=0;1;0
+83 - backward=0 = fpgm@0:INS_$83:_unhandled_instruction_opcode_INS_$83 at=0;1;0
+84 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$84:_unhandled_instruction_opcode_INS_$84 at=0;1;0
+84 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$84:_unhandled_instruction_opcode_INS_$84 at=0;1;0
+84 - backward=0 = fpgm@0:INS_$84:_unhandled_instruction_opcode_INS_$84 at=0;1;0
+85 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0
+85 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0
+85 - backward=0 = ok at=0;1;0
+86 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 vectors=6243,-15147;6091,-15209;16384,0;0;0;0;6243
+86 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 vectors=8586,-13953;8444,-14040;14254,8077;0;0;0;16384
+86 - backward=0 = ok at=0;1;0
+87 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 vectors=15147,6243;15209,6091;16384,0;0;0;0;15147
+87 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 vectors=13953,8586;14040,8444;14254,8077;0;0;0;16371
+87 - backward=0 = ok at=0;1;0
+88 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;40 at=0;1;0
+88 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok at=0;1;0
+88 - backward=0 = ok stack=0 at=0;1;0
+89 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:IDEF:_unexpected_end_of_bytecode stack=1;2;0;1;1;3;2 at=0;1;0 instructions=0,0,0,0,0;0,0,1,0,1
+89 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:IDEF:_unexpected_end_of_bytecode stack=70;-3;2;90;3;1;2 at=0;1;0 instructions=0,0,0,0,1;0,0,0,0,0
+89 - backward=0 = fpgm@0:IDEF:_unexpected_end_of_bytecode at=0;1;0 instructions=0,0,0,0,1;0,0,0,0,0
+8a 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;2;1;3 at=0;1;0
+8a 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;2;0;1 at=0;1;0
+8a - backward=0 = ok stack=0;0;0 at=0;1;0
+8b 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0
+8b 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0
+8b - backward=0 = ok stack=0 at=0;1;0
+8c 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;1 at=0;1;0
+8c 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;0 at=0;1;0
+8c - backward=0 = ok stack=0 at=0;1;0
+8d 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 retained=1;68;9;3;0;64;0;1;0;0;36864;12;0;0
+8d 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0
+8d - backward=0 = ok at=0;1;0
+8e 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0
+8e 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0
+8e - backward=0 = ok at=0;1;0
+8f 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$8F:_unhandled_instruction_opcode_INS_$8F at=0;1;0
+8f 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$8F:_unhandled_instruction_opcode_INS_$8F at=0;1;0
+8f - backward=0 = fpgm@0:INS_$8F:_unhandled_instruction_opcode_INS_$8F at=0;1;0
+90 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$90:_unhandled_instruction_opcode_INS_$90 at=0;1;0
+90 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$90:_unhandled_instruction_opcode_INS_$90 at=0;1;0
+90 - backward=0 = fpgm@0:INS_$90:_unhandled_instruction_opcode_INS_$90 at=0;1;0
+91 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:GETVARIATION:_unhandled_instruction_opcode_GETVARIATION at=0;1;0
+91 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:GETVARIATION:_unhandled_instruction_opcode_GETVARIATION at=0;1;0
+91 - backward=0 = fpgm@0:GETVARIATION:_unhandled_instruction_opcode_GETVARIATION at=0;1;0
+92 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:GETDATA:_unhandled_instruction_opcode_GETDATA at=0;1;0
+92 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:GETDATA:_unhandled_instruction_opcode_GETDATA at=0;1;0
+92 - backward=0 = fpgm@0:GETDATA:_unhandled_instruction_opcode_GETDATA at=0;1;0
+93 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$93:_unhandled_instruction_opcode_INS_$93 at=0;1;0
+93 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$93:_unhandled_instruction_opcode_INS_$93 at=0;1;0
+93 - backward=0 = fpgm@0:INS_$93:_unhandled_instruction_opcode_INS_$93 at=0;1;0
+94 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$94:_unhandled_instruction_opcode_INS_$94 at=0;1;0
+94 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$94:_unhandled_instruction_opcode_INS_$94 at=0;1;0
+94 - backward=0 = fpgm@0:INS_$94:_unhandled_instruction_opcode_INS_$94 at=0;1;0
+95 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$95:_unhandled_instruction_opcode_INS_$95 at=0;1;0
+95 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$95:_unhandled_instruction_opcode_INS_$95 at=0;1;0
+95 - backward=0 = fpgm@0:INS_$95:_unhandled_instruction_opcode_INS_$95 at=0;1;0
+96 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$96:_unhandled_instruction_opcode_INS_$96 at=0;1;0
+96 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$96:_unhandled_instruction_opcode_INS_$96 at=0;1;0
+96 - backward=0 = fpgm@0:INS_$96:_unhandled_instruction_opcode_INS_$96 at=0;1;0
+97 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$97:_unhandled_instruction_opcode_INS_$97 at=0;1;0
+97 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$97:_unhandled_instruction_opcode_INS_$97 at=0;1;0
+97 - backward=0 = fpgm@0:INS_$97:_unhandled_instruction_opcode_INS_$97 at=0;1;0
+98 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$98:_unhandled_instruction_opcode_INS_$98 at=0;1;0
+98 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$98:_unhandled_instruction_opcode_INS_$98 at=0;1;0
+98 - backward=0 = fpgm@0:INS_$98:_unhandled_instruction_opcode_INS_$98 at=0;1;0
+99 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$99:_unhandled_instruction_opcode_INS_$99 at=0;1;0
+99 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$99:_unhandled_instruction_opcode_INS_$99 at=0;1;0
+99 - backward=0 = fpgm@0:INS_$99:_unhandled_instruction_opcode_INS_$99 at=0;1;0
+9a 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$9A:_unhandled_instruction_opcode_INS_$9A at=0;1;0
+9a 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$9A:_unhandled_instruction_opcode_INS_$9A at=0;1;0
+9a - backward=0 = fpgm@0:INS_$9A:_unhandled_instruction_opcode_INS_$9A at=0;1;0
+9b 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$9B:_unhandled_instruction_opcode_INS_$9B at=0;1;0
+9b 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$9B:_unhandled_instruction_opcode_INS_$9B at=0;1;0
+9b - backward=0 = fpgm@0:INS_$9B:_unhandled_instruction_opcode_INS_$9B at=0;1;0
+9c 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$9C:_unhandled_instruction_opcode_INS_$9C at=0;1;0
+9c 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$9C:_unhandled_instruction_opcode_INS_$9C at=0;1;0
+9c - backward=0 = fpgm@0:INS_$9C:_unhandled_instruction_opcode_INS_$9C at=0;1;0
+9d 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$9D:_unhandled_instruction_opcode_INS_$9D at=0;1;0
+9d 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$9D:_unhandled_instruction_opcode_INS_$9D at=0;1;0
+9d - backward=0 = fpgm@0:INS_$9D:_unhandled_instruction_opcode_INS_$9D at=0;1;0
+9e 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$9E:_unhandled_instruction_opcode_INS_$9E at=0;1;0
+9e 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$9E:_unhandled_instruction_opcode_INS_$9E at=0;1;0
+9e - backward=0 = fpgm@0:INS_$9E:_unhandled_instruction_opcode_INS_$9E at=0;1;0
+9f 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$9F:_unhandled_instruction_opcode_INS_$9F at=0;1;0
+9f 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$9F:_unhandled_instruction_opcode_INS_$9F at=0;1;0
+9f - backward=0 = fpgm@0:INS_$9F:_unhandled_instruction_opcode_INS_$9F at=0;1;0
+a0 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$A0:_unhandled_instruction_opcode_INS_$A0 at=0;1;0
+a0 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$A0:_unhandled_instruction_opcode_INS_$A0 at=0;1;0
+a0 - backward=0 = fpgm@0:INS_$A0:_unhandled_instruction_opcode_INS_$A0 at=0;1;0
+a1 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$A1:_unhandled_instruction_opcode_INS_$A1 at=0;1;0
+a1 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$A1:_unhandled_instruction_opcode_INS_$A1 at=0;1;0
+a1 - backward=0 = fpgm@0:INS_$A1:_unhandled_instruction_opcode_INS_$A1 at=0;1;0
+a2 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$A2:_unhandled_instruction_opcode_INS_$A2 at=0;1;0
+a2 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$A2:_unhandled_instruction_opcode_INS_$A2 at=0;1;0
+a2 - backward=0 = fpgm@0:INS_$A2:_unhandled_instruction_opcode_INS_$A2 at=0;1;0
+a3 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$A3:_unhandled_instruction_opcode_INS_$A3 at=0;1;0
+a3 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$A3:_unhandled_instruction_opcode_INS_$A3 at=0;1;0
+a3 - backward=0 = fpgm@0:INS_$A3:_unhandled_instruction_opcode_INS_$A3 at=0;1;0
+a4 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$A4:_unhandled_instruction_opcode_INS_$A4 at=0;1;0
+a4 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$A4:_unhandled_instruction_opcode_INS_$A4 at=0;1;0
+a4 - backward=0 = fpgm@0:INS_$A4:_unhandled_instruction_opcode_INS_$A4 at=0;1;0
+a5 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$A5:_unhandled_instruction_opcode_INS_$A5 at=0;1;0
+a5 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$A5:_unhandled_instruction_opcode_INS_$A5 at=0;1;0
+a5 - backward=0 = fpgm@0:INS_$A5:_unhandled_instruction_opcode_INS_$A5 at=0;1;0
+a6 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$A6:_unhandled_instruction_opcode_INS_$A6 at=0;1;0
+a6 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$A6:_unhandled_instruction_opcode_INS_$A6 at=0;1;0
+a6 - backward=0 = fpgm@0:INS_$A6:_unhandled_instruction_opcode_INS_$A6 at=0;1;0
+a7 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$A7:_unhandled_instruction_opcode_INS_$A7 at=0;1;0
+a7 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$A7:_unhandled_instruction_opcode_INS_$A7 at=0;1;0
+a7 - backward=0 = fpgm@0:INS_$A7:_unhandled_instruction_opcode_INS_$A7 at=0;1;0
+a8 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$A8:_unhandled_instruction_opcode_INS_$A8 at=0;1;0
+a8 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$A8:_unhandled_instruction_opcode_INS_$A8 at=0;1;0
+a8 - backward=0 = fpgm@0:INS_$A8:_unhandled_instruction_opcode_INS_$A8 at=0;1;0
+a9 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$A9:_unhandled_instruction_opcode_INS_$A9 at=0;1;0
+a9 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$A9:_unhandled_instruction_opcode_INS_$A9 at=0;1;0
+a9 - backward=0 = fpgm@0:INS_$A9:_unhandled_instruction_opcode_INS_$A9 at=0;1;0
+aa 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$AA:_unhandled_instruction_opcode_INS_$AA at=0;1;0
+aa 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$AA:_unhandled_instruction_opcode_INS_$AA at=0;1;0
+aa - backward=0 = fpgm@0:INS_$AA:_unhandled_instruction_opcode_INS_$AA at=0;1;0
+ab 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$AB:_unhandled_instruction_opcode_INS_$AB at=0;1;0
+ab 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$AB:_unhandled_instruction_opcode_INS_$AB at=0;1;0
+ab - backward=0 = fpgm@0:INS_$AB:_unhandled_instruction_opcode_INS_$AB at=0;1;0
+ac 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$AC:_unhandled_instruction_opcode_INS_$AC at=0;1;0
+ac 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$AC:_unhandled_instruction_opcode_INS_$AC at=0;1;0
+ac - backward=0 = fpgm@0:INS_$AC:_unhandled_instruction_opcode_INS_$AC at=0;1;0
+ad 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$AD:_unhandled_instruction_opcode_INS_$AD at=0;1;0
+ad 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$AD:_unhandled_instruction_opcode_INS_$AD at=0;1;0
+ad - backward=0 = fpgm@0:INS_$AD:_unhandled_instruction_opcode_INS_$AD at=0;1;0
+ae 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$AE:_unhandled_instruction_opcode_INS_$AE at=0;1;0
+ae 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$AE:_unhandled_instruction_opcode_INS_$AE at=0;1;0
+ae - backward=0 = fpgm@0:INS_$AE:_unhandled_instruction_opcode_INS_$AE at=0;1;0
+af 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:INS_$AF:_unhandled_instruction_opcode_INS_$AF at=0;1;0
+af 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:INS_$AF:_unhandled_instruction_opcode_INS_$AF at=0;1;0
+af - backward=0 = fpgm@0:INS_$AF:_unhandled_instruction_opcode_INS_$AF at=0;1;0
+b0e1 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;1;225 at=0;2;0
+b0 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:_unexpected_end_of_bytecode
+b0 - backward=0 = fpgm@0:_unexpected_end_of_bytecode
+b1a0 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:_unexpected_end_of_bytecode
+b1b031 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2;0;176;49 at=0;3;0
+b15994 - backward=0 = ok stack=89;148 at=0;3;0
+b2025f84 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;1;2;95;132 at=0;4;0
+b2154e21 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2;0;21;78;33 at=0;4;0
+b298190f - backward=0 = ok stack=152;25;15 at=0;4;0
+b309d711 1;2;0;1;1;3;2;1 backward=0 = fpgm@0:_unexpected_end_of_bytecode
+b3a042ff3c 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2;0;160;66;255;60 at=0;5;0
+b304256ad8 - backward=0 = ok stack=4;37;106;216 at=0;5;0
+b404f09d91a8 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;1;4;240;157;145;168 at=0;6;0
+b43c8d2bccb3 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2;0;60;141;43;204;179 at=0;6;0
+b4583c5976fd - backward=0 = ok stack=88;60;89;118;253 at=0;6;0
+b5dd442c007f87 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;1;221;68;44;0;127;135 at=0;7;0
+b5f94a1a6c9243 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2;0;249;74;26;108;146;67 at=0;7;0
+b5918a5fdbf51d - backward=0 = ok stack=145;138;95;219;245;29 at=0;7;0
+b6f798051f04554d 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;1;247;152;5;31;4;85;77 at=0;8;0
+b621cc40a37b89 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:_unexpected_end_of_bytecode
+b68cf85abccd5834 - backward=0 = ok stack=140;248;90;188;205;88;52 at=0;8;0
+b738309d2228c814df 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;1;56;48;157;34;40;200;20;223 at=0;9;0
+b76978c3e3f78277 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:_unexpected_end_of_bytecode
+b7e6f17475c149ee4f - backward=0 = ok stack=230;241;116;117;193;73;238;79 at=0;9;0
+b89c2d 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;1;-25555 at=0;3;0
+b84a58 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2;0;19032 at=0;3;0
+b8d485 - backward=0 = ok stack=-11131 at=0;3;0
+b9669d21a2 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;1;26269;8610 at=0;5;0
+b9efc1fa 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = fpgm@0:_unexpected_end_of_bytecode
+b9fd7a61a1 - backward=0 = ok stack=-646;24993 at=0;5;0
+ba7b3e5c056c7e 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;1;31550;23557;27774 at=0;7;0
+ba70dd1219370c 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2;0;28893;4633;14092 at=0;7;0
+ba8fbc9c22a8d0 - backward=0 = ok stack=-28740;-25566;-22320 at=0;7;0
+bb0350e6997e6e0a82 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;1;848;-6503;32366;2690 at=0;9;0
+bbeb487a818c61304b 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2;0;-5304;31361;-29599;12363 at=0;9;0
+bbe92e718b3238342c - backward=0 = ok stack=-5842;29067;12856;13356 at=0;9;0
+bce220f25de61c5de16c34 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;1;-7648;-3491;-6628;24033;27700 at=0;11;0
+bc0d383cc97c8e8e0e3328 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2;0;3384;15561;31886;-29170;13096 at=0;11;0
+bc6d011a204b55f8e87d - backward=0 = fpgm@0:_unexpected_end_of_bytecode
+bddfea5e5ddb0fb2bdcbfea101 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;1;-8214;24157;-9457;-19779;-13314;-24319 at=0;13;0
+bd4b48889cb94b455e59a32da3 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2;0;19272;-30564;-18101;17758;22947;11683 at=0;13;0
+bdc94686cf227fc3174a7b4865 - backward=0 = ok stack=-14010;-31025;8831;-15593;19067;18533 at=0;13;0
+bef101ad22d1437f2380dcd2bdd818 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;1;-3839;-21214;-11965;32547;-32548;-11587;-10216 at=0;15;0
+be345704529d1c6e0cf0b4fe91f43d 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2;0;13399;1106;-25316;28172;-3916;-367;-3011 at=0;15;0
+be36321bf6c3ccf2a0677d35871bc4 - backward=0 = ok stack=13874;7158;-15412;-3424;26493;13703;7108 at=0;15;0
+bfc250e7a650c0f0b9fcf3bda3a9d9f802 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2;1;-15792;-6234;20672;-3911;-781;-16989;-22055;-2046 at=0;17;0
+bff621c363484251e5ca78da0f82646310 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2;0;-2527;-15517;18498;20965;-13704;-9713;-32156;25360 at=0;17;0
+bfe18bd76036063de5e839e6cb9045a364 - backward=0 = ok stack=-7797;-10400;13830;15845;-6087;-6453;-28603;-23708 at=0;17;0
+c0 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=0;0;1 glyph=-122,292;47,147;230,-280;406,-988 glyph_flags=0;17;0;1
+c0 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,296;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+c0 - backward=0 = ok at=0;1;0 glyph_flags=16;1;0;1
+c1 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=0;0;1 glyph=-122,292;47,147;230,-280;406,-988 glyph_flags=0;17;0;1
+c1 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,296;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+c1 - backward=0 = ok at=0;1;0 glyph_flags=16;1;0;1
+c2 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=0;0;1 glyph=-122,292;47,147;230,-280;406,-988 glyph_flags=0;17;0;1
+c2 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,296;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+c2 - backward=0 = ok at=0;1;0 glyph_flags=16;1;0;1
+c3 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=0;0;1 glyph=-122,292;47,147;230,-280;406,-988 glyph_flags=0;17;0;1
+c3 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,296;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+c3 - backward=0 = ok at=0;1;0 glyph_flags=16;1;0;1
+c4 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=0;0;1 glyph=-122,292;70,147;230,-280;406,-988 glyph_flags=0;17;0;1
+c4 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,297;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+c4 - backward=0 = ok at=0;1;0 glyph_flags=16;1;0;1
+c5 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=0;0;1 glyph=-122,292;70,147;230,-280;406,-988 glyph_flags=0;17;0;1
+c5 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,297;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+c5 - backward=0 = ok at=0;1;0 glyph_flags=16;1;0;1
+c6 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=0;0;1 glyph=-122,292;70,147;230,-280;406,-988 glyph_flags=0;17;0;1
+c6 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,297;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+c6 - backward=0 = ok at=0;1;0 glyph_flags=16;1;0;1
+c7 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=0;0;1 glyph=-122,292;70,147;230,-280;406,-988 glyph_flags=0;17;0;1
+c7 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,297;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+c7 - backward=0 = ok at=0;1;0 glyph_flags=16;1;0;1
+c8 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=0;0;1 glyph=-122,292;47,147;230,-280;406,-988 glyph_flags=0;17;0;1
+c8 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,297;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+c8 - backward=0 = ok at=0;1;0 glyph=-58,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+c9 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=0;0;1 glyph=-122,292;47,147;230,-280;406,-988 glyph_flags=0;17;0;1
+c9 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,297;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+c9 - backward=0 = ok at=0;1;0 glyph=-58,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+ca 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=0;0;1 glyph=-122,292;47,147;230,-280;406,-988 glyph_flags=0;17;0;1
+ca 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,297;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+ca - backward=0 = ok at=0;1;0 glyph=-58,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+cb 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=0;0;1 glyph=-122,292;47,147;230,-280;406,-988 glyph_flags=0;17;0;1
+cb 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,297;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+cb - backward=0 = ok at=0;1;0 glyph=-58,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+cc 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=0;0;1 glyph=-122,292;70,147;230,-280;406,-988 glyph_flags=0;17;0;1
+cc 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,297;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+cc - backward=0 = ok at=0;1;0 glyph=-58,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+cd 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=0;0;1 glyph=-122,292;70,147;230,-280;406,-988 glyph_flags=0;17;0;1
+cd 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,297;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+cd - backward=0 = ok at=0;1;0 glyph=-58,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+ce 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=0;0;1 glyph=-122,292;70,147;230,-280;406,-988 glyph_flags=0;17;0;1
+ce 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,297;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+ce - backward=0 = ok at=0;1;0 glyph=-58,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+cf 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=0;0;1 glyph=-122,292;70,147;230,-280;406,-988 glyph_flags=0;17;0;1
+cf 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,297;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+cf - backward=0 = ok at=0;1;0 glyph=-58,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+d0 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=1;0;1 glyph=-122,292;47,147;230,-280;406,-988 glyph_flags=0;17;0;1
+d0 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,296;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+d0 - backward=0 = ok at=0;1;0 glyph_flags=16;1;0;1
+d1 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=1;0;1 glyph=-122,292;47,147;230,-280;406,-988 glyph_flags=0;17;0;1
+d1 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,296;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+d1 - backward=0 = ok at=0;1;0 glyph_flags=16;1;0;1
+d2 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=1;0;1 glyph=-122,292;47,147;230,-280;406,-988 glyph_flags=0;17;0;1
+d2 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,296;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+d2 - backward=0 = ok at=0;1;0 glyph_flags=16;1;0;1
+d3 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=1;0;1 glyph=-122,292;47,147;230,-280;406,-988 glyph_flags=0;17;0;1
+d3 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,296;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+d3 - backward=0 = ok at=0;1;0 glyph_flags=16;1;0;1
+d4 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=1;0;1 glyph=-122,292;70,147;230,-280;406,-988 glyph_flags=0;17;0;1
+d4 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,297;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+d4 - backward=0 = ok at=0;1;0 glyph_flags=16;1;0;1
+d5 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=1;0;1 glyph=-122,292;70,147;230,-280;406,-988 glyph_flags=0;17;0;1
+d5 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,297;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+d5 - backward=0 = ok at=0;1;0 glyph_flags=16;1;0;1
+d6 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=1;0;1 glyph=-122,292;70,147;230,-280;406,-988 glyph_flags=0;17;0;1
+d6 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,297;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+d6 - backward=0 = ok at=0;1;0 glyph_flags=16;1;0;1
+d7 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=1;0;1 glyph=-122,292;70,147;230,-280;406,-988 glyph_flags=0;17;0;1
+d7 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,297;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+d7 - backward=0 = ok at=0;1;0 glyph_flags=16;1;0;1
+d8 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=1;0;1 glyph=-122,292;47,147;230,-280;406,-988 glyph_flags=0;17;0;1
+d8 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,297;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+d8 - backward=0 = ok at=0;1;0 glyph=-58,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+d9 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=1;0;1 glyph=-122,292;47,147;230,-280;406,-988 glyph_flags=0;17;0;1
+d9 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,297;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+d9 - backward=0 = ok at=0;1;0 glyph=-58,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+da 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=1;0;1 glyph=-122,292;47,147;230,-280;406,-988 glyph_flags=0;17;0;1
+da 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,297;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+da - backward=0 = ok at=0;1;0 glyph=-58,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+db 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=1;0;1 glyph=-122,292;47,147;230,-280;406,-988 glyph_flags=0;17;0;1
+db 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,297;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+db - backward=0 = ok at=0;1;0 glyph=-58,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+dc 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=1;0;1 glyph=-122,292;70,147;230,-280;406,-988 glyph_flags=0;17;0;1
+dc 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,297;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+dc - backward=0 = ok at=0;1;0 glyph=-58,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+dd 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=1;0;1 glyph=-122,292;70,147;230,-280;406,-988 glyph_flags=0;17;0;1
+dd 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,297;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+dd - backward=0 = ok at=0;1;0 glyph=-58,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+de 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=1;0;1 glyph=-122,292;70,147;230,-280;406,-988 glyph_flags=0;17;0;1
+de 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,297;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+de - backward=0 = ok at=0;1;0 glyph=-58,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+df 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3;2 at=0;1;0 rp=1;0;1 glyph=-122,292;70,147;230,-280;406,-988 glyph_flags=0;17;0;1
+df 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1;2 at=0;1;0 glyph=-122,297;54,147;230,-280;406,-988 glyph_flags=48;1;0;1
+df - backward=0 = ok at=0;1;0 glyph=-58,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+e0 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;-92,-280;406,-988 glyph_flags=0;1;16;1
+e0 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;230,-284;406,-988 glyph_flags=0;1;48;1
+e0 - backward=0 = ok at=0;1;0 glyph=-52,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+e1 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;-92,-280;406,-988 glyph_flags=0;1;16;1
+e1 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;230,-284;406,-988 glyph_flags=0;1;48;1
+e1 - backward=0 = ok at=0;1;0 glyph=-52,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+e2 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;-92,-280;406,-988 glyph_flags=0;1;16;1
+e2 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;230,-284;406,-988 glyph_flags=0;1;48;1
+e2 - backward=0 = ok at=0;1;0 glyph=-52,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+e3 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;-92,-280;406,-988 glyph_flags=0;1;16;1
+e3 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;230,-284;406,-988 glyph_flags=0;1;48;1
+e3 - backward=0 = ok at=0;1;0 glyph=-52,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+e4 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;198,-280;406,-988 glyph_flags=0;1;16;1
+e4 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;230,-287;406,-988 glyph_flags=0;1;48;1
+e4 - backward=0 = ok at=0;1;0 glyph_flags=16;1;0;1
+e5 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;198,-280;406,-988 glyph_flags=0;1;16;1
+e5 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;230,-287;406,-988 glyph_flags=0;1;48;1
+e5 - backward=0 = ok at=0;1;0 glyph_flags=16;1;0;1
+e6 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;198,-280;406,-988 glyph_flags=0;1;16;1
+e6 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;230,-287;406,-988 glyph_flags=0;1;48;1
+e6 - backward=0 = ok at=0;1;0 glyph_flags=16;1;0;1
+e7 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;198,-280;406,-988 glyph_flags=0;1;16;1
+e7 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;230,-287;406,-988 glyph_flags=0;1;48;1
+e7 - backward=0 = ok at=0;1;0 glyph_flags=16;1;0;1
+e8 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;-58,-280;406,-988 glyph_flags=0;1;16;1
+e8 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;230,-284;406,-988 glyph_flags=0;1;48;1
+e8 - backward=0 = ok at=0;1;0 glyph=-52,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+e9 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;-58,-280;406,-988 glyph_flags=0;1;16;1
+e9 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;230,-284;406,-988 glyph_flags=0;1;48;1
+e9 - backward=0 = ok at=0;1;0 glyph=-52,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+ea 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;-58,-280;406,-988 glyph_flags=0;1;16;1
+ea 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;230,-284;406,-988 glyph_flags=0;1;48;1
+ea - backward=0 = ok at=0;1;0 glyph=-52,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+eb 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;-58,-280;406,-988 glyph_flags=0;1;16;1
+eb 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;230,-284;406,-988 glyph_flags=0;1;48;1
+eb - backward=0 = ok at=0;1;0 glyph=-52,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+ec 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;198,-280;406,-988 glyph_flags=0;1;16;1
+ec 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;230,-287;406,-988 glyph_flags=0;1;48;1
+ec - backward=0 = ok at=0;1;0 glyph=-58,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+ed 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;198,-280;406,-988 glyph_flags=0;1;16;1
+ed 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;230,-287;406,-988 glyph_flags=0;1;48;1
+ed - backward=0 = ok at=0;1;0 glyph=-58,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+ee 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;198,-280;406,-988 glyph_flags=0;1;16;1
+ee 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;230,-287;406,-988 glyph_flags=0;1;48;1
+ee - backward=0 = ok at=0;1;0 glyph=-58,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+ef 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;198,-280;406,-988 glyph_flags=0;1;16;1
+ef 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=0;0;2 glyph=-122,292;54,147;230,-287;406,-988 glyph_flags=0;1;48;1
+ef - backward=0 = ok at=0;1;0 glyph=-58,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+f0 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;-92,-280;406,-988 glyph_flags=0;1;16;1
+f0 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;230,-284;406,-988 glyph_flags=0;1;48;1
+f0 - backward=0 = ok at=0;1;0 glyph=-52,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+f1 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;-92,-280;406,-988 glyph_flags=0;1;16;1
+f1 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;230,-284;406,-988 glyph_flags=0;1;48;1
+f1 - backward=0 = ok at=0;1;0 glyph=-52,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+f2 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;-92,-280;406,-988 glyph_flags=0;1;16;1
+f2 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;230,-284;406,-988 glyph_flags=0;1;48;1
+f2 - backward=0 = ok at=0;1;0 glyph=-52,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+f3 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;-92,-280;406,-988 glyph_flags=0;1;16;1
+f3 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;230,-284;406,-988 glyph_flags=0;1;48;1
+f3 - backward=0 = ok at=0;1;0 glyph=-52,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+f4 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;198,-280;406,-988 glyph_flags=0;1;16;1
+f4 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;230,-287;406,-988 glyph_flags=0;1;48;1
+f4 - backward=0 = ok at=0;1;0 glyph_flags=16;1;0;1
+f5 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;198,-280;406,-988 glyph_flags=0;1;16;1
+f5 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;230,-287;406,-988 glyph_flags=0;1;48;1
+f5 - backward=0 = ok at=0;1;0 glyph_flags=16;1;0;1
+f6 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;198,-280;406,-988 glyph_flags=0;1;16;1
+f6 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;230,-287;406,-988 glyph_flags=0;1;48;1
+f6 - backward=0 = ok at=0;1;0 glyph_flags=16;1;0;1
+f7 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;198,-280;406,-988 glyph_flags=0;1;16;1
+f7 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;230,-287;406,-988 glyph_flags=0;1;48;1
+f7 - backward=0 = ok at=0;1;0 glyph_flags=16;1;0;1
+f8 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;-58,-280;406,-988 glyph_flags=0;1;16;1
+f8 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;230,-284;406,-988 glyph_flags=0;1;48;1
+f8 - backward=0 = ok at=0;1;0 glyph=-52,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+f9 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;-58,-280;406,-988 glyph_flags=0;1;16;1
+f9 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;230,-284;406,-988 glyph_flags=0;1;48;1
+f9 - backward=0 = ok at=0;1;0 glyph=-52,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+fa 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;-58,-280;406,-988 glyph_flags=0;1;16;1
+fa 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;230,-284;406,-988 glyph_flags=0;1;48;1
+fa - backward=0 = ok at=0;1;0 glyph=-52,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+fb 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;-58,-280;406,-988 glyph_flags=0;1;16;1
+fb 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;230,-284;406,-988 glyph_flags=0;1;48;1
+fb - backward=0 = ok at=0;1;0 glyph=-52,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+fc 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;198,-280;406,-988 glyph_flags=0;1;16;1
+fc 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;230,-287;406,-988 glyph_flags=0;1;48;1
+fc - backward=0 = ok at=0;1;0 glyph=-58,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+fd 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;198,-280;406,-988 glyph_flags=0;1;16;1
+fd 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;230,-287;406,-988 glyph_flags=0;1;48;1
+fd - backward=0 = ok at=0;1;0 glyph=-58,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+fe 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;198,-280;406,-988 glyph_flags=0;1;16;1
+fe 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;230,-287;406,-988 glyph_flags=0;1;48;1
+fe - backward=0 = ok at=0;1;0 glyph=-58,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1
+ff 1;2;0;1;1;3;2;1 backward=0 = ok stack=1;2;0;1;1;3 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;198,-280;406,-988 glyph_flags=0;1;16;1
+ff 70;-3;2;90;3;1;2;0 pedantic=1 vectors=14254,8077;14254,8077;14254,8077 zp=0;1;1 = ok stack=70;-3;2;90;3;1 at=0;1;0 rp=2;0;2 glyph=-122,292;54,147;230,-287;406,-988 glyph_flags=0;1;48;1
+ff - backward=0 = ok at=0;1;0 glyph=-58,292;54,147;230,-280;406,-988 glyph_flags=16;1;0;1

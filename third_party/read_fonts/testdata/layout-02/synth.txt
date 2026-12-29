@@ -1,0 +1,312 @@
+min_size seq 6 8 6 9 13 6 rule_set 2 2 rule 4 4 class_rule_set 2 2 class_rule 4
+min_size chain 6 12 10 9 20 rule_set 2 2 rule 8 8 class_rule_set 2 2 class_rule 8
+default context
+  context format 1 min 0..6 bytes 6 data 264
+  f1 format 1 coverage_offset 0 count 0 offsets [] min 0..6 bytes 6 data 264 ranges 0..2 2..4 4..6 6..6
+  coverage error An offset was unexpectedly null
+  rule_sets len 0 empty true get_end error Invalid index 0 for font collection
+default chain
+  chain format 1 min 0..6 bytes 6 data 264
+  c1 format 1 coverage_offset 0 count 0 offsets [] min 0..6 bytes 6 data 264 ranges 0..2 2..4 4..6 6..6
+  coverage error An offset was unexpectedly null
+  rule_sets len 0 empty true get_end error Invalid index 0 for font collection
+default seq_rule_set count 0 offsets [] min 0..2 bytes 2 data 262 ranges 0..2 2..2
+default seq_rule_set rules len 0 empty true get_end error Invalid index 0 for font collection
+default seq_rule glyph_count 0 seq_lookup_count 0 input [] records [] min 0..4 bytes 4 data 262 ranges 0..2 2..4 4..4 4..4
+default class_seq_rule_set count 0 offsets [] min 0..2 bytes 2 data 262 ranges 0..2 2..2
+default class_seq_rule_set rules len 0 empty true get_end error Invalid index 0 for font collection
+default class_seq_rule glyph_count 0 seq_lookup_count 0 input [] records [] min 0..4 bytes 4 data 262 ranges 0..2 2..4 4..4 4..4
+default chained_seq_rule_set count 0 offsets [] min 0..2 bytes 2 data 262 ranges 0..2 2..2
+default chained_seq_rule_set rules len 0 empty true get_end error Invalid index 0 for font collection
+default chained_seq_rule backtrack 0 [] input 0 [] lookahead 0 [] seq_lookup_count 0 records [] min 0..8 bytes 8 data 262 ranges 0..2 2..2 2..4 4..4 4..6 6..6 6..8 8..8
+default chained_class_seq_rule_set count 0 offsets [] min 0..2 bytes 2 data 262 ranges 0..2 2..2
+default chained_class_seq_rule_set rules len 0 empty true get_end error Invalid index 0 for font collection
+default chained_class_seq_rule backtrack 0 [] input 0 [] lookahead 0 [] seq_lookup_count 0 records [] min 0..8 bytes 8 data 262 ranges 0..2 2..2 2..4 4..4 4..6 6..6 6..8 8..8
+default seq_rule_set2 count 0 offsets [] min 0..2 bytes 2 data 262 ranges 0..2 2..2
+default seq_rule_set2 rules len 0 empty true get_end error Invalid index 0 for font collection
+default seq_rule2 glyph_count 0 seq_lookup_count 0 input [] records [] min 0..4 bytes 4 data 262 ranges 0..2 2..4 4..4 4..4
+default class_seq_rule_set2 count 0 offsets [] min 0..2 bytes 2 data 262 ranges 0..2 2..2
+default class_seq_rule_set2 rules len 0 empty true get_end error Invalid index 0 for font collection
+default chained_seq_rule_set2 count 0 offsets [] min 0..2 bytes 2 data 262 ranges 0..2 2..2
+default chained_seq_rule_set2 rules len 0 empty true get_end error Invalid index 0 for font collection
+default chained_seq_rule2 backtrack 0 [] input 0 [] lookahead 0 [] seq_lookup_count 0 records [] min 0..8 bytes 8 data 262 ranges 0..2 2..2 2..4 4..4 4..6 6..6 6..8 8..8
+default chained_class_seq_rule_set2 count 0 offsets [] min 0..2 bytes 2 data 262 ranges 0..2 2..2
+default chained_class_seq_rule_set2 rules len 0 empty true get_end error Invalid index 0 for font collection
+case records 00000001000000020001000000010000ffff0000
+ record_cmp 0 0 Equal eq true
+ record_cmp 0 1 Less eq false
+ record_cmp 0 2 Less eq false
+ record_cmp 0 3 Less eq false
+ record_cmp 0 4 Less eq false
+ record_cmp 1 0 Greater eq false
+ record_cmp 1 1 Equal eq true
+ record_cmp 1 2 Less eq false
+ record_cmp 1 3 Less eq false
+ record_cmp 1 4 Less eq false
+ record_cmp 2 0 Greater eq false
+ record_cmp 2 1 Greater eq false
+ record_cmp 2 2 Equal eq true
+ record_cmp 2 3 Equal eq true
+ record_cmp 2 4 Less eq false
+ record_cmp 3 0 Greater eq false
+ record_cmp 3 1 Greater eq false
+ record_cmp 3 2 Equal eq true
+ record_cmp 3 3 Equal eq true
+ record_cmp 3 4 Less eq false
+ record_cmp 4 0 Greater eq false
+ record_cmp 4 1 Greater eq false
+ record_cmp 4 2 Greater eq false
+ record_cmp 4 3 Greater eq false
+ record_cmp 4 4 Equal eq true
+case context f1-basic 0001000a000200100000000100020005000900020006001200030001000600070000000100000000
+  context format 1 min 0..10 bytes 10 data 40
+  f1 format 1 coverage_offset 10 count 2 offsets [16 0] min 0..10 bytes 10 data 40 ranges 0..2 2..4 4..6 6..10
+  coverage format 1 population 2 min 0..8
+  rule_set 0 count 9 offsets [2 6 18 3 1 6 7 0 1] min 0..20 bytes 20 data 24 ranges 0..2 2..20
+  rule_set 0 rule 0 glyph_count 2 seq_lookup_count 6 input [18] records [] min 0..30 bytes 0 data 22 ranges 0..2 2..4 4..6 6..30
+  rule_set 0 rule 1 glyph_count 18 seq_lookup_count 3 input [] records [] min 0..50 bytes 0 data 18 ranges 0..2 2..4 4..38 38..50
+  rule_set 0 rule 2 glyph_count 1 seq_lookup_count 0 input [] records [] min 0..4 bytes 4 data 6 ranges 0..2 2..4 4..4 4..4
+  rule_set 0 rule 3 glyph_count 512 seq_lookup_count 1536 input [] records [] min 0..7170 bytes 0 data 21 ranges 0..2 2..4 4..1026 1026..7170
+  rule_set 0 rule 4 glyph_count 2304 seq_lookup_count 512 input [] records [] min 0..6658 bytes 0 data 23 ranges 0..2 2..4 4..4610 4610..6658
+  rule_set 0 rule 5 glyph_count 18 seq_lookup_count 3 input [] records [] min 0..50 bytes 0 data 18 ranges 0..2 2..4 4..38 38..50
+  rule_set 0 rule 6 glyph_count 4608 seq_lookup_count 768 input [] records [] min 0..12290 bytes 0 data 17 ranges 0..2 2..4 4..9218 9218..12290
+  rule_set 0 rule 7 error An offset was unexpectedly null
+  rule_set 0 rule 8 glyph_count 2304 seq_lookup_count 512 input [] records [] min 0..6658 bytes 0 data 23 ranges 0..2 2..4 4..4610 4610..6658
+  rule_set 0 rules len 9 empty false get_end error Invalid index 9 for font collection
+  rule_set 1 null
+  rule_sets len 2 empty false get_end error Invalid index 2 for font collection
+case context f1-rule-out-of-bounds 000100080001000e0001000100050002000600c800020001000600000001
+  context format 1 min 0..8 bytes 8 data 30
+  f1 format 1 coverage_offset 8 count 1 offsets [14] min 0..8 bytes 8 data 30 ranges 0..2 2..4 4..6 6..8
+  coverage format 1 population 1 min 0..6
+  rule_set 0 count 2 offsets [6 200] min 0..6 bytes 6 data 16 ranges 0..2 2..6
+  rule_set 0 rule 0 glyph_count 2 seq_lookup_count 1 input [6] records [0:1] min 0..10 bytes 10 data 10 ranges 0..2 2..4 4..6 6..10
+  rule_set 0 rule 1 error An offset was out of bounds
+  rule_set 0 rules len 2 empty false get_end error Invalid index 2 for font collection
+  rule_sets len 1 empty false get_end error Invalid index 1 for font collection
+case context f1-set-out-of-bounds 00010000000200c80000
+  context format 1 min 0..10 bytes 10 data 10
+  f1 format 1 coverage_offset 0 count 2 offsets [200 0] min 0..10 bytes 10 data 10 ranges 0..2 2..4 4..6 6..10
+  coverage error An offset was unexpectedly null
+  rule_set 0 error An offset was out of bounds
+  rule_set 1 null
+  rule_sets len 2 empty false get_end error Invalid index 2 for font collection
+case context f1-null-coverage 000100000000
+  context format 1 min 0..6 bytes 6 data 6
+  f1 format 1 coverage_offset 0 count 0 offsets [] min 0..6 bytes 6 data 6 ranges 0..2 2..4 4..6 6..6
+  coverage error An offset was unexpectedly null
+  rule_sets len 0 empty true get_end error Invalid index 0 for font collection
+case context f1-short 0001000000
+  context error An offset was out of bounds
+case context f1-count-overflow 00010000ffff
+  context format 1 min 0..131076 bytes 0 data 6
+  f1 format 1 coverage_offset 0 count 65535 offsets [] min 0..131076 bytes 0 data 6 ranges 0..2 2..4 4..6 6..131076
+  coverage error An offset was unexpectedly null
+  rule_sets len 0 empty true get_end error Invalid index 0 for font collection
+case context f1-rule-truncated 000100000001000800010004000200030004
+  context format 1 min 0..8 bytes 8 data 18
+  f1 format 1 coverage_offset 0 count 1 offsets [8] min 0..8 bytes 8 data 18 ranges 0..2 2..4 4..6 6..8
+  coverage error An offset was unexpectedly null
+  rule_set 0 count 1 offsets [4] min 0..4 bytes 4 data 10 ranges 0..2 2..4
+  rule_set 0 rule 0 glyph_count 2 seq_lookup_count 3 input [4] records [] min 0..18 bytes 0 data 6 ranges 0..2 2..4 4..6 6..18
+  rule_set 0 rules len 1 empty false get_end error Invalid index 1 for font collection
+  rule_sets len 1 empty false get_end error Invalid index 1 for font collection
+case context f2-basic 0002000e001400030000002400240001000200050006000200020005000500010006000800020001000400020001000200010003
+  context format 2 min 0..14 bytes 14 data 52
+  f2 format 2 coverage_offset 14 class_def_offset 20 count 3 offsets [0 36 36] min 0..14 bytes 14 data 52 ranges 0..2 2..4 4..6 6..8 8..14
+  coverage format 1 population 2 min 0..8
+  class_def error Invalid format '6'
+  rule_set 0 null
+  rule_set 1 count 2 offsets [1 4] min 0..6 bytes 6 data 16 ranges 0..2 2..6
+  rule_set 1 rule 0 glyph_count 512 seq_lookup_count 256 input [] records [] min 0..2050 bytes 0 data 15 ranges 0..2 2..4 4..1026 1026..2050
+  rule_set 1 rule 1 glyph_count 4 seq_lookup_count 2 input [1 2 1] records [] min 0..18 bytes 0 data 12 ranges 0..2 2..4 4..10 10..18
+  rule_set 1 rules len 2 empty false get_end error Invalid index 2 for font collection
+  rule_set 2 count 2 offsets [1 4] min 0..6 bytes 6 data 16 ranges 0..2 2..6
+  rule_set 2 rule 0 glyph_count 512 seq_lookup_count 256 input [] records [] min 0..2050 bytes 0 data 15 ranges 0..2 2..4 4..1026 1026..2050
+  rule_set 2 rule 1 glyph_count 4 seq_lookup_count 2 input [1 2 1] records [] min 0..18 bytes 0 data 12 ranges 0..2 2..4 4..10 10..18
+  rule_set 2 rules len 2 empty false get_end error Invalid index 2 for font collection
+  rule_sets len 3 empty false get_end error Invalid index 3 for font collection
+case context f2-null-class-def 00020000000000010064
+  context format 2 min 0..10 bytes 10 data 10
+  f2 format 2 coverage_offset 0 class_def_offset 0 count 1 offsets [100] min 0..10 bytes 10 data 10 ranges 0..2 2..4 4..6 6..8 8..10
+  coverage error An offset was unexpectedly null
+  class_def error An offset was unexpectedly null
+  rule_set 0 error An offset was out of bounds
+  rule_sets len 1 empty false get_end error Invalid index 1 for font collection
+case context f2-min 0002000000000000
+  context format 2 min 0..8 bytes 8 data 8
+  f2 format 2 coverage_offset 0 class_def_offset 0 count 0 offsets [] min 0..8 bytes 8 data 8 ranges 0..2 2..4 4..6 6..8 8..8
+  coverage error An offset was unexpectedly null
+  class_def error An offset was unexpectedly null
+  rule_sets len 0 empty true get_end error Invalid index 0 for font collection
+case context f3-basic 00030002000200120018000000010001000200010001000500020001000600080000
+  context format 3 min 0..18 bytes 18 data 34
+  f3 format 3 glyph_count 2 seq_lookup_count 2 coverage_offsets [18 24] records [0:1 1:2] min 0..18 bytes 18 data 34 ranges 0..2 2..4 4..6 6..10 10..18
+  coverage 0 format 1 population 1 min 0..6
+  coverage 1 format 2 population 3 min 0..10
+  coverages len 2 empty false get_end error Invalid index 2 for font collection
+case context f3-zero 000300000000
+  context format 3 min 0..6 bytes 6 data 6
+  f3 format 3 glyph_count 0 seq_lookup_count 0 coverage_offsets [] records [] min 0..6 bytes 6 data 6 ranges 0..2 2..4 4..6 6..6 6..6
+  coverages len 0 empty true get_end error Invalid index 0 for font collection
+case context f3-bad-coverage 0003000100000064
+  context format 3 min 0..8 bytes 8 data 8
+  f3 format 3 glyph_count 1 seq_lookup_count 0 coverage_offsets [100] records [] min 0..8 bytes 8 data 8 ranges 0..2 2..4 4..6 6..8 8..8
+  coverage 0 error An offset was out of bounds
+  coverages len 1 empty false get_end error Invalid index 1 for font collection
+case context f3-truncated 0003000400090008
+  context format 3 min 0..50 bytes 0 data 8
+  f3 format 3 glyph_count 4 seq_lookup_count 9 coverage_offsets [] records [] min 0..50 bytes 0 data 8 ranges 0..2 2..4 4..6 6..14 14..50
+  coverages len 0 empty true get_end error Invalid index 0 for font collection
+case context f4-basic 00040000000f0000020000000000170003000001011170000100040003000101117100000500020000
+  context format 4 min 0..15 bytes 15 data 41
+  f4 format 4 coverage_offset 15 count 2 offsets [0 23] min 0..15 bytes 15 data 41 ranges 0..2 2..6 6..9 9..15
+  coverage format 3 population 1 min 0..8
+  rule_set 0 null
+  rule_set 1 count 1 offsets [4] min 0..4 bytes 4 data 18 ranges 0..2 2..4
+  rule_set 1 rule 0 glyph_count 3 seq_lookup_count 1 input [70001 5] records [2:0] min 0..14 bytes 14 data 14 ranges 0..2 2..4 4..10 10..14
+  rule_set 1 rules len 1 empty false get_end error Invalid index 1 for font collection
+  rule_sets len 2 empty false get_end error Invalid index 2 for font collection
+case context f4-big-count 000400000000ffffff
+  context format 4 min 0..50331654 bytes 0 data 9
+  f4 format 4 coverage_offset 0 count 16777215 offsets [] min 0..50331654 bytes 0 data 9 ranges 0..2 2..6 6..9 9..50331654
+  coverage error An offset was unexpectedly null
+  rule_sets len 0 empty true get_end error Invalid index 0 for font collection
+case context f4-short 0004000000000000
+  context error An offset was out of bounds
+case context f5-basic 000500000013000000190000020000000000230001000100050001000500020001000200020000080001000001000100000004
+  context format 5 min 0..19 bytes 19 data 51
+  f5 format 5 coverage_offset 19 class_def_offset 25 count 2 offsets [0 35] min 0..19 bytes 19 data 51 ranges 0..2 2..6 6..10 10..13 13..19
+  coverage format 1 population 1 min 0..6
+  class_def format 1 population 2 min 0..10
+  rule_set 0 null
+  rule_set 1 count 2 offsets [8 256] min 0..8 bytes 8 data 16 ranges 0..2 2..8
+  rule_set 1 rule 0 glyph_count 1 seq_lookup_count 1 input [] records [0:4] min 0..8 bytes 8 data 8 ranges 0..2 2..4 4..4 4..8
+  rule_set 1 rule 1 error An offset was out of bounds
+  rule_set 1 rules len 2 empty false get_end error Invalid index 2 for font collection
+  rule_sets len 2 empty false get_end error Invalid index 2 for font collection
+case context f5-min 00050000000000000000000000
+  context format 5 min 0..13 bytes 13 data 13
+  f5 format 5 coverage_offset 0 class_def_offset 0 count 0 offsets [] min 0..13 bytes 13 data 13 ranges 0..2 2..6 6..10 10..13 13..13
+  coverage error An offset was unexpectedly null
+  class_def error An offset was unexpectedly null
+  rule_sets len 0 empty true get_end error Invalid index 0 for font collection
+case context f6-basic 000600020001000010000016000000070001000100030003000002010000010001
+  context format 6 min 0..16 bytes 16 data 33
+  f6 format 6 glyph_count 2 seq_lookup_count 1 coverage_offsets [16 22] records [0:7] min 0..16 bytes 16 data 33 ranges 0..2 2..4 4..6 6..12 12..16
+  coverage 0 format 1 population 1 min 0..6
+  coverage 1 format 3 population 2 min 0..11
+  coverages len 2 empty false get_end error Invalid index 2 for font collection
+case context f6-truncated 000600030000000006
+  context format 6 min 0..15 bytes 0 data 9
+  f6 format 6 glyph_count 3 seq_lookup_count 0 coverage_offsets [] records [] min 0..15 bytes 0 data 9 ranges 0..2 2..4 4..6 6..15 15..15
+  coverages len 0 empty true get_end error Invalid index 0 for font collection
+case context format-0 000000000000
+  context error Invalid format '0'
+case context format-7 000700000000
+  context error Invalid format '7'
+case context empty 
+  context error An offset was out of bounds
+case context one-byte 00
+  context error An offset was out of bounds
+case chain c1-basic 0001000a000200100000000100020005000600020006001c000200010002000300070008000100090001000100040003000100020003
+  chain format 1 min 0..10 bytes 10 data 54
+  c1 format 1 coverage_offset 10 count 2 offsets [16 0] min 0..10 bytes 10 data 54 ranges 0..2 2..4 4..6 6..10
+  coverage format 1 population 2 min 0..8
+  rule_set 0 count 6 offsets [2 6 28 2 1 2] min 0..14 bytes 14 data 38 ranges 0..2 2..14
+  rule_set 0 rule 0 backtrack 2 [6 28] input 2 [1] lookahead 2 [3 7] seq_lookup_count 8 records [] min 0..50 bytes 0 data 36 ranges 0..2 2..6 6..8 8..10 10..12 12..16 16..18 18..50
+  rule_set 0 rule 1 backtrack 28 [] input 0 [] lookahead 0 [] seq_lookup_count 0 records [] min 0..64 bytes 0 data 32 ranges 0..2 2..58 58..60 60..60 60..62 62..62 62..64 64..64
+  rule_set 0 rule 2 backtrack 4 [3 1 2 3] input 0 [] lookahead 0 [] seq_lookup_count 0 records [] min 0..16 bytes 0 data 10 ranges 0..2 2..10 10..12 12..12 12..14 14..14 14..16 16..16
+  rule_set 0 rule 3 backtrack 2 [6 28] input 2 [1] lookahead 2 [3 7] seq_lookup_count 8 records [] min 0..50 bytes 0 data 36 ranges 0..2 2..6 6..8 8..10 10..12 12..16 16..18 18..50
+  rule_set 0 rule 4 backtrack 1536 [] input 0 [] lookahead 0 [] seq_lookup_count 0 records [] min 0..3080 bytes 0 data 37 ranges 0..2 2..3074 3074..3076 3076..3076 3076..3078 3078..3078 3078..3080 3080..3080
+  rule_set 0 rule 5 backtrack 2 [6 28] input 2 [1] lookahead 2 [3 7] seq_lookup_count 8 records [] min 0..50 bytes 0 data 36 ranges 0..2 2..6 6..8 8..10 10..12 12..16 16..18 18..50
+  rule_set 0 rules len 6 empty false get_end error Invalid index 6 for font collection
+  rule_set 1 null
+  rule_sets len 2 empty false get_end error Invalid index 2 for font collection
+case chain c1-short 0001000000
+  chain error An offset was out of bounds
+case chain c1-set-out-of-bounds 000100000001012c
+  chain format 1 min 0..8 bytes 8 data 8
+  c1 format 1 coverage_offset 0 count 1 offsets [300] min 0..8 bytes 8 data 8 ranges 0..2 2..4 4..6 6..8
+  coverage error An offset was unexpectedly null
+  rule_set 0 error An offset was out of bounds
+  rule_sets len 1 empty false get_end error Invalid index 1 for font collection
+case chain c2-basic 000200100016002000000002002a000000010001000500010001000200010001000200010005000700030001000400010001000200030000000100000002
+  chain format 2 min 0..16 bytes 16 data 62
+  c2 format 2 coverage_offset 16 class_def_offsets 22 32 0 count 2 offsets [42 0] min 0..16 bytes 16 data 62 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..16
+  coverage format 1 population 1 min 0..6
+  backtrack_class_def format 1 population 2 min 0..10
+  input_class_def format 2 population 3 min 0..10
+  lookahead_class_def error An offset was unexpectedly null
+  rule_set 0 count 1 offsets [4] min 0..4 bytes 4 data 20 ranges 0..2 2..4
+  rule_set 0 rule 0 backtrack 1 [1] input 2 [3] lookahead 0 [] seq_lookup_count 1 records [0:2] min 0..16 bytes 16 data 16 ranges 0..2 2..4 4..6 6..8 8..10 10..10 10..12 12..16
+  rule_set 0 rules len 1 empty false get_end error Invalid index 1 for font collection
+  rule_set 1 null
+  rule_sets len 2 empty false get_end error Invalid index 2 for font collection
+case chain c2-min 000200000000000000000000
+  chain format 2 min 0..12 bytes 12 data 12
+  c2 format 2 coverage_offset 0 class_def_offsets 0 0 0 count 0 offsets [] min 0..12 bytes 12 data 12 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..12
+  coverage error An offset was unexpectedly null
+  backtrack_class_def error An offset was unexpectedly null
+  input_class_def error An offset was unexpectedly null
+  lookahead_class_def error An offset was unexpectedly null
+  rule_sets len 0 empty true get_end error Invalid index 0 for font collection
+case chain c3-basic 0003000100160002001c00220001002c00010000000300010001000100010001000500020001000600070000000100010009
+  chain format 3 min 0..22 bytes 22 data 50
+  c3 format 3 backtrack 1 [22] input 2 [28 34] lookahead 1 [44] seq_lookup_count 1 records [0:3] min 0..22 bytes 22 data 50 ranges 0..2 2..4 4..6 6..8 8..12 12..14 14..16 16..18 18..22
+  backtrack_coverage 0 format 1 population 1 min 0..6
+  backtrack_coverages len 1 empty false get_end error Invalid index 1 for font collection
+  input_coverage 0 format 1 population 1 min 0..6
+  input_coverage 1 format 2 population 2 min 0..10
+  input_coverages len 2 empty false get_end error Invalid index 2 for font collection
+  lookahead_coverage 0 format 1 population 1 min 0..6
+  lookahead_coverages len 1 empty false get_end error Invalid index 1 for font collection
+case chain c3-truncated 00030005000100020003
+  chain format 3 min 0..20 bytes 0 data 10
+  c3 format 3 backtrack 5 [] input 0 [] lookahead 0 [] seq_lookup_count 0 records [] min 0..20 bytes 0 data 10 ranges 0..2 2..4 4..14 14..16 16..16 16..18 18..18 18..20 20..20
+  backtrack_coverages len 0 empty true get_end error Invalid index 0 for font collection
+  input_coverages len 0 empty true get_end error Invalid index 0 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+case chain c3-zero 00030000000000000000
+  chain format 3 min 0..10 bytes 10 data 10
+  c3 format 3 backtrack 0 [] input 0 [] lookahead 0 [] seq_lookup_count 0 records [] min 0..10 bytes 10 data 10 ranges 0..2 2..4 4..4 4..6 6..6 6..8 8..8 8..10 10..10
+  backtrack_coverages len 0 empty true get_end error Invalid index 0 for font collection
+  input_coverages len 0 empty true get_end error Invalid index 0 for font collection
+  lookahead_coverages len 0 empty true get_end error Invalid index 0 for font collection
+case chain c4-basic 00040000000c00000100001400030000010111700001000005000101117100020000050001010000000100010001
+  chain format 4 min 0..12 bytes 12 data 46
+  c4 format 4 coverage_offset 12 count 1 offsets [20] min 0..12 bytes 12 data 46 ranges 0..2 2..6 6..9 9..12
+  coverage format 3 population 1 min 0..8
+  rule_set 0 count 1 offsets [5] min 0..5 bytes 5 data 26 ranges 0..2 2..5
+  rule_set 0 rule 0 backtrack 1 [70001] input 2 [5] lookahead 1 [65536] seq_lookup_count 1 records [1:1] min 0..21 bytes 21 data 21 ranges 0..2 2..5 5..7 7..10 10..12 12..15 15..17 17..21
+  rule_set 0 rules len 1 empty false get_end error Invalid index 1 for font collection
+  rule_sets len 1 empty false get_end error Invalid index 1 for font collection
+case chain c4-big-count 000400000000ffffff
+  chain format 4 min 0..50331654 bytes 0 data 9
+  c4 format 4 coverage_offset 0 count 16777215 offsets [] min 0..50331654 bytes 0 data 9 ranges 0..2 2..6 6..9 9..50331654
+  coverage error An offset was unexpectedly null
+  rule_sets len 0 empty true get_end error Invalid index 0 for font collection
+case chain c5-basic 00050000001a000000200000002000000020000200002800000000010001000500010005000100020001000005000000010002000100020000
+  chain format 5 min 0..26 bytes 26 data 57
+  c5 format 5 coverage_offset 26 class_def_offsets 32 32 32 count 2 offsets [40 0] min 0..26 bytes 26 data 57 ranges 0..2 2..6 6..10 10..14 14..18 18..20 20..26
+  coverage format 1 population 1 min 0..6
+  backtrack_class_def format 1 population 1 min 0..8
+  input_class_def format 1 population 1 min 0..8
+  lookahead_class_def format 1 population 1 min 0..8
+  rule_set 0 count 1 offsets [5] min 0..5 bytes 5 data 17 ranges 0..2 2..5
+  rule_set 0 rule 0 backtrack 0 [] input 1 [] lookahead 2 [1 2] seq_lookup_count 0 records [] min 0..12 bytes 12 data 12 ranges 0..2 2..2 2..4 4..4 4..6 6..10 10..12 12..12
+  rule_set 0 rules len 1 empty false get_end error Invalid index 1 for font collection
+  rule_set 1 null
+  rule_sets len 2 empty false get_end error Invalid index 2 for font collection
+case chain c5-min 0005000000000000000000000000000000000000
+  chain format 5 min 0..20 bytes 20 data 20
+  c5 format 5 coverage_offset 0 class_def_offsets 0 0 0 count 0 offsets [] min 0..20 bytes 20 data 20 ranges 0..2 2..6 6..10 10..14 14..18 18..20 20..20
+  coverage error An offset was unexpectedly null
+  backtrack_class_def error An offset was unexpectedly null
+  input_class_def error An offset was unexpectedly null
+  lookahead_class_def error An offset was unexpectedly null
+  rule_sets len 0 empty true get_end error Invalid index 0 for font collection
+case chain format-6 00060000000000000000
+  chain error Invalid format '6'
+case chain empty 
+  chain error An offset was out of bounds

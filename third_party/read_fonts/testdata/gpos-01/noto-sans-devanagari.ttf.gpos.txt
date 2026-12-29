@@ -1,0 +1,1081 @@
+file 204336
+font 0
+GDEF len 982
+gdef version 1.2 offsets 300 0 0 86 versioned 18 none none none none none none
+gdef ranges 0..4 4..6 6..8 8..10 10..12 12..14 14..14 14..14 14..14 14..14 14..14 14..14 min 0..12 bytes 12 data 982
+glyph_class_def format 2 population 597 min 0..682 original format 2 population 597 min 0..682 extended null
+glyph_classes [4:Mark 5:Mark 6:Mark 7:Mark 11:Base 13:Base 14:Base 15:Base 16:Base 19:Base 20:Base 25:Base 29:Base 31:Base 35:Base 36:Base 37:Base 38:Base 42:Base 47:Base 52:Base 53:Base 55:Base 56:Base]
+mark_attach_class_def format 2 population 158 min 0..214 original format 2 population 158 min 0..214 extended null
+attach_list null
+original_attach_list null
+attach_list2 null
+lig_caret_list null
+original_lig_caret_list null lig_caret_list2 null
+mark_glyph_sets format 1 count 4 min 0..20 bytes 20
+mark_glyph_sets set 0 format 1 population 1 min 0..6
+mark_glyph_sets set 1 format 1 population 3 min 0..10
+mark_glyph_sets set 2 format 2 population 12 min 0..16
+mark_glyph_sets set 3 format 2 population 7 min 0..16
+mark_glyph_sets sets len 4 get_end error Invalid index 4 for font collection
+original_mark_glyph_sets format 1 count 4 min 0..20 bytes 20
+original_mark_glyph_sets set 0 format 1 population 1 min 0..6
+original_mark_glyph_sets set 1 format 1 population 3 min 0..10
+original_mark_glyph_sets set 2 format 2 population 12 min 0..16
+original_mark_glyph_sets set 3 format 2 population 7 min 0..16
+original_mark_glyph_sets sets len 4 get_end error Invalid index 4 for font collection
+mark_glyph_sets2 null
+item_var_store null
+GPOS len 14748
+version 1.0 script_list_offset 10 feature_list_offset 124 lookup_list_offset 240
+feature_variations_offset none script_list2_offset none feature_list2_offset none lookup_list2_offset none
+ranges 0..4 4..6 6..8 8..10 10..10 10..10 10..10 10..10 min 0..10 bytes 10 data 14748
+script_list count 4 original count 4 extended null
+feature_list count 7 original count 7 extended null
+feature_variations null
+lookup_list original count 41 extended null
+lookup_list original count 41 data 14508
+lookup 0 single type 1 flag 0 mark_filtering_set none
+lookup 0 subtables 1
+lookup 0 sub 0 single format 2 vf 2 data 20 min 0..12 bytes 12
+lookup 0 sub 0 coverage format 1 population 2 min 0..8
+lookup 0 sub 0 f2 coverage_offset 12 value_count 2 ranges 0..2 2..4 4..6 6..8 8..12
+lookup 0 sub 0 records len 2 empty false
+lookup 0 sub 0 r0 2@8 - -44 - - - - - - bytes 2
+lookup 0 sub 0 r1 2@10 - -71 - - - - - - bytes 2
+lookup 0 sub 0 records get_end error An offset was out of bounds
+lookup 1 single type 1 flag 0 mark_filtering_set none
+lookup 1 subtables 2
+lookup 1 sub 0 single format 1 vf 2 data 60 min 0..8 bytes 8
+lookup 1 sub 0 coverage format 1 population 10 min 0..24
+lookup 1 sub 0 f1 coverage_offset 8 ranges 0..2 2..4 4..6 6..8
+lookup 1 sub 0 record 2@6 - -186 - - - - - - bytes 2
+lookup 1 sub 1 single format 1 vf 2 data 74 min 0..8 bytes 8
+lookup 1 sub 1 coverage format 1 population 1 min 0..6
+lookup 1 sub 1 f1 coverage_offset 8 ranges 0..2 2..4 4..6 6..8
+lookup 1 sub 1 record 2@6 - -151 - - - - - - bytes 2
+lookup 2 single type 1 flag 0 mark_filtering_set none
+lookup 2 subtables 3
+lookup 2 sub 0 single format 1 vf 2 data 112 min 0..8 bytes 8
+lookup 2 sub 0 coverage format 1 population 8 min 0..20
+lookup 2 sub 0 f1 coverage_offset 8 ranges 0..2 2..4 4..6 6..8
+lookup 2 sub 0 record 2@6 - -127 - - - - - - bytes 2
+lookup 2 sub 1 single format 1 vf 2 data 128 min 0..8 bytes 8
+lookup 2 sub 1 coverage format 1 population 2 min 0..8
+lookup 2 sub 1 f1 coverage_offset 8 ranges 0..2 2..4 4..6 6..8
+lookup 2 sub 1 record 2@6 - -127 - - - - - - bytes 2
+lookup 2 sub 2 single format 1 vf 2 data 136 min 0..8 bytes 8
+lookup 2 sub 2 coverage format 1 population 1 min 0..6
+lookup 2 sub 2 f1 coverage_offset 70 ranges 0..2 2..4 4..6 6..8
+lookup 2 sub 2 record 2@6 - -98 - - - - - - bytes 2
+lookup 3 single type 1 flag 0 mark_filtering_set none
+lookup 3 subtables 2
+lookup 3 sub 0 single format 1 vf 2 data 180 min 0..8 bytes 8
+lookup 3 sub 0 coverage format 1 population 10 min 0..24
+lookup 3 sub 0 f1 coverage_offset 8 ranges 0..2 2..4 4..6 6..8
+lookup 3 sub 0 record 2@6 - -59 - - - - - - bytes 2
+lookup 3 sub 1 single format 1 vf 2 data 194 min 0..8 bytes 8
+lookup 3 sub 1 coverage format 1 population 1 min 0..6
+lookup 3 sub 1 f1 coverage_offset 8 ranges 0..2 2..4 4..6 6..8
+lookup 3 sub 1 record 2@6 - -59 - - - - - - bytes 2
+lookup 4 single type 1 flag 0 mark_filtering_set none
+lookup 4 subtables 4
+lookup 4 sub 0 single format 1 vf 2 data 226 min 0..8 bytes 8
+lookup 4 sub 0 coverage format 1 population 5 min 0..14
+lookup 4 sub 0 f1 coverage_offset 8 ranges 0..2 2..4 4..6 6..8
+lookup 4 sub 0 record 2@6 - -234 - - - - - - bytes 2
+lookup 4 sub 1 single format 2 vf 2 data 246 min 0..12 bytes 12
+lookup 4 sub 1 coverage format 1 population 2 min 0..8
+lookup 4 sub 1 f2 coverage_offset 12 value_count 2 ranges 0..2 2..4 4..6 6..8 8..12
+lookup 4 sub 1 records len 2 empty false
+lookup 4 sub 1 r0 2@8 - -234 - - - - - - bytes 2
+lookup 4 sub 1 r1 2@10 - 0 - - - - - - bytes 2
+lookup 4 sub 1 records get_end error An offset was out of bounds
+lookup 4 sub 2 single format 1 vf 2 data 262 min 0..8 bytes 8
+lookup 4 sub 2 coverage format 1 population 2 min 0..8
+lookup 4 sub 2 f1 coverage_offset 8 ranges 0..2 2..4 4..6 6..8
+lookup 4 sub 2 record 2@6 - -244 - - - - - - bytes 2
+lookup 4 sub 3 single format 1 vf 2 data 270 min 0..8 bytes 8
+lookup 4 sub 3 coverage format 1 population 2 min 0..8
+lookup 4 sub 3 f1 coverage_offset 150 ranges 0..2 2..4 4..6 6..8
+lookup 4 sub 3 record 2@6 - -234 - - - - - - bytes 2
+lookup 5 single type 1 flag 0 mark_filtering_set none
+lookup 5 subtables 2
+lookup 5 sub 0 single format 1 vf 1 data 314 min 0..8 bytes 8
+lookup 5 sub 0 coverage format 2 population 10 min 0..22
+lookup 5 sub 0 f1 coverage_offset 8 ranges 0..2 2..4 4..6 6..8
+lookup 5 sub 0 record 1@6 -22 - - - - - - - bytes 2
+lookup 5 sub 1 single format 2 vf 1 data 346 min 0..18 bytes 18
+lookup 5 sub 1 coverage format 1 population 5 min 0..14
+lookup 5 sub 1 f2 coverage_offset 18 value_count 5 ranges 0..2 2..4 4..6 6..8 8..18
+lookup 5 sub 1 records len 5 empty false
+lookup 5 sub 1 r0 1@8 -90 - - - - - - - bytes 2
+lookup 5 sub 1 r1 1@10 -39 - - - - - - - bytes 2
+lookup 5 sub 1 r2 1@12 -49 - - - - - - - bytes 2
+lookup 5 sub 1 r3 1@14 -49 - - - - - - - bytes 2
+lookup 5 sub 1 r4 1@16 -90 - - - - - - - bytes 2
+lookup 5 sub 1 records get_end error An offset was out of bounds
+lookup 6 single type 1 flag 0 mark_filtering_set none
+lookup 6 subtables 1
+lookup 6 sub 0 single format 2 vf 1 data 384 min 0..16 bytes 16
+lookup 6 sub 0 coverage format 1 population 4 min 0..12
+lookup 6 sub 0 f2 coverage_offset 16 value_count 4 ranges 0..2 2..4 4..6 6..8 8..16
+lookup 6 sub 0 records len 4 empty false
+lookup 6 sub 0 r0 1@8 342 - - - - - - - bytes 2
+lookup 6 sub 0 r1 1@10 391 - - - - - - - bytes 2
+lookup 6 sub 0 r2 1@12 372 - - - - - - - bytes 2
+lookup 6 sub 0 r3 1@14 441 - - - - - - - bytes 2
+lookup 6 sub 0 records get_end error An offset was out of bounds
+lookup 7 single type 1 flag 0 mark_filtering_set none
+lookup 7 subtables 1
+lookup 7 sub 0 single format 2 vf 1 data 408 min 0..16 bytes 16
+lookup 7 sub 0 coverage format 1 population 4 min 0..12
+lookup 7 sub 0 f2 coverage_offset 40 value_count 4 ranges 0..2 2..4 4..6 6..8 8..16
+lookup 7 sub 0 records len 4 empty false
+lookup 7 sub 0 r0 1@8 317 - - - - - - - bytes 2
+lookup 7 sub 0 r1 1@10 366 - - - - - - - bytes 2
+lookup 7 sub 0 r2 1@12 347 - - - - - - - bytes 2
+lookup 7 sub 0 r3 1@14 416 - - - - - - - bytes 2
+lookup 7 sub 0 records get_end error An offset was out of bounds
+lookup 8 single type 1 flag 0 mark_filtering_set none
+lookup 8 subtables 1
+lookup 8 sub 0 single format 2 vf 1 data 432 min 0..16 bytes 16
+lookup 8 sub 0 coverage format 1 population 4 min 0..12
+lookup 8 sub 0 f2 coverage_offset 64 value_count 4 ranges 0..2 2..4 4..6 6..8 8..16
+lookup 8 sub 0 records len 4 empty false
+lookup 8 sub 0 r0 1@8 288 - - - - - - - bytes 2
+lookup 8 sub 0 r1 1@10 337 - - - - - - - bytes 2
+lookup 8 sub 0 r2 1@12 318 - - - - - - - bytes 2
+lookup 8 sub 0 r3 1@14 387 - - - - - - - bytes 2
+lookup 8 sub 0 records get_end error An offset was out of bounds
+lookup 9 single type 1 flag 0 mark_filtering_set none
+lookup 9 subtables 1
+lookup 9 sub 0 single format 2 vf 1 data 456 min 0..16 bytes 16
+lookup 9 sub 0 coverage format 1 population 4 min 0..12
+lookup 9 sub 0 f2 coverage_offset 88 value_count 4 ranges 0..2 2..4 4..6 6..8 8..16
+lookup 9 sub 0 records len 4 empty false
+lookup 9 sub 0 r0 1@8 220 - - - - - - - bytes 2
+lookup 9 sub 0 r1 1@10 269 - - - - - - - bytes 2
+lookup 9 sub 0 r2 1@12 250 - - - - - - - bytes 2
+lookup 9 sub 0 r3 1@14 319 - - - - - - - bytes 2
+lookup 9 sub 0 records get_end error An offset was out of bounds
+lookup 10 single type 1 flag 0 mark_filtering_set none
+lookup 10 subtables 1
+lookup 10 sub 0 single format 2 vf 1 data 480 min 0..16 bytes 16
+lookup 10 sub 0 coverage format 1 population 4 min 0..12
+lookup 10 sub 0 f2 coverage_offset 112 value_count 4 ranges 0..2 2..4 4..6 6..8 8..16
+lookup 10 sub 0 records len 4 empty false
+lookup 10 sub 0 r0 1@8 269 - - - - - - - bytes 2
+lookup 10 sub 0 r1 1@10 317 - - - - - - - bytes 2
+lookup 10 sub 0 r2 1@12 299 - - - - - - - bytes 2
+lookup 10 sub 0 r3 1@14 367 - - - - - - - bytes 2
+lookup 10 sub 0 records get_end error An offset was out of bounds
+lookup 11 single type 1 flag 0 mark_filtering_set none
+lookup 11 subtables 1
+lookup 11 sub 0 single format 2 vf 1 data 504 min 0..16 bytes 16
+lookup 11 sub 0 coverage format 1 population 4 min 0..12
+lookup 11 sub 0 f2 coverage_offset 136 value_count 4 ranges 0..2 2..4 4..6 6..8 8..16
+lookup 11 sub 0 records len 4 empty false
+lookup 11 sub 0 r0 1@8 176 - - - - - - - bytes 2
+lookup 11 sub 0 r1 1@10 225 - - - - - - - bytes 2
+lookup 11 sub 0 r2 1@12 206 - - - - - - - bytes 2
+lookup 11 sub 0 r3 1@14 275 - - - - - - - bytes 2
+lookup 11 sub 0 records get_end error An offset was out of bounds
+lookup 12 single type 1 flag 0 mark_filtering_set none
+lookup 12 subtables 1
+lookup 12 sub 0 single format 2 vf 1 data 528 min 0..16 bytes 16
+lookup 12 sub 0 coverage format 1 population 4 min 0..12
+lookup 12 sub 0 f2 coverage_offset 160 value_count 4 ranges 0..2 2..4 4..6 6..8 8..16
+lookup 12 sub 0 records len 4 empty false
+lookup 12 sub 0 r0 1@8 234 - - - - - - - bytes 2
+lookup 12 sub 0 r1 1@10 283 - - - - - - - bytes 2
+lookup 12 sub 0 r2 1@12 264 - - - - - - - bytes 2
+lookup 12 sub 0 r3 1@14 333 - - - - - - - bytes 2
+lookup 12 sub 0 records get_end error An offset was out of bounds
+lookup 13 single type 1 flag 0 mark_filtering_set none
+lookup 13 subtables 1
+lookup 13 sub 0 single format 2 vf 1 data 552 min 0..16 bytes 16
+lookup 13 sub 0 coverage format 1 population 4 min 0..12
+lookup 13 sub 0 f2 coverage_offset 184 value_count 4 ranges 0..2 2..4 4..6 6..8 8..16
+lookup 13 sub 0 records len 4 empty false
+lookup 13 sub 0 r0 1@8 98 - - - - - - - bytes 2
+lookup 13 sub 0 r1 1@10 146 - - - - - - - bytes 2
+lookup 13 sub 0 r2 1@12 128 - - - - - - - bytes 2
+lookup 13 sub 0 r3 1@14 196 - - - - - - - bytes 2
+lookup 13 sub 0 records get_end error An offset was out of bounds
+lookup 14 single type 1 flag 0 mark_filtering_set none
+lookup 14 subtables 1
+lookup 14 sub 0 single format 2 vf 1 data 576 min 0..16 bytes 16
+lookup 14 sub 0 coverage format 1 population 4 min 0..12
+lookup 14 sub 0 f2 coverage_offset 208 value_count 4 ranges 0..2 2..4 4..6 6..8 8..16
+lookup 14 sub 0 records len 4 empty false
+lookup 14 sub 0 r0 1@8 169 - - - - - - - bytes 2
+lookup 14 sub 0 r1 1@10 218 - - - - - - - bytes 2
+lookup 14 sub 0 r2 1@12 199 - - - - - - - bytes 2
+lookup 14 sub 0 r3 1@14 268 - - - - - - - bytes 2
+lookup 14 sub 0 records get_end error An offset was out of bounds
+lookup 15 single type 1 flag 0 mark_filtering_set none
+lookup 15 subtables 1
+lookup 15 sub 0 single format 2 vf 1 data 552 min 0..16 bytes 16
+lookup 15 sub 0 coverage format 1 population 4 min 0..12
+lookup 15 sub 0 f2 coverage_offset 184 value_count 4 ranges 0..2 2..4 4..6 6..8 8..16
+lookup 15 sub 0 records len 4 empty false
+lookup 15 sub 0 r0 1@8 98 - - - - - - - bytes 2
+lookup 15 sub 0 r1 1@10 146 - - - - - - - bytes 2
+lookup 15 sub 0 r2 1@12 128 - - - - - - - bytes 2
+lookup 15 sub 0 r3 1@14 196 - - - - - - - bytes 2
+lookup 15 sub 0 records get_end error An offset was out of bounds
+lookup 16 single type 1 flag 0 mark_filtering_set none
+lookup 16 subtables 1
+lookup 16 sub 0 single format 2 vf 1 data 600 min 0..16 bytes 16
+lookup 16 sub 0 coverage format 1 population 4 min 0..12
+lookup 16 sub 0 f2 coverage_offset 232 value_count 4 ranges 0..2 2..4 4..6 6..8 8..16
+lookup 16 sub 0 records len 4 empty false
+lookup 16 sub 0 r0 1@8 159 - - - - - - - bytes 2
+lookup 16 sub 0 r1 1@10 208 - - - - - - - bytes 2
+lookup 16 sub 0 r2 1@12 189 - - - - - - - bytes 2
+lookup 16 sub 0 r3 1@14 258 - - - - - - - bytes 2
+lookup 16 sub 0 records get_end error An offset was out of bounds
+lookup 17 single type 1 flag 0 mark_filtering_set none
+lookup 17 subtables 1
+lookup 17 sub 0 single format 2 vf 1 data 624 min 0..16 bytes 16
+lookup 17 sub 0 coverage format 1 population 4 min 0..12
+lookup 17 sub 0 f2 coverage_offset 256 value_count 4 ranges 0..2 2..4 4..6 6..8 8..16
+lookup 17 sub 0 records len 4 empty false
+lookup 17 sub 0 r0 1@8 215 - - - - - - - bytes 2
+lookup 17 sub 0 r1 1@10 264 - - - - - - - bytes 2
+lookup 17 sub 0 r2 1@12 245 - - - - - - - bytes 2
+lookup 17 sub 0 r3 1@14 314 - - - - - - - bytes 2
+lookup 17 sub 0 records get_end error An offset was out of bounds
+lookup 18 single type 1 flag 0 mark_filtering_set none
+lookup 18 subtables 1
+lookup 18 sub 0 single format 2 vf 1 data 648 min 0..16 bytes 16
+lookup 18 sub 0 coverage format 1 population 4 min 0..12
+lookup 18 sub 0 f2 coverage_offset 280 value_count 4 ranges 0..2 2..4 4..6 6..8 8..16
+lookup 18 sub 0 records len 4 empty false
+lookup 18 sub 0 r0 1@8 245 - - - - - - - bytes 2
+lookup 18 sub 0 r1 1@10 294 - - - - - - - bytes 2
+lookup 18 sub 0 r2 1@12 275 - - - - - - - bytes 2
+lookup 18 sub 0 r3 1@14 344 - - - - - - - bytes 2
+lookup 18 sub 0 records get_end error An offset was out of bounds
+lookup 19 single type 1 flag 0 mark_filtering_set none
+lookup 19 subtables 1
+lookup 19 sub 0 single format 2 vf 1 data 408 min 0..16 bytes 16
+lookup 19 sub 0 coverage format 1 population 4 min 0..12
+lookup 19 sub 0 f2 coverage_offset 40 value_count 4 ranges 0..2 2..4 4..6 6..8 8..16
+lookup 19 sub 0 records len 4 empty false
+lookup 19 sub 0 r0 1@8 317 - - - - - - - bytes 2
+lookup 19 sub 0 r1 1@10 366 - - - - - - - bytes 2
+lookup 19 sub 0 r2 1@12 347 - - - - - - - bytes 2
+lookup 19 sub 0 r3 1@14 416 - - - - - - - bytes 2
+lookup 19 sub 0 records get_end error An offset was out of bounds
+lookup 20 single type 1 flag 0 mark_filtering_set none
+lookup 20 subtables 1
+lookup 20 sub 0 single format 2 vf 1 data 672 min 0..16 bytes 16
+lookup 20 sub 0 coverage format 1 population 4 min 0..12
+lookup 20 sub 0 f2 coverage_offset 304 value_count 4 ranges 0..2 2..4 4..6 6..8 8..16
+lookup 20 sub 0 records len 4 empty false
+lookup 20 sub 0 r0 1@8 142 - - - - - - - bytes 2
+lookup 20 sub 0 r1 1@10 190 - - - - - - - bytes 2
+lookup 20 sub 0 r2 1@12 172 - - - - - - - bytes 2
+lookup 20 sub 0 r3 1@14 240 - - - - - - - bytes 2
+lookup 20 sub 0 records get_end error An offset was out of bounds
+lookup 21 single type 1 flag 0 mark_filtering_set none
+lookup 21 subtables 1
+lookup 21 sub 0 single format 2 vf 1 data 696 min 0..16 bytes 16
+lookup 21 sub 0 coverage format 1 population 4 min 0..12
+lookup 21 sub 0 f2 coverage_offset 328 value_count 4 ranges 0..2 2..4 4..6 6..8 8..16
+lookup 21 sub 0 records len 4 empty false
+lookup 21 sub 0 r0 1@8 37 - - - - - - - bytes 2
+lookup 21 sub 0 r1 1@10 85 - - - - - - - bytes 2
+lookup 21 sub 0 r2 1@12 67 - - - - - - - bytes 2
+lookup 21 sub 0 r3 1@14 135 - - - - - - - bytes 2
+lookup 21 sub 0 records get_end error An offset was out of bounds
+lookup 22 single type 1 flag 0 mark_filtering_set none
+lookup 22 subtables 1
+lookup 22 sub 0 single format 1 vf 1 data 728 min 0..8 bytes 8
+lookup 22 sub 0 coverage format 2 population 33 min 0..16
+lookup 22 sub 0 f1 coverage_offset 8 ranges 0..2 2..4 4..6 6..8
+lookup 22 sub 0 record 1@6 -200 - - - - - - - bytes 2
+lookup 23 single type 1 flag 0 mark_filtering_set none
+lookup 23 subtables 2
+lookup 23 sub 0 single format 1 vf 2 data 784 min 0..8 bytes 8
+lookup 23 sub 0 coverage format 2 population 32 min 0..40
+lookup 23 sub 0 f1 coverage_offset 8 ranges 0..2 2..4 4..6 6..8
+lookup 23 sub 0 record 2@6 - -347 - - - - - - bytes 2
+lookup 23 sub 1 single format 1 vf 2 data 800 min 0..8 bytes 8
+lookup 23 sub 1 coverage format 1 population 2 min 0..8
+lookup 23 sub 1 f1 coverage_offset 8 ranges 0..2 2..4 4..6 6..8
+lookup 23 sub 1 record 2@6 - -451 - - - - - - bytes 2
+lookup 24 mark_to_base type 4 flag 0 mark_filtering_set none
+lookup 24 subtables 1
+lookup 25 mark_to_base type 4 flag 0 mark_filtering_set none
+lookup 25 subtables 1
+lookup 26 mark_to_mark type 6 flag 16 mark_filtering_set 0
+lookup 26 subtables 1
+lookup 27 mark_to_base type 4 flag 0 mark_filtering_set none
+lookup 27 subtables 1
+lookup 28 mark_to_base type 4 flag 0 mark_filtering_set none
+lookup 28 subtables 1
+lookup 29 mark_to_mark type 6 flag 16 mark_filtering_set 1
+lookup 29 subtables 1
+lookup 30 mark_to_mark type 6 flag 16 mark_filtering_set 2
+lookup 30 subtables 1
+lookup 31 pair type 2 flag 16 mark_filtering_set 3
+lookup 31 subtables 2
+lookup 31 sub 0 pair format 1 vf1 4 vf2 0 data 10568 min 0..90 bytes 90
+lookup 31 sub 0 coverage format 1 population 40 min 0..84
+lookup 31 sub 0 f1 coverage_offset 90 pair_set_count 40 ranges 0..2 2..4 4..6 6..8 8..10 10..90
+lookup 31 sub 0 set 0 count 28 min 0..114 bytes 114 records 28 range 2..114
+lookup 31 sub 0 set 0 r0 25 4@4 - - -64 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 0 r1 26 4@8 - - -70 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 0 r2 30 4@12 - - -35 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 31 sub 0 set 0 r3 32 4@16 - - -64 - - - - - bytes 2 | 0@18 - - - - - - - - bytes 0
+lookup 31 sub 0 set 0 r4 33 4@20 - - -59 - - - - - bytes 2 | 0@22 - - - - - - - - bytes 0
+lookup 31 sub 0 set 0 r5 35 4@24 - - -64 - - - - - bytes 2 | 0@26 - - - - - - - - bytes 0
+lookup 31 sub 0 set 0 r6 37 4@28 - - -90 - - - - - bytes 2 | 0@30 - - - - - - - - bytes 0
+lookup 31 sub 0 set 0 r7 39 4@32 - - -59 - - - - - bytes 2 | 0@34 - - - - - - - - bytes 0
+lookup 31 sub 0 set 0 r8 40 4@36 - - -73 - - - - - bytes 2 | 0@38 - - - - - - - - bytes 0
+lookup 31 sub 0 set 0 r9 42 4@40 - - -64 - - - - - bytes 2 | 0@42 - - - - - - - - bytes 0
+lookup 31 sub 0 set 0 r10 44 4@44 - - -61 - - - - - bytes 2 | 0@46 - - - - - - - - bytes 0
+lookup 31 sub 0 set 0 r11 46 4@48 - - -59 - - - - - bytes 2 | 0@50 - - - - - - - - bytes 0
+lookup 31 sub 0 set 0 r12 47 4@52 - - -59 - - - - - bytes 2 | 0@54 - - - - - - - - bytes 0
+lookup 31 sub 0 set 0 r13 50 4@56 - - -33 - - - - - bytes 2 | 0@58 - - - - - - - - bytes 0
+lookup 31 sub 0 set 0 r14 51 4@60 - - -74 - - - - - bytes 2 | 0@62 - - - - - - - - bytes 0
+lookup 31 sub 0 set 0 r15 54 4@64 - - -64 - - - - - bytes 2 | 0@66 - - - - - - - - bytes 0
+lookup 31 sub 0 set 0 r16 57 4@68 - - -64 - - - - - bytes 2 | 0@70 - - - - - - - - bytes 0
+lookup 31 sub 0 set 0 r17 60 4@72 - - -70 - - - - - bytes 2 | 0@74 - - - - - - - - bytes 0
+lookup 31 sub 0 set 0 r18 95 4@76 - - -64 - - - - - bytes 2 | 0@78 - - - - - - - - bytes 0
+lookup 31 sub 0 set 0 r19 125 4@80 - - -64 - - - - - bytes 2 | 0@82 - - - - - - - - bytes 0
+lookup 31 sub 0 set 0 r20 198 4@84 - - -73 - - - - - bytes 2 | 0@86 - - - - - - - - bytes 0
+lookup 31 sub 0 set 0 r21 215 4@88 - - -70 - - - - - bytes 2 | 0@90 - - - - - - - - bytes 0
+lookup 31 sub 0 set 0 r22 264 4@92 - - -64 - - - - - bytes 2 | 0@94 - - - - - - - - bytes 0
+lookup 31 sub 0 set 0 r23 274 4@96 - - -59 - - - - - bytes 2 | 0@98 - - - - - - - - bytes 0
+lookup 31 sub 0 set 0 r24 568 4@100 - - -70 - - - - - bytes 2 | 0@102 - - - - - - - - bytes 0
+lookup 31 sub 0 set 0 r25 569 4@104 - - 0 - - - - - bytes 2 | 0@106 - - - - - - - - bytes 0
+lookup 31 sub 0 set 0 r26 570 4@108 - - -70 - - - - - bytes 2 | 0@110 - - - - - - - - bytes 0
+lookup 31 sub 0 set 0 r27 578 4@112 - - -64 - - - - - bytes 2 | 0@114 - - - - - - - - bytes 0
+lookup 31 sub 0 set 0 find_all 28 find_ffff none
+lookup 31 sub 0 set 1 count 7 min 0..30 bytes 30 records 7 range 2..30
+lookup 31 sub 0 set 1 r0 26 4@4 - - -68 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 1 r1 40 4@8 - - -89 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 1 r2 44 4@12 - - -56 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 31 sub 0 set 1 r3 50 4@16 - - -54 - - - - - bytes 2 | 0@18 - - - - - - - - bytes 0
+lookup 31 sub 0 set 1 r4 51 4@20 - - -63 - - - - - bytes 2 | 0@22 - - - - - - - - bytes 0
+lookup 31 sub 0 set 1 r5 57 4@24 - - -59 - - - - - bytes 2 | 0@26 - - - - - - - - bytes 0
+lookup 31 sub 0 set 1 r6 60 4@28 - - -68 - - - - - bytes 2 | 0@30 - - - - - - - - bytes 0
+lookup 31 sub 0 set 1 find_all 7 find_ffff none
+lookup 31 sub 0 set 2 count 4 min 0..18 bytes 18 records 4 range 2..18
+lookup 31 sub 0 set 2 r0 32 4@4 - - -11 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 2 r1 37 4@8 - - -44 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 2 r2 95 4@12 - - -11 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 31 sub 0 set 2 r3 125 4@16 - - -11 - - - - - bytes 2 | 0@18 - - - - - - - - bytes 0
+lookup 31 sub 0 set 2 find_all 4 find_ffff none
+lookup 31 sub 0 set 3 count 3 min 0..14 bytes 14 records 3 range 2..14
+lookup 31 sub 0 set 3 r0 44 4@4 - - 0 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 3 r1 50 4@8 - - 0 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 3 r2 51 4@12 - - -19 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 31 sub 0 set 3 find_all 3 find_ffff none
+lookup 31 sub 0 set 4 count 7 min 0..30 bytes 30 records 7 range 2..30
+lookup 31 sub 0 set 4 r0 25 4@4 - - -7 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 4 r1 37 4@8 - - -51 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 4 r2 38 4@12 - - 0 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 31 sub 0 set 4 r3 44 4@16 - - 0 - - - - - bytes 2 | 0@18 - - - - - - - - bytes 0
+lookup 31 sub 0 set 4 r4 50 4@20 - - 0 - - - - - bytes 2 | 0@22 - - - - - - - - bytes 0
+lookup 31 sub 0 set 4 r5 51 4@24 - - 0 - - - - - bytes 2 | 0@26 - - - - - - - - bytes 0
+lookup 31 sub 0 set 4 r6 60 4@28 - - -6 - - - - - bytes 2 | 0@30 - - - - - - - - bytes 0
+lookup 31 sub 0 set 4 find_all 7 find_ffff none
+lookup 31 sub 0 set 5 count 15 min 0..62 bytes 62 records 15 range 2..62
+lookup 31 sub 0 set 5 r0 25 4@4 - - -74 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 5 r1 33 4@8 - - -79 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 5 r2 35 4@12 - - -86 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 31 sub 0 set 5 r3 40 4@16 - - -81 - - - - - bytes 2 | 0@18 - - - - - - - - bytes 0
+lookup 31 sub 0 set 5 r4 42 4@20 - - -63 - - - - - bytes 2 | 0@22 - - - - - - - - bytes 0
+lookup 31 sub 0 set 5 r5 44 4@24 - - -72 - - - - - bytes 2 | 0@26 - - - - - - - - bytes 0
+lookup 31 sub 0 set 5 r6 48 4@28 - - -74 - - - - - bytes 2 | 0@30 - - - - - - - - bytes 0
+lookup 31 sub 0 set 5 r7 50 4@32 - - -79 - - - - - bytes 2 | 0@34 - - - - - - - - bytes 0
+lookup 31 sub 0 set 5 r8 51 4@36 - - -73 - - - - - bytes 2 | 0@38 - - - - - - - - bytes 0
+lookup 31 sub 0 set 5 r9 57 4@40 - - -74 - - - - - bytes 2 | 0@42 - - - - - - - - bytes 0
+lookup 31 sub 0 set 5 r10 60 4@44 - - -70 - - - - - bytes 2 | 0@46 - - - - - - - - bytes 0
+lookup 31 sub 0 set 5 r11 61 4@48 - - -88 - - - - - bytes 2 | 0@50 - - - - - - - - bytes 0
+lookup 31 sub 0 set 5 r12 95 4@52 - - -100 - - - - - bytes 2 | 0@54 - - - - - - - - bytes 0
+lookup 31 sub 0 set 5 r13 180 4@56 - - -72 - - - - - bytes 2 | 0@58 - - - - - - - - bytes 0
+lookup 31 sub 0 set 5 r14 190 4@60 - - -100 - - - - - bytes 2 | 0@62 - - - - - - - - bytes 0
+lookup 31 sub 0 set 5 find_all 15 find_ffff none
+lookup 31 sub 0 set 6 count 3 min 0..14 bytes 14 records 3 range 2..14
+lookup 31 sub 0 set 6 r0 30 4@4 - - -53 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 6 r1 31 4@8 - - -36 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 6 r2 34 4@12 - - -44 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 31 sub 0 set 6 find_all 3 find_ffff none
+lookup 31 sub 0 set 7 count 5 min 0..22 bytes 22 records 5 range 2..22
+lookup 31 sub 0 set 7 r0 35 4@4 - - -11 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 7 r1 36 4@8 - - -11 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 7 r2 37 4@12 - - -37 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 31 sub 0 set 7 r3 38 4@16 - - -11 - - - - - bytes 2 | 0@18 - - - - - - - - bytes 0
+lookup 31 sub 0 set 7 r4 266 4@20 - - -37 - - - - - bytes 2 | 0@22 - - - - - - - - bytes 0
+lookup 31 sub 0 set 7 find_all 5 find_ffff none
+lookup 31 sub 0 set 8 count 21 min 0..86 bytes 86 records 21 range 2..86
+lookup 31 sub 0 set 8 r0 25 4@4 - - -59 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 8 r1 26 4@8 - - -59 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 8 r2 30 4@12 - - -20 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 31 sub 0 set 8 r3 32 4@16 - - -59 - - - - - bytes 2 | 0@18 - - - - - - - - bytes 0
+lookup 31 sub 0 set 8 r4 42 4@20 - - -58 - - - - - bytes 2 | 0@22 - - - - - - - - bytes 0
+lookup 31 sub 0 set 8 r5 44 4@24 - - -10 - - - - - bytes 2 | 0@26 - - - - - - - - bytes 0
+lookup 31 sub 0 set 8 r6 46 4@28 - - -59 - - - - - bytes 2 | 0@30 - - - - - - - - bytes 0
+lookup 31 sub 0 set 8 r7 47 4@32 - - -59 - - - - - bytes 2 | 0@34 - - - - - - - - bytes 0
+lookup 31 sub 0 set 8 r8 48 4@36 - - -60 - - - - - bytes 2 | 0@38 - - - - - - - - bytes 0
+lookup 31 sub 0 set 8 r9 50 4@40 - - -48 - - - - - bytes 2 | 0@42 - - - - - - - - bytes 0
+lookup 31 sub 0 set 8 r10 51 4@44 - - -43 - - - - - bytes 2 | 0@46 - - - - - - - - bytes 0
+lookup 31 sub 0 set 8 r11 54 4@48 - - -68 - - - - - bytes 2 | 0@50 - - - - - - - - bytes 0
+lookup 31 sub 0 set 8 r12 57 4@52 - - -59 - - - - - bytes 2 | 0@54 - - - - - - - - bytes 0
+lookup 31 sub 0 set 8 r13 60 4@56 - - -29 - - - - - bytes 2 | 0@58 - - - - - - - - bytes 0
+lookup 31 sub 0 set 8 r14 95 4@60 - - -59 - - - - - bytes 2 | 0@62 - - - - - - - - bytes 0
+lookup 31 sub 0 set 8 r15 125 4@64 - - -59 - - - - - bytes 2 | 0@66 - - - - - - - - bytes 0
+lookup 31 sub 0 set 8 r16 207 4@68 - - -48 - - - - - bytes 2 | 0@70 - - - - - - - - bytes 0
+lookup 31 sub 0 set 8 r17 215 4@72 - - -29 - - - - - bytes 2 | 0@74 - - - - - - - - bytes 0
+lookup 31 sub 0 set 8 r18 254 4@76 - - -59 - - - - - bytes 2 | 0@78 - - - - - - - - bytes 0
+lookup 31 sub 0 set 8 r19 274 4@80 - - -59 - - - - - bytes 2 | 0@82 - - - - - - - - bytes 0
+lookup 31 sub 0 set 8 r20 578 4@84 - - -68 - - - - - bytes 2 | 0@86 - - - - - - - - bytes 0
+lookup 31 sub 0 set 8 find_all 21 find_ffff none
+lookup 31 sub 0 set 9 count 2 min 0..10 bytes 10 records 2 range 2..10
+lookup 31 sub 0 set 9 r0 51 4@4 - - 0 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 9 r1 57 4@8 - - 0 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 9 find_all 2 find_ffff none
+lookup 31 sub 0 set 10 count 4 min 0..18 bytes 18 records 4 range 2..18
+lookup 31 sub 0 set 10 r0 44 4@4 - - 0 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 10 r1 50 4@8 - - 0 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 10 r2 51 4@12 - - 0 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 31 sub 0 set 10 r3 57 4@16 - - 0 - - - - - bytes 2 | 0@18 - - - - - - - - bytes 0
+lookup 31 sub 0 set 10 find_all 4 find_ffff none
+lookup 31 sub 0 set 11 count 39 min 0..158 bytes 158 records 39 range 2..158
+lookup 31 sub 0 set 11 r0 25 4@4 - - -44 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r1 28 4@8 - - -98 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r2 30 4@12 - - -40 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r3 31 4@16 - - -72 - - - - - bytes 2 | 0@18 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r4 32 4@20 - - -60 - - - - - bytes 2 | 0@22 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r5 35 4@24 - - -44 - - - - - bytes 2 | 0@26 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r6 40 4@28 - - -49 - - - - - bytes 2 | 0@30 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r7 42 4@32 - - -49 - - - - - bytes 2 | 0@34 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r8 46 4@36 - - -63 - - - - - bytes 2 | 0@38 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r9 47 4@40 - - -63 - - - - - bytes 2 | 0@42 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r10 48 4@44 - - -44 - - - - - bytes 2 | 0@46 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r11 49 4@48 - - -100 - - - - - bytes 2 | 0@50 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r12 50 4@52 - - -40 - - - - - bytes 2 | 0@54 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r13 51 4@56 - - -63 - - - - - bytes 2 | 0@58 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r14 54 4@60 - - -46 - - - - - bytes 2 | 0@62 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r15 57 4@64 - - -44 - - - - - bytes 2 | 0@66 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r16 59 4@68 - - -63 - - - - - bytes 2 | 0@70 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r17 60 4@72 - - -44 - - - - - bytes 2 | 0@74 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r18 61 4@76 - - -59 - - - - - bytes 2 | 0@78 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r19 95 4@80 - - -60 - - - - - bytes 2 | 0@82 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r20 98 4@84 - - -63 - - - - - bytes 2 | 0@86 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r21 125 4@88 - - -60 - - - - - bytes 2 | 0@90 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r22 183 4@92 - - -44 - - - - - bytes 2 | 0@94 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r23 198 4@96 - - -49 - - - - - bytes 2 | 0@98 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r24 204 4@100 - - -63 - - - - - bytes 2 | 0@102 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r25 215 4@104 - - -44 - - - - - bytes 2 | 0@106 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r26 242 4@108 - - -63 - - - - - bytes 2 | 0@110 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r27 254 4@112 - - -44 - - - - - bytes 2 | 0@114 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r28 264 4@116 - - -44 - - - - - bytes 2 | 0@118 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r29 269 4@120 - - -33 - - - - - bytes 2 | 0@122 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r30 271 4@124 - - -49 - - - - - bytes 2 | 0@126 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r31 275 4@128 - - -63 - - - - - bytes 2 | 0@130 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r32 401 4@132 - - -59 - - - - - bytes 2 | 0@134 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r33 402 4@136 - - -59 - - - - - bytes 2 | 0@138 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r34 417 4@140 - - -49 - - - - - bytes 2 | 0@142 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r35 418 4@144 - - -49 - - - - - bytes 2 | 0@146 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r36 527 4@148 - - -135 - - - - - bytes 2 | 0@150 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r37 529 4@152 - - -24 - - - - - bytes 2 | 0@154 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 r38 578 4@156 - - -46 - - - - - bytes 2 | 0@158 - - - - - - - - bytes 0
+lookup 31 sub 0 set 11 find_all 39 find_ffff none
+lookup 31 sub 0 set 12 count 14 min 0..58 bytes 58 records 14 range 2..58
+lookup 31 sub 0 set 12 r0 30 4@4 - - 0 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 12 r1 37 4@8 - - 0 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 12 r2 40 4@12 - - 0 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 31 sub 0 set 12 r3 44 4@16 - - 0 - - - - - bytes 2 | 0@18 - - - - - - - - bytes 0
+lookup 31 sub 0 set 12 r4 46 4@20 - - 0 - - - - - bytes 2 | 0@22 - - - - - - - - bytes 0
+lookup 31 sub 0 set 12 r5 47 4@24 - - 0 - - - - - bytes 2 | 0@26 - - - - - - - - bytes 0
+lookup 31 sub 0 set 12 r6 50 4@28 - - 0 - - - - - bytes 2 | 0@30 - - - - - - - - bytes 0
+lookup 31 sub 0 set 12 r7 51 4@32 - - -7 - - - - - bytes 2 | 0@34 - - - - - - - - bytes 0
+lookup 31 sub 0 set 12 r8 54 4@36 - - 0 - - - - - bytes 2 | 0@38 - - - - - - - - bytes 0
+lookup 31 sub 0 set 12 r9 57 4@40 - - 0 - - - - - bytes 2 | 0@42 - - - - - - - - bytes 0
+lookup 31 sub 0 set 12 r10 59 4@44 - - 0 - - - - - bytes 2 | 0@46 - - - - - - - - bytes 0
+lookup 31 sub 0 set 12 r11 60 4@48 - - -20 - - - - - bytes 2 | 0@50 - - - - - - - - bytes 0
+lookup 31 sub 0 set 12 r12 61 4@52 - - 0 - - - - - bytes 2 | 0@54 - - - - - - - - bytes 0
+lookup 31 sub 0 set 12 r13 578 4@56 - - 0 - - - - - bytes 2 | 0@58 - - - - - - - - bytes 0
+lookup 31 sub 0 set 12 find_all 14 find_ffff none
+lookup 31 sub 0 set 13 count 13 min 0..54 bytes 54 records 13 range 2..54
+lookup 31 sub 0 set 13 r0 32 4@4 - - -64 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 13 r1 35 4@8 - - -64 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 13 r2 40 4@12 - - -73 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 31 sub 0 set 13 r3 46 4@16 - - -59 - - - - - bytes 2 | 0@18 - - - - - - - - bytes 0
+lookup 31 sub 0 set 13 r4 47 4@20 - - -59 - - - - - bytes 2 | 0@22 - - - - - - - - bytes 0
+lookup 31 sub 0 set 13 r5 51 4@24 - - -74 - - - - - bytes 2 | 0@26 - - - - - - - - bytes 0
+lookup 31 sub 0 set 13 r6 54 4@28 - - -64 - - - - - bytes 2 | 0@30 - - - - - - - - bytes 0
+lookup 31 sub 0 set 13 r7 57 4@32 - - -64 - - - - - bytes 2 | 0@34 - - - - - - - - bytes 0
+lookup 31 sub 0 set 13 r8 60 4@36 - - -70 - - - - - bytes 2 | 0@38 - - - - - - - - bytes 0
+lookup 31 sub 0 set 13 r9 95 4@40 - - -64 - - - - - bytes 2 | 0@42 - - - - - - - - bytes 0
+lookup 31 sub 0 set 13 r10 98 4@44 - - -59 - - - - - bytes 2 | 0@46 - - - - - - - - bytes 0
+lookup 31 sub 0 set 13 r11 125 4@48 - - -64 - - - - - bytes 2 | 0@50 - - - - - - - - bytes 0
+lookup 31 sub 0 set 13 r12 578 4@52 - - -64 - - - - - bytes 2 | 0@54 - - - - - - - - bytes 0
+lookup 31 sub 0 set 13 find_all 13 find_ffff none
+lookup 31 sub 0 set 14 count 19 min 0..78 bytes 78 records 19 range 2..78
+lookup 31 sub 0 set 14 r0 25 4@4 - - -49 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 14 r1 32 4@8 - - -42 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 14 r2 33 4@12 - - -49 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 31 sub 0 set 14 r3 37 4@16 - - -100 - - - - - bytes 2 | 0@18 - - - - - - - - bytes 0
+lookup 31 sub 0 set 14 r4 40 4@20 - - -59 - - - - - bytes 2 | 0@22 - - - - - - - - bytes 0
+lookup 31 sub 0 set 14 r5 42 4@24 - - -49 - - - - - bytes 2 | 0@26 - - - - - - - - bytes 0
+lookup 31 sub 0 set 14 r6 44 4@28 - - -39 - - - - - bytes 2 | 0@30 - - - - - - - - bytes 0
+lookup 31 sub 0 set 14 r7 48 4@32 - - -49 - - - - - bytes 2 | 0@34 - - - - - - - - bytes 0
+lookup 31 sub 0 set 14 r8 50 4@36 - - -49 - - - - - bytes 2 | 0@38 - - - - - - - - bytes 0
+lookup 31 sub 0 set 14 r9 51 4@40 - - -66 - - - - - bytes 2 | 0@42 - - - - - - - - bytes 0
+lookup 31 sub 0 set 14 r10 54 4@44 - - -54 - - - - - bytes 2 | 0@46 - - - - - - - - bytes 0
+lookup 31 sub 0 set 14 r11 57 4@48 - - -49 - - - - - bytes 2 | 0@50 - - - - - - - - bytes 0
+lookup 31 sub 0 set 14 r12 60 4@52 - - -52 - - - - - bytes 2 | 0@54 - - - - - - - - bytes 0
+lookup 31 sub 0 set 14 r13 95 4@56 - - -42 - - - - - bytes 2 | 0@58 - - - - - - - - bytes 0
+lookup 31 sub 0 set 14 r14 125 4@60 - - -42 - - - - - bytes 2 | 0@62 - - - - - - - - bytes 0
+lookup 31 sub 0 set 14 r15 210 4@64 - - -54 - - - - - bytes 2 | 0@66 - - - - - - - - bytes 0
+lookup 31 sub 0 set 14 r16 215 4@68 - - -52 - - - - - bytes 2 | 0@70 - - - - - - - - bytes 0
+lookup 31 sub 0 set 14 r17 417 4@72 - - -49 - - - - - bytes 2 | 0@74 - - - - - - - - bytes 0
+lookup 31 sub 0 set 14 r18 578 4@76 - - -54 - - - - - bytes 2 | 0@78 - - - - - - - - bytes 0
+lookup 31 sub 0 set 14 find_all 19 find_ffff none
+lookup 31 sub 0 set 15 count 4 min 0..18 bytes 18 records 4 range 2..18
+lookup 31 sub 0 set 15 r0 51 4@4 - - -23 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 15 r1 54 4@8 - - -20 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 15 r2 57 4@12 - - -22 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 31 sub 0 set 15 r3 578 4@16 - - -20 - - - - - bytes 2 | 0@18 - - - - - - - - bytes 0
+lookup 31 sub 0 set 15 find_all 4 find_ffff none
+lookup 31 sub 0 set 16 count 16 min 0..66 bytes 66 records 16 range 2..66
+lookup 31 sub 0 set 16 r0 32 4@4 - - -20 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 16 r1 37 4@8 - - -80 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 16 r2 40 4@12 - - -25 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 31 sub 0 set 16 r3 42 4@16 - - -25 - - - - - bytes 2 | 0@18 - - - - - - - - bytes 0
+lookup 31 sub 0 set 16 r4 44 4@20 - - -13 - - - - - bytes 2 | 0@22 - - - - - - - - bytes 0
+lookup 31 sub 0 set 16 r5 48 4@24 - - -25 - - - - - bytes 2 | 0@26 - - - - - - - - bytes 0
+lookup 31 sub 0 set 16 r6 50 4@28 - - -51 - - - - - bytes 2 | 0@30 - - - - - - - - bytes 0
+lookup 31 sub 0 set 16 r7 51 4@32 - - -25 - - - - - bytes 2 | 0@34 - - - - - - - - bytes 0
+lookup 31 sub 0 set 16 r8 54 4@36 - - -20 - - - - - bytes 2 | 0@38 - - - - - - - - bytes 0
+lookup 31 sub 0 set 16 r9 57 4@40 - - -25 - - - - - bytes 2 | 0@42 - - - - - - - - bytes 0
+lookup 31 sub 0 set 16 r10 60 4@44 - - -25 - - - - - bytes 2 | 0@46 - - - - - - - - bytes 0
+lookup 31 sub 0 set 16 r11 61 4@48 - - -38 - - - - - bytes 2 | 0@50 - - - - - - - - bytes 0
+lookup 31 sub 0 set 16 r12 95 4@52 - - -20 - - - - - bytes 2 | 0@54 - - - - - - - - bytes 0
+lookup 31 sub 0 set 16 r13 125 4@56 - - -20 - - - - - bytes 2 | 0@58 - - - - - - - - bytes 0
+lookup 31 sub 0 set 16 r14 276 4@60 - - -25 - - - - - bytes 2 | 0@62 - - - - - - - - bytes 0
+lookup 31 sub 0 set 16 r15 578 4@64 - - -20 - - - - - bytes 2 | 0@66 - - - - - - - - bytes 0
+lookup 31 sub 0 set 16 find_all 16 find_ffff none
+lookup 31 sub 0 set 17 count 2 min 0..10 bytes 10 records 2 range 2..10
+lookup 31 sub 0 set 17 r0 37 4@4 - - 0 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 17 r1 51 4@8 - - 0 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 17 find_all 2 find_ffff none
+lookup 31 sub 0 set 18 count 3 min 0..14 bytes 14 records 3 range 2..14
+lookup 31 sub 0 set 18 r0 51 4@4 - - -30 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 18 r1 61 4@8 - - -50 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 18 r2 578 4@12 - - -40 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 31 sub 0 set 18 find_all 3 find_ffff none
+lookup 31 sub 0 set 19 count 37 min 0..150 bytes 150 records 37 range 2..150
+lookup 31 sub 0 set 19 r0 25 4@4 - - -49 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r1 26 4@8 - - -37 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r2 27 4@12 - - 0 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r3 32 4@16 - - -50 - - - - - bytes 2 | 0@18 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r4 35 4@20 - - -54 - - - - - bytes 2 | 0@22 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r5 36 4@24 - - -44 - - - - - bytes 2 | 0@26 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r6 38 4@28 - - -53 - - - - - bytes 2 | 0@30 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r7 40 4@32 - - -54 - - - - - bytes 2 | 0@34 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r8 42 4@36 - - -49 - - - - - bytes 2 | 0@38 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r9 46 4@40 - - -71 - - - - - bytes 2 | 0@42 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r10 47 4@44 - - -71 - - - - - bytes 2 | 0@46 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r11 48 4@48 - - -49 - - - - - bytes 2 | 0@50 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r12 50 4@52 - - -30 - - - - - bytes 2 | 0@54 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r13 51 4@56 - - -43 - - - - - bytes 2 | 0@58 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r14 54 4@60 - - -49 - - - - - bytes 2 | 0@62 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r15 57 4@64 - - -49 - - - - - bytes 2 | 0@66 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r16 58 4@68 - - -20 - - - - - bytes 2 | 0@70 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r17 60 4@72 - - -37 - - - - - bytes 2 | 0@74 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r18 61 4@76 - - -69 - - - - - bytes 2 | 0@78 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r19 95 4@80 - - -50 - - - - - bytes 2 | 0@82 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r20 98 4@84 - - -71 - - - - - bytes 2 | 0@86 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r21 125 4@88 - - -50 - - - - - bytes 2 | 0@90 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r22 183 4@92 - - -49 - - - - - bytes 2 | 0@94 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r23 203 4@96 - - -71 - - - - - bytes 2 | 0@98 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r24 204 4@100 - - -71 - - - - - bytes 2 | 0@102 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r25 205 4@104 - - -49 - - - - - bytes 2 | 0@106 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r26 207 4@108 - - -30 - - - - - bytes 2 | 0@110 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r27 254 4@112 - - -49 - - - - - bytes 2 | 0@114 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r28 264 4@116 - - -54 - - - - - bytes 2 | 0@118 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r29 275 4@120 - - -71 - - - - - bytes 2 | 0@122 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r30 401 4@124 - - -69 - - - - - bytes 2 | 0@126 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r31 402 4@128 - - -69 - - - - - bytes 2 | 0@130 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r32 403 4@132 - - -69 - - - - - bytes 2 | 0@134 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r33 404 4@136 - - -69 - - - - - bytes 2 | 0@138 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r34 418 4@140 - - -49 - - - - - bytes 2 | 0@142 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r35 527 4@144 - - -143 - - - - - bytes 2 | 0@146 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 r36 578 4@148 - - -49 - - - - - bytes 2 | 0@150 - - - - - - - - bytes 0
+lookup 31 sub 0 set 19 find_all 37 find_ffff none
+lookup 31 sub 0 set 20 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 31 sub 0 set 20 r0 51 4@4 - - -61 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 20 find_all 1 find_ffff none
+lookup 31 sub 0 set 21 count 13 min 0..54 bytes 54 records 13 range 2..54
+lookup 31 sub 0 set 21 r0 25 4@4 - - -49 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 21 r1 32 4@8 - - -42 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 21 r2 37 4@12 - - -135 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 31 sub 0 set 21 r3 44 4@16 - - -38 - - - - - bytes 2 | 0@18 - - - - - - - - bytes 0
+lookup 31 sub 0 set 21 r4 50 4@20 - - -49 - - - - - bytes 2 | 0@22 - - - - - - - - bytes 0
+lookup 31 sub 0 set 21 r5 54 4@24 - - -54 - - - - - bytes 2 | 0@26 - - - - - - - - bytes 0
+lookup 31 sub 0 set 21 r6 57 4@28 - - -49 - - - - - bytes 2 | 0@30 - - - - - - - - bytes 0
+lookup 31 sub 0 set 21 r7 60 4@32 - - -55 - - - - - bytes 2 | 0@34 - - - - - - - - bytes 0
+lookup 31 sub 0 set 21 r8 61 4@36 - - -63 - - - - - bytes 2 | 0@38 - - - - - - - - bytes 0
+lookup 31 sub 0 set 21 r9 95 4@40 - - -42 - - - - - bytes 2 | 0@42 - - - - - - - - bytes 0
+lookup 31 sub 0 set 21 r10 125 4@44 - - -42 - - - - - bytes 2 | 0@46 - - - - - - - - bytes 0
+lookup 31 sub 0 set 21 r11 215 4@48 - - -55 - - - - - bytes 2 | 0@50 - - - - - - - - bytes 0
+lookup 31 sub 0 set 21 r12 578 4@52 - - -54 - - - - - bytes 2 | 0@54 - - - - - - - - bytes 0
+lookup 31 sub 0 set 21 find_all 13 find_ffff none
+lookup 31 sub 0 set 22 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 31 sub 0 set 22 r0 58 4@4 - - -14 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 22 find_all 1 find_ffff none
+lookup 31 sub 0 set 23 count 15 min 0..62 bytes 62 records 15 range 2..62
+lookup 31 sub 0 set 23 r0 25 4@4 - - -24 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 23 r1 35 4@8 - - -26 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 23 r2 36 4@12 - - -26 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 31 sub 0 set 23 r3 39 4@16 - - -54 - - - - - bytes 2 | 0@18 - - - - - - - - bytes 0
+lookup 31 sub 0 set 23 r4 40 4@20 - - -35 - - - - - bytes 2 | 0@22 - - - - - - - - bytes 0
+lookup 31 sub 0 set 23 r5 46 4@24 - - -54 - - - - - bytes 2 | 0@26 - - - - - - - - bytes 0
+lookup 31 sub 0 set 23 r6 47 4@28 - - -54 - - - - - bytes 2 | 0@30 - - - - - - - - bytes 0
+lookup 31 sub 0 set 23 r7 50 4@32 - - -10 - - - - - bytes 2 | 0@34 - - - - - - - - bytes 0
+lookup 31 sub 0 set 23 r8 51 4@36 - - -21 - - - - - bytes 2 | 0@38 - - - - - - - - bytes 0
+lookup 31 sub 0 set 23 r9 57 4@40 - - -24 - - - - - bytes 2 | 0@42 - - - - - - - - bytes 0
+lookup 31 sub 0 set 23 r10 59 4@44 - - -54 - - - - - bytes 2 | 0@46 - - - - - - - - bytes 0
+lookup 31 sub 0 set 23 r11 254 4@48 - - -24 - - - - - bytes 2 | 0@50 - - - - - - - - bytes 0
+lookup 31 sub 0 set 23 r12 264 4@52 - - -26 - - - - - bytes 2 | 0@54 - - - - - - - - bytes 0
+lookup 31 sub 0 set 23 r13 265 4@56 - - -26 - - - - - bytes 2 | 0@58 - - - - - - - - bytes 0
+lookup 31 sub 0 set 23 r14 274 4@60 - - -54 - - - - - bytes 2 | 0@62 - - - - - - - - bytes 0
+lookup 31 sub 0 set 23 find_all 15 find_ffff none
+lookup 31 sub 0 set 24 count 27 min 0..110 bytes 110 records 27 range 2..110
+lookup 31 sub 0 set 24 r0 25 4@4 - - 0 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 24 r1 26 4@8 - - 0 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 24 r2 30 4@12 - - 0 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 31 sub 0 set 24 r3 32 4@16 - - 0 - - - - - bytes 2 | 0@18 - - - - - - - - bytes 0
+lookup 31 sub 0 set 24 r4 35 4@20 - - 0 - - - - - bytes 2 | 0@22 - - - - - - - - bytes 0
+lookup 31 sub 0 set 24 r5 37 4@24 - - -12 - - - - - bytes 2 | 0@26 - - - - - - - - bytes 0
+lookup 31 sub 0 set 24 r6 40 4@28 - - 0 - - - - - bytes 2 | 0@30 - - - - - - - - bytes 0
+lookup 31 sub 0 set 24 r7 42 4@32 - - 0 - - - - - bytes 2 | 0@34 - - - - - - - - bytes 0
+lookup 31 sub 0 set 24 r8 44 4@36 - - -7 - - - - - bytes 2 | 0@38 - - - - - - - - bytes 0
+lookup 31 sub 0 set 24 r9 46 4@40 - - 0 - - - - - bytes 2 | 0@42 - - - - - - - - bytes 0
+lookup 31 sub 0 set 24 r10 47 4@44 - - 0 - - - - - bytes 2 | 0@46 - - - - - - - - bytes 0
+lookup 31 sub 0 set 24 r11 48 4@48 - - 0 - - - - - bytes 2 | 0@50 - - - - - - - - bytes 0
+lookup 31 sub 0 set 24 r12 50 4@52 - - 0 - - - - - bytes 2 | 0@54 - - - - - - - - bytes 0
+lookup 31 sub 0 set 24 r13 51 4@56 - - 0 - - - - - bytes 2 | 0@58 - - - - - - - - bytes 0
+lookup 31 sub 0 set 24 r14 54 4@60 - - 0 - - - - - bytes 2 | 0@62 - - - - - - - - bytes 0
+lookup 31 sub 0 set 24 r15 57 4@64 - - 0 - - - - - bytes 2 | 0@66 - - - - - - - - bytes 0
+lookup 31 sub 0 set 24 r16 60 4@68 - - 0 - - - - - bytes 2 | 0@70 - - - - - - - - bytes 0
+lookup 31 sub 0 set 24 r17 95 4@72 - - 0 - - - - - bytes 2 | 0@74 - - - - - - - - bytes 0
+lookup 31 sub 0 set 24 r18 98 4@76 - - 0 - - - - - bytes 2 | 0@78 - - - - - - - - bytes 0
+lookup 31 sub 0 set 24 r19 125 4@80 - - 0 - - - - - bytes 2 | 0@82 - - - - - - - - bytes 0
+lookup 31 sub 0 set 24 r20 183 4@84 - - 0 - - - - - bytes 2 | 0@86 - - - - - - - - bytes 0
+lookup 31 sub 0 set 24 r21 198 4@88 - - 0 - - - - - bytes 2 | 0@90 - - - - - - - - bytes 0
+lookup 31 sub 0 set 24 r22 254 4@92 - - 0 - - - - - bytes 2 | 0@94 - - - - - - - - bytes 0
+lookup 31 sub 0 set 24 r23 264 4@96 - - 0 - - - - - bytes 2 | 0@98 - - - - - - - - bytes 0
+lookup 31 sub 0 set 24 r24 269 4@100 - - 0 - - - - - bytes 2 | 0@102 - - - - - - - - bytes 0
+lookup 31 sub 0 set 24 r25 509 4@104 - - 0 - - - - - bytes 2 | 0@106 - - - - - - - - bytes 0
+lookup 31 sub 0 set 24 r26 578 4@108 - - 0 - - - - - bytes 2 | 0@110 - - - - - - - - bytes 0
+lookup 31 sub 0 set 24 find_all 27 find_ffff none
+lookup 31 sub 0 set 25 count 16 min 0..66 bytes 66 records 16 range 2..66
+lookup 31 sub 0 set 25 r0 25 4@4 - - -46 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 25 r1 32 4@8 - - -37 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 25 r2 39 4@12 - - -9 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 31 sub 0 set 25 r3 40 4@16 - - -55 - - - - - bytes 2 | 0@18 - - - - - - - - bytes 0
+lookup 31 sub 0 set 25 r4 42 4@20 - - -52 - - - - - bytes 2 | 0@22 - - - - - - - - bytes 0
+lookup 31 sub 0 set 25 r5 44 4@24 - - -53 - - - - - bytes 2 | 0@26 - - - - - - - - bytes 0
+lookup 31 sub 0 set 25 r6 48 4@28 - - -15 - - - - - bytes 2 | 0@30 - - - - - - - - bytes 0
+lookup 31 sub 0 set 25 r7 50 4@32 - - -20 - - - - - bytes 2 | 0@34 - - - - - - - - bytes 0
+lookup 31 sub 0 set 25 r8 51 4@36 - - -18 - - - - - bytes 2 | 0@38 - - - - - - - - bytes 0
+lookup 31 sub 0 set 25 r9 54 4@40 - - -56 - - - - - bytes 2 | 0@42 - - - - - - - - bytes 0
+lookup 31 sub 0 set 25 r10 57 4@44 - - -46 - - - - - bytes 2 | 0@46 - - - - - - - - bytes 0
+lookup 31 sub 0 set 25 r11 60 4@48 - - -25 - - - - - bytes 2 | 0@50 - - - - - - - - bytes 0
+lookup 31 sub 0 set 25 r12 61 4@52 - - -38 - - - - - bytes 2 | 0@54 - - - - - - - - bytes 0
+lookup 31 sub 0 set 25 r13 95 4@56 - - -37 - - - - - bytes 2 | 0@58 - - - - - - - - bytes 0
+lookup 31 sub 0 set 25 r14 125 4@60 - - -37 - - - - - bytes 2 | 0@62 - - - - - - - - bytes 0
+lookup 31 sub 0 set 25 r15 578 4@64 - - -56 - - - - - bytes 2 | 0@66 - - - - - - - - bytes 0
+lookup 31 sub 0 set 25 find_all 16 find_ffff none
+lookup 31 sub 0 set 26 count 15 min 0..62 bytes 62 records 15 range 2..62
+lookup 31 sub 0 set 26 r0 25 4@4 - - -74 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 26 r1 33 4@8 - - -79 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 26 r2 35 4@12 - - -86 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 31 sub 0 set 26 r3 40 4@16 - - -81 - - - - - bytes 2 | 0@18 - - - - - - - - bytes 0
+lookup 31 sub 0 set 26 r4 42 4@20 - - -63 - - - - - bytes 2 | 0@22 - - - - - - - - bytes 0
+lookup 31 sub 0 set 26 r5 44 4@24 - - -72 - - - - - bytes 2 | 0@26 - - - - - - - - bytes 0
+lookup 31 sub 0 set 26 r6 48 4@28 - - -74 - - - - - bytes 2 | 0@30 - - - - - - - - bytes 0
+lookup 31 sub 0 set 26 r7 50 4@32 - - -79 - - - - - bytes 2 | 0@34 - - - - - - - - bytes 0
+lookup 31 sub 0 set 26 r8 51 4@36 - - -73 - - - - - bytes 2 | 0@38 - - - - - - - - bytes 0
+lookup 31 sub 0 set 26 r9 57 4@40 - - -74 - - - - - bytes 2 | 0@42 - - - - - - - - bytes 0
+lookup 31 sub 0 set 26 r10 60 4@44 - - -70 - - - - - bytes 2 | 0@46 - - - - - - - - bytes 0
+lookup 31 sub 0 set 26 r11 61 4@48 - - -88 - - - - - bytes 2 | 0@50 - - - - - - - - bytes 0
+lookup 31 sub 0 set 26 r12 95 4@52 - - -100 - - - - - bytes 2 | 0@54 - - - - - - - - bytes 0
+lookup 31 sub 0 set 26 r13 180 4@56 - - -72 - - - - - bytes 2 | 0@58 - - - - - - - - bytes 0
+lookup 31 sub 0 set 26 r14 190 4@60 - - -100 - - - - - bytes 2 | 0@62 - - - - - - - - bytes 0
+lookup 31 sub 0 set 26 find_all 15 find_ffff none
+lookup 31 sub 0 set 27 count 7 min 0..30 bytes 30 records 7 range 2..30
+lookup 31 sub 0 set 27 r0 39 4@4 - - -20 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 27 r1 41 4@8 - - 0 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 27 r2 43 4@12 - - 0 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 31 sub 0 set 27 r3 49 4@16 - - 0 - - - - - bytes 2 | 0@18 - - - - - - - - bytes 0
+lookup 31 sub 0 set 27 r4 50 4@20 - - -20 - - - - - bytes 2 | 0@22 - - - - - - - - bytes 0
+lookup 31 sub 0 set 27 r5 51 4@24 - - -20 - - - - - bytes 2 | 0@26 - - - - - - - - bytes 0
+lookup 31 sub 0 set 27 r6 57 4@28 - - -24 - - - - - bytes 2 | 0@30 - - - - - - - - bytes 0
+lookup 31 sub 0 set 27 find_all 7 find_ffff none
+lookup 31 sub 0 set 28 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 31 sub 0 set 28 r0 51 4@4 - - -40 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 28 find_all 1 find_ffff none
+lookup 31 sub 0 set 29 count 8 min 0..34 bytes 34 records 8 range 2..34
+lookup 31 sub 0 set 29 r0 32 4@4 - - -100 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 29 r1 37 4@8 - - -120 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 29 r2 44 4@12 - - -72 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 31 sub 0 set 29 r3 48 4@16 - - -74 - - - - - bytes 2 | 0@18 - - - - - - - - bytes 0
+lookup 31 sub 0 set 29 r4 50 4@20 - - -79 - - - - - bytes 2 | 0@22 - - - - - - - - bytes 0
+lookup 31 sub 0 set 29 r5 51 4@24 - - -73 - - - - - bytes 2 | 0@26 - - - - - - - - bytes 0
+lookup 31 sub 0 set 29 r6 95 4@28 - - -100 - - - - - bytes 2 | 0@30 - - - - - - - - bytes 0
+lookup 31 sub 0 set 29 r7 125 4@32 - - -100 - - - - - bytes 2 | 0@34 - - - - - - - - bytes 0
+lookup 31 sub 0 set 29 find_all 8 find_ffff none
+lookup 31 sub 0 set 30 count 4 min 0..18 bytes 18 records 4 range 2..18
+lookup 31 sub 0 set 30 r0 35 4@4 - - -64 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 30 r1 40 4@8 - - -73 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 30 r2 54 4@12 - - -64 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 31 sub 0 set 30 r3 98 4@16 - - -63 - - - - - bytes 2 | 0@18 - - - - - - - - bytes 0
+lookup 31 sub 0 set 30 find_all 4 find_ffff none
+lookup 31 sub 0 set 31 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 31 sub 0 set 31 r0 51 4@4 - - -60 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 31 find_all 1 find_ffff none
+lookup 31 sub 0 set 32 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 31 sub 0 set 32 r0 51 4@4 - - -70 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 32 find_all 1 find_ffff none
+lookup 31 sub 0 set 33 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 31 sub 0 set 33 r0 57 4@4 - - -63 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 33 find_all 1 find_ffff none
+lookup 31 sub 0 set 34 count 2 min 0..10 bytes 10 records 2 range 2..10
+lookup 31 sub 0 set 34 r0 46 4@4 - - -89 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 34 r1 57 4@8 - - -67 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 34 find_all 2 find_ffff none
+lookup 31 sub 0 set 35 count 3 min 0..14 bytes 14 records 3 range 2..14
+lookup 31 sub 0 set 35 r0 50 4@4 - - -63 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 35 r1 51 4@8 - - -83 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 35 r2 54 4@12 - - -44 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 31 sub 0 set 35 find_all 3 find_ffff none
+lookup 31 sub 0 set 36 count 3 min 0..14 bytes 14 records 3 range 2..14
+lookup 31 sub 0 set 36 r0 51 4@4 - - -20 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 36 r1 54 4@8 - - 0 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 36 r2 60 4@12 - - -20 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 31 sub 0 set 36 find_all 3 find_ffff none
+lookup 31 sub 0 set 37 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 31 sub 0 set 37 r0 51 4@4 - - 0 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 37 find_all 1 find_ffff none
+lookup 31 sub 0 set 38 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 31 sub 0 set 38 r0 54 4@4 - - 0 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 38 find_all 1 find_ffff none
+lookup 31 sub 0 set 39 count 11 min 0..46 bytes 46 records 11 range 2..46
+lookup 31 sub 0 set 39 r0 32 4@4 - - -64 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 31 sub 0 set 39 r1 35 4@8 - - -64 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 31 sub 0 set 39 r2 40 4@12 - - -73 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 31 sub 0 set 39 r3 46 4@16 - - -59 - - - - - bytes 2 | 0@18 - - - - - - - - bytes 0
+lookup 31 sub 0 set 39 r4 47 4@20 - - -59 - - - - - bytes 2 | 0@22 - - - - - - - - bytes 0
+lookup 31 sub 0 set 39 r5 51 4@24 - - -74 - - - - - bytes 2 | 0@26 - - - - - - - - bytes 0
+lookup 31 sub 0 set 39 r6 54 4@28 - - -64 - - - - - bytes 2 | 0@30 - - - - - - - - bytes 0
+lookup 31 sub 0 set 39 r7 57 4@32 - - -64 - - - - - bytes 2 | 0@34 - - - - - - - - bytes 0
+lookup 31 sub 0 set 39 r8 60 4@36 - - -70 - - - - - bytes 2 | 0@38 - - - - - - - - bytes 0
+lookup 31 sub 0 set 39 r9 95 4@40 - - -64 - - - - - bytes 2 | 0@42 - - - - - - - - bytes 0
+lookup 31 sub 0 set 39 r10 125 4@44 - - -64 - - - - - bytes 2 | 0@46 - - - - - - - - bytes 0
+lookup 31 sub 0 set 39 find_all 11 find_ffff none
+lookup 31 sub 0 sets len 40 get_end error Invalid index 40 for font collection
+lookup 31 sub 1 pair format 2 vf1 4 vf2 0 data 10636 min 0..22 bytes 22
+lookup 31 sub 1 coverage format 1 population 2 min 0..8
+lookup 31 sub 1 f2 coverage_offset 22 class_def1_offset 64 class_def2_offset 30 class1_count 1 class2_count 3 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..22
+lookup 31 sub 1 class_def1 format 2 population 0 min 0..4
+lookup 31 sub 1 class_def2 format 2 population 5 min 0..34
+lookup 31 sub 1 refs00 16 18
+lookup 31 sub 1 rows len 1
+lookup 31 sub 1 row 0 cells 3 1:-,-,-100,-/-,-,-,- 2:-,-,-100,-/-,-,-,-
+lookup 31 sub 1 hoisted class1_count 1 class2_count 3 mismatches 0 oob true true
+lookup 32 pair type 2 flag 16 mark_filtering_set 3
+lookup 32 subtables 2
+lookup 32 sub 0 pair format 1 vf1 4 vf2 0 data 11150 min 0..122 bytes 122
+lookup 32 sub 0 coverage format 2 population 56 min 0..76
+lookup 32 sub 0 f1 coverage_offset 122 pair_set_count 56 ranges 0..2 2..4 4..6 6..8 8..10 10..122
+lookup 32 sub 0 set 0 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 0 r0 1063 4@4 - - -20 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 0 find_all 1 find_ffff none
+lookup 32 sub 0 set 1 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 1 r0 1006 4@4 - - 50 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 1 find_all 1 find_ffff none
+lookup 32 sub 0 set 2 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 2 r0 1006 4@4 - - 50 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 2 find_all 1 find_ffff none
+lookup 32 sub 0 set 3 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 3 r0 1006 4@4 - - 50 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 3 find_all 1 find_ffff none
+lookup 32 sub 0 set 4 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 4 r0 1006 4@4 - - 50 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 4 find_all 1 find_ffff none
+lookup 32 sub 0 set 5 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 5 r0 1006 4@4 - - 50 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 5 find_all 1 find_ffff none
+lookup 32 sub 0 set 6 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 6 r0 1006 4@4 - - 50 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 6 find_all 1 find_ffff none
+lookup 32 sub 0 set 7 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 7 r0 1006 4@4 - - 50 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 7 find_all 1 find_ffff none
+lookup 32 sub 0 set 8 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 8 r0 1006 4@4 - - 110 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 8 find_all 1 find_ffff none
+lookup 32 sub 0 set 9 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 9 r0 1006 4@4 - - 50 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 9 find_all 1 find_ffff none
+lookup 32 sub 0 set 10 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 10 r0 1006 4@4 - - 50 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 10 find_all 1 find_ffff none
+lookup 32 sub 0 set 11 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 11 r0 1006 4@4 - - 60 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 11 find_all 1 find_ffff none
+lookup 32 sub 0 set 12 count 2 min 0..10 bytes 10 records 2 range 2..10
+lookup 32 sub 0 set 12 r0 1193 4@4 - - -10 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 12 r1 1194 4@8 - - -10 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 32 sub 0 set 12 find_all 2 find_ffff none
+lookup 32 sub 0 set 13 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 13 r0 1063 4@4 - - -20 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 13 find_all 1 find_ffff none
+lookup 32 sub 0 set 14 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 14 r0 1063 4@4 - - -20 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 14 find_all 1 find_ffff none
+lookup 32 sub 0 set 15 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 15 r0 1063 4@4 - - -20 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 15 find_all 1 find_ffff none
+lookup 32 sub 0 set 16 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 16 r0 1063 4@4 - - -20 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 16 find_all 1 find_ffff none
+lookup 32 sub 0 set 17 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 17 r0 1006 4@4 - - 60 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 17 find_all 1 find_ffff none
+lookup 32 sub 0 set 18 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 18 r0 1006 4@4 - - 60 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 18 find_all 1 find_ffff none
+lookup 32 sub 0 set 19 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 19 r0 1006 4@4 - - 60 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 19 find_all 1 find_ffff none
+lookup 32 sub 0 set 20 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 20 r0 1006 4@4 - - 60 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 20 find_all 1 find_ffff none
+lookup 32 sub 0 set 21 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 21 r0 1006 4@4 - - 60 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 21 find_all 1 find_ffff none
+lookup 32 sub 0 set 22 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 22 r0 1006 4@4 - - 60 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 22 find_all 1 find_ffff none
+lookup 32 sub 0 set 23 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 23 r0 1006 4@4 - - 60 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 23 find_all 1 find_ffff none
+lookup 32 sub 0 set 24 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 24 r0 1006 4@4 - - 60 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 24 find_all 1 find_ffff none
+lookup 32 sub 0 set 25 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 25 r0 1006 4@4 - - 60 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 25 find_all 1 find_ffff none
+lookup 32 sub 0 set 26 count 12 min 0..50 bytes 50 records 12 range 2..50
+lookup 32 sub 0 set 26 r0 960 4@4 - - -20 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 26 r1 961 4@8 - - -20 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 32 sub 0 set 26 r2 962 4@12 - - -20 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 32 sub 0 set 26 r3 963 4@16 - - -20 - - - - - bytes 2 | 0@18 - - - - - - - - bytes 0
+lookup 32 sub 0 set 26 r4 964 4@20 - - -20 - - - - - bytes 2 | 0@22 - - - - - - - - bytes 0
+lookup 32 sub 0 set 26 r5 965 4@24 - - -20 - - - - - bytes 2 | 0@26 - - - - - - - - bytes 0
+lookup 32 sub 0 set 26 r6 966 4@28 - - -20 - - - - - bytes 2 | 0@30 - - - - - - - - bytes 0
+lookup 32 sub 0 set 26 r7 967 4@32 - - -20 - - - - - bytes 2 | 0@34 - - - - - - - - bytes 0
+lookup 32 sub 0 set 26 r8 968 4@36 - - -20 - - - - - bytes 2 | 0@38 - - - - - - - - bytes 0
+lookup 32 sub 0 set 26 r9 969 4@40 - - -20 - - - - - bytes 2 | 0@42 - - - - - - - - bytes 0
+lookup 32 sub 0 set 26 r10 1193 4@44 - - -60 - - - - - bytes 2 | 0@46 - - - - - - - - bytes 0
+lookup 32 sub 0 set 26 r11 1194 4@48 - - -60 - - - - - bytes 2 | 0@50 - - - - - - - - bytes 0
+lookup 32 sub 0 set 26 find_all 12 find_ffff none
+lookup 32 sub 0 set 27 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 27 r0 1006 4@4 - - 50 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 27 find_all 1 find_ffff none
+lookup 32 sub 0 set 28 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 28 r0 1063 4@4 - - -20 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 28 find_all 1 find_ffff none
+lookup 32 sub 0 set 29 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 29 r0 1063 4@4 - - -20 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 29 find_all 1 find_ffff none
+lookup 32 sub 0 set 30 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 30 r0 1063 4@4 - - -20 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 30 find_all 1 find_ffff none
+lookup 32 sub 0 set 31 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 31 r0 1063 4@4 - - -20 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 31 find_all 1 find_ffff none
+lookup 32 sub 0 set 32 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 32 r0 1063 4@4 - - -20 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 32 find_all 1 find_ffff none
+lookup 32 sub 0 set 33 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 33 r0 1063 4@4 - - -20 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 33 find_all 1 find_ffff none
+lookup 32 sub 0 set 34 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 34 r0 1063 4@4 - - -20 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 34 find_all 1 find_ffff none
+lookup 32 sub 0 set 35 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 35 r0 1063 4@4 - - -20 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 35 find_all 1 find_ffff none
+lookup 32 sub 0 set 36 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 36 r0 1063 4@4 - - -20 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 36 find_all 1 find_ffff none
+lookup 32 sub 0 set 37 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 37 r0 1006 4@4 - - 60 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 37 find_all 1 find_ffff none
+lookup 32 sub 0 set 38 count 2 min 0..10 bytes 10 records 2 range 2..10
+lookup 32 sub 0 set 38 r0 1063 4@4 - - -20 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 38 r1 1198 4@8 - - -10 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 32 sub 0 set 38 find_all 2 find_ffff none
+lookup 32 sub 0 set 39 count 2 min 0..10 bytes 10 records 2 range 2..10
+lookup 32 sub 0 set 39 r0 1063 4@4 - - -20 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 39 r1 1198 4@8 - - -10 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 32 sub 0 set 39 find_all 2 find_ffff none
+lookup 32 sub 0 set 40 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 40 r0 1063 4@4 - - -20 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 40 find_all 1 find_ffff none
+lookup 32 sub 0 set 41 count 2 min 0..10 bytes 10 records 2 range 2..10
+lookup 32 sub 0 set 41 r0 951 4@4 - - -10 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 41 r1 1195 4@8 - - -10 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 32 sub 0 set 41 find_all 2 find_ffff none
+lookup 32 sub 0 set 42 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 42 r0 1198 4@4 - - -20 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 42 find_all 1 find_ffff none
+lookup 32 sub 0 set 43 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 43 r0 1198 4@4 - - -20 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 43 find_all 1 find_ffff none
+lookup 32 sub 0 set 44 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 44 r0 1198 4@4 - - -20 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 44 find_all 1 find_ffff none
+lookup 32 sub 0 set 45 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 45 r0 1198 4@4 - - -30 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 45 find_all 1 find_ffff none
+lookup 32 sub 0 set 46 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 46 r0 1198 4@4 - - -30 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 46 find_all 1 find_ffff none
+lookup 32 sub 0 set 47 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 47 r0 1198 4@4 - - -30 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 47 find_all 1 find_ffff none
+lookup 32 sub 0 set 48 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 48 r0 1198 4@4 - - -30 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 48 find_all 1 find_ffff none
+lookup 32 sub 0 set 49 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 49 r0 1198 4@4 - - -30 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 49 find_all 1 find_ffff none
+lookup 32 sub 0 set 50 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 50 r0 1109 4@4 - - 70 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 50 find_all 1 find_ffff none
+lookup 32 sub 0 set 51 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 51 r0 1109 4@4 - - 70 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 51 find_all 1 find_ffff none
+lookup 32 sub 0 set 52 count 15 min 0..62 bytes 62 records 15 range 2..62
+lookup 32 sub 0 set 52 r0 1006 4@4 - - 50 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 52 r1 1044 4@8 - - -20 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 32 sub 0 set 52 r2 1045 4@12 - - -20 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 32 sub 0 set 52 r3 1046 4@16 - - -20 - - - - - bytes 2 | 0@18 - - - - - - - - bytes 0
+lookup 32 sub 0 set 52 r4 1057 4@20 - - -10 - - - - - bytes 2 | 0@22 - - - - - - - - bytes 0
+lookup 32 sub 0 set 52 r5 1058 4@24 - - -10 - - - - - bytes 2 | 0@26 - - - - - - - - bytes 0
+lookup 32 sub 0 set 52 r6 1059 4@28 - - -10 - - - - - bytes 2 | 0@30 - - - - - - - - bytes 0
+lookup 32 sub 0 set 52 r7 1060 4@32 - - -10 - - - - - bytes 2 | 0@34 - - - - - - - - bytes 0
+lookup 32 sub 0 set 52 r8 1061 4@36 - - -10 - - - - - bytes 2 | 0@38 - - - - - - - - bytes 0
+lookup 32 sub 0 set 52 r9 1062 4@40 - - -10 - - - - - bytes 2 | 0@42 - - - - - - - - bytes 0
+lookup 32 sub 0 set 52 r10 1064 4@44 - - -30 - - - - - bytes 2 | 0@46 - - - - - - - - bytes 0
+lookup 32 sub 0 set 52 r11 1065 4@48 - - -30 - - - - - bytes 2 | 0@50 - - - - - - - - bytes 0
+lookup 32 sub 0 set 52 r12 1066 4@52 - - -30 - - - - - bytes 2 | 0@54 - - - - - - - - bytes 0
+lookup 32 sub 0 set 52 r13 1067 4@56 - - -30 - - - - - bytes 2 | 0@58 - - - - - - - - bytes 0
+lookup 32 sub 0 set 52 r14 1068 4@60 - - -30 - - - - - bytes 2 | 0@62 - - - - - - - - bytes 0
+lookup 32 sub 0 set 52 find_all 15 find_ffff none
+lookup 32 sub 0 set 53 count 15 min 0..62 bytes 62 records 15 range 2..62
+lookup 32 sub 0 set 53 r0 1006 4@4 - - 100 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 53 r1 1044 4@8 - - -40 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 32 sub 0 set 53 r2 1045 4@12 - - -40 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 32 sub 0 set 53 r3 1046 4@16 - - -40 - - - - - bytes 2 | 0@18 - - - - - - - - bytes 0
+lookup 32 sub 0 set 53 r4 1057 4@20 - - -30 - - - - - bytes 2 | 0@22 - - - - - - - - bytes 0
+lookup 32 sub 0 set 53 r5 1058 4@24 - - -30 - - - - - bytes 2 | 0@26 - - - - - - - - bytes 0
+lookup 32 sub 0 set 53 r6 1059 4@28 - - -30 - - - - - bytes 2 | 0@30 - - - - - - - - bytes 0
+lookup 32 sub 0 set 53 r7 1060 4@32 - - -30 - - - - - bytes 2 | 0@34 - - - - - - - - bytes 0
+lookup 32 sub 0 set 53 r8 1061 4@36 - - -30 - - - - - bytes 2 | 0@38 - - - - - - - - bytes 0
+lookup 32 sub 0 set 53 r9 1062 4@40 - - -30 - - - - - bytes 2 | 0@42 - - - - - - - - bytes 0
+lookup 32 sub 0 set 53 r10 1064 4@44 - - -40 - - - - - bytes 2 | 0@46 - - - - - - - - bytes 0
+lookup 32 sub 0 set 53 r11 1065 4@48 - - -40 - - - - - bytes 2 | 0@50 - - - - - - - - bytes 0
+lookup 32 sub 0 set 53 r12 1066 4@52 - - -40 - - - - - bytes 2 | 0@54 - - - - - - - - bytes 0
+lookup 32 sub 0 set 53 r13 1067 4@56 - - -40 - - - - - bytes 2 | 0@58 - - - - - - - - bytes 0
+lookup 32 sub 0 set 53 r14 1068 4@60 - - -40 - - - - - bytes 2 | 0@62 - - - - - - - - bytes 0
+lookup 32 sub 0 set 53 find_all 15 find_ffff none
+lookup 32 sub 0 set 54 count 1 min 0..6 bytes 6 records 1 range 2..6
+lookup 32 sub 0 set 54 r0 1063 4@4 - - -20 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 54 find_all 1 find_ffff none
+lookup 32 sub 0 set 55 count 14 min 0..58 bytes 58 records 14 range 2..58
+lookup 32 sub 0 set 55 r0 1044 4@4 - - -60 - - - - - bytes 2 | 0@6 - - - - - - - - bytes 0
+lookup 32 sub 0 set 55 r1 1045 4@8 - - -60 - - - - - bytes 2 | 0@10 - - - - - - - - bytes 0
+lookup 32 sub 0 set 55 r2 1046 4@12 - - -60 - - - - - bytes 2 | 0@14 - - - - - - - - bytes 0
+lookup 32 sub 0 set 55 r3 1057 4@16 - - -20 - - - - - bytes 2 | 0@18 - - - - - - - - bytes 0
+lookup 32 sub 0 set 55 r4 1058 4@20 - - -20 - - - - - bytes 2 | 0@22 - - - - - - - - bytes 0
+lookup 32 sub 0 set 55 r5 1059 4@24 - - -20 - - - - - bytes 2 | 0@26 - - - - - - - - bytes 0
+lookup 32 sub 0 set 55 r6 1060 4@28 - - -20 - - - - - bytes 2 | 0@30 - - - - - - - - bytes 0
+lookup 32 sub 0 set 55 r7 1061 4@32 - - -20 - - - - - bytes 2 | 0@34 - - - - - - - - bytes 0
+lookup 32 sub 0 set 55 r8 1062 4@36 - - -20 - - - - - bytes 2 | 0@38 - - - - - - - - bytes 0
+lookup 32 sub 0 set 55 r9 1064 4@40 - - -30 - - - - - bytes 2 | 0@42 - - - - - - - - bytes 0
+lookup 32 sub 0 set 55 r10 1065 4@44 - - -30 - - - - - bytes 2 | 0@46 - - - - - - - - bytes 0
+lookup 32 sub 0 set 55 r11 1066 4@48 - - -30 - - - - - bytes 2 | 0@50 - - - - - - - - bytes 0
+lookup 32 sub 0 set 55 r12 1067 4@52 - - -30 - - - - - bytes 2 | 0@54 - - - - - - - - bytes 0
+lookup 32 sub 0 set 55 r13 1068 4@56 - - -30 - - - - - bytes 2 | 0@58 - - - - - - - - bytes 0
+lookup 32 sub 0 set 55 find_all 14 find_ffff none
+lookup 32 sub 0 sets len 56 get_end error Invalid index 56 for font collection
+lookup 32 sub 1 pair format 2 vf1 4 vf2 0 data 12656 min 0..936 bytes 936
+lookup 32 sub 1 coverage format 2 population 138 min 0..124
+lookup 32 sub 1 f2 coverage_offset 936 class_def1_offset 1298 class_def2_offset 1060 class1_count 23 class2_count 20 ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..16 16..936
+lookup 32 sub 1 class_def1 format 2 population 114 min 0..208
+lookup 32 sub 1 class_def2 format 2 population 155 min 0..238
+lookup 32 sub 1 refs00 16 18
+lookup 32 sub 1 rows len 23
+lookup 32 sub 1 row 0 cells 20 4:-,-,-20,-/-,-,-,- 15:-,-,-10,-/-,-,-,-
+lookup 32 sub 1 row 1 cells 20
+lookup 32 sub 1 row 2 cells 20 5:-,-,-20,-/-,-,-,- 9:-,-,-10,-/-,-,-,- 10:-,-,-10,-/-,-,-,- 11:-,-,-40,-/-,-,-,- 12:-,-,-10,-/-,-,-,- 16:-,-,-30,-/-,-,-,-
+lookup 32 sub 1 row 3 cells 20 11:-,-,-40,-/-,-,-,-
+lookup 32 sub 1 row 4 cells 20 2:-,-,-20,-/-,-,-,- 9:-,-,-40,-/-,-,-,- 10:-,-,-60,-/-,-,-,- 16:-,-,-70,-/-,-,-,-
+lookup 32 sub 1 row 5 cells 20 5:-,-,-10,-/-,-,-,- 11:-,-,-20,-/-,-,-,-
+lookup 32 sub 1 row 6 cells 20 1:-,-,-20,-/-,-,-,- 2:-,-,-10,-/-,-,-,- 3:-,-,-10,-/-,-,-,- 5:-,-,-40,-/-,-,-,- 7:-,-,-20,-/-,-,-,- 11:-,-,-50,-/-,-,-,- 13:-,-,-10,-/-,-,-,- 14:-,-,-10,-/-,-,-,- 17:-,-,-30,-/-,-,-,- 18:-,-,-10,-/-,-,-,-
+lookup 32 sub 1 row 7 cells 20 2:-,-,-20,-/-,-,-,- 17:-,-,-20,-/-,-,-,-
+lookup 32 sub 1 row 8 cells 20 2:-,-,-20,-/-,-,-,- 6:-,-,-10,-/-,-,-,- 9:-,-,-20,-/-,-,-,- 10:-,-,-30,-/-,-,-,- 16:-,-,-20,-/-,-,-,-
+lookup 32 sub 1 row 9 cells 20 1:-,-,-50,-/-,-,-,- 2:-,-,-20,-/-,-,-,- 3:-,-,-30,-/-,-,-,- 5:-,-,-60,-/-,-,-,- 7:-,-,-50,-/-,-,-,- 11:-,-,-60,-/-,-,-,- 13:-,-,-50,-/-,-,-,- 14:-,-,-40,-/-,-,-,- 15:-,-,-20,-/-,-,-,- 17:-,-,-80,-/-,-,-,- 18:-,-,-30,-/-,-,-,-
+lookup 32 sub 1 row 10 cells 20 2:-,-,-10,-/-,-,-,- 17:-,-,-20,-/-,-,-,-
+lookup 32 sub 1 row 11 cells 20 2:-,-,-50,-/-,-,-,- 6:-,-,-20,-/-,-,-,- 9:-,-,-60,-/-,-,-,- 10:-,-,-60,-/-,-,-,- 16:-,-,-70,-/-,-,-,-
+lookup 32 sub 1 row 12 cells 20 1:-,-,-20,-/-,-,-,- 7:-,-,-20,-/-,-,-,- 11:-,-,-160,-/-,-,-,- 13:-,-,-10,-/-,-,-,-
+lookup 32 sub 1 row 13 cells 20 2:-,-,-20,-/-,-,-,- 17:-,-,-20,-/-,-,-,-
+lookup 32 sub 1 row 14 cells 20 1:-,-,-70,-/-,-,-,- 2:-,-,-20,-/-,-,-,- 3:-,-,-50,-/-,-,-,- 4:-,-,-20,-/-,-,-,- 5:-,-,-70,-/-,-,-,- 7:-,-,-80,-/-,-,-,- 11:-,-,-60,-/-,-,-,- 13:-,-,-70,-/-,-,-,- 14:-,-,-60,-/-,-,-,- 15:-,-,-40,-/-,-,-,- 16:-,-,20,-/-,-,-,- 17:-,-,-60,-/-,-,-,- 18:-,-,-30,-/-,-,-,-
+lookup 32 sub 1 row 15 cells 20
+lookup 32 sub 1 row 16 cells 20
+lookup 32 sub 1 row 17 cells 20 5:-,-,-50,-/-,-,-,- 11:-,-,-130,-/-,-,-,- 12:-,-,-10,-/-,-,-,- 17:-,-,-20,-/-,-,-,- 19:-,-,-30,-/-,-,-,-
+lookup 32 sub 1 row 18 cells 20 8:-,-,30,-/-,-,-,-
+lookup 32 sub 1 row 19 cells 20 9:-,-,-10,-/-,-,-,- 10:-,-,-30,-/-,-,-,- 16:-,-,-30,-/-,-,-,-
+lookup 32 sub 1 row 20 cells 20 9:-,-,-30,-/-,-,-,- 10:-,-,-80,-/-,-,-,- 16:-,-,-60,-/-,-,-,-
+lookup 32 sub 1 row 21 cells 20 11:-,-,-20,-/-,-,-,-
+lookup 32 sub 1 row 22 cells 20 1:-,-,-20,-/-,-,-,-
+lookup 32 sub 1 hoisted class1_count 23 class2_count 20 mismatches 0 oob true true
+lookup 33 chain_contextual type 8 flag 0 mark_filtering_set none
+lookup 33 subtables 1
+lookup 34 chain_contextual type 8 flag 512 mark_filtering_set none
+lookup 34 subtables 1
+lookup 35 chain_contextual type 8 flag 0 mark_filtering_set none
+lookup 35 subtables 1
+lookup 36 chain_contextual type 8 flag 0 mark_filtering_set none
+lookup 36 subtables 1
+lookup 37 chain_contextual type 8 flag 0 mark_filtering_set none
+lookup 37 subtables 3
+lookup 38 chain_contextual type 8 flag 0 mark_filtering_set none
+lookup 38 subtables 1
+lookup 39 single type 1 flag 0 mark_filtering_set none
+lookup 39 subtables 1
+lookup 39 sub 0 single format 1 vf 1 data 14400 min 0..8 bytes 8
+lookup 39 sub 0 coverage format 2 population 33 min 0..28
+lookup 39 sub 0 f1 coverage_offset 148 ranges 0..2 2..4 4..6 6..8
+lookup 39 sub 0 record 1@6 -120 - - - - - - - bytes 2
+lookup 40 single type 1 flag 0 mark_filtering_set none
+lookup 40 subtables 1
+lookup 40 sub 0 single format 1 vf 1 data 14416 min 0..8 bytes 8
+lookup 40 sub 0 coverage format 2 population 33 min 0..28
+lookup 40 sub 0 f1 coverage_offset 164 ranges 0..2 2..4 4..6 6..8
+lookup 40 sub 0 record 1@6 60 - - - - - - - bytes 2
+lookups len 41 get_end error Invalid index 41 for font collection

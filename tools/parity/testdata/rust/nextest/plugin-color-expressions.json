@@ -1,0 +1,10 @@
+{
+"package": "mln-rs-color-expressions",
+"binaries": [
+ {"binary_id":"mln-rs-color-expressions","binary_name":"mln_color_expressions","cargo_kind":"lib"},
+ {"binary_id":"mln-rs-color-expressions::integration","binary_name":"integration","cargo_kind":"test"}
+],
+"tests": [
+ {"binary_id":"mln-rs-color-expressions::integration","path":"mix_color_and_contrast_color","result":"pass"}
+]
+}

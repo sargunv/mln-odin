@@ -1,0 +1,8 @@
+# Files that parse.
+-- engine/ok.odin --
+package mln_engine
+
+f :: proc() -> int {
+	x := 1
+	return x
+}

@@ -1,0 +1,300 @@
+# mln-odin
+
+An experimental port of [MapLibre](https://maplibre.org) to the
+[Odin](https://odin-lang.org) language, made for fun. It is
+[mln-rs](https://github.com/maplibre/mln-rs), MapLibre's map renderer in Rust,
+at commit
+[`179d8efe1`](https://github.com/maplibre/mln-rs/commit/179d8efe13251b27e5dc6a2ddc615056070b1410).
+It isn't maintained, though the owner may update it from time to time, and it
+isn't an official MapLibre project.
+
+AI coding agents (Claude) wrote the port under the owner's direction, and it is
+checked against mln-rs's own test suites.
+
+## What works
+
+Maps draw on macOS with Metal, from Odin or through the same C API as mln-rs's
+`ffi/c`. The code uses only Odin's own packages and the system's libraries.
+`mise run gate` runs mln-rs's tests and suites, and each test that both run ends
+as it does in Rust, the failures included:
+
+| Suite                      | Outcomes equal to Rust's                                   |
+| -------------------------- | ---------------------------------------------------------- |
+| Unit and integration tests | 3,848; with the port's own, 10,822 pass and 22 are skipped |
+| Render and query tests     | 2,335: 2,210 pass, and 125 are on mln-rs's ignore list     |
+| Expression tests           | 658: 561 pass, and 97 are failures that mln-rs expects     |
+| C ABI tests                | 504: 503 pass, and one fails with both libraries           |
+
+Other graphics backends (Vulkan, Direct3D 12, OpenGL, WebGPU) and other
+platforms (Linux, Windows, iOS, Android, browsers) don't exist yet.
+
+## Build and run
+
+With [mise](https://mise.jdx.dev) and Xcode's command line tools, on a Mac with
+Apple silicon, this builds the desktop example and opens a map from OpenFreeMap
+in a window. The first `mise run` also downloads 165 MB of test data, and the
+optimized build takes some minutes.
+
+```sh
+mise install
+mise run build exe examples/desktop --release
+target/release/desktop
+```
+
+`mise run build dylib` builds the C library, `mise run test style` tests one
+package, and `mise tasks` lists all tasks.
+
+## Layout
+
+| Directory                               | What it holds                                            |
+| --------------------------------------- | -------------------------------------------------------- |
+| `facade`, `engine`, `style`, `builtins` | The renderer: its API, the map, styles and layer types   |
+| `gfx`, `backends`                       | The GPU interface, and Metal behind it                   |
+| `plugin_sdk`, `plugins`                 | Layer, source and expression plugins                     |
+| `ffi`                                   | The C API, and the runtime under it                      |
+| `examples`, `tools`                     | Example apps; test runners, generators and the linter    |
+| `support`, `sys`, `third_party`         | Helpers, macOS bindings, and ported parts of Rust crates |
+| `upstream`                              | Headers, test data and other files copied from mln-rs    |
+
+[CONTRIBUTING.md](CONTRIBUTING.md) has the conventions of the code. The rest of
+this file is the reference: the packages, how they map to the Rust crates, every
+command, and what differs from Rust.
+
+## License
+
+BSD 2-Clause, as mln-rs: [LICENSE.md](LICENSE.md). The code and data from other
+projects are listed with their terms in [THIRD_PARTY.md](THIRD_PARTY.md).
+
+## Packages
+
+The repository's root is the Odin collection `mln`, so `import "mln:engine"`
+names the directory `engine`. Each Rust crate is one package.
+
+| Package                                              | Rust crate                                   | What it holds                                                                                                                                             |
+| ---------------------------------------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `facade`                                             | `src` (`mln-rs`)                             | One API over the engine and its built-in types, for apps in Odin                                                                                          |
+| `engine`                                             | `crates/core/engine`                         | The map: camera and gestures, sources and tiles, workers, placement, text and images, storage and offline regions, the renderer, queries, plugin registry |
+| `builtins`                                           | `crates/core/builtins`                       | The style spec's layer and source types, registered with the engine                                                                                       |
+| `style`                                              | `crates/core/style`                          | Style documents: parsing, layers, sources, properties, expressions, transitions                                                                           |
+| `wire`                                               | `crates/core/wire`                           | The binary encoding of values that cross to workers and plugins                                                                                           |
+| `gfx`                                                | `crates/core/gfx`                            | The GPU interface that the engine draws through                                                                                                           |
+| `backends/metal`                                     | `crates/backends/metal`                      | That interface on Metal                                                                                                                                   |
+| `plugin_sdk`                                         | `crates/plugin-sdk`                          | What a plugin is written against                                                                                                                          |
+| `plugins/*`                                          | `crates/plugins/*`                           | The plugins, one package each                                                                                                                             |
+| `ffi/runtime`                                        | `ffi/runtime`                                | Maps, sessions and frame pacing behind thread-safe handles                                                                                                |
+| `ffi/c`                                              | `ffi/c`                                      | The C API                                                                                                                                                 |
+| `ffi/plugin_abi`, `ffi/plugin_c`                     | `ffi/plugin-abi`, `ffi/plugin-c`             | The plugin ABI's messages, and the SDK for plugins built as libraries of their own                                                                        |
+| `examples/desktop`, `examples/custom_layer`          | `examples/desktop`, `examples/custom-layer`  | A map in a window, and a layer plugin in one file                                                                                                         |
+| `examples/common`                                    | `examples/common`                            | The showcases that the example apps share                                                                                                                 |
+| `tools/render_test`, `tools/expression_test`         | `tools/render-test`, `tools/expression-test` | The runners of the render, query and expression suites                                                                                                    |
+| `tools/c_abi_test`                                   | `tools/c-abi-test`                           | The C ABI suite's runner and its CMake project                                                                                                            |
+| `tools/image_diff`                                   | `tools/image-diff`                           | The render tests' image comparison                                                                                                                        |
+| `tools/bench`, `tools/bench_snapshot`                | `tools/bench`, `tools/bench-snapshot`        | The benchmarks, and the maker of their map data                                                                                                           |
+| `tools/c_abi_gen`, `style_codegen`, `unicode_tables` | the crates of the same names                 | Generators, below                                                                                                                                         |
+| `tools/derive_gen`                                   | `crates/core/style-derive`, `wire-derive`    | A generator in place of the derive macros and `macro_rules!`                                                                                              |
+| `tools/lint`, `tools/parity`                         | none                                         | The linter, and the comparison of test outcomes with Rust's                                                                                               |
+| `tools/test_runner`                                  | none                                         | What `build.sh test` runs, in Python: it builds each package's tests, runs them and reports                                                               |
+| `tools/common`                                       | none                                         | What the tools share: child processes, directories, error texts                                                                                           |
+| `support`                                            | none                                         | What Rust's standard library does and Odin's doesn't: reference counts, closures, channels, float text, sorts, logging; `support/testkit` is for tests    |
+| `sys/darwin`, `sys/sqlite3`                          | none                                         | Bindings to macOS and to its SQLite                                                                                                                       |
+| `third_party/*`                                      | the dependencies in `Cargo.lock`             | The parts of those crates that mln-rs reaches, one package each                                                                                           |
+
+A package that holds code from another crate also holds that crate's license
+files, in `licenses/<crate>/` where it has code from more than one. The second
+table of `rust_files.tsv` lists the crates, their versions and those files.
+
+A package imports only packages below it. From the bottom: `support`, `sys` and
+`third_party`; `wire`, `gfx` and `plugin_sdk`; `style`, `backends/metal` and
+`ffi/plugin_abi`; `engine`; `builtins`; `facade` and `ffi/runtime`; `ffi/c`, the
+examples and the suites' runners. A plugin imports `plugin_sdk` and none of the
+renderer's packages, which only its tests use. [`packages.json`](packages.json)
+lists each package with its layer and the packages it may import, which the
+linter holds it to, and `sh build.sh packages` prints them in order.
+
+## Finding your way from Rust
+
+A package's path is its crate's path without `crates/`, `crates/core/` and
+`src/`, with `-` as `_`. An Odin package is one flat directory, so a module's
+path becomes a file name. [`rust_files.tsv`](rust_files.tsv) names each file's
+Rust source and its license, and says which files have none:
+
+| Rust                                     | Odin                                                   |
+| ---------------------------------------- | ------------------------------------------------------ |
+| `crates/core/engine/src/render/terrain/` | `engine/render_terrain.odin`, `render_terrain_*`       |
+| `#[cfg(test)] mod tests` in `x.rs`       | `x_test.odin`                                          |
+| a test target, `<crate>/tests/<name>.rs` | the package `<crate>/tests/<name>`                     |
+| `#[cfg(target_os = "macos")]`            | `x_darwin.odin`, with `x_stub.odin` elsewhere          |
+| a feature in `Cargo.toml`                | a `#config` define in the package's `config.odin`      |
+| `struct CanonicalTileId`                 | `Canonical_Tile_ID`                                    |
+| `CanonicalTileId::new`, `::children`     | `canonical_tile_id_make`, `canonical_tile_id_children` |
+| `impl Drop`                              | `<type>_destroy`, which the owner calls                |
+| `Result<T, E>`                           | `(T, E)`, whose zero `E` is success                    |
+| a trait object                           | a struct of procedures and a data pointer              |
+
+A long module is split into parts, `x_2.odin` and so on. `make` returns a value,
+`create` a pointer that its `destroy` frees, and `init` fills one in place.
+`x_destroy(self: ^X)` frees what `self` owns and leaves the zero value. `self`
+is not nil unless the comment says so. Destroying a zero value does nothing. In
+a type with an `arc` header, a destroy leaves the header as it is. Package
+clauses are `mln_` and the path, as in `package mln_ffi_c`. A test keeps its
+Rust name with `::` as `__`; `port__*` tests have no Rust counterpart.
+
+## Scope
+
+The platform is macOS and the graphics API Metal. The code keeps mln-rs's seams
+for others:
+
+- The engine draws through the `Gpu` interface of `gfx`, and only
+  `engine/target_backends_metal.odin` ties it to a backend. Shader programs have
+  a source for each shading language; only Metal's is filled in. Another backend
+  is a package under `backends/`, a file like that one, its sources and a define
+  that turns it on.
+- Code that calls the system is in `_darwin.odin` files. Each has a stub with
+  the same procedures, and `build.sh check` type-checks the libraries for Linux
+  on arm64 to keep the stubs complete. That build isn't linked or run. Another
+  platform replaces stubs with files of its own.
+- The C API has every function of the headers. One that is for another backend
+  or platform checks its arguments and returns `MLN_STATUS_UNSUPPORTED`.
+
+Of mln-rs, this tree leaves out the other backends; what only browsers use
+(`examples/web`, `ffi/web-shaper`, WebAssembly plugins); `tools/binary-size` and
+`tools/spirv`; and the tests of unwinding and of what Rust's compiler refuses.
+
+## Building and testing
+
+`mise install` installs the pinned compiler, formatter and CMake. The tests, the
+gate and the suites' comparisons also need Python 3, and all of it Xcode's
+command line tools. Each task runs the command of `build.sh` that has its name,
+and `sh build.sh --help` has the details. Arguments for a suite's own runner go
+after `--`.
+
+| Command                                  | What it does                                                                           |
+| ---------------------------------------- | -------------------------------------------------------------------------------------- |
+| `mise run check [package...]`            | Type-checks packages with their tests and the vet flags, then the libraries for Linux  |
+| `mise run check-features [set...]`       | Repeats that under each Cargo feature set; `--list` names them                         |
+| `mise run test [package [test...]]`      | Runs tests, with leaks as failures and Metal's API validation on; tests may be globs   |
+| `mise run parity [package...]`           | Compares the outcomes that `build.sh test` wrote with those of Rust's tests            |
+| `mise run lint`, `mise run fmt`          | The linter, and the formatter; `mise run fmt --check` only checks                      |
+| `mise run gen`                           | Writes the generated files again; `--check` only checks                                |
+| `mise run build dylib`                   | Builds the C library; `lib` for the static one, `--release` to optimize                |
+| `mise run build exe examples/desktop`    | Builds a program, here `target/debug/desktop`                                          |
+| `mise run expression-test`               | The expression suite                                                                   |
+| `mise run render-test -- --output <dir>` | The render and query suites; add `--filter /line-dasharray/ --jobs 0` for some of them |
+| `mise run c-abi-test`                    | Rust's C ABI suite against this C library                                              |
+| `mise run bench -- --filter <scenario>`  | The benchmarks; `--compare <ref>` compares this tree with another commit               |
+| `mise run gate`                          | Every check above but the benchmarks, against Rust's outcomes                          |
+
+The tests and suites read the style spec's shared tests, 165 MB that the first
+`mise run` downloads into `upstream/`. `build.sh` doesn't: without mise's tasks,
+run `mise run deps:style-spec` once.
+
+Builds and reports go to `target/`. Tests that draw need a Metal device and fail
+without one, unless `MLN_REQUIRE_METAL=0` is set, which passes them unrun. Tests
+of packages with threads run in a process each; `build.sh test --isolated` does
+so for any package. The render suite reads
+`upstream/tools/render-test/manifests/macos-metal.json`, and its paths are
+relative to `upstream/tools/render-test`. The C ABI suite needs CMake, a C23 and
+C++23 compiler and the Vulkan headers and loader
+(`mise bootstrap packages apply`), and downloads Unity, its test framework, when
+it is first configured. The benchmarks need their map data
+(`mise run bench:fixtures`).
+
+To call the compiler yourself, pass
+`-collection:mln=<absolute path of the repository>` and the flags at the top of
+`build.sh`.
+
+## The C library
+
+`mise run build dylib` builds `ffi/c` into
+`target/debug/libmaplibre_native_c.dylib`, and `lib` into the `.a` beside it;
+with `--release` both are under `target/release`. It implements the headers in
+`upstream/ffi/c/include`, the ones that the Rust crate implements, so a host can
+be linked with either. The library exports the functions of the headers and no
+other symbol: `ffi/c/exports_generated.txt` lists them, and a build whose
+symbols differ from the list fails.
+
+The headers are the contract, and stay as mln-rs has them. When a newer copy
+declares another function, run `mise run gen` and define it in the file of the
+header's name, as the comment at the top of `ffi/c/lib.odin` describes. Until
+then its export returns `MLN_STATUS_UNSUPPORTED`. `upstream/ffi/c/README.md` has
+the API's own rules.
+
+## Logging from an Odin app
+
+The library logs events: a level, a target such as `mln_engine::database`, a
+message and named fields. `support.log_event` sends each to one receiver:
+
+- An event that the app's own thread logs goes to its `context.logger`, as a
+  line of text. `support.subscriber_logger` makes a logger that gets the event
+  itself.
+- Where `context.logger` isn't set, it goes to the subscriber that
+  `support.log_set_global` installed, if there is one. The library's threads and
+  the C API have a context of their own, so all their events go there: an app
+  that wants every event installs one.
+
+## Generated files
+
+Files named `*_generated.*` and `*_derived.odin` are checked in and written by
+`mise run gen`. Change what they are made from:
+
+| Generator              | Reads                                                          | Writes                                                               |
+| ---------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------- |
+| `tools/c_abi_gen`      | `upstream/ffi/c/include`, through clang                        | The C API's types, exports and stubs, and the plugin ABI's raw types |
+| `tools/style_codegen`  | `upstream/tools/style-codegen/v8.json`, the style spec         | The properties of the layer types in `style`                         |
+| `tools/unicode_tables` | the Unicode Character Database, downloaded when it's missing   | The text tables of the engine, `support` and the Unicode packages    |
+| `tools/derive_gen`     | the `// derive(...)` and `// impl(...)` comments in the source | Encodings, equality, formatting and property access of those types   |
+
+The Unicode files are kept in `target/ucd`. `MLN_UCD_DIR` names another
+directory with them, for a run without the network;
+`tools/unicode_tables/fetch_ucd.sh <dir>` fills one.
+
+## How it is compared with Rust
+
+Rust here is mln-rs at the commit that
+[`upstream/README.md`](upstream/README.md) names. To take a later change to one
+of its files, change the Odin file that `rust_files.tsv` gives for it, and take
+the change's tests as well. Three kinds of checks compare the two:
+
+- The suites run Rust's data. `build.sh gate` compares each render, query,
+  expression and C ABI test with the outcome recorded from Rust, so a test that
+  Rust fails must fail here as well.
+- `build.sh parity` compares the unit and integration tests by name. A Rust test
+  that is missing, an extra one, and one that ends differently each fail it.
+  [`names.tsv`](names.tsv) says which package and file has each test, and which
+  are left out and why. A new Rust test needs a row there.
+- `port__*` tests compare what no Rust test pins. Most replay golden files in a
+  `testdata/` directory: inputs with what the Rust code, or a crate it depends
+  on, answered. The README beside them has the format and the versions. A small
+  Rust program wrote each set; the READMEs call it the oracle.
+
+The outcomes of Rust's tests are in `tools/parity/testdata/rust`, whose README
+says how to record them again.
+
+`mise run gate` runs all of it. It prints a line for each step, leaves each
+step's output in `target/gate/logs`, and fails if a file changes while it runs.
+`MLN_ODIN_GATE_LOCK` names a file to lock during each step, for a machine that
+others build on.
+
+## Where it differs from Rust
+
+These are deliberate:
+
+- **Bugs abort.** Odin can't unwind, so nothing catches a panic at the C API. A
+  failed assertion or an index out of bounds logs a crash record and ends the
+  process, as Rust built with `panic = "abort"` does. Release builds leave out
+  assertions and keep bounds checks. Bad input is an error, not a bug: packages
+  return one where a Rust dependency would panic on outside data.
+- **The system decodes more.** WebP is decoded by ImageIO, Brotli by
+  libcompression, and the offline database is macOS's SQLite; JPEG and inflate
+  are `core:image/jpeg` and `core:compress`. A corrupt WebP or JPEG may decode
+  here and fail in Rust, or the other way round.
+- **Regular expressions have one engine.** `third_party/regex` has only the Pike
+  VM of the crate's engines. It finds the same matches, more slowly, and may
+  judge a pattern near the size limit differently.
+- **The desktop example has another toolkit.** It draws its controls with
+  `vendor:microui` in an AppKit window, not with egui in winit. A comment in
+  `examples/desktop/ui.odin` lists what its widgets leave out.
+- **Objective-C classes have names of their own**, so that one process can load
+  this library and Rust's.
+- **Some of `third_party` is partial.** A package leaves out what mln-rs doesn't
+  reach, and is not a replacement for the crate.

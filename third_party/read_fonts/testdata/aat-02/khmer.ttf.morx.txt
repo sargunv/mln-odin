@@ -1,0 +1,3 @@
+font 0 num_glyphs=11
+morx missing
+mort missing

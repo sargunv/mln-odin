@@ -1,0 +1,33 @@
+file 6976
+font 0
+GSUB len 150
+version 1.0 script_list_offset 10 feature_list_offset 84 lookup_list_offset 122
+feature_variations_offset none script_list2_offset none feature_list2_offset none lookup_list2_offset none
+ranges 0..4 4..6 6..8 8..10 10..10 10..10 10..10 10..10 min 0..10 bytes 10 data 150
+script_list count 4 original count 4 extended null
+feature_list count 3 original count 3 extended null
+feature_variations null
+lookup_list original count 3 extended null
+lookup_list original count 3 data 28
+lookup 0 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 1 data 12 min 0..6 bytes 6
+ subtable 0 single1 format 1 coverage_offset 6 delta 1 ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 coverage format 1 population 1 min 0..6
+ subtable 0 covered [1]
+ subtables get_end error Invalid index 1 for font collection
+lookup 1 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 1 data 12 min 0..6 bytes 6
+ subtable 0 single1 format 1 coverage_offset 6 delta 1 ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 coverage format 1 population 1 min 0..6
+ subtable 0 covered [1]
+ subtables get_end error Invalid index 1 for font collection
+lookup 2 single type 1 flag 0 mark_filtering_set none
+ subtables single len 1 empty false ext false
+ subtable 0 single format 1 data 12 min 0..6 bytes 6
+ subtable 0 single1 format 1 coverage_offset 6 delta 1 ranges 0..2 2..4 4..6 min 0..6 bytes 6
+ subtable 0 coverage format 1 population 1 min 0..6
+ subtable 0 covered [1]
+ subtables get_end error Invalid index 1 for font collection
+lookups len 3 empty false get_end error Invalid index 3 for font collection

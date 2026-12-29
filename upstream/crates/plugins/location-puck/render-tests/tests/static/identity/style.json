@@ -1,0 +1,51 @@
+{
+  "version": 8,
+  "metadata": {
+    "test": {
+      "width": 128,
+      "height": 128,
+      "description": "In the built-in identity projection, whose units count as meters on a plane, the puck stands over the red circle where the projection places its position, and its accuracy ring spans 1.5 of those meters."
+    }
+  },
+  "center": [20, 20],
+  "zoom": 2,
+  "projection": {
+    "type": "identity"
+  },
+  "sources": {
+    "position": {
+      "type": "geojson",
+      "data": {
+        "type": "Point",
+        "coordinates": [22.5, 22.5]
+      }
+    }
+  },
+  "layers": [
+    {
+      "id": "background",
+      "type": "background",
+      "paint": {
+        "background-color": "#eeeeee"
+      }
+    },
+    {
+      "id": "position",
+      "type": "circle",
+      "source": "position",
+      "paint": {
+        "circle-radius": 13,
+        "circle-color": "#ff0000"
+      }
+    },
+    {
+      "id": "puck",
+      "type": "org.maplibre.mlnrs.plugin.location-puck",
+      "paint": {
+        "puck-position": [22.5, 22.5],
+        "puck-accuracy-radius": 1.5,
+        "puck-accuracy-border-width": 2
+      }
+    }
+  ]
+}

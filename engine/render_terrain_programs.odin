@@ -1,0 +1,88 @@
+package mln_engine
+
+import mln_gfx "mln:gfx"
+
+// The terrain's programs, and what the programs that stand on it read of
+// the ground.
+
+// Over terrain, the height of the ground under a feature's anchor, in
+// meters with the exaggeration, which the terrain variants of the programs
+// that stand on it read.
+GROUND_HEIGHT :: mln_gfx.Attribute {
+	name     = "ground_height",
+	format   = .Float,
+	variants = mln_gfx.Variants_Standing{},
+}
+
+// Eye distance to the nearest ground at each pixel, or zero off the map.
+// Each RGBA8 texel stores an `f32` with its least significant byte first.
+// Occlusion reads it in the vertex stage. Screen-space fog binds it in
+// the fragment stage.
+GROUND_DEPTH :: mln_gfx.Program_Texture {
+	name     = "ground_depth",
+	read     = .Texels,
+	stages   = .Vertex,
+	variants = mln_gfx.Variants_Standing{},
+}
+
+// The DEM: RGBA8 texels behind a two-texel border, which the vertex stage
+// reads texel by texel, without a sampler. It is at slot 2, which the
+// sources name, so that a program that reads the ground keeps slots 0 and 1
+// for its own textures.
+GROUND_DEM :: mln_gfx.Program_Texture {
+	name     = "ground_dem",
+	read     = .Texels,
+	stages   = .Vertex,
+	variants = mln_gfx.Variants_All{},
+}
+
+// Per-tile terrain drawable storage block (DEM, drape, and shadow coordinates).
+// Not written after start.
+terrain_drawable := mln_gfx.program_buffer_storage(&terrain_drawable_ubo_block, "drawableVector", .Vertex)
+
+// How the terrain's surface stands (vertex stage). Not written after start.
+terrain_surface := mln_gfx.program_buffer_uniform(&terrain_surface_ubo_block, "terrain", 0, .Vertex)
+
+// How the terrain's surface stands, and how it receives shadows (vertex and
+// fragment stages). Not written after start.
+terrain_surface_both := mln_gfx.program_buffer_uniform(&terrain_surface_ubo_block, "terrain", 0, .Both)
+
+// Raise the grid to the tile's DEM and apply fog to its shaded drape.
+// Not written after start.
+programs_terrain := mln_gfx.Program {
+	name                = "TerrainShader",
+	buffers             = []mln_gfx.Program_Buffer {
+		terrain_drawable,
+		// `terrain_surface_both`.
+		mln_gfx.program_buffer_uniform(&terrain_surface_ubo_block, "terrain", 0, .Both),
+	},
+	paint_params        = mln_gfx.Stages.Fragment,
+	projection          = .Per_Draw,
+	attributes          = []mln_gfx.Attribute {
+		// A grid vertex: x and y in tile units, whether it is a skirt's lower
+		// edge, and 0.
+		{name = "pos", format = .Short4},
+	},
+	instance_attributes = {},
+	textures            = []mln_gfx.Program_Texture{SHADOW_MAP, {name = "drape", stages = .Fragment}, GROUND_DEM},
+	defines             = []string{SHADOWS_DEFINE},
+	sources             = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, terrain_msl_surface("", "")),
+}
+
+// The ground's depth: the terrain's surface, as `programs_terrain` raises it,
+// writing each pixel's eye distance, which the layers that stand on
+// terrain read to hide behind the ground in front of them.
+// Not written after start.
+programs_terrain_depth := mln_gfx.Program {
+	name                = "TerrainDepthShader",
+	buffers             = []mln_gfx.Program_Buffer{terrain_drawable, terrain_surface},
+	projection          = .Per_Draw,
+	attributes          = []mln_gfx.Attribute{{name = "pos", format = .Short4}},
+	instance_attributes = {},
+	textures            = []mln_gfx.Program_Texture {
+		mln_gfx.PROGRAM_TEXTURE_UNUSED,
+		mln_gfx.PROGRAM_TEXTURE_UNUSED,
+		GROUND_DEM,
+	},
+	sources             = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_terrain_depth),
+}

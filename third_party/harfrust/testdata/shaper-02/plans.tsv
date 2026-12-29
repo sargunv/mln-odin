@@ -1,0 +1,34 @@
+# font	script	config script	virama	reph_pos reph_mode blwf_mode	has_old_spec is_old_spec	rphf pref blwf pstf vatu lookups	zero_context	masks	positions
+noto-sans-devanagari.ttf	Deva	Deva	94d	10 0 0	1 0	4-5 0-0 7-8 0-0 9-11	0	0 0 40 0 0 10 0 20 0 0 0 0 0 0 0 0 0	44444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444444
+noto-sans-devanagari.ttf	Beng	Beng	9cd	9 0 0	1 1	0-0 0-0 0-0 0-0 0-0	1	0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0	-
+noto-sans-devanagari.ttf	Guru	Guru	a4d	7 0 0	1 1	0-0 0-0 0-0 0-0 0-0	1	0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0	-
+noto-sans-devanagari.ttf	Gujr	Gujr	acd	10 0 0	1 1	0-0 0-0 0-0 0-0 0-0	1	0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0	-
+noto-sans-devanagari.ttf	Orya	Orya	b4d	5 0 0	1 1	0-0 0-0 0-0 0-0 0-0	1	0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0	-
+noto-sans-devanagari.ttf	Taml	Taml	bcd	12 0 0	1 1	0-0 0-0 0-0 0-0 0-0	1	0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0	-
+noto-sans-devanagari.ttf	Telu	Telu	c4d	12 1 1	1 1	0-0 0-0 0-0 0-0 0-0	1	0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0	-
+noto-sans-devanagari.ttf	Knda	Knda	ccd	12 0 1	1 1	0-0 0-0 0-0 0-0 0-0	1	0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0	-
+noto-sans-devanagari.ttf	Mlym	Mlym	d4d	5 2 0	1 1	0-0 0-0 0-0 0-0 0-0	0	0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0	-
+noto-sans-devanagari.ttf	Sinh	Sinh	dca	12 1 0	0 0	0-0 0-0 0-0 0-0 0-0	0	0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0	-
+noto-sans-devanagari.ttf	Latn	-	0	10 0 0	0 0	0-0 0-0 0-0 0-0 0-0	0	0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0	-
+noto-sans-devanagari.ttf	-	-	0	10 0 0	0 0	0-0 0-0 0-0 0-0 0-0	0	0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0	-
+kohinoor-devanagari	Deva	sha256:ef907295ddd521a50f10047a3080815fdaf01a8d8a4cb007c5ebfc2214e9f6a2
+itf-devanagari	Deva	sha256:ef907295ddd521a50f10047a3080815fdaf01a8d8a4cb007c5ebfc2214e9f6a2
+kohinoor-bangla	Beng	sha256:732ab4527911143a6aa368e7bbf995b2d5bf96eb4ade75196e0aabae5a0a4104
+mukta-mahee	Guru	sha256:337b97ec54f96a82bf6b71104b0af977f301030a0970bd432111ee2dfcbd3904
+kohinoor-gujarati	Gujr	sha256:fcdc0c3e2e359b0c482fdebd74a68cb9874948a857c89de5b18a0c801e1fce18
+noto-sans-oriya	Orya	sha256:433902852a0642964324c98135d388a2d19b1cade246eaeb4839d11813bec853
+tamil-sangam	Taml	sha256:7c9f19962e822c1c810b94a9f22d37d93f39583bbf3fdf1ca8c7990e96aea99b
+kohinoor-telugu	Telu	sha256:4ac3e213ea701df56f21b3536de397920e317093c2032069f63e6687c99af919
+noto-sans-kannada	Knda	sha256:fda004700086a0e007bee9f83d6dcbfc9ff7c8352737e9e5d7181d76557aaaea
+arial-unicode	Deva	sha256:1b8f862b0fa013b39e9f55eed4f0c1f45fbd9a2726361a5672b313f2667477f9
+arial-unicode	Beng	sha256:6185d4d316d283b61a0726bce39c1f18fc0329846b876164b19287e394c0cf63
+arial-unicode	Guru	sha256:baa66c4ff9156f99741ab6551f627e5844d2db5ec8f66b31d3311703be7aed36
+arial-unicode	Gujr	sha256:119959962c2ae1dd146474552c743a16f7af5e066e53f7c25170c8a81e434b97
+arial-unicode	Orya	sha256:a75c232ec281ff7a2583582ace9f9a5f74c4dc2140dbc760c7fb1e8889b677a6
+arial-unicode	Taml	sha256:6a961863be618574e77a1b34f2f163daa2568f247a7f56ee8c3df2b8f3d494f0
+arial-unicode	Telu	sha256:7c009757c0a45b3a919608c693a7676a7a229d299289315b36cbdfc6519f3651
+arial-unicode	Knda	sha256:f25dbcc5196f4a39d90d7cb7e4739b9081a1fa22b8b2ea27cf21ead0014fae2e
+arial-unicode	Mlym	sha256:ef52f12a80b5d738ccb4e88c0de55a3dfdc88f6021a66e3462869ab9cf7ea8eb
+arial-unicode	Sinh	sha256:18529fac3adb86d10afab66299717d62832ac289731dd44a091b9e7e2ad05486
+arial-unicode	Latn	sha256:d4a18284d23ea9990e3539f2fbaa846208e62d300499d661bc47b2d96e765c60
+arial-unicode	-	sha256:d4a18284d23ea9990e3539f2fbaa846208e62d300499d661bc47b2d96e765c60

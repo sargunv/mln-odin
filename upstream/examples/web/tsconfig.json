@@ -1,0 +1,38 @@
+{
+  // The page's scripts. The Web Workers' have tsconfig.worker.json, for the
+  // globals a worker has instead of a window's.
+  "compilerOptions": {
+    "target": "es2023",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "types": ["vite/client"],
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "verbatimModuleSyntax": true,
+    "erasableSyntaxOnly": true,
+    "skipLibCheck": true
+  },
+  "include": [
+    "web/main.tsx",
+    "web/map-bridge.ts",
+    "web/previews.ts",
+    "web/compare.ts",
+    "web/workers.ts",
+    "web/styles.ts",
+    "web/saved-styles.ts",
+    "web/url-state.ts",
+    "web/protocol.ts",
+    "web/video.ts",
+    "web/wheel.ts",
+    "web/ui/**/*.ts",
+    "web/ui/**/*.tsx",
+    "web/components/**/*.ts",
+    "web/components/**/*.tsx",
+    "vite.config.ts"
+  ]
+}

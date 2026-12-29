@@ -1,0 +1,6262 @@
+script pitch-axis-turned-on-in-a-pinch
+axes 1 1 1 0
+= set
+down 1 1 100 100 0 1 1 0
+> delta 1
+= 1 - tick 500
+down 2 1 200 100 0 1 1 0
+= 1 -
+axes 1 1 1 1
+= set
+at 16
+move 1 100 90
+= 1 -
+move 2 200 90
+> delta 2 offset 0 -5 anchor 150 90
+= 1 active
+at 32
+move 1 100 70
+> delta 2 offset 0 -10 anchor 150 80
+= 1 active
+move 2 200 70
+> delta 2 offset 0 -10 anchor 150 70
+= 1 active
+script pinch-pitch-turned-on-in-a-pinch
+pinch 1 1 1 0 1 0 0 -0.5
+= set
+down 1 1 100 100 0 1 1 0
+> delta 1
+= 1 - tick 500
+down 2 1 200 100 0 1 1 0
+= 1 -
+pinch 1 1 1 1 1 0 0 -0.5
+= set
+at 16
+move 1 100 90
+= 1 -
+move 2 200 90
+> delta 2 offset 0 -5 anchor 150 90
+= 1 active
+at 32
+move 1 100 70
+> delta 2 offset 0 -10 anchor 150 80
+= 1 active
+move 2 200 70
+> delta 2 offset 0 -10 anchor 150 70
+= 1 active
+script pitch-turned-off-before-a-pinch-decides
+down 1 1 100 100 0 1 1 0
+> delta 1
+= 1 - tick 500
+down 2 1 200 100 0 1 1 0
+= 1 -
+at 16
+move 1 100 80
+= 1 -
+axes 1 1 1 0
+= set
+at 32
+move 2 200 80
+> delta 2 offset 0 -20 anchor 150 80
+= 1 active
+move 1 100 60
+> delta 2 offset 0 -10 anchor 150 70
+= 1 active
+move 2 200 60
+> delta 2 offset 0 -10 anchor 150 60
+= 1 active
+script a-twist-turned-off-and-on-again
+pinch 1 1 1 0 1 0 0 -0.5
+= set
+down 1 1 100 100 0 1 1 0
+> delta 1
+= 1 - tick 500
+down 2 1 200 100 0 1 1 0
+= 1 -
+at 16
+move 2 180 180
+> delta 2 offset -10 40 scale 1.131370849898476 bearing -45 anchor 140 140
+= 1 active
+at 32
+move 2 170 185
+> delta 2 offset -5 2.5 scale 0.9732757188998399 bearing -5.527540151656172 anchor 135 142.5
+= 1 active
+pinch 1 1 0 0 1 0 0 -0.5
+= set
+at 48
+move 2 260 185
+> delta 2 offset 45 0 scale 1.6453621166312784 anchor 180 142.5
+= 1 active
+pinch 1 1 1 0 1 0 0 -0.5
+= set
+at 64
+move 2 200 215
+> delta 2 offset -30 15 scale 0.8411539602044964 bearing -21.011438709949637 anchor 150 157.5
+= 1 active
+at 80
+move 2 190 240
+> delta 2 offset -5 12.5 scale 1.0920990346114927 bearing -8.273860629462623 anchor 145 170
+= 1 active
+at 90
+up 2 190 240
+= 1 active
+up 1 100 100
+> delta 3 id 7450488102578185587 release 11111 pan -55.55555555555556 777.7777777777778 at 145 170 zoom 8.1660332015248 at 145 170 bearing -318.2254088254853 at 145 170 pitch 0
+= 1 -
+script a-pan-too-fast-to-glide
+down 1 1 100 100 0 1 1 0
+> delta 1
+= 1 - tick 500
+at 10
+move 1 1.6e308 120
+> delta 2 offset huge 20 anchor huge 120
+= 1 active
+at 20
+move 1 100 140
+> delta 2 offset -huge 20 anchor 100 140
+= 1 active
+at 30
+move 1 1.6e308 160
+> delta 2 offset huge 20 anchor huge 160
+= 1 active
+at 32
+up 1 1.6e308 160
+> delta 3 id 7450488102578185587 release 11111 pan 0 0 at huge 160 zoom 0 bearing 0 pitch 0
+= 1 -
+script a-staged-release-lasts-100-ms
+pinch 1 1 1 0 1 0 0 -0.5
+= set
+down 1 1 100 100 0 1 1 0
+> delta 1
+= 1 - tick 500
+down 2 1 200 100 0 1 1 0
+= 1 -
+at 16
+move 2 240 110
+> delta 2 offset 20 5 scale 1.40356688476182 anchor 170 105
+= 1 active
+at 32
+move 2 280 120
+> delta 2 offset 20 5 scale 1.2903389551933013 anchor 190 110
+= 1 active
+at 40
+up 2 280 120
+= 1 active
+at 140
+up 1 100 100
+> delta 3 id 7450488102578185587 release 11111 pan 1000 250 at 190 110 zoom 21.42119768554199 at 190 110 bearing 0 pitch 0
+= 1 -
+script a-staged-release-is-gone-after-100-ms
+pinch 1 1 1 0 1 0 0 -0.5
+= set
+down 1 1 100 100 0 1 1 0
+> delta 1
+= 1 - tick 500
+down 2 1 200 100 0 1 1 0
+= 1 -
+at 16
+move 2 240 110
+> delta 2 offset 20 5 scale 1.40356688476182 anchor 170 105
+= 1 active
+at 32
+move 2 280 120
+> delta 2 offset 20 5 scale 1.2903389551933013 anchor 190 110
+= 1 active
+at 40
+up 2 280 120
+= 1 active
+at 141
+up 1 100 100
+> delta 3 id 7450488102578185587 release 11111 pan 0 0 at 190 110 zoom 0 at 190 110 bearing 0 pitch 0
+= 1 -
+script a-long-press-ends-the-tap-before-it
+metrics 8 3 40 300 100 0.1 25 2
+= set
+down 1 1 100 100 0 1 0 0
+> delta 1
+= 1 - tick 100
+at 20
+up 1 100 100
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 320 tap 1 at 100 100
+at 50
+down 2 1 100 100 0 1 0 0
+> delta 1
+= 1 - tick 150
+at 150
+tick
+= 1 - long_press 2 at 100 100
+at 160
+up 2 100 100
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 -
+at 200
+down 3 1 100 100 0 1 0 0
+> delta 1
+= 1 - tick 300
+at 210
+up 3 100 100
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 510 tap 3 at 100 100
+script a-long-press-without-a-tick-ends-the-tap-before-it
+metrics 8 3 40 300 100 0.1 25 2
+= set
+down 1 1 100 100 0 1 0 0
+> delta 1
+= 1 - tick 100
+at 20
+up 1 100 100
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 320 tap 1 at 100 100
+at 50
+down 2 1 100 100 0 1 0 0
+> delta 1
+= 1 - tick 150
+at 160
+up 2 100 100
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - long_press 2 at 100 100
+at 200
+down 3 1 100 100 0 1 0 0
+> delta 1
+= 1 - tick 300
+at 210
+up 3 100 100
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 510 tap 3 at 100 100
+script a-cancelled-press-ends-the-tap-before-it
+down 1 1 100 100 0 1 0 0
+> delta 1
+= 1 - tick 500
+at 20
+up 1 100 100
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 320 tap 1 at 100 100
+at 50
+down 2 1 100 100 0 1 0 0
+> delta 1
+= 1 - tick 550
+at 60
+cancel 2
+> delta 4 id 7450488102578185587
+= 1 -
+at 100
+down 3 1 100 100 0 1 0 0
+> delta 1
+= 1 - tick 600
+at 110
+up 3 100 100
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 410 tap 3 at 100 100
+at 500
+tick
+= 1 - single_tap 3 at 100 100
+script a-pointer-goes-down-once
+down 1 1 100 100 0 1 1 0
+> delta 1
+= 1 - tick 500
+at 16
+down 1 1 300 300 0 1 1 0
+= 0 - tick 500
+at 32
+up 1 100 100
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 332 tap 1 at 100 100
+script a-tap-confirms-by-the-interval-it-ended-with
+metrics 8 3 40 100 500 0.1 25 2
+= set
+down 1 1 100 100 0 1 1 0
+> delta 1
+= 1 - tick 500
+at 10
+up 1 100 100
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 110 tap 1 at 100 100
+metrics 8 3 40 500 500 0.1 25 2
+= set
+at 200
+down 2 1 100 100 0 1 1 0
+> delta 1
+= 1 - tick 700 single_tap 1 at 100 100
+at 210
+up 2 100 100
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 710 tap 2 at 100 100
+script a-two-finger-tap-that-moved-glides
+metrics 8 3 2 300 500 0.1 25 2
+= set
+down 1 1 100 100 0 1 1 0
+> delta 1
+= 1 - tick 500
+at 10
+down 2 1 200 100 0 1 1 0
+= 1 -
+at 20
+up 2 200 100
+= 1 -
+at 30
+move 1 104 100
+= 1 -
+at 40
+up 1 104 100
+> delta 3 id 7450488102578185587 release 11111 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 -
+script a-second-finger-too-late-for-a-tap
+down 1 1 100 100 0 1 1 0
+> delta 1
+= 1 - tick 500
+at 300
+down 2 1 200 100 0 1 1 0
+= 1 -
+at 310
+up 2 200 100
+= 1 -
+at 320
+up 1 100 100
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 -
+script a-second-finger-just-in-time-for-a-tap
+down 1 1 100 100 0 1 1 0
+> delta 1
+= 1 - tick 500
+at 299
+down 2 1 200 100 0 1 1 0
+= 1 -
+at 310
+up 2 200 100
+= 1 -
+at 320
+up 1 100 100
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+> delta 1
+= 1 - frame two_finger_tap 0 at 150 100
+at 336
+tick
+> delta 2 scale 0.9550098397186274 anchor 150 100 discrete
+= 1 - frame
+script a-box-zoom-turned-off-in-its-drag
+down 1 0 100 100 3 0 0 0
+> delta 1
+= 1 - tick 500
+at 16
+move 1 200 200
+= 1 active box 100 100 to 200 200
+box_zoom 0 500
+= set
+at 32
+up 1 210 220
+> delta 3 id 7450488102578185587
+= 1 -
+script a-double-tap-is-near-by-where-it-went-down
+metrics 20 3 10 300 500 0.1 25 2
+= set
+down 1 1 100 100 0 1 0 0
+> delta 1
+= 1 - tick 500
+at 20
+up 1 100 100
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 320 tap 1 at 100 100
+at 50
+down 2 1 108 100 0 1 0 0
+> delta 1
+= 1 - tick 550
+at 60
+move 2 115 100
+= 1 - tick 550
+at 70
+up 2 115 100
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+> delta 1
+= 1 - frame tap 2 at 115 100 double_tap 2 at 115 100
+script a-double-tap-ends-just-before-its-interval
+down 1 1 100 100 0 1 1 0
+> delta 1
+= 1 - tick 500
+at 20
+up 1 100 100
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 320 tap 1 at 100 100
+at 319
+down 2 1 100 100 0 1 1 0
+> delta 1
+= 1 - tick 819
+at 330
+up 2 100 100
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+> delta 1
+= 1 - frame tap 2 at 100 100 double_tap 2 at 100 100
+script a-press-at-its-interval-is-another-tap
+down 1 1 100 100 0 1 1 0
+> delta 1
+= 1 - tick 500
+at 20
+up 1 100 100
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 320 tap 1 at 100 100
+at 320
+down 2 1 100 100 0 1 1 0
+> delta 1
+= 1 - tick 820 single_tap 1 at 100 100
+at 330
+up 2 100 100
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 630 tap 2 at 100 100
+script options-out-of-range
+drag 1 nan -0.5 1
+= gesture rates and tap zoom levels must be finite
+drag 1 0.5 inf 1
+= gesture rates and tap zoom levels must be finite
+drag 1 0.5 -0.5 1
+= set
+pinch 1 1 1 1 1 0 0 -inf
+= gesture rates and tap zoom levels must be finite
+pinch 1 1 1 1 1 0 0 -0.5
+= set
+tap_drag 1 nan 1
+= gesture rates and tap zoom levels must be finite
+tap_drag 1 0.01 1
+= set
+double_tap 1 inf 0
+= gesture rates and tap zoom levels must be finite
+double_tap 1 1 0
+= set
+two_finger_tap 1 nan 0
+= gesture rates and tap zoom levels must be finite
+two_finger_tap 1 -1 0
+= set
+deltas 200 nan 200
+= deltas.max_step_zoom must be finite and at least 1e-6
+deltas 200 inf 200
+= deltas.max_step_zoom must be finite and at least 1e-6
+deltas 200 0.0000009 200
+= deltas.max_step_zoom must be finite and at least 1e-6
+deltas 200 0.000001 200
+= set
+metrics -1 3 40 300 500 0.1 25 2
+= gesture metric touch_slop must be finite and not negative
+metrics nan 3 40 300 500 0.1 25 2
+= gesture metric touch_slop must be finite and not negative
+metrics 8 -1 40 300 500 0.1 25 2
+= gesture metric pointer_slop must be finite and not negative
+metrics 8 inf 40 300 500 0.1 25 2
+= gesture metric pointer_slop must be finite and not negative
+metrics 8 3 -1 300 500 0.1 25 2
+= gesture metric double_tap_slop must be finite and not negative
+metrics 8 3 inf 300 500 0.1 25 2
+= gesture metric double_tap_slop must be finite and not negative
+metrics 8 3 40 300 500 -0.1 25 2
+= gesture metric pinch_zoom_threshold must be finite and not negative
+metrics 8 3 40 300 500 inf 25 2
+= gesture metric pinch_zoom_threshold must be finite and not negative
+metrics 8 3 40 300 500 0.1 -25 2
+= gesture metric pinch_rotate_threshold must be finite and not negative
+metrics 8 3 40 300 500 0.1 nan 2
+= gesture metric pinch_rotate_threshold must be finite and not negative
+metrics 8 3 40 300 500 0.1 25 -2
+= gesture metric pinch_pitch_slop must be finite and not negative
+metrics 8 3 40 300 500 0.1 25 inf
+= gesture metric pinch_pitch_slop must be finite and not negative
+metrics 8 3 40 300 0 0.1 25 2
+= long_press must be positive
+metrics 0 0 0 0 1 0 0 0
+= set
+script a-long-wait-for-a-decision
+down 1 0 100 100 4 0 0 0
+> delta 1
+= 1 - tick 500
+at 0.25
+move 1 100.25 100
+= 1 - tick 500
+at 0.5
+move 1 100.5 101
+= 1 - tick 500
+at 0.75
+move 1 100.75 102
+= 1 - tick 500
+at 1
+move 1 101 103
+= 1 - from 100 100 drag_pending 1 at 101 103
+at 1.25
+move 1 101.25 104
+= 1 -
+at 1.5
+move 1 101.5 105
+= 1 -
+at 1.75
+move 1 101.75 106
+= 1 -
+at 2
+move 1 102 100
+= 1 -
+at 2.25
+move 1 102.25 101
+= 1 -
+at 2.5
+move 1 102.5 102
+= 1 -
+at 2.75
+move 1 102.75 103
+= 1 -
+at 3
+move 1 103 104
+= 1 -
+at 3.25
+move 1 103.25 105
+= 1 -
+at 3.5
+move 1 103.5 106
+= 1 -
+at 3.75
+move 1 103.75 100
+= 1 -
+at 4
+move 1 104 101
+= 1 -
+at 4.25
+move 1 104.25 102
+= 1 -
+at 4.5
+move 1 104.5 103
+= 1 -
+at 4.75
+move 1 104.75 104
+= 1 -
+at 5
+move 1 105 105
+= 1 -
+at 5.25
+move 1 105.25 106
+= 1 -
+at 5.5
+move 1 105.5 100
+= 1 -
+at 5.75
+move 1 105.75 101
+= 1 -
+at 6
+move 1 106 102
+= 1 -
+at 6.25
+move 1 106.25 103
+= 1 -
+at 6.5
+move 1 106.5 104
+= 1 -
+at 6.75
+move 1 106.75 105
+= 1 -
+at 7
+move 1 107 106
+= 1 -
+at 7.25
+move 1 107.25 100
+= 1 -
+at 7.5
+move 1 107.5 101
+= 1 -
+at 7.75
+move 1 107.75 102
+= 1 -
+at 8
+move 1 108 103
+= 1 -
+at 8.25
+move 1 108.25 104
+= 1 -
+at 8.5
+move 1 108.5 105
+= 1 -
+at 8.75
+move 1 108.75 106
+= 1 -
+at 9
+move 1 109 100
+= 1 -
+at 9.25
+move 1 109.25 101
+= 1 -
+at 9.5
+move 1 109.5 102
+= 1 -
+at 9.75
+move 1 109.75 103
+= 1 -
+at 10
+move 1 110 104
+= 1 -
+at 10.25
+move 1 110.25 105
+= 1 -
+at 10.5
+move 1 110.5 106
+= 1 -
+at 10.75
+move 1 110.75 100
+= 1 -
+at 11
+move 1 111 101
+= 1 -
+at 11.25
+move 1 111.25 102
+= 1 -
+at 11.5
+move 1 111.5 103
+= 1 -
+at 11.75
+move 1 111.75 104
+= 1 -
+at 12
+move 1 112 105
+= 1 -
+at 12.25
+move 1 112.25 106
+= 1 -
+at 12.5
+move 1 112.5 100
+= 1 -
+at 12.75
+move 1 112.75 101
+= 1 -
+at 13
+move 1 113 102
+= 1 -
+at 13.25
+move 1 113.25 103
+= 1 -
+at 13.5
+move 1 113.5 104
+= 1 -
+at 13.75
+move 1 113.75 105
+= 1 -
+at 14
+move 1 114 106
+= 1 -
+at 14.25
+move 1 114.25 100
+= 1 -
+at 14.5
+move 1 114.5 101
+= 1 -
+at 14.75
+move 1 114.75 102
+= 1 -
+at 15
+move 1 115 103
+= 1 -
+at 15.25
+move 1 115.25 104
+= 1 -
+at 15.5
+move 1 115.5 105
+= 1 -
+at 15.75
+move 1 115.75 106
+= 1 -
+at 16
+move 1 116 100
+= 1 -
+at 16.25
+move 1 116.25 101
+= 1 -
+at 16.5
+move 1 116.5 102
+= 1 -
+at 16.75
+move 1 116.75 103
+= 1 -
+at 17
+move 1 117 104
+= 1 -
+at 17.25
+move 1 117.25 105
+= 1 -
+at 17.5
+move 1 117.5 106
+= 1 -
+at 17.75
+move 1 117.75 100
+= 1 -
+at 18
+move 1 118 101
+= 1 -
+at 18.25
+move 1 118.25 102
+= 1 -
+at 18.5
+move 1 118.5 103
+= 1 -
+at 18.75
+move 1 118.75 104
+= 1 -
+at 19
+move 1 119 105
+= 1 -
+at 19.25
+move 1 119.25 106
+= 1 -
+at 19.5
+move 1 119.5 100
+= 1 -
+at 19.75
+move 1 119.75 101
+= 1 -
+at 20
+move 1 120 102
+= 1 -
+at 20.25
+move 1 120.25 103
+= 1 -
+at 20.5
+move 1 120.5 104
+= 1 -
+at 20.75
+move 1 120.75 105
+= 1 -
+at 21
+move 1 121 106
+= 1 -
+at 21.25
+move 1 121.25 100
+= 1 -
+at 21.5
+move 1 121.5 101
+= 1 -
+at 21.75
+move 1 121.75 102
+= 1 -
+at 22
+move 1 122 103
+= 1 -
+at 22.25
+move 1 122.25 104
+= 1 -
+at 22.5
+move 1 122.5 105
+= 1 -
+at 22.75
+move 1 122.75 106
+= 1 -
+at 23
+move 1 123 100
+= 1 -
+at 23.25
+move 1 123.25 101
+= 1 -
+at 23.5
+move 1 123.5 102
+= 1 -
+at 23.75
+move 1 123.75 103
+= 1 -
+at 24
+move 1 124 104
+= 1 -
+at 24.25
+move 1 124.25 105
+= 1 -
+at 24.5
+move 1 124.5 106
+= 1 -
+at 24.75
+move 1 124.75 100
+= 1 -
+at 25
+move 1 125 101
+= 1 -
+at 25.25
+move 1 125.25 102
+= 1 -
+at 25.5
+move 1 125.5 103
+= 1 -
+at 25.75
+move 1 125.75 104
+= 1 -
+at 26
+move 1 126 105
+= 1 -
+at 26.25
+move 1 126.25 106
+= 1 -
+at 26.5
+move 1 126.5 100
+= 1 -
+at 26.75
+move 1 126.75 101
+= 1 -
+at 27
+move 1 127 102
+= 1 -
+at 27.25
+move 1 127.25 103
+= 1 -
+at 27.5
+move 1 127.5 104
+= 1 -
+at 27.75
+move 1 127.75 105
+= 1 -
+at 28
+move 1 128 106
+= 1 -
+at 28.25
+move 1 128.25 100
+= 1 -
+at 28.5
+move 1 128.5 101
+= 1 -
+at 28.75
+move 1 128.75 102
+= 1 -
+at 29
+move 1 129 103
+= 1 -
+at 29.25
+move 1 129.25 104
+= 1 -
+at 29.5
+move 1 129.5 105
+= 1 -
+at 29.75
+move 1 129.75 106
+= 1 -
+at 30
+move 1 130 100
+= 1 -
+at 30.25
+move 1 130.25 101
+= 1 -
+at 30.5
+move 1 130.5 102
+= 1 -
+at 30.75
+move 1 130.75 103
+= 1 -
+at 31
+move 1 131 104
+= 1 -
+at 31.25
+move 1 131.25 105
+= 1 -
+at 31.5
+move 1 131.5 106
+= 1 -
+at 31.75
+move 1 131.75 100
+= 1 -
+at 32
+move 1 132 101
+= 1 -
+at 32.25
+move 1 132.25 102
+= 1 -
+at 32.5
+move 1 132.5 103
+= 1 -
+at 32.75
+move 1 132.75 104
+= 1 -
+at 33
+move 1 133 105
+= 1 -
+at 33.25
+move 1 133.25 106
+= 1 -
+at 33.5
+move 1 133.5 100
+= 1 -
+at 33.75
+move 1 133.75 101
+= 1 -
+at 34
+move 1 134 102
+= 1 -
+at 34.25
+move 1 134.25 103
+= 1 -
+at 34.5
+move 1 134.5 104
+= 1 -
+at 34.75
+move 1 134.75 105
+= 1 -
+at 35
+move 1 135 106
+= 1 -
+at 35.25
+move 1 135.25 100
+= 1 -
+at 35.5
+move 1 135.5 101
+= 1 -
+at 35.75
+move 1 135.75 102
+= 1 -
+at 36
+move 1 136 103
+= 1 -
+at 36.25
+move 1 136.25 104
+= 1 -
+at 36.5
+move 1 136.5 105
+= 1 -
+at 36.75
+move 1 136.75 106
+= 1 -
+at 37
+move 1 137 100
+= 1 -
+at 37.25
+move 1 137.25 101
+= 1 -
+at 37.5
+move 1 137.5 102
+= 1 -
+at 37.75
+move 1 137.75 103
+= 1 -
+at 38
+move 1 138 104
+= 1 -
+at 38.25
+move 1 138.25 105
+= 1 -
+at 38.5
+move 1 138.5 106
+= 1 -
+at 38.75
+move 1 138.75 100
+= 1 -
+at 39
+move 1 139 101
+= 1 -
+at 39.25
+move 1 139.25 102
+= 1 -
+at 39.5
+move 1 139.5 103
+= 1 -
+at 39.75
+move 1 139.75 104
+= 1 -
+at 40
+move 1 140 105
+= 1 -
+at 40.25
+move 1 140.25 106
+= 1 -
+at 40.5
+move 1 140.5 100
+= 1 -
+at 40.75
+move 1 140.75 101
+= 1 -
+at 41
+move 1 141 102
+= 1 -
+at 41.25
+move 1 141.25 103
+= 1 -
+at 41.5
+move 1 141.5 104
+= 1 -
+at 41.75
+move 1 141.75 105
+= 1 -
+at 42
+move 1 142 106
+= 1 -
+at 42.25
+move 1 142.25 100
+= 1 -
+at 42.5
+move 1 142.5 101
+= 1 -
+at 42.75
+move 1 142.75 102
+= 1 -
+at 43
+move 1 143 103
+= 1 -
+at 43.25
+move 1 143.25 104
+= 1 -
+at 43.5
+move 1 143.5 105
+= 1 -
+at 43.75
+move 1 143.75 106
+= 1 -
+at 44
+move 1 144 100
+= 1 -
+at 44.25
+move 1 144.25 101
+= 1 -
+at 44.5
+move 1 144.5 102
+= 1 -
+at 44.75
+move 1 144.75 103
+= 1 -
+at 45
+move 1 145 104
+= 1 -
+at 45.25
+move 1 145.25 105
+= 1 -
+at 45.5
+move 1 145.5 106
+= 1 -
+at 45.75
+move 1 145.75 100
+= 1 -
+at 46
+move 1 146 101
+= 1 -
+at 46.25
+move 1 146.25 102
+= 1 -
+at 46.5
+move 1 146.5 103
+= 1 -
+at 46.75
+move 1 146.75 104
+= 1 -
+at 47
+move 1 147 105
+= 1 -
+at 47.25
+move 1 147.25 106
+= 1 -
+at 47.5
+move 1 147.5 100
+= 1 -
+at 47.75
+move 1 147.75 101
+= 1 -
+at 48
+move 1 148 102
+= 1 -
+at 48.25
+move 1 148.25 103
+= 1 -
+at 48.5
+move 1 148.5 104
+= 1 -
+at 48.75
+move 1 148.75 105
+= 1 -
+at 49
+move 1 149 106
+= 1 -
+at 49.25
+move 1 149.25 100
+= 1 -
+at 49.5
+move 1 149.5 101
+= 1 -
+at 49.75
+move 1 149.75 102
+= 1 -
+at 50
+move 1 150 103
+= 1 -
+at 50.25
+move 1 151.5 104
+= 1 -
+at 50.5
+move 1 153 105
+= 1 -
+at 50.75
+move 1 154.5 106
+= 1 -
+at 51
+move 1 156 100
+= 1 -
+at 51.25
+move 1 157.5 101
+= 1 -
+at 51.5
+move 1 159 102
+= 1 -
+at 51.75
+move 1 160.5 103
+= 1 -
+at 52
+move 1 162 104
+= 1 -
+at 52.25
+move 1 163.5 105
+= 1 -
+at 52.5
+move 1 165 106
+= 1 -
+at 52.75
+move 1 166.5 100
+= 1 -
+at 53
+move 1 168 101
+= 1 -
+at 53.25
+move 1 169.5 102
+= 1 -
+at 53.5
+move 1 171 103
+= 1 -
+at 53.75
+move 1 172.5 104
+= 1 -
+at 54
+move 1 174 105
+= 1 -
+at 54.25
+move 1 175.5 106
+= 1 -
+at 54.5
+move 1 177 100
+= 1 -
+at 54.75
+move 1 178.5 101
+= 1 -
+at 55
+move 1 180 102
+= 1 -
+at 55.25
+move 1 181.5 103
+= 1 -
+at 55.5
+move 1 183 104
+= 1 -
+at 55.75
+move 1 184.5 105
+= 1 -
+at 56
+move 1 186 106
+= 1 -
+at 56.25
+move 1 187.5 100
+= 1 -
+at 56.5
+move 1 189 101
+= 1 -
+at 56.75
+move 1 190.5 102
+= 1 -
+at 57
+move 1 192 103
+= 1 -
+at 57.25
+move 1 193.5 104
+= 1 -
+at 57.5
+move 1 195 105
+= 1 -
+at 57.75
+move 1 196.5 106
+= 1 -
+at 58
+move 1 198 100
+= 1 -
+at 58.25
+move 1 199.5 101
+= 1 -
+at 58.5
+move 1 201 102
+= 1 -
+at 58.75
+move 1 202.5 103
+= 1 -
+at 59
+move 1 204 104
+= 1 -
+at 59.25
+move 1 205.5 105
+= 1 -
+at 59.5
+move 1 207 106
+= 1 -
+at 59.75
+move 1 208.5 100
+= 1 -
+at 60
+move 1 210 101
+= 1 -
+at 60.25
+move 1 211.5 102
+= 1 -
+at 60.5
+move 1 213 103
+= 1 -
+at 60.75
+move 1 214.5 104
+= 1 -
+at 61
+move 1 216 105
+= 1 -
+at 61.25
+move 1 217.5 106
+= 1 -
+at 61.5
+move 1 219 100
+= 1 -
+at 61.75
+move 1 220.5 101
+= 1 -
+at 62
+move 1 222 102
+= 1 -
+at 62.25
+move 1 223.5 103
+= 1 -
+at 62.5
+move 1 225 104
+= 1 -
+at 62.75
+move 1 226.5 105
+= 1 -
+at 63
+move 1 228 106
+= 1 -
+at 63.25
+move 1 229.5 100
+= 1 -
+at 63.5
+move 1 231 101
+= 1 -
+at 63.75
+move 1 232.5 102
+= 1 -
+at 64
+move 1 234 103
+= 1 -
+at 64.25
+move 1 235.5 104
+= 1 -
+at 64.5
+move 1 237 105
+= 1 -
+at 64.75
+move 1 238.5 106
+= 1 -
+at 65
+move 1 240 100
+= 1 -
+at 65.25
+move 1 241.5 101
+= 1 -
+at 65.5
+move 1 243 102
+= 1 -
+at 65.75
+move 1 244.5 103
+= 1 -
+at 66
+move 1 246 104
+= 1 -
+at 66.25
+move 1 247.5 105
+= 1 -
+at 66.5
+move 1 249 106
+= 1 -
+at 66.75
+move 1 250.5 100
+= 1 -
+at 67
+move 1 252 101
+= 1 -
+at 67.25
+move 1 253.5 102
+= 1 -
+at 67.5
+move 1 255 103
+= 1 -
+at 67.75
+move 1 256.5 104
+= 1 -
+at 68
+move 1 258 105
+= 1 -
+at 68.25
+move 1 259.5 106
+= 1 -
+at 68.5
+move 1 261 100
+= 1 -
+at 68.75
+move 1 262.5 101
+= 1 -
+at 69
+move 1 264 102
+= 1 -
+at 69.25
+move 1 265.5 103
+= 1 -
+at 69.5
+move 1 267 104
+= 1 -
+at 69.75
+move 1 268.5 105
+= 1 -
+at 70
+move 1 270 106
+= 1 -
+at 70.25
+move 1 271.5 100
+= 1 -
+at 70.5
+move 1 273 101
+= 1 -
+at 70.75
+move 1 274.5 102
+= 1 -
+at 71
+move 1 276 103
+= 1 -
+at 71.25
+move 1 277.5 104
+= 1 -
+at 71.5
+move 1 279 105
+= 1 -
+at 71.75
+move 1 280.5 106
+= 1 -
+at 72
+move 1 282 100
+= 1 -
+at 72.25
+move 1 283.5 101
+= 1 -
+at 72.5
+move 1 285 102
+= 1 -
+at 72.75
+move 1 286.5 103
+= 1 -
+at 73
+move 1 288 104
+= 1 -
+at 73.25
+move 1 289.5 105
+= 1 -
+at 73.5
+move 1 291 106
+= 1 -
+at 73.75
+move 1 292.5 100
+= 1 -
+at 74
+move 1 294 101
+= 1 -
+at 74.25
+move 1 295.5 102
+= 1 -
+at 74.5
+move 1 297 103
+= 1 -
+at 74.75
+move 1 298.5 104
+= 1 -
+at 75
+move 1 300 105
+= 1 -
+decide 1 0
+> delta 2 offset 200 5 anchor 300 105
+= 1 active
+at 76
+up 1 340 100
+> delta 3 id 7450488102578185587 release 11111 pan 3867.0520231213877 23.121387283236995 at 300 105 zoom 0 bearing 0 pitch 0
+= 1 -
+script a-wait-that-just-fills-up
+down 1 0 100 100 4 0 0 0
+> delta 1
+= 1 - tick 500
+at 0.25
+move 1 100.25 100
+= 1 - tick 500
+at 0.5
+move 1 100.5 101
+= 1 - tick 500
+at 0.75
+move 1 100.75 102
+= 1 - tick 500
+at 1
+move 1 101 103
+= 1 - from 100 100 drag_pending 1 at 101 103
+at 1.25
+move 1 101.25 104
+= 1 -
+at 1.5
+move 1 101.5 105
+= 1 -
+at 1.75
+move 1 101.75 106
+= 1 -
+at 2
+move 1 102 100
+= 1 -
+at 2.25
+move 1 102.25 101
+= 1 -
+at 2.5
+move 1 102.5 102
+= 1 -
+at 2.75
+move 1 102.75 103
+= 1 -
+at 3
+move 1 103 104
+= 1 -
+at 3.25
+move 1 103.25 105
+= 1 -
+at 3.5
+move 1 103.5 106
+= 1 -
+at 3.75
+move 1 103.75 100
+= 1 -
+at 4
+move 1 104 101
+= 1 -
+at 4.25
+move 1 104.25 102
+= 1 -
+at 4.5
+move 1 104.5 103
+= 1 -
+at 4.75
+move 1 104.75 104
+= 1 -
+at 5
+move 1 105 105
+= 1 -
+at 5.25
+move 1 105.25 106
+= 1 -
+at 5.5
+move 1 105.5 100
+= 1 -
+at 5.75
+move 1 105.75 101
+= 1 -
+at 6
+move 1 106 102
+= 1 -
+at 6.25
+move 1 106.25 103
+= 1 -
+at 6.5
+move 1 106.5 104
+= 1 -
+at 6.75
+move 1 106.75 105
+= 1 -
+at 7
+move 1 107 106
+= 1 -
+at 7.25
+move 1 107.25 100
+= 1 -
+at 7.5
+move 1 107.5 101
+= 1 -
+at 7.75
+move 1 107.75 102
+= 1 -
+at 8
+move 1 108 103
+= 1 -
+at 8.25
+move 1 108.25 104
+= 1 -
+at 8.5
+move 1 108.5 105
+= 1 -
+at 8.75
+move 1 108.75 106
+= 1 -
+at 9
+move 1 109 100
+= 1 -
+at 9.25
+move 1 109.25 101
+= 1 -
+at 9.5
+move 1 109.5 102
+= 1 -
+at 9.75
+move 1 109.75 103
+= 1 -
+at 10
+move 1 110 104
+= 1 -
+at 10.25
+move 1 110.25 105
+= 1 -
+at 10.5
+move 1 110.5 106
+= 1 -
+at 10.75
+move 1 110.75 100
+= 1 -
+at 11
+move 1 111 101
+= 1 -
+at 11.25
+move 1 111.25 102
+= 1 -
+at 11.5
+move 1 111.5 103
+= 1 -
+at 11.75
+move 1 111.75 104
+= 1 -
+at 12
+move 1 112 105
+= 1 -
+at 12.25
+move 1 112.25 106
+= 1 -
+at 12.5
+move 1 112.5 100
+= 1 -
+at 12.75
+move 1 112.75 101
+= 1 -
+at 13
+move 1 113 102
+= 1 -
+at 13.25
+move 1 113.25 103
+= 1 -
+at 13.5
+move 1 113.5 104
+= 1 -
+at 13.75
+move 1 113.75 105
+= 1 -
+at 14
+move 1 114 106
+= 1 -
+at 14.25
+move 1 114.25 100
+= 1 -
+at 14.5
+move 1 114.5 101
+= 1 -
+at 14.75
+move 1 114.75 102
+= 1 -
+at 15
+move 1 115 103
+= 1 -
+at 15.25
+move 1 115.25 104
+= 1 -
+at 15.5
+move 1 115.5 105
+= 1 -
+at 15.75
+move 1 115.75 106
+= 1 -
+at 16
+move 1 116 100
+= 1 -
+at 16.25
+move 1 116.25 101
+= 1 -
+at 16.5
+move 1 116.5 102
+= 1 -
+at 16.75
+move 1 116.75 103
+= 1 -
+at 17
+move 1 117 104
+= 1 -
+at 17.25
+move 1 117.25 105
+= 1 -
+at 17.5
+move 1 117.5 106
+= 1 -
+at 17.75
+move 1 117.75 100
+= 1 -
+at 18
+move 1 118 101
+= 1 -
+at 18.25
+move 1 118.25 102
+= 1 -
+at 18.5
+move 1 118.5 103
+= 1 -
+at 18.75
+move 1 118.75 104
+= 1 -
+at 19
+move 1 119 105
+= 1 -
+at 19.25
+move 1 119.25 106
+= 1 -
+at 19.5
+move 1 119.5 100
+= 1 -
+at 19.75
+move 1 119.75 101
+= 1 -
+at 20
+move 1 120 102
+= 1 -
+at 20.25
+move 1 120.25 103
+= 1 -
+at 20.5
+move 1 120.5 104
+= 1 -
+at 20.75
+move 1 120.75 105
+= 1 -
+at 21
+move 1 121 106
+= 1 -
+at 21.25
+move 1 121.25 100
+= 1 -
+at 21.5
+move 1 121.5 101
+= 1 -
+at 21.75
+move 1 121.75 102
+= 1 -
+at 22
+move 1 122 103
+= 1 -
+at 22.25
+move 1 122.25 104
+= 1 -
+at 22.5
+move 1 122.5 105
+= 1 -
+at 22.75
+move 1 122.75 106
+= 1 -
+at 23
+move 1 123 100
+= 1 -
+at 23.25
+move 1 123.25 101
+= 1 -
+at 23.5
+move 1 123.5 102
+= 1 -
+at 23.75
+move 1 123.75 103
+= 1 -
+at 24
+move 1 124 104
+= 1 -
+at 24.25
+move 1 124.25 105
+= 1 -
+at 24.5
+move 1 124.5 106
+= 1 -
+at 24.75
+move 1 124.75 100
+= 1 -
+at 25
+move 1 125 101
+= 1 -
+at 25.25
+move 1 125.25 102
+= 1 -
+at 25.5
+move 1 125.5 103
+= 1 -
+at 25.75
+move 1 125.75 104
+= 1 -
+at 26
+move 1 126 105
+= 1 -
+at 26.25
+move 1 126.25 106
+= 1 -
+at 26.5
+move 1 126.5 100
+= 1 -
+at 26.75
+move 1 126.75 101
+= 1 -
+at 27
+move 1 127 102
+= 1 -
+at 27.25
+move 1 127.25 103
+= 1 -
+at 27.5
+move 1 127.5 104
+= 1 -
+at 27.75
+move 1 127.75 105
+= 1 -
+at 28
+move 1 128 106
+= 1 -
+at 28.25
+move 1 128.25 100
+= 1 -
+at 28.5
+move 1 128.5 101
+= 1 -
+at 28.75
+move 1 128.75 102
+= 1 -
+at 29
+move 1 129 103
+= 1 -
+at 29.25
+move 1 129.25 104
+= 1 -
+at 29.5
+move 1 129.5 105
+= 1 -
+at 29.75
+move 1 129.75 106
+= 1 -
+at 30
+move 1 130 100
+= 1 -
+at 30.25
+move 1 130.25 101
+= 1 -
+at 30.5
+move 1 130.5 102
+= 1 -
+at 30.75
+move 1 130.75 103
+= 1 -
+at 31
+move 1 131 104
+= 1 -
+at 31.25
+move 1 131.25 105
+= 1 -
+at 31.5
+move 1 131.5 106
+= 1 -
+at 31.75
+move 1 131.75 100
+= 1 -
+at 32
+move 1 132 101
+= 1 -
+at 32.25
+move 1 132.25 102
+= 1 -
+at 32.5
+move 1 132.5 103
+= 1 -
+at 32.75
+move 1 132.75 104
+= 1 -
+at 33
+move 1 133 105
+= 1 -
+at 33.25
+move 1 133.25 106
+= 1 -
+at 33.5
+move 1 133.5 100
+= 1 -
+at 33.75
+move 1 133.75 101
+= 1 -
+at 34
+move 1 134 102
+= 1 -
+at 34.25
+move 1 134.25 103
+= 1 -
+at 34.5
+move 1 134.5 104
+= 1 -
+at 34.75
+move 1 134.75 105
+= 1 -
+at 35
+move 1 135 106
+= 1 -
+at 35.25
+move 1 135.25 100
+= 1 -
+at 35.5
+move 1 135.5 101
+= 1 -
+at 35.75
+move 1 135.75 102
+= 1 -
+at 36
+move 1 136 103
+= 1 -
+at 36.25
+move 1 136.25 104
+= 1 -
+at 36.5
+move 1 136.5 105
+= 1 -
+at 36.75
+move 1 136.75 106
+= 1 -
+at 37
+move 1 137 100
+= 1 -
+at 37.25
+move 1 137.25 101
+= 1 -
+at 37.5
+move 1 137.5 102
+= 1 -
+at 37.75
+move 1 137.75 103
+= 1 -
+at 38
+move 1 138 104
+= 1 -
+at 38.25
+move 1 138.25 105
+= 1 -
+at 38.5
+move 1 138.5 106
+= 1 -
+at 38.75
+move 1 138.75 100
+= 1 -
+at 39
+move 1 139 101
+= 1 -
+at 39.25
+move 1 139.25 102
+= 1 -
+at 39.5
+move 1 139.5 103
+= 1 -
+at 39.75
+move 1 139.75 104
+= 1 -
+at 40
+move 1 140 105
+= 1 -
+at 40.25
+move 1 140.25 106
+= 1 -
+at 40.5
+move 1 140.5 100
+= 1 -
+at 40.75
+move 1 140.75 101
+= 1 -
+at 41
+move 1 141 102
+= 1 -
+at 41.25
+move 1 141.25 103
+= 1 -
+at 41.5
+move 1 141.5 104
+= 1 -
+at 41.75
+move 1 141.75 105
+= 1 -
+at 42
+move 1 142 106
+= 1 -
+at 42.25
+move 1 142.25 100
+= 1 -
+at 42.5
+move 1 142.5 101
+= 1 -
+at 42.75
+move 1 142.75 102
+= 1 -
+at 43
+move 1 143 103
+= 1 -
+at 43.25
+move 1 143.25 104
+= 1 -
+at 43.5
+move 1 143.5 105
+= 1 -
+at 43.75
+move 1 143.75 106
+= 1 -
+at 44
+move 1 144 100
+= 1 -
+at 44.25
+move 1 144.25 101
+= 1 -
+at 44.5
+move 1 144.5 102
+= 1 -
+at 44.75
+move 1 144.75 103
+= 1 -
+at 45
+move 1 145 104
+= 1 -
+at 45.25
+move 1 145.25 105
+= 1 -
+at 45.5
+move 1 145.5 106
+= 1 -
+at 45.75
+move 1 145.75 100
+= 1 -
+at 46
+move 1 146 101
+= 1 -
+at 46.25
+move 1 146.25 102
+= 1 -
+at 46.5
+move 1 146.5 103
+= 1 -
+at 46.75
+move 1 146.75 104
+= 1 -
+at 47
+move 1 147 105
+= 1 -
+at 47.25
+move 1 147.25 106
+= 1 -
+at 47.5
+move 1 147.5 100
+= 1 -
+at 47.75
+move 1 147.75 101
+= 1 -
+at 48
+move 1 148 102
+= 1 -
+at 48.25
+move 1 148.25 103
+= 1 -
+at 48.5
+move 1 148.5 104
+= 1 -
+at 48.75
+move 1 148.75 105
+= 1 -
+at 49
+move 1 149 106
+= 1 -
+at 49.25
+move 1 149.25 100
+= 1 -
+at 49.5
+move 1 149.5 101
+= 1 -
+at 49.75
+move 1 149.75 102
+= 1 -
+at 50
+move 1 150 103
+= 1 -
+at 50.25
+move 1 151.5 104
+= 1 -
+at 50.5
+move 1 153 105
+= 1 -
+at 50.75
+move 1 154.5 106
+= 1 -
+at 51
+move 1 156 100
+= 1 -
+at 51.25
+move 1 157.5 101
+= 1 -
+at 51.5
+move 1 159 102
+= 1 -
+at 51.75
+move 1 160.5 103
+= 1 -
+at 52
+move 1 162 104
+= 1 -
+at 52.25
+move 1 163.5 105
+= 1 -
+at 52.5
+move 1 165 106
+= 1 -
+at 52.75
+move 1 166.5 100
+= 1 -
+at 53
+move 1 168 101
+= 1 -
+at 53.25
+move 1 169.5 102
+= 1 -
+at 53.5
+move 1 171 103
+= 1 -
+at 53.75
+move 1 172.5 104
+= 1 -
+at 54
+move 1 174 105
+= 1 -
+at 54.25
+move 1 175.5 106
+= 1 -
+at 54.5
+move 1 177 100
+= 1 -
+at 54.75
+move 1 178.5 101
+= 1 -
+at 55
+move 1 180 102
+= 1 -
+at 55.25
+move 1 181.5 103
+= 1 -
+at 55.5
+move 1 183 104
+= 1 -
+at 55.75
+move 1 184.5 105
+= 1 -
+at 56
+move 1 186 106
+= 1 -
+at 56.25
+move 1 187.5 100
+= 1 -
+at 56.5
+move 1 189 101
+= 1 -
+at 56.75
+move 1 190.5 102
+= 1 -
+at 57
+move 1 192 103
+= 1 -
+at 57.25
+move 1 193.5 104
+= 1 -
+at 57.5
+move 1 195 105
+= 1 -
+at 57.75
+move 1 196.5 106
+= 1 -
+at 58
+move 1 198 100
+= 1 -
+at 58.25
+move 1 199.5 101
+= 1 -
+at 58.5
+move 1 201 102
+= 1 -
+at 58.75
+move 1 202.5 103
+= 1 -
+at 59
+move 1 204 104
+= 1 -
+at 59.25
+move 1 205.5 105
+= 1 -
+at 59.5
+move 1 207 106
+= 1 -
+at 59.75
+move 1 208.5 100
+= 1 -
+at 60
+move 1 210 101
+= 1 -
+at 60.25
+move 1 211.5 102
+= 1 -
+at 60.5
+move 1 213 103
+= 1 -
+at 60.75
+move 1 214.5 104
+= 1 -
+at 61
+move 1 216 105
+= 1 -
+at 61.25
+move 1 217.5 106
+= 1 -
+at 61.5
+move 1 219 100
+= 1 -
+at 61.75
+move 1 220.5 101
+= 1 -
+at 62
+move 1 222 102
+= 1 -
+at 62.25
+move 1 223.5 103
+= 1 -
+at 62.5
+move 1 225 104
+= 1 -
+at 62.75
+move 1 226.5 105
+= 1 -
+at 63
+move 1 228 106
+= 1 -
+at 63.25
+move 1 229.5 100
+= 1 -
+at 63.5
+move 1 231 101
+= 1 -
+at 63.75
+move 1 232.5 102
+= 1 -
+at 64
+move 1 234 103
+= 1 -
+at 64.25
+move 1 235.5 104
+= 1 -
+at 64.5
+move 1 237 105
+= 1 -
+at 64.75
+move 1 238.5 106
+= 1 -
+at 65
+move 1 240 100
+= 1 -
+at 65.25
+move 1 241.5 101
+= 1 -
+at 65.5
+move 1 243 102
+= 1 -
+at 65.75
+move 1 244.5 103
+= 1 -
+at 66
+move 1 246 104
+= 1 -
+at 66.25
+move 1 247.5 105
+= 1 -
+at 66.5
+move 1 249 106
+= 1 -
+at 66.75
+move 1 250.5 100
+= 1 -
+at 67
+move 1 252 101
+= 1 -
+at 67.25
+move 1 253.5 102
+= 1 -
+at 67.5
+move 1 255 103
+= 1 -
+decide 1 2
+> delta 2 bearing 77.5 pitch -1.5
+= 1 active
+at 69
+up 1 340 100
+> delta 3 id 7450488102578185587 release 11111 pan 0 0 zoom 0 bearing 1686.2068965517242 pitch 13.793103448275863
+= 1 -
+script 1-43
+axes 1 0 0 1
+= set
+box_zoom 0 250
+= set
+metrics 0 0 10 0 100 0 25 10
+= set
+at 16
+down 1 0 300 200 4 0 1 0
+> delta 1
+= 1 - tick 116
+at 32
+move 1 303.5 241
+= 1 - from 300 200 drag_pending 1 at 303.5 241
+at 48
+move 1 344.5 241
+= 1 -
+at 64
+move 1 324.5 241
+= 1 -
+at 80
+move 1 324.5 253
+= 1 -
+at 96
+move 1 324.5 253
+= 1 -
+at 112
+move 1 321.5 253
+= 1 -
+at 128
+move 1 323.5 253
+= 1 -
+at 144
+up 1 323.5 253
+> delta 3 id 7450488102578185587
+= 1 -
+at 160
+down 2 0 314.5 262 4 1 1 0
+> delta 1
+= 1 - tick 260
+at 176
+move 2 314.5 242
+= 1 - from 314.5 262 drag_pending 2 at 314.5 242
+at 192
+move 2 314.5 242
+= 1 -
+at 208
+move 2 314.5 242
+= 1 -
+at 224
+move 2 314.5 242
+= 1 -
+at 240
+decide 2 0
+> delta 2 offset 0 -20 anchor 314.5 242
+= 1 active
+at 256
+up 2 314.5 242
+> delta 3 id 7450488102578185587 release 10011 pan 0 -208.33333333333334 at 314.5 242 zoom 0 bearing 0 pitch 0
+= 1 -
+at 272
+down 3 0 314.5 302 4 1 1 0
+> delta 1
+= 1 - tick 372
+at 288
+up 3 306.5 302
+> delta 3 id 7450488102578185587 release 10010 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tap 3 at 314.5 302 single_tap 3 at 314.5 302
+at 304
+down 4 0 303 302 4 1 1 0
+> delta 1
+= 1 - tick 404
+at 804
+tick
+= 1 - long_press 4 at 303 302
+script 1-113
+axes 0 1 1 0
+= set
+pinch 1 1 1 1 0 1 0 -0.5
+= set
+headroom 0 0
+at 1000
+at 1016
+down 1 1 300 159 2 1 0 0
+> delta 1
+= 1 - tick 1516
+at 1056
+down 2 1 360 79 2 1 0 0
+= 1 -
+at 1072
+move 1 292 162.5
+= 1 -
+at 1112
+move 1 332 162.5
+> delta 2 scale 0.8178376777679597
+= 1 active
+move 2 320 79
+> delta 2 scale 0.9578548420658406
+= 1 active
+at 1212
+tick
+= 1 active
+script 1-125
+double_tap 1 0.5 1
+= set
+two_finger_tap 1 -1 1
+= set
+metrics 20 3 40 100 100 0.5 0 0
+= set
+at 16
+down 1 1 341 200 0 1 1 0
+> delta 1
+= 1 - tick 116
+at 32
+down 2 1 401 200 0 1 1 0
+= 1 -
+at 48
+move 1 401 200
+= 1 -
+move 2 341 200
+= 1 -
+at 88
+up 2 341 200
+= 1 -
+at 128
+down 3 1 441 120 0 1 0 0
+= 1 -
+at 136
+delta 0 0 0 nan 0 0 400 100
+= 0 -
+at 152
+move 1 401 200
+= 1 -
+at 168
+move 1 401 197
+= 1 -
+move 3 441 117
+= 1 -
+move 1 404.5 137
+> delta 2 offset 1.75 -30 scale 0.4653291845564814 bearing -34.71462202505253 anchor 422.75 127
+= 1 active
+move 3 401 117
+> delta 2 offset -20 0 scale 0.4878373491862597 bearing 71.20591870878222 anchor 402.75 127
+= 1 active
+move 1 413.5 137
+> delta 2 offset 4.5 0 scale 1.161594855205977 bearing 22.079137701431794 anchor 407.25 127
+= 1 active
+at 208
+up 3 401 117
+= 1 active
+at 224
+decide 1 2
+= 0 active
+up 1 413.5 137
+> delta 3 id 7450488102578185587 release 11111 pan -78.125 -170.45454545454547 at 407.25 127 zoom -10.926689386139104 at 407.25 127 bearing 332.7865590065994 at 407.25 127 pitch 0
+= 1 -
+at 264
+step_to 1 0 0 1
+> update 2 3 center 20 10 pitch 13 velocity 1.5
+= - -
+at 272
+down 4 1 413.5 137 0 1 0 0
+> delta 1
+= 1 - tick 372
+at 288
+move 4 412.5 135
+= 1 - tick 372
+at 328
+down 5 1 513.5 57 0 0 1 0
+= 1 -
+at 344
+up 5 513.5 57
+= 1 -
+at 384
+up 4 412.5 135
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+> delta 1
+= 1 - frame two_finger_tap 0 at 463 96
+at 400
+down 6 1 415.5 135 0 1 1 0
+= 1 - tick 500
+at 408
+decide 6 2
+= 0 - tick 500
+at 424
+move 6 413.5 135
+= 1 - tick 500
+at 432
+down 7 1 515.5 135 0 0 1 0
+= 1 -
+at 472
+axes 0 0 0 1
+= set
+metrics 8 0 40 0 300 0.5 25 0
+= set
+move 7 515.5 135
+= 0 -
+move 6 413.5 147
+= 0 -
+move 7 515.5 147
+= 0 -
+at 972
+tick
+= 1 -
+script 1-162
+pinch 1 0 0 1 0 0 0 -0.5
+= set
+two_finger_tap 1 2 1
+= set
+at 1000
+at 1016
+down 1 1 300 180 2 1 0 0
+> delta 1
+= 1 - tick 1516
+at 1032
+move 1 303.5 240
+> delta 2 bearing 1.75 pitch -30
+= 1 active
+at 1072
+fling inf 300 0 90 40 100 100
+= 0 active
+at 1112
+down 2 1 450 180 2 1 1 0
+= 1 active
+at 1128
+move 2 453.5 189
+> delta 2 offset 1.75 4.5 anchor 378.5 214.5
+= 1 active
+at 1136
+move 1 303.5 199
+> delta 2 offset 0 -20.5 anchor 378.5 194
+= 1 active
+move 2 453.5 148
+> delta 2 offset 0 -20.5 anchor 378.5 173.5
+= 1 active
+up 2 453.5 148
+= 1 -
+at 1152
+cancel 1
+> delta 4 id 7450488102578185587
+= 1 -
+at 1168
+down 3 1 302.5 199 2 1 1 1
+> delta 1
+= 1 - tick 1668
+at 1208
+move 3 311.5 199
+> delta 2 bearing 4.5
+= 1 active
+up 3 302.5 199
+> delta 3 id 7450488102578185587 release 11111 pan 0 0 zoom 0 bearing 112.5 pitch 0
+= 1 -
+delta 1 0 0 0 0 2 100 300
+> delta 1
+= 1 - frame
+at 1224
+delta 1 5 0 0 -10 0 400 300
+= 1 - frame
+down 4 1 302.5 211 2 1 1 0
+= 1 - tick 1724
+at 1264
+down 5 1 302.5 241 2 1 1 0
+= 1 -
+at 1304
+move 4 314.5 211
+= 1 -
+move 5 314.5 241
+> delta 2 offset 6 0 anchor 314.5 226
+= 1 active
+at 1320
+move 4 316.5 210
+> delta 2 offset 1 -0.5 anchor 315.5 225.5
+= 1 active
+at 1360
+move 4 316.5 270
+> delta 2 offset 0 30 anchor 315.5 255.5
+= 1 active
+move 5 314.5 301
+> delta 2 offset 0 30 anchor 315.5 285.5
+= 1 active
+at 1400
+move 4 317.5 270
+> delta 2 offset 0.5 0 anchor 316 285.5
+= 1 active
+move 5 315.5 301
+> delta 2 offset 0.5 0 anchor 316.5 285.5
+= 1 active
+up 4 317.5 270
+= 1 -
+delta 0 0 0 0.1 0 0 400 100
+> delta 2 scale 1.0717734625362931 anchor 400 100
+= 1 - tick 1600
+move 5 306.5 304.5
+= 0 - tick 1600
+down 6 1 347.5 190 2 0 1 0
+= 1 -
+at 1416
+cancel 6
+> delta 4 id 7450488102578185587
+= 1 -
+at 1432
+move 5 306.5 263.5
+= 0 -
+at 1440
+down 7 1 497.5 220 2 1 1 0
+> delta 1
+= 1 -
+at 1448
+move 7 497.5 240
+= 0 -
+at 1448
+tick
+= 1 -
+script 1-166
+pinch 1 1 1 1 1 0 1 -0.5
+= set
+headroom 0 0
+at 40
+down 1 0 312 200 3 1 1 0
+> delta 1
+= 1 - tick 540
+at 56
+cancel 1
+> delta 4 id 7450488102578185587
+= 1 -
+at 72
+down 2 0 312 180 3 1 1 0
+> delta 1
+= 1 - tick 572
+at 80
+move 2 312 139
+= 1 active box 312 180 to 312 139
+at 88
+up 2 312 139
+> delta 3 id 7450488102578185587
+= 1 -
+at 88
+tick
+= 1 -
+script 1-185
+axes 0 0 1 0
+= set
+headroom -2 -1
+at 1000
+at 1016
+down 1 1 300 200 0 1 1 0
+> delta 1
+= 1 - tick 1516
+at 1032
+move 1 292 197
+= 0 -
+at 1048
+down 2 1 300 120 0 1 1 0
+= 1 -
+at 1064
+move 1 252 197
+= 1 -
+move 2 340 120
+> delta 2 bearing -16.875625917618468 anchor 296 158.5
+= 1 active
+at 1064
+tick
+= 1 active
+script 1-225
+deltas 100 0.25 400
+= set
+at 8
+down 1 0 296.5 200 2 1 0 0
+> delta 1
+= 1 - tick 508
+at 16
+move 1 296.5 201
+= 1 - tick 508
+at 56
+move 1 296.5 201
+= 1 - tick 508
+at 96
+cancel 1
+> delta 4 id 7450488102578185587
+= 1 -
+at 112
+down 2 0 288.5 198 2 1 1 0
+> delta 1
+= 1 - tick 612
+up 2 288.5 198
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 412 tap 2 at 288.5 198
+at 128
+down 3 0 288.5 198 2 1 1 1
+> delta 1
+= 1 - tick 628
+end
+= 0 - tick 628
+at 168
+move 3 292 193
+> delta 2 scale 0.9732872087896166
+= 1 active
+at 208
+move 3 295.5 181
+> delta 2 scale 0.93708381705515
+= 1 active
+delta 0 0 5 0 3 -5 -
+> delta 2 offset 0 5 bearing 3 pitch -5
+= 1 active tick 608
+stop
+= 0 active tick 608
+at 216
+move 3 295.5 181
+= 1 active tick 608
+at 224
+cancel 3
+> delta 4 id 7450488102578185587
+= 1 -
+at 240
+delta 0 0 20 0 0 2 100 100
+> delta 1
+> delta 2 offset 0 20 pitch 2 anchor 100 100
+= 1 - tick 640
+at 280
+modes 0 0 1
+= 0 - tick 640
+at 288
+delta 0 0 0 0.1 0 0 400 100
+> delta 2 scale 1.0717734625362931 anchor 400 100
+= 1 - tick 688
+down 4 0 295.5 181 2 1 1 0
+= 1 - tick 788
+at 296
+down 5 0 295.5 101 2 1 1 0
+= 0 - tick 788
+at 312
+up 4 295.5 181
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 612 tap 4 at 295.5 181
+at 352
+move 5 294.5 101
+= 0 - tick 612
+move 5 294.5 142
+= 0 - tick 612
+at 392
+move 5 274.5 142
+= 0 - tick 612
+at 400
+decide 5 4
+= 0 - tick 612
+move 5 273.5 142
+= 0 - tick 612
+move 5 264.5 142
+= 0 - tick 612
+at 440
+cancel 5
+= 0 - tick 612
+at 940
+tick
+= 1 - single_tap 4 at 295.5 181
+script 1-277
+pinch 1 1 1 0 1 1 1 -0.5
+= set
+box_zoom 1 0
+= set
+deltas 200 0.25 200
+= set
+at 1000
+at 1100
+delta 1 0 0 0.1 0 0 100 300
+> delta 1
+= 1 - frame
+at 1300
+delta 1 0 20 0.1 -10 2 250.5 100
+= 1 - frame
+at 1316
+delta 0 0 0 0 0 2 250.5 100
+> delta 2 pitch 2 anchor 250.5 100
+= 1 - frame
+at 1516
+step_to 0 0 1 1
+> update 2 2 bearing 12 pitch 13 velocity 1.5
+= - - frame
+at 1616
+delta 0 0 0 0 0 2 250.5 300
+> delta 2 pitch 2 anchor 250.5 300
+= 1 - frame
+at 1666
+tick
+> delta 2 offset 0 20 scale 1.148698354997035 anchor 250.5 100 discrete
+= 1 - tick 1866
+at 1716
+stop
+> delta 4 id 7450488102578185587
+= 1 -
+at 2216
+tick
+= 1 -
+script 1-405
+pinch 1 1 1 1 1 1 0 0.25
+= set
+two_finger_tap 1 2 1
+= set
+metrics 20 0 10 300 100 0 5 0
+= set
+at 1000
+at 1200
+down 1 1 300 240 3 1 1 0
+> delta 1
+= 1 - tick 1300
+at 1216
+down 2 1 300 240 3 1 1 0
+= 1 -
+at 1317
+move 1 300 240
+= 1 -
+move 2 300 240
+= 1 -
+move 2 300 200
+= 1 -
+at 1321
+move 1 300 252
+> delta 2 offset 0 6 anchor 300 226
+> delta 2 scale 1.3
+= 1 active
+at 1471
+move 1 300 252
+= 1 active
+move 2 300 200
+= 1 active
+at 1971
+tick
+= 1 active
+script 1-490
+deltas 0 0.25 200
+= set
+headroom -3 0.25
+at 16
+end
+= 0 -
+at 32
+down 1 1 300 200 2 1 0 0
+> delta 1
+= 1 - tick 532
+at 48
+tick
+= 1 - tick 532
+at 64
+move 1 301 200
+= 1 - tick 532
+at 80
+down 2 1 300 200 2 1 1 0
+= 1 -
+at 96
+move 1 301 220
+= 1 -
+move 2 300 220
+> delta 2 pitch -10
+= 1 active
+at 112
+up 2 300 220
+= 1 -
+at 128
+move 1 293 211
+= 0 -
+at 144
+down 3 1 400 220 2 1 1 0
+= 1 -
+at 160
+up 3 400 220
+= 1 -
+at 176
+move 1 290 211
+= 0 -
+at 192
+down 4 1 500 250 2 1 1 0
+= 1 -
+at 192
+tick
+= 1 -
+script 1-519
+drag 0 0 -0.5 0
+= set
+two_finger_tap 1 2 1
+= set
+box_zoom 1 500
+= set
+at 1000
+at 1016
+delta 1 0 0 0 0 0 -
+= 0 -
+at 1032
+down 1 1 300 200 4 1 1 0
+> delta 1
+= 1 - tick 1532
+at 1040
+up 1 300 200
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 1340 tap 1 at 300 200
+down 2 2 297 200 4 1 1 0
+> delta 1
+= 1 - tick 1540 single_tap 1 at 300 200
+move 2 297 202
+= 1 - tick 1540
+at 1540
+tick
+= 1 - long_press 2 at 297 202
+script 1-568
+pinch 1 0 1 1 1 0 1 0.25
+= set
+at 1000
+at 1016
+down 1 1 341 159 1 1 0 0
+> delta 1
+= 1 - tick 1516
+at 1032
+decide 1 4
+= 0 - tick 1516
+at 1048
+down 2 1 341 159 1 1 1 0
+= 1 -
+at 1064
+cancel 2
+> delta 4 id 7450488102578185587
+= 1 -
+at 1080
+up 1 341 159
+= 1 -
+at 1096
+delta 0 5 0 0.1 0 0 100 100
+> delta 1
+> delta 2 offset 5 0 scale 1.0717734625362931 anchor 100 100
+= 1 - tick 1296
+at 1112
+delta 1 0 0 0 0 -5 250.5 100
+= 1 - frame
+at 1128
+down 3 1 339 151 1 1 1 0
+= 1 - tick 1628
+at 1144
+down 4 1 369 181 1 1 1 0
+= 1 -
+at 1160
+move 3 339 211
+= 1 -
+at 1176
+up 3 338 211
+= 1 -
+at 1192
+move 4 369 184
+= 0 -
+at 1292
+tick
+= 1 -
+script 1-586
+deltas 0 0.1 100
+= set
+headroom 0.5 2
+at 16
+delta 1 0 0 0.2 3 0 400 300
+> delta 1
+> delta 2 scale 1.148698354997035 bearing 3 anchor 400 300 discrete
+= 1 - tick 116
+at 32
+delta 0 0 0 0 3 0 -
+> delta 2 bearing 3
+= 1 - tick 132
+at 48
+modes 0 0 0
+= 0 - tick 132
+at 64
+confirm 0
+= 0 - tick 132
+at 80
+delta 0 0 5 0 0 0 -
+> delta 2 offset 0 5
+= 1 - tick 180
+at 96
+end
+> delta 3 id 7450488102578185587 release 11111 pan 0 62.5 zoom 0 bearing 37.5 pitch 0
+= 1 -
+at 112
+delta 1 0 5 -0.5 0 0 -
+> delta 1
+> delta 2 offset 0 5 discrete
+= 1 - tick 212
+at 128
+tick
+= 1 - tick 212
+at 144
+confirm 0
+= 0 - tick 212
+at 160
+tick
+= 1 - tick 212
+at 176
+delta 1 0 0 0 0 0 -
+= 0 - tick 212
+at 192
+delta 1 0 0 0 3 2 100 100
+> delta 2 bearing 3 pitch 2 anchor 100 100 discrete
+= 1 - tick 292
+at 208
+tick
+= 1 - tick 292
+at 224
+delta 1 5 0 0 0 0 400 100
+> delta 2 offset 5 0 anchor 400 100 discrete
+= 1 - tick 324
+at 240
+delta 0 5 20 -0.5 -10 0 -
+> delta 2 offset 5 20 scale 0.9330329915368074 bearing -10
+= 1 - tick 340
+at 340
+tick
+> delta 3 id 7450488102578185587
+= 1 -
+script 1-624
+double_tap 1 1 0
+= set
+two_finger_tap 1 -1 1
+= set
+metrics 8 0 40 300 500 0.1 5 0
+= set
+headroom 0.5 2
+at 16
+step_to 1 0 1 0
+> update 2 3 center 20 10 bearing 12 velocity 1.5
+= - -
+at 166
+down 1 1 300 200 4 1 1 0
+> delta 1
+= 1 - tick 666
+at 182
+down 2 1 300 120 4 1 1 0
+= 1 -
+at 682
+move 1 312 200
+= 1 -
+move 2 288 120
+> delta 2 offset -6 0 bearing 8.16847862404549 anchor 300 160
+= 1 active
+up 2 284.5 120
+= 1 -
+at 690
+move 1 308.5 200
+= 0 -
+at 840
+move 1 308.5 202
+= 0 -
+at 1340
+tick
+= 1 -
+script 1-677
+two_finger_tap 1 2 1
+= set
+at 1000
+at 1016
+delta 1 0 0 0.2 0 0 250.5 100
+> delta 1
+= 1 - frame
+at 1216
+down 1 1 300 200 2 1 0 0
+= 1 - tick 1716
+at 1316
+up 1 300 200
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 1616 tap 1 at 300 200
+at 1366
+down 2 1 300 200 2 1 1 0
+> delta 1
+= 1 - tick 1866
+at 1416
+confirm 1
+= 0 - tick 1866
+at 1616
+down 3 1 330 200 2 1 1 0
+= 1 -
+at 1632
+move 2 300 188
+= 1 -
+move 3 330 212
+> delta 2 offset 0 6 scale 1.1890303206597703 anchor 315 200
+= 1 active
+at 1682
+up 3 330 212
+= 1 -
+at 1882
+down 4 1 430 132 2 1 0 0
+= 1 -
+at 1982
+move 2 360 188
+= 1 -
+move 4 370 132
+> delta 2 scale 0.40188217588004305 bearing 56.570437805399074 anchor 365 160
+= 1 active
+at 2182
+move 2 380 188
+> delta 2 offset 10 0 bearing 20.249343310795634 anchor 375 160
+= 1 active
+move 4 390 132
+> delta 2 offset 10 0 bearing -20.249343310795634 anchor 385 160
+= 1 active
+at 2382
+move 4 330 130
+> delta 2 offset -30 -1 scale 1.346147733587502 bearing 50.888276856338976 anchor 355 159
+= 1 active
+at 2482
+up 2 380 188
+= 1 -
+at 2582
+move 4 335 170
+= 0 -
+at 2598
+delta 1 0 0 0 3 0 -
+= 1 - frame
+at 2798
+down 5 1 380 218 2 1 1 0
+= 1 -
+at 2814
+move 5 378 217
+= 1 -
+at 2914
+decide 4 4
+= 0 -
+at 3014
+up 5 378 217
+= 1 -
+at 3214
+delta 1 0 0 0 -10 0 100 300
+= 1 - frame
+at 3230
+up 4 335 170
+> delta 3 id 7450488102578185587
+= 1 - frame
+at 3246
+fling 0 0 0 nan 0 400 100
+= 0 - frame
+at 3296
+down 6 0 330 170 2 1 1 1
+> delta 1
+= 1 - tick 3796
+at 3496
+up 6 330 170
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 3796 tap 6 at 330 170
+at 3696
+down 7 0 335 173.5 2 1 1 0
+> delta 1
+= 1 - tick 4196
+at 3796
+tick
+= 1 - tick 4196
+script 1-756
+drag 0 0.5 0 1
+= set
+metrics 0 0 40 300 100 0.5 5 10
+= set
+at 1000
+modes 1 0 0
+= 0 -
+at 1150
+down 1 1 300 140 4 1 0 0
+> delta 1
+= 1 - tick 1250
+at 1200
+up 1 300 140
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 1500 tap 1 at 300 140
+at 1216
+down 2 1 300 139 4 1 1 0
+> delta 1
+= 1 - tick 1316
+at 1517
+move 2 303.5 139
+= 1 active
+at 1617
+move 2 291.5 139
+= 1 active
+at 1625
+down 3 1 360 139 4 1 1 0
+= 1 active
+at 1641
+decide 3 3
+= 0 active
+at 1841
+cancel 3
+> delta 4 id 7450488102578185587
+= 1 -
+at 1942
+up 2 291.5 139
+= 1 -
+at 2442
+tick
+= 1 -
+script 1-799
+two_finger_tap 1 -1 0
+= set
+deltas 200 1 0
+= set
+headroom 0.5 2
+modes 0 1 0
+= 0 -
+at 16
+down 1 0 300 203.5 4 1 0 0
+> delta 1
+= 1 - tick 516
+at 66
+up 1 300 206.5
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 366 tap 1 at 300 203.5
+at 266
+down 2 0 300 206.5 4 1 0 0
+> delta 1
+= 1 - tick 766
+at 366
+move 2 300 246.5
+= 1 - from 300 206.5 drag_pending 2 at 300 246.5
+at 466
+tick
+= 1 -
+script 1-808
+pinch 1 1 1 0 1 0 0 -0.5
+= set
+tap_drag 1 -0.02 0
+= set
+metrics 8 3 40 300 500 0.5 25 2
+= set
+modes 1 0 0
+= 0 -
+at 200
+down 1 0 300 200 0 1 1 1
+> delta 1
+= 1 - tick 700
+at 400
+move 1 300 188
+> delta 2 pitch 6
+= 1 active
+at 450
+up 1 300 188
+> delta 3 id 7450488102578185587 release 11111 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 -
+at 466
+down 2 0 298 183 0 1 1 0
+> delta 1
+= 1 - tick 966
+at 566
+up 2 298 185
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 866 tap 2 at 298 183
+at 582
+down 3 0 299 185 0 1 1 0
+> delta 1
+= 1 - tick 1082
+at 598
+delta 0 0 0 0 -10 0 250.5 300
+> delta 2 bearing -10 anchor 250.5 300
+= 1 - tick 798
+at 648
+move 3 299 181.5
+> delta 2 scale 1.0497166836230674 anchor 299 185
+= 1 active tick 798
+at 748
+move 3 279 181.5
+= 1 active tick 798
+at 798
+up 3 279 121.5
+> delta 3 id 7450488102578185587 release 11111 pan 0 0 zoom 0 at 299 185 bearing 0 pitch 0
+= 1 - tick 798
+at 814
+down 4 0 279 121.5 0 1 1 0
+> delta 1
+= 1 - tick 1314
+at 1014
+up 4 279 121.5
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 1314 tap 4 at 279 121.5
+at 1214
+delta 0 -10 0 0 -10 2 -
+> delta 1
+> delta 2 offset -10 0 bearing -10 pitch 2
+= 1 - tick 1314
+at 1314
+tick
+= 1 - tick 1414 single_tap 4 at 279 121.5
+script 1-849
+pinch 1 1 1 1 1 0 1 -0.5
+= set
+box_zoom 0 0
+= set
+metrics 8 0 40 300 300 0 5 0
+= set
+at 1000
+at 1016
+tick
+= 1 -
+at 1216
+tick
+= 1 -
+at 1266
+down 1 1 300 212 0 1 1 0
+> delta 1
+= 1 - tick 1566
+at 1466
+down 2 1 360 212 0 1 1 0
+= 1 -
+at 1516
+move 1 291 212
+= 1 -
+move 2 369 212
+> delta 2 offset 4.5 0 scale 1.1304347826086956 anchor 330 212
+= 1 active
+at 1616
+up 2 367 210
+= 1 active
+at 1816
+down 3 1 367 130 0 1 1 0
+= 1 active
+at 1866
+move 3 407 130
+> delta 2 offset 20 0 scale 1.2705904139414872 anchor 349 171
+> delta 2 bearing -11.918385401647214
+= 1 active
+at 2066
+tick
+= 1 active
+at 2166
+tick
+= 1 active
+script 1-864
+double_tap 1 0 1
+= set
+two_finger_tap 1 2 0
+= set
+metrics 20 3 40 100 500 0.5 0 10
+= set
+at 16
+down 1 1 299 200 1 1 1 0
+> delta 1
+= 1 - tick 516
+at 115
+down 2 1 359 200 1 1 1 0
+= 1 -
+at 165
+move 1 299 200
+= 1 -
+move 2 359 200
+= 1 -
+up 1 298 203
+= 1 -
+at 181
+move 2 367 200
+= 0 -
+at 189
+down 3 1 358 203 1 1 1 0
+= 1 -
+at 197
+move 3 358 215
+= 1 -
+at 197
+tick
+= 1 -
+script 1-875
+headroom -2 -1
+at 1000
+at 1016
+down 1 1 295 188 3 1 1 0
+> delta 1
+= 1 - tick 1516
+at 1032
+down 2 1 395 108 3 1 1 0
+= 1 -
+at 1132
+move 1 295 147
+= 1 -
+move 2 395 67
+> delta 2 pitch 20.5
+= 1 active
+at 1232
+decide 2 0
+= 0 active
+at 1332
+move 1 295 138
+> delta 2 pitch 2.25
+= 1 active
+at 1332
+tick
+= 1 active
+script 1-916
+axes 0 1 1 1
+= set
+pinch 1 1 1 0 1 1 1 -0.5
+= set
+double_tap 1 0.5 1
+= set
+box_zoom 0 250
+= set
+deltas 100 0.25 200
+= set
+at 1000
+at 1100
+down 1 1 297 200 0 1 1 0
+> delta 1
+= 1 - tick 1600
+at 1116
+up 1 297 200
+> delta 3 id 7450488102578185587 release 01110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 1416 tap 1 at 297 200
+at 1216
+down 2 1 302 260 0 1 1 0
+> delta 1
+= 1 - tick 1716 single_tap 1 at 297 200
+at 1266
+down 3 1 362 260 0 1 1 0
+= 1 -
+at 1282
+move 2 314 260
+= 1 -
+move 3 350 260
+= 1 -
+at 1298
+decide 2 1
+= 0 -
+at 1498
+move 2 317 260
+= 1 -
+move 3 353 260
+= 1 -
+at 1514
+move 2 318 260
+= 1 -
+at 1564
+move 2 318 268
+= 1 -
+move 3 353 268
+> delta 2 scale 0.9748585065718673
+= 1 active
+at 1664
+tick
+= 1 active
+script 1-929
+tap_drag 1 -0.02 1
+= set
+at 40
+delta 1 0 5 0.1 3 0 -
+> delta 1
+= 1 - frame
+at 44
+step_to 1 1 0 1
+> update 2 2 center 20 10 zoom 11 pitch 13 velocity 1.5
+= - - frame
+at 143
+delta 1 -10 0 0 0 2 100 100
+= 1 - frame
+at 243
+delta 0 0 0 0 3 0 -
+> delta 2 bearing 3
+= 1 - frame
+at 259
+modes 1 0 1
+= 0 - frame
+at 259
+tick
+> delta 2 offset -8.711077158870076 0 pitch 1.7422154317740153 anchor 100 100 discrete
+> delta 2 bearing 3 discrete
+= 1 - frame
+script 1-947
+deltas 0 0.1 0
+= set
+at 16
+delta 0 0 5 0 0 0 -
+> delta 1
+> delta 2 offset 0 5
+= 1 - tick 16
+at 516
+end
+> delta 3 id 7450488102578185587 release 11111 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 -
+at 556
+down 1 0 300 200 0 1 1 1
+> delta 1
+= 1 - tick 1056
+at 560
+up 1 300 200
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 860 tap 1 at 300 200
+at 710
+down 2 0 288 160 0 1 1 0
+> delta 1
+= 1 - tick 1210 single_tap 1 at 300 200
+at 760
+move 2 248 158
+> delta 2 offset -40 -2 anchor 248 158
+= 1 active
+at 764
+tick
+= 1 active
+at 964
+move 2 260 158
+> delta 2 offset 12 0 anchor 260 158
+= 1 active
+at 980
+up 2 260 158
+> delta 3 id 7450488102578185587 release 11111 pan 54.54545454545455 0 at 260 158 zoom 0 bearing 0 pitch 0
+= 1 -
+at 988
+down 3 0 256.5 160 0 1 0 0
+> delta 1
+= 1 - tick 1488
+at 1038
+move 3 261.5 119
+> delta 2 offset 5 -41 anchor 261.5 119
+= 1 active
+at 1139
+move 3 261.5 119
+= 1 active
+at 1639
+move 3 201.5 79
+> delta 2 offset -60 -40 anchor 201.5 79
+= 1 active
+at 1939
+axes 0 1 0 1
+= set
+move 3 201.5 88
+= 1 -
+at 2040
+move 3 210.5 47
+= 1 -
+up 3 210.5 47
+> delta 3 id 7450488102578185587 release 01011 pan 0 0 at 201.5 79 zoom 0 bearing 0 pitch 0
+= 1 -
+at 2190
+down 4 0 198.5 47 0 1 0 0
+> delta 1
+= 1 - tick 2690
+at 2690
+tick
+= 1 - long_press 4 at 198.5 47
+script 1-968
+axes 0 1 1 1
+= set
+pinch 1 1 1 1 1 0 0 0.25
+= set
+tap_drag 0 -0.02 1
+= set
+headroom 0 0
+at 50
+down 1 0 300 241 3 1 0 0
+> delta 1
+= 1 - tick 550
+at 250
+move 1 299 242
+= 1 - tick 550
+at 300
+move 1 299 242
+= 1 - tick 550
+at 350
+move 1 299 282
+= 1 active box 300 241 to 299 282
+at 366
+move 1 299 262
+= 1 active box 300 241 to 299 262
+at 416
+up 1 299 262
+> delta 3 id 7450488102578185587
+> update 1 3 center 3 2.41 zoom 2.0900000000000003 duration 500 easing 0.5133151609733839 id 7450488102578185587
+= 1 -
+at 516
+fling 0 0 0 0 0 400 100
+= 0 -
+at 532
+down 2 0 308 253 3 1 1 0
+> delta 1
+= 1 - tick 1032
+at 732
+up 2 308 253
+> delta 3 id 7450488102578185587 release 01110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 1032 tap 2 at 308 253
+at 932
+tick
+= 1 - tick 1032
+at 1132
+down 3 0 349 250 3 1 1 0
+> delta 1
+= 1 - tick 1632 single_tap 2 at 308 253
+at 1332
+move 3 390 250
+= 1 active box 349 250 to 390 250
+at 1432
+up 3 390 250
+> delta 3 id 7450488102578185587
+= 1 -
+at 1482
+down 4 0 389 250 3 1 1 0
+> delta 1
+= 1 - tick 1982
+at 1532
+pinch 1 1 1 1 0 1 1 0.25
+= set
+box_zoom 0 250
+= set
+deltas 100 1 400
+= set
+metrics 0 3 40 300 100 0.5 5 0
+= set
+decide 4 3
+= 0 - tick 1582
+at 1632
+move 4 348 250
+= 0 -
+at 1732
+up 4 346 250
+> delta 3 id 7450488102578185587
+= 1 -
+at 1732
+tick
+= 1 -
+script 1-1075
+pinch 1 0 1 0 0 1 1 0.25
+= set
+headroom -2 -1
+at 8
+down 1 1 303 180 0 1 1 0
+> delta 1
+= 1 - tick 508
+box_zoom 0 500
+= set
+deltas 0 0.25 400
+= set
+move 1 343 180
+> delta 2 offset 40 0 anchor 343 180
+= 1 active
+at 16
+up 1 343 180
+> delta 3 id 7450488102578185587 release 11111 pan 0 0 at 343 180 zoom 0 bearing 0 pitch 0
+= 1 -
+down 2 1 343 180 0 1 1 0
+> delta 1
+= 1 - tick 516
+at 32
+up 2 343 180
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 332 tap 2 at 343 180
+at 40
+down 3 1 343 177 0 1 1 0
+> delta 1
+= 1 - tick 540
+at 56
+down 4 1 373 207 0 1 0 0
+= 1 -
+at 64
+up 4 373 207
+= 1 -
+at 104
+up 3 343 177
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 -
+at 120
+down 5 1 339.5 177 0 1 1 0
+> delta 1
+= 1 - tick 620
+move 5 334.5 177
+= 1 - tick 620
+at 160
+move 5 334.5 237
+> delta 2 offset -5 60 anchor 334.5 237
+= 1 active
+at 168
+down 6 1 369.5 177 0 1 0 1
+= 1 active
+move 5 334.5 228
+> delta 2 offset 0 -4.5 anchor 352 202.5
+= 1 active
+at 268
+tick
+= 1 active
+script 1-1083
+axes 0 1 1 1
+= set
+drag 0 -0.25 -0.5 1
+= set
+pinch 1 1 1 1 1 1 1 -0.5
+= set
+tap_drag 1 -0.02 1
+= set
+deltas 0 1 100
+= set
+headroom -2 -1
+at 16
+delta 1 0 0 0 0 2 100 100
+> delta 1
+> delta 2 pitch 2 anchor 100 100 discrete
+= 1 - tick 116
+at 116
+down 1 1 303.5 188 0 1 1 1
+= 1 - tick 616
+at 316
+up 1 303.5 188
+> delta 3 id 7450488102578185587 release 01110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 616 tap 1 at 303.5 188
+at 332
+down 2 1 303.5 188 0 1 1 0
+> delta 1
+= 1 - tick 832
+at 832
+tick
+= 1 - long_press 2 at 303.5 188
+script 1-1093
+pinch 1 1 0 1 1 1 1 0.25
+= set
+double_tap 1 0.5 0
+= set
+two_finger_tap 1 2 0
+= set
+at 1000
+modes 0 1 0
+= 0 -
+at 1016
+end
+= 0 -
+at 1046
+tick
+= 1 -
+at 1050
+down 1 1 296.5 260 0 0 1 0
+> delta 1
+= 1 - tick 1550
+at 1250
+delta 1 -10 0 0.2 0 -5 400 300
+= 1 - frame
+at 1251
+move 1 296.5 301
+= 1 active frame box 296.5 260 to 296.5 301
+at 1259
+move 1 296.5 301
+= 1 active frame box 296.5 260 to 296.5 301
+at 1263
+down 2 1 326.5 260 0 1 1 0
+= 1 -
+at 1363
+decide 2 1
+= 0 -
+at 1664
+move 1 284.5 301
+= 0 -
+move 2 338.5 260
+= 0 -
+at 1680
+move 1 275.5 301
+= 0 -
+move 2 347.5 260
+= 0 -
+at 1681
+move 1 278.5 301
+= 0 -
+move 2 344.5 260
+= 0 -
+at 1881
+up 2 344.5 260
+= 1 -
+at 1911
+up 1 278.5 301
+> delta 3 id 7450488102578185587
+= 1 -
+down 3 1 278.5 301 0 0 0 0
+> delta 1
+= 1 - tick 2411
+at 1927
+move 3 278.5 241
+= 1 active box 278.5 301 to 278.5 241
+at 1957
+down 4 1 378.5 221 0 1 0 0
+= 1 -
+at 2057
+move 4 378.5 217.5
+= 0 -
+at 2358
+decide 4 0
+= 0 -
+at 2408
+move 3 275 241
+= 0 -
+at 2908
+up 3 275 241
+= 1 -
+at 3108
+move 4 375.5 277.5
+= 0 -
+at 3208
+move 4 363.5 277.5
+= 0 -
+at 3708
+tick
+= 1 -
+script 1-1102
+axes 1 0 1 1
+= set
+at 1000
+at 1016
+tick
+= 1 -
+at 1056
+tick
+= 1 -
+fling inf 300 0 0 0 -
+= 0 -
+modes 0 1 0
+= 0 -
+at 1556
+tick
+= 1 -
+script 1-1133
+pinch 1 1 0 1 0 0 0 -0.5
+= set
+double_tap 1 0 1
+= set
+at 16
+down 1 0 288 212 4 1 1 0
+> delta 1
+= 1 - tick 516
+at 32
+move 1 288 207
+= 1 - from 288 212 drag_pending 1 at 288 207
+at 48
+cancel 1
+> delta 4 id 7450488102578185587
+= 1 -
+at 64
+down 2 0 288 147 4 1 1 0
+> delta 1
+= 1 - tick 564
+at 80
+up 2 288 147
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 380 tap 2 at 288 147
+at 96
+delta 1 0 0 0.1 0 0 100 100
+> delta 1
+= 1 - frame
+at 112
+down 3 0 290 147 4 1 1 0
+= 1 - tick 612
+at 128
+decide 3 3
+= 0 - tick 612
+at 144
+move 3 290 143.5
+> delta 2 scale 0.9812252401044637
+= 1 active
+at 160
+move 3 302 203.5
+> delta 2 scale 1.383909881963832
+= 1 active
+at 176
+move 3 293 200.5
+> delta 2 scale 0.9838856116165879
+= 1 active
+at 192
+axes 0 0 1 1
+= set
+drag 0 0 0 0
+= set
+pinch 1 1 1 1 1 0 0 -0.5
+= set
+tap_drag 1 -0.02 0
+= set
+box_zoom 0 250
+= set
+move 3 302 159.5
+= 1 -
+at 208
+up 3 302 159.5
+> delta 3 id 7450488102578185587 release 00111 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 -
+at 224
+delta 0 0 0 0 0 0 400 100
+= 0 -
+at 240
+down 4 0 302 159.5 4 1 1 0
+> delta 1
+= 1 - tick 740
+at 256
+move 4 282 159.5
+= 1 - from 302 159.5 drag_pending 4 at 282 159.5
+at 272
+move 4 323 159.5
+= 1 -
+at 288
+cancel 4
+> delta 4 id 7450488102578185587
+= 1 -
+at 304
+fling 0 300 -2 0 40 250.5 300
+> delta 1
+> delta 3 id 7450488102578185587 release 00110 pan 0 0 at 250.5 300 zoom 0 at 250.5 300 bearing 0 at 250.5 300 pitch 40 at 250.5 300
+= 1 -
+at 320
+tick
+= 1 -
+at 336
+down 5 0 343 159.5 4 1 0 0
+> delta 1
+= 1 - tick 836
+at 352
+move 5 339.5 99.5
+= 1 - from 343 159.5 drag_pending 5 at 339.5 99.5
+at 368
+move 5 341.5 59.5
+= 1 -
+at 384
+move 5 341.5 68.5
+= 1 -
+at 400
+move 5 339.5 65.5
+= 1 -
+at 400
+tick
+= 1 -
+script 1-1134
+double_tap 1 -2 1
+= set
+two_finger_tap 0 0 1
+= set
+metrics 0 0 40 300 100 0.5 25 10
+= set
+at 16
+delta 0 0 0 0 0 0 -
+= 0 -
+at 32
+down 1 0 300 200 4 1 1 0
+> delta 1
+= 1 - tick 132
+at 48
+move 1 360 220
+= 1 - from 300 200 drag_pending 1 at 360 220
+at 64
+move 1 360 225
+= 1 -
+at 80
+up 1 360 225
+> delta 3 id 7450488102578185587
+= 1 -
+at 96
+down 2 0 401 225 4 1 1 0
+> delta 1
+= 1 - tick 196
+at 112
+move 2 421 222
+= 1 - from 401 225 drag_pending 2 at 421 222
+at 128
+decide 2 2
+> delta 2 bearing 10 pitch 1.5
+= 1 active
+at 144
+up 2 421 222
+> delta 3 id 7450488102578185587 release 11111 pan 0 0 zoom 0 bearing 208.33333333333334 pitch 31.25
+= 1 -
+at 144
+tick
+= 1 -
+script 1-1137
+axes 1 1 1 1
+= set
+two_finger_tap 1 -1 0
+= set
+headroom -0.5 0.5
+modes 0 0 0
+= 0 -
+at 40
+down 1 1 300 260 2 1 1 0
+> delta 1
+= 1 - tick 540
+move 1 303 280
+> delta 2 bearing 1.5 pitch -10
+= 1 active
+down 2 1 360 260 2 0 1 0
+= 1 -
+at 48
+move 1 306 280
+= 0 -
+move 1 305 280
+= 0 -
+at 64
+up 2 360 259
+= 1 -
+move 1 305 277
+= 0 -
+down 3 1 390 259 2 1 1 0
+= 1 -
+at 80
+move 1 305 268
+= 0 -
+move 3 390 250
+= 0 -
+at 120
+move 1 305 268
+= 0 -
+move 3 390 250
+= 0 -
+at 160
+up 1 305 268
+= 1 -
+at 176
+confirm 1
+= 0 -
+at 192
+move 3 390 238
+= 0 -
+at 200
+move 3 386.5 258
+= 0 -
+at 240
+move 3 386.5 246
+= 0 -
+at 248
+up 3 391.5 246
+> delta 3 id 7450488102578185587
+= 1 -
+at 256
+down 4 1 396.5 243 2 1 0 0
+> delta 1
+= 1 - tick 756
+at 272
+down 5 1 426.5 243 2 1 0 1
+= 1 -
+at 312
+up 5 423.5 242
+= 1 -
+at 328
+decide 4 0
+= 0 -
+at 344
+cancel 4
+> delta 4 id 7450488102578185587
+= 1 -
+at 384
+down 6 1 336.5 251 2 1 1 0
+> delta 1
+= 1 - tick 884
+at 392
+move 6 333 247.5
+= 1 - tick 884
+at 408
+cancel 6
+> delta 4 id 7450488102578185587
+= 1 -
+at 408
+tick
+= 1 -
+script 1-1152
+at 1000
+at 1016
+down 1 0 300 200 2 1 1 0
+> delta 1
+= 1 - tick 1516
+at 1316
+move 1 300 180
+> delta 2 pitch 10
+= 1 active
+at 1415
+move 1 300 178
+> delta 2 pitch 1
+= 1 active
+at 1416
+up 1 300 178
+> delta 3 id 7450488102578185587 release 11111 pan 0 0 zoom 0 bearing 0 pitch 10
+= 1 -
+down 2 0 291 173 2 1 1 0
+> delta 1
+= 1 - tick 1916
+at 1715
+move 2 291 174
+= 1 - tick 1916
+at 2014
+decide 2 0
+= 0 - tick 1916
+at 2113
+up 2 231 174
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - long_press 2 at 291 174
+at 2414
+modes 0 1 0
+= 0 -
+at 2714
+delta 1 0 0 0 3 0 -
+> delta 1
+= 1 - frame
+at 2715
+delta 1 0 0 0.1 0 0 -
+= 1 - frame
+at 2731
+down 3 0 231 174 2 1 1 0
+= 1 - tick 3231
+at 3030
+move 3 231 174
+= 1 - tick 3231
+at 3330
+decide 3 4
+= 0 - tick 3231
+at 3430
+tick
+= 1 - long_press 3 at 231 174
+script 1-1166
+axes 0 0 0 1
+= set
+deltas 0 0.1 0
+= set
+at 1000
+at 1008
+delta 1 -10 0 0.1 -10 2 -
+> delta 1
+> delta 2 pitch 2 discrete
+= 1 - tick 1008
+down 1 0 300 260 2 1 1 0
+= 1 - tick 1508
+at 1024
+move 1 295 220
+> delta 2 pitch 20
+= 1 active
+at 1040
+up 1 295 220
+> delta 3 id 7450488102578185587 release 00011 pan 0 0 zoom 0 bearing 0 pitch 625
+= 1 -
+down 2 0 295 220 2 1 1 0
+> delta 1
+= 1 - tick 1540
+at 1048
+move 2 292 160
+> delta 2 pitch 30
+= 1 active
+at 1056
+decide 2 4
+= 0 active
+move 2 297 148
+> delta 2 pitch 6
+= 1 active
+at 1072
+move 2 237 151
+> delta 2 pitch -1.5
+= 1 active
+at 1080
+axes 0 0 0 0
+= set
+pinch 1 0 1 1 1 1 1 -0.5
+= set
+decide 99 2
+= 0 -
+at 1096
+move 2 242 148
+= 1 -
+at 1104
+move 2 242 151
+= 1 -
+at 1112
+down 3 0 295 140 2 1 1 0
+= 0 -
+up 2 242 151
+> delta 3 id 7450488102578185587 release 00001 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 -
+at 1128
+move 3 307 120
+= 0 -
+at 1136
+move 3 310.5 120
+= 0 -
+move 3 314 180
+= 0 -
+move 3 314 180
+= 0 -
+at 1176
+move 3 314 180
+= 0 -
+up 3 314 180
+= 0 -
+at 1192
+down 4 0 314 120 2 1 1 0
+> delta 1
+= 1 - tick 1692
+at 1208
+move 4 254 120
+= 1 -
+at 1224
+up 4 254 120
+> delta 3 id 7450488102578185587 release 00001 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 -
+down 5 0 259 120 2 1 0 0
+> delta 1
+= 1 - tick 1724
+at 1324
+tick
+= 1 - tick 1724
+script 1-1203
+axes 1 1 0 0
+= set
+pinch 1 1 1 1 0 1 1 -0.5
+= set
+box_zoom 0 0
+= set
+headroom -2 -1
+at 1000
+at 1100
+delta 1 -10 0 inf 0 0 100 100
+> delta 1
+= 1 - frame
+at 1116
+down 1 1 300 200 1 1 1 0
+= 1 - tick 1616
+at 1316
+move 1 300 205
+= 1 - tick 1616
+at 1416
+down 2 1 400 200 1 1 1 0
+= 1 -
+at 1516
+up 2 400 200
+= 1 -
+at 1716
+up 1 260 205
+> delta 3 id 7450488102578185587
+= 1 -
+at 1732
+down 3 1 260 205 1 1 0 0
+> delta 1
+= 1 - tick 2232
+at 1832
+cancel 3
+> delta 4 id 7450488102578185587
+= 1 -
+at 1848
+fling -200 0 0 0 0 -
+> delta 1
+> delta 3 id 7450488102578185587 release 11000 pan -200 0 zoom 0 bearing 0 pitch 0
+= 1 -
+at 1864
+down 4 1 260 210 1 1 1 0
+> delta 1
+= 1 - tick 2364
+at 2064
+tick
+= 1 - tick 2364
+at 2114
+move 4 301 198
+= 0 -
+at 2214
+cancel 4
+> delta 4 id 7450488102578185587
+= 1 -
+at 2264
+down 5 1 301 198 1 1 1 0
+> delta 1
+= 1 - tick 2764
+at 2464
+move 5 301 138
+= 0 -
+at 2514
+tick
+= 1 -
+at 2714
+down 6 1 301 198 1 1 1 0
+= 1 -
+at 2730
+cancel 5
+> delta 4 id 7450488102578185587
+= 1 -
+at 2930
+decide 6 4
+= 0 -
+at 3030
+down 7 1 361 138 1 1 1 0
+> delta 1
+= 1 -
+at 3046
+move 6 296 198
+= 0 -
+move 7 366 138
+= 0 -
+at 3246
+move 6 336 207
+= 0 -
+at 3446
+cancel 6
+> delta 4 id 7450488102578185587
+= 1 -
+at 3462
+up 7 366 138
+= 1 -
+at 3478
+down 8 1 366 138 1 1 1 0
+> delta 1
+= 1 - tick 3978
+at 3978
+tick
+= 1 - long_press 8 at 366 138
+script 1-1210
+axes 0 1 1 0
+= set
+drag 1 -0.25 0.25 1
+= set
+two_finger_tap 1 0 0
+= set
+deltas 100 0.1 400
+= set
+metrics 20 3 10 300 100 0 25 10
+= set
+at 16
+down 1 1 300 200 0 1 1 0
+> delta 1
+= 1 - tick 116
+at 32
+drag 1 0.5 0.25 1
+= set
+pinch 0 1 1 1 1 1 1 0.25
+= set
+deltas 100 0.25 400
+= set
+delta 1 0 5 0 -10 2 100 300
+= 1 - frame
+at 48
+down 2 1 300 200 0 0 1 0
+= 1 -
+at 64
+move 1 300 192
+= 0 -
+move 2 300 208
+= 0 -
+at 80
+move 2 300 205
+= 0 -
+at 96
+move 1 300 194
+= 0 -
+at 112
+up 2 300 205
+= 1 -
+at 128
+move 1 300 182
+= 0 -
+at 144
+down 3 1 400 125 0 0 1 0
+= 1 -
+at 160
+move 1 300 187
+= 0 -
+at 176
+move 1 300 187
+= 0 -
+at 192
+move 1 300 185
+= 0 -
+move 3 400 123
+= 0 -
+at 208
+move 1 300 176
+= 0 -
+move 3 400 132
+= 0 -
+at 708
+tick
+= 1 -
+script 1-1403
+axes 1 1 1 1
+= set
+tap_drag 1 0.0078125 0
+= set
+metrics 8 3 10 300 500 0 0 2
+= set
+at 100
+down 1 0 300 205 4 1 1 0
+> delta 1
+= 1 - tick 600
+at 116
+decide 99 3
+= 0 - tick 600
+at 216
+move 1 299 245
+= 1 - from 300 205 drag_pending 1 at 299 245
+at 232
+move 1 299 245
+= 1 -
+at 332
+tick
+= 1 -
+script 1-1414
+pinch 0 1 1 1 0 0 1 0.25
+= set
+at 16
+stop
+= 0 -
+at 32
+tick
+= 1 -
+at 48
+step_to 0 1 1 0
+> update 2 3 zoom 11 bearing 12 velocity 1.5
+= - -
+at 64
+down 1 1 300 200 4 1 1 0
+> delta 1
+= 1 - tick 564
+at 80
+move 1 301 140
+= 1 - from 300 200 drag_pending 1 at 301 140
+at 96
+down 2 1 300 120 4 1 0 0
+= 1 -
+at 112
+move 1 300 120
+= 1 -
+at 128
+move 2 292 120
+= 1 -
+at 144
+move 2 280 120
+> delta 2 scale 2.5 anchor 290 120
+= 1 active
+at 160
+up 1 300 120
+= 1 -
+at 176
+up 2 280 120
+> delta 3 id 7450488102578185587 release 11111 pan 0 0 zoom 13.770084321743358 at 290 120 bearing 0 pitch 0
+= 1 -
+at 192
+tick
+= 1 -
+at 208
+down 3 1 280 120 4 1 1 0
+> delta 1
+= 1 - tick 708
+at 224
+decide 3 4
+= 0 - tick 708
+at 240
+down 4 1 380 120 4 1 1 0
+= 1 -
+at 740
+tick
+= 1 -
+script 1-1421
+tap_drag 0 0.0078125 1
+= set
+box_zoom 1 0
+= set
+at 1000
+at 1016
+delta 0 0 0 0 0 0 -
+= 0 -
+at 1032
+step_to 0 1 0 0
+> update 2 3 zoom 11 velocity 1.5
+= - -
+at 1232
+down 1 1 300 192 3 1 1 0
+> delta 1
+= 1 - tick 1732
+at 1248
+move 1 300 192
+= 1 - tick 1732
+at 1448
+cancel 1
+> delta 4 id 7450488102578185587
+= 1 -
+at 1498
+down 2 1 360 192 3 1 1 0
+> delta 1
+= 1 - tick 1998
+at 1698
+move 2 320 204
+= 1 active box 360 192 to 320 204
+at 1714
+up 2 320 204
+> delta 3 id 7450488102578185587
+> update 0 3 center 3.6 1.92 zoom 0.7999999999999999
+= 1 -
+at 1730
+down 3 1 328 209 3 1 1 0
+> delta 1
+= 1 - tick 2230
+at 1830
+tick
+= 1 - tick 2230
+script 1-1439
+axes 0 0 0 1
+= set
+at 40
+delta 0 5 0 0.2 -10 0 -
+= 0 -
+at 80
+down 1 1 295 200 4 1 1 0
+> delta 1
+= 1 - tick 580
+at 120
+down 2 1 395 230 4 1 1 0
+= 1 -
+at 160
+move 1 295 200
+= 1 -
+move 2 395 230
+= 1 -
+at 200
+move 1 295 200
+= 1 -
+at 700
+tick
+= 1 -
+script 1-1573
+pinch 0 0 1 1 0 0 0 -0.5
+= set
+box_zoom 1 500
+= set
+metrics 8 3 40 100 500 0 5 10
+= set
+at 1000
+at 1016
+down 1 2 295 200 4 1 1 0
+> delta 1
+= 1 - tick 1516
+at 1032
+cancel 1
+> delta 4 id 7450488102578185587
+= 1 -
+at 1048
+down 2 2 295 200 4 0 1 0
+> delta 1
+= 1 - tick 1548
+at 1064
+move 2 295 200
+= 1 - tick 1548
+at 1080
+move 2 290 188
+= 1 - from 295 200 drag_pending 2 at 290 188
+at 1096
+move 2 282 186
+= 1 -
+at 1112
+up 2 282 186
+> delta 3 id 7450488102578185587
+= 1 -
+at 1128
+delta 1 -10 0 0 -10 2 -
+> delta 1
+= 1 - frame
+at 1144
+delta 1 -10 0 0 -10 -5 250.5 300
+= 1 - frame
+at 1160
+tick
+> delta 2 offset -1.820120801932569 0 bearing -1.820120801932569 pitch 0.002040006461561033 anchor 250.5 300 discrete
+= 1 - frame
+at 1176
+down 3 2 287 186 4 1 1 0
+= 1 - tick 1676
+at 1192
+up 3 287 186
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 1292 tap 3 at 287 186
+at 1208
+down 4 2 287 186 4 0 1 0
+> delta 1
+= 1 - tick 1708
+at 1224
+move 4 292 186
+= 1 - tick 1708
+at 1240
+up 4 292 186
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+> delta 1
+= 1 - frame tap 4 at 287 186 double_tap 4 at 287 186
+at 1256
+down 5 2 287 195 4 0 1 0
+= 1 - tick 1756
+at 1272
+move 5 287 207
+= 1 - from 287 195 drag_pending 5 at 287 207
+at 1288
+move 5 287 166
+= 1 -
+at 1788
+tick
+= 1 -
+script 1-1574
+pinch 1 1 1 1 1 0 1 -0.5
+= set
+metrics 0 0 40 300 100 0.1 0 2
+= set
+at 200
+delta 1 0 0 1.5 0 0 -
+> delta 1
+= 1 - frame
+at 230
+tick
+> delta 2 scale 1.2126673499406324 discrete
+= 1 - frame
+at 529
+delta 1 5 0 0 -10 0 250.5 300
+= 1 - frame
+delta 1 -10 0 -0.5 -10 2 -
+= 1 - frame
+at 630
+delta 1 5 0 0 3 0 250.5 300
+= 1 - frame
+at 670
+delta 1 0 0 0 3 0 -
+= 1 - frame
+at 670
+tick
+> delta 2 scale 1.6028505006316955 pitch 1.8859092446351526 discrete
+= 1 - frame
+script 1-1610
+double_tap 1 1 1
+= set
+deltas 100 1 200
+= set
+metrics 0 0 10 0 100 0 0 2
+= set
+modes 0 1 0
+= 0 -
+at 40
+delta 1 0 0 0 0 0 250.5 300
+= 0 -
+at 56
+end
+= 0 -
+at 206
+down 1 1 360 200 3 1 1 0
+> delta 1
+= 1 - tick 306
+at 222
+move 1 356.5 192
+= 1 active box 360 200 to 356.5 192
+at 372
+up 1 356.5 192
+> delta 3 id 7450488102578185587
+> update 1 3 center 3.6 2 zoom -0.8350000000000001 duration 500 easing 0.5133151609733839 id 7450488102578185587
+= 1 -
+at 388
+down 2 1 416.5 192 3 1 1 0
+> delta 1
+= 1 - tick 488
+at 404
+move 2 413 192
+= 1 active box 416.5 192 to 413 192
+at 412
+move 2 372 197
+= 1 active box 416.5 192 to 372 197
+at 420
+move 2 372 202
+= 1 active box 416.5 192 to 372 202
+at 570
+move 2 372 202
+= 1 active box 416.5 192 to 372 202
+at 870
+move 2 372 198.5
+= 1 active box 416.5 192 to 372 198.5
+at 900
+axes 0 0 0 0
+= set
+tap_drag 1 0.0078125 1
+= set
+metrics 0 0 10 100 300 0 25 2
+= set
+move 2 374 198.5
+= 1 -
+at 901
+down 3 1 566.5 112 3 1 0 0
+= 1 -
+at 917
+move 2 376 198.5
+= 0 -
+at 1417
+move 2 384 198.5
+= 0 -
+move 3 574.5 112
+= 0 -
+at 1717
+move 2 384 193.5
+= 0 -
+move 3 574.5 117
+= 0 -
+at 1718
+move 2 384 196.5
+= 0 -
+move 3 574.5 120
+= 0 -
+at 1734
+move 2 384 176.5
+= 0 -
+at 1934
+move 2 384 176.5
+= 0 -
+move 3 574.5 120
+= 0 -
+at 1950
+move 3 554.5 140
+= 0 -
+at 2250
+up 3 554.5 140
+= 1 -
+at 2280
+up 2 384 176.5
+> delta 3 id 7450488102578185587
+= 1 -
+at 2310
+pinch 1 1 1 1 0 1 0 -0.5
+= set
+tap_drag 1 -0.02 1
+= set
+metrics 20 0 40 300 300 0.5 0 10
+= set
+down 4 1 384 185.5 3 0 0 0
+> delta 1
+= 1 - tick 2610
+at 2810
+tick
+= 1 - long_press 4 at 384 185.5
+script 1-1664
+tap_drag 1 0.0078125 0
+= set
+double_tap 1 0 1
+= set
+metrics 0 3 40 100 100 0 0 2
+= set
+headroom 0 0
+at 1000
+at 1100
+down 1 1 300 200 3 1 1 1
+> delta 1
+= 1 - tick 1200
+at 1300
+move 1 309 195
+= 1 active box 300 200 to 309 195
+at 1350
+cancel 1
+> delta 4 id 7450488102578185587
+= 1 -
+at 1450
+down 2 1 350 195 3 0 1 0
+> delta 1
+= 1 - tick 1550
+at 1650
+up 2 350 195
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - long_press 2 at 350 195
+at 1750
+tick
+= 1 -
+at 2250
+tick
+= 1 -
+script 1-1703
+tap_drag 0 0.0078125 0
+= set
+at 16
+down 1 1 301 205 3 1 0 0
+> delta 1
+= 1 - tick 516
+up 1 301 205
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 316 tap 1 at 301 205
+down 2 1 281 197 3 1 1 0
+> delta 1
+= 1 - tick 516
+at 24
+move 2 221 177
+= 1 active box 281 197 to 221 177
+at 32
+move 2 221 178
+= 1 active box 281 197 to 221 178
+at 48
+down 3 1 431 197 3 1 0 1
+= 1 active
+at 88
+move 2 221 218
+> delta 2 offset 0 20 anchor 326 207.5
+= 1 active
+at 104
+down 4 1 431 227 3 1 1 0
+= 1 -
+at 112
+move 2 221 217
+= 0 -
+at 120
+cancel 4
+> delta 4 id 7450488102578185587
+= 1 -
+at 160
+move 2 229 217
+= 0 -
+move 3 439 197
+= 0 -
+at 200
+decide 2 0
+= 0 -
+at 300
+tick
+= 1 -
+script 1-1715
+drag 1 0 -0.5 1
+= set
+modes 0 0 0
+= 0 -
+tick
+= 1 -
+down 1 0 300 200 1 1 1 0
+> delta 1
+= 1 - tick 500
+at 16
+up 1 300 200
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 316 tap 1 at 300 200
+at 56
+down 2 0 300 200 1 1 1 0
+> delta 1
+= 1 - tick 556
+at 72
+move 2 300 205
+> delta 2 scale 1.0274459491187637
+= 1 active
+at 112
+up 2 300 205
+> delta 3 id 7450488102578185587 release 11111 pan 0 0 zoom 0.6975446428571428 bearing 0 pitch 0
+= 1 -
+at 128
+down 3 0 300 205 1 1 1 0
+> delta 1
+= 1 - tick 628
+at 136
+move 3 320 205
+= 0 -
+at 176
+move 3 361 204
+= 0 -
+at 184
+move 3 369 195
+= 0 -
+move 3 369 235
+= 0 -
+at 284
+tick
+= 1 -
+script 1-1734
+two_finger_tap 0 2 0
+= set
+deltas 200 0.1 200
+= set
+at 16
+down 1 1 320 202 4 1 1 0
+> delta 1
+= 1 - tick 516
+move 1 319 202
+= 1 - tick 516
+at 24
+move 1 360 190
+= 1 - from 320 202 drag_pending 1 at 360 190
+at 32
+move 1 363.5 190
+= 1 -
+at 48
+down 2 1 380 122 4 1 1 0
+= 1 -
+at 48
+tick
+= 1 -
+script 1-1735
+at 1000
+modes 1 0 1
+= 0 -
+at 1008
+down 1 1 309 201 1 1 1 0
+> delta 1
+= 1 - tick 1508
+at 1109
+down 2 1 409 231 1 1 1 0
+= 1 -
+at 1159
+up 2 409 219
+= 1 -
+at 1260
+move 1 300 201
+= 0 -
+at 1410
+up 1 300 192
+> delta 3 id 7450488102578185587
+= 1 -
+at 1410
+tick
+= 1 -
+script 1-1769
+axes 1 1 1 1
+= set
+double_tap 1 -2 0
+= set
+metrics 20 0 40 300 100 0.5 25 2
+= set
+at 1000
+modes 0 1 0
+= 0 -
+at 1016
+down 1 2 300 200 3 1 1 0
+> delta 1
+= 1 - tick 1116
+at 1032
+move 1 301 200
+= 1 - tick 1116
+at 1048
+move 1 342 205
+= 1 active box 300 200 to 342 205
+at 1064
+up 1 342 225
+> delta 3 id 7450488102578185587
+> update 1 3 center 3 2 zoom 2.92 duration 500 easing 0.5133151609733839 id 7450488102578185587
+= 1 -
+at 1080
+down 2 2 343 225 3 1 1 0
+> delta 1
+= 1 - tick 1180
+at 1080
+tick
+= 1 - tick 1180
+script 1-1775
+axes 1 0 1 0
+= set
+double_tap 1 0.5 0
+= set
+deltas 100 0.25 100
+= set
+modes 0 0 0
+= 0 -
+modes 1 0 0
+= 0 -
+down 1 0 300 212 0 1 0 0
+> delta 1
+= 1 - tick 500
+at 40
+move 1 305 212
+> delta 2 bearing 2.5
+= 1 active
+at 56
+move 1 305 171
+= 1 active
+at 72
+up 1 306 171
+> delta 3 id 7450488102578185587 release 10101 pan 0 0 zoom 0 bearing 34.72222222222222 pitch 0
+= 1 -
+at 72
+tick
+= 1 -
+script 1-1783
+axes 1 1 1 1
+= set
+box_zoom 1 0
+= set
+deltas 0 1 400
+= set
+at 1000
+at 1016
+down 1 1 300 200 0 1 1 0
+> delta 1
+= 1 - tick 1516
+at 1032
+down 2 1 330 120 0 1 1 0
+= 1 -
+at 1048
+move 1 300 199
+= 1 -
+move 2 330 121
+= 1 -
+at 1064
+up 2 330 129
+= 1 -
+at 1080
+move 1 240 199
+> delta 2 offset -60 -1 anchor 240 199
+= 1 active
+at 1080
+tick
+= 1 active
+script 1-1809
+axes 0 0 0 1
+= set
+pinch 1 0 1 1 1 1 0 0.25
+= set
+at 1000
+at 1100
+delta 1 0 0 0 0 2 -
+> delta 1
+= 1 - frame
+at 1300
+down 1 0 298 201 0 1 1 1
+= 1 - tick 1800
+at 1400
+move 1 295 201
+= 1 - tick 1800
+at 1500
+move 1 298 201
+= 1 - tick 1800
+at 1516
+up 1 298 201
+> delta 3 id 7450488102578185587 release 00010 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 1816 tap 1 at 298 201
+at 1532
+delta 0 0 0 0.2 3 0 -
+= 0 - tick 1816
+at 1732
+down 2 0 300 200 0 1 1 0
+> delta 1
+= 1 - tick 2232
+at 1782
+move 2 298 200
+= 1 - tick 2232
+at 1798
+move 2 339 209
+= 0 -
+at 2298
+tick
+= 1 -
+script 1-1944
+axes 1 1 0 0
+= set
+drag 1 0.5 0.25 0
+= set
+pinch 1 0 1 1 1 1 1 0.25
+= set
+tap_drag 0 -0.02 1
+= set
+double_tap 1 0.5 1
+= set
+two_finger_tap 1 0 1
+= set
+at 16
+step_to 0 0 1 0
+> update 2 3 bearing 12 velocity 1.5
+= - -
+at 20
+down 1 1 300 198 1 1 1 0
+> delta 1
+= 1 - tick 520
+at 36
+down 2 1 330 228 1 1 1 0
+= 1 -
+at 236
+move 1 300 198
+= 1 -
+move 2 330 228
+= 1 -
+at 276
+move 1 300 198
+= 1 -
+move 2 330 228
+= 1 -
+at 276
+tick
+= 1 -
+script 1-1970
+tap_drag 1 -0.02 0
+= set
+box_zoom 1 0
+= set
+metrics 20 3 10 300 500 0.1 0 2
+= set
+at 1000
+modes 0 1 0
+= 0 -
+at 1016
+down 1 1 299 200 0 1 1 0
+> delta 1
+= 1 - tick 1516
+at 1032
+down 2 1 299 200 0 1 1 0
+= 1 -
+at 1048
+move 1 298 200
+= 1 -
+at 1064
+move 2 311 203.5
+= 1 -
+at 1080
+decide 1 2
+= 0 -
+at 1096
+move 1 298 201
+= 1 -
+at 1112
+decide 1 0
+= 0 -
+at 1128
+move 1 298 196
+= 1 -
+move 2 311 198.5
+= 1 -
+at 1144
+move 1 297 196
+= 1 -
+move 2 312 198.5
+= 1 -
+at 1160
+move 2 372 198.5
+> delta 2 offset 30 0 scale 4.934708841598595 anchor 334.5 197.25
+= 1 active
+at 1176
+up 2 372 198.5
+= 1 active
+at 1192
+move 1 297 156
+> delta 2 offset 0 -40 anchor 297 156
+= 1 active
+at 1192
+tick
+= 1 active
+script 1-2075
+deltas 0 0.1 100
+= set
+at 1000
+at 1016
+down 1 1 259 200 4 1 1 0
+> delta 1
+= 1 - tick 1516
+at 1032
+up 1 259 200
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 1332 tap 1 at 259 200
+at 1048
+delta 1 0 0 0 0 2 -
+> delta 1
+> delta 2 pitch 2 discrete
+= 1 - tick 1148
+at 1064
+tick
+= 1 - tick 1148
+at 1080
+down 2 1 262 200 4 1 0 0
+= 1 - tick 1580
+at 1096
+up 2 221 200
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+> delta 1
+> delta 2 scale 2 anchor 262 200 discrete
+= 1 - tick 1196 tap 2 at 262 200 double_tap 2 at 262 200
+at 1112
+down 3 1 281 212 4 1 0 0
+= 1 - tick 1612
+at 1128
+up 3 281 212
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 1428 tap 3 at 281 212
+at 1144
+down 4 1 321 212 4 1 0 0
+> delta 1
+= 1 - tick 1644 single_tap 3 at 281 212
+at 1144
+tick
+= 1 - tick 1644
+script 1-2076
+metrics 0 0 10 300 300 0.1 25 0
+= set
+modes 0 1 0
+= 0 -
+at 16
+pinch 1 1 1 0 0 0 0 -0.5
+= set
+two_finger_tap 1 2 0
+= set
+deltas 200 1 0
+= set
+confirm 0
+= 0 -
+at 32
+modes 1 0 1
+= 0 -
+at 48
+delta 1 0 0 -0.5 0 0 250.5 100
+> delta 1
+= 1 - frame
+at 64
+axes 1 1 1 1
+= set
+drag 1 0.5 -0.5 0
+= set
+deltas 100 0.25 100
+= set
+delta 0 0 20 0 0 0 -
+> delta 2 offset 0 20
+= 1 - frame
+at 80
+delta 0 0 0 0 0 0 400 100
+= 0 - frame
+at 580
+tick
+> delta 2 scale 0.8408964152537145 anchor 250.5 100 discrete
+= 1 - frame
+script 1-2095
+axes 1 0 0 1
+= set
+pinch 1 1 1 1 0 1 1 -0.5
+= set
+deltas 200 0.1 0
+= set
+modes 1 0 1
+= 0 -
+at 8
+fling 0 0 0 90 0 100 300
+= 0 -
+at 24
+delta 1 0 0 0 0 0 -
+= 0 -
+at 32
+down 1 2 305 208 2 1 1 0
+> delta 1
+= 1 - tick 532
+move 1 314 208
+= 1 active
+at 40
+move 1 374 206
+> delta 2 pitch 1
+= 1 active
+at 80
+move 1 376 214
+> delta 2 pitch -4
+= 1 active
+at 120
+move 1 368 215
+> delta 2 pitch -0.5
+= 1 active
+at 220
+tick
+= 1 active
+script 1-2220
+box_zoom 1 250
+= set
+modes 0 0 0
+= 0 -
+at 16
+delta 1 0 0 0 -10 0 -
+> delta 1
+= 1 - frame
+at 32
+fling -200 0 1 0 0 -
+> delta 3 id 7450488102578185587 release 11110 pan -200 0 zoom 1 bearing 0 pitch 0
+= 1 - frame
+at 48
+tick
+> delta 2
+> delta 2 bearing -2.063616009587379 discrete
+= 1 - frame
+at 64
+delta 1 -10 0 0 -10 -5 250.5 100
+= 1 - frame
+at 80
+delta 1 0 0 0 0 0 -
+= 0 - frame
+at 96
+delta 1 0 0 0 3 -5 -
+= 1 - frame
+at 112
+delta 0 -10 0 0 0 0 -
+> delta 2 offset -10 0
+= 1 - frame
+at 128
+delta 1 0 20 0 3 0 250.5 100
+= 1 - frame
+at 144
+end
+> delta 3 id 7450488102578185587 release 11111 pan -104.16666666666667 0 zoom 0 bearing 0 pitch 0
+= 1 - frame
+at 144
+tick
+> delta 2
+> delta 2 offset -6.82540506014571 1.3282499438866173 bearing -2.7435545614310346 anchor 250.5 100 discrete
+> delta 2 pitch -4.867063134318007 discrete
+= 1 - frame
+script 1-2233
+drag 0 0.5 0 0
+= set
+deltas 200 0.1 200
+= set
+delta 0 0 5 1.5 3 0 -
+> delta 1
+> delta 2 offset 0 5 scale 1.0717734625362931 bearing 3
+= 1 - tick 200
+at 40
+down 1 0 300 200 2 0 0 0
+= 1 - tick 540
+at 48
+move 1 303.5 197
+> delta 2 bearing 1.75 anchor 300 200
+= 1 active
+at 56
+up 1 303.5 197
+> delta 3 id 7450488102578185587 release 11111 pan 0 0 zoom 0 bearing 109.375 at 300 200 pitch 0
+= 1 -
+at 556
+tick
+= 1 -
+script 1-2269
+tap_drag 1 -0.02 1
+= set
+metrics 8 0 40 300 300 0.5 5 10
+= set
+headroom -3 0.25
+at 1000
+at 1200
+down 1 1 288 212 3 1 1 0
+> delta 1
+= 1 - tick 1500
+at 1400
+down 2 1 388 212 3 1 1 0
+= 1 -
+at 1450
+move 2 368 210
+= 1 -
+at 1550
+move 1 288 212
+> delta 2 offset -10 -1 anchor 328 211
+= 1 active
+at 1566
+down 3 1 288 212 3 1 1 0
+= 1 -
+at 1616
+move 2 377 210
+= 0 -
+at 1616
+tick
+= 1 -
+script 1-2275
+tap_drag 0 0.0078125 1
+= set
+double_tap 1 0 0
+= set
+box_zoom 1 0
+= set
+at 4
+delta 0 0 20 0 0 2 250.5 100
+> delta 1
+> delta 2 offset 0 20 pitch 2 anchor 250.5 100
+= 1 - tick 204
+at 8
+down 1 1 300 200 4 1 1 0
+= 1 - tick 508
+up 1 300 200
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 308 tap 1 at 300 200
+at 108
+down 2 1 300 200 4 0 1 0
+> delta 1
+= 1 - tick 608
+at 308
+decide 2 4
+= 0 - tick 608
+at 348
+up 2 300 200
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tap 2 at 300 200 double_tap 2 at 300 200
+at 364
+tick
+= 1 -
+at 380
+down 3 1 300 201 4 1 1 0
+> delta 1
+= 1 - tick 880
+at 880
+up 3 300 201
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - long_press 3 at 300 201
+at 910
+down 4 1 300 201 4 1 1 0
+> delta 1
+= 1 - tick 1410
+at 1209
+move 4 291 201
+= 1 - from 300 201 drag_pending 4 at 291 201
+at 1217
+move 4 292 201
+= 1 -
+at 1516
+move 4 288.5 206
+= 1 -
+at 2016
+tick
+= 1 -
+script 1-2294
+axes 0 0 0 0
+= set
+drag 0 0 -0.5 0
+= set
+pinch 1 1 1 1 1 0 1 -0.5
+= set
+modes 1 0 0
+= 0 -
+at 40
+delta 1 0 0 0.2 -10 0 -
+= 0 -
+at 56
+down 1 1 295 200 0 1 1 0
+> delta 1
+= 1 - tick 556
+at 72
+move 1 275 200
+= 1 -
+at 88
+move 1 284 199
+= 1 -
+at 88
+tick
+= 1 -
+script 1-2304
+axes 0 1 1 0
+= set
+pinch 1 1 0 1 1 1 0 -0.5
+= set
+deltas 100 0.25 100
+= set
+metrics 20 3 40 100 100 0.5 25 2
+= set
+modes 0 0 1
+= 0 -
+at 16
+step_to 0 1 1 1
+> update 2 3 zoom 11 bearing 12 pitch 13 velocity 1.5
+= - -
+at 32
+down 1 1 300 203 4 1 1 0
+> delta 1
+= 1 - tick 132
+at 48
+move 1 300 223
+= 1 - tick 132
+at 64
+down 2 1 300 233 4 1 1 0
+= 1 -
+at 80
+move 1 300 218
+= 1 -
+move 2 300 228
+= 1 -
+at 96
+move 1 303.5 218
+= 1 -
+move 2 303.5 228
+= 1 -
+at 112
+decide 2 1
+= 0 -
+at 128
+move 1 303.5 258
+= 1 -
+move 2 303.5 268
+= 1 -
+at 144
+move 2 305.5 268
+= 1 -
+at 160
+move 1 312.5 258
+= 1 -
+move 2 296.5 268
+> delta 2 scale 1.5457236961910246
+= 1 active
+at 176
+delta 0 -10 20 0.2 0 -5 -
+> delta 2 scale 1.148698354997035
+= 1 active tick 276
+at 192
+up 2 296.5 268
+= 1 - tick 276
+at 692
+tick
+= 1 -
+script 1-2389
+axes 1 1 1 1
+= set
+drag 1 0 0 1
+= set
+tap_drag 1 0.0078125 1
+= set
+at 16
+fling 0 0 1 90 0 -
+> delta 1
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 1 bearing 90 pitch 0
+= 1 -
+at 32
+down 1 2 303 200 0 1 1 1
+> delta 1
+= 1 - tick 532
+at 48
+up 1 303 191
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 348 tap 1 at 303 200
+at 64
+down 2 1 303 194.5 0 1 1 0
+> delta 1
+= 1 - tick 564 single_tap 1 at 303 200
+at 80
+fling 0 0 0 90 0 400 300
+= 0 - tick 564
+at 96
+move 2 303 235.5
+> delta 2 offset 0 41 anchor 303 235.5
+= 1 active
+at 112
+down 3 1 453 194.5 0 1 1 0
+= 1 active
+at 128
+move 2 303 194.5
+> delta 2 offset 0 -20.5 anchor 378 194.5
+= 1 active
+move 3 453 153.5
+> delta 2 offset 0 -20.5 anchor 378 174
+= 1 active
+at 144
+up 3 453 153.5
+= 1 active
+at 160
+move 2 303 194.5
+= 1 active
+at 176
+down 4 1 603 153.5 0 1 1 1
+= 1 active
+at 192
+move 2 303 194.5
+= 1 active
+at 208
+move 2 243 194.5
+> delta 2 offset -30 0 scale 1.1966338042482592 anchor 423 174
+= 1 active
+at 224
+move 2 243 203.5
+> delta 2 offset 0 4.5 scale 1.0031144134740817 anchor 423 178.5
+= 1 active
+move 4 603 162.5
+> delta 2 offset 0 4.5 scale 0.99689525598252 anchor 423 183
+= 1 active
+at 240
+move 2 255 203.5
+> delta 2 offset 6 0 scale 0.9671007479912624 anchor 429 183
+= 1 active
+at 256
+move 4 603 163.5
+> delta 2 offset 0 0.5 scale 0.9996701007324813 anchor 429 183.5
+= 1 active
+at 272
+up 4 603 163.5
+= 1 active
+at 288
+move 2 243 191.5
+> delta 2 offset -12 -12 anchor 243 191.5
+= 1 active
+at 304
+down 5 1 603 193.5 0 1 0 0
+= 1 active
+at 320
+move 2 243 131.5
+> delta 2 offset 0 -30 bearing -9.453440740569498 anchor 423 162.5
+= 1 active
+at 336
+move 2 246.5 131.5
+> delta 2 offset 1.75 0 bearing -0.09405959106350317 anchor 424.75 162.5
+= 1 active
+at 352
+metrics 8 0 10 300 300 0 5 2
+= set
+move 5 612 193.5
+> delta 2 offset 4.5 0 scale 1.0245131546633848 bearing 0.23833106082825722 anchor 429.25 162.5
+= 1 active
+at 368
+up 5 612 193.5
+= 1 active
+at 384
+move 2 246.5 119.5
+> delta 2 offset 0 -12 anchor 246.5 119.5
+= 1 active
+at 400
+up 2 246.5 119.5
+> delta 3 id 7450488102578185587 release 11111 pan 0 0 at 429 183.5 zoom 0 at 429 183.5 bearing 0 pitch 0
+= 1 -
+at 416
+fling 0 0 0 nan 0 -
+= 0 -
+at 416
+tick
+= 1 -
+script 1-2432
+axes 0 0 1 0
+= set
+two_finger_tap 1 -1 0
+= set
+deltas 100 0.1 200
+= set
+at 8
+delta 1 5 0 0 -10 0 100 300
+> delta 1
+= 1 - frame
+at 48
+down 1 2 300 200 3 1 0 0
+= 1 - tick 548
+at 64
+fling 0 0 0 90 0 100 100
+= 0 - tick 548
+at 80
+move 1 291 241
+= 0 -
+at 120
+down 2 2 330 230 3 1 1 0
+= 0 -
+at 128
+decide 2 0
+= 0 -
+at 136
+move 1 291 241
+= 0 -
+move 1 291 240
+= 0 -
+at 176
+up 1 291 240
+> delta 3 id 7450488102578185587
+= 1 -
+move 2 326.5 230
+= 0 -
+at 176
+tick
+= 1 -
+script 1-2460
+two_finger_tap 1 2 1
+= set
+box_zoom 0 0
+= set
+at 1000
+modes 1 1 0
+= 0 -
+at 1016
+down 1 1 302 200 3 1 1 1
+> delta 1
+= 1 - tick 1516
+at 1216
+move 1 302 200
+= 1 - tick 1516
+at 1266
+move 1 302 202
+= 1 - tick 1516
+at 1316
+move 1 310 202
+= 0 -
+at 1516
+decide 1 1
+= 0 -
+at 1566
+move 1 350 202
+= 0 -
+at 1566
+tick
+= 1 -
+script 1-2478
+pinch 1 1 1 1 0 1 0 0.25
+= set
+box_zoom 0 0
+= set
+deltas 100 1 0
+= set
+at 1000
+at 1016
+tick
+= 1 -
+at 1032
+down 1 1 360 200 4 0 0 0
+> delta 1
+= 1 - tick 1532
+at 1048
+up 1 360 200
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 1348 tap 1 at 360 200
+at 1064
+down 2 1 360 192 4 1 1 1
+> delta 1
+= 1 - tick 1564
+at 1080
+move 2 360 200
+= 1 - tick 1564
+at 1096
+decide 2 0
+= 0 - tick 1564
+at 1112
+move 2 401 220
+> delta 2 scale 1.1143867425958924
+= 1 active
+at 1128
+move 2 401 223.5
+> delta 2 scale 1.019133996077738
+= 1 active
+at 1144
+move 2 404.5 223.5
+= 1 active
+at 1160
+move 2 405.5 163.5
+> delta 2 scale 0.7225904034885233
+= 1 active
+at 1160
+tick
+= 1 active
+script 1-2554
+pinch 1 1 1 1 1 0 1 0.25
+= set
+modes 0 0 1
+= 0 -
+at 16
+delta 0 -10 0 0 0 0 400 100
+> delta 1
+> delta 2 offset -10 0 anchor 400 100
+= 1 - tick 216
+at 32
+tick
+= 1 - tick 216
+at 48
+tick
+= 1 - tick 216
+at 64
+delta 1 0 20 -0.5 0 0 -
+= 1 - frame
+at 80
+confirm 0
+= 0 - frame
+at 96
+axes 0 0 1 1
+= set
+drag 1 0.5 0 0
+= set
+pinch 0 0 0 1 1 1 1 0.25
+= set
+delta 1 5 0 0 3 0 400 300
+= 1 - frame
+at 112
+fling 500 0 0 0 0 100 100
+> delta 3 id 7450488102578185587 release 00110 pan 0 0 at 100 100 zoom 0 at 100 100 bearing 0 at 100 100 pitch 0 at 100 100
+= 1 - frame
+at 128
+delta 1 5 20 0 3 0 250.5 300
+> delta 1
+= 1 - frame
+at 144
+delta 0 0 5 0 3 -5 -
+> delta 2 bearing 3 pitch -5
+= 1 - frame
+at 160
+delta 1 0 0 -0.5 -10 -5 -
+= 1 - frame
+at 176
+delta 1 0 0 -0.5 0 2 -
+= 1 - frame
+at 276
+tick
+> delta 2 bearing -3.375871257253756 pitch -2.549105328002045 discrete
+= 1 - frame
+script 1-2642
+drag 0 -0.25 -0.5 1
+= set
+pinch 1 1 1 1 1 1 1 0.25
+= set
+box_zoom 0 0
+= set
+at 1000
+at 1016
+down 1 2 300 200 0 1 1 0
+> delta 1
+= 1 - tick 1516
+at 1032
+delta 0 5 0 0.2 0 0 400 300
+> delta 2 offset 5 0 scale 1.148698354997035 anchor 400 300
+= 1 - tick 1232
+at 1048
+move 1 260 200
+= 0 - tick 1232
+at 1064
+move 1 260 188
+= 0 - tick 1232
+at 1080
+move 1 263.5 248
+= 0 - tick 1232
+at 1096
+move 1 266.5 248
+= 0 - tick 1232
+at 1112
+move 1 264.5 248
+= 0 - tick 1232
+at 1128
+cancel 1
+> delta 4 id 7450488102578185587
+= 1 -
+at 1144
+down 2 2 264.5 248 0 1 1 0
+> delta 1
+= 1 - tick 1644
+at 1644
+tick
+= 1 - long_press 2 at 264.5 248
+script 1-2649
+deltas 0 0.1 400
+= set
+modes 0 0 1
+= 0 -
+at 16
+down 1 1 300 200 4 1 1 0
+> delta 1
+= 1 - tick 516
+at 32
+move 1 300 200
+= 1 - tick 516
+at 48
+up 1 300 200
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 348 tap 1 at 300 200
+at 64
+down 2 1 300 180 4 1 1 0
+> delta 1
+= 1 - tick 564
+at 80
+up 2 292 182
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+> delta 1
+> delta 2 scale 0.5 anchor 300 180 discrete
+= 1 - tick 480 tap 2 at 300 180 double_tap 2 at 300 180
+at 96
+confirm 2
+= 0 - tick 480
+at 112
+down 3 1 292 242 4 0 0 0
+= 1 - tick 612
+at 128
+down 4 1 392 242 4 1 0 0
+= 1 -
+at 144
+move 3 292 240
+= 0 -
+move 4 392 244
+= 0 -
+at 160
+move 3 392 244
+= 0 -
+at 176
+up 3 392 244
+= 1 -
+at 192
+down 5 1 492 244 4 1 1 0
+= 1 -
+at 208
+up 5 492 244
+= 1 -
+at 224
+two_finger_tap 1 0 0
+= set
+down 6 1 552 274 4 1 0 0
+= 1 -
+at 240
+move 4 392 244
+= 1 -
+move 6 552 274
+= 1 -
+at 740
+tick
+= 1 -
+script 1-2659
+pinch 1 1 1 1 1 1 1 -0.5
+= set
+double_tap 1 1 1
+= set
+box_zoom 1 250
+= set
+at 16
+down 1 1 300 202 4 1 1 0
+> delta 1
+= 1 - tick 516
+at 32
+up 1 300 202
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 332 tap 1 at 300 202
+at 48
+down 2 1 300 202 4 1 1 0
+> delta 1
+= 1 - tick 548
+at 64
+axes 1 1 1 1
+= set
+tap_drag 0 0.0078125 0
+= set
+move 2 308 243
+= 1 -
+at 80
+up 2 308 243
+> delta 3 id 7450488102578185587 release 11111 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 -
+at 96
+down 3 1 308 243 4 1 1 0
+> delta 1
+= 1 - tick 596
+at 112
+decide 3 2
+= 1 - tick 596
+at 612
+tick
+= 1 - long_press 3 at 308 243
+script 1-2663
+axes 0 1 1 1
+= set
+box_zoom 1 250
+= set
+deltas 100 0.25 0
+= set
+metrics 0 3 40 100 100 0.1 5 2
+= set
+modes 1 0 1
+= 0 -
+at 16
+down 1 1 300 260 4 1 1 0
+> delta 1
+= 1 - tick 116
+at 24
+down 2 1 450 260 4 1 1 0
+= 1 -
+at 125
+move 1 302 260
+= 1 -
+move 2 452 260
+= 1 -
+at 165
+move 1 342 260
+> delta 2 scale 0.7333333333333333 anchor 397 260
+= 1 active
+at 181
+up 2 452 258
+= 1 -
+at 197
+move 1 339 262
+= 0 -
+at 237
+down 3 1 512 288 4 1 1 0
+= 1 -
+at 737
+cancel 1
+> delta 4 id 7450488102578185587
+= 1 -
+at 767
+down 4 1 489 292 4 1 1 0
+> delta 1
+= 1 -
+at 867
+tick
+= 1 -
+script 1-2669
+at 16
+down 1 1 300 197 1 1 1 1
+> delta 1
+= 1 - tick 516
+at 24
+down 2 1 450 227 1 1 1 0
+= 1 -
+at 40
+move 2 450 167
+= 1 -
+at 56
+move 1 300 197
+= 1 -
+move 2 450 167
+= 1 -
+move 2 450 164
+= 1 -
+at 72
+up 2 450 164
+= 1 -
+at 112
+up 1 303 197
+> delta 3 id 7450488102578185587
+= 1 -
+at 128
+down 3 1 303 197 1 1 1 0
+> delta 1
+= 1 - tick 628
+down 4 1 333 227 1 1 1 0
+= 1 -
+at 128
+tick
+= 1 -
+script 1-2670
+drag 1 0.5 0.25 1
+= set
+pinch 1 0 1 1 1 0 0 0.25
+= set
+tap_drag 1 0.0078125 1
+= set
+deltas 100 0.25 400
+= set
+at 1000
+modes 0 0 0
+= 0 -
+at 1016
+down 1 1 291 200 0 1 1 0
+> delta 1
+= 1 - tick 1516
+at 1024
+down 2 1 391 120 0 1 1 0
+= 1 -
+at 1074
+up 1 291 200
+= 1 -
+at 1082
+down 3 1 291 200 0 1 1 0
+= 1 -
+at 1582
+move 2 391 116.5
+= 0 -
+move 3 291 203.5
+= 0 -
+at 1683
+move 2 379 96.5
+= 0 -
+at 1784
+up 2 379 96.5
+= 1 -
+at 1785
+down 4 1 479 126.5 0 1 1 0
+= 1 -
+at 1793
+up 3 291 203.5
+= 1 -
+at 2094
+down 5 1 291 203.5 0 1 1 0
+= 1 -
+at 2098
+cancel 5
+> delta 4 id 7450488102578185587
+= 1 -
+at 2397
+tap_drag 1 -0.02 1
+= set
+deltas 100 0.1 0
+= set
+headroom 0 0
+move 4 479 128.5
+= 0 -
+at 2413
+delta 1 0 5 -0.5 0 0 250.5 300
+> delta 1
+= 1 - frame
+at 2913
+tick
+> delta 2 offset 0 5 anchor 250.5 300 discrete
+= 1 -
+script 1-2790
+axes 1 0 1 1
+= set
+drag 1 0 -0.5 0
+= set
+pinch 1 1 1 0 1 1 0 -0.5
+= set
+tap_drag 0 0.0078125 1
+= set
+modes 0 0 1
+= 0 -
+at 100
+delta 0 0 20 0 0 0 -
+> delta 1
+> delta 2 offset 0 20
+= 1 - tick 300
+at 116
+delta 0 0 20 inf 0 0 100 100
+> delta 2 offset 0 20 anchor 100 100
+= 1 - tick 316
+at 117
+axes 0 1 1 1
+= set
+drag 0 0 -0.5 1
+= set
+two_finger_tap 1 0 1
+= set
+metrics 0 3 40 300 100 0.1 5 0
+= set
+headroom 0.5 2
+end
+> delta 3 id 7450488102578185587 release 01111 pan 0 0 at 100 100 zoom 0 bearing 0 pitch 0
+= 1 -
+delta 0 0 0 -0.5 3 2 100 300
+> delta 1
+> delta 2 scale 0.7071067811865476 bearing 3 pitch 2 anchor 100 300
+= 1 - tick 317
+at 147
+fling 0 0 0 0 0 -
+> delta 3 id 7450488102578185587 release 01110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 -
+at 647
+confirm 0
+= 0 -
+at 1147
+tick
+= 1 -
+at 1163
+modes 0 0 1
+= 0 -
+at 1164
+end
+= 0 -
+at 1664
+delta 1 5 20 0 3 0 -
+> delta 1
+= 1 - frame
+at 1714
+stop
+> delta 4 id 7450488102578185587
+= 1 -
+at 1754
+step_to 1 1 1 1
+> update 2 3 center 20 10 zoom 11 bearing 12 pitch 13 velocity 1.5
+= - -
+at 1770
+delta 0 0 0 0.1 3 0 -
+> delta 1
+> delta 2 scale 1.0717734625362931 bearing 3
+= 1 - tick 1970
+at 1970
+tick
+> delta 3 id 7450488102578185587
+= 1 -
+at 2010
+tick
+= 1 -
+at 2026
+delta 1 0 5 1.5 -10 0 400 300
+> delta 1
+= 1 - frame
+at 2126
+tick
+> delta 2 scale 2 bearing -8.024033876954126 anchor 400 300 discrete
+= 1 - frame
+script 1-2802
+drag 1 0.5 -0.5 1
+= set
+two_finger_tap 0 2 1
+= set
+deltas 0 0.1 400
+= set
+modes 0 1 0
+= 0 -
+at 200
+tick
+= 1 -
+at 300
+down 1 1 300 200 2 1 1 0
+> delta 1
+= 1 - tick 800
+at 500
+up 1 300 200
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 800 tap 1 at 300 200
+at 516
+delta 0 0 0 0 3 0 -
+> delta 1
+> delta 2 bearing 3
+= 1 - tick 800
+at 616
+down 2 1 292 200 2 1 1 0
+= 1 - tick 1116
+at 632
+move 2 312 160
+> delta 2 scale 0.8052451659746271
+= 1 active
+at 682
+down 3 1 442 230 2 1 0 1
+= 1 active
+at 782
+move 3 402 230
+> delta 2 offset -20 0 scale 0.7722242389548245 anchor 357 195
+= 1 active
+at 832
+move 2 312 180
+> delta 2 offset 0 10 scale 0.9029864978971809 anchor 357 205
+= 1 active
+move 3 402 250
+> delta 2 offset 0 10 scale 1.1074362710059764 anchor 357 215
+= 1 active
+at 1032
+move 3 402 259
+> delta 2 offset 0 4.5 scale 1.05031130916212 anchor 357 219.5
+= 1 active
+at 1132
+move 2 309 180
+> delta 2 offset -1.5 0 scale 1.0189611617934355 anchor 355.5 219.5
+= 1 active
+move 3 405 259
+> delta 2 offset 1.5 0 scale 1.0188617412668548 anchor 357 219.5
+= 1 active
+at 1232
+axes 0 0 0 0
+= set
+tap_drag 0 0.0078125 0
+= set
+double_tap 0 1 1
+= set
+two_finger_tap 1 2 1
+= set
+box_zoom 1 0
+= set
+headroom 0 0
+tick
+= 1 -
+at 1332
+move 2 309 139
+= 0 -
+move 3 405 218
+= 0 -
+at 1532
+move 2 309 139
+= 0 -
+move 3 405 218
+= 0 -
+at 1548
+cancel 3
+> delta 4 id 7450488102578185587
+= 1 -
+at 1748
+move 2 311 139
+= 0 -
+at 1798
+move 2 311 98
+= 0 -
+at 1998
+down 4 1 505 138 2 1 1 0
+> delta 1
+= 1 -
+at 2048
+move 2 302 98
+= 0 -
+at 2064
+move 2 311 98
+= 0 -
+move 4 514 138
+= 0 -
+at 2080
+move 4 534 147
+= 0 -
+at 2580
+tick
+= 1 -
+script 1-2817
+pinch 1 1 1 1 1 1 0 -0.5
+= set
+tap_drag 0 0.0078125 1
+= set
+deltas 0 1 0
+= set
+at 16
+modes 1 0 0
+= 0 -
+at 32
+down 1 0 341 200 2 1 1 0
+> delta 1
+= 1 - tick 532
+at 48
+tick
+= 1 - tick 532
+at 64
+move 1 341 140
+> delta 2 pitch 30
+= 1 active
+at 80
+move 1 336 145
+> delta 2 bearing -2.5 pitch -2.5
+= 1 active
+at 96
+up 1 336 145
+> delta 3 id 7450488102578185587 release 11111 pan 0 0 zoom 0 bearing -39.0625 pitch 429.6875
+= 1 -
+at 112
+down 2 0 396 148.5 2 1 1 0
+> delta 1
+= 1 - tick 612
+at 128
+move 2 396 147.5
+= 1 - tick 612
+at 144
+move 2 396 159.5
+> delta 2 pitch -5.5
+= 1 active
+at 160
+up 2 396 159.5
+> delta 3 id 7450488102578185587 release 11111 pan 0 0 zoom 0 bearing 0 pitch -114.58333333333333
+= 1 -
+at 176
+down 3 0 408 159.5 2 0 1 0
+> delta 1
+= 1 - tick 676
+at 192
+move 3 388 157.5
+> delta 2 bearing -10 pitch 1
+= 1 active
+at 208
+move 3 388 157.5
+= 1 active
+at 224
+move 3 388 97.5
+> delta 2 pitch 30
+= 1 active
+at 240
+move 3 387 97.5
+> delta 2 bearing -0.5
+= 1 active
+at 256
+up 3 387 97.5
+> delta 3 id 7450488102578185587 release 11111 pan 0 0 zoom 0 bearing -131.25 pitch 387.5
+= 1 -
+at 272
+down 4 0 387 97.5 2 1 1 0
+> delta 1
+= 1 - tick 772
+at 288
+move 4 387 97.5
+= 1 - tick 772
+at 304
+up 4 387 97.5
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+= 1 - tick 604 tap 4 at 387 97.5
+at 320
+tick
+= 1 - tick 604
+at 336
+down 5 0 387 97.5 2 1 1 1
+> delta 1
+= 1 - tick 836
+at 352
+up 5 387 97.5
+> delta 3 id 7450488102578185587 release 11110 pan 0 0 zoom 0 bearing 0 pitch 0
+> delta 1
+> delta 2 scale 0.5 anchor 387 97.5 discrete
+= 1 - tick 352 tap 5 at 387 97.5 double_tap 5 at 387 97.5
+at 352
+tick
+> delta 3 id 7450488102578185587
+= 1 -
+script 1-2943
+axes 1 1 1 0
+= set
+tap_drag 1 -0.02 1
+= set
+deltas 100 0.25 0
+= set
+at 1000
+at 1016
+down 1 1 300 203 0 1 1 0
+> delta 1
+= 1 - tick 1516
+at 1316
+move 1 299 203
+= 1 - tick 1516
+at 1816
+down 2 1 400 203 0 0 1 0
+= 1 -
+at 2116
+move 1 359 202
+= 0 -
+at 2132
+move 1 359 214
+= 0 -
+at 2332
+move 1 359 174
+= 0 -
+move 2 400 163
+= 0 -
+at 2362
+move 1 361 174
+= 0 -
+at 2462
+up 2 400 163
+= 1 -
+at 2478
+move 1 362 176
+= 1 -
+at 2978
+tick
+= 1 -

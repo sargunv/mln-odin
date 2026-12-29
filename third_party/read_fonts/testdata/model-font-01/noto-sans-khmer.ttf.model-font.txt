@@ -1,0 +1,306 @@
+file len=101444 fnv=d44d9b0e7db496ee
+format Sfnt(1) is_sfnt=true num_fonts=1
+blob index=0
+  slot ankr -
+  slot avar -
+  slot CFF  -
+  slot CFF2 -
+  slot CBDT -
+  slot CBLC -
+  slot COLR -
+  slot cmap len=1156 fnv=8624c4f51454823e
+  slot cvar -
+  slot cvt  -
+  slot DMAP -
+  slot DSIG -
+  slot EBDT -
+  slot EBLC -
+  slot feat -
+  slot fpgm -
+  slot fvar -
+  slot gasp len=8 fnv=cf2141a6c71dc14a
+  slot GDEF len=300 fnv=d93153b244c8bde3
+  slot glyf len=72222 fnv=45a1564c94ab6c37
+  slot GLYF -
+  slot GPOS len=10442 fnv=e0a79abd1bd4a6cb
+  slot GSUB len=4814 fnv=5bfcedc128f0c1d3
+  slot gvar -
+  slot GVAR -
+  slot hdmx -
+  slot head len=54 fnv=40532328590d2df7
+  slot hhea len=36 fnv=8476bf286a55e71b
+  slot HHEA -
+  slot hmtx len=2710 fnv=5f8c1e75daea2caa
+  slot HMTX -
+  slot HVAR -
+  slot kern -
+  slot kerx -
+  slot loca len=1358 fnv=84e1d4f8f7fcbbec
+  slot LOCA -
+  slot ltag -
+  slot maxp len=32 fnv=dce9879ddf5bc3bb
+  slot MAXP -
+  slot mort -
+  slot morx -
+  slot MVAR -
+  slot name len=1812 fnv=33adf10f10b64c62
+  slot OS/2 len=96 fnv=cf37f9869112e476
+  slot post len=6047 fnv=14c3ce8906108951
+  slot prep len=7 fnv=88bc88dc6be11a9d
+  slot sbix -
+  slot STAT len=68 fnv=1e2e6b9e9eb9aa6e
+  slot trak -
+  slot VARC -
+  slot vhea -
+  slot VHEA -
+  slot vmtx -
+  slot VMTX -
+  slot VORG -
+  slot VVAR -
+  head ok len=54
+  name ok len=1812
+  hhea ok len=36
+  vhea err the vhea table is missing
+  hhea_extended err the HHEA table is missing
+  vhea_extended err the VHEA table is missing
+  hmtx ok len=2710
+  hmtx_extended err the HMTX table is missing
+  hdmx err the hdmx table is missing
+  vmtx err the vhea table is missing
+  vmtx_extended err the VMTX table is missing
+  vorg err the VORG table is missing
+  fvar err the fvar table is missing
+  avar err the avar table is missing
+  hvar err the HVAR table is missing
+  vvar err the VVAR table is missing
+  mvar err the MVAR table is missing
+  maxp ok len=32
+  maxp_extended err the MAXP table is missing
+  os2 ok len=96
+  post ok len=6047
+  gasp ok len=8
+  loca ok len=678
+  loca_short ok len=678
+  loca_long err Specified array length not a multiple of item size
+  glyf ok len=72222
+  glyf_extended err the GLYF table is missing
+  loca_extended err the LOCA table is missing
+  gvar err the gvar table is missing
+  gvar_extended err the GVAR table is missing
+  cvt err the cvt  table is missing
+  fpgm err the fpgm table is missing
+  prep ok len=7
+  cvar err the cvar table is missing
+  cff err the CFF  table is missing
+  cff2 err the CFF2 table is missing
+  cmap ok len=1156
+  dmap err the DMAP table is missing
+  gdef ok len=300
+  gpos ok len=10442
+  gsub ok len=4814
+  feat err the feat table is missing
+  ltag err the ltag table is missing
+  ankr err the ankr table is missing
+  trak err the trak table is missing
+  morx err the morx table is missing
+  mort err the mort table is missing
+  kerx err the kerx table is missing
+  kern err the kern table is missing
+  colr err the COLR table is missing
+  cblc err the CBLC table is missing
+  cbdt err the CBDT table is missing
+  eblc err the EBLC table is missing
+  ebdt err the EBDT table is missing
+  sbix err the sbix table is missing
+  varc err the VARC table is missing
+  selected_hhea ok original len=36
+  selected_vhea err the vhea table is missing
+  h_glyph_metric_records ok long=677 bearings=1
+  v_glyph_metric_records err the vhea table is missing
+  selected_maxp ok original len=32
+  selected_glyf_loca ok glyf=72222 loca=678
+  selected_gvar err the gvar table is missing
+  again same
+static index=0 some
+function index=0
+  slot ankr -
+  slot avar -
+  slot CFF  -
+  slot CFF2 -
+  slot CBDT -
+  slot CBLC -
+  slot COLR -
+  slot cmap len=1156 fnv=8624c4f51454823e
+  slot cvar -
+  slot cvt  -
+  slot DMAP -
+  slot DSIG -
+  slot EBDT -
+  slot EBLC -
+  slot feat -
+  slot fpgm -
+  slot fvar -
+  slot gasp len=8 fnv=cf2141a6c71dc14a
+  slot GDEF len=300 fnv=d93153b244c8bde3
+  slot glyf len=72222 fnv=45a1564c94ab6c37
+  slot GLYF -
+  slot GPOS len=10442 fnv=e0a79abd1bd4a6cb
+  slot GSUB len=4814 fnv=5bfcedc128f0c1d3
+  slot gvar -
+  slot GVAR -
+  slot hdmx -
+  slot head len=54 fnv=40532328590d2df7
+  slot hhea len=36 fnv=8476bf286a55e71b
+  slot HHEA -
+  slot hmtx len=2710 fnv=5f8c1e75daea2caa
+  slot HMTX -
+  slot HVAR -
+  slot kern -
+  slot kerx -
+  slot loca len=1358 fnv=84e1d4f8f7fcbbec
+  slot LOCA -
+  slot ltag -
+  slot maxp len=32 fnv=dce9879ddf5bc3bb
+  slot MAXP -
+  slot mort -
+  slot morx -
+  slot MVAR -
+  slot name len=1812 fnv=33adf10f10b64c62
+  slot OS/2 len=96 fnv=cf37f9869112e476
+  slot post len=6047 fnv=14c3ce8906108951
+  slot prep len=7 fnv=88bc88dc6be11a9d
+  slot sbix -
+  slot STAT len=68 fnv=1e2e6b9e9eb9aa6e
+  slot trak -
+  slot VARC -
+  slot vhea -
+  slot VHEA -
+  slot vmtx -
+  slot VMTX -
+  slot VORG -
+  slot VVAR -
+  head ok len=54
+  name ok len=1812
+  hhea ok len=36
+  vhea err the vhea table is missing
+  hhea_extended err the HHEA table is missing
+  vhea_extended err the VHEA table is missing
+  hmtx ok len=2710
+  hmtx_extended err the HMTX table is missing
+  hdmx err the hdmx table is missing
+  vmtx err the vhea table is missing
+  vmtx_extended err the VMTX table is missing
+  vorg err the VORG table is missing
+  fvar err the fvar table is missing
+  avar err the avar table is missing
+  hvar err the HVAR table is missing
+  vvar err the VVAR table is missing
+  mvar err the MVAR table is missing
+  maxp ok len=32
+  maxp_extended err the MAXP table is missing
+  os2 ok len=96
+  post ok len=6047
+  gasp ok len=8
+  loca ok len=678
+  loca_short ok len=678
+  loca_long err Specified array length not a multiple of item size
+  glyf ok len=72222
+  glyf_extended err the GLYF table is missing
+  loca_extended err the LOCA table is missing
+  gvar err the gvar table is missing
+  gvar_extended err the GVAR table is missing
+  cvt err the cvt  table is missing
+  fpgm err the fpgm table is missing
+  prep ok len=7
+  cvar err the cvar table is missing
+  cff err the CFF  table is missing
+  cff2 err the CFF2 table is missing
+  cmap ok len=1156
+  dmap err the DMAP table is missing
+  gdef ok len=300
+  gpos ok len=10442
+  gsub ok len=4814
+  feat err the feat table is missing
+  ltag err the ltag table is missing
+  ankr err the ankr table is missing
+  trak err the trak table is missing
+  morx err the morx table is missing
+  mort err the mort table is missing
+  kerx err the kerx table is missing
+  kern err the kern table is missing
+  colr err the COLR table is missing
+  cblc err the CBLC table is missing
+  cbdt err the CBDT table is missing
+  eblc err the EBLC table is missing
+  ebdt err the EBDT table is missing
+  sbix err the sbix table is missing
+  varc err the VARC table is missing
+  selected_hhea ok original len=36
+  selected_vhea err the vhea table is missing
+  h_glyph_metric_records ok long=677 bearings=1
+  v_glyph_metric_records err the vhea table is missing
+  selected_maxp ok original len=32
+  selected_glyf_loca ok glyf=72222 loca=678
+  selected_gvar err the gvar table is missing
+  again same
+  calls ankr 1
+  calls avar 1
+  calls CFF  1
+  calls CFF2 1
+  calls CBDT 1
+  calls CBLC 1
+  calls COLR 1
+  calls cmap 1
+  calls cvar 1
+  calls cvt  1
+  calls DMAP 1
+  calls DSIG 1
+  calls EBDT 1
+  calls EBLC 1
+  calls feat 1
+  calls fpgm 1
+  calls fvar 1
+  calls gasp 1
+  calls GDEF 1
+  calls glyf 1
+  calls GLYF 1
+  calls GPOS 1
+  calls GSUB 1
+  calls gvar 1
+  calls GVAR 1
+  calls hdmx 1
+  calls head 1
+  calls hhea 1
+  calls HHEA 1
+  calls hmtx 1
+  calls HMTX 1
+  calls HVAR 1
+  calls kern 1
+  calls kerx 1
+  calls loca 1
+  calls LOCA 1
+  calls ltag 1
+  calls maxp 1
+  calls MAXP 1
+  calls mort 1
+  calls morx 1
+  calls MVAR 1
+  calls name 1
+  calls OS/2 1
+  calls post 1
+  calls prep 1
+  calls sbix 1
+  calls STAT 1
+  calls trak 1
+  calls VARC 1
+  calls vhea 1
+  calls VHEA 1
+  calls vmtx 1
+  calls VMTX 1
+  calls VORG 1
+  calls VVAR 1
+blob index=1
+  none
+static index=1 none
+function index=1
+  no face

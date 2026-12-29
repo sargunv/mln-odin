@@ -1,0 +1,87 @@
+# font	direction	script	text	glyph count	hash
+components	ltr	Latn	a15 m a15 m a15 m a15 m a15 m a15 m a15 m a15 m a15 m a15 m a15 m a15 m a15 m a15 m a15 m a15 m a15 m a15 m a15 m a15 m m2 n	24	254cce6421d59c87
+components	rtl	Latn	a15 m a15 m a15 m a15 m a15 m a15 m a15 m a15 m a15 m a15 m a15 m a15 m a15 m a15 m a15 m a15 m a15 m a15 m a15 m a15 m m2 n	24	5e7aa4c4262da24f
+components	ltr	Latn	a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n	56	987b747ede5bd9ec
+components	rtl	Latn	a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n a15 m n	56	bbfa6003bb74da1c
+components	ltr	Latn	a15 a15 a15 a15 a15 a15 a15 a15 a15 a15 a15 a15 a15 a15 a15 a15 a15 a14 m a m2	21	3c0e404260e585dd
+components	rtl	Latn	a15 a15 a15 a15 a15 a15 a15 a15 a15 a15 a15 a15 a15 a15 a15 a15 a15 a14 m a m2	21	eb31c4e1832d36f1
+components	ltr	Latn	a300 m n	3	d305a51d8e86a391
+components	rtl	Latn	a300 m n	3	a7c9aa343fd855b9
+ligature-base	ltr	Latn	a m b m m n n	4	3ef202492bfaba60
+ligature-base	rtl	Latn	a m b m m n n	5	085eff19919153ba
+ligature-base	ltr	Latn	a n b n b	4	62cb47abce93d52b
+ligature-base	rtl	Latn	a n b n b	5	5170764282dc59b2
+ligature-base	ltr	Latn	a m c m d m2 a m b m	5	9064434fbca26c0b
+ligature-base	rtl	Latn	a m c m d m2 a m b m	10	b10b51a740d88387
+ligature-base	ltr	Latn	a m n c n m d n2 m2	7	75f227ea704ab810
+ligature-base	rtl	Latn	a m n c n m d n2 m2	9	c4a4a6a72b05780d
+recursion	ltr	Latn	a	1	4a6a025d6e88a962
+recursion	rtl	Latn	a	1	4a6a025d6e88a962
+recursion	ltr	Latn	b30	30	06243ecbf1a85924
+recursion	rtl	Latn	b30	30	922c37a735cb1c5c
+recursion	ltr	Latn	b c b2	4	36e930d5a80acb55
+recursion	rtl	Latn	b c b2	4	02e5cc2b1d18b535
+recursion	ltr	Latn	d	65	3d830b675c1d49d9
+recursion	rtl	Latn	d	65	3d830b675c1d49d9
+recursion	ltr	Latn	d3 e d2	70	207443d401d4ad7d
+recursion	rtl	Latn	d3 e d2	70	54757de4a525ebdd
+recursion	ltr	Latn	c b a b d	5	e802a08d8c71f3a6
+recursion	rtl	Latn	c b a b d	5	599f9fe2becefaee
+expansion	ltr	Latn	a	65536	40427fc9b1903951
+expansion	rtl	Latn	a	65536	40427fc9b1903951
+expansion	ltr	Latn	b5 a c b	4258	33a5c0c20caaa116
+expansion	rtl	Latn	b5 a c b	4258	e662a3d8633d079b
+expansion	ltr	Latn	c40	0	994f76653e2a3951
+expansion	rtl	Latn	c40	0	994f76653e2a3951
+match-positions	ltr	Latn	a60 b	70	1e5c708ba620d9e2
+match-positions	rtl	Latn	a60 b	70	5623d10722cd94c1
+match-positions	ltr	Latn	a130	148	a439e739f05cb584
+match-positions	rtl	Latn	a130	148	d835820ff85668ac
+match-positions	ltr	Latn	b3 a b7	32	2a72a79d74ffba62
+match-positions	rtl	Latn	b3 a b7	32	d1b8817d78239dbe
+match-positions	ltr	Latn	c12 a	7	1f0da6dbd7f70be8
+match-positions	rtl	Latn	c12 a	7	9cedef2e1b7c9fea
+match-positions	ltr	Latn	c5	2	9e93ffce29fc3c9e
+match-positions	rtl	Latn	c5	2	7e15ef718978559b
+match-positions	ltr	Latn	c7 b c4	9	aba45dbdcedb2d51
+match-positions	rtl	Latn	c7 b c4	9	7a22f9ebb174a042
+match-positions	ltr	Latn	d e d d e d	4	2a82c234e652bc58
+match-positions	rtl	Latn	d e d d e d	4	b33eda7f49597614
+match-positions	ltr	Latn	f63	63	8b027b47b63d168d
+match-positions	rtl	Latn	f63	63	3d890c724602de8d
+match-positions	ltr	Latn	f64	1	864b7141463b21dc
+match-positions	rtl	Latn	f64	1	864b7141463b21dc
+match-positions	ltr	Latn	f65 a	3	cab751d5edf0a93d
+match-positions	rtl	Latn	f65 a	3	4227bd655da97170
+match-positions	ltr	Latn	f200	11	7ad3d0c0217ca57c
+match-positions	rtl	Latn	f200	11	91105b3516fe8ff4
+morx-gpos	ltr	Latn	a b a m	4	f96aca1f05c35b81
+morx-gpos	rtl	Latn	a b a m	4	29b3d7d2d3a84475
+morx-gpos	ltr	Latn	c m e m f n b	7	312e9041fa132861
+morx-gpos	rtl	Latn	c m e m f n b	7	31e143c3356931d3
+required-known	ltr	Latn	a b c d	4	bc3f23a260dc6598
+required-known	ltr	Arab	a b c d	4	cc9dd2029f7e38ae
+required-known	rtl	Latn	a b c d	4	08e953db3f4ffa48
+required-known	rtl	Arab	a b c d	4	9a955c8d4de70c72
+required-unknown	ltr	Latn	a b c d	4	cc9dd2029f7e38ae
+required-unknown	ltr	Arab	a b c d	4	cc9dd2029f7e38ae
+required-unknown	rtl	Latn	a b c d	4	9a955c8d4de70c72
+required-unknown	rtl	Arab	a b c d	4	9a955c8d4de70c72
+fraction-parts	ltr	Latn	1 | 12 a	5	101f26b6bf6b33b4
+fraction-parts	rtl	Latn	1 | 12 a	5	454d0ee74784b2e4
+fraction-parts	ltr	Latn	12 13 | 1 | a	9	306da8bd31f2ec72
+fraction-parts	rtl	Latn	12 13 | 1 | a	9	45bc3fa720ba1b32
+fraction-numerator	ltr	Latn	1 | 12 a	5	9272b9b1be8d88a7
+fraction-numerator	rtl	Latn	1 | 12 a	5	c2a7e9720f20a457
+attachment	ltr	Latn	a b a b	4	8b18d701db63d91d
+attachment	rtl	Latn	a b a b	4	ee5d50bb04d2172d
+attachment	ltr	Latn	c d c m d	5	ddd8e7564cffa914
+attachment	rtl	Latn	c d c m d	5	a0f71eedc7d348b7
+attachment	ltr	Latn	e m n f n m2	7	07229322555d2bd2
+attachment	rtl	Latn	e m n f n m2	7	c1d404852fcca8f3
+attachment	ltr	Latn	a m32767 b m a	32771	f4c004d60f9ec5d1
+attachment	rtl	Latn	a m32767 b m a	32771	ab5edb6e4a4f9029
+attachment	ltr	Latn	c m32768 d m c	32772	6b3d4b33d252d392
+attachment	rtl	Latn	c m32768 d m c	32772	cb5aa3e7e55e37c7
+attachment	ltr	Latn	e m33000 n	33002	b02f963863613fe0
+attachment	rtl	Latn	e m33000 n	33002	0e77299dd1915ea0

@@ -1,0 +1,14 @@
+file 502
+font 0
+head loca_format 21328
+loca missing
+font 1
+head loca_format 21328
+loca short len=4 empty=false ascending=false
+glyf len=21
+g 0 raw 55740 21256 none gg=err:An offset was out of bounds
+g 1 raw 21256 14644 none gg=err:An offset was out of bounds
+g 2 raw 14644 92688 none gg=err:An offset was out of bounds
+g 3 raw 92688 104620 none gg=err:An offset was out of bounds
+g 4 raw 104620 None none gg=err:An offset was out of bounds
+g 5 raw None None none gg=err:An offset was out of bounds

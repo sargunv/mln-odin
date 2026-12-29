@@ -1,0 +1,9 @@
+# name	source	directory	path	index	sha256
+kohinoor-devanagari	system	-	/System/Library/Fonts/Kohinoor.ttc	0	8d3cac28dc2be8e4b7ea63216d01f3d69e4ea52a97f9a9fcba4c390d36cdcece
+itf-devanagari	system	-	/System/Library/Fonts/Supplemental/ITFDevanagari.ttc	0	93848f7baf6ce7b3966266e1cc25c6235c4ac548ac0427ca841e88c23cc8c03e
+mukta-mahee	system	-	/System/Library/Fonts/MuktaMahee.ttc	0	dad1e665e849ac5542a5d511928704c30f8f6f3993db696c3275f89141b2107d
+kohinoor-gujarati	system	-	/System/Library/Fonts/KohinoorGujarati.ttc	0	7b50bbe90a7683badb836b0b63737804b9cebd9731e657c49931689713b8a35f
+noto-sans-oriya	system	-	/System/Library/Fonts/NotoSansOriya.ttc	0	b26490963ef7c04a8ac84c8522d2f9031b9ce27514f0d118d6bbd13b14774166
+kohinoor-telugu	system	-	/System/Library/Fonts/KohinoorTelugu.ttc	0	cb001e3adcea787a9a877fd1ee3a3e974faf807048628e1a5e0798b04da725e6
+noto-sans-kannada	system	-	/System/Library/Fonts/NotoSansKannada.ttc	0	aab64aab40f235225ad73e7ea5e3183f4c23cdd93ee9a2b0e2e544182abdcca5
+arial-unicode	system	-	/System/Library/Fonts/Supplemental/Arial Unicode.ttf	0	876af2cd4854644e7f3e7feb2f688997fdb3343c6df6693611209c9dfb47ccec

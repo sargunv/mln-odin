@@ -1,0 +1,13 @@
+map synth: format 1 entry_format 53 entry_size 4 bit_count 6 count 5 map_data 20 debug MAP_ENTRY_SIZE_MASK
+get 0: 49493 58
+get 1: 5028 14
+get 2: 25078 34
+get 3: 45124 54
+get 4: 663 10
+get 5: 663 10
+get 6: 663 10
+get 7: 663 10
+get 65535: 663 10
+get 65536: 663 10
+get 65537: 663 10
+get 4294967295: 663 10

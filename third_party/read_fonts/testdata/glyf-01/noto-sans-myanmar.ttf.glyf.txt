@@ -1,0 +1,8 @@
+file 196004
+font 0
+head loca_format 0
+loca short len=610 empty=false ascending=true
+glyf len=123130
+block 0..256 fnv=54cc69f8c38e0c25
+block 256..512 fnv=3837ea00cd391c85
+block 512..612 fnv=c6b0b9a1a8df047f

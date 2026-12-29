@@ -1,0 +1,5 @@
+font synth-unsorted.ttf member 0 CFF2 len=57
+header m0 major=67 minor=140 header_size=210 top_dict_length=51279 padding= top_dict=0 trailing=0 min=51489
+index m0-global_subrs read-err An offset was out of bounds
+  common err Malformed
+dict m0-cff2-top 

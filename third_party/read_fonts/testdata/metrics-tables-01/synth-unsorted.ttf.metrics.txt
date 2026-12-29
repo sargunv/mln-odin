@@ -1,0 +1,7 @@
+font 0
+head missing
+maxp missing
+hhea missing
+hmtx present false
+vhea missing
+vmtx present false

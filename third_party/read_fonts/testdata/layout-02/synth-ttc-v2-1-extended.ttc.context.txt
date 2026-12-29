@@ -1,0 +1,7 @@
+file 510
+font 0
+GSUB missing
+GPOS missing
+font 1
+GSUB missing
+GPOS missing

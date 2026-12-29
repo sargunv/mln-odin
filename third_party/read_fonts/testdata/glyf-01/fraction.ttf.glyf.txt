@@ -1,0 +1,189 @@
+file 8352
+font 0
+head loca_format 0
+loca short len=18 empty=false ascending=true
+glyf len=1142
+g 0 raw 0 0 empty gg=ok_none
+g 1 raw 0 78 simple n=1 bbox=89,0,355,714 data=78 min=0..78 min_bytes=78 gg=ok_some
+  simple n=1 bbox=89,0,355,714 data=78 min=0..78 min_bytes=78
+  ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..41 41..78
+  ends [12]
+  instr len=27 bytes=27 fnv=b0f208fd05aad580
+  gdata len=37 fnv=1673effe28128bc3
+  npts 13 overlap=false
+  pts 13 355,0,o- 269,0,o- 269,499,o- 269,542,-- 271,594,-- 273,622,o- 257,606,-- 231,584,-- 211,567,o- 135,505,o- 89,564,o- 282,714,o- 355,714,o-
+  fast_i32 ok = pts
+  fast_f32 = i32
+  fast_f26 = i32
+  fast_fixed = i32
+  fast_badlen err Specified array length not a multiple of item size
+g 2 raw 78 208 simple n=1 bbox=48,0,520,724 data=130 min=0..130 min_bytes=130 gg=ok_some
+  simple n=1 bbox=48,0,520,724 data=130 min=0..130 min_bytes=130
+  ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..56 56..130
+  ends [27]
+  instr len=42 bytes=42 fnv=52fedafa3d3278bf
+  gdata len=74 fnv=76782cb0dc431bd4
+  npts 28 overlap=false
+  pts 28 520,0,o- 48,0,o- 48,73,o- 235,262,o- 289,316,-- 363,400,-- 401,481,-- 401,529,o- 401,588,-- 331,649,-- 275,649,o- 223,649,-- 144,613,-- 103,581,o- 56,640,o- 98,675,-- 207,724,-- 275,724,o- 375,724,-- 491,623,-- 491,534,o- 491,478,-- 445,380,-- 363,285,-- 308,231,o- 159,84,o- 159,80,o- 520,80,o-
+  fast_i32 ok = pts
+  fast_f32 = i32
+  fast_f26 = i32
+  fast_fixed = i32
+  fast_badlen err Specified array length not a multiple of item size
+g 3 raw 208 340 simple n=1 bbox=24,416,307,853 data=132 min=0..132 min_bytes=132 gg=ok_some
+  simple n=1 bbox=24,416,307,853 data=132 min=0..132 min_bytes=132
+  ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..62 62..132
+  ends [25]
+  instr len=48 bytes=48 fnv=f2eb1dd65bfce9e7
+  gdata len=70 fnv=afea09a4bfbf9c2a
+  npts 26 overlap=false
+  pts 26 306,416,o- 24,416,o- 24,470,o- 139,582,o- 180,621,-- 221,670,-- 236,709,-- 236,731,o- 236,763,-- 199,795,-- 169,795,o- 139,795,-- 90,772,-- 64,752,o- 29,798,o- 58,823,-- 127,853,-- 170,853,o- 234,853,-- 307,790,-- 307,735,o- 307,686,-- 248,608,-- 192,555,o- 111,478,o- 306,478,o-
+  fast_i32 ok = pts
+  fast_f32 = i32
+  fast_f26 = i32
+  fast_fixed = i32
+  fast_badlen err Specified array length not a multiple of item size
+g 4 raw 340 432 simple n=1 bbox=37,416,240,844 data=92 min=0..92 min_bytes=92 gg=ok_some
+  simple n=1 bbox=37,416,240,844 data=92 min=0..92 min_bytes=92
+  ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..53 53..92
+  ends [12]
+  instr len=39 bytes=39 fnv=7e3ba13049bcb77d
+  gdata len=39 fnv=2dca8e04d995c815
+  npts 13 overlap=false
+  pts 13 240,844,o- 240,416,o- 169,416,o- 169,692,o- 169,718,-- 172,760,-- 173,781,o- 163,772,-- 139,751,-- 126,742,o- 72,703,o- 37,752,o- 167,844,o-
+  fast_i32 ok = pts
+  fast_f32 = i32
+  fast_f26 = i32
+  fast_fixed = i32
+  fast_badlen err Specified array length not a multiple of item size
+g 5 raw 432 488 simple n=1 bbox=-191,0,320,714 data=56 min=0..56 min_bytes=56 gg=ok_some
+  simple n=1 bbox=-191,0,320,714 data=56 min=0..56 min_bytes=56
+  ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..39 39..56
+  ends [3]
+  instr len=25 bytes=25 fnv=ba5122854e3317e7
+  gdata len=17 fnv=8cd10dac59151227
+  npts 4 overlap=false
+  pts 4 320,714,o- -116,0,o- -191,0,o- 245,714,o-
+  fast_i32 ok = pts
+  fast_f32 = i32
+  fast_f26 = i32
+  fast_fixed = i32
+  fast_badlen err Specified array length not a multiple of item size
+g 6 raw 488 504 composite n=-1 bbox=73,0,360,547 data=16 min=0..16 min_bytes=16 gg=ok_some
+  composite n=-1 bbox=73,0,360,547 data=16 min=0..16 min_bytes=16
+  ranges 0..2 2..4 4..6 6..8 8..10 10..16
+  cdata len=6 fnv=d1b3d5fb6185b9a1
+  comp flags=0x0006 gid=8 anchor=off(50,0) xf=16384,0,0,16384 af=0x0002 tf=0x0000
+  gf 8:0x0006
+  cai 1 none
+  instructions none
+g 7 raw 504 520 composite n=-1 bbox=47,0,505,547 data=16 min=0..16 min_bytes=16 gg=ok_some
+  composite n=-1 bbox=47,0,505,547 data=16 min=0..16 min_bytes=16
+  ranges 0..2 2..4 4..6 6..8 8..10 10..16
+  cdata len=6 fnv=c87838fb5c219313
+  comp flags=0x0006 gid=9 anchor=off(3,0) xf=16384,0,0,16384 af=0x0002 tf=0x0000
+  gf 9:0x0006
+  cai 1 none
+  instructions none
+g 8 raw 520 620 simple n=1 bbox=23,0,310,547 data=100 min=0..100 min_bytes=100 gg=ok_some
+  simple n=1 bbox=23,0,310,547 data=100 min=0..100 min_bytes=100
+  ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..63 63..100
+  ends [12]
+  instr len=49 bytes=49 fnv=a02552d02518a1ff
+  gdata len=37 fnv=32b2f070b80ad8df
+  npts 13 overlap=false
+  pts 13 310,0,o- 221,0,o- 221,318,o- 221,357,-- 224,432,-- 226,458,o- 217,448,-- 185,420,-- 165,406,o- 66,333,o- 23,392,o- 236,547,o- 310,547,o-
+  fast_i32 ok = pts
+  fast_f32 = i32
+  fast_f26 = i32
+  fast_fixed = i32
+  fast_badlen err Specified array length not a multiple of item size
+g 9 raw 620 750 simple n=1 bbox=44,0,502,547 data=130 min=0..130 min_bytes=130 gg=ok_some
+  simple n=1 bbox=44,0,502,547 data=130 min=0..130 min_bytes=130
+  ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..56 56..130
+  ends [27]
+  instr len=42 bytes=42 fnv=dfd4c838b7eab402
+  gdata len=74 fnv=1f728c2a44c47731
+  npts 28 overlap=false
+  pts 28 502,0,o- 44,0,o- 44,71,o- 240,210,o- 292,247,-- 355,296,-- 383,343,-- 383,375,o- 383,419,-- 324,471,-- 262,471,o- 221,471,-- 137,439,-- 96,405,o- 50,466,o- 101,510,-- 212,547,-- 277,547,o- 369,547,-- 472,462,-- 472,389,o- 472,344,-- 437,276,-- 370,216,-- 321,182,o- 182,81,o- 183,78,o- 502,78,o-
+  fast_i32 ok = pts
+  fast_f32 = i32
+  fast_f26 = i32
+  fast_fixed = i32
+  fast_badlen err Specified array length not a multiple of item size
+g 10 raw 750 828 simple n=1 bbox=25,0,291,714 data=78 min=0..78 min_bytes=78 gg=ok_some
+  simple n=1 bbox=25,0,291,714 data=78 min=0..78 min_bytes=78
+  ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..41 41..78
+  ends [12]
+  instr len=27 bytes=27 fnv=027ad1ddfd0419af
+  gdata len=37 fnv=c4cf66214efa2875
+  npts 13 overlap=false
+  pts 13 205,499,o- 205,542,-- 207,594,-- 209,622,o- 193,606,-- 167,584,-- 147,567,o- 71,505,o- 25,564,o- 218,714,o- 291,714,o- 291,0,o- 205,0,o-
+  fast_i32 ok = pts
+  fast_f32 = i32
+  fast_f26 = i32
+  fast_fixed = i32
+  fast_badlen err Specified array length not a multiple of item size
+g 11 raw 828 962 simple n=1 bbox=38,0,510,724 data=134 min=0..134 min_bytes=134 gg=ok_some
+  simple n=1 bbox=38,0,510,724 data=134 min=0..134 min_bytes=134
+  ranges 0..2 2..4 4..6 6..8 8..10 10..12 12..14 14..62 62..134
+  ends [27]
+  instr len=48 bytes=48 fnv=6ed93017a79f6d57
+  gdata len=72 fnv=a35e58d57587c6ac
+  npts 28 overlap=false
+  pts 28 38,0,o- 38,73,o- 225,262,o- 279,316,-- 353,400,-- 391,481,-- 391,529,o- 391,588,-- 321,649,-- 265,649,o- 213,649,-- 134,613,-- 93,581,o- 46,640,o- 88,675,-- 197,724,-- 265,724,o- 365,724,-- 481,623,-- 481,534,o- 481,478,-- 435,380,-- 353,285,-- 298,231,o- 149,84,o- 149,80,o- 510,80,o- 510,0,o-
+  fast_i32 ok = pts
+  fast_f32 = i32
+  fast_f26 = i32
+  fast_fixed = i32
+  fast_badlen err Specified array length not a multiple of item size
+g 12 raw 962 992 composite n=-1 bbox=37,-130,240,298 data=30 min=0..30 min_bytes=30 gg=ok_some
+  composite n=-1 bbox=37,-130,240,298 data=30 min=0..30 min_bytes=30
+  ranges 0..2 2..4 4..6 6..8 8..10 10..30
+  cdata len=20 fnv=ac841756672103c4
+  comp flags=0x0307 gid=4 anchor=off(0,-546) xf=16384,0,0,16384 af=0x0003 tf=0x0000
+  gf 4:0x0307
+  cai 1 some 9 24d150a9882c7f06
+  instructions some 9 24d150a9882c7f06
+g 13 raw 992 1022 composite n=-1 bbox=24,-130,307,307 data=30 min=0..30 min_bytes=30 gg=ok_some
+  composite n=-1 bbox=24,-130,307,307 data=30 min=0..30 min_bytes=30
+  ranges 0..2 2..4 4..6 6..8 8..10 10..30
+  cdata len=20 fnv=479c76dae66181cd
+  comp flags=0x0307 gid=3 anchor=off(0,-546) xf=16384,0,0,16384 af=0x0003 tf=0x0000
+  gf 3:0x0307
+  cai 1 some 9 24d150a9882c7f06
+  instructions some 9 24d150a9882c7f06
+g 14 raw 1022 1052 composite n=-1 bbox=37,0,240,428 data=30 min=0..30 min_bytes=30 gg=ok_some
+  composite n=-1 bbox=37,0,240,428 data=30 min=0..30 min_bytes=30
+  ranges 0..2 2..4 4..6 6..8 8..10 10..30
+  cdata len=20 fnv=a2300c9d40b96548
+  comp flags=0x0307 gid=4 anchor=off(0,-416) xf=16384,0,0,16384 af=0x0003 tf=0x0000
+  gf 4:0x0307
+  cai 1 some 9 fa74a384e4171f2d
+  instructions some 9 fa74a384e4171f2d
+g 15 raw 1052 1082 composite n=-1 bbox=24,0,307,437 data=30 min=0..30 min_bytes=30 gg=ok_some
+  composite n=-1 bbox=24,0,307,437 data=30 min=0..30 min_bytes=30
+  ranges 0..2 2..4 4..6 6..8 8..10 10..30
+  cdata len=20 fnv=230f5fdfca33c3e9
+  comp flags=0x0307 gid=3 anchor=off(0,-416) xf=16384,0,0,16384 af=0x0003 tf=0x0000
+  gf 3:0x0307
+  cai 1 some 9 fa74a384e4171f2d
+  instructions some 9 fa74a384e4171f2d
+g 16 raw 1082 1112 composite n=-1 bbox=37,286,240,714 data=30 min=0..30 min_bytes=30 gg=ok_some
+  composite n=-1 bbox=37,286,240,714 data=30 min=0..30 min_bytes=30
+  ranges 0..2 2..4 4..6 6..8 8..10 10..30
+  cdata len=20 fnv=1cbdeaecae1904d0
+  comp flags=0x0307 gid=4 anchor=off(0,-130) xf=16384,0,0,16384 af=0x0003 tf=0x0000
+  gf 4:0x0307
+  cai 1 some 9 0483893b5345519c
+  instructions some 9 0483893b5345519c
+g 17 raw 1112 1142 composite n=-1 bbox=24,286,307,723 data=30 min=0..30 min_bytes=30 gg=ok_some
+  composite n=-1 bbox=24,286,307,723 data=30 min=0..30 min_bytes=30
+  ranges 0..2 2..4 4..6 6..8 8..10 10..30
+  cdata len=20 fnv=28fb37d66f925c89
+  comp flags=0x0307 gid=3 anchor=off(0,-130) xf=16384,0,0,16384 af=0x0003 tf=0x0000
+  gf 3:0x0307
+  cai 1 some 9 0483893b5345519c
+  instructions some 9 0483893b5345519c
+g 18 raw 1142 None none gg=err:An offset was out of bounds
+g 19 raw None None none gg=err:An offset was out of bounds

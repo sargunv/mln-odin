@@ -1,0 +1,119 @@
+faces 1
+face 0
+glyphs 65535 unicode true symbol true mac_roman false variants true
+map 34 2 60 +
+map 65 2 3 +
+map 67 1 9 .
+map 68 1 6 .
+map 255 1 20 .
+map 768 4 70 +
+map 61505 4 3 +
+map 61695 2 20 +
+map count 17
+unicodes 34 2 60 +
+unicodes 768 4 70 +
+unicodes 67 1 9 .
+unicodes 61505 4 3 +
+unicodes 61695 2 20 +
+unicodes count 13
+batch up 9948 0 73268d6a1a626a56
+batch down 9948 0 d130a1c5e6235726
+batch listed 13 13 5d03a9d69187b15e
+uvs 65039 35 40
+uvs 65039 36 41
+mv 0 0:1:None 34:4:None 1114111:1:None
+mv 65038 0:1:None 34:4:None 1114111:1:None
+mv 65039 0:1:None 34:1:None 35:1:40 36:1:41 37:1:None 1114111:1:None
+mv 65040 0:1:None 34:4:None 1114111:1:None
+encoding 0 kind 756e6963 table cmap 0 ids 0 3
+  codes 34 2 60 +
+  codes 768 4 70 +
+  codes 32 2 1 +
+  codes 36 91 5 +
+  codes 256 256 200 +
+  codes 128512 17 500 +
+  codes count 372
+  map 32 2 1 +
+  map 34 2 60 +
+  map 36 91 5 +
+  map 256 256 200 +
+  map 768 4 70 +
+  map 128512 17 500 +
+  map count 372
+encoding 1 kind 61726d6e table cmap 2 ids 1 0
+  codes 32 34 32 +
+  codes 67 189 67 +
+  codes 32 34 32 +
+  codes 67 189 67 +
+  codes count 446
+  map 32 34 32 +
+  map 67 189 67 +
+  map count 223
+encoding 2 kind 00000000 table cmap 3 ids 1 1
+  codes 48 10 10 +
+  codes 33088 17 30 +
+  codes count 27
+  map = e2.codes
+encoding 3 kind 756e6963 table cmap 4 ids 2 0
+  codes = e0.codes
+  map = e0.map
+encoding 4 kind 73796d62 table cmap 5 ids 3 0
+  codes 67 1 9 .
+  codes 61505 4 3 +
+  codes 61695 2 20 +
+  codes count 7
+  map = e4.codes
+encoding 5 kind 756e6963 table cmap 6 ids 3 1
+  codes = e0.codes
+  map = e0.map
+encoding 6 kind 736a6973 table cmap 7 ids 3 2
+  codes 48 10 700 +
+  codes 33088 17 720 +
+  codes count 27
+  map = e6.codes
+encoding 7 kind 67622020 table cmap 8 ids 3 3
+  codes 48 10 150 +
+  codes 33088 17 170 +
+  codes count 27
+  map = e7.codes
+encoding 8 kind 62696735 table cmap 9 ids 3 4
+  codes 48 10 200 +
+  codes 33088 17 220 +
+  codes count 27
+  map = e8.codes
+encoding 9 kind 6a6f6861 table cmap 10 ids 3 6
+  codes 12592 1 7 .
+  codes 12594 2 8 +
+  codes count 3
+  map = e9.codes
+encoding 10 kind 00000000 table cmap 11 ids 3 7
+  codes 48 2 800 +
+  codes 50 8 252 +
+  codes 33088 17 270 +
+  codes count 27
+  map = e10.codes
+encoding 11 kind 00000000 table cmap 12 ids 3 7
+  codes 48 2 800 +
+  codes 50 8 302 +
+  codes 33088 17 320 +
+  codes count 27
+  map = e11.codes
+encoding 12 kind 756e6963 table cmap 13 ids 3 10
+  codes = e0.codes
+  map = e0.map
+encoding 13 kind 00000000 table cmap 14 ids 4 2
+  codes 48 10 350 +
+  codes 33088 17 370 +
+  codes count 27
+  map = e13.codes
+encoding 14 kind 77616e73 table DMAP 3 ids 3 5
+  codes 48 10 400 +
+  codes 33088 17 420 +
+  codes count 27
+  map = e14.codes
+encoding 15 kind 00000000 table DMAP 5 ids 3 8
+  codes 48 10 450 +
+  codes 33088 17 470 +
+  codes count 27
+  map = e15.codes
+face 1 none
