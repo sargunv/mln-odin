@@ -163,7 +163,7 @@ vulkan_gpu_import_sampled_planes :: proc(
 			switch &f in frame {
 			case mln_gfx.Gpu_Frame_Dma_Buf:
 				return vulkan_gpu_import_dma_buf(self, &f, source, allocator)
-			case mln_gfx.Gpu_Frame_Cv_Pixel_Buffer:
+			case mln_gfx.Gpu_Frame_Cv_Pixel_Buffer, mln_gfx.Gpu_Frame_Dxgi_Shared_Handle:
 				kind := mln_gfx.gpu_frame_kind(frame)
 				return {}, mln_gfx.Gpu_Error_Unsupported(fmt.tprintf("importing %s video frames", kind))
 			}

@@ -556,7 +556,8 @@
     "kind": "backend",
     "layer": 3,
     "rust_sources": ["crates/backends/d3d12 (mln_d3d12)"],
-    "depends_on": ["gfx", "support"]
+    "depends_on": ["gfx", "support", "support/testkit", "sys/platform", "third_party/gpu_allocator"],
+    "test_only": ["support/testkit"]
   },
   {
     "dir": "backends/gl",

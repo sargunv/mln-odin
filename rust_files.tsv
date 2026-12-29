@@ -21,19 +21,39 @@ engine/map_target_js.odin	crates/core/engine/src/map/target.rs
 engine/target_backends_webgpu_js.odin	crates/core/engine/src/target/backends/webgpu.rs	
 gfx/gpu_js.odin	crates/core/gfx/src/gpu.rs	
 odin_file	source	license
+backends/d3d12/bench_windows.odin	crates/backends/d3d12/src/bench.rs	
+backends/d3d12/com_windows.odin	crates/backends/d3d12/src/gpu.rs	
 backends/d3d12/config.odin	crates/backends/d3d12/Cargo.toml	
+backends/d3d12/conv_windows.odin	crates/backends/d3d12/src/conv.rs	
+backends/d3d12/custom_layer_windows.odin	crates/backends/d3d12/src/custom_layer.rs	
 backends/d3d12/d3d12_stub.odin	crates/backends/d3d12/src/lib.rs	
+backends/d3d12/device_windows.odin	crates/backends/d3d12/src/device.rs	
+backends/d3d12/gpu_commands_windows.odin	crates/backends/d3d12/src/gpu.rs	
+backends/d3d12/gpu_pass_windows.odin	crates/backends/d3d12/src/gpu.rs	
+backends/d3d12/gpu_pipeline_windows.odin	crates/backends/d3d12/src/gpu.rs	
+backends/d3d12/gpu_resources_windows.odin	crates/backends/d3d12/src/gpu.rs	
+backends/d3d12/gpu_test.odin	crates/backends/d3d12/src/tests/gpu_test.rs	
+backends/d3d12/gpu_video_test.odin	crates/backends/d3d12/src/gpu/video.rs	
+backends/d3d12/gpu_video_windows.odin	crates/backends/d3d12/src/gpu/video.rs	
+backends/d3d12/gpu_windows.odin	crates/backends/d3d12/src/gpu.rs	
 backends/d3d12/heaps.odin	crates/backends/d3d12/src/heaps.rs	
+backends/d3d12/heaps_windows.odin	crates/backends/d3d12/src/heaps.rs	
+backends/d3d12/image_windows.odin	crates/backends/d3d12/src/image.rs	
 backends/d3d12/lib.odin	crates/backends/d3d12/src/lib.rs	
 backends/d3d12/lib_windows.odin	crates/backends/d3d12/src/lib.rs	
+backends/d3d12/memory_windows.odin	crates/backends/d3d12/src/memory.rs	
+backends/d3d12/mipmaps_windows.odin	crates/backends/d3d12/src/mipmaps.rs	
+backends/d3d12/renderer_backend_windows.odin	crates/backends/d3d12/src/renderer_backend.rs	
+backends/d3d12/root_signature_windows.odin	crates/backends/d3d12/src/root_signature.rs	
 backends/d3d12/shaders_dxc_windows.odin	crates/backends/d3d12/src/shaders/dxc.rs	
 backends/d3d12/shaders_hlsl.odin	crates/backends/d3d12/src/shaders/hlsl.rs	
 backends/d3d12/shaders_prelude.odin	crates/backends/d3d12/src/shaders/prelude.rs	
 backends/d3d12/shaders_windows.odin	crates/backends/d3d12/src/shaders/mod.rs	
 backends/d3d12/testing_exports.odin	crates/backends/d3d12/src/lib.rs	
-backends/d3d12/tests/unit/dxil_test.odin	crates/backends/d3d12/src/tests/dxil_test.rs	
 backends/d3d12/tests/unit/dxil_test.odin	crates/backends/d3d12/src/shaders/mod.rs	
 backends/d3d12/tests/unit/dxil_test.odin	crates/backends/d3d12/src/shaders/dxc.rs	
+backends/d3d12/tests/unit/dxil_test.odin	crates/backends/d3d12/src/tests/dxil_test.rs	
+backends/d3d12/tests/unit/gpu_test.odin	crates/backends/d3d12/src/tests/gpu_test.rs	
 backends/d3d12/tests/unit/shaders_hlsl_test.odin	crates/backends/d3d12/src/shaders/hlsl.rs	
 backends/gl/bench.odin	crates/backends/gl/src/bench.rs	
 backends/gl/config.odin	crates/backends/gl/Cargo.toml	
@@ -1379,7 +1399,9 @@ gfx/texture2d.odin	crates/core/gfx/src/texture2d.rs
 gfx/types.odin	crates/core/gfx/src/types.rs	
 gfx/util_hash.odin	crates/core/gfx/src/util_hash.rs	
 gfx/video.odin	crates/core/gfx/src/video.rs	
+gfx/video_stub.odin	crates/core/gfx/src/video.rs	
 gfx/video_test.odin	crates/core/gfx/src/video.rs	
+gfx/video_windows.odin	crates/core/gfx/src/video.rs	
 gfx/webgpu.odin	crates/core/gfx/src/webgpu/mod.rs	
 gfx/webgpu_bundles.odin	crates/core/gfx/src/webgpu/bundles.rs	
 gfx/webgpu_bundles_test.odin	crates/core/gfx/src/webgpu/bundles.rs	
@@ -2046,6 +2068,7 @@ third_party/glam/lib_test.odin	glam 0.34.3 tests/vec2.rs	MIT OR Apache-2.0
 third_party/glam/lib_test.odin	glam 0.34.3 tests/vec3.rs	MIT OR Apache-2.0
 third_party/glam/lib_test.odin	glam 0.34.3 tests/vec4.rs	MIT OR Apache-2.0
 third_party/glam/neon.odin	glam 0.34.3 src/neon.rs	MIT OR Apache-2.0
+third_party/gpu_allocator/d3d12_windows.odin	gpu-allocator 0.28.0 src/d3d12/mod.rs	MIT OR Apache-2.0
 third_party/gpu_allocator/free_list.odin	gpu-allocator 0.28.0 src/allocator/free_list_allocator/mod.rs	MIT OR Apache-2.0
 third_party/gpu_allocator/lib.odin	gpu-allocator 0.28.0 src/lib.rs	MIT OR Apache-2.0
 third_party/gpu_allocator/lib.odin	gpu-allocator 0.28.0 src/allocator/mod.rs	MIT OR Apache-2.0

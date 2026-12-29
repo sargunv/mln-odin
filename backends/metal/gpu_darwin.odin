@@ -2227,7 +2227,7 @@ metal_gpu_import_sampled_planes :: proc(
 	switch &f in frame {
 	case mln_gfx.Gpu_Frame_Cv_Pixel_Buffer:
 		return metal_gpu_import_pixel_buffer(self, &f.buffer, f.color, source, allocator)
-	case mln_gfx.Gpu_Frame_Dma_Buf:
+	case mln_gfx.Gpu_Frame_Dma_Buf, mln_gfx.Gpu_Frame_Dxgi_Shared_Handle:
 		return {}, mln_gfx.Gpu_Error_Unsupported(fmt.tprintf("importing %s video frames", mln_gfx.gpu_frame_kind(frame)))
 	}
 	return {}, nil

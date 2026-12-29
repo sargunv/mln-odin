@@ -17,6 +17,8 @@ COMPARISON_SAMPLER_HEAP_SPACE :: SAMPLER_HEAP_SPACE + 1
 @(private)
 SPECIAL_CONSTANTS_REGISTER :: 1
 @(private)
+SPECIAL_CONSTANTS_VALUES :: u32(2)
+@(private)
 SAMPLER_INDEX_REGISTER :: u32(mln_gfx.IMAGE_TEXTURE_COUNT)
 
 // The HLSL of `stage` in the variant of `key`: its defines, the declarations of
