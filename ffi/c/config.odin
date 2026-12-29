@@ -14,6 +14,9 @@ FEATURE_METAL :: #config(MLN_ENGINE_METAL, true)
 // The Vulkan backend, on by default on Linux, Android and Windows.
 FEATURE_VULKAN :: #config(MLN_ENGINE_VULKAN, ODIN_OS == .Linux || ODIN_OS == .Windows)
 
+// The Direct3D 12 backend, on by default on Windows.
+FEATURE_D3D12 :: #config(MLN_ENGINE_D3D12, ODIN_OS == .Windows)
+
 // MapLibre Tiles (MLT) decoding.
 FEATURE_MLT :: #config(MLN_ENGINE_MLT, true)
 
@@ -53,3 +56,4 @@ FEATURE_PLUGINS :: #config(MLN_FFI_C_PLUGINS, true)
 // every native platform but Apple's phones and headsets.
 BACKEND_METAL :: FEATURE_METAL && ODIN_OS == .Darwin
 BACKEND_VULKAN :: FEATURE_VULKAN && ODIN_OS != .JS && (ODIN_OS != .Darwin || ODIN_PLATFORM_SUBTARGET == .Default)
+BACKEND_D3D12 :: FEATURE_D3D12 && ODIN_OS == .Windows

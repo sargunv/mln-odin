@@ -5,6 +5,7 @@ import "core:c"
 import "core:fmt"
 import "core:slice"
 import "core:strings"
+@(require) import mln_d3d12 "mln:backends/d3d12" // feature: d3d12
 @(require) import mln_mtl "mln:backends/metal" // feature: metal
 @(require) import mln_vulkan "mln:backends/vulkan" // feature: vulkan
 import mln_engine "mln:engine"
@@ -68,7 +69,13 @@ Target_Exported :: struct {
 }
 
 @(private)
-Target_Composition :: struct {} // placeholder: backend_d3d12
+Target_Composition :: struct {
+	size:   mln_style.Size,
+	kind:   mln_d3d12_composition_kind,
+	// The visual or panel, which the surface references once the call's handles
+	// check out. Borrowed: valid until the call returns; never nil.
+	object: rawptr,
+}
 
 @(private)
 target_destroy :: proc(self: ^Target) {
@@ -145,7 +152,8 @@ Pending_Ring :: union #no_nil {
 	mln_engine.Borrowed_Ring, // Owned.
 	// Metal textures, which the ring retains. Only in a build with Metal.
 	Pending_Ring_Metal,
-	// D3D12 resources, which the ring references, and their states.
+	// D3D12 resources, which the ring references, and their states. Only in a
+	// build with D3D12.
 	Pending_Ring_D3d12,
 }
 
@@ -158,8 +166,16 @@ Pending_Ring_Metal :: struct {
 	physical: mln_gfx.Size,
 }
 
-@(private = "file")
-Pending_Ring_D3d12 :: struct {} // placeholder: backend_d3d12
+@(private)
+Pending_Ring_D3d12 :: struct {
+	// Owned. Each Borrowed: valid until the call returns; never nil.
+	textures:    [dynamic]rawptr,
+	// As `textures`.
+	depth:       [dynamic]rawptr,
+	physical:    mln_gfx.Size,
+	state:       u32,
+	depth_state: u32,
+}
 
 @(private = "file")
 pending_ring_destroy :: proc(self: ^Pending_Ring) {
@@ -169,6 +185,9 @@ pending_ring_destroy :: proc(self: ^Pending_Ring) {
 	case Pending_Ring_Metal:
 		delete(ring.textures)
 		delete(ring.depth)
+	case Pending_Ring_D3d12:
+		delete(ring.textures)
+		delete(ring.depth)
 	}
 	self^ = {}
 }
@@ -176,8 +195,8 @@ pending_ring_destroy :: proc(self: ^Pending_Ring) {
 // The ring. Takes ownership of `self`. Returns memory from `allocator`; free it
 // with `mln_engine.borrowed_ring_destroy`.
 //
-// Metal textures are the host's live `id<MTLTexture>`s, which the header's
-// contract keeps alive through the call.
+// Metal textures are the host's live `id<MTLTexture>`s, and D3D12 ones its
+// `ID3D12Resource`s, which the header's contract keeps alive through the call.
 @(private = "file", require_results)
 pending_ring_into_ring :: proc(self: Pending_Ring, allocator := context.allocator) -> mln_engine.Borrowed_Ring {
 	self := self
@@ -192,8 +211,44 @@ pending_ring_into_ring :: proc(self: Pending_Ring, allocator := context.allocato
 				mln_mtl.borrowed_textures_from_raw(ring.textures[:], ring.depth[:], ring.physical, allocator),
 			)
 		}
+	case Pending_Ring_D3d12:
+		defer pending_ring_destroy(&self)
+		when BACKEND_D3D12 {
+			// The ring keeps its own references from here on.
+			return d3d12_borrowed_ring(
+				ring.textures[:],
+				ring.depth[:],
+				ring.physical,
+				ring.state,
+				ring.depth_state,
+				allocator,
+			)
+		}
 	}
 	return {}
+}
+
+// The surface of a composition swap chain that the target's object shows, which
+// the caller owns.
+//
+// Fails with an invalid argument for a `SwapChainPanel` that isn't one. The
+// object is the host's live COM object, which the header's contract keeps alive
+// through the call.
+@(private = "file", require_results)
+composition_surface :: proc(target: ^Target_Composition) -> (surface: mln_engine.Device_Surface, err: Error) {
+	when BACKEND_D3D12 {
+		composition: mln_d3d12.Composition
+		composition_err: mln_gfx.Error
+		if target.kind == .VISUAL {
+			composition, composition_err = mln_d3d12.composition_from_visual(target.object)
+		} else {
+			composition, composition_err = mln_d3d12.composition_from_swap_chain_panel(target.object)
+		}
+		error_from_error(composition_err) or_return
+		return mln_engine.device_surface_d3d12_composition(composition), nil
+	} else {
+		return {}, unsupported("D3D12 composition swap chains are not supported by this build")
+	}
 }
 
 // nil: a target that this library doesn't render to.
@@ -210,7 +265,9 @@ target_size :: proc(self: ^Target) -> Maybe(mln_style.Size) {
 		return target.size
 	case Target_Exported:
 		return target.size
-	case Target_Composition, string:
+	case Target_Composition:
+		return target.size
+	case string:
 	}
 	return nil
 }
@@ -556,6 +613,7 @@ read_d3d12_borrowed_ring :: proc(
 	size: mln_style.Size,
 	ring: mln_d3d12_borrowed_textures_target,
 	name: string,
+	allocator := context.allocator,
 ) -> (
 	value: Target,
 	err: Error,
@@ -572,7 +630,21 @@ read_d3d12_borrowed_ring :: proc(
 	if slice.contains(textures, nil) || slice.contains(depth, nil) {
 		return {}, error_invalid_argumentf("%s textures must not be null", name)
 	}
-	return "D3D12 textures are not supported by this build", nil
+	when BACKEND_D3D12 {
+		return Target_Borrowed {
+				size = size,
+				ring = Pending_Ring_D3d12 {
+					textures = slice.clone_to_dynamic(textures, allocator),
+					depth = slice.clone_to_dynamic(depth, allocator),
+					physical = {ring.physical_width, ring.physical_height},
+					state = ring.state,
+					depth_state = ring.depth_state,
+				},
+			},
+			nil
+	} else {
+		return "D3D12 textures are not supported by this build", nil
+	}
 }
 
 @(private = "file")
@@ -590,7 +662,11 @@ read_d3d12_composition :: proc(
 	case:
 		return {}, error_invalid_argumentf("%s.kind is invalid", name)
 	}
-	return "D3D12 composition swap chains are not supported by this build", nil
+	when BACKEND_D3D12 {
+		return Target_Composition{size = size, kind = composition.kind, object = composition.object}, nil
+	} else {
+		return "D3D12 composition swap chains are not supported by this build", nil
+	}
 }
 
 // Checks a caller's target, whose size `scale_factor` scales, and makes the
@@ -707,7 +783,7 @@ read_target :: proc(
 	case .D3D12_BORROWED_TEXTURES:
 		name := "mln_d3d12_borrowed_textures_target"
 		size := validated_logical_size(data.d3d12_borrowed_textures.logical_size, scale_factor, name) or_return
-		return read_d3d12_borrowed_ring(size, data.d3d12_borrowed_textures, name)
+		return read_d3d12_borrowed_ring(size, data.d3d12_borrowed_textures, name, allocator)
 	case .D3D12_COMPOSITION:
 		name := "mln_d3d12_composition_target"
 		size := validated_logical_size(data.d3d12_composition.logical_size, scale_factor, name) or_return
@@ -938,8 +1014,27 @@ mln_map_attach_target :: proc(
 			producer_sync_kinds = request.producer_sync_kinds,
 		}
 	case Target_Composition:
-		// Never made: `read_d3d12_composition` refuses it in this build.
-		return unsupported("D3D12 composition swap chains are not supported by this build")
+		host_device, _ := &target_device.? // nil without one
+		error_from_error(mln_engine.surface_type_check_device(.D3d12_Composition, host_device)) or_return
+		surface := composition_surface(&variant) or_return
+		defer mln_engine.device_surface_destroy(&surface) // empty once the target has it
+		if variant.kind == .SWAP_CHAIN_PANEL {
+			attach_request_require_caller_thread(
+				&request,
+				"a SwapChainPanel takes its swap chain on its UI thread, which drives the target",
+			) or_return
+		} else {
+			attach_request_require_core_worker(
+				&request,
+				"a DirectComposition visual renders on a core worker",
+			) or_return
+		}
+		map_target = mln_engine.Map_Target_Surface {
+			size    = variant.size,
+			surface = surface,
+			device  = target_device,
+		}
+		surface = {}
 	case string:
 		return unsupported(variant)
 	}
@@ -1028,8 +1123,8 @@ mln_map_set_target :: proc(map_: mln_map, target: ^mln_render_target, completion
 	case mln_style.Size:
 		return unsupported("an offscreen target replaces no window")
 	case Target_Composition:
-		// Never made: `read_d3d12_composition` refuses it in this build.
-		return unsupported("D3D12 composition swap chains are not supported by this build")
+		size = variant.size
+		surface = composition_surface(&variant) or_return
 	}
 	accepted := pending
 	pending = nil

@@ -5,6 +5,7 @@ package mln_ffi_c
 @(require) import "core:math" // feature: plugins
 @(require) import "core:slice" // feature: plugins
 @(require) import "core:time" // feature: plugins
+@(require) import mln_d3d12 "mln:backends/d3d12" // feature: d3d12
 @(require) import mln_mtl "mln:backends/metal" // feature: metal
 @(require) import mln_vulkan "mln:backends/vulkan" // feature: vulkan
 @(require) import mln_engine "mln:engine" // feature: plugins
@@ -860,6 +861,15 @@ when FEATURE_PLUGINS {
 					true
 			}
 		}
+		when BACKEND_D3D12 {
+			if lent, is_d3d12 := &encoder.(mln_d3d12.Custom_Layer_Encoder); is_d3d12 {
+				return mln_plugin_abi.D3d12_Encoder_Pod {
+						device = u64(uintptr(lent.device)),
+						command_list = u64(uintptr(lent.command_list)),
+					},
+					true
+			}
+		}
 		when BACKEND_METAL {
 			if lent, is_metal := &encoder.(mln_mtl.Custom_Layer_Encoder); is_metal {
 				return mln_plugin_abi.Metal_Encoder_Pod{command_buffer = u64(uintptr(lent.command_buffer))}, true
@@ -889,6 +899,21 @@ when FEATURE_PLUGINS {
 						depth_stencil_format = u32(lent.depth_stencil_format),
 					},
 					true
+			}
+		}
+		when BACKEND_D3D12 {
+			if lent, is_d3d12 := &pass.(mln_d3d12.Custom_Layer_Pass); is_d3d12 {
+				d3d12 := mln_plugin_abi.D3d12_Pass_Pod {
+					device               = u64(uintptr(lent.device)),
+					command_list         = u64(uintptr(lent.command_list)),
+					render_target_view   = u64(lent.render_target.ptr),
+					color_format         = u32(lent.color_format),
+					depth_stencil_format = u32(lent.depth_stencil_format),
+				}
+				if view, has_view := lent.depth_stencil.?; has_view {
+					d3d12.depth_stencil_view = u64(view.ptr)
+				}
+				return d3d12, true
 			}
 		}
 		when BACKEND_METAL {

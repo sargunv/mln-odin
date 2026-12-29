@@ -298,6 +298,7 @@ port__render_target__other_backends_targets_are_checked_then_unsupported :: proc
 	}
 	for c in supported_by_others {
 		if ODIN_OS == .Windows && c.kind == .WIN32_WINDOW do continue
+		if BACKEND_D3D12 && (c.kind == .D3D12_BORROWED_TEXTURES || c.kind == .D3D12_COMPOSITION) do continue
 		if ODIN_PLATFORM_SUBTARGET == .Android && c.kind == .ANDROID_WINDOW do continue
 		value, err := read(target(c.kind, c.data), 1.0)
 		defer target_destroy(&value)
@@ -802,6 +803,23 @@ port__render_target__each_malformed_target_names_its_fault :: proc(t: ^testing.T
 	d3d12.depth_textures = &resources[0]
 	d3d12.depth_texture_count = len(resources)
 	expect_error(t, .D3D12_BORROWED_TEXTURES, {d3d12_borrowed_textures = d3d12}, NULL_RESOURCE)
+	when BACKEND_D3D12 {
+		d3d12.depth_textures = &depth[0]
+		d3d12.state, d3d12.depth_state = 4, 16
+		value, err := read(target(.D3D12_BORROWED_TEXTURES, {d3d12_borrowed_textures = d3d12}), nil)
+		defer target_destroy(&value)
+		borrowed, is_borrowed := &value.(Target_Borrowed)
+		if testing.expect(t, err == .OK && is_borrowed) {
+			testing.expect_value(t, borrowed.size, {8, 8})
+			// Copies of the caller's lists, each in its order.
+			ring := &borrowed.ring.(Pending_Ring_D3d12)
+			textures[0], depth[0] = nil, nil
+			testing.expect(t, slice.equal(ring.textures[:], []rawptr{fake, other}))
+			testing.expect(t, slice.equal(ring.depth[:], []rawptr{other, fake}))
+			testing.expect_value(t, ring.physical, {8, 8})
+			testing.expect_value(t, [2]u32{ring.state, ring.depth_state}, [2]u32{4, 16})
+		}
+	}
 
 	// An exported ring needs a texture.
 	expect_error(

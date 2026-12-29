@@ -244,6 +244,13 @@ attach_request_require_core_worker :: proc(self: ^Attach_Request, message: strin
 	return nil if self.driver == .Core_Worker else error_make(.Unsupported, message)
 }
 
+// Fails with `.UNSUPPORTED` and `message` unless the caller asked to drive the
+// target on its own graphics thread.
+@(private, require_results)
+attach_request_require_caller_thread :: proc(self: ^Attach_Request, message: string) -> Error {
+	return nil if self.driver == .Caller_Thread else error_make(.Unsupported, message)
+}
+
 // The frame, redraw and driver work wakes. Borrowed: valid while `self` is.
 @(private = "file", require_results)
 attach_request_wakes :: proc(self: ^Attach_Request) -> [3]^Wake {

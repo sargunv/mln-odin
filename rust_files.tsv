@@ -1187,6 +1187,12 @@ ffi/c/completion.odin	ffi/c/src/completion.rs
 ffi/c/completion_test.odin	ffi/c/src/completion.rs	
 ffi/c/config.odin	ffi/c/Cargo.toml	
 ffi/c/config.odin	ffi/c/build.rs	
+ffi/c/d3d12_test.odin	ffi/c/src/acquired_frame.rs	
+ffi/c/d3d12_test.odin	ffi/c/src/d3d12_tests.rs	
+ffi/c/d3d12_windows.odin	ffi/c/src/dynamic_images.rs	
+ffi/c/d3d12_windows.odin	ffi/c/src/gpu_device.rs	
+ffi/c/d3d12_windows.odin	ffi/c/src/render_target.rs	
+ffi/c/d3d12_windows.odin	ffi/c/src/texture.rs	
 ffi/c/delivery.odin	ffi/c/src/delivery.rs	
 ffi/c/delivery_test.odin	ffi/c/src/delivery.rs	
 ffi/c/diagnostic.odin	ffi/c/src/diagnostic.rs	

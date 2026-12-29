@@ -2,6 +2,7 @@ package mln_ffi_c
 
 @(require) import "base:intrinsics" // feature: metal
 import "core:slice"
+@(require) import mln_d3d12 "mln:backends/d3d12" // feature: d3d12
 @(require) import mln_mtl "mln:backends/metal" // feature: metal
 @(require) import mln_vulkan "mln:backends/vulkan" // feature: vulkan
 import mln_engine "mln:engine"
@@ -97,7 +98,7 @@ gpu_texture_object_destroy :: proc(self: ^Gpu_Texture_Object) {
 Gpu_Texture_Image :: union #no_nil {
 	Gpu_Texture_Image_Metal, // Owned.
 	Gpu_Texture_Image_Vulkan, // Owned.
-	Gpu_Texture_Image_D3d12,
+	Gpu_Texture_Image_D3d12, // Owned.
 	Gpu_Texture_Image_Gl,
 }
 
@@ -118,8 +119,13 @@ when BACKEND_VULKAN {
 	@(private)
 	Gpu_Texture_Image_Vulkan :: struct {} // placeholder: backend_vulkan
 }
-@(private)
-Gpu_Texture_Image_D3d12 :: struct {} // placeholder: backend_d3d12
+when BACKEND_D3D12 {
+	@(private)
+	Gpu_Texture_Image_D3d12 :: mln_d3d12.Allocated_Image
+} else {
+	@(private)
+	Gpu_Texture_Image_D3d12 :: struct {} // placeholder: backend_d3d12
+}
 @(private)
 Gpu_Texture_Image_Gl :: struct {} // placeholder: backend_gl
 
@@ -137,7 +143,11 @@ gpu_texture_image_destroy :: proc(self: ^Gpu_Texture_Image) {
 		when BACKEND_VULKAN {
 			mln_vulkan.allocated_image_destroy(&held)
 		}
-	case Gpu_Texture_Image_D3d12, Gpu_Texture_Image_Gl:
+	case Gpu_Texture_Image_D3d12:
+		when BACKEND_D3D12 {
+			mln_d3d12.allocated_image_destroy(&held)
+		}
+	case Gpu_Texture_Image_Gl:
 	}
 	self^ = {}
 }
@@ -313,6 +323,22 @@ allocate_on_device :: proc(
 			object.image = allocated
 			return object, nil
 		}
+	case mln_engine.Target_Device_D3d12:
+		when BACKEND_D3D12 {
+			how: Maybe(mln_gfx.Export_Kind)
+			#partial switch _ in export {
+			case Texture_Export_None:
+			case Texture_Export_Dxgi_Shared_Handle:
+				how = .Dxgi_Shared_Handle
+			case:
+				return {}, error_make(.Unsupported, "D3D12 dynamic textures only support MLN_GPU_TEXTURE_EXPORT_KIND_DXGI_SHARED_HANDLE")
+			}
+			allocated, allocate_err := mln_d3d12.allocated_image_make(&made_on, size, how, allocator)
+			error_from_error(allocate_err) or_return
+			object.image = allocated
+			object.dma_buf_planes = make([dynamic]mln_dma_buf_plane, allocator)
+			return object, nil
+		}
 	}
 	return {}, error_make(.Unsupported, "this GPU device does not support dynamic texture allocation")
 }
@@ -411,7 +437,13 @@ texture_info_data :: proc(
 				}
 			}
 		}
-	case Gpu_Texture_Image_D3d12, Gpu_Texture_Image_Gl:
+	case Gpu_Texture_Image_D3d12:
+		when BACKEND_D3D12 {
+			if d3d12, ok := d3d12_texture_info_data(&held, kind); ok {
+				return d3d12, nil
+			}
+		}
+	case Gpu_Texture_Image_Gl:
 	}
 	return {}, error_make(.Unsupported, "the texture has no backing of this kind")
 }

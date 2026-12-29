@@ -2,6 +2,7 @@ package mln_ffi_c
 
 import "core:slice"
 import "core:strings"
+@(require) import mln_d3d12 "mln:backends/d3d12" // feature: d3d12
 @(require) import mln_mtl "mln:backends/metal" // feature: metal
 @(require) import mln_vulkan "mln:backends/vulkan" // feature: vulkan
 import mln_engine "mln:engine"
@@ -55,12 +56,18 @@ Backend_Entry :: struct {
 when BACKEND_METAL && BACKEND_VULKAN {
 	@(private, rodata)
 	backends := [2]Backend_Entry{{.Metal, .METAL, {.METAL}}, {.Vulkan, .VULKAN, {.VULKAN}}}
+} else when BACKEND_VULKAN && BACKEND_D3D12 {
+	@(private, rodata)
+	backends := [2]Backend_Entry{{.Vulkan, .VULKAN, {.VULKAN}}, {.D3_D12, .D3D12, {.D3D12}}}
 } else when BACKEND_METAL {
 	@(private, rodata)
 	backends := [1]Backend_Entry{{.Metal, .METAL, {.METAL}}}
 } else when BACKEND_VULKAN {
 	@(private, rodata)
 	backends := [1]Backend_Entry{{.Vulkan, .VULKAN, {.VULKAN}}}
+} else when BACKEND_D3D12 {
+	@(private, rodata)
+	backends := [1]Backend_Entry{{.D3_D12, .D3D12, {.D3D12}}}
 } else {
 	@(private, rodata)
 	backends := [0]Backend_Entry{}
@@ -518,6 +525,13 @@ capabilities :: proc(device: ^mln_engine.Target_Device) -> mln_gpu_device_capabi
 			sync = plan.producer | plan.consumer
 		}
 	}
+	when BACKEND_D3D12 {
+		if _, ok := device.(mln_engine.Target_Device_D3d12); ok {
+			target_kinds += {.D3D12_BORROWED_TEXTURES}
+			plan := mln_d3d12.borrowed_textures_sync_kinds()
+			sync = plan.producer | plan.consumer
+		}
+	}
 	exports := mln_engine.target_device_export_kinds(device)
 	if exports != {} {
 		target_kinds += {.EXPORTED_RING}
@@ -790,7 +804,18 @@ wrap_d3d12 :: proc(descriptor: mln_d3d12_device_descriptor, out_device: ^mln_gpu
 		{{descriptor.device, "device"}, {descriptor.command_queue, "command_queue"}},
 	) or_return
 	out_handle(out_device, "out_device") or_return
-	return error_make(.Unsupported, "D3D12 devices are not supported by this build")
+	when BACKEND_D3D12 {
+		// The host's device and queue, which the device keeps references to.
+		device := d3d12_device_wrap(descriptor.device, descriptor.command_queue) or_return
+		handle := handle_table_insert(
+			&devices,
+			shared_target_device_create(mln_engine.Target_Device_D3d12(device)),
+		) or_return
+		out_device^ = mln_gpu_device(handle)
+		return nil
+	} else {
+		return error_make(.Unsupported, "D3D12 devices are not supported by this build")
+	}
 }
 
 // Wraps a host EGL context's share group.
@@ -883,6 +908,15 @@ native_context :: proc(
 				get_device_proc_addr        = rawptr(raw.get_device_proc_addr),
 			}
 			return .VULKAN, data, nil
+		}
+	}
+	when BACKEND_D3D12 {
+		if d3d12, ok := &device.(mln_engine.Target_Device_D3d12); ok {
+			data.d3d12 = {
+				device        = mln_d3d12.device_device(d3d12),
+				command_queue = mln_d3d12.device_queue(d3d12),
+			}
+			return .D3D12, data, nil
 		}
 	}
 	return {}, {}, error_make(.Unsupported, "the device renders with neither Vulkan nor D3D12")

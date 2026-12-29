@@ -121,7 +121,7 @@ release_hook_destroy :: proc(self: ^Release_Hook) {
 
 // Sync & region validation
 
-@(private = "file", require_results)
+@(private, require_results)
 unsupported_sync :: proc() -> Error {
 	return error_make(.Unsupported, "ready_sync kind is not supported for this frame kind")
 }
@@ -429,7 +429,11 @@ build_gpu_image :: proc(
 				size = held.size
 				return mln_vulkan.allocated_image_as_frame(&held, .GENERAL, waits_for, allocator), size, nil
 			}
-		case Gpu_Texture_Image_D3d12, Gpu_Texture_Image_Gl:
+		case Gpu_Texture_Image_D3d12:
+			when BACKEND_D3D12 {
+				return build_d3d12_texture(&held, ready, allocator)
+			}
+		case Gpu_Texture_Image_Gl:
 		}
 		return {}, {}, error_make(.Unsupported, "GPU textures are not supported for the enabled backends")
 	case .METAL:
@@ -446,7 +450,12 @@ build_gpu_image :: proc(
 			return {}, {}, error_from_error(mln_gfx.error_unsupported("Vulkan dynamic images"))
 		}
 	case .D3D12:
-		return {}, {}, error_from_error(mln_gfx.error_unsupported("D3D12 dynamic images"))
+		when BACKEND_D3D12 {
+			// The caller's contract covers the `ID3D12Resource` and the fence.
+			return build_d3d12_image(frame.data.d3d12, ready, allocator)
+		} else {
+			return {}, {}, error_from_error(mln_gfx.error_unsupported("D3D12 dynamic images"))
+		}
 	case .OPEN_GL:
 		return {}, {}, error_from_error(mln_gfx.error_unsupported("OpenGL dynamic images"))
 	case .WEB_GL:
