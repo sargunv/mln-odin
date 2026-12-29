@@ -44,8 +44,11 @@ That is the gate on macOS. The other systems have less:
   as XWayland. The render suite passes with Mesa's lavapipe and on an Intel GPU;
   on an AMD one, two tests of a raster's far texels and a polygon's edge go past
   their allowance, as they do with mln-rs there. The C ABI suite passes too.
-  Maps draw with OpenGL ES too, through EGL, where a program asks for it or there
-  is no Vulkan.
+  Maps draw with OpenGL ES too, through EGL, where a program asks for it, as the
+  desktop example does with `--backend=opengl`, or there is no Vulkan. The render
+  suite and the C ABI suite pass with it on Mesa's llvmpipe and on an Intel GPU; on
+  an AMD one, five of the render suite's tests go past their allowance, as they do
+  there with mln-rs when each runs alone.
 - **iOS.** It draws with Metal. The tests and the render suite run in the
   simulator ([iOS](#ios)), and nothing has run on an iPhone.
 - **Android.** The C library draws with Vulkan. The tests and the suites run on
@@ -259,7 +262,7 @@ has. Its Python is `python3` there too.
 | `mise run build exe examples/desktop`    | Builds a program, here `target/debug/desktop`                                          |
 | `mise run expression-test`               | The expression suite                                                                   |
 | `mise run render-test -- --output <dir>` | The render and query suites; add `--filter /line-dasharray/ --jobs 0` for some of them |
-| `mise run c-abi-test`                    | Rust's C ABI suite against this C library; `MLN_RENDER_BACKEND=vulkan`, as elsewhere   |
+| `mise run c-abi-test`                    | Rust's C ABI suite against this C library; `MLN_RENDER_BACKEND=vulkan`, or `gl` on Linux |
 | `mise run wgsl-test`                     | Compiles every shader's WGSL in a headless Chrome's WebGPU                             |
 | `mise run wasm-test`                     | Runs the engine as a WebAssembly module, in Node.js and in a headless Chrome's worker  |
 | `mise run webgpu-test`                   | Runs the WebGPU backend's checks in a headless Chrome, and matches maps drawn there    |

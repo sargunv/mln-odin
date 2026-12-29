@@ -1,5 +1,5 @@
 # A relative include and a CARGO_MANIFEST_DIR one, loaded in place; an include a macro builds; the package's own testdata;
-# MSL that a build.rs writes to OUT_DIR, checked in beside its file; the package's packs of Vulkan modules; a file with several
+# MSL, HLSL and GLSL that a build.rs writes to OUT_DIR, checked in beside its file; the package's packs of Vulkan modules; a file with several
 # sources, one of which includes the path; a file that rust_files.tsv has no row for.
 -- upstream/crates/core/engine/Cargo.toml --
 [package]
@@ -44,15 +44,19 @@ CORPUS :: #load("testdata/corpus.tsv", string)
 -- upstream/crates/core/engine/src/sheet.rs --
 const SHADER: &str = include_str!(concat!(env!("OUT_DIR"), "/sheet.metal"));
 const SHADER_HLSL: &str = include_str!(concat!(env!("OUT_DIR"), "/sheet.hlsl"));
+const FRAG: &str = include_str!(concat!(env!("OUT_DIR"), "/sheet_es300.frag"));
 -- engine/sheet.metal --
 // generated
 -- engine/sheet.hlsl --
+// generated
+-- engine/sheet_es300.frag --
 // generated
 -- engine/sheet.odin --
 package mln_engine
 
 SHADER :: #load("sheet.metal", string)
 SHADER_HLSL :: #load("sheet.hlsl", string)
+FRAGMENT_SHADER :: #load("sheet_es300.frag", string)
 -- engine/unmapped.odin --
 package mln_engine
 

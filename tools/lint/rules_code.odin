@@ -786,8 +786,11 @@ check_load :: proc(w: ^Walker, n: ^ast.Call_Expr, directive: string) {
 	if is_inside(target, join(f.pkg.abs, "testdata")) {
 		return
 	}
-	// So is MSL or HLSL that the crate's build.rs generates, checked in beside its file.
-	is_shader := strings.has_suffix(target, ".metal") || strings.has_suffix(target, ".hlsl")
+	// So is MSL, HLSL or GLSL that the crate's build.rs generates, checked in beside its file.
+	is_shader :=
+		strings.has_suffix(target, ".metal") ||
+		strings.has_suffix(target, ".hlsl") ||
+		strings.has_suffix(target, ".frag")
 	if directive == "load" && slashpath.dir(target) == f.pkg.abs && is_shader {
 		for rust in f.sources {
 			if crate_includes_generated(rust, slashpath.base(target)) {
