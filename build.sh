@@ -38,7 +38,8 @@
 #   build dylib|exe <pkg> [--release] [--exports <file>] --android | --android-x86-64
 #                                  the same for Android on arm64 or x86-64, where a
 #                                  program is a library too
-#   wasm <pkg> [--release]         build a program for browsers, below, and print its
+#   wasm <pkg> [--release] [--webgl2]
+#                                  build a program for browsers, below, and print its
 #                                  sizes
 #   web [--release]                build examples/web, a map in a web page, as a directory
 #                                  of static files, below
@@ -51,6 +52,7 @@
 #                                  compile the shaders' WGSL in Chrome, below
 #   wasm-test [--release]          run the engine as a WebAssembly module, below
 #   webgpu-test [--release]        run the WebGPU backend's checks in Chrome, below
+#   webgl2-test [--release]        run the GL backend's checks on Chrome's WebGL2, below
 #   web-check [--release] [arguments]
 #                                  compare the page of `web` with renders, in Chrome, below
 #   bench --build [--layout-probe] build tools/bench and print its path
@@ -62,8 +64,8 @@
 # fmt --check, test, test --gated, parity --complete, and expression-test,
 # render-test and c-abi-test, each compared test by test with the Rust renderer's
 # outcomes, and wgsl-test, which it skips where there is no Chrome, wasm-test, which it
-# skips where there is no Node.js or no wasm-ld, and webgpu-test and web-check, which need
-# all three.
+# skips where there is no Node.js or no wasm-ld, and webgpu-test, webgl2-test and web-check,
+# which need all three.
 # The outcomes are macOS's, so another system skips parity and the comparisons. Linux
 # compares expression-test alike, render-test with Rust's outcomes there, and c-abi-test
 # with nothing, as every case is to pass. The gate draws on Metal, and on Linux on Vulkan,
@@ -132,14 +134,16 @@
 #
 # wasm builds <out>/debug/<name>.wasm, or with --release <out>/release/<name>.wasm, for
 # js_wasm64p32: one thread, whose event loop runs the engine's queues, and no offline
-# database. It needs LLVM's wasm-ld, 20 or later: MLN_WASM_LD's, else the one on PATH,
+# database. The program draws with WebGPU, or with --webgl2, which builds
+# <name>-webgl2.wasm, with WebGL2. It needs LLVM's wasm-ld, 20 or later: MLN_WASM_LD's, else the one on PATH,
 # Homebrew's or that of a Rust toolchain. A release build leaves out assertions and goes
 # through Binaryen's wasm-opt, which must be on PATH. sys/web/module.js instantiates a
 # module, with the imports of engine/web.js.
 #
 # web puts what a server of static files needs for that page into <out>/debug/web, or with
-# --release <out>/release/web: the module of `wasm examples/web`, the page's files, the
-# scripts that the module needs, and the catalog of styles.
+# --release <out>/release/web: the modules of `wasm examples/web`, for WebGPU and for
+# WebGL2, of which a browser loads one, the page's files, the scripts that the modules need,
+# and the catalog of styles.
 #
 # wasm-test builds tools/wasm_test and runs its checks in Node.js 22 or later (MLN_NODE
 # names its program), then in a Web Worker of the headless Chrome that wgsl-test would
@@ -154,12 +158,15 @@
 # do, in one Web Worker or several, some of which fail. The browser must have JavaScript
 # Promise Integration, as Chrome does from version 137, for the checks that wait.
 #
+# webgl2-test does the same with tools/webgl2_test and the GL backend on that Chrome's
+# WebGL2, whose maps also draw after the browser lost their canvas's context and restored it.
+#
 # web-check builds examples/web and opens it in that Chrome, without a network, on views
-# of the render suite. Each frame, read back in the page, must match the render of the
-# same view on the backend MLN_RENDER_BACKEND names, by the render tests' comparison;
-# <out>/web-check has the frames, and the images of those that don't. It needs the style
-# spec's data. Arguments: [--filter <pattern>] [--gpu] [--verbose], which
-# examples/web/check/check.js describes.
+# of the render suite, drawing with WebGPU and then with WebGL2. Each frame, read back in
+# the page, must match the render of the same view on the backend MLN_RENDER_BACKEND names,
+# by the render tests' comparison; <out>/web-check has the frames, and the images of those
+# that don't. It needs the style spec's data. Arguments: [--backend webgpu|webgl2]
+# [--filter <pattern>] [--gpu] [--verbose], which examples/web/check/check.js describes.
 #
 # A package is a directory under the collection holding .odin files (dot
 # directories, testdata/, target/ and upstream/ are skipped), named by its path
@@ -245,9 +252,10 @@ package_defines() {
 	tools/bench) echo "MLN_BENCH=true" ;;
 	tools/wasm_test) echo "MLN_TESTING=true" ;;
 	tools/wgsl_test | tools/wgsl_test/*) echo "MLN_GFX_WGSL=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
-	tools/webgpu_test) echo "MLN_TESTING=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
+	tools/webgpu_test | tools/webgl2_test) echo "MLN_TESTING=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
 	backends/d3d12/tests/unit) echo "MLN_GFX_HLSL=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
-	backends/gl | backends/gl/tests/*) echo "MLN_GFX_GLSL_ES=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
+	backends/gl) echo "MLN_GFX_GLSL_ES=true" ;;
+	backends/gl/tests/*) echo "MLN_GFX_GLSL_ES=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
 	backends/glsl/tests/* | backends/vulkan/tests/*) echo "MLN_GFX_GLSL=true MLN_GFX_SPIRV=true" ;;
 	tools/spirv) echo "MLN_GFX_GLSL=true MLN_GFX_GLSL_ES=true MLN_GFX_SPIRV=false MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
 	esac
@@ -540,6 +548,10 @@ check_cross_target() {
 	for p in "$@"; do case $p in tools/wasm_test | examples/web) product="$product $p" ;; esac done
 	# shellcheck disable=SC2086
 	check_roots js_wasm64p32 $product
+	# The browser's builds draw with one of its two backends.
+	more_defines=$WEBGL2_DEFINES
+	for p in "$@"; do case $p in examples/web) check_roots js_wasm64p32 "$p" ;; esac done
+	more_defines=""
 }
 
 # `<package> <package it imports>`, from the files that are not tests.
@@ -572,7 +584,8 @@ product_packages() {
 # check_roots <target> <pkg>...: checks the packages for the target, Odin's or its
 # subtarget's as `<target>_<subtarget>`, without their tests. The check of one
 # covers those it imports, so only those that no other of the packages imports
-# are named.
+# are named. The checks pass `more_defines` too, the defines of another build.
+more_defines=""
 check_roots() {
 	target=$1
 	shift
@@ -585,13 +598,13 @@ check_roots() {
 		END { for (i = 1; i <= n; i++) if (!(order[i] in imported)) print order[i] }
 	' >"$T/roots"
 	while read -r p; do
-		echo "== $p, with what it imports ($target)"
+		echo "== $p, with what it imports ($target${more_defines:+, $more_defines})"
 		checks=$((checks + 1))
 		# For Android, Odin asks for its SDK and NDK, which a check doesn't read.
 		# shellcheck disable=SC2046,SC2086
 		if ! ODIN_ANDROID_SDK=/ ODIN_ANDROID_NDK=/ \
 			compiler_once_more "$ODIN" check "$COLL/$p" -no-entry-point $tflags "$COLLFLAG" -strict-style $DIAG \
-			$(for d in $(package_defines "$p"); do echo "-define:$d"; done) -ignore-unused-defineables >"$T/check.log" 2>&1 </dev/null; then
+			$(for d in $(package_defines "$p") $more_defines; do echo "-define:$d"; done) -ignore-unused-defineables >"$T/check.log" 2>&1 </dev/null; then
 			echo "$p@$target" >>"$T/cross.failed"
 		fi
 		cat "$T/check.log"
@@ -1642,9 +1655,11 @@ NO_WASM_LD="no wasm-ld found: put LLVM's on PATH (mise install) or name it in ML
 # on other systems.
 WASM_FLAGS="-target:js_wasm64p32 -target-features:atomics,bulk-memory -define:MLN_ENGINE_SQLITE_CACHE=false"
 WASM_STACK=8388608
+# What a build for WebGL2 passes too: a module draws with one of the two.
+WEBGL2_DEFINES="MLN_ENGINE_WEBGPU=false MLN_GFX_WGSL=false MLN_ENGINE_GL=true MLN_GFX_GLSL_ES=true"
 
-# `wasm <pkg> [--release]` (the head of this file says more). Sets BUILT to the module's
-# path. A debug build optimizes for size too: without it, a function of
+# `wasm <pkg> [--release] [--webgl2]` (the head of this file says more). Sets BUILT to the
+# module's path. A debug build optimizes for size too: without it, a function of
 # third_party/fastpfor has more locals than browsers accept.
 cmd_wasm() {
 	need_odin
@@ -1653,8 +1668,14 @@ cmd_wasm() {
 	shift
 	profile=debug
 	opt=-o:size
+	backend=""
+	backend_flags=""
 	while [ $# -gt 0 ]; do
 		case $1 in
+		--webgl2)
+			backend=-webgl2
+			for d in $WEBGL2_DEFINES; do backend_flags="$backend_flags -define:$d"; done
+			;;
 		--release)
 			profile=release
 			opt="-o:size -disable-assert -source-code-locations:none"
@@ -1670,13 +1691,13 @@ cmd_wasm() {
 	[ $profile = debug ] || command -v wasm-opt >/dev/null 2>&1 ||
 		not_available "wasm --release" "no wasm-opt on PATH (mise install installs Binaryen, which has it)"
 	mkdir -p "$OUT/$profile"
-	BUILT=$OUT/$profile/$(basename "$pkg").wasm
+	BUILT=$OUT/$profile/$(basename "$pkg")$backend.wasm
 	built=$BUILT
 	[ $profile = debug ] || built=$T/linked.wasm
 	rm -f "$BUILT"
 	# shellcheck disable=SC2046,SC2086
 	PATH=$(dirname "$wasm_ld"):$PATH compiler_once_more "$ODIN" build "$COLL/$pkg" $WASM_FLAGS $opt \
-		$(package_define_flags "$pkg") "$COLLFLAG" -extra-linker-flags:"-z stack-size=$WASM_STACK" -out:"$built"
+		$(package_define_flags "$pkg") $backend_flags "$COLLFLAG" -extra-linker-flags:"-z stack-size=$WASM_STACK" -out:"$built"
 	[ -f "$built" ] || die "wasm: the compiler wrote no module"
 	echo "$BUILT"
 	echo "linked: $(wasm_sizes "$built")"
@@ -1694,14 +1715,17 @@ wasm_sizes() {
 # `web [--release]` (the head of this file says more).
 cmd_web() {
 	cmd_wasm examples/web "$@"
+	webgpu=$BUILT
+	cmd_wasm examples/web --webgl2 "$@"
 	page=$OUT/$profile/web
 	rm -rf "$page"
 	mkdir -p "$page"
 	cp "$COLL/examples/web/page/"* "$page"
 	cp "$UPSTREAM/examples/styles.json" "$page"
-	mv "$BUILT" "$page/map.wasm"
+	mv "$webgpu" "$page/map.wasm"
+	mv "$BUILT" "$page/map-webgl2.wasm"
 	# By their paths in the collection, as they import each other by those.
-	for script in backends/webgpu/webgpu.js engine/web.js engine/web_services.js \
+	for script in backends/gl/webgl2.js backends/webgpu/webgpu.js engine/web.js engine/web_services.js \
 		engine/web_tile_workers.js style/web.js sys/web/module.js; do
 		mkdir -p "$page/mln/$(dirname "$script")"
 		cp "$COLL/$script" "$page/mln/$script"
@@ -1725,18 +1749,31 @@ cmd_wasm_test() {
 	fi
 }
 
-# `webgpu-test [--release]` (the head of this file says more).
+# `webgpu-test [--release]` and `webgl2-test [--release]` (the head of this file says more).
 cmd_webgpu_test() {
+	browser_backend_test webgpu "" "$@"
+}
+
+cmd_webgl2_test() {
+	browser_backend_test webgl2 --webgl2 "$@"
+}
+
+# browser_backend_test <webgpu or webgl2> <cmd_wasm's flag for it> [--release]
+browser_backend_test() {
+	api=$1
+	flag=$2
+	shift 2
 	node=${MLN_NODE:-node}
-	command -v "$node" >/dev/null 2>&1 || not_available webgpu-test "$NO_NODE"
+	command -v "$node" >/dev/null 2>&1 || not_available "$api-test" "$NO_NODE"
 	if ! chrome=$(find_chrome); then
 		[ -z "${MLN_CHROME:-}" ] || exit 1
-		not_available webgpu-test "$NO_CHROME"
+		not_available "$api-test" "$NO_CHROME"
 	fi
-	cmd_wasm tools/webgpu_test "$@"
+	# shellcheck disable=SC2086
+	cmd_wasm "tools/${api}_test" $flag "$@"
 	module=$BUILT
 	cmd_build exe tools/webgpu_test/compare
-	"$node" "$COLL/tools/webgpu_test/chrome.js" "$chrome" "$module" "$BUILT"
+	"$node" "$COLL/tools/webgpu_test/chrome.js" "$api" "$chrome" "$module" "$BUILT"
 }
 
 # `web-check [--release] [arguments]` (the head of this file says more).
@@ -2397,18 +2434,22 @@ cmd_gate() {
 	if ! command -v "${MLN_NODE:-node}" >/dev/null 2>&1; then
 		gate_skip wasm-test "$NO_NODE"
 		gate_skip webgpu-test "$NO_NODE"
+		gate_skip webgl2-test "$NO_NODE"
 		gate_skip web-check "$NO_NODE"
 	elif [ -z "${MLN_WASM_LD:-}" ] && ! find_wasm_ld >/dev/null; then
 		gate_skip wasm-test "$NO_WASM_LD"
 		gate_skip webgpu-test "$NO_WASM_LD"
+		gate_skip webgl2-test "$NO_WASM_LD"
 		gate_skip web-check "$NO_WASM_LD"
 	else
 		gate_step "wasm-test" wasm-test
 		if [ -n "${MLN_CHROME:-}" ] || find_chrome >/dev/null; then
 			gate_step "webgpu-test" webgpu-test
+			gate_step "webgl2-test" webgl2-test
 			gate_step "web-check" web-check
 		else
 			gate_skip webgpu-test "$NO_CHROME"
+			gate_skip webgl2-test "$NO_CHROME"
 			gate_skip web-check "$NO_CHROME"
 		fi
 	fi
@@ -2451,6 +2492,7 @@ wasm) cmd_wasm "$@" ;;
 web) cmd_web "$@" ;;
 wasm-test) cmd_wasm_test "$@" ;;
 webgpu-test) cmd_webgpu_test "$@" ;;
+webgl2-test) cmd_webgl2_test "$@" ;;
 web-check) cmd_web_check "$@" ;;
 bench) cmd_bench "$@" ;;
 packages) all_packages ;;

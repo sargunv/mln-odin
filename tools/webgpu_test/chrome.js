@@ -1,8 +1,9 @@
-// Runs the checks of tools/webgpu_test in a Web Worker of a headless Chrome, on the
-// module at the path it is given, and compares the frames that the module draws there
-// with those that `compare`, the program of tools/webgpu_test/compare, draws:
+// Runs the checks of tools/webgpu_test, or those of tools/webgl2_test, in a Web Worker of a
+// headless Chrome, on the module at the path it is given, and compares the frames that the
+// module draws there with those that `compare`, the program of tools/webgpu_test/compare,
+// draws:
 //
-//   node chrome.js <chrome> <module.wasm> <compare>
+//   node chrome.js <webgpu or webgl2> <chrome> <module.wasm> <compare>
 
 import { spawnSync } from "node:child_process";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -13,9 +14,10 @@ import { fileURLToPath } from "node:url";
 import { runInChrome, script } from "../common/chrome.js";
 import { answerer } from "../wasm_test/server.js";
 
-const [chrome, module, compare] = process.argv.slice(2);
+const [backend, chrome, module, compare] = process.argv.slice(2);
+const worker = `tools/${backend}_test/worker.js`;
 const scripts = [
-  "backends/webgpu/webgpu.js",
+  { webgpu: "backends/webgpu/webgpu.js", webgl2: "backends/gl/webgl2.js" }[backend],
   "engine/web.js",
   "engine/web_services.js",
   "engine/web_tile_workers.js",
@@ -23,8 +25,9 @@ const scripts = [
   "sys/web/module.js",
   "tools/webgpu_test/module.js",
   "tools/webgpu_test/pools.js",
+  "tools/webgpu_test/report.js",
   "tools/webgpu_test/tile-worker.js",
-  "tools/webgpu_test/worker.js",
+  worker,
 ];
 const testdata = (name) => fileURLToPath(new URL(`testdata/${name}.json`, import.meta.url));
 
@@ -56,8 +59,8 @@ async function mismatches(views, frames) {
 try {
   const views = JSON.parse(await readFile(testdata("frames"), "utf8"));
   const served = ["frames", ...new Set(views.map(({ name }) => name)), "world", "streets"];
-  const { lines, ran, failed, frames, agent, adapter } = await runInChrome(chrome, {
-    worker: "tools/webgpu_test/worker.js",
+  const { lines, ran, failed, frames, agent, gpu } = await runInChrome(chrome, {
+    worker,
     files: {
       "/module.wasm": ["application/wasm", () => readFile(module)],
       ...Object.fromEntries(scripts.map(script)),
@@ -68,7 +71,7 @@ try {
     answer: answerer(),
   });
   for (const line of lines) console.log(line);
-  console.log(`${ran - failed} checks of ${ran} passed on the WebGPU of ${agent}, whose adapter is ${adapter}`);
+  console.log(`${ran - failed} checks of ${ran} passed in ${agent}, on ${gpu}`);
   const mismatched = await mismatches(views, frames);
   process.exitCode = ran > 0 && failed === 0 && mismatched === 0 ? 0 : 1;
 } catch (error) {

@@ -3,6 +3,7 @@
 
 import { instantiate } from "./module.js";
 import { checkPools } from "./pools.js";
+import { Report, base64 } from "./report.js";
 
 // frames_js.odin's `Target_Kind`.
 const targets = ["ring", "canvas"];
@@ -10,18 +11,7 @@ const targets = ["ring", "canvas"];
 // How long a check may take, in milliseconds.
 const PATIENCE = 20_000;
 
-const lines = [];
-let ran = 0;
-let failed = 0;
-
-function ended(name, error, milliseconds) {
-  ran += 1;
-  if (error) failed += 1;
-  const took = milliseconds === undefined ? "" : ` (${milliseconds.toFixed(1)} ms)`;
-  lines.push(`${error ? "FAIL" : "PASS"} ${name}${took}`);
-  if (error) lines.push(`     ${error}`);
-}
-
+const report = new Report();
 const { promise: requested, resolve: ready } = Promise.withResolvers();
 // What the frame being drawn left: an error's text, or its premultiplied RGBA texels.
 let frame = {};
@@ -30,7 +20,7 @@ const testImports = (module) => ({
   queue_wait: new WebAssembly.Suspending((queue) => module.objects[queue].onSubmittedWorkDone()),
   turn_wait: new WebAssembly.Suspending(() => new Promise((resolve) => setTimeout(resolve))),
   check_ended: (name, nameSize, error, errorSize, milliseconds) =>
-    ended(module.text(name, nameSize), module.text(error, errorSize), milliseconds),
+    report.ended(module.text(name, nameSize), module.text(error, errorSize), milliseconds),
   array_create: (bytes, size) => module.store(module.bytes(bytes, size).slice()),
   test_ended: (error, size) => (frame.error = module.text(error, size)),
   texture_create: (device, width, height) =>
@@ -101,13 +91,7 @@ async function check(name, run) {
     (error) => error.message,
   );
   const error = await Promise.race([ending, late]);
-  ended(name, error, performance.now() - began);
-}
-
-function base64(bytes) {
-  let text = "";
-  for (let at = 0; at < bytes.length; at += 0x8000) text += String.fromCharCode(...bytes.subarray(at, at + 0x8000));
-  return btoa(text);
+  report.ended(name, error, performance.now() - began);
 }
 
 const frames = [];
@@ -120,13 +104,9 @@ try {
   for (const view of await (await fetch("/testdata/frames.json")).json()) frames.push(await draw(module, view));
   await checkPools(module, (view) => drawInto(module, 0, view), check);
   module.exports.test_close();
-  const held = module.objects.filter((object) => object !== null);
-  ended(
-    "frees every JavaScript value that the backends held",
-    held.map((object) => object.constructor.name).join(", "),
-  );
+  report.endedHolding(module);
 } catch (error) {
-  ended("runs to its end", error.stack ?? `${error}`);
+  report.ended("runs to its end", error.stack ?? `${error}`);
 }
 const { vendor, architecture } = (await navigator.gpu?.requestAdapter())?.info ?? {};
-postMessage({ lines, ran, failed, frames, adapter: vendor && `${vendor} ${architecture}` });
+postMessage({ ...report.counts, frames, gpu: vendor && `${vendor} ${architecture}` });
