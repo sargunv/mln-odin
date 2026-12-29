@@ -4,6 +4,7 @@ import "base:runtime"
 import "core:strings"
 
 import "mln:support"
+import web "mln:sys/web"
 
 // A GPU backend. It owns what its `create_*` calls make, until
 // `gpu_destroy`.
@@ -42,36 +43,42 @@ Gpu :: struct {
 // The procs of a backend. Call them through `gpu_<name>`, which stands in for a
 // nil slot.
 Gpu_VTable :: struct {
-	caps:                   proc(gpu: ^Gpu) -> ^Caps,
+	caps:                      proc(gpu: ^Gpu) -> ^Caps,
 	// Optional: true without it.
-	preserves_alpha:        proc(gpu: ^Gpu, color: Texture_Id) -> bool,
-	create_buffer:          proc(gpu: ^Gpu, desc: ^Buffer_Desc) -> (id: Buffer_Id, err: Gpu_Error),
-	write_buffer:           proc(gpu: ^Gpu, buffer: Buffer_Id, offset: u64, data: []u8) -> Gpu_Error,
-	create_texture:         proc(gpu: ^Gpu, desc: ^Texture_Desc) -> (id: Texture_Id, err: Gpu_Error),
-	write_texture:          proc(gpu: ^Gpu, texture: Texture_Id, region: Texture_Region, data: []u8) -> Gpu_Error,
+	preserves_alpha:           proc(gpu: ^Gpu, color: Texture_Id) -> bool,
+	create_buffer:             proc(gpu: ^Gpu, desc: ^Buffer_Desc) -> (id: Buffer_Id, err: Gpu_Error),
+	write_buffer:              proc(gpu: ^Gpu, buffer: Buffer_Id, offset: u64, data: []u8) -> Gpu_Error,
+	// Optional, and a browser's alone: without it the call goes through the
+	// module's memory.
+	write_buffer_from_host:    proc(gpu: ^Gpu, buffer: Buffer_Id, offset: u64, bytes: web.Object) -> Gpu_Error,
+	create_texture:            proc(gpu: ^Gpu, desc: ^Texture_Desc) -> (id: Texture_Id, err: Gpu_Error),
+	write_texture:             proc(gpu: ^Gpu, texture: Texture_Id, region: Texture_Region, data: []u8) -> Gpu_Error,
 	// Optional: without it the call fails with `Gpu_Error_Unsupported`.
-	write_texture_from_gpu: proc(
+	write_texture_from_gpu:    proc(
 		gpu: ^Gpu,
 		texture: Texture_Id,
 		source: ^Gpu_Image,
 		regions: []Texture_Copy,
 	) -> Gpu_Error,
-	generate_mipmaps:       proc(gpu: ^Gpu, texture: Texture_Id) -> Gpu_Error,
-	create_sampler:         proc(gpu: ^Gpu, state: Sampler_State) -> (id: Sampler_Id, err: Gpu_Error),
-	create_shader:          proc(gpu: ^Gpu, key: ^Shader_Key) -> (id: Shader_Id, err: Gpu_Error),
+	// Optional, and a browser's alone: without it the call fails with
+	// `Gpu_Error_Unsupported`.
+	write_texture_from_bitmap: proc(gpu: ^Gpu, texture: Texture_Id, x, y: u32, bitmap: web.Object) -> Gpu_Error,
+	generate_mipmaps:          proc(gpu: ^Gpu, texture: Texture_Id) -> Gpu_Error,
+	create_sampler:            proc(gpu: ^Gpu, state: Sampler_State) -> (id: Sampler_Id, err: Gpu_Error),
+	create_shader:             proc(gpu: ^Gpu, key: ^Shader_Key) -> (id: Shader_Id, err: Gpu_Error),
 	// Optional: no job without it.
-	prepare_shader:         proc(gpu: ^Gpu, key: ^Shader_Key) -> Compile_Job,
+	prepare_shader:            proc(gpu: ^Gpu, key: ^Shader_Key) -> Compile_Job,
 	// Optional: false without it.
-	prepares_shaders:       proc(gpu: ^Gpu) -> bool,
-	create_pipeline:        proc(gpu: ^Gpu, desc: ^Pipeline_Desc) -> (id: Pipeline_Id, err: Gpu_Error),
+	prepares_shaders:          proc(gpu: ^Gpu) -> bool,
+	create_pipeline:           proc(gpu: ^Gpu, desc: ^Pipeline_Desc) -> (id: Pipeline_Id, err: Gpu_Error),
 	// Optional: no job without it.
-	prepare_pipeline:       proc(gpu: ^Gpu, desc: ^Pipeline_Desc) -> Compile_Job,
+	prepare_pipeline:          proc(gpu: ^Gpu, desc: ^Pipeline_Desc) -> Compile_Job,
 	// Optional: false without it.
-	prepares_pipelines:     proc(gpu: ^Gpu) -> bool,
-	create_bindings:        proc(gpu: ^Gpu, desc: ^Bindings_Desc) -> (id: Bindings_Id, err: Gpu_Error),
-	create_geometry:        proc(gpu: ^Gpu, desc: ^Geometry_Desc) -> (id: Geometry_Id, err: Gpu_Error),
+	prepares_pipelines:        proc(gpu: ^Gpu) -> bool,
+	create_bindings:           proc(gpu: ^Gpu, desc: ^Bindings_Desc) -> (id: Bindings_Id, err: Gpu_Error),
+	create_geometry:           proc(gpu: ^Gpu, desc: ^Geometry_Desc) -> (id: Geometry_Id, err: Gpu_Error),
 	// Optional: without it the call fails with `Gpu_Error_Unsupported`.
-	import_sampled_planes:  proc(
+	import_sampled_planes:     proc(
 		gpu: ^Gpu,
 		source: ^Gpu_Image,
 		allocator: runtime.Allocator,
@@ -79,15 +86,15 @@ Gpu_VTable :: struct {
 		planes: Imported_Planes,
 		err: Gpu_Error,
 	),
-	destroy:                proc(gpu: ^Gpu, resource: Resource_Id) -> Gpu_Error,
-	begin_pass:             proc(gpu: ^Gpu, desc: ^Pass_Desc) -> Gpu_Error,
-	draw:                   proc(gpu: ^Gpu, draw: ^Draw) -> Gpu_Error,
+	destroy:                   proc(gpu: ^Gpu, resource: Resource_Id) -> Gpu_Error,
+	begin_pass:                proc(gpu: ^Gpu, desc: ^Pass_Desc) -> Gpu_Error,
+	draw:                      proc(gpu: ^Gpu, draw: ^Draw) -> Gpu_Error,
 	// Optional: without it the call fails with `Gpu_Error_Unsupported`.
-	clear_stencil:          proc(gpu: ^Gpu, value: u32) -> Gpu_Error,
-	lend:                   proc(gpu: ^Gpu, f: support.Closure(proc(env: rawptr, value: any))) -> Gpu_Error,
-	end_pass:               proc(gpu: ^Gpu) -> Gpu_Error,
-	flush:                  proc(gpu: ^Gpu, wait: Wait) -> Gpu_Error,
-	read_texture:           proc(
+	clear_stencil:             proc(gpu: ^Gpu, value: u32) -> Gpu_Error,
+	lend:                      proc(gpu: ^Gpu, f: support.Closure(proc(env: rawptr, value: any))) -> Gpu_Error,
+	end_pass:                  proc(gpu: ^Gpu) -> Gpu_Error,
+	flush:                     proc(gpu: ^Gpu, wait: Wait) -> Gpu_Error,
+	read_texture:              proc(
 		gpu: ^Gpu,
 		texture: Texture_Id,
 		region: Texture_Region,
@@ -95,7 +102,7 @@ Gpu_VTable :: struct {
 		readback: Readback_Id,
 		err: Gpu_Error,
 	),
-	take_readback:          proc(
+	take_readback:             proc(
 		gpu: ^Gpu,
 		readback: Readback_Id,
 		wait: Wait,
@@ -155,6 +162,17 @@ gpu_write_texture_from_gpu :: proc(
 		return Gpu_Error_Unsupported("GPU image import")
 	}
 	return gpu.vtable.write_texture_from_gpu(gpu, texture, source, regions)
+}
+
+// Copies `bitmap`, a browser's `ImageBitmap` of premultiplied texels, to `x` and
+// `y` of `texture`, a sampled RGBA8 one. Fails for a bitmap that is closed or
+// goes past the texture, and with `Gpu_Error_Unsupported` on a backend without
+// such copies.
+gpu_write_texture_from_bitmap :: proc(gpu: ^Gpu, texture: Texture_Id, x, y: u32, bitmap: web.Object) -> Gpu_Error {
+	if gpu.vtable.write_texture_from_bitmap == nil {
+		return Gpu_Error_Unsupported("image bitmap uploads")
+	}
+	return gpu.vtable.write_texture_from_bitmap(gpu, texture, x, y, bitmap)
 }
 
 // Fills mip levels 1 and on of `texture`, which is `mipmapped`, each with

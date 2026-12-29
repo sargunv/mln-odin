@@ -182,7 +182,7 @@ check_file_name :: proc(f: ^File) {
 				)
 			}
 		case f.build == "darwin":
-		case os.is_file(join(f.pkg.abs, pkg_stub)):
+		case package_is_apples(f.pkg, pkg_stub):
 			report(
 				f,
 				pos,
@@ -223,6 +223,17 @@ check_file_name :: proc(f: ^File) {
 // its files.
 @(rodata, private = "file")
 tree_systems := [?]string{"darwin", "linux", "windows", "js"}
+
+// Whether the package has a stub, `pkg_stub`, for every system but Apple's.
+@(private = "file")
+package_is_apples :: proc(pkg: ^Package, pkg_stub: string) -> bool {
+	for f in pkg.files {
+		if f.name == pkg_stub {
+			return f.build == "!darwin"
+		}
+	}
+	return false
+}
 
 // The systems of `tree_systems` for which no file of the package builds that begins with
 // `prefix` and is gated, by its name or a tag, nor the package's stub.

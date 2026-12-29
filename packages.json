@@ -27,6 +27,12 @@
     "test_only": ["support/testkit"]
   },
   {
+    "dir": "sys/web",
+    "kind": "support",
+    "layer": 0,
+    "depends_on": []
+  },
+  {
     "dir": "sys/sqlite3",
     "kind": "support",
     "layer": 1,
@@ -281,6 +287,7 @@
       "support",
       "support/testkit",
       "sys/platform",
+      "sys/web",
       "third_party/raw_window_handle"
     ],
     "test_only": ["support/testkit"]
@@ -550,6 +557,14 @@
       "third_party/brotli_decompressor",
       "third_party/gpu_allocator"
     ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "backends/webgpu",
+    "kind": "backend",
+    "layer": 3,
+    "rust_sources": ["crates/backends/webgpu (mln_webgpu)"],
+    "depends_on": ["gfx", "support", "support/testkit", "sys/web"],
     "test_only": ["support/testkit"]
   },
   {

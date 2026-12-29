@@ -72,3 +72,14 @@ package mln_engine
 #+test
 #+private file
 package mln_gfx
+-- support/support.odin --
+package mln_support
+-- support/canvas_js.odin --
+package mln_support
+-- support/support_stub.odin --
+#+build !js
+package mln_support
+-- support/support_test.odin --
+#+test
+#+private file
+package mln_support

@@ -1,6 +1,22 @@
 # Where the code of an Odin file comes from: a path of mln-rs, or `crate version path` with the crate's license
 # (path `.`: the crate as a whole). A file with several sources has a row for each, the main one first. A file without a row
 # is of its own, or says in its first line what generates it.
+backends/webgpu/borrowed_target_js.odin	crates/backends/webgpu/src/borrowed_target.rs	
+backends/webgpu/custom_layer_js.odin	crates/backends/webgpu/src/gpu.rs	
+backends/webgpu/device_js.odin	crates/backends/webgpu/src/device.rs	
+backends/webgpu/gpu_js.odin	crates/backends/webgpu/src/gpu.rs	
+backends/webgpu/gpu_pass_js.odin	crates/backends/webgpu/src/gpu.rs	
+backends/webgpu/gpu_resources_js.odin	crates/backends/webgpu/src/gpu.rs	
+backends/webgpu/image_js.odin	crates/backends/webgpu/src/image.rs	
+backends/webgpu/imports_js.odin	crates/backends/webgpu/src/js.rs	
+backends/webgpu/index_table_js.odin	crates/backends/webgpu/src/index_table.rs	
+backends/webgpu/lib.odin	crates/backends/webgpu/src/lib.rs	
+backends/webgpu/renderer_backend_js.odin	crates/backends/webgpu/src/device.rs	
+backends/webgpu/surface_target_js.odin	crates/backends/webgpu/src/surface_target.rs	
+backends/webgpu/writes.odin	crates/backends/webgpu/src/writes.rs	
+backends/webgpu/writes_js.odin	crates/backends/webgpu/src/writes.rs	
+backends/webgpu/writes_test.odin	crates/backends/webgpu/src/writes.rs	
+gfx/gpu_js.odin	crates/core/gfx/src/gpu.rs	
 odin_file	source	license
 backends/d3d12/config.odin	crates/backends/d3d12/Cargo.toml	
 backends/d3d12/d3d12_stub.odin	crates/backends/d3d12/src/lib.rs	

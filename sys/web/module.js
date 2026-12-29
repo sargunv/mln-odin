@@ -1,7 +1,7 @@
 // Instantiates a WebAssembly module that Odin's compiler built for js_wasm64p32,
 // in a page, a Web Worker or Node, and gives it what every such module imports:
-// `odin_env`, which Odin's own packages call, and `mln_math`, the functions of
-// support/math_js.odin.
+// `odin_env`, which Odin's own packages call, `mln_math`, the functions of
+// support/math_js.odin, and `mln_objects`, those of sys/web/lib_js.odin.
 //
 // In such a module an `int` is a 64-bit integer, which JavaScript sees as a
 // `BigInt`, and a pointer a 32-bit one. So an Odin string arrives as a pointer
@@ -11,6 +11,10 @@
 export class Module {
   // The module's exports, once it is instantiated.
   exports = null;
+  // The JavaScript values that the module's code names by number, an
+  // `mln_sys_web.Object` in Odin. The number 0 names none.
+  objects = [null];
+  #vacant = [];
   #bytes = new Uint8Array(0);
 
   // The module's memory as it is now. An array over it, this one and what
@@ -30,6 +34,24 @@ export class Module {
   // The UTF-8 text of `size` bytes at `pointer`.
   text(pointer, size) {
     return new TextDecoder().decode(this.bytes(pointer, size));
+  }
+
+  // The `count` 32-bit integers at `pointer`, as unsigned ones.
+  words(pointer, count) {
+    return new Uint32Array(this.memory.buffer, Number(pointer) >>> 0, count);
+  }
+
+  // A number for `value`, which holds it until `free`.
+  store(value) {
+    const object = this.#vacant.pop() ?? this.objects.length;
+    this.objects[object] = value;
+    return object;
+  }
+
+  free(object) {
+    if (object === 0) return;
+    this.objects[object] = null;
+    this.#vacant.push(object);
   }
 }
 
@@ -114,6 +136,15 @@ function odinImports(module, print) {
       cbrt,
       atan2,
       hypot,
+    },
+    mln_objects: {
+      object_free: (object) => module.free(object),
+      object_store_again: (object) => module.store(module.objects[object]),
+      object_same: (a, b) => module.objects[a] === module.objects[b],
+      object_bytes_size: (bytes) => module.objects[bytes].length,
+      object_bytes_copy(bytes, from, size, output) {
+        module.bytes(output, size).set(module.objects[bytes].subarray(from, from + size));
+      },
     },
   };
 }
