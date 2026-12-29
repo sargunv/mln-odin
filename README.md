@@ -8,6 +8,10 @@ at commit
 It isn't maintained, though the owner may update it from time to time, and it
 isn't an official MapLibre project.
 
+**[Try it in your browser](https://sargunv.github.io/mln-odin/)**: a map with a
+choice of styles, drawn by this code as a WebAssembly module, 3 MB compressed. It
+needs WebGPU, and Chrome on a Mac is where it has been tested.
+
 AI coding agents (Claude) wrote the port under the owner's direction, and it is
 checked against mln-rs's own test suites.
 
@@ -20,30 +24,37 @@ as it does in Rust, the failures included:
 
 | Suite                      | Outcomes equal to Rust's                                   |
 | -------------------------- | ---------------------------------------------------------- |
-| Unit and integration tests | 3,848; with the port's own, 10,822 pass and 22 are skipped |
+| Unit and integration tests | 3,848; with the port's own, more than 10,800 pass            |
 | Render and query tests     | 2,335: 2,210 pass, and 125 are on mln-rs's ignore list     |
 | Expression tests           | 658: 561 pass, and 97 are failures that mln-rs expects     |
 | C ABI tests                | 504: 503 pass, and one fails with both libraries           |
 
-Vulkan is the default on Linux and Windows, and macOS has it in builds that turn
-it on: the render suite and the C library's tests pass there through MoltenVK.
-The render suite passes on Linux too, with Mesa's lavapipe and on an Intel GPU;
-on an AMD one, two tests of a raster's far texels and a polygon's edge go past
-their allowance, as they do with mln-rs there.
-Linux has OpenGL too, through EGL, and Windows Direct3D 12, both so far only for
-offscreen targets. The libraries build for iOS too, where they draw with
-Metal, and the tests and the render suite run in the iOS simulator
-([iOS](#ios)). The C library builds for Android, where it draws with Vulkan, and
-the tests and the suites run on its emulator ([Android](#android)), but nothing
-loads over HTTP there. On Linux and Windows the libraries and the C library
-build and their tests run. On Linux they load over HTTP with the system's
-libcurl, find its fonts with fontconfig and sort and format with its ICU. Each
-loads as the program runs. Without one the log says so, and requests fail, there
-are no system fonts, or strings compare by code point. The desktop example opens
-its window there through X11, which a Wayland desktop has as XWayland. On
-Windows nothing loads over HTTP and no window shows a map yet. In a browser the
-engine loads a map with its tiles, images and glyphs, and draws it with WebGPU
-([Browsers](#browsers)).
+That is the gate on macOS. The other systems have less:
+
+- **Browsers.** The engine loads a map with its tiles, images and glyphs, and
+  draws it with WebGPU in a Web Worker. A browser without WebGPU gets no map:
+  there is no WebGL. The gate checks the WebGPU backend and some maps in a
+  headless Chrome ([Browsers](#browsers)).
+- **Linux**, on x86-64. Vulkan is the default. Maps load over HTTP with the
+  system's libcurl, its fonts are found with fontconfig, and its ICU sorts and
+  formats. Each loads as the program runs. Without one the log says so, and
+  requests fail, there are no system fonts, or strings compare by code point.
+  The desktop example opens its window through X11, which a Wayland desktop has
+  as XWayland. The render suite passes with Mesa's lavapipe and on an Intel GPU;
+  on an AMD one, two tests of a raster's far texels and a polygon's edge go past
+  their allowance, as they do with mln-rs there. The C ABI suite passes too.
+  OpenGL, through EGL, draws only offscreen targets.
+- **iOS.** It draws with Metal. The tests and the render suite run in the
+  simulator ([iOS](#ios)), and nothing has run on an iPhone.
+- **Android.** The C library draws with Vulkan. The tests and the suites run on
+  the emulator ([Android](#android)). Nothing loads over HTTP there, and there is
+  no offline database.
+- **Windows**, on x86-64. The libraries and the C library build, and their tests
+  run. Direct3D 12 and Vulkan are on by default, the first only for offscreen
+  targets. Nothing loads over HTTP, and no window shows a map.
+
+macOS has Vulkan as well, in builds that turn it on: the render suite and the C
+library's tests pass there through MoltenVK.
 
 ## Build and run
 
@@ -66,7 +77,7 @@ package, and `mise tasks` lists all tasks.
 | Directory                               | What it holds                                          |
 | --------------------------------------- | ------------------------------------------------------ |
 | `facade`, `engine`, `style`, `builtins` | The renderer: its API, the map, styles and layer types |
-| `gfx`, `backends`                       | The GPU interface, and Metal behind it                 |
+| `gfx`, `backends`                       | The GPU interface, and the graphics APIs behind it     |
 | `plugin_sdk`, `plugins`                 | Layer, source and expression plugins                   |
 | `ffi`                                   | The C API, and the runtime under it                    |
 | `examples`, `tools`                     | Example apps; test runners, generators and the linter  |
@@ -175,8 +186,8 @@ Rust name with `::` as `__`; `port__*` tests have no Rust counterpart.
 
 ## Scope
 
-The platforms are macOS and iOS and the graphics API Metal, with Vulkan, Direct3D 12,
-OpenGL and WebGPU under way. The code keeps mln-rs's seams for others:
+The platforms are those of [What works](#what-works), macOS the most complete.
+The code keeps mln-rs's seams for others:
 
 - The engine draws through the `Gpu` interface of `gfx`, and only a file for
   each backend, `engine/target_backends_metal.odin`, `_vulkan.odin`, `_d3d12.odin`,
@@ -204,10 +215,11 @@ OpenGL and WebGPU under way. The code keeps mln-rs's seams for others:
 - The C API has every function of the headers. One that is for another backend
   or platform checks its arguments and returns `MLN_STATUS_UNSUPPORTED`.
 
-Of mln-rs, this tree leaves out the other backends, but for the parts under
-`backends/`; most of what only browsers use (`ffi/web-shaper`,
-WebAssembly plugins, the showcases on the page of `examples/web`); `tools/binary-size` and `tools/spirv`; and the tests of
-unwinding and of what Rust's compiler refuses.
+Of mln-rs, this tree leaves out what [What works](#what-works) says is missing,
+OpenHarmony and FreeBSD; for browsers WebGL, the workers that lay out tiles
+beside the map's own, `ffi/web-shaper`, WebAssembly plugins and the showcases on
+the page of `examples/web`; `tools/binary-size`; and the tests of unwinding and
+of what Rust's compiler refuses.
 
 ## Building and testing
 
@@ -370,7 +382,8 @@ Its URL takes `style=<a key of styles.json, or a style's URL>`, `debug` to show 
 long the frames take, and the camera, `#zoom/latitude/longitude[/bearing/pitch]`. A
 browser without WebGPU gets a message instead of the map. The module runs in a Web
 Worker of its own and lays out the tiles there, between the frames.
-`.github/workflows/pages.yml` deploys the page to GitHub Pages.
+`.github/workflows/pages.yml` deploys the page to
+[GitHub Pages](https://sargunv.github.io/mln-odin/).
 
 ## The C library
 
