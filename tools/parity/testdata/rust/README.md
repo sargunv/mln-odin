@@ -6,13 +6,14 @@ the same of this tree. Recorded from commit `179d8efe1` with Rust 1.99.1 on an
 Apple M6 with macOS 27.0.1. The style spec's tests are those of
 `mise run deps:style-spec`.
 
-| File                      | Holds                                                                                                                                             | Read by                              |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| `nextest/<crate>.json`    | Unit and integration tests: 3873, of which 3861 pass, 5 are ignored and 7 are skipped                                                             | `tools/parity`                       |
-| `render-macos-metal.json` | The render and query tests: 2335, of which 2210 pass and 125 are ignored. `difference` is the share of pixels that differ from the expected image | `build.sh render-test --compare`     |
-| `render-varying.json`     | Those whose `difference` changes from run to run, though they pass each time                                                                      | the same                             |
-| `expression.json`         | The expression tests: 658, of which 97 fail                                                                                                       | `build.sh expression-test --compare` |
-| `c-abi.json`              | The C ABI suite's 500 cases, of which one fails, and its four exit programs                                                                       | `build.sh c-abi-test`                |
+| File                       | Holds                                                                                                                                             | Read by                              |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `nextest/<crate>.json`     | Unit and integration tests: 3873, of which 3861 pass, 5 are ignored and 7 are skipped                                                             | `tools/parity`                       |
+| `render-macos-metal.json`  | The render and query tests: 2335, of which 2210 pass and 125 are ignored. `difference` is the share of pixels that differ from the expected image | `build.sh render-test --compare`     |
+| `render-macos-vulkan.json` | The same tests drawn with Vulkan, through MoltenVK: 2213 pass and 122 are ignored                                                                 | `build.sh render-test --compare`     |
+| `render-varying.json`      | Those whose `difference` changes from run to run, though they pass each time                                                                      | the same                             |
+| `expression.json`          | The expression tests: 658, of which 97 fail                                                                                                       | `build.sh expression-test --compare` |
+| `c-abi.json`               | The C ABI suite's 500 cases, of which one fails, and its four exit programs                                                                       | `build.sh c-abi-test`                |
 
 ## Changing them
 
@@ -31,6 +32,11 @@ MLN_RENDER_BACKEND=metal MTL_DEBUG_LAYER=1 MTL_DEBUG_LAYER_ERROR_MODE=assert \
 jq -r '"[", (map({id, status, difference} + if .ignored then {ignored: true} else {} end | tojson) | join(",\n")), "]"' \
   <dir>/macos-metal.json > render-macos-metal.json
 ```
+
+With Vulkan, `vulkan` stands in place of `metal` and `MLN_VULKAN_VALIDATION=abort`
+is set too, with `VK_DRIVER_FILES` and `VK_LAYER_PATH` naming the manifests of
+MoltenVK and of the validation layer. `render-macos-vulkan.json` was recorded
+from one run with Homebrew's MoltenVK 1.4.2 and validation layer 1.4.363.0.
 
 The expression suite:
 
