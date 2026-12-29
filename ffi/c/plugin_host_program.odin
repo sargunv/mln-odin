@@ -463,7 +463,7 @@ when FEATURE_PLUGINS {
 			owned_handle_map_insert(&global.global_handle_tables.programs, owner, handle, program)
 		}
 		encoded := mln_plugin_abi.encode_u64(handle)
-		return host_reply_inline(encoded[:]), nil
+		return host_reply_from_slice(encoded[:]), nil
 	}
 
 	@(private, require_results)

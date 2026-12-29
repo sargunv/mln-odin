@@ -78,8 +78,8 @@ when FEATURE_PLUGINS {
 
 	// Copies `bytes_`.
 	@(private, require_results)
-	host_reply_inline :: proc(bytes_: []u8) -> Host_Reply {
-		return Host_Reply{reply = mln_plugin_abi.reply_bytes_from_slice_inline(bytes_)}
+	host_reply_from_slice :: proc(bytes_: []u8) -> Host_Reply {
+		return Host_Reply{reply = mln_plugin_abi.reply_bytes_from_slice(bytes_)}
 	}
 
 	@(private)

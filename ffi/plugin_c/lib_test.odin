@@ -119,7 +119,7 @@ echo_reg_invoke :: proc(
 	if op == .Member_Parse {
 		return {}, mln_plugin.error_unsupported("aé")
 	}
-	return guest_reply_inline(request), nil
+	return guest_reply_from_slice(request), nil
 }
 
 // Counts what became of an after-GPU callback.

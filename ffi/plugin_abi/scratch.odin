@@ -1,14 +1,12 @@
 package mln_ffi_plugin_abi
 
-// Pooled buffers and reply buffers that keep the hot calls between hosts and
-// plugins from allocating.
+// Pooled buffers that keep the hot calls between hosts and plugins from
+// allocating.
 
 import "mln:support"
 
 @(private)
 MAX_RETAINED_SCRATCH :: 64 * 1024
-@(private)
-INLINE_REPLY_CAP :: 96
 
 // How many buffers the pool keeps. A host call has up to four in use at once:
 // its request, the host's reply and payload, and the guest's copy of the
@@ -87,60 +85,38 @@ scratch_buf_destroy :: proc(self: ^Scratch_Buf) {
 	delete(buf)
 }
 
-// The bytes of a reply: in place when they are few, else in a pooled buffer.
-// Free it with `reply_bytes_destroy`.
-Reply_Bytes :: union #no_nil {
-	Reply_Bytes_Empty,
-	Reply_Bytes_Inline,
+// The bytes of a reply, in a pooled buffer or one of their own; nil is an empty
+// reply. Free it with `reply_bytes_destroy`.
+Reply_Bytes :: union {
 	Scratch_Buf,
 	[dynamic]u8, // Owned.
 }
 
-Reply_Bytes_Empty :: struct {}
-
-Reply_Bytes_Inline :: struct {
-	buf: [INLINE_REPLY_CAP]u8,
-	len: u8,
-}
-
 reply_bytes_destroy :: proc(self: ^Reply_Bytes) {
 	switch &v in self {
-	case Reply_Bytes_Empty, Reply_Bytes_Inline:
 	case Scratch_Buf:
 		scratch_buf_destroy(&v)
 	case [dynamic]u8:
 		delete(v)
 	}
-	self^ = Reply_Bytes_Empty{}
+	self^ = nil
 }
 
-// A copy of `bytes_`: in place up to `INLINE_REPLY_CAP` bytes, else in a
-// `Scratch_Buf`. Free it with `reply_bytes_destroy`.
+// A copy of `bytes_` in a pooled buffer. Free it with `reply_bytes_destroy`.
 @(require_results)
-reply_bytes_from_slice_inline :: proc(bytes_: []u8) -> Reply_Bytes {
+reply_bytes_from_slice :: proc(bytes_: []u8) -> Reply_Bytes {
 	if len(bytes_) == 0 {
-		return Reply_Bytes_Empty{}
+		return nil
 	}
-	if len(bytes_) <= INLINE_REPLY_CAP {
-		inline := Reply_Bytes_Inline {
-			len = u8(len(bytes_)),
-		}
-		copy(inline.buf[:], bytes_)
-		return inline
-	}
-	scratch := scratch_buf_take()
-	append(&scratch, ..bytes_)
-	return scratch
+	buf := scratch_buf_take()
+	append(&buf, ..bytes_)
+	return buf
 }
 
 // Borrowed: valid until `self` changes or is destroyed.
 @(require_results)
 reply_bytes_as_slice :: proc(self: ^Reply_Bytes) -> []u8 {
-	switch &v in self {
-	case Reply_Bytes_Empty:
-		return nil
-	case Reply_Bytes_Inline:
-		return v.buf[:v.len]
+	switch v in self {
 	case Scratch_Buf:
 		return v[:]
 	case [dynamic]u8:

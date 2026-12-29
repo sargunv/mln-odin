@@ -58,8 +58,8 @@ guest_reply_destroy :: proc(self: ^Guest_Reply) {
 
 // Copies `bytes_`.
 @(private, require_results)
-guest_reply_inline :: proc(bytes_: []u8) -> Guest_Reply {
-	return {reply = mln_plugin_abi.reply_bytes_from_slice_inline(bytes_)}
+guest_reply_from_slice :: proc(bytes_: []u8) -> Guest_Reply {
+	return {reply = mln_plugin_abi.reply_bytes_from_slice(bytes_)}
 }
 
 // A reply holding the `Wire` encoding of `value`, in a pooled scratch buffer.

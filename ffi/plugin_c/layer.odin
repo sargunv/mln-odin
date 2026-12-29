@@ -161,7 +161,7 @@ layer_reg_invoke :: proc(
 			self.instances[instance_handle] = slot
 		}
 		bytes_ := mln_plugin_abi.encode_u64(instance_handle)
-		return guest_reply_inline(bytes_[:]), nil
+		return guest_reply_from_slice(bytes_[:]), nil
 
 	case .Layer_Destroy_Instance:
 		removed: ^Render_Thread_Box
@@ -195,7 +195,7 @@ layer_reg_invoke :: proc(
 		eval_cx := &eval_cx_backend.evaluate_cx_backend
 		eval := evaluation_to_pod(instance_type.evaluate(&slot.state.instance, eval_cx))
 		bytes_ := mln_plugin_abi.evaluation_result_pod_to_bytes(&eval)
-		return guest_reply_inline(bytes_[:]), nil
+		return guest_reply_from_slice(bytes_[:]), nil
 
 	case .Layer_Tile_Fade_Ns:
 		evaluated_handle, abi_error := mln_plugin_abi.decode_u64(request)
@@ -207,7 +207,7 @@ layer_reg_invoke :: proc(
 			ns = self.table.tile_fade_ns(plugin, &evaluated_backend.evaluated_layer_backend)
 		}
 		bytes_ := mln_plugin_abi.encode_u64(ns)
-		return guest_reply_inline(bytes_[:]), nil
+		return guest_reply_from_slice(bytes_[:]), nil
 
 	case .Layer_Update:
 		req, abi_error := mln_plugin_abi.layer_update_req_pod_from_bytes(request)
@@ -266,7 +266,7 @@ layer_reg_invoke :: proc(
 			self.tile_resource_owners[out_handle] = handle
 		}
 		bytes_ := mln_plugin_abi.encode_u64(out_handle)
-		return guest_reply_inline(bytes_[:]), nil
+		return guest_reply_from_slice(bytes_[:]), nil
 
 	case .Layer_Destroy_Tile_Resources:
 		instance_handle: u64
@@ -366,7 +366,7 @@ layer_reg_invoke :: proc(
 			)
 		}
 		bytes_ := mln_plugin_abi.encode_f32(radius)
-		return guest_reply_inline(bytes_[:]), nil
+		return guest_reply_from_slice(bytes_[:]), nil
 
 	case .Layer_Hit:
 		req, abi_error := mln_plugin_abi.layer_hit_req_pod_from_bytes(request)

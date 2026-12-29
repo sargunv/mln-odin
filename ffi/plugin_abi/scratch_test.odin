@@ -56,24 +56,17 @@ scratch__tests__scratch_buf_discards_oversized_buffers :: proc(t: ^testing.T) {
 scratch__tests__reply_bytes_inline_and_scratch_round_trip :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	defer support.run_thread_destructors()
-	empty := reply_bytes_from_slice_inline(nil)
-	_, is_empty := empty.(Reply_Bytes_Empty)
-	testing.expect(t, is_empty)
+	empty := reply_bytes_from_slice(nil)
+	testing.expect(t, empty == nil && reply_bytes_as_slice(&empty) == nil)
 	reply_bytes_destroy(&empty)
-	small := reply_bytes_from_slice_inline([]u8{'h', 'e', 'l', 'l', 'o'})
+	small := reply_bytes_from_slice([]u8{'h', 'e', 'l', 'l', 'o'})
 	defer reply_bytes_destroy(&small)
-	_, is_inline := small.(Reply_Bytes_Inline)
-	testing.expect(t, is_inline)
 	testing.expect_value(t, string(reply_bytes_as_slice(&small)), "hello")
 
-	large_data := make([]u8, INLINE_REPLY_CAP + 10)
-	defer delete(large_data)
-	slice.fill(large_data, 0x5A)
-	large := reply_bytes_from_slice_inline(large_data)
+	large_data: [106]u8 = 0x5A
+	large := reply_bytes_from_slice(large_data[:])
 	defer reply_bytes_destroy(&large)
-	_, is_scratch := large.(Scratch_Buf)
-	testing.expect(t, is_scratch)
-	testing.expect(t, slice.equal(reply_bytes_as_slice(&large), large_data))
+	testing.expect(t, slice.equal(reply_bytes_as_slice(&large), large_data[:]))
 }
 
 // A reply returns its scratch buffer to the pool, or frees the bytes it owns;
@@ -83,7 +76,7 @@ port__scratch__replies_release_what_they_hold :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	defer support.run_thread_destructors()
 	bytes_: [200]u8
-	pooled := reply_bytes_from_slice_inline(bytes_[:])
+	pooled := reply_bytes_from_slice(bytes_[:])
 	data := raw_data(reply_bytes_as_slice(&pooled))
 	reply_bytes_destroy(&pooled)
 	reply_bytes_destroy(&pooled)
@@ -134,24 +127,6 @@ port__scratch__the_pool_keeps_what_it_has_room_for :: proc(t: ^testing.T) {
 	support.run_thread_destructors()
 	last := scratch_buf_take()
 	testing.expect_value(t, cap(last), 0)
-}
-
-// A reply of up to 96 bytes is stored in place.
-@(test)
-port__scratch__replies_are_inline_up_to_their_capacity :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	defer support.run_thread_destructors()
-	bytes_: [INLINE_REPLY_CAP + 1]u8
-	bytes_[INLINE_REPLY_CAP - 1] = 7
-	full := reply_bytes_from_slice_inline(bytes_[:INLINE_REPLY_CAP])
-	defer reply_bytes_destroy(&full)
-	_, is_inline := full.(Reply_Bytes_Inline)
-	testing.expect(t, is_inline)
-	testing.expect(t, slice.equal(reply_bytes_as_slice(&full), bytes_[:INLINE_REPLY_CAP]))
-	more := reply_bytes_from_slice_inline(bytes_[:])
-	defer reply_bytes_destroy(&more)
-	_, is_scratch := more.(Scratch_Buf)
-	testing.expect(t, is_scratch)
 }
 
 // Darwin's `malloc_statistics_t`: the C heap, which `support.heap_allocator()` allocates
