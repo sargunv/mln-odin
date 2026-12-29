@@ -39,16 +39,15 @@ window_release :: proc(w: ^Window) {
 }
 
 // `window` with its Win32 module instance (`GWLP_HINSTANCE`) filled in when
-// it hands out a Win32 handle without one: `wgpu`'s Vulkan backend requires
-// `hinstance` to create a Win32 surface even though `raw-window-handle`
-// leaves it optional.
+// it hands out a Win32 handle without one: Vulkan's Win32 surface requires
+// `hinstance` even though `raw_window_handle` leaves it optional.
 //
 // Takes ownership of `window` (a strong reference) and returns a strong
-// reference. Only Windows needs it: elsewhere it returns `window` itself.
+// reference, whose memory is from `allocator`. Only Windows needs it: elsewhere
+// it returns `window` itself.
 @(require_results)
-with_win32_hinstance :: proc(window: ^Window) -> ^Window {
-	// Not implemented for Windows.
-	return window
+with_win32_hinstance :: proc(window: ^Window, allocator := context.allocator) -> ^Window {
+	return win32_with_hinstance(window, allocator)
 }
 
 // Whether `window` has an area to present to, as far as its window system

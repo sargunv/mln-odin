@@ -54,10 +54,13 @@ window_surface_provider :: proc(
 	provider: Surface_Provider,
 	err: mln_gfx.Error,
 ) {
+	// Vulkan's Win32 surface requires a module instance, which `raw_window_handle` leaves
+	// optional.
+	owned := mln_gfx.with_win32_hinstance(window, allocator)
 	defer if err != nil {
-		mln_gfx.window_release(window)
+		mln_gfx.window_release(owned)
 	}
-	display := window_display(window) or_return
+	display := window_display(owned) or_return
 	#partial switch _ in display {
 	case raw_window_handle.Wayland_Display_Handle:
 		provider.instance_extensions = wayland_extensions[:]
@@ -78,7 +81,7 @@ window_surface_provider :: proc(
 		return {}, mln_gfx.error_unsupported(strings.to_string(b))
 	}
 	provider.create_surface = support.closure_create(
-		window,
+		owned,
 		proc(env: rawptr, device: ^Device) -> (surface: vk.SurfaceKHR, err: mln_gfx.Error) {
 			return window_create_surface((^^mln_gfx.Window)(env)^, device)
 		},
@@ -180,6 +183,9 @@ window_create_surface :: proc(
 		}
 	case raw_window_handle.Windows_Display_Handle:
 		if w, matches := target.(raw_window_handle.Win32_Window_Handle); matches {
+			if w.hinstance == 0 {
+				return 0, mln_gfx.error_failed("The window has no Win32 module instance")
+			}
 			info := vk.Win32SurfaceCreateInfoKHR {
 				sType     = .WIN32_SURFACE_CREATE_INFO_KHR,
 				hinstance = vk.HINSTANCE(uintptr(w.hinstance)),
