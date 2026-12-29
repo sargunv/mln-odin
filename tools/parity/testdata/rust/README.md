@@ -3,9 +3,8 @@
 What each test of [mln-rs](https://github.com/maplibre/mln-rs), the Rust
 renderer, did on macOS with Metal. `build.sh gate` and `build.sh parity` expect
 the same of this tree. Recorded from commit `79a30771c` with Rust 1.101.0 on an
-Apple M6 with macOS 27.0.1, but for Android's file, which is from commit
-`179d8efe1` with Rust 1.99.1. The style spec's tests are those of
-`mise run deps:style-spec` at each commit.
+Apple M6 with macOS 27.0.1. The style spec's tests are those of
+`mise run deps:style-spec`.
 
 | File                         | Holds                                                                                                                                             | Read by                              |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
@@ -15,7 +14,7 @@ Apple M6 with macOS 27.0.1, but for Android's file, which is from commit
 | `render-macos-vulkan.json`   | The same tests drawn with Vulkan, through MoltenVK: 2399 pass and 107 are ignored                                                                 | `build.sh render-test --compare`     |
 | `render-linux-vulkan.json`   | The same on Linux with lavapipe, Mesa's software driver: 2400 pass and 106 are ignored                                                            | `build.sh render-test --compare`     |
 | `render-windows-d3d12.json`  | The same on Windows with WARP, Direct3D 12's software adapter: 2398 pass, 107 are ignored and one fails                                           | `build.sh render-test --compare`     |
-| `render-android-opengl.json` | Those of the other commit on Android's emulator with OpenGL ES: 2143 pass, 150 are ignored and 42 fail                                            | `build.sh render-test --compare`     |
+| `render-android-opengl.json` | The same on Android's emulator with OpenGL ES: 2321 pass, 135 are ignored and 50 fail                                                             | `build.sh render-test --compare`     |
 | `render-varying.json`        | Those whose `difference` changes from run to run, though they pass each time                                                                      | the same                             |
 | `expression.json`            | The expression tests: 659, of which 98 fail                                                                                                       | `build.sh expression-test --compare` |
 | `c-abi.json`                 | The C ABI suite's 501 cases, of which one fails, and its four exit programs                                                                       | `build.sh c-abi-test`                |
@@ -62,7 +61,9 @@ Mac, version 36 of Android, started without a window. `cargo build --release
 checkout ran it, and `MLN_RENDER_BACKEND` was `gl`. OpenGL ES there is the
 emulator's translator over SwiftShader. Most of the tests that fail draw the edges
 of fill extrusions a pixel off, and `static/pixel-ratio/veryhigh` is wider than its
-widest texture.
+widest texture. `static/projection/globe/terrain/heatmap-elevation` and
+`static/projection/globe/terrain/vertical-perspective` go past the allowances that
+mln-rs has for this emulator, on version 37.4.2 of it.
 
 The expression suite:
 
