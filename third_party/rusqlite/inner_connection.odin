@@ -10,6 +10,12 @@ import "mln:sys/sqlite3"
 // result codes on, and a 5-second busy timeout.
 @(private)
 open_sqlite :: proc(c_path: cstring, path: string, flags: Open_Flags) -> (db: ^sqlite3.Sqlite, err: Error) {
+	if problem := sqlite3.load(); problem != "" {
+		return nil, Error_Sqlite_Failure {
+			.CANTOPEN,
+			strings.concatenate({"no SQLite library: ", problem}, context.temp_allocator),
+		}
+	}
 	ensure_safe_sqlite_threading_mode() or_return
 	flags := flags
 

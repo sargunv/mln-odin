@@ -29,8 +29,8 @@
   {
     "dir": "sys/sqlite3",
     "kind": "support",
-    "layer": 0,
-    "depends_on": ["support/testkit"],
+    "layer": 1,
+    "depends_on": ["support", "support/testkit", "sys/platform"],
     "test_only": ["support/testkit"]
   },
   {

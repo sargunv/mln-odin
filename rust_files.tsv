@@ -1352,8 +1352,7 @@ plugins/gltf/hlsl.odin	crates/plugins/gltf/src/hlsl.rs
 plugins/gltf/layer.odin	crates/plugins/gltf/src/layer.rs	
 plugins/gltf/layer_test.odin	crates/plugins/gltf/src/layer.rs	
 plugins/gltf/lib.odin	crates/plugins/gltf/src/lib.rs	
-plugins/gltf/msl_darwin.odin	crates/plugins/gltf/src/msl.rs	
-plugins/gltf/msl_stub.odin	crates/plugins/gltf/src/msl.rs	
+plugins/gltf/msl.odin	crates/plugins/gltf/src/msl.rs	
 plugins/gltf/program.odin	crates/plugins/gltf/src/program.rs	
 plugins/gltf/tests/render_tests/render_tests.odin	crates/plugins/gltf/tests/render_tests.rs	
 plugins/gltf/wgsl.odin	crates/plugins/gltf/src/wgsl.rs	
@@ -1365,8 +1364,7 @@ plugins/image_process/layer.odin	crates/plugins/image-process/src/layer.rs
 plugins/image_process/lib.odin	crates/plugins/image-process/src/lib.rs	
 plugins/image_process/members.odin	crates/plugins/image-process/src/members.rs	
 plugins/image_process/members_test.odin	crates/plugins/image-process/src/members.rs	
-plugins/image_process/msl_darwin.odin	crates/plugins/image-process/src/msl.rs	
-plugins/image_process/msl_stub.odin	crates/plugins/image-process/src/msl.rs	
+plugins/image_process/msl.odin	crates/plugins/image-process/src/msl.rs	
 plugins/image_process/plan.odin	crates/plugins/image-process/src/plan.rs	
 plugins/image_process/plan_test.odin	crates/plugins/image-process/src/plan.rs	
 plugins/image_process/program.odin	crates/plugins/image-process/src/program.rs	
@@ -1381,8 +1379,7 @@ plugins/location_puck/glsl.odin	crates/plugins/location-puck/src/glsl.rs
 plugins/location_puck/hlsl.odin	crates/plugins/location-puck/src/hlsl.rs	
 plugins/location_puck/layer.odin	crates/plugins/location-puck/src/layer.rs	
 plugins/location_puck/lib.odin	crates/plugins/location-puck/src/lib.rs	
-plugins/location_puck/msl_darwin.odin	crates/plugins/location-puck/src/msl.rs	
-plugins/location_puck/msl_stub.odin	crates/plugins/location-puck/src/msl.rs	
+plugins/location_puck/msl.odin	crates/plugins/location-puck/src/msl.rs	
 plugins/location_puck/parts.odin	crates/plugins/location-puck/src/parts.rs	
 plugins/location_puck/parts_test.odin	crates/plugins/location-puck/src/parts.rs	
 plugins/location_puck/program.odin	crates/plugins/location-puck/src/program.rs	
@@ -1396,8 +1393,7 @@ plugins/ngon/hlsl.odin	crates/plugins/ngon/src/hlsl.rs
 plugins/ngon/layer.odin	crates/plugins/ngon/src/layer.rs	
 plugins/ngon/layer_test.odin	crates/plugins/ngon/src/layer.rs	
 plugins/ngon/lib.odin	crates/plugins/ngon/src/lib.rs	
-plugins/ngon/msl_darwin.odin	crates/plugins/ngon/src/msl.rs	
-plugins/ngon/msl_stub.odin	crates/plugins/ngon/src/msl.rs	
+plugins/ngon/msl.odin	crates/plugins/ngon/src/msl.rs	
 plugins/ngon/program.odin	crates/plugins/ngon/src/program.rs	
 plugins/ngon/tests/render_tests/render_tests.odin	crates/plugins/ngon/tests/render_tests.rs	
 plugins/ngon/wgsl.odin	crates/plugins/ngon/src/wgsl.rs	
@@ -1410,8 +1406,7 @@ plugins/particles/hlsl.odin	crates/plugins/particles/src/hlsl.rs
 plugins/particles/layer.odin	crates/plugins/particles/src/layer.rs	
 plugins/particles/lib.odin	crates/plugins/particles/src/lib.rs	
 plugins/particles/lib_test.odin	crates/plugins/particles/src/lib.rs	
-plugins/particles/msl_darwin.odin	crates/plugins/particles/src/msl.rs	
-plugins/particles/msl_stub.odin	crates/plugins/particles/src/msl.rs	
+plugins/particles/msl.odin	crates/plugins/particles/src/msl.rs	
 plugins/particles/program.odin	crates/plugins/particles/src/program.rs	
 plugins/particles/schema.odin	crates/plugins/particles/src/schema.rs	
 plugins/particles/schema_test.odin	crates/plugins/particles/src/schema.rs	
@@ -1758,6 +1753,8 @@ sys/darwin/libsystem_darwin.odin	libc 0.2.191 .	MIT OR Apache-2.0
 sys/darwin/network_darwin.odin	crates/core/engine/src/storage/network_monitor/apple.rs	
 sys/darwin/objc_darwin.odin	objc2 0.6.5 .	MIT
 sys/sqlite3/error.odin	libsqlite3-sys 0.38.2 src/error.rs	MIT
+sys/sqlite3/library_darwin.odin	libsqlite3-sys 0.38.2 src/lib.rs	MIT
+sys/sqlite3/library_stub.odin	libsqlite3-sys 0.38.2 src/lib.rs	MIT
 sys/sqlite3/sqlite3.odin	libsqlite3-sys 0.38.2 src/lib.rs	MIT
 third_party/ab_glyph_rasterizer/geometry.odin	ab_glyph_rasterizer 0.1.10 src/geometry.rs	Apache-2.0
 third_party/ab_glyph_rasterizer/lib.odin	ab_glyph_rasterizer 0.1.10 src/lib.rs	Apache-2.0

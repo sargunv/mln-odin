@@ -8,8 +8,9 @@ import "core:testing"
 import "mln:support/testkit"
 
 @(test)
-port__sqlite3__links_a_thread_safe_system_library :: proc(t: ^testing.T) {
+port__sqlite3__loads_a_thread_safe_system_library :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testing.expect_value(t, load(), "") {return}
 	testing.expect(t, libversion_number() >= MIN_VERSION_NUMBER)
 	testing.expect(t, threadsafe() != 0)
 	testing.expect(t, strings.has_prefix(string(libversion()), "3."))
@@ -18,6 +19,7 @@ port__sqlite3__links_a_thread_safe_system_library :: proc(t: ^testing.T) {
 @(test)
 port__sqlite3__binds_and_reads_through_the_raw_calls :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testing.expect_value(t, load(), "") {return}
 	db: ^Sqlite
 	testing.expect_value(t, open_v2(":memory:", &db, {.Read_Write, .Create}, nil), Result.OK)
 	defer close(db)
@@ -63,6 +65,7 @@ port__sqlite3__binds_and_reads_through_the_raw_calls :: proc(t: ^testing.T) {
 @(test)
 port__sqlite3__reports_failures_with_extended_codes :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testing.expect_value(t, load(), "") {return}
 	db: ^Sqlite
 	testing.expect_value(t, open_v2(":memory:", &db, {.Read_Write, .Create}, nil), Result.OK)
 	defer close(db)
@@ -99,6 +102,7 @@ port__sqlite3__reports_failures_with_extended_codes :: proc(t: ^testing.T) {
 @(test)
 port__sqlite3__mutexes_exist_in_the_default_threading_mode :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testing.expect_value(t, load(), "") {return}
 	m := mutex_alloc(MUTEX_FAST)
 	testing.expect(t, m != nil && uintptr(m) != 8)
 	mutex_free(m)
