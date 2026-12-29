@@ -49,11 +49,15 @@ sources_make :: proc "contextless" (
 	wgsl: ^Wgsl_Source = nil,
 	msl: ^Msl_Source = nil,
 	hlsl: ^Hlsl_Source = nil,
+	glsl: ^Glsl_Source = nil,
+	spirv: []u8 = nil,
 	defines: []string = nil,
 ) -> Sources {
 	sources := sources_wgsl(SOURCES_NONE, wgsl)
 	sources = sources_msl(sources, msl)
 	sources = sources_hlsl(sources, hlsl)
+	sources = sources_glsl(sources, glsl)
+	sources = sources_spirv(sources, spirv)
 	return sources_defines(sources, defines)
 }
 

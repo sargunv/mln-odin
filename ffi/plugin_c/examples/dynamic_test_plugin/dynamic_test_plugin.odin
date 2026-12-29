@@ -139,6 +139,15 @@ dynamic_layer_plugin_init :: proc(plugin: ^Dynamic_Layer_Plugin, host: ^mln_plug
 			fast_math = true,
 		},
 	}
+	when mln_plugin.FEATURE_SPIRV {
+		desc.spirv = #load("../quad.br")
+	}
+	when mln_plugin.FEATURE_GLSL_ES {
+		desc.glsl_es = mln_plugin.Glsl_Es_Source {
+			vertex   = #load("../../../../upstream/ffi/plugin-c/examples/quad.vert", string),
+			fragment = #load("../../../../upstream/ffi/plugin-c/examples/quad.frag", string),
+		}
+	}
 	program := mln_plugin.host_create_program(host, &desc) or_return
 	mln_plugin.program_destroy(plugin.program)
 	plugin.program = program

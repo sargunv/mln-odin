@@ -99,9 +99,8 @@ particle_overlay_ubo_build :: proc(
 }
 
 // Registers the shader program for
-// `org.maplibre.mlnrs.plugin.particle-overlay`, with its WGSL where WebGPU
-// can draw it, its MSL on Apple platforms and its HLSL on Windows. Free the result with
-// `mln_plugin.program_destroy`.
+// `org.maplibre.mlnrs.plugin.particle-overlay`, with its shaders for the
+// backends of the build. Free the result with `mln_plugin.program_destroy`.
 @(private)
 create_program :: proc(host: ^mln_plugin.Host) -> (program: ^mln_plugin.Program, err: mln_plugin.Error) {
 	members := [?]mln_plugin.Block_Member {
@@ -163,6 +162,16 @@ create_program :: proc(host: ^mln_plugin.Host) -> (program: ^mln_plugin.Program,
 			shared   = HLSL_SHARED,
 			vertex   = HLSL_VERTEX,
 			fragment = mln_plugin.GROUND_VISIBILITY_HLSL + HLSL_FRAGMENT,
+		}
+	}
+	when mln_plugin.FEATURE_SPIRV {
+		desc.spirv = #load("shader.br")
+	}
+	when mln_plugin.FEATURE_GLSL_ES {
+		desc.glsl_es = mln_plugin.Glsl_Es_Source {
+			vertex         = GLSL_VERTEX,
+			fragment       = mln_plugin.GROUND_VISIBILITY_GLSL + GLSL_FRAGMENT,
+			highp_samplers = {"ground_depth"},
 		}
 	}
 	when ODIN_OS == .Darwin {

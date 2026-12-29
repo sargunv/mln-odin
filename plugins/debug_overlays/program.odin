@@ -5,7 +5,7 @@ package mln_plugins_debug_overlays
 
 import mln_plugin "mln:plugin_sdk"
 
-// The WGSL's and the MSL's comments quote names in backticks, which a raw
+// The shaders' comments quote names in backticks, which a raw
 // string cannot hold, so those are joined in.
 
 @(private = "file")
@@ -40,6 +40,32 @@ struct FragmentInput {
 @fragment
 fn main(in: FragmentInput) -> @location(0) vec4<f32> {
     return in.color;
+}
+`
+
+@(private = "file")
+GLSL_VERTEX ::
+	`
+MLN_LOC(0) out highp vec4 v_color;
+
+void main() {
+    // ` +
+	"`" +
+	`units_to_pixels` +
+	"`" +
+	` is half the view's size in logical pixels, its y
+    // negated: down the view is down clip space.
+    gl_Position = vec4(a_pos / paintParams.units_to_pixels + vec2(-1.0, 1.0), 0.0, 1.0);
+    v_color = a_color;
+}
+`
+
+@(private = "file")
+GLSL_FRAGMENT :: `
+MLN_LOC(0) in highp vec4 v_color;
+
+void main() {
+    fragColor = v_color;
 }
 `
 
@@ -91,6 +117,15 @@ create_program :: proc(host: ^mln_plugin.Host, name: string) -> (program: ^mln_p
 			shared   = HLSL_SHARED,
 			vertex   = HLSL_VERTEX,
 			fragment = HLSL_FRAGMENT,
+		}
+	}
+	when mln_plugin.FEATURE_SPIRV {
+		desc.spirv = #load("shader.br")
+	}
+	when mln_plugin.FEATURE_GLSL_ES {
+		desc.glsl_es = mln_plugin.Glsl_Es_Source {
+			vertex   = GLSL_VERTEX,
+			fragment = GLSL_FRAGMENT,
 		}
 	}
 	when ODIN_OS == .Darwin {

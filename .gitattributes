@@ -6,4 +6,6 @@
 **/testdata/** -text
 **/LICENSE* -text
 upstream/** -text
+*.br -text
+*.spv -text
 third_party/brotli_decompressor/dictionary.bin -text

@@ -109,6 +109,16 @@ Target_Defines_Result :: struct {
 	defines: []string,
 }
 
+// The defines that `vertex` and `fragment` test, in temp memory.
+stages_defines :: proc(backend: string, vertex, fragment: string) -> Target_Defines_Result {
+	defines := make([dynamic]string, context.temp_allocator)
+	append(&defines, ..tested_defines(vertex))
+	for define in tested_defines(fragment) {
+		set_insert(&defines, define)
+	}
+	return {backend, defines[:]}
+}
+
 // The defines that the program's text tests, for each language it has.
 target_defines :: proc(program: ^mln_gfx.Program) -> []Target_Defines_Result {
 	targets := make([dynamic]Target_Defines_Result, context.temp_allocator)
@@ -131,6 +141,12 @@ target_defines :: proc(program: ^mln_gfx.Program) -> []Target_Defines_Result {
 		append(&sections, ..hlsl.fragment)
 		text := strings.concatenate(sections[:], context.temp_allocator)
 		append(&targets, Target_Defines_Result{"hlsl", tested_defines(text)})
+	}
+	if glsl := program.sources.glsl; glsl != nil {
+		append(&targets, stages_defines("glsl", glsl.vertex, glsl.fragment))
+	}
+	if glsl_es := program.sources.glsl_es; glsl_es != nil {
+		append(&targets, stages_defines("glsl_es", glsl_es.vertex, glsl_es.fragment))
 	}
 	return targets[:]
 }

@@ -807,6 +807,10 @@ check_load :: proc(w: ^Walker, n: ^ast.Call_Expr, directive: string) {
 			}
 		}
 	}
+	// So are the packs of Vulkan modules that tools/spirv compiles.
+	if directive == "load" && is_inside(target, l.collection) && strings.has_suffix(target, ".br") {
+		return
+	}
 	if is_inside(target, l.collection) && !is_inside(target, l.repo) {
 		report(
 			f,

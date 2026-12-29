@@ -30,6 +30,8 @@ when FEATURE_LAYER_BACKGROUND {
 			wgsl = &wgsl_background,
 			msl = &msl_background,
 			hlsl = &hlsl_background,
+			glsl = &glsl_background,
+			spirv = #load("spirv/BackgroundShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 		),
 	}
 
@@ -45,6 +47,8 @@ when FEATURE_LAYER_BACKGROUND {
 			wgsl = &wgsl_background_pattern,
 			msl = &msl_background_pattern,
 			hlsl = &hlsl_background_pattern,
+			glsl = &glsl_background_pattern,
+			spirv = #load("spirv/BackgroundPatternShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 		),
 	}
 

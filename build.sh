@@ -121,7 +121,8 @@ DIAG="-error-pos-style:unix -terse-errors -max-error-count:10000"
 # tools/render-test turns on mln_engine's `testing`, tools/bench its `bench`.
 # tools/wgsl_test compiles the programs' WGSL and the tests of backends/d3d12 their
 # HLSL, those of the conformance layer types too, which other builds for this system
-# leave out.
+# leave out. The tests of the Vulkan modules read them and the GLSL that they compile
+# from, and tools/spirv compiles them, so it doesn't load those that are there.
 # Every command that checks, tests or builds the package passes them.
 package_defines() {
 	case $1 in
@@ -129,6 +130,8 @@ package_defines() {
 	tools/bench) echo "MLN_BENCH=true" ;;
 	tools/wgsl_test | tools/wgsl_test/*) echo "MLN_GFX_WGSL=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
 	backends/d3d12/tests/unit) echo "MLN_GFX_HLSL=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
+	backends/glsl/tests/* | backends/vulkan/tests/*) echo "MLN_GFX_GLSL=true MLN_GFX_SPIRV=true" ;;
+	tools/spirv) echo "MLN_GFX_GLSL=true MLN_GFX_GLSL_ES=true MLN_GFX_SPIRV=false MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
 	esac
 }
 
@@ -709,10 +712,11 @@ cmd_test() {
 # ---------------------------------------------------------------------------
 # gen
 
-# Builds a tool package into $T and prints the binary's path.
+# Builds a tool package, with its own defines, into $T and prints the binary's path.
 build_tool() {
 	bin=$T/tool-$(echo "$1" | tr / _)
-	"$ODIN" build "$COLL/$1" "$COLLFLAG" -out:"$bin" >&2 || return 1
+	# shellcheck disable=SC2046
+	"$ODIN" build "$COLL/$1" "$COLLFLAG" $(package_define_flags "$1") -out:"$bin" >&2 || return 1
 	echo "$bin"
 }
 
@@ -767,7 +771,8 @@ ucd_dir() {
 }
 
 # Runs each generator: c_abi_gen, style_codegen,
-# unicode_tables, derive_gen (it reads the others' output). A generator that is
+# unicode_tables, derive_gen (it reads the others' output) and spirv (it is built with
+# what derive_gen writes). A generator that is
 # missing or fails does not stop the others: every one runs, and the command fails
 # at the end naming each failure.
 cmd_gen() {
@@ -780,7 +785,7 @@ cmd_gen() {
 	esac
 	ran=0
 	failed=""
-	for tool in tools/c_abi_gen tools/style_codegen/main tools/unicode_tables tools/derive_gen; do
+	for tool in tools/c_abi_gen tools/style_codegen/main tools/unicode_tables tools/derive_gen tools/spirv; do
 		if ! ls "$COLL/$tool"/*.odin >/dev/null 2>&1; then
 			echo "build.sh: gen: no $COLL/$tool" >&2
 			failed="$failed $tool"
@@ -813,6 +818,10 @@ cmd_gen() {
 		tools/derive_gen)
 			# shellcheck disable=SC2086
 			set -- $check -r -collection:mln="$COLL" "$COLL"
+			;;
+		tools/spirv)
+			# shellcheck disable=SC2086
+			set -- $check --root "$COLL"
 			;;
 		esac
 		ran=$((ran + 1))

@@ -142,6 +142,8 @@ programs_symbol_icon := mln_gfx.Program {
 		wgsl = &wgsl_symbol_icon,
 		msl = &msl_symbol_icon,
 		hlsl = &hlsl_symbol_icon,
+		glsl = &glsl_symbol_icon,
+		spirv = #load("spirv/SymbolIconShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
 
@@ -172,7 +174,13 @@ programs_symbol_sdf := mln_gfx.Program {
 		mln_engine.GROUND_DEPTH,
 	},
 	properties       = symbol_sdf_properties[:],
-	sources          = mln_gfx.sources_make(wgsl = &wgsl_symbol_sdf, msl = &msl_symbol_sdf, hlsl = &hlsl_symbol_sdf),
+	sources          = mln_gfx.sources_make(
+		wgsl = &wgsl_symbol_sdf,
+		msl = &msl_symbol_sdf,
+		hlsl = &hlsl_symbol_sdf,
+		glsl = &glsl_symbol_sdf,
+		spirv = #load("spirv/SymbolSDFShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+	),
 }
 
 // Not written after start.
@@ -205,5 +213,7 @@ programs_symbol_text_and_icon := mln_gfx.Program {
 		wgsl = &wgsl_symbol_text_and_icon,
 		msl = &msl_symbol_text_and_icon,
 		hlsl = &hlsl_symbol_text_and_icon,
+		glsl = &glsl_symbol_text_and_icon,
+		spirv = #load("spirv/SymbolTextAndIconShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }

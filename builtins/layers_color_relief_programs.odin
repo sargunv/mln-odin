@@ -25,6 +25,8 @@ when FEATURE_LAYER_COLOR_RELIEF {
 			wgsl = &wgsl_color_relief,
 			msl = &msl_color_relief,
 			hlsl = &hlsl_color_relief,
+			glsl = &glsl_color_relief,
+			spirv = #load("spirv/ColorReliefShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 		),
 	}
 

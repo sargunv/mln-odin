@@ -5,7 +5,7 @@ package mln_builtins
 @(require) import mln_style "mln:style" // feature: layer-background, layer-fill, layer-fill-extrusion
 @(require) import "mln:support" // feature: layer-background, layer-fill, layer-fill-extrusion
 
-// The MSL that the background, fill and fill extrusion programs share to draw
+// The shader text that the background, fill and fill extrusion programs share to draw
 // patterns, and the tile corner they place a pattern from.
 
 when FEATURE_LAYER_BACKGROUND || FEATURE_LAYER_FILL || FEATURE_LAYER_FILL_EXTRUSION {
@@ -58,6 +58,27 @@ inline float2 get_pattern_pos(const float2 pixel_coord_upper, const float2 pixel
 float2 get_pattern_pos(const float2 pixel_coord_upper, const float2 pixel_coord_lower,
                      const float2 pattern_size, const float tile_units_to_pixels, const float2 pos) {
     float2 offset = modulo(modulo(modulo(pixel_coord_upper, pattern_size) * 256.0, pattern_size) * 256.0 + pixel_coord_lower, pattern_size);
+    return (tile_units_to_pixels * pos + offset) / pattern_size;
+}
+`
+
+	// `get_pattern_pos` in GLSL.
+	@(private)
+	GLSL_PATTERN_POS :: `
+// The offset depends on how many pixels are between the world origin and the edge of the tile:
+// vec2 offset = mod(pixel_coord, size)
+//
+// At high zoom levels there are a ton of pixels between the world origin and the edge of the tile.
+// The glsl spec only guarantees 16 bits of precision for highp floats. We need more than that.
+//
+// The pixel_coord is passed in as two 16 bit values:
+// pixel_coord_upper = floor(pixel_coord / 2^16)
+// pixel_coord_lower = mod(pixel_coord, 2^16)
+//
+// The offset is calculated in a series of steps that should preserve this precision:
+vec2 get_pattern_pos(const vec2 pixel_coord_upper, const vec2 pixel_coord_lower,
+                     const vec2 pattern_size, const float tile_units_to_pixels, const vec2 pos) {
+    vec2 offset = mod(mod(mod(pixel_coord_upper, pattern_size) * 256.0, pattern_size) * 256.0 + pixel_coord_lower, pattern_size);
     return (tile_units_to_pixels * pos + offset) / pattern_size;
 }
 `

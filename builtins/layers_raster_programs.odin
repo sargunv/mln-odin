@@ -18,6 +18,12 @@ when FEATURE_LAYER_RASTER {
 			{name = "image0", stages = .Fragment},
 			{name = "image1", stages = .Fragment},
 		},
-		sources          = mln_gfx.sources_make(wgsl = &wgsl_raster, msl = &msl_raster, hlsl = &hlsl_raster),
+		sources          = mln_gfx.sources_make(
+			wgsl = &wgsl_raster,
+			msl = &msl_raster,
+			hlsl = &hlsl_raster,
+			glsl = &glsl_raster,
+			spirv = #load("spirv/RasterShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+		),
 	}
 }

@@ -292,6 +292,8 @@ programs_fill_extrusion := mln_gfx.Program {
 		wgsl = &wgsl_fill_extrusion,
 		msl = &msl_fill_extrusion,
 		hlsl = &hlsl_fill_extrusion,
+		glsl = &glsl_fill_extrusion,
+		spirv = #load("spirv/FillExtrusionShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 		defines = fill_extrusion_defines[:],
 	),
 }
@@ -323,6 +325,8 @@ programs_fill_extrusion_instanced := mln_gfx.Program {
 		wgsl = &wgsl_fill_extrusion_instanced,
 		msl = &msl_fill_extrusion_instanced,
 		hlsl = &hlsl_fill_extrusion_instanced,
+		glsl = &glsl_fill_extrusion_instanced,
+		spirv = #load("spirv/FillExtrusionInstancedShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 		defines = fill_extrusion_defines[:],
 	),
 }
@@ -357,6 +361,8 @@ programs_fill_extrusion_wall := mln_gfx.Program {
 	sources      = mln_gfx.sources_make(
 		wgsl = &wgsl_fill_extrusion_instanced,
 		hlsl = &hlsl_fill_extrusion_instanced,
+		glsl = &glsl_fill_extrusion_instanced,
+		spirv = #load("spirv/FillExtrusionInstancedShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 		defines = fill_extrusion_defines[:],
 	),
 }
@@ -390,6 +396,8 @@ programs_fill_extrusion_pulled := mln_gfx.Program {
 		wgsl = &wgsl_fill_extrusion_pulled,
 		msl = &msl_fill_extrusion_pulled,
 		hlsl = &hlsl_fill_extrusion_pulled,
+		glsl = &glsl_fill_extrusion_pulled,
+		spirv = #load("spirv/FillExtrusionPulledShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 		defines = fill_extrusion_defines[:],
 	),
 }
@@ -420,6 +428,8 @@ programs_fill_extrusion_pattern := mln_gfx.Program {
 		wgsl = &wgsl_fill_extrusion_pattern,
 		msl = &msl_fill_extrusion_pattern,
 		hlsl = &hlsl_fill_extrusion_pattern,
+		glsl = &glsl_fill_extrusion_pattern,
+		spirv = #load("spirv/FillExtrusionPatternShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 		defines = fill_extrusion_defines[:],
 	),
 }
@@ -453,6 +463,8 @@ programs_fill_extrusion_pattern_instanced := mln_gfx.Program {
 		wgsl = &wgsl_fill_extrusion_pattern_instanced,
 		msl = &msl_fill_extrusion_pattern_instanced,
 		hlsl = &hlsl_fill_extrusion_pattern_instanced,
+		glsl = &glsl_fill_extrusion_pattern_instanced,
+		spirv = #load("spirv/FillExtrusionPatternInstancedShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 		defines = fill_extrusion_defines[:],
 	),
 }
@@ -486,6 +498,8 @@ programs_fill_extrusion_pattern_wall := mln_gfx.Program {
 	sources      = mln_gfx.sources_make(
 		wgsl = &wgsl_fill_extrusion_pattern_instanced,
 		hlsl = &hlsl_fill_extrusion_pattern_instanced,
+		glsl = &glsl_fill_extrusion_pattern_instanced,
+		spirv = #load("spirv/FillExtrusionPatternInstancedShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 		defines = fill_extrusion_defines[:],
 	),
 }
@@ -517,5 +531,7 @@ programs_fill_extrusion_ground_occlusion := mln_gfx.Program {
 		wgsl = &wgsl_fill_extrusion_ground_occlusion,
 		msl = &msl_fill_extrusion_ground_occlusion,
 		hlsl = &hlsl_fill_extrusion_ground_occlusion,
+		glsl = &glsl_fill_extrusion_ground_occlusion,
+		spirv = #load("spirv/FillExtrusionGroundOcclusionShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }

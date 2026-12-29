@@ -32,7 +32,13 @@ programs_heatmap := mln_gfx.Program {
 	projection = .Per_Draw,
 	attributes = heatmap_attributes[:],
 	properties = heatmap_properties[:],
-	sources    = mln_gfx.sources_make(wgsl = &wgsl_heatmap, msl = &msl_heatmap, hlsl = &hlsl_heatmap),
+	sources    = mln_gfx.sources_make(
+		wgsl = &wgsl_heatmap,
+		msl = &msl_heatmap,
+		hlsl = &hlsl_heatmap,
+		glsl = &glsl_heatmap,
+		spirv = #load("spirv/HeatmapShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+	),
 }
 
 // Draws each heatmap kernel as an instanced 3 by 3 grid whose per-vertex
@@ -50,6 +56,8 @@ programs_heatmap_grid := mln_gfx.Program {
 		wgsl = &wgsl_heatmap_grid,
 		msl = &msl_heatmap_grid,
 		hlsl = &hlsl_heatmap_grid,
+		glsl = &glsl_heatmap_grid,
+		spirv = #load("spirv/HeatmapGridShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
 
@@ -99,6 +107,8 @@ programs_heatmap_texture := mln_gfx.Program {
 		wgsl = &wgsl_heatmap_texture,
 		msl = &msl_heatmap_texture,
 		hlsl = &hlsl_heatmap_texture,
+		glsl = &glsl_heatmap_texture,
+		spirv = #load("spirv/HeatmapTextureShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 		defines = []string{SHAPES_DEFINE},
 	),
 }
@@ -139,5 +149,7 @@ programs_heatmap_shape := mln_gfx.Program {
 		wgsl = &wgsl_heatmap_shape,
 		msl = &msl_heatmap_shape,
 		hlsl = &hlsl_heatmap_shape,
+		glsl = &glsl_heatmap_shape,
+		spirv = #load("spirv/HeatmapShapeShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }

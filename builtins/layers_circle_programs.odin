@@ -52,7 +52,13 @@ programs_circle := mln_gfx.Program {
 	attributes       = circle_attributes[:],
 	textures         = circle_textures[:],
 	properties       = circle_properties[:],
-	sources          = mln_gfx.sources_make(wgsl = &wgsl_circle, msl = &msl_circle, hlsl = &hlsl_circle),
+	sources          = mln_gfx.sources_make(
+		wgsl = &wgsl_circle,
+		msl = &msl_circle,
+		hlsl = &hlsl_circle,
+		glsl = &glsl_circle,
+		spirv = #load("spirv/CircleShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+	),
 }
 
 // Draws each circle as an instanced 3 by 3 grid whose per-vertex `extrude`
@@ -73,5 +79,7 @@ programs_circle_grid := mln_gfx.Program {
 		wgsl = &wgsl_circle_grid,
 		msl = &msl_circle_grid,
 		hlsl = &hlsl_circle_grid,
+		glsl = &glsl_circle_grid,
+		spirv = #load("spirv/CircleGridShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }

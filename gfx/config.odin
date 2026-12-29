@@ -6,6 +6,6 @@ package mln_gfx
 FEATURE_WGSL :: #config(MLN_GFX_WGSL, ODIN_OS == .JS)
 FEATURE_MSL :: #config(MLN_GFX_MSL, ODIN_OS == .Darwin)
 FEATURE_GLSL :: #config(MLN_GFX_GLSL, false)
-FEATURE_SPIRV :: #config(MLN_GFX_SPIRV, false)
+FEATURE_SPIRV :: #config(MLN_GFX_SPIRV, ODIN_OS == .Linux)
 FEATURE_HLSL :: #config(MLN_GFX_HLSL, ODIN_OS == .Windows)
 FEATURE_GLSL_ES :: #config(MLN_GFX_GLSL_ES, false)

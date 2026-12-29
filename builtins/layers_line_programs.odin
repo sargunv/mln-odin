@@ -174,7 +174,13 @@ programs_line := mln_gfx.Program {
 	textures         = []mln_gfx.Program_Texture{LINE_COLOR_RAMP},
 	properties       = []mln_gfx.Property{"color", "blur", "opacity", "gapwidth", "offset", "width"},
 	defines          = line_gradient_defines[:],
-	sources          = mln_gfx.sources_make(wgsl = &wgsl_line, msl = &msl_line, hlsl = &hlsl_line),
+	sources          = mln_gfx.sources_make(
+		wgsl = &wgsl_line,
+		msl = &msl_line,
+		hlsl = &hlsl_line,
+		glsl = &glsl_line,
+		spirv = #load("spirv/LineShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+	),
 }
 
 // Not written after start.
@@ -215,6 +221,8 @@ programs_line_pattern := mln_gfx.Program {
 		wgsl = &wgsl_line_pattern,
 		msl = &msl_line_pattern,
 		hlsl = &hlsl_line_pattern,
+		glsl = &glsl_line_pattern,
+		spirv = #load("spirv/LinePatternShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
 
@@ -255,5 +263,11 @@ programs_line_sdf := mln_gfx.Program {
 		"dasharray",
 	},
 	defines          = line_gradient_defines[:],
-	sources          = mln_gfx.sources_make(wgsl = &wgsl_line_sdf, msl = &msl_line_sdf, hlsl = &hlsl_line_sdf),
+	sources          = mln_gfx.sources_make(
+		wgsl = &wgsl_line_sdf,
+		msl = &msl_line_sdf,
+		hlsl = &hlsl_line_sdf,
+		glsl = &glsl_line_sdf,
+		spirv = #load("spirv/LineSDFShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+	),
 }

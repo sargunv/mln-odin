@@ -860,6 +860,20 @@
     "test_only": ["support/testkit"]
   },
   {
+    "dir": "backends/glsl",
+    "kind": "backend",
+    "layer": 6,
+    "rust_sources": ["crates/backends/glsl (mln_glsl)"],
+    "depends_on": [
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "support",
+      "sys/darwin",
+      "third_party/brotli_decompressor"
+    ]
+  },
+  {
     "dir": "builtins",
     "kind": "core",
     "layer": 6,
@@ -1056,6 +1070,19 @@
       "third_party/serde_json",
       "tools/common",
       "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "backends/glsl/tests/unit",
+    "kind": "backend",
+    "layer": 7,
+    "depends_on": [
+      "backends/glsl",
+      "builtins",
+      "gfx",
+      "support/testkit",
+      "third_party/brotli_decompressor"
     ],
     "test_only": ["support/testkit"]
   },
@@ -1955,6 +1982,22 @@
       "tools/bench/workload",
       "tools/common",
       "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "tools/spirv",
+    "kind": "tool",
+    "layer": 9,
+    "rust_sources": ["tools/spirv (mln_spirv)"],
+    "depends_on": [
+      "backends/glsl",
+      "builtins",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "support/testkit",
+      "tools/plugin_programs"
     ],
     "test_only": ["support/testkit"]
   }

@@ -122,9 +122,8 @@ gltf_programs_destroy :: proc(self: ^Gltf_Programs) {
 }
 
 // Registers the models' program with `host`: its drawable and props blocks,
-// attributes, `base_color` and `shadow_map` textures, its WGSL where WebGPU
-// can draw it, its MSL on Apple platforms and its HLSL on Windows. Free the result with
-// `gltf_programs_destroy`.
+// attributes, `base_color` and `shadow_map` textures and its shaders for the
+// backends of the build. Free the result with `gltf_programs_destroy`.
 @(private)
 create_programs :: proc(host: ^mln_plugin.Host) -> (programs: Gltf_Programs, err: mln_plugin.Error) {
 	drawable_members := [?]mln_plugin.Block_Member {
@@ -249,6 +248,15 @@ create_programs :: proc(host: ^mln_plugin.Host) -> (programs: Gltf_Programs, err
 			shared   = HLSL_SHARED,
 			vertex   = HLSL_VERTEX,
 			fragment = mln_plugin.SHADOW_SAMPLE_HLSL + HLSL_FRAGMENT,
+		}
+	}
+	when mln_plugin.FEATURE_SPIRV {
+		desc.spirv = #load("shader.br")
+	}
+	when mln_plugin.FEATURE_GLSL_ES {
+		desc.glsl_es = mln_plugin.Glsl_Es_Source {
+			vertex   = GLSL_VERTEX,
+			fragment = mln_plugin.SHADOW_SAMPLE_GLSL + GLSL_FRAGMENT,
 		}
 	}
 	when ODIN_OS == .Darwin {

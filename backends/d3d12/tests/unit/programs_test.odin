@@ -20,7 +20,7 @@ import mln_tools_plugin_programs "mln:tools/plugin_programs"
 
 // The plugins' programs, in temp memory. Ends the test if one doesn't register.
 plugins :: proc(t: ^testing.T, loc := #caller_location) -> []^mln_gfx.Program {
-	programs, err := mln_tools_plugin_programs.plugin_programs(context.temp_allocator)
+	programs, err := mln_tools_plugin_programs.plugin_programs(allocator = context.temp_allocator)
 	if message, failed := err.?; failed {
 		testing.fail_now(t, message, loc)
 	}

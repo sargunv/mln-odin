@@ -20,6 +20,7 @@ package mln_ffi_c
 @(require) import "core:thread" // feature: plugins
 @(require) import mln_engine "mln:engine" // feature: plugins
 @(require) import mln_plugin_abi "mln:ffi/plugin_abi" // feature: plugins
+@(require) import mln_gfx "mln:gfx" // feature: plugins
 @(require) import "mln:support" // feature: plugins
 @(require) import "mln:support/testkit" // feature: plugins
 
@@ -808,6 +809,10 @@ half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS)
 	// A program with a `pos` and a `color` attribute and the quad's shaders. In
 	// temp memory.
 	quad_program_desc :: proc(name: string) -> mln_plugin_abi.Program_Desc_Json {
+		spirv: Maybe([dynamic]u8)
+		when mln_gfx.FEATURE_SPIRV {
+			spirv = slice.clone_to_dynamic(#load("../plugin_c/examples/quad.br"), context.temp_allocator)
+		}
 		return mln_plugin_abi.Program_Desc_Json {
 			name = name,
 			paint_params = .Vertex,
@@ -824,6 +829,7 @@ half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS)
 				source = QUAD_MSL,
 				fast_math = true,
 			},
+			spirv = spirv,
 		}
 	}
 

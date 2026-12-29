@@ -79,6 +79,7 @@ names the directory `engine`. Each Rust crate is one package.
 | `wire`                                               | `crates/core/wire`                           | The binary encoding of values that cross to workers and plugins                                                                                           |
 | `gfx`                                                | `crates/core/gfx`                            | The GPU interface that the engine draws through                                                                                                           |
 | `backends/d3d12`                                     | `crates/backends/d3d12`                      | The programs' HLSL for Direct3D 12, and its compilation to DXIL with DXC; the rest of the backend isn't here yet                                          |
+| `backends/glsl`                                      | `crates/backends/glsl`                       | The compiler of the programs' Vulkan modules, which `tools/spirv` runs                                                                                    |
 | `backends/metal`                                     | `crates/backends/metal`                      | That interface on Metal                                                                                                                                   |
 | `backends/vulkan`                                    | `crates/backends/vulkan`                     | That interface on Vulkan, in progress: so far the device, its memory and images                                                                           |
 | `plugin_sdk`                                         | `crates/plugin-sdk`                          | What a plugin is written against                                                                                                                          |
@@ -90,9 +91,10 @@ names the directory `engine`. Each Rust crate is one package.
 | `examples/common`                                    | `examples/common`                            | The showcases that the example apps share                                                                                                                 |
 | `tools/render_test`, `tools/expression_test`         | `tools/render-test`, `tools/expression-test` | The runners of the render, query and expression suites                                                                                                    |
 | `tools/c_abi_test`                                   | `tools/c-abi-test`                           | The C ABI suite's runner and its CMake project                                                                                                            |
+| `tools/plugin_programs`                              | none                                         | The plugins' shader programs, for the tests and tools that compile them                                                                                   |
+| `tools/spirv`                                        | `tools/spirv`                                | The generator of the programs' Vulkan modules                                                                                                             |
 | `tools/wgsl_test`                                    | none                                         | The compilation of every shader's WGSL in a browser                                                                                                       |
 | `tools/image_diff`                                   | `tools/image-diff`                           | The render tests' image comparison                                                                                                                        |
-| `tools/plugin_programs`                              | none                                         | The plugins' shader programs, for the tests of the shading languages                                                                                      |
 | `tools/bench`, `tools/bench_snapshot`                | `tools/bench`, `tools/bench-snapshot`        | The benchmarks, and the maker of their map data                                                                                                           |
 | `tools/c_abi_gen`, `style_codegen`, `unicode_tables` | the crates of the same names                 | Generators, below                                                                                                                                         |
 | `tools/derive_gen`                                   | `crates/core/style-derive`, `wire-derive`    | A generator in place of the derive macros and `macro_rules!`                                                                                              |
@@ -242,7 +244,8 @@ message and named fields. `support.log_event` sends each to one receiver:
 ## Generated files
 
 Files named `*_generated.*` and `*_derived.odin` are checked in and written by
-`mise run gen`. Change what they are made from:
+`mise run gen`, as are the packs of Vulkan modules (`*.br`, `*.spv`). Change
+what they are made from:
 
 | Generator              | Reads                                                          | Writes                                                               |
 | ---------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------- |
@@ -250,6 +253,12 @@ Files named `*_generated.*` and `*_derived.odin` are checked in and written by
 | `tools/style_codegen`  | `upstream/tools/style-codegen/v8.json`, the style spec         | The properties of the layer types in `style`                         |
 | `tools/unicode_tables` | the Unicode Character Database, downloaded when it's missing   | The text tables of the engine, `support` and the Unicode packages    |
 | `tools/derive_gen`     | the `// derive(...)` and `// impl(...)` comments in the source | Encodings, equality, formatting and property access of those types   |
+| `tools/spirv`          | the GLSL of the programs, and the layouts that they declare    | The Vulkan modules of the programs, a pack for each                  |
+
+`tools/spirv` runs the Vulkan SDK's `glslc`, `spirv-opt` and `spirv-val`, and
+packs what they make with the Brotli encoder of macOS. It needs them only for a
+program whose GLSL has changed. `mise run gen --check` needs none of them: each
+pack has the fingerprint of the GLSL that it was compiled from.
 
 The Unicode files are kept in `target/ucd`. `MLN_UCD_DIR` names another
 directory with them, for a run without the network;

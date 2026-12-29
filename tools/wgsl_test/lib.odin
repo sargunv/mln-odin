@@ -42,7 +42,7 @@ programs :: proc(allocator := context.allocator) -> (all: []Wgsl_Program, err: M
 			append(&found, Wgsl_Program{program, source, mln_builtins.projection_variants(program)})
 		}
 	}
-	plugins, plugins_err := mln_tools_plugin_programs.plugin_programs(context.temp_allocator)
+	plugins, plugins_err := mln_tools_plugin_programs.plugin_programs(allocator = context.temp_allocator)
 	if message, failed := plugins_err.?; failed {
 		delete(found)
 		return nil, message

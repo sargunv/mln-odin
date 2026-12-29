@@ -1,5 +1,5 @@
 // The plugins' shader programs: those that their layer types make when a host
-// registers them. The tests of the shading languages compile them.
+// registers them. The tests of the shading languages and tools/spirv compile them.
 package mln_tools_plugin_programs
 
 import "core:slice"
@@ -17,12 +17,17 @@ import mln_particles "mln:plugins/particles"
 import mln_space "mln:plugins/space"
 import "mln:support"
 
+// Gives the program of `desc`, which lives for the process. The error lives in
+// temp memory.
+Make_Program :: proc(desc: ^mln_plugin.Program_Desc) -> (program: ^mln_gfx.Program, err: mln_plugin.Error)
+
 // The registrar and the host of a registration that keeps the programs which
 // the layer types make in `init`, and nothing else.
 @(private = "file")
 Recorder :: struct {
 	registrar: mln_plugin.Plugin_Registrar,
 	host:      mln_plugin.Host,
+	make:      Make_Program,
 	programs:  [dynamic]^mln_gfx.Program,
 }
 
@@ -40,14 +45,22 @@ recorder_host_vtable := mln_plugin.Host_VTable {
 	create_program = recorder_create_program,
 }
 
-// The programs of the plugins' layer types, each once and Borrowed: static, with
-// the text that this build keeps (`mln_gfx.Sources`). Returns memory from
-// `allocator`. The error lives in temp memory.
+// The programs of the plugins' layer types, each once and Borrowed: static, as
+// `make_program` makes them of their descriptors: by default those that a host
+// draws with, with the text that this build keeps (`mln_gfx.Sources`). Returns
+// memory from `allocator`. The error lives in temp memory.
 @(require_results)
-plugin_programs :: proc(allocator := context.allocator) -> (programs: []^mln_gfx.Program, err: Maybe(string)) {
+plugin_programs :: proc(
+	make_program: Make_Program = mln_engine.create_program_static,
+	allocator := context.allocator,
+) -> (
+	programs: []^mln_gfx.Program,
+	err: Maybe(string),
+) {
 	recorder := Recorder {
 		registrar = {vtable = &recorder_registrar_vtable},
 		host = {vtable = &recorder_host_vtable},
+		make = make_program,
 		programs = make([dynamic]^mln_gfx.Program, allocator),
 	}
 	registers := [?]proc(registrar: ^mln_plugin.Plugin_Registrar) -> mln_plugin.Error {
@@ -137,7 +150,7 @@ recorder_create_program :: proc(
 	err: mln_plugin.Error,
 ) {
 	recorder := container_of(host, Recorder, "host")
-	made := mln_engine.create_program_static(desc) or_return
+	made := recorder.make(desc) or_return
 	if !slice.contains(recorder.programs[:], made) {
 		append(&recorder.programs, made)
 	}

@@ -206,7 +206,13 @@ programs_fill := mln_gfx.Program {
 	attributes       = []mln_gfx.Attribute{mln_engine.POS, FILL_COLOR, FILL_OPACITY, FILL_ARC},
 	properties       = fill_properties[:],
 	defines          = tile_clip_defines[:],
-	sources          = mln_gfx.sources_make(wgsl = &wgsl_fill, msl = &msl_fill, hlsl = &hlsl_fill),
+	sources          = mln_gfx.sources_make(
+		wgsl = &wgsl_fill,
+		msl = &msl_fill,
+		hlsl = &hlsl_fill,
+		glsl = &glsl_fill,
+		spirv = #load("spirv/FillShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+	),
 }
 
 // Not written after start.
@@ -221,7 +227,12 @@ programs_fill_outline := mln_gfx.Program {
 	defines          = tile_clip_defines[:],
 	// No MSL: Metal draws no lines wider than 1 px, so it draws every
 	// outline as quads.
-	sources          = mln_gfx.sources_make(wgsl = &wgsl_fill_outline, hlsl = &hlsl_fill_outline),
+	sources          = mln_gfx.sources_make(
+		wgsl = &wgsl_fill_outline,
+		hlsl = &hlsl_fill_outline,
+		glsl = &glsl_fill_outline,
+		spirv = #load("spirv/FillOutlineShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+	),
 }
 
 // Not written after start.
@@ -247,6 +258,8 @@ programs_fill_pattern := mln_gfx.Program {
 		wgsl = &wgsl_fill_pattern,
 		msl = &msl_fill_pattern,
 		hlsl = &hlsl_fill_pattern,
+		glsl = &glsl_fill_pattern,
+		spirv = #load("spirv/FillPatternShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
 
@@ -270,7 +283,12 @@ programs_fill_outline_pattern := mln_gfx.Program {
 	properties       = fill_pattern_properties[:],
 	defines          = tile_clip_defines[:],
 	// No MSL, as for `programs_fill_outline`.
-	sources          = mln_gfx.sources_make(wgsl = &wgsl_fill_outline_pattern, hlsl = &hlsl_fill_outline_pattern),
+	sources          = mln_gfx.sources_make(
+		wgsl = &wgsl_fill_outline_pattern,
+		hlsl = &hlsl_fill_outline_pattern,
+		glsl = &glsl_fill_outline_pattern,
+		spirv = #load("spirv/FillOutlinePatternShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+	),
 }
 
 // Not written after start.
@@ -295,6 +313,8 @@ programs_fill_outline_instanced := mln_gfx.Program {
 		wgsl = &wgsl_fill_outline_instanced,
 		msl = &msl_fill_outline_instanced,
 		hlsl = &hlsl_fill_outline_instanced,
+		glsl = &glsl_fill_outline_instanced,
+		spirv = #load("spirv/FillOutlineInstancedShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
 
@@ -323,6 +343,8 @@ programs_fill_outline_pulled := mln_gfx.Program {
 		wgsl = &wgsl_fill_outline_pulled,
 		msl = &msl_fill_outline_pulled,
 		hlsl = &hlsl_fill_outline_pulled,
+		glsl = &glsl_fill_outline_pulled,
+		spirv = #load("spirv/FillOutlinePulledShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
 
@@ -352,5 +374,7 @@ programs_fill_outline_pattern_instanced := mln_gfx.Program {
 		wgsl = &wgsl_fill_outline_pattern_instanced,
 		msl = &msl_fill_outline_pattern_instanced,
 		hlsl = &hlsl_fill_outline_pattern_instanced,
+		glsl = &glsl_fill_outline_pattern_instanced,
+		spirv = #load("spirv/FillOutlinePatternInstancedShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }

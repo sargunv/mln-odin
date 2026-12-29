@@ -17,6 +17,8 @@ when FEATURE_GPU_CONFORMANCE {
 			wgsl = &wgsl_vertex_texel,
 			msl = &msl_vertex_texel,
 			hlsl = &hlsl_vertex_texel,
+			glsl = &glsl_vertex_texel,
+			spirv = #load("spirv/VertexTexelShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 		),
 	}
 
@@ -45,6 +47,8 @@ when FEATURE_GPU_CONFORMANCE {
 			wgsl = &wgsl_terrain_probe,
 			msl = &msl_terrain_probe,
 			hlsl = &hlsl_terrain_probe,
+			glsl = &glsl_terrain_probe,
+			spirv = #load("spirv/TerrainProbeShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 		),
 	}
 
@@ -62,6 +66,8 @@ when FEATURE_GPU_CONFORMANCE {
 			wgsl = &wgsl_depth_compare,
 			msl = &msl_depth_compare,
 			hlsl = &hlsl_depth_compare,
+			glsl = &glsl_depth_compare,
+			spirv = #load("spirv/DepthCompareShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 		),
 	}
 

@@ -36,5 +36,7 @@ programs_ground_shadow := mln_gfx.Program {
 		wgsl = &wgsl_ground_shadow,
 		msl = &msl_ground_shadow,
 		hlsl = &hlsl_ground_shadow,
+		glsl = &glsl_ground_shadow,
+		spirv = #load("spirv/GroundShadowShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }

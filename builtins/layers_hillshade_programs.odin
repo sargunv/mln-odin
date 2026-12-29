@@ -15,7 +15,13 @@ programs_hillshade := mln_gfx.Program {
 	clip_layer_depth = true,
 	attributes       = []mln_gfx.Attribute{mln_engine.POS, TEXTURE_POS},
 	textures         = []mln_gfx.Program_Texture{IMAGE},
-	sources          = mln_gfx.sources_make(wgsl = &wgsl_hillshade, msl = &msl_hillshade, hlsl = &hlsl_hillshade),
+	sources          = mln_gfx.sources_make(
+		wgsl = &wgsl_hillshade,
+		msl = &msl_hillshade,
+		hlsl = &hlsl_hillshade,
+		glsl = &glsl_hillshade,
+		spirv = #load("spirv/HillshadeShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+	),
 }
 
 // Not written after start.
@@ -32,6 +38,8 @@ programs_hillshade_prepare := mln_gfx.Program {
 		wgsl = &wgsl_hillshade_prepare,
 		msl = &msl_hillshade_prepare,
 		hlsl = &hlsl_hillshade_prepare,
+		glsl = &glsl_hillshade_prepare,
+		spirv = #load("spirv/HillshadePrepareShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
 
@@ -55,5 +63,7 @@ programs_terrain_hillshade := mln_gfx.Program {
 		wgsl = wgsl_terrain_hillshade(),
 		msl = msl_terrain_hillshade(),
 		hlsl = &hlsl_terrain_hillshade,
+		glsl = glsl_terrain_hillshade(),
+		spirv = #load("spirv/TerrainHillshadeShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }

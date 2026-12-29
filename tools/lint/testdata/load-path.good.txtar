@@ -1,5 +1,5 @@
 # A relative include and a CARGO_MANIFEST_DIR one, loaded in place; an include a macro builds; the package's own testdata;
-# MSL that a build.rs writes to OUT_DIR, checked in beside its file; a file with several
+# MSL that a build.rs writes to OUT_DIR, checked in beside its file; the package's packs of Vulkan modules; a file with several
 # sources, one of which includes the path; a file that rust_files.tsv has no row for.
 -- upstream/crates/core/engine/Cargo.toml --
 [package]
@@ -30,6 +30,9 @@ TABLE :: #load("../upstream/crates/core/engine/data/table.bin")
 package mln_engine
 
 CIRCLE :: #load("../upstream/crates/core/engine/src/shaders/circle.metal", string)
+CIRCLE_SPIRV :: #load("spirv/Circle.br")
+-- engine/spirv/Circle.br --
+a pack
 -- engine/testdata/corpus.tsv --
 golden data a Rust oracle made
 -- engine/programs_test.odin --

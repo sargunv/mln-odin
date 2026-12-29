@@ -1,0 +1,173 @@
+package mln_engine
+
+// The GLSL (for Vulkan, OpenGL, and OpenGL ES) of the terrain's
+// programs, and the snippets of the ground that other programs include.
+
+import mln_gfx "mln:gfx"
+
+// The height rule of tile_dem.odin, over the DEM tile a draw reads: its
+// RGBA8 texels behind a two-texel border, decoded by the terrain's uniform
+// block, `terrain`.
+TERRAIN_GLSL_GROUND_HEIGHT ::
+	`
+
+` +
+	"// The height in meters of the DEM's bordered texel at `texel`, clamped to the\n" +
+	"// texture, decoded by `terrain`.\n" +
+	`highp float ground_texel_height(ivec2 texel) {
+    ivec2 last = textureSize(u_ground_dem, 0) - 1;
+    highp vec3 rgb = round(texelFetch(u_ground_dem, clamp(texel, ivec2(0), last), 0).rgb * 255.0);
+    highp vec4 unpack = terrain.unpack;
+    return (rgb.r * unpack.x + rgb.g * unpack.y + rgb.b * unpack.z + unpack.w) * terrain.unpack_scale;
+}
+
+` +
+	"// The height in meters, exaggerated, at `pos` in tile units of a tile that\n" +
+	"// reads its DEM at `dem_coords`: the DEM uv's scale and offset, then the\n" +
+	`// DEM's width in pixels, 0 for flat ground.
+highp float ground_height(highp vec2 pos, highp vec4 dem_coords) {
+    highp float dim = dem_coords.w;
+    if (dim == 0.0) {
+        return 0.0;
+    }
+    highp vec2 coord = (pos / 8192.0 * dem_coords.x + dem_coords.yz) * dim + 1.5;
+    highp vec2 first = floor(coord);
+    highp vec2 f = coord - first;
+    ivec2 texel = ivec2(first);
+    highp float tl = ground_texel_height(texel);
+    highp float tr = ground_texel_height(texel + ivec2(1, 0));
+    highp float bl = ground_texel_height(texel + ivec2(0, 1));
+    highp float br = ground_texel_height(texel + ivec2(1, 1));
+    highp float top = tl * (1.0 - f.x) + tr * f.x;
+    highp float bottom = bl * (1.0 - f.x) + br * f.x;
+    return (top * (1.0 - f.y) + bottom * f.y) * terrain.exaggeration;
+}
+`
+
+// The surface's and the probe's vertex prelude: the height rule, and the
+// height of the surface's vertices.
+TERRAIN_GLSL_TERRAIN_PROPS ::
+	TERRAIN_GLSL_GROUND_HEIGHT +
+	`
+
+` +
+	"// The height of the surface's vertex at `pos`, in tile units of a tile that\n" +
+	"// reads its DEM at `dem_coords`: the ground's, or sea level at a pole.\n" +
+	`highp float surface_height(highp vec2 pos, highp vec4 dem_coords) {
+    if (pos.y < GLOBE_POLE_NORTH_Y || pos.y > GLOBE_POLE_SOUTH_Y) {
+        return 0.0;
+    }
+    return ground_height(pos, dem_coords);
+}
+`
+
+// A GLSL terrain surface shader: with `""` for both parameters for plain
+// drapes, or with `DEFS` and `SHADE` to inject custom fragment-stage helpers
+// and shading (`color`, `v_tile_pos`, `v_cap` -> `shaded`).
+//
+// The surface is a tile's grid, raised to the heights of the tile's
+// DEM with its skirts lowered and projected through the tile's projection,
+// in the colors of the tile's drape. A pole's vertices stand at sea level.
+// GL stores the drape's rows bottom first, so GL samples it at `1 - v`.
+//
+// Not part of the documented API. Borrowed: one static for each pair of
+// constant strings, which a package variable's initializer may name.
+terrain_glsl_surface :: proc "contextless" ($DEFS, $SHADE: string) -> ^mln_gfx.Glsl_Source {
+	@(static, rodata)
+	source := mln_gfx.Glsl_Source {
+		vertex   = TERRAIN_GLSL_TERRAIN_PROPS + SHADOW_GLSL_PROJECT + `
+
+MLN_LOC(0) out vec2 v_drape_pos;
+// The position within the tile itself, 0 to 1 from its top left
+// corner, for custom surface shading.
+MLN_LOC(1) out vec2 v_tile_pos;
+// Past 0 on a cap to a pole, whose vertex at the pole has 1.
+MLN_LOC(2) out float v_cap;
+#ifdef SHADOWS
+MLN_LOC(3) out highp vec3 v_shadow_coord;
+#endif
+
+void main() {
+    vec2 pos = vec2(a_pos.xy);
+    float skirt = float(a_pos.z);
+    float height = surface_height(pos, MLN_ELEM(drawableVector).dem_coords);
+    float elev = height - skirt * terrain.skirt_length;
+    vec2 tile_pos = clamp(pos / 8192.0, vec2(0.0), vec2(1.0));
+    gl_Position = projectTileFor3D(pos, elev);
+    vec2 drape_pos = tile_pos * MLN_ELEM(drawableVector).drape_coords.x + MLN_ELEM(drawableVector).drape_coords.yz;
+#ifdef MLN_GL
+    v_drape_pos = vec2(drape_pos.x, 1.0 - drape_pos.y);
+#else
+    v_drape_pos = drape_pos;
+#endif
+    v_tile_pos = tile_pos;
+    v_cap = pos.y < GLOBE_POLE_NORTH_Y || pos.y > GLOBE_POLE_SOUTH_Y ? 1.0 : 0.0;
+#ifdef SHADOWS
+    v_shadow_coord = shadow_coord_3d(
+        pos,
+        elev,
+        MLN_ELEM(drawableVector).shadow_flat,
+        terrain.shadow_flat_z,
+        MLN_ELEM(drawableVector).shadow_globe.xyz,
+        terrain.shadow_globe_row0.xyz,
+        terrain.shadow_globe_row1.xyz,
+        terrain.shadow_globe_row2.xyz
+    );
+#endif
+}
+`,
+		fragment = SHADOW_GLSL_SAMPLE + `
+
+MLN_LOC(0) in vec2 v_drape_pos;
+MLN_LOC(1) in vec2 v_tile_pos;
+MLN_LOC(2) in float v_cap;
+#ifdef SHADOWS
+MLN_LOC(3) in highp vec3 v_shadow_coord;
+#endif
+
+` + DEFS + `
+void main() {
+    vec4 color = texture(u_drape, v_drape_pos);
+    vec4 shaded = color;
+` + SHADE + `
+#ifdef SHADOWS
+    highp float occluded = shadow_occluded(v_shadow_coord, terrain.shadow_params.y);
+    highp float shadow_factor = 1.0 - terrain.shadow_params.x * occluded;
+    shaded.rgb *= shadow_factor;
+#endif
+    fragColor = mln_fog(shaded, gl_FragCoord.w);
+}
+`,
+	}
+	return &source
+}
+
+// The ground's depth: the surface's grid, raised and projected as
+// `terrain_glsl_surface` does, writing each pixel's eye distance, an `f32`'s bits,
+// least significant byte first, as the texel's channels.
+@(private, rodata)
+glsl_terrain_depth := mln_gfx.Glsl_Source {
+	vertex   = TERRAIN_GLSL_TERRAIN_PROPS + `
+
+// The eye distance, which interpolates exactly across a triangle.
+MLN_LOC(0) out highp float v_distance;
+
+void main() {
+    vec2 pos = vec2(a_pos.xy);
+    float skirt = float(a_pos.z);
+    float height = surface_height(pos, MLN_ELEM(drawableVector).dem_coords);
+    gl_Position = projectTileFor3D(pos, height - skirt * terrain.skirt_length);
+    v_distance = gl_Position.w;
+}
+`,
+	fragment = `
+
+MLN_LOC(0) in highp float v_distance;
+
+void main() {
+    highp uint bits = floatBitsToUint(v_distance);
+    highp uvec4 bytes = uvec4(bits, bits >> 8u, bits >> 16u, bits >> 24u) & uvec4(255u);
+    fragColor = vec4(bytes) / 255.0;
+}
+`,
+}

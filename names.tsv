@@ -55,6 +55,18 @@ mln_vulkan::pipeline_cache::saver::tests::a_cancelled_job_never_runs	test	backen
 mln_vulkan::pipeline_cache::saver::tests::a_cancel_returns_once_the_running_job_finishes	test	backends/vulkan	pipeline_cache_saver_test.odin	pipeline_cache__saver__tests__a_cancel_returns_once_the_running_job_finishes	rust
 mln_vulkan::pipeline_cache::saver::tests::the_saver_goes_on_after_a_job_panics	test	backends/vulkan	pipeline_cache_saver_test.odin	-	dropped: tests unwinding
 mln_vulkan::tests::log_test::a_device_logs_its_gpu	test	backends/vulkan	log_test.odin	tests__log_test__a_device_logs_its_gpu	rust
+mln_glsl::tests::glsl_test::every_program_declares_the_properties_its_glsl_reads_from_uniforms	test	backends/glsl/tests/unit	glsl_test.odin	tests__glsl_test__every_program_declares_the_properties_its_glsl_reads_from_uniforms	rust
+mln_glsl::tests::glsl_test::every_stage_validates	test	backends/glsl/tests/unit	glsl_test.odin	tests__glsl_test__every_stage_validates	rust
+mln_glsl::tests::glsl_test::resources_are_in_the_descriptor_set_layouts	test	backends/glsl/tests/unit	glsl_test.odin	tests__glsl_test__resources_are_in_the_descriptor_set_layouts	rust
+mln_glsl::tests::glsl_test::every_stage_reads_what_it_declares	test	backends/glsl/tests/unit	glsl_test.odin	tests__glsl_test__every_stage_reads_what_it_declares	rust
+mln_glsl::tests::glsl_test::buffers_are_the_renderers	test	backends/glsl/tests/unit	glsl_test.odin	tests__glsl_test__buffers_are_the_renderers	rust
+mln_glsl::tests::glsl_test::vertex_inputs_are_the_programs_attributes	test	backends/glsl/tests/unit	glsl_test.odin	tests__glsl_test__vertex_inputs_are_the_programs_attributes	rust
+mln_glsl::tests::glsl_test::a_walls_next_outline_vertex_has_the_formats_of_its_outline_vertex	test	backends/glsl/tests/unit	glsl_test.odin	tests__glsl_test__a_walls_next_outline_vertex_has_the_formats_of_its_outline_vertex	rust
+mln_glsl::tests::glsl_test::stages_agree_on_what_passes_between_them	test	backends/glsl/tests/unit	glsl_test.odin	tests__glsl_test__stages_agree_on_what_passes_between_them	rust
+mln_glsl::tests::glsl_test::descriptor_slots_resolve_to_the_packed_ids	test	backends/glsl/tests/unit	glsl_test.odin	tests__glsl_test__descriptor_slots_resolve_to_the_packed_ids	rust
+mln_glsl::tests::glsl_test::the_programs_fit_a_shader	test	backends/glsl/tests/unit	glsl_test.odin	tests__glsl_test__the_programs_fit_a_shader	rust
+mln_glsl::tests::glsl_test::every_property_binds_an_attribute_of_its_name	test	backends/glsl/tests/unit	glsl_test.odin	tests__glsl_test__every_property_binds_an_attribute_of_its_name	rust
+mln_glsl::tests::glsl_test::no_stage_flips_y	test	backends/glsl/tests/unit	glsl_test.odin	tests__glsl_test__no_stage_flips_y	rust
 mln_builtins::bench::tests::the_tiles_cut_from_a_tile_show_the_labels_along_its_lines_it_shows	test	builtins	bench_test.odin	bench__tests__the_tiles_cut_from_a_tile_show_the_labels_along_its_lines_it_shows	rust
 mln_builtins::bench::tests::places_the_symbols_it_indexes	test	builtins	bench_test.odin	bench__tests__places_the_symbols_it_indexes	rust
 mln_builtins::conformance::logs::tests::capture_still_sees_callsite_registered_first_on_another_thread	test	builtins	conformance_logs_test.odin	conformance__logs__tests__capture_still_sees_callsite_registered_first_on_another_thread	rust
@@ -4007,6 +4019,7 @@ mln_rs_c_abi_gen[bin:c-abi-gen]::tests::generates_known_masks_for_bitmask_enums_
 mln_rs_c_abi_gen[bin:c-abi-gen]::tests::scans_only_host_headers_excluding_plugin_abi	test	tools/c_abi_gen	main_test.odin	tests__scans_only_host_headers_excluding_plugin_abi	rust
 mln_rs_c_abi_test[bin:c-abi-test]::tests::a_file_runs_together_until_a_case_fails_and_its_later_cases_alone	test	tools/c_abi_test	main_test.odin	tests__a_file_runs_together_until_a_case_fails_and_its_later_cases_alone	rust
 mln_rs_c_abi_test[bin:c-abi-test]::tests::exit_programs_pass_when_they_exit_with_status_0	test	tools/c_abi_test	main_test.odin	tests__exit_programs_pass_when_they_exit_with_status_0	rust
+mln_rs_spirv[bin:mln-rs-spirv]::plugin_modules_match_their_sources	test	tools/spirv	main_test.odin	plugin_modules_match_their_sources	rust
 mln_style_derive::tests::a_package_that_depends_on_no_mln_rs_crate_gets_mln_style	test	tools/derive_gen	-	-	dropped: tests a generator crate that tools/derive_gen replaces
 expression_test::test_runner_common::tests::color_output_equal_absorbs_f32_rounding_only	test	tools/expression_test	test_runner_common_test.odin	test_runner_common__tests__color_output_equal_absorbs_f32_rounding_only	rust
 expression_test[test:corpus_test]::expression_corpus	test	tools/expression_test/tests/corpus_test	corpus_test.odin	expression_corpus	rust
