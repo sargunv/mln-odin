@@ -77,13 +77,12 @@ write_debug :: proc(
 // isn't `found`. `cmp` nil: `slice.cmp`.
 @(private = "file")
 search :: proc(keys: []$K, key: K, cmp: proc(a, b: K) -> slice.Ordering) -> (index: int, found: bool) {
-	order := order_of(cmp)
 	if len(keys) == 0 {
 		return 0, false
 	}
 	// An insert past the last key is the common case of building a map in
 	// order, so check that first.
-	when intrinsics.type_is_integer(K) {
+	when intrinsics.type_is_integer(K) || intrinsics.type_is_string(K) {
 		if cmp == nil {
 			if keys[len(keys) - 1] < key {
 				return len(keys), false
@@ -99,6 +98,7 @@ search :: proc(keys: []$K, key: K, cmp: proc(a, b: K) -> slice.Ordering) -> (ind
 			return base + int(keys[base] < key), keys[base] == key
 		}
 	}
+	order := order_of(cmp)
 	if order(keys[len(keys) - 1], key) == .Less {
 		return len(keys), false
 	}
