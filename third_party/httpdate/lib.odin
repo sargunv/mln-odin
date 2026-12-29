@@ -1,5 +1,5 @@
 // Package httpdate parses the date of an HTTP header field, such as `Fri, 15
-// May 2015 15:34:21 GMT`. It has the parser of the httpdate crate 1.0.3 (MIT or
+// May 2015 15:34:21 GMT`. It has the parser of the httpdate crate 1.0.4 (MIT or
 // Apache-2.0).
 //
 // `parse_http_date` returns whole seconds since the Unix epoch and not a

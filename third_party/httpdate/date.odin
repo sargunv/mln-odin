@@ -320,7 +320,7 @@ parse_rfc850_date :: proc(s: string) -> (date: Http_Date, err: Error) {
 	if wday == 0 {
 		return {}, .Invalid
 	}
-	if len(s) != 22 || s[12] != ':' || s[15] != ':' || s[18:22] != " GMT" {
+	if len(s) != 22 || s[9] != ' ' || s[12] != ':' || s[15] != ':' || s[18:22] != " GMT" {
 		return {}, .Invalid
 	}
 	year := u16(toint_2(s[7:9]) or_return)

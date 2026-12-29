@@ -1,6 +1,6 @@
 # httpdate goldens
 
-What httpdate 1.0.3, the version mln-rs's `Cargo.lock` pins, returns from
+What httpdate 1.0.4, the version mln-rs's `Cargo.lock` pins, returns from
 `parse_http_date`, the function engine's `storage/chrono.rs` calls on the
 `Expires`, `Last-Modified`, `Date` and `Retry-After` header values.
 `golden_test.odin` (`port__date__dates_parse_as_httpdate`) parses every input

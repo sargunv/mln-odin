@@ -24,6 +24,18 @@ port__lib__tests__test_rfc_example :: proc(t: ^testing.T) {
 }
 
 @(test)
+port__lib__tests__test_rfc850_requires_space_before_time :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	_, err := parse_http_date("Sunday, 06-Nov-94 08:49:37 GMT")
+	testing.expect(t, err == nil)
+
+	for date in ([?]string{"Sunday, 06-Nov-94X08:49:37 GMT", "Sunday, 06-Nov-94\t08:49:37 GMT", "Sunday, 06-Nov-94008:49:37 GMT"}) {
+		_, bad := parse_http_date(date)
+		testing.expectf(t, bad != nil, "accepted %q", date)
+	}
+}
+
+@(test)
 port__lib__tests__test2 :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	d := u64(1475419451)
