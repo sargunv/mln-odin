@@ -6,7 +6,7 @@ import "core:net"
 import "core:strconv"
 import "core:strings"
 import "core:sync"
-import "core:sys/posix"
+import "core:sys/posix" // lint: system-import (a server for tests)
 import "core:time"
 
 import "mln:support"

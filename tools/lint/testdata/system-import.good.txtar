@@ -1,0 +1,34 @@
+# Tests, tools and files of one system name them.
+-- engine/a_test.odin --
+#+test
+#+private file
+package mln_engine
+
+import "core:os"
+
+f :: proc() -> int {
+	return os.get_pid()
+}
+-- engine/b_linux.odin --
+package mln_engine
+
+import "core:sys/posix"
+
+g :: proc() -> int {
+	return int(posix.getpid())
+}
+-- engine/b_stub.odin --
+#+build !linux
+package mln_engine
+
+g :: proc(x := 0) -> int {
+	return x
+}
+-- tools/gen/a.odin --
+package mln_tools_gen
+
+import "core:os"
+
+f :: proc() -> int {
+	return os.get_pid()
+}

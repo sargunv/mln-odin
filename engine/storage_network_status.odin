@@ -9,6 +9,7 @@ import "core:sync"
 import "core:time"
 import mln_style "mln:style"
 import "mln:support"
+import "mln:sys/platform"
 
 // Whether the network is reachable, controlled manually or driven by the
 // operating system's network reachability monitor.
@@ -544,7 +545,7 @@ network_controller_release_guard :: proc(self: ^Network_Controller) {
 				support.arc_release(controller^)
 			}, self.allocator)
 		thread, error := spawn("NetworkMonitorIdle", work, self.allocator)
-		if error != .NONE {
+		if error != platform.NO_ERROR {
 			text := strings.builder_make(context.temp_allocator)
 			support.write_rust_os_error(&text, i32(error))
 			support.log_event(

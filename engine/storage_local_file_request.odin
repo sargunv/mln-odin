@@ -4,25 +4,24 @@ import "base:intrinsics"
 import "base:runtime"
 import "core:fmt"
 import "core:io"
-import "core:os"
 import "core:strings"
-import "core:sys/posix"
 import "mln:support"
+import "mln:sys/platform"
 import percent_encoding "mln:third_party/percent_encoding"
 import mln_wire "mln:wire"
 
 // Reading local files, whole or by byte range, for the file sources.
 //
-// They read an `os.File_Stream`, `file.stream` of an open `^os.File`: its
-// errors are `os.Error`s, which keep the `errno` that the messages print. The
+// They read an `platform.File_Stream`, `file.stream` of an open `^platform.File`: its
+// errors are `platform.Error`s, which keep the `errno` that the messages print. The
 // caller keeps the file and closes it.
 
 // Why reading a range failed: the file's own error, or one that says why the
-// range is invalid. nil is success; converting a nil `os.Error` makes it
+// range is invalid. nil is success; converting a nil `platform.Error` makes it
 // non-nil, so convert only errors. The text lives in temp memory.
 @(private)
 Range_Read_Error :: union {
-	os.Error,
+	platform.Error,
 	Range_Read_Error_Invalid_Input,
 }
 
@@ -35,7 +34,7 @@ Range_Read_Error_Invalid_Input :: distinct string
 @(private)
 range_read_error_format :: proc(b: ^strings.Builder, err: Range_Read_Error) {
 	switch e in err {
-	case os.Error:
+	case platform.Error:
 		support.write_rust_io_error(b, e)
 	case Range_Read_Error_Invalid_Input:
 		strings.write_string(b, string(e))
@@ -55,7 +54,7 @@ path_from_utf8 :: proc(path: []u8) -> (path_buf: string, err: Maybe(string)) {
 // Why no file has the path `path`, which holds a NUL, or nil. A C string would
 // end at the NUL and name another file.
 @(private, require_results)
-path_nul_error :: proc(path: string) -> os.Error {
+path_nul_error :: proc(path: string) -> platform.Error {
 	if strings.index_byte(path, 0) >= 0 {
 		return .Invalid_Path
 	}
@@ -64,20 +63,13 @@ path_nul_error :: proc(path: string) -> os.Error {
 
 // The caller closes the file.
 @(private, require_results)
-file_open :: proc(path: string) -> (file: ^os.File, err: os.Error) {
+file_open :: proc(path: string) -> (file: ^platform.File, err: platform.Error) {
 	path_nul_error(path) or_return
 	if path == "" {
-		// The OS's answer, which `core:os` doesn't ask for.
+		// The OS's answer, which core:os doesn't ask for.
 		return nil, .Not_Exist
 	}
-	return os.open(path)
-}
-
-// False also when its metadata can't be read.
-@(private, require_results)
-file_is_directory :: proc(file: ^os.File) -> bool {
-	metadata, err := os.fstat(file, context.temp_allocator)
-	return err == nil && metadata.type == .Directory
+	return platform.file_open(path)
 }
 
 // Percent-decodes the path portion of a local URL (`file://` or `mbtiles://`).
@@ -110,7 +102,7 @@ when ODIN_TEST {
 		if open_err != nil {
 			return nil, open_err
 		}
-		defer os.close(file)
+		defer platform.file_close(file)
 		read := read_range_with_size(file.stream, data_range, allocator)
 		return read.data, read.err
 	}
@@ -136,13 +128,13 @@ READ_ROOM_MIN :: 8 * 1024
 // read. The data is from `allocator`, and freed on an error.
 @(private = "file", require_results)
 read_to_end :: proc(
-	file: os.File_Stream,
+	file: platform.File_Stream,
 	limit: u64,
 	size_hint: u64,
 	allocator: runtime.Allocator,
 ) -> (
 	data: [dynamic]u8,
-	err: os.Error,
+	err: platform.Error,
 ) {
 	support.fallible_scope()
 	bytes_ := make([dynamic]u8, allocator)
@@ -185,15 +177,22 @@ read_to_end :: proc(
 // The data is from `allocator`, and freed on an error.
 @(private, require_results)
 read_range_with_size :: proc(
-	file: os.File_Stream,
+	file: platform.File_Stream,
 	data_range: Maybe([2]u64),
 	allocator := context.allocator,
 ) -> Range_Read {
-	seek :: proc(file: os.File_Stream, offset: i64, whence: io.Seek_From) -> (position: i64, err: os.Error) {
+	seek :: proc(
+		file: platform.File_Stream,
+		offset: i64,
+		whence: io.Seek_From,
+	) -> (
+		position: i64,
+		err: platform.Error,
+	) {
 		position, err = file.procedure(file.data, .Seek, nil, offset, whence, runtime.nil_allocator())
-		if errno := posix.errno(); err == io.Error.Unknown && errno != .NONE {
-			// `core:os` drops the `errno` of a failed `lseek`, as on a pipe.
-			err = os.Platform_Error(errno)
+		if errno := platform.last_errno(); err == io.Error.Unknown && errno != platform.NO_ERROR {
+			// core:os drops the `errno` of a failed `lseek`, as on a pipe.
+			err = errno
 		}
 		return position, err
 	}
@@ -243,7 +242,7 @@ read_range_with_size :: proc(
 // Returns memory from `allocator`; free it with `response_destroy`.
 @(private, require_results)
 range_response :: proc(
-	file: os.File_Stream,
+	file: platform.File_Stream,
 	data_range: Maybe([2]u64),
 	error_prefix: string,
 	allocator := context.allocator,
@@ -279,7 +278,7 @@ local_file_response :: proc(path: []u8, data_range: Maybe([2]u64), allocator := 
 	// open handle so directories are reported as not found.
 	file, err := file_open(path_buf)
 	#partial switch e in err {
-	case os.General_Error:
+	case platform.General_Error:
 		#partial switch e {
 		case .Not_Exist:
 			return response_not_found(fmt.tprintf("Cannot find file %s", path_display), allocator)
@@ -293,9 +292,9 @@ local_file_response :: proc(path: []u8, data_range: Maybe([2]u64), allocator := 
 		support.write_rust_io_error(&message, err)
 		return response_error(resource_error_make(.Other, strings.to_string(message)), allocator)
 	}
-	defer os.close(file)
+	defer platform.file_close(file)
 
-	if file_is_directory(file) {
+	if platform.file_is_directory(file) {
 		return response_not_found(fmt.tprintf("Cannot read directory %s", path_display), allocator)
 	}
 

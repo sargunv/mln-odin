@@ -1,12 +1,12 @@
 package mln_backends_vulkan
 
 import "core:fmt"
-import "core:os"
 import "core:slice"
 import "core:strings"
 import "core:sync"
 import mln_gfx "mln:gfx"
 import "mln:support"
+import "mln:sys/platform"
 import vk "vendor:vulkan"
 
 // The library's Vulkan instance.
@@ -101,7 +101,7 @@ library_instance_make :: proc() -> (instance: Library_Instance, err: mln_gfx.Err
 			"VK_LOADER_DRIVERS_SELECT",
 		}
 		for variable in VARIABLES {
-			if _, set := os.lookup_env(variable, context.temp_allocator); set {
+			if _, set := platform.environment_lookup(variable, context.temp_allocator); set {
 				return
 			}
 		}
@@ -129,7 +129,7 @@ Validation :: enum {
 // The mode that was asked for, and whether a missing layer is an error.
 @(private = "file")
 validation_requested :: proc() -> (mode: Validation, required: bool) {
-	value, set := os.lookup_env("MLN_VULKAN_VALIDATION", context.temp_allocator)
+	value, set := platform.environment_lookup("MLN_VULKAN_VALIDATION", context.temp_allocator)
 	switch {
 	case !set:
 		return .Off if ODIN_DISABLE_ASSERT else .Log, false

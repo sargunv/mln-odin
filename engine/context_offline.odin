@@ -3,14 +3,12 @@ package mln_engine
 // feature: sqlite-cache
 @(require) import "base:runtime"
 // feature: sqlite-cache
-@(require) import "core:os"
-// feature: sqlite-cache
 @(require) import "core:strings"
-// feature: sqlite-cache
-@(require) import "core:sys/posix"
 import mln_style "mln:style"
 // feature: sqlite-cache
 @(require) import "mln:support"
+// feature: sqlite-cache
+@(require) import "mln:sys/platform"
 
 // Direct synchronous access to the offline regions in a `Context`'s cache
 // database.
@@ -98,9 +96,8 @@ when HAS_CACHE_DATABASE {
 		if path_nul_error(path) != nil {
 			return false
 		}
-		metadata: posix.stat_t
-		c_path := strings.clone_to_cstring(path, context.temp_allocator)
-		return posix.stat(c_path, &metadata) == .OK && posix.S_ISREG(metadata.st_mode)
+		is_file, _ := platform.path_is_file(path)
+		return is_file
 	}
 
 }
@@ -187,7 +184,7 @@ offline_check_side_database :: proc(path: string) -> (err: mln_style.Error) {
 		if open_err != nil {
 			return unreadable()
 		}
-		os.close(file)
+		platform.file_close(file)
 		return nil
 	} else {
 		return no_database()

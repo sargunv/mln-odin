@@ -1,0 +1,12 @@
+# Library code that names a system's own packages.
+want engine/a.odin:3 system-import
+want engine/a.odin:4 system-import
+-- engine/a.odin --
+package mln_engine
+
+import "core:os"
+import "core:sys/posix"
+
+f :: proc() -> int {
+	return os.get_pid() + int(posix.getpid())
+}

@@ -1,10 +1,8 @@
 package mln_backends_vulkan
 
-import "core:dynlib"
-// Used only on macOS.
-@(require) import "core:os"
 import "core:strings"
 import mln_gfx "mln:gfx"
+import "mln:sys/platform"
 import vk "vendor:vulkan"
 
 // The system's Vulkan library, loaded at run time.
@@ -45,7 +43,7 @@ when ODIN_OS == .Darwin {
 	darwin_candidates :: proc(names: ..string) -> []string {
 		candidates := make([dynamic]string, context.temp_allocator)
 		append(&candidates, ..names)
-		if sdk := os.get_env("VULKAN_SDK", context.temp_allocator); sdk != "" {
+		if sdk, _ := platform.environment_lookup("VULKAN_SDK", context.temp_allocator); sdk != "" {
 			append(&candidates, strings.concatenate({sdk, "/lib/", names[0]}, context.temp_allocator))
 		}
 		for directory in ([]string{"/opt/homebrew/lib/", "/usr/local/lib/"}) {
@@ -70,15 +68,15 @@ when ODIN_OS == .Darwin {
 entry_load_first :: proc(candidates: []string) -> (entry: Vulkan_Entry, err: mln_gfx.Error) {
 	problem := "library not found"
 	for path in candidates {
-		library, loaded := dynlib.load_library(path)
-		if !loaded {
-			problem = strings.clone(dynlib.last_error(), context.temp_allocator)
+		library, why := platform.library_open(path)
+		if library == nil {
+			problem = why
 			continue
 		}
-		address, found := dynlib.symbol_address(library, "vkGetInstanceProcAddr")
-		if !found {
+		address, _ := platform.library_symbol(library, "vkGetInstanceProcAddr")
+		if address == nil {
 			problem = strings.concatenate({path, " has no vkGetInstanceProcAddr"}, context.temp_allocator)
-			dynlib.unload_library(library)
+			platform.library_close(library)
 			continue
 		}
 		return entry_make(vk.ProcGetInstanceProcAddr(address)), nil

@@ -38,7 +38,7 @@ plan_load :: proc(path: string) -> (plan: Plan, err: string) {
 
 // The packages imported without an alias: they aren't named for a crate.
 @(private, rodata)
-unaliased_imports := [?]string{"support", "support/testkit", "sys/darwin", "sys/sqlite3"}
+unaliased_imports := [?]string{"support", "support/testkit", "sys/darwin", "sys/platform", "sys/sqlite3"}
 
 // The crate name of a package: the alias every import of it takes. A
 // third-party package is named for its crate's lib (`third_party/<lib>`);

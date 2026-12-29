@@ -232,6 +232,12 @@ port__lint__clock :: proc(t: ^testing.T) {
 }
 
 @(test)
+port__lint__system_import :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	expect_rule_fixtures(t, .System_Import)
+}
+
+@(test)
 port__lint__darwin_import :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	expect_rule_fixtures(t, .Darwin_Import)

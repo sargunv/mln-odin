@@ -1,9 +1,9 @@
 package mln_engine
 
-import "core:os"
 import mln_gfx "mln:gfx"
 import mln_style "mln:style"
 import "mln:support"
+import "mln:sys/platform"
 
 // GPU devices, surfaces, rings, frame demands, and thread-local render targets.
 
@@ -14,7 +14,7 @@ import "mln:support"
 // Not part of the documented API.
 backend_from_env :: proc() -> (backend: mln_gfx.Type, options: Device_Options, ok: bool, err: mln_style.Error) {
 	name: string
-	name, ok = os.lookup_env("MLN_RENDER_BACKEND", context.temp_allocator)
+	name, ok = platform.environment_lookup("MLN_RENDER_BACKEND", context.temp_allocator)
 	if !ok {
 		return {}, {}, false, nil
 	}

@@ -11,6 +11,7 @@ import mln_builtins "mln:builtins"
 import mln_engine "mln:engine"
 import mln_style "mln:style"
 import "mln:support"
+import "mln:sys/platform"
 
 // A runtime: a thread of its own that holds maps and core-worker render
 // sessions, and the resource loading, cache and offline regions that they
@@ -132,7 +133,7 @@ Runtime_Shared :: struct {
 	queue:            Core_Queue, // Owned.
 	// The tasks that `runtime_shared_post` sent and the thread hasn't run.
 	queued:           ^Burst_Counter, // Strong.
-	// The runtime's thread, as `sync.current_thread_id` gives it.
+	// The runtime's thread, as `platform.thread_current_id` gives it.
 	thread:           int,
 	lifecycle_mutex:  sync.Mutex,
 	lifecycle:        Lifecycle, // guarded by lifecycle_mutex
@@ -923,12 +924,12 @@ runtime_core_drive :: proc(self: ^Runtime_Core, map_: Map_Id, shared: ^Session_S
 		map_      = map_,
 		ready     = support.arc_clone(self.ready),
 		queue     = mln_engine.queue_downgrade(&self.queue),
-		thread    = sync.current_thread_id(),
+		thread    = platform.thread_current_id(),
 		allocator = self.allocator,
 	}
 	session_shared_set_driver_waker(shared, support.closure_create(captures, proc(env: rawptr) {
 				c_ := (^Captures)(env)
-				if sync.current_thread_id() == c_.thread {
+				if platform.thread_current_id() == c_.thread {
 					sync.guard(&c_.ready.mutex)
 					if c_.ready.active {
 						_, _ = queue.push_back(&c_.ready.sessions, Ready_Session{c_.id, c_.map_})
@@ -1188,7 +1189,7 @@ runtime_from_context :: proc(
 // `queue_` until the runtime shuts down.
 //
 // Takes ownership of its arguments, `failure` a strong reference, on every path.
-// `thread_` is the thread's id, as `sync.current_thread_id` gives it there. The
+// `thread_` is the thread's id, as `platform.thread_current_id` gives it there. The
 // caller owns `thread_end`.
 @(private = "file")
 runtime_start :: proc(
@@ -1243,7 +1244,7 @@ runtime_start :: proc(
 	)
 	// Its maps' frames, and the core worker's renders, are made here.
 	thread, errno := mln_engine.spawn_with_priority("Runtime", .Display, work, allocator)
-	if errno != .NONE {
+	if errno != platform.NO_ERROR {
 		message := strings.builder_make(context.temp_allocator)
 		strings.write_string(&message, "can't start the runtime's thread: ")
 		support.write_rust_os_error(&message, i32(errno))

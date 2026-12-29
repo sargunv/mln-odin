@@ -1,15 +1,13 @@
 package mln_ffi_c
 
 import "base:runtime"
-import "core:c"
 import "core:fmt"
 import "core:mem"
-import "core:os"
 import "core:strings"
 import "core:sync"
-import "core:sys/posix"
 import mln_engine "mln:engine"
 import "mln:support"
+import "mln:sys/platform"
 
 // `logging.h`: the process's log records, sent to a host's callback.
 //
@@ -27,24 +25,6 @@ import "mln:support"
 // are about the graphics API. An event's `code` field, such as an SQLite result
 // code, is its code. The message the host receives is the event's message
 // followed by each other field as ` name=value`.
-
-when ODIN_OS == .Darwin {
-	foreign import libsystem "system:System"
-
-	@(default_calling_convention = "c")
-	foreign libsystem {
-		// Writes the name of `thread_` and a NUL to the `len` bytes at `name`: an
-		// empty one for a thread without a name.
-		@(private = "file")
-		pthread_getname_np :: proc(thread_: posix.pthread_t, name: [^]u8, len: c.size_t) -> posix.Errno ---
-	}
-} else {
-	// A thread has no name on other systems.
-	@(private = "file")
-	pthread_getname_np :: proc "c" (thread_: posix.pthread_t, name: [^]u8, len: c.size_t) -> posix.Errno {
-		return .NONE
-	}
-}
 
 // A log callback can't call the library: the record's thread may hold this
 // file's lock.
@@ -243,7 +223,7 @@ deliver_later :: proc(record: Record) -> (rejected: Record, refused: bool) {
 				support.receiver_destroy(receiver)
 			}, allocator)
 		started, err := mln_engine.spawn("mln-log", work, allocator)
-		if err != .NONE {
+		if err != platform.NO_ERROR {
 			support.sender_destroy(&sender)
 			return record, true
 		}
@@ -267,7 +247,7 @@ forward :: proc(severity_: mln_log_severity, event: mln_log_event, code: Maybe(i
 		return false
 	}
 	flag := mln_log_severity_flag(severity_)
-	platform := flag in handler.platform_severities
+	to_platform_log := flag in handler.platform_severities
 	allocator := support.process_allocator()
 	record := Record {
 		handler   = handler,
@@ -286,7 +266,7 @@ forward :: proc(severity_: mln_log_severity, event: mln_log_event, code: Maybe(i
 		deliver(&record)
 		record_destroy(&record)
 	}
-	return !platform
+	return !to_platform_log
 }
 
 // Writes a record to the platform's log, stderr.
@@ -295,7 +275,7 @@ platform_record :: proc(level: support.Level, event: string, code: Maybe(i64), m
 	line := platform_line(level, event, code, message, context.temp_allocator)
 	// One write, so that a line another thread logs doesn't end up inside it.
 	text := strings.concatenate({line, "\n"}, context.temp_allocator)
-	os.write_string(os.stderr, text) // lint: stderr (platform log)
+	platform.stderr_write(text)
 }
 
 // A record's line in the platform's log. Returns memory from `allocator`.
@@ -318,10 +298,8 @@ platform_line :: proc(
 	case .Debug, .Trace:
 		severity_ = "DEBUG"
 	}
-	// The name the system knows, at most 63 bytes on macOS.
 	name: [64]u8
-	_ = pthread_getname_np(posix.pthread_self(), &name[0], len(name))
-	thread_ := string(cstring(&name[0]))
+	thread_ := platform.thread_name(&name)
 	line := strings.builder_make(allocator)
 	fmt.sbprintf(&line, "[%s] {{%s}}[%s]", severity_, thread_, event)
 	if code_, ok := code.?; ok {

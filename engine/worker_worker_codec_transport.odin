@@ -5,6 +5,7 @@ import "core:fmt"
 import "core:strings"
 import mln_style "mln:style"
 import "mln:support"
+import "mln:sys/platform"
 import mln_wire "mln:wire"
 
 // Tile workers in other worker instances, reached only through
@@ -611,7 +612,7 @@ thread_worker_instances_start :: proc(
 				reply_sink_destroy(&captured.replies)
 				support.receiver_destroy(&captured.received)
 			}, allocator), allocator)
-	if err != .NONE {
+	if err != platform.NO_ERROR {
 		error := strings.builder_make(context.temp_allocator)
 		support.write_rust_os_error(&error, i32(err))
 		support.log_event(

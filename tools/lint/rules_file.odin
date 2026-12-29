@@ -118,7 +118,8 @@ check_file_name :: proc(f: ^File) {
 	}
 	stem := strings.trim_suffix(f.name, ".odin")
 	os_token, arch_token := file_name_gate(f.name)
-	if os_token != "" && os_token != "darwin" && os_token != "windows" || arch_token != "" {
+	known := slice.contains(tree_systems[:], os_token)
+	if os_token != "" && !known || arch_token != "" {
 		gate := strings.concatenate({os_token, "_" if os_token != "" && arch_token != "" else "", arch_token})
 		report(
 			f,
@@ -130,29 +131,56 @@ check_file_name :: proc(f: ^File) {
 			stem,
 		)
 	}
-	if os_token == "darwin" && arch_token == "" && !f.is_test && f.pkg.key != "sys/darwin" {
-		prefix := strings.trim_suffix(stem, "_darwin")
-		pkg_stub := strings.concatenate({os.base(f.pkg.abs), "_stub.odin"})
-		stub := strings.concatenate({prefix, "_stub.odin"})
-		if !os.is_file(join(f.pkg.abs, stub)) && !os.is_file(join(f.pkg.abs, pkg_stub)) {
+	if known && arch_token == "" && !f.is_test && f.pkg.key != "sys/darwin" {
+		prefix := stem[:len(stem) - len(os_token) - 1]
+		missing := systems_without_file(f.pkg, prefix)
+		// `x_core_text_darwin.odin` beside `x_fontconfig_linux.odin`.
+		for rest := prefix; len(missing) > 0; {
+			last := strings.last_index_byte(rest, '_')
+			if last <= 0 {
+				break
+			}
+			rest = rest[:last]
+			if len(systems_without_file(f.pkg, rest)) == 0 {
+				missing = nil
+			}
+		}
+		if len(missing) > 0 {
 			report(
 				f,
 				pos,
 				.Os_Token,
-				"an Apple-gated file has a `#+build !darwin` sibling `%s` (or the package one, `%s`) with the same names",
-				stub,
-				pkg_stub,
+				"no sibling of `%s` declares its names for %s: `%s_stub.odin` does, or the package's stub, with a `#+build` tag that leaves out the systems that have a file",
+				f.name,
+				strings.join(missing, ", "),
+				prefix,
 			)
 		}
 	}
-	// Apple-only test files: `_test` disables
-	// Odin's name gate, so each starts `#+build darwin`.
-	if strings.has_suffix(stem, "_test") && f.build != "darwin" {
+	// Tests of what one system has: `_test` disables Odin's name gate, so each
+	// starts with that system's tag.
+	if strings.has_suffix(stem, "_test") {
 		tested := strings.trim_suffix(stem, "_test")
 		pkg_stub := strings.concatenate({os.base(f.pkg.abs), "_stub.odin"})
+		tested_os, _ := file_name_gate(tested)
+		alone := !os.is_file(join(f.pkg.abs, strings.concatenate({tested, ".odin"})))
+		for system in ([?]string{"unix", "linux", "windows", "js"}) {
+			alone &&= !os.is_file(join(f.pkg.abs, strings.concatenate({tested, "_", system, ".odin"})))
+		}
 		switch {
-		case strings.has_suffix(tested, "_darwin"):
-			report(f, pos, .Os_Token, "Odin builds `_test` files on every OS: `%s` starts `#+build darwin`", f.name)
+		case os.is_file(join(f.pkg.abs, strings.concatenate({tested, "_.odin"}))): // for every system
+		case slice.contains(tree_systems[:], tested_os):
+			if f.build != tested_os {
+				report(
+					f,
+					pos,
+					.Os_Token,
+					"Odin builds `_test` files on every OS: `%s` starts `#+build %s`",
+					f.name,
+					tested_os,
+				)
+			}
+		case f.build == "darwin":
 		case os.is_file(join(f.pkg.abs, pkg_stub)):
 			report(
 				f,
@@ -163,8 +191,7 @@ check_file_name :: proc(f: ^File) {
 				pkg_stub,
 				f.name,
 			)
-		case os.is_file(join(f.pkg.abs, strings.concatenate({tested, "_darwin.odin"}))) &&
-		     !os.is_file(join(f.pkg.abs, strings.concatenate({tested, ".odin"}))):
+		case alone && os.is_file(join(f.pkg.abs, strings.concatenate({tested, "_darwin.odin"}))):
 			report(
 				f,
 				pos,
@@ -175,18 +202,72 @@ check_file_name :: proc(f: ^File) {
 			)
 		}
 	}
-	if f.build == "darwin" && os_token != "darwin" && !f.is_test {
+	if slice.contains(tree_systems[:], f.build) && os_token != f.build && !f.is_test {
 		report(
 			f,
 			pos,
 			.Os_Token,
-			"a file gated to Apple is named `%s_darwin.odin`; `#+build darwin` alone is for test files",
+			"a file gated to one system is named for it, `%s_%s.odin`; `#+build %s` alone is for test files",
 			stem,
+			f.build,
+			f.build,
 		)
 	}
-	if strings.has_suffix(stem, "_stub") && f.build != "!darwin" && f.build != "!windows" {
-		report(f, pos, .Os_Token, "a platform stub starts `#+build !darwin` or `#+build !windows`")
+	if strings.has_suffix(stem, "_stub") && f.build == "" {
+		report(f, pos, .Os_Token, "a platform stub starts with a `#+build` tag for the systems without a file")
 	}
+}
+
+// The systems that this tree builds for, some with stubs: the `_<os>` endings of
+// its files.
+@(rodata, private = "file")
+tree_systems := [?]string{"darwin", "linux", "windows", "js"}
+
+// The systems of `tree_systems` for which no file of the package builds that begins with
+// `prefix` and is gated, by its name or a tag, nor the package's stub.
+@(private = "file")
+systems_without_file :: proc(pkg: ^Package, prefix: string) -> []string {
+	missing := make([dynamic]string)
+	pkg_stub := strings.concatenate({os.base(pkg.abs), "_stub.odin"})
+	systems: for system in tree_systems {
+		for f in pkg.files {
+			rest := strings.trim_prefix(f.name, prefix)
+			ours := len(rest) < len(f.name) && (rest[0] == '_' || rest[0] == '.') || f.name == pkg_stub
+			if !ours || f.is_test {
+				continue
+			}
+			os_token, _ := file_name_gate(f.name)
+			if os_token == system || os_token == "" && f.build != "" && build_allows(f.build, system) {
+				continue systems
+			}
+		}
+		append(&missing, system)
+	}
+	return missing[:]
+}
+
+// Whether the `#+build` lines `build` build a file for `system`: in each line,
+// one of the parts between its commas. What a part says of an architecture is
+// left out.
+@(private = "file")
+build_allows :: proc(build, system: string) -> bool {
+	for line in strings.split_lines(build) {
+		allowed := false
+		for part in strings.split(line, ",") {
+			matches := true
+			for term in strings.fields(part) {
+				name := strings.trim_prefix(term, "!")
+				if slice.contains(os_tokens[:], name) {
+					matches &&= (name == system) != (name != term)
+				}
+			}
+			allowed ||= matches
+		}
+		if !allowed {
+			return false
+		}
+	}
+	return true
 }
 
 check_imports :: proc(l: ^Lint, f: ^File) {
@@ -202,6 +283,21 @@ check_imports :: proc(l: ^Lint, f: ^File) {
 					pos,
 					.Darwin_Import,
 					"%q is imported only in `_darwin.odin` files (and `#+build darwin` tests); keep a `_stub.odin` for other targets",
+					path,
+				)
+			}
+		}
+		switch path {
+		case "core:os", "core:sys/posix", "core:thread", "core:dynlib":
+			if lib_code(f) &&
+			   f.pkg.key != "sys/platform" &&
+			   !strings.has_prefix(f.pkg.key, "tools/") &&
+			   os_token == "" {
+				report(
+					f,
+					pos,
+					.System_Import,
+					"%q is for one system, or for all but the browser: library code calls `mln:sys/platform`",
 					path,
 				)
 			}

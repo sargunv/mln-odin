@@ -3,9 +3,9 @@ package mln_ffi_c
 @(require) import "core:fmt" // feature: plugins
 @(require) import "core:strings" // feature: plugins
 @(require) import "core:sync" // feature: plugins
-@(require) import "core:sys/posix" // feature: plugins
 @(require) import mln_plugin_abi "mln:ffi/plugin_abi" // feature: plugins
 @(require) import "mln:support" // feature: plugins
+@(require) import "mln:sys/platform" // feature: plugins
 
 // Plugin module loading (`mln_registry_builder_load_plugin`) across all three
 // module kinds: `LIBRARY_PATH`, `ENTRY_POINT`, and `WEB_MODULE`.
@@ -17,7 +17,7 @@ when FEATURE_PLUGINS {
 		mutex:            sync.Mutex,
 		// By canonical path. Owned, keys included, from
 		// `support.process_allocator()`, never freed.
-		loaded_libraries: map[string]posix.Symbol_Table, // guarded by mutex
+		loaded_libraries: map[string]platform.Library, // guarded by mutex
 	}
 
 	// Process-lifetime cache of dynamically opened plugin libraries so
@@ -28,35 +28,23 @@ when FEATURE_PLUGINS {
 	@(private = "file")
 	loaded_libraries :: proc() -> ^type_of(loaded_library_state) {
 		sync.once_do(&loaded_library_state.once, proc() {
-			loaded_library_state.loaded_libraries = make(map[string]posix.Symbol_Table, support.process_allocator())
+			loaded_library_state.loaded_libraries = make(map[string]platform.Library, support.process_allocator())
 		})
 		return &loaded_library_state
 	}
 
-	// The text of the `dlopen` or `dlsym` that just failed, in temp memory;
-	// `unreported` where the system has none.
-	@(private = "file")
-	native_loader_last_error :: proc(unreported: string) -> string {
-		text := posix.dlerror()
-		if text == nil {
-			return unreported
-		}
-		return strings.clone(string(text), context.temp_allocator)
-	}
-
 	// The library at `path_`, which stays loaded for the process.
 	@(private = "file")
-	native_loader_open_library :: proc(path_: string) -> (library: posix.Symbol_Table, err: Error) {
-		given := strings.clone_to_cstring(path_, context.temp_allocator)
-		key := given
-		if resolved := posix.realpath(given); resolved != nil {
-			key = strings.clone_to_cstring(string(resolved), context.temp_allocator)
-			posix.free(rawptr(resolved))
+	native_loader_open_library :: proc(path_: string) -> (library: platform.Library, err: Error) {
+		key := path_
+		if resolved, unresolved := platform.path_canonical(path_, context.temp_allocator);
+		   unresolved == platform.NO_ERROR {
+			key = resolved
 		}
 		cache := loaded_libraries()
 		{
 			sync.mutex_guard(&cache.mutex)
-			if lib, ok := cache.loaded_libraries[string(key)]; ok {
+			if lib, ok := cache.loaded_libraries[key]; ok {
 				return lib, nil
 			}
 		}
@@ -65,25 +53,22 @@ when FEATURE_PLUGINS {
 		// deadlock on the cache mutex. Open the exact resolved path used as the
 		// cache key so a relative filename cannot canonicalize to CWD while the
 		// dynamic loader opens a different library from the system search path.
-		lib := posix.dlopen(key, posix.RTLD_LOCAL + {.LAZY})
+		lib, text := platform.library_open(key)
 		if lib == nil {
-			text := native_loader_last_error("dlopen failed, but system did not report the error")
-			// `dlopen` is what failed, so a path that names no file is a missing
+			// The loader is what failed, so a path that names no file is a missing
 			// library too, as one that names nothing is.
-			info: posix.stat_t
-			missing := posix.stat(key, &info) != .OK || !posix.S_ISREG(info.st_mode)
-			if missing {
+			if is_file, _ := platform.path_is_file(key); !is_file {
 				return nil, error_makef(.Not_Found, "plugin library '%s' not found: %s", path_, text)
 			}
 			return nil, error_failedf("failed to load plugin library '%s': %s", path_, text)
 		}
 		sync.mutex_lock(&cache.mutex)
-		if existing, ok := cache.loaded_libraries[string(key)]; ok {
+		if existing, ok := cache.loaded_libraries[key]; ok {
 			sync.mutex_unlock(&cache.mutex)
-			posix.dlclose(lib)
+			platform.library_close(lib)
 			return existing, nil
 		}
-		cache.loaded_libraries[strings.clone(string(key), support.process_allocator())] = lib
+		cache.loaded_libraries[strings.clone(key, support.process_allocator())] = lib
 		sync.mutex_unlock(&cache.mutex)
 		return lib, nil
 	}
@@ -104,21 +89,16 @@ when FEATURE_PLUGINS {
 		if strings.contains_rune(symbol_name, 0) {
 			return nil, error_invalid_argument("plugin.library_path.symbol must not contain NUL bytes")
 		}
-		c_symbol := strings.clone_to_cstring(symbol_name, context.temp_allocator)
 		lib := native_loader_open_library(path_) or_return
-		// `dlerror` tells a missing symbol from one whose address is null.
-		posix.dlerror()
-		sym := posix.dlsym(lib, c_symbol)
-		if sym == nil {
-			if text := native_loader_last_error(""); text != "" {
-				return nil, error_makef(
-					.Not_Found,
-					"plugin symbol '%s' not found in '%s': %s",
-					symbol_name,
-					path_,
-					text,
-				)
-			}
+		sym, missing := platform.library_symbol(lib, symbol_name)
+		if missing != "" {
+			return nil, error_makef(
+				.Not_Found,
+				"plugin symbol '%s' not found in '%s': %s",
+				symbol_name,
+				path_,
+				missing,
+			)
 		}
 		return mln_plugin_abi.Plugin_Entry_Fn(sym), nil
 	}

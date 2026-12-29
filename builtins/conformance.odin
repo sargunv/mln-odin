@@ -41,6 +41,7 @@ package mln_builtins
 @(require) import mln_engine "mln:engine" // feature: gpu-conformance
 @(require) import mln_gfx "mln:gfx" // feature: gpu-conformance
 @(require) import "mln:support" // feature: gpu-conformance
+@(require) import "mln:sys/platform" // feature: gpu-conformance
 
 when FEATURE_GPU_CONFORMANCE {
 	// A conformance check of a backend alone, by name.
@@ -308,7 +309,7 @@ when FEATURE_GPU_CONFORMANCE {
 				proc(job: ^mln_gfx.Compile_Job) {support.job_discard(job)},
 			),
 		)
-		check(err == .NONE, "failed to spawn thread") or_return
+		check(err == platform.NO_ERROR, "failed to spawn thread") or_return
 		_ = mln_engine.join_handle_join(thread)
 		return nil
 	}

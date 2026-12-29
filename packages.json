@@ -3,7 +3,7 @@
     "dir": "support",
     "kind": "support",
     "layer": 0,
-    "depends_on": ["support/testkit"],
+    "depends_on": ["support/testkit", "sys/platform"],
     "test_only": ["support/testkit"]
   },
   {
@@ -14,6 +14,13 @@
   },
   {
     "dir": "sys/darwin",
+    "kind": "support",
+    "layer": 0,
+    "depends_on": ["support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "sys/platform",
     "kind": "support",
     "layer": 0,
     "depends_on": ["support/testkit"],
@@ -273,6 +280,7 @@
     "depends_on": [
       "support",
       "support/testkit",
+      "sys/platform",
       "third_party/raw_window_handle"
     ],
     "test_only": ["support/testkit"]
@@ -436,6 +444,7 @@
     "depends_on": [
       "support",
       "support/testkit",
+      "sys/platform",
       "third_party/fast_hilbert"
     ],
     "test_only": ["support/testkit"]
@@ -529,6 +538,7 @@
       "gfx",
       "support",
       "support/testkit",
+      "sys/platform",
       "third_party/brotli_decompressor",
       "third_party/gpu_allocator"
     ],
@@ -569,6 +579,7 @@
     "depends_on": [
       "support",
       "support/testkit",
+      "sys/platform",
       "third_party/cheap_ruler",
       "third_party/geo_types",
       "third_party/geojson",
@@ -732,6 +743,7 @@
       "support",
       "support/testkit",
       "sys/darwin",
+      "sys/platform",
       "sys/sqlite3",
       "third_party/ab_glyph_rasterizer",
       "third_party/buffa",
@@ -887,6 +899,7 @@
       "support",
       "support/testkit",
       "sys/darwin",
+      "sys/platform",
       "third_party/earcut",
       "third_party/fast_mvt",
       "third_party/geo_index",
@@ -1200,6 +1213,7 @@
       "support",
       "support/testkit",
       "sys/darwin",
+      "sys/platform",
       "third_party/geo_types",
       "third_party/geojson",
       "third_party/raw_window_handle",
@@ -1472,6 +1486,7 @@
       "support",
       "support/testkit",
       "sys/darwin",
+      "sys/platform",
       "third_party/geo_types",
       "third_party/geojson",
       "third_party/glam",

@@ -2,10 +2,10 @@ package mln_engine
 
 import "core:fmt"
 import "core:strings"
-import "core:sys/posix"
 import mln_gfx "mln:gfx"
 import mln_style "mln:style"
 import "mln:support"
+import "mln:sys/platform"
 
 // Borrowed and exported texture-ring slot bookkeeping and acquired frames.
 
@@ -32,7 +32,7 @@ import "mln:support"
 // descriptors and NT handles open until the last owning reference drops (both
 // the target/slot and any held frames or clones), so both borrowed accessors
 // and their raw descriptor/handle numbers stay open even across target
-// teardown. Duplicate the borrowed descriptor (`posix.dup`) when passing
+// teardown. Duplicate the borrowed descriptor (`dup`) when passing
 // ownership to an importing API.
 //
 // **Slot reuse:** Within one exported-ring generation (between resizes,
@@ -417,10 +417,10 @@ acquired_frame_texture :: proc(self: ^Acquired_Frame) -> ^Frame_Texture {
 // Borrows the file descriptor of dmabuf `plane`, when this frame holds a
 // `mln_gfx.Exported_Image_Dma_Buf`: valid while the frame lives.
 //
-// Duplicate it (`posix.dup`) if your importing API takes ownership of the
+// Duplicate it (`dup`) if your importing API takes ownership of the
 // descriptor.
 @(require_results)
-acquired_frame_dma_buf_plane_fd :: proc(self: ^Acquired_Frame, plane: int) -> (fd: posix.FD, ok: bool) {
+acquired_frame_dma_buf_plane_fd :: proc(self: ^Acquired_Frame, plane: int) -> (fd: platform.FD, ok: bool) {
 	texture := (&self.texture.?) or_return
 	return frame_texture_dma_buf_plane_fd(texture, plane)
 }
@@ -428,10 +428,10 @@ acquired_frame_dma_buf_plane_fd :: proc(self: ^Acquired_Frame, plane: int) -> (f
 // Borrows the opaque memory file descriptor, when this frame holds a
 // `mln_gfx.Exported_Image_Opaque_Fd`: valid while the frame lives.
 //
-// Duplicate it (`posix.dup`) if your importing API takes ownership of the
+// Duplicate it (`dup`) if your importing API takes ownership of the
 // descriptor.
 @(require_results)
-acquired_frame_opaque_fd :: proc(self: ^Acquired_Frame) -> (fd: posix.FD, ok: bool) {
+acquired_frame_opaque_fd :: proc(self: ^Acquired_Frame) -> (fd: platform.FD, ok: bool) {
 	texture := (&self.texture.?) or_return
 	return frame_texture_opaque_fd(texture)
 }
@@ -440,10 +440,10 @@ acquired_frame_opaque_fd :: proc(self: ^Acquired_Frame) -> (fd: posix.FD, ok: bo
 // `acquired_frame_producer_sync` has the kind `.Sync_Fd`: valid while the
 // frame lives.
 //
-// Duplicate it (`posix.dup`) if your importing API takes ownership of the
+// Duplicate it (`dup`) if your importing API takes ownership of the
 // descriptor.
 @(require_results)
-acquired_frame_producer_sync_fd :: proc(self: ^Acquired_Frame) -> (fd: posix.FD, ok: bool) {
+acquired_frame_producer_sync_fd :: proc(self: ^Acquired_Frame) -> (fd: platform.FD, ok: bool) {
 	return mln_gfx.producer_sync_as_fd(&self.producer_sync)
 }
 

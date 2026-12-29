@@ -1,7 +1,7 @@
 package mln_ffi_c
 
-import "core:c/libc"
 import "core:sync"
+import "mln:sys/platform"
 
 // Process exit with live runtimes.
 //
@@ -41,7 +41,7 @@ watch :: proc() {
 	@(static) watch_once: sync.Once
 	// If the registration fails, callbacks keep running through exit.
 	sync.once_do(&watch_once, proc() {
-		_ = libc.atexit(mark_exiting)
+		_ = platform.at_exit(mark_exiting)
 	})
 }
 

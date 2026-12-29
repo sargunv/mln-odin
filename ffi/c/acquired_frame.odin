@@ -1,11 +1,11 @@
 package mln_ffi_c
 
 import "core:sync"
-import "core:sys/posix"
 import mln_engine "mln:engine"
 import mln_runtime "mln:ffi/runtime"
 import mln_gfx "mln:gfx"
 import "mln:support"
+import "mln:sys/platform"
 
 // The frames of a borrowed or exported ring that the host acquires
 // (`render_target.h`), and their textures (`texture.h`).
@@ -283,9 +283,9 @@ consumer_kind :: proc(sync_: mln_gfx.Gpu_Sync) -> (value: mln_gfx.Gpu_Sync, err:
 @(private, require_results)
 consumer_sync :: proc(sync_: mln_gfx.Gpu_Sync) -> mln_gfx.Consumer_Sync {
 	if sync_.kind == .Sync_Fd {
-		file: Maybe(posix.FD)
+		file: Maybe(platform.FD)
 		if fd, ok, err := sync_file_descriptor(sync_.handle); err == nil && ok {
-			file = posix.FD(fd)
+			file = platform.FD(fd)
 		}
 		return mln_gfx.Consumer_Sync{sync = sync_, sync_file = file}
 	}

@@ -5,6 +5,7 @@ import "core:strings"
 import "core:sync"
 import mln_engine "mln:engine"
 import "mln:support"
+import "mln:sys/platform"
 
 // The library's thread for parsing and evaluating on behalf of a caller that
 // waits for the result, such as a standalone style expression.
@@ -57,7 +58,7 @@ jobs :: proc() -> (sender: support.Sender(Job), err: Error) {
 			}, allocator),
 		allocator,
 	)
-	if spawn_err != .NONE {
+	if spawn_err != platform.NO_ERROR {
 		support.sender_destroy(&sender)
 		b := strings.builder_make(context.temp_allocator)
 		strings.write_string(&b, "the parse thread didn't start: ")

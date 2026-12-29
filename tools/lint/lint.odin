@@ -20,6 +20,7 @@ Rule :: enum u8 {
 	Stderr,
 	Clock,
 	Darwin_Import,
+	System_Import,
 	Import_Alias,
 	Float_To_Int,
 	Core_Math,
@@ -63,6 +64,7 @@ rule_ids := [Rule]string {
 	.Stderr            = "stderr",
 	.Clock             = "clock",
 	.Darwin_Import     = "darwin-import",
+	.System_Import     = "system-import",
 	.Import_Alias      = "import-alias",
 	.Float_To_Int      = "float-to-int",
 	.Core_Math         = "core-math",
@@ -199,7 +201,7 @@ File :: struct {
 	private:         bool, // `#+private`
 	private_to_file: bool, // `#+private file`
 	values:          map[string]Package_Value, // the file-private declarations
-	build:           string, // the `#+build` constraint, "" when there is none
+	build:           string, // the `#+build` constraints, a line each; "" when there is none
 	features:        [dynamic]tokenizer.Token, // `#+feature` tags
 	imports:         map[string]string, // import name → import path ("core:fmt")
 	sources:         []string, // the files of mln-rs that it comes from (rust_files.tsv), absolute
@@ -546,7 +548,7 @@ file_load :: proc(pkg: ^Package, ast_pkg: ^ast.Package, path, name: string) -> (
 			f.private = true
 			f.private_to_file = rest == "file"
 		case "build":
-			f.build = rest
+			f.build = rest if f.build == "" else strings.concatenate({f.build, "\n", rest})
 		case "feature":
 			append(&f.features, tag)
 		}

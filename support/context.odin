@@ -1,9 +1,9 @@
 package mln_support
 
 import "base:runtime"
-import "core:c/libc"
 import "core:strconv"
 import "core:sync"
+import "mln:sys/platform"
 
 @(private = "file")
 process_once: sync.Once
@@ -101,7 +101,7 @@ crash :: proc(prefix, message: string, loc: runtime.Source_Code_Location) -> ! {
 			hook(prefix, message, loc)
 		}
 	}
-	libc.abort()
+	platform.abort()
 }
 
 // A fixed buffer for crash text, which can't allocate; text past its end is

@@ -5,10 +5,10 @@ package mln_engine
 import "core:slice"
 import "core:strings"
 import "core:sync"
-import "core:sys/posix"
 import "core:testing"
 import "mln:support"
 import "mln:support/testkit"
+import "mln:sys/platform"
 import mln_wire "mln:wire"
 
 Mode :: union #no_nil {
@@ -435,7 +435,7 @@ video__bytes__tests__a_cancelled_source_stops_reading :: proc(t: ^testing.T) {
 		}, proc(reader: ^^Byte_Source) {
 			support.arc_release(reader^)
 		}))
-	testing.expect_value(t, err, posix.Errno.NONE)
+	testing.expect_value(t, err, platform.NO_ERROR)
 	pending, ok := support.receiver_recv(loads)
 	defer responder_destroy(&pending)
 	testing.expect(t, ok)

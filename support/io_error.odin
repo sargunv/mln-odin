@@ -1,20 +1,14 @@
 package mln_support
 
-import "base:runtime"
 import "core:io"
-import "core:os"
 import "core:strings"
-import "core:sys/posix"
+import "mln:sys/platform"
 
-// Writes the C library's text for `code`, then ` (os error <code>)`, as Rust
+// Writes the system's text for `code`, then ` (os error <code>)`, as Rust
 // prints an `io::Error`: `No such file or directory (os error 2)`, `Unknown
 // error: 200 (os error 200)`.
 write_rust_os_error :: proc(b: ^strings.Builder, code: i32) {
-	buf: [128]u8
-	// An unknown code gives a positive result, and still leaves its text.
-	if i32(posix.strerror_r(posix.Errno(code), raw_data(buf[:]), len(buf))) >= 0 {
-		strings.write_string(b, string(cstring(raw_data(buf[:]))))
-	}
+	platform.write_errno_text(b, code)
 	strings.write_string(b, " (os error ")
 	strings.write_int(b, int(code))
 	strings.write_byte(b, ')')
@@ -28,17 +22,17 @@ write_rust_os_error :: proc(b: ^strings.Builder, code: i32) {
 // `.Unexpected_EOF` read `failed to fill whole buffer`, `.Short_Write` `failed
 // to write whole buffer`, a bad seek `invalid seek to a negative or overflowing
 // position` and `.Invalid_Path` `file name contained an unexpected NUL byte`.
-// Any other error prints `os.error_string`'s text.
-write_rust_io_error :: proc(b: ^strings.Builder, err: os.Error) {
+// Any other error prints `platform.error_string`'s text.
+write_rust_io_error :: proc(b: ^strings.Builder, err: platform.Error) {
 	if err == nil {
 		return
 	}
-	if code, ok := os_error_errno(err); ok {
+	if code, ok := platform.error_code(err); ok {
 		write_rust_os_error(b, code)
 		return
 	}
 	#partial switch e in err {
-	case os.General_Error:
+	case platform.General_Error:
 		if e == .Invalid_Path {
 			strings.write_string(b, "file name contained an unexpected NUL byte")
 			return
@@ -56,42 +50,5 @@ write_rust_io_error :: proc(b: ^strings.Builder, err: os.Error) {
 			return
 		}
 	}
-	strings.write_string(b, os.error_string(err))
-}
-
-// The `errno` behind an error of `core:os`, which folds the common codes
-// into portable errors (core:os's `_get_platform_error`, inverted).
-@(private = "file")
-os_error_errno :: proc(err: os.Error) -> (code: i32, ok: bool) {
-	switch e in err {
-	case os.General_Error:
-		#partial switch e {
-		case .Exist:
-			return i32(posix.Errno.EEXIST), true
-		case .Not_Exist:
-			return i32(posix.Errno.ENOENT), true
-		case .Timeout:
-			return i32(posix.Errno.ETIMEDOUT), true
-		case .Broken_Pipe:
-			return i32(posix.Errno.EPIPE), true
-		case .Invalid_File:
-			return i32(posix.Errno.EBADF), true
-		case .Is_Dir:
-			return i32(posix.Errno.EISDIR), true
-		}
-	case runtime.Allocator_Error:
-		if e == .Out_Of_Memory {
-			return i32(posix.Errno.ENOMEM), true
-		}
-	case io.Error:
-		#partial switch e {
-		case .Permission_Denied:
-			return i32(posix.Errno.EACCES), true
-		case .Unsupported:
-			return i32(posix.Errno.ENOSYS), true
-		}
-	case os.Platform_Error:
-		return i32(e), true
-	}
-	return 0, false
+	strings.write_string(b, platform.error_string(err))
 }

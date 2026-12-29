@@ -1,5 +1,6 @@
 # Library code never prints or uses core:log.
 want engine/a.odin:6 stderr
+want engine/a.odin:7 system-import
 want engine/a.odin:10 stderr
 want engine/a.odin:11 stderr
 want engine/a.odin:12 stderr

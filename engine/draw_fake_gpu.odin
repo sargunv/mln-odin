@@ -13,6 +13,8 @@ package mln_engine
 @(require) import mln_gfx "mln:gfx"
 // feature: testing
 @(require) import "mln:support"
+// feature: testing
+@(require) import "mln:sys/platform"
 
 // A `Gpu` that draws nothing: it keeps what it makes and checks each call
 // as a backend does, so that the engine's tests see the lifecycle of what
@@ -173,7 +175,7 @@ when FEATURE_TESTING {
 	}
 
 	// The key of the shader a job prepared, and the thread it ran on
-	// (`sync.current_thread_id`). Free it with `fake_gpu_job_destroy`.
+	// (`platform.thread_current_id`). Free it with `fake_gpu_job_destroy`.
 	@(private)
 	Fake_Gpu_Job :: struct {
 		key:       mln_gfx.Shader_Key, // Owned.
@@ -691,7 +693,7 @@ when FEATURE_TESTING {
 			proc(work: ^Compile_Work) {
 				key := work.key
 				work.key = {}
-				_ = support.sender_send(work.jobs, Fake_Gpu_Job{key, sync.current_thread_id()})
+				_ = support.sender_send(work.jobs, Fake_Gpu_Job{key, platform.thread_current_id()})
 			},
 			proc(work: ^Compile_Work) {
 				support.sender_destroy(&work.jobs)

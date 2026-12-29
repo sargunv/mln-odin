@@ -9,6 +9,7 @@ import mln_engine "mln:engine"
 import mln_gfx "mln:gfx"
 import mln_style "mln:style"
 import "mln:support"
+import "mln:sys/platform"
 
 // Render target attachment, frame demands, queries, and teardown methods on
 // `Map`.
@@ -267,7 +268,7 @@ map_take_driver_work :: proc(self: ^Map) -> (work: Driver_Work, err: mln_style.E
 		_, set := sync.atomic_compare_exchange_strong_explicit(
 			&shared.thread,
 			0,
-			sync.current_thread_id(),
+			platform.thread_current_id(),
 			.Acq_Rel,
 			.Acquire,
 		)

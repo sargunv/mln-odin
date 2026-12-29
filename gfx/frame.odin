@@ -1,8 +1,8 @@
 package mln_gfx
 
-import "core:sys/posix"
 
 import "mln:support"
+import "mln:sys/platform"
 
 // How a frame is drawn into a target: the target begins the frame, the
 // renderer encodes the frame's passes into the textures the target gives it,
@@ -141,18 +141,18 @@ Gpu_Sync :: struct {
 // `support.arc_release`, the last of which closes the descriptor.
 Shared_Fd :: struct {
 	using arc: support.Arc,
-	raw:       posix.FD, // Owned.
+	raw:       platform.FD, // Owned.
 }
 
 @(private = "file")
 shared_fd_destroy :: proc(fd: ^Shared_Fd) {
-	posix.close(fd.raw)
+	platform.fd_close(fd.raw)
 }
 
 // Wraps an owned Unix file descriptor for shared retention. Takes ownership
 // of `fd`. Returns memory from `allocator`; free with `support.arc_release`.
 @(require_results)
-shared_fd_create :: proc(fd: posix.FD, allocator := context.allocator) -> ^Shared_Fd {
+shared_fd_create :: proc(fd: platform.FD, allocator := context.allocator) -> ^Shared_Fd {
 	return support.arc_create(Shared_Fd{raw = fd}, shared_fd_destroy, allocator)
 }
 
@@ -249,7 +249,7 @@ producer_sync_gpu_sync :: proc(s: ^Producer_Sync) -> Gpu_Sync {
 // Borrows the retained Unix sync file descriptor when this is a
 // `Sync_Kind.Sync_Fd` sync: valid while `s` lives.
 @(require_results)
-producer_sync_as_fd :: proc(s: ^Producer_Sync) -> (fd: posix.FD, ok: bool) {
+producer_sync_as_fd :: proc(s: ^Producer_Sync) -> (fd: platform.FD, ok: bool) {
 	shared := s.(^Shared_Fd) or_return
 	return shared.raw, true
 }
@@ -261,13 +261,13 @@ Consumer_Sync :: struct {
 	// The kind, and the timeline or the `GLsync` with its value. A sync
 	// file's descriptor is `sync_file`.
 	sync:      Gpu_Sync,
-	sync_file: Maybe(posix.FD), // Owned.
+	sync_file: Maybe(platform.FD), // Owned.
 }
 
 // Closes the sync file, ignoring a failure.
 consumer_sync_destroy :: proc(self: ^Consumer_Sync) {
 	if fd, ok := self.sync_file.?; ok {
-		posix.close(fd)
+		platform.fd_close(fd)
 	}
 	self^ = {}
 }

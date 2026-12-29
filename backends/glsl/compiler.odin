@@ -5,7 +5,7 @@ package mln_backends_glsl
 import "core:bytes"
 import "core:fmt"
 import "core:mem/virtual"
-import "core:os"
+import "core:os" // lint: system-import (runs the SDK's programs, which only the tools do)
 import "core:path/filepath"
 import "core:slice"
 import "core:strings"

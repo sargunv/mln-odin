@@ -1,16 +1,14 @@
 package mln_engine
 
 import "base:runtime"
-// feature: sqlite-cache
-@(require) import "core:os"
 import "core:strings"
 import "core:sync"
-// feature: sqlite-cache
-@(require) import "core:sys/posix"
 // feature: sqlite-cache
 @(require) import mln_gfx "mln:gfx"
 import mln_style "mln:style"
 import "mln:support"
+// feature: sqlite-cache
+@(require) import "mln:sys/platform"
 
 // Passive shared engine `Context`: registry, background thread pool, glyph
 // cache, font face engine, and lazily created file sources and cache database,
@@ -278,20 +276,12 @@ when HAS_CACHE_DATABASE {
 	// Opens the file `path` for reading and writing, making it if there is
 	// none, and closes it: nil when that works.
 	@(private = "file", require_results)
-	open_or_create_file :: proc(path: string) -> os.Error {
+	open_or_create_file :: proc(path: string) -> platform.Error {
 		path_nul_error(path) or_return
-		c_path := strings.clone_to_cstring(path, context.temp_allocator)
-		mode := posix.mode_t{.IRUSR, .IWUSR, .IRGRP, .IWGRP, .IROTH, .IWOTH}
-		for {
-			fd := posix.open(c_path, {.RDWR, .CREAT, .CLOEXEC}, mode)
-			if fd >= 0 {
-				posix.close(fd)
-				return nil
-			}
-			if errno := posix.errno(); errno != .EINTR {
-				return os.Platform_Error(errno)
-			}
+		if err := platform.path_touch(path); err != platform.NO_ERROR {
+			return err
 		}
+		return nil
 	}
 
 	// The directory of the file `path`, through its symlinks where they
@@ -299,9 +289,8 @@ when HAS_CACHE_DATABASE {
 	// `path`.
 	@(private = "file", require_results)
 	resolved_parent :: proc(path: string) -> (parent: string, ok: bool) {
-		if resolved := posix.realpath(strings.clone_to_cstring(path, context.temp_allocator)); resolved != nil {
-			defer posix.free(rawptr(resolved))
-			return support.path_parent(strings.clone_from_cstring(resolved, context.temp_allocator))
+		if resolved, err := platform.path_canonical(path, context.temp_allocator); err == platform.NO_ERROR {
+			return support.path_parent(resolved)
 		}
 		parent, ok = support.path_parent(path)
 		return parent, ok && parent != ""

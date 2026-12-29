@@ -7,6 +7,7 @@ import "core:strings"
 import "core:sync"
 
 import "mln:support"
+import "mln:sys/platform"
 
 // Where background work runs: a `Pool` of worker threads, and the
 // `Task_Group`s of its tasks that an owner waits for.
@@ -92,7 +93,7 @@ Pool_Shared :: struct {
 @(private = "file")
 Threads :: struct {
 	joined:  [dynamic]Joined, // Owned.
-	ids:     [dynamic]int, // `sync.current_thread_id()` of each worker. Owned.
+	ids:     [dynamic]int, // `platform.thread_current_id()` of each worker. Owned.
 	joining: int,
 }
 
@@ -296,7 +297,7 @@ pool_has_queued :: proc(self: ^Pool) -> bool {
 pool_is_worker :: proc(self: ^Pool) -> bool {
 	shared := self.workers.shared
 	sync.guard(&shared.threads_mutex)
-	return slice.contains(shared.threads.ids[:], sync.current_thread_id())
+	return slice.contains(shared.threads.ids[:], platform.thread_current_id())
 }
 
 // A new lane of `pool`. Returns memory from `allocator`; free with
@@ -591,7 +592,7 @@ pool_shared_stop :: proc(self: ^Pool_Shared, join_from_library_thread: bool) {
 		append(&tasks, pool_lane_take_tasks(lane))
 	}
 	support.destroy_list(&tasks, tasks_destroy)
-	current := sync.current_thread_id()
+	current := platform.thread_current_id()
 	sync.mutex_lock(&self.threads_mutex)
 	will_join := !slice.contains(self.threads.ids[:], current) && (join_from_library_thread || !is_library_thread())
 	if !will_join {
@@ -638,7 +639,7 @@ pool_shared_start_worker :: proc(self: ^Pool_Shared) {
 			}, self.allocator),
 		self.allocator,
 	)
-	if err == .NONE {
+	if err == platform.NO_ERROR {
 		append(&self.threads.ids, join_handle_thread_id(&thread_))
 		append(&self.threads.joined, joined_make(thread_))
 	} else {

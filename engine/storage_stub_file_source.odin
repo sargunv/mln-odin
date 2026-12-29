@@ -15,6 +15,8 @@ package mln_engine
 @(require) import mln_style "mln:style"
 // feature: stub-file-source
 @(require) import "mln:support"
+// feature: stub-file-source
+@(require) import "mln:sys/platform"
 
 // A stub answers each request with the answer for its resource: the one
 // for every kind if it has one, else the one for the resource's kind at the
@@ -168,7 +170,7 @@ when ODIN_TEST || FEATURE_STUB_FILE_SOURCE {
 		if !ok {
 			return
 		}
-		if join_handle_thread_id(&handle) == sync.current_thread_id() {
+		if join_handle_thread_id(&handle) == platform.thread_current_id() {
 			join_handle_destroy(&handle)
 			return
 		}
@@ -490,7 +492,7 @@ when ODIN_TEST || FEATURE_STUB_FILE_SOURCE {
 				),
 				self.arc.allocator,
 			)
-			if err != .NONE {
+			if err != platform.NO_ERROR {
 				fmt.panicf("failed to spawn thread: %v", err) // lint: panic (test double: no thread to call the waker on)
 			}
 			sync.mutex_lock(&self.state_mutex)

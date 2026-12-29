@@ -13,6 +13,7 @@ import "core:testing"
 import "mln:support"
 import "mln:support/testkit"
 @(require) import "mln:sys/darwin"
+import "mln:sys/platform"
 
 when ODIN_OS == .Darwin {
 	foreign import pthread "system:System"
@@ -34,7 +35,7 @@ exec__thread__tests__names_the_thread :: proc(t: ^testing.T) {
 				name^ = strings.clone(string(cstring(&buf[0])))
 			}
 		}))
-	testing.expect_value(t, err, posix.Errno.NONE)
+	testing.expect_value(t, err, platform.NO_ERROR)
 	name := join_handle_join(thread)
 	defer delete(name)
 	testing.expect_value(t, name, "parse")
@@ -70,7 +71,7 @@ gated :: proc(t: ^testing.T) -> (joined: Joined, open: support.Sender(struct {})
 			support.receiver_destroy(&captured.gate)
 			support.arc_release(captured.flag)
 		}))
-	testing.expect_value(t, err, posix.Errno.NONE)
+	testing.expect_value(t, err, platform.NO_ERROR)
 	return joined_make(thread), open, ended
 }
 
@@ -94,7 +95,7 @@ exec__thread__tests__a_drop_on_a_library_thread_leaves_the_thread :: proc(t: ^te
 	owner, err := spawn("owner", support.job_make(joined, proc(joined: ^Joined) {
 			joined_destroy(joined)
 		}))
-	testing.expect_value(t, err, posix.Errno.NONE)
+	testing.expect_value(t, err, platform.NO_ERROR)
 	_ = join_handle_join(owner)
 	testing.expect(t, !flag_is_set(ended))
 	support.sender_destroy(&open)
@@ -113,7 +114,7 @@ exec__thread__tests__a_drop_on_the_thread_itself_leaves_it :: proc(t: ^testing.T
 		}, proc(joined_here: ^support.Receiver(Joined)) {
 			support.receiver_destroy(joined_here)
 		}))
-	testing.expect_value(t, err, posix.Errno.NONE)
+	testing.expect_value(t, err, platform.NO_ERROR)
 	testing.expect(t, support.sender_send(joined, joined_make(thread)))
 	// The thread ends, and nothing waits for it.
 	support.sender_destroy(&joined)
@@ -137,7 +138,7 @@ display_then_normal :: proc(t: ^testing.T, read: proc() -> $P) -> (display, norm
 				both.display = read^()
 			}),
 	)
-	testing.expect_value(t, err, posix.Errno.NONE)
+	testing.expect_value(t, err, platform.NO_ERROR)
 	both := join_handle_join(thread)
 	return both.display, both.normal
 }
@@ -224,7 +225,7 @@ port__exec__thread__a_thread_drops_its_thread_locals_before_a_join_returns :: pr
 			})
 			assert(drops^^ == 0)
 		}))
-	testing.expect_value(t, err, posix.Errno.NONE)
+	testing.expect_value(t, err, platform.NO_ERROR)
 	_ = join_handle_join(thread)
 	testing.expect_value(t, drops, 1)
 }
@@ -292,7 +293,7 @@ port__exec__thread__a_thread_that_called_os_frees_its_temp_arenas :: proc(t: ^te
 					_ = os.exists("/no/such/file")
 					_, _ = os.lookup_env("MLN_NO_SUCH_VARIABLE", context.temp_allocator)
 				}))
-			if testing.expect_value(t, err, posix.Errno.NONE) {
+			if testing.expect_value(t, err, platform.NO_ERROR) {
 				_ = join_handle_join(thread)
 			}
 		}

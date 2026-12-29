@@ -4,10 +4,10 @@ import "base:intrinsics"
 import "base:runtime"
 import "core:encoding/endian"
 import "core:fmt"
-import "core:os"
 import "core:strings"
 import "core:sync"
 import "mln:support"
+import "mln:sys/platform"
 
 // What the native backends compile once and keep across processes, such as
 // a Vulkan pipeline cache's data or a D3D12 shader's DXIL, in files of a
@@ -157,7 +157,7 @@ directory :: proc(allocator := context.allocator) -> (path: string, ok: bool) {
 default_directory :: proc(allocator := context.allocator) -> (path: string, ok: bool) {
 	// The value of `var`, in temp memory, if it is an absolute path.
 	absolute :: proc(var: string) -> (path: string, ok: bool) {
-		value, found := os.lookup_env(var, context.temp_allocator)
+		value, found := platform.environment_lookup(var, context.temp_allocator)
 		if !found || !strings.has_prefix(value, "/") {
 			return "", false
 		}
@@ -183,14 +183,14 @@ default_directory :: proc(allocator := context.allocator) -> (path: string, ok: 
 }
 
 // Makes `path` and its parents. Succeeds when `path` is already a directory,
-// which `os.make_directory_all` reports as `.Exist`.
+// which `platform.path_make_directories` reports as `.Exist`.
 @(private = "file")
-create_dir_all :: proc(path: string) -> os.Error {
+create_dir_all :: proc(path: string) -> platform.Error {
 	if path == "" {
 		return nil
 	}
-	err := os.make_directory_all(path)
-	if err == .Exist && os.is_directory(path) {
+	err := platform.path_make_directories(path)
+	if err == .Exist && platform.path_is_directory(path) {
 		return nil
 	}
 	return err
@@ -237,7 +237,7 @@ disk_cache_load :: proc(
 	path := support.path_join(self.directory, name, context.temp_allocator)
 	entry, err := read_bounded(path, allocator)
 	if err != nil {
-		if os_err, is_os := err.(os.Error); is_os && os_err == .Not_Exist {
+		if os_err, is_os := err.(platform.Error); is_os && os_err == .Not_Exist {
 			return nil, false
 		}
 		support.log_event(
@@ -312,20 +312,20 @@ disk_cache_write_atomically :: proc(self: ^Disk_Cache, name: string, entry: []u8
 	// with its ID.
 	temp := support.path_join(
 		self.directory,
-		fmt.tprintf(".%s.%d.%d.tmp", name, os.get_pid(), sync.atomic_add_explicit(&next_temp, 1, .Relaxed)),
+		fmt.tprintf(".%s.%d.%d.tmp", name, platform.process_id(), sync.atomic_add_explicit(&next_temp, 1, .Relaxed)),
 		context.temp_allocator,
 	)
-	file, written := os.open(temp, {.Write, .Create, .Trunc}, os.Permissions_Default_File)
+	file, written := platform.file_create(temp)
 	if written == nil {
-		_, written = os.write(file, entry)
+		_, written = platform.file_write(file, entry)
 		// A failed close is ignored.
-		os.close(file)
+		platform.file_close(file)
 	}
 	if written == nil {
-		written = os.rename(temp, support.path_join(self.directory, name, context.temp_allocator))
+		written = platform.path_rename(temp, support.path_join(self.directory, name, context.temp_allocator))
 	}
 	if written != nil {
-		os.remove(temp)
+		platform.path_remove(temp)
 		return written
 	}
 	return nil
@@ -347,7 +347,7 @@ entry_name :: proc(prefix: string, key: []u8, allocator := context.allocator) ->
 // The file system's error, or one this file makes with its own message.
 @(private)
 Io_Error :: union #shared_nil {
-	os.Error,
+	platform.Error,
 	Maybe(Io_Error_Invalid_Data),
 }
 
@@ -359,7 +359,7 @@ Io_Error_Invalid_Data :: distinct string
 @(private = "file")
 io_error_format :: proc(b: ^strings.Builder, err: Io_Error) {
 	switch e in err {
-	case os.Error:
+	case platform.Error:
 		support.write_rust_io_error(b, e)
 	case Maybe(Io_Error_Invalid_Data):
 		message, _ := e.?
@@ -379,9 +379,9 @@ io_error_string :: proc(err: Io_Error) -> string {
 // Returns memory from `allocator`; free it with `delete`.
 @(private = "file")
 read_bounded :: proc(path: string, allocator := context.allocator) -> (entry: []u8, err: Io_Error) {
-	file := os.open(path) or_return
-	defer os.close(file)
-	size := os.file_size(file) or_return
+	file := platform.file_open(path) or_return
+	defer platform.file_close(file)
+	size := platform.file_size(file) or_return
 	len_ := u64(size)
 	if len_ > MAX_ENTRY_BYTES {
 		return nil, Maybe(Io_Error_Invalid_Data)("larger than the cache's limit")
@@ -391,18 +391,18 @@ read_bounded :: proc(path: string, allocator := context.allocator) -> (entry: []
 	// and then fails to decode.
 	limit := int(MAX_ENTRY_BYTES + 1)
 	for len(read) < limit {
-		read_err: os.Error
+		read_err: platform.Error
 		if len(read) == cap(read) {
 			// A full buffer reads a small probe before it grows.
 			probe: [32]u8
 			n: int
-			n, read_err = os.read(file, probe[:min(len(probe), limit - len(read))])
+			n, read_err = platform.file_read(file, probe[:min(len(probe), limit - len(read))])
 			append(&read, ..probe[:n])
 		} else {
 			start := len(read)
 			non_zero_resize(&read, min(cap(read), limit))
 			n: int
-			n, read_err = os.read(file, read[start:])
+			n, read_err = platform.file_read(file, read[start:])
 			non_zero_resize(&read, start + n)
 		}
 		if read_err == .EOF {

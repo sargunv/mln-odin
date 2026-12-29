@@ -2,8 +2,11 @@ package mln_backends_vulkan
 
 import "base:runtime"
 import "core:strings"
-import "core:sys/posix"
 import "mln:support"
+import "mln:sys/platform"
+
+@(private = "file")
+STACK_SIZE :: 2 * 1024 * 1024
 
 // The thread of a `Saver`.
 
@@ -26,12 +29,12 @@ saver_thread_start :: proc(saver: ^Saver) -> (problem: Maybe(string)) {
 		support.arc_release(saver)
 		return nil
 	}
-	thread: posix.pthread_t
-	if err := posix.pthread_create(&thread, nil, entry, saver); err != .NONE {
+	thread_, err := platform.thread_start(STACK_SIZE, entry, saver)
+	if err != platform.NO_ERROR {
 		text := strings.builder_make(context.temp_allocator)
 		support.write_rust_os_error(&text, i32(err))
 		return strings.to_string(text)
 	}
-	posix.pthread_detach(thread)
+	platform.thread_detach(thread_)
 	return nil
 }

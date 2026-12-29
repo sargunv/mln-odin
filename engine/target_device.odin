@@ -1,10 +1,10 @@
 package mln_engine
 
-import "core:sys/posix"
 @(require) import mln_mtl "mln:backends/metal" // feature: metal
 import mln_gfx "mln:gfx"
 import mln_style "mln:style"
 @(require) import "mln:support" // feature: metal
+import "mln:sys/platform"
 import raw_window_handle "mln:third_party/raw_window_handle"
 
 // GPU devices, surfaces, and texture rings for rendering targets.
@@ -174,10 +174,10 @@ frame_texture_native_kind :: proc(self: ^Frame_Texture) -> ^Frame_Texture_Kind {
 // `mln_gfx.Exported_Image_Dma_Buf`; `ok` is false otherwise, and for a plane
 // it doesn't have.
 //
-// Duplicate it (`posix.dup`) if your importing API takes ownership of the
+// Duplicate it (`dup`) if your importing API takes ownership of the
 // descriptor.
 @(require_results)
-frame_texture_dma_buf_plane_fd :: proc(self: ^Frame_Texture, plane: int) -> (fd: posix.FD, ok: bool) {
+frame_texture_dma_buf_plane_fd :: proc(self: ^Frame_Texture, plane: int) -> (fd: platform.FD, ok: bool) {
 	exported := (&self.kind.(mln_gfx.Exported_Image)) or_return
 	image := (&exported.(mln_gfx.Exported_Image_Dma_Buf)) or_return
 	if plane < 0 || plane >= len(image.planes) {
@@ -189,10 +189,10 @@ frame_texture_dma_buf_plane_fd :: proc(self: ^Frame_Texture, plane: int) -> (fd:
 // Borrows the opaque memory file descriptor, when this frame holds an
 // `mln_gfx.Exported_Image_Opaque_Fd`; `ok` is false otherwise.
 //
-// Duplicate it (`posix.dup`) if your importing API takes ownership of the
+// Duplicate it (`dup`) if your importing API takes ownership of the
 // descriptor.
 @(require_results)
-frame_texture_opaque_fd :: proc(self: ^Frame_Texture) -> (fd: posix.FD, ok: bool) {
+frame_texture_opaque_fd :: proc(self: ^Frame_Texture) -> (fd: platform.FD, ok: bool) {
 	exported := (&self.kind.(mln_gfx.Exported_Image)) or_return
 	image := (&exported.(mln_gfx.Exported_Image_Opaque_Fd)) or_return
 	return image.fd.raw, true

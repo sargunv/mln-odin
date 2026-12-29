@@ -1,11 +1,33 @@
-# A trailing `_` for files not gated to the OS, `_darwin` with stubs, `_windows`, Apple-only
-# tests with `#+build darwin`, and tests of portable code beside its Apple part.
+# A trailing `_` for files not gated to the OS, `_darwin` with stubs, Apple-only tests with
+# `#+build darwin`, and tests of portable code beside its Apple part.
+-- engine/gpu_windows_test.odin --
+#+test
+#+private file
+package mln_engine
 -- engine/gpu_freebsd_.odin --
 package mln_engine
--- engine/fonts_windows.odin --
+-- engine/gpu_windows_.odin --
+package mln_engine
+-- engine/clock_darwin.odin --
+package mln_engine
+-- engine/clock_unix.odin --
+#+build linux, freebsd
+package mln_engine
+-- engine/clock_stub.odin --
+#+build js, windows
+package mln_engine
+-- engine/fonts_core_text_darwin.odin --
+package mln_engine
+-- engine/fonts_fontconfig_linux.odin --
 package mln_engine
 -- engine/fonts_stub.odin --
-#+build !windows
+#+build !darwin
+#+build !linux
+package mln_engine
+-- engine/fetch.odin --
+#+build !js
+package mln_engine
+-- engine/fetch_js.odin --
 package mln_engine
 -- engine/pacer_darwin.odin --
 package mln_engine

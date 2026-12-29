@@ -15,7 +15,7 @@ package mln_ffi_c
 
 import "base:runtime"
 import "core:sync"
-import "core:sys/posix"
+import "core:sys/posix" // lint: system-import (the case is another rule)
 
 @(private = "file") scratch_key: posix.pthread_key_t
 @(private = "file") runtime_once: sync.Once

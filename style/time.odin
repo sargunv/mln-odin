@@ -2,8 +2,8 @@ package mln_style
 
 import "base:intrinsics"
 import "core:sync"
-@(require) import "core:sys/posix"
 import "core:time"
+import "mln:sys/platform"
 
 // The clocks. This file is the only place where library code reads a clock.
 
@@ -19,10 +19,6 @@ Clock :: union {
 	^Held_Clock,
 }
 
-// macOS's `CLOCK_UPTIME_RAW` (<time.h>), which core:sys/posix doesn't name.
-@(private = "file")
-CLOCK_UPTIME_RAW :: posix.Clock(8)
-
 // The time on `c`: a held clock's reading, or the system's monotonic clock for
 // nil.
 clock_now :: proc(c_: Clock) -> time.Tick {
@@ -30,15 +26,7 @@ clock_now :: proc(c_: Clock) -> time.Tick {
 		sync.mutex_guard(&held.mutex)
 		return held.now
 	}
-	when ODIN_OS == .Darwin {
-		// `CLOCK_UPTIME_RAW` stands still while the system sleeps; the
-		// `CLOCK_MONOTONIC_RAW` that `time.tick_now` reads doesn't.
-		now: posix.timespec
-		posix.clock_gettime(CLOCK_UPTIME_RAW, &now)
-		return time.Tick{_nsec = i64(now.tv_sec) * 1e9 + i64(now.tv_nsec)}
-	} else {
-		return time.tick_now()
-	}
+	return platform.clock_now()
 }
 
 // Moves the clock on by `d`.

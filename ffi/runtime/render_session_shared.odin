@@ -6,6 +6,7 @@ import "core:time"
 import mln_engine "mln:engine"
 import mln_style "mln:style"
 import "mln:support"
+import "mln:sys/platform"
 
 // What a session's handle, its worker, its map and its frames share.
 
@@ -500,7 +501,7 @@ Session_Shared :: struct {
 	id:              Session_Id,
 	driver:          Driver,
 	queue:           Session_Queue, // Owned.
-	// The thread that runs the session's work (`sync.current_thread_id`), once
+	// The thread that runs the session's work (`platform.thread_current_id`), once
 	// it is known, and 0 until then: the runtime's thread for a core worker,
 	// and the host's graphics thread for a caller-driven session once it takes
 	// the driver work. Set once.
@@ -1035,7 +1036,7 @@ session_shared_abandon :: proc(
 	kept: u32,
 	err: mln_style.Error,
 ) {
-	on_driver := sync.atomic_load_explicit(&self.thread, .Acquire) == sync.current_thread_id()
+	on_driver := sync.atomic_load_explicit(&self.thread, .Acquire) == platform.thread_current_id()
 	if sync.atomic_load_explicit(&self.in_call, .Seq_Cst) {
 		if on_driver {
 			return 0, mln_style.error_busy("the render session's driver call is running on this thread")

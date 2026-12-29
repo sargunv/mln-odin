@@ -10,7 +10,7 @@ package mln_third_party_pmtiles
 import "base:runtime"
 
 import "core:strings"
-import "core:sys/posix"
+import "mln:sys/platform"
 
 // A reader for `PMTiles` archives in local files.
 //
@@ -29,7 +29,7 @@ import "core:sys/posix"
 // locking.
 Pm_Tiles_Reader :: struct {
 	// The archive's file, which the reader closes. Owned.
-	backend:        Maybe(posix.FD),
+	backend:        Maybe(platform.File_Handle),
 	header:         Header,
 	root_directory: Directory, // Owned.
 	allocator:      runtime.Allocator,
@@ -38,7 +38,7 @@ Pm_Tiles_Reader :: struct {
 // Closes the archive's file and frees the root directory.
 pm_tiles_reader_destroy :: proc(reader: ^Pm_Tiles_Reader) {
 	if file, ok := reader.backend.?; ok {
-		posix.close(file)
+		platform.file_handle_close(file)
 	}
 	directory_destroy(&reader.root_directory)
 	reader^ = {}
@@ -53,7 +53,7 @@ pm_tiles_reader_destroy :: proc(reader: ^Pm_Tiles_Reader) {
 // Returns memory from `allocator`.
 @(private)
 file_read :: proc(
-	file: posix.FD,
+	file: platform.File_Handle,
 	offset: u64,
 	length: int,
 	allocator := context.allocator,
@@ -88,24 +88,15 @@ pm_tiles_reader_make_with_path :: proc(
 	return pm_tiles_reader_try_from_source(file, allocator)
 }
 
-// Opens the file for reading only (`O_RDONLY` is no flag), and again when a
-// signal interrupts it. Unix cannot prevent writes to the file: its file locks
-// are advisory, and tools that overwrite files, such as `cp`, do not take them.
+// Opens the file for positioned reads.
 @(private = "file")
-file_open :: proc(path: string) -> (file: posix.FD, err: Pmt_Error) {
+file_open :: proc(path: string) -> (file: platform.File_Handle, err: Pmt_Error) {
 	if strings.contains_rune(path, 0) {
-		return -1, Pmt_Error_Reading{message = "file name contained an unexpected NUL byte"}
+		return platform.FILE_HANDLE_NONE, Pmt_Error_Reading{message = "file name contained an unexpected NUL byte"}
 	}
-	cpath := strings.clone_to_cstring(path)
-	defer delete(cpath)
-	for {
-		fd := posix.open(cpath, {.CLOEXEC})
-		if fd >= 0 {
-			return fd, nil
-		}
-		errno := posix.errno()
-		if errno != .EINTR {
-			return -1, Pmt_Error_Reading{errno = errno}
-		}
+	handle, errno := platform.file_handle_open(path)
+	if errno != platform.NO_ERROR {
+		return platform.FILE_HANDLE_NONE, Pmt_Error_Reading{errno = errno}
 	}
+	return handle, nil
 }

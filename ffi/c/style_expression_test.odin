@@ -7,12 +7,12 @@ import "core:mem"
 import "core:os"
 import "core:strconv"
 import "core:strings"
-import "core:sys/posix"
 import "core:testing"
 import mln_engine "mln:engine"
 import mln_style "mln:style"
 import "mln:support"
 import "mln:support/testkit"
+import "mln:sys/platform"
 
 // What `json_` evaluates to without inputs, as JSON. Returns memory from
 // `allocator`.
@@ -56,7 +56,7 @@ style_expression__tests__the_deepest_expression_parses_and_evaluates_on_a_small_
 				result^ = evaluate(captures.t, captures.json)
 			}),
 	)
-	if !testing.expect_value(t, err, posix.Errno.NONE) {
+	if !testing.expect_value(t, err, platform.NO_ERROR) {
 		return
 	}
 	result := mln_engine.join_handle_join(thread)

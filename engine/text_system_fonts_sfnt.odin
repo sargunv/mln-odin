@@ -9,12 +9,12 @@ package mln_engine
 // feature: system-fonts
 @(require) import "core:io"
 // feature: system-fonts
-@(require) import "core:os"
-// feature: system-fonts
 @(require) import "core:slice"
 
 // feature: system-fonts
 @(require) import "mln:support"
+// feature: system-fonts
+@(require) import "mln:sys/platform"
 
 // The tables of a font file's face, and font files made of tables.
 //
@@ -136,10 +136,10 @@ when FEATURE_SYSTEM_FONTS {
 		allocator := context.allocator,
 	) -> (
 		tables: [dynamic]Sfnt_Table,
-		err: os.Error,
+		err: platform.Error,
 	) {
-		file := os.open(path) or_return
-		defer os.close(file)
+		file := platform.file_open(path) or_return
+		defer platform.file_close(file)
 		header: [12]u8
 		read_exact(file, header[:]) or_return
 		directory := u64(0)
@@ -148,10 +148,10 @@ when FEATURE_SYSTEM_FONTS {
 				return {}, .Not_Exist // no such face in the collection
 			}
 			offset: [4]u8
-			os.seek(file, 12 + 4 * i64(index), .Start) or_return
+			platform.file_seek(file, 12 + 4 * i64(index), .Start) or_return
 			read_exact(file, offset[:]) or_return
 			directory = u64(be32(offset[:]))
-			os.seek(file, i64(directory), .Start) or_return
+			platform.file_seek(file, i64(directory), .Start) or_return
 			read_exact(file, header[:]) or_return
 		} else if index != 0 {
 			return {}, .Not_Exist // not a collection
@@ -164,18 +164,18 @@ when FEATURE_SYSTEM_FONTS {
 	// `allocator`; free it with `sfnt_tables_destroy`.
 	@(private, require_results)
 	read_face_tables :: proc(
-		file: ^os.File,
+		file: ^platform.File,
 		directory: u64,
 		header: [12]u8,
 		tags: [][4]u8,
 		allocator := context.allocator,
 	) -> (
 		tables: [dynamic]Sfnt_Table,
-		err: os.Error,
+		err: platform.Error,
 	) {
 		count := int(header[4]) << 8 | int(header[5])
 		records := make([]u8, 16 * count, context.temp_allocator)
-		os.seek(file, i64(directory + 12), .Start) or_return
+		platform.file_seek(file, i64(directory + 12), .Start) or_return
 		read_exact(file, records) or_return
 
 		found := make([dynamic]Sfnt_Table, allocator)
@@ -198,17 +198,17 @@ when FEATURE_SYSTEM_FONTS {
 	// `file`. Returns memory from `allocator`; free it with `delete`.
 	@(private = "file", require_results)
 	read_table :: proc(
-		file: ^os.File,
+		file: ^platform.File,
 		offset, len_: u32,
 		allocator: runtime.Allocator,
 	) -> (
 		data: [dynamic]u8,
-		err: os.Error,
+		err: platform.Error,
 	) {
 		if len_ > MAX_TABLE_LEN {
 			return {}, .Invalid_File // table too large
 		}
-		os.seek(file, i64(offset), .Start) or_return
+		platform.file_seek(file, i64(offset), .Start) or_return
 		table := make([dynamic]u8, int(len_), allocator)
 		defer if err != nil {
 			delete(table)
@@ -219,8 +219,8 @@ when FEATURE_SYSTEM_FONTS {
 
 	// Fills `buf` from `file`; `.Unexpected_EOF` if the file ends before.
 	@(private = "file")
-	read_exact :: proc(file: ^os.File, buf: []u8) -> os.Error {
-		n, err := os.read_full(file, buf)
+	read_exact :: proc(file: ^platform.File, buf: []u8) -> platform.Error {
+		n, err := platform.file_read_full(file, buf)
 		if err == .EOF || err == nil && n < len(buf) {
 			return io.Error.Unexpected_EOF
 		}

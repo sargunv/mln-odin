@@ -8,6 +8,7 @@ import "core:sync"
 import "core:time"
 import mln_style "mln:style"
 import "mln:support"
+import "mln:sys/platform"
 
 // The requests run in the online core (`Online_Core`), which owns their state
 // and runs the tasks of its queue (`Online_Queue`): an `Online_Request` per
@@ -907,7 +908,7 @@ online_file_source_spawn :: proc(
 			queue_destroy(&captures.queue)
 		}, allocator)
 	thread, err := spawn("OnlineFileSource", work, allocator)
-	if err == .NONE {
+	if err == platform.NO_ERROR {
 		sync.guard(&source.thread_mutex)
 		source.thread = thread
 	} else {
@@ -1120,7 +1121,7 @@ online_file_source_shut_down :: proc(self: ^Online_File_Source) {
 	if !ok {
 		return
 	}
-	if join_handle_thread_id(&thread) != sync.current_thread_id() {
+	if join_handle_thread_id(&thread) != platform.thread_current_id() {
 		join_handle_join(thread)
 	} else {
 		join_handle_destroy(&thread)

@@ -187,10 +187,23 @@ paper can differ in the last one.
 - Integers wrap. Say so in a comment only where the code relies on it and a
   reader wouldn't expect it.
 
+## Systems
+
+- Library code reaches the operating system through `sys/platform`, which has
+  files, mapped memory, dynamic libraries, threads, the clock and error codes on
+  every system. Only it, and files of one system, import `core:os`,
+  `core:sys/posix`, `core:thread` or `core:dynlib`.
+- What one system does its own way is in a file named for it: `x_darwin.odin`,
+  `x_linux.odin`, `x_windows.odin` or `x_js.odin`, which Odin builds for that
+  system alone. `x_stub.odin` has the same names for the systems without such a
+  file, and starts with a line `#+build !<os>` for each that has one. Files that
+  serve every Unix end in `_unix`, with a `#+build` tag that lists the systems.
+- A test file of one system starts with `#+build <os>`, since Odin reads no
+  system from a name that ends in `_test`.
+
 ## Threads, clocks and logging
 
-- Library threads are the engine's (`engine/exec_thread.odin`), not
-  `core:thread`'s. A thread's entry and every `proc "c"` set `context` first,
+- Library threads are the engine's (`engine/exec_thread.odin`). A thread's entry and every `proc "c"` set `context` first,
   with `support.thread_context(allocator)` or, in `ffi/c`, `entry_context()`,
   and open `support.autorelease_scope()` where they call Objective-C.
 - A type that several threads use says `// Crosses threads.` Take values out

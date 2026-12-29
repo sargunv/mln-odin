@@ -11,9 +11,9 @@ package mln_engine
 // feature: sqlite-cache
 @(require) import "core:sync"
 // feature: sqlite-cache
-@(require) import "core:sys/posix"
-// feature: sqlite-cache
 @(require) import "mln:support"
+// feature: sqlite-cache
+@(require) import "mln:sys/platform"
 // feature: sqlite-cache
 @(require) import rusqlite "mln:third_party/rusqlite"
 // feature: sqlite-cache
@@ -238,9 +238,7 @@ when HAS_CACHE_DATABASE {
 			return other_error("MBTilesFileSource only supports absolute path urls", allocator)
 		}
 		if path_nul_error(file) == nil {
-			metadata: posix.stat_t
-			c_file := strings.clone_to_cstring(file, context.temp_allocator)
-			if posix.stat(c_file, &metadata) != .OK && posix.errno() == .ENOENT {
+			if _, err := platform.path_is_file(file); platform.errno_is_not_found(err) {
 				message := fmt.tprintf("path not found: %s", support.string_from_utf8_lossy(decoded[:]))
 				return response_not_found(message, allocator)
 			}

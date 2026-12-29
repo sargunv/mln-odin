@@ -13,7 +13,8 @@ package mln_builtins
 @(require) import mln_gfx "mln:gfx" // feature: video
 @(require) import mln_style "mln:style" // feature: video
 @(require) import "mln:support" // feature: video
-@(require) import "mln:sys/darwin" // feature: video
+@(require) import "mln:sys/darwin"
+import "mln:sys/platform" // feature: video
 @(require) import AV "vendor:darwin/AVFoundation" // feature: video
 @(require) import CM "vendor:darwin/CoreMedia" // feature: video
 
@@ -138,7 +139,7 @@ when FEATURE_VIDEO {
 				}, process_allocator),
 			process_allocator,
 		)
-		if spawn_err != .NONE {
+		if spawn_err != platform.NO_ERROR {
 			support.arc_release(shared)
 			b := strings.builder_make(context.temp_allocator)
 			strings.write_string(&b, "no thread for the video player: ")

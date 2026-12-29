@@ -3,9 +3,9 @@ package mln_backends_vulkan
 import "core:fmt"
 import "core:slice"
 import "core:strings"
-import "core:sys/posix"
 import mln_gfx "mln:gfx"
 import "mln:support"
+import "mln:sys/platform"
 import vk "vendor:vulkan"
 
 // Images whose memory the library allocates and exports to the host: as dmabufs
@@ -613,7 +613,7 @@ export_fd :: proc(
 	if result := loader.GetMemoryFdKHR(device.shared.device.handle, &info, &raw); result != .SUCCESS {
 		return nil, mln_gfx.error_failedf("Exporting the %s's memory failed: %s", name, result_string(result))
 	}
-	return mln_gfx.shared_fd_create(posix.FD(raw), allocator), nil
+	return mln_gfx.shared_fd_create(platform.FD(raw), allocator), nil
 }
 
 // The memory type that `allowed` allows for an image: local to the device, and when

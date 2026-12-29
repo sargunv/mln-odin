@@ -1,8 +1,8 @@
 package mln_gfx
 
 import "core:fmt"
-import "core:sys/posix"
 import "mln:support"
+import "mln:sys/platform"
 
 // Video frames: color spaces, plane layouts, and imported GPU planes for
 // `gpu_import_sampled_planes`.
@@ -205,7 +205,7 @@ as_gpu_frame :: proc(image: ^Gpu_Image) -> (frame: ^Gpu_Frame, ok: bool) {
 // descriptor across clones through `Shared_Fd`, an imported video frame
 // owns its plane descriptors for the lifetime of the enclosing `Gpu_Image`.
 Video_Dma_Buf_Plane :: struct {
-	fd:     posix.FD, // Owned.
+	fd:     platform.FD, // Owned.
 	offset: u32,
 	stride: u32,
 }
@@ -216,7 +216,7 @@ video_dma_buf_plane_destroy :: proc(self: ^Video_Dma_Buf_Plane) {
 	if self.fd < 0 {
 		return
 	}
-	posix.close(self.fd)
+	platform.fd_close(self.fd)
 	self^ = {
 		fd = -1,
 	}

@@ -2,10 +2,9 @@ package mln_engine
 
 import "base:runtime"
 import "core:fmt"
-import "core:os"
 import "core:strings"
-import "core:sys/posix"
 import "mln:support"
+import "mln:sys/platform"
 
 // Copies `message`. Returns memory from `allocator`; free it with
 // `response_destroy`.
@@ -110,14 +109,13 @@ when ODIN_TEST {
 
 // The absolute path of `path`, without symlinks, in temp memory.
 @(private = "file", require_results)
-canonicalize :: proc(path: string) -> (canonical: string, err: os.Error) {
+canonicalize :: proc(path: string) -> (canonical: string, err: platform.Error) {
 	path_nul_error(path) or_return
-	resolved := posix.realpath(strings.clone_to_cstring(path, context.temp_allocator))
-	if resolved == nil {
-		return "", os.Platform_Error(posix.errno())
+	resolved, errno := platform.path_canonical(path, context.temp_allocator)
+	if errno != platform.NO_ERROR {
+		return "", errno
 	}
-	defer posix.free(rawptr(resolved))
-	return strings.clone_from_cstring(resolved, context.temp_allocator), nil
+	return resolved, nil
 }
 
 // Whether the canonical path `path` is `base` or within it, comparing whole
@@ -131,7 +129,12 @@ canonical_starts_with :: proc(path: string, base: string) -> bool {
 // Why `root` or an asset under it can't be read, `prefix` and `err`'s text.
 // Returns memory from `allocator`; free it with `response_destroy`.
 @(private = "file", require_results)
-io_error_response :: proc(reason: Reason, prefix: string, err: os.Error, allocator: runtime.Allocator) -> Response {
+io_error_response :: proc(
+	reason: Reason,
+	prefix: string,
+	err: platform.Error,
+	allocator: runtime.Allocator,
+) -> Response {
 	message := strings.builder_make(context.temp_allocator)
 	strings.write_string(&message, prefix)
 	strings.write_string(&message, ": ")
@@ -151,26 +154,26 @@ read_confined :: proc(
 	display := support.string_from_utf8_lossy(transmute([]u8)relative)
 	canon_root, root_err := canonicalize(root)
 	if root_err != nil {
-		reason: Reason = .Not_Found if root_err == os.Platform_Error.ENOENT else .Other
+		reason: Reason = .Not_Found if platform.error_is_not_found(root_err) else .Other
 		return io_error_response(reason, fmt.tprintf("Cannot open asset directory %s", root), root_err, allocator)
 	}
 	canon_target, target_err := canonicalize(support.path_join(canon_root, relative, context.temp_allocator))
 	if target_err != nil {
-		reason: Reason = .Not_Found if target_err == os.Platform_Error.ENOENT else .Other
+		reason: Reason = .Not_Found if platform.error_is_not_found(target_err) else .Other
 		return io_error_response(reason, fmt.tprintf("Cannot find asset %s", display), target_err, allocator)
 	}
 	if !canonical_starts_with(canon_target, canon_root) {
 		return error_response(.Other, fmt.tprintf("Asset URL leaves the asset directory: %s", display), allocator)
 	}
 	file, err := file_open(canon_target)
-	if err == os.General_Error.Is_Dir {
+	if err == platform.General_Error.Is_Dir {
 		return error_response(.Not_Found, fmt.tprintf("Cannot read directory %s", display), allocator)
 	}
 	if err != nil {
 		return io_error_response(.Other, fmt.tprintf("Cannot read asset %s", display), err, allocator)
 	}
-	defer os.close(file)
-	if file_is_directory(file) {
+	defer platform.file_close(file)
+	if platform.file_is_directory(file) {
 		return error_response(.Not_Found, fmt.tprintf("Cannot read directory %s", display), allocator)
 	}
 	return range_response(file.stream, data_range, fmt.tprintf("Cannot read asset %s", display), allocator)

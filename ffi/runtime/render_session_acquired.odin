@@ -2,11 +2,11 @@ package mln_ffi_runtime
 
 import "base:intrinsics"
 import "core:sync"
-import "core:sys/posix"
 import mln_engine "mln:engine"
 import mln_gfx "mln:gfx"
 import mln_style "mln:style"
 import "mln:support"
+import "mln:sys/platform"
 
 // A frame of a borrowed ring that the host acquired, until it gives it back.
 // Destroying it (`acquired_frame_destroy`) gives it back as
@@ -43,20 +43,20 @@ acquired_frame_texture :: proc(self: ^Acquired_Frame) -> ^mln_engine.Frame_Textu
 // Borrows the file descriptor of dmabuf `plane`, when this frame holds a
 // `mln_gfx.Exported_Image_Dma_Buf`: valid while the frame lives.
 //
-// Duplicate it (`posix.dup`) if your importing API takes ownership of the
+// Duplicate it (`dup`) if your importing API takes ownership of the
 // descriptor.
 @(require_results)
-acquired_frame_dma_buf_plane_fd :: proc(self: ^Acquired_Frame, plane: int) -> (fd: posix.FD, ok: bool) {
+acquired_frame_dma_buf_plane_fd :: proc(self: ^Acquired_Frame, plane: int) -> (fd: platform.FD, ok: bool) {
 	return mln_engine.acquired_frame_dma_buf_plane_fd(&self.frame, plane)
 }
 
 // Borrows the opaque memory file descriptor, when this frame holds a
 // `mln_gfx.Exported_Image_Opaque_Fd`: valid while the frame lives.
 //
-// Duplicate it (`posix.dup`) if your importing API takes ownership of the
+// Duplicate it (`dup`) if your importing API takes ownership of the
 // descriptor.
 @(require_results)
-acquired_frame_opaque_fd :: proc(self: ^Acquired_Frame) -> (fd: posix.FD, ok: bool) {
+acquired_frame_opaque_fd :: proc(self: ^Acquired_Frame) -> (fd: platform.FD, ok: bool) {
 	return mln_engine.acquired_frame_opaque_fd(&self.frame)
 }
 
@@ -64,10 +64,10 @@ acquired_frame_opaque_fd :: proc(self: ^Acquired_Frame) -> (fd: posix.FD, ok: bo
 // `acquired_frame_producer_sync` has the kind `.Sync_Fd`: valid while the frame
 // lives.
 //
-// Duplicate it (`posix.dup`) if your importing API takes ownership of the
+// Duplicate it (`dup`) if your importing API takes ownership of the
 // descriptor.
 @(require_results)
-acquired_frame_producer_sync_fd :: proc(self: ^Acquired_Frame) -> (fd: posix.FD, ok: bool) {
+acquired_frame_producer_sync_fd :: proc(self: ^Acquired_Frame) -> (fd: platform.FD, ok: bool) {
 	return mln_engine.acquired_frame_producer_sync_fd(&self.frame)
 }
 

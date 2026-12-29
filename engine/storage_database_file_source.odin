@@ -12,6 +12,7 @@ package mln_engine
 @(require) import "core:time"
 // feature: sqlite-cache
 @(require) import "mln:support"
+import "mln:sys/platform"
 
 // The database runs on a worker thread of its own ("DatabaseFileSource"),
 // which owns it and runs the tasks of its queue: requests and operations
@@ -273,7 +274,7 @@ when HAS_CACHE_DATABASE {
 				queue_destroy(&captures.own)
 			}, allocator)
 		thread: Maybe(Join_Handle(struct {}))
-		if handle, err := spawn("DatabaseFileSource", work, allocator); err == .NONE {
+		if handle, err := spawn("DatabaseFileSource", work, allocator); err == platform.NO_ERROR {
 			thread = handle
 		} else {
 			error := strings.builder_make(context.temp_allocator)
@@ -764,7 +765,7 @@ when HAS_CACHE_DATABASE {
 	database_file_source_is_on_database_thread :: proc(self: ^Database_File_Source) -> bool {
 		sync.guard(&self.thread_mutex)
 		thread, ok := &self.thread.?
-		return ok && join_handle_thread_id(thread) == sync.current_thread_id()
+		return ok && join_handle_thread_id(thread) == platform.thread_current_id()
 	}
 
 	// Runs `f` on the database thread, after the requests and operations
@@ -791,7 +792,7 @@ when HAS_CACHE_DATABASE {
 		if !ok {
 			return
 		}
-		if join_handle_thread_id(&thread) != sync.current_thread_id() {
+		if join_handle_thread_id(&thread) != platform.thread_current_id() {
 			join_handle_join(thread)
 		} else {
 			join_handle_destroy(&thread)

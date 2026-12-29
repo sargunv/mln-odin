@@ -14,6 +14,7 @@ import "core:thread"
 
 import "mln:support"
 import "mln:support/testkit"
+import "mln:sys/platform"
 
 when ODIN_OS == .Darwin {
 	foreign import pthread "system:System"
@@ -668,7 +669,7 @@ shut_down_on_a_library_thread :: proc(t: ^testing.T, name: string, pool: Pool, s
 		}, proc(captured: ^Captured) {
 			pool_destroy(&captured.pool)
 		}))
-	testing.expect_value(t, err, posix.Errno.NONE)
+	testing.expect_value(t, err, platform.NO_ERROR)
 	_ = join_handle_join(shut)
 }
 

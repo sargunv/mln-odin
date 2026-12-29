@@ -1,12 +1,11 @@
 package mln_engine
 
 import "base:runtime"
-import "core:c"
 import "core:strings"
 import "core:sync"
-import "core:sys/posix"
 
 import "mln:support"
+import "mln:sys/platform"
 
 // The threads mln-rs starts, and the waits for them to end.
 //
@@ -14,39 +13,6 @@ import "mln:support"
 // and a `Joined` waits for one to end when it is destroyed on a host's
 // thread. On a library thread it doesn't wait, since the thread it would wait
 // for could be waiting for this one: it leaves it to end alone.
-
-when ODIN_OS == .Darwin {
-	foreign import libsystem "system:System"
-
-	@(default_calling_convention = "c")
-	foreign libsystem {
-		// Names the calling thread, with at most 63 bytes.
-		@(private = "file")
-		pthread_setname_np :: proc(name: cstring) -> posix.Errno ---
-		// Sets the calling thread's quality-of-service class; 0 on success.
-		@(private = "file")
-		pthread_set_qos_class_self_np :: proc(qos_class: c.uint, relative_priority: c.int) -> c.int ---
-		// Writes the system-wide id of `thread_`, which must not be joined yet:
-		// what `sync.current_thread_id()` returns on it.
-		@(private = "file")
-		pthread_threadid_np :: proc(thread_: posix.pthread_t, id: ^u64) -> posix.Errno ---
-	}
-} else {
-	// On other systems a thread has no name, keeps its default priority, and
-	// has the id 0.
-	@(private = "file")
-	pthread_setname_np :: proc "c" (name: cstring) -> posix.Errno {return .NONE}
-	@(private = "file")
-	pthread_set_qos_class_self_np :: proc "c" (qos_class: c.uint, relative_priority: c.int) -> c.int {return 0}
-	@(private = "file")
-	pthread_threadid_np :: proc "c" (thread_: posix.pthread_t, id: ^u64) -> posix.Errno {return .NONE}
-}
-
-// libc's `qos_class_t` values (<sys/qos.h>).
-@(private = "file")
-QOS_CLASS_USER_INTERACTIVE :: c.uint(0x21)
-@(private = "file")
-QOS_CLASS_DEFAULT :: c.uint(0x15)
 
 // The stack size of every thread mln-rs starts. Parsing and evaluating style
 // JSON, filters and expressions recurses once per nesting level, so a thread
@@ -73,7 +39,7 @@ Thread_Packet :: struct($T: typeid) {
 // A thread that `builder_spawn`, `spawn` or `spawn_with_priority` started, and
 // the result of its work. The zero value names no thread. Crosses threads.
 Join_Handle :: struct($T: typeid) {
-	thread: posix.pthread_t,
+	thread: platform.Thread,
 	packet: ^Thread_Packet(T), // Strong; nil once joined or destroyed.
 }
 
@@ -83,9 +49,9 @@ Join_Handle :: struct($T: typeid) {
 // can't start. The thread's context allocates from `allocator`, which must
 // outlive the thread.
 //
-// Fails, with what `pthread_create` returned, when the operating system can't
-// start the thread; `.NONE` is success. `support.write_rust_os_error` writes
-// the error's text.
+// Fails, with the operating system's code, when it can't start the thread;
+// `platform.NO_ERROR` is success. `support.write_rust_os_error` writes the
+// error's text.
 builder_spawn :: proc {
 	builder_spawn_job,
 	builder_spawn_task,
@@ -97,7 +63,7 @@ builder_spawn_job :: proc(
 	allocator := context.allocator,
 ) -> (
 	thread_: Join_Handle(struct {}),
-	err: posix.Errno,
+	err: platform.Errno,
 ) {
 	return builder_spawn_task(self, support.task_make(work, proc(work: ^support.Job, _: ^struct{}) {
 				support.job_run(work)
@@ -110,7 +76,7 @@ builder_spawn_task :: proc(
 	allocator := context.allocator,
 ) -> (
 	thread_: Join_Handle(T),
-	err: posix.Errno,
+	err: platform.Errno,
 ) {
 	entry :: proc "c" (arg: rawptr) -> rawptr {
 		packet := (^Thread_Packet(T))(arg)
@@ -122,7 +88,7 @@ builder_spawn_task :: proc(
 			runtime.default_temp_allocator_destroy(&runtime.global_default_temp_allocator_data)
 		}
 		support.autorelease_scope()
-		set_current_name(packet.name)
+		platform.thread_set_name(packet.name)
 		support.task_run(&packet.work, &packet.value)
 		support.arc_release(packet)
 		return nil
@@ -137,34 +103,16 @@ builder_spawn_task :: proc(
 		packet_destroy,
 		allocator,
 	)
-	attr: posix.pthread_attr_t
-	err = posix.pthread_attr_init(&attr)
-	if err == .NONE {
-		err = posix.pthread_attr_setstacksize(&attr, c.size_t(self.stack_size))
-		if err == .NONE {
-			// The thread's own reference, which it releases as it ends.
-			support.arc_retain(packet)
-			err = posix.pthread_create(&thread_.thread, &attr, entry, packet)
-			if err != .NONE {
-				support.arc_release(packet)
-			}
-		}
-		posix.pthread_attr_destroy(&attr)
-	}
-	if err != .NONE {
+	// The thread's own reference, which it releases as it ends.
+	support.arc_retain(packet)
+	thread_.thread, err = platform.thread_start(self.stack_size, entry, packet)
+	if err != platform.NO_ERROR {
+		support.arc_release(packet)
 		support.arc_release(packet)
 		return {}, err
 	}
 	thread_.packet = packet
-	return thread_, .NONE
-}
-
-// Gives the current thread its name, at most the 63 bytes that macOS keeps.
-@(private = "file")
-set_current_name :: proc(name: string) {
-	buf: [64]u8
-	copy(buf[:len(buf) - 1], name)
-	_ = pthread_setname_np(cstring(&buf[0]))
+	return thread_, platform.NO_ERROR
 }
 
 // Waits for the thread to end and returns the result of its work, which the
@@ -173,22 +121,20 @@ join_handle_join :: proc(self: Join_Handle($T)) -> (value: T) {
 	if self.packet == nil {
 		return
 	}
-	joined := posix.pthread_join(self.thread, nil)
-	assert(joined == .NONE, "failed to join thread") // A thread joined itself.
+	joined := platform.thread_join(self.thread)
+	assert(joined == platform.NO_ERROR, "failed to join thread") // A thread joined itself.
 	value = self.packet.value
 	support.arc_release(self.packet)
 	return value
 }
 
-// The thread's id, as `sync.current_thread_id()` returns it on that thread; 0
+// The thread's id, as `platform.thread_current_id()` returns it on that thread; 0
 // for a handle that names no thread.
 join_handle_thread_id :: proc(self: ^Join_Handle($T)) -> int {
 	if self.packet == nil {
 		return 0
 	}
-	id: u64
-	_ = pthread_threadid_np(self.thread, &id)
-	return int(id)
+	return platform.thread_id(self.thread)
 }
 
 // Detaches the thread, which ends alone. A result that owns memory belongs to a
@@ -197,7 +143,7 @@ join_handle_destroy :: proc(self: ^Join_Handle($T)) {
 	handle := self^
 	self^ = {}
 	if handle.packet != nil {
-		posix.pthread_detach(handle.thread)
+		platform.thread_detach(handle.thread)
 		support.arc_release(handle.packet)
 	}
 }
@@ -223,19 +169,12 @@ Thread_Priority :: enum {
 	Display,
 }
 
-// Sets the calling thread's quality-of-service class by its priority. Other
-// systems keep their default.
-@(private)
-set_current_priority :: proc(priority: Thread_Priority) {
-	class := QOS_CLASS_USER_INTERACTIVE if priority == .Display else QOS_CLASS_DEFAULT
-	_ = pthread_set_qos_class_self_np(class, 0)
-}
-
 // Starts a library thread named `name`, with a `STACK_SIZE` stack and
 // `.Normal` priority, that runs `work`. Takes ownership of `work`, and
 // allocates as `builder_spawn` does.
 //
-// Fails when the operating system can't start the thread; `.NONE` is success.
+// Fails when the operating system can't start the thread;
+// `platform.NO_ERROR` is success.
 spawn :: proc {
 	spawn_job,
 	spawn_task,
@@ -247,7 +186,7 @@ spawn_job :: proc(
 	allocator := context.allocator,
 ) -> (
 	thread_: Join_Handle(struct {}),
-	err: posix.Errno,
+	err: platform.Errno,
 ) {
 	return spawn_with_priority_job(name, .Normal, work, allocator)
 }
@@ -258,7 +197,7 @@ spawn_task :: proc(
 	allocator := context.allocator,
 ) -> (
 	thread_: Join_Handle(T),
-	err: posix.Errno,
+	err: platform.Errno,
 ) {
 	return spawn_with_priority_task(name, .Normal, work, allocator)
 }
@@ -267,7 +206,8 @@ spawn_task :: proc(
 // `priority`, that runs `work`. Takes ownership of `work`, and allocates as
 // `builder_spawn` does.
 //
-// Fails when the operating system can't start the thread; `.NONE` is success.
+// Fails when the operating system can't start the thread;
+// `platform.NO_ERROR` is success.
 // A priority that the operating system denies leaves the thread the one it
 // started with.
 spawn_with_priority :: proc {
@@ -282,7 +222,7 @@ spawn_with_priority_job :: proc(
 	allocator := context.allocator,
 ) -> (
 	thread_: Join_Handle(struct {}),
-	err: posix.Errno,
+	err: platform.Errno,
 ) {
 	Captured :: struct {
 		priority: Thread_Priority,
@@ -291,7 +231,7 @@ spawn_with_priority_job :: proc(
 	return builder_spawn_task(
 		builder(name),
 		support.task_make(Captured{priority, work}, proc(captured: ^Captured, _: ^struct{}) {
-				set_current_priority(captured.priority)
+				platform.thread_set_priority(captured.priority == .Display)
 				on_library_thread = true
 				support.job_run(&captured.work)
 			}, proc(captured: ^Captured) {
@@ -308,7 +248,7 @@ spawn_with_priority_task :: proc(
 	allocator := context.allocator,
 ) -> (
 	thread_: Join_Handle(T),
-	err: posix.Errno,
+	err: platform.Errno,
 ) {
 	Captured :: struct {
 		priority: Thread_Priority,
@@ -317,7 +257,7 @@ spawn_with_priority_task :: proc(
 	return builder_spawn_task(
 		builder(name),
 		support.task_make(Captured{priority, work}, proc(captured: ^Captured, value: ^T) {
-				set_current_priority(captured.priority)
+				platform.thread_set_priority(captured.priority == .Display)
 				on_library_thread = true
 				support.task_run(&captured.work, value)
 			}, proc(captured: ^Captured) {

@@ -2,8 +2,8 @@ package mln_third_party_pmtiles
 
 import "core:fmt"
 import "core:strings"
-import "core:sys/posix"
 import "mln:support"
+import "mln:sys/platform"
 
 // Errors that can occur while reading and writing `PMTiles` files; nil is
 // success.
@@ -49,7 +49,7 @@ Pmt_Error_Invalid_Tile_Type :: struct {}
 // An I/O error occurred. `message` is empty for an OS error, which `errno`
 // holds; otherwise it is a constant, the error's text.
 Pmt_Error_Reading :: struct {
-	errno:   posix.Errno,
+	errno:   platform.Errno,
 	message: string,
 }
 

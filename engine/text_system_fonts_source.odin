@@ -3,16 +3,14 @@ package mln_engine
 // feature: system-fonts
 @(require) import "base:runtime"
 // feature: system-fonts
-@(require) import "core:os"
-// feature: system-fonts
 @(require) import "core:slice"
 // feature: system-fonts
 @(require) import "core:strings"
-// feature: system-fonts
-@(require) import "core:sys/posix"
 
 // feature: system-fonts
 @(require) import "mln:support"
+// feature: system-fonts
+@(require) import "mln:sys/platform"
 // feature: system-fonts
 @(require) import font_types "mln:third_party/font_types"
 // feature: system-fonts
@@ -244,8 +242,7 @@ when FEATURE_SYSTEM_FONTS {
 	// Unmaps the file.
 	@(private = "file")
 	mmap_destroy :: proc(self: ^Mmap) {
-		// An empty file is mapped as one byte (`map_`).
-		posix.munmap(raw_data(self.bytes), uint(max(len(self.bytes), 1)))
+		platform.file_unmap(self.bytes)
 	}
 
 	// The font files of the chosen fonts, each shared by the faces that use it.
@@ -341,30 +338,28 @@ when FEATURE_SYSTEM_FONTS {
 	@(private = "file", require_results)
 	map_ :: proc(path: string, allocator := context.allocator) -> ^Mmap {
 		// Logs `message` with the path and the error's text.
-		warn_file :: proc(message, path: string, err: os.Error) {
+		warn_file :: proc(message, path: string, err: platform.Error) {
 			text := strings.builder_make(context.temp_allocator)
 			support.write_rust_io_error(&text, err)
 			support.log_event(.Warn, LOG_TARGET_GLYPH, message, {"path", path}, {"error", strings.to_string(text)})
 		}
-		file, open_err := os.open(path)
+		file, open_err := platform.file_open(path)
 		if open_err != nil {
 			warn_file("Couldn't open a font file", path, open_err)
 			return nil
 		}
-		defer os.close(file)
-		size, size_err := os.file_size(file)
+		defer platform.file_close(file)
+		size, size_err := platform.file_size(file)
 		if size_err != nil {
 			warn_file("Couldn't map a font file", path, size_err)
 			return nil
 		}
-		// `mmap` maps no empty range, so an empty file takes one byte, which nothing
-		// reads.
-		address := posix.mmap(nil, uint(max(size, 1)), {.READ}, {.SHARED}, posix.FD(os.fd(file)))
-		if address == posix.MAP_FAILED {
-			warn_file("Couldn't map a font file", path, os.Platform_Error(posix.errno()))
+		bytes_, map_err := platform.file_map(file, int(size))
+		if map_err != platform.NO_ERROR {
+			warn_file("Couldn't map a font file", path, map_err)
 			return nil
 		}
-		self := support.arc_create(Mmap{bytes = ([^]u8)(address)[:size]}, mmap_destroy, allocator)
+		self := support.arc_create(Mmap{bytes = bytes_}, mmap_destroy, allocator)
 		self.blob_owner = {
 			owner  = &self.arc,
 			vtable = &mmap_vtable,

@@ -8,6 +8,7 @@ import mln_runtime "mln:ffi/runtime"
 import mln_gfx "mln:gfx"
 import mln_style "mln:style"
 import "mln:support"
+import "mln:sys/platform"
 
 // `render_target.h`: the life of a map's attached render target, its frame
 // demands and results, and the work it runs on its driver.
@@ -863,7 +864,7 @@ driving_destroy :: proc(self: ^Driving) {
 @(private = "file")
 servicing_threads: struct {
 	mutex:     sync.Mutex,
-	// Each attachment ID's `sync.current_thread_id()`. Owned, from the process
+	// Each attachment ID's `platform.thread_current_id()`. Owned, from the process
 	// allocator: made by the first insert.
 	servicing: map[u64]int, // guarded by mutex
 }
@@ -997,7 +998,7 @@ service_retiring_on_this_thread :: proc(map_: mln_map, skip: Maybe(u64)) {
 // yet. `servicing` is what `servicing_threads` guards, whose lock the caller holds.
 @(private = "file", require_results)
 check_servicing_thread :: proc(servicing: ^map[u64]int, attachment_id: u64) -> Error {
-	if owner, ok := servicing[attachment_id]; ok && owner != sync.current_thread_id() {
+	if owner, ok := servicing[attachment_id]; ok && owner != platform.thread_current_id() {
 		return error_wrong_thread("render driver work belongs to the thread that first serviced it")
 	}
 	return nil
@@ -1053,7 +1054,7 @@ take_driver_work :: proc(map_obj: ^Map_Object, wakes: ^Target_Wakes) -> (driving
 		if servicing.servicing == nil {
 			servicing.servicing = make(map[u64]int, support.process_allocator())
 		}
-		servicing.servicing[attachment_id] = sync.current_thread_id()
+		servicing.servicing[attachment_id] = platform.thread_current_id()
 	}
 	drivers_insert(drivers(), attachment_id, driving_clone(&driving))
 	return driving, true, nil

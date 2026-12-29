@@ -7,11 +7,11 @@ package mln_engine
 // feature: sqlite-cache
 @(require) import "core:strings"
 // feature: sqlite-cache
-@(require) import "core:sys/posix"
-// feature: sqlite-cache
 @(require) import mln_style "mln:style"
 // feature: sqlite-cache
 @(require) import "mln:support"
+// feature: sqlite-cache
+@(require) import "mln:sys/platform"
 // feature: sqlite-cache
 @(require) import "mln:sys/sqlite3"
 // feature: sqlite-cache
@@ -199,11 +199,8 @@ when HAS_CACHE_DATABASE {
 			what := "file name contained an unexpected NUL byte"
 			return Database_Error_Io{0, fmt.tprintf("Could not delete file %s: %s", filename, what)}
 		}
-		if posix.unlink(strings.clone_to_cstring(filename, context.temp_allocator)) == .OK {
-			return nil
-		}
-		errno := posix.errno()
-		if errno == .ENOENT {
+		errno := platform.path_remove_file(filename)
+		if errno == platform.NO_ERROR || platform.errno_is_not_found(errno) {
 			return nil
 		}
 		code := i32(errno)

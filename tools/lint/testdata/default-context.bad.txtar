@@ -3,6 +3,7 @@
 want engine/a.odin:6 default-context
 want engine/a.odin:11 default-context
 want engine/a.odin:17 default-context
+want ffi/c/boundary.odin:4 system-import
 want ffi/c/boundary.odin:10 default-context
 want ffi/c/boundary.odin:15 default-context
 want support/context.odin:6 default-context

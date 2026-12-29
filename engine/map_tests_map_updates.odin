@@ -8,12 +8,12 @@ package mln_engine
 import "core:slice"
 import "core:strings"
 import "core:sync"
-import "core:sys/posix"
 import "core:testing"
 import mln_gfx "mln:gfx"
 import mln_style "mln:style"
 import "mln:support"
 import "mln:support/testkit"
+import "mln:sys/platform"
 import mln_wire "mln:wire"
 
 // Free the map with `map_destroy`.
@@ -586,7 +586,7 @@ map__tests__map_updates__an_update_reaches_a_reader_on_another_thread :: proc(t:
 				update_reader_destroy(&self.reader)
 			}),
 	)
-	if err != posix.Errno.NONE {
+	if err != platform.NO_ERROR {
 		testing.fail_now(t, "the reader thread starts")
 	}
 	map_jump_to(&map_, &Camera_Options{zoom = 4.0})

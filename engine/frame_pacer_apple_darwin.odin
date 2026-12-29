@@ -10,6 +10,7 @@ import NS "core:sys/darwin/Foundation"
 import "core:time"
 import mln_style "mln:style"
 import "mln:support"
+import "mln:sys/platform"
 import AK "vendor:darwin/AppKit"
 import CA "vendor:darwin/QuartzCore"
 
@@ -180,7 +181,7 @@ display_link_link_thread_get :: proc() -> (thread_: ^Display_Link_Link_Thread, e
 			display_link_run(ready)
 		}, proc(ready: ^support.Sender(Display_Link_Link_Thread)) {support.sender_destroy(ready)}, allocator)
 	handle, spawn_err := builder_spawn(builder("MLN frame pacer"), work, allocator)
-	if spawn_err != .NONE {
+	if spawn_err != platform.NO_ERROR {
 		message := strings.builder_make(context.temp_allocator)
 		strings.write_string(&message, "the frame pacer could not start its thread: ")
 		support.write_rust_os_error(&message, i32(spawn_err))
@@ -243,7 +244,7 @@ display_link_link_thread_call :: proc(self: ^Display_Link_Link_Thread, task: sup
 @(private = "file")
 display_link_run :: proc(ready: ^support.Sender(Display_Link_Link_Thread)) {
 	// A vsync that waits behind other work delays the frames it demands.
-	set_current_priority(.Display)
+	platform.thread_set_priority(true)
 	run_loop := CF.RunLoopGetCurrent()
 	if run_loop == nil {
 		return

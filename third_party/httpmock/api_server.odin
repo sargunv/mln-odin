@@ -25,7 +25,7 @@ import "base:runtime"
 import "core:fmt"
 import "core:net"
 import "core:sync"
-import "core:sys/posix"
+import "core:sys/posix" // lint: system-import (a server for tests)
 
 // A local HTTP/1.1 server that answers from its mocks. Crosses threads: its
 // connections run on threads of their own.

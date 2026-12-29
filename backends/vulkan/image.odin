@@ -1,8 +1,8 @@
 package mln_backends_vulkan
 
-import "core:sys/posix"
 import mln_gfx "mln:gfx"
 import "mln:support"
+import "mln:sys/platform"
 import vk "vendor:vulkan"
 
 // Vulkan images that the host or the library allocated, published as the frames of
@@ -32,11 +32,11 @@ Vulkan_Ready_Timeline_Semaphore :: struct {
 	value:     u64,
 }
 // A sync file, of Linux and Android, which each copy duplicates and imports.
-Vulkan_Ready_Sync_Fd :: distinct posix.FD // Owned.
+Vulkan_Ready_Sync_Fd :: distinct platform.FD // Owned.
 
 vulkan_ready_destroy :: proc(self: ^Vulkan_Ready) {
 	if fd, is_fd := self.(Vulkan_Ready_Sync_Fd); is_fd {
-		posix.close(posix.FD(fd))
+		platform.fd_close(platform.FD(fd))
 	}
 	self^ = nil
 }

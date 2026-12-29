@@ -53,7 +53,7 @@ package, and `mise tasks` lists all tasks.
 | `plugin_sdk`, `plugins`                 | Layer, source and expression plugins                     |
 | `ffi`                                   | The C API, and the runtime under it                      |
 | `examples`, `tools`                     | Example apps; test runners, generators and the linter    |
-| `support`, `sys`, `third_party`         | Helpers, macOS bindings, and ported parts of Rust crates |
+| `support`, `sys`, `third_party`         | Helpers, the system, and ported parts of Rust crates     |
 | `upstream`                              | Headers, test data and other files copied from mln-rs    |
 
 [CONTRIBUTING.md](CONTRIBUTING.md) has the conventions of the code. The rest of
@@ -102,6 +102,7 @@ names the directory `engine`. Each Rust crate is one package.
 | `tools/test_runner`                                  | none                                         | What `build.sh test` runs, in Python: it builds each package's tests, runs them and reports                                                               |
 | `tools/common`                                       | none                                         | What the tools share: child processes, directories, error texts                                                                                           |
 | `support`                                            | none                                         | What Rust's standard library does and Odin's doesn't: reference counts, closures, channels, float text, sorts, logging; `support/testkit` is for tests    |
+| `sys/platform`                                       | none                                         | What the libraries ask of the system: files, mapped memory, dynamic libraries, threads, the clock and error texts                                         |
 | `sys/darwin`, `sys/sqlite3`                          | none                                         | Bindings to macOS and to its SQLite                                                                                                                       |
 | `third_party/*`                                      | the dependencies in `Cargo.lock`             | The parts of those crates that mln-rs reaches, one package each                                                                                           |
 
@@ -129,7 +130,7 @@ Rust source and its license, and says which files have none:
 | `crates/core/engine/src/render/terrain/` | `engine/render_terrain.odin`, `render_terrain_*`       |
 | `#[cfg(test)] mod tests` in `x.rs`       | `x_test.odin`                                          |
 | a test target, `<crate>/tests/<name>.rs` | the package `<crate>/tests/<name>`                     |
-| `#[cfg(target_os = "macos")]`            | `x_darwin.odin`, with `x_stub.odin` elsewhere          |
+| `#[cfg(target_os = "macos")]`            | `x_darwin.odin`, with `x_stub.odin` for what is left   |
 | a feature in `Cargo.toml`                | a `#config` define in the package's `config.odin`      |
 | `struct CanonicalTileId`                 | `Canonical_Tile_ID`                                    |
 | `CanonicalTileId::new`, `::children`     | `canonical_tile_id_make`, `canonical_tile_id_children` |
@@ -156,7 +157,8 @@ for others:
   filled in, and a build keeps the text of its own backends' (`gfx/config.odin`).
   Another backend is a package under `backends/`, a file like that one, its
   sources and a define that turns it on.
-- Code that calls the system is in `_darwin.odin` files. Each has a stub with
+- Files, threads and what else every system has are behind `sys/platform`. Other
+  code that calls the system is in `_darwin.odin` files. Each has a stub with
   the same procedures, and `build.sh check` type-checks the libraries for Linux
   on arm64 to keep the stubs complete. That build isn't linked or run. Another
   platform replaces stubs with files of its own.

@@ -5,38 +5,28 @@ package mln_third_party_pmtiles
 import "base:intrinsics"
 
 import "core:slice"
-import "core:sys/posix"
+import "mln:sys/platform"
 
 // The deepest leaf directory a tile lookup reads, counting one listed in the root directory as 0.
 @(private = "file")
 MAX_LEAF_DEPTH :: u8(5)
 
-// macOS cannot read more bytes than this in one `pread`.
-@(private = "file")
-READ_LIMIT :: int(max(i32))
-
 // Reads from `file` at `offset` until `buf` is full or the file ends, returning the number of
 // bytes read. Positioned reads leave the file's cursor alone, so threads can share the file.
 // The only error is `Pmt_Error_Reading`.
 @(private)
-read_full_at :: proc(file: posix.FD, buf: []u8, offset: u64) -> (filled: int, err: Pmt_Error) {
+read_full_at :: proc(file: platform.File_Handle, buf: []u8, offset: u64) -> (filled: int, err: Pmt_Error) {
 	for filled < len(buf) {
 		rest := buf[filled:]
-		at := offset + u64(filled)
-		// An offset past `i64` wraps to a negative one, which is `EINVAL`.
-		result := posix.pread(file, raw_data(rest), uint(min(len(rest), READ_LIMIT)), posix.off_t(at))
-		if result < 0 {
-			errno := posix.errno()
-			if errno == .EINTR {
-				continue
-			}
+		n, errno := platform.file_handle_read_at(file, rest, offset + u64(filled))
+		if errno != platform.NO_ERROR {
 			return filled, Pmt_Error_Reading{errno = errno}
 		}
-		if result == 0 {
+		if n == 0 {
 			// The end of the file
 			break
 		}
-		filled += int(result)
+		filled += n
 	}
 	return filled, nil
 }
@@ -50,14 +40,14 @@ read_full_at :: proc(file: posix.FD, buf: []u8, offset: u64) -> (filled: int, er
 // Returns a reader whose memory comes from `allocator`; free it with
 // `pm_tiles_reader_destroy`.
 pm_tiles_reader_try_from_source :: proc(
-	backend: posix.FD,
+	backend: platform.File_Handle,
 	allocator := context.allocator,
 ) -> (
 	reader: Pm_Tiles_Reader,
 	err: Pmt_Error,
 ) {
 	defer if err != nil {
-		posix.close(backend)
+		platform.file_handle_close(backend)
 	}
 	// Read the first 127 and up to 16,384 bytes to ensure we can initialize the header and root directory.
 	initial_bytes := file_read(backend, 0, MAX_INITIAL_BYTES, allocator) or_return
@@ -108,7 +98,12 @@ pm_tiles_reader_get_tile :: proc(
 	}
 
 	offset := entry_offset(reader.header.data_offset, reader.header.data_length, entry) or_return
-	data := read_exact(reader.backend.? or_else -1, offset, int(entry.length), allocator) or_return
+	data := read_exact(
+		reader.backend.? or_else platform.FILE_HANDLE_NONE,
+		offset,
+		int(entry.length),
+		allocator,
+	) or_return
 	return data, nil
 }
 
@@ -191,7 +186,7 @@ pm_tiles_reader_read_directory :: proc(
 	directory: Directory,
 	err: Pmt_Error,
 ) {
-	data := read_exact(reader.backend.? or_else -1, offset, length, reader.allocator) or_return
+	data := read_exact(reader.backend.? or_else platform.FILE_HANDLE_NONE, offset, length, reader.allocator) or_return
 	return read_compressed_directory(reader.header.internal_compression, data, reader.allocator)
 }
 
@@ -267,7 +262,7 @@ entry_offset :: proc(section_offset: u64, section_length: u64, entry: Dir_Entry)
 // Reads exactly `length` bytes starting at `offset`. Returns memory from `allocator`.
 @(private = "file")
 read_exact :: proc(
-	file: posix.FD,
+	file: platform.File_Handle,
 	offset: u64,
 	length: int,
 	allocator := context.allocator,

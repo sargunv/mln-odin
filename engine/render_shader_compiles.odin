@@ -1,9 +1,9 @@
 package mln_engine
 
-import "core:os"
 import "core:sync"
 import mln_gfx "mln:gfx"
 import "mln:support"
+import "mln:sys/platform"
 
 // Where the renderer runs the compiles its backend starts ahead of the
 // draws: a style's shaders on the renderer's pool (`mln_gfx.gpu_prepare_shader`),
@@ -108,7 +108,7 @@ helpers_pool :: proc() -> ^Pool {
 	sync.once_do(
 		&helpers.once,
 		proc() {
-			parallel := os.get_processor_core_count()
+			parallel := platform.processor_count()
 			// The render thread waits on these helpers before the frame's
 			// passes, so they share its display priority.
 			helpers.pool = pool_with_priority(

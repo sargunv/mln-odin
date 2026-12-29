@@ -6,11 +6,11 @@ import "core:fmt"
 import "core:slice"
 import "core:strings"
 import "core:sync"
-import "core:sys/posix"
 import "core:testing"
 import mln_engine "mln:engine"
 import "mln:support"
 import "mln:support/testkit"
+import "mln:sys/platform"
 
 // The log state is the process's, so its tests take turns, and each
 // restores the defaults when it ends.
@@ -599,7 +599,7 @@ logging__tests__the_platform_log_names_the_severity_thread_event_and_code :: pro
 				}
 			}),
 	)
-	if !testing.expect_value(t, err, posix.Errno.NONE) {
+	if !testing.expect_value(t, err, platform.NO_ERROR) {
 		return
 	}
 	lines := mln_engine.join_handle_join(thread_)
@@ -618,12 +618,12 @@ logging__tests__every_event_has_its_own_target :: proc(t: ^testing.T) {
 		t: ^testing.T,
 		target: string,
 		value: mln_log_event,
-		platform: string,
+		platform_: string,
 		loc := #caller_location,
 	) {
 		event, name := logging_event(target)
 		testing.expect_value(t, event, value, loc = loc)
-		testing.expect_value(t, name, platform, loc = loc)
+		testing.expect_value(t, name, platform_, loc = loc)
 	}
 	for entry_ in log_events {
 		expect_event(t, fmt.tprintf("mln_engine::%s", entry_.target), entry_.event, entry_.platform_name)

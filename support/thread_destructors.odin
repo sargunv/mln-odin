@@ -1,8 +1,7 @@
 package mln_support
 
 import "base:runtime"
-@(require) import "core:sync" // not Darwin
-@(require) import "core:sys/posix" // not Darwin
+import "mln:sys/platform"
 
 // What a thread does as it ends: `run(data)` frees what the thread's
 // `@(thread_local)` variables own. It runs on that thread with a context whose
@@ -31,7 +30,11 @@ guarded: bool
 // registration order; one registered while they run runs next.
 thread_destructor_register :: proc(d: Thread_Destructor) {
 	if !guarded {
-		guarded = guard_enable()
+		if !platform.thread_at_exit(thread_exit) {
+			crash("thread_destructor_register", "the process is out of thread-local values' keys", #location())
+		}
+		// Stays set, so that a registration from a destructor asks for no other call.
+		guarded = true
 	}
 	if destructors.allocator.procedure == nil {
 		destructors.allocator = heap_allocator()
@@ -64,52 +67,5 @@ thread_exit :: proc "c" (_: rawptr) {
 	runtime.run_thread_local_cleaners()
 	when !runtime.NO_DEFAULT_TEMP_ALLOCATOR {
 		runtime.default_temp_allocator_destroy(&runtime.global_default_temp_allocator_data)
-	}
-}
-
-when ODIN_OS == .Darwin {
-	foreign import libsystem "system:System"
-
-	foreign libsystem {
-		// <mach-o/dyld_priv.h>: calls `dtor(arg)` as the calling thread exits.
-		@(private = "file")
-		_tlv_atexit :: proc "c" (dtor: proc "c" (arg: rawptr), arg: rawptr) ---
-	}
-
-	// A pthread key would not do: dyld frees the thread's `@(thread_local)`
-	// variables in a key's destructor of its own, and one of ours that ran
-	// after it would read fresh, zero ones. `_tlv_atexit` is undefined while
-	// dyld runs the thread's destructors; `guarded` stays set so that a
-	// registration from one of them never calls it.
-	@(private = "file")
-	guard_enable :: proc() -> bool {
-		_tlv_atexit(thread_exit, nil)
-		return true
-	}
-} else {
-	@(private = "file")
-	guard_once: sync.Once
-	@(private = "file")
-	guard_key: posix.pthread_key_t // written once, under guard_once
-	@(private = "file")
-	guard_ready: bool // guard_key exists; written once, under guard_once
-
-	// The thread's `@(thread_local)` variables outlive its keys' destructors
-	// here. Creating the key fails only when the process is out of keys, which
-	// ends it.
-	@(private = "file")
-	guard_enable :: proc() -> bool {
-		sync.once_do(&guard_once, proc "contextless" () {
-			guard_ready = posix.pthread_key_create(&guard_key, thread_exit) == .NONE
-		})
-		if !guard_ready {
-			crash(
-				"thread_destructor_register",
-				"failed to create the thread-local destructors' pthread key",
-				#location(),
-			)
-		}
-		// Any value but nil makes the thread's exit call the destructor.
-		return posix.pthread_setspecific(guard_key, &guard_key) == .NONE
 	}
 }
