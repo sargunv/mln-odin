@@ -54,6 +54,12 @@ error_invalid_argument :: proc(message: string) -> Error {
 	return error_make(.Invalid_Argument, message)
 }
 
+// The procs that end in `f` format their message as `fmt.tprintf` does.
+@(require_results)
+error_invalid_argumentf :: proc(format: string, args: ..any) -> Error {
+	return error_make(.Invalid_Argument, fmt.tprintf(format, ..args))
+}
+
 @(require_results)
 error_invalid_state :: proc(message: string) -> Error {
 	return error_make(.Invalid_State, message)
@@ -64,7 +70,6 @@ error_unsupported :: proc(message: string) -> Error {
 	return error_make(.Unsupported, message)
 }
 
-// The procs that end in `f` format their message as `fmt.tprintf` does.
 @(require_results)
 error_unsupportedf :: proc(format: string, args: ..any) -> Error {
 	return error_make(.Unsupported, fmt.tprintf(format, ..args))
