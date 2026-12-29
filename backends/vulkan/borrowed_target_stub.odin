@@ -1,4 +1,5 @@
-#+build !darwin, !windows
+#+build !darwin
+#+build !windows
 package mln_backends_vulkan
 
 import mln_gfx "mln:gfx"
@@ -8,7 +9,10 @@ import vk "vendor:vulkan"
 // APIs wait for sync files.
 
 @(private)
-SHARED_TIMELINE :: nil
+@(require_results)
+is_shared_timeline :: proc(kind: mln_gfx.Sync_Kind) -> bool {
+	return false
+}
 
 @(private)
 @(require_results)

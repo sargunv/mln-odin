@@ -660,6 +660,7 @@ read_target :: proc(
 			window := Window_Surface_Android(data.android_window.window)
 			return Target_Surface{size = size, kind = .Android_Ndk, surface = window}, nil
 		} else {
+			_ = size
 			return "this platform has no Android windows", nil
 		}
 	case .OHOS_WINDOW:

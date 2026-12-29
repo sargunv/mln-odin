@@ -101,6 +101,11 @@ when FEATURE_TESTING {
 		return vulkan_gpu_as_imported(self, texture)
 	}
 
+	// `vulkan_device_make`.
+	testing_vulkan_device :: proc(get: vk.ProcGetDeviceProcAddr, device: vk.Device) -> Vulkan_Device {
+		return vulkan_device_make(get, device)
+	}
+
 	TESTING_Surface_Provider :: Surface_Provider
 
 	// `surface_target_from_provider`. Takes ownership of `provider`.

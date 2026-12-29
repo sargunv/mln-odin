@@ -9,7 +9,10 @@ import vk "vendor:vulkan"
 
 // The kind of sync that names a timeline shared with the system's own GPU API.
 @(private)
-SHARED_TIMELINE :: mln_gfx.Sync_Kind.D3d12_Fence
+@(require_results)
+is_shared_timeline :: proc(kind: mln_gfx.Sync_Kind) -> bool {
+	return kind == .D3d12_Fence
+}
 
 // Makes a timeline that frames signal, and the NT handle that shares it as a D3D12 fence.
 //

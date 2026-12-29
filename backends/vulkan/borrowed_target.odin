@@ -445,7 +445,6 @@ vulkan_ring_wait_for :: proc(
 	if self.has_depth {
 		waiting.stages += {.EARLY_FRAGMENT_TESTS, .LATE_FRAGMENT_TESTS}
 	}
-	shared_timeline, shares_timelines := Maybe(mln_gfx.Sync_Kind)(SHARED_TIMELINE).?
 	switch {
 	case sync_.kind == .Cpu_Complete:
 		return nil, nil
@@ -462,7 +461,7 @@ vulkan_ring_wait_for :: proc(
 		waiting.semaphore = import_consumer_sync_file(&self.device, &consumer) or_return
 		waiting.value = nil
 		waiting.owns_semaphore = true
-	case shares_timelines && sync_.kind == shared_timeline:
+	case is_shared_timeline(sync_.kind):
 		waiting.semaphore = import_shared_timeline(&self.device, sync_.handle) or_return
 		waiting.owns_semaphore = true
 	case:

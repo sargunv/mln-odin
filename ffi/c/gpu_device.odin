@@ -404,6 +404,8 @@ create :: proc(
 			error_from_error(mln_vulkan.device_set_queue_lock(vulkan, &held.queue_lock)) or_return
 			return made, &held.host, nil
 		}
+	} else {
+		_ = host_lock
 	}
 	return {}, nil, error_make(.Unsupported, "only a Vulkan device takes a queue lock")
 }
@@ -677,6 +679,7 @@ wrap_vulkan :: proc(descriptor: mln_vulkan_device_descriptor, out_device: ^mln_g
 		}
 		return nil
 	} else {
+		_ = host_lock
 		return error_make(.Unsupported, "this build draws with no Vulkan")
 	}
 }

@@ -8,7 +8,10 @@ import vk "vendor:vulkan"
 
 // The kind of sync that names a timeline shared with the system's own GPU API.
 @(private)
-SHARED_TIMELINE :: mln_gfx.Sync_Kind.Metal_Shared_Event
+@(require_results)
+is_shared_timeline :: proc(kind: mln_gfx.Sync_Kind) -> bool {
+	return kind == .Metal_Shared_Event
+}
 
 // Makes a timeline that frames signal, over an `MTLSharedEvent` that the host waits for.
 //
