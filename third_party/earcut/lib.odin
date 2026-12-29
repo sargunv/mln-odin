@@ -1,5 +1,5 @@
 // Package earcut triangulates polygons with holes by ear clipping. It follows
-// the earcut crate 0.4.12 (ISC, MIT or Apache-2.0), which comes from
+// the earcut crate 0.4.13 (ISC, MIT or Apache-2.0), which comes from
 // https://github.com/mapbox/earcut, and gives the same triangles in the same
 // order (testdata/README.md).
 //
@@ -44,7 +44,7 @@ INDEX_MASK :: ~STEINER_BIT
 Node :: struct {
 	// vertex index in coordinates array (lower 31 bits) + steiner flag (bit 31)
 	i_steiner: u32,
-	// z-order curve value
+	// hole block id during hole elimination; reflex index slot during ear clipping
 	z:         i32,
 	// vertex coordinates
 	xy:        [2]f64,
@@ -52,14 +52,525 @@ Node :: struct {
 	prev_i:    Node_Offset,
 	// next vertex nodes in a polygon ring
 	next_i:    Node_Offset,
-	// previous nodes in z-order; 0: none
-	prev_z_i:  Node_Offset,
-	// next nodes in z-order; 0: none
-	next_z_i:  Node_Offset,
 }
 
 // `NODE_INDEX_MAX` divides by it.
-#assert(size_of(Node) == 40)
+#assert(size_of(Node) == 32)
+
+@(private = "file")
+REFLEX_BLOCK_SHIFT :: 4
+@(private = "file")
+REFLEX_BLOCK_SIZE :: 1 << REFLEX_BLOCK_SHIFT
+// The `z` of a node that the reflex index doesn't hold.
+@(private = "file")
+NOT_IN_REFLEX_INDEX :: i32(-1)
+// The `z` of a node in the reflex index's `non_finite`.
+@(private = "file")
+IN_NON_FINITE :: min(i32)
+
+// Bit k for each of the first `len_` of a block's coordinates that lies in the
+// box. It compares the whole block, which the compiler can do several at a time.
+@(private = "file")
+bbox_mask :: #force_inline proc "contextless" (coords: ^[REFLEX_BLOCK_SIZE][2]f64, bbox: [4]f64, len_: u32) -> u32 {
+	mask: u32
+	for xy, k in coords {
+		inside := u32(xy[0] >= bbox[0]) & u32(xy[0] <= bbox[2]) & u32(xy[1] >= bbox[1]) & u32(xy[1] <= bbox[3])
+		mask |= inside << u32(k)
+	}
+	return mask & (1 << len_ - 1)
+}
+
+// The `z` of the node at `idx` of the overflow list.
+@(private = "file")
+overflow_tag :: #force_inline proc "contextless" (idx: int) -> i32 {
+	return -i32(idx) - 2
+}
+
+@(private = "file")
+overflow_idx :: #force_inline proc "contextless" (z: i32) -> int {
+	return int(-z - 2)
+}
+
+@(private = "file")
+Reflex_Block :: struct {
+	min_z: i32,
+	len:   u32,
+	bbox:  [4]f64,
+}
+
+// Z-order sorted flat block index of reflex (and collinear) vertices.
+//
+// Only reflex/collinear vertices can block a convex ear. Packing them in
+// contiguous 16-vertex blocks with per-block 2D bounding boxes avoids both
+// pointer chasing through `Node` and scanning blocks whose 2D bbox does not
+// intersect the candidate ear triangle (even when the triangle straddles a
+// z-order quadtree boundary).
+@(private = "file")
+Reflex_Block_Index :: struct {
+	// Per-block maximum z-order value (monotonically non-decreasing for binary search).
+	block_max_z:     [dynamic]i32, // Owned.
+	// Per-block metadata (min_z, live count, conservative 2D bbox).
+	blocks:          [dynamic]Reflex_Block, // Owned.
+	// Flat coordinates packed in `REFLEX_BLOCK_SIZE`-element strides per block.
+	coords:          [dynamic][2]f64, // Owned.
+	// Parallel node offsets (only read when a coordinate passes the triangle test).
+	node_offs:       [dynamic]Node_Offset, // Owned.
+	// Rare fallback list for convex vertices that become reflex after clipping
+	// (e.g. near bridges or self-intersections), maintained with O(1) swap-remove.
+	overflow_coords: [dynamic][2]f64, // Owned.
+	overflow_offs:   [dynamic]Node_Offset, // Owned.
+	overflow_bbox:   [4]f64,
+	// Non-finite vertices (checked directly without bbox filtering).
+	non_finite:      [dynamic]Node_Offset, // Owned.
+	// Total live reflex vertices across blocks + overflow + non_finite.
+	live_count:      int,
+}
+
+// Returns memory from `allocator`; free with `reflex_index_destroy`.
+@(private = "file")
+reflex_index_make :: proc(allocator: runtime.Allocator) -> Reflex_Block_Index {
+	return {
+		block_max_z = make([dynamic]i32, allocator),
+		blocks = make([dynamic]Reflex_Block, allocator),
+		coords = make([dynamic][2]f64, allocator),
+		node_offs = make([dynamic]Node_Offset, allocator),
+		overflow_coords = make([dynamic][2]f64, allocator),
+		overflow_offs = make([dynamic]Node_Offset, allocator),
+		overflow_bbox = EMPTY_BBOX,
+		non_finite = make([dynamic]Node_Offset, allocator),
+	}
+}
+
+@(private = "file")
+reflex_index_destroy :: proc(r: ^Reflex_Block_Index) {
+	delete(r.block_max_z)
+	delete(r.blocks)
+	delete(r.coords)
+	delete(r.node_offs)
+	delete(r.overflow_coords)
+	delete(r.overflow_offs)
+	delete(r.non_finite)
+	r^ = {}
+}
+
+// Builds a flat (unsorted) reflex list for small/medium unhashed rings, and
+// clears the witness of every node of the ring. Returns true if the ring has no
+// reflex/collinear vertices (strictly convex).
+@(private = "file")
+reflex_index_build_flat :: proc(
+	r: ^Reflex_Block_Index,
+	nodes: []Node,
+	start_i: Node_Offset,
+	witnesses: ^[dynamic]Node_Offset,
+) -> (
+	convex: bool,
+) {
+	clear(&r.coords)
+	clear(&r.node_offs)
+	clear(&r.non_finite)
+	r.live_count = 0
+
+	if len(witnesses) < len(nodes) {
+		resize(witnesses, len(nodes))
+	}
+
+	p_i := start_i
+	for {
+		witnesses[p_i] = 0
+		p := &nodes[p_i]
+		if area(&nodes[p.prev_i], p, &nodes[p.next_i]) < 0 {
+			p.z = NOT_IN_REFLEX_INDEX
+		} else {
+			reflex_index_push_flat(r, nodes, p_i)
+		}
+		p_i = p.next_i
+		if p_i == start_i {
+			break
+		}
+	}
+
+	return r.live_count == 0
+}
+
+@(private = "file")
+reflex_index_remove_flat :: proc(r: ^Reflex_Block_Index, nodes: []Node, p_i: Node_Offset) {
+	z := nodes[p_i].z
+	if z < 0 {
+		return
+	}
+	last := len(r.coords) - 1
+	unordered_remove(&r.coords, int(z))
+	unordered_remove(&r.node_offs, int(z))
+	if int(z) != last {
+		nodes[r.node_offs[z]].z = z
+	}
+	nodes[p_i].z = NOT_IN_REFLEX_INDEX
+	r.live_count -= 1
+}
+
+@(private = "file")
+reflex_index_push_flat :: proc(r: ^Reflex_Block_Index, nodes: []Node, p_i: Node_Offset) {
+	p := &nodes[p_i]
+	if is_finite(p.xy) {
+		p.z = i32(len(r.coords))
+		append(&r.coords, p.xy)
+		append(&r.node_offs, p_i)
+	} else {
+		p.z = IN_NON_FINITE
+		append(&r.non_finite, p_i)
+	}
+	r.live_count += 1
+}
+
+// Whether no vertex of the flat list blocks the ear `a`, `b`, `c_`: 0, or the
+// first that does.
+@(private = "file")
+reflex_index_find_blocker_flat :: proc(r: ^Reflex_Block_Index, nodes: []Node, a, b, c_: ^Node) -> Node_Offset {
+	a_xy, b_xy, c_xy := a.xy, b.xy, c_.xy
+	bbox := triangle_bbox(a_xy, b_xy, c_xy)
+
+	for xy, slot in r.coords {
+		if u8(xy[0] >= bbox[0]) & u8(xy[0] <= bbox[2]) & u8(xy[1] >= bbox[1]) & u8(xy[1] <= bbox[3]) != 0 &&
+		   point_in_triangle_except_first(a_xy, b_xy, c_xy, xy) {
+			n_i := r.node_offs[slot]
+			if blocks_ear(nodes, &nodes[n_i], c_) {
+				return n_i
+			}
+		}
+	}
+
+	return reflex_index_find_non_finite_blocker(r, nodes, a_xy, b_xy, c_xy, c_)
+}
+
+// `reflex_index_find_blocker` among the vertices that aren't finite.
+@(private = "file")
+reflex_index_find_non_finite_blocker :: proc(
+	r: ^Reflex_Block_Index,
+	nodes: []Node,
+	a_xy, b_xy, c_xy: [2]f64,
+	c_: ^Node,
+) -> Node_Offset {
+	for n_i in r.non_finite {
+		n := &nodes[n_i]
+		if nodes[n.prev_i].next_i == n_i &&
+		   point_in_triangle_except_first(a_xy, b_xy, c_xy, n.xy) &&
+		   blocks_ear(nodes, n, c_) {
+			return n_i
+		}
+	}
+	return 0
+}
+
+// Whether the vertex `n` of an ear's triangle blocks it: it is reflex, and not
+// the ear's third vertex `c_`.
+@(private = "file")
+blocks_ear :: #force_inline proc(nodes: []Node, n, c_: ^Node) -> bool {
+	return n != c_ && area(&nodes[n.prev_i], n, &nodes[n.next_i]) >= 0
+}
+
+@(private = "file")
+reflex_index_push_overflow :: proc(r: ^Reflex_Block_Index, nodes: []Node, p_i: Node_Offset, frame: Z_Frame) {
+	p := &nodes[p_i]
+	xy := p.xy
+	r.live_count += 1
+	if !is_finite(xy) {
+		p.z = IN_NON_FINITE
+		append(&r.non_finite, p_i)
+		return
+	}
+	// Try inserting directly into the z-order block where this vertex
+	// belongs if that block has a free slot. Both `min_z` and
+	// `block_max_z` remain monotonically non-decreasing.
+	if len(r.blocks) != 0 {
+		z := z_order(xy, frame)
+		blk := min(first_block_reaching(r.block_max_z[:], z), len(r.blocks) - 1)
+		block := &r.blocks[blk]
+		if block.len < REFLEX_BLOCK_SIZE {
+			slot := blk << REFLEX_BLOCK_SHIFT | int(block.len)
+			r.coords[slot] = xy
+			r.node_offs[slot] = p_i
+			block.len += 1
+			block.min_z = min(block.min_z, z)
+			r.block_max_z[blk] = max(r.block_max_z[blk], z)
+			union_bbox(&block.bbox, xy.xyxy)
+			p.z = i32(slot)
+			return
+		}
+	}
+	p.z = overflow_tag(len(r.overflow_offs))
+	append(&r.overflow_coords, xy)
+	append(&r.overflow_offs, p_i)
+	union_bbox(&r.overflow_bbox, xy.xyxy)
+}
+
+// The first block whose maximum z is not less than `z`; their number for none.
+@(private = "file")
+first_block_reaching :: proc(block_max_z: []i32, z: i32) -> int {
+	lo, hi := 0, len(block_max_z)
+	for lo < hi {
+		mid := (lo + hi) / 2
+		if block_max_z[mid] < z {
+			lo = mid + 1
+		} else {
+			hi = mid
+		}
+	}
+	return lo
+}
+
+// Builds the index from the ring starting at `start_i`, and clears the witness
+// of every node of the ring. Returns true if the ring has no reflex/collinear
+// vertices (i.e. is strictly convex).
+@(private = "file")
+reflex_index_build :: proc(
+	r: ^Reflex_Block_Index,
+	nodes: []Node,
+	start_i: Node_Offset,
+	frame: Z_Frame,
+	order: ^[dynamic]Earcut_Sort_Queue,
+	scratch: ^[dynamic]Earcut_Sort_Queue,
+	witnesses: ^[dynamic]Node_Offset,
+) -> (
+	convex: bool,
+) {
+	clear(order)
+	clear(&r.block_max_z)
+	clear(&r.blocks)
+	clear(&r.coords)
+	clear(&r.node_offs)
+	clear(&r.overflow_coords)
+	clear(&r.overflow_offs)
+	r.overflow_bbox = EMPTY_BBOX
+	clear(&r.non_finite)
+	r.live_count = 0
+
+	if len(witnesses) < len(nodes) {
+		resize(witnesses, len(nodes))
+	}
+
+	p_i := start_i
+	for {
+		witnesses[p_i] = 0
+		p := &nodes[p_i]
+		if area(&nodes[p.prev_i], p, &nodes[p.next_i]) < 0 {
+			p.z = NOT_IN_REFLEX_INDEX
+		} else if is_finite(p.xy) {
+			append(order, Earcut_Sort_Queue{z_order(p.xy, frame), p_i})
+		} else {
+			p.z = IN_NON_FINITE
+			append(&r.non_finite, p_i)
+		}
+		p_i = p.next_i
+		if p_i == start_i {
+			break
+		}
+	}
+
+	r.live_count = len(order) + len(r.non_finite)
+	if r.live_count == 0 {
+		return true
+	}
+	if len(order) == 0 {
+		return false
+	}
+
+	sort_by_z(order[:], scratch)
+
+	n_blocks := div_ceil(len(order), REFLEX_BLOCK_SIZE)
+	reserve(&r.block_max_z, n_blocks)
+	reserve(&r.blocks, n_blocks)
+	resize(&r.coords, n_blocks << REFLEX_BLOCK_SHIFT)
+	resize(&r.node_offs, n_blocks << REFLEX_BLOCK_SHIFT)
+
+	for blk in 0 ..< n_blocks {
+		base := blk << REFLEX_BLOCK_SHIFT
+		chunk := order[base:min(base + REFLEX_BLOCK_SIZE, len(order))]
+		bbox := EMPTY_BBOX
+		for entry, k in chunk {
+			slot := base | k
+			n := &nodes[entry.node]
+			n.z = i32(slot)
+			r.coords[slot] = n.xy
+			r.node_offs[slot] = entry.node
+			union_bbox(&bbox, n.xy.xyxy)
+		}
+		append(&r.block_max_z, chunk[len(chunk) - 1].z)
+		append(&r.blocks, Reflex_Block{min_z = chunk[0].z, len = u32(len(chunk)), bbox = bbox})
+	}
+
+	return false
+}
+
+// Removes `p_i` from its reflex block or overflow list in O(1) via swap-remove.
+@(private = "file")
+reflex_index_remove :: proc(r: ^Reflex_Block_Index, nodes: []Node, p_i: Node_Offset) {
+	z := nodes[p_i].z
+	if z >= 0 {
+		slot := int(z)
+		blk := slot >> REFLEX_BLOCK_SHIFT
+		block := &r.blocks[blk]
+		block.len -= 1
+		last_slot := blk << REFLEX_BLOCK_SHIFT | int(block.len)
+		if slot != last_slot {
+			r.coords[slot] = r.coords[last_slot]
+			moved := r.node_offs[last_slot]
+			r.node_offs[slot] = moved
+			nodes[moved].z = z
+		}
+		if block.len == 0 {
+			block.bbox = EMPTY_BBOX
+		}
+	} else if z != NOT_IN_REFLEX_INDEX && z != IN_NON_FINITE {
+		idx := overflow_idx(z)
+		last_idx := len(r.overflow_offs) - 1
+		unordered_remove(&r.overflow_coords, idx)
+		unordered_remove(&r.overflow_offs, idx)
+		if idx != last_idx {
+			nodes[r.overflow_offs[idx]].z = z
+		}
+		if len(r.overflow_offs) == 0 {
+			r.overflow_bbox = EMPTY_BBOX
+		}
+	} else {
+		return
+	}
+	nodes[p_i].z = NOT_IN_REFLEX_INDEX
+	r.live_count -= 1
+}
+
+// Whether no reflex vertex blocks the ear `a`, `b`, `c_`: 0, or one that does.
+@(private = "file")
+reflex_index_find_blocker :: proc(
+	r: ^Reflex_Block_Index,
+	nodes: []Node,
+	a, b, c_: ^Node,
+	frame: Z_Frame,
+) -> Node_Offset {
+	a_xy, b_xy, c_xy := a.xy, b.xy, c_.xy
+	bbox := triangle_bbox(a_xy, b_xy, c_xy)
+
+	if len(r.blocks) != 0 {
+		start_blk := 0
+		max_z := max(i32)
+		if len(r.blocks) > 1 {
+			max_z = z_order(bbox.zw, frame)
+			start_blk = first_block_reaching(r.block_max_z[:], z_order(bbox.xy, frame))
+		}
+		for &block, offset in r.blocks[start_blk:] {
+			if block.min_z > max_z {
+				break
+			}
+			if !bboxes_touch(block.bbox, bbox) {
+				continue
+			}
+			base := (start_blk + offset) << REFLEX_BLOCK_SHIFT
+			coords := (^[REFLEX_BLOCK_SIZE][2]f64)(raw_data(r.coords[base:][:REFLEX_BLOCK_SIZE]))
+			mask := bbox_mask(coords, bbox, block.len)
+			for mask != 0 {
+				k := intrinsics.count_trailing_zeros(mask)
+				mask &= mask - 1
+				if point_in_triangle_except_first(a_xy, b_xy, c_xy, coords[k]) {
+					n_i := r.node_offs[base + int(k)]
+					if blocks_ear(nodes, &nodes[n_i], c_) {
+						return n_i
+					}
+				}
+			}
+		}
+	}
+
+	if len(r.overflow_offs) != 0 && bboxes_touch(r.overflow_bbox, bbox) {
+		for xy, idx in r.overflow_coords {
+			if xy[0] >= bbox[0] &&
+			   xy[0] <= bbox[2] &&
+			   xy[1] >= bbox[1] &&
+			   xy[1] <= bbox[3] &&
+			   point_in_triangle_except_first(a_xy, b_xy, c_xy, xy) {
+				n_i := r.overflow_offs[idx]
+				if blocks_ear(nodes, &nodes[n_i], c_) {
+					return n_i
+				}
+			}
+		}
+	}
+
+	return reflex_index_find_non_finite_blocker(r, nodes, a_xy, b_xy, c_xy, c_)
+}
+
+// The part of the reflex index's use that the ring's length decides.
+@(private = "file")
+Reflex_Mode :: enum {
+	// No index: `is_ear` walks the ring (tiny rings).
+	None,
+	// A flat list (medium rings).
+	Flat,
+	// The z-order blocks (large rings).
+	Blocks,
+}
+
+// The reflex index of the ring that is cut, for the procedures that change the
+// ring.
+@(private = "file")
+Reflex :: struct {
+	index: ^Reflex_Block_Index, // Borrowed: valid until the ring is cut.
+	mode:  Reflex_Mode,
+	frame: Z_Frame,
+}
+
+// Takes a node out of the index before it leaves the ring.
+@(private = "file")
+reflex_remove :: #force_inline proc(r: ^Reflex, nodes: []Node, p_i: Node_Offset) {
+	if r.mode == .Blocks {
+		reflex_index_remove(r.index, nodes, p_i)
+	} else {
+		reflex_index_remove_flat(r.index, nodes, p_i)
+	}
+}
+
+// Updates the reflex status of a node, whose area is now `p_area`, after a ring
+// neighbor changed.
+@(private = "file")
+reflex_update_vertex :: #force_inline proc(r: ^Reflex, nodes: []Node, p_i: Node_Offset, p_area: f64) {
+	if p_area < 0 {
+		if nodes[p_i].z != NOT_IN_REFLEX_INDEX {
+			reflex_remove(r, nodes, p_i)
+		}
+	} else if nodes[p_i].z == NOT_IN_REFLEX_INDEX {
+		if r.mode == .Blocks {
+			reflex_index_push_overflow(r.index, nodes, p_i, r.frame)
+		} else {
+			reflex_index_push_flat(r.index, nodes, p_i)
+		}
+	}
+}
+
+// Refreshes a live node's reflex status from its current ring neighbors.
+@(private = "file")
+reflex_refresh_vertex :: proc(r: ^Reflex, nodes: []Node, p_i: Node_Offset) {
+	p := &nodes[p_i]
+	reflex_update_vertex(r, nodes, p_i, area(&nodes[p.prev_i], p, &nodes[p.next_i]))
+}
+
+// The corners of the box around a triangle: minimum x and y, maximum x and y.
+@(private = "file")
+triangle_bbox :: #force_inline proc "contextless" (a, b, c_: [2]f64) -> [4]f64 {
+	return {
+		min(a[0], min(b[0], c_[0])),
+		min(a[1], min(b[1], c_[1])),
+		max(a[0], max(b[0], c_[0])),
+		max(a[1], max(b[1], c_[1])),
+	}
+}
+
+@(private = "file")
+bboxes_touch :: #force_inline proc "contextless" (a, b: [4]f64) -> bool {
+	return u8(a[2] >= b[0]) & u8(a[0] <= b[2]) & u8(a[3] >= b[1]) & u8(a[1] <= b[3]) != 0
+}
+
+@(private = "file")
+is_finite :: #force_inline proc "contextless" (xy: [2]f64) -> bool {
+	return abs(xy[0]) < math.INF_F64 && abs(xy[1]) < math.INF_F64
+}
 
 @(private = "file")
 HOLE_BLOCK_SIZE :: 16
@@ -457,6 +968,9 @@ Earcut :: struct {
 	// halves of split polygons waiting to be triangulated, so deeply nested
 	// splits don't grow the call stack
 	split_stack:  [dynamic]Node_Offset, // Owned.
+	// per node, a reflex vertex that blocked its last failed ear test; 0: none
+	witnesses:    [dynamic]Node_Offset, // Owned.
+	reflex_index: Reflex_Block_Index, // Owned.
 	hole_blocks:  Hole_Block_Index, // Owned.
 	allocator:    runtime.Allocator,
 }
@@ -471,6 +985,8 @@ earcut_make :: proc(allocator := context.allocator) -> Earcut {
 		sort_queue = make([dynamic]Earcut_Sort_Queue, allocator),
 		sort_scratch = make([dynamic]Earcut_Sort_Queue, allocator),
 		split_stack = make([dynamic]Node_Offset, allocator),
+		witnesses = make([dynamic]Node_Offset, allocator),
+		reflex_index = reflex_index_make(allocator),
 		hole_blocks = hole_block_index_make(allocator),
 		allocator = allocator,
 	}
@@ -483,6 +999,8 @@ earcut_destroy :: proc(e: ^Earcut) {
 	delete(e.sort_queue)
 	delete(e.sort_scratch)
 	delete(e.split_stack)
+	delete(e.witnesses)
+	reflex_index_destroy(&e.reflex_index)
 	hole_block_index_destroy(&e.hole_blocks)
 	e^ = {}
 }
@@ -506,7 +1024,7 @@ earcut_reset :: proc(e: ^Earcut, capacity: int) {
 // - a hole index greater than the number of vertices, or less than the one
 //   before it.
 // - more than 2^31 vertices, or so many that the node storage could pass
-//   `NODE_INDEX_MAX`: more than about 35 million vertices, counting each hole
+//   `NODE_INDEX_MAX`: more than about 44 million vertices, counting each hole
 //   twice.
 // - more than 20 holes with a leftmost x of NaN among them, where the hole sort
 //   finds its comparisons inconsistent.
@@ -564,12 +1082,10 @@ earcut_run :: proc(e: ^Earcut, data: [][2]f64, hole_indices: []u32, triangles_ou
 		}
 	}
 
-	min_x := 0.0
-	min_y := 0.0
-	inv_size := 0.0
+	frame: Z_Frame
 
-	// if the shape is not too simple, we'll use z-order curve hash later; calculate polygon bbox
-	if len(data) > 80 {
+	// if the shape is large enough, we'll use z-order blocked reflex indexing later; calculate polygon bbox
+	if len(data) > 160 {
 		x0, y0 := data[0][0], data[0][1]
 		mnx, mny, mxx, mxy := x0, y0, x0, y0
 		for p in data[1:outer_len] {
@@ -579,29 +1095,23 @@ earcut_run :: proc(e: ^Earcut, data: [][2]f64, hole_indices: []u32, triangles_ou
 			mxx = max(mxx, x)
 			mxy = max(mxy, y)
 		}
-		min_x = mnx
-		min_y = mny
-		// minX, minY and invSize are later used to transform coords into integers for z-order calculation
-		inv_size = max(mxx - mnx, mxy - mny)
-		if inv_size != 0 {
-			inv_size = 32767.0 / inv_size
+		frame.min = {mnx, mny}
+		frame.inv_size = max(mxx - mnx, mxy - mny)
+		if frame.inv_size != 0 {
+			frame.inv_size = 32767.0 / frame.inv_size
 		}
 	}
 
 	clear(&e.split_stack)
 	ear_i := outer_node_i
 	for {
-		earcut_linked(
-			&e.nodes,
-			ear_i,
-			triangles_out,
-			min_x,
-			min_y,
-			inv_size,
-			&e.sort_queue,
-			&e.sort_scratch,
-			&e.split_stack,
-		)
+		if frame.inv_size != 0 {
+			earcut_linked(.Blocks, e, ear_i, triangles_out, frame)
+		} else if len(e.nodes) > 20 {
+			earcut_linked(.Flat, e, ear_i, triangles_out, frame)
+		} else {
+			earcut_linked(.None, e, ear_i, triangles_out, frame)
+		}
 		ear_i = pop_safe(&e.split_stack) or_break
 	}
 }
@@ -635,7 +1145,8 @@ earcut_linked_list :: proc(
 
 	last := &e.nodes[last_i]
 	if equals(last, &e.nodes[last.next_i]) {
-		_, last_i = remove_node(e.nodes[:], last)
+		last_i = last.next_i
+		remove_node(e.nodes[:], last.prev_i, last_i)
 	}
 	return last_i
 }
@@ -693,7 +1204,7 @@ earcut_eliminate_holes :: proc(
 
 	// Collapse collinear/coincident points across the whole merged ring
 	// once before clipping.
-	filtered_i, _ = filter_points(e.nodes[:], outer_node_i, 0, nil)
+	filtered_i, _ = filter_points(e.nodes[:], outer_node_i, 0, nil, nil)
 	return filtered_i, true
 }
 
@@ -723,74 +1234,50 @@ compare_x_y_slope :: proc(a_entry, b_entry: Earcut_Queue, nodes: []Node) -> slic
 	return ordering if ok else .Equal
 }
 
-// main ear slicing loop which triangulates a polygon (given as a linked list)
+// Whether the vertex `w_i`, which blocked the ear `a`, `b`, `c_` before, still
+// does.
 @(private = "file")
-earcut_linked :: proc(
-	nodes: ^[dynamic]Node,
-	ear_i: Node_Offset,
-	triangles: ^[dynamic]u32,
-	min_x: f64,
-	min_y: f64,
-	inv_size: f64,
-	sort_queue: ^[dynamic]Earcut_Sort_Queue,
-	sort_scratch: ^[dynamic]Earcut_Sort_Queue,
-	split_stack: ^[dynamic]Node_Offset,
-) {
-	if inv_size != 0 {
-		earcut_linked_impl(
-			true,
-			nodes,
-			ear_i,
-			triangles,
-			min_x,
-			min_y,
-			inv_size,
-			sort_queue,
-			sort_scratch,
-			split_stack,
-		)
-	} else {
-		earcut_linked_impl(
-			false,
-			nodes,
-			ear_i,
-			triangles,
-			min_x,
-			min_y,
-			inv_size,
-			sort_queue,
-			sort_scratch,
-			split_stack,
-		)
-	}
+witness_still_blocks :: #force_inline proc(nodes: []Node, a, b, c_: ^Node, w_i: Node_Offset) -> bool {
+	w := &nodes[w_i]
+	return(
+		nodes[w.prev_i].next_i == w_i &&
+		point_in_triangle_except_first(a.xy, b.xy, c_.xy, w.xy) &&
+		blocks_ear(nodes, w, c_) \
+	)
 }
 
+// main ear slicing loop which triangulates a polygon (given as a linked list)
 @(private = "file")
-earcut_linked_impl :: proc(
-	$HASHED: bool,
-	nodes: ^[dynamic]Node,
-	ear_i: Node_Offset,
-	triangles: ^[dynamic]u32,
-	min_x: f64,
-	min_y: f64,
-	inv_size: f64,
-	sort_queue: ^[dynamic]Earcut_Sort_Queue,
-	sort_scratch: ^[dynamic]Earcut_Sort_Queue,
-	split_stack: ^[dynamic]Node_Offset,
-) {
-	ear_i := ear_i
+earcut_linked :: proc($MODE: Reflex_Mode, e: ^Earcut, ear_i: Node_Offset, triangles: ^[dynamic]u32, frame: Z_Frame) {
+	build_index :: proc(e: ^Earcut, start_i: Node_Offset, frame: Z_Frame) -> (convex: bool) {
+		when MODE == .Blocks {
+			return reflex_index_build(
+				&e.reflex_index,
+				e.nodes[:],
+				start_i,
+				frame,
+				&e.sort_queue,
+				&e.sort_scratch,
+				&e.witnesses,
+			)
+		} else {
+			return reflex_index_build_flat(&e.reflex_index, e.nodes[:], start_i, &e.witnesses)
+		}
+	}
 
-	// interlink polygon nodes in z-order
-	when HASHED {
-		index_curve(nodes[:], ear_i, min_x, min_y, inv_size, sort_queue, sort_scratch)
+	ear_i := ear_i
+	nodes := e.nodes[:]
+	reflex := Reflex{&e.reflex_index, MODE, frame}
+
+	// A strictly convex ring has no vertex that could block an ear.
+	convex := false
+	when MODE != .None {
+		convex = build_index(e, ear_i, frame)
 	}
 
 	stop_i := ear_i
 	cured := false
-	// a strictly convex ring has no vertex that could block an ear, so skip the point
-	// checks until a candidate fails; without this, a big convex ring is cut as one fan
-	// of long triangles and each hashed check scans O(n) points
-	convex := HASHED && is_convex(nodes[:], ear_i)
+	just_clipped := false
 
 	// iterate through ears, slicing them one by one
 	for {
@@ -798,38 +1285,71 @@ earcut_linked_impl :: proc(
 		if ear.prev_i == ear.next_i {
 			break
 		}
-
-		cut: bool
-		prev, next: ^Node
-		if HASHED && convex {
-			a, c := &nodes[ear.prev_i], &nodes[ear.next_i]
-			cut, prev, next = area(a, ear, c) < 0, a, c
-		} else if HASHED {
-			cut, prev, next = is_ear_hashed(nodes[:], ear, min_x, min_y, inv_size)
-		} else {
-			cut, prev, next = is_ear(nodes[:], ear)
+		prev_i := ear.prev_i
+		next_i := ear.next_i
+		prev := &nodes[prev_i]
+		next := &nodes[next_i]
+		ear_area := area(prev, ear, next)
+		if MODE != .None && just_clipped && !convex {
+			reflex_update_vertex(&reflex, nodes, ear_i, ear_area)
+			convex = e.reflex_index.live_count == 0
 		}
-		if cut {
-			// cut off the triangle
-			append(triangles, node_index(prev))
-			append(triangles, node_index(ear))
-			append(triangles, node_index(next))
-			remove_node(nodes[:], ear)
+		just_clipped = false
 
-			ear_i = ear.next_i
-			stop_i = ear_i
+		is_valid_ear := ear_area < 0
+		if is_valid_ear && !convex {
+			when MODE == .None {
+				is_valid_ear = is_ear(nodes, prev, ear, next)
+			} else {
+				witness := &e.witnesses[ear_i]
+				if witness^ != 0 && witness_still_blocks(nodes, prev, ear, next, witness^) {
+					is_valid_ear = false
+				} else {
+					when MODE == .Blocks {
+						blocker_i := reflex_index_find_blocker(&e.reflex_index, nodes, prev, ear, next, frame)
+					} else {
+						blocker_i := reflex_index_find_blocker_flat(&e.reflex_index, nodes, prev, ear, next)
+					}
+					if blocker_i != 0 {
+						witness^ = blocker_i
+						is_valid_ear = false
+					}
+				}
+			}
+		}
+		if is_valid_ear {
+			// cut off the triangle
+			append(triangles, node_index(prev), node_index(ear), node_index(next))
+
+			remove_node(nodes, prev_i, next_i)
+			when MODE != .None {
+				if !convex {
+					reflex_update_vertex(&reflex, nodes, prev_i, area(&nodes[prev.prev_i], prev, next))
+					convex = e.reflex_index.live_count == 0
+					just_clipped = !convex
+				}
+			}
+
+			ear_i, stop_i = next_i, next_i
 			continue
 		}
 
-		convex = false
-		ear_i = ear.next_i
+		when MODE != .None {
+			if convex {
+				// Only possible on self-intersecting rings where every initial vertex had negative area.
+				convex = build_index(e, ear_i, frame)
+			}
+		}
+		ear_i = next_i
 
 		// if we looped through the whole remaining polygon and can't find any more ears
 		if ear_i == stop_i {
+			reflex_or_nil := &reflex if MODE != .None && !convex else nil
+
 			// Filtering a point can expose another removable point or a new
 			// ear, so keep clipping while filtering makes progress.
 			filtered_out: bool
-			ear_i, filtered_out = filter_points(nodes[:], ear_i, 0, nil)
+			ear_i, filtered_out = filter_points(nodes, ear_i, 0, nil, reflex_or_nil)
 			if filtered_out {
 				stop_i = ear_i
 				continue
@@ -838,167 +1358,55 @@ earcut_linked_impl :: proc(
 			// Cure local self-intersections once before falling back to a
 			// polygon split.
 			if !cured {
-				ear_i = cure_local_intersections(nodes[:], ear_i, triangles)
+				ear_i = cure_local_intersections(nodes, ear_i, triangles, reflex_or_nil)
 				stop_i = ear_i
 				cured = true
 				continue
 			}
 
-			split_earcut(nodes, ear_i, split_stack)
+			split_earcut(&e.nodes, ear_i, &e.split_stack)
 			break
 		}
 	}
 }
 
-// check whether every vertex of a ring is strictly convex
+// Whether no other vertex blocks the convex ear `a`, `b`, `c_`.
 @(private = "file")
-is_convex :: proc(nodes: []Node, start_i: Node_Offset) -> bool {
-	p_i := start_i
-	for {
-		p := &nodes[p_i]
-		if area(&nodes[p.prev_i], p, &nodes[p.next_i]) >= 0 {
-			return false
-		}
-		p_i = p.next_i
-		if p_i == start_i {
-			return true
-		}
-	}
-}
+is_ear :: proc(nodes: []Node, a, b, c_: ^Node) -> bool {
+	bbox := triangle_bbox(a.xy, b.xy, c_.xy)
 
-// check whether a polygon node forms a valid ear with adjacent nodes
-@(private = "file")
-is_ear :: proc(nodes: []Node, ear: ^Node) -> (bool, ^Node, ^Node) {
-	b := ear
-	a := &nodes[b.prev_i]
-	c := &nodes[b.next_i]
-
-	if area(a, b, c) >= 0 {
-		// reflex, can't be an ear
-		return false, a, c
-	}
-
-	// now make sure we don't have other points inside the potential ear
-
-	// triangle bbox for z-order range
-	x0 := min(a.xy[0], min(b.xy[0], c.xy[0]))
-	y0 := min(a.xy[1], min(b.xy[1], c.xy[1]))
-	x1 := max(a.xy[0], max(b.xy[0], c.xy[0]))
-	y1 := max(a.xy[1], max(b.xy[1], c.xy[1]))
-
-	p := &nodes[c.next_i]
-	p_prev := &nodes[p.prev_i]
+	p := &nodes[c_.next_i]
+	p_prev := c_
 	for p != a {
 		p_next := &nodes[p.next_i]
-		if (p.xy[0] >= x0 && p.xy[0] <= x1 && p.xy[1] >= y0 && p.xy[1] <= y1) &&
-		   point_in_triangle_except_first(a.xy, b.xy, c.xy, p.xy) &&
+		if (p.xy[0] >= bbox[0] && p.xy[0] <= bbox[2] && p.xy[1] >= bbox[1] && p.xy[1] <= bbox[3]) &&
+		   point_in_triangle_except_first(a.xy, b.xy, c_.xy, p.xy) &&
 		   area(p_prev, p, p_next) >= 0 {
-			return false, a, c
+			return false
 		}
 		p_prev, p = p, p_next
 	}
-	return true, a, c
+	return true
 }
 
-// The node at `i`, or nil for 0.
+// go through all polygon nodes and cure small local self-intersections; `reflex` nil for none
 @(private = "file")
-node_or_nil :: proc(nodes: []Node, i: Node_Offset) -> ^Node {
-	return &nodes[i] if i != 0 else nil
-}
-
-@(private = "file")
-is_ear_hashed :: proc(nodes: []Node, ear: ^Node, min_x: f64, min_y: f64, inv_size: f64) -> (bool, ^Node, ^Node) {
-	b := ear
-	a := &nodes[b.prev_i]
-	c := &nodes[b.next_i]
-
-	if area(a, b, c) >= 0 {
-		// reflex, can't be an ear
-		return false, a, c
-	}
-
-	a_xy := a.xy
-	b_xy := b.xy
-	c_xy := c.xy
-
-	// triangle bbox
-	xy_min := [2]f64{min(a_xy[0], min(b_xy[0], c_xy[0])), min(a_xy[1], min(b_xy[1], c_xy[1]))}
-	xy_max := [2]f64{max(a_xy[0], max(b_xy[0], c_xy[0])), max(a_xy[1], max(b_xy[1], c_xy[1]))}
-
-	// z-order range for the current triangle bbox
-	min_z := z_order(xy_min, min_x, min_y, inv_size)
-	max_z := z_order(xy_max, min_x, min_y, inv_size)
-
-	// Walk both z-order directions interleaved: the two pointer chases are
-	// independent, so the CPU keeps two loads in flight instead of one on this
-	// latency-bound traversal. Any hit returns immediately, so the visit order
-	// does not change the result.
-	//
-	// `point_in_triangle_except_first` already rejects points coinciding with
-	// `a`, so only the shared `c` vertex needs an identity check.
-	o_n := node_or_nil(nodes, ear.next_z_i)
-	o_p := node_or_nil(nodes, ear.prev_z_i)
-	for o_n != nil && o_p != nil {
-		n, p := o_n, o_p
-		if n.z > max_z || p.z < min_z {
-			break
-		}
-		if n != c &&
-		   point_in_triangle_except_first(a_xy, b_xy, c_xy, n.xy) &&
-		   area(&nodes[n.prev_i], n, &nodes[n.next_i]) >= 0 {
-			return false, a, c
-		}
-		if p != c &&
-		   point_in_triangle_except_first(a_xy, b_xy, c_xy, p.xy) &&
-		   area(&nodes[p.prev_i], p, &nodes[p.next_i]) >= 0 {
-			return false, a, c
-		}
-		o_n = node_or_nil(nodes, n.next_z_i)
-		o_p = node_or_nil(nodes, p.prev_z_i)
-	}
-
-	// drain the remaining increasing z-order side
-	for o_n != nil {
-		n := o_n
-		if n.z > max_z {
-			break
-		}
-		if n != c &&
-		   point_in_triangle_except_first(a_xy, b_xy, c_xy, n.xy) &&
-		   area(&nodes[n.prev_i], n, &nodes[n.next_i]) >= 0 {
-			return false, a, c
-		}
-		o_n = node_or_nil(nodes, n.next_z_i)
-	}
-
-	// drain the remaining decreasing z-order side
-	for o_p != nil {
-		p := o_p
-		if p.z < min_z {
-			break
-		}
-		if p != c &&
-		   point_in_triangle_except_first(a_xy, b_xy, c_xy, p.xy) &&
-		   area(&nodes[p.prev_i], p, &nodes[p.next_i]) >= 0 {
-			return false, a, c
-		}
-		o_p = node_or_nil(nodes, p.prev_z_i)
-	}
-
-	return true, a, c
-}
-
-// go through all polygon nodes and cure small local self-intersections
-@(private = "file")
-cure_local_intersections :: proc(nodes: []Node, start_i: Node_Offset, triangles: ^[dynamic]u32) -> Node_Offset {
+cure_local_intersections :: proc(
+	nodes: []Node,
+	start_i: Node_Offset,
+	triangles: ^[dynamic]u32,
+	reflex: ^Reflex,
+) -> Node_Offset {
 	start_i := start_i
 	p_i := start_i
 	cured := false
 	for {
 		p := &nodes[p_i]
-		p_next := &nodes[p.next_i]
+		p_next_i := p.next_i
+		p_next := &nodes[p_next_i]
 		b_i := p_next.next_i
-		a := &nodes[p.prev_i]
+		a_i := p.prev_i
+		a := &nodes[a_i]
 		b := &nodes[b_i]
 
 		if !equals(a, b) &&
@@ -1008,8 +1416,16 @@ cure_local_intersections :: proc(nodes: []Node, start_i: Node_Offset, triangles:
 			append(triangles, node_index(a), node_index(p), node_index(b))
 
 			b_next_i := b.next_i
-			remove_node(nodes, p)
-			remove_node(nodes, p_next)
+			if reflex != nil {
+				reflex_remove(reflex, nodes, p_i)
+				reflex_remove(reflex, nodes, p_next_i)
+			}
+			remove_node(nodes, p.prev_i, p.next_i)
+			remove_node(nodes, p_next.prev_i, p_next.next_i)
+			if reflex != nil {
+				reflex_refresh_vertex(reflex, nodes, a_i)
+				reflex_refresh_vertex(reflex, nodes, b_i)
+			}
 
 			p_i, start_i = b_next_i, b_i
 			cured = true
@@ -1019,7 +1435,7 @@ cure_local_intersections :: proc(nodes: []Node, start_i: Node_Offset, triangles:
 
 		if p_i == start_i {
 			if cured {
-				filtered_i, _ := filter_points(nodes, p_i, 0, nil)
+				filtered_i, _ := filter_points(nodes, p_i, 0, nil, reflex)
 				return filtered_i
 			}
 			return p_i
@@ -1047,9 +1463,9 @@ split_earcut :: proc(nodes: ^[dynamic]Node, start_i: Node_Offset, split_stack: ^
 
 				// filter colinear points around the cuts
 				end_i := nodes[ai].next_i
-				ai, _ = filter_points(nodes[:], ai, end_i, nil)
+				ai, _ = filter_points(nodes[:], ai, end_i, nil, nil)
 				end_i = nodes[ci].next_i
-				ci, _ = filter_points(nodes[:], ci, end_i, nil)
+				ci, _ = filter_points(nodes[:], ci, end_i, nil, nil)
 
 				// queue both halves for earcut, a on top so it's triangulated first
 				append(split_stack, ci, ai)
@@ -1066,41 +1482,6 @@ split_earcut :: proc(nodes: ^[dynamic]Node, start_i: Node_Offset, split_stack: ^
 	}
 }
 
-// interlink polygon nodes in z-order
-@(private = "file")
-index_curve :: proc(
-	nodes: []Node,
-	start_i: Node_Offset,
-	min_x: f64,
-	min_y: f64,
-	inv_size: f64,
-	order: ^[dynamic]Earcut_Sort_Queue,
-	scratch: ^[dynamic]Earcut_Sort_Queue,
-) {
-	clear(order)
-	p_i := start_i
-	p := &nodes[p_i]
-
-	for {
-		// `z` temporarily holds the hole block id during hole elimination.
-		p.z = z_order(p.xy, min_x, min_y, inv_size)
-		append(order, Earcut_Sort_Queue{p.z, p_i})
-		p_i = p.next_i
-		p = &nodes[p_i]
-		if p_i == start_i {
-			break
-		}
-	}
-
-	sort_by_z(order[:], scratch)
-
-	for entry, idx in order {
-		q := &nodes[entry.node]
-		q.prev_z_i = order[idx - 1].node if idx > 0 else 0
-		q.next_z_i = order[idx + 1].node if idx + 1 < len(order) else 0
-	}
-}
-
 // Sort a large z-order queue with four stable byte-wise radix passes.
 @(private = "file")
 sort_by_z :: proc(order: []Earcut_Sort_Queue, scratch: ^[dynamic]Earcut_Sort_Queue) {
@@ -1108,8 +1489,8 @@ sort_by_z :: proc(order: []Earcut_Sort_Queue, scratch: ^[dynamic]Earcut_Sort_Que
 	n := len(order)
 	if n < RADIX_MIN_LEN {
 		// Which of the nodes of one z comes first never changes a triangle:
-		// `is_ear_hashed` visits every node between two z values whatever their
-		// order, and answers only whether one blocks.
+		// `reflex_index_find_blocker` looks at every node between two z values
+		// whatever their order, and only whether one blocks matters.
 		support.sort_unstable_by_key(order, proc(entry: Earcut_Sort_Queue) -> i32 {return entry.z})
 		return
 	}
@@ -1310,7 +1691,7 @@ heal_bridge :: proc(
 	// leave bridge2 alone: dropping it as collinear would leave bridge lying on the
 	// healed edge, where a later hole could bridge into it from outside its sector
 	start_i := nodes[bridge_reverse_i].prev_i
-	filter_points(nodes, start_i, bridge_reverse_i, blocks)
+	filter_points(nodes, start_i, bridge_reverse_i, blocks, nil)
 
 	// likewise, if bridge lies strictly between its prev and hole, healing would drop it
 	// and leave bridge2 on the healed edge; skip the heal then (a spike at bridge, e.g.
@@ -1326,7 +1707,7 @@ heal_bridge :: proc(
 	}
 
 	end_i := bridge.next_i
-	filtered_i, _ := filter_points(nodes, bridge_i, end_i, blocks)
+	filtered_i, _ := filter_points(nodes, bridge_i, end_i, blocks, nil)
 	return filtered_i
 }
 
@@ -1595,13 +1976,14 @@ sector_contains_sector :: proc(nodes: []Node, m: ^Node, p: ^Node) -> bool {
 	return area(&nodes[m.prev_i], m, &nodes[p.prev_i]) < 0 && area(&nodes[p.next_i], m, &nodes[m.next_i]) < 0
 }
 
-// eliminate colinear or duplicate points; `end_i` 0 for the whole ring, `blocks` nil for none
+// eliminate colinear or duplicate points; `end_i` 0 for the whole ring, `blocks` and `reflex` nil for none
 @(private = "file")
 filter_points :: proc(
 	nodes: []Node,
 	start_i: Node_Offset,
 	end_i: Node_Offset,
 	blocks: ^Hole_Block_Index,
+	reflex: ^Reflex,
 ) -> (
 	Node_Offset,
 	bool,
@@ -1624,7 +2006,16 @@ filter_points :: proc(
 				prev := &nodes[p.prev_i]
 				hole_block_index_grow(blocks, int(prev.z), p_next.xy)
 			}
-			p_i, _ = remove_node(nodes, p)
+			prev_i, next_i := p.prev_i, p.next_i
+			if reflex != nil {
+				reflex_remove(reflex, nodes, p_i)
+			}
+			remove_node(nodes, prev_i, next_i)
+			if reflex != nil {
+				reflex_refresh_vertex(reflex, nodes, prev_i)
+				reflex_refresh_vertex(reflex, nodes, next_i)
+			}
+			p_i = prev_i
 			again = true
 		} else if full || p_i != end_i {
 			p_i = p.next_i
@@ -1687,45 +2078,46 @@ insert_node :: proc(nodes: ^[dynamic]Node, i: u32, xy: [2]f64, last: Node_Offset
 	return p_i
 }
 
+// Unlinks the nodes between two of a ring.
 @(private = "file")
-remove_node :: proc(nodes: []Node, n: ^Node) -> (prev_i, next_i: Node_Offset) {
-	// Each write is its own statement, so the z-neighbor writes are right even
-	// when a z-neighbor coincides with the ring neighbor, and no equality
-	// branch is needed.
-	nodes[n.prev_i].next_i = n.next_i
-	nodes[n.next_i].prev_i = n.prev_i
-	if n.prev_z_i != 0 {
-		nodes[n.prev_z_i].next_z_i = n.next_z_i
-	}
-	if n.next_z_i != 0 {
-		nodes[n.next_z_i].prev_z_i = n.prev_z_i
-	}
-
-	return n.prev_i, n.next_i
+remove_node :: #force_inline proc(nodes: []Node, prev_i, next_i: Node_Offset) {
+	nodes[prev_i].next_i = next_i
+	nodes[next_i].prev_i = prev_i
 }
 
 // signed area of a polygon ring (twice the geometric area)
 @(private = "file")
 signed_area :: proc(data: [][2]f64) -> f64 {
 	assert(len(data) != 0)
-	bx, by := data[len(data) - 1][0], data[len(data) - 1][1]
+	// Measure Y relative to the ring to avoid cancellation far from the origin.
+	y0 := data[0][1]
+	bx, by := data[len(data) - 1][0], data[len(data) - 1][1] - y0
 	sum := 0.0
 	for d in data {
-		ax, ay := d[0], d[1]
+		ax, ay := d[0], d[1] - y0
 		sum += (bx - ax) * (ay + by)
 		bx, by = ax, ay
 	}
 	return sum
 }
 
-// z-order of a point given coords and inverse of the longer side of data bbox
+// What transforms coordinates into integers for the z-order.
 @(private = "file")
-z_order :: proc(xy: [2]f64, min_x: f64, min_y: f64, inv_size: f64) -> i32 {
+Z_Frame :: struct {
+	// The outer ring's smallest x and y.
+	min:      [2]f64,
+	// The inverse of the longer side of the outer ring's box, times 32767; 0 for
+	// a ring that takes no z-order.
+	inv_size: f64,
+}
+
+// z-order of a point
+@(private = "file")
+z_order :: proc(xy: [2]f64, frame: Z_Frame) -> i32 {
 	// coords are transformed into non-negative 15-bit integer range
-	x_scaled := (xy[0] - min_x) * inv_size
-	y_scaled := (xy[1] - min_y) * inv_size
-	x := support.saturating_cast(u32, x_scaled)
-	y := support.saturating_cast(u32, y_scaled)
+	scaled := (xy - frame.min) * frame.inv_size
+	x := min(support.saturating_cast(u32, scaled[0]), 32767)
+	y := min(support.saturating_cast(u32, scaled[1]), 32767)
 
 	x = (x | (x << 8)) & 0x00FF00FF
 	x = (x | (x << 4)) & 0x0F0F0F0F

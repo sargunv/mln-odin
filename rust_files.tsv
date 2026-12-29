@@ -1997,7 +1997,7 @@ third_party/buffa/types_test.odin	buffa 0.9.2 src/types.rs	Apache-2.0
 third_party/cheap_ruler/distance_unit.odin	cheap-ruler 0.4.0 src/distance_unit.rs	ISC
 third_party/cheap_ruler/distance_unit_test.odin	cheap-ruler 0.4.0 src/distance_unit.rs	ISC
 third_party/cheap_ruler/lib.odin	cheap-ruler 0.4.0 src/lib.rs	ISC
-third_party/earcut/lib.odin	earcut 0.4.12 src/lib.rs	MIT OR Apache-2.0
+third_party/earcut/lib.odin	earcut 0.4.13 src/lib.rs	MIT OR Apache-2.0
 third_party/etagere/allocator.odin	etagere 0.3.0 src/allocator.rs	MIT OR Apache-2.0
 third_party/etagere/allocator_test.odin	etagere 0.3.0 src/allocator.rs	MIT OR Apache-2.0
 third_party/etagere/allocator_test.odin	etagere 0.3.0 src/lib.rs	MIT OR Apache-2.0
@@ -3365,7 +3365,7 @@ cheap-ruler	0.4.0	ISC	third_party/cheap_ruler/LICENSE
 chrono	0.4.45	MIT OR Apache-2.0	third_party/opening_hours_syntax/licenses/chrono/LICENSE.txt	
 compact-calendar	2.1.6	MIT OR Apache-2.0	third_party/opening_hours/LICENSE-APACHE third_party/opening_hours/LICENSE-MIT	those of its repository at 0305f536a, the same as opening-hours': the published crate has no license file
 dispatch2	0.3.1	Zlib OR Apache-2.0 OR MIT	sys/darwin/licenses/dispatch2/LICENSE-MIT sys/darwin/licenses/dispatch2/LICENSE.md	LICENSE.md is its repository's at 8852b4241 and has no license's text: LICENSE-MIT is the standard text with the crate's authors
-earcut	0.4.12	MIT OR Apache-2.0	third_party/earcut/LICENSE-APACHE third_party/earcut/LICENSE-ISC third_party/earcut/LICENSE-MIT	
+earcut	0.4.13	MIT OR Apache-2.0	third_party/earcut/LICENSE-APACHE third_party/earcut/LICENSE-ISC third_party/earcut/LICENSE-MIT	
 etagere	0.3.0	MIT OR Apache-2.0	third_party/etagere/LICENSE-APACHE third_party/etagere/LICENSE-MIT	
 euclid	0.22.14	MIT OR Apache-2.0	third_party/etagere/licenses/euclid/COPYRIGHT third_party/etagere/licenses/euclid/LICENSE-APACHE third_party/etagere/licenses/euclid/LICENSE-MIT	
 fast-mvt	0.8.1	MIT OR Apache-2.0	third_party/fast_mvt/LICENSE-APACHE third_party/fast_mvt/LICENSE-MIT	
