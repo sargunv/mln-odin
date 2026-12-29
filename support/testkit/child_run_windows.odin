@@ -1,13 +1,15 @@
 package mln_support_testkit
 
 import "core:os"
+import "core:unicode/utf8"
 
-// Runs `exe argument` with the environment `env` in the directory `work_path`,
-// its output written to the two files, and waits for it to end. `exited` is false
+// Runs `exe` with the arguments, the environment `env` and the directory
+// `work_path`, its output written to the two files, and waits for it to end. `exited` is false
 // when an exception ended it. `problem` says why it couldn't run.
-@(private, require_results)
+@(require_results)
 child_wait :: proc(
-	exe, argument: string,
+	exe: string,
+	arguments: []string,
 	env: []string,
 	stdout_path, stderr_path, work_path: string,
 ) -> (
@@ -16,7 +18,8 @@ child_wait :: proc(
 	problem: string,
 ) {
 	run :: proc(
-		exe, argument: string,
+		exe: string,
+		arguments: []string,
 		env: []string,
 		stdout_path, stderr_path, work_path: string,
 	) -> (
@@ -24,17 +27,30 @@ child_wait :: proc(
 		err: os.Error,
 	) {
 		OUTPUT :: os.File_Flags{.Write, .Create, .Trunc, .Inheritable}
+		command := make([dynamic]string, context.temp_allocator)
+		append(&command, exe)
+		append(&command, ..arguments)
 		stdout := os.open(stdout_path, OUTPUT) or_return
 		defer os.close(stdout)
 		stderr := os.open(stderr_path, OUTPUT) or_return
 		defer os.close(stderr)
 		process := os.process_start(
-			{working_dir = work_path, command = {exe, argument}, env = env, stdout = stdout, stderr = stderr},
+			{working_dir = work_path, command = command[:], env = env, stdout = stdout, stderr = stderr},
 		) or_return
 		state := os.process_wait(process) or_return
 		return state.exit_code, nil
 	}
-	code, err := run(exe, argument, env, stdout_path, stderr_path, work_path)
+	// Windows' arguments and variables are UTF-16. core:os starts a child whose variables
+	// it can't convert with this process's instead, and a test's child that doesn't learn
+	// that it is one starts another.
+	for texts in ([2][]string{arguments, env}) {
+		for text in texts {
+			if !utf8.valid_string(text) {
+				return 0, false, "an argument or a variable isn't UTF-8"
+			}
+		}
+	}
+	code, err := run(exe, arguments, env, stdout_path, stderr_path, work_path)
 	if err != nil {
 		return 0, false, os.error_string(err)
 	}

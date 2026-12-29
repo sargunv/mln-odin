@@ -114,7 +114,7 @@ child_run :: proc(
 	problem: string
 	run.exit_code, run.exited, problem = child_wait(
 		exe,
-		strings.to_string(names),
+		{strings.to_string(names)},
 		full_env[:],
 		stdout_path,
 		stderr_path,

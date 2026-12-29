@@ -19,7 +19,8 @@ Temp_Dir :: struct {
 // A new directory in the system's temporary directory (`$TMPDIR`). Returns
 // memory from `allocator`; free it with `temp_dir_destroy`.
 temp_dir_make :: proc(allocator := context.allocator) -> (dir: Temp_Dir, err: os.Error) {
-	dir.path = os.make_directory_temp("", TEMP_PREFIX + "*", allocator) or_return
+	path := os.make_directory_temp("", TEMP_PREFIX + "*", context.temp_allocator) or_return
+	dir.path = os.replace_path_separators(path, '/', allocator) or_return
 	dir.allocator = allocator
 	return
 }

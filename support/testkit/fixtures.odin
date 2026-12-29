@@ -1,9 +1,11 @@
 package mln_support_testkit
 
-// Paths of the files that tests read, in place in the repository.
+// Paths of the files that tests read, in place in the repository. They have a `/`
+// between directories on every system.
 
 import "base:runtime"
 import "core:os"
+import "core:path/slashpath"
 import "core:strings"
 import "core:testing"
 
@@ -37,8 +39,7 @@ repo_root :: proc(allocator := context.temp_allocator) -> string {
 crate_file :: proc(crate_dir: string, rel: string, allocator := context.temp_allocator) -> string {
 	root := repo_root(context.temp_allocator)
 	here := strings.has_prefix(crate_dir if crate_dir != "" else rel, "third_party/")
-	path, _ := os.join_path({root, "" if here else "upstream", crate_dir, rel}, allocator)
-	return path
+	return slashpath.join({root, "" if here else "upstream", crate_dir, rel}, allocator)
 }
 
 // The path of `rel` beside the calling file, such as "testdata/x.json". Under
@@ -51,11 +52,9 @@ package_file :: proc(rel: string, allocator := context.temp_allocator, loc := #c
 	if override != "" &&
 	   strings.has_prefix(dir, compiled) &&
 	   (len(dir) == len(compiled) || dir[len(compiled)] == '/') {
-		path, _ := os.join_path({override, dir[len(compiled):], rel}, allocator)
-		return path
+		return slashpath.join({override, dir[len(compiled):], rel}, allocator)
 	}
-	path, _ := os.join_path({dir, rel}, allocator)
-	return path
+	return slashpath.join({dir, rel}, allocator)
 }
 
 // Reads the file `rel` of the crate at `crate_dir` (see `crate_file`). A file

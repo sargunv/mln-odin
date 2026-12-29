@@ -70,7 +70,7 @@ port__testkit__child_run_gives_the_child_a_directory_of_its_own :: proc(t: ^test
 	if !ok {
 		return
 	}
-	expect_output(t, run, "\ndirectory: /")
+	expect_output(t, run, "\ndirectory: ")
 	expect_output(t, run, "/work, 0 files\n")
 	testing.expectf(t, !strings.contains(run.output, here), "the child ran in %s:\n%s", here, run.output)
 }
@@ -86,5 +86,6 @@ port__testkit__fixture__print_environment :: proc(t: ^testing.T) {
 	log.infof("\nhome: %s\n", os.get_env("HOME", context.temp_allocator))
 	directory, _ := os.get_working_directory(context.temp_allocator)
 	files, _ := os.read_all_directory_by_path(directory, context.temp_allocator)
+	directory, _ = strings.replace_all(directory, "\\", "/", context.temp_allocator)
 	log.infof("\ndirectory: %s, %d files\n", directory, len(files))
 }

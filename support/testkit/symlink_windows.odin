@@ -11,7 +11,9 @@ symlink :: proc(target, link: string) -> os.Error {
 	if os.is_directory(target) {
 		flags |= win32.SYMBOLIC_LINK_FLAG_DIRECTORY
 	}
-	if !win32.CreateSymbolicLinkW(win32.utf8_to_wstring(link), win32.utf8_to_wstring(target), flags) {
+	// The system follows a relative target only with its own separators.
+	backslashed, _ := os.replace_path_separators(target, '\\', context.temp_allocator)
+	if !win32.CreateSymbolicLinkW(win32.utf8_to_wstring(link), win32.utf8_to_wstring(backslashed), flags) {
 		return os.Platform_Error(win32.GetLastError())
 	}
 	return nil
