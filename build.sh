@@ -68,10 +68,15 @@
 #       upstream/tools/expression-test/expected_failures.txt. Needs the style
 #       spec's data (`mise run deps:style-spec`, which the mise task runs first).
 #       Arguments: [--filter <substring>] [--verbose].
-#   render-test      the render and query tests on Metal, through
-#       tools/render_test/main with manifests/macos-metal.json of
-#       upstream/tools/render-test unless --manifest names another. Needs the style
-#       spec's data, a Metal device, and `--output <dir>`. Arguments: the runner's,
+#   render-test      the render and query tests on the backend MLN_RENDER_BACKEND
+#       names, metal (macOS's default) or vulkan (elsewhere's), through
+#       tools/render_test/main with <system>-<backend>.json of
+#       upstream/tools/render-test/manifests unless --manifest names another. Needs
+#       the style spec's data, a device of the backend, and `--output <dir>`. Vulkan
+#       runs under its validation layer where that is installed, on macOS Homebrew's
+#       (vulkan-loader, molten-vk and vulkan-validationlayers), and an error of the
+#       layer ends the run (MLN_VULKAN_VALIDATION=log only logs it, and off leaves the
+#       layer out). Arguments: the runner's,
 #       such as `--filter <regex> --jobs 0`, whose paths are relative to
 #       upstream/tools/render-test; `--self-check`, which only compares each
 #       expected image with itself, needs no device.
@@ -138,7 +143,8 @@ VET="-vet -strict-style -vet-tabs -warnings-as-errors -vet-atomic-access -vet-ni
 DIAG="-error-pos-style:unix -terse-errors -max-error-count:10000"
 
 # The defines that a package's own Cargo.toml fixes for every build of it:
-# tools/render-test turns on mln_engine's `testing`, tools/bench its `bench`.
+# tools/render-test turns on mln_engine's `testing` and its Vulkan backend beside
+# Metal, tools/bench its `bench`.
 # tools/wgsl_test compiles the programs' WGSL and the tests of backends/d3d12 their
 # HLSL, those of the conformance layer types too, which other builds for this system
 # leave out. The tests of the Vulkan modules read them and the GLSL that they compile
@@ -146,7 +152,7 @@ DIAG="-error-pos-style:unix -terse-errors -max-error-count:10000"
 # Every command that checks, tests or builds the package passes them.
 package_defines() {
 	case $1 in
-	tools/render_test | tools/render_test/*) echo "MLN_TESTING=true" ;;
+	tools/render_test | tools/render_test/*) echo "MLN_TESTING=true MLN_ENGINE_VULKAN=true MLN_GFX_SPIRV=true" ;;
 	tools/bench) echo "MLN_BENCH=true" ;;
 	tools/wgsl_test | tools/wgsl_test/*) echo "MLN_GFX_WGSL=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
 	backends/d3d12/tests/unit) echo "MLN_GFX_HLSL=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
@@ -542,6 +548,7 @@ feature_sets() {
 	for l in $layers; do printf ' MLN_BUILTINS_LAYER_%s=false' "$l"; done
 	printf ' MLN_BUILTINS_VIDEO=false MLN_FFI_C_PLUGINS=false\n'
 	echo "no-sqlite-cache MLN_ENGINE_SQLITE_CACHE=false"
+	echo "vulkan MLN_ENGINE_VULKAN=true MLN_GFX_SPIRV=true"
 	echo "memory-cache MLN_ENGINE_MEMORY_CACHE=true"
 	for l in $layers; do
 		echo "no-layer-$(echo "$l" | tr 'A-Z_' 'a-z-') MLN_BUILTINS_LAYER_$l=false"
@@ -1245,11 +1252,40 @@ cmd_fmt() {
 # ---------------------------------------------------------------------------
 # Suites
 
-# Rust's render runs on macOS use this environment (mln-rs's .config/mise/tasks/ci/test):
-# the Metal backend, under Metal's API validation, which aborts on an error.
+# Rust's render runs use this environment (mln-rs's .config/mise/tasks/ci/test): on
+# macOS the Metal backend, under Metal's API validation, and elsewhere or on request
+# Vulkan, under its validation layer. Either aborts on an error.
 render_env() {
-	export MLN_RENDER_BACKEND="${MLN_RENDER_BACKEND:-metal}"
+	case $(uname -s) in
+	Darwin) export MLN_RENDER_BACKEND="${MLN_RENDER_BACKEND:-metal}" ;;
+	*) export MLN_RENDER_BACKEND="${MLN_RENDER_BACKEND:-vulkan}" ;;
+	esac
 	export MTL_DEBUG_LAYER="${MTL_DEBUG_LAYER:-1}" MTL_DEBUG_LAYER_ERROR_MODE="${MTL_DEBUG_LAYER_ERROR_MODE:-assert}"
+	[ "$MLN_RENDER_BACKEND" != vulkan ] || vulkan_env
+}
+
+# The driver and the validation layer of the runs on Vulkan, unless the environment
+# names others. Homebrew's loader doesn't find its MoltenVK, and its layer's manifest
+# names a library in no directory that macOS looks in, so the loader reads a copy that
+# names it by its path.
+vulkan_env() {
+	layer=/usr/share/vulkan/explicit_layer.d/VkLayer_khronos_validation.json
+	if [ "$(uname -s)" = Darwin ]; then
+		brew=/opt/homebrew
+		driver=$brew/opt/molten-vk/etc/vulkan/icd.d/MoltenVK_icd.json
+		[ -n "${VK_DRIVER_FILES:-}" ] || [ ! -f "$driver" ] || export VK_DRIVER_FILES="$driver"
+		layer=$brew/share/vulkan/explicit_layer.d/VkLayer_khronos_validation.json
+		if [ -z "${VK_LAYER_PATH:-}" ] && [ -f "$layer" ]; then
+			mkdir -p "$T/vulkan-layers"
+			sed "s#\"libVkLayer#\"$brew/lib/libVkLayer#" "$layer" >"$T/vulkan-layers/validation.json"
+			export VK_LAYER_PATH="$T/vulkan-layers"
+		fi
+	fi
+	if [ -n "${VK_LAYER_PATH:-}" ] || [ -f "$layer" ]; then
+		export MLN_VULKAN_VALIDATION="${MLN_VULKAN_VALIDATION:-abort}"
+	else
+		echo "render-test: no Vulkan validation layer, so nothing checks the calls" >&2
+	fi
 }
 
 # run_suite <suite> <directory> <program> <arguments>...: runs a suite's program there,
@@ -1340,14 +1376,18 @@ cmd_render_test() {
 	need_style_spec render-test tools/render-test
 	cmd_build exe tools/render_test/main
 	bin=$BUILT
-	case " $* " in
-	*" --manifest "* | *" --manifest="*) ;;
-	*) set -- --manifest manifests/macos-metal.json "$@" ;;
-	esac
 	render_env
 	case " $* " in
+	*" --manifest "* | *" --manifest="*) ;;
+	*)
+		system=$(uname -s | tr 'A-Z' 'a-z')
+		[ "$system" != darwin ] || system=macos
+		set -- --manifest "manifests/$system-$MLN_RENDER_BACKEND.json" "$@"
+		;;
+	esac
+	case " $* " in
 	*" --self-check "* | *" --help "* | *" -h "*) ;;
-	*) require_metal_device render-test ;;
+	*) [ "$MLN_RENDER_BACKEND" != metal ] || require_metal_device render-test ;;
 	esac
 	if [ -z "$compare" ]; then
 		run_suite render-test "$UPSTREAM/tools/render-test" "$bin" "$@"

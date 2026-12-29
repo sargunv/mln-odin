@@ -25,8 +25,10 @@ as it does in Rust, the failures included:
 | Expression tests           | 658: 561 pass, and 97 are failures that mln-rs expects     |
 | C ABI tests                | 504: 503 pass, and one fails with both libraries           |
 
-Other graphics backends (Vulkan, Direct3D 12, OpenGL, WebGPU) and other
-platforms (Linux, Windows, iOS, Android) don't exist yet. In a browser the
+Vulkan draws offscreen, in builds that turn it on: the render suite passes on
+macOS through MoltenVK. Presenting to windows and sharing images with a host are
+Metal's alone so far. Other graphics backends (Direct3D 12, OpenGL, WebGPU) and
+other platforms (Linux, Windows, iOS, Android) don't exist yet. In a browser the
 engine loads styles but doesn't draw ([Browsers](#browsers)).
 
 ## Build and run
@@ -82,7 +84,7 @@ names the directory `engine`. Each Rust crate is one package.
 | `backends/d3d12`                                     | `crates/backends/d3d12`                      | The programs' HLSL for Direct3D 12, and its compilation to DXIL with DXC; the rest of the backend isn't here yet                                          |
 | `backends/glsl`                                      | `crates/backends/glsl`                       | The compiler of the programs' Vulkan modules, which `tools/spirv` runs                                                                                    |
 | `backends/metal`                                     | `crates/backends/metal`                      | That interface on Metal                                                                                                                                   |
-| `backends/vulkan`                                    | `crates/backends/vulkan`                     | That interface on Vulkan, in progress: so far the device, its memory and images                                                                           |
+| `backends/vulkan`                                    | `crates/backends/vulkan`                     | That interface on Vulkan, offscreen so far                                                                                                                |
 | `plugin_sdk`                                         | `crates/plugin-sdk`                          | What a plugin is written against                                                                                                                          |
 | `plugins/*`                                          | `crates/plugins/*`                           | The plugins, one package each                                                                                                                             |
 | `ffi/runtime`                                        | `ffi/runtime`                                | Maps, sessions and frame pacing behind thread-safe handles                                                                                                |
@@ -151,13 +153,16 @@ Rust name with `::` as `__`; `port__*` tests have no Rust counterpart.
 
 ## Scope
 
-The platform is macOS and the graphics API Metal. The code keeps mln-rs's seams
-for others:
+The platform is macOS and the graphics API Metal, with Vulkan under way. The code
+keeps mln-rs's seams for others:
 
-- The engine draws through the `Gpu` interface of `gfx`, and only
-  `engine/target_backends_metal.odin` ties it to a backend. Shader programs have
-  a source for each shading language. Metal's, WebGPU's and Direct3D 12's are
-  filled in, and a build keeps the text of its own backends' (`gfx/config.odin`).
+- The engine draws through the `Gpu` interface of `gfx`, and only a file for each
+  backend, `engine/target_backends_metal.odin` and `_vulkan.odin`, ties it to one.
+  Defines turn them on: `MLN_ENGINE_METAL`, on by default, and
+  `MLN_ENGINE_VULKAN` with `MLN_GFX_SPIRV`. Shader programs have
+  a source for each shading language. Metal's, Vulkan's, WebGPU's and Direct3D
+  12's are filled in, and a build keeps the text of its own backends'
+  (`gfx/config.odin`).
   Another backend is a package under `backends/`, a file like that one, its
   sources and a define that turns it on.
 - Files, threads and what else every system has are behind `sys/platform`. Other
@@ -211,8 +216,10 @@ Builds and reports go to `target/`. Tests that draw need a Metal device and fail
 without one, unless `MLN_REQUIRE_METAL=0` is set, which passes them unrun. Tests
 of packages with threads run in a process each; `build.sh test --isolated` does
 so for any package. The render suite reads
-`upstream/tools/render-test/manifests/macos-metal.json`, and its paths are
-relative to `upstream/tools/render-test`. The C ABI suite needs CMake, a C23 and
+`upstream/tools/render-test/manifests/macos-metal.json`, or `macos-vulkan.json`
+with `MLN_RENDER_BACKEND=vulkan`, and its paths are relative to
+`upstream/tools/render-test`. On Vulkan it needs Homebrew's `vulkan-loader` and
+`molten-vk`, and `vulkan-validationlayers` to check the calls. The C ABI suite needs CMake, a C23 and
 C++23 compiler and the Vulkan headers and loader
 (`mise bootstrap packages apply`), and downloads Unity, its test framework, when
 it is first configured. The benchmarks need their map data
