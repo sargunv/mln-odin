@@ -110,6 +110,34 @@ expect_evaluates :: proc(
 	testing.expectf(t, mln_style.expression_value_equal(&value, &want), "got %v, want %v", value, want, loc = loc)
 }
 
+// Expects the expressions and the projection of `dynamic_test_plugin` in the
+// registry `extracted`, where `tag` is the tag of the plugin's configuration.
+expect_dynamic_functions :: proc(t: ^testing.T, extracted: ^maplibre_native_c.Extracted_Registry, tag: string) {
+	engine_reg := maplibre_native_c.extracted_registry_registry(extracted)
+	defer support.arc_release(engine_reg)
+	functions := mln_engine.registry_functions(engine_reg)
+
+	double_json := serde_json.json_array("test.double", u64(21))
+	expect_evaluates(t, functions, double_json, f64(42.0), "parse test.double", "eval test.double")
+
+	tag_json := serde_json.json_array("test.config-tag")
+	expect_evaluates(t, functions, tag_json, tag, "parse test.config-tag", "eval test.config-tag")
+
+	registered := mln_style.style_registry_projection(engine_reg.style, "test:dynamic-planar")
+	assert(registered != nil, "test:dynamic-planar")
+	// Lent by the projection, valid while `engine_reg` lives.
+	proj := mln_style.map_projection_world(registered)
+	lat_lng, lat_lng_err := mln_style.lat_lng_make(45.0, 45.0)
+	assert(lat_lng_err == nil, "latlng")
+	world := mln_style.world_mapping_world_from_lat_lng(&proj, &lat_lng)
+	testkit.expect_relative_eq(t, world.x, 0.75, epsilon = 1e-12)
+	testkit.expect_relative_eq(t, world.y, 0.25, epsilon = 1e-12)
+	back, back_err := mln_style.world_mapping_lat_lng_from_world(&proj, &world)
+	assert(back_err == nil, "inverse")
+	testkit.expect_relative_eq(t, back.lat, 45.0, epsilon = 1e-12)
+	testkit.expect_relative_eq(t, back.lon, 45.0, epsilon = 1e-12)
+}
+
 @(test)
 dynamic_loading__library_path_loads_dynamic_test_plugin_with_config_and_default :: proc(t: ^testing.T) {
 	testkit.begin(t)
@@ -147,31 +175,7 @@ dynamic_loading__library_path_loads_dynamic_test_plugin_with_config_and_default 
 		assert(resolved, "extract")
 		defer maplibre_native_c.extracted_registry_destroy(&extracted)
 		defer c_map_host_destroy(&host)
-		{
-			engine_reg := maplibre_native_c.extracted_registry_registry(&extracted)
-			defer support.arc_release(engine_reg)
-			functions := mln_engine.registry_functions(engine_reg)
-
-			double_json := serde_json.json_array("test.double", u64(21))
-			expect_evaluates(t, functions, double_json, f64(42.0), "parse test.double", "eval test.double")
-
-			tag_json := serde_json.json_array("test.config-tag")
-			expect_evaluates(t, functions, tag_json, "dyn-ok", "parse test.config-tag", "eval test.config-tag")
-
-			registered := mln_style.style_registry_projection(engine_reg.style, "test:dynamic-planar")
-			assert(registered != nil, "test:dynamic-planar")
-			// Lent by the projection, valid while `engine_reg` lives.
-			proj := mln_style.map_projection_world(registered)
-			lat_lng, lat_lng_err := mln_style.lat_lng_make(45.0, 45.0)
-			assert(lat_lng_err == nil, "latlng")
-			world := mln_style.world_mapping_world_from_lat_lng(&proj, &lat_lng)
-			testkit.expect_relative_eq(t, world.x, 0.75, epsilon = 1e-12)
-			testkit.expect_relative_eq(t, world.y, 0.25, epsilon = 1e-12)
-			back, back_err := mln_style.world_mapping_lat_lng_from_world(&proj, &world)
-			assert(back_err == nil, "inverse")
-			testkit.expect_relative_eq(t, back.lat, 45.0, epsilon = 1e-12)
-			testkit.expect_relative_eq(t, back.lon, 45.0, epsilon = 1e-12)
-		}
+		expect_dynamic_functions(t, &extracted, "dyn-ok")
 	}
 
 	// 2. Load with empty config: defaults to green layer and "default" tag.
@@ -211,6 +215,42 @@ dynamic_loading__library_path_loads_dynamic_test_plugin_with_config_and_default 
 		"parse default tag",
 		"eval default tag",
 	)
+}
+
+// Draws nothing, so it runs where no backend can draw.
+@(test)
+port__dynamic_loading__a_loaded_library_registers_what_its_entry_defines :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	lib_path := locate_or_build_dynamic_test_plugin()
+	Configuration :: struct {
+		entry:     Maybe(string),
+		json, tag: string,
+	}
+	configurations := [?]Configuration {
+		{nil, `{"color":[0.0,0.0,1.0,1.0],"tag":"dyn-ok"}`, "dyn-ok"},
+		{"mln_plugin_entry", "", "default"},
+	}
+	for configuration in configurations {
+		builder, builder_err := registry_builder_with_builtins()
+		expect_ok(builder_err, "builder")
+		defer registry_builder_destroy(&builder)
+		load_err := registry_builder_load_library_path(
+			&builder,
+			lib_path,
+			configuration.entry,
+			transmute([]u8)configuration.json,
+		)
+		expect_ok(load_err, "load dynamic_test_plugin")
+		registry, build_err := registry_builder_build(builder)
+		builder = {}
+		expect_ok(build_err, "build")
+		defer registry_destroy(&registry)
+
+		extracted, resolved := maplibre_native_c.extract_registry(u64(registry.raw))
+		assert(resolved, "extract")
+		defer maplibre_native_c.extracted_registry_destroy(&extracted)
+		expect_dynamic_functions(t, &extracted, configuration.tag)
+	}
 }
 
 expect_not_found :: proc(t: ^testing.T, err: mln_plugin.Error, message: string, loc := #caller_location) {
