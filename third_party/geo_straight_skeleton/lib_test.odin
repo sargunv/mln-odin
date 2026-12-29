@@ -17,8 +17,8 @@ import "mln:support/testkit"
 // At most this many mismatching cases are reported per test.
 MAX_REPORTED :: 20
 
-// The cases that have other faces with the sines of another C library, where the
-// crate has the port's bit for bit.
+// The cases that have other faces, or a vertex further away than a rounding, with the
+// sines of another C library, where the crate has the port's bit for bit.
 ROUNDED_CASES := []string {
 	"properties/constant_width_strips/9",
 	"properties/constant_width_strips/14",
@@ -27,6 +27,7 @@ ROUNDED_CASES := []string {
 	"properties/constant_width_strips/28",
 	"shape/2515",
 	"shape/10730",
+	"shape/47820",
 }
 
 // The f64 of a field of 16 hex digits of its bits.
