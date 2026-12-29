@@ -40,6 +40,10 @@ utf8_validate :: proc "contextless" (v: []u8) -> (err: Utf8_Error, ok: bool) {
 		first := v[index]
 		if first < 0x80 {
 			index += 1
+			// Text is mostly ASCII: a word at a time.
+			for len(v) - index >= 8 && intrinsics.unaligned_load((^u64)(&v[index])) & 0x8080_8080_8080_8080 == 0 {
+				index += 8
+			}
 			continue
 		}
 		width: int

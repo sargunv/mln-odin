@@ -52,6 +52,14 @@ port__str__validates_utf8_as_rust_does :: proc(t: ^testing.T) {
 		err, ok := utf8_validate(transmute([]u8)(c.bytes))
 		testing.expectf(t, !ok && err == Utf8_Error{c.valid_up_to, c.error_len}, "%q: %v", c.bytes, err)
 	}
+	// ASCII goes a word at a time: an invalid byte at each place around a word.
+	for at in 0 ..< 20 {
+		text: [20]u8
+		text = 'a'
+		text[at] = 0xff
+		err, ok := utf8_validate(text[:])
+		testing.expectf(t, !ok && err == Utf8_Error{at, 1}, "%d: %v", at, err)
+	}
 
 	b := strings.builder_make(context.temp_allocator)
 	utf8_error_format(&b, {3, 2})
