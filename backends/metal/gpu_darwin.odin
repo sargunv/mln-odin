@@ -552,13 +552,24 @@ encode_uploads :: proc(command_buffer: ^MTL.CommandBuffer, copies: []Upload) {
 	blit->endEncoding()
 }
 
-// Whether `error` is Metal rejecting a command buffer, which it does to one
-// committed while an iOS app is in the background.
-@(private = "file")
-is_rejection :: proc(error: ^NS.Error) -> bool {
-	domain := MTL.CommandBufferErrorDomain
+// Whether `error` is a command buffer's failure that leaves the device
+// unusable or missing uploaded state: Metal rejected it, which it does to one
+// committed while an iOS app is in the background, the GPU was removed or
+// access to it revoked, or the command buffer faulted on its memory.
+@(private, require_results)
+is_device_loss :: proc(error: ^NS.Error) -> bool {
+	if !error->domain()->isEqualToString(MTL.CommandBufferErrorDomain) {
+		return false
+	}
 	code, fits := support.try_int_cast(uint, error->code())
-	return error->domain()->isEqualToString(domain) && fits && code == uint(MTL.CommandBufferError.NotPermitted)
+	if !fits {
+		return false
+	}
+	#partial switch MTL.CommandBufferError(code) {
+	case .NotPermitted, .PageFault, .AccessRevoked, .DeviceRemoved:
+		return true
+	}
+	return false
 }
 
 // Whether a committed command buffer has finished, which its completed
@@ -1240,11 +1251,10 @@ metal_gpu_commit :: proc(self: ^Metal_Gpu, command_buffer: ^MTL.CommandBuffer) {
 				if ns_error != nil {
 					message = strings.clone(ns_error->localizedDescription()->odinString(), context.temp_allocator)
 				}
-				// A rejected command buffer, such as one iOS rejects in the
-				// background, did none of its uploads, which the device's
-				// objects then lack.
-				if ns_error != nil && is_rejection(ns_error) {
-					_ = device_lost_set(env.loss, fmt.tprintf("Metal rejected a command buffer: %s", message))
+				// A rejected or faulted command buffer leaves the device
+				// unusable or its objects without what it would have uploaded.
+				if ns_error != nil && is_device_loss(ns_error) {
+					_ = device_lost_set(env.loss, fmt.tprintf("Metal command buffer device loss: %s", message))
 				}
 				error = message
 			}

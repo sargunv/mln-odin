@@ -1752,8 +1752,8 @@ port__gpu__a_committed_frame_signals_presents_and_reports_its_error :: proc(t: ^
 	complete(&log_, fake_queue)
 	gpu.device.queue = own_queue
 
-	// The first of two failures is reported once, and only a rejected
-	// command buffer loses the device.
+	// The first of two failures is reported once, and only a fatal one loses
+	// the device.
 	fail :: proc(
 		t: ^testing.T,
 		gpu: ^Metal_Gpu,
@@ -1778,7 +1778,7 @@ port__gpu__a_committed_frame_signals_presents_and_reports_its_error :: proc(t: ^
 		}
 	}
 	log_.status = .Error
-	fail(t, &gpu, &log_, command_buffer, MTL.CommandBufferErrorDomain, 3, "a fault")
+	fail(t, &gpu, &log_, command_buffer, MTL.CommandBufferErrorDomain, 1, "a fault")
 	metal_gpu_retire(&gpu)
 	fail_twice := gpu.pending_error.? or_else ""
 	testing.expect_value(t, fail_twice, "a fault")
@@ -1797,7 +1797,23 @@ port__gpu__a_committed_frame_signals_presents_and_reports_its_error :: proc(t: ^
 		fail(t, &gpu, &log_, command_buffer, MTL.CommandBufferErrorDomain, 7, text)
 		testing.expect(t, mln_gfx.gpu_flush(g, .No) != nil)
 	}
-	testing.expect_value(t, device_lost(&device).? or_else "", "Metal rejected a command buffer: not permitted")
+	testing.expect_value(t, device_lost(&device).? or_else "", "Metal command buffer device loss: not permitted")
+}
+
+@(test)
+gpu__tests__fatal_command_buffer_errors_are_classified_as_device_loss :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	support.autorelease_scope()
+	lost :: proc(domain: ^NS.String, code: MTL.CommandBufferError) -> bool {
+		return is_device_loss(NS.Error.errorWithDomain(domain, NS.Integer(code), nil))
+	}
+	for code in ([?]MTL.CommandBufferError{.NotPermitted, .PageFault, .AccessRevoked, .DeviceRemoved}) {
+		testing.expectf(t, lost(MTL.CommandBufferErrorDomain, code), "expected %v to be device loss", code)
+	}
+	for code in ([?]MTL.CommandBufferError{.None, .Internal, .Timeout, .OutOfMemory, .InvalidResource}) {
+		testing.expectf(t, !lost(MTL.CommandBufferErrorDomain, code), "expected %v not to be device loss", code)
+	}
+	testing.expect(t, !lost(NS.AT("org.maplibre.test"), .DeviceRemoved))
 }
 
 // The descriptors that the backend makes Metal's objects of, and its errors

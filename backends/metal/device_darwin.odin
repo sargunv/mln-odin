@@ -20,7 +20,7 @@ Device :: struct {
 	host_queue:   bool,
 	// The kinds that the device has exported an image of, probed once.
 	export_kinds: ^Device_Export_Kinds, // Strong.
-	// Why the device was lost, once Metal rejected a command buffer of it.
+	// Why the device was lost, once a command buffer of it failed fatally.
 	lost:         ^Device_Lost, // Strong.
 }
 
@@ -254,9 +254,9 @@ device_export_kinds :: proc(self: ^Device) -> mln_gfx.Export_Kinds {
 }
 
 // Why the device was lost, once Metal rejected a command buffer of it,
-// as iOS does for one committed while the app is in the background:
-// what it would have uploaded is gone, so nothing renders on the device
-// again. Borrowed: valid while a clone of `self` lives.
+// as iOS does for one committed while the app is in the background, or
+// the GPU faulted or went away: what it would have uploaded is gone, so
+// nothing renders on the device again. Borrowed: valid while a clone of `self` lives.
 @(require_results)
 device_lost :: proc(self: ^Device) -> Maybe(string) {
 	sync.mutex_lock(&self.lost.mutex)
@@ -264,8 +264,8 @@ device_lost :: proc(self: ^Device) -> Maybe(string) {
 	return self.lost.message
 }
 
-// Where a command buffer's completed handler records that Metal rejected
-// it. Strong: release it with `support.arc_release`.
+// Where a command buffer's completed handler records that it lost the
+// device. Strong: release it with `support.arc_release`.
 @(private)
 @(require_results)
 device_loss :: proc(self: ^Device) -> ^Device_Lost {
