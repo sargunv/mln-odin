@@ -18,58 +18,100 @@ checked against mln-rs's own test suites.
 
 ## What works
 
-Maps draw on macOS with Metal, from Odin or through the same C API as mln-rs's
-`ffi/c`. The code uses only Odin's own packages and the system's libraries.
-`mise run gate` runs mln-rs's tests and suites, and each test that both run ends
-as it does in Rust, the failures included:
+Maps draw on macOS, Linux, Windows, iOS, Android and in browsers, from Odin or,
+outside a browser, through the same C API as mln-rs's `ffi/c`. The code uses only
+Odin's own packages and the system's libraries, and for Direct3D 12 Microsoft's
+shader compiler.
 
-| Suite                      | Outcomes equal to Rust's                                   |
-| -------------------------- | ---------------------------------------------------------- |
-| Unit and integration tests | 3,848; with the port's own, more than 10,800 pass          |
-| Render and query tests     | 2,335: 2,210 pass, and 125 are on mln-rs's ignore list     |
-| Expression tests           | 658: 561 pass, and 97 are failures that mln-rs expects     |
-| C ABI tests                | 504: 503 pass, and one fails with both libraries           |
+macOS with Metal is the reference. There `mise run gate` runs mln-rs's tests and
+suites, and each test that both run ends as it does in Rust, the failures included:
 
-That is the gate on macOS. The other systems have less:
+| Suite                      | Outcomes equal to Rust's                               |
+| -------------------------- | ------------------------------------------------------ |
+| Unit and integration tests | 3,851; with the port's own, more than 10,900 pass      |
+| Render and query tests     | 2,335: 2,210 pass, and 125 are on mln-rs's ignore list |
+| Expression tests           | 658: 561 pass, and 97 are failures that mln-rs expects |
+| C ABI tests                | 504: 503 pass, and one fails with both libraries       |
 
-- **Browsers.** The engine loads a map with its tiles, images and glyphs, and
-  draws it with WebGPU or WebGL2 in a Web Worker, while others lay out its tiles.
-  The gate checks both backends and some maps in a headless Chrome
+These are the runs of the same render suite and C ABI suite by system and backend.
+A render test that isn't counted here is on the ignore list that mln-rs has for the
+system:
+
+| System          | Backend            | Ran on                     | Render suite              | C ABI suite           |
+| --------------- | ------------------ | -------------------------- | ------------------------- | --------------------- |
+| macOS, arm64    | **Metal**          | Apple's GPU                | 2,210 pass, none fails    | 503 pass, 1 fails (a) |
+|                 | Vulkan (b)         | Apple's GPU, MoltenVK      | 2,213 pass, none fails    | 510 pass, none fails  |
+| Linux, x86-64   | **Vulkan**         | Mesa's lavapipe            | 2,214 pass, none fails    | 528 pass, none fails  |
+|                 |                    | Intel GPU                  | 2,214 pass, none fails    | not run               |
+|                 |                    | AMD GPU                    | 2,212 pass, 2 fail (a)    | not run               |
+|                 | OpenGL ES          | Mesa's llvmpipe, Intel GPU | 2,214 pass, none fails    | 511 pass, none fails  |
+|                 |                    | AMD GPU                    | 2,209 pass, 5 fail (c)    | 511 pass, none fails  |
+| Windows, x86-64 | **Vulkan**         | AMD GPU                    | 2,212 pass, 2 fail (d)    | 509 pass, 10 fail (e) |
+|                 | Direct3D 12        | WARP, AMD GPU              | 2,212 pass, 1 fails (a)   | has no such cases     |
+| iOS, arm64      | **Metal**          | the simulator              | 2,209 pass, none fails    | not run               |
+| Android, arm64  | **Vulkan**         | the emulator               | 2,214 pass, none fails    | 470 pass, 14 fail (f) |
+|                 | OpenGL ES          | the emulator               | 2,143 pass, 42 fail (a)   | 459 pass, 20 fail (f) |
+| Browsers        | **WebGPU**, WebGL2 | Chrome on macOS            | 17 views, as on Metal (g) | has none              |
+
+The backend in bold is the system's default.
+
+- (a) The same tests fail with mln-rs there.
+- (b) In builds that turn it on ([Scope](#scope)).
+- (c) They go past their allowance by some pixels of an edge or of a raster's far
+  texels, as they do with mln-rs there when each runs alone.
+- (d) The two tests that fail on an AMD GPU with Linux.
+- (e) Nine present to a window and ran without a desktop; in a desktop's session
+  eight of them pass, and the ninth reads another red from the screen than it drew.
+  The tenth needs a Vulkan driver that exports Direct3D 12's fences.
+- (f) Fourteen need the cache database, which Android lacks. With OpenGL ES six more
+  need a window that the suite makes only for Vulkan.
+- (g) The page of `examples/web` draws them, and at most 0.3% of an image's pixels
+  differ from this library's render with Metal ([Browsers](#browsers)).
+
+The unit tests run on all of these systems but browsers, which have checks of their
+own, and those of a service that a system lacks are skipped. The expression suite
+ends the same way on macOS, Linux, Windows and Android.
+
+What each system gives the library. On Linux and Windows its libraries load as the
+program runs:
+
+- **Linux.** HTTP is libcurl's, fonts are found with fontconfig, and ICU sorts and
+  formats. Without one of them the log says so, and requests fail, there are no
+  system fonts, or strings compare by code point. The desktop example opens its
+  window through X11, which a Wayland desktop has as XWayland, and draws with
+  OpenGL ES for `--backend=opengl`. It has run on virtual displays, not on a
+  monitor.
+- **Windows.** HTTP is WinHTTP's, fonts are found with DirectWrite, and Windows'
+  own ICU, which came with Windows 10 1903, sorts and formats. The desktop example
+  opens a Win32 window and switches between Vulkan and Direct3D 12 as it runs.
+  Either shares its frames as DXGI textures. Direct3D 12 needs `dxcompiler.dll`
+  on the `PATH` or beside the program; Odin's `vendor/directx/dxc` has one.
+- **iOS.** The same frameworks as on macOS. Nothing has run on an iPhone
+  ([iOS](#ios)).
+- **Android.** Maps draw into the app's window at the pace of Android's
+  choreographer, or into hardware buffers that the app takes, and dynamic images
+  copy from hardware buffers that it fills. HTTP is `HttpURLConnection`'s, fonts are
+  found with Android's font matcher, its ICU sorts and formats, and the library's
+  log goes to logcat. Nothing has run on a phone ([Android](#android)).
+- **Browsers.** A Web Worker draws the map while others lay out its tiles
   ([Browsers](#browsers)).
-- **Linux**, on x86-64. Vulkan is the default. Maps load over HTTP with the
-  system's libcurl, its fonts are found with fontconfig, and its ICU sorts and
-  formats. Each loads as the program runs. Without one the log says so, and
-  requests fail, there are no system fonts, or strings compare by code point.
-  The desktop example opens its window through X11, which a Wayland desktop has
-  as XWayland. The render suite passes with Mesa's lavapipe and on an Intel GPU;
-  on an AMD one, two tests of a raster's far texels and a polygon's edge go past
-  their allowance, as they do with mln-rs there. The C ABI suite passes too.
-  Maps draw with OpenGL ES too, through EGL, where a program asks for it, as the
-  desktop example does with `--backend=opengl`, or there is no Vulkan. The render
-  suite and the C ABI suite pass with it on Mesa's llvmpipe and on an Intel GPU; on
-  an AMD one, five of the render suite's tests go past their allowance, as they do
-  there with mln-rs when each runs alone.
-- **iOS.** It draws with Metal. The tests and the render suite run in the
-  simulator ([iOS](#ios)), and nothing has run on an iPhone.
-- **Android.** Vulkan is the default, and OpenGL ES is on too. Maps draw into the
-  app's window at the pace of Android's choreographer, or into hardware buffers that
-  the app takes, and dynamic images copy from hardware buffers that it fills. The
-  tests and the suites run on the emulator ([Android](#android)). Maps load over HTTP with Android's `HttpURLConnection`,
-  fonts are found with its font matcher, its ICU sorts and formats, and the
-  library's log goes to logcat. There is no offline database.
-- **Windows**, on x86-64. The libraries and the C library build, and their tests
-  run. Vulkan is the default and Direct3D 12 is on too. The render suite with
-  Direct3D 12 and the C ABI suite with Vulkan end as mln-rs's do there, test by
-  test. With Vulkan, on an AMD GPU, the render suite fails the two tests that it
-  fails on such a GPU on Linux. The desktop example opens a Win32 window, draws
-  in it with Vulkan or Direct3D 12, and switches between them as it runs. Either
-  backend shares its frames as DXGI textures. Maps load over HTTP with WinHTTP,
-  fonts are found with DirectWrite, and Windows' own ICU, which came with
-  Windows 10 1903, sorts and formats. Each loads as the program runs, as on
-  Linux.
 
-macOS has Vulkan as well, in builds that turn it on: the render suite and the C
-library's tests pass there through MoltenVK.
+These parts of mln-rs are missing:
+
+- Video sources, but on macOS and iOS.
+- The offline database on Android. A browser has none in mln-rs either.
+- mln-rs's backend on wgpu, for WebGPU outside a browser, and OpenGL on macOS and
+  Windows.
+- OpenHarmony, FreeBSD, Windows on Arm, visionOS, tvOS and Mac Catalyst. Linux on
+  arm64 is type-checked and has not run.
+- Android's `HttpEngine`.
+- In a browser, the C API, WebAssembly plugins, `ffi/web-shaper` and the
+  showcases of the example apps.
+- `tools/binary-size` and `tools/device-farm`.
+
+Measured with mln-rs's benchmarks on a Mac, the port runs 1.2 times the
+instructions of the Rust code and makes 0.6 times its allocations, as geometric
+means of 127 scenarios.
 
 ## Build and run
 
@@ -234,10 +276,8 @@ The code keeps mln-rs's seams for others:
 - The C API has every function of the headers. One that is for another backend
   or platform checks its arguments and returns `MLN_STATUS_UNSUPPORTED`.
 
-Of mln-rs, this tree leaves out what [What works](#what-works) says is missing,
-OpenHarmony and FreeBSD; for browsers `ffi/web-shaper`, WebAssembly plugins and
-the showcases on the page of `examples/web`; `tools/binary-size`; and the tests of
-unwinding and of what Rust's compiler refuses.
+Of mln-rs, this tree leaves out what [What works](#what-works) lists as missing,
+and the tests of unwinding and of what Rust's compiler refuses.
 
 ## Building and testing
 
@@ -254,7 +294,7 @@ has. Its Python is `python3` there too.
 
 | Command                                  | What it does                                                                           |
 | ---------------------------------------- | -------------------------------------------------------------------------------------- |
-| `mise run check [package...]`            | Type-checks packages with their tests and the vet flags, then the libraries for Linux  |
+| `mise run check [package...]`            | Type-checks packages with their tests and the vet flags, then for the other systems    |
 | `mise run check-features [set...]`       | Repeats that under each Cargo feature set; `--list` names them                         |
 | `mise run test [package [test...]]`      | Runs tests, with leaks as failures and Metal's API validation on; tests may be globs   |
 | `mise run parity [package...]`           | Compares the outcomes that `build.sh test` wrote with those of Rust's tests            |
@@ -279,14 +319,14 @@ The tests and suites read the style spec's shared tests, 165 MB that the first
 `mise run` downloads into `upstream/`. `build.sh` doesn't: without mise's tasks,
 run `mise run deps:style-spec` once.
 
-Builds and reports go to `target/`. Tests that draw need a Metal device and fail
-without one, unless `MLN_REQUIRE_METAL=0` is set, which passes them unrun. Tests
-of packages with threads run in a process each; `build.sh test --isolated` does
-so for any package. Elsewhere a test of what the library has not there yet, such
-as an HTTP transport or locale data, is skipped, and the last lines count
-them by what they need. On Linux the tests need libcurl, fontconfig and ICU 62 or
-later, and those that draw a Vulkan device, for which Mesa's software driver,
-lavapipe, will do. The render suite reads
+Builds and reports go to `target/`. Tests of packages with threads run in a
+process each; `build.sh test --isolated` does so for any package. On macOS tests
+that draw need a Metal device and fail without one, unless `MLN_REQUIRE_METAL=0`
+is set, which passes them unrun. On other systems a test of what the library or
+the machine lacks, such as Android's cache database or a graphics device, is
+skipped, and the last lines count them by what they need. On Linux the tests need
+libcurl, fontconfig and ICU 62 or later, and those that draw a Vulkan device, for
+which Mesa's software driver, lavapipe, will do. The render suite reads
 `upstream/tools/render-test/manifests/macos-metal.json`, `macos-vulkan.json`
 with `MLN_RENDER_BACKEND=vulkan`, `linux-vulkan.json` on Linux, or
 `windows-d3d12.json` on Windows, and its paths are relative to
@@ -560,6 +600,8 @@ These are deliberate:
   WinHTTP's, which has no SOCKS proxies, and locale data is that of the system's
   ICU, not of ICU4X, so `number-format` has every unit and a text may differ with
   ICU's version.
+- **SQLite is the system's.** Android's isn't open to apps, so it has no cache
+  database there.
 - **Regular expressions have one engine.** `third_party/regex` has only the Pike
   VM of the crate's engines. It finds the same matches, more slowly, and may
   judge a pattern near the size limit differently.

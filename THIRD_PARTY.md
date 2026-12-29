@@ -96,6 +96,9 @@ about them.
 | `tools/unicode_tables`              | `unicode-linebreak` 0.1.5               | Apache-2.0                                              | <https://github.com/axelf4/unicode-linebreak>         |
 | `tools/unicode_tables`              | `unicode-properties` 0.1.5              | (MIT OR Apache-2.0) AND Unicode-3.0                     | <https://github.com/unicode-rs/unicode-properties>    |
 
+The text of the shaders, in MSL, GLSL, WGSL and HLSL, and the Vulkan modules compiled
+from it are mln-rs's own, under its license.
+
 mln-rs itself has code from projects that aren't crates, and so does its port:
 
 | Package    | From                                                                                                                   | License                                                                                      |
@@ -104,6 +107,12 @@ mln-rs itself has code from projects that aren't crates, and so does its port:
 | `style`    | Mapbox's geometry.hpp and feature.hpp                                                                                  | ISC, [`LICENSE-ISC`](upstream/crates/core/style/LICENSE-ISC)                                 |
 | `style`    | Apple's `UnitBezier`                                                                                                   | BSD 2-Clause, in [`unitbezier.odin`](style/unitbezier.odin)                                  |
 | `style`    | The [style spec](https://github.com/maplibre/maplibre-style-spec)'s `v8.json`, which its properties are generated from | BSD 3-Clause, [`LICENSE.txt`](third_party/mlt_core/licenses/maplibre-style-spec/LICENSE.txt) |
+
+## Brotli's dictionary
+
+`third_party/brotli_decompressor/dictionary.bin` has the words of the format's static
+dictionary, appendix A of [RFC 7932](https://www.rfc-editor.org/rfc/rfc7932), which the
+`brotli-decompressor` crate has under its license above.
 
 ## Unicode data
 
