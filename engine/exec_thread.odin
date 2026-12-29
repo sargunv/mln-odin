@@ -158,14 +158,15 @@ builder :: proc(name: string) -> Builder {
 
 // How soon the operating system runs a thread that is ready to run.
 //
-// Every library thread sets its own. It has no effect outside Apple's
-// platforms.
+// Every library thread sets its own, as far as the system lets it.
 Thread_Priority :: enum {
-	// An app's default: the default quality-of-service class.
+	// An app's default: the default quality-of-service class of Apple's
+	// platforms, nice 0 on Linux.
 	Normal,
 	// The priority of the threads that make a display's frames, ahead of normal
 	// threads and on the fast cores of a processor that has slow ones: the
-	// user-interactive quality-of-service class.
+	// user-interactive quality-of-service class, or nice -4 where the process may
+	// raise its priority.
 	Display,
 }
 

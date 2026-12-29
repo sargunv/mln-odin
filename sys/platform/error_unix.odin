@@ -36,12 +36,27 @@ errno_is_not_found :: proc "contextless" (errno: Errno) -> bool {
 	return i32(errno) == CODE_NOT_EXIST
 }
 
+when ODIN_OS == .Linux && ODIN_PLATFORM_SUBTARGET != .Android {
+	foreign import libc "system:c"
+
+	@(private = "file", default_calling_convention = "c")
+	foreign libc {
+		// POSIX's function: `strerror_r` itself is GNU's, which returns the text and
+		// may leave the buffer as it was.
+		@(link_name = "__xpg_strerror_r")
+		strerror_r :: proc(code: posix.Errno, buffer: [^]u8, length: uint) -> posix.Errno ---
+	}
+} else {
+	@(private = "file")
+	strerror_r :: posix.strerror_r
+}
+
 // Writes the C library's text for `code` to `b`: `No such file or directory` for
 // 2, `Unknown error: 200` for 200 on macOS.
 write_errno_text :: proc(b: ^strings.Builder, code: i32) {
 	buf: [128]u8
 	// An unknown code gives a positive result, and still leaves its text.
-	if i32(posix.strerror_r(posix.Errno(code), raw_data(buf[:]), len(buf))) >= 0 {
+	if i32(strerror_r(posix.Errno(code), raw_data(buf[:]), len(buf))) >= 0 {
 		strings.write_string(b, string(cstring(raw_data(buf[:]))))
 	}
 }
