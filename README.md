@@ -284,7 +284,7 @@ These are deliberate:
   process, as Rust built with `panic = "abort"` does. Release builds leave out
   assertions and keep bounds checks. Bad input is an error, not a bug: packages
   return one where a Rust dependency would panic on outside data.
-- **The system decodes more.** WebP is decoded by ImageIO, Brotli by
+- **The system decodes more.** On macOS, WebP is decoded by ImageIO, Brotli by
   libcompression, and the offline database is macOS's SQLite; JPEG and inflate
   are `core:image/jpeg` and `core:compress`. A corrupt WebP or JPEG may decode
   here and fail in Rust, or the other way round.

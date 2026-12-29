@@ -1,10 +1,8 @@
 #+build !darwin
+#+private
 package mln_engine
 
-import mln_style "mln:style"
+import image_webp "mln:third_party/image_webp"
 
-// Fails: this platform has no decoder.
-@(private)
-platform_decode_webp :: proc(data: []u8, size: mln_style.Size, rgba: []u8) -> (err: Maybe(string)) {
-	return "Unsupported feature: WebP on this platform"
-}
+// The systems have no decoder that all their versions share.
+platform_decode_webp :: image_webp.decode_bitstream

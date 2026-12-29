@@ -2064,6 +2064,28 @@ third_party/i_tree/seg_layout.odin	i_tree 0.20.0 src/seg/layout.rs	MIT
 third_party/i_tree/seg_layout_test.odin	i_tree 0.20.0 src/seg/layout.rs	MIT
 third_party/i_tree/seg_tree.odin	i_tree 0.20.0 src/seg/tree.rs	MIT
 third_party/i_tree/seg_tree_test.odin	i_tree 0.20.0 src/seg/tree.rs	MIT
+third_party/image_webp/bit_reader.odin	image-webp 0.2.4 src/lossless.rs	MIT OR Apache-2.0
+third_party/image_webp/bitstream.odin	image-webp 0.2.4 src/decoder.rs	MIT OR Apache-2.0
+third_party/image_webp/bitstream.odin	image-webp 0.2.4 src/extended.rs	MIT OR Apache-2.0
+third_party/image_webp/decoder.odin	image-webp 0.2.4 src/decoder.rs	MIT OR Apache-2.0
+third_party/image_webp/decoder.odin	image-webp 0.2.4 src/extended.rs	MIT OR Apache-2.0
+third_party/image_webp/decoder.odin	image-webp 0.2.4 src/alpha_blending.rs	MIT OR Apache-2.0
+third_party/image_webp/decoder_test.odin	image-webp 0.2.4 src/decoder.rs	MIT OR Apache-2.0
+third_party/image_webp/huffman.odin	image-webp 0.2.4 src/huffman.rs	MIT OR Apache-2.0
+third_party/image_webp/lib.odin	image-webp 0.2.4 src/lib.rs	MIT OR Apache-2.0
+third_party/image_webp/loop_filter.odin	image-webp 0.2.4 src/loop_filter.rs	MIT OR Apache-2.0
+third_party/image_webp/lossless.odin	image-webp 0.2.4 src/lossless.rs	MIT OR Apache-2.0
+third_party/image_webp/lossless_test.odin	image-webp 0.2.4 src/lossless.rs	MIT OR Apache-2.0
+third_party/image_webp/lossless_transform.odin	image-webp 0.2.4 src/lossless_transform.rs	MIT OR Apache-2.0
+third_party/image_webp/transform.odin	image-webp 0.2.4 src/transform.rs	MIT OR Apache-2.0
+third_party/image_webp/vp8.odin	image-webp 0.2.4 src/vp8.rs	MIT OR Apache-2.0
+third_party/image_webp/vp8_arithmetic_decoder.odin	image-webp 0.2.4 src/vp8_arithmetic_decoder.rs	MIT OR Apache-2.0
+third_party/image_webp/vp8_predict.odin	image-webp 0.2.4 src/vp8.rs	MIT OR Apache-2.0
+third_party/image_webp/vp8_tables.odin	image-webp 0.2.4 src/vp8.rs	MIT OR Apache-2.0
+third_party/image_webp/vp8_test.odin	image-webp 0.2.4 src/vp8.rs	MIT OR Apache-2.0
+third_party/image_webp/vp8_test.odin	image-webp 0.2.4 src/vp8_arithmetic_decoder.rs	MIT OR Apache-2.0
+third_party/image_webp/vp8_test.odin	image-webp 0.2.4 src/yuv.rs	MIT OR Apache-2.0
+third_party/image_webp/yuv.odin	image-webp 0.2.4 src/yuv.rs	MIT OR Apache-2.0
 third_party/mlt_core/codecs_bytes.odin	mlt-core 0.26.0 src/codecs/bytes.rs	MIT OR Apache-2.0
 third_party/mlt_core/codecs_bytes_test.odin	mlt-core 0.26.0 src/codecs/bytes.rs	MIT OR Apache-2.0
 third_party/mlt_core/codecs_fastpfor.odin	mlt-core 0.26.0 src/codecs/fastpfor.rs	MIT OR Apache-2.0
@@ -2964,7 +2986,7 @@ i_key_sort	0.12.0	MIT	third_party/i_key_sort/LICENSE	from its repository at 6884
 i_overlay	9.2.1	MIT OR Apache-2.0	third_party/i_overlay/LICENSE-APACHE third_party/i_overlay/LICENSE-MIT	from its repository at 1fd27d48b: the published crate has no license file
 i_shape	5.0.0	MIT	third_party/i_shape/LICENSE	
 i_tree	0.20.0	MIT	third_party/i_tree/LICENSE	
-image-webp	0.2.4	MIT OR Apache-2.0		no code of it is here: sys/darwin takes its part with ImageIO
+image-webp	0.2.4	MIT OR Apache-2.0	third_party/image_webp/LICENSE-APACHE third_party/image_webp/LICENSE-MIT	
 integer-encoding	4.1.0	MIT	third_party/mlt_core/licenses/integer-encoding/LICENSE	
 libc	0.2.191	MIT OR Apache-2.0	sys/darwin/licenses/libc/LICENSE-APACHE sys/darwin/licenses/libc/LICENSE-MIT	
 libm	0.2.16	MIT	third_party/i_float/licenses/libm/LICENSE.txt	

@@ -182,6 +182,13 @@
     "test_only": ["support/testkit"]
   },
   {
+    "dir": "third_party/image_webp",
+    "kind": "dep",
+    "layer": 1,
+    "depends_on": ["support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
     "dir": "third_party/opening_hours_syntax",
     "kind": "dep",
     "layer": 1,
@@ -720,6 +727,7 @@
       "third_party/i_float",
       "third_party/i_overlay",
       "third_party/i_shape",
+      "third_party/image_webp",
       "third_party/mlt_core",
       "third_party/percent_encoding",
       "third_party/pmtiles",

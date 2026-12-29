@@ -124,9 +124,6 @@ port__image__image__a_corpus_decodes_as_the_crates_decode_it :: proc(t: ^testing
 			return
 		}
 		name, state, expected := columns[0], columns[1], columns[2]
-		if ODIN_OS != .Darwin && strings.has_suffix(name, ".webp") {
-			continue
-		}
 		data, decode_err := base64.decode(columns[3])
 		defer delete(data)
 		testing.expect(t, decode_err == nil)

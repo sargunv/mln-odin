@@ -25,92 +25,85 @@ image__webp_reader__tests__an_opaque_webp_canvas_must_fit_as_rgba_before_reading
 	testing.expect(t, mln_style.error_equal(err, mln_style.error_invalid_argument("invalid WebP: image too large")))
 }
 
-when ODIN_OS == .Darwin {
-	// The FNV-1a 64 hash of `data`.
-	fnv :: proc(data: []u8) -> u64 {
-		h := u64(0xcbf2_9ce4_8422_2325)
-		for b in data {
-			h = (h ~ u64(b)) * 0x0100_0000_01b3
-		}
-		return h
+// The FNV-1a 64 hash of `data`.
+fnv :: proc(data: []u8) -> u64 {
+	h := u64(0xcbf2_9ce4_8422_2325)
+	for b in data {
+		h = (h ~ u64(b)) * 0x0100_0000_01b3
 	}
+	return h
+}
 
-	// Decoding through ImageIO: the tiles that the engine's and the style-spec
-	// suite's tests draw, and every (color, alpha) pair of a lossless image,
-	// decode to the pixels that image-webp 0.2.4 decodes. The values are
-	// `engine_image_oracle webp <file>`'s (testdata/image/README.md).
-	@(test)
-	port__image__webp_reader__webp_files_decode_as_image_webp_decodes_them :: proc(t: ^testing.T) {
-		testkit.begin(t)
-		Case :: struct {
-			crate_dir: string,
-			rel:       string,
-			size:      mln_style.Size,
-			hash:      u64, // Of the straight RGBA8 pixels.
+// Decoding through the platform's decoder: the tiles that the engine's and the
+// style-spec suite's tests draw, and every (color, alpha) pair of a lossless
+// image, decode to the pixels that image-webp 0.2.4 decodes. The values are
+// `engine_image_oracle webp <file>`'s (testdata/image/README.md).
+@(test)
+port__image__webp_reader__webp_files_decode_as_image_webp_decodes_them :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	Case :: struct {
+		crate_dir: string,
+		rel:       string,
+		size:      mln_style.Size,
+		hash:      u64, // Of the straight RGBA8 pixels.
+	}
+	cases := [?]Case {
+		{"crates/core/engine", "testdata/test/fixtures/image/tile.webp", {256, 256}, 0x11854c604c5deff4},
+		{"crates/core/engine", "testdata/metrics/integration/tiles/1-0-0.ocean.webp", {512, 512}, 0x31932d6c61035e5d},
+		{
+			"tools/render-test",
+			"testdata/style-spec/assets/tiles/gebco/1-0-0.terrain.webp",
+			{512, 512},
+			0x31932d6c61035e5d,
+		},
+		{
+			"tools/render-test",
+			"testdata/style-spec/assets/tiles/gebco/1-1-0.terrain.webp",
+			{512, 512},
+			0x028e0645647ea5f2,
+		},
+		{
+			"tools/render-test",
+			"testdata/style-spec/assets/tiles/jaxa/1-0-0.terrain.webp",
+			{512, 512},
+			0x6365ea0fbe85c4a1,
+		},
+		{
+			"tools/render-test",
+			"testdata/style-spec/assets/tiles/jaxa/1-0-1.terrain.webp",
+			{512, 512},
+			0x732d2484a6007cf9,
+		},
+		{
+			"tools/render-test",
+			"testdata/style-spec/assets/tiles/jaxa/1-1-0.terrain.webp",
+			{512, 512},
+			0x696b74b5d46f8111,
+		},
+		{
+			"tools/render-test",
+			"testdata/style-spec/assets/tiles/jaxa/1-1-1.terrain.webp",
+			{512, 512},
+			0x8dd540b0c4255f58,
+		},
+		{"", "testdata/image/alpha.webp", {256, 256}, 0x74df9b41b02f3b25},
+	}
+	for c in cases {
+		data: []byte
+		ok: bool
+		if c.crate_dir == "" {
+			data, ok = testkit.read_package_file(t, c.rel)
+		} else {
+			data, ok = testkit.read_crate_file(t, c.crate_dir, c.rel)
 		}
-		cases := [?]Case {
-			{"crates/core/engine", "testdata/test/fixtures/image/tile.webp", {256, 256}, 0x11854c604c5deff4},
-			{
-				"crates/core/engine",
-				"testdata/metrics/integration/tiles/1-0-0.ocean.webp",
-				{512, 512},
-				0x31932d6c61035e5d,
-			},
-			{
-				"tools/render-test",
-				"testdata/style-spec/assets/tiles/gebco/1-0-0.terrain.webp",
-				{512, 512},
-				0x31932d6c61035e5d,
-			},
-			{
-				"tools/render-test",
-				"testdata/style-spec/assets/tiles/gebco/1-1-0.terrain.webp",
-				{512, 512},
-				0x028e0645647ea5f2,
-			},
-			{
-				"tools/render-test",
-				"testdata/style-spec/assets/tiles/jaxa/1-0-0.terrain.webp",
-				{512, 512},
-				0x6365ea0fbe85c4a1,
-			},
-			{
-				"tools/render-test",
-				"testdata/style-spec/assets/tiles/jaxa/1-0-1.terrain.webp",
-				{512, 512},
-				0x732d2484a6007cf9,
-			},
-			{
-				"tools/render-test",
-				"testdata/style-spec/assets/tiles/jaxa/1-1-0.terrain.webp",
-				{512, 512},
-				0x696b74b5d46f8111,
-			},
-			{
-				"tools/render-test",
-				"testdata/style-spec/assets/tiles/jaxa/1-1-1.terrain.webp",
-				{512, 512},
-				0x8dd540b0c4255f58,
-			},
-			{"", "testdata/image/alpha.webp", {256, 256}, 0x74df9b41b02f3b25},
+		if !ok {
+			continue
 		}
-		for c in cases {
-			data: []byte
-			ok: bool
-			if c.crate_dir == "" {
-				data, ok = testkit.read_package_file(t, c.rel)
-			} else {
-				data, ok = testkit.read_crate_file(t, c.crate_dir, c.rel)
-			}
-			if !ok {
-				continue
-			}
-			defer delete(data)
-			image, err := decode_webp_straight(data)
-			defer mln_style.bitmap_image_destroy(&image)
-			testing.expectf(t, err == nil, "%s decodes", c.rel)
-			testing.expectf(t, image.size == c.size, "%s: %v", c.rel, image.size)
-			testing.expectf(t, fnv(image.data[:]) == c.hash, "%s: 0x%016x", c.rel, fnv(image.data[:]))
-		}
+		defer delete(data)
+		image, err := decode_webp_straight(data)
+		defer mln_style.bitmap_image_destroy(&image)
+		testing.expectf(t, err == nil, "%s decodes", c.rel)
+		testing.expectf(t, image.size == c.size, "%s: %v", c.rel, image.size)
+		testing.expectf(t, fnv(image.data[:]) == c.hash, "%s: 0x%016x", c.rel, fnv(image.data[:]))
 	}
 }
