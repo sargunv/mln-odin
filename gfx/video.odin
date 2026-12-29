@@ -159,6 +159,12 @@ Gpu_Frame :: union #no_nil {
 	// A `CVPixelBufferRef` backed by an IOSurface, which the frame
 	// retains: premultiplied BGRA, or biplanar 4:2:0 YUV.
 	Gpu_Frame_Cv_Pixel_Buffer,
+	// A D3D11 or D3D12 texture's shared NT handle: BGRA or RGBA
+	// (`Plane_Layout.Rgba`), or NV12. The producer's writes to the texture
+	// have finished when it hands the frame over, and it doesn't write the
+	// texture again: the importer waits for no keyed mutex or fence. D3D12
+	// producers must hand off the texture in `RESOURCE_STATE_COMMON`.
+	Gpu_Frame_Dxgi_Shared_Handle,
 	// A Linux dmabuf of `fourcc` (a `DRM_FORMAT_*`) with `modifier`
 	// (`DRM_FORMAT_MOD_INVALID` for a layout only the driver knows), of
 	// `size` pixels, its planes in order. The descriptors stay open, and
@@ -171,6 +177,12 @@ Gpu_Frame_Cv_Pixel_Buffer :: struct {
 	color:  Yuv_Color,
 }
 
+Gpu_Frame_Dxgi_Shared_Handle :: struct {
+	handle: Shared_Handle, // Owned: the frame closes it, of Windows alone.
+	layout: Plane_Layout,
+	color:  Yuv_Color,
+}
+
 Gpu_Frame_Dma_Buf :: struct {
 	fourcc:   u32,
 	modifier: u64,
@@ -179,12 +191,14 @@ Gpu_Frame_Dma_Buf :: struct {
 	color:    Yuv_Color,
 }
 
-// Releases a pixel buffer, or closes a dmabuf's descriptors and frees its
-// plane list.
+// Releases a pixel buffer, closes a shared handle, or closes a dmabuf's
+// descriptors and frees its plane list.
 gpu_frame_destroy :: proc(frame: ^Gpu_Frame) {
 	switch &f in frame^ {
 	case Gpu_Frame_Cv_Pixel_Buffer:
 		native_buffer_destroy(&f.buffer)
+	case Gpu_Frame_Dxgi_Shared_Handle:
+		close_shared_handle(f.handle)
 	case Gpu_Frame_Dma_Buf:
 		support.destroy_list(&f.planes, video_dma_buf_plane_destroy)
 	}
@@ -330,6 +344,8 @@ gpu_frame_kind :: proc(frame: ^Gpu_Frame) -> string {
 	switch _ in frame^ {
 	case Gpu_Frame_Cv_Pixel_Buffer:
 		return "CVPixelBuffer"
+	case Gpu_Frame_Dxgi_Shared_Handle:
+		return "DXGI shared handle"
 	case Gpu_Frame_Dma_Buf:
 		return "dmabuf"
 	}
