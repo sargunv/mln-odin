@@ -157,8 +157,8 @@ vulkan_gpu_import_sampled_planes :: proc(
 	planes: mln_gfx.Imported_Planes,
 	err: mln_gfx.Gpu_Error,
 ) {
-	self := container_of(gpu, Vulkan_Gpu, "gpu")
 	when UNIX {
+		self := container_of(gpu, Vulkan_Gpu, "gpu")
 		if frame, is_frame := mln_gfx.as_gpu_frame(source); is_frame {
 			switch &f in frame {
 			case mln_gfx.Gpu_Frame_Dma_Buf:
