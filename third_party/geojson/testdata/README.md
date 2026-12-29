@@ -1,8 +1,8 @@
 # geojson goldens
 
-What geojson 1.0.0 does with each input over serde_json 1.0.154 (features
+What geojson 1.0.0 does with each input over serde_json 1.0.157 (features
 `preserve_order`, `float_roundtrip`), at the versions mln-rs's `Cargo.lock`
-pins (serde 1.0.229). The tests in `geojson_test.odin` compare this package
+pins (serde 1.0.230). The tests in `geojson_test.odin` compare this package
 against them.
 
 Texts are escaped to fit a TSV field: `\` as `\\`, tab as `\t`, line feed as

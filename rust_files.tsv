@@ -2130,42 +2130,42 @@ third_party/geojson/geometry_test.odin	geojson 1.0.0 src/geometry.rs	MIT OR Apac
 third_party/geojson/lib.odin	geojson 1.0.0 src/lib.rs	MIT OR Apache-2.0
 third_party/geojson/position.odin	geojson 1.0.0 src/position.rs	MIT OR Apache-2.0
 third_party/geojson/util.odin	geojson 1.0.0 src/util.rs	MIT OR Apache-2.0
-third_party/glam/dcamera_camera_impl.odin	glam 0.34.3 src/dcamera/camera_impl.rs	MIT OR Apache-2.0
-third_party/glam/dcamera_rh_proj.odin	glam 0.34.3 src/dcamera/rh/proj.rs	MIT OR Apache-2.0
-third_party/glam/euler.odin	glam 0.34.3 src/euler.rs	MIT OR Apache-2.0
-third_party/glam/f32_mat3.odin	glam 0.34.3 src/f32/mat3.rs	MIT OR Apache-2.0
-third_party/glam/f32_math.odin	glam 0.34.3 src/f32/math.rs	MIT OR Apache-2.0
-third_party/glam/f32_neon_mat4.odin	glam 0.34.3 src/f32/neon/mat4.rs	MIT OR Apache-2.0
-third_party/glam/f32_neon_mat4_test.odin	glam 0.34.3 tests/vec2.rs	MIT OR Apache-2.0
-third_party/glam/f32_neon_mat4_test.odin	glam 0.34.3 tests/vec3.rs	MIT OR Apache-2.0
-third_party/glam/f32_neon_mat4_test.odin	glam 0.34.3 tests/vec4.rs	MIT OR Apache-2.0
-third_party/glam/f32_neon_mat4_test.odin	glam 0.34.3 tests/mat3.rs	MIT OR Apache-2.0
-third_party/glam/f32_neon_mat4_test.odin	glam 0.34.3 tests/mat4.rs	MIT OR Apache-2.0
-third_party/glam/f32_neon_mat4_test.odin	glam 0.34.3 tests/quat.rs	MIT OR Apache-2.0
-third_party/glam/f32_neon_quat.odin	glam 0.34.3 src/f32/neon/quat.rs	MIT OR Apache-2.0
-third_party/glam/f32_neon_vec4.odin	glam 0.34.3 src/f32/neon/vec4.rs	MIT OR Apache-2.0
-third_party/glam/f32_vec2.odin	glam 0.34.3 src/f32/vec2.rs	MIT OR Apache-2.0
-third_party/glam/f32_vec3.odin	glam 0.34.3 src/f32/vec3.rs	MIT OR Apache-2.0
-third_party/glam/f64_dmat2.odin	glam 0.34.3 src/f64/dmat2.rs	MIT OR Apache-2.0
-third_party/glam/f64_dmat3.odin	glam 0.34.3 src/f64/dmat3.rs	MIT OR Apache-2.0
-third_party/glam/f64_dmat4.odin	glam 0.34.3 src/f64/dmat4.rs	MIT OR Apache-2.0
-third_party/glam/f64_dmat4_test.odin	glam 0.34.3 tests/mat2.rs	MIT OR Apache-2.0
-third_party/glam/f64_dmat4_test.odin	glam 0.34.3 tests/mat3.rs	MIT OR Apache-2.0
-third_party/glam/f64_dmat4_test.odin	glam 0.34.3 tests/mat4.rs	MIT OR Apache-2.0
-third_party/glam/f64_dmat4_test.odin	glam 0.34.3 tests/camera.rs	MIT OR Apache-2.0
-third_party/glam/f64_dquat.odin	glam 0.34.3 src/f64/dquat.rs	MIT OR Apache-2.0
-third_party/glam/f64_dvec2.odin	glam 0.34.3 src/f64/dvec2.rs	MIT OR Apache-2.0
-third_party/glam/f64_dvec3.odin	glam 0.34.3 src/f64/dvec3.rs	MIT OR Apache-2.0
-third_party/glam/f64_dvec4.odin	glam 0.34.3 src/f64/dvec4.rs	MIT OR Apache-2.0
-third_party/glam/f64_math.odin	glam 0.34.3 src/f64/math.rs	MIT OR Apache-2.0
-third_party/glam/i64_i64vec2.odin	glam 0.34.3 src/i64/i64vec2.rs	MIT OR Apache-2.0
-third_party/glam/lib.odin	glam 0.34.3 src/lib.rs	MIT OR Apache-2.0
-third_party/glam/lib_test.odin	glam 0.34.3 tests/euler.rs	MIT OR Apache-2.0
-third_party/glam/lib_test.odin	glam 0.34.3 tests/quat.rs	MIT OR Apache-2.0
-third_party/glam/lib_test.odin	glam 0.34.3 tests/vec2.rs	MIT OR Apache-2.0
-third_party/glam/lib_test.odin	glam 0.34.3 tests/vec3.rs	MIT OR Apache-2.0
-third_party/glam/lib_test.odin	glam 0.34.3 tests/vec4.rs	MIT OR Apache-2.0
-third_party/glam/neon.odin	glam 0.34.3 src/neon.rs	MIT OR Apache-2.0
+third_party/glam/dcamera_camera_impl.odin	glam 0.34.4 src/dcamera/camera_impl.rs	MIT OR Apache-2.0
+third_party/glam/dcamera_rh_proj.odin	glam 0.34.4 src/dcamera/rh/proj.rs	MIT OR Apache-2.0
+third_party/glam/euler.odin	glam 0.34.4 src/euler.rs	MIT OR Apache-2.0
+third_party/glam/f32_mat3.odin	glam 0.34.4 src/f32/mat3.rs	MIT OR Apache-2.0
+third_party/glam/f32_math.odin	glam 0.34.4 src/f32/math.rs	MIT OR Apache-2.0
+third_party/glam/f32_neon_mat4.odin	glam 0.34.4 src/f32/neon/mat4.rs	MIT OR Apache-2.0
+third_party/glam/f32_neon_mat4_test.odin	glam 0.34.4 tests/vec2.rs	MIT OR Apache-2.0
+third_party/glam/f32_neon_mat4_test.odin	glam 0.34.4 tests/vec3.rs	MIT OR Apache-2.0
+third_party/glam/f32_neon_mat4_test.odin	glam 0.34.4 tests/vec4.rs	MIT OR Apache-2.0
+third_party/glam/f32_neon_mat4_test.odin	glam 0.34.4 tests/mat3.rs	MIT OR Apache-2.0
+third_party/glam/f32_neon_mat4_test.odin	glam 0.34.4 tests/mat4.rs	MIT OR Apache-2.0
+third_party/glam/f32_neon_mat4_test.odin	glam 0.34.4 tests/quat.rs	MIT OR Apache-2.0
+third_party/glam/f32_neon_quat.odin	glam 0.34.4 src/f32/neon/quat.rs	MIT OR Apache-2.0
+third_party/glam/f32_neon_vec4.odin	glam 0.34.4 src/f32/neon/vec4.rs	MIT OR Apache-2.0
+third_party/glam/f32_vec2.odin	glam 0.34.4 src/f32/vec2.rs	MIT OR Apache-2.0
+third_party/glam/f32_vec3.odin	glam 0.34.4 src/f32/vec3.rs	MIT OR Apache-2.0
+third_party/glam/f64_dmat2.odin	glam 0.34.4 src/f64/dmat2.rs	MIT OR Apache-2.0
+third_party/glam/f64_dmat3.odin	glam 0.34.4 src/f64/dmat3.rs	MIT OR Apache-2.0
+third_party/glam/f64_dmat4.odin	glam 0.34.4 src/f64/dmat4.rs	MIT OR Apache-2.0
+third_party/glam/f64_dmat4_test.odin	glam 0.34.4 tests/mat2.rs	MIT OR Apache-2.0
+third_party/glam/f64_dmat4_test.odin	glam 0.34.4 tests/mat3.rs	MIT OR Apache-2.0
+third_party/glam/f64_dmat4_test.odin	glam 0.34.4 tests/mat4.rs	MIT OR Apache-2.0
+third_party/glam/f64_dmat4_test.odin	glam 0.34.4 tests/camera.rs	MIT OR Apache-2.0
+third_party/glam/f64_dquat.odin	glam 0.34.4 src/f64/dquat.rs	MIT OR Apache-2.0
+third_party/glam/f64_dvec2.odin	glam 0.34.4 src/f64/dvec2.rs	MIT OR Apache-2.0
+third_party/glam/f64_dvec3.odin	glam 0.34.4 src/f64/dvec3.rs	MIT OR Apache-2.0
+third_party/glam/f64_dvec4.odin	glam 0.34.4 src/f64/dvec4.rs	MIT OR Apache-2.0
+third_party/glam/f64_math.odin	glam 0.34.4 src/f64/math.rs	MIT OR Apache-2.0
+third_party/glam/i64_i64vec2.odin	glam 0.34.4 src/i64/i64vec2.rs	MIT OR Apache-2.0
+third_party/glam/lib.odin	glam 0.34.4 src/lib.rs	MIT OR Apache-2.0
+third_party/glam/lib_test.odin	glam 0.34.4 tests/euler.rs	MIT OR Apache-2.0
+third_party/glam/lib_test.odin	glam 0.34.4 tests/quat.rs	MIT OR Apache-2.0
+third_party/glam/lib_test.odin	glam 0.34.4 tests/vec2.rs	MIT OR Apache-2.0
+third_party/glam/lib_test.odin	glam 0.34.4 tests/vec3.rs	MIT OR Apache-2.0
+third_party/glam/lib_test.odin	glam 0.34.4 tests/vec4.rs	MIT OR Apache-2.0
+third_party/glam/neon.odin	glam 0.34.4 src/neon.rs	MIT OR Apache-2.0
 third_party/gpu_allocator/d3d12_windows.odin	gpu-allocator 0.28.0 src/d3d12/mod.rs	MIT OR Apache-2.0
 third_party/gpu_allocator/free_list.odin	gpu-allocator 0.28.0 src/allocator/free_list_allocator/mod.rs	MIT OR Apache-2.0
 third_party/gpu_allocator/lib.odin	gpu-allocator 0.28.0 src/lib.rs	MIT OR Apache-2.0
@@ -2289,28 +2289,28 @@ third_party/httpmock/api_server.odin	httpmock 0.9.0 src/api/server.rs	MIT
 third_party/httpmock/api_spec.odin	httpmock 0.9.0 src/api/spec.rs	MIT
 third_party/httpmock/server_handler.odin	httpmock 0.9.0 src/server/handler.rs	MIT
 third_party/httpmock/server_matchers.odin	httpmock 0.9.0 src/server/matchers.rs	MIT
-third_party/i_float/adapter.odin	i_float 5.0.0 src/adapter.rs	MIT
-third_party/i_float/adapter_test.odin	i_float 5.0.0 src/adapter.rs	MIT
-third_party/i_float/float_number.odin	i_float 5.0.0 src/float/number.rs	MIT
-third_party/i_float/float_rect.odin	i_float 5.0.0 src/float/rect.rs	MIT
-third_party/i_float/float_rect_test.odin	i_float 5.0.0 src/float/rect.rs	MIT
-third_party/i_float/int_number_int.odin	i_float 5.0.0 src/int/number/int.rs	MIT
-third_party/i_float/int_number_product_uint.odin	i_float 5.0.0 src/int/number/product_uint.rs	MIT
-third_party/i_float/int_number_product_uint_test.odin	i_float 5.0.0 src/int/number/product_uint.rs	MIT
-third_party/i_float/int_number_uint.odin	i_float 5.0.0 src/int/number/uint.rs	MIT
-third_party/i_float/int_number_wide_int.odin	i_float 5.0.0 src/int/number/wide_int.rs	MIT
-third_party/i_float/int_point.odin	i_float 5.0.0 src/int/point.rs	MIT
-third_party/i_float/int_point_test.odin	i_float 5.0.0 src/int/point.rs	MIT
-third_party/i_float/int_rect.odin	i_float 5.0.0 src/int/rect.rs	MIT
-third_party/i_float/int_rect_test.odin	i_float 5.0.0 src/int/rect.rs	MIT
-third_party/i_float/int_vector.odin	i_float 5.0.0 src/int/vector.rs	MIT
+third_party/i_float/adapter.odin	i_float 5.1.0 src/adapter.rs	MIT
+third_party/i_float/adapter_test.odin	i_float 5.1.0 src/adapter.rs	MIT
+third_party/i_float/float_number.odin	i_float 5.1.0 src/float/number.rs	MIT
+third_party/i_float/float_rect.odin	i_float 5.1.0 src/float/rect.rs	MIT
+third_party/i_float/float_rect_test.odin	i_float 5.1.0 src/float/rect.rs	MIT
+third_party/i_float/int_number_int.odin	i_float 5.1.0 src/int/number/int.rs	MIT
+third_party/i_float/int_number_product_uint.odin	i_float 5.1.0 src/int/number/product_uint.rs	MIT
+third_party/i_float/int_number_product_uint_test.odin	i_float 5.1.0 src/int/number/product_uint.rs	MIT
+third_party/i_float/int_number_uint.odin	i_float 5.1.0 src/int/number/uint.rs	MIT
+third_party/i_float/int_number_wide_int.odin	i_float 5.1.0 src/int/number/wide_int.rs	MIT
+third_party/i_float/int_point.odin	i_float 5.1.0 src/int/point.rs	MIT
+third_party/i_float/int_point_test.odin	i_float 5.1.0 src/int/point.rs	MIT
+third_party/i_float/int_rect.odin	i_float 5.1.0 src/int/rect.rs	MIT
+third_party/i_float/int_rect_test.odin	i_float 5.1.0 src/int/rect.rs	MIT
+third_party/i_float/int_vector.odin	i_float 5.1.0 src/int/vector.rs	MIT
 third_party/i_float/libm_math_exp2.odin	libm 0.2.16 src/math/exp2.rs	MIT
 third_party/i_float/libm_math_exp2_test.odin	libm 0.2.16 src/math/exp2.rs	MIT
 third_party/i_float/libm_math_log2.odin	libm 0.2.16 src/math/log2.rs	MIT
 third_party/i_float/libm_math_scalbn.odin	libm 0.2.16 src/math/scalbn.rs	MIT
 third_party/i_float/libm_math_scalbn.odin	libm 0.2.16 src/math/generic/scalbn.rs	MIT
 third_party/i_float/libm_math_scalbn_test.odin	libm 0.2.16 src/math/scalbn.rs	MIT
-third_party/i_float/triangle.odin	i_float 5.0.0 src/triangle.rs	MIT
+third_party/i_float/triangle.odin	i_float 5.1.0 src/triangle.rs	MIT
 third_party/i_key_sort/sort_bin_layout.odin	i_key_sort 0.12.0 src/sort/bin_layout.rs	MIT
 third_party/i_key_sort/sort_bin_layout_test.odin	i_key_sort 0.12.0 src/sort/bin_layout.rs	MIT
 third_party/i_key_sort/sort_buffer.odin	i_key_sort 0.12.0 src/sort/buffer.rs	MIT
@@ -2997,25 +2997,25 @@ third_party/rusqlite/types_from_sql.odin	rusqlite 0.40.2 src/types/from_sql.rs	M
 third_party/rusqlite/types_to_sql.odin	rusqlite 0.40.2 src/types/to_sql.rs	MIT
 third_party/rusqlite/types_value_ref.odin	rusqlite 0.40.2 src/types/value_ref.rs	MIT
 third_party/rusqlite/version.odin	rusqlite 0.40.2 src/version.rs	MIT
-third_party/serde_json/de.odin	serde_json 1.0.154 src/de.rs	MIT OR Apache-2.0
-third_party/serde_json/de.odin	serde_json 1.0.154 src/read.rs	MIT OR Apache-2.0
-third_party/serde_json/de_test.odin	serde_json 1.0.154 src/de.rs	MIT OR Apache-2.0
-third_party/serde_json/de_test.odin	serde_json 1.0.154 src/read.rs	MIT OR Apache-2.0
+third_party/serde_json/de.odin	serde_json 1.0.157 src/de.rs	MIT OR Apache-2.0
+third_party/serde_json/de.odin	serde_json 1.0.157 src/read.rs	MIT OR Apache-2.0
+third_party/serde_json/de_test.odin	serde_json 1.0.157 src/de.rs	MIT OR Apache-2.0
+third_party/serde_json/de_test.odin	serde_json 1.0.157 src/read.rs	MIT OR Apache-2.0
 third_party/serde_json/document.odin	serde_json_borrow 0.9.0 src/de.rs	MIT
 third_party/serde_json/document.odin	serde_json_borrow 0.9.0 src/object_vec.rs	MIT
-third_party/serde_json/error.odin	serde_json 1.0.154 src/error.rs	MIT OR Apache-2.0
-third_party/serde_json/error_test.odin	serde_json 1.0.154 src/error.rs	MIT OR Apache-2.0
-third_party/serde_json/map.odin	serde_json 1.0.154 src/map.rs	MIT OR Apache-2.0
-third_party/serde_json/map_test.odin	serde_json 1.0.154 src/map.rs	MIT OR Apache-2.0
-third_party/serde_json/ser.odin	serde_json 1.0.154 src/ser.rs	MIT OR Apache-2.0
-third_party/serde_json/ser_test.odin	serde_json 1.0.154 src/ser.rs	MIT OR Apache-2.0
-third_party/serde_json/value.odin	serde_json 1.0.154 src/value/mod.rs	MIT OR Apache-2.0
-third_party/serde_json/value.odin	serde_json 1.0.154 src/value/from.rs	MIT OR Apache-2.0
-third_party/serde_json/value.odin	serde_json 1.0.154 src/value/index.rs	MIT OR Apache-2.0
-third_party/serde_json/value.odin	serde_json 1.0.154 src/value/partial_eq.rs	MIT OR Apache-2.0
-third_party/serde_json/value.odin	serde_json 1.0.154 src/number.rs	MIT OR Apache-2.0
-third_party/serde_json/value_test.odin	serde_json 1.0.154 src/value/mod.rs	MIT OR Apache-2.0
-third_party/serde_json/value_test.odin	serde_json 1.0.154 src/number.rs	MIT OR Apache-2.0
+third_party/serde_json/error.odin	serde_json 1.0.157 src/error.rs	MIT OR Apache-2.0
+third_party/serde_json/error_test.odin	serde_json 1.0.157 src/error.rs	MIT OR Apache-2.0
+third_party/serde_json/map.odin	serde_json 1.0.157 src/map.rs	MIT OR Apache-2.0
+third_party/serde_json/map_test.odin	serde_json 1.0.157 src/map.rs	MIT OR Apache-2.0
+third_party/serde_json/ser.odin	serde_json 1.0.157 src/ser.rs	MIT OR Apache-2.0
+third_party/serde_json/ser_test.odin	serde_json 1.0.157 src/ser.rs	MIT OR Apache-2.0
+third_party/serde_json/value.odin	serde_json 1.0.157 src/value/mod.rs	MIT OR Apache-2.0
+third_party/serde_json/value.odin	serde_json 1.0.157 src/value/from.rs	MIT OR Apache-2.0
+third_party/serde_json/value.odin	serde_json 1.0.157 src/value/index.rs	MIT OR Apache-2.0
+third_party/serde_json/value.odin	serde_json 1.0.157 src/value/partial_eq.rs	MIT OR Apache-2.0
+third_party/serde_json/value.odin	serde_json 1.0.157 src/number.rs	MIT OR Apache-2.0
+third_party/serde_json/value_test.odin	serde_json 1.0.157 src/value/mod.rs	MIT OR Apache-2.0
+third_party/serde_json/value_test.odin	serde_json 1.0.157 src/number.rs	MIT OR Apache-2.0
 third_party/skrifa/attribute.odin	skrifa 0.50.0 src/attribute.rs	MIT OR Apache-2.0
 third_party/skrifa/charmap.odin	skrifa 0.50.0 src/charmap.rs	MIT OR Apache-2.0
 third_party/skrifa/generated_autohint_styles.odin	skrifa 0.50.0 generated/generated_autohint_styles.rs	MIT OR Apache-2.0
@@ -3380,13 +3380,13 @@ geo-index	0.4.0	MIT OR Apache-2.0	third_party/geo_index/LICENSE_APACHE third_par
 geo-straight-skeleton	0.1.1	MIT OR Apache-2.0	third_party/geo_straight_skeleton/LICENSE-APACHE third_party/geo_straight_skeleton/LICENSE-MIT	
 geo-types	0.7.21	MIT OR Apache-2.0	third_party/geo_types/LICENSE-APACHE third_party/geo_types/LICENSE-MIT	
 geojson	1.0.0	MIT OR Apache-2.0	third_party/geojson/LICENSE-APACHE third_party/geojson/LICENSE-MIT	
-glam	0.34.3	MIT OR Apache-2.0	third_party/glam/LICENSE-APACHE third_party/glam/LICENSE-MIT	
+glam	0.34.4	MIT OR Apache-2.0	third_party/glam/LICENSE-APACHE third_party/glam/LICENSE-MIT	
 gpu-allocator	0.28.0	MIT OR Apache-2.0	third_party/gpu_allocator/LICENSE-APACHE third_party/gpu_allocator/LICENSE-MIT	
 harfrust	0.15.0	MIT	third_party/harfrust/LICENSE	
 hilbert_2d	1.1.0	MIT OR Apache-2.0	third_party/mlt_core/licenses/hilbert_2d/LICENSE-APACHE third_party/mlt_core/licenses/hilbert_2d/LICENSE-MIT	
 httpdate	1.0.3	MIT OR Apache-2.0	third_party/httpdate/LICENSE-APACHE third_party/httpdate/LICENSE-MIT	
 httpmock	0.9.0	MIT	third_party/httpmock/LICENSE	
-i_float	5.0.0	MIT	third_party/i_float/LICENSE	
+i_float	5.1.0	MIT	third_party/i_float/LICENSE	
 i_key_sort	0.12.0	MIT	third_party/i_key_sort/LICENSE	from its repository at 688424e09: the published crate has no license file
 i_overlay	9.5.0	MIT OR Apache-2.0	third_party/i_overlay/LICENSE-APACHE third_party/i_overlay/LICENSE-MIT	from its repository at 1fd27d48b: the published crate has no license file
 i_shape	5.0.0	MIT	third_party/i_shape/LICENSE	
@@ -3416,7 +3416,7 @@ regex-automata	0.4.18	MIT OR Apache-2.0	third_party/regex/licenses/regex-automat
 regex-syntax	0.8.11	MIT OR Apache-2.0	third_party/regex/licenses/regex-syntax/LICENSE-APACHE third_party/regex/licenses/regex-syntax/LICENSE-MIT third_party/regex/licenses/regex-syntax/LICENSE-UNICODE	
 rusqlite	0.40.2	MIT	third_party/rusqlite/LICENSE	
 rust-std	1.99.1	MIT OR Apache-2.0, and Unicode-3.0 for core/src/unicode	support/licenses/rust-std/MIT.txt support/licenses/rust-std/Apache-2.0.txt support/licenses/rust-std/Unicode-3.0.txt	Copyright: The Rust Project Developers (see https://thanks.rust-lang.org); the texts are those that the toolchain ships
-serde_json	1.0.154	MIT OR Apache-2.0	third_party/serde_json/LICENSE-APACHE third_party/serde_json/LICENSE-MIT	
+serde_json	1.0.157	MIT OR Apache-2.0	third_party/serde_json/LICENSE-APACHE third_party/serde_json/LICENSE-MIT	
 serde_json_borrow	0.9.0	MIT	third_party/serde_json/licenses/serde_json_borrow/LICENSE	
 skrifa	0.49.0	MIT OR Apache-2.0	third_party/skrifa/LICENSE-APACHE third_party/skrifa/LICENSE-MIT	
 tempfile	3.27.0	MIT OR Apache-2.0	support/testkit/licenses/tempfile/LICENSE-APACHE support/testkit/licenses/tempfile/LICENSE-MIT	

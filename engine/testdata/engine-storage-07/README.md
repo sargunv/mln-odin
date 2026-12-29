@@ -6,4 +6,4 @@ of its tiles' zoom levels, either of which may be empty; and `ok` with the TileJ
 the message. The archive's URL in it is `mbtiles:///archive`.
 
 The oracle, a Rust program, runs the text of mln-rs's `Databases::tilejson` and
-`archive_tilejson` with rusqlite 0.40.2 and serde_json 1.0.154.
+`archive_tilejson` with rusqlite 0.40.2 and serde_json 1.0.157.

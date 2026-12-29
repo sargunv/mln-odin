@@ -1,5 +1,5 @@
 // Package serde_json reads and writes JSON, with the results, the error texts
-// and the float text of the serde_json crate 1.0.154 and the messages of serde
+// and the float text of the serde_json crate 1.0.157 and the messages of serde
 // 1.0.229 (MIT or Apache-2.0).
 //
 // `from_str` reads a text into a `Value`, `document_parse` into a `Document`,

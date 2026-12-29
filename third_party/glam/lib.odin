@@ -1,4 +1,4 @@
-// Package glam has the vector, matrix and quaternion operations of the glam crate 0.34.3 (MIT OR Apache-2.0) whose
+// Package glam has the vector, matrix and quaternion operations of the glam crate 0.34.4 (MIT OR Apache-2.0) whose
 // results differ from those of Odin's operators and core:math/linalg: linalg divides by a length where glam multiplies by
 // its reciprocal, and sums the terms of a product in another order. The procs here round exactly as glam does on aarch64,
 // operation by operation, on every target. The render tests' images and the golden files pin those results to the last bit,

@@ -1,7 +1,7 @@
 # What Rust's ngon plugin does
 
 `scenes.txt` is what the plugin of `crates/plugins/ngon` did against a recording host, written by a Rust program, which
-builds the plugin's own sources (glam 0.34.3, as mln-rs's `Cargo.lock` pins it).
+builds the plugin's own sources (glam 0.34.4, as mln-rs's `Cargo.lock` pins it).
 
 A `<` line is a kind of scene and its seed, and the `>` lines after it are the scene's trace: each call the callback made
 on the host with its arguments, the host's answer (drawn from the seed's random numbers, in call order), each handle's

@@ -1,7 +1,7 @@
 # What Rust's gltf layer does
 
 `scenes.txt` is what the layer of `crates/plugins/gltf` did against a recording host, written by a Rust program, which
-builds the plugin's own sources (glam 0.34.3 and serde_json 1.0.154, as mln-rs's `Cargo.lock` pins them).
+builds the plugin's own sources (glam 0.34.4 and serde_json 1.0.157, as mln-rs's `Cargo.lock` pins them).
 
 A `<` line is a kind of scene and its seed, and the `>` lines after it are the scene's trace: each call the callback made
 on the host with its arguments, the host's answer (drawn from the seed's random numbers, in call order), each handle's

@@ -1,7 +1,7 @@
 # Golden data of the plugin ABI's JSON descriptors and wire messages
 
-Written by a Rust program from Rust's `mln_plugin_abi`, serde 1.0.229 and
-serde_json 1.0.154.
+Written by a Rust program from Rust's `mln_plugin_abi`, serde 1.0.230 and
+serde_json 1.0.157.
 
 - `json.jsonl`: `[descriptor, input, "ok" | "err", text, extra]`: what
   `decode_json` makes of valid, edited and truncated descriptors. `text` is

@@ -1,6 +1,6 @@
 # gltf plugin goldens
 
-What the Rust gltf plugin (`crates/plugins/gltf`, with glam 0.34.3 and serde_json 1.0.154, as mln-rs's `Cargo.lock` pins
+What the Rust gltf plugin (`crates/plugins/gltf`, with glam 0.34.4 and serde_json 1.0.157, as mln-rs's `Cargo.lock` pins
 them) makes of generated and damaged models. The `port__*__golden` tests of `glb_test.odin` replay every row through this
 package and compare every result exactly.
 

@@ -1,4 +1,4 @@
-# FloatPointAdapter<[f64; 2], i32> of i_float 5.0.0: see README.md.
+# FloatPointAdapter<[f64; 2], i32> of i_float 5.1.0: see README.md.
 cloud	geojson/multi_polygon_1.geojson/lnglat
 point	4038f04f20000000	404e150797542678
 point	4038efb740000000	404e14be20a23bac

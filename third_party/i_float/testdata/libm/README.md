@@ -1,7 +1,7 @@
 # libm goldens
 
 What libm 0.2.16 (the version mln-rs's `Cargo.lock` pins through i_float
-5.0.0, with libm's default features; built for aarch64-apple-darwin in
+5.1.0, with libm's default features; built for aarch64-apple-darwin in
 release) computes for the routines i_float reaches that are not exact
 operations: `log2`, `exp2` and the `scalbn` that `exp2` calls. The tests in
 `../../libm_math_exp2_test.odin` and `../../libm_math_scalbn_test.odin` run

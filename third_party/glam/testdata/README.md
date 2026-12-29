@@ -1,6 +1,6 @@
 # glam goldens
 
-What glam 0.34.3 (features `std`, `f64`, `i64`, as mln-rs's workspace
+What glam 0.34.4 (features `std`, `f64`, `i64`, as mln-rs's workspace
 `Cargo.toml` selects them; built for aarch64-apple-darwin in release) computes
 for each ported method on a generated corpus. The tests in `../lib_test.odin`
 run every row through this package and compare the outputs bit for bit.

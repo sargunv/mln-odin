@@ -3,7 +3,7 @@
 // in `i64`, and `Float_Point_Adapter`, which maps `f64` coordinates onto the
 // grid and back.
 //
-// It follows the i_float crate 5.0.0 (MIT). The `exp2`, `log2` and `scalbn` it
+// It follows the i_float crate 5.1.0 (MIT). The `exp2`, `log2` and `scalbn` it
 // makes scales with are those of the libm crate 0.2.16 (MIT), so a scale has the
 // same bits on every platform.
 package mln_third_party_i_float

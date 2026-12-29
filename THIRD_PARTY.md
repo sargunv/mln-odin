@@ -37,12 +37,12 @@ about them.
 | `third_party/geo_straight_skeleton` | `geo-straight-skeleton` 0.1.1           | MIT OR Apache-2.0                                       | <https://github.com/Arinko-inc/geo-straight-skeleton> |
 | `third_party/geo_types`             | `geo-types` 0.7.21                      | MIT OR Apache-2.0                                       | <https://github.com/georust/geo>                      |
 | `third_party/geojson`               | `geojson` 1.0.0                         | MIT OR Apache-2.0                                       | <https://github.com/georust/geojson>                  |
-| `third_party/glam`                  | `glam` 0.34.3                           | MIT OR Apache-2.0                                       | <https://github.com/bitshifter/glam-rs>               |
+| `third_party/glam`                  | `glam` 0.34.4                           | MIT OR Apache-2.0                                       | <https://github.com/bitshifter/glam-rs>               |
 | `third_party/gpu_allocator`         | `gpu-allocator` 0.28.0                  | MIT OR Apache-2.0                                       | <https://github.com/Traverse-Research/gpu-allocator>  |
 | `third_party/harfrust`              | `harfrust` 0.15.0                       | MIT                                                     | <https://github.com/harfbuzz/harfrust>                |
 | `third_party/httpdate`              | `httpdate` 1.0.3                        | MIT OR Apache-2.0                                       | <https://github.com/pyfisch/httpdate>                 |
 | `third_party/httpmock`              | `httpmock` 0.9.0                        | MIT                                                     | <https://github.com/httpmock/httpmock>                |
-| `third_party/i_float`               | `i_float` 5.0.0                         | MIT                                                     | <https://github.com/iShape-Rust/iFloat>               |
+| `third_party/i_float`               | `i_float` 5.1.0                         | MIT                                                     | <https://github.com/iShape-Rust/iFloat>               |
 | `third_party/i_float`               | `libm` 0.2.16                           | MIT                                                     | <https://github.com/rust-lang/compiler-builtins>      |
 | `third_party/i_key_sort`            | `i_key_sort` 0.12.0                     | MIT                                                     | <https://github.com/iShape-Rust/iKeySort>             |
 | `third_party/i_overlay`             | `i_overlay` 9.5.0                       | MIT OR Apache-2.0                                       | <https://github.com/iShape-Rust/iOverlay>             |
@@ -69,7 +69,7 @@ about them.
 | `third_party/regex`                 | `regex-automata` 0.4.18                 | MIT OR Apache-2.0                                       | <https://github.com/rust-lang/regex>                  |
 | `third_party/regex`                 | `regex-syntax` 0.8.11                   | MIT OR Apache-2.0                                       | <https://github.com/rust-lang/regex>                  |
 | `third_party/rusqlite`              | `rusqlite` 0.40.2                       | MIT                                                     | <https://github.com/rusqlite/rusqlite>                |
-| `third_party/serde_json`            | `serde_json` 1.0.154                    | MIT OR Apache-2.0                                       | <https://github.com/serde-rs/json>                    |
+| `third_party/serde_json`            | `serde_json` 1.0.157                    | MIT OR Apache-2.0                                       | <https://github.com/serde-rs/json>                    |
 | `third_party/serde_json`            | `serde_json_borrow` 0.9.0               | MIT                                                     | <https://github.com/PSeitz/serde_json_borrow>         |
 | `third_party/skrifa`                | `skrifa` 0.50.0                         | MIT OR Apache-2.0                                       | <https://github.com/googlefonts/fontations>           |
 | `third_party/unicode_bidi`          | `unicode-bidi` 0.3.18                   | MIT OR Apache-2.0                                       | <https://github.com/servo/unicode-bidi>               |

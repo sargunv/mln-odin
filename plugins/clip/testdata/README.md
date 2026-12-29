@@ -1,7 +1,7 @@
 # Clip plugin goldens
 
 What the Rust clip plugin (`crates/plugins/clip`, with i_overlay 9.5.0 and
-serde_json 1.0.154, as mln-rs's `Cargo.lock` pins them) computes for generated
+serde_json 1.0.157, as mln-rs's `Cargo.lock` pins them) computes for generated
 features and for a list of JSON texts. The `port__*__golden` tests of
 `geometry_test.odin` replay every row through this package and compare every
 result exactly.

@@ -1,6 +1,6 @@
 # glam f32 and i64 goldens
 
-What glam 0.34.3 (features `std`, `f64`, `i64`, as mln-rs's workspace
+What glam 0.34.4 (features `std`, `f64`, `i64`, as mln-rs's workspace
 `Cargo.toml` selects them; built for aarch64-apple-darwin in release, so
 `Vec4`, `Mat4` and `Quat` are glam's NEON implementations) computes for each
 ported `Vec2`, `Vec3`, `Vec4`, `Mat3`, `Mat4`, `Quat` and `I64Vec2` method on a

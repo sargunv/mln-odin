@@ -2,7 +2,7 @@
 
 `scenes.txt`, `images.txt`, `edges.txt` and `corners.txt` are what the plugin of `crates/plugins/location-puck` did on a
 recording host over random scenes, `shapes.txt` what its `polygons_intersect` and `visible_outline` gave. A Rust program
-builds the plugin's own sources (glam 0.34.3, as mln-rs's `Cargo.lock` pins it) and writes them.
+builds the plugin's own sources (glam 0.34.4, as mln-rs's `Cargo.lock` pins it) and writes them.
 
 The build must be optimized: only then does an angle's sine and cosine come from one `__sincos_stret`.
 

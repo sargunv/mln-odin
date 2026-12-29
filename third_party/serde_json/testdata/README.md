@@ -1,8 +1,8 @@
 # serde_json goldens
 
-What serde_json 1.0.154 (features `preserve_order`, `float_roundtrip`) and
+What serde_json 1.0.157 (features `preserve_order`, `float_roundtrip`) and
 serde_json_borrow 0.9.0 do with each input, at the versions mln-rs's
-`Cargo.lock` pins (serde 1.0.229, zmij 1.0.23, indexmap 2.14.2). The tests
+`Cargo.lock` pins (serde 1.0.230, zmij 1.0.23, indexmap 2.15.0). The tests
 beside this directory compare this package against them.
 
 | File | What it holds | Test |

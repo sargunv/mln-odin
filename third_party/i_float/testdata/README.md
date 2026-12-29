@@ -1,6 +1,6 @@
 # i_float goldens
 
-What i_float 5.0.0, the version mln-rs's `Cargo.lock` pins, computes for the
+What i_float 5.1.0, the version mln-rs's `Cargo.lock` pins, computes for the
 instantiation mln-rs reaches through i_overlay: `FloatPointAdapter<[f64; 2],
 i32>`, `IntPoint<i32>`, `IntVector<i32>`, `IntRect<i32>`, `Triangle` on `i32`
 points, the `i32`/`i64`/`u64`/`f64` number traits and
