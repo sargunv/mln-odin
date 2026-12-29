@@ -6,11 +6,11 @@ import "core:slice"
 import "core:testing"
 import "mln:support/testkit"
 
-PLAIN :: Maybe(Draped)(Draped.Plain)
-BLENDS :: Maybe(Draped)(Draped.Blends)
-LIT :: Maybe(Draped)(Draped.Lit)
+PLAIN :: Draped{.Plain, 0.0}
+BLENDS :: Draped{.Blends, 0.0}
+LIT :: Draped{.Lit, 0.0}
 STANDS :: Maybe(Draped){}
-ON_GROUND :: Maybe(Draped)(Draped.On_Ground)
+ON_GROUND :: Draped{.On_Ground, 0.0}
 
 // The stacks of `layers`, each a list of style indexes, and whether the
 // surface lights each. Returns memory from `context.temp_allocator`.
@@ -139,4 +139,45 @@ render__terrain__stacks__tests__a_lit_layer_stands_alone_but_for_a_blend_over_it
 	for c_ in cases {
 		expect_lit_case(t, c_)
 	}
+}
+
+@(test)
+render__terrain__stacks__tests__only_mixed_blends_require_lighting_before_compositing :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	stacks := drape_stacks_of(
+		{
+			{0, Draped{.Plain, 1.0}},
+			{1, BLENDS},
+			{2, PLAIN},
+			{3, STANDS},
+			{4, Draped{.Plain, 0.5}},
+			{5, Draped{.Blends, 0.5}},
+		},
+	)
+	defer drape_stacks_destroy(&stacks)
+	testing.expect(t, slice.equal(drape_stacks_layers(&stacks, 0), []u32{0, 1}))
+	testing.expect(t, drape_stacks_lights_before_blending(&stacks, 0))
+	testing.expect_value(t, drape_stacks_lighting_mix(&stacks, 0), 0.0)
+	testing.expect(t, slice.equal(drape_stacks_layers(&stacks, 1), []u32{2}))
+	testing.expect(t, !drape_stacks_lights_before_blending(&stacks, 1))
+	testing.expect_value(t, drape_stacks_lighting_mix(&stacks, 2), 0.5)
+}
+
+// Consecutive draped layers with different lighting mixes split into
+// separate stacks so an unlit overlay (e.g. a navigation route) stays
+// unlit above a lit basemap.
+@(test)
+render__terrain__stacks__tests__differing_lighting_mix_splits_plain_drape_stacks :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	stacks := drape_stacks_of(
+		{{0, Draped{.Plain, 1.0}}, {1, Draped{.Plain, 1.0}}, {2, Draped{.Plain, 0.0}}, {3, Draped{.Plain, 0.5}}},
+	)
+	defer drape_stacks_destroy(&stacks)
+	testing.expect_value(t, drape_stacks_len(&stacks), 3)
+	testing.expect(t, slice.equal(drape_stacks_layers(&stacks, 0), []u32{0, 1}))
+	testing.expect_value(t, drape_stacks_lighting_mix(&stacks, 0), 1.0)
+	testing.expect(t, slice.equal(drape_stacks_layers(&stacks, 1), []u32{2}))
+	testing.expect_value(t, drape_stacks_lighting_mix(&stacks, 1), 0.0)
+	testing.expect(t, slice.equal(drape_stacks_layers(&stacks, 2), []u32{3}))
+	testing.expect_value(t, drape_stacks_lighting_mix(&stacks, 2), 0.5)
 }

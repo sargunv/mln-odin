@@ -160,16 +160,10 @@ sky_pass_update :: proc(
 		f32(f64(viewport_size.width) * 0.5 + f64(normal[0]) * horizon_distance),
 		f32(f64(viewport_size.height) * 0.5 + f64(normal[1]) * horizon_distance),
 	}
-	// The rays go from the camera, so the matrix moves it to the origin
-	// in f64, where the unit sphere's coordinates of the camera and of
-	// points a pixel from it would round to the same f32s.
 	inv_view_projection := linalg.MATRIX4F64_IDENTITY
 	globe_center: [4]f32
 	if camera, ok := globe_camera.?; ok {
-		inv_view_projection = glam.d_mat4_mul_mat4(
-			glam.d_mat4_from_translation(-camera),
-			view_inverse_globe_view_projection_matrix(state),
-		)
+		inv_view_projection = globe_ray_matrix(state)
 		globe_center = {f32(-camera.x), f32(-camera.y), f32(-camera.z), 0.0}
 	}
 	props := Sky_Props_UBO {

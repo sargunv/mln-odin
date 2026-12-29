@@ -864,14 +864,23 @@ expect_passes :: proc(
 			true,
 		)
 		defer support.arc_release(shadow)
+		caster: Ground_Layer
+		ground_layer_init(&caster, true)
+		defer ground_layer_destroy(&caster)
+		ground_parameters := Paint_Parameters {
+			context_         = &ground_context,
+			transform_params = &transform,
+			light            = &light,
+			shadow           = shadow,
+			terrain          = terrain,
+		}
 		ground_shadow_pass_update(
 			&ground_pass,
 			&ground_gpu.gpu,
-			&ground_context,
-			&transform,
+			&ground_parameters,
 			&update,
-			shadow,
-			terrain,
+			nil,
+			{&caster.render_layer},
 			cover,
 		)
 		ground_shadow_pass_upload(&ground_pass, &ground_gpu.gpu, &ground_context)
@@ -909,19 +918,19 @@ expect_passes :: proc(
 @(test)
 port__render__sky_pass__mercator_passes_match_rust :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	expect_passes(t, 0x6603c8ab11b94ef8, 0x13f631ef6a6fdd25, 0x573431641691f5cc, 22, mercator)
+	expect_passes(t, 0x6603c8ab11b94ef8, 0x13f631ef6a6fdd25, 0x9b04e11d37fcc583, 22, mercator)
 }
 
 @(test)
 port__render__sky_pass__globe_passes_match_rust :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	expect_passes(t, 0xc4d0bc18bf57cb50, 0x22fe3a4b1023b43b, 0x41ccb08d56716d5d, 22, globe)
+	expect_passes(t, 0xc4d0bc18bf57cb50, 0x22fe3a4b1023b43b, 0x5fde120e87efd17d, 22, globe)
 }
 
 @(test)
 port__render__sky_pass__transition_passes_match_rust :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	expect_passes(t, 0x2e23da70689c7498, 0xa1ab5d7ac9312d11, 0x4263962f77b013f1, 5, transition)
+	expect_passes(t, 0x2e23da70689c7498, 0xa1ab5d7ac9312d11, 0xce5b8da2f66f45c9, 5, transition)
 }
 
 @(test)

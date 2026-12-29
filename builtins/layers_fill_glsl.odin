@@ -54,6 +54,9 @@ MLN_LOC(4) flat out highp vec4 v_pattern_to;
 #if !defined(HAS_UNIFORM_u_opacity)
 MLN_LOC(5) out lowp float v_opacity;
 #endif
+#ifdef PROJECTION_GLOBE
+MLN_LOC(7) out highp vec3 v_globe_normal;
+#endif
 `
 
 // `PATTERN_VARYINGS_OUT`, as a fragment stage declares them.
@@ -71,6 +74,9 @@ MLN_LOC(4) flat in highp vec4 v_pattern_to;
 #endif
 #if !defined(HAS_UNIFORM_u_opacity)
 MLN_LOC(5) in lowp float v_opacity;
+#endif
+#ifdef PROJECTION_GLOBE
+MLN_LOC(7) in highp vec3 v_globe_normal;
 #endif
 `
 
@@ -131,6 +137,9 @@ FILL_PATTERN_VERTEX_AFTER_VARYINGS ::
     rounded_pos = round_corner(vec2(a_pos), vec4(a_arc), MLN_ELEM(drawableVector).corner_distance);
 #endif
     gl_Position = projectTile(rounded_pos, rounded_pos);
+#ifdef PROJECTION_GLOBE
+    v_globe_normal = globeSurfaceNormal(rounded_pos, rounded_pos);
+#endif
 
     v_pos_a = get_pattern_pos(MLN_ELEM(drawableVector).pixel_coord_upper, MLN_ELEM(drawableVector).pixel_coord_lower, props.from_scale * display_size_a, MLN_ELEM(drawableVector).tile_ratio, rounded_pos);
     v_pos_b = get_pattern_pos(MLN_ELEM(drawableVector).pixel_coord_upper, MLN_ELEM(drawableVector).pixel_coord_lower, props.to_scale * display_size_b, MLN_ELEM(drawableVector).tile_ratio, rounded_pos);
@@ -200,22 +209,29 @@ void main() {
 
 @(private = "file")
 FILL_PATTERN_FRAGMENT_AFTER_FRAGMENT_ALPHA :: `
+    vec4 out_color;
     if (MLN_ELEM(tilePropsVector).sdf > 0.5) {
         highp float sdf_edge = (256.0 - 64.0) / 256.0;
         highp float sdf_gamma_a = max(fwidth(color1.a) * 0.5, 1.0 / 255.0 / 16.0);
         highp float sdf_gamma_b = max(fwidth(color2.a) * 0.5, 1.0 / 255.0 / 16.0);
         float sdf_alpha_a = smoothstep(sdf_edge - sdf_gamma_a, sdf_edge + sdf_gamma_a, color1.a);
         float sdf_alpha_b = smoothstep(sdf_edge - sdf_gamma_b, sdf_edge + sdf_gamma_b, color2.a);
-        fragColor = mln_fog(mix(color * sdf_alpha_a, color * sdf_alpha_b, props.fade)`
+        out_color = mix(color * sdf_alpha_a, color * sdf_alpha_b, props.fade)`
 
 @(private = "file")
-FILL_PATTERN_FRAGMENT_AFTER_ALPHA_MUL :: ` * opacity, gl_FragCoord.w);
+FILL_PATTERN_FRAGMENT_AFTER_ALPHA_MUL :: ` * opacity;
     } else {
-        fragColor = mln_fog(mix(color1, color2, props.fade)`
+        out_color = mix(color1, color2, props.fade)`
 
 @(private = "file")
-FILL_PATTERN_FRAGMENT_END :: ` * opacity, gl_FragCoord.w);
+FILL_PATTERN_FRAGMENT_END :: ` * opacity;
     }
+#ifdef PROJECTION_GLOBE
+    highp float ndotl = mln_globe_ndotl(v_globe_normal);
+#else
+    highp float ndotl = paintParams.light_ambient.w;
+#endif
+    fragColor = mln_fog(mln_light(out_color, ndotl, props.lighting_mix), gl_FragCoord.w);
 }
 `
 
@@ -230,6 +246,9 @@ MLN_LOC(0) out highp vec4 v_color;
 
 #if !defined(HAS_UNIFORM_u_opacity)
 MLN_LOC(1) out lowp float v_opacity;
+#endif
+#ifdef PROJECTION_GLOBE
+MLN_LOC(2) out highp vec3 v_globe_normal;
 #endif
 
 void main() {
@@ -248,6 +267,9 @@ void main() {
     rounded_pos = round_corner(vec2(a_pos), vec4(a_arc), MLN_ELEM(drawableVector).corner_distance);
 #endif
     gl_Position = projectTile(rounded_pos, rounded_pos);
+#ifdef PROJECTION_GLOBE
+    v_globe_normal = globeSurfaceNormal(rounded_pos, rounded_pos);
+#endif
 }
 `,
 	fragment = `
@@ -258,6 +280,9 @@ MLN_LOC(0) in highp vec4 v_color;
 
 #if !defined(HAS_UNIFORM_u_opacity)
 MLN_LOC(1) in lowp float v_opacity;
+#endif
+#ifdef PROJECTION_GLOBE
+MLN_LOC(2) in highp vec3 v_globe_normal;
 #endif
 
 void main() {
@@ -275,7 +300,12 @@ void main() {
     opacity = v_opacity;
 #endif
 
-    fragColor = mln_fog(color * opacity, gl_FragCoord.w);
+#ifdef PROJECTION_GLOBE
+    highp float ndotl = mln_globe_ndotl(v_globe_normal);
+#else
+    highp float ndotl = paintParams.light_ambient.w;
+#endif
+    fragColor = mln_fog(mln_light(color * opacity, ndotl, props.lighting_mix), gl_FragCoord.w);
 }
 `,
 }
@@ -296,6 +326,9 @@ MLN_LOC(1) in lowp float v_opacity;
 #endif
 
 MLN_LOC(2) in highp vec2 v_pos;
+#ifdef PROJECTION_GLOBE
+MLN_LOC(3) in highp vec3 v_globe_normal;
+#endif
 
 void main() {
     highp vec4 color;
@@ -314,7 +347,12 @@ void main() {
 
     float dist = length(v_pos - gl_FragCoord.xy);
     float alpha = 1.0 - smoothstep(0.0, 1.0, dist);
-    fragColor = mln_fog(color * (alpha * opacity), gl_FragCoord.w);
+#ifdef PROJECTION_GLOBE
+    highp float ndotl = mln_globe_ndotl(v_globe_normal);
+#else
+    highp float ndotl = paintParams.light_ambient.w;
+#endif
+    fragColor = mln_fog(mln_light(color * (alpha * opacity), ndotl, props.lighting_mix), gl_FragCoord.w);
 }
 `
 
@@ -332,6 +370,9 @@ MLN_LOC(1) out lowp float v_opacity;
 #endif
 
 MLN_LOC(2) out highp vec2 v_pos;
+#ifdef PROJECTION_GLOBE
+MLN_LOC(3) out highp vec3 v_globe_normal;
+#endif
 
 void main() {
 #if !defined(HAS_UNIFORM_u_outline_color)
@@ -349,6 +390,9 @@ void main() {
     rounded_pos = round_corner(vec2(a_pos), vec4(a_arc), MLN_ELEM(drawableVector).corner_distance);
 #endif
     gl_Position = projectTile(rounded_pos, rounded_pos);
+#ifdef PROJECTION_GLOBE
+    v_globe_normal = globeSurfaceNormal(rounded_pos, rounded_pos);
+#endif
 
 #ifdef MLN_GL
     v_pos = (gl_Position.xy / gl_Position.w + 1.0) / 2.0 * paintParams.world_size;
@@ -478,6 +522,9 @@ MLN_LOC(1) out lowp float v_opacity;
 #endif
 
 MLN_LOC(2) out highp vec2 v_pos;
+#ifdef PROJECTION_GLOBE
+MLN_LOC(3) out highp vec3 v_globe_normal;
+#endif
 ` + OUTLINE_CORNER + ROUND_CORNER + `
 void main() {
 #if !defined(HAS_UNIFORM_u_outline_color)
@@ -503,6 +550,10 @@ void main() {
     highp vec2 pos;
     highp float t;
     gl_Position = outline_corner(projectTile(start, start), projectTile(end, end), vec2(a_pos), pos, t);
+#ifdef PROJECTION_GLOBE
+    highp vec2 globe_pos = mix(start, end, t);
+    v_globe_normal = globeSurfaceNormal(globe_pos, globe_pos);
+#endif
 
 #ifdef MLN_GL
     v_pos = pos;
@@ -539,6 +590,9 @@ glsl_fill_outline_pattern_instanced := mln_gfx.Glsl_Source {
     gl_Position = outline_corner(projectTile(start, start), projectTile(end, end), vec2(a_pos), pos, t);
 
     vec2 position = mix(start, end, t);
+#ifdef PROJECTION_GLOBE
+    v_globe_normal = globeSurfaceNormal(position, position);
+#endif
     v_pos_a = get_pattern_pos(MLN_ELEM(drawableVector).pixel_coord_upper, MLN_ELEM(drawableVector).pixel_coord_lower, props.from_scale * display_size_a, MLN_ELEM(drawableVector).tile_ratio, position);
     v_pos_b = get_pattern_pos(MLN_ELEM(drawableVector).pixel_coord_upper, MLN_ELEM(drawableVector).pixel_coord_lower, props.to_scale * display_size_b, MLN_ELEM(drawableVector).tile_ratio, position);
 #ifdef MLN_GL
@@ -576,6 +630,9 @@ MLN_LOC(1) out float v_opacity;
 #endif
 
 MLN_LOC(2) out vec2 v_pos;
+#ifdef PROJECTION_GLOBE
+MLN_LOC(3) out highp vec3 v_globe_normal;
+#endif
 
 vec2 tile_position(const uint word) {
     return vec2(int(word << 16u) >> 16, int(word) >> 16);
@@ -612,6 +669,10 @@ void main() {
     vec2 pos;
     float t;
     gl_Position = outline_corner(projectTile(start, start), projectTile(end, end), corner, pos, t);
+#ifdef PROJECTION_GLOBE
+    highp vec2 globe_pos = mix(start, end, t);
+    v_globe_normal = globeSurfaceNormal(globe_pos, globe_pos);
+#endif
 
     // From the top left, as gl_FragCoord is.
     v_pos = vec2(pos.x, paintParams.world_size.y - pos.y);

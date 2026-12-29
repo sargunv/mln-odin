@@ -88,6 +88,9 @@ PATTERN_VARYINGS_FILL :: `
 #ifdef TILE_CLIP
     @location(6) tile_clip: vec4<f32>,
 #endif
+#ifdef PROJECTION_GLOBE
+    @location(8) globe_normal: vec3<f32>,
+#endif
 `
 
 // The varyings of `PATTERN_VARYINGS_FILL`, and where on the frame the line is.
@@ -149,6 +152,9 @@ fn main(in: VertexInput) -> VertexOutput {
     let projection = projectionVector[globalIndex.value];
     let clip = projectTileWithPoles(pos, pos, projection);
     out.position = clip;
+#ifdef PROJECTION_GLOBE
+    out.globe_normal = globeSurfaceNormal(pos, pos, projection);
+#endif
 `
 
 // What follows the outline's own output.
@@ -270,8 +276,16 @@ PATTERN_FRAGMENT_AFTER_ALPHA_MUL :: ` * opacity;
 
 // What follows the outline's factor of an image's color.
 @(private = "file")
-PATTERN_FRAGMENT_END :: ` * opacity;
-    }` + CLIP_FILL_TO_TILE + `    return mln_fog(out_color, in.position.w);
+PATTERN_FRAGMENT_END ::
+	` * opacity;
+    }` +
+	CLIP_FILL_TO_TILE +
+	`#ifdef PROJECTION_GLOBE
+    let ndotl = mln_globe_ndotl(in.globe_normal);
+#else
+    let ndotl = paintParams.light_ambient.w;
+#endif
+    return mln_fog(mln_light(out_color, ndotl, props.lighting_mix), in.position.w);
 }
 `
 
@@ -321,6 +335,9 @@ struct FragmentInput {
 #ifdef TILE_CLIP
     @location(3) tile_clip: vec4<f32>,
 #endif
+#ifdef PROJECTION_GLOBE
+    @location(4) globe_normal: vec3<f32>,
+#endif
 };
 
 @fragment
@@ -343,7 +360,12 @@ fn main(in: FragmentInput) -> @location(0) vec4<f32> {` +
     // The outline fades over a pixel from the line, as in the GLSL shaders.
     let dist = length(in.pos - in.position.xy);
     let alpha = 1.0 - smoothstep(0.0, 1.0, dist);
-    return mln_fog(color * alpha * opacity, in.position.w);
+#ifdef PROJECTION_GLOBE
+    let ndotl = mln_globe_ndotl(in.globe_normal);
+#else
+    let ndotl = paintParams.light_ambient.w;
+#endif
+    return mln_fog(mln_light(color * alpha * opacity, ndotl, props.lighting_mix), in.position.w);
 }
 `
 
@@ -361,6 +383,9 @@ struct VertexOutput {
     @location(2) pos: vec2<f32>,
 #ifdef TILE_CLIP
     @location(3) tile_clip: vec4<f32>,
+#endif
+#ifdef PROJECTION_GLOBE
+    @location(4) globe_normal: vec3<f32>,
 #endif
 };
 
@@ -381,6 +406,9 @@ fn main(in: VertexInput) -> VertexOutput {
     let ndcXY = clip.xy * invW;
     out.position = clip;
     out.pos = (ndcXY * vec2<f32>(1.0, -1.0) + vec2<f32>(1.0)) * 0.5 * paintParams.world_size;
+#ifdef PROJECTION_GLOBE
+    out.globe_normal = globeSurfaceNormal(pos, pos, projection);
+#endif
 #ifdef TILE_CLIP
     let t = projection.translate;
     out.tile_clip = vec4<f32>(pos.x + t.x, (8192.0 - pos.x) - t.x, pos.y + t.y, (8192.0 - pos.y) - t.y);
@@ -413,6 +441,9 @@ struct VertexOutput {
 #ifdef TILE_CLIP
     @location(2) tile_clip: vec4<f32>,
 #endif
+#ifdef PROJECTION_GLOBE
+    @location(3) globe_normal: vec3<f32>,
+#endif
 };
 
 @vertex
@@ -429,6 +460,9 @@ fn main(in: VertexInput) -> VertexOutput {
     let projection = projectionVector[globalIndex.value];
     let clip = projectTileWithPoles(pos, pos, projection);
     out.position = clip;
+#ifdef PROJECTION_GLOBE
+    out.globe_normal = globeSurfaceNormal(pos, pos, projection);
+#endif
 #ifdef TILE_CLIP
     let t = projection.translate;
     out.tile_clip = vec4<f32>(pos.x + t.x, (8192.0 - pos.x) - t.x, pos.y + t.y, (8192.0 - pos.y) - t.y);
@@ -456,6 +490,9 @@ struct FragmentInput {
 #ifdef TILE_CLIP
     @location(2) tile_clip: vec4<f32>,
 #endif
+#ifdef PROJECTION_GLOBE
+    @location(3) globe_normal: vec3<f32>,
+#endif
 };
 
 @fragment
@@ -473,7 +510,12 @@ fn main(in: FragmentInput) -> @location(0) vec4<f32> {` + CLIP_FILL_TO_TILE + ` 
     opacity = in.opacity;
 #endif
 
-    return mln_fog(color * opacity, in.position.w);
+#ifdef PROJECTION_GLOBE
+    let ndotl = mln_globe_ndotl(in.globe_normal);
+#else
+    let ndotl = paintParams.light_ambient.w;
+#endif
+    return mln_fog(mln_light(color * opacity, ndotl, props.lighting_mix), in.position.w);
 }
 `,
 }
@@ -597,6 +639,9 @@ struct VertexOutput {
 #ifdef TILE_CLIP
     @location(3) tile_clip: vec4<f32>,
 #endif
+#ifdef PROJECTION_GLOBE
+    @location(4) globe_normal: vec3<f32>,
+#endif
 };
 `
 
@@ -624,6 +669,10 @@ fn main(in: VertexInput) -> VertexOutput {
                                 projectTileWithPoles(end, end, projection), start, end, in.pos, projection);
     out.position = corner.position;
     out.pos = corner.pos;
+#ifdef PROJECTION_GLOBE
+    let globe_pos = mix(start, end, corner.t);
+    out.globe_normal = globeSurfaceNormal(globe_pos, globe_pos, projection);
+#endif
 #ifdef TILE_CLIP
     out.tile_clip = corner.tile_clip;
 #endif
@@ -671,6 +720,10 @@ fn main(@builtin(vertex_index) vertex_index: u32, @builtin(instance_index) insta
                                 projection);
     out.position = corner.position;
     out.pos = corner.pos;
+#ifdef PROJECTION_GLOBE
+    let globe_pos = mix(start, end, corner.t);
+    out.globe_normal = globeSurfaceNormal(globe_pos, globe_pos, projection);
+#endif
 #ifdef TILE_CLIP
     out.tile_clip = corner.tile_clip;
 #endif
@@ -729,6 +782,9 @@ fn main(in: VertexInput) -> VertexOutput {
     out.v_pos_b = get_pattern_pos(drawable.pixel_coord_upper, drawable.pixel_coord_lower,
                                   props.to_scale * display_size_b, drawable.tile_ratio, pos);
     out.v_pos = corner.pos;
+#ifdef PROJECTION_GLOBE
+    out.globe_normal = globeSurfaceNormal(pos, pos, projection);
+#endif
 #ifdef TILE_CLIP
     out.tile_clip = corner.tile_clip;
 #endif

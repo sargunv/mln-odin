@@ -49,7 +49,7 @@ circle_drawable_ubo_block := mln_gfx.Block {
 #assert(offset_of(Circle_Evaluated_Props_UBO, stroke_opacity) % 4 == 0, "CircleEvaluatedPropsUBO::stroke_opacity is at an offset that the shading languages don't align it to")
 #assert(offset_of(Circle_Evaluated_Props_UBO, scale_with_map) % 4 == 0, "CircleEvaluatedPropsUBO::scale_with_map is at an offset that the shading languages don't align it to")
 #assert(offset_of(Circle_Evaluated_Props_UBO, pitch_with_map) % 4 == 0, "CircleEvaluatedPropsUBO::pitch_with_map is at an offset that the shading languages don't align it to")
-#assert(offset_of(Circle_Evaluated_Props_UBO, pad1) % 4 == 0, "CircleEvaluatedPropsUBO::pad1 is at an offset that the shading languages don't align it to")
+#assert(offset_of(Circle_Evaluated_Props_UBO, lighting_mix) % 4 == 0, "CircleEvaluatedPropsUBO::lighting_mix is at an offset that the shading languages don't align it to")
 #assert(size_of(Circle_Evaluated_Props_UBO) % 16 == 0, "CircleEvaluatedPropsUBO is a multiple of 16 bytes")
 #assert(!intrinsics.type_struct_has_implicit_padding(Circle_Evaluated_Props_UBO), "CircleEvaluatedPropsUBO has padding: name the gap's members `pad*`")
 
@@ -68,6 +68,6 @@ circle_evaluated_props_ubo_block := mln_gfx.Block {
 		{name = "stroke_opacity", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Circle_Evaluated_Props_UBO, stroke_opacity))},
 		{name = "scale_with_map", ty = mln_gfx.Member_Type_Int{}, offset = int(offset_of(Circle_Evaluated_Props_UBO, scale_with_map))},
 		{name = "pitch_with_map", ty = mln_gfx.Member_Type_Int{}, offset = int(offset_of(Circle_Evaluated_Props_UBO, pitch_with_map))},
-		{name = "pad1", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Circle_Evaluated_Props_UBO, pad1))},
+		{name = "lighting_mix", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Circle_Evaluated_Props_UBO, lighting_mix))},
 	},
 }

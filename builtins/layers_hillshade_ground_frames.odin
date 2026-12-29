@@ -112,15 +112,11 @@ map_at :: proc(frames: ^Local_Frames, extent: f64, i: int) -> (axes: [4]f32, ok:
 	)
 }
 
-// A frame maps a meter east and north to world units; its inverse maps a
-// step along x and y to meters on the ground.
 @(private = "file", require_results)
 viewport_at :: proc(frames: ^Local_Frames, extent: f64, i: int) -> (axes: [4]f32, ok: bool) {
 	frame := mln_style.local_ground_frame_metric_frame(frames[i]) or_return
-	ex, ey := frame.east.x, frame.east.y
-	nx, ny := frame.north.x, frame.north.y
-	area := abs(ex * ny - nx * ey) * extent
-	return finite_frame(0.0, -1.0, area / support.hypot(ey, ny), area / support.hypot(ex, nx))
+	scale := mln_style.ground_frame_grid_units_per_meter(frame) or_return
+	return finite_frame(0.0, -1.0, scale.x * extent, scale.y * extent)
 }
 
 // The frame of the tile whose corners and center `at` gives.

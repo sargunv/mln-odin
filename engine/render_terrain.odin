@@ -332,7 +332,7 @@ render_terrain_make_shader :: proc(
 	parameters: ^Update_Parameters,
 ) {
 	if parameters.style.style.terrain != nil && parameters.mode != .Tile {
-		shaders, _ := terrain_draws_shaders(&self.draws, gpu, context_, &parameters.view, false)
+		shaders, _ := terrain_draws_shaders(&self.draws, gpu, context_, &parameters.view, false, false)
 		support.destroy_all(shaders[:], mln_gfx.shader_key_destroy)
 	}
 }

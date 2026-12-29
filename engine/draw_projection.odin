@@ -404,6 +404,18 @@ cast_matrix :: proc(m: ^matrix[4, 4]f64) -> [16]f32 {
 	return glam.mat4_to_cols_array(glam.d_mat4_as_mat4(m^))
 }
 
+// Maps clip coordinates to camera-relative unit-sphere space. A fullscreen
+// pass can interpolate the resulting rays and intersect them with the globe.
+@(require_results)
+globe_ray_matrix :: proc(view: ^View) -> matrix[4, 4]f64 {
+	// Subtract in f64 before a near-surface camera and a point one pixel
+	// from it round to the same coordinates in the shader.
+	return glam.d_mat4_mul_mat4(
+		glam.d_mat4_from_translation(-view_globe_camera_position(view)),
+		view_inverse_globe_view_projection_matrix(view),
+	)
+}
+
 // Reciprocal clip w on the sea-level plane as a function of normalized
 // screen coordinates (origin at the top left). A full-screen color pass
 // can use `dot(uv, slope) + intercept` when it has no geometry of its own.

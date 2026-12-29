@@ -309,6 +309,32 @@ port__render__globe__depth_pass__eviction_drops_the_meshes :: proc(t: ^testing.T
 	testing.expect_value(t, mln_style.sorted_map_keys(&meshes)[0], Depth_Pass_Mesh_Key{3, false, false})
 }
 
+// Updates `ground` with `shadow`, over `terrain` if set, under a layer that
+// draws in 3D.
+update_ground :: proc(
+	ground: ^Ground_Shadow_Pass,
+	gpu: ^mln_gfx.Gpu,
+	context_: ^Draw_Context,
+	transform: ^Transform_Parameters,
+	light: ^Evaluated_Light,
+	update: ^Update_Parameters,
+	shadow: ^Frame_Shadow,
+	terrain: bool,
+	cover: []Overscaled_Tile_ID,
+) {
+	caster: Ground_Layer
+	ground_layer_init(&caster, true)
+	defer ground_layer_destroy(&caster)
+	parameters := Paint_Parameters {
+		context_         = context_,
+		transform_params = transform,
+		light            = light,
+		shadow           = shadow,
+		terrain          = terrain,
+	}
+	ground_shadow_pass_update(ground, gpu, &parameters, update, nil, {&caster.render_layer}, cover)
+}
+
 @(test)
 port__render__shadow__ground__meshes_last_while_the_shadow_map_does :: proc(t: ^testing.T) {
 	testkit.begin(t)
@@ -344,18 +370,18 @@ port__render__shadow__ground__meshes_last_while_the_shadow_map_does :: proc(t: ^
 				}
 				defer support.arc_release(shadow)
 
-				ground_shadow_pass_update(&ground, gpu, context_, &transform, &parameters, shadow, false, nil)
+				update_ground(&ground, gpu, context_, &transform, &light, &parameters, shadow, false, nil)
 				testing.expect(t, ground_shadow_pass_is_active(&ground))
 				ground_shadow_pass_upload(&ground, gpu, context_)
 				globe := view_is_globe(&view)
-				testing.expect(t, ground.flat_mesh != nil)
-				testing.expect(t, (mln_style.sorted_map_len(&ground.globe_meshes) > 0) == globe)
+				testing.expect(t, ground.meshes.flat_mesh != nil)
+				testing.expect(t, (mln_style.sorted_map_len(&ground.meshes.globe_meshes) > 0) == globe)
 
 				// The next frame draws the same meshes.
-				flat := ground.flat_mesh.?
-				ground_shadow_pass_update(&ground, gpu, context_, &transform, &parameters, shadow, false, nil)
-				testing.expect(t, ground.flat_mesh.?.id == flat.id)
-				testing.expect(t, ground.frames == (2 if globe else 0))
+				flat := ground.meshes.flat_mesh.?
+				update_ground(&ground, gpu, context_, &transform, &light, &parameters, shadow, false, nil)
+				testing.expect(t, ground.meshes.flat_mesh.?.id == flat.id)
+				testing.expect(t, ground.meshes.frames == (2 if globe else 0))
 			}
 			// Terrain samples the shadow map itself.
 			view := pitched_view(view_projection_mercator())
@@ -374,13 +400,13 @@ port__render__shadow__ground__meshes_last_while_the_shadow_map_does :: proc(t: ^
 				true,
 			)
 			defer support.arc_release(shadow)
-			ground_shadow_pass_update(&ground, gpu, context_, &transform, &parameters, shadow, true, nil)
+			update_ground(&ground, gpu, context_, &transform, &light, &parameters, shadow, true, nil)
 			testing.expect(t, !ground_shadow_pass_is_active(&ground))
-			testing.expect(t, ground.flat_mesh == nil && ground.texture_key == nil)
-			testing.expect_value(t, mln_style.sorted_map_len(&ground.globe_meshes), 0)
+			testing.expect(t, ground.meshes.flat_mesh == nil && ground.meshes.texture_key == nil)
+			testing.expect_value(t, mln_style.sorted_map_len(&ground.meshes.globe_meshes), 0)
 
 			// A pass that goes with its draws gives them up too.
-			ground_shadow_pass_update(&ground, gpu, context_, &transform, &parameters, shadow, false, nil)
+			update_ground(&ground, gpu, context_, &transform, &light, &parameters, shadow, false, nil)
 			testing.expect(t, ground_shadow_pass_is_active(&ground))
 		},
 	)
@@ -485,7 +511,7 @@ port__render__shadow__ground__draws_have_their_state :: proc(t: ^testing.T) {
 				defer support.arc_release(shadow)
 				ground := ground_shadow_pass_default()
 				defer ground_shadow_pass_destroy(&ground)
-				ground_shadow_pass_update(&ground, gpu, context_, &transform, &update, shadow, false, cover[:])
+				update_ground(&ground, gpu, context_, &transform, &light, &update, shadow, false, cover[:])
 				textures := make(map[int]^Texture)
 				defer delete(textures)
 				textures[int(slot)] = &shadow.map_
@@ -618,14 +644,14 @@ port__render__shadow__ground__keeps_the_globes_meshes_drawn_most_recently :: pro
 					first,
 					overscaled_tile_id_make(z, 0, mln_style.canonical_tile_id_make(z, y, y)),
 				}
-				ground_shadow_pass_update(&ground, gpu, context_, &transform, &update, shadow, false, cover[:])
+				update_ground(&ground, gpu, context_, &transform, &light, &update, shadow, false, cover[:])
 				if z == 3 {
-					first_id = mln_style.sorted_map_values(&ground.globe_meshes)[0].mesh.id
+					first_id = mln_style.sorted_map_values(&ground.meshes.globe_meshes)[0].mesh.id
 				}
 			}
-			keys := mln_style.sorted_map_keys(&ground.globe_meshes)
+			keys := mln_style.sorted_map_keys(&ground.meshes.globe_meshes)
 			testing.expect_value(t, len(keys), MAX_MESHES)
-			testing.expect_value(t, mln_style.sorted_map_values(&ground.globe_meshes)[0].mesh.id, first_id)
+			testing.expect_value(t, mln_style.sorted_map_values(&ground.meshes.globe_meshes)[0].mesh.id, first_id)
 			testing.expect_value(t, keys[0], Depth_Pass_Mesh_Key{2, false, false})
 			testing.expect_value(t, keys[1], Depth_Pass_Mesh_Key{6, false, false})
 		},

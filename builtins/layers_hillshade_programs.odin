@@ -68,5 +68,6 @@ programs_terrain_hillshade := mln_gfx.Program {
 		glsl = glsl_terrain_hillshade(),
 		glsl_es = &glsl_terrain_hillshade_es,
 		spirv = #load("spirv/TerrainHillshadeShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+		defines = mln_engine.programs_terrain.sources.defines,
 	),
 }

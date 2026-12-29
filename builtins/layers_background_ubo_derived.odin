@@ -7,7 +7,7 @@ import mln_gfx "mln:gfx"
 // Each member is where every shading language reads it, and there is no padding.
 #assert(offset_of(Background_Props_UBO, color) % 16 == 0, "BackgroundPropsUBO::color is at an offset that the shading languages don't align it to")
 #assert(offset_of(Background_Props_UBO, opacity) % 4 == 0, "BackgroundPropsUBO::opacity is at an offset that the shading languages don't align it to")
-#assert(offset_of(Background_Props_UBO, pad1) % 4 == 0, "BackgroundPropsUBO::pad1 is at an offset that the shading languages don't align it to")
+#assert(offset_of(Background_Props_UBO, lighting_mix) % 4 == 0, "BackgroundPropsUBO::lighting_mix is at an offset that the shading languages don't align it to")
 #assert(offset_of(Background_Props_UBO, pad2) % 4 == 0, "BackgroundPropsUBO::pad2 is at an offset that the shading languages don't align it to")
 #assert(offset_of(Background_Props_UBO, pad3) % 4 == 0, "BackgroundPropsUBO::pad3 is at an offset that the shading languages don't align it to")
 #assert(size_of(Background_Props_UBO) % 16 == 0, "BackgroundPropsUBO is a multiple of 16 bytes")
@@ -21,7 +21,7 @@ background_props_ubo_block := mln_gfx.Block {
 	members = {
 		{name = "color", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Background_Props_UBO, color))},
 		{name = "opacity", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Background_Props_UBO, opacity))},
-		{name = "pad1", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Background_Props_UBO, pad1))},
+		{name = "lighting_mix", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Background_Props_UBO, lighting_mix))},
 		{name = "pad2", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Background_Props_UBO, pad2))},
 		{name = "pad3", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Background_Props_UBO, pad3))},
 	},
@@ -64,7 +64,7 @@ background_pattern_drawable_ubo_block := mln_gfx.Block {
 #assert(offset_of(Background_Pattern_Props_UBO, mix) % 4 == 0, "BackgroundPatternPropsUBO::mix is at an offset that the shading languages don't align it to")
 #assert(offset_of(Background_Pattern_Props_UBO, opacity) % 4 == 0, "BackgroundPatternPropsUBO::opacity is at an offset that the shading languages don't align it to")
 #assert(offset_of(Background_Pattern_Props_UBO, texsize) % 8 == 0, "BackgroundPatternPropsUBO::texsize is at an offset that the shading languages don't align it to")
-#assert(offset_of(Background_Pattern_Props_UBO, pad1) % 4 == 0, "BackgroundPatternPropsUBO::pad1 is at an offset that the shading languages don't align it to")
+#assert(offset_of(Background_Pattern_Props_UBO, lighting_mix) % 4 == 0, "BackgroundPatternPropsUBO::lighting_mix is at an offset that the shading languages don't align it to")
 #assert(offset_of(Background_Pattern_Props_UBO, pad2) % 4 == 0, "BackgroundPatternPropsUBO::pad2 is at an offset that the shading languages don't align it to")
 #assert(size_of(Background_Pattern_Props_UBO) % 16 == 0, "BackgroundPatternPropsUBO is a multiple of 16 bytes")
 #assert(!intrinsics.type_struct_has_implicit_padding(Background_Pattern_Props_UBO), "BackgroundPatternPropsUBO has padding: name the gap's members `pad*`")
@@ -86,7 +86,7 @@ background_pattern_props_ubo_block := mln_gfx.Block {
 		{name = "mix", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Background_Pattern_Props_UBO, mix))},
 		{name = "opacity", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Background_Pattern_Props_UBO, opacity))},
 		{name = "texsize", ty = mln_gfx.Member_Type_Vec2{}, offset = int(offset_of(Background_Pattern_Props_UBO, texsize))},
-		{name = "pad1", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Background_Pattern_Props_UBO, pad1))},
+		{name = "lighting_mix", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Background_Pattern_Props_UBO, lighting_mix))},
 		{name = "pad2", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Background_Pattern_Props_UBO, pad2))},
 	},
 }

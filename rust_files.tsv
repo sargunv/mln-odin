@@ -726,6 +726,7 @@ engine/render_globe_tile_mesh.odin	crates/core/engine/src/render/globe/tile_mesh
 engine/render_globe_tile_mesh_test.odin	crates/core/engine/src/render/globe/tile_mesh.rs	
 engine/render_layer_composite.odin	crates/core/engine/src/render/layer_composite.rs	
 engine/render_light.odin	crates/core/engine/src/render/light.rs	
+engine/render_light_test.odin	crates/core/engine/src/render/light.rs	
 engine/render_orchestrator.odin	crates/core/engine/src/render/orchestrator/mod.rs	
 engine/render_orchestrator_draws.odin	crates/core/engine/src/render/orchestrator/draws.rs	
 engine/render_orchestrator_query.odin	crates/core/engine/src/render/orchestrator/query.rs	
@@ -742,6 +743,7 @@ engine/render_shadow_fit.odin	crates/core/engine/src/render/shadow/fit.rs
 engine/render_shadow_fit_test.odin	crates/core/engine/src/render/shadow/fit.rs	
 engine/render_shadow_glsl.odin	crates/core/engine/src/render/shadow/glsl.rs	
 engine/render_shadow_ground.odin	crates/core/engine/src/render/shadow/ground.rs	
+engine/render_shadow_ground_test.odin	crates/core/engine/src/render/shadow/ground.rs	
 engine/render_shadow_hlsl.odin	crates/core/engine/src/render/shadow/hlsl.rs	
 engine/render_shadow_msl.odin	crates/core/engine/src/render/shadow/msl.rs	
 engine/render_shadow_pass.odin	crates/core/engine/src/render/shadow/pass.rs	

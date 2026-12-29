@@ -121,6 +121,13 @@ Composite :: struct {
 	frame_depth: bool,
 }
 
+// Source-over without an additional opacity change.
+@(private)
+COMPOSITE_NORMAL :: Composite {
+	opacity = 1.0,
+	blend   = .Normal,
+}
+
 // How a layer with the layer opacity `opacity` and the layer blend
 // `blend` composites, with a depth and stencil of its own: nil for
 // an opaque layer of the `normal` blend, which draws straight onto the
@@ -520,10 +527,7 @@ layer_composite_update :: proc(
 	resize(&self.bytes, (len(self.groups) + 1) * stride)
 	for slot in 0 ..= len(self.groups) {
 		// The copy's, after the groups'.
-		composite := Composite {
-			opacity = 1.0,
-			blend   = .Normal,
-		}
+		composite := COMPOSITE_NORMAL
 		if slot < len(self.groups) {
 			composite = self.groups[slot].composite
 		}

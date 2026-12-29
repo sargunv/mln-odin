@@ -189,6 +189,7 @@ probe_vtable := Render_Layer_VTable {
 	remove_frame_draws = proc(self: ^Render_Layer) {
 		note(probe_of(self).scene, "remove %s", render_layer_id(self))
 	},
+	main_group = proc(self: ^Render_Layer) -> ^Group {return render_layer_main_group(inner(self))},
 	draw_groups = proc(self: ^Render_Layer) -> []Group {return probe_of(self).groups[:]},
 	shadow_group = proc(self: ^Render_Layer) -> ^Group {
 		note(probe_of(self).scene, "shadow group %s", render_layer_id(self))

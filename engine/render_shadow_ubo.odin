@@ -17,7 +17,7 @@ Ground_Shadow_Drawable_UBO :: struct #align (16) {
 // derive(UniformBlock)
 @(private)
 Ground_Shadow_Props_UBO :: struct #align (16) {
-	// `{ground_darkening, depth_bias, 0.0, 0.0}`.
+	// `{ground_darkening_r, ground_darkening_g, ground_darkening_b, depth_bias}`.
 	shadow_params:     [4]f32,
 	// `{shear_u, shear_v, z_scale, z_offset}` for flat Mercator elevation terms.
 	shadow_flat_z:     [4]f32,

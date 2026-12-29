@@ -135,6 +135,9 @@ PATTERN_STAGE_END :: `
 #if !defined(HAS_UNIFORM_u_opacity)
     half opacity;
 #endif
+#if defined(PROJECTION_GLOBE)
+    float3 globe_normal;
+#endif
 };
 `
 
@@ -222,22 +225,29 @@ half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS)
 
 @(private = "file")
 PATTERN_FRAGMENT_SDF :: `
+    float4 shaded;
     if (tileProps.sdf > 0.5) {
         const float sdf_edge = (256.0 - 64.0) / 256.0;
         const float sdf_gamma_a = max(fwidth(color1.a) * 0.5, 1.0 / 255.0 / 16.0);
         const float sdf_gamma_b = max(fwidth(color2.a) * 0.5, 1.0 / 255.0 / 16.0);
         const float sdf_alpha_a = smoothstep(sdf_edge - sdf_gamma_a, sdf_edge + sdf_gamma_a, color1.a);
         const float sdf_alpha_b = smoothstep(sdf_edge - sdf_gamma_b, sdf_edge + sdf_gamma_b, color2.a);
-        const float4 shaded = float4(mix(color * sdf_alpha_a, color * sdf_alpha_b, props.fade)`
+        shaded = float4(mix(color * sdf_alpha_a, color * sdf_alpha_b, props.fade)`
 
 @(private = "file")
 PATTERN_FRAGMENT_MIX :: ` * opacity);
-        return half4(mln_fog(shaded, in.position.w, paintParams));
-    }
-    return half4(mln_fog(float4(mix(color1, color2, props.fade)`
+    } else {
+        shaded = float4(mix(color1, color2, props.fade)`
 
 @(private = "file")
-PATTERN_FRAGMENT_END :: ` * opacity), in.position.w, paintParams));
+PATTERN_FRAGMENT_END :: ` * opacity);
+    }
+#if defined(PROJECTION_GLOBE)
+    const float ndotl = mln_globe_ndotl(in.globe_normal, paintParams);
+#else
+    const float ndotl = paintParams.light_ambient.w;
+#endif
+    return half4(mln_fog(mln_light(shaded, ndotl, props.lighting_mix, paintParams), in.position.w, paintParams));
 }
 `
 
@@ -303,6 +313,9 @@ FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_
 #if !defined(HAS_UNIFORM_u_opacity)
         .opacity        = half(unpack_mix_float(vertx.opacity, drawable.opacity_t)),
 #endif
+#if defined(PROJECTION_GLOBE)
+        .globe_normal   = globeSurfaceNormal(pos2, pos2, projectionVector[uboIndex]),
+#endif
     };
 }
 ` + PATTERN_FRAGMENT_OUTLINE,
@@ -322,6 +335,9 @@ struct FragmentStage {
 #endif
 #if !defined(HAS_UNIFORM_u_opacity)
     half opacity;
+#endif
+#if defined(PROJECTION_GLOBE)
+    float3 globe_normal;
 #endif
 };
 ` +
@@ -344,7 +360,12 @@ half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS)
     const half opacity = in.opacity;
 #endif
 
-    return half4(mln_fog(float4(color * opacity * half(alpha)), in.position.w, paintParams));
+#if defined(PROJECTION_GLOBE)
+    const float ndotl = mln_globe_ndotl(in.globe_normal, paintParams);
+#else
+    const float ndotl = paintParams.light_ambient.w;
+#endif
+    return half4(mln_fog(mln_light(float4(color * opacity * half(alpha)), ndotl, props.lighting_mix, paintParams), in.position.w, paintParams));
 }
 `
 
@@ -386,6 +407,9 @@ FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_
 #endif
 #if !defined(HAS_UNIFORM_u_opacity)
         .opacity        = half(unpack_mix_float(vertx.opacity, drawable.opacity_t)),
+#endif
+#if defined(PROJECTION_GLOBE)
+        .globe_normal   = globeSurfaceNormal(mix(start, end, corner.t), mix(start, end, corner.t), projectionVector[uboIndex]),
 #endif
     };
 }
@@ -435,6 +459,9 @@ FragmentStage vertex vertexMain(uint vertex_id [[vertex_id]], uint instance_id [
         .opacity        = half(unpack_mix_float(float2(*(device const packed_float2*)(paint + ((paint_layout >> 16) & 0xff))),
                                                 drawable.opacity_t)),
 #endif
+#if defined(PROJECTION_GLOBE)
+        .globe_normal   = globeSurfaceNormal(mix(start, end, corner.t), mix(start, end, corner.t), projectionVector[uboIndex]),
+#endif
     };
 }
 `,
@@ -469,6 +496,9 @@ FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_
 #if !defined(HAS_UNIFORM_u_opacity)
         .opacity        = half(unpack_mix_float(vertx.opacity, drawable.opacity_t)),
 #endif
+#if defined(PROJECTION_GLOBE)
+        .globe_normal   = globeSurfaceNormal(pos, pos, projectionVector[uboIndex]),
+#endif
     };
 }
 ` + PATTERN_FRAGMENT_FILL,
@@ -490,6 +520,9 @@ struct FragmentStage {
 #if !defined(HAS_UNIFORM_u_opacity)
     half opacity;
 #endif
+#if defined(PROJECTION_GLOBE)
+    float3 globe_normal;
+#endif
 };
 
 FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_VERTEX_BINDINGS) {
@@ -509,6 +542,9 @@ FragmentStage vertex vertexMain(thread const VertexStage vertx [[stage_in]] MLN_
 #if !defined(HAS_UNIFORM_u_opacity)
         .opacity  = half(unpack_mix_float(vertx.opacity, drawable.opacity_t)),
 #endif
+#if defined(PROJECTION_GLOBE)
+        .globe_normal = globeSurfaceNormal(pos, pos, projectionVector[uboIndex]),
+#endif
     };
 }
 
@@ -525,7 +561,12 @@ half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS)
     const half opacity = in.opacity;
 #endif
 
-    return half4(mln_fog(float4(color * opacity), in.position.w, paintParams));
+#if defined(PROJECTION_GLOBE)
+    const float ndotl = mln_globe_ndotl(in.globe_normal, paintParams);
+#else
+    const float ndotl = paintParams.light_ambient.w;
+#endif
+    return half4(mln_fog(mln_light(float4(color * opacity), ndotl, props.lighting_mix, paintParams), in.position.w, paintParams));
 }
 `,
 	fast_math              = true,

@@ -296,6 +296,24 @@ scheduled_layer_type := Layer_Type(Scheduled_Layer, Scheduled_Style, No_Tiles, s
 	},
 }
 
+@(test)
+render__terrain__drapes__tests__a_change_in_baked_lighting_invalidates_blended_drapes_even_during_zoom :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	drawn, current := Drape_Key{}, Drape_Key{}
+	drawn.blend_light = [4]f32{1.0, 1.0, 1.0, 1.0}
+	current.blend_light = drawn.blend_light
+	testing.expect(t, drape_key_same(&current, &drawn))
+	testing.expect(t, drape_key_same_except_zoom(&current, &drawn))
+	current.blend_light = [4]f32{0.6, 0.7, 0.8, 1.0}
+	testing.expect(t, !drape_key_same(&current, &drawn))
+	testing.expect(t, !drape_key_same_except_zoom(&current, &drawn))
+	current.blend_light = [4]f32{1.0, 1.0, 1.0, 0.5}
+	testing.expect(t, !drape_key_same(&current, &drawn))
+	testing.expect(t, !drape_key_can_stand_in(&current, &drawn))
+}
+
 // The key that `layer` gives the drape of a tile in a view at `zoom`. Free it
 // with `drape_key_destroy`.
 key_at :: proc(t: ^testing.T, layer: ^Render_Layer, zoom: f64) -> Drape_Key {
@@ -307,7 +325,7 @@ key_at :: proc(t: ^testing.T, layer: ^Render_Layer, zoom: f64) -> Drape_Key {
 	drapes := drapes_default()
 	defer drapes_destroy(&drapes)
 	drapes_begin(&drapes, &view, &cover, 1, max(u64), 4096)
-	drapes_key_layer(&drapes, 0, layer, nil, false)
+	drapes_key_layer(&drapes, 0, layer, nil, false, nil)
 	drapes.drapes[0].stacks[0].key.zoom = zoom
 	key := drapes.drapes[0].stacks[0].key
 	drapes.drapes[0].stacks[0].key = drape_key_default()
@@ -591,11 +609,11 @@ lifecycle_frame :: proc(
 	self.layer.updates, self.layer.reused = 0, 0
 	drapes_begin(&self.drapes, view, &cover, desc.stacks, desc.byte_cap, 4096)
 	if desc.stacks > 0 {
-		drapes_key_layer(&self.drapes, 0, layer, nil, desc.lit)
+		drapes_key_layer(&self.drapes, 0, layer, nil, desc.lit, nil)
 	}
 	drapes_choose(&self.drapes, &parameters, self.global_state, desc.now, true)
 	if desc.stacks > 0 {
-		drapes_update_layer(&self.drapes, 0, gpu, &parameters, layer, nil, desc.lit, {})
+		drapes_update_layer(&self.drapes, 0, gpu, &parameters, layer, nil, {})
 	}
 	drapes_finish_update(&self.drapes, context_)
 	drapes_upload(&self.drapes, gpu, &parameters)
@@ -883,6 +901,7 @@ port__render__terrain__drapes__a_drape_draws_again_for_what_its_key_tells :: pro
 			changes := [?]Change {
 				{"nothing", false, true, proc(drawn: ^Drape_Key) {}},
 				{"the lighting", true, false, proc(drawn: ^Drape_Key) {drawn.lit = true}},
+				{"the light under a blend", true, false, proc(drawn: ^Drape_Key) {drawn.blend_light = [4]f32{}}},
 				{"a tile", true, false, proc(drawn: ^Drape_Key) {append(&drawn.tiles, Tile_Stamp{})}},
 				{"the bearing", true, false, proc(drawn: ^Drape_Key) {drawn.bearing = 1.0}},
 				{"no paint values", true, false, proc(drawn: ^Drape_Key) {drawn.paint = nil}},
@@ -1078,23 +1097,23 @@ port__render__terrain__drapes__a_frame_begins_with_fresh_keys :: proc(t: ^testin
 			layer := &self.layer.render_layer
 			base.evaluation.drapes_by_bearing = true
 			append(&stack.key.tiles, Tile_Stamp{})
-			drapes_key_layer(drapes, 0, layer, nil, true)
+			drapes_key_layer(drapes, 0, layer, nil, true, nil)
 			testing.expect(t, stack.key.lit && stack.key.bearing == nil && !stack.by_zoom)
 			testing.expect_value(t, stack.key.layers[0].tiles, 0)
 			self.layer.crossfades = true
-			drapes_key_layer(drapes, 0, layer, nil, false)
+			drapes_key_layer(drapes, 0, layer, nil, false, nil)
 			self.layer.crossfades = false
 			testing.expect(t, !stack.key.lit && stack.key.bearing != nil && stack.by_zoom && stack.crossfading)
 			testing.expect(t, !stack.key.has_transition)
 			self.layer.transitions = true
-			drapes_key_layer(drapes, 0, layer, nil, false)
+			drapes_key_layer(drapes, 0, layer, nil, false, nil)
 			self.layer.transitions = false
 			testing.expect(t, stack.key.has_transition)
-			drapes_key_layer(drapes, 0, layer, nil, false)
+			drapes_key_layer(drapes, 0, layer, nil, false, nil)
 			testing.expect(t, stack.key.has_transition && stack.crossfading)
 			testing.expect_value(t, len(stack.key.layers), 4)
 			begin_drapes(t, self, children[:], bearing = 90.0)
-			drapes_key_layer(drapes, 0, layer, nil, false)
+			drapes_key_layer(drapes, 0, layer, nil, false, nil)
 			bearing, _ := drapes.drapes[0].stacks[0].key.bearing.?
 			testkit.expect_abs_diff_eq(t, abs(bearing), 1.5707963267948966, epsilon = 1e-12)
 			base.evaluation.drapes_by_bearing = false

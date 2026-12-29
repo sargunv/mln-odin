@@ -25,7 +25,7 @@ color_relief_tile_props_ubo_block := mln_gfx.Block {
 
 // Each member is where every shading language reads it, and there is no padding.
 #assert(offset_of(Color_Relief_Evaluated_Props_UBO, opacity) % 4 == 0, "ColorReliefEvaluatedPropsUBO::opacity is at an offset that the shading languages don't align it to")
-#assert(offset_of(Color_Relief_Evaluated_Props_UBO, pad_eval0) % 4 == 0, "ColorReliefEvaluatedPropsUBO::pad_eval0 is at an offset that the shading languages don't align it to")
+#assert(offset_of(Color_Relief_Evaluated_Props_UBO, lighting_mix) % 4 == 0, "ColorReliefEvaluatedPropsUBO::lighting_mix is at an offset that the shading languages don't align it to")
 #assert(offset_of(Color_Relief_Evaluated_Props_UBO, pad_eval1) % 4 == 0, "ColorReliefEvaluatedPropsUBO::pad_eval1 is at an offset that the shading languages don't align it to")
 #assert(offset_of(Color_Relief_Evaluated_Props_UBO, pad_eval2) % 4 == 0, "ColorReliefEvaluatedPropsUBO::pad_eval2 is at an offset that the shading languages don't align it to")
 #assert(size_of(Color_Relief_Evaluated_Props_UBO) % 16 == 0, "ColorReliefEvaluatedPropsUBO is a multiple of 16 bytes")
@@ -38,7 +38,7 @@ color_relief_evaluated_props_ubo_block := mln_gfx.Block {
 	size    = size_of(Color_Relief_Evaluated_Props_UBO),
 	members = {
 		{name = "opacity", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Color_Relief_Evaluated_Props_UBO, opacity))},
-		{name = "pad_eval0", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Color_Relief_Evaluated_Props_UBO, pad_eval0))},
+		{name = "lighting_mix", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Color_Relief_Evaluated_Props_UBO, lighting_mix))},
 		{name = "pad_eval1", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Color_Relief_Evaluated_Props_UBO, pad_eval1))},
 		{name = "pad_eval2", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Color_Relief_Evaluated_Props_UBO, pad_eval2))},
 	},

@@ -102,6 +102,9 @@ struct Varyings {
 #if !defined(HAS_UNIFORM_u_opacity)
     float opacity : TEXCOORD5;
 #endif
+#ifdef PROJECTION_GLOBE
+    float3 globe_normal : TEXCOORD7;
+#endif
 `
 
 // The pattern's paint values and display size in the vertex stages.
@@ -155,6 +158,9 @@ Varyings main(VertexInput input) {
     float2 rounded_pos = round_corner(float2(input.a_pos), float4(input.a_arc), drawableVector[ubo_index].corner_distance);
 #endif
     output.position = projectTile(rounded_pos, rounded_pos);
+#ifdef PROJECTION_GLOBE
+    output.globe_normal = globeSurfaceNormal(rounded_pos, rounded_pos);
+#endif
 
     output.pos_a = get_pattern_pos(drawableVector[ubo_index].pixel_coord_upper, drawableVector[ubo_index].pixel_coord_lower, props.from_scale * display_size_a, drawableVector[ubo_index].tile_ratio, rounded_pos);
     output.pos_b = get_pattern_pos(drawableVector[ubo_index].pixel_coord_upper, drawableVector[ubo_index].pixel_coord_lower, props.to_scale * display_size_b, drawableVector[ubo_index].tile_ratio, rounded_pos);
@@ -236,7 +242,12 @@ PATTERN_FRAGMENT_MIX :: ` * opacity;
 @(private = "file")
 PATTERN_FRAGMENT_END :: ` * opacity;
     }
-    return mln_fog(fragColor, input.position);
+#ifdef PROJECTION_GLOBE
+    float ndotl = mln_globe_ndotl(input.globe_normal);
+#else
+    float ndotl = paintParams.light_ambient.w;
+#endif
+    return mln_fog(mln_light(fragColor, ndotl, props.lighting_mix), input.position);
 }
 `
 
@@ -250,6 +261,9 @@ struct Varyings {
 #endif
 #if !defined(HAS_UNIFORM_u_opacity)
     float opacity : TEXCOORD1;
+#endif
+#ifdef PROJECTION_GLOBE
+    float3 globe_normal : TEXCOORD2;
 #endif
 };
 `,
@@ -272,6 +286,9 @@ Varyings main(VertexInput input) {
     float2 rounded_pos = round_corner(float2(input.a_pos), float4(input.a_arc), drawableVector[ubo_index].corner_distance);
 #endif
     output.position = projectTile(rounded_pos, rounded_pos);
+#ifdef PROJECTION_GLOBE
+    output.globe_normal = globeSurfaceNormal(rounded_pos, rounded_pos);
+#endif
     return output;
 }
 `,
@@ -291,7 +308,12 @@ float4 main(Varyings input) : SV_Target {
     float opacity = input.opacity;
 #endif
 
-    return mln_fog(color * opacity, input.position);
+#ifdef PROJECTION_GLOBE
+    float ndotl = mln_globe_ndotl(input.globe_normal);
+#else
+    float ndotl = paintParams.light_ambient.w;
+#endif
+    return mln_fog(mln_light(color * opacity, ndotl, props.lighting_mix), input.position);
 }
 `,
 	},
@@ -309,6 +331,9 @@ struct Varyings {
     float opacity : TEXCOORD1;
 #endif
     float2 pos : TEXCOORD2;
+#ifdef PROJECTION_GLOBE
+    float3 globe_normal : TEXCOORD3;
+#endif
 };
 `
 
@@ -331,7 +356,12 @@ float4 main(Varyings input) : SV_Target {
 
     float dist = length(input.pos - input.position.xy);
     float alpha = 1.0 - smoothstep(0.0, 1.0, dist);
-    return mln_fog(color * (alpha * opacity), input.position);
+#ifdef PROJECTION_GLOBE
+    float ndotl = mln_globe_ndotl(input.globe_normal);
+#else
+    float ndotl = paintParams.light_ambient.w;
+#endif
+    return mln_fog(mln_light(color * (alpha * opacity), ndotl, props.lighting_mix), input.position);
 }
 `,
 }
@@ -359,6 +389,9 @@ Varyings main(VertexInput input) {
     float2 rounded_pos = round_corner(float2(input.a_pos), float4(input.a_arc), drawableVector[ubo_index].corner_distance);
 #endif
     output.position = projectTile(rounded_pos, rounded_pos);
+#ifdef PROJECTION_GLOBE
+    output.globe_normal = globeSurfaceNormal(rounded_pos, rounded_pos);
+#endif
 
     // Pixel coordinates start at the top left.
     output.pos = (float2(1.0, -1.0) * output.position.xy / output.position.w + 1.0) / 2.0 * paintParams.world_size;
@@ -442,6 +475,10 @@ Varyings main(VertexInput input) {
     float2 pos;
     float t;
     output.position = outline_corner(projectTile(start, start), projectTile(end, end), float2(input.a_pos), pos, t);
+#ifdef PROJECTION_GLOBE
+    float2 globe_pos = lerp(start, end, t);
+    output.globe_normal = globeSurfaceNormal(globe_pos, globe_pos);
+#endif
 
     // Pixel coordinates start at the top left.
     output.pos = float2(pos.x, paintParams.world_size.y - pos.y);
@@ -497,6 +534,10 @@ Varyings main(uint vertex_id : SV_VertexID, uint instance_id : SV_InstanceID) {
     float2 pos;
     float t;
     output.position = outline_corner(projectTile(start, start), projectTile(end, end), corner, pos, t);
+#ifdef PROJECTION_GLOBE
+    float2 globe_pos = lerp(start, end, t);
+    output.globe_normal = globeSurfaceNormal(globe_pos, globe_pos);
+#endif
 
     // Pixel coordinates start at the top left.
     output.pos = float2(pos.x, paintParams.world_size.y - pos.y);
@@ -535,6 +576,9 @@ Varyings main(VertexInput input) {
     output.position = outline_corner(projectTile(start, start), projectTile(end, end), float2(input.a_pos), pos, t);
 
     float2 position = lerp(start, end, t);
+#ifdef PROJECTION_GLOBE
+    output.globe_normal = globeSurfaceNormal(position, position);
+#endif
     output.pos_a = get_pattern_pos(drawableVector[ubo_index].pixel_coord_upper, drawableVector[ubo_index].pixel_coord_lower, props.from_scale * display_size_a, drawableVector[ubo_index].tile_ratio, position);
     output.pos_b = get_pattern_pos(drawableVector[ubo_index].pixel_coord_upper, drawableVector[ubo_index].pixel_coord_lower, props.to_scale * display_size_b, drawableVector[ubo_index].tile_ratio, position);
     // Pixel coordinates start at the top left.

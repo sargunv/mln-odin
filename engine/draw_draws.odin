@@ -45,6 +45,7 @@ import "mln:support"
 Draws_Into :: union #no_nil {
 	Draws_Into_Map,
 	Draws_Into_Drape,
+	Draws_Into_Blended_Drape,
 }
 
 // The map.
@@ -57,6 +58,10 @@ Draws_Into_Map :: struct {}
 Draws_Into_Drape :: struct {
 	lit: bool,
 }
+
+// Layers with different mixes must be shaded before a non-normal blend.
+@(private)
+Draws_Into_Blended_Drape :: struct {}
 
 // The frame a layer makes its draws for, as it reads it: the camera, the
 // target's size and scale, the light and ground, and what it draws into.
@@ -117,6 +122,13 @@ layer_frame_destroy :: proc(self: ^Layer_Frame) {
 // map target itself.
 @(require_results)
 layer_frame_is_drape :: proc(self: ^Layer_Frame) -> bool {
+	_, map_ := self.into.(Draws_Into_Map)
+	return !map_
+}
+
+// Whether ground lighting is applied after this layer draws.
+@(require_results)
+layer_frame_defers_ground_lighting :: proc(self: ^Layer_Frame) -> bool {
 	_, drape := self.into.(Draws_Into_Drape)
 	return drape
 }
@@ -655,6 +667,9 @@ Group :: struct {
 	// surface, after they draw into a texture of their own; nil where
 	// they draw straight onto the frame.
 	composite:           Maybe(Composite),
+	// Applied to the layer's own color before blending when the ground
+	// below it needs a different shadow multiplier; nil where it doesn't.
+	ground_shadow:       ^Group, // Owned.
 	// The tiles whose masks the stencil buffer holds when the draws draw:
 	// none where no draw clips.
 	stencil_tiles:       [dynamic]Unwrapped_Tile_ID, // Owned.
@@ -699,6 +714,7 @@ group_default :: proc(allocator := context.allocator) -> Group {
 
 group_destroy :: proc(self: ^Group) {
 	group_clear_draws(self)
+	group_drop_ground_shadow(self)
 	delete(self.draws)
 	draw_buffers_destroy(&self.buffers)
 	delete(self.projections)
@@ -710,6 +726,26 @@ group_destroy :: proc(self: ^Group) {
 	delete(self.order)
 	pushes_destroy(&self.pushes)
 	self^ = {}
+}
+
+// The group's ground shadow, made without draws where it has none. Borrowed:
+// valid until the group drops it.
+@(private, require_results)
+group_with_ground_shadow :: proc(self: ^Group) -> ^Group {
+	if self.ground_shadow == nil {
+		self.ground_shadow = new_clone(group_default(self.allocator), self.allocator)
+	}
+	return self.ground_shadow
+}
+
+// Drops the group's ground shadow, if any.
+@(private)
+group_drop_ground_shadow :: proc(self: ^Group) {
+	if self.ground_shadow != nil {
+		group_destroy(self.ground_shadow)
+		free(self.ground_shadow, self.allocator)
+		self.ground_shadow = nil
+	}
 }
 
 // Adds a draw of `mesh`, not of a tile, to the next frame's, with
@@ -964,6 +1000,7 @@ group_composite :: proc(self: ^Group, composite: Maybe(Composite)) {
 @(private)
 group_clear :: proc(self: ^Group) {
 	self.composite = nil
+	group_drop_ground_shadow(self)
 	group_clear_draws(self)
 	clear(&self.projections)
 	self.projections_dirty = false
@@ -1086,14 +1123,20 @@ group_composited :: proc(self: ^Group) -> (id: Simple_Identity, composite: Compo
 	if len(self.draws) == 0 {
 		return {}, {}, false
 	}
-	composite = self.composite.? or_return
+	composite, ok = self.composite.?
+	if !ok {
+		if self.ground_shadow == nil {
+			return {}, {}, false
+		}
+		composite = COMPOSITE_NORMAL
+	}
 	return self.id, composite, true
 }
 
 // Composited groups already draw into an RGBA texture.
 @(private)
 group_needs_frame_alpha :: proc(self: ^Group, context_: ^Draw_Context) -> bool {
-	if self.composite != nil {
+	if _, _, composites := group_composited(self); composites {
 		return false
 	}
 	for &draw in self.draws {
@@ -1111,6 +1154,9 @@ group_needs_frame_alpha :: proc(self: ^Group, context_: ^Draw_Context) -> bool {
 // `clip_depth` haven't changed since the previous upload.
 @(private)
 group_upload :: proc(self: ^Group, gpu: ^mln_gfx.Gpu, context_: ^Draw_Context, clip_depth: Maybe(Clip_Layer_Depth)) {
+	if self.ground_shadow != nil {
+		group_upload(self.ground_shadow, gpu, context_, nil)
+	}
 	if len(self.projections) != 0 && (self.projections_dirty || self.uploaded_clip_depth != clip_depth) {
 		changed := self.projections_dirty
 		for &draw, i in self.draws[:min(len(self.draws), len(self.projections))] {
@@ -1194,9 +1240,12 @@ group_prepare_pipelines :: proc(
 		return targets
 	}
 	group_targets := targets
-	if self.composite != nil && layer_composite_composites(layer_composite, self.id) {
+	if _, _, composites := group_composited(self); composites && layer_composite_composites(layer_composite, self.id) {
 		layer_composite_prepare_pipeline(layer_composite, gpu, context_, self.id, targets, layer_depth_test, jobs)
 		group_targets = layer_composite_group_targets(layer_composite, self.id, targets)
+	}
+	if self.ground_shadow != nil {
+		_ = group_prepare_pipelines(self.ground_shadow, gpu, context_, layer_composite, group_targets, false, jobs)
 	}
 	tests :: proc(mask: mln_gfx.Depth_Mask_Type) -> mln_gfx.Depth_State {
 		return mln_gfx.depth_state_from_depth_mode(&{func = .Less_Equal, mask = mask, range = {0.0, 1.0}})
@@ -1254,7 +1303,8 @@ group_stencil_budget :: proc(self: ^Group) -> int {
 		return PAINT_PARAMETERS_MAX_STENCIL_VALUE + 1
 	}
 	if len(self.stencil_tiles) != 0 {
-		return support.saturating_mul(len(self.stencil_tiles), 2)
+		shadow := group_stencil_budget(self.ground_shadow) if self.ground_shadow != nil else 0
+		return intrinsics.saturating_add(support.saturating_mul(len(self.stencil_tiles), 2), shadow)
 	}
 	for &draw in self.draws {
 		if is_volume(draw.depth) && draw.clip {
@@ -1284,9 +1334,12 @@ group_render :: proc(self: ^Group, gpu: ^mln_gfx.Gpu, parameters: ^Paint_Paramet
 	// the opaque where its layer draws there, and the translucent
 	// otherwise. Drawn in both, it would cover itself. Each pass decides
 	// by the frame's pass, before a composite takes its place.
-	drawn_in: Pass = .Opaque if paint_parameters_opaque_pass_enabled_for_layer(parameters) else .Translucent
+	drawn_in: Pass = .Translucent
+	if self.ground_shadow == nil && paint_parameters_opaque_pass_enabled_for_layer(parameters) {
+		drawn_in = .Opaque
+	}
 	composited: Maybe(Composited)
-	if self.composite != nil && parameters.pass_state.pass == .Translucent {
+	if _, _, composites := group_composited(self); composites && parameters.pass_state.pass == .Translucent {
 		composited = paint_parameters_begin_composited(
 			parameters,
 			gpu,
@@ -1379,6 +1432,9 @@ group_render :: proc(self: ^Group, gpu: ^mln_gfx.Gpu, parameters: ^Paint_Paramet
 		draw_context_put_mesh(parameters.context_, &draw.mesh, objects)
 	}
 	if begun, ok := composited.?; ok {
+		if drawing && self.ground_shadow != nil {
+			drawn &= group_render(self.ground_shadow, gpu, parameters)
+		}
 		paint_parameters_end_composited(parameters, gpu, begun)
 	}
 	return drawn

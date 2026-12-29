@@ -33,5 +33,5 @@ Circle_Evaluated_Props_UBO :: struct #align (16) {
 	stroke_opacity: f32,
 	scale_with_map: i32,
 	pitch_with_map: i32,
-	pad1:           f32,
+	lighting_mix:   f32,
 }

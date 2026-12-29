@@ -197,6 +197,7 @@ render_circle_layer_props :: proc(layer: ^mln_engine.Evaluated_Layer(mln_style.C
 		stroke_opacity = mln_style.evaluated_uniform(&evaluated.circle_stroke_opacity),
 		scale_with_map = i32(mln_style.evaluated_uniform(&evaluated.circle_pitch_scale) == .Map),
 		pitch_with_map = i32(mln_style.evaluated_uniform(&evaluated.circle_pitch_alignment) == .Map),
+		lighting_mix = support.clamp_nan(mln_style.evaluated_uniform(&evaluated.circle_lighting_mix), 0.0, 1.0),
 	}
 }
 
@@ -247,7 +248,9 @@ render_circle_layer_evaluate :: proc(
 			   mln_style.evaluated_constant_or(&evaluated.circle_stroke_color, black).a > 0.0) &&
 	   (mln_style.evaluated_constant_or(&evaluated.circle_opacity, 1.0) > 0.0 ||
 			   mln_style.evaluated_constant_or(&evaluated.circle_stroke_opacity, 1.0) > 0.0) {
-		return mln_engine.EVALUATION_TRANSLUCENT
+		evaluation := mln_engine.EVALUATION_TRANSLUCENT
+		evaluation.lighting_mix = mln_style.evaluated_uniform(&evaluated.circle_lighting_mix)
+		return evaluation
 	}
 	return mln_engine.EVALUATION_NONE
 }

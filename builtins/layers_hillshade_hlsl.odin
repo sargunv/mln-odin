@@ -163,6 +163,9 @@ struct Varyings {
     float4 position : SV_Position;
     float2 pos : TEXCOORD0;
     float cap : TEXCOORD1;
+#ifdef PROJECTION_GLOBE
+    float3 globe_normal : TEXCOORD2;
+#endif
 };
 `,
 	vertex   = []string {
@@ -173,6 +176,9 @@ Varyings main(VertexInput input) {
     Varyings output = (Varyings)0;
 
     output.position = projectTile(float2(input.a_pos), float2(input.a_pos));
+#ifdef PROJECTION_GLOBE
+    output.globe_normal = globeSurfaceNormal(float2(input.a_pos), float2(input.a_pos));
+#endif
 
     output.pos = float2(input.a_texture_pos) / 8192.0;
     output.pos.y = 1.0 - output.pos.y;
@@ -224,7 +230,13 @@ float4 main(Varyings input) : SV_Target {
     }
 
     float2 curve = float2(tilePropsVector[ubo_index].curve_rate, tilePropsVector[ubo_index].curve_scale);
-    return mln_fog(hillshade(deriv, tilePropsVector[ubo_index].exaggeration, curve, num_lights, tilePropsVector[ubo_index].method), input.position);
+    float4 shaded = hillshade(deriv, tilePropsVector[ubo_index].exaggeration, curve, num_lights, tilePropsVector[ubo_index].method);
+#ifdef PROJECTION_GLOBE
+    float ndotl = mln_globe_ndotl(input.globe_normal);
+#else
+    float ndotl = paintParams.light_ambient.w;
+#endif
+    return mln_fog(mln_light(shaded, ndotl, tilePropsVector[ubo_index].lighting_mix), input.position);
 }
 `,
 	},
@@ -323,54 +335,8 @@ float4 main(Varyings input) : SV_Target {
 
 @(private, rodata)
 hlsl_terrain_hillshade := mln_gfx.Hlsl_Source {
-	shared   = `
-struct Varyings {
-    float4 position : SV_Position;
-    float2 drape_pos : TEXCOORD0;
-    float2 tile_pos : TEXCOORD1;
-    float cap : TEXCOORD2;
-#ifdef SHADOWS
-    float3 shadow_coord : TEXCOORD3;
-#endif
-};
-`,
-	vertex   = []string {
-		mln_engine.TERRAIN_HLSL_GROUND_HEIGHT,
-		`
-#ifdef SHADOWS
-`,
-		mln_engine.SHADOW_HLSL_PROJECT,
-		`
-#endif
-
-Varyings main(VertexInput input) {
-    Varyings output = (Varyings)0;
-    float2 pos = float2(input.a_pos.xy);
-    float skirt = float(input.a_pos.z);
-    float height = surface_height(pos, drawableVector[ubo_index].dem_coords);
-    float elev = height - skirt * terrain.skirt_length;
-    float2 tile_pos = clamp(pos / 8192.0, (float2)0.0, (float2)1.0);
-    output.position = projectTileFor3D(pos, elev);
-    float2 drape_pos = tile_pos * drawableVector[ubo_index].drape_coords.x + drawableVector[ubo_index].drape_coords.yz;
-    output.drape_pos = drape_pos;
-    output.tile_pos = tile_pos;
-    output.cap = pos.y < GLOBE_POLE_NORTH_Y || pos.y > GLOBE_POLE_SOUTH_Y ? 1.0 : 0.0;
-#ifdef SHADOWS
-    output.shadow_coord = shadow_coord_3d(
-        pos,
-        elev,
-        drawableVector[ubo_index].shadow_flat,
-        terrain.shadow_flat_z,
-        drawableVector[ubo_index].shadow_globe.xyz,
-        terrain.shadow_globe_row0.xyz,
-        terrain.shadow_globe_row1.xyz,
-        terrain.shadow_globe_row2.xyz
-    );
-#endif
-    return output;
-}
-`,
-	},
+	shared   = mln_engine.TERRAIN_HLSL_VARYINGS,
+	vertex   = []string{mln_engine.TERRAIN_HLSL_VERTEX},
 	fragment = []string {
 		`
 #ifdef SHADOWS
@@ -407,13 +373,7 @@ float4 main(Varyings input) : SV_Target {
         shaded = hillshade(deriv, lightVector[ubo_index].exaggeration, curve, num_lights, lightVector[ubo_index].method) * color.a;
     }
 
-#ifdef SHADOWS
-    float occluded = shadow_occluded(input.shadow_coord, terrain.shadow_params.y);
-    float shadow_factor = 1.0 - terrain.shadow_params.x * occluded;
-    shaded.rgb *= shadow_factor;
-#endif
-    return mln_fog(shaded, input.position);
-}
 `,
+		mln_engine.TERRAIN_HLSL_SURFACE_LIGHTING,
 	},
 }

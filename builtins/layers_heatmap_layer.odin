@@ -2,6 +2,7 @@ package mln_builtins
 
 import "base:runtime"
 import "core:math"
+import "core:math/linalg"
 import mln_engine "mln:engine"
 import mln_gfx "mln:gfx"
 import mln_style "mln:style"
@@ -483,7 +484,9 @@ render_heatmap_layer_evaluate :: proc(
 		render_heatmap_layer_update_color_ramp(self, cx.values)
 	}
 	if mln_style.evaluated_uniform(&cx.evaluated.paint.heatmap_opacity) > 0.0 {
-		return mln_engine.EVALUATION_TRANSLUCENT
+		evaluation := mln_engine.EVALUATION_TRANSLUCENT
+		evaluation.lighting_mix = mln_style.evaluated_uniform(&cx.evaluated.paint.heatmap_lighting_mix)
+		return evaluation
 	}
 	return mln_engine.EVALUATION_NONE
 }
@@ -1343,19 +1346,31 @@ render_heatmap_layer_draw_texture :: proc(
 		}
 		drawn, _ = &self.texture.?
 	}
-	size := mln_engine.render_layer_prepare_cx_destination_size(cx)
-	m := glam.opengl_orthographic(0.0, f64(size.width), f64(size.height), 0.0, -1.0, 1.0)
+	lighting_mix := support.clamp_nan(
+		mln_style.evaluated_uniform(&cx.values.evaluated.paint.heatmap_lighting_mix),
+		0.0,
+		1.0,
+	)
+	view := cx.frame.view
+	globe_rays: [16]f32
+	globe_camera: [4]f32
+	if lighting_mix > 0.0 && mln_engine.view_is_globe(view) {
+		globe_rays = glam.mat4_to_cols_array(glam.d_mat4_as_mat4(mln_engine.globe_ray_matrix(view)))
+		globe_camera.xyz = linalg.array_cast(mln_engine.view_globe_camera_position(view), f32)
+	}
 	inv_w_slope: [2]f32
 	inv_w_intercept: f32
 	if cx.frame.fog && ground_depth == nil {
 		inv_w_slope, inv_w_intercept = mln_engine.ground_inv_w(cx.frame)
 	}
 	props := Heatmap_Texture_Props_UBO {
-		matrix_         = glam.mat4_to_cols_array(glam.d_mat4_as_mat4(m)),
+		globe_rays      = globe_rays,
+		globe_camera    = globe_camera,
 		opacity         = mln_style.evaluated_uniform(&cx.values.evaluated.paint.heatmap_opacity),
 		inv_w_slope     = inv_w_slope,
 		inv_w_intercept = inv_w_intercept,
 		density_range   = density_range,
+		lighting_mix    = lighting_mix,
 		cubic_size      = cubic_size,
 	}
 	main_ := &out.main

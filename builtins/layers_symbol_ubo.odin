@@ -42,7 +42,7 @@ Symbol_Evaluated_Props_UBO :: struct #align (16) {
 	text_opacity:    f32,
 	text_halo_width: f32,
 	text_halo_blur:  f32,
-	pad1:            f32,
+	lighting_mix:    f32,
 	icon_fill_color: [4]f32,
 	icon_halo_color: [4]f32,
 	icon_opacity:    f32,

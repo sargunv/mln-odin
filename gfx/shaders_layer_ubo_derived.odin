@@ -19,6 +19,9 @@ import "base:intrinsics"
 #assert(offset_of(Global_Paint_Params_UBO, fog_depth_range) % 8 == 0, "GlobalPaintParamsUBO::fog_depth_range is at an offset that the shading languages don't align it to")
 #assert(offset_of(Global_Paint_Params_UBO, fog_ground_blend) % 4 == 0, "GlobalPaintParamsUBO::fog_ground_blend is at an offset that the shading languages don't align it to")
 #assert(offset_of(Global_Paint_Params_UBO, fog_horizon_blend) % 4 == 0, "GlobalPaintParamsUBO::fog_horizon_blend is at an offset that the shading languages don't align it to")
+#assert(offset_of(Global_Paint_Params_UBO, light_ambient) % 16 == 0, "GlobalPaintParamsUBO::light_ambient is at an offset that the shading languages don't align it to")
+#assert(offset_of(Global_Paint_Params_UBO, light_direct) % 16 == 0, "GlobalPaintParamsUBO::light_direct is at an offset that the shading languages don't align it to")
+#assert(offset_of(Global_Paint_Params_UBO, light_globe_dir) % 16 == 0, "GlobalPaintParamsUBO::light_globe_dir is at an offset that the shading languages don't align it to")
 #assert(size_of(Global_Paint_Params_UBO) % 16 == 0, "GlobalPaintParamsUBO is a multiple of 16 bytes")
 #assert(!intrinsics.type_struct_has_implicit_padding(Global_Paint_Params_UBO), "GlobalPaintParamsUBO has padding: name the gap's members `pad*`")
 
@@ -43,6 +46,9 @@ global_paint_params_ubo_block := Block {
 		{name = "fog_depth_range", ty = Member_Type_Vec2{}, offset = int(offset_of(Global_Paint_Params_UBO, fog_depth_range))},
 		{name = "fog_ground_blend", ty = Member_Type_Float{}, offset = int(offset_of(Global_Paint_Params_UBO, fog_ground_blend))},
 		{name = "fog_horizon_blend", ty = Member_Type_Float{}, offset = int(offset_of(Global_Paint_Params_UBO, fog_horizon_blend))},
+		{name = "light_ambient", ty = Member_Type_Vec4{}, offset = int(offset_of(Global_Paint_Params_UBO, light_ambient))},
+		{name = "light_direct", ty = Member_Type_Vec4{}, offset = int(offset_of(Global_Paint_Params_UBO, light_direct))},
+		{name = "light_globe_dir", ty = Member_Type_Vec4{}, offset = int(offset_of(Global_Paint_Params_UBO, light_globe_dir))},
 	},
 }
 

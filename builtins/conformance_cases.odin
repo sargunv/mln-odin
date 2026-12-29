@@ -2145,11 +2145,8 @@ when FEATURE_GPU_CONFORMANCE {
 		sampler := mln_gfx.gpu_create_sampler(gpu, mln_gfx.SAMPLER_STATE_DEFAULT) or_return
 		// The heatmap's texture, the image, looked up in its color ramp, the
 		// image again, through the sampler: red over the target.
-		paint_ubo := mln_gfx.Global_Paint_Params_UBO {
-			world_size = {1.0, 1.0},
-		}
+		paint_ubo: mln_gfx.Global_Paint_Params_UBO
 		props_ubo := Heatmap_Texture_Props_UBO {
-			matrix_ = tile_matrix(1.0),
 			opacity = 1.0,
 		}
 		paint, props := mem.ptr_to_bytes(&paint_ubo), mem.ptr_to_bytes(&props_ubo)
@@ -2160,7 +2157,7 @@ when FEATURE_GPU_CONFORMANCE {
 		projection_ubo: [1]mln_gfx.Projection_UBO
 		projection := slice.reinterpret([]u8, projection_ubo[:])
 		projection_buffer := buffer(gpu, .Storage, projection) or_return
-		vertices, indices := quad(gpu) or_return
+		vertices, indices := quad_with_extent(gpu, 1) or_return
 		program := &programs_heatmap_texture
 		shader := shader_of(gpu, program) or_return
 		layouts := [1]mln_gfx.Vertex_Buffer_Layout{position_layout(program, context.temp_allocator)}

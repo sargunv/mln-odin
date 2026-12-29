@@ -25,6 +25,9 @@ SYMBOL_SDF_STAGE_START :: `
 
 struct FragmentStage {
     float anchor_inv_w [[flat]];
+#if defined(PROJECTION_GLOBE)
+    float3 globe_normal [[flat]];
+#endif
     float4 position [[position, invariant]];
 
 #if !defined(HAS_UNIFORM_u_fill_color)
@@ -226,6 +229,9 @@ SYMBOL_VERTEX_AFTER_TEXSIZE :: `;
 SYMBOL_VERTEX_AFTER_TAIL :: `
     return {
         .anchor_inv_w = 1.0 / camera_to_anchor_distance,
+#if defined(PROJECTION_GLOBE)
+        .globe_normal = globeSurfaceNormal(translated_a_pos, float2(0.0, 0.0), projection),
+#endif
         .position     = position,
         .tex          = (a_tex - tex_origin) / texsize,
         .tex_origin   = tex_origin / texsize,
@@ -317,7 +323,12 @@ SYMBOL_SDF_FRAGMENT_END :: `
         alpha = min(smoothstep(haloEdge - gammaScaled, haloEdge + gammaScaled, dist), 1.0 - alpha);
     }
 
-    return half4(mln_fog(float4(color * (alpha * opacity)), in.anchor_inv_w, paintParams));
+#if defined(PROJECTION_GLOBE)
+    const float ndotl = mln_globe_ndotl(in.globe_normal, paintParams);
+#else
+    const float ndotl = paintParams.light_ambient.w;
+#endif
+    return half4(mln_fog(mln_light(float4(color * (alpha * opacity)), ndotl, props.lighting_mix, paintParams), in.anchor_inv_w, paintParams));
 }
 `
 
@@ -326,6 +337,9 @@ SYMBOL_SDF_FRAGMENT_END :: `
 SYMBOL_ICON_STAGE :: `
 struct FragmentStage {
     float anchor_inv_w [[flat]];
+#if defined(PROJECTION_GLOBE)
+    float3 globe_normal [[flat]];
+#endif
     float4 position [[position, invariant]];
     // The texture coordinate relative to the quad's atlas origin, which
     // atlas_pos adds back.
@@ -356,7 +370,12 @@ TEXT_AND_ICON_CULL :: `    const bool is_halo = drawable.draws_halo && instance_
 @(private = "file")
 TEXT_AND_ICON_BRANCH :: `    if (in.is_icon) {
         const float4 shaded = float4(texture_icon.sample(texture_icon_sampler, uv) * opacity);
-        return half4(mln_fog(shaded, in.anchor_inv_w, paintParams));
+#if defined(PROJECTION_GLOBE)
+        const float ndotl = mln_globe_ndotl(in.globe_normal, paintParams);
+#else
+        const float ndotl = paintParams.light_ambient.w;
+#endif
+        return half4(mln_fog(mln_light(shaded, ndotl, props.lighting_mix, paintParams), in.anchor_inv_w, paintParams));
     }
 `
 
@@ -385,7 +404,12 @@ half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS)
 #endif
 
     const float4 shaded = float4(texture.sample(texture_sampler, atlas_pos(in.tex_origin, in.tex)) * opacity);
-    return half4(mln_fog(shaded, in.anchor_inv_w, paintParams));
+#if defined(PROJECTION_GLOBE)
+    const float ndotl = mln_globe_ndotl(in.globe_normal, paintParams);
+#else
+    const float ndotl = paintParams.light_ambient.w;
+#endif
+    return half4(mln_fog(mln_light(shaded, ndotl, props.lighting_mix, paintParams), in.anchor_inv_w, paintParams));
 }
 `
 

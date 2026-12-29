@@ -75,6 +75,10 @@ Fill_Evaluated_Props_UBO :: struct #align (16) {
 	fade:          f32,
 	from_scale:    f32,
 	to_scale:      f32,
+	lighting_mix:  f32,
+	pad0:          f32,
+	pad1:          f32,
+	pad2:          f32,
 }
 
 // Any fill per-draw uniform block, as large as the largest, 48 bytes: the

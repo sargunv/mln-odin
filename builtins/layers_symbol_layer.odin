@@ -940,6 +940,7 @@ props :: proc(evaluated: ^mln_style.Symbol_Paint_Properties(.Possibly_Evaluated)
 		text_opacity = mln_style.evaluated_uniform(&evaluated.text_opacity),
 		text_halo_width = mln_style.evaluated_uniform(&evaluated.text_halo_width),
 		text_halo_blur = mln_style.evaluated_uniform(&evaluated.text_halo_blur),
+		lighting_mix = support.clamp_nan(mln_style.evaluated_uniform(&evaluated.symbol_lighting_mix), 0.0, 1.0),
 		icon_fill_color = mln_style.color_to_premultiplied(mln_style.evaluated_uniform(&evaluated.icon_color)),
 		icon_halo_color = mln_style.color_to_premultiplied(mln_style.evaluated_uniform(&evaluated.icon_halo_color)),
 		icon_opacity = mln_style.evaluated_uniform(&evaluated.icon_opacity),
@@ -1014,7 +1015,9 @@ render_symbol_layer_evaluate :: proc(
 
 	if (mln_style.evaluated_constant_or(&evaluated.icon_opacity, 1.0) > 0.0 && has_icon_opacity) ||
 	   (mln_style.evaluated_constant_or(&evaluated.text_opacity, 1.0) > 0.0 && has_text_opacity) {
-		return mln_engine.EVALUATION_TRANSLUCENT
+		evaluation := mln_engine.EVALUATION_TRANSLUCENT
+		evaluation.lighting_mix = mln_style.evaluated_uniform(&evaluated.symbol_lighting_mix)
+		return evaluation
 	}
 	return mln_engine.EVALUATION_NONE
 }

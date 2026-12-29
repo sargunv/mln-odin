@@ -32,6 +32,13 @@ Global_Paint_Params_UBO :: struct #align (16) {
 	// Where in the fog's depth the fog starts to turn to
 	// `fog_horizon_color`, from 0 to 1.
 	fog_horizon_blend:         f32,
+	// The ambient light's RGB, then the flat ground's `N · L`, from 0 to 1.
+	light_ambient:             [4]f32,
+	// The direct light's RGB, then 0.
+	light_direct:              [4]f32,
+	// The direction toward the light on the unit sphere, then the
+	// projection's transition from Mercator, 0, to the globe, 1.
+	light_globe_dir:           [4]f32,
 }
 
 // The per-drawable projection uniform block; see `Projection_Data`. On

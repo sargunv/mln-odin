@@ -95,15 +95,15 @@ Line_SDF_Tile_Props_UBO :: struct #align (16) {
 // Evaluated properties that do not depend on the tile.
 // derive(UniformBlock)
 Line_Evaluated_Props_UBO :: struct #align (16) {
-	color:      [4]f32,
-	blur:       f32,
-	opacity:    f32,
-	gapwidth:   f32,
-	offset:     f32,
-	width:      f32,
-	floorwidth: f32,
-	pad0:       f32,
-	pad1:       f32,
+	color:        [4]f32,
+	blur:         f32,
+	opacity:      f32,
+	gapwidth:     f32,
+	offset:       f32,
+	width:        f32,
+	floorwidth:   f32,
+	lighting_mix: f32,
+	pad1:         f32,
 }
 
 // Any line per-drawable uniform block, as large as the largest,

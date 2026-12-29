@@ -47,12 +47,13 @@ heatmap_evaluated_props_ubo_block := mln_gfx.Block {
 }
 
 // Each member is where every shading language reads it, and there is no padding.
-#assert(offset_of(Heatmap_Texture_Props_UBO, matrix_) % 16 == 0, "HeatmapTexturePropsUBO::matrix is at an offset that the shading languages don't align it to")
+#assert(offset_of(Heatmap_Texture_Props_UBO, globe_rays) % 16 == 0, "HeatmapTexturePropsUBO::globe_rays is at an offset that the shading languages don't align it to")
+#assert(offset_of(Heatmap_Texture_Props_UBO, globe_camera) % 16 == 0, "HeatmapTexturePropsUBO::globe_camera is at an offset that the shading languages don't align it to")
 #assert(offset_of(Heatmap_Texture_Props_UBO, inv_w_slope) % 8 == 0, "HeatmapTexturePropsUBO::inv_w_slope is at an offset that the shading languages don't align it to")
 #assert(offset_of(Heatmap_Texture_Props_UBO, inv_w_intercept) % 4 == 0, "HeatmapTexturePropsUBO::inv_w_intercept is at an offset that the shading languages don't align it to")
 #assert(offset_of(Heatmap_Texture_Props_UBO, opacity) % 4 == 0, "HeatmapTexturePropsUBO::opacity is at an offset that the shading languages don't align it to")
 #assert(offset_of(Heatmap_Texture_Props_UBO, density_range) % 4 == 0, "HeatmapTexturePropsUBO::density_range is at an offset that the shading languages don't align it to")
-#assert(offset_of(Heatmap_Texture_Props_UBO, pad1) % 4 == 0, "HeatmapTexturePropsUBO::pad1 is at an offset that the shading languages don't align it to")
+#assert(offset_of(Heatmap_Texture_Props_UBO, lighting_mix) % 4 == 0, "HeatmapTexturePropsUBO::lighting_mix is at an offset that the shading languages don't align it to")
 #assert(offset_of(Heatmap_Texture_Props_UBO, cubic_size) % 8 == 0, "HeatmapTexturePropsUBO::cubic_size is at an offset that the shading languages don't align it to")
 #assert(size_of(Heatmap_Texture_Props_UBO) % 16 == 0, "HeatmapTexturePropsUBO is a multiple of 16 bytes")
 #assert(!intrinsics.type_struct_has_implicit_padding(Heatmap_Texture_Props_UBO), "HeatmapTexturePropsUBO has padding: name the gap's members `pad*`")
@@ -63,12 +64,13 @@ heatmap_texture_props_ubo_block := mln_gfx.Block {
 	name    = "HeatmapTexturePropsUBO",
 	size    = size_of(Heatmap_Texture_Props_UBO),
 	members = {
-		{name = "matrix", ty = mln_gfx.Member_Type_Mat4{}, offset = int(offset_of(Heatmap_Texture_Props_UBO, matrix_))},
+		{name = "globe_rays", ty = mln_gfx.Member_Type_Mat4{}, offset = int(offset_of(Heatmap_Texture_Props_UBO, globe_rays))},
+		{name = "globe_camera", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Heatmap_Texture_Props_UBO, globe_camera))},
 		{name = "inv_w_slope", ty = mln_gfx.Member_Type_Vec2{}, offset = int(offset_of(Heatmap_Texture_Props_UBO, inv_w_slope))},
 		{name = "inv_w_intercept", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Heatmap_Texture_Props_UBO, inv_w_intercept))},
 		{name = "opacity", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Heatmap_Texture_Props_UBO, opacity))},
 		{name = "density_range", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Heatmap_Texture_Props_UBO, density_range))},
-		{name = "pad1", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Heatmap_Texture_Props_UBO, pad1))},
+		{name = "lighting_mix", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Heatmap_Texture_Props_UBO, lighting_mix))},
 		{name = "cubic_size", ty = mln_gfx.Member_Type_Vec2{}, offset = int(offset_of(Heatmap_Texture_Props_UBO, cubic_size))},
 	},
 }

@@ -426,6 +426,7 @@ when FEATURE_LAYER_BACKGROUND {
 		}
 
 		opacity := mln_style.evaluated_uniform(&evaluated.background_opacity)
+		lighting_mix := layer_lighting_mix(cx.frame, mln_style.evaluated_uniform(&evaluated.background_lighting_mix))
 		group := &out.main
 		if has_pattern {
 			crossfade := &layer.crossfade
@@ -441,12 +442,16 @@ when FEATURE_LAYER_BACKGROUND {
 				mix            = crossfade.t,
 				opacity        = opacity,
 				texsize        = {f32(texsize.width), f32(texsize.height)},
+				lighting_mix   = lighting_mix,
 			}
 			mln_engine.group_block(group, &background_pattern_props_ubo_block, &props)
 		} else {
 			props := Background_Props_UBO {
-				color   = mln_style.color_to_premultiplied(mln_style.evaluated_uniform(&evaluated.background_color)),
-				opacity = opacity,
+				color        = mln_style.color_to_premultiplied(
+					mln_style.evaluated_uniform(&evaluated.background_color),
+				),
+				opacity      = opacity,
+				lighting_mix = lighting_mix,
 			}
 			mln_engine.group_block(group, &background_props_ubo_block, &props)
 		}
@@ -477,6 +482,7 @@ when FEATURE_LAYER_BACKGROUND {
 			evaluation.solid = mln_style.color_mul(color, opacity)
 		}
 		evaluation.drapes_by_zoom = opacity > 0.0 && pattern
+		evaluation.lighting_mix = draped_lighting_mix(mln_style.evaluated_uniform(&evaluated.background_lighting_mix))
 		return evaluation
 	}
 

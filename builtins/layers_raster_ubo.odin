@@ -29,7 +29,7 @@ Raster_Evaluated_Props_UBO :: struct #align (16) {
 	brightness_high:   f32,
 	saturation_factor: f32,
 	contrast_factor:   f32,
-	pad1:              f32,
+	lighting_mix:      f32,
 	pad2:              f32,
 	pad3:              f32,
 	// The quad's top left corner (x, y) and top right corner (z, w), in

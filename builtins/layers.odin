@@ -52,6 +52,24 @@ register_layer_types :: proc(builder: ^mln_engine.Registry_Builder) -> (err: mln
 	return nil
 }
 
+// An explicit per-layer `*-lighting-mix` override, or nil when unset
+// (`NO_NUMBER`) so a draped layer inherits `light.ground-lighting-mix`.
+@(private, require_results)
+draped_lighting_mix :: proc(raw: f32) -> Maybe(f32) {
+	return raw if raw > mln_style.NO_NUMBER else nil
+}
+
+// The resolved lighting mix for a draped layer's fragment shader: `0` when
+// deferring lighting to the terrain surface (which uses DEM normals instead),
+// otherwise the layer's override or `light.ground-lighting-mix`.
+@(private, require_results)
+layer_lighting_mix :: proc(frame: ^mln_engine.Layer_Frame, raw: f32) -> f32 {
+	if mln_engine.layer_frame_defers_ground_lighting(frame) {
+		return 0.0
+	}
+	return mln_style.light_properties_resolved_ground_lighting_mix(frame.light, raw)
+}
+
 // Orders features by their sort keys, as a layer's `*-sort-key` asks: a
 // later feature goes before earlier ones with an equal key, and features
 // with a NaN key go first.

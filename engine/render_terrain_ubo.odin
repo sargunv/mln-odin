@@ -16,6 +16,9 @@ Terrain_Drawable_UBO :: struct #align (16) {
 	// sampling an ancestor's stand-in drape while the tile's own drape
 	// renders. Identity is `{1.0, 0.0, 0.0, 0.0}`.
 	drape_coords: [4]f32,
+	// Reciprocal horizontal meters per DEM texel along the grid axes at
+	// the tile's north and south edges: `{inv_mx_n, inv_my_n, inv_mx_s, inv_my_s}`.
+	dem_scale:    [4]f32,
 	// `{u_offset, v_offset, u_scale, v_scale}` for flat Mercator tile
 	// shadow coordinates when `SHADOWS` is enabled.
 	shadow_flat:  [4]f32,
@@ -41,17 +44,23 @@ Terrain_Props :: struct {
 }
 
 // The uniform block of the terrain's programs: how the surface stands
-// (`Terrain_Props`), which its vertex stage reads, and per-frame shadow
-// receiver parameters, which its fragment stage reads under `SHADOWS`.
+// (`Terrain_Props`), per-stack directional/ambient lighting (`LIGHTING`),
+// and per-frame shadow receiver parameters (`SHADOWS`).
 // derive(UniformBlock)
 Terrain_Surface_UBO :: struct #align (16) {
 	unpack:            [4]f32,
 	unpack_scale:      f32,
 	exaggeration:      f32,
 	skirt_length:      f32,
-	pad0:              f32,
-	// `{ground_darkening, depth_bias, 0.0, 0.0}`.
-	shadow_params:     [4]f32,
+	ground_darkening:  f32,
+	// `{L_map.x, L_map.y, L_map.z, lighting_mix}`.
+	light_dir:         [4]f32,
+	// `{L_globe.x, L_globe.y, L_globe.z, projection_transition}`.
+	globe_light_dir:   [4]f32,
+	// `{ambient_r, ambient_g, ambient_b, shadow_intensity}`.
+	light_ambient:     [4]f32,
+	// `{direct_r, direct_g, direct_b, shadow_depth_bias}`.
+	light_direct:      [4]f32,
 	// `{shear_u, shear_v, z_scale, z_offset}` for flat Mercator elevation terms.
 	shadow_flat_z:     [4]f32,
 	// Rows 0..2 of the globe shadow linear 3×3 transform (`w = 0`).
@@ -71,18 +80,29 @@ terrain_surface_ubo_make :: proc(props: ^Terrain_Props) -> Terrain_Surface_UBO {
 	}
 }
 
-// The block of a shadow-receiving surface with per-frame shadow state.
-@(require_results)
-terrain_surface_ubo_with_shadow :: proc(
+// The block of a surface with per-stack lighting and the state of `shadow`,
+// nil for none.
+@(private, require_results)
+terrain_surface_ubo_for_frame :: proc(
 	props: ^Terrain_Props,
-	shadow_params: [4]f32,
-	shadow_frame: Shadow_Frame_Receiver,
+	light: ^Ground_Light,
+	lighting_mix, projection_transition: f32,
+	shadow: ^Frame_Shadow,
 ) -> Terrain_Surface_UBO {
 	block := terrain_surface_ubo_make(props)
-	block.shadow_params = shadow_params
-	block.shadow_flat_z = shadow_frame.flat_z
-	block.shadow_globe_row0 = shadow_frame.globe_rows[0]
-	block.shadow_globe_row1 = shadow_frame.globe_rows[1]
-	block.shadow_globe_row2 = shadow_frame.globe_rows[2]
+	block.light_dir = {light.map_dir.x, light.map_dir.y, light.map_dir.z, lighting_mix}
+	block.globe_light_dir = {light.globe_dir.x, light.globe_dir.y, light.globe_dir.z, projection_transition}
+	block.light_ambient.rgb = light.ambient
+	block.light_direct.rgb = light.direct
+	if shadow != nil {
+		params, receiver := &shadow.fit.params, &shadow.fit.frame_receiver
+		block.ground_darkening = params.ground_darkening
+		block.light_ambient.a = params.intensity
+		block.light_direct.a = params.depth_bias
+		block.shadow_flat_z = receiver.flat_z
+		block.shadow_globe_row0 = receiver.globe_rows[0]
+		block.shadow_globe_row1 = receiver.globe_rows[1]
+		block.shadow_globe_row2 = receiver.globe_rows[2]
+	}
 	return block
 }

@@ -139,6 +139,7 @@ default_paint :: proc() -> mln_style.Line_Paint_Properties(.Possibly_Evaluated) 
 		line_color = mln_style.LINE_PAINT_PROPERTIES_DEFAULT_LINE_COLOR,
 		line_gap_width = mln_style.LINE_PAINT_PROPERTIES_DEFAULT_LINE_GAP_WIDTH,
 		line_layer_opacity = mln_style.LINE_PAINT_PROPERTIES_DEFAULT_LINE_LAYER_OPACITY,
+		line_lighting_mix = mln_style.LINE_PAINT_PROPERTIES_DEFAULT_LINE_LIGHTING_MIX,
 		line_offset = mln_style.LINE_PAINT_PROPERTIES_DEFAULT_LINE_OFFSET,
 		line_opacity = mln_style.LINE_PAINT_PROPERTIES_DEFAULT_LINE_OPACITY,
 		line_translate = mln_style.LINE_PAINT_PROPERTIES_DEFAULT_LINE_TRANSLATE,
@@ -149,7 +150,8 @@ default_paint :: proc() -> mln_style.Line_Paint_Properties(.Possibly_Evaluated) 
 
 // A layer draws where its lines have a width, a color and an opacity, a value
 // that differs by feature counting as one that shows, and drapes by the bearing
-// where the view moves them. A changed layer has a new color ramp.
+// where the view moves them. A layer without a lighting mix of its own names
+// none. A changed layer has a new color ramp.
 @(test)
 port__layers__line__layer__draws_what_has_a_width_a_color_and_an_opacity :: proc(t: ^testing.T) {
 	testkit.begin(t)
@@ -178,10 +180,12 @@ port__layers__line__layer__draws_what_has_a_width_a_color_and_an_opacity :: proc
 		paint: mln_style.Line_Paint_Properties(.Possibly_Evaluated),
 		draws: bool,
 		by_bearing := false,
+		lighting_mix: Maybe(f32) = nil,
 		loc := #caller_location,
 	) {
 		expected := mln_engine.EVALUATION_TRANSLUCENT if draws else mln_engine.EVALUATION_NONE
 		expected.drapes_by_bearing = by_bearing
+		expected.lighting_mix = lighting_mix
 		evaluation, ramp := evaluate(paint)
 		testing.expect_value(t, evaluation, expected, loc)
 		testing.expect_value(t, ramp, 0, loc)
@@ -211,6 +215,10 @@ port__layers__line__layer__draws_what_has_a_width_a_color_and_an_opacity :: proc
 	paint = default_paint()
 	paint.line_layer_opacity = f32(0.0)
 	expect_draws(t, paint, false)
+
+	paint = default_paint()
+	paint.line_lighting_mix = f32(0.0)
+	expect_draws(t, paint, true, lighting_mix = f32(0.0))
 
 	paint = default_paint()
 	paint.line_translate_anchor = mln_style.Translate_Anchor_Type.Viewport

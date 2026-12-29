@@ -297,6 +297,8 @@ Drape_Key :: struct {
 	// Whether the terrain surface shades this stack's drapes (slopes rather
 	// than shaded colors).
 	lit:            bool,
+	// Flat RGB factor and inherited mix baked into a mixed blend.
+	blend_light:    Maybe([4]f32),
 	// Whether any layer in this stack had an active paint transition or
 	// continuous/scheduled repaint during evaluation or draw preparation.
 	has_transition: bool,
@@ -317,11 +319,20 @@ drape_key_destroy :: proc(self: ^Drape_Key) {
 	self^ = {}
 }
 
+// What the drapes of the key's stack are, to its layers.
+@(private = "file", require_results)
+drape_key_target :: proc(self: ^Drape_Key) -> Draws_Into {
+	if self.blend_light != nil {
+		return Draws_Into_Blended_Drape{}
+	}
+	return Draws_Into_Drape{lit = self.lit}
+}
+
 // Whether a drape drawn from `drawn` holds what this key would draw:
 // the same layers' values, from the same tiles, with the same lighting
 // mode, the same global paint values if a layer draws by zoom, and at
 // the same bearing if a layer draws by it.
-@(private = "file", require_results)
+@(private, require_results)
 drape_key_same :: proc(self, drawn: ^Drape_Key) -> bool {
 	same_paint := self.paint == nil && drawn.paint == nil
 	if paint, ok := &self.paint.?; ok {
@@ -330,6 +341,7 @@ drape_key_same :: proc(self, drawn: ^Drape_Key) -> bool {
 		}
 	}
 	if self.lit != drawn.lit ||
+	   self.blend_light != drawn.blend_light ||
 	   !slice.equal(self.tiles[:], drawn.tiles[:]) ||
 	   self.bearing != drawn.bearing ||
 	   !same_paint ||
@@ -348,7 +360,7 @@ drape_key_same :: proc(self, drawn: ^Drape_Key) -> bool {
 // Whether `drawn` has the same stack structure (lighting mode, bearing,
 // global state, layer styles, render passes, non-zoom paint parameters,
 // and no transitions on either key).
-@(private = "file", require_results)
+@(private, require_results)
 drape_key_can_stand_in :: proc(self, drawn: ^Drape_Key) -> bool {
 	same_non_zoom_paint := self.paint == nil && drawn.paint == nil
 	if a, ok := &self.paint.?; ok {
@@ -362,6 +374,7 @@ drape_key_can_stand_in :: proc(self, drawn: ^Drape_Key) -> bool {
 		}
 	}
 	if self.lit != drawn.lit ||
+	   self.blend_light != drawn.blend_light ||
 	   self.has_transition ||
 	   drawn.has_transition ||
 	   self.bearing != drawn.bearing ||
@@ -774,6 +787,7 @@ drapes_begin :: proc(
 			stack.key.paint = nil
 			stack.key.bearing = nil
 			stack.key.lit = false
+			stack.key.blend_light = nil
 			stack.key.has_transition = false
 			stack.by_zoom = false
 			stack.crossfading = false
@@ -895,6 +909,7 @@ drapes_key_layer :: proc(
 	layer: ^Render_Layer,
 	source: Maybe(Frame_Source_Tiles),
 	lit: bool,
+	blend_light: Maybe([4]f32),
 ) {
 	base := render_layer_base(layer)
 	by_bearing := !lit && base.evaluation.drapes_by_bearing
@@ -926,6 +941,7 @@ drapes_key_layer :: proc(
 			key.bearing = -view_bearing_rad(&drape.transform.view)
 		}
 		key.lit = lit
+		key.blend_light = blend_light
 		key.has_transition ||= transitioning
 		stack_drape.by_zoom ||= by_zoom
 		stack_drape.crossfading ||= crossfading
@@ -1258,9 +1274,7 @@ drapes_stands_in :: proc(self: ^Drapes, tile: Overscaled_Tile_ID, stack_idx: int
 
 // Makes the draws of `layer`, a layer of `stack` that drapes, in every
 // drape of the stack that `drapes_choose` chose, with the
-// drape's `parameters`, from its `source`, for the surface to shade if
-// it `lit` the stack (`layer_frame_drape_lit`). The stack's
-// layers update in drawing order.
+// drape's `parameters` and `source`, in drawing order.
 @(private)
 drapes_update_layer :: proc(
 	self: ^Drapes,
@@ -1269,7 +1283,6 @@ drapes_update_layer :: proc(
 	parameters: ^Paint_Parameters,
 	layer: ^Render_Layer,
 	source: Maybe(Frame_Source_Tiles),
-	lit: bool,
 	stores: Frame_Stores,
 ) {
 	style := mln_style.erased_layer_style_retain(render_layer_base(layer).style)
@@ -1302,7 +1315,7 @@ drapes_update_layer :: proc(
 			&drape.clip_masks,
 			nil,
 			{stack_drape.size, stack_drape.size},
-			lit,
+			drape_key_target(&stack_drape.key),
 		)
 		defer paint_parameters_destroy(&drape_parameters)
 		drape_tile := Drape_Tile {
@@ -1933,7 +1946,7 @@ drape_render :: proc(
 		&tile_drape.clip_masks,
 		layer_composite,
 		size,
-		false,
+		drape_key_target(&drape.key),
 	)
 	outer, err := paint_parameters_enter_pass(&drape_parameters, gpu, pass, state)
 	if err == nil {

@@ -11,6 +11,9 @@ when FEATURE_LAYER_COLOR_RELIEF {
 struct VertexOutput {
     @builtin(position) position: vec4<f32>,
     @location(0) frag_position: vec2<f32>,
+#ifdef PROJECTION_GLOBE
+    @location(1) globe_normal: vec3<f32>,
+#endif
 };
 
 @vertex
@@ -19,7 +22,11 @@ fn main(in: VertexInput) -> VertexOutput {
     let tileProps = tilePropsVector[globalIndex.value];
 
     let pos = vec2<f32>(f32(in.pos.x), f32(in.pos.y));
-    out.position = projectTileWithPoles(pos, pos, projectionVector[globalIndex.value]);
+    let projection = projectionVector[globalIndex.value];
+    out.position = projectTileWithPoles(pos, pos, projection);
+#ifdef PROJECTION_GLOBE
+    out.globe_normal = globeSurfaceNormal(pos, pos, projection);
+#endif
 
     let a_pos = pos;
     let epsilon = vec2<f32>(2.0, 2.0) / tileProps.dimension;
@@ -37,6 +44,9 @@ fn main(in: VertexInput) -> VertexOutput {
 struct FragmentInput {
     @builtin(position) position: vec4<f32>,
     @location(0) frag_position: vec2<f32>,
+#ifdef PROJECTION_GLOBE
+    @location(1) globe_normal: vec3<f32>,
+#endif
 };
 
 // The stops are read at texel centres, from textures without mipmaps, so
@@ -99,8 +109,13 @@ fn main(in: FragmentInput) -> @location(0) vec4<f32> {
         t = clamp((el - el_l) / denom, 0.0, 1.0);
     }
     let final_color = mix(color_l, color_r, t) * props.opacity;
+#ifdef PROJECTION_GLOBE
+    let ndotl = mln_globe_ndotl(in.globe_normal);
+#else
+    let ndotl = paintParams.light_ambient.w;
+#endif
 
-    return mln_fog(vec4<f32>(final_color), in.position.w);
+    return mln_fog(mln_light(vec4<f32>(final_color), ndotl, props.lighting_mix), in.position.w);
 }
 `,
 	}

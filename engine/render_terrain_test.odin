@@ -2,7 +2,9 @@
 #+private file
 package mln_engine
 
+import "base:runtime"
 import "core:hash"
+import "core:math"
 import "core:mem"
 import "core:slice"
 import "core:strings"
@@ -59,8 +61,8 @@ port__render__terrain__skirts_grow_with_the_tiles_down_to_zoom_0 :: proc(t: ^tes
 	testing.expect_value(t, skirt_length(.Auto, 2.0, world), circumference / 4.0 / 5.0)
 	testing.expect_value(t, skirt_length(.None, 2.0, world), nil)
 
-	// The surface's block is the oracle's, byte for byte, by the FNV-1a hash of
-	// what the render test `runtime/terrain-shading/default` writes.
+	// The surface's block, by the FNV-1a hash of its bytes: the oracle's values in
+	// the render test `runtime/terrain-shading/default`, and no light or shadow.
 	props := Terrain_Props {
 		unpack       = {65536.0, 256.0, 1.0, -100000.0},
 		unpack_scale = 0.1,
@@ -68,7 +70,7 @@ port__render__terrain__skirts_grow_with_the_tiles_down_to_zoom_0 :: proc(t: ^tes
 		skirt_length = f32(skirt_length(.Auto, 11.55649951496926, world).? or_else 0.0),
 	}
 	block := terrain_surface_ubo_make(&props)
-	testing.expect_value(t, hash.fnv64a(mem.ptr_to_bytes(&block)), 0xc41a361ceff9748e)
+	testing.expect_value(t, hash.fnv64a(mem.ptr_to_bytes(&block)), 0x1fd4a38733556f0e)
 }
 
 // The terrain's draws and its frames. The tests of render_tests_terrain.odin
@@ -101,7 +103,7 @@ lit_program := mln_gfx.Program {
 	clip_layer_depth = false,
 	attributes       = []mln_gfx.Attribute{{name = "pos", format = .Short4}},
 	textures         = []mln_gfx.Program_Texture{SHADOW_MAP, {name = "drape", stages = .Fragment}, GROUND_DEM},
-	defines          = []string{SHADOWS_DEFINE},
+	defines          = []string{SHADOWS_DEFINE, LIGHTING_DEFINE},
 	sources          = mln_gfx.SOURCES_NONE,
 }
 
@@ -249,10 +251,10 @@ written :: proc(gpu: ^mln_gfx.Gpu, group: ^Group, id: mln_gfx.Buffer_Binding, $T
 	return blocks
 }
 
-// Whether the shader of `key` has the `SHADOWS` define.
-defines_shadows :: proc(key: ^mln_gfx.Shader_Key) -> bool {
+// Whether the shader of `key` has the define `name`.
+defines :: proc(key: ^mln_gfx.Shader_Key, name: string) -> bool {
 	for define in mln_gfx.shader_key_define_values(key, context.temp_allocator) {
-		if define.name == SHADOWS_DEFINE {
+		if define.name == name {
 			return true
 		}
 	}
@@ -269,6 +271,7 @@ Expected_Draw :: struct {
 	drape:        ^Texture,
 	drape_coords: [4]f32,
 	shadows:      bool,
+	lighting:     bool,
 	color_mode:   mln_gfx.Color_Mode,
 	index_count:  int,
 }
@@ -330,10 +333,11 @@ port__render__terrain__draws__each_set_draws_what_its_tiles_hold :: proc(t: ^tes
 			hold_texture(&terrain.drapes.drapes[1].stacks[1].texture, &textures[2])
 			hold_texture(&terrain.drapes.drapes[2].stacks[1].texture, &textures[3])
 
-			// The surface shades the second stack, whose layer is the style's third.
+			// The surface shades the second stack, whose layer is the style's third,
+			// and the terrain's program lights the first.
 			stacks := Drape_Stacks {
 				layers = slice.clone_to_dynamic([]u32{0, 2}),
-				ends   = slice.clone_to_dynamic([]Drape_Stacks_End{{1, false}, {2, true}}),
+				ends   = slice.clone_to_dynamic([]Drape_Stacks_End{{1, false, 0.5}, {2, true, nil}}),
 			}
 			defer drape_stacks_destroy(&stacks)
 			plain, lit: Lit_Layer
@@ -378,6 +382,7 @@ port__render__terrain__draws__each_set_draws_what_its_tiles_hold :: proc(t: ^tes
 				group: ^Group,
 				shadow: ^Frame_Shadow,
 				expected: []Expected_Draw,
+				lit := true,
 				loc := #caller_location,
 			) {
 				context_ := parameters.context_
@@ -409,7 +414,8 @@ port__render__terrain__draws__each_set_draws_what_its_tiles_hold :: proc(t: ^tes
 						"the culled faces",
 						loc = loc,
 					)
-					testing.expect_value(t, defines_shadows(&objects.shader), want.shadows, loc = loc)
+					testing.expect_value(t, defines(&objects.shader, SHADOWS_DEFINE), want.shadows, loc = loc)
+					testing.expect_value(t, defines(&objects.shader, LIGHTING_DEFINE), want.lighting, loc = loc)
 					testing.expect_value(t, objects.shader.projection, mln_gfx.Projection_Variant.Mercator, loc = loc)
 					testing.expect_value(t, len(objects.ranges), 1, loc = loc)
 					testing.expect_value(t, objects.ranges[0], draw_range_indexes(want.index_count), loc = loc)
@@ -446,10 +452,25 @@ port__render__terrain__draws__each_set_draws_what_its_tiles_hold :: proc(t: ^tes
 					drawable := Terrain_Drawable_UBO {
 						dem_coords   = want.dem_coords,
 						drape_coords = want.drape_coords,
+						// The next check's.
+						dem_scale    = drawables[i].dem_scale,
 						shadow_flat  = receiver.flat,
 						shadow_globe = receiver.globe,
 					}
 					testing.expect_value(t, drawables[i], drawable, loc = loc)
+					// The tile that reads a DEM is south of the equator, which its
+					// north edge is on; its south edge is at a height of pi / 4 of
+					// Mercator's map of the unit sphere.
+					dem_scale: [4]f32
+					if lit && want.dem_coords != {} {
+						extent := mln_style.world_mapping_world_extent_meters(view_world(view))
+						north := f32(260.0 * 4.0 / extent)
+						south := north * f32(support.cosh(f64(math.PI) / 4.0))
+						dem_scale = {north, north, south, south}
+					}
+					for scale, axis in dem_scale {
+						testkit.expect_relative_eq(t, drawables[i].dem_scale[axis], scale, epsilon = 1e-7, loc = loc)
+					}
 				}
 			}
 			GRID :: 128 * 128 * 6
@@ -466,21 +487,22 @@ port__render__terrain__draws__each_set_draws_what_its_tiles_hold :: proc(t: ^tes
 			testing.expect_value(t, len(draws.stacks), 2)
 			// The first stack draws in every tile, transparent where it has no drape.
 			first := []Expected_Draw {
-				{ids[0], plain_program, dem, DEM_COORDS, &textures[0], WHOLE, true, blended, GRID + SKIRTS},
-				{ids[1], plain_program, flat, {}, &textures[1], {0.5, 0.0, 0.5, 0.0}, true, blended, GRID + SKIRTS},
-				{ids[2], plain_program, flat, {}, flat, WHOLE, true, blended, GRID + SKIRTS},
+				{ids[0], plain_program, dem, DEM_COORDS, &textures[0], WHOLE, true, true, blended, GRID + SKIRTS},
+				{ids[1], plain_program, flat, {}, &textures[1], {0.5, 0.0, 0.5, 0.0}, true, true, blended, GRID + SKIRTS},
+				{ids[2], plain_program, flat, {}, flat, WHOLE, true, true, blended, GRID + SKIRTS},
 			}
 			expect_draws(t, gpu, parameters, &draws.stacks[0].frame, shadow, first)
 			second := []Expected_Draw {
-				{ids[1], lit_program, flat, {}, &textures[2], WHOLE, true, blended, GRID + SKIRTS},
-				{ids[2], lit_program, flat, {}, &textures[3], WHOLE, true, blended, GRID + SKIRTS},
+				{ids[1], lit_program, flat, {}, &textures[2], WHOLE, true, false, blended, GRID + SKIRTS},
+				{ids[2], lit_program, flat, {}, &textures[3], WHOLE, true, false, blended, GRID + SKIRTS},
 			}
 			expect_draws(t, gpu, parameters, &draws.stacks[1].frame, shadow, second)
 			flat_draws := make([dynamic]Expected_Draw, context.temp_allocator)
 			ground_draws := make([dynamic]Expected_Draw, context.temp_allocator)
 			for want in first {
 				want := want
-				want.drape, want.drape_coords, want.shadows = flat, WHOLE, false
+				want.drape, want.drape_coords = flat, WHOLE
+				want.shadows, want.lighting = false, false
 				append(&flat_draws, want)
 				// Without the skirts.
 				want.program, want.drape = &programs_terrain_depth, nil
@@ -495,17 +517,24 @@ port__render__terrain__draws__each_set_draws_what_its_tiles_hold :: proc(t: ^tes
 			expect_draws(t, gpu, parameters, &ground.frame, shadow, ground_draws[:])
 
 			// The blocks that the draws share.
+			light := ground_light_of(parameters.light, view)
 			surface := Terrain_Surface_UBO {
 				unpack            = {1.0, 2.0, 3.0, 4.0},
 				unpack_scale      = 5.0,
 				exaggeration      = 6.0,
 				skirt_length      = 7.0,
-				shadow_params     = {0.5, 0.25, 0.0, 0.0},
+				ground_darkening  = 0.5,
+				light_dir         = {light.map_dir.x, light.map_dir.y, light.map_dir.z, 0.5},
+				globe_light_dir   = {light.globe_dir.x, light.globe_dir.y, light.globe_dir.z, 0.0},
+				light_ambient     = {light.ambient.r, light.ambient.g, light.ambient.b, 0.9},
+				light_direct      = {light.direct.r, light.direct.g, light.direct.b, 0.25},
 				shadow_flat_z     = {1.0, 2.0, 3.0, 4.0},
 				shadow_globe_row0 = {5.0, 6.0, 7.0, 0.0},
 				shadow_globe_row1 = {8.0, 9.0, 10.0, 0.0},
 				shadow_globe_row2 = {11.0, 12.0, 13.0, 0.0},
 			}
+			// `surface` is the first stack's. The second has no mix, and the depths
+			// neither a light nor a shadow.
 			expect_blocks :: proc(
 				t: ^testing.T,
 				gpu: ^mln_gfx.Gpu,
@@ -513,20 +542,32 @@ port__render__terrain__draws__each_set_draws_what_its_tiles_hold :: proc(t: ^tes
 				surface: Terrain_Surface_UBO,
 				loc := #caller_location,
 			) {
-				groups := make([dynamic]^Group, context.temp_allocator)
-				for &stack in draws.stacks {
-					append(&groups, &stack.frame)
-				}
-				if set, ok := &draws.depth.?; ok {
-					append(&groups, &set.frame)
-				}
-				if set, ok := &draws.ground.?; ok {
-					append(&groups, &set.frame)
-				}
-				for group in groups {
+				expect_block :: proc(
+					t: ^testing.T,
+					gpu: ^mln_gfx.Gpu,
+					group: ^Group,
+					surface: Terrain_Surface_UBO,
+					loc: runtime.Source_Code_Location,
+				) {
 					blocks := written(gpu, group, terrain_surface.id, Terrain_Surface_UBO)
 					testing.expect_value(t, blocks[0], surface, loc = loc)
 				}
+				expect_block(t, gpu, &draws.stacks[0].frame, surface, loc)
+				unlit := surface
+				unlit.light_dir.w = 0.0
+				expect_block(t, gpu, &draws.stacks[1].frame, unlit, loc)
+				bare := Terrain_Surface_UBO {
+					unpack       = surface.unpack,
+					unpack_scale = surface.unpack_scale,
+					exaggeration = surface.exaggeration,
+					skirt_length = surface.skirt_length,
+				}
+				depth, has_depth := &draws.depth.?
+				testing.expect(t, has_depth, loc = loc)
+				expect_block(t, gpu, &depth.frame, bare, loc)
+				ground, has_ground := &draws.ground.?
+				testing.expect(t, has_ground, loc = loc)
+				expect_block(t, gpu, &ground.frame, bare, loc)
 			}
 			expect_blocks(t, gpu, draws, surface)
 			lit_frame := &draws.stacks[1].frame
@@ -549,8 +590,10 @@ port__render__terrain__draws__each_set_draws_what_its_tiles_hold :: proc(t: ^tes
 			testing.expect_value(t, len(plain.tiles), 0)
 
 			// A shadow too faint to see, and then none, draws as none. The layer no
-			// longer shades its stack, whose drape in the third tile then goes.
+			// longer shades its stack, whose drape in the third tile then goes, and
+			// no stack mixes in the light.
 			shadow.fit.params.ground_darkening = 1e-6
+			stacks.ends[0].surface_mix = 0.0
 			lit.lit = false
 			for faint in ([2]bool{true, false}) {
 				if !faint {
@@ -564,17 +607,31 @@ port__render__terrain__draws__each_set_draws_what_its_tiles_hold :: proc(t: ^tes
 				update(&terrain, gpu, parameters, &stacks, layers[:])
 				expect_no_failure(t, context_)
 				for &want in first {
-					want.shadows = false
+					want.shadows, want.lighting = false, false
 				}
-				expect_draws(t, gpu, parameters, &draws.stacks[0].frame, nil, first)
+				expect_draws(t, gpu, parameters, &draws.stacks[0].frame, nil, first, lit = false)
 				for &want in second {
 					want.program, want.shadows = plain_program, false
 				}
-				expect_draws(t, gpu, parameters, &draws.stacks[1].frame, nil, second if faint else second[:1])
+				expect_draws(
+					t,
+					gpu,
+					parameters,
+					&draws.stacks[1].frame,
+					nil,
+					second if faint else second[:1],
+					lit = false,
+				)
 				entry, held := tile_map_entry(&draws.stacks[1].tiles, ids[2])
 				testing.expect(t, held && (entry.value^ != nil) == faint, "nothing is kept without a drape")
-				surface = terrain_surface_ubo_make(&terrain.surface.props)
-				expect_blocks(t, gpu, draws, surface)
+				unshadowed := surface
+				unshadowed.light_dir.w = 0.0
+				unshadowed.ground_darkening = 0.0
+				unshadowed.light_ambient.a, unshadowed.light_direct.a = 0.0, 0.0
+				unshadowed.shadow_flat_z = {}
+				unshadowed.shadow_globe_row0, unshadowed.shadow_globe_row1 = {}, {}
+				unshadowed.shadow_globe_row2 = {}
+				expect_blocks(t, gpu, draws, unshadowed)
 			}
 
 			// Each set renders its draws: the surface's depth and the stacks in the
@@ -622,7 +679,7 @@ port__render__terrain__draws__each_set_draws_what_its_tiles_hold :: proc(t: ^tes
 			for &want in first {
 				want.index_count = GRID
 			}
-			expect_draws(t, gpu, parameters, &draws.stacks[0].frame, nil, first)
+			expect_draws(t, gpu, parameters, &draws.stacks[0].frame, nil, first, lit = false)
 			testing.expect_value(t, len(draws.meshes), 1)
 			render_terrain_update_draws(&terrain, gpu, parameters, &stacks, layers[:], false, false)
 			testing.expect(t, draws.depth == nil && draws.ground == nil)
@@ -761,11 +818,11 @@ port__render__terrain__draws__a_backend_without_the_shaders_draws_no_terrain :: 
 			render_terrain_make_shader(&terrain, gpu, context_, &parameters)
 			testing.expect(t, !terrain.draws.failed)
 			testing.expect_value(t, fake.shaders_made, made + 2)
-			keys, ok := terrain_draws_shaders(&terrain.draws, gpu, context_, &parameters.view, true)
+			keys, ok := terrain_draws_shaders(&terrain.draws, gpu, context_, &parameters.view, true, false)
 			testing.expect(t, ok)
 			testing.expect_value(t, fake.shaders_made, made + 3)
 			for &key in keys {
-				testing.expect(t, !defines_shadows(&key), "a set's key has no shadows")
+				testing.expect(t, !defines(&key, SHADOWS_DEFINE), "a set's key has no shadows")
 				mln_gfx.shader_key_destroy(&key)
 			}
 			testing.expect(t, render_terrain_update(&terrain, &parameters, dem, &looked) == nil)

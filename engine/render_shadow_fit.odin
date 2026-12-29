@@ -435,10 +435,9 @@ shadow_fit_compute :: proc(
 		globe_rows = globe_rows,
 	}
 
-	// Ground darkening matches a bright horizontal surface's directional share.
-	d := light_intensity * cos_polar
-	denom := 1.0 - light_intensity + d
-	ground_darkening := intensity * d / denom if denom > 1e-6 else 0.0
+	direct := light_intensity * cos_polar
+	total := 1.0 - light_intensity + direct
+	ground_darkening := f32(intensity * direct / total) if total > 1e-6 else 0.0
 
 	texel_meters := texel_px * meters_per_pixel
 	// Normal offset proportional to 1.5 shadow texels keeps self-shadowing
@@ -451,7 +450,7 @@ shadow_fit_compute :: proc(
 
 	params := Shadow_Params {
 		intensity        = f32(intensity),
-		ground_darkening = f32(ground_darkening),
+		ground_darkening = ground_darkening,
 		normal_bias_m    = f32(normal_bias_m),
 		depth_bias       = f32(depth_bias),
 		slope_bias       = f32(slope_bias),

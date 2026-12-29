@@ -924,7 +924,10 @@ fill_tile_uniforms_blocks :: proc(
 
 // The block of the layer's values that its draws share.
 @(private = "file", require_results)
-render_fill_layer_props :: proc(layer: ^mln_engine.Evaluated_Layer(mln_style.Fill)) -> Fill_Evaluated_Props_UBO {
+render_fill_layer_props :: proc(
+	layer: ^mln_engine.Evaluated_Layer(mln_style.Fill),
+	frame: ^mln_engine.Layer_Frame,
+) -> Fill_Evaluated_Props_UBO {
 	evaluated := &layer.paint
 	color := mln_style.FILL_PAINT_PROPERTIES_DEFAULT_FILL_COLOR
 	outline_color := mln_style.FILL_PAINT_PROPERTIES_DEFAULT_FILL_OUTLINE_COLOR
@@ -938,6 +941,7 @@ render_fill_layer_props :: proc(layer: ^mln_engine.Evaluated_Layer(mln_style.Fil
 		fade = layer.crossfade.t,
 		from_scale = layer.crossfade.from_scale,
 		to_scale = layer.crossfade.to_scale,
+		lighting_mix = layer_lighting_mix(frame, mln_style.evaluated_uniform(&evaluated.fill_lighting_mix)),
 	}
 }
 
@@ -1025,6 +1029,7 @@ render_fill_layer_evaluate :: proc(
 					(mln_style.evaluated_dependencies(&evaluated.fill_color) |
 							mln_style.evaluated_dependencies(&evaluated.fill_outline_color) |
 							mln_style.evaluated_dependencies(&evaluated.fill_opacity)))
+	evaluation.lighting_mix = draped_lighting_mix(mln_style.evaluated_uniform(&evaluated.fill_lighting_mix))
 	return evaluation
 }
 
@@ -1209,7 +1214,7 @@ render_fill_layer_prepare :: proc(
 
 	group := &out.main
 	mln_engine.group_composite(group, composite_of_paint(&layer.paint))
-	props := render_fill_layer_props(layer)
+	props := render_fill_layer_props(layer, cx.frame)
 	mln_engine.group_block(group, &fill_evaluated_props_ubo_block, &props)
 }
 

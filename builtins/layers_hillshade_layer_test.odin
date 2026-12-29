@@ -279,7 +279,7 @@ port__layers__hillshade__layer__the_surface_shades_a_tile_with_its_ground_frame 
 		return ubo
 	}
 	block_of :: proc(frame: Hillshade_Ground_Frame) -> Hillshade_Tile_Props_UBO {
-		return hillshade_tile_props_ubo_make(frame, 0.5, 0, 1)
+		return hillshade_tile_props_ubo_make(frame, 0.5, 0, 1, 0.0)
 	}
 
 	mercator := mln_style.World_Mapping{}
@@ -367,7 +367,7 @@ port__layers__hillshade__layer__a_tile_draws_with_its_anchors_ground_frame :: pr
 		testing.expect_value(
 			t,
 			props,
-			hillshade_tile_props_ubo_make(c.frame, 0.5, i32(mln_style.Hillshade_Method_Type.Igor), 3),
+			hillshade_tile_props_ubo_make(c.frame, 0.5, i32(mln_style.Hillshade_Method_Type.Igor), 3, 0.0),
 		)
 	}
 }

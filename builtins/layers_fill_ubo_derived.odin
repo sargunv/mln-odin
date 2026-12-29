@@ -117,6 +117,10 @@ fill_pattern_tile_props_ubo_block := mln_gfx.Block {
 #assert(offset_of(Fill_Evaluated_Props_UBO, fade) % 4 == 0, "FillEvaluatedPropsUBO::fade is at an offset that the shading languages don't align it to")
 #assert(offset_of(Fill_Evaluated_Props_UBO, from_scale) % 4 == 0, "FillEvaluatedPropsUBO::from_scale is at an offset that the shading languages don't align it to")
 #assert(offset_of(Fill_Evaluated_Props_UBO, to_scale) % 4 == 0, "FillEvaluatedPropsUBO::to_scale is at an offset that the shading languages don't align it to")
+#assert(offset_of(Fill_Evaluated_Props_UBO, lighting_mix) % 4 == 0, "FillEvaluatedPropsUBO::lighting_mix is at an offset that the shading languages don't align it to")
+#assert(offset_of(Fill_Evaluated_Props_UBO, pad0) % 4 == 0, "FillEvaluatedPropsUBO::pad0 is at an offset that the shading languages don't align it to")
+#assert(offset_of(Fill_Evaluated_Props_UBO, pad1) % 4 == 0, "FillEvaluatedPropsUBO::pad1 is at an offset that the shading languages don't align it to")
+#assert(offset_of(Fill_Evaluated_Props_UBO, pad2) % 4 == 0, "FillEvaluatedPropsUBO::pad2 is at an offset that the shading languages don't align it to")
 #assert(size_of(Fill_Evaluated_Props_UBO) % 16 == 0, "FillEvaluatedPropsUBO is a multiple of 16 bytes")
 #assert(!intrinsics.type_struct_has_implicit_padding(Fill_Evaluated_Props_UBO), "FillEvaluatedPropsUBO has padding: name the gap's members `pad*`")
 
@@ -132,5 +136,9 @@ fill_evaluated_props_ubo_block := mln_gfx.Block {
 		{name = "fade", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Fill_Evaluated_Props_UBO, fade))},
 		{name = "from_scale", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Fill_Evaluated_Props_UBO, from_scale))},
 		{name = "to_scale", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Fill_Evaluated_Props_UBO, to_scale))},
+		{name = "lighting_mix", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Fill_Evaluated_Props_UBO, lighting_mix))},
+		{name = "pad0", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Fill_Evaluated_Props_UBO, pad0))},
+		{name = "pad1", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Fill_Evaluated_Props_UBO, pad1))},
+		{name = "pad2", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Fill_Evaluated_Props_UBO, pad2))},
 	},
 }

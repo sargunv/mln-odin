@@ -69,7 +69,7 @@ symbol_drawable_ubo_block := mln_gfx.Block {
 #assert(offset_of(Symbol_Evaluated_Props_UBO, text_opacity) % 4 == 0, "SymbolEvaluatedPropsUBO::text_opacity is at an offset that the shading languages don't align it to")
 #assert(offset_of(Symbol_Evaluated_Props_UBO, text_halo_width) % 4 == 0, "SymbolEvaluatedPropsUBO::text_halo_width is at an offset that the shading languages don't align it to")
 #assert(offset_of(Symbol_Evaluated_Props_UBO, text_halo_blur) % 4 == 0, "SymbolEvaluatedPropsUBO::text_halo_blur is at an offset that the shading languages don't align it to")
-#assert(offset_of(Symbol_Evaluated_Props_UBO, pad1) % 4 == 0, "SymbolEvaluatedPropsUBO::pad1 is at an offset that the shading languages don't align it to")
+#assert(offset_of(Symbol_Evaluated_Props_UBO, lighting_mix) % 4 == 0, "SymbolEvaluatedPropsUBO::lighting_mix is at an offset that the shading languages don't align it to")
 #assert(offset_of(Symbol_Evaluated_Props_UBO, icon_fill_color) % 16 == 0, "SymbolEvaluatedPropsUBO::icon_fill_color is at an offset that the shading languages don't align it to")
 #assert(offset_of(Symbol_Evaluated_Props_UBO, icon_halo_color) % 16 == 0, "SymbolEvaluatedPropsUBO::icon_halo_color is at an offset that the shading languages don't align it to")
 #assert(offset_of(Symbol_Evaluated_Props_UBO, icon_opacity) % 4 == 0, "SymbolEvaluatedPropsUBO::icon_opacity is at an offset that the shading languages don't align it to")
@@ -90,7 +90,7 @@ symbol_evaluated_props_ubo_block := mln_gfx.Block {
 		{name = "text_opacity", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Symbol_Evaluated_Props_UBO, text_opacity))},
 		{name = "text_halo_width", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Symbol_Evaluated_Props_UBO, text_halo_width))},
 		{name = "text_halo_blur", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Symbol_Evaluated_Props_UBO, text_halo_blur))},
-		{name = "pad1", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Symbol_Evaluated_Props_UBO, pad1))},
+		{name = "lighting_mix", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Symbol_Evaluated_Props_UBO, lighting_mix))},
 		{name = "icon_fill_color", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Symbol_Evaluated_Props_UBO, icon_fill_color))},
 		{name = "icon_halo_color", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Symbol_Evaluated_Props_UBO, icon_halo_color))},
 		{name = "icon_opacity", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Symbol_Evaluated_Props_UBO, icon_opacity))},

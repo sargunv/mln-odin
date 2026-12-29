@@ -489,6 +489,9 @@ when FEATURE_LAYER_COLOR_RELIEF {
 		opaque := render_color_relief_layer_draws_opaque(self, opacity)
 		evaluation := mln_engine.EVALUATION_OPAQUE if opaque else mln_engine.EVALUATION_TRANSLUCENT
 		evaluation.drapes_by_zoom = false
+		evaluation.lighting_mix = draped_lighting_mix(
+			mln_style.evaluated_uniform(&cx.evaluated.paint.color_relief_lighting_mix),
+		)
 		return evaluation
 	}
 
@@ -656,7 +659,11 @@ when FEATURE_LAYER_COLOR_RELIEF {
 		}
 
 		props := Color_Relief_Evaluated_Props_UBO {
-			opacity = opacity,
+			opacity      = opacity,
+			lighting_mix = layer_lighting_mix(
+				cx.frame,
+				mln_style.evaluated_uniform(&cx.values.evaluated.paint.color_relief_lighting_mix),
+			),
 		}
 		mln_engine.group_block(&out.main, &color_relief_evaluated_props_ubo_block, &props)
 	}

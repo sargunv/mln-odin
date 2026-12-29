@@ -455,6 +455,7 @@ render_hillshade_layer_surface_shading :: proc(
 		mln_style.evaluated_uniform(&paint.hillshade_exaggeration),
 		i32(mln_style.evaluated_uniform(&paint.hillshade_method)),
 		i32(illumination.num_lights),
+		0.0,
 	)
 	return &self.surface.surface_shading
 }
@@ -473,6 +474,7 @@ render_hillshade_layer_evaluate :: proc(
 	}
 	evaluation.drapes_by_bearing = lit_by_bearing(evaluated)
 	evaluation.drapes_by_zoom = false
+	evaluation.lighting_mix = draped_lighting_mix(mln_style.evaluated_uniform(&evaluated.paint.hillshade_lighting_mix))
 	return evaluation
 }
 
@@ -750,6 +752,7 @@ render_hillshade_layer_uniforms :: proc(
 		mln_style.evaluated_uniform(&evaluated.hillshade_exaggeration),
 		i32(mln_style.evaluated_uniform(&evaluated.hillshade_method)),
 		i32(num_lights),
+		layer_lighting_mix(frame, mln_style.evaluated_uniform(&evaluated.hillshade_lighting_mix)),
 	)
 	return tile_props, projection
 }

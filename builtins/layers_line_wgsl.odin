@@ -19,11 +19,13 @@ PROJECT_LINE :: `
     let offset2 = offset * vec2<f32>(in.offset_normal) * LINE_NORMAL_SCALE * v_normal.y;
 
 #ifdef PROJECTION_GLOBE
-    let adjustedThickness = projectLineThickness(pos.y, projectionVector[globalIndex.value]);
-    let projected_no_extrude = projectTile(pos + offset2 / ratio * adjustedThickness, projectionVector[globalIndex.value]);
+    let projection = projectionVector[globalIndex.value];
+    let adjustedThickness = projectLineThickness(pos.y, projection);
+    let projected_no_extrude = projectTile(pos + offset2 / ratio * adjustedThickness, projection);
     let extrudedPos = pos + (offset2 + dist) / ratio * adjustedThickness;
-    let position_globe = projectTile(extrudedPos, projectionVector[globalIndex.value]);
-    out.v_tile_x = antimeridianClipX(extrudedPos, projectionVector[globalIndex.value]);
+    let position_globe = projectTile(extrudedPos, projection);
+    out.v_tile_x = antimeridianClipX(extrudedPos, projection);
+    out.v_globe_normal = globeSurfaceNormal(extrudedPos, vec2<f32>(0.0, 0.0), projection);
     let projected_extrude = position_globe - projected_no_extrude;
     let position = position_globe;
 #else
@@ -83,6 +85,7 @@ struct VertexOutput {
 #endif
 #ifdef PROJECTION_GLOBE
     @location(9) v_tile_x: f32,
+    @location(10) v_globe_normal: vec3<f32>,
 #else
 #ifdef TILE_CLIP
     @location(9) v_tile_clip: vec4<f32>,
@@ -174,6 +177,7 @@ struct FragmentInput {
 #endif
 #ifdef PROJECTION_GLOBE
     @location(9) v_tile_x: f32,
+    @location(10) v_globe_normal: vec3<f32>,
 #else
 #ifdef TILE_CLIP
     @location(9) v_tile_clip: vec4<f32>,
@@ -268,7 +272,12 @@ fn main(in: FragmentInput) -> @location(0) vec4<f32> {
     let pattern_color = mix(color_a, color_b, tileProps.fade);
 
 #ifndef PROJECTION_GLOBE` + CLIP_LINE_TO_TILE + `#endif
-    return mln_fog(pattern_color * (alpha * opacity), in.position.w);
+#ifdef PROJECTION_GLOBE
+    let ndotl = mln_globe_ndotl(in.v_globe_normal);
+#else
+    let ndotl = paintParams.light_ambient.w;
+#endif
+    return mln_fog(mln_light(pattern_color * (alpha * opacity), ndotl, props.lighting_mix), in.position.w);
 }
 `,
 }
@@ -301,6 +310,7 @@ struct VertexOutput {
 #endif
 #ifdef PROJECTION_GLOBE
     @location(9) v_tile_x: f32,
+    @location(11) v_globe_normal: vec3<f32>,
 #else
 #ifdef TILE_CLIP
     @location(9) v_tile_clip: vec4<f32>,
@@ -433,6 +443,7 @@ struct FragmentInput {
 #endif
 #ifdef PROJECTION_GLOBE
     @location(9) v_tile_x: f32,
+    @location(11) v_globe_normal: vec3<f32>,
 #else
 #ifdef TILE_CLIP
     @location(9) v_tile_clip: vec4<f32>,
@@ -504,7 +515,12 @@ fn main(in: FragmentInput) -> @location(0) vec4<f32> {
 #endif
 
 #ifndef PROJECTION_GLOBE` + CLIP_LINE_TO_TILE + `#endif
-    return mln_fog(color * (alpha * opacity * sdf_alpha), in.position.w);
+#ifdef PROJECTION_GLOBE
+    let ndotl = mln_globe_ndotl(in.v_globe_normal);
+#else
+    let ndotl = paintParams.light_ambient.w;
+#endif
+    return mln_fog(mln_light(color * (alpha * opacity * sdf_alpha), ndotl, props.lighting_mix), in.position.w);
 }
 `,
 }
@@ -532,6 +548,7 @@ struct VertexOutput {
 #endif
 #ifdef PROJECTION_GLOBE
     @location(6) v_tile_x: f32,
+    @location(7) v_globe_normal: vec3<f32>,
 #else
 #ifdef TILE_CLIP
     @location(6) v_tile_clip: vec4<f32>,
@@ -619,6 +636,7 @@ struct FragmentInput {
 #endif
 #ifdef PROJECTION_GLOBE
     @location(6) v_tile_x: f32,
+    @location(7) v_globe_normal: vec3<f32>,
 #else
 #ifdef TILE_CLIP
     @location(6) v_tile_clip: vec4<f32>,
@@ -664,7 +682,12 @@ fn main(in: FragmentInput) -> @location(0) vec4<f32> {
 #endif
 
 #ifndef PROJECTION_GLOBE` + CLIP_LINE_TO_TILE + `#endif
-    return mln_fog(color * (alpha * opacity), in.position.w);
+#ifdef PROJECTION_GLOBE
+    let ndotl = mln_globe_ndotl(in.v_globe_normal);
+#else
+    let ndotl = paintParams.light_ambient.w;
+#endif
+    return mln_fog(mln_light(color * (alpha * opacity), ndotl, props.lighting_mix), in.position.w);
 }
 `,
 }

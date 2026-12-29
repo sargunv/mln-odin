@@ -314,6 +314,7 @@ when FEATURE_LAYER_RASTER {
 	@(private = "file")
 	render_raster_layer_share_frame_draws :: proc(
 		values: ^mln_engine.Layer_Values(mln_style.Raster),
+		frame: ^mln_engine.Layer_Frame,
 		group: ^mln_engine.Group,
 		quad: ^mln_engine.Image_Quad,
 	) {
@@ -326,6 +327,7 @@ when FEATURE_LAYER_RASTER {
 			brightness_high   = mln_style.evaluated_uniform(&evaluated.raster_brightness_max),
 			saturation_factor = saturation_factor(mln_style.evaluated_uniform(&evaluated.raster_saturation)),
 			contrast_factor   = contrast_factor(mln_style.evaluated_uniform(&evaluated.raster_contrast)),
+			lighting_mix      = layer_lighting_mix(frame, mln_style.evaluated_uniform(&evaluated.raster_lighting_mix)),
 			coords_top        = quad.coords_top,
 			coords_bottom     = quad.coords_bottom,
 			image_warp        = quad.warp,
@@ -502,6 +504,9 @@ when FEATURE_LAYER_RASTER {
 		draws_opaque := render_raster_layer_draws_opaque(evaluated)
 		evaluation := mln_engine.EVALUATION_OPAQUE if draws_opaque else mln_engine.EVALUATION_TRANSLUCENT
 		evaluation.drapes_by_zoom = false
+		evaluation.lighting_mix = draped_lighting_mix(
+			mln_style.evaluated_uniform(&evaluated.paint.raster_lighting_mix),
+		)
 		return evaluation
 	}
 
@@ -669,7 +674,7 @@ when FEATURE_LAYER_RASTER {
 				break
 			}
 		}
-		render_raster_layer_share_frame_draws(cx.values, &out.main, &quad)
+		render_raster_layer_share_frame_draws(cx.values, cx.frame, &out.main, &quad)
 	}
 
 	// The table of the raster layer type. Not written after start.

@@ -6,11 +6,11 @@ package mln_builtins
 // `color` is the premultiplied color as r, g, b, a floats.
 // derive(UniformBlock)
 Background_Props_UBO :: struct #align (16) {
-	color:   [4]f32,
-	opacity: f32,
-	pad1:    f32,
-	pad2:    f32,
-	pad3:    f32,
+	color:        [4]f32,
+	opacity:      f32,
+	lighting_mix: f32,
+	pad2:         f32,
+	pad3:         f32,
 }
 
 // The background pattern shader's per-drawable uniform block.
@@ -39,6 +39,6 @@ Background_Pattern_Props_UBO :: struct #align (16) {
 	opacity:        f32,
 	// The size of the layer's pattern atlas, in texels.
 	texsize:        [2]f32,
-	pad1:           f32,
+	lighting_mix:   f32,
 	pad2:           f32,
 }

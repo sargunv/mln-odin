@@ -850,7 +850,21 @@ render_orchestrator_update_sources :: proc(
 				if first != nil && style == first.style {
 					solid_background, solid := base.evaluation.solid.?
 					if solid && (frame.background_color.a == 0.0 || solid_background.a >= 1.0) {
+						light := &self.render_light.evaluated
+						mix := render_layer_resolved_lighting_mix(layer, light)
+						frame.background_lighting_mix = mix
 						frame.background_color = solid_background
+						if mix > 0.0 {
+							ground_light := ground_light_of(light, &update_parameters.view)
+							f := ground_light_flat_factor(&ground_light, mix)
+							srgb := mln_style.color_to_srgb(solid_background)
+							frame.background_color = mln_style.color_rgba(
+								srgb.r * f.r,
+								srgb.g * f.g,
+								srgb.b * f.b,
+								srgb.a,
+							)
+						}
 						continue // This layer is shown with background color,
 						// and it shall not be added to render items.
 					}

@@ -20,7 +20,7 @@ Hillshade_Tile_Props_UBO :: struct #align (16) {
 	// `curve_rate` is 0.
 	curve_rate:    f32,
 	curve_scale:   f32,
-	pad0:          f32,
+	lighting_mix:  f32,
 	// Vertical midpoint curvature of `log2(stretch)` along east and north
 	// (`center - corner_avg`), weighted by `4 * row_t * (1 - row_t)`.
 	scale_curve:   [2]f32,
@@ -39,6 +39,7 @@ hillshade_tile_props_ubo_make :: proc(
 	exaggeration: f32,
 	method: i32,
 	num_lights: i32,
+	lighting_mix: f32,
 ) -> Hillshade_Tile_Props_UBO {
 	curve_rate, curve_scale := standard_slope_curve(exaggeration)
 	return {
@@ -47,6 +48,7 @@ hillshade_tile_props_ubo_make :: proc(
 		num_lights = num_lights,
 		curve_rate = curve_rate,
 		curve_scale = curve_scale,
+		lighting_mix = lighting_mix,
 		scale_curve = frame.scale_curve,
 		ground_frames = frame.corners,
 	}

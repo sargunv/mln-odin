@@ -2015,10 +2015,10 @@ port__render__orchestrator__clearing_the_data_leaves_nothing_of_the_style :: pro
 		testing.expect(t, images.frames == frames)
 		expect_names(t, images.available_images, {"a"})
 		self.shadow_pass.active_size = 1
-		self.ground_shadow_pass.texture_key = Texture_Key{}
+		self.ground_shadow_pass.meshes.texture_key = Texture_Key{}
 		render_orchestrator_clear_data(self)
 		testing.expect(t, self.shadow_pass.active_size == nil)
-		testing.expect(t, self.ground_shadow_pass.texture_key == nil)
+		testing.expect(t, self.ground_shadow_pass.meshes.texture_key == nil)
 		testing.expect(t, self.style == nil)
 		testing.expect_value(t, len(self.layers), 0)
 		expect_names(t, images.available_images, {})

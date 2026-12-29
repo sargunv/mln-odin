@@ -1215,7 +1215,14 @@ port__layer__render_layer__a_drape_draws_the_same_values :: proc(t: ^testing.T) 
 	parameters := mln_style.property_evaluation_parameters_make(0.0)
 	defer mln_style.property_evaluation_parameters_destroy(&parameters)
 	render_layer_evaluate(layer, &parameters)
-	drape := paint_parameters_drape(&scene.parameters, &scene.frame.transform, &scene.clip_masks, nil, {32, 32}, false)
+	drape := paint_parameters_drape(
+		&scene.parameters,
+		&scene.frame.transform,
+		&scene.clip_masks,
+		nil,
+		{32, 32},
+		Draws_Into_Drape{},
+	)
 	defer paint_parameters_destroy(&drape)
 	draws := draws_default()
 	defer draws_destroy(&draws)
@@ -1451,7 +1458,14 @@ port__layer__render_layer__a_layer_without_a_source_draws_what_it_picks :: proc(
 	expect_calls(t, &log_, "prepare | 1/0/0 1/1/0 | 2 0")
 
 	// A drape draws its own tile, and keeps the values of every drape's.
-	drape := paint_parameters_drape(&scene.parameters, &scene.frame.transform, &scene.clip_masks, nil, {32, 32}, false)
+	drape := paint_parameters_drape(
+		&scene.parameters,
+		&scene.frame.transform,
+		&scene.clip_masks,
+		nil,
+		{32, 32},
+		Draws_Into_Drape{},
+	)
 	defer paint_parameters_destroy(&drape)
 	draws := draws_default()
 	defer draws_destroy(&draws)
@@ -1647,7 +1661,14 @@ port__layer__render_layer__draws_clip_to_the_tiles_and_go_with_the_layer :: proc
 		{tile_in(0, 1, 0, 0), tile_in(0, 1, 0, 1), tile_in(0, 1, 1, 0), tile_in(0, 2, 2, 0)},
 	)
 	// In a drape, in the drape's copy.
-	drape := paint_parameters_drape(&scene.parameters, &scene.frame.transform, &scene.clip_masks, nil, {32, 32}, false)
+	drape := paint_parameters_drape(
+		&scene.parameters,
+		&scene.frame.transform,
+		&scene.clip_masks,
+		nil,
+		{32, 32},
+		Draws_Into_Drape{},
+	)
 	defer paint_parameters_destroy(&drape)
 	draws := draws_default()
 	defer draws_destroy(&draws)

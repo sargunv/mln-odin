@@ -3092,6 +3092,7 @@ dynamic_hosted_vtable := Render_Layer_VTable {
 	set_renderable = dynamic_hosted_set_renderable,
 	remove_all_draws = dynamic_hosted_remove_all_draws,
 	remove_frame_draws = dynamic_hosted_remove_frame_draws,
+	main_group = dynamic_hosted_main_group,
 	draw_groups = dynamic_hosted_draw_groups,
 	shadow_group = dynamic_hosted_shadow_group,
 	upload = dynamic_hosted_upload,
@@ -3550,6 +3551,11 @@ dynamic_hosted_remove_all_draws :: proc(self: ^Render_Layer) {
 @(private = "file")
 dynamic_hosted_remove_frame_draws :: proc(self: ^Render_Layer) {
 	draws_clear(&dynamic_hosted_self(self).draws)
+}
+
+@(private = "file")
+dynamic_hosted_main_group :: proc(self: ^Render_Layer) -> ^Group {
+	return &dynamic_hosted_self(self).draws.main
 }
 
 @(private = "file")

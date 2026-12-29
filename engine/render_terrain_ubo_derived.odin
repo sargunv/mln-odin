@@ -7,6 +7,7 @@ import mln_gfx "mln:gfx"
 // Each member is where every shading language reads it, and there is no padding.
 #assert(offset_of(Terrain_Drawable_UBO, dem_coords) % 16 == 0, "TerrainDrawableUBO::dem_coords is at an offset that the shading languages don't align it to")
 #assert(offset_of(Terrain_Drawable_UBO, drape_coords) % 16 == 0, "TerrainDrawableUBO::drape_coords is at an offset that the shading languages don't align it to")
+#assert(offset_of(Terrain_Drawable_UBO, dem_scale) % 16 == 0, "TerrainDrawableUBO::dem_scale is at an offset that the shading languages don't align it to")
 #assert(offset_of(Terrain_Drawable_UBO, shadow_flat) % 16 == 0, "TerrainDrawableUBO::shadow_flat is at an offset that the shading languages don't align it to")
 #assert(offset_of(Terrain_Drawable_UBO, shadow_globe) % 16 == 0, "TerrainDrawableUBO::shadow_globe is at an offset that the shading languages don't align it to")
 #assert(size_of(Terrain_Drawable_UBO) % 16 == 0, "TerrainDrawableUBO is a multiple of 16 bytes")
@@ -20,6 +21,7 @@ terrain_drawable_ubo_block := mln_gfx.Block {
 	members = {
 		{name = "dem_coords", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Terrain_Drawable_UBO, dem_coords))},
 		{name = "drape_coords", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Terrain_Drawable_UBO, drape_coords))},
+		{name = "dem_scale", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Terrain_Drawable_UBO, dem_scale))},
 		{name = "shadow_flat", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Terrain_Drawable_UBO, shadow_flat))},
 		{name = "shadow_globe", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Terrain_Drawable_UBO, shadow_globe))},
 	},
@@ -30,8 +32,11 @@ terrain_drawable_ubo_block := mln_gfx.Block {
 #assert(offset_of(Terrain_Surface_UBO, unpack_scale) % 4 == 0, "TerrainSurfaceUBO::unpack_scale is at an offset that the shading languages don't align it to")
 #assert(offset_of(Terrain_Surface_UBO, exaggeration) % 4 == 0, "TerrainSurfaceUBO::exaggeration is at an offset that the shading languages don't align it to")
 #assert(offset_of(Terrain_Surface_UBO, skirt_length) % 4 == 0, "TerrainSurfaceUBO::skirt_length is at an offset that the shading languages don't align it to")
-#assert(offset_of(Terrain_Surface_UBO, pad0) % 4 == 0, "TerrainSurfaceUBO::pad0 is at an offset that the shading languages don't align it to")
-#assert(offset_of(Terrain_Surface_UBO, shadow_params) % 16 == 0, "TerrainSurfaceUBO::shadow_params is at an offset that the shading languages don't align it to")
+#assert(offset_of(Terrain_Surface_UBO, ground_darkening) % 4 == 0, "TerrainSurfaceUBO::ground_darkening is at an offset that the shading languages don't align it to")
+#assert(offset_of(Terrain_Surface_UBO, light_dir) % 16 == 0, "TerrainSurfaceUBO::light_dir is at an offset that the shading languages don't align it to")
+#assert(offset_of(Terrain_Surface_UBO, globe_light_dir) % 16 == 0, "TerrainSurfaceUBO::globe_light_dir is at an offset that the shading languages don't align it to")
+#assert(offset_of(Terrain_Surface_UBO, light_ambient) % 16 == 0, "TerrainSurfaceUBO::light_ambient is at an offset that the shading languages don't align it to")
+#assert(offset_of(Terrain_Surface_UBO, light_direct) % 16 == 0, "TerrainSurfaceUBO::light_direct is at an offset that the shading languages don't align it to")
 #assert(offset_of(Terrain_Surface_UBO, shadow_flat_z) % 16 == 0, "TerrainSurfaceUBO::shadow_flat_z is at an offset that the shading languages don't align it to")
 #assert(offset_of(Terrain_Surface_UBO, shadow_globe_row0) % 16 == 0, "TerrainSurfaceUBO::shadow_globe_row0 is at an offset that the shading languages don't align it to")
 #assert(offset_of(Terrain_Surface_UBO, shadow_globe_row1) % 16 == 0, "TerrainSurfaceUBO::shadow_globe_row1 is at an offset that the shading languages don't align it to")
@@ -49,8 +54,11 @@ terrain_surface_ubo_block := mln_gfx.Block {
 		{name = "unpack_scale", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Terrain_Surface_UBO, unpack_scale))},
 		{name = "exaggeration", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Terrain_Surface_UBO, exaggeration))},
 		{name = "skirt_length", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Terrain_Surface_UBO, skirt_length))},
-		{name = "pad0", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Terrain_Surface_UBO, pad0))},
-		{name = "shadow_params", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Terrain_Surface_UBO, shadow_params))},
+		{name = "ground_darkening", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Terrain_Surface_UBO, ground_darkening))},
+		{name = "light_dir", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Terrain_Surface_UBO, light_dir))},
+		{name = "globe_light_dir", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Terrain_Surface_UBO, globe_light_dir))},
+		{name = "light_ambient", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Terrain_Surface_UBO, light_ambient))},
+		{name = "light_direct", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Terrain_Surface_UBO, light_direct))},
 		{name = "shadow_flat_z", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Terrain_Surface_UBO, shadow_flat_z))},
 		{name = "shadow_globe_row0", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Terrain_Surface_UBO, shadow_globe_row0))},
 		{name = "shadow_globe_row1", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Terrain_Surface_UBO, shadow_globe_row1))},

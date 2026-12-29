@@ -972,7 +972,7 @@ port__render__paint_parameters__a_drape_draws_its_tile_into_the_whole_target :: 
 	params.pixel_ratio = 3.0
 	params.draw_epochs.ground = 9
 	params.shared_target_size = mln_gfx.Size{8, 8}
-	drawn := paint_parameters_drape(params, &drape, &masks, &composite, {16, 32}, true)
+	drawn := paint_parameters_drape(params, &drape, &masks, &composite, {16, 32}, Draws_Into_Drape{lit = true})
 	defer paint_parameters_destroy(&drawn)
 	testing.expect(t, &drawn.transform_params.view == &drape.view)
 	testing.expect(t, drawn.context_ == &f.context_ && drawn.light == &f.frame.light)
@@ -1027,6 +1027,7 @@ port__render__paint_parameters__a_frame_gives_layers_and_draws_its_values :: pro
 
 	ubo := paint_parameters_global_paint_params(&params)
 	units := params.pixels_to_gl_units
+	light := ground_light_of(params.light, view)
 	expected := mln_gfx.Global_Paint_Params_UBO {
 		units_to_pixels           = 1.0 / units,
 		world_size                = {202, 134},
@@ -1041,6 +1042,9 @@ port__render__paint_parameters__a_frame_gives_layers_and_draws_its_values :: pro
 		fog_depth_range           = fog.depth_range,
 		fog_ground_blend          = 0.5,
 		fog_horizon_blend         = 0.8,
+		light_ambient             = {light.ambient.r, light.ambient.g, light.ambient.b, light.flat_ndotl},
+		light_direct              = {light.direct.r, light.direct.g, light.direct.b, 0.0},
+		light_globe_dir           = {light.globe_dir.x, light.globe_dir.y, light.globe_dir.z, 0.0},
 	}
 	testing.expect_value(t, ubo, expected)
 	testing.expect(t, fog.fog_color != fog.horizon_color)

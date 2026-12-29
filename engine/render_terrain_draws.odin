@@ -15,7 +15,7 @@ import "mln:support"
 // The slots of the programs' textures that the draws bind.
 //
 // The test `port__render__terrain__draws__const_asserts` checks them, and the
-// define after them, against the lookups in `programs_terrain`.
+// defines after them, against the lookups in `programs_terrain`.
 @(private)
 SHADOW_MAP_SLOT :: mln_gfx.Texture_Slot(0)
 @(private)
@@ -24,6 +24,8 @@ GROUND_DEM_SLOT :: mln_gfx.Texture_Slot(2)
 DRAPE_SLOT :: mln_gfx.Texture_Slot(1)
 @(private)
 TERRAIN_SHADOWS :: mln_gfx.Define(SHADOWS_DEFINE)
+@(private)
+TERRAIN_LIGHTING :: mln_gfx.Define(LIGHTING_DEFINE)
 
 // A grid, in the context's stores. Free it with `shared_mesh_destroy`.
 @(private = "file")
@@ -184,6 +186,10 @@ terrain_draws_update :: proc(
 	draws := stacks > 0 || ground
 	shadow := parameters.shadow
 	has_shadows := shadow != nil && shadow.fit.params.ground_darkening > 1e-5
+	has_lighting := false
+	for stack in 0 ..< stacks {
+		has_lighting ||= drape_stacks_lighting_mix(lights, stack) > 0.0
+	}
 	covered, ok := cover.?
 	shaders: [2]mln_gfx.Shader_Key
 	made := false
@@ -194,6 +200,7 @@ terrain_draws_update :: proc(
 			parameters.context_,
 			&parameters.transform_params.view,
 			has_shadows,
+			has_lighting,
 		)
 	}
 	if !made {
@@ -286,14 +293,19 @@ terrain_draws_update :: proc(
 		tile_map_set_tiles(&stack.tiles, tile_ids[:])
 	}
 	FLAT_DRAPE_COORDS :: [4]f32{1.0, 0.0, 0.0, 0.0}
+	ground_light := ground_light_of(parameters.light, view)
 	tile_block := make([dynamic]u8, context.temp_allocator)
 	for tile, index in terrain_cover.tiles {
-		dem_texture, dem_coords := &dems.flat, [4]f32{}
+		dem_texture := &dems.flat
+		dem_coords, dem_scale: [4]f32
 		if read, reads := tile.dem.?; reads {
 			if texture, dim, bound := dem_bindings_dem(dems, read.tile_id); bound {
 				coords := read.coords
 				dem_texture = texture
 				dem_coords = {coords.scale, coords.offset[0], coords.offset[1], f32(dim)}
+				if has_lighting && dim > 0 {
+					dem_scale = dem_texel_scale(tile.id.canonical, read.tile_id.canonical.z, dim, view_world(view))
+				}
 			}
 		}
 		unwrapped := overscaled_tile_id_to_unwrapped(tile.id)
@@ -327,6 +339,7 @@ terrain_draws_update :: proc(
 			drape_coords := FLAT_DRAPE_COORDS
 			stack, is_stack := set_stack(set)
 			stack_shadow := is_stack && has_shadows
+			stack_lighting := is_stack && drape_stacks_lighting_mix(lights, stack) > 0.0
 			draw, made_draw := &entry.value.?
 			if _, is_ground := set.(Set_Ground); is_ground {
 				if ground_mesh < 0 {
@@ -374,6 +387,7 @@ terrain_draws_update :: proc(
 				}
 				if objects := draw_context_mesh(context_, draw); objects != nil {
 					draw_objects_set_shader_define(objects, TERRAIN_SHADOWS, stack_shadow)
+					draw_objects_set_shader_define(objects, TERRAIN_LIGHTING, stack_lighting)
 					draw_objects_set_texture(objects, DRAPE_SLOT, drape)
 					draw_objects_set_texture(objects, SHADOW_MAP_SLOT, shadow_map if stack_shadow else nil)
 				}
@@ -391,6 +405,7 @@ terrain_draws_update :: proc(
 			drawable := Terrain_Drawable_UBO {
 				dem_coords   = dem_coords,
 				drape_coords = drape_coords,
+				dem_scale    = dem_scale,
 				shadow_flat  = receiver.flat,
 				shadow_globe = receiver.globe,
 			}
@@ -427,22 +442,25 @@ terrain_draws_update :: proc(
 		}
 	}
 	props := surface.props
-	surface_ubo: Terrain_Surface_UBO
-	if shadow != nil {
-		p := shadow.fit.params
-		surface_ubo = terrain_surface_ubo_with_shadow(
-			&props,
-			{p.ground_darkening, p.depth_bias, 0.0, 0.0},
-			shadow.fit.frame_receiver,
-		)
-	} else {
-		surface_ubo = terrain_surface_ubo_make(&props)
-	}
+	projection_transition := f32(camera_view_projection_transition(view))
 	finished := sets(self.stacks[:], &self.depth, &self.ground)
 	for set, set_draws in sets_next(&finished) {
 		frame := &set_draws.frame
+		stack, is_stack := set_stack(set)
+		surface_ubo: Terrain_Surface_UBO
+		if is_stack {
+			surface_ubo = terrain_surface_ubo_for_frame(
+				&props,
+				&ground_light,
+				drape_stacks_lighting_mix(lights, stack),
+				projection_transition,
+				shadow,
+			)
+		} else {
+			surface_ubo = terrain_surface_ubo_make(&props)
+		}
 		group_block(frame, &terrain_surface_ubo_block, &surface_ubo)
-		if stack, is_stack := set_stack(set); is_stack && stack_shadings[stack] != nil {
+		if is_stack && stack_shadings[stack] != nil {
 			if layout, bytes_, has_block := surface_shading_uniform_block(stack_shadings[stack]); has_block {
 				if err := group_block_raw(frame, layout, bytes_); err != nil {
 					draw_context_fail(
@@ -468,7 +486,7 @@ terrain_draws_shaders :: proc(
 	gpu: ^mln_gfx.Gpu,
 	context_: ^Draw_Context,
 	view: ^View,
-	shadows: bool,
+	shadows, lighting: bool,
 ) -> (
 	shaders: [2]mln_gfx.Shader_Key,
 	ok: bool,
@@ -485,10 +503,16 @@ terrain_draws_shaders :: proc(
 			break
 		}
 	}
-	if err == nil && shadows {
-		shadow_shader := mln_gfx.shader_key_with_define(mln_gfx.shader_key_clone(&shaders[0]), TERRAIN_SHADOWS)
-		defer mln_gfx.shader_key_destroy(&shadow_shader)
-		_, err = draw_context_shader(context_, gpu, &shadow_shader)
+	if err == nil && (shadows || lighting) {
+		active := mln_gfx.shader_key_clone(&shaders[0])
+		defer mln_gfx.shader_key_destroy(&active)
+		if shadows {
+			active = mln_gfx.shader_key_with_define(active, TERRAIN_SHADOWS)
+		}
+		if lighting {
+			active = mln_gfx.shader_key_with_define(active, TERRAIN_LIGHTING)
+		}
+		_, err = draw_context_shader(context_, gpu, &active)
 	}
 	if err != nil {
 		if !self.failed {
@@ -611,6 +635,45 @@ sets_next :: proc(it: ^Sets_Iter) -> (set: Set, draws: ^Stack_Draws, ok: bool) {
 		}
 	}
 	return {}, nil, false
+}
+
+// Reciprocal horizontal meters per DEM texel along the grid axes at the
+// tile's north and south edges: `{inv_mx_n, inv_my_n, inv_mx_s, inv_my_s}`.
+@(private = "file", require_results)
+dem_texel_scale :: proc(
+	tile: mln_style.Canonical_Tile_ID,
+	dem_z: u8,
+	dim: u32,
+	world: ^mln_style.World_Mapping,
+) -> [4]f32 {
+	tiles := support.powi(f64(2.0), i32(tile.z))
+	x := (f64(tile.x) + 0.5) / tiles
+	y_n := f64(tile.y) / tiles
+	y_s := (f64(tile.y) + 1.0) / tiles
+	y_c := (f64(tile.y) + 0.5) / tiles
+	unavailable := mln_style.Local_Ground_Frame(mln_style.Local_Ground_Frame_Unavailable{})
+	frames := [3]mln_style.Local_Ground_Frame{unavailable, unavailable, unavailable}
+	mln_style.world_mapping_local_ground_frames(world, {{x, y_n}, {x, y_s}, {x, y_c}}, frames[:])
+	dem_texels_per_world := f64(dim) * support.powi(f64(2.0), i32(dem_z))
+	inv_m :: proc(frame: mln_style.Local_Ground_Frame, dem_texels_per_world: f64) -> (scale: [2]f32, ok: bool) {
+		metric := mln_style.local_ground_frame_metric_frame(frame) or_return
+		units := mln_style.ground_frame_grid_units_per_meter(metric) or_return
+		scale = ([2]f32)(units * dem_texels_per_world)
+		return scale, support.is_finite(scale.x) && support.is_finite(scale.y)
+	}
+	center, has_center := inv_m(frames[2], dem_texels_per_world)
+	if !has_center {
+		center = {}
+	}
+	north, has_north := inv_m(frames[0], dem_texels_per_world)
+	if !has_north {
+		north = center
+	}
+	south, has_south := inv_m(frames[1], dem_texels_per_world)
+	if !has_south {
+		south = center
+	}
+	return {north.x, north.y, south.x, south.y}
 }
 
 // The variant of the surface's shader in `view`: the globe's while it

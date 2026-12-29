@@ -244,14 +244,9 @@ render_orchestrator_render_draw_groups :: proc(
 			}
 		} else if parameters.pass_state.pass == .Translucent &&
 		   ground_shadow_pass_is_active(&self.ground_shadow_pass) {
-			ground_drawn := false
-			for layer in self.layers {
-				if !ground_drawn &&
-				   !render_layer_is_routed(layer) &&
-				   render_layer_is_renderable(layer) &&
-				   (render_layer_volume(layer) || render_layer_casts_shadow(layer)) {
+			for layer, index in self.layers {
+				if index == self.ground_shadow_pass.before_layer {
 					ground_shadow_pass_render(&self.ground_shadow_pass, gpu, parameters)
-					ground_drawn = true
 				}
 				render_layer_render(layer, gpu, parameters, order, false)
 			}
@@ -711,19 +706,20 @@ render_orchestrator_update_layer_draws :: proc(
 				continue
 			}
 			if render_layer_draws_on_ground(layer) {
-				append(&draped_layers, Drape_Stacks_Of_Layer{index, .On_Ground})
+				append(&draped_layers, Drape_Stacks_Of_Layer{index, Draped{how = .On_Ground}})
 				continue
 			}
 			draped: Maybe(Draped)
+			mix := render_layer_resolved_lighting_mix(layer, paint_parameters.light)
 			if on_terrain_drapes(render_layer_terrain(layer)) {
 				layer_frame := paint_parameters_frame(paint_parameters)
 				defer layer_frame_destroy(&layer_frame)
 				if render_layer_surface_shading(layer, &layer_frame) != nil {
-					draped = .Lit
+					draped = Draped{.Lit, mix}
 				} else if render_layer_blends(layer) {
-					draped = .Blends
+					draped = Draped{.Blends, mix}
 				} else {
-					draped = .Plain
+					draped = Draped{.Plain, mix}
 				}
 			}
 			append(&draped_layers, Drape_Stacks_Of_Layer{index, draped})
@@ -745,6 +741,19 @@ render_orchestrator_update_layer_draws :: proc(
 		drape_contents := source_contents_default(self.allocator)
 		defer source_contents_destroy(&drape_contents)
 		for stack in 0 ..< drape_stacks_len(&self.stacks) {
+			lit := drape_stacks_lit_layer(&self.stacks, stack) != nil
+			blend_light: Maybe([4]f32)
+			if drape_stacks_lights_before_blending(&self.stacks, stack) {
+				light := paint_parameters.light
+				ground_light := ground_light_of(light, &paint_parameters.transform_params.view)
+				factor := ground_light_flat_factor(&ground_light, 1.0)
+				blend_light = [4]f32 {
+					factor.r,
+					factor.g,
+					factor.b,
+					mln_style.evaluated_uniform(&light.ground_lighting_mix),
+				}
+			}
 			for index in drape_stacks_layers(&self.stacks, stack) {
 				source := layer_source(
 					self.layers[index],
@@ -753,8 +762,7 @@ render_orchestrator_update_layer_draws :: proc(
 					self.found_tiles[:],
 					&drape_contents,
 				)
-				lit := drape_stacks_lit_layer(&self.stacks, stack) != nil
-				drapes_key_layer(drapes, stack, self.layers[index], source, lit)
+				drapes_key_layer(drapes, stack, self.layers[index], source, lit, blend_light)
 			}
 		}
 		allow_defer := update_parameters.mode == .Continuous && update_parameters.still_image == 0
@@ -775,13 +783,12 @@ render_orchestrator_update_layer_draws :: proc(
 					self.found_tiles[:],
 					&drape_contents,
 				)
-				lit := drape_stacks_lit_layer(&self.stacks, stack) != nil
 				stores := Frame_Stores {
 					images     = &self.tile_store.ctx.images,
 					atlas      = &self.tile_store.ctx.atlas,
 					placements = &self.placements,
 				}
-				drapes_update_layer(drapes, stack, gpu, paint_parameters, render_layer, source, lit, stores)
+				drapes_update_layer(drapes, stack, gpu, paint_parameters, render_layer, source, stores)
 				if continuous {
 					prepared = repaint_merge(prepared, render_layer_repaint(render_layer))
 				}
@@ -809,11 +816,10 @@ render_orchestrator_update_layer_draws :: proc(
 	ground_shadow_pass_update(
 		&self.ground_shadow_pass,
 		gpu,
-		paint_parameters.context_,
-		paint_parameters.transform_params,
+		paint_parameters,
 		update_parameters,
-		paint_parameters.shadow,
-		frame.terrain,
+		frame.background_lighting_mix,
+		self.layers[:],
 		globe_cover,
 	)
 	ground_depth := paint_parameters.ground != nil && frame_ground_depth(paint_parameters.ground) != nil

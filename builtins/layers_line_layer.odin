@@ -409,6 +409,7 @@ render_line_layer_evaluate :: proc(
 		mln_style.evaluated_constant_or(&evaluated.line_width, 1.0) > 0.0
 	evaluation := mln_engine.EVALUATION_TRANSLUCENT if draws else mln_engine.EVALUATION_NONE
 	evaluation.drapes_by_bearing = drapes_by_bearing
+	evaluation.lighting_mix = draped_lighting_mix(mln_style.evaluated_uniform(&evaluated.line_lighting_mix))
 	return evaluation
 }
 
@@ -569,7 +570,7 @@ render_line_layer_prepare :: proc(
 		}
 	}
 
-	props := render_line_layer_props(cx.values.evaluated)
+	props := render_line_layer_props(cx.values.evaluated, cx.frame)
 	mln_engine.group_block(&out.main, &line_evaluated_props_ubo_block, &props)
 }
 
@@ -1029,7 +1030,10 @@ render_line_layer_uniforms :: proc(
 
 // The block of the layer's values that its draws share.
 @(private = "file", require_results)
-render_line_layer_props :: proc(layer: ^mln_engine.Evaluated_Layer(mln_style.Line)) -> Line_Evaluated_Props_UBO {
+render_line_layer_props :: proc(
+	layer: ^mln_engine.Evaluated_Layer(mln_style.Line),
+	frame: ^mln_engine.Layer_Frame,
+) -> Line_Evaluated_Props_UBO {
 	evaluated := &layer.paint
 	color := mln_style.LINE_PAINT_PROPERTIES_DEFAULT_LINE_COLOR
 	blur := mln_style.LINE_PAINT_PROPERTIES_DEFAULT_LINE_BLUR
@@ -1046,5 +1050,6 @@ render_line_layer_props :: proc(layer: ^mln_engine.Evaluated_Layer(mln_style.Lin
 		offset = mln_style.evaluated_constant_or(&evaluated.line_offset, offset),
 		width = mln_style.evaluated_constant_or(&evaluated.line_width, width),
 		floorwidth = mln_style.evaluated_constant_or(&evaluated.line_floor_width, floorwidth),
+		lighting_mix = layer_lighting_mix(frame, mln_style.evaluated_uniform(&evaluated.line_lighting_mix)),
 	}
 }

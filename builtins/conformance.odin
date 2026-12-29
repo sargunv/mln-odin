@@ -247,7 +247,19 @@ when FEATURE_GPU_CONFORMANCE {
 		indices: mln_gfx.Buffer_Id,
 		err: mln_gfx.Gpu_Error,
 	) {
-		e := support.saturating_cast(i16, EXTENT)
+		return quad_with_extent(gpu, support.saturating_cast(i16, EXTENT))
+	}
+
+	// The quad from the origin to `e` in x and y, as two triangles.
+	@(private)
+	quad_with_extent :: proc(
+		gpu: ^mln_gfx.Gpu,
+		e: i16,
+	) -> (
+		vertices: mln_gfx.Buffer_Id,
+		indices: mln_gfx.Buffer_Id,
+		err: mln_gfx.Gpu_Error,
+	) {
 		corners := [4][2]i16{{0, 0}, {e, 0}, {0, e}, {e, e}}
 		vertices = buffer(gpu, .Vertex, slice.reinterpret([]u8, corners[:])) or_return
 		triangles := [6]u16{0, 1, 2, 1, 2, 3}

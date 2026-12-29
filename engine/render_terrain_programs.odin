@@ -43,11 +43,14 @@ terrain_drawable := mln_gfx.program_buffer_storage(&terrain_drawable_ubo_block, 
 // How the terrain's surface stands (vertex stage). Not written after start.
 terrain_surface := mln_gfx.program_buffer_uniform(&terrain_surface_ubo_block, "terrain", 0, .Vertex)
 
-// How the terrain's surface stands, and how it receives shadows (vertex and
+// How the terrain's surface stands, and how it is lit and receives shadows (vertex and
 // fragment stages). Not written after start.
 terrain_surface_both := mln_gfx.program_buffer_uniform(&terrain_surface_ubo_block, "terrain", 0, .Both)
 
-// Raise the grid to the tile's DEM and apply fog to its shaded drape.
+// Define enabling DEM surface-normal lighting on terrain surface shaders.
+LIGHTING_DEFINE :: "LIGHTING"
+
+// Raise the grid to the tile's DEM and apply lighting, shadows, and fog to its shaded drape.
 // Not written after start.
 programs_terrain := mln_gfx.Program {
 	name                = "TerrainShader",
@@ -65,7 +68,7 @@ programs_terrain := mln_gfx.Program {
 	},
 	instance_attributes = {},
 	textures            = []mln_gfx.Program_Texture{SHADOW_MAP, {name = "drape", stages = .Fragment}, GROUND_DEM},
-	defines             = []string{SHADOWS_DEFINE},
+	defines             = []string{SHADOWS_DEFINE, LIGHTING_DEFINE},
 	sources             = mln_gfx.sources_make(
 		wgsl = terrain_wgsl_surface("", ""),
 		msl = terrain_msl_surface("", ""),
@@ -73,6 +76,7 @@ programs_terrain := mln_gfx.Program {
 		glsl = terrain_glsl_surface("", ""),
 		glsl_es = &glsl_terrain_es,
 		spirv = #load("spirv/TerrainShader.br") when mln_gfx.FEATURE_SPIRV else nil,
+		defines = []string{LIGHTING_DEFINE},
 	),
 }
 

@@ -1,5 +1,6 @@
 package mln_engine
 
+import "core:math/linalg"
 import "core:slice"
 import mln_gfx "mln:gfx"
 import mln_style "mln:style"
@@ -22,12 +23,20 @@ GROUND_DEPTH_SETBACK :: f64(0.5) / f64(1 << 20)
 Mesh_Key :: Depth_Pass_Mesh_Key
 
 // Draws shadows onto flat Mercator and globe ground surfaces in the
-// translucent pass immediately below the lowest unrouted 3D layer.
+// translucent pass below the lowest unrouted 3D layer.
 //
 // Made by `ground_shadow_pass_default`; free it with
 // `ground_shadow_pass_destroy`.
 @(private)
 Ground_Shadow_Pass :: struct {
+	meshes:       Ground_Meshes, // Owned.
+	frame:        Group, // Owned.
+	// Apply the shared multiplier before this layer.
+	before_layer: int,
+}
+
+@(private)
+Ground_Meshes :: struct {
 	// Texture key currently bound to cached meshes; rebuilt if the shadow map
 	// texture is reallocated.
 	texture_key:  Maybe(Texture_Key),
@@ -36,7 +45,6 @@ Ground_Shadow_Pass :: struct {
 	// Cached globe tile meshes keyed by `(zoom, touches_north, touches_south)`.
 	globe_meshes: mln_style.Sorted_Map(Mesh_Key, Evict_Meshes_Mesh(Objects_Mesh)), // Owned.
 	frames:       u64,
-	frame:        Group, // Owned.
 }
 
 // No meshes and no draws. Returns memory from `allocator`; free it with
@@ -44,82 +52,144 @@ Ground_Shadow_Pass :: struct {
 @(private, require_results)
 ground_shadow_pass_default :: proc(allocator := context.allocator) -> Ground_Shadow_Pass {
 	return {
-		globe_meshes = mln_style.sorted_map_make(
-			Mesh_Key,
-			Evict_Meshes_Mesh(Objects_Mesh),
-			nil,
-			proc(mesh: ^Evict_Meshes_Mesh(Objects_Mesh)) {objects_mesh_destroy(&mesh.mesh)},
-			depth_pass_mesh_key_cmp,
-			allocator,
-		),
+		meshes = {
+			globe_meshes = mln_style.sorted_map_make(
+				Mesh_Key,
+				Evict_Meshes_Mesh(Objects_Mesh),
+				nil,
+				proc(mesh: ^Evict_Meshes_Mesh(Objects_Mesh)) {objects_mesh_destroy(&mesh.mesh)},
+				depth_pass_mesh_key_cmp,
+				allocator,
+			),
+		},
 		frame = group_default(allocator),
 	}
 }
 
 @(private)
 ground_shadow_pass_destroy :: proc(self: ^Ground_Shadow_Pass) {
-	destroy_flat_mesh(self)
-	mln_style.sorted_map_destroy(&self.globe_meshes)
+	ground_meshes_clear(&self.meshes)
+	mln_style.sorted_map_destroy(&self.meshes.globe_meshes)
 	group_destroy(&self.frame)
 	self^ = {}
 }
 
 // Updates the ground-shadow draws for the current frame.
 //
-// Releases cached meshes and clears draws when `shadow` is nil, when
-// `terrain` is active (terrain samples the shadow map directly), or when
+// Releases cached meshes and clears draws when the frame has no shadow, when
+// terrain is active (terrain samples the shadow map directly), or when
 // ground darkening is effectively zero, so the shadow map texture is not
 // retained while inactive.
 @(private)
 ground_shadow_pass_update :: proc(
 	self: ^Ground_Shadow_Pass,
 	gpu: ^mln_gfx.Gpu,
-	context_: ^Draw_Context,
-	transform: ^Transform_Parameters,
+	parameters: ^Paint_Parameters,
 	update_parameters: ^Update_Parameters,
-	shadow: ^Frame_Shadow,
-	terrain: bool,
+	background_mix: Maybe(f32),
+	layers: []^Render_Layer,
 	globe_cover: []Overscaled_Tile_ID,
 ) {
-	if shadow == nil || terrain || !(shadow.fit.params.ground_darkening > 1e-5) {
+	shadow := parameters.shadow
+	volume := -1 // None.
+	if shadow != nil && !parameters.terrain && shadow.fit.params.ground_darkening > 1e-5 {
+		for layer, index in layers {
+			if !render_layer_is_routed(layer) &&
+			   render_layer_is_renderable(layer) &&
+			   (render_layer_volume(layer) || render_layer_casts_shadow(layer)) {
+				volume = index
+				break
+			}
+		}
+	}
+	if volume < 0 {
+		if self.meshes.texture_key != nil {
+			for layer in layers {
+				group_drop_ground_shadow(render_layer_main_group(layer))
+			}
+		}
 		ground_shadow_pass_clear(self)
 		return
 	}
-	params := shadow.fit.params
-	frame_rx := shadow.fit.frame_receiver
 
-	map_ := &shadow.map_
-	key := map_.holder.key
-	if texture_key, ok := self.texture_key.?; !ok || texture_key != key {
-		destroy_flat_mesh(self)
-		mln_style.sorted_map_clear(&self.globe_meshes)
-		self.texture_key = key
+	context_, transform := parameters.context_, parameters.transform_params
+	light := parameters.light
+	Darkening :: struct {
+		ground: Ground_Light,
+		shadow: ^Frame_Shadow,
+	}
+	darkens := Darkening{ground_light_of(light, &transform.view), shadow}
+	darkening :: proc(self: ^Darkening, mix: f32) -> [3]f32 {
+		params := &self.shadow.fit.params
+		return ground_light_shadow_darkening_rgb(&self.ground, params.intensity, params.ground_darkening, mix)
+	}
+	props :: proc(shadow: ^Frame_Shadow, rgb: [3]f32) -> Ground_Shadow_Props_UBO {
+		receiver := &shadow.fit.frame_receiver
+		return {
+			shadow_params = {rgb.r, rgb.g, rgb.b, shadow.fit.params.depth_bias},
+			shadow_flat_z = receiver.flat_z,
+			shadow_globe_row0 = receiver.globe_rows[0],
+			shadow_globe_row1 = receiver.globe_rows[1],
+			shadow_globe_row2 = receiver.globe_rows[2],
+		}
 	}
 
-	props := Ground_Shadow_Props_UBO {
-		shadow_params     = {params.ground_darkening, params.depth_bias, 0.0, 0.0},
-		shadow_flat_z     = frame_rx.flat_z,
-		shadow_globe_row0 = frame_rx.globe_rows[0],
-		shadow_globe_row1 = frame_rx.globe_rows[1],
-		shadow_globe_row2 = frame_rx.globe_rows[2],
+	// One multiply covers the bottom layers while their shadow colors
+	// agree. Once they differ, shadow each new source before blending:
+	// multiplying the accumulated color would also darken the backdrop.
+	shared: Maybe([3]f32)
+	if mix, ok := background_mix.?; ok {
+		shared = darkening(&darkens, mix)
 	}
-	group_block(&self.frame, &ground_shadow_props_ubo_block, &props)
+	groups := make([dynamic]^Group, 0, 4, context.temp_allocator)
+	self.before_layer = volume
+	for layer, index in layers {
+		receiver := index < volume && render_layer_is_renderable(layer) && !render_layer_is_routed(layer)
+		group := render_layer_main_group(layer)
+		if receiver && group_draws(group) {
+			rgb := darkening(&darkens, render_layer_resolved_lighting_mix(layer, light))
+			base, has_base := shared.?
+			if !has_base {
+				shared, base = rgb, rgb
+			}
+			difference := linalg.abs(base - rgb)
+			if len(groups) != 0 || difference.r > 1e-6 || difference.g > 1e-6 || difference.b > 1e-6 {
+				self.before_layer = min(self.before_layer, index)
+				ground_shadow := group_with_ground_shadow(group)
+				block := props(shadow, rgb)
+				group_block(ground_shadow, &ground_shadow_props_ubo_block, &block)
+				append(&groups, ground_shadow)
+				continue
+			}
+		}
+		group_drop_ground_shadow(group)
+	}
+	block := props(shadow, shared.? or_else shadow.fit.params.ground_darkening)
+	group_block(&self.frame, &ground_shadow_props_ubo_block, &block)
 
-	view := &transform.view
-	if view_is_globe(view) {
-		ground_shadow_pass_push_globe_draws(self, context_, transform, update_parameters, shadow, map_, globe_cover)
+	append(&groups, &self.frame)
+	key := shadow.map_.holder.key
+	if texture_key, ok := self.meshes.texture_key.?; !ok || texture_key != key {
+		ground_meshes_clear(&self.meshes)
+		self.meshes.texture_key = key
+	}
+
+	if view_is_globe(&transform.view) {
+		ground_meshes_push_globe_draws(
+			&self.meshes,
+			context_,
+			transform,
+			update_parameters,
+			shadow,
+			globe_cover,
+			groups[:],
+		)
 	} else {
-		ground_shadow_pass_push_flat_draw(self, context_, transform, shadow, map_)
+		ground_meshes_push_flat_draw(&self.meshes, context_, transform, shadow, groups[:])
 	}
-	group_finish(&self.frame, gpu, context_, nil, nil)
-}
-
-@(private = "file")
-destroy_flat_mesh :: proc(self: ^Ground_Shadow_Pass) {
-	if mesh, ok := &self.flat_mesh.?; ok {
-		objects_mesh_destroy(mesh)
+	for group in groups {
+		group_finish(group, gpu, context_, nil, nil)
 	}
-	self.flat_mesh = nil
 }
 
 // Releases cached meshes (and their references to the shadow map texture)
@@ -127,21 +197,31 @@ destroy_flat_mesh :: proc(self: ^Ground_Shadow_Pass) {
 @(private)
 ground_shadow_pass_clear :: proc(self: ^Ground_Shadow_Pass) {
 	group_clear(&self.frame)
-	destroy_flat_mesh(self)
+	ground_meshes_clear(&self.meshes)
+}
+
+// Drops the meshes, and keeps no texture key.
+@(private = "file")
+ground_meshes_clear :: proc(self: ^Ground_Meshes) {
+	if mesh, ok := &self.flat_mesh.?; ok {
+		objects_mesh_destroy(mesh)
+	}
+	self.flat_mesh = nil
 	mln_style.sorted_map_clear(&self.globe_meshes)
 	self.texture_key = nil
+	self.frames = 0
 }
 
 @(private = "file")
-ground_shadow_pass_push_flat_draw :: proc(
-	self: ^Ground_Shadow_Pass,
+ground_meshes_push_flat_draw :: proc(
+	self: ^Ground_Meshes,
 	context_: ^Draw_Context,
 	transform: ^Transform_Parameters,
 	shadow: ^Frame_Shadow,
-	map_: ^Texture,
+	groups: []^Group,
 ) {
 	if self.flat_mesh == nil {
-		self.flat_mesh = flat_ground_mesh(context_, map_)
+		self.flat_mesh = flat_ground_mesh(context_, &shadow.map_)
 	}
 	mesh, _ := &self.flat_mesh.?
 	fit := &shadow.fit
@@ -169,27 +249,23 @@ ground_shadow_pass_push_flat_draw :: proc(
 		depth = Depth_Volume{mask = .Read_Only},
 		clip = false,
 	}
-	group_push_at(
-		&self.frame,
-		mesh,
-		overscaled_tile_id_make(0, 0, mln_style.canonical_tile_id_make(0, 0, 0)),
-		&projection,
-		draw,
-		{&ground_shadow_drawable_ubo_block},
-		drawable,
-	)
+	tile := overscaled_tile_id_make(0, 0, mln_style.canonical_tile_id_make(0, 0, 0))
+	for group in groups {
+		group_push_at(group, mesh, tile, &projection, draw, {&ground_shadow_drawable_ubo_block}, drawable)
+	}
 }
 
 @(private = "file")
-ground_shadow_pass_push_globe_draws :: proc(
-	self: ^Ground_Shadow_Pass,
+ground_meshes_push_globe_draws :: proc(
+	self: ^Ground_Meshes,
 	context_: ^Draw_Context,
 	transform: ^Transform_Parameters,
 	update_parameters: ^Update_Parameters,
 	shadow: ^Frame_Shadow,
-	map_: ^Texture,
 	globe_cover: []Overscaled_Tile_ID,
+	groups: []^Group,
 ) {
+	map_ := &shadow.map_
 	view := &transform.view
 	shader := draw_context_shader_key(context_, &programs_ground_shadow, {}, .Globe)
 	defer mln_gfx.shader_key_destroy(&shader)
@@ -236,15 +312,17 @@ ground_shadow_pass_push_globe_draws :: proc(
 			// Clip with volume stencil so adjacent globe tiles never darken seams twice.
 			clip = true,
 		}
-		group_push_at(
-			&self.frame,
-			&mesh.mesh,
-			tile_id,
-			&projection_ubo,
-			draw,
-			{&ground_shadow_drawable_ubo_block},
-			drawable,
-		)
+		for group in groups {
+			group_push_at(
+				group,
+				&mesh.mesh,
+				tile_id,
+				&projection_ubo,
+				draw,
+				{&ground_shadow_drawable_ubo_block},
+				drawable,
+			)
+		}
 	}
 
 	evict_meshes(&self.globe_meshes, frame_no)

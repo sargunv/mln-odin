@@ -611,6 +611,9 @@ Evaluation :: struct {
 	// Whether the layer casts directional shadows into the frame's shadow map
 	// when `light.shadow-intensity > 0`.
 	casts_shadow:               bool,
+	// Explicit layer lighting mix in `[0, 1]`, or nil to inherit
+	// `light.org.maplibre.mlnrs:ground-lighting-mix` for draped ground layers.
+	lighting_mix:               Maybe(f32),
 }
 
 // The layer draws nothing.
@@ -1650,6 +1653,7 @@ Render_Layer_VTable :: struct {
 	paint_resources_revision: proc(self: ^Render_Layer) -> [2]u64,
 	remove_all_draws:         proc(self: ^Render_Layer),
 	remove_frame_draws:       proc(self: ^Render_Layer),
+	main_group:               proc(self: ^Render_Layer) -> ^Group,
 	draw_groups:              proc(self: ^Render_Layer) -> []Group,
 	shadow_group:             proc(self: ^Render_Layer) -> ^Group,
 	upload:                   proc(
@@ -1857,6 +1861,21 @@ render_layer_casts_shadow :: proc(self: ^Render_Layer) -> bool {
 	return render_layer_base(self).evaluation.casts_shadow
 }
 
+// Explicit layer lighting mix in `[0, 1]`, or nil to inherit
+// `light.org.maplibre.mlnrs:ground-lighting-mix` for draped ground layers.
+@(private, require_results)
+render_layer_lighting_mix :: proc(self: ^Render_Layer) -> Maybe(f32) {
+	return render_layer_base(self).evaluation.lighting_mix
+}
+
+// The layer's lighting mix, or `light`'s mix of the ground where the layer
+// has none of its own.
+@(private, require_results)
+render_layer_resolved_lighting_mix :: proc(self: ^Render_Layer, light: ^Evaluated_Light) -> f32 {
+	mix := render_layer_lighting_mix(self).? or_else mln_style.NO_NUMBER
+	return mln_style.light_properties_resolved_ground_lighting_mix(light, mix)
+}
+
 // Whether the layer's draws can draw into a shared target
 // (`Layer_Type.ROUTES`).
 @(private)
@@ -2011,6 +2030,13 @@ render_layer_remove_all_draws :: proc(self: ^Render_Layer) {
 @(private)
 render_layer_remove_frame_draws :: proc(self: ^Render_Layer) {
 	self.vtable.remove_frame_draws(self)
+}
+
+// The main draw group, where an isolated ground receiver takes its shadow.
+// Borrowed: valid while the layer lives.
+@(private, require_results)
+render_layer_main_group :: proc(self: ^Render_Layer) -> ^Group {
+	return self.vtable.main_group(self)
 }
 
 // The groups of the layer's draws of the frame that take a place
@@ -2457,6 +2483,9 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 			self.draws_dirty = true
 			self.prepared_epochs = nil
 			clear(&self.clip_occluders)
+		},
+		main_group = proc(s: ^Render_Layer) -> ^Group {
+			return &self_of(s).draws.main
 		},
 		draw_groups = proc(s: ^Render_Layer) -> []Group {
 			self := self_of(s)

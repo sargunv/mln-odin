@@ -205,7 +205,11 @@ port__layers__symbol__layer__draws_what_has_a_color_and_an_opacity :: proc(t: ^t
 			parameters = &parameters,
 			evaluated  = &evaluated,
 		}
-		return type.evaluate(&layer, cx) == mln_engine.EVALUATION_TRANSLUCENT
+		evaluated.paint.symbol_lighting_mix = f32(0.25)
+		evaluation := type.evaluate(&layer, cx)
+		expected := mln_engine.EVALUATION_TRANSLUCENT
+		expected.lighting_mix = f32(0.25)
+		return evaluation == expected
 	}
 	CLEAR := mln_style.color_rgba(0.0, 0.0, 0.0, 0.0)
 	BLACK := mln_style.COLOR_BLACK

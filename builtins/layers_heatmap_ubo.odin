@@ -25,12 +25,13 @@ Heatmap_Evaluated_Props_UBO :: struct #align (16) {
 // The heatmap texture shader's properties uniform block.
 // derive(UniformBlock)
 Heatmap_Texture_Props_UBO :: struct #align (16) {
-	matrix_:         [16]f32 `debug:"matrix"`,
+	globe_rays:      [16]f32,
+	globe_camera:    [4]f32,
 	inv_w_slope:     [2]f32,
 	inv_w_intercept: f32,
 	opacity:         f32,
 	density_range:   f32,
-	pad1:            f32,
+	lighting_mix:    f32,
 	// Density texture dimensions for cubic reconstruction, or zero for bilinear.
 	cubic_size:      [2]f32,
 }

@@ -504,38 +504,38 @@ paint_parameters_drape :: proc(
 	clip_masks: ^Clip_Masks,
 	layer_composite: ^Layer_Composite,
 	size: mln_gfx.Size,
-	lit: bool,
+	into: Draws_Into,
 	allocator := context.allocator,
 ) -> Paint_Parameters {
 	proj_matrix := &transform.proj_matrix
 	scissor := mln_gfx.scissor_whole(size)
 	return {
-		context_ = self.context_,
-		transform_params = transform,
-		camera_moving = self.camera_moving,
-		time_point = self.time_point,
-		collision_shapes = self.collision_shapes,
-		light = self.light,
-		pixel_ratio = self.pixel_ratio,
-		renderable_size = size,
+		context_           = self.context_,
+		transform_params   = transform,
+		camera_moving      = self.camera_moving,
+		time_point         = self.time_point,
+		collision_shapes   = self.collision_shapes,
+		light              = self.light,
+		pixel_ratio        = self.pixel_ratio,
+		renderable_size    = size,
 		pixels_to_gl_units = {
 			f32(proj_matrix[0, 0] / transform.pixel_scale),
 			f32(proj_matrix[1, 1] / transform.pixel_scale),
 		},
-		frame_scissor = scissor,
-		clip_masks = clip_masks,
-		layer_composite = layer_composite,
-		into = Draws_Into_Drape{lit = lit},
-		terrain = false,
-		fog = FOG_NONE,
+		frame_scissor      = scissor,
+		clip_masks         = clip_masks,
+		layer_composite    = layer_composite,
+		into               = into,
+		terrain            = false,
+		fog                = FOG_NONE,
 		// A drape draws no symbols, and keeps no fade of theirs.
 		symbol_fade_change = 1.0,
-		pass_state = pass_state_make(.Opaque, LAYER_DEPTH_LAYOUT_DEFAULT, scissor, allocator),
-		draw_epochs = self.draw_epochs,
+		pass_state         = pass_state_make(.Opaque, LAYER_DEPTH_LAYOUT_DEFAULT, scissor, allocator),
+		draw_epochs        = self.draw_epochs,
 	}
 }
 
-// A drape uses its own projection and leaves fog to the terrain surface.
+// A drape uses its own projection and leaves fog and ground lighting to the terrain surface.
 @(private, require_results)
 paint_parameters_drape_paint_params :: proc(
 	self: ^Paint_Parameters,
@@ -545,7 +545,7 @@ paint_parameters_drape_paint_params :: proc(
 	proj := &transform.proj_matrix
 	pixels_to_gl_units := [2]f32{f32(proj[0, 0] / transform.pixel_scale), f32(proj[1, 1] / transform.pixel_scale)}
 	fog := FOG_NONE
-	return global_paint_params_ubo(&transform.view, size, pixels_to_gl_units, self.pixel_ratio, 1.0, &fog)
+	return global_paint_params_ubo(&transform.view, size, pixels_to_gl_units, self.pixel_ratio, 1.0, &fog, nil)
 }
 
 // The frame as a layer reads it, to make its draws. It holds references of its
@@ -574,9 +574,13 @@ paint_parameters_frame :: proc(self: ^Paint_Parameters) -> Layer_Frame {
 }
 
 // What every draw of the encode reads of its frame: the target's size
-// and the pixels' scale, the camera, the frame's values and its fog.
+// and the pixels' scale, the camera, the frame's values, its light and its fog.
 @(private, require_results)
 paint_parameters_global_paint_params :: proc(self: ^Paint_Parameters) -> mln_gfx.Global_Paint_Params_UBO {
+	ground_light: Maybe(Ground_Light)
+	if _, drape := self.into.(Draws_Into_Drape); !drape {
+		ground_light = ground_light_of(self.light, &self.transform_params.view)
+	}
 	return global_paint_params_ubo(
 		&self.transform_params.view,
 		self.renderable_size,
@@ -584,6 +588,7 @@ paint_parameters_global_paint_params :: proc(self: ^Paint_Parameters) -> mln_gfx
 		self.pixel_ratio,
 		self.symbol_fade_change,
 		&self.fog,
+		ground_light,
 	)
 }
 
@@ -597,7 +602,7 @@ paint_parameters_own_paint_params :: proc(
 	params: mln_gfx.Global_Paint_Params_UBO,
 	ok: bool,
 ) {
-	if _, drape := self.into.(Draws_Into_Drape); drape {
+	if _, map_ := self.into.(Draws_Into_Map); !map_ {
 		return paint_parameters_global_paint_params(self), true
 	}
 	size := self.shared_target_size.? or_return
@@ -1204,7 +1209,19 @@ global_paint_params_ubo :: proc(
 	pixel_ratio: f32,
 	symbol_fade_change: f32,
 	fog: ^Fog,
+	ground_light: Maybe(Ground_Light),
 ) -> mln_gfx.Global_Paint_Params_UBO {
+	light_ambient, light_direct, light_globe_dir: [4]f32
+	if light, ok := ground_light.?; ok {
+		light_ambient = {light.ambient.r, light.ambient.g, light.ambient.b, light.flat_ndotl}
+		light_direct = {light.direct.r, light.direct.g, light.direct.b, 0.0}
+		light_globe_dir = {
+			light.globe_dir.x,
+			light.globe_dir.y,
+			light.globe_dir.z,
+			f32(camera_view_projection_transition(view)),
+		}
+	}
 	return {
 		units_to_pixels = 1.0 / pixels_to_gl_units,
 		world_size = {f32(size.width), f32(size.height)},
@@ -1219,5 +1236,8 @@ global_paint_params_ubo :: proc(
 		fog_depth_range = fog.depth_range,
 		fog_ground_blend = fog.ground_blend,
 		fog_horizon_blend = fog.horizon_blend,
+		light_ambient = light_ambient,
+		light_direct = light_direct,
+		light_globe_dir = light_globe_dir,
 	}
 }

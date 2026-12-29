@@ -38,7 +38,7 @@ raster_drawable_ubo_block := mln_gfx.Block {
 #assert(offset_of(Raster_Evaluated_Props_UBO, brightness_high) % 4 == 0, "RasterEvaluatedPropsUBO::brightness_high is at an offset that the shading languages don't align it to")
 #assert(offset_of(Raster_Evaluated_Props_UBO, saturation_factor) % 4 == 0, "RasterEvaluatedPropsUBO::saturation_factor is at an offset that the shading languages don't align it to")
 #assert(offset_of(Raster_Evaluated_Props_UBO, contrast_factor) % 4 == 0, "RasterEvaluatedPropsUBO::contrast_factor is at an offset that the shading languages don't align it to")
-#assert(offset_of(Raster_Evaluated_Props_UBO, pad1) % 4 == 0, "RasterEvaluatedPropsUBO::pad1 is at an offset that the shading languages don't align it to")
+#assert(offset_of(Raster_Evaluated_Props_UBO, lighting_mix) % 4 == 0, "RasterEvaluatedPropsUBO::lighting_mix is at an offset that the shading languages don't align it to")
 #assert(offset_of(Raster_Evaluated_Props_UBO, pad2) % 4 == 0, "RasterEvaluatedPropsUBO::pad2 is at an offset that the shading languages don't align it to")
 #assert(offset_of(Raster_Evaluated_Props_UBO, pad3) % 4 == 0, "RasterEvaluatedPropsUBO::pad3 is at an offset that the shading languages don't align it to")
 #assert(offset_of(Raster_Evaluated_Props_UBO, coords_top) % 16 == 0, "RasterEvaluatedPropsUBO::coords_top is at an offset that the shading languages don't align it to")
@@ -59,7 +59,7 @@ raster_evaluated_props_ubo_block := mln_gfx.Block {
 		{name = "brightness_high", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Raster_Evaluated_Props_UBO, brightness_high))},
 		{name = "saturation_factor", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Raster_Evaluated_Props_UBO, saturation_factor))},
 		{name = "contrast_factor", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Raster_Evaluated_Props_UBO, contrast_factor))},
-		{name = "pad1", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Raster_Evaluated_Props_UBO, pad1))},
+		{name = "lighting_mix", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Raster_Evaluated_Props_UBO, lighting_mix))},
 		{name = "pad2", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Raster_Evaluated_Props_UBO, pad2))},
 		{name = "pad3", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Raster_Evaluated_Props_UBO, pad3))},
 		{name = "coords_top", ty = mln_gfx.Member_Type_Vec4{}, offset = int(offset_of(Raster_Evaluated_Props_UBO, coords_top))},

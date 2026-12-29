@@ -10,7 +10,7 @@ import mln_gfx "mln:gfx"
 #assert(offset_of(Hillshade_Tile_Props_UBO, num_lights) % 4 == 0, "HillshadeTilePropsUBO::num_lights is at an offset that the shading languages don't align it to")
 #assert(offset_of(Hillshade_Tile_Props_UBO, curve_rate) % 4 == 0, "HillshadeTilePropsUBO::curve_rate is at an offset that the shading languages don't align it to")
 #assert(offset_of(Hillshade_Tile_Props_UBO, curve_scale) % 4 == 0, "HillshadeTilePropsUBO::curve_scale is at an offset that the shading languages don't align it to")
-#assert(offset_of(Hillshade_Tile_Props_UBO, pad0) % 4 == 0, "HillshadeTilePropsUBO::pad0 is at an offset that the shading languages don't align it to")
+#assert(offset_of(Hillshade_Tile_Props_UBO, lighting_mix) % 4 == 0, "HillshadeTilePropsUBO::lighting_mix is at an offset that the shading languages don't align it to")
 #assert(offset_of(Hillshade_Tile_Props_UBO, scale_curve) % 8 == 0, "HillshadeTilePropsUBO::scale_curve is at an offset that the shading languages don't align it to")
 #assert(offset_of(Hillshade_Tile_Props_UBO, ground_frames) % 16 == 0, "HillshadeTilePropsUBO::ground_frames is at an offset that the shading languages don't align it to")
 #assert(size_of(Hillshade_Tile_Props_UBO) % 16 == 0, "HillshadeTilePropsUBO is a multiple of 16 bytes")
@@ -27,7 +27,7 @@ hillshade_tile_props_ubo_block := mln_gfx.Block {
 		{name = "num_lights", ty = mln_gfx.Member_Type_Int{}, offset = int(offset_of(Hillshade_Tile_Props_UBO, num_lights))},
 		{name = "curve_rate", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Hillshade_Tile_Props_UBO, curve_rate))},
 		{name = "curve_scale", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Hillshade_Tile_Props_UBO, curve_scale))},
-		{name = "pad0", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Hillshade_Tile_Props_UBO, pad0))},
+		{name = "lighting_mix", ty = mln_gfx.Member_Type_Float{}, offset = int(offset_of(Hillshade_Tile_Props_UBO, lighting_mix))},
 		{name = "scale_curve", ty = mln_gfx.Member_Type_Vec2{}, offset = int(offset_of(Hillshade_Tile_Props_UBO, scale_curve))},
 		{name = "ground_frames", ty = int(4), offset = int(offset_of(Hillshade_Tile_Props_UBO, ground_frames))},
 	},

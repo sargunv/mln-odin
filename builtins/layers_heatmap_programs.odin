@@ -90,7 +90,7 @@ programs_heatmap_texture := mln_gfx.Program {
 	buffers      = []mln_gfx.Program_Buffer {
 		mln_gfx.program_buffer_uniform(&heatmap_texture_props_ubo_block, "ubo", 0, .Both),
 	},
-	paint_params = mln_gfx.Stages.Both,
+	paint_params = mln_gfx.Stages.Fragment,
 	projection   = .None,
 	attributes   = []mln_gfx.Attribute{mln_engine.POS},
 	textures     = []mln_gfx.Program_Texture {
