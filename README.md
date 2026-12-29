@@ -78,6 +78,7 @@ names the directory `engine`. Each Rust crate is one package.
 | `style`                                              | `crates/core/style`                          | Style documents: parsing, layers, sources, properties, expressions, transitions                                                                           |
 | `wire`                                               | `crates/core/wire`                           | The binary encoding of values that cross to workers and plugins                                                                                           |
 | `gfx`                                                | `crates/core/gfx`                            | The GPU interface that the engine draws through                                                                                                           |
+| `backends/d3d12`                                     | `crates/backends/d3d12`                      | The programs' HLSL for Direct3D 12, and its compilation to DXIL with DXC; the rest of the backend isn't here yet                                          |
 | `backends/metal`                                     | `crates/backends/metal`                      | That interface on Metal                                                                                                                                   |
 | `backends/vulkan`                                    | `crates/backends/vulkan`                     | That interface on Vulkan, in progress: so far the device, its memory and images                                                                           |
 | `plugin_sdk`                                         | `crates/plugin-sdk`                          | What a plugin is written against                                                                                                                          |
@@ -91,6 +92,7 @@ names the directory `engine`. Each Rust crate is one package.
 | `tools/c_abi_test`                                   | `tools/c-abi-test`                           | The C ABI suite's runner and its CMake project                                                                                                            |
 | `tools/wgsl_test`                                    | none                                         | The compilation of every shader's WGSL in a browser                                                                                                       |
 | `tools/image_diff`                                   | `tools/image-diff`                           | The render tests' image comparison                                                                                                                        |
+| `tools/plugin_programs`                              | none                                         | The plugins' shader programs, for the tests of the shading languages                                                                                      |
 | `tools/bench`, `tools/bench_snapshot`                | `tools/bench`, `tools/bench-snapshot`        | The benchmarks, and the maker of their map data                                                                                                           |
 | `tools/c_abi_gen`, `style_codegen`, `unicode_tables` | the crates of the same names                 | Generators, below                                                                                                                                         |
 | `tools/derive_gen`                                   | `crates/core/style-derive`, `wire-derive`    | A generator in place of the derive macros and `macro_rules!`                                                                                              |
@@ -148,10 +150,10 @@ for others:
 
 - The engine draws through the `Gpu` interface of `gfx`, and only
   `engine/target_backends_metal.odin` ties it to a backend. Shader programs have
-  a source for each shading language. Metal's and WebGPU's are filled in, and a
-  build keeps the text of its own backends' (`gfx/config.odin`). Another backend
-  is a package under `backends/`, a file like that one, its sources and a define
-  that turns it on.
+  a source for each shading language. Metal's, WebGPU's and Direct3D 12's are
+  filled in, and a build keeps the text of its own backends' (`gfx/config.odin`).
+  Another backend is a package under `backends/`, a file like that one, its
+  sources and a define that turns it on.
 - Code that calls the system is in `_darwin.odin` files. Each has a stub with
   the same procedures, and `build.sh check` type-checks the libraries for Linux
   on arm64 to keep the stubs complete. That build isn't linked or run. Another
@@ -159,7 +161,8 @@ for others:
 - The C API has every function of the headers. One that is for another backend
   or platform checks its arguments and returns `MLN_STATUS_UNSUPPORTED`.
 
-Of mln-rs, this tree leaves out the other backends; what only browsers use
+Of mln-rs, this tree leaves out the other backends, but for the shaders of
+`backends/d3d12`; what only browsers use
 (`examples/web`, `ffi/web-shaper`, WebAssembly plugins); `tools/binary-size` and
 `tools/spirv`; and the tests of unwinding and of what Rust's compiler refuses.
 

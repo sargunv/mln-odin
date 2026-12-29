@@ -118,7 +118,7 @@ check_file_name :: proc(f: ^File) {
 	}
 	stem := strings.trim_suffix(f.name, ".odin")
 	os_token, arch_token := file_name_gate(f.name)
-	if os_token != "" && os_token != "darwin" || arch_token != "" {
+	if os_token != "" && os_token != "darwin" && os_token != "windows" || arch_token != "" {
 		gate := strings.concatenate({os_token, "_" if os_token != "" && arch_token != "" else "", arch_token})
 		report(
 			f,
@@ -184,8 +184,8 @@ check_file_name :: proc(f: ^File) {
 			stem,
 		)
 	}
-	if strings.has_suffix(stem, "_stub") && f.build != "!darwin" {
-		report(f, pos, .Os_Token, "a platform stub starts `#+build !darwin`")
+	if strings.has_suffix(stem, "_stub") && f.build != "!darwin" && f.build != "!windows" {
+		report(f, pos, .Os_Token, "a platform stub starts `#+build !darwin` or `#+build !windows`")
 	}
 }
 

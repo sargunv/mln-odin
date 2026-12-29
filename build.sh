@@ -119,14 +119,16 @@ DIAG="-error-pos-style:unix -terse-errors -max-error-count:10000"
 
 # The defines that a package's own Cargo.toml fixes for every build of it:
 # tools/render-test turns on mln_engine's `testing`, tools/bench its `bench`.
-# tools/wgsl_test compiles the programs' WGSL, those of the conformance layer types
-# too, both of which other builds for this system leave out.
+# tools/wgsl_test compiles the programs' WGSL and the tests of backends/d3d12 their
+# HLSL, those of the conformance layer types too, which other builds for this system
+# leave out.
 # Every command that checks, tests or builds the package passes them.
 package_defines() {
 	case $1 in
 	tools/render_test | tools/render_test/*) echo "MLN_TESTING=true" ;;
 	tools/bench) echo "MLN_BENCH=true" ;;
 	tools/wgsl_test | tools/wgsl_test/*) echo "MLN_GFX_WGSL=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
+	backends/d3d12/tests/unit) echo "MLN_GFX_HLSL=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
 	esac
 }
 

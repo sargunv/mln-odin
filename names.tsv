@@ -2,6 +2,18 @@
 # `file`: a file whose tests and C functions all need rows, though it has none now. `origin` is `rust`, or `dropped: <why>`
 # for a test that this tree leaves out, whose name is `-`.
 rust_path	kind	odin_dir	odin_file	odin_ident	origin
+mln_d3d12::shaders::hlsl::tests::a_union_stride_pads_the_block_to_it	test	backends/d3d12/tests/unit	shaders_hlsl_test.odin	shaders__hlsl__tests__a_union_stride_pads_the_block_to_it	rust
+mln_d3d12::shaders::hlsl::tests::a_stage_declares_only_what_it_reads	test	backends/d3d12/tests/unit	shaders_hlsl_test.odin	shaders__hlsl__tests__a_stage_declares_only_what_it_reads	rust
+mln_d3d12::shaders::hlsl::tests::a_variant_reads_a_property_per_vertex_where_it_has_no_uniform	test	backends/d3d12/tests/unit	shaders_hlsl_test.odin	shaders__hlsl__tests__a_variant_reads_a_property_per_vertex_where_it_has_no_uniform	rust
+mln_d3d12::shaders::hlsl::tests::a_pulled_program_reads_its_vertices_as_words_and_omits_vertex_input	test	backends/d3d12/tests/unit	shaders_hlsl_test.odin	shaders__hlsl__tests__a_pulled_program_reads_its_vertices_as_words_and_omits_vertex_input	rust
+mln_d3d12::shaders::hlsl::tests::uses_draw_offsets_matches_whole_identifiers_outside_comments	test	backends/d3d12/tests/unit	shaders_hlsl_test.odin	shaders__hlsl__tests__uses_draw_offsets_matches_whole_identifiers_outside_comments	rust
+mln_d3d12::tests::dxil_test::every_program_compiles_to_dxil	test	backends/d3d12/tests/unit	dxil_test.odin	tests__dxil_test__every_program_compiles_to_dxil	rust
+mln_d3d12::tests::dxil_test::only_the_pulled_and_sdf_symbol_programs_read_the_draw_offsets	test	backends/d3d12/tests/unit	dxil_test.odin	tests__dxil_test__only_the_pulled_and_sdf_symbol_programs_read_the_draw_offsets	rust
+mln_d3d12::tests::dxil_test::host_shaders_accept_hlsl_2018_vector_conditionals	test	backends/d3d12/tests/unit	dxil_test.odin	tests__dxil_test__host_shaders_accept_hlsl_2018_vector_conditionals	rust
+mln_d3d12::tests::dxil_test::dxil_is_kept_in_the_disk_cache	test	backends/d3d12/tests/unit	dxil_test.odin	tests__dxil_test__dxil_is_kept_in_the_disk_cache	rust
+mln_d3d12::tests::dxil_test::compiled_dxil_strips_reflection_metadata	test	backends/d3d12/tests/unit	dxil_test.odin	tests__dxil_test__compiled_dxil_strips_reflection_metadata	rust
+mln_d3d12::shaders::tests::primed_hlsl_disk_cache_hits_without_dxc	test	backends/d3d12/tests/unit	dxil_test.odin	shaders__tests__primed_hlsl_disk_cache_hits_without_dxc	rust
+mln_d3d12::shaders::dxc::tests::the_module_directory_is_the_one_that_holds_this_crate	test	backends/d3d12/tests/unit	dxil_test.odin	shaders__dxc__tests__the_module_directory_is_the_one_that_holds_this_crate	rust
 mln_mtl::device::tests::a_power_preference_picks_a_gpu_of_its_kind_or_else_the_default_one	test	backends/metal	device_test.odin	device__tests__a_power_preference_picks_a_gpu_of_its_kind_or_else_the_default_one	rust
 mln_mtl::gpu::tests::a_destroyed_buffer_stays_for_the_flushes_before	test	backends/metal	gpu_test.odin	gpu__tests__a_destroyed_buffer_stays_for_the_flushes_before	rust
 mln_mtl::gpu::tests::a_flush_finishes_once_its_completed_handlers_run	test	backends/metal	gpu_test.odin	gpu__tests__a_flush_finishes_once_its_completed_handlers_run	rust

@@ -499,6 +499,13 @@
     "test_only": ["support/testkit"]
   },
   {
+    "dir": "backends/d3d12",
+    "kind": "backend",
+    "layer": 3,
+    "rust_sources": ["crates/backends/d3d12 (mln_d3d12)"],
+    "depends_on": ["gfx", "support"]
+  },
+  {
     "dir": "backends/metal",
     "kind": "backend",
     "layer": 3,
@@ -1766,6 +1773,24 @@
     "test_only": ["support/testkit"]
   },
   {
+    "dir": "tools/plugin_programs",
+    "kind": "tool",
+    "layer": 8,
+    "depends_on": [
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "plugins/debug_overlays",
+      "plugins/gltf",
+      "plugins/image_process",
+      "plugins/location_puck",
+      "plugins/ngon",
+      "plugins/particles",
+      "plugins/space",
+      "support"
+    ]
+  },
+  {
     "dir": "tools/render_test/main",
     "kind": "tool",
     "layer": 8,
@@ -1810,6 +1835,21 @@
       "tools/image_diff",
       "tools/render_test",
       "wire"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "backends/d3d12/tests/unit",
+    "kind": "backend",
+    "layer": 9,
+    "depends_on": [
+      "support",
+      "backends/d3d12",
+      "builtins",
+      "engine",
+      "gfx",
+      "support/testkit",
+      "tools/plugin_programs"
     ],
     "test_only": ["support/testkit"]
   },

@@ -2,6 +2,20 @@
 # (path `.`: the crate as a whole). A file with several sources has a row for each, the main one first. A file without a row
 # is of its own, or says in its first line what generates it.
 odin_file	source	license
+backends/d3d12/config.odin	crates/backends/d3d12/Cargo.toml	
+backends/d3d12/d3d12_stub.odin	crates/backends/d3d12/src/lib.rs	
+backends/d3d12/heaps.odin	crates/backends/d3d12/src/heaps.rs	
+backends/d3d12/lib.odin	crates/backends/d3d12/src/lib.rs	
+backends/d3d12/lib_windows.odin	crates/backends/d3d12/src/lib.rs	
+backends/d3d12/shaders_dxc_windows.odin	crates/backends/d3d12/src/shaders/dxc.rs	
+backends/d3d12/shaders_hlsl.odin	crates/backends/d3d12/src/shaders/hlsl.rs	
+backends/d3d12/shaders_prelude.odin	crates/backends/d3d12/src/shaders/prelude.rs	
+backends/d3d12/shaders_windows.odin	crates/backends/d3d12/src/shaders/mod.rs	
+backends/d3d12/testing_exports.odin	crates/backends/d3d12/src/lib.rs	
+backends/d3d12/tests/unit/dxil_test.odin	crates/backends/d3d12/src/tests/dxil_test.rs	
+backends/d3d12/tests/unit/dxil_test.odin	crates/backends/d3d12/src/shaders/mod.rs	
+backends/d3d12/tests/unit/dxil_test.odin	crates/backends/d3d12/src/shaders/dxc.rs	
+backends/d3d12/tests/unit/shaders_hlsl_test.odin	crates/backends/d3d12/src/shaders/hlsl.rs	
 backends/metal/bench_darwin.odin	crates/backends/metal/src/bench.rs	
 backends/metal/borrowed_target_darwin.odin	crates/backends/metal/src/borrowed_target.rs	
 backends/metal/config.odin	crates/backends/metal/Cargo.toml	
