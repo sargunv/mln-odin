@@ -141,6 +141,9 @@ port__builder__test__test_bitmap_invalid :: proc(t: ^testing.T) {
 		codes_bitmap_set(&m, 512)
 		return
 	}
+	if !testkit.require_service(t, testkit.HAS_THREAD_END, "the message of a panic") {
+		return
+	}
 	run, ok := testkit.child_run(t, {"port__builder__test__test_bitmap_invalid"})
 	if !ok {
 		return

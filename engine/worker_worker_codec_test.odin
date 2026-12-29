@@ -3043,6 +3043,7 @@ port__worker__worker_codec__transport__a_thread_that_cannot_start_loses_its_lane
 		return
 	}
 	AGAIN :: 35 when ODIN_OS == .Darwin else 11 // `EAGAIN`
+	AGAIN_TEXT :: "Try again" when ODIN_PLATFORM_SUBTARGET == .Android else "Resource temporarily unavailable"
 	exhausted: testkit.Exhausted_Threads
 	if !testkit.threads_exhaust(t, &exhausted) {
 		return
@@ -3069,10 +3070,7 @@ port__worker__worker_codec__transport__a_thread_that_cannot_start_loses_its_lane
 			&logs,
 			.Error,
 			LOG_TARGET_GENERAL,
-			fmt.tprintf(
-				"A tile worker's thread didn't start instance=0 error=Resource temporarily unavailable (os error %d)",
-				AGAIN,
-			),
+			fmt.tprintf("A tile worker's thread didn't start instance=0 error=%s (os error %d)", AGAIN_TEXT, AGAIN),
 		),
 		2,
 	)

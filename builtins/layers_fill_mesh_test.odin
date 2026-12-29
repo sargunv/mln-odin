@@ -919,7 +919,13 @@ when FEATURE_LAYER_FILL {
 			fnv_vertices(&hash_, arc_ends[:])
 			fnv_indexed(&hash_, triangle_indexes[:], triangle_segments[:])
 			fnv_indexed(&hash_, line_indexes[:], line_segments[:])
-			testing.expectf(t, hash_ == next_u64(&fields), "case %d differs", case_)
+			expected_hash := next_u64(&fields)
+			// Android's sines give one of its corners another vertex.
+			same :=
+				testkit.golden_hash(hash_, expected_hash) when ODIN_PLATFORM_SUBTARGET ==
+				.Android else hash_ ==
+				expected_hash
+			testing.expectf(t, same, "case %d differs", case_)
 		}
 		testing.expect_value(t, cases, 240)
 	}

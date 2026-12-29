@@ -417,6 +417,9 @@ exec__pool__tests__a_wait_that_runs_a_task_that_panics_returns :: proc(t: ^testi
 		testing.expect(t, !pool_run_until(&pool, stop_when, &stops))
 		return
 	}
+	if !testkit.require_service(t, testkit.HAS_THREAD_END, "the message of a panic") {
+		return
+	}
 	expect_child_panics(t, #procedure, "a task panicked")
 }
 

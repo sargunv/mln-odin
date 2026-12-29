@@ -124,7 +124,7 @@ port__moltenvk_serves_without_a_drivers_manifest :: proc(t: ^testing.T) {
 }
 
 // Whether the loader reads its environment variables, which on Windows it doesn't in a
-// process that runs as administrator.
+// process that runs as administrator, and Android's never does.
 loader_reads_the_environment :: proc() -> bool {
 	when ODIN_OS == .Windows {
 		token: win32.HANDLE
@@ -135,7 +135,7 @@ loader_reads_the_environment :: proc() -> bool {
 		read := win32.GetTokenInformation(token, .TokenElevation, &elevated, size_of(elevated), &size)
 		return !read || elevated == 0
 	} else {
-		return true
+		return ODIN_PLATFORM_SUBTARGET != .Android
 	}
 }
 

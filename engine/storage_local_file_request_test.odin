@@ -49,7 +49,8 @@ UNREADABLE_ERROR :: os.Platform_Error(1117 when ODIN_OS == .Windows else 5) // `
 @(private = "file")
 UNREADABLE ::
 	"The request could not be performed because of an I/O device error. (os error 1117)" when ODIN_OS ==
-	.Windows else "Input/output error (os error 5)"
+	.Windows else "I/O error (os error 5)" when ODIN_PLATFORM_SUBTARGET ==
+	.Android else "Input/output error (os error 5)"
 
 @(private = "file")
 failing_read :: proc(self: ^Failing, buffer: []u8) -> (n: int, err: os.Error) {

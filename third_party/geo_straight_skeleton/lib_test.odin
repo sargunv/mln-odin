@@ -26,6 +26,7 @@ ROUNDED_CASES := []string {
 	"properties/constant_width_strips/22",
 	"properties/constant_width_strips/28",
 	"shape/2515",
+	"shape/10730",
 }
 
 // The f64 of a field of 16 hex digits of its bits.

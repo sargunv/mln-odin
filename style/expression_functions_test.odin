@@ -1164,8 +1164,8 @@ port__expression__functions__an_undefined_remainder_is_the_c_librarys_nan :: pro
 	value, is_literal := expr_literal_value(&e.expr).(f64)
 	testing.expect(t, is_literal)
 	// x86 gives the sign bit to the NaN of an undefined operation, but Windows' library
-	// returns one without it.
-	SIGNED :: ODIN_ARCH == .amd64 && ODIN_OS != .Windows
+	// and Android's return one without it.
+	SIGNED :: ODIN_ARCH == .amd64 && ODIN_OS != .Windows && ODIN_PLATFORM_SUBTARGET != .Android
 	bits: u64 = 0xfff8_0000_0000_0000 when SIGNED else 0x7ff8_0000_0000_0000
 	testing.expect_value(t, transmute(u64)value, bits)
 }

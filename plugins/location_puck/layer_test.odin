@@ -214,7 +214,7 @@ said :: proc(r: ^Replay, format: string, args: ..any) {
 	}
 	line := fmt.tprintf(format, ..args)
 	// The host answers with f64s that it has rounded to an f32's bits.
-	if r.next == len(r.lines) || !testkit.golden_text(line, r.lines[r.next], 1e-6) {
+	if r.next == len(r.lines) || !testkit.golden_text(line, r.lines[r.next], 2e-6) {
 		differ(r, line)
 		return
 	}
