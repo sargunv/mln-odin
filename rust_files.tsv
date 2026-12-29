@@ -2443,6 +2443,15 @@ third_party/image_webp/vp8_test.odin	image-webp 0.2.4 src/vp8.rs	MIT OR Apache-2
 third_party/image_webp/vp8_test.odin	image-webp 0.2.4 src/vp8_arithmetic_decoder.rs	MIT OR Apache-2.0
 third_party/image_webp/vp8_test.odin	image-webp 0.2.4 src/yuv.rs	MIT OR Apache-2.0
 third_party/image_webp/yuv.odin	image-webp 0.2.4 src/yuv.rs	MIT OR Apache-2.0
+third_party/kurbo/affine.odin	kurbo 0.13.2 src/affine.rs	Apache-2.0 OR MIT
+third_party/kurbo/affine_test.odin	kurbo 0.13.2 src/affine.rs	Apache-2.0 OR MIT
+third_party/kurbo/bezpath.odin	kurbo 0.13.2 src/bezpath.rs	Apache-2.0 OR MIT
+third_party/kurbo/bezpath_test.odin	kurbo 0.13.2 src/bezpath.rs	Apache-2.0 OR MIT
+third_party/kurbo/curves.odin	kurbo 0.13.2 src/line.rs	Apache-2.0 OR MIT
+third_party/kurbo/curves.odin	kurbo 0.13.2 src/quadbez.rs	Apache-2.0 OR MIT
+third_party/kurbo/curves_test.odin	kurbo 0.13.2 src/line.rs	Apache-2.0 OR MIT
+third_party/kurbo/lib.odin	kurbo 0.13.2 src/point.rs	Apache-2.0 OR MIT
+third_party/kurbo/lib.odin	kurbo 0.13.2 src/rect.rs	Apache-2.0 OR MIT
 third_party/mlt_core/codecs_bytes.odin	mlt-core 0.29.0 src/codecs/bytes.rs	MIT OR Apache-2.0
 third_party/mlt_core/codecs_bytes_test.odin	mlt-core 0.29.0 src/codecs/bytes.rs	MIT OR Apache-2.0
 third_party/mlt_core/codecs_fastpfor.odin	mlt-core 0.29.0 src/codecs/fastpfor.rs	MIT OR Apache-2.0
@@ -3149,6 +3158,20 @@ third_party/unicode_segmentation/grapheme.odin	unicode-segmentation 1.14.0 src/t
 third_party/unicode_segmentation/grapheme_test.odin	unicode-segmentation 1.14.0 tests/test.rs	MIT OR Apache-2.0
 third_party/unicode_segmentation/grapheme_test.odin	unicode-segmentation 1.14.0 src/grapheme.rs	MIT OR Apache-2.0
 third_party/unicode_segmentation/lib.odin	unicode-segmentation 1.14.0 src/lib.rs	MIT OR Apache-2.0
+third_party/vello_common/flatten.odin	vello_common 0.5.0 src/flatten.rs	Apache-2.0 OR MIT
+third_party/vello_common/flatten.odin	vello_common 0.5.0 src/flatten_simd.rs	Apache-2.0 OR MIT
+third_party/vello_common/flatten_simd.odin	vello_common 0.5.0 src/flatten_simd.rs	Apache-2.0 OR MIT
+third_party/vello_common/flatten_simd_test.odin	vello_common 0.5.0 src/flatten_simd.rs	Apache-2.0 OR MIT
+third_party/vello_common/level.odin	fearless_simd 1.4.0 src/lib.rs	Apache-2.0 OR MIT
+third_party/vello_common/level_detect_other.odin	fearless_simd 1.4.0 src/lib.rs	Apache-2.0 OR MIT
+third_party/vello_common/level_detect_x86.odin	fearless_simd 1.4.0 src/lib.rs	Apache-2.0 OR MIT
+third_party/vello_common/lib.odin	vello_common 0.5.0 src/geometry.rs	Apache-2.0 OR MIT
+third_party/vello_common/lib.odin	peniko 0.6.1 src/style.rs	Apache-2.0 OR MIT
+third_party/vello_common/strip.odin	vello_common 0.5.0 src/strip.rs	Apache-2.0 OR MIT
+third_party/vello_common/strip_generator.odin	vello_common 0.5.0 src/strip_generator.rs	Apache-2.0 OR MIT
+third_party/vello_common/strip_generator_test.odin	vello_common 0.5.0 src/strip_generator.rs	Apache-2.0 OR MIT
+third_party/vello_common/tile.odin	vello_common 0.5.0 src/tile.rs	Apache-2.0 OR MIT
+third_party/vello_common/tile_test.odin	vello_common 0.5.0 src/tile.rs	Apache-2.0 OR MIT
 third_party/wuff/brotli.odin	wuff 0.2.10 src/brotli/mod.rs	MIT
 third_party/wuff/brotli_rust.odin	wuff 0.2.10 src/brotli/rust.rs	MIT
 third_party/wuff/decompress_woff1.odin	wuff 0.2.10 src/decompress_woff1.rs	MIT
@@ -3341,6 +3364,7 @@ euclid	0.22.14	MIT OR Apache-2.0	third_party/etagere/licenses/euclid/COPYRIGHT t
 fast-mvt	0.8.1	MIT OR Apache-2.0	third_party/fast_mvt/LICENSE-APACHE third_party/fast_mvt/LICENSE-MIT	
 fast_hilbert	2.1.0	MIT	third_party/fast_hilbert/LICENSE	
 fastpfor	0.10.1	MIT OR Apache-2.0	third_party/fastpfor/LICENSE-APACHE third_party/fastpfor/LICENSE-MIT	
+fearless_simd	1.4.0	Apache-2.0 OR MIT	third_party/vello_common/licenses/fearless_simd/LICENSE-APACHE third_party/vello_common/licenses/fearless_simd/LICENSE-MIT	
 font-types	0.12.7	MIT OR Apache-2.0	third_party/font_types/LICENSE-APACHE third_party/font_types/LICENSE-MIT	
 fsst-rs	0.7.0	Apache-2.0	third_party/fsst/LICENSE	
 geo-index	0.4.0	MIT OR Apache-2.0	third_party/geo_index/LICENSE_APACHE third_party/geo_index/LICENSE_MIT	
@@ -3360,6 +3384,7 @@ i_shape	5.0.0	MIT	third_party/i_shape/LICENSE
 i_tree	0.20.0	MIT	third_party/i_tree/LICENSE	
 image-webp	0.2.4	MIT OR Apache-2.0	third_party/image_webp/LICENSE-APACHE third_party/image_webp/LICENSE-MIT	
 integer-encoding	4.1.0	MIT	third_party/mlt_core/licenses/integer-encoding/LICENSE	
+kurbo	0.13.2	Apache-2.0 OR MIT	third_party/kurbo/LICENSE-APACHE third_party/kurbo/LICENSE-MIT	
 libc	0.2.191	MIT OR Apache-2.0	sys/darwin/licenses/libc/LICENSE-APACHE sys/darwin/licenses/libc/LICENSE-MIT	
 libm	0.2.16	MIT	third_party/i_float/licenses/libm/LICENSE.txt	
 libsqlite3-sys	0.38.2	MIT	sys/sqlite3/licenses/libsqlite3-sys/LICENSE	
@@ -3369,6 +3394,7 @@ objc2-core-video	0.3.2	Zlib OR Apache-2.0 OR MIT	sys/darwin/licenses/objc2/LICEN
 objc2-io-surface	0.3.2	Zlib OR Apache-2.0 OR MIT	sys/darwin/licenses/objc2/LICENSE-MIT sys/darwin/licenses/objc2/LICENSE.md	LICENSE.md is its repository's at 7b1abfd75 and has no license's text: LICENSE-MIT is the standard text with objc2's author
 opening-hours	2.1.6	MIT OR Apache-2.0	third_party/opening_hours/LICENSE-APACHE third_party/opening_hours/LICENSE-MIT	
 opening-hours-syntax	2.1.6	MIT OR Apache-2.0	third_party/opening_hours_syntax/LICENSE-APACHE third_party/opening_hours_syntax/LICENSE-MIT	
+peniko	0.6.1	Apache-2.0 OR MIT	third_party/vello_common/licenses/peniko/LICENSE-APACHE third_party/vello_common/licenses/peniko/LICENSE-MIT	
 percent-encoding	2.3.2	MIT OR Apache-2.0	third_party/percent_encoding/LICENSE-APACHE third_party/percent_encoding/LICENSE-MIT	
 pest	2.9.7	MIT OR Apache-2.0	third_party/opening_hours_syntax/licenses/pest/LICENSE-APACHE third_party/opening_hours_syntax/licenses/pest/LICENSE-MIT	
 pmtiles	0.28.1	MIT OR Apache-2.0	third_party/pmtiles/LICENSE-APACHE third_party/pmtiles/LICENSE-MIT	
@@ -3394,5 +3420,6 @@ unicode-linebreak	0.1.5	Apache-2.0	third_party/unicode_linebreak/LICENSE tools/u
 unicode-properties	0.1.5	(MIT OR Apache-2.0) AND Unicode-3.0	third_party/unicode_properties/COPYRIGHT third_party/unicode_properties/LICENSE-APACHE third_party/unicode_properties/LICENSE-MIT third_party/unicode_properties/LICENSE-UNICODE tools/unicode_tables/licenses/unicode-properties/COPYRIGHT tools/unicode_tables/licenses/unicode-properties/LICENSE-APACHE tools/unicode_tables/licenses/unicode-properties/LICENSE-MIT tools/unicode_tables/licenses/unicode-properties/LICENSE-UNICODE	
 unicode-segmentation	1.14.0	MIT OR Apache-2.0	third_party/unicode_segmentation/COPYRIGHT third_party/unicode_segmentation/LICENSE-APACHE third_party/unicode_segmentation/LICENSE-MIT tools/unicode_tables/licenses/unicode-segmentation/COPYRIGHT tools/unicode_tables/licenses/unicode-segmentation/LICENSE-APACHE tools/unicode_tables/licenses/unicode-segmentation/LICENSE-MIT	
 union-find	0.4.4	MIT OR Apache-2.0	third_party/mlt_core/licenses/union-find/LICENSE-APACHE third_party/mlt_core/licenses/union-find/LICENSE-MIT	
+vello_common	0.5.0	Apache-2.0 OR MIT	third_party/vello_common/LICENSE-APACHE third_party/vello_common/LICENSE-MIT	
 wuff	0.2.10	MIT	third_party/wuff/LICENSE	from its repository at 0bb77cb34: the published crate has no license file
 zigzag	0.1.0	MIT	third_party/mlt_core/licenses/zigzag/LICENSE	

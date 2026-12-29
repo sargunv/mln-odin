@@ -262,6 +262,13 @@
     "test_only": ["support/testkit"]
   },
   {
+    "dir": "third_party/kurbo",
+    "kind": "dep",
+    "layer": 1,
+    "depends_on": ["support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
     "dir": "third_party/opening_hours_syntax",
     "kind": "dep",
     "layer": 1,
@@ -533,6 +540,13 @@
       "support/testkit",
       "third_party/font_types"
     ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "third_party/vello_common",
+    "kind": "dep",
+    "layer": 2,
+    "depends_on": ["support", "support/testkit", "third_party/kurbo"],
     "test_only": ["support/testkit"]
   },
   {

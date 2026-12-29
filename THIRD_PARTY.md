@@ -49,6 +49,7 @@ about them.
 | `third_party/i_shape`               | `i_shape` 5.0.0                         | MIT                                                     | <https://github.com/iShape-Rust/i_shape>              |
 | `third_party/i_tree`                | `i_tree` 0.20.0                         | MIT                                                     | <https://github.com/iShape-Rust/iTree>                |
 | `third_party/image_webp`            | `image-webp` 0.2.4                      | MIT OR Apache-2.0                                       | <https://github.com/image-rs/image-webp>              |
+| `third_party/kurbo`                 | `kurbo` 0.13.2                          | Apache-2.0 OR MIT                                       | <https://github.com/linebender/kurbo>                 |
 | `third_party/mlt_core`              | `mlt-core` 0.29.0                       | MIT OR Apache-2.0                                       | <https://github.com/maplibre/maplibre-tile-spec>      |
 | `third_party/mlt_core`              | `hilbert_2d` 1.1.0                      | MIT OR Apache-2.0                                       | <https://github.com/hbertoduarte/hilbert_2d>          |
 | `third_party/mlt_core`              | `integer-encoding` 4.1.0                | MIT                                                     | <https://github.com/dermesser/integer-encoding-rs>    |
@@ -75,6 +76,9 @@ about them.
 | `third_party/unicode_linebreak`     | `unicode-linebreak` 0.1.5               | Apache-2.0                                              | <https://github.com/axelf4/unicode-linebreak>         |
 | `third_party/unicode_properties`    | `unicode-properties` 0.1.5              | (MIT OR Apache-2.0) AND Unicode-3.0                     | <https://github.com/unicode-rs/unicode-properties>    |
 | `third_party/unicode_segmentation`  | `unicode-segmentation` 1.14.0           | MIT OR Apache-2.0                                       | <https://github.com/unicode-rs/unicode-segmentation>  |
+| `third_party/vello_common`          | `vello_common` 0.5.0                    | Apache-2.0 OR MIT                                       | <https://github.com/linebender/vello>                 |
+| `third_party/vello_common`          | `fearless_simd` 1.4.0                   | Apache-2.0 OR MIT                                       | <https://github.com/linebender/fearless_simd>         |
+| `third_party/vello_common`          | `peniko` 0.6.1                          | Apache-2.0 OR MIT                                       | <https://github.com/linebender/peniko>                |
 | `third_party/wuff`                  | `wuff` 0.2.10                           | MIT                                                     | <https://github.com/nicoburns/wuff>                   |
 | `support`                           | `objc2` 0.6.5                           | MIT                                                     | <https://github.com/madsmtm/objc2>                    |
 | `support`                           | Rust's `core`, `alloc` and `std` 1.99.1 | MIT OR Apache-2.0, and Unicode-3.0 for core/src/unicode | <https://github.com/rust-lang/rust>                   |
