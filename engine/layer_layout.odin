@@ -238,7 +238,7 @@ selection_indexes :: proc(
 ) {
 	candidates := selection_candidates(self, tile_layer_len(layer))
 	indexes = make([dynamic]int, allocator)
-	if self.selected != nil {
+	if self.selected != nil || self.filter.expression == nil {
 		for index in candidates_next(&candidates) {
 			append(&indexes, index)
 		}

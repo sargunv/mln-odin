@@ -12,14 +12,30 @@ import "mln:support"
 // that sorts its features by key, which the spec's `sorted` asks for, sorts
 // them once it has accepted them all.
 //
-// A `mln_engine.Tile_Layer` borrows its tile data, so the layout keeps the
-// feature *indices* it accepted (`Pattern_Feature.i`) and gets the features
-// again when it builds the bucket.
+// A `mln_engine.Tile_Layer` borrows its tile data, so the layout keeps feature
+// indices and gets the features when it builds the bucket.
 
-// A feature the filter accepted. The feature itself is read from the source
-// layer again (see the file comment).
-//
-// Free it with `pattern_feature_destroy`.
+// The features that a layout selected. Only sorting and data-driven patterns
+// need more than their indexes.
+@(private = "file")
+Features :: union #no_nil {
+	[dynamic]int, // Owned.
+	[dynamic]Pattern_Feature, // Owned.
+}
+
+@(private = "file")
+features_destroy :: proc(self: ^Features) {
+	switch &features in self {
+	case [dynamic]int:
+		delete(features)
+	case [dynamic]Pattern_Feature:
+		support.destroy_list(&features, pattern_feature_destroy)
+	}
+	self^ = {}
+}
+
+// A selected feature with what the layout evaluated of it. Free it with
+// `pattern_feature_destroy`.
 @(private)
 Pattern_Feature :: struct {
 	i:        int,
@@ -91,15 +107,15 @@ pattern_feature_destroy :: proc(self: ^Pattern_Feature) {
 // `pattern_layout_destroy`.
 @(private)
 Pattern_Layout :: struct($S: typeid) {
-	features: [dynamic]Pattern_Feature, // Owned.
-	layout:   intrinsics.type_field_type(S, "layout"), // Owned, from the allocator of `features`.
+	features:  Features, // Owned.
+	layout:    intrinsics.type_field_type(S, "layout"), // Owned, from `allocator`.
+	allocator: runtime.Allocator,
 }
 
 @(private)
 pattern_layout_destroy :: proc(self: ^Pattern_Layout($S)) {
-	allocator := self.features.allocator if self.features.allocator.procedure != nil else context.allocator
-	support.destroy_list(&self.features, pattern_feature_destroy)
-	pattern_layout_spec_destroy_layout(S, &self.layout, allocator)
+	features_destroy(&self.features)
+	pattern_layout_spec_destroy_layout(S, &self.layout, self.allocator)
 	self^ = {}
 }
 
@@ -160,29 +176,46 @@ pattern_layout_make :: proc(
 	world := &cx.parameters.bucket_parameters.world
 	parameters := mln_engine.layout_cx_parameters(cx)
 	defer mln_style.property_evaluation_parameters_destroy(&parameters)
+	layout.allocator = context.allocator
 	layout.layout = pattern_layout_spec_evaluate_layout(S, group[0], &parameters)
 
-	has_pattern := uses_pattern(S, group)
+	Data_Driven :: struct {
+		layer_id: string, // Borrowed from the group.
+		pattern:  ^mln_style.Evaluated(mln_style.Expression_Image), // Borrowed from the group.
+	}
+	data_driven := make([dynamic]Data_Driven)
+	defer delete(data_driven)
 	for layer_properties in group {
 		pattern_property := pattern_layout_spec_pattern_property(S, layer_properties)
-		constant_pattern := mln_style.evaluated_faded(pattern_property)
-		// Add the constant pattern dependencies.
-		if mln_style.evaluated_is_constant(pattern_property) && constant_pattern.to.image_id != "" {
-			mln_engine.layout_cx_need_image(cx, constant_pattern.to.image_id, .Pattern)
-			mln_engine.layout_cx_need_image(cx, constant_pattern.from.image_id, .Pattern)
+		if mln_style.evaluated_is_constant(pattern_property) {
+			pattern := mln_style.evaluated_faded(pattern_property)
+			if pattern.to.image_id != "" {
+				mln_engine.layout_cx_need_image(cx, pattern.to.image_id, .Pattern)
+				mln_engine.layout_cx_need_image(cx, pattern.from.image_id, .Pattern)
+			}
+		} else {
+			append(&data_driven, Data_Driven{layer_properties.style.id, pattern_property})
 		}
 	}
-	layer_properties_map := mln_engine.layers_by_id(group)
-	defer mln_style.sorted_map_destroy(&layer_properties_map)
-
-	layout.features = make([dynamic]Pattern_Feature)
 	context_ := mln_engine.layout_cx_filter_context(cx)
 	selection := mln_engine.layout_cx_select(cx, &tile_layer, context_)
 	defer mln_engine.selection_destroy(&selection)
+	if !sorted && len(data_driven) == 0 {
+		indexes, indexes_err := mln_engine.selection_indexes(&selection, &tile_layer)
+		if indexes_err != nil {
+			pattern_layout_destroy(&layout)
+			return {}, indexes_err
+		}
+		layout.features = indexes
+		return layout, nil
+	}
+
+	features := make([dynamic]Pattern_Feature)
 	candidates := mln_engine.selection_candidates(&selection, mln_engine.tile_layer_len(&tile_layer))
 	for i in mln_engine.candidates_next(&candidates) {
 		feature, feature_err := mln_engine.tile_layer_feature(&tile_layer, i)
 		if feature_err != nil {
+			support.destroy_list(&features, pattern_feature_destroy)
 			pattern_layout_destroy(&layout)
 			return {}, mln_engine.error_from_tile_error(feature_err)
 		}
@@ -192,46 +225,35 @@ pattern_layout_make :: proc(
 			continue
 		}
 		pattern_dependency_map := make(mln_engine.Pattern_Layer_Map)
-		if has_pattern {
-			for layer_properties in group {
-				layer_id := layer_properties.style.id
-				properties := mln_style.sorted_map_get(&layer_properties_map, layer_id) or_continue
-				pattern_property := pattern_layout_spec_pattern_property(S, properties^)
-				if mln_style.evaluated_is_constant(pattern_property) {
-					continue
+		for layer in data_driven {
+			patterns: [3]mln_style.Faded(mln_style.Expression_Image)
+			defer for &pattern in patterns {
+				mln_style.faded_destroy(&pattern)
+			}
+			for at, k in ([3]f64{zoom - 1.0, zoom, zoom + 1.0}) {
+				feature_context := mln_style.Evaluation_Context {
+					zoom               = at,
+					feature            = &feature.geometry_tile_feature,
+					available_images   = available_images,
+					unavailable_images = unavailable_images,
+					canonical          = &canonical,
+					world              = world,
 				}
-				// For layers with non-data-constant pattern
-				// properties, evaluate their expression and add
-				// the patterns to the dependency vector
-				patterns: [3]mln_style.Faded(mln_style.Expression_Image)
-				defer for &pattern in patterns {
-					mln_style.faded_destroy(&pattern)
-				}
-				for at, k in ([3]f64{zoom - 1.0, zoom, zoom + 1.0}) {
-					feature_context := mln_style.Evaluation_Context {
-						zoom               = at,
-						feature            = &feature.geometry_tile_feature,
-						available_images   = available_images,
-						unavailable_images = unavailable_images,
-						canonical          = &canonical,
-						world              = world,
-					}
-					patterns[k] = mln_style.evaluated_evaluate_faded(pattern_property, &feature_context)
-				}
+				patterns[k] = mln_style.evaluated_evaluate_faded(layer.pattern, &feature_context)
+			}
 
-				// An empty pattern name means no pattern, so it is not an
-				// image dependency.
-				for &pattern in patterns {
-					if !mln_style.expression_image_is_empty(&pattern.to) {
-						mln_engine.layout_cx_need_image(cx, pattern.to.image_id, .Pattern)
-					}
+			// An empty pattern name means no pattern, so it is not an
+			// image dependency.
+			for &pattern in patterns {
+				if !mln_style.expression_image_is_empty(&pattern.to) {
+					mln_engine.layout_cx_need_image(cx, pattern.to.image_id, .Pattern)
 				}
-				if layer_id not_in pattern_dependency_map {
-					pattern_dependency_map[strings.clone(layer_id)] = {
-						min = strings.clone(patterns[0].to.image_id),
-						mid = strings.clone(patterns[1].to.image_id),
-						max = strings.clone(patterns[2].to.image_id),
-					}
+			}
+			if layer.layer_id not_in pattern_dependency_map {
+				pattern_dependency_map[strings.clone(layer.layer_id)] = {
+					min = strings.clone(patterns[0].to.image_id),
+					mid = strings.clone(patterns[1].to.image_id),
+					max = strings.clone(patterns[2].to.image_id),
 				}
 			}
 		}
@@ -247,12 +269,13 @@ pattern_layout_make :: proc(
 				world,
 			)
 		}
-		append(&layout.features, Pattern_Feature{i = i, sort_key = sort_key, patterns = pattern_dependency_map})
+		append(&features, Pattern_Feature{i = i, sort_key = sort_key, patterns = pattern_dependency_map})
 	}
 	if sorted {
-		sort_by_sort_key(layout.features[:], proc(f: ^Pattern_Feature) -> f32 {return f.sort_key})
+		sort_by_sort_key(features[:], proc(f: ^Pattern_Feature) -> f32 {return f.sort_key})
 	}
 
+	layout.features = features
 	return layout, nil
 }
 
@@ -291,12 +314,35 @@ pattern_layout_build :: proc(
 
 	tessellator := shared_tessellator_take()
 	defer shared_tessellator_put(&tessellator)
-	for &pattern_feature in self.features {
-		build_err := pattern_layout_build_feature(S, &built, cx, &source_layer, &pattern_feature, &tessellator)
-		if build_err != nil {
-			pattern_bucket_destroy(&built)
-			return {}, false, build_err
+	build_err: mln_style.Error
+	switch &features in self.features {
+	case [dynamic]int:
+		none: mln_engine.Pattern_Layer_Map
+		for i in features {
+			build_err = pattern_layout_build_feature(S, &built, cx, &source_layer, i, &none, &tessellator)
+			if build_err != nil {
+				break
+			}
 		}
+	case [dynamic]Pattern_Feature:
+		for &feature in features {
+			build_err = pattern_layout_build_feature(
+				S,
+				&built,
+				cx,
+				&source_layer,
+				feature.i,
+				&feature.patterns,
+				&tessellator,
+			)
+			if build_err != nil {
+				break
+			}
+		}
+	}
+	if build_err != nil {
+		pattern_bucket_destroy(&built)
+		return {}, false, build_err
 	}
 	if !pattern_layout_spec_has_data(S, &built) {
 		pattern_bucket_destroy(&built)
@@ -319,25 +365,28 @@ record_sdf_pattern :: proc(
 	}
 }
 
-// Adds `pattern_feature`, a feature of `source_layer`, to `bucket`. The error
-// lives in temp memory.
+// Adds the feature at `i` of `source_layer`, with the `patterns` of its layers,
+// to `bucket`, if the layer type draws its kind of geometry. The error lives in
+// temp memory.
 @(private = "file")
 pattern_layout_build_feature :: proc(
 	$S: typeid,
 	bucket: ^$B,
 	cx: ^mln_engine.Build_Cx($T),
 	source_layer: ^mln_engine.Tile_Layer,
-	pattern_feature: ^Pattern_Feature,
+	i: int,
+	patterns: ^mln_engine.Pattern_Layer_Map,
 	tessellator: ^Tessellator,
 ) -> mln_style.Error {
 	pattern_positions := mln_engine.build_cx_pattern_positions(cx)
-	i := pattern_feature.i
 	feature, feature_err := mln_engine.tile_layer_feature(source_layer, i)
 	if feature_err != nil {
 		return mln_engine.error_from_tile_error(feature_err)
 	}
 	defer mln_engine.tile_data_feature_destroy(&feature)
-	patterns := &pattern_feature.patterns
+	if !pattern_layout_spec_draws(S, &feature.geometry_tile_feature) {
+		return nil
+	}
 	// The geometry decodes into temp memory: given back after each feature, but
 	// for an error, which lives there.
 	temp: runtime.Arena_Temp
