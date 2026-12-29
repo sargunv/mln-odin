@@ -1563,7 +1563,13 @@ android_run() {
 	for variable in $(env | sed -nE 's/^(MLN_[A-Z0-9_]*)=.*/\1/p'); do
 		line="$line $variable='$(printenv "$variable")'"
 	done
-	line="$line $ANDROID_DIR/host/launcher.sh $at/$(basename "$program")"
+	# The script beside the library, which the program runs too to have itself started
+	# once more (support/test_host).
+	script=$(basename "$program" .so)
+	mkdir -p "$T/android"
+	printf '#!/system/bin/sh\nexec %s/host/launcher.sh "$0.so" "$@"\n' "$ANDROID_DIR" >"$T/android/$script"
+	chmod 755 "$T/android/$script"
+	line="$line $at/$script"
 	output="" previous=""
 	for a in "$@"; do
 		case $previous$a in
@@ -1575,7 +1581,7 @@ android_run() {
 		line="$line '$(printf %s "$a" | sed "s/'/'\\\\''/g")'"
 	done
 	on_android mkdir -p "$at"
-	"$ADB" -s "$ANDROID_DEVICE" push -q "$program" "$at/" || return
+	"$ADB" -s "$ANDROID_DEVICE" push -q "$program" "$T/android/$script" "$at/" || return
 	ended=0
 	on_android "cd $dir && $line" </dev/null || ended=$?
 	if [ -n "$output" ]; then
