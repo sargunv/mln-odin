@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+#MISE description="Compare maps that the web page draws in a headless Chrome with this system's renders of them"
+#MISE depends=["deps:style-spec"]
+#USAGE flag "--release" help="Check the optimized module"
+#USAGE arg "[args]..." var=#true help="Arguments to the check, such as `--filter real-world --gpu`"
+# The frames and the images of those that differ go to target/web-check.
+# MLN_CHROME names the browser; without it, one that is installed is used.
+set -euo pipefail
+eval "set -- ${usage_args:-}"
+if [[ ${usage_release:-false} == true ]]; then
+    set -- --release "$@"
+fi
+exec sh build.sh web-check "$@"

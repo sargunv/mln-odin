@@ -6,6 +6,7 @@
 import { webgpuImports } from "./mln/backends/webgpu/webgpu.js";
 import { engineImports } from "./mln/engine/web.js";
 import { start } from "./mln/sys/web/module.js";
+import { Questions } from "./questions.js";
 
 // How the module numbers what the DOM names (main_js.odin).
 const pointerKinds = { mouse: 0, touch: 1, pen: 2 };
@@ -23,13 +24,17 @@ let measuring = false;
 let drawnAt = null; // When the animation frame right before this one began, if it drew.
 // The style's document, fetched while the module compiles, by its URL.
 const preloaded = new Map();
+let questions; // What examples/web/check asked of the map.
 
 const { promise: attached, resolve: attach } = Promise.withResolvers();
 const mapImports = () => ({
   mln_example_web: {
     started: (error, size) => attach(module.text(error, size)),
     frame_wanted: requestFrame,
-    camera_moved: (...camera) => postMessage({ type: "camera", camera }),
+    camera_moved(...camera) {
+      questions.cameraMoved(camera);
+      postMessage({ type: "camera", camera });
+    },
     box_changed: (shown, x0, y0, x1, y1) => postMessage({ type: "box", box: shown ? [x0, y0, x1, y1] : null }),
     attributions_changed: (text, size) =>
       postMessage({ type: "attributions", lines: module.text(text, size).split("\n").filter(Boolean) }),
@@ -45,8 +50,9 @@ onmessage = ({ data }) => {
   else queue.push(data);
 };
 
-async function run({ compiled, canvas, width, height, ratio, style, camera, measure }) {
+async function run({ compiled, canvas, width, height, ratio, style, camera, measure, checked }) {
   measuring = measure;
+  questions = new Questions(canvas, (answer, moved) => postMessage({ type: "answer", ...answer }, moved));
   if (style.url) preloaded.set(style.url, fetch(style.url));
   const engine = (made) =>
     engineImports(made, {
@@ -62,7 +68,7 @@ async function run({ compiled, canvas, width, height, ratio, style, camera, meas
     return mapImports();
   };
   await start(compiled, { imports: [engine, webgpuImports, held] });
-  module.exports.map_start(module.store(canvas), width, height, ratio);
+  module.exports.map_start(module.store(canvas), width, height, ratio, checked);
   const error = await attached;
   if (error) {
     postMessage({ type: "failed", reason: "unsupported", text: error });
@@ -112,6 +118,9 @@ function handle(data) {
       break;
     case "style":
       setStyle(data.style);
+      break;
+    case "question":
+      questions.ask(map, data);
       break;
     case "jump":
       map.map_jump_to(...data.camera);
@@ -167,6 +176,8 @@ function frame(time) {
       postMessage({ type: "frame", interval, took: performance.now() - began });
     }
     drawnAt = outcome === DRAWN ? time : null;
+    questions.answer(map, outcome === DRAWN);
+    if (questions.pending) requestFrame();
     schedule(map.map_next_frame());
     if (frameRequest === 0) drawnAt = null;
   });

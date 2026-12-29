@@ -20,7 +20,7 @@ odin = "dev-2026-12"
 ols = "dev-2026-12"
 # Builds the C ABI suite.
 "aqua:Kitware/CMake" = "4.5.1"
-# For the WebAssembly builds (`mise run wasm`, `wasm-test`): the linker, the
+# For the WebAssembly builds (`mise run wasm`, `wasm-test`, `web-check`): the linker, the
 # optimizer, and what runs their checks.
 "conda:lld" = "23.1.7"
 "aqua:WebAssembly/binaryen" = { version = "133", os = ["macos", "windows", "linux/x64"] }

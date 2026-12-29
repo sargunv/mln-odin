@@ -1,0 +1,159 @@
+// Checks the page of `build.sh web` in a headless Chrome, without a network: loads views
+// of the render suites' fixtures (views.js) in the page, reads each frame back in the
+// page, and compares it with the render suite's runner's render of the same view on this
+// system's backend, as the render tests compare images. The interaction views drag on
+// the map before their frame, over a slow network. It fails when a frame differs by more
+// than its view allows, or when the page, its Web Worker or the runner reports an error.
+//
+// Then it has the map's module panic, and fails unless the page stops and shows that, and
+// crashes the browser's GPU process, and fails unless the page loads again and draws the
+// same frame.
+//
+//   node check.js --chrome <program> --page <directory> --runner <program>
+//                 --output <directory> [options]
+//
+//   --page <directory>     what `build.sh web` wrote
+//   --runner <program>     the build of tools/render_test/main
+//   --output <directory>   where the views, the frames, the results and the images of
+//                          those that differ go, in place of an earlier run's
+//   --filter <pattern>     only the views whose names match, and no further checks
+//   --gpu                  Chrome draws on the machine's GPU, not on SwiftShader, which it
+//                          bundles, so that the frames don't depend on the machine
+//   --verbose              prints the pages' and the workers' consoles
+//
+// A headless Chrome composites WebGPU's canvases as white, so no screenshot would do.
+
+import { existsSync } from "node:fs";
+import { rm } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+
+import { launch } from "./browser.js";
+import { openFixtures } from "./fixtures.js";
+import { refetches } from "./interactions.js";
+import { renderNative, writeTest } from "./native.js";
+import { checkLostDevice, checkPanic, firstLines, load, webgpuAdapter } from "./page.js";
+import { startServer } from "./server.js";
+import { selectViews } from "./views.js";
+
+const { values: options } = parseArgs({
+  options: {
+    chrome: { type: "string" },
+    page: { type: "string" },
+    runner: { type: "string" },
+    output: { type: "string" },
+    filter: { type: "string", default: "" },
+    gpu: { type: "boolean", default: false },
+    verbose: { type: "boolean", default: false },
+  },
+});
+for (const name of ["chrome", "page", "runner", "output"]) {
+  if (!options[name]) throw new Error(`--${name} is missing (the comment at the top of check.js)`);
+}
+const output = resolve(options.output);
+
+// The render suites, whose tests the views are, and the directories of their fixtures, as
+// the suites' manifests name them.
+const testdata = fileURLToPath(new URL("../../../upstream/tools/render-test/testdata", import.meta.url));
+const suites = ["mln-rs", "style-spec"].map((suite) => join(testdata, suite));
+const assets = ["assets", "style-spec/assets", "mln-rs/assets"].map((directory) => join(testdata, directory));
+for (const directory of assets) if (!existsSync(directory)) throw new Error(`no ${directory}`);
+
+const percent = (share) => (share === 0 ? "none" : `${(share * 100).toFixed(3)}%`);
+
+const fixtures = openFixtures(assets);
+const views = selectViews(options.filter, { suites, fixtures });
+const server = await startServer({ page: resolve(options.page), views, fixtures });
+let browser;
+try {
+  browser = await launch(options.chrome, { softwareGpu: !options.gpu, verbose: options.verbose });
+  process.exitCode = (await run({ browser, server })) ? 0 : 1;
+} catch (error) {
+  console.error(error.stack);
+  process.exitCode = 1;
+} finally {
+  await browser?.close();
+  server.close();
+}
+
+// Returns whether everything passed, after a last line that sums it up.
+async function run(context) {
+  const adapter = await webgpuAdapter(context);
+  console.log(`${browser.name}, whose WebGPU adapter is ${adapter ?? "missing"}`);
+  if (!adapter) throw new Error(`${browser.name} has no WebGPU`);
+  if (!options.gpu && !adapter.includes("swiftshader")) throw new Error("the adapter is not SwiftShader");
+
+  const { failures, compared, largest } = await compare(context);
+  if (!options.filter) {
+    const checks = [
+      ["a panic", "the page stops and shows it", checkPanic],
+      ["a lost device", "the page loads again and draws the same frame, and stops at a second loss", checkLostDevice],
+    ];
+    for (const [name, passes, check] of checks) {
+      const failure = await check(context, views[0]);
+      console.log(`${name}: ${failure ?? passes}`);
+      if (failure) failures.push(`${name}: ${failure}`);
+    }
+  }
+  if (failures.length > 0) console.log(`\nfailed:\n  ${failures.join("\n  ")}\n`);
+  let farthest = "";
+  if (largest?.difference === 0) farthest = ", and no pixel differs";
+  else if (largest) farthest = `, and at most ${percent(largest.difference)} of the pixels differ (${largest.name})`;
+  console.log(
+    `${compared} views of ${views.length} compared${farthest}${failures.length > 0 ? `; ${failures.length} failures` : ""}`,
+  );
+  return failures.length === 0;
+}
+
+// Loads every view, then compares the frames with the runner's renders. Resolves to what
+// failed, how many views were compared, and the one that differed most.
+async function compare(context) {
+  for (const directory of ["tests", "results"]) await rm(join(output, directory), { recursive: true, force: true });
+  const failures = [];
+  const written = [];
+  for (const view of views) {
+    const missing = server.beginView({ slow: view.interaction !== undefined });
+    const { took, frame, camera, fetches, errors, failure } = await load(context, view);
+    server.endView();
+    const said = [failure ?? `loaded in ${Math.round(took)} ms`];
+    if (view.interaction && !failure) said.push(`after the ${view.interaction} ${refetches(fetches)} fetches were again`);
+    if (missing.length > 0) said.push(`${missing.length} files not in the fixtures`);
+    console.log(`${view.name}: ${[said.join(", "), ...errors.map(firstLines)].join("\n  ")}`);
+    if (options.verbose && missing.length > 0) console.error(`  not in the fixtures: ${missing.join(", ")}`);
+    if (failure || errors.length > 0) failures.push(`${view.name}: ${failure ?? `${errors.length} errors`}`);
+    if (failure) continue;
+    let { style } = view;
+    if (camera) {
+      // The interaction's frame is of the camera it left the map at.
+      const [latitude, longitude, zoom, bearing, pitch] = camera;
+      style = { ...style, center: [longitude, latitude], zoom, bearing, pitch };
+    }
+    await writeTest(output, view.name, style, frame);
+    written.push(view);
+  }
+  if (written.length === 0) return { failures, compared: 0 };
+
+  const { said, results } = await renderNative({ output, runner: options.runner, assets });
+  if (!results) {
+    console.log(said);
+    return { failures: [...failures, "the runner wrote no results"], compared: 0 };
+  }
+  console.log(`\nthe page's frames against the runner's, in ${output}:`);
+  let largest;
+  let compared = 0;
+  for (const { name, allowed } of written) {
+    const { status, difference, error } = results.get(name) ?? { error: "not rendered" };
+    if (typeof difference !== "number") {
+      console.log(`  ${name}: ${error}`);
+      failures.push(`${name}: the runner: ${error}`);
+      continue;
+    }
+    compared += 1;
+    const line = `${percent(difference)} of the pixels differ, at most ${percent(allowed)} may`;
+    console.log(`  ${name}: ${line}`);
+    if (status !== "Passed" || difference > allowed) failures.push(`${name}: ${line}`);
+    if (!largest || difference > largest.difference) largest = { name, difference };
+  }
+  return { failures, compared, largest };
+}

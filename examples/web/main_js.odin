@@ -89,10 +89,13 @@ main :: proc() {
 // Makes the map, `width * height` CSS pixels at `pixel_ratio`, and attaches it to
 // `canvas`. `started` tells the end, on a later turn of the event loop unless it
 // fails at once. Takes ownership of `canvas`.
+//
+// A `checked` map can be compared with a render test's: its glyphs come from the style
+// alone, and it tilts to `MAX_PITCH` at every zoom.
 @(export, private = "file")
-map_start :: proc "c" (canvas: web.Object, width, height: u32, pixel_ratio: f64) {
+map_start :: proc "c" (canvas: web.Object, width, height: u32, pixel_ratio: f64, checked: b32) {
 	context = support.thread_context(support.process_allocator())
-	if err := start(canvas, {max(width, 1), max(height, 1)}, pixel_ratio); err != nil {
+	if err := start(canvas, {max(width, 1), max(height, 1)}, pixel_ratio, bool(checked)); err != nil {
 		started(raw_data(err.message), i32(len(err.message)))
 	}
 }
@@ -100,7 +103,7 @@ map_start :: proc "c" (canvas: web.Object, width, height: u32, pixel_ratio: f64)
 // Leaves what it made of the map when it fails, as the page then lets the whole
 // module go. The error lives in temp memory.
 @(private = "file")
-start :: proc(canvas: web.Object, size: mln_style.Size, pixel_ratio: f64) -> (err: mln_style.Error) {
+start :: proc(canvas: web.Object, size: mln_style.Size, pixel_ratio: f64, checked: bool) -> (err: mln_style.Error) {
 	surface := mln_engine.device_surface_web_canvas(canvas) or_return
 	self := new(Web_Map)
 	self.pointers = make([dynamic]u32)
@@ -110,12 +113,22 @@ start :: proc(canvas: web.Object, size: mln_style.Size, pixel_ratio: f64) -> (er
 	map_options := mln_engine.MAP_OPTIONS_DEFAULT
 	map_options.size = size
 	map_options.scale_factor = pixel_ratio
+	map_options.local_ideographs = !checked
+	map_options.system_fonts = !checked
 	made := mln_engine.context_create_map(&self.context_, map_options) or_return
 	self.gestures = mln_engine.gesture_recognizer_make(made, mln_engine.map_destroy)
 	map_ := &self.gestures.camera
-	log_failure(
-		mln_engine.map_set_camera_settings(map_, &{max_pitch = mln_engine.pitch_limit_default_with_max(MAX_PITCH)}),
-	)
+	settings := mln_engine.Camera_Settings_Options {
+		max_pitch = mln_engine.pitch_limit_default_with_max(MAX_PITCH),
+	}
+	if checked {
+		settings = {
+			max_pitch  = mln_engine.Pitch_Limit(MAX_PITCH),
+			bearing    = mln_engine.Bearing_Limit(mln_engine.Bearing_Limit_Free{}),
+			elasticity = mln_engine.CAMERA_ELASTICITY_NONE,
+		}
+	}
+	log_failure(mln_engine.map_set_camera_settings(map_, &settings))
 	mln_engine.map_set_waker(map_, support.arc_closure_from_proc(proc(env: rawptr) {frame_wanted()}))
 	mln_engine.map_set_target_async(map_, mln_engine.Map_Target_Surface{size = size, surface = surface}, {
 		call = proc(env: rawptr, err: mln_style.Error) {
@@ -305,6 +318,30 @@ map_next_frame :: proc "c" () -> f64 {
 		}
 	}
 	return next
+}
+
+// What examples/web/check asks for, which page/questions.js answers.
+
+// Has the next animation frame draw, also when nothing changed.
+@(export, private = "file")
+map_redraw :: proc "c" () {
+	web_map.force = true
+}
+
+// Whether the style and every tile and resource that the view needs are loaded and
+// drawn.
+@(export, private = "file")
+map_is_loaded :: proc "c" () -> b32 {
+	context = support.thread_context(support.process_allocator())
+	snapshot := mln_engine.map_snapshot(&web_map.gestures.camera)
+	defer mln_engine.map_snapshot_destroy(&snapshot)
+	return b32(snapshot.fully_loaded)
+}
+
+@(export, private = "file")
+map_panic :: proc "c" () {
+	context = support.thread_context(support.process_allocator())
+	panic("the page was asked for this panic")
 }
 
 // Takes what the map reports, and tells the script what the page shows of it.

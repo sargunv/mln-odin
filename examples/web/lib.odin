@@ -7,5 +7,6 @@
 // on the page's canvas, feeds it the page's input, which moves the camera through
 // `mln_engine`'s gesture recognizer, and draws in the worker's animation frames.
 // The page (page/main.js) has the style picker, the buttons and the camera in its
-// URL.
+// URL. check/ compares the page's frames with this system's renders of the same views
+// (`build.sh web-check`).
 package mln_examples_web

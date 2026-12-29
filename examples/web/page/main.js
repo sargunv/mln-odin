@@ -2,7 +2,8 @@
 // to it, and has the style picker, the buttons and the camera in the URL.
 //
 // The URL's parameters: `style`, a key of styles.json or the URL of a style, and
-// `debug`, which shows the frames' times. Its hash is the camera (camera-hash.js).
+// `debug`, which shows the frames' times. Its hash is the camera (camera-hash.js). With
+// `check`, the page is examples/web/check's to drive, through `globalThis.mln`.
 
 import { cameraFromHash, hashFromCamera } from "./camera-hash.js";
 import { wheelDelta } from "./wheel.js";
@@ -25,9 +26,40 @@ function showMessage(text) {
 function giveUp(text) {
   worker?.terminate();
   worker = undefined;
+  stop(text);
   element("buttons").hidden = true;
   picker.disabled = true;
   showMessage(text);
+}
+
+// The questions to the map
+
+const unanswered = new Map(); // What settles each question's promise, by its number.
+let asked = 0;
+let stopped; // Why the map stopped, once it did.
+
+function ask(question) {
+  return new Promise((resolve, reject) => {
+    if (stopped) throw stopped;
+    asked += 1;
+    unanswered.set(asked, { resolve, reject });
+    send({ type: "question", id: asked, question });
+  });
+}
+
+// What examples/web/check drives the page with. Each question's promise rejects when the
+// map stops before its answer (questions.js).
+const hooks = {
+  idle: () => ask("idle"),
+  nextFrame: () => ask("nextFrame"),
+  pixels: () => ask("pixels"),
+  panic: () => ask("panic"),
+};
+
+function stop(text) {
+  stopped = new Error(text);
+  for (const { reject } of unanswered.values()) reject(stopped);
+  unanswered.clear();
 }
 
 const NO_WEBGPU =
@@ -55,10 +87,15 @@ async function run() {
   const offscreen = canvas.transferControlToOffscreen();
   const size = mapSize();
   const measure = parameters.has("debug");
-  worker.postMessage({ type: "start", compiled, canvas: offscreen, ...size, style, camera, measure }, [offscreen]);
+  const checked = parameters.has("check");
+  worker.postMessage(
+    { type: "start", compiled, canvas: offscreen, ...size, style, camera, measure, checked },
+    [offscreen],
+  );
   listen();
   element("buttons").hidden = false;
   picker.disabled = false;
+  if (checked) globalThis.mln = hooks;
 }
 
 const send = (message) => worker?.postMessage(message);
@@ -145,6 +182,10 @@ const received = {
     showMessage(`The style didn't load: ${text}`);
   },
   frame: showFrame,
+  answer({ id, value }) {
+    unanswered.get(id).resolve(value);
+    unanswered.delete(id);
+  },
   failed({ reason, text }) {
     console.error(`The map failed: ${text}`);
     if (reason === "unsupported") giveUp(`${NO_WEBGPU} (${text})`);

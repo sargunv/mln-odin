@@ -1,4 +1,4 @@
-// Runs a Web Worker's checks in a headless Chrome.
+// Starts a headless Chrome, and runs a Web Worker's checks in one.
 
 import { spawn } from "node:child_process";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
@@ -15,6 +15,48 @@ const root = new URL("../../", import.meta.url);
 // repository.
 export function script(path) {
   return [`/${path}`, ["text/javascript", () => readFile(new URL(path, root))]];
+}
+
+// Starts `chrome` headless, with a profile of its own and the further `flags`, and
+// resolves to its `process`; `ended`, a promise of an error that says how it couldn't
+// start or exited; `said()`, the end of what it wrote to its standard error; and
+// `close()`, which ends it and removes the profile. With `piped` the DevTools protocol
+// is on the process's file descriptors 3, for what it reads, and 4.
+export async function startChrome(chrome, flags, { piped = false } = {}) {
+  const profile = await mkdtemp(join(tmpdir(), "mln-chrome."));
+  const browser = spawn(
+    chrome,
+    [
+      "--headless=new",
+      `--user-data-dir=${profile}`,
+      "--no-first-run",
+      "--no-default-browser-check",
+      "--disable-background-networking",
+      "--disable-component-update",
+      "--disable-sync",
+      "--use-mock-keychain",
+      ...(piped ? ["--remote-debugging-pipe"] : []),
+      ...flags,
+    ],
+    { stdio: ["ignore", "ignore", "pipe", ...(piped ? ["pipe", "pipe"] : [])] },
+  );
+  let said = "";
+  browser.stderr.on("data", (text) => (said = (said + text).slice(-2000)));
+  const exited = new Promise((resolve) => browser.once("exit", resolve));
+  const failed = new Promise((resolve) => browser.once("error", resolve));
+  return {
+    process: browser,
+    said: () => said,
+    ended: Promise.race([failed, exited.then((code) => new Error(`Chrome exited with ${code}:\n${said}`))]),
+    async close() {
+      if (browser.pid !== undefined && browser.exitCode === null && browser.signalCode === null) {
+        browser.kill();
+        await exited;
+      }
+      // Its helper processes may still write there for a moment.
+      await rm(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
+    },
+  };
 }
 
 // Opens a page in `chrome` whose Web Worker is the module script `worker`, a path of
@@ -48,42 +90,17 @@ export async function runInChrome(chrome, { worker, files, answer = async () => 
   });
   await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 
-  const profile = await mkdtemp(join(tmpdir(), "mln-chrome."));
-  const browser = spawn(
-    chrome,
-    [
-      "--headless=new",
-      `--user-data-dir=${profile}`,
-      "--no-first-run",
-      "--no-default-browser-check",
-      "--disable-background-networking",
-      "--disable-component-update",
-      "--disable-sync",
-      "--use-mock-keychain",
-      `http://127.0.0.1:${server.address().port}/`,
-    ],
-    { stdio: ["ignore", "ignore", "pipe"] },
-  );
-  // The end of what Chrome wrote to its standard error, for a failure.
-  let said = "";
-  browser.stderr.on("data", (text) => (said = (said + text).slice(-2000)));
-  const exited = new Promise((resolve) => browser.once("exit", resolve));
-  browser.once("error", fail);
-  exited.then((code) => fail(new Error(`Chrome exited with ${code} before its report:\n${said}`)));
-  const timer = setTimeout(() => fail(new Error(`Chrome sent no report in ${PATIENCE / 1000} s:\n${said}`)), PATIENCE);
-
+  const browser = await startChrome(chrome, [`http://127.0.0.1:${server.address().port}/`]);
+  browser.ended.then((error) => fail(new Error(`no report: ${error.message}`)));
+  const late = () => fail(new Error(`Chrome sent no report in ${PATIENCE / 1000} s:\n${browser.said()}`));
+  const timer = setTimeout(late, PATIENCE);
   try {
     return await reported;
   } finally {
     clearTimeout(timer);
-    if (browser.pid !== undefined && browser.exitCode === null) {
-      browser.kill();
-      await exited;
-    }
+    await browser.close();
     server.close();
     server.closeAllConnections();
-    // Its helper processes may still write there for a moment.
-    await rm(profile, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 });
   }
 }
 

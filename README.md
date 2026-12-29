@@ -250,6 +250,7 @@ has. Its Python is `python3` there too.
 | `mise run wgsl-test`                     | Compiles every shader's WGSL in a headless Chrome's WebGPU                             |
 | `mise run wasm-test`                     | Runs the engine as a WebAssembly module, in Node.js and in a headless Chrome's worker  |
 | `mise run webgpu-test`                   | Runs the WebGPU backend's checks in a headless Chrome, and matches maps drawn there    |
+| `mise run web-check`                     | Compares maps that the web page draws there with this system's renders of them         |
 | `mise run wasm tools/wasm_test`          | Builds such a module and prints its sizes; `--release` optimizes it with `wasm-opt`    |
 | `mise run web`                           | Builds `examples/web`, a map in a web page, into `target/debug/web`                    |
 | `mise run bench -- --filter <scenario>`  | The benchmarks; `--compare <ref>` compares this tree with another commit               |
@@ -384,6 +385,14 @@ browser without WebGPU gets a message instead of the map. The module runs in a W
 Worker of its own and lays out the tiles there, between the frames.
 `.github/workflows/pages.yml` deploys the page to
 [GitHub Pages](https://sargunv.github.io/mln-odin/).
+
+`mise run web-check` checks that page in a headless Chrome (`examples/web/check`). It
+loads views of the render suite without a network, reads each frame back in the page, and
+has the suite's runner compare it with its own render: on a Mac, Chrome's WebGPU with this
+library's Metal. Two of the views drag and pinch the map first. Chrome draws with
+SwiftShader, its software renderer, whose edges and shadows differ in a few pixels; with
+`--gpu` it draws on the machine's GPU. The check also has the module panic, which the page
+must show, and Chrome's GPU process crash, after which it must load again.
 
 ## The C library
 

@@ -51,6 +51,8 @@
 #                                  compile the shaders' WGSL in Chrome, below
 #   wasm-test [--release]          run the engine as a WebAssembly module, below
 #   webgpu-test [--release]        run the WebGPU backend's checks in Chrome, below
+#   web-check [--release] [arguments]
+#                                  compare the page of `web` with renders, in Chrome, below
 #   bench --build [--layout-probe] build tools/bench and print its path
 #   bench [--layout-probe] [--compare <ref>] [arguments]
 #                                  build it, then run its `run` (or `compare`)
@@ -60,7 +62,8 @@
 # fmt --check, test, test --gated, parity --complete, and expression-test,
 # render-test and c-abi-test, each compared test by test with the Rust renderer's
 # outcomes, and wgsl-test, which it skips where there is no Chrome, wasm-test, which it
-# skips where there is no Node.js or no wasm-ld, and webgpu-test, which needs all three.
+# skips where there is no Node.js or no wasm-ld, and webgpu-test and web-check, which need
+# all three.
 # The outcomes are macOS's, so another system skips parity and the comparisons. Linux
 # compares expression-test alike, render-test with Rust's outcomes there, and c-abi-test
 # with nothing, as every case is to pass. The gate draws on Metal, and on Linux on Vulkan,
@@ -148,6 +151,13 @@
 # a texture and on a canvas, which must match those that this system's own backend draws,
 # within the render tests' default tolerance. The browser must have JavaScript
 # Promise Integration, as Chrome does from version 137, for the checks that wait.
+#
+# web-check builds examples/web and opens it in that Chrome, without a network, on views
+# of the render suite. Each frame, read back in the page, must match the render of the
+# same view on the backend MLN_RENDER_BACKEND names, by the render tests' comparison;
+# <out>/web-check has the frames, and the images of those that don't. It needs the style
+# spec's data. Arguments: [--filter <pattern>] [--gpu] [--verbose], which
+# examples/web/check/check.js describes.
 #
 # A package is a directory under the collection holding .odin files (dot
 # directories, testdata/, target/ and upstream/ are skipped), named by its path
@@ -1726,6 +1736,29 @@ cmd_webgpu_test() {
 	"$node" "$COLL/tools/webgpu_test/chrome.js" "$chrome" "$module" "$BUILT"
 }
 
+# `web-check [--release] [arguments]` (the head of this file says more).
+cmd_web_check() {
+	release=""
+	if [ "${1:-}" = --release ]; then
+		release=--release
+		shift
+	fi
+	node=${MLN_NODE:-node}
+	command -v "$node" >/dev/null 2>&1 || not_available web-check "$NO_NODE"
+	if ! chrome=$(find_chrome); then
+		[ -z "${MLN_CHROME:-}" ] || exit 1
+		not_available web-check "$NO_CHROME"
+	fi
+	need_style_spec web-check tools/render-test
+	# shellcheck disable=SC2086
+	cmd_web $release
+	cmd_build exe tools/render_test/main
+	render_env
+	[ "$MLN_RENDER_BACKEND" != metal ] || require_metal_device web-check
+	"$node" "$COLL/examples/web/check/check.js" --chrome "$chrome" --page "$page" --runner "$BUILT" \
+		--output "$OUT/web-check" "$@"
+}
+
 # ---------------------------------------------------------------------------
 # fmt
 
@@ -2361,15 +2394,19 @@ cmd_gate() {
 	if ! command -v "${MLN_NODE:-node}" >/dev/null 2>&1; then
 		gate_skip wasm-test "$NO_NODE"
 		gate_skip webgpu-test "$NO_NODE"
+		gate_skip web-check "$NO_NODE"
 	elif [ -z "${MLN_WASM_LD:-}" ] && ! find_wasm_ld >/dev/null; then
 		gate_skip wasm-test "$NO_WASM_LD"
 		gate_skip webgpu-test "$NO_WASM_LD"
+		gate_skip web-check "$NO_WASM_LD"
 	else
 		gate_step "wasm-test" wasm-test
 		if [ -n "${MLN_CHROME:-}" ] || find_chrome >/dev/null; then
 			gate_step "webgpu-test" webgpu-test
+			gate_step "web-check" web-check
 		else
 			gate_skip webgpu-test "$NO_CHROME"
+			gate_skip web-check "$NO_CHROME"
 		fi
 	fi
 	tree_files >"$T/tree.after"
@@ -2411,6 +2448,7 @@ wasm) cmd_wasm "$@" ;;
 web) cmd_web "$@" ;;
 wasm-test) cmd_wasm_test "$@" ;;
 webgpu-test) cmd_webgpu_test "$@" ;;
+web-check) cmd_web_check "$@" ;;
 bench) cmd_bench "$@" ;;
 packages) all_packages ;;
 __bench-harness) need_odin && bench_harness_id ;;
