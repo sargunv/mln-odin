@@ -275,6 +275,12 @@ port__path__path_join_matches_rust :: proc(t: ^testing.T) {
 	}
 }
 
+// Whether the golden files hold what this system makes of `path`: they are of
+// Unix, and Windows reads `//a/a` as a share.
+golden_path_is_native :: proc(path: string) -> bool {
+	return ODIN_OS != .Windows || len(path_root(path)) <= 1
+}
+
 // Every text of up to five of `/`, `.` and `a`, and some names.
 @(test)
 port__path__path_parts_match_rust :: proc(t: ^testing.T) {
@@ -295,6 +301,9 @@ port__path__path_parts_match_rust :: proc(t: ^testing.T) {
 	rows := golden_rows(t, "path_parts")
 	testing.expect_value(t, len(rows), 376)
 	for row in rows {
+		if !golden_path_is_native(row[0]) {
+			continue
+		}
 		name, has_name := path_file_name(row[0])
 		expect_part(t, row[0], "file name", name, has_name, row[1])
 		stem, has_stem := path_file_stem(row[0])
@@ -320,7 +329,7 @@ port__path__parents_and_equality_match_rust :: proc(t: ^testing.T) {
 		// `-` in the golden file is a result that is not ok.
 		testing.expectf(
 			t,
-			ok == (row[1] != "-") && parent == (row[1] if ok else ""),
+			!golden_path_is_native(row[0]) || ok == (row[1] != "-") && parent == (row[1] if ok else ""),
 			"%q: got %q, %v, Rust %q",
 			row[0],
 			parent,
@@ -333,7 +342,8 @@ port__path__parents_and_equality_match_rust :: proc(t: ^testing.T) {
 	}
 	for row in golden_rows(t, "path_equal") {
 		testing.expect_value(t, len(rows) * len(rows), int(parse_dec(row[0])))
-		testing.expect_value(t, h, parse_hex(row[1]))
+		// The hash is over every pair, so also over those that Windows reads otherwise.
+		testing.expect(t, ODIN_OS == .Windows || h == parse_hex(row[1]))
 	}
 }
 

@@ -31,6 +31,10 @@ clean_relative_path :: proc(relative: string, allocator := context.allocator) ->
 		case "..":
 			return "", false
 		case:
+			// A drive's name (`C:`) would lead out of the asset directory after a `./`, too.
+			if support.path_root(component) != "" {
+				return "", false
+			}
 			if strings.index_byte(component, 0) >= 0 || strings.index_byte(component, '\\') >= 0 {
 				return "", false
 			}

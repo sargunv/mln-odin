@@ -44,10 +44,14 @@ range_read_error_format :: proc(b: ^strings.Builder, err: Range_Read_Error) {
 // The path bytes as they are (POSIX paths are bytes; on other platforms
 // paths are Unicode, so invalid UTF-8 is an error).
 //
-// Borrowed: valid while `path` is. No path fails on macOS; `err` is for the
-// other platforms.
+// Borrowed: valid while `path` is. Only on Windows can a path fail.
 @(private, require_results)
 path_from_utf8 :: proc(path: []u8) -> (path_buf: string, err: Maybe(string)) {
+	when ODIN_OS == .Windows {
+		if _, ok := support.utf8_validate(path); !ok {
+			return "", "Invalid UTF-8 in path"
+		}
+	}
 	return string(path), nil
 }
 
@@ -72,7 +76,9 @@ file_open :: proc(path: string) -> (file: ^platform.File, err: platform.Error) {
 	return platform.file_open(path)
 }
 
-// Percent-decodes the path portion of a local URL (`file://` or `mbtiles://`).
+// Percent-decodes the path portion of a local URL (`file://` or `mbtiles://`),
+// on Windows without the `/` before a drive's letter (`/C:/..`), with which it
+// would be no path.
 //
 // Returns memory from `allocator`.
 @(private, require_results)
@@ -82,6 +88,11 @@ decode_url_path :: proc(raw: string, allocator := context.allocator) -> []u8 {
 	path := make([dynamic]u8, 0, lower, allocator)
 	for byte_ in percent_encoding.percent_decode_next(&bytes_) {
 		append(&path, byte_)
+	}
+	when ODIN_OS == .Windows {
+		if len(path) > 0 && path[0] == '/' && len(support.path_root(string(path[1:]))) > 1 && path[2] == ':' {
+			ordered_remove(&path, 0)
+		}
 	}
 	return path[:]
 }

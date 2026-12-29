@@ -150,21 +150,27 @@ directory :: proc(allocator := context.allocator) -> (path: string, ok: bool) {
 }
 
 // The platform's user cache directory joined with `mln-rs`: on macOS
-// `$HOME/Library/Caches/mln-rs`, elsewhere that of `$XDG_CACHE_HOME`, or of
-// `$HOME/.cache`. None when the variable isn't an absolute path.
+// `$HOME/Library/Caches/mln-rs`, on Windows that of `%LOCALAPPDATA%`, elsewhere
+// that of `$XDG_CACHE_HOME`, or of `$HOME/.cache`. None on Android, and when the
+// variable isn't an absolute path.
 // Returns memory from `allocator`; free it with `delete`.
 @(private)
 default_directory :: proc(allocator := context.allocator) -> (path: string, ok: bool) {
 	// The value of `var`, in temp memory, if it is an absolute path.
 	absolute :: proc(var: string) -> (path: string, ok: bool) {
 		value, found := platform.environment_lookup(var, context.temp_allocator)
-		if !found || !strings.has_prefix(value, "/") {
+		if !found || !support.path_is_absolute(value) {
 			return "", false
 		}
 		return value, true
 	}
 	base: string
-	when ODIN_OS == .Darwin {
+	when ODIN_OS == .Windows {
+		base = absolute("LOCALAPPDATA") or_return
+	} else when ODIN_PLATFORM_SUBTARGET == .Android {
+		// An app's files are where only its Java side knows.
+		return "", false
+	} else when ODIN_OS == .Darwin && ODIN_PLATFORM_SUBTARGET == .Default {
 		home := absolute("HOME") or_return
 		base = support.path_join(
 			support.path_join(home, "Library", context.temp_allocator),

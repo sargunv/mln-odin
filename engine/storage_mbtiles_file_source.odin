@@ -234,7 +234,7 @@ when HAS_CACHE_DATABASE {
 		if message, failed := path_err.?; failed {
 			return other_error(message, allocator)
 		}
-		if !strings.has_prefix(file, "/") {
+		if !support.path_is_absolute(file) {
 			return other_error("MBTilesFileSource only supports absolute path urls", allocator)
 		}
 		if path_nul_error(file) == nil {
