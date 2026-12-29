@@ -427,9 +427,8 @@ crates/plugins/projections/render-tests/tests/static/hillshade-epsg4326-terrain/
 crates/plugins/projections/render-tests/tests/static/hillshade-epsg4326/style.json	file	err	data	missing field `type` at line 41 column 1	err	data	missing field `type`
 crates/plugins/space/render-tests/manifest.json	file	err	data	missing field `type` at line 3 column 1	err	data	missing field `type`
 crates/plugins/space/render-tests/tests/static/backdrop/style.json	file	err	data	missing field `type` at line 20 column 1	err	data	missing field `type`
-crates/plugins/space/render-tests/tests/static/globe/style.json	file	err	data	missing field `type` at line 62 column 1	err	data	missing field `type`
+crates/plugins/space/render-tests/tests/static/globe/style.json	file	err	data	missing field `type` at line 66 column 1	err	data	missing field `type`
 crates/plugins/space/render-tests/tests/static/gradient-linear/style.json	file	err	data	missing field `type` at line 28 column 1	err	data	missing field `type`
-crates/plugins/space/render-tests/tests/static/gradient-radial/style.json	file	err	data	missing field `type` at line 26 column 1	err	data	missing field `type`
 crates/plugins/space/render-tests/tests/static/horizon/style.json	file	err	data	missing field `type` at line 60 column 1	err	data	missing field `type`
 crates/plugins/space/render-tests/tests/static/images/style.json	file	err	data	missing field `type` at line 58 column 1	err	data	missing field `type`
 crates/plugins/space/render-tests/tests/static/opaque-sky/style.json	file	err	data	missing field `type` at line 46 column 1	err	data	missing field `type`
@@ -437,10 +436,12 @@ crates/plugins/space/render-tests/tests/static/panorama-flat/style.json	file	err
 crates/plugins/space/render-tests/tests/static/panorama/style.json	file	err	data	missing field `type` at line 39 column 1	err	data	missing field `type`
 crates/plugins/space/render-tests/tests/static/terrain/style.json	file	err	data	missing field `type` at line 58 column 1	err	data	missing field `type`
 crates/plugins/space/render-tests/tests/static/transparency/style.json	file	err	data	missing field `type` at line 35 column 1	err	data	missing field `type`
+examples/common/src/app/demos/elevated_streets/dallas.geojson	file	ok	11191:43bafb121496e31d	ok	11191:43bafb121496e31d
+examples/common/src/app/demos/elevated_streets/seattle.geojson	file	ok	2933:553de0d5a9a3077a	ok	2933:553de0d5a9a3077a
 examples/common/tokens.json	file	err	data	missing field `type` at line 26 column 1	err	data	missing field `type`
-examples/styles.json	file	err	data	missing field `type` at line 346 column 1	err	data	missing field `type`
+examples/styles.json	file	err	data	missing field `type` at line 355 column 1	err	data	missing field `type`
 examples/web/package.json	file	err	data	unknown variant `module`, expected one of `Feature`, `FeatureCollection`, `Point`, `LineString`, `Polygon`, `MultiPoint`, `MultiLineString`, `MultiPolygon`, `GeometryCollection` at line 6 column 18	err	data	unknown variant `module`, expected one of `Feature`, `FeatureCollection`, `Point`, `LineString`, `Polygon`, `MultiPoint`, `MultiLineString`, `MultiPolygon`, `GeometryCollection`
-examples/web/tsconfig.worker.json	file	err	data	missing field `type` at line 15 column 1	err	data	missing field `type`
+examples/web/tsconfig.worker.json	file	err	data	missing field `type` at line 14 column 1	err	data	missing field `type`
 testdata/test/fixtures/api/assets/streets.json	file	err	data	missing field `type` at line 14 column 1	err	data	missing field `type`
 testdata/test/fixtures/api/assets/streets_missing_tiles.json	file	err	data	missing field `type` at line 14 column 1	err	data	missing field `type`
 testdata/test/fixtures/api/empty.json	file	err	data	missing field `type` at line 5 column 1	err	data	missing field `type`
@@ -474,10 +475,10 @@ tools/expression-test/testdata/mln-rs/tests/semiliteral/nested-bindings/test.jso
 tools/expression-test/testdata/mln-rs/tests/slice/invalid-inputs/test.json	file	err	data	missing field `type` at line 40 column 3	err	data	missing field `type`
 tools/expression-test/testdata/mln-rs/tests/to-rgba/alpha-unrounded/test.json	file	err	data	missing field `type` at line 14 column 1	err	data	missing field `type`
 tools/expression-test/testdata/mln-rs/tests/to-string/color-alpha/test.json	file	err	data	missing field `type` at line 14 column 1	err	data	missing field `type`
-tools/render-test/allowed-ohos-llvmpipe.json	file	err	data	missing field `type` at line 10 column 1	err	data	missing field `type`
+tools/render-test/allowed-ohos-llvmpipe.json	file	err	data	missing field `type` at line 26 column 1	err	data	missing field `type`
 tools/render-test/allowed-opengl.json	file	err	data	missing field `type` at line 18 column 1	err	data	missing field `type`
-tools/render-test/allowed-swiftshader.json	file	err	data	missing field `type` at line 18 column 1	err	data	missing field `type`
-tools/render-test/allowed.json	file	err	data	missing field `type` at line 146 column 1	err	data	missing field `type`
+tools/render-test/allowed-swiftshader.json	file	err	data	missing field `type` at line 30 column 1	err	data	missing field `type`
+tools/render-test/allowed.json	file	err	data	missing field `type` at line 166 column 1	err	data	missing field `type`
 tools/render-test/expectations/query/fill-features-in/rotated/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
 tools/render-test/expectations/query/fill-features-in/tilted/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
 tools/render-test/expectations/query/fill-translate-anchor/viewport/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
@@ -486,8 +487,8 @@ tools/render-test/expectations/query/line-translate-anchor/map/expected.json	fil
 tools/render-test/expectations/query/line-translate-anchor/viewport/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
 tools/render-test/expectations/query/symbol-features-in/tilted-inside/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
 tools/render-test/expectations/query/symbol/rotated-inside/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
-tools/render-test/expectations/reasons.json	file	err	data	missing field `type` at line 103 column 1	err	data	missing field `type`
-tools/render-test/ignores/all.json	file	err	data	missing field `type` at line 156 column 1	err	data	missing field `type`
+tools/render-test/expectations/reasons.json	file	err	data	missing field `type` at line 135 column 1	err	data	missing field `type`
+tools/render-test/ignores/all.json	file	err	data	missing field `type` at line 134 column 1	err	data	missing field `type`
 tools/render-test/ignores/d3d12.json	file	err	data	missing field `type` at line 3 column 1	err	data	missing field `type`
 tools/render-test/ignores/ios.json	file	err	data	missing field `type` at line 3 column 1	err	data	missing field `type`
 tools/render-test/ignores/metal.json	file	err	data	missing field `type` at line 6 column 1	err	data	missing field `type`
@@ -511,6 +512,45 @@ tools/render-test/testdata/mln-rs/assets/data/shadow-buildings.geojson	file	ok	9
 tools/render-test/testdata/mln-rs/assets/sprites/lime.json	file	err	data	missing field `type` at line 1 column 70	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/placement/collision-groups/default/style.json	file	err	data	missing field `type` at line 126 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/placement/collision-groups/default/style.json	source:point	ok	130:7e0c7ee50cc3efcf	ok	130:7e0c7ee50cc3efcf
+tools/render-test/testdata/mln-rs/tests/placement/color-font/feature-state/style.json	file	err	data	missing field `type` at line 51 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/color-font/feature-state/style.json	source:points	ok	232:2aa89244b791f85a	ok	232:2aa89244b791f85a
+tools/render-test/testdata/mln-rs/tests/placement/color-font/gradients-and-clips/style.json	file	err	data	missing field `type` at line 21 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/color-font/gradients-and-clips/style.json	source:points	ok	40:55f31b91e8825176	ok	40:55f31b91e8825176
+tools/render-test/testdata/mln-rs/tests/placement/color-font/inline/style.json	file	err	data	missing field `type` at line 43 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/color-font/inline/style.json	source:points	ok	40:55f31b91e8825176	ok	40:55f31b91e8825176
+tools/render-test/testdata/mln-rs/tests/placement/color-font/layers/style.json	file	err	data	missing field `type` at line 21 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/color-font/layers/style.json	source:points	ok	40:55f31b91e8825176	ok	40:55f31b91e8825176
+tools/render-test/testdata/mln-rs/tests/placement/color-font/paint-edit/style.json	file	err	data	missing field `type` at line 29 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/color-font/paint-edit/style.json	source:points	ok	40:55f31b91e8825176	ok	40:55f31b91e8825176
+tools/render-test/testdata/mln-rs/tests/placement/color-font/palettes/style.json	file	err	data	missing field `type` at line 61 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/color-font/palettes/style.json	source:points	ok	278:202b2147c8fdf2e4	ok	278:202b2147c8fdf2e4
+tools/render-test/testdata/mln-rs/tests/placement/color-font/route-shields/style.json	file	err	data	missing field `type` at line 40 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/color-font/route-shields/style.json	source:points	ok	280:ec9fd8eff1c00272	ok	280:ec9fd8eff1c00272
+tools/render-test/testdata/mln-rs/tests/placement/color-font/transparent/style.json	file	err	data	missing field `type` at line 22 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/color-font/transparent/style.json	source:points	ok	40:55f31b91e8825176	ok	40:55f31b91e8825176
+tools/render-test/testdata/mln-rs/tests/placement/color-font/zoom-stops/style.json	file	err	data	missing field `type` at line 54 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/color-font/zoom-stops/style.json	source:points	ok	112:69affef32af33de1	ok	112:69affef32af33de1
+tools/render-test/testdata/mln-rs/tests/placement/color-font/zoom/style.json	file	err	data	missing field `type` at line 33 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/color-font/zoom/style.json	source:points	ok	112:69affef32af33de1	ok	112:69affef32af33de1
+tools/render-test/testdata/mln-rs/tests/placement/extent/1024-symbol/style.json	file	err	data	missing field `type` at line 63 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/font-faces/curved-road-marks/style.json	file	err	data	missing field `type` at line 93 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/font-faces/curved-road-marks/style.json	source:roads	ok	587:51d87b0be4f1ca66	ok	587:51d87b0be4f1ca66
+tools/render-test/testdata/mln-rs/tests/placement/font-faces/fallback-missing-mark/style.json	file	err	data	missing field `type` at line 85 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/font-faces/fallback-missing-mark/style.json	source:labels	ok	435:069648f663b60927	ok	435:069648f663b60927
+tools/render-test/testdata/mln-rs/tests/placement/font-faces/features/style.json	file	err	data	missing field `type` at line 33 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/font-faces/features/style.json	source:point	ok	40:55f31b91e8825176	ok	40:55f31b91e8825176
+tools/render-test/testdata/mln-rs/tests/placement/font-faces/language/style.json	file	err	data	missing field `type` at line 39 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/font-faces/language/style.json	source:points	ok	247:8b82e632f064e673	ok	247:8b82e632f064e673
+tools/render-test/testdata/mln-rs/tests/placement/font-faces/letter-spacing-vowel-marks/style.json	file	err	data	missing field `type` at line 53 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/font-faces/letter-spacing-vowel-marks/style.json	source:labels	ok	353:54418ba03b235fb2	ok	353:54418ba03b235fb2
+tools/render-test/testdata/mln-rs/tests/placement/font-faces/ligatures/style.json	file	err	data	missing field `type` at line 32 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/font-faces/ligatures/style.json	source:point	ok	40:55f31b91e8825176	ok	40:55f31b91e8825176
+tools/render-test/testdata/mln-rs/tests/placement/font-faces/variations/style.json	file	err	data	missing field `type` at line 34 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/font-faces/variations/style.json	source:point	ok	40:55f31b91e8825176	ok	40:55f31b91e8825176
+tools/render-test/testdata/mln-rs/tests/placement/font-faces/wrap-japanese/style.json	file	err	data	missing field `type` at line 36 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/font-faces/wrap-japanese/style.json	source:point	ok	40:55f31b91e8825176	ok	40:55f31b91e8825176
+tools/render-test/testdata/mln-rs/tests/placement/icon-image/icon-sdf-non-sdf-one-layer/style.json	file	err	data	missing field `type` at line 62 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/icon-image/icon-sdf-non-sdf-one-layer/style.json	source:geojson	ok	252:84a5f8bd9af4262a	ok	252:84a5f8bd9af4262a
 tools/render-test/testdata/mln-rs/tests/placement/icon-rotation-alignment/data-driven-collision/style.json	file	err	data	missing field `type` at line 97 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/placement/icon-rotation-alignment/data-driven-collision/style.json	source:geojson	ok	455:1bf86e253e265474	ok	455:1bf86e253e265474
 tools/render-test/testdata/mln-rs/tests/placement/icon-rotation-alignment/data-driven-icon-text-fit/style.json	file	err	data	missing field `type` at line 97 column 1	err	data	missing field `type`
@@ -525,6 +565,15 @@ tools/render-test/testdata/mln-rs/tests/placement/is-supported-script/font-faces
 tools/render-test/testdata/mln-rs/tests/placement/is-supported-script/font-faces-filter/style.json	source:geojson	ok	278:62d42a045bd1e592	ok	278:62d42a045bd1e592
 tools/render-test/testdata/mln-rs/tests/placement/is-supported-script/font-faces-layout/style.json	file	err	data	missing field `type` at line 92 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/placement/is-supported-script/font-faces-layout/style.json	source:geojson	ok	278:62d42a045bd1e592	ok	278:62d42a045bd1e592
+tools/render-test/testdata/mln-rs/tests/placement/line-direction/keep-horizontal/style.json	file	err	data	missing field `type` at line 82 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/line-direction/keep-horizontal/style.json	source:road	ok	59:32482517e3738821	ok	59:32482517e3738821
+tools/render-test/testdata/mln-rs/tests/placement/line-direction/keep-vertical/style.json	file	err	data	missing field `type` at line 82 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/line-direction/keep-vertical/style.json	source:road	ok	59:32482517e3738821	ok	59:32482517e3738821
+tools/render-test/testdata/mln-rs/tests/placement/line-direction/near-vertical/style.json	file	err	data	missing field `type` at line 83 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/line-direction/near-vertical/style.json	source:road	ok	59:32482517e3738821	ok	59:32482517e3738821
+tools/render-test/testdata/mln-rs/tests/placement/map-mode/static/style.json	file	err	data	missing field `type` at line 56 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/map-mode/tile/style.json	file	err	data	missing field `type` at line 56 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/mlt/has-is-false-for-an-absent-value/style.json	file	err	data	missing field `type` at line 90 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/placement/projection/globe/map-mode-tile/style.json	file	err	data	missing field `type` at line 59 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/placement/projection/globe/text-line-equator/style.json	file	err	data	missing field `type` at line 76 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/placement/projection/globe/text-line-equator/style.json	source:geojson	ok	108:c561cbcb74db75bc	ok	108:c561cbcb74db75bc
@@ -536,12 +585,16 @@ tools/render-test/testdata/mln-rs/tests/placement/projection/globe/text-overscal
 tools/render-test/testdata/mln-rs/tests/placement/projection/globe/text-overscaled/style.json	source:geojson	ok	337:be2426dc07d74575	ok	337:be2426dc07d74575
 tools/render-test/testdata/mln-rs/tests/placement/runtime-styling/image-update-icon-same-size/style.json	file	err	data	missing field `type` at line 45 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/placement/runtime-styling/image-update-icon-same-size/style.json	source:geometry	ok	40:55f31b91e8825176	ok	40:55f31b91e8825176
+tools/render-test/testdata/mln-rs/tests/placement/runtime-styling/image-update-icon/style.json	file	err	data	missing field `type` at line 45 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/runtime-styling/image-update-icon/style.json	source:geometry	ok	40:55f31b91e8825176	ok	40:55f31b91e8825176
 tools/render-test/testdata/mln-rs/tests/placement/symbol-height-offset/literal/style.json	file	err	data	missing field `type` at line 126 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/placement/symbol-height-offset/literal/style.json	source:geometry	ok	283:34157351a0a78b66	ok	283:34157351a0a78b66
 tools/render-test/testdata/mln-rs/tests/placement/symbol-height-offset/zoom-function/style.json	file	err	data	missing field `type` at line 91 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/placement/symbol-height-offset/zoom-function/style.json	source:geometry	ok	142:6750b36029dcff17	ok	142:6750b36029dcff17
 tools/render-test/testdata/mln-rs/tests/placement/symbol-sort-key/constant-tile-boundary/style.json	file	err	data	missing field `type` at line 123 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/placement/symbol-sort-key/constant-tile-boundary/style.json	source:geojson	ok	567:7863bd83e0f9ecaa	ok	567:7863bd83e0f9ecaa
+tools/render-test/testdata/mln-rs/tests/placement/symbol-sort-key/text-ignore-placement/style.json	file	err	data	missing field `type` at line 107 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/symbol-sort-key/text-ignore-placement/style.json	source:geojson	ok	595:9003440f7300ad1a	ok	595:9003440f7300ad1a
 tools/render-test/testdata/mln-rs/tests/placement/symbol-spacing/minimum/style.json	file	err	data	missing field `type` at line 71 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/placement/symbol-spacing/minimum/style.json	source:line	ok	60:656fe1f0d860c49c	ok	60:656fe1f0d860c49c
 tools/render-test/testdata/mln-rs/tests/placement/terrain/variable-anchor-on-slope/style.json	file	err	data	missing field `type` at line 75 column 1	err	data	missing field `type`
@@ -551,6 +604,9 @@ tools/render-test/testdata/mln-rs/tests/placement/text-anchor/line-collision/sty
 tools/render-test/testdata/mln-rs/tests/placement/text-anchor/line-collision/style.json	source:e2w	ok	107:8d0804e1c3886bb6	ok	107:8d0804e1c3886bb6
 tools/render-test/testdata/mln-rs/tests/placement/text-anchor/line-collision/style.json	source:e2w-img	ok	107:f84c299e25406076	ok	107:f84c299e25406076
 tools/render-test/testdata/mln-rs/tests/placement/text-anchor/line-collision/style.json	source:probes	ok	746:7e2d2f86956779c1	ok	746:7e2d2f86956779c1
+tools/render-test/testdata/mln-rs/tests/placement/text-arabic/curved-road/style.json	file	err	data	missing field `type` at line 74 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/placement/text-arabic/curved-road/style.json	source:roads	ok	519:7cfa4de57ddc5426	ok	519:7cfa4de57ddc5426
+tools/render-test/testdata/mln-rs/tests/placement/text-color/translucent-icon/style.json	file	err	data	missing field `type` at line 61 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/placement/text-field/formatted-image-font-faces/style.json	file	err	data	missing field `type` at line 68 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/placement/text-field/formatted-image-font-faces/style.json	source:point	ok	40:55f31b91e8825176	ok	40:55f31b91e8825176
 tools/render-test/testdata/mln-rs/tests/placement/text-field/formatted-vertical-font-faces/style.json	file	err	data	missing field `type` at line 104 column 1	err	data	missing field `type`
@@ -658,6 +714,20 @@ tools/render-test/testdata/mln-rs/tests/query/circle-translate/inside/expected.j
 tools/render-test/testdata/mln-rs/tests/query/circle-translate/inside/style.json	file	err	data	missing field `type` at line 42 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/query/circle-translate/outside/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
 tools/render-test/testdata/mln-rs/tests/query/circle-translate/outside/style.json	file	err	data	missing field `type` at line 42 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/query/color-font/transparent/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
+tools/render-test/testdata/mln-rs/tests/query/color-font/transparent/style.json	file	err	data	missing field `type` at line 40 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/query/color-font/transparent/style.json	source:outline	ok	40:55f31b91e8825176	ok	40:55f31b91e8825176
+tools/render-test/testdata/mln-rs/tests/query/color-font/transparent/style.json	source:foreground	ok	40:55f31b91e8825176	ok	40:55f31b91e8825176
+tools/render-test/testdata/mln-rs/tests/query/color-font/transparent/style.json	source:palette	ok	40:55f31b91e8825176	ok	40:55f31b91e8825176
+tools/render-test/testdata/mln-rs/tests/query/data-driven-transition/extrusion-height-growing/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
+tools/render-test/testdata/mln-rs/tests/query/data-driven-transition/extrusion-height-growing/style.json	file	err	data	missing field `type` at line 89 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/query/data-driven-transition/extrusion-height-growing/style.json	source:features	ok	174:1cce9da708d18bf7	ok	174:1cce9da708d18bf7
+tools/render-test/testdata/mln-rs/tests/query/data-driven-transition/heatmap-radius-shrinking/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
+tools/render-test/testdata/mln-rs/tests/query/data-driven-transition/heatmap-radius-shrinking/style.json	file	err	data	missing field `type` at line 69 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/query/data-driven-transition/heatmap-radius-shrinking/style.json	source:features	ok	100:61808285216d38a1	ok	100:61808285216d38a1
+tools/render-test/testdata/mln-rs/tests/query/data-driven-transition/line-width-midway/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
+tools/render-test/testdata/mln-rs/tests/query/data-driven-transition/line-width-midway/style.json	file	err	data	missing field `type` at line 131 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/query/data-driven-transition/line-width-midway/style.json	source:geojson	ok	511:fac295f07e6ffa94	ok	511:fac295f07e6ffa94
 tools/render-test/testdata/mln-rs/tests/query/edge-cases/box-cutting-antimeridian-z0/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
 tools/render-test/testdata/mln-rs/tests/query/edge-cases/box-cutting-antimeridian-z0/style.json	file	err	data	missing field `type` at line 84 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/query/edge-cases/box-cutting-antimeridian-z0/style.json	source:geojson	ok	329:710abad24f3d3a78	ok	329:710abad24f3d3a78
@@ -677,6 +747,9 @@ tools/render-test/testdata/mln-rs/tests/query/feature-state/default/style.json	f
 tools/render-test/testdata/mln-rs/tests/query/fill-extrusion-roof/beside-gable-out/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
 tools/render-test/testdata/mln-rs/tests/query/fill-extrusion-roof/beside-gable-out/style.json	file	err	data	missing field `type` at line 86 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/query/fill-extrusion-roof/beside-gable-out/style.json	source:geojson	ok	257:d39f179a439b98f1	ok	257:d39f179a439b98f1
+tools/render-test/testdata/mln-rs/tests/query/fill-extrusion-roof/onion-overhang/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
+tools/render-test/testdata/mln-rs/tests/query/fill-extrusion-roof/onion-overhang/style.json	file	err	data	missing field `type` at line 86 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/query/fill-extrusion-roof/onion-overhang/style.json	source:geojson	ok	257:d39f179a439b98f1	ok	257:d39f179a439b98f1
 tools/render-test/testdata/mln-rs/tests/query/fill-extrusion-roof/ridge-in/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
 tools/render-test/testdata/mln-rs/tests/query/fill-extrusion-roof/ridge-in/style.json	file	err	data	missing field `type` at line 86 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/query/fill-extrusion-roof/ridge-in/style.json	source:geojson	ok	257:d39f179a439b98f1	ok	257:d39f179a439b98f1
@@ -695,6 +768,8 @@ tools/render-test/testdata/mln-rs/tests/query/fill-extrusion/box-in/style.json	s
 tools/render-test/testdata/mln-rs/tests/query/fill-extrusion/box-out/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
 tools/render-test/testdata/mln-rs/tests/query/fill-extrusion/box-out/style.json	file	err	data	missing field `type` at line 141 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/query/fill-extrusion/box-out/style.json	source:zones	ok	932:a1b38250e7cca2e5	ok	932:a1b38250e7cca2e5
+tools/render-test/testdata/mln-rs/tests/query/fill-extrusion/fallback/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
+tools/render-test/testdata/mln-rs/tests/query/fill-extrusion/fallback/style.json	file	err	data	missing field `type` at line 55 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/query/fill-extrusion/negative-base/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
 tools/render-test/testdata/mln-rs/tests/query/fill-extrusion/negative-base/style.json	file	err	data	missing field `type` at line 60 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/query/fill-extrusion/negative-base/style.json	source:basement	ok	215:51a30e454e331aaf	ok	215:51a30e454e331aaf
@@ -809,6 +884,67 @@ tools/render-test/testdata/mln-rs/tests/query/heatmap/terrain/behind-ridge/style
 tools/render-test/testdata/mln-rs/tests/query/heatmap/terrain/on-plateau/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
 tools/render-test/testdata/mln-rs/tests/query/heatmap/terrain/on-plateau/style.json	file	err	data	missing field `type` at line 71 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/query/heatmap/terrain/on-plateau/style.json	source:points	ok	147:f0456eb0975450c7	ok	147:f0456eb0975450c7
+tools/render-test/testdata/mln-rs/tests/query/height-mode/before-building/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
+tools/render-test/testdata/mln-rs/tests/query/height-mode/before-building/style.json	file	err	data	missing field `type` at line 120 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/query/height-mode/before-building/style.json	source:buildings	ok	217:4c60a8eb25a67947	ok	217:4c60a8eb25a67947
+tools/render-test/testdata/mln-rs/tests/query/height-mode/before-building/style.json	source:line	ok	183:b1e64d9b4d8aae0d	ok	183:b1e64d9b4d8aae0d
+tools/render-test/testdata/mln-rs/tests/query/height-mode/before-camera/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
+tools/render-test/testdata/mln-rs/tests/query/height-mode/before-camera/style.json	file	err	data	missing field `type` at line 71 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/query/height-mode/before-camera/style.json	source:line	ok	175:0eb7955a6488d5fb	ok	175:0eb7955a6488d5fb
+tools/render-test/testdata/mln-rs/tests/query/height-mode/cap-butt/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
+tools/render-test/testdata/mln-rs/tests/query/height-mode/cap-butt/style.json	file	err	data	missing field `type` at line 73 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/query/height-mode/cap-butt/style.json	source:line	ok	178:029939146e11382e	ok	178:029939146e11382e
+tools/render-test/testdata/mln-rs/tests/query/height-mode/cap-round-corner/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
+tools/render-test/testdata/mln-rs/tests/query/height-mode/cap-round-corner/style.json	file	err	data	missing field `type` at line 73 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/query/height-mode/cap-round-corner/style.json	source:line	ok	178:029939146e11382e	ok	178:029939146e11382e
+tools/render-test/testdata/mln-rs/tests/query/height-mode/cap-round-graze/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
+tools/render-test/testdata/mln-rs/tests/query/height-mode/cap-round-graze/style.json	file	err	data	missing field `type` at line 78 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/query/height-mode/cap-round-graze/style.json	source:line	ok	173:e6d430bdf2d7294c	ok	173:e6d430bdf2d7294c
+tools/render-test/testdata/mln-rs/tests/query/height-mode/cap-round/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
+tools/render-test/testdata/mln-rs/tests/query/height-mode/cap-round/style.json	file	err	data	missing field `type` at line 73 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/query/height-mode/cap-round/style.json	source:line	ok	178:029939146e11382e	ok	178:029939146e11382e
+tools/render-test/testdata/mln-rs/tests/query/height-mode/cased/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
+tools/render-test/testdata/mln-rs/tests/query/height-mode/cased/style.json	file	err	data	missing field `type` at line 134 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/query/height-mode/cased/style.json	source:casing	ok	197:7f7b0d33fef337e9	ok	197:7f7b0d33fef337e9
+tools/render-test/testdata/mln-rs/tests/query/height-mode/cased/style.json	source:line	ok	195:e990d265d9eacee6	ok	195:e990d265d9eacee6
+tools/render-test/testdata/mln-rs/tests/query/height-mode/climb/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
+tools/render-test/testdata/mln-rs/tests/query/height-mode/climb/style.json	file	err	data	missing field `type` at line 86 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/query/height-mode/climb/style.json	source:line	ok	205:2e7c172944a4946b	ok	205:2e7c172944a4946b
+tools/render-test/testdata/mln-rs/tests/query/height-mode/globe-far-ends/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
+tools/render-test/testdata/mln-rs/tests/query/height-mode/globe-far-ends/style.json	file	err	data	missing field `type` at line 72 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/query/height-mode/globe-far-ends/style.json	source:line	ok	183:50444c01ea5979e7	ok	183:50444c01ea5979e7
+tools/render-test/testdata/mln-rs/tests/query/height-mode/ground-terrain/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
+tools/render-test/testdata/mln-rs/tests/query/height-mode/ground-terrain/style.json	file	err	data	missing field `type` at line 87 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/query/height-mode/ground-terrain/style.json	source:line	ok	180:7aee065d4bf8c87a	ok	180:7aee065d4bf8c87a
+tools/render-test/testdata/mln-rs/tests/query/height-mode/map-blend-edge/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
+tools/render-test/testdata/mln-rs/tests/query/height-mode/map-blend-edge/style.json	file	err	data	missing field `type` at line 76 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/query/height-mode/map-blend-edge/style.json	source:line	ok	175:b4e984442aa7beb9	ok	175:b4e984442aa7beb9
+tools/render-test/testdata/mln-rs/tests/query/height-mode/mlt-fallback/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
+tools/render-test/testdata/mln-rs/tests/query/height-mode/mlt-fallback/style.json	file	err	data	missing field `type` at line 52 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/query/height-mode/near-plane/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
+tools/render-test/testdata/mln-rs/tests/query/height-mode/near-plane/style.json	file	err	data	missing field `type` at line 69 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/query/height-mode/near-plane/style.json	source:line	ok	177:de3b3c70714b24b7	ok	177:de3b3c70714b24b7
+tools/render-test/testdata/mln-rs/tests/query/height-mode/occluded-box/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
+tools/render-test/testdata/mln-rs/tests/query/height-mode/occluded-box/style.json	file	err	data	missing field `type` at line 93 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/query/height-mode/occluded-box/style.json	source:line	ok	182:8f9c366d19b8b880	ok	182:8f9c366d19b8b880
+tools/render-test/testdata/mln-rs/tests/query/height-mode/on-line/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
+tools/render-test/testdata/mln-rs/tests/query/height-mode/on-line/style.json	file	err	data	missing field `type` at line 70 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/query/height-mode/on-line/style.json	source:line	ok	177:bddacdeb614a211f	ok	177:bddacdeb614a211f
+tools/render-test/testdata/mln-rs/tests/query/height-mode/steep-line/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
+tools/render-test/testdata/mln-rs/tests/query/height-mode/steep-line/style.json	file	err	data	missing field `type` at line 70 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/query/height-mode/steep-line/style.json	source:line	ok	173:5df58c5967796806	ok	173:5df58c5967796806
+tools/render-test/testdata/mln-rs/tests/query/height-mode/under-line/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
+tools/render-test/testdata/mln-rs/tests/query/height-mode/under-line/style.json	file	err	data	missing field `type` at line 70 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/query/height-mode/under-line/style.json	source:line	ok	177:bddacdeb614a211f	ok	177:bddacdeb614a211f
+tools/render-test/testdata/mln-rs/tests/query/height-mode/viewport-climb/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
+tools/render-test/testdata/mln-rs/tests/query/height-mode/viewport-climb/style.json	file	err	data	missing field `type` at line 78 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/query/height-mode/viewport-climb/style.json	source:line	ok	186:bf14c94d3f9fc113	ok	186:bf14c94d3f9fc113
+tools/render-test/testdata/mln-rs/tests/query/height-mode/viewport-limits/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
+tools/render-test/testdata/mln-rs/tests/query/height-mode/viewport-limits/style.json	file	err	data	missing field `type` at line 77 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/query/height-mode/viewport-limits/style.json	source:line	ok	144:91cd4cb00121aa4a	ok	144:91cd4cb00121aa4a
+tools/render-test/testdata/mln-rs/tests/query/height-mode/world-edge/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
+tools/render-test/testdata/mln-rs/tests/query/height-mode/world-edge/style.json	file	err	data	missing field `type` at line 70 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/query/height-mode/world-edge/style.json	source:line	ok	179:9270059b223368f5	ok	179:9270059b223368f5
 tools/render-test/testdata/mln-rs/tests/query/invisible-features/visibility-none/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
 tools/render-test/testdata/mln-rs/tests/query/invisible-features/visibility-none/style.json	file	err	data	missing field `type` at line 48 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/query/invisible-features/visibility-none/style.json	source:geojson	ok	138:2e0d7e5bd759d31b	ok	138:2e0d7e5bd759d31b
@@ -1146,18 +1282,44 @@ tools/render-test/testdata/mln-rs/tests/query/world-wrapping/box/style.json	file
 tools/render-test/testdata/mln-rs/tests/query/world-wrapping/point/expected.json	file	err	data	invalid type: sequence, expected GeoJson object at line 1 column 0	err	data	invalid type: sequence, expected GeoJson object
 tools/render-test/testdata/mln-rs/tests/query/world-wrapping/point/style.json	file	err	data	missing field `type` at line 45 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/runtime/background-color/transition-right-after-a-change/style.json	file	err	data	missing field `type` at line 35 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/runtime/data-driven-transition/circle-color-after-transition/style.json	file	err	data	missing field `type` at line 109 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/runtime/data-driven-transition/circle-color-after-transition/style.json	source:geojson	ok	435:1bf4734e51ad1ff7	ok	435:1bf4734e51ad1ff7
+tools/render-test/testdata/mln-rs/tests/runtime/data-driven-transition/circle-color-to-data-driven/style.json	file	err	data	missing field `type` at line 109 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/runtime/data-driven-transition/circle-color-to-data-driven/style.json	source:geojson	ok	435:1bf4734e51ad1ff7	ok	435:1bf4734e51ad1ff7
+tools/render-test/testdata/mln-rs/tests/runtime/data-driven-transition/fill-color-to-constant/style.json	file	err	data	missing field `type` at line 162 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/runtime/data-driven-transition/fill-color-to-constant/style.json	source:geojson	ok	711:aeacef2d9d33c756	ok	711:aeacef2d9d33c756
+tools/render-test/testdata/mln-rs/tests/runtime/data-driven-transition/line-color-between-data-driven/style.json	file	err	data	missing field `type` at line 127 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/runtime/data-driven-transition/line-color-between-data-driven/style.json	source:geojson	ok	557:3bb33559df5e9e6f	ok	557:3bb33559df5e9e6f
+tools/render-test/testdata/mln-rs/tests/runtime/data-driven-transition/line-color-set-midway/style.json	file	err	data	missing field `type` at line 143 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/runtime/data-driven-transition/line-color-set-midway/style.json	source:geojson	ok	611:9b5cf152619d8221	ok	611:9b5cf152619d8221
+tools/render-test/testdata/mln-rs/tests/runtime/data-driven-transition/line-color-state-midway/style.json	file	err	data	missing field `type` at line 151 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/runtime/data-driven-transition/line-color-state-midway/style.json	source:geojson	ok	578:37db6c9285471026	ok	578:37db6c9285471026
+tools/render-test/testdata/mln-rs/tests/runtime/data-driven-transition/line-width-between-data-driven/style.json	file	err	data	missing field `type` at line 127 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/runtime/data-driven-transition/line-width-between-data-driven/style.json	source:geojson	ok	511:fac295f07e6ffa94	ok	511:fac295f07e6ffa94
+tools/render-test/testdata/mln-rs/tests/runtime/feature-state/circle-multipoint/style.json	file	err	data	missing field `type` at line 160 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/runtime/feature-state/circle-multipoint/style.json	source:points	ok	476:44876f715c8b6163	ok	476:44876f715c8b6163
+tools/render-test/testdata/mln-rs/tests/runtime/feature-state/circle-stroke/style.json	file	err	data	missing field `type` at line 150 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/runtime/feature-state/circle-stroke/style.json	source:points	ok	454:a8e400ec9225cf23	ok	454:a8e400ec9225cf23
 tools/render-test/testdata/mln-rs/tests/runtime/feature-state/distance/style.json	file	err	data	missing field `type` at line 136 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/runtime/feature-state/distance/style.json	source:geojson	ok	95:f273cb49727e3e83	ok	95:f273cb49727e3e83
+tools/render-test/testdata/mln-rs/tests/runtime/feature-state/fill-extrusion-occlusion/style.json	file	err	data	missing field `type` at line 221 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/runtime/feature-state/fill-extrusion-occlusion/style.json	source:geojson	ok	803:e7512dd7b68566b4	ok	803:e7512dd7b68566b4
 tools/render-test/testdata/mln-rs/tests/runtime/feature-state/fill-extrusion-roof/style.json	file	err	data	missing field `type` at line 188 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/runtime/feature-state/fill-extrusion-roof/style.json	source:geojson	ok	688:008659fec8710222	ok	688:008659fec8710222
 tools/render-test/testdata/mln-rs/tests/runtime/feature-state/fill-extrusion-update/style.json	file	err	data	missing field `type` at line 165 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/runtime/feature-state/fill-extrusion-update/style.json	source:geojson	ok	574:b99133e9303bf13c	ok	574:b99133e9303bf13c
 tools/render-test/testdata/mln-rs/tests/runtime/feature-state/fill-outline-update/style.json	file	err	data	missing field `type` at line 163 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/runtime/feature-state/fill-outline-update/style.json	source:geojson	ok	574:b99133e9303bf13c	ok	574:b99133e9303bf13c
+tools/render-test/testdata/mln-rs/tests/runtime/feature-state/fill-shared-polygons/style.json	file	err	data	missing field `type` at line 208 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/runtime/feature-state/fill-shared-polygons/style.json	source:geojson	ok	654:16c348f49e395527	ok	654:16c348f49e395527
 tools/render-test/testdata/mln-rs/tests/runtime/feature-state/heatmap-polygon/style.json	file	err	data	missing field `type` at line 138 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/runtime/feature-state/heatmap-polygon/style.json	source:areas	ok	360:2fbc2f01bff91647	ok	360:2fbc2f01bff91647
 tools/render-test/testdata/mln-rs/tests/runtime/feature-state/heatmap-radius/style.json	file	err	data	missing field `type` at line 86 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/runtime/feature-state/heatmap-radius/style.json	source:geojson	ok	236:f8d35d7e815d5e78	ok	236:f8d35d7e815d5e78
+tools/render-test/testdata/mln-rs/tests/runtime/feature-state/line-shared-multilines/style.json	file	err	data	missing field `type` at line 211 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/runtime/feature-state/line-shared-multilines/style.json	source:geojson	ok	656:b9e945ae3693718a	ok	656:b9e945ae3693718a
+tools/render-test/testdata/mln-rs/tests/runtime/feature-state/symbol-formatted-colors/style.json	file	err	data	missing field `type` at line 185 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/runtime/feature-state/symbol-formatted-colors/style.json	source:geojson	ok	359:fd7e916698a467f0	ok	359:fd7e916698a467f0
 tools/render-test/testdata/mln-rs/tests/runtime/feature-state/vector-source-promote-id/style.json	file	err	data	missing field `type` at line 79 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/runtime/feature-state/vector-source-relayout/style.json	file	err	data	missing field `type` at line 76 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/runtime/feature-state/within/style.json	file	err	data	missing field `type` at line 103 column 1	err	data	missing field `type`
@@ -1185,6 +1347,8 @@ tools/render-test/testdata/mln-rs/tests/runtime/fill-extrusion-roof-shape/set/st
 tools/render-test/testdata/mln-rs/tests/runtime/fill-layer-blend/fewer-composited-layers/style.json	file	err	data	missing field `type` at line 127 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/runtime/fill-layer-blend/fewer-composited-layers/style.json	source:left	ok	140:6ef18af84adfe766	ok	140:6ef18af84adfe766
 tools/render-test/testdata/mln-rs/tests/runtime/fill-layer-blend/fewer-composited-layers/style.json	source:right	ok	135:9d4035ff481696ce	ok	135:9d4035ff481696ce
+tools/render-test/testdata/mln-rs/tests/runtime/fill-pattern-sdf/update-sdf-flag/style.json	file	err	data	missing field `type` at line 37 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/runtime/fill-pattern-sdf/update-sdf-flag/style.json	source:geojson	ok	102:5d2fa287a103290e	ok	102:5d2fa287a103290e
 tools/render-test/testdata/mln-rs/tests/runtime/fill-rounded-corner-distance/set/style.json	file	err	data	missing field `type` at line 206 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/runtime/fill-rounded-corner-distance/set/style.json	source:shapes	ok	1069:d3832c27e8548271	ok	1069:d3832c27e8548271
 tools/render-test/testdata/mln-rs/tests/runtime/fill-rounded-corner-distance/unset/style.json	file	err	data	missing field `type` at line 207 column 1	err	data	missing field `type`
@@ -1192,10 +1356,34 @@ tools/render-test/testdata/mln-rs/tests/runtime/fill-rounded-corner-distance/uns
 tools/render-test/testdata/mln-rs/tests/runtime/filter/pitch-after-camera-change/style.json	file	err	data	missing field `type` at line 101 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/runtime/filter/pitch-after-camera-change/style.json	source:left	ok	129:122cd3cd54eeb33f	ok	129:122cd3cd54eeb33f
 tools/render-test/testdata/mln-rs/tests/runtime/filter/pitch-after-camera-change/style.json	source:right	ok	128:6e86c9b8b6ae6a14	ok	128:6e86c9b8b6ae6a14
+tools/render-test/testdata/mln-rs/tests/runtime/heatmap-geometry-mode/polygon-resize-smaller/style.json	file	err	data	missing field `type` at line 88 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/runtime/heatmap-geometry-mode/polygon-resize-smaller/style.json	source:geojson	ok	180:55afdc2f9141723a	ok	180:55afdc2f9141723a
+tools/render-test/testdata/mln-rs/tests/runtime/heatmap-geometry-mode/polygon-resize/style.json	file	err	data	missing field `type` at line 88 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/runtime/heatmap-geometry-mode/polygon-resize/style.json	source:geojson	ok	180:55afdc2f9141723a	ok	180:55afdc2f9141723a
 tools/render-test/testdata/mln-rs/tests/runtime/heatmap-geometry-mode/to-point/style.json	file	err	data	missing field `type` at line 202 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/runtime/heatmap-geometry-mode/to-point/style.json	source:features	ok	954:32d8c0b82ebe6767	ok	954:32d8c0b82ebe6767
 tools/render-test/testdata/mln-rs/tests/runtime/heatmap-geometry-mode/to-polygon/style.json	file	err	data	missing field `type` at line 210 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/runtime/heatmap-geometry-mode/to-polygon/style.json	source:features	ok	987:fefa919016dddb1a	ok	987:fefa919016dddb1a
+tools/render-test/testdata/mln-rs/tests/runtime/heatmap-resize/shorter/style.json	file	err	data	missing field `type` at line 186 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/runtime/heatmap-resize/shorter/style.json	source:geojson	ok	1095:2cc14e57bdc97ad0	ok	1095:2cc14e57bdc97ad0
+tools/render-test/testdata/mln-rs/tests/runtime/heatmap-resize/smaller/style.json	file	err	data	missing field `type` at line 186 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/runtime/heatmap-resize/smaller/style.json	source:geojson	ok	1095:2cc14e57bdc97ad0	ok	1095:2cc14e57bdc97ad0
+tools/render-test/testdata/mln-rs/tests/runtime/height-mode/clear-shadows/style.json	file	err	data	missing field `type` at line 223 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/runtime/height-mode/clear-shadows/style.json	source:buildings	ok	479:7a74bf390a3947aa	ok	479:7a74bf390a3947aa
+tools/render-test/testdata/mln-rs/tests/runtime/height-mode/clear-shadows/style.json	source:bridge	ok	97:ecf1fdf5f8e4e2d3	ok	97:ecf1fdf5f8e4e2d3
+tools/render-test/testdata/mln-rs/tests/runtime/height-mode/clear-shadows/style.json	source:road	ok	80:17d51c524dea49b1	ok	80:17d51c524dea49b1
+tools/render-test/testdata/mln-rs/tests/runtime/height-mode/clear-shadows/style.json	source:path	ok	88:8540fae492f2f2b7	ok	88:8540fae492f2f2b7
+tools/render-test/testdata/mln-rs/tests/runtime/height-mode/clear-terrain/style.json	file	err	data	missing field `type` at line 107 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/runtime/height-mode/clear-terrain/style.json	source:absolute	ok	74:3209ba58600d6b02	ok	74:3209ba58600d6b02
+tools/render-test/testdata/mln-rs/tests/runtime/height-mode/clear-terrain/style.json	source:ground	ok	73:9034120c6df876b1	ok	73:9034120c6df876b1
+tools/render-test/testdata/mln-rs/tests/runtime/height-mode/set-shadows/style.json	file	err	data	missing field `type` at line 223 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/runtime/height-mode/set-shadows/style.json	source:buildings	ok	479:7a74bf390a3947aa	ok	479:7a74bf390a3947aa
+tools/render-test/testdata/mln-rs/tests/runtime/height-mode/set-shadows/style.json	source:bridge	ok	97:ecf1fdf5f8e4e2d3	ok	97:ecf1fdf5f8e4e2d3
+tools/render-test/testdata/mln-rs/tests/runtime/height-mode/set-shadows/style.json	source:road	ok	80:17d51c524dea49b1	ok	80:17d51c524dea49b1
+tools/render-test/testdata/mln-rs/tests/runtime/height-mode/set-shadows/style.json	source:path	ok	88:8540fae492f2f2b7	ok	88:8540fae492f2f2b7
+tools/render-test/testdata/mln-rs/tests/runtime/height-mode/set-terrain/style.json	file	err	data	missing field `type` at line 115 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/runtime/height-mode/set-terrain/style.json	source:low	ok	73:9e646226f80c9345	ok	73:9e646226f80c9345
+tools/render-test/testdata/mln-rs/tests/runtime/height-mode/set-terrain/style.json	source:high	ok	77:49540c868b60bc6d	ok	77:49540c868b60bc6d
 tools/render-test/testdata/mln-rs/tests/runtime/hillshade-illumination-anchor/viewport-after-rotation/style.json	file	err	data	missing field `type` at line 44 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/runtime/light/ambient-transition/style.json	file	err	data	missing field `type` at line 37 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/runtime/light/ambient-transition/style.json	source:roof	ok	102:5d2fa287a103290e	ok	102:5d2fa287a103290e
@@ -1203,6 +1391,13 @@ tools/render-test/testdata/mln-rs/tests/runtime/light/clear-ambient/style.json	f
 tools/render-test/testdata/mln-rs/tests/runtime/raster-fade-duration/zoom-out-covered-parent/style.json	file	err	data	missing field `type` at line 44 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/runtime/runtime-styling/image-update-pattern-same-size/style.json	file	err	data	missing field `type` at line 67 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/runtime/runtime-styling/image-update-pattern-same-size/style.json	source:geojson	ok	102:5d2fa287a103290e	ok	102:5d2fa287a103290e
+tools/render-test/testdata/mln-rs/tests/runtime/runtime-styling/image-update-pattern/style.json	file	err	data	missing field `type` at line 67 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/runtime/runtime-styling/image-update-pattern/style.json	source:geojson	ok	102:5d2fa287a103290e	ok	102:5d2fa287a103290e
+tools/render-test/testdata/mln-rs/tests/runtime/runtime-styling/paint-after-zoom/style.json	file	err	data	missing field `type` at line 189 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/runtime/runtime-styling/paint-after-zoom/style.json	source:points	ok	476:44876f715c8b6163	ok	476:44876f715c8b6163
+tools/render-test/testdata/mln-rs/tests/runtime/sky/padded-bottom/style.json	file	err	data	missing field `type` at line 44 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/runtime/sky/padded-bottom/style.json	source:roads	ok	209:81ae32f4912c62c8	ok	209:81ae32f4912c62c8
+tools/render-test/testdata/mln-rs/tests/runtime/sky/padded-bottom/style.json	source:center	ok	40:55f31b91e8825176	ok	40:55f31b91e8825176
 tools/render-test/testdata/mln-rs/tests/runtime/sky/padded-rolled/style.json	file	err	data	missing field `type` at line 23 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/runtime/sky/padded/style.json	file	err	data	missing field `type` at line 22 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/runtime/symbol/tilted-zoom-in-sky/style.json	file	err	data	missing field `type` at line 69 column 1	err	data	missing field `type`
@@ -1211,6 +1406,12 @@ tools/render-test/testdata/mln-rs/tests/runtime/tile-order/circles-across-tiles-
 tools/render-test/testdata/mln-rs/tests/runtime/tile-order/circles-across-tiles-after-east-tile/style.json	source:points	ok	257:ac689c0120c937f4	ok	257:ac689c0120c937f4
 tools/render-test/testdata/mln-rs/tests/runtime/tile-order/circles-across-tiles-after-west-tile/style.json	file	err	data	missing field `type` at line 89 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/runtime/tile-order/circles-across-tiles-after-west-tile/style.json	source:points	ok	257:ac689c0120c937f4	ok	257:ac689c0120c937f4
+tools/render-test/testdata/mln-rs/tests/static/antialiasing/fill-extrusion-composite/style.json	file	err	data	missing field `type` at line 99 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/antialiasing/fill-extrusion-composite/style.json	source:buildings	ok	180:00a757498993f683	ok	180:00a757498993f683
+tools/render-test/testdata/mln-rs/tests/static/antialiasing/fill-extrusion-composite/style.json	source:glass	ok	180:a4f3ef8f9d26076b	ok	180:a4f3ef8f9d26076b
+tools/render-test/testdata/mln-rs/tests/static/antialiasing/fill-extrusion-composite/style.json	source:tint	ok	124:fefd05c5c96c0c0c	ok	124:fefd05c5c96c0c0c
+tools/render-test/testdata/mln-rs/tests/static/antialiasing/fill-extrusion-opaque/style.json	file	err	data	missing field `type` at line 69 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/antialiasing/fill-extrusion-opaque/style.json	source:buildings	ok	400:9976c5a6e42cb873	ok	400:9976c5a6e42cb873
 tools/render-test/testdata/mln-rs/tests/static/bucket-size/past-the-largest-base-vertex/style.json	file	err	data	missing field `type` at line 111 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/bucket-size/past-the-largest-base-vertex/style.json	source:edges	ok	350:fe2ba2d37d00ede7	ok	350:fe2ba2d37d00ede7
 tools/render-test/testdata/mln-rs/tests/static/circle-sort-key/across-tiles-globe/style.json	file	err	data	missing field `type` at line 126 column 1	err	data	missing field `type`
@@ -1303,10 +1504,6 @@ tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-multiple/stencil-w
 tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-multiple/translucent-layers/style.json	file	err	data	missing field `type` at line 167 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-multiple/translucent-layers/style.json	source:first	ok	220:8bcb0ea1696f7bf7	ok	220:8bcb0ea1696f7bf7
 tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-multiple/translucent-layers/style.json	source:second	ok	410:cb19cb398b77e1cb	ok	410:cb19cb398b77e1cb
-tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-opacity/property-function-pattern/style.json	file	err	data	missing field `type` at line 188 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-opacity/property-function-pattern/style.json	source:geojson	ok	894:42cff5ace96be3d3	ok	894:42cff5ace96be3d3
-tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-opacity/property-function/style.json	file	err	data	missing field `type` at line 190 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-opacity/property-function/style.json	source:geojson	ok	894:42cff5ace96be3d3	ok	894:42cff5ace96be3d3
 tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-opacity/roof/style.json	file	err	data	missing field `type` at line 119 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-opacity/roof/style.json	source:geojson	ok	482:260a7b6712b7f909	ok	482:260a7b6712b7f909
 tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-pattern/precision/style.json	file	err	data	missing field `type` at line 64 column 1	err	data	missing field `type`
@@ -1325,12 +1522,18 @@ tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-roof-direction/pro
 tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-roof-direction/property-function/style.json	source:geojson	ok	1346:84a38f0ff0f265c0	ok	1346:84a38f0ff0f265c0
 tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-roof-height/base/style.json	file	err	data	missing field `type` at line 82 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-roof-height/base/style.json	source:geojson	ok	250:a39cf349f3e102d9	ok	250:a39cf349f3e102d9
+tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-roof-height/onion/style.json	file	err	data	missing field `type` at line 199 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-roof-height/onion/style.json	source:geojson	ok	754:90a83bdc916ce876	ok	754:90a83bdc916ce876
 tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-roof-height/property-function/style.json	file	err	data	missing field `type` at line 183 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-roof-height/property-function/style.json	source:geojson	ok	895:3bb101d9f790aa33	ok	895:3bb101d9f790aa33
 tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-roof-shape/across-tiles/style.json	file	err	data	missing field `type` at line 119 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-roof-shape/across-tiles/style.json	source:geojson	ok	487:150e0c47296f6402	ok	487:150e0c47296f6402
+tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-roof-shape/clipped-radial/style.json	file	err	data	missing field `type` at line 350 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-roof-shape/clipped-radial/style.json	source:geojson	ok	1757:c13dd2d23a93cc01	ok	1757:c13dd2d23a93cc01
 tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-roof-shape/footprints/style.json	file	err	data	missing field `type` at line 448 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-roof-shape/footprints/style.json	source:geojson	ok	2630:4f071b7677227004	ok	2630:4f071b7677227004
+tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-roof-shape/hips-saltboxes-and-radial/style.json	file	err	data	missing field `type` at line 623 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-roof-shape/hips-saltboxes-and-radial/style.json	source:geojson	ok	3525:9b0debceb560c89f	ok	3525:9b0debceb560c89f
 tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-roof-shape/light/style.json	file	err	data	missing field `type` at line 120 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-roof-shape/light/style.json	source:geojson	ok	447:36ca9e83f53e9556	ok	447:36ca9e83f53e9556
 tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-roof-shape/no-value/style.json	file	err	data	missing field `type` at line 141 column 1	err	data	missing field `type`
@@ -1348,34 +1551,17 @@ tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-rounded-corner-dis
 tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-rounded-corner-distance/national-grid/style.json	source:geojson	ok	522:edbf04056ffad1ba	ok	522:edbf04056ffad1ba
 tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-vertical-gradient/roof/style.json	file	err	data	missing field `type` at line 137 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/fill-extrusion-vertical-gradient/roof/style.json	source:geojson	ok	463:704591936264d731	ok	463:704591936264d731
-tools/render-test/testdata/mln-rs/tests/static/fill-layer-blend/color-burn/style.json	file	err	data	missing field `type` at line 85 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/fill-layer-blend/color-burn/style.json	source:geojson	ok	191:75d74153bbb6b504	ok	191:75d74153bbb6b504
-tools/render-test/testdata/mln-rs/tests/static/fill-layer-blend/color-dodge/style.json	file	err	data	missing field `type` at line 85 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/fill-layer-blend/color-dodge/style.json	source:geojson	ok	191:75d74153bbb6b504	ok	191:75d74153bbb6b504
-tools/render-test/testdata/mln-rs/tests/static/fill-layer-blend/darken/style.json	file	err	data	missing field `type` at line 85 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/fill-layer-blend/darken/style.json	source:geojson	ok	191:75d74153bbb6b504	ok	191:75d74153bbb6b504
-tools/render-test/testdata/mln-rs/tests/static/fill-layer-blend/difference/style.json	file	err	data	missing field `type` at line 85 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/fill-layer-blend/difference/style.json	source:geojson	ok	191:75d74153bbb6b504	ok	191:75d74153bbb6b504
-tools/render-test/testdata/mln-rs/tests/static/fill-layer-blend/exclusion/style.json	file	err	data	missing field `type` at line 85 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/fill-layer-blend/exclusion/style.json	source:geojson	ok	191:75d74153bbb6b504	ok	191:75d74153bbb6b504
-tools/render-test/testdata/mln-rs/tests/static/fill-layer-blend/hard-light/style.json	file	err	data	missing field `type` at line 85 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/fill-layer-blend/hard-light/style.json	source:geojson	ok	191:75d74153bbb6b504	ok	191:75d74153bbb6b504
-tools/render-test/testdata/mln-rs/tests/static/fill-layer-blend/hue/style.json	file	err	data	missing field `type` at line 85 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/fill-layer-blend/hue/style.json	source:geojson	ok	191:75d74153bbb6b504	ok	191:75d74153bbb6b504
-tools/render-test/testdata/mln-rs/tests/static/fill-layer-blend/lighten/style.json	file	err	data	missing field `type` at line 85 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/fill-layer-blend/lighten/style.json	source:geojson	ok	191:75d74153bbb6b504	ok	191:75d74153bbb6b504
-tools/render-test/testdata/mln-rs/tests/static/fill-layer-blend/saturation/style.json	file	err	data	missing field `type` at line 85 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/fill-layer-blend/saturation/style.json	source:geojson	ok	191:75d74153bbb6b504	ok	191:75d74153bbb6b504
-tools/render-test/testdata/mln-rs/tests/static/fill-layer-blend/soft-light/style.json	file	err	data	missing field `type` at line 85 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/fill-layer-blend/soft-light/style.json	source:geojson	ok	191:75d74153bbb6b504	ok	191:75d74153bbb6b504
+tools/render-test/testdata/mln-rs/tests/static/fill-extrusion/fallback/style.json	file	err	data	missing field `type` at line 55 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/fill-multiple/stencil-overflow-one-layer/style.json	file	err	data	missing field `type` at line 74 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/fill-multiple/stencil-overflow-one-layer/style.json	source:world	ok	107:1e84ce76f8775e14	ok	107:1e84ce76f8775e14
 tools/render-test/testdata/mln-rs/tests/static/fill-multiple/stencil-overflow-world-copies/style.json	file	err	data	missing field `type` at line 1268 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/fill-multiple/stencil-overflow-world-copies/style.json	source:world	ok	107:1e84ce76f8775e14	ok	107:1e84ce76f8775e14
 tools/render-test/testdata/mln-rs/tests/static/fill-pattern/precision-overzoomed/style.json	file	err	data	missing field `type` at line 134 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/fill-pattern/precision-overzoomed/style.json	source:landcover	ok	478:430eaf6e2ef587c0	ok	478:430eaf6e2ef587c0
-tools/render-test/testdata/mln-rs/tests/static/fill-rounded-corner-distance/basic/style.json	file	err	data	missing field `type` at line 193 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/fill-rounded-corner-distance/basic/style.json	source:shapes	ok	1069:d3832c27e8548271	ok	1069:d3832c27e8548271
+tools/render-test/testdata/mln-rs/tests/static/fill-rounded-corner-distance/corner-on-tile-boundary/style.json	file	err	data	missing field `type` at line 113 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/fill-rounded-corner-distance/corner-on-tile-boundary/style.json	source:shapes	ok	512:41aa2240e6f50161	ok	512:41aa2240e6f50161
+tools/render-test/testdata/mln-rs/tests/static/fill-rounded-corner-distance/fractional-zoom/style.json	file	err	data	missing field `type` at line 205 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/fill-rounded-corner-distance/fractional-zoom/style.json	source:shapes	ok	1069:d3832c27e8548271	ok	1069:d3832c27e8548271
 tools/render-test/testdata/mln-rs/tests/static/fill-rounded-corner-distance/globe/style.json	file	err	data	missing field `type` at line 145 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/fill-rounded-corner-distance/globe/style.json	source:shapes	ok	495:f4f206364abba2df	ok	495:f4f206364abba2df
 tools/render-test/testdata/mln-rs/tests/static/fill-rounded-corner-distance/hole-near-corner/style.json	file	err	data	missing field `type` at line 108 column 1	err	data	missing field `type`
@@ -1386,36 +1572,84 @@ tools/render-test/testdata/mln-rs/tests/static/fill-rounded-corner-distance/no-a
 tools/render-test/testdata/mln-rs/tests/static/fill-rounded-corner-distance/no-antialias/style.json	source:shapes	ok	1069:d3832c27e8548271	ok	1069:d3832c27e8548271
 tools/render-test/testdata/mln-rs/tests/static/fill-rounded-corner-distance/opacity/style.json	file	err	data	missing field `type` at line 195 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/fill-rounded-corner-distance/opacity/style.json	source:shapes	ok	1069:d3832c27e8548271	ok	1069:d3832c27e8548271
-tools/render-test/testdata/mln-rs/tests/static/fill-rounded-corner-distance/outline-color/style.json	file	err	data	missing field `type` at line 195 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/fill-rounded-corner-distance/outline-color/style.json	source:shapes	ok	1069:d3832c27e8548271	ok	1069:d3832c27e8548271
+tools/render-test/testdata/mln-rs/tests/static/fill-rounded-corner-distance/opaque-outline/style.json	file	err	data	missing field `type` at line 195 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/fill-rounded-corner-distance/opaque-outline/style.json	source:shapes	ok	1069:d3832c27e8548271	ok	1069:d3832c27e8548271
+tools/render-test/testdata/mln-rs/tests/static/fill-rounded-corner-distance/opaque/style.json	file	err	data	missing field `type` at line 193 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/fill-rounded-corner-distance/opaque/style.json	source:shapes	ok	1069:d3832c27e8548271	ok	1069:d3832c27e8548271
 tools/render-test/testdata/mln-rs/tests/static/fill-rounded-corner-distance/pattern/style.json	file	err	data	missing field `type` at line 194 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/fill-rounded-corner-distance/pattern/style.json	source:shapes	ok	1069:d3832c27e8548271	ok	1069:d3832c27e8548271
 tools/render-test/testdata/mln-rs/tests/static/fill-rounded-corner-distance/shared-layout/style.json	file	err	data	missing field `type` at line 208 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/fill-rounded-corner-distance/shared-layout/style.json	source:shapes	ok	1069:d3832c27e8548271	ok	1069:d3832c27e8548271
-tools/render-test/testdata/mln-rs/tests/static/fill-rounded-corner-distance/tile-boundary/style.json	file	err	data	missing field `type` at line 113 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/fill-rounded-corner-distance/tile-boundary/style.json	source:shapes	ok	512:41aa2240e6f50161	ok	512:41aa2240e6f50161
 tools/render-test/testdata/mln-rs/tests/static/fill-rounded-corner-distance/zero/style.json	file	err	data	missing field `type` at line 193 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/fill-rounded-corner-distance/zero/style.json	source:shapes	ok	1069:d3832c27e8548271	ok	1069:d3832c27e8548271
-tools/render-test/testdata/mln-rs/tests/static/fill-rounded-corner-distance/zoom-function/style.json	file	err	data	missing field `type` at line 205 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/fill-rounded-corner-distance/zoom-function/style.json	source:shapes	ok	1069:d3832c27e8548271	ok	1069:d3832c27e8548271
-tools/render-test/testdata/mln-rs/tests/static/filter/bearing/style.json	file	err	data	missing field `type` at line 88 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/filter/bearing/style.json	source:north	ok	128:52aaa7ddbaf5acac	ok	128:52aaa7ddbaf5acac
-tools/render-test/testdata/mln-rs/tests/static/filter/bearing/style.json	source:south	ok	129:71bfc4f56ba38533	ok	129:71bfc4f56ba38533
 tools/render-test/testdata/mln-rs/tests/static/filter/distance-from-camera-feature/style.json	file	err	data	missing field `type` at line 61 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/filter/distance-from-camera-feature/style.json	source:line	ok	122:9bff2ef01c3a7b9c	ok	122:9bff2ef01c3a7b9c
 tools/render-test/testdata/mln-rs/tests/static/filter/distance-from-camera/style.json	file	err	data	missing field `type` at line 107 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/filter/distance-from-camera/style.json	source:points	ok	480:5289d6563a0d175a	ok	480:5289d6563a0d175a
 tools/render-test/testdata/mln-rs/tests/static/filter/pitch-feature/style.json	file	err	data	missing field `type` at line 120 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/filter/pitch-feature/style.json	source:points	ok	503:2755bfa135044727	ok	503:2755bfa135044727
-tools/render-test/testdata/mln-rs/tests/static/filter/pitch/style.json	file	err	data	missing field `type` at line 88 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/filter/pitch/style.json	source:left	ok	129:122cd3cd54eeb33f	ok	129:122cd3cd54eeb33f
-tools/render-test/testdata/mln-rs/tests/static/filter/pitch/style.json	source:right	ok	128:6e86c9b8b6ae6a14	ok	128:6e86c9b8b6ae6a14
 tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/globe/style.json	file	err	data	missing field `type` at line 173 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/globe/style.json	source:shapes	ok	827:1582c22b7cb73c73	ok	827:1582c22b7cb73c73
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/line-globe-antimeridian/style.json	file	err	data	missing field `type` at line 82 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/line-globe-antimeridian/style.json	source:geojson	ok	262:c5ec05fae0bcca21	ok	262:c5ec05fae0bcca21
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/line-globe-far-side/style.json	file	err	data	missing field `type` at line 113 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/line-globe-far-side/style.json	source:geojson	ok	416:34d50f71d5774d3c	ok	416:34d50f71d5774d3c
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/line-globe-pole/style.json	file	err	data	missing field `type` at line 82 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/line-globe-pole/style.json	source:geojson	ok	260:d31711b8f02553e0	ok	260:d31711b8f02553e0
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/line-horizon/style.json	file	err	data	missing field `type` at line 116 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/line-horizon/style.json	source:geojson	ok	475:89366da4d8c0763b	ok	475:89366da4d8c0763b
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/line-negative-radius/style.json	file	err	data	missing field `type` at line 67 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/line-negative-radius/style.json	source:geojson	ok	155:47bbe4db148aef63	ok	155:47bbe4db148aef63
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/line-pitch-bearing/style.json	file	err	data	missing field `type` at line 98 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/line-pitch-bearing/style.json	source:geojson	ok	365:029ad5b8e2239f13	ok	365:029ad5b8e2239f13
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/line-world-edges/style.json	file	err	data	missing field `type` at line 107 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/line-world-edges/style.json	source:geojson	ok	338:2c2e9fb972ec136c	ok	338:2c2e9fb972ec136c
 tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/line/style.json	file	err	data	missing field `type` at line 192 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/line/style.json	source:features	ok	962:fceb38cb09bf61a4	ok	962:fceb38cb09bf61a4
 tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/pixel-ratio/style.json	file	err	data	missing field `type` at line 128 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/pixel-ratio/style.json	source:areas	ok	528:0b916946efbe4148	ok	528:0b916946efbe4148
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/point-globe-antimeridian/style.json	file	err	data	missing field `type` at line 177 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/point-globe-antimeridian/style.json	source:geojson	ok	1123:71b770f238d3e076	ok	1123:71b770f238d3e076
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/point-globe-pole/style.json	file	err	data	missing field `type` at line 177 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/point-globe-pole/style.json	source:geojson	ok	1112:bdedd3d31f609516	ok	1112:bdedd3d31f609516
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/point-horizon/style.json	file	err	data	missing field `type` at line 595 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/point-horizon/style.json	source:geojson	ok	4506:487f5d8c173282e5	ok	4506:487f5d8c173282e5
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/point-pitch-bearing/style.json	file	err	data	missing field `type` at line 319 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/point-pitch-bearing/style.json	source:geojson	ok	2276:33f36a454ce86680	ok	2276:33f36a454ce86680
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-antimeridian/style.json	file	err	data	missing field `type` at line 107 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-antimeridian/style.json	source:geojson	ok	334:d86fe1d272ec1610	ok	334:d86fe1d272ec1610
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-empty-data/style.json	file	err	data	missing field `type` at line 43 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-empty-data/style.json	source:geojson	ok	42:52397dcff1cb45d6	ok	42:52397dcff1cb45d6
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-globe-antimeridian/style.json	file	err	data	missing field `type` at line 110 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-globe-antimeridian/style.json	source:geojson	ok	334:d86fe1d272ec1610	ok	334:d86fe1d272ec1610
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-globe-edge/style.json	file	err	data	missing field `type` at line 284 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-globe-edge/style.json	source:geojson	ok	1048:2b7c7e88d782673a	ok	1048:2b7c7e88d782673a
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-globe-latitude/style.json	file	err	data	missing field `type` at line 120 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-globe-latitude/style.json	source:geojson	ok	439:fdec98060eb59b91	ok	439:fdec98060eb59b91
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-globe-pole/style.json	file	err	data	missing field `type` at line 110 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-globe-pole/style.json	source:geojson	ok	330:b3a8da3db086f835	ok	330:b3a8da3db086f835
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-hole/style.json	file	err	data	missing field `type` at line 97 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-hole/style.json	source:geojson	ok	238:c75eb221eaad8582	ok	238:c75eb221eaad8582
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-horizon/style.json	file	err	data	missing field `type` at line 141 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-horizon/style.json	source:geojson	ok	466:14528ef7ef695aa6	ok	466:14528ef7ef695aa6
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-narrow-quarter-pixel/style.json	file	err	data	missing field `type` at line 325 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-narrow-quarter-pixel/style.json	source:geojson	ok	1722:20d953f31be728b4	ok	1722:20d953f31be728b4
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-narrow/style.json	file	err	data	missing field `type` at line 325 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-narrow/style.json	source:geojson	ok	1722:20d953f31be728b4	ok	1722:20d953f31be728b4
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-pitch-bearing/style.json	file	err	data	missing field `type` at line 171 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-pitch-bearing/style.json	source:geojson	ok	611:544322cc5f031db4	ok	611:544322cc5f031db4
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-radius-infinite/style.json	file	err	data	missing field `type` at line 79 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-radius-infinite/style.json	source:geojson	ok	180:55afdc2f9141723a	ok	180:55afdc2f9141723a
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-radius-not-a-number/style.json	file	err	data	missing field `type` at line 80 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-radius-not-a-number/style.json	source:geojson	ok	180:55afdc2f9141723a	ok	180:55afdc2f9141723a
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-radius-out-of-range/style.json	file	err	data	missing field `type` at line 146 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-radius-out-of-range/style.json	source:geojson	ok	488:eed478a5a8bb139b	ok	488:eed478a5a8bb139b
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-screen-edge/style.json	file	err	data	missing field `type` at line 169 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-screen-edge/style.json	source:geojson	ok	743:467112651c20bc43	ok	743:467112651c20bc43
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-small-polygons-large-radius/style.json	file	err	data	missing field `type` at line 169 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-small-polygons-large-radius/style.json	source:geojson	ok	772:d28a3e877508b864	ok	772:d28a3e877508b864
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-world-south-edge/style.json	file	err	data	missing field `type` at line 78 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon-world-south-edge/style.json	source:geojson	ok	192:a921fba3101689db	ok	192:a921fba3101689db
 tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon/style.json	file	err	data	missing field `type` at line 184 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/polygon/style.json	source:areas	ok	914:2fa4b5625263b907	ok	914:2fa4b5625263b907
 tools/render-test/testdata/mln-rs/tests/static/heatmap-geometry-mode/sliver-fill/style.json	file	err	data	missing field `type` at line 327 column 1	err	data	missing field `type`
@@ -1433,6 +1667,138 @@ tools/render-test/testdata/mln-rs/tests/static/heatmap-radius/saturated/style.js
 tools/render-test/testdata/mln-rs/tests/static/heatmap-radius/saturated/style.json	source:points	ok	40:55f31b91e8825176	ok	40:55f31b91e8825176
 tools/render-test/testdata/mln-rs/tests/static/heatmap-radius/small-pixel-ratio-3/style.json	file	err	data	missing field `type` at line 83 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/heatmap-radius/small-pixel-ratio-3/style.json	source:features	ok	518:6a3f6881537896ad	ok	518:6a3f6881537896ad
+tools/render-test/testdata/mln-rs/tests/static/height-mode/absolute-below-ground/style.json	file	err	data	missing field `type` at line 54 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/absolute-below-ground/style.json	source:low	ok	74:78a8d9cf56ed36f8	ok	74:78a8d9cf56ed36f8
+tools/render-test/testdata/mln-rs/tests/static/height-mode/absolute-crossing/style.json	file	err	data	missing field `type` at line 83 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/absolute-crossing/style.json	source:high	ok	74:85a146de64acbb0c	ok	74:85a146de64acbb0c
+tools/render-test/testdata/mln-rs/tests/static/height-mode/absolute-crossing/style.json	source:low	ok	68:33f9729d7bb045b7	ok	68:33f9729d7bb045b7
+tools/render-test/testdata/mln-rs/tests/static/height-mode/absolute-globe/style.json	file	err	data	missing field `type` at line 146 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/absolute-globe/style.json	source:near	ok	82:87be92981e6b6f54	ok	82:87be92981e6b6f54
+tools/render-test/testdata/mln-rs/tests/static/height-mode/absolute-globe/style.json	source:far	ok	81:3cc5e26c0419cc54	ok	81:3cc5e26c0419cc54
+tools/render-test/testdata/mln-rs/tests/static/height-mode/absolute-globe/style.json	source:under	ok	82:8d7770c5fac0e1f4	ok	82:8d7770c5fac0e1f4
+tools/render-test/testdata/mln-rs/tests/static/height-mode/absolute-globe/style.json	source:surface	ok	71:95df5b37bbc49cd3	ok	71:95df5b37bbc49cd3
+tools/render-test/testdata/mln-rs/tests/static/height-mode/absolute-ground-offscreen/style.json	file	err	data	missing field `type` at line 55 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/absolute-ground-offscreen/style.json	source:line	ok	82:e375bb619552dedc	ok	82:e375bb619552dedc
+tools/render-test/testdata/mln-rs/tests/static/height-mode/absolute-terrain-exaggeration/style.json	file	err	data	missing field `type` at line 72 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/absolute-terrain-exaggeration/style.json	source:line	ok	78:b1d6f1513a0bd9a4	ok	78:b1d6f1513a0bd9a4
+tools/render-test/testdata/mln-rs/tests/static/height-mode/absolute-tile-edge/style.json	file	err	data	missing field `type` at line 55 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/absolute-tile-edge/style.json	source:line	ok	78:98730cd54a96bfa4	ok	78:98730cd54a96bfa4
+tools/render-test/testdata/mln-rs/tests/static/height-mode/absolute-translate/style.json	file	err	data	missing field `type` at line 58 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/absolute-translate/style.json	source:line	ok	72:376d2c32bb8f10ac	ok	72:376d2c32bb8f10ac
+tools/render-test/testdata/mln-rs/tests/static/height-mode/cased/style.json	file	err	data	missing field `type` at line 83 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/cased/style.json	source:line	ok	113:61a35577e2da01ce	ok	113:61a35577e2da01ce
+tools/render-test/testdata/mln-rs/tests/static/height-mode/climb/style.json	file	err	data	missing field `type` at line 189 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/climb/style.json	source:flight	ok	860:03977a4250199273	ok	860:03977a4250199273
+tools/render-test/testdata/mln-rs/tests/static/height-mode/depth-coverage/style.json	file	err	data	missing field `type` at line 168 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/depth-coverage/style.json	source:buildings	ok	358:a49f444160e12361	ok	358:a49f444160e12361
+tools/render-test/testdata/mln-rs/tests/static/height-mode/depth-coverage/style.json	source:line3	ok	80:1996a019194eec4c	ok	80:1996a019194eec4c
+tools/render-test/testdata/mln-rs/tests/static/height-mode/depth-coverage/style.json	source:line4	ok	80:57a5c22f1aab31e6	ok	80:57a5c22f1aab31e6
+tools/render-test/testdata/mln-rs/tests/static/height-mode/fill-extrusion/style.json	file	err	data	missing field `type` at line 171 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/fill-extrusion/style.json	source:buildings	ok	358:a49f444160e12361	ok	358:a49f444160e12361
+tools/render-test/testdata/mln-rs/tests/static/height-mode/fill-extrusion/style.json	source:line3	ok	80:1996a019194eec4c	ok	80:1996a019194eec4c
+tools/render-test/testdata/mln-rs/tests/static/height-mode/fill-extrusion/style.json	source:line4	ok	78:20c005d62c474b3c	ok	78:20c005d62c474b3c
+tools/render-test/testdata/mln-rs/tests/static/height-mode/ground-terrain-globe/style.json	file	err	data	missing field `type` at line 103 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/ground-terrain-globe/style.json	source:low	ok	73:9e646226f80c9345	ok	73:9e646226f80c9345
+tools/render-test/testdata/mln-rs/tests/static/height-mode/ground-terrain-globe/style.json	source:high	ok	77:49540c868b60bc6d	ok	77:49540c868b60bc6d
+tools/render-test/testdata/mln-rs/tests/static/height-mode/ground-terrain/style.json	file	err	data	missing field `type` at line 100 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/ground-terrain/style.json	source:low	ok	73:9e646226f80c9345	ok	73:9e646226f80c9345
+tools/render-test/testdata/mln-rs/tests/static/height-mode/ground-terrain/style.json	source:high	ok	77:49540c868b60bc6d	ok	77:49540c868b60bc6d
+tools/render-test/testdata/mln-rs/tests/static/height-mode/layer-blend/style.json	file	err	data	missing field `type` at line 182 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/layer-blend/style.json	source:buildings	ok	433:dfa19635d9b2c28e	ok	433:dfa19635d9b2c28e
+tools/render-test/testdata/mln-rs/tests/static/height-mode/layer-blend/style.json	source:lines	ok	418:b04c7bb4075de3d6	ok	418:b04c7bb4075de3d6
+tools/render-test/testdata/mln-rs/tests/static/height-mode/layer-opacity/style.json	file	err	data	missing field `type` at line 182 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/layer-opacity/style.json	source:buildings	ok	433:dfa19635d9b2c28e	ok	433:dfa19635d9b2c28e
+tools/render-test/testdata/mln-rs/tests/static/height-mode/layer-opacity/style.json	source:lines	ok	418:b04c7bb4075de3d6	ok	418:b04c7bb4075de3d6
+tools/render-test/testdata/mln-rs/tests/static/height-mode/light/style.json	file	err	data	missing field `type` at line 170 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/light/style.json	source:buildings	ok	433:dfa19635d9b2c28e	ok	433:dfa19635d9b2c28e
+tools/render-test/testdata/mln-rs/tests/static/height-mode/light/style.json	source:road	ok	66:2830d2def92d0d24	ok	66:2830d2def92d0d24
+tools/render-test/testdata/mln-rs/tests/static/height-mode/light/style.json	source:line	ok	80:6c43174ddf9a15fe	ok	80:6c43174ddf9a15fe
+tools/render-test/testdata/mln-rs/tests/static/height-mode/mlt-fallback/style.json	file	err	data	missing field `type` at line 42 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/mlt/style.json	file	err	data	missing field `type` at line 44 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/polygon/style.json	file	err	data	missing field `type` at line 120 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/polygon/style.json	source:p	ok	134:539f95fd33028f4e	ok	134:539f95fd33028f4e
+tools/render-test/testdata/mln-rs/tests/static/height-mode/polygon/style.json	source:q	ok	106:0ce488e1cd0d5b45	ok	106:0ce488e1cd0d5b45
+tools/render-test/testdata/mln-rs/tests/static/height-mode/scale/style.json	file	err	data	missing field `type` at line 123 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/scale/style.json	source:absolute	ok	74:25ec4ef200431432	ok	74:25ec4ef200431432
+tools/render-test/testdata/mln-rs/tests/static/height-mode/scale/style.json	source:ground	ok	73:9034120c6df876b1	ok	73:9034120c6df876b1
+tools/render-test/testdata/mln-rs/tests/static/height-mode/scale/style.json	source:below	ok	76:3241df63cffe5ba2	ok	76:3241df63cffe5ba2
+tools/render-test/testdata/mln-rs/tests/static/height-mode/separated-casing/style.json	file	err	data	missing field `type` at line 171 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/separated-casing/style.json	source:buildings	ok	358:a49f444160e12361	ok	358:a49f444160e12361
+tools/render-test/testdata/mln-rs/tests/static/height-mode/separated-casing/style.json	source:line3	ok	80:1996a019194eec4c	ok	80:1996a019194eec4c
+tools/render-test/testdata/mln-rs/tests/static/height-mode/separated-casing/style.json	source:line4	ok	78:20c005d62c474b3c	ok	78:20c005d62c474b3c
+tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-climb/style.json	file	err	data	missing field `type` at line 241 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-climb/style.json	source:line	ok	1219:a038e123c54dd338	ok	1219:a038e123c54dd338
+tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-fog/style.json	file	err	data	missing field `type` at line 101 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-fog/style.json	source:bridge	ok	70:4702de6e32be1c44	ok	70:4702de6e32be1c44
+tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-fog/style.json	source:over	ok	75:47e13de1c102fd50	ok	75:47e13de1c102fd50
+tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-globe-crossing/style.json	file	err	data	missing field `type` at line 97 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-globe-crossing/style.json	source:bridge	ok	68:7af1aa03023e22da	ok	68:7af1aa03023e22da
+tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-globe-crossing/style.json	source:over	ok	72:e8c8563f02ed3f26	ok	72:e8c8563f02ed3f26
+tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-globe-light/style.json	file	err	data	missing field `type` at line 100 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-globe-light/style.json	source:bridge	ok	74:226095539740ad4c	ok	74:226095539740ad4c
+tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-globe-light/style.json	source:over	ok	77:6b601ce423ed451a	ok	77:6b601ce423ed451a
+tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-globe/style.json	file	err	data	missing field `type` at line 155 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-globe/style.json	source:buildings	ok	479:7a74bf390a3947aa	ok	479:7a74bf390a3947aa
+tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-globe/style.json	source:bridge	ok	97:ecf1fdf5f8e4e2d3	ok	97:ecf1fdf5f8e4e2d3
+tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-high/style.json	file	err	data	missing field `type` at line 166 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-high/style.json	source:buildings	ok	479:7a74bf390a3947aa	ok	479:7a74bf390a3947aa
+tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-high/style.json	source:line	ok	158:7b8281315b24398f	ok	158:7b8281315b24398f
+tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-styles/style.json	file	err	data	missing field `type` at line 174 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-styles/style.json	source:l0	ok	98:bf95dd34e0bac630	ok	98:bf95dd34e0bac630
+tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-styles/style.json	source:l1	ok	97:e550d953bb2b0a00	ok	97:e550d953bb2b0a00
+tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-styles/style.json	source:l2	ok	97:9cb479e2234bf8b3	ok	97:9cb479e2234bf8b3
+tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-styles/style.json	source:l3	ok	97:a8f31a53cdff4c12	ok	97:a8f31a53cdff4c12
+tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-terrain/style.json	file	err	data	missing field `type` at line 164 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-terrain/style.json	source:buildings	ok	479:7a74bf390a3947aa	ok	479:7a74bf390a3947aa
+tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows-terrain/style.json	source:bridge	ok	97:ecf1fdf5f8e4e2d3	ok	97:ecf1fdf5f8e4e2d3
+tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows/style.json	file	err	data	missing field `type` at line 202 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows/style.json	source:buildings	ok	479:7a74bf390a3947aa	ok	479:7a74bf390a3947aa
+tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows/style.json	source:bridge	ok	97:ecf1fdf5f8e4e2d3	ok	97:ecf1fdf5f8e4e2d3
+tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows/style.json	source:road	ok	80:17d51c524dea49b1	ok	80:17d51c524dea49b1
+tools/render-test/testdata/mln-rs/tests/static/height-mode/shadows/style.json	source:path	ok	88:8540fae492f2f2b7	ok	88:8540fae492f2f2b7
+tools/render-test/testdata/mln-rs/tests/static/height-mode/styles/style.json	file	err	data	missing field `type` at line 279 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/styles/style.json	source:a	ok	93:f4bf8cbf0f92a269	ok	93:f4bf8cbf0f92a269
+tools/render-test/testdata/mln-rs/tests/static/height-mode/styles/style.json	source:b	ok	192:58ef535829653cb2	ok	192:58ef535829653cb2
+tools/render-test/testdata/mln-rs/tests/static/height-mode/styles/style.json	source:c	ok	86:4f60222b0a56d41a	ok	86:4f60222b0a56d41a
+tools/render-test/testdata/mln-rs/tests/static/height-mode/styles/style.json	source:d	ok	89:54eeab7d4678d135	ok	89:54eeab7d4678d135
+tools/render-test/testdata/mln-rs/tests/static/height-mode/styles/style.json	source:e	ok	90:8e2cc004269b8931	ok	90:8e2cc004269b8931
+tools/render-test/testdata/mln-rs/tests/static/height-mode/styles/style.json	source:f	ok	105:71322a782f53a67b	ok	105:71322a782f53a67b
+tools/render-test/testdata/mln-rs/tests/static/height-mode/under-fill-extrusion/style.json	file	err	data	missing field `type` at line 171 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/under-fill-extrusion/style.json	source:buildings	ok	358:a49f444160e12361	ok	358:a49f444160e12361
+tools/render-test/testdata/mln-rs/tests/static/height-mode/under-fill-extrusion/style.json	source:line3	ok	80:1996a019194eec4c	ok	80:1996a019194eec4c
+tools/render-test/testdata/mln-rs/tests/static/height-mode/under-fill-extrusion/style.json	source:line4	ok	78:20c005d62c474b3c	ok	78:20c005d62c474b3c
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-climb/style.json	file	err	data	missing field `type` at line 113 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-climb/style.json	source:flight	ok	139:58bd89e68495989a	ok	139:58bd89e68495989a
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-climb/style.json	source:mast	ok	67:3f8008f5139c91ab	ok	67:3f8008f5139c91ab
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-dashes/style.json	file	err	data	missing field `type` at line 88 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-dashes/style.json	source:flight	ok	162:e031a6677633e4a1	ok	162:e031a6677633e4a1
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-globe/style.json	file	err	data	missing field `type` at line 158 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-globe/style.json	source:near	ok	82:87be92981e6b6f54	ok	82:87be92981e6b6f54
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-globe/style.json	source:far	ok	81:3cc5e26c0419cc54	ok	81:3cc5e26c0419cc54
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-globe/style.json	source:under	ok	82:8d7770c5fac0e1f4	ok	82:8d7770c5fac0e1f4
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-globe/style.json	source:surface	ok	71:95df5b37bbc49cd3	ok	71:95df5b37bbc49cd3
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-joins/style.json	file	err	data	missing field `type` at line 204 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-joins/style.json	source:miter	ok	197:d516e1d5e66b21cd	ok	197:d516e1d5e66b21cd
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-joins/style.json	source:bevel	ok	295:304666c59c070f12	ok	295:304666c59c070f12
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-joins/style.json	source:round	ok	295:c3cc0d0cc20d5168	ok	295:c3cc0d0cc20d5168
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-limits/style.json	file	err	data	missing field `type` at line 125 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-limits/style.json	source:line	ok	331:8758634cc6a40de1	ok	331:8758634cc6a40de1
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-orbit/style.json	file	err	data	missing field `type` at line 118 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-orbit/style.json	source:orbit	ok	321:8d06aff43cecf3a5	ok	321:8d06aff43cecf3a5
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-ring/style.json	file	err	data	missing field `type` at line 76 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-ring/style.json	source:line	ok	136:0a1583d2cade6497	ok	136:0a1583d2cade6497
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-shadows/style.json	file	err	data	missing field `type` at line 155 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-shadows/style.json	source:buildings	ok	479:7a74bf390a3947aa	ok	479:7a74bf390a3947aa
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-shadows/style.json	source:line	ok	97:ecf1fdf5f8e4e2d3	ok	97:ecf1fdf5f8e4e2d3
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-styles/style.json	file	err	data	missing field `type` at line 297 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-styles/style.json	source:a	ok	93:f4bf8cbf0f92a269	ok	93:f4bf8cbf0f92a269
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-styles/style.json	source:b	ok	192:58ef535829653cb2	ok	192:58ef535829653cb2
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-styles/style.json	source:c	ok	86:4f60222b0a56d41a	ok	86:4f60222b0a56d41a
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-styles/style.json	source:d	ok	89:54eeab7d4678d135	ok	89:54eeab7d4678d135
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-styles/style.json	source:e	ok	90:8e2cc004269b8931	ok	90:8e2cc004269b8931
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-styles/style.json	source:f	ok	105:71322a782f53a67b	ok	105:71322a782f53a67b
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-terrain/style.json	file	err	data	missing field `type` at line 75 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/height-mode/viewport-terrain/style.json	source:high	ok	77:49540c868b60bc6d	ok	77:49540c868b60bc6d
 tools/render-test/testdata/mln-rs/tests/static/hillshade/plane-slope/style.json	file	err	data	missing field `type` at line 41 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/image/concave-bottom-left/style.json	file	err	data	missing field `type` at line 49 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/image/concave-bottom-right/style.json	file	err	data	missing field `type` at line 49 column 1	err	data	missing field `type`
@@ -1446,41 +1812,55 @@ tools/render-test/testdata/mln-rs/tests/static/light-shadow-intensity/terrain-gl
 tools/render-test/testdata/mln-rs/tests/static/light-shadow-intensity/terrain-globe/style.json	source:geojson	ok	937:c2124c915ead55a9	ok	937:c2124c915ead55a9
 tools/render-test/testdata/mln-rs/tests/static/light-shadow-intensity/terrain-slope/style.json	file	err	data	missing field `type` at line 70 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/light-shadow-intensity/translucent/style.json	file	err	data	missing field `type` at line 59 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/light/ambient-color/literal/style.json	file	err	data	missing field `type` at line 55 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/light/ambient-color/literal/style.json	source:geojson	ok	210:4cb5bd33fd80d8f0	ok	210:4cb5bd33fd80d8f0
 tools/render-test/testdata/mln-rs/tests/static/light/ambient-color/only/style.json	file	err	data	missing field `type` at line 84 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/light/ambient-color/pattern/style.json	file	err	data	missing field `type` at line 52 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/light/ambient-color/pattern/style.json	source:geojson	ok	168:ce08db62d2290b23	ok	168:ce08db62d2290b23
 tools/render-test/testdata/mln-rs/tests/static/light/ambient-intensity/only/style.json	file	err	data	missing field `type` at line 59 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/light/ambient-intensity/zero/style.json	file	err	data	missing field `type` at line 59 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/light/ground-lighting-mix/atmosphere-map/style.json	file	err	data	missing field `type` at line 45 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/light/ground-lighting-mix/atmosphere-planet/style.json	file	err	data	missing field `type` at line 48 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/light/ground-lighting-mix/atmosphere-viewport/style.json	file	err	data	missing field `type` at line 45 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/light/ground-lighting-mix/blended-terrain/style.json	file	err	data	missing field `type` at line 48 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/light/ground-lighting-mix/blended-terrain/style.json	source:overlay	ok	92:bdad3898cc73480a	ok	92:bdad3898cc73480a
+tools/render-test/testdata/mln-rs/tests/static/light/ground-lighting-mix/flat-and-overrides/style.json	file	err	data	missing field `type` at line 119 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/light/ground-lighting-mix/flat-and-overrides/style.json	source:shapes	ok	556:a2a1e37ddd62801e	ok	556:a2a1e37ddd62801e
+tools/render-test/testdata/mln-rs/tests/static/light/ground-lighting-mix/globe-heatmap/style.json	file	err	data	missing field `type` at line 47 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/light/ground-lighting-mix/globe-heatmap/style.json	source:points	ok	60:619b75d567933848	ok	60:619b75d567933848
+tools/render-test/testdata/mln-rs/tests/static/light/ground-lighting-mix/globe-roofs/style.json	file	err	data	missing field `type` at line 59 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/light/ground-lighting-mix/globe-roofs/style.json	source:buildings	ok	166:f4b5aff8b1b2201a	ok	166:f4b5aff8b1b2201a
+tools/render-test/testdata/mln-rs/tests/static/light/ground-lighting-mix/globe/style.json	file	err	data	missing field `type` at line 60 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/light/ground-lighting-mix/globe/style.json	source:band	ok	153:82a43a9d68917ffd	ok	153:82a43a9d68917ffd
+tools/render-test/testdata/mln-rs/tests/static/light/ground-lighting-mix/shadow-overrides/style.json	file	err	data	missing field `type` at line 66 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/light/ground-lighting-mix/shadow-overrides/style.json	source:ground	ok	103:d946ebc4602ada1e	ok	103:d946ebc4602ada1e
+tools/render-test/testdata/mln-rs/tests/static/light/ground-lighting-mix/terrain-hill/style.json	file	err	data	missing field `type` at line 66 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/light/ground-lighting-mix/terrain-hill/style.json	source:route	ok	109:c8a76580f907a5a2	ok	109:c8a76580f907a5a2
+tools/render-test/testdata/mln-rs/tests/static/light/ground-lighting-mix/warm-sun-cool-shadow/style.json	file	err	data	missing field `type` at line 59 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/line-dasharray/line-metrics-across-tiles/style.json	file	err	data	missing field `type` at line 30 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/line-dasharray/line-metrics-across-tiles/style.json	source:route	ok	62:fa5a6699d21723dc	ok	62:fa5a6699d21723dc
+tools/render-test/testdata/mln-rs/tests/static/line-dasharray/line-metrics-diagonal/style.json	file	err	data	missing field `type` at line 36 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/line-dasharray/line-metrics-diagonal/style.json	source:route	ok	83:4885e236eacb1079	ok	83:4885e236eacb1079
+tools/render-test/testdata/mln-rs/tests/static/line-dasharray/line-metrics-high-zoom/style.json	file	err	data	missing field `type` at line 33 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/line-dasharray/line-metrics-high-zoom/style.json	source:route	ok	62:bad20affe8c58f10	ok	62:bad20affe8c58f10
+tools/render-test/testdata/mln-rs/tests/static/line-gradient-dasharray/across-antimeridian/style.json	file	err	data	missing field `type` at line 32 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/line-gradient-dasharray/across-antimeridian/style.json	source:route	ok	61:ac9ab17005ee965a	ok	61:ac9ab17005ee965a
 tools/render-test/testdata/mln-rs/tests/static/line-gradient-dasharray/data-driven-dasharray/style.json	file	err	data	missing field `type` at line 151 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/line-gradient-dasharray/data-driven-dasharray/style.json	source:geojson	ok	392:1ab5d6e3b61aa88c	ok	392:1ab5d6e3b61aa88c
-tools/render-test/testdata/mln-rs/tests/static/line-layer-blend/color-burn/style.json	file	err	data	missing field `type` at line 84 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/line-layer-blend/color-burn/style.json	source:geojson	ok	192:12584d928647212d	ok	192:12584d928647212d
-tools/render-test/testdata/mln-rs/tests/static/line-layer-blend/color-dodge/style.json	file	err	data	missing field `type` at line 84 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/line-layer-blend/color-dodge/style.json	source:geojson	ok	192:12584d928647212d	ok	192:12584d928647212d
-tools/render-test/testdata/mln-rs/tests/static/line-layer-blend/darken/style.json	file	err	data	missing field `type` at line 84 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/line-layer-blend/darken/style.json	source:geojson	ok	192:12584d928647212d	ok	192:12584d928647212d
-tools/render-test/testdata/mln-rs/tests/static/line-layer-blend/difference/style.json	file	err	data	missing field `type` at line 84 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/line-layer-blend/difference/style.json	source:geojson	ok	192:12584d928647212d	ok	192:12584d928647212d
-tools/render-test/testdata/mln-rs/tests/static/line-layer-blend/exclusion/style.json	file	err	data	missing field `type` at line 84 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/line-layer-blend/exclusion/style.json	source:geojson	ok	192:12584d928647212d	ok	192:12584d928647212d
-tools/render-test/testdata/mln-rs/tests/static/line-layer-blend/hard-light/style.json	file	err	data	missing field `type` at line 84 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/line-layer-blend/hard-light/style.json	source:geojson	ok	192:12584d928647212d	ok	192:12584d928647212d
-tools/render-test/testdata/mln-rs/tests/static/line-layer-blend/hue/style.json	file	err	data	missing field `type` at line 84 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/line-layer-blend/hue/style.json	source:geojson	ok	192:12584d928647212d	ok	192:12584d928647212d
-tools/render-test/testdata/mln-rs/tests/static/line-layer-blend/lighten/style.json	file	err	data	missing field `type` at line 84 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/line-layer-blend/lighten/style.json	source:geojson	ok	192:12584d928647212d	ok	192:12584d928647212d
-tools/render-test/testdata/mln-rs/tests/static/line-layer-blend/saturation/style.json	file	err	data	missing field `type` at line 84 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/line-layer-blend/saturation/style.json	source:geojson	ok	192:12584d928647212d	ok	192:12584d928647212d
-tools/render-test/testdata/mln-rs/tests/static/line-layer-blend/soft-light/style.json	file	err	data	missing field `type` at line 84 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/line-layer-blend/soft-light/style.json	source:geojson	ok	192:12584d928647212d	ok	192:12584d928647212d
+tools/render-test/testdata/mln-rs/tests/static/line-offset/bend-before-tile-edge/style.json	file	err	data	missing field `type` at line 34 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/line-offset/bend-before-tile-edge/style.json	source:route	ok	104:f884e193f16b3ee4	ok	104:f884e193f16b3ee4
+tools/render-test/testdata/mln-rs/tests/static/line-offset/distance-rollover/style.json	file	err	data	missing field `type` at line 39 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/line-offset/distance-rollover/style.json	source:route	ok	162:b6191607d225959c	ok	162:b6191607d225959c
+tools/render-test/testdata/mln-rs/tests/static/line-offset/spiral/style.json	file	err	data	missing field `type` at line 108 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/line-offset/spiral/style.json	source:route	ok	1895:0040d3f6cfdfa0ca	ok	1895:0040d3f6cfdfa0ca
 tools/render-test/testdata/mln-rs/tests/static/line-pattern/precision/style.json	file	err	data	missing field `type` at line 57 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/line-pattern/precision/style.json	source:path	ok	130:dca04fc052d251f8	ok	130:dca04fc052d251f8
 tools/render-test/testdata/mln-rs/tests/static/mvt/version-1-polygons/style.json	file	err	data	missing field `type` at line 33 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/projection/axonometric-multiple/style.json	file	err	data	missing field `type` at line 156 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/projection/axonometric-multiple/style.json	source:geojson	ok	615:2ad6b71785ea23b9	ok	615:2ad6b71785ea23b9
+tools/render-test/testdata/mln-rs/tests/static/projection/axonometric/style.json	file	err	data	missing field `type` at line 154 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/projection/axonometric/style.json	source:geojson	ok	713:96e35eb4684f3fe0	ok	713:96e35eb4684f3fe0
 tools/render-test/testdata/mln-rs/tests/static/projection/globe/color-relief-overlapping-tiles/style.json	file	err	data	missing field `type` at line 60 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/projection/globe/debug-tile-borders/style.json	file	err	data	missing field `type` at line 40 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/projection/globe/debug-tile-borders/style.json	source:world	ok	153:8dc2c8818bb179c7	ok	153:8dc2c8818bb179c7
+tools/render-test/testdata/mln-rs/tests/static/projection/globe/fill-across-camera/style.json	file	err	data	missing field `type` at line 34 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/projection/globe/fill-across-camera/style.json	source:land	ok	116:9458c77bf91bdd03	ok	116:9458c77bf91bdd03
 tools/render-test/testdata/mln-rs/tests/static/projection/globe/fill-extrusion-far-side/style.json	file	err	data	missing field `type` at line 132 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/projection/globe/fill-extrusion-far-side/style.json	source:extrusions	ok	338:a9ef8ab55bbc161b	ok	338:a9ef8ab55bbc161b
 tools/render-test/testdata/mln-rs/tests/static/projection/globe/fill-extrusion-low/style.json	file	err	data	missing field `type` at line 114 column 1	err	data	missing field `type`
@@ -1535,27 +1915,10 @@ tools/render-test/testdata/mln-rs/tests/static/projection/globe/terrain/ridge-zo
 tools/render-test/testdata/mln-rs/tests/static/projection/globe/terrain/ridge-zoom-14/style.json	source:squares	ok	920:e0e795ec285d70fb	ok	920:e0e795ec285d70fb
 tools/render-test/testdata/mln-rs/tests/static/projection/national-grid/crosshairs/style.json	file	err	data	missing field `type` at line 58 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/projection/national-grid/crosshairs/style.json	source:crosshairs	ok	507:7867333ed9d6c714	ok	507:7867333ed9d6c714
-tools/render-test/testdata/mln-rs/tests/static/raster-layer-blend/color-burn/style.json	file	err	data	missing field `type` at line 84 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/raster-layer-blend/color-burn/style.json	source:band	ok	167:3ac889709d45d832	ok	167:3ac889709d45d832
-tools/render-test/testdata/mln-rs/tests/static/raster-layer-blend/color-dodge/style.json	file	err	data	missing field `type` at line 84 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/raster-layer-blend/color-dodge/style.json	source:band	ok	167:3ac889709d45d832	ok	167:3ac889709d45d832
-tools/render-test/testdata/mln-rs/tests/static/raster-layer-blend/darken/style.json	file	err	data	missing field `type` at line 84 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/raster-layer-blend/darken/style.json	source:band	ok	167:3ac889709d45d832	ok	167:3ac889709d45d832
-tools/render-test/testdata/mln-rs/tests/static/raster-layer-blend/difference/style.json	file	err	data	missing field `type` at line 84 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/raster-layer-blend/difference/style.json	source:band	ok	167:3ac889709d45d832	ok	167:3ac889709d45d832
-tools/render-test/testdata/mln-rs/tests/static/raster-layer-blend/exclusion/style.json	file	err	data	missing field `type` at line 84 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/raster-layer-blend/exclusion/style.json	source:band	ok	167:3ac889709d45d832	ok	167:3ac889709d45d832
-tools/render-test/testdata/mln-rs/tests/static/raster-layer-blend/hard-light/style.json	file	err	data	missing field `type` at line 84 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/raster-layer-blend/hard-light/style.json	source:band	ok	167:3ac889709d45d832	ok	167:3ac889709d45d832
-tools/render-test/testdata/mln-rs/tests/static/raster-layer-blend/hue/style.json	file	err	data	missing field `type` at line 84 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/raster-layer-blend/hue/style.json	source:band	ok	167:3ac889709d45d832	ok	167:3ac889709d45d832
-tools/render-test/testdata/mln-rs/tests/static/raster-layer-blend/lighten/style.json	file	err	data	missing field `type` at line 84 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/raster-layer-blend/lighten/style.json	source:band	ok	167:3ac889709d45d832	ok	167:3ac889709d45d832
-tools/render-test/testdata/mln-rs/tests/static/raster-layer-blend/saturation/style.json	file	err	data	missing field `type` at line 84 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/raster-layer-blend/saturation/style.json	source:band	ok	167:3ac889709d45d832	ok	167:3ac889709d45d832
-tools/render-test/testdata/mln-rs/tests/static/raster-layer-blend/soft-light/style.json	file	err	data	missing field `type` at line 84 column 1	err	data	missing field `type`
-tools/render-test/testdata/mln-rs/tests/static/raster-layer-blend/soft-light/style.json	source:band	ok	167:3ac889709d45d832	ok	167:3ac889709d45d832
+tools/render-test/testdata/mln-rs/tests/static/projection/skew/style.json	file	err	data	missing field `type` at line 155 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/projection/skew/style.json	source:geojson	ok	713:96e35eb4684f3fe0	ok	713:96e35eb4684f3fe0
 tools/render-test/testdata/mln-rs/tests/static/sky/atmosphere-globe/style.json	file	err	data	missing field `type` at line 41 column 1	err	data	missing field `type`
+tools/render-test/testdata/mln-rs/tests/static/sky/atmosphere-rim-halo/style.json	file	err	data	missing field `type` at line 43 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/sky/basic/style.json	file	err	data	missing field `type` at line 32 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/sky/fog-circles/style.json	file	err	data	missing field `type` at line 55 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/sky/fog-circles/style.json	source:points	ok	217:4853ff3a6c707c95	ok	217:4853ff3a6c707c95
@@ -1651,4 +2014,4 @@ tools/render-test/testdata/mln-rs/tests/static/terrain/translated-icon-on-block/
 tools/render-test/testdata/mln-rs/tests/static/terrain/translated-icon-on-block/style.json	source:keyed	ok	134:8359919b854ff2ba	ok	134:8359919b854ff2ba
 tools/render-test/testdata/mln-rs/tests/static/tile-order/circles-across-tiles/style.json	file	err	data	missing field `type` at line 74 column 1	err	data	missing field `type`
 tools/render-test/testdata/mln-rs/tests/static/tile-order/circles-across-tiles/style.json	source:points	ok	257:ac689c0120c937f4	ok	257:ac689c0120c937f4
-tools/style-codegen/v8.json	file	err	data	missing field `type` at line 10203 column 1	err	data	missing field `type`
+tools/style-codegen/v8.json	file	err	data	missing field `type` at line 10229 column 1	err	data	missing field `type`
