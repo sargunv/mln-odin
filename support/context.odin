@@ -25,8 +25,8 @@ process_allocator :: proc "contextless" () -> runtime.Allocator {
 // Makes `a` the process allocator, for a program that counts allocations, say.
 // Only a program's `main` calls it, before anything uses the library. Returns
 // false, changing nothing, once `process_allocator` has been read or another
-// allocator installed. `a` should abort on allocation failure (wrap its backing
-// with `abort_on_oom`) and must outlive every library thread.
+// allocator installed. `a` should abort on allocation failure, as
+// `heap_allocator` does, and must outlive every library thread.
 set_process_allocator :: proc "contextless" (a: runtime.Allocator) -> (installed: bool) {
 	Request :: struct {
 		allocator: runtime.Allocator,
@@ -41,19 +41,6 @@ set_process_allocator :: proc "contextless" (a: runtime.Allocator) -> (installed
 			r.installed = true
 		}, &request)
 	return request.installed
-}
-
-// The heap behind every root allocator: allocation failure aborts (oom.odin).
-@(private = "file")
-heap_root := Abort_On_Oom {
-	backing = runtime.Allocator{procedure = runtime.heap_allocator_proc},
-}
-
-// The process heap wrapped by `abort_on_oom`: the root allocator of ffi/c's
-// entry context, of program mains and of `process_allocator` by default.
-// Callable from any thread, before `context` is set.
-heap_allocator :: proc "contextless" () -> runtime.Allocator {
-	return abort_on_oom(&heap_root)
 }
 
 // The context of every thread the library starts and of every foreign

@@ -103,11 +103,7 @@ port__context__fixture__crashes :: proc(t: ^testing.T) {
 		i := len(name) // 6
 		write_stdout("unreachable" if xs[i] == 0 else "unreachable")
 	case "oom":
-		backing: [64]u8
-		arena: mem.Arena
-		mem.arena_init(&arena, backing[:])
-		root := Abort_On_Oom{mem.arena_allocator(&arena)}
-		_, _ = make([]u8, 1024, abort_on_oom(&root))
+		_, _ = make([]u8, 1 << 62, heap_allocator())
 	case "hook":
 		crash("Panic", "crash in the hook", #location())
 	case "set_process_allocator":
@@ -156,8 +152,12 @@ port__context__allocation_failure_logs_rusts_text_then_aborts :: proc(t: ^testin
 	if !ok {
 		return
 	}
-	expect_output(t, run, "hook[" + CRASH_PREFIX_OUT_OF_MEMORY + "|memory allocation of 1024 bytes failed]")
-	expect_output(t, run, CRASH_PREFIX_OUT_OF_MEMORY + ": memory allocation of 1024 bytes failed\n")
+	expect_output(
+		t,
+		run,
+		"hook[" + CRASH_PREFIX_OUT_OF_MEMORY + "|memory allocation of 4611686018427387904 bytes failed]",
+	)
+	expect_output(t, run, CRASH_PREFIX_OUT_OF_MEMORY + ": memory allocation of 4611686018427387904 bytes failed\n")
 	expect_output(t, run, "aborted")
 	expect_aborted(t, run)
 }
