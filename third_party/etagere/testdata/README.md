@@ -1,6 +1,6 @@
 # etagere goldens
 
-What etagere 0.3.0 (with euclid 0.22.14), the versions mln-rs's `Cargo.lock`
+What etagere 0.3.1 (with euclid 0.22.14), the versions mln-rs's `Cargo.lock`
 pins, returns for scripts of `AtlasAllocator` calls, built as mln-rs builds it
 (no `checks` feature) with release arithmetic. `allocator_test.odin`
 (`port__allocator__scripts_match_etagere`) replays every script with this

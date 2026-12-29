@@ -26,7 +26,7 @@ about them.
 | `third_party/buffa`                 | `buffa` 0.9.2                           | Apache-2.0                                              | <https://github.com/anthropics/buffa>                 |
 | `third_party/cheap_ruler`           | `cheap-ruler` 0.4.0                     | ISC                                                     | <https://github.com/vipera/cheap-ruler-rs>            |
 | `third_party/earcut`                | `earcut` 0.4.13                         | MIT OR Apache-2.0                                       | <https://github.com/georust/earcut>                   |
-| `third_party/etagere`               | `etagere` 0.3.0                         | MIT OR Apache-2.0                                       | <https://github.com/nical/etagere>                    |
+| `third_party/etagere`               | `etagere` 0.3.1                         | MIT OR Apache-2.0                                       | <https://github.com/nical/etagere>                    |
 | `third_party/etagere`               | `euclid` 0.22.14                        | MIT OR Apache-2.0                                       | <https://github.com/servo/euclid>                     |
 | `third_party/fast_hilbert`          | `fast_hilbert` 2.1.0                    | MIT                                                     | <https://github.com/becheran/fast-hilbert>            |
 | `third_party/fast_mvt`              | `fast-mvt` 0.8.1                        | MIT OR Apache-2.0                                       | <https://github.com/nyurik/fast-mvt>                  |

@@ -506,6 +506,34 @@ port__allocator__bad_fit :: proc(t: ^testing.T) {
 	}
 }
 
+@(test)
+port__allocator__max_items :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	atlas, _ := atlas_allocator_make({4096, 4096})
+	defer atlas_allocator_destroy(&atlas)
+
+	testing.expect_value(t, atlas.allocated_space, 0)
+	testing.expect(t, atlas_is_empty(&atlas))
+	full := allocate_unwrap(t, &atlas, {4096, 4096})
+	deallocate(t, &atlas, full.id)
+	testing.expect_value(t, atlas.allocated_space, 0)
+	testing.expect(t, atlas_is_empty(&atlas))
+
+	ids := make([dynamic]Alloc_Id, context.temp_allocator)
+	for {
+		a := atlas_allocator_allocate(&atlas, {1, 1 if len(ids) % 2 == 0 else 20}) or_break
+		append(&ids, a.id)
+	}
+
+	#reverse for id in ids {
+		deallocate(t, &atlas, id)
+	}
+
+	testing.expect_value(t, atlas.allocated_space, 0)
+	testing.expect(t, atlas_is_empty(&atlas))
+	allocate_unwrap(t, &atlas, {4096, 4096})
+}
+
 // The package's example.
 @(test)
 port__lib__doc_example :: proc(t: ^testing.T) {

@@ -1,5 +1,5 @@
 // Package etagere packs many rectangles into a larger one, a texture atlas, on
-// shelves. It follows the etagere crate 0.3.0 (MIT or Apache-2.0), with the
+// shelves. It follows the etagere crate 0.3.1 (MIT or Apache-2.0), with the
 // types it takes from the euclid crate 0.22.14.
 //
 // `Atlas_Allocator` tracks each rectangle, so they can be freed one by one.

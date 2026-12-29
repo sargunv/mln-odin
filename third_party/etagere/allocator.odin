@@ -8,6 +8,13 @@ import "core:fmt"
 SHELF_SPLIT_THRESHOLD :: u16(8)
 @(private = "file")
 ITEM_SPLIT_THRESHOLD :: u16(8)
+// An allocation can create up to two item slots (one for a new shelf and one
+// for splitting the selected item), so keep that much headroom.
+@(private = "file")
+MAX_ITEMS :: int(max(u16)) - 2
+// An allocation can create at most one shelf.
+@(private = "file")
+MAX_SHELVES :: int(max(u16)) - 1
 
 @(private)
 Shelf_Index :: distinct u16
@@ -57,6 +64,9 @@ Error :: distinct string
 Atlas_Allocator :: struct {
 	shelves:         [dynamic]Shelf, // Owned.
 	items:           [dynamic]Item, // Owned.
+	// The items and shelves in use: those not in the free lists.
+	item_count:      int,
+	shelf_count:     int,
 	alignment:       Size,
 	flip_xy:         bool,
 	size:            Size,
@@ -209,6 +219,8 @@ atlas_allocator_init :: proc(self: ^Atlas_Allocator) -> Error {
 		prev = current
 	}
 
+	self.item_count = int(num_columns)
+	self.shelf_count = int(num_columns)
 	self.first_shelf = 0
 	self.free_items = ITEM_INDEX_NONE
 	self.free_shelves = SHELF_INDEX_NONE
@@ -218,11 +230,15 @@ atlas_allocator_init :: proc(self: ^Atlas_Allocator) -> Error {
 
 // Allocate a rectangle in the atlas.
 //
-// `ok` is false when the size is empty or does not fit, and for an atlas whose
+// `ok` is false when the size is empty or does not fit, when the atlas has as
+// many items or shelves as their indices can tell apart, and for an atlas whose
 // options left it no shelf (a negative `num_columns`).
 atlas_allocator_allocate :: proc(self: ^Atlas_Allocator, size: Size) -> (allocation: Allocation, ok: bool) {
 	size := size
 	if size.x <= 0 || size.y <= 0 || size.x > i32(max(u16)) || size.y > i32(max(u16)) {
+		return {}, false
+	}
+	if self.item_count >= MAX_ITEMS || self.shelf_count >= MAX_SHELVES {
 		return {}, false
 	}
 
@@ -565,12 +581,15 @@ atlas_allocator_deallocate :: proc(self: ^Atlas_Allocator, id: Alloc_Id) -> Erro
 
 @(private = "file")
 atlas_allocator_remove_item :: proc(self: ^Atlas_Allocator, idx: Item_Index) {
+	self.item_count -= 1
 	self.items[idx].next = self.free_items
 	self.free_items = idx
 }
 
 @(private = "file")
 atlas_allocator_remove_shelf :: proc(self: ^Atlas_Allocator, idx: Shelf_Index) {
+	self.shelf_count -= 1
+
 	// Remove the shelf's item.
 	atlas_allocator_remove_item(self, self.shelves[idx].first_item)
 
@@ -581,6 +600,8 @@ atlas_allocator_remove_shelf :: proc(self: ^Atlas_Allocator, idx: Shelf_Index) {
 @(private = "file")
 atlas_allocator_add_item :: proc(self: ^Atlas_Allocator, item: Item) -> Item_Index {
 	item := item
+	self.item_count += 1
+
 	if self.free_items != ITEM_INDEX_NONE {
 		idx := self.free_items
 		item.generation = self.items[idx].generation + 1
@@ -590,7 +611,7 @@ atlas_allocator_add_item :: proc(self: ^Atlas_Allocator, item: Item) -> Item_Ind
 		return idx
 	}
 
-	idx := Item_Index(len(self.items)) // truncating
+	idx := Item_Index(len(self.items)) // fits: see MAX_ITEMS
 	append(&self.items, item)
 
 	return idx
@@ -598,6 +619,8 @@ atlas_allocator_add_item :: proc(self: ^Atlas_Allocator, item: Item) -> Item_Ind
 
 @(private = "file")
 atlas_allocator_add_shelf :: proc(self: ^Atlas_Allocator, shelf: Shelf) -> Shelf_Index {
+	self.shelf_count += 1
+
 	if self.free_shelves != SHELF_INDEX_NONE {
 		idx := self.free_shelves
 		self.free_shelves = self.shelves[idx].next
@@ -606,7 +629,7 @@ atlas_allocator_add_shelf :: proc(self: ^Atlas_Allocator, shelf: Shelf) -> Shelf
 		return idx
 	}
 
-	idx := Shelf_Index(len(self.shelves)) // truncating
+	idx := Shelf_Index(len(self.shelves)) // fits: see MAX_SHELVES
 	append(&self.shelves, shelf)
 
 	return idx
