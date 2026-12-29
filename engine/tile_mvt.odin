@@ -1,7 +1,6 @@
 package mln_engine
 
 import "base:runtime"
-import "core:math"
 import "core:slice"
 import "core:strings"
 import "core:sync"
@@ -905,8 +904,8 @@ decode_geometry :: proc(
 				}
 				x += i64(zigzag(dx))
 				y += i64(zigzag(dy))
-				px := math.round(f32(x) * scale)
-				py := math.round(f32(y) * scale)
+				px := support.round(f32(x) * scale)
+				py := support.round(f32(y) * scale)
 				if px > max_ || px < min_ || py > max_ || py < min_ {
 					return nil, "geometry coordinates outside the i16 range"
 				}

@@ -1,6 +1,5 @@
 package mln_engine
 
-import "core:math"
 import "core:strings"
 
 import mln_style "mln:style"
@@ -216,7 +215,7 @@ positioned_icon_text_fit_bounds :: proc(self: ^Positioned_Icon) -> Glyph_Bounds 
 
 	if fit_height == .Proportional {
 		if fit_width == .Proportional || (fit_width == .Stretch_Only && width / height < content_aspect_ratio) {
-			new_width := math.ceil(height * content_aspect_ratio)
+			new_width := support.ceil(height * content_aspect_ratio)
 			bounds.left *= new_width / width
 			bounds.right = bounds.left + new_width
 		}
@@ -224,7 +223,7 @@ positioned_icon_text_fit_bounds :: proc(self: ^Positioned_Icon) -> Glyph_Bounds 
 	   fit_height == .Stretch_Only &&
 	   content_aspect_ratio != 0.0 &&
 	   width / height > content_aspect_ratio {
-		new_height := math.ceil(width / content_aspect_ratio)
+		new_height := support.ceil(width / content_aspect_ratio)
 		bounds.top *= new_height / height
 		bounds.bottom = bounds.top + new_height
 	}

@@ -155,8 +155,8 @@ tile :: proc(lon, lat: f64, z: u8) -> (x, y: u32) {
 	column := (lon + 180.0) / 360.0 * n
 	row := (1.0 - libc.log(libc.tan(phi) + 1.0 / math.cos(phi)) / math.PI) / 2.0 * n
 	last := n - 1.0
-	x = support.saturating_cast(u32, support.clamp_nan(math.floor(column), 0.0, last))
-	y = support.saturating_cast(u32, support.clamp_nan(math.floor(row), 0.0, last))
+	x = support.saturating_cast(u32, support.clamp_nan(support.floor(column), 0.0, last))
+	y = support.saturating_cast(u32, support.clamp_nan(support.floor(row), 0.0, last))
 	return x, y
 }
 

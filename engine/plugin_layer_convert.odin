@@ -34,7 +34,7 @@ from_identifier :: proc(id: mln_style.Identifier, allocator := context.allocator
 		return mln_plugin.Feature_Id(v)
 	case f64:
 		MAX_SAFE_INT :: f64(9_007_199_254_740_991.0)
-		if support.is_finite(v) && v - math.trunc(v) == 0.0 && -MAX_SAFE_INT <= v && v <= MAX_SAFE_INT {
+		if support.is_finite(v) && v - support.trunc(v) == 0.0 && -MAX_SAFE_INT <= v && v <= MAX_SAFE_INT {
 			if v >= 0.0 {
 				return mln_plugin.Feature_Id(support.saturating_cast(u64, v))
 			}

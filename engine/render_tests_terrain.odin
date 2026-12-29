@@ -1344,7 +1344,7 @@ render__tests__terrain__the_ground_the_map_stands_on_is_the_height_rule_on_the_d
 	data := dem_at(&load, dem.tile_id)
 	height := sampled(data, dem.coords, uv) * 1.5
 	expect_present(t, elevation_at(ground, center), f64(height))
-	testing.expectf(t, height - math.trunc(height) != 0.0, "%v reads between pixels", height)
+	testing.expectf(t, height - support.trunc(height) != 0.0, "%v reads between pixels", height)
 	low, _ := dem_data_range(data)
 	expect_present(t, elevation_min_at(ground, center), f64(low * 1.5))
 	// The surface drawn there, and none in a world copy the frame didn't draw.

@@ -335,7 +335,7 @@ shadow_fit_compute :: proc(
 	raw_side := support.max_num(support.max_num(max_x - min_x, max_y - min_y), 1.0)
 	// Quantize the side length in 1/4-octave steps so minor pitch or zoom
 	// jitter keeps texel size stable.
-	quantized_side := libc.exp2(math.ceil(libc.log2(raw_side) * 4.0) / 4.0)
+	quantized_side := libc.exp2(support.ceil(libc.log2(raw_side) * 4.0) / 4.0)
 	texel_px := quantized_side / f64(map_size)
 	raw_center := [2]f64{support.midpoint(min_x, max_x), support.midpoint(min_y, max_y)}
 	is_globe := view_is_globe(view)

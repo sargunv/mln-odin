@@ -1,7 +1,6 @@
 package mln_style
 
 import "core:fmt"
-import "core:math"
 import "core:slice"
 import "mln:support"
 
@@ -100,7 +99,7 @@ at_evaluate :: proc(
 	if i >= f64(len(input_array)) {
 		return {}, evaluation_error_makef("Array index out of bounds: %s > %s.", to_string_double(i, context.temp_allocator), to_string_double(f64(len(input_array)) - 1.0, context.temp_allocator))
 	}
-	if i != math.floor(i) {
+	if i != support.floor(i) {
 		return {}, evaluation_error_makef("Array index must be an integer, but found %s instead.", to_string_double(i, context.temp_allocator))
 	}
 	return expression_value_clone(&input_array[support.saturating_cast(int, i)], allocator), nil

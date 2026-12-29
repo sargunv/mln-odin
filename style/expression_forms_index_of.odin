@@ -1,7 +1,6 @@
 package mln_style
 
 import "core:fmt"
-import "core:math"
 import "core:slice"
 import "core:strings"
 import "core:unicode/utf8"
@@ -159,7 +158,7 @@ index_of_eval_num :: proc(self: ^Index_Of, params: ^Evaluation_Context) -> (resu
 
 	from_index: f64
 	if from_index_expr := maybe_expr_as_ref(&self.from_index); from_index_expr != nil {
-		from_index = math.trunc(expr_eval_num(from_index_expr, params) or_return)
+		from_index = support.trunc(expr_eval_num(from_index_expr, params) or_return)
 	}
 
 	// A NaN start index is 0. A negative one is 0 for a string, and counts

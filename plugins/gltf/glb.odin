@@ -8,7 +8,6 @@ package mln_plugins_gltf
 import "base:intrinsics"
 import "base:runtime"
 import "core:encoding/endian"
-import "core:math"
 import "core:math/linalg"
 import "core:slice"
 import "core:strings"
@@ -1779,7 +1778,7 @@ to_u8_color :: proc(v: f32) -> u8 {
 	if !support.is_finite(v) {
 		return 255
 	}
-	return support.saturating_cast(u8, math.round(support.clamp_nan(v, 0.0, 1.0) * 255.0))
+	return support.saturating_cast(u8, support.round(support.clamp_nan(v, 0.0, 1.0) * 255.0))
 }
 
 @(private = "file")

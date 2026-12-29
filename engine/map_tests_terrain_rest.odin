@@ -338,7 +338,7 @@ map__tests__terrain_rest__an_anchored_zoom_under_a_pitch_change_ends_on_the_grou
 	)
 	testing.expect(t, !transform_in_transition(&transform))
 	view := &transform.state.view
-	testing.expect_value(t, math.round(math.to_degrees(view_pitch(view))), 70.0)
+	testing.expect_value(t, support.round(math.to_degrees(view_pitch(view))), 70.0)
 	testing.expectf(t, zoom == view_zoom(view), "the zoom it asked for")
 	testkit.expect_abs_diff_eq(
 		t,
@@ -446,7 +446,7 @@ incline_height :: proc(self: ^Incline, at: [2]f64) -> f64 {
 	start := terrain_camera_start()
 	moved := (at - world(&start)) * meters()
 	noise := math.sin(at.x * 1e9 + at.y * 3e9) * 43_758.545_3
-	rough := self.rough * (noise - math.trunc(noise))
+	rough := self.rough * (noise - support.trunc(noise))
 	return self.height + self.east * moved.x - self.north * moved.y + rough
 }
 
@@ -677,7 +677,7 @@ map__tests__terrain_rest__an_anchored_zoom_ending_with_a_pitch_change_ends_where
 	view := view_clone(&transform.state.view)
 	defer view_destroy(&view)
 	testing.expectf(t, view_zoom(&view) == 13.0, "the zoom it asked for")
-	testing.expect_value(t, math.round(math.to_degrees(view_pitch(&view))), 70.0)
+	testing.expect_value(t, support.round(math.to_degrees(view_pitch(&view))), 70.0)
 	assert_holds(t, &view, grabbed, anchor, "at the end")
 	assert_on_ground(t, &view, ground, "at the end")
 	testing.expectf(t, !transform_follow_terrain(&transform), "at rest")
@@ -856,7 +856,7 @@ map__tests__terrain_rest__a_pitch_ease_under_which_the_ground_lands_eases_onto_i
 	testing.expect(t, !transition_in_progress(&map_))
 	view := view_clone(&map_.transform.state.view)
 	defer view_destroy(&view)
-	testing.expect_value(t, math.round(math.to_degrees(view_pitch(&view))), 60.0)
+	testing.expect_value(t, support.round(math.to_degrees(view_pitch(&view))), 60.0)
 	testing.expect_value(t, view_zoom(&view), 12.0)
 	assert_on_ground(t, &view, ground, "at rest")
 	// 2000 m over the ease's last 31 frames, with its steepest frames above

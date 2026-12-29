@@ -179,7 +179,7 @@ composite_of_paint :: proc(
 @(private, require_results)
 step_ramp_width :: proc(max_clip_length: f64, overscaling: u32, max_texture_size: u32) -> u32 {
 	pixels := max_clip_length / f64(mln_style.EXTENT) * mln_style.TILE_SIZE_D * f64(overscaling)
-	texels := support.saturating_cast(u32, support.clamp_nan(math.ceil(2.0 * pixels), 1.0, f64(max_texture_size)))
+	texels := support.saturating_cast(u32, support.clamp_nan(support.ceil(2.0 * pixels), 1.0, f64(max_texture_size)))
 	// Two to a power past `u32` is still over `max_texture_size`.
 	width := max(math.next_power_of_two(int(texels)), int(BLENDED_RAMP_WIDTH))
 	return u32(min(width, int(max_texture_size)))

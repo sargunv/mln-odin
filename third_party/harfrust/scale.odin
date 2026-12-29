@@ -1,7 +1,6 @@
 package mln_third_party_harfrust
 
 import "base:intrinsics"
-import "core:math"
 import "mln:support"
 import font_types "mln:third_party/font_types"
 import read_fonts "mln:third_party/read_fonts"
@@ -58,12 +57,12 @@ scale_scale_y :: #force_inline proc "contextless" (self: ^Scale, y: i32) -> i32 
 // (`roundf(v * scale / upem)`).
 @(private)
 scale_x_f :: #force_inline proc "contextless" (self: ^Scale, x: f32) -> i32 {
-	return support.saturating_cast(i32, math.round(x * self.x_multf))
+	return support.saturating_cast(i32, support.round(x * self.x_multf))
 }
 
 @(private)
 scale_y_f :: #force_inline proc "contextless" (self: ^Scale, y: f32) -> i32 {
-	return support.saturating_cast(i32, math.round(y * self.y_multf))
+	return support.saturating_cast(i32, support.round(y * self.y_multf))
 }
 
 // Clamps a scaled advance to the sign of its scale. This applies the
@@ -93,10 +92,10 @@ scale_extents :: proc "contextless" (self: ^Scale, extents: Glyph_Extents) -> Gl
 	y1 := f32(extents.y_bearing) * self.y_multf
 	x2 := f32(i64(extents.x_bearing) + i64(extents.width)) * self.x_multf
 	y2 := f32(i64(extents.y_bearing) + i64(extents.height)) * self.y_multf
-	rx1 := math.floor(x1)
-	ry1 := math.floor(y1)
-	rx2 := math.ceil(x2)
-	ry2 := math.ceil(y2)
+	rx1 := support.floor(x1)
+	ry1 := support.floor(y1)
+	rx2 := support.ceil(x2)
+	ry2 := support.ceil(y2)
 	extents.x_bearing = support.saturating_cast(i32, rx1)
 	extents.y_bearing = support.saturating_cast(i32, ry1)
 	extents.width = support.saturating_cast(i32, f64(rx2) - f64(rx1))
@@ -136,10 +135,10 @@ scale_scale_glyph_extents :: proc(
 	self: ^Scale,
 	extents: read_fonts.Glyph_Extents(font_types.F48_Dot16),
 ) -> read_fonts.Glyph_Extents(i32) {
-	left := math.floor(font_types.f48_dot16_to_f32(extents.x_bearing) * self.x_multf)
-	top := math.floor(font_types.f48_dot16_to_f32(extents.y_bearing) * self.y_multf)
-	right := math.ceil(font_types.f48_dot16_to_f32(extents.x_bearing + extents.width) * self.x_multf)
-	bottom := math.ceil(font_types.f48_dot16_to_f32(extents.y_bearing - extents.height) * self.y_multf)
+	left := support.floor(font_types.f48_dot16_to_f32(extents.x_bearing) * self.x_multf)
+	top := support.floor(font_types.f48_dot16_to_f32(extents.y_bearing) * self.y_multf)
+	right := support.ceil(font_types.f48_dot16_to_f32(extents.x_bearing + extents.width) * self.x_multf)
+	bottom := support.ceil(font_types.f48_dot16_to_f32(extents.y_bearing - extents.height) * self.y_multf)
 	return {
 		x_bearing = support.saturating_cast(i32, left),
 		y_bearing = support.saturating_cast(i32, top),

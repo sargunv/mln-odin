@@ -131,7 +131,7 @@ target_scale_quantize :: proc(desired: f32, min_scale: f32, max_scale: f32) -> f
 	}
 	// The power of `TARGET_SCALE_STEP`: `exp2f` takes it for 2 alone.
 	#assert(TARGET_SCALE_STEP == 2.0)
-	step := libc.exp2f(math.ceil(libc.logf(desired) / libc.logf(TARGET_SCALE_STEP)))
+	step := libc.exp2f(support.ceil(libc.logf(desired) / libc.logf(TARGET_SCALE_STEP)))
 	return support.clamp_nan(step, min_scale, max_scale)
 }
 
@@ -558,12 +558,12 @@ render_heatmap_layer_prepare :: proc(
 	target_scale := target_scale_update(&self.target_scale, desired_scale, foreshortening, max_scale)
 	size := mln_gfx.Size {
 		width  = clamp(
-			support.saturating_cast(u32, math.round(f64(viewport_size.width) * f64(target_scale))),
+			support.saturating_cast(u32, support.round(f64(viewport_size.width) * f64(target_scale))),
 			1,
 			max_side,
 		),
 		height = clamp(
-			support.saturating_cast(u32, math.round(f64(viewport_size.height) * f64(target_scale))),
+			support.saturating_cast(u32, support.round(f64(viewport_size.height) * f64(target_scale))),
 			1,
 			max_side,
 		),

@@ -2,7 +2,6 @@ package mln_style
 
 import "base:runtime"
 import "core:fmt"
-import "core:math"
 import "core:slice"
 import "core:strings"
 import "mln:support"
@@ -39,7 +38,7 @@ i64_wrap :: proc(labels: Sorted_Map(i64, int)) -> Labels {
 i64_from_input :: proc($T: typeid, input: ^Expression_Value) -> (label: T, ok: bool) where T == i64 {
 	numeric := input.(f64) or_return
 	in_range := numeric >= -9_223_372_036_854_775_808.0 && numeric < 9_223_372_036_854_775_808.0
-	if !in_range || numeric != math.trunc(numeric) {
+	if !in_range || numeric != support.trunc(numeric) {
 		return 0, false
 	}
 	return support.saturating_cast(i64, numeric), true
@@ -353,7 +352,7 @@ parse_input_value :: proc(
 			parsing_context_error_at(parent_context, not_safe(), index)
 			return {}, false
 		}
-		if n != math.floor(n) {
+		if n != support.floor(n) {
 			parsing_context_error_at(parent_context, "Numeric branch labels must be integer values.", index)
 			return {}, false
 		}

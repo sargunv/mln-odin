@@ -571,7 +571,7 @@ encode_noise :: proc(size, amount, speed: f32, anchor: Noise_Anchor, params: ^Fr
 		return {f32(support.rem_euclid(travel.x, 256.0)), f32(support.rem_euclid(travel.y, 256.0))}
 	}
 	feature := support.max_num(f64(size), 1e-4)
-	zoom_floor := math.floor(params.zoom)
+	zoom_floor := support.floor(params.zoom)
 	fade := f32(params.zoom - zoom_floor)
 	drift := params.elapsed_s * f64(speed) / feature
 	moving := speed > 0.0
@@ -638,7 +638,7 @@ blur_like :: proc(
 
 	halvings := u32(0)
 	for halvings < MAX_HALVINGS &&
-	    support.saturating_cast(int, math.ceil(REACH * (sigma * f32(input.width) / logical_w))) > 2 * MAX_TAPS &&
+	    support.saturating_cast(int, support.ceil(REACH * (sigma * f32(input.width) / logical_w))) > 2 * MAX_TAPS &&
 	    input.width > 1 &&
 	    input.height > 1 {
 		input = {support.div_ceil(input.width, 2), support.div_ceil(input.height, 2)}
@@ -698,7 +698,7 @@ write_blur_taps :: proc(pass: ^Pass, sigma: f32, step: [2]f32, combine: Blur_Com
 	weight :: proc(sigma: f32, texel: int) -> f32 {
 		return math.exp(-f32(texel * texel) / (2.0 * sigma * sigma))
 	}
-	reach := clamp(support.saturating_cast(int, math.ceil(REACH * sigma)), 1, 2 * MAX_TAPS)
+	reach := clamp(support.saturating_cast(int, support.ceil(REACH * sigma)), 1, 2 * MAX_TAPS)
 	sum := f32(0.0)
 	for texel in 1 ..= reach {
 		sum += weight(sigma, texel)
@@ -758,7 +758,7 @@ morph :: proc(passes: ^[dynamic]Pass, size: f32, erode: bool, frame: Size, logic
 	erode_flag := f32(1.0) if erode else f32(0.0)
 
 	reach_x := clamp(
-		support.saturating_cast(u32, math.round(radius * f32(input.width) / logical_w)),
+		support.saturating_cast(u32, support.round(radius * f32(input.width) / logical_w)),
 		1,
 		MAX_MORPH_REACH,
 	)
@@ -769,7 +769,7 @@ morph :: proc(passes: ^[dynamic]Pass, size: f32, erode: bool, frame: Size, logic
 	append(passes, along_x)
 
 	reach_y := clamp(
-		support.saturating_cast(u32, math.round(radius * f32(output.height) / logical_h)),
+		support.saturating_cast(u32, support.round(radius * f32(output.height) / logical_h)),
 		1,
 		MAX_MORPH_REACH,
 	)

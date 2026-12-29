@@ -1,6 +1,5 @@
 package mln_builtins
 
-import "core:math"
 import mln_style "mln:style"
 import "mln:support"
 
@@ -16,7 +15,7 @@ BLENDED_RAMP_WIDTH :: u32(256)
 @(private = "file")
 color_ramp_write_texel :: proc(texel: []u8, color: mln_style.Color) {
 	for channel, i in mln_style.color_to_premultiplied(color) {
-		texel[i] = support.saturating_cast(u8, math.floor(channel * 255.0))
+		texel[i] = support.saturating_cast(u8, support.floor(channel * 255.0))
 	}
 }
 

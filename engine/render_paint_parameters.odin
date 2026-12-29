@@ -2,7 +2,6 @@ package mln_engine
 
 import "base:intrinsics"
 import "core:fmt"
-import "core:math"
 import "core:slice"
 import "core:time"
 import mln_gfx "mln:gfx"
@@ -634,10 +633,10 @@ paint_parameters_frame_scissor_in :: proc(self: ^Paint_Parameters, size: mln_gfx
 	sx := f64(size.width) / f64(max(self.renderable_size.width, 1))
 	sy := f64(size.height) / f64(max(self.renderable_size.height, 1))
 	return {
-		x = support.saturating_cast(u32, math.round(f64(base.x) * sx)),
-		y = support.saturating_cast(u32, math.round(f64(base.y) * sy)),
-		width = support.saturating_cast(u32, math.round(f64(base.width) * sx)),
-		height = support.saturating_cast(u32, math.round(f64(base.height) * sy)),
+		x = support.saturating_cast(u32, support.round(f64(base.x) * sx)),
+		y = support.saturating_cast(u32, support.round(f64(base.y) * sy)),
+		width = support.saturating_cast(u32, support.round(f64(base.width) * sx)),
+		height = support.saturating_cast(u32, support.round(f64(base.height) * sy)),
 	}
 }
 

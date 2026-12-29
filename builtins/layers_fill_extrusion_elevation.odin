@@ -2,7 +2,6 @@ package mln_builtins
 
 import "base:intrinsics"
 import "base:runtime"
-import "core:math"
 import "core:slice"
 import "core:strings"
 import mln_engine "mln:engine"
@@ -336,7 +335,7 @@ elevation_colors_texture :: proc(self: ^Elevation_Colors, res: ^mln_engine.Resou
 texel :: proc(color: mln_style.Color) -> [4]u8 {
 	texel: [4]u8
 	for c, i in mln_style.color_to_premultiplied(color) {
-		texel[i] = support.saturating_cast(u8, math.round(c * 255.0))
+		texel[i] = support.saturating_cast(u8, support.round(c * 255.0))
 	}
 	return texel
 }
@@ -382,7 +381,7 @@ change :: proc(step: ^Step_Colors, here: mln_style.Color, next: mln_style.Color)
 	}
 	// Down to a 254th, so that the color at the change is `next`'s, and at
 	// least one, since the color at the step is `here`.
-	return support.saturating_cast(u8, support.clamp_nan(math.floor(below * 254.0), 1.0, 254.0))
+	return support.saturating_cast(u8, support.clamp_nan(support.floor(below * 254.0), 1.0, 254.0))
 }
 
 // The highest that an extrusion of `feature` in `layer` stands in a tile at
@@ -571,7 +570,7 @@ fill_extrusion_color_binder_interpolation_factor :: proc(self: ^Fill_Extrusion_C
 	case Elevation_Colors:
 		if binder.zooms.min < binder.zooms.max {
 			base := &binder.expression.base
-			possibly_rounded := math.floor(zoom) if base.use_integer_zoom else zoom
+			possibly_rounded := support.floor(zoom) if base.use_integer_zoom else zoom
 			zooms := mln_style.Range(f64) {
 				min = f64(binder.zooms.min),
 				max = f64(binder.zooms.max),

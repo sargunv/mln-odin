@@ -329,8 +329,8 @@ drawn_tile_overlap_uv :: proc(
 		if qx1 - qx0 >= 1.0 {
 			ix0, ix1 = dx0, dx1
 		} else {
-			c0 := math.floor(qx0)
-			c1 := math.floor(qx1)
+			c0 := support.floor(qx0)
+			c1 := support.floor(qx1)
 			overlaps0 := dx0 + c0 <= qx1 && dx1 + c0 >= qx0
 			a0, a1 := support.max_num(dx0 + c0, qx0) - c0, support.min_num(dx1 + c0, qx1) - c0
 			overlaps1 := c1 != c0 && dx0 + c1 <= qx1 && dx1 + c1 >= qx0
@@ -435,10 +435,10 @@ dem_subrect_range :: proc(
 	cy0 := (v0 * scale + oy) * dim + 1.5
 	cy1 := (v1 * scale + oy) * dim + 1.5
 
-	tx0 := support.saturating_cast(int, support.clamp_nan(math.floor(cx0), 0.0, last_f))
-	tx1 := support.saturating_cast(int, support.clamp_nan(math.floor(cx1) + 1.0, 0.0, last_f))
-	ty0 := support.saturating_cast(int, support.clamp_nan(math.floor(cy0), 0.0, last_f))
-	ty1 := support.saturating_cast(int, support.clamp_nan(math.floor(cy1) + 1.0, 0.0, last_f))
+	tx0 := support.saturating_cast(int, support.clamp_nan(support.floor(cx0), 0.0, last_f))
+	tx1 := support.saturating_cast(int, support.clamp_nan(support.floor(cx1) + 1.0, 0.0, last_f))
+	ty0 := support.saturating_cast(int, support.clamp_nan(support.floor(cy0), 0.0, last_f))
+	ty1 := support.saturating_cast(int, support.clamp_nan(support.floor(cy1) + 1.0, 0.0, last_f))
 
 	count, overflow := intrinsics.overflow_mul(tx1 - tx0 + 1, ty1 - ty0 + 1)
 	data := dem.image.premultiplied_image.data[:]
@@ -764,8 +764,8 @@ terrain_elevation_build_surface_grid :: proc(
 	// box so uncovered frustum corners resolve across DEM seams without
 	// enumerating unloaded tiles at fine DEM zooms.
 	if len(self.clearance) > 0 {
-		copy_first := support.saturating_cast(i64, math.floor(qx0))
-		copy_last := support.saturating_cast(i64, math.floor(qx1))
+		copy_first := support.saturating_cast(i64, support.floor(qx0))
+		copy_last := support.saturating_cast(i64, support.floor(qx1))
 		if intrinsics.saturating_sub(copy_last, copy_first) > 2 {
 			return
 		}
@@ -983,8 +983,8 @@ terrain_elevation_finest_clearance_dem :: proc(
 		tiles := u64(1) << z
 		tiles_f := f64(tiles)
 		max_coord := f64(tiles - 1)
-		column := support.min_num(math.floor(x * tiles_f), max_coord)
-		row := support.min_num(math.floor(y * tiles_f), max_coord)
+		column := support.min_num(support.floor(x * tiles_f), max_coord)
+		row := support.min_num(support.floor(y * tiles_f), max_coord)
 		// Not `canonical_tile_id_make`, which asserts a zoom of at most 32: a
 		// source's can be past it.
 		tile_id := mln_style.Canonical_Tile_ID {
@@ -1111,7 +1111,7 @@ terrain_elevation_drawn_tile_at :: proc(
 		tiles := f64(u64(1) << z)
 		u, v := x * tiles, world.y * tiles
 		// The world's bottom edge is in the last row's tiles.
-		column, row := math.floor(u), support.min_num(math.floor(v), tiles - 1.0)
+		column, row := support.floor(u), support.min_num(support.floor(v), tiles - 1.0)
 		canonical := mln_style.canonical_tile_id_make(
 			z,
 			support.saturating_cast(u32, column),
@@ -1350,8 +1350,8 @@ dem_cell_sampler_make :: proc(
 dem_cell_sampler_sample :: #force_inline proc(self: ^Dem_Cell_Sampler, point: [2]i16) -> f32 {
 	cx := f32(f64(point[0]) * self.sx + self.ox)
 	cy := f32(f64(point[1]) * self.sy + self.oy)
-	floor_x := math.floor(cx)
-	floor_y := math.floor(cy)
+	floor_x := support.floor(cx)
+	floor_y := support.floor(cy)
 	fx := cx - floor_x
 	fy := cy - floor_y
 	ix := support.saturating_cast(i32, floor_x)
@@ -1579,7 +1579,7 @@ tile_ground_sampler :: proc(
 	valid := mln_style.world_mapping_valid_world_box(&ground.world)
 	if raw_qy0 < valid.min.y ||
 	   raw_qy1 > valid.max.y ||
-	   math.floor(qx0) != math.floor(qx1) ||
+	   support.floor(qx0) != support.floor(qx1) ||
 	   (!mln_style.world_mapping_wraps(&ground.world) && (qx0 < valid.min.x || qx1 >= valid.max.x)) {
 		return fallback
 	}
@@ -1594,7 +1594,7 @@ tile_ground_sampler :: proc(
 	if all_flat && len(ground.clearance_zooms) == 0 {
 		return {Sampler_Kind_Flat{}}
 	}
-	copy_ := math.floor(qx0)
+	copy_ := support.floor(qx0)
 
 	// Fast path: if the canonical surface grid collapses to a single DEM
 	// (including frustum-culled corners served by the same loaded DEM),
@@ -1826,7 +1826,7 @@ tile_ground_visibility :: proc(self: ^Tile_Ground, view: ^View, point: [2]f64, e
 		)
 		p := mln_style.world_mapping_world_from_lat_lng(view_world(sight.view), &location)
 		// In the world copy of the point.
-		x := p.x + math.round(sight.point_x - p.x)
+		x := p.x + support.round(sight.point_x - p.x)
 		return to_tile(sight, x, p.y), (radius - 1.0) * VERTICAL_PERSPECTIVE_PROJECTION_GLOBE_RADIUS_METERS
 	}
 	under :: proc(sight: ^Sight, t: f64) -> bool {
@@ -1863,7 +1863,7 @@ tile_ground_visibility :: proc(self: ^Tile_Ground, view: ^View, point: [2]f64, e
 		tile_projector_map_aligned_scale_at(&projector, &point)
 	eye, _ := at(&sight, 1.0)
 	across := libc.hypot(eye[0] - point.x, eye[1] - point.y) / pixels_to_tile_units
-	steps := support.saturating_cast(u32, support.clamp_nan(math.ceil(across / 4.0), 1.0, 512.0))
+	steps := support.saturating_cast(u32, support.clamp_nan(support.ceil(across / 4.0), 1.0, 512.0))
 	step: u32
 	for i in 1 ..= steps {
 		if under(&sight, 1.0 - f64(i) / f64(steps)) {
@@ -1905,7 +1905,7 @@ tile_ground_visibility :: proc(self: ^Tile_Ground, view: ^View, point: [2]f64, e
 	if above_screen.y >= 0.0 {
 		if hit, ok := view_ground_at_pixel(view, &above_screen, &self.ground.elevation); ok {
 			// On the globe, in the world copy of the point.
-			x := hit.world.x + math.round(sight.point_x - hit.world.x) if sight.globe else hit.world.x
+			x := hit.world.x + support.round(sight.point_x - hit.world.x) if sight.globe else hit.world.x
 			hit_place := to_tile(&sight, x, hit.world.y)
 			hit_ground := tile_projector_project_as_drawn(&projector, &hit_place, hit.height)
 			above_visibility = depth_opacity(view_height, drawn_distance, hit_ground.signed_distance_from_camera)

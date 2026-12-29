@@ -190,11 +190,11 @@ detent_filter :: proc(self: ^Detent, current, delta: f64, circular: bool) -> f64
 			return index * spacing, index * raw_step
 		}
 		rel := current - self.offset
-		turn := math.floor(rel / 360.0)
+		turn := support.floor(rel / 360.0)
 		u := rel - turn * 360.0
 		target_u, target_r := target_at(u, spacing, 360.0, n, spacing, raw_step, raw_turn)
 		r_next := target_r + inv_well(u - target_u, raw_w, s) + delta
-		turn_shift := math.floor(r_next / raw_turn)
+		turn_shift := support.floor(r_next / raw_turn)
 		r_in_turn := r_next - turn_shift * raw_turn
 		next_u, next_r := target_at(r_in_turn, raw_step, raw_turn, n, spacing, raw_step, raw_turn)
 		result = self.offset + (turn + turn_shift) * 360.0 + next_u + eval_well(r_in_turn - next_r, raw_w, s)
@@ -203,9 +203,9 @@ detent_filter :: proc(self: ^Detent, current, delta: f64, circular: bool) -> f64
 		if !support.is_finite(raw_cell) || raw_cell <= 0.0 {
 			return current + delta
 		}
-		target := self.offset + math.round((current - self.offset) / self.spacing) * self.spacing
+		target := self.offset + support.round((current - self.offset) / self.spacing) * self.spacing
 		r_next := inv_well(current - target, raw_w, s) + delta
-		shift := math.round(r_next / raw_cell)
+		shift := support.round(r_next / raw_cell)
 		result = target + shift * self.spacing + eval_well(r_next - shift * raw_cell, raw_w, s)
 	}
 	return result if support.is_finite(result) else current + delta

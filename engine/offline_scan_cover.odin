@@ -200,7 +200,7 @@ when HAS_CACHE_DATABASE {
 	// A NaN `y` gives row 0.
 	@(private = "file", require_results)
 	start_row :: proc(y: f64, max_tile: f64) -> u64 {
-		return support.saturating_cast(u64, math.floor(mln_style.clamp_f64(y, 0.0, max_tile)))
+		return support.saturating_cast(u64, support.floor(mln_style.clamp_f64(y, 0.0, max_tile)))
 	}
 
 	// Given a set of points (ring or list) representing a shape, compute a set
@@ -240,8 +240,8 @@ when HAS_CACHE_DATABASE {
 
 	@(private = "file")
 	update_span :: proc(xp: ^Tile_Span, x: f64) {
-		xp.xmin = min(xp.xmin, support.saturating_cast(i64, math.floor(x)))
-		xp.xmax = max(xp.xmax, support.saturating_cast(i64, math.ceil(x)))
+		xp.xmin = min(xp.xmin, support.saturating_cast(i64, support.floor(x)))
+		xp.xmax = max(xp.xmax, support.saturating_cast(i64, support.ceil(x)))
 	}
 
 	// Use the active bounds, an accumulation of all bounds that enter the y tile
@@ -477,7 +477,7 @@ when HAS_CACHE_DATABASE {
 		}
 		// The whole world copy that the first of `coords` lies in; 0 without one.
 		shift_of :: proc(coords: [][2]f64) -> f64 {
-			return math.floor(coords[0].x) if len(coords) > 0 else 0.0
+			return support.floor(coords[0].x) if len(coords) > 0 else 0.0
 		}
 
 		parts_destroy :: proc(parts: ^[dynamic][dynamic][2]f64) {
@@ -663,14 +663,14 @@ when HAS_CACHE_DATABASE {
 			return geo_types.Geometry_Collection(f64){kept}, true
 		case geo_types.Point(f64):
 			if in_box(g.coord, valid, wraps) {
-				x := g.coord.x - math.floor(g.coord.x) if wraps else g.coord.x
+				x := g.coord.x - support.floor(g.coord.x) if wraps else g.coord.x
 				return geo_types.point_make(x, g.coord.y), true
 			}
 		case geo_types.Multi_Point(f64):
 			kept := make([dynamic]geo_types.Point(f64), allocator)
 			for p in g.points {
 				if in_box(p.coord, valid, wraps) {
-					x := p.coord.x - math.floor(p.coord.x) if wraps else p.coord.x
+					x := p.coord.x - support.floor(p.coord.x) if wraps else p.coord.x
 					append(&kept, geo_types.point_make(x, p.coord.y))
 				}
 			}

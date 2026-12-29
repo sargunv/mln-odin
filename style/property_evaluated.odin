@@ -1,8 +1,8 @@
 package mln_style
 
 import "base:runtime"
-import "core:math"
 import "core:strings"
+import "mln:support"
 import mln_wire "mln:wire"
 
 // A property's value for a frame: what is left of it once the zoom, the
@@ -210,7 +210,7 @@ needs_per_feature :: proc(base: ^Property_Expression_Base, parameters: ^Property
 // The context borrows `parameters`.
 @(private = "file")
 uniform_context :: proc(parameters: ^Property_Evaluation_Parameters, integer_zoom: bool) -> Evaluation_Context {
-	z := math.floor(parameters.z) if integer_zoom else parameters.z
+	z := support.floor(parameters.z) if integer_zoom else parameters.z
 	return context_at(parameters, z)
 }
 
@@ -375,7 +375,7 @@ evaluated_cross_faded_per_feature :: proc(
 		}
 		canonical, _ := &parameters.canonical.?
 		cx := Evaluation_Context {
-			zoom      = math.floor(parameters.z),
+			zoom      = support.floor(parameters.z),
 			camera    = parameters.camera,
 			canonical = canonical,
 		}
@@ -580,7 +580,7 @@ evaluated_evaluate_faded :: proc(
 			)
 			return {converted_value_clone(&value, allocator), value}
 		}
-		zoom := math.floor(context_.zoom.? or_else 0)
+		zoom := support.floor(context_.zoom.? or_else 0)
 		cx := context_^
 		cx.zoom = zoom
 		from := property_expression_evaluate(expression, &cx, converted_value_clone(default, allocator), allocator)

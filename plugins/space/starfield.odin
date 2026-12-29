@@ -348,7 +348,7 @@ starfield_draw :: proc(
 		},
 		population = {
 			target,
-			math.floor(support.clamp_nan(number(layer, .Seed) or_return, 0.0, 65535.0)),
+			support.floor(support.clamp_nan(number(layer, .Seed) or_return, 0.0, 65535.0)),
 			unit(layer, .Brightness_Variation) or_return,
 			unit(layer, .Twinkle) or_return,
 		},
@@ -356,7 +356,7 @@ starfield_draw :: proc(
 	}
 	program := starfield.shared.program
 	// The target is at most 32,768 * 4 * pi, so the capacity fits a `u32`.
-	capacity := u32(math.next_power_of_two(int(support.saturating_cast(u32, math.ceil(target)))))
+	capacity := u32(math.next_power_of_two(int(support.saturating_cast(u32, support.ceil(target)))))
 	mesh := quad_mesh(&starfield.quad, cx, program, capacity) or_return
 	res := mln_plugin.prepare_cx_resources(cx)
 	mln_plugin.mesh_set_texture(mesh, res, starfield.shared.sprite, sprite.texture) or_return

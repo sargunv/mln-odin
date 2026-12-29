@@ -2,7 +2,6 @@ package mln_engine
 
 import "base:runtime"
 import "core:container/priority_queue"
-import "core:math"
 import "core:slice"
 import "core:strings"
 import mln_gfx "mln:gfx"
@@ -51,8 +50,8 @@ resolve_target_size :: proc(frame_size: mln_gfx.Size, pixel_ratio: f32, max_scal
 	if abs(rel - 1.0) <= 1e-6 {
 		return full
 	}
-	w := max(support.saturating_cast(u32, math.round(f32(frame_size.width) * rel)), 1)
-	h := max(support.saturating_cast(u32, math.round(f32(frame_size.height) * rel)), 1)
+	w := max(support.saturating_cast(u32, support.round(f32(frame_size.width) * rel)), 1)
+	h := max(support.saturating_cast(u32, support.round(f32(frame_size.height) * rel)), 1)
 	return {w, h}
 }
 

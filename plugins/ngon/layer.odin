@@ -722,7 +722,7 @@ ngon_instance_hit :: proc(instance: ^Ngon_Instance, cx: ^mln_plugin.Hit_Cx) -> m
 // The corners of a polygon whose `ngon-corners` is `value`.
 @(private = "file")
 corners :: proc(value: f32) -> u32 {
-	return support.saturating_cast(u32, support.clamp_nan(math.round(value), 3.0, 360.0))
+	return support.saturating_cast(u32, support.clamp_nan(support.round(value), 3.0, 360.0))
 }
 
 // A feature's polygon, in pixels.

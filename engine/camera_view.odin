@@ -23,7 +23,7 @@ max_mercator_horizon_angle :: proc() -> f64 {
 // so that a zoom of 13.9999999 draws as 14.
 @(private = "file")
 round_for_accuracy :: proc(x: f64) -> f64 {
-	round_x := math.round(x)
+	round_x := support.round(x)
 	diff := abs(round_x - x)
 	return round_x if diff < 1e-9 && diff > 0.0 else x
 }
@@ -55,7 +55,7 @@ modf_fraction :: proc(x: f64) -> f64 {
 	if math.is_inf(x) {
 		return math.copy_sign(f64(0.0), x)
 	}
-	return math.copy_sign(x - math.trunc(x), x)
+	return math.copy_sign(x - support.trunc(x), x)
 }
 
 // Navigation state in world units and radians, independent of viewport,

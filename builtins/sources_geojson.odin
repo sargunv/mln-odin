@@ -1,7 +1,6 @@
 package mln_builtins
 
 import "base:runtime"
-import "core:math"
 import "core:strings"
 import "core:sync"
 import mln_engine "mln:engine"
@@ -433,7 +432,7 @@ create :: proc(
 	tile_options.max_zoom = options.maxzoom
 	tile_options.tile = {
 		extent       = u16(mln_style.EXTENT),
-		buffer       = support.saturating_cast(u16, math.round(scale * f64(options.buffer))),
+		buffer       = support.saturating_cast(u16, support.round(scale * f64(options.buffer))),
 		tolerance    = scale * options.tolerance,
 		line_metrics = options.line_metrics,
 	}

@@ -1005,7 +1005,7 @@ transform_update_bearing_lock_at :: proc(self: ^Transform, start: Maybe(time.Tic
 	}
 	min_ms := time.duration_seconds(BEARING_LOCK_RETURN_MIN_DURATION) * 1000.0
 	max_ms := time.duration_seconds(BEARING_LOCK_RETURN_MAX_DURATION) * 1000.0
-	millis := math.round(min_ms + (max_ms - min_ms) * support.clamp_nan(delta / math.PI, 0.0, 1.0))
+	millis := support.round(min_ms + (max_ms - min_ms) * support.clamp_nan(delta / math.PI, 0.0, 1.0))
 	duration := time.Duration(support.saturating_cast(u64, millis)) * time.Millisecond
 	transform_ease_bearing_return(self, target_bearing, duration, start)
 }

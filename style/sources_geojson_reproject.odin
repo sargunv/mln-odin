@@ -323,7 +323,7 @@ onto_latitude_range_line :: proc(self: ^Onto_Latitude_Range, positions: [dynamic
 		latitude := support.min_num(support.max_num(position.y, self.south), self.north)
 		if latitude == previous_latitude && onto_latitude_range_is_limit(self, latitude) {
 			span := parallel_span(position.x - previous_longitude)
-			steps := support.saturating_cast(u32, math.ceil(abs(span) / PARALLEL_STEP))
+			steps := support.saturating_cast(u32, support.ceil(abs(span) / PARALLEL_STEP))
 			for step in 1 ..< steps {
 				longitude := previous_longitude + span * f64(step) / f64(steps)
 				add(&line, {longitude, latitude})

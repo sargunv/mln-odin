@@ -3,15 +3,15 @@ package mln_support
 import "base:intrinsics"
 import "core:math"
 import "core:slice"
+import "core:sys/llvm"
 
 // Arithmetic whose exact bits matter, since expected images and golden files
 // pin them, for what core:math does otherwise or not at all. numeric_test.odin
 // checks it, and the choices below, against testdata/numeric_libm.golden.
 //
 // What to call for the rest:
-// - core:math has the right `sqrt`, `sin`, `cos`, `pow`, `exp`, `floor`,
-//   `ceil`, `trunc`, `round`, `mod`, `to_degrees`, `to_radians` and
-//   `copy_sign`. The fraction of `x` is `x - math.trunc(x)`.
+// - core:math has the right `sqrt`, `sin`, `cos`, `pow`, `exp`, `mod`,
+//   `to_degrees`, `to_radians` and `copy_sign`.
 // - core:c/libc has `log`, `log2`, `log10`, `exp2`, `expm1`, `log1p`, `tan`,
 //   `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `acosh`,
 //   `hypot`, `cbrt` and their `f32` forms (`libc.tanf`): core:math's give other
@@ -20,6 +20,42 @@ import "core:slice"
 // - `a * b + c` with one rounding is `intrinsics.fused_mul_add`; core:math's
 //   `fmuladd` may round twice.
 // - The sine and the cosine of one argument are `sin_cos` below.
+// - `floor`, `ceil`, `trunc` and `round` are the ones below. The fraction of
+//   `x` is `x - trunc(x)`.
+
+// The greatest integer that is not over `x`. This and the three below are one
+// instruction where the processor has it; core:math's work on the bits of `x`.
+floor :: proc {
+	llvm.floor_f32,
+	llvm.floor_f64,
+}
+
+// The least integer that is not under `x`.
+ceil :: proc {
+	llvm.ceil_f32,
+	llvm.ceil_f64,
+}
+
+// `x` without its fraction.
+trunc :: proc {
+	llvm.trunc_f32,
+	llvm.trunc_f64,
+}
+
+// The integer nearest to `x`; a half goes away from zero. Wasm has no such
+// instruction, and LLVM would call a C library's `round`.
+when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32 {
+	// lint: core-math (it needs no C library)
+	round :: proc {
+		math.round_f32,
+		math.round_f64,
+	}
+} else {
+	round :: proc {
+		llvm.round_f32,
+		llvm.round_f64,
+	}
+}
 
 // The integer `x`, truncated toward zero, or the bound of `T` that it is past;
 // 0 for NaN. An Odin conversion of a float that doesn't fit is undefined.
@@ -89,11 +125,11 @@ is_finite :: proc {
 }
 
 is_finite_f32 :: proc "contextless" (x: f32) -> bool {
-	return !math.is_nan(x) && !math.is_inf(x)
+	return x - x == 0
 }
 
 is_finite_f64 :: proc "contextless" (x: f64) -> bool {
-	return !math.is_nan(x) && !math.is_inf(x)
+	return x - x == 0
 }
 
 is_finite_vector :: proc "contextless" (v: [$N]$F) -> bool where F == f32 || F == f64 {
@@ -173,7 +209,7 @@ rem_euclid :: proc "contextless" (x, m: $T) -> T where intrinsics.type_is_numeri
 @(require_results)
 div_euclid :: proc "contextless" (x, m: $T) -> T where intrinsics.type_is_numeric(T) {
 	when intrinsics.type_is_float(T) {
-		q := math.trunc(x / m)
+		q := trunc(x / m)
 		if math.mod(x, m) < 0 {
 			return q - 1 if m > 0 else q + 1
 		}

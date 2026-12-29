@@ -92,7 +92,7 @@ quads_ring :: proc(quads: ^Quads, center: [2]f32, radius: f32, width: f32, color
 	// Enough segments that none strays more than a tenth of a pixel from
 	// the circle.
 	half_angle := libc.acosf(support.clamp_nan(1.0 - 0.1 / support.max_num(radius, 0.1), -1.0, 1.0))
-	segments := support.saturating_cast(u32, support.clamp_nan(math.ceil(f32(math.PI) / half_angle), 8.0, 256.0))
+	segments := support.saturating_cast(u32, support.clamp_nan(support.ceil(f32(math.PI) / half_angle), 8.0, 256.0))
 	inner, outer := support.max_num(radius - width / 2.0, 0.0), radius + width / 2.0
 	at :: proc(center: [2]f32, segments, i: u32, r: f32) -> [2]f32 {
 		sin, cos := support.sin_cos(f32(i) * f32(math.TAU) / f32(segments))

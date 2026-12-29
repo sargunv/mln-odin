@@ -1,7 +1,6 @@
 package mln_engine
 
 import "base:runtime"
-import "core:math"
 import "core:strings"
 import "core:time"
 import mln_gfx "mln:gfx"
@@ -404,7 +403,7 @@ render_orchestrator_update :: proc(
 	// before sources update their covers so fade timers and cached draws
 	// carry across the jump.
 	longitude := f32(view_world_copy_longitude(&update_parameters.view))
-	wrap_delta := support.saturating_cast(i16, math.round((longitude - self.longitude) / 360.0))
+	wrap_delta := support.saturating_cast(i16, support.round((longitude - self.longitude) / 360.0))
 	self.longitude = longitude
 	if wrap_delta != 0 {
 		tile_store_shift_rendered_wraps(&self.tile_store, wrap_delta)

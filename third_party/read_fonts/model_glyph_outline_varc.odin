@@ -15,7 +15,6 @@ package mln_third_party_read_fonts
 // no memory beyond that buffer.
 
 import "base:intrinsics"
-import "core:math"
 import "core:slice"
 import "core:sync"
 import "mln:support"
@@ -632,7 +631,7 @@ outlines_component_coords :: proc(
 		if axis_index >= len(coords) {
 			return .Malformed
 		}
-		raw := support.saturating_cast(i16, support.clamp_nan(math.round(value), f64(min(i16)), f64(max(i16))))
+		raw := support.saturating_cast(i16, support.clamp_nan(support.round(value), f64(min(i16)), f64(max(i16))))
 		coords[axis_index] = font_types.F2_Dot14(raw)
 	}
 	return .None

@@ -74,7 +74,7 @@ line_layout_vertex_make :: proc(
 ) -> Line_Layout_Vertex {
 	// In units of 1/63.
 	scale :: proc(v: f64) -> f64 {
-		return support.clamp_nan(math.round(v * 63.0), -128.0, 127.0)
+		return support.clamp_nan(support.round(v * 63.0), -128.0, 127.0)
 	}
 	byte_ :: proc(v: f64) -> u8 {
 		return support.saturating_cast(u8, scale(v) + 128.0)
@@ -577,7 +577,7 @@ strip_add_corner :: proc(self: ^Strip, corner: Mesh_Corner, at: [2]i16, ends, st
 @(private = "file")
 strip_add_pie_slices :: proc(self: ^Strip, at: [2]i16, turn: ^Turn) {
 	approx_angle := 2.0 * math.sqrt(2.0 - 2.0 * turn.cos_half_angle)
-	slices := support.saturating_cast(u32, math.round(math.to_degrees(approx_angle) / DEGREES_PER_SLICE))
+	slices := support.saturating_cast(u32, support.round(math.to_degrees(approx_angle) / DEGREES_PER_SLICE))
 	cos_angle := linalg.dot(turn.prev_normal, turn.next_normal)
 	turns_left := turn_turns_left(turn)
 	side: Vertex_Side = .Right if turns_left else .Left

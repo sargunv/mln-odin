@@ -9,7 +9,6 @@
 package mln_third_party_i_float
 
 import "core:fmt"
-import "core:math"
 import "core:strings"
 
 import "mln:support"
@@ -185,10 +184,10 @@ float_point_adapter_grid_rect :: proc(rect: ^Float_Rect, offset: [2]f64, scale: 
 	min_y := (rect.min_y - offset[1]) * scale
 	max_y := (rect.max_y - offset[1]) * scale
 	return {
-		min_x = f64_to_i32(math.floor(min_x)),
-		max_x = f64_to_i32(math.ceil(max_x)),
-		min_y = f64_to_i32(math.floor(min_y)),
-		max_y = f64_to_i32(math.ceil(max_y)),
+		min_x = f64_to_i32(support.floor(min_x)),
+		max_x = f64_to_i32(support.ceil(max_x)),
+		min_y = f64_to_i32(support.floor(min_y)),
+		max_y = f64_to_i32(support.ceil(max_y)),
 	}
 }
 

@@ -3,7 +3,6 @@ package mln_builtins
 import "base:intrinsics"
 import "base:runtime"
 import "core:bytes"
-import "core:math"
 import "core:strings"
 import "core:time"
 import mln_engine "mln:engine"
@@ -615,7 +614,7 @@ tilesets_update :: proc(self: ^Tilesets, update: ^mln_engine.Origin_Update) -> M
 	if vector {
 		// Past the tileset's last zoom, tiles are cut from its tiles until
 		// the last few zooms the map can reach, which draw them scaled up.
-		max_zoom := support.saturating_cast(i32, math.floor(map_.max_zoom)) - i32(OVERSCALED_ZOOMS)
+		max_zoom := support.saturating_cast(i32, support.floor(map_.max_zoom)) - i32(OVERSCALED_ZOOMS)
 		zoom_range.max = max(zoom_range.max, u8(clamp(max_zoom, 0, i32(max(u8)))))
 	}
 	return mln_engine.Cover {

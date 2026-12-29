@@ -156,7 +156,7 @@ image_quad_make :: proc(corners: ^[4][2]i16, warp: ^Image_Warp) -> Image_Quad {
 
 @(private = "file")
 to_vertex_coordinate :: proc(value: f64) -> i16 {
-	return support.saturating_cast(i16, mln_style.clamp_f64(math.round(value), f64(min(i16)), f64(max(i16))))
+	return support.saturating_cast(i16, mln_style.clamp_f64(support.round(value), f64(min(i16)), f64(max(i16))))
 }
 
 // The unit square as a grid of `cells` x `cells`, textured edge to edge,
@@ -547,7 +547,7 @@ cached_image_geometry_project :: proc(
 	// quad, as deep as a tile id goes.
 	size := ne_point - sw_point
 	d_max := support.max_num(size.x, size.y)
-	zoom := support.saturating_cast(u8, support.clamp_nan(math.floor(-libc.log2(d_max)), 0.0, f64(MAX_TILE_ZOOM)))
+	zoom := support.saturating_cast(u8, support.clamp_nan(support.floor(-libc.log2(d_max)), 0.0, f64(MAX_TILE_ZOOM)))
 
 	return {
 		world = mln_style.world_mapping_clone(world),

@@ -496,7 +496,7 @@ place_path_line_label :: proc(
 	end := support.max_num(max_offset, span_right - spacing)
 	steps := 0
 	if spacing > 0.0 {
-		steps = support.saturating_cast(int, support.max_num(math.ceil((end - start) / spacing), 0.0))
+		steps = support.saturating_cast(int, support.max_num(support.ceil((end - start) / spacing), 0.0))
 	}
 
 	in_grid := false

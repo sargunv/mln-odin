@@ -2,7 +2,6 @@ package mln_tools_render_test
 
 import "base:runtime"
 import "core:fmt"
-import "core:math"
 import "core:os"
 import "core:slice"
 import "core:strings"
@@ -471,7 +470,7 @@ runner_check :: proc(
 	}
 	// In logical pixels, as the report shows it.
 	logical :: proc(physical: u32, pixel_ratio: f32) -> u32 {
-		return max(support.saturating_cast(u32, math.round(f32(physical) / pixel_ratio)), 1)
+		return max(support.saturating_cast(u32, support.round(f32(physical) / pixel_ratio)), 1)
 	}
 
 	outcome := outcome

@@ -2,7 +2,6 @@ package mln_engine
 
 import "base:intrinsics"
 import "base:runtime"
-import "core:math"
 import "core:mem"
 import "core:slice"
 import "core:strings"
@@ -708,7 +707,7 @@ paint_property_binder_kind_interpolation_factor :: proc(
 		return 0.0
 	}
 	base := &composite.expression.base
-	possibly_rounded_zoom := math.floor(current_zoom) if base.use_integer_zoom else current_zoom
+	possibly_rounded_zoom := support.floor(current_zoom) if base.use_integer_zoom else current_zoom
 
 	zoom_range := mln_style.Range(f64) {
 		min = f64(composite.zoom_range.min),

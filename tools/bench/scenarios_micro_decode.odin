@@ -3,7 +3,6 @@ package mln_tools_bench
 import "base:runtime"
 
 import "core:fmt"
-import "core:math"
 import "core:strings"
 
 import mln_engine "mln:engine"
@@ -186,8 +185,8 @@ decode :: proc(bench: ^Bench, tiles: mln_bench_workload.Tiles, tile: Street_Tile
 		drawn :=
 			mln_style.layer_source_layer(layer) != "" &&
 			mln_style.layer_visibility(layer) != .None &&
-			zoom >= math.floor(mln_style.layer_min_zoom(layer)) &&
-			zoom < math.ceil(mln_style.layer_max_zoom(layer))
+			zoom >= support.floor(mln_style.layer_min_zoom(layer)) &&
+			zoom < support.ceil(mln_style.layer_max_zoom(layer))
 		if !drawn {
 			continue
 		}

@@ -1154,7 +1154,7 @@ transform_step_pan :: proc(
 		return Step_Result_Moved{}
 	}
 	before := view_center(&self.state.view, .Unwrapped)
-	steps := support.min_num(math.ceil(distance / MAX_STEP), MAX_STEPS)
+	steps := support.min_num(support.ceil(distance / MAX_STEP), MAX_STEPS)
 	step := offset / steps
 
 	count := support.saturating_cast(u32, steps)

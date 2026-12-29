@@ -1,7 +1,6 @@
 package mln_style
 
 import "base:runtime"
-import "core:math"
 import "core:slice"
 import "core:strings"
 
@@ -98,7 +97,7 @@ matchable :: proc(labels: []Feature_Value) -> bool {
 	}
 	for &label in labels {
 		n := function_number(&label) or_return
-		if !(n - math.trunc(n) == 0.0 && abs(n) <= MAX_SAFE_INTEGER) {
+		if !(n - support.trunc(n) == 0.0 && abs(n) <= MAX_SAFE_INTEGER) {
 			return false
 		}
 	}

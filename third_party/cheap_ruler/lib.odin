@@ -9,6 +9,7 @@
 package mln_third_party_cheap_ruler
 
 import "core:math"
+import "mln:support"
 
 // The operands are typed, so each step rounds to f64. An untyped constant
 // expression would round once, at the end, and change FE's last bits.
@@ -79,5 +80,5 @@ cheap_ruler_point_to_segment_distance :: proc(r: ^Cheap_Ruler, p, start, end: [2
 @(private = "file")
 long_diff :: proc(a, b: f64) -> f64 {
 	diff := a - b
-	return diff - math.round(diff / 360) * 360
+	return diff - support.round(diff / 360) * 360
 }

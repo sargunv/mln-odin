@@ -1,6 +1,5 @@
 package mln_engine
 
-import "core:math"
 import "core:slice"
 import "core:strings"
 import "core:unicode/utf8"
@@ -227,7 +226,7 @@ determine_line_breaks :: proc(
 	}
 	// The count stays a float: a `max_width` of 0 makes it infinite, and the
 	// target width 0. `max_num` maps the NaN of 0 / 0 to 1.
-	line_count := support.max_num(math.ceil(total_width / max_width), 1.0)
+	line_count := support.max_num(support.ceil(total_width / max_width), 1.0)
 	// Text that fits on one line, without a line that must break, stays on
 	// one: any break leaves a line shorter than the target, the whole text.
 	if line_count == 1.0 && total_width > 0.0 && !slice.any_of_proc(chars, is_mandatory_break) {

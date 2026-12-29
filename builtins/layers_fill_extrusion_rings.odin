@@ -83,7 +83,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		// Halves round up. The arcs lie within the corners they replace, so they
 		// fit an i16.
 		half_up :: proc(v: f64) -> i16 {
-			return support.saturating_cast(i16, math.floor(v + 0.5))
+			return support.saturating_cast(i16, support.floor(v + 0.5))
 		}
 		snapped := make(mln_style.Geometry_Coordinates, 0, len(rounded) + 1, allocator)
 		for exact in rounded {
@@ -141,7 +141,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		from, to := tangent_a - center, tangent_b - center
 		sweep := libc.atan2(linalg.cross(from, to), linalg.dot(from, to))
 		// The epsilon keeps rounding error from adding a step at a multiple of 30°.
-		steps := max(support.saturating_cast(i32, math.ceil(abs(sweep) / (f64(math.PI) / f64(6.0)) - 1e-6)), 2)
+		steps := max(support.saturating_cast(i32, support.ceil(abs(sweep) / (f64(math.PI) / f64(6.0)) - 1e-6)), 2)
 		for step in 0 ..= steps {
 			sin, cos := support.sin_cos(sweep * f64(step) / f64(steps))
 			append(ring, [2]f64{center.x + cos * from.x - sin * from.y, center.y + sin * from.x + cos * from.y})

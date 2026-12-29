@@ -1,7 +1,6 @@
 package mln_builtins
 
 import "core:c/libc"
-import "core:math"
 import "core:math/linalg"
 import mln_engine "mln:engine"
 import mln_style "mln:style"
@@ -273,12 +272,12 @@ label_box_rotated_envelope :: proc(self: Label_Box, angle: f32) -> Label_Box {
 line_circles :: proc(along_line: Along_Line, anchor: ^Anchor, length, diameter: f32) -> Line_Circles_Iter {
 	line, overscaling := along_line.line, along_line.overscaling
 	radius := diameter / 2.0
-	label_circles := max(support.saturating_cast(i32, math.floor(length / radius)), 1)
+	label_circles := max(support.saturating_cast(i32, support.floor(length / radius)), 1)
 	// Overscaled tiles get more padding circles, slowly, to keep their cost
 	// down.
 	padding_circles := support.saturating_cast(
 		i32,
-		math.floor(f32(label_circles) * (1.0 + 0.4 * libc.log2f(overscaling)) / 2.0),
+		support.floor(f32(label_circles) * (1.0 + 0.4 * libc.log2f(overscaling)) / 2.0),
 	)
 
 	// The circles' centers, as distances along the line from the anchor. The

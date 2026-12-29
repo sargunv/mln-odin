@@ -1,6 +1,5 @@
 package mln_builtins
 
-import "core:math"
 import "core:strings"
 import mln_engine "mln:engine"
 import mln_style "mln:style"
@@ -79,7 +78,7 @@ clip_triangle :: proc(fills, edges: ^Shape_Bucket, triangle: [3][2]i16, bounds: 
 		return
 	}
 	to_point :: proc(p: [2]f64) -> mln_style.Geometry_Coordinate {
-		return {support.saturating_cast(i16, math.round(p.x)), support.saturating_cast(i16, math.round(p.y))}
+		return {support.saturating_cast(i16, support.round(p.x)), support.saturating_cast(i16, support.round(p.y))}
 	}
 	first := ring[0]
 	tail := ring[1:len(ring) - 1]

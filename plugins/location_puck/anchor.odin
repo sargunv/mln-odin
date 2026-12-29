@@ -63,7 +63,7 @@ anchors :: proc(
 	if info.is_globe {
 		if near, near_err := mln_plugin.view_lat_lng_near_center(view, at); near_err == nil {
 			if wx, wy, err := mln_plugin.view_world_from_lat_lng(view, near); err == nil {
-				append(&copies, Copy{support.saturating_cast(i32, math.floor(wx)), wx - math.floor(wx), wy})
+				append(&copies, Copy{support.saturating_cast(i32, support.floor(wx)), wx - support.floor(wx), wy})
 			}
 		}
 	} else if info.world_wraps {

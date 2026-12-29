@@ -1,7 +1,6 @@
 package mln_engine
 
 import "core:c/libc"
-import "core:math"
 import "core:slice"
 import mln_style "mln:style"
 import "mln:support"
@@ -30,15 +29,15 @@ axis_tile_range :: proc(
 	if !inclusive && min_ < max_ && (max_ <= valid_min || min_ >= valid_max) {
 		return 0, 0, false
 	}
-	valid_first := mln_style.clamp_f64(math.floor(valid_min * max_tile), 0.0, max_tile - 1.0)
-	valid_last := mln_style.clamp_f64(math.ceil(valid_max * max_tile) - 1.0, valid_first, max_tile - 1.0)
+	valid_first := mln_style.clamp_f64(support.floor(valid_min * max_tile), 0.0, max_tile - 1.0)
+	valid_last := mln_style.clamp_f64(support.ceil(valid_max * max_tile) - 1.0, valid_first, max_tile - 1.0)
 	c_min := support.max_num(min_, valid_min)
 	c_max := support.min_num(max_, valid_max)
-	first_ := mln_style.clamp_f64(math.floor(c_min * max_tile), valid_first, valid_last)
+	first_ := mln_style.clamp_f64(support.floor(c_min * max_tile), valid_first, valid_last)
 	// Half-open area cover stops at the last tile before `c_max` (never before
 	// `first_`, which `tile_range_spans_at_zoom` would take for a range across
 	// the seam); inclusive cover also includes the tile starting on `c_max`.
-	last_raw := math.floor(c_max * max_tile) if inclusive else math.ceil(c_max * max_tile) - 1.0
+	last_raw := support.floor(c_max * max_tile) if inclusive else support.ceil(c_max * max_tile) - 1.0
 	last_ := mln_style.clamp_f64(last_raw, first_, valid_last)
 	return support.saturating_cast(u32, first_), support.saturating_cast(u32, last_), true
 }
@@ -138,13 +137,13 @@ tile_range_unwrapped_for_world_box :: proc(
 		return ids
 	}
 	scale := support.powi(f64(2.0), i32(zoom))
-	first_col := math.floor(world_box.min.x * scale)
+	first_col := support.floor(world_box.min.x * scale)
 	last_col := first_col
 	if world_box.min.x < world_box.max.x {
-		last_col = support.max_num(math.ceil(world_box.max.x * scale) - 1.0, first_col)
+		last_col = support.max_num(support.ceil(world_box.max.x * scale) - 1.0, first_col)
 	}
-	first_wrap := math.floor(first_col / scale)
-	last_wrap := math.floor(last_col / scale)
+	first_wrap := support.floor(first_col / scale)
+	last_wrap := support.floor(last_col / scale)
 	if !support.is_finite(first_col) ||
 	   !support.is_finite(last_col) ||
 	   first_wrap < f64(min(i16)) ||
@@ -207,13 +206,13 @@ tile_range_from_world_box_in :: proc(
 		} else {
 			w_min := support.rem_euclid(min_.x, 1.0)
 			w_max := w_min + width
-			first_col := mln_style.clamp_f64(math.floor(w_min * max_tile), 0.0, max_tile - 1.0)
+			first_col := mln_style.clamp_f64(support.floor(w_min * max_tile), 0.0, max_tile - 1.0)
 			last_col: f64
 			if inclusive {
-				raw := math.floor(w_max * max_tile)
+				raw := support.floor(w_max * max_tile)
 				last_col = support.max_num(support.min_num(raw, max_tile - 1.0) if w_max <= 1.0 else raw, first_col)
 			} else {
-				last_col = support.max_num(math.ceil(w_max * max_tile) - 1.0, first_col)
+				last_col = support.max_num(support.ceil(w_max * max_tile) - 1.0, first_col)
 			}
 			if last_col - first_col + 1.0 >= max_tile {
 				min_x, max_x = 0, support.saturating_cast(u32, max_tile - 1.0)

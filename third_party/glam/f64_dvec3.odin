@@ -1,7 +1,7 @@
 package mln_third_party_glam
 
-import "core:math"
 import "core:math/linalg"
+import "mln:support"
 
 // Returns `true` if, and only if, all elements are finite. If any element is
 // either `NaN`, positive or negative infinity, this will return `false`.
@@ -53,7 +53,7 @@ d_vec3_normalize :: proc "contextless" (v: [3]f64) -> [3]f64 {
 // of `v`. Round half-way cases away from 0.0.
 @(require_results)
 d_vec3_round :: proc "contextless" (v: [3]f64) -> [3]f64 {
-	return {math.round(v.x), math.round(v.y), math.round(v.z)}
+	return {support.round(v.x), support.round(v.y), support.round(v.z)}
 }
 
 // Returns `v` normalized to length 1.0 if possible.

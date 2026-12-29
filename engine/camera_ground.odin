@@ -270,7 +270,7 @@ march :: proc(
 		return ok && point.z <= height + HIT_EPSILON
 	}
 
-	step_count := math.ceil(steps)
+	step_count := support.ceil(steps)
 	samples := support.saturating_cast(u32, support.clamp_nan(step_count, 1.0, f64(MAX_SAMPLES)))
 	capped := step_count > f64(MAX_SAMPLES)
 

@@ -285,5 +285,5 @@ tile_at :: proc(z: u8, point: mln_style.Lat_Lng) -> (x, y: u32) {
 	column := (point.lon + 180.0) / 360.0 * tiles
 	latitude := math.to_radians(point.lat)
 	row := (1.0 - libc.asinh(libc.tan(latitude)) / math.PI) / 2.0 * tiles
-	return support.saturating_cast(u32, math.floor(column)), support.saturating_cast(u32, math.floor(row))
+	return support.saturating_cast(u32, support.floor(column)), support.saturating_cast(u32, support.floor(row))
 }

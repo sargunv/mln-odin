@@ -178,7 +178,7 @@ cut_coord :: proc(location: [2]f64, into: ^Cut_Tile) -> [2]i16 {
 	low, high := &into.low, &into.high
 	low.x, low.y = support.min_num(low.x, p.x), support.min_num(low.y, p.y)
 	high.x, high.y = support.max_num(high.x, p.x), support.max_num(high.y, p.y)
-	return {support.saturating_cast(i16, math.round(p.x)), support.saturating_cast(i16, math.round(p.y))}
+	return {support.saturating_cast(i16, support.round(p.x)), support.saturating_cast(i16, support.round(p.y))}
 }
 
 @(private = "file")

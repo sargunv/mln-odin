@@ -58,7 +58,8 @@ Rules (id: what it checks, where):
 	                  test code)
 	core-math         no core:math ln, log, log2, log10, exp2, log1p, atan, atan2, tan,
 	                  asin, acos, hypot, cbrt, sinh, cosh, tanh, asinh, acosh, atanh
-	                  (library and test code)
+	                  (library and test code); no floor, ceil, trunc, round, which are
+	                  support's (library code)
 	fmt-verb          in fmt print calls, no %f/%e/%g (or %h) verb whatever the argument,
 	                  and no %v/%w or unformatted print of an argument the lint sees is
 	                  a float or an enum (library and test code)

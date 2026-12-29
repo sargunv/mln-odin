@@ -2,7 +2,6 @@ package mln_builtins
 
 import "base:runtime"
 import "core:fmt"
-import "core:math"
 import "core:slice"
 import "core:strings"
 import mln_engine "mln:engine"
@@ -90,7 +89,7 @@ optional_member :: proc(
 @(private = "file")
 non_negative_u32 :: proc(value: ^mln_style.Convertible) -> (n: u32, ok: bool) {
 	number := mln_style.convertible_to_double(value) or_return
-	if !(number >= 0.0 && number <= f64(max(u32))) || number - math.trunc(number) != 0.0 {
+	if !(number >= 0.0 && number <= f64(max(u32))) || number - support.trunc(number) != 0.0 {
 		return 0, false
 	}
 	return support.saturating_cast(u32, number), true
@@ -291,7 +290,7 @@ custom_options_check :: proc(self: ^Custom_Options, check_buffer: bool) -> (err:
 // `value` as a zoom level, an integer within 0 through 32. The error, which
 // calls it `name`, lives in temp memory.
 zoom :: proc(value: f64, name: string) -> (level: u8, err: mln_style.Error) {
-	if value >= 0.0 && value <= 32.0 && value - math.trunc(value) == 0.0 {
+	if value >= 0.0 && value <= 32.0 && value - support.trunc(value) == 0.0 {
 		return support.saturating_cast(u8, value), nil
 	}
 	return 0, mln_style.error_invalid_argumentf("%s must be an integer within [0, 32]", name)
@@ -453,7 +452,7 @@ tile_features :: proc(
 	scale := f64(mln_style.EXTENT / i32(max(tile_size, 1)))
 	tile_options := Tile_Options {
 		extent    = u16(mln_style.EXTENT),
-		buffer    = support.saturating_cast(u16, math.round(scale * f64(options.buffer))),
+		buffer    = support.saturating_cast(u16, support.round(scale * f64(options.buffer))),
 		tolerance = scale * options.tolerance,
 	}
 	wrap := options.wrap && mln_style.world_mapping_wraps(world)

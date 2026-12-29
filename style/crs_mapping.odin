@@ -328,7 +328,7 @@ crs_mapping_crs_position :: proc(self: ^Crs_Mapping, world: [2]f64) -> Crs_Point
 @(private = "file")
 crs_mapping_split_copy :: proc(self: ^Crs_Mapping, x: f64) -> (copy: f64, local_x: f64) {
 	if self.crs.wraps && support.is_finite(x) && !(x >= 0.0 && x <= 1.0) {
-		world_copy := math.floor(x)
+		world_copy := support.floor(x)
 		return world_copy, x - world_copy
 	}
 	return 0.0, x

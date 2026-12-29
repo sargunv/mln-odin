@@ -2,7 +2,6 @@ package mln_engine
 
 import "base:runtime"
 import "core:c/libc"
-import "core:math"
 import "core:slice"
 import "core:strings"
 import "core:time"
@@ -870,7 +869,7 @@ source_tiles_compute_desired_covers :: proc(
 				// coarser zoom, using the same shifted/clamped zoom base as
 				// the ideal cover (clamped at `pan_zoom` when `min_zoom`
 				// bounds the prefetch zoom).
-				pan_requested_zoom := f64(pan_zoom) + (requested_zoom - math.floor(requested_zoom))
+				pan_requested_zoom := f64(pan_zoom) + (requested_zoom - support.floor(requested_zoom))
 				pan_parameters := tile_cover_parameters
 				pan_parameters.requested_zoom = pan_requested_zoom
 				pan_parameters.round_zoom = false

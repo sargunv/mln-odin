@@ -161,7 +161,7 @@ moving_mix :: proc(vertices: []Moving_Mix_Vertex) -> (mixed: Moving, ok: bool) {
 @(private, require_results)
 moving_vertex :: proc(self: ^Moving) -> (pos: Fill_Layout_Vertex, arc: Fill_Arc_Vertex) {
 	round :: proc(v: f64) -> i16 {
-		return support.saturating_cast(i16, math.round(v))
+		return support.saturating_cast(i16, support.round(v))
 	}
 	pos = {
 		a1 = {round(self.base.x), round(self.base.y)},
@@ -365,7 +365,7 @@ corner_arc :: proc(
 	// cut, within half of each edge and short of anything else.
 	half_edge := 0.5 * support.min_num(incoming_length, outgoing_length)
 	clearance := edge_index_clearance(edges, corner, towards_previous, towards_next, half_edge, {ring_index, i})
-	max_cut := math.floor(support.min_num(half_edge, clearance - 1.0) - EDGE_MARGIN)
+	max_cut := support.floor(support.min_num(half_edge, clearance - 1.0) - EDGE_MARGIN)
 	if max_cut < 1.0 {
 		return nil
 	}
@@ -494,7 +494,7 @@ edge_grid_make :: proc(rings: [][dynamic][2]f64, edge_count: int, allocator := c
 			max_ = glam.d_vec2_max(max_, point_)
 		}
 	}
-	cells_per_side := clamp(support.saturating_cast(int, math.ceil(math.sqrt(f64(edge_count)))), 1, 64)
+	cells_per_side := clamp(support.saturating_cast(int, support.ceil(math.sqrt(f64(edge_count)))), 1, 64)
 	cell_size := support.max_num(glam.d_vec2_max_element(max_ - min_) / f64(cells_per_side), 1.0)
 	cell_count := cells_per_side * cells_per_side
 	grid := Edge_Grid {
@@ -548,7 +548,7 @@ Edge_Grid_Cells_Over_Iter :: struct {
 @(private = "file", require_results)
 edge_grid_cells_over :: proc(self: ^Edge_Grid, min_, max_: [2]f64) -> Edge_Grid_Cells_Over_Iter {
 	cell_of :: proc(self: ^Edge_Grid, v: f64) -> int {
-		cell := support.saturating_cast(int, support.max_num(math.floor(v / self.cell_size), 0.0))
+		cell := support.saturating_cast(int, support.max_num(support.floor(v / self.cell_size), 0.0))
 		return min(cell, self.cells_per_side - 1)
 	}
 	from, to := min_ - self.min, max_ - self.min
@@ -640,7 +640,7 @@ add_arc_offsets :: proc(
 	step := 2.0 * libc.acos(1.0 - ARC_TOLERANCE / radius) if ARC_TOLERANCE < radius else f64(math.PI)
 	// The epsilon keeps rounding error from adding a step at a multiple of
 	// the step.
-	steps := support.saturating_cast(int, support.max_num(math.ceil(abs(sweep) / step - 1e-6), 1.0))
+	steps := support.saturating_cast(int, support.max_num(support.ceil(abs(sweep) / step - 1e-6), 1.0))
 	if len(offsets) == 0 {
 		reserve(offsets, max(initial_capacity, steps + 1))
 	}

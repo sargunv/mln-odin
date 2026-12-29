@@ -1,6 +1,5 @@
 package mln_plugins_particles
 
-import "core:math"
 import mln_plugin "mln:plugin_sdk"
 import "mln:support"
 
@@ -217,7 +216,7 @@ overlay_props_read :: proc(evaluated: ^mln_plugin.Evaluated_Layer) -> Overlay_Pr
 	stretch := support.clamp_nan(number(evaluated, SLOT_STRETCH, 0.0), 0.0, 2.0)
 	turbulence := support.clamp_nan(number(evaluated, SLOT_TURBULENCE, 0.0), 0.0, 2_000.0)
 	spin_deg_s := support.clamp_nan(number(evaluated, SLOT_SPIN, 0.0), 0.0, 3_600.0)
-	seed := math.floor(support.clamp_nan(number(evaluated, SLOT_SEED, 0.0), 0.0, 65_535.0))
+	seed := support.floor(support.clamp_nan(number(evaluated, SLOT_SEED, 0.0), 0.0, 65_535.0))
 	particle_time := number(evaluated, SLOT_TIME, -1.0)
 	fixed_time_s: Maybe(f32)
 	if support.is_finite(particle_time) && particle_time >= 0.0 {

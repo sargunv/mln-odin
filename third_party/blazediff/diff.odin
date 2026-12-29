@@ -32,7 +32,7 @@ calculate_block_size :: proc "contextless" (width, height: u32) -> u32 {
 	scale := math.sqrt(area) / 100.0
 	raw_size := 16.0 * math.sqrt(scale)
 	log2_val := libc.log2(raw_size)
-	return clamp(u32(1) << support.saturating_cast(u32, math.round(log2_val)), 8, 128)
+	return clamp(u32(1) << support.saturating_cast(u32, support.round(log2_val)), 8, 128)
 }
 
 // Largest eigenvalue of the YIQ metric's quadratic form, rounded up so the

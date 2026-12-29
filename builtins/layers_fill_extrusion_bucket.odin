@@ -85,7 +85,7 @@ ROOF_SLOPE_ZERO :: f64(32768.0)
 // `fraction` of the way up a roof, in 65535ths.
 @(private = "file", require_results)
 fill_extrusion_roof_vertex_steps :: proc(fraction: f32) -> u16 {
-	return support.saturating_cast(u16, math.round(support.clamp_nan(fraction, 0.0, 1.0) * f32(max(u16))))
+	return support.saturating_cast(u16, support.round(support.clamp_nan(fraction, 0.0, 1.0) * f32(max(u16))))
 }
 
 // A vertex of the surface of a roof that is `height` steps high at its
@@ -94,7 +94,7 @@ fill_extrusion_roof_vertex_steps :: proc(fraction: f32) -> u16 {
 @(private = "file", require_results)
 fill_extrusion_roof_vertex_surface :: proc(fraction: f32, height: u16, slope: [2]f64) -> Fill_Extrusion_Roof_Vertex {
 	steps :: proc(slope: f64) -> u16 {
-		step := support.clamp_nan(math.round(slope * ROOF_SLOPE_STEPS + ROOF_SLOPE_ZERO), 0.0, f64(max(u16)))
+		step := support.clamp_nan(support.round(slope * ROOF_SLOPE_STEPS + ROOF_SLOPE_ZERO), 0.0, f64(max(u16)))
 		return support.saturating_cast(u16, step)
 	}
 	return {a1 = {fill_extrusion_roof_vertex_steps(fraction), height, steps(slope.x), steps(slope.y)}}
@@ -506,7 +506,7 @@ fill_extrusion_bucket_layout_vertex :: proc(
 	normal: u16
 	if n, ok := shared_normal.?; ok {
 		turn := libc.atan2(n.y, n.x) / mln_engine.M2PI + 0.5
-		normal = ((support.saturating_cast(u16, math.round(turn * 16384.0)) % 16384) << 2) | 2
+		normal = ((support.saturating_cast(u16, support.round(turn * 16384.0)) % 16384) << 2) | 2
 	}
 	return {
 		a1 = p,
@@ -623,7 +623,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		height := roof.run / units_per_meter * libc.tan(math.to_radians(default_pitch(self.shape)))
 		pitch_height_steps := support.saturating_cast(
 			u16,
-			support.clamp_nan(math.round(height * ROOF_HEIGHT_STEPS), 1.0, f64(max(u16))),
+			support.clamp_nan(support.round(height * ROOF_HEIGHT_STEPS), 1.0, f64(max(u16))),
 		)
 		return {roof = roof, pitch_height_steps = pitch_height_steps, units_per_meter = units_per_meter}, true
 	}

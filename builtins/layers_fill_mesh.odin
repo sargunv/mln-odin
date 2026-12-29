@@ -1,6 +1,5 @@
 package mln_builtins
 
-import "core:math"
 import "core:math/linalg"
 import "core:slice"
 @(require) import mln_engine "mln:engine" // feature: layer-fill
@@ -557,5 +556,5 @@ add_subdivided_outlines :: proc(
 // `p` rounded to a tile coordinate.
 @(private, require_results)
 mesh_tile_point :: proc(p: [2]f64) -> [2]i16 {
-	return {support.saturating_cast(i16, math.round(p.x)), support.saturating_cast(i16, math.round(p.y))}
+	return {support.saturating_cast(i16, support.round(p.x)), support.saturating_cast(i16, support.round(p.y))}
 }

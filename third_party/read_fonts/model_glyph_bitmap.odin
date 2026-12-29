@@ -13,6 +13,7 @@ package mln_third_party_read_fonts
 
 import "base:intrinsics"
 import "core:math"
+import "mln:support"
 import font_types "mln:third_party/font_types"
 
 // A table that provides bitmaps.
@@ -596,7 +597,7 @@ bitmap_glyph_extents :: proc(self: ^Bitmap_Glyph) -> Glyph_Extents(f32) {
 	units_per_em := f32(self.units_per_em)
 	// A strike with no size has no glyphs, so neither size is zero.
 	scale :: proc(value: i32, units_per_em: f32, ppem: u16) -> f32 {
-		return math.round(f32(value) * units_per_em / f32(ppem))
+		return support.round(f32(value) * units_per_em / f32(ppem))
 	}
 	return {
 		x_bearing = scale(pixels.x_bearing, units_per_em, self.ppem_x),

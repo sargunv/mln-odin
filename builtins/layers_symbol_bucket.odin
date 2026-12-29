@@ -2,7 +2,6 @@ package mln_builtins
 
 import "base:intrinsics"
 import "base:runtime"
-import "core:math"
 import "core:slice"
 import "core:strings"
 import "core:sync"
@@ -1201,8 +1200,8 @@ symbol_bucket_layout_vertex :: proc(
 			support.saturating_cast(i16, anchor.x),
 			support.saturating_cast(i16, anchor.y),
 			// In 1/32 pixels.
-			support.saturating_cast(i16, math.round(offset.x * 32.0)),
-			support.saturating_cast(i16, math.round((offset.y + quad.glyph_offset.y) * 32.0)),
+			support.saturating_cast(i16, support.round(offset.x * 32.0)),
+			support.saturating_cast(i16, support.round((offset.y + quad.glyph_offset.y) * 32.0)),
 		},
 		a2 = {tex[0], tex[1], (pack(size.min) << 1) + u16(quad.is_sdf), pack(size.max)},
 		a3 = {
@@ -1282,7 +1281,7 @@ symbols_by_viewport_y_into :: proc(symbol_instances: []Symbol_Instance, angle: f
 	}
 	viewport_y :: proc(order: ^Order, symbol: ^Symbol_Instance) -> i64 {
 		p := symbol.anchor.point
-		return support.saturating_cast(i64, math.round(order.sin * p.x + order.cos * p.y))
+		return support.saturating_cast(i64, support.round(order.sin * p.x + order.cos * p.y))
 	}
 	order := Order {
 		symbol_instances = symbol_instances,

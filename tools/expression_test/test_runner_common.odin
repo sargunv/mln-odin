@@ -26,15 +26,15 @@ strip_number :: proc(num: f64) -> f64 {
 		return num
 	}
 
-	e := decimal_sig_figs - math.ceil(libc.log10(abs(num)))
+	e := decimal_sig_figs - support.ceil(libc.log10(abs(num)))
 	multiplier := math.pow(f64(10.0), support.max_num(e, 0.0))
 
 	// We strip precision twice in a row here to avoid cases where stripping
 	// an already stripped number will modify its value due to bad floating
 	// point precision luck, eg
 	// `Math.floor(8.16598 * 100000) / 100000` -> 8.16597
-	first_strip := math.floor(num * multiplier) / multiplier
-	return math.floor(first_strip * multiplier) / multiplier
+	first_strip := support.floor(num * multiplier) / multiplier
+	return support.floor(first_strip * multiplier) / multiplier
 }
 
 // `value` with its numbers truncated to 6 significant figures, as the

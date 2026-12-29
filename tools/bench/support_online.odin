@@ -3,7 +3,6 @@ package mln_tools_bench
 // feature: bench
 @(require) import "core:fmt"
 // feature: bench
-@(require) import "core:math"
 
 import mln_engine "mln:engine"
 // feature: bench
@@ -40,7 +39,7 @@ when mln_engine.HAS_CACHE_DATABASE && mln_engine.FEATURE_BENCH {
 	sight_observe :: proc(self: ^Sight, full: bool, coverage: Maybe(mln_engine.Coverage)) {
 		self.frames += 1
 		thousandths :: proc(share: f64) -> u64 {
-			return support.saturating_cast(u64, math.round(share * 1000.0))
+			return support.saturating_cast(u64, support.round(share * 1000.0))
 		}
 		shown, whole: bool
 		blank, stand_in: u64

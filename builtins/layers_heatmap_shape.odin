@@ -662,7 +662,7 @@ integral_table :: proc(allocator := context.allocator) -> mln_style.Premultiplie
 			for subinterval in subintervals {
 				mass += math.exp(h * h * subinterval.exponent) * subinterval.width
 			}
-			texel := support.saturating_cast(u16, math.round(mass * 4.0 * 65535.0))
+			texel := support.saturating_cast(u16, support.round(mass * 4.0 * 65535.0))
 			copy(pixels[4 * (i + 1):], []u8{u8(texel >> 8), u8(texel), 0, 255})
 		}
 	}

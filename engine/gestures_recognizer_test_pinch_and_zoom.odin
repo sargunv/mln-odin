@@ -285,7 +285,7 @@ gestures__recognizer__recognizer_test__pinch_and_zoom__zoom_and_pitch_settle_onl
 	testkit.begin(t)
 	// By default zoom and pitch stay where the gesture left them.
 	zoom, pitch := pinch_and_tilt(CAMERA_DETENTS_DEFAULT)
-	testing.expectf(t, abs(zoom - math.round(zoom)) > 0.05, "%v", zoom)
+	testing.expectf(t, abs(zoom - support.round(zoom)) > 0.05, "%v", zoom)
 	testing.expectf(t, pitch > 1.0, "%v", pitch)
 	// Whole zoom levels and flat pitch within 7°.
 	detents := CAMERA_DETENTS_DEFAULT
@@ -296,7 +296,7 @@ gestures__recognizer__recognizer_test__pinch_and_zoom__zoom_and_pitch_settle_onl
 	detents.pitch.width = 0.0
 	detents.pitch.strength = 0.0
 	zoom, pitch = pinch_and_tilt(detents)
-	testkit.expect_abs_diff_eq(t, zoom, math.round(zoom), epsilon = 1e-6)
+	testkit.expect_abs_diff_eq(t, zoom, support.round(zoom), epsilon = 1e-6)
 	testkit.expect_abs_diff_eq(t, pitch, 0.0, epsilon = 1e-6)
 }
 

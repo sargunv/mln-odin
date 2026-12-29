@@ -2,7 +2,6 @@ package mln_tools_render_test
 
 import "base:runtime"
 import "core:fmt"
-import "core:math"
 import "core:slice"
 import "core:strings"
 import "core:time"
@@ -342,7 +341,7 @@ parse_options :: proc(
 	if raw.report_width != nil || raw.report_height != nil {
 		// As GL JS's harness computes it, in f64.
 		physical :: proc(logical: u32, pixel_ratio: f64) -> u32 {
-			return support.saturating_cast(u32, math.floor(f64(logical) * pixel_ratio))
+			return support.saturating_cast(u32, support.floor(f64(logical) * pixel_ratio))
 		}
 		pixel_ratio := raw.pixel_ratio.? or_else 1.0
 		report_size = {

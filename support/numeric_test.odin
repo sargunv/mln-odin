@@ -248,15 +248,15 @@ port_unary_f64 :: proc(name: string, x: f64) -> f64 {
 	case "cbrt":
 		return libc.cbrt(x)
 	case "floor":
-		return math.floor(x)
+		return floor(x)
 	case "ceil":
-		return math.ceil(x)
+		return ceil(x)
 	case "trunc":
-		return math.trunc(x)
+		return trunc(x)
 	case "round":
-		return math.round(x)
+		return round(x)
 	case "fract":
-		return x - math.trunc(x)
+		return x - trunc(x)
 	case "abs":
 		return abs(x)
 	case "signum":
@@ -318,15 +318,15 @@ port_unary_f32 :: proc(name: string, x: f32) -> f32 {
 	case "cbrt":
 		return libc.cbrtf(x)
 	case "floor":
-		return math.floor(x)
+		return floor(x)
 	case "ceil":
-		return math.ceil(x)
+		return ceil(x)
 	case "trunc":
-		return math.trunc(x)
+		return trunc(x)
 	case "round":
-		return math.round(x)
+		return round(x)
 	case "fract":
-		return x - math.trunc(x)
+		return x - trunc(x)
 	case "abs":
 		return abs(x)
 	case "signum":

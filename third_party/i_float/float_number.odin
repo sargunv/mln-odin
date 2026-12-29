@@ -1,6 +1,5 @@
 package mln_third_party_i_float
 
-import "core:math"
 
 import "mln:support"
 
@@ -29,10 +28,10 @@ f64_to_i32 :: proc(self: f64) -> i32 {
 
 // Rounds half away from zero; saturates past the range of `i32`, and NaN is 0.
 f64_to_round_i32 :: proc(self: f64) -> i32 {
-	return support.saturating_cast(i32, math.round(self))
+	return support.saturating_cast(i32, support.round(self))
 }
 
 // Rounds half away from zero; saturates past the range of `i64`, and NaN is 0.
 f64_to_round_i64 :: proc(self: f64) -> i64 {
-	return support.saturating_cast(i64, math.round(self))
+	return support.saturating_cast(i64, support.round(self))
 }

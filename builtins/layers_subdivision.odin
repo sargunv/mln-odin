@@ -274,7 +274,7 @@ subdivider_key :: proc(p: [2]i16) -> u32 {
 subdivider_index :: proc(self: ^Subdivider, p: [2]f64) -> u32 {
 	// Every point is a tile coordinate, or within a triangle of them,
 	// so the casts never saturate.
-	p := [2]i16{support.saturating_cast(i16, math.round(p.x)), support.saturating_cast(i16, math.round(p.y))}
+	p := [2]i16{support.saturating_cast(i16, support.round(p.x)), support.saturating_cast(i16, support.round(p.y))}
 	_, index, just_inserted, _ := map_entry(&self.indices, subdivider_key(p))
 	if just_inserted {
 		append(&self.vertices, p)
@@ -337,8 +337,8 @@ subdivider_split_triangles :: proc(
 		if min_.x == max_.x || min_.y == max_.y {
 			continue
 		}
-		first_row := support.saturating_cast(i32, math.floor(min_.y / self.cell_size))
-		end_row := support.saturating_cast(i32, math.ceil(max_.y / self.cell_size))
+		first_row := support.saturating_cast(i32, support.floor(min_.y / self.cell_size))
+		end_row := support.saturating_cast(i32, support.ceil(max_.y / self.cell_size))
 		for row in first_row ..< end_row {
 			ring := subdivider_row_ring(self, row, &corners, triangle, allocator)
 			defer delete(ring, allocator)
@@ -486,8 +486,8 @@ Subdivider_Cells_Between_Iter :: struct {
 // `from`.
 @(private = "file", require_results)
 subdivider_cells_between :: proc(self: ^Subdivider, from, to: f64) -> Subdivider_Cells_Between_Iter {
-	left := support.saturating_cast(i32, math.floor(support.min_num(from, to) / self.cell_size)) + 1
-	right := support.saturating_cast(i32, math.ceil(support.max_num(from, to) / self.cell_size)) - 1
+	left := support.saturating_cast(i32, support.floor(support.min_num(from, to) / self.cell_size)) + 1
+	right := support.saturating_cast(i32, support.ceil(support.max_num(from, to) / self.cell_size)) - 1
 	return {
 		count = max(right - left + 1, 0),
 		left = left,
@@ -725,7 +725,7 @@ subdivide_vertex_line :: proc(
 		return whole
 	}
 
-	cell_size := math.floor(f64(mln_style.EXTENT) / f64(granularity))
+	cell_size := support.floor(f64(mln_style.EXTENT) / f64(granularity))
 	result := slice.clone_to_dynamic(line[:1], allocator)
 	// The values are integral and in range.
 	push :: proc(result: ^mln_style.Geometry_Coordinates, p: [2]f64) {
@@ -738,9 +738,9 @@ subdivide_vertex_line :: proc(
 	// the segment: infinite on an axis the segment doesn't move along.
 	next_boundary :: proc(cell_size, at, dir: f64) -> f64 {
 		if dir > 0.0 {
-			return (math.floor(at / cell_size) + 1.0) * cell_size
+			return (support.floor(at / cell_size) + 1.0) * cell_size
 		}
-		return (math.ceil(at / cell_size) - 1.0) * cell_size
+		return (support.ceil(at / cell_size) - 1.0) * cell_size
 	}
 	fraction :: proc(to_boundary, dir: f64) -> f64 {
 		return math.INF_F64 if dir == 0.0 else to_boundary / abs(dir)
@@ -765,10 +765,10 @@ subdivide_vertex_line :: proc(
 			}
 			if (fraction_x < fraction_y && dir.x != 0.0) || dir.y == 0.0 {
 				at = {boundary.x, at.y + dir.y * fraction_x}
-				push(&result, {at.x, math.round(at.y)})
+				push(&result, {at.x, support.round(at.y)})
 			} else {
 				at = {at.x + dir.x * fraction_y, boundary.y}
-				push(&result, {math.round(at.x), at.y})
+				push(&result, {support.round(at.x), at.y})
 			}
 		}
 		push(&result, v1)

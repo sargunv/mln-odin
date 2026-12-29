@@ -1,7 +1,6 @@
 package mln_engine
 
 import "base:runtime"
-import "core:math"
 import "core:slice"
 import "core:strings"
 import "core:sync"
@@ -153,7 +152,10 @@ cut_geometry :: proc(
 			// Every coordinate is within the buffer, so an `i16`.
 			append(
 				&points,
-				[2]i16{support.saturating_cast(i16, math.round(p[0])), support.saturating_cast(i16, math.round(p[1]))},
+				[2]i16 {
+					support.saturating_cast(i16, support.round(p[0])),
+					support.saturating_cast(i16, support.round(p[1])),
+				},
 			)
 		}
 		append(&cut_rings, points)

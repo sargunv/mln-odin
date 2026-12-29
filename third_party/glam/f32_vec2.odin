@@ -1,7 +1,6 @@
 package mln_third_party_glam
 
 import "core:c/libc"
-import "core:math"
 import "core:math/linalg"
 import "mln:support"
 
@@ -61,14 +60,14 @@ vec2_normalize_or_zero :: proc "contextless" (v: [2]f32) -> [2]f32 {
 // of `v`. Round half-way cases away from 0.0.
 @(require_results)
 vec2_round :: proc "contextless" (v: [2]f32) -> [2]f32 {
-	return {math.round(v.x), math.round(v.y)}
+	return {support.round(v.x), support.round(v.y)}
 }
 
 // Returns a vector containing the smallest integer greater than or equal to a
 // number for each element of `v`.
 @(require_results)
 vec2_ceil :: proc "contextless" (v: [2]f32) -> [2]f32 {
-	return {math.ceil(v.x), math.ceil(v.y)}
+	return {support.ceil(v.x), support.ceil(v.y)}
 }
 
 // Creates a 2D vector containing `{cos(angle), sin(angle)}`. This can be used

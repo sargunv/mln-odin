@@ -11,6 +11,7 @@ want engine/a.odin:30 float-to-int
 want engine/a.odin:35 float-to-int
 want engine/a.odin:38 float-to-int
 want engine/a_test.odin:6 float-to-int
+want engine/b.odin:6 float-to-int
 want tools/render/lib.odin:4 float-to-int
 -- engine/a.odin --
 package mln_engine
@@ -32,7 +33,7 @@ cell_size :: proc(x: f64) -> f64 {
 f :: proc(x: f64, v: Vec2, t: ^Tile, zs: []f64) -> int {
 	a := i32(x)
 	b := int(1.5 * x)
-	c := cast(u8)math.floor(x)
+	c := cast(u8)math.sqrt(x)
 	d := int(v.x)
 	z: Zoom = 2
 	e := int(z)
@@ -61,6 +62,14 @@ package mln_engine
 
 expected :: proc(x: f32) -> u8 {
 	return u8(x * 255)
+}
+-- engine/b.odin --
+package mln_engine
+
+import "mln:support"
+
+cell :: proc(x: f64) -> i32 {
+	return i32(support.floor(x))
 }
 -- tools/render/lib.odin --
 package mln_tools_render

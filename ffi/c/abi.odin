@@ -1,6 +1,5 @@
 package mln_ffi_c
 
-import "core:math"
 import "core:mem"
 import "core:time"
 import mln_style "mln:style"
@@ -135,7 +134,7 @@ duration_ms :: proc(milliseconds: f64, name: string) -> (duration: time.Duration
 	nanos := milliseconds * 1e6
 	// The upper bound also rejects infinity, and both reject NaN.
 	if milliseconds >= 0.0 && nanos < f64(max(u64)) {
-		return time.Duration(support.saturating_cast(i64, math.round(nanos))), nil
+		return time.Duration(support.saturating_cast(i64, support.round(nanos))), nil
 	}
 	return 0, error_invalid_argumentf("%s must be finite, not negative, and fit the native duration range", name)
 }
@@ -146,7 +145,7 @@ positive_duration_ms :: proc(milliseconds: f64, name: string) -> (duration: time
 	nanos := milliseconds * 1e6
 	// The upper bound also rejects infinity, and both reject NaN.
 	if milliseconds > 0.0 && nanos < f64(max(u64)) {
-		return time.Duration(support.saturating_cast(i64, math.round(nanos))), nil
+		return time.Duration(support.saturating_cast(i64, support.round(nanos))), nil
 	}
 	return 0, error_invalid_argumentf("%s must be positive and fit the native duration range", name)
 }

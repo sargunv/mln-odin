@@ -109,7 +109,7 @@ resolve_clip_box_for_extents :: proc(instance: ^Colr_Instance, clip_box: ^Clip_B
 	case Clip_Box_Format2:
 		deltas := colr_instance_var_deltas(instance, 4, clip_box_format2_var_index_base(&box))
 		edge :: proc(value: font_types.F_Word, delta: font_types.F48_Dot16) -> f32 {
-			return f32(i16(value)) + math.round(font_types.f48_dot16_to_f32(delta))
+			return f32(i16(value)) + support.round(font_types.f48_dot16_to_f32(delta))
 		}
 		return {
 			x_min = edge(clip_box_format2_x_min(&box), deltas[0]),

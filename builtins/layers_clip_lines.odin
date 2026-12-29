@@ -1,6 +1,5 @@
 package mln_builtins
 
-import "core:math"
 import "core:slice"
 import mln_style "mln:style"
 import "mln:support"
@@ -10,7 +9,7 @@ import "mln:support"
 @(private = "file", require_results)
 intersect :: proc(a0, a1, edge, b0, b1: i16) -> i16 {
 	t := (f32(edge) - f32(b0)) / (f32(b1) - f32(b0))
-	return support.saturating_cast(i16, math.round(f32(a0) + (f32(a1) - f32(a0)) * t))
+	return support.saturating_cast(i16, support.round(f32(a0) + (f32(a1) - f32(a0)) * t))
 }
 
 // Cuts `segment` where it leaves the side of the line at `edge` where `inside`

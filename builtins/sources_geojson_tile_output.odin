@@ -1,6 +1,5 @@
 package mln_builtins
 
-import "core:math"
 import "core:slice"
 import "core:strings"
 import mln_engine "mln:engine"
@@ -176,8 +175,8 @@ writer_whole :: proc(self: ^Writer, polygon: ^Polygon) -> []Ring {
 @(private = "file", require_results)
 writer_transform :: proc(self: ^Writer, p: Vertex) -> [2]i16 {
 	return {
-		support.saturating_cast(i16, math.round((p.x * self.z2 - self.x) * self.extent)),
-		support.saturating_cast(i16, math.round((p.y * self.z2 - self.y) * self.extent)),
+		support.saturating_cast(i16, support.round((p.x * self.z2 - self.x) * self.extent)),
+		support.saturating_cast(i16, support.round((p.y * self.z2 - self.y) * self.extent)),
 	}
 }
 

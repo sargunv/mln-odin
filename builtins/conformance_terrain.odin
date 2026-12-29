@@ -155,9 +155,9 @@ when FEATURE_GPU_CONFORMANCE {
 			at :: proc(u: f64, scale: f64, offset: f64) -> f32 {
 				return f32((u - offset) / scale * f64(EXTENT))
 			}
-			first := math.floor(offset * dim)
-			last := math.ceil((offset + scale) * dim) - 1.0
-			middle := math.floor(support.midpoint(first, last))
+			first := support.floor(offset * dim)
+			last := support.ceil((offset + scale) * dim) - 1.0
+			middle := support.floor(support.midpoint(first, last))
 			for pixel in ([3]f64{first, middle, last}) {
 				append(&axis, at((pixel + 0.5) / dim, scale, offset))
 			}

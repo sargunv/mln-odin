@@ -225,7 +225,7 @@ lat_lng_bounds_nearest_copy :: proc(self: ^Lat_Lng_Bounds, point: Lat_Lng) -> Un
 		return Unwrapped_Lat_Lng(point)
 	}
 	center := lat_lng_bounds_center(self).lon
-	turns := math.floor((center - point.lon) / DEGREES_MAX + 0.5)
+	turns := support.floor((center - point.lon) / DEGREES_MAX + 0.5)
 	return unwrapped_lat_lng_saturating(point.lat, point.lon + turns * DEGREES_MAX)
 }
 

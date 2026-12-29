@@ -454,6 +454,16 @@ check_selector :: proc(w: ^Walker, n: ^ast.Selector_Expr) {
 				libc_name(name),
 			)
 		}
+		if lib && slice.contains(support_rounding[:], strip_float_suffix(name)) {
+			report(
+				f,
+				n.pos,
+				.Core_Math,
+				"core:math's `%s` works on the float's bits; `support.%s` is an instruction",
+				name,
+				strip_float_suffix(name),
+			)
+		}
 	case "core:time":
 		if lib_or_test && slice.contains(clock_reads[:], name) && !clock_exempt(w) {
 			report(

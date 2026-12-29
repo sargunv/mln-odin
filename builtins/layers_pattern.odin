@@ -1,7 +1,6 @@
 package mln_builtins
 
 // Used only with a layer type that draws patterns.
-@(require) import "core:math" // feature: layer-background, layer-fill, layer-fill-extrusion
 @(require) import mln_engine "mln:engine" // feature: layer-background, layer-fill, layer-fill-extrusion
 @(require) import mln_style "mln:style" // feature: layer-background, layer-fill, layer-fill-extrusion
 @(require) import "mln:support" // feature: layer-background, layer-fill, layer-fill-extrusion
@@ -17,7 +16,7 @@ when FEATURE_LAYER_BACKGROUND || FEATURE_LAYER_FILL || FEATURE_LAYER_FILL_EXTRUS
 	@(private, require_results)
 	pattern_pixel_coord :: proc(tile_id: mln_engine.Unwrapped_Tile_ID, int_zoom: u8) -> (upper, lower: [2]f32) {
 		canonical := tile_id.canonical
-		tile_size := math.floor(mln_style.TILE_SIZE_D * mln_engine.zoom_scale(f64(int_zoom) - f64(canonical.z)))
+		tile_size := support.floor(mln_style.TILE_SIZE_D * mln_engine.zoom_scale(f64(int_zoom) - f64(canonical.z)))
 		column := f64(canonical.x) + f64(tile_id.wrap) * mln_engine.zoom_scale(f64(canonical.z))
 		for corner, axis in ([2]f64{tile_size * column, tile_size * f64(canonical.y)}) {
 			pixel := support.saturating_cast(i64, corner)

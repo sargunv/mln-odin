@@ -1,6 +1,5 @@
 package mln_engine
 
-import "core:math"
 import mln_style "mln:style"
 import "mln:support"
 
@@ -99,7 +98,7 @@ sample_data :: proc(
 		return 0.0
 	}
 	tap :: proc(at: f32, last: i64) -> (first, second: u32, t: f32) {
-		floor := math.floor(at)
+		floor := support.floor(at)
 		column := support.saturating_cast(i64, floor)
 		first = u32(clamp(column, 0, last))
 		second = u32(clamp(column + 1, 0, last))

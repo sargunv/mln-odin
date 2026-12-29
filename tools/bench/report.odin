@@ -5,7 +5,6 @@ package mln_tools_bench
 // The JSON of a `Run` crosses processes and stays on disk (`mln-bench compare`
 // keeps runs, `mln-bench baseline` records them).
 import "core:fmt"
-import "core:math"
 import "core:strings"
 
 import "mln:support"
@@ -50,7 +49,7 @@ format_value :: proc(unit: Unit, value: f64) -> string {
 			scaled, suffix = magnitude / 1e6, "M"
 		case magnitude >= 1e4:
 			scaled, suffix = magnitude / 1e3, "k"
-		case magnitude - math.trunc(magnitude) == 0.0 || magnitude >= 1000.0:
+		case magnitude - support.trunc(magnitude) == 0.0 || magnitude >= 1000.0:
 			return fmt.aprintf("%s%.0f", sign, magnitude)
 		case:
 			return fmt.aprintf("%s%s", sign, three_digits(magnitude))

@@ -2,7 +2,6 @@ package mln_builtins
 
 import "base:runtime"
 import "core:fmt"
-import "core:math"
 import "core:slice"
 import "core:strings"
 import mln_style "mln:style"
@@ -405,8 +404,8 @@ clusters_tile :: proc(self: ^Clusters, z: u8, x, y: u32, allocator := context.al
 		for id in ids {
 			node := &env.level.nodes[id]
 			point := geo_types.point_make(
-				support.saturating_cast(i16, math.round(extent * (node.pos.x * env.z2 - tile_x))),
-				support.saturating_cast(i16, math.round(extent * (node.pos.y * env.z2 - env.y))),
+				support.saturating_cast(i16, support.round(extent * (node.pos.x * env.z2 - tile_x))),
+				support.saturating_cast(i16, support.round(extent * (node.pos.y * env.z2 - env.y))),
 			)
 			append(env.features, clusters_tile_feature(env.self, node, point, allocator))
 		}
@@ -748,9 +747,9 @@ abbreviate :: proc(count: u32, allocator := context.allocator) -> mln_style.Feat
 	b := strings.builder_make(allocator)
 	defer strings.builder_destroy(&b)
 	if count >= 10_000 {
-		support.write_rust_display_f64(&b, math.round(thousands))
+		support.write_rust_display_f64(&b, support.round(thousands))
 	} else {
-		support.write_rust_display_f64(&b, math.round(thousands * 10.0) / 10.0)
+		support.write_rust_display_f64(&b, support.round(thousands * 10.0) / 10.0)
 	}
 	strings.write_byte(&b, 'k')
 	return strings.clone(strings.to_string(b), allocator)

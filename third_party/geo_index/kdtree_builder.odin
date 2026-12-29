@@ -151,8 +151,8 @@ select :: proc(ids: Indices, coords: []$N, k: int, left: int, right: int, axis: 
 			z := libc.log(n)
 			s := 0.5 * math.exp((2.0 * z) / 3.0)
 			sd := 0.5 * math.sqrt((z * s * (n - s)) / n) * (-1.0 if m - n / 2.0 < 0.0 else 1.0)
-			new_left := max(left, support.saturating_cast(int, math.floor(f64(k) - (m * s) / n + sd)))
-			new_right := min(right, support.saturating_cast(int, math.floor(f64(k) + ((n - m) * s) / n + sd)))
+			new_left := max(left, support.saturating_cast(int, support.floor(f64(k) - (m * s) / n + sd)))
+			new_right := min(right, support.saturating_cast(int, support.floor(f64(k) + ((n - m) * s) / n + sd)))
 			select(ids, coords, k, new_left, new_right, axis)
 		}
 

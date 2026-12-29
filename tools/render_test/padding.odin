@@ -4,7 +4,6 @@ package mln_tools_render_test
 // a crosshair at the middle of the visible area it leaves, drawn over a render
 // as GL JS draws them, with scissored clears in its canvas's pixels.
 
-import "core:math"
 
 import mln_engine "mln:engine"
 import mln_style "mln:style"
@@ -57,7 +56,7 @@ draw :: proc(image: ^mln_style.Premultiplied_Image, pixel_ratio: f64, padding: m
 fill :: proc(image: ^mln_style.Premultiplied_Image, pixel_ratio: f64, rect: [4]f64, color: [4]u8) {
 	physical: [4]i64
 	for value, i in rect {
-		physical[i] = support.saturating_cast(i64, math.trunc(value * pixel_ratio))
+		physical[i] = support.saturating_cast(i64, support.trunc(value * pixel_ratio))
 	}
 	x, y, w, h := physical[0], physical[1], physical[2], physical[3]
 	image_width, image_height := i64(image.size.width), i64(image.size.height)

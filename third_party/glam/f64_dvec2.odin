@@ -135,7 +135,7 @@ d_vec2_rotate :: proc "contextless" (v, rhs: [2]f64) -> [2]f64 {
 // of `v`. Round half-way cases away from 0.0.
 @(require_results)
 d_vec2_round :: proc "contextless" (v: [2]f64) -> [2]f64 {
-	return {math.round(v.x), math.round(v.y)}
+	return {support.round(v.x), support.round(v.y)}
 }
 
 // Returns `v` normalized to length 1.0 if possible.

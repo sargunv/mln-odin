@@ -52,7 +52,7 @@ quantized_instance_count :: proc(target_count: f32) -> u32 {
 		return 0
 	}
 	ramp_half := support.max_num(0.0625 * c, 0.5)
-	needed := support.saturating_cast(u32, support.clamp_nan(math.ceil(c - 0.5 + ramp_half), 1.0, MAX_OCTAVE_COUNT))
+	needed := support.saturating_cast(u32, support.clamp_nan(support.ceil(c - 0.5 + ramp_half), 1.0, MAX_OCTAVE_COUNT))
 	octave_cap := clamp(
 		u32(math.next_power_of_two(int(needed))),
 		MIN_OCTAVE_CAPACITY,
@@ -115,7 +115,7 @@ volume_lattice :: proc(
 	angle_rad: f64,
 	pitch_rad: f64,
 ) -> Volume_Lattice {
-	zf := math.floor(zoom)
+	zf := support.floor(zoom)
 	frac := support.clamp_nan(zoom - zf, 0.0, 1.0)
 	is_even := support.rem_euclid(support.saturating_cast(i64, zf), 2) == 0
 	z0, w0, z1, w1: f64
@@ -173,7 +173,7 @@ overlay_camera_state :: proc(frame: ^mln_plugin.Frame) -> (basis: Camera_Basis, 
 	if vinfo.world_wraps {
 		wrap = support.saturating_cast(
 			i32,
-			support.clamp_nan(math.floor(center_unwrapped_wx), f64(min(i16)), f64(max(i16))),
+			support.clamp_nan(support.floor(center_unwrapped_wx), f64(min(i16)), f64(max(i16))),
 		)
 	}
 	center_wx := center_unwrapped_wx - f64(wrap)

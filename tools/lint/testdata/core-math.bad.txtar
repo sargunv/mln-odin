@@ -1,4 +1,5 @@
-# core:math procs whose last bits differ from libm (exp2 too), in library and test code.
+# core:math procs whose last bits differ from libm (exp2 too), in library and test code, and those that round, in
+# library code.
 want engine/a.odin:6 core-math
 want engine/a.odin:7 core-math
 want engine/a.odin:8 core-math
@@ -6,6 +7,8 @@ want engine/a.odin:8 core-math
 want engine/a.odin:8 core-math
 want engine/tests/layer_type/layer_type_test.odin:6 core-math
 want engine/b.odin:6 core-math
+want engine/b.odin:10 core-math
+want engine/b.odin:10 core-math
 want tools/render/lib.odin:6 core-math
 want tools/gen/main_test.odin:8 core-math
 -- engine/a.odin --
@@ -33,6 +36,10 @@ import "core:math"
 
 g :: proc(x: f32) -> f32 {
 	return math.exp2_f32(x)
+}
+
+h :: proc(x: f32) -> f32 {
+	return math.floor(x) + math.round_f32(x)
 }
 -- tools/render/lib.odin --
 package mln_tools_render

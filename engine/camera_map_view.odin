@@ -2,7 +2,6 @@ package mln_engine
 
 import "base:runtime"
 import "core:c/libc"
-import "core:math"
 import "core:strings"
 import mln_style "mln:style"
 import "mln:support"
@@ -81,7 +80,7 @@ logical_extent_physical_size :: proc(self: ^Logical_Extent) -> (size: mln_style.
 		return {}, false
 	}
 	physical :: proc(self: ^Logical_Extent, logical: u32) -> (size: u32, ok: bool) {
-		pixels := math.round(f64(logical) * self.scale_factor)
+		pixels := support.round(f64(logical) * self.scale_factor)
 		if !(pixels <= f64(max(u32))) {
 			return 0, false
 		}

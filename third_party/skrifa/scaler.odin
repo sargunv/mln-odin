@@ -6,7 +6,7 @@ package mln_third_party_skrifa
 // a scaler. Crosses threads.
 
 import "base:runtime"
-import "core:math"
+import "mln:support"
 import font_types "mln:third_party/font_types"
 import read_fonts "mln:third_party/read_fonts"
 
@@ -281,7 +281,7 @@ scaler_font_draw_unhinted :: proc(
 	// hinted ones. A composite states no advance to round.
 	_, is_varc := outline.(read_fonts.Outline_Varc_Glyph)
 	if advance, ok := h_advance.?; ok && self.hint_options != nil && !is_varc {
-		h_advance = math.round_f32(advance)
+		h_advance = support.round(advance)
 	}
 	metrics.h_advance = h_advance
 	return metrics, nil

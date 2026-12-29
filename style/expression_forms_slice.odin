@@ -14,7 +14,7 @@ import "mln:support"
 @(require_results)
 resolve_index :: proc(index: f64, len_: int) -> int {
 	length := f64(len_)
-	truncated := 0.0 if math.is_nan(index) else math.trunc(index)
+	truncated := 0.0 if math.is_nan(index) else support.trunc(index)
 	return support.saturating_cast(
 		int,
 		support.max_num(length + truncated, 0.0) if truncated < 0.0 else support.min_num(truncated, length),

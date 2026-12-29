@@ -972,7 +972,7 @@ camera__transform__tests__globe_gestures__free_bearing_fling_carries_on_over_the
 // `turns` times around a circle of `radius` px that starts and ends at
 // `start`, its points at most `step` px apart. In temp memory.
 circles :: proc(start: Screen_Coordinate, radius, turns, step: f64) -> []Screen_Coordinate {
-	steps := math.ceil(turns * math.TAU * radius / step)
+	steps := support.ceil(turns * math.TAU * radius / step)
 	points := make([dynamic]Screen_Coordinate, context.temp_allocator)
 	for i in 0 ..= support.saturating_cast(u32, steps) {
 		angle := turns * math.TAU * f64(i) / steps
@@ -989,7 +989,7 @@ polyline :: proc(corners: []Screen_Coordinate, step: f64) -> []Screen_Coordinate
 	append(&points, corners[0])
 	for index in 0 ..< len(corners) - 1 {
 		from, to := corners[index], corners[index + 1]
-		steps := math.ceil(libc.hypot(to.x - from.x, to.y - from.y) / step)
+		steps := support.ceil(libc.hypot(to.x - from.x, to.y - from.y) / step)
 		for i in 1 ..= support.saturating_cast(u32, steps) {
 			along := f64(i) / steps
 			append(&points, sc(from.x + (to.x - from.x) * along, from.y + (to.y - from.y) * along))
@@ -1209,7 +1209,7 @@ turn_in_steps :: proc(
 		FRAME :: f64(1.0) / f64(60.0)
 		// The nearest nanosecond.
 		seconds :: proc(secs: f64) -> time.Duration {
-			return time.Duration(support.saturating_cast(i64, math.round(secs * 1e9)))
+			return time.Duration(support.saturating_cast(i64, support.round(secs * 1e9)))
 		}
 		part :: proc(speed: f64, duration: time.Duration, anchor: Screen_Coordinate) -> Anchored_Momentum {
 			momentum := Anchored_Momentum {

@@ -44,7 +44,7 @@ tile_cover_parameters_make :: proc(view: ^View) -> Tile_Cover_Parameters {
 @(private, require_results)
 covering_zoom_level :: proc(zoom: f64, round_zoom: bool, size: u16) -> i32 {
 	level := zoom + libc.log2(mln_style.TILE_SIZE_D / f64(size))
-	return support.saturating_cast(i32, math.round(level) if round_zoom else math.floor(level))
+	return support.saturating_cast(i32, support.round(level) if round_zoom else support.floor(level))
 }
 
 // A quadtree node visited during view tile cover traversal.
@@ -135,7 +135,7 @@ planar_space_make :: proc(
 	// a pixel, so a touching tile grows by a sixteenth of one to reach them.
 	edge_xy := num_tiles / world_size_ / 16.0 if state.content_overflows else 0.0
 	wraps := mln_style.world_mapping_wraps(view_world(view))
-	home := math.floor(center_world.x) if wraps else 0.0
+	home := support.floor(center_world.x) if wraps else 0.0
 	valid := mln_style.world_mapping_valid_world_box(view_world(view))
 
 	space = Planar_Space {
@@ -745,7 +745,7 @@ globe_globe_space_make :: proc(
 	// stays at wrap 0.
 	uses_wraps := camera_view_projection_transition(view) < 1.0
 	center_world_x := mln_style.world_mapping_world_from_lat_lng(view_world(view), &center_lat_lng).x
-	center_world := math.floor(center_world_x)
+	center_world := support.floor(center_world_x)
 	first_copy_center_x := center_world_x - center_world
 
 	min_cos_incidence := math.cos(mln_style.deg2rad(MAX_MERCATOR_HORIZON_ANGLE_DEGREES))
@@ -898,7 +898,7 @@ globe_level_cover :: proc(
 	uses_wraps := camera_view_projection_transition(state.view) < 1.0
 	center_lat_lng := view_center(state.view, .Unwrapped)
 	center := mln_style.world_mapping_world_from_lat_lng(view_world(state.view), &center_lat_lng)
-	center_world := math.floor(center.x)
+	center_world := support.floor(center.x)
 	first_copy_center_x := center.x - center_world
 	overscaled_zoom := max(overscaled_z.? or_else z, zoom_range.max) if z == zoom_range.max else z
 	tiles_per_side := u32(1) << (u32(z) & 31) // A source's zoom can be past the bits.
@@ -984,7 +984,7 @@ run_tile_cover :: proc(
 		}
 
 		desired_zoom := cover_space_desired_zoom(space, node, tile, tile_zoom)
-		desired_z := math.round(desired_zoom) if state.round_zoom else math.floor(desired_zoom)
+		desired_z := support.round(desired_zoom) if state.round_zoom else support.floor(desired_zoom)
 		target_zoom := support.saturating_cast(u8, support.clamp_nan(desired_z, 0.0, f64(max_zoom)))
 
 		if node.zoom < target_zoom {
@@ -1038,7 +1038,7 @@ view_tile_cover :: proc(
 	}
 	view := state.view
 	transform_zoom := view_zoom(view)
-	requested_center_zoom := state.requested_zoom.? or_else transform_zoom + (f64(z) - math.floor(transform_zoom))
+	requested_center_zoom := state.requested_zoom.? or_else transform_zoom + (f64(z) - support.floor(transform_zoom))
 	fov_degrees := math.to_degrees(view_fov(view))
 	pitch, _ := view_upright_pitch_and_roll(view)
 	pitch_degrees := math.to_degrees(pitch)

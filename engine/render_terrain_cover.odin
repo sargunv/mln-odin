@@ -45,7 +45,7 @@ dem_zoom :: proc(z: u8, dem_zooms: mln_style.Range(u8)) -> (zoom: u8, ok: bool) 
 // across that copy, from 0 up to but not including 1.
 @(private, require_results)
 world_copy :: proc(x: f64) -> (copy_, across: f64) {
-	copy_ = math.floor(x)
+	copy_ = support.floor(x)
 	across = x - copy_
 	// A hair west of a copy's west edge rounds to its east edge, which is
 	// the next copy's west edge.

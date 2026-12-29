@@ -1,6 +1,5 @@
 package mln_style
 
-import "core:math"
 import "core:time"
 import "mln:support"
 
@@ -81,7 +80,7 @@ property_evaluation_parameters_with_zoom_history :: proc(
 property_evaluation_parameters_crossfade_parameters :: proc(
 	self: ^Property_Evaluation_Parameters,
 ) -> Crossfade_Parameters {
-	fraction := f32(self.z - math.floor(self.z))
+	fraction := f32(self.z - support.floor(self.z))
 	// The share of the fade since the zoom last crossed an integer.
 	t: f32 = 1.0
 	now, has_now := self.now.?
@@ -142,7 +141,7 @@ zoom_history_cross_fading :: proc(self: ^Zoom_History, now: Maybe(time.Tick), du
 
 // Records zoom `z` at `now`, or at no time in particular for nil.
 zoom_history_update :: proc(self: ^Zoom_History, z: f64, now: Maybe(time.Tick)) -> bool {
-	floor_z := math.floor(z)
+	floor_z := support.floor(z)
 
 	if self.first {
 		self.first = false

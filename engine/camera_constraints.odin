@@ -1431,7 +1431,7 @@ periodic_grid_make :: proc(spacing, offset: f64, circular: bool) -> (grid: Perio
 periodic_grid_circular_layout :: proc(self: ^Periodic_Grid) -> (spacing, n, last_gap: f64) {
 	period := self.period.? or_else 360.0
 	spacing = support.min_num(self.spacing, period)
-	count := math.ceil(period / spacing)
+	count := support.ceil(period / spacing)
 	n = support.max_num(count - 1.0, 1.0) if period - (count - 1.0) * spacing <= 1e-9 * spacing else count
 	return spacing, n, support.max_num(period - (n - 1.0) * spacing, 0.0)
 }
@@ -1441,18 +1441,18 @@ periodic_grid_circular_target :: proc(pos, step, total, n: f64) -> (index: f64, 
 	if pos > support.midpoint((n - 1.0) * step, total) {
 		return 0, false
 	}
-	return support.clamp_nan(math.round(pos / step), 0.0, n - 1.0), true
+	return support.clamp_nan(support.round(pos / step), 0.0, n - 1.0), true
 }
 
 @(private, require_results)
 periodic_grid_nearest_delta :: proc(self: ^Periodic_Grid, value: f64) -> f64 {
 	period, circular := self.period.?
 	if !circular {
-		return self.offset + math.round((value - self.offset) / self.spacing) * self.spacing - value
+		return self.offset + support.round((value - self.offset) / self.spacing) * self.spacing - value
 	}
 	spacing, n, _ := periodic_grid_circular_layout(self)
 	rel := value - self.offset
-	turn := rel - period * math.floor(rel / period)
+	turn := rel - period * support.floor(rel / period)
 	target := period
 	if idx, ok := periodic_grid_circular_target(turn, spacing, period, n); ok {
 		target = idx * spacing
@@ -1502,7 +1502,7 @@ periodic_grid_first_after :: proc(self: ^Periodic_Grid, begin, end: f64) -> (hit
 		min_step := mln_style.wrap(wrapped_begin - target, 0.0, period)
 		overflow_v = support.min_num(support.next_down(begin), begin - min_step)
 	}
-	t0 := math.floor((begin - base_offset) / period)
+	t0 := support.floor((begin - base_offset) / period)
 	if !support.is_finite(t0) {
 		return 0, false
 	}
@@ -1660,9 +1660,9 @@ grid_span_first_after :: proc(
 	}
 	initial: f64
 	if forward {
-		initial = support.max_num(math.floor(raw) - 1.0, self.min_k)
+		initial = support.max_num(support.floor(raw) - 1.0, self.min_k)
 	} else {
-		initial = support.min_num(math.ceil(raw) + 1.0, self.max_k)
+		initial = support.min_num(support.ceil(raw) + 1.0, self.max_k)
 	}
 	if first, found, decided := scan(&search, initial); decided {
 		return first, found
@@ -1685,9 +1685,9 @@ grid_span_first_after :: proc(
 	}
 	jumped: f64
 	if forward {
-		jumped = support.max_num(math.ceil(raw_k), self.min_k)
+		jumped = support.max_num(support.ceil(raw_k), self.min_k)
 	} else {
-		jumped = support.min_num(math.floor(raw_k), self.max_k)
+		jumped = support.min_num(support.floor(raw_k), self.max_k)
 	}
 	hit, ok, _ = scan(&search, jumped)
 	return hit, ok

@@ -145,6 +145,10 @@ math_float_consts := [?]string {
 	"F64_MIN",
 }
 
+// support's procs that round a float to an integer, which core:math has too.
+@(private, rodata)
+support_rounding := [?]string{"floor", "ceil", "trunc", "round"}
+
 // core:c/libc procs that return a float (each also with its `f` form).
 @(private, rodata)
 libc_float_procs := [?]string {
@@ -679,6 +683,10 @@ call_kind :: proc(w: ^Walker, n: ^ast.Call_Expr) -> Kind {
 		switch import_path(f, c.expr) {
 		case "core:math":
 			if slice.contains(math_float_procs[:], strip_float_suffix(c.field.name)) {
+				return .Float
+			}
+		case "mln:support":
+			if slice.contains(support_rounding[:], c.field.name) {
 				return .Float
 			}
 		case "core:c/libc":

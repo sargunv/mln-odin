@@ -405,7 +405,7 @@ normalize_zero :: proc(v: f32) -> f32 {
 @(private = "file")
 channel_255 :: proc(c_: f32) -> f64 {
 	scaled := f64(c_) * 255.0
-	rounded := math.round(scaled)
+	rounded := support.round(scaled)
 	return rounded if f32(rounded / 255.0) == c_ else scaled
 }
 
@@ -522,7 +522,7 @@ color_stringify :: proc(self: Color, allocator := context.allocator) -> string {
 	// The style spec's `rgba(r,g,b,a)`: whole sRGB channels, alpha as is.
 	array := color_to_array(self)
 	channel :: proc(value: f64) -> string {
-		return to_string_double(math.floor(value + 0.5), context.temp_allocator)
+		return to_string_double(support.floor(value + 0.5), context.temp_allocator)
 	}
 	return fmt.aprintf(
 		"rgba(%s,%s,%s,%s)",

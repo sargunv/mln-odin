@@ -3,7 +3,6 @@ package mln_plugins_image_process
 import "base:intrinsics"
 import "base:runtime"
 import "core:c/libc"
-import "core:math"
 import "core:mem"
 import "core:slice"
 import "core:strings"
@@ -363,8 +362,8 @@ image_process_instance_prepare :: proc(
 	ratio := info.pixel_ratio if info.pixel_ratio > 0.0 else 1.0
 	logical := [2]f32{support.max_num(f32(frame.width) / ratio, 1.0), support.max_num(f32(frame.height) / ratio, 1.0)}
 	logical_size := Size {
-		support.saturating_cast(u32, support.max_num(math.ceil(logical[0]), 1.0)),
-		support.saturating_cast(u32, support.max_num(math.ceil(logical[1]), 1.0)),
+		support.saturating_cast(u32, support.max_num(support.ceil(logical[0]), 1.0)),
+		support.saturating_cast(u32, support.max_num(support.ceil(logical[1]), 1.0)),
 	}
 	destination := mln_plugin.prepare_cx_destination_info(cx)
 	dest_size := Size{max(destination.width, 1), max(destination.height, 1)}

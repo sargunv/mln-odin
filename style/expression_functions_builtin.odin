@@ -596,19 +596,19 @@ atan :: proc(args: []Expr, cx: ^Evaluation_Context) -> (value: f64, err: Evaluat
 @(private = "file")
 round :: proc(args: []Expr, cx: ^Evaluation_Context) -> (value: f64, err: Evaluation_Error) {
 	x := expr_eval_num(&args[0], cx) or_return
-	return math.round(x), nil
+	return support.round(x), nil
 }
 
 @(private = "file")
 floor :: proc(args: []Expr, cx: ^Evaluation_Context) -> (value: f64, err: Evaluation_Error) {
 	x := expr_eval_num(&args[0], cx) or_return
-	return math.floor(x), nil
+	return support.floor(x), nil
 }
 
 @(private = "file")
 ceil :: proc(args: []Expr, cx: ^Evaluation_Context) -> (value: f64, err: Evaluation_Error) {
 	x := expr_eval_num(&args[0], cx) or_return
-	return math.ceil(x), nil
+	return support.ceil(x), nil
 }
 
 @(private = "file")

@@ -180,6 +180,8 @@ paper can differ in the last one.
   with `*`.
 - Logarithms, `exp2`, `tan` and the inverse and hyperbolic functions come from
   `core:c/libc`, and a sine and cosine of one angle from `support.sin_cos`.
+- Rounding is `support.floor`, `ceil`, `trunc` and `round`, an instruction each:
+  core:math's give the same results from the float's bits.
 - A float becomes an integer through `support.saturating_cast`.
   `support.min_num`, `max_num` and `clamp_nan` say what a NaN does.
 - Integers wrap. Say so in a comment only where the code relies on it and a

@@ -3,7 +3,6 @@ package mln_engine
 @(require) import "base:intrinsics" // feature: mlt
 @(require) import "base:runtime" // feature: mlt
 @(require) import "core:fmt" // feature: mlt
-@(require) import "core:math" // feature: mlt
 @(require) import "core:slice" // feature: mlt
 @(require) import "core:strings" // feature: mlt
 @(require) import "core:sync" // feature: mlt
@@ -1193,7 +1192,7 @@ when FEATURE_MLT {
 			err: Tile_Error,
 		) {
 			convert :: proc(v: i32, scale: f64) -> i16 {
-				return support.saturating_cast(i16, math.round(f64(v) * scale))
+				return support.saturating_cast(i16, support.round(f64(v) * scale))
 			}
 			// `i` comes from a `u32` of the tile, or counts from one.
 			start := i * 2

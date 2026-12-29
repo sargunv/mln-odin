@@ -2,7 +2,6 @@ package mln_third_party_geo_index
 
 // Used only in generic bodies and parametric types, which a library check without tests does
 // not type-check; `@(require)` keeps them from reading as unused there.
-@(require) import "core:math"
 @(require) import "core:slice"
 
 @(require) import "mln:support"
@@ -22,11 +21,11 @@ hilbert_sort :: proc(params: ^Sort_Params($N), boxes: []N, indices: Indices, all
 		min_x, min_y, max_x, max_y := boxes[4 * i], boxes[4 * i + 1], boxes[4 * i + 2], boxes[4 * i + 3]
 		x := support.saturating_cast(
 			u32,
-			math.floor(hilbert_max * (f64(min_x + max_x) / 2.0 - f64(params.min_x)) / f64(width)),
+			support.floor(hilbert_max * (f64(min_x + max_x) / 2.0 - f64(params.min_x)) / f64(width)),
 		)
 		y := support.saturating_cast(
 			u32,
-			math.floor(hilbert_max * (f64(min_y + max_y) / 2.0 - f64(params.min_y)) / f64(height)),
+			support.floor(hilbert_max * (f64(min_y + max_y) / 2.0 - f64(params.min_y)) / f64(height)),
 		)
 		pair = {hilbert(x, y), u32(i)}
 	}

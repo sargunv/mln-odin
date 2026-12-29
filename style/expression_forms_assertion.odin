@@ -1,7 +1,6 @@
 package mln_style
 
 import "core:fmt"
-import "core:math"
 import "core:slice"
 import "mln:support"
 
@@ -105,7 +104,7 @@ assertion_parse :: proc(value: ^Convertible, ctx: ^Parsing_Context) -> (expr: Ex
 		if length > 3 {
 			m := convertible_array_member(value, 2)
 			num, is_number := convertible_to_number(&m)
-			if !convertible_is_undefined(&m) && (!is_number || num < 0.0 || num != math.floor(num)) {
+			if !convertible_is_undefined(&m) && (!is_number || num < 0.0 || num != support.floor(num)) {
 				parsing_context_error_at(ctx, `The length argument to "array" must be a positive integer literal.`, 2)
 				return
 			}

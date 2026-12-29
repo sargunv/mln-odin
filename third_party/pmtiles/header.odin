@@ -7,7 +7,6 @@ import "core:compress/deflate"
 import "core:encoding/endian"
 import "core:hash"
 import "core:io"
-import "core:math"
 import "core:strings"
 import "mln:support"
 
@@ -327,7 +326,7 @@ header_write_to :: proc(header: ^Header, writer: io.Writer) -> (err: io.Error) {
 @(private = "file")
 header_write_coordinate_part :: proc(writer: io.Writer, value: f64) -> io.Error {
 	bytes: [4]u8
-	endian.put_i32(bytes[:], .Little, support.saturating_cast(i32, math.round(value * 10_000_000.0)))
+	endian.put_i32(bytes[:], .Little, support.saturating_cast(i32, support.round(value * 10_000_000.0)))
 	return write_all(writer, bytes[:])
 }
 

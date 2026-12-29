@@ -1,6 +1,5 @@
 package mln_engine
 
-@(require) import "core:math" // feature: font-face-shaper
 
 @(require) import mln_style "mln:style" // feature: font-face-shaper
 @(require) import "mln:support" // feature: font-face-shaper
@@ -110,8 +109,8 @@ when FEATURE_FONT_FACE_SHAPER {
 	outline_bitmap_box :: proc(self: ^Outline) -> (left: i32, top: i32, width: u32, height: u32) {
 		bounds := self.bounds.? or_else {}
 		x_min, y_min, x_max, y_max := f64(bounds[0]), f64(bounds[1]), f64(bounds[2]), f64(bounds[3])
-		left_, bottom_ := math.floor(x_min), math.floor(y_min)
-		right_, top_ := math.ceil(x_max), math.ceil(y_max)
+		left_, bottom_ := support.floor(x_min), support.floor(y_min)
+		right_, top_ := support.ceil(x_max), support.ceil(y_max)
 		width_, height_ := right_ - left_, top_ - bottom_
 		// Overlapping contours need a raster four times as large on each axis.
 		if width_ > f64(GLYPH_MAX_DIMENSION) || height_ > f64(GLYPH_MAX_DIMENSION) {
@@ -377,7 +376,7 @@ when FEATURE_FONT_FACE_SHAPER {
 		advance, overlap, drawn := draw(face, glyph.code, &scratch.outline)
 		if drawn {
 			outline_close_contour(&scratch.outline)
-			advance = math.round(advance)
+			advance = support.round(advance)
 		} else {
 			outline_clear(&scratch.outline)
 			advance, overlap = 0.0, false

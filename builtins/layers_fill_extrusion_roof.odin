@@ -1,7 +1,6 @@
 package mln_builtins
 
 @(require) import "base:runtime" // feature: layer-fill-extrusion
-@(require) import "core:math" // feature: layer-fill-extrusion
 @(require) import "core:math/linalg" // feature: layer-fill-extrusion
 @(require) import "core:slice" // feature: layer-fill-extrusion
 @(require) import mln_style "mln:style" // feature: layer-fill-extrusion
@@ -534,7 +533,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	@(private, require_results)
 	snap :: proc(point: [2]f64, origin: [2]i16) -> [2]i16 {
 		unit :: proc(value: f64, origin: i16) -> i16 {
-			nearest := math.floor(math.round(value * 256.0) / 256.0 + 0.5)
+			nearest := support.floor(support.round(value * 256.0) / 256.0 + 0.5)
 			return support.saturating_cast(i16, support.clamp_nan(nearest + f64(origin), f64(min(i16)), f64(max(i16))))
 		}
 		return {unit(point.x, origin.x), unit(point.y, origin.y)}
@@ -618,7 +617,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	surface_vertex :: proc(self: ^Surface, point: [2]f64, fraction: f64, gradient: [2]f64) -> u32 {
 		at := snap(point, self.origin)
 		fraction_ := f32(support.clamp_nan(fraction, 0.0, 1.0))
-		key := Face_Vertices_Key{at.x, at.y, support.saturating_cast(u16, math.round(fraction_ * f32(max(u16))))}
+		key := Face_Vertices_Key{at.x, at.y, support.saturating_cast(u16, support.round(fraction_ * f32(max(u16))))}
 		if index, ok := self.face[key]; ok {
 			return index
 		}

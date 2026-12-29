@@ -1,7 +1,6 @@
 package mln_engine
 
 import "base:runtime"
-import "core:math"
 import "core:slice"
 import "core:strings"
 import mln_style "mln:style"
@@ -674,7 +673,7 @@ discover_into :: proc(
 	any_multi := false
 	for layers in input.groups {
 		base := mln_style.erased_layer_style_base(erased_evaluated_layer_style(layers.items[0]))
-		in_zoom := zoom >= math.floor(base.min_zoom) && zoom < math.ceil(base.max_zoom)
+		in_zoom := zoom >= support.floor(base.min_zoom) && zoom < support.ceil(base.max_zoom)
 		if !in_zoom {
 			continue
 		}

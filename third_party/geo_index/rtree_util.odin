@@ -2,7 +2,6 @@ package mln_third_party_geo_index
 
 // Used only in generic bodies and parametric types, which a library check without tests does
 // not type-check; `@(require)` keeps them from reading as unused there.
-@(require) import "core:math"
 
 @(require) import "mln:support"
 
@@ -22,7 +21,7 @@ compute_num_nodes :: proc(
 	level_bounds = make([dynamic]int, 0, 1, allocator)
 	append(&level_bounds, n * 4)
 	for n > 1 {
-		n = support.saturating_cast(int, math.ceil(f64(n) / f64(node_size)))
+		n = support.saturating_cast(int, support.ceil(f64(n) / f64(node_size)))
 		num_nodes += n
 		append(&level_bounds, num_nodes * 4)
 	}

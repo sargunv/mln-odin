@@ -88,7 +88,7 @@ rasterizer_draw_line :: proc(r: ^Rasterizer, p0, p1: Point) {
 	if p0.y < 0.0 {
 		x -= p0.y * dxdy
 	}
-	for y in y0 ..< min(uint(r.height), support.saturating_cast(uint, math.ceil(p1.y))) {
+	for y in y0 ..< min(uint(r.height), support.saturating_cast(uint, support.ceil(p1.y))) {
 		linestart := int(y) * r.width
 		dy := support.min_num(f32(y + 1), p1.y) - support.max_num(f32(y), p0.y)
 		xnext := x + dxdy * dy
@@ -97,9 +97,9 @@ rasterizer_draw_line :: proc(r: ^Rasterizer, p0, p1: Point) {
 		if !(x < xnext) {
 			x0, x1 = xnext, x
 		}
-		x0floor := math.floor(x0)
+		x0floor := support.floor(x0)
 		x0i := support.saturating_cast(i32, x0floor)
-		x1ceil := math.ceil(x1)
+		x1ceil := support.ceil(x1)
 		x1i := support.saturating_cast(i32, x1ceil)
 		linestart_x0i := linestart + int(x0i)
 		if linestart_x0i < 0 {

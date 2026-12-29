@@ -595,7 +595,7 @@ circles :: proc(
 	radius, turns, step: f64,
 	allocator := context.allocator,
 ) -> []Screen_Coordinate {
-	steps := math.ceil(turns * math.TAU * radius / step)
+	steps := support.ceil(turns * math.TAU * radius / step)
 	points := make([dynamic]Screen_Coordinate, allocator)
 	for i in 0 ..= support.saturating_cast(u32, steps) {
 		sin, cos := support.sin_cos(turns * math.TAU * f64(i) / steps)

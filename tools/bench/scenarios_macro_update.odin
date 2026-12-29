@@ -125,7 +125,7 @@ geojson_ :: proc(bench: ^Bench) {
 							"properties",
 							serde_json.json_object(
 								{"kind", kinds[id % 4]},
-								{"heading", serde_json.value_from_f64(math.round(vehicle.heading))},
+								{"heading", serde_json.value_from_f64(support.round(vehicle.heading))},
 							),
 						},
 					),
@@ -351,7 +351,7 @@ overlay_layer :: proc(index: int, random: ^Random, allocator := context.allocato
 		)
 	case:
 		class_ := class(places[:], random)
-		size := math.round(random_range(random, 10.0, 14.0))
+		size := support.round(random_range(random, 10.0, 14.0))
 		return serde_json.json_object(
 			{"id", id},
 			{"type", "symbol"},
