@@ -7,6 +7,7 @@ import "core:fmt"
 import "core:os"
 
 import "mln:support"
+import _ "mln:support/test_host"
 import expression_test "mln:tools/expression_test"
 
 // The library's error goes to standard error and the status is 1, as for an

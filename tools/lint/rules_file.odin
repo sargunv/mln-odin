@@ -341,7 +341,7 @@ check_port_import :: proc(l: ^Lint, f: ^File, imp: ^ast.Import_Decl, path: strin
 	alias := imp.name.text
 	target := l.plan.packages[key]
 	if slice.contains(unaliased_imports[:], key) {
-		if alias != "" {
+		if alias != "" && alias != "_" {
 			report(f, imp.name.pos, .Import_Alias, "%q is not named for a crate and is imported unaliased", path)
 		}
 	} else {

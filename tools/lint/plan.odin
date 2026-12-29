@@ -40,6 +40,7 @@ plan_load :: proc(path: string) -> (plan: Plan, err: string) {
 @(private, rodata)
 unaliased_imports := [?]string {
 	"support",
+	"support/test_host",
 	"support/testkit",
 	"sys/curl",
 	"sys/darwin",

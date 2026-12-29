@@ -19,6 +19,7 @@ import maplibre_native_c "mln:ffi/c"
 import mln_plugin "mln:plugin_sdk"
 import mln_style "mln:style"
 import "mln:support"
+import "mln:support/test_host"
 import "mln:support/testkit"
 import serde_json "mln:third_party/serde_json"
 
@@ -38,7 +39,7 @@ dynamic_lib_filename :: proc(name: string) -> string {
 // compiler. Returns temp memory.
 locate_or_build_dynamic_test_plugin :: proc() -> string {
 	filename := dynamic_lib_filename("dynamic_test_plugin")
-	exe, exe_err := os.get_executable_path(context.temp_allocator)
+	exe, exe_err := test_host.program_path(context.temp_allocator)
 	fmt.assertf(exe_err == nil, "current_exe: %v", exe_err)
 	deps_dir := os.dir(exe)
 	profile_dir := os.dir(deps_dir)

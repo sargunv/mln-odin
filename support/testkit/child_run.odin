@@ -6,6 +6,8 @@ import "core:os"
 import "core:strings"
 import "core:testing"
 
+import "mln:support/test_host"
+
 // The environment variable `child_run` sets in every child, which
 // `in_child_run` reads.
 CHILD_RUN_ENV :: "MLN_TESTKIT_CHILD_RUN"
@@ -52,7 +54,7 @@ child_run :: proc(
 	run: Child_Run,
 	ok: bool,
 ) {
-	exe, exe_err := os.get_executable_path(context.temp_allocator)
+	exe, exe_err := test_host.program_path(context.temp_allocator)
 	if !testing.expectf(t, exe_err == nil, "the test binary's path: %v", os.error_string(exe_err), loc = loc) {
 		return
 	}

@@ -18,7 +18,7 @@
 #   check-features [--list] [set...]
 #                                  the check under each feature set (all by default)
 #   test [--gated] [--isolated] [--define NAME=VALUE]... [--run-ignored] [--verbose]
-#        [--ios | --ios-app] [pkg [test...]]
+#        [--ios | --ios-app | --android] [pkg [test...]]
 #                                  run the tests of one package, or of every one:
 #                                  PASS or FAIL per package. A test that a feature
 #                                  define compiles out is GATED and an `#[ignore]`
@@ -35,11 +35,14 @@
 #   build dylib|lib|exe <pkg> [--release] [--exports <file>] [--ios | --ios-simulator]
 #                                  build the C library or a program, for iPhones or
 #                                  their simulator into a directory of its own
+#   build dylib|exe <pkg> [--release] [--exports <file>] --android | --android-x86-64
+#                                  the same for Android on arm64 or x86-64, where a
+#                                  program is a library too
 #   wasm <pkg> [--release]         build a program for browsers, below, and print its
 #                                  sizes
 #   fmt [--check] [pkg...]         format with odinfmt; --check fails on changes
-#   render-test [--ios | --ios-app] [--compare <json>] [arguments]
-#   expression-test [--compare <json>] [arguments]
+#   render-test [--ios | --ios-app | --android] [--compare <json>] [arguments]
+#   expression-test [--android] [--compare <json>] [arguments]
 #   c-abi-test [--build-dir <dir>] [--record <json>] [--compare <json> | --no-compare]
 #              [runner arguments]  the suites, below
 #   wgsl-test [--filter <part of a program's name>]
@@ -102,6 +105,14 @@
 # default one called mln-odin, which is made when it is missing and stays booted. The
 # reports go to <out>/ios. Building for iOS needs Xcode, which xcode-select or
 # DEVELOPER_DIR names, not only its command line tools.
+#
+# With --android, test, render-test and expression-test build for Android and run on a device
+# in the process of a Java VM, as an app's code does (tools/android_test_host), the render
+# suite with android-vulkan.json. MLN_ANDROID_DEVICE names the device as adb does; by default
+# it is an emulator called mln-odin, which is made when it is missing and stays running. The
+# files that the tests read are copied to the device, and the reports go to <out>/android.
+# Building for Android needs the SDK of ANDROID_HOME, by default Android Studio's, with the
+# NDK, and the tests its build-tools and platform-tools and a JDK on PATH.
 #
 # wgsl-test compiles the WGSL of every program, the engine's, the built-in layers'
 # and the plugins', in each variant that a layer draws with, and makes a pipeline
@@ -821,6 +832,10 @@ cmd_test() {
 			ios_simulator test "$1"
 			reports=$OUT/ios/reports
 			;;
+		--android)
+			android_device test
+			reports=$OUT/android/reports
+			;;
 		-v) flags="$flags --verbose" ;;
 		--define)
 			[ $# -ge 2 ] || die "--define needs NAME=VALUE"
@@ -844,7 +859,7 @@ cmd_test() {
 	else
 		pkgs="" untested=""
 		for p in $(all_packages); do
-			[ -z "$IOS_DEVICE" ] || is_device_package "$p" || continue
+			[ -z "$IOS_DEVICE$ANDROID_DEVICE" ] || is_device_package "$p" || continue
 			if has_tests "$p" || is_harness_package "$p"; then
 				pkgs="$pkgs $p"
 			else
@@ -873,6 +888,9 @@ cmd_test() {
 	mkdir -p "$T/test"
 	if [ -n "$IOS_DEVICE" ]; then
 		set -- --ios-host="$IOS_HOST" --ios-linker="$IOS_LINKER" --ios="$IOS_DEVICE" $IOS_APP -- "$@"
+	elif [ -n "$ANDROID_DEVICE" ]; then
+		set -- --android="$ANDROID_DEVICE" --android-directory="$ANDROID_DIR" --android-adb="$ADB" \
+			--android-nm="$ANDROID_TOOLS/llvm-nm" --android-flags="$(android_flags "$ANDROID_ARCH")" -- "$@"
 	else
 		set -- -- "$@"
 	fi
@@ -1103,7 +1121,7 @@ fi
 # The names of an export list as this system's object files have them, where the
 # generated list has macOS's, with a `_` before each.
 exported_names() {
-	if [ "$SYSTEM" = Darwin ]; then
+	if [ "$SYSTEM" = Darwin ] && [ -z "$ANDROID_TOOLS" ]; then
 		LC_ALL=C sort -u "$1"
 	else
 		sed 's/^_//' "$1" | LC_ALL=C sort -u
@@ -1152,7 +1170,7 @@ check_exports() {
 	exported_names "$2" >"$T/exports.expected"
 	case $1 in
 	*.dll) dll_exports "$1" ;;
-	*.so) nm -D --defined-only "$1" 2>/dev/null | awk 'NF == 3 { print $3 }' ;;
+	*.so) ${ANDROID_TOOLS:+$ANDROID_TOOLS/llvm-}nm -D --defined-only "$1" 2>/dev/null | awk 'NF == 3 { print $3 }' ;;
 	*.dylib) nm -gU "$1" 2>/dev/null | awk 'NF == 3 { print $3 }' ;;
 	*) if [ "$SYSTEM" = Darwin ]; then nm -gU "$1"; else nm -g --defined-only "$1"; fi 2>/dev/null | awk 'NF == 3 { print $3 }' ;;
 	esac | LC_ALL=C sort -u >"$T/exports.actual"
@@ -1194,7 +1212,7 @@ cmd_build() {
 	fi
 	profile=debug
 	opt=-o:minimal
-	sdk="" target_flags=""
+	sdk="" android="" target_flags=""
 	exports=$COLL/ffi/c/exports_generated.txt
 	while [ $# -gt 0 ]; do
 		case $1 in
@@ -1209,6 +1227,8 @@ cmd_build() {
 			;;
 		--ios) sdk=iphoneos ;;
 		--ios-simulator) sdk=iphonesimulator ;;
+		--android) android=arm64 ;;
+		--android-x86-64) android=amd64 ;;
 		*) die "build: unknown argument $1" ;;
 		esac
 		shift
@@ -1221,16 +1241,22 @@ cmd_build() {
 		# The iPhones of the oldest iOS have an A12 or later.
 		[ $sdk != iphoneos ] || opt=$(echo "$opt" | sed 's/apple-m1/apple-a12/')
 		export ODIN_CLANG_PATH="$IOS_LINKER" MLN_IOS_SDK=$sdk
+	elif [ -n "$android" ]; then
+		[ "$kind" != lib ] || die "build lib: the compiler makes no static library for Android"
+		need_android_ndk build
+		target_flags=$(android_flags $android)
+		dest=$OUT/android/$android/$profile
+		opt=$(echo "$opt" | sed 's/ -microarch:[a-z0-9-]*//')
 	fi
 	mkdir -p "$dest"
 	case $kind in
 	dylib)
 		[ -f "$exports" ] || die "build dylib: no export list $exports (run gen)"
 		how=-no-entry-point
-		if [ "$SYSTEM" = Darwin ]; then
+		if [ "$SYSTEM" = Darwin ] && [ -z "$android" ]; then
 			lib=$dest/libmaplibre_native_c.dylib
 			link="-Wl,-exported_symbols_list,$exports -Wl,-install_name,@rpath/libmaplibre_native_c.dylib"
-		elif [ "$SYSTEM" = Windows ]; then
+		elif [ "$SYSTEM" = Windows ] && [ -z "$android" ]; then
 			lib=$dest/maplibre_native_c.dll
 			{ echo EXPORTS && exported_names "$exports"; } >"$T/exports.def"
 			link="/DEF:$T/exports.def /IMPLIB:$lib.lib"
@@ -1287,10 +1313,11 @@ cmd_build() {
 		;;
 	exe)
 		pkg=$(resolve_package "$target")
-		name=$(basename "${pkg%/main}")
+		name=$(basename "${pkg%/main}")$EXE
+		[ -z "$android" ] || { name=$(basename "${pkg%/main}").so && target_flags="$target_flags -build-mode:dll"; }
 		# shellcheck disable=SC2046,SC2086
-		"$ODIN" build "$COLL/$pkg" $opt $STACK_FLAG $target_flags $(package_define_flags "$pkg") "$COLLFLAG" -out:"$dest/$name$EXE"
-		BUILT=$dest/$name$EXE
+		"$ODIN" build "$COLL/$pkg" $opt $STACK_FLAG $target_flags $(package_define_flags "$pkg") "$COLLFLAG" -out:"$dest/$name"
+		BUILT=$dest/$name
 		echo "$BUILT"
 		;;
 	*) die "build: unknown kind $kind (dylib, lib or exe <pkg>)" ;;
@@ -1323,8 +1350,11 @@ ios_flags() {
 is_device_package() {
 	case $1 in
 	tools/expression_test | tools/expression_test/* | tools/render_test | tools/render_test/* | tools/image_diff) return 0 ;;
+	tools/* | examples/*) return 1 ;;
 	# The renderer has no Vulkan on iOS.
-	tools/* | examples/* | backends/vulkan) return 1 ;;
+	backends/vulkan) [ -z "$IOS_DEVICE" ] || return 1 ;;
+	# An app can't load Android's SQLite.
+	sys/sqlite3 | third_party/rusqlite) [ -z "$ANDROID_DEVICE" ] || return 1 ;;
 	esac
 	return 0
 }
@@ -1371,6 +1401,180 @@ ios_run() {
 	else
 		xcrun simctl spawn "$IOS_DEVICE" "$IOS_HOST" --exec "$dir" "$@"
 	fi
+}
+
+# ---------------------------------------------------------------------------
+# Android
+
+# The oldest Android that the libraries and programs run on: Odin's thread-local variables need
+# its linker.
+ANDROID_MINIMUM=29
+# The NDK that mln-rs builds with, which ANDROID_NDK_HOME can name another in place of.
+ANDROID_NDK_VERSION=29.0.14206865
+# Android's version on the emulator that is made.
+ANDROID_EMULATOR_API=36
+
+# Set by need_android_ndk: the directory of the NDK's programs.
+ANDROID_TOOLS=""
+
+# Finds the SDK and its NDK, and names them to the compiler. Fails when one is missing.
+need_android_ndk() {
+	case $SYSTEM in
+	Darwin) sdk_home=$HOME/Library/Android/sdk host=darwin-x86_64 ;;
+	Linux) sdk_home=$HOME/Android/Sdk host=linux-x86_64 ;;
+	*) not_available "$1" "no Android builds on $SYSTEM" ;;
+	esac
+	export ANDROID_HOME="${ANDROID_HOME:-$sdk_home}"
+	[ -d "$ANDROID_HOME" ] || not_available "$1" "no Android SDK in $ANDROID_HOME: name it in ANDROID_HOME"
+	ndk=${ANDROID_NDK_HOME:-$ANDROID_HOME/ndk/$ANDROID_NDK_VERSION}
+	ANDROID_TOOLS=$ndk/toolchains/llvm/prebuilt/$host/bin
+	[ -x "$ANDROID_TOOLS/clang" ] ||
+		not_available "$1" "no Android NDK in $ndk: install \`ndk;$ANDROID_NDK_VERSION\` with sdkmanager, or name another in ANDROID_NDK_HOME"
+	export ODIN_ANDROID_SDK="$ANDROID_HOME" ODIN_ANDROID_NDK="$ndk"
+}
+
+# The flags of a build for the architecture arm64 or amd64.
+android_flags() {
+	echo "-target:linux_$1 -subtarget:android -minimum-os-version:$ANDROID_MINIMUM"
+}
+
+# The option of `build` for the device that android_device found.
+android_build_flag() {
+	if [ "$ANDROID_ARCH" = arm64 ]; then echo --android; else echo --android-x86-64; fi
+}
+
+# Set by android_device: the device by adb's name, its architecture as Odin has it, adb, and the
+# directory on the device that is this tree's. Its `host` has the test host, and its `tree` the
+# files that tests read.
+ANDROID_DEVICE="" ANDROID_ARCH="" ADB="" ANDROID_DIR=""
+
+# android_device <command>: finds or starts the device that programs are to run on, and copies
+# what they need there.
+android_device() {
+	need_android_ndk "$1"
+	ADB=$ANDROID_HOME/platform-tools/adb
+	[ -x "$ADB" ] || not_available "$1" "no platform-tools in $ANDROID_HOME (sdkmanager)"
+	mkdir -p "$OUT/android"
+	ANDROID_DEVICE=${MLN_ANDROID_DEVICE:-}
+	[ -n "$ANDROID_DEVICE" ] || android_emulator "$1"
+	abi=$(on_android getprop ro.product.cpu.abi) || die "$1: no device $ANDROID_DEVICE (adb devices)"
+	case $abi in
+	arm64-v8a) ANDROID_ARCH=arm64 ;;
+	x86_64) ANDROID_ARCH=amd64 ;;
+	*) die "$1: the device $ANDROID_DEVICE runs $abi, which the compiler doesn't build for" ;;
+	esac
+	ANDROID_DIR=/data/local/tmp/mln-odin/$(printf %s "$COLL" | cksum | cut -d ' ' -f 1)
+
+	host=$COLL/tools/android_test_host
+	jar=$OUT/android/test-host.jar
+	if [ ! -f "$jar" ] || [ "$host/mlnodin/TestHost.java" -nt "$jar" ]; then
+		if ! command -v javac || ! command -v java; then
+			not_available "$1" "no JDK, which compiles tools/android_test_host: put javac and java on PATH"
+		fi >/dev/null
+		d8=$(find "$ANDROID_HOME/build-tools" -name d8.jar 2>/dev/null | sort | tail -n 1)
+		[ -n "$d8" ] || not_available "$1" "no build-tools in $ANDROID_HOME (sdkmanager)"
+		mkdir -p "$T/classes"
+		javac --release 17 -d "$T/classes" "$host/mlnodin/TestHost.java" &&
+			java -cp "$d8" com.android.tools.r8.D8 --min-api $ANDROID_MINIMUM --output "$T/test-host.jar" \
+				"$T/classes/mlnodin/TestHost.class" && mv "$T/test-host.jar" "$jar" ||
+			die "$1: tools/android_test_host does not build"
+	fi
+	on_android mkdir -p "$ANDROID_DIR/host"
+	"$ADB" -s "$ANDROID_DEVICE" push -q "$jar" "$host/launcher.sh" "$ANDROID_DIR/host/" ||
+		die "$1: the test host could not be copied to $ANDROID_DEVICE"
+
+	# The files that tests read, copied again when one has changed.
+	copied=$OUT/android/tree-$ANDROID_DEVICE
+	(cd "$COLL" && find -H . -mindepth 1 \( -name '.*' -o -path ./target \) -prune -o \
+		\( -path ./upstream -o -type d -name testdata \) -prune -print) >"$T/tree"
+	if [ ! -f "$copied" ] || [ "$(on_android cat "$ANDROID_DIR/tree/.copied" 2>/dev/null)" != "$(cat "$copied")" ] ||
+		[ -n "$(cd "$COLL" && xargs -I '{}' find -L '{}' -newer "$copied" <"$T/tree" | head -n 1)" ]; then
+		echo "$1: copying the files that tests read to $ANDROID_DEVICE"
+		date +%s-$$ >"$T/copied"
+		# Links of the tree lead out of it, so the files go in their place.
+		on_android "rm -rf $ANDROID_DIR/tree && mkdir $ANDROID_DIR/tree"
+		# GNU's tar would link a file to its other copies, which a device's shell may not do either.
+		case $(tar --version) in *GNU*) whole=--hard-dereference ;; *) whole="" ;; esac
+		# shellcheck disable=SC2086
+		(cd "$COLL" && COPYFILE_DISABLE=1 tar $whole -chf - -T "$T/tree") | on_android "tar -xf - -C $ANDROID_DIR/tree" &&
+			on_android "echo $(cat "$T/copied") >$ANDROID_DIR/tree/.copied" ||
+			die "$1: the tree's files could not be copied to $ANDROID_DEVICE"
+		mv "$T/copied" "$copied"
+	fi
+}
+
+# Runs a command of the device's shell, with this one's standard input.
+on_android() {
+	"$ADB" -s "$ANDROID_DEVICE" shell "$@"
+}
+
+# Sets ANDROID_DEVICE to the emulator called mln-odin, which it makes and starts when it must.
+android_emulator() {
+	emulator=$ANDROID_HOME/emulator/emulator
+	find_android_emulator && return
+	[ -x "$emulator" ] || not_available "$1" "no emulator in $ANDROID_HOME (sdkmanager), and no device in MLN_ANDROID_DEVICE"
+	if ! "$emulator" -list-avds | grep -qx mln-odin; then
+		case $(uname -m) in arm64 | aarch64) abi=arm64-v8a ;; *) abi=x86_64 ;; esac
+		image="system-images;android-$ANDROID_EMULATOR_API;default;$abi"
+		[ -d "$ANDROID_HOME/$(echo "$image" | tr ';' /)" ] ||
+			not_available "$1" "no \`$image\` in $ANDROID_HOME, which sdkmanager installs"
+		echo no | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd -n mln-odin -k "$image" >"$T/avd" 2>&1 ||
+			die "$1: no emulator: $(tail -n 3 "$T/avd")"
+	fi
+	echo "$1: starting the emulator mln-odin"
+	nohup "$emulator" -avd mln-odin -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics \
+		>"$OUT/android/emulator.log" 2>&1 </dev/null &
+	started=$! waited=0
+	until find_android_emulator && [ "$(on_android getprop sys.boot_completed 2>/dev/null)" = 1 ]; do
+		kill -0 $started 2>/dev/null && [ $waited -lt 600 ] ||
+			die "$1: the emulator mln-odin doesn't start ($OUT/android/emulator.log)"
+		sleep 2
+		waited=$((waited + 2))
+	done
+}
+
+find_android_emulator() {
+	for ANDROID_DEVICE in $("$ADB" devices | awk '/^emulator-/ && $2 == "device" { print $1 }'); do
+		[ "$(on_android getprop ro.boot.qemu.avd_name </dev/null)" != mln-odin ] || return 0
+	done
+	ANDROID_DEVICE=""
+	return 1
+}
+
+# android_run <directory> <program> [arguments]: runs the program on the device, in the
+# directory's copy there, with this shell's MLN_ variables. The directory that --output names is
+# the device's until the program has ended, and then copied here.
+android_run() {
+	dir=$ANDROID_DIR/tree/${1#"$COLL"/}
+	program=$2
+	shift 2
+	at=$ANDROID_DIR/suite-$$
+	line="MLN_TEST_REPO_ROOT='$ANDROID_DIR/tree' TMPDIR=$at"
+	for variable in $(env | sed -nE 's/^(MLN_[A-Z0-9_]*)=.*/\1/p'); do
+		line="$line $variable='$(printenv "$variable")'"
+	done
+	line="$line $ANDROID_DIR/host/launcher.sh $at/$(basename "$program")"
+	output="" previous=""
+	for a in "$@"; do
+		case $previous$a in
+		--output=*) output=${a#*=} a=--output=$at/output ;;
+		--output*) [ -z "$previous" ] || output=$a a=$at/output ;;
+		esac
+		previous=""
+		[ "$a" != --output ] || previous=--output
+		line="$line '$(printf %s "$a" | sed "s/'/'\\\\''/g")'"
+	done
+	on_android mkdir -p "$at"
+	"$ADB" -s "$ANDROID_DEVICE" push -q "$program" "$at/" || return
+	ended=0
+	on_android "cd $dir && $line" </dev/null || ended=$?
+	if [ -n "$output" ]; then
+		case $output in /*) ;; *) output=$UPSTREAM/tools/render-test/$output ;; esac
+		mkdir -p "$output"
+		"$ADB" -s "$ANDROID_DEVICE" pull -q "$at/output/." "$output" || ended=1
+	fi
+	on_android rm -rf "$at"
+	return $ended
 }
 
 # ---------------------------------------------------------------------------
@@ -1539,6 +1743,10 @@ cmd_fmt() {
 # macOS the Metal backend, under Metal's API validation, and elsewhere or on request
 # Vulkan, under its validation layer. Either aborts on an error.
 render_env() {
+	if [ -n "$ANDROID_DEVICE" ]; then
+		export MLN_RENDER_BACKEND="${MLN_RENDER_BACKEND:-vulkan}"
+		return
+	fi
 	case $(uname -s) in
 	Darwin) export MLN_RENDER_BACKEND="${MLN_RENDER_BACKEND:-metal}" ;;
 	*) export MLN_RENDER_BACKEND="${MLN_RENDER_BACKEND:-vulkan}" ;;
@@ -1581,6 +1789,8 @@ run_suite() {
 		rc=0
 		if [ -n "$IOS_DEVICE" ]; then
 			ios_run "$dir" "$@" || rc=$?
+		elif [ -n "$ANDROID_DEVICE" ]; then
+			android_run "$dir" "$@" || rc=$?
 		else
 			(cd "$dir" && "$@") || rc=$?
 		fi
@@ -1663,6 +1873,10 @@ cmd_render_test() {
 		ios_simulator render-test "$1"
 		shift
 		;;
+	--android)
+		android_device render-test
+		shift
+		;;
 	esac
 	compare=$(compare_argument "$@")
 	[ -z "$compare" ] || shift 2
@@ -1672,6 +1886,8 @@ cmd_render_test() {
 	if [ -n "$IOS_DEVICE" ]; then
 		[ -z "$IOS_APP" ] || export MLN_IOS_LIBRARY=1
 		cmd_build exe tools/render_test/main --ios-simulator
+	elif [ -n "$ANDROID_DEVICE" ]; then
+		cmd_build exe tools/render_test/main "$(android_build_flag)"
 	else
 		cmd_build exe tools/render_test/main
 	fi
@@ -1683,6 +1899,7 @@ cmd_render_test() {
 		system=$(uname -s | tr 'A-Z' 'a-z')
 		[ "$system" != darwin ] || system=macos
 		[ -z "$IOS_DEVICE" ] || system=ios
+		[ -z "$ANDROID_DEVICE" ] || system=android
 		set -- --manifest "manifests/$system-$MLN_RENDER_BACKEND.json" "$@"
 		;;
 	esac
@@ -1720,12 +1937,19 @@ need_style_spec() {
 # `expression-test [--compare <json>] [arguments]` (--help says what it needs).
 cmd_expression_test() {
 	need_odin
+	flag=""
+	if [ "${1:-}" = --android ]; then
+		android_device expression-test
+		flag=$(android_build_flag)
+		shift
+	fi
 	compare=$(compare_argument "$@")
 	[ -z "$compare" ] || shift 2
 	ls "$COLL/tools/expression_test/main"/*.odin >/dev/null 2>&1 ||
 		not_available expression-test "no tools/expression_test"
 	need_style_spec expression-test tools/expression-test
-	cmd_build exe tools/expression_test/main
+	# shellcheck disable=SC2086
+	cmd_build exe tools/expression_test/main $flag
 	bin=$BUILT
 	if [ -z "$compare" ]; then
 		run_suite expression-test "$UPSTREAM/tools/expression-test" "$bin" "$@"

@@ -37,6 +37,9 @@ port__testkit__temp_dir_destroy_removes_the_directory_and_its_contents :: proc(t
 @(test)
 port__testkit__a_tests_temp_dir_is_removed_when_the_test_ends :: proc(t: ^testing.T) {
 	begin(t)
+	if !require_service(t, HAS_THREAD_END, "the end of another thread") {
+		return
+	}
 	run, ok := child_run(
 		t,
 		{"port__testkit__fixture__temp_dir_then_pass", "port__testkit__fixture__temp_dir_then_fail_now"},

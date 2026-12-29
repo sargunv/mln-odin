@@ -2,7 +2,7 @@
 #MISE description="Run the render suite on this tree's runner (on Metal, or on MLN_RENDER_BACKEND=vulkan)"
 #MISE depends=["deps:style-spec"]
 #USAGE arg "[args]..." var=#true help="Arguments to the runner, such as `--output <dir> --filter /line-dasharray/ --jobs 0`"
-# `--output <dir>` is required. `--ios` before it runs the suite in the iOS simulator. Paths are relative to upstream/tools/render-test.
+# `--output <dir>` is required. `--ios` before it runs the suite in the iOS simulator, and `--android` on an Android device. Paths are relative to upstream/tools/render-test.
 # Needs a Metal device, or for Vulkan its loader and a driver.
 set -euo pipefail
 eval "set -- ${usage_args:-}"

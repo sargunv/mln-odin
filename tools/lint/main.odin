@@ -20,8 +20,8 @@ is no finding, 1 when there are findings, 2 on a usage or input error.
 
 Packages come from packages.json (-packages, else the collection's, else that of
 the tree this tool was built in). A package's class comes from where it sits: one under a
-`tests/` directory, and support/testkit, is test code; one under an `examples/`
-or `main/` directory, or one that declares `main` (a bin-only crate's package),
+`tests/` directory, support/testkit and support/test_host are test code; one under an
+`examples/` or `main/` directory, or one that declares `main` (a bin-only crate's package),
 is a program; every other package is a library package, a tool's library
 included. Library code is the non-test files of a library package; test code is
 the files of a test package and every `#+test` or `_test.odin` file. The names

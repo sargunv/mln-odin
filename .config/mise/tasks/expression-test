@@ -3,6 +3,7 @@
 #MISE depends=["deps:style-spec"]
 #USAGE arg "[args]..." var=#true help="Arguments to the runner, such as `--filter interpolate --verbose`"
 # Passes when every failure is in upstream/tools/expression-test/expected_failures.txt.
+# `--android` before the arguments runs the suite on an Android device.
 set -euo pipefail
 eval "set -- ${usage_args:-}"
 exec sh build.sh expression-test "$@"

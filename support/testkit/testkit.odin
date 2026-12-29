@@ -41,6 +41,11 @@ import "core:time"
 // `-define:MLN_TEST_HANG_SECONDS=<n>` changes it for a whole build.
 HANG_TIMEOUT :: time.Duration(#config(MLN_TEST_HANG_SECONDS, 600)) * time.Second
 
+// Whether the runner can end a test's thread, and go on after a test that hangs or ends with
+// `fail_now`. Bionic, Android's C library, ends no thread but the calling one, so there the
+// run ends with that test, without what the test logged.
+HAS_THREAD_END :: ODIN_PLATFORM_SUBTARGET != .Android
+
 // Starts a test; the first line of every `@(test)` proc (linted). It arms the
 // test's hang timeout, which core:testing does not have by default: a test
 // still running after `timeout` fails with "Test timed out", its thread is

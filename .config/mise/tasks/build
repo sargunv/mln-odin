@@ -5,6 +5,8 @@
 #USAGE flag "--release" help="Optimize (-o:speed, no asserts) into target/release"
 #USAGE flag "--ios" help="Build for iPhones, into target/ios/iphoneos"
 #USAGE flag "--ios-simulator" help="Build for the iOS simulator, into target/ios/iphonesimulator"
+#USAGE flag "--android" help="Build for Android on arm64, into target/android/arm64"
+#USAGE flag "--android-x86-64" help="Build for Android on x86-64, into target/android/amd64"
 # A dev build (-o:minimal) goes to target/debug. The libraries export
 # exactly the C API's functions (ffi/c/exports_generated.txt).
 set -euo pipefail
@@ -20,5 +22,11 @@ if [[ ${usage_ios:-false} == true ]]; then
 fi
 if [[ ${usage_ios_simulator:-false} == true ]]; then
     args+=(--ios-simulator)
+fi
+if [[ ${usage_android:-false} == true ]]; then
+    args+=(--android)
+fi
+if [[ ${usage_android_x86_64:-false} == true ]]; then
+    args+=(--android-x86-64)
 fi
 exec sh build.sh build "${args[@]}"

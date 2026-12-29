@@ -150,7 +150,7 @@ Class :: enum u8 {
 	// A program: a package under `examples/` or `main/`, or one that declares
 	// `main` (a bin-only crate's package). It may print and exit.
 	Program,
-	// A test package (under `tests/`) and support/testkit: test code.
+	// A test package (under `tests/`), support/testkit and support/test_host: test code.
 	Test,
 }
 
@@ -365,8 +365,9 @@ package_key :: proc(l: ^Lint, abs: string) -> (key: string, ok: bool) {
 // A package's class, from where it sits and whether it declares `main`; a
 // tool's library package (`tools/render_test`) is a library like any other.
 classify :: proc(pkg: ^Package) -> Class {
-	// testkit is linked only into tests: test code, not library code.
-	if pkg.key == "support/testkit" {
+	// testkit is linked only into tests, and test_host into them and the programs of the
+	// suites: test code, not library code.
+	if pkg.key == "support/testkit" || pkg.key == "support/test_host" {
 		return .Test
 	}
 	program := false

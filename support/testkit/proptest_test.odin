@@ -109,6 +109,9 @@ port__testkit__fixture__property_fails_sometimes :: proc(t: ^testing.T) {
 @(test)
 port__testkit__proptest_reports_a_case_that_does_not_finish :: proc(t: ^testing.T) {
 	begin(t)
+	if !require_service(t, HAS_THREAD_END, "the end of another thread") {
+		return
+	}
 	run, ok := child_run(t, {"port__testkit__fixture__property_case_ends_the_test"})
 	if !ok {
 		return

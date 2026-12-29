@@ -1782,6 +1782,7 @@ support/str.odin	rust-std 1.99.1 library/core/src/num/mod.rs	MIT OR Apache-2.0, 
 support/str.odin	rust-std 1.99.1 library/alloc/src/str.rs	MIT OR Apache-2.0, and Unicode-3.0 for core/src/unicode
 support/str.odin	rust-std 1.99.1 library/alloc/src/string.rs	MIT OR Apache-2.0, and Unicode-3.0 for core/src/unicode
 support/task.odin	rust-std 1.99.1 library/alloc/src/boxed.rs	MIT OR Apache-2.0, and Unicode-3.0 for core/src/unicode
+support/test_host/run_linux.odin	tools/android-test-host/test-host.c	
 support/testkit/approx.odin	approx 0.5.1 src/abs_diff_eq.rs	Apache-2.0
 support/testkit/approx.odin	approx 0.5.1 src/relative_eq.rs	Apache-2.0
 support/testkit/approx.odin	approx 0.5.1 src/ulps_eq.rs	Apache-2.0

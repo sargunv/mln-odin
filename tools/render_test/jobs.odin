@@ -20,6 +20,7 @@ import "core:sync"
 
 import mln_engine "mln:engine"
 import "mln:support"
+import "mln:support/test_host"
 import "mln:sys/platform"
 import serde_json "mln:third_party/serde_json"
 import common "mln:tools/common"
@@ -159,7 +160,7 @@ start :: proc(
 	if worker_program, ok := arguments.worker_program.?; ok {
 		return strings.clone(worker_program, allocator), nil
 	}
-	return os.get_executable_path(allocator)
+	return test_host.program_path(allocator)
 }
 
 // The stack size of the run's threads.

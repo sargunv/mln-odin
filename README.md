@@ -27,9 +27,11 @@ as it does in Rust, the failures included:
 
 Vulkan is the default on Linux and Windows, and macOS has it in builds that turn
 it on: the render suite and the C library's tests pass there through MoltenVK.
-The other graphics backends (Direct3D 12, OpenGL) and Android don't exist yet.
-The libraries build for iOS too, where they draw with Metal, and the tests and
-the render suite run in the iOS simulator ([iOS](#ios)). On Linux and
+The other graphics backends (Direct3D 12, OpenGL) don't exist yet. The
+libraries build for iOS too, where they draw with Metal, and the tests and the
+render suite run in the iOS simulator ([iOS](#ios)). The C library builds for
+Android, where it draws with Vulkan, and the tests and the suites run on its
+emulator ([Android](#android)), but nothing loads over HTTP there. On Linux and
 Windows the libraries and the C library build and their tests run, but no window
 shows a map yet and nothing loads over HTTP. In a browser the engine loads a
 map with its tiles, images and glyphs, and draws it with WebGPU
@@ -111,6 +113,7 @@ names the directory `engine`. Each Rust crate is one package.
 | `tools/derive_gen`                                   | `crates/core/style-derive`, `wire-derive`    | A generator in place of the derive macros and `macro_rules!`                                                                                              |
 | `tools/lint`, `tools/parity`                         | none                                         | The linter, and the comparison of test outcomes with Rust's                                                                                               |
 | `tools/ios_test_host`                                | `tools/ios-test-host`                        | What starts a test program in the iOS simulator, in its directory or inside an app                                                                        |
+| `tools/android_test_host`, `support/test_host`       | `tools/android-test-host`                    | What runs a test program on Android, in the process of a Java VM                                                                                          |
 | `tools/test_runner`                                  | none                                         | What `build.sh test` runs, in Python: it builds each package's tests, runs them and reports                                                               |
 | `tools/common`                                       | none                                         | What the tools share: child processes, directories, error texts                                                                                           |
 | `support`                                            | none                                         | What Rust's standard library does and Odin's doesn't: reference counts, closures, channels, float text, sorts, logging; `support/testkit` is for tests    |
@@ -169,7 +172,8 @@ WebGPU under way. The code keeps mln-rs's seams for others:
   each backend, `engine/target_backends_metal.odin`, `_vulkan.odin` and
   `_webgpu_js.odin`, ties it to one. Defines turn them on: `MLN_ENGINE_METAL` and
   `MLN_ENGINE_WEBGPU`, on by default, and `MLN_ENGINE_VULKAN` with
-  `MLN_GFX_SPIRV`, on by default on Linux and Windows.
+  `MLN_GFX_SPIRV`, on by default on Linux, Android and
+  Windows.
   Shader programs have a source for each shading language. Metal's, Vulkan's, WebGPU's and Direct3D 12's are
   filled in, and a build keeps the text of its own backends'
   (`gfx/config.odin`). Another backend is a package under `backends/`, a file
@@ -182,8 +186,9 @@ WebGPU under way. The code keeps mln-rs's seams for others:
   stubs complete, `build.sh check` type-checks the libraries for Windows, for
   Linux on arm64 and x86-64 and, without the tools, for Android and for
   WebAssembly in a browser (`js_wasm64p32`). Of those, the builds for x86-64,
-  Windows' and Linux's, are linked and tested on such machines, and the one for
-  browsers is linked and run ([Browsers](#browsers)). Another platform replaces
+  Windows' and Linux's, are linked and tested on such machines, Android's on its
+  emulator ([Android](#android)), and the one for browsers is linked and run
+  ([Browsers](#browsers)). Another platform replaces
   stubs with files of its own.
 - The C API has every function of the headers. One that is for another backend
   or platform checks its arguments and returns `MLN_STATUS_UNSUPPORTED`.
@@ -270,6 +275,32 @@ With `--ios-app` in place of `--ios`, each program runs inside an app in the
 simulator's foreground (`tools/ios_test_host`), as an iPhone would run it.
 UIKit has the main thread then, and the tests that start another program fail,
 as an app can't.
+
+## Android
+
+Building for Android needs the SDK, in its usual directory or the one that
+`ANDROID_HOME` names, with the NDK that mln-rs's mise environment
+`target-android` installs; `ANDROID_NDK_HOME` names another.
+`sh build.sh build dylib --android` builds the C library for arm64 into
+`target/android/arm64/debug`, and `--android-x86-64` for x86-64 into
+`target/android/amd64/debug`. It runs on Android 10 (API level 29) and later. An
+app can't load Android's SQLite, so there is no cache database, and the ambient
+cache is in memory.
+
+`sh build.sh test --android [package [test...]]` runs the tests, and
+`render-test --android --output <dir>` and `expression-test --android` the
+suites, the first with `android-vulkan.json`. Each program is a shared library
+that a Java VM loads, as an app's code is (`tools/android_test_host`), and runs
+as the device's shell user. `MLN_ANDROID_DEVICE` names the device, as `adb devices` does.
+Without it they use an emulator called `mln-odin`, which the first run makes and
+starts from the system image `system-images;android-36;default;<ABI>`. That needs
+the SDK's emulator, platform tools and build tools, and a JDK on the `PATH`. The
+files that the tests read are copied to `/data/local/tmp/mln-odin` of the
+device, and the reports come back to `target/android`.
+
+The process of a Java VM ends with the first test that hangs or whose assertion
+fails, as Android ends no thread from another. The runner reports that test and
+runs the rest again, but the text of that failure is lost.
 
 ## Browsers
 

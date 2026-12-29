@@ -15,6 +15,9 @@ import "core:time"
 @(test)
 port__testkit__a_hung_test_fails_and_the_run_goes_on :: proc(t: ^testing.T) {
 	begin(t)
+	if !require_service(t, HAS_THREAD_END, "the end of another thread") {
+		return
+	}
 	run, ok := child_run(t, {"port__testkit__fixture__hangs", "port__testkit__fixture__passes"})
 	if !ok {
 		return

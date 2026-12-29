@@ -5,7 +5,8 @@ A package's test binary is built once and picks its tests at run time. It runs t
 process of its own for the packages of ISOLATED. Each process starts in an empty directory. The run is laid out as Cargo
 lays one out: the binary in deps/, the crate's examples as dylibs in examples/, and the programs that the tests start,
 which they find through MLN_BIN_EXE_<NAME>. With --ios the binaries are built for iOS and run in a simulator, through
-tools/ios_test_host.
+tools/ios_test_host, and with --android they are built for Android and run on a device, through
+tools/android_test_host.
 
 What the build must hold is read from the sources. A test that is missing from the binary fails, unless a file-scope
 `when` over feature defines leaves it out: that one is gated, and the defines that build it are worked out.
@@ -227,6 +228,87 @@ class Simulator:
 
 
 # ---------------------------------------------------------------------------------------------------------------------
+# Android
+
+
+class Android:
+    """An Android device behind adb, and tools/android_test_host on it. It shares no files with this machine: `install`
+    copies what a package's tests start and load, and a program's report comes back in its output. A program for Android
+    is a library, which a script beside it, named as the program is elsewhere, has the test host run."""
+
+    REPORT = "--- mln-odin test report ---"  # the line before a program's report
+    def __init__(self, device, directory, adb, nm, work):
+        self.adb, self.nm = [adb, "-s", device], nm
+        self.host = f"{directory}/host"  # build.sh put it there, and the tree's files that tests read into `tree`
+        self.root = f"{directory}/run-{os.path.basename(os.path.dirname(work))}"
+        self.environment = {"MLN_TEST_REPO_ROOT": f"{directory}/tree", "TMPDIR": self.root}
+        self.roots = {}  # {a directory of this machine: its copy}
+
+    def shell(self, script, limit=120):
+        return subprocess.run([*self.adb, "shell", script], capture_output=True, text=True, timeout=limit, check=False)
+
+    def script(self, program):
+        """Writes the script that has the test host run the library `<program>.so`."""
+        with open(program, "w", encoding="utf-8") as f:
+            f.write(f'#!/system/bin/sh\nexec {self.host}/launcher.sh "$0.so" "$@"\n')
+        os.chmod(program, 0o755)
+
+    def list_tests(self, program, clause, tests):
+        """Writes the names of the library's tests, for support/test_host. Returns why it can't, or ""."""
+        listed = subprocess.run([self.nm, "-D", "--defined-only", f"{program}.so"], capture_output=True, text=True,
+                                check=False)
+        # Odin names a procedure that is private to its file `<package>::[<file>]::<name>`.
+        symbol = re.compile(rf"(?m) T ({clause}::(?:\[[^\]]*\]::)?({IDENT}))$")
+        with open(f"{program}.so.tests", "w", encoding="utf-8") as f:
+            f.writelines(f"{clause} {name} {full}\n" for full, name in symbol.findall(listed.stdout) if name in tests)
+        return listed.stderr if listed.returncode else ""
+
+    def install(self, root):
+        """Copies what was built in the directory to the device. Returns why it can't, or ""."""
+        copy = self.roots[root] = f"{self.root}/{os.path.basename(root)}"
+        self.shell(f"mkdir -p {copy}")
+        built = [f"{root}/{d}" for d in ("deps", "examples", "bin") if os.path.isdir(f"{root}/{d}")]
+        pushed = subprocess.run([*self.adb, "push", *built, copy], capture_output=True, text=True, timeout=600,
+                                check=False)
+        return "adb: " + last_words(pushed.stderr + pushed.stdout) if pushed.returncode else ""
+
+    def remove(self, root):
+        if copy := self.roots.pop(root, None):
+            self.shell(f"rm -rf {copy}")
+
+    def there(self, text):
+        """The text with the paths of the directories that were copied as the device has them."""
+        for root, copy in self.roots.items():
+            text = text.replace(root, copy)
+        return text
+
+    def command(self, argv, cwd, env):
+        """What runs argv in the directory's copy, which it makes and removes, and prints the report."""
+        env = {name: value for name, value in env.items()
+               if name.startswith("MLN_") or os.environ.get(name) != value} | self.environment
+        cwd = self.there(cwd)
+        line = " ".join(["exec", "env", *(shlex.quote(f"{n}={self.there(v)}") for n, v in env.items()),
+                         *(shlex.quote(self.there(a)) for a in argv)])
+        script = f"""mkdir -p {cwd} && cd {cwd} && ( sh -c 'echo $PPID' >{cwd}.pid; {line} )
+            status=$?; echo; echo '{self.REPORT}'; cat {cwd}/report.json 2>/dev/null; cd /; rm -rf {cwd} {cwd}.pid
+            exit $status"""
+        return [*self.adb, "shell", script], None
+
+    def ended(self, status, out):
+        """(the program's status, its standard output, its report) from the end of `command`."""
+        out, _, report = out.partition(f"\n{self.REPORT}\n")
+        # The shell's 128 and the signal's number.
+        return 128 - status if 128 < status < 128 + 65 else status, out, report
+
+    def end(self, argv, cwd):
+        """Ends the program that `command` started, which outlives its adb."""
+        cwd, program = self.there(cwd), self.there(argv[0])
+        with contextlib.suppress(subprocess.SubprocessError):
+            self.shell(f"""pid=$(cat {cwd}.pid) && grep -qF {program} /proc/$pid/cmdline && kill -9 $pid
+                rm -rf {cwd} {cwd}.pid""", 30)
+
+
+# ---------------------------------------------------------------------------------------------------------------------
 # Sources
 
 IDENT = r"[A-Za-z_]\w*"
@@ -326,12 +408,13 @@ def is_test(proc):
 # What holds in the `#+build` lines of this build, of those that the tree uses.
 HERE_TAGS = {SYSTEM, f"{SYSTEM}:default", ARCH}
 IOS_TAGS = {"darwin", "darwin:ios", "arm64"}
+ANDROID_TAGS = {"linux", "linux:android"}
 
 
 def builds_here(name, src, tags):
     """Whether the compiler takes the file for the target: what its name and its `#+build` lines say."""
     parts = name.removesuffix(".odin").split("_")
-    if len(parts) > 1 and parts[-1] in {"darwin", "windows", "linux", "freebsd", "js", "wasi"} - {SYSTEM}:
+    if len(parts) > 1 and parts[-1] in {"darwin", "windows", "linux", "freebsd", "js", "wasi"} - tags:
         return False
     for line in src.splitlines():
         if line.startswith("package "):
@@ -385,7 +468,7 @@ class Sources:
         """Whether the program's tests are for one system only, not this one: under a `when ODIN_OS == .Darwin`, say."""
         systems = {m[1].lower() for src in self.files(pkg).values()
                    for m in re.finditer(r"\bwhen ODIN_OS == \.(\w+)", blank(src))}
-        return bool(systems) and SYSTEM not in systems
+        return bool(systems) and not systems & self.tags
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -587,13 +670,23 @@ class Result:
 class Runner:
     def __init__(self, args):
         self.args = args
-        self.simulator = None
-        self.target, self.constants = [], CONSTANTS
+        self.simulator = self.android = None
+        self.system = SYSTEM
+        self.target, self.constants, tags = [], CONSTANTS, HERE_TAGS
         if args.ios:
             self.simulator = Simulator(args.ios, args.ios_host, args.ios_linker, args.ios_app)
             self.target = ["-target:darwin_arm64", "-subtarget:iphonesimulator"]
             self.constants = CONSTANTS | {"ODIN_ARCH": ".arm64", "ODIN_PLATFORM_SUBTARGET": ".iPhoneSimulator"}
-        self.sources = Sources(args.coll, IOS_TAGS if args.ios else HERE_TAGS)
+            tags = IOS_TAGS
+        if args.android:
+            self.android = Android(args.android, args.android_directory, args.android_adb, args.android_nm, args.work)
+            self.system = "linux"
+            self.target = args.android_flags
+            arch = next(f for f in args.android_flags if f.startswith("-target:")).rpartition("_")[2]
+            self.constants = CONSTANTS | {"ODIN_OS": ".Linux", "ODIN_ARCH": f".{arch}",
+                                          "ODIN_PLATFORM_SUBTARGET": ".Android"}
+            tags = ANDROID_TAGS | {arch}
+        self.sources = Sources(args.coll, tags)
         self.package_defines = {p: ds.split(",")
                                 for p, ds in (x.split(":", 1) for x in args.package_defines.split())}
         self.jobs = 1 if args.ios_app else args.jobs or JOBS
@@ -606,7 +699,14 @@ class Runner:
 
     def compile(self, pkg, out, flags, defines):
         """Builds a package. Returns (the compiler's errors, "" when it built; why there is no result, or "")."""
-        argv = [self.args.odin, "build", os.path.join(self.args.coll, pkg), f"-collection:mln={self.args.coll}",
+        command, library = "build", "-build-mode:dll" in flags
+        if self.android and not library:
+            # A program, which is a library there; only `odin test` builds one with the tests.
+            command = "test" if "-build-mode:test" in flags else "build"
+            flags = [*(f for f in flags if f != "-build-mode:test"), "-build-mode:dll"]
+            self.android.script(out)
+            out += ".so"
+        argv = [self.args.odin, command, os.path.join(self.args.coll, pkg), f"-collection:mln={self.args.coll}",
                 *self.target, *flags,
                 *(f"-define:{n}={v}" for n, v in defines.items()), "-ignore-unused-defineables",
                 "-error-pos-style:unix", "-terse-errors", f"-out:{out}"]
@@ -650,14 +750,15 @@ class Runner:
                                             blank(src, strings=False))]
             exports = f"{root}/examples/{name}.exports"
             with open(exports, "w") as f:
-                if SYSTEM == "darwin":
+                if self.system == "darwin":
                     f.writelines(f"_{symbol}\n" for symbol in exported)
-                elif WINDOWS:
+                elif self.system == "windows":
                     f.writelines(f"{line}\n" for line in ["EXPORTS", *exported])
                 else:
                     f.write(f"{{ global: {' '.join(f'{symbol};' for symbol in exported)} local: *; }};\n")
             library, flag = {"darwin": (f"lib{name}.dylib", "-Wl,-exported_symbols_list,"),
-                             "windows": (f"{name}.dll", "/DEF:")}.get(SYSTEM, (f"lib{name}.so", "-Wl,--version-script="))
+                             "windows": (f"{name}.dll", "/DEF:")}.get(
+                                 self.system, (f"lib{name}.so", "-Wl,--version-script="))
             # On Windows the entry point is DllMain, which starts the library's Odin runtime.
             entry = [] if WINDOWS else ["-no-entry-point"]
             errors, why = self.compile(
@@ -691,18 +792,27 @@ class Runner:
             program = argv
             argv, env = simulator.command(program, cwd, env)
             end = lambda: simulator.end(program, cwd)
+        elif android := self.android:
+            program = argv
+            argv, env = android.command(program, cwd, env)
+            end = lambda: android.end(program, cwd)
         for _ in range(3):
             status, out, err, stopped = run(argv, cwd, limit, env, progress, end)
             # simctl fails when it launches no app, as it may while the one before still ends, and not when the app does.
             if not self.args.ios_app or status == 0 or stopped:
                 break
+        written = ""
+        if self.android:
+            status, out, written = self.android.ended(status, out)
         self.said += [line.strip() for text in (out, err)
                       for line in re.findall(r"(?m)(?:^|\s)(skipp(?:ed:|ing) .*)$", text)]
         self.missing |= re.findall(rf"(?m):(\w+)\(\)\] {NOT_HERE}(.*)$", out + err)
         report = None
         with contextlib.suppress(OSError, ValueError):
-            with open(f"{cwd}/report.json", encoding="utf-8") as f:
-                report = {t["name"]: t for tests in json.load(f)["packages"].values() for t in tests}
+            if not self.android:
+                with open(f"{cwd}/report.json", encoding="utf-8") as f:
+                    written = f.read()
+            report = {t["name"]: t for tests in json.loads(written)["packages"].values() for t in tests}
         return status, err, out, stopped, report
 
     def run_together(self, clause, binary, names, every, root, env):
@@ -785,15 +895,20 @@ class Runner:
                 build_defines = self.defines(pkg, [*RUNNER_DEFINES, *defines])
                 if not program:
                     flags += ["-build-mode:test"]
+                    if self.android and self.sources.declares_main(pkg):
+                        build_defines["MLN_TEST_HOST_MAIN"] = "true"
                     # The runner logs each state, so that a binary that hangs or dies tells which tests it finished.
                     build_defines |= {"ODIN_TEST_JSON_REPORT": "report.json", "ODIN_TEST_LOG_STATE_CHANGES": "true"}
                 result.build_error, result.not_run = self.compile(pkg, binary, flags, build_defines)
+            if self.android and not (result.build_error or result.not_run):
+                result.not_run = (not program and self.android.list_tests(
+                    binary, self.sources.clause(pkg), self.sources.tests(pkg))) or self.android.install(root)
             if result.build_error or result.not_run:
                 for n in names or []:
                     result.tests[n] = Test("not run", "its build did not finish") if result.not_run \
                         else Test("fail", "test build failed")
                 return
-            env = {**os.environ, **TEST_ENV, **env}
+            env = {**os.environ, **({} if self.android else TEST_ENV), **env}
             if program:
                 result.tests, result.unmatched = self.run_program(binary, patterns, root, env)
                 return
@@ -806,6 +921,8 @@ class Runner:
         finally:
             for t in result.tests.values():
                 t.reason = t.reason.replace(root + "/", "")
+            if self.android:
+                self.android.remove(root)
             shutil.rmtree(root, ignore_errors=True)
 
     def run_package(self, pkg, patterns, defines):
@@ -1008,6 +1125,10 @@ def main():
     ap.add_argument("--ios")  # the simulator to run in, with the test host for it and the linker of its programs
     ap.add_argument("--ios-host")
     ap.add_argument("--ios-linker")
+    ap.add_argument("--android")  # the device to run on, with where its files are, the tools for it and the target
+    for name in ("--android-directory", "--android-adb", "--android-nm"):
+        ap.add_argument(name)
+    ap.add_argument("--android-flags", type=shlex.split, default=[])
     for name in ("--ios-app", "--isolated", "--gated", "--run-ignored", "--verbose"):
         ap.add_argument(name, action="store_true")
     ap.add_argument("patterns", nargs="*")
