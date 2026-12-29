@@ -1,6 +1,6 @@
 package mln_style
 
-import "mln:support"
+import "core:hash/xxhash"
 
 // The keys of the maps and sets include layer IDs, source IDs and feature
 // properties from styles and tiles off the network, so the hashing has to
@@ -18,8 +18,6 @@ SEED_IS_FIXED :: MLN_BENCH_FIXED_HASH
 // process, to tell whether data changed without keeping a copy of it.
 @(require_results)
 hash_bytes :: proc(bytes_: []u8) -> u64 {
-	h := support.hasher_make()
-	support.hasher_write_u64(&h, u64(len(bytes_)))
-	support.hasher_write_bytes(&h, bytes_)
-	return support.hasher_finish(&h)
+	// XXH3 doesn't take a nil slice.
+	return xxhash.XXH3_64(bytes_) if len(bytes_) > 0 else 0
 }

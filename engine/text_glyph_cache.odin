@@ -1,6 +1,7 @@
 package mln_engine
 
 import "base:runtime"
+import "core:hash/xxhash"
 import "core:slice"
 import "core:sync"
 
@@ -267,7 +268,9 @@ glyph_cache_hash_glyph :: proc(self: ^Glyph_Cache, glyph: ^Glyph) -> u64 {
 	support.hasher_write_u32(&hasher, glyph.bitmap.size.width)
 	support.hasher_write_u32(&hasher, glyph.bitmap.size.height)
 	support.hasher_write_u64(&hasher, u64(len(glyph.bitmap.data)))
-	support.hasher_write_bytes(&hasher, glyph.bitmap.data[:])
+	if len(glyph.bitmap.data) > 0 {
+		support.hasher_write_u64(&hasher, xxhash.XXH3_64(glyph.bitmap.data[:], self.hasher[0]))
+	}
 	return support.hasher_finish(&hasher)
 }
 
