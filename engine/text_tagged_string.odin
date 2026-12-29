@@ -386,9 +386,10 @@ tagged_string_add_image_section :: proc(
 tagged_string_push_section :: proc(self: ^Tagged_String, section: Section) {
 	index := Section_Index(len(self.sections)) // keeps the low 16 bits
 	append(&self.sections, section)
-	for len(self.styled_text.styles) < len(self.styled_text.text) {
-		append(&self.styled_text.styles, index)
-	}
+	styled := &self.styled_text
+	first := len(styled.styles)
+	resize(&styled.styles, len(styled.text))
+	slice.fill(styled.styles[first:], index)
 }
 
 // Replaces punctuation drawn from glyph PBFs with its vertical forms,

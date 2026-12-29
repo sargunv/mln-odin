@@ -277,7 +277,11 @@ glyph_quads :: proc(
 	}
 	along_line := text_rotation_alignment != .Viewport && placement != .Point
 
-	quads := make(Symbol_Quads, allocator)
+	count := 0
+	for line in shaped_text.lines {
+		count += len(line.glyphs)
+	}
+	quads := make(Symbol_Quads, 0, count, allocator)
 
 	for &line in shaped_text.lines {
 		for &glyph in line.glyphs {
