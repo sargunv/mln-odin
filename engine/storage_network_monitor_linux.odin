@@ -1,3 +1,4 @@
+#+build !linux:android
 package mln_engine
 
 import "base:runtime"

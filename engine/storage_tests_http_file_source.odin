@@ -1117,44 +1117,47 @@ port__storage__tests__http_file_source__a_dropped_request_closes_its_connection 
 	testing.expect(t, !answered)
 }
 
-// Dropping the platform's transport lets the transfers in flight finish.
-@(test)
-port__storage__tests__http_file_source__a_dropped_transport_finishes_its_transfers :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	if !testkit.require_service(t, HAS_HTTP_TRANSPORT, "an HTTP transport") {
-		return
-	}
-	context.allocator = support.process_allocator()
-	server: Raw_Server
-	started := raw_server_start(t, &server, proc(self: ^Raw_Server) {
-		stream, ok := raw_server_accept(self)
-		if !ok {
+// Dropping the platform's transport lets the transfers in flight finish. That on
+// libcurl ends them (storage_curl_transport_linux_test.odin).
+when ODIN_OS != .Linux {
+	@(test)
+	port__storage__tests__http_file_source__a_dropped_transport_finishes_its_transfers :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		if !testkit.require_service(t, HAS_HTTP_TRANSPORT, "an HTTP transport") {
 			return
 		}
-		defer net.close(stream)
-		sync.sema_wait(&self.respond)
-		answer_ := "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}"
-		if _, err := net.send_tcp(stream, transmute([]u8)answer_); err != nil {
-			self.failed = "the answer could not be sent"
+		context.allocator = support.process_allocator()
+		server: Raw_Server
+		started := raw_server_start(t, &server, proc(self: ^Raw_Server) {
+			stream, ok := raw_server_accept(self)
+			if !ok {
+				return
+			}
+			defer net.close(stream)
+			sync.sema_wait(&self.respond)
+			answer_ := "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}"
+			if _, err := net.send_tcp(stream, transmute([]u8)answer_); err != nil {
+				self.failed = "the answer could not be sent"
+			}
+		})
+		if !started {
+			return
 		}
-	})
-	if !started {
-		return
+		defer delete(server.head)
+		transport_ := transport()
+		request, answers := start_raw(transport_, &server)
+		defer support.receiver_destroy(&answers)
+		defer request_destroy(&request)
+		sync.sema_wait(&server.received)
+		http_transport_release(transport_)
+		sync.sema_post(&server.respond)
+		res, answered := support.receiver_recv(answers)
+		defer response_destroy(&res)
+		if testing.expect(t, answered, "an answer") {
+			testing.expect_value(t, data(t, &res), "{}")
+		}
+		raw_server_join(t, &server)
 	}
-	defer delete(server.head)
-	transport_ := transport()
-	request, answers := start_raw(transport_, &server)
-	defer support.receiver_destroy(&answers)
-	defer request_destroy(&request)
-	sync.sema_wait(&server.received)
-	http_transport_release(transport_)
-	sync.sema_post(&server.respond)
-	res, answered := support.receiver_recv(answers)
-	defer response_destroy(&res)
-	if testing.expect(t, answered, "an answer") {
-		testing.expect_value(t, data(t, &res), "{}")
-	}
-	raw_server_join(t, &server)
 }
 
 // A body that comes in many pieces arrives whole, with the caching headers of

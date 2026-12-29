@@ -1,4 +1,5 @@
 #+build linux
+#+build !linux:android
 #+test
 #+private file
 package mln_engine

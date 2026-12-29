@@ -1,5 +1,6 @@
 #+build !darwin
 #+build !js
+#+build !linux, linux:android
 package mln_engine
 
 // The transport for a platform without one of its own.

@@ -50,7 +50,6 @@ Option :: enum c.int {
 	CONNECTTIMEOUT           = 78, // c.long, seconds
 	NOSIGNAL                 = 99, // c.long, a bool
 	PROTOCOLS                = 181, // c.long, `PROTOCOL_*` flags
-	PIPEWAIT                 = 237, // c.long, a bool
 	SUPPRESS_CONNECT_HEADERS = 265, // c.long, a bool
 	QUICK_EXIT               = 322, // c.long, a bool. Since 7.87.0
 	WRITEDATA                = 10001, // rawptr

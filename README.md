@@ -33,9 +33,12 @@ render suite run in the iOS simulator ([iOS](#ios)). The C library builds for
 Android, where it draws with Vulkan, and the tests and the suites run on its
 emulator ([Android](#android)), but nothing loads over HTTP there. On Linux and
 Windows the libraries and the C library build and their tests run, but no window
-shows a map yet and nothing loads over HTTP. In a browser the engine loads a
-map with its tiles, images and glyphs, and draws it with WebGPU
-([Browsers](#browsers)).
+shows a map yet. On Linux they load over HTTP with the system's libcurl, find its
+fonts with fontconfig and sort and format with its ICU. Each loads as the program
+runs. Without one the log says so, and requests fail, there are no system fonts,
+or strings compare by code point. On Windows nothing loads over HTTP yet. In a
+browser the engine loads a map with its tiles, images and glyphs, and draws it
+with WebGPU ([Browsers](#browsers)).
 
 ## Build and run
 
@@ -240,7 +243,8 @@ without one, unless `MLN_REQUIRE_METAL=0` is set, which passes them unrun. Tests
 of packages with threads run in a process each; `build.sh test --isolated` does
 so for any package. Elsewhere a test of what the library has not there yet, such
 as an HTTP transport or locale data, is skipped, and the last lines count
-them by what they need. The render suite reads
+them by what they need. On Linux the tests need libcurl, fontconfig and ICU 62 or
+later. The render suite reads
 `upstream/tools/render-test/manifests/macos-metal.json`, or `macos-vulkan.json`
 with `MLN_RENDER_BACKEND=vulkan`, and its paths are relative to
 `upstream/tools/render-test`. On Vulkan it needs Homebrew's `vulkan-loader` and
@@ -436,6 +440,9 @@ These are deliberate:
   libcompression, and the offline database is the system's SQLite; JPEG and
   inflate are `core:image/jpeg` and `core:compress`. A corrupt WebP or JPEG may
   decode here and fail in Rust, or the other way round.
+- **On Linux the system's libraries do more.** HTTP is libcurl's, and locale data
+  is that of the system's ICU, not of ICU4X, so `number-format` has every unit
+  and a text may differ with ICU's version.
 - **Regular expressions have one engine.** `third_party/regex` has only the Pike
   VM of the crate's engines. It finds the same matches, more slowly, and may
   judge a pattern near the size limit differently.

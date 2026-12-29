@@ -1,6 +1,6 @@
 #+build !darwin
 #+build !js
-#+build !linux
+#+build !linux, linux:android
 package mln_engine
 
 // The network monitor of a platform without one.
