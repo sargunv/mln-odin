@@ -53,7 +53,7 @@ bounds_mid :: proc(points: [4]mln_style.Lat_Lng) -> mln_style.Lat_Lng {
 gestures__a_box_zoom_over_terrain_centers_on_the_boxed_ground :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	serve_level_dem(&runtime_)

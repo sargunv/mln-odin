@@ -81,7 +81,7 @@ end :: proc(runtime_: mln_runtime_, map_: mln_map) {
 @(test)
 render_session__pacing_tests__options_check_their_fields_limit_and_view :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) {
+	if !testkit.require_device(t, has_device()) {
 		return
 	}
 	runtime_, map_ := settled_map()
@@ -108,7 +108,7 @@ render_session__pacing_tests__options_check_their_fields_limit_and_view :: proc(
 @(test)
 render_session__pacing_tests__a_view_needs_an_apple_platform_and_its_main_thread :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) {
+	if !testkit.require_device(t, has_device()) {
 		return
 	}
 	runtime_, map_ := settled_map()
@@ -124,7 +124,7 @@ ignore_redraw :: proc "c" (_: rawptr) {}
 @(test)
 render_session__pacing_tests__set_frame_pacing_checks_its_map :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) {
+	if !testkit.require_device(t, has_device()) {
 		return
 	}
 	runtime_, map_ := settled_map()
@@ -300,7 +300,7 @@ fake_display_refresh :: proc(self: ^Fake_Display) {
 render_session__pacing_tests__null_options_stop_pacing :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) {
+	if !testkit.require_device(t, has_device()) {
 		return
 	}
 	runtime_, map_ := settled_map()
@@ -346,7 +346,7 @@ when ODIN_OS == .Darwin {
 	@(test)
 	render_session__pacing_tests__display__the_display_paces_a_map :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, has_metal_device()) {
+		if !testkit.require_device(t, has_device()) {
 			return
 		}
 		for options in ([2]Maybe(mln_frame_pacing_options){nil, pacing({.MAXIMUM_FRAMES_PER_SECOND}, 30, nil)}) {

@@ -155,7 +155,7 @@ runtime__tests__releasing_core_sessions_runs_on_the_runtimes_thread_and_clears_s
 				return map_attach_target(env, target, {}, reply)
 			}, &map_)
 		// The machine has no GPU; any other error fails the test.
-		if !testkit.require_metal(t, attach_err == nil || attach_err.message != "No Metal device") do return
+		if !testkit.require_device(t, attach_err == nil || attach_err.kind != .Unsupported) do return
 		expect_ok(t, attach_err)
 
 		tx, rx := support.channel_make(int)
@@ -818,7 +818,7 @@ port__runtime__an_open_frame_view_outlives_the_runtime :: proc(t: ^testing.T) {
 			_, attach_err = receive(rx)
 		}
 		// The machine has no GPU; any other error fails the test.
-		if !testkit.require_metal(t, attach_err == nil || attach_err.message != "No Metal device") do return
+		if !testkit.require_device(t, attach_err == nil || attach_err.kind != .Unsupported) do return
 		if !expect_ok(t, attach_err) do return
 		styled := expect_done(t, &map_, Applied, proc(map_: ^Map, reply: Reply(Applied)) -> mln_style.Error {
 			return map_set_style_json(

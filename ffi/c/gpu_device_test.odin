@@ -3,10 +3,12 @@
 package mln_ffi_c
 
 import "core:testing"
+@(require) import mln_vulkan "mln:backends/vulkan" // feature: vulkan
 import mln_engine "mln:engine"
 import mln_gfx "mln:gfx"
 import "mln:support"
 import "mln:support/testkit"
+@(require) import vk "vendor:vulkan" // feature: vulkan
 
 options :: proc(fields: mln_gpu_device_option_fields) -> mln_gpu_device_options {
 	return mln_gpu_device_options{size = size_of(mln_gpu_device_options), fields = fields}
@@ -177,6 +179,81 @@ gpu_device__tests__wrap_rejects_malformed_descriptors :: proc(t: ^testing.T) {
 	}
 }
 
+when BACKEND_VULKAN {
+	@(test)
+	gpu_device__tests__a_vulkan_hosts_features_come_from_its_features2_chain :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		read :: proc(
+			t: ^testing.T,
+			features: ^vk.PhysicalDeviceFeatures2,
+			loc := #caller_location,
+		) -> mln_vulkan.Enabled_Features {
+			enabled, err := vulkan_features(features)
+			testing.expect(t, err == nil, loc = loc)
+			return enabled
+		}
+		none := read(t, nil)
+		testing.expect_value(t, none.features.samplerAnisotropy, b32(false))
+		testing.expect(t, !none.timeline_semaphore)
+
+		timeline := vk.PhysicalDeviceTimelineSemaphoreFeatures {
+			sType             = .PHYSICAL_DEVICE_TIMELINE_SEMAPHORE_FEATURES,
+			timelineSemaphore = true,
+		}
+		skipped := vk.PhysicalDeviceVulkan11Features {
+			sType     = .PHYSICAL_DEVICE_VULKAN_1_1_FEATURES,
+			pNext     = &timeline,
+			multiview = true,
+		}
+		features := vk.PhysicalDeviceFeatures2 {
+			sType = .PHYSICAL_DEVICE_FEATURES_2,
+			pNext = &skipped,
+			features = {samplerAnisotropy = true},
+		}
+		enabled := read(t, &features)
+		testing.expect_value(t, enabled.features.samplerAnisotropy, b32(true))
+		testing.expect_value(t, enabled.features.wideLines, b32(false))
+		testing.expect(t, enabled.timeline_semaphore)
+
+		vulkan_12 := vk.PhysicalDeviceVulkan12Features {
+			sType             = .PHYSICAL_DEVICE_VULKAN_1_2_FEATURES,
+			timelineSemaphore = true,
+		}
+		features = {
+			sType = .PHYSICAL_DEVICE_FEATURES_2,
+			pNext = &vulkan_12,
+		}
+		testing.expect(t, read(t, &features).timeline_semaphore)
+
+		features = {
+			sType = .PHYSICAL_DEVICE_FEATURES_2,
+		}
+		testing.expect(t, !read(t, &features).timeline_semaphore)
+	}
+
+	@(test)
+	gpu_device__tests__wrap_rejects_vulkan_features_that_arent_a_features2 :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		fake := rawptr(uintptr(1))
+		vulkan_12 := vk.PhysicalDeviceVulkan12Features {
+			sType             = .PHYSICAL_DEVICE_VULKAN_1_2_FEATURES,
+			timelineSemaphore = true,
+		}
+		descriptor := mln_gpu_device_descriptor {
+			size = size_of(mln_gpu_device_descriptor),
+			kind = .VULKAN,
+		}
+		descriptor.data.vulkan = {
+			context_ = {instance = fake, physical_device = fake, device = fake, graphics_queue = fake},
+			enabled_features = &vulkan_12,
+		}
+		out: mln_gpu_device = NULL
+		// It fails before it reads the fake handles.
+		testing.expect_value(t, _export_mln_gpu_device_wrap(&descriptor, &out, nil), mln_status.INVALID_ARGUMENT)
+		testing.expect_value(t, out, NULL)
+	}
+}
+
 // A queue lock whose release counts in `releases`.
 counted_lock :: proc(releases: ^int) -> mln_queue_lock {
 	return mln_queue_lock {
@@ -242,6 +319,8 @@ port__gpu_device__a_failed_create_keeps_the_queue_lock_with_its_caller :: proc(t
 	testkit.begin(t)
 	releases := 0
 	for fields in ([?]mln_gpu_device_option_fields{{.BACKEND}, {}}) {
+		// Elsewhere the default device may be a Vulkan one.
+		if ODIN_OS != .Darwin && .BACKEND not_in fields do continue
 		options_ := options(fields)
 		options_.backend = .METAL
 		options_.queue_lock = counted_lock(&releases)
@@ -257,7 +336,7 @@ port__gpu_device__a_failed_create_keeps_the_queue_lock_with_its_caller :: proc(t
 @(test)
 port__texture__a_view_keeps_a_disposed_texture :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	device: mln_gpu_device = NULL
 	created := _export_mln_gpu_device_create(nil, &device, nil)
 	if !testing.expect_value(t, created, mln_status.OK) do return
@@ -303,7 +382,9 @@ port__gpu_device__wrap_checks_a_descriptor_before_its_backend :: proc(t: ^testin
 		enabled_extension_count = len(extensions),
 	}
 	out: mln_gpu_device = NULL
-	testing.expect_value(t, status_of(mln_gpu_device_wrap(&descriptor, &out)), mln_status.UNSUPPORTED)
+	when !BACKEND_VULKAN {
+		testing.expect_value(t, status_of(mln_gpu_device_wrap(&descriptor, &out)), mln_status.UNSUPPORTED)
+	}
 	nul := "VK\x00KHR"
 	extensions[1] = view(transmute([]u8)nul)
 	testing.expect_value(t, status_of(mln_gpu_device_wrap(&descriptor, &out)), mln_status.INVALID_ARGUMENT)
@@ -316,7 +397,7 @@ port__gpu_device__wrap_checks_a_descriptor_before_its_backend :: proc(t: ^testin
 @(test)
 port__gpu_device__a_metal_device_reports_what_it_can_do :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	device: mln_gpu_device = NULL
 	if !testing.expect_value(t, _export_mln_gpu_device_create(nil, &device, nil), mln_status.OK) do return
 	defer testing.expect(t, gpu_device_dispose(device) == nil)
@@ -346,7 +427,7 @@ port__gpu_device__a_metal_device_reports_what_it_can_do :: proc(t: ^testing.T) {
 @(test)
 port__texture__an_exported_texture_names_its_io_surface :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	device: mln_gpu_device = NULL
 	if !testing.expect_value(t, _export_mln_gpu_device_create(nil, &device, nil), mln_status.OK) do return
 	defer testing.expect(t, gpu_device_dispose(device) == nil)

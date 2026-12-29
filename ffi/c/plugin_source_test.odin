@@ -292,7 +292,7 @@ when FEATURE_LAYER_BACKGROUND && FEATURE_LAYER_CIRCLE && FEATURE_LAYER_RASTER {
 	@(test)
 	plugin_source__tests__render_tests__plugin_source_delivery_queue_formats_and_invalidation :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, has_metal_device()) {
+		if !testkit.require_device(t, has_device()) {
 			return
 		}
 		// Leaked, in the process allocator.
@@ -504,7 +504,7 @@ when FEATURE_LAYER_BACKGROUND && FEATURE_LAYER_CIRCLE && FEATURE_LAYER_RASTER {
 	@(test)
 	plugin_source__tests__render_tests__plugin_source_raster_delivers_encoded_image :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, has_metal_device()) {
+		if !testkit.require_device(t, has_device()) {
 			return
 		}
 		// Leaked, in the process allocator.
@@ -585,7 +585,7 @@ when FEATURE_LAYER_BACKGROUND && FEATURE_LAYER_CIRCLE && FEATURE_LAYER_RASTER {
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, has_metal_device()) {
+		if !testkit.require_device(t, has_device()) {
 			return
 		}
 		reg := registry_of(
@@ -697,7 +697,7 @@ when FEATURE_LAYER_BACKGROUND && FEATURE_LAYER_CIRCLE && FEATURE_LAYER_RASTER {
 	@(test)
 	port__plugin_source__a_fetch_and_its_cancellation_describe_their_tile :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, has_metal_device()) {
+		if !testkit.require_device(t, has_device()) {
 			return
 		}
 		state := new(Info_State, support.process_allocator())

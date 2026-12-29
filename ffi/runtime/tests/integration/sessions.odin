@@ -193,7 +193,7 @@ ignored :: proc() -> mln_runtime.Reply(struct {}) {
 sessions__a_forced_demand_renders_the_map :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -220,7 +220,7 @@ sessions__a_forced_demand_renders_the_map :: proc(t: ^testing.T) {
 sessions__a_frame_wake_sees_the_loaded_map :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -261,7 +261,7 @@ sessions__a_frame_wake_sees_the_loaded_map :: proc(t: ^testing.T) {
 sessions__a_frame_demanded_from_its_wake_yields_to_another_map :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -315,7 +315,7 @@ sessions__a_frame_demanded_from_its_wake_yields_to_another_map :: proc(t: ^testi
 sessions__queued_force_demands_yield_to_another_map :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -355,7 +355,7 @@ sessions__queued_force_demands_yield_to_another_map :: proc(t: ^testing.T) {
 sessions__force_demands_queued_before_bind_yield_to_another_map :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -427,7 +427,7 @@ sessions__force_demands_queued_before_bind_yield_to_another_map :: proc(t: ^test
 sessions__frame_results_wake_the_host_once_until_it_drains :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -466,7 +466,7 @@ expect_no_results :: proc(t: ^testing.T, map_: ^mln_runtime.Map, loc := #caller_
 sessions__a_demand_without_changes_renders_nothing :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -489,7 +489,7 @@ sessions__a_demand_without_changes_renders_nothing :: proc(t: ^testing.T) {
 sessions__a_demand_shows_the_commands_sent_before_it :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -580,7 +580,7 @@ wait_for_frame_reports :: proc(events: ^Event_Log, map_: ^mln_runtime.Map, loc :
 sessions__a_demand_shows_the_animations_as_of_its_call :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	events := event_log_install(&runtime_)
@@ -619,7 +619,7 @@ sessions__a_demand_shows_the_animations_as_of_its_call :: proc(t: ^testing.T) {
 sessions__every_demand_sets_the_maps_frame_clock :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -643,7 +643,7 @@ sessions__every_demand_sets_the_maps_frame_clock :: proc(t: ^testing.T) {
 sessions__frame_demands_send_the_map_no_commands :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -671,7 +671,7 @@ sessions__frame_demands_send_the_map_no_commands :: proc(t: ^testing.T) {
 sessions__demands_share_a_frame_sample_while_the_runtimes_thread_is_busy :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	events := event_log_install(&runtime_)
@@ -817,7 +817,7 @@ drive :: proc(map_: ^mln_runtime.Map) -> mln_runtime.Driver_Work {
 sessions__a_demand_on_a_still_map_does_not_wait_for_the_runtimes_thread :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -844,7 +844,7 @@ sessions__a_demand_on_a_still_map_does_not_wait_for_the_runtimes_thread :: proc(
 sessions__a_demand_behind_a_command_without_an_update_finishes :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -866,7 +866,7 @@ sessions__a_demand_behind_a_command_without_an_update_finishes :: proc(t: ^testi
 sessions__a_waiting_demand_renders_the_next_map_update :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -897,7 +897,7 @@ read_and_destroy :: proc(map_: ^mln_runtime.Map, loc := #caller_location) {
 sessions__a_burst_of_queued_commands_renders_in_one_frame :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -929,7 +929,7 @@ sessions__a_burst_of_queued_commands_renders_in_one_frame :: proc(t: ^testing.T)
 sessions__a_waiting_demand_ends_by_supersession_barrier_or_detach :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -955,7 +955,7 @@ sessions__a_waiting_demand_ends_by_supersession_barrier_or_detach :: proc(t: ^te
 sessions__a_detach_ends_a_demand_waiting_for_commands :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -986,7 +986,7 @@ sessions__a_detach_ends_a_demand_waiting_for_commands :: proc(t: ^testing.T) {
 sessions__a_frame_leaves_out_what_an_open_command_group_holds :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -1015,7 +1015,7 @@ sessions__a_frame_leaves_out_what_an_open_command_group_holds :: proc(t: ^testin
 sessions__a_resize_applies_while_a_command_group_holds_the_update :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -1047,7 +1047,7 @@ resize_to :: proc(
 sessions__a_redraw_wake_sees_the_camera_that_triggered_it :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -1086,7 +1086,7 @@ sessions__a_redraw_wake_sees_the_camera_that_triggered_it :: proc(t: ^testing.T)
 sessions__the_redraw_wake_runs_once_per_demand :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -1117,7 +1117,7 @@ sessions__the_redraw_wake_runs_once_per_demand :: proc(t: ^testing.T) {
 sessions__each_frame_of_an_animation_wakes_the_host_for_the_next :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -1146,7 +1146,7 @@ sessions__each_frame_of_an_animation_wakes_the_host_for_the_next :: proc(t: ^tes
 sessions__a_new_session_wakes_for_the_map_it_has_to_draw :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -1166,7 +1166,7 @@ sessions__a_new_session_wakes_for_the_map_it_has_to_draw :: proc(t: ^testing.T) 
 sessions__resizes_apply_in_order_and_publish_generations :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -1210,7 +1210,7 @@ sessions__resizes_apply_in_order_and_publish_generations :: proc(t: ^testing.T) 
 sessions__a_session_renders_at_its_maps_pixel_ratio :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	options := map_options()
@@ -1231,7 +1231,7 @@ sessions__a_session_renders_at_its_maps_pixel_ratio :: proc(t: ^testing.T) {
 sessions__a_resize_changes_the_scale_factor_of_the_map_and_its_next_session :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -1284,7 +1284,7 @@ sessions__a_resize_changes_the_scale_factor_of_the_map_and_its_next_session :: p
 sessions__a_core_detach_waits_for_an_accepted_resize :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -1317,7 +1317,7 @@ sessions__a_core_detach_waits_for_an_accepted_resize :: proc(t: ^testing.T) {
 sessions__work_sent_after_a_resize_waits_for_it :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -1349,7 +1349,7 @@ sessions__work_sent_after_a_resize_waits_for_it :: proc(t: ^testing.T) {
 sessions__reply_delivers_on_the_sessions_thread :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -1410,7 +1410,7 @@ delivering :: proc($T: typeid, sent: support.Sender(Delivered), name: string) ->
 sessions__lifecycle_replies_deliver_on_the_sessions_thread :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	sent, received := support.channel_make(Delivered)
@@ -1463,7 +1463,7 @@ sessions__lifecycle_replies_deliver_on_the_sessions_thread :: proc(t: ^testing.T
 sessions__attaching_sizes_the_map_and_holds_it :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -1488,7 +1488,7 @@ sessions__attaching_sizes_the_map_and_holds_it :: proc(t: ^testing.T) {
 sessions__disposing_a_map_tears_down_its_target_too :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -1509,7 +1509,7 @@ sessions__disposing_a_map_tears_down_its_target_too :: proc(t: ^testing.T) {
 sessions__attach_rejects_an_empty_target :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -1525,7 +1525,7 @@ sessions__attach_rejects_an_empty_target :: proc(t: ^testing.T) {
 sessions__a_barrier_sent_while_attaching_completes_after_the_attach :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -1548,7 +1548,7 @@ sessions__a_barrier_sent_while_attaching_completes_after_the_attach :: proc(t: ^
 sessions__a_demand_made_while_attaching_renders_after_the_attach :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -1607,7 +1607,7 @@ sessions__a_demand_made_while_attaching_renders_after_the_attach :: proc(t: ^tes
 sessions__a_detached_session_frees_its_map_and_refuses_work :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -1640,7 +1640,7 @@ sessions__a_detached_session_frees_its_map_and_refuses_work :: proc(t: ^testing.
 sessions__a_core_target_can_be_abandoned_while_publishing_its_claim :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -1661,7 +1661,7 @@ sessions__a_core_target_can_be_abandoned_while_publishing_its_claim :: proc(t: ^
 sessions__abandon_ends_pending_work_and_frees_the_map_at_once :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -1689,7 +1689,7 @@ sessions__abandon_ends_pending_work_and_frees_the_map_at_once :: proc(t: ^testin
 sessions__an_abandon_from_a_completion_that_the_worker_delivers_is_busy :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -1739,7 +1739,7 @@ sessions__an_abandon_from_a_completion_that_the_worker_delivers_is_busy :: proc(
 sessions__an_abandon_that_keeps_graphics_counts_the_renderer_and_its_backend :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -1767,7 +1767,7 @@ sessions__an_abandon_that_keeps_graphics_counts_the_renderer_and_its_backend :: 
 sessions__a_map_dispose_that_keeps_graphics_releases_the_map_at_once :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -1797,7 +1797,7 @@ sessions__a_map_dispose_that_keeps_graphics_releases_the_map_at_once :: proc(t: 
 sessions__work_queued_before_an_abandon_completes_as_target_lost :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -1829,7 +1829,7 @@ sessions__work_queued_before_an_abandon_completes_as_target_lost :: proc(t: ^tes
 sessions__dropping_the_last_map_handle_detaches_its_target_and_frees_the_runtime :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -1843,7 +1843,7 @@ sessions__dropping_the_last_map_handle_detaches_its_target_and_frees_the_runtime
 sessions__maintenance_work_runs_in_order_with_frames :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -1871,7 +1871,7 @@ sessions__maintenance_work_runs_in_order_with_frames :: proc(t: ^testing.T) {
 sessions__maintenance_work_waits_behind_a_demand_for_map_commands :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := red_map(&runtime_)
@@ -1929,7 +1929,7 @@ STILL_IMAGE :: mln_engine.Demand_Origin_Still_Image{}
 sessions__a_static_map_renders_still_images :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := solid_map(&runtime_, .Static, "#ff0000")
@@ -1954,7 +1954,7 @@ sessions__a_static_map_renders_still_images :: proc(t: ^testing.T) {
 sessions__a_tile_map_session_resizes_between_still_images :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := solid_map(&runtime_, .Tile, "#ff0000")
@@ -1972,7 +1972,7 @@ sessions__a_tile_map_session_resizes_between_still_images :: proc(t: ^testing.T)
 sessions__a_still_image_waits_for_a_session :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := solid_map(&runtime_, .Static, "#ff0000")
@@ -2147,7 +2147,7 @@ expect_only_still :: proc(
 sessions__a_still_image_waits_for_the_next_session :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	held := held_tile_make(&runtime_)
@@ -2175,7 +2175,7 @@ sessions__a_still_image_waits_for_the_next_session :: proc(t: ^testing.T) {
 sessions__a_barrier_ends_a_still_image_demand_until_the_next :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	held := held_tile_make(&runtime_)
@@ -2200,7 +2200,7 @@ sessions__a_barrier_ends_a_still_image_demand_until_the_next :: proc(t: ^testing
 sessions__host_demands_and_a_still_image_demand_never_replace_each_other :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	held := held_tile_make(&runtime_)
@@ -2239,7 +2239,7 @@ sessions__host_demands_and_a_still_image_demand_never_replace_each_other :: proc
 sessions__a_still_image_that_fails_ends_its_demand :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	provider := mln_engine.resource_provider_from_closure({
@@ -2431,7 +2431,7 @@ render_and_return :: proc(tile_cache_enabled: Maybe(bool)) -> (first, returning:
 sessions__a_map_keeps_the_tiles_that_left_the_view_unless_its_tile_cache_is_off :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	Case :: struct {
 		tile_cache_enabled: Maybe(bool),
 		keeps:              bool,
@@ -2562,7 +2562,7 @@ OVERLAPPING_STYLE :: `{
 sessions__rendered_queries_return_the_front_layer_first :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	// The layers of the features at the center, in temp memory.
@@ -2594,7 +2594,7 @@ sessions__rendered_queries_return_the_front_layer_first :: proc(t: ^testing.T) {
 sessions__rendered_queries_find_what_the_last_frame_drew_and_reject_bad_geometry :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_, session := query_session(&runtime_)
@@ -2660,7 +2660,7 @@ features_len_and_destroy :: proc(features: mln_builtins.Features) -> int {
 sessions__cluster_queries_read_a_clustered_source_and_fail_with_the_kind_of_their_error :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_, session := query_session(&runtime_)
@@ -2740,7 +2740,7 @@ panicking_layer_prerender :: proc(_: ^Lending_Host, _parameters: ^Prerender_Para
 sessions__a_panic_on_the_sessions_thread_fails_the_session :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	if !testkit.in_child_run() {
 		expect_child_panics(t, #procedure, "a bug in the library")
 		return
@@ -2774,7 +2774,7 @@ panic_on_the_runtimes_thread :: proc(map_: ^mln_runtime.Map) -> Reply_Waiter(str
 sessions__a_runtime_that_a_panic_stopped_ends_the_work_of_its_sessions :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	if !testkit.in_child_run() {
 		expect_child_panics(t, #procedure, "a bug in the library")
 		return
@@ -2807,7 +2807,7 @@ sessions__a_runtime_that_a_panic_stopped_ends_the_work_of_its_sessions :: proc(t
 sessions__a_runtime_panic_before_binding_cancels_the_attach_and_queued_work :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	if !testkit.in_child_run() {
 		expect_child_panics(t, #procedure, "a bug in the library")
 		return
@@ -2849,7 +2849,7 @@ panicking_teardown_deinitialize :: proc(_: ^Lending_Host) {
 sessions__a_panic_in_a_detach_still_detaches_the_session :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	if !testkit.in_child_run() {
 		expect_child_panics(t, #procedure, "a bug in the library")
 		return

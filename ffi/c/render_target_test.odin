@@ -36,6 +36,19 @@ expect_invalid_argument :: proc(
 	testing.expect_value(t, err, mln_status.INVALID_ARGUMENT, loc = loc)
 }
 
+// A ring of Vulkan images, which only a build with Vulkan borrows. Reading it leaves the
+// images alone.
+expect_vulkan_ring :: proc(t: ^testing.T, target: mln_render_target, loc := #caller_location) {
+	when BACKEND_VULKAN {
+		value, err := read(target, nil)
+		defer target_destroy(&value)
+		_, is_borrowed := value.(Target_Borrowed)
+		testing.expect(t, err == .OK && is_borrowed, loc = loc)
+	} else {
+		expect_unsupported(t, target, nil, loc)
+	}
+}
+
 expect_unsupported :: proc(
 	t: ^testing.T,
 	target: mln_render_target,
@@ -256,19 +269,9 @@ port__render_target__other_backends_targets_are_checked_then_unsupported :: proc
 			"only the browser build presents to a canvas",
 		},
 		{
-			.VULKAN_SURFACE,
-			{vulkan_surface = {logical_size = LOGICAL_SIZE, surface = 1}},
-			"Vulkan targets are not supported by this build",
-		},
-		{
 			.OPEN_GL_SURFACE,
 			{open_gl_surface = {logical_size = LOGICAL_SIZE, surface = fake}},
 			"OpenGL surfaces of the host's are not supported by this build",
-		},
-		{
-			.VULKAN_BORROWED_TEXTURES,
-			{vulkan_borrowed_textures = vulkan},
-			"Vulkan targets are not supported by this build",
 		},
 		{
 			.OPEN_GL_BORROWED_TEXTURES,
@@ -297,7 +300,23 @@ port__render_target__other_backends_targets_are_checked_then_unsupported :: proc
 		message, is_unsupported := value.(string)
 		testing.expectf(t, err == .OK && is_unsupported, "%v", c.kind)
 		testing.expect_value(t, message, c.message)
+	} // Reading a surface of the host's leaves it alone.
+	surface, surface_err := read(
+		target(.VULKAN_SURFACE, {vulkan_surface = {logical_size = LOGICAL_SIZE, surface = 1}}),
+		1.0,
+	)
+	defer target_destroy(&surface)
+	testing.expect_value(t, surface_err, mln_status.OK)
+	when BACKEND_VULKAN {
+		host, is_host := &surface.(Target_Host_Surface)
+		testing.expect(t, is_host && host.size == {8, 8})
+	} else {
+		message, is_unsupported := surface.(string)
+		testing.expect(t, is_unsupported)
+		testing.expect_value(t, message, "Vulkan targets are not supported by this build")
 	}
+	expect_vulkan_ring(t, target(.VULKAN_BORROWED_TEXTURES, {vulkan_borrowed_textures = vulkan}))
+
 
 	expect_error :: proc(
 		t: ^testing.T,
@@ -684,7 +703,7 @@ port__render_target__each_malformed_target_names_its_fault :: proc(t: ^testing.T
 	}
 	for owner in ([?]mln_vulkan_image_owner{.GRAPHICS_QUEUE, .EXTERNAL, .FOREIGN}) {
 		vulkan.owner = owner
-		expect_unsupported(t, target(.VULKAN_BORROWED_TEXTURES, {vulkan_borrowed_textures = vulkan}), nil)
+		expect_vulkan_ring(t, target(.VULKAN_BORROWED_TEXTURES, {vulkan_borrowed_textures = vulkan}))
 	}
 	images[1].image_view = 0
 	IMAGE :: "mln_vulkan_borrowed_textures_target textures need an image and an image view"
@@ -721,7 +740,7 @@ port__render_target__each_malformed_target_names_its_fault :: proc(t: ^testing.T
 	}
 	// Without depth textures, neither is needed.
 	vulkan.depth_texture_count = 0
-	expect_unsupported(t, target(.VULKAN_BORROWED_TEXTURES, {vulkan_borrowed_textures = vulkan}), nil)
+	expect_vulkan_ring(t, target(.VULKAN_BORROWED_TEXTURES, {vulkan_borrowed_textures = vulkan}))
 
 	gl_names := [?]u32{1, 0}
 	gl_whole := [?]u32{1, 2}
@@ -915,15 +934,18 @@ port__render_target__a_map_refuses_the_targets_it_cannot_render :: proc(t: ^test
 		.UNSUPPORTED,
 		"this platform has no OpenHarmony windows",
 	)
-	expect_refused(
-		t,
-		out,
-		map_,
-		wayland(fake, fake),
-		tests_attach_options(),
-		.UNSUPPORTED,
-		"the device presents to no Wayland surface",
-	)
+	// Where a device presents to one, the fake would reach the driver.
+	when ODIN_OS == .Darwin || !BACKEND_VULKAN {
+		expect_refused(
+			t,
+			out,
+			map_,
+			wayland(fake, fake),
+			tests_attach_options(),
+			.UNSUPPORTED,
+			"the device presents to no Wayland surface",
+		)
+	}
 	when BACKEND_METAL {
 		// The textures aren't touched: there is no device to render with.
 		textures := [?]rawptr{fake}
@@ -1079,7 +1101,7 @@ when BACKEND_METAL {
 	@(test)
 	port__render_target__a_borrowed_ring_takes_new_textures :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, has_metal_device()) do return
+		if !testkit.require_device(t, has_device()) do return
 		support.autorelease_scope()
 		context.allocator = support.process_allocator()
 		device := metal_gpu_device()
@@ -1186,7 +1208,7 @@ when BACKEND_METAL {
 	@(test)
 	port__render_target__an_exported_ring_takes_a_new_size :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, has_metal_device()) do return
+		if !testkit.require_device(t, has_device()) do return
 		context.allocator = support.process_allocator()
 		device := metal_gpu_device()
 		runtime_ := create()
@@ -1240,7 +1262,7 @@ when BACKEND_METAL {
 	@(test)
 	port__render_target__a_map_moves_from_one_layer_to_another :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, has_metal_device()) do return
+		if !testkit.require_device(t, has_device()) do return
 		support.autorelease_scope()
 		context.allocator = support.process_allocator()
 		layers: [2]rawptr

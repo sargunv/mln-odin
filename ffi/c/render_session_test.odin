@@ -22,20 +22,15 @@ import "mln:sys/platform"
 // right after `testkit.begin(t)`: a runtime's thread frees what the library's
 // own procs took from it, also once the test has its results.
 
-// The text of the error with which the Metal backend's device fails on a
-// machine that has none.
-@(private = "file")
-NO_METAL_DEVICE :: "No Metal device"
-
-// Whether this machine has a Metal device, for the second line of every test
-// that renders: `if !testkit.require_metal(t, has_metal_device()) do return`.
-// Only a machine without one skips the test: a device that fails otherwise
-// fails it as it attaches.
+// Whether this machine has the device that a session renders on by default, for the second
+// line of every test that renders: `if !testkit.require_device(t, has_device()) do return`.
+// Only a machine without one skips the test: a device that fails otherwise fails it as it
+// attaches.
 @(private, require_results)
-has_metal_device :: proc() -> bool {
-	device, err := mln_engine.target_device_with_backend(.Metal, mln_engine.DEVICE_OPTIONS_DEFAULT)
+has_device :: proc() -> bool {
+	device, err := mln_engine.target_device_make(mln_engine.DEVICE_OPTIONS_DEFAULT)
 	if err != nil {
-		return err.message != NO_METAL_DEVICE
+		return err.kind != .Unsupported
 	}
 	mln_engine.target_device_destroy(&device)
 	return true
@@ -252,7 +247,7 @@ expect_completes :: proc(t: ^testing.T, status_: mln_status, waiter: Waiter, loc
 render_session__tests__an_offscreen_target_renders_reads_back_and_detaches :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) {
+	if !testkit.require_device(t, has_device()) {
 		return
 	}
 	runtime_ := create()
@@ -333,7 +328,7 @@ render_session__tests__an_offscreen_target_renders_reads_back_and_detaches :: pr
 render_session__tests__a_render_command_without_a_completion_logs_its_failure_as_a_warning :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) {
+	if !testkit.require_device(t, has_device()) {
 		return
 	}
 	runtime_ := create()
@@ -378,7 +373,7 @@ render_session__tests__a_render_command_without_a_completion_logs_its_failure_as
 render_session__tests__releasing_or_disposing_a_map_detaches_its_attached_target :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) {
+	if !testkit.require_device(t, has_device()) {
 		return
 	}
 	ignore_events :: proc "c" (_: rawptr, _: ^mln_event_batch_view) {}
@@ -518,7 +513,7 @@ render_session__tests__a_results_token_tells_who_demanded_it :: proc(t: ^testing
 render_session__tests__an_abandon_that_keeps_graphics_keeps_a_rendered_maps_graphics :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) {
+	if !testkit.require_device(t, has_device()) {
 		return
 	}
 	runtime_, map_ := rendered_map()
@@ -696,7 +691,7 @@ render_session__tests__driver_tests__a_caller_driven_target_runs_on_the_thread_t
 ) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) {
+	if !testkit.require_device(t, has_device()) {
 		return
 	}
 	runtime_ := create()
@@ -750,7 +745,7 @@ render_session__tests__driver_tests__a_detached_caller_driven_target_has_no_work
 ) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) {
+	if !testkit.require_device(t, has_device()) {
 		return
 	}
 	runtime_ := create()
@@ -810,7 +805,7 @@ render_session__tests__driver_tests__an_abandon_reports_the_graphics_objects_tha
 ) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) {
+	if !testkit.require_device(t, has_device()) {
 		return
 	}
 	runtime_ := create()
@@ -948,7 +943,7 @@ render_session__tests__driver_tests__releasing_a_map_retires_its_wakes_before_th
 ) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) {
+	if !testkit.require_device(t, has_device()) {
 		return
 	}
 	Observer :: struct {
@@ -1025,7 +1020,7 @@ render_session__tests__driver_tests__releasing_a_caller_driven_map_retires_its_w
 ) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) {
+	if !testkit.require_device(t, has_device()) {
 		return
 	}
 	Observer :: struct {
@@ -1107,7 +1102,7 @@ render_session__tests__driver_tests__non_binary_scale_factor_preserves_f64_preci
 ) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) {
+	if !testkit.require_device(t, has_device()) {
 		return
 	}
 	scale := 1.1

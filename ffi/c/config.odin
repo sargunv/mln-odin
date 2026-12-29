@@ -11,8 +11,8 @@ package mln_ffi_c
 // The Metal backend.
 FEATURE_METAL :: #config(MLN_ENGINE_METAL, true)
 
-// The Vulkan backend.
-FEATURE_VULKAN :: #config(MLN_ENGINE_VULKAN, false)
+// The Vulkan backend, on by default on Linux, Android and Windows.
+FEATURE_VULKAN :: #config(MLN_ENGINE_VULKAN, ODIN_OS == .Linux || ODIN_OS == .Windows)
 
 // MapLibre Tiles (MLT) decoding.
 FEATURE_MLT :: #config(MLN_ENGINE_MLT, true)

@@ -207,24 +207,21 @@ test_device :: proc() -> Maybe(mln_engine.Target_Device) {
 	return device
 }
 
-// The text of the error with which the Metal backend's device fails on a
-// machine that has none (backends/metal/device_darwin.odin).
-@(private = "file")
-NO_METAL_DEVICE :: "No Metal device"
-
-// Whether this machine has a Metal device, for the second line of every test
-// that attaches a target to `test_device`: `if !testkit.require_metal(t,
-// has_metal_device()) do return`. Only a machine without one skips the test: a
-// device that fails otherwise fails it as it attaches.
+// Whether this machine has the device that the tests render on (`test_device`), for the
+// second line of every test that attaches a target to it:
+// `if !testkit.require_device(t, has_device()) do return`. Only a machine without one
+// skips the test: a device that fails otherwise fails it as it attaches.
 @(private, require_results)
-has_metal_device :: proc() -> bool {
-	device, err := mln_engine.target_device_with_backend(
-		.Metal,
-		mln_engine.DEVICE_OPTIONS_DEFAULT,
-		support.process_allocator(),
-	)
+has_device :: proc() -> bool {
+	device: mln_engine.Target_Device
+	err: mln_style.Error
+	if backend, options, selected := selected_backend(); selected {
+		device, err = mln_engine.target_device_with_backend(backend, options, support.process_allocator())
+	} else {
+		device, err = mln_engine.target_device_make(mln_engine.DEVICE_OPTIONS_DEFAULT, support.process_allocator())
+	}
 	if err != nil {
-		return err.message != NO_METAL_DEVICE
+		return err.kind != .Unsupported
 	}
 	mln_engine.target_device_destroy(&device)
 	return true

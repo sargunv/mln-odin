@@ -162,7 +162,7 @@ fragment float4 fs() { return float4(0.0, 1.0, 0.0, 1.0); }
 	lent_commands__metal__a_quad_draws_at_its_place_among_the_layers :: proc(t: ^testing.T) {
 		testkit.begin(t)
 		context.allocator = support.process_allocator()
-		if !testkit.require_metal(t, has_metal_device()) do return
+		if !testkit.require_metal(t, has_device()) do return
 		check(t, .Metal, proc() -> (host: ^Lending_Host, calls: ^Calls) {
 			allocator := support.process_allocator()
 			calls = support.arc_create(Calls{}, allocator)

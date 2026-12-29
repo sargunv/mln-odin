@@ -152,7 +152,7 @@ when mln_runtime.FEATURE_VIDEO && mln_runtime.FEATURE_METAL {
 		if !backend_selected(.Metal) {
 			return
 		}
-		if !testkit.require_metal(t, has_metal_device()) do return
+		if !testkit.require_metal(t, has_device()) do return
 		size := mln_gfx.Size{16, 16}
 		nv12 := video_map(&players_of(pixel_buffer_frame(size, nv12_buffer(size))).video_players)
 		defer still_map_destroy(&nv12)

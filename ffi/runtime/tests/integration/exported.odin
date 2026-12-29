@@ -6,8 +6,8 @@ package mln_ffi_runtime_tests_integration
 // or machine lacks, or a device that exports no kind, skips its cases: Mesa's
 // software drivers export dmabufs only through the kernel's udmabuf module.
 //
-// What exported_apple_darwin.odin uses of this file is private to the package,
-// the rest to the file.
+// What exported_apple_darwin.odin and exported_linux.odin use of this file is private to
+// the package, the rest to the file.
 
 import "core:fmt"
 import "core:slice"
@@ -24,9 +24,9 @@ SIZE :: mln_style.Size{64, 48}
 @(private)
 DEPTH :: 3
 // The fourcc `AB24`, in little-endian bytes.
-@(private = "file")
+@(private)
 ABGR8888 :: u32('A') | u32('B') << 8 | u32('2') << 16 | u32('4') << 24
-@(private = "file")
+@(private)
 LINEAR :: u64(0)
 @(private = "file")
 EVERY_KIND :: mln_gfx.EXPORT_KIND_BY_PREFERENCE

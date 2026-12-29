@@ -66,11 +66,13 @@ waking_reply :: proc(
 // A caller-driven session's driver work, and a count of the session's
 // driver work wakes and of the replies that the test waits for, which
 // the host waits on between services. Free it with `driven_destroy`.
+@(private = "package")
 Driven :: struct {
 	driver: mln_runtime.Driver_Work, // Owned.
 	wakes:  Count, // Owned.
 }
 
+@(private = "package")
 driven_destroy :: proc(self: ^Driven) {
 	mln_runtime.driver_work_destroy(&self.driver)
 	count_destroy(&self.wakes)
@@ -119,6 +121,7 @@ driven_reply :: proc(
 // Services the session until `receiver` completes, and returns its result,
 // which the caller owns; the error is in temp memory. Takes ownership of
 // `receiver`.
+@(private = "package")
 driven_serviced :: proc(
 	self: ^Driven,
 	receiver: support.Receiver(mln_runtime.Reply_Result($T)),
@@ -166,6 +169,7 @@ driven_send :: proc(
 
 // Services the session until it has a frame result, and takes it. Free it with
 // `mln_engine.frame_result_destroy`.
+@(private = "package")
 driven_take_one :: proc(self: ^Driven, map_: ^mln_runtime.Map, loc := #caller_location) -> mln_engine.Frame_Result {
 	Env :: struct {
 		map_:    ^mln_runtime.Map,
@@ -217,6 +221,7 @@ driven_settle :: proc(self: ^Driven, map_: ^mln_runtime.Map, loc := #caller_loca
 // Starts attaching a caller-driven target to `map_`, whose driver work wake
 // adds to `wakes` after it calls the one of `options`. Takes ownership of
 // `target`, `options` and `wakes`; `driven_serviced` takes `attached` over.
+@(private = "package")
 start_attach :: proc(
 	map_: ^mln_runtime.Map,
 	target: mln_engine.Map_Target,
@@ -266,7 +271,7 @@ service :: proc(driver: ^mln_runtime.Driver_Work, loc := #caller_location) -> ml
 driver__a_demand_made_while_attaching_fails_when_the_map_cant_bind_the_session :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	options := map_options()
@@ -291,7 +296,7 @@ driver__a_demand_made_while_attaching_fails_when_the_map_cant_bind_the_session :
 driver__a_caller_driven_session_works_only_when_serviced :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_of(&runtime_, "#ff0000")
@@ -326,7 +331,7 @@ driver__a_caller_driven_session_works_only_when_serviced :: proc(t: ^testing.T) 
 driver__driver_work_is_taken_once_and_only_from_a_caller_driven_session :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_of(&runtime_, "#ff0000")
@@ -358,7 +363,7 @@ driver__driver_work_is_taken_once_and_only_from_a_caller_driven_session :: proc(
 driver__the_driver_wake_runs_once_until_a_service :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_of(&runtime_, "#ff0000")
@@ -415,7 +420,7 @@ take_slot :: proc(slot: ^Maybe(mln_runtime.Driver_Work), loc := #caller_location
 driver__a_service_inside_a_service_is_busy :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_of(&runtime_, "#ff0000")
@@ -463,7 +468,7 @@ driver__a_service_inside_a_service_is_busy :: proc(t: ^testing.T) {
 driver__a_detached_target_detaches_at_its_next_service :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_of(&runtime_, "#ff0000")
@@ -493,7 +498,7 @@ driver__a_detached_target_detaches_at_its_next_service :: proc(t: ^testing.T) {
 driver__a_target_released_while_attaching_lets_go_without_a_service :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_of(&runtime_, "#ff0000")
@@ -513,7 +518,7 @@ driver__a_target_released_while_attaching_lets_go_without_a_service :: proc(t: ^
 driver__an_abandon_completes_pending_work_at_once :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_of(&runtime_, "#ff0000")
@@ -560,7 +565,7 @@ driver__an_abandon_completes_pending_work_at_once :: proc(t: ^testing.T) {
 driver__a_send_from_a_completion_that_a_release_settles_runs_at_once :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_of(&runtime_, "#ff0000")
@@ -604,7 +609,7 @@ driver__a_send_from_a_completion_that_a_release_settles_runs_at_once :: proc(t: 
 driver__a_map_dispose_abandons_a_caller_driven_target_without_a_service :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_of(&runtime_, "#ff0000")
@@ -692,7 +697,7 @@ port__driver__an_abandon_on_the_drivers_thread_keeps_no_metal_objects :: proc(t:
 driver__a_map_command_that_no_work_waits_for_wakes_no_driver :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_of(&runtime_, "#ff0000")
@@ -717,7 +722,7 @@ driver__a_map_command_that_no_work_waits_for_wakes_no_driver :: proc(t: ^testing
 driver__a_caller_driven_session_asks_for_a_redraw_before_a_service :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_of(&runtime_, "#ff0000")
@@ -749,7 +754,7 @@ driver__a_caller_driven_session_asks_for_a_redraw_before_a_service :: proc(t: ^t
 driver__dropping_the_driver_work_abandons_the_session :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_of(&runtime_, "#ff0000")
@@ -768,7 +773,7 @@ driver__dropping_the_driver_work_abandons_the_session :: proc(t: ^testing.T) {
 driver__one_thread_drives_the_sessions_of_two_maps :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	red := map_of(&runtime_, "#ff0000")
@@ -813,7 +818,7 @@ driver__one_thread_drives_the_sessions_of_two_maps :: proc(t: ^testing.T) {
 driver__a_read_before_resize_sees_the_frame_demanded_before_it :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_of(&runtime_, "#ff0000")
@@ -842,7 +847,7 @@ driver__a_read_before_resize_sees_the_frame_demanded_before_it :: proc(t: ^testi
 driver__a_caller_driven_session_resizes_in_order_with_frames :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_of(&runtime_, "#ff0000")
@@ -889,7 +894,7 @@ panicking_layer_deinitialize :: proc(self: ^Lending_Host) {
 driver__a_deferred_barrier_completes_when_drawing_and_deinitializing_a_layer_both_panic :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	if !testkit.in_child_run() {
 		expect_child_panics(t, #procedure, "drawing the layer")
 		return
@@ -940,7 +945,7 @@ driver__a_deferred_barrier_completes_when_drawing_and_deinitializing_a_layer_bot
 driver__panicking_wakes_leave_the_frame_and_the_reentrant_barrier_reply_intact :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	if !testkit.in_child_run() {
 		expect_child_panics(t, #procedure, "host driver wake panicked")
 		return
@@ -1009,7 +1014,7 @@ driver__panicking_wakes_leave_the_frame_and_the_reentrant_barrier_reply_intact :
 driver__a_driver_wake_can_retire_itself_even_if_both_the_wake_and_its_drop_panic :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	if !testkit.in_child_run() {
 		expect_child_panics(t, #procedure, "host driver wake panicked after retiring itself")
 		return
@@ -1059,7 +1064,7 @@ driver__a_driver_wake_can_retire_itself_even_if_both_the_wake_and_its_drop_panic
 port__driver__a_deferred_barrier_completes_with_the_frame_before_it :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_of(&runtime_, "#ff0000")
@@ -1095,7 +1100,7 @@ port__driver__a_deferred_barrier_completes_with_the_frame_before_it :: proc(t: ^
 port__driver__a_barrier_from_the_driver_wake_completes_beside_the_frame :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_of(&runtime_, "#ff0000")
@@ -1160,7 +1165,7 @@ port__driver__a_barrier_from_the_driver_wake_completes_beside_the_frame :: proc(
 port__driver__a_driver_wake_can_retire_itself :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_of(&runtime_, "#ff0000")
@@ -1235,7 +1240,7 @@ map_cell_get :: proc(self: ^Map_Cell) -> ^mln_runtime.Map {
 driver__the_driver_wake_runs_with_the_session_unlocked :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_of(&runtime_, "#ff0000")
@@ -1333,7 +1338,7 @@ demand_once_wake :: proc(reader: ^Map_Cell, demanded: ^Shared_Atomic(bool)) -> m
 driver__a_service_from_the_driver_wake_is_never_busy :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_of(&runtime_, "#ff0000")
@@ -1420,7 +1425,7 @@ driver__a_service_from_the_driver_wake_is_never_busy :: proc(t: ^testing.T) {
 driver__work_sent_inside_a_service_runs_there_without_a_wake :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_of(&runtime_, "#ff0000")
@@ -1476,7 +1481,7 @@ kind_of :: proc(err: mln_style.Error) -> Maybe(mln_style.Error_Kind) {
 driver__an_abandon_from_a_completion_inside_a_service_is_busy :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_of(&runtime_, "#ff0000")
@@ -1523,6 +1528,7 @@ driver__an_abandon_from_a_completion_inside_a_service_is_busy :: proc(t: ^testin
 
 // Abandons the target of `map_` on another thread, and waits for it. Takes
 // ownership of `map_`.
+@(private = "package")
 abandon_elsewhere :: proc(map_: mln_runtime.Map) -> (kept: u32, kind: Maybe(mln_style.Error_Kind)) {
 	Kept :: struct {
 		kept: u32,
@@ -1541,7 +1547,7 @@ abandon_elsewhere :: proc(map_: mln_runtime.Map) -> (kept: u32, kind: Maybe(mln_
 driver__an_abandon_while_another_thread_services_is_busy :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_of(&runtime_, "#ff0000")
@@ -1591,7 +1597,7 @@ driver__an_abandon_while_another_thread_services_is_busy :: proc(t: ^testing.T) 
 driver__an_abandon_off_the_drivers_thread_keeps_the_graphics_objects :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_of(&runtime_, "#ff0000")
@@ -1615,7 +1621,7 @@ driver__an_abandon_off_the_drivers_thread_keeps_the_graphics_objects :: proc(t: 
 driver__a_caller_driven_session_renders_the_tiles_that_its_workers_parse :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_of(&runtime_, "#ff0000")
@@ -1651,7 +1657,7 @@ center_pixel_after :: proc(driven: ^Driven, map_: ^mln_runtime.Map, token: ^u64,
 driver__each_still_image_ends_its_own_demand :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	// The first tile fails, and every later one is empty.
@@ -1733,7 +1739,7 @@ driver__each_still_image_ends_its_own_demand :: proc(t: ^testing.T) {
 driver__a_caller_driven_attach_wakes_the_driver_only_after_with_returns :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_of(&runtime_, "#ff0000")

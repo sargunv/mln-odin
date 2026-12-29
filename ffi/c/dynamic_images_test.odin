@@ -18,234 +18,7 @@ package mln_ffi_c
 // ends the test with its message. A test returns at the first failed command,
 // whose release it would otherwise wait for.
 
-// Outside the `when`, as it shadows plugin_host_resources.odin's proc of this
-// name (`-vet-when-shadowing`).
-create_texture :: proc(device: mln_gpu_device, width, height: u32, loc := #caller_location) -> mln_gpu_texture {
-	tex: mln_gpu_texture = NULL
-	status_ := _export_mln_gpu_texture_create(device, width, height, nil, &tex, nil)
-	fmt.assertf(status_ == .OK, "mln_gpu_texture_create returned %v", status_, loc = loc)
-	return tex
-}
-
 when BACKEND_METAL {
-	NO_SYNC :: mln_gpu_sync {
-		size   = 0,
-		kind   = .CPU_COMPLETE,
-		handle = 0,
-		value  = 0,
-	}
-}
-
-when BACKEND_METAL && FEATURE_LAYER_RASTER {
-	NO_RELEASE :: mln_gpu_image_release {
-		callback          = nil,
-		user_data         = nil,
-		release_user_data = nil,
-		queue             = NULL,
-	}
-}
-
-when BACKEND_METAL {
-	// Tracks `on_release` callback (`<tag>c`) and `release_user_data` (`<tag>r`)
-	// invocations with a condvar so tests wait deterministically on events.
-	//
-	// Its memory, and that of its registrations, is the process allocator's, as
-	// the library may release them once the test has its result.
-	Release_Tracker :: struct {
-		using arc:    support.Arc,
-		events_mutex: sync.Mutex,
-		events:       strings.Builder, // Owned. guarded by events_mutex
-		changed:      sync.Cond,
-	}
-
-	// The user data of a registration.
-	Release_Tracker_Entry :: struct {
-		tracker: ^Release_Tracker, // Strong.
-		tag:     rune,
-	}
-
-	// A strong reference; let go of it with `support.arc_release`.
-	release_tracker_create :: proc() -> ^Release_Tracker {
-		allocator := support.process_allocator()
-		return support.arc_create(
-			Release_Tracker{events = strings.builder_make(allocator)},
-			release_tracker_destroy,
-			allocator,
-		)
-	}
-
-	release_tracker_destroy :: proc(self: ^Release_Tracker) {
-		strings.builder_destroy(&self.events)
-	}
-
-	// The registration takes a reference of its own to the tracker.
-	release_tracker_registration :: proc(self: ^Release_Tracker, tag: rune) -> mln_gpu_image_release {
-		entry := new_clone(Release_Tracker_Entry{support.arc_clone(self), tag}, support.process_allocator())
-		return mln_gpu_image_release {
-			callback = release_tracker_on_callback,
-			user_data = entry,
-			release_user_data = release_tracker_on_release_data,
-			queue = NULL,
-		}
-	}
-
-	release_tracker_on_callback :: proc "c" (user_data: rawptr) {
-		context = library_context()
-		// `user_data` is the boxed `Release_Tracker_Entry` kept alive until
-		// `release_tracker_on_release_data`.
-		entry := (^Release_Tracker_Entry)(user_data)
-		tracker, tag := entry.tracker, entry.tag
-		sync.guard(&tracker.events_mutex)
-		strings.write_rune(&tracker.events, tag)
-		strings.write_rune(&tracker.events, 'c')
-		sync.cond_broadcast(&tracker.changed)
-	}
-
-	release_tracker_on_release_data :: proc "c" (user_data: rawptr) {
-		context = library_context()
-		// This runs once after the last callback.
-		entry := (^Release_Tracker_Entry)(user_data)
-		tracker, tag := entry.tracker, entry.tag
-		free(entry, support.process_allocator())
-		defer support.arc_release(tracker)
-		sync.guard(&tracker.events_mutex)
-		strings.write_rune(&tracker.events, tag)
-		strings.write_rune(&tracker.events, 'r')
-		sync.cond_broadcast(&tracker.changed)
-	}
-
-	// The events so far, in temp memory.
-	release_tracker_snapshot :: proc(self: ^Release_Tracker) -> string {
-		sync.guard(&self.events_mutex)
-		return strings.clone(strings.to_string(self.events), context.temp_allocator)
-	}
-
-	release_tracker_wait_for :: proc(self: ^Release_Tracker, expected: string) {
-		sync.guard(&self.events_mutex)
-		for strings.to_string(self.events) != expected {
-			sync.cond_wait(&self.changed, &self.events_mutex)
-		}
-	}
-
-	// The events so far, in temp memory, which it empties the tracker of.
-	release_tracker_take :: proc(self: ^Release_Tracker) -> string {
-		sync.guard(&self.events_mutex)
-		defer strings.builder_reset(&self.events)
-		return strings.clone(strings.to_string(self.events), context.temp_allocator)
-	}
-
-	region :: proc(
-		kind: mln_dynamic_image_target_kind,
-		id: string,
-		x, width, height: u32,
-	) -> mln_dynamic_image_region {
-		return mln_dynamic_image_region{kind = kind, id = view(id), x = x, y = 0, width = width, height = height}
-	}
-
-	create_device :: proc(backend: mln_render_backend) -> (device: mln_gpu_device, ok: bool) {
-		opts := sized(mln_gpu_device_options)
-		opts.fields = {.BACKEND}
-		opts.backend = backend
-		device = NULL
-		status_ := _export_mln_gpu_device_create(&opts, &device, nil)
-		return device, status_ == .OK
-	}
-
-	// `err` is `.OK` on success.
-	texture_info :: proc(
-		tex: mln_gpu_texture,
-		kind: mln_gpu_texture_kind,
-	) -> (
-		info: mln_gpu_texture_info,
-		err: mln_status,
-	) {
-		info = sized(mln_gpu_texture_info)
-		err = _export_mln_gpu_texture_get_info(tex, kind, &info, nil)
-		return info, err
-	}
-
-	texture_frame :: proc(texture: mln_gpu_texture, on_release: mln_gpu_image_release) -> mln_gpu_image_frame {
-		return mln_gpu_image_frame {
-			size = size_of(mln_gpu_image_frame),
-			kind = .TEXTURE,
-			data = mln_gpu_image_frame_data{texture = mln_gpu_texture_image_frame{texture = texture}},
-			ready_sync = NO_SYNC,
-			on_release = on_release,
-		}
-	}
-
-	// Native handles in `frame` stay alive for the call.
-	publish_frame :: proc(
-		map_: mln_map,
-		frame: ^mln_gpu_image_frame,
-		regions: []mln_dynamic_image_region,
-	) -> mln_status {
-		published := waiter_make()
-		status_ := _export_mln_map_update_dynamic_images(
-			map_,
-			frame,
-			raw_data(regions),
-			uint(len(regions)),
-			&published.descriptor,
-			nil,
-		)
-		if status_ != .OK {
-			waiter_unused(published)
-			return status_
-		}
-		return waiter_status(published)
-	}
-
-	map_with_images_and_source :: proc(runtime_: mln_runtime_, side: u32, loc := #caller_location) -> mln_map {
-		options_ := tests_options(1.0)
-		map_ := create_map(runtime_, &options_)
-		styled := waiter_make()
-		style := style_text(
-			`{
-                "version": 8,
-                "sources": {
-                    "overlay": {
-                        "type": "image",
-                        "coordinates": [[-180, 85], [180, 85], [180, -85], [-180, -85]]
-                    }
-                },
-                "layers": [
-                    {"id": "overlay", "type": "raster", "source": "overlay", "paint": {"raster-fade-duration": 0}}
-                ]
-            }`,
-		)
-		_export_mln_map_set_style(map_, &style, &styled.descriptor, nil)
-		styled_status := waiter_status(styled)
-		fmt.assertf(styled_status == .OK, "mln_map_set_style completed with %v", styled_status, loc = loc)
-		for id in ([2]string{"left", "right"}) {
-			registered := waiter_make()
-			_export_mln_map_set_dynamic_style_image(map_, view(id), side, side, nil, &registered.descriptor, nil)
-			registered_status := waiter_status(registered)
-			fmt.assertf(
-				registered_status == .OK,
-				"mln_map_set_dynamic_style_image completed with %v",
-				registered_status,
-				loc = loc,
-			)
-		}
-		return map_
-	}
-
-	attach_offscreen :: proc(map_: mln_map, device: mln_gpu_device, width, height: u32, loc := #caller_location) {
-		target := offscreen_target(width, height)
-		attached := waiter_make()
-		attach := tests_attach_options()
-		status_ := _export_mln_map_attach_target(map_, &target, device, &attach, &attached.descriptor, nil)
-		attached_status := waiter_status(attached)
-		fmt.assertf(
-			status_ == .OK && attached_status == .OK,
-			"mln_map_attach_target returned %v and completed with %v",
-			status_,
-			attached_status,
-			loc = loc,
-		)
-	}
-
 	SIDE :: u32(2)
 
 	// A host's texture and the frame that names it. Free it with
@@ -296,7 +69,7 @@ when BACKEND_METAL {
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, has_metal_device()) do return
+		if !testkit.require_device(t, has_device()) do return
 		support.autorelease_scope()
 		device := MTL.CreateSystemDefaultDevice()
 		defer device->release()
@@ -341,7 +114,7 @@ when BACKEND_METAL {
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, has_metal_device()) do return
+		if !testkit.require_device(t, has_device()) do return
 		support.autorelease_scope()
 		device := MTL.CreateSystemDefaultDevice()
 		defer device->release()
@@ -388,10 +161,10 @@ when BACKEND_METAL {
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, has_metal_device()) do return
+		if !testkit.require_device(t, has_device()) do return
 		device, device_ok := create_device(.METAL)
 		if !testing.expect(t, device_ok, "Metal device") do return
-		tex := create_texture(device, 2 * SIDE, SIDE)
+		tex := create_gpu_texture(device, 2 * SIDE, SIDE)
 		mtl_info, mtl_err := texture_info(tex, .METAL)
 		if !testing.expect_value(t, mtl_err, mln_status.OK) do return
 		// `kind == METAL`.
@@ -431,7 +204,7 @@ when BACKEND_METAL {
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, has_metal_device()) do return
+		if !testkit.require_device(t, has_device()) do return
 		support.autorelease_scope()
 		mtl_dev := MTL.CreateSystemDefaultDevice()
 		defer mtl_dev->release()
@@ -453,7 +226,7 @@ when BACKEND_METAL {
 			frame: Sheet,
 			ok: bool,
 		) {
-			attach_offscreen(map_, NULL, 16, 16)
+			map_attach_offscreen(map_, NULL, 16, 16)
 			frame = sheet(mtl_dev, release_tracker_registration(tracker, tag))
 			testing.expect_value(t, publish_frame(map_, &frame.frame, {left}), mln_status.OK) or_return
 			testing.expect_value(t, demand(map_, {.FORCE}, token), mln_status.OK) or_return
@@ -587,7 +360,7 @@ when BACKEND_METAL {
 	@(test)
 	port__dynamic_images__a_metal_frame_waits_for_a_metal_event_only :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, has_metal_device()) do return
+		if !testkit.require_device(t, has_device()) do return
 		for missing in ([2]mln_gpu_image_frame{{kind = .METAL}, {kind = .IO_SURFACE}}) {
 			frame := missing
 			_, _, err := build_gpu_image(&frame, nil)
@@ -670,7 +443,7 @@ when BACKEND_METAL {
 		}
 	}
 
-	// A frame of another backend, or of an unknown kind, fails before anything
+	// A frame of a backend that no build draws with here, or of an unknown kind, fails before anything
 	// reads its handles, which are nil here.
 	@(test)
 	port__dynamic_images__frames_of_other_backends_are_unsupported :: proc(t: ^testing.T) {
@@ -680,7 +453,7 @@ when BACKEND_METAL {
 			status:  mln_status,
 			message: string,
 		}
-		for expected in ([?]Case{{.VULKAN, .UNSUPPORTED, "Vulkan dynamic images"}, {.D3D12, .UNSUPPORTED, "D3D12 dynamic images"}, {.OPEN_GL, .UNSUPPORTED, "OpenGL dynamic images"}, {.WEB_GL, .UNSUPPORTED, "WebGL dynamic images"}, {.WEB_GPU, .UNSUPPORTED, "WebGPU dynamic images"}, {.ANDROID_HARDWARE_BUFFER, .UNSUPPORTED, "Android hardware buffer dynamic images"}, {mln_gpu_image_frame_kind(0), .INVALID_ARGUMENT, "unknown mln_gpu_image_frame.kind"}, {mln_gpu_image_frame_kind(10), .INVALID_ARGUMENT, "unknown mln_gpu_image_frame.kind"}}) {
+		for expected in ([?]Case{{.D3D12, .UNSUPPORTED, "D3D12 dynamic images"}, {.OPEN_GL, .UNSUPPORTED, "OpenGL dynamic images"}, {.WEB_GL, .UNSUPPORTED, "WebGL dynamic images"}, {.WEB_GPU, .UNSUPPORTED, "WebGPU dynamic images"}, {.ANDROID_HARDWARE_BUFFER, .UNSUPPORTED, "Android hardware buffer dynamic images"}, {mln_gpu_image_frame_kind(0), .INVALID_ARGUMENT, "unknown mln_gpu_image_frame.kind"}, {mln_gpu_image_frame_kind(10), .INVALID_ARGUMENT, "unknown mln_gpu_image_frame.kind"}}) {
 			frame := sized(mln_gpu_image_frame)
 			frame.kind = expected.kind
 			_, _, err := build_gpu_image(&frame, nil)
@@ -760,7 +533,7 @@ when BACKEND_METAL {
 	@(test)
 	port__dynamic_images__an_io_surface_and_a_texture_handle_wait_for_their_event :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, has_metal_device()) do return
+		if !testkit.require_device(t, has_device()) do return
 		support.autorelease_scope()
 		mtl_dev := MTL.CreateSystemDefaultDevice()
 		defer mtl_dev->release()
@@ -868,7 +641,7 @@ when BACKEND_METAL && FEATURE_LAYER_RASTER {
 	@(test)
 	dynamic_images__tests__metal_images__io_surface_dynamic_image_source_renders_and_releases :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, has_metal_device()) do return
+		if !testkit.require_device(t, has_device()) do return
 		support.autorelease_scope()
 		device, device_ok := create_device(.METAL)
 		if !testing.expect(t, device_ok, "Metal device") do return
@@ -909,7 +682,7 @@ when BACKEND_METAL && FEATURE_LAYER_RASTER {
 		defer support.arc_release(tracker)
 		runtime_ := create()
 		map_ := map_with_images_and_source(runtime_, SIDE)
-		attach_offscreen(map_, device, 32, 32)
+		map_attach_offscreen(map_, device, 32, 32)
 
 		io_frame :: proc(surface: rawptr, on_release: mln_gpu_image_release) -> mln_gpu_image_frame {
 			return mln_gpu_image_frame {

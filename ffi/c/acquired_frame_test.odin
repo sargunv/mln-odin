@@ -538,7 +538,7 @@ acquire :: proc(t: ^testing.T, map_: mln_map, loc := #caller_location) -> mln_ac
 @(test)
 port__acquired_frame__an_exported_frame_is_read_viewed_and_released_once :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	context.allocator = support.process_allocator()
 	out := diagnostic()
 	defer free(out)
@@ -635,7 +635,7 @@ port__acquired_frame__an_exported_frame_is_read_viewed_and_released_once :: proc
 @(test)
 port__acquired_frame__a_disposed_frame_goes_back_once_its_last_view_ends :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	context.allocator = support.process_allocator()
 	out := diagnostic()
 	defer free(out)

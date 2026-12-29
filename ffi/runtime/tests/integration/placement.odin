@@ -22,7 +22,7 @@ STYLE :: `{"version":8,"transition":{"duration":0},"sources":{"points":{"type":"
 placement__the_runtime_repaints_a_map_whose_symbols_wait_for_a_placement :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	display := display_make({64, 64})
 	defer display_destroy(&display)
 	display_load_json(&display, STYLE)

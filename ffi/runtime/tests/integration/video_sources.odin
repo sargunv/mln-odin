@@ -679,7 +679,7 @@ when mln_runtime.FEATURE_VIDEO {
 	video_sources__a_frame_of_each_layout_draws_in_place :: proc(t: ^testing.T) {
 		testkit.begin(t)
 		context.allocator = support.process_allocator()
-		if !testkit.require_metal(t, has_metal_device()) do return
+		if !testkit.require_device(t, has_device()) do return
 		Case :: struct {
 			what:  string,
 			frame: mln_engine.Video_Frame,
@@ -701,7 +701,7 @@ when mln_runtime.FEATURE_VIDEO {
 	video_sources__a_change_in_video_resolution_replaces_the_displayed_frame :: proc(t: ^testing.T) {
 		testkit.begin(t)
 		context.allocator = support.process_allocator()
-		if !testkit.require_metal(t, has_metal_device()) do return
+		if !testkit.require_device(t, has_device()) do return
 		size := mln_gfx.Size{1, 1}
 		data := make([dynamic]u8)
 		append(&data, 0, 0, 0, 255)
@@ -729,7 +729,7 @@ when mln_runtime.FEATURE_VIDEO {
 	video_sources__a_player_plays_the_urls_until_its_source_goes :: proc(t: ^testing.T) {
 		testkit.begin(t)
 		context.allocator = support.process_allocator()
-		if !testkit.require_metal(t, has_metal_device()) do return
+		if !testkit.require_device(t, has_device()) do return
 		players := players_of(rgba_frame({16, 16}))
 		defer support.arc_release(players)
 		map_ := video_map(shared_players(players))
@@ -759,7 +759,7 @@ when mln_runtime.FEATURE_VIDEO {
 	video_sources__steering_a_source_that_isnt_a_video_fails :: proc(t: ^testing.T) {
 		testkit.begin(t)
 		context.allocator = support.process_allocator()
-		if !testkit.require_metal(t, has_metal_device()) do return
+		if !testkit.require_device(t, has_device()) do return
 		map_ := video_map(&players_of(rgba_frame({16, 16})).video_players)
 		defer still_map_destroy(&map_)
 		corners := [4]mln_style.Lat_Lng{ll(1.0, 0.0), ll(1.0, 1.0), ll(0.0, 1.0), ll(0.0, 0.0)}
@@ -788,7 +788,7 @@ when mln_runtime.FEATURE_VIDEO {
 	video_sources__a_video_that_doesnt_play_fails_a_still_image :: proc(t: ^testing.T) {
 		testkit.begin(t)
 		context.allocator = support.process_allocator()
-		if !testkit.require_metal(t, has_metal_device()) do return
+		if !testkit.require_device(t, has_device()) do return
 		map_ := video_map(&players_of().video_players)
 		defer still_map_destroy(&map_)
 		moved := moved_corners()
@@ -809,7 +809,7 @@ when mln_runtime.FEATURE_VIDEO {
 	video_sources__a_failed_player_rejects_the_entire_update :: proc(t: ^testing.T) {
 		testkit.begin(t)
 		context.allocator = support.process_allocator()
-		if !testkit.require_metal(t, has_metal_device()) do return
+		if !testkit.require_device(t, has_device()) do return
 		players := players_of(rgba_frame({16, 16}))
 		defer support.arc_release(players)
 		map_ := video_map(shared_players(players))
@@ -828,7 +828,7 @@ when mln_runtime.FEATURE_VIDEO {
 	video_sources__a_failure_during_seek_does_not_split_an_accepted_update :: proc(t: ^testing.T) {
 		testkit.begin(t)
 		context.allocator = support.process_allocator()
-		if !testkit.require_metal(t, has_metal_device()) do return
+		if !testkit.require_device(t, has_device()) do return
 		players := support.arc_create(Fail_On_Seek{})
 		players.video_players = {
 			owner  = &players.arc,
@@ -853,7 +853,7 @@ when mln_runtime.FEATURE_VIDEO {
 	video_sources__a_rejected_frame_fails_each_still_until_a_valid_frame_arrives :: proc(t: ^testing.T) {
 		testkit.begin(t)
 		context.allocator = support.process_allocator()
-		if !testkit.require_metal(t, has_metal_device()) do return
+		if !testkit.require_device(t, has_device()) do return
 		frame := rgba_frame({16, 16})
 		frame.size = {32, 16}
 		players := players_of(frame)
@@ -873,7 +873,7 @@ when mln_runtime.FEATURE_VIDEO {
 	video_sources__a_hidden_video_lets_a_still_finish :: proc(t: ^testing.T) {
 		testkit.begin(t)
 		context.allocator = support.process_allocator()
-		if !testkit.require_metal(t, has_metal_device()) do return
+		if !testkit.require_device(t, has_device()) do return
 		map_ := video_map(&players_of(rgba_frame({16, 16})).video_players)
 		defer still_map_destroy(&map_)
 		set_property := mln_runtime.map_set_style_layer_property
@@ -887,7 +887,7 @@ when mln_runtime.FEATURE_VIDEO {
 	video_sources__a_still_image_waits_for_the_frame_that_replaces_a_refused_one :: proc(t: ^testing.T) {
 		testkit.begin(t)
 		context.allocator = support.process_allocator()
-		if !testkit.require_metal(t, has_metal_device()) do return
+		if !testkit.require_device(t, has_device()) do return
 		Case :: struct {
 			what:            string,
 			imported_planes: bool,

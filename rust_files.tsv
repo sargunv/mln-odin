@@ -1105,7 +1105,9 @@ ffi/c/delivery_test.odin	ffi/c/src/delivery.rs
 ffi/c/diagnostic.odin	ffi/c/src/diagnostic.rs	
 ffi/c/diagnostic_test.odin	ffi/c/src/diagnostic.rs	
 ffi/c/dynamic_images.odin	ffi/c/src/dynamic_images.rs	
+ffi/c/dynamic_images_helpers_test.odin	ffi/c/src/dynamic_images.rs	
 ffi/c/dynamic_images_test.odin	ffi/c/src/dynamic_images.rs	
+ffi/c/dynamic_images_vulkan_test.odin	ffi/c/src/dynamic_images.rs	
 ffi/c/error.odin	ffi/c/src/error.rs	
 ffi/c/error_test.odin	ffi/c/src/error.rs	
 ffi/c/events.odin	ffi/c/src/events.rs	
@@ -1255,13 +1257,19 @@ ffi/runtime/tests/integration/actor_resources.odin	ffi/runtime/tests/actor/resou
 ffi/runtime/tests/integration/actor_style.odin	ffi/runtime/tests/actor/style.rs	
 ffi/runtime/tests/integration/devices.odin	ffi/runtime/tests/devices.rs	
 ffi/runtime/tests/integration/devices_metal_darwin.odin	ffi/runtime/tests/devices.rs	
+ffi/runtime/tests/integration/devices_vulkan.odin	ffi/runtime/tests/devices.rs	
 ffi/runtime/tests/integration/display.odin	ffi/runtime/tests/display.rs	
 ffi/runtime/tests/integration/driver.odin	ffi/runtime/tests/driver.rs	
 ffi/runtime/tests/integration/exported.odin	ffi/runtime/tests/exported.rs	
 ffi/runtime/tests/integration/exported_apple_darwin.odin	ffi/runtime/tests/exported.rs	
+ffi/runtime/tests/integration/exported_linux.odin	ffi/runtime/tests/exported.rs	
+ffi/runtime/tests/integration/exported_vulkan.odin	ffi/runtime/tests/exported.rs	
+ffi/runtime/tests/integration/frame_depth.odin	ffi/runtime/tests/frame_depth.rs	
+ffi/runtime/tests/integration/frame_depth_vulkan.odin	ffi/runtime/tests/frame_depth.rs	
 ffi/runtime/tests/integration/gestures.odin	ffi/runtime/tests/gestures.rs	
 ffi/runtime/tests/integration/lent_commands.odin	ffi/runtime/tests/lent_commands.rs	
 ffi/runtime/tests/integration/lent_commands_metal_darwin.odin	ffi/runtime/tests/lent_commands.rs	
+ffi/runtime/tests/integration/lent_commands_vulkan.odin	ffi/runtime/tests/lent_commands.rs	
 ffi/runtime/tests/integration/main.odin	ffi/runtime/tests/main.rs	
 ffi/runtime/tests/integration/pacing.odin	ffi/runtime/tests/pacing.rs	
 ffi/runtime/tests/integration/placement.odin	ffi/runtime/tests/placement.rs	
@@ -1272,6 +1280,7 @@ ffi/runtime/tests/integration/surfaces.odin	ffi/runtime/tests/surfaces.rs
 ffi/runtime/tests/integration/teardown.odin	ffi/runtime/tests/teardown.rs	
 ffi/runtime/tests/integration/video_sources.odin	ffi/runtime/tests/video_sources.rs	
 ffi/runtime/tests/integration/video_sources_pixel_buffers_darwin.odin	ffi/runtime/tests/video_sources.rs	
+ffi/runtime/tests/integration/vulkan_host.odin	ffi/runtime/tests/devices.rs	
 gfx/backend.odin	crates/core/gfx/src/backend.rs	
 gfx/color_mode.odin	crates/core/gfx/src/color_mode.rs	
 gfx/config.odin	crates/core/gfx/Cargo.toml	

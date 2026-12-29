@@ -2,6 +2,7 @@
 #+private file
 package mln_ffi_runtime
 
+import "core:log"
 import "core:sync"
 import "core:testing"
 import mln_engine "mln:engine"
@@ -300,9 +301,7 @@ expect_done :: proc(
 @(test)
 port__render__worker__a_barrier_wakes_for_the_update_of_the_demand_it_ends :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_service(t, mln_engine.HAS_METAL, "the Metal backend") {
-		return
-	}
+	if !testkit.require_device(t, has_device()) do return
 	// The runtime's thread frees its memory after the runtime is gone.
 	context.allocator = support.process_allocator()
 
@@ -317,7 +316,7 @@ port__render__worker__a_barrier_wakes_for_the_update_of_the_demand_it_ends :: pr
 	DEPTH :: 2
 	target := mln_engine.Map_Target_Exported {
 		size = {width = 16, height = 16},
-		ring = {depth = DEPTH, kinds = {.Io_Surface}},
+		ring = {depth = DEPTH, kinds = {.Io_Surface, .Dma_Buf, .Opaque_Fd}},
 	}
 	tx, rx := support.channel_make(bool)
 	defer support.receiver_destroy(&rx)
@@ -329,7 +328,7 @@ port__render__worker__a_barrier_wakes_for_the_update_of_the_demand_it_ends :: pr
 					sync.atomic_add_explicit((^^int)(env)^, 1, .Seq_Cst)
 				})},
 		reply_callback(support.task_make(tx, proc(tx: ^Sender, result: Reply_Result(struct {})) {
-				assert(result.err == nil || result.err.message == "No Metal device")
+				assert(result.err == nil || result.err.kind == .Unsupported)
 				assert(support.sender_send(tx^, result.err == nil))
 			}, proc(tx: ^Sender) {
 				support.sender_destroy(tx)
@@ -338,10 +337,13 @@ port__render__worker__a_barrier_wakes_for_the_update_of_the_demand_it_ends :: pr
 	attached := false
 	if attach_err == nil {
 		attached, _ = support.receiver_recv(rx)
-	} else if !testing.expect_value(t, attach_err.message, "No Metal device") {
+	} else if !testing.expect_value(t, attach_err.kind, mln_style.Error_Kind.Unsupported) {
 		return
 	}
-	if !testkit.require_metal(t, attached) do return
+	if !attached {
+		log.info("skipped: the device exports no ring")
+		return
+	}
 
 	red :: proc(map_: ^Map, reply: Reply(Applied)) -> mln_style.Error {
 		return map_set_style_json(

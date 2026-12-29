@@ -8,13 +8,14 @@
 //   maps that draw nothing. CI's backend jobs leave them out
 //   (.config/nextest.toml's `backend` profile), since no backend runs them: a
 //   test that draws belongs outside them.
-// - devices.odin
+// - devices*.odin
 // - display.odin: continuous maps that the tests draw as a display does, on a
 //   held clock.
 // - driver.odin
-// - exported.odin
+// - exported*.odin
+// - frame_depth*.odin
 // - gestures.odin
-// - lent_commands.odin: a layer that draws with the backend's own commands,
+// - lent_commands*.odin: a layer that draws with the backend's own commands,
 //   which the frame lends it.
 // - pacing.odin: sessions that a frame pacer demands frames of.
 // - placement.odin
@@ -22,4 +23,6 @@
 // - surfaces.odin
 // - teardown.odin
 // - video_sources.odin (feature: video)
+// - vulkan_host.odin: the Vulkan objects of a host that wraps its own device
+//   (feature: vulkan)
 package mln_ffi_runtime_tests_integration

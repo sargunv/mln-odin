@@ -228,7 +228,7 @@ teardown__dropping_a_runtime_waits_for_its_network_thread_that_a_request_holds :
 teardown__dropping_a_map_waits_for_its_render_target_teardown :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := default_runtime()
 	defer mln_runtime.runtime_destroy(&runtime_)
 	map_ := map_(&runtime_)
@@ -285,7 +285,7 @@ teardown__a_runtime_dropped_on_its_own_thread_ends :: proc(t: ^testing.T) {
 teardown__a_map_dropped_in_its_target_callback_ends :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := default_runtime()
 	defer mln_runtime.runtime_destroy(&runtime_)
 	map_ := map_(&runtime_)
@@ -360,7 +360,7 @@ teardown__dropping_a_released_runtime_doesnt_wait_for_its_thread :: proc(t: ^tes
 teardown__orderly_release_retires_session_wakes_before_completion :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := default_runtime()
 	defer mln_runtime.runtime_destroy(&runtime_)
 	map_ := map_(&runtime_)

@@ -130,7 +130,7 @@ surfaces__a_caller_driven_surface_session_fails_in_its_first_service :: proc(t: 
 surfaces__an_offscreen_session_keeps_its_target :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_(&runtime_)
@@ -166,7 +166,7 @@ surfaces__attach_rejects_an_empty_surface :: proc(t: ^testing.T) {
 surfaces__an_oversized_attachment_leaves_the_map_free :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_(&runtime_)

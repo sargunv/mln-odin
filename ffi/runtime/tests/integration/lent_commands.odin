@@ -7,8 +7,8 @@ package mln_ffi_runtime_tests_integration
 // under a half-transparent blue one, or over both. A host that drew hears that
 // the renderer stopped through the work the layer queues for after the GPU.
 //
-// What lent_commands_metal_darwin.odin uses of this file is private to the
-// package, the rest to the file.
+// What lent_commands_metal_darwin.odin and lent_commands_vulkan.odin use of this file is
+// private to the package, the rest to the file.
 
 import "core:fmt"
 import "core:sync"
@@ -224,9 +224,15 @@ ending_host_context_lost :: proc(lending_host: ^Lending_Host) {
 }
 
 // The backends that this platform builds.
-when mln_runtime.HAS_METAL {
+when mln_runtime.HAS_METAL && mln_runtime.HAS_VULKAN {
+	@(private = "file")
+	BACKENDS :: [?]mln_gfx.Type{.Metal, .Vulkan}
+} else when mln_runtime.HAS_METAL {
 	@(private = "file")
 	BACKENDS :: [?]mln_gfx.Type{.Metal}
+} else when mln_runtime.HAS_VULKAN {
+	@(private = "file")
+	BACKENDS :: [?]mln_gfx.Type{.Vulkan}
 } else {
 	@(private = "file")
 	BACKENDS :: [0]mln_gfx.Type{}
@@ -239,7 +245,7 @@ when mln_runtime.HAS_METAL {
 lent_commands__ending__clearing_the_data_deinitializes :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	for backend in BACKENDS {
 		runtime_ := lends_runtime_()
 		defer test_runtime_destroy(&runtime_)

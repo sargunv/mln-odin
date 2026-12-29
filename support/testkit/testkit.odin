@@ -4,7 +4,7 @@
 // - `begin`, the first line of every `@(test)` proc: the hang timeout.
 // - `require_ignored`: a test that needs more than the repository runs only
 //   when asked to.
-// - `require_metal`: skips a GPU test where the machine has no device.
+// - `require_metal`, `require_device`: skip a GPU test where the machine has no device.
 // - `vulkan_environment`, `require_vulkan`: Vulkan's driver and validation layer for
 //   the tests that draw with it, which skip where there is none (vulkan.odin).
 // - `require_service`: skips a test of a system service that the library has
@@ -76,6 +76,17 @@ require_metal :: proc(t: ^testing.T, has_device: bool, loc := #caller_location) 
 		return false
 	} else {
 		return require_service(t, false, "the Metal backend", loc)
+	}
+}
+
+// As `require_metal`, for a test that draws with the backend that the system's sessions
+// draw with by default, or that `MLN_RENDER_BACKEND` names: off macOS too, the test goes
+// on when `has_device`.
+require_device :: proc(t: ^testing.T, has_device: bool, loc := #caller_location) -> bool {
+	when ODIN_OS == .Darwin {
+		return require_metal(t, has_device, loc)
+	} else {
+		return require_service(t, has_device, "a graphics device", loc)
 	}
 }
 

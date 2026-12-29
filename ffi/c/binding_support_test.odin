@@ -71,7 +71,7 @@ binding_support__tests__the_integer_message_has_dart_s_layout :: proc(t: ^testin
 @(test)
 binding_support__tests__a_finalized_map_is_released_and_frees_its_runtime :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) {
+	if !testkit.require_device(t, has_device()) {
 		return
 	}
 	runtime_, map_ := rendered_map()
@@ -85,7 +85,7 @@ binding_support__tests__a_finalized_map_is_released_and_frees_its_runtime :: pro
 @(test)
 binding_support__tests__a_finalized_acquired_frame_is_discarded_before_or_after_its_map :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) {
+	if !testkit.require_device(t, has_device()) {
 		return
 	}
 	for map_first in ([2]bool{false, true}) {

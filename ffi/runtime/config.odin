@@ -8,8 +8,9 @@ package mln_ffi_runtime
 // The Metal backend, which sessions render with on Apple's platforms.
 FEATURE_METAL :: #config(MLN_ENGINE_METAL, true)
 
-// The Vulkan backend.
-FEATURE_VULKAN :: #config(MLN_ENGINE_VULKAN, false)
+// The Vulkan backend, on by default where sessions render with it: Linux, Android and
+// Windows.
+FEATURE_VULKAN :: #config(MLN_ENGINE_VULKAN, ODIN_OS == .Linux || ODIN_OS == .Windows)
 
 // The ambient cache, offline regions and mbtiles:// sources, in SQLite.
 FEATURE_SQLITE_CACHE :: #config(MLN_ENGINE_SQLITE_CACHE, ODIN_OS != .JS)

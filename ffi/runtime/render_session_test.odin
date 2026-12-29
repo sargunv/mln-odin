@@ -13,17 +13,14 @@ import "mln:support"
 import "mln:support/testkit"
 import "mln:sys/platform"
 
-// The text of the error with which the Metal backend's device fails on a
-// machine that has none (crates/backends/metal/src/device.rs).
-NO_METAL_DEVICE :: "No Metal device"
-
-// Whether the machine has a Metal device, which a session that is serviced
+// Whether the machine has a graphics device, which a session that is serviced
 // builds its renderer on: only a machine without one skips a test. A device
 // that fails otherwise fails the test in the attach.
-has_metal_device :: proc() -> bool {
-	device, err := mln_engine.target_device_with_backend(.Metal, mln_engine.DEVICE_OPTIONS_DEFAULT)
+@(private = "package")
+has_device :: proc() -> bool {
+	device, err := mln_engine.target_device_make(mln_engine.DEVICE_OPTIONS_DEFAULT)
 	if err != nil {
-		return err.message != NO_METAL_DEVICE
+		return err.kind != .Unsupported
 	}
 	mln_engine.target_device_destroy(&device)
 	return true
@@ -117,7 +114,7 @@ Holders :: struct {
 @(test)
 render__session__tests__a_detached_target_has_let_go_of_its_map_when_the_detach_completes :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	// The runtime's thread frees the runtime's memory after its last handle
 	// went.
 	context.allocator = support.process_allocator()

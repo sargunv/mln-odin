@@ -754,7 +754,7 @@ when FEATURE_PLUGINS {
 	@(test)
 	plugin_host__tests__projection_plugin_registers_projects_and_releases :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, has_metal_device()) {
+		if !testkit.require_device(t, has_device()) {
 			return
 		}
 		ctx := Projection_Entry_Ctx {
@@ -1350,7 +1350,7 @@ half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS)
 	@(test)
 	plugin_host__tests__frame_layer_renders_with_program_member_target_and_hit_frame :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, has_metal_device()) {
+		if !testkit.require_device(t, has_device()) {
 			return
 		}
 		defer {
@@ -1603,7 +1603,7 @@ half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS)
 	@(test)
 	plugin_host__tests__lend_and_after_gpu_report_completed_and_context_lost :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, has_metal_device()) {
+		if !testkit.require_device(t, has_device()) {
 			return
 		}
 		for abandon in ([2]bool{false, true}) {
@@ -1700,7 +1700,7 @@ half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS)
 	@(test)
 	plugin_host__tests__failed_create_instance_falls_back_cleanly :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, has_metal_device()) {
+		if !testkit.require_device(t, has_device()) {
 			return
 		}
 		builder := new_builder()
@@ -2164,7 +2164,7 @@ half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS)
 	@(test)
 	plugin_host__tests__cloned_after_gpu_pushes_and_releases_from_another_thread :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, has_metal_device()) {
+		if !testkit.require_device(t, has_device()) {
 			return
 		}
 		ctx := Cross_Thread_Entry_Ctx {
@@ -2792,7 +2792,7 @@ half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS)
 	@(test)
 	plugin_host__tests__frame_ground_height_and_view_projection_accept_zoom_32_tile_id :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, has_metal_device()) {
+		if !testkit.require_device(t, has_device()) {
 			return
 		}
 		checked := shared_create(false)

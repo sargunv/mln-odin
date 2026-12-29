@@ -262,7 +262,7 @@ poll_for_paced_frame :: proc(
 pacing__a_paced_session_draws_each_change_at_the_next_refresh :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_(&runtime_)
@@ -292,7 +292,7 @@ pacing__a_paced_session_draws_each_change_at_the_next_refresh :: proc(t: ^testin
 pacing__a_paced_session_draws_a_late_update_after_an_active_refresh :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_(&runtime_)
@@ -322,7 +322,7 @@ pacing__a_paced_session_draws_a_late_update_after_an_active_refresh :: proc(t: ^
 pacing__a_refresh_credit_spent_before_a_later_command_ran_draws_once_it_runs :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_(&runtime_)
@@ -376,7 +376,7 @@ pacing__a_refresh_credit_spent_before_a_later_command_ran_draws_once_it_runs :: 
 pacing__a_paced_session_goes_idle_after_unused_refreshes_without_spurious_results :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_(&runtime_)
@@ -412,7 +412,7 @@ pacing__a_paced_session_goes_idle_after_unused_refreshes_without_spurious_result
 pacing__a_resize_during_a_refresh_credit_renders_at_the_new_size :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_(&runtime_)
@@ -460,7 +460,7 @@ pacing__a_resize_during_a_refresh_credit_renders_at_the_new_size :: proc(t: ^tes
 pacing__stopping_pacing_or_demanding_a_frame_clears_refresh_credit_silently :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_(&runtime_)
@@ -522,7 +522,7 @@ pacing__stopping_pacing_or_demanding_a_frame_clears_refresh_credit_silently :: p
 pacing__a_new_pacer_draws_what_the_session_had_to_draw :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_(&runtime_)
@@ -543,7 +543,7 @@ pacing__a_new_pacer_draws_what_the_session_had_to_draw :: proc(t: ^testing.T) {
 pacing__a_demand_answers_what_the_session_had_to_draw :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_(&runtime_)
@@ -568,7 +568,7 @@ pacing__a_demand_answers_what_the_session_had_to_draw :: proc(t: ^testing.T) {
 pacing__a_hosts_demand_with_token_0_is_told_apart_from_the_pacers :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_(&runtime_)
@@ -595,7 +595,7 @@ pacing__a_hosts_demand_with_token_0_is_told_apart_from_the_pacers :: proc(t: ^te
 pacing__a_refresh_that_an_earlier_pacer_asked_for_demands_nothing :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_(&runtime_)
@@ -624,7 +624,7 @@ pacing__a_refresh_that_an_earlier_pacer_asked_for_demands_nothing :: proc(t: ^te
 pacing__one_pacer_serves_many_sessions_and_none_stops_one :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	stopped_map, paced_map := map_(&runtime_), map_(&runtime_)
@@ -667,7 +667,7 @@ pacing__one_pacer_serves_many_sessions_and_none_stops_one :: proc(t: ^testing.T)
 pacing__a_released_session_lets_go_of_its_pacer :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_(&runtime_)
@@ -689,7 +689,7 @@ pacing__a_released_session_lets_go_of_its_pacer :: proc(t: ^testing.T) {
 pacing__a_session_with_a_redraw_wake_takes_no_pacer :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context.allocator = support.process_allocator()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	runtime_ := support_runtime_()
 	defer test_runtime_destroy(&runtime_)
 	map_ := map_(&runtime_)
@@ -713,7 +713,7 @@ when ODIN_OS == .Darwin {
 	pacing__the_platforms_display_paces_a_session :: proc(t: ^testing.T) {
 		testkit.begin(t)
 		context.allocator = support.process_allocator()
-		if !testkit.require_metal(t, has_metal_device()) do return
+		if !testkit.require_device(t, has_device()) do return
 		runtime_ := support_runtime_()
 		defer test_runtime_destroy(&runtime_)
 		map_ := map_(&runtime_)

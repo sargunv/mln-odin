@@ -90,7 +90,7 @@ when BACKEND_METAL {
 	@(test)
 	port__render_target__a_map_presents_its_frames_to_a_layer :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, has_metal_device()) do return
+		if !testkit.require_metal(t, has_device()) do return
 		support.autorelease_scope()
 		context.allocator = support.process_allocator()
 		layer := Recording_Layer.alloc()->init()

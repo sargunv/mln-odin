@@ -635,7 +635,7 @@ logging__tests__every_event_has_its_own_target :: proc(t: ^testing.T) {
 @(test)
 logging__tests__a_library_device_logs_the_gpu_it_is_on :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	log_state_take()
 	testing.expect_value(t, set_async({}), mln_status.OK)
 	probe := probe_create("graphics device uses ")
