@@ -180,16 +180,17 @@ when FEATURE_MLT {
 		expect_one_line(t, polygon, {{0, 0}, {50, 0}, {50, 50}, {0, 0}})
 		testing.expect_value(t, mlt_feature_feature_type(line), mln_style.Feature_Type.Line_String)
 
-		// 8-bit integers read as integers; an absent value is none, and a
-		// null among the properties.
+		// 8-bit integers read as integers. An absent value reads as none and is
+		// left out of the properties.
 		expect_value(t, polygon, "small", i64(-1))
 		expect_value(t, polygon, "name", string("n"))
 		expect_no_value(t, line, "name")
 		properties := mlt_feature_properties(line)
 		defer mln_style.sorted_map_destroy(&properties)
-		if name, has_name := mln_style.sorted_map_get(&properties, "name"); testing.expect(t, has_name) {
-			_, is_null := name.(mln_style.Feature_Value_Null)
-			testing.expectf(t, is_null, "%v is not null", name^)
+		testing.expect_value(t, len(properties.keys), 1)
+		if small, has_small := mln_style.sorted_map_get(&properties, "small"); testing.expect(t, has_small) {
+			value, is_int := small.(i64)
+			testing.expectf(t, is_int && value == -2, "%v != -2", small^)
 		}
 		expect_no_value(t, line, "nothing")
 	}

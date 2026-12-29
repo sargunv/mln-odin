@@ -1458,16 +1458,15 @@ when FEATURE_MLT {
 		return values_get(&column.values, self.index)
 	}
 
-	// Every property; an absent value is a null. Returns memory from
-	// `allocator`; free it with `mln_style.sorted_map_destroy`.
+	// The properties the feature has a value for. A column without a value for this
+	// feature is left out, not given as null. Returns memory from `allocator`; free
+	// it with `mln_style.sorted_map_destroy`.
 	@(private, require_results)
 	mlt_feature_properties :: proc(self: ^Mlt_Feature, allocator := context.allocator) -> mln_style.Property_Map {
 		properties := mln_style.value_object_make(allocator)
 		for &column in self.layer.columns {
-			value: mln_style.Feature_Value = mln_style.Feature_Value_Null{}
-			if ref, ok := values_get(&column.column.values, self.index); ok {
-				value = mln_style.feature_value_from_value_ref(ref, allocator)
-			}
+			ref := values_get(&column.column.values, self.index) or_continue
+			value := mln_style.feature_value_from_value_ref(ref, allocator)
 			// The names of a layer's columns are distinct: nothing is replaced.
 			_, _ = mln_style.sorted_map_insert(&properties, strings.clone(column.name, allocator), value)
 		}
