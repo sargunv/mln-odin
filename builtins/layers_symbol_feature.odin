@@ -87,7 +87,7 @@ symbol_feature_make :: proc(
 		geometry_tile_feature = {vtable = &symbol_feature_vtable},
 		feature_type = mln_style.geometry_tile_feature_feature_type(feature),
 		id = mln_style.geometry_tile_feature_id(feature, allocator),
-		properties = mln_style.value_object_clone(mln_style.geometry_tile_feature_properties(feature), allocator),
+		properties = mln_style.geometry_tile_feature_own_properties(feature, allocator),
 		geometry = geometry,
 		allocator = allocator,
 	}

@@ -469,7 +469,7 @@ ancestor_layer_decode :: proc(
 				kind = mln_style.geometry_tile_feature_feature_type(view),
 				id = mln_style.geometry_tile_feature_id(view, allocator),
 				properties = mln_style.shared_property_map_create(
-					mln_style.value_object_clone(mln_style.geometry_tile_feature_properties(view), allocator),
+					mln_style.geometry_tile_feature_own_properties(view, allocator),
 					allocator,
 				),
 				bounds = bounds if has_points else nil,

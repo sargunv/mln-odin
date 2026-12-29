@@ -154,6 +154,8 @@ Geometry_Tile_Feature_VTable :: struct {
 	),
 	// nil: an empty map.
 	properties:     proc(f: ^Geometry_Tile_Feature) -> ^Property_Map,
+	// nil: a copy of what `properties` returns.
+	own_properties: proc(f: ^Geometry_Tile_Feature, allocator: runtime.Allocator) -> Property_Map,
 	// nil: `Identifier_Null`.
 	id:             proc(f: ^Geometry_Tile_Feature, allocator: runtime.Allocator) -> Identifier,
 	// nil: an empty collection.
@@ -201,6 +203,19 @@ geometry_tile_feature_properties :: proc(f: ^Geometry_Tile_Feature) -> ^Property
 		return f.vtable.properties(f)
 	}
 	return &empty_properties
+}
+
+// `geometry_tile_feature_properties`, owned. Returns memory from `allocator`;
+// free it with `sorted_map_destroy`.
+@(require_results)
+geometry_tile_feature_own_properties :: proc(
+	f: ^Geometry_Tile_Feature,
+	allocator := context.allocator,
+) -> Property_Map {
+	if f.vtable.own_properties != nil {
+		return f.vtable.own_properties(f, allocator)
+	}
+	return value_object_clone(geometry_tile_feature_properties(f), allocator)
 }
 
 // The feature's id; `Identifier_Null` by default. Returns memory from

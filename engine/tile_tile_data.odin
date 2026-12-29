@@ -900,6 +900,7 @@ tile_data_feature_vtable := mln_style.Geometry_Tile_Feature_VTable {
 	feature_type   = tile_data_feature_feature_type,
 	value_ref      = tile_data_feature_value_ref,
 	properties     = tile_data_feature_properties,
+	own_properties = tile_data_feature_own_properties,
 	id             = tile_data_feature_id,
 	geometries     = tile_data_feature_geometries,
 	whole_polygons = tile_data_feature_whole_polygons,
@@ -978,6 +979,22 @@ tile_data_feature_properties :: proc(f: ^mln_style.Geometry_Tile_Feature) -> ^ml
 		return mln_style.geometry_tile_feature_properties(&v.feature.geometry_tile_feature)
 	}
 	return nil
+}
+
+@(private = "file")
+tile_data_feature_own_properties :: proc(
+	f: ^mln_style.Geometry_Tile_Feature,
+	allocator: runtime.Allocator,
+) -> mln_style.Property_Map {
+	self := container_of(f, Tile_Data_Feature, "geometry_tile_feature")
+	switch &v in self.variant {
+	case Tile_Data_Feature_Mvt:
+		return mvt_feature_properties(&v.feature, allocator)
+	case Tile_Data_Feature_Mlt:
+		return mlt_feature_properties(&v.feature, allocator)
+	case Tile_Data_Feature_Features, Tile_Data_Feature_Cut, Tile_Data_Feature_Transformed:
+	}
+	return mln_style.value_object_clone(tile_data_feature_properties(f), allocator)
 }
 
 @(private = "file")
