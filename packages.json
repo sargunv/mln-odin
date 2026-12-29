@@ -529,6 +529,7 @@
       "gfx",
       "support",
       "support/testkit",
+      "third_party/brotli_decompressor",
       "third_party/gpu_allocator"
     ],
     "test_only": ["support/testkit"]
@@ -1118,6 +1119,20 @@
       "support/testkit",
       "third_party/raw_window_handle",
       "third_party/raw_window_metal"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "backends/vulkan/tests/unit",
+    "kind": "backend",
+    "layer": 7,
+    "depends_on": [
+      "support",
+      "backends/glsl",
+      "backends/vulkan",
+      "builtins",
+      "gfx",
+      "support/testkit"
     ],
     "test_only": ["support/testkit"]
   },
