@@ -360,6 +360,7 @@ Its URL takes `style=<a key of styles.json, or a style's URL>`, `debug` to show 
 long the frames take, and the camera, `#zoom/latitude/longitude[/bearing/pitch]`. A
 browser without WebGPU gets a message instead of the map. The module runs in a Web
 Worker of its own and lays out the tiles there, between the frames.
+`.github/workflows/pages.yml` deploys the page to GitHub Pages.
 
 ## The C library
 

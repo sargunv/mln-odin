@@ -1,0 +1,55 @@
+name: pages
+
+# Builds the map page (`mise run web --release`) and deploys it to GitHub Pages.
+# The repository's Pages settings must name GitHub Actions as the source.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+# One run at a time. A newer push takes the place of one that waits, and a run
+# in progress finishes.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # No cache: what another workflow saved could end up in the page.
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          install_args: odin conda:lld aqua:WebAssembly/binaryen
+          cache: "false"
+
+      # Without the tools and the test data that the page doesn't need.
+      - run: mise run --no-deps --skip-tools web --release
+
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: target/release/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      pages: write # Publishes the page.
+      id-token: write # Proves to Pages which workflow does.
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
