@@ -22,5 +22,7 @@ Java_mlnodin_TestHost_run(JNIEnv* env, jclass host, jobjectArray arguments) {
     jobject argument = (*env)->GetObjectArrayElement(env, arguments, i);
     argv[i] = (char*)(*env)->GetStringUTFChars(env, argument, NULL);
   }
-  return main(count, argv);
+  // As the C runtime does for a program. The Java VM may end the process at once
+  // instead, with neither the exit handlers nor what stdout has buffered.
+  exit(main(count, argv));
 }
