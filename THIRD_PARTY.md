@@ -34,7 +34,6 @@ about them.
 | `third_party/font_types`            | `font-types` 0.12.7                     | MIT OR Apache-2.0                                       | <https://github.com/googlefonts/fontations>           |
 | `third_party/fsst`                  | `fsst-rs` 0.7.0                         | Apache-2.0                                              | <https://github.com/spiraldb/fsst>                    |
 | `third_party/geo_index`             | `geo-index` 0.4.0                       | MIT OR Apache-2.0                                       | <https://github.com/kylebarron/geo-index>             |
-| `third_party/geo_straight_skeleton` | `geo-straight-skeleton` 0.1.1           | MIT OR Apache-2.0                                       | <https://github.com/Arinko-inc/geo-straight-skeleton> |
 | `third_party/geo_types`             | `geo-types` 0.7.21                      | MIT OR Apache-2.0                                       | <https://github.com/georust/geo>                      |
 | `third_party/geojson`               | `geojson` 1.0.0                         | MIT OR Apache-2.0                                       | <https://github.com/georust/geojson>                  |
 | `third_party/glam`                  | `glam` 0.34.4                           | MIT OR Apache-2.0                                       | <https://github.com/bitshifter/glam-rs>               |
@@ -111,6 +110,7 @@ mln-rs itself has code from projects that aren't crates, and so does its port:
 | ---------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
 | `builtins` | Mapbox's polylabel                                                                                                     | ISC, [`LICENSE-ISC-polylabel`](upstream/crates/core/builtins/LICENSE-ISC-polylabel)          |
 | `builtins` | Mapbox's geojson-vt and supercluster                                                                                   | ISC, [`LICENSE-ISC-geojson-vt`](upstream/crates/core/builtins/LICENSE-ISC-geojson-vt)        |
+| `builtins` | Arinko's [geo-straight-skeleton](https://github.com/Arinko-inc/geo-straight-skeleton) 0.1.1                            | MIT, [`LICENSE-MIT`](upstream/crates/core/builtins/LICENSE-MIT)                              |
 | `style`    | Mapbox's geometry.hpp and feature.hpp                                                                                  | ISC, [`LICENSE-ISC`](upstream/crates/core/style/LICENSE-ISC)                                 |
 | `style`    | Apple's `UnitBezier`                                                                                                   | BSD 2-Clause, in [`unitbezier.odin`](style/unitbezier.odin)                                  |
 | `style`    | The [style spec](https://github.com/maplibre/maplibre-style-spec)'s `v8.json`, which its properties are generated from | BSD 3-Clause, [`LICENSE.txt`](third_party/mlt_core/licenses/maplibre-style-spec/LICENSE.txt) |

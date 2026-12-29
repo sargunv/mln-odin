@@ -5,7 +5,6 @@ package mln_builtins
 @(require) import "core:slice" // feature: layer-fill-extrusion
 @(require) import mln_style "mln:style" // feature: layer-fill-extrusion
 @(require) import "mln:support" // feature: layer-fill-extrusion
-@(require) import geo_straight_skeleton "mln:third_party/geo_straight_skeleton" // feature: layer-fill-extrusion
 @(require) import glam "mln:third_party/glam" // feature: layer-fill-extrusion
 
 // The roofs over a polygon's straight skeleton, where each edge's slope
@@ -165,7 +164,8 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	// Makes `along` whether each point of `ring` is along a wall rather than
 	// at a corner: a copy of the point before it, or on the wall between the
 	// points on either side of it and its copies, and on the wall between the
-	// corners on either side. The same points whichever the ring starts at.
+	// corners on either side. If too few corners are left, only the copies are
+	// along. The same points whichever the ring starts at.
 	@(private = "file")
 	mark_walls :: proc(ring: [][2]f64, along: ^[dynamic]bool) {
 		// The nearest point around the ring from point `i`, `step` at a time,
@@ -180,6 +180,15 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 			return {}, false
 		}
 
+		is_copy :: proc(ring: [][2]f64, i: int) -> bool {
+			return ring[i] == ring[(i + len(ring) - 1) % len(ring)]
+		}
+		only_copies :: proc(ring: [][2]f64, along: []bool) {
+			for &is_along, i in along {
+				is_along = is_copy(ring, i)
+			}
+		}
+
 		count := len(ring)
 		clear(along)
 		resize(along, count)
@@ -187,13 +196,13 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 			before, has_before := beside(ring, i, count - 1)
 			after, has_after := beside(ring, i, 1)
 			between := has_before && has_after && on_wall(ring[i], before, after)
-			along[i] = ring[i] == ring[(i + count - 1) % count] || between
+			along[i] = is_copy(ring, i) || between
 		}
 		// The points between two corners that aren't all on the wall from one to
-		// the other, as those around a bend, are corners too.
+		// the other, as those around a bend, are corners too, but for copies.
 		first, ok := slice.linear_search(along[:], false)
 		if !ok {
-			slice.fill(along[:], false)
+			only_copies(ring, along[:])
 			return
 		}
 		from := first
@@ -212,7 +221,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 			}
 			if !all_on_wall {
 				for i := (from + 1) % count; i != to && i != from; i = (i + 1) % count {
-					along[i] = false
+					along[i] = is_copy(ring, i)
 				}
 			}
 			from = to
@@ -225,7 +234,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 			corners += int(!is_along)
 		}
 		if corners < 3 {
-			slice.fill(along[:], false)
+			only_copies(ring, along[:])
 		}
 	}
 
@@ -315,9 +324,10 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	// `scratch_destroy`.
 	@(private)
 	Scratch :: struct {
-		// The rings that the skeleton is of, and each of their points, one ring
-		// after another. The rings are Owned, each from the list's allocator.
-		rings:        [dynamic][dynamic][2]f64,
+		// The corners of the rings that the skeleton is of, one ring after
+		// another, and where each ring ends.
+		ring_points:  [dynamic][2]f64, // Owned.
+		ring_ends:    [dynamic]int, // Owned.
 		corners:      [dynamic]Corner, // Owned.
 		// Whether each point of a ring is along a wall.
 		along:        [dynamic]bool, // Owned.
@@ -332,6 +342,8 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		// The faces' corners, one face after another, and where each face ends.
 		face_corners: [dynamic]Surface_Polygon_Point, // Owned.
 		face_ends:    [dynamic]int, // Owned.
+		solver:       Wavefront_Solver, // Owned.
+		skeleton:     Skeleton_Out, // Owned.
 	}
 
 	// Empty lists, which grow in memory from `allocator`. Free it with
@@ -339,7 +351,8 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	@(private, require_results)
 	scratch_default :: proc(allocator := context.allocator) -> Scratch {
 		return {
-			rings = make([dynamic][dynamic][2]f64, allocator),
+			ring_points = make([dynamic][2]f64, allocator),
+			ring_ends = make([dynamic]int, allocator),
 			corners = make([dynamic]Corner, allocator),
 			along = make([dynamic]bool, allocator),
 			gables = make([dynamic]Gable, allocator),
@@ -348,15 +361,15 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 			tops = make([dynamic]Maybe(int), allocator),
 			face_corners = make([dynamic]Surface_Polygon_Point, allocator),
 			face_ends = make([dynamic]int, allocator),
+			solver = wavefront_solver_default(allocator),
+			skeleton = skeleton_out_default(allocator),
 		}
 	}
 
 	@(private)
 	scratch_destroy :: proc(self: ^Scratch) {
-		for ring in self.rings {
-			delete(ring)
-		}
-		delete(self.rings)
+		delete(self.ring_points)
+		delete(self.ring_ends)
 		delete(self.corners)
 		delete(self.along)
 		delete(self.gables)
@@ -365,6 +378,8 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		delete(self.tops)
 		delete(self.face_corners)
 		delete(self.face_ends)
+		wavefront_solver_destroy(&self.solver)
+		skeleton_out_destroy(&self.skeleton)
 		self^ = {}
 	}
 
@@ -386,18 +401,17 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		return buf[:count]
 	}
 
-	// Makes `self.rings` the corners of `footprint`'s rings, and
-	// `self.corners` each of them.
+	// Makes `self.ring_points` the corners of `footprint`'s rings, which end at
+	// `self.ring_ends`, and `self.corners` what each of them is.
 	@(private = "file")
 	scratch_find_corners :: proc(self: ^Scratch, footprint: ^Footprint) {
 		clear(&self.corners)
-		rings_resize(&self.rings, len(footprint.ring_ends))
+		clear(&self.ring_points)
+		clear(&self.ring_ends)
 		start := 0
 		it := footprint_rings(footprint)
-		for &ring in self.rings {
-			points := footprint_rings_next(&it) or_break
+		for points in footprint_rings_next(&it) {
 			mark_walls(points, &self.along)
-			clear(&ring)
 			first := len(self.corners)
 			for point, i in points {
 				if self.along[i] {
@@ -408,7 +422,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 					&self.corners,
 					Corner{point = start + i, previous = max(at - 1, 0), next = at + 1, ring = {start, len(points)}},
 				)
-				append(&ring, point)
+				append(&self.ring_points, point)
 			}
 			last := max(len(self.corners) - 1, 0)
 			if first < len(self.corners) {
@@ -417,6 +431,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 			if last < len(self.corners) && last >= first {
 				self.corners[last].next = first
 			}
+			append(&self.ring_ends, len(self.ring_points))
 			start += len(points)
 		}
 	}
@@ -429,8 +444,8 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	// the two faces that meet along the ridge. Those faces run on to the
 	// wall, along the ridge's line.
 	@(private = "file")
-	scratch_find_gables :: proc(self: ^Scratch, skeleton: ^geo_straight_skeleton.Skeleton, footprint: ^Footprint) {
-		position :: proc(skeleton: ^geo_straight_skeleton.Skeleton, i: int) -> (position_: [2]f64, ok: bool) {
+	scratch_find_gables :: proc(self: ^Scratch, skeleton: ^Skeleton_Out, footprint: ^Footprint) {
+		position :: proc(skeleton: ^Skeleton_Out, i: int) -> (position_: [2]f64, ok: bool) {
 			if i < 0 || i >= len(skeleton.vertices) {
 				return {}, false
 			}
@@ -443,30 +458,32 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 			return depth * support.clamp_nan(along, 0.0, 1.0)
 		}
 
-		for face, k in skeleton.faces {
-			if len(face.vertices) != 3 {
+		for edge, k in skeleton.face_edges {
+			vertices := skeleton_out_face_vertices(skeleton, k)
+			if len(vertices) != 3 {
 				continue
 			}
-			end, apex, start := face.vertices[0], face.vertices[1], face.vertices[2]
-			forward := face.edge.start == k
+			end, apex, start := vertices[0], vertices[1], vertices[2]
+			forward := edge.start == k
 			corner := self.corners[k]
 			before, after := corner.next, corner.previous
 			if forward {
 				before, after = corner.previous, corner.next
 			}
-			if before >= len(skeleton.faces) || after >= len(skeleton.faces) {
+			if before >= len(skeleton.face_edges) || after >= len(skeleton.face_edges) {
 				continue
 			}
-			face_before, face_after := skeleton.faces[before], skeleton.faces[after]
+			face_before := skeleton_out_face_vertices(skeleton, before)
+			face_after := skeleton_out_face_vertices(skeleton, after)
 			// The ridge is the one arc from the apex beside the triangle's
 			// own, between the faces on either side.
-			count_after := len(face_after.vertices)
-			if len(face_before.vertices) < 4 || count_after < 4 {
+			count_after := len(face_after)
+			if len(face_before) < 4 || count_after < 4 {
 				continue
 			}
-			from, up, ridge := face_before.vertices[0], face_before.vertices[1], face_before.vertices[2]
-			ridge_back := face_after.vertices[count_after - 3]
-			down, to := face_after.vertices[count_after - 2], face_after.vertices[count_after - 1]
+			from, up, ridge := face_before[0], face_before[1], face_before[2]
+			ridge_back := face_after[count_after - 3]
+			down, to := face_after[count_after - 2], face_after[count_after - 1]
 			if from != start || up != apex || down != apex || to != end || ridge != ridge_back {
 				continue
 			}
@@ -474,7 +491,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 			b := position(skeleton, end) or_continue
 			apex_at := position(skeleton, apex) or_continue
 			ridge_at := position(skeleton, ridge) or_continue
-			wall_before := position(skeleton, face_before.edge.start) or_continue
+			wall_before := position(skeleton, skeleton.face_edges[before].start) or_continue
 			// Where the ridge's line meets the wall, past the apex.
 			along_ridge, across_wall := apex_at - ridge_at, b - a
 			turn := linalg.cross(along_ridge, across_wall)
@@ -526,7 +543,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	@(private = "file", require_results)
 	scratch_find_faces :: proc(
 		self: ^Scratch,
-		skeleton: ^geo_straight_skeleton.Skeleton,
+		skeleton: ^Skeleton_Out,
 		footprint: ^Footprint,
 	) -> (
 		run: f64,
@@ -534,14 +551,15 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	) {
 		clear(&self.face_corners)
 		clear(&self.face_ends)
-		for face, k in skeleton.faces {
+		for edge, k in skeleton.face_edges {
 			ends := self.ends[k]
 			if ends.gable {
 				append(&self.face_ends, len(self.face_corners))
 				continue
 			}
-			last := max(len(face.vertices) - 1, 0)
-			for vertex, i in face.vertices {
+			vertices := skeleton_out_face_vertices(skeleton, k)
+			last := max(len(vertices) - 1, 0)
+			for vertex, i in vertices {
 				// A gable's top in place of the apex of its face, with the
 				// points along its wall on this face's side of the top.
 				gable: Gable
@@ -559,13 +577,13 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 					append(&self.face_corners, Surface_Polygon_Point{corner.xy, corner.z})
 					continue
 				}
-				if gable.face >= len(skeleton.faces) {
+				if gable.face >= len(skeleton.face_edges) {
 					return 0, false
 				}
 				if !first_half {
 					append(&self.face_corners, Surface_Polygon_Point{gable.top, gable.depth})
 				}
-				along := wall(self.corners[:], gable.face, skeleton.faces[gable.face].edge.start == gable.face)
+				along := wall(self.corners[:], gable.face, skeleton.face_edges[gable.face].start == gable.face)
 				for n in 0 ..< along.count {
 					at := wall_next(&along) or_break
 					if first_half == (n < gable.before) {
@@ -577,7 +595,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 				}
 			}
 			// The points along the face's own wall, which are at the eaves.
-			own := wall(self.corners[:], k, face.edge.start == k)
+			own := wall(self.corners[:], k, edge.start == k)
 			for at in wall_next(&own) {
 				append(&self.face_corners, Surface_Polygon_Point{footprint.points[at], 0.0})
 			}
@@ -606,18 +624,15 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 			return false
 		}
 		scratch_find_corners(self, footprint)
-		skeleton, err := geo_straight_skeleton.skeleton_build(self.rings[:])
-		if err != nil {
-			return false
-		}
-		defer geo_straight_skeleton.skeleton_destroy(&skeleton)
-		if len(skeleton.faces) != len(self.corners) || len(skeleton.vertices) < len(self.corners) {
+		skeleton := &self.skeleton
+		wavefront_solver_build(&self.solver, self.ring_points[:], self.ring_ends[:], skeleton) or_return
+		if len(skeleton.face_edges) != len(self.corners) || len(skeleton.vertices) < len(self.corners) {
 			return false
 		}
 
 		clear(&self.gables)
 		clear(&self.ends)
-		resize(&self.ends, len(skeleton.faces))
+		resize(&self.ends, len(skeleton.face_edges))
 		clear(&self.depths)
 		resize(&self.depths, len(footprint.points))
 		clear(&self.tops)
@@ -634,10 +649,10 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 			}
 		}
 		if closed && (shape == .Gabled || shape == .Gambrel) {
-			scratch_find_gables(self, &skeleton, footprint)
+			scratch_find_gables(self, skeleton, footprint)
 		}
 		// How far in from the eaves the roof's top is.
-		run := scratch_find_faces(self, &skeleton, footprint) or_return
+		run := scratch_find_faces(self, skeleton, footprint) or_return
 		if !support.is_finite(run) || run < MIN_RUN {
 			return false
 		}
@@ -647,19 +662,18 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		// is, is how far it is from the edge.
 		corners := make([dynamic]Surface_Polygon_Point, 0, 8, context.temp_allocator)
 		start := 0
-		for face, k in skeleton.faces {
+		for edge, k in skeleton.face_edges {
 			end := self.face_ends[k]
 			clear(&corners)
 			for corner in self.face_corners[start:end] {
 				append(&corners, Surface_Polygon_Point{corner.point, corner.level / run})
 			}
 			start = end
-			from, to := face.edge.start, face.edge.end
-			if from < 0 || from >= len(skeleton.vertices) || to < 0 || to >= len(skeleton.vertices) {
+			if edge.start >= len(skeleton.vertices) || edge.end >= len(skeleton.vertices) {
 				return false
 			}
-			foot := skeleton.vertices[from].xy
-			along := glam.d_vec2_try_normalize(skeleton.vertices[to].xy - foot) or_continue
+			foot := skeleton.vertices[edge.start].xy
+			along := glam.d_vec2_try_normalize(skeleton.vertices[edge.end].xy - foot) or_continue
 			if len(corners) < 3 {
 				continue
 			}

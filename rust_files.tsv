@@ -270,6 +270,8 @@ builtins/layers_fill_extrusion_roof_frame_test.odin	crates/core/builtins/src/lay
 builtins/layers_fill_extrusion_roof_planes.odin	crates/core/builtins/src/layers/fill_extrusion/roof/planes.rs	
 builtins/layers_fill_extrusion_roof_radial.odin	crates/core/builtins/src/layers/fill_extrusion/roof/radial.rs	
 builtins/layers_fill_extrusion_roof_skeleton.odin	crates/core/builtins/src/layers/fill_extrusion/roof/skeleton.rs	
+builtins/layers_fill_extrusion_roof_straight_skeleton.odin	crates/core/builtins/src/layers/fill_extrusion/roof/straight_skeleton.rs	
+builtins/layers_fill_extrusion_roof_straight_skeleton_test.odin	crates/core/builtins/src/layers/fill_extrusion/roof/straight_skeleton.rs	
 builtins/layers_fill_extrusion_roof_test.odin	crates/core/builtins/src/layers/fill_extrusion/roof/tests.rs	
 builtins/layers_fill_extrusion_ubo.odin	crates/core/builtins/src/layers/fill_extrusion/ubo.rs	
 builtins/layers_fill_extrusion_wgsl.odin	crates/core/builtins/src/layers/fill_extrusion/wgsl.rs	
@@ -2082,13 +2084,6 @@ third_party/geo_index/rtree_trait_test.odin	geo-index 0.4.0 src/rtree/sort/util.
 third_party/geo_index/rtree_trait_test.odin	geo-index 0.4.0 src/test/integration.rs	MIT OR Apache-2.0
 third_party/geo_index/rtree_util.odin	geo-index 0.4.0 src/rtree/util.rs	MIT OR Apache-2.0
 third_party/geo_index/type.odin	geo-index 0.4.0 src/type.rs	MIT OR Apache-2.0
-third_party/geo_straight_skeleton/engine.odin	geo-straight-skeleton 0.1.1 src/engine.rs	MIT OR Apache-2.0
-third_party/geo_straight_skeleton/faces.odin	geo-straight-skeleton 0.1.1 src/faces.rs	MIT OR Apache-2.0
-third_party/geo_straight_skeleton/geom.odin	geo-straight-skeleton 0.1.1 src/geom.rs	MIT OR Apache-2.0
-third_party/geo_straight_skeleton/input.odin	geo-straight-skeleton 0.1.1 src/input.rs	MIT OR Apache-2.0
-third_party/geo_straight_skeleton/lib.odin	geo-straight-skeleton 0.1.1 src/lib.rs	MIT OR Apache-2.0
-third_party/geo_straight_skeleton/queue.odin	geo-straight-skeleton 0.1.1 src/queue.rs	MIT OR Apache-2.0
-third_party/geo_straight_skeleton/queue_test.odin	geo-straight-skeleton 0.1.1 src/queue.rs	MIT OR Apache-2.0
 third_party/geo_types/geometry.odin	geo-types 0.7.21 src/geometry/mod.rs	MIT OR Apache-2.0
 third_party/geo_types/geometry_geometry_collection.odin	geo-types 0.7.21 src/geometry/geometry_collection.rs	MIT OR Apache-2.0
 third_party/geo_types/geometry_line.odin	geo-types 0.7.21 src/geometry/line.rs	MIT OR Apache-2.0
@@ -3378,7 +3373,6 @@ fearless_simd	1.4.0	Apache-2.0 OR MIT	third_party/vello_common/licenses/fearless
 font-types	0.12.7	MIT OR Apache-2.0	third_party/font_types/LICENSE-APACHE third_party/font_types/LICENSE-MIT	
 fsst-rs	0.7.0	Apache-2.0	third_party/fsst/LICENSE	
 geo-index	0.4.0	MIT OR Apache-2.0	third_party/geo_index/LICENSE_APACHE third_party/geo_index/LICENSE_MIT	
-geo-straight-skeleton	0.1.1	MIT OR Apache-2.0	third_party/geo_straight_skeleton/LICENSE-APACHE third_party/geo_straight_skeleton/LICENSE-MIT	
 geo-types	0.7.21	MIT OR Apache-2.0	third_party/geo_types/LICENSE-APACHE third_party/geo_types/LICENSE-MIT	
 geojson	1.0.0	MIT OR Apache-2.0	third_party/geojson/LICENSE-APACHE third_party/geojson/LICENSE-MIT	
 glam	0.34.4	MIT OR Apache-2.0	third_party/glam/LICENSE-APACHE third_party/glam/LICENSE-MIT	

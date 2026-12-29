@@ -199,13 +199,6 @@
     "test_only": ["support/testkit", "sys/platform"]
   },
   {
-    "dir": "third_party/geo_straight_skeleton",
-    "kind": "dep",
-    "layer": 1,
-    "depends_on": ["support", "support/testkit"],
-    "test_only": ["support/testkit"]
-  },
-  {
     "dir": "third_party/geo_types",
     "kind": "dep",
     "layer": 1,
@@ -1045,7 +1038,6 @@
       "third_party/earcut",
       "third_party/fast_mvt",
       "third_party/geo_index",
-      "third_party/geo_straight_skeleton",
       "third_party/geo_types",
       "third_party/geojson",
       "third_party/glam",
@@ -1308,7 +1300,6 @@
       "third_party/earcut",
       "third_party/fast_mvt",
       "third_party/geo_index",
-      "third_party/geo_straight_skeleton",
       "third_party/geo_types",
       "third_party/geojson",
       "third_party/glam",

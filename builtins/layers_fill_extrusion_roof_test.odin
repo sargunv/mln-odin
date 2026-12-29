@@ -50,6 +50,13 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		return ring({{x, y}, {x + width, y}, {x + width, y + depth}, {x, y + depth}})
 	}
 
+	// A rectangle that goes around the other way, as a hole does.
+	courtyard :: proc(x, y, width, depth: i16) -> mln_style.Geometry_Coordinates {
+		hole := rectangle(x, y, width, depth)
+		slice.reverse(hole[:])
+		return hole
+	}
+
 	l_shape :: proc() -> mln_style.Geometry_Coordinates {
 		return ring({{100, 100}, {300, 100}, {300, 180}, {180, 180}, {180, 300}, {100, 300}})
 	}
@@ -275,10 +282,12 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 			append(&rings, rectangle(7, 11, 201, 101))
 		case "l shape":
 			append(&rings, l_shape())
+		case "u shape":
+			append(&rings, ring({{0, 0}, {300, 0}, {300, 200}, {220, 200}, {220, 80}, {80, 80}, {80, 200}, {0, 200}}))
 		case "courtyard":
-			hole := rectangle(200, 200, 100, 100)
-			slice.reverse(hole[:])
-			append(&rings, rectangle(100, 100, 300, 300), hole)
+			append(&rings, rectangle(100, 100, 300, 300), courtyard(200, 200, 100, 100))
+		case "two courtyards":
+			append(&rings, rectangle(0, 0, 400, 200), courtyard(40, 40, 100, 120), courtyard(240, 50, 100, 110))
 		case "turned":
 			append(&rings, ring({{100, 40}, {260, 160}, {200, 240}, {40, 120}}))
 		// Their steepest faces are narrower than a tile unit.
@@ -321,7 +330,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_01_Skillion__polygon_1___rectangle__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_01_Skillion__polygon_01___rectangle__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -329,7 +338,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_01_Skillion__polygon_2___oddrectangle__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_01_Skillion__polygon_02___oddrectangle__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -337,7 +346,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_01_Skillion__polygon_3___lshape__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_01_Skillion__polygon_03___lshape__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -345,7 +354,15 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_01_Skillion__polygon_4___courtyard__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_01_Skillion__polygon_04___ushape__ :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		a_roof_closes_the_top_of_its_walls(t, .Skillion, "u shape")
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_01_Skillion__polygon_05___courtyard__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -353,7 +370,15 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_01_Skillion__polygon_5___turned__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_01_Skillion__polygon_06___twocourtyards__ :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		a_roof_closes_the_top_of_its_walls(t, .Skillion, "two courtyards")
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_01_Skillion__polygon_07___turned__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -361,7 +386,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_01_Skillion__polygon_6___octagon__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_01_Skillion__polygon_08___octagon__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -369,7 +394,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_01_Skillion__polygon_7___small__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_01_Skillion__polygon_09___small__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -377,7 +402,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_01_Skillion__polygon_8___tiny__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_01_Skillion__polygon_10___tiny__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -385,7 +410,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_02_Gabled__polygon_1___rectangle__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_02_Gabled__polygon_01___rectangle__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -393,7 +418,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_02_Gabled__polygon_2___oddrectangle__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_02_Gabled__polygon_02___oddrectangle__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -401,7 +426,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_02_Gabled__polygon_3___lshape__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_02_Gabled__polygon_03___lshape__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -409,7 +434,15 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_02_Gabled__polygon_4___courtyard__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_02_Gabled__polygon_04___ushape__ :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		a_roof_closes_the_top_of_its_walls(t, .Gabled, "u shape")
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_02_Gabled__polygon_05___courtyard__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -417,7 +450,15 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_02_Gabled__polygon_5___turned__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_02_Gabled__polygon_06___twocourtyards__ :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		a_roof_closes_the_top_of_its_walls(t, .Gabled, "two courtyards")
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_02_Gabled__polygon_07___turned__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -425,7 +466,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_02_Gabled__polygon_6___octagon__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_02_Gabled__polygon_08___octagon__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -433,7 +474,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_02_Gabled__polygon_7___small__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_02_Gabled__polygon_09___small__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -441,7 +482,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_02_Gabled__polygon_8___tiny__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_02_Gabled__polygon_10___tiny__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -449,7 +490,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_03_Hipped__polygon_1___rectangle__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_03_Hipped__polygon_01___rectangle__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -457,7 +498,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_03_Hipped__polygon_2___oddrectangle__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_03_Hipped__polygon_02___oddrectangle__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -465,7 +506,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_03_Hipped__polygon_3___lshape__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_03_Hipped__polygon_03___lshape__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -473,7 +514,15 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_03_Hipped__polygon_4___courtyard__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_03_Hipped__polygon_04___ushape__ :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		a_roof_closes_the_top_of_its_walls(t, .Hipped, "u shape")
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_03_Hipped__polygon_05___courtyard__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -481,7 +530,15 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_03_Hipped__polygon_5___turned__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_03_Hipped__polygon_06___twocourtyards__ :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		a_roof_closes_the_top_of_its_walls(t, .Hipped, "two courtyards")
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_03_Hipped__polygon_07___turned__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -489,7 +546,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_03_Hipped__polygon_6___octagon__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_03_Hipped__polygon_08___octagon__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -497,7 +554,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_03_Hipped__polygon_7___small__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_03_Hipped__polygon_09___small__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -505,7 +562,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_03_Hipped__polygon_8___tiny__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_03_Hipped__polygon_10___tiny__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -513,7 +570,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_04_HalfHipped__polygon_1___rectangle__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_04_HalfHipped__polygon_01___rectangle__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -521,7 +578,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_04_HalfHipped__polygon_2___oddrectangle__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_04_HalfHipped__polygon_02___oddrectangle__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -529,7 +586,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_04_HalfHipped__polygon_3___lshape__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_04_HalfHipped__polygon_03___lshape__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -537,7 +594,15 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_04_HalfHipped__polygon_4___courtyard__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_04_HalfHipped__polygon_04___ushape__ :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		a_roof_closes_the_top_of_its_walls(t, .Half_Hipped, "u shape")
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_04_HalfHipped__polygon_05___courtyard__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -545,7 +610,15 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_04_HalfHipped__polygon_5___turned__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_04_HalfHipped__polygon_06___twocourtyards__ :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		a_roof_closes_the_top_of_its_walls(t, .Half_Hipped, "two courtyards")
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_04_HalfHipped__polygon_07___turned__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -553,7 +626,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_04_HalfHipped__polygon_6___octagon__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_04_HalfHipped__polygon_08___octagon__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -561,7 +634,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_04_HalfHipped__polygon_7___small__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_04_HalfHipped__polygon_09___small__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -569,7 +642,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_04_HalfHipped__polygon_8___tiny__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_04_HalfHipped__polygon_10___tiny__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -577,7 +650,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_05_Pyramidal__polygon_1___rectangle__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_05_Pyramidal__polygon_01___rectangle__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -585,7 +658,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_05_Pyramidal__polygon_2___oddrectangle__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_05_Pyramidal__polygon_02___oddrectangle__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -593,7 +666,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_05_Pyramidal__polygon_3___lshape__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_05_Pyramidal__polygon_03___lshape__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -601,7 +674,15 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_05_Pyramidal__polygon_4___courtyard__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_05_Pyramidal__polygon_04___ushape__ :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		a_roof_closes_the_top_of_its_walls(t, .Pyramidal, "u shape")
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_05_Pyramidal__polygon_05___courtyard__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -609,7 +690,15 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_05_Pyramidal__polygon_5___turned__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_05_Pyramidal__polygon_06___twocourtyards__ :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		a_roof_closes_the_top_of_its_walls(t, .Pyramidal, "two courtyards")
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_05_Pyramidal__polygon_07___turned__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -617,7 +706,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_05_Pyramidal__polygon_6___octagon__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_05_Pyramidal__polygon_08___octagon__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -625,7 +714,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_05_Pyramidal__polygon_7___small__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_05_Pyramidal__polygon_09___small__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -633,7 +722,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_05_Pyramidal__polygon_8___tiny__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_05_Pyramidal__polygon_10___tiny__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -641,7 +730,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_06_Mansard__polygon_1___rectangle__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_06_Mansard__polygon_01___rectangle__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -649,7 +738,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_06_Mansard__polygon_2___oddrectangle__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_06_Mansard__polygon_02___oddrectangle__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -657,7 +746,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_06_Mansard__polygon_3___lshape__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_06_Mansard__polygon_03___lshape__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -665,7 +754,15 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_06_Mansard__polygon_4___courtyard__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_06_Mansard__polygon_04___ushape__ :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		a_roof_closes_the_top_of_its_walls(t, .Mansard, "u shape")
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_06_Mansard__polygon_05___courtyard__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -673,7 +770,15 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_06_Mansard__polygon_5___turned__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_06_Mansard__polygon_06___twocourtyards__ :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		a_roof_closes_the_top_of_its_walls(t, .Mansard, "two courtyards")
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_06_Mansard__polygon_07___turned__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -681,7 +786,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_06_Mansard__polygon_6___octagon__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_06_Mansard__polygon_08___octagon__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -689,7 +794,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_06_Mansard__polygon_7___small__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_06_Mansard__polygon_09___small__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -697,7 +802,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_06_Mansard__polygon_8___tiny__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_06_Mansard__polygon_10___tiny__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -705,7 +810,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_07_Gambrel__polygon_1___rectangle__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_07_Gambrel__polygon_01___rectangle__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -713,7 +818,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_07_Gambrel__polygon_2___oddrectangle__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_07_Gambrel__polygon_02___oddrectangle__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -721,7 +826,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_07_Gambrel__polygon_3___lshape__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_07_Gambrel__polygon_03___lshape__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -729,7 +834,15 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_07_Gambrel__polygon_4___courtyard__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_07_Gambrel__polygon_04___ushape__ :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		a_roof_closes_the_top_of_its_walls(t, .Gambrel, "u shape")
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_07_Gambrel__polygon_05___courtyard__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -737,7 +850,15 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_07_Gambrel__polygon_5___turned__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_07_Gambrel__polygon_06___twocourtyards__ :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		a_roof_closes_the_top_of_its_walls(t, .Gambrel, "two courtyards")
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_07_Gambrel__polygon_07___turned__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -745,7 +866,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_07_Gambrel__polygon_6___octagon__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_07_Gambrel__polygon_08___octagon__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -753,7 +874,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_07_Gambrel__polygon_7___small__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_07_Gambrel__polygon_09___small__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -761,7 +882,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_07_Gambrel__polygon_8___tiny__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_07_Gambrel__polygon_10___tiny__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -769,7 +890,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_08_Saltbox__polygon_1___rectangle__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_08_Saltbox__polygon_01___rectangle__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -777,7 +898,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_08_Saltbox__polygon_2___oddrectangle__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_08_Saltbox__polygon_02___oddrectangle__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -785,7 +906,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_08_Saltbox__polygon_3___lshape__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_08_Saltbox__polygon_03___lshape__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -793,7 +914,15 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_08_Saltbox__polygon_4___courtyard__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_08_Saltbox__polygon_04___ushape__ :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		a_roof_closes_the_top_of_its_walls(t, .Saltbox, "u shape")
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_08_Saltbox__polygon_05___courtyard__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -801,7 +930,15 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_08_Saltbox__polygon_5___turned__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_08_Saltbox__polygon_06___twocourtyards__ :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		a_roof_closes_the_top_of_its_walls(t, .Saltbox, "two courtyards")
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_08_Saltbox__polygon_07___turned__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -809,7 +946,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_08_Saltbox__polygon_6___octagon__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_08_Saltbox__polygon_08___octagon__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -817,7 +954,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_08_Saltbox__polygon_7___small__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_08_Saltbox__polygon_09___small__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -825,7 +962,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_08_Saltbox__polygon_8___tiny__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_08_Saltbox__polygon_10___tiny__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -833,7 +970,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_09_Round__polygon_1___rectangle__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_09_Round__polygon_01___rectangle__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -841,7 +978,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_09_Round__polygon_2___oddrectangle__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_09_Round__polygon_02___oddrectangle__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -849,7 +986,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_09_Round__polygon_3___lshape__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_09_Round__polygon_03___lshape__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -857,7 +994,15 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_09_Round__polygon_4___courtyard__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_09_Round__polygon_04___ushape__ :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		a_roof_closes_the_top_of_its_walls(t, .Round, "u shape")
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_09_Round__polygon_05___courtyard__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -865,7 +1010,15 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_09_Round__polygon_5___turned__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_09_Round__polygon_06___twocourtyards__ :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		a_roof_closes_the_top_of_its_walls(t, .Round, "two courtyards")
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_09_Round__polygon_07___turned__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -873,7 +1026,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_09_Round__polygon_6___octagon__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_09_Round__polygon_08___octagon__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -881,7 +1034,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_09_Round__polygon_7___small__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_09_Round__polygon_09___small__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -889,7 +1042,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_09_Round__polygon_8___tiny__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_09_Round__polygon_10___tiny__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -897,7 +1050,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_10_Dome__polygon_1___rectangle__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_10_Dome__polygon_01___rectangle__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -905,7 +1058,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_10_Dome__polygon_2___oddrectangle__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_10_Dome__polygon_02___oddrectangle__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -913,7 +1066,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_10_Dome__polygon_3___lshape__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_10_Dome__polygon_03___lshape__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -921,7 +1074,15 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_10_Dome__polygon_4___courtyard__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_10_Dome__polygon_04___ushape__ :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		a_roof_closes_the_top_of_its_walls(t, .Dome, "u shape")
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_10_Dome__polygon_05___courtyard__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -929,7 +1090,15 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_10_Dome__polygon_5___turned__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_10_Dome__polygon_06___twocourtyards__ :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		a_roof_closes_the_top_of_its_walls(t, .Dome, "two courtyards")
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_10_Dome__polygon_07___turned__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -937,7 +1106,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_10_Dome__polygon_6___octagon__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_10_Dome__polygon_08___octagon__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -945,7 +1114,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_10_Dome__polygon_7___small__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_10_Dome__polygon_09___small__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -953,7 +1122,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	@(test)
-	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_10_Dome__polygon_8___tiny__ :: proc(
+	layers__fill_extrusion__roof__tests__a_roof_closes_the_top_of_its_walls__shape_10_Dome__polygon_10___tiny__ :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
@@ -1203,6 +1372,246 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 				}
 			}
 		}
+	}
+
+	// Whether a solver of its own builds a skeleton of `points`, whose faces
+	// have at least three vertices each.
+	wavefront_solver_builds :: proc(t: ^testing.T, points: [][2]f64, ring_ends: []int) -> bool {
+		solver := wavefront_solver_default()
+		defer wavefront_solver_destroy(&solver)
+		skeleton := skeleton_out_default()
+		defer skeleton_out_destroy(&skeleton)
+		wavefront_solver_build(&solver, points, ring_ends, &skeleton) or_return
+		testing.expect_value(t, len(skeleton.face_edges), len(points))
+		for _, k in skeleton.face_edges {
+			testing.expect(t, len(skeleton_out_face_vertices(&skeleton, k)) >= 3)
+		}
+		return true
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__wavefront_solver_builds_valid_polygons__case_1_multi_hole_courtyard :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		points := [][2]f64 {
+			{0, 0},
+			{400, 0},
+			{400, 200},
+			{0, 200},
+			{40, 40},
+			{40, 160},
+			{140, 160},
+			{140, 40},
+			{240, 40},
+			{240, 160},
+			{340, 160},
+			{340, 40},
+		}
+		testing.expect(t, wavefront_solver_builds(t, points, {4, 8, 12}))
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__wavefront_solver_builds_valid_polygons__case_2_u_shape :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		points := [][2]f64{{0, 0}, {300, 0}, {300, 200}, {220, 200}, {220, 80}, {80, 80}, {80, 200}, {0, 200}}
+		testing.expect(t, wavefront_solver_builds(t, points, {8}))
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__wavefront_solver_builds_valid_polygons__case_3_touching_courtyards :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		points := [][2]f64{{0, 0}, {20, 0}, {20, 10}, {0, 10}, {2, 2}, {2, 8}, {10, 5}, {10, 5}, {18, 8}, {18, 2}}
+		testing.expect(t, wavefront_solver_builds(t, points, {4, 7, 10}))
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__wavefront_solver_builds_valid_polygons__case_4_pinched_ring :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		points := [][2]f64{{9, 7}, {17, 10}, {3, 2}, {0, 1}, {3, 10}, {3, 2}}
+		testing.expect(t, wavefront_solver_builds(t, points, {6}))
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__wavefront_solver_rejects_invalid_polygons__case_01_empty :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		points := [][2]f64{}
+		testing.expect(t, !wavefront_solver_builds(t, points, {}))
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__wavefront_solver_rejects_invalid_polygons__case_02_too_few_vertices :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		points := [][2]f64{{0, 0}, {10, 0}}
+		testing.expect(t, !wavefront_solver_builds(t, points, {2}))
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__wavefront_solver_rejects_invalid_polygons__case_03_non_finite :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		points := [][2]f64{{0, 0}, {math.nan_f64(), 0}, {5, 5}}
+		testing.expect(t, !wavefront_solver_builds(t, points, {3}))
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__wavefront_solver_rejects_invalid_polygons__case_04_collinear_zero_area :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		points := [][2]f64{{0, 0}, {5, 0}, {10, 0}}
+		testing.expect(t, !wavefront_solver_builds(t, points, {3}))
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__wavefront_solver_rejects_invalid_polygons__case_05_self_crossing :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		points := [][2]f64{{0, 0}, {10, 0}, {10, 10}, {4, 10}, {8, -2}, {0, 10}}
+		testing.expect(t, !wavefront_solver_builds(t, points, {6}))
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__wavefront_solver_rejects_invalid_polygons__case_06_short_crossing_notch :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		points := [][2]f64 {
+			{0, 0},
+			{1000, 0},
+			{1000, 1000},
+			{0, 1000},
+			{0, 500.001},
+			{0.001, 500.001},
+			{0.0005, 500.0015},
+			{0.0005, 500.0005},
+		}
+		testing.expect(t, !wavefront_solver_builds(t, points, {8}))
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__wavefront_solver_rejects_invalid_polygons__case_07_crossing_touch_wedges :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		points := [][2]f64{{0, 0}, {10, 0}, {5, 5}, {4, 8}, {6, 8}, {5, 5}}
+		testing.expect(t, !wavefront_solver_builds(t, points, {6}))
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__wavefront_solver_rejects_invalid_polygons__case_08_hole_outside_outer_ring :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		points := [][2]f64{{0, 0}, {100, 0}, {100, 100}, {0, 100}, {120, 10}, {140, 10}, {140, 40}, {120, 40}}
+		testing.expect(t, !wavefront_solver_builds(t, points, {4, 8}))
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__wavefront_solver_rejects_invalid_polygons__case_09_nested_holes :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		points := [][2]f64 {
+			{0, 0},
+			{100, 0},
+			{100, 100},
+			{0, 100},
+			{20, 20},
+			{20, 80},
+			{80, 80},
+			{80, 20},
+			{40, 40},
+			{40, 60},
+			{60, 60},
+			{60, 40},
+		}
+		testing.expect(t, !wavefront_solver_builds(t, points, {4, 8, 12}))
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__wavefront_solver_rejects_invalid_polygons__case_10_near_touching_sliver :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		points := [][2]f64 {
+			{846, 3.6520000000000004e-6},
+			{848, 3.659e-6},
+			{849, 3.661e-6},
+			{863, 3.654e-6},
+			{866, 3.6690000000000004e-6},
+			{856, 3.6730000000000002e-6},
+			{872, 3.672e-6},
+			{846, 3.7e-6},
+			{842, 3.689e-6},
+			{835, 3.6910000000000003e-6},
+			{829, 3.6900000000000002e-6},
+			{817, 3.6840000000000002e-6},
+			{836, 3.666e-6},
+		}
+		testing.expect(t, !wavefront_solver_builds(t, points, {13}))
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__touching_courtyards_keep_shared_corner_at_eaves :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		polygon := []mln_style.Geometry_Coordinates {
+			rectangle(0, 0, 200, 100),
+			ring({{20, 20}, {20, 80}, {100, 50}}),
+			ring({{100, 50}, {180, 80}, {180, 20}}),
+		}
+		built := expect_roof(t, roof(polygon, .Hipped, nil), "touching courtyards")
+		defer roof_destroy(&built)
+		assert_closed(t, &built, "touching courtyards hipped")
+		has_shared := false
+		for v in built.vertices {
+			has_shared |= v.at == {100, 50} && v.fraction == 0.0
+		}
+		testing.expect(t, has_shared, "the shared corner isn't at the eaves")
+	}
+
+	@(test)
+	layers__fill_extrusion__roof__tests__consecutive_duplicate_on_shallow_bend_matches_deduplicated_hipped_roof :: proc(
+		t: ^testing.T,
+	) {
+		testkit.begin(t)
+		// The places and heights of a roof's vertices, each once and in order.
+		// In temp memory.
+		unique :: proc(roof_: ^Roof) -> []Corner {
+			corners := make([]Corner, len(roof_.vertices), context.temp_allocator)
+			for v, i in roof_.vertices {
+				corners[i] = corner_make(v.at, v.fraction)
+			}
+			slice.sort_by(corners, corner_less)
+			return slice.unique(corners)
+		}
+
+		duplicated := []mln_style.Geometry_Coordinates {
+			ring({{0, 0}, {10, 1}, {10, 1}, {20, 1}, {30, 0}, {30, 20}, {0, 20}}),
+		}
+		deduplicated := []mln_style.Geometry_Coordinates{ring({{0, 0}, {10, 1}, {20, 1}, {30, 0}, {30, 20}, {0, 20}})}
+		with := expect_roof(t, roof(duplicated, .Hipped, nil), "with the duplicate")
+		defer roof_destroy(&with)
+		without := expect_roof(t, roof(deduplicated, .Hipped, nil), "without the duplicate")
+		defer roof_destroy(&without)
+		assert_closed(t, &with, "duplicated bend hipped")
+		for rise_ in with.rises {
+			testing.expect_value(t, rise_, 0.0)
+		}
+		testing.expect(t, slice.equal(unique(&with), unique(&without)))
+		testing.expect(t, abs(area(&with) - area(&without)) <= 1e-6)
 	}
 
 	// The replay oracle's corpus (testdata/replay/roof_build.md): each roof
