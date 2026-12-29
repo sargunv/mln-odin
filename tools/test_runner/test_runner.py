@@ -658,9 +658,11 @@ class Runner:
                     f.write(f"{{ global: {' '.join(f'{symbol};' for symbol in exported)} local: *; }};\n")
             library, flag = {"darwin": (f"lib{name}.dylib", "-Wl,-exported_symbols_list,"),
                              "windows": (f"{name}.dll", "/DEF:")}.get(SYSTEM, (f"lib{name}.so", "-Wl,--version-script="))
+            # On Windows the entry point is DllMain, which starts the library's Odin runtime.
+            entry = [] if WINDOWS else ["-no-entry-point"]
             errors, why = self.compile(
                 example, f"{root}/examples/{library}",
-                ["-build-mode:dll", "-no-entry-point", f"-extra-linker-flags:{flag}{exports}"],
+                ["-build-mode:dll", *entry, f"-extra-linker-flags:{flag}{exports}"],
                 self.defines(example))
             if errors or why:
                 return {}, f"{example} does not build:\n{errors}" if errors else "", why
