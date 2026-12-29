@@ -78,7 +78,7 @@ decode :: proc(t: ^testing.T, data: []u8) -> (out: Decoded, ok: bool) {
 	return {width, height, h}, true
 }
 
-// The expected values are the oracle's, image-webp 0.2.4.
+// The expected values are the oracle's, image-webp 0.2.5.
 @(test)
 port__imageio__webp_tiles_decode_as_image_webp_decodes_them :: proc(t: ^testing.T) {
 	testkit.begin(t)

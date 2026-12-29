@@ -208,6 +208,20 @@ expect_red_square :: proc(t: ^testing.T, size: u8) {
 	}
 }
 
+@(test)
+port__decoder__the_widest_lossless_image_decodes :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// 16384x1 opaque black pixels, whose codes each have one symbol.
+	data := "RIFF\x14\x00\x00\x00WEBPVP8L\x08\x00\x00\x00\x2f\xff\x3f\x00\x00\x88\x88\x08"
+	rgba, width, height, err := decode(transmute([]u8)data)
+	defer delete(rgba)
+	testing.expect_value(t, err, nil)
+	testing.expect_value(t, [2]u32{width, height}, [2]u32{16384, 1})
+	for i in 0 ..< len(rgba) / 4 {
+		testing.expect(t, string(rgba[i * 4:][:4]) == "\x00\x00\x00\xff")
+	}
+}
+
 // The files of testdata/corpus.tsv, whole and damaged: both kinds with and
 // without alpha, and animations.
 @(test)

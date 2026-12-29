@@ -186,7 +186,7 @@ lossless_decode_image :: proc(
 	allocator := context.allocator,
 ) -> Decoding_Error {
 	codes := Image_Codes {
-		tables = {entries = make([dynamic]u32, allocator), nodes = make([dynamic]Huffman_Node, allocator)},
+		tables = {primary = make([dynamic]u16, allocator), secondary = make([dynamic]u16, allocator)},
 		groups = make([dynamic]Code_Group, allocator),
 		block_group = make([dynamic]u16, allocator),
 	}
@@ -282,7 +282,7 @@ lossless_read_code :: proc(
 		code_length_lengths[symbol] = u16(lossless_read(self, 3) or_return)
 	}
 	// Its table is dropped once the lengths are read.
-	entries_before, nodes_before := len(tables.entries), len(tables.nodes)
+	primary_before, secondary_before := len(tables.primary), len(tables.secondary)
 	length_code, length_code_ok := huffman_code_build(tables, code_length_lengths[:])
 	if !length_code_ok {
 		return {}, INVALID_HUFFMAN_CODE
@@ -331,8 +331,8 @@ lossless_read_code :: proc(
 		symbol += count
 	}
 
-	resize(&tables.entries, entries_before)
-	resize(&tables.nodes, nodes_before)
+	resize(&tables.primary, primary_before)
+	resize(&tables.secondary, secondary_before)
 	ok: bool
 	code, ok = huffman_code_build(tables, code_lengths[:symbol_count])
 	return code, nil if ok else INVALID_HUFFMAN_CODE

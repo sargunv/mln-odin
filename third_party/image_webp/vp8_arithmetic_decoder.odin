@@ -67,6 +67,28 @@ arithmetic_decoder_read_flag :: #force_inline proc(self: ^Arithmetic_Decoder) ->
 	return arithmetic_decoder_read_bool(self, 128)
 }
 
+// `arithmetic_decoder_read_flag` for a sign, which is never the first thing read:
+// after a bit, `range` is 254 at most, so either half of it needs one shift.
+@(private)
+arithmetic_decoder_read_sign :: #force_inline proc(self: ^Arithmetic_Decoder) -> bool {
+	if self.bit_count < 0 && !arithmetic_decoder_load(self) {
+		return false
+	}
+	half := self.range / 2
+	split := self.range - half
+	split_value := u64(split) << u32(self.bit_count)
+	bit := self.value >= split_value
+	if bit {
+		self.range = half
+		self.value -= split_value
+	} else {
+		self.range = split
+	}
+	self.range <<= 1
+	self.bit_count -= 1
+	return bit
+}
+
 // Reads the integer in the next `count` bits, 8 at most.
 @(private)
 arithmetic_decoder_read_literal :: proc(self: ^Arithmetic_Decoder, count: int) -> (value: u8) {

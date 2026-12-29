@@ -48,7 +48,7 @@ about them.
 | `third_party/i_overlay`             | `i_overlay` 9.5.0                       | MIT OR Apache-2.0                                       | <https://github.com/iShape-Rust/iOverlay>             |
 | `third_party/i_shape`               | `i_shape` 5.0.0                         | MIT                                                     | <https://github.com/iShape-Rust/i_shape>              |
 | `third_party/i_tree`                | `i_tree` 0.20.0                         | MIT                                                     | <https://github.com/iShape-Rust/iTree>                |
-| `third_party/image_webp`            | `image-webp` 0.2.4                      | MIT OR Apache-2.0                                       | <https://github.com/image-rs/image-webp>              |
+| `third_party/image_webp`            | `image-webp` 0.2.5                      | MIT OR Apache-2.0                                       | <https://github.com/image-rs/image-webp>              |
 | `third_party/kurbo`                 | `kurbo` 0.13.2                          | Apache-2.0 OR MIT                                       | <https://github.com/linebender/kurbo>                 |
 | `third_party/mlt_core`              | `mlt-core` 0.29.0                       | MIT OR Apache-2.0                                       | <https://github.com/maplibre/maplibre-tile-spec>      |
 | `third_party/mlt_core`              | `hilbert_2d` 1.1.0                      | MIT OR Apache-2.0                                       | <https://github.com/hbertoduarte/hilbert_2d>          |

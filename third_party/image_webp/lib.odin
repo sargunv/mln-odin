@@ -1,7 +1,7 @@
 /*
 Package image_webp decodes WebP images: lossy (VP8), lossless (VP8L), either
 with alpha, and the first frame of an animation. It is the decoder of the
-image-webp crate 0.2.4 (MIT OR Apache-2.0) and gives the same pixels.
+image-webp crate 0.2.5 (MIT OR Apache-2.0) and gives the same pixels.
 
 `decoder_make` reads a file's header, and `decoder_read_image` decodes its
 image into straight RGBA8 pixels. The image's bitstream goes through

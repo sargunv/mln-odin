@@ -2,7 +2,7 @@ Golden data of the decoder's tests.
 
 `corpus.tsv` holds small WebP files. A line has the file's name; its size and
 the FNV-1a 64 hash of its straight RGBA8 pixels, or the text of its error; and
-the file in base64. Both are what image-webp 0.2.4 gives.
+the file in base64. Both are what image-webp 0.2.5 gives.
 
 The pictures are synthetic, noise, gradients, waves, shapes and palettes of 2 to
 200 colors, and libwebp 1.6.0 encoded them with `cwebp`, `img2webp`, `webpmux`

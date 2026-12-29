@@ -529,7 +529,7 @@ vp8_read_coefficients :: proc(
 			complexity = 2
 			value = vp8_read_large_coefficient(&r, p)
 		}
-		if arithmetic_decoder_read_flag(&r) {
+		if arithmetic_decoder_read_sign(&r) {
 			value = -value
 		}
 		block[ZIGZAG[i]] = value * (quantizer.dc if i == 0 else quantizer.ac)

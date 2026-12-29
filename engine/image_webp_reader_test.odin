@@ -36,7 +36,7 @@ fnv :: proc(data: []u8) -> u64 {
 
 // Decoding through the platform's decoder: the tiles that the engine's and the
 // style-spec suite's tests draw, and every (color, alpha) pair of a lossless
-// image, decode to the pixels that image-webp 0.2.4 decodes. The values are
+// image, decode to the pixels that image-webp 0.2.5 decodes. The values are
 // `engine_image_oracle webp <file>`'s (testdata/image/README.md).
 @(test)
 port__image__webp_reader__webp_files_decode_as_image_webp_decodes_them :: proc(t: ^testing.T) {

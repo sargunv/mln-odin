@@ -1953,7 +1953,7 @@ support/unicode.odin	rust-std 1.99.1 library/core/src/unicode/unicode_data.rs	MI
 sys/darwin/compression_darwin.odin	brotli-decompressor 6.4.2 .	BSD-3-Clause OR MIT
 sys/darwin/corevideo_darwin.odin	objc2-core-video 0.3.2 .	Zlib OR Apache-2.0 OR MIT
 sys/darwin/dispatch_darwin.odin	dispatch2 0.3.1 .	Zlib OR Apache-2.0 OR MIT
-sys/darwin/imageio_darwin.odin	image-webp 0.2.4 .	MIT OR Apache-2.0
+sys/darwin/imageio_darwin.odin	image-webp 0.2.5 .	MIT OR Apache-2.0
 sys/darwin/iosurface_darwin.odin	objc2-io-surface 0.3.2 .	Zlib OR Apache-2.0 OR MIT
 sys/darwin/libsystem_darwin.odin	libc 0.2.192 .	MIT OR Apache-2.0
 sys/darwin/network_darwin.odin	crates/core/engine/src/storage/network_monitor/apple.rs	
@@ -2425,28 +2425,28 @@ third_party/i_tree/seg_layout.odin	i_tree 0.20.0 src/seg/layout.rs	MIT
 third_party/i_tree/seg_layout_test.odin	i_tree 0.20.0 src/seg/layout.rs	MIT
 third_party/i_tree/seg_tree.odin	i_tree 0.20.0 src/seg/tree.rs	MIT
 third_party/i_tree/seg_tree_test.odin	i_tree 0.20.0 src/seg/tree.rs	MIT
-third_party/image_webp/bit_reader.odin	image-webp 0.2.4 src/lossless.rs	MIT OR Apache-2.0
-third_party/image_webp/bitstream.odin	image-webp 0.2.4 src/decoder.rs	MIT OR Apache-2.0
-third_party/image_webp/bitstream.odin	image-webp 0.2.4 src/extended.rs	MIT OR Apache-2.0
-third_party/image_webp/decoder.odin	image-webp 0.2.4 src/decoder.rs	MIT OR Apache-2.0
-third_party/image_webp/decoder.odin	image-webp 0.2.4 src/extended.rs	MIT OR Apache-2.0
-third_party/image_webp/decoder.odin	image-webp 0.2.4 src/alpha_blending.rs	MIT OR Apache-2.0
-third_party/image_webp/decoder_test.odin	image-webp 0.2.4 src/decoder.rs	MIT OR Apache-2.0
-third_party/image_webp/huffman.odin	image-webp 0.2.4 src/huffman.rs	MIT OR Apache-2.0
-third_party/image_webp/lib.odin	image-webp 0.2.4 src/lib.rs	MIT OR Apache-2.0
-third_party/image_webp/loop_filter.odin	image-webp 0.2.4 src/loop_filter.rs	MIT OR Apache-2.0
-third_party/image_webp/lossless.odin	image-webp 0.2.4 src/lossless.rs	MIT OR Apache-2.0
-third_party/image_webp/lossless_test.odin	image-webp 0.2.4 src/lossless.rs	MIT OR Apache-2.0
-third_party/image_webp/lossless_transform.odin	image-webp 0.2.4 src/lossless_transform.rs	MIT OR Apache-2.0
-third_party/image_webp/transform.odin	image-webp 0.2.4 src/transform.rs	MIT OR Apache-2.0
-third_party/image_webp/vp8.odin	image-webp 0.2.4 src/vp8.rs	MIT OR Apache-2.0
-third_party/image_webp/vp8_arithmetic_decoder.odin	image-webp 0.2.4 src/vp8_arithmetic_decoder.rs	MIT OR Apache-2.0
-third_party/image_webp/vp8_predict.odin	image-webp 0.2.4 src/vp8.rs	MIT OR Apache-2.0
-third_party/image_webp/vp8_tables.odin	image-webp 0.2.4 src/vp8.rs	MIT OR Apache-2.0
-third_party/image_webp/vp8_test.odin	image-webp 0.2.4 src/vp8.rs	MIT OR Apache-2.0
-third_party/image_webp/vp8_test.odin	image-webp 0.2.4 src/vp8_arithmetic_decoder.rs	MIT OR Apache-2.0
-third_party/image_webp/vp8_test.odin	image-webp 0.2.4 src/yuv.rs	MIT OR Apache-2.0
-third_party/image_webp/yuv.odin	image-webp 0.2.4 src/yuv.rs	MIT OR Apache-2.0
+third_party/image_webp/bit_reader.odin	image-webp 0.2.5 src/lossless/decoder/mod.rs	MIT OR Apache-2.0
+third_party/image_webp/bitstream.odin	image-webp 0.2.5 src/decoder.rs	MIT OR Apache-2.0
+third_party/image_webp/bitstream.odin	image-webp 0.2.5 src/extended.rs	MIT OR Apache-2.0
+third_party/image_webp/decoder.odin	image-webp 0.2.5 src/decoder.rs	MIT OR Apache-2.0
+third_party/image_webp/decoder.odin	image-webp 0.2.5 src/extended.rs	MIT OR Apache-2.0
+third_party/image_webp/decoder.odin	image-webp 0.2.5 src/alpha_blending.rs	MIT OR Apache-2.0
+third_party/image_webp/decoder_test.odin	image-webp 0.2.5 src/decoder.rs	MIT OR Apache-2.0
+third_party/image_webp/huffman.odin	image-webp 0.2.5 src/lossless/decoder/huffman.rs	MIT OR Apache-2.0
+third_party/image_webp/lib.odin	image-webp 0.2.5 src/lib.rs	MIT OR Apache-2.0
+third_party/image_webp/loop_filter.odin	image-webp 0.2.5 src/lossy/loop_filter.rs	MIT OR Apache-2.0
+third_party/image_webp/lossless.odin	image-webp 0.2.5 src/lossless/decoder/mod.rs	MIT OR Apache-2.0
+third_party/image_webp/lossless_test.odin	image-webp 0.2.5 src/lossless/decoder/mod.rs	MIT OR Apache-2.0
+third_party/image_webp/lossless_transform.odin	image-webp 0.2.5 src/lossless/decoder/reverse_transform.rs	MIT OR Apache-2.0
+third_party/image_webp/transform.odin	image-webp 0.2.5 src/lossy/transform.rs	MIT OR Apache-2.0
+third_party/image_webp/vp8.odin	image-webp 0.2.5 src/lossy/mod.rs	MIT OR Apache-2.0
+third_party/image_webp/vp8_arithmetic_decoder.odin	image-webp 0.2.5 src/lossy/arithmetic_decoder.rs	MIT OR Apache-2.0
+third_party/image_webp/vp8_predict.odin	image-webp 0.2.5 src/lossy/prediction.rs	MIT OR Apache-2.0
+third_party/image_webp/vp8_tables.odin	image-webp 0.2.5 src/lossy/common.rs	MIT OR Apache-2.0
+third_party/image_webp/vp8_test.odin	image-webp 0.2.5 src/lossy/mod.rs	MIT OR Apache-2.0
+third_party/image_webp/vp8_test.odin	image-webp 0.2.5 src/lossy/arithmetic_decoder.rs	MIT OR Apache-2.0
+third_party/image_webp/vp8_test.odin	image-webp 0.2.5 src/lossy/yuv.rs	MIT OR Apache-2.0
+third_party/image_webp/yuv.odin	image-webp 0.2.5 src/lossy/yuv.rs	MIT OR Apache-2.0
 third_party/kurbo/affine.odin	kurbo 0.13.2 src/affine.rs	Apache-2.0 OR MIT
 third_party/kurbo/affine_test.odin	kurbo 0.13.2 src/affine.rs	Apache-2.0 OR MIT
 third_party/kurbo/bezpath.odin	kurbo 0.13.2 src/bezpath.rs	Apache-2.0 OR MIT
@@ -3391,7 +3391,7 @@ i_key_sort	0.12.0	MIT	third_party/i_key_sort/LICENSE	from its repository at 6884
 i_overlay	9.5.0	MIT OR Apache-2.0	third_party/i_overlay/LICENSE-APACHE third_party/i_overlay/LICENSE-MIT	from its repository at 1fd27d48b: the published crate has no license file
 i_shape	5.0.0	MIT	third_party/i_shape/LICENSE	
 i_tree	0.20.0	MIT	third_party/i_tree/LICENSE	
-image-webp	0.2.4	MIT OR Apache-2.0	third_party/image_webp/LICENSE-APACHE third_party/image_webp/LICENSE-MIT	
+image-webp	0.2.5	MIT OR Apache-2.0	third_party/image_webp/LICENSE-APACHE third_party/image_webp/LICENSE-MIT	
 integer-encoding	4.1.0	MIT	third_party/mlt_core/licenses/integer-encoding/LICENSE	
 kurbo	0.13.2	Apache-2.0 OR MIT	third_party/kurbo/LICENSE-APACHE third_party/kurbo/LICENSE-MIT	
 libc	0.2.192	MIT OR Apache-2.0	sys/darwin/licenses/libc/LICENSE-APACHE sys/darwin/licenses/libc/LICENSE-MIT	

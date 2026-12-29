@@ -190,8 +190,7 @@ decoder_make :: proc(data: []u8) -> (self: Decoder, err: Decoding_Error) {
 		self.chunks[.VP8] = Chunk_Range{start, start + chunk_size}
 	case "VP8L":
 		width, height, has_alpha := cursor_vp8l_size(&r) or_return
-		// The largest size, 16384, counts as 0, which the bitstream then isn't.
-		self.width, self.height = u32(width) & 0x3fff, u32(height) & 0x3fff
+		self.width, self.height = u32(width), u32(height)
 		self.has_alpha = has_alpha
 		self.chunks[.VP8L] = Chunk_Range{start, start + chunk_size}
 	case "VP8X":
@@ -458,11 +457,10 @@ decoder_read_frame :: proc(
 			continue
 		}
 		for x in 0 ..< bitstream.width {
-			// Blended over a transparent pixel, with the rounding of a blend.
+			// Blended over a transparent pixel, which a transparent one leaves.
 			pixel := output[x * 4:][:4]
-			a := u32(pixel[3])
-			for &c in pixel[:3] {
-				c = u8(u32(c) * a * ((1 << 24) / a) >> 24) if a != 0 else 0
+			if pixel[3] == 0 {
+				copy(pixel, []u8{0, 0, 0, 0})
 			}
 		}
 	}
