@@ -18,10 +18,10 @@ FEATURE_VULKAN :: #config(MLN_ENGINE_VULKAN, ODIN_OS == .Linux || ODIN_OS == .Wi
 FEATURE_MLT :: #config(MLN_ENGINE_MLT, true)
 
 // SQLite ambient cache, offline regions, and mbtiles:// sources.
-FEATURE_SQLITE_CACHE :: #config(MLN_ENGINE_SQLITE_CACHE, ODIN_OS != .JS)
+FEATURE_SQLITE_CACHE :: #config(MLN_ENGINE_SQLITE_CACHE, ODIN_OS != .JS && ODIN_PLATFORM_SUBTARGET != .Android)
 
 // In-memory ambient cache for builds without the SQLite one.
-FEATURE_MEMORY_CACHE :: #config(MLN_ENGINE_MEMORY_CACHE, false)
+FEATURE_MEMORY_CACHE :: #config(MLN_ENGINE_MEMORY_CACHE, ODIN_PLATFORM_SUBTARGET == .Android)
 
 // In-process shaping and rasterization of style font faces, which
 // `FEATURE_SYSTEM_FONTS` turns on too.

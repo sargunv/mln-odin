@@ -23,12 +23,13 @@ FEATURE_MLT :: #config(MLN_ENGINE_MLT, true)
 // and offline regions, under `Resource_Options.cache_path`), the MBTiles
 // file source and offline downloads (`offline`). Without it there are no
 // mbtiles:// URLs, and no cache unless `memory-cache` is on. Off in the
-// browser, which caches the requests itself.
-FEATURE_SQLITE_CACHE :: #config(MLN_ENGINE_SQLITE_CACHE, ODIN_OS != .JS)
+// browser, which caches the requests itself, and on Android, where an app can't
+// load the system's SQLite.
+FEATURE_SQLITE_CACHE :: #config(MLN_ENGINE_SQLITE_CACHE, ODIN_OS != .JS && ODIN_PLATFORM_SUBTARGET != .Android)
 
 // `Memory_Cache`, an in-memory ambient cache. Unused when `sqlite-cache` is
-// on too.
-FEATURE_MEMORY_CACHE :: #config(MLN_ENGINE_MEMORY_CACHE, false)
+// on too. On by default only on Android.
+FEATURE_MEMORY_CACHE :: #config(MLN_ENGINE_MEMORY_CACHE, ODIN_PLATFORM_SUBTARGET == .Android)
 
 // The entry points to internal stages that the benchmarks (tools/bench)
 // measure, and `storage_simulated_network.odin`, the online file source over a

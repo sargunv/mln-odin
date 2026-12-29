@@ -70,9 +70,9 @@
 // `mln_gfx.set_directory` moves the directory or turns the cache off.
 //
 // The `sqlite-cache` feature (`-define:MLN_ENGINE_SQLITE_CACHE`), on by
-// default but in browsers, which don't have it, gives a `Context` its cache database: the ambient cache, offline
-// regions and `mbtiles://` sources. An app that doesn't need the cache database
-// can turn the feature off:
+// default but in browsers and on Android, which don't have it, gives a `Context`
+// its cache database: the ambient cache, offline regions and `mbtiles://`
+// sources. An app that doesn't need the cache database can turn the feature off:
 //
 // ```sh
 // odin build app -collection:mln=odin -define:MLN_ENGINE_SQLITE_CACHE=false
@@ -82,7 +82,8 @@
 // fail with `Error_Kind.Unsupported`. Add the `memory-cache` feature to keep an
 // ambient cache in memory instead:
 // `mln_engine.context_set_maximum_ambient_cache_size` and
-// `mln_engine.context_run_cache_database_operation` then work on it. Without
+// `mln_engine.context_run_cache_database_operation` then work on it. On Android
+// that feature is on by default. Without
 // either feature they fail with `Error_Kind.Unsupported` too. With both
 // features, SQLite is used and `memory-cache` has no effect.
 //
