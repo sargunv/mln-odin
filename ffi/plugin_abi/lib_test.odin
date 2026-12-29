@@ -267,8 +267,7 @@ tests__evaluation_result_pod_round_trips :: proc(t: ^testing.T) {
 		needs_repaint = true,
 		repaint_after_ns = u64(16_666_667),
 		reads_collision_shapes = true,
-		reads_backdrop = false,
-		blends = true,
+		blend = .Plus_Lighter,
 		casts_shadow = true,
 		placement = Placement_Params_Pod {
 			overlap = .Cooperative,
@@ -288,6 +287,10 @@ tests__evaluation_result_pod_round_trips :: proc(t: ^testing.T) {
 		return
 	}
 	testing.expect_value(t, decoded, eval)
+
+	bytes_[38] = u8(Wire_Layer_Blend.Plus_Lighter) + 1
+	_, err = evaluation_result_pod_from_bytes(bytes_[:])
+	testing.expect_value(t, err, Abi_Error_Invalid_Value("unknown layer blend"))
 }
 
 @(test)

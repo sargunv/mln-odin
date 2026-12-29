@@ -24,7 +24,9 @@ inputs.
   inputs. `text` is Rust's `{:?}` of the value, without the names of structs,
   `Some` and variants with a payload and without parentheses, or the error's
   text; `encoded` the value's bytes written again (`=` when they are the
-  input) or `!`.
+  input) or `!`. The blend, which bytes 38 to 41 of an `EvaluationResultPod`
+  hold with the two flags after it, and the 1 sample of a Direct3D 12 pass
+  were put into these rows by hand.
 - `json_ignored.tsv`: `descriptor, input, result`, the last two in
   hexadecimal: what `decode_json` makes of documents with a member the
   descriptor does not have: the value encoded again, or `!` and the error's

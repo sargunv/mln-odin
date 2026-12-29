@@ -264,22 +264,15 @@ scene :: proc(kind: string, seed: u64) -> string {
 		for frame in 0 ..< 4 {
 			step(f, frame == 0)
 			e := table.instance_type.evaluate(&instances[0], &f.evaluate)
-			assert(
-				e ==
-				mln_plugin.Evaluation {
-						passes = e.passes,
-						needs_repaint = e.needs_repaint,
-						reads_backdrop = e.reads_backdrop,
-						blends = e.blends,
-					},
-			)
+			assert(e == mln_plugin.Evaluation{passes = e.passes, needs_repaint = e.needs_repaint, blend = e.blend})
 			line(
 				f,
 				"evaluation %d %d %d %d",
 				transmute(u32)e.passes,
 				int(e.needs_repaint),
-				int(e.reads_backdrop),
-				int(e.blends),
+				// Whether the blend reads what is drawn below, and whether it isn't `.Normal`.
+				int(e.blend != .Normal && e.blend != .Screen && e.blend != .Plus_Lighter),
+				int(e.blend != .Normal),
 			)
 		}
 		drop_instances(f, &instances)

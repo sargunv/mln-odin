@@ -513,8 +513,7 @@ to_evaluation :: proc(ev: mln_plugin.Evaluation, time_point: Maybe(time.Tick)) -
 		drapes_by_zoom = ev.drapes_by_zoom,
 		repaint = repaint_from_plugin(ev.needs_repaint, repaint_at),
 		reads_collision_shapes = ev.reads_collision_shapes,
-		reads_backdrop = ev.reads_backdrop,
-		blends = ev.blends,
+		blend = to_layer_blend(ev.blend),
 		casts_shadow = ev.casts_shadow,
 		placement = placement,
 	}

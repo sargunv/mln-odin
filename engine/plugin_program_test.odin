@@ -1444,24 +1444,22 @@ port__plugin__layer__convert__draw_state_keeps_each_field :: proc(t: ^testing.T)
 			box_scale = 2.0,
 		},
 	)
-	for flag in 0 ..< 6 {
+	for flag in 0 ..< 5 {
 		evaluation := to_evaluation(
 			{
 				drapes_by_bearing = flag == 0,
 				drapes_by_zoom = flag == 1,
 				reads_collision_shapes = flag == 2,
-				reads_backdrop = flag == 3,
-				blends = flag == 4,
-				casts_shadow = flag == 5,
+				blend = .Screen if flag == 3 else .Normal,
+				casts_shadow = flag == 4,
 			},
 			nil,
 		)
 		testing.expect_value(t, evaluation.drapes_by_bearing, flag == 0)
 		testing.expect_value(t, evaluation.drapes_by_zoom, flag == 1)
 		testing.expect_value(t, evaluation.reads_collision_shapes, flag == 2)
-		testing.expect_value(t, evaluation.reads_backdrop, flag == 3)
-		testing.expect_value(t, evaluation.blends, flag == 4)
-		testing.expect_value(t, evaluation.casts_shadow, flag == 5)
+		testing.expect_value(t, evaluation.blend, mln_style.Layer_Blend_Type.Screen if flag == 3 else .Normal)
+		testing.expect_value(t, evaluation.casts_shadow, flag == 4)
 		testing.expect(t, !evaluation.draws && !evaluation.opaque && !evaluation.draws_on_ground)
 	}
 	opaque := to_evaluation({passes = {.Opaque}}, nil)

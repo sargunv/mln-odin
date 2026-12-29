@@ -5,7 +5,8 @@ to their host, and what they read of its replies, when they call every method th
 canned replies in six modes, each from a `# <mode>` line on: with every field set, with `None`, false or an empty list,
 with property values of another type, with an error, with success but no reply, and with a reply and then an error.
 
-The Rust program that wrote the file is not in this tree.
+The Rust program that wrote the file is not in this tree. Bytes 38 to 41 of the answers to callback 259, an evaluation,
+were edited to the header's `mln_plugin_evaluation_result`: the blend of the n-th evaluation is n modulo 6.
 
 Lines, whose tokens are separated by spaces; bytes are hexadecimal, `-` for none, `<Hn>` for the little-endian `u64`
 handle n that the guest gave the host and `<Vn>` for its `Wire` encoding:

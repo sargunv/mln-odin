@@ -699,6 +699,27 @@ mln_plugin_overlap_mode :: enum u32 {
 	COOPERATIVE = 2,
 }
 
+// How a layer blends with what is drawn below it.
+mln_plugin_layer_blend :: enum u32 {
+	NORMAL = 0,
+	MULTIPLY = 1,
+	SCREEN = 2,
+	OVERLAY = 3,
+	DARKEN = 4,
+	LIGHTEN = 5,
+	COLOR_DODGE = 6,
+	COLOR_BURN = 7,
+	HARD_LIGHT = 8,
+	SOFT_LIGHT = 9,
+	DIFFERENCE = 10,
+	EXCLUSION = 11,
+	HUE = 12,
+	SATURATION = 13,
+	COLOR = 14,
+	LUMINOSITY = 15,
+	PLUS_LIGHTER = 16,
+}
+
 // When in a frame the renderer lends raw backend GPU commands to a layer.
 mln_plugin_lend_at :: enum u32 {
 	// Outside the map's render pass, before passes begin (prerender).
@@ -867,11 +888,12 @@ mln_plugin_evaluation_result :: struct {
 	needs_repaint: u8,
 	has_repaint_after: u8,
 	reads_collision_shapes: u8,
-	reads_backdrop: u8,
-	blends: u8,
+	// The layer's `mln_plugin_layer_blend`.
+	// With any other value, the layer isn't drawn that frame.
+	blend: u8,
 	has_placement: u8,
 	casts_shadow: u8,
-	_reserved: [6]u8,
+	_reserved: [7]u8,
 	placement: mln_plugin_placement_params,
 }
 
@@ -998,7 +1020,7 @@ mln_plugin_vulkan_pass :: struct {
 	depth_stencil_format: u32,
 }
 
-// Direct3D 12 render pass lent at the layer's place (40 bytes).
+// Direct3D 12 render pass lent at the layer's place (48 bytes).
 mln_plugin_d3d12_pass :: struct {
 	// `ID3D12Device*` cast to `uint64_t`.
 	device: u64,
@@ -1012,6 +1034,9 @@ mln_plugin_d3d12_pass :: struct {
 	color_format: u32,
 	// `DXGI_FORMAT` of the depth-stencil attachment, or `DXGI_FORMAT_UNKNOWN`.
 	depth_stencil_format: u32,
+	// MSAA sample count of the render target (1 for single-sampled).
+	sample_count: u32,
+	_reserved: u32,
 }
 
 // OpenGL or WebGL2 framebuffer lent at the layer's place (16 bytes).
@@ -1377,6 +1402,24 @@ when size_of(rawptr) == 8 {
 	#assert(i128(mln_plugin_overlap_mode.NEVER) == 0)
 	#assert(i128(mln_plugin_overlap_mode.ALWAYS) == 1)
 	#assert(i128(mln_plugin_overlap_mode.COOPERATIVE) == 2)
+	#assert(size_of(mln_plugin_layer_blend) == 4)
+	#assert(i128(mln_plugin_layer_blend.NORMAL) == 0)
+	#assert(i128(mln_plugin_layer_blend.MULTIPLY) == 1)
+	#assert(i128(mln_plugin_layer_blend.SCREEN) == 2)
+	#assert(i128(mln_plugin_layer_blend.OVERLAY) == 3)
+	#assert(i128(mln_plugin_layer_blend.DARKEN) == 4)
+	#assert(i128(mln_plugin_layer_blend.LIGHTEN) == 5)
+	#assert(i128(mln_plugin_layer_blend.COLOR_DODGE) == 6)
+	#assert(i128(mln_plugin_layer_blend.COLOR_BURN) == 7)
+	#assert(i128(mln_plugin_layer_blend.HARD_LIGHT) == 8)
+	#assert(i128(mln_plugin_layer_blend.SOFT_LIGHT) == 9)
+	#assert(i128(mln_plugin_layer_blend.DIFFERENCE) == 10)
+	#assert(i128(mln_plugin_layer_blend.EXCLUSION) == 11)
+	#assert(i128(mln_plugin_layer_blend.HUE) == 12)
+	#assert(i128(mln_plugin_layer_blend.SATURATION) == 13)
+	#assert(i128(mln_plugin_layer_blend.COLOR) == 14)
+	#assert(i128(mln_plugin_layer_blend.LUMINOSITY) == 15)
+	#assert(i128(mln_plugin_layer_blend.PLUS_LIGHTER) == 16)
 	#assert(size_of(mln_plugin_lend_at) == 4)
 	#assert(i128(mln_plugin_lend_at.BEFORE_PASSES) == 1)
 	#assert(i128(mln_plugin_lend_at.PASS) == 2)
@@ -1492,16 +1535,14 @@ when size_of(rawptr) == 8 {
 	#assert(size_of(intrinsics.type_field_type(mln_plugin_evaluation_result, "has_repaint_after")) == 1)
 	#assert(offset_of(mln_plugin_evaluation_result, reads_collision_shapes) == 37)
 	#assert(size_of(intrinsics.type_field_type(mln_plugin_evaluation_result, "reads_collision_shapes")) == 1)
-	#assert(offset_of(mln_plugin_evaluation_result, reads_backdrop) == 38)
-	#assert(size_of(intrinsics.type_field_type(mln_plugin_evaluation_result, "reads_backdrop")) == 1)
-	#assert(offset_of(mln_plugin_evaluation_result, blends) == 39)
-	#assert(size_of(intrinsics.type_field_type(mln_plugin_evaluation_result, "blends")) == 1)
-	#assert(offset_of(mln_plugin_evaluation_result, has_placement) == 40)
+	#assert(offset_of(mln_plugin_evaluation_result, blend) == 38)
+	#assert(size_of(intrinsics.type_field_type(mln_plugin_evaluation_result, "blend")) == 1)
+	#assert(offset_of(mln_plugin_evaluation_result, has_placement) == 39)
 	#assert(size_of(intrinsics.type_field_type(mln_plugin_evaluation_result, "has_placement")) == 1)
-	#assert(offset_of(mln_plugin_evaluation_result, casts_shadow) == 41)
+	#assert(offset_of(mln_plugin_evaluation_result, casts_shadow) == 40)
 	#assert(size_of(intrinsics.type_field_type(mln_plugin_evaluation_result, "casts_shadow")) == 1)
-	#assert(offset_of(mln_plugin_evaluation_result, _reserved) == 42)
-	#assert(size_of(intrinsics.type_field_type(mln_plugin_evaluation_result, "_reserved")) == 6)
+	#assert(offset_of(mln_plugin_evaluation_result, _reserved) == 41)
+	#assert(size_of(intrinsics.type_field_type(mln_plugin_evaluation_result, "_reserved")) == 7)
 	#assert(offset_of(mln_plugin_evaluation_result, placement) == 48)
 	#assert(size_of(intrinsics.type_field_type(mln_plugin_evaluation_result, "placement")) == 32)
 	#assert(size_of(mln_plugin_lend_frame) == 208)
@@ -1624,7 +1665,7 @@ when size_of(rawptr) == 8 {
 	#assert(size_of(intrinsics.type_field_type(mln_plugin_vulkan_pass, "color_format")) == 4)
 	#assert(offset_of(mln_plugin_vulkan_pass, depth_stencil_format) == 84)
 	#assert(size_of(intrinsics.type_field_type(mln_plugin_vulkan_pass, "depth_stencil_format")) == 4)
-	#assert(size_of(mln_plugin_d3d12_pass) == 40)
+	#assert(size_of(mln_plugin_d3d12_pass) == 48)
 	#assert(align_of(mln_plugin_d3d12_pass) == 8)
 	#assert(offset_of(mln_plugin_d3d12_pass, device) == 0)
 	#assert(size_of(intrinsics.type_field_type(mln_plugin_d3d12_pass, "device")) == 8)
@@ -1638,6 +1679,10 @@ when size_of(rawptr) == 8 {
 	#assert(size_of(intrinsics.type_field_type(mln_plugin_d3d12_pass, "color_format")) == 4)
 	#assert(offset_of(mln_plugin_d3d12_pass, depth_stencil_format) == 36)
 	#assert(size_of(intrinsics.type_field_type(mln_plugin_d3d12_pass, "depth_stencil_format")) == 4)
+	#assert(offset_of(mln_plugin_d3d12_pass, sample_count) == 40)
+	#assert(size_of(intrinsics.type_field_type(mln_plugin_d3d12_pass, "sample_count")) == 4)
+	#assert(offset_of(mln_plugin_d3d12_pass, _reserved) == 44)
+	#assert(size_of(intrinsics.type_field_type(mln_plugin_d3d12_pass, "_reserved")) == 4)
 	#assert(size_of(mln_plugin_open_gl_pass) == 16)
 	#assert(align_of(mln_plugin_open_gl_pass) == 4)
 	#assert(offset_of(mln_plugin_open_gl_pass, framebuffer) == 0)
@@ -1673,7 +1718,7 @@ when size_of(rawptr) == 8 {
 	#assert(offset_of(mln_plugin_lend_pass_data, web_gpu) == 0)
 	#assert(size_of(intrinsics.type_field_type(mln_plugin_lend_pass_data, "web_gpu")) == 80)
 	#assert(offset_of(mln_plugin_lend_pass_data, d3d12) == 0)
-	#assert(size_of(intrinsics.type_field_type(mln_plugin_lend_pass_data, "d3d12")) == 40)
+	#assert(size_of(intrinsics.type_field_type(mln_plugin_lend_pass_data, "d3d12")) == 48)
 	#assert(size_of(mln_plugin_lend_before_passes) == 72)
 	#assert(align_of(mln_plugin_lend_before_passes) == 8)
 	#assert(offset_of(mln_plugin_lend_before_passes, backend) == 0)

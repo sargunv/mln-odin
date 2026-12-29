@@ -285,9 +285,7 @@ particle_overlay_instance_evaluate :: proc(
 		_, animated = mln_plugin.evaluate_cx_time_point_ns(cx)
 	}
 	layer_blend := layer_blend_from_index(mln_plugin.evaluated_layer_paint_enum(evaluated, SLOT_LAYER_BLEND) or_else 0)
-	blends := layer_blend != .Normal
-	reads_backdrop := blends && layer_blend != .Screen && layer_blend != .Plus_Lighter
-	return {passes = {.Translucent}, needs_repaint = animated, reads_backdrop = reads_backdrop, blends = blends}
+	return {passes = {.Translucent}, needs_repaint = animated, blend = layer_blend}
 }
 
 // The layer is not drawn in a frame in which making its resources fails.

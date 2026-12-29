@@ -224,12 +224,11 @@ Evaluation :: struct {
 	// (`frame_collision_shapes`). Placement records them only while a
 	// layer the frame draws reads them.
 	reads_collision_shapes: bool,
-	// Whether the layer's composite blend mode reads the backdrop behind it
-	// (prevents routing into a shared target).
-	reads_backdrop:         bool,
-	// Whether the layer uses a non-normal composite blend mode (affects
-	// terrain drape stacking).
-	blends:                 bool,
+	// How the layer blends with what is drawn below it. Must match the blend you
+	// give the main group in `draw_group_set_composite`. The host plans the frame
+	// with it before it calls `Layer_Instance_Type.prepare`: a `.Multiply` layer,
+	// for example, can't draw into a shared target.
+	blend:                  Layer_Blend,
 	// Whether the layer casts directional shadows into the frame's shadow map.
 	casts_shadow:           bool,
 	// Per-frame placement parameters when `Layer_Desc.participates_in_placement`

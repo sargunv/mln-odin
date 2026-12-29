@@ -3922,3 +3922,100 @@ render__tests__dynamic_plugins__update_elevation_bounds_fit_shadow_slab :: proc(
 		with_bounds,
 	)
 }
+
+Blend_Destination :: Shared_Mutex(Maybe([2]u32))
+
+Blend_Layer :: struct {
+	blend:       mln_plugin.Layer_Blend,
+	// Set to the size of what the layer last drew into.
+	destination: ^Blend_Destination, // Strong.
+}
+
+blend_layer_destroy :: proc(self: ^Blend_Layer) {
+	support.arc_release(self.destination)
+	self^ = {}
+}
+
+blend_layer_type := mln_plugin.Layer_Plugin_Type(Blend_Layer, Blend_Layer, struct {}) {
+	instance_type = &blend_layer_instance_type,
+	desc = proc(_plugin: ^Blend_Layer) -> mln_plugin.Layer_Desc {
+		return {name = "test:blend", input = .Frame}
+	},
+	create_instance = proc(
+		plugin: ^Blend_Layer,
+		_evaluated: ^mln_plugin.Evaluated_Layer,
+	) -> (
+		instance: Blend_Layer,
+		err: mln_plugin.Error,
+	) {
+		return {blend = plugin.blend, destination = support.arc_clone(plugin.destination)}, nil
+	},
+	destroy = blend_layer_destroy,
+}
+
+@(rodata)
+blend_layer_instance_type := mln_plugin.Layer_Instance_Type(Blend_Layer, struct {}) {
+	evaluate = proc(instance: ^Blend_Layer, _cx: ^mln_plugin.Evaluate_Cx) -> mln_plugin.Evaluation {
+		return {passes = {.Translucent}, blend = instance.blend}
+	},
+	prepare = proc(instance: ^Blend_Layer, cx: ^mln_plugin.Prepare_Cx(struct {}), _out: ^mln_plugin.Draws) {
+		width, height := mln_plugin.prepare_cx_destination_size(cx)
+		sync.mutex_guard(&instance.destination.mutex)
+		instance.destination.value = [2]u32{width, height}
+	},
+	destroy = blend_layer_destroy,
+}
+
+// The size of what a layer of `blend` draws into, routed to a target at half
+// the map's scale.
+@(require_results)
+blend_destination :: proc(t: ^testing.T, blend: mln_plugin.Layer_Blend, loc := #caller_location) -> [2]u32 {
+	destination := shared_mutex_create(Maybe([2]u32)(nil))
+	defer support.arc_release(destination)
+	builder := registry_builder_make()
+	registry_builder_enable_experimental_style(&builder)
+	plugin_err := registry_builder_add_layer_plugin(
+		&builder,
+		Blend_Layer{blend = blend, destination = support.arc_clone(destination)},
+		&blend_layer_type,
+	)
+	require(t, plugin_err == nil, "the layer plugin registers", loc)
+	registry := registry_builder_build(builder)
+	defer support.arc_release(registry)
+
+	style := style_from(
+		t,
+		registry,
+		`{
+            "version": 8,
+            "sources": {},
+            "org.maplibre.mlnrs:targets": [{ "id": "half", "max-scale": 0.5 }],
+            "layers": [{ "id": "l", "type": "test:blend", "org.maplibre.mlnrs:destination-target": "half" }]
+        }`,
+		loc,
+	)
+	defer support.arc_release(style)
+	pool_ := pool_local()
+	defer pool_destroy(&pool_)
+	renderer := test_renderer_with_registry({64, 64}, support.arc_clone(registry), &pool_)
+	defer test_renderer_destroy(&renderer)
+	transform := transform_at(t, {64, 64})
+	defer transform_destroy(&transform)
+	events := frame_of(&renderer, parameters_of(style, &transform, .Continuous))
+	test_renderer_events_destroy(events)
+
+	sync.mutex_guard(&destination.mutex)
+	size, prepared := destination.value.?
+	require(t, prepared, "the layer was prepared", loc)
+	return size
+}
+
+@(test)
+render__tests__dynamic_plugins__a_plugin_layer_whose_blend_reads_the_backdrop_draws_on_the_map_not_its_shared_target :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	testing.expect_value(t, blend_destination(t, .Normal), [2]u32{32, 32})
+	testing.expect_value(t, blend_destination(t, .Screen), [2]u32{32, 32})
+	testing.expect_value(t, blend_destination(t, .Multiply), [2]u32{64, 64})
+}

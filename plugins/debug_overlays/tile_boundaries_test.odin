@@ -454,8 +454,9 @@ replay_frame :: proc(r: ^Replay, instance: ^$I, table: ^mln_plugin.Layer_Instanc
 		int(e.needs_repaint),
 		int(e.repaint_after_ns != nil),
 		int(e.reads_collision_shapes),
-		int(e.reads_backdrop),
-		int(e.blends),
+		// Whether the blend reads what is drawn below, and whether it isn't `.Normal`.
+		int(e.blend != .Normal && e.blend != .Screen && e.blend != .Plus_Lighter),
+		int(e.blend != .Normal),
 		int(e.casts_shadow),
 		int(e.placement != nil),
 	)

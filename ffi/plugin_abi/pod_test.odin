@@ -58,7 +58,7 @@ port__pod__bytes_are_the_headers_structs :: proc(t: ^testing.T) {
 		solid_color = [4]f32{1, 2, 3, 4},
 		drapes_by_zoom = true,
 		repaint_after_ns = u64(5),
-		blends = true,
+		blend = .Screen,
 		casts_shadow = true,
 		placement = Placement_Params_Pod {
 			overlap = .Cooperative,
@@ -83,7 +83,7 @@ port__pod__bytes_are_the_headers_structs :: proc(t: ^testing.T) {
 			has_solid_color = 1,
 			drapes_by_zoom = 1,
 			has_repaint_after = 1,
-			blends = 1,
+			blend = u8(mln_plugin_layer_blend.SCREEN),
 			has_placement = 1,
 			casts_shadow = 1,
 			placement = {

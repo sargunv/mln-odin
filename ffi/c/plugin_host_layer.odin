@@ -514,8 +514,7 @@ when FEATURE_PLUGINS {
 			drapes_by_zoom = out.drapes_by_zoom,
 			repaint = mln_engine.repaint_from_plugin(out.needs_repaint, repaint_at),
 			reads_collision_shapes = out.reads_collision_shapes,
-			reads_backdrop = out.reads_backdrop,
-			blends = out.blends,
+			blend = to_layer_blend(out.blend),
 			casts_shadow = out.casts_shadow,
 			placement = placement,
 		}

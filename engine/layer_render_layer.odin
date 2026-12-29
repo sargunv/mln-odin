@@ -592,10 +592,9 @@ Evaluation :: struct {
 	// (`Layer_Frame.collision_shapes`): the placement records them
 	// while a layer the frame draws reads them.
 	reads_collision_shapes:     bool,
-	// Whether the layer's composite blend mode reads the backdrop behind it.
-	reads_backdrop:             bool,
-	// Whether the layer uses a non-normal composite blend mode.
-	blends:                     bool,
+	// How the layer blends with what is drawn below it. For a `Layer_Type`, the
+	// engine sets this from its style.
+	blend:                      mln_style.Layer_Blend_Type,
 	// Placement parameters for a placing dynamic layer (nil skips
 	// placement for this frame).
 	placement:                  Maybe(Dynamic_Placement_Params),
@@ -1622,9 +1621,9 @@ Render_Layer_VTable :: struct {
 	set_route:                proc(self: ^Render_Layer, route: Maybe(int)),
 	is_routed:                proc(self: ^Render_Layer) -> bool,
 	lends_in_pass:            proc(self: ^Render_Layer) -> bool,
-	// nil: its evaluation's `reads_backdrop`.
+	// nil: whether its evaluation's `blend` does.
 	reads_backdrop:           proc(self: ^Render_Layer) -> bool,
-	// nil: its evaluation's `blends`.
+	// nil: whether its evaluation's `blend` isn't `.Normal`.
 	blends:                   proc(self: ^Render_Layer) -> bool,
 	surface_shading:          proc(self: ^Render_Layer, frame: ^Layer_Frame) -> ^Surface_Shading,
 	found:                    proc(self: ^Render_Layer) -> Maybe(support.Range(int)),
@@ -1894,7 +1893,7 @@ render_layer_reads_backdrop :: proc(self: ^Render_Layer) -> bool {
 	if self.vtable.reads_backdrop != nil {
 		return self.vtable.reads_backdrop(self)
 	}
-	return render_layer_base(self).evaluation.reads_backdrop
+	return reads_backdrop(render_layer_base(self).evaluation.blend)
 }
 
 // Whether the layer blends with what is under it otherwise than by
@@ -1905,7 +1904,7 @@ render_layer_blends :: proc(self: ^Render_Layer) -> bool {
 	if self.vtable.blends != nil {
 		return self.vtable.blends(self)
 	}
-	return render_layer_base(self).evaluation.blends
+	return render_layer_base(self).evaluation.blend != .Normal
 }
 
 // Custom terrain surface shading for the layer's drapes
@@ -2204,12 +2203,8 @@ hosted_vtable :: proc($L, $S, $I, $T: typeid) -> ^Render_Layer_VTable {
 					{values = &self.values, parameters = parameters, evaluated = evaluated},
 				)
 			}
-			layer_blend: mln_style.Layer_Blend_Type
-			if self.type.style.layer_blend != nil {
-				layer_blend = self.type.style.layer_blend(&evaluated.paint)
-			}
-			evaluation.reads_backdrop |= reads_backdrop(layer_blend)
-			evaluation.blends |= layer_blend != .Normal
+			layer_blend := self.type.style.layer_blend
+			evaluation.blend = layer_blend(&evaluated.paint) if layer_blend != nil else .Normal
 			self.base.passes = evaluation_passes(evaluation)
 			self.base.evaluation = evaluation
 			layer_values_set_evaluated(&self.values, &self.base, evaluated)

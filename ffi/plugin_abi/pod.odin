@@ -569,8 +569,7 @@ Evaluation_Result_Pod :: struct {
 	needs_repaint:          bool,
 	repaint_after_ns:       Maybe(u64),
 	reads_collision_shapes: bool,
-	reads_backdrop:         bool,
-	blends:                 bool,
+	blend:                  Wire_Layer_Blend,
 	casts_shadow:           bool,
 	placement:              Maybe(Placement_Params_Pod),
 }
@@ -595,14 +594,13 @@ evaluation_result_pod_to_bytes :: proc(self: ^Evaluation_Result_Pod) -> [EVALUAT
 	buf[35] = u8(self.needs_repaint)
 	buf[36] = u8(self.repaint_after_ns != nil)
 	buf[37] = u8(self.reads_collision_shapes)
-	buf[38] = u8(self.reads_backdrop)
-	buf[39] = u8(self.blends)
+	buf[38] = u8(self.blend)
 	if placement, ok := self.placement.?; ok {
-		buf[40] = 1
+		buf[39] = 1
 		placement_bytes := placement_params_pod_to_bytes(&placement)
 		copy(buf[48:80], placement_bytes[:])
 	}
-	buf[41] = u8(self.casts_shadow)
+	buf[40] = u8(self.casts_shadow)
 	return buf
 }
 
@@ -620,12 +618,16 @@ evaluation_result_pod_from_bytes :: proc(bytes_: []u8) -> (value: Evaluation_Res
 	if bytes_[32] != 0 {
 		solid_color = [4]f32{read_f32(bytes_, 16), read_f32(bytes_, 20), read_f32(bytes_, 24), read_f32(bytes_, 28)}
 	}
+	blend, blend_err := decode_wire(Wire_Layer_Blend, bytes_[38:39])
+	if blend_err != nil {
+		return {}, Abi_Error_Invalid_Value("unknown layer blend")
+	}
 	repaint_after_ns: Maybe(u64)
 	if bytes_[36] != 0 {
 		repaint_after_ns = read_u64(bytes_, 8)
 	}
 	placement: Maybe(Placement_Params_Pod)
-	if bytes_[40] != 0 {
+	if bytes_[39] != 0 {
 		placement = placement_params_pod_from_bytes(bytes_[48:80]) or_return
 	}
 	value = {
@@ -636,9 +638,8 @@ evaluation_result_pod_from_bytes :: proc(bytes_: []u8) -> (value: Evaluation_Res
 		needs_repaint          = bytes_[35] != 0,
 		repaint_after_ns       = repaint_after_ns,
 		reads_collision_shapes = bytes_[37] != 0,
-		reads_backdrop         = bytes_[38] != 0,
-		blends                 = bytes_[39] != 0,
-		casts_shadow           = bytes_[41] != 0,
+		blend                  = blend,
+		casts_shadow           = bytes_[40] != 0,
 		placement              = placement,
 	}
 	return value, nil
@@ -1053,6 +1054,8 @@ lend_parameters_pod_to_bytes :: proc(
 			write_u64(u, 24, p.depth_stencil_view)
 			write_u32(u, 32, p.color_format)
 			write_u32(u, 36, p.depth_stencil_format)
+			// The map's pass has one sample per pixel.
+			write_u32(u, 40, 1)
 		}
 	}
 	return buf, nil

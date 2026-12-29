@@ -467,6 +467,7 @@ Wire_Sampler_State :: struct {
 	mipmapped:      bool,
 }
 
+// `mln_plugin_layer_blend`.
 // derive(Wire)
 Wire_Layer_Blend :: enum {
 	Normal,

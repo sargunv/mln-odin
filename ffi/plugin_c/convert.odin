@@ -706,8 +706,7 @@ evaluation_to_pod :: proc(e: mln_plugin.Evaluation) -> mln_plugin_abi.Evaluation
 		needs_repaint = e.needs_repaint,
 		repaint_after_ns = e.repaint_after_ns,
 		reads_collision_shapes = e.reads_collision_shapes,
-		reads_backdrop = e.reads_backdrop,
-		blends = e.blends,
+		blend = layer_blend_to_wire(e.blend),
 		casts_shadow = e.casts_shadow,
 		placement = placement,
 	}

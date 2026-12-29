@@ -2301,8 +2301,7 @@ replay_evaluate :: proc(self: ^Replay_Instance, cx: ^mln_plugin.Evaluate_Cx) -> 
 		needs_repaint = i % 4 == 0,
 		repaint_after_ns = 1 << 46,
 		reads_collision_shapes = i % 5 == 0,
-		reads_backdrop = i % 2 == 1,
-		blends = i % 3 == 1,
+		blend = mln_plugin.Layer_Blend(i % 6),
 		casts_shadow = i % 4 == 1,
 		placement = mln_plugin.Placement_Params {
 			overlap = mln_plugin.Overlap_Mode(i % 3),
