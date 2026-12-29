@@ -66,12 +66,14 @@ mln_runtime_create :: proc(options: ^mln_runtime_options, out_runtime: ^mln_runt
 	registry_handle := mln_registry(NULL)
 	if options != nil {
 		checked := read_sized(options) or_return
+		_ = check_fields(checked.fields, KNOWN_RUNTIME_OPTION_FIELDS, "mln_runtime_options.fields") or_return
 		temp := context.temp_allocator
 		runtime_options = {
 			asset_path = optional_text(checked.asset_path, "mln_runtime_options.asset_path", temp) or_return,
 			cache_path = optional_text(checked.cache_path, "mln_runtime_options.cache_path", temp) or_return,
 			user_agent = optional_text(checked.user_agent, "mln_runtime_options.user_agent", temp) or_return,
 		}
+		// `worker_thread_count` changes nothing: the number of workers is automatic.
 		registry_handle = checked.registry
 	}
 	registry_: ^mln_engine.Registry // Strong.

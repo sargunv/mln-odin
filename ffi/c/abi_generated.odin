@@ -388,6 +388,12 @@ mln_resource_error_reason :: enum u32 {
 	RATE_LIMIT = 4,
 }
 
+// The fields that mln_runtime_options sets explicitly.
+// A bitmask's bits: each member is the index of its bit in mln_runtime_option_fields.
+mln_runtime_option_field :: enum u32 {
+	WORKER_THREAD_COUNT = 0, // 1 << 0
+}
+
 // The camera axis that reached a notch.
 mln_camera_axis :: enum u32 {
 	ZOOM = 0,
@@ -531,6 +537,7 @@ mln_map_create_option_field :: enum u32 {
 	LOCAL_IDEOGRAPHS_ENABLED = 3, // 1 << 3
 	TERRAIN_SKIRT_LENGTH = 4, // 1 << 4
 	TERRAIN_DRAPE_MEMORY_LIMIT = 5, // 1 << 5
+	ANTIALIASING_SAMPLE_COUNT = 6, // 1 << 6
 }
 
 // How a camera change ended.
@@ -757,6 +764,9 @@ mln_map_option_field :: enum u32 {
 	// Removes the area that limits the camera's center. It can't be combined
 	// with MLN_MAP_OPTION_BOUNDS.
 	CLEAR_COLOR = 26, // 1 << 26
+	// Removes the area that limits the camera's center. It can't be combined
+	// with MLN_MAP_OPTION_BOUNDS.
+	ANTIALIASING_SAMPLE_COUNT = 27, // 1 << 27
 }
 
 // A geographic pole.
@@ -1776,6 +1786,9 @@ mln_runtime_event_flags :: distinct bit_set[mln_runtime_event_flag; u64]
 // A set of mln_camera_change_part_flag bits.
 mln_camera_change_part_flags :: distinct bit_set[mln_camera_change_part_flag; u32]
 
+// A set of mln_runtime_option_field bits.
+mln_runtime_option_fields :: distinct bit_set[mln_runtime_option_field; u32]
+
 // Receives a batch of events.
 //
 // Lifetimes:
@@ -2155,6 +2168,7 @@ mln_network_state :: struct {
 // Options for mln_runtime_create().
 mln_runtime_options :: struct {
 	size: u32,
+	fields: mln_runtime_option_fields,
 	// The directory that `asset://` URLs load from. Empty uses the working
 	// directory, or the app's assets on Android.
 	asset_path: mln_buffer_view,
@@ -2170,6 +2184,10 @@ mln_runtime_options :: struct {
 	// browser, when the resource transform doesn't set its own. Empty uses the
 	// library's default.
 	user_agent: mln_buffer_view,
+	// Maximum number of background workers shared by this runtime's maps.
+	// Workers start on demand. Omit for automatic sizing. An explicit count
+	// must be positive and can exceed the automatic limit. Native only.
+	worker_thread_count: u32,
 }
 
 // Statistics about the frames that a map renders.
@@ -2546,6 +2564,12 @@ mln_map_create_options :: struct {
 	// files: a style's `font-faces`, `fallback_font_faces` and the system's
 	// fonts. Empty for each font's default forms.
 	text_language: mln_buffer_view,
+	// Samples per pixel for multisample anti-aliasing (MSAA) on the map's main
+	// render pass. 0 and 1 disable multisampling (the default is 1). Values
+	// above 1 select the highest sample count the device and backend support
+	// that does not exceed the requested count, falling back to 1 when none is
+	// supported (WebGPU supports only 1 and 4, so 4 is the portable value).
+	antialiasing_sample_count: u32,
 }
 
 // A point on the screen, in logical pixels from the map's top-left corner.
@@ -3428,6 +3452,11 @@ mln_map_options :: struct {
 	// The color the frame clears to before drawing the sky and layers, such as
 	// behind the globe or past the horizon. Transparent by default.
 	clear_color: mln_color,
+	// Samples per pixel for multisample anti-aliasing (MSAA) on the map's main
+	// render pass. 0 and 1 disable multisampling; values above 1 select the
+	// highest sample count the device and backend support that does not exceed
+	// the requested count, falling back to 1 when none is supported.
+	antialiasing_sample_count: u32,
 }
 
 // How a map runs its style's transitions.
@@ -3478,6 +3507,8 @@ mln_map_snapshot :: struct {
 	north_direction: mln_north_direction,
 	// The color the frame clears to before drawing the sky and layers.
 	clear_color: mln_color,
+	// Requested MSAA sample count for the main render pass (1 disables MSAA).
+	antialiasing_sample_count: u32,
 }
 
 // A map's camera, with the snapshot generation that it matches.
@@ -4993,7 +5024,8 @@ mln_gpu_device_options :: struct {
 	// The backend that the device renders with. By default, the platform's own:
 	// Metal on Apple platforms, Vulkan elsewhere, then D3D12 on Windows, or
 	// OpenGL where the system has neither, and in a browser the build's one
-	// backend: WebGPU or OpenGL (WebGL2).
+	// backend: WebGPU or OpenGL (WebGL2). With no adapter specified, Android
+	// prefers OpenGL ES on GPUs known to lose the Vulkan device.
 	backend: mln_render_backend,
 	// The GPU to use, as an index into the backend's list of GPUs. OpenGL's
 	// list holds one GPU: the one that its display renders on.
