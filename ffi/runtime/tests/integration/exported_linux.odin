@@ -5,6 +5,8 @@ package mln_ffi_runtime_tests_integration
 
 // The images of exported rings as a host on Linux reads them: dmabufs that it maps, and
 // opaque file descriptors that another device of the driver imports.
+//
+// What exported_android.odin uses of this file is private to the package.
 
 import "core:fmt"
 @(require) import "core:log" // feature: vulkan
@@ -60,11 +62,13 @@ dma_buf_center :: proc(t: ^testing.T, frame: ^mln_runtime.Acquired_Frame, loc :=
 }
 
 // Whether `sync_` names a sync file, rather than a frame that is done already.
+@(private = "package")
 names_sync_file :: proc(sync_: mln_gfx.Gpu_Sync) -> bool {
 	return sync_.kind == .Sync_Fd && i64(sync_.handle) >= 0
 }
 
 // Waits for a frame's producer sync file, if it has one.
+@(private = "package")
 wait_for_producer :: proc(t: ^testing.T, frame: ^mln_runtime.Acquired_Frame, loc := #caller_location) {
 	if !names_sync_file(mln_runtime.acquired_frame_producer_sync(frame)) {
 		return
@@ -79,6 +83,7 @@ wait_for_producer :: proc(t: ^testing.T, frame: ^mln_runtime.Acquired_Frame, loc
 }
 
 // A copy of a live descriptor, which the caller closes.
+@(private = "package")
 duplicate :: proc(fd: platform.FD, loc := #caller_location) -> platform.FD {
 	copy_ := posix.dup(fd)
 	fmt.assertf(copy_ >= 0, "dup", loc = loc)
@@ -199,6 +204,7 @@ exported__linux__a_dma_buf_starts_at_the_top_of_the_map :: proc(t: ^testing.T) {
 
 // Renders frames until one shows the map loaded with nothing left to draw, and acquires it.
 // Free it with `mln_runtime.acquired_frame_destroy`.
+@(private = "package")
 render_loaded_and_acquire :: proc(
 	t: ^testing.T,
 	session: ^Session,

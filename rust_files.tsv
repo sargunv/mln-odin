@@ -71,9 +71,11 @@ backends/gl/egl.odin	crates/backends/gl/src/egl.rs
 backends/gl/egl_image.odin	crates/backends/gl/src/exported_target.rs	
 backends/gl/egl_window.odin	crates/backends/gl/src/surface_target.rs	
 backends/gl/enums.odin	crates/backends/gl/src/enums.rs	
+backends/gl/exported_memory_android.odin	crates/backends/gl/src/exported_target/hardware_buffer.rs	
 backends/gl/exported_memory_linux.odin	crates/backends/gl/src/exported_target/dma_buf.rs	
 backends/gl/exported_memory_stub.odin	crates/backends/gl/src/exported_target.rs	
 backends/gl/exported_target.odin	crates/backends/gl/src/exported_target.rs	
+backends/gl/exported_target_android_test.odin	crates/backends/gl/src/exported_target.rs	
 backends/gl/frame_image.odin	crates/backends/gl/src/frame_image.rs	
 backends/gl/frame_image_test.odin	crates/backends/gl/src/frame_image.rs	
 backends/gl/functions.odin	crates/backends/gl/src/types.rs	
@@ -89,6 +91,7 @@ backends/gl/gpu_resources.odin	crates/backends/gl/src/gpu.rs
 backends/gl/gpu_shaders.odin	crates/backends/gl/src/gpu.rs	
 backends/gl/host_surface_target.odin	crates/backends/gl/src/borrowed_target.rs	
 backends/gl/lib.odin	crates/backends/gl/src/lib.rs	
+backends/gl/native_fence.odin	crates/backends/gl/src/exported_target/hardware_buffer.rs	
 backends/gl/overlay.odin	crates/backends/gl/src/overlay.rs	
 backends/gl/renderer_backend.odin	crates/backends/gl/src/renderer_backend.rs	
 backends/gl/shaders_declarations.odin	crates/backends/gl/src/shaders/declarations.rs	
@@ -1398,6 +1401,7 @@ ffi/runtime/tests/integration/devices_vulkan.odin	ffi/runtime/tests/devices.rs
 ffi/runtime/tests/integration/display.odin	ffi/runtime/tests/display.rs	
 ffi/runtime/tests/integration/driver.odin	ffi/runtime/tests/driver.rs	
 ffi/runtime/tests/integration/exported.odin	ffi/runtime/tests/exported.rs	
+ffi/runtime/tests/integration/exported_android.odin	ffi/runtime/tests/exported.rs	
 ffi/runtime/tests/integration/exported_apple_darwin.odin	ffi/runtime/tests/exported.rs	
 ffi/runtime/tests/integration/exported_linux.odin	ffi/runtime/tests/exported.rs	
 ffi/runtime/tests/integration/exported_vulkan.odin	ffi/runtime/tests/exported.rs	
@@ -1455,6 +1459,8 @@ gfx/gpu_validation.odin	crates/core/gfx/src/gpu/validation.rs
 gfx/gpu_validation_test.odin	crates/core/gfx/src/gpu/validation.rs	
 gfx/gpu_windows_.odin	crates/core/gfx/src/gpu/windows.rs	
 gfx/gpu_windows_test.odin	crates/core/gfx/src/gpu/windows.rs	
+gfx/hardware_buffer_android.odin	crates/backends/vulkan/src/android_hardware_buffer.rs	
+gfx/hardware_buffer_stub.odin	crates/backends/vulkan/src/android_hardware_buffer.rs	
 gfx/lib.odin	crates/core/gfx/src/lib.rs	
 gfx/offscreen_target.odin	crates/core/gfx/src/offscreen_target.rs	
 gfx/prepared.odin	crates/core/gfx/src/prepared.rs	

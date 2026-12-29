@@ -1,4 +1,4 @@
-#+build !linux, linux:android
+#+build !linux
 #+build !js
 package mln_backends_gl
 

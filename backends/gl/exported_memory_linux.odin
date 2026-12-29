@@ -1,5 +1,5 @@
 #+build !linux:android
-package mln_backends_gl// lint: os-token (a browser has no EGL, whose images this makes)
+package mln_backends_gl
 
 import "base:runtime"
 import "core:c"

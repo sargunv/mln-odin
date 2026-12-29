@@ -15,7 +15,8 @@ import vk "vendor:vulkan"
 
 // The kind of `ring` that `device` shares its images in: the first of the host's kinds,
 // by `mln_gfx.EXPORT_KIND_BY_PREFERENCE`, that the device exports, and for a dmabuf one
-// of the host's formats.
+// of the host's formats, and for a hardware buffer one that Android allocates with the
+// host's usage.
 //
 // Fails with `mln_gfx.Error_Kind.Unsupported` when the device exports none of them.
 plan :: proc(device: ^Device, ring: ^mln_gfx.Exported_Ring) -> (kind: mln_gfx.Export_Kind, err: mln_gfx.Error) {
@@ -24,8 +25,16 @@ plan :: proc(device: ^Device, ring: ^mln_gfx.Exported_Ring) -> (kind: mln_gfx.Ex
 		if candidate not_in shared {
 			continue
 		}
-		if candidate == .Dma_Buf {
+		#partial switch candidate {
+		case .Dma_Buf:
 			_ = dma_buf_layout(device, ring.dma_buf_formats[:]) or_continue
+		case .Android_Hardware_Buffer:
+			// Android may refuse the usage that the host's reads need.
+			buffer, buffer_err := mln_gfx.hardware_buffer_allocate({1, 1}, ring.android_hardware_buffer_usage)
+			if buffer_err != nil {
+				continue
+			}
+			mln_gfx.hardware_buffer_release(buffer)
 		}
 		return candidate, nil
 	}
@@ -167,6 +176,8 @@ vulkan_exporter_make :: proc(
 		exporter.layout = layout
 	case .Opaque_Fd:
 		exporter.layout = Export_Layout_Opaque_Fd{}
+	case .Android_Hardware_Buffer:
+		exporter.layout = Export_Layout_Hardware_Buffer{ring.android_hardware_buffer_usage}
 	case .Dxgi_Shared_Handle:
 		exporter.layout = Export_Layout_Dxgi{}
 	case:
@@ -206,15 +217,21 @@ vulkan_exporter_allocate :: proc(
 		images       = make([dynamic]Exported_Memory, 0, self.depth, allocator),
 		depth_images = make([dynamic]Depth_Memory, allocator),
 	}
-	// A dmabuf's readers are outside the device, for which the foreign queue family
-	// stands; another API of the driver is external.
-	_, is_dma_buf := self.layout.(Export_Layout_Dma_Buf)
+	// A dmabuf's or hardware buffer's readers are outside the device, for which the
+	// foreign queue family stands; another API of the driver is external.
+	owner := Image_Owner.External
+	#partial switch _ in self.layout {
+	case Export_Layout_Dma_Buf, Export_Layout_Hardware_Buffer:
+		if .Foreign_Queue_Family in device.shared.features {
+			owner = .Foreign
+		}
+	}
 	ring = {
 		images       = make([dynamic]Borrowed_Image, 0, self.depth, allocator),
 		size         = size,
 		format       = export_layout_format(self.layout),
 		final_layout = .GENERAL,
-		owner        = .Foreign if is_dma_buf && .Foreign_Queue_Family in device.shared.features else .External,
+		owner        = owner,
 	}
 	defer if err != nil {
 		borrowed_images_destroy(&ring)

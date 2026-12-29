@@ -9,12 +9,12 @@ import "mln:sys/platform"
 import vk "vendor:vulkan"
 
 // Images whose memory the library shares with the host: as dmabufs with a DRM format
-// modifier, as opaque file descriptors for another API of the same driver, or as D3D11
-// textures on Windows.
+// modifier, as opaque file descriptors for another API of the same driver, as Android
+// hardware buffers, or as D3D11 textures on Windows.
 //
 // Each image has memory of its own (a dedicated allocation), which the exported
-// file descriptor names, or which is that of a D3D11 texture that the device imports
-// (dxgi_windows.odin).
+// file descriptor names, or which is that of a hardware buffer or a D3D11 texture
+// (dxgi_windows.odin) that the device imports.
 
 @(private = "file")
 DMA_BUF_USAGE :: vk.ImageUsageFlags{.COLOR_ATTACHMENT, .SAMPLED}
@@ -22,6 +22,13 @@ DMA_BUF_USAGE :: vk.ImageUsageFlags{.COLOR_ATTACHMENT, .SAMPLED}
 OPAQUE_FD_USAGE :: vk.ImageUsageFlags{.COLOR_ATTACHMENT, .SAMPLED, .TRANSFER_SRC}
 @(private = "file")
 OPAQUE_FD_FORMAT :: vk.Format.R8G8B8A8_UNORM
+// The usage and format of a hardware buffer's image: what its
+// `AHARDWAREBUFFER_USAGE_GPU_COLOR_OUTPUT` and `_GPU_SAMPLED_IMAGE` allow, and the format
+// `AHARDWAREBUFFER_FORMAT_R8G8B8A8_UNORM`'s.
+@(private = "file")
+HARDWARE_BUFFER_USAGE :: DMA_BUF_USAGE
+@(private = "file")
+HARDWARE_BUFFER_FORMAT :: vk.Format.R8G8B8A8_UNORM
 // The usage and format of a D3D11 texture's image, the format `DXGI_FORMAT_B8G8R8A8_UNORM`'s.
 @(private = "file")
 DXGI_USAGE :: DMA_BUF_USAGE
@@ -41,6 +48,7 @@ dma_buf_vk_format :: proc(fourcc: u32) -> vk.Format {
 Export_Layout :: union #no_nil {
 	Export_Layout_Opaque_Fd,
 	Export_Layout_Dma_Buf,
+	Export_Layout_Hardware_Buffer,
 	Export_Layout_Dxgi,
 }
 @(private)
@@ -52,6 +60,12 @@ Export_Layout_Dma_Buf :: struct {
 	fourcc:       u32,
 	modifiers:    []u64,
 	plane_counts: []u32,
+}
+// The memory of an Android hardware buffer, with the extra `AHARDWAREBUFFER_USAGE_*` bits
+// `usage` that the host's reads of it need.
+@(private)
+Export_Layout_Hardware_Buffer :: struct {
+	usage: u64,
 }
 // The memory of a D3D11 texture.
 @(private)
@@ -65,6 +79,8 @@ export_layout_format :: proc(self: Export_Layout) -> vk.Format {
 		return OPAQUE_FD_FORMAT
 	case Export_Layout_Dma_Buf:
 		return dma_buf_vk_format(layout.fourcc)
+	case Export_Layout_Hardware_Buffer:
+		return HARDWARE_BUFFER_FORMAT
 	case Export_Layout_Dxgi:
 		return DXGI_IMAGE_FORMAT
 	}
@@ -85,6 +101,8 @@ export_layout_sharing :: proc(
 		return .OPAQUE_FD, OPAQUE_FD_USAGE
 	case Export_Layout_Dma_Buf:
 		return .DMA_BUF_EXT, DMA_BUF_USAGE
+	case Export_Layout_Hardware_Buffer:
+		return .ANDROID_HARDWARE_BUFFER_ANDROID, HARDWARE_BUFFER_USAGE
 	case Export_Layout_Dxgi:
 		return .D3D11_TEXTURE, DXGI_USAGE
 	}
@@ -255,6 +273,27 @@ probe_export_kinds :: proc(device: ^Device) -> (kinds: mln_gfx.Export_Kinds) {
 					{"error", err.message},
 				)
 			}
+		}
+	}
+	if .Android_Hardware_Buffer in device.shared.features &&
+	   shares(
+		   device,
+		   HARDWARE_BUFFER_FORMAT,
+		   HARDWARE_BUFFER_USAGE,
+		   .ANDROID_HARDWARE_BUFFER_ANDROID,
+		   feature = .IMPORTABLE,
+	   ) {
+		memory, err := exported_memory_make(device, extent, Export_Layout_Hardware_Buffer{})
+		if err == nil {
+			exported_memory_destroy(&memory)
+			kinds += {.Android_Hardware_Buffer}
+		} else {
+			support.log_event(
+				.Info,
+				LOG_TARGET_RENDER,
+				"The Vulkan device exports no hardware buffers",
+				{"error", err.message},
+			)
 		}
 	}
 	if .External_Memory_Win32 in device.shared.features &&
@@ -512,10 +551,11 @@ depth_memory_destroy :: proc(self: ^Depth_Memory) {
 // Free it with `exported_memory_destroy`.
 @(private)
 Exported_Memory :: struct {
-	using objects: Dedicated_Image,
-	// The D3D11 texture whose memory the image has, if it has one's.
-	texture:       Shared_Texture, // Owned.
-	export:        mln_gfx.Exported_Image, // Owned; its NT handle is `texture`'s.
+	using objects:   Dedicated_Image,
+	// The hardware buffer, or the D3D11 texture, whose memory the image has, if it has one's.
+	hardware_buffer: mln_gfx.Hardware_Buffer, // Owned.
+	texture:         Shared_Texture, // Owned.
+	export:          mln_gfx.Exported_Image, // Owned; a buffer or NT handle is one of the above's.
 }
 
 // `extra_usage` adds to the usage that images of `layout` have.
@@ -593,6 +633,13 @@ exported_memory_make :: proc(
 		}
 	}
 
+	if hardware_buffer, is_hardware_buffer := layout.(Export_Layout_Hardware_Buffer); is_hardware_buffer {
+		// Android alone gives the size of a hardware buffer's memory: the image has no
+		// requirements before it is bound.
+		exported_memory_import_hardware_buffer(&memory, device, extent, hardware_buffer.usage) or_return
+		dedicated_image_create_view(&memory.objects, format, {.COLOR}, "a") or_return
+		return memory, nil
+	}
 	requirements: vk.MemoryRequirements
 	vulkan.GetImageMemoryRequirements(vulkan.handle, memory.image, &requirements)
 	if _, is_dxgi := layout.(Export_Layout_Dxgi); is_dxgi {
@@ -646,8 +693,70 @@ exported_memory_destroy :: proc(self: ^Exported_Memory) {
 		mln_gfx.exported_image_destroy(&self.export)
 	}
 	dedicated_image_destroy(&self.objects)
+	mln_gfx.hardware_buffer_release(self.hardware_buffer)
 	shared_texture_destroy(&self.texture)
 	self^ = {}
+}
+
+// Binds the image of `self` to the memory of a hardware buffer of `extent` with the extra
+// `usage` bits, which it keeps, and names the buffer in `export`.
+//
+// Fails with `mln_gfx.Error_Kind.Unsupported` where the device imports no hardware buffers,
+// and with `mln_gfx.Error_Kind.Failed` when the buffer can't be made or imported.
+@(private = "file")
+@(require_results)
+exported_memory_import_hardware_buffer :: proc(
+	self: ^Exported_Memory,
+	device: ^Device,
+	extent: vk.Extent2D,
+	usage: u64,
+) -> mln_gfx.Error {
+	loader, imports := &device.shared.android_hardware_buffer.?
+	if !imports {
+		return mln_gfx.error_unsupported("the Vulkan device imports no hardware buffers")
+	}
+	self.hardware_buffer = mln_gfx.hardware_buffer_allocate({extent.width, extent.height}, usage) or_return
+	buffer := (^vk.AHardwareBuffer)(self.hardware_buffer)
+	vulkan := self.device
+	properties := vk.AndroidHardwareBufferPropertiesANDROID {
+		sType = .ANDROID_HARDWARE_BUFFER_PROPERTIES_ANDROID,
+	}
+	result := loader.GetAndroidHardwareBufferPropertiesANDROID(vulkan.handle, buffer, &properties)
+	if result != .SUCCESS {
+		return mln_gfx.error_failedf("Reading the hardware buffer's properties failed: %s", result_string(result))
+	}
+	type_index, found := memory_type(properties.memoryTypeBits, device_memory_properties(device), false)
+	if !found {
+		return mln_gfx.error_failed("No memory type takes the hardware buffer")
+	}
+	// A hardware buffer's image must have the buffer as its own memory.
+	dedicated := vk.MemoryDedicatedAllocateInfo {
+		sType = .MEMORY_DEDICATED_ALLOCATE_INFO,
+		image = self.image,
+	}
+	import_ := vk.ImportAndroidHardwareBufferInfoANDROID {
+		sType  = .IMPORT_ANDROID_HARDWARE_BUFFER_INFO_ANDROID,
+		pNext  = &dedicated,
+		buffer = buffer,
+	}
+	info := vk.MemoryAllocateInfo {
+		sType           = .MEMORY_ALLOCATE_INFO,
+		pNext           = &import_,
+		allocationSize  = properties.allocationSize,
+		memoryTypeIndex = type_index,
+	}
+	result = vulkan.AllocateMemory(vulkan.handle, &info, nil, &self.memory)
+	if result != .SUCCESS {
+		return mln_gfx.error_failedf("Importing the hardware buffer failed: %s", result_string(result))
+	}
+	result = vulkan.BindImageMemory(vulkan.handle, self.image, self.memory, 0)
+	if result != .SUCCESS {
+		return mln_gfx.error_failedf("Binding the hardware buffer failed: %s", result_string(result))
+	}
+	self.export = mln_gfx.Exported_Image_Android_Hardware_Buffer {
+		buffer = u64(uintptr(buffer)),
+	}
+	return nil
 }
 
 // The file descriptor that names `memory`, which was allocated for export as
@@ -754,8 +863,7 @@ exported_memory_make_rgba8 :: proc(
 		}
 		layout = dma_buf
 	case Vulkan_Export_Android_Hardware_Buffer:
-		// Not implemented for Android, whose devices export no hardware buffers yet.
-		return {}, mln_gfx.error_unsupported("Android hardware buffers are only supported on Android")
+		layout = Export_Layout_Hardware_Buffer{e.usage}
 	}
 	return exported_memory_make(device, {size.width, size.height}, layout, {.TRANSFER_SRC}, allocator)
 }

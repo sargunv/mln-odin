@@ -7,7 +7,8 @@ import mln_gfx "mln:gfx"
 import "mln:support"
 
 // A ring of images that the target allocates and renders into for the host to import
-// elsewhere: dmabufs on Linux (exported_memory_linux.odin).
+// elsewhere: dmabufs on Linux (exported_memory_linux.odin), and hardware buffers on Android
+// (exported_memory_android.odin).
 //
 // GL renders into memory that it imports rather than exports: the target allocates each
 // buffer, imports it as an `EGLImage`, renders frames into a generation's canvas texture,
@@ -16,12 +17,13 @@ import "mln:support"
 // (`mln_gfx`'s ring.odin) keeps the generations that a resize leaves to the frames the host
 // holds.
 
-// What renders into a display's shared images: the functions that import them, and what
-// allocates them. A device probes its own once (`device_exporter`). Crosses threads.
+// What renders into a display's shared images: the functions that import them, what
+// allocates them, and the sync files that hand their frames over. A device probes its own once (`device_exporter`). Crosses threads.
 @(private)
 Exporter :: struct {
 	images: Egl_Images,
 	source: Memory_Source, // Owned.
+	fences: Maybe(Native_Fences), // nil where the display has none
 }
 
 @(private)
@@ -37,6 +39,7 @@ exporter_destroy :: proc(self: ^Exporter) {
 exporter_probe :: proc(egl: ^Egl, display: Egl_Display) -> (exporter: Exporter, ok: bool) {
 	exporter.images = egl_images_load(egl, display) or_return
 	exporter.source = memory_source_load(&exporter.images) or_return
+	exporter.fences = native_fences_load(egl, display)
 	defer if !ok {
 		exporter_destroy(&exporter)
 	}
@@ -64,7 +67,7 @@ exporter_probe :: proc(egl: ^Egl, display: Egl_Display) -> (exporter: Exporter, 
 }
 
 // The kinds of exported ring that sessions on `device` share their images in: dmabufs on
-// Linux, where the device can import and render into one.
+// Linux and hardware buffers on Android, where the device can import and render into one.
 @(require_results)
 export_kinds :: proc(device: ^Device) -> mln_gfx.Export_Kinds {
 	return {EXPORT_KIND} if device_exporter(device) != nil else {}
@@ -106,10 +109,17 @@ exporter_layout :: proc(
 }
 
 // The kinds of sync with which the host waits for a frame, and the target for the host's
-// reads: a finished frame, since the host reads outside the share group.
+// reads: a finished frame, since the host reads outside the share group, and on Android a
+// sync file, where the display has them.
 @(require_results)
 sync_kinds :: proc(device: ^Device) -> mln_gfx.Sync_Plan {
-	return {producer = {.Cpu_Complete}, consumer = {.Cpu_Complete}}
+	kinds := mln_gfx.Sync_Kinds{.Cpu_Complete}
+	when ODIN_PLATFORM_SUBTARGET == .Android {
+		if exporter := device_exporter(device); exporter != nil && exporter.fences != nil {
+			kinds += {.Sync_Fd}
+		}
+	}
+	return {producer = kinds, consumer = kinds}
 }
 
 // A slot's buffer, the `EGLImage` of it, and the texture over that with the framebuffer that
@@ -349,14 +359,20 @@ exported_gl_textures_blit :: proc(self: ^Exported_Gl_Textures, gl: ^Gl, state: ^
 
 // The ring of an `Exported_Target` on OpenGL: it renders into the generation's canvas, blits
 // upside down into the slot's exported buffer at the frame's end, and hands frames over
-// finished.
+// finished or with a sync file.
 @(private)
-Exported_Gl_Ring :: struct {}
+Exported_Gl_Ring :: struct {
+	fences:    Maybe(Native_Fences),
+	producer:  mln_gfx.Sync_Kind,
+	consumers: mln_gfx.Sync_Kinds,
+}
 
-// A finished frame, on either side, leaves nothing to wait for, so no value of these is ever
-// made.
+// The host's sync file, which the next blit into the slot waits for: before it, the slot
+// holds up no other's frame.
 @(private)
-Exported_Ring_Wait :: struct {}
+Exported_Ring_Wait :: distinct Native_Sync
+
+// A sync file is the frame's, so no value of this is ever made.
 @(private)
 Exported_Ring_Handed :: struct {}
 
@@ -411,7 +427,9 @@ gl_exporter_table := mln_gfx.Exporter_VTable(
 			err: mln_gfx.Error,
 		) {
 			return {color = FRAME_COLOR, depth_stencil = FRAME_DEPTH_STENCIL}, nil
-		}, import_ = exported_gl_ring_import, wait_for = exported_gl_ring_wait_for, prepare_submit = exported_gl_ring_prepare_submit},
+		}, import_ = exported_gl_ring_import, wait_for = exported_gl_ring_wait_for, prepare_submit = exported_gl_ring_prepare_submit, producer_sync = exported_gl_ring_producer_sync, destroy_wait = proc(wait: ^Exported_Ring_Wait) {
+			native_sync_destroy((^Native_Sync)(wait))
+		}},
 	make = gl_exporter_make,
 	allocate = gl_exporter_allocate,
 	release_images = gl_exporter_release_images,
@@ -458,7 +476,12 @@ exported_gl_ring_make :: proc(
 	err: mln_gfx.Error,
 ) {
 	device := renderer_backend_device(container_of(backend, Renderer_Backend, "renderer_backend"))
-	return {}, check_producer(device, producer)
+	check_producer(device, producer) or_return
+	exporter := device_exporter(device)
+	if exporter == nil {
+		return {}, mln_gfx.error_unsupportedf("this OpenGL device can't render into %s", mln_gfx.export_kind_debug_names[EXPORT_KIND])
+	}
+	return {fences = exporter.fences, producer = producer, consumers = sync_kinds(device).consumer}, nil
 }
 
 // The canvas, or with `depth` its depth texture, which every slot's frames draw into.
@@ -496,14 +519,28 @@ exported_gl_ring_wait_for :: proc(
 ) {
 	consumer := consumer
 	defer mln_gfx.consumer_sync_destroy(&consumer)
-	device := &container_of(gpu, Gl_Gpu, "gpu").device
-	if consumer.sync.kind not_in sync_kinds(device).consumer {
+	if consumer.sync.kind not_in ring.consumers {
 		return nil, mln_gfx.error_unsupportedf(
 			"an exported ring waits for no %s",
 			mln_gfx.sync_kind_debug_names[consumer.sync.kind],
 		)
 	}
-	return nil, nil
+	if consumer.sync.kind != .Sync_Fd {
+		return nil, nil
+	}
+	file, has_file := consumer.sync_file.?
+	if !has_file {
+		return nil, mln_gfx.error_invalid_argument("a sync file release names no file")
+	}
+	fences, has_fences := &ring.fences.?
+	if !has_fences {
+		return nil, mln_gfx.error_unsupported("the EGL display waits for no sync files")
+	}
+	gl_gpu_enter(container_of(gpu, Gl_Gpu, "gpu"))
+	sync := native_fences_import(fences, file) or_return
+	// The sync closes the file.
+	consumer.sync_file = nil
+	return Exported_Ring_Wait(sync), nil
 }
 
 @(private = "file")
@@ -520,11 +557,45 @@ exported_gl_ring_prepare_submit :: proc(
 	}
 	self := container_of(gpu, Gl_Gpu, "gpu")
 	gl_gpu_enter(self)
+	if fences, has_fences := &ring.fences.?; has_fences && wait != nil {
+		if err := native_fences_wait(fences, (^Native_Sync)(wait)); err != nil {
+			support.log_event(
+				.Error,
+				LOG_TARGET_RENDER,
+				"Waiting for the host's sync file failed",
+				{"error", err.message},
+			)
+			return false
+		}
+	}
 	exported_gl_textures_blit(textures, &self.gl_context.gl, &self.gl_context.state, slot) or_return
 	if textures.canvas_depth != 0 {
 		leave_host_depth(self)
 	}
 	return true
+}
+
+@(private = "file")
+exported_gl_ring_producer_sync :: proc(
+	ring: ^Exported_Gl_Ring,
+	gpu: ^mln_gfx.Gpu,
+) -> (
+	sync_: mln_gfx.Producer_Sync,
+	handed: Maybe(Exported_Ring_Handed),
+	ok: bool,
+) {
+	fences, has_fences := &ring.fences.?
+	if ring.producer != .Sync_Fd || !has_fences {
+		return {}, nil, false
+	}
+	self := container_of(gpu, Gl_Gpu, "gpu")
+	gl_gpu_enter(self)
+	file, err := native_fences_signal(fences, &self.gl_context.gl)
+	if err != nil {
+		support.log_event(.Error, LOG_TARGET_RENDER, "Handing an exported frame over failed", {"error", err.message})
+		return {}, nil, false
+	}
+	return mln_gfx.shared_fd_create(file, support.process_allocator()), nil, true
 }
 
 // Fails with `mln_gfx.Error_Kind.Unsupported` when the device can't export `kind`, the ring's
@@ -619,7 +690,7 @@ gl_exporter_release_images :: proc(gpu: ^mln_gfx.Gpu, objects: Exported_Objects)
 
 // The buffer of the frame at `slot`, its GL texture, and its depth texture when the ring
 // keeps depth: upside down from OpenGL's rows, as the buffer's readers take them. The depth
-// stays on the device: a dmabuf holds no depth format. Returns memory from `allocator`.
+// stays on the device: neither a dmabuf nor a hardware buffer holds a depth format. Returns memory from `allocator`.
 @(private = "file")
 gl_exporter_frame :: proc(
 	self: ^Gl_Exporter,
