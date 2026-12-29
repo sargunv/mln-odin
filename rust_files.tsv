@@ -1167,6 +1167,7 @@ gfx/shaders_bindings.odin	crates/core/gfx/src/shaders/bindings.rs
 gfx/shaders_block.odin	crates/core/gfx/src/shaders/block.rs	
 gfx/shaders_block_test.odin	crates/core/gfx/src/shaders/block.rs	
 gfx/shaders_layer_ubo.odin	crates/core/gfx/src/shaders/layer_ubo.rs	
+gfx/shaders_layout.odin	crates/core/gfx/src/shaders/layout.rs	
 gfx/shaders_program.odin	crates/core/gfx/src/shaders/program.rs	
 gfx/shaders_program_test.odin	crates/core/gfx/src/shaders/program.rs	
 gfx/shaders_source.odin	crates/core/gfx/src/shaders/source.rs	
