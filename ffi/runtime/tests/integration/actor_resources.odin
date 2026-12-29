@@ -634,6 +634,7 @@ region_count :: proc(runtime_: ^mln_runtime.Runtime, loc := #caller_location) ->
 @(test)
 actor__resources__cache_settings_sent_before_the_first_map_reach_its_requests :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, mln_engine.FEATURE_SQLITE_CACHE, "a cache database") do return
 	if !testkit.require_service(t, mln_engine.HAS_HTTP_TRANSPORT, "an HTTP transport") {
 		return
 	}
@@ -866,6 +867,7 @@ actor__resources__a_merge_takes_only_a_readable_database_file :: proc(t: ^testin
 @(test)
 actor__resources__an_offline_region_downloads_and_reports_its_progress :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, mln_engine.FEATURE_SQLITE_CACHE, "a cache database") do return
 	if !testkit.require_service(t, mln_engine.HAS_HTTP_TRANSPORT, "an HTTP transport") {
 		return
 	}
