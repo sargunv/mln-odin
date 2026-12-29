@@ -899,7 +899,7 @@ tile_data_feature_geometry :: proc(
 // Returns memory from `allocator`; free it with
 // `mln_style.tile_feature_geometry_collection_destroy`. The error lives in temp
 // memory.
-@(private, require_results)
+@(require_results)
 tile_data_feature_owned_geometry :: proc(
 	self: ^Tile_Data_Feature,
 	allocator := context.allocator,

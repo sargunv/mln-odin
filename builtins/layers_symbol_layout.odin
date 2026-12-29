@@ -768,13 +768,13 @@ symbol_layout_lay_out :: proc(
 		if !mln_engine.selection_selects(&selection, &feature.geometry_tile_feature) {
 			continue
 		}
-		// The geometry decodes into temp memory, as the text's characters do:
-		// given back after each feature, but for an error, which lives there.
+		// A feature takes temp memory, as for its text's characters: given back
+		// after each, but for an error, which lives there.
 		temp: runtime.Arena_Temp
 		if context.allocator != context.temp_allocator {
 			temp = runtime.default_temp_allocator_temp_begin()
 		}
-		geometry, geometry_err := mln_engine.tile_data_feature_geometry(&feature)
+		geometry, geometry_err := mln_engine.tile_data_feature_owned_geometry(&feature)
 		if geometry_err != nil {
 			if temp.arena != nil {
 				runtime.arena_temp_ignore(temp)
@@ -782,10 +782,7 @@ symbol_layout_lay_out :: proc(
 			return {}, mln_engine.error_from_tile_error(geometry_err)
 		}
 		defer runtime.default_temp_allocator_temp_end(temp)
-		ft := symbol_feature_make(
-			&feature.geometry_tile_feature,
-			mln_style.tile_feature_geometry_collection_clone(geometry),
-		)
+		ft := symbol_feature_make(&feature.geometry_tile_feature, geometry)
 		ft.index = i
 		// A cut tile lays labels out along its unedited lines, and in its
 		// unedited polygons, whole: in the ancestor's units. Features

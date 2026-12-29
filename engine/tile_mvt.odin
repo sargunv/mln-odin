@@ -762,9 +762,8 @@ mvt_feature_properties :: proc(self: ^Mvt_Feature, allocator := context.allocato
 		key:   string,
 		value: fast_mvt.Mvt_Value_Ref,
 	}
-	// A feature seldom has a key twice: room for one tag per key.
-	tags := make([dynamic]Tag, 0, len(self.layer.keys), context.temp_allocator)
 	it := mvt_feature_tags(self)
+	tags := make([dynamic]Tag, 0, it.properties.tags.remaining / 2, context.temp_allocator)
 	for key, value in mvt_feature_tags_next(&it) {
 		append(&tags, Tag{key, value})
 	}
