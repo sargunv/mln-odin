@@ -1,22 +1,18 @@
 package mln_third_party_unicode_bidi
 
-import "core:slice"
-
 // The `Bidi_Class` of a single character.
 bidi_class :: proc(c_: rune) -> Bidi_Class {
-	i, ok := slice.binary_search_by(
-		bidi_class_table[:],
-		c_,
-		proc(entry: Bidi_Class_Table_Entry, c_: rune) -> slice.Ordering {
-			if entry.first <= c_ && c_ <= entry.last {
-				return .Equal
-			}
-			return .Less if entry.last < c_ else .Greater
-		},
-	)
+	// The last run that begins at or before `c_`, else the first one.
+	base := 0
+	for size := len(bidi_class_table); size > 1; {
+		half := size / 2
+		base = base + half if bidi_class_table[base + half].first <= c_ else base
+		size -= half
+	}
+	entry := bidi_class_table[base]
 	// UCD/extracted/DerivedBidiClass.txt: "All code points not explicitly listed
 	// for Bidi_Class have the value Left_To_Right (L)."
-	return bidi_class_table[i].class if ok else .L
+	return entry.class if entry.first <= c_ && c_ <= entry.last else .L
 }
 
 // If this character is a bracket according to BidiBrackets.txt,

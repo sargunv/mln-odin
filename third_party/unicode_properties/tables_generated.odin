@@ -127,20 +127,15 @@ general_category_group :: proc "contextless" (gc: General_Category) -> General_C
 // holds `c_`, if one does.
 @(private = "file")
 bsearch_range_value_table :: proc "contextless" (c_: rune, r: []General_Category_Entry) -> (value: General_Category, ok: bool) {
-	lo, hi := 0, len(r)
-	for lo < hi {
-		mid := lo + (hi - lo) / 2
-		entry := r[mid]
-		switch {
-		case entry.first <= c_ && c_ <= entry.last:
-			return entry.category, true
-		case entry.last < c_:
-			lo = mid + 1
-		case:
-			hi = mid
-		}
+	// The last run that begins at or before `c_`, else the first one.
+	base := 0
+	for size := len(r); size > 1; {
+		half := size / 2
+		base = base + half if r[base + half].first <= c_ else base
+		size -= half
 	}
-	return
+	entry := r[base]
+	return entry.category, entry.first <= c_ && c_ <= entry.last
 }
 
 // A run of characters, `last` included, and their category.

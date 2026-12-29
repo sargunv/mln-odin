@@ -249,20 +249,15 @@ properties_tables_write :: proc(tables: ^Properties_Tables) -> string {
 		"// holds `c_`, if one does.\n" +
 		"@(private = \"file\")\n" +
 		"bsearch_range_value_table :: proc \"contextless\" (c_: rune, r: []General_Category_Entry) -> (value: General_Category, ok: bool) {{\n" +
-		"\tlo, hi := 0, len(r)\n" +
-		"\tfor lo < hi {{\n" +
-		"\t\tmid := lo + (hi - lo) / 2\n" +
-		"\t\tentry := r[mid]\n" +
-		"\t\tswitch {{\n" +
-		"\t\tcase entry.first <= c_ && c_ <= entry.last:\n" +
-		"\t\t\treturn entry.category, true\n" +
-		"\t\tcase entry.last < c_:\n" +
-		"\t\t\tlo = mid + 1\n" +
-		"\t\tcase:\n" +
-		"\t\t\thi = mid\n" +
-		"\t\t}}\n" +
+		"\t// The last run that begins at or before `c_`, else the first one.\n" +
+		"\tbase := 0\n" +
+		"\tfor size := len(r); size > 1; {{\n" +
+		"\t\thalf := size / 2\n" +
+		"\t\tbase = base + half if r[base + half].first <= c_ else base\n" +
+		"\t\tsize -= half\n" +
 		"\t}}\n" +
-		"\treturn\n" +
+		"\tentry := r[base]\n" +
+		"\treturn entry.category, entry.first <= c_ && c_ <= entry.last\n" +
 		"}}\n" +
 		"\n" +
 		"// A run of characters, `last` included, and their category.\n" +
