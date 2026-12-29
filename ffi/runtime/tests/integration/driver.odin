@@ -37,6 +37,7 @@ CALLER_OPTIONS :: mln_runtime.Attach_Options {
 // A reply whose delivery also adds to `wakes`, so a servicing loop waiting on
 // `wakes` wakes when a reply completes on another thread. `driven_serviced`
 // takes `receiver` over.
+@(private = "package")
 waking_reply :: proc(
 	$T: typeid,
 	wakes: ^Count,

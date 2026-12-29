@@ -1674,6 +1674,7 @@
       "support/testkit",
       "sys/darwin",
       "sys/platform",
+      "sys/x11",
       "third_party/geo_types",
       "third_party/geojson",
       "third_party/glam",

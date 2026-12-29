@@ -1409,6 +1409,7 @@ ffi/runtime/tests/integration/support.odin	ffi/runtime/tests/support/mod.rs
 ffi/runtime/tests/integration/support_lends.odin	ffi/runtime/tests/support/lends.rs	
 ffi/runtime/tests/integration/surfaces.odin	ffi/runtime/tests/surfaces.rs	
 ffi/runtime/tests/integration/surfaces_win32_windows.odin	ffi/runtime/tests/surfaces_win32.rs	
+ffi/runtime/tests/integration/surfaces_window_linux.odin	ffi/runtime/tests/surfaces_window.rs	
 ffi/runtime/tests/integration/teardown.odin	ffi/runtime/tests/teardown.rs	
 ffi/runtime/tests/integration/video_sources.odin	ffi/runtime/tests/video_sources.rs	
 ffi/runtime/tests/integration/video_sources_linux.odin	ffi/runtime/tests/video_sources/linux.rs	
