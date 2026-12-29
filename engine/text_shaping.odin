@@ -1,5 +1,6 @@
 package mln_engine
 
+import "base:runtime"
 import "core:strings"
 
 import mln_style "mln:style"
@@ -941,17 +942,15 @@ reorder_shaped_lines :: proc(
 	return reorder_styled_lines_with_blocks(text, line_breaks, bidi_text[:], block_styles[:], allocator)
 }
 
-// `text` broken into lines, each in visual order. Returns memory from
-// `allocator`: free each line with `styled_text_destroy` and the list with
-// `delete`.
+// `text` broken into lines, each in visual order, in temp memory.
 @(private = "file", require_results)
 break_lines :: proc(
 	text: ^Tagged_String,
 	options: ^Shaping_Options,
 	glyphs: ^Glyph_Positions,
 	images: ^Image_Positions,
-	allocator := context.allocator,
 ) -> []Styled_Text {
+	context.allocator = context.temp_allocator
 	styled := &text.styled_text
 	if len(styled.text) == 0 {
 		return nil
@@ -959,27 +958,26 @@ break_lines :: proc(
 	sections := text.sections[:]
 	// Text that one font face shaped stays on one line.
 	if len(sections) == 1 && section_is_font_text(&sections[0]) {
-		out := make([]Styled_Text, 1, allocator)
-		out[0] = styled_text_clone(styled, allocator)
+		out := make([]Styled_Text, 1)
+		out[0] = styled_text_clone(styled)
 		return out
 	}
 	line_breaks := determine_line_breaks(text, options.spacing, options.max_width, glyphs, images, options.text_size)
 	if len(sections) == 1 {
-		line_texts := reorder_lines(styled.text[:], line_breaks, allocator)
-		defer delete(line_texts, allocator)
-		out := make([]Styled_Text, len(line_texts), allocator)
+		line_texts := reorder_lines(styled.text[:], line_breaks)
+		out := make([]Styled_Text, len(line_texts))
 		for line_text_, i in line_texts {
 			out[i] = {
 				text   = line_text_,
-				styles = make([dynamic]Section_Index, len(line_text_), allocator),
+				styles = make([dynamic]Section_Index, len(line_text_)),
 			}
 		}
 		return out
 	}
 	if tagged_string_has_font_sections(text) {
-		return reorder_shaped_lines(styled, sections, line_breaks, allocator)
+		return reorder_shaped_lines(styled, sections, line_breaks)
 	}
-	return reorder_styled_lines(styled, line_breaks, allocator)
+	return reorder_styled_lines(styled, line_breaks)
 }
 
 // Shapes `text` with `options`, from the glyphs and images it draws. Returns
@@ -993,10 +991,8 @@ shape_text :: proc(
 	allocator := context.allocator,
 ) -> Shaping {
 	assert(options.text_size != 0.0, "shape_text at a text size of 0")
+	// The broken lines, and what breaking them takes.
+	runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD(ignore = allocator == context.temp_allocator)
 	lines := break_lines(text, options, glyphs, images)
-	defer {
-		support.destroy_all(lines[:], styled_text_destroy)
-		delete(lines, context.allocator)
-	}
 	return shape_lines(lines, text.sections[:], options, glyphs, images, allocator)
 }
