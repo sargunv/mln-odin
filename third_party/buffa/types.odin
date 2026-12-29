@@ -1,7 +1,7 @@
 package mln_third_party_buffa
 
 import "base:intrinsics"
-import "core:unicode/utf8"
+import "mln:support"
 
 // Protobuf scalar type decoding strategies.
 //
@@ -40,7 +40,7 @@ import "core:unicode/utf8"
 validate_str_in :: proc(buf: []u8, len_: int) -> (s: string, err: Decode_Error) {
 	assert(len_ <= len(buf))
 	field := buf[:len_]
-	if !utf8.valid_string(string(field)) {
+	if _, valid := support.utf8_validate(field); !valid {
 		return "", Decode_Error_Invalid_Utf8{}
 	}
 	return string(field), nil
