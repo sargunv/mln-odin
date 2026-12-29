@@ -660,6 +660,7 @@ MLN_BENCH_HARNESS a string that no when reads
 MLN_GOLDEN_BITS a setting of a test run
 MLN_RUN_IGNORED a setting of a test run that no when reads
 MLN_TEST_HANG_SECONDS a setting of a test run that no when reads
+MLN_TEST_HOST_MAIN on in the test programs that run on Android, and in nothing else
 "
 
 # `<package> <define>` for each MLN_* define that a package's program reads: those that
