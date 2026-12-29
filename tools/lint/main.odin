@@ -48,7 +48,7 @@ Rules (id: what it checks, where):
 	                  outside style's time.odin, testkit, the bench and support's
 	                  receiver_recv_timeout (library and test code)
 	darwin-import     core:sys/darwin* and vendor:darwin* only in `_darwin` files,
-	                  `#+build darwin` test files and sys/darwin (all code)
+	                  `#+build darwin` or `darwin:ios` test files and sys/darwin (all code)
 	system-import     core:os, core:sys/posix, core:thread, core:dynlib and core:c/libc only
 	                  in sys/platform and in files of one system (library code outside tools)
 	import-alias      `mln:` imports aliased to the package's crate name; support, testkit

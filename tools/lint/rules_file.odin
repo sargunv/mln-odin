@@ -181,7 +181,7 @@ check_file_name :: proc(f: ^File) {
 					tested_os,
 				)
 			}
-		case f.build == "darwin":
+		case strings.trim_suffix(f.build, ":ios") == "darwin":
 		case package_is_apples(f.pkg, pkg_stub):
 			report(
 				f,
@@ -288,7 +288,10 @@ check_imports :: proc(l: ^Lint, f: ^File) {
 		path := unquote(imp.relpath.text)
 		pos := imp.relpath.pos
 		if strings.has_prefix(path, "core:sys/darwin") || strings.has_prefix(path, "vendor:darwin") {
-			allowed := f.pkg.key == "sys/darwin" || os_token == "darwin" || f.build == "darwin" && f.is_test
+			allowed :=
+				f.pkg.key == "sys/darwin" ||
+				os_token == "darwin" ||
+				f.is_test && strings.trim_suffix(f.build, ":ios") == "darwin"
 			if !allowed {
 				report(
 					f,

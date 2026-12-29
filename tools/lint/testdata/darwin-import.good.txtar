@@ -31,3 +31,14 @@ package mln_sys_darwin
 import "core:sys/darwin"
 
 KERN_SUCCESS :: darwin.KERN_SUCCESS
+-- engine/locale_ios_test.odin --
+#+build darwin:ios
+#+test
+#+private file
+package mln_engine
+
+import NS "core:sys/darwin/Foundation"
+
+ios_helper :: proc() -> ^NS.String {
+	return nil
+}
