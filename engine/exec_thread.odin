@@ -210,6 +210,8 @@ spawn_task :: proc(
 // `platform.NO_ERROR` is success.
 // A priority that the operating system denies leaves the thread the one it
 // started with.
+// On Windows, the thread detaches from the process's Java VM, if it has one, once
+// `work` returns.
 spawn_with_priority :: proc {
 	spawn_with_priority_job,
 	spawn_with_priority_task,
@@ -231,9 +233,11 @@ spawn_with_priority_job :: proc(
 	return builder_spawn_task(
 		builder(name),
 		support.task_make(Captured{priority, work}, proc(captured: ^Captured, _: ^struct{}) {
+				library_thread_begin()
 				platform.thread_set_priority(captured.priority == .Display)
 				on_library_thread = true
 				support.job_run(&captured.work)
+				library_thread_end()
 			}, proc(captured: ^Captured) {
 				support.job_discard(&captured.work)
 			}, allocator),
@@ -257,9 +261,11 @@ spawn_with_priority_task :: proc(
 	return builder_spawn_task(
 		builder(name),
 		support.task_make(Captured{priority, work}, proc(captured: ^Captured, value: ^T) {
+				library_thread_begin()
 				platform.thread_set_priority(captured.priority == .Display)
 				on_library_thread = true
 				support.task_run(&captured.work, value)
+				library_thread_end()
 			}, proc(captured: ^Captured) {
 				support.task_discard(&captured.work)
 			}, allocator),
