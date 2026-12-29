@@ -720,7 +720,7 @@ apply_suppressions :: proc(l: ^Lint, f: ^File) {
 						f,
 						tok.pos,
 						.Suppression,
-						"%s findings are never suppressed: remove `%s` from this comment and fix what it hid (an edge packages.json lacks is reported to the plan's owner)",
+						"%s findings are never suppressed: remove `%s` from this comment and fix what it hid (an import that packages.json lacks goes into the package's depends_on there, if its layer allows it)",
 						rule_ids[r],
 						rule_ids[r],
 					)
