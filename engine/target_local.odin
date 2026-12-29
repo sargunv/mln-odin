@@ -2,6 +2,7 @@ package mln_engine
 
 import "base:runtime"
 @(require) import mln_mtl "mln:backends/metal" // feature: metal
+@(require) import mln_vulkan "mln:backends/vulkan" // feature: vulkan
 import mln_gfx "mln:gfx"
 import mln_style "mln:style"
 
@@ -336,15 +337,15 @@ no_surface :: proc() -> mln_style.Error {
 // A backend of the build, and the targets that the session makes on it.
 // A kind of target that a backend has none of fails with `.Unsupported`.
 //
-// The `local_backend_<name>` procs switch over it, and their Metal cases call
-// target_backends_metal.odin. A placeholder makes no target. The value must not
+// The `local_backend_<name>` procs switch over it, and their cases call
+// target_backends_<backend>.odin. Vulkan makes no target. A placeholder makes no target. The value must not
 // move while its `Gpu` is lent or a target on it is in use: `Gfx` keeps it in
 // its box.
 @(private)
 Local_Backend :: union #no_nil {
 	Local_Backend_Web_Gpu,
 	Local_Backend_Metal, // Owned.
-	Local_Backend_Vulkan,
+	Local_Backend_Vulkan, // Owned.
 	Local_Backend_D3d12,
 	Local_Backend_Gl,
 }
@@ -358,8 +359,13 @@ when HAS_METAL {
 	@(private)
 	Local_Backend_Metal :: struct {} // placeholder: has_metal
 }
-@(private)
-Local_Backend_Vulkan :: struct {} // placeholder: has_vulkan
+when HAS_VULKAN {
+	@(private)
+	Local_Backend_Vulkan :: mln_vulkan.Renderer_Backend
+} else {
+	@(private)
+	Local_Backend_Vulkan :: struct {} // placeholder: has_vulkan
+}
 @(private)
 Local_Backend_D3d12 :: struct {} // placeholder: has_d3d12
 @(private)
@@ -371,6 +377,10 @@ local_backend_destroy :: proc(self: ^Local_Backend) {
 	case Local_Backend_Metal:
 		when HAS_METAL {
 			mln_mtl.renderer_backend_destroy(&backend)
+		}
+	case Local_Backend_Vulkan:
+		when HAS_VULKAN {
+			mln_vulkan.renderer_backend_destroy(&backend)
 		}
 	}
 	self^ = {}
@@ -384,6 +394,10 @@ local_backend_renderer_backend :: proc(self: ^Local_Backend) -> ^mln_gfx.Rendere
 	#partial switch &backend in self {
 	case Local_Backend_Metal:
 		when HAS_METAL {
+			return &backend.renderer_backend
+		}
+	case Local_Backend_Vulkan:
+		when HAS_VULKAN {
 			return &backend.renderer_backend
 		}
 	}
@@ -419,7 +433,9 @@ local_backend_by_type :: proc(self: ^Local_Backend) -> Backend_Ref {
 			return renderer_backend_by_type(&backend)
 		}
 	case Local_Backend_Vulkan:
-		return Backend_Ref_Vulkan{}
+		when HAS_VULKAN {
+			return Backend_Ref_Vulkan(&backend)
+		}
 	case Local_Backend_D3d12:
 		return Backend_Ref_D3d12{}
 	case Local_Backend_Gl:
@@ -1100,6 +1116,10 @@ local_gfx_create :: proc(
 		when HAS_METAL {
 			return metal_gfx_create(&device, init, allocator)
 		}
+	case Target_Device_Vulkan:
+		when HAS_VULKAN {
+			return vulkan_gfx_create(&device, init, allocator)
+		}
 	}
 	// A device of a backend that this build lacks, which is never made.
 	init := init
@@ -1162,7 +1182,7 @@ surface_backend :: proc(
 Backend_Ref :: union #no_nil {
 	Backend_Ref_Web_Gpu,
 	Backend_Ref_Metal, // Borrowed: valid while the target has the backend.
-	Backend_Ref_Vulkan,
+	Backend_Ref_Vulkan, // Borrowed: as Metal's.
 	Backend_Ref_D3d12,
 	Backend_Ref_Gl,
 }
@@ -1173,7 +1193,11 @@ when HAS_METAL {
 } else {
 	Backend_Ref_Metal :: struct {} // placeholder: has_metal
 }
-Backend_Ref_Vulkan :: struct {} // placeholder: has_vulkan
+when HAS_VULKAN {
+	Backend_Ref_Vulkan :: ^mln_vulkan.Renderer_Backend
+} else {
+	Backend_Ref_Vulkan :: struct {} // placeholder: has_vulkan
+}
 Backend_Ref_D3d12 :: struct {} // placeholder: has_d3d12
 Backend_Ref_Gl :: struct {} // placeholder: has_gl
 

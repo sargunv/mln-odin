@@ -737,6 +737,7 @@
     "rust_sources": ["crates/core/engine (mln_engine)"],
     "depends_on": [
       "backends/metal",
+      "backends/vulkan",
       "gfx",
       "plugin_sdk",
       "style",

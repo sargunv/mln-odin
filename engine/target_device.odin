@@ -1,6 +1,7 @@
 package mln_engine
 
 @(require) import mln_mtl "mln:backends/metal" // feature: metal
+@(require) import mln_vulkan "mln:backends/vulkan" // feature: vulkan
 import mln_gfx "mln:gfx"
 import mln_style "mln:style"
 @(require) import "mln:support" // feature: metal
@@ -217,6 +218,12 @@ native_kind :: proc(texture: mln_gfx.Native_Texture, device: ^Target_Device) -> 
 		when HAS_METAL {
 			if metal, ok := &device.(Target_Device_Metal); ok {
 				return native_texture(x.texture, x.pixel_format, metal)
+			}
+		}
+	case mln_gfx.Native_Texture_Vulkan:
+		when HAS_VULKAN {
+			if vulkan, ok := &device.(Target_Device_Vulkan); ok {
+				return vulkan_native_texture(x, vulkan)
 			}
 		}
 	case mln_gfx.Native_Texture_Open_Gl:
@@ -688,7 +695,7 @@ Target_Device :: union #no_nil {
 	// A Metal device and command queue.
 	Target_Device_Metal, // Owned.
 	// A Vulkan GPU.
-	Target_Device_Vulkan,
+	Target_Device_Vulkan, // Owned.
 	// A D3D12 device and its direct queue.
 	Target_Device_D3d12,
 	// An OpenGL share group, or the one context that its sessions take
@@ -702,7 +709,11 @@ when HAS_METAL {
 } else {
 	Target_Device_Metal :: struct {} // placeholder: has_metal
 }
-Target_Device_Vulkan :: struct {} // placeholder: has_vulkan
+when HAS_VULKAN {
+	Target_Device_Vulkan :: mln_vulkan.Device
+} else {
+	Target_Device_Vulkan :: struct {} // placeholder: has_vulkan
+}
 Target_Device_D3d12 :: struct {} // placeholder: has_d3d12
 Target_Device_Gl :: struct {} // placeholder: has_native_gl
 
@@ -714,6 +725,10 @@ target_device_clone :: proc(self: ^Target_Device) -> Target_Device {
 		when HAS_METAL {
 			return mln_mtl.device_clone(&device)
 		}
+	case Target_Device_Vulkan:
+		when HAS_VULKAN {
+			return mln_vulkan.device_clone(&device)
+		}
 	}
 	return self^
 }
@@ -723,6 +738,10 @@ target_device_destroy :: proc(self: ^Target_Device) {
 	case Target_Device_Metal:
 		when HAS_METAL {
 			mln_mtl.device_destroy(&device)
+		}
+	case Target_Device_Vulkan:
+		when HAS_VULKAN {
+			mln_vulkan.device_destroy(&device)
 		}
 	}
 	self^ = {}
@@ -899,12 +918,21 @@ missing :: proc(error: mln_style.Error) -> bool {
 }
 
 // A session's hold on what its `Target_Device` shares with the host: a Vulkan
-// device's hold on the host's queue lock. `device_lease_revoke` ends it.
-//
-// It owns nothing in this build: its one field, `queue`, is a Vulkan device's.
+// device's hold on the host's queue lock. `device_lease_revoke` ends it. Free it with
+// `device_lease_destroy`, which doesn't end the hold.
 //
 // Not part of the documented API.
-Device_Lease :: struct {}
+Device_Lease :: struct {
+	queue: Lease_Queue, // Owned.
+}
+
+when HAS_VULKAN {
+	@(private)
+	Lease_Queue :: mln_vulkan.Queue_Lease
+} else {
+	@(private)
+	Lease_Queue :: struct {} // placeholder: has_vulkan
+}
 
 // Ends the hold: the leased device calls the host's queue lock no more,
 // and lets go of it.
@@ -912,6 +940,17 @@ Device_Lease :: struct {}
 // Not part of the documented API.
 device_lease_revoke :: proc(self: ^Device_Lease) {
 	// Only a Vulkan device holds the host's queue lock.
+	when HAS_VULKAN {
+		mln_vulkan.queue_lease_revoke(&self.queue)
+	}
+}
+
+// Not part of the documented API.
+device_lease_destroy :: proc(self: ^Device_Lease) {
+	when HAS_VULKAN {
+		mln_vulkan.queue_lease_destroy(&self.queue)
+	}
+	self^ = {}
 }
 
 // The device for one session, and the session's lease on it, which
@@ -923,6 +962,13 @@ device_lease_revoke :: proc(self: ^Device_Lease) {
 // Not part of the documented API.
 @(require_results)
 target_device_lease :: proc(self: Target_Device) -> (device: Target_Device, lease: Device_Lease) {
+	when HAS_VULKAN {
+		if vulkan, ok := self.(Target_Device_Vulkan); ok {
+			defer mln_vulkan.device_destroy(&vulkan)
+			leased, queue := mln_vulkan.device_lease(&vulkan)
+			return leased, {queue = queue}
+		}
+	}
 	return self, {}
 }
 
@@ -937,6 +983,12 @@ target_device_lost :: proc(self: ^Target_Device) -> mln_style.Error {
 	case Target_Device_Metal:
 		when HAS_METAL {
 			if message, ok := mln_mtl.device_lost(&device).?; ok {
+				return mln_style.error_target_lost(message)
+			}
+		}
+	case Target_Device_Vulkan:
+		when HAS_VULKAN {
+			if message, ok := mln_vulkan.device_lost(&device).?; ok {
 				return mln_style.error_target_lost(message)
 			}
 		}
@@ -1022,6 +1074,10 @@ target_device_with_backend :: proc(
 		when HAS_METAL {
 			return create_device(options.adapter, options.power_preference, allocator)
 		}
+	case .Vulkan:
+		when HAS_VULKAN {
+			return vulkan_create_device(options.adapter, options.power_preference, allocator)
+		}
 	}
 	return {}, mln_style.error_unsupportedf("this build has no %s backend", mln_gfx.type_debug_names[backend])
 }
@@ -1059,10 +1115,14 @@ target_device_borrowed_sync_kinds :: proc(
 // device.
 @(require_results)
 target_device_depth_stencil_formats :: proc(self: ^Target_Device) -> mln_gfx.Depth_Stencil_Formats {
-	#partial switch _ in self {
+	#partial switch &device in self {
 	case Target_Device_Metal:
 		when HAS_METAL {
 			return mln_mtl.BORROWED_TEXTURES_DEPTH_STENCIL_FORMATS
+		}
+	case Target_Device_Vulkan:
+		when HAS_VULKAN {
+			return mln_vulkan.device_depth_stencil_formats(&device)
 		}
 	}
 	return mln_gfx.DEPTH_STENCIL_FORMATS_NONE
@@ -1075,7 +1135,7 @@ target_device_depth_stencil_formats :: proc(self: ^Target_Device) -> mln_gfx.Dep
 // depth on the device.
 @(require_results)
 target_device_depth_export_kinds :: proc(self: ^Target_Device) -> mln_gfx.Export_Kinds {
-	// Only a Vulkan device's rings share their depth.
+	// Only a Vulkan device's rings share their depth, and it has none yet.
 	return mln_gfx.EXPORT_KINDS_NONE
 }
 

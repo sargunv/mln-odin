@@ -8,6 +8,9 @@ package mln_ffi_runtime
 // The Metal backend, which sessions render with on Apple's platforms.
 FEATURE_METAL :: #config(MLN_ENGINE_METAL, true)
 
+// The Vulkan backend, whose sessions draw offscreen only.
+FEATURE_VULKAN :: #config(MLN_ENGINE_VULKAN, false)
+
 // The ambient cache, offline regions and mbtiles:// sources, in SQLite.
 FEATURE_SQLITE_CACHE :: #config(MLN_ENGINE_SQLITE_CACHE, ODIN_OS != .JS)
 
@@ -33,6 +36,8 @@ FEATURE_TESTING :: #config(MLN_TESTING, ODIN_TEST)
 
 // Metal, on Apple platforms.
 HAS_METAL :: FEATURE_METAL && ODIN_OS == .Darwin
+// Vulkan, on every native platform but Apple's phones and headsets.
+HAS_VULKAN :: FEATURE_VULKAN && ODIN_OS != .JS && (ODIN_OS != .Darwin || ODIN_PLATFORM_SUBTARGET == .Default)
 // The SQLite cache database, with the ambient cache and offline regions (the
 // `sqlite-cache` feature).
 HAS_CACHE_DATABASE :: FEATURE_SQLITE_CACHE
@@ -41,4 +46,4 @@ HAS_CACHE_DATABASE :: FEATURE_SQLITE_CACHE
 HAS_MEMORY_CACHE :: FEATURE_MEMORY_CACHE && !FEATURE_SQLITE_CACHE
 
 // At least one backend that sessions can render with.
-HAS_ANY_BACKEND :: HAS_METAL
+HAS_ANY_BACKEND :: HAS_METAL || HAS_VULKAN

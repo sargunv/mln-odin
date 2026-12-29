@@ -314,7 +314,7 @@ when HAS_ANY_BACKEND {
 		reservation.ring = ring_state_make(ring.depth if ring != nil else 0)
 		defer ring_state_destroy(&reservation.ring)
 		leased, lease := target_plan_lease_devices(plan)
-		defer device_lease_revoke(&lease)
+		defer device_lease_destroy(&lease)
 		local, build_err := target_plan_build(leased, physical, nil)
 		fmt.assertf(build_err == nil, "the target")
 

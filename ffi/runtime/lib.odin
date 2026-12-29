@@ -21,7 +21,7 @@ package mln_ffi_runtime
 
 // Other platforms have no backend here: there the package only has to compile.
 when ODIN_OS == .Darwin {
-	#assert(HAS_ANY_BACKEND, "mln_runtime renders with at least one backend: enable `metal`")
+	#assert(HAS_ANY_BACKEND, "mln_runtime renders with at least one backend: enable `metal` or `vulkan`")
 }
 
 // The log targets of this package's events. The C API picks the event that it

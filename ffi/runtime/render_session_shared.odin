@@ -539,6 +539,7 @@ Session_Shared :: struct {
 session_shared_destroy :: proc(self: ^Session_Shared) {
 	session_queue_destroy(&self.queue)
 	session_state_destroy(&self.state)
+	mln_engine.device_lease_destroy(&self.lease)
 	support.arc_release(self.driver_armed)
 	support.arc_release(self.awaited_command)
 }
