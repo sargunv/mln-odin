@@ -462,6 +462,20 @@ display_link_display_link_source_vtable := Vsync_Source_VTable {
 	destroy   = display_link_display_link_source_destroy,
 }
 
+// The source that reports the main display's refreshes to `vsyncs`, which it takes
+// ownership of. Returns memory from `support.process_allocator()`; free with the vtable's
+// `destroy`.
+@(private)
+platform_vsync_source_create :: proc(
+	vsyncs: Vsyncs,
+	limit: Maybe(Limit),
+) -> (
+	source: ^Vsync_Source,
+	err: mln_style.Error,
+) {
+	return display_link_display_link_source_make(vsyncs, limit, nil)
+}
+
 // A source on a link of `view`'s window's display, or of the main
 // display. A view's link is made on the main thread, which must run
 // this, and on macOS so is the main display's when this runs there. Takes

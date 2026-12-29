@@ -548,14 +548,16 @@ engine/exec_thread_stub.odin	crates/core/engine/src/exec/thread.rs
 engine/exec_thread_test.odin	crates/core/engine/src/exec/thread.rs	
 engine/exec_thread_windows.odin	crates/core/engine/src/exec/thread.rs	
 engine/frame_pacer.odin	crates/core/engine/src/frame_pacer/mod.rs	
+engine/frame_pacer_android.odin	crates/core/engine/src/frame_pacer/android.rs	
+engine/frame_pacer_android_test.odin	crates/core/engine/src/frame_pacer/android.rs	
 engine/frame_pacer_apple_darwin.odin	crates/core/engine/src/frame_pacer/apple.rs	
 engine/frame_pacer_apple_rate_darwin.odin	crates/core/engine/src/frame_pacer/apple.rs	
-engine/frame_pacer_apple_stub.odin	crates/core/engine/src/frame_pacer/apple.rs	
 engine/frame_pacer_apple_test.odin	crates/core/engine/src/frame_pacer/apple.rs	
 engine/frame_pacer_appkit_darwin.odin	crates/core/engine/src/frame_pacer/apple.rs	
 engine/frame_pacer_uikit_darwin.odin	crates/core/engine/src/frame_pacer/apple.rs	
 engine/frame_pacer_controller.odin	crates/core/engine/src/frame_pacer/controller.rs	
 engine/frame_pacer_controller_test.odin	crates/core/engine/src/frame_pacer/controller.rs	
+engine/frame_pacer_stub.odin	crates/core/engine/src/frame_pacer/mod.rs	
 engine/frame_pacer_test.odin	crates/core/engine/src/frame_pacer/tests.rs	
 engine/geo.odin	crates/core/engine/src/geo/mod.rs	
 engine/geo_bounding_volumes.odin	crates/core/engine/src/geo/bounding_volumes.rs	

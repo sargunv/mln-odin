@@ -98,7 +98,7 @@ render_session__pacing_tests__options_check_their_fields_limit_and_view :: proc(
 	}
 	// A limit that its field doesn't set is no limit.
 	unset := pacing({}, 0, nil)
-	expected := mln_status.OK when ODIN_OS == .Darwin else mln_status.UNSUPPORTED
+	expected := mln_status.OK when mln_engine.HAS_FRAME_PACER else mln_status.UNSUPPORTED
 	testing.expect_value(t, set_pacing(map_, &unset), expected)
 	end(runtime_, map_)
 }
@@ -339,7 +339,7 @@ render_session__pacing_tests__null_options_stop_pacing :: proc(t: ^testing.T) {
 // The display's frames
 
 // The platforms with a display to follow from any thread.
-when ODIN_OS == .Darwin {
+when mln_engine.HAS_FRAME_PACER {
 	// The display paces a map, and a call that fails leaves its pacing.
 	// On Apple's platforms the test refreshes the display link in place of
 	// the display, which may sleep.
@@ -367,7 +367,7 @@ when ODIN_OS == .Darwin {
 	}
 
 	// The display's refreshes: on Apple's platforms the test's, in place
-	// of the display, which may sleep.
+	// of the display, which may sleep; on Android the display's own.
 	Refreshes :: struct {
 		display: mln_runtime.Display_Refreshes,
 	}
@@ -381,8 +381,8 @@ when ODIN_OS == .Darwin {
 	}
 
 	// Paints the map `color_`, and waits for the paced frame that shows
-	// it, refreshing the display at `time_` once the map schedules a
-	// refresh.
+	// it, on Apple's platforms refreshing the display at `time_` once the map
+	// schedules a refresh.
 	refreshes_refresh_after :: proc(
 		self: ^Refreshes,
 		map_: mln_map,
@@ -391,8 +391,10 @@ when ODIN_OS == .Darwin {
 		loc := #caller_location,
 	) {
 		generation := paint(map_, color_)
-		err := mln_runtime.display_refreshes_refresh_when_scheduled(&self.display, time_)
-		fmt.assertf(err == nil, "the display links' thread can't start", loc = loc)
+		when ODIN_OS == .Darwin {
+			err := mln_runtime.display_refreshes_refresh_when_scheduled(&self.display, time_)
+			fmt.assertf(err == nil, "the display links' thread can't start", loc = loc)
+		}
 		wait_for_paced_frame(map_, generation)
 	}
 }

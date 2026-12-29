@@ -705,7 +705,7 @@ pacing__a_session_with_a_redraw_wake_takes_no_pacer :: proc(t: ^testing.T) {
 	expect_kind(t, mln_runtime.map_set_frame_pacer(&map_, nil), .Invalid_State)
 }
 
-when ODIN_OS == .Darwin {
+when mln_engine.HAS_FRAME_PACER {
 	// The platform's display paces a session, where it has a pacer. On Apple's
 	// platforms the test refreshes the display link in place of the display,
 	// which may sleep.
@@ -726,12 +726,15 @@ when ODIN_OS == .Darwin {
 		// The session had nothing new to draw, so the refreshes answer the
 		// paints' schedules.
 		barrier(&session)
-		refreshes := mln_runtime.display_refreshes_make()
+		when ODIN_OS == .Darwin {
+			refreshes := mln_runtime.display_refreshes_make()
+		}
 		for color, i in ([?]string{"red", "blue"}) {
 			generation := paint(&map_, color)
-			expect_ok(
-				mln_runtime.display_refreshes_refresh_when_scheduled(&refreshes, time.Duration(i + 1) * time.Second),
-			)
+			when ODIN_OS == .Darwin {
+				second := time.Duration(i + 1) * time.Second
+				expect_ok(mln_runtime.display_refreshes_refresh_when_scheduled(&refreshes, second))
+			}
 			poll_for_paced_frame(&session, generation)
 		}
 	}

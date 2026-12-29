@@ -357,8 +357,8 @@ The process of a Java VM ends with the first test that hangs or whose assertion
 fails, as Android ends no thread from another. The runner reports that test and
 runs the rest again, but the text of that failure is lost.
 
-In the C ABI suite the cases fail that need a cache database, and those of the
-frame pacer and of rings of hardware buffers, which are not there yet.
+In the C ABI suite the cases fail that need a cache database, and those of rings of
+hardware buffers, which are not there yet.
 
 ## Browsers
 

@@ -13,11 +13,15 @@ import "mln:support"
 // is ready for it rather than on a timer of its own.
 //
 // A `Vsync_Source` reports each refresh. `frame_pacer_create` follows the
-// platform's display: a `CADisplayLink` on macOS. There,
-// `frame_pacer_for_view` follows the display that a view's window is on. A
-// host with a source of its own gives it to `frame_pacer_with_source`.
+// platform's display: a `CADisplayLink` on macOS and iOS, and an `AChoreographer`
+// on Android. On macOS and iOS `frame_pacer_for_view` follows the display that a
+// view's window is on. A host with a source of its own gives it to
+// `frame_pacer_with_source`.
 //
 // Times are durations on a source's monotonic clock.
+
+// Whether `frame_pacer_create` follows this system's display.
+HAS_FRAME_PACER :: ODIN_OS == .Darwin || ODIN_PLATFORM_SUBTARGET == .Android
 
 // A frame rate limit.
 Limit :: struct {
@@ -294,10 +298,7 @@ pacer_state_destroy :: proc(self: ^Pacer_State) {
 // let go of it, and of the waiters it called, after its owner has: a waiter's
 // memory must live as long. Free with `support.arc_release`.
 frame_pacer_create :: proc(limit: Maybe(Limit)) -> (pacer: ^Frame_Pacer, err: mln_style.Error) {
-	source :: proc(vsyncs: Vsyncs, limit: Maybe(Limit)) -> (source: ^Vsync_Source, err: mln_style.Error) {
-		return display_link_display_link_source_make(vsyncs, limit, nil)
-	}
-	return frame_pacer_with_source(limit, source, support.process_allocator())
+	return frame_pacer_with_source(limit, platform_vsync_source_create, support.process_allocator())
 }
 
 when ODIN_OS == .Darwin {
