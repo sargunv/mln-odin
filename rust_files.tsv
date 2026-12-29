@@ -1646,10 +1646,19 @@ third_party/blazediff/types.odin	blazediff 8.0.0 src/types.rs	MIT
 third_party/blazediff/types.odin	blazediff-shared 7.0.0 src/lib.rs	MIT
 third_party/blazediff/yiq.odin	blazediff-shared 7.0.0 src/yiq.rs	MIT
 third_party/blazediff/yiq_test.odin	blazediff-shared 7.0.0 src/yiq.rs	MIT
+third_party/brotli_decompressor/bit_reader.odin	brotli-decompressor 6.3.1 src/bit_reader/mod.rs	BSD-3-Clause OR MIT
+third_party/brotli_decompressor/context.odin	brotli-decompressor 6.3.1 src/context.rs	BSD-3-Clause OR MIT
 third_party/brotli_decompressor/decode.odin	brotli-decompressor 6.3.1 src/decode.rs	BSD-3-Clause OR MIT
 third_party/brotli_decompressor/decode_darwin.odin	brotli-decompressor 6.3.1 src/decode.rs	BSD-3-Clause OR MIT
 third_party/brotli_decompressor/decode_stub.odin	brotli-decompressor 6.3.1 src/decode.rs	BSD-3-Clause OR MIT
 third_party/brotli_decompressor/decode_test.odin	brotli-decompressor 6.3.1 src/test.rs	BSD-3-Clause OR MIT
+third_party/brotli_decompressor/decoder.odin	brotli-decompressor 6.3.1 src/decode.rs	BSD-3-Clause OR MIT
+third_party/brotli_decompressor/decoder.odin	brotli-decompressor 6.3.1 src/state.rs	BSD-3-Clause OR MIT
+third_party/brotli_decompressor/dictionary.odin	brotli-decompressor 6.3.1 src/dictionary/mod.rs	BSD-3-Clause OR MIT
+third_party/brotli_decompressor/huffman.odin	brotli-decompressor 6.3.1 src/huffman/mod.rs	BSD-3-Clause OR MIT
+third_party/brotli_decompressor/huffman.odin	brotli-decompressor 6.3.1 src/decode.rs	BSD-3-Clause OR MIT
+third_party/brotli_decompressor/prefix.odin	brotli-decompressor 6.3.1 src/prefix.rs	BSD-3-Clause OR MIT
+third_party/brotli_decompressor/transform.odin	brotli-decompressor 6.3.1 src/transform.rs	BSD-3-Clause OR MIT
 third_party/buffa/encoding.odin	buffa 0.9.2 src/encoding.rs	Apache-2.0
 third_party/buffa/encoding_test.odin	buffa 0.9.2 src/encoding.rs	Apache-2.0
 third_party/buffa/error.odin	buffa 0.9.2 src/error.rs	Apache-2.0

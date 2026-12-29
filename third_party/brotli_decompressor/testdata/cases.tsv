@@ -9963,3 +9963,8 @@ encoded/mixed_q11_w24/sweep_xor_360_128	stream:mixed_q11_w24	xor:360:128	1360	Re
 encoded/mixed_q11_w24/sweep_xor_360_255	stream:mixed_q11_w24	xor:360:255	1360	ResultSuccess	1360	bdfaecbaea23cea4
 encoded/mixed_q11_w24/sweep_xor_360_60	stream:mixed_q11_w24	xor:360:60	1360	ResultSuccess	1360	ec0b03ef19ad63bb
 encoded/mixed_q11_w24/sweep_truncate_360	stream:mixed_q11_w24	truncate:360	1360	NeedsMoreInput	811	4417a6c644d725f1
+encoded/period_q9_w10/exact	stream:period_q9_w10	none	5000	ResultSuccess	5000	5a1eca2fd6d8f120
+encoded/period_q9_w10/spare_byte	stream:period_q9_w10	none	5001	ResultSuccess	5000	5a1eca2fd6d8f120
+encoded/period_q9_w10/one_short	stream:period_q9_w10	none	4999	NeedsMoreOutput	4999	0e23b03513537aaf
+encoded/period_q9_w10/half_output	stream:period_q9_w10	none	2500	NeedsMoreOutput	2500	d3114781b2610806
+encoded/period_q9_w10/truncated_last	stream:period_q9_w10	truncate:1031	5000	NeedsMoreInput	1007	a2c1a10d31d08677

@@ -1,6 +1,7 @@
 #+build darwin
 package mln_third_party_brotli_decompressor
 
+import "base:runtime"
 import "mln:sys/darwin"
 
 // One `compression_stream_process` call over all of `input` into `output`.
@@ -11,7 +12,14 @@ import "mln:sys/darwin"
 // with one spare byte of output and no input tells them apart: a byte comes out
 // only when the output filled first.
 @(private)
-decompress_stream_platform :: proc(input: []u8, output: []u8) -> (result: Brotli_Result, total_out: int) {
+decompress_stream_platform :: proc(
+	input: []u8,
+	output: []u8,
+	_: runtime.Allocator,
+) -> (
+	result: Brotli_Result,
+	total_out: int,
+) {
 	stream: darwin.compression_stream
 	if darwin.compression_stream_init(&stream, .DECODE, .BROTLI) != .OK {
 		return .Result_Failure, 0

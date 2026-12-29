@@ -11,6 +11,7 @@ import "core:strconv"
 import "core:strings"
 import "core:testing"
 import "mln:support/testkit"
+import brotli_decompressor "mln:third_party/brotli_decompressor"
 
 // One line of woff.tsv.
 Golden_Case :: struct {
@@ -30,6 +31,9 @@ Woff2_Entry :: enum {
 	Custom_Brotli,
 	// `decompress_woff2`.
 	Built_In,
+	// `decompress_woff2_with_custom_brotli` with the Brotli decoder that
+	// systems without one use.
+	Portable_Brotli,
 }
 
 // The zlib decompressor the corpus's WOFF1 cases are decoded with (the
@@ -40,6 +44,24 @@ Woff2_Entry :: enum {
 inflate_zlib :: proc(compressed_data: []u8, size: int, allocator: runtime.Allocator) -> (data: [dynamic]u8, ok: bool) {
 	output := make([dynamic]u8, 0, size, allocator)
 	if deflate.decompress_zlib(&output, compressed_data, allocator = allocator) != nil {
+		delete(output)
+		return nil, false
+	}
+	return output, true
+}
+
+// `decompress_brotli` with `brotli_decompress_stream_portable`.
+decompress_brotli_portable :: proc(
+	compressed_data: []u8,
+	expected_size: int,
+	allocator: runtime.Allocator,
+) -> (
+	output: [dynamic]u8,
+	ok: bool,
+) {
+	output = make([dynamic]u8, expected_size, allocator)
+	result, total_out := brotli_decompressor.brotli_decompress_stream_portable(compressed_data, output[:], allocator)
+	if result != .Result_Success || total_out != expected_size {
 		delete(output)
 		return nil, false
 	}
@@ -218,6 +240,8 @@ run_golden :: proc(t: ^testing.T, decoder: string, woff2_entry: Woff2_Entry) {
 				out, err = decompress_woff2_with_custom_brotli(input, decompress_brotli)
 			case .Built_In:
 				out, err = decompress_woff2(input)
+			case .Portable_Brotli:
+				out, err = decompress_woff2_with_custom_brotli(input, decompress_brotli_portable)
 			}
 		}
 		defer delete(out)
@@ -245,17 +269,20 @@ port__decompress_woff1__golden :: proc(t: ^testing.T) {
 	run_golden(t, "woff1", .Custom_Brotli)
 }
 
-// The Brotli decompressor is macOS's (third_party/brotli_decompressor).
-when ODIN_OS == .Darwin {
-	@(test)
-	port__decompress_woff2__golden :: proc(t: ^testing.T) {
-		testkit.begin(t)
-		run_golden(t, "woff2", .Custom_Brotli)
-	}
+@(test)
+port__decompress_woff2__golden :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	run_golden(t, "woff2", .Custom_Brotli)
+}
 
-	@(test)
-	port__brotli__golden :: proc(t: ^testing.T) {
-		testkit.begin(t)
-		run_golden(t, "woff2", .Built_In)
-	}
+@(test)
+port__brotli__golden :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	run_golden(t, "woff2", .Built_In)
+}
+
+@(test)
+port__brotli__portable_golden :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	run_golden(t, "woff2", .Portable_Brotli)
 }

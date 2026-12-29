@@ -25,7 +25,7 @@ decompress_brotli :: proc(
 	// rejects the result unless the decoded size matches exactly.
 	output = make([dynamic]u8, expected_size, allocator)
 
-	result, output_offset := brotli_decompressor.brotli_decompress_stream(compressed_data, output[:])
+	result, output_offset := brotli_decompressor.brotli_decompress_stream(compressed_data, output[:], allocator)
 
 	// Require a clean end-of-stream producing exactly `expected_size` bytes. Any trailing WOFF2
 	// padding bytes (up to 3, counted in `totalCompressedSize`) are harmless: the decoder reports
