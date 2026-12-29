@@ -1,6 +1,6 @@
 package mln_style
 
-import "base:runtime"
+import "core:slice"
 import "core:strings"
 import "mln:support"
 
@@ -18,42 +18,40 @@ Layer_List :: struct {
 	places:    ^Layer_List_Places,
 }
 
-// Each layer's place, by its id.
+// Each layer's place, sorted by id: most edits copy them, which is cheaper than
+// to hash the ids into another map.
 @(private = "file")
 Layer_List_Places :: struct {
 	using arc: support.Arc,
-	places:    map[string]Layer_List_Place, // Owned. A key is its place's `id`.
+	places:    [dynamic]Layer_List_Place, // Owned.
 }
 
-// A layer's place, with the reference that keeps the text its key borrows. The
-// copies of the map share the id.
+// A layer's place. The copies of the places share the id.
 @(private = "file")
 Layer_List_Place :: struct {
 	id:    ^support.Shared_String, // Strong.
 	index: int,
 }
 
-// The slots of a map that takes `count` entries without growing: a map fills
-// three quarters of its slots.
+// Takes ownership of `places`, whose allocator the block is from too. One strong
+// reference.
 @(private = "file", require_results)
-place_slots :: proc(count: int) -> int {
-	return count + count / 3 + 1
-}
-
-// An empty map in a block from `allocator`, with one strong reference.
-@(private = "file", require_results)
-layer_list_places_create :: proc(capacity: int, allocator: runtime.Allocator) -> ^Layer_List_Places {
-	return support.arc_create(
-		Layer_List_Places{places = make(map[string]Layer_List_Place, place_slots(capacity), allocator)},
-		proc(self: ^Layer_List_Places) {
-			for _, place in self.places {
+layer_list_places_create :: proc(places: [dynamic]Layer_List_Place) -> ^Layer_List_Places {
+	return support.arc_create(Layer_List_Places{places = places}, proc(self: ^Layer_List_Places) {
+			for place in self.places {
 				support.arc_release(place.id)
 			}
 			delete(self.places)
 			self.places = nil
-		},
-		allocator,
-	)
+		}, places.allocator)
+}
+
+// Where the place of `id` is in the places, or would go when it isn't `found`.
+@(private = "file", require_results)
+layer_list_places_search :: proc(self: ^Layer_List_Places, id: string) -> (at: int, found: bool) {
+	return support.binary_search_by(self.places[:], id, proc(place: Layer_List_Place, id: string) -> slice.Ordering {
+		return slice.cmp(support.shared_string_text(place.id), id)
+	})
 }
 
 // The places, to change, copied first when another list shares them. A list
@@ -64,14 +62,13 @@ layer_list_make_places_unique :: proc(self: ^Layer_List) -> ^Layer_List_Places {
 		if self.layers.allocator.procedure == nil {
 			self.layers.allocator = context.allocator
 		}
-		self.places = layer_list_places_create(0, self.layers.allocator)
+		self.places = layer_list_places_create(make([dynamic]Layer_List_Place, self.layers.allocator))
 	}
 	return support.arc_make_unique(&self.places, proc(src: ^Layer_List_Places) -> ^Layer_List_Places {
-		copy_ := layer_list_places_create(len(src.places), src.arc.allocator)
-		for id, place in src.places {
-			copy_.places[id] = {support.arc_clone(place.id), place.index}
+		for place in src.places {
+			support.arc_retain(place.id)
 		}
-		return copy_
+		return layer_list_places_create(slice.clone_to_dynamic(src.places[:], src.arc.allocator))
 	})
 }
 
@@ -79,17 +76,18 @@ layer_list_make_places_unique :: proc(self: ^Layer_List) -> ^Layer_List_Places {
 // allocator.
 @(private = "file")
 layer_list_places_insert :: proc(self: ^Layer_List_Places, id: string, index: int) {
-	shared := support.shared_string_create(id, self.arc.allocator)
-	self.places[support.shared_string_text(shared)] = {shared, index}
+	at, taken := layer_list_places_search(self, id)
+	assert(!taken, "duplicate layer id")
+	inject_at(&self.places, at, Layer_List_Place{support.shared_string_create(id, self.arc.allocator), index})
 }
 
 // A copy that shares the layers' style data and the places, its array from
 // `allocator`. Free it with `layer_list_destroy`.
 @(require_results)
 layer_list_clone :: proc(self: ^Layer_List, allocator := context.allocator) -> Layer_List {
-	layers := make([dynamic]Layer, 0, len(self.layers), allocator)
-	for &layer in self.layers {
-		append(&layers, layer_clone(&layer))
+	layers := make([dynamic]Layer, len(self.layers), allocator)
+	for &layer, index in self.layers {
+		layers[index] = layer_clone(&layer)
 	}
 	return {layers = layers, places = support.arc_clone(self.places)}
 }
@@ -138,8 +136,8 @@ layer_list_index_of :: proc(self: ^Layer_List, id: string) -> (index: int, ok: b
 	if self.places == nil {
 		return 0, false
 	}
-	place := self.places.places[id] or_return
-	return place.index, true
+	at := layer_list_places_search(self.places, id) or_return
+	return self.places.places[at].index, true
 }
 
 // Whether `self` and `other` share the same id-to-index map, guaranteeing
@@ -179,13 +177,13 @@ layer_list_first :: proc(self: ^Layer_List) -> ^Layer {
 	return &self.layers[0] if len(self.layers) > 0 else nil
 }
 
-// Records the places of the layers from `from` on.
+// Moves the places from `first` to `last` by `by`, for the layers between that an
+// edit shifted.
 @(private = "file")
-layer_list_renumber :: proc(self: ^Layer_List, from: int) {
-	places := layer_list_make_places_unique(self)
-	for index in from ..< len(self.layers) {
-		if place, ok := &places.places[layer_id(&self.layers[index])]; ok {
-			place.index = index
+layer_list_places_shift :: proc(self: ^Layer_List_Places, first, last, by: int) {
+	for &place in self.places {
+		if first <= place.index && place.index <= last {
+			place.index += by
 		}
 	}
 }
@@ -213,9 +211,9 @@ layer_list_insert_before :: proc(
 		}
 	}
 	places := layer_list_make_places_unique(self)
+	layer_list_places_shift(places, index, len(self.layers) - 1, 1)
 	layer_list_places_insert(places, layer_id(&layer), index)
 	inject_at(&self.layers, index, layer)
-	layer_list_renumber(self, index + 1)
 	return {}, true
 }
 
@@ -225,9 +223,8 @@ layer_list_insert_before :: proc(
 layer_list_extend :: proc(self: ^Layer_List, layers: []Layer) {
 	reserve(&self.layers, len(self.layers) + len(layers))
 	places := layer_list_make_places_unique(self)
-	reserve(&places.places, place_slots(len(places.places) + len(layers)))
+	reserve(&places.places, len(places.places) + len(layers))
 	for &layer in layers {
-		assert(layer_id(&layer) not_in places.places, "duplicate layer id")
 		layer_list_places_insert(places, layer_id(&layer), len(self.layers))
 		append(&self.layers, layer)
 	}
@@ -239,11 +236,12 @@ layer_list_extend :: proc(self: ^Layer_List, layers: []Layer) {
 layer_list_remove :: proc(self: ^Layer_List, id: string) -> (layer: Layer, ok: bool) {
 	index := layer_list_index_of(self, id) or_return
 	places := layer_list_make_places_unique(self)
-	_, place := delete_key(&places.places, id)
-	support.arc_release(place.id)
+	at := layer_list_places_search(places, id) or_return
+	support.arc_release(places.places[at].id)
+	ordered_remove(&places.places, at)
 	layer = self.layers[index]
 	ordered_remove(&self.layers, index)
-	layer_list_renumber(self, index)
+	layer_list_places_shift(places, index + 1, len(self.layers), -1)
 	return layer, true
 }
 
@@ -265,7 +263,15 @@ layer_list_move_before :: proc(self: ^Layer_List, id: string, before: Maybe(stri
 	layer := self.layers[from]
 	ordered_remove(&self.layers, from)
 	inject_at(&self.layers, to, layer)
-	layer_list_renumber(self, min(from, to))
+	places := layer_list_make_places_unique(self)
+	if from < to {
+		layer_list_places_shift(places, from + 1, to, -1)
+	} else {
+		layer_list_places_shift(places, to, from - 1, 1)
+	}
+	if at, found := layer_list_places_search(places, id); found {
+		places.places[at].index = to
+	}
 	return true
 }
 
