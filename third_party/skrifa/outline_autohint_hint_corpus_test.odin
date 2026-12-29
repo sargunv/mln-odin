@@ -19,7 +19,7 @@ import font_types "mln:third_party/font_types"
 import read_fonts "mln:third_party/read_fonts"
 
 ENGINE :: "crates/core/engine"
-RENDER_TEST :: "tools/render-test"
+READ_FONTS :: "third_party/read_fonts"
 
 // A font of the corpus: the name rows use, the directory the file is a fixture
 // of ("" for this package's), and the file's path from there.
@@ -37,8 +37,8 @@ corpus := [?]Corpus_Font {
 	{"mac-roman.ttf", ENGINE, "tests/fixtures/mac-roman.ttf"},
 	{"serbian-forms.ttf", ENGINE, "tests/fixtures/serbian-forms.ttf"},
 	{"unpositioned-marks.ttf", ENGINE, "tests/fixtures/unpositioned-marks.ttf"},
-	{"noto-sans-devanagari.ttf", RENDER_TEST, "testdata/assets/glyphs/Noto Sans Regular/devanagari.ttf"},
-	{"noto-sans-myanmar.ttf", RENDER_TEST, "testdata/assets/glyphs/Noto Sans Regular/myanmar.ttf"},
+	{"noto-sans-devanagari.ttf", READ_FONTS, "testdata/fonts/noto-sans-devanagari.ttf"},
+	{"noto-sans-myanmar.ttf", READ_FONTS, "testdata/fonts/noto-sans-myanmar.ttf"},
 	{"ahem.ttf", "", "../read_fonts/testdata/model-font-01/fonts/ahem.ttf"},
 	{"tinos_subset.ttf", "", "../read_fonts/testdata/model-font-01/fonts/tinos_subset.ttf"},
 	{"vazirmatn_var_trimmed.ttf", "", "../read_fonts/testdata/model-font-01/fonts/vazirmatn_var_trimmed.ttf"},

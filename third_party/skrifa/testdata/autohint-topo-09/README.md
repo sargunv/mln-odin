@@ -12,7 +12,7 @@ metrics and compare every field of the segments and edges.
 | File | What it holds |
 | --- | --- |
 | `fonts/notoserifhebrew_autohint_metrics.ttf`, `fonts/notoseriftc_autohint_metrics.ttf` | The `font-test-data` fonts skrifa's tests read as `NOTOSERIFHEBREW_AUTOHINT_METRICS` and `NOTOSERIFTC_AUTOHINT_METRICS`. The crate is not published: they are copied unchanged from the fontations repository (github.com/googlefonts/fontations) at tag `read-fonts-v0.46.0` (`font-test-data/test_data/ttf/`). The tests of the other autohint files read them too. |
-| `fonts.txt` | Glyphs of those two fonts, of fonts of `crates/core/engine/tests/fixtures/` and of three Noto Sans subsets of `tools/render-test/testdata/assets/glyphs/`, spread over the glyphs that have a style, each analyzed with its style's metrics at 24 and 11 ppem. |
+| `fonts.txt` | Glyphs of those two fonts, of fonts of `crates/core/engine/tests/fixtures/` and of three Noto Sans subsets of `third_party/read_fonts/testdata/fonts/`, spread over the glyphs that have a style, each analyzed with its style's metrics at 24 and 11 ppem. |
 | `synthesized.txt` | Outlines the oracle makes, with random metrics and blue zones for each script group: staircases of near-axis runs, random polygons, strokes crowding a few positions, runs that turn back on themselves, stems, contours of one and two points, coordinates past 16 bits, an empty outline, points whose directions are random (segments that share a point join in every way), stacked strokes that share a side, and 1001 and 1002 one-point contours (the analysis gives up past 1001 segments). |
 
 Each file is lines of space-separated fields, `-` for `None`:

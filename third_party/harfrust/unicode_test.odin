@@ -604,7 +604,7 @@ Normalize_Font :: struct {
 
 // The font of a normalize.tsv row; the caller owns it.
 normalize_font :: proc(t: ^testing.T, name: string) -> (font: read_fonts.Font, ok: bool) {
-	NOTO_SANS :: "testdata/assets/glyphs/Noto Sans Regular/"
+	NOTO_SANS :: "testdata/fonts/noto-sans-"
 	data: []u8
 	switch name {
 	case "unpositioned-marks.ttf":
@@ -617,21 +617,21 @@ normalize_font :: proc(t: ^testing.T, name: string) -> (font: read_fonts.Font, o
 	case "noto-sans-devanagari.ttf":
 		data = testkit.read_crate_file(
 			t,
-			"tools/render-test",
+			"third_party/read_fonts",
 			NOTO_SANS + "devanagari.ttf",
 			context.temp_allocator,
 		) or_return
 	case "noto-sans-khmer.ttf":
 		data = testkit.read_crate_file(
 			t,
-			"tools/render-test",
+			"third_party/read_fonts",
 			NOTO_SANS + "khmer.ttf",
 			context.temp_allocator,
 		) or_return
 	case "noto-sans-myanmar.ttf":
 		data = testkit.read_crate_file(
 			t,
-			"tools/render-test",
+			"third_party/read_fonts",
 			NOTO_SANS + "myanmar.ttf",
 			context.temp_allocator,
 		) or_return

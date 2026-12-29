@@ -19,7 +19,7 @@ import "mln:support/testkit"
 import font_types "mln:third_party/font_types"
 
 ENGINE_CRATE :: "crates/core/engine"
-RENDER_TEST_CRATE :: "tools/render-test"
+READ_FONTS :: "third_party/read_fonts"
 
 tag :: proc(s: string) -> font_types.Tag {
 	return font_types.Tag{s[0], s[1], s[2], s[3]}
@@ -625,11 +625,7 @@ port__tables__layout__spec_tests__example_3_featurelist_and_feature :: proc(t: ^
 // The GSUB script list of `noto-sans-devanagari.ttf`: DFLT, dev2 with MAR and
 // NEP, latn with MOL and ROM.
 devanagari_gsub :: proc(t: ^testing.T, data: ^[]u8) -> (font: Font_Ref, ok: bool) {
-	bytes := testkit.read_crate_file(
-		t,
-		RENDER_TEST_CRATE,
-		"testdata/assets/glyphs/Noto Sans Regular/devanagari.ttf",
-	) or_return
+	bytes := testkit.read_crate_file(t, READ_FONTS, "testdata/fonts/noto-sans-devanagari.ttf") or_return
 	data^ = bytes
 	err: Read_Error
 	font, err = font_ref_make(bytes)

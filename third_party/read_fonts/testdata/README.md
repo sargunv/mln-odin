@@ -11,8 +11,8 @@ reports the first line that differs).
 `golden_corpus` in `../golden.odin` lists the files in this order:
 
 - the fonts of `crates/core/engine/tests/fixtures/` (WOFF and WOFF2 files
-  are read as they are, not decoded) and three Noto Sans subsets of
-  `tools/render-test/testdata/assets/glyphs/`;
+  are read as they are, not decoded);
+- `fonts/noto-sans-*`: three subsets of Noto Sans;
 - `fonts/synth-*`: synthesized edge cases the oracle writes (an empty file,
   text, a bad sfnt version, a `true` font, an unsorted directory with null,
   out-of-range, empty and duplicate records, and TTC headers of versions
@@ -32,6 +32,7 @@ its text to `target/digest-mismatches/read_fonts/`.
 | File | What it holds | Test |
 | --- | --- | --- |
 | `fonts/synth-*` | The synthesized corpus files. | (read by every golden test) |
+| `fonts/noto-sans-*` | The subsets of Noto Sans, which the tests of `harfrust` and `skrifa` read too. | (read by every golden test) |
 | `lib/<font>.directory.txt` | For each corpus file: `FileRef`, `CollectionRef` and `TTCHeader` results; every member's table directory, each record's lookup through `FontRef::table_data` (length and `compute_checksum` of the found data) and a missing-table error; then the `FileRef`/`FontRef::fonts` summary of the file truncated at its first 64 bytes, at every byte of each directory and around each table's start and end. Errors are read-fonts' Display text. | `port__lib__directories_match_read_fonts` |
 | `lib/system-fonts.sha256` | The digests of `<font>.directory.txt` for the macOS fonts (above). | `port__lib__directories_match_read_fonts` |
 | `lib/errors.txt` | The Display text of each `ReadError` variant (edge values, non-printable tags), the `model::Error` it converts to, and each `model::Error`. | `port__read__read_errors_display_as_read_fonts` |

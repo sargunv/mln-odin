@@ -135,7 +135,7 @@ Golden_Entry :: struct {
 }
 
 ENGINE :: "crates/core/engine"
-RENDER_TEST :: "tools/render-test"
+READ_FONTS :: "third_party/read_fonts"
 
 // The corpus, in the order the goldens visit it.
 @(rodata)
@@ -151,21 +151,11 @@ golden_corpus := [?]Golden_Entry {
 	{
 		name = "noto-sans-devanagari.ttf",
 		source = .Repo,
-		dir = RENDER_TEST,
-		path = "testdata/assets/glyphs/Noto Sans Regular/devanagari.ttf",
+		dir = READ_FONTS,
+		path = "testdata/fonts/noto-sans-devanagari.ttf",
 	},
-	{
-		name = "noto-sans-khmer.ttf",
-		source = .Repo,
-		dir = RENDER_TEST,
-		path = "testdata/assets/glyphs/Noto Sans Regular/khmer.ttf",
-	},
-	{
-		name = "noto-sans-myanmar.ttf",
-		source = .Repo,
-		dir = RENDER_TEST,
-		path = "testdata/assets/glyphs/Noto Sans Regular/myanmar.ttf",
-	},
+	{name = "noto-sans-khmer.ttf", source = .Repo, dir = READ_FONTS, path = "testdata/fonts/noto-sans-khmer.ttf"},
+	{name = "noto-sans-myanmar.ttf", source = .Repo, dir = READ_FONTS, path = "testdata/fonts/noto-sans-myanmar.ttf"},
 	// glyf spans 284..620.
 	{
 		name = "fill-glyf-serbian-forms.ttf",

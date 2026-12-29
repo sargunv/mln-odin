@@ -27,7 +27,7 @@ Golden_Font :: struct {
 }
 
 ENGINE :: "crates/core/engine"
-RENDER_TEST :: "tools/render-test"
+READ_FONTS :: "third_party/read_fonts"
 
 @(rodata)
 corpus := [?]Golden_Font {
@@ -47,9 +47,9 @@ corpus := [?]Golden_Font {
 	{"mac-roman", ENGINE, "tests/fixtures/mac-roman.ttf"},
 	{"serbian-forms", ENGINE, "tests/fixtures/serbian-forms.ttf"},
 	{"unpositioned-marks", ENGINE, "tests/fixtures/unpositioned-marks.ttf"},
-	{"noto-sans-devanagari", RENDER_TEST, "testdata/assets/glyphs/Noto Sans Regular/devanagari.ttf"},
-	{"noto-sans-khmer", RENDER_TEST, "testdata/assets/glyphs/Noto Sans Regular/khmer.ttf"},
-	{"noto-sans-myanmar", RENDER_TEST, "testdata/assets/glyphs/Noto Sans Regular/myanmar.ttf"},
+	{"noto-sans-devanagari", READ_FONTS, "testdata/fonts/noto-sans-devanagari.ttf"},
+	{"noto-sans-khmer", READ_FONTS, "testdata/fonts/noto-sans-khmer.ttf"},
+	{"noto-sans-myanmar", READ_FONTS, "testdata/fonts/noto-sans-myanmar.ttf"},
 }
 
 // The size that a map draws glyphs at, and one at which more blue zones are

@@ -55,7 +55,7 @@ corpus_fonts := [?]Corpus_Font {
 	{"mac-roman.ttf", FIXTURES, "tests/fixtures/mac-roman.ttf"},
 	{"unpositioned-marks.ttf", FIXTURES, "tests/fixtures/unpositioned-marks.ttf"},
 	{"khmer.ttf", FIXTURES, "tests/fixtures/khmer.ttf"},
-	{"myanmar.ttf", "tools/render-test", "testdata/assets/glyphs/Noto Sans Regular/myanmar.ttf"},
+	{"myanmar.ttf", "third_party/read_fonts", "testdata/fonts/noto-sans-myanmar.ttf"},
 	{"tinos_subset.ttf", "third_party/read_fonts", "testdata/model-font-01/fonts/tinos_subset.ttf"},
 	{"cousine_hint_subset.ttf", "", "testdata/fonts/cousine_hint_subset.ttf"},
 	{"tthint_subset.ttf", "", "testdata/fonts/tthint_subset.ttf"},

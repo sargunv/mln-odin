@@ -13,7 +13,7 @@ compares it exactly, reporting the first line that differs.
 `golden_corpus` in `../scaler_test.odin` lists the fonts in this order:
 
 - the fonts of `crates/core/engine/tests/fixtures/` and three Noto Sans
-  subsets of `tools/render-test/testdata/assets/glyphs/`;
+  subsets of `third_party/read_fonts/testdata/fonts/`;
 - damaged copies of some of them: truncated files, and runs of bytes
   overwritten inside `fpgm`, `prep`, `glyf` and `CFF2`, so hinting and
   drawing fail;

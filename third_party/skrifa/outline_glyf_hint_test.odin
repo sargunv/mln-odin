@@ -2031,7 +2031,7 @@ instance_fonts := [?]Instance_Font {
 	{name = "fraction.ttf", crate = ENGINE, path = "tests/fixtures/fraction.ttf"},
 	{name = "unpositioned-marks.ttf", crate = ENGINE, path = "tests/fixtures/unpositioned-marks.ttf"},
 	{name = "khmer.ttf", crate = ENGINE, path = "tests/fixtures/khmer.ttf"},
-	{name = "myanmar.ttf", crate = "tools/render-test", path = "testdata/assets/glyphs/Noto Sans Regular/myanmar.ttf"},
+	{name = "myanmar.ttf", crate = "third_party/read_fonts", path = "testdata/fonts/noto-sans-myanmar.ttf"},
 	{
 		name = "tinos_subset.ttf",
 		crate = "third_party/read_fonts",

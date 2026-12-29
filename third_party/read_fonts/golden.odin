@@ -60,7 +60,7 @@ Golden_Entry :: struct {
 @(private = "file")
 ENGINE :: "crates/core/engine"
 @(private = "file")
-RENDER_TEST :: "tools/render-test"
+READ_FONTS :: "third_party/read_fonts"
 
 // The corpus, in the order every dump visits it.
 @(private, rodata)
@@ -92,22 +92,22 @@ golden_corpus := [?]Golden_Entry {
 		name = "noto-sans-devanagari.ttf",
 		kind = .Font,
 		source = .Repo,
-		dir = RENDER_TEST,
-		path = "testdata/assets/glyphs/Noto Sans Regular/devanagari.ttf",
+		dir = READ_FONTS,
+		path = "testdata/fonts/noto-sans-devanagari.ttf",
 	},
 	{
 		name = "noto-sans-khmer.ttf",
 		kind = .Font,
 		source = .Repo,
-		dir = RENDER_TEST,
-		path = "testdata/assets/glyphs/Noto Sans Regular/khmer.ttf",
+		dir = READ_FONTS,
+		path = "testdata/fonts/noto-sans-khmer.ttf",
 	},
 	{
 		name = "noto-sans-myanmar.ttf",
 		kind = .Font,
 		source = .Repo,
-		dir = RENDER_TEST,
-		path = "testdata/assets/glyphs/Noto Sans Regular/myanmar.ttf",
+		dir = READ_FONTS,
+		path = "testdata/fonts/noto-sans-myanmar.ttf",
 	},
 	{name = "synth-empty.bin", kind = .Edge, source = .Testdata},
 	{name = "synth-not-a-font.bin", kind = .Edge, source = .Testdata},

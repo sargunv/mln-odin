@@ -62,7 +62,7 @@ decompose and no space, `precomposed.ttf` no combining marks and few spaces,
 `sparse.ttf` half of `full.ttf`'s by chance, and `variants.ttf` has variation
 sequences as well. The other fonts are mln-rs's:
 `unpositioned-marks.ttf` of `crates/core/engine/tests/fixtures`, and the Noto
-Sans subsets of `tools/render-test/testdata/assets/glyphs`.
+Sans subsets of `third_party/read_fonts/testdata/fonts`.
 
 ## Oracle
 

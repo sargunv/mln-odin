@@ -18,7 +18,7 @@ package and compares it exactly, font by font.
 
 `CORPUS` in the oracle's `src/main.rs` and `golden_corpus` in `../../provider_test.odin` list the same fonts in the
 same order: the fonts of `crates/core/engine/tests/fixtures/`, three Noto Sans subsets of
-`tools/render-test/testdata/assets/glyphs/`, fonts of `../../../read_fonts/testdata/` (variable fonts with `HVAR`,
+`third_party/read_fonts/testdata/fonts/`, fonts of `../../../read_fonts/testdata/` (variable fonts with `HVAR`,
 `gvar`, `avar` and `avar` version 2; every `cmap` format and a `DMAP`), copies of them with a table hidden, cut
 short or overwritten, small fonts with one subtable per `cmap` encoding record, and seven macOS system fonts. A
 system font counts only when its SHA-256 matches the recorded one; the test skips a missing or different one, and

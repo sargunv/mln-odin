@@ -157,6 +157,8 @@ The fonts under `third_party/*/testdata`, which only tests read:
 
   The others were made as test fonts, and neither they nor fontations name other
   terms for them.
+- `read_fonts/testdata/fonts` has three subsets of Noto Sans, under the SIL Open
+  Font License 1.1.
 - `read_fonts/testdata/colr-01` has two COLRv1 fonts of ttf-parser, Apache
   License 2.0, [`colr_1_LICENSE`](third_party/read_fonts/testdata/colr-01/colr_1_LICENSE).
 - `harfrust` has fonts of the tests and benchmarks of

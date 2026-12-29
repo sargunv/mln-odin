@@ -1,7 +1,7 @@
 # name	source	dir	path	index	sha256
-devanagari	repo	tools/render-test/testdata/assets/glyphs/Noto Sans Regular	devanagari.ttf	0	11fa517464dbd568e855e449650a9004d1072c4a54ac1845aaafc462c0652b64
-khmer	repo	tools/render-test/testdata/assets/glyphs/Noto Sans Regular	khmer.ttf	0	f60bb70b254594e019dfee72bee8746b3a1f28b30509cedf18d9fccd9f7e63ce
-myanmar	repo	tools/render-test/testdata/assets/glyphs/Noto Sans Regular	myanmar.ttf	0	06b818a06a612231181e74b3b31e186a6aef65dca2d4d98857e1b8aaab38b7f6
+devanagari	repo	third_party/read_fonts/testdata/fonts	noto-sans-devanagari.ttf	0	11fa517464dbd568e855e449650a9004d1072c4a54ac1845aaafc462c0652b64
+khmer	repo	third_party/read_fonts/testdata/fonts	noto-sans-khmer.ttf	0	f60bb70b254594e019dfee72bee8746b3a1f28b30509cedf18d9fccd9f7e63ce
+myanmar	repo	third_party/read_fonts/testdata/fonts	noto-sans-myanmar.ttf	0	06b818a06a612231181e74b3b31e186a6aef65dca2d4d98857e1b8aaab38b7f6
 roboto	repo	third_party/harfrust/testdata/plan-01/fonts	Roboto-Regular.ttf	0	797e35f7f5d6020a5c6ea13b42ecd668bcfb3bbc4baa0e74773527e5b6cb3174
 serbian-forms	repo	crates/core/engine/tests/fixtures	serbian-forms.ttf	0	befd609fe4ce2f7c3b1a66db5e918e48b8f85e061da6a87b2ac2440d08facd57
 unpositioned-marks	repo	crates/core/engine/tests/fixtures	unpositioned-marks.ttf	0	751d12b76ec473cfc5dcd160ae2dbfcc43ba6e8de82df68108425a46be5c48be

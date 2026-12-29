@@ -17,7 +17,7 @@ package and compare it exactly, reporting the first line that differs.
 
 The corpus (`corpus` in the test) is the fonts of
 `crates/core/engine/tests/fixtures/`, three Noto Sans subsets of
-`tools/render-test/testdata/assets/glyphs/`, and font-test-data fonts from this
+`third_party/read_fonts/testdata/fonts/`, and font-test-data fonts from this
 package's and read_fonts' testdata. The unit tests' other fonts are
 `../fonts/notoserif_autohint_shaping.ttf` and
 `../../../read_fonts/testdata/model-font-01/fonts/ahem.ttf`.

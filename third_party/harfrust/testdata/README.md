@@ -27,7 +27,7 @@ test writes the text to `target/digest-mismatches/harfrust/`.
 | `leaf_cases.tsv` | A proc, its input and its output. `iso15924`: `Script::from_iso15924_tag` of a tag as a big-endian hex `u32`, `-` for `None`. `language`: `Language::new` of bytes in hex, then `as_bytes` and `as_str` in hex. `scale`: x scale, y scale, units per em and x, y, width, height, then `scale_x(x)`, `scale_y(y)` and the four fields of `scale_extents`. |
 
 The cases are per-script samples on the repository fonts (`crates/core/engine/tests/fixtures`, the Noto Sans subsets of
-`tools/render-test/testdata/assets/glyphs`) and on macOS system fonts (OpenType, AAT
+`third_party/read_fonts/testdata/fonts`) and on macOS system fonts (OpenType, AAT
 `morx`/`kerx`/`kern`/`trak`/`ankr`/`ltag`, USE scripts, Hangul, Thai, Hebrew, emoji), and edge cases (empty and control
 text, default ignorables, unmapped and private-use code points, invalid languages, a script that does not match the
 text). Every case runs at weight 400 unless it says otherwise.

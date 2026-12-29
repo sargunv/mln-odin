@@ -19,13 +19,13 @@ import "mln:support/testkit"
 import font_types "mln:third_party/font_types"
 
 ENGINE :: "crates/core/engine"
-RENDER_TEST :: "tools/render-test"
+READ_FONTS :: "third_party/read_fonts"
 
 // A TrueType font with `cvt `, `fpgm`, `prep`, `name` and `OS/2` tables that is
 // not hint reliant.
 TINOS_SUBSET :: "tests/fixtures/fraction.ttf"
-// Another font with a `cvt ` table, in RENDER_TEST.
-CVAR :: "testdata/assets/glyphs/Noto Sans Regular/myanmar.ttf"
+// Another font with a `cvt ` table, in READ_FONTS.
+CVAR :: "testdata/fonts/noto-sans-myanmar.ttf"
 // A font without TrueType outlines.
 NOTO_SERIF_DISPLAY_TRIMMED :: "tests/fixtures/cjk-100.otf"
 
@@ -452,7 +452,7 @@ port__tables__glyf__hint_reliant__tests__cvt_identity_matches_the_byte_checksum 
 	Fixture :: struct {
 		crate, rel: string,
 	}
-	for fixture in ([?]Fixture{{ENGINE, TINOS_SUBSET}, {RENDER_TEST, CVAR}}) {
+	for fixture in ([?]Fixture{{ENGINE, TINOS_SUBSET}, {READ_FONTS, CVAR}}) {
 		data, read_ok := testkit.read_crate_file(t, fixture.crate, fixture.rel)
 		if !read_ok {
 			return
