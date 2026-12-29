@@ -93,22 +93,3 @@ pump_online :: proc(network: ^Network_Status, allocator := context.allocator) ->
 	pump_step_detach(&step)
 	return online
 }
-
-// Memory of `size` bytes that JavaScript fills and hands to an exported
-// procedure, which frees it with `mln_js_free` or takes ownership of it, as memory
-// from `support.process_allocator()`. Nil for a size of 0 or less.
-@(export, private = "file")
-mln_js_allocate :: proc "c" (size: i32) -> rawptr {
-	context = support.thread_context(support.process_allocator())
-	if size <= 0 {
-		return nil
-	}
-	return raw_data(make([]u8, int(size)))
-}
-
-// Frees what `mln_js_allocate` returned. Nil is allowed.
-@(export)
-mln_js_free :: proc "c" (memory: rawptr) {
-	context = support.thread_context(support.process_allocator())
-	free(memory)
-}

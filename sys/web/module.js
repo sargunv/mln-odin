@@ -15,6 +15,8 @@ export class Module {
   // `mln_sys_web.Object` in Odin. The number 0 names none.
   objects = [null];
   #vacant = [];
+  // Whether the module panicked, after which nothing may call into it.
+  panicked = false;
   #bytes = new Uint8Array(0);
 
   // The module's memory as it is now. An array over it, this one and what
@@ -52,6 +54,28 @@ export class Module {
     if (object === 0) return;
     this.objects[object] = null;
     this.#vacant.push(object);
+  }
+
+  // Copies `bytes` into memory of the module's, for an export that takes ownership of
+  // it. Returns its address, 0 for no bytes.
+  put(bytes) {
+    const pointer = this.exports.mln_js_allocate(bytes.length);
+    this.bytes(pointer, bytes.length).set(bytes);
+    return pointer;
+  }
+
+  // `put` of the UTF-8 of `text`, which a zero byte ends: a `cstring` that the module
+  // frees.
+  putText(text) {
+    return this.put(new TextEncoder().encode(`${text}\0`));
+  }
+
+  // The text at `pointer`, which a zero byte ends and an export returned for its caller
+  // to own. Frees it.
+  takeText(pointer) {
+    const text = this.text(pointer, this.memory.indexOf(0, pointer) - pointer);
+    this.exports.mln_js_free(pointer);
+    return text;
   }
 }
 

@@ -157,7 +157,7 @@ test_respond :: proc "c" (id: i32, memory: [^]u8, size: i32) {
 	} else {
 		bytes := make([dynamic]u8, allocator)
 		append(&bytes, ..memory[:size])
-		mln_engine.mln_js_free(memory)
+		support.mln_js_free(memory)
 		response = mln_engine.response_ok(mln_wire.shared_bytes_create(bytes, allocator), allocator)
 	}
 	_ = mln_engine.resource_request_respond(request, response)
