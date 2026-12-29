@@ -27,6 +27,9 @@ as it does in Rust, the failures included:
 
 Vulkan is the default on Linux and Windows, and macOS has it in builds that turn
 it on: the render suite and the C library's tests pass there through MoltenVK.
+The render suite passes on Linux too, with Mesa's lavapipe and on an Intel GPU;
+on an AMD one, two tests of a raster's far texels and a polygon's edge go past
+their allowance, as they do with mln-rs there.
 Linux has OpenGL too, through EGL, and Windows Direct3D 12, both so far only for
 offscreen targets. The libraries build for iOS too, where they draw with
 Metal, and the tests and the render suite run in the iOS simulator
