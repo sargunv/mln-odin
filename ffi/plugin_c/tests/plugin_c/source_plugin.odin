@@ -234,7 +234,7 @@ direct_geo_json_source_fetch_tile :: proc(
 @(test)
 source_plugin__direct_geojson_source_renders_queries_and_drops_cleanly :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	fetches := shared_usize_create(0)
 	defer support.arc_release(fetches)
 	saw_custom_option := shared_bool_create(false)
@@ -429,7 +429,7 @@ async_versioned_source_fetch_tile :: proc(
 @(test)
 source_plugin__async_worker_thread_source_delivers_and_invalidates :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	version := shared_usize_create(1)
 	defer support.arc_release(version)
 	fetches := shared_usize_create(0)
@@ -579,7 +579,7 @@ queued_source_cancel_tile :: proc(plugin: ^mln_plugin.Source_Plugin, _info: mln_
 @(test)
 source_plugin__delivery_queue_source_runs_callbacks_and_release_on_queue_thread :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	queue_ := c_delivery_queue_make()
 	defer c_delivery_queue_destroy(&queue_)
 	expected_thread := sync.current_thread_id()
@@ -647,7 +647,7 @@ source_plugin__delivery_queue_source_runs_callbacks_and_release_on_queue_thread 
 @(test)
 source_plugin__invalid_style_option_override_rejects_source :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	fetches := shared_usize_create(0)
 	defer support.arc_release(fetches)
 	destroy_signal, destroyed := watch_destroy()
@@ -747,7 +747,7 @@ outcome_source_fetch_tile :: proc(
 @(test)
 source_plugin__missing_failed_and_unanswered_tile_requests_complete_cleanly :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	mode := shared_usize_create(0)
 	defer support.arc_release(mode)
 	fetches := shared_usize_create(0)

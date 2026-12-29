@@ -348,7 +348,7 @@ when HAS_ANY_BACKEND {
 	@(test)
 	port__target__session__offscreen_frames :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, unified_has_device()) do return
+		if !testkit.require_device(t, unified_has_device()) do return
 		target := Map_Target_Offscreen {
 			size   = SESSION_SIZE,
 			device = nil,
@@ -454,7 +454,7 @@ when HAS_ANY_BACKEND {
 	@(test)
 	port__target__session__a_frames_events_decide_the_still :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, unified_has_device()) do return
+		if !testkit.require_device(t, unified_has_device()) do return
 		target := Map_Target_Offscreen {
 			size   = SESSION_SIZE,
 			device = nil,
@@ -632,7 +632,7 @@ when HAS_ANY_BACKEND {
 	@(test)
 	port__target__session__a_frame_that_is_not_handed_over :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, unified_has_device()) do return
+		if !testkit.require_device(t, unified_has_device()) do return
 		target := Map_Target_Offscreen {
 			size   = SESSION_SIZE,
 			device = nil,
@@ -724,7 +724,7 @@ when HAS_ANY_BACKEND {
 	@(test)
 	port__target__session__exported_ring_frames :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, unified_has_device()) do return
+		if !testkit.require_device(t, unified_has_device()) do return
 		kinds: mln_gfx.Export_Kinds
 		for kind in mln_gfx.EXPORT_KIND_BY_PREFERENCE {
 			kinds += {kind}

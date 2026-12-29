@@ -4,7 +4,8 @@
 // - `begin`, the first line of every `@(test)` proc: the hang timeout.
 // - `require_ignored`: a test that needs more than the repository runs only
 //   when asked to.
-// - `require_metal`, `require_device`: skip a GPU test where the machine has no device.
+// - `require_metal`, `require_device`, `device_missing`: skip a GPU test where the machine
+//   has no device.
 // - `vulkan_environment`, `require_vulkan`: Vulkan's driver and validation layer for
 //   the tests that draw with it, which skip where there is none (vulkan.odin).
 // - `require_service`: skips a test of a system service that the library has
@@ -93,6 +94,25 @@ require_device :: proc(t: ^testing.T, has_device: bool, loc := #caller_location)
 	} else {
 		return require_service(t, has_device, "a graphics device", loc)
 	}
+}
+
+// Whether `text`, the error with which a backend failed to make a device or the output
+// of a program that prints it, says that this machine has none. Any other error is one to
+// fail a test for, one of a build without the backend among them.
+device_missing :: proc(text: string) -> bool {
+	@(static, rodata)
+	errors := [?]string {
+		"No Metal device",
+		"No Vulkan library: ",
+		"No Vulkan compatible GPU found",
+		"Failed to create a Vulkan instance: Unable to find a Vulkan driver",
+	}
+	for error in errors {
+		if strings.contains(text, error) {
+			return true
+		}
+	}
+	return false
 }
 
 // Whether a test of what the library takes from the system, such as its locale

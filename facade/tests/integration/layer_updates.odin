@@ -18,7 +18,7 @@ import "mln:support/testkit"
 @(test)
 layer_updates__a_layer_updated_to_depend_on_the_zoom_follows_it :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := still_map_still()
 	defer still_map_destroy(&map_)
 	still_map_load_json(
@@ -43,7 +43,7 @@ layer_updates__a_layer_updated_to_depend_on_the_zoom_follows_it :: proc(t: ^test
 @(test)
 layer_updates__a_paint_change_with_nothing_to_ease_asks_for_no_more_frames :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := display_make(still_options_default())
 	defer display_destroy(&map_)
 	still_map_load_json(
@@ -122,7 +122,7 @@ parses_since :: proc(map_: ^Still_Map, from: int) -> (count: int) {
 @(test)
 layer_updates__a_moved_layer_draws_in_its_new_place_without_a_relayout :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := streets_map({"fill", "line"})
 	defer still_map_destroy(&map_)
 	before := still_map_render(&map_)
@@ -157,7 +157,7 @@ layer_updates__a_moved_layer_draws_in_its_new_place_without_a_relayout :: proc(t
 @(test)
 layer_updates__a_line_shows_the_dashes_of_its_zoom_on_a_kept_tile :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	style := `{
       "version": 8,
       "sources": {"line": {"type": "geojson", "data": {"type": "LineString", "coordinates": [[-40, 0], [40, 0]]}}},

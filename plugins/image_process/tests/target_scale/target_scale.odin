@@ -27,9 +27,6 @@ import "mln:support"
 import "mln:support/testkit"
 import render_test "mln:tools/render_test"
 
-// The text of the error of a machine without a GPU, from the Metal backend.
-NO_METAL_DEVICE :: "No Metal device"
-
 // Whether `err` is nil. Fails the test with `what` and the error's text
 // otherwise.
 expect_ok :: proc(t: ^testing.T, err: mln_style.Error, what: string, loc := #caller_location) -> bool {
@@ -42,7 +39,7 @@ expect_ok :: proc(t: ^testing.T, err: mln_style.Error, what: string, loc := #cal
 }
 
 // The still image of `style`; `ok` is false once a step failed, which fails the
-// test, or without a GPU, which skips it (`testkit.require_metal`). Free it
+// test, or without a GPU, which skips it (`testkit.require_device`). Free it
 // with `mln_style.bitmap_image_destroy`.
 render_still :: proc(
 	t: ^testing.T,
@@ -86,8 +83,8 @@ render_still :: proc(
 	device, device_err := render_test.harness_device()
 	// Only a machine without a GPU skips the test: a backend that this build
 	// lacks, or that `MLN_RENDER_BACKEND` misnames, fails it.
-	has_device := device_err == nil || device_err.message != NO_METAL_DEVICE
-	testkit.require_metal(t, has_device, loc) or_return
+	has_device := device_err == nil || !testkit.device_missing(device_err.message)
+	testkit.require_device(t, has_device, loc) or_return
 	expect_ok(t, device_err, "harness_device", loc) or_return
 	target_err := mln_engine.map_set_target(&map_, mln_engine.Map_Target_Offscreen{size = logical, device = device})
 	expect_ok(t, target_err, "set_target", loc) or_return

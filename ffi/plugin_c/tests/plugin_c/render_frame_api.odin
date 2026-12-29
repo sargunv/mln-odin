@@ -238,7 +238,7 @@ saw_pixels :: proc(probe: ^Probe, pixels: []u8) -> bool {
 @(test)
 render_frame_api__phase2_c_plugin_abi_surface :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	testing.expect_value(t, mln_plugin.TILE_EXTENT, 8192)
 	testing.expect_value(t, mln_plugin_abi.TILE_EXTENT, mln_plugin.TILE_EXTENT)
 

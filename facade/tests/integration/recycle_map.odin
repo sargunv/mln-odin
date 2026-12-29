@@ -38,7 +38,7 @@ fresh :: proc(rgba: [4]u8) -> mln_style.Premultiplied_Image {
 @(test)
 recycle_map__each_style_of_a_recycled_map_draws_as_a_fresh_map_of_it :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	red, blue := [4]u8{255, 0, 0, 255}, [4]u8{0, 0, 255, 255}
 	map_ := still_map_still()
 	defer still_map_destroy(&map_)

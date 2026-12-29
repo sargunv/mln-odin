@@ -25,18 +25,13 @@ import render_test "mln:tools/render_test"
 // How long one run of the suite may take.
 RENDER_TIMEOUT :: 15 * time.Minute
 
-// The text of the error with which the Metal backend's device fails on a
-// machine that has none.
-NO_METAL_DEVICE :: "No Metal device"
-
-// Whether this machine has a Metal device: the tests render nothing without
-// one, and only that skips them. A device that fails otherwise, or a
-// `render_test.harness_device` that fails (as when `MLN_RENDER_BACKEND` doesn't
-// name Metal), fails the tests that need it.
-has_metal_device :: proc() -> bool {
-	device, err := mln_engine.target_device_with_backend(.Metal, mln_engine.DEVICE_OPTIONS_DEFAULT)
+// Whether this machine has the device that the tests render on
+// (`render_test.harness_device`): only a machine without one skips them, and a device
+// that fails otherwise fails them.
+has_device :: proc() -> bool {
+	device, err := render_test.harness_device()
 	if err != nil {
-		return err.message != NO_METAL_DEVICE
+		return !testkit.device_missing(err.message)
 	}
 	mln_engine.target_device_destroy(&device)
 	return true
@@ -90,14 +85,14 @@ run_render_tests :: proc(t: ^testing.T, name: string, tile_worker_codec: int, lo
 @(test)
 render_tests :: proc(t: ^testing.T) {
 	testkit.begin(t, RENDER_TIMEOUT)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	run_render_tests(t, "particles_render_tests", 0)
 }
 
 @(test)
 render_tests_through_the_codec :: proc(t: ^testing.T) {
 	testkit.begin(t, RENDER_TIMEOUT)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	run_render_tests(t, "particles_render_tests_through_the_codec", 2)
 }
 
@@ -355,7 +350,7 @@ sprite_style :: proc(image_name, color: string) -> string {
 @(test)
 custom_rgba_and_sdf_style_images_render_and_missing_image_draws_nothing :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	defer support.run_thread_destructors()
 	size := mln_style.Size{128, 128}
 	t0 := mln_style.clock_now(nil)
@@ -465,7 +460,7 @@ any_lit :: proc(img: ^mln_style.Premultiplied_Image) -> bool {
 @(test)
 host_frame_clock_drives_animation_and_particle_time_freezes_it :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	defer support.run_thread_destructors()
 	size := mln_style.Size{128, 128}
 	t0 := mln_style.clock_now(nil)
@@ -510,7 +505,7 @@ host_frame_clock_drives_animation_and_particle_time_freezes_it :: proc(t: ^testi
 @(test)
 a_layer_added_later_animates_on_the_clock_earlier_layers_started :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	defer support.run_thread_destructors()
 	size := mln_style.Size{128, 128}
 	t0 := mln_style.clock_now(nil)
@@ -612,28 +607,28 @@ a_motion_transition_starts_from_where_particles_are :: proc(t: ^testing.T, prope
 @(test)
 a_motion_transition_starts_from_where_particles_are__case_1_speed :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	a_motion_transition_starts_from_where_particles_are(t, "particle-speed", "15")
 }
 
 @(test)
 a_motion_transition_starts_from_where_particles_are__case_2_direction :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	a_motion_transition_starts_from_where_particles_are(t, "particle-direction", "180")
 }
 
 @(test)
 a_motion_transition_starts_from_where_particles_are__case_3_elevation :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	a_motion_transition_starts_from_where_particles_are(t, "particle-elevation", "60")
 }
 
 @(test)
 a_motion_transition_starts_from_where_particles_are__case_4_spread :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	a_motion_transition_starts_from_where_particles_are(t, "particle-spread", "120")
 }
 
@@ -686,7 +681,7 @@ max_rgb_channel :: proc(img: ^mln_style.Premultiplied_Image) -> u8 {
 @(test)
 layer_blend_plus_lighter_brightens_over_background :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	defer support.run_thread_destructors()
 	size := mln_style.Size{128, 128}
 	t0 := mln_style.clock_now(nil)
@@ -749,7 +744,7 @@ layer_blend_plus_lighter_brightens_over_background :: proc(t: ^testing.T) {
 @(test)
 layer_blend_set_back_to_normal_draws_like_a_normal_layer :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	defer support.run_thread_destructors()
 	size := mln_style.Size{128, 128}
 	t0 := mln_style.clock_now(nil)
@@ -787,7 +782,7 @@ layer_blend_set_back_to_normal_draws_like_a_normal_layer :: proc(t: ^testing.T) 
 @(test)
 rectangular_sprite_preserves_aspect_ratio :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	defer support.run_thread_destructors()
 	size := mln_style.Size{128, 128}
 	t0 := mln_style.clock_now(nil)
@@ -888,7 +883,7 @@ rectangular_sprite_preserves_aspect_ratio :: proc(t: ^testing.T) {
 @(test)
 frozen_moving_particles_stay_world_locked_across_fractional_zooms :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	defer support.run_thread_destructors()
 	size := mln_style.Size{128, 128}
 	t0 := mln_style.clock_now(nil)
@@ -969,7 +964,7 @@ frozen_moving_particles_stay_world_locked_across_fractional_zooms :: proc(t: ^te
 @(test)
 near_plane_clips_tail_behind_eye_without_culling_visible_head :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	defer support.run_thread_destructors()
 	size := mln_style.Size{256, 256}
 	t0 := mln_style.clock_now(nil)

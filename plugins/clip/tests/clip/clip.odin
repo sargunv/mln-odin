@@ -19,18 +19,13 @@ import "mln:support"
 import "mln:support/testkit"
 import render_test "mln:tools/render_test"
 
-// The text of the error with which the Metal backend's device fails on a
-// machine that has none.
-NO_METAL_DEVICE :: "No Metal device"
-
-// Whether this machine has a Metal device: the tests render nothing without
-// one, and only that skips them. A device that fails otherwise, or a
-// `render_test.harness_device` that fails (as when `MLN_RENDER_BACKEND` doesn't
-// name Metal), fails the test in `create_map`.
-has_metal_device :: proc() -> bool {
-	device, err := mln_engine.target_device_with_backend(.Metal, mln_engine.DEVICE_OPTIONS_DEFAULT)
+// Whether this machine has the device that the tests render on
+// (`render_test.harness_device`): only a machine without one skips them, and a device
+// that fails otherwise fails them.
+has_device :: proc() -> bool {
+	device, err := render_test.harness_device()
 	if err != nil {
-		return err.message != NO_METAL_DEVICE
+		return !testkit.device_missing(err.message)
 	}
 	mln_engine.target_device_destroy(&device)
 	return true
@@ -240,7 +235,7 @@ exclude_clips_merged_multipolygon_buildings_and_updates_queries :: proc(t: ^test
 	testkit.begin(t)
 	// The maps render on this thread, whose engine caches own memory.
 	defer support.run_thread_destructors()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	// Clip polygon covers the entire west building [-0.008, -0.002] AND the west half
 	// of the east building [0.002, 0.005], leaving only [0.005, 0.008] intact.
 	clip_geojson := `{
@@ -323,7 +318,7 @@ include_mode_keeps_only_geometry_inside_clip_shape_and_drops_on_empty_clip :: pr
 	testkit.begin(t)
 	// The maps render on this thread, whose engine caches own memory.
 	defer support.run_thread_destructors()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	clip_west_only := `{
       "type": "FeatureCollection",
       "features": [{
@@ -376,7 +371,7 @@ dynamic_geojson_clip_source_updates_trigger_relayout :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	// The maps render on this thread, whose engine caches own memory.
 	defer support.run_thread_destructors()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	empty_fc := `{"type": "FeatureCollection", "features": []}`
 	size := mln_style.Size{256, 256}
 	map_, made := create_map(t, size)
@@ -429,7 +424,7 @@ clip_layer_visibility_and_filter_control_clipping :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	// The maps render on this thread, whose engine caches own memory.
 	defer support.run_thread_destructors()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	clip_two := `{
       "type": "FeatureCollection",
       "features": [
@@ -499,7 +494,7 @@ overscaled_clip_source_clamps_and_cuts_at_high_zoom :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	// The maps render on this thread, whose engine caches own memory.
 	defer support.run_thread_destructors()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	// Clip GeoJSON has maxzoom 10 while view renders at zoom 14: engine must
 	// clamp the aux request to z=10 and cut it into the z=14 target tile.
 	style := `{
@@ -565,7 +560,7 @@ clips_lines_points_and_same_source_layers :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	// The maps render on this thread, whose engine caches own memory.
 	defer support.run_thread_destructors()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	style := `{
       "version": 8,
       "center": [0.0, 0.0],
@@ -665,7 +660,7 @@ invalid_clip_members_fail_gracefully_without_panicking :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	// The maps render on this thread, whose engine caches own memory.
 	defer support.run_thread_destructors()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	bad_styles := [2]string {
 		// Empty clip-layers array
 		`{
@@ -702,7 +697,7 @@ sibling_layer_on_same_source_stays_unclipped_and_multiple_clips_chain :: proc(t:
 	testkit.begin(t)
 	// The maps render on this thread, whose engine caches own memory.
 	defer support.run_thread_destructors()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	style := `{
       "version": 8,
       "center": [0.0, 0.0],
@@ -811,7 +806,7 @@ clip_layer_zoom_range_gates_clipping :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	// The maps render on this thread, whose engine caches own memory.
 	defer support.run_thread_destructors()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	// Clip layer has fractional minzoom: 13.5.
 	// Below 13.5 (at 13.4), neither exclude nor include may clip the building.
 	// Above 13.5 (at 13.6), exclude removes the covered building and include
@@ -930,7 +925,7 @@ gabled_building_crossing_tile_seam_does_not_draw_back_into_cut :: proc(t: ^testi
 	testkit.begin(t)
 	// The maps render on this thread, whose engine caches own memory.
 	defer support.run_thread_destructors()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	// At zoom 14, lng = 0.0 is the exact tile seam between x=8191 (west) and
 	// x=8192 (east). A gabled fill-extrusion building straddles the seam
 	// (-0.003..0.003), while the clip mask lies strictly on the west tile well

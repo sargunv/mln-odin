@@ -193,7 +193,7 @@ style :: proc(projection: string, sources: []Style_Source) -> string {
 @(test)
 registered_projection_geojson__geojson_tiled_for_another_projection_is_not_drawn :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	id := "tiled-in-mercator"
 	map_ := still(style("mercator", {{id, EMPTY}}))
 	defer still_map_destroy(&map_)
@@ -214,7 +214,7 @@ registered_projection_geojson__geojson_tiled_for_another_projection_is_not_drawn
 @(test)
 registered_projection_geojson__geojson_is_tiled_again_when_the_projection_changes :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	inline_, set, url := "inline-tiled-again", "set-tiled-again", "url-tiled-again"
 	map_ := still(style("identity", {{inline_, POINT}, {set, EMPTY}, {url, URL}}))
 	defer still_map_destroy(&map_)
@@ -235,7 +235,7 @@ registered_projection_geojson__geojson_from_a_url_is_tiled_in_the_projection_set
 	t: ^testing.T,
 ) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	id := "url-while-loading"
 	map_ := still(style("identity", {{id, URL}}))
 	defer still_map_destroy(&map_)
@@ -252,7 +252,7 @@ registered_projection_geojson__geojson_from_a_url_is_tiled_in_the_projection_set
 @(test)
 registered_projection_geojson__geojson_set_on_a_source_is_kept_in_no_projection :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	inline_, set := "style-geojson", "set-on-the-source"
 	map_ := still(style("mercator", {{inline_, POINT}, {set, EMPTY}}))
 	defer still_map_destroy(&map_)
@@ -275,7 +275,7 @@ registered_projection_geojson__geojson_set_on_a_source_is_kept_in_no_projection 
 @(test)
 registered_projection_geojson__geojson_that_cannot_be_tiled_again_warns_once :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	given, url := "given-in-mercator", "url-in-any-projection"
 	map_ := still(style("mercator", {{given, EMPTY}, {url, URL}}))
 	defer still_map_destroy(&map_)
@@ -299,7 +299,7 @@ registered_projection_geojson__geojson_that_cannot_be_tiled_again_warns_once :: 
 @(test)
 registered_projection_geojson__geometry_filters_place_features_in_the_projection :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	WITHIN :: `["within", {"type": "Polygon", "coordinates": [[[44, 44], [46, 44], [46, 46], [44, 46], [44, 44]]]}]`
 	NEAR :: `["<", ["distance", {"type": "Point", "coordinates": [45, 45]}], 10000]`
 	for case_ in ([2][2]string{{"within-a-square", WITHIN}, {"near-itself", NEAR}}) {

@@ -54,7 +54,7 @@ Policies :: struct {
 @(test)
 tile_requests__a_volatile_source_requests_its_tiles_volatile :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := display_make(still_options_default())
 	defer display_destroy(&map_)
 	policies := support.arc_create(
@@ -189,7 +189,7 @@ labels :: proc(map_: ^Still_Map) -> int {
 @(test)
 tile_requests__a_still_image_retries_what_failed_to_load :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	Case :: struct {
 		name:     string,
 		kind:     mln_engine.Kind,
@@ -292,7 +292,7 @@ tile_failed :: proc(env: rawptr, resource: ^mln_engine.Resource) -> mln_engine.R
 @(test)
 tile_requests__a_still_image_after_a_tile_error_reports_it_again :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := still_map_still()
 	defer still_map_destroy(&map_)
 	requests := serve(&map_.context_, {call = tile_failed})
@@ -317,7 +317,7 @@ tile_requests__a_still_image_after_a_tile_error_reports_it_again :: proc(t: ^tes
 @(test)
 tile_requests__a_continuous_map_finishes_loading_when_its_tile_requests_fail :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := display_make(still_options_default())
 	defer display_destroy(&map_)
 	requests := serve(&map_.context_, {call = tile_failed})
@@ -351,7 +351,7 @@ invalid :: proc() -> mln_engine.Response {
 @(test)
 tile_requests__a_continuous_map_finishes_loading_when_its_tiles_fail :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := display_make(still_options_default())
 	defer display_destroy(&map_)
 	held := support.arc_create(Held{requests = make([dynamic]mln_rs.Resource_Request)}, proc(self: ^Held) {

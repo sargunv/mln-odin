@@ -37,7 +37,7 @@ draws_text :: proc(data: []u8) -> bool {
 @(test)
 font_faces__a_maps_fallback_font_face_shapes_its_text :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	options := still_options_default()
 	options.map_ = mln_engine.MAP_OPTIONS_DEFAULT
 	options.map_.fallback_font_faces = strings.clone(`[{"url": "fonts/khmer.ttf", "unicode-range": ["U+1780-17FF"]}]`)
@@ -81,7 +81,7 @@ font_faces__a_maps_fallback_font_face_shapes_its_text :: proc(t: ^testing.T) {
 @(test)
 font_faces__a_map_draws_its_text_languages_forms :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	// Free it with `mln_style.bitmap_image_destroy`.
 	render :: proc(text_language: Maybe(string)) -> mln_style.Premultiplied_Image {
 		options := still_options_default()

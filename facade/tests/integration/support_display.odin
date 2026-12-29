@@ -199,7 +199,7 @@ display_event_count :: proc(self: ^Display) -> int {
 @(test)
 port__support__display__a_display_reports_the_frames_it_draws_after_an_event :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	display := display_make(still_options_default())
 	defer display_destroy(&display)
 	still_map_load_json(&display, EMPTY_STYLE)

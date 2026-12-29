@@ -75,7 +75,7 @@ render_at :: proc(size: mln_style.Size) -> mln_style.Premultiplied_Image {
 @(test)
 backend__resize__a_heatmap_whose_map_is_resized_renders_as_one_made_at_that_size :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	sizes := [3]mln_style.Size{{256, 256}, {512, 384}, {160, 200}}
 	made_at: [3]mln_style.Premultiplied_Image
 	defer for &image in made_at {
@@ -100,7 +100,7 @@ backend__resize__a_heatmap_whose_map_is_resized_renders_as_one_made_at_that_size
 @(test)
 backend__resize__a_heatmap_renders_in_a_map_one_pixel_across :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	for size in ([2]mln_style.Size{{256, 1}, {1, 256}}) {
 		image := render_at(size)
 		defer mln_style.bitmap_image_destroy(&image)

@@ -63,18 +63,15 @@ check_status :: proc(
 	return mln_plugin.error_make(mln_plugin.Status(raw), diag_str(diag))
 }
 
-// Whether this machine has a Metal device, for the second line of every test
-// that renders: `if !testkit.require_metal(t, has_metal_device()) do return`.
-// Only a machine without one skips the test: a device that fails otherwise
-// fails it in `c_map_host_make`.
+// Whether this machine has the library's device, for the second line of every test
+// that renders: `if !testkit.require_device(t, has_device()) do return`. Only a
+// machine without one skips the test: a device that fails otherwise fails it in
+// `c_map_host_make`.
 @(private, require_results)
-has_metal_device :: proc() -> bool {
-	// The text of the error with which the Metal backend's device fails on a
-	// machine that has none (backends/metal/device_darwin.odin).
-	NO_METAL_DEVICE :: "No Metal device"
-	device, err := mln_engine.target_device_with_backend(.Metal, mln_engine.DEVICE_OPTIONS_DEFAULT)
+has_device :: proc() -> bool {
+	device, err := mln_engine.target_device_make(mln_engine.DEVICE_OPTIONS_DEFAULT)
 	if err != nil {
-		return err.message != NO_METAL_DEVICE
+		return !testkit.device_missing(err.message)
 	}
 	mln_engine.target_device_destroy(&device)
 	return true

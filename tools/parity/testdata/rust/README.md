@@ -11,6 +11,7 @@ Apple M6 with macOS 27.0.1. The style spec's tests are those of
 | `nextest/<crate>.json`     | Unit and integration tests: 3873, of which 3861 pass, 5 are ignored and 7 are skipped                                                             | `tools/parity`                       |
 | `render-macos-metal.json`  | The render and query tests: 2335, of which 2210 pass and 125 are ignored. `difference` is the share of pixels that differ from the expected image | `build.sh render-test --compare`     |
 | `render-macos-vulkan.json` | The same tests drawn with Vulkan, through MoltenVK: 2213 pass and 122 are ignored                                                                 | `build.sh render-test --compare`     |
+| `render-linux-vulkan.json` | The same on Linux with lavapipe, Mesa's software driver: 2214 pass and 121 are ignored                                                            | `build.sh render-test --compare`     |
 | `render-varying.json`      | Those whose `difference` changes from run to run, though they pass each time                                                                      | the same                             |
 | `expression.json`          | The expression tests: 658, of which 97 fail                                                                                                       | `build.sh expression-test --compare` |
 | `c-abi.json`               | The C ABI suite's 500 cases, of which one fails, and its four exit programs                                                                       | `build.sh c-abi-test`                |
@@ -36,7 +37,10 @@ jq -r '"[", (map({id, status, difference} + if .ignored then {ignored: true} els
 With Vulkan, `vulkan` stands in place of `metal` and `MLN_VULKAN_VALIDATION=abort`
 is set too, with `VK_DRIVER_FILES` and `VK_LAYER_PATH` naming the manifests of
 MoltenVK and of the validation layer. `render-macos-vulkan.json` was recorded
-from one run with Homebrew's MoltenVK 1.4.2 and validation layer 1.4.363.0.
+from one run with Homebrew's MoltenVK 1.4.2 and validation layer 1.4.363.0, and
+`render-linux-vulkan.json`, on x86-64, from one with lavapipe of Mesa 26.2.4 and
+validation layer 1.4.341. Another Mesa can draw some tests' ignored or allowed
+pixels differently.
 
 The expression suite:
 

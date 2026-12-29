@@ -399,7 +399,7 @@ expect_bounds :: proc(t: ^testing.T, bounds: mln_plugin.Crs_Bounds, side, epsilo
 @(test)
 projection_plugin__source_plugin_receives_registered_projection_name_and_tile_bounds :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	fetches := fetches_create()
 	defer support.arc_release(fetches)
 	dropped := shared_bool_create()

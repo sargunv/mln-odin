@@ -174,7 +174,7 @@ a_tile_without_data_draws_its_parent_only_where_a_sparse_tileset_leaves_it_out :
 	answer: Answer,
 	drawn: [4]u8,
 ) {
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	call: proc(env: rawptr, zxy: [3]i64) -> mln_engine.Response
 	switch answer {
 	case .No_Content:
@@ -253,7 +253,7 @@ empty_tiles__a_tile_without_data_draws_its_parent_only_where_a_sparse_tileset_le
 // last zoom, z12, above the tile there that the view's tiles are cut from.
 // The tileset has only the tiles of `data_zoom`.
 a_sparse_tileset_draws_an_ancestor_from_ten_zoom_levels_up :: proc(t: ^testing.T, data_zoom: i64, drawn: [4]u8) {
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	Env :: struct {
 		data_zoom: i64,
 		tile:      mln_engine.Data, // Strong.
@@ -306,7 +306,7 @@ green_png :: proc() -> mln_engine.Data {
 @(test)
 empty_tiles__an_ancestor_doesnt_draw_over_an_empty_raster_tile :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := still_map_still()
 	defer still_map_destroy(&map_)
 	serve_tiles(&map_, answer_with(green_png(), empty_west_absent_east))
@@ -346,7 +346,7 @@ empty_west_absent_east :: proc(env: rawptr, zxy: [3]i64) -> mln_engine.Response 
 // The z1 ancestor must not paint over the near z12 region—for raster masks
 // or vector stencil clipping.
 a_shared_ancestor_doesnt_paint_over_an_exhausted_sparse_region :: proc(t: ^testing.T, raster: bool, zoom: f64) {
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	payload := green_png() if raster else mln_wire.shared_bytes_create(full_tile())
 	map_ := still_map_still()
 	defer still_map_destroy(&map_)
@@ -411,7 +411,7 @@ empty_tiles__a_shared_ancestor_doesnt_paint_over_an_exhausted_sparse_region__cas
 @(test)
 empty_tiles__globe_antimeridian_vector_stencil_clips_ancestor_under_empty_sibling :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := still_map_still()
 	defer still_map_destroy(&map_)
 	tile := mln_wire.shared_bytes_create(full_tile())
@@ -448,7 +448,7 @@ empty_tiles__globe_antimeridian_vector_stencil_clips_ancestor_under_empty_siblin
 @(test)
 empty_tiles__globe_antimeridian_raster_mask_excludes_empty_sibling :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := still_map_still()
 	defer still_map_destroy(&map_)
 	serve_tiles(&map_, answer_with(green_png(), empty_west_absent_east))
@@ -477,7 +477,7 @@ empty_tiles__globe_antimeridian_raster_mask_excludes_empty_sibling :: proc(t: ^t
 @(test)
 empty_tiles__a_sparse_heatmap_uses_the_parents_heat_only_in_the_missing_tile :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := still_map_still()
 	defer still_map_destroy(&map_)
 	Env :: struct {
@@ -528,7 +528,7 @@ empty_tiles__a_sparse_heatmap_uses_the_parents_heat_only_in_the_missing_tile :: 
 @(test)
 empty_tiles__a_sparse_heatmap_cuts_lines_and_selects_points_before_spreading_their_heat :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	parent := mln_wire.shared_bytes_create(
 		tile_with_features(
 		{

@@ -64,7 +64,7 @@ globe_rendering :: proc(map_: ^Still_Map) -> bool {
 @(test)
 globe__the_globes_hand_off_lays_its_tiles_out_again_once :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	options := still_options_default()
 	options.size = {512, 512}
 	options.context_options.asset_path = strings.concatenate({fixtures_root(), "/test/fixtures/api/assets"})
@@ -100,7 +100,7 @@ globe__the_globes_hand_off_lays_its_tiles_out_again_once :: proc(t: ^testing.T) 
 @(test)
 globe__the_globe_keeps_its_tiles_across_the_antimeridian :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	options := still_options_default()
 	options.size = {512, 512}
 	map_ := still_map_make(options)
@@ -142,7 +142,7 @@ globe__the_globe_keeps_its_tiles_across_the_antimeridian :: proc(t: ^testing.T) 
 @(test)
 globe__the_globe_hides_a_screen_aligned_icon_once_its_anchor_is_behind_the_planet :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	SIDE :: u32(24)
 
 	options := still_options_default()

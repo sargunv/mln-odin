@@ -97,7 +97,7 @@ tile_geometry_plugin__plugin_tile_geometry_empty_unsupported_and_error_do_not_bl
 	t: ^testing.T,
 ) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	cases := [3]Build {
 		proc() -> mln_plugin.Error {return nil},
 		proc() -> mln_plugin.Error {return mln_plugin.error_unsupported("build_tile_geometry not implemented")},

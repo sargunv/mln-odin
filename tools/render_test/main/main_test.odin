@@ -13,6 +13,11 @@ import "mln:sys/platform"
 // included, one argument per line; empty for a vector without arguments.
 ARGV_ENV :: "MLN_RENDER_TEST_ARGV"
 
+// The backend that `build.sh render-test` draws with on this system by default, and the
+// manifest of its run.
+BACKEND :: "metal" when ODIN_OS == .Darwin else "vulkan"
+MANIFEST :: "manifests/macos-metal.json" when ODIN_OS == .Darwin else "manifests/linux-vulkan.json"
+
 // The child's side of `run_main`, nothing in any other run.
 @(test)
 port__main__fixture__runs_main :: proc(t: ^testing.T) {
@@ -32,7 +37,7 @@ start_main :: proc(t: ^testing.T, argv: []string, loc := #caller_location) -> te
 	env := []string {
 		strings.concatenate({ARGV_ENV, "=", joined}, context.temp_allocator),
 		// As `build.sh render-test` runs the program.
-		"MLN_RENDER_BACKEND=metal",
+		"MLN_RENDER_BACKEND=" + BACKEND,
 	}
 	return testkit.child_run(t, {"port__main__fixture__runs_main"}, env, loc = loc) or_else {}
 }
@@ -103,14 +108,14 @@ port__main__renders_a_test_on_the_runners_registry :: proc(t: ^testing.T) {
 	argv := []string {
 		"render-test",
 		"--manifest",
-		testkit.crate_file("tools/render-test", "manifests/macos-metal.json"),
+		testkit.crate_file("tools/render-test", MANIFEST),
 		"--output",
 		directory,
 		"--filter",
 		"^static/projection/national-grid/crosshairs$",
 	}
 	child := start_main(t, argv)
-	if !testkit.require_metal(t, !strings.contains(child.output, "No Metal device")) do return
+	if !testkit.require_device(t, !testkit.device_missing(child.output)) do return
 	expect_exit(t, child, 0)
 	testing.expect(t, strings.contains(child.output, "\n1 passed (100.0%)\n"), child.output)
 }

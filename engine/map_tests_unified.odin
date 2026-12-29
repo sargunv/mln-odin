@@ -426,16 +426,13 @@ when HAS_ANY_BACKEND {
 		)
 	}
 
-	// Whether the build's backend has a GPU, for `testkit.require_metal`. A
-	// device that fails for another reason, a missing or misnamed backend's
-	// `.Unsupported` included, fails the test that asks for it. It names the
-	// backend: `target_device_make` ends with the last one's error, so it hides
-	// Metal's.
+	// Whether the library has a device on this machine, for `testkit.require_device`.
+	// One that fails for another reason fails the test that asks for it.
 	@(private, require_results)
 	unified_has_device :: proc() -> bool {
-		device, err := target_device_with_backend(.Metal, DEVICE_OPTIONS_DEFAULT)
+		device, err := target_device_make(DEVICE_OPTIONS_DEFAULT)
 		defer target_device_destroy(&device)
-		return err == nil || err.message != "No Metal device"
+		return err == nil || !testkit.device_missing(err.message)
 	}
 
 	// A minimal background layer that reports a solid backdrop color so it
@@ -606,7 +603,7 @@ when HAS_ANY_BACKEND {
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, unified_has_device()) do return
+		if !testkit.require_device(t, unified_has_device()) do return
 		size := mln_style.Size{64, 64}
 		map_ := portable_map(.Static, size)
 		defer map_destroy(&map_)
@@ -628,7 +625,7 @@ when HAS_ANY_BACKEND {
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, unified_has_device()) do return
+		if !testkit.require_device(t, unified_has_device()) do return
 		map_ := portable_map(.Continuous, {32, 32})
 		defer map_destroy(&map_)
 		unified_unwrap(
@@ -694,7 +691,7 @@ when HAS_ANY_BACKEND {
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, unified_has_device()) do return
+		if !testkit.require_device(t, unified_has_device()) do return
 		map_ := portable_map(.Static, {64, 64})
 		defer map_destroy(&map_)
 		unified_unwrap(

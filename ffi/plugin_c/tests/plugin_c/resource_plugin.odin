@@ -372,7 +372,7 @@ expect_decoded :: proc(
 @(test)
 resource_plugin__a_still_image_draws_with_the_file_a_feature_names_through_the_c_abi :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	assets := assets_make("car.png", png_1x1_red[:])
 	defer testkit.temp_dir_destroy(&assets)
 
@@ -621,7 +621,7 @@ layout_instance_create_tile_resources :: proc(
 @(test)
 resource_plugin__layout_resources_cross_the_c_abi :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	assets := assets_make("car.txt", transmute([]u8)string("car"))
 	defer testkit.temp_dir_destroy(&assets)
 
@@ -802,7 +802,7 @@ paint_resource_instance_prepare :: proc(
 @(test)
 resource_plugin__paint_resources_cross_the_c_abi :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	assets := assets_make("puck.txt", transmute([]u8)string("puck"))
 	defer testkit.temp_dir_destroy(&assets)
 
@@ -1046,7 +1046,7 @@ expect_last_prepared :: proc(t: ^testing.T, record: ^Composed_Record, expected_p
 @(test)
 resource_plugin__layout_resources_compose_with_reads_style_images :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	assets := assets_make("manifest.txt", transmute([]u8)string("badge-icon"))
 	defer testkit.temp_dir_destroy(&assets)
 

@@ -30,7 +30,7 @@ TERRAIN_STYLE :: `{
 @(test)
 terrain_dem_tiles__a_still_image_over_terrain_without_its_dem_tile_ends :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	options := still_options_default()
 	options.size = {64, 64}
 	map_ := still_map_make(options)
@@ -197,7 +197,7 @@ serve_far_dem :: proc(context_: ^mln_rs.Context) -> Dem_Requests {
 @(test)
 terrain_dem_tiles__a_continuous_map_over_far_dem_tiles_that_flip_settles :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	options := still_options_default()
 	options.size = {1024, 1024}
 	options.map_.tile_cache_enabled = false

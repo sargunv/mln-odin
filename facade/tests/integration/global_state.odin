@@ -33,7 +33,7 @@ frame_center :: proc(map_: ^Still_Map) -> [3]u8 {
 @(test)
 global_state__a_global_state_change_transitions_a_paint_property :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := continuous_map()
 	defer still_map_destroy(&map_)
 	still_map_load_json(
@@ -67,7 +67,7 @@ global_state__a_global_state_change_transitions_a_paint_property :: proc(t: ^tes
 @(test)
 global_state__a_layer_added_with_a_global_state_change_shows_the_new_state :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := continuous_map()
 	defer still_map_destroy(&map_)
 	still_map_load_json(
@@ -102,7 +102,7 @@ global_state__a_layer_added_with_a_global_state_change_shows_the_new_state :: pr
 @(test)
 global_state__a_color_ramp_shows_the_current_state_after_an_unrelated_change :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	for layer_type in ([]string{"line", "heatmap", "color-relief"}) {
 		ramp_property := "line-gradient" if layer_type == "line" else fmt.aprintf("%s-color", layer_type)
 		defer if layer_type != "line" do delete(ramp_property)
@@ -201,7 +201,7 @@ global_state__a_color_ramp_shows_the_current_state_after_an_unrelated_change :: 
 @(test)
 global_state__clearing_the_data_keeps_the_light_sky_and_global_state :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := still_map_still()
 	defer still_map_destroy(&map_)
 	still_map_load_json(

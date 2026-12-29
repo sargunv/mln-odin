@@ -91,7 +91,7 @@ when HAS_ANY_BACKEND {
 	@(test)
 	map__tests__rings__non_ring_targets_reject_ring_operations :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, unified_has_device()) do return
+		if !testkit.require_device(t, unified_has_device()) do return
 		map_ := portable_map({32, 32})
 		defer map_destroy(&map_)
 		expect_absent(t, map_ring_plan(&map_))
@@ -122,7 +122,7 @@ when HAS_ANY_BACKEND {
 	@(test)
 	map__tests__rings__exported_ring_renders_resizes_with_held_frames_and_restores :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, unified_has_device()) do return
+		if !testkit.require_device(t, unified_has_device()) do return
 		kinds: mln_gfx.Export_Kinds
 		for kind in mln_gfx.EXPORT_KIND_BY_PREFERENCE {
 			kinds += {kind}

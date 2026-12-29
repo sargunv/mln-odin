@@ -274,7 +274,7 @@ lend_test_instance_lend :: proc(instance: ^Lend_Test_Instance, params: ^mln_plug
 @(test)
 lend_plugin__lend_plugin_layer_receives_before_passes_and_pass_and_runs_after_gpu :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	record := lend_record_create()
 	defer support.arc_release(record)
 	event_tx, event_rx := support.channel_make(Lend_Event, nil, support.process_allocator())

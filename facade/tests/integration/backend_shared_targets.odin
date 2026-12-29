@@ -591,7 +591,7 @@ backend__shared_targets__layers_of_several_types_drawn_into_a_target_and_read_ba
 	t: ^testing.T,
 ) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	expected := render(style(nil, on_map({FILL, LINE, CIRCLE, TOP})))
 	defer mln_style.bitmap_image_destroy(&expected)
 	assert_draws_as(t, render(shapes_through_t(3)), &expected)
@@ -611,7 +611,7 @@ backend__shared_targets__layers_of_several_types_drawn_into_a_target_and_read_ba
 @(test)
 backend__shared_targets__culling_both_faces_draws_neither_winding_of_a_quad :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	reader := `{"id":"copy","type":"test.copy","test:source":"t","test:cull-both":true}`
 	image := render(style(T, {BACKGROUND, layer(FILL, "t", ""), reader}))
 	background := render(style(nil, on_map({})))
@@ -622,7 +622,7 @@ backend__shared_targets__culling_both_faces_draws_neither_winding_of_a_quad :: p
 @(test)
 backend__shared_targets__a_reader_below_the_layers_that_draw_its_target_reads_what_they_draw :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	above := render(shapes_through_t(3))
 	below := render(shapes_through_t(0))
 	defer mln_style.bitmap_image_destroy(&below)
@@ -632,7 +632,7 @@ backend__shared_targets__a_reader_below_the_layers_that_draw_its_target_reads_wh
 @(test)
 backend__shared_targets__a_target_drawn_from_another_reads_what_their_layers_draw :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	expected := render(style(nil, on_map({FILL, LINE})))
 	defer mln_style.bitmap_image_destroy(&expected)
 	// The reader of `b` at the bottom, `b`'s writer reading `a` in the
@@ -650,7 +650,7 @@ backend__shared_targets__a_target_drawn_from_another_reads_what_their_layers_dra
 @(test)
 backend__shared_targets__a_route_that_would_make_a_target_read_what_it_draws_draws_on_the_map :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	expected := render(style(nil, on_map({FILL})))
 	defer mln_style.bitmap_image_destroy(&expected)
 	targets := `[{"id":"a"},{"id":"b"}]`
@@ -670,7 +670,7 @@ HEATMAP :: `{"id":"heatmap","type":"heatmap","source":"shapes","filter":["==",["
 @(test)
 backend__shared_targets__a_heatmap_drawn_into_a_target_and_read_back_draws_as_on_the_map :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	expected := render(style(nil, on_map({HEATMAP})))
 	defer mln_style.bitmap_image_destroy(&expected)
 	layers := []string{BACKGROUND, layer(HEATMAP, "t", ""), copy_("copy", "t", nil)}
@@ -682,7 +682,7 @@ backend__shared_targets__layers_that_draw_on_the_map_alone_or_of_an_undeclared_t
 	t: ^testing.T,
 ) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	extrusion := `{"id":"extrusion","type":"fill-extrusion","source":"shapes",
         "filter":["==",["geometry-type"],"Polygon"],"paint":{"fill-extrusion-color":"#808080","fill-extrusion-height":100000}}`
 	unknown := replace_first(LINE, `"id":"line"`, `"id":"misrouted"`)
@@ -697,7 +697,7 @@ backend__shared_targets__layers_that_draw_on_the_map_alone_or_of_an_undeclared_t
 @(test)
 backend__shared_targets__a_layer_whose_blend_reads_its_backdrop_draws_on_the_map :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	paint := `"fill-layer-blend":"multiply"`
 	fill := replace_first(FILL, `"id":"fill"`, `"id":"multiplied"`)
 	expected := render(style(nil, {BACKGROUND, TOP, layer(fill, nil, paint)}))
@@ -710,7 +710,7 @@ backend__shared_targets__a_layer_whose_blend_reads_its_backdrop_draws_on_the_map
 @(test)
 backend__shared_targets__shared_targets_follow_the_frames_size_and_pixel_ratio :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	on_the_map := fixture_make(style(nil, on_map({FILL, LINE, CIRCLE, TOP})), 2.0)
 	defer fixture_destroy(&on_the_map)
 	expected := fixture_render(&on_the_map)
@@ -734,7 +734,7 @@ WHITE :: [4]u8{255, 255, 255, 255}
 @(test)
 backend__shared_targets__an_edit_adds_and_removes_a_route :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	DESTINATION :: "org.maplibre.mlnrs:destination-target"
 	layers := []string{BACKGROUND, replace_first(FILL, `"id":"fill"`, `"id":"edited"`), copy_("copy", "t", nil)}
 	fixture := fixture_make(style(T, layers), 1.0)
@@ -766,7 +766,7 @@ backend__shared_targets__an_edit_adds_and_removes_a_route :: proc(t: ^testing.T)
 @(test)
 backend__shared_targets__a_solid_background_drawn_into_a_target_leaves_the_frame_uncleared :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	cleared := render(style(T, {}))
 	defer mln_style.bitmap_image_destroy(&cleared)
 	assert_equals(t, render(style(T, {layer(BACKGROUND, "t", "")})), &cleared)
@@ -778,7 +778,7 @@ backend__shared_targets__a_solid_background_drawn_into_a_target_leaves_the_frame
 @(test)
 backend__shared_targets__a_reader_of_an_undeclared_target_draws_nothing :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	background := render(style(nil, on_map({})))
 	defer mln_style.bitmap_image_destroy(&background)
 	layers := []string{BACKGROUND, layer(FILL, "t", ""), copy_("lost", "elsewhere", nil)}
@@ -817,7 +817,7 @@ terrain_style_at :: proc(camera: string, layers: []string) -> string {
 @(test)
 backend__shared_targets__a_layer_reads_no_target_in_a_drape :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	layers :: proc(id: string) -> [3]string {
 		probe := fmt.tprintf(`{{"id":"%s","type":"test.drape-probe","test:source":"t"}}`, id)
 		return {BACKGROUND, layer(FILL, "t", ""), probe}
@@ -852,7 +852,7 @@ backend__shared_targets__a_standing_layer_whose_route_is_refused_for_a_cycle_sta
 	t: ^testing.T,
 ) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	// The probe would draw `t` from `t`, and is the frame's only layer that
 	// stands.
 	probe := layer(`{"id":"standing","type":"test.stand-probe","test:source":"t"}`, "t", "")
@@ -866,7 +866,7 @@ backend__shared_targets__a_standing_layer_drawn_into_a_target_and_read_back_stan
 	t: ^testing.T,
 ) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	// Pitched over the point, 3 km up, where its height moves it by tens of
 	// pixels.
 	CAMERA :: `"center":[15,-15],"zoom":10,"pitch":60`

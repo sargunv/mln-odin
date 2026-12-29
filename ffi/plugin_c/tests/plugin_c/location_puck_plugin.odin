@@ -85,7 +85,7 @@ run_puck_render_suite :: proc(t: ^testing.T, tile_worker_codec: int) {
 @(test)
 location_puck_plugin__location_puck_render_tests_via_c_plugin_abi :: proc(t: ^testing.T) {
 	testkit.begin(t, 15 * time.Minute)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	// The maps render on this thread, whose engine caches own memory.
 	defer support.run_thread_destructors()
 	for tile_worker_codec in ([2]int{0, 2}) {
@@ -146,7 +146,7 @@ expect_layers_at_puck :: proc(
 @(test)
 location_puck_plugin__location_puck_query_respects_filter_via_c_api :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	registry, host := render_c_map({PUCK_LAYER})
 	defer registry_destroy(&registry)
 	defer c_map_host_destroy(&host)
@@ -157,7 +157,7 @@ location_puck_plugin__location_puck_query_respects_filter_via_c_api :: proc(t: ^
 @(test)
 location_puck_plugin__location_puck_query_respects_within_polygon_via_c_api :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	registry, host := render_c_map({PUCK_LAYER})
 	defer registry_destroy(&registry)
 	defer c_map_host_destroy(&host)
@@ -180,7 +180,7 @@ location_puck_plugin__location_puck_query_respects_within_polygon_via_c_api :: p
 @(test)
 location_puck_plugin__location_puck_query_orders_with_tile_features_via_c_api :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	below_registry, below := render_c_map({CIRCLE_LAYER, PUCK_LAYER})
 	defer registry_destroy(&below_registry)
 	defer c_map_host_destroy(&below)

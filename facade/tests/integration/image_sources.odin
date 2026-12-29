@@ -34,7 +34,7 @@ json_number :: proc(value: f64) -> string {
 @(test)
 image_sources__an_image_source_draws_at_the_edges_of_what_it_shows :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	Case :: struct {
 		corners: [4]mln_style.Lat_Lng,
 		globe:   bool,
@@ -100,7 +100,7 @@ reports_error :: proc(event: mln_engine.Map_Event) -> bool {
 @(test)
 image_sources__an_image_source_without_a_url_draws_once_it_has_an_image :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := still_map_still()
 	defer still_map_destroy(&map_)
 	requests := serve(&map_.context_, {

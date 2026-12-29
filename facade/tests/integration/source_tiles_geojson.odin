@@ -51,7 +51,7 @@ line :: proc() -> mln_engine.Response {
 @(test)
 source_tiles__geojson__a_new_style_lays_out_the_tiles_its_source_keeps :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	for frame_before_data in ([2]bool{false, true}) {
 		host := host_make(.Continuous, style("#00ff00"))
 		defer host_destroy(&host)

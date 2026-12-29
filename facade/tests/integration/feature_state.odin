@@ -108,7 +108,7 @@ deselect :: proc(map_: ^Still_Map, id: u64, loc := #caller_location) {
 @(test)
 feature_state__a_frame_shows_and_queries_the_state_of_the_update_it_renders :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := continuous_map()
 	defer still_map_destroy(&map_)
 	still_map_load_json(&map_, POINTS_STYLE)
@@ -149,7 +149,7 @@ feature_state__a_frame_shows_and_queries_the_state_of_the_update_it_renders :: p
 @(test)
 feature_state__a_kept_source_loses_the_state_of_a_removed_one :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := continuous_map()
 	defer still_map_destroy(&map_)
 	still_map_load_json(&map_, POINTS_STYLE)

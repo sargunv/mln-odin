@@ -27,7 +27,7 @@ no_content :: proc() -> mln_engine.Response {
 @(test)
 tile_loading__a_source_loads_tiles_only_at_the_zooms_its_layers_show :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := still_map_still()
 	defer still_map_destroy(&map_)
 	still_map_load_json(
@@ -88,7 +88,7 @@ tile_loading__a_source_loads_tiles_only_at_the_zooms_its_layers_show :: proc(t: 
 @(test)
 tile_loading__a_map_goes_idle_once_a_new_style_drops_its_fading_tiles :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := still_map_continuous()
 	defer still_map_destroy(&map_)
 	requests := serve(&map_.context_, {
@@ -191,7 +191,7 @@ holding_is_empty :: proc(self: ^Holding) -> bool {
 @(test)
 tile_loading__globe_tile_drawn_for_its_children_meets_finer_tiles_without_a_gap :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	options := still_options_default()
 	options.size = {512, 512}
 	map_ := display_make(options)
@@ -286,7 +286,7 @@ tile_loading__globe_tile_drawn_for_its_children_meets_finer_tiles_without_a_gap 
 @(test)
 tile_loading__a_map_loads_its_tiles_again_after_its_render_data_is_cleared :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := still_map_still()
 	defer still_map_destroy(&map_)
 	requests := serve(&map_.context_, {
@@ -336,7 +336,7 @@ tile_loading__a_map_loads_its_tiles_again_after_its_render_data_is_cleared :: pr
 @(test)
 tile_loading__a_polygon_adds_heat_once_while_its_tiles_load :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := display_make(still_options_default())
 	defer display_destroy(&map_)
 	// The same solid polygon covers the parent and each of its four children.

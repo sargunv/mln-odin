@@ -16,14 +16,13 @@ import "mln:support"
 import "mln:support/testkit"
 import serde_json "mln:third_party/serde_json"
 
-// The text of the error with which the Metal backend's device fails on a
-// machine that has none (crates/backends/metal/src/device.rs).
-NO_METAL_DEVICE :: "No Metal device"
-
-has_metal_device :: proc() -> bool {
-	device, err := mln_engine.target_device_with_backend(.Metal, mln_engine.DEVICE_OPTIONS_DEFAULT)
+// Whether this machine has the device that the tests render on
+// (`harness_device`): only a machine without one skips them, and a device
+// that fails otherwise fails them.
+has_device :: proc() -> bool {
+	device, err := harness_device()
 	if err != nil {
-		return err.message != NO_METAL_DEVICE
+		return !testkit.device_missing(err.message)
 	}
 	mln_engine.target_device_destroy(&device)
 	return true
@@ -152,7 +151,7 @@ suite_test_failure :: proc(factory_: ^Map_Factory, test: ^Test_Case, codec: int)
 	return nil
 }
 
-// The tests of the manifest for macOS on Metal. Free each with
+// The tests of the manifest that has every test of the suites, whatever draws them. Free each with
 // `test_case_destroy`, then the array.
 suite_tests :: proc() -> []Test_Case {
 	tests, err := load(testkit.crate_file("tools/render-test", "manifests/macos-metal.json"))
@@ -184,7 +183,7 @@ expect_suite_tests :: proc(t: ^testing.T, ids: []string, codec := 0) {
 @(test)
 port__map__still_maps_draw_the_suites_images :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	defer support.run_thread_destructors()
 	expect_suite_tests(
 		t,
@@ -203,7 +202,7 @@ port__map__still_maps_draw_the_suites_images :: proc(t: ^testing.T) {
 @(test)
 port__map__queries_find_the_suites_features :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	defer support.run_thread_destructors()
 	expect_suite_tests(t, {"query/fill/default", "query/feature-state/default", "query/options/filter-true"})
 }
@@ -211,7 +210,7 @@ port__map__queries_find_the_suites_features :: proc(t: ^testing.T) {
 @(test)
 port__map__maps_draw_the_same_through_the_tile_worker_codec :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	defer support.run_thread_destructors()
 	expect_suite_tests(t, {"runtime/remove-feature-state/vector-source", "query/fill/default"}, codec = 2)
 }
@@ -267,7 +266,7 @@ first_pixel :: proc(image: ^mln_style.Premultiplied_Image) -> [4]u8 {
 @(test)
 port__map__a_style_that_fails_fails_the_next_render :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	defer support.run_thread_destructors()
 	factory_ := builtins_factory()
 	defer support.closure_destroy(&factory_)
@@ -305,7 +304,7 @@ port__map__a_style_that_fails_fails_the_next_render :: proc(t: ^testing.T) {
 @(test)
 port__map__only_waits_move_a_continuous_maps_clock :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	defer support.run_thread_destructors()
 	factory_ := builtins_factory()
 	defer support.closure_destroy(&factory_)
@@ -340,7 +339,7 @@ port__map__only_waits_move_a_continuous_maps_clock :: proc(t: ^testing.T) {
 @(test)
 port__map__a_test_out_of_time_ends_its_waits :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	defer support.run_thread_destructors()
 	factory_ := builtins_factory()
 	defer support.closure_destroy(&factory_)
@@ -374,7 +373,7 @@ port__map__a_test_out_of_time_ends_its_waits :: proc(t: ^testing.T) {
 @(test)
 port__map__a_tile_map_covers_its_view :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	defer support.run_thread_destructors()
 	factory_ := builtins_factory()
 	defer support.closure_destroy(&factory_)

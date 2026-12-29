@@ -25,7 +25,7 @@ red_image :: proc(id: string, side: u32) -> mln_style.Style_Image {
 @(test)
 requested_images__rendering_trims_unused_requested_images_past_the_cache_limit :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := still_map_still()
 	defer still_map_destroy(&map_)
 	still_map_load_json(
@@ -64,7 +64,7 @@ requested_images__rendering_trims_unused_requested_images_past_the_cache_limit :
 @(test)
 requested_images__empty_image_name_is_no_image :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := still_map_still()
 	defer still_map_destroy(&map_)
 	requests := serve(&map_.context_, {

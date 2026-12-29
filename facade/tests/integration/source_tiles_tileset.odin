@@ -197,7 +197,7 @@ prior_etag :: proc(resource: ^mln_engine.Resource) -> Maybe(string) {
 @(test)
 source_tiles__tileset__a_tile_required_again_asks_again_for_data_that_expires :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	for expires in ([3]Maybe(mln_engine.Timestamp){nil, FAR_AHEAD, LONG_AGO}) {
 		case_ := fmt.aprintf("data that expires at %v", expires)
 		defer delete(case_)
@@ -273,7 +273,7 @@ source_tiles__tileset__a_tile_required_again_asks_again_for_data_that_expires ::
 @(test)
 port__source_tiles__tileset__changed_bytes_lay_out_a_tile_that_kept_its_data_once :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	host := loaded(style(""), point_tile_expiring(LONG_AGO))
 	defer host_destroy(&host)
 	first := layouts(t, host_actions(&host, tile()))
@@ -309,7 +309,7 @@ point_tile_now :: proc() -> mln_engine.Response {
 @(test)
 port__source_tiles__tileset__a_request_for_a_tile_that_left_the_view_is_cancelled :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	host := loaded(style(""), point_tile_expiring(LONG_AGO))
 	defer host_destroy(&host)
 	away_and_back(&host, 90.0, point_tile_expiring(LONG_AGO))
@@ -342,7 +342,7 @@ request_count :: proc(host: ^Host, url: string) -> int {
 @(test)
 source_tiles__tileset__a_tile_and_its_cut_tiles_share_fresh_data :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	WHOLE :: "test://tiles/0/0/0"
 	for zooms in ([2][2]f64{{0.0, 2.0}, {2.0, 0.0}}) {
 		first, second := zooms[0], zooms[1]
@@ -403,7 +403,7 @@ expect_no_validators :: proc(t: ^testing.T, host: ^Host, url: string, message: s
 @(test)
 source_tiles__tileset__a_world_copy_of_another_resource_loads_its_own :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	style, _ := strings.replace_all(style(""), "{y}", "{y}{ratio}", context.temp_allocator)
 	host := host_make(.Continuous, style)
 	defer host_destroy(&host)
@@ -430,7 +430,7 @@ source_tiles__tileset__a_world_copy_of_another_resource_loads_its_own :: proc(t:
 @(test)
 source_tiles__tileset__a_cut_tile_takes_no_ancestor_of_another_resource :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	style, _ := strings.replace_all(style(`,"maxzoom":0`), "{y}", "{y}{ratio}", context.temp_allocator)
 	host := host_make(.Continuous, style)
 	defer host_destroy(&host)
@@ -455,7 +455,7 @@ when mln_engine.FEATURE_SQLITE_CACHE {
 	@(test)
 	source_tiles__tileset__a_stale_copy_shows_only_while_caching_rules_allow :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, has_metal_device()) do return
+		if !testkit.require_device(t, has_device()) do return
 		offline :: proc() -> mln_engine.Response {
 			return failed(.Connection, "offline")
 		}
@@ -530,7 +530,7 @@ when mln_engine.FEATURE_SQLITE_CACHE {
 @(test)
 source_tiles__tileset__a_tile_request_names_the_format_its_source_decodes :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	Case :: struct {
 		kind:    string,
 		members: string,
@@ -576,7 +576,7 @@ set_projection :: proc(host: ^Host, kind: string) {
 @(test)
 source_tiles__tileset__a_tiles_bbox_is_in_the_grid_of_the_maps_projection :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	style := `{"version":8,"sources":{
             "raster":{"type":"raster","tiles":["test://raster?bbox={bbox}"]},
             "vector":{"type":"vector","tiles":["test://vector?bbox={bbox}"]}},

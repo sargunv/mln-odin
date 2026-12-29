@@ -145,7 +145,7 @@ add_geojson_symbol :: proc(map_: ^Still_Map, index: int, longitude: f64, case_: 
 @(test)
 style_images__geojson_symbols_keep_their_icons_and_text_across_zooms :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	for case_ in SYMBOL_CASES {
 		map_, glyph_requests := geojson_symbol_map()
 		defer support.arc_release(glyph_requests)
@@ -181,7 +181,7 @@ style_images__geojson_symbols_keep_their_icons_and_text_across_zooms :: proc(t: 
 @(test)
 style_images__a_style_image_added_after_layout_shows :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	for case_ in SYMBOL_CASES {
 		map_, glyph_requests := geojson_symbol_map()
 		defer support.arc_release(glyph_requests)
@@ -209,7 +209,7 @@ style_images__a_style_image_added_after_layout_shows :: proc(t: ^testing.T) {
 @(test)
 style_images__an_unrelated_image_keeps_the_tiles_layout_and_cache :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	options := still_options_default()
 	options.size = {128, 128}
 	map_ := still_map_make(options)
@@ -257,7 +257,7 @@ rendered_pixel :: proc(map_: ^Still_Map) -> [4]u8 {
 @(test)
 style_images__a_coalesced_image_added_after_layout_replaces_the_fallback :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	options := still_options_default()
 	options.size = {128, 128}
 	map_ := still_map_make(options)
@@ -301,7 +301,7 @@ ICON_STYLE :: `{
 @(test)
 style_images__an_image_changed_again_before_its_relayout_shows_its_last_pixels :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	Look :: struct {
 		size:  mln_style.Size,
 		color: [4]u8,
@@ -342,7 +342,7 @@ style_images__an_image_changed_again_before_its_relayout_shows_its_last_pixels :
 @(test)
 style_images__a_background_pattern_follows_its_property_and_its_image :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := still_map_still()
 	defer still_map_destroy(&map_)
 	// The underlay keeps the tested background out of the clear color.

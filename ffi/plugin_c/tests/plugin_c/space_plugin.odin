@@ -19,7 +19,7 @@ import render_test "mln:tools/render_test"
 @(test)
 space_plugin__space_layers_render_through_the_plugin_abi :: proc(t: ^testing.T) {
 	testkit.begin(t, 15 * time.Minute)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	// The maps render on this thread, whose engine caches own memory.
 	defer support.run_thread_destructors()
 

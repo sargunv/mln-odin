@@ -126,7 +126,7 @@ when mln_engine.FEATURE_SQLITE_CACHE {
 	@(test)
 	style_loading__a_sourceless_style_loaded_after_the_camera_renders :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, has_metal_device()) do return
+		if !testkit.require_device(t, has_device()) do return
 		map_ := still_map_continuous()
 		defer still_map_destroy(&map_)
 		still_map_jump(&map_, {center = ll(10.0, 20.0), zoom = 3.0})
@@ -154,7 +154,7 @@ when mln_engine.FEATURE_SQLITE_CACHE {
 	@(test)
 	style_loading__an_expired_cache_stands_in_for_a_network_that_never_answers :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, has_metal_device()) do return
+		if !testkit.require_device(t, has_device()) do return
 		style_url := "http://127.0.0.1:3000/style.json"
 		dir := new_dir()
 		defer testkit.temp_dir_destroy(&dir)
@@ -445,7 +445,7 @@ when mln_engine.FEATURE_SQLITE_CACHE {
 	@(test)
 	style_loading__an_expired_sprite_sheet_loads_again_once_the_network_answers :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, has_metal_device()) do return
+		if !testkit.require_device(t, has_device()) do return
 		style_url := "http://127.0.0.1:3000/online/style.json"
 		dir := new_dir()
 		defer testkit.temp_dir_destroy(&dir)
@@ -551,7 +551,7 @@ when mln_engine.FEATURE_SQLITE_CACHE {
 	@(test)
 	style_loading__style_switch_evicts_the_glyphs_of_unused_font_stacks :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, has_metal_device()) do return
+		if !testkit.require_device(t, has_device()) do return
 		map_ := still_map_still()
 		defer still_map_destroy(&map_)
 		requests := serve(&map_.context_, {
@@ -613,7 +613,7 @@ when mln_engine.FEATURE_SQLITE_CACHE {
 	// none, whose labels the device's fonts drew. The tiles stay: they are
 	// asked for once.
 	a_new_glyphs_url_draws_the_shown_tiles_labels_with_its_glyphs :: proc(t: ^testing.T, glyphs_before: string) {
-		if !testkit.require_metal(t, has_metal_device()) do return
+		if !testkit.require_device(t, has_device()) do return
 		serve_all :: proc(map_: ^Still_Map) -> ^Requests {
 			return serve(&map_.context_, {
 				call = proc(env: rawptr, resource: ^mln_engine.Resource) -> mln_engine.Response {
@@ -701,7 +701,7 @@ when mln_engine.FEATURE_SQLITE_CACHE {
 	@(test)
 	style_loading__a_new_font_face_shapes_the_shown_tiles_labels :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		if !testkit.require_metal(t, has_metal_device()) do return
+		if !testkit.require_device(t, has_device()) do return
 		options :: proc() -> Still_Options {
 			options := still_options_default()
 			options.map_ = mln_engine.MAP_OPTIONS_DEFAULT

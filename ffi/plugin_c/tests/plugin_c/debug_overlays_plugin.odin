@@ -69,7 +69,7 @@ run_render_suite :: proc(t: ^testing.T, tile_worker_codec: int) {
 @(test)
 debug_overlays_plugin__debug_overlays_render_tests_via_c_plugin_abi :: proc(t: ^testing.T) {
 	testkit.begin(t, 15 * time.Minute)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	// The maps render on this thread, whose engine caches own memory.
 	defer support.run_thread_destructors()
 	for tile_worker_codec in ([2]int{0, 2}) {

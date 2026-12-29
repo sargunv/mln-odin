@@ -27,18 +27,13 @@ PUCK :: `{"id": "puck", "type": "org.maplibre.mlnrs.plugin.location-puck", "pain
 // A circle where `PUCK` is, of the GeoJSON source `point`.
 CIRCLE :: `{"id": "circle", "type": "circle", "source": "point", "paint": {"circle-radius": 20}}`
 
-// The text of the error with which the Metal backend's device fails on a
-// machine that has none.
-NO_METAL_DEVICE :: "No Metal device"
-
-// Whether this machine has a Metal device: the tests draw nothing without one,
-// and only that skips them. A device that fails otherwise, or a
-// `render_test.harness_device` that fails (as when `MLN_RENDER_BACKEND` doesn't
-// name Metal), fails the test in `render_layers`.
-has_metal_device :: proc() -> bool {
-	device, err := mln_engine.target_device_with_backend(.Metal, mln_engine.DEVICE_OPTIONS_DEFAULT)
+// Whether this machine has the device that the tests render on
+// (`render_test.harness_device`): only a machine without one skips them, and a device
+// that fails otherwise fails them.
+has_device :: proc() -> bool {
+	device, err := render_test.harness_device()
 	if err != nil {
-		return err.message != NO_METAL_DEVICE
+		return !testkit.device_missing(err.message)
 	}
 	mln_engine.target_device_destroy(&device)
 	return true
@@ -188,7 +183,7 @@ a_query_finds_the_puck_where_its_filter_takes_it :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	// The maps render on this thread, whose engine caches own memory.
 	defer support.run_thread_destructors()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_, ok := render(t)
 	defer mln_engine.map_destroy(&map_)
 	if !ok do return
@@ -201,7 +196,7 @@ a_query_finds_the_puck_within_a_polygon_around_it :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	// The maps render on this thread, whose engine caches own memory.
 	defer support.run_thread_destructors()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_, ok := render(t)
 	defer mln_engine.map_destroy(&map_)
 	if !ok do return
@@ -226,7 +221,7 @@ a_query_finds_the_puck_in_the_layers_order_with_tile_features :: proc(t: ^testin
 	testkit.begin(t)
 	// The maps render on this thread, whose engine caches own memory.
 	defer support.run_thread_destructors()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	circle_first, circle_first_ok := render_layers(t, {CIRCLE, PUCK})
 	defer mln_engine.map_destroy(&circle_first)
 	if !circle_first_ok do return

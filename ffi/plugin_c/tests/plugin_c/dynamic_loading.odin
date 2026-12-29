@@ -142,7 +142,7 @@ expect_dynamic_functions :: proc(t: ^testing.T, extracted: ^maplibre_native_c.Ex
 @(test)
 dynamic_loading__library_path_loads_dynamic_test_plugin_with_config_and_default :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	lib_path := locate_or_build_dynamic_test_plugin()
 
 	// 1. Load with custom JSON config (blue layer + custom tag).

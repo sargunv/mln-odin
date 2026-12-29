@@ -103,7 +103,7 @@ count_in_source :: proc(
 @(test)
 queries__cluster_queries_follow_the_last_render_attempt_even_after_a_style_change :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := still_map_still()
 	defer still_map_destroy(&map_)
 	still_map_load_json(
@@ -180,7 +180,7 @@ queries__cluster_queries_follow_the_last_render_attempt_even_after_a_style_chang
 @(test)
 queries__a_still_image_with_nothing_to_place_finds_nothing_placed :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := query_map()
 	defer still_map_destroy(&map_)
 	center := pixel(&map_, ll(0.0, 0.0))
@@ -197,7 +197,7 @@ queries__a_still_image_with_nothing_to_place_finds_nothing_placed :: proc(t: ^te
 @(test)
 queries__a_global_state_change_lays_out_a_layer_whose_filter_reads_it_again :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := query_map()
 	defer still_map_destroy(&map_)
 	filter := `["==", ["get", "key1"], ["global-state", "filterValue"]]`
@@ -221,7 +221,7 @@ queries__a_global_state_change_lays_out_a_layer_whose_filter_reads_it_again :: p
 @(test)
 queries__a_query_filter_reads_the_global_state :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := query_map()
 	defer still_map_destroy(&map_)
 	filter := still_map_filter(&map_, `["==", ["get", "key1"], ["global-state", "queryValue"]]`)
@@ -251,7 +251,7 @@ queries__a_query_filter_reads_the_global_state :: proc(t: ^testing.T) {
 @(test)
 queries__a_rendered_query_evaluates_paint_at_the_cameras_zoom :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	// (property, inside, outside)
 	Case :: struct {
 		property:        string,
@@ -323,7 +323,7 @@ queries__a_rendered_query_evaluates_paint_at_the_cameras_zoom :: proc(t: ^testin
 @(test)
 queries__filters_see_the_zoom_of_an_overscaled_tile :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	for camera_zoom in ([2]f64{16.5, 20.5}) {
 		map_ := query_map()
 		defer still_map_destroy(&map_)
@@ -398,7 +398,7 @@ two_layer_tile :: proc() -> mln_engine.Data {
 @(test)
 queries__a_source_query_reads_the_source_layers_it_names :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	{
 		map_ := query_map()
 		defer still_map_destroy(&map_)
@@ -481,7 +481,7 @@ queries__a_source_query_reads_the_source_layers_it_names :: proc(t: ^testing.T) 
 @(test)
 queries__a_source_query_locates_features_in_the_styles_projection :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := still_map_still()
 	defer still_map_destroy(&map_)
 	requests := serve(&map_.context_, {
@@ -523,7 +523,7 @@ queries__a_source_query_locates_features_in_the_styles_projection :: proc(t: ^te
 // features are, and no longer where its first source's are, whichever way
 // it moves.
 a_layer_moved_to_another_source_is_found_in_that_source_only :: proc(t: ^testing.T, added_again: bool) {
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	point :: proc(lng: f64) -> string {
 		return fmt.tprintf(
 			`{{"type":"geojson","data":{{"type":"Feature","properties":{{}},"geometry":{{"type":"Point","coordinates":[%s,0]}}}}}}`,

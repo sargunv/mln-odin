@@ -17,18 +17,14 @@ import render_test "mln:tools/render_test"
 // (.config/nextest.toml).
 RENDER_TIMEOUT :: 15 * time.Minute
 
-// The text of the error with which the Metal backend's device fails on a
-// machine that has none (backends/metal/device.odin).
-NO_METAL_DEVICE :: "No Metal device"
-
-// Whether this machine has a Metal device: the tests render nothing without
+// Whether this machine has a graphics device: the tests render nothing without
 // one, and only that skips them. A map that fails otherwise, such as for a
 // `MLN_RENDER_BACKEND` that this build lacks, fails the tests, as the runner
 // reports it.
 //
 // It asks `factory` for a map, which the factory makes a device for and keeps
 // it for the run: this package names no backend.
-has_metal_device :: proc(factory: ^render_test.Map_Factory) -> bool {
+has_device :: proc(factory: ^render_test.Map_Factory) -> bool {
 	config := render_test.Map_Config {
 		map_mode    = .Static,
 		size        = {64, 64},
@@ -38,7 +34,7 @@ has_metal_device :: proc(factory: ^render_test.Map_Factory) -> bool {
 	defer render_test.map_config_destroy(&config)
 	map_, err := factory.call(factory.env, &config, context.allocator)
 	if message, failed := err.?; failed {
-		return message != NO_METAL_DEVICE
+		return !testkit.device_missing(message)
 	}
 	render_test.test_map_destroy(map_)
 	return true
@@ -50,7 +46,7 @@ render_tests__render_tests :: proc(t: ^testing.T) {
 	// The maps render on this thread, whose engine caches own memory.
 	defer support.run_thread_destructors()
 	factory := render_test.factory(render_test.registry())
-	if !testkit.require_metal(t, has_metal_device(&factory)) {
+	if !testkit.require_device(t, has_device(&factory)) {
 		support.closure_destroy(&factory)
 		return
 	}
@@ -73,7 +69,7 @@ render_tests__render_tests_through_the_codec :: proc(t: ^testing.T) {
 	defer render_test.arguments_destroy(&args)
 	args.tile_worker_codec = 2
 	factory := render_test.factory(render_test.registry())
-	if !testkit.require_metal(t, has_metal_device(&factory)) {
+	if !testkit.require_device(t, has_device(&factory)) {
 		support.closure_destroy(&factory)
 		return
 	}
@@ -91,7 +87,12 @@ port__render_tests__only_a_missing_device_skips :: proc(t: ^testing.T) {
 		message:    string,
 		has_device: bool,
 	}
-	cases := [?]Case{{NO_METAL_DEVICE, false}, {"Metal backend unavailable", true}, {"", true}}
+	cases := [?]Case {
+		{"No Metal device", false},
+		{"No Vulkan compatible GPU found", false},
+		{"Metal backend unavailable", true},
+		{"", true},
+	}
 	for &c in cases {
 		factory := support.closure_create(
 			c.message,
@@ -107,6 +108,6 @@ port__render_tests__only_a_missing_device_skips :: proc(t: ^testing.T) {
 			},
 		)
 		defer support.closure_destroy(&factory)
-		testing.expectf(t, has_metal_device(&factory) == c.has_device, "%q", c.message)
+		testing.expectf(t, has_device(&factory) == c.has_device, "%q", c.message)
 	}
 }

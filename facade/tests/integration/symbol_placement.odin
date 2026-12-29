@@ -116,7 +116,7 @@ colliding_icons :: proc(count: int, spacing: f64) -> Display {
 @(test)
 symbol_placement__a_colliding_symbol_fades_out_and_reappears :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := colliding_icons(2, 0.5)
 	defer display_destroy(&map_)
 	still_map_jump(&map_, {center = ll(5.0, 5.25), zoom = 4.9})
@@ -161,7 +161,7 @@ symbol_placement__a_colliding_symbol_fades_out_and_reappears :: proc(t: ^testing
 @(test)
 symbol_placement__a_fully_hidden_layer_can_reappear :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := colliding_icons(256, 0.0)
 	defer display_destroy(&map_)
 	settle(&map_)
@@ -212,7 +212,7 @@ expect_shown :: proc(
 @(test)
 symbol_placement__layers_collide_where_they_share_a_collision_group :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := colliding_icons(256, 0.0)
 	defer display_destroy(&map_)
 	add_layer(
@@ -268,7 +268,7 @@ symbol_placement__layers_collide_where_they_share_a_collision_group :: proc(t: ^
 @(test)
 symbol_placement__collision_group_expressions_re_place_on_zoom_and_global_state_changes :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := colliding_icons(1, 0.0)
 	defer display_destroy(&map_)
 	add_layer(
@@ -327,7 +327,7 @@ symbol_placement__collision_group_expressions_re_place_on_zoom_and_global_state_
 @(test)
 symbol_placement__layers_alike_but_for_their_collision_groups_place_apart :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := colliding_icons(1, 0.0)
 	defer display_destroy(&map_)
 	layer :: proc(id, group: string) -> string {
@@ -504,7 +504,7 @@ changes_to_placement_inputs :: proc() -> [5]Change {
 @(test)
 symbol_placement__a_change_that_moves_no_label_asks_for_no_frames :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	for change in changes_that_move_no_label() {
 		map_ := labels_and_vehicles()
 		defer display_destroy(&map_)
@@ -534,7 +534,7 @@ place_again :: proc(map_: ^Display, loc := #caller_location) {
 @(test)
 symbol_placement__a_change_to_what_placement_reads_places_again :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	for change in changes_to_placement_inputs() {
 		fmt.eprintfln("case: %s", change.name)
 		map_ := labels_and_vehicles()
@@ -551,7 +551,7 @@ symbol_placement__a_change_to_what_placement_reads_places_again :: proc(t: ^test
 @(test)
 symbol_placement__tiles_held_for_their_fade_let_the_map_go_idle :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := labels_and_vehicles()
 	defer display_destroy(&map_)
 	settle_placed(&map_)
@@ -571,7 +571,7 @@ symbol_placement__tiles_held_for_their_fade_let_the_map_go_idle :: proc(t: ^test
 @(test)
 symbol_placement__tiles_held_with_no_symbols_to_place_let_the_map_go_idle :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := labels_and_vehicles()
 	defer display_destroy(&map_)
 	for layer in ([2]string{"labels", "more-labels"}) {

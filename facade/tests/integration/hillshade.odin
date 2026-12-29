@@ -49,7 +49,7 @@ eastward_slope_map :: proc() -> Display {
 @(test)
 hillshade__a_hillshade_prepares_its_slopes_once :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := eastward_slope_map()
 	defer display_destroy(&map_)
 	loading := display_settle(&map_)

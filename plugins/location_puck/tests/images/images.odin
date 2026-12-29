@@ -20,18 +20,13 @@ import render_test "mln:tools/render_test"
 
 SIDE :: u32(128)
 
-// The text of the error with which the Metal backend's device fails on a
-// machine that has none.
-NO_METAL_DEVICE :: "No Metal device"
-
-// Whether this machine has a Metal device: the tests render nothing without
-// one, and only that skips them. A device that fails otherwise, or a
-// `render_test.harness_device` that fails (as when `MLN_RENDER_BACKEND` doesn't
-// name Metal), fails the test in `make_map_`.
-has_metal_device :: proc() -> bool {
-	device, err := mln_engine.target_device_with_backend(.Metal, mln_engine.DEVICE_OPTIONS_DEFAULT)
+// Whether this machine has the device that the tests render on
+// (`render_test.harness_device`): only a machine without one skips them, and a device
+// that fails otherwise fails them.
+has_device :: proc() -> bool {
+	device, err := render_test.harness_device()
 	if err != nil {
-		return err.message != NO_METAL_DEVICE
+		return !testkit.device_missing(err.message)
 	}
 	mln_engine.target_device_destroy(&device)
 	return true
@@ -224,7 +219,7 @@ late_added_and_replaced_style_image_updates_render_and_hit_testing :: proc(t: ^t
 	testkit.begin(t)
 	// The maps render on this thread, whose engine caches own memory.
 	defer support.run_thread_destructors()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	style := `{
         "version": 8,
         "center": [0, 0],
@@ -289,7 +284,7 @@ dynamic_style_image_frame_updates_render_without_style_change :: proc(t: ^testin
 	testkit.begin(t)
 	// The maps render on this thread, whose engine caches own memory.
 	defer support.run_thread_destructors()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	style := `{
         "version": 8,
         "center": [0, 0],
@@ -339,7 +334,7 @@ pitch_alignment_controls_billboard_vs_foreshortened_hit_bounds :: proc(t: ^testi
 	testkit.begin(t)
 	// The maps render on this thread, whose engine caches own memory.
 	defer support.run_thread_destructors()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	// The text is in temp memory.
 	make_style :: proc(alignment: string) -> string {
 		return fmt.tprintf(
@@ -414,7 +409,7 @@ globe_map_aligned_image_hit_testing_matches_rendered_northern_edge :: proc(t: ^t
 	testkit.begin(t)
 	// The maps render on this thread, whose engine caches own memory.
 	defer support.run_thread_destructors()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	style := `{
         "version": 8,
         "center": [0, 60],
@@ -551,7 +546,7 @@ port__images__hits_puck_finds_the_puck_among_other_layers :: proc(t: ^testing.T)
 	testkit.begin(t)
 	// The maps render on this thread, whose engine caches own memory.
 	defer support.run_thread_destructors()
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	style := `{
         "version": 8,
         "center": [0, 0],

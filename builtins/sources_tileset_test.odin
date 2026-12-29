@@ -170,14 +170,24 @@ port__sources__tileset__stopping_a_tile_cancels_its_network_request :: proc(t: ^
 	stopping_a_tile_cancels_its_request(t, .Network)
 }
 
-// The text of the error with which the Metal backend's device fails on a
-// machine that has none.
-NO_METAL_DEVICE :: "No Metal device"
+// The device that the tests of this package draw on: of the backend that
+// `MLN_RENDER_BACKEND` names, or without it the system's own.
+@(private, require_results)
+test_device :: proc() -> (device: mln_engine.Target_Device, err: mln_style.Error) {
+	backend, options, named := mln_engine.backend_from_env() or_return
+	if named {
+		return mln_engine.target_device_with_backend(backend, options)
+	}
+	return mln_engine.target_device_make(mln_engine.DEVICE_OPTIONS_DEFAULT)
+}
 
-has_metal_device :: proc() -> bool {
-	device, err := mln_engine.target_device_with_backend(.Metal, mln_engine.DEVICE_OPTIONS_DEFAULT)
+// Whether this machine has it: only a machine without one skips a test, and a device
+// that fails otherwise fails it.
+@(private, require_results)
+has_test_device :: proc() -> bool {
+	device, err := test_device()
 	if err != nil {
-		return err.message != NO_METAL_DEVICE
+		return !testkit.device_missing(err.message)
 	}
 	mln_engine.target_device_destroy(&device)
 	return true
@@ -214,7 +224,7 @@ tile_map_init :: proc(t: ^testing.T, self: ^Tile_Map, style: string, zoom: f64, 
 	testing.expect(t, err == nil, "map", loc = loc) or_return
 	size := mln_style.Size{64, 64}
 	device: mln_engine.Target_Device
-	device, err = mln_engine.target_device_with_backend(.Metal, mln_engine.DEVICE_OPTIONS_DEFAULT)
+	device, err = test_device()
 	testing.expect(t, err == nil, "device", loc = loc) or_return
 	err = mln_engine.map_set_target(&self.map_, mln_engine.Map_Target_Offscreen{size = size, device = device})
 	testing.expect(t, err == nil, "target", loc = loc) or_return
@@ -325,7 +335,7 @@ CUT_STYLE :: `{"version":8,"sources":{"tiles":{"type":"vector","tiles":["{z}/{x}
 @(test)
 port__sources__tileset__a_tile_asks_the_cache_and_then_keeps_one_network_request :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_test_device()) do return
 	tiles: Tile_Map
 	defer tile_map_destroy(&tiles)
 	if !tile_map_init(t, &tiles, VECTOR_STYLE, 0) do return
@@ -398,7 +408,7 @@ port__sources__tileset__a_tile_asks_the_cache_and_then_keeps_one_network_request
 @(test)
 port__sources__tileset__cut_tiles_share_the_tile_that_the_network_brought :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_test_device()) do return
 	tiles: Tile_Map
 	defer tile_map_destroy(&tiles)
 	if !tile_map_init(t, &tiles, CUT_STYLE, 1) do return

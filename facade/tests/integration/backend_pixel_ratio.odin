@@ -157,7 +157,7 @@ assert_renders :: proc(map_: ^Still_Map, expected: ^mln_style.Premultiplied_Imag
 @(test)
 backend__pixel_ratio__a_map_whose_pixel_ratio_changes_renders_as_one_made_at_that_ratio :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	made_at_1 := render_made_at(1.0)
 	defer mln_style.bitmap_image_destroy(&made_at_1)
 	made_at_2 := render_made_at(2.0)
@@ -203,7 +203,7 @@ backend__pixel_ratio__memory_reduced_between_a_ratio_change_and_its_frame_keeps_
 	t: ^testing.T,
 ) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	made_at_2 := render_made_at(2.0)
 	defer mln_style.bitmap_image_destroy(&made_at_2)
 	map_, requests := ratio_map(1.0)
@@ -221,7 +221,7 @@ backend__pixel_ratio__memory_reduced_between_a_ratio_change_and_its_frame_keeps_
 @(test)
 backend__pixel_ratio__a_ratio_that_picks_the_same_sprite_loads_nothing :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_, requests := ratio_map(2.0)
 	defer support.arc_release(requests)
 	defer still_map_destroy(&map_)

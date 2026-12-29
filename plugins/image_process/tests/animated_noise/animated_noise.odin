@@ -36,12 +36,8 @@ expect_ok :: proc(
 	return testing.expectf(t, false, "%s: %s", what, strings.to_string(b), loc = loc)
 }
 
-// The text of the error with which the Metal backend's device fails on a
-// machine that has none.
-NO_METAL_DEVICE :: "No Metal device"
-
 // The frames of `style` rendered offscreen at each of `steps` past `start`.
-// `ok` is false once the test failed, or is skipped for want of a Metal device.
+// `ok` is false once the test failed, or is skipped for want of a graphics device.
 // Free the frames with `frames_destroy`, whatever `ok` is.
 render_frames :: proc(
 	t: ^testing.T,
@@ -79,8 +75,8 @@ render_frames :: proc(
 	device, device_err := render_test.harness_device()
 	// Only a machine without a GPU skips the test: a backend that this build
 	// lacks, or that `MLN_RENDER_BACKEND` misnames, fails it.
-	has_device := device_err == nil || device_err.message != NO_METAL_DEVICE
-	if !testkit.require_metal(t, has_device) do return
+	has_device := device_err == nil || !testkit.device_missing(device_err.message)
+	if !testkit.require_device(t, has_device) do return
 	if !expect_ok(t, device_err, mln_style.error_format, "harness_device") do return
 	target_err := mln_engine.map_set_target(&map_, mln_engine.Map_Target_Offscreen{size = size, device = device})
 	if !expect_ok(t, target_err, mln_style.error_format, "map_set_target") do return

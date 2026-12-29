@@ -183,7 +183,7 @@ queried_features_destroy :: proc(hits: ^[dynamic]Queried_Feature) {
 @(test)
 placement_api__phase3_c_plugin_placement_and_query :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	probe := probe_create()
 	defer support.arc_release(probe)
 	builder, builder_err := registry_builder_with_builtins()
@@ -273,7 +273,7 @@ placement_api__phase3_c_plugin_placement_and_query :: proc(t: ^testing.T) {
 @(test)
 placement_api__phase3_c_plugin_interleaves_with_builtin_symbol_layer :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	probe := probe_create()
 	defer support.arc_release(probe)
 	builder, builder_err := registry_builder_with_builtins()

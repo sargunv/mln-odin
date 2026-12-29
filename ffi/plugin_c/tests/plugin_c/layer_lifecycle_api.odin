@@ -356,7 +356,7 @@ phase1_instance_hit :: proc(instance: ^Phase1_Instance, cx: ^mln_plugin.Hit_Cx) 
 @(test)
 layer_lifecycle_api__phase1_c_plugin_abi_surface :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	probe := probe_create()
 	defer support.arc_release(probe)
 
@@ -714,7 +714,7 @@ map_probe_instance_prepare :: proc(
 @(test)
 layer_lifecycle_api__paint_map_properties_round_trip_over_c_abi :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	probe := map_probe_create()
 	defer support.arc_release(probe)
 	builder, builder_err := registry_builder_with_builtins()

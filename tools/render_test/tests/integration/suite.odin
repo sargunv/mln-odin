@@ -33,9 +33,30 @@ import render_test "mln:tools/render_test"
 
 @(private = "file")
 METAL_MANIFEST :: "macos-metal" when ODIN_PLATFORM_SUBTARGET == .Default else "ios-metal"
+when ODIN_OS == .Darwin {
+	@(private = "file")
+	VULKAN_MANIFEST :: "macos-wgpu"
+	@(private = "file")
+	VULKAN_CI_MANIFEST :: "macos-vulkan"
+	@(private = "file")
+	D3D12_MANIFEST :: "macos-wgpu"
+	@(private = "file")
+	WGPU_MANIFEST :: "macos-wgpu"
+} else {
+	@(private = "file")
+	VULKAN_MANIFEST :: "android-vulkan" when ODIN_PLATFORM_SUBTARGET == .Android else "linux-vulkan"
+	@(private = "file")
+	VULKAN_CI_MANIFEST :: VULKAN_MANIFEST
+	@(private = "file")
+	D3D12_MANIFEST :: "windows-d3d12"
+	@(private = "file")
+	WGPU_MANIFEST :: "linux-wgpu"
+}
+@(private = "file")
+GL_MANIFEST :: "android-opengl" when ODIN_PLATFORM_SUBTARGET == .Android else "linux-opengl"
 
-// The manifest for macOS and the backend that `MLN_RENDER_BACKEND` names, and
-// for Vulkan whether it runs on CI. Returns memory from `allocator`.
+// The manifest for the OS and the backend that `MLN_RENDER_BACKEND` names, and for
+// Vulkan on macOS whether it runs on CI. Returns memory from `allocator`.
 @(private, require_results)
 manifest :: proc(allocator := context.temp_allocator) -> string {
 	backend := support.to_ascii_lowercase(
@@ -47,12 +68,14 @@ manifest :: proc(allocator := context.temp_allocator) -> string {
 	case "metal":
 		name = METAL_MANIFEST
 	case "gl", "gl-desktop":
-		name = "linux-opengl"
+		name = GL_MANIFEST
 	case "vulkan":
 		_, on_ci := platform.environment_lookup("CI", context.temp_allocator)
-		name = "macos-vulkan" if on_ci else "macos-wgpu"
+		name = VULKAN_CI_MANIFEST if on_ci else VULKAN_MANIFEST
+	case "d3d12":
+		name = D3D12_MANIFEST
 	case:
-		name = "macos-wgpu"
+		name = WGPU_MANIFEST
 	}
 	package_ := render_test.package_dir(testkit.crate_file("tools/render-test", ""), context.temp_allocator)
 	file := strings.concatenate({name, ".json"}, context.temp_allocator)
@@ -135,17 +158,17 @@ port__suite__arguments_follow_the_environment :: proc(t: ^testing.T) {
 	}
 	expect_arguments(t, METAL_MANIFEST + ".json 0", "MLN_RENDER_BACKEND=metal", "MLN_RENDER_TEST_JOBS=0")
 	expect_arguments(t, METAL_MANIFEST + ".json 1", "MLN_RENDER_BACKEND=METAL", "MLN_RENDER_TEST_JOBS=1")
-	expect_arguments(t, "linux-opengl.json 3", "MLN_RENDER_BACKEND=gl", "MLN_RENDER_TEST_JOBS=+3")
+	expect_arguments(t, GL_MANIFEST + ".json 3", "MLN_RENDER_BACKEND=gl", "MLN_RENDER_TEST_JOBS=+3")
 	// Windows' variables are UTF-16.
 	when ODIN_OS != .Windows {
-		expect_arguments(t, "linux-opengl.json 0", "MLN_RENDER_BACKEND=gl-desktop", "MLN_RENDER_TEST_JOBS=\xff")
+		expect_arguments(t, GL_MANIFEST + ".json 0", "MLN_RENDER_BACKEND=gl-desktop", "MLN_RENDER_TEST_JOBS=\xff")
 	}
-	expect_arguments(t, "macos-vulkan.json 0", "MLN_RENDER_BACKEND=vulkan", "CI=", "MLN_RENDER_TEST_JOBS=0")
+	expect_arguments(t, VULKAN_CI_MANIFEST + ".json 0", "MLN_RENDER_BACKEND=vulkan", "CI=", "MLN_RENDER_TEST_JOBS=0")
 	if _, on_ci := platform.environment_lookup("CI", context.temp_allocator); !on_ci {
-		expect_arguments(t, "macos-wgpu.json 0", "MLN_RENDER_BACKEND=vulkan", "MLN_RENDER_TEST_JOBS=0")
+		expect_arguments(t, VULKAN_MANIFEST + ".json 0", "MLN_RENDER_BACKEND=vulkan", "MLN_RENDER_TEST_JOBS=0")
 	}
-	expect_arguments(t, "macos-wgpu.json 0", "MLN_RENDER_BACKEND=d3d12", "CI=", "MLN_RENDER_TEST_JOBS=0")
-	expect_arguments(t, "macos-wgpu.json 0", "MLN_RENDER_BACKEND=other", "MLN_RENDER_TEST_JOBS=0")
+	expect_arguments(t, D3D12_MANIFEST + ".json 0", "MLN_RENDER_BACKEND=d3d12", "CI=", "MLN_RENDER_TEST_JOBS=0")
+	expect_arguments(t, WGPU_MANIFEST + ".json 0", "MLN_RENDER_BACKEND=other", "MLN_RENDER_TEST_JOBS=0")
 
 	// No number of jobs.
 	if !testkit.require_service(t, testkit.HAS_THREAD_END, "the message of a panic") {

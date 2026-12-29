@@ -102,7 +102,7 @@ STYLE :: `{
 @(test)
 clip_plugin__clip_plugin_works_across_c_plugin_abi :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	// The map renders on this thread, whose engine caches own memory.
 	defer support.run_thread_destructors()
 

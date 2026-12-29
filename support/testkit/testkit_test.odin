@@ -126,6 +126,15 @@ port__testkit__require_service_goes_on_only_where_the_library_has_it :: proc(t: 
 }
 
 @(test)
+port__testkit__only_a_machine_without_a_device_misses_one :: proc(t: ^testing.T) {
+	begin(t)
+	testing.expect(t, device_missing("No Metal device"))
+	testing.expect(t, device_missing("render-test: No Vulkan compatible GPU found\n"))
+	testing.expect(t, !device_missing("this build has no Vulkan backend"))
+	testing.expect(t, !device_missing(""))
+}
+
+@(test)
 port__testkit__fixture__needs_a_service :: proc(t: ^testing.T) {
 	begin(t)
 	if !in_child_run() || !require_service(t, false, "a crystal ball") {

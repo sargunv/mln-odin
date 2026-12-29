@@ -207,19 +207,6 @@ port__sources__custom__an_empty_attribution_removes_the_default :: proc(t: ^test
 	testing.expect_value(t, removed.grid.attribution, nil)
 }
 
-// The text of the error with which the Metal backend's device fails on a
-// machine that has none.
-NO_METAL_DEVICE :: "No Metal device"
-
-has_metal_device :: proc() -> bool {
-	device, err := mln_engine.target_device_with_backend(.Metal, mln_engine.DEVICE_OPTIONS_DEFAULT)
-	if err != nil {
-		return err.message != NO_METAL_DEVICE
-	}
-	mln_engine.target_device_destroy(&device)
-	return true
-}
-
 // Gives `response` to the one tile of a map whose layer draws a custom source of
 // `kind`. Returns the error of `deliver`, in temp memory, and how many features
 // of the source layer "points" the source then shows.
@@ -251,7 +238,7 @@ delivered :: proc(
 	defer mln_engine.map_destroy(&map_)
 	testing.expect(t, err == nil, "map", loc = loc)
 	device: mln_engine.Target_Device
-	device, err = mln_engine.target_device_with_backend(.Metal, mln_engine.DEVICE_OPTIONS_DEFAULT)
+	device, err = test_device()
 	testing.expect(t, err == nil, "device", loc = loc)
 	err = mln_engine.map_set_target(&map_, mln_engine.Map_Target_Offscreen{size = {64, 64}, device = device})
 	testing.expect(t, err == nil, "target", loc = loc)
@@ -318,7 +305,7 @@ delivered :: proc(
 @(test)
 port__sources__custom__a_source_takes_only_tiles_of_its_kind :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_test_device()) do return
 	// One layer "points" of one point.
 	mvt := [?]u8 {
 		0x1a,

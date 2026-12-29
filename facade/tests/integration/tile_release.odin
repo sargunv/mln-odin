@@ -35,7 +35,7 @@ frame_stats :: proc(map_: ^Still_Map) -> (stats: ^mln_gfx.Shared_Rendering_Stats
 @(test)
 tile_release__rendering_stats_count_the_draws_of_each_frame :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	options := still_options_default()
 	options.mode = .Continuous
 	map_ := still_map_make(options)
@@ -77,7 +77,7 @@ tile_release__rendering_stats_count_the_draws_of_each_frame :: proc(t: ^testing.
 @(test)
 tile_release__sourceless_layers_draw_again_once_they_return_to_their_zoom_range :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	map_ := still_map_still()
 	defer still_map_destroy(&map_)
 	still_map_load_json(
@@ -226,7 +226,7 @@ DEM_KEEPER :: `{"type":"color-relief","paint":{"color-relief-opacity":0}}`
 @(test)
 tile_release__layers_release_their_tiles_outside_their_zoom_range :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	if !testkit.require_metal(t, has_metal_device()) do return
+	if !testkit.require_device(t, has_device()) do return
 	Case :: struct {
 		source, layer, keeper: string,
 	}
