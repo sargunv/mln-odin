@@ -17,7 +17,7 @@ run :: proc(dirs: []string, options: Options) -> (report: Report) {
 	cache: map[string]^Package
 	packages: [dynamic]string
 	for dir in dirs {
-		absolute, err := os.get_absolute_path(dir, context.allocator)
+		absolute, err := absolute_path(dir)
 		if err != nil || !os.is_dir(absolute) {
 			append(&report.diags, Diag{path = dir, message = "not a directory"})
 			continue
@@ -30,7 +30,7 @@ run :: proc(dirs: []string, options: Options) -> (report: Report) {
 	}
 	collection := ""
 	if options.collection != "" {
-		absolute, err := os.get_absolute_path(options.collection, context.allocator)
+		absolute, err := absolute_path(options.collection)
 		if err != nil || !os.is_dir(absolute) {
 			append(&report.diags, Diag{path = options.collection, message = "the collection root is not a directory"})
 			return

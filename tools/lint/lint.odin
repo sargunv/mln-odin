@@ -5,6 +5,7 @@ import "core:odin/ast"
 import "core:odin/parser"
 import "core:odin/tokenizer"
 import "core:os"
+import "core:path/slashpath"
 import "core:slice"
 import "core:strings"
 
@@ -264,7 +265,7 @@ lint_run :: proc(opts: Options) -> (result: Result, err: string) {
 	}
 	names_path := opts.names_path
 	if names_path == "" {
-		names_path = join(os.dir(packages_path), "names.tsv")
+		names_path = join(slashpath.dir(packages_path), "names.tsv")
 	}
 	if os.is_file(names_path) {
 		l.names, err = names_load(names_path)
@@ -296,18 +297,18 @@ lint_run :: proc(opts: Options) -> (result: Result, err: string) {
 	return {findings = l.findings[:], suppression_count = l.suppression_count}, ""
 }
 
+// The path from the root, clean and with `/` on every system.
 absolute :: proc(path: string) -> (abs: string, ok: bool) {
 	p, err := os.get_absolute_path(path, context.allocator)
 	if err != nil {
 		return "", false
 	}
-	clean, _ := os.clean_path(p, context.allocator)
-	return clean, true
+	p, err = os.replace_path_separators(p, '/', context.allocator)
+	return slashpath.clean(p), err == nil
 }
 
 join :: proc(elems: ..string) -> string {
-	p, _ := os.join_path(elems, context.allocator)
-	return p
+	return slashpath.join(elems)
 }
 
 // The collection's packages.json, else that of the tree this tool was built

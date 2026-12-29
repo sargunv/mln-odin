@@ -55,6 +55,12 @@ read_package_inputs :: proc(
 	return inputs, outputs, true
 }
 
+// The path from the root, with `/` on every system.
+absolute_path :: proc(path: string) -> (absolute: string, err: os.Error) {
+	absolute = os.get_absolute_path(path, context.allocator) or_return
+	return os.replace_path_separators(absolute, '/', context.allocator)
+}
+
 join :: proc(dir, name: string) -> string {
 	if dir == "" || dir == "." {
 		return name

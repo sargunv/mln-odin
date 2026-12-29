@@ -56,7 +56,7 @@ port__derive_gen__a_run_writes_the_same_bytes_each_time :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	in_arena(proc(t: ^testing.T) {
 			dir := testkit.package_file("testdata/style")
-			absolute, _ := os.get_absolute_path(dir, context.allocator)
+			absolute, _ := absolute_path(dir)
 			inputs, _, read_ok := read_package_inputs(absolute, &[dynamic]Diag{})
 			testing.expect(t, read_ok)
 			outputs: [2][]Output
@@ -1341,7 +1341,7 @@ port__derive_gen__interpolated_follows_an_imported_package_s_aliases :: proc(t: 
 			)
 			cache: map[string]^Package
 			diags: [dynamic]Diag
-			absolute, _ := os.get_absolute_path(layers, context.allocator)
+			absolute, _ := absolute_path(layers)
 			outputs, ok := generate_package(
 				absolute,
 				{{join(absolute, "layers.odin"), layers_src}},

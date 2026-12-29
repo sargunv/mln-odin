@@ -3,6 +3,7 @@ package mln_tools_lint
 import "core:odin/ast"
 import "core:odin/tokenizer"
 import "core:os"
+import "core:path/slashpath"
 import "core:slice"
 import "core:strings"
 
@@ -776,7 +777,7 @@ check_load :: proc(w: ^Walker, n: ^ast.Call_Expr, directive: string) {
 		return
 	}
 	rel := unquote(lit.tok.text)
-	target, _ := os.clean_path(join(os.dir(f.abs), rel), context.allocator)
+	target := join(slashpath.dir(f.abs), rel)
 	if !os.exists(target) {
 		report(f, lit.pos, .Load_Path, "`#%s` path %q does not exist", directive, rel)
 		return
@@ -786,9 +787,9 @@ check_load :: proc(w: ^Walker, n: ^ast.Call_Expr, directive: string) {
 		return
 	}
 	// So is MSL that the crate's build.rs generates, checked in beside its file.
-	if directive == "load" && os.dir(target) == f.pkg.abs && strings.has_suffix(target, ".metal") {
+	if directive == "load" && slashpath.dir(target) == f.pkg.abs && strings.has_suffix(target, ".metal") {
 		for rust in f.sources {
-			if crate_includes_generated(rust, os.base(target)) {
+			if crate_includes_generated(rust, slashpath.base(target)) {
 				return
 			}
 		}
@@ -911,8 +912,8 @@ crate_includes :: proc(rust, target: string) -> bool {
 				dynamic_include = true
 				continue
 			}
-			base := crate_dir(rust) if manifest else os.dir(rust)
-			resolved, _ := os.clean_path(join(base, strings.to_string(path)), context.allocator)
+			base := crate_dir(rust) if manifest else slashpath.dir(rust)
+			resolved := join(base, strings.to_string(path))
 			if resolved == target {
 				return true
 			}
@@ -924,14 +925,14 @@ crate_includes :: proc(rust, target: string) -> bool {
 // The directory of the nearest Cargo.toml above `path`.
 @(private = "file")
 crate_dir :: proc(path: string) -> string {
-	dir := os.dir(path)
+	dir := slashpath.dir(path)
 	for {
 		if os.is_file(join(dir, "Cargo.toml")) {
 			return dir
 		}
-		parent := os.dir(dir)
+		parent := slashpath.dir(dir)
 		if parent == dir || parent == "" {
-			return os.dir(path)
+			return slashpath.dir(path)
 		}
 		dir = parent
 	}

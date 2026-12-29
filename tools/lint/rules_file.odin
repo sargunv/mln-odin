@@ -3,6 +3,7 @@ package mln_tools_lint
 import "core:odin/ast"
 import "core:odin/tokenizer"
 import "core:os"
+import "core:path/slashpath"
 import "core:slice"
 import "core:strings"
 
@@ -161,7 +162,7 @@ check_file_name :: proc(f: ^File) {
 	// starts with that system's tag.
 	if strings.has_suffix(stem, "_test") {
 		tested := strings.trim_suffix(stem, "_test")
-		pkg_stub := strings.concatenate({os.base(f.pkg.abs), "_stub.odin"})
+		pkg_stub := strings.concatenate({slashpath.base(f.pkg.abs), "_stub.odin"})
 		tested_os, _ := file_name_gate(tested)
 		alone := !os.is_file(join(f.pkg.abs, strings.concatenate({tested, ".odin"})))
 		for system in ([?]string{"unix", "linux", "windows", "js"}) {
@@ -228,7 +229,7 @@ tree_systems := [?]string{"darwin", "linux", "windows", "js"}
 @(private = "file")
 systems_without_file :: proc(pkg: ^Package, prefix: string) -> []string {
 	missing := make([dynamic]string)
-	pkg_stub := strings.concatenate({os.base(pkg.abs), "_stub.odin"})
+	pkg_stub := strings.concatenate({slashpath.base(pkg.abs), "_stub.odin"})
 	systems: for system in tree_systems {
 		for f in pkg.files {
 			rest := strings.trim_prefix(f.name, prefix)
@@ -654,7 +655,7 @@ check_names :: proc(l: ^Lint, pkg: ^Package) {
 			key      = pkg.key,
 			covered  = f.name in names.files,
 			base     = names_base_file(names, f.name),
-			any_file = f.name == strings.concatenate({os.base(pkg.abs), "_stub.odin"}),
+			any_file = f.name == strings.concatenate({slashpath.base(pkg.abs), "_stub.odin"}),
 		}
 		each_package_decl(
 			f,

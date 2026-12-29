@@ -4,7 +4,7 @@ package mln_tools_derive_gen
 // ones it names itself.
 
 import "core:odin/tokenizer"
-import "core:os"
+import "core:path/slashpath"
 import "core:strings"
 
 // A generated top-level declaration. `text` is a blank line, its comment and itself.
@@ -89,8 +89,7 @@ import_dir :: proc(dir, root, path: string) -> string {
 		return join(root, path[len("mln:"):])
 	}
 	if strings.has_prefix(path, ".") {
-		clean, _ := os.clean_path(join(dir, path), context.allocator)
-		return clean
+		return slashpath.clean(join(dir, path))
 	}
 	return ""
 }

@@ -51,7 +51,7 @@ import "core:flags"
 import "core:fmt"
 import "core:mem/virtual"
 import "core:os"
-import "core:path/filepath"
+import "core:path/slashpath"
 import "core:slice"
 import "core:strings"
 
@@ -100,16 +100,13 @@ options_parse :: proc(args: []string, allocator: Allocator) -> (opts: Options, e
 		pkg = strings.trim_right(strings.trim_prefix(pkg, "./"), "/")
 	}
 	if opts.names == "" {
-		opts.names, _ = filepath.join({opts.collection, "names.tsv"}, allocator)
+		opts.names = slashpath.join({opts.collection, "names.tsv"}, allocator)
 	}
 	if opts.baselines == "" {
-		opts.baselines, _ = filepath.join(
-			{opts.collection, "tools", "parity", "testdata", "rust", "nextest"},
-			allocator,
-		)
+		opts.baselines = slashpath.join({opts.collection, "tools", "parity", "testdata", "rust", "nextest"}, allocator)
 	}
 	if opts.reports == "" {
-		opts.reports, _ = filepath.join({opts.collection, "target", "reports"}, allocator)
+		opts.reports = slashpath.join({opts.collection, "target", "reports"}, allocator)
 	}
 	if len(opts.overflow) == 0 {
 		opts.all = true
@@ -120,7 +117,7 @@ options_parse :: proc(args: []string, allocator: Allocator) -> (opts: Options, e
 // Whether the collection holds package `pkg`: a directory with .odin files.
 @(private)
 package_exists :: proc(collection, pkg: string, allocator: Allocator) -> bool {
-	dir, _ := filepath.join({collection, pkg}, allocator)
+	dir := slashpath.join({collection, pkg}, allocator)
 	entries, err := os.read_directory_by_path(dir, -1, allocator)
 	if err != nil {
 		return false
@@ -177,7 +174,7 @@ parity_run :: proc(opts: ^Options, b: ^strings.Builder, allocator: Allocator) ->
 			}
 			continue
 		}
-		report, _ := filepath.join(
+		report := slashpath.join(
 			{opts.reports, strings.concatenate({package_clause(p, allocator), ".json"}, allocator)},
 			allocator,
 		)
