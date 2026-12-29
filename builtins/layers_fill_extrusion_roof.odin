@@ -315,6 +315,14 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	// `self.triangles`.
 	@(private)
 	work_triangulate :: proc(self: ^Work, ring_ends: []int, tessellator: ^Tessellator) {
+		clear(&self.triangles)
+		// A triangle needs no earcut, and a simple quad has at most one reflex
+		// corner, whose diagonal splits it into two triangles.
+		if len(ring_ends) == 1 &&
+		   ring_ends[0] <= len(self.tessellated) &&
+		   triangulate_small(self.tessellated[:ring_ends[0]], &self.triangles) {
+			return
+		}
 		start := 0
 		rings := make([dynamic][][2]f64, 0, len(ring_ends), context.temp_allocator)
 		for end in ring_ends {
@@ -325,7 +333,6 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 			start = end
 			append(&rings, ring)
 		}
-		clear(&self.triangles)
 		append(&self.triangles, ..tessellator_triangulate(tessellator, rings[:]))
 	}
 
@@ -388,13 +395,14 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		gabled := shape == .Gabled || shape == .Gambrel
 		_, along := direction.(Direction_Along)
 		skeletal := shape == .Hipped || shape == .Mansard || (gabled && along)
-		framed :=
-			skeletal &&
-			(footprint_fills_frame(&footprint, work) if gabled else footprint_is_rectangle(&footprint, work))
+		frame_: Maybe(Frame)
+		if skeletal {
+			frame_ = footprint_fills_frame(&footprint, work) if gabled else footprint_is_rectangle(&footprint, work)
+		}
 		along_outline := false
 		direction_ := direction
 		if skeletal {
-			if !framed {
+			if frame_ == nil {
 				surface := attempt(self, origin)
 				along_outline = skeleton_build(&footprint, shape, &surface, work, tessellator) && holds(&self.roof)
 			}
@@ -408,7 +416,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 			return true
 		}
 		surface := attempt(self, origin)
-		return planes_build(&footprint, shape, direction_, &surface, work, tessellator) && holds(&self.roof)
+		return planes_build(&footprint, shape, direction_, frame_, &surface, work, tessellator) && holds(&self.roof)
 	}
 
 	// How far from the corners of its frame a ring's four vertices may be, in
@@ -448,50 +456,63 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		return self.points[:self.ring_ends[0]]
 	}
 
-	// Whether the polygon has no holes and covers `FILLS_FRAME` of its
-	// frame, as a rectangle does.
+	// The polygon's frame if it has no holes and covers `FILLS_FRAME` of
+	// that frame, as a rectangle does.
 	@(private = "file", require_results)
-	footprint_fills_frame :: proc(self: ^Footprint, work: ^Work) -> bool {
+	footprint_fills_frame :: proc(self: ^Footprint, work: ^Work) -> Maybe(Frame) {
 		outer := footprint_outer(self)
 		if len(self.ring_ends) != 1 {
-			return false
+			return nil
 		}
-		frame_ := frame_of(outer, Direction_Along{}, &work.hull, &work.sorted) or_return
+		frame_, ok := frame_of(outer, Direction_Along{}, &work.hull, &work.sorted)
+		if !ok {
+			return nil
+		}
 		sum := 0.0
 		for point, i in outer {
 			sum += linalg.cross(point, outer[(i + 1) % len(outer)])
 		}
 		area := abs(sum) / 2.0
-		return area >= FILLS_FRAME * 4.0 * frame_.half_u * frame_.half_v
+		if !(area >= FILLS_FRAME * 4.0 * frame_.half_u * frame_.half_v) {
+			return nil
+		}
+		return frame_
 	}
 
-	// Whether the polygon is a rectangle without holes, whatever vertices
-	// it has along its walls: its roof over its skeleton is the roof of
-	// its frame's planes. Not asked of a ring with more vertices than a
-	// skeleton is worked out of, whose roof is the frame's either way.
+	// The polygon's frame if it is a rectangle without holes, whatever
+	// vertices it has along its walls: its roof over its skeleton is the
+	// roof of its frame's planes. Not asked of a ring with more vertices
+	// than a skeleton is worked out of, whose roof is the frame's either
+	// way.
 	@(private = "file", require_results)
-	footprint_is_rectangle :: proc(self: ^Footprint, work: ^Work) -> bool {
+	footprint_is_rectangle :: proc(self: ^Footprint, work: ^Work) -> Maybe(Frame) {
 		if len(self.ring_ends) != 1 || len(footprint_outer(self)) > MAX_VERTICES {
-			return false
+			return nil
 		}
 		// The first five corners: more than four are no rectangle's.
 		buf: [5][2]f64
 		outer := scratch_corners(&work.skeleton, footprint_outer(self), buf[:])
 		if len(outer) != 4 {
-			return false
+			return nil
 		}
-		frame_ := frame_of(outer, Direction_Along{}, &work.hull, &work.sorted) or_return
+		frame_, ok := frame_of(outer, Direction_Along{}, &work.hull, &work.sorted)
+		if !ok {
+			return nil
+		}
 		// Each corner at a corner of the frame of its own.
 		corners: u8
 		for point in outer {
 			u := linalg.dot(point - frame_.center, frame_.u)
 			v := linalg.dot(point - frame_.center, frame_.v)
 			if abs(abs(u) - frame_.half_u) > RECTANGLE_TOLERANCE || abs(abs(v) - frame_.half_v) > RECTANGLE_TOLERANCE {
-				return false
+				return nil
 			}
 			corners |= 1 << (u8(u > 0.0) | u8(v > 0.0) << 1)
 		}
-		return corners == 0b1111
+		if corners != 0b1111 {
+			return nil
+		}
+		return frame_
 	}
 
 	// Where `footprint_rings_next` is in a footprint's rings.
@@ -590,6 +611,46 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		return kept[:] if len(kept) >= 3 else nil
 	}
 
+	// Triangulates a ring of 3 or 4 vertices without earcut. Returns false for
+	// one with more, and for a degenerate quad whose winding isn't clear, which
+	// are left to earcut.
+	@(private = "file", require_results)
+	triangulate_small :: proc(ring: [][2]f64, out: ^[dynamic][3]u32) -> bool {
+		switch len(ring) {
+		case 3:
+			append(out, [3]u32{0, 1, 2})
+			return true
+		case 4:
+			// How the ring turns at the vertex after each.
+			turns: [4]f64
+			positive, negative: int
+			for &turn, i in turns {
+				a, b, c := ring[i], ring[(i + 1) % 4], ring[(i + 2) % 4]
+				turn = linalg.cross(b - a, c - b)
+				positive += int(turn > 0.0)
+				negative += int(turn < 0.0)
+			}
+			split := 0
+			switch {
+			case positive == 4 || negative == 4:
+			// One reflex corner: its diagonal lies strictly inside a simple quad.
+			case positive == 3 && negative == 1, positive == 1 && negative == 3:
+				for turn, i in turns {
+					if turn < 0.0 if positive == 3 else turn > 0.0 {
+						split = (i + 1) % 4
+						break
+					}
+				}
+			case:
+				return false
+			}
+			a, b, c, d := u32(split), u32((split + 1) % 4), u32((split + 2) % 4), u32((split + 3) % 4)
+			append(out, [3]u32{a, b, c}, [3]u32{a, c, d})
+			return true
+		}
+		return false
+	}
+
 	// The vertices of the face of a roof's surface that is being built, which
 	// its triangles share: the surface's vertex at each place and height.
 	@(private = "file")
@@ -613,19 +674,71 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		face:   ^Face_Vertices, // Borrowed: valid for the build.
 	}
 
+	// How far up the roof a vertex is, in 65535ths.
+	@(private = "file", require_results)
+	rise_key :: proc(fraction: f32) -> u16 {
+		return support.saturating_cast(u16, support.round(fraction * f32(max(u16))))
+	}
+
 	// The vertex of the face at `point` from the origin, `fraction` of the
 	// way up the roof, where the surface rises by `gradient`.
 	@(private = "file", require_results)
 	surface_vertex :: proc(self: ^Surface, point: [2]f64, fraction: f64, gradient: [2]f64) -> u32 {
 		at := snap(point, self.origin)
 		fraction_ := f32(support.clamp_nan(fraction, 0.0, 1.0))
-		key := Face_Vertices_Key{at.x, at.y, support.saturating_cast(u16, support.round(fraction_ * f32(max(u16))))}
+		key := Face_Vertices_Key{at.x, at.y, rise_key(fraction_)}
 		_, index, added, _ := map_entry(self.face, key)
 		if added {
 			index^ = u32(len(self.roof.vertices))
 			append(&self.roof.vertices, Surface_Vertex{at = at, fraction = fraction_, gradient = ([2]f32)(gradient)})
 		}
 		return index^
+	}
+
+	// Adds a vertex without looking for one at its place in the face. The next
+	// index of `roof.vertices` is its.
+	@(private)
+	surface_push_vertex :: proc(self: ^Surface, point: [2]f64, fraction: f64, gradient: [2]f64) {
+		append(
+			&self.roof.vertices,
+			Surface_Vertex {
+				at = snap(point, self.origin),
+				fraction = f32(support.clamp_nan(fraction, 0.0, 1.0)),
+				gradient = ([2]f32)(gradient),
+			},
+		)
+	}
+
+	// Adds the triangle of three vertices that are already the roof's, but for
+	// one with two corners at one place and height, which adds nothing.
+	@(private)
+	surface_triangle_indices :: proc(self: ^Surface, corners: [3]u32) {
+		key :: proc(self: ^Surface, i: u32) -> Face_Vertices_Key {
+			v := self.roof.vertices[i]
+			return {v.at.x, v.at.y, rise_key(v.fraction)}
+		}
+		a, b, c := key(self, corners[0]), key(self, corners[1]), key(self, corners[2])
+		if a == b || b == c || c == a {
+			return
+		}
+		surface_push_triangle(self, corners)
+	}
+
+	// Adds the triangle of `corners` counter-clockwise in tile space, or both
+	// ways if it stands upright.
+	@(private = "file")
+	surface_push_triangle :: proc(self: ^Surface, corners: [3]u32) {
+		at :: proc(self: ^Surface, i: u32) -> [2]f64 {
+			return ([2]f64)(self.roof.vertices[i].at)
+		}
+		a, b, c := corners[0], corners[1], corners[2]
+		turn := linalg.cross(at(self, b) - at(self, a), at(self, c) - at(self, a))
+		if turn <= 0.0 {
+			append(&self.roof.triangles, [3]u32{a, b, c})
+		}
+		if turn >= 0.0 {
+			append(&self.roof.triangles, [3]u32{a, c, b})
+		}
 	}
 
 	// A corner of a triangle of `surface_triangle`.
@@ -644,10 +757,6 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	// height adds nothing.
 	@(private)
 	surface_triangle :: proc(self: ^Surface, corners: [3]Surface_Triangle_Corner) {
-		at :: proc(self: ^Surface, i: u32) -> [2]f64 {
-			p := self.roof.vertices[i].at
-			return ([2]f64)(p)
-		}
 		indices: [3]u32
 		for corner, i in corners {
 			indices[i] = surface_vertex(self, corner.point, corner.rise, corner.gradient)
@@ -656,13 +765,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		if a == b || b == c || c == a {
 			return
 		}
-		turn := linalg.cross(at(self, b) - at(self, a), at(self, c) - at(self, a))
-		if turn <= 0.0 {
-			append(&self.roof.triangles, [3]u32{a, b, c})
-		}
-		if turn >= 0.0 {
-			append(&self.roof.triangles, [3]u32{a, c, b})
-		}
+		surface_push_triangle(self, indices)
 	}
 
 	// A point from the origin, and how far up the roof it is or, in the

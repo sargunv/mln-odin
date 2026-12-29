@@ -682,6 +682,21 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 				append(&work.tessellated, corner.point)
 			}
 			work_triangulate(work, {len(corners)}, tessellator)
+			if len(slopes) == 1 {
+				// Without the cuts between slopes, a face's vertices are its
+				// corners.
+				slope := slopes[0]
+				gradient := inward * (slope.slope / run)
+				first := u32(len(surface.roof.vertices))
+				for corner in corners {
+					rise := slope.fraction + (corner.level - slope.from) * slope.slope
+					surface_push_vertex(surface, corner.point, rise, gradient)
+				}
+				for triangle in work.triangles {
+					surface_triangle_indices(surface, triangle + first)
+				}
+				continue
+			}
 			for slope, i in slopes {
 				level := slopes[i + 1].from if i + 1 < len(slopes) else math.INF_F64
 				gradient := inward * (slope.slope / run)
@@ -692,11 +707,8 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 						corners[triangle[1]],
 						corners[triangle[2]],
 					}
-					piece := points[:]
 					banded: [12]Surface_Polygon_Point = ---
-					if len(slopes) != 1 {
-						piece = band(&points, slope.from, level, &banded)
-					}
+					piece := band(&points, slope.from, level, &banded)
 					for &point in piece {
 						point.level = slope.fraction + (point.level - slope.from) * slope.slope
 					}

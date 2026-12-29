@@ -303,18 +303,22 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	}
 
 	// Builds the roof of `shape` over `footprint`, laid out over its frame,
-	// oriented by `direction`, into `surface`. `false` for a
-	// polygon without a frame.
+	// oriented by `direction`, into `surface`. `known` is that frame if the
+	// caller has it. `false` for a polygon without a frame.
 	@(private, require_results)
 	planes_build :: proc(
 		footprint: ^Footprint,
 		shape: mln_style.Fill_Extrusion_Roof_Shape_Type,
 		direction: Direction,
+		known: Maybe(Frame),
 		surface: ^Surface,
 		work: ^Work,
 		tessellator: ^Tessellator,
 	) -> bool {
-		frame_ := frame_of(footprint_outer(footprint), direction, &work.hull, &work.sorted) or_return
+		frame_, is_known := known.?
+		if !is_known {
+			frame_ = frame_of(footprint_outer(footprint), direction, &work.hull, &work.sorted) or_return
+		}
 		planes := planes_make(shape, &frame_, &work.pieces, context.temp_allocator)
 		defer planes_destroy(&planes)
 		if len(planes.faces) == 0 {
