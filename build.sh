@@ -32,6 +32,8 @@
 #   lint [pkg...]                  run tools/lint
 #   build dylib|lib|exe <pkg> [--release] [--exports <file>]
 #                                  build the C library or a program
+#   wasm <pkg> [--release]         build a program for browsers, below, and print its
+#                                  sizes
 #   fmt [--check] [pkg...]         format with odinfmt; --check fails on changes
 #   render-test [--compare <json>] [arguments]
 #   expression-test [--compare <json>] [arguments]
@@ -39,6 +41,7 @@
 #              [runner arguments]  the suites, below
 #   wgsl-test [--filter <part of a program's name>]
 #                                  compile the shaders' WGSL in Chrome, below
+#   wasm-test [--release]          run the engine as a WebAssembly module, below
 #   bench --build [--layout-probe] build tools/bench and print its path
 #   bench [--layout-probe] [--compare <ref>] [arguments]
 #                                  build it, then run its `run` (or `compare`)
@@ -47,8 +50,8 @@
 # gate runs, whatever fails on the way: check, check-features, gen --check, lint,
 # fmt --check, test, test --gated, parity --complete, and expression-test,
 # render-test and c-abi-test, each compared test by test with the Rust renderer's
-# outcomes, and wgsl-test, which it skips where there is no Chrome. It draws on Metal
-# and builds into <out>/gate, where nothing but another gate writes, with each step's
+# outcomes, and wgsl-test, which it skips where there is no Chrome, and wasm-test, which
+# it skips where there is no Node.js or no wasm-ld. It draws on Metal and builds into <out>/gate, where nothing but another gate writes, with each step's
 # output in <out>/gate/logs/<step>.log and the test reports, made anew, in
 # <out>/gate/reports. It also fails when a file of the collection changes meanwhile,
 # as its steps then checked different trees.
@@ -85,6 +88,17 @@
 # tools/wgsl_test/main. Any message of the compiler fails it. MLN_CHROME names the
 # browser's program; without it, one that is installed or that Playwright
 # downloaded is used.
+#
+# wasm builds <out>/debug/<name>.wasm, or with --release <out>/release/<name>.wasm, for
+# js_wasm64p32: one thread, whose event loop runs the engine's queues, and no offline
+# database. It needs LLVM's wasm-ld, 20 or later: MLN_WASM_LD's, else the one on PATH,
+# Homebrew's or that of a Rust toolchain. A release build leaves out assertions and goes
+# through Binaryen's wasm-opt, which must be on PATH. sys/web/module.js instantiates a
+# module, with the imports of engine/web.js.
+#
+# wasm-test builds tools/wasm_test and runs its checks in Node.js 22 or later (MLN_NODE
+# names its program), then in a Web Worker of the headless Chrome that wgsl-test would
+# use, which it skips where there is none.
 #
 # A package is a directory under the collection holding .odin files (dot
 # directories, testdata/, target/ and upstream/ are skipped), named by its path
@@ -415,6 +429,7 @@ check_cross_target() {
 	product=$(for p in "$@"; do ! echo "$product" | grep -qx "$p" || echo "$p"; done)
 	# shellcheck disable=SC2086
 	check_roots linux_arm64_android $product
+	for p in "$@"; do [ "$p" != tools/wasm_test ] || product="$product $p"; done
 	# shellcheck disable=SC2086
 	check_roots js_wasm64p32 $product
 }
@@ -1080,6 +1095,102 @@ cmd_build() {
 }
 
 # ---------------------------------------------------------------------------
+# wasm
+
+# Prints the path of a wasm-ld, the linker that the compiler looks for on PATH:
+# MLN_WASM_LD, else the one on PATH, Homebrew's, or that of an installed Rust
+# toolchain, which works only in its own directory. Fails without one.
+find_wasm_ld() {
+	if [ -n "${MLN_WASM_LD:-}" ]; then
+		[ -x "$MLN_WASM_LD" ] && [ "$(basename "$MLN_WASM_LD")" = wasm-ld ] ||
+			die "MLN_WASM_LD names no program wasm-ld: $MLN_WASM_LD"
+		echo "$MLN_WASM_LD"
+		return
+	fi
+	! command -v wasm-ld || return 0
+	newest=""
+	for bin in "${RUSTUP_HOME:-$HOME/.rustup}/toolchains"/stable-*/lib/rustlib/*/bin/gcc-ld/wasm-ld \
+		/usr/local/opt/lld/bin/wasm-ld /opt/homebrew/opt/lld/bin/wasm-ld; do
+		[ ! -x "$bin" ] || newest=$bin
+	done
+	[ -n "$newest" ] || return 1
+	echo "$newest"
+}
+
+NO_WASM_LD="no wasm-ld found: put LLVM's on PATH (mise install) or name it in MLN_WASM_LD"
+
+# What every build for a browser passes. The engine's queues need the atomics that
+# core:sync has on Wasm only with that feature; the memory is not a shared one. The
+# stack is below the module's data, so that an overflow traps; 8 MiB is a main thread's
+# on other systems.
+WASM_FLAGS="-target:js_wasm64p32 -target-features:atomics,bulk-memory -define:MLN_ENGINE_SQLITE_CACHE=false"
+WASM_STACK=8388608
+
+# `wasm <pkg> [--release]` (the head of this file says more). Sets BUILT to the module's
+# path. A debug build optimizes for size too: without it, a function of
+# third_party/fastpfor has more locals than browsers accept.
+cmd_wasm() {
+	need_odin
+	[ $# -ge 1 ] || die "wasm: name a package, such as tools/wasm_test"
+	pkg=$(resolve_package "$1")
+	shift
+	profile=debug
+	opt=-o:size
+	while [ $# -gt 0 ]; do
+		case $1 in
+		--release)
+			profile=release
+			opt="-o:size -disable-assert -source-code-locations:none"
+			;;
+		*) die "wasm: unknown argument $1" ;;
+		esac
+		shift
+	done
+	if ! wasm_ld=$(find_wasm_ld); then
+		[ -z "${MLN_WASM_LD:-}" ] || exit 1
+		not_available wasm "$NO_WASM_LD"
+	fi
+	[ $profile = debug ] || command -v wasm-opt >/dev/null 2>&1 ||
+		not_available "wasm --release" "no wasm-opt on PATH (mise install installs Binaryen, which has it)"
+	mkdir -p "$OUT/$profile"
+	BUILT=$OUT/$profile/$(basename "$pkg").wasm
+	built=$BUILT
+	[ $profile = debug ] || built=$T/linked.wasm
+	rm -f "$BUILT"
+	# shellcheck disable=SC2046,SC2086
+	PATH=$(dirname "$wasm_ld"):$PATH compiler_once_more "$ODIN" build "$COLL/$pkg" $WASM_FLAGS $opt \
+		$(package_define_flags "$pkg") "$COLLFLAG" -extra-linker-flags:"-z stack-size=$WASM_STACK" -out:"$built"
+	[ -f "$built" ] || die "wasm: the compiler wrote no module"
+	echo "$BUILT"
+	echo "linked: $(wasm_sizes "$built")"
+	[ $profile = release ] || return 0
+	wasm-opt "$built" -Oz --converge --one-caller-inline-max-function-size=20 --zero-filled-memory \
+		--low-memory-unused --reorder-functions-by-name --strip-producers --strip-target-features --strip-debug \
+		-o "$BUILT" || die "wasm: wasm-opt failed"
+	echo "after wasm-opt: $(wasm_sizes "$BUILT")"
+}
+
+wasm_sizes() {
+	echo "$(wc -c <"$1" | tr -d ' ') bytes, $(gzip -9 -c "$1" | wc -c | tr -d ' ') with gzip -9"
+}
+
+NO_NODE="no Node.js found: put node on PATH (mise install) or name it in MLN_NODE"
+
+# `wasm-test [--release]` (the head of this file says more).
+cmd_wasm_test() {
+	node=${MLN_NODE:-node}
+	command -v "$node" >/dev/null 2>&1 || not_available wasm-test "$NO_NODE"
+	cmd_wasm tools/wasm_test "$@"
+	"$node" "$COLL/tools/wasm_test/node.js" "$BUILT"
+	if chrome=$(find_chrome); then
+		"$node" "$COLL/tools/wasm_test/chrome.js" "$chrome" "$BUILT"
+	else
+		[ -z "${MLN_CHROME:-}" ] || exit 1
+		echo "wasm-test: passed in Node.js; not run in a browser: $NO_CHROME"
+	fi
+}
+
+# ---------------------------------------------------------------------------
 # fmt
 
 # Formats the hand-written files (generated ones stay as their generator writes
@@ -1310,7 +1421,7 @@ find_chrome() {
 	echo "$newest"
 }
 
-# Why the WGSL does not run in a browser here.
+# Why nothing runs in a browser here.
 NO_CHROME="no Chrome or Chromium found (MLN_CHROME names one)"
 
 # `wgsl-test [arguments]`: compiles the programs' WGSL in a headless Chrome's WebGPU,
@@ -1595,6 +1706,13 @@ cmd_gate() {
 	else
 		printf '%-4s  %-18s %6s  %s\n' skip wgsl-test "" "$NO_CHROME"
 	fi
+	if ! command -v "${MLN_NODE:-node}" >/dev/null 2>&1; then
+		printf '%-4s  %-18s %6s  %s\n' skip wasm-test "" "$NO_NODE"
+	elif [ -z "${MLN_WASM_LD:-}" ] && ! find_wasm_ld >/dev/null; then
+		printf '%-4s  %-18s %6s  %s\n' skip wasm-test "" "$NO_WASM_LD"
+	else
+		gate_step "wasm-test" wasm-test
+	fi
 	tree_files >"$T/tree.after"
 	if ! diff "$T/tree.before" "$T/tree.after" >"$gate/logs/tree.log"; then
 		gate_failed="$gate_failed, tree"
@@ -1630,6 +1748,8 @@ render-test) cmd_render_test "$@" ;;
 expression-test) cmd_expression_test "$@" ;;
 c-abi-test) cmd_c_abi_test "$@" ;;
 wgsl-test) cmd_wgsl_test "$@" ;;
+wasm) cmd_wasm "$@" ;;
+wasm-test) cmd_wasm_test "$@" ;;
 bench) cmd_bench "$@" ;;
 packages) all_packages ;;
 __bench-harness) need_odin && bench_harness_id ;;

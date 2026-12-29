@@ -1383,6 +1383,12 @@
     "test_only": ["support/testkit"]
   },
   {
+    "dir": "tools/wasm_test",
+    "kind": "tool",
+    "layer": 8,
+    "depends_on": ["engine", "facade", "style", "support", "wire"]
+  },
+  {
     "dir": "tools/wgsl_test/main",
     "kind": "tool",
     "layer": 8,
