@@ -105,6 +105,56 @@ expect_json :: proc(t: ^testing.T, text: string, ok: bool, loc := #caller_locati
 }
 
 @(test)
+style__json__tests__proposed_roof_shapes_require_opt_in_for_constants_and_feature_values :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	SHAPE :: "fill-extrusion-roof-shape"
+	evaluate :: proc(t: ^testing.T, style: ^Style, name: string) -> Fill_Extrusion_Roof_Shape_Type {
+		feature := stub_geometry_tile_feature_make(property_map({{"shape", name}}))
+		defer stub_geometry_tile_feature_destroy(&feature)
+		context_ := Evaluation_Context {
+			feature = &feature.geometry_tile_feature,
+		}
+		layout := &style_of(Fill_Extrusion, expect_layer(t, style_layer(style, "roofs"))).layout
+		expression := property_value_as_expression(&layout.fill_extrusion_roof_shape)
+		if expression == nil {
+			testing.fail_now(t, "the shape should be an expression")
+		}
+		return property_expression_evaluate(expression, &context_, Fill_Extrusion_Roof_Shape_Type.Flat)
+	}
+	Opt_In_Case :: struct {
+		registry: ^Style_Registry,
+		expected: Fill_Extrusion_Roof_Shape_Type,
+		json:     string,
+	}
+	for c in ([?]Opt_In_Case{{style_registry_with_builtins(), .Flat, `"flat"`}, {style_registry_experimental_builtins(), .Onion, `"onion"`}}) {
+		style := style_make(c.registry)
+		defer style_destroy(&style)
+		style_add_source_json(&style, "points", EMPTY_GEOJSON_SOURCE)
+		expect_ok(
+			t,
+			style_add_layer_json(
+				&style,
+				`{"id":"roofs","type":"fill-extrusion","source":"points","layout":{"fill-extrusion-roof-shape":"onion"}}`,
+				nil,
+			),
+		)
+		testing.expect_value(t, property(t, &style, "roofs", SHAPE), Maybe(string)(c.json))
+		set_property(t, &style, "roofs", SHAPE, `["literal","onion"]`)
+		testing.expect_value(t, property(t, &style, "roofs", SHAPE), Maybe(string)(c.json))
+		set_property(t, &style, "roofs", SHAPE, `["get","shape"]`)
+		testing.expect_value(t, evaluate(t, &style, "onion"), c.expected)
+		testing.expect_value(t, evaluate(t, &style, "gabled"), Fill_Extrusion_Roof_Shape_Type.Gabled)
+		testing.expect_value(t, evaluate(t, &style, "unknown"), Fill_Extrusion_Roof_Shape_Type.Flat)
+		set_property(t, &style, "roofs", SHAPE, `{"type":"identity","property":"shape","default":"gabled"}`)
+		testing.expect_value(
+			t,
+			evaluate(t, &style, "onion"),
+			Fill_Extrusion_Roof_Shape_Type.Gabled if c.expected == .Flat else .Onion,
+		)
+	}
+}
+
+@(test)
 style__json__tests__roof_orientation_is_skipped_on_load_and_refused_on_edit_by_default :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	DIRECTION :: "fill-extrusion-roof-direction"

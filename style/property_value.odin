@@ -416,14 +416,32 @@ expr_retain_prior_global_state :: proc(expr: ^Property_Expression_Base, change: 
 }
 
 // Converts to undefined, a constant, or an expression (a constant when the
-// expression is a literal of a `T`). Returns memory from `allocator`; free it
-// with `property_value_destroy`. The error's message lives in temp memory.
+// expression is a literal of a `T`), as styles without experimental features
+// do. Returns memory from `allocator`; free it with `property_value_destroy`.
+// The error's message lives in temp memory.
 // impl(StyleValue)
 property_value_convert :: proc(
 	$V: typeid/Property_Value($T),
 	value: ^Convertible,
 	info: ^Property_Info,
 	functions: ^Functions,
+	allocator := context.allocator,
+) -> (
+	result: V,
+	err: Maybe(Convertible_Error),
+) {
+	return property_value_parse(V, value, info, functions, false, allocator)
+}
+
+// `property_value_convert`, which with `experimental_style` also reads values
+// that only styles with experimental features have.
+@(private)
+property_value_parse :: proc(
+	$V: typeid/Property_Value($T),
+	value: ^Convertible,
+	info: ^Property_Info,
+	functions: ^Functions,
+	experimental_style: bool,
 	allocator := context.allocator,
 ) -> (
 	result: V,
@@ -451,28 +469,13 @@ property_value_convert :: proc(
 	if e, failed := parse_err.?; failed {
 		return {}, convertible_error_into_temp(e)
 	}
-	switch p in parsed {
-	case Parsed_Undefined:
-		return Property_Value_Undefined{}, nil
-	case Parsed_Constant:
-		error: Convertible_Error
-		constant, ok := conversion_convert(T, value, &error)
-		if !ok {
-			return {}, convertible_error_into_temp(error)
-		}
-		convertible_error_destroy(&error)
-		return constant, nil
-	case Parsed_Expression:
-		expression := property_expression_from_parts(T, p.expression, p.default_value, allocator)
-		if literal := expr_literal_value(&expression.base.expression.expr); literal != nil {
-			if constant, ok := value_converter_from_expression_value(T, literal, allocator); ok {
-				property_expression_destroy(&expression, allocator)
-				return constant, nil
-			}
-		}
-		return expression, nil
+	error: Convertible_Error
+	ok: bool
+	if result, ok = parsed_into_property(T, parsed, value, experimental_style, &error, allocator); !ok {
+		return {}, convertible_error_into_temp(error)
 	}
-	return
+	convertible_error_destroy(&error)
+	return result, nil
 }
 
 // Returns memory from `allocator`; free it with `style_property_destroy`.

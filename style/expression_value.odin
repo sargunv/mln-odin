@@ -868,6 +868,19 @@ converted_value_destroy :: proc(value: ^$T, allocator := context.allocator) {
 	}
 }
 
+// The replacement for an experimental value in a style without experimental
+// features; nil for every other value.
+@(private)
+@(require_results)
+value_converter_experimental_fallback :: proc(value: ^$T) -> Maybe(T) {
+	when T == Fill_Extrusion_Roof_Shape_Type {
+		if value^ in EXPERIMENTAL_ROOF_SHAPES {
+			return .Flat
+		}
+	}
+	return nil
+}
+
 // The `T` that `value` converts to. Returns memory from `allocator`.
 @(require_results)
 from_expression_value :: proc(

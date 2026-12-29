@@ -168,12 +168,14 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 			return 0.0
 		case .Skillion:
 			return 15.0
-		case .Gabled, .Hipped, .Half_Hipped, .Pyramidal, .Saltbox, .Round:
+		case .Gabled, .Hipped, .Half_Hipped, .Side_Hipped, .Side_Half_Hipped, .Pyramidal, .Cone, .Saltbox, .Round:
 			return 30.0
 		// A dome as high as it is wide from its middle, and the steep
 		// shapes.
-		case .Mansard, .Gambrel, .Dome:
+		case .Mansard, .Gambrel, .Dome, .Double_Saltbox, .Quadruple_Saltbox:
 			return 45.0
+		case .Onion:
+			return 60.0
 		}
 		return 0.0
 	}
@@ -212,6 +214,18 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	) -> ^Roof {
 		if shape == .Flat {
 			return nil
+		}
+		shape, direction := shape, direction
+		if shape == .Side_Hipped || shape == .Side_Half_Hipped {
+			// The bearing of a one-ended hip points along the ridge toward
+			// the hip. Without it there is no way to choose an end.
+			if end, faces := direction.(Direction_Facing); faces {
+				direction = Direction_Facing(glam.d_vec2_perp(([2]f64)(end)))
+			} else if shape == .Side_Hipped {
+				shape, direction = .Hipped, Direction_Along{}
+			} else {
+				shape = .Half_Hipped
+			}
 		}
 		// The pieces that the faces are cut into, the planes and the walls' stops
 		// are in temp memory: a tile can have thousands of roofs. The roof is in
@@ -279,6 +293,8 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		stops:       [dynamic][2]f64, // Owned.
 		// What is left of a triangle, and of that, as lines cut it by turns.
 		pieces:      [2]Piece, // Owned.
+		// The part of a piece between two rings of a roof's profile.
+		banded:      Piece, // Owned.
 		// What a roof over a skeleton is worked out in.
 		skeleton:    Scratch, // Owned.
 	}
@@ -293,6 +309,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 			sorted = make([dynamic][2]f64, allocator),
 			stops = make([dynamic][2]f64, allocator),
 			pieces = {make(Piece, allocator), make(Piece, allocator)},
+			banded = make(Piece, allocator),
 			skeleton = scratch_default(allocator),
 		}
 	}
@@ -306,6 +323,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		delete(self.stops)
 		delete(self.pieces[0])
 		delete(self.pieces[1])
+		delete(self.banded)
 		scratch_destroy(&self.skeleton)
 		self^ = {}
 	}
@@ -394,7 +412,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		work := &self.work
 		gabled := shape == .Gabled || shape == .Gambrel
 		_, along := direction.(Direction_Along)
-		skeletal := shape == .Hipped || shape == .Mansard || (gabled && along)
+		skeletal := shape == .Hipped || shape == .Mansard || shape == .Quadruple_Saltbox || (gabled && along)
 		frame_: Maybe(Frame)
 		if skeletal {
 			frame_ = footprint_fills_frame(&footprint, work) if gabled else footprint_is_rectangle(&footprint, work)
@@ -407,7 +425,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 				along_outline = skeleton_build(&footprint, shape, &surface, work, tessellator) && holds(&self.roof)
 			}
 			direction_ = Direction_Along{}
-		} else if shape == .Pyramidal || shape == .Dome {
+		} else if shape == .Pyramidal || shape == .Dome || shape == .Cone || shape == .Onion {
 			surface := attempt(self, origin)
 			along_outline = radial_build(&footprint, shape, &surface, work) && holds(&self.roof)
 			direction_ = Direction_Along{}
@@ -682,7 +700,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 
 	// The vertex of the face at `point` from the origin, `fraction` of the
 	// way up the roof, where the surface rises by `gradient`.
-	@(private = "file", require_results)
+	@(private, require_results)
 	surface_vertex :: proc(self: ^Surface, point: [2]f64, fraction: f64, gradient: [2]f64) -> u32 {
 		at := snap(point, self.origin)
 		fraction_ := f32(support.clamp_nan(fraction, 0.0, 1.0))
@@ -721,17 +739,22 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		if a == b || b == c || c == a {
 			return
 		}
-		surface_push_triangle(self, corners)
+		surface_triangle(self, corners)
 	}
 
-	// Adds the triangle of `corners` counter-clockwise in tile space, or both
-	// ways if it stands upright.
-	@(private = "file")
-	surface_push_triangle :: proc(self: ^Surface, corners: [3]u32) {
+	// Adds a triangle of vertices deduplicated within the face. A triangle too
+	// steep to have an area on whole tile units stands upright, and faces both
+	// ways: it still closes the surface between the heights of its corners. One
+	// with two corners at one place and height adds nothing.
+	@(private)
+	surface_triangle :: proc(self: ^Surface, corners: [3]u32) {
 		at :: proc(self: ^Surface, i: u32) -> [2]f64 {
 			return ([2]f64)(self.roof.vertices[i].at)
 		}
 		a, b, c := corners[0], corners[1], corners[2]
+		if a == b || b == c || c == a {
+			return
+		}
 		turn := linalg.cross(at(self, b) - at(self, a), at(self, c) - at(self, a))
 		if turn <= 0.0 {
 			append(&self.roof.triangles, [3]u32{a, b, c})
@@ -741,59 +764,26 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		}
 	}
 
-	// A corner of a triangle of `surface_triangle`.
+	// A corner of `surface_polygon`.
 	@(private)
-	Surface_Triangle_Corner :: struct {
+	Surface_Corner :: struct {
 		point:    [2]f64, // The point, from the origin.
 		rise:     f64, // How far up the roof it is.
 		gradient: [2]f64, // How the surface rises there.
 	}
 
-	// Adds the triangle of `corners` to the face: each a point from the
-	// origin, how far up the roof it is, and how the surface rises there.
-	// A triangle too steep to have an area on whole tile units stands
-	// upright, and faces both ways: it still closes the surface between
-	// the heights of its corners. One with two corners at one place and
-	// height adds nothing.
+	// Adds the convex polygon of `corners` to the face.
 	@(private)
-	surface_triangle :: proc(self: ^Surface, corners: [3]Surface_Triangle_Corner) {
-		indices: [3]u32
-		for corner, i in corners {
-			indices[i] = surface_vertex(self, corner.point, corner.rise, corner.gradient)
-		}
-		a, b, c := indices[0], indices[1], indices[2]
-		if a == b || b == c || c == a {
+	surface_polygon :: proc(self: ^Surface, corners: []Surface_Corner) {
+		if len(corners) < 3 {
 			return
 		}
-		surface_push_triangle(self, indices)
-	}
-
-	// A point from the origin, and how far up the roof it is or, in the
-	// skeleton's builder, how far in from the eaves.
-	@(private)
-	Surface_Polygon_Point :: struct {
-		point: [2]f64,
-		level: f64,
-	}
-
-	// Adds the convex polygon of `points`, each with how far up the roof it
-	// is, to the face, which rises by `gradient` all over.
-	@(private)
-	surface_polygon :: proc(self: ^Surface, points: []Surface_Polygon_Point, gradient: [2]f64) {
-		if len(points) == 0 {
-			return
-		}
-		first, rest := points[0], points[1:]
-		for i in 0 ..< len(rest) - 1 {
-			from, to := rest[i], rest[i + 1]
-			surface_triangle(
-				self,
-				{
-					{first.point, first.level, gradient},
-					{from.point, from.level, gradient},
-					{to.point, to.level, gradient},
-				},
-			)
+		first := surface_vertex(self, corners[0].point, corners[0].rise, corners[0].gradient)
+		previous := surface_vertex(self, corners[1].point, corners[1].rise, corners[1].gradient)
+		for corner in corners[2:] {
+			next := surface_vertex(self, corner.point, corner.rise, corner.gradient)
+			surface_triangle(self, {first, previous, next})
+			previous = next
 		}
 	}
 }

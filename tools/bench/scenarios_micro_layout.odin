@@ -315,9 +315,9 @@ ranked_pois :: proc(fixtures: ^Fixtures, allocator := context.allocator) -> mln_
 }
 
 // Liberty's sources with one layer, its buildings extruded as Liberty
-// extrudes them, under roofs of the ten shapes that aren't flat: each
-// building's by its height in whole meters, which spreads the shapes over
-// a tile's buildings, since the tiles don't say what roofs they have.
+// extrudes them, under a mix of pitched roofs. Each building's height in
+// whole meters selects its shape, since the tiles don't say what roofs they
+// have.
 //
 // Returns memory from `allocator`; free it with `mln_style.style_destroy`.
 @(private = "file", require_results)

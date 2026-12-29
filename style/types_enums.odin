@@ -385,21 +385,45 @@ Fill_Extrusion_Roof_Shape_Type :: enum u8 {
 	Saltbox,
 	Round,
 	Dome,
+	Side_Hipped,
+	Side_Half_Hipped,
+	Double_Saltbox,
+	Quadruple_Saltbox,
+	Cone,
+	Onion,
+}
+
+// The shapes that only styles with experimental features read; the others
+// have `Flat` in their place.
+@(private)
+EXPERIMENTAL_ROOF_SHAPES :: bit_set[Fill_Extrusion_Roof_Shape_Type] {
+	.Side_Hipped,
+	.Side_Half_Hipped,
+	.Double_Saltbox,
+	.Quadruple_Saltbox,
+	.Cone,
+	.Onion,
 }
 
 @(private = "file", rodata)
 fill_extrusion_roof_shape_type_names := [Fill_Extrusion_Roof_Shape_Type]string {
-	.Flat        = "flat",
-	.Skillion    = "skillion",
-	.Gabled      = "gabled",
-	.Hipped      = "hipped",
-	.Half_Hipped = "half_hipped",
-	.Pyramidal   = "pyramidal",
-	.Mansard     = "mansard",
-	.Gambrel     = "gambrel",
-	.Saltbox     = "saltbox",
-	.Round       = "round",
-	.Dome        = "dome",
+	.Flat              = "flat",
+	.Skillion          = "skillion",
+	.Gabled            = "gabled",
+	.Hipped            = "hipped",
+	.Half_Hipped       = "half_hipped",
+	.Pyramidal         = "pyramidal",
+	.Mansard           = "mansard",
+	.Gambrel           = "gambrel",
+	.Saltbox           = "saltbox",
+	.Round             = "round",
+	.Dome              = "dome",
+	.Side_Hipped       = "side_hipped",
+	.Side_Half_Hipped  = "side_half_hipped",
+	.Double_Saltbox    = "double_saltbox",
+	.Quadruple_Saltbox = "quadruple_saltbox",
+	.Cone              = "cone",
+	.Onion             = "onion",
 }
 
 // How a roof ridge is oriented relative to its footprint when

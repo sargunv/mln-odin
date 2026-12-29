@@ -294,6 +294,11 @@ layer_set_type_property :: proc(
 	err: Maybe(Convertible_Error),
 	known: bool,
 ) {
+	if self.parser.experimental_style && name == "fill-extrusion-roof-shape" {
+		if err, known = set_experimental_roof_shape(&self.style, name, scope, value, self.parser.functions); known {
+			return
+		}
+	}
 	if !self.parser.experimental_style {
 		type_name := erased_style_layer_type_name(self.layer_type)
 		blocked_layout :=

@@ -7,10 +7,9 @@ package mln_builtins
 @(require) import "mln:support" // feature: layer-fill-extrusion
 @(require) import glam "mln:third_party/glam" // feature: layer-fill-extrusion
 
-// The roofs over a polygon's straight skeleton, where each edge's slope
-// rises until it meets the others': hipped and mansard, which slope down to
-// the eaves on every side, and gabled and gambrel, whose ridges run out to
-// gables.
+// Roofs over a polygon's straight skeleton. Hipped, mansard and quadruple
+// saltbox roofs slope down to the eaves on every side. Gabled and gambrel
+// roofs have ridges that run out to gables.
 //
 // The skeleton is of the polygon's corners. A vertex along a wall has no
 // slopes of its own: it is a point of the eaves, or of the gable it is
@@ -43,6 +42,13 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		slope:    f64,
 	}
 
+	// A point from the origin, and how far in from the eaves it is.
+	@(private = "file")
+	Depth_Point :: struct {
+		point: [2]f64,
+		level: f64,
+	}
+
 	// The profile of a roof of `shape` from the eaves in to the top. Borrowed:
 	// static.
 	@(private = "file", require_results)
@@ -59,6 +65,11 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 			},
 		}
 		@(static, rodata)
+		quadruple_saltbox := [?]Slope {
+			{from = 0.0, slope = f64(1.0) / SALTBOX_INSET},
+			{from = SALTBOX_INSET, fraction = 1.0, slope = 0.0},
+		}
+		@(static, rodata)
 		gambrel := [?]Slope {
 			{from = 0.0, slope = GAMBREL_BREAK / GAMBREL_INSET},
 			{
@@ -70,6 +81,8 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		#partial switch shape {
 		case .Mansard:
 			return mansard[:]
+		case .Quadruple_Saltbox:
+			return quadruple_saltbox[:]
 		case .Gambrel:
 			return gambrel[:]
 		}
@@ -112,18 +125,9 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	// The part of `triangle`, whose corners each have how far in from the eaves
 	// they are, that is between `from` and `to` in: a convex polygon, in `kept`.
 	@(private = "file", require_results)
-	band :: proc(
-		triangle: ^[3]Surface_Polygon_Point,
-		from, to: f64,
-		kept: ^[12]Surface_Polygon_Point,
-	) -> []Surface_Polygon_Point {
+	band :: proc(triangle: ^[3]Depth_Point, from, to: f64, kept: ^[12]Depth_Point) -> []Depth_Point {
 		// Keeps two points in `kept` for each of `points` at most.
-		cut :: proc(
-			points: []Surface_Polygon_Point,
-			level: f64,
-			above: bool,
-			kept: []Surface_Polygon_Point,
-		) -> []Surface_Polygon_Point {
+		cut :: proc(points: []Depth_Point, level: f64, above: bool, kept: []Depth_Point) -> []Depth_Point {
 			if len(points) == 0 {
 				return nil
 			}
@@ -144,7 +148,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 			}
 			return kept[:count]
 		}
-		above: [6]Surface_Polygon_Point = ---
+		above: [6]Depth_Point = ---
 		return cut(cut(triangle[:], from, true, above[:]), to, false, kept[:])
 	}
 
@@ -340,7 +344,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		depths:       [dynamic]f64, // Owned.
 		tops:         [dynamic]Maybe(int), // Owned.
 		// The faces' corners, one face after another, and where each face ends.
-		face_corners: [dynamic]Surface_Polygon_Point, // Owned.
+		face_corners: [dynamic]Depth_Point, // Owned.
 		face_ends:    [dynamic]int, // Owned.
 		solver:       Wavefront_Solver, // Owned.
 		skeleton:     Skeleton_Out, // Owned.
@@ -359,7 +363,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 			ends = make([dynamic]Ends, allocator),
 			depths = make([dynamic]f64, allocator),
 			tops = make([dynamic]Maybe(int), allocator),
-			face_corners = make([dynamic]Surface_Polygon_Point, allocator),
+			face_corners = make([dynamic]Depth_Point, allocator),
 			face_ends = make([dynamic]int, allocator),
 			solver = wavefront_solver_default(allocator),
 			skeleton = skeleton_out_default(allocator),
@@ -574,30 +578,30 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 						return 0, false
 					}
 					corner := skeleton.vertices[vertex]
-					append(&self.face_corners, Surface_Polygon_Point{corner.xy, corner.z})
+					append(&self.face_corners, Depth_Point{corner.xy, corner.z})
 					continue
 				}
 				if gable.face >= len(skeleton.face_edges) {
 					return 0, false
 				}
 				if !first_half {
-					append(&self.face_corners, Surface_Polygon_Point{gable.top, gable.depth})
+					append(&self.face_corners, Depth_Point{gable.top, gable.depth})
 				}
 				along := wall(self.corners[:], gable.face, skeleton.face_edges[gable.face].start == gable.face)
 				for n in 0 ..< along.count {
 					at := wall_next(&along) or_break
 					if first_half == (n < gable.before) {
-						append(&self.face_corners, Surface_Polygon_Point{footprint.points[at], self.depths[at]})
+						append(&self.face_corners, Depth_Point{footprint.points[at], self.depths[at]})
 					}
 				}
 				if first_half {
-					append(&self.face_corners, Surface_Polygon_Point{gable.top, gable.depth})
+					append(&self.face_corners, Depth_Point{gable.top, gable.depth})
 				}
 			}
 			// The points along the face's own wall, which are at the eaves.
 			own := wall(self.corners[:], k, edge.start == k)
 			for at in wall_next(&own) {
-				append(&self.face_corners, Surface_Polygon_Point{footprint.points[at], 0.0})
+				append(&self.face_corners, Depth_Point{footprint.points[at], 0.0})
 			}
 			append(&self.face_ends, len(self.face_corners))
 		}
@@ -660,13 +664,13 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 
 		// A face is what one edge's slope covers: how far in a point of it
 		// is, is how far it is from the edge.
-		corners := make([dynamic]Surface_Polygon_Point, 0, 8, context.temp_allocator)
+		corners := make([dynamic]Depth_Point, 0, 8, context.temp_allocator)
 		start := 0
 		for edge, k in skeleton.face_edges {
 			end := self.face_ends[k]
 			clear(&corners)
 			for corner in self.face_corners[start:end] {
-				append(&corners, Surface_Polygon_Point{corner.point, corner.level / run})
+				append(&corners, Depth_Point{corner.point, corner.level / run})
 			}
 			start = end
 			if edge.start >= len(skeleton.vertices) || edge.end >= len(skeleton.vertices) {
@@ -716,22 +720,20 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 				gradient := inward * (slope.slope / run)
 				clear(surface.face) // A face has vertices of its own.
 				for triangle in work.triangles {
-					points := [3]Surface_Polygon_Point {
-						corners[triangle[0]],
-						corners[triangle[1]],
-						corners[triangle[2]],
-					}
-					banded: [12]Surface_Polygon_Point = ---
+					points := [3]Depth_Point{corners[triangle[0]], corners[triangle[1]], corners[triangle[2]]}
+					banded: [12]Depth_Point = ---
+					polygon: [12]Surface_Corner = ---
 					piece := band(&points, slope.from, level, &banded)
-					for &point in piece {
-						point.level = slope.fraction + (point.level - slope.from) * slope.slope
+					for point, corner in piece {
+						rise := slope.fraction + (point.level - slope.from) * slope.slope
+						polygon[corner] = {point.point, rise, gradient}
 					}
-					surface_polygon(surface, piece, gradient)
+					surface_polygon(surface, polygon[:len(piece)])
 				}
 			}
 		}
 		scratch_raise_walls(self, footprint, slopes, run, surface)
-		surface.roof.run = run
+		surface.roof.run = run * SALTBOX_INSET if shape == .Quadruple_Saltbox else run
 		return true
 	}
 
@@ -781,7 +783,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 					continue
 				}
 				at := start + i % count
-				here := Surface_Polygon_Point{footprint.points[at], self.depths[at] / run}
+				here := Depth_Point{footprint.points[at], self.depths[at] / run}
 				append(&vertices, vertex)
 				append(&roof.rises, rise(slopes, here.level))
 				if i + 1 >= len(ring) {
@@ -789,12 +791,12 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 				}
 				next_vertex := ring[i + 1]
 				next_at := start + (i + 1) % count
-				next := Surface_Polygon_Point{footprint.points[next_at], self.depths[next_at] / run}
+				next := Depth_Point{footprint.points[next_at], self.depths[next_at] / run}
 				next_rise := rise(slopes, next.level)
 
 				// The wall's top from this vertex to the next, by way of
 				// the gable's.
-				ways: [2]Surface_Polygon_Point
+				ways: [2]Depth_Point
 				way_count := 0
 				if index, has_top := self.tops[at].?; has_top {
 					gable := self.gables[index]

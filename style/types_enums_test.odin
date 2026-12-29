@@ -191,6 +191,12 @@ port__types__enums__every_enum_has_rusts_names :: proc(t: ^testing.T) {
 			"saltbox",
 			"round",
 			"dome",
+			"side_hipped",
+			"side_half_hipped",
+			"double_saltbox",
+			"quadruple_saltbox",
+			"cone",
+			"onion",
 		},
 	)
 	check_property(Fill_Extrusion_Roof_Shape_Type, t, falls_back = true)

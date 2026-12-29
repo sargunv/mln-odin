@@ -44,26 +44,62 @@ convert_property_value :: proc(
 		return value_converter_to_expression_value(&d, allocator)
 	}
 	parsed := parse_property_value(value, expected, convert_default, options, functions, error, allocator) or_return
+	return parsed_into_property(T, parsed, value, false, error, allocator)
+}
+
+// The property that `value` is, which `parsed` was parsed from. Without
+// `experimental_style`, constants that only experimental styles have become
+// their replacements, and expressions don't give such values.
+//
+// Takes ownership of `parsed`. False once `error` says why the value doesn't
+// convert. Returns memory from `allocator`, which `parsed` came from; free it
+// with `property_value_destroy`.
+@(private)
+@(require_results)
+parsed_into_property :: proc(
+	$T: typeid,
+	parsed: Parsed,
+	value: ^Convertible,
+	experimental_style: bool,
+	error: ^Convertible_Error,
+	allocator := context.allocator,
+) -> (
+	property: Property_Value(T),
+	ok: bool,
+) {
+	context.allocator = allocator
+	constant :: proc(value: T, experimental_style: bool, allocator: runtime.Allocator) -> Property_Value(T) {
+		value := value
+		if !experimental_style {
+			if fallback, replaced := value_converter_experimental_fallback(&value).?; replaced {
+				converted_value_destroy(&value, allocator)
+				return fallback
+			}
+		}
+		return value
+	}
 	switch p in parsed {
 	case Parsed_Undefined:
-		return {}, true
+		return Property_Value_Undefined{}, true
 	case Parsed_Constant:
-		if constant, converts := conversion_convert(T, value, error); converts {
-			return Property_Value(T)(constant), true
-		}
+		v := conversion_convert(T, value, error) or_return
+		return constant(v, experimental_style, allocator), true
 	case Parsed_Expression:
-		expression := property_expression_from_parts(T, p.expression, p.default_value, allocator)
+		// Feature values are known only at layout, often on a tile worker.
+		base := p.expression
+		base.experimental_style = experimental_style
+		expression := property_expression_from_parts(T, base, p.default_value, allocator)
 		// A literal with no value as `T`, such as NaN, stays an expression,
 		// which evaluates to the property's default.
 		if literal := expr_literal_value(&expression.base.expression.expr); literal != nil {
-			if constant, converts := from_expression_value(T, literal, allocator); converts {
+			if v, converts := value_converter_from_expression_value(T, literal, allocator); converts {
 				property_expression_destroy(&expression, allocator)
-				return Property_Value(T)(constant), true
+				return constant(v, experimental_style, allocator), true
 			}
 		}
-		return Property_Value(T)(expression), true
+		return expression, true
 	}
-	return {}, false
+	return
 }
 
 // How `convert_property_value` reads a property's value.

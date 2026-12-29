@@ -1,5 +1,6 @@
 package mln_style
 
+import "base:runtime"
 import "core:slice"
 import "core:strings"
 import "mln:support"
@@ -45,6 +46,8 @@ Property_Expression_Base :: struct {
 	captured_global_state: ^Shared_Global_State_Map, // Strong. nil: none.
 	global_state_refs:     ^Shared_Sorted_Set(string), // Strong. nil: none.
 	host_function_refs:    ^Shared_Sorted_Set(string), // Strong. nil: none.
+	// Whether the style accepts experimental values from this expression.
+	experimental_style:    bool,
 	use_integer_zoom:      bool,
 	global_state_pinned:   bool,
 	is_zoom_constant:      bool,
@@ -250,8 +253,10 @@ captured_global_state_read :: proc(r: ^mln_wire.Reader) -> (state: ^Shared_Globa
 property_expression_base_write :: proc(self: ^Property_Expression_Base, w: ^mln_wire.Writer) {
 	mln_wire.write(&shared_expression_type, self.expression, w)
 	captured_global_state_write(self.captured_global_state, w)
-	mln_wire.bool_write(&self.use_integer_zoom, w)
-	mln_wire.bool_write(&self.global_state_pinned, w)
+	mln_wire.writer_push(
+		w,
+		u8(self.use_integer_zoom) | u8(self.global_state_pinned) << 1 | u8(self.experimental_style) << 2,
+	)
 }
 
 // Reads what `property_expression_base_write` wrote, into memory from
@@ -269,8 +274,14 @@ property_expression_base_read :: proc(
 	base := property_expression_base_make(expression)
 	read: {
 		base.captured_global_state = captured_global_state_read(r) or_break read
-		base.use_integer_zoom = mln_wire.bool_read(bool, r) or_break read
-		base.global_state_pinned = mln_wire.bool_read(bool, r) or_break read
+		flags := mln_wire.reader_byte(r) or_break read
+		if flags > 0b111 {
+			mln_wire.reader_fail(r, "invalid property expression flags")
+			break read
+		}
+		base.use_integer_zoom = flags & 1 != 0
+		base.global_state_pinned = flags & 2 != 0
+		base.experimental_style = flags & 4 != 0
 		return base, true
 	}
 	property_expression_base_destroy(&base)
@@ -364,6 +375,7 @@ property_expression_inner_debug_format :: proc(b: ^strings.Builder, self: ^Prope
 	shared_refs_debug_format(b, self.global_state_refs)
 	strings.write_string(b, ", host_function_refs: ")
 	shared_refs_debug_format(b, self.host_function_refs)
+	write_flag(b, ", experimental_style: ", self.experimental_style)
 	write_flag(b, ", use_integer_zoom: ", self.use_integer_zoom)
 	write_flag(b, ", global_state_pinned: ", self.global_state_pinned)
 	write_flag(b, ", is_zoom_constant: ", self.is_zoom_constant)
@@ -553,11 +565,23 @@ property_expression_try_evaluate :: proc(
 	ok: bool,
 ) {
 	cx := property_expression_base_effective_context(&self.base, context_)
-	if value, ok = value_converter_evaluate(T, &self.base.expression.expr, &cx, allocator); ok {
-		return
+	// Drops a value that only experimental styles have.
+	allowed :: proc(self: ^Property_Expression(T), value: ^T, allocator: runtime.Allocator) -> bool {
+		if self.experimental_style || value_converter_experimental_fallback(value) == nil {
+			return true
+		}
+		converted_value_destroy(value, allocator)
+		return false
+	}
+	value, ok = value_converter_evaluate(T, &self.base.expression.expr, &cx, allocator)
+	if ok && allowed(self, &value, allocator) {
+		return value, true
 	}
 	if self.default_value != nil {
-		return value_converter_from_expression_value(T, self.default_value, allocator)
+		value, ok = value_converter_from_expression_value(T, self.default_value, allocator)
+		if ok && allowed(self, &value, allocator) {
+			return value, true
+		}
 	}
 	return {}, false
 }
@@ -599,8 +623,12 @@ property_expression_possible_outputs :: proc(
 	return from_expression_values(T, outputs, allocator)
 }
 
-// The same expression (by value), whatever else was set on either.
+// The same expression (by value) that accepts the same values, whatever else
+// was set on either.
 @(require_results)
 property_expression_equal :: proc(a, b: ^Property_Expression($T)) -> bool {
-	return expr_equal(&a.inner.expression.expr, &b.inner.expression.expr)
+	return(
+		a.inner.experimental_style == b.inner.experimental_style &&
+		expr_equal(&a.inner.expression.expr, &b.inner.expression.expr) \
+	)
 }

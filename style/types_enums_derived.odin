@@ -33,17 +33,23 @@ layer_blend_type_debug_names := [Layer_Blend_Type]string {
 // The name logs and errors print for each member.
 @(rodata)
 fill_extrusion_roof_shape_type_debug_names := [Fill_Extrusion_Roof_Shape_Type]string {
-	.Flat        = "Flat",
-	.Skillion    = "Skillion",
-	.Gabled      = "Gabled",
-	.Hipped      = "Hipped",
-	.Half_Hipped = "HalfHipped",
-	.Pyramidal   = "Pyramidal",
-	.Mansard     = "Mansard",
-	.Gambrel     = "Gambrel",
-	.Saltbox     = "Saltbox",
-	.Round       = "Round",
-	.Dome        = "Dome",
+	.Flat              = "Flat",
+	.Skillion          = "Skillion",
+	.Gabled            = "Gabled",
+	.Hipped            = "Hipped",
+	.Half_Hipped       = "HalfHipped",
+	.Pyramidal         = "Pyramidal",
+	.Mansard           = "Mansard",
+	.Gambrel           = "Gambrel",
+	.Saltbox           = "Saltbox",
+	.Round             = "Round",
+	.Dome              = "Dome",
+	.Side_Hipped       = "SideHipped",
+	.Side_Half_Hipped  = "SideHalfHipped",
+	.Double_Saltbox    = "DoubleSaltbox",
+	.Quadruple_Saltbox = "QuadrupleSaltbox",
+	.Cone              = "Cone",
+	.Onion             = "Onion",
 }
 
 // The name logs and errors print for each member.

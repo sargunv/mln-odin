@@ -1378,6 +1378,52 @@ layer_type_entry_read_style :: proc(
 	return &layer_style_box(value, context.allocator).erased_layer_style, true
 }
 
+// Sets the layout property `name`, the roof shape of a `fill-extrusion` layer,
+// in a style with experimental features, where it accepts additional values.
+// `known` is false for another type's style or another scope's property; else
+// `err` says why the value doesn't convert (nil for success; its message is in
+// temp memory).
+@(private)
+set_experimental_roof_shape :: proc(
+	style: ^^Erased_Layer_Style,
+	name: string,
+	scope: Maybe(Property_Scope),
+	value: ^Convertible,
+	functions: ^Functions,
+) -> (
+	err: Maybe(Convertible_Error),
+	known: bool,
+) {
+	// The new value is the style data's, so it comes from its block's allocator.
+	allocator := style^.owner.allocator
+	context.allocator = allocator
+	slot := Erased_Slot(Fill_Extrusion){style}
+	current := erased_slot_get(&slot)
+	if current == nil {
+		return
+	}
+	table := properties_table(Layer_Style(Fill_Extrusion))
+	property := property_table_find(table, name, scope) or_return
+	shape, parse_err := property_value_parse(
+		Property_Value(Fill_Extrusion_Roof_Shape_Type),
+		value,
+		property_table_info(table, property),
+		functions,
+		true,
+	)
+	if parse_err != nil {
+		return parse_err, true
+	}
+	if property_value_equal(&shape, &current.layout.fill_extrusion_roof_shape) {
+		property_value_destroy(&shape)
+		return nil, true
+	}
+	target := &erased_slot_make_unique(&slot).layout.fill_extrusion_roof_shape
+	property_value_destroy(target)
+	target^ = shape
+	return nil, true
+}
+
 // An erased style that is a `Layer_Style(T)`, as the slot that property changes
 // copy and change it in (what the property table's `set_property` takes).
 @(private)
