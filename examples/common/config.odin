@@ -11,3 +11,6 @@ HAS_METAL :: FEATURE_METAL && ODIN_OS == .Darwin
 
 // Whether this build draws with Vulkan: the engine's maps do.
 HAS_VULKAN :: mln_engine.HAS_VULKAN
+
+// Whether this build draws with Direct3D 12: the engine's maps do.
+HAS_D3D12 :: mln_engine.HAS_D3D12

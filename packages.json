@@ -1549,6 +1549,7 @@
     "layer": 8,
     "rust_sources": ["examples/common (mln_example_common)"],
     "depends_on": [
+      "backends/d3d12",
       "backends/metal",
       "backends/vulkan",
       "builtins",

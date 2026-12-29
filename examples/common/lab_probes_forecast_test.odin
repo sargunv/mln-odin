@@ -2,13 +2,14 @@
 #+private file
 package mln_examples_common
 
-@(require) import "core:fmt" // feature: metal, vulkan
-@(require) import "core:slice" // feature: metal, vulkan
+@(require) import "core:fmt" // feature: metal, vulkan, d3d12
+@(require) import "core:slice" // feature: metal, vulkan, d3d12
 import "core:strings"
 import "core:testing"
+@(require) import mln_d3d12 "mln:backends/d3d12" // feature: d3d12
 @(require) import mln_mtl "mln:backends/metal" // feature: metal
 import mln_engine "mln:engine"
-@(require) import mln_gfx "mln:gfx" // feature: metal, vulkan
+@(require) import mln_gfx "mln:gfx" // feature: metal, vulkan, d3d12
 import mln_style "mln:style"
 import "mln:support/testkit"
 
@@ -143,7 +144,7 @@ lab__probes__forecast__tests__forecast_publishes_dynamic_frames_without_editing_
 	testing.expect_value(t, len(next_hour.parameters.image_frames.image_frames), len(ICONS) + 1)
 }
 
-when HAS_METAL || HAS_VULKAN {
+when HAS_METAL || HAS_VULKAN || HAS_D3D12 {
 	@(test)
 	lab__probes__forecast__tests__a_gpu_map_draws_the_icons_and_pattern_from_one_shared_texture :: proc(
 		t: ^testing.T,
@@ -164,6 +165,12 @@ when HAS_METAL || HAS_VULKAN {
 			if vulkan_device, has_vulkan := vulkan_test_device(t); has_vulkan {
 				expect_one_animated_texture(t, "vulkan", vulkan_device)
 				expect_no_validation_messages(t)
+			}
+		}
+		when HAS_D3D12 {
+			d3d12_device, d3d12_err := mln_d3d12.device_make(nil)
+			if testing.expectf(t, d3d12_err == nil, "a D3D12 device: %s", d3d12_err.message) {
+				expect_one_animated_texture(t, "d3d12", d3d12_device)
 			}
 		}
 	}

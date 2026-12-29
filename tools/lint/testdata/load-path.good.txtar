@@ -43,12 +43,16 @@ package mln_engine
 CORPUS :: #load("testdata/corpus.tsv", string)
 -- upstream/crates/core/engine/src/sheet.rs --
 const SHADER: &str = include_str!(concat!(env!("OUT_DIR"), "/sheet.metal"));
+const SHADER_HLSL: &str = include_str!(concat!(env!("OUT_DIR"), "/sheet.hlsl"));
 -- engine/sheet.metal --
+// generated
+-- engine/sheet.hlsl --
 // generated
 -- engine/sheet.odin --
 package mln_engine
 
 SHADER :: #load("sheet.metal", string)
+SHADER_HLSL :: #load("sheet.hlsl", string)
 -- engine/unmapped.odin --
 package mln_engine
 
