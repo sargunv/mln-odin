@@ -83,6 +83,28 @@ payload__tests__large_arrays_travel_beside_the_message :: proc(t: ^testing.T) {
 	testing.expect(t, message_equal(&read, &expected))
 }
 
+@(test)
+payload__tests__plain_values_require_whole_elements :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	inline := Reader {
+		bytes = {0, 3, 1, 2, 3},
+	}
+	_, ok := pod_read([dynamic]u16, &inline)
+	testing.expect(t, !ok)
+
+	list := make([dynamic]Payload)
+	append(&list, slice.clone_to_dynamic([]u8{1, 2, 3}))
+	payloads := payloads_from_dynamic(list)
+	defer payloads_destroy(&payloads)
+	parts := [?]any{payloads}
+	external := Reader {
+		bytes    = {1, 0},
+		context_ = parts[:],
+	}
+	_, ok = pod_read([dynamic]u16, &external)
+	testing.expect(t, !ok)
+}
+
 // A message that refers to a payload it doesn't have is malformed.
 @(test)
 payload__tests__missing_payloads_are_errors :: proc(t: ^testing.T) {

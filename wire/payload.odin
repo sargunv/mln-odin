@@ -15,7 +15,7 @@ package mln_wire
 // process reads without a copy. In a browser the payloads go to another module, so each
 // array is copied out of the module's memory once, into the JavaScript array that is
 // transferred (`Host_Bytes`), and the other module reads them as the arrays they arrived
-// in. Each field copies its array into the module's memory, but for `pod_read_payload`
+// in. Each field copies its array into the module's memory, but for `pod_read_values`
 // and `raw_read`, whose callers can keep it where it is. A decoded image can travel as an
 // `ImageBitmap` (`bitmap_write`), which only payloads carry.
 
@@ -275,15 +275,21 @@ write_shared :: proc(bytes_: ^Shared_Bytes, w: ^Writer) {
 	write_inline(bytes_.bytes[:], w)
 }
 
-// Reads what `write` wrote. Bytes in the message are copied into memory
-// from `context.allocator`.
+// An array as it arrived. Bytes in the message can be copied straight to their
+// destination.
 @(private = "file")
-read_payload :: proc(r: ^Reader) -> (payload: Payload, ok: bool) {
+Array :: union #no_nil {
+	[]u8, // Borrowed: valid while the message lives.
+	Payload, // Owned.
+}
+
+// Reads what `write` wrote.
+@(private = "file")
+read_array :: proc(r: ^Reader) -> (array: Array, ok: bool) {
 	switch reader_byte(r) or_return {
 	case 0:
 		len_ := reader_length(r) or_return
-		taken := reader_take(r, len_) or_return
-		return slice.clone_to_dynamic(taken), true
+		return reader_take(r, len_) or_return, true
 	case 1:
 		index := reader_varint(r) or_return
 		if payloads, found := context_part(r.context_, Payloads); found && index < u64(len(payloads.slots)) {
@@ -298,6 +304,19 @@ read_payload :: proc(r: ^Reader) -> (payload: Payload, ok: bool) {
 		reader_fail_tag(r)
 		return
 	}
+}
+
+// Reads what `write` wrote. Bytes in the message are copied into memory
+// from `context.allocator`.
+@(private = "file")
+read_payload :: proc(r: ^Reader) -> (payload: Payload, ok: bool) {
+	switch array in read_array(r) or_return {
+	case []u8:
+		return slice.clone_to_dynamic(array), true
+	case Payload:
+		return array, true
+	}
+	return
 }
 
 // Reads an array's bytes: not a bitmap.
@@ -388,33 +407,62 @@ pod_write :: proc(self: ^[dynamic]$T, w: ^Writer) {
 
 // Reads into memory from `context.allocator`.
 pod_read :: proc($D: typeid/[dynamic]$T, r: ^Reader) -> (value: D, ok: bool) {
-	return payload_into_values(pod_read_payload(T, r) or_return, T), true
+	read := pod_read_values(T, r) or_return
+	switch &values in read {
+	case [dynamic]T:
+		return values, true
+	case Host_Bytes:
+		defer host_bytes_destroy(&values)
+		return host_bytes_to_list(&values, T), true
+	}
+	return
 }
 
-// The values whose bytes these are, a whole number of them, in memory from
-// `allocator`. Takes ownership of `p`.
-@(require_results)
-payload_into_values :: proc(p: Payload, $T: typeid, allocator := context.allocator) -> [dynamic]T {
-	p := p
-	if host, is_host := &p.(Host_Bytes); is_host {
-		defer host_bytes_destroy(host)
-		return host_bytes_to_list(host, T, allocator)
+// Plain values, in memory or in the JavaScript array they arrived in.
+Pod_Values :: union($T: typeid) #no_nil {
+	[dynamic]T, // Owned.
+	Host_Bytes, // Owned.
+}
+
+// Reads what `pod_write` wrote: a copy in memory from `context.allocator`, or
+// the JavaScript array, left where it is.
+pod_read_values :: proc($T: typeid, r: ^Reader) -> (values: Pod_Values(T), ok: bool) where size_of(T) > 0 {
+	whole :: proc(r: ^Reader, len_: int) -> bool {
+		if len_ % size_of(T) != 0 {
+			reader_fail(r, "bytes that are not a whole number of values")
+			return false
+		}
+		return true
 	}
-	bytes_ := payload_into_bytes(p, allocator)
-	defer delete(bytes_)
+	array := read_array(r) or_return
+	bytes_: []u8
+	switch &source in array {
+	case []u8:
+		bytes_ = source
+	case Payload:
+		switch &payload in source {
+		case [dynamic]u8:
+			bytes_ = payload[:]
+		case ^Shared_Bytes:
+			bytes_ = payload.bytes[:]
+		case Host_Bytes:
+			if !whole(r, payload.len) {
+				host_bytes_destroy(&payload)
+				return
+			}
+			return payload, true
+		case ^Host_Bitmap:
+			payload_destroy(&source)
+			reader_fail(r, "an image where bytes belong")
+			return
+		}
+	}
+	defer if payload, is_external := &array.(Payload); is_external {
+		payload_destroy(payload)
+	}
+	whole(r, len(bytes_)) or_return
 	// Copied, as the bytes that arrived may not have `T`'s alignment.
-	values := make([dynamic]T, len(bytes_) / size_of(T), allocator)
-	copy(slice.to_bytes(values[:]), bytes_[:])
-	return values
-}
-
-// The values' bytes as they arrived, a whole number of `T`s.
-pod_read_payload :: proc($T: typeid, r: ^Reader) -> (payload: Payload, ok: bool) {
-	payload = read_bytes(r) or_return
-	if payload_len(&payload) % size_of(T) != 0 {
-		payload_destroy(&payload)
-		reader_fail(r, "bytes that are not a whole number of values")
-		return
-	}
-	return payload, true
+	copied := make([dynamic]T, len(bytes_) / size_of(T))
+	copy(slice.to_bytes(copied[:]), bytes_)
+	return copied, true
 }

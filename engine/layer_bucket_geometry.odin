@@ -246,11 +246,13 @@ geometry_list_read :: proc($G: typeid/Geometry_List($T), r: ^mln_wire.Reader) ->
 
 @(private = "file")
 data_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (data: Data(T), ok: bool) {
-	payload := mln_wire.pod_read_payload(T, r) or_return
-	if host, is_host := payload.(mln_wire.Host_Bytes); is_host {
-		return host, true
+	switch values in mln_wire.pod_read_values(T, r) or_return {
+	case [dynamic]T:
+		return values, true
+	case mln_wire.Host_Bytes:
+		return values, true
 	}
-	return mln_wire.payload_into_values(payload, T), true
+	return
 }
 
 // The geometry of a tile's buckets in the context's stores, by the key of
