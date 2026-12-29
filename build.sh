@@ -80,8 +80,8 @@
 # The suites, and what each needs. A run in which no test ran fails. With
 # --compare, expression-test and render-test instead pass exactly when every test
 # has its outcome in a recorded run of Rust's: expression.json, and
-# render-macos-metal.json, render-macos-vulkan.json, render-linux-vulkan.json or
-# render-windows-d3d12.json, in <collection>/tools/parity/testdata/rust.
+# render-macos-metal.json, render-macos-vulkan.json, render-linux-vulkan.json,
+# render-android-opengl.json or render-windows-d3d12.json, in <collection>/tools/parity/testdata/rust.
 #   expression-test  the style spec's and mln-rs's expression tests through
 #       tools/expression_test/main; passes when every failure is in
 #       upstream/tools/expression-test/expected_failures.txt. Needs the style
@@ -89,7 +89,7 @@
 #       Arguments: [--filter <substring>] [--verbose].
 #   render-test      the render and query tests on the backend MLN_RENDER_BACKEND
 #       names, metal (macOS's default), d3d12 (Windows'), vulkan (elsewhere's), or gl
-#       or gl-desktop (OpenGL ES or OpenGL, on Linux), through
+#       (OpenGL ES, on Linux and Android) or gl-desktop (OpenGL, on Linux), through
 #       tools/render_test/main with <system>-<backend>.json of
 #       upstream/tools/render-test/manifests unless --manifest names another. Needs
 #       the style spec's data, a device of the backend, and `--output <dir>`. Vulkan
@@ -104,7 +104,7 @@
 #       upstream/tools/c-abi-test against this tree's dylib on Metal, compared case
 #       by case with the Rust library's outcomes, c-abi.json beside those two: a
 #       difference fails it, a case both libraries fail does not. On Vulkan, on Linux or
-#       with MLN_RENDER_BACKEND=vulkan, and on OpenGL, on Linux with
+#       with MLN_RENDER_BACKEND=vulkan, and on OpenGL, on Linux or Android with
 #       MLN_RENDER_BACKEND=gl, compared with nothing: any failure fails it. Needs CMake
 #       3.25, a C23 and C++23 compiler, the Vulkan headers and loader (`mise
 #       bootstrap packages apply`), and the network for CMake's first configure,
@@ -120,7 +120,8 @@
 #
 # With --android, test, render-test, expression-test and c-abi-test build for Android and run on
 # a device in the process of a Java VM, as an app's code does (tools/android_test_host), the render
-# suite with android-vulkan.json, and the C ABI suite on Vulkan. MLN_ANDROID_DEVICE names the device as adb does; by default
+# suite with android-vulkan.json, or with MLN_RENDER_BACKEND=gl android-opengl.json, and the C
+# ABI suite on the same backend. MLN_ANDROID_DEVICE names the device as adb does; by default
 # it is an emulator called mln-odin, which is made when it is missing and stays running. The
 # files that the tests read are copied to the device, and the reports go to <out>/android.
 # Building for Android needs the SDK of ANDROID_HOME, by default Android Studio's, with the
@@ -2136,7 +2137,7 @@ cmd_c_abi_test() {
 	if [ "${1:-}" = --android ]; then
 		android_device c-abi-test
 		android=--android
-		ANDROID_FLAGS=$(android_flags "$ANDROID_ARCH") ANDROID_ABI=$abi MLN_RENDER_BACKEND=vulkan
+		ANDROID_FLAGS=$(android_flags "$ANDROID_ARCH") ANDROID_ABI=$abi MLN_RENDER_BACKEND=${MLN_RENDER_BACKEND:-vulkan}
 		export ADB ANDROID_DEVICE ANDROID_DIR ANDROID_TOOLS ANDROID_MINIMUM ANDROID_FLAGS ANDROID_ABI MLN_RENDER_BACKEND
 		shift
 	fi

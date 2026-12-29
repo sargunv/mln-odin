@@ -51,10 +51,12 @@ That is the gate on macOS. The other systems have less:
   there with mln-rs when each runs alone.
 - **iOS.** It draws with Metal. The tests and the render suite run in the
   simulator ([iOS](#ios)), and nothing has run on an iPhone.
-- **Android.** The C library draws with Vulkan. The tests and the suites run on
-  the emulator ([Android](#android)). Maps load over HTTP with Android's
-  `HttpURLConnection`, fonts are found with its font matcher, its ICU sorts and
-  formats, and the library's log goes to logcat. There is no offline database.
+- **Android.** Vulkan is the default, and OpenGL ES is on too. Maps draw into the
+  app's window at the pace of Android's choreographer, or into hardware buffers that
+  the app takes. The tests and the suites run on the emulator
+  ([Android](#android)). Maps load over HTTP with Android's `HttpURLConnection`,
+  fonts are found with its font matcher, its ICU sorts and formats, and the
+  library's log goes to logcat. There is no offline database.
 - **Windows**, on x86-64. The libraries and the C library build, and their tests
   run. Vulkan is the default and Direct3D 12 is on too. The render suite with
   Direct3D 12 and the C ABI suite with Vulkan end as mln-rs's do there, test by
@@ -358,7 +360,14 @@ The process of a Java VM ends with the first test that hangs or whose assertion
 fails, as Android ends no thread from another. The runner reports that test and
 runs the rest again, but the text of that failure is lost.
 
-In the C ABI suite the cases fail that need a cache database.
+The emulator's OpenGL ES draws the edges of fill extrusions a pixel off in most of the
+42 render tests that fail there, as they do with mln-rs:
+`--compare tools/parity/testdata/rust/render-android-opengl.json` passes when every
+test ends as mln-rs's did.
+
+In the C ABI suite the cases fail that need a cache database, and with OpenGL the six
+that draw to a surface of the suite's graphics fixture, which makes Android windows
+only with Vulkan.
 
 ## Browsers
 

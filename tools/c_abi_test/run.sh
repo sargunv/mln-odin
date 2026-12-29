@@ -21,9 +21,9 @@
 #   runner arguments   passed on, such as `--jobs 4`
 #
 # MLN_RENDER_BACKEND names the backend, metal (macOS alone, and its default), vulkan
-# (Linux's and Windows' default) or gl (Linux alone, OpenGL on EGL), which this tree's
-# library is then built with too. ODIN names the compiler of the runner and this tree's library (default odin on
-# PATH).
+# (elsewhere's default) or gl (Linux and Android, OpenGL on EGL), which this tree's
+# library is then built with too. ODIN names the compiler of the runner and this tree's
+# library (default odin on PATH).
 #
 # Without --compare, it exits non-zero when any case fails or any exit program
 # doesn't pass, as the runner does. Needs CMake 3.25 or later (cmake on PATH,
@@ -111,7 +111,10 @@ metal)
 	;;
 vulkan) defines="-define:MLN_ENGINE_VULKAN=true -define:MLN_GFX_SPIRV=true" ;;
 gl)
-	[ "$SYSTEM" = Linux ] || die "only Linux has OpenGL on EGL"
+	case $SYSTEM in
+	Linux | Android) ;;
+	*) die "only Linux and Android have OpenGL on EGL" ;;
+	esac
 	defines="-define:MLN_ENGINE_GL=true -define:MLN_GFX_GLSL_ES=true"
 	;;
 *) die "MLN_RENDER_BACKEND is $backend, and the suite runs on metal, vulkan and gl" ;;

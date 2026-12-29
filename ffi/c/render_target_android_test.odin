@@ -5,15 +5,15 @@ package mln_ffi_c
 
 // Tests of render_target.odin's Android window target.
 
-@(require) import "core:c" // feature: vulkan
-@(require) import "core:fmt" // feature: vulkan
-@(require) import "core:sync" // feature: vulkan
-@(require) import "core:testing" // feature: vulkan
+@(require) import "core:c" // feature: vulkan, gl
+@(require) import "core:fmt" // feature: vulkan, gl
+@(require) import "core:sync" // feature: vulkan, gl
+@(require) import "core:testing" // feature: vulkan, gl
 
-@(require) import "mln:support" // feature: vulkan
-@(require) import "mln:support/testkit" // feature: vulkan
+@(require) import "mln:support" // feature: vulkan, gl
+@(require) import "mln:support/testkit" // feature: vulkan, gl
 
-when FEATURE_VULKAN {
+when FEATURE_VULKAN || FEATURE_GL {
 	foreign import media "system:mediandk"
 
 	Image_Reader :: struct {}
@@ -41,11 +41,31 @@ when FEATURE_VULKAN {
 
 	// A map presents its frames to an Android window, here the one of an image reader, which
 	// a test without an activity can make and read.
-	@(test)
-	port__render_target__a_map_presents_its_frames_to_an_android_window :: proc(t: ^testing.T) {
-		testkit.begin(t)
-		if !testkit.require_device(t, has_device()) do return
+	when FEATURE_VULKAN {
+		@(test)
+		port__render_target__a_map_presents_its_frames_to_an_android_window :: proc(t: ^testing.T) {
+			testkit.begin(t)
+			present_to_window(t, .VULKAN)
+		}
+	}
+
+	when FEATURE_GL {
+		@(test)
+		port__render_target__a_map_presents_its_frames_to_an_android_window_with_opengl :: proc(t: ^testing.T) {
+			testkit.begin(t)
+			present_to_window(t, .OPEN_GL)
+		}
+	}
+
+	present_to_window :: proc(t: ^testing.T, backend: mln_render_backend) {
 		context.allocator = support.process_allocator()
+		device_options := sized(mln_gpu_device_options)
+		device_options.fields = {.BACKEND}
+		device_options.backend = backend
+		device: mln_gpu_device
+		made_device := _export_mln_gpu_device_create(&device_options, &device, nil)
+		if !testkit.require_device(t, made_device == .OK) do return
+		defer tests_dispose(device)
 		reader: ^Image_Reader
 		made := AImageReader_newWithUsage(
 			32,
@@ -83,7 +103,7 @@ when FEATURE_VULKAN {
 		}
 		options := tests_attach_options()
 		attached := waiter_make()
-		status_ = _export_mln_map_attach_target(map_, &target, NULL, &options, &attached.descriptor, nil)
+		status_ = _export_mln_map_attach_target(map_, &target, device, &options, &attached.descriptor, nil)
 		fmt.assertf(status_ == .OK, "mln_map_attach_target(): %v", status_)
 		testing.expect_value(t, waiter_status(attached), mln_status.OK)
 
