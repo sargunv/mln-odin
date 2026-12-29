@@ -167,11 +167,18 @@ port__expression__locale__collator__resolves_a_tag_to_its_base :: proc(t: ^testi
 	if !testkit.require_service(t, HAS_LOCALE_SERVICES, "locale services") {
 		return
 	}
+	// Android's ICU takes no underscore in a tag, so this one names the default locale.
+	underscored := "en-GB"
+	when ODIN_PLATFORM_SUBTARGET == .Android {
+		default := collator(t, "", false, false)
+		defer locale_collator_destroy(&default)
+		underscored = default.collator.resolved_locale
+	}
 	cases := [?][2]string {
 		{"zh-Hant-TW", "zh-Hant-TW"},
 		{"sr-Latn-RS", "sr-Latn-RS"},
 		{"en-US-u-kn-false-co-phonebk", "en-US-u-kn-false"},
-		{"en_GB", "en-GB"},
+		{"en_GB", underscored},
 		{"es-419", "es-419"},
 		{"en-US-x-u-kn", "en-US"},
 		{"th-TH-u-nu-thai", "th-TH"},

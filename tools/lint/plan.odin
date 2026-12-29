@@ -46,6 +46,7 @@ unaliased_imports := [?]string {
 	"sys/darwin",
 	"sys/fontconfig",
 	"sys/icu",
+	"sys/jni",
 	"sys/platform",
 	"sys/sqlite3",
 	"sys/x11",

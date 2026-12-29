@@ -64,6 +64,12 @@
     "depends_on": ["support", "sys/platform"]
   },
   {
+    "dir": "sys/jni",
+    "kind": "support",
+    "layer": 1,
+    "depends_on": ["sys/platform"]
+  },
+  {
     "dir": "sys/x11",
     "kind": "support",
     "layer": 1,
@@ -641,6 +647,7 @@
       "support",
       "support/testkit",
       "sys/icu",
+      "sys/jni",
       "sys/platform",
       "sys/web",
       "third_party/cheap_ruler",

@@ -199,6 +199,9 @@ paper can differ in the last one.
   system alone. `x_stub.odin` has the same names for the systems without such a
   file, and starts with a line `#+build !<os>` for each that has one. Files that
   serve every Unix end in `_unix`, with a `#+build` tag that lists the systems.
+- Android is Odin's Linux with a subtarget: `x_android.odin` starts with
+  `#+build linux:android`, and `x_linux.odin` with `#+build !linux:android` where
+  Android has a file of its own. Java is called through `sys/jni`.
 - A test file of one system starts with `#+build <os>`, since Odin reads no
   system from a name that ends in `_test`.
 

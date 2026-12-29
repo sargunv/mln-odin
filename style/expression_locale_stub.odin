@@ -1,6 +1,6 @@
 #+build !darwin
 #+build !js
-#+build !linux, linux:android
+#+build !linux
 package mln_style
 
 import "core:slice"
