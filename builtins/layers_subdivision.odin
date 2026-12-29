@@ -1,5 +1,6 @@
 package mln_builtins
 
+import "base:runtime"
 import "core:math"
 import "core:math/linalg"
 import "core:slice"
@@ -160,7 +161,7 @@ subdivide_mesh :: proc(
 ) {
 	subdivider := Subdivider {
 		vertices    = make([dynamic][2]i16, allocator),
-		indices     = make(map[u32]u32, allocator),
+		allocator   = allocator,
 		granularity = granularity,
 		cell_size   = f64(mln_style.EXTENT) / f64(granularity),
 	}
@@ -250,22 +251,54 @@ subdivide_mesh :: proc(
 @(private = "file")
 Subdivider :: struct {
 	vertices:    [dynamic][2]i16, // Owned.
-	// The index of the vertex at each position.
-	indices:     map[u32]u32, // Owned.
+	// The first vertex at each position, by the position's hash: its index plus
+	// one, or 0 for a free slot. At least half of the slots are free, and there
+	// are none yet or a power of two. A map of positions would hold the vertices
+	// once more, and spend most of the splitting's time.
+	slots:       []u32, // Owned.
 	granularity: u32,
 	cell_size:   f64,
+	allocator:   runtime.Allocator,
 }
 
 @(private = "file")
 subdivider_destroy :: proc(self: ^Subdivider) {
 	delete(self.vertices)
-	delete(self.indices)
+	delete(self.slots, self.allocator)
 	self^ = {}
 }
 
+// The slot of the first vertex at `p`, or the free one where it goes. Valid
+// until the next vertex is added.
 @(private = "file", require_results)
-subdivider_key :: proc(p: [2]i16) -> u32 {
-	return (u32(u16(p.x)) << 16) | u32(u16(p.y))
+subdivider_slot :: proc(self: ^Subdivider, p: [2]i16) -> ^u32 {
+	key := (u32(u16(p.x)) << 16) | u32(u16(p.y))
+	mask := len(self.slots) - 1
+	// The product's upper bits depend on all of the key's.
+	at := int(u64(key) * 0x9e37_79b9_7f4a_7c15 >> 32)
+	for {
+		slot := &self.slots[at & mask]
+		if slot^ == 0 || self.vertices[slot^ - 1] == p {
+			return slot
+		}
+		at += 1
+	}
+}
+
+// Makes room in the slots for one more vertex.
+@(private = "file")
+subdivider_reserve_slot :: proc(self: ^Subdivider) {
+	if 2 * (len(self.vertices) + 1) <= len(self.slots) {
+		return
+	}
+	old := self.slots
+	self.slots = make([]u32, max(2 * len(old), 64), self.allocator)
+	for held in old {
+		if held != 0 {
+			subdivider_slot(self, self.vertices[held - 1])^ = held
+		}
+	}
+	delete(old, self.allocator)
 }
 
 // The index of the vertex at `p`, rounded to tile coordinates, which
@@ -275,23 +308,25 @@ subdivider_index :: proc(self: ^Subdivider, p: [2]f64) -> u32 {
 	// Every point is a tile coordinate, or within a triangle of them,
 	// so the casts never saturate.
 	p := [2]i16{support.saturating_cast(i16, support.round(p.x)), support.saturating_cast(i16, support.round(p.y))}
-	_, index, just_inserted, _ := map_entry(&self.indices, subdivider_key(p))
-	if just_inserted {
+	subdivider_reserve_slot(self)
+	slot := subdivider_slot(self, p)
+	if slot^ == 0 {
 		append(&self.vertices, p)
-		index^ = u32(len(self.vertices) - 1)
+		slot^ = u32(len(self.vertices))
 	}
-	return index^
+	return slot^ - 1
 }
 
 // Adds a vertex at `p`, even if there is one there already, which
 // `subdivider_index` then finds if it is the first.
 @(private = "file")
 subdivider_push :: proc(self: ^Subdivider, p: [2]i16) -> u32 {
+	subdivider_reserve_slot(self)
+	slot := subdivider_slot(self, p)
 	append(&self.vertices, p)
 	index := u32(len(self.vertices) - 1)
-	_, held, just_inserted, _ := map_entry(&self.indices, subdivider_key(p))
-	if just_inserted {
-		held^ = index
+	if slot^ == 0 {
+		slot^ = index + 1
 	}
 	return index
 }
@@ -534,21 +569,23 @@ subdivider_outline :: proc(
 // would find the moved one again at its old position.
 @(private = "file")
 subdivider_move_off_pole_rows :: proc(self: ^Subdivider) {
+	on_pole :: proc(p: [2]i16) -> bool {
+		return p.y == mln_engine.GLOBE_NORTH_POLE_Y || p.y == mln_engine.GLOBE_SOUTH_POLE_Y
+	}
+	// Those already where one moves to come first.
+	slice.zero(self.slots)
+	for vertex, index in self.vertices {
+		if slot := subdivider_slot(self, vertex); !on_pole(vertex) && slot^ == 0 {
+			slot^ = u32(index) + 1
+		}
+	}
 	for &vertex, index in self.vertices {
-		moved: i16
-		switch vertex.y {
-		case mln_engine.GLOBE_NORTH_POLE_Y:
-			moved = mln_engine.GLOBE_NORTH_POLE_Y + 1
-		case mln_engine.GLOBE_SOUTH_POLE_Y:
-			moved = mln_engine.GLOBE_SOUTH_POLE_Y - 1
-		case:
+		if !on_pole(vertex) {
 			continue
 		}
-		delete_key(&self.indices, subdivider_key(vertex))
-		vertex.y = moved
-		_, held, just_inserted, _ := map_entry(&self.indices, subdivider_key(vertex))
-		if just_inserted {
-			held^ = u32(index)
+		vertex.y += 1 if vertex.y == mln_engine.GLOBE_NORTH_POLE_Y else -1
+		if slot := subdivider_slot(self, vertex); slot^ == 0 {
+			slot^ = u32(index) + 1
 		}
 	}
 }
