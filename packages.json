@@ -147,6 +147,13 @@
     "test_only": ["support/testkit"]
   },
   {
+    "dir": "third_party/gpu_allocator",
+    "kind": "dep",
+    "layer": 1,
+    "depends_on": ["support", "support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
     "dir": "third_party/httpdate",
     "kind": "dep",
     "layer": 1,

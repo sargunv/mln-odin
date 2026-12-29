@@ -1808,6 +1808,11 @@ third_party/glam/lib_test.odin	glam 0.34.3 tests/vec2.rs	MIT OR Apache-2.0
 third_party/glam/lib_test.odin	glam 0.34.3 tests/vec3.rs	MIT OR Apache-2.0
 third_party/glam/lib_test.odin	glam 0.34.3 tests/vec4.rs	MIT OR Apache-2.0
 third_party/glam/neon.odin	glam 0.34.3 src/neon.rs	MIT OR Apache-2.0
+third_party/gpu_allocator/free_list.odin	gpu-allocator 0.28.0 src/allocator/free_list_allocator/mod.rs	MIT OR Apache-2.0
+third_party/gpu_allocator/lib.odin	gpu-allocator 0.28.0 src/lib.rs	MIT OR Apache-2.0
+third_party/gpu_allocator/lib.odin	gpu-allocator 0.28.0 src/allocator/mod.rs	MIT OR Apache-2.0
+third_party/gpu_allocator/lib.odin	gpu-allocator 0.28.0 src/result.rs	MIT OR Apache-2.0
+third_party/gpu_allocator/vulkan.odin	gpu-allocator 0.28.0 src/vulkan/mod.rs	MIT OR Apache-2.0
 third_party/harfrust/aat.odin	harfrust 0.15.0 src/aat/mod.rs	MIT
 third_party/harfrust/aat_2.odin	harfrust 0.15.0 src/aat/mod.rs	MIT
 third_party/harfrust/aat_common.odin	harfrust 0.15.0 src/aat/common.rs	MIT
@@ -2949,6 +2954,7 @@ geo-straight-skeleton	0.1.1	MIT OR Apache-2.0	third_party/geo_straight_skeleton/
 geo-types	0.7.21	MIT OR Apache-2.0	third_party/geo_types/LICENSE-APACHE third_party/geo_types/LICENSE-MIT	
 geojson	1.0.0	MIT OR Apache-2.0	third_party/geojson/LICENSE-APACHE third_party/geojson/LICENSE-MIT	
 glam	0.34.3	MIT OR Apache-2.0	third_party/glam/LICENSE-APACHE third_party/glam/LICENSE-MIT	
+gpu-allocator	0.28.0	MIT OR Apache-2.0	third_party/gpu_allocator/LICENSE-APACHE third_party/gpu_allocator/LICENSE-MIT	
 harfrust	0.15.0	MIT	third_party/harfrust/LICENSE	
 hilbert_2d	1.1.0	MIT OR Apache-2.0	third_party/mlt_core/licenses/hilbert_2d/LICENSE-APACHE third_party/mlt_core/licenses/hilbert_2d/LICENSE-MIT	
 httpdate	1.0.3	MIT OR Apache-2.0	third_party/httpdate/LICENSE-APACHE third_party/httpdate/LICENSE-MIT	
