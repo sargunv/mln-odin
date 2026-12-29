@@ -22,7 +22,7 @@
 // - sessions.odin
 // - surfaces.odin
 // - teardown.odin
-// - video_sources.odin (feature: video)
+// - video_sources*.odin (feature: video)
 // - vulkan_host.odin: the Vulkan objects of a host that wraps its own device
 //   (feature: vulkan)
 package mln_ffi_runtime_tests_integration

@@ -1343,6 +1343,7 @@ ffi/runtime/tests/integration/support_lends.odin	ffi/runtime/tests/support/lends
 ffi/runtime/tests/integration/surfaces.odin	ffi/runtime/tests/surfaces.rs	
 ffi/runtime/tests/integration/teardown.odin	ffi/runtime/tests/teardown.rs	
 ffi/runtime/tests/integration/video_sources.odin	ffi/runtime/tests/video_sources.rs	
+ffi/runtime/tests/integration/video_sources_linux.odin	ffi/runtime/tests/video_sources/linux.rs	
 ffi/runtime/tests/integration/video_sources_pixel_buffers_darwin.odin	ffi/runtime/tests/video_sources.rs	
 ffi/runtime/tests/integration/vulkan_host.odin	ffi/runtime/tests/devices.rs	
 gfx/backend.odin	crates/core/gfx/src/backend.rs	

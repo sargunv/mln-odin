@@ -7,8 +7,8 @@ package mln_ffi_runtime_tests_integration
 // Each frame's four quarters are four colors, which must keep their colors
 // and their places on whichever backend the session renders.
 //
-// What video_sources_pixel_buffers_darwin.odin uses of this file is private to
-// the package, the rest to the file.
+// What video_sources_pixel_buffers_darwin.odin and video_sources_linux.odin use of
+// this file is private to the package, the rest to the file.
 
 import "base:runtime"
 import "core:fmt"
@@ -62,7 +62,7 @@ still_map_load_json :: proc(self: ^Still_Map, style: string, loc := #caller_loca
 }
 
 // Free the image with `mln_style.bitmap_image_destroy`.
-@(private = "file")
+@(private)
 still_map_try_render :: proc(
 	self: ^Still_Map,
 	loc := #caller_location,
@@ -176,7 +176,7 @@ i420_frame :: proc(size: mln_gfx.Size) -> mln_engine.Video_Frame {
 	return {size = size, pixels = mln_engine.Video_Pixels_I420{y = y, u = u, v = v, color = FULL_BT601}}
 }
 
-@(private = "file")
+@(private)
 nv12_frame :: proc(size: mln_gfx.Size) -> mln_engine.Video_Frame {
 	y, u, v := yuv_planes(size, 0)
 	defer delete(u.data)
@@ -381,7 +381,7 @@ player_vtable := mln_engine.Video_Player_VTable {
 }
 
 // Takes ownership of `calls`.
-@(private = "file")
+@(private)
 player_create :: proc(calls: ^Shared_Calls, allocator: runtime.Allocator) -> ^mln_engine.Video_Player {
 	player := new_clone(Player{calls = calls, allocator = allocator}, allocator)
 	player.video_player.vtable = &player_vtable
@@ -478,7 +478,26 @@ video_style :: proc(urls: string) -> string {
 // Free the map with `still_map_destroy`.
 @(private)
 video_map :: proc(players: ^mln_engine.Video_Players, loc := #caller_location) -> Still_Map {
-	map_ := still_map_make(players, loc)
+	return video_map_on_target(players, offscreen({512, 512}), loc)
+}
+
+// `video_map`, drawn on `device`, which it takes over.
+@(private)
+video_map_on_device :: proc(
+	players: ^mln_engine.Video_Players,
+	device: mln_engine.Target_Device,
+	loc := #caller_location,
+) -> Still_Map {
+	return video_map_on_target(players, mln_engine.Map_Target_Offscreen{size = {512, 512}, device = device}, loc)
+}
+
+@(private = "file")
+video_map_on_target :: proc(
+	players: ^mln_engine.Video_Players,
+	target: mln_engine.Map_Target,
+	loc := #caller_location,
+) -> Still_Map {
+	map_ := still_map_on_target(players, target, loc)
 	still_map_load_json(&map_, video_style(`["fixture://video.mp4", "fixture://video.webm"]`), loc)
 	return map_
 }
