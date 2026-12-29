@@ -4,10 +4,22 @@
 package mln_sys_platform
 
 import "base:runtime"
+import "core:os"
 import "core:strings"
 import "core:sync"
 import "core:testing"
 import "mln:support/testkit"
+
+@(test)
+port__platform__an_empty_variable_is_set :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	NAME :: "MLN_PLATFORM_TEST_EMPTY"
+	_, set := environment_lookup(NAME, context.temp_allocator)
+	testing.expect(t, !set)
+	testing.expect_value(t, os.set_env(NAME, ""), nil)
+	value, found := environment_lookup(NAME, context.temp_allocator)
+	testing.expect(t, found && value == "")
+}
 
 @(test)
 port__platform__a_file_is_made_read_mapped_and_removed :: proc(t: ^testing.T) {

@@ -5,7 +5,9 @@ import "core:c/libc"
 import "core:os"
 
 // The value of an environment variable.
-environment_lookup :: os.lookup_env
+when ODIN_OS != .Windows {
+	environment_lookup :: os.lookup_env
+}
 
 process_id :: os.get_pid
 
