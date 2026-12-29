@@ -112,10 +112,10 @@ Hole_Block_Index :: struct {
 
 @(private = "file")
 union_bbox :: proc(bbox: ^[4]f64, other: [4]f64) {
-	bbox[0] = support.min_num(bbox[0], other[0])
-	bbox[1] = support.min_num(bbox[1], other[1])
-	bbox[2] = support.max_num(bbox[2], other[2])
-	bbox[3] = support.max_num(bbox[3], other[3])
+	bbox[0] = min(bbox[0], other[0])
+	bbox[1] = min(bbox[1], other[1])
+	bbox[2] = max(bbox[2], other[2])
+	bbox[3] = max(bbox[3], other[3])
 }
 
 // Returns memory from `allocator`; free with `hole_block_index_destroy`.
@@ -574,15 +574,15 @@ earcut_run :: proc(e: ^Earcut, data: [][2]f64, hole_indices: []u32, triangles_ou
 		mnx, mny, mxx, mxy := x0, y0, x0, y0
 		for p in data[1:outer_len] {
 			x, y := p[0], p[1]
-			mnx = support.min_num(mnx, x)
-			mny = support.min_num(mny, y)
-			mxx = support.max_num(mxx, x)
-			mxy = support.max_num(mxy, y)
+			mnx = min(mnx, x)
+			mny = min(mny, y)
+			mxx = max(mxx, x)
+			mxy = max(mxy, y)
 		}
 		min_x = mnx
 		min_y = mny
 		// minX, minY and invSize are later used to transform coords into integers for z-order calculation
-		inv_size = support.max_num(mxx - mnx, mxy - mny)
+		inv_size = max(mxx - mnx, mxy - mny)
 		if inv_size != 0 {
 			inv_size = 32767.0 / inv_size
 		}
@@ -811,7 +811,9 @@ earcut_linked_impl :: proc(
 		}
 		if cut {
 			// cut off the triangle
-			append(triangles, node_index(prev), node_index(ear), node_index(next))
+			append(triangles, node_index(prev))
+			append(triangles, node_index(ear))
+			append(triangles, node_index(next))
 			remove_node(nodes[:], ear)
 
 			ear_i = ear.next_i
@@ -879,10 +881,10 @@ is_ear :: proc(nodes: []Node, ear: ^Node) -> (bool, ^Node, ^Node) {
 	// now make sure we don't have other points inside the potential ear
 
 	// triangle bbox for z-order range
-	x0 := support.min_num(a.xy[0], support.min_num(b.xy[0], c.xy[0]))
-	y0 := support.min_num(a.xy[1], support.min_num(b.xy[1], c.xy[1]))
-	x1 := support.max_num(a.xy[0], support.max_num(b.xy[0], c.xy[0]))
-	y1 := support.max_num(a.xy[1], support.max_num(b.xy[1], c.xy[1]))
+	x0 := min(a.xy[0], min(b.xy[0], c.xy[0]))
+	y0 := min(a.xy[1], min(b.xy[1], c.xy[1]))
+	x1 := max(a.xy[0], max(b.xy[0], c.xy[0]))
+	y1 := max(a.xy[1], max(b.xy[1], c.xy[1]))
 
 	p := &nodes[c.next_i]
 	p_prev := &nodes[p.prev_i]
@@ -920,14 +922,8 @@ is_ear_hashed :: proc(nodes: []Node, ear: ^Node, min_x: f64, min_y: f64, inv_siz
 	c_xy := c.xy
 
 	// triangle bbox
-	xy_min := [2]f64 {
-		support.min_num(a_xy[0], support.min_num(b_xy[0], c_xy[0])),
-		support.min_num(a_xy[1], support.min_num(b_xy[1], c_xy[1])),
-	}
-	xy_max := [2]f64 {
-		support.max_num(a_xy[0], support.max_num(b_xy[0], c_xy[0])),
-		support.max_num(a_xy[1], support.max_num(b_xy[1], c_xy[1])),
-	}
+	xy_min := [2]f64{min(a_xy[0], min(b_xy[0], c_xy[0])), min(a_xy[1], min(b_xy[1], c_xy[1]))}
+	xy_max := [2]f64{max(a_xy[0], max(b_xy[0], c_xy[0])), max(a_xy[1], max(b_xy[1], c_xy[1]))}
 
 	// z-order range for the current triangle bbox
 	min_z := z_order(xy_min, min_x, min_y, inv_size)
@@ -1225,19 +1221,19 @@ intersects :: proc(p1: ^Node, q1: ^Node, p2: ^Node, q2: ^Node, include_boundary:
 intersects_polygon :: proc(nodes: []Node, a: ^Node, b: ^Node) -> bool {
 	ai := node_index(a)
 	bi := node_index(b)
-	x0 := support.min_num(a.xy[0], b.xy[0])
-	y0 := support.min_num(a.xy[1], b.xy[1])
-	x1 := support.max_num(a.xy[0], b.xy[0])
-	y1 := support.max_num(a.xy[1], b.xy[1])
+	x0 := min(a.xy[0], b.xy[0])
+	y0 := min(a.xy[1], b.xy[1])
+	x1 := max(a.xy[0], b.xy[0])
+	y1 := max(a.xy[1], b.xy[1])
 	p := a
 	for {
 		p_next := &nodes[p.next_i]
 		pi := node_index(p)
 		pni := node_index(p_next)
-		px0 := support.min_num(p.xy[0], p_next.xy[0])
-		py0 := support.min_num(p.xy[1], p_next.xy[1])
-		px1 := support.max_num(p.xy[0], p_next.xy[0])
-		py1 := support.max_num(p.xy[1], p_next.xy[1])
+		px0 := min(p.xy[0], p_next.xy[0])
+		py0 := min(p.xy[1], p_next.xy[1])
+		px1 := max(p.xy[0], p_next.xy[0])
+		py1 := max(p.xy[1], p_next.xy[1])
 		if (((pi != ai) && (pi != bi)) && ((pni != ai) && (pni != bi))) &&
 		   px0 <= x1 &&
 		   px1 >= x0 &&
@@ -1438,8 +1434,8 @@ find_hole_bridge :: proc(
 	m := &nodes[m_i]
 	mxmy := m.xy
 	tan_min := math.INF_F64
-	triangle_min_y := support.min_num(hy, mxmy[1])
-	triangle_max_y := support.max_num(hy, mxmy[1])
+	triangle_min_y := min(hy, mxmy[1])
+	triangle_max_y := max(hy, mxmy[1])
 
 	tri_a, tri_c: [2]f64
 	if hy < mxmy[1] {
@@ -1774,8 +1770,8 @@ equals :: proc(p1: ^Node, p2: ^Node) -> bool {
 @(private = "file")
 on_segment :: proc(p: ^Node, q: ^Node, r: ^Node) -> bool {
 	return(
-		((q.xy[0] <= support.max_num(p.xy[0], r.xy[0])) && (q.xy[1] <= support.max_num(p.xy[1], r.xy[1]))) &&
-		((q.xy[0] >= support.min_num(p.xy[0], r.xy[0])) && (q.xy[1] >= support.min_num(p.xy[1], r.xy[1]))) \
+		((q.xy[0] <= max(p.xy[0], r.xy[0])) && (q.xy[1] <= max(p.xy[1], r.xy[1]))) &&
+		((q.xy[0] >= min(p.xy[0], r.xy[0])) && (q.xy[1] >= min(p.xy[1], r.xy[1]))) \
 	)
 }
 
