@@ -772,9 +772,28 @@ paint_property_binder_kind_update :: proc(
 	if map_ == nil {
 		return
 	}
-	for id, &state in states {
-		positions := map_.ranges[id] or_continue
-		for pos in positions {
+	// The features that have both. The two maps differ much in size, and a
+	// lookup costs more than a step over a map, so the smaller one is walked.
+	Changed :: struct {
+		state:     ^mln_style.Feature_State, // Borrowed: valid while `states` is.
+		positions: []Feature_Vertex_Range, // Borrowed: valid while `map_` is.
+	}
+	changed := make([dynamic]Changed, 0, min(len(states), len(map_.ranges)), context.temp_allocator)
+	if len(map_.ranges) < len(states) {
+		for id, positions in map_.ranges {
+			if state, found := &states[id]; found {
+				append(&changed, Changed{state, positions[:]})
+			}
+		}
+	} else {
+		for id, &state in states {
+			if positions, found := map_.ranges[id]; found {
+				append(&changed, Changed{&state, positions[:]})
+			}
+		}
+	}
+	for feature_ in changed {
+		for pos in feature_.positions {
 			// The feature and the values, which `write` borrows, live in temp
 			// memory.
 			runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD()
@@ -785,7 +804,7 @@ paint_property_binder_kind_update :: proc(
 			defer tile_data_feature_destroy(&feature)
 			inputs := mln_style.Evaluation_Context {
 				feature       = &feature.geometry_tile_feature,
-				feature_state = &state,
+				feature_state = feature_.state,
 				canonical     = &map_.canonical,
 				world         = &map_.world,
 			}
