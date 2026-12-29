@@ -343,6 +343,12 @@ source_tiles_query_rendered_features :: proc(
 				query_results_destroy(&result, allocator)
 				return nil, query_err
 			}
+			if len(found_by_tile) == canonical_tile_start && len(tile_found) == 0 {
+				// No earlier copy found anything to compare with.
+				delete(tile_found)
+				tile_found = found
+				continue
+			}
 			for layer_id, &features in found {
 				clear(&earlier)
 				for &other in found_by_tile[canonical_tile_start:] {
@@ -383,6 +389,11 @@ source_tiles_query_rendered_features :: proc(
 		})
 	}
 	for of_tile in found_by_tile {
+		if len(result) == 0 {
+			delete(result)
+			result = of_tile.found
+			continue
+		}
 		for layer_id, features in of_tile.found {
 			layer_result := results_entry(&result, layer_id, allocator)
 			append(layer_result, ..features[:])
