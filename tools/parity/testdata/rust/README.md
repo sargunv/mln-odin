@@ -3,9 +3,9 @@
 What each test of [mln-rs](https://github.com/maplibre/mln-rs), the Rust
 renderer, did on macOS with Metal. `build.sh gate` and `build.sh parity` expect
 the same of this tree. Recorded from commit `79a30771c` with Rust 1.101.0 on an
-Apple M6 with macOS 27.0.1, but for the files of Linux, Windows and Android,
-which are from commit `179d8efe1` with Rust 1.99.1. The style spec's tests are
-those of `mise run deps:style-spec` at each commit.
+Apple M6 with macOS 27.0.1, but for the files of Linux and Android, which are
+from commit `179d8efe1` with Rust 1.99.1. The style spec's tests are those of
+`mise run deps:style-spec` at each commit.
 
 | File                         | Holds                                                                                                                                             | Read by                              |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
@@ -13,8 +13,8 @@ those of `mise run deps:style-spec` at each commit.
 | `engine-mlt-v2.json`         | The 4 unit tests that the engine's feature `mlt-v2`, which is off by default, adds                                                                | nothing                              |
 | `render-macos-metal.json`    | The render and query tests: 2506, of which 2396 pass and 110 are ignored. `difference` is the share of pixels that differ from the expected image | `build.sh render-test --compare`     |
 | `render-macos-vulkan.json`   | The same tests drawn with Vulkan, through MoltenVK: 2399 pass and 107 are ignored                                                                 | `build.sh render-test --compare`     |
+| `render-windows-d3d12.json`  | The same on Windows with WARP, Direct3D 12's software adapter: 2398 pass, 107 are ignored and one fails                                           | `build.sh render-test --compare`     |
 | `render-linux-vulkan.json`   | Those of the other commit on Linux with lavapipe, Mesa's software driver: 2214 pass and 121 are ignored                                            | `build.sh render-test --compare`     |
-| `render-windows-d3d12.json`  | Those on Windows with WARP, Direct3D 12's software adapter: 2212 pass, 122 are ignored and one fails                                              | `build.sh render-test --compare`     |
 | `render-android-opengl.json` | Those on Android's emulator with OpenGL ES: 2143 pass, 150 are ignored and 42 fail                                                                | `build.sh render-test --compare`     |
 | `render-varying.json`        | Those whose `difference` changes from run to run, though they pass each time                                                                      | the same                             |
 | `expression.json`            | The expression tests: 659, of which 98 fail                                                                                                       | `build.sh expression-test --compare` |
@@ -48,11 +48,13 @@ pixels differently.
 
 With Direct3D 12, `d3d12` stands in place of `metal`. A device takes WARP only
 where there is no other adapter; `render-windows-d3d12.json` was recorded from
-one run on x64 Windows 11 whose devices were made on WARP. There
+one run on x64 Windows 11 whose devices were made on WARP, with the
+`dxcompiler.dll` 1.10.2611 that mln-rs pins. There
 `static/within/within-feature-geojson` differs by a pixel more than its
-allowance. On a graphics card, an AMD Radeon, it passes and
-`static/raster-npot-mipmap/pitch-60` fails, whose image shows how the card picks
-mip levels.
+allowance. On a graphics card, an AMD Radeon, it passes and two others fail:
+`static/raster-npot-mipmap/pitch-60`, whose image shows how the card picks mip
+levels, and `static/fill-extrusion-ambient-occlusion-wall/terrain`, whose ground
+differs.
 
 `render-android-opengl.json` was recorded from one run on the arm64 emulator of a
 Mac, version 36 of Android, started without a window. `cargo build --release
