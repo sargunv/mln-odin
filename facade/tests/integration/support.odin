@@ -1022,6 +1022,9 @@ child_case :: proc() -> string {
 // must fail, and print `message`.
 @(private)
 expect_child_fails :: proc(t: ^testing.T, name, case_, message: string, loc := #caller_location) {
+	if !testkit.require_service(t, testkit.HAS_THREAD_END, "the message of a panic", loc) {
+		return
+	}
 	run, ok := testkit.child_run(t, {name}, {fmt.tprintf("%s=%s", CASE_ENV, case_)}, loc)
 	if !ok {
 		return

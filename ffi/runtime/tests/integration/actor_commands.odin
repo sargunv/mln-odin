@@ -471,6 +471,7 @@ actor__commands__a_runtime_disposed_or_dropped_shuts_down_after_its_last_map :: 
 @(test)
 actor__commands__a_cache_file_that_cant_be_created_fails_the_runtime :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, mln_engine.FEATURE_SQLITE_CACHE, "a cache database") do return
 	context.allocator = support.process_allocator()
 	dir := temp_dir_make()
 	defer temp_dir_destroy(&dir)

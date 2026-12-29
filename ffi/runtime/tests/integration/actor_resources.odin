@@ -344,6 +344,7 @@ actor__resources__a_scheme_that_nothing_loads_fails_and_says_why :: proc(t: ^tes
 @(test)
 actor__resources__a_not_modified_answer_delivers_the_cached_copy :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, mln_engine.FEATURE_SQLITE_CACHE, "a cache database") do return
 	context.allocator = support.process_allocator()
 	dir := temp_dir_make()
 	defer temp_dir_destroy(&dir)
@@ -666,6 +667,7 @@ actor__resources__cache_settings_sent_before_the_first_map_reach_its_requests ::
 @(test)
 actor__resources__a_runtime_without_maps_runs_cache_and_offline_calls_and_releases :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, mln_engine.FEATURE_SQLITE_CACHE, "a cache database") do return
 	context.allocator = support.process_allocator()
 	untouched := support_runtime_()
 	defer test_runtime_destroy(&untouched)
@@ -732,6 +734,7 @@ metadata_of :: proc(text: string) -> mln_engine.Offline_Region_Metadata {
 @(test)
 actor__resources__an_offline_operation_sent_before_a_release_completes_first :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, mln_engine.FEATURE_SQLITE_CACHE, "a cache database") do return
 	context.allocator = support.process_allocator()
 	dir := temp_dir_make()
 	defer temp_dir_destroy(&dir)
@@ -814,6 +817,7 @@ actor__resources__an_offline_operation_sent_before_a_release_completes_first :: 
 @(test)
 actor__resources__a_merge_takes_only_a_readable_database_file :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, mln_engine.FEATURE_SQLITE_CACHE, "a cache database") do return
 	context.allocator = support.process_allocator()
 	dir := temp_dir_make()
 	defer temp_dir_destroy(&dir)

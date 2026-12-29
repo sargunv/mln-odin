@@ -896,6 +896,7 @@ driver__a_deferred_barrier_completes_when_drawing_and_deinitializing_a_layer_bot
 	context.allocator = support.process_allocator()
 	if !testkit.require_device(t, has_device()) do return
 	if !testkit.in_child_run() {
+		if !testkit.require_service(t, testkit.HAS_THREAD_END, "the message of a panic") do return
 		expect_child_panics(t, #procedure, "drawing the layer")
 		return
 	}
@@ -947,6 +948,7 @@ driver__panicking_wakes_leave_the_frame_and_the_reentrant_barrier_reply_intact :
 	context.allocator = support.process_allocator()
 	if !testkit.require_device(t, has_device()) do return
 	if !testkit.in_child_run() {
+		if !testkit.require_service(t, testkit.HAS_THREAD_END, "the message of a panic") do return
 		expect_child_panics(t, #procedure, "host driver wake panicked")
 		return
 	}
@@ -1016,6 +1018,7 @@ driver__a_driver_wake_can_retire_itself_even_if_both_the_wake_and_its_drop_panic
 	context.allocator = support.process_allocator()
 	if !testkit.require_device(t, has_device()) do return
 	if !testkit.in_child_run() {
+		if !testkit.require_service(t, testkit.HAS_THREAD_END, "the message of a panic") do return
 		expect_child_panics(t, #procedure, "host driver wake panicked after retiring itself")
 		return
 	}
