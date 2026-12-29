@@ -86,6 +86,13 @@ create_program :: proc(host: ^mln_plugin.Host, name: string) -> (program: ^mln_p
 			fragment = WGSL_FRAGMENT,
 		}
 	}
+	when mln_plugin.FEATURE_HLSL {
+		desc.hlsl = mln_plugin.Hlsl_Source {
+			shared   = HLSL_SHARED,
+			vertex   = HLSL_VERTEX,
+			fragment = HLSL_FRAGMENT,
+		}
+	}
 	when ODIN_OS == .Darwin {
 		desc.msl = mln_plugin.Msl_Source {
 			vertex_main_function   = "vertexMain",

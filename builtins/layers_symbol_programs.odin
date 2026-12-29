@@ -138,7 +138,11 @@ programs_symbol_icon := mln_gfx.Program {
 		mln_engine.GROUND_DEPTH,
 	},
 	properties       = []mln_gfx.Property{"opacity"},
-	sources          = mln_gfx.sources_make(wgsl = &wgsl_symbol_icon, msl = &msl_symbol_icon),
+	sources          = mln_gfx.sources_make(
+		wgsl = &wgsl_symbol_icon,
+		msl = &msl_symbol_icon,
+		hlsl = &hlsl_symbol_icon,
+	),
 }
 
 // Not written after start.
@@ -168,7 +172,7 @@ programs_symbol_sdf := mln_gfx.Program {
 		mln_engine.GROUND_DEPTH,
 	},
 	properties       = symbol_sdf_properties[:],
-	sources          = mln_gfx.sources_make(wgsl = &wgsl_symbol_sdf, msl = &msl_symbol_sdf),
+	sources          = mln_gfx.sources_make(wgsl = &wgsl_symbol_sdf, msl = &msl_symbol_sdf, hlsl = &hlsl_symbol_sdf),
 }
 
 // Not written after start.
@@ -197,5 +201,9 @@ programs_symbol_text_and_icon := mln_gfx.Program {
 		mln_engine.GROUND_DEPTH,
 	},
 	properties       = symbol_sdf_properties[:],
-	sources          = mln_gfx.sources_make(wgsl = &wgsl_symbol_text_and_icon, msl = &msl_symbol_text_and_icon),
+	sources          = mln_gfx.sources_make(
+		wgsl = &wgsl_symbol_text_and_icon,
+		msl = &msl_symbol_text_and_icon,
+		hlsl = &hlsl_symbol_text_and_icon,
+	),
 }

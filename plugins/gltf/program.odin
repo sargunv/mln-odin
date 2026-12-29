@@ -123,7 +123,7 @@ gltf_programs_destroy :: proc(self: ^Gltf_Programs) {
 
 // Registers the models' program with `host`: its drawable and props blocks,
 // attributes, `base_color` and `shadow_map` textures, its WGSL where WebGPU
-// can draw it, and its MSL on Apple platforms. Free the result with
+// can draw it, its MSL on Apple platforms and its HLSL on Windows. Free the result with
 // `gltf_programs_destroy`.
 @(private)
 create_programs :: proc(host: ^mln_plugin.Host) -> (programs: Gltf_Programs, err: mln_plugin.Error) {
@@ -242,6 +242,13 @@ create_programs :: proc(host: ^mln_plugin.Host) -> (programs: Gltf_Programs, err
 			vertex   = WGSL_VERTEX,
 			fragment = mln_plugin.SHADOW_SAMPLE_WGSL + WGSL_FRAGMENT,
 			prelude  = WGSL_PRELUDE,
+		}
+	}
+	when mln_plugin.FEATURE_HLSL {
+		desc.hlsl = mln_plugin.Hlsl_Source {
+			shared   = HLSL_SHARED,
+			vertex   = HLSL_VERTEX,
+			fragment = mln_plugin.SHADOW_SAMPLE_HLSL + HLSL_FRAGMENT,
 		}
 	}
 	when ODIN_OS == .Darwin {

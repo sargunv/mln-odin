@@ -66,7 +66,11 @@ programs_terrain := mln_gfx.Program {
 	instance_attributes = {},
 	textures            = []mln_gfx.Program_Texture{SHADOW_MAP, {name = "drape", stages = .Fragment}, GROUND_DEM},
 	defines             = []string{SHADOWS_DEFINE},
-	sources             = mln_gfx.sources_make(wgsl = terrain_wgsl_surface("", ""), msl = terrain_msl_surface("", "")),
+	sources             = mln_gfx.sources_make(
+		wgsl = terrain_wgsl_surface("", ""),
+		msl = terrain_msl_surface("", ""),
+		hlsl = &hlsl_terrain,
+	),
 }
 
 // The ground's depth: the terrain's surface, as `programs_terrain` raises it,
@@ -84,5 +88,9 @@ programs_terrain_depth := mln_gfx.Program {
 		mln_gfx.PROGRAM_TEXTURE_UNUSED,
 		GROUND_DEM,
 	},
-	sources             = mln_gfx.sources_make(wgsl = &wgsl_terrain_depth, msl = &msl_terrain_depth),
+	sources             = mln_gfx.sources_make(
+		wgsl = &wgsl_terrain_depth,
+		msl = &msl_terrain_depth,
+		hlsl = &hlsl_terrain_depth,
+	),
 }

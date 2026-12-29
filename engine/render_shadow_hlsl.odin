@@ -1,0 +1,90 @@
+package mln_engine
+
+// The HLSL that projects and samples the shadow map, and the ground shadow's
+// program.
+
+import mln_gfx "mln:gfx"
+import mln_plugin "mln:plugin_sdk"
+
+// The vertex stages' `shadow_coord_3d`: a tile's point at an elevation in the
+// shadow map's `(u, v, depth)`.
+SHADOW_HLSL_PROJECT :: `
+float3 shadow_coord_3d(
+    float2 pos,
+    float elevation,
+    float4 shadow_flat,
+    float4 shadow_flat_z,
+    float3 shadow_globe_origin,
+    float3 shadow_globe_r0,
+    float3 shadow_globe_r1,
+    float3 shadow_globe_r2
+) {
+#ifdef PROJECTION_GLOBE
+    float3 sphere_offset = projectToSphere(pos + MLN_PROJECTION.translate, pos);
+    float3 elevated_offset = sphere_offset + (MLN_PROJECTION.anchor.xyz + sphere_offset) * (elevation / GLOBE_RADIUS);
+    float3 globe_pos = shadow_globe_origin + float3(
+        dot(shadow_globe_r0, elevated_offset),
+        dot(shadow_globe_r1, elevated_offset),
+        dot(shadow_globe_r2, elevated_offset)
+    );
+    if (MLN_PROJECTION.projection_transition > 0.999) {
+        return globe_pos;
+    }
+    float3 flat_pos = float3(
+        shadow_flat.xy + pos * shadow_flat.zw + shadow_flat_z.xy * elevation,
+        shadow_flat_z.w + shadow_flat_z.z * elevation
+    );
+    return lerp(flat_pos, globe_pos, MLN_PROJECTION.projection_transition);
+#else
+    return float3(
+        shadow_flat.xy + pos * shadow_flat.zw + shadow_flat_z.xy * elevation,
+        shadow_flat_z.w + shadow_flat_z.z * elevation
+    );
+#endif
+}
+`
+
+// The fragment stages' `shadow_occluded(coord, bias)`. A program that has
+// variants without shadows puts it in an `#ifdef SHADOWS` of its own.
+SHADOW_HLSL_SAMPLE :: mln_plugin.SHADOW_SAMPLE_HLSL_BODY
+
+@(private, rodata)
+hlsl_ground_shadow := mln_gfx.Hlsl_Source {
+	shared   = `
+struct Varyings {
+    float4 position : SV_Position;
+    float3 shadow_coord : TEXCOORD0;
+};
+`,
+	vertex   = []string {
+		SHADOW_HLSL_PROJECT,
+		`
+Varyings main(VertexInput input) {
+    Varyings output = (Varyings)0;
+    float2 pos = float2(input.a_pos);
+    output.position = projectTileFor3D(pos, 0.0);
+    output.shadow_coord = shadow_coord_3d(
+        pos,
+        0.0,
+        drawableVector[ubo_index].shadow_flat,
+        props.shadow_flat_z,
+        drawableVector[ubo_index].shadow_globe.xyz,
+        props.shadow_globe_row0.xyz,
+        props.shadow_globe_row1.xyz,
+        props.shadow_globe_row2.xyz
+    );
+    return output;
+}
+`,
+	},
+	fragment = []string {
+		SHADOW_HLSL_SAMPLE,
+		`
+float4 main(Varyings input) : SV_Target {
+    float occluded = shadow_occluded(input.shadow_coord, props.shadow_params.y);
+    float factor = 1.0 - props.shadow_params.x * occluded;
+    return float4(factor, factor, factor, 1.0);
+}
+`,
+	},
+}

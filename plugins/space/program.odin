@@ -49,7 +49,7 @@ starfield :: proc(host: ^mln_plugin.Host) -> (program: ^mln_plugin.Program, err:
 		{name = "sprite_tex", read = .Filtered, stages = .Fragment, variants = mln_plugin.Variants_All{}},
 		{name = "density_tex", read = .Filtered, stages = .Vertex, variants = mln_plugin.Variants_All{}},
 	}
-	return create(host, "StarfieldShader", block, instances[:], textures[:], STARS_WGSL, STARS_MSL)
+	return create(host, "StarfieldShader", block, instances[:], textures[:], STARS_WGSL, STARS_MSL, STARS_HLSL)
 }
 
 // The uniform block of the backdrop's program.
@@ -90,12 +90,12 @@ backdrop :: proc(host: ^mln_plugin.Host) -> (program: ^mln_plugin.Program, err: 
 	textures := [?]mln_plugin.Texture_Desc {
 		{name = "sky_tex", read = .Filtered, stages = .Fragment, variants = mln_plugin.Variants_All{}},
 	}
-	return create(host, "BackdropShader", block, nil, textures[:], BACKDROP_WGSL, BACKDROP_MSL)
+	return create(host, "BackdropShader", block, nil, textures[:], BACKDROP_WGSL, BACKDROP_MSL, BACKDROP_HLSL)
 }
 
 // Registers a program of `block`'s `props` uniform buffer, the `corner`
 // attribute, `instances` and `textures`, with the shader text `wgsl` where
-// WebGPU can draw it and `msl` on Apple platforms.
+// WebGPU can draw it, `msl` on Apple platforms and `hlsl` on Windows.
 @(private = "file")
 create :: proc(
 	host: ^mln_plugin.Host,
@@ -105,6 +105,7 @@ create :: proc(
 	textures: []mln_plugin.Texture_Desc,
 	wgsl: mln_plugin.Wgsl_Source,
 	msl: string,
+	hlsl: mln_plugin.Hlsl_Source,
 ) -> (
 	program: ^mln_plugin.Program,
 	err: mln_plugin.Error,
@@ -130,6 +131,9 @@ create :: proc(
 	}
 	when mln_plugin.FEATURE_WGSL {
 		desc.wgsl = wgsl
+	}
+	when mln_plugin.FEATURE_HLSL {
+		desc.hlsl = hlsl
 	}
 	when ODIN_OS == .Darwin {
 		desc.msl = mln_plugin.Msl_Source {

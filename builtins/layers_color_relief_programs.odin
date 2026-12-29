@@ -21,7 +21,11 @@ when FEATURE_LAYER_COLOR_RELIEF {
 			{name = "elevation_stops", read = .Unfiltered, stages = .Fragment},
 			{name = "color_stops", stages = .Fragment},
 		},
-		sources          = mln_gfx.sources_make(wgsl = &wgsl_color_relief, msl = &msl_color_relief),
+		sources          = mln_gfx.sources_make(
+			wgsl = &wgsl_color_relief,
+			msl = &msl_color_relief,
+			hlsl = &hlsl_color_relief,
+		),
 	}
 
 }

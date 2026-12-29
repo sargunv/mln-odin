@@ -48,9 +48,13 @@ SOURCES_NONE :: Sources{}
 sources_make :: proc "contextless" (
 	wgsl: ^Wgsl_Source = nil,
 	msl: ^Msl_Source = nil,
+	hlsl: ^Hlsl_Source = nil,
 	defines: []string = nil,
 ) -> Sources {
-	return sources_defines(sources_wgsl(sources_msl(SOURCES_NONE, msl), wgsl), defines)
+	sources := sources_wgsl(SOURCES_NONE, wgsl)
+	sources = sources_msl(sources, msl)
+	sources = sources_hlsl(sources, hlsl)
+	return sources_defines(sources, defines)
 }
 
 // It, with `source` as its WGSL where the `wgsl` feature is on.

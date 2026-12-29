@@ -291,6 +291,7 @@ programs_fill_extrusion := mln_gfx.Program {
 	sources      = mln_gfx.sources_make(
 		wgsl = &wgsl_fill_extrusion,
 		msl = &msl_fill_extrusion,
+		hlsl = &hlsl_fill_extrusion,
 		defines = fill_extrusion_defines[:],
 	),
 }
@@ -321,6 +322,7 @@ programs_fill_extrusion_instanced := mln_gfx.Program {
 	sources             = mln_gfx.sources_make(
 		wgsl = &wgsl_fill_extrusion_instanced,
 		msl = &msl_fill_extrusion_instanced,
+		hlsl = &hlsl_fill_extrusion_instanced,
 		defines = fill_extrusion_defines[:],
 	),
 }
@@ -352,7 +354,11 @@ programs_fill_extrusion_wall := mln_gfx.Program {
 	defines      = fill_extrusion_color_defines[:],
 	// The instanced walls' text with every attribute per vertex. No MSL:
 	// Metal leaves out the walls of devices that rasterize on the CPU.
-	sources      = mln_gfx.sources_make(wgsl = &wgsl_fill_extrusion_instanced, defines = fill_extrusion_defines[:]),
+	sources      = mln_gfx.sources_make(
+		wgsl = &wgsl_fill_extrusion_instanced,
+		hlsl = &hlsl_fill_extrusion_instanced,
+		defines = fill_extrusion_defines[:],
+	),
 }
 
 // The walls of `programs_fill_extrusion_instanced` as quads without vertex
@@ -383,6 +389,7 @@ programs_fill_extrusion_pulled := mln_gfx.Program {
 	sources      = mln_gfx.sources_make(
 		wgsl = &wgsl_fill_extrusion_pulled,
 		msl = &msl_fill_extrusion_pulled,
+		hlsl = &hlsl_fill_extrusion_pulled,
 		defines = fill_extrusion_defines[:],
 	),
 }
@@ -412,6 +419,7 @@ programs_fill_extrusion_pattern := mln_gfx.Program {
 	sources      = mln_gfx.sources_make(
 		wgsl = &wgsl_fill_extrusion_pattern,
 		msl = &msl_fill_extrusion_pattern,
+		hlsl = &hlsl_fill_extrusion_pattern,
 		defines = fill_extrusion_defines[:],
 	),
 }
@@ -444,6 +452,7 @@ programs_fill_extrusion_pattern_instanced := mln_gfx.Program {
 	sources             = mln_gfx.sources_make(
 		wgsl = &wgsl_fill_extrusion_pattern_instanced,
 		msl = &msl_fill_extrusion_pattern_instanced,
+		hlsl = &hlsl_fill_extrusion_pattern_instanced,
 		defines = fill_extrusion_defines[:],
 	),
 }
@@ -476,6 +485,7 @@ programs_fill_extrusion_pattern_wall := mln_gfx.Program {
 	// No MSL, as for `programs_fill_extrusion_wall`.
 	sources      = mln_gfx.sources_make(
 		wgsl = &wgsl_fill_extrusion_pattern_instanced,
+		hlsl = &hlsl_fill_extrusion_pattern_instanced,
 		defines = fill_extrusion_defines[:],
 	),
 }
@@ -506,5 +516,6 @@ programs_fill_extrusion_ground_occlusion := mln_gfx.Program {
 	sources             = mln_gfx.sources_make(
 		wgsl = &wgsl_fill_extrusion_ground_occlusion,
 		msl = &msl_fill_extrusion_ground_occlusion,
+		hlsl = &hlsl_fill_extrusion_ground_occlusion,
 	),
 }

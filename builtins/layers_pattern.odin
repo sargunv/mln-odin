@@ -50,4 +50,15 @@ inline float2 get_pattern_pos(const float2 pixel_coord_upper, const float2 pixel
     return (tile_units_to_pixels * pos + offset) / pattern_size;
 }
 `
+
+	// `get_pattern_pos` in HLSL. The two 16-bit halves are reduced separately to
+	// retain precision at high zoom.
+	@(private)
+	HLSL_PATTERN_POS :: `
+float2 get_pattern_pos(const float2 pixel_coord_upper, const float2 pixel_coord_lower,
+                     const float2 pattern_size, const float tile_units_to_pixels, const float2 pos) {
+    float2 offset = modulo(modulo(modulo(pixel_coord_upper, pattern_size) * 256.0, pattern_size) * 256.0 + pixel_coord_lower, pattern_size);
+    return (tile_units_to_pixels * pos + offset) / pattern_size;
+}
+`
 }

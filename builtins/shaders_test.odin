@@ -124,6 +124,14 @@ target_defines :: proc(program: ^mln_gfx.Program) -> []Target_Defines_Result {
 	if msl := program.sources.msl; msl != nil {
 		append(&targets, Target_Defines_Result{"msl", tested_defines(msl.source)})
 	}
+	if hlsl := program.sources.hlsl; hlsl != nil {
+		sections := make([dynamic]string, context.temp_allocator)
+		append(&sections, hlsl.shared)
+		append(&sections, ..hlsl.vertex)
+		append(&sections, ..hlsl.fragment)
+		text := strings.concatenate(sections[:], context.temp_allocator)
+		append(&targets, Target_Defines_Result{"hlsl", tested_defines(text)})
+	}
 	return targets[:]
 }
 
@@ -190,6 +198,9 @@ shaders__tests__every_program_honors_the_same_defines_across_all_shader_targets 
 			)
 		}
 
+		when mln_gfx.FEATURE_HLSL {
+			testing.expectf(t, program.sources.hlsl != nil, "%s is missing HLSL", program.name)
+		}
 		targets := target_defines(program)
 		// The Metal backend draws with the instanced or pulled forms of these
 		// four, which have no MSL.

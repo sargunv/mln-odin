@@ -53,8 +53,8 @@ Image_Process_UBO :: struct {
 // Creates the shader program that draws a pass over the whole of what it draws
 // into, from its input `image`, an optional shared target `other` (for
 // `combine`), and an optional pre-blur input `original` (for `sharpen` and
-// `high-pass`). It sets the program's WGSL where WebGPU can draw it, and its MSL on
-// Apple platforms. Free the result with `mln_plugin.program_destroy`.
+// `high-pass`). It sets the program's WGSL where WebGPU can draw it, its MSL on
+// Apple platforms and its HLSL on Windows. Free the result with `mln_plugin.program_destroy`.
 @(private)
 create_program :: proc(host: ^mln_plugin.Host) -> (program: ^mln_plugin.Program, err: mln_plugin.Error) {
 	members := [?]mln_plugin.Block_Member {
@@ -99,6 +99,13 @@ create_program :: proc(host: ^mln_plugin.Host) -> (program: ^mln_plugin.Program,
 		desc.wgsl = mln_plugin.Wgsl_Source {
 			vertex   = WGSL_VERTEX,
 			fragment = WGSL_FRAGMENT,
+		}
+	}
+	when mln_plugin.FEATURE_HLSL {
+		desc.hlsl = mln_plugin.Hlsl_Source {
+			shared   = HLSL_SHARED,
+			vertex   = HLSL_VERTEX,
+			fragment = HLSL_FRAGMENT,
 		}
 	}
 	when ODIN_OS == .Darwin {

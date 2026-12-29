@@ -27,3 +27,17 @@ STARS_WGSL :: mln_plugin.Wgsl_Source {
 	vertex   = #load("../../upstream/crates/plugins/space/src/stars.vert.wgsl", string),
 	fragment = #load("../../upstream/crates/plugins/space/src/stars.frag.wgsl", string),
 }
+
+@(private)
+BACKDROP_HLSL :: mln_plugin.Hlsl_Source {
+	shared   = #load("../../upstream/crates/plugins/space/src/backdrop.shared.hlsl", string),
+	vertex   = #load("../../upstream/crates/plugins/space/src/backdrop.vert.hlsl", string),
+	fragment = #load("../../upstream/crates/plugins/space/src/backdrop.frag.hlsl", string),
+}
+
+@(private)
+STARS_HLSL :: mln_plugin.Hlsl_Source {
+	shared   = #load("../../upstream/crates/plugins/space/src/stars.shared.hlsl", string),
+	vertex   = #load("../../upstream/crates/plugins/space/src/stars.vert.hlsl", string),
+	fragment = #load("../../upstream/crates/plugins/space/src/stars.frag.hlsl", string),
+}

@@ -69,7 +69,7 @@ Ngon_Evaluated_Props_Ubo :: struct {
 
 // Registers the polygons' program with `host`: its drawable and evaluated-props
 // blocks, attributes, `ground_depth` texture, its WGSL where WebGPU can draw
-// it, and its MSL on Apple platforms. Free the result with
+// it, its MSL on Apple platforms and its HLSL on Windows. Free the result with
 // `mln_plugin.program_destroy`.
 @(private)
 create_program :: proc(host: ^mln_plugin.Host) -> (program: ^mln_plugin.Program, err: mln_plugin.Error) {
@@ -194,6 +194,13 @@ create_program :: proc(host: ^mln_plugin.Host) -> (program: ^mln_plugin.Program,
 			vertex   = mln_plugin.GROUND_VISIBILITY_WGSL + WGSL_VERTEX,
 			fragment = WGSL_FRAGMENT,
 			prelude  = WGSL_PRELUDE,
+		}
+	}
+	when mln_plugin.FEATURE_HLSL {
+		desc.hlsl = mln_plugin.Hlsl_Source {
+			shared   = HLSL_SHARED,
+			vertex   = mln_plugin.GROUND_VISIBILITY_HLSL + HLSL_VERTEX,
+			fragment = HLSL_FRAGMENT,
 		}
 	}
 	when ODIN_OS == .Darwin {
