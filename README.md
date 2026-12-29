@@ -161,10 +161,10 @@ for others:
 - The C API has every function of the headers. One that is for another backend
   or platform checks its arguments and returns `MLN_STATUS_UNSUPPORTED`.
 
-Of mln-rs, this tree leaves out the other backends, but for the shaders of
-`backends/d3d12`; what only browsers use
-(`examples/web`, `ffi/web-shaper`, WebAssembly plugins); `tools/binary-size` and
-`tools/spirv`; and the tests of unwinding and of what Rust's compiler refuses.
+Of mln-rs, this tree leaves out the other backends, but for the parts under
+`backends/`; what only browsers use (`examples/web`, `ffi/web-shaper`,
+WebAssembly plugins); `tools/binary-size` and `tools/spirv`; and the tests of
+unwinding and of what Rust's compiler refuses.
 
 ## Building and testing
 

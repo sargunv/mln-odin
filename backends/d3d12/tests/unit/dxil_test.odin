@@ -14,6 +14,7 @@ import "core:slice"
 import "core:strings"
 import win32 "core:sys/windows"
 import "core:testing"
+import "core:thread"
 
 import mln_d3d12 "mln:backends/d3d12"
 import mln_builtins "mln:builtins"
@@ -265,6 +266,37 @@ shaders__tests__primed_hlsl_disk_cache_hits_without_dxc :: proc(t: ^testing.T) {
 		testing.expectf(t, bytes.equal(cached.fragment, compiled.fragment), "%s fragment DXIL", name)
 		testing.expect_value(t, cached.reads_draw_offsets, c.offsets)
 	}
+}
+
+// The job loads a DXC of its own, on the thread that runs it, and what it
+// compiles is what the compiler then has.
+@(test)
+port__shaders__a_program_is_prepared_on_another_thread :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	compiler := compiler_make(t, mln_gfx.disk_cache_at(strings.clone(testkit.temp_dir(t))))
+	defer mln_d3d12.shader_compiler_destroy(&compiler)
+	per_vertex := mln_gfx.program_variant_key(&mln_builtins.programs_background, nil, .Mercator)
+	// A variant that no other test compiles.
+	key, invalid := mln_gfx.shader_key_with_named_define(per_vertex, "PREPARED", "1")
+	testing.expectf(t, invalid == nil, "the define: %v", invalid)
+	defer mln_gfx.shader_key_destroy(&key)
+
+	job := mln_d3d12.testing_shader_compiler_prepare(&compiler, &key)
+	testing.expect(t, job.run != nil, "the program isn't compiled yet")
+	worker := thread.create_and_start_with_data(&job, proc(data: rawptr) {
+		support.job_run((^mln_gfx.Compile_Job)(data))
+	})
+	thread.destroy(worker) // joins
+
+	again := mln_d3d12.testing_shader_compiler_prepare(&compiler, &key)
+	testing.expect(t, again.run == nil, "the program is compiled")
+	support.job_discard(&again)
+	compiled, err := mln_d3d12.shader_compiler_compile(&compiler, &key)
+	if !testing.expectf(t, err == nil, "%s", error_text(err)) {
+		return
+	}
+	defer support.arc_release(compiled)
+	testing.expect(t, is_dxil(compiled.vertex) && is_dxil(compiled.fragment))
 }
 
 @(test)

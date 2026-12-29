@@ -51,6 +51,11 @@ when FEATURE_TESTING && ODIN_OS == .Windows {
 		delete(self.fragment, allocator)
 	}
 
+	// `shader_compiler_prepare`.
+	testing_shader_compiler_prepare :: proc(self: ^Shader_Compiler, key: ^mln_gfx.Shader_Key) -> mln_gfx.Compile_Job {
+		return shader_compiler_prepare(self, key)
+	}
+
 	// `module_directory`.
 	testing_module_directory :: proc(allocator := context.allocator) -> (directory: []u16, ok: bool) {
 		return module_directory(allocator)
