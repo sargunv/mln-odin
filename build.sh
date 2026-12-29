@@ -52,7 +52,9 @@
 # fmt --check, test, test --gated, parity --complete, and expression-test,
 # render-test and c-abi-test, each compared test by test with the Rust renderer's
 # outcomes, and wgsl-test, which it skips where there is no Chrome, and wasm-test, which
-# it skips where there is no Node.js or no wasm-ld. It draws on Metal and builds into <out>/gate, where nothing but another gate writes, with each step's
+# it skips where there is no Node.js or no wasm-ld. The outcomes are macOS's, so another
+# system skips parity and the comparisons. It draws on Metal and builds into
+# <out>/gate, where nothing but another gate writes, with each step's
 # output in <out>/gate/logs/<step>.log and the test reports, made anew, in
 # <out>/gate/reports. It also fails when a file of the collection changes meanwhile,
 # as its steps then checked different trees.
@@ -138,6 +140,7 @@ fi
 UPSTREAM=$COLL/upstream
 SELF=$(cd "$(dirname "$0")" && pwd)/$(basename "$0")
 OUT=${MLN_ODIN_OUT:-$COLL/target}
+SYSTEM=$(uname -s) # Darwin, Linux
 ODIN=${ODIN:-odin}
 COLLFLAG=-collection:mln=$COLL
 VET="-vet -strict-style -vet-tabs -warnings-as-errors -vet-atomic-access -vet-nil-deref -vet-uninitialized"
@@ -154,6 +157,13 @@ DIAG="-error-pos-style:unix -terse-errors -max-error-count:10000"
 # Every command that checks, tests or builds the package passes them.
 package_defines() {
 	case $1 in
+	# Their golden files name the Metal source of each program, which other systems
+	# leave out, and no other language's.
+	plugins/*/*) ;;
+	plugins/* | examples/custom_layer)
+		[ "$SYSTEM" = Darwin ] || echo "MLN_GFX_MSL=true MLN_GFX_SPIRV=false"
+		;;
+	engine | builtins) [ "$SYSTEM" = Darwin ] || echo "MLN_GFX_MSL=true" ;;
 	tools/render_test | tools/render_test/*) echo "MLN_TESTING=true MLN_ENGINE_VULKAN=true MLN_GFX_SPIRV=true" ;;
 	tools/bench) echo "MLN_BENCH=true" ;;
 	tools/wgsl_test | tools/wgsl_test/*) echo "MLN_GFX_WGSL=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
@@ -192,7 +202,7 @@ not_available() {
 # Makes a test that finds no Metal device fail on macOS (testkit.require_metal, which
 # otherwise lets it pass unrun), unless MLN_REQUIRE_METAL says 0.
 require_metal() {
-	[ "$(uname -s)" = Darwin ] || return 0
+	[ "$SYSTEM" = Darwin ] || return 0
 	export MLN_REQUIRE_METAL="${MLN_REQUIRE_METAL:-1}"
 	[ "$MLN_REQUIRE_METAL" != 0 ] ||
 		echo "$1: note: MLN_REQUIRE_METAL=0: a test that finds no Metal device passes without running" >&2
@@ -569,9 +579,10 @@ UNCHECKED_DEFINES="
 MLN_BUILTINS_GPU_CONFORMANCE on in a test build of every layer, off in one without a layer
 MLN_ENGINE_METAL off is what Linux builds, which has no Metal
 MLN_ENGINE_STUB_FILE_SOURCE its code is in every test build
-MLN_GFX_MSL off is what Linux builds
+MLN_GFX_MSL off is what Linux builds, but for the packages that package_defines names
 MLN_STYLE_DSL its code is in every test build
 MLN_BENCH_HARNESS a string that no when reads
+MLN_GOLDEN_BITS a setting of a test run
 MLN_RUN_IGNORED a setting of a test run that no when reads
 MLN_TEST_HANG_SECONDS a setting of a test run that no when reads
 "
@@ -720,8 +731,8 @@ is_harness_package() {
 # with tests, lowest layer first, or the one named, optionally only the named
 # tests or glob patterns) and prints one line per package, PASS, FAIL,
 # ERROR (its tests, or a binary or example they need, did not build or
-# were not run), SKIPPED or GATED (all of its tests are) or NO TESTS (none for
-# this target), then a total. A FAIL or
+# were not run), SKIPPED or GATED (all of its tests are), OTHER OS (its tests are
+# for other systems) or NO TESTS (its own runner lists none), then a total. A FAIL or
 # a leak (a test that fails only on ODIN_TEST_FAIL_ON_BAD_MEMORY) is listed under
 # its package, and so is each line in which a passing test says that it left
 # something out (`skipped: ..`, `skipping ..`); --verbose lists every test. Fails on a
@@ -1020,15 +1031,29 @@ cmd_parity() {
 # One LLVM module, so that core's small procs and the bounds checks inline into their callers: a release
 # artifact then takes minutes and up to 10 GB to build, and runs about a third faster.
 RELEASE_FLAGS="-o:speed -use-single-module -disable-assert"
-if [ "$(uname -s)" = Darwin ] && [ "$(uname -m)" = arm64 ]; then
+if [ "$SYSTEM" = Darwin ] && [ "$(uname -m)" = arm64 ]; then
 	# The CPU Rust's aarch64-apple-darwin target assumes; without it atomics are load-exclusive loops.
 	RELEASE_FLAGS="$RELEASE_FLAGS -microarch:apple-m1"
 fi
 
+# The names of an export list as this system's object files have them, where the
+# generated list has macOS's, with a `_` before each.
+exported_names() {
+	if [ "$SYSTEM" = Darwin ]; then
+		sort -u "$1"
+	else
+		sed 's/^_//' "$1" | sort -u
+	fi
+}
+
 # Fails unless the library's global symbols are exactly the export list's.
 check_exports() {
-	sort -u "$2" >"$T/exports.expected"
-	nm -gU "$1" 2>/dev/null | awk 'NF == 3 { print $3 }' | sort -u >"$T/exports.actual"
+	exported_names "$2" >"$T/exports.expected"
+	case $1 in
+	*.so) set -- "$1" "$2" -D --defined-only ;;
+	*) if [ "$SYSTEM" = Darwin ]; then set -- "$1" "$2" -gU; else set -- "$1" "$2" -g --defined-only; fi ;;
+	esac
+	nm "$3" ${4:+"$4"} "$1" 2>/dev/null | awk 'NF == 3 { print $3 }' | sort -u >"$T/exports.actual"
 	if ! cmp -s "$T/exports.expected" "$T/exports.actual"; then
 		echo "build.sh build: $1 does not export exactly the symbols of $2:" >&2
 		diff "$T/exports.expected" "$T/exports.actual" | sed -n 's/^[<>]/  &/p' | head -n 40 >&2
@@ -1071,13 +1096,19 @@ cmd_build() {
 	case $kind in
 	dylib)
 		[ -f "$exports" ] || die "build dylib: no export list $exports (run gen)"
-		lib=$dest/libmaplibre_native_c.dylib
+		if [ "$SYSTEM" = Darwin ]; then
+			lib=$dest/libmaplibre_native_c.dylib
+			link="-Wl,-exported_symbols_list,$exports -Wl,-install_name,@rpath/libmaplibre_native_c.dylib"
+		else
+			lib=$dest/libmaplibre_native_c.so
+			{ echo "{ global:" && exported_names "$exports" | sed 's/$/;/' && echo "local: *; };"; } >"$T/exports.map"
+			link="-Wl,--version-script=$T/exports.map -Wl,-soname,libmaplibre_native_c.so"
+		fi
 		# With the compiler's rpath, the library's own directory, dlopen would
 		# find a plugin there that the host names without a directory.
 		# shellcheck disable=SC2086
 		"$ODIN" build "$COLL/ffi/c" -build-mode:dll -no-entry-point -no-rpath $opt "$COLLFLAG" \
-			-extra-linker-flags:"-Wl,-exported_symbols_list,$exports -Wl,-install_name,@rpath/libmaplibre_native_c.dylib" \
-			-out:"$lib"
+			-extra-linker-flags:"$link" -out:"$lib"
 		check_exports "$lib" "$exports"
 		;;
 	lib)
@@ -1090,8 +1121,15 @@ cmd_build() {
 		# One relocatable object whose only globals are the exports, so the
 		# runtime's symbols cannot clash with another Odin library's.
 		mkdir "$T/objects"
-		(cd "$T/objects" && ar x ../raw.a && ld -r -exported_symbols_list "$exports" ./*.o -o ../merged.o) ||
-			die "build lib: ld -r failed"
+		(
+			cd "$T/objects" && ar x ../raw.a || exit
+			if [ "$SYSTEM" = Darwin ]; then
+				ld -r -exported_symbols_list "$exports" ./*.o -o ../merged.o
+			else
+				exported_names "$exports" >../exports.names
+				ld -r ./*.o -o ../merged.o && objcopy --keep-global-symbols=../exports.names ../merged.o
+			fi
+		) || die "build lib: the objects could not be merged"
 		ar rcs "$lib" "$T/merged.o"
 		check_exports "$lib" "$exports"
 		;;
@@ -1672,7 +1710,9 @@ cmd_bench() {
 tree_files() {
 	(
 		cd "$COLL"
-		find . \( -name '.?*' -o -path ./target \) -prune -o -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum
+		sum=shasum
+		command -v shasum >/dev/null 2>&1 || sum=sha1sum
+		find . \( -name '.?*' -o -path ./target \) -prune -o -type f -print0 | LC_ALL=C sort -z | xargs -0 $sum
 	)
 }
 
@@ -1687,8 +1727,10 @@ gate_step() {
 	date +%s >"$T/begun"
 	if [ -n "${MLN_ODIN_GATE_LOCK:-}" ]; then
 		# The wait for the lock is not the step's time.
-		# shellcheck disable=SC2016
-		lockf -k "$MLN_ODIN_GATE_LOCK" sh -c 'date +%s >"$1"; shift; exec sh "$@"' step "$T/begun" \
+		lock="lockf -k"
+		command -v lockf >/dev/null 2>&1 || lock=flock
+		# shellcheck disable=SC2016,SC2086
+		$lock "$MLN_ODIN_GATE_LOCK" sh -c 'date +%s >"$1"; shift; exec sh "$@"' step "$T/begun" \
 			"$SCRIPT" --root "$COLL" "$@" >"$log" 2>&1 || rc=$?
 	else
 		sh "$SCRIPT" --root "$COLL" "$@" >"$log" 2>&1 || rc=$?
@@ -1702,6 +1744,11 @@ gate_step() {
 	said=$(grep '^total: ' "$log" | tail -n 1)
 	[ -n "$said" ] || said=$(grep -v '^[[:space:]]*$' "$log" | tail -n 1)
 	printf '%-4s  %-18s %5ss  %s\n' "$outcome" "$name" "$(($(date +%s) - $(cat "$T/begun")))" "$(echo "$said" | cut -c1-240)"
+}
+
+# gate_skip <name> <reason>: prints the line of a step that this system can't run.
+gate_skip() {
+	printf '%-4s  %-18s %6s  %s\n' skip "$1" "" "$2"
 }
 
 # `gate` (the head of this file says what it does). Every step runs, whatever fails
@@ -1743,19 +1790,25 @@ cmd_gate() {
 	gate_step "fmt --check" fmt --check
 	gate_step "test" test
 	gate_step "test --gated" test --gated
-	gate_step "parity" parity --complete
-	gate_step "expression-test" expression-test --compare "$RUST_OUTCOMES/expression.json"
-	gate_step "render-test" render-test --compare "$RUST_OUTCOMES/render-macos-metal.json" --jobs 4 --output "$gate/render"
-	gate_step "c-abi-test" c-abi-test
+	if [ "$SYSTEM" = Darwin ]; then
+		gate_step "parity" parity --complete
+		gate_step "expression-test" expression-test --compare "$RUST_OUTCOMES/expression.json"
+		gate_step "render-test" render-test --compare "$RUST_OUTCOMES/render-macos-metal.json" --jobs 4 --output "$gate/render"
+		gate_step "c-abi-test" c-abi-test
+	else
+		for step in parity expression-test render-test c-abi-test; do
+			gate_skip "$step" "what it is compared with was recorded on macOS"
+		done
+	fi
 	if [ -n "${MLN_CHROME:-}" ] || find_chrome >/dev/null; then
 		gate_step "wgsl-test" wgsl-test
 	else
-		printf '%-4s  %-18s %6s  %s\n' skip wgsl-test "" "$NO_CHROME"
+		gate_skip wgsl-test "$NO_CHROME"
 	fi
 	if ! command -v "${MLN_NODE:-node}" >/dev/null 2>&1; then
-		printf '%-4s  %-18s %6s  %s\n' skip wasm-test "" "$NO_NODE"
+		gate_skip wasm-test "$NO_NODE"
 	elif [ -z "${MLN_WASM_LD:-}" ] && ! find_wasm_ld >/dev/null; then
-		printf '%-4s  %-18s %6s  %s\n' skip wasm-test "" "$NO_WASM_LD"
+		gate_skip wasm-test "$NO_WASM_LD"
 	else
 		gate_step "wasm-test" wasm-test
 	fi

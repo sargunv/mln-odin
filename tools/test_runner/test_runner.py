@@ -52,7 +52,10 @@ RUNNER_DEFINES = ("ODIN_TEST_FAIL_ON_BAD_MEMORY=true", "ODIN_TEST_FANCY=false")
 RUN_IGNORED = "MLN_RUN_IGNORED=true"  # support/testkit's define
 LEAK = "Memory failure in"  # how core:testing's reason for a leak begins
 NOT_BUILT = "not in the test binary"
-STATUSES = ("pass", "fail", "gated", "skipped", "not run")
+OTHER_SYSTEM = "for another system"
+NOT_HERE = "not on this system: "  # how support/testkit's `require_service` begins what it logs
+STATUSES = ("pass", "fail", "gated", "skipped", "not run")  # a test's
+STATES = ("PASS", "FAIL", "ERROR", "SKIPPED", "GATED", "NO TESTS", "OTHER OS")  # a package's
 
 
 def under(name, directories):
@@ -160,6 +163,8 @@ PROC = re.compile(rf"^[ \t]*((?:{ATTRIBUTE}[ \t]*)*)({IDENT})[ \t]*::[ \t]*(?:#f
 WHEN_LINE = re.compile(r"^[ \t]*(?:\}[ \t]*)?(?:when\b|else\b)")
 WHEN = re.compile(r"(\belse\b)?[ \t]*(?:\bwhen\b([^{]*))?\{")
 IGNORED = re.compile(r"\brequire_ignored\s*\(")
+# This machine, by the names of Odin's build tags.
+SYSTEM = {"Darwin": "darwin", "Linux": "linux", "Windows": "windows"}[platform.system()]
 ARCH = "arm64" if platform.machine() in ("arm64", "aarch64") else "amd64"
 
 
@@ -247,16 +252,16 @@ def is_test(proc):
 
 
 def builds_here(name, src):
-    """Whether the compiler takes the file on macOS: what its name and its `#+build` lines say."""
+    """Whether the compiler takes the file on this system: what its name and its `#+build` lines say."""
     parts = name.removesuffix(".odin").split("_")
-    if len(parts) > 1 and parts[-1] in ("windows", "linux", "freebsd", "js", "wasi"):
+    if len(parts) > 1 and parts[-1] in {"darwin", "windows", "linux", "freebsd", "js", "wasi"} - {SYSTEM}:
         return False
     for line in src.splitlines():
         if line.startswith("package "):
             break
         if line.startswith("#+build"):
             alternatives = [a.split() for a in line.removeprefix("#+build").split(",")]
-            if not any(a and all((t.lstrip("!") in ("darwin", ARCH)) != t.startswith("!") for t in a)
+            if not any(a and all((t.lstrip("!") in (SYSTEM, ARCH)) != t.startswith("!") for t in a)
                        for a in alternatives):
                 return False
     return True
@@ -299,6 +304,12 @@ class Sources:
         return "/tests/" in pkg and self.declares_main(pkg) and not any(
             is_test(p) for src in self.files(pkg).values() for p in procs(src))
 
+    def is_program_elsewhere(self, pkg):
+        """Whether the program's tests are for one system only, not this one: under a `when ODIN_OS == .Darwin`, say."""
+        systems = {m[1].lower() for src in self.files(pkg).values()
+                   for m in re.finditer(r"\bwhen ODIN_OS == \.(\w+)", blank(src))}
+        return bool(systems) and SYSTEM not in systems
+
 
 # ---------------------------------------------------------------------------------------------------------------------
 # Gates
@@ -309,8 +320,10 @@ class Unknown(Exception):
 
 
 TOKEN = re.compile(r'\s*(&&|\|\||==|!=|[!(),]|#config\b|\.?\w+(?:\.\w+)?|"[^"]*")')
-CONSTANTS = {"ODIN_TEST": True, "ODIN_OS": ".Darwin", "ODIN_ARCH": f".{ARCH}", "ODIN_DISABLE_ASSERT": False,
+CONSTANTS = {"ODIN_TEST": True, "ODIN_OS": f".{SYSTEM.capitalize()}", "ODIN_ARCH": f".{ARCH}", "ODIN_DISABLE_ASSERT": False,
              "ODIN_DEBUG": False, "ODIN_PLATFORM_SUBTARGET": ".Default", "true": True, "false": False}
+TARGETS = [{"ODIN_OS": os_, "ODIN_ARCH": arch} for os_ in (".Darwin", ".Linux", ".Windows") for arch in (".arm64", ".amd64")]
+ELSEWHERE = "elsewhere"  # the gate of a test that only another system's build has
 
 
 class Gates:
@@ -322,6 +335,7 @@ class Gates:
         self.given = dict(d.split("=", 1) for d in defines)
         self.code = {}  # package -> its files' texts without comments
         self.read = {}  # boolean define -> its value in this build, for those that the last evaluations read
+        self.target = {}  # the constants of another target, while it is asked about
 
     def package_code(self, pkg):
         if pkg not in self.code:
@@ -329,6 +343,8 @@ class Gates:
         return self.code[pkg]
 
     def constant(self, pkg, name, over, busy):
+        if name in self.target:
+            return self.target[name]
         if name in CONSTANTS:
             return CONSTANTS[name]
         if name.startswith("."):
@@ -432,7 +448,8 @@ class Gates:
 
     def gate(self, file, conditions):
         """None when this build has what the file declares under the conditions. Else the fewest defines
-        ("NAME=VALUE") that build it, or () when none do or a condition can't be read."""
+        ("NAME=VALUE") that build it here, ELSEWHERE when only another system's build has it, or () when none do or a
+        condition can't be read."""
         self.read = {}
 
         def holds(over):
@@ -441,15 +458,28 @@ class Gates:
                 raise Unknown(" && ".join(conditions))
             return all(values)
 
-        with contextlib.suppress(Unknown):
+        def needed():
             if holds({}):
-                return None
+                return ()
             names = sorted(self.read)
             for n in range(1, min(3, len(names)) + 1):
                 for flipped in itertools.combinations(names, n):
                     over = {name: not self.read[name] for name in flipped}
                     if holds(over):
                         return tuple(f"{name}={str(v).lower()}" for name, v in over.items())
+            return None
+
+        try:
+            here = needed()
+            if here is not None:
+                return here or None
+            for self.target in TARGETS:
+                if needed() is not None:
+                    return ELSEWHERE
+        except Unknown:
+            pass
+        finally:
+            self.target = {}
         return ()
 
 
@@ -473,6 +503,7 @@ class Result:
     unmatched: list = field(default_factory=list)  # the names and globs asked for that name no test
     build_error: str = ""
     not_run: str = ""  # why nothing ran, when that isn't the code's fault
+    elsewhere: bool = False  # whether every file with a test is for other systems
 
 
 class Runner:
@@ -483,6 +514,7 @@ class Runner:
                                 for p, ds in (x.split(":", 1) for x in args.package_defines.split())}
         self.jobs = args.jobs or JOBS
         self.said = []  # lines in which tests say that they left something out ("skipped: no Metal device")
+        self.missing = {}  # {test's proc: what it needs that this system has not}
 
     def defines(self, pkg, more=()):
         """NAME -> VALUE for a build of the package, the later ones first in effect."""
@@ -516,7 +548,7 @@ class Runner:
 
     def build_programs(self, pkg, root):
         """Builds what the package's tests load and start: for a tests/ package the crate's examples/<name> as
-        <root>/examples/lib<name>.dylib, and the programs named in `testkit.bin_exe("<name>")`. Returns (their
+        <root>/examples/lib<name>.dylib or .so, and the programs named in `testkit.bin_exe("<name>")`. Returns (their
         environment, errors, why there is no result)."""
         crate = pkg.split("/tests/")[0]
         examples = os.path.join(self.args.coll, crate, "examples")
@@ -530,12 +562,17 @@ class Runner:
                         for src in self.sources.files(example).values()
                         for p in re.findall(rf"(?m)^(@\([^()]*\bexport\b[^()]*\))\s*({IDENT})\s*::\s*proc",
                                             blank(src, strings=False))]
-            with open(f"{root}/examples/{name}.exports", "w") as f:
-                f.writelines(f"_{symbol}\n" for symbol in exported)
+            exports = f"{root}/examples/{name}.exports"
+            with open(exports, "w") as f:
+                if SYSTEM == "darwin":
+                    f.writelines(f"_{symbol}\n" for symbol in exported)
+                else:
+                    f.write(f"{{ global: {' '.join(f'{symbol};' for symbol in exported)} local: *; }};\n")
+            suffix, flag = ("dylib", "-exported_symbols_list,") if SYSTEM == "darwin" else ("so", "--version-script=")
             errors, why = self.compile(
-                example, f"{root}/examples/lib{name}.dylib",
-                ["-build-mode:dll", "-no-entry-point",
-                 f"-extra-linker-flags:-Wl,-exported_symbols_list,{root}/examples/{name}.exports"], self.defines(example))
+                example, f"{root}/examples/lib{name}.{suffix}",
+                ["-build-mode:dll", "-no-entry-point", f"-extra-linker-flags:-Wl,{flag}{exports}"],
+                self.defines(example))
             if errors or why:
                 return {}, f"{example} does not build:\n{errors}" if errors else "", why
         env = {}
@@ -561,6 +598,7 @@ class Runner:
         status, out, err, stopped = run(argv, cwd, limit, env, progress)
         self.said += [line.strip() for text in (out, err)
                       for line in re.findall(r"(?m)(?:^|\s)(skipp(?:ed:|ing) .*)$", text)]
+        self.missing |= re.findall(rf"(?m):(\w+)\(\)\] {NOT_HERE}(.*)$", out + err)
         report = None
         with contextlib.suppress(OSError, ValueError):
             with open(f"{cwd}/report.json", encoding="utf-8") as f:
@@ -678,22 +716,29 @@ class Runner:
             files = {p.name: name for name, src in self.sources.files(pkg).items() for p in procs(src)}
             for n, t in result.tests.items():
                 t.file = self.shown(pkg, files.get(n))
+            result.elsewhere = not (result.tests or patterns or result.build_error or result.not_run) \
+                and self.sources.is_program_elsewhere(pkg)
             return result
         tests = self.sources.tests(pkg)
+        result.elsewhere = not tests and not patterns
         chosen, result.unmatched = select(tests, patterns)
         gates = self.gates(pkg, defines)
         names = [n for n in chosen if n not in gates]
         if names:
             self.build_and_run(pkg, names, len(names) == len(tests) - len(gates), patterns, defines, result)
         for n in chosen:
-            if n in gates:
+            if gates.get(n) == ELSEWHERE:
+                result.tests[n] = Test("skipped", OTHER_SYSTEM)
+            elif n in gates:
                 why = f"needs {' '.join(gates[n])}" if gates[n] else "no feature define builds it on this machine"
                 result.tests[n] = Test("gated", f"compiled out by `when {' && '.join(tests[n][1].when)}`: {why}",
                                        defines=gates[n])
         for n, t in result.tests.items():
             file, proc = tests.get(n, (None, None))
             t.file = self.shown(pkg, file)
-            if t.status == "pass" and proc and IGNORED.search(proc.text) and RUN_IGNORED not in defines:
+            if t.status == "pass" and n in self.missing:
+                t.status, t.reason = "skipped", NOT_HERE + self.missing[n]
+            elif t.status == "pass" and proc and IGNORED.search(proc.text) and RUN_IGNORED not in defines:
                 t.status, t.reason = "skipped", "ignored (`#[ignore]`); `build.sh test --run-ignored` runs it"
         return result
 
@@ -708,7 +753,7 @@ class Runner:
         """Runs the package's gated tests that match the patterns, in a build for each set of defines that they need.
         Returns None when it has none."""
         tests, gates = self.sources.tests(pkg), self.gates(pkg, defines)
-        names, _ = select(sorted(gates), patterns)
+        names, _ = select(sorted(n for n in gates if gates[n] != ELSEWHERE), patterns)
         if not names:
             return None
         result = Result()
@@ -848,6 +893,8 @@ def state_of(result, counts):
         return "ERROR"
     if result.unmatched or counts["fail"]:
         return "FAIL"
+    if result.elsewhere:
+        return "OTHER OS"
     return next((s.upper() for s in ("pass", "skipped", "gated") if counts[s]), "NO TESTS")
 
 
@@ -866,9 +913,11 @@ def main():
     defines = args.defines + ([RUN_IGNORED] if args.run_ignored else [])
 
     total, states, gates = collections.Counter(), collections.Counter(), collections.Counter()
+    missing = collections.Counter()
     leaks = said = 0
     for pkg in args.packages.split():
         runner.said.clear()
+        runner.missing.clear()
         clause = runner.sources.clause(pkg)
         report = os.path.join(args.reports, f"{clause}.json")
         if args.gated:
@@ -877,7 +926,8 @@ def main():
                 continue
         else:
             result = runner.run_package(pkg, args.patterns, defines)
-        counts, needed, lines, leaked = collections.Counter(), collections.Counter(), [], 0
+        counts, needed, absent = collections.Counter(), collections.Counter(), collections.Counter()
+        lines, leaked = [], 0
         for name, t in sorted(result.tests.items()):
             if result.build_error and t.reason == "test build failed":
                 continue
@@ -885,6 +935,8 @@ def main():
             leaked += t.status == "fail" and t.reason.startswith(LEAK)
             if t.status == "gated":
                 needed[" ".join(t.defines) or "no define"] += 1
+            if t.status == "skipped" and t.reason.startswith((NOT_HERE, OTHER_SYSTEM)):
+                absent[t.reason] += 1
             if t.status == "fail" or args.verbose:
                 line = f"    {t.status.upper():<14} {name}"
                 if t.defines and t.status != "gated":
@@ -893,6 +945,7 @@ def main():
                     line += f"  -- {t.reason.splitlines()[0][:300]}"
                 lines.append(line)
         lines += [f"    {n} gated by {defines_}" for defines_, n in needed.most_common()]
+        lines += [f"    {n} skipped, {reason}" for reason, n in absent.most_common()]
         lines += [f"    no test matches {p!r}" for p in result.unmatched]
         said += len(runner.said)
         lines += [f"    {n} x {line[:300]}" for line, n in collections.Counter(runner.said).most_common()]
@@ -910,6 +963,7 @@ def main():
         states[state] += 1
         total += counts
         gates += needed
+        missing += absent
         leaks += leaked
         summary = f"{counts.total()} tests: {counts_text(counts, leaked)}"
         if state == "ERROR":
@@ -920,18 +974,21 @@ def main():
     if args.gated and not states:
         print("no gated tests" + (" match" if args.patterns else ""))
         return 1 if args.patterns else 0
-    by_state = ", ".join(f"{states[s]} {s}" for s in ("PASS", "FAIL", "ERROR", "SKIPPED", "GATED", "NO TESTS") if states[s])
+    by_state = ", ".join(f"{states[s]} {s}" for s in STATES if states[s])
     what = "packages with gated tests" if args.gated else "packages"
     print(f"total: {states.total()} {what} ({by_state}); {total.total()} tests: {counts_text(total, leaks)}")
     if gates:
         print(f"{gates.total()} gated tests were not run; `build.sh test --gated` runs them: "
               + ", ".join(f"{defines_} {n}" for defines_, n in gates.most_common()))
-    if total["skipped"]:
-        print(f"{total['skipped']} ignored tests were skipped; `build.sh test --run-ignored` runs them")
+    if missing:
+        print(f"{missing.total()} tests were skipped, as they can't run here: "
+              + ", ".join(f"{reason} {n}" for reason, n in missing.most_common()))
+    if ignored := total["skipped"] - missing.total():
+        print(f"{ignored} ignored tests were skipped; `build.sh test --run-ignored` runs them")
     if said:
         print(f"passing tests said {said} times that they left something out; the lines are under their packages")
-    if states["NO TESTS"]:
-        print(f"{states['NO TESTS']} packages have tests, none of which builds here")
+    if states["OTHER OS"]:
+        print(f"{states['OTHER OS']} packages have tests for other systems only")
     return 1 if states["FAIL"] or states["ERROR"] or states["NO TESTS"] else 0
 
 
