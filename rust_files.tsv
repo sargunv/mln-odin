@@ -426,11 +426,15 @@ engine/exec_pool_test.odin	crates/core/engine/src/exec/pool.rs
 engine/exec_queue.odin	crates/core/engine/src/exec/queue.rs	
 engine/exec_queue_test.odin	crates/core/engine/src/exec/queue.rs	
 engine/exec_thread.odin	crates/core/engine/src/exec/thread.rs	
+engine/exec_thread_stub.odin	crates/core/engine/src/exec/thread.rs	
 engine/exec_thread_test.odin	crates/core/engine/src/exec/thread.rs	
+engine/exec_thread_windows.odin	crates/core/engine/src/exec/thread.rs	
 engine/frame_pacer.odin	crates/core/engine/src/frame_pacer/mod.rs	
 engine/frame_pacer_apple_darwin.odin	crates/core/engine/src/frame_pacer/apple.rs	
 engine/frame_pacer_apple_stub.odin	crates/core/engine/src/frame_pacer/apple.rs	
 engine/frame_pacer_apple_test.odin	crates/core/engine/src/frame_pacer/apple.rs	
+engine/frame_pacer_appkit_darwin.odin	crates/core/engine/src/frame_pacer/apple.rs	
+engine/frame_pacer_uikit_darwin.odin	crates/core/engine/src/frame_pacer/apple.rs	
 engine/frame_pacer_controller.odin	crates/core/engine/src/frame_pacer/controller.rs	
 engine/frame_pacer_controller_test.odin	crates/core/engine/src/frame_pacer/controller.rs	
 engine/frame_pacer_test.odin	crates/core/engine/src/frame_pacer/tests.rs	

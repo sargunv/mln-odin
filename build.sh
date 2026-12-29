@@ -12,8 +12,9 @@
 #                                  tests for linux_arm64, all without tests for
 #                                  linux_amd64, and those of the C library, the
 #                                  facade and the plugins, with what they import,
-#                                  for Android on arm64 and js_wasm64p32. Those
-#                                  builds aren't linked or run
+#                                  for windows_amd64, Android on arm64, iPhones,
+#                                  their simulator and js_wasm64p32. Those builds
+#                                  aren't linked or run
 #   check-features [--list] [set...]
 #                                  the check under each feature set (all by default)
 #   test [--gated] [--isolated] [--define NAME=VALUE]... [--run-ignored] [--verbose]
@@ -427,8 +428,10 @@ check_cross_target() {
 	check_roots linux_amd64 $(for p in "$@"; do ! is_library_package "$p" || echo "$p"; done)
 	product=$(product_packages)
 	product=$(for p in "$@"; do ! echo "$product" | grep -qx "$p" || echo "$p"; done)
-	# shellcheck disable=SC2086
-	check_roots linux_arm64_android $product
+	for target in windows_amd64 linux_arm64_android darwin_arm64_iphone darwin_arm64_iphonesimulator; do
+		# shellcheck disable=SC2086
+		check_roots $target $product
+	done
 	for p in "$@"; do [ "$p" != tools/wasm_test ] || product="$product $p"; done
 	# shellcheck disable=SC2086
 	check_roots js_wasm64p32 $product
@@ -469,7 +472,7 @@ check_roots() {
 	target=$1
 	shift
 	tflags=-target:$target
-	case $target in *_android) tflags="-target:${target%_android} -subtarget:android" ;; esac
+	case $target in *_*_*) tflags="-target:${target%_*} -subtarget:${target##*_}" ;; esac
 	for p in "$@"; do echo "$p"; done >"$T/roots.of"
 	library_imports | awk -v of="$T/roots.of" '
 		BEGIN { while ((getline p < of) > 0) { order[++n] = p; asked[p] } }
@@ -521,7 +524,7 @@ cmd_check() {
 		return 1
 	fi
 	echo "check: $here packages clean, $libraries of them also without their tests" \
-		"and $((checks - here - libraries)) checks for Linux, Android and js_wasm64p32"
+		"and $((checks - here - libraries)) checks for Linux, Windows, Android, iOS and js_wasm64p32"
 }
 
 # ---------------------------------------------------------------------------
