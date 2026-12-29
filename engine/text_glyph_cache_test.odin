@@ -121,9 +121,7 @@ text__glyph_cache__tests__the_entries_of_glyphs_gone_are_swept :: proc(t: ^testi
 	}
 	entries := 0
 	if sync.mutex_guard(&cache.mutex) {
-		for _, bucket in cache.inner.glyphs.buckets {
-			entries += len(bucket)
-		}
+		entries = len(cache.inner.glyphs.entries)
 	}
 	testing.expectf(t, entries < MIN_SWEEP, "%d entries", entries)
 	again := glyph_cache_intern_range(&cache, glyphs_of(glyph('a', 0)))
@@ -203,7 +201,7 @@ port__text__glyph_cache__the_next_sweep_waits_for_twice_the_glyphs :: proc(t: ^t
 		append(&glyphs, glyph(rune(0x4E00 + i), 1))
 	}
 	range := glyph_cache_intern_range(&cache, glyphs)
-	testing.expect_value(t, cache.inner.glyphs.len, MIN_SWEEP)
+	testing.expect_value(t, len(cache.inner.glyphs.entries), MIN_SWEEP)
 	testing.expect_value(t, cache.inner.glyphs.next_sweep, 2 * MIN_SWEEP)
 	testing.expect_value(t, cache.inner.ranges.next_sweep, MIN_SWEEP)
 	support.arc_release(range)
@@ -214,8 +212,7 @@ port__text__glyph_cache__the_next_sweep_waits_for_twice_the_glyphs :: proc(t: ^t
 	}
 	range = glyph_cache_intern_range(&cache, glyphs)
 	defer support.arc_release(range)
-	testing.expect_value(t, len(cache.inner.glyphs.buckets), MIN_SWEEP)
-	testing.expect_value(t, cache.inner.glyphs.len, MIN_SWEEP)
+	testing.expect_value(t, len(cache.inner.glyphs.entries), MIN_SWEEP)
 	testing.expect_value(t, cache.inner.glyphs.next_sweep, 2 * MIN_SWEEP)
 	testing.expect_value(t, glyph_cache_live_glyphs(&cache), MIN_SWEEP)
 }

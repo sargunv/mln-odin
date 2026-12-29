@@ -8,8 +8,7 @@ import "core:sync"
 import mln_style "mln:style"
 import "mln:support"
 
-// Cached glyphs are held through `support.Weak`, in a map from hash to a
-// bucket of weak references.
+// Cached glyphs are held through `support.Weak`, in a map from their hashes.
 
 // The glyphs parsed from one glyph range, in the order of `glyph_id_cmp`, each
 // glyph a strong reference.
@@ -75,9 +74,7 @@ inner_destroy :: proc(self: ^Inner) {
 // support.Arc`, by hash.
 @(private = "file")
 Table :: struct($T: typeid) {
-	buckets:    map[u64][dynamic]support.Weak(T), // Owned; each entry Weak.
-	// Entries in `buckets`, expired or not.
-	len:        int,
+	entries:    map[u64]support.Weak(T), // Owned; each Weak, and expired or not.
 	next_sweep: int,
 	// The allocator of the table and of the values it adds.
 	allocator:  runtime.Allocator,
@@ -87,19 +84,16 @@ Table :: struct($T: typeid) {
 // `table_destroy`.
 @(private = "file", require_results)
 table_default :: proc($T: typeid, allocator := context.allocator) -> Table(T) {
-	return {buckets = make(map[u64][dynamic]support.Weak(T), allocator), next_sweep = MIN_SWEEP, allocator = allocator}
+	return {entries = make(map[u64]support.Weak(T), allocator), next_sweep = MIN_SWEEP, allocator = allocator}
 }
 
-// Releases the weak references and frees the buckets.
+// Releases the weak references and frees the map.
 @(private = "file")
 table_destroy :: proc(self: ^Table($T)) {
-	for _, &bucket in self.buckets {
-		for &weak in bucket {
-			support.weak_release(&weak)
-		}
-		delete(bucket)
+	for _, &weak in self.entries {
+		support.weak_release(&weak)
 	}
-	delete(self.buckets)
+	delete(self.entries)
 	self^ = {}
 }
 
@@ -115,26 +109,22 @@ table_intern :: proc(
 	$destroy: proc(self: ^T),
 ) -> ^T {
 	value := value
-	bucket, found := &self.buckets[hash_]
-	if !found {
-		self.buckets[hash_] = make([dynamic]support.Weak(T), self.allocator)
-		bucket = &self.buckets[hash_]
-	}
-	for weak in bucket {
-		alive := support.weak_upgrade(weak)
-		if alive == nil {
-			continue
+	if weak, found := self.entries[hash_]; found {
+		if alive := support.weak_upgrade(weak); alive != nil {
+			if eq(alive, &value) {
+				destroy(&value)
+				return alive
+			}
+			// Another value of the same 64-bit hash, which hardly ever happens:
+			// this one is not shared.
+			support.arc_release(alive)
+			return support.arc_create(value, destroy, self.allocator)
 		}
-		if eq(alive, &value) {
-			destroy(&value)
-			return alive
-		}
-		support.arc_release(alive)
+		support.weak_release(&weak)
 	}
 	added := support.arc_create(value, destroy, self.allocator)
-	append(bucket, support.arc_downgrade(added))
-	self.len += 1
-	if self.len >= self.next_sweep {
+	self.entries[hash_] = support.arc_downgrade(added)
+	if len(self.entries) >= self.next_sweep {
 		table_sweep(self)
 	}
 	return added
@@ -144,29 +134,17 @@ table_intern :: proc(
 // doubled, so sweeping costs constant time per insertion.
 @(private = "file")
 table_sweep :: proc(self: ^Table($T)) {
-	empty := make([dynamic]u64, context.temp_allocator)
-	self.len = 0
-	for hash_, &bucket in self.buckets {
-		kept := 0
-		for &weak in bucket {
-			if support.arc_strong_count(weak.header) > 0 {
-				bucket[kept] = weak
-				kept += 1
-			} else {
-				support.weak_release(&weak)
-			}
+	expired := make([dynamic]u64, context.temp_allocator)
+	for hash_, &weak in self.entries {
+		if support.arc_strong_count(weak.header) == 0 {
+			support.weak_release(&weak)
+			append(&expired, hash_)
 		}
-		resize(&bucket, kept)
-		if kept == 0 {
-			delete(bucket)
-			append(&empty, hash_)
-		}
-		self.len += kept
 	}
-	for hash_ in empty {
-		delete_key(&self.buckets, hash_)
+	for hash_ in expired {
+		delete_key(&self.entries, hash_)
 	}
-	self.next_sweep = max(MIN_SWEEP, 2 * self.len)
+	self.next_sweep = max(MIN_SWEEP, 2 * len(self.entries))
 }
 
 // Ranges are the same when they point to the same glyphs.
@@ -281,11 +259,9 @@ when ODIN_TEST {
 	glyph_cache_live_glyphs :: proc(self: ^Glyph_Cache) -> int {
 		sync.guard(&self.mutex)
 		count := 0
-		for _, bucket in self.inner.glyphs.buckets {
-			for weak in bucket {
-				if support.arc_strong_count(weak.header) > 0 {
-					count += 1
-				}
+		for _, weak in self.inner.glyphs.entries {
+			if support.arc_strong_count(weak.header) > 0 {
+				count += 1
 			}
 		}
 		return count
