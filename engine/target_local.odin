@@ -22,6 +22,7 @@ import mln_style "mln:style"
 Borrowed :: union {
 	Borrowed_Metal, // Owned.
 	Borrowed_Vulkan, // Owned.
+	Borrowed_D3d12, // Owned.
 	Borrowed_Web_Gpu, // Owned.
 }
 
@@ -31,6 +32,7 @@ Borrowed :: union {
 Exported :: union {
 	Exported_Metal, // Owned.
 	Exported_Vulkan, // Owned.
+	Exported_D3d12, // Owned.
 }
 
 when HAS_METAL {
@@ -55,6 +57,17 @@ when HAS_VULKAN {
 	@(private)
 	Exported_Vulkan :: struct {} // placeholder: has_vulkan
 }
+when HAS_D3D12 {
+	@(private)
+	Borrowed_D3d12 :: mln_d3d12.Borrowed_Target
+	@(private)
+	Exported_D3d12 :: mln_d3d12.Exported_Target
+} else {
+	@(private)
+	Borrowed_D3d12 :: struct {} // placeholder: has_d3d12
+	@(private)
+	Exported_D3d12 :: struct {} // placeholder: has_d3d12
+}
 when HAS_WEBGPU {
 	@(private)
 	Borrowed_Web_Gpu :: mln_webgpu.Borrowed_Target
@@ -76,6 +89,10 @@ borrowed_frame_target :: proc(self: ^Borrowed) -> ^mln_gfx.Frame_Target {
 		when HAS_VULKAN {
 			return &target.frame_target
 		}
+	case Borrowed_D3d12:
+		when HAS_D3D12 {
+			return &target.frame_target
+		}
 	case Borrowed_Web_Gpu:
 		when HAS_WEBGPU {
 			return &target.frame_target
@@ -93,6 +110,10 @@ borrowed_select :: proc(self: ^Borrowed, slot: int) {
 		}
 	case Borrowed_Vulkan:
 		when HAS_VULKAN {
+			mln_gfx.borrowed_target_select(&target, slot)
+		}
+	case Borrowed_D3d12:
+		when HAS_D3D12 {
 			mln_gfx.borrowed_target_select(&target, slot)
 		}
 	case Borrowed_Web_Gpu:
@@ -119,6 +140,10 @@ borrowed_release :: proc(
 		when HAS_VULKAN {
 			return mln_gfx.borrowed_target_release(&target, gpu, slot, consumer)
 		}
+	case Borrowed_D3d12:
+		when HAS_D3D12 {
+			return mln_gfx.borrowed_target_release(&target, gpu, slot, consumer)
+		}
 	case Borrowed_Web_Gpu:
 		when HAS_WEBGPU {
 			return mln_gfx.borrowed_target_release(&target, gpu, slot, consumer)
@@ -136,6 +161,10 @@ borrowed_discard :: proc(self: ^Borrowed, gpu: ^mln_gfx.Gpu, slot: int) {
 		}
 	case Borrowed_Vulkan:
 		when HAS_VULKAN {
+			mln_gfx.borrowed_target_discard(&target, gpu, slot)
+		}
+	case Borrowed_D3d12:
+		when HAS_D3D12 {
 			mln_gfx.borrowed_target_discard(&target, gpu, slot)
 		}
 	case Borrowed_Web_Gpu:
@@ -167,6 +196,12 @@ borrowed_replace :: proc(
 	case Borrowed_Vulkan:
 		when HAS_VULKAN {
 			if own, ok := textures.(Ring_Kind_Vulkan); ok {
+				return mln_gfx.borrowed_target_replace(&target, gpu, own)
+			}
+		}
+	case Borrowed_D3d12:
+		when HAS_D3D12 {
+			if own, ok := textures.(Ring_Kind_D3d12); ok {
 				return mln_gfx.borrowed_target_replace(&target, gpu, own)
 			}
 		}
@@ -202,6 +237,10 @@ borrowed_release_textures :: proc(
 		when HAS_VULKAN {
 			return mln_gfx.borrowed_target_release_textures(&target, gpu)
 		}
+	case Borrowed_D3d12:
+		when HAS_D3D12 {
+			return mln_gfx.borrowed_target_release_textures(&target, gpu)
+		}
 	case Borrowed_Web_Gpu:
 		when HAS_WEBGPU {
 			return mln_gfx.borrowed_target_release_textures(&target, gpu)
@@ -220,6 +259,10 @@ borrowed_destroy :: proc(self: ^Borrowed) {
 		}
 	case Borrowed_Vulkan:
 		when HAS_VULKAN {
+			mln_gfx.borrowed_target_destroy(&target)
+		}
+	case Borrowed_D3d12:
+		when HAS_D3D12 {
 			mln_gfx.borrowed_target_destroy(&target)
 		}
 	case Borrowed_Web_Gpu:
@@ -243,6 +286,10 @@ exported_frame_target :: proc(self: ^Exported) -> ^mln_gfx.Frame_Target {
 		when HAS_VULKAN {
 			return &target.frame_target
 		}
+	case Exported_D3d12:
+		when HAS_D3D12 {
+			return &target.frame_target
+		}
 	}
 	return nil
 }
@@ -256,6 +303,10 @@ exported_select :: proc(self: ^Exported, slot: int) {
 		}
 	case Exported_Vulkan:
 		when HAS_VULKAN {
+			mln_gfx.exported_target_select(&target, slot)
+		}
+	case Exported_D3d12:
+		when HAS_D3D12 {
 			mln_gfx.exported_target_select(&target, slot)
 		}
 	}
@@ -278,6 +329,10 @@ exported_release :: proc(
 		when HAS_VULKAN {
 			return mln_gfx.exported_target_release(&target, gpu, slot, consumer)
 		}
+	case Exported_D3d12:
+		when HAS_D3D12 {
+			return mln_gfx.exported_target_release(&target, gpu, slot, consumer)
+		}
 	}
 	return nil
 }
@@ -291,6 +346,10 @@ exported_discard :: proc(self: ^Exported, gpu: ^mln_gfx.Gpu, slot: int) {
 		}
 	case Exported_Vulkan:
 		when HAS_VULKAN {
+			mln_gfx.exported_target_discard(&target, gpu, slot)
+		}
+	case Exported_D3d12:
+		when HAS_D3D12 {
 			mln_gfx.exported_target_discard(&target, gpu, slot)
 		}
 	}
@@ -315,6 +374,10 @@ exported_resize :: proc(
 		when HAS_VULKAN {
 			return mln_gfx.exported_target_resize(&target, backend, size, held)
 		}
+	case Exported_D3d12:
+		when HAS_D3D12 {
+			return mln_gfx.exported_target_resize(&target, backend, size, held)
+		}
 	}
 	return
 }
@@ -328,6 +391,10 @@ exported_renew :: proc(self: ^Exported, backend: ^mln_gfx.Renderer_Backend, size
 		}
 	case Exported_Vulkan:
 		when HAS_VULKAN {
+			return mln_gfx.exported_target_renew(&target, backend, size, nil)
+		}
+	case Exported_D3d12:
+		when HAS_D3D12 {
 			return mln_gfx.exported_target_renew(&target, backend, size, nil)
 		}
 	}
@@ -345,6 +412,10 @@ exported_release_images :: proc(self: ^Exported, gpu: ^mln_gfx.Gpu) {
 		when HAS_VULKAN {
 			mln_gfx.exported_target_release_images(&target, gpu)
 		}
+	case Exported_D3d12:
+		when HAS_D3D12 {
+			mln_gfx.exported_target_release_images(&target, gpu)
+		}
 	}
 }
 
@@ -357,6 +428,10 @@ exported_size :: proc(self: ^Exported) -> (size: mln_gfx.Size, ok: bool) {
 		}
 	case Exported_Vulkan:
 		when HAS_VULKAN {
+			return mln_gfx.exported_target_size(&target)
+		}
+	case Exported_D3d12:
+		when HAS_D3D12 {
 			return mln_gfx.exported_target_size(&target)
 		}
 	}
@@ -382,6 +457,10 @@ exported_image :: proc(
 		when HAS_VULKAN {
 			return mln_gfx.exported_target_image(&target, slot, allocator)
 		}
+	case Exported_D3d12:
+		when HAS_D3D12 {
+			return mln_gfx.exported_target_image(&target, slot, allocator)
+		}
 	}
 	return {}, false
 }
@@ -396,6 +475,10 @@ exported_destroy :: proc(self: ^Exported) {
 		}
 	case Exported_Vulkan:
 		when HAS_VULKAN {
+			mln_gfx.exported_target_destroy(&target)
+		}
+	case Exported_D3d12:
+		when HAS_D3D12 {
 			mln_gfx.exported_target_destroy(&target)
 		}
 	}
@@ -585,6 +668,12 @@ local_backend_ring_textures :: proc(self: ^Local_Backend, ring: Ring_Kind) -> (t
 				return vulkan, true
 			}
 		}
+	case Local_Backend_D3d12:
+		when HAS_D3D12 {
+			if d3d12, own := ring.(Ring_Kind_D3d12); own {
+				return d3d12, true
+			}
+		}
 	case Local_Backend_Web_Gpu:
 		when HAS_WEBGPU {
 			if webgpu, own := ring.(Ring_Kind_Web_Gpu); own {
@@ -654,6 +743,12 @@ local_backend_borrowed :: proc(
 				return vulkan_backend_borrowed(&backend, own, producer, allocator)
 			}
 		}
+	case Local_Backend_D3d12:
+		when HAS_D3D12 {
+			if own, ok := textures.(Ring_Kind_D3d12); ok {
+				return d3d12_backend_borrowed(&backend, own, producer, allocator)
+			}
+		}
 	case Local_Backend_Web_Gpu:
 		when HAS_WEBGPU {
 			if own, ok := textures.(Ring_Kind_Web_Gpu); ok {
@@ -692,6 +787,10 @@ local_backend_exported :: proc(
 		when HAS_VULKAN {
 			return vulkan_backend_exported(&backend, ring, kind, size, producer, allocator)
 		}
+	case Local_Backend_D3d12:
+		when HAS_D3D12 {
+			return d3d12_backend_exported(&backend, ring, kind, size, producer, allocator)
+		}
 	}
 	return nil, mln_style.error_unsupported("the session's backend exports no ring")
 }
@@ -721,6 +820,10 @@ local_backend_surface :: proc(
 	case Local_Backend_Vulkan:
 		when HAS_VULKAN {
 			return vulkan_backend_surface(&backend, surface, overlay, size, allocator)
+		}
+	case Local_Backend_D3d12:
+		when HAS_D3D12 {
+			return d3d12_backend_surface(&backend, surface, overlay, size, allocator)
 		}
 	case Local_Backend_Web_Gpu:
 		when HAS_WEBGPU {

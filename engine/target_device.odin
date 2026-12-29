@@ -48,7 +48,7 @@ Ring_Kind :: union #no_nil {
 	Ring_Kind_Metal, // Owned.
 	Ring_Kind_Gl,
 	Ring_Kind_Web_Gpu, // Owned.
-	Ring_Kind_D3d12,
+	Ring_Kind_D3d12, // Owned.
 }
 
 when HAS_VULKAN {
@@ -74,8 +74,13 @@ when HAS_WEBGPU {
 	@(private)
 	Ring_Kind_Web_Gpu :: struct {} // placeholder: webgpu
 }
-@(private)
-Ring_Kind_D3d12 :: struct {} // placeholder: has_d3d12
+when HAS_D3D12 {
+	@(private)
+	Ring_Kind_D3d12 :: mln_d3d12.Borrowed_Textures
+} else {
+	@(private)
+	Ring_Kind_D3d12 :: struct {} // placeholder: has_d3d12
+}
 
 // Returns memory from `allocator`; free with `ring_kind_destroy`.
 @(private, require_results)
@@ -88,6 +93,10 @@ ring_kind_clone :: proc(self: ^Ring_Kind, allocator := context.allocator) -> Rin
 	case Ring_Kind_Vulkan:
 		when HAS_VULKAN {
 			return mln_vulkan.borrowed_images_clone(&textures, allocator)
+		}
+	case Ring_Kind_D3d12:
+		when HAS_D3D12 {
+			return mln_d3d12.borrowed_textures_clone(&textures, allocator)
 		}
 	case Ring_Kind_Web_Gpu:
 		when HAS_WEBGPU {
@@ -107,6 +116,10 @@ ring_kind_destroy :: proc(self: ^Ring_Kind) {
 	case Ring_Kind_Vulkan:
 		when HAS_VULKAN {
 			mln_vulkan.borrowed_images_destroy(&textures)
+		}
+	case Ring_Kind_D3d12:
+		when HAS_D3D12 {
+			mln_d3d12.borrowed_textures_destroy(&textures)
 		}
 	case Ring_Kind_Web_Gpu:
 		when HAS_WEBGPU {
@@ -128,6 +141,11 @@ ring_kind_equal :: proc(a, b: ^Ring_Kind) -> bool {
 		when HAS_VULKAN {
 			y, ok := &b.(Ring_Kind_Vulkan)
 			return ok && mln_vulkan.borrowed_images_equal(&x, y)
+		}
+	case Ring_Kind_D3d12:
+		when HAS_D3D12 {
+			y, ok := &b.(Ring_Kind_D3d12)
+			return ok && mln_d3d12.borrowed_textures_equal(&x, y)
 		}
 	case Ring_Kind_Web_Gpu:
 		when HAS_WEBGPU {
@@ -266,6 +284,12 @@ native_kind :: proc(texture: mln_gfx.Native_Texture, device: ^Target_Device) -> 
 				return vulkan_native_texture(x, vulkan)
 			}
 		}
+	case mln_gfx.Native_Texture_D3d12:
+		when HAS_D3D12 {
+			if d3d12, ok := &device.(Target_Device_D3d12); ok {
+				return d3d12_native_texture(x, d3d12)
+			}
+		}
 	case mln_gfx.Native_Texture_Open_Gl:
 		return Frame_Texture_Kind_Open_Gl{texture = x.texture, target = x.target}
 	}
@@ -373,6 +397,10 @@ borrowed_ring_backend :: proc(self: ^Borrowed_Ring) -> mln_gfx.Type {
 		when HAS_VULKAN {
 			return .Vulkan
 		}
+	case Ring_Kind_D3d12:
+		when HAS_D3D12 {
+			return .D3_D12
+		}
 	}
 	// A WebGPU ring; a build without a backend renders into none.
 	return .Web_GPU
@@ -389,6 +417,10 @@ borrowed_ring_depth :: proc(self: ^Borrowed_Ring) -> int {
 	case Ring_Kind_Vulkan:
 		when HAS_VULKAN {
 			return len(textures.images)
+		}
+	case Ring_Kind_D3d12:
+		when HAS_D3D12 {
+			return len(textures.textures)
 		}
 	case Ring_Kind_Web_Gpu:
 		when HAS_WEBGPU {
@@ -408,6 +440,10 @@ borrowed_ring_physical_size :: proc(self: ^Borrowed_Ring) -> mln_gfx.Size {
 		}
 	case Ring_Kind_Vulkan:
 		when HAS_VULKAN {
+			return textures.size
+		}
+	case Ring_Kind_D3d12:
+		when HAS_D3D12 {
 			return textures.size
 		}
 	case Ring_Kind_Web_Gpu:
@@ -444,6 +480,10 @@ borrowed_ring_depth_stencil_format :: proc(self: ^Borrowed_Ring) -> (format: mln
 		when HAS_VULKAN {
 			return vulkan_ring_depth_stencil_format(&textures)
 		}
+	case Ring_Kind_D3d12:
+		when HAS_D3D12 {
+			return d3d12_ring_depth_stencil_format(&textures)
+		}
 	case Ring_Kind_Web_Gpu:
 		when HAS_WEBGPU {
 			return webgpu_ring_depth_stencil_format(&textures)
@@ -463,6 +503,10 @@ borrowed_ring_has_depth :: proc(self: ^Borrowed_Ring) -> bool {
 	case Ring_Kind_Vulkan:
 		when HAS_VULKAN {
 			return textures.depth != nil
+		}
+	case Ring_Kind_D3d12:
+		when HAS_D3D12 {
+			return len(textures.depth_textures) != 0
 		}
 	case Ring_Kind_Web_Gpu:
 		when HAS_WEBGPU {
@@ -490,6 +534,12 @@ borrowed_ring_same_texture :: proc(self: ^Borrowed_Ring, slot: int, other: ^Borr
 				return vulkan_ring_same_texture(&textures, slot, others, other_slot)
 			}
 		}
+	case Ring_Kind_D3d12:
+		when HAS_D3D12 {
+			if others, ok := &other.kind.(Ring_Kind_D3d12); ok {
+				return d3d12_ring_same_texture(&textures, slot, others, other_slot)
+			}
+		}
 	case Ring_Kind_Web_Gpu:
 		when HAS_WEBGPU {
 			if others, ok := &other.kind.(Ring_Kind_Web_Gpu); ok {
@@ -515,6 +565,12 @@ borrowed_ring_texture :: proc(self: ^Borrowed_Ring, slot: int, device: ^Target_D
 		when HAS_VULKAN {
 			if vulkan, ok := &device.(Target_Device_Vulkan); ok {
 				return vulkan_ring_texture(&textures, slot, vulkan)
+			}
+		}
+	case Ring_Kind_D3d12:
+		when HAS_D3D12 {
+			if d3d12, ok := &device.(Target_Device_D3d12); ok {
+				return d3d12_ring_texture(&textures, slot, d3d12)
 			}
 		}
 	case Ring_Kind_Web_Gpu:
@@ -551,7 +607,7 @@ Surface_Overlay :: union #no_nil {
 	Surface_Overlay_Web_Gpu, // Owned.
 	Surface_Overlay_Metal, // Owned.
 	Surface_Overlay_Vulkan, // Owned.
-	Surface_Overlay_D3d12,
+	Surface_Overlay_D3d12, // Owned.
 	Surface_Overlay_Gl,
 }
 
@@ -570,7 +626,11 @@ when HAS_VULKAN {
 } else {
 	Surface_Overlay_Vulkan :: struct {} // placeholder: has_vulkan
 }
-Surface_Overlay_D3d12 :: struct {} // placeholder: has_d3d12
+when HAS_D3D12 {
+	Surface_Overlay_D3d12 :: ^mln_d3d12.Overlay
+} else {
+	Surface_Overlay_D3d12 :: struct {} // placeholder: has_d3d12
+}
 Surface_Overlay_Gl :: struct {} // placeholder: has_gl_window
 
 surface_overlay_destroy :: proc(self: ^Surface_Overlay) {
@@ -581,6 +641,10 @@ surface_overlay_destroy :: proc(self: ^Surface_Overlay) {
 		}
 	case Surface_Overlay_Vulkan:
 		when HAS_VULKAN {
+			overlay.vtable.destroy(overlay, nil)
+		}
+	case Surface_Overlay_D3d12:
+		when HAS_D3D12 {
 			overlay.vtable.destroy(overlay, nil)
 		}
 	case Surface_Overlay_Web_Gpu:
@@ -613,7 +677,7 @@ Surface_Kind :: union #no_nil {
 	// What shows a D3D12 composition swap chain: a `DirectComposition`
 	// visual or a XAML `SwapChainPanel`, and the thread that made the
 	// surface, which a `SwapChainPanel` takes its swap chain on.
-	Surface_Kind_D3d12_Composition,
+	Surface_Kind_D3d12_Composition, // Owned.
 	// In the browser, an `OffscreenCanvas` or an `HTMLCanvasElement`.
 	Surface_Kind_Web_Canvas, // Owned.
 }
@@ -636,8 +700,16 @@ when HAS_VULKAN {
 }
 @(private)
 Surface_Kind_Gl :: struct {} // placeholder: has_native_gl
-@(private)
-Surface_Kind_D3d12_Composition :: struct {} // placeholder: has_d3d12
+when HAS_D3D12 {
+	@(private)
+	Surface_Kind_D3d12_Composition :: struct {
+		composition: mln_d3d12.Composition, // Owned.
+		thread:      int,
+	}
+} else {
+	@(private)
+	Surface_Kind_D3d12_Composition :: struct {} // placeholder: has_d3d12
+}
 when HAS_WEBGPU {
 	@(private)
 	Surface_Kind_Web_Canvas :: struct {
@@ -658,6 +730,10 @@ surface_kind_destroy :: proc(self: ^Surface_Kind) {
 	case Surface_Kind_Metal_Layer:
 		when HAS_METAL {
 			mln_mtl.layer_destroy(&kind)
+		}
+	case Surface_Kind_D3d12_Composition:
+		when HAS_D3D12 {
+			mln_d3d12.composition_destroy(&kind.composition)
 		}
 	case Surface_Kind_Web_Canvas:
 		when HAS_WEBGPU {
@@ -718,6 +794,10 @@ device_surface_surface_type :: proc(self: ^Device_Surface) -> (type: Surface_Typ
 	case Surface_Kind_Metal_Layer:
 		when HAS_METAL {
 			return .Metal_Layer, true
+		}
+	case Surface_Kind_D3d12_Composition:
+		when HAS_D3D12 {
+			return .D3d12_Composition, true
 		}
 	}
 	return
@@ -1307,6 +1387,12 @@ target_device_borrowed_sync_kinds :: proc(
 				return vulkan_borrowed_sync_kinds(&device, images)
 			}
 		}
+	case Target_Device_D3d12:
+		when HAS_D3D12 {
+			if textures, ok := &ring.kind.(Ring_Kind_D3d12); ok {
+				return d3d12_borrowed_sync_kinds(&device, textures)
+			}
+		}
 	case Target_Device_Web_Gpu:
 		when HAS_WEBGPU {
 			if textures, ok := &ring.kind.(Ring_Kind_Web_Gpu); ok {
@@ -1334,6 +1420,10 @@ target_device_depth_stencil_formats :: proc(self: ^Target_Device) -> mln_gfx.Dep
 	case Target_Device_Vulkan:
 		when HAS_VULKAN {
 			return mln_vulkan.device_depth_stencil_formats(&device)
+		}
+	case Target_Device_D3d12:
+		when HAS_D3D12 {
+			return mln_d3d12.borrowed_textures_depth_stencil_formats()
 		}
 	case Target_Device_Web_Gpu:
 		when HAS_WEBGPU {
@@ -1372,6 +1462,10 @@ target_device_export_kinds :: proc(self: ^Target_Device) -> mln_gfx.Export_Kinds
 		when HAS_VULKAN {
 			return mln_vulkan.device_export_kinds(&device)
 		}
+	case Target_Device_D3d12:
+		when HAS_D3D12 {
+			return mln_d3d12.device_export_kinds(&device)
+		}
 	}
 	return mln_gfx.EXPORT_KINDS_NONE
 }
@@ -1398,6 +1492,10 @@ target_device_export_plan :: proc(
 		when HAS_VULKAN {
 			return vulkan_export_plan(&device, ring)
 		}
+	case Target_Device_D3d12:
+		when HAS_D3D12 {
+			return d3d12_export_plan(&device, ring)
+		}
 	}
 	err = mln_style.error_unsupportedf(
 		"a %s device exports no ring",
@@ -1422,6 +1520,10 @@ target_device_export_sync_kinds :: proc(self: ^Target_Device) -> mln_gfx.Sync_Pl
 	case Target_Device_Vulkan:
 		when HAS_VULKAN {
 			return mln_vulkan.sync_kinds(&device)
+		}
+	case Target_Device_D3d12:
+		when HAS_D3D12 {
+			return mln_d3d12.sync_kinds()
 		}
 	}
 	return {}
