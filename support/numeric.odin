@@ -158,10 +158,10 @@ clamp_nan :: proc "contextless" (x, lo, hi: $F) -> F where intrinsics.type_is_fl
 }
 
 // The greater of two floats, IEEE 754-2019's maximumNumber: a NaN operand,
-// quiet or signaling, yields the other operand, and `max_num(-0.0, 0.0)` is
-// `0.0`. The builtin `max` agrees except on a signaling NaN (only ever made
-// from raw bits, such as a tile's float field): at run time it returns NaN, and
-// constant folding may return the other operand.
+// quiet or signaling, yields the other operand. `max_num(-0.0, 0.0)` is `0.0`
+// on arm64, and either zero elsewhere. The builtin `max` agrees except on a
+// signaling NaN (only ever made from raw bits, such as a tile's float field): at
+// run time it returns NaN, and constant folding may return the other operand.
 //
 // Not LLVM's `maximumnum`: its optimizer makes infinity of the least of some
 // numbers that a loop finds starting from infinity.

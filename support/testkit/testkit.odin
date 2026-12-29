@@ -7,6 +7,8 @@
 // - `require_metal`: skips a GPU test where the machine has no device.
 // - `vulkan_environment`, `require_vulkan`: Vulkan's driver and validation layer for
 //   the tests that draw with it, which skip where there is none (vulkan.odin).
+// - `require_service`: skips a test of a system service that the library has
+//   not on every system.
 // - `bin_exe`: the path of a program that a test runs.
 // - `child_run`, `in_child_run`: a test reruns itself in a fresh process with
 //   its own environment (child_run.odin).
@@ -15,6 +17,9 @@
 // - `maybe`: a `(value, ok)` result as one value, for an assertion.
 // - `crate_file`, `package_file`, `read_crate_file`, `read_package_file`:
 //   fixtures read in place from the repository (fixtures.odin).
+// - `golden_float`, `golden_text`, `golden_hash`: comparisons with golden files,
+//   whose floats have the bits of macOS's C library (golden.odin).
+// - `threads_exhaust`: a process that can start no thread (threads.odin).
 // - `temp_dir`, `Temp_Dir`: temporary directories (tempfile.odin).
 // - `proptest`, `Sample_Index`: a seeded property loop (proptest.odin).
 //
@@ -55,17 +60,36 @@ REQUIRE_METAL_ENV :: "MLN_REQUIRE_METAL"
 // `MLN_REQUIRE_METAL` set to anything but "" or "0" it fails the test instead
 // (and the test still ends early). Use as the test's second line:
 // `if !testkit.require_metal(t, has_device) do return`.
+//
+// No system but Apple's has Metal, so elsewhere it is `require_service` for it.
 require_metal :: proc(t: ^testing.T, has_device: bool, loc := #caller_location) -> bool {
-	if has_device {
-		return true
-	}
-	required := os.get_env(REQUIRE_METAL_ENV, context.temp_allocator)
-	if required != "" && required != "0" {
-		testing.expect(t, false, "no Metal device, and " + REQUIRE_METAL_ENV + " is set", loc = loc)
+	when ODIN_OS == .Darwin {
+		if has_device {
+			return true
+		}
+		required := os.get_env(REQUIRE_METAL_ENV, context.temp_allocator)
+		if required != "" && required != "0" {
+			testing.expect(t, false, "no Metal device, and " + REQUIRE_METAL_ENV + " is set", loc = loc)
+		} else {
+			log.info("skipped: no Metal device", location = loc)
+		}
+		return false
 	} else {
-		log.info("skipped: no Metal device", location = loc)
+		return require_service(t, false, "the Metal backend", loc)
 	}
-	return false
+}
+
+// Whether a test of what the library takes from the system, such as its locale
+// data or its fonts, should go on: true when the library `has` it on this
+// system, by a constant beside its code. Otherwise it logs "not on this system:
+// <service>", which the test runner counts as a skipped test with that reason,
+// and the test ends early. Use as the test's second line:
+// `if !testkit.require_service(t, HAS_LOCALE_SERVICES, "locale services") do return`.
+require_service :: proc(t: ^testing.T, has: bool, service: string, loc := #caller_location) -> bool {
+	if !has {
+		log.infof("not on this system: %s", service, location = loc)
+	}
+	return has
 }
 
 // Whether the tests that `require_ignored` skips run:

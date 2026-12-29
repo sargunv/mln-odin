@@ -48,46 +48,72 @@ port__testkit__fixture__passes :: proc(t: ^testing.T) {
 	begin(t)
 }
 
-// A device lets the test go on.
-@(test)
-port__testkit__require_metal_goes_on_with_a_device :: proc(t: ^testing.T) {
-	begin(t)
-	testing.expect(t, require_metal(t, true))
+when ODIN_OS == .Darwin {
+	// A device lets the test go on.
+	@(test)
+	port__testkit__require_metal_goes_on_with_a_device :: proc(t: ^testing.T) {
+		begin(t)
+		testing.expect(t, require_metal(t, true))
+	}
+
+	// Without a device the test ends early, passing, and says it skipped.
+	@(test)
+	port__testkit__require_metal_skips_without_a_device :: proc(t: ^testing.T) {
+		begin(t)
+		run, ok := child_run(t, {"port__testkit__fixture__needs_metal"}, {REQUIRE_METAL_ENV + "="})
+		if !ok {
+			return
+		}
+		testing.expectf(t, run.exited && run.exit_code == 0, "the child exited with %d:\n%s", run.exit_code, run.output)
+		expect_output(t, run, "skipped: no Metal device")
+		expect_output(t, run, "The test was successful.")
+	}
+
+	// With `MLN_REQUIRE_METAL` set, a missing device fails the test.
+	@(test)
+	port__testkit__require_metal_fails_without_a_device_when_required :: proc(t: ^testing.T) {
+		begin(t)
+		run, ok := child_run(t, {"port__testkit__fixture__needs_metal"}, {REQUIRE_METAL_ENV + "=1"})
+		if !ok {
+			return
+		}
+		testing.expectf(t, run.exited && run.exit_code == 1, "the child exited with %d:\n%s", run.exit_code, run.output)
+		expect_output(t, run, "no Metal device, and MLN_REQUIRE_METAL is set")
+		expect_output(t, run, "The test failed.")
+	}
+
+	@(test)
+	port__testkit__fixture__needs_metal :: proc(t: ^testing.T) {
+		begin(t)
+		if !in_child_run() {
+			return
+		}
+		if !require_metal(t, false) {
+			return
+		}
+		testing.fail(t)
+	}
 }
 
-// Without a device the test ends early, passing, and says it skipped.
+// A test of what the library has not on this system ends early, passing, and
+// says what that is.
 @(test)
-port__testkit__require_metal_skips_without_a_device :: proc(t: ^testing.T) {
+port__testkit__require_service_goes_on_only_where_the_library_has_it :: proc(t: ^testing.T) {
 	begin(t)
-	run, ok := child_run(t, {"port__testkit__fixture__needs_metal"}, {REQUIRE_METAL_ENV + "="})
+	testing.expect(t, require_service(t, true, "a clock"))
+	run, ok := child_run(t, {"port__testkit__fixture__needs_a_service"})
 	if !ok {
 		return
 	}
 	testing.expectf(t, run.exited && run.exit_code == 0, "the child exited with %d:\n%s", run.exit_code, run.output)
-	expect_output(t, run, "skipped: no Metal device")
+	expect_output(t, run, "port__testkit__fixture__needs_a_service()] not on this system: a crystal ball")
 	expect_output(t, run, "The test was successful.")
 }
 
-// With `MLN_REQUIRE_METAL` set, a missing device fails the test.
 @(test)
-port__testkit__require_metal_fails_without_a_device_when_required :: proc(t: ^testing.T) {
+port__testkit__fixture__needs_a_service :: proc(t: ^testing.T) {
 	begin(t)
-	run, ok := child_run(t, {"port__testkit__fixture__needs_metal"}, {REQUIRE_METAL_ENV + "=1"})
-	if !ok {
-		return
-	}
-	testing.expectf(t, run.exited && run.exit_code == 1, "the child exited with %d:\n%s", run.exit_code, run.output)
-	expect_output(t, run, "no Metal device, and MLN_REQUIRE_METAL is set")
-	expect_output(t, run, "The test failed.")
-}
-
-@(test)
-port__testkit__fixture__needs_metal :: proc(t: ^testing.T) {
-	begin(t)
-	if !in_child_run() {
-		return
-	}
-	if !require_metal(t, false) {
+	if !in_child_run() || !require_service(t, false, "a crystal ball") {
 		return
 	}
 	testing.fail(t)
