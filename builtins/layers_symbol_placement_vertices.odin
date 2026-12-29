@@ -1,6 +1,7 @@
 package mln_builtins
 
 import "core:math"
+import "core:slice"
 import "core:strings"
 import mln_engine "mln:engine"
 import mln_style "mln:style"
@@ -10,19 +11,6 @@ import glam "mln:third_party/glam"
 // A bucket's vertices after a placement: each run's opacity, and where its
 // quads draw, for labels that follow lines, take variable anchors or turn
 // upright.
-
-// Appends `n` copies of `value` to `v`.
-@(private = "file")
-extend :: proc(v: ^[dynamic]$T, n: int, value: T) {
-	start := len(v)
-	if start + n > cap(v) {
-		reserve(v, max(2 * cap(v), start + n))
-	}
-	resize(v, start + n)
-	for &item in v[start:] {
-		item = value
-	}
-}
 
 // What the current placement shows of the symbols, on the ground its
 // symbols stand on, where terrain draws, and what the update lays the
@@ -181,10 +169,10 @@ shown_shows_run :: proc(
 }
 
 // Sets the opacities of the bucket's symbols from the placement, and
-// their heights where they stand on its ground, and returns whether
-// sorting the symbols for the map's bearing changed the order of the
-// bucket's triangles. A symbol a bucket before it in the layer has, by
-// `seen_cross_tile_ids`, is a duplicate, and hides.
+// their heights where they stand on its ground. Returns which vertex data
+// changed, with the order of the triangles, which sorting for the map's
+// bearing changes. A symbol seen in an earlier bucket of the layer hides as
+// a duplicate.
 @(private)
 shown_update_bucket_opacities :: proc(
 	self: ^Shown,
@@ -194,7 +182,9 @@ shown_update_bucket_opacities :: proc(
 	view: ^mln_engine.View,
 	data: ^Bucket_Placement_Data,
 	seen_cross_tile_ids: ^map[u32]struct{},
-) -> bool {
+) -> (
+	changes: mln_engine.Bucket_Changes,
+) {
 	layout := &bucket.layout.symbol_layout_properties
 	text_always := text_overlap(layout) == .Always
 	icon_always := icon_overlap(layout) == .Always
@@ -222,12 +212,13 @@ shown_update_bucket_opacities :: proc(
 	heights := symbol_heights_make(self.ground, data.tile.id, layout)
 	for pair in ([3]Buffer_And_State{{&bucket.text, &state.text, false}, {&bucket.icon, &state.icon, false}, {&bucket.sdf_icon, &state.sdf_icon, true}}) {
 		vertices := mln_engine.geometry_list_len(&pair.buffer.attribute_data)
-		clear(&pair.state.opacity_attribute_data)
-		reserve(&pair.state.opacity_attribute_data, vertices)
-		clear(&pair.state.elevation_attribute_data)
-		if symbol_heights_on_ground(&heights) {
-			reserve(&pair.state.elevation_attribute_data, vertices)
-		}
+		elevations := vertices if symbol_heights_on_ground(&heights) else 0
+		changes.opacity |=
+			len(pair.state.opacity_attribute_data) != vertices ||
+			len(pair.state.elevation_attribute_data) != elevations
+		resize(&pair.state.opacity_attribute_data, vertices)
+		resize(&pair.state.elevation_attribute_data, elevations)
+		resize(&pair.state.hidden, len(pair.buffer.placed_symbols))
 		pair.state.all_hidden = true
 	}
 
@@ -244,7 +235,7 @@ shown_update_bucket_opacities :: proc(
 			vertex := symbol_bucket_opacity_attributes(opacity.text.placed, opacity.text.opacity)
 			runs := text_runs_all(&text.runs)
 			for run in text_runs_all_next(&runs) {
-				hidden_changed |= set_run_opacity(&bucket.text, &state.text, run, hidden, vertex, heights)
+				hidden_changed |= set_run_opacity(&bucket.text, &state.text, run, hidden, vertex, heights, &changes)
 			}
 		}
 		if icon, ok := &symbol.icon.?; ok {
@@ -255,7 +246,7 @@ shown_update_bucket_opacities :: proc(
 			}
 			runs := icon_part_runs(icon)
 			for run in icon_part_runs_next(&runs) {
-				hidden_changed |= set_run_opacity(bucket_buf, state_buf, run, hidden, vertex, heights)
+				hidden_changed |= set_run_opacity(bucket_buf, state_buf, run, hidden, vertex, heights, &changes)
 			}
 		}
 	}
@@ -265,7 +256,8 @@ shown_update_bucket_opacities :: proc(
 		state.positions_stamp = nil
 		mln_style.sorted_map_clear(&state.layer_positions_stamps)
 	}
-	return symbol_placement_state_sort_features(state, bucket, f32(-mln_engine.view_bearing_rad(view)))
+	changes.sort = symbol_placement_state_sort_features(state, bucket, f32(-mln_engine.view_bearing_rad(view)))
+	return changes
 }
 
 // Lays out where the bucket's labels draw, for those that follow their
@@ -699,8 +691,9 @@ shown_lay_out_orientations :: proc(
 
 // Sets run `run` of `buffer`'s `state` hidden or not, and its vertices'
 // opacity to `vertex` and, where its symbols stand on the ground, their height
-// above sea level to that of its anchor standing at `heights`. The runs come
-// in the order of their vertices, which these follow.
+// above sea level to that of its anchor standing at `heights`. Notes in
+// `changes` whether that changed the vertices, and returns whether the run
+// changed visibility, which can also invalidate its positions.
 @(private = "file")
 set_run_opacity :: proc(
 	buffer: ^Buffer,
@@ -709,30 +702,37 @@ set_run_opacity :: proc(
 	hidden: bool,
 	vertex: Symbol_Opacity_Vertex,
 	heights: Symbol_Heights,
+	changes: ^mln_engine.Bucket_Changes,
 ) -> bool {
 	heights := heights
 	if run >= len(buffer.placed_symbols) {
 		return false
 	}
 	placed := &buffer.placed_symbols[run]
-	if len(state.hidden) != len(buffer.placed_symbols) {
-		resize(&state.hidden, len(buffer.placed_symbols))
-	}
 	changed := state.hidden[run] != hidden
 	state.hidden[run] = hidden
 	if !hidden {
 		state.all_hidden = false
 	}
-	vertices := 4 * pool_range_len(placed.glyph_offsets)
-	extend(&state.opacity_attribute_data, vertices, vertex)
+	changes.opacity |= fill_run(state.opacity_attribute_data[:], placed.glyph_offsets, vertex)
 	if symbol_heights_on_ground(&heights) {
-		extend(
-			&state.elevation_attribute_data,
-			vertices,
-			symbol_heights_at(&heights, placed.anchor_point, placed.height_offset),
-		)
+		height := symbol_heights_at(&heights, placed.anchor_point, placed.height_offset)
+		changes.opacity |= fill_run(state.elevation_attribute_data[:], placed.glyph_offsets, height)
 	}
 	return changed
+}
+
+// Sets the vertices of the run `glyphs` to `value`, and returns whether that
+// changed them. Each glyph contributes four vertices in buffer order. All
+// vertices of a run carry the same value, so only the first needs comparing.
+@(private = "file")
+fill_run :: proc(vertices: []$T, glyphs: Pool_Range, value: T) -> bool {
+	run := pool_range_of({start = 4 * glyphs.start, len = 4 * glyphs.len}, vertices)
+	if len(run) == 0 || run[0] == value {
+		return false
+	}
+	slice.fill(run, value)
+	return true
 }
 
 // A buffer of a bucket with its placement state, and whether it is the SDF

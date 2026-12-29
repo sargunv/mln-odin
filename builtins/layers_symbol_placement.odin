@@ -1107,9 +1107,9 @@ symbol_placement_update :: proc(self: ^Symbol_Placement, cx: ^mln_engine.Placeme
 				continue
 			}
 			just_reloaded := just_reloaded_get(&bucket.just_reloaded)
-			sorted :=
-				update_opacities &&
-				shown_update_bucket_opacities(
+			changes: mln_engine.Bucket_Changes
+			if update_opacities {
+				changes = shown_update_bucket_opacities(
 					&shown,
 					bucket,
 					state,
@@ -1118,7 +1118,8 @@ symbol_placement_update :: proc(self: ^Symbol_Placement, cx: ^mln_engine.Placeme
 					&data,
 					seen_cross_tile_ids,
 				)
-			dynamic_ := shown_update_bucket_positions(
+			}
+			changes.dynamic_ = shown_update_bucket_positions(
 				&shown,
 				bucket,
 				state,
@@ -1128,12 +1129,7 @@ symbol_placement_update :: proc(self: ^Symbol_Placement, cx: ^mln_engine.Placeme
 				&data.icon_translate,
 				nil,
 			)
-			mln_engine.changed_buckets_mark_wrap(
-				cx.changed,
-				id,
-				wrap,
-				{opacity = update_opacities, dynamic_ = dynamic_, sort = sorted},
-			)
+			mln_engine.changed_buckets_mark_wrap(cx.changed, id, wrap, changes)
 			if update_opacities {
 				mln_engine.collision_index_set_query_order(
 					cx.index,
