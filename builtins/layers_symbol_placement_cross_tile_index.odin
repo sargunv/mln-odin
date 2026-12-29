@@ -276,7 +276,7 @@ layer_index_add_bucket :: proc(
 		if mln_engine.overscaled_tile_id_overscale_factor(tile) <= 1 && !state.has_uninitialized_symbols {
 			return false
 		}
-		return layer_index_update_viewport(self, tile, projector, bucket, state, ids, heights)
+		return layer_index_update_viewport(self, previous, projector, bucket, state, ids, heights)
 	}
 	if previous >= 0 {
 		// The new bucket replaces this one, and may take its ids. Its
@@ -312,8 +312,8 @@ layer_index_add_bucket :: proc(
 	return true
 }
 
-// Brings the ids of `bucket`, indexed already for `tile`, an
-// overscaled tile with symbols out of view, to the view: a symbol that
+// Brings the ids of `bucket`, indexed already as `self.tiles[at]`, whose
+// tile is overscaled with symbols out of view, to the view: a symbol that
 // left it gives up its id, and one that came into it takes one, as a
 // new bucket's symbols do. The symbols that stayed in view keep theirs,
 // so a label doesn't fade out and in while the view pans over it.
@@ -321,7 +321,7 @@ layer_index_add_bucket :: proc(
 @(private = "file")
 layer_index_update_viewport :: proc(
 	self: ^Layer_Index,
-	tile: mln_engine.Overscaled_Tile_ID,
+	at: int,
 	projector: ^mln_engine.Tile_Projector,
 	bucket: ^Symbol_Bucket,
 	state: ^Symbol_Placement_State,
@@ -331,6 +331,7 @@ layer_index_update_viewport :: proc(
 	if len(state.cross_tile_ids) != len(bucket.symbol_instances) {
 		resize(&state.cross_tile_ids, len(bucket.symbol_instances))
 	}
+	tile := self.tiles[at].tile
 	// The symbols that came into view, in the bucket's order.
 	entered := make([dynamic]int, self.allocator)
 	left := false
@@ -355,7 +356,7 @@ layer_index_update_viewport :: proc(
 	// Every symbol that came into view takes an id, so the ids changed.
 	layer_index_match_symbols(self, tile, bucket, state, entered, ids)
 	state.cross_tile_ids_revision += 1
-	layer_index_store(self, tile, bucket, state)
+	tile_index_rebuild(&self.tiles[at], bucket, state)
 	return true
 }
 
@@ -587,16 +588,35 @@ tile_index_make :: proc(
 	state: ^Symbol_Placement_State,
 	allocator := context.allocator,
 ) -> Tile_Index {
-	pools := &bucket.symbol_instance_pools
-	key_bytes, count := 0, 0
-	for &symbol, i in bucket.symbol_instances {
-		if symbol_placement_state_cross_tile_id(state, i) != 0 {
-			key_bytes += len(symbol_instance_pools_key(pools, &symbol))
-			count += 1
-		}
+	index := Tile_Index {
+		tile               = tile,
+		bucket_instance_id = state.bucket_instance_id,
+		bucket_leader_id   = support.arc_clone(bucket.bucket_leader_id),
+		keys               = make([dynamic]u8, allocator),
+		symbols            = make([dynamic]Indexed_Symbol, allocator),
 	}
-	keys := make([dynamic]u8, 0, key_bytes, allocator)
-	symbols := make([dynamic]Indexed_Symbol, 0, count, allocator)
+	tile_index_rebuild(&index, bucket, state)
+	return index
+}
+
+// Indexes the symbols of `bucket`, the same as before, that have an id in
+// `state`. It keeps the allocations, as symbols enter and leave the view.
+@(private = "file")
+tile_index_rebuild :: proc(self: ^Tile_Index, bucket: ^Symbol_Bucket, state: ^Symbol_Placement_State) {
+	pools := &bucket.symbol_instance_pools
+	clear(&self.keys)
+	clear(&self.symbols)
+	if cap(self.symbols) == 0 {
+		key_bytes, count := 0, 0
+		for &symbol, i in bucket.symbol_instances {
+			if symbol_placement_state_cross_tile_id(state, i) != 0 {
+				key_bytes += len(symbol_instance_pools_key(pools, &symbol))
+				count += 1
+			}
+		}
+		reserve(&self.keys, key_bytes)
+		reserve(&self.symbols, count)
+	}
 	for &symbol, i in bucket.symbol_instances {
 		id := symbol_placement_state_cross_tile_id(state, i)
 		if id == 0 {
@@ -604,30 +624,23 @@ tile_index_make :: proc(
 		}
 		key := symbol_instance_pools_key(pools, &symbol)
 		append(
-			&symbols,
+			&self.symbols,
 			Indexed_Symbol {
-				key_start = u32(len(keys)),
+				key_start = u32(len(self.keys)),
 				key_len = u32(len(key)),
 				id = id,
-				cell = grid_cell(symbol.anchor.point, tile.canonical, tile.canonical.z),
+				cell = grid_cell(symbol.anchor.point, self.tile.canonical, self.tile.canonical.z),
 			},
 		)
-		append(&keys, ..key)
+		append(&self.keys, ..key)
 	}
 	// A stable sort, so symbols with one key stay in the bucket's order.
-	key_bytes_ := keys[:]
-	slice.sort_by_cmp_with_data(symbols[:], proc(a, b: Indexed_Symbol, data: rawptr) -> slice.Ordering {
+	keys := self.keys[:]
+	slice.sort_by_cmp_with_data(self.symbols[:], proc(a, b: Indexed_Symbol, data: rawptr) -> slice.Ordering {
 			a, b := a, b
 			keys := (^[]u8)(data)^
 			return support.string_cmp(string(key_of(keys, &a)), string(key_of(keys, &b)))
-		}, &key_bytes_)
-	return {
-		tile = tile,
-		bucket_instance_id = state.bucket_instance_id,
-		bucket_leader_id = support.arc_clone(bucket.bucket_leader_id),
-		keys = keys,
-		symbols = symbols,
-	}
+		}, &keys)
 }
 
 @(private = "file")
