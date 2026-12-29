@@ -293,7 +293,7 @@ interleaved_vertex_buffer_equal :: proc(a, b: ^Interleaved_Vertex_Buffer) -> boo
 }
 
 // Writes `value` at `offset` in each of the vertices `indexes`.
-interleaved_vertex_buffer_fill :: proc(
+interleaved_vertex_buffer_fill :: #force_inline proc(
 	self: ^Interleaved_Vertex_Buffer,
 	indexes: support.Range(int),
 	offset: int,
