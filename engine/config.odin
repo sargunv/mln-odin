@@ -75,12 +75,11 @@ HAS_NATIVE_WEBGPU :: false
 HAS_NATIVE_GL :: FEATURE_GL && ODIN_OS == .Linux
 // A device that the library makes, with contexts of its own.
 HAS_GL_DEVICE :: HAS_NATIVE_GL
-HAS_GL_WINDOW :: false
+// Windows that EGL presents to: Wayland's, X11's and Android's.
+HAS_GL_WINDOW :: HAS_NATIVE_GL
 // WebGL2, in the browser.
 HAS_WEBGL :: FEATURE_GL && ODIN_OS == .JS
 HAS_GL :: HAS_NATIVE_GL || HAS_WEBGL
-// Rings of the host's textures, which OpenGL draws into in the browser alone.
-HAS_GL_RING :: HAS_WEBGL
 // The SQLite cache database, with the ambient cache and offline regions (the
 // `sqlite-cache` feature).
 HAS_CACHE_DATABASE :: FEATURE_SQLITE_CACHE

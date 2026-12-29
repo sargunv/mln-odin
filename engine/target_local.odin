@@ -34,6 +34,7 @@ Exported :: union {
 	Exported_Metal, // Owned.
 	Exported_Vulkan, // Owned.
 	Exported_D3d12, // Owned.
+	Exported_Gl, // Owned.
 }
 
 when HAS_METAL {
@@ -69,7 +70,7 @@ when HAS_D3D12 {
 	@(private)
 	Exported_D3d12 :: struct {} // placeholder: has_d3d12
 }
-when HAS_GL_RING {
+when HAS_GL {
 	@(private)
 	Borrowed_Gl :: mln_gl.Borrowed_Target
 } else {
@@ -82,6 +83,14 @@ when HAS_WEBGPU {
 } else {
 	@(private)
 	Borrowed_Web_Gpu :: struct {} // placeholder: webgpu
+}
+
+when HAS_NATIVE_GL {
+	@(private)
+	Exported_Gl :: mln_gl.Exported_Target
+} else {
+	@(private)
+	Exported_Gl :: struct {} // placeholder: has_native_gl
 }
 
 // What draws the ring's frames. Borrowed: valid while `self` lives and stays in
@@ -102,7 +111,7 @@ borrowed_frame_target :: proc(self: ^Borrowed) -> ^mln_gfx.Frame_Target {
 			return &target.frame_target
 		}
 	case Borrowed_Gl:
-		when HAS_GL_RING {
+		when HAS_GL {
 			return &target.frame_target
 		}
 	case Borrowed_Web_Gpu:
@@ -129,7 +138,7 @@ borrowed_select :: proc(self: ^Borrowed, slot: int) {
 			mln_gfx.borrowed_target_select(&target, slot)
 		}
 	case Borrowed_Gl:
-		when HAS_GL_RING {
+		when HAS_GL {
 			mln_gfx.borrowed_target_select(&target, slot)
 		}
 	case Borrowed_Web_Gpu:
@@ -161,7 +170,7 @@ borrowed_release :: proc(
 			return mln_gfx.borrowed_target_release(&target, gpu, slot, consumer)
 		}
 	case Borrowed_Gl:
-		when HAS_GL_RING {
+		when HAS_GL {
 			return mln_gfx.borrowed_target_release(&target, gpu, slot, consumer)
 		}
 	case Borrowed_Web_Gpu:
@@ -188,7 +197,7 @@ borrowed_discard :: proc(self: ^Borrowed, gpu: ^mln_gfx.Gpu, slot: int) {
 			mln_gfx.borrowed_target_discard(&target, gpu, slot)
 		}
 	case Borrowed_Gl:
-		when HAS_GL_RING {
+		when HAS_GL {
 			mln_gfx.borrowed_target_discard(&target, gpu, slot)
 		}
 	case Borrowed_Web_Gpu:
@@ -230,7 +239,7 @@ borrowed_replace :: proc(
 			}
 		}
 	case Borrowed_Gl:
-		when HAS_GL_RING {
+		when HAS_GL {
 			if own, ok := textures.(Ring_Kind_Gl); ok {
 				return mln_gfx.borrowed_target_replace(&target, gpu, own)
 			}
@@ -272,7 +281,7 @@ borrowed_release_textures :: proc(
 			return mln_gfx.borrowed_target_release_textures(&target, gpu)
 		}
 	case Borrowed_Gl:
-		when HAS_GL_RING {
+		when HAS_GL {
 			return mln_gfx.borrowed_target_release_textures(&target, gpu)
 		}
 	case Borrowed_Web_Gpu:
@@ -300,7 +309,7 @@ borrowed_destroy :: proc(self: ^Borrowed) {
 			mln_gfx.borrowed_target_destroy(&target)
 		}
 	case Borrowed_Gl:
-		when HAS_GL_RING {
+		when HAS_GL {
 			mln_gfx.borrowed_target_destroy(&target)
 		}
 	case Borrowed_Web_Gpu:
@@ -328,6 +337,10 @@ exported_frame_target :: proc(self: ^Exported) -> ^mln_gfx.Frame_Target {
 		when HAS_D3D12 {
 			return &target.frame_target
 		}
+	case Exported_Gl:
+		when HAS_NATIVE_GL {
+			return &target.frame_target
+		}
 	}
 	return nil
 }
@@ -345,6 +358,10 @@ exported_select :: proc(self: ^Exported, slot: int) {
 		}
 	case Exported_D3d12:
 		when HAS_D3D12 {
+			mln_gfx.exported_target_select(&target, slot)
+		}
+	case Exported_Gl:
+		when HAS_NATIVE_GL {
 			mln_gfx.exported_target_select(&target, slot)
 		}
 	}
@@ -371,6 +388,10 @@ exported_release :: proc(
 		when HAS_D3D12 {
 			return mln_gfx.exported_target_release(&target, gpu, slot, consumer)
 		}
+	case Exported_Gl:
+		when HAS_NATIVE_GL {
+			return mln_gfx.exported_target_release(&target, gpu, slot, consumer)
+		}
 	}
 	return nil
 }
@@ -388,6 +409,10 @@ exported_discard :: proc(self: ^Exported, gpu: ^mln_gfx.Gpu, slot: int) {
 		}
 	case Exported_D3d12:
 		when HAS_D3D12 {
+			mln_gfx.exported_target_discard(&target, gpu, slot)
+		}
+	case Exported_Gl:
+		when HAS_NATIVE_GL {
 			mln_gfx.exported_target_discard(&target, gpu, slot)
 		}
 	}
@@ -416,6 +441,10 @@ exported_resize :: proc(
 		when HAS_D3D12 {
 			return mln_gfx.exported_target_resize(&target, backend, size, held)
 		}
+	case Exported_Gl:
+		when HAS_NATIVE_GL {
+			return mln_gfx.exported_target_resize(&target, backend, size, held)
+		}
 	}
 	return
 }
@@ -433,6 +462,10 @@ exported_renew :: proc(self: ^Exported, backend: ^mln_gfx.Renderer_Backend, size
 		}
 	case Exported_D3d12:
 		when HAS_D3D12 {
+			return mln_gfx.exported_target_renew(&target, backend, size, nil)
+		}
+	case Exported_Gl:
+		when HAS_NATIVE_GL {
 			return mln_gfx.exported_target_renew(&target, backend, size, nil)
 		}
 	}
@@ -454,6 +487,10 @@ exported_release_images :: proc(self: ^Exported, gpu: ^mln_gfx.Gpu) {
 		when HAS_D3D12 {
 			mln_gfx.exported_target_release_images(&target, gpu)
 		}
+	case Exported_Gl:
+		when HAS_NATIVE_GL {
+			mln_gfx.exported_target_release_images(&target, gpu)
+		}
 	}
 }
 
@@ -470,6 +507,10 @@ exported_size :: proc(self: ^Exported) -> (size: mln_gfx.Size, ok: bool) {
 		}
 	case Exported_D3d12:
 		when HAS_D3D12 {
+			return mln_gfx.exported_target_size(&target)
+		}
+	case Exported_Gl:
+		when HAS_NATIVE_GL {
 			return mln_gfx.exported_target_size(&target)
 		}
 	}
@@ -499,6 +540,10 @@ exported_image :: proc(
 		when HAS_D3D12 {
 			return mln_gfx.exported_target_image(&target, slot, allocator)
 		}
+	case Exported_Gl:
+		when HAS_NATIVE_GL {
+			return mln_gfx.exported_target_image(&target, slot, allocator)
+		}
 	}
 	return {}, false
 }
@@ -517,6 +562,10 @@ exported_destroy :: proc(self: ^Exported) {
 		}
 	case Exported_D3d12:
 		when HAS_D3D12 {
+			mln_gfx.exported_target_destroy(&target)
+		}
+	case Exported_Gl:
+		when HAS_NATIVE_GL {
 			mln_gfx.exported_target_destroy(&target)
 		}
 	}
@@ -713,7 +762,7 @@ local_backend_ring_textures :: proc(self: ^Local_Backend, ring: Ring_Kind) -> (t
 			}
 		}
 	case Local_Backend_Gl:
-		when HAS_GL_RING {
+		when HAS_GL {
 			if gl, own := ring.(Ring_Kind_Gl); own {
 				return gl, true
 			}
@@ -794,7 +843,7 @@ local_backend_borrowed :: proc(
 			}
 		}
 	case Local_Backend_Gl:
-		when HAS_GL_RING {
+		when HAS_GL {
 			if own, ok := textures.(Ring_Kind_Gl); ok {
 				return gl_backend_borrowed(&backend, own, producer, allocator)
 			}
@@ -840,6 +889,10 @@ local_backend_exported :: proc(
 	case Local_Backend_D3d12:
 		when HAS_D3D12 {
 			return d3d12_backend_exported(&backend, ring, kind, size, producer, allocator)
+		}
+	case Local_Backend_Gl:
+		when HAS_NATIVE_GL {
+			return gl_backend_exported(&backend, ring, kind, size, producer, allocator)
 		}
 	}
 	return nil, mln_style.error_unsupported("the session's backend exports no ring")
@@ -1570,6 +1623,18 @@ surface_backend :: proc(
 		if gl, ok := &device.(Target_Device_Gl); ok {
 			if _, canvas := surface.kind.(Surface_Kind_Web_Canvas); canvas {
 				return gl_canvas_gfx_create(gl, init, allocator)
+			}
+		}
+	}
+	when HAS_NATIVE_GL {
+		if gl, ok := &device.(Target_Device_Gl); ok {
+			#partial switch _ in surface.kind {
+			case Surface_Kind_Gl:
+				return gl_host_surface_gfx_create(gl, init, allocator)
+			case ^mln_gfx.Window:
+				when HAS_GL_WINDOW {
+					return gl_window_gfx_create(init, allocator)
+				}
 			}
 		}
 	}
