@@ -11,6 +11,9 @@ package mln_ffi_c
 // The Metal backend.
 FEATURE_METAL :: #config(MLN_ENGINE_METAL, true)
 
+// The Vulkan backend.
+FEATURE_VULKAN :: #config(MLN_ENGINE_VULKAN, false)
+
 // MapLibre Tiles (MLT) decoding.
 FEATURE_MLT :: #config(MLN_ENGINE_MLT, true)
 
@@ -46,5 +49,7 @@ FEATURE_VIDEO :: #config(MLN_BUILTINS_VIDEO, true)
 FEATURE_PLUGINS :: #config(MLN_FFI_C_PLUGINS, true)
 
 // The native backends that the build draws with: a backend's feature, on a
-// platform that has the backend. Metal is on Apple platforms.
+// platform that has the backend. Metal is on Apple platforms, and Vulkan on
+// every native platform but Apple's phones and headsets.
 BACKEND_METAL :: FEATURE_METAL && ODIN_OS == .Darwin
+BACKEND_VULKAN :: FEATURE_VULKAN && ODIN_OS != .JS && (ODIN_OS != .Darwin || ODIN_PLATFORM_SUBTARGET == .Default)

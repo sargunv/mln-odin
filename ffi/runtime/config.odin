@@ -8,7 +8,7 @@ package mln_ffi_runtime
 // The Metal backend, which sessions render with on Apple's platforms.
 FEATURE_METAL :: #config(MLN_ENGINE_METAL, true)
 
-// The Vulkan backend, whose sessions draw offscreen only.
+// The Vulkan backend.
 FEATURE_VULKAN :: #config(MLN_ENGINE_VULKAN, false)
 
 // The ambient cache, offline regions and mbtiles:// sources, in SQLite.

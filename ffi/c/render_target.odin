@@ -1,16 +1,19 @@
 package mln_ffi_c
 
+@(require) import "base:runtime" // feature: vulkan
 import "core:c"
 import "core:fmt"
 import "core:slice"
 import "core:strings"
 @(require) import mln_mtl "mln:backends/metal" // feature: metal
+@(require) import mln_vulkan "mln:backends/vulkan" // feature: vulkan
 import mln_engine "mln:engine"
 import mln_runtime "mln:ffi/runtime"
 import mln_gfx "mln:gfx"
 import mln_style "mln:style"
 import "mln:support"
 import raw_window_handle "mln:third_party/raw_window_handle"
+@(require) import vk "vendor:vulkan" // feature: vulkan
 
 // `render_target.h`: the targets that sessions render into, and what every
 // render target shares.
@@ -91,10 +94,15 @@ Window_Surface :: union #no_nil {
 	mln_engine.Device_Surface, // Owned.
 	// A `CAMetalLayer`, which the surface retains. Only in a build with Metal.
 	Window_Surface_Metal_Layer,
+	// An `ANativeWindow`, which the surface acquires. Only on Android.
+	Window_Surface_Android,
 }
 
 @(private = "file")
 Window_Surface_Metal_Layer :: distinct rawptr // Borrowed: valid until the call returns; never nil.
+
+@(private = "file")
+Window_Surface_Android :: distinct rawptr // Borrowed: valid until the call returns; never nil.
 
 @(private = "file")
 window_surface_destroy :: proc(self: ^Window_Surface) {
@@ -108,8 +116,8 @@ window_surface_destroy :: proc(self: ^Window_Surface) {
 // The surface, which the caller owns. Takes ownership of `self`. It never fails
 // here: only `OpenHarmony` checks its window.
 //
-// A Metal layer is the host's live object, which the header's contract keeps
-// alive through the call.
+// A Metal layer and an Android window are the host's live objects, which the
+// header's contract keeps alive through the call.
 @(private = "file")
 window_surface_into_surface :: proc(self: Window_Surface) -> (surface: mln_engine.Device_Surface, err: Error) {
 	switch window in self {
@@ -118,6 +126,10 @@ window_surface_into_surface :: proc(self: Window_Surface) -> (surface: mln_engin
 	case Window_Surface_Metal_Layer:
 		when BACKEND_METAL {
 			return mln_engine.device_surface_metal_layer(mln_mtl.layer_from_raw(rawptr(window))), nil
+		}
+	case Window_Surface_Android:
+		when ODIN_PLATFORM_SUBTARGET == .Android {
+			return mln_engine.device_surface_window(android_window_create(rawptr(window))), nil
 		}
 	}
 	return {}, nil
@@ -255,9 +267,17 @@ depth_textures :: proc(textures: ^$T, count: uint, colors: []$C, name: string) -
 	return slice.from_ptr(textures, int(count)), nil
 }
 
-// The ring of a caller's Vulkan images.
+// The ring of a caller's Vulkan images. Returns memory from `allocator`; free it
+// with `target_destroy`.
 @(private = "file")
-vulkan_ring :: proc(target: ^mln_vulkan_borrowed_textures_target, name: string) -> (value: Target, err: Error) {
+vulkan_ring :: proc(
+	target: ^mln_vulkan_borrowed_textures_target,
+	name: string,
+	allocator := context.allocator,
+) -> (
+	value: Target,
+	err: Error,
+) {
 	textures := ring_textures(
 		target.textures,
 		target.texture_count,
@@ -291,7 +311,46 @@ vulkan_ring :: proc(target: ^mln_vulkan_borrowed_textures_target, name: string) 
 	   (target.depth_format == 0 || target.depth_final_layout == 0 || target.depth_final_layout == 8) {
 		return {}, error_invalid_argumentf("%s needs a depth_format and depth_final_layout", name)
 	}
-	return "Vulkan targets are not supported by this build", nil
+	when BACKEND_VULKAN {
+		borrowed :: proc(
+			textures: []mln_vulkan_borrowed_texture,
+			allocator: runtime.Allocator,
+		) -> [dynamic]mln_vulkan.Borrowed_Image {
+			images := make([dynamic]mln_vulkan.Borrowed_Image, 0, len(textures), allocator)
+			for texture in textures {
+				image, view := vk.Image(texture.image), vk.ImageView(texture.image_view)
+				append(&images, mln_vulkan.Borrowed_Image{image = image, view = view})
+			}
+			return images
+		}
+		owner: mln_vulkan.Image_Owner
+		#partial switch target.owner {
+		case .EXTERNAL:
+			owner = .External
+		case .FOREIGN:
+			owner = .Foreign
+		case:
+			owner = .Graphics_Queue
+		}
+		images := mln_vulkan.Borrowed_Images {
+			images       = borrowed(textures, allocator),
+			size         = {target.physical_width, target.physical_height},
+			format       = vk.Format(target.format),
+			final_layout = vk.ImageLayout(target.final_layout),
+			owner        = owner,
+		}
+		if len(depth) != 0 {
+			images.depth = mln_vulkan.Borrowed_Depth {
+				images       = borrowed(depth, allocator),
+				format       = vk.Format(target.depth_format),
+				final_layout = vk.ImageLayout(target.depth_final_layout),
+			}
+		}
+		size := mln_style.Size{target.logical_size.width, target.logical_size.height}
+		return Target_Borrowed{size = size, ring = mln_engine.borrowed_ring_vulkan(images)}, nil
+	} else {
+		return "Vulkan targets are not supported by this build", nil
+	}
 }
 
 // A caller's canvas: one of the browser build's, which presents to it.
@@ -336,7 +395,7 @@ host_window_vtable := mln_gfx.Window_VTable {
 
 // A new strong reference, in memory from `allocator`, which any thread may free
 // to.
-@(private = "file", require_results)
+@(private, require_results)
 host_window_create :: proc(
 	window: raw_window_handle.Raw_Window_Handle,
 	display: raw_window_handle.Raw_Display_Handle,
@@ -564,9 +623,9 @@ read_target :: proc(
 		return metal_layer(size, data.metal_layer.layer), nil
 	case .WIN32_WINDOW:
 		name := "mln_win32_window_target"
-		_ = validated_logical_size(data.win32_window.logical_size, scale_factor, name) or_return
+		size := validated_logical_size(data.win32_window.logical_size, scale_factor, name) or_return
 		require_non_null(data.win32_window.window, fmt.tprintf("%s.window", name)) or_return
-		return "this platform has no Win32 windows", nil
+		return win32_window(size, data.win32_window.window, allocator), nil
 	case .XLIB_WINDOW:
 		name := "mln_xlib_window_target"
 		xlib := data.xlib_window
@@ -595,9 +654,14 @@ read_target :: proc(
 		return Target_Surface{size = size, kind = .Wayland, surface = mln_engine.device_surface_window(window)}, nil
 	case .ANDROID_WINDOW:
 		name := "mln_android_window_target"
-		_ = validated_logical_size(data.android_window.logical_size, scale_factor, name) or_return
+		size := validated_logical_size(data.android_window.logical_size, scale_factor, name) or_return
 		require_non_null(data.android_window.window, fmt.tprintf("%s.window", name)) or_return
-		return "this platform has no Android windows", nil
+		when ODIN_PLATFORM_SUBTARGET == .Android {
+			window := Window_Surface_Android(data.android_window.window)
+			return Target_Surface{size = size, kind = .Android_Ndk, surface = window}, nil
+		} else {
+			return "this platform has no Android windows", nil
+		}
 	case .OHOS_WINDOW:
 		name := "mln_ohos_window_target"
 		_ = validated_logical_size(data.ohos_window.logical_size, scale_factor, name) or_return
@@ -609,11 +673,11 @@ read_target :: proc(
 		return web_canvas(size, &data.web_canvas, name)
 	case .VULKAN_SURFACE:
 		name := "mln_vulkan_surface_target"
-		_ = validated_logical_size(data.vulkan_surface.logical_size, scale_factor, name) or_return
+		size := validated_logical_size(data.vulkan_surface.logical_size, scale_factor, name) or_return
 		if data.vulkan_surface.surface == 0 {
 			return {}, error_invalid_argumentf("%s.surface must not be null", name)
 		}
-		return "Vulkan targets are not supported by this build", nil
+		return vulkan_surface(size, data.vulkan_surface.surface), nil
 	case .OPEN_GL_SURFACE:
 		name := "mln_open_gl_surface_target"
 		_ = validated_logical_size(data.open_gl_surface.logical_size, scale_factor, name) or_return
@@ -626,7 +690,7 @@ read_target :: proc(
 	case .VULKAN_BORROWED_TEXTURES:
 		name := "mln_vulkan_borrowed_textures_target"
 		_ = validated_logical_size(data.vulkan_borrowed_textures.logical_size, scale_factor, name) or_return
-		return vulkan_ring(&data.vulkan_borrowed_textures, name)
+		return vulkan_ring(&data.vulkan_borrowed_textures, name, allocator)
 	case .OPEN_GL_BORROWED_TEXTURES:
 		name := "mln_open_gl_borrowed_textures_target"
 		size := validated_logical_size(data.open_gl_borrowed_textures.logical_size, scale_factor, name) or_return
@@ -745,6 +809,19 @@ exported_ring :: proc(
 		android_hardware_buffer_usage = ring.android_hardware_buffer_usage,
 	}
 	return Target_Exported{size = size, ring = exported}, nil
+}
+
+// The target of the host's `VkSurfaceKHR`, in a build with Vulkan.
+@(private = "file", require_results)
+vulkan_surface :: proc(size: mln_style.Size, surface: mln_vulkan_non_dispatchable_handle) -> Target {
+	when BACKEND_VULKAN {
+		return Target_Host_Surface {
+			size = size,
+			surface = mln_engine.device_surface_vulkan(mln_vulkan.Host_Surface(surface)),
+		}
+	} else {
+		return "Vulkan targets are not supported by this build"
+	}
 }
 
 // A `CAMetalLayer`'s target, on the platforms that have one.

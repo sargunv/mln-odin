@@ -4,10 +4,13 @@ package mln_ffi_c
 import "core:slice"
 import "core:strings"
 @(require) import mln_mtl "mln:backends/metal" // feature: metal
+@(require) import mln_vulkan "mln:backends/vulkan" // feature: vulkan
 import mln_engine "mln:engine"
 import mln_runtime "mln:ffi/runtime"
 import mln_gfx "mln:gfx"
 import "mln:support"
+@(require) import "mln:sys/platform" // feature: vulkan
+@(require) import vk "vendor:vulkan" // feature: vulkan
 
 // Dynamic style image and image source GPU frame publication (`style.h`):
 // `mln_map_update_dynamic_images()`.
@@ -304,6 +307,87 @@ when BACKEND_METAL {
 	}
 }
 
+when BACKEND_VULKAN {
+	// What a copy from the producer's image waits for. Free it with
+	// `mln_vulkan.vulkan_ready_destroy`.
+	@(private = "file", require_results)
+	parse_vulkan_ready :: proc(ready: Maybe(mln_gpu_sync)) -> (waits_for: mln_vulkan.Vulkan_Ready, err: Error) {
+		s, waits := ready.?
+		if !waits {
+			return nil, nil
+		}
+		#partial switch s.kind {
+		case .QUEUE_ORDER:
+			return nil, nil
+		case .VULKAN_TIMELINE_SEMAPHORE:
+			return mln_vulkan.Vulkan_Ready_Timeline_Semaphore{semaphore = vk.Semaphore(s.handle), value = s.value}, nil
+		case .SYNC_FD:
+			when ODIN_OS != .Windows {
+				fd, signals := dup_sync_fd(s.handle) or_return
+				if !signals {
+					return nil, nil
+				}
+				return mln_vulkan.Vulkan_Ready_Sync_Fd(fd), nil
+			}
+		}
+		return nil, unsupported_sync()
+	}
+
+	when ODIN_OS != .Windows {
+		// Duplicates a caller-owned sync file descriptor so the caller keeps its
+		// fd; not `ok` for one that has signaled. The caller owns `fd`.
+		@(private = "file", require_results)
+		dup_sync_fd :: proc(handle: u64) -> (fd: platform.FD, ok: bool, err: Error) {
+			raw, waits := sync_file_descriptor(handle) or_return
+			if !waits {
+				return {}, false, nil
+			}
+			clone, errno := platform.fd_clone(platform.FD(raw))
+			if errno != platform.NO_ERROR {
+				return {}, false, error_invalid_argumentf("ready_sync.handle is not a valid sync file descriptor: %s", platform.error_string(errno))
+			}
+			return clone, true, nil
+		}
+	}
+
+	// `frame` names an image of its device, both live until the frame's
+	// `on_release`. Returns memory from `allocator`, which any thread may free
+	// to.
+	@(private = "file", require_results)
+	build_vulkan_image :: proc(
+		frame: ^mln_vulkan_image_frame,
+		ready: Maybe(mln_gpu_sync),
+		allocator := context.allocator,
+	) -> (
+		source: ^mln_gfx.Gpu_Image,
+		size: mln_gfx.Size,
+		err: Error,
+	) {
+		device := get(frame.device) or_return
+		defer mln_engine.target_device_destroy(&device)
+		vulkan, is_vulkan := &device.(mln_engine.Target_Device_Vulkan)
+		if !is_vulkan {
+			return nil, {}, error_invalid_argument("mln_vulkan_image_frame.device must be a Vulkan mln_gpu_device")
+		}
+		if frame.image == 0 {
+			return nil, {}, error_invalid_argument("mln_vulkan_image_frame.image must not be 0")
+		}
+		size = {frame.width, frame.height}
+		if mln_gfx.size_is_empty(size) {
+			return nil, {}, error_invalid_argument("mln_vulkan_image_frame dimensions must be positive")
+		}
+		layout := vk.ImageLayout(frame.layout)
+		if layout == .UNDEFINED {
+			return nil, {}, error_invalid_argument("mln_vulkan_image_frame.layout must not be VK_IMAGE_LAYOUT_UNDEFINED")
+		}
+		waits_for := parse_vulkan_ready(ready) or_return
+		image := mln_vulkan.vulkan_image_make(vulkan, vk.Image(frame.image), size, nil)
+		image.layout = layout
+		image.ready = waits_for
+		return mln_vulkan.vulkan_image_publish(image, allocator), size, nil
+	}
+}
+
 // Validates the frame and constructs a `mln_gfx.Gpu_Image` with its dimensions.
 //
 // Native handles inside `frame` follow the header's contract. A frame of a
@@ -338,7 +422,14 @@ build_gpu_image :: proc(
 				source = mln_gfx.gpu_image_with_owner(source, support.arc_erased_create(owner, allocator))
 				return source, size, nil
 			}
-		case Gpu_Texture_Image_Vulkan, Gpu_Texture_Image_D3d12, Gpu_Texture_Image_Gl:
+		case Gpu_Texture_Image_Vulkan:
+			when BACKEND_VULKAN {
+				// The frame keeps the image, whose storage it shares.
+				waits_for := parse_vulkan_ready(ready) or_return
+				size = held.size
+				return mln_vulkan.allocated_image_as_frame(&held, .GENERAL, waits_for, allocator), size, nil
+			}
+		case Gpu_Texture_Image_D3d12, Gpu_Texture_Image_Gl:
 		}
 		return {}, {}, error_make(.Unsupported, "GPU textures are not supported for the enabled backends")
 	case .METAL:
@@ -349,7 +440,11 @@ build_gpu_image :: proc(
 			return {}, {}, error_from_error(mln_gfx.error_unsupported("Metal dynamic images"))
 		}
 	case .VULKAN:
-		return {}, {}, error_from_error(mln_gfx.error_unsupported("Vulkan dynamic images"))
+		when BACKEND_VULKAN {
+			return build_vulkan_image(&frame.data.vulkan, ready, allocator)
+		} else {
+			return {}, {}, error_from_error(mln_gfx.error_unsupported("Vulkan dynamic images"))
+		}
 	case .D3D12:
 		return {}, {}, error_from_error(mln_gfx.error_unsupported("D3D12 dynamic images"))
 	case .OPEN_GL:

@@ -6,6 +6,7 @@ package mln_ffi_c
 @(require) import "core:slice" // feature: plugins
 @(require) import "core:time" // feature: plugins
 @(require) import mln_mtl "mln:backends/metal" // feature: metal
+@(require) import mln_vulkan "mln:backends/vulkan" // feature: vulkan
 @(require) import mln_engine "mln:engine" // feature: plugins
 @(require) import mln_plugin_abi "mln:ffi/plugin_abi" // feature: plugins
 @(require) import mln_plugin "mln:plugin_sdk" // feature: plugins
@@ -850,12 +851,21 @@ when FEATURE_PLUGINS {
 		pod: mln_plugin_abi.Lend_Encoder_Pod,
 		ok: bool,
 	) {
-		when BACKEND_METAL {
-			lent := (&encoder.(mln_mtl.Custom_Layer_Encoder)) or_return
-			return mln_plugin_abi.Metal_Encoder_Pod{command_buffer = u64(uintptr(lent.command_buffer))}, true
-		} else {
-			return {}, false
+		when BACKEND_VULKAN {
+			if lent, is_vulkan := &encoder.(mln_vulkan.Custom_Layer_Encoder); is_vulkan {
+				return mln_plugin_abi.Vulkan_Encoder_Pod {
+						context_ = vulkan_context(lent.device),
+						command_buffer = u64(uintptr(lent.command_buffer)),
+					},
+					true
+			}
 		}
+		when BACKEND_METAL {
+			if lent, is_metal := &encoder.(mln_mtl.Custom_Layer_Encoder); is_metal {
+				return mln_plugin_abi.Metal_Encoder_Pod{command_buffer = u64(uintptr(lent.command_buffer))}, true
+			}
+		}
+		return {}, false
 	}
 
 	// As `native_encoder`.
@@ -867,8 +877,25 @@ when FEATURE_PLUGINS {
 		pod: mln_plugin_abi.Lend_Pass_Pod,
 		ok: bool,
 	) {
+		when BACKEND_VULKAN {
+			if lent, is_vulkan := &pass.(mln_vulkan.Custom_Layer_Pass); is_vulkan {
+				return mln_plugin_abi.Vulkan_Pass_Pod {
+						context_ = vulkan_context(lent.device),
+						command_buffer = u64(uintptr(lent.command_buffer)),
+						render_pass = u64(lent.render_pass),
+						subpass = lent.subpass,
+						sample_count = transmute(u32)lent.samples,
+						color_format = u32(lent.color_format),
+						depth_stencil_format = u32(lent.depth_stencil_format),
+					},
+					true
+			}
+		}
 		when BACKEND_METAL {
-			lent := (&pass.(mln_mtl.Custom_Layer_Pass)) or_return
+			lent, is_metal := &pass.(mln_mtl.Custom_Layer_Pass)
+			if !is_metal {
+				return {}, false
+			}
 			metal := mln_plugin_abi.Metal_Pass_Pod {
 				encoder        = u64(uintptr(lent.encoder)),
 				command_buffer = u64(uintptr(lent.command_buffer)),
@@ -884,6 +911,21 @@ when FEATURE_PLUGINS {
 			return metal, true
 		} else {
 			return {}, false
+		}
+	}
+
+	when BACKEND_VULKAN {
+		@(private = "file", require_results)
+		vulkan_context :: proc(device: mln_vulkan.Raw_Device) -> mln_plugin_abi.Vulkan_Context_Pod {
+			return {
+				instance = u64(uintptr(device.instance)),
+				physical_device = u64(uintptr(device.physical_device)),
+				device = u64(uintptr(device.device)),
+				graphics_queue = u64(uintptr(device.queue)),
+				get_instance_proc_addr = u64(uintptr(rawptr(device.get_instance_proc_addr))),
+				get_device_proc_addr = u64(uintptr(rawptr(device.get_device_proc_addr))),
+				graphics_queue_family_index = device.queue_family_index,
+			}
 		}
 	}
 

@@ -3,11 +3,13 @@ package mln_ffi_c
 @(require) import "base:intrinsics" // feature: metal
 import "core:slice"
 @(require) import mln_mtl "mln:backends/metal" // feature: metal
+@(require) import mln_vulkan "mln:backends/vulkan" // feature: vulkan
 import mln_engine "mln:engine"
 import mln_runtime "mln:ffi/runtime"
 import mln_gfx "mln:gfx"
 import mln_style "mln:style"
 import "mln:support"
+@(require) import vk "vendor:vulkan" // feature: vulkan
 
 // `texture.h`: reading back the pixels that a map rendered, and
 // engine-allocated dynamic GPU textures (`mln_gpu_texture`).
@@ -94,7 +96,7 @@ gpu_texture_object_destroy :: proc(self: ^Gpu_Texture_Object) {
 @(private)
 Gpu_Texture_Image :: union #no_nil {
 	Gpu_Texture_Image_Metal, // Owned.
-	Gpu_Texture_Image_Vulkan,
+	Gpu_Texture_Image_Vulkan, // Owned.
 	Gpu_Texture_Image_D3d12,
 	Gpu_Texture_Image_Gl,
 }
@@ -109,8 +111,13 @@ when BACKEND_METAL {
 	@(private)
 	Gpu_Texture_Image_Metal :: struct {} // placeholder: backend_metal
 }
-@(private)
-Gpu_Texture_Image_Vulkan :: struct {} // placeholder: backend_vulkan
+when BACKEND_VULKAN {
+	@(private)
+	Gpu_Texture_Image_Vulkan :: mln_vulkan.Allocated_Image
+} else {
+	@(private)
+	Gpu_Texture_Image_Vulkan :: struct {} // placeholder: backend_vulkan
+}
 @(private)
 Gpu_Texture_Image_D3d12 :: struct {} // placeholder: backend_d3d12
 @(private)
@@ -126,7 +133,11 @@ gpu_texture_image_destroy :: proc(self: ^Gpu_Texture_Image) {
 				mln_mtl.io_surface_image_destroy(&mln_mtl.Io_Surface_Image{surface = held.surface})
 			}
 		}
-	case Gpu_Texture_Image_Vulkan, Gpu_Texture_Image_D3d12, Gpu_Texture_Image_Gl:
+	case Gpu_Texture_Image_Vulkan:
+		when BACKEND_VULKAN {
+			mln_vulkan.allocated_image_destroy(&held)
+		}
+	case Gpu_Texture_Image_D3d12, Gpu_Texture_Image_Gl:
 	}
 	self^ = {}
 }
@@ -250,18 +261,18 @@ allocate_on_device :: proc(
 ) {
 	export := export
 	defer texture_export_destroy(&export)
-	#partial switch &metal in device {
+	#partial switch &made_on in device {
 	case mln_engine.Target_Device_Metal:
 		when BACKEND_METAL {
 			metal_image: Gpu_Texture_Image_Metal
 			allocate_err: mln_gfx.Error
 			#partial switch _ in export {
 			case Texture_Export_None:
-				metal_image.image, allocate_err = mln_mtl.metal_image_allocate(metal.device, size)
+				metal_image.image, allocate_err = mln_mtl.metal_image_allocate(made_on.device, size)
 				error_from_error(allocate_err) or_return
 			case Texture_Export_Io_Surface:
 				metal_image.image, metal_image.surface, allocate_err = mln_mtl.metal_image_allocate_iosurface(
-					metal.device,
+					made_on.device,
 					size,
 				)
 				error_from_error(allocate_err) or_return
@@ -270,6 +281,36 @@ allocate_on_device :: proc(
 			}
 			object.image = metal_image
 			object.dma_buf_planes = make([dynamic]mln_dma_buf_plane, allocator)
+			return object, nil
+		}
+	case mln_engine.Target_Device_Vulkan:
+		when BACKEND_VULKAN {
+			how: Maybe(mln_vulkan.Vulkan_Export)
+			#partial switch &kind in export {
+			case Texture_Export_None:
+			case Texture_Export_Opaque_Fd:
+				how = mln_vulkan.Vulkan_Export(mln_vulkan.Vulkan_Export_Opaque_Fd{})
+			case Texture_Export_Dma_Buf:
+				how = mln_vulkan.Vulkan_Export(mln_vulkan.Vulkan_Export_Dma_Buf(kind.formats[:]))
+			case Texture_Export_Android_Hardware_Buffer:
+				how = mln_vulkan.Vulkan_Export(mln_vulkan.Vulkan_Export_Android_Hardware_Buffer{usage = kind.usage})
+			case:
+				return {}, error_make(.Unsupported, "Vulkan dynamic textures do not support this export kind")
+			}
+			allocated, allocate_err := mln_vulkan.allocated_image_make(&made_on, size, how, allocator)
+			error_from_error(allocate_err) or_return
+			object.dma_buf_planes = make([dynamic]mln_dma_buf_plane, allocator)
+			if exported := mln_vulkan.allocated_image_export(&allocated); exported != nil {
+				if dma_buf, ok := &exported.(mln_gfx.Exported_Image_Dma_Buf); ok {
+					for plane in dma_buf.planes {
+						append(
+							&object.dma_buf_planes,
+							mln_dma_buf_plane{fd = i32(plane.fd.raw), offset = plane.offset, stride = plane.stride},
+						)
+					}
+				}
+			}
+			object.image = allocated
 			return object, nil
 		}
 	}
@@ -327,7 +368,50 @@ texture_info_data :: proc(
 				}
 			}
 		}
-	case Gpu_Texture_Image_Vulkan, Gpu_Texture_Image_D3d12, Gpu_Texture_Image_Gl:
+	case Gpu_Texture_Image_Vulkan:
+		when BACKEND_VULKAN {
+			if kind == .VULKAN {
+				data.vulkan = {
+					image          = mln_vulkan_non_dispatchable_handle(mln_vulkan.allocated_image_image(&held)),
+					image_view     = mln_vulkan_non_dispatchable_handle(mln_vulkan.allocated_image_view(&held)),
+					format         = u32(vk.Format.R8G8B8A8_UNORM),
+					initial_layout = u32(mln_vulkan.ALLOCATED_IMAGE_INITIAL_LAYOUT),
+				}
+				return data, nil
+			}
+			if exported := mln_vulkan.allocated_image_export(&held); exported != nil {
+				#partial switch &export in exported {
+				case mln_gfx.Exported_Image_Dma_Buf:
+					if kind == .DMA_BUF {
+						data.dma_buf = {
+							fourcc      = export.fourcc,
+							modifier    = export.modifier,
+							planes      = raw_data(object.dma_buf_planes),
+							plane_count = len(object.dma_buf_planes),
+						}
+						return data, nil
+					}
+				case mln_gfx.Exported_Image_Android_Hardware_Buffer:
+					if kind == .ANDROID_HARDWARE_BUFFER {
+						data.android_hardware_buffer = {
+							buffer = rawptr(uintptr(export.buffer)),
+						}
+						return data, nil
+					}
+				case mln_gfx.Exported_Image_Opaque_Fd:
+					if kind == .OPAQUE_FD {
+						data.opaque_fd = {
+							fd              = i32(export.fd.raw),
+							allocation_size = export.allocation_size,
+							dedicated       = export.dedicated,
+							format          = export.format,
+						}
+						return data, nil
+					}
+				}
+			}
+		}
+	case Gpu_Texture_Image_D3d12, Gpu_Texture_Image_Gl:
 	}
 	return {}, error_make(.Unsupported, "the texture has no backing of this kind")
 }

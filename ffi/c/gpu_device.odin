@@ -3,10 +3,12 @@ package mln_ffi_c
 import "core:slice"
 import "core:strings"
 @(require) import mln_mtl "mln:backends/metal" // feature: metal
+@(require) import mln_vulkan "mln:backends/vulkan" // feature: vulkan
 import mln_engine "mln:engine"
 import mln_gfx "mln:gfx"
 import mln_style "mln:style"
 import "mln:support"
+@(require) import vk "vendor:vulkan" // feature: vulkan
 
 // `gpu_device.h`: the GPU devices that render sessions render on.
 //
@@ -50,9 +52,15 @@ Backend_Entry :: struct {
 
 // The backends that this build draws with on this platform, each with its
 // `mln_render_backend` and its flag.
-when BACKEND_METAL {
+when BACKEND_METAL && BACKEND_VULKAN {
+	@(private, rodata)
+	backends := [2]Backend_Entry{{.Metal, .METAL, {.METAL}}, {.Vulkan, .VULKAN, {.VULKAN}}}
+} else when BACKEND_METAL {
 	@(private, rodata)
 	backends := [1]Backend_Entry{{.Metal, .METAL, {.METAL}}}
+} else when BACKEND_VULKAN {
+	@(private, rodata)
+	backends := [1]Backend_Entry{{.Vulkan, .VULKAN, {.VULKAN}}}
 } else {
 	@(private, rodata)
 	backends := [0]Backend_Entry{}
@@ -142,6 +150,63 @@ host_queue_lock_make :: proc(lock: ^mln_queue_lock) -> (value: Maybe(Host_Queue_
 		return nil, error_invalid_argument("a disabled queue lock must not retain user data")
 	}
 	return nil, nil
+}
+
+when BACKEND_VULKAN {
+	// The callbacks run inside the queue's mutex, which a session on the same
+	// queue takes again to submit.
+	@(private = "file")
+	QUEUE_LOCK_REENTRY :: "the C API cannot be called from a queue lock callback"
+
+	// A `Host_Queue_Lock` as the lock that a device takes.
+	@(private = "file")
+	Vulkan_Queue_Lock :: struct {
+		using host: Host_Queue_Lock,
+		queue_lock: mln_vulkan.Queue_Lock,
+	}
+
+	@(private = "file", rodata)
+	vulkan_queue_lock_vtable := mln_vulkan.Queue_Lock_VTable {
+		lock   = vulkan_queue_lock_lock,
+		unlock = vulkan_queue_lock_unlock,
+	}
+
+	// Takes ownership of `host`. Returns memory from `allocator`, which any
+	// thread may free to, with one strong reference; let go of it with
+	// `support.arc_release`.
+	@(private = "file", require_results)
+	vulkan_queue_lock_create :: proc(host: Host_Queue_Lock, allocator := context.allocator) -> ^Vulkan_Queue_Lock {
+		self := support.arc_create(Vulkan_Queue_Lock{host = host}, proc(self: ^Vulkan_Queue_Lock) {
+				host_queue_lock_destroy(&self.host)
+			}, allocator)
+		self.queue_lock = {
+			owner  = &self.arc,
+			vtable = &vulkan_queue_lock_vtable,
+		}
+		return self
+	}
+
+	// Refuses once the process is exiting, when the host's runtime may be
+	// gone: the queue call that wanted the lock then fails.
+	@(private = "file")
+	vulkan_queue_lock_lock :: proc(lock: ^mln_vulkan.Queue_Lock) -> bool {
+		if exiting() {
+			return false
+		}
+		self := container_of(lock, Vulkan_Queue_Lock, "queue_lock")
+		forbid_reentry_enter(QUEUE_LOCK_REENTRY)
+		self.lock(rawptr(self.user_data))
+		return true
+	}
+
+	// Gives back a lock that `vulkan_queue_lock_lock` took, even once the
+	// process is exiting, so that no host thread waits for it forever.
+	@(private = "file")
+	vulkan_queue_lock_unlock :: proc(lock: ^mln_vulkan.Queue_Lock) {
+		self := container_of(lock, Vulkan_Queue_Lock, "queue_lock")
+		forbid_reentry_enter(QUEUE_LOCK_REENTRY)
+		self.unlock(rawptr(self.user_data))
+	}
 }
 
 // Takes the user data: destroying the lock from here on releases it.
@@ -326,11 +391,21 @@ create :: proc(
 		mln_engine.target_device_destroy(&made)
 	}
 	check_open_gl_options(&request, mln_engine.target_device_backend(&made)) or_return
-	// Only a Vulkan device takes the lock, and this build has none.
-	if request.queue_lock != nil {
-		return {}, nil, error_make(.Unsupported, "only a Vulkan device takes a queue lock")
+	host_lock, locks := request.queue_lock.?
+	if !locks {
+		return made, nil, nil
 	}
-	return made, nil, nil
+	when BACKEND_VULKAN {
+		if vulkan, ok := &made.(mln_engine.Target_Device_Vulkan); ok {
+			held := vulkan_queue_lock_create(host_lock)
+			defer if err != nil {
+				support.arc_release(held)
+			}
+			error_from_error(mln_vulkan.device_set_queue_lock(vulkan, &held.queue_lock)) or_return
+			return made, &held.host, nil
+		}
+	}
+	return {}, nil, error_make(.Unsupported, "only a Vulkan device takes a queue lock")
 }
 
 @(private)
@@ -428,6 +503,16 @@ capabilities :: proc(device: ^mln_engine.Target_Device) -> mln_gpu_device_capabi
 		if metal, ok := &device.(mln_engine.Target_Device_Metal); ok {
 			target_kinds += {.METAL_BORROWED_TEXTURES}
 			plan := mln_mtl.borrowed_textures_sync_kinds(metal)
+			sync = plan.producer | plan.consumer
+		}
+	}
+	when BACKEND_VULKAN {
+		if vulkan, ok := &device.(mln_engine.Target_Device_Vulkan); ok {
+			if mln_vulkan.device_presents(vulkan) {
+				target_kinds += {.VULKAN_SURFACE}
+			}
+			target_kinds += {.VULKAN_BORROWED_TEXTURES}
+			plan := mln_vulkan.device_sync_kinds(vulkan)
 			sync = plan.producer | plan.consumer
 		}
 	}
@@ -551,9 +636,81 @@ wrap_vulkan :: proc(descriptor: mln_vulkan_device_descriptor, out_device: ^mln_g
 		delete(enabled_extensions, context.allocator)
 	}
 	queue_lock := descriptor.queue_lock
-	_ = host_queue_lock_make(&queue_lock) or_return
+	host_lock := host_queue_lock_make(&queue_lock) or_return
 	out_handle(out_device, "out_device") or_return
-	return error_make(.Unsupported, "this build draws with no Vulkan")
+	when BACKEND_VULKAN {
+		enabled_features := vulkan_features(descriptor.enabled_features) or_return
+		held: ^Vulkan_Queue_Lock
+		if lock, locks := host_lock.?; locks {
+			held = vulkan_queue_lock_create(lock)
+		}
+		defer support.arc_release(held)
+		extensions := make([]string, len(enabled_extensions), context.temp_allocator)
+		for extension, index in enabled_extensions {
+			extensions[index] = string(extension)
+		}
+		// The host's live objects, which outlive the device and its sessions
+		// (the header's contract).
+		device, device_err := mln_vulkan.device_from_raw(
+			{
+				get_instance_proc_addr = vk.ProcGetInstanceProcAddr(context_.get_instance_proc_addr),
+				get_device_proc_addr = vk.ProcGetDeviceProcAddr(context_.get_device_proc_addr),
+				instance = vk.Instance(context_.instance),
+				physical_device = vk.PhysicalDevice(context_.physical_device),
+				device = vk.Device(context_.device),
+				queue_family_index = context_.graphics_queue_family_index,
+				queue = vk.Queue(context_.graphics_queue),
+				queue_lock = &held.queue_lock if held != nil else nil,
+				enabled_extensions = extensions,
+				enabled_features = enabled_features,
+			},
+		)
+		error_from_error(device_err) or_return
+		handle := handle_table_insert(
+			&devices,
+			shared_target_device_create(mln_engine.Target_Device_Vulkan(device)),
+		) or_return
+		out_device^ = mln_gpu_device(handle)
+		// The user data is the caller's until the call succeeds.
+		if held != nil {
+			host_queue_lock_accept(&held.host)
+		}
+		return nil
+	} else {
+		return error_make(.Unsupported, "this build draws with no Vulkan")
+	}
+}
+
+when BACKEND_VULKAN {
+	// The device features that a host reports: those of `features`, a
+	// `VkPhysicalDeviceFeatures2` chain, or none when it's null.
+	//
+	// `features` is null or points to a readable `VkPhysicalDeviceFeatures2`,
+	// whose `pNext` chain ends, and whose structures are each readable as the
+	// type that their `sType` names.
+	@(private, require_results)
+	vulkan_features :: proc(features: rawptr) -> (enabled: mln_vulkan.Enabled_Features, err: Error) {
+		if features == nil {
+			return {}, nil
+		}
+		// Every structure begins with its `sType`.
+		if (^vk.BaseInStructure)(features).sType != .PHYSICAL_DEVICE_FEATURES_2 {
+			return {}, error_invalid_argument("mln_vulkan_device_descriptor.enabled_features must be a VkPhysicalDeviceFeatures2")
+		}
+		head := (^vk.PhysicalDeviceFeatures2)(features)
+		enabled.features = head.features
+		for next := (^vk.BaseInStructure)(head.pNext); next != nil; next = next.pNext {
+			#partial switch next.sType {
+			case .PHYSICAL_DEVICE_VULKAN_1_2_FEATURES:
+				enabled.timeline_semaphore |= bool((^vk.PhysicalDeviceVulkan12Features)(next).timelineSemaphore)
+			case .PHYSICAL_DEVICE_TIMELINE_SEMAPHORE_FEATURES:
+				enabled.timeline_semaphore |= bool(
+					(^vk.PhysicalDeviceTimelineSemaphoreFeatures)(next).timelineSemaphore,
+				)
+			}
+		}
+		return enabled, nil
+	}
 }
 
 // The names of the device extensions that a host lists: `count` views at
@@ -701,7 +858,7 @@ mln_gpu_device_get_native_context :: proc(
 	return write_sized(out_context, &value)
 }
 
-// The kind and native objects of `device`.
+// The kind and native objects of `device`, a Vulkan or D3D12 device's.
 @(private = "file", require_results)
 native_context :: proc(
 	device: ^mln_engine.Target_Device,
@@ -710,7 +867,21 @@ native_context :: proc(
 	data: mln_gpu_device_native_context_data,
 	err: Error,
 ) {
-	// Only Vulkan and D3D12 devices give theirs, and this build makes neither.
+	when BACKEND_VULKAN {
+		if vulkan, ok := &device.(mln_engine.Target_Device_Vulkan); ok {
+			raw := mln_vulkan.device_raw(vulkan)
+			data.vulkan = {
+				instance                    = rawptr(raw.instance),
+				physical_device             = rawptr(raw.physical_device),
+				device                      = rawptr(raw.device),
+				graphics_queue              = rawptr(raw.queue),
+				graphics_queue_family_index = raw.queue_family_index,
+				get_instance_proc_addr      = rawptr(raw.get_instance_proc_addr),
+				get_device_proc_addr        = rawptr(raw.get_device_proc_addr),
+			}
+			return .VULKAN, data, nil
+		}
+	}
 	return {}, {}, error_make(.Unsupported, "the device renders with neither Vulkan nor D3D12")
 }
 
