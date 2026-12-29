@@ -1223,6 +1223,7 @@ cmd_build() {
 	case $kind in
 	dylib)
 		[ -f "$exports" ] || die "build dylib: no export list $exports (run gen)"
+		how=-no-entry-point
 		if [ "$SYSTEM" = Darwin ]; then
 			lib=$dest/libmaplibre_native_c.dylib
 			link="-Wl,-exported_symbols_list,$exports -Wl,-install_name,@rpath/libmaplibre_native_c.dylib"
@@ -1230,6 +1231,10 @@ cmd_build() {
 			lib=$dest/maplibre_native_c.dll
 			{ echo EXPORTS && exported_names "$exports"; } >"$T/exports.def"
 			link="/DEF:$T/exports.def /IMPLIB:$lib.lib"
+			# The library keeps its entry point, DllMain: it starts the Odin runtime, and
+			# without it global variables whose values need code stay zero. The compiler's
+			# own linker writes an import library that Microsoft's can't use.
+			how=-linker:msvc
 		else
 			lib=$dest/libmaplibre_native_c.so
 			{ echo "{ global:" && exported_names "$exports" | sed 's/$/;/' && echo "local: *; };"; } >"$T/exports.map"
@@ -1238,8 +1243,9 @@ cmd_build() {
 		# With the compiler's rpath, the library's own directory, dlopen would
 		# find a plugin there that the host names without a directory.
 		# shellcheck disable=SC2086
-		"$ODIN" build "$COLL/ffi/c" -build-mode:dll -no-entry-point -no-rpath $opt $target_flags "$COLLFLAG" \
+		"$ODIN" build "$COLL/ffi/c" -build-mode:dll $how -no-rpath $opt $target_flags "$COLLFLAG" \
 			-extra-linker-flags:"$link" -out:"$lib"
+		rm -f "$lib.exp"
 		check_exports "$lib" "$exports"
 		;;
 	lib)
