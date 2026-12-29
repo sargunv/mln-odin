@@ -10,7 +10,7 @@ import "core:testing"
 
 import "mln:support"
 import "mln:support/testkit"
-import common "mln:tools/common"
+@(require) import common "mln:tools/common"
 
 @(test)
 port__main__parse_reads_every_option :: proc(t: ^testing.T) {
@@ -231,7 +231,7 @@ port__main__fixtures_install_from_the_directory_that_from_names :: proc(t: ^test
 	context.allocator = context.temp_allocator
 	if testkit.in_child_run() {
 		dir := testkit.temp_dir(t)
-		missing := fmt.tprintf("%s: No such file or directory (os error 2)", join(dir, "fonts/NotoSans-LICENSE.txt"))
+		missing := fmt.tprintf("%s: %s", join(dir, "fonts/NotoSans-LICENSE.txt"), testkit.MISSING_FILE_TEXT)
 		testing.expect_value(t, run({"fixtures", "--from", dir}), missing)
 		return
 	}
@@ -267,70 +267,77 @@ echo "$out/bench"
 
 // Each option of `baseline` and `compare` reaches them, and each prints what it
 // found: in a repository of its own, with the shell script above for the harness.
-@(test)
-port__main__baseline_and_compare_take_their_options :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	if !testkit.in_child_run() {
-		output := rerun(t, #procedure)
-		// Without an option: both scenarios, in text.
-		expect_output(t, output, "-- text\n")
-		text_, _, _ := support.split_once(output, "-- json\n")
-		_, text_, _ = support.split_once(text_, "-- text\n")
-		expect_output(t, text_, "micro/queue/timers/small")
-		expect_output(t, text_, "micro/queue/timers/large")
-		testing.expect(t, !strings.contains(text_, `"base"`))
-		// `--json` and `--own-harness`.
-		_, json, _ := support.split_once(output, "-- json\n")
-		json, _, _ = support.split_once(json, "-- end\n")
-		testing.expectf(t, strings.has_prefix(json, "{\n  \"base\": \"HEAD\",\n"), "%s", json)
-		expect_output(t, json, "\"only_this\": [\n    \"micro/queue/timers/large\"\n  ]")
-		testing.expect(t, strings.has_suffix(json, "\n}\n"))
-		// `--base-samples`.
-		expect_output(t, output, "/target/baseline.json invalid (expected value at line 1 column 1); building HEAD\n")
-		return
-	}
-	root := testkit.temp_dir(t)
-	context.allocator = context.temp_allocator
-	git_in :: proc(t: ^testing.T, root: string, args: ..string) {
-		command := make([dynamic]string, context.temp_allocator)
-		append(&command, "git", "-C", root, "-c", "user.name=mln-bench", "-c", "user.email=mln-bench@localhost")
-		append(&command, "-c", "commit.gpgsign=false")
-		append(&command, ..args)
-		state, _, stderr, err := os.process_exec({command = command[:]}, context.temp_allocator)
-		testing.expect(t, err == nil && state.success, string(stderr))
-	}
-	write :: proc(t: ^testing.T, path, contents: string) {
-		testing.expect_value(t, common.make_parent_directory(path), nil)
-		testing.expect_value(t, os.write_entire_file(path, contents), nil)
-	}
-	git_in(t, root, "init", "-q")
-	write(t, join(root, ".gitignore"), "/target\n")
-	write(t, join(root, "build.sh"), FAKE_DRIVER)
-	write(t, join(root, "tools/bench/config.odin"), "// MLN_BENCH_LAYOUT_PROBE")
-	git_in(t, root, "add", "-A")
-	git_in(t, root, "commit", "-q", "-m", "the ref")
-	previous, previous_err := os.get_working_directory(context.temp_allocator)
-	testing.expect_value(t, previous_err, nil)
-	if !testing.expect_value(t, os.set_working_directory(root), nil) do return
-	// The test runner writes its report there.
-	defer testing.expect_value(t, os.set_working_directory(previous), nil)
+// The harness is a shell script, which Windows doesn't run by its name.
+when ODIN_OS != .Windows {
+	@(test)
+	port__main__baseline_and_compare_take_their_options :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		if !testkit.in_child_run() {
+			output := rerun(t, #procedure)
+			// Without an option: both scenarios, in text.
+			expect_output(t, output, "-- text\n")
+			text_, _, _ := support.split_once(output, "-- json\n")
+			_, text_, _ = support.split_once(text_, "-- text\n")
+			expect_output(t, text_, "micro/queue/timers/small")
+			expect_output(t, text_, "micro/queue/timers/large")
+			testing.expect(t, !strings.contains(text_, `"base"`))
+			// `--json` and `--own-harness`.
+			_, json, _ := support.split_once(output, "-- json\n")
+			json, _, _ = support.split_once(json, "-- end\n")
+			testing.expectf(t, strings.has_prefix(json, "{\n  \"base\": \"HEAD\",\n"), "%s", json)
+			expect_output(t, json, "\"only_this\": [\n    \"micro/queue/timers/large\"\n  ]")
+			testing.expect(t, strings.has_suffix(json, "\n}\n"))
+			// `--base-samples`.
+			expect_output(
+				t,
+				output,
+				"/target/baseline.json invalid (expected value at line 1 column 1); building HEAD\n",
+			)
+			return
+		}
+		root := testkit.temp_dir(t)
+		context.allocator = context.temp_allocator
+		git_in :: proc(t: ^testing.T, root: string, args: ..string) {
+			command := make([dynamic]string, context.temp_allocator)
+			append(&command, "git", "-C", root, "-c", "user.name=mln-bench", "-c", "user.email=mln-bench@localhost")
+			append(&command, "-c", "commit.gpgsign=false")
+			append(&command, ..args)
+			state, _, stderr, err := os.process_exec({command = command[:]}, context.temp_allocator)
+			testing.expect(t, err == nil && state.exit_code == 0, string(stderr))
+		}
+		write :: proc(t: ^testing.T, path, contents: string) {
+			testing.expect_value(t, common.make_parent_directory(path), nil)
+			testing.expect_value(t, os.write_entire_file(path, contents), nil)
+		}
+		git_in(t, root, "init", "-q")
+		write(t, join(root, ".gitignore"), "/target\n")
+		write(t, join(root, "build.sh"), FAKE_DRIVER)
+		write(t, join(root, "tools/bench/config.odin"), "// MLN_BENCH_LAYOUT_PROBE")
+		git_in(t, root, "add", "-A")
+		git_in(t, root, "commit", "-q", "-m", "the ref")
+		previous, previous_err := os.get_working_directory(context.temp_allocator)
+		testing.expect_value(t, previous_err, nil)
+		if !testing.expect_value(t, os.set_working_directory(root), nil) do return
+		// The test runner writes its report there.
+		defer testing.expect_value(t, os.set_working_directory(previous), nil)
 
-	FILTER :: "micro/queue/timers/"
-	fmt.println("-- text")
-	testing.expect_value(t, run({"compare", "HEAD", "--filter", FILTER}), nil)
-	fmt.println("-- json")
-	testing.expect_value(t, run({"compare", "HEAD", "--filter", FILTER, "--own-harness", "--json"}), nil)
-	fmt.println("-- end")
+		FILTER :: "micro/queue/timers/"
+		fmt.println("-- text")
+		testing.expect_value(t, run({"compare", "HEAD", "--filter", FILTER}), nil)
+		fmt.println("-- json")
+		testing.expect_value(t, run({"compare", "HEAD", "--filter", FILTER, "--own-harness", "--json"}), nil)
+		fmt.println("-- end")
 
-	error, failed := run({"compare", "HEAD", "--filter", FILTER, "--rounds", "5", "--max-load", "-1"}).?
-	testing.expect(t, failed && strings.contains(error, ", over --max-load -1.0: "), error)
-	error, failed = run({"compare", "nope", "--filter", FILTER}).?
-	testing.expect(t, failed)
+		error, failed := run({"compare", "HEAD", "--filter", FILTER, "--rounds", "5", "--max-load", "-1"}).?
+		testing.expect(t, failed && strings.contains(error, ", over --max-load -1.0: "), error)
+		error, failed = run({"compare", "nope", "--filter", FILTER}).?
+		testing.expect(t, failed)
 
-	baseline := join(root, "target/baseline.json")
-	testing.expect_value(t, run({"baseline", "--out", baseline, "--filter", FILTER}), nil)
-	testing.expect(t, os.exists(baseline))
-	// It stands in for the base, if it can be read.
-	testing.expect_value(t, os.write_entire_file(baseline, "?"), nil)
-	testing.expect_value(t, run({"compare", "HEAD", "--filter", FILTER, "--base-samples", baseline}), nil)
+		baseline := join(root, "target/baseline.json")
+		testing.expect_value(t, run({"baseline", "--out", baseline, "--filter", FILTER}), nil)
+		testing.expect(t, os.exists(baseline))
+		// It stands in for the base, if it can be read.
+		testing.expect_value(t, os.write_entire_file(baseline, "?"), nil)
+		testing.expect_value(t, run({"compare", "HEAD", "--filter", FILTER, "--base-samples", baseline}), nil)
+	}
 }

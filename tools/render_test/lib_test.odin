@@ -1026,15 +1026,17 @@ self_check_arguments :: proc(dir: string) -> Arguments {
 	return arguments
 }
 
-@(test)
-port__jobs__a_dead_worker_errors_the_test_it_ran :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	dir := testkit.temp_dir(t)
-	// The first worker takes the first test, says something and dies; the others
-	// find nothing to do.
-	written := os.write_entire_file(
-		at(dir, "worker.sh"),
-		`#!/bin/sh
+// The dead worker is a shell script, which Windows doesn't run by its name.
+when ODIN_OS != .Windows {
+	@(test)
+	port__jobs__a_dead_worker_errors_the_test_it_ran :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		dir := testkit.temp_dir(t)
+		// The first worker takes the first test, says something and dies; the others
+		// find nothing to do.
+		written := os.write_entire_file(
+			at(dir, "worker.sh"),
+			`#!/bin/sh
 [ "$1" = "--render-test-worker" ] && [ "$(uname)" != Darwin -o "$MTL_SHADER_CACHE_DISABLE" = "1" ] || exit 3
 if mkdir "$2/died" 2>/dev/null; then
   printf %s $$ > "$2/claims/0"
@@ -1042,21 +1044,22 @@ if mkdir "$2/died" 2>/dev/null; then
   kill -KILL $$
 fi
 `,
-		os.Permissions_All,
-	)
-	testing.expect_value(t, written, nil)
-	arguments := self_check_arguments(dir)
-	defer arguments_destroy(&arguments)
-	arguments.jobs = 2
-	arguments.worker_program = strings.clone(at(dir, "worker.sh"), arguments.allocator)
-	result, err := run(&arguments, nil)
-	defer run_result_destroy(&result)
-	testing.expect_value(t, err, nil)
-	testing.expect(t, !run_result_passed(&result))
-	if !testing.expect_value(t, len(result.results), 2) do return
-	testing.expect_value(t, result.results[0].error, "The worker running this test exited (signal: 9 (SIGKILL))")
-	testing.expect_value(t, result.results[1].error, "No worker ran this test: the workers exited (see above)")
-	testing.expect(t, !os.exists(at(dir, "out/.render-test-jobs")))
+			os.Permissions_All,
+		)
+		testing.expect_value(t, written, nil)
+		arguments := self_check_arguments(dir)
+		defer arguments_destroy(&arguments)
+		arguments.jobs = 2
+		arguments.worker_program = strings.clone(at(dir, "worker.sh"), arguments.allocator)
+		result, err := run(&arguments, nil)
+		defer run_result_destroy(&result)
+		testing.expect_value(t, err, nil)
+		testing.expect(t, !run_result_passed(&result))
+		if !testing.expect_value(t, len(result.results), 2) do return
+		testing.expect_value(t, result.results[0].error, "The worker running this test exited (signal: 9 (SIGKILL))")
+		testing.expect_value(t, result.results[1].error, "No worker ran this test: the workers exited (see above)")
+		testing.expect(t, !os.exists(at(dir, "out/.render-test-jobs")))
+	}
 }
 
 @(test)

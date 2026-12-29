@@ -28,6 +28,7 @@ import "core:testing"
 
 import "mln:support"
 import "mln:support/testkit"
+import "mln:sys/platform"
 import render_test "mln:tools/render_test"
 
 // The manifest for macOS and the backend that `MLN_RENDER_BACKEND` names, and
@@ -45,7 +46,7 @@ manifest :: proc(allocator := context.temp_allocator) -> string {
 	case "gl", "gl-desktop":
 		name = "linux-opengl"
 	case "vulkan":
-		_, on_ci := os.lookup_env("CI", context.temp_allocator)
+		_, on_ci := platform.environment_lookup("CI", context.temp_allocator)
 		name = "macos-vulkan" if on_ci else "macos-wgpu"
 	case:
 		name = "macos-wgpu"
@@ -70,7 +71,7 @@ arguments :: proc(
 	args := render_test.arguments_make(manifest(), output, allocator)
 	args.jobs = 0
 	// A text that isn't UTF-8 counts as unset.
-	jobs, set := os.lookup_env("MLN_RENDER_TEST_JOBS", context.temp_allocator)
+	jobs, set := platform.environment_lookup("MLN_RENDER_TEST_JOBS", context.temp_allocator)
 	if _, valid := support.utf8_validate(transmute([]u8)jobs); set && valid {
 		// A number past the largest `int` is that `int`: a run starts no more
 		// workers than it has tests.
@@ -132,9 +133,12 @@ port__suite__arguments_follow_the_environment :: proc(t: ^testing.T) {
 	expect_arguments(t, "macos-metal.json 0", "MLN_RENDER_BACKEND=metal", "MLN_RENDER_TEST_JOBS=0")
 	expect_arguments(t, "macos-metal.json 1", "MLN_RENDER_BACKEND=METAL", "MLN_RENDER_TEST_JOBS=1")
 	expect_arguments(t, "linux-opengl.json 3", "MLN_RENDER_BACKEND=gl", "MLN_RENDER_TEST_JOBS=+3")
-	expect_arguments(t, "linux-opengl.json 0", "MLN_RENDER_BACKEND=gl-desktop", "MLN_RENDER_TEST_JOBS=\xff")
+	// Windows' variables are UTF-16.
+	when ODIN_OS != .Windows {
+		expect_arguments(t, "linux-opengl.json 0", "MLN_RENDER_BACKEND=gl-desktop", "MLN_RENDER_TEST_JOBS=\xff")
+	}
 	expect_arguments(t, "macos-vulkan.json 0", "MLN_RENDER_BACKEND=vulkan", "CI=", "MLN_RENDER_TEST_JOBS=0")
-	if _, on_ci := os.lookup_env("CI", context.temp_allocator); !on_ci {
+	if _, on_ci := platform.environment_lookup("CI", context.temp_allocator); !on_ci {
 		expect_arguments(t, "macos-wgpu.json 0", "MLN_RENDER_BACKEND=vulkan", "MLN_RENDER_TEST_JOBS=0")
 	}
 	expect_arguments(t, "macos-wgpu.json 0", "MLN_RENDER_BACKEND=d3d12", "CI=", "MLN_RENDER_TEST_JOBS=0")

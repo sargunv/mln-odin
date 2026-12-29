@@ -25,7 +25,6 @@ import "core:os"
 import "core:slice"
 import "core:strings"
 import "core:sync"
-import "core:sys/posix"
 import "core:thread"
 import "core:time"
 import "mln:support"
@@ -107,9 +106,7 @@ Outcome_Ignore :: struct {}
 @(private)
 main :: proc() {
 	context.allocator = support.process_allocator()
-	// The children start with SIGPIPE at its default action: a child of
-	// `os.process_start` inherits this process's.
-	posix.signal(.SIGPIPE, auto_cast posix.SIG_DFL)
+	restore_signals()
 	args, ok, parse_err := parse_args()
 	if message, failed := parse_err.?; failed {
 		fmt.eprintln(message)
@@ -480,16 +477,6 @@ exit_programs :: proc(directory: string) -> (programs: []string, err: Maybe(stri
 	return list[:], nil
 }
 
-// Whether the path is a file with an execute bit.
-@(private = "file")
-is_executable :: proc(path: string) -> bool {
-	stat: posix.stat_t
-	if posix.stat(strings.clone_to_cstring(path, context.temp_allocator), &stat) != .OK {
-		return false
-	}
-	return posix.S_ISREG(stat.st_mode) && stat.st_mode & {.IXUSR, .IXGRP, .IXOTH} != {}
-}
-
 // Runs the exit program, and fails with why it didn't pass.
 @(private)
 run_exit_program :: proc(program: string) -> (err: Maybe(string)) {
@@ -563,7 +550,7 @@ spawn :: proc(command: os.Process_Desc) -> (child: Child, err: os.Error) {
 	command.stdout = stdout_w
 	command.stderr = stderr_w
 	process, start_err := os.process_start(command)
-	if start_err == os.Platform_Error.ENOEXEC {
+	if names_no_interpreter(start_err) {
 		// A script without a `#!` line goes to sh.
 		command.command = slice.concatenate([][]string{{"/bin/sh"}, command.command})
 		process, start_err = os.process_start(command)
@@ -622,9 +609,7 @@ command_output :: proc(
 	state, wait_err := os.process_wait(child.process, timeout)
 	if wait_err == nil {
 		if state.signal == 0 {
-			// The exit status is the low byte of what the process passed to
-			// `exit`, all of which macOS's `waitid` gives core:os.
-			state.exit_code &= 0xff
+			state.exit_code = exit_status(state.exit_code)
 			state.success = state.exit_code == 0
 		}
 		status = state
@@ -673,7 +658,7 @@ read_all :: proc(pipe: ^os.File) -> (bytes_: [dynamic]u8) {
 		count, err := os.read(pipe, chunk[:])
 		append(&bytes_, ..chunk[:max(count, 0)])
 		// What it read before an error is all there is to report.
-		if err != nil && err != os.Platform_Error.EINTR {
+		if err != nil && !is_interruption(err) {
 			return bytes_
 		}
 	}

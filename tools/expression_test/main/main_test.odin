@@ -2,11 +2,9 @@
 #+private file
 package mln_tools_expression_test_main
 
-import "core:c"
 import "core:fmt"
 import "core:os"
 import "core:strings"
-import "core:sys/posix"
 import "core:testing"
 
 import "mln:support/testkit"
@@ -16,7 +14,7 @@ USAGE :: "Usage: expression-test [--filter <substring of test ids>] [--verbose]\
 // What a run of the program printed and exited with.
 Run :: struct {
 	stdout, stderr: string, // temp memory
-	status:         int, // -1 when a signal ended it
+	status:         int, // -1 when a signal or an exception ended it
 }
 
 // A repository root with a package directory of the program's: three tests in its two suites, of
@@ -49,8 +47,7 @@ repository :: proc(t: ^testing.T) -> string {
 	return root
 }
 
-// Runs the program over the package of `root` with `arguments`, through a shell that `posix_spawn`
-// starts, as `testkit.child_run` does.
+// Runs the program over the package of `root` with `arguments`.
 run_program :: proc(
 	t: ^testing.T,
 	root: string,
@@ -67,26 +64,18 @@ run_program :: proc(
 	out := testkit.temp_dir(t)
 	stdout := strings.concatenate({out, "/stdout"}, context.temp_allocator)
 	stderr := strings.concatenate({out, "/stderr"}, context.temp_allocator)
-	argv := make([dynamic]cstring, context.temp_allocator)
-	SCRIPT :: `root=$0 program=$1 out=$2 err=$3; shift 3; MLN_TEST_REPO_ROOT=$root exec "$program" "$@" >"$out" 2>"$err"`
-	append(&argv, "/bin/sh", "-c", SCRIPT)
-	for argument in ([]string{root, program, stdout, stderr}) {
-		append(&argv, strings.clone_to_cstring(argument, context.temp_allocator))
-	}
-	for argument in arguments {
-		append(&argv, strings.clone_to_cstring(argument, context.temp_allocator))
-	}
-	append(&argv, nil)
-	pid: posix.pid_t
-	spawn_err := posix.posix_spawn(&pid, "/bin/sh", nil, nil, raw_data(argv), posix.environ)
-	if !testing.expectf(t, spawn_err == .NONE, "running %s: %v", program, posix.strerror(spawn_err), loc = loc) {
-		return
-	}
-	status: c.int
-	for posix.waitpid(pid, &status, {}) == -1 {
-		if !testing.expect_value(t, posix.errno(), posix.Errno.EINTR, loc = loc) {
-			return
+	environment, environment_err := os.environ(context.temp_allocator)
+	testing.expect_value(t, environment_err, nil, loc = loc)
+	env := make([dynamic]string, context.temp_allocator)
+	for entry in environment {
+		if !strings.has_prefix(entry, testkit.REPO_ROOT_ENV + "=") {
+			append(&env, entry)
 		}
+	}
+	append(&env, strings.concatenate({testkit.REPO_ROOT_ENV, "=", root}, context.temp_allocator))
+	exit_code, exited, problem := testkit.child_wait(program, arguments, env[:], stdout, stderr, out)
+	if !testing.expectf(t, problem == "", "running %s: %s", program, problem, loc = loc) {
+		return
 	}
 	stdout_bytes, stdout_err := os.read_entire_file(stdout, context.temp_allocator)
 	stderr_bytes, stderr_err := os.read_entire_file(stderr, context.temp_allocator)
@@ -95,7 +84,7 @@ run_program :: proc(
 	run = {
 		stdout = string(stdout_bytes),
 		stderr = string(stderr_bytes),
-		status = posix.WIFEXITED(status) ? int(posix.WEXITSTATUS(status)) : -1,
+		status = exit_code if exited else -1,
 	}
 	return run, true
 }

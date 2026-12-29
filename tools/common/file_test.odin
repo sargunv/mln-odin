@@ -12,8 +12,12 @@ import "mln:support/testkit"
 port__tools_common__an_error_names_what_it_is_about :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	testing.expect_value(t, path_error("a/b", nil), nil)
-	testing.expect_value(t, path_error("a/b", .Not_Exist).?, "a/b: No such file or directory (os error 2)")
-	testing.expect_value(t, io_error_text(.Permission_Denied), "Permission denied (os error 13)")
+	testing.expect_value(t, path_error("a/b", .Not_Exist).?, "a/b: " + testkit.MISSING_FILE_TEXT)
+	testing.expect_value(
+		t,
+		io_error_text(.Permission_Denied),
+		"Access is denied. (os error 5)" when ODIN_OS == .Windows else "Permission denied (os error 13)",
+	)
 }
 
 @(test)
@@ -36,7 +40,7 @@ port__tools_common__read_text_refuses_what_is_not_utf8 :: proc(t: ^testing.T) {
 	path := support.path_join(dir, "file", context.temp_allocator)
 
 	_, err := read_text(path)
-	testing.expect_value(t, err.?, "No such file or directory (os error 2)")
+	testing.expect_value(t, err.?, testkit.MISSING_FILE_TEXT)
 
 	testing.expect_value(t, os.write_entire_file(path, "text"), nil)
 	text: string

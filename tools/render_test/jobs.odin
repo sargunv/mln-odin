@@ -20,6 +20,7 @@ import "core:sync"
 
 import mln_engine "mln:engine"
 import "mln:support"
+import "mln:sys/platform"
 import serde_json "mln:third_party/serde_json"
 import common "mln:tools/common"
 
@@ -236,7 +237,7 @@ supervise :: proc(program, dir: string, jobs: int, allocator := context.allocato
 			support.job_make(&supervisor, supervisor_run, allocator = allocator),
 			allocator,
 		)
-		if spawn_err != .NONE {
+		if spawn_err != platform.NO_ERROR {
 			// The workers that started take this one's tests.
 			support.log_event(
 				.Error,
@@ -305,19 +306,19 @@ run_worker_process :: proc(
 		support.job_make(&errors, relay_errors_run, allocator = allocator),
 		allocator,
 	)
-	if spawn_err != .NONE {
+	if spawn_err != platform.NO_ERROR {
 		// Without the thread, nothing reads the worker's stderr: a worker that
 		// fills the pipe would hang, so it is ended first.
 		_ = os.process_kill(child)
 	}
 	relay(stdout, print_stdout)
-	if spawn_err == .NONE {
+	if spawn_err == platform.NO_ERROR {
 		_ = mln_engine.join_handle_join(thread_)
 	}
 	if status, err = common.wait_for_exit(child); err != nil {
 		return 0, pid, err
 	}
-	if spawn_err != .NONE {
+	if spawn_err != platform.NO_ERROR {
 		return 0, pid, os.Platform_Error(spawn_err)
 	}
 	return status, pid, nil

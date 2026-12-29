@@ -11,7 +11,6 @@
 // a package that brings render tests of its own.
 package mln_tools_render_test
 
-import "core:os"
 import "core:strings"
 
 import mln_builtins "mln:builtins"
@@ -19,6 +18,7 @@ import mln_engine "mln:engine"
 import mln_debug_overlays "mln:plugins/debug_overlays"
 import mln_style "mln:style"
 import "mln:support"
+import "mln:sys/platform"
 
 // The target of this file's events.
 @(private = "file")
@@ -192,7 +192,7 @@ log_to_stderr :: proc() {
 // `allocator`; free it with `delete`.
 @(require_results)
 test_output_dir :: proc(target_tmpdir: string, allocator := context.allocator) -> string {
-	if dir, found := os.lookup_env("MLN_TEST_OUTPUT", allocator); found {
+	if dir, found := platform.environment_lookup("MLN_TEST_OUTPUT", allocator); found {
 		return dir
 	}
 	return strings.clone(target_tmpdir, allocator)
@@ -204,7 +204,7 @@ test_output_dir :: proc(target_tmpdir: string, allocator := context.allocator) -
 // `allocator`; free it with `delete`.
 @(require_results)
 package_dir :: proc(built: string, allocator := context.allocator) -> string {
-	if dir, found := os.lookup_env("CARGO_MANIFEST_DIR", allocator); found {
+	if dir, found := platform.environment_lookup("CARGO_MANIFEST_DIR", allocator); found {
 		return dir
 	}
 	return strings.clone(built, allocator)

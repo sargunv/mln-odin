@@ -202,30 +202,33 @@ fixtures__tests__urls_encode_each_segment :: proc(t: ^testing.T) {
 @(test)
 port__fixtures__a_snapshot_installs_from_its_url :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	manifest, source := snapshot(t, {{"a \"quoted\" name.json", "{}"}, {"b/c d%20#?.pbf", "\x01\x02\x03"}})
+	// Windows' file names have no `"` or `?`.
+	QUOTED :: "a 'quoted' name.json" when ODIN_OS == .Windows else "a \"quoted\" name.json"
+	ESCAPED :: "b/c d%20#.pbf" when ODIN_OS == .Windows else "b/c d%20#?.pbf"
+	manifest, source := snapshot(t, {{QUOTED, "{}"}, {ESCAPED, "\x01\x02\x03"}})
 	defer mln_bench_workload.manifest_destroy(&manifest)
 	delete(manifest.base_url, manifest.allocator)
-	manifest.base_url = strings.concatenate({"file://", source, "/"}, manifest.allocator)
+	manifest.base_url = strings.concatenate(
+		{"file:///" when ODIN_OS == .Windows else "file://", source, "/"},
+		manifest.allocator,
+	)
 	root := support.path_join(testkit.temp_dir(t), "a\\b", context.temp_allocator)
 	context.allocator = context.temp_allocator
 	origin := Fixtures_Origin(Fixtures_Origin_Url{})
 	{
 		installed, err := install(&manifest, root, &origin)
 		testing.expect_value(t, err, nil)
-		testing.expect_value(t, read(t, installed, "a \"quoted\" name.json"), "{}")
-		testing.expect_value(t, read(t, installed, "b/c d%20#?.pbf"), "\x01\x02\x03")
+		testing.expect_value(t, read(t, installed, QUOTED), "{}")
+		testing.expect_value(t, read(t, installed, ESCAPED), "\x01\x02\x03")
 		testing.expect_value(t, os.remove_all(installed), nil)
 	}
-	testing.expect_value(t, os.remove(support.path_join(source, "b/c d%20#?.pbf", context.temp_allocator)), nil)
+	testing.expect_value(t, os.remove(support.path_join(source, ESCAPED, context.temp_allocator)), nil)
 	_, err := install(&manifest, root, &origin)
 	error, failed := err.?
 	testing.expect(t, failed)
 	testing.expect(
 		t,
-		strings.has_prefix(
-			error,
-			fmt.tprintf("downloading the snapshot from %s failed (exit status: ", manifest.base_url),
-		),
+		strings.has_prefix(error, fmt.tprintf("downloading the snapshot from %s failed (exit ", manifest.base_url)),
 		error,
 	)
 	testing.expect_value(t, len(entries(t, root)), 0)

@@ -169,10 +169,12 @@ port__tiles__a_point_outside_the_world_is_in_its_last_tiles :: proc(t: ^testing.
 
 // The rest are the tests of fetch.odin and main.odin.
 
-// curl's stand-in: it answers each URL with the code that ends it, a page for
-// any but 204, and nothing for `none`; it keeps its arguments but the last,
-// its configuration's path, beside itself.
-CURL :: `#!/bin/sh
+// The stand-in for curl is a shell script, which Windows doesn't run by its name.
+when ODIN_OS != .Windows {
+	// curl's stand-in: it answers each URL with the code that ends it, a page for
+	// any but 204, and nothing for `none`; it keeps its arguments but the last,
+	// its configuration's path, beside itself.
+	CURL :: `#!/bin/sh
 here=${0%/*}
 while [ $# -gt 1 ]; do
 	printf '[%s]' "$1" >>"$here/arguments"
@@ -193,68 +195,69 @@ done <"$1"
 exit 22
 `
 
-@(test)
-port__fetch__each_response_is_kept_as_its_code_says :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	if !testkit.in_child_run() {
-		// The stand-in is the child's curl.
-		dir := testkit.temp_dir(t)
-		context.allocator = context.temp_allocator
-		curl := support.path_join(dir, "curl")
-		executable := os.Permissions_Read_All + os.Permissions_Execute_All
-		testing.expect_value(t, os.write_entire_file(curl, CURL, executable), nil)
-		run, ok := testkit.child_run(
-			t,
-			{"port__fetch__each_response_is_kept_as_its_code_says"},
-			{fmt.tprintf("PATH=%s:/usr/bin:/bin", dir), fmt.tprintf("MLN_BENCH_SNAPSHOT_TEST_DIR=%s", dir)},
-		)
-		if ok {
-			testing.expectf(t, run.exited && run.exit_code == 0, "%s", run.output)
-			testing.expect(t, strings.contains(run.output, "mln-bench-snapshot: downloading 3 files\n"))
+	@(test)
+	port__fetch__each_response_is_kept_as_its_code_says :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		if !testkit.in_child_run() {
+			// The stand-in is the child's curl.
+			dir := testkit.temp_dir(t)
+			context.allocator = context.temp_allocator
+			curl := support.path_join(dir, "curl")
+			executable := os.Permissions_Read_All + os.Permissions_Execute_All
+			testing.expect_value(t, os.write_entire_file(curl, CURL, executable), nil)
+			run, ok := testkit.child_run(
+				t,
+				{"port__fetch__each_response_is_kept_as_its_code_says"},
+				{fmt.tprintf("PATH=%s:/usr/bin:/bin", dir), fmt.tprintf("MLN_BENCH_SNAPSHOT_TEST_DIR=%s", dir)},
+			)
+			if ok {
+				testing.expectf(t, run.exited && run.exit_code == 0, "%s", run.output)
+				testing.expect(t, strings.contains(run.output, "mln-bench-snapshot: downloading 3 files\n"))
+			}
+			return
 		}
-		return
-	}
-	context.allocator = context.temp_allocator
-	dir := os.get_env("MLN_BENCH_SNAPSHOT_TEST_DIR", context.allocator)
-	downloads := support.path_join(dir, "downloads")
-	urls := []string {
-		"https://h.test/a/200",
-		"https://h.test/a/204",
-		"https://h.test/404",
-		"h.test/500",
-		"https://h.test/none",
-	}
-	files: [5]Download
-	pointers: [5]^Download
-	for url, i in urls {
-		files[i] = download_make(downloads, url)
-		pointers[i] = &files[i]
-	}
-	read :: proc(downloads, name: string) -> string {
-		data, err := os.read_entire_file(support.path_join(downloads, name), context.allocator)
-		return string(data) if err == nil else "absent"
-	}
+		context.allocator = context.temp_allocator
+		dir := os.get_env("MLN_BENCH_SNAPSHOT_TEST_DIR", context.allocator)
+		downloads := support.path_join(dir, "downloads")
+		urls := []string {
+			"https://h.test/a/200",
+			"https://h.test/a/204",
+			"https://h.test/404",
+			"h.test/500",
+			"https://h.test/none",
+		}
+		files: [5]Download
+		pointers: [5]^Download
+		for url, i in urls {
+			files[i] = download_make(downloads, url)
+			pointers[i] = &files[i]
+		}
+		read :: proc(downloads, name: string) -> string {
+			data, err := os.read_entire_file(support.path_join(downloads, name), context.allocator)
+			return string(data) if err == nil else "absent"
+		}
 
-	// The second time, everything is there, so curl doesn't run.
-	for _ in 0 ..< 2 {
-		found, err := fetch(pointers[:3])
-		testing.expect_value(t, err, nil)
-		testing.expect(t, slice.equal(found, []Found{.Body, .Body, .Missing}))
-		testing.expect_value(t, read(downloads, "h.test/a/200/@"), "page of https://h.test/a/200")
-		testing.expect_value(t, read(downloads, "h.test/a/204/@"), "")
-		testing.expect_value(t, read(downloads, "h.test/404/@.missing"), "")
-		testing.expect_value(t, read(downloads, "h.test/404/@"), "absent")
-		testing.expect_value(t, read(downloads, "h.test/404/@.part"), "absent")
-		testing.expect_value(
-			t,
-			read(dir, "arguments"),
-			`[--parallel][--parallel-max][8][--silent][--show-error][--location][--compressed][--retry][3][--user-agent][mln-rs-bench-fixtures][--write-out][%{response_code} %{url}\n][--config]`,
-		)
+		// The second time, everything is there, so curl doesn't run.
+		for _ in 0 ..< 2 {
+			found, err := fetch(pointers[:3])
+			testing.expect_value(t, err, nil)
+			testing.expect(t, slice.equal(found, []Found{.Body, .Body, .Missing}))
+			testing.expect_value(t, read(downloads, "h.test/a/200/@"), "page of https://h.test/a/200")
+			testing.expect_value(t, read(downloads, "h.test/a/204/@"), "")
+			testing.expect_value(t, read(downloads, "h.test/404/@.missing"), "")
+			testing.expect_value(t, read(downloads, "h.test/404/@"), "absent")
+			testing.expect_value(t, read(downloads, "h.test/404/@.part"), "absent")
+			testing.expect_value(
+				t,
+				read(dir, "arguments"),
+				`[--parallel][--parallel-max][8][--silent][--show-error][--location][--compressed][--retry][3][--user-agent][mln-rs-bench-fixtures][--write-out][%{response_code} %{url}\n][--config]`,
+			)
+		}
+		testing.expect_value(t, fetch_all(pointers[:3]), "not found:\n  https://h.test/404")
+		_, err := fetch(pointers[:])
+		testing.expect_value(t, err, "2 downloads failed:\n  h.test/500 (500)\n  https://h.test/none (no response)")
+		testing.expect_value(t, read(downloads, "h.test/500/@.part"), "absent")
 	}
-	testing.expect_value(t, fetch_all(pointers[:3]), "not found:\n  https://h.test/404")
-	_, err := fetch(pointers[:])
-	testing.expect_value(t, err, "2 downloads failed:\n  h.test/500 (500)\n  https://h.test/none (no response)")
-	testing.expect_value(t, read(downloads, "h.test/500/@.part"), "absent")
 }
 
 @(test)
@@ -557,5 +560,5 @@ port__main__files_are_listed_by_path_with_their_hashes :: proc(t: ^testing.T) {
 	)
 	absent := support.path_join(dir, "absent")
 	_, absent_err := list_files(absent)
-	testing.expect_value(t, absent_err, fmt.tprintf("%s: No such file or directory (os error 2)", absent))
+	testing.expect_value(t, absent_err, fmt.tprintf("%s: %s", absent, testkit.MISSING_FILE_TEXT))
 }

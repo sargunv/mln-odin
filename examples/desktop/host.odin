@@ -36,6 +36,7 @@ import "core:time"
 import mln_engine "mln:engine"
 import mln_style "mln:style"
 import "mln:support"
+import "mln:sys/platform"
 @(require) import raw_window_handle "mln:third_party/raw_window_handle"
 
 // A size in physical pixels.
@@ -1384,7 +1385,7 @@ host_resumed :: proc(self: ^Host, event_loop: ^Active_Event_Loop) {
 		mln_engine.builder("render"),
 		support.job_make(render, render_thread_run, render_thread_destroy),
 	)
-	if spawn_err != .NONE {
+	if spawn_err != platform.NO_ERROR {
 		message := strings.builder_make()
 		strings.write_string(&message, "failed to start the render thread: ")
 		support.write_rust_os_error(&message, i32(spawn_err))

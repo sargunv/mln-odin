@@ -1,4 +1,4 @@
-#+build darwin, freebsd, linux, netbsd, openbsd
+#+build !windows
 package mln_tools_wgsl_test
 
 import "core:encoding/json"

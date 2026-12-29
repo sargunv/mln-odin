@@ -116,7 +116,7 @@ port__snapshot__a_file_that_is_gone_is_an_error :: proc(t: ^testing.T) {
 	bytes_, err := snapshot_read(&snapshot, "styles/liberty.json")
 	defer delete(bytes_)
 	testing.expect(t, bytes_ == nil)
-	testing.expect_value(t, err.? or_else "", fmt.tprintf("%s: No such file or directory (os error 2)", liberty))
+	testing.expect_value(t, err.? or_else "", fmt.tprintf("%s: %s", liberty, testkit.MISSING_FILE_TEXT))
 }
 
 // The errors of reading a directory, a path that the manifest doesn't name, and
@@ -140,7 +140,8 @@ port__snapshot__what_cannot_be_read_is_an_error :: proc(t: ^testing.T) {
 	testing.expect_value(t, os.make_directory(liberty), nil)
 	style, err = snapshot_globe_style(&snapshot)
 	testing.expect_value(t, style, "")
-	testing.expect_value(t, err.? or_else "", fmt.tprintf("%s: Is a directory (os error 21)", liberty))
+	directory := "Incorrect function. (os error 1)" when ODIN_OS == .Windows else "Is a directory (os error 21)"
+	testing.expect_value(t, err.? or_else "", fmt.tprintf("%s: %s", liberty, directory))
 
 	bytes_: [dynamic]u8
 	bytes_, err = snapshot_read(&snapshot, `x"y`)

@@ -25,7 +25,7 @@ git_in :: proc(t: ^testing.T, dir: string, args: []string, loc := #caller_locati
 	command := slice.concatenate([][]string{{"git", "-C", dir}, identity, args}, context.temp_allocator)
 	state, stdout, stderr, err := os.process_exec({command = command}, context.temp_allocator)
 	testing.expect_value(t, err, nil, loc = loc)
-	testing.expectf(t, state.success, "git %v: %s", args, string(stderr), loc = loc)
+	testing.expectf(t, state.exit_code == 0, "git %v: %s", args, string(stderr), loc = loc)
 	return support.trim(string(stdout))
 }
 
@@ -229,7 +229,8 @@ port__compare_workspace__a_kept_binary_is_a_copy_that_runs :: proc(t: ^testing.T
 	testing.expect_value(t, contents(t, kept), "one")
 	info, info_err := os.stat(kept, context.temp_allocator)
 	testing.expect_value(t, info_err, nil)
-	testing.expect(t, .Execute_User in info.mode)
+	// On Windows its name says that it is a program.
+	testing.expect(t, .Execute_User in info.mode || ODIN_OS == .Windows)
 
 	testing.expect_value(t, os.write_entire_file(built, "two", executable), nil)
 	_, again_err := keep_binary(built, kept)

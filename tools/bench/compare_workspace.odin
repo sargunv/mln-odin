@@ -395,7 +395,8 @@ git :: proc(dir: string, args: []string) -> (output: string, err: Maybe(string))
 	append(&command, ..args)
 	state, stdout, stderr, exec_err := os.process_exec({command = command[:]}, context.temp_allocator)
 	common.path_error("git", exec_err) or_return
-	if !state.success {
+	// On Windows core:os says `success` of any process that ended.
+	if state.exit_code != 0 {
 		return "", fmt.tprintf(
 			"git %s: %s",
 			strings.join(args, " ", context.temp_allocator),

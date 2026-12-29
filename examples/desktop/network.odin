@@ -12,6 +12,7 @@ import "core:time"
 import mln_engine "mln:engine"
 import mln_style "mln:style"
 import "mln:support"
+import "mln:sys/platform"
 
 // The bytes of a response's status line and headers.
 @(private = "file")
@@ -222,7 +223,7 @@ throttle_create :: proc(link: Link) -> (throttle: ^Throttle, err: mln_style.Erro
 		),
 		allocator,
 	)
-	if spawn_err != .NONE {
+	if spawn_err != platform.NO_ERROR {
 		support.sender_destroy(&answers)
 		message := strings.builder_make(context.temp_allocator)
 		strings.write_string(&message, "Failed to start the network throttle: ")

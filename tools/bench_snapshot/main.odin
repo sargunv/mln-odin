@@ -15,17 +15,16 @@ package mln_tools_bench_snapshot
 
 import "base:runtime"
 
-import "core:c/libc"
 import "core:crypto/sha2"
 import "core:encoding/hex"
 import "core:fmt"
 import "core:os"
 import "core:slice"
 import "core:strings"
-import "core:sys/posix"
 import "core:thread"
 
 import "mln:support"
+import "mln:sys/platform"
 import mlt_core "mln:third_party/mlt_core"
 import pmtiles "mln:third_party/pmtiles"
 import serde_json "mln:third_party/serde_json"
@@ -181,12 +180,10 @@ build :: proc(id: string) -> Maybe(string) {
 		strings.write_string(&b, " isn't a snapshot id: use letters, digits, '-', '_' and '.'")
 		return strings.to_string(b)
 	}
-	root_path := posix.realpath(ROOT)
-	if root_path == nil {
-		return common.path_error(ROOT, os.Platform_Error(posix.errno()))
+	root, root_err := platform.path_canonical(ROOT, context.temp_allocator)
+	if root_err != platform.NO_ERROR {
+		return common.path_error(ROOT, root_err)
 	}
-	defer libc.free(rawptr(root_path))
-	root := string(root_path)
 	downloads := support.path_join(root, "target/bench-snapshot/downloads")
 	uploads := support.path_join(root, "target/bench-fixtures-upload")
 	staged := support.path_join(uploads, id)

@@ -717,8 +717,9 @@ port__view__a_readback_that_cant_be_written_says_why :: proc(t: ^testing.T) {
 		t,
 		lines[0],
 		fmt.tprintf(
-			"ERROR mln_desktop::view: Failed to write the readback path=%s error=No such file or directory (os error 2)",
+			"ERROR mln_desktop::view: Failed to write the readback path=%s error=%s",
 			path,
+			testkit.MISSING_DIRECTORY_TEXT,
 		),
 	)
 }

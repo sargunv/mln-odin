@@ -57,6 +57,13 @@ replay_golden :: proc(t: ^testing.T, section: string, replay: proc(t: ^testing.T
 		input, _ := serde_json.value_as_str(row[1])
 		kind, _ := serde_json.value_as_str(row[2])
 		text, _ := serde_json.value_as_str(row[3])
+		text, _ = strings.replace(
+			text,
+			"No such file or directory (os error 2)",
+			testkit.MISSING_FILE_TEXT,
+			1,
+			context.temp_allocator,
+		)
 		actual := replay(t, input)
 		expected := Golden_Result{text, kind == "ok"}
 		testing.expectf(t, actual == expected, "%s %s: expected %v, got %v", section, input, expected, actual)

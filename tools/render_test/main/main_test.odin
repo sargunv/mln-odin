@@ -7,6 +7,7 @@ import "core:strings"
 import "core:testing"
 
 import "mln:support/testkit"
+import "mln:sys/platform"
 
 // The variable that gives a child run the program's argument vector, its name
 // included, one argument per line; empty for a vector without arguments.
@@ -16,7 +17,7 @@ ARGV_ENV :: "MLN_RENDER_TEST_ARGV"
 @(test)
 port__main__fixture__runs_main :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	argv, set := os.lookup_env(ARGV_ENV, context.temp_allocator)
+	argv, set := platform.environment_lookup(ARGV_ENV, context.temp_allocator)
 	if !testkit.in_child_run() || !set {
 		return
 	}
@@ -70,12 +71,15 @@ port__main__takes_the_arguments_after_the_program_name :: proc(t: ^testing.T) {
 	}
 }
 
-@(test)
-port__main__refuses_an_argument_that_is_not_utf8 :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	output := run_main(t, {"render-test", "--help", "a\xff"}, 1)
-	testing.expect(t, strings.contains(output, "render-test: an argument is not valid UTF-8: a\ufffd\n"), output)
-	testing.expect(t, !strings.contains(output, "Usage"), output)
+// Windows' arguments are UTF-16.
+when ODIN_OS != .Windows {
+	@(test)
+	port__main__refuses_an_argument_that_is_not_utf8 :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		output := run_main(t, {"render-test", "--help", "a\xff"}, 1)
+		testing.expect(t, strings.contains(output, "render-test: an argument is not valid UTF-8: a\ufffd\n"), output)
+		testing.expect(t, !strings.contains(output, "Usage"), output)
+	}
 }
 
 @(test)

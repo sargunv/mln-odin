@@ -9,7 +9,8 @@ import "base:runtime"
 
 import "core:c/libc"
 import "core:sync"
-import "core:sys/posix"
+@(require) import "core:sys/posix"
+@(require) import win32 "core:sys/windows"
 import "core:time"
 
 @(require) import mln_mtl "mln:backends/metal" // feature: bench
@@ -211,13 +212,29 @@ peak :: proc() -> i64 {
 	return sync.atomic_load_explicit(&peak_bytes, .Relaxed)
 }
 
-// The CPU time of every thread of the process so far.
+when ODIN_OS == .Windows {
+	// A FILETIME counts 100 ns intervals.
+	@(private = "file", require_results)
+	filetime_ticks :: proc(filetime: win32.FILETIME) -> i64 {
+		return i64(filetime.dwHighDateTime) << 32 | i64(filetime.dwLowDateTime)
+	}
+}
+
+// The CPU time of every thread of the process so far. Windows adds to it a clock
+// tick at a time (15.625 ms by default).
 @(private, require_results)
 process_cpu :: proc() -> time.Duration {
-	time_: posix.timespec
-	status := posix.clock_gettime(.PROCESS_CPUTIME_ID, &time_)
-	ensure(status == .OK, "clock_gettime(CLOCK_PROCESS_CPUTIME_ID)")
-	return time.Duration(i64(time_.tv_sec) * i64(time.Second) + i64(time_.tv_nsec))
+	when ODIN_OS == .Windows {
+		creation, exit, kernel, user: win32.FILETIME
+		got := win32.GetProcessTimes(win32.GetCurrentProcess(), &creation, &exit, &kernel, &user)
+		ensure(bool(got), "GetProcessTimes")
+		return time.Duration(100 * (filetime_ticks(kernel) + filetime_ticks(user)))
+	} else {
+		time_: posix.timespec
+		status := posix.clock_gettime(.PROCESS_CPUTIME_ID, &time_)
+		ensure(status == .OK, "clock_gettime(CLOCK_PROCESS_CPUTIME_ID)")
+		return time.Duration(i64(time_.tv_sec) * i64(time.Second) + i64(time_.tv_nsec))
+	}
 }
 
 // Has the devices made from now on measure their render passes: the time

@@ -1,3 +1,4 @@
+#+build darwin, linux, freebsd, openbsd, netbsd
 #+test
 #+private file
 package mln_tools_c_abi_test

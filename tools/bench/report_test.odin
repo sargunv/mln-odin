@@ -3,7 +3,7 @@
 package mln_tools_bench
 
 import "core:fmt"
-import "core:os"
+@(require) import "core:os"
 import "core:strings"
 import "core:testing"
 
@@ -161,8 +161,10 @@ port__report__runs_golden :: proc(t: ^testing.T) {
 	expect_golden(t, strings.to_string(out), "harness-01/runs.txt")
 }
 
-// A stand-in for a harness binary, which checks how it is run.
-RUNNER_SCRIPT :: `#!/bin/sh
+// The stand-in is a shell script, which Windows doesn't run by its name.
+when ODIN_OS != .Windows {
+	// A stand-in for a harness binary, which checks how it is run.
+	RUNNER_SCRIPT :: `#!/bin/sh
 [ "$1 $4 $5" = "exec --image an image" ] || exit 9
 cat > /dev/null
 case $2 in
@@ -174,37 +176,37 @@ binary) printf '\377' > "$3" ;;
 fine) printf '%s' '{"scenario":"fine","kind":"macro","harness":"1","environment":{"os":"o","arch":"a","cpu":"c"},"metrics":[]}' > "$3" ;;
 esac
 `
+	// The errors are the texts that the oracle's `run_in_process` gives of the same
+	// script.
+	@(test)
+	port__runner__a_process_reports_its_run_or_how_it_failed :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		binary := support.path_join(testkit.temp_dir(t), "bin", context.temp_allocator)
+		context.allocator = context.temp_allocator
+		testing.expect_value(
+			t,
+			os.write_entire_file(binary, RUNNER_SCRIPT, os.Permissions_Read_Write_All + os.Permissions_Execute_All),
+			nil,
+		)
+		run, err := run_in_process(binary, "fine", "an image")
+		testing.expect_value(t, err, nil)
+		testing.expect_value(t, run.scenario, "fine")
+		testing.expect_value(t, run.kind, Kind.Macro)
+		testing.expect_value(t, run.environment.gpu, nil)
 
-// The errors are the texts that the oracle's `run_in_process` gives of the same
-// script.
-@(test)
-port__runner__a_process_reports_its_run_or_how_it_failed :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	binary := support.path_join(testkit.temp_dir(t), "bin", context.temp_allocator)
-	context.allocator = context.temp_allocator
-	testing.expect_value(
-		t,
-		os.write_entire_file(binary, RUNNER_SCRIPT, os.Permissions_Read_Write_All + os.Permissions_Execute_All),
-		nil,
-	)
-	run, err := run_in_process(binary, "fine", "an image")
-	testing.expect_value(t, err, nil)
-	testing.expect_value(t, run.scenario, "fine")
-	testing.expect_value(t, run.kind, Kind.Macro)
-	testing.expect_value(t, run.environment.gpu, nil)
-
-	Failure :: struct {
-		scenario: string,
-		error:    string,
+		Failure :: struct {
+			scenario: string,
+			error:    string,
+		}
+		for failure in ([]Failure{{"fails", "fails failed (exit status: 3)"}, {"killed", "killed failed (signal: 9 (SIGKILL))"}, {"aborts", "aborts failed (signal: 6 (SIGABRT))"}, {"garbage", "garbage's report: invalid type: integer `3`, expected a string at line 1 column 13"}, {"binary", "binary's report: stream did not contain valid UTF-8"}}) {
+			_, failed := run_in_process(binary, failure.scenario, "an image")
+			// Whether a signal dumps core is a setting of the system.
+			dumped, _ := strings.replace(failed.? or_else "", " (core dumped)", "", 1)
+			testing.expect_value(t, dumped, failure.error)
+		}
+		_, missing := run_in_process("/no/such binary", "fine", nil)
+		testing.expect_value(t, missing, "/no/such binary: " + testkit.MISSING_FILE_TEXT)
 	}
-	for failure in ([]Failure{{"fails", "fails failed (exit status: 3)"}, {"killed", "killed failed (signal: 9 (SIGKILL))"}, {"aborts", "aborts failed (signal: 6 (SIGABRT))"}, {"garbage", "garbage's report: invalid type: integer `3`, expected a string at line 1 column 13"}, {"binary", "binary's report: stream did not contain valid UTF-8"}}) {
-		_, failed := run_in_process(binary, failure.scenario, "an image")
-		// Whether a signal dumps core is a setting of the system.
-		dumped, _ := strings.replace(failed.? or_else "", " (core dumped)", "", 1)
-		testing.expect_value(t, dumped, failure.error)
-	}
-	_, missing := run_in_process("/no/such binary", "fine", nil)
-	testing.expect_value(t, missing, "/no/such binary: No such file or directory (os error 2)")
 }
 
 when ODIN_OS == .Darwin {
