@@ -23,9 +23,9 @@ when FEATURE_PLUGINS {
 		cx: ^mln_style.Evaluation_Context,
 		w: ^mln_wire.Writer,
 	) -> mln_style.Evaluation_Error {
-		evaluated := mln_engine.eval_expr_arg(expr, cx, context.temp_allocator) or_return
+		evaluated := mln_engine.eval_expr_arg(expr, cx) or_return
 		ref: mln_plugin_abi.Wire_Expr_Arg_Ref
-		switch arg in mln_engine.evaluated_expr_arg_as_expr_arg(&evaluated) {
+		switch arg in evaluated {
 		case mln_plugin.Expr_Arg_Null:
 			ref = mln_plugin_abi.Wire_Expr_Arg_Ref_Null{}
 		case bool:

@@ -162,76 +162,14 @@ plugin_evaluator_destroy :: proc(self: ^Plugin_Evaluator) {
 	mln_style.type_destroy(&self.result_type, self.arc.allocator)
 }
 
-// Evaluated expression argument ready to be passed to a plugin or encoded over
-// the Plugin ABI wire format without copying borrowed strings.
-//
-// Free it with `evaluated_expr_arg_destroy`.
-Evaluated_Expr_Arg :: union #no_nil {
-	Evaluated_Expr_Arg_Null,
-	bool,
-	f64,
-	Evaluated_Expr_Arg_String,
-	Evaluated_Expr_Arg_Color,
-	Evaluated_Expr_Arg_Array_Json,
-	Evaluated_Expr_Arg_Object_Json,
-}
-
-Evaluated_Expr_Arg_Null :: struct {}
-
-// Borrowed: valid while the expression it was evaluated from lives, or until
-// temp memory is reset.
-Evaluated_Expr_Arg_String :: distinct string
-
-Evaluated_Expr_Arg_Color :: distinct mln_plugin.Color
-
-// A compact JSON array. Owned.
-Evaluated_Expr_Arg_Array_Json :: distinct string
-
-// A compact JSON object. Owned.
-Evaluated_Expr_Arg_Object_Json :: distinct string
-
-// Frees its JSON, which came from `allocator`.
-evaluated_expr_arg_destroy :: proc(self: ^Evaluated_Expr_Arg, allocator := context.allocator) {
-	#partial switch json_ in self {
-	case Evaluated_Expr_Arg_Array_Json:
-		delete(string(json_), allocator)
-	case Evaluated_Expr_Arg_Object_Json:
-		delete(string(json_), allocator)
-	}
-	self^ = Evaluated_Expr_Arg_Null{}
-}
-
-// The result's strings borrow `self`'s.
+// Evaluates `expr` against `cx` into an argument of a plugin's evaluation. Its
+// strings borrow `expr` or live in temp memory, as the error does.
 @(require_results)
-evaluated_expr_arg_as_expr_arg :: proc(self: ^Evaluated_Expr_Arg) -> mln_plugin.Expr_Arg {
-	switch value in self {
-	case Evaluated_Expr_Arg_Null:
-		return mln_plugin.Expr_Arg_Null{}
-	case bool:
-		return value
-	case f64:
-		return value
-	case Evaluated_Expr_Arg_String:
-		return mln_plugin.Expr_Arg_String(value)
-	case Evaluated_Expr_Arg_Color:
-		return mln_plugin.Color(value)
-	case Evaluated_Expr_Arg_Array_Json:
-		return mln_plugin.Expr_Arg_Array_Json(value)
-	case Evaluated_Expr_Arg_Object_Json:
-		return mln_plugin.Expr_Arg_Object_Json(value)
-	}
-	return {}
-}
-
-// Evaluates `expr` against `cx` into a plugin-ready `Evaluated_Expr_Arg`.
-// Returns memory from `allocator`; free it with `evaluated_expr_arg_destroy`.
-// Its string borrows `expr` or lives in temp memory, as the error does.
 eval_expr_arg :: proc(
 	expr: ^mln_style.Expr,
 	cx: ^mln_style.Evaluation_Context,
-	allocator := context.allocator,
 ) -> (
-	arg: Evaluated_Expr_Arg,
+	arg: mln_plugin.Expr_Arg,
 	err: mln_style.Evaluation_Error,
 ) {
 	ty := mln_style.expr_ty(expr, context.temp_allocator)
@@ -241,59 +179,54 @@ eval_expr_arg :: proc(
 	case mln_style.Type_Boolean:
 		arg = mln_style.expr_eval_bool(expr, cx) or_return
 	case mln_style.Type_String:
-		arg = Evaluated_Expr_Arg_String(mln_style.expr_eval_str(expr, cx) or_return)
+		arg = mln_plugin.Expr_Arg_String(mln_style.expr_eval_str(expr, cx) or_return)
 	case mln_style.Type_Color:
-		arg = Evaluated_Expr_Arg_Color(from_color(mln_style.expr_eval_color(expr, cx) or_return))
+		arg = from_color(mln_style.expr_eval_color(expr, cx) or_return)
 	case:
-		arg = value_to_arg(mln_style.expr_evaluate(expr, cx, allocator) or_return, allocator)
+		arg = value_to_arg(mln_style.expr_evaluate(expr, cx, context.temp_allocator) or_return)
 	}
 	return arg, nil
 }
 
-// Returns memory from `allocator`; free it with `delete`.
+// `val` as compact JSON, in temp memory.
 @(private = "file", require_results)
-serialize_arg_json :: proc(val: ^mln_style.Expression_Value, allocator := context.allocator) -> string {
-	feature_value := mln_style.to_feature_value(val, allocator)
-	defer mln_style.feature_value_destroy(&feature_value, allocator)
-	json_ := mln_style.value_to_json(&feature_value, allocator)
-	defer serde_json.value_destroy(&json_, allocator)
-	return serde_json.to_string(json_, allocator)
+value_to_json :: proc(val: ^mln_style.Expression_Value) -> string {
+	feature_value := mln_style.to_feature_value(val, context.temp_allocator)
+	json_ := mln_style.value_to_json(&feature_value, context.temp_allocator)
+	return serde_json.to_string(json_, context.temp_allocator)
 }
 
-// Takes ownership of `val`, made in `allocator`, whose string the result keeps
-// in temp memory. Returns memory from `allocator`; free it with
-// `evaluated_expr_arg_destroy`.
+// Takes ownership of `val`, which is in temp memory, as the result is.
 @(private = "file", require_results)
-value_to_arg :: proc(val: mln_style.Expression_Value, allocator := context.allocator) -> Evaluated_Expr_Arg {
+value_to_arg :: proc(val: mln_style.Expression_Value) -> mln_plugin.Expr_Arg {
 	val := val
-	defer mln_style.expression_value_destroy(&val, allocator)
 	#partial switch v in val {
-	case mln_style.Expression_Value_Null, mln_style.Locale_Collator:
-		return Evaluated_Expr_Arg_Null{}
 	case bool:
 		return v
 	case f64:
 		return v
 	case string:
-		return Evaluated_Expr_Arg_String(strings.clone(v, context.temp_allocator))
+		return mln_plugin.Expr_Arg_String(v)
 	case mln_style.Color:
-		return Evaluated_Expr_Arg_Color(from_color(v))
-	case [dynamic]mln_style.Expression_Value, mln_style.Number_Array, mln_style.Color_Array:
-		return Evaluated_Expr_Arg_Array_Json(serialize_arg_json(&val, allocator))
-	case mln_style.Object_Type:
-		return Evaluated_Expr_Arg_Object_Json(serialize_arg_json(&val, allocator))
-	case:
-		json_ := serialize_arg_json(&val, allocator)
-		if strings.has_prefix(json_, "[") {
-			return Evaluated_Expr_Arg_Array_Json(json_)
-		}
-		if strings.has_prefix(json_, "{") {
-			return Evaluated_Expr_Arg_Object_Json(json_)
-		}
-		delete(json_, allocator)
-		return Evaluated_Expr_Arg_Null{}
+		return from_color(v)
 	}
-	return {}
+	defer mln_style.expression_value_destroy(&val, context.temp_allocator)
+	#partial switch _ in val {
+	case mln_style.Expression_Value_Null, mln_style.Locale_Collator:
+		return mln_plugin.Expr_Arg_Null{}
+	case [dynamic]mln_style.Expression_Value, mln_style.Number_Array, mln_style.Color_Array:
+		return mln_plugin.Expr_Arg_Array_Json(value_to_json(&val))
+	case mln_style.Object_Type:
+		return mln_plugin.Expr_Arg_Object_Json(value_to_json(&val))
+	}
+	json_ := value_to_json(&val)
+	if strings.has_prefix(json_, "[") {
+		return mln_plugin.Expr_Arg_Array_Json(json_)
+	}
+	if strings.has_prefix(json_, "{") {
+		return mln_plugin.Expr_Arg_Object_Json(json_)
+	}
+	return mln_plugin.Expr_Arg_Null{}
 }
 
 @(private = "file", require_results)
@@ -510,16 +443,9 @@ plugin_evaluator_evaluate :: proc(
 	err: mln_style.Evaluation_Error,
 ) {
 	self := container_of(de, Plugin_Evaluator, "dynamic_evaluator")
-	evaluated := make([dynamic]Evaluated_Expr_Arg, 0, len(args), context.temp_allocator)
-	defer for &arg in evaluated {
-		evaluated_expr_arg_destroy(&arg, allocator)
-	}
-	for &expr in args {
-		append(&evaluated, eval_expr_arg(&expr, cx, allocator) or_return)
-	}
-	plugin_args := make([dynamic]mln_plugin.Expr_Arg, 0, len(evaluated), context.temp_allocator)
-	for &arg in evaluated {
-		append(&plugin_args, evaluated_expr_arg_as_expr_arg(&arg))
+	plugin_args := make([]mln_plugin.Expr_Arg, len(args), context.temp_allocator)
+	for &expr, i in args {
+		plugin_args[i] = eval_expr_arg(&expr, cx) or_return
 	}
 	eval_cx: mln_plugin.Expr_Eval_Cx
 	plugin_camera: mln_plugin.Expr_Camera
@@ -536,7 +462,7 @@ plugin_evaluator_evaluate :: proc(
 	returned, message := self.table.evaluate(
 		(^struct{})(self.plugin.erased.ptr),
 		self.overload_index,
-		plugin_args[:],
+		plugin_args,
 		&eval_cx,
 		allocator,
 	)

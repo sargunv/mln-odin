@@ -877,13 +877,13 @@ port__plugin__expression__arguments_are_json_by_their_shape :: proc(t: ^testing.
 	testing.expect(t, mln_style.register_builtin_functions(functions) == nil)
 	cases := [?]struct {
 		text: string,
-		want: Evaluated_Expr_Arg,
+		want: mln_plugin.Expr_Arg,
 	} {
-		{`["literal", {"a": 1}]`, Evaluated_Expr_Arg_Object_Json(`{"a":1.0}`)},
-		{`["literal", [1, 2]]`, Evaluated_Expr_Arg_Array_Json(`[1.0,2.0]`)},
-		{`["literal", ["a", null]]`, Evaluated_Expr_Arg_Array_Json(`["a",null]`)},
-		{`["format", "a", {}]`, Evaluated_Expr_Arg_Array_Json(`["format","a",{}]`)},
-		{`["image", "pin"]`, Evaluated_Expr_Arg_Object_Json(`{"available":false,"name":"pin"}`)},
+		{`["literal", {"a": 1}]`, mln_plugin.Expr_Arg_Object_Json(`{"a":1.0}`)},
+		{`["literal", [1, 2]]`, mln_plugin.Expr_Arg_Array_Json(`[1.0,2.0]`)},
+		{`["literal", ["a", null]]`, mln_plugin.Expr_Arg_Array_Json(`["a",null]`)},
+		{`["format", "a", {}]`, mln_plugin.Expr_Arg_Array_Json(`["format","a",{}]`)},
+		{`["image", "pin"]`, mln_plugin.Expr_Arg_Object_Json(`{"available":false,"name":"pin"}`)},
 	}
 	for &case_ in cases {
 		json_, json_err := serde_json.from_str(case_.text, context.temp_allocator)
@@ -897,7 +897,6 @@ port__plugin__expression__arguments_are_json_by_their_shape :: proc(t: ^testing.
 		}
 		defer support.arc_release(expr)
 		arg, err := eval_expr_arg(&expr.expr, &mln_style.Evaluation_Context{})
-		defer evaluated_expr_arg_destroy(&arg)
 		testing.expectf(t, err == nil && arg == case_.want, "%s: %v", case_.text, arg)
 	}
 }
