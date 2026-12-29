@@ -20,14 +20,19 @@ import CA "vendor:darwin/QuartzCore"
 // needs no run loop of the host's. A display link and its run loop aren't
 // thread-safe, so once the link is in that run loop, the pacer touches it
 // only on that thread: a call from another thread runs a task there. A link
-// that the main thread makes, as AppKit asks, goes to that thread before
+// that the main thread makes, as AppKit and UIKit ask, goes to that thread before
 // anything else uses it. A display link retains its target until it is
 // invalidated, so the target reaches the pacer through `Vsyncs`, which holds
 // it weakly.
 //
+// What differs is in frame_pacer_appkit_darwin.odin for macOS, and in
+// frame_pacer_uikit_darwin.odin for iOS: the link's type (`Display_Link_Link`),
+// what makes a link (`Display_Link_Owner`), and what a pacer watches while it
+// lives (`Display_Link_Observers`).
+//
 // The thread and its tasks allocate from `support.process_allocator()`.
 
-@(private = "file")
+@(private)
 Display_Link_Task :: support.Job
 
 // What `display_link_tasks` returns. The queue lives in the process allocator
@@ -154,7 +159,7 @@ when FEATURE_TESTING {
 // its callers share, are used from other threads only through
 // `CFRunLoopSourceSignal` and `CFRunLoopWakeUp`, which are thread-safe. Crosses
 // threads.
-@(private = "file")
+@(private)
 Display_Link_Link_Thread :: struct {
 	id:       int, // The thread, as `sync.current_thread_id` gives it.
 	run_loop: CF.RunLoopRef, // Strong (+1).
@@ -163,7 +168,7 @@ Display_Link_Link_Thread :: struct {
 }
 
 // The thread, which starts on first use and lives for the rest of the process.
-@(private = "file")
+@(private)
 display_link_link_thread_get :: proc() -> (thread_: ^Display_Link_Link_Thread, err: mln_style.Error) {
 	started := &display_link_thread
 	sync.guard(&started.mutex)
@@ -204,7 +209,7 @@ display_link_link_thread_is_current :: proc(self: ^Display_Link_Link_Thread) -> 
 
 // Runs `task` on the thread, after the tasks sent before it. Takes ownership
 // of `task`.
-@(private = "file")
+@(private)
 display_link_link_thread_send :: proc(self: ^Display_Link_Link_Thread, task: Display_Link_Task) {
 	{
 		tasks := display_link_tasks()
@@ -217,7 +222,7 @@ display_link_link_thread_send :: proc(self: ^Display_Link_Link_Thread, task: Dis
 
 // Runs `task` on the thread and waits for its result, which the task writes
 // through its argument. Takes ownership of `task`.
-@(private = "file")
+@(private)
 display_link_link_thread_call :: proc(self: ^Display_Link_Link_Thread, task: support.Task(^$R)) -> (result: R) {
 	task := task
 	if display_link_link_thread_is_current(self) {
@@ -300,37 +305,11 @@ display_link_limit_range :: proc(limit: Limit) -> CA.FrameRateRange {
 	return {minimum = rate, maximum = rate, preferred = rate}
 }
 
-// A display link, which only the link thread uses.
-//
-// The link's methods run only on the thread that makes it, until it hands the
-// link to the link thread, and on the link thread after; other threads only
-// retain and release it, which is thread-safe. Crosses threads.
-@(private = "file")
-Display_Link_Link :: ^CA.DisplayLink // Strong (+1).
-
-// Another strong reference to the link; release it with
-// `display_link_link_destroy`.
-@(private = "file")
-display_link_link_clone :: proc(self: ^Display_Link_Link) -> Display_Link_Link {
-	self^->retain()
-	return self^
-}
-
-// Releases the link, if there is one.
-@(private = "file")
-display_link_link_destroy :: proc(self: ^Display_Link_Link) {
-	if self^ == nil {
-		return
-	}
-	self^->release()
-	self^ = nil
-}
-
 // Resumes the link, which calls back at the next refresh. Runs on
 // the link thread.
 @(private = "file")
 display_link_link_resume :: proc(self: ^Display_Link_Link) {
-	self^->setPaused(false)
+	display_link_link_raw(self)->setPaused(false)
 	when FEATURE_TESTING {
 		links := display_link_links()
 		sync.guard(&links.mutex)
@@ -338,23 +317,11 @@ display_link_link_resume :: proc(self: ^Display_Link_Link) {
 	}
 }
 
-// Lets a display with a variable refresh rate slow down to `limit`,
-// or, without one, run at its own rate again. Runs on the link
-// thread.
-@(private = "file")
-display_link_link_set_limit :: proc(self: ^Display_Link_Link, limit: Maybe(Limit)) {
-	range := CA.FrameRateRangeDefault
-	if limit, ok := limit.?; ok {
-		range = display_link_limit_range(limit)
-	}
-	self^->setPreferredFrameRateRange(range)
-}
-
 // Runs on the link thread.
 @(private = "file")
 display_link_link_add_to_current_run_loop :: proc(self: ^Display_Link_Link) {
 	// The link thread's own run loop.
-	self^->addToRunLoop(NS.RunLoop.currentRunLoop(), NS.DefaultRunLoopMode)
+	display_link_link_raw(self)->addToRunLoop(NS.RunLoop.currentRunLoop(), NS.DefaultRunLoopMode)
 }
 
 when FEATURE_TESTING {
@@ -362,15 +329,15 @@ when FEATURE_TESTING {
 	// paused, as after the display's refresh. Runs on the link thread.
 	@(private = "file")
 	display_link_link_refresh_unless_paused :: proc(self: ^Display_Link_Link, vsyncs: ^Vsyncs, time_: time.Duration) {
-		if !self^->isPaused() {
-			display_link_refreshed(self^, vsyncs, time_)
+		if link := display_link_link_raw(self); !link->isPaused() {
+			display_link_refreshed(link, vsyncs, time_)
 		}
 	}
 
 	// Whether this is `other`.
 	@(private = "file")
 	display_link_link_is :: proc(self: ^Display_Link_Link, other: ^Display_Link_Link) -> bool {
-		return self^ == other^
+		return display_link_link_raw(self) == display_link_link_raw(other)
 	}
 }
 
@@ -449,30 +416,27 @@ display_link_view_retain :: proc(self: Display_Link_View) -> (object: ^NS.Object
 	return view, nil
 }
 
-// A new display link, paused and at `limit`, that reports to `vsyncs`: one of
-// `display_link_make`, which each of Apple's systems has its own of. Takes
-// ownership of `vsyncs`; free the link with `display_link_link_destroy`.
+// A new display link of `owner`'s, paused and at `limit`, that reports to
+// `vsyncs`. Takes ownership of `vsyncs`; free the link with
+// `display_link_link_destroy`.
 @(private = "file")
 display_link_link_make :: proc(
 	vsyncs: Vsyncs,
 	limit: Maybe(Limit),
-	view: Maybe(Display_Link_View),
+	owner: Display_Link_Owner,
 ) -> (
 	link: Display_Link_Link,
 	err: mln_style.Error,
 ) {
 	target := display_link_target_create(vsyncs)
 	defer target->release()
-	link = display_link_make(target, intrinsics.objc_find_selector("vsync:"), view) or_return
-	if link == nil {
+	raw := display_link_owner_link(owner, target, intrinsics.objc_find_selector("vsync:")) or_return
+	if raw == nil {
 		return {}, mln_style.error_failed("the system has no display for the pacer to follow")
 	}
-	link->retain()
-	link->setPaused(true)
-	if limit != nil {
-		display_link_link_set_limit(&link, limit)
-	}
-	return link, nil
+	raw->retain()
+	raw->setPaused(true)
+	return display_link_link_own(raw, limit, owner), nil
 }
 
 // What the link thread's task gives back: a link, or why there is none.
@@ -486,6 +450,7 @@ Display_Link_Link_Result :: struct {
 @(private = "file")
 Display_Link_Display_Link_Source :: struct {
 	vsync_source: Vsync_Source,
+	observers:    Display_Link_Observers, // Owned.
 	thread:       ^Display_Link_Link_Thread, // Borrowed: valid for the rest of the process.
 	link:         Display_Link_Link, // Owned.
 }
@@ -524,6 +489,12 @@ display_link_display_link_source_make :: proc(
 		defer vsyncs_destroy(&reports)
 	}
 
+	owner, owner_err := display_link_owner_make(view, main)
+	if owner_err != nil {
+		vsyncs_destroy(&vsyncs)
+		return nil, owner_err
+	}
+	defer display_link_owner_destroy(&owner)
 	thread_, thread_err := display_link_link_thread_get()
 	if thread_err != nil {
 		vsyncs_destroy(&vsyncs)
@@ -531,8 +502,8 @@ display_link_display_link_source_make :: proc(
 	}
 	link: Display_Link_Link
 	defer display_link_link_destroy(&link)
-	if view != nil || main {
-		link = display_link_link_make(vsyncs, limit, view) or_return
+	if owner.links_here {
+		link = display_link_link_make(vsyncs, limit, owner) or_return
 		// A link calls back on the thread whose run loop it is in.
 		add := support.task_make(display_link_link_clone(&link), proc(added: ^Display_Link_Link, _: ^struct{}) {
 				display_link_link_add_to_current_run_loop(added)
@@ -542,13 +513,14 @@ display_link_display_link_source_make :: proc(
 		Captured :: struct {
 			vsyncs: Vsyncs, // Owned.
 			limit:  Maybe(Limit),
+			owner:  Display_Link_Owner, // Borrowed: valid while its maker waits.
 		}
 		make_link := support.task_make(
-			Captured{vsyncs, limit},
+			Captured{vsyncs, limit, owner},
 			proc(captured: ^Captured, made: ^Display_Link_Link_Result) {
 				vsyncs := captured.vsyncs
 				captured.vsyncs = {}
-				link, err := display_link_link_make(vsyncs, captured.limit, nil)
+				link, err := display_link_link_make(vsyncs, captured.limit, captured.owner)
 				if err != nil {
 					made.err = mln_style.error_clone(err, support.process_allocator())
 					return
@@ -566,6 +538,7 @@ display_link_display_link_source_make :: proc(
 		}
 		link = made.value
 	}
+	observers := display_link_observers_make(thread_, &link, owner, main)
 
 	when FEATURE_TESTING {
 		tracked := Display_Link_Tracked_Links_Link{display_link_link_clone(&link), reports, sync.current_thread_id()}
@@ -578,6 +551,7 @@ display_link_display_link_source_make :: proc(
 	self := new(Display_Link_Display_Link_Source, allocator)
 	self^ = {
 		vsync_source = {vtable = &display_link_display_link_source_vtable},
+		observers = observers,
 		thread = thread_,
 		link = link,
 	}
@@ -637,10 +611,11 @@ display_link_display_link_source_destroy :: proc(self: ^Vsync_Source) {
 		vsyncs_destroy(&untracked.vsyncs)
 	}
 	task := support.job_make(display_link_link_clone(&self.link), proc(link: ^Display_Link_Link) {
-			link^->invalidate()
+			display_link_link_invalidate(link)
 		}, proc(link: ^Display_Link_Link) {display_link_link_destroy(link)}, support.process_allocator())
 	display_link_link_thread_send(self.thread, task)
 	display_link_link_destroy(&self.link)
+	display_link_observers_destroy(&self.observers)
 	free(self, support.process_allocator())
 }
 
