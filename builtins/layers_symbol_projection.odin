@@ -103,19 +103,25 @@ add_dynamic_attributes :: proc(
 	height: f32,
 	vertices: ^[dynamic]Symbol_Dynamic_Layout_Vertex,
 ) {
-	vertex := symbol_bucket_dynamic_layout_attributes(anchor, angle, height)
-	append(vertices, vertex, vertex, vertex, vertex)
+	append_copies(vertices, 4, symbol_bucket_dynamic_layout_attributes(anchor, angle, height))
 }
 
 // Appends the vertices of `glyph_count` glyphs placed where nothing draws.
 @(private)
 hide_glyphs :: proc(glyph_count: int, vertices: ^[dynamic]Symbol_Dynamic_Layout_Vertex) {
-	hidden := symbol_bucket_dynamic_layout_attributes(math.NEG_INF_F32, 0.0, 0.0)
-	if needed := len(vertices) + 4 * glyph_count; needed > cap(vertices) {
-		reserve(vertices, max(needed, 2 * cap(vertices)))
+	append_copies(vertices, 4 * glyph_count, symbol_bucket_dynamic_layout_attributes(math.NEG_INF_F32, 0.0, 0.0))
+}
+
+// Appends `n` copies of `value` to `list`.
+@(private)
+append_copies :: proc(list: ^[dynamic]$T, n: int, value: T) {
+	start := len(list)
+	if start + n > cap(list) {
+		non_zero_reserve(list, max(2 * cap(list), start + n))
 	}
-	for _ in 0 ..< glyph_count {
-		append(vertices, hidden, hidden, hidden, hidden)
+	non_zero_resize(list, start + n)
+	for &item in list[start:] {
+		item = value
 	}
 }
 

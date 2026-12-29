@@ -11,19 +11,6 @@ import glam "mln:third_party/glam"
 // quads draw, for labels that follow lines, take variable anchors or turn
 // upright.
 
-// Appends `n` copies of `value` to `v`.
-@(private = "file")
-extend :: proc(v: ^[dynamic]$T, n: int, value: T) {
-	start := len(v)
-	if start + n > cap(v) {
-		reserve(v, max(2 * cap(v), start + n))
-	}
-	resize(v, start + n)
-	for &item in v[start:] {
-		item = value
-	}
-}
-
 // What the current placement shows of the symbols, on the ground its
 // symbols stand on, where terrain draws, and what the update lays the
 // buckets' positions out from.
@@ -724,9 +711,9 @@ set_run_opacity :: proc(
 		state.all_hidden = false
 	}
 	vertices := 4 * pool_range_len(placed.glyph_offsets)
-	extend(&state.opacity_attribute_data, vertices, vertex)
+	append_copies(&state.opacity_attribute_data, vertices, vertex)
 	if symbol_heights_on_ground(&heights) {
-		extend(
+		append_copies(
 			&state.elevation_attribute_data,
 			vertices,
 			symbol_heights_at(&heights, placed.anchor_point, placed.height_offset),
