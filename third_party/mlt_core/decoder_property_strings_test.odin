@@ -16,9 +16,31 @@ import "core:testing"
 import "mln:support"
 import "mln:support/testkit"
 
-rows_read_back_from_the_length_stream :: proc(t: ^testing.T, lengths: []i32, data: string, expected: []Maybe(string)) {
-	strings_ := parsed_strings_make("col", slice.clone_to_dynamic(lengths), data)
+// The presence of `rows`, a byte each, as bits. Free it with `bit_slice_destroy`.
+presence_bits :: proc(rows: []bool) -> Bit_Slice {
+	bytes := make([]u8, (len(rows) + 7) / 8)
+	for present, i in rows {
+		bytes[i >> 3] |= u8(present) << uint(i & 7)
+	}
+	return Bit_Slice{bytes = bytes, len = len(rows), owned = true, allocator = context.allocator}
+}
+
+plain_rows_read_back :: proc(
+	t: ^testing.T,
+	presence: Maybe([]bool),
+	lengths: []u32,
+	corpus: string,
+	expected: []Maybe(string),
+) {
+	d := decoder_default()
+	defer decoder_destroy(&d)
+	column_bits: Maybe(Bit_Slice)
+	if rows, ok := presence.?; ok {
+		column_bits = presence_bits(rows)
+	}
+	strings_, err := parsed_strings_plain("col", corpus, false, lengths, column_bits, &d)
 	defer parsed_strings_destroy(&strings_)
+	testing.expectf(t, err == nil, "valid column: %v", err)
 
 	testing.expect_value(t, parsed_strings_feature_count(&strings_), len(expected))
 	materialized := parsed_strings_materialize(&strings_, context.temp_allocator)
@@ -48,121 +70,66 @@ rows_read_back_from_the_length_stream :: proc(t: ^testing.T, lengths: []i32, dat
 	}
 	_, past_end := parsed_strings_get(&strings_, u32(len(expected)))
 	testing.expect(t, !past_end, "get past the end is None")
+	_, _, coded := parsed_strings_dictionary(&strings_)
+	testing.expect(t, !coded, "a dictionary")
 }
 
 @(test)
-port__decoder__property__strings__tests__rows_read_back_from_the_length_stream__case_1_empty :: proc(t: ^testing.T) {
+port__decoder__property__strings__tests__plain_rows_read_back__case_1_empty :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	rows_read_back_from_the_length_stream(t, {}, "", {})
+	plain_rows_read_back(t, nil, {}, "", {})
 }
 
 @(test)
-port__decoder__property__strings__tests__rows_read_back_from_the_length_stream__case_2_all_present :: proc(
+port__decoder__property__strings__tests__plain_rows_read_back__case_2_all_present :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	plain_rows_read_back(t, nil, {1, 2, 3}, "abbccc", {"a", "bb", "ccc"})
+}
+
+@(test)
+port__decoder__property__strings__tests__plain_rows_read_back__case_3_leading_null :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	plain_rows_read_back(t, []bool{false, true}, {1}, "a", {nil, "a"})
+}
+
+@(test)
+port__decoder__property__strings__tests__plain_rows_read_back__case_4_trailing_null :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	plain_rows_read_back(t, []bool{true, false}, {1}, "a", {"a", nil})
+}
+
+@(test)
+port__decoder__property__strings__tests__plain_rows_read_back__case_5_consecutive_nulls :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	plain_rows_read_back(t, []bool{true, false, false, true}, {1, 1}, "ab", {"a", nil, nil, "b"})
+}
+
+@(test)
+port__decoder__property__strings__tests__plain_rows_read_back__case_6_only_nulls :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	plain_rows_read_back(t, []bool{false, false}, {}, "", {nil, nil})
+}
+
+@(test)
+port__decoder__property__strings__tests__plain_rows_read_back__case_7_empty_string_after_a_value :: proc(
 	t: ^testing.T,
 ) {
 	testkit.begin(t)
-	rows_read_back_from_the_length_stream(t, {1, 3, 6}, "abbccc", {"a", "bb", "ccc"})
+	plain_rows_read_back(t, []bool{true, true, false}, {1, 0}, "a", {"a", "", nil})
 }
 
 @(test)
-port__decoder__property__strings__tests__rows_read_back_from_the_length_stream__case_3_leading_null :: proc(
+port__decoder__property__strings__tests__plain_rows_read_back__case_8_empty_string_after_a_null :: proc(
 	t: ^testing.T,
 ) {
 	testkit.begin(t)
-	rows_read_back_from_the_length_stream(t, {-1, 1}, "a", {nil, "a"})
+	plain_rows_read_back(t, []bool{true, false, true}, {1, 0}, "a", {"a", nil, ""})
 }
 
 @(test)
-port__decoder__property__strings__tests__rows_read_back_from_the_length_stream__case_4_trailing_null :: proc(
-	t: ^testing.T,
-) {
+port__decoder__property__strings__tests__plain_rows_read_back__case_9_multibyte :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	rows_read_back_from_the_length_stream(t, {1, -2}, "a", {"a", nil})
-}
-
-@(test)
-port__decoder__property__strings__tests__rows_read_back_from_the_length_stream__case_5_consecutive_nulls :: proc(
-	t: ^testing.T,
-) {
-	testkit.begin(t)
-	rows_read_back_from_the_length_stream(t, {1, -2, -2, 2}, "ab", {"a", nil, nil, "b"})
-}
-
-@(test)
-port__decoder__property__strings__tests__rows_read_back_from_the_length_stream__case_6_only_nulls :: proc(
-	t: ^testing.T,
-) {
-	testkit.begin(t)
-	rows_read_back_from_the_length_stream(t, {-1, -1}, "", {nil, nil})
-}
-
-@(test)
-port__decoder__property__strings__tests__rows_read_back_from_the_length_stream__case_7_empty_string_after_a_value :: proc(
-	t: ^testing.T,
-) {
-	testkit.begin(t)
-	rows_read_back_from_the_length_stream(t, {1, 1, -2}, "a", {"a", "", nil})
-}
-
-@(test)
-port__decoder__property__strings__tests__rows_read_back_from_the_length_stream__case_8_empty_string_after_a_null :: proc(
-	t: ^testing.T,
-) {
-	testkit.begin(t)
-	rows_read_back_from_the_length_stream(t, {1, -2, 1}, "a", {"a", nil, ""})
-}
-
-@(test)
-port__decoder__property__strings__tests__rows_read_back_from_the_length_stream__case_9_multibyte :: proc(
-	t: ^testing.T,
-) {
-	testkit.begin(t)
-	rows_read_back_from_the_length_stream(t, {2, 7}, "µ€µ", {"µ", "€µ"})
-}
-
-a_row_outside_the_corpus_reads_as_absent :: proc(t: ^testing.T, lengths: []i32, data: string) {
-	strings_ := parsed_strings_make("col", slice.clone_to_dynamic(lengths), data)
-	defer parsed_strings_destroy(&strings_)
-	last := u32(len(lengths) - 1)
-
-	_, ok := parsed_strings_get(&strings_, last)
-	testing.expect(t, !ok, "the last row reads as None")
-	presence := parsed_strings_presence_bools(&strings_, context.temp_allocator)
-	all_present := true
-	for p in presence {
-		all_present &&= p
-	}
-	testing.expect(t, all_present, "every row is present")
-	materialized := parsed_strings_materialize(&strings_, context.temp_allocator)
-	testing.expect(t, len(materialized) > 0, "a last row")
-	if len(materialized) > 0 {
-		_, last_present := materialized[len(materialized) - 1].?
-		testing.expect(t, !last_present, "the last materialized row is None")
-	}
-}
-
-@(test)
-port__decoder__property__strings__tests__a_row_outside_the_corpus_reads_as_absent__case_1_end_past_the_corpus :: proc(
-	t: ^testing.T,
-) {
-	testkit.begin(t)
-	a_row_outside_the_corpus_reads_as_absent(t, {9}, "ab")
-}
-
-@(test)
-port__decoder__property__strings__tests__a_row_outside_the_corpus_reads_as_absent__case_2_end_before_the_start :: proc(
-	t: ^testing.T,
-) {
-	testkit.begin(t)
-	a_row_outside_the_corpus_reads_as_absent(t, {2, 1}, "ab")
-}
-
-@(test)
-port__decoder__property__strings__tests__a_row_outside_the_corpus_reads_as_absent__case_3_split_multibyte :: proc(
-	t: ^testing.T,
-) {
-	testkit.begin(t)
-	a_row_outside_the_corpus_reads_as_absent(t, {1}, "µ")
+	plain_rows_read_back(t, nil, {2, 5}, "µ€µ", {"µ", "€µ"})
 }
 
 // The materialized rows (in temp memory) of a dictionary-coded column with no
@@ -170,15 +137,8 @@ port__decoder__property__strings__tests__a_row_outside_the_corpus_reads_as_absen
 dictionary_rows :: proc(dict_lengths: []u32, dict: string, offsets: []u32) -> (rows: []Maybe(string), err: Mlt_Error) {
 	d := decoder_default()
 	defer decoder_destroy(&d)
-	strings_ := decode_dictionary_strings(
-		"col",
-		dict_lengths,
-		slice.clone_to_dynamic(offsets),
-		nil,
-		dict,
-		false,
-		&d,
-	) or_return
+	codes := slice.clone_to_dynamic(offsets)
+	strings_ := parsed_strings_coded("col", dict, false, dict_lengths, codes, nil, &d) or_return
 	defer parsed_strings_destroy(&strings_)
 	return parsed_strings_materialize(&strings_, context.temp_allocator), nil
 }
@@ -186,16 +146,12 @@ dictionary_rows :: proc(dict_lengths: []u32, dict: string, offsets: []u32) -> (r
 @(test)
 port__decoder__property__strings__tests__dictionary_rows_keep_their_codes_and_nulls :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	presence_bytes := []u8{0b101}
-	presence := Bit_Slice {
-		bytes = presence_bytes,
-		len   = 3,
-	}
+	presence := presence_bits({true, false, true})
+	defer bit_slice_destroy(&presence)
 	d := decoder_default()
 	defer decoder_destroy(&d)
-	offsets := make([dynamic]u32)
-	append(&offsets, 1, 0)
-	strings_, err := decode_dictionary_strings("col", {1, 2}, offsets, &presence, "abc", false, &d)
+	offsets := slice.clone_to_dynamic([]u32{1, 0})
+	strings_, err := parsed_strings_coded("col", "abc", false, {1, 2}, offsets, &presence, &d)
 	defer parsed_strings_destroy(&strings_)
 	testing.expectf(t, err == nil, "valid dictionary: %v", err)
 	entries_it, codes, coded := parsed_strings_dictionary(&strings_)
@@ -206,10 +162,9 @@ port__decoder__property__strings__tests__dictionary_rows_keep_their_codes_and_nu
 	}
 	testing.expectf(t, slice.equal(entries[:], []string{"a", "bc"}), "%v", entries[:])
 	testing.expectf(t, slice.equal(codes, []u32{1, PARSED_STRINGS_NULL_CODE, 0}), "%v", codes)
-	materialized := parsed_strings_materialize(&strings_, context.temp_allocator)
-	testing.expectf(t, maybe_strings_equal(materialized, {"bc", nil, "a"}), "%v", materialized)
-	other := parsed_strings_make("col", slice.clone_to_dynamic([]i32{2, -3, 3}), "bca")
+	other, other_err := parsed_strings_plain("col", "bca", false, {2, 1}, presence_bits({true, false, true}), &d)
 	defer parsed_strings_destroy(&other)
+	testing.expectf(t, other_err == nil, "valid column: %v", other_err)
 	testing.expect(t, parsed_strings_equal(&strings_, &other), "equal to the uncoded column")
 }
 
@@ -231,31 +186,13 @@ port__decoder__property__strings__tests__dictionary_rows_repeat_multibyte_entrie
 }
 
 @(test)
-port__decoder__property__strings__tests__dictionary_entry_past_the_dictionary :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	_, err := dictionary_rows({5}, "ab", {0})
-	testing.expect(t, err != nil, "entry runs past the dictionary")
-	e, ok := err.(Mlt_Error_Buffer_Underflow)
-	testing.expectf(t, ok && e.needed == 5 && e.remaining == 2, "%v", err)
-}
-
-@(test)
-port__decoder__property__strings__tests__dictionary_entry_splitting_a_character :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	_, err := dictionary_rows({1, 1}, "µ", {0})
-	testing.expect(t, err != nil, "entry splits a character")
-	_, ok := err.(Mlt_Error_Utf8)
-	testing.expectf(t, ok, "%v", err)
-}
-
-@(test)
 port__decoder__property__strings__tests__dictionary_rows_are_not_copied_out_of_the_dictionary :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	consumed :: proc(t: ^testing.T, dict: string) -> u32 {
 		d := decoder_default()
 		defer decoder_destroy(&d)
 		offsets := make([dynamic]u32, 100)
-		strings_, err := decode_dictionary_strings("col", {u32(len(dict))}, offsets, nil, dict, false, &d)
+		strings_, err := parsed_strings_coded("col", dict, false, {u32(len(dict))}, offsets, nil, &d)
 		defer parsed_strings_destroy(&strings_)
 		testing.expectf(t, err == nil, "valid dictionary: %v", err)
 		return d.budget.bytes_used
@@ -410,7 +347,7 @@ golden_strings :: proc(s: ^Golden_Sink, column: ^Parsed_Strings) {
 
 golden_shared_dict :: proc(s: ^Golden_Sink, k: int, column: ^Parsed_Shared_Dict) {
 	b := &s.b
-	corpus := column.data
+	corpus := parsed_shared_dict_corpus(column)
 	fmt.sbprintf(b, "prop %d shared_dict %d ", k, len(corpus))
 	golden_esc(b, corpus)
 	golden_emit(s)
@@ -805,16 +742,14 @@ port__decoder__property__parsed_strings_accessors_match_mlt_core :: proc(t: ^tes
 	if lines == nil {
 		return
 	}
-	Column :: struct {
-		name:    string,
-		lengths: []i32,
-		data:    string,
+	d := decoder_default()
+	defer decoder_destroy(&d)
+	cases, rejected := 0, 0
+	// The column before, when it decoded.
+	previous: Maybe(Parsed_Strings)
+	defer if prev, ok := &previous.?; ok {
+		parsed_strings_destroy(prev)
 	}
-	make_column :: proc(c_: Column) -> Parsed_Strings {
-		return parsed_strings_make(c_.name, slice.clone_to_dynamic(c_.lengths), c_.data)
-	}
-	cases := 0
-	previous: Maybe(Column)
 	i := 0
 	for i < len(lines) {
 		words := strings.split(lines[i], " ", context.temp_allocator)
@@ -826,43 +761,54 @@ port__decoder__property__parsed_strings_accessors_match_mlt_core :: proc(t: ^tes
 		for i < len(lines) && !strings.has_prefix(lines[i], "strings ") {
 			i += 1
 		}
-		column := Column {
-			name = words[1],
-		}
-		lengths := make([dynamic]i32, context.temp_allocator)
-		if words[2] != "-" {
-			for end in strings.split(words[2], ",", context.temp_allocator) {
-				v, ok := strconv.parse_i64(end, 10)
-				if !testing.expectf(t, ok, "%q: bad end %q", lines[start - 1], end) {
+		lengths := make([dynamic]u32, context.temp_allocator)
+		rows := make([dynamic]bool, context.temp_allocator)
+		if words[2] != "." {
+			for length in strings.split(words[2], ",", context.temp_allocator) {
+				append(&rows, length != "-")
+				if length == "-" {
+					continue
+				}
+				v, ok := strconv.parse_u64(length, 10)
+				if !testing.expectf(t, ok && v <= u64(max(u32)), "%q: bad length %q", lines[start - 1], length) {
 					return
 				}
-				append(&lengths, i32(v))
+				append(&lengths, u32(v))
 			}
 		}
-		column.lengths = lengths[:]
+		corpus: string
 		if words[3] != "-" {
 			data, ok := golden_unhex(words[3])
 			if !testing.expectf(t, ok, "%q: bad hex", lines[start - 1]) {
 				return
 			}
-			column.data = string(data)
+			corpus = string(data)
+		}
+		presence: Maybe(Bit_Slice)
+		if len(lengths) != len(rows) {
+			presence = presence_bits(rows[:])
 		}
 
 		got := make([dynamic]string, context.temp_allocator)
 		s := golden_sink_make(&got)
 		defer strings.builder_destroy(&s.b)
-		strings_ := make_column(column)
-		defer parsed_strings_destroy(&strings_)
-		fmt.sbprintf(&s.b, "count %d", parsed_strings_feature_count(&strings_))
-		golden_emit(&s)
-		golden_strings(&s, &strings_)
-		if prev, ok := previous.?; ok {
-			other := make_column(prev)
-			defer parsed_strings_destroy(&other)
-			fmt.sbprintf(&s.b, "eq %d", u8(parsed_strings_equal(&strings_, &other)))
+		decoder_reset_budget(&d)
+		column, err := parsed_strings_plain(words[1], corpus, false, lengths[:], presence, &d)
+		if err != nil {
+			rejected += 1
+			fmt.sbprintf(&s.b, "!%s", golden_error(err))
 			golden_emit(&s)
+		} else {
+			fmt.sbprintf(&s.b, "count %d", parsed_strings_feature_count(&column))
+			golden_emit(&s)
+			golden_strings(&s, &column)
+			if prev, ok := &previous.?; ok {
+				fmt.sbprintf(&s.b, "eq %d", u8(parsed_strings_equal(&column, prev)))
+				golden_emit(&s)
+				parsed_strings_destroy(prev)
+			}
+			previous = column
 		}
-		previous = column
 
 		expected := lines[start:i]
 		for j in 0 ..< max(len(got), len(expected)) {
@@ -876,23 +822,5 @@ port__decoder__property__parsed_strings_accessors_match_mlt_core :: proc(t: ^tes
 		cases += 1
 	}
 	testing.expect_value(t, cases, 400)
-}
-
-// `checked_absolute_end` takes a length up to `max(i32)`. Past it, it fails on
-// the conversion, or on the sum.
-@(test)
-port__decoder__property__strings__checked_absolute_end_at_the_i32_limits :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	end, err := checked_absolute_end(0, u32(max(i32)))
-	testing.expect_value(t, err, nil)
-	testing.expect_value(t, end, max(i32))
-	end, err = checked_absolute_end(min(i32), u32(max(i32)))
-	testing.expect_value(t, err, nil)
-	testing.expect_value(t, end, -1)
-	_, err = checked_absolute_end(1, u32(max(i32)))
-	_, overflow := err.(Mlt_Error_Integer_Overflow)
-	testing.expectf(t, overflow, "%v", err)
-	_, err = checked_absolute_end(0, u32(max(i32)) + 1)
-	_, too_large := err.(Mlt_Error_Try_From_Int_Error)
-	testing.expectf(t, too_large, "%v", err)
+	testing.expect_value(t, rejected, 116)
 }

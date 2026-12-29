@@ -95,11 +95,6 @@ decoder_consume_items :: #force_inline proc($T: typeid, self: ^Decoder, count: i
 	return mem_budget_consume(&self.budget, size)
 }
 
-@(private)
-decoder_adjust :: #force_inline proc(self: ^Decoder, adjustment: u32) {
-	mem_budget_adjust(&self.budget, adjustment)
-}
-
 // Return the unused portion of a pre-charged allocation budget.
 //
 // Call this after fully populating a `[dynamic]T` that was pre-allocated with `decoder_alloc`,

@@ -81,7 +81,10 @@ Symbol_Table :: struct {
 
 @(private = "file")
 symbol_table_make :: proc(sym_lens: []u32, symbols: []u8) -> (table: Symbol_Table, err: Mlt_Error) {
-	table.count = min(len(sym_lens), int(ESCAPE_MARKER))
+	if len(sym_lens) > int(ESCAPE_MARKER) {
+		return {}, Mlt_Error_Malformed_Fsst("the symbol table holds more than 255 symbols")
+	}
+	table.count = len(sym_lens)
 	rest := symbols
 	for len_u32, index in sym_lens {
 		len_ := int(len_u32)
@@ -92,11 +95,9 @@ symbol_table_make :: proc(sym_lens: []u32, symbols: []u8) -> (table: Symbol_Tabl
 		if len_ > MAX_SYMBOL_LEN {
 			return {}, Mlt_Error_Malformed_Fsst("a symbol is longer than eight bytes")
 		}
-		if index < table.count {
-			copy(table.words[index][:len_], symbol)
-			// infallible: checked against MAX_SYMBOL_LEN above
-			table.lens[index] = u8(len_)
-		}
+		copy(table.words[index][:len_], symbol)
+		// infallible: checked against MAX_SYMBOL_LEN above
+		table.lens[index] = u8(len_)
 		rest = tail
 	}
 	return table, nil

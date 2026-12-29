@@ -7,7 +7,7 @@ import fastpfor "mln:third_party/fastpfor"
 // The codecs are generated proc groups over the slice type `$T` of their input,
 // which each member takes first so that a caller generic over `T` selects one:
 //
-// - `physical_int_stream_kind_none`, `_fastpfor` and `_fastpfor_allowed`, over
+// - `physical_int_stream_kind_none`, `_fastpfor` and `_fastpfor_codes`, over
 //   the words of a stream, `[]u32` and `[]u64`.
 // - `logical_int_codec_none`, `_delta`, `_rle` and `_delta_rle`, over the values,
 //   whose members are named `logical_codecs_<input>_<codec>`. They return the
@@ -130,11 +130,11 @@ physical_codecs_write_alternatives :: proc(
 		kind:        Fast_PFor_Kind,
 	}
 
-	// FastPFOR takes only `u32` words, the caller may not want it, and it cannot hold a stream that a
-	// decoder reads to its end.
-	if physical_int_stream_kind_fastpfor_allowed([]V) && !logical_encoding_scans_to_end(logical) {
+	// The caller may not want FastPFOR, and it cannot hold a stream that a decoder reads to its end.
+	if !logical_encoding_scans_to_end(logical) {
 		if pe, ok := fastpfor_.?; ok {
-			if kind, is_fastpfor := pe.(Fast_PFor_Kind); is_fastpfor {
+			if kind, is_fastpfor := pe.(Fast_PFor_Kind);
+			   is_fastpfor && physical_int_stream_kind_fastpfor_codes([]V, kind) {
 				env := Env{self, values, logical, stream_type, kind}
 				alt_session_with(alt, proc(enc: ^Encoder, e: ^Env) -> Mlt_Error {
 						meta := stream_meta_new2(e.stream_type, e.logical, e.kind, len(e.values)) or_return
@@ -151,9 +151,10 @@ physical_codecs_write_alternatives :: proc(
 		}, &env)
 }
 
-// impl(PhysicalIntStreamKind, fastpfor_allowed)
+// Whether `kind`'s `FastPFOR` variant has a form for `u32` words: always.
+// impl(PhysicalIntStreamKind, fastpfor_codes)
 @(private)
-slice_u32_fastpfor_allowed :: #force_inline proc($T: typeid) -> bool where T == []u32 {
+slice_u32_fastpfor_codes :: #force_inline proc($T: typeid, _kind: Fast_PFor_Kind) -> bool where T == []u32 {
 	return true
 }
 
@@ -173,10 +174,11 @@ slice_u32_fastpfor :: proc(
 	return physical_codecs_fastpfor(physical, kind, values)
 }
 
-// impl(PhysicalIntStreamKind, fastpfor_allowed)
+// Whether `kind`'s `FastPFOR` variant has a form for `u64` words. v1's has none.
+// impl(PhysicalIntStreamKind, fastpfor_codes)
 @(private)
-slice_u64_fastpfor_allowed :: #force_inline proc($T: typeid) -> bool where T == []u64 {
-	return false
+slice_u64_fastpfor_codes :: #force_inline proc($T: typeid, kind: Fast_PFor_Kind) -> bool where T == []u64 {
+	return kind != .Block256_Be
 }
 
 // impl(PhysicalIntStreamKind, fastpfor)
@@ -191,7 +193,7 @@ slice_u64_fastpfor :: proc(
 	err: Mlt_Error,
 ) where T ==
 	[]u64 {
-	return nil, Mlt_Error_Unsupported_Physical_Encoding("FastPFOR on u64")
+	return nil, Mlt_Error_Unsupported_Physical_Encoding("v1 FastPFOR of u64")
 }
 
 @(private = "file")

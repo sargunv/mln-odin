@@ -1,6 +1,6 @@
 # mlt_core geometry goldens
 
-What mlt-core 0.26.0 (the version mln-rs's `Cargo.lock` pins, built with
+What mlt-core 0.29.0 (the version mln-rs's `Cargo.lock` pins, built with
 `decoding` and `full-encoding`) decodes from a v1 geometry column. The
 `port__decoder__geometry__*` tests in `decoder_model01_test.odin` read the
 same columns through this package's `raw_geometry_from_bytes` and

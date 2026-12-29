@@ -1,7 +1,5 @@
 package mln_third_party_mlt_core
 
-import "base:intrinsics"
-
 // Whether this is a mesh, which only a v2 layer holds.
 //
 // Always false: this build has no v2 layers.
@@ -87,8 +85,9 @@ geometry_values_index_buffer :: proc(self: ^Geometry_Values) -> []u32 {
 	return nil
 }
 
-// Cumulative triangle counts, starting at `0`: one run per polygon feature of a
-// `Geometry_Layout.Tessellated` layer, or per feature of a Meshes layer.
+// Cumulative triangle counts, starting at `0`, one run per feature: feature `f` has
+// triangles `triangle_offsets[f] ..< triangle_offsets[f + 1]` of the index buffer.
+// A feature that is neither a polygon nor a mesh has an empty run.
 // `nil` for a `Geometry_Layout.Plain` layer.
 //
 // Borrowed: valid until `self` is destroyed.
@@ -100,12 +99,12 @@ geometry_values_triangle_offsets :: proc(self: ^Geometry_Values) -> []u32 {
 	return nil
 }
 
-// Replace each polygon feature's triangle indices with `shift(index,
-// first_vertex)`, or fail when `shift` gives `ok = false`.
+// Replace each feature's triangle indices with `shift(feature, index, start,
+// end)`, `start ..< end` being the feature's vertices.
 @(private = "file")
 geometry_values_rebase_indices :: proc(
 	self: ^Geometry_Values,
-	$shift: proc(_: u32, _: u32) -> (u32, bool),
+	$shift: proc(feature: int, index: u32, start: int, end: int) -> (u32, Mlt_Error),
 ) -> (
 	err: Mlt_Error,
 ) {
@@ -122,57 +121,48 @@ geometry_values_rebase_indices :: proc(
 	if triangle_offsets, has_offsets := self.triangle_offsets.?; has_offsets {
 		offsets = triangle_offsets[:]
 	}
-	starts := make([dynamic]u32, indices.allocator)
-	defer delete(starts)
-	for geometry_type, index in self.vector_types {
-		if !geometry_type_is_polygon(geometry_type) {
-			continue
-		}
-		start, _ := geometry_values_vertex_range(self, index) or_return
-		append(&starts, maybe_or_overflow(u32(start), start <= int(max(u32))) or_return)
-	}
-	if len(offsets) != len(starts) + 1 {
+	if len(offsets) != len(self.vector_types) + 1 {
 		return Mlt_Error_Geometry_Index_Out_Of_Bounds(max(len(offsets) - 1, 0))
 	}
-	for start, i in starts {
-		from, to := int(offsets[i]) * 3, int(offsets[i + 1]) * 3
+	for feature in 0 ..< len(self.vector_types) {
+		if offsets[feature] == offsets[feature + 1] {
+			continue
+		}
+		start, end := geometry_values_vertex_range(self, feature) or_return
+		from, to := int(offsets[feature]) * 3, int(offsets[feature + 1]) * 3
 		if from > to || to > len(indices) {
 			return Mlt_Error_Geometry_Index_Out_Of_Bounds(to)
 		}
 		for &idx in indices[from:to] {
-			shifted, shift_ok := shift(idx, start)
-			if !shift_ok {
-				return Mlt_Error_Integer_Overflow{}
-			}
-			idx = shifted
+			idx = shift(feature, idx, start, end) or_return
 		}
 	}
 	self.index_buffer = indices
 	return nil
 }
 
-@(private = "file")
-u32_checked_add :: proc(a: u32, b: u32) -> (u32, bool) {
-	sum, overflow := intrinsics.overflow_add(a, b)
-	return sum, !overflow
-}
-
-@(private = "file")
-u32_checked_sub :: proc(a: u32, b: u32) -> (u32, bool) {
-	difference, overflow := intrinsics.overflow_sub(a, b)
-	return difference, !overflow
-}
-
 // Turn v1's per-feature triangle indices into the layer-wide ones this type holds.
 @(private)
 geometry_values_rebase_indices_to_layer :: proc(self: ^Geometry_Values) -> Mlt_Error {
-	return geometry_values_rebase_indices(self, u32_checked_add)
+	return geometry_values_rebase_indices(
+		self,
+		proc(feature: int, index: u32, start: int, end: int) -> (u32, Mlt_Error) {
+			count := max(end - start, 0)
+			if int(index) >= count {
+				return 0, Mlt_Error_Triangle_Index_Past_Feature{feature = feature, index = index, count = count}
+			}
+			shifted := start + int(index)
+			return maybe_or_overflow(u32(shifted), shifted <= int(max(u32)))
+		},
+	)
 }
 
 // Turn the layer-wide triangle indices this type holds into v1's per-feature ones.
 @(private)
 geometry_values_rebase_indices_to_feature :: proc(self: ^Geometry_Values) -> Mlt_Error {
-	return geometry_values_rebase_indices(self, u32_checked_sub)
+	return geometry_values_rebase_indices(self, proc(_: int, index: u32, start: int, _: int) -> (u32, Mlt_Error) {
+		return maybe_or_overflow(index - u32(start), start <= int(index))
+	})
 }
 
 // Flat vertex buffer in tile coordinates: `[x0, y0, x1, y1, ...]`.

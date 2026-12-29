@@ -831,7 +831,7 @@ golden_strategies := [?]struct {
 	strategy: Sort_Strategy,
 }{{"unsorted", .Unsorted}, {"morton", .Spatial_Morton}, {"hilbert", .Spatial_Hilbert}, {"id", .Id}, {"chain", .Chain}}
 
-// `curve_params` and the order of every strategy against mlt-core 0.26.0's.
+// `curve_params` and the order of every strategy against mlt-core 0.29.0's.
 @(test)
 port__encoder__sort__matches_mlt_core :: proc(t: ^testing.T) {
 	testkit.begin(t)

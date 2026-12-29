@@ -37,8 +37,8 @@ decode_fastpfor :: proc(
 	}
 	num_words := len(data) / 4
 	decoder_consume_items(u32, dec, num_words) or_return
+	decoder_consume_items(u32, dec, int(num_values)) or_return
 
-	// Both branches are per stream, so neither word order nor codec is re-decided per word.
 	out := make([dynamic]u32, allocator)
 	defer if err != nil {
 		delete(out)
@@ -57,14 +57,6 @@ decode_fastpfor :: proc(
 			return nil, mlt_error_from_fast_pfor_error(codec_err)
 		}
 	}
-
-	// The codec rejects a short decode, so what is left over is block padding.
-	excess := len(out) - int(num_values)
-	if excess < 0 || excess > int(max(u32)) {
-		return nil, Mlt_Error_Fast_Pfor_Decode{num_values, len(out)}
-	}
-	decoder_adjust(dec, u32(excess))
-	resize(&out, int(num_values))
 
 	return out, nil
 }

@@ -1,6 +1,6 @@
 # mlt_core layer encoder goldens
 
-What mlt-core 0.26.0, the version mln-rs's `Cargo.lock` pins, writes for whole
+What mlt-core 0.29.0, the version mln-rs's `Cargo.lock` pins, writes for whole
 layers. `encoder_test.odin` encodes the same layers and compares the bytes.
 
 | File | What it holds | Test |

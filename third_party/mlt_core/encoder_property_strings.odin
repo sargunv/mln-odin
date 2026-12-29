@@ -3,6 +3,7 @@ package mln_third_party_mlt_core
 // String columns: staging them (`Staged_Strings`) and writing them as the
 // plain, dictionary or FSST layouts of the v1 wire.
 
+import "base:intrinsics"
 import "core:strings"
 import fsst "mln:third_party/fsst"
 
@@ -424,7 +425,7 @@ staged_strings_from_optional :: proc(
 	for opt_value in values {
 		value, ok := opt_value.?
 		if !ok {
-			append(&lengths, encode_null_end(end))
+			append(&lengths, -end - 1)
 			continue
 		}
 		end = checked_string_end(end, len(value)) or_return
@@ -433,6 +434,15 @@ staged_strings_from_optional :: proc(
 	}
 	return Staged_Strings{name = strings.clone(name, allocator), lengths = lengths, data = strings.to_string(data)},
 		nil
+}
+
+// The end after a value of `byte_len` bytes that starts at `current_end`, or an
+// error when it does not fit an `i32`.
+@(private = "file")
+checked_string_end :: proc(current_end: i32, byte_len: int) -> (end: i32, err: Mlt_Error) {
+	len_i32 := try_from_int(i32(byte_len), byte_len <= int(max(i32))) or_return
+	sum, overflow := intrinsics.overflow_add(current_end, len_i32)
+	return maybe_or_overflow(sum, !overflow)
 }
 
 // Whether each feature has a value. Borrows the column.

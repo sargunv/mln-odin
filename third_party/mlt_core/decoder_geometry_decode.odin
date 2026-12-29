@@ -25,11 +25,15 @@ decode_geometry_types :: proc(
 	return result, nil
 }
 
-// Turn one triangle count per polygon feature into offsets, starting at `0`.
+// Turn the triangle lengths into one triangle run per feature, starting at `0`.
+//
+// Each polygon or mesh feature takes the next length, and any other feature an empty run,
+// so a layer whose lengths do not match those features is rejected.
 //
 // Returns memory from `allocator`; free with `delete`.
 @(private = "file")
 decode_triangle_offsets :: proc(
+	types: []Geometry_Type,
 	lengths: []u32,
 	dec: ^Decoder,
 	allocator := context.allocator,
@@ -37,19 +41,30 @@ decode_triangle_offsets :: proc(
 	triangle_offsets: [dynamic]u32,
 	err: Mlt_Error,
 ) {
-	alloc_size, size_overflow := intrinsics.overflow_add(len(lengths), 1)
+	alloc_size, size_overflow := intrinsics.overflow_add(len(types), 1)
 	maybe_or_overflow(alloc_size, !size_overflow) or_return
 	offsets := decoder_alloc(u32, dec, alloc_size, allocator) or_return
+	defer if err != nil {
+		delete(offsets)
+	}
 	append(&offsets, 0)
 	total := u32(0)
-	for len_ in lengths {
-		sum, overflow := intrinsics.overflow_add(total, len_)
-		if overflow {
-			delete(offsets)
-			return nil, Mlt_Error_Integer_Overflow{}
+	used := 0
+	for geometry_type in types {
+		if geometry_type_is_polygon(geometry_type) || geometry_type_is_mesh(geometry_type) {
+			if used < len(lengths) {
+				sum, overflow := intrinsics.overflow_add(total, lengths[used])
+				if overflow {
+					return nil, Mlt_Error_Integer_Overflow{}
+				}
+				total = sum
+			}
+			used += 1
 		}
-		total = sum
 		append(&offsets, total)
+	}
+	if used != len(lengths) {
+		return nil, Mlt_Error_Triangle_Length_Count{lengths = len(lengths), features = used}
 	}
 	return offsets, nil
 }
@@ -181,6 +196,22 @@ raw_geometry_decode :: proc(
 		}
 	}
 
+	if stream, ok := vertex_stream.?; ok && vertex_offsets == nil {
+		if data, is_data := stream.meta.stream_type.(Dictionary_Type); is_data && data == .Morton {
+			return {}, Mlt_Error_Morton_Dictionary_Without_Offsets{}
+		}
+	}
+	lengths := Levels {
+		geometries = geometry_offsets,
+		parts      = part_offsets,
+		rings      = ring_offsets,
+	}
+	if self.index_base == .Feature {
+		levels_check_reached(lengths, vector_types[:]) or_return
+	}
+	if (triangles == nil) != (index_buffer == nil) {
+		return {}, Mlt_Error_Unpaired_Triangle_Streams{}
+	}
 	layout: Geometry_Layout = .Tessellated if index_buffer != nil else .Plain
 	if layout == .Tessellated && part_offsets == nil {
 		if self.index_base == .Feature {
@@ -193,11 +224,6 @@ raw_geometry_decode :: proc(
 		}
 	}
 
-	lengths := Levels {
-		geometries = geometry_offsets,
-		parts      = part_offsets,
-		rings      = ring_offsets,
-	}
 	// `decode_topology` takes the three length arrays, and frees them on failure.
 	geometry_offsets, part_offsets, ring_offsets = nil, nil, nil
 	levels := decode_topology(vector_types[:], lengths, dec, allocator) or_return
@@ -208,7 +234,15 @@ raw_geometry_decode :: proc(
 	triangle_offsets: Maybe([dynamic]u32)
 	defer delete_maybe_u32s(&triangle_offsets)
 	if triangle_lengths, ok := triangles.?; ok {
-		triangle_offsets = decode_triangle_offsets(triangle_lengths[:], dec, allocator) or_return
+		triangle_offsets = decode_triangle_offsets(vector_types[:], triangle_lengths[:], dec, allocator) or_return
+	}
+	if indices, ok := index_buffer.?; ok && self.index_base == .Feature {
+		if runs, has_runs := triangle_offsets.?; has_runs {
+			count := runs[len(runs) - 1]
+			if u64(count) * 3 != u64(len(indices)) {
+				return {}, Mlt_Error_Triangle_Index_Count{triangles = count, indices = len(indices)}
+			}
+		}
 	}
 
 	// Expand vertex dictionary:
@@ -238,6 +272,22 @@ raw_geometry_decode :: proc(
 		}
 		delete(dict)
 		vertices = expanded
+	}
+
+	vertex_count := len(vertices.? or_else nil) / stride
+	deepest := ring_offsets
+	if deepest == nil {
+		deepest = part_offsets
+	}
+	if deepest == nil {
+		deepest = geometry_offsets
+	}
+	if level, ok := deepest.?; ok {
+		if len(level) != 0 && int(level[len(level) - 1]) != vertex_count {
+			return {}, Mlt_Error_Offsets_Past_Vertices{end = int(level[len(level) - 1]), count = vertex_count}
+		}
+	} else if triangle_offsets == nil && vertex_count != len(vector_types) {
+		return {}, Mlt_Error_Point_Vertex_Count{features = len(vector_types), count = vertex_count}
 	}
 
 	values = Geometry_Values {

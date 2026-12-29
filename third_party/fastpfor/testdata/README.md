@@ -2,7 +2,7 @@
 
 What fastpfor 0.10.1, the version mln-rs's `Cargo.lock` pins, encodes and
 decodes with `FastPForSequential32x256`, the only codec mln-rs reaches
-(mlt-core 0.26.0 decodes FastPFOR streams with it in `codecs/fastpfor.rs`, and
+(mlt-core 0.29.0 decodes FastPFOR streams with it in `codecs/fastpfor.rs`, and
 its encoder writes them with it). The crate is built as mlt-core builds it:
 features `rust` and the default `simd`, so on aarch64 its `Auto` kernels run
 the NEON sequential code, which this package's portable kernels must match.

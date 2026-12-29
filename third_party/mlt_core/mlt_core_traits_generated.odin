@@ -143,9 +143,9 @@ physical_int_stream_kind_fastpfor :: proc {
 	slice_u64_fastpfor,
 }
 
-physical_int_stream_kind_fastpfor_allowed :: proc {
-	slice_u32_fastpfor_allowed,
-	slice_u64_fastpfor_allowed,
+physical_int_stream_kind_fastpfor_codes :: proc {
+	slice_u32_fastpfor_codes,
+	slice_u64_fastpfor_codes,
 }
 
 physical_int_stream_kind_none :: proc {

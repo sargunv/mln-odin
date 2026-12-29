@@ -4,7 +4,7 @@ case:bytes/size-zero	-	0	0	1	92d69f4519ea0436
 case:bytes/size-zero-tag	-	0	0	1	8071d986fb099e5f
 case:bytes/no-tag	-	0	0	1	92d69f4519ea0436
 case:bytes/truncated-varint	-	0	0	1	d5fa7a0c94482a5f
-case:bytes/long-varint	-	0	0	1	830a3d87463490e1
+case:bytes/long-varint	-	0	0	1	165c8770a8417196
 case:bytes/non-canonical-varint	-	0	0	1	6bf146718adee223
 case:bytes/short-body	-	0	0	1	cd41e3a3a0cc7879
 case:bytes/unknown-empty	-	0	0	2	1dcdb5e2beff018a
@@ -193,7 +193,7 @@ tools/render-test/testdata/style-spec/assets/tiles/2-1-1.tms.mlt	del	4913	0	1	09
 tools/render-test/testdata/style-spec/assets/tiles/2-1-1.tms.mlt	cut	8015	0	1	ccf9543ffcdabdac
 tools/render-test/testdata/style-spec/assets/tiles/2-1-2.mlt	ins	2837	128	1	100e7b8d1d4a2823
 tools/render-test/testdata/style-spec/assets/tiles/2-1-2.mlt	set	206	57	89	5ca0c977ef8e3ecd
-tools/render-test/testdata/style-spec/assets/tiles/2-1-2.mlt	set	3857	180	51	ed8afb42e2aae8a4	2=buffer underflow: needed 32 bytes, but only 31 remain
+tools/render-test/testdata/style-spec/assets/tiles/2-1-2.mlt	set	3857	180	51	f640f12190fed13d	2=varint does not fit in 32 bits
 tools/render-test/testdata/style-spec/assets/tiles/2-1-2.mlt	set	6452	150	77	8e4eef08d609983b	3=buffer underflow: needed 1 bytes, but only 0 remain
 tools/render-test/testdata/style-spec/assets/tiles/2-1-2.mlt	ins	7131	183	1	118065510b99f1f5
 tools/render-test/testdata/style-spec/assets/tiles/2-1-2.mlt	del	1105	0	1	4eb81154a2dc207e
@@ -275,7 +275,7 @@ tools/render-test/testdata/style-spec/assets/tiles/mlt/14/8716/5685.mlt	cut	9670
 tools/render-test/testdata/style-spec/assets/tiles/mlt/14/8716/5685.mlt	ins	59874	187	1	118065510b99f1f5
 tools/render-test/testdata/style-spec/assets/tiles/mlt/14/8716/5685.mlt	del	108722	0	1	984c66f7c0a14386
 tools/render-test/testdata/style-spec/assets/tiles/mlt/14/8716/5685.mlt	ins	74296	208	1	0048dd1557cb24c7
-tools/render-test/testdata/style-spec/assets/tiles/mlt/14/8716/5685.mlt	set	70987	29	286	0090df3f40086f59
+tools/render-test/testdata/style-spec/assets/tiles/mlt/14/8716/5685.mlt	set	70987	29	269	78ba1a7746e987f8	9=geometry[1105]: triangle index 29 is past the feature's 26 vertices
 tools/render-test/testdata/style-spec/assets/tiles/mlt/14/8716/5685.mlt	set	27532	32	286	7300a72eaab7e2f9
 tools/render-test/testdata/style-spec/assets/tiles/mlt/14/8716/5685.mlt	del	606	0	1	3d4130a5c6e0601b
 tools/render-test/testdata/style-spec/assets/tiles/mlt/14/8716/5685.mlt	del	94317	0	1	4ee79154a3046ac0
@@ -290,7 +290,7 @@ tools/render-test/testdata/style-spec/assets/tiles/mlt/14/8717/5679.mlt	ins	9520
 tools/render-test/testdata/style-spec/assets/tiles/mlt/5/17/10.mlt	cut	102217	0	1	9f7de1a5367cb36a
 tools/render-test/testdata/style-spec/assets/tiles/mlt/5/17/10.mlt	cut	63324	0	1	39a482ce2d4b2835
 tools/render-test/testdata/style-spec/assets/tiles/mlt/5/17/10.mlt	cut	5379	0	1	983eeccd47376dfa
-tools/render-test/testdata/style-spec/assets/tiles/mlt/5/17/10.mlt	set	35878	4	381	97364607f1d4e6f8
+tools/render-test/testdata/style-spec/assets/tiles/mlt/5/17/10.mlt	set	35878	4	370	44edad05672a2486	3=geometry[7]: triangle index 20 is past the feature's 12 vertices
 tools/render-test/testdata/style-spec/assets/tiles/mlt/5/17/10.mlt	del	46724	0	1	36373e35feb4887a
 tools/render-test/testdata/style-spec/assets/tiles/mlt/5/17/10.mlt	ins	31119	135	1	8c4bb854c601178a
 tools/render-test/testdata/style-spec/assets/tiles/mlt/5/17/10.mlt	cut	61145	0	1	39a482ce2d4b2835
@@ -305,9 +305,9 @@ tools/render-test/testdata/style-spec/assets/tiles/mlt/5/22/12.mlt	cut	64096	0	1
 tools/render-test/testdata/style-spec/assets/tiles/mlt/5/22/12.mlt	del	41831	0	1	7801f1b2eb8858de
 testdata/tiles/ocean.native-offline.mlt	set	41	163	3	48c1b55f05651149	0=varint uses more bytes than necessary (non-canonical encoding)
 testdata/tiles/ocean.native-offline.mlt	cut	16	0	1	c1f980e350109320
-testdata/tiles/ocean.native-offline.mlt	ins	11	21	1	100e7b8d1d4a2823
+testdata/tiles/ocean.native-offline.mlt	ins	11	21	1	4ae7c240f2d7fcb0
 testdata/tiles/ocean.native-offline.mlt	set	16	63	1	a25b3e3328854af8
-testdata/tiles/ocean.native-offline.mlt	set	20	171	1	0026d51557ae30c9
+testdata/tiles/ocean.native-offline.mlt	set	20	171	1	8bddb76c56e52a6d
 testdata/tiles/ocean.native-offline.mlt	del	5	0	1	c1f980e350109320
 testdata/tiles/ocean.native-offline.mlt	set	24	237	1	a3f6ed59eb23fc96
 testdata/tiles/ocean.native-offline.mlt	cut	4	0	1	c1f980e350109320
@@ -345,7 +345,7 @@ testdata/tiles/outside_ring.native-offline.mlt	cut	72	0	1	7c00b1f708c6109a
 testdata/tiles/outside_ring.native-offline.mlt	cut	86	0	1	7c00b1f708c6109a
 testdata/tiles/outside_ring.native-4g.mlt	del	49	0	1	59eaeba6ed7d14df
 testdata/tiles/outside_ring.native-4g.mlt	del	25	0	1	59eaeba6ed7d14df
-testdata/tiles/outside_ring.native-4g.mlt	set	15	239	1	99a1f0b386df594d
+testdata/tiles/outside_ring.native-4g.mlt	set	15	239	1	6f34a70190a38f85
 testdata/tiles/outside_ring.native-4g.mlt	cut	20	0	1	59eaeba6ed7d14df
 testdata/tiles/outside_ring.native-4g.mlt	del	27	0	1	59eaeba6ed7d14df
 testdata/tiles/outside_ring.native-4g.mlt	ins	40	182	1	92d69f4519ea0436
@@ -374,7 +374,7 @@ testdata/tiles/extent65536-0-0-0.native-offline.mlt	cut	0	0	1	65fb0fd2df3808ec
 testdata/tiles/extent65536-0-0-0.native-offline.mlt	del	53	0	1	59eaeba6ed7d14df
 testdata/tiles/extent65536-0-0-0.native-offline.mlt	set	12	198	1	ea176d5df214ddb4
 testdata/tiles/extent65536-0-0-0.native-offline.mlt	set	20	238	3	ebf441133a4f912a	0=buffer underflow: needed 2 bytes, but only 1 remain
-testdata/tiles/extent65536-0-0-0.native-offline.mlt	set	18	253	1	4ac7054545839f53
+testdata/tiles/extent65536-0-0-0.native-offline.mlt	set	18	253	1	18df6266dcfdb42c
 testdata/tiles/extent65536-0-0-0.native-4g.mlt	set	51	121	7	2d73d8cfb9c80c4c
 testdata/tiles/extent65536-0-0-0.native-4g.mlt	ins	13	243	1	da59f1d891e774f9
 testdata/tiles/extent65536-0-0-0.native-4g.mlt	cut	23	0	1	59eaeba6ed7d14df
@@ -384,7 +384,7 @@ testdata/tiles/extent65536-0-0-0.native-4g.mlt	ins	3	45	1	ab94a9e0a2441696
 testdata/tiles/extent65536-0-0-0.native-4g.mlt	ins	12	15	1	10ce69e4a960a0ba
 testdata/tiles/extent65536-0-0-0.native-4g.mlt	ins	32	111	1	1b699615677b775a
 testdata/tiles/extent65536-0-0-0.web-offline.mlt	cut	26	0	1	59eaeba6ed7d14df
-testdata/tiles/extent65536-0-0-0.web-offline.mlt	set	39	102	3	eb445dc1f3da395c	0=buffer underflow: needed 1 bytes, but only 0 remain
+testdata/tiles/extent65536-0-0-0.web-offline.mlt	set	39	102	1	15403aee3a6952be
 testdata/tiles/extent65536-0-0-0.web-offline.mlt	del	20	0	1	59eaeba6ed7d14df
 testdata/tiles/extent65536-0-0-0.web-offline.mlt	set	45	202	7	2d73d8cfb9c80c4c
 testdata/tiles/extent65536-0-0-0.web-offline.mlt	set	16	184	1	cd853d153b61ec58
@@ -433,9 +433,9 @@ testdata/tiles/7-70-42.bench.mlt	ins	51	161	1	86a53f398f1ef979
 testdata/tiles/7-70-42.bench.mlt	cut	102	0	1	db213033ff2ac598
 testdata/tiles/antimeridian-0-0-0.native-offline.mlt	set	52	195	3	872043c22703c316	0=varint uses more bytes than necessary (non-canonical encoding)
 testdata/tiles/antimeridian-0-0-0.native-offline.mlt	del	5	0	1	7269fe5fc81e423c
-testdata/tiles/antimeridian-0-0-0.native-offline.mlt	set	69	17	12	ac7ee3cf87385e92
+testdata/tiles/antimeridian-0-0-0.native-offline.mlt	set	69	17	3	32473aa6f74fa730	0=geometry[0]: triangle index 17 is past the feature's 8 vertices
 testdata/tiles/antimeridian-0-0-0.native-offline.mlt	set	32	234	1	42645c0c5f9f2b2a
-testdata/tiles/antimeridian-0-0-0.native-offline.mlt	set	80	122	12	ac7ee3cf87385e92
+testdata/tiles/antimeridian-0-0-0.native-offline.mlt	set	80	122	3	0c74e8d32edad10e	0=geometry[1]: triangle index 122 is past the feature's 8 vertices
 testdata/tiles/antimeridian-0-0-0.native-offline.mlt	cut	141	0	1	7269fe5fc81e423c
 testdata/tiles/antimeridian-0-0-0.native-offline.mlt	del	171	0	1	7269fe5fc81e423c
 testdata/tiles/antimeridian-0-0-0.native-offline.mlt	ins	65	175	1	d6d16e5148df6d55
@@ -456,7 +456,7 @@ testdata/tiles/antimeridian-0-0-0.web-offline.mlt	set	148	6	12	a143335b2f1fecef
 testdata/tiles/antimeridian-0-0-0.web-offline.mlt	del	150	0	1	adecfa103627407a
 testdata/tiles/antimeridian-0-0-0.web-offline.mlt	ins	128	204	1	92d69f4519ea0436
 testdata/tiles/antimeridian-0-0-0.bench.mlt	cut	167	0	1	7269fe5fc81e423c
-testdata/tiles/antimeridian-0-0-0.bench.mlt	set	42	91	3	611dfc9b3690087e	0=buffer underflow: needed 1 bytes, but only 0 remain
+testdata/tiles/antimeridian-0-0-0.bench.mlt	set	42	91	1	cf591305fc6a9e01
 testdata/tiles/antimeridian-0-0-0.bench.mlt	set	104	68	12	ac7ee3cf87385e92
 testdata/tiles/antimeridian-0-0-0.bench.mlt	cut	9	0	1	7269fe5fc81e423c
 testdata/tiles/antimeridian-0-0-0.bench.mlt	set	134	31	12	ac7ee3cf87385e92
@@ -498,10 +498,10 @@ testdata/tiles/counties-7-37-48.bench.mlt	ins	6783	194	1	0de798fd2aa28475
 testdata/tiles/streets-v7-16-11235-26208.native-offline.mlt	ins	4273	162	1	1c0e95d19f895464
 testdata/tiles/streets-v7-16-11235-26208.native-offline.mlt	set	5354	25	115	60f8c3e56f63f9f4
 testdata/tiles/streets-v7-16-11235-26208.native-offline.mlt	ins	1041	240	1	0939a6155cefaa9f
-testdata/tiles/streets-v7-16-11235-26208.native-offline.mlt	set	6054	215	115	60f8c3e56f63f9f4
+testdata/tiles/streets-v7-16-11235-26208.native-offline.mlt	set	6054	215	107	9decc5d3639d5fd9	4=geometry[1]: triangle index 400 is past the feature's 376 vertices
 testdata/tiles/streets-v7-16-11235-26208.native-offline.mlt	del	4041	0	1	7801f1b2eb8858de
 testdata/tiles/streets-v7-16-11235-26208.native-offline.mlt	del	7437	0	1	ddfda55b7e1ed70c
-testdata/tiles/streets-v7-16-11235-26208.native-offline.mlt	set	4808	57	82	4500623223b1b1a1	2=integer conversion error: number too large to fit in target type
+testdata/tiles/streets-v7-16-11235-26208.native-offline.mlt	set	4808	57	82	a6b2a0370b2e37f4	2=string 1 ends at byte 4294967287, past the 55-byte corpus
 testdata/tiles/streets-v7-16-11235-26208.native-offline.mlt	ins	3125	122	1	fd9c2b2f4ac75082
 testdata/tiles/streets-v7-16-11235-26208.native-4g.mlt	set	4405	240	115	60f8c3e56f63f9f4
 testdata/tiles/streets-v7-16-11235-26208.native-4g.mlt	set	3982	252	102	7f2d67df11e1d24f	3=buffer underflow: needed 1 bytes, but only 0 remain
@@ -519,7 +519,7 @@ testdata/tiles/streets-v7-16-11235-26208.web-offline.mlt	set	1646	177	115	60f8c3
 testdata/tiles/streets-v7-16-11235-26208.web-offline.mlt	del	40	0	1	45cc96d3ebf5ae37
 testdata/tiles/streets-v7-16-11235-26208.web-offline.mlt	set	2281	77	115	60f8c3e56f63f9f4
 testdata/tiles/streets-v7-16-11235-26208.web-offline.mlt	ins	2556	243	1	68e5c2d2d50374c0
-testdata/tiles/streets-v7-16-11235-26208.bench.mlt	set	2269	94	115	60f8c3e56f63f9f4
+testdata/tiles/streets-v7-16-11235-26208.bench.mlt	set	2269	94	86	d95bfb0970ba60b9	0=geometry[79]: triangle index 56 is past the feature's 18 vertices
 testdata/tiles/streets-v7-16-11235-26208.bench.mlt	cut	8410	0	1	edd58fa6a283fa8a
 testdata/tiles/streets-v7-16-11235-26208.bench.mlt	ins	7381	97	1	8349d154c0cdeb85
 testdata/tiles/streets-v7-16-11235-26208.bench.mlt	set	2859	40	115	60f8c3e56f63f9f4
@@ -553,7 +553,7 @@ testdata/tiles/14-4357-6245.web-offline.mlt	ins	3296	94	1	6aba898e9fdabbae
 testdata/tiles/14-4357-6245.web-offline.mlt	cut	1365	0	1	fa719d40eb28a2ee
 testdata/tiles/14-4357-6245.bench.mlt	cut	2388	0	1	90f2338c4efcd8d4
 testdata/tiles/14-4357-6245.bench.mlt	ins	15308	115	1	118065510b99f1f5
-testdata/tiles/14-4357-6245.bench.mlt	set	3771	110	193	510d2d0421713e35
+testdata/tiles/14-4357-6245.bench.mlt	set	3771	110	189	080431e0859463b5	2=geometry[2]: triangle index 110 is past the feature's 11 vertices
 testdata/tiles/14-4357-6245.bench.mlt	cut	20052	0	1	6eab5716f686be19
 testdata/tiles/14-4357-6245.bench.mlt	cut	19859	0	1	6eab5716f686be19
 testdata/tiles/14-4357-6245.bench.mlt	del	15770	0	1	36373e35feb4887a

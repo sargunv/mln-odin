@@ -1,6 +1,6 @@
 # mlt_core stream-layer goldens
 
-What mlt-core 0.26.0 (the version mln-rs's `Cargo.lock` pins, built with
+What mlt-core 0.29.0 (the version mln-rs's `Cargo.lock` pins, built with
 `decoding` and `full-encoding`) does with the streams of a tile and with its
 codecs. `decoder_stream_decode_test.odin` runs the same inputs through this
 package and compares.

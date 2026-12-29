@@ -1,7 +1,5 @@
 package mln_third_party_mlt_core
 
-import "core:mem"
-
 // Property column representation of a lazily decoded layer: either raw bytes
 // or decoded, in a `Lazy_Parsed` union. A decoded layer holds
 // `Parsed_Property` directly (no union wrapper).
@@ -48,7 +46,7 @@ Raw_Strings :: struct {
 // The streams are in the order of the wire.
 Raw_Strings_Encoding :: union #no_nil {
 	// Plain: length stream + data stream
-	Raw_Plain_Data,
+	Raw_Strings_Encoding_Plain,
 	// Dictionary: lengths + offsets + dictionary data
 	Raw_Strings_Encoding_Dictionary,
 	// FSST plain (4 streams): symbol lengths, symbol table, value lengths,
@@ -56,6 +54,11 @@ Raw_Strings_Encoding :: union #no_nil {
 	Raw_Fsst_Data,
 	// FSST dictionary (5 streams): symbol lengths, symbol table, value lengths, compressed corpus, offsets.
 	Raw_Strings_Encoding_Fsst_Dictionary,
+}
+
+Raw_Strings_Encoding_Plain :: struct {
+	plain_data: Raw_Plain_Data,
+	blob:       Dict_Layout,
 }
 
 Raw_Strings_Encoding_Dictionary :: struct {
@@ -186,32 +189,13 @@ Parsed_Scalar :: struct($T: typeid) {
 	using presence: Present_Values(T),
 }
 
-// Per-feature byte range into a shared dictionary corpus.
-//
-// `start` and `end` are signed byte offsets into the corpus string.
-// The sentinel value `DICT_RANGE_NULL` (`-1, -1`) indicates a NULL (absent) entry.
-// Equal `start` and `end` indicate an empty string.
-Dict_Range :: struct {
-	start: i32,
-	end:   i32,
-}
-
-// Sentinel value indicating a NULL (absent) entry.
-DICT_RANGE_NULL :: Dict_Range {
-	start = -1,
-	end   = -1,
-}
-
 // A single sub-property within a shared dictionary parsed value.
 Parsed_Shared_Dict_Item :: struct {
 	// The suffix name of this sub-property (appended to parent struct name).
 	// Borrowed: valid until the tile bytes are freed.
 	suffix: string,
-	// Per-feature byte ranges into the parsed shared corpus. Non-null entries
-	// indicate a present string stored as `shared_dict.data[start:end]`.
-	// `DICT_RANGE_NULL` indicates a NULL value. Equal `start` and `end`
-	// indicate an empty string.
-	ranges: [dynamic]Dict_Range,
+	// The shared dictionary entry each feature names, or `PARSED_STRINGS_NULL_CODE` for a null.
+	codes:  [dynamic]u32,
 }
 
 // Parsed string values for a single property.
@@ -219,41 +203,39 @@ Parsed_Shared_Dict_Item :: struct {
 // Two columns are equal when they hold the same values, whether coded or not.
 Parsed_Strings :: struct {
 	// Borrowed: valid until the tile bytes are freed.
-	name:       string,
-	// Per-feature cumulative end offsets into `data`.
-	// Non-negative values indicate a present string and store its exclusive
-	// end offset in `data`.
-	// Negative values indicate NULL and encode the current offset as `-end-1`,
-	// which is equivalent to `~end` in two's-complement form,
-	// so the next item can still recover its start offset without scanning back
-	// to the previous non-null value. This allows even the first item to be NULL.
-	// In other words, if `lengths == [5, 5, -6, 8]`, then the strings are:
-	// ```
-	// data[0..5], // 0th string
-	// data[5..5], // 1st string is empty
-	// NULL,       // 2nd string, offset stays 5 because -6 == -5-1
-	// data[5..8], // 3rd string
-	// ```
-	lengths:    [dynamic]i32,
-	// Borrows the tile bytes unless `data_owned` is set, when `allocator` owns
-	// it.
-	data:       string,
-	data_owned: bool,
-	// For a dictionary-coded column, the entry each value names, or
-	// `PARSED_STRINGS_NULL_CODE` for a null. `lengths` and `data` then hold the dictionary,
-	// one present entry each, so that the values are never copied out of it.
-	codes:      Maybe([dynamic]u32),
-	allocator:  mem.Allocator,
+	name:  string,
+	table: String_Table,
+	rows:  String_Rows,
 }
+
+// Which entry of a `Parsed_Strings` table each feature holds.
+@(private)
+String_Rows :: union #no_nil {
+	// Feature `i` holds entry `i`, or nothing where the presence is unset.
+	String_Rows_Each,
+	// Feature `i` holds entry `rows[i]`, or nothing for `PARSED_STRINGS_NULL_CODE`.
+	String_Rows_Coded,
+}
+
+@(private)
+String_Rows_Each :: struct {
+	// Bit `i` is set iff feature `i` has a value; nil when every feature has one.
+	presence: Maybe(Bit_Slice),
+}
+
+@(private)
+String_Rows_Coded :: distinct [dynamic]u32
 
 // Frees what the column owns.
 parsed_strings_destroy :: proc(self: ^Parsed_Strings) {
-	delete(self.lengths)
-	if self.data_owned {
-		delete(self.data, self.allocator)
-	}
-	if codes, ok := self.codes.?; ok {
-		delete(codes)
+	string_table_destroy(&self.table)
+	switch &rows in self.rows {
+	case String_Rows_Each:
+		if presence, ok := &rows.presence.?; ok {
+			bit_slice_destroy(presence)
+		}
+	case String_Rows_Coded:
+		delete(rows)
 	}
 	self^ = {}
 }
@@ -261,22 +243,16 @@ parsed_strings_destroy :: proc(self: ^Parsed_Strings) {
 // Parsed shared dictionary payload shared by one or more child string properties.
 Parsed_Shared_Dict :: struct {
 	// Borrowed: valid until the tile bytes are freed.
-	prefix:     string,
-	// Borrows the tile bytes unless `data_owned` is set, when `allocator` owns
-	// it.
-	data:       string,
-	data_owned: bool,
-	items:      [dynamic]Parsed_Shared_Dict_Item,
-	allocator:  mem.Allocator,
+	prefix: string,
+	table:  String_Table,
+	items:  [dynamic]Parsed_Shared_Dict_Item,
 }
 
 // Frees what the column owns.
 parsed_shared_dict_destroy :: proc(self: ^Parsed_Shared_Dict) {
-	if self.data_owned {
-		delete(self.data, self.allocator)
-	}
+	string_table_destroy(&self.table)
 	for item in self.items {
-		delete(item.ranges)
+		delete(item.codes)
 	}
 	delete(self.items)
 	self^ = {}

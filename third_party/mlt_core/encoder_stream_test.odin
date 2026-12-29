@@ -586,7 +586,7 @@ port__encoder__stream__tests__test_stream_roundtrip__case_08_rle :: proc(t: ^tes
 	test_stream_roundtrip(
 		t,
 		Dictionary_Type.None,
-		5,
+		4,
 		Int_Logical(Int_Logical_Delta_Rle(Rle_Meta{runs = 2, num_rle_values = 5})),
 		Physical_Encoding_Var_Int{},
 		{0x03, 0x02, 0x00, 0x02},

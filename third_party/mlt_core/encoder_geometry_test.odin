@@ -1343,6 +1343,17 @@ squares_after_a_point_and_a_line :: proc() -> []geo_types.Geometry(i32) {
 }
 
 @(test)
+port__encoder__geometry__tests__a_feature_that_is_not_a_polygon_has_an_empty_triangle_run :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	arena: virtual.Arena
+	context.allocator = geometry_test_arena(t, &arena)
+	defer virtual.arena_destroy(&arena)
+	staged := push_geoms_tessellated(squares_after_a_point_and_a_line())
+	offsets, has_offsets := staged.triangle_offsets.?
+	testing.expectf(t, has_offsets && slice.equal(offsets[:], []u32{0, 0, 0, 2, 6}), "%v", offsets)
+}
+
+@(test)
 port__encoder__geometry__tests__triangle_indices_count_from_the_layer_first_vertex :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	arena: virtual.Arena
@@ -1777,51 +1788,45 @@ port__encoder__geometry__staging_and_winding_match_mlt_core :: proc(t: ^testing.
 port__encoder__geometry__write_to_matches_mlt_core :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	lines := encoder03_golden_run(
-	t,
-	{"write"},
-	proc(t: ^testing.T, geoms: []geo_types.Geometry(i32), op: string, args: string, expected: string) -> string {
-		tag, _, config := strings.partition(args, " ")
-		arena := context.allocator
-		track: mem.Tracking_Allocator
-		context.allocator = tracked_begin(&track)
-		defer tracked_end(t, &track, args)
-		values := encoder03_pushed(geoms, tag)
-		enc: Encoder
-		switch config {
-		case "native":
-			enc = encoder_make(encoder_config_from_profile(Profile_Native(.Cellular4_G)))
-		case "offline":
-			enc = encoder_make(encoder_config_from_profile(Profile_Native(.Offline)))
-		case:
-			explicit := explicit_encoder_all(INT_ENCODER_VARINT)
+		t,
+		{"write"},
+		proc(t: ^testing.T, geoms: []geo_types.Geometry(i32), op: string, args: string, expected: string) -> string {
+			tag, _, config := strings.partition(args, " ")
+			arena := context.allocator
+			track: mem.Tracking_Allocator
+			context.allocator = tracked_begin(&track)
+			defer tracked_end(t, &track, args)
+			values := encoder03_pushed(geoms, tag)
+			enc: Encoder
 			switch config {
-			case "plain":
-				explicit.vertex_buffer_type = .Plain
-			case "morton":
-				explicit.vertex_buffer_type = .Morton
-			case "hilbert":
-				explicit.vertex_buffer_type = .Hilbert
-			case "forced":
-				support.closure_destroy(&explicit.force_stream)
-				explicit.force_stream = {
-					call = proc(env: rawptr, ctx: ^Stream_Ctx) -> bool {return true},
+			case "native":
+				enc = encoder_make(encoder_config_from_profile(Profile_Native(.Cellular4_G)))
+			case "offline":
+				enc = encoder_make(encoder_config_from_profile(Profile_Native(.Offline)))
+			case:
+				explicit := explicit_encoder_all(INT_ENCODER_VARINT)
+				switch config {
+				case "plain":
+					explicit.vertex_buffer_type = .Plain
+				case "morton":
+					explicit.vertex_buffer_type = .Morton
+				case "hilbert":
+					explicit.vertex_buffer_type = .Hilbert
+				case "forced":
+					support.closure_destroy(&explicit.force_stream)
+					explicit.force_stream = {
+						call = proc(env: rawptr, ctx: ^Stream_Ctx) -> bool {return true},
+					}
 				}
+				enc = encoder_explicit(explicit)
 			}
-			enc = encoder_explicit(explicit)
-		}
-		defer encoder_destroy(&enc)
-		codecs := codecs_default()
-		defer codecs_destroy(&codecs)
-		err := geometry_values_write_to(values, &enc, &codecs)
-		context.allocator = arena
-		if expected == "!panic" {
-			// Where the oracle panics: a forced Morton layout on coordinates
-			// beyond the Morton range.
-			_, ok := err.(Mlt_Error_Bad_Encoder_Data_Combination)
-			return expected if ok else encoder03_result_text(err, &enc)
-		}
-		return encoder03_result_text(err, &enc)
-	},
+			defer encoder_destroy(&enc)
+			codecs := codecs_default()
+			defer codecs_destroy(&codecs)
+			err := geometry_values_write_to(values, &enc, &codecs)
+			context.allocator = arena
+			return encoder03_result_text(err, &enc)
+		},
 	)
 	testing.expect_value(t, lines, 2184)
 }

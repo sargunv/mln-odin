@@ -199,26 +199,26 @@ kind_of :: proc(stream_type: Stream_Type, hint: Value_Kind) -> Value_Kind {
 // If `is_bool` is true, compute RLE parameters for boolean streams automatically
 // instead of reading them from the input.
 //
-// Returns the stream metadata and the size of the payload in bytes. Reserves an
-// upper-bound estimate of decoded bytes (`num_values * 8`) on the parser for all
-// stream types. RLE uses `num_rle_values * 8` since that is the actual expanded count.
+// Returns the stream metadata, the size of the payload in bytes, and an upper-bound
+// estimate of decoded bytes (`num_values * 8`) for the caller to reserve once the payload is checked.
+// RLE uses `num_rle_values * 8` since that is the actual expanded count.
 @(private)
 parse_stream_meta :: proc(
 	input: []u8,
 	hint: Value_Kind,
 	is_bool: bool,
-	parser_: ^Parser,
 ) -> (
 	rest: []u8,
 	meta: Stream_Meta,
 	byte_length: u32,
+	decoded_bytes: u32,
 	err: Mlt_Error,
 ) {
 	st_byte: u8
 	rest, st_byte = parse_u8(input) or_return
 	stream_type, st_ok := stream_type_from_byte(st_byte)
 	if !st_ok {
-		return nil, {}, 0, Mlt_Error_Parsing_Stream_Type(st_byte)
+		return nil, {}, 0, 0, Mlt_Error_Parsing_Stream_Type(st_byte)
 	}
 	kind := kind_of(stream_type, hint)
 
@@ -235,9 +235,8 @@ parse_stream_meta :: proc(
 	logical_encoding: Logical_Encoding
 	switch logical {
 	case .None, .Delta, .Componentwise_Delta:
-		// Reserve decoded memory upper bound: worst case u64 = 8 bytes per value
-		decoded_bytes := saturating_mul_u32(num_values, 8)
-		parser_reserve(parser_, decoded_bytes) or_return
+		// Decoded memory upper bound: worst case u64 = 8 bytes per value
+		decoded_bytes = saturating_mul_u32(num_values, 8)
 		switch {
 		case kind == .Int && logical == .None:
 			logical_encoding = Int_Logical(Int_Logical_None{})
@@ -254,7 +253,7 @@ parse_stream_meta :: proc(
 		case kind == .Vertex && logical == .Componentwise_Delta:
 			logical_encoding = Vertex_Logical(Vertex_Logical_Componentwise_Delta{})
 		case:
-			return nil, {}, 0, not_in_kind
+			return nil, {}, 0, 0, not_in_kind
 		}
 	case .Rle, .Delta_Rle:
 		runs: u32
@@ -266,9 +265,8 @@ parse_stream_meta :: proc(
 			rest, runs = parse_varint(u32, rest) or_return
 			rest, num_rle_values = parse_varint(u32, rest) or_return
 		}
-		// Reserve decoded memory (worst case: u64 = 8 bytes per value)
-		decoded_bytes := saturating_mul_u32(num_rle_values, 8)
-		parser_reserve(parser_, decoded_bytes) or_return
+		// Decoded memory (worst case: u64 = 8 bytes per value)
+		decoded_bytes = saturating_mul_u32(num_rle_values, 8)
 		rle := Rle_Meta {
 			runs           = runs,
 			num_rle_values = num_rle_values,
@@ -281,34 +279,46 @@ parse_stream_meta :: proc(
 		case kind == .Bool && logical == .Rle:
 			logical_encoding = Bool_Logical(rle)
 		case:
-			return nil, {}, 0, not_in_kind
+			return nil, {}, 0, 0, not_in_kind
 		}
 	case .Morton_Delta:
-		// Reserve decoded memory upper bound: worst case u64 = 8 bytes per value
-		decoded_bytes := saturating_mul_u32(num_values, 8)
-		parser_reserve(parser_, decoded_bytes) or_return
+		// Decoded memory upper bound: worst case u64 = 8 bytes per value
+		decoded_bytes = saturating_mul_u32(num_values, 8)
 		bits: u32
 		shift: u32
 		rest, bits = parse_varint(u32, rest) or_return
 		rest, shift = parse_varint(u32, rest) or_return
 		morton := morton_make(bits, shift) or_return
 		if kind != .Vertex {
-			return nil, {}, 0, not_in_kind
+			return nil, {}, 0, 0, not_in_kind
 		}
 		logical_encoding = Vertex_Logical(morton)
+	}
+
+	morton_codes := false
+	if vertex, ok := logical_encoding.(Vertex_Logical); ok {
+		_, morton_codes = vertex.(Morton)
+	}
+	dictionary, is_data := stream_type.(Dictionary_Type)
+	morton_stream := is_data && dictionary == .Morton
+	if morton_stream && !morton_codes {
+		return nil, {}, 0, 0, Mlt_Error_Morton_Stream_Not_Morton_Delta(logical_encoding)
+	}
+	if !morton_stream && morton_codes {
+		return nil, {}, 0, 0, Mlt_Error_Morton_Delta_Outside_Morton_Stream(stream_type)
 	}
 
 	// The v1 wire counts words, which a vertex stream holds in memory as vertices.
 	per_value := logical_encoding_words_per_value(logical_encoding)
 	if num_values % per_value != 0 {
-		return nil, {}, 0, Mlt_Error_Partial_Vertex{num_values, per_value}
+		return nil, {}, 0, 0, Mlt_Error_Partial_Vertex{num_values, per_value}
 	}
 	meta = Stream_Meta {
 		stream_type = stream_type,
 		encoding = Int_Encoding{logical = logical_encoding, physical = physical_encoding},
 		num_values = num_values / per_value,
 	}
-	return rest, meta, byte_length, nil
+	return rest, meta, byte_length, decoded_bytes, nil
 }
 
 @(private = "file")
@@ -480,11 +490,30 @@ parse_stream_internal :: proc(
 	stream: Raw_Stream,
 	err: Mlt_Error,
 ) {
+	decoded_bytes: u32
+	rest, stream, decoded_bytes = parse_stream_unreserved(input, hint, is_bool) or_return
+	parser_reserve(parser_, decoded_bytes) or_return
+	return rest, stream, nil
+}
+
+// Parse and check one v1 stream, handing back the decoded bytes it needs reserved.
+@(private = "file")
+parse_stream_unreserved :: proc(
+	input: []u8,
+	hint: Value_Kind,
+	is_bool: bool,
+) -> (
+	rest: []u8,
+	stream: Raw_Stream,
+	decoded_bytes: u32,
+	err: Mlt_Error,
+) {
 	meta: Stream_Meta
 	byte_length: u32
-	rest, meta, byte_length = parse_stream_meta(input, hint, is_bool, parser_) or_return
+	rest, meta, byte_length, decoded_bytes = parse_stream_meta(input, hint, is_bool) or_return
 	data: []u8
 	rest, data = take(rest, byte_length) or_return
+	int_encoding_check_count(meta.encoding, meta.num_values, data) or_return
 
 	// For RLE with VarInt physical encoding, validate stream: run lengths must sum to num_rle_values.
 	// v1 parsing only ever produces the Split layout.
@@ -498,7 +527,7 @@ parse_stream_internal :: proc(
 		}
 	}
 
-	return rest, Raw_Stream{meta = meta, data = data}, nil
+	return rest, Raw_Stream{meta = meta, data = data}, decoded_bytes, nil
 }
 
 // Validate RLE stream data: first `runs` varints must sum to `num_rle_values`.

@@ -1,6 +1,6 @@
 # The MLT tiles of tile_mlt_test.odin
 
-What mlt-core 0.26.0, the version mln-rs's `Cargo.lock` pins, writes for the two layers that the
+What mlt-core 0.29.0, the version mln-rs's `Cargo.lock` pins, writes for the two layers that the
 tests of `crates/core/engine/src/tile/mlt.rs` encode with a `LayerWriter`. The Odin tests encode the
 same layers with mlt_core's port of it; `port__tile__mlt__the_tests_tiles_encode_as_rust` checks
 that they read the bytes Rust's tests read.

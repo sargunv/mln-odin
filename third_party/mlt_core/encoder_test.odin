@@ -130,10 +130,10 @@ layer_bytes_into_tile :: proc(t: ^testing.T, bytes_: []u8, loc := #caller_locati
 		case Parsed_Shared_Dict:
 			for &item in p.items {
 				values := make([]Prop_Value, n)
-				for range, i in item.ranges {
+				for i in 0 ..< len(item.codes) {
 					value := Prop_Value_Str(nil)
-					if range != DICT_RANGE_NULL {
-						value = p.data[range.start:range.end]
+					if text, ok := parsed_shared_dict_item_get(&item, &p, i); ok {
+						value = text
 					}
 					values[i] = value
 				}

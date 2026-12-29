@@ -114,6 +114,25 @@ extend_offsets :: #force_inline proc(lengths: ^[dynamic]u32, offsets: []u32) -> 
 	return len(offsets) - 1
 }
 
+// The triangle length of each polygon feature, from one triangle run per feature.
+// Any other feature has an empty run and no length.
+//
+// Returns memory from `allocator`; free with `delete`.
+@(private)
+polygon_triangle_lengths :: proc(
+	vector_types: []Geometry_Type,
+	triangle_offsets: []u32,
+	allocator := context.allocator,
+) -> [dynamic]u32 {
+	lengths := make([dynamic]u32, allocator)
+	for i in 0 ..< min(len(vector_types), len(triangle_offsets) - 1) {
+		if geometry_type_is_polygon(vector_types[i]) {
+			append(&lengths, triangle_offsets[i + 1] - triangle_offsets[i])
+		}
+	}
+	return lengths
+}
+
 // Convert geometry offsets to length stream for encoding.
 // This is the inverse of `decode_root_length_stream`.
 //
@@ -418,19 +437,14 @@ seed_curve_caches :: proc(enc: ^Encoder, vertices: []i32) {
 	}
 }
 
-// Pre-populated by `staged_layer_encode_into`; callers must have gated on
-// `dict_may_be_beneficial`, which rejects layers whose extent does not fit
-// Morton.
-//
-// An explicit encoder that forces the Morton layout on such a layer gets
-// `Mlt_Error_Bad_Encoder_Data_Combination`.
+// The layer's Morton parameters, or the error that kept them out of the cache.
 @(private = "file")
 get_morton :: proc(enc: ^Encoder) -> (morton: Morton, err: Mlt_Error) {
-	m, ok := enc.morton_cache.?
-	if !ok {
-		return {}, Mlt_Error_Bad_Encoder_Data_Combination{}
+	if m, ok := enc.morton_cache.?; ok {
+		return m, nil
 	}
-	return m, nil
+	p := get_hilbert_params(enc) or_return
+	return morton_make(p.bits, p.shift)
 }
 
 // Pre-populated by `staged_layer_encode_into`.

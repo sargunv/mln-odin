@@ -389,7 +389,7 @@ staged_shared_dict_item_presence_bools_next :: proc(
 	}
 	range := it.ranges[it.index]
 	it.index += 1
-	_, present = decode_shared_dict_range(range)
+	_, present = dict_range_span(range)
 	return present, true
 }
 
@@ -415,7 +415,7 @@ staged_shared_dict_item_dense_spans_next :: proc(
 	for it.index < len(it.ranges) {
 		range := it.ranges[it.index]
 		it.index += 1
-		if s, present := decode_shared_dict_range(range); present {
+		if s, present := dict_range_span(range); present {
 			return s, true
 		}
 	}
@@ -488,7 +488,7 @@ staged_shared_dict_make :: proc(
 				strings.write_string(&data, s)
 				dict_index[s] = span
 			}
-			append(&ranges, encode_shared_dict_range(span.start, span.end) or_return)
+			append(&ranges, dict_range_make(span.start, span.end) or_return)
 		}
 		_, all_present := column.presence.(Presence_All_Present)
 		append(

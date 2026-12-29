@@ -1,6 +1,6 @@
 # mlt_core stream encoder goldens
 
-`encoder02.txt` holds what mlt-core 0.26.0, the version mln-rs's `Cargo.lock`
+`encoder02.txt` holds what mlt-core 0.29.0, the version mln-rs's `Cargo.lock`
 pins, writes for inputs of its integer and string encoders: the
 `Encoder`'s framing, the stream writers and their optimizer, string
 deduplication and FSST compression. Each line is `<op> <args> => <result>`:

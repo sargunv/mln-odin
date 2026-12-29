@@ -1,6 +1,6 @@
 # mlt_core MVT import goldens
 
-What mlt-core 0.26.0, the version mln-rs's `Cargo.lock` pins, makes of MVT
+What mlt-core 0.29.0, the version mln-rs's `Cargo.lock` pins, makes of MVT
 tiles with `mvt::mvt_to_tile_layers` and `mvt::mvt_to_feature_collection`,
 built with the features mln-rs builds it with (`decoding`, plus
 bench-snapshot's `full-encoding`). `convert_mvt_decode_test.odin` converts the

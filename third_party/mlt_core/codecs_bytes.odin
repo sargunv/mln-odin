@@ -52,7 +52,7 @@ u64_from_le_word :: #force_inline proc($T: typeid, bytes_: []u8) -> u64 where T 
 	return lo | hi << 32
 }
 
-// `FastPFOR` only supports `u32`: always `Unsupported_Physical_Encoding`.
+// v1 has no `FastPFOR` of `u64` words: always `Unsupported_Physical_Encoding`.
 // impl(PhysicalWord)
 u64_decode_fastpfor :: proc(
 	$T: typeid,
@@ -66,7 +66,7 @@ u64_decode_fastpfor :: proc(
 	err: Mlt_Error,
 ) where T ==
 	u64 {
-	return nil, Mlt_Error_Unsupported_Physical_Encoding("FastPFOR decoding u64")
+	return nil, Mlt_Error_Unsupported_Physical_Encoding("v1 FastPFOR of u64")
 }
 
 // Decode a slice of exactly `num_values` little-endian words into a `[dynamic]T`, charging `dec` for the allocation.

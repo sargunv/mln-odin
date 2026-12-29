@@ -80,7 +80,7 @@ port__decoder__stream__header01__tests__encoding_byte_values__case_4_cw_delta ::
 
 header_roundtrip :: proc(t: ^testing.T, meta: Stream_Meta) {
 	meta := meta
-	payload := [?]u8{1, 2, 3}
+	payload: [16]u8 = 1
 	buf := make([dynamic]u8)
 	defer delete(buf)
 	byte_length := u32(len(payload))
@@ -145,7 +145,10 @@ port__decoder__stream__header01__tests__header_roundtrip__case_7_vertex_delta ::
 @(test)
 port__decoder__stream__header01__tests__header_roundtrip__case_8_morton_delta :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	header_roundtrip(t, meta(VERTEX, Vertex_Logical(must_morton(4, 0)), Physical_Encoding_Var_Int{}, 5))
+	header_roundtrip(
+		t,
+		meta(Dictionary_Type.Morton, Vertex_Logical(must_morton(4, 0)), Physical_Encoding_Var_Int{}, 5),
+	)
 }
 
 rejects_an_encoding_the_kind_does_not_have :: proc(t: ^testing.T, logical: Logical_Combination, hint: Value_Kind) {

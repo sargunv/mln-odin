@@ -22,6 +22,15 @@ push_consecutive_offsets :: proc(buffer: ^[dynamic]u32, offset: ^u32, count: int
 	return nil
 }
 
+// Reject a length stream that holds lengths the geometry types never read.
+@(private = "file")
+lengths_consumed :: #force_inline proc(used: int, lengths: []u32) -> Mlt_Error {
+	if used == len(lengths) {
+		return nil
+	}
+	return Mlt_Error_Lengths_Not_Consumed{used = used, len = len(lengths)}
+}
+
 // The offsets of a section's top level, from its length stream. A geometry type
 // up to `buffer_id` has no length on the wire and counts as 1. The other levels
 // have a proc each rather than one generic one, which saves branches.
@@ -64,6 +73,7 @@ decode_root_length_stream :: proc(
 		offset = sum
 		append(&root_buffer_offsets, offset)
 	}
+	lengths_consumed(root_length_counter, root_length_stream) or_return
 
 	decoder_adjust_alloc(dec, root_buffer_offsets[:], alloc_size) or_return
 	return root_buffer_offsets, nil
@@ -127,6 +137,7 @@ decode_level1_without_ring_buffer_length_stream :: proc(
 			push_consecutive_offsets(&level1_buffer_offsets, &offset, num_geometries) or_return
 		}
 	}
+	lengths_consumed(level1_length_counter, level1_length_buffer) or_return
 
 	decoder_adjust_alloc(dec, level1_buffer_offsets[:], alloc_size) or_return
 	return level1_buffer_offsets, nil
@@ -189,6 +200,7 @@ decode_level1_length_stream :: proc(
 			push_consecutive_offsets(&level1_buffer_offsets, &offset, num_geometries) or_return
 		}
 	}
+	lengths_consumed(level1_length_buffer_counter, level1_length_buffer) or_return
 
 	decoder_adjust_alloc(dec, level1_buffer_offsets[:], alloc_size) or_return
 	return level1_buffer_offsets, nil
@@ -268,6 +280,7 @@ decode_level2_length_stream :: proc(
 			level1_tail = level1_tail[num_geometries:]
 		}
 	}
+	lengths_consumed(level2_pos, level2_length_buffer) or_return
 
 	decoder_adjust_alloc(dec, level2_buffer_offsets[:], alloc_size) or_return
 	return level2_buffer_offsets, nil
@@ -298,6 +311,37 @@ levels_destroy :: proc(self: ^Levels) {
 	self^ = {}
 }
 
+// Reject a feature that reaches a level the section does not store.
+// A multi geometry of length 0 reaches no level below its geometry length.
+@(private)
+levels_check_reached :: proc(self: Levels, types: []Geometry_Type) -> Mlt_Error {
+	geometries, has_geometries := self.geometries.?
+	if has_geometries && self.parts != nil && self.rings != nil {
+		return nil
+	}
+	next := 0
+	for geometry_type, index in types {
+		if geometry_type_is_multi(geometry_type) {
+			if !has_geometries {
+				return Mlt_Error_No_Geometry_Offsets{index, geometry_type}
+			}
+			empty := next < len(geometries) && geometries[next] == 0
+			next += 1
+			if empty {
+				continue
+			}
+		}
+		is_polygon := geometry_type_is_polygon(geometry_type)
+		if self.parts == nil && (is_polygon || geometry_type_is_linestring(geometry_type)) {
+			return Mlt_Error_No_Part_Offsets{index, geometry_type}
+		}
+		if self.rings == nil && is_polygon {
+			return Mlt_Error_No_Ring_Offsets{index, geometry_type}
+		}
+	}
+	return nil
+}
+
 // Rebuild the dense offset levels from the length streams a section stores.
 //
 // Takes ownership of `lengths`, which it frees on failure. Returns memory from
@@ -316,6 +360,9 @@ decode_topology :: proc(
 	l := lengths
 	defer if err != nil {
 		levels_destroy(&l)
+	}
+	if l.rings != nil && l.parts == nil {
+		return {}, Mlt_Error_Ring_Lengths_Without_Part_Lengths{}
 	}
 	if offsets, ok := l.geometries.?; ok {
 		l.geometries = nil

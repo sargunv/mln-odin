@@ -161,13 +161,13 @@ port__codecs__bytes__tests__decoding_past_the_memory_budget_is_rejected :: proc(
 }
 
 @(test)
-port__codecs__bytes__tests__fastpfor_decoding_into_u64_words_is_unsupported :: proc(t: ^testing.T) {
+port__codecs__bytes__tests__v1_fastpfor_decoding_into_u64_words_is_unsupported :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	d := decoder_default()
 	defer decoder_destroy(&d)
 	_, err := physical_word_decode_fastpfor(u64, {}, 0, .Block256_Be, &d)
 	e, ok := err.(Mlt_Error_Unsupported_Physical_Encoding)
-	testing.expectf(t, ok && string(e) == "FastPFOR decoding u64", "%v", err)
+	testing.expectf(t, ok && string(e) == "v1 FastPFOR of u64", "%v", err)
 }
 
 @(test)

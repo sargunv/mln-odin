@@ -36,37 +36,11 @@ vertex 3 3 4 1
 consumed 60
 case points_without_vertices - 01100202020000
 parse ok
-types 2: 0 0
-geometry_offsets -
-part_offsets -
-ring_offsets -
-index_buffer -
-triangle_offsets -
-vertices -
-layout Plain
-stride 2 features 2
-vertex 0 0 1 1
-vertex 1 1 2 1
-vertex 2 2 3 1
+decode !2 features without offsets or triangles need 2 vertices, but the layer holds 0
 consumed 8
 case every_type_without_topology - 0110020606000102030405
 parse ok
-types 6: 0 1 2 3 4 5
-geometry_offsets -
-part_offsets -
-ring_offsets -
-index_buffer -
-triangle_offsets -
-vertices -
-layout Plain
-stride 2 features 6
-vertex 0 0 1 1
-vertex 1 1 2 1
-vertex 2 2 3 1
-vertex 3 3 4 1
-vertex 4 4 5 1
-vertex 5 5 6 1
-vertex 6 6 7 1
+decode !geometry[1]: LineString requires part_offsets
 consumed 24
 case type_6 - 01100202020006
 parse ok
@@ -86,19 +60,7 @@ decode !integer conversion error: number too large to fit in target type
 consumed 4
 case types_delta - 0110220303020201
 parse ok
-types 3: 1 2 1
-geometry_offsets -
-part_offsets -
-ring_offsets -
-index_buffer -
-triangle_offsets -
-vertices -
-layout Plain
-stride 2 features 3
-vertex 0 0 1 1
-vertex 1 1 2 1
-vertex 2 2 3 1
-vertex 3 3 4 1
+decode !geometry[0]: LineString requires part_offsets
 consumed 24
 case present_stream_ignored - 03100201010000000801ff130202021507
 parse ok
@@ -228,20 +190,7 @@ vertex 2 !geometry[2]: geometry_offsets[3] out of bounds (len=3)
 consumed 188
 case points_and_lines_without_rings - 0410020404000103043102020202023202030303020213021616150706140b02100f010c130508160904120d000e1103
 parse ok
-types 4: 0 1 3 4
-geometry_offsets 5: 0 1 2 4 6
-part_offsets 7: 0 1 4 5 6 8 10
-ring_offsets -
-index_buffer -
-triangle_offsets -
-vertices 22: -11 -4 3 10 -6 1 8 -8 -1 6 -10 -3 4 11 -5 2 9 -7 0 7 -9 -2
-layout Plain
-stride 2 features 4
-vertex 0 0 1 1
-vertex 1 1 4 3
-vertex 2 4 6 2
-vertex 3 6 10 4
-vertex 4 !geometry[4]: geometry_offsets[5] out of bounds (len=5)
+decode !the geometry offsets end at vertex 10, but the layer holds 11 vertices
 consumed 260
 case multi_points - 03100202020003310201010313020808150706140b02100f
 parse ok
@@ -260,32 +209,11 @@ vertex 2 !geometry[2]: geometry_offsets[3] out of bounds (len=3)
 consumed 88
 case parts_of_points - 02100202020000320202020505
 parse ok
-types 2: 0 0
-geometry_offsets -
-part_offsets 3: 0 1 2
-ring_offsets -
-index_buffer -
-triangle_offsets -
-vertices -
-layout Plain
-stride 2 features 2
-vertex 0 0 1 1
-vertex 1 1 2 1
-vertex 2 !geometry[2]: part_offsets[3] out of bounds (len=3)
+decode !a length stream holds 2 lengths, but the geometry reads 0 of them
 consumed 28
 case rings_without_parts - 0210020101023302010103
 parse ok
-types 1: 2
-geometry_offsets -
-part_offsets -
-ring_offsets 1: 3
-index_buffer -
-triangle_offsets -
-vertices -
-layout Plain
-stride 2 features 1
-vertex 0 !geometry[0]: ring_offsets[1] out of bounds (len=1)
-vertex 1 !geometry[1]: ring_offsets[1] out of bounds (len=1)
+decode !geometry[0]: Polygon requires part_offsets
 consumed 8
 case rings_with_lines_present - 041002030301020032020101023302030303040413021818150706140b02100f010c130508160904120d000e11030a15
 parse ok
@@ -305,18 +233,7 @@ vertex 3 !geometry[3]: part_offsets[4] out of bounds (len=4)
 consumed 256
 case rings_with_points_only - 031002020200003202000033020000
 parse ok
-types 2: 0 0
-geometry_offsets -
-part_offsets 3: 0 1 2
-ring_offsets 3: 0 1 2
-index_buffer -
-triangle_offsets -
-vertices -
-layout Plain
-stride 2 features 2
-vertex 0 0 1 1
-vertex 1 1 2 1
-vertex 2 !geometry[2]: part_offsets[3] out of bounds (len=3)
+decode !the geometry offsets end at vertex 2, but the layer holds 0 vertices
 consumed 32
 case root_lengths_short - 021002020203033102010102
 parse ok
@@ -328,17 +245,7 @@ decode !Integer overflow
 consumed 28
 case root_lengths_max - 02100201010331020105ffffffff0f
 parse ok
-types 1: 3
-geometry_offsets 2: 0 4294967295
-part_offsets -
-ring_offsets -
-index_buffer -
-triangle_offsets -
-vertices -
-layout Plain
-stride 2 features 1
-vertex 0 0 4294967295 4294967295
-vertex 1 !geometry[1]: geometry_offsets[2] out of bounds (len=2)
+decode !the geometry offsets end at vertex 4294967295, but the layer holds 0 vertices
 consumed 16
 case level1_lengths_short - 041002020202023102000032020101013302010103
 parse ok
@@ -374,34 +281,11 @@ decode !Integer overflow
 consumed 16
 case consecutive_points_large - 031002030300030131020102e8073202010104
 parse ok
-types 3: 0 3 1
-geometry_offsets 4: 0 1 1001 1002
-part_offsets 1003: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 128 129 130 131 132 133 134 135 136 137 138 139 140 141 142 143 144 145 146 147 148 149 150 151 152 153 154 155 156 157 158 159 160 161 162 163 164 165 166 167 168 169 170 171 172 173 174 175 176 177 178 179 180 181 182 183 184 185 186 187 188 189 190 191 192 193 194 195 196 197 198 199 200 201 202 203 204 205 206 207 208 209 210 211 212 213 214 215 216 217 218 219 220 221 222 223 224 225 226 227 228 229 230 231 232 233 234 235 236 237 238 239 240 241 242 243 244 245 246 247 248 249 250 251 252 253 254 255 256 257 258 259 260 261 262 263 264 265 266 267 268 269 270 271 272 273 274 275 276 277 278 279 280 281 282 283 284 285 286 287 288 289 290 291 292 293 294 295 296 297 298 299 300 301 302 303 304 305 306 307 308 309 310 311 312 313 314 315 316 317 318 319 320 321 322 323 324 325 326 327 328 329 330 331 332 333 334 335 336 337 338 339 340 341 342 343 344 345 346 347 348 349 350 351 352 353 354 355 356 357 358 359 360 361 362 363 364 365 366 367 368 369 370 371 372 373 374 375 376 377 378 379 380 381 382 383 384 385 386 387 388 389 390 391 392 393 394 395 396 397 398 399 400 401 402 403 404 405 406 407 408 409 410 411 412 413 414 415 416 417 418 419 420 421 422 423 424 425 426 427 428 429 430 431 432 433 434 435 436 437 438 439 440 441 442 443 444 445 446 447 448 449 450 451 452 453 454 455 456 457 458 459 460 461 462 463 464 465 466 467 468 469 470 471 472 473 474 475 476 477 478 479 480 481 482 483 484 485 486 487 488 489 490 491 492 493 494 495 496 497 498 499 500 501 502 503 504 505 506 507 508 509 510 511 512 513 514 515 516 517 518 519 520 521 522 523 524 525 526 527 528 529 530 531 532 533 534 535 536 537 538 539 540 541 542 543 544 545 546 547 548 549 550 551 552 553 554 555 556 557 558 559 560 561 562 563 564 565 566 567 568 569 570 571 572 573 574 575 576 577 578 579 580 581 582 583 584 585 586 587 588 589 590 591 592 593 594 595 596 597 598 599 600 601 602 603 604 605 606 607 608 609 610 611 612 613 614 615 616 617 618 619 620 621 622 623 624 625 626 627 628 629 630 631 632 633 634 635 636 637 638 639 640 641 642 643 644 645 646 647 648 649 650 651 652 653 654 655 656 657 658 659 660 661 662 663 664 665 666 667 668 669 670 671 672 673 674 675 676 677 678 679 680 681 682 683 684 685 686 687 688 689 690 691 692 693 694 695 696 697 698 699 700 701 702 703 704 705 706 707 708 709 710 711 712 713 714 715 716 717 718 719 720 721 722 723 724 725 726 727 728 729 730 731 732 733 734 735 736 737 738 739 740 741 742 743 744 745 746 747 748 749 750 751 752 753 754 755 756 757 758 759 760 761 762 763 764 765 766 767 768 769 770 771 772 773 774 775 776 777 778 779 780 781 782 783 784 785 786 787 788 789 790 791 792 793 794 795 796 797 798 799 800 801 802 803 804 805 806 807 808 809 810 811 812 813 814 815 816 817 818 819 820 821 822 823 824 825 826 827 828 829 830 831 832 833 834 835 836 837 838 839 840 841 842 843 844 845 846 847 848 849 850 851 852 853 854 855 856 857 858 859 860 861 862 863 864 865 866 867 868 869 870 871 872 873 874 875 876 877 878 879 880 881 882 883 884 885 886 887 888 889 890 891 892 893 894 895 896 897 898 899 900 901 902 903 904 905 906 907 908 909 910 911 912 913 914 915 916 917 918 919 920 921 922 923 924 925 926 927 928 929 930 931 932 933 934 935 936 937 938 939 940 941 942 943 944 945 946 947 948 949 950 951 952 953 954 955 956 957 958 959 960 961 962 963 964 965 966 967 968 969 970 971 972 973 974 975 976 977 978 979 980 981 982 983 984 985 986 987 988 989 990 991 992 993 994 995 996 997 998 999 1000 1001 1005
-ring_offsets -
-index_buffer -
-triangle_offsets -
-vertices -
-layout Plain
-stride 2 features 3
-vertex 0 0 1 1
-vertex 1 1 1001 1000
-vertex 2 1001 1005 4
-vertex 3 !geometry[3]: geometry_offsets[4] out of bounds (len=4)
+decode !the geometry offsets end at vertex 1005, but the layer holds 0 vertices
 consumed 4048
 case consecutive_points_in_rings - 0410020202030231020102ac023202010102330202020303
 parse ok
-types 2: 3 2
-geometry_offsets 3: 0 300 301
-part_offsets 302: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 128 129 130 131 132 133 134 135 136 137 138 139 140 141 142 143 144 145 146 147 148 149 150 151 152 153 154 155 156 157 158 159 160 161 162 163 164 165 166 167 168 169 170 171 172 173 174 175 176 177 178 179 180 181 182 183 184 185 186 187 188 189 190 191 192 193 194 195 196 197 198 199 200 201 202 203 204 205 206 207 208 209 210 211 212 213 214 215 216 217 218 219 220 221 222 223 224 225 226 227 228 229 230 231 232 233 234 235 236 237 238 239 240 241 242 243 244 245 246 247 248 249 250 251 252 253 254 255 256 257 258 259 260 261 262 263 264 265 266 267 268 269 270 271 272 273 274 275 276 277 278 279 280 281 282 283 284 285 286 287 288 289 290 291 292 293 294 295 296 297 298 299 300 302
-ring_offsets 303: 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 128 129 130 131 132 133 134 135 136 137 138 139 140 141 142 143 144 145 146 147 148 149 150 151 152 153 154 155 156 157 158 159 160 161 162 163 164 165 166 167 168 169 170 171 172 173 174 175 176 177 178 179 180 181 182 183 184 185 186 187 188 189 190 191 192 193 194 195 196 197 198 199 200 201 202 203 204 205 206 207 208 209 210 211 212 213 214 215 216 217 218 219 220 221 222 223 224 225 226 227 228 229 230 231 232 233 234 235 236 237 238 239 240 241 242 243 244 245 246 247 248 249 250 251 252 253 254 255 256 257 258 259 260 261 262 263 264 265 266 267 268 269 270 271 272 273 274 275 276 277 278 279 280 281 282 283 284 285 286 287 288 289 290 291 292 293 294 295 296 297 298 299 300 303 306
-index_buffer -
-triangle_offsets -
-vertices -
-layout Plain
-stride 2 features 2
-vertex 0 0 300 300
-vertex 1 300 306 6
-vertex 2 !geometry[2]: geometry_offsets[3] out of bounds (len=3)
+decode !the geometry offsets end at vertex 306, but the layer holds 0 vertices
 consumed 2456
 case duplicate_geometry_lengths - 03100201010331020101013102010101
 parse ok
@@ -500,18 +384,7 @@ decode !memory limit exceeded: limit=40, used=40, requested=8
 consumed 40
 case vertex_offsets_without_vertices - 02100202020000200202020000
 parse ok
-types 2: 0 0
-geometry_offsets -
-part_offsets -
-ring_offsets -
-index_buffer -
-triangle_offsets -
-vertices -
-layout Plain
-stride 2 features 2
-vertex 0 0 1 1
-vertex 1 1 2 1
-vertex 2 2 3 1
+decode !2 features without offsets or triangles need 2 vertices, but the layer holds 0
 consumed 16
 case vertex_dictionary_empty - 031002010100200201010013020000
 parse ok
@@ -519,38 +392,16 @@ decode !dictionary index 0 out of bounds (len=0)
 consumed 16
 case morton_dictionary - 04100202020100320202020301200204040004020114860505040300030c0507
 parse ok
-types 2: 1 0
-geometry_offsets -
-part_offsets 3: 0 3 4
-ring_offsets -
-index_buffer -
-triangle_offsets -
-vertices 8: -3 -3 2 0 0 0 -2 -2
-layout Plain
-stride 2 features 2
-vertex 0 0 3 3
-vertex 1 3 4 1
-vertex 2 !geometry[2]: part_offsets[3] out of bounds (len=3)
-consumed 136
+decode !a length stream holds 2 lengths, but the geometry reads 1 of them
+consumed 44
 case morton_dictionary_index_past_end - 031002010100200201010514860505040300030c0507
 parse ok
 decode !dictionary index 5 out of bounds (len=5)
 consumed 76
 case morton_vertices_without_offsets - 021002020200001486020204000102
 parse ok
-types 2: 0 0
-geometry_offsets -
-part_offsets -
-ring_offsets -
-index_buffer -
-triangle_offsets -
-vertices 4: 1 0 1 1
-layout Plain
-stride 2 features 2
-vertex 0 0 1 1
-vertex 1 1 2 1
-vertex 2 2 3 1
-consumed 32
+decode !a Morton vertex dictionary needs an Offset(Vertex) stream to index it
+consumed 8
 case morton_bits_too_many - 02100201010014860101110001
 parse !Morton stream uses 17 bits, but at most 16 bits are supported
 case vertex_delta - 03100201010132020101031322060602040607090c
@@ -605,7 +456,7 @@ geometry_offsets 5: 0 1 2 3 5
 part_offsets 6: 0 1 2 3 4 5
 ring_offsets 6: 0 2 5 6 9 13
 index_buffer 12: 2 3 4 6 7 8 9 10 11 9 11 12
-triangle_offsets 3: 0 1 4
+triangle_offsets 5: 0 0 1 1 4
 vertices 26: -11 -4 3 10 -6 1 8 -8 -1 6 -10 -3 4 11 -5 2 9 -7 0 7 -9 -2 5 -11 -4 3
 layout Tessellated
 stride 2 features 4
@@ -614,58 +465,38 @@ vertex 1 2 5 3
 vertex 2 5 6 1
 vertex 3 6 13 7
 vertex 4 !geometry[4]: geometry_offsets[5] out of bounds (len=5)
-consumed 392
+consumed 400
 case tessellated_triangle_lengths_first - 05100201010234020101012102030302010032020101013302010103
 parse ok
-types 1: 2
-geometry_offsets -
-part_offsets 2: 0 1
-ring_offsets 2: 0 3
-index_buffer 3: 2 1 0
-triangle_offsets 2: 0 1
-vertices -
-layout Tessellated
-stride 2 features 1
-vertex 0 0 3 3
-vertex 1 !geometry[1]: part_offsets[2] out of bounds (len=2)
+decode !the geometry offsets end at vertex 3, but the layer holds 0 vertices
 consumed 52
 case tessellated_without_outlines - 04100201010234020101012102030300010213020606150706140b02
 parse ok
-decode !not implemented: v1 triangles without outline topology
+decode !geometry[0]: Polygon requires part_offsets
 consumed 20
 case tessellated_too_few_triangle_lengths - 05100202020202320202020101330202020303340201010121020303000102
 parse ok
-decode !geometry[1]: index out of bounds
-consumed 72
+decode !1 triangle lengths for 2 polygon or mesh features, which hold one each
+consumed 76
 case tessellated_too_many_triangle_lengths - 0510020101023202010101330201010334020202010121020606000102000102
 parse ok
-decode !geometry[2]: index out of bounds
-consumed 72
+decode !2 triangle lengths for 1 polygon or mesh features, which hold one each
+consumed 68
 case tessellated_without_triangle_lengths - 0410020101023202010101330201010321020303000102
 parse ok
-decode !geometry[0]: index out of bounds
-consumed 40
+decode !triangle counts and a triangle index come as a pair
+consumed 24
 case tessellated_lines_without_triangle_lengths - 031002010101320201010321020303000102
 parse ok
-types 1: 1
-geometry_offsets -
-part_offsets 2: 0 3
-ring_offsets -
-index_buffer 3: 0 1 2
-triangle_offsets -
-vertices -
-layout Tessellated
-stride 2 features 1
-vertex 0 0 3 3
-vertex 1 !geometry[1]: part_offsets[2] out of bounds (len=2)
-consumed 28
+decode !triangle counts and a triangle index come as a pair
+consumed 20
 case tessellated_index_past_end - 05100201010232020101013302010103340201010221020303000102
 parse ok
-decode !geometry[6]: index out of bounds
+decode !2 triangles need 6 indices, but the index stream holds 3
 consumed 52
 case tessellated_shift_overflow - 051002020202023202020201013302020203033402020201012102060a0001020001ffffffff0f
 parse ok
-decode !Integer overflow
+decode !the geometry offsets end at vertex 6, but the layer holds 0 vertices
 consumed 92
 case tessellated_vertex_start_past_u32 - 0510020202020232020202010133020206ffffffff0f0134020202010121020606000102000102
 parse ok
@@ -681,18 +512,8 @@ decode !Integer overflow
 consumed 80
 case triangle_lengths_without_index - 041002010102320201010133020101033402010101
 parse ok
-types 1: 2
-geometry_offsets -
-part_offsets 2: 0 1
-ring_offsets 2: 0 3
-index_buffer -
-triangle_offsets 2: 0 1
-vertices -
-layout Plain
-stride 2 features 1
-vertex 0 0 3 3
-vertex 1 !geometry[1]: part_offsets[2] out of bounds (len=2)
-consumed 40
+decode !triangle counts and a triangle index come as a pair
+consumed 16
 case tessellated_budget 70 0510020202020232020202010133020202030434020202010221020909000102000102000203
 parse ok
 decode !memory limit exceeded: limit=70, used=68, requested=12
@@ -714,4 +535,4 @@ parse !found 1 bytes after the expected end of layer
 case trailing_stream - 0110020101003202010101
 parse !found 5 bytes after the expected end of layer
 case huge_num_values - 011002c0a8a50400
-parse !memory limit exceeded: limit=67108864, used=0, requested=72000000
+parse !a 0-byte stream cannot hold 9000000 values

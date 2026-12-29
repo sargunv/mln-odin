@@ -1,6 +1,6 @@
 # mlt_core geometry encoder goldens
 
-`encoder03.txt` holds what mlt-core 0.26.0, the version mln-rs's `Cargo.lock` pins, does with inputs of its
+`encoder03.txt` holds what mlt-core 0.29.0, the version mln-rs's `Cargo.lock` pins, does with inputs of its
 geometry encoder: staging geometries into `GeometryValues`, winding them as MVT does, and writing the v1
 geometry column. Each case starts with a `case` line, followed by the results for its geometries:
 
@@ -28,9 +28,7 @@ A config is `native` (`Profile::Native(Network::Cellular4G)`), `offline`
 that `vertex_buffer_type`) or `forced` (that encoder with a `force_stream`
 that is always true, so that empty streams are written too). Bytes are `~` when empty, lowercase hex up to 512
 bytes, else `#<len>:<FNV-1a 64 as 16 hex digits>`; an error is `!` and its
-`Display` text. `!panic` is a panic: mlt-core's `expect` when a forced Morton
-layout meets coordinates beyond the Morton range, where the Odin code returns
-`Mlt_Error_Bad_Encoder_Data_Combination`, which the test requires.
+`Display` text, as for a forced Morton layout with coordinates beyond the Morton range.
 
 The cases are hand-written edge cases (empty and degenerate geometries, rings
 whose points all lie on a line, coordinates at the `i32` extremes, the `Line`,

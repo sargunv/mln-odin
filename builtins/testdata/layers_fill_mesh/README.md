@@ -2,7 +2,7 @@
 
 ## `polygons.mlt`
 
-What mlt-core 0.26.0, the version mln-rs's `Cargo.lock` pins, writes for the layer that the test
+What mlt-core 0.29.0, the version mln-rs's `Cargo.lock` pins, writes for the layer that the test
 `layers::fill::mesh::tests::mlt_polygons_fill_with_the_triangles_the_tile_carries` of
 `crates/core/builtins/src/layers/fill/mesh_test.rs` encodes with its triangles (`tessellated_mlt`).
 The Odin test encodes the same layer with mlt_core's port of it;

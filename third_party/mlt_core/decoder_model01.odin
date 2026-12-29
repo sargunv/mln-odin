@@ -84,6 +84,7 @@ column_destroy :: proc(self: ^Column) {
 }
 
 // Column data type, as stored in the tile.
+// derive(Debug)
 Column_Type :: enum u8 {
 	Id          = 0b0000_0000,
 	Opt_Id      = 0b0000_0001,

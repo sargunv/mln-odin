@@ -265,6 +265,17 @@ geometry_values_tessellate_polygons :: proc(
 	append(offsets, total)
 }
 
+// Give a feature that is not a polygon the empty triangle run each feature of a
+// `Geometry_Layout.Tessellated` layer has.
+@(private = "file")
+geometry_values_skip_tessellation :: proc(self: ^Geometry_Values) {
+	offsets, ok := &self.triangle_offsets.?
+	if ok && self.layout == .Tessellated {
+		// A tessellated layer's offsets always start at 0.
+		append(offsets, offsets[len(offsets) - 1] if len(offsets) > 0 else 0)
+	}
+}
+
 // Adds `geom` to the layer's vertex and offset arrays.
 //
 // Takes ownership of `self` and returns it. New arrays come from `allocator`.
@@ -314,6 +325,7 @@ geometry_values_last_vertex :: proc(self: ^Geometry_Values) -> (vertex: [2]i32, 
 @(private)
 geometry_values_push_point :: proc(self: ^Geometry_Values, coord: [2]i32, allocator := context.allocator) {
 	push_vector_type(self, .Point, allocator)
+	geometry_values_skip_tessellation(self)
 	verts := get_or_insert_dynamic(&self.vertices, allocator)
 	append(verts, coord.x, coord.y)
 }
@@ -322,6 +334,7 @@ geometry_values_push_point :: proc(self: ^Geometry_Values, coord: [2]i32, alloca
 @(private)
 geometry_values_push_linestring :: proc(self: ^Geometry_Values, line: [][2]i32, allocator := context.allocator) {
 	push_vector_type(self, .Line_String, allocator)
+	geometry_values_skip_tessellation(self)
 
 	verts := get_or_insert_dynamic(&self.vertices, allocator)
 	// If ring_offsets exists (i.e., there's a Polygon in the layer),
@@ -373,6 +386,7 @@ geometry_values_init_polygon_offsets :: proc(self: ^Geometry_Values, allocator: 
 @(private)
 geometry_values_push_multi_point :: proc(self: ^Geometry_Values, points: [][2]i32, allocator := context.allocator) {
 	push_vector_type(self, .Multi_Point, allocator)
+	geometry_values_skip_tessellation(self)
 
 	verts := get_or_insert_dynamic(&self.vertices, allocator)
 	for point in points {
@@ -390,6 +404,7 @@ geometry_values_push_multi_linestring :: proc(
 	allocator := context.allocator,
 ) {
 	push_vector_type(self, .Multi_Line_String, allocator)
+	geometry_values_skip_tessellation(self)
 	count := u32(len(lines))
 
 	// An empty multi contributes no part, so it must not bring a part level into

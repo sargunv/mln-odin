@@ -2573,7 +2573,7 @@ encoder04_prop :: proc(t: ^testing.T, tk: ^Encoder04_Tokens) -> Staged_Property 
 }
 
 // `write_prop` of one column into a fresh encoder, against the meta and data
-// bytes the column adds to an mlt-core 0.26.0 layer.
+// bytes the column adds to an mlt-core 0.29.0 layer.
 @(test)
 port__encoder__property__write_prop_matches_mlt_core :: proc(t: ^testing.T) {
 	testkit.begin(t)

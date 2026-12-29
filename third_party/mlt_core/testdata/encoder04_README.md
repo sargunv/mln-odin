@@ -1,6 +1,6 @@
 # mlt_core property encoder and sort goldens
 
-`encoder04.txt` holds what mlt-core 0.26.0, the version mln-rs's `Cargo.lock`
+`encoder04.txt` holds what mlt-core 0.29.0, the version mln-rs's `Cargo.lock`
 pins, and the hilbert_2d 1.1.0 and union-find 0.4.4 crates do with inputs of the
 Hilbert curve, the feature sorts, the shared-dictionary grouping of string
 columns and the union-find under it, and the bytes one property column writes.

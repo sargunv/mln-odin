@@ -195,41 +195,37 @@ str_get :: proc(s: string, start, end: int) -> Maybe(string) {
 	return s[start:end]
 }
 
-// A string end, or a null's encoded boundary.
-strings_decode_end :: proc(end: i32) -> int {
-	return int(end) if end >= 0 else int(-i64(end) - 1)
-}
-
-// The string `lengths` and `data` hold at `idx`, or nil for a null.
-strings_entry :: proc(column: ^Parsed_Strings, idx: u32) -> Maybe(string) {
-	i := int(idx)
-	if i >= len(column.lengths) {
+// The string of the table's entry `i`, or nil past the last one.
+table_entry :: proc(table: ^String_Table, i: int) -> Maybe(string) {
+	if i >= len(table.ends) {
 		return nil
 	}
-	end := column.lengths[i]
-	if end < 0 {
-		return nil
-	}
-	start := 0 if i == 0 else strings_decode_end(column.lengths[i - 1])
-	return str_get(column.data, start, strings_decode_end(end))
+	start := 0 if i == 0 else int(table.ends[i - 1])
+	return str_get(table.corpus, start, int(table.ends[i]))
 }
 
 strings_feature_count :: proc(column: ^Parsed_Strings) -> int {
-	if codes, ok := column.codes.?; ok {
+	if codes, ok := column.rows.(String_Rows_Coded); ok {
 		return len(codes)
 	}
-	return len(column.lengths)
+	return len(column.table.ends)
 }
 
 // The value of feature `idx`, nil for a null.
-strings_value :: proc(column: ^Parsed_Strings, idx: u32) -> Maybe(string) {
-	if codes, ok := column.codes.?; ok {
-		if int(idx) >= len(codes) {
+strings_value :: proc(column: ^Parsed_Strings, idx: int) -> Maybe(string) {
+	switch rows in column.rows {
+	case String_Rows_Coded:
+		if rows[idx] == PARSED_STRINGS_NULL_CODE {
 			return nil
 		}
-		return strings_entry(column, codes[idx])
+		return table_entry(&column.table, int(rows[idx]))
+	case String_Rows_Each:
+		if presence, sparse := rows.presence.?; sparse && presence.bytes[idx / 8] & (1 << uint(idx % 8)) == 0 {
+			return nil
+		}
+		return table_entry(&column.table, idx)
 	}
-	return strings_entry(column, idx)
+	return nil
 }
 
 dump_parsed :: proc(s: ^Sink, p: ^Parsed_Layer01) {
@@ -339,11 +335,11 @@ dump_parsed :: proc(s: ^Sink, p: ^Parsed_Layer01) {
 			count := strings_feature_count(&c)
 			fmt.sbprintf(b, "prop %d str %d", k, count)
 			emit(s)
-			if codes, ok := c.codes.?; ok {
-				fmt.sbprintf(b, "dict %d:", len(c.lengths))
-				for i in 0 ..< len(c.lengths) {
+			if codes, ok := c.rows.(String_Rows_Coded); ok {
+				fmt.sbprintf(b, "dict %d:", len(c.table.ends))
+				for i in 0 ..< len(c.table.ends) {
 					strings.write_byte(b, ' ')
-					entry, _ := strings_entry(&c, u32(i)).?
+					entry, _ := table_entry(&c.table, i).?
 					esc_string(b, entry)
 				}
 				emit(s)
@@ -355,7 +351,7 @@ dump_parsed :: proc(s: ^Sink, p: ^Parsed_Layer01) {
 			}
 			fmt.sbprintf(b, "values %d:", count)
 			for i in 0 ..< count {
-				if v, ok := strings_value(&c, u32(i)).?; ok {
+				if v, ok := strings_value(&c, i).?; ok {
 					strings.write_string(b, " =")
 					esc_string(b, v)
 				} else {
@@ -364,19 +360,16 @@ dump_parsed :: proc(s: ^Sink, p: ^Parsed_Layer01) {
 			}
 			emit(s)
 		case Parsed_Shared_Dict:
-			corpus := c.data
+			corpus := c.table.corpus
 			fmt.sbprintf(b, "prop %d shared_dict %d ", k, len(corpus))
 			esc_string(b, corpus)
 			emit(s)
 			for item in c.items {
-				fmt.sbprintf(b, "item %d:", len(item.ranges))
-				for r in item.ranges {
-					span: Maybe(string)
-					if r.start >= 0 && r.end >= 0 {
-						span = str_get(corpus, int(r.start), int(r.end))
-					}
-					if _, ok := span.?; ok {
-						fmt.sbprintf(b, " %d..%d", r.start, r.end)
+				fmt.sbprintf(b, "item %d:", len(item.codes))
+				for code in item.codes {
+					if int(code) < len(c.table.ends) {
+						start := 0 if code == 0 else c.table.ends[code - 1]
+						fmt.sbprintf(b, " %d..%d", start, c.table.ends[code])
 					} else {
 						strings.write_string(b, " -")
 					}

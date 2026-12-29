@@ -1,6 +1,6 @@
 # mlt_core encoder vocabulary goldens
 
-`encoder01.txt` holds what mlt-core 0.26.0, the version mln-rs's `Cargo.lock`
+`encoder01.txt` holds what mlt-core 0.29.0, the version mln-rs's `Cargo.lock`
 pins, makes of a corpus of inputs to the encoder's vocabulary (property kinds,
 rings, layers, curve parameters, staged ids), one `<call> => <result>` line
 each:

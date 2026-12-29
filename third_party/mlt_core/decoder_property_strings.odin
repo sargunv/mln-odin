@@ -8,29 +8,74 @@ import "mln:support"
 // The code of a null value in `parsed_strings_dictionary`.
 PARSED_STRINGS_NULL_CODE :: u32(max(u32))
 
-// A string column from its per-feature ends (see `Parsed_Strings.lengths`)
-// and the bytes they index.
+// A column storing each value, one length per present feature.
 //
-// Takes ownership of `lengths`. `data` is borrowed unless `data_owned` is set,
-// when `allocator` owns it and the column frees it. Free the column with
-// `parsed_strings_destroy`.
-@(require_results)
-parsed_strings_make :: proc(
+// Takes ownership of `presence`, and of `corpus` when `corpus_owned`, from
+// `allocator`; both are freed on failure. Returns memory from `allocator`; free
+// it with `parsed_strings_destroy`.
+@(private)
+parsed_strings_plain :: proc(
 	name: string,
-	lengths: [dynamic]i32,
-	data: string,
-	data_owned := false,
+	corpus: string,
+	corpus_owned: bool,
+	lengths: []u32,
+	presence: Maybe(Bit_Slice),
+	dec: ^Decoder,
 	allocator := context.allocator,
-) -> Parsed_Strings {
-	return Parsed_Strings{name = name, lengths = lengths, data = data, data_owned = data_owned, allocator = allocator}
+) -> (
+	parsed: Parsed_Strings,
+	err: Mlt_Error,
+) {
+	presence := presence
+	bits, _ := &presence.? // Nil when every feature has a value.
+	defer if err != nil && bits != nil {
+		bit_slice_destroy(bits)
+	}
+	table := string_table_decode(corpus, corpus_owned, lengths, bits, dec, allocator) or_return
+	return Parsed_Strings{name = name, table = table, rows = String_Rows_Each{presence}}, nil
+}
+
+// A dictionary-coded column, so that a few entries repeated over many values are never copied out.
+//
+// Takes ownership of `codes`, and of `dictionary` when `dictionary_owned`, from
+// `allocator`; both are freed on failure. Returns memory from `allocator`; free
+// it with `parsed_strings_destroy`.
+@(private)
+parsed_strings_coded :: proc(
+	name: string,
+	dictionary: string,
+	dictionary_owned: bool,
+	lengths: []u32,
+	codes: [dynamic]u32,
+	presence: ^Bit_Slice,
+	dec: ^Decoder,
+	allocator := context.allocator,
+) -> (
+	parsed: Parsed_Strings,
+	err: Mlt_Error,
+) {
+	table, table_err := string_table_decode(dictionary, dictionary_owned, lengths, nil, dec, allocator)
+	if table_err != nil {
+		delete(codes)
+		return {}, table_err
+	}
+	rows, rows_err := string_table_row_codes(&table, codes, presence, dec, allocator)
+	if rows_err != nil {
+		string_table_destroy(&table)
+		return {}, rows_err
+	}
+	return Parsed_Strings{name = name, table = table, rows = String_Rows_Coded(rows)}, nil
 }
 
 @(require_results)
 parsed_strings_feature_count :: proc(self: ^Parsed_Strings) -> int {
-	if codes, ok := self.codes.?; ok {
-		return len(codes)
+	switch &rows in self.rows {
+	case String_Rows_Each:
+		return string_table_len(&self.table)
+	case String_Rows_Coded:
+		return len(rows)
 	}
-	return len(self.lengths)
+	return 0
 }
 
 // Whether each feature has a value.
@@ -38,16 +83,17 @@ parsed_strings_feature_count :: proc(self: ^Parsed_Strings) -> int {
 // Returns memory from `allocator`; free it with `delete(list, allocator)`.
 @(require_results)
 parsed_strings_presence_bools :: proc(self: ^Parsed_Strings, allocator := context.allocator) -> []bool {
-	if codes, ok := self.codes.?; ok {
-		out := make([]bool, len(codes), allocator)
-		for code, i in codes {
+	out := make([]bool, parsed_strings_feature_count(self), allocator)
+	switch &rows in self.rows {
+	case String_Rows_Each:
+		presence, sparse := &rows.presence.?
+		for &present, i in out {
+			present = !sparse || (bit_slice_get(presence, i) or_else false)
+		}
+	case String_Rows_Coded:
+		for code, i in rows {
 			out[i] = code != PARSED_STRINGS_NULL_CODE
 		}
-		return out
-	}
-	out := make([]bool, len(self.lengths), allocator)
-	for end, i in self.lengths {
-		out[i] = end >= 0
 	}
 	return out
 }
@@ -58,14 +104,22 @@ parsed_strings_presence_bools :: proc(self: ^Parsed_Strings, allocator := contex
 // borrows the tile, until the tile bytes are freed).
 @(require_results)
 parsed_strings_get :: proc(self: ^Parsed_Strings, idx: u32) -> (value: string, ok: bool) {
-	if codes, has_codes := self.codes.?; has_codes {
-		i := int(idx)
-		if i >= len(codes) {
+	idx := int(idx)
+	switch &rows in self.rows {
+	case String_Rows_Each:
+		if presence, sparse := &rows.presence.?; sparse {
+			if !(bit_slice_get(presence, idx) or_else false) {
+				return "", false
+			}
+		}
+		return string_table_get(&self.table, idx)
+	case String_Rows_Coded:
+		if idx >= len(rows) || rows[idx] == PARSED_STRINGS_NULL_CODE {
 			return "", false
 		}
-		return parsed_strings_entry(self, codes[i])
+		return string_table_get(&self.table, int(rows[idx]))
 	}
-	return parsed_strings_entry(self, idx)
+	return "", false
 }
 
 // A dictionary-coded column as its entries and the entry each value names, or
@@ -81,61 +135,32 @@ parsed_strings_dictionary :: proc(
 	codes: []u32,
 	ok: bool,
 ) {
-	c := self.codes.? or_return
-	return Parsed_Strings_Dictionary_Iter{strings = self, end = len(self.lengths)}, c[:], true
+	rows, coded := &self.rows.(String_Rows_Coded)
+	if !coded {
+		return {}, nil, false
+	}
+	return Parsed_Strings_Dictionary_Iter{table = &self.table}, rows[:], true
 }
 
 // The entries of a dictionary-coded column (`parsed_strings_dictionary`), in
 // code order. Borrowed: valid while its column is unchanged.
 Parsed_Strings_Dictionary_Iter :: struct {
-	strings: ^Parsed_Strings,
+	table: ^String_Table,
 	// The next entry to yield.
-	index:   int,
-	end:     int,
+	index: int,
 }
 
-// The next entry (empty for an entry that is null or outside the data), or
-// `ok = false` at the end.
+// The next entry, or `ok = false` at the end.
 parsed_strings_dictionary_next :: proc(it: ^Parsed_Strings_Dictionary_Iter) -> (entry: string, ok: bool) {
-	if it.index >= it.end {
-		return "", false
-	}
-	i := it.index
+	entry = string_table_get(it.table, it.index) or_return
 	it.index += 1
-	if i <= int(max(u32)) {
-		if value, present := parsed_strings_entry(it.strings, u32(i)); present {
-			return value, true
-		}
-	}
-	return "", true
+	return entry, true
 }
 
 // How many entries are left.
 @(require_results)
 parsed_strings_dictionary_len :: proc(it: ^Parsed_Strings_Dictionary_Iter) -> int {
-	return it.end - it.index
-}
-
-// The string `lengths` and `data` hold at `idx`, or `ok = false` for a null.
-@(private = "file")
-parsed_strings_entry :: proc(self: ^Parsed_Strings, idx: u32) -> (value: string, ok: bool) {
-	i := int(idx)
-
-	if i >= len(self.lengths) {
-		return "", false
-	}
-	end_raw := self.lengths[i]
-	if end_raw < 0 {
-		return "", false
-	}
-	end := int(decode_end(end_raw))
-
-	start := 0
-	if i >= 1 {
-		start = int(decode_end(self.lengths[i - 1]))
-	}
-
-	return str_get(self.data, start, end)
+	return string_table_len(it.table) - it.index
 }
 
 // Every present value, copied.
@@ -252,141 +277,16 @@ parsed_strings_equal :: proc(a, b: ^Parsed_Strings) -> bool {
 	}
 }
 
-// The byte span `start ..< end` into a dictionary or a shared dictionary's
-// corpus.
-Dict_Span :: struct {
-	start: u32,
-	end:   u32,
-}
-
-#assert(size_of(Dict_Span) == 8)
-// `resolve_dict_spans` charges this size per feature.
-#assert(size_of(Maybe(Dict_Span)) == 12)
-
-// The span a range names, or `ok = false` for `DICT_RANGE_NULL` (any negative end).
-@(private, require_results)
-decode_shared_dict_range :: proc(range: Dict_Range) -> (span: Dict_Span, ok: bool) {
-	if range.start >= 0 && range.end >= 0 {
-		return Dict_Span{u32(range.start), u32(range.end)}, true
-	}
-	return {}, false
-}
-
-// The span of each entry of a dictionary whose entries are `lengths` long,
-// back to back.
+// The strings every child names its values in, back to back.
 //
-// Returns memory from `allocator`; free it with `delete`.
-@(private)
-shared_dict_spans :: proc(
-	lengths: []u32,
-	dec: ^Decoder,
-	allocator := context.allocator,
-) -> (
-	spans: [dynamic]Dict_Span,
-	err: Mlt_Error,
-) {
-	spans = decoder_alloc(Dict_Span, dec, len(lengths), allocator) or_return
-	offset := u32(0)
-	for len_ in lengths {
-		start := offset
-		offset = intrinsics.saturating_add(offset, len_)
-		append(&spans, Dict_Span{start, offset})
-	}
-	return spans, nil
-}
-
-// The span each feature names, nil for a null: `offsets` holds an entry of
-// `dict_spans` per present feature (`presence` nil: every feature).
-//
-// Returns memory from `allocator`; free it with `delete`.
-@(private)
-resolve_dict_spans :: proc(
-	offsets: []u32,
-	presence: ^Bit_Slice,
-	dict_spans: []Dict_Span,
-	dec: ^Decoder,
-	allocator := context.allocator,
-) -> (
-	resolved: [dynamic]Maybe(Dict_Span),
-	err: Mlt_Error,
-) {
-	present_count := presence.len if presence != nil else len(offsets)
-	resolved = decoder_alloc(Maybe(Dict_Span), dec, present_count, allocator) or_return
-	defer if err != nil {
-		delete(resolved)
-		resolved = nil
-	}
-	next := 0
-
-	if presence != nil {
-		fail :: proc(presence: ^Bit_Slice, offsets: []u32) -> Mlt_Error {
-			return Mlt_Error_Presence_Value_Count_Mismatch{bit_slice_count_ones(presence, presence.len), len(offsets)}
-		}
-		for i in 0 ..< presence.len {
-			present, _ := bit_slice_get(presence, i)
-			if !present {
-				append(&resolved, nil)
-				continue
-			}
-			if next >= len(offsets) {
-				return resolved, fail(presence, offsets)
-			}
-			idx := offsets[next]
-			next += 1
-			if int(idx) >= len(dict_spans) {
-				return resolved, Mlt_Error_Dict_Index_Out_Of_Bounds{idx, len(dict_spans)}
-			}
-			append(&resolved, dict_spans[idx])
-		}
-
-		if next < len(offsets) {
-			return resolved, fail(presence, offsets)
-		}
-	} else {
-		for idx in offsets {
-			if int(idx) >= len(dict_spans) {
-				return resolved, Mlt_Error_Dict_Index_Out_Of_Bounds{idx, len(dict_spans)}
-			}
-			append(&resolved, dict_spans[idx])
-		}
-	}
-
-	return resolved, nil
-}
-
-// The text of `span` in `dict_data`, which must be in bounds and valid UTF-8.
-//
-// Borrowed: a view of `dict_data`.
-@(private = "file")
-dict_span_str :: proc(dict_data: string, span: Dict_Span) -> (value: string, err: Mlt_Error) {
-	start := int(span.start)
-	end := int(span.end)
-	// A slice of valid UTF-8 is valid itself wherever both ends fall on character boundaries.
-	if v, ok := str_get(dict_data, start, end); ok {
-		return v, nil
-	}
-	bytes := transmute([]u8)dict_data
-	if start > end || end > len(bytes) {
-		len_ := intrinsics.saturating_sub(span.end, span.start)
-		return "", Mlt_Error_Buffer_Underflow{len_, max(len(bytes) - start, 0)}
-	}
-	sub := bytes[start:end]
-	if utf8_err, ok := support.utf8_validate(sub); !ok {
-		return "", Mlt_Error_Utf8(utf8_err)
-	}
-	return string(sub), nil
-}
-
-// The corpus text `span` covers, or `ok = false` when it is out of bounds or
-// splits a character.
-//
-// Borrowed: a view of the corpus.
+// Borrowed: valid until the column is destroyed (and, for a column that
+// borrows the tile, until the tile bytes are freed).
 @(require_results)
-parsed_shared_dict_get :: proc(self: ^Parsed_Shared_Dict, span: Dict_Span) -> (value: string, ok: bool) {
-	return str_get(self.data, int(span.start), int(span.end))
+parsed_shared_dict_corpus :: proc(self: ^Parsed_Shared_Dict) -> string {
+	return self.table.corpus
 }
 
-// The bytes a copy of every child's values takes, a corpus span counted once per feature naming it.
+// The bytes a copy of every child's values takes, an entry counted once per feature naming it.
 @(private = "file")
 parsed_shared_dict_copy_bytes :: proc(self: ^Parsed_Shared_Dict) -> int {
 	total := 0
@@ -403,11 +303,10 @@ parsed_shared_dict_copy_bytes :: proc(self: ^Parsed_Shared_Dict) -> int {
 // Number of features this child spans, present or not.
 @(require_results)
 parsed_shared_dict_item_feature_count :: proc(self: ^Parsed_Shared_Dict_Item) -> int {
-	return len(self.ranges)
+	return len(self.codes)
 }
 
-// Feature `i`'s value, or `ok = false` for a null, past the end, or a span
-// the corpus does not hold.
+// Feature `i`'s value, or `ok = false` for a null or past the end.
 //
 // Borrowed: a view of `shared_dict`'s corpus.
 @(require_results)
@@ -419,11 +318,10 @@ parsed_shared_dict_item_get :: proc(
 	value: string,
 	ok: bool,
 ) {
-	if i < 0 || i >= len(self.ranges) {
+	if i < 0 || i >= len(self.codes) || self.codes[i] == PARSED_STRINGS_NULL_CODE {
 		return "", false
 	}
-	span := decode_shared_dict_range(self.ranges[i]) or_return
-	return parsed_shared_dict_get(shared_dict, span)
+	return string_table_get(&shared_dict.table, int(self.codes[i]))
 }
 
 // Plain string data from its lengths and data streams, checking their types.
@@ -438,29 +336,8 @@ raw_plain_data_make :: proc(lengths: Raw_Stream, data: Raw_Stream) -> (plain: Ra
 	return Raw_Plain_Data{lengths = lengths, data = data}, nil
 }
 
-// The data as UTF-8 and the decoded lengths.
-//
-// `data` is a view of the tile bytes; `lengths` comes from `allocator`, free
-// it with `delete`.
-raw_plain_data_decode :: proc(
-	self: Raw_Plain_Data,
-	dec: ^Decoder,
-	allocator := context.allocator,
-) -> (
-	data: string,
-	lengths: [dynamic]u32,
-	err: Mlt_Error,
-) {
-	bytes: []u8
-	bytes, lengths = raw_plain_data_decode_bytes(self, dec, allocator) or_return
-	if utf8_err, ok := support.utf8_validate(bytes); !ok {
-		delete(lengths)
-		return "", nil, Mlt_Error_Utf8(utf8_err)
-	}
-	return string(bytes), lengths, nil
-}
-
-// As `raw_plain_data_decode`, for a blob that is only valid UTF-8 once its caller reassembles it.
+// The data and the decoded lengths. The caller checks that the data is UTF-8,
+// once it has reassembled the entries.
 //
 // `data` is a view of the tile bytes; `lengths` comes from `allocator`, free
 // it with `delete`.
@@ -586,16 +463,14 @@ raw_strings_decode :: proc(
 	}
 
 	switch encoding in self.encoding {
-	case Raw_Plain_Data:
-		data, lengths := raw_plain_data_decode(encoding, dec, allocator) or_return
+	case Raw_Strings_Encoding_Plain:
+		data, lengths := raw_plain_data_decode_bytes(encoding.plain_data, dec, allocator) or_return
 		defer delete(lengths)
-		return Parsed_Strings {
-				name = self.name,
-				lengths = to_absolute_lengths(lengths[:], presence, dec, allocator) or_return,
-				data = data,
-				allocator = allocator,
-			},
-			nil
+		corpus, value_lengths := rebuild_dictionary(encoding.blob, lengths[:], data, dec) or_return
+		// The column keeps the presence bits.
+		bits := presence_bits
+		presence = nil
+		return parsed_strings_plain(self.name, corpus, false, value_lengths, bits, dec, allocator)
 	case Raw_Strings_Encoding_Dictionary:
 		data, lengths := raw_plain_data_decode_bytes(encoding.plain_data, dec, allocator) or_return
 		defer delete(lengths)
@@ -605,23 +480,14 @@ raw_strings_decode :: proc(
 			delete(offsets)
 			return {}, rebuild_err
 		}
-		return decode_dictionary_strings(self.name, dict_lengths, offsets, presence, dictionary, false, dec, allocator)
+		return parsed_strings_coded(self.name, dictionary, false, dict_lengths, offsets, presence, dec, allocator)
 	case Raw_Fsst_Data:
-		data, dict_lens := raw_fsst_data_decode(encoding, dec, allocator) or_return
-		defer delete(dict_lens)
-		absolute, absolute_err := to_absolute_lengths(dict_lens[:], presence, dec, allocator)
-		if absolute_err != nil {
-			delete(data, allocator)
-			return {}, absolute_err
-		}
-		return Parsed_Strings {
-				name = self.name,
-				lengths = absolute,
-				data = data,
-				data_owned = true,
-				allocator = allocator,
-			},
-			nil
+		data, lengths := raw_fsst_data_decode(encoding, dec, allocator) or_return
+		defer delete(lengths)
+		// The column keeps the presence bits.
+		bits := presence_bits
+		presence = nil
+		return parsed_strings_plain(self.name, data, true, lengths[:], bits, dec, allocator)
 	case Raw_Strings_Encoding_Fsst_Dictionary:
 		data, lengths := raw_fsst_data_decode_bytes(encoding.fsst_data, dec, allocator) or_return
 		defer delete(lengths)
@@ -649,61 +515,9 @@ raw_strings_decode :: proc(
 			}
 			dictionary, dict_lengths = strings.clone(rebuilt, allocator), rebuilt_lengths
 		}
-		return decode_dictionary_strings(self.name, dict_lengths, offsets, presence, dictionary, true, dec, allocator)
+		return parsed_strings_coded(self.name, dictionary, true, dict_lengths, offsets, presence, dec, allocator)
 	}
 	return
-}
-
-// Each feature's end in the values' bytes, from the present values' lengths
-// (see `Parsed_Strings.lengths`).
-//
-// Returns memory from `allocator`; free it with `delete`.
-@(private = "file")
-to_absolute_lengths :: proc(
-	lengths: []u32,
-	presence: ^Bit_Slice,
-	dec: ^Decoder,
-	allocator := context.allocator,
-) -> (
-	absolute: [dynamic]i32,
-	err: Mlt_Error,
-) {
-	capacity := presence.len if presence != nil else len(lengths)
-	absolute = decoder_alloc(i32, dec, capacity, allocator) or_return
-	defer if err != nil {
-		delete(absolute)
-		absolute = nil
-	}
-	next := 0
-	end := i32(0)
-	if presence != nil {
-		for i in 0 ..< presence.len {
-			present, _ := bit_slice_get(presence, i)
-			if present {
-				if next >= len(lengths) {
-					return absolute, Mlt_Error_Presence_Value_Count_Mismatch{presence.len, len(lengths)}
-				}
-				len_ := lengths[next]
-				next += 1
-				end = checked_absolute_end(end, len_) or_return
-				append(&absolute, end)
-			} else {
-				append(&absolute, encode_null_end(end))
-			}
-		}
-		if next < len(lengths) {
-			return absolute, Mlt_Error_Presence_Value_Count_Mismatch {
-				bit_slice_count_ones(presence, presence.len),
-				len(lengths),
-			}
-		}
-	} else {
-		for len_ in lengths {
-			end = checked_absolute_end(end, len_) or_return
-			append(&absolute, end)
-		}
-	}
-	return absolute, nil
 }
 
 // Turn a dictionary blob into its entries back to back with one length each, whatever its layout.
@@ -733,125 +547,6 @@ rebuild_dictionary :: proc(
 	return "", nil, nil
 }
 
-// A dictionary-coded column as its dictionary and one code per value, so that a few entries
-// repeated over many values are never copied out.
-//
-// Takes ownership of `offsets`, and of `dict_data` when `dict_data_owned`, from
-// `allocator`; both are freed on failure. Returns memory from `allocator`; free
-// it with `parsed_strings_destroy`.
-@(private)
-decode_dictionary_strings :: proc(
-	name: string,
-	dict_lengths: []u32,
-	offsets: [dynamic]u32,
-	presence: ^Bit_Slice,
-	dict_data: string,
-	dict_data_owned: bool,
-	dec: ^Decoder,
-	allocator := context.allocator,
-) -> (
-	parsed: Parsed_Strings,
-	err: Mlt_Error,
-) {
-	codes_taken := false
-	defer if !codes_taken {
-		delete(offsets)
-	}
-	defer if err != nil && dict_data_owned {
-		delete(dict_data, allocator)
-	}
-
-	lengths := decoder_alloc(i32, dec, len(dict_lengths), allocator) or_return
-	defer if err != nil {
-		delete(lengths)
-	}
-	end := i32(0)
-	for len_ in dict_lengths {
-		start := end
-		end = checked_absolute_end(end, len_) or_return
-		dict_span_str(dict_data, Dict_Span{unsigned_abs_i32(start), unsigned_abs_i32(end)}) or_return
-		append(&lengths, end)
-	}
-	entries := u32(min(len(dict_lengths), int(max(u32))))
-	entry :: proc(idx: u32, entries: u32, dict_len: int) -> (u32, Mlt_Error) {
-		if idx < entries {
-			return idx, nil
-		}
-		return 0, Mlt_Error_Dict_Index_Out_Of_Bounds{idx, dict_len}
-	}
-	codes: [dynamic]u32
-	if presence != nil {
-		fail :: proc(presence: ^Bit_Slice, offsets: []u32) -> Mlt_Error {
-			return Mlt_Error_Presence_Value_Count_Mismatch{bit_slice_count_ones(presence, presence.len), len(offsets)}
-		}
-		codes = decoder_alloc(u32, dec, presence.len, allocator) or_return
-		defer if err != nil {
-			delete(codes)
-		}
-		next := 0
-		for i in 0 ..< presence.len {
-			present, _ := bit_slice_get(presence, i)
-			if present {
-				if next >= len(offsets) {
-					return {}, fail(presence, offsets[:])
-				}
-				idx := offsets[next]
-				next += 1
-				append(&codes, entry(idx, entries, len(dict_lengths)) or_return)
-			} else {
-				append(&codes, PARSED_STRINGS_NULL_CODE)
-			}
-		}
-		if next < len(offsets) {
-			return {}, fail(presence, offsets[:])
-		}
-	} else {
-		for idx in offsets {
-			entry(idx, entries, len(dict_lengths)) or_return
-		}
-		codes = offsets
-		codes_taken = true
-	}
-	return Parsed_Strings {
-			name = name,
-			lengths = lengths,
-			data = dict_data,
-			data_owned = dict_data_owned,
-			codes = codes,
-			allocator = allocator,
-		},
-		nil
-}
-
-// The end a null leaves behind: `-end - 1`, so the next value still finds its start.
-@(private)
-encode_null_end :: proc(end: i32) -> i32 {
-	return -end - 1
-}
-
-@(private = "file")
-decode_end :: proc(end: i32) -> u32 {
-	if end >= 0 {
-		return u32(end)
-	}
-	return u32(-i64(end) - 1)
-}
-
-// The end after a value of `byte_len` bytes that starts at `current_end`.
-@(private)
-checked_string_end :: proc(current_end: i32, byte_len: int) -> (end: i32, err: Mlt_Error) {
-	len_u32 := try_from_int(u32(byte_len), byte_len >= 0 && byte_len <= int(max(u32))) or_return
-	return checked_absolute_end(current_end, len_u32)
-}
-
-// `current_end + delta`, or an error when it does not fit an `i32`.
-@(private)
-checked_absolute_end :: proc(current_end: i32, delta: u32) -> (end: i32, err: Mlt_Error) {
-	delta_i32 := try_from_int(i32(delta), delta <= u32(max(i32))) or_return
-	sum, overflow := intrinsics.overflow_add(current_end, delta_i32)
-	return maybe_or_overflow(sum, !overflow)
-}
-
 // Decode a shared-dictionary column into its decoded form.
 //
 // Takes ownership of `self` (its children array is freed). The corpus
@@ -867,100 +562,58 @@ raw_shared_dict_decode :: proc(
 	err: Mlt_Error,
 ) {
 	defer delete(self.children)
-	data: string
-	data_owned := false
-	dict_spans: [dynamic]Dict_Span
+	table: String_Table
 	switch encoding in self.encoding {
 	case Raw_Plain_Data:
 		blob, lengths := raw_plain_data_decode_bytes(encoding, dec, allocator) or_return
 		defer delete(lengths)
 		entries, entry_lengths := rebuild_dictionary(self.dict, lengths[:], blob, dec) or_return
-		dict_spans = shared_dict_spans(entry_lengths, dec, allocator) or_return
-		data = entries
+		table = string_table_decode(entries, false, entry_lengths, nil, dec, allocator) or_return
 	case Raw_Fsst_Data:
 		blob, lengths := raw_fsst_data_decode_bytes(encoding, dec, allocator) or_return
 		defer delete(lengths)
-		defer if err != nil {
+		entries, entry_lengths, rebuild_err := rebuild_dictionary(self.dict, lengths[:], blob[:], dec)
+		if rebuild_err != nil {
 			delete(blob)
+			return {}, rebuild_err
 		}
-		// `entries` views the decompressed corpus, which the result keeps.
-		entries, entry_lengths := rebuild_dictionary(self.dict, lengths[:], blob[:], dec) or_return
-		dict_spans = shared_dict_spans(entry_lengths, dec, allocator) or_return
-		data, data_owned = entries, true
+		// `entries` views the decompressed corpus, which the table keeps.
+		table = string_table_decode(entries, true, entry_lengths, nil, dec, allocator) or_return
 	}
-	defer delete(dict_spans)
 
 	parsed = Parsed_Shared_Dict {
-		prefix     = self.name,
-		data       = data,
-		data_owned = data_owned,
-		items      = make([dynamic]Parsed_Shared_Dict_Item, 0, len(self.children), allocator),
-		allocator  = allocator,
+		prefix = self.name,
+		table  = table,
+		items  = make([dynamic]Parsed_Shared_Dict_Item, 0, len(self.children), allocator),
 	}
 	defer if err != nil {
 		parsed_shared_dict_destroy(&parsed)
 	}
 	for child in self.children {
 		offsets := raw_stream_decode_ints(u32, child.data, dec, allocator) or_return
-		defer delete(offsets)
-		presence_bits := raw_presence_decode_bits(child.presence, dec, allocator) or_return
+		presence_bits, presence_err := raw_presence_decode_bits(child.presence, dec, allocator)
+		if presence_err != nil {
+			delete(offsets)
+			return parsed, presence_err
+		}
 		presence, _ := &presence_bits.?
 		defer if presence != nil {
 			bit_slice_destroy(presence)
 		}
-		resolved := resolve_dict_spans(offsets[:], presence, dict_spans[:], dec, allocator) or_return
-		defer delete(resolved)
-		ranges := make([dynamic]Dict_Range, 0, len(resolved), allocator)
-		defer if err != nil {
-			delete(ranges)
-		}
-		for span in resolved {
-			range := DICT_RANGE_NULL
-			if s, ok := span.?; ok {
-				range = encode_shared_dict_range(s.start, s.end) or_return
-			}
-			append(&ranges, range)
-		}
-		append(&parsed.items, Parsed_Shared_Dict_Item{suffix = child.name, ranges = ranges})
+		codes := string_table_row_codes(&parsed.table, offsets, presence, dec, allocator) or_return
+		append(&parsed.items, Parsed_Shared_Dict_Item{suffix = child.name, codes = codes})
 	}
 
 	// Corpus size is only known after decompression; charge after.
-	bytes := maybe_or_overflow(u32(len(parsed.data)), len(parsed.data) <= int(max(u32))) or_return
+	bytes := maybe_or_overflow(u32(len(table.corpus)), len(table.corpus) <= int(max(u32))) or_return
 	for &item in parsed.items {
-		size := len(item.ranges) * size_of(Dict_Range)
+		size := len(item.codes) * size_of(u32)
 		n := maybe_or_overflow(u32(size), size <= int(max(u32))) or_return
 		sum, overflow := intrinsics.overflow_add(bytes, n)
 		bytes = maybe_or_overflow(sum, !overflow) or_return
 	}
 	decoder_consume(dec, bytes) or_return
 	return parsed, nil
-}
-
-// The range a span is stored as, or an error when an end does not fit an `i32`.
-@(private)
-encode_shared_dict_range :: proc(start: u32, end: u32) -> (range: Dict_Range, err: Mlt_Error) {
-	start_i32 := try_from_int(i32(start), start <= u32(max(i32))) or_return
-	end_i32 := try_from_int(i32(end), end <= u32(max(i32))) or_return
-	return Dict_Range{start = start_i32, end = end_i32}, nil
-}
-
-// The text between two byte offsets, or `ok = false` unless `start <= end <=
-// len(s)` and both fall on character boundaries.
-@(private = "file")
-str_get :: proc(s: string, start, end: int) -> (value: string, ok: bool) {
-	if start < 0 || start > end || end > len(s) {
-		return "", false
-	}
-	if !support.is_char_boundary(s, start) || !support.is_char_boundary(s, end) {
-		return "", false
-	}
-	return s[start:end], true
-}
-
-// The magnitude of `x`, also of `min(i32)`.
-@(private = "file")
-unsigned_abs_i32 :: proc(x: i32) -> u32 {
-	return u32(abs(i64(x)))
 }
 
 // `total + size`, saturating.

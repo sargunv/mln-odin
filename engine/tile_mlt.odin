@@ -949,7 +949,7 @@ when FEATURE_MLT {
 			case mlt_core.Parsed_Shared_Dict:
 				// Share one owned corpus across all child columns instead
 				// of copying string bytes per feature per child column.
-				raw_corpus := s.data
+				raw_corpus := mlt_core.parsed_shared_dict_corpus(&s)
 				corpus := support.shared_string_create(raw_corpus, allocator)
 				defer support.arc_release(corpus)
 				corpus_base := uintptr(raw_data(raw_corpus))
@@ -1271,11 +1271,10 @@ when FEATURE_MLT {
 		return result, nil
 	}
 
-	// The triangles of the tessellated polygons: each polygon and
-	// multi-polygon takes the next count of triangles from the index
-	// buffer. A feature whose triangles name a vertex it doesn't have, or
-	// that the counts run out before, has none. nil for a layer without an index
-	// buffer or counts. Returns memory from `allocator`; free it with
+	// The triangles of the tessellated polygons.
+	// The triangle offsets give every feature a run of the index buffer, an empty one for a point or a line.
+	// A polygon gets no triangles if its run is missing or names a vertex outside the polygon.
+	// nil for a layer without an index buffer or offsets. Returns memory from `allocator`; free it with
 	// `triangles_destroy`.
 	@(private = "file", require_results)
 	layer_triangles :: proc(self: ^Mlt_Layer, allocator := context.allocator) -> Maybe(Triangles) {
@@ -1284,28 +1283,25 @@ when FEATURE_MLT {
 		if !has_indices {
 			return nil
 		}
-		triangle_offsets, has_counts := values.triangle_offsets.?
-		if !has_counts {
+		triangle_offsets, has_offsets := values.triangle_offsets.?
+		if !has_offsets {
 			return nil
 		}
-		indices, counts := index_buffer[:], triangle_offsets[:]
+		indices, offsets := index_buffer[:], triangle_offsets[:]
 		rebased := make([dynamic]u32, 0, len(indices), allocator)
 		of_feature := make([dynamic]Maybe(support.Range(int)), mlt_layer_len(self), allocator)
 		ring_lens := make([dynamic][2]u32, allocator)
 		defer delete(ring_lens)
 		ring_shifts := make([dynamic][2]u32, allocator)
 		defer delete(ring_shifts)
-		// The next of the runs `counts[run]..counts[run + 1]`.
-		run := 0
 		for t, index in values.vector_types {
 			if t != .Polygon && t != .Multi_Polygon {
 				continue
 			}
-			if run + 1 >= len(counts) {
+			if index + 1 >= len(offsets) {
 				break
 			}
-			from, to := int(counts[run]) * 3, int(counts[run + 1]) * 3
-			run += 1
+			from, to := int(offsets[index]) * 3, int(offsets[index + 1]) * 3
 			if from > to || to > len(indices) {
 				break
 			}

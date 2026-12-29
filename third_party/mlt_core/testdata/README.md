@@ -1,6 +1,6 @@
 # mlt_core goldens
 
-What mlt-core 0.26.0, the version mln-rs's `Cargo.lock` pins, reads with its
+What mlt-core 0.29.0, the version mln-rs's `Cargo.lock` pins, reads with its
 `Parser` and `Layer::decode_all`, built with mln-rs's features (`decoding`, plus
 `full-encoding` for the oracle's own writer). `decoder_model01_test.odin` reads
 the same bytes through this package and compares the dumps below.

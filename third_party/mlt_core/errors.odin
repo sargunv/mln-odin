@@ -11,7 +11,7 @@ import serde_json "mln:third_party/serde_json"
 
 // An error decoding, parsing or encoding a tile; nil is success.
 //
-// Text that a variant carries lives in temp memory or is a constant.
+// Text that a variant carries is a constant, a view of the tile or in temp memory.
 Mlt_Error :: union {
 	Mlt_Error_Data_Width_Mismatch,
 	Mlt_Error_Dict_Index_Out_Of_Bounds,
@@ -36,6 +36,10 @@ Mlt_Error :: union {
 	Mlt_Error_Not_Decoded,
 	Mlt_Error_Not_Encoded,
 	Mlt_Error_Parsing_Column_Type,
+	Mlt_Error_Column_Length_Mismatch,
+	Mlt_Error_String_Past_Corpus,
+	Mlt_Error_String_Splits_Char,
+	Mlt_Error_Shared_Dict_Child_Not_String,
 	Mlt_Error_Parsing_Encoding_Byte,
 	Mlt_Error_Eight_Bit_Needs_V2,
 	Mlt_Error_Partial_Vertex,
@@ -43,6 +47,7 @@ Mlt_Error :: union {
 	Mlt_Error_Parsing_Physical_Encoding,
 	Mlt_Error_Parsing_Stream_Type,
 	Mlt_Error_Trailing_Layer_Data,
+	Mlt_Error_Duplicate_Layer_Name,
 	Mlt_Error_Unable_To_Take,
 	Mlt_Error_Unexpected_Stream_Type,
 	Mlt_Error_Unexpected_Stream_Type2,
@@ -53,6 +58,7 @@ Mlt_Error :: union {
 	Mlt_Error_Bad_Encoder_Data_Combination,
 	Mlt_Error_Missing_Explicit_Encoder,
 	Mlt_Error_Buffer_Underflow,
+	Mlt_Error_Var_Int_Overflow,
 	Mlt_Error_Fast_Pfor_Decode,
 	// An RLE run length that does not fit an `int`.
 	i128,
@@ -73,10 +79,12 @@ Mlt_Error :: union {
 	Mlt_Error_Memory_Limit_Exceeded,
 	Mlt_Error_Not_Implemented,
 	Mlt_Error_Hilbert_Dictionary_In_V2,
+	Mlt_Error_Empty_Morton_Dictionary,
 	Mlt_Error_Unsupported_Property_Encoder_Combination,
 	Mlt_Error_Mixed_Property_Types,
 	Mlt_Error_Shared_Dict_Requires_Streams,
 	Mlt_Error_Unsupported_String_Stream_Count,
+	Mlt_Error_Fsst_String_Without_Offsets,
 	Mlt_Error_Tried_To_Encode_Optional_Struct,
 	Mlt_Error_Encoding_Instruction_Count_Mismatch,
 	Mlt_Error_Unexpected_Struct_Child_Count,
@@ -85,6 +93,10 @@ Mlt_Error :: union {
 	Mlt_Error_Unsupported_Physical_Encoding_For_Type,
 	Mlt_Error_Vertex_Morton_Not_Compatible_With_Extent,
 	Mlt_Error_Invalid_Morton_Bits,
+	Mlt_Error_Invalid_Morton_Shift,
+	Mlt_Error_Morton_Stream_Not_Morton_Delta,
+	Mlt_Error_Morton_Delta_Outside_Morton_Stream,
+	Mlt_Error_Morton_Dictionary_Without_Offsets,
 	Mlt_Error_Bad_Mvt_Geometry,
 	Mlt_Error_Geometry_Index_Out_Of_Bounds,
 	Mlt_Error_Geometry_Out_Of_Bounds,
@@ -92,9 +104,19 @@ Mlt_Error :: union {
 	Mlt_Error_No_Geometry_Offsets,
 	Mlt_Error_No_Part_Offsets,
 	Mlt_Error_No_Ring_Offsets,
+	Mlt_Error_Polygon_Without_Rings,
 	Mlt_Error_Unexpected_Offset_Combination,
 	Mlt_Error_Ring_Lengths_Without_Part_Lengths,
+	Mlt_Error_Triangle_Length_Count,
 	Mlt_Error_Non_Polygon_Without_Outlines,
+	Mlt_Error_Unpaired_Triangle_Streams,
+	Mlt_Error_Triangle_Index_Past_Feature,
+	Mlt_Error_Offsets_Past_Vertices,
+	Mlt_Error_Point_Vertex_Count,
+	Mlt_Error_Count_Past_Payload,
+	Mlt_Error_Presence_Past_Input,
+	Mlt_Error_Lengths_Not_Consumed,
+	Mlt_Error_Triangle_Index_Count,
 	Mlt_Error_Fast_Pfor,
 	Io_Error,
 	serde_json.Error,
@@ -208,6 +230,29 @@ Mlt_Error_Not_Encoded :: struct {}
 // An unknown column type code.
 Mlt_Error_Parsing_Column_Type :: distinct u8
 
+// A column whose value count is not its layer's feature count.
+Mlt_Error_Column_Length_Mismatch :: struct {
+	name:     string,
+	count:    int,
+	features: int,
+}
+
+// A string that ends past its corpus of `len` bytes.
+Mlt_Error_String_Past_Corpus :: struct {
+	index: int,
+	end:   u32,
+	len:   int,
+}
+
+// A string that ends inside a character of its corpus.
+Mlt_Error_String_Splits_Char :: struct {
+	index: int,
+	end:   u32,
+}
+
+// A shared dictionary child of this type, which is not a string column's.
+Mlt_Error_Shared_Dict_Child_Not_String :: distinct Column_Type
+
 // An unknown v2 stream encoding byte.
 Mlt_Error_Parsing_Encoding_Byte :: distinct u8
 
@@ -232,6 +277,9 @@ Mlt_Error_Parsing_Stream_Type :: distinct u8
 
 // Bytes after the expected end of a layer.
 Mlt_Error_Trailing_Layer_Data :: distinct int
+
+// Two v2 layers of one name.
+Mlt_Error_Duplicate_Layer_Name :: distinct string
 
 // The input ends before the byte count needed.
 Mlt_Error_Unable_To_Take :: distinct u32
@@ -279,6 +327,9 @@ Mlt_Error_Buffer_Underflow :: struct {
 	needed:    u32,
 	remaining: int,
 }
+
+// A varint that does not fit in this many bits.
+Mlt_Error_Var_Int_Overflow :: distinct u32
 
 // FastPFor decoded `actual` values where `expected` were expected.
 Mlt_Error_Fast_Pfor_Decode :: struct {
@@ -351,6 +402,9 @@ Mlt_Error_Not_Implemented :: distinct string
 // A Hilbert vertex dictionary in v2.
 Mlt_Error_Hilbert_Dictionary_In_V2 :: struct {}
 
+// A Morton vertex dictionary without a vertex.
+Mlt_Error_Empty_Morton_Dictionary :: struct {}
+
 // A property value and encoder that do not combine.
 Mlt_Error_Unsupported_Property_Encoder_Combination :: struct {
 	property: string,
@@ -368,6 +422,9 @@ Mlt_Error_Shared_Dict_Requires_Streams :: distinct int
 
 // A string column of an unsupported stream count.
 Mlt_Error_Unsupported_String_Stream_Count :: distinct int
+
+// A v1 FSST string column without its `Offset/String` stream.
+Mlt_Error_Fsst_String_Without_Offsets :: struct {}
 
 // An optional struct.
 Mlt_Error_Tried_To_Encode_Optional_Struct :: struct {}
@@ -405,6 +462,18 @@ Mlt_Error_Vertex_Morton_Not_Compatible_With_Extent :: struct {
 
 // A Morton stream of more than 16 bits.
 Mlt_Error_Invalid_Morton_Bits :: distinct u32
+
+// A Morton stream that shifts by more than 2^31 - 1.
+Mlt_Error_Invalid_Morton_Shift :: distinct u32
+
+// A `Data(Morton)` stream whose logical encoding is not `MortonDelta`.
+Mlt_Error_Morton_Stream_Not_Morton_Delta :: distinct Logical_Encoding
+
+// `MortonDelta` codes in a stream of another type than `Data(Morton)`.
+Mlt_Error_Morton_Delta_Outside_Morton_Stream :: distinct Stream_Type
+
+// A Morton vertex dictionary without the offsets that index it.
+Mlt_Error_Morton_Dictionary_Without_Offsets :: struct {}
 
 // An MVT geometry error.
 Mlt_Error_Bad_Mvt_Geometry :: distinct string
@@ -445,6 +514,9 @@ Mlt_Error_No_Ring_Offsets :: struct {
 	type:  Geometry_Type,
 }
 
+// The index of a geometry whose polygon has no rings.
+Mlt_Error_Polygon_Without_Rings :: distinct int
+
 // An unexpected offset combination for this geometry type.
 Mlt_Error_Unexpected_Offset_Combination :: struct {
 	index: int,
@@ -454,10 +526,62 @@ Mlt_Error_Unexpected_Offset_Combination :: struct {
 // Ring lengths without part lengths.
 Mlt_Error_Ring_Lengths_Without_Part_Lengths :: struct {}
 
+// A count of triangle lengths other than one per polygon or mesh feature.
+Mlt_Error_Triangle_Length_Count :: struct {
+	lengths:  int,
+	features: int,
+}
+
 // A geometry of this type, which needs outlines, in a triangles-only layer.
 Mlt_Error_Non_Polygon_Without_Outlines :: struct {
 	index: int,
 	type:  Geometry_Type,
+}
+
+// Triangle counts without a triangle index, or the reverse.
+Mlt_Error_Unpaired_Triangle_Streams :: struct {}
+
+// A triangle index past the vertices of its feature.
+Mlt_Error_Triangle_Index_Past_Feature :: struct {
+	feature: int,
+	index:   u32,
+	count:   int,
+}
+
+// Geometry offsets that do not end at the layer's last vertex.
+Mlt_Error_Offsets_Past_Vertices :: struct {
+	end:   int,
+	count: int,
+}
+
+// A layer of points without offsets whose vertex count is not its feature count.
+Mlt_Error_Point_Vertex_Count :: struct {
+	features: int,
+	count:    int,
+}
+
+// A stream that declares more values than its payload can hold.
+Mlt_Error_Count_Past_Payload :: struct {
+	count: u32,
+	bytes: int,
+}
+
+// More byte-RLE presence bits than the bytes left can hold.
+Mlt_Error_Presence_Past_Input :: struct {
+	count: u32,
+	bytes: int,
+}
+
+// A length stream of which the geometry reads only `used` lengths.
+Mlt_Error_Lengths_Not_Consumed :: struct {
+	used: int,
+	len:  int,
+}
+
+// An index stream that does not hold three indices per triangle.
+Mlt_Error_Triangle_Index_Count :: struct {
+	triangles: u32,
+	indices:   int,
 }
 
 Mlt_Error_Fast_Pfor :: distinct fastpfor.Fast_PFor_Error
@@ -596,6 +720,16 @@ mlt_error_format :: proc(b: ^strings.Builder, err: Mlt_Error) {
 		strings.write_string(b, "decoded data is not in encoded form")
 	case Mlt_Error_Parsing_Column_Type:
 		fmt.sbprintf(b, "error parsing column type: code=%d", u8(e))
+	case Mlt_Error_Column_Length_Mismatch:
+		fmt.sbprintf(b, "column %s holds %d values, but the layer has %d features", e.name, e.count, e.features)
+	case Mlt_Error_String_Past_Corpus:
+		fmt.sbprintf(b, "string %d ends at byte %d, past the %d-byte corpus", e.index, e.end, e.len)
+	case Mlt_Error_String_Splits_Char:
+		fmt.sbprintf(b, "string %d ends at byte %d, inside a character", e.index, e.end)
+	case Mlt_Error_Shared_Dict_Child_Not_String:
+		strings.write_string(b, "a shared dictionary child of type ")
+		strings.write_string(b, column_type_debug_names[Column_Type(e)])
+		strings.write_string(b, " is not a string column")
 	case Mlt_Error_Parsing_Encoding_Byte:
 		fmt.sbprintf(b, "error parsing v2 stream encoding byte: 0x%02X", u8(e))
 	case Mlt_Error_Eight_Bit_Needs_V2:
@@ -610,6 +744,8 @@ mlt_error_format :: proc(b: ^strings.Builder, err: Mlt_Error) {
 		fmt.sbprintf(b, "error parsing stream type: code=%d", u8(e))
 	case Mlt_Error_Trailing_Layer_Data:
 		fmt.sbprintf(b, "found %d bytes after the expected end of layer", int(e))
+	case Mlt_Error_Duplicate_Layer_Name:
+		fmt.sbprintf(b, "two v2 layers are named %s", string(e))
 	case Mlt_Error_Unable_To_Take:
 		fmt.sbprintf(b, "unexpected end of input (unable to take %d bytes)", u32(e))
 	case Mlt_Error_Unexpected_Stream_Type:
@@ -645,6 +781,8 @@ mlt_error_format :: proc(b: ^strings.Builder, err: Mlt_Error) {
 		strings.write_string(b, "StagedLayer::encode_explicit requires Encoder.explicit to be Some(_)")
 	case Mlt_Error_Buffer_Underflow:
 		fmt.sbprintf(b, "buffer underflow: needed %d bytes, but only %d remain", e.needed, e.remaining)
+	case Mlt_Error_Var_Int_Overflow:
+		fmt.sbprintf(b, "varint does not fit in %d bits", u32(e))
 	case Mlt_Error_Fast_Pfor_Decode:
 		fmt.sbprintf(b, "FastPFor decode failed: expected=%d got=%d", e.expected, e.actual)
 	case i128:
@@ -683,6 +821,8 @@ mlt_error_format :: proc(b: ^strings.Builder, err: Mlt_Error) {
 		fmt.sbprintf(b, "not implemented: %s", string(e))
 	case Mlt_Error_Hilbert_Dictionary_In_V2:
 		strings.write_string(b, "v2 has no Hilbert vertex dictionary, only a Morton one")
+	case Mlt_Error_Empty_Morton_Dictionary:
+		strings.write_string(b, "a Morton vertex dictionary needs at least one vertex")
 	case Mlt_Error_Unsupported_Property_Encoder_Combination:
 		strings.write_string(b, "unsupported property value and encoder combination: ")
 		support.write_rust_debug_str(b, e.property)
@@ -694,6 +834,8 @@ mlt_error_format :: proc(b: ^strings.Builder, err: Mlt_Error) {
 		fmt.sbprintf(b, "shared dictionary requires at least 2 streams, got %d", int(e))
 	case Mlt_Error_Unsupported_String_Stream_Count:
 		fmt.sbprintf(b, "unsupported string stream count (expected between 2 and 5): %d", int(e))
+	case Mlt_Error_Fsst_String_Without_Offsets:
+		strings.write_string(b, "v1 FSST string column of 4 streams has no `Offset/String` stream")
 	case Mlt_Error_Tried_To_Encode_Optional_Struct:
 		strings.write_string(b, "Structs are not allowed to be optional")
 	case Mlt_Error_Encoding_Instruction_Count_Mismatch:
@@ -723,6 +865,17 @@ mlt_error_format :: proc(b: ^strings.Builder, err: Mlt_Error) {
 		)
 	case Mlt_Error_Invalid_Morton_Bits:
 		fmt.sbprintf(b, "Morton stream uses %d bits, but at most 16 bits are supported", u32(e))
+	case Mlt_Error_Invalid_Morton_Shift:
+		fmt.sbprintf(b, "Morton stream shifts by %d, but the shift is at most 2^31 - 1", u32(e))
+	case Mlt_Error_Morton_Stream_Not_Morton_Delta:
+		strings.write_string(b, "a Data(Morton) stream holds ")
+		logical_encoding_debug_format(b, Logical_Encoding(e))
+		strings.write_string(b, " values, but a Morton dictionary holds MortonDelta codes")
+	case Mlt_Error_Morton_Delta_Outside_Morton_Stream:
+		strings.write_string(b, "MortonDelta codes belong in a Data(Morton) stream, not ")
+		stream_type_debug_format(b, Stream_Type(e))
+	case Mlt_Error_Morton_Dictionary_Without_Offsets:
+		strings.write_string(b, "a Morton vertex dictionary needs an Offset(Vertex) stream to index it")
 	case Mlt_Error_Bad_Mvt_Geometry:
 		fmt.sbprintf(b, "MVT error: %s", string(e))
 	case Mlt_Error_Geometry_Index_Out_Of_Bounds:
@@ -737,6 +890,8 @@ mlt_error_format :: proc(b: ^strings.Builder, err: Mlt_Error) {
 		fmt.sbprintf(b, "geometry[%d]: %s requires part_offsets", e.index, geometry_type_debug_names[e.type])
 	case Mlt_Error_No_Ring_Offsets:
 		fmt.sbprintf(b, "geometry[%d]: %s requires ring_offsets", e.index, geometry_type_debug_names[e.type])
+	case Mlt_Error_Polygon_Without_Rings:
+		fmt.sbprintf(b, "geometry[%d]: polygon has no rings", int(e))
 	case Mlt_Error_Unexpected_Offset_Combination:
 		fmt.sbprintf(
 			b,
@@ -746,12 +901,53 @@ mlt_error_format :: proc(b: ^strings.Builder, err: Mlt_Error) {
 		)
 	case Mlt_Error_Ring_Lengths_Without_Part_Lengths:
 		strings.write_string(b, "geometry: ring lengths without part lengths")
+	case Mlt_Error_Triangle_Length_Count:
+		fmt.sbprintf(
+			b,
+			"%d triangle lengths for %d polygon or mesh features, which hold one each",
+			e.lengths,
+			e.features,
+		)
 	case Mlt_Error_Non_Polygon_Without_Outlines:
 		fmt.sbprintf(
 			b,
 			"geometry[%d]: %s requires outlines, which a triangles-only layer does not store",
 			e.index,
 			geometry_type_debug_names[e.type],
+		)
+	case Mlt_Error_Unpaired_Triangle_Streams:
+		strings.write_string(b, "triangle counts and a triangle index come as a pair")
+	case Mlt_Error_Triangle_Index_Past_Feature:
+		fmt.sbprintf(
+			b,
+			"geometry[%d]: triangle index %d is past the feature's %d vertices",
+			e.feature,
+			e.index,
+			e.count,
+		)
+	case Mlt_Error_Offsets_Past_Vertices:
+		fmt.sbprintf(b, "the geometry offsets end at vertex %d, but the layer holds %d vertices", e.end, e.count)
+	case Mlt_Error_Point_Vertex_Count:
+		fmt.sbprintf(
+			b,
+			"%d features without offsets or triangles need %d vertices, but the layer holds %d",
+			e.features,
+			e.features,
+			e.count,
+		)
+	case Mlt_Error_Count_Past_Payload:
+		fmt.sbprintf(b, "a %d-byte stream cannot hold %d values", e.bytes, e.count)
+	case Mlt_Error_Presence_Past_Input:
+		fmt.sbprintf(b, "%d byte-RLE presence bits need more than the %d bytes left", e.count, e.bytes)
+	case Mlt_Error_Lengths_Not_Consumed:
+		fmt.sbprintf(b, "a length stream holds %d lengths, but the geometry reads %d of them", e.len, e.used)
+	case Mlt_Error_Triangle_Index_Count:
+		fmt.sbprintf(
+			b,
+			"%d triangles need %d indices, but the index stream holds %d",
+			e.triangles,
+			u64(e.triangles) * 3,
+			e.indices,
 		)
 	case Mlt_Error_Fast_Pfor:
 		strings.write_string(b, "FastPFor error: ")

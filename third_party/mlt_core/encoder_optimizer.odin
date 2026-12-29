@@ -112,7 +112,7 @@ pooled_codecs_destroy :: proc(self: ^Pooled_Codecs) {
 }
 
 // Seed the encoder's curve-derived caches so the Hilbert/Morton dictionary
-// builders skip their min/max scan. `morton_make` returns an error when bits > 16;
+// builders skip their min/max scan. `morton_make` returns an error when bits > 16 or the shift passes `max(i32)`;
 // `dict_may_be_beneficial` reads `morton_cache == nil` and falls back to
 // a plain-only path in that case.
 @(private = "file")

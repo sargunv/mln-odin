@@ -1,4 +1,7 @@
 package mln_third_party_mlt_core
+
+import "core:strings"
+
 import "mln:support"
 
 // The layer's name whatever its tag, or `ok = false` for a tag this build does not
@@ -135,15 +138,64 @@ layer01_decode_all :: proc(
 		next_property += 1
 		append(&properties, lazy_parsed_into_parsed(property, dec, allocator) or_return)
 	}
+	parsed = Parsed_Layer01 {
+		name       = self.name,
+		extent     = self.extent,
+		id         = id,
+		geometry   = geometry,
+		properties = properties,
+		bytes      = self.bytes,
+	}
+	parsed_layer01_check_column_lengths(&parsed) or_return
 	delete(self.properties)
+	return parsed, nil
+}
 
-	return Parsed_Layer01 {
-			name = self.name,
-			extent = self.extent,
-			id = id,
-			geometry = geometry,
-			properties = properties,
-			bytes = self.bytes,
-		},
-		nil
+// Reject an id or property column that does not hold exactly one entry per feature.
+@(private = "file")
+parsed_layer01_check_column_lengths :: proc(self: ^Parsed_Layer01) -> Mlt_Error {
+	features := geometry_values_feature_count(&self.geometry)
+	if id, ok := &self.id.?; ok {
+		if count := present_values_feature_count(&id^); count != features {
+			return Mlt_Error_Column_Length_Mismatch{"id", count, features}
+		}
+	}
+	for &column in self.properties {
+		name: string
+		count: int
+		switch &v in column {
+		case Parsed_Scalar(bool):
+			name, count = v.name, present_values_feature_count(&v.presence)
+		case Parsed_Scalar(i8):
+			name, count = v.name, present_values_feature_count(&v.presence)
+		case Parsed_Scalar(u8):
+			name, count = v.name, present_values_feature_count(&v.presence)
+		case Parsed_Scalar(i32):
+			name, count = v.name, present_values_feature_count(&v.presence)
+		case Parsed_Scalar(u32):
+			name, count = v.name, present_values_feature_count(&v.presence)
+		case Parsed_Scalar(i64):
+			name, count = v.name, present_values_feature_count(&v.presence)
+		case Parsed_Scalar(u64):
+			name, count = v.name, present_values_feature_count(&v.presence)
+		case Parsed_Scalar(f32):
+			name, count = v.name, present_values_feature_count(&v.presence)
+		case Parsed_Scalar(f64):
+			name, count = v.name, present_values_feature_count(&v.presence)
+		case Parsed_Strings:
+			name, count = v.name, parsed_strings_feature_count(&v)
+		case Parsed_Shared_Dict:
+			for &item in v.items {
+				if item_count := parsed_shared_dict_item_feature_count(&item); item_count != features {
+					name = strings.concatenate({v.prefix, item.suffix}, context.temp_allocator)
+					return Mlt_Error_Column_Length_Mismatch{name, item_count, features}
+				}
+			}
+			continue
+		}
+		if count != features {
+			return Mlt_Error_Column_Length_Mismatch{name, count, features}
+		}
+	}
+	return nil
 }

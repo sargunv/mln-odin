@@ -289,12 +289,9 @@ feature_relative_triangles :: proc(
 		levels_destroy(&seen)
 		return make([dynamic]u32, allocator), make([dynamic]u32, allocator), nil
 	}
-	counts := make([dynamic]u32, 0, max(len(triangle_offsets) - 1, 0), allocator)
+	counts := polygon_triangle_lengths(vector_types[:], triangle_offsets[:], allocator)
 	defer if err != nil {
 		delete(counts)
-	}
-	for i in 1 ..< len(triangle_offsets) {
-		append(&counts, triangle_offsets[i] - triangle_offsets[i - 1])
 	}
 	dec := decoder_default(allocator)
 	defer decoder_destroy(&dec)

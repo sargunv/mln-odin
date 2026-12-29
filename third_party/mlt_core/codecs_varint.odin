@@ -8,6 +8,11 @@ package mln_third_party_mlt_core
 parse_varint :: #force_inline proc($T: typeid, input: []u8) -> (rest: []u8, value: T, err: Mlt_Error) {
 	v, consumed, ok := var_int_decode_var(T, input)
 	if !ok {
+		for b in input {
+			if b & 0x80 == 0 {
+				return nil, {}, Mlt_Error_Var_Int_Overflow(size_of(T) * 8)
+			}
+		}
 		return nil, {}, Mlt_Error_Buffer_Underflow{u32(min(len(input) + 1, int(max(u32)))), len(input)}
 	}
 	// A varint is canonical if its last byte is non-zero (for multibyte

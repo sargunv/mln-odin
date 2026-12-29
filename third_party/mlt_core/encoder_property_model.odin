@@ -449,6 +449,43 @@ staged_shared_dict_equal :: proc(a, b: ^Staged_Shared_Dict) -> bool {
 	return true
 }
 
+// Per-feature byte range into a staged shared dictionary corpus, or
+// `DICT_RANGE_NULL` for a null.
+//
+// Equal `start` and `end` indicate an empty string.
+Dict_Range :: struct {
+	start: i32,
+	end:   i32,
+}
+
+DICT_RANGE_NULL :: Dict_Range {
+	start = -1,
+	end   = -1,
+}
+
+// The byte span `start ..< end` of a staged shared dictionary's corpus.
+Dict_Span :: struct {
+	start: u32,
+	end:   u32,
+}
+
+// The range from `start` to `end`, or an error when either does not fit an `i32`.
+@(private)
+dict_range_make :: proc(start: u32, end: u32) -> (range: Dict_Range, err: Mlt_Error) {
+	start_i32 := try_from_int(i32(start), start <= u32(max(i32))) or_return
+	end_i32 := try_from_int(i32(end), end <= u32(max(i32))) or_return
+	return Dict_Range{start = start_i32, end = end_i32}, nil
+}
+
+// The byte span, or `ok = false` for a null.
+@(private, require_results)
+dict_range_span :: proc(self: Dict_Range) -> (span: Dict_Span, ok: bool) {
+	if self.start < 0 || self.end < 0 {
+		return {}, false
+	}
+	return Dict_Span{u32(self.start), u32(self.end)}, true
+}
+
 // A single child within a staged shared-dictionary column.
 Staged_Shared_Dict_Item :: struct {
 	suffix:       string, // Owned.

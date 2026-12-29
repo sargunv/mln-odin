@@ -1,5 +1,5 @@
 // Package mlt_core reads and writes MapLibre Tiles (MLT), after the mlt-core
-// crate 0.26.0 (MIT OR Apache-2.0). It has the v1 format alone; the crate's
+// crate 0.29.0 (MIT OR Apache-2.0). It has the v1 format alone; the crate's
 // unstable v2 layers (tag 0x02) are kept as unknown ones.
 //
 // A tile is a sequence of layers, each a `(size, tag, data)` tuple: `size` is

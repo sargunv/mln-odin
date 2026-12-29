@@ -3,6 +3,8 @@ package mln_third_party_mlt_core
 // Parser for tag `0x01` (v1) layer bodies.
 
 import "base:intrinsics"
+import "core:strings"
+
 import "mln:support"
 
 // Parse the body of a v1 layer, reserving decoded memory against the parser's
@@ -283,11 +285,30 @@ parse_str_column :: proc(
 	s := &str_streams
 	switch stream_count {
 	case 2:
-		encoding = raw_plain_data_make(s[0], s[1]) or_return
+		lengths, data := s[0], s[1]
+		if d, ok := data.meta.stream_type.(Dictionary_Type); !ok || d != .None {
+			return nil, {}, Mlt_Error_Unexpected_Stream_Type2{data.meta.stream_type, "StreamType::Data(DictionaryType::None)", "data"}
+		}
+		if l, ok := lengths.meta.stream_type.(Length_Type); !ok || l != .Var_Binary {
+			return nil, {}, Mlt_Error_Unexpected_Stream_Type2{lengths.meta.stream_type, "StreamType::Length(LengthType::VarBinary)", "lengths"}
+		}
+		encoding = Raw_Strings_Encoding_Plain {
+			plain_data = raw_plain_data_make(lengths, data) or_return,
+			blob       = .Plain,
+		}
 	case 3:
-		encoding = raw_strings_encoding_dictionary(raw_plain_data_make(s[0], s[2]) or_return, s[1], .Plain) or_return
+		lengths, offsets, data := s[0], s[1], s[2]
+		if d, ok := data.meta.stream_type.(Dictionary_Type); !ok || d != .Single {
+			return nil, {}, Mlt_Error_Unexpected_Stream_Type2{data.meta.stream_type, "StreamType::Data(DictionaryType::Single)", "data"}
+		}
+		if l, ok := lengths.meta.stream_type.(Length_Type); !ok || l != .Dictionary {
+			return nil, {}, Mlt_Error_Unexpected_Stream_Type2{lengths.meta.stream_type, "StreamType::Length(LengthType::Dictionary)", "lengths"}
+		}
+		plain := raw_plain_data_make(lengths, data) or_return
+		encoding = raw_strings_encoding_dictionary(plain, offsets, .Plain) or_return
 	case 4:
-		encoding = raw_fsst_data_make(s[0], s[1], s[2], s[3]) or_return
+		// v1 has no FSST layout without `Offset/String`.
+		return nil, {}, Mlt_Error_Fsst_String_Without_Offsets{}
 	case 5:
 		encoding = raw_strings_encoding_fsst_dictionary(
 			raw_fsst_data_make(s[0], s[1], s[2], s[3]) or_return,
@@ -371,6 +392,39 @@ parse_shared_dict_column :: proc(
 	return rest, Raw_Shared_Dict{dict = .Plain, name = name, encoding = encoding, children = children}, nil
 }
 
+// Reject a column name used twice, a shared dictionary child being named by its column's name followed by its own.
+//
+// A child's full name is charged to the parser's budget before it is built, since a long column name repeats in every child.
+@(private = "file")
+reject_repeated_names :: proc(columns: []Column, parser_: ^Parser) -> Mlt_Error {
+	names: map[string]struct{}
+	names.allocator = context.temp_allocator
+	insert_name :: proc(names: ^map[string]struct{}, name: string) -> Mlt_Error {
+		if name in names {
+			return Mlt_Error_Duplicate_Column_Name{name = name, role = .Property, taken_by = .Property}
+		}
+		names[name] = {}
+		return nil
+	}
+	for &column in columns {
+		name := column.name.? or_continue
+		if column.typ != .Shared_Dict {
+			insert_name(&names, name) or_return
+			continue
+		}
+		for &child in column.children {
+			full := name
+			if own := child.name.? or_else ""; own != "" {
+				size := len(name) + len(own)
+				parser_reserve(parser_, maybe_or_overflow(u32(size), size <= int(max(u32))) or_return) or_return
+				full = strings.concatenate({name, own}, context.temp_allocator)
+			}
+			insert_name(&names, full) or_return
+		}
+	}
+	return nil
+}
+
 // The column definitions, then how many of them are properties.
 //
 // Returns memory from `allocator`; free each column with `column_destroy`
@@ -420,6 +474,9 @@ parse_columns_meta :: proc(
 				child: Column
 				rest, child = column_from_bytes(rest, parser_, allocator) or_return
 				append(&typ.children, child)
+				if child.typ != .Str && child.typ != .Opt_Str {
+					return nil, col_info, 0, Mlt_Error_Shared_Dict_Child_Not_String(child.typ)
+				}
 			}
 		}
 		append(&col_info, typ)
@@ -430,6 +487,7 @@ parse_columns_meta :: proc(
 	if ids > 1 {
 		return nil, col_info, 0, Mlt_Error_Multiple_Id_Columns{}
 	}
+	reject_repeated_names(col_info[:], parser_) or_return
 
 	return rest, col_info, column_count - geometries - ids, nil
 }

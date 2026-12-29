@@ -7,6 +7,6 @@ Physical_Encoder :: enum u8 {
 	Var_Int,
 	// Preferred, tends to produce the best compression ratio and decoding performance.
 	//
-	// Does not support u64/i64 integers
+	// v1 has no `FastPFOR` of 64-bit integers.
 	Fast_PFOR,
 }

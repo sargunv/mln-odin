@@ -2,7 +2,7 @@
 
 What fsst-rs 0.7.0 — the patched copy in `patches/fsst-rs` that mln-rs's
 `Cargo.toml` points at — trains and compresses through the API mlt-core
-0.26.0's encoder reaches: `Compressor::train`, `Compressor::compress`,
+0.29.0's encoder reaches: `Compressor::train`, `Compressor::compress`,
 `Compressor::symbol_table` and `Compressor::symbol_lengths` (mlt-core's
 `codecs/fsst.rs`, `encoder/property/strings.rs` and
 `encoder/property/shared_dict.rs`), plus `Compressor::compress_into` with a

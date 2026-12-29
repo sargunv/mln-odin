@@ -195,6 +195,45 @@ when FEATURE_MLT {
 		expect_no_value(t, line, "nothing")
 	}
 
+	// The point has an empty run in the triangle offsets, and the polygon's run comes after it.
+	@(test)
+	tile__mlt__tests__a_polygon_after_a_point_carries_its_triangles :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		defer support.run_thread_destructors()
+		point_then_polygon :: proc(allocator := context.allocator) -> (bytes_: [dynamic]u8, err: mlt_core.Mlt_Error) {
+			layer := mlt_core.layer_writer_make("l", u32(mln_style.EXTENT), allocator) or_return
+			defer mlt_core.layer_writer_destroy(&layer)
+			point := mlt_core.layer_writer_feature(&layer, .Point)
+			defer mlt_core.feature_writer_destroy(&point)
+			mlt_core.feature_writer_points(&point, {{5, 5}}) or_return
+			mlt_core.feature_writer_finish(&point) or_return
+			polygon := mlt_core.layer_writer_feature(&layer, .Polygon)
+			defer mlt_core.feature_writer_destroy(&polygon)
+			mlt_core.feature_writer_exterior_ring(&polygon, {{0, 0}, {100, 0}, {100, 100}}) or_return
+			mlt_core.feature_writer_finish(&polygon) or_return
+			config := mlt_core.encoder_config_from_profile(mlt_core.Profile_Web(.Offline))
+			config = mlt_core.encoder_config_with_tessellation(config, mlt_core.Tessellation_Always{})
+			return mlt_core.layer_writer_encode(&layer, config, allocator)
+		}
+		mlt, made := encoded(t, point_then_polygon)
+		defer support.arc_release(mlt)
+		if !made {
+			return
+		}
+		layer, ok := mlt_tile_layer(mlt, "l")
+		if !testing.expect(t, ok, "no layer l") {
+			return
+		}
+		polygon, err := mlt_layer_feature(layer, 1)
+		testing.expectf(t, err == nil, "feature 1: %v", err)
+		testing.expect_value(t, mlt_feature_feature_type(&polygon), mln_style.Feature_Type.Polygon)
+		geometry, geometry_err := mlt_feature_geometry(&polygon)
+		defer mln_style.tile_feature_geometry_collection_destroy(&geometry)
+		testing.expectf(t, geometry_err == nil, "geometry: %v", geometry_err)
+		triangles := mln_style.tile_feature_geometry_collection_triangles(&geometry)
+		testing.expectf(t, slice.equal(triangles, []u32{1, 2, 0}), "%v", triangles)
+	}
+
 	// Clones share one decoding, which threads may race to make.
 	@(test)
 	tile__mlt__tests__clones_share_the_decoded_layers :: proc(t: ^testing.T) {
@@ -659,9 +698,9 @@ when FEATURE_MLT {
 		}
 	}
 
-	// Of two columns with the same name, the first is the layer's.
+	// A layer that names two columns alike does not decode, so the tile has no such layer to read.
 	@(test)
-	port__tile__mlt__the_first_column_of_a_name_is_kept :: proc(t: ^testing.T) {
+	port__tile__mlt__a_repeated_column_name_rejects_the_layer :: proc(t: ^testing.T) {
 		testkit.begin(t)
 		defer support.run_thread_destructors()
 		two_columns :: proc(allocator := context.allocator) -> (bytes_: [dynamic]u8, err: mlt_core.Mlt_Error) {
@@ -687,14 +726,8 @@ when FEATURE_MLT {
 		if !made {
 			return
 		}
-		layer, ok := mlt_tile_layer(mlt, "l")
-		if !testing.expect(t, ok, "no layer l") {
-			return
-		}
-		testing.expect_value(t, len(layer.columns), 1)
-		feature, err := mlt_layer_feature(layer, 0)
-		testing.expect(t, err == nil)
-		expect_value(t, &feature, "col_a", i64(-1))
+		_, ok := mlt_tile_layer(mlt, "l")
+		testing.expect(t, !ok, "layer l decoded")
 	}
 
 	// A layer "l" of `count` points, with an id each and the column "sign",

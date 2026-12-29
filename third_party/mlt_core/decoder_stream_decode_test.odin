@@ -665,8 +665,7 @@ stream_summary :: proc(data: []u8, locations: string, fastpfor_: bool) -> string
 			kind = .Vertex
 		}
 		input := data[start:]
-		p := parser_default()
-		rest, meta, byte_length, err := parse_stream_meta(input, kind, kind == .Bool, &p)
+		rest, meta, byte_length, _, err := parse_stream_meta(input, kind, kind == .Bool)
 		_, is_fastpfor := meta.encoding.physical.(Fast_PFor_Kind)
 		if err == nil && is_fastpfor != fastpfor_ {
 			continue

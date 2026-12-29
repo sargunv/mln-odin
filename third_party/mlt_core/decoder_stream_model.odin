@@ -83,10 +83,13 @@ Morton :: struct {
 }
 
 morton_make :: proc(bits_: u32, shift: u32) -> (morton: Morton, err: Mlt_Error) {
-	if bits_ <= 16 {
-		return Morton{bits = bits_, shift = shift}, nil
+	if bits_ > 16 {
+		return {}, Mlt_Error_Invalid_Morton_Bits(bits_)
 	}
-	return {}, Mlt_Error_Invalid_Morton_Bits(bits_)
+	if shift > u32(max(i32)) {
+		return {}, Mlt_Error_Invalid_Morton_Shift(shift)
+	}
+	return Morton{bits = bits_, shift = shift}, nil
 }
 
 morton_debug_format :: proc(b: ^strings.Builder, self: Morton) {
@@ -505,6 +508,46 @@ Int_Encoding :: struct {
 @(private, require_results)
 int_encoding_none :: proc(kind: Value_Kind) -> Int_Encoding {
 	return Int_Encoding{logical = logical_encoding_none(kind), physical = Physical_Encoding_None{}}
+}
+
+// Rejects a count of values that `payload` cannot hold, before anything is allocated for them.
+// A v1 RLE stream counts its words here.
+@(private)
+int_encoding_check_count :: proc(self: Int_Encoding, count: u32, payload: []u8) -> Mlt_Error {
+	bytes := u64(len(payload))
+	max_words: u64
+	switch physical in self.physical {
+	case Fast_PFor_Kind:
+		max_words = bytes / 4 * 1024
+	case Physical_Encoding_None, Physical_Encoding_Var_Int:
+		max_words = bytes
+	}
+	switch logical in self.logical {
+	case Int_Logical:
+		// A string blob counts its strings, and an empty string takes no byte.
+		if _, unencoded := self.physical.(Physical_Encoding_None); unencoded {
+			return nil
+		}
+	case Bool_Logical:
+		switch _ in logical {
+		case Bool_Logical_None:
+			max_words = bytes * 8
+		case Rle_Meta, Bool_Logical_Self_Delimited_Byte_Rle:
+			// A byte-RLE run of two bytes expands to at most 130 bytes.
+			max_words = bytes * 65 * 8
+		}
+	case Vertex_Logical:
+		if _, predicted := logical.(Vertex_Logical_Predicted); predicted {
+			// Each component of a predicted vertex takes at least one bit.
+			max_words = bytes * 8 * 2
+		}
+	case Float_Logical:
+	}
+	words := u64(count) * u64(logical_encoding_words_per_value(self.logical))
+	if words > max_words {
+		return Mlt_Error_Count_Past_Payload{count = count, bytes = len(payload)}
+	}
+	return nil
 }
 
 // Metadata about an encoded stream

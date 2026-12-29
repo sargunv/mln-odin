@@ -2525,6 +2525,7 @@ mln_engine::tile::geometry_tile_data::tests::limit_holes_keeps_the_largest_holes
 mln_engine::tile::geometry_tile_data::tests::limit_holes_compares_the_areas_of_holes_wound_either_way	test	engine	tile_geometry_tile_data_test.odin	tile__geometry_tile_data__tests__limit_holes_compares_the_areas_of_holes_wound_either_way	rust
 mln_engine::tile::mlt::tests::features_read_their_columns	test	engine	tile_mlt_test.odin	tile__mlt__tests__features_read_their_columns	rust
 mln_engine::tile::mlt::tests::clones_share_the_decoded_layers	test	engine	tile_mlt_test.odin	tile__mlt__tests__clones_share_the_decoded_layers	rust
+mln_engine::tile::mlt::tests::a_polygon_after_a_point_carries_its_triangles	test	engine	tile_mlt_test.odin	tile__mlt__tests__a_polygon_after_a_point_carries_its_triangles	rust
 mln_engine::tile::mlt::tests::rebases_corners_past_closing_vertices	test	engine	tile_mlt_test.odin	tile__mlt__tests__rebases_corners_past_closing_vertices	rust
 mln_engine::tile::mlt::tests::malformed_rings_and_corners_rebase_nothing	test	engine	tile_mlt_test.odin	tile__mlt__tests__malformed_rings_and_corners_rebase_nothing	rust
 mln_engine::tile::mlt::tests::a_varint_past_u32_max_is_rejected	test	engine	tile_mlt_test.odin	tile__mlt__tests__a_varint_past_u32_max_is_rejected	rust
