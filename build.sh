@@ -9,11 +9,11 @@
 #   check [pkg...]                 type-check each package with its tests and the
 #                                  vet flags, then each library without its tests,
 #                                  then the libraries for other systems: each with its
-#                                  tests for linux_arm64, all without tests for
-#                                  linux_amd64, and those of the C library, the
-#                                  facade and the plugins, with what they import,
-#                                  for windows_amd64, Android on arm64, iPhones,
-#                                  their simulator and js_wasm64p32. Those builds
+#                                  tests for linux_arm64 and windows_amd64, all
+#                                  without tests for linux_amd64, and those of the C
+#                                  library, the facade and the plugins, with what they
+#                                  import, for Android on arm64, iPhones, their
+#                                  simulator and js_wasm64p32. Those builds
 #                                  aren't linked or run
 #   check-features [--list] [set...]
 #                                  the check under each feature set (all by default)
@@ -129,18 +129,41 @@
 # MLN_REQUIRE_METAL=0 lets the tests pass unrun and the suites start.
 set -eu
 
+SYSTEM=$(uname -s) # Darwin, Linux, Windows
+EXE=""             # what a program's file name ends in
+STACK_FLAG=""      # the first thread's stack, 8 MiB elsewhere
+case $SYSTEM in
+MINGW* | MSYS*)
+	SYSTEM=Windows
+	EXE=.exe
+	STACK_FLAG=-extra-linker-flags:/STACK:8388608
+	# Every path here is one that the compiler reads too, `C:/a/b`, so the shell must not
+	# rewrite the arguments of other systems' programs.
+	export MSYS2_ARG_CONV_EXCL='*'
+	;;
+esac
+
+# The absolute path of a directory.
+absolute() {
+	if [ "$SYSTEM" = Windows ]; then
+		(cd "$1" && pwd -W)
+	else
+		(cd "$1" && pwd)
+	fi
+}
+
 if [ "${1:-}" = --root ]; then
 	[ $# -ge 2 ] || { echo "build.sh: --root needs a directory" >&2; exit 2; }
-	COLL=$(cd "$2" && pwd)
+	COLL=$(absolute "$2")
 	shift 2
 else
-	COLL=$(cd "$(dirname "$0")" && pwd)
+	COLL=$(absolute "$(dirname "$0")")
 fi
 # The files of mln-rs that the tree reads (README.md there).
 UPSTREAM=$COLL/upstream
-SELF=$(cd "$(dirname "$0")" && pwd)/$(basename "$0")
+SELF=$(absolute "$(dirname "$0")")/$(basename "$0")
 OUT=${MLN_ODIN_OUT:-$COLL/target}
-SYSTEM=$(uname -s) # Darwin, Linux
+[ "$SYSTEM" != Windows ] || OUT=$(cygpath -m "$OUT")
 ODIN=${ODIN:-odin}
 COLLFLAG=-collection:mln=$COLL
 VET="-vet -strict-style -vet-tabs -warnings-as-errors -vet-atomic-access -vet-nil-deref -vet-uninitialized"
@@ -161,7 +184,7 @@ package_defines() {
 	# leave out, and no other language's.
 	plugins/*/*) ;;
 	plugins/* | examples/custom_layer)
-		[ "$SYSTEM" = Darwin ] || echo "MLN_GFX_MSL=true MLN_GFX_SPIRV=false"
+		[ "$SYSTEM" = Darwin ] || echo "MLN_GFX_MSL=true MLN_GFX_SPIRV=false MLN_GFX_HLSL=false"
 		;;
 	engine | builtins) [ "$SYSTEM" = Darwin ] || echo "MLN_GFX_MSL=true" ;;
 	tools/render_test | tools/render_test/*) echo "MLN_TESTING=true MLN_ENGINE_VULKAN=true MLN_GFX_SPIRV=true" ;;
@@ -184,7 +207,7 @@ package_define_flags() {
 # The Rust renderer's recorded outcomes (README.md there).
 RUST_OUTCOMES=$COLL/tools/parity/testdata/rust
 
-T=$(mktemp -d "${TMPDIR:-/tmp}/mln-odin.XXXXXX")
+T=$(absolute "$(mktemp -d "${TMPDIR:-/tmp}/mln-odin.XXXXXX")")
 trap 'rm -rf "$T"' EXIT
 trap 'exit 130' INT TERM
 
@@ -294,7 +317,7 @@ resolve_package() {
 	a=${1%/}
 	case $a in
 	"$COLL"/*) a=${a#"$COLL"/} ;;
-	/*) die "$1 is not under the collection $COLL" ;;
+	/* | [A-Za-z]:*) die "$1 is not under the collection $COLL" ;;
 	esac
 	a=${a#./}
 	[ -d "$COLL/$a" ] || die "no package $1 under $COLL"
@@ -372,11 +395,14 @@ check_one() {
 	clause=$(package_clause "$pkg")
 	tflag=""
 	[ -z "$target" ] || tflag=-target:$target
+	# A build for Windows takes the directory of its SDK, which only linking looks into.
+	sdk=""
+	[ "$target" != windows_amd64 ] || sdk=-windows-sdk-root:$T
 	mode="test"
 	has_tests "$pkg" || mode="check"
 	if [ $mode = test ]; then
 		# shellcheck disable=SC2086
-		if compiler_once_more "$ODIN" build "$COLL/$pkg" -build-mode:test -internal-ignore-llvm-build $tflag "$COLLFLAG" $VET \
+		if compiler_once_more "$ODIN" build "$COLL/$pkg" -build-mode:test -internal-ignore-llvm-build $tflag $sdk "$COLLFLAG" $VET \
 			-vet-packages:"$clause" $DIAG "$@" -out:"$T/check" >"$T/check.log" 2>&1; then
 			rc=0
 		elif grep -q 'no procedures with @(test) attribute found' "$T/check.log"; then
@@ -438,16 +464,20 @@ check_library() {
 # machine's. `cross_failed` then lists those that failed.
 check_cross_target() {
 	: >"$T/cross.failed"
-	for p in "$@"; do
-		is_library_package "$p" || continue
-		echo "== $p (linux_arm64)"
-		check_one "$p" linux_arm64 || echo "$p@linux_arm64" >>"$T/cross.failed"
+	for target in linux_arm64 windows_amd64; do
+		# This machine's own.
+		[ "$target" != windows_amd64 ] || [ "$SYSTEM" != Windows ] || continue
+		for p in "$@"; do
+			is_library_package "$p" || continue
+			echo "== $p ($target)"
+			check_one "$p" "$target" || echo "$p@$target" >>"$T/cross.failed"
+		done
 	done
 	# shellcheck disable=SC2046
 	check_roots linux_amd64 $(for p in "$@"; do ! is_library_package "$p" || echo "$p"; done)
 	product=$(product_packages)
 	product=$(for p in "$@"; do ! echo "$product" | grep -qx "$p" || echo "$p"; done)
-	for target in windows_amd64 linux_arm64_android darwin_arm64_iphone darwin_arm64_iphonesimulator; do
+	for target in linux_arm64_android darwin_arm64_iphone darwin_arm64_iphonesimulator; do
 		# shellcheck disable=SC2086
 		check_roots $target $product
 	done
@@ -799,8 +829,9 @@ cmd_test() {
 	# The compiler's own path: a version manager's shim (mise's) picks the
 	# compiler by the working directory, and the runner builds from temporary ones.
 	odin_bin=$ODIN
-	if root=$(cd "$COLL" && "$ODIN" root 2>/dev/null) && [ -x "${root%/}/odin" ]; then
-		odin_bin=${root%/}/odin
+	if root=$(cd "$COLL" && "$ODIN" root 2>/dev/null); then
+		root=$(printf '%s' "$root" | tr '\\' /)
+		[ ! -x "${root%/}/odin$EXE" ] || odin_bin=${root%/}/odin$EXE
 	fi
 	case " $pkgs " in
 	# Without the files its tests fail, and say what to run.
@@ -813,7 +844,7 @@ cmd_test() {
 	done
 	mkdir -p "$T/test"
 	# shellcheck disable=SC2086
-	python3 -I "$runner" --coll "$COLL" --odin "$odin_bin" --reports "$OUT/reports" --work "$T/test" \
+	python3 -I -X utf8 "$runner" --coll "$COLL" --odin "$odin_bin" --reports "$OUT/reports" --work "$T/test" \
 		--defines="$DEFINES" --package-defines="$table" --packages="$pkgs" --jobs="${MLN_ODIN_TEST_JOBS:-}" $flags -- "$@"
 }
 
@@ -822,7 +853,7 @@ cmd_test() {
 
 # Builds a tool package, with its own defines, into $T and prints the binary's path.
 build_tool() {
-	bin=$T/tool-$(echo "$1" | tr / _)
+	bin=$T/tool-$(echo "$1" | tr / _)$EXE
 	# shellcheck disable=SC2046
 	"$ODIN" build "$COLL/$1" "$COLLFLAG" $(package_define_flags "$1") -out:"$bin" >&2 || return 1
 	echo "$bin"
@@ -1040,26 +1071,81 @@ fi
 # generated list has macOS's, with a `_` before each.
 exported_names() {
 	if [ "$SYSTEM" = Darwin ]; then
-		sort -u "$1"
+		LC_ALL=C sort -u "$1"
 	else
-		sed 's/^_//' "$1" | sort -u
+		sed 's/^_//' "$1" | LC_ALL=C sort -u
 	fi
+}
+
+# The names in a DLL's export table, one a line.
+dll_exports() {
+	command -v python3 >/dev/null 2>&1 || not_available build "no python3, which reads a DLL's exports"
+	python3 -I - "$1" <<'PY' | tr -d '\r'
+import struct
+import sys
+
+data = open(sys.argv[1], "rb").read()
+
+
+def u16(at):
+    return struct.unpack_from("<H", data, at)[0]
+
+
+def u32(at):
+    return struct.unpack_from("<I", data, at)[0]
+
+
+header = u32(0x3C)  # "PE\0\0", the 20 bytes of the file header, the optional header, the sections
+sections = [header + 24 + u16(header + 20) + 40 * i for i in range(u16(header + 6))]
+
+
+def offset(address):
+    """Where the file has what is at the address of the loaded DLL."""
+    return next(address - u32(s + 12) + u32(s + 20) for s in sections if 0 <= address - u32(s + 12) < u32(s + 16))
+
+
+exports = u32(header + 24 + 112)  # the first of a 64-bit image's directories
+if exports:
+    table = offset(exports)
+    names = offset(u32(table + 32))
+    for i in range(u32(table + 24)):
+        name = offset(u32(names + 4 * i))
+        print(data[name:data.index(0, name)].decode())
+PY
 }
 
 # Fails unless the library's global symbols are exactly the export list's.
 check_exports() {
 	exported_names "$2" >"$T/exports.expected"
 	case $1 in
-	*.so) set -- "$1" "$2" -D --defined-only ;;
-	*) if [ "$SYSTEM" = Darwin ]; then set -- "$1" "$2" -gU; else set -- "$1" "$2" -g --defined-only; fi ;;
-	esac
-	nm "$3" ${4:+"$4"} "$1" 2>/dev/null | awk 'NF == 3 { print $3 }' | sort -u >"$T/exports.actual"
+	*.dll) dll_exports "$1" ;;
+	*.so) nm -D --defined-only "$1" 2>/dev/null | awk 'NF == 3 { print $3 }' ;;
+	*.dylib) nm -gU "$1" 2>/dev/null | awk 'NF == 3 { print $3 }' ;;
+	*) if [ "$SYSTEM" = Darwin ]; then nm -gU "$1"; else nm -g --defined-only "$1"; fi 2>/dev/null | awk 'NF == 3 { print $3 }' ;;
+	esac | LC_ALL=C sort -u >"$T/exports.actual"
 	if ! cmp -s "$T/exports.expected" "$T/exports.actual"; then
 		echo "build.sh build: $1 does not export exactly the symbols of $2:" >&2
 		diff "$T/exports.expected" "$T/exports.actual" | sed -n 's/^[<>]/  &/p' | head -n 40 >&2
 		return 1
 	fi
 	echo "$1: exports the $(wc -l <"$T/exports.expected" | tr -d ' ') symbols of $(basename "$2")"
+}
+
+# Fails unless an archive of Windows defines every name of the export list.
+check_archive() {
+	exported_names "$2" >"$T/exports.expected"
+	command -v python3 >/dev/null 2>&1 || not_available build "no python3, which reads a library's symbols"
+	# Its first member has their number, an offset for each, and the names.
+	python3 -I -c '
+import struct, sys
+data = open(sys.argv[1], "rb").read()
+start = 8 + 60
+count = struct.unpack_from(">I", data, start)[0]
+print("\n".join(n.decode() for n in data[start + 4 + 4 * count:start + int(data[56:66])].split(b"\0")))' "$1" |
+		tr -d '\r' | LC_ALL=C sort -u >"$T/symbols"
+	missing=$(LC_ALL=C comm -23 "$T/exports.expected" "$T/symbols")
+	[ -z "$missing" ] || die "build: $1 lacks:" $missing
+	echo "$1: defines the $(wc -l <"$T/exports.expected" | tr -d ' ') symbols of $(basename "$2")"
 }
 
 cmd_build() {
@@ -1099,6 +1185,10 @@ cmd_build() {
 		if [ "$SYSTEM" = Darwin ]; then
 			lib=$dest/libmaplibre_native_c.dylib
 			link="-Wl,-exported_symbols_list,$exports -Wl,-install_name,@rpath/libmaplibre_native_c.dylib"
+		elif [ "$SYSTEM" = Windows ]; then
+			lib=$dest/maplibre_native_c.dll
+			{ echo EXPORTS && exported_names "$exports"; } >"$T/exports.def"
+			link="/DEF:$T/exports.def /IMPLIB:$lib.lib"
 		else
 			lib=$dest/libmaplibre_native_c.so
 			{ echo "{ global:" && exported_names "$exports" | sed 's/$/;/' && echo "local: *; };"; } >"$T/exports.map"
@@ -1113,6 +1203,18 @@ cmd_build() {
 		;;
 	lib)
 		[ -f "$exports" ] || die "build lib: no export list $exports (run gen)"
+		if [ "$SYSTEM" = Windows ]; then
+			# Its linker can't merge objects, so what the exports call stays visible. Only
+			# Microsoft's makes archives; it has the import libraries of the system in
+			# them too, which name some symbols twice.
+			lib=$dest/maplibre_native_c.lib
+			rm -f "$lib"
+			# shellcheck disable=SC2086
+			"$ODIN" build "$COLL/ffi/c" -build-mode:lib -no-entry-point $opt "$COLLFLAG" -linker:msvc \
+				-extra-linker-flags:"/IGNORE:4006" -out:"$lib"
+			check_archive "$lib" "$exports"
+			return
+		fi
 		lib=$dest/libmaplibre_native_c.a
 		# The compiler adds to an existing archive instead of replacing it.
 		rm -f "$T/raw.a" "$lib"
@@ -1137,8 +1239,8 @@ cmd_build() {
 		pkg=$(resolve_package "$target")
 		name=$(basename "${pkg%/main}")
 		# shellcheck disable=SC2046,SC2086
-		"$ODIN" build "$COLL/$pkg" $opt $(package_define_flags "$pkg") "$COLLFLAG" -out:"$dest/$name"
-		BUILT=$dest/$name
+		"$ODIN" build "$COLL/$pkg" $opt $STACK_FLAG $(package_define_flags "$pkg") "$COLLFLAG" -out:"$dest/$name$EXE"
+		BUILT=$dest/$name$EXE
 		echo "$BUILT"
 		;;
 	*) die "build: unknown kind $kind (dylib, lib or exe <pkg>)" ;;
@@ -1404,7 +1506,7 @@ compare_argument() {
 	[ "${1:-}" = --compare ] || return 0
 	[ $# -ge 2 ] || die "--compare needs a recorded run"
 	[ -f "$2" ] || die "no recorded run $2"
-	echo "$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"
+	echo "$(absolute "$(dirname "$2")")/$(basename "$2")"
 }
 
 # `render-test [--compare <json>] [arguments]` (--help says what it needs).
@@ -1442,7 +1544,7 @@ cmd_render_test() {
 		previous=$a
 	done
 	[ -n "$output" ] || die "render-test: --compare needs --output <dir>"
-	case $output in /*) ;; *) output=$UPSTREAM/tools/render-test/$output ;; esac
+	case $output in /* | [A-Za-z]:*) ;; *) output=$UPSTREAM/tools/render-test/$output ;; esac
 	report=$output/$(basename "$manifest")
 	rm -f "$report"
 	run_suite render-test "$UPSTREAM/tools/render-test" "$bin" "$@" || echo "render-test: the runner failed ($?)"
@@ -1567,7 +1669,7 @@ cmd_c_abi_test() {
 # `F<tab><name><tab><path>` adds the name, a 0 byte, the file's bytes and a 0
 # byte, as tools/bench's build.rs does; `R<tab><path>` adds the file's bytes.
 fnv_manifest() {
-	if [ ! -x "$T/fnv" ]; then
+	if [ ! -x "$T/fnv$EXE" ]; then
 		mkdir -p "$T/fnv-src"
 		cat >"$T/fnv-src/fnv.odin" <<'ODIN'
 package fnv
@@ -1613,9 +1715,9 @@ main :: proc() {
 	fmt.printf("%016x\n", h)
 }
 ODIN
-		"$ODIN" build "$T/fnv-src" -out:"$T/fnv" >&2 || return 1
+		"$ODIN" build "$T/fnv-src" -out:"$T/fnv$EXE" >&2 || return 1
 	fi
-	"$T/fnv" "$1"
+	"$T/fnv$EXE" "$1"
 }
 
 # The bench harness id (computed as tools/bench's build.rs computes
@@ -1653,10 +1755,10 @@ build_bench() {
 	probe=$1
 	harness=$(bench_harness_id) || die "bench: cannot compute the harness id"
 	mkdir -p "$OUT/release"
-	bin=$OUT/release/bench
+	bin=$OUT/release/bench$EXE
 	defines="$(package_define_flags tools/bench) -define:MLN_BENCH_FIXED_HASH=true -define:MLN_BENCH_HARNESS=$harness"
 	if [ "$probe" = 1 ]; then
-		bin=$OUT/release/bench-layout-probe
+		bin=$OUT/release/bench-layout-probe$EXE
 		defines="$defines -define:MLN_BENCH_LAYOUT_PROBE=true"
 	fi
 	# shellcheck disable=SC2086

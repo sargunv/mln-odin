@@ -28,9 +28,9 @@ as it does in Rust, the failures included:
 Vulkan draws offscreen, in builds that turn it on: the render suite passes on
 macOS through MoltenVK. Presenting to windows and sharing images with a host are
 Metal's alone so far. Other graphics backends (Direct3D 12, OpenGL, WebGPU) and
-other platforms (Windows, iOS, Android) don't exist yet. On Linux the libraries
-and the C library build and their tests run, but nothing draws or loads over
-HTTP. In a browser the engine loads styles but doesn't draw
+other platforms (iOS, Android) don't exist yet. On Linux and Windows the
+libraries and the C library build and their tests run, but nothing draws or
+loads over HTTP. In a browser the engine loads styles but doesn't draw
 ([Browsers](#browsers)).
 
 ## Build and run
@@ -170,11 +170,12 @@ code keeps mln-rs's seams for others:
 - Files, threads and what else every system has are behind `sys/platform`. Other
   code that calls the system is in `_darwin.odin` files. Each has a stub with
   the same procedures. To keep the stubs complete, `build.sh check` type-checks
-  the libraries for Linux on arm64 and x86-64 and, without the tools, for
-  Android and for WebAssembly in a browser (`js_wasm64p32`). Of those, the build
-  for Linux on x86-64 is linked and tested on such a machine, and the one for
-  browsers is linked and run ([Browsers](#browsers)). Another platform replaces
-  stubs with files of its own.
+  the libraries for Windows, for Linux on arm64 and x86-64 and, without the
+  tools, for Android and for WebAssembly in a browser (`js_wasm64p32`). Of
+  those, the builds for x86-64, Windows' and Linux's, are linked and tested on
+  such machines, and the one for browsers is linked and run
+  ([Browsers](#browsers)). Another platform replaces stubs with files of its
+  own.
 - The C API has every function of the headers. One that is for another backend
   or platform checks its arguments and returns `MLN_STATUS_UNSUPPORTED`.
 
@@ -191,6 +192,10 @@ the suites' comparisons also need Python 3, and all of it Xcode's command line
 tools. Each task runs the command of `build.sh` that has its name, and
 `sh build.sh --help` has the details. Arguments for a suite's own runner go
 after `--`.
+
+On Windows `sh build.sh` runs in the shell of Git for Windows, with Odin and
+Python 3 on the `PATH` and the C++ tools and SDK that Visual Studio's installer
+has. Its Python is `python3` there too.
 
 | Command                                  | What it does                                                                           |
 | ---------------------------------------- | -------------------------------------------------------------------------------------- |
@@ -218,7 +223,7 @@ run `mise run deps:style-spec` once.
 Builds and reports go to `target/`. Tests that draw need a Metal device and fail
 without one, unless `MLN_REQUIRE_METAL=0` is set, which passes them unrun. Tests
 of packages with threads run in a process each; `build.sh test --isolated` does
-so for any package. On Linux a test of what the library has not there yet, such
+so for any package. Elsewhere a test of what the library has not there yet, such
 as Metal, an HTTP transport or locale data, is skipped, and the last lines count
 them by what they need. The render suite reads
 `upstream/tools/render-test/manifests/macos-metal.json`, or `macos-vulkan.json`
@@ -261,8 +266,8 @@ offline database. `tools/wasm_test` is an example of a module and its page.
 
 `mise run build dylib` builds `ffi/c` into
 `target/debug/libmaplibre_native_c.dylib`, and `lib` into the `.a` beside it;
-with `--release` both are under `target/release`. On Linux it is a `.so`. It
-implements the headers in `upstream/ffi/c/include`, the ones that the Rust crate
+with `--release` both are under `target/release`. On Linux it is a `.so`, and on
+Windows `maplibre_native_c.dll` with its import library beside it. It implements the headers in `upstream/ffi/c/include`, the ones that the Rust crate
 implements, so a host can be linked with either. The library exports the
 functions of the headers and no other symbol: `ffi/c/exports_generated.txt`
 lists them, and a build whose symbols differ from the list fails.

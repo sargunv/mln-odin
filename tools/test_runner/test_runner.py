@@ -44,6 +44,14 @@ BINARY_LIMIT = 900
 IDLE_LIMIT = 240  # with no test starting or finishing; testkit.begin fails a test long before
 TEST_LIMIT = 300  # for a process of one test
 
+# This machine, by the names of Odin's build tags.
+SYSTEM = {"Darwin": "darwin", "Linux": "linux", "Windows": "windows"}[platform.system()]
+ARCH = "arm64" if platform.machine() in ("arm64", "aarch64") else "amd64"
+WINDOWS = SYSTEM == "windows"
+EXE = ".exe" if WINDOWS else ""  # what a program's file name ends in
+# The stack of a program's threads, elsewhere 8 MiB for the first thread and core:thread's others.
+STACK_FLAGS = ["-extra-linker-flags:/STACK:8388608"] if WINDOWS else []
+
 # Metal checks every call, and ends the process at the first bad one.
 TEST_ENV = {"MTL_DEBUG_LAYER": "1", "MTL_DEBUG_LAYER_ERROR_MODE": "assert"}
 
@@ -75,6 +83,12 @@ live_lock = threading.Lock()
 
 
 def kill_group(process):
+    """Ends the process and those that it started."""
+    if WINDOWS:
+        # Its id is not another's while `process` holds its handle.
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)], stdout=subprocess.DEVNULL,
+                       stderr=subprocess.DEVNULL, check=False)
+        return
     with contextlib.suppress(ProcessLookupError, PermissionError):
         os.killpg(process.pid, signal.SIGKILL)
 
@@ -88,11 +102,14 @@ def on_signal(signum, _):
 
 
 def run(argv, cwd, limit, env=None, progress=None):
-    """Runs argv; returns (exit status, stdout, stderr, None or why it was stopped: "timeout", or "idle" when no line
+    """Runs argv; returns (exit status, negative for a signal or an exception, stdout, stderr, None or why it was stopped: "timeout", or "idle" when no line
     of its stderr matched `progress` for IDLE_LIMIT seconds). A child leads a process group, which ends with it."""
     # Below the desktop's priority: compiles take every core.
-    p = subprocess.Popen(["/usr/bin/nice", "-n", "10", *argv], cwd=cwd, env=env, stdout=subprocess.PIPE,
-                         stderr=subprocess.PIPE, start_new_session=True)
+    if WINDOWS:
+        how = {"creationflags": subprocess.BELOW_NORMAL_PRIORITY_CLASS | subprocess.CREATE_NEW_PROCESS_GROUP}
+    else:
+        argv, how = ["/usr/bin/nice", "-n", "10", *argv], {"start_new_session": True}
+    p = subprocess.Popen(argv, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, **how)
     with live_lock:
         live[p.pid] = p
     stopped = None
@@ -140,10 +157,19 @@ def run(argv, cwd, limit, env=None, progress=None):
     finally:
         with live_lock:
             del live[p.pid]
-    return p.returncode, out.decode("utf-8", "replace"), err.decode("utf-8", "replace"), stopped
+    status = p.returncode
+    if WINDOWS and status >= 0x8000_0000:
+        status -= 1 << 32  # an exception's code; negative, as a signal's is
+    return status, text(out), text(err), stopped
+
+
+def text(output):
+    return output.decode("utf-8", "replace").replace("\r\n", "\n")
 
 
 def describe_exit(status):
+    if status < 0 and WINDOWS:
+        return f"exception {status + (1 << 32):#x}"
     if status < 0:
         with contextlib.suppress(ValueError):
             return f"{signal.Signals(-status).name} (signal {-status})"
@@ -163,9 +189,6 @@ PROC = re.compile(rf"^[ \t]*((?:{ATTRIBUTE}[ \t]*)*)({IDENT})[ \t]*::[ \t]*(?:#f
 WHEN_LINE = re.compile(r"^[ \t]*(?:\}[ \t]*)?(?:when\b|else\b)")
 WHEN = re.compile(r"(\belse\b)?[ \t]*(?:\bwhen\b([^{]*))?\{")
 IGNORED = re.compile(r"\brequire_ignored\s*\(")
-# This machine, by the names of Odin's build tags.
-SYSTEM = {"Darwin": "darwin", "Linux": "linux", "Windows": "windows"}[platform.system()]
-ARCH = "arm64" if platform.machine() in ("arm64", "aarch64") else "amd64"
 
 
 def blank(src, strings=True):
@@ -536,7 +559,7 @@ class Runner:
                 break
             # A signal ended it. A kill comes from outside, for lack of memory as a rule. The compiler's own crash is
             # a race between its module threads, which another run may not meet, and one module has none.
-            killed = -status in (signal.SIGKILL, signal.SIGTERM, signal.SIGINT, signal.SIGHUP)
+            killed = not WINDOWS and -status in (signal.SIGKILL, signal.SIGTERM, signal.SIGINT, signal.SIGHUP)
             if killed and attempt == 2:
                 return "", f"the compiler was killed twice building {pkg} ({describe_exit(status)}): run it again"
             if attempt == 2:
@@ -548,7 +571,7 @@ class Runner:
 
     def build_programs(self, pkg, root):
         """Builds what the package's tests load and start: for a tests/ package the crate's examples/<name> as
-        <root>/examples/lib<name>.dylib or .so, and the programs named in `testkit.bin_exe("<name>")`. Returns (their
+        <root>/examples/lib<name>.dylib or .so, or <name>.dll, and the programs named in `testkit.bin_exe("<name>")`. Returns (their
         environment, errors, why there is no result)."""
         crate = pkg.split("/tests/")[0]
         examples = os.path.join(self.args.coll, crate, "examples")
@@ -566,12 +589,15 @@ class Runner:
             with open(exports, "w") as f:
                 if SYSTEM == "darwin":
                     f.writelines(f"_{symbol}\n" for symbol in exported)
+                elif WINDOWS:
+                    f.writelines(f"{line}\n" for line in ["EXPORTS", *exported])
                 else:
                     f.write(f"{{ global: {' '.join(f'{symbol};' for symbol in exported)} local: *; }};\n")
-            suffix, flag = ("dylib", "-exported_symbols_list,") if SYSTEM == "darwin" else ("so", "--version-script=")
+            library, flag = {"darwin": (f"lib{name}.dylib", "-Wl,-exported_symbols_list,"),
+                             "windows": (f"{name}.dll", "/DEF:")}.get(SYSTEM, (f"lib{name}.so", "-Wl,--version-script="))
             errors, why = self.compile(
-                example, f"{root}/examples/lib{name}.{suffix}",
-                ["-build-mode:dll", "-no-entry-point", f"-extra-linker-flags:-Wl,{flag}{exports}"],
+                example, f"{root}/examples/{library}",
+                ["-build-mode:dll", "-no-entry-point", f"-extra-linker-flags:{flag}{exports}"],
                 self.defines(example))
             if errors or why:
                 return {}, f"{example} does not build:\n{errors}" if errors else "", why
@@ -584,8 +610,8 @@ class Runner:
             if not self.sources.declares_main(program):
                 return {}, f"its tests start {name!r}, but {crate} has no main package", ""
             os.makedirs(f"{root}/bin", exist_ok=True)
-            out = f"{root}/bin/{name}"
-            errors, why = self.compile(program, out, ["-o:minimal"], self.defines(program))
+            out = f"{root}/bin/{name}{EXE}"
+            errors, why = self.compile(program, out, ["-o:minimal", *STACK_FLAGS], self.defines(program))
             if errors or why:
                 return {}, f"{program} does not build:\n{errors}" if errors else "", why
             env["MLN_BIN_EXE_" + re.sub(r"\W", "_", name.upper())] = out
@@ -680,8 +706,8 @@ class Runner:
             env, result.build_error, result.not_run = self.build_programs(pkg, root)
             if not result.build_error and not result.not_run:
                 os.makedirs(f"{root}/deps")
-                binary = f"{root}/deps/t"
-                flags = ["-o:none"]
+                binary = f"{root}/deps/t{EXE}"
+                flags = ["-o:none", *STACK_FLAGS]
                 build_defines = self.defines(pkg, [*RUNNER_DEFINES, *defines])
                 if not program:
                     flags += ["-build-mode:test"]
@@ -993,8 +1019,10 @@ def main():
 
 
 if __name__ == "__main__":
-    for signum in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
+    for signum in (signal.SIGTERM, signal.SIGINT, *([] if WINDOWS else [signal.SIGHUP])):
         signal.signal(signum, on_signal)
+    if WINDOWS:
+        sys.stdout.reconfigure(newline="\n")
     try:
         sys.exit(main())
     except Terminated as e:
