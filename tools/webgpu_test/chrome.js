@@ -11,6 +11,8 @@ const [chrome, module] = process.argv.slice(2);
 const scripts = [
   "backends/webgpu/webgpu.js",
   "engine/web.js",
+  "engine/web_services.js",
+  "style/web.js",
   "sys/web/module.js",
   "tools/webgpu_test/worker.js",
 ];

@@ -24,8 +24,9 @@ export function script(path) {
 //
 // `files` has what the worker fetches, by URL path: the media type, and a function that
 // returns the content. They come from a server in this process, on a port of 127.0.0.1
-// that the system picks.
-export async function runInChrome(chrome, { worker, files }) {
+// that the system picks. `answer(request, response)` answers what isn't among the
+// files, and resolves to whether it did.
+export async function runInChrome(chrome, { worker, files, answer = async () => false }) {
   const { promise: reported, resolve: report, reject: fail } = Promise.withResolvers();
   const pages = { "/": ["text/html", () => page(worker)], ...files };
   const server = createServer(async (request, response) => {
@@ -40,7 +41,7 @@ export async function runInChrome(chrome, { worker, files }) {
       const [type, content] = pages[request.url];
       response.setHeader("content-type", type);
       response.end(await content());
-    } else {
+    } else if (!(await answer(request, response))) {
       response.statusCode = 404;
       response.end();
     }

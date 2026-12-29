@@ -1421,7 +1421,7 @@
     "dir": "tools/wasm_test",
     "kind": "tool",
     "layer": 8,
-    "depends_on": ["engine", "facade", "style", "support", "wire"]
+    "depends_on": ["engine", "facade", "style", "support", "third_party/serde_json", "wire"]
   },
   {
     "dir": "tools/webgpu_test",

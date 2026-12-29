@@ -6,9 +6,9 @@ const lines = [];
 const result = await run(
   () => fetch("/module.wasm"),
   (line) => lines.push(line),
+  { origin: location.origin, browser: true },
 ).catch((error) => {
   lines.push(`the module didn't start: ${error.stack ?? error}`);
   return { ran: 0, failed: 1 };
 });
-const agent = navigator.userAgent.match(/Chrome\/[0-9.]+/)?.[0] ?? navigator.userAgent;
-postMessage({ ...result, lines, agent: agent.replace("/", " ") });
+postMessage({ ...result, lines });
