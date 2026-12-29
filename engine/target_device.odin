@@ -40,15 +40,20 @@ borrowed_ring_equal :: proc(a, b: ^Borrowed_Ring) -> bool {
 
 @(private)
 Ring_Kind :: union #no_nil {
-	Ring_Kind_Vulkan,
+	Ring_Kind_Vulkan, // Owned.
 	Ring_Kind_Metal, // Owned.
 	Ring_Kind_Gl,
 	Ring_Kind_Web_Gpu,
 	Ring_Kind_D3d12,
 }
 
-@(private)
-Ring_Kind_Vulkan :: struct {} // placeholder: has_vulkan
+when HAS_VULKAN {
+	@(private)
+	Ring_Kind_Vulkan :: mln_vulkan.Borrowed_Images
+} else {
+	@(private)
+	Ring_Kind_Vulkan :: struct {} // placeholder: has_vulkan
+}
 when HAS_METAL {
 	@(private)
 	Ring_Kind_Metal :: mln_mtl.Borrowed_Textures
@@ -71,6 +76,10 @@ ring_kind_clone :: proc(self: ^Ring_Kind, allocator := context.allocator) -> Rin
 		when HAS_METAL {
 			return mln_mtl.borrowed_textures_clone(&textures, allocator)
 		}
+	case Ring_Kind_Vulkan:
+		when HAS_VULKAN {
+			return mln_vulkan.borrowed_images_clone(&textures, allocator)
+		}
 	}
 	return self^
 }
@@ -81,6 +90,10 @@ ring_kind_destroy :: proc(self: ^Ring_Kind) {
 	case Ring_Kind_Metal:
 		when HAS_METAL {
 			mln_mtl.borrowed_textures_destroy(&textures)
+		}
+	case Ring_Kind_Vulkan:
+		when HAS_VULKAN {
+			mln_vulkan.borrowed_images_destroy(&textures)
 		}
 	}
 	self^ = {}
@@ -93,6 +106,11 @@ ring_kind_equal :: proc(a, b: ^Ring_Kind) -> bool {
 		when HAS_METAL {
 			y, ok := &b.(Ring_Kind_Metal)
 			return ok && mln_mtl.borrowed_textures_equal(&x, y)
+		}
+	case Ring_Kind_Vulkan:
+		when HAS_VULKAN {
+			y, ok := &b.(Ring_Kind_Vulkan)
+			return ok && mln_vulkan.borrowed_images_equal(&x, y)
 		}
 	}
 	return false
@@ -329,6 +347,10 @@ borrowed_ring_backend :: proc(self: ^Borrowed_Ring) -> mln_gfx.Type {
 		when HAS_METAL {
 			return .Metal
 		}
+	case Ring_Kind_Vulkan:
+		when HAS_VULKAN {
+			return .Vulkan
+		}
 	}
 	// A build without a backend renders into no ring.
 	return .Web_GPU
@@ -342,6 +364,10 @@ borrowed_ring_depth :: proc(self: ^Borrowed_Ring) -> int {
 		when HAS_METAL {
 			return len(textures.textures)
 		}
+	case Ring_Kind_Vulkan:
+		when HAS_VULKAN {
+			return len(textures.images)
+		}
 	}
 	return 0
 }
@@ -352,6 +378,10 @@ borrowed_ring_physical_size :: proc(self: ^Borrowed_Ring) -> mln_gfx.Size {
 	#partial switch &textures in self.kind {
 	case Ring_Kind_Metal:
 		when HAS_METAL {
+			return textures.size
+		}
+	case Ring_Kind_Vulkan:
+		when HAS_VULKAN {
 			return textures.size
 		}
 	}
@@ -380,6 +410,10 @@ borrowed_ring_depth_stencil_format :: proc(self: ^Borrowed_Ring) -> (format: mln
 		when HAS_METAL {
 			return ring_depth_stencil_format(&textures)
 		}
+	case Ring_Kind_Vulkan:
+		when HAS_VULKAN {
+			return vulkan_ring_depth_stencil_format(&textures)
+		}
 	}
 	return
 }
@@ -391,6 +425,10 @@ borrowed_ring_has_depth :: proc(self: ^Borrowed_Ring) -> bool {
 	case Ring_Kind_Metal:
 		when HAS_METAL {
 			return len(textures.depth_textures) != 0
+		}
+	case Ring_Kind_Vulkan:
+		when HAS_VULKAN {
+			return textures.depth != nil
 		}
 	}
 	return false
@@ -408,6 +446,12 @@ borrowed_ring_same_texture :: proc(self: ^Borrowed_Ring, slot: int, other: ^Borr
 				return ring_same_texture(&textures, slot, others, other_slot)
 			}
 		}
+	case Ring_Kind_Vulkan:
+		when HAS_VULKAN {
+			if others, ok := &other.kind.(Ring_Kind_Vulkan); ok {
+				return vulkan_ring_same_texture(&textures, slot, others, other_slot)
+			}
+		}
 	}
 	return false
 }
@@ -421,6 +465,12 @@ borrowed_ring_texture :: proc(self: ^Borrowed_Ring, slot: int, device: ^Target_D
 		when HAS_METAL {
 			if metal, ok := &device.(Target_Device_Metal); ok {
 				return ring_texture(&textures, slot, metal)
+			}
+		}
+	case Ring_Kind_Vulkan:
+		when HAS_VULKAN {
+			if vulkan, ok := &device.(Target_Device_Vulkan); ok {
+				return vulkan_ring_texture(&textures, slot, vulkan)
 			}
 		}
 	}
@@ -450,7 +500,7 @@ device_surface_destroy :: proc(self: ^Device_Surface) {
 Surface_Overlay :: union #no_nil {
 	Surface_Overlay_Web_Gpu,
 	Surface_Overlay_Metal, // Owned.
-	Surface_Overlay_Vulkan,
+	Surface_Overlay_Vulkan, // Owned.
 	Surface_Overlay_D3d12,
 	Surface_Overlay_Gl,
 }
@@ -461,7 +511,11 @@ when HAS_METAL {
 } else {
 	Surface_Overlay_Metal :: struct {} // placeholder: has_metal
 }
-Surface_Overlay_Vulkan :: struct {} // placeholder: has_vulkan
+when HAS_VULKAN {
+	Surface_Overlay_Vulkan :: ^mln_vulkan.Overlay
+} else {
+	Surface_Overlay_Vulkan :: struct {} // placeholder: has_vulkan
+}
 Surface_Overlay_D3d12 :: struct {} // placeholder: has_d3d12
 Surface_Overlay_Gl :: struct {} // placeholder: has_gl_window
 
@@ -470,6 +524,10 @@ surface_overlay_destroy :: proc(self: ^Surface_Overlay) {
 	case Surface_Overlay_Metal:
 		when HAS_METAL {
 			support.closure_destroy(&overlay)
+		}
+	case Surface_Overlay_Vulkan:
+		when HAS_VULKAN {
+			overlay.vtable.destroy(overlay, nil)
 		}
 	}
 	self^ = {}
@@ -509,8 +567,13 @@ when HAS_METAL {
 }
 @(private)
 Surface_Kind_Wgpu :: struct {} // placeholder: has_native_webgpu
-@(private)
-Surface_Kind_Vulkan :: struct {} // placeholder: has_vulkan
+when HAS_VULKAN {
+	@(private)
+	Surface_Kind_Vulkan :: mln_vulkan.Host_Surface
+} else {
+	@(private)
+	Surface_Kind_Vulkan :: struct {} // placeholder: has_vulkan
+}
 @(private)
 Surface_Kind_Gl :: struct {} // placeholder: has_native_gl
 @(private)
@@ -619,7 +682,12 @@ device_surface_window :: proc(window: ^mln_gfx.Window) -> Device_Surface {
 // surface is of; `ok` is false for a window or layer.
 @(require_results)
 device_surface_host_backend :: proc(self: ^Device_Surface) -> (backend: mln_gfx.Type, ok: bool) {
-	// Only a Vulkan surface and an OpenGL one are of a host's device.
+	#partial switch _ in self.kind {
+	case Surface_Kind_Vulkan:
+		return .Vulkan, true
+	case Surface_Kind_Gl:
+		return .Open_GL, true
+	}
 	return
 }
 
@@ -1102,6 +1170,12 @@ target_device_borrowed_sync_kinds :: proc(
 				return borrowed_sync_kinds(&device, textures)
 			}
 		}
+	case Target_Device_Vulkan:
+		when HAS_VULKAN {
+			if images, ok := &ring.kind.(Ring_Kind_Vulkan); ok {
+				return vulkan_borrowed_sync_kinds(&device, images)
+			}
+		}
 	}
 	err = mln_style.error_unsupportedf(
 		"a %s device renders into no ring of %s textures",
@@ -1135,7 +1209,12 @@ target_device_depth_stencil_formats :: proc(self: ^Target_Device) -> mln_gfx.Dep
 // depth on the device.
 @(require_results)
 target_device_depth_export_kinds :: proc(self: ^Target_Device) -> mln_gfx.Export_Kinds {
-	// Only a Vulkan device's rings share their depth, and it has none yet.
+	#partial switch &device in self {
+	case Target_Device_Vulkan:
+		when HAS_VULKAN {
+			return mln_vulkan.device_depth_export_kinds(&device)
+		}
+	}
 	return mln_gfx.EXPORT_KINDS_NONE
 }
 
@@ -1147,6 +1226,10 @@ target_device_export_kinds :: proc(self: ^Target_Device) -> mln_gfx.Export_Kinds
 	case Target_Device_Metal:
 		when HAS_METAL {
 			return mln_mtl.export_kinds(&device)
+		}
+	case Target_Device_Vulkan:
+		when HAS_VULKAN {
+			return mln_vulkan.device_export_kinds(&device)
 		}
 	}
 	return mln_gfx.EXPORT_KINDS_NONE
@@ -1170,6 +1253,10 @@ target_device_export_plan :: proc(
 		when HAS_METAL {
 			return export_plan(&device, ring)
 		}
+	case Target_Device_Vulkan:
+		when HAS_VULKAN {
+			return vulkan_export_plan(&device, ring)
+		}
 	}
 	err = mln_style.error_unsupportedf(
 		"a %s device exports no ring",
@@ -1190,6 +1277,10 @@ target_device_export_sync_kinds :: proc(self: ^Target_Device) -> mln_gfx.Sync_Pl
 	case Target_Device_Metal:
 		when HAS_METAL {
 			return mln_mtl.sync_kinds(&device)
+		}
+	case Target_Device_Vulkan:
+		when HAS_VULKAN {
+			return mln_vulkan.sync_kinds(&device)
 		}
 	}
 	return {}
@@ -1233,7 +1324,12 @@ target_device_for_exported_ring :: proc(
 // device that wraps the host's context.
 @(require_results)
 target_device_presents_to_host_surfaces :: proc(self: ^Target_Device) -> bool {
-	// Only a Vulkan device and an OpenGL one that wraps the host's context do.
+	#partial switch &device in self {
+	case Target_Device_Vulkan:
+		when HAS_VULKAN {
+			return mln_vulkan.device_presents(&device)
+		}
+	}
 	return false
 }
 
@@ -1242,7 +1338,17 @@ target_device_presents_to_host_surfaces :: proc(self: ^Target_Device) -> bool {
 // extension, which the loader may lack.
 @(require_results)
 target_device_presents_to :: proc(self: ^Target_Device, surface: Surface_Type) -> bool {
-	return surface_type_presents_with(surface, target_device_backend(self))
+	if !surface_type_presents_with(surface, target_device_backend(self)) {
+		return false
+	}
+	#partial switch &device in self {
+	case Target_Device_Vulkan:
+		when HAS_VULKAN {
+			extension, ok := vulkan_surface_extension(surface)
+			return ok && mln_vulkan.device_presents_through(&device, extension)
+		}
+	}
+	return true
 }
 
 // The backends `target_device_make` tries, in order. Vulkan comes before

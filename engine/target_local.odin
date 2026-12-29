@@ -18,6 +18,7 @@ import mln_style "mln:style"
 @(private)
 Borrowed :: union {
 	Borrowed_Metal, // Owned.
+	Borrowed_Vulkan, // Owned.
 }
 
 // Frames queued for the host: a ring of the target's own images, which it
@@ -25,6 +26,7 @@ Borrowed :: union {
 @(private)
 Exported :: union {
 	Exported_Metal, // Owned.
+	Exported_Vulkan, // Owned.
 }
 
 when HAS_METAL {
@@ -38,6 +40,17 @@ when HAS_METAL {
 	@(private)
 	Exported_Metal :: struct {} // placeholder: has_metal
 }
+when HAS_VULKAN {
+	@(private)
+	Borrowed_Vulkan :: mln_vulkan.Borrowed_Target
+	@(private)
+	Exported_Vulkan :: mln_vulkan.Exported_Target
+} else {
+	@(private)
+	Borrowed_Vulkan :: struct {} // placeholder: has_vulkan
+	@(private)
+	Exported_Vulkan :: struct {} // placeholder: has_vulkan
+}
 
 // What draws the ring's frames. Borrowed: valid while `self` lives and stays in
 // place.
@@ -46,6 +59,10 @@ borrowed_frame_target :: proc(self: ^Borrowed) -> ^mln_gfx.Frame_Target {
 	switch &target in self {
 	case Borrowed_Metal:
 		when HAS_METAL {
+			return &target.frame_target
+		}
+	case Borrowed_Vulkan:
+		when HAS_VULKAN {
 			return &target.frame_target
 		}
 	}
@@ -57,6 +74,10 @@ borrowed_select :: proc(self: ^Borrowed, slot: int) {
 	switch &target in self {
 	case Borrowed_Metal:
 		when HAS_METAL {
+			mln_gfx.borrowed_target_select(&target, slot)
+		}
+	case Borrowed_Vulkan:
+		when HAS_VULKAN {
 			mln_gfx.borrowed_target_select(&target, slot)
 		}
 	}
@@ -75,6 +96,10 @@ borrowed_release :: proc(
 		when HAS_METAL {
 			return mln_gfx.borrowed_target_release(&target, gpu, slot, consumer)
 		}
+	case Borrowed_Vulkan:
+		when HAS_VULKAN {
+			return mln_gfx.borrowed_target_release(&target, gpu, slot, consumer)
+		}
 	}
 	return nil
 }
@@ -84,6 +109,10 @@ borrowed_discard :: proc(self: ^Borrowed, gpu: ^mln_gfx.Gpu, slot: int) {
 	switch &target in self {
 	case Borrowed_Metal:
 		when HAS_METAL {
+			mln_gfx.borrowed_target_discard(&target, gpu, slot)
+		}
+	case Borrowed_Vulkan:
+		when HAS_VULKAN {
 			mln_gfx.borrowed_target_discard(&target, gpu, slot)
 		}
 	}
@@ -105,6 +134,12 @@ borrowed_replace :: proc(
 	case Borrowed_Metal:
 		when HAS_METAL {
 			if own, ok := textures.(Ring_Kind_Metal); ok {
+				return mln_gfx.borrowed_target_replace(&target, gpu, own)
+			}
+		}
+	case Borrowed_Vulkan:
+		when HAS_VULKAN {
+			if own, ok := textures.(Ring_Kind_Vulkan); ok {
 				return mln_gfx.borrowed_target_replace(&target, gpu, own)
 			}
 		}
@@ -130,6 +165,10 @@ borrowed_release_textures :: proc(
 		when HAS_METAL {
 			return mln_gfx.borrowed_target_release_textures(&target, gpu)
 		}
+	case Borrowed_Vulkan:
+		when HAS_VULKAN {
+			return mln_gfx.borrowed_target_release_textures(&target, gpu)
+		}
 	}
 	return
 }
@@ -140,6 +179,10 @@ borrowed_destroy :: proc(self: ^Borrowed) {
 	switch &target in self {
 	case Borrowed_Metal:
 		when HAS_METAL {
+			mln_gfx.borrowed_target_destroy(&target)
+		}
+	case Borrowed_Vulkan:
+		when HAS_VULKAN {
 			mln_gfx.borrowed_target_destroy(&target)
 		}
 	}
@@ -155,6 +198,10 @@ exported_frame_target :: proc(self: ^Exported) -> ^mln_gfx.Frame_Target {
 		when HAS_METAL {
 			return &target.frame_target
 		}
+	case Exported_Vulkan:
+		when HAS_VULKAN {
+			return &target.frame_target
+		}
 	}
 	return nil
 }
@@ -164,6 +211,10 @@ exported_select :: proc(self: ^Exported, slot: int) {
 	switch &target in self {
 	case Exported_Metal:
 		when HAS_METAL {
+			mln_gfx.exported_target_select(&target, slot)
+		}
+	case Exported_Vulkan:
+		when HAS_VULKAN {
 			mln_gfx.exported_target_select(&target, slot)
 		}
 	}
@@ -182,6 +233,10 @@ exported_release :: proc(
 		when HAS_METAL {
 			return mln_gfx.exported_target_release(&target, gpu, slot, consumer)
 		}
+	case Exported_Vulkan:
+		when HAS_VULKAN {
+			return mln_gfx.exported_target_release(&target, gpu, slot, consumer)
+		}
 	}
 	return nil
 }
@@ -191,6 +246,10 @@ exported_discard :: proc(self: ^Exported, gpu: ^mln_gfx.Gpu, slot: int) {
 	switch &target in self {
 	case Exported_Metal:
 		when HAS_METAL {
+			mln_gfx.exported_target_discard(&target, gpu, slot)
+		}
+	case Exported_Vulkan:
+		when HAS_VULKAN {
 			mln_gfx.exported_target_discard(&target, gpu, slot)
 		}
 	}
@@ -211,6 +270,10 @@ exported_resize :: proc(
 		when HAS_METAL {
 			return mln_gfx.exported_target_resize(&target, backend, size, held)
 		}
+	case Exported_Vulkan:
+		when HAS_VULKAN {
+			return mln_gfx.exported_target_resize(&target, backend, size, held)
+		}
 	}
 	return
 }
@@ -220,6 +283,10 @@ exported_renew :: proc(self: ^Exported, backend: ^mln_gfx.Renderer_Backend, size
 	switch &target in self {
 	case Exported_Metal:
 		when HAS_METAL {
+			return mln_gfx.exported_target_renew(&target, backend, size, nil)
+		}
+	case Exported_Vulkan:
+		when HAS_VULKAN {
 			return mln_gfx.exported_target_renew(&target, backend, size, nil)
 		}
 	}
@@ -233,6 +300,10 @@ exported_release_images :: proc(self: ^Exported, gpu: ^mln_gfx.Gpu) {
 		when HAS_METAL {
 			mln_gfx.exported_target_release_images(&target, gpu)
 		}
+	case Exported_Vulkan:
+		when HAS_VULKAN {
+			mln_gfx.exported_target_release_images(&target, gpu)
+		}
 	}
 }
 
@@ -241,6 +312,10 @@ exported_size :: proc(self: ^Exported) -> (size: mln_gfx.Size, ok: bool) {
 	switch &target in self {
 	case Exported_Metal:
 		when HAS_METAL {
+			return mln_gfx.exported_target_size(&target)
+		}
+	case Exported_Vulkan:
+		when HAS_VULKAN {
 			return mln_gfx.exported_target_size(&target)
 		}
 	}
@@ -262,6 +337,10 @@ exported_image :: proc(
 		when HAS_METAL {
 			return mln_gfx.exported_target_image(&target, slot, allocator)
 		}
+	case Exported_Vulkan:
+		when HAS_VULKAN {
+			return mln_gfx.exported_target_image(&target, slot, allocator)
+		}
 	}
 	return {}, false
 }
@@ -272,6 +351,10 @@ exported_destroy :: proc(self: ^Exported) {
 	switch &target in self {
 	case Exported_Metal:
 		when HAS_METAL {
+			mln_gfx.exported_target_destroy(&target)
+		}
+	case Exported_Vulkan:
+		when HAS_VULKAN {
 			mln_gfx.exported_target_destroy(&target)
 		}
 	}
@@ -338,9 +421,9 @@ no_surface :: proc() -> mln_style.Error {
 // A kind of target that a backend has none of fails with `.Unsupported`.
 //
 // The `local_backend_<name>` procs switch over it, and their cases call
-// target_backends_<backend>.odin. Vulkan makes no target. A placeholder makes no target. The value must not
-// move while its `Gpu` is lent or a target on it is in use: `Gfx` keeps it in
-// its box.
+// target_backends_<backend>.odin. A placeholder makes no target. The value must
+// not move while its `Gpu` is lent or a target on it is in use: `Gfx` keeps it
+// in its box.
 @(private)
 Local_Backend :: union #no_nil {
 	Local_Backend_Web_Gpu,
@@ -416,6 +499,12 @@ local_backend_ring_textures :: proc(self: ^Local_Backend, ring: Ring_Kind) -> (t
 			metal := renderer_backend_ring_textures(ring) or_return
 			return metal, true
 		}
+	case Local_Backend_Vulkan:
+		when HAS_VULKAN {
+			if vulkan, own := ring.(Ring_Kind_Vulkan); own {
+				return vulkan, true
+			}
+		}
 	}
 	ring := ring
 	ring_kind_destroy(&ring)
@@ -467,6 +556,12 @@ local_backend_borrowed :: proc(
 				return renderer_backend_borrowed(&backend, own, producer, allocator)
 			}
 		}
+	case Local_Backend_Vulkan:
+		when HAS_VULKAN {
+			if own, ok := textures.(Ring_Kind_Vulkan); ok {
+				return vulkan_backend_borrowed(&backend, own, producer, allocator)
+			}
+		}
 	}
 	ring_kind_destroy(&textures)
 	return nil, no_ring()
@@ -495,6 +590,10 @@ local_backend_exported :: proc(
 		when HAS_METAL {
 			return renderer_backend_exported(&backend, device, ring, kind, size, producer, allocator)
 		}
+	case Local_Backend_Vulkan:
+		when HAS_VULKAN {
+			return vulkan_backend_exported(&backend, ring, kind, size, producer, allocator)
+		}
 	}
 	return nil, mln_style.error_unsupported("the session's backend exports no ring")
 }
@@ -520,6 +619,10 @@ local_backend_surface :: proc(
 	case Local_Backend_Metal:
 		when HAS_METAL {
 			return renderer_backend_surface(&backend, surface, overlay, size, allocator)
+		}
+	case Local_Backend_Vulkan:
+		when HAS_VULKAN {
+			return vulkan_backend_surface(&backend, surface, overlay, size, allocator)
 		}
 	}
 	surface := surface
@@ -1174,7 +1277,20 @@ surface_backend :: proc(
 	made: ^Gfx,
 	err: mln_style.Error,
 ) {
-	return local_gfx_create(device, Frames_Init_Surface{surface = surface, overlay = overlay, size = size}, allocator)
+	init := Frames_Init_Surface {
+		surface = surface,
+		overlay = overlay,
+		size    = size,
+	}
+	when HAS_VULKAN {
+		if vulkan, ok := &device.(Target_Device_Vulkan); ok {
+			#partial switch _ in surface.kind {
+			case ^mln_gfx.Window, Surface_Kind_Vulkan:
+				return vulkan_presenting_gfx_create(vulkan, init, allocator)
+			}
+		}
+	}
+	return local_gfx_create(device, init, allocator)
 }
 
 // A target's backend, by its type, for a host that reads what the backend
