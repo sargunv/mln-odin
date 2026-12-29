@@ -230,9 +230,15 @@ when mln_runtime.HAS_METAL && mln_runtime.HAS_VULKAN {
 } else when mln_runtime.HAS_METAL {
 	@(private = "file")
 	BACKENDS :: [?]mln_gfx.Type{.Metal}
+} else when mln_runtime.HAS_VULKAN && mln_runtime.HAS_D3D12 {
+	@(private = "file")
+	BACKENDS :: [?]mln_gfx.Type{.Vulkan, .D3_D12}
 } else when mln_runtime.HAS_VULKAN {
 	@(private = "file")
 	BACKENDS :: [?]mln_gfx.Type{.Vulkan}
+} else when mln_runtime.HAS_D3D12 {
+	@(private = "file")
+	BACKENDS :: [?]mln_gfx.Type{.D3_D12}
 } else {
 	@(private = "file")
 	BACKENDS :: [0]mln_gfx.Type{}

@@ -6,8 +6,8 @@ package mln_ffi_runtime_tests_integration
 // or machine lacks, or a device that exports no kind, skips its cases: Mesa's
 // software drivers export dmabufs only through the kernel's udmabuf module.
 //
-// What exported_apple_darwin.odin and exported_linux.odin use of this file is private to
-// the package, the rest to the file.
+// What exported_apple_darwin.odin, exported_linux.odin and exported_windows.odin use of this
+// file is private to the package, the rest to the file.
 
 import "core:fmt"
 import "core:slice"

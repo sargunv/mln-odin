@@ -21,8 +21,11 @@
 // - placement.odin
 // - sessions.odin
 // - surfaces.odin
+// - surfaces_win32_windows.odin: sessions that present to Win32 windows.
 // - teardown.odin
 // - video_sources*.odin (feature: video)
+// - d3d12_host_windows.odin: the Direct3D 12 calls of a host that reads its textures
+//   (feature: d3d12)
 // - vulkan_host.odin: the Vulkan objects of a host that wraps its own device
 //   (feature: vulkan)
 package mln_ffi_runtime_tests_integration

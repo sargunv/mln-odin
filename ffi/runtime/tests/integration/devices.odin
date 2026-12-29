@@ -5,8 +5,8 @@ package mln_ffi_runtime_tests_integration
 // targets: rings of its textures, whose frames go back to it, and its surfaces.
 // A backend that this build or machine lacks skips its cases.
 //
-// What devices_metal_darwin.odin uses of this file is private to the package,
-// the rest to the file.
+// What devices_metal_darwin.odin, devices_vulkan.odin and devices_d3d12_windows.odin use of
+// this file is private to the package, the rest to the file.
 
 import "core:fmt"
 import "core:testing"
