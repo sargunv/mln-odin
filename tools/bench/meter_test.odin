@@ -16,23 +16,29 @@ import "mln:support/testkit"
 @(private = "file")
 counters_turn := sync.Sema{{{count = 1}}}
 
-// The allocator that counts what `t` allocates, over the test's own, once no
-// other test counts. The turn ends with the test, also with one that crashes:
-// a semaphore, as the runner's thread may be the one to end it. `counting` must
-// live until then.
+// The bytes live when the turn began.
+@(private = "file")
+turn_live: i64 // guarded by counters_turn
+
+// The counting allocator, once no other test counts. The turn ends with the
+// test, also with one that crashes: a semaphore, as the runner's thread may be
+// the one to end it. A test that leaves bytes of it live fails, as the runner's
+// own allocator would have it.
 @(private, require_results)
-count_allocations :: proc(t: ^testing.T, counting: ^Counting_Allocator) -> runtime.Allocator {
+count_allocations :: proc(t: ^testing.T) -> runtime.Allocator {
 	sync.sema_wait(&counters_turn)
-	testing.cleanup(t, proc(_: rawptr) {sync.sema_post(&counters_turn)}, nil)
-	counting.backing = context.allocator
-	return counting_allocator(counting)
+	turn_live = heap().live
+	testing.cleanup(t, proc(t: rawptr) {
+			testing.expect_value((^testing.T)(t), heap().live, turn_live)
+			sync.sema_post(&counters_turn)
+		}, t)
+	return counting_allocator()
 }
 
 @(test)
 meter__tests__counts_allocations :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	counting: Counting_Allocator
-	context.allocator = count_allocations(t, &counting)
+	context.allocator = count_allocations(t)
 	before := heap()
 	data := make([]u8, 1000)
 	after := heap()
@@ -45,8 +51,7 @@ meter__tests__counts_allocations :: proc(t: ^testing.T) {
 @(test)
 port__meter__a_freed_or_resized_block_counts_by_its_own_size :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	counting: Counting_Allocator
-	context.allocator = count_allocations(t, &counting)
+	context.allocator = count_allocations(t)
 	before := heap()
 	reset_peak()
 	block := new([1000]u8)
@@ -76,12 +81,17 @@ port__meter__a_freed_or_resized_block_counts_by_its_own_size :: proc(t: ^testing
 @(test)
 port__meter__every_block_has_the_alignment_it_asks_for :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	counting: Counting_Allocator
-	context.allocator = count_allocations(t, &counting)
+	context.allocator = count_allocations(t)
 	for alignment in ([]int{1, 8, 16, 64, 4096}) {
 		bytes_, err := runtime.mem_alloc(24, alignment)
 		testing.expect_value(t, err, nil)
 		testing.expect_value(t, uintptr(raw_data(bytes_)) % uintptr(alignment), 0)
+		bytes_[23] = 7
+		bytes_, err = runtime.mem_resize(raw_data(bytes_), 24, 5000, alignment)
+		testing.expect_value(t, err, nil)
+		testing.expect_value(t, uintptr(raw_data(bytes_)) % uintptr(alignment), 0)
+		testing.expect_value(t, bytes_[23], 7)
+		testing.expect_value(t, bytes_[4999], 0)
 		testing.expect_value(t, runtime.mem_free(raw_data(bytes_)), nil)
 	}
 }

@@ -1,12 +1,13 @@
 package mln_tools_bench
 
 // The process-wide readings a measurement takes: the heap through
-// `Counting_Allocator`, which `main` installs; the instructions every
+// `counting_allocator`, which `main` installs; the instructions every
 // thread of the process retired, where the system counts them; and the
 // process's CPU time.
 
 import "base:runtime"
 
+import "core:c/libc"
 import "core:sync"
 import "core:sys/posix"
 import "core:time"
@@ -45,31 +46,32 @@ live_bytes: i64 // atomic
 @(private = "file")
 peak_bytes: i64 // atomic
 
-// The allocator `backing`, counting the allocations of every thread, the bytes
-// they ask for, and the most bytes live at once since `reset_peak`. A
-// reallocation counts as an allocation of its new size.
+// The C heap, counting the allocations of every thread, the bytes they ask for,
+// and the most bytes live at once since `reset_peak`. A reallocation counts as
+// an allocation of its new size.
 //
-// `main` installs `counting_allocator` as its context's allocator and as
-// `support.process_allocator`, from which every thread allocates. The counts
-// are the process's, whichever `Counting_Allocator` made them. A block keeps
-// its size in front of it, as `free` doesn't give the allocator one.
-//
-// It must outlive its blocks, and stay in place. Crosses threads, if `backing`
-// does.
-@(private)
-Counting_Allocator :: struct {
-	backing: runtime.Allocator,
-}
-
-// The counting allocator as a context's allocator. Borrows `self`: valid while
-// it lives and stays in place.
+// `main` installs it as its context's allocator and as
+// `support.process_allocator`, from which every thread allocates. It calls the C
+// heap itself, and not through `support.heap_allocator`, so that counting adds
+// few instructions to the ones a scenario measures. A failed allocation ends the
+// process. Callable from any thread.
 @(private, require_results)
-counting_allocator :: proc(self: ^Counting_Allocator) -> runtime.Allocator {
-	return {procedure = counting_allocator_proc, data = self}
+counting_allocator :: proc() -> runtime.Allocator { 	// lint: static-getter (its procedure is private)
+	return {procedure = counting_allocator_proc}
 }
 
-// The procedure of `counting_allocator`, whose `data` is the
-// `Counting_Allocator`: each mode is one of the procs below, or `backing`'s own.
+// What stands in front of the bytes given out, as `free` doesn't give an
+// allocator their size.
+@(private = "file")
+Block_Header :: struct {
+	size:   int, // the bytes asked for
+	offset: int, // from the start of the C heap's block to the bytes given out
+}
+
+// What the C heap aligns every block to. A header keeps it.
+@(private = "file")
+HEAP_ALIGNMENT :: size_of(Block_Header)
+
 @(private = "file")
 counting_allocator_proc :: proc(
 	data: rawptr,
@@ -82,50 +84,30 @@ counting_allocator_proc :: proc(
 	[]byte,
 	runtime.Allocator_Error,
 ) {
-	self := (^Counting_Allocator)(data)
-	bytes_: []byte
 	switch mode {
-	case .Alloc:
-		bytes_ = counting_allocator_alloc_zeroed(self, size, alignment, loc)
-	case .Alloc_Non_Zeroed:
-		bytes_ = counting_allocator_alloc(self, size, alignment, loc)
+	case .Alloc, .Alloc_Non_Zeroed:
+		return block_alloc(size, alignment, mode == .Alloc), nil
 	case .Free:
-		counting_allocator_dealloc(self, old_memory, loc)
+		if old_memory != nil {
+			header := block_header(old_memory)
+			sync.atomic_sub_explicit(&live_bytes, i64(header.size), .Relaxed)
+			libc.free(block_start(old_memory))
+		}
 		return nil, nil
 	case .Resize, .Resize_Non_Zeroed:
 		if old_memory == nil {
-			bytes_ =
-				counting_allocator_alloc_zeroed(self, size, alignment, loc) if mode == .Resize else counting_allocator_alloc(self, size, alignment, loc)
-		} else {
-			bytes_ = counting_allocator_realloc(self, old_memory, size, alignment, mode == .Resize, loc)
+			return block_alloc(size, alignment, mode == .Resize), nil
 		}
+		return block_resize(old_memory, size, alignment, mode == .Resize), nil
 	case .Query_Features:
 		if set := (^runtime.Allocator_Mode_Set)(old_memory); set != nil {
 			set^ = {.Alloc, .Alloc_Non_Zeroed, .Free, .Resize, .Resize_Non_Zeroed, .Query_Features}
 		}
 		return nil, nil
 	case .Free_All, .Query_Info:
-		// Freeing all would leave the counts wrong, and `backing` doesn't know the
-		// blocks by the addresses given out.
 		return nil, .Mode_Not_Implemented
 	}
-	if raw_data(bytes_) == nil {
-		return nil, .Out_Of_Memory
-	}
-	return bytes_, nil
-}
-
-// What a block's size and place take in front of it.
-@(private = "file")
-Block_Header :: struct {
-	size:   int, // the bytes asked for
-	offset: int, // from the start of `backing`'s block to the bytes given out
-}
-
-// Where a block of `alignment` keeps its bytes, past its header.
-@(private = "file", require_results)
-block_offset :: proc(alignment: int) -> int {
-	return max(alignment, size_of(Block_Header))
+	return nil, .Mode_Not_Implemented
 }
 
 @(private = "file", require_results)
@@ -133,102 +115,55 @@ block_header :: proc(ptr: rawptr) -> ^Block_Header {
 	return &([^]Block_Header)(ptr)[-1]
 }
 
-// The bytes given out of `block`, which `backing` just made, its header
-// written; nil when it failed.
+// The C heap's block that the bytes at `ptr` are in.
 @(private = "file", require_results)
-block_bytes :: proc(block: []byte, err: runtime.Allocator_Error, offset, size: int) -> []byte {
-	if err != nil || raw_data(block) == nil {
-		return nil
-	}
-	ptr := raw_data(block)[offset:]
-	block_header(ptr)^ = {size, offset}
-	return ptr[:size]
+block_start :: proc(ptr: rawptr) -> rawptr {
+	return rawptr(uintptr(ptr) - uintptr(block_header(ptr).offset))
 }
 
-// A block of `backing`'s: `mode` is `.Alloc_Non_Zeroed` or `.Alloc`.
 @(private = "file", require_results)
-block_alloc :: proc(
-	self: ^Counting_Allocator,
-	mode: runtime.Allocator_Mode,
-	size, alignment: int,
-	loc: runtime.Source_Code_Location,
-) -> []byte {
-	offset := block_offset(alignment)
-	alignment_ := max(alignment, align_of(Block_Header))
-	block, err := self.backing.procedure(self.backing.data, mode, offset + size, alignment_, nil, 0, loc)
-	return block_bytes(block, err, offset, size)
-}
-
-@(private = "file")
-block_free :: proc(self: ^Counting_Allocator, ptr: rawptr, header: Block_Header, loc: runtime.Source_Code_Location) {
-	block := rawptr(uintptr(ptr) - uintptr(header.offset))
-	self.backing.procedure(self.backing.data, .Free, 0, 0, block, header.offset + header.size, loc)
-}
-
-// nil when `backing` has no memory, as from the two below that allocate.
-@(private = "file", require_results)
-counting_allocator_alloc :: proc(
-	self: ^Counting_Allocator,
-	size, alignment: int,
-	loc: runtime.Source_Code_Location,
-) -> []byte {
+block_alloc :: proc(size, alignment: int, zeroed: bool) -> []byte {
 	record(i64(size))
-	return block_alloc(self, .Alloc_Non_Zeroed, size, alignment, loc)
-}
-
-@(private = "file", require_results)
-counting_allocator_alloc_zeroed :: proc(
-	self: ^Counting_Allocator,
-	size, alignment: int,
-	loc: runtime.Source_Code_Location,
-) -> []byte {
-	record(i64(size))
-	return block_alloc(self, .Alloc, size, alignment, loc)
-}
-
-@(private = "file")
-counting_allocator_dealloc :: proc(self: ^Counting_Allocator, ptr: rawptr, loc: runtime.Source_Code_Location) {
-	if ptr == nil {
-		return
+	offset := size_of(Block_Header)
+	// The bytes of a stricter alignment begin within `alignment` past the header.
+	taken := offset + size if alignment <= HEAP_ALIGNMENT else offset + alignment + size
+	block := libc.calloc(1, uint(taken)) if zeroed else libc.malloc(uint(taken))
+	ensure(block != nil, "out of memory")
+	if alignment > HEAP_ALIGNMENT {
+		start := uintptr(block)
+		offset = int(runtime.align_forward_uintptr(start + size_of(Block_Header), uintptr(alignment)) - start)
 	}
+	return block_bytes(block, offset, size)
+}
+
+// With `zeroed`, the bytes past the block's old size are zero.
+@(private = "file", require_results)
+block_resize :: proc(ptr: rawptr, size, alignment: int, zeroed: bool) -> []byte {
 	header := block_header(ptr)^
 	sync.atomic_sub_explicit(&live_bytes, i64(header.size), .Relaxed)
-	block_free(self, ptr, header, loc)
-}
-
-// With `zeroed`, the bytes past the block's old size are zero, as Odin's
-// `.Resize` asks.
-@(private = "file", require_results)
-counting_allocator_realloc :: proc(
-	self: ^Counting_Allocator,
-	ptr: rawptr,
-	new_size, alignment: int,
-	zeroed: bool,
-	loc: runtime.Source_Code_Location,
-) -> []byte {
-	header := block_header(ptr)^
-	sync.atomic_sub_explicit(&live_bytes, i64(header.size), .Relaxed)
-	record(i64(new_size))
-	offset := block_offset(alignment)
-	if offset != header.offset {
-		// A stricter or looser alignment moves the block.
-		bytes_ := block_alloc(self, .Alloc if zeroed else .Alloc_Non_Zeroed, new_size, alignment, loc)
-		if raw_data(bytes_) != nil {
-			copy(bytes_, ([^]byte)(ptr)[:header.size])
-			block_free(self, ptr, header, loc)
-		}
+	if alignment > HEAP_ALIGNMENT || header.offset != size_of(Block_Header) {
+		// The C heap may move the block to where the bytes are aligned differently.
+		bytes_ := block_alloc(size, alignment, zeroed)
+		copy(bytes_, ([^]byte)(ptr)[:header.size])
+		libc.free(block_start(ptr))
 		return bytes_
 	}
-	block, err := self.backing.procedure(
-		self.backing.data,
-		.Resize if zeroed else .Resize_Non_Zeroed,
-		offset + new_size,
-		max(alignment, align_of(Block_Header)),
-		rawptr(uintptr(ptr) - uintptr(offset)),
-		offset + header.size,
-		loc,
-	)
-	return block_bytes(block, err, offset, new_size)
+	record(i64(size))
+	block := libc.realloc(block_start(ptr), uint(size_of(Block_Header) + size))
+	ensure(block != nil, "out of memory")
+	bytes_ := block_bytes(block, size_of(Block_Header), size)
+	if zeroed && size > header.size {
+		runtime.mem_zero(&bytes_[header.size], size - header.size)
+	}
+	return bytes_
+}
+
+// The bytes given out of `block`, their header written.
+@(private = "file", require_results)
+block_bytes :: proc(block: rawptr, offset, size: int) -> []byte {
+	ptr := ([^]byte)(block)[offset:]
+	block_header(ptr)^ = {size, offset}
+	return ptr[:size]
 }
 
 @(private = "file")

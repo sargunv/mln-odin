@@ -44,12 +44,6 @@ when FEATURE_LAYOUT_PROBE {
 	}
 }
 
-// The allocator that counts the process's heap, which lives as long as the
-// process. `main` gives it the heap to count, then makes it
-// `support.process_allocator` and its context's allocator.
-@(private = "file")
-heap_allocator: Counting_Allocator
-
 @(private)
 USAGE ::
 	"usage:\n" +
@@ -121,8 +115,7 @@ log_to_stderr :: proc() {
 @(private)
 main :: proc() {
 	// Before anything allocates, so that it counts every thread's.
-	heap_allocator.backing = support.heap_allocator()
-	counting := counting_allocator(&heap_allocator)
+	counting := counting_allocator()
 	ensure(support.set_process_allocator(counting), "nothing uses the process's allocator before main")
 	context.allocator = counting
 	// Kept in the binary, never called.

@@ -34,8 +34,7 @@ ones :: proc(n: int) -> []u8 {
 @(test)
 scenario__tests__measures_only_inside_measure :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	counting: Counting_Allocator
-	context.allocator = count_allocations(t, &counting)
+	context.allocator = count_allocations(t)
 	bench := bench_make()
 	setup := make([]u8, 1 << 20)
 	kept := bench_measure(&bench, proc() -> []u8 {return ones(4096)})
@@ -52,8 +51,7 @@ scenario__tests__measures_only_inside_measure :: proc(t: ^testing.T) {
 @(test)
 scenario__tests__the_heap_of_the_setup_counts_apart_from_the_parts :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	counting: Counting_Allocator
-	context.allocator = count_allocations(t, &counting)
+	context.allocator = count_allocations(t)
 	bench := bench_make()
 	setup := make([]u8, 1 << 20)
 	kept := bench_measure(&bench, proc() -> []u8 {return ones(1 << 16)})
@@ -74,8 +72,7 @@ scenario__tests__the_heap_of_the_setup_counts_apart_from_the_parts :: proc(t: ^t
 @(test)
 scenario__tests__per_part_reports_how_the_parts_spread :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	counting: Counting_Allocator
-	context.allocator = count_allocations(t, &counting)
+	context.allocator = count_allocations(t)
 	bench := bench_make()
 	for size in 1 ..= 10 {
 		// Part 10 allocates ten times, the rest once.
@@ -131,8 +128,7 @@ scenario__tests__the_gpu_time_spreads_where_every_part_has_one :: proc(t: ^testi
 @(test)
 scenario__tests__the_gpu_time_adds_up_from_the_first_timed_part_while_it_is_known :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	counting: Counting_Allocator
-	context.allocator = count_allocations(t, &counting)
+	context.allocator = count_allocations(t)
 	gpu_of :: proc(parts: []Maybe(i64)) -> Maybe(f64) {
 		bench := bench_make()
 		bench_measure(&bench, proc() {})
@@ -157,8 +153,7 @@ scenario__tests__the_gpu_time_adds_up_from_the_first_timed_part_while_it_is_know
 @(test)
 scenario__tests__a_process_without_a_timed_device_has_no_gpu_time :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	counting: Counting_Allocator
-	context.allocator = count_allocations(t, &counting)
+	context.allocator = count_allocations(t)
 	bench := bench_make()
 	delete(bench_measure(&bench, proc() -> []u8 {return ones(64)}))
 	metrics := bench_finish(bench)
@@ -171,8 +166,7 @@ scenario__tests__a_process_without_a_timed_device_has_no_gpu_time :: proc(t: ^te
 @(test)
 scenario__tests__per_unit_metrics_divide_the_totals :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	counting: Counting_Allocator
-	context.allocator = count_allocations(t, &counting)
+	context.allocator = count_allocations(t)
 	bench := bench_make()
 	delete(bench_measure(&bench, proc() -> []u8 {return ones(4000)}))
 	bench_per(&bench, "tile", 4)
@@ -195,8 +189,7 @@ scenario__tests__per_unit_metrics_divide_the_totals :: proc(t: ^testing.T) {
 @(test)
 port__scenario__an_unfinished_bench_frees_what_it_holds :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	counting: Counting_Allocator
-	context.allocator = count_allocations(t, &counting)
+	context.allocator = count_allocations(t)
 	bench := bench_make()
 	bench_measure(&bench, proc() {})
 	bench_bytes(&bench, "gpu_buffers", 3)
