@@ -1551,7 +1551,7 @@ vulkan_env() {
 			export VK_LAYER_PATH="$T/vulkan-layers"
 		fi
 	fi
-	if [ -n "${VK_LAYER_PATH:-}" ] || [ -f "$layer" ]; then
+	if [ -n "${VK_LAYER_PATH:-}${VK_ADD_LAYER_PATH:-}" ] || [ -f "$layer" ]; then
 		export MLN_VULKAN_VALIDATION="${MLN_VULKAN_VALIDATION:-abort}"
 	else
 		echo "note: no Vulkan validation layer, so nothing checks the calls" >&2
