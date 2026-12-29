@@ -258,12 +258,13 @@ simulator into `target/ios/iphonesimulator/debug`; `dylib` and `--release` work
 as they do for macOS. The oldest iOS that they run on is 17.4.
 
 `sh build.sh test --ios [package [test...]]` builds the libraries' tests for the
-simulator and runs them there, and
-`sh build.sh render-test --ios --output <dir>` the render suite with
-`ios-metal.json`. `MLN_IOS_SIMULATOR` names the simulator, by its name or its
-identifier. Without it they use one called `mln-odin`, which the first run makes
-and boots. A simulator reads and writes the Mac's files, so the reports are
-under `target/ios` and the suite's output is where it is asked for.
+simulator and runs them there. `sh build.sh render-test --ios --output <dir>`
+does so with the render suite, with `ios-metal.json`. Its outcomes are those of
+macOS, but for `static/pixel-ratio/veryhigh`, which is wider than the
+simulator's widest texture. `MLN_IOS_SIMULATOR` names the simulator, by its name
+or its identifier. Without it they use one called `mln-odin`, which the first
+run makes and boots. A simulator reads and writes the Mac's files, so the
+reports are under `target/ios` and the suite's output is where it is asked for.
 
 With `--ios-app` in place of `--ios`, each program runs inside an app in the
 simulator's foreground (`tools/ios_test_host`), as an iPhone would run it.

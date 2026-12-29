@@ -1358,7 +1358,8 @@ ios_simulator() {
 }
 
 # ios_run <directory> <program> [arguments]: runs the program there, in the simulator, with this
-# shell's MLN_ and MTL_ variables. Fails with the program's status, which that of an app isn't known.
+# shell's MLN_ and MTL_ variables. Fails with the program's status; in the app it succeeds
+# whatever the program does, as simctl doesn't tell.
 ios_run() {
 	dir=$1
 	shift
@@ -1589,6 +1590,8 @@ run_suite() {
 	[ "$rc" = 0 ] || return "$rc"
 	case " $* " in *" --help "* | *" -h "*) return 0 ;; esac
 	grep -qE '^[0-9]+ (passed|failed|errored|ignored)' "$T/suite.log" || die "$suite: no test ran"
+	# An app's status isn't known.
+	[ -z "$IOS_APP" ] || ! grep -qE '^[0-9]+ (failed|errored)' "$T/suite.log"
 }
 
 # compare_outcomes <suite> <recorded json> <this run's> [<json>]: passes when the same
