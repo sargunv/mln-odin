@@ -149,7 +149,9 @@
 # Chrome, on its WebGPU: the conformance checks that the other backends' tests run, and
 # that a backend lets go of every JavaScript value. Then maps draw still images there, into
 # a texture and on a canvas, which must match those that this system's own backend draws,
-# within the render tests' default tolerance. The browser must have JavaScript
+# within the render tests' default tolerance. And views of the style spec's test assets
+# must have the same pixels whether the map's thread lays out their tiles or tile workers
+# do, in one Web Worker or several, some of which fail. The browser must have JavaScript
 # Promise Integration, as Chrome does from version 137, for the checks that wait.
 #
 # web-check builds examples/web and opens it in that Chrome, without a network, on views
@@ -1699,7 +1701,8 @@ cmd_web() {
 	cp "$UPSTREAM/examples/styles.json" "$page"
 	mv "$BUILT" "$page/map.wasm"
 	# By their paths in the collection, as they import each other by those.
-	for script in backends/webgpu/webgpu.js engine/web.js engine/web_services.js style/web.js sys/web/module.js; do
+	for script in backends/webgpu/webgpu.js engine/web.js engine/web_services.js \
+		engine/web_tile_workers.js style/web.js sys/web/module.js; do
 		mkdir -p "$page/mln/$(dirname "$script")"
 		cp "$COLL/$script" "$page/mln/$script"
 	done

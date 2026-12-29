@@ -813,6 +813,12 @@ renderer_factory_install :: proc(
 
 @(private = "file")
 set_tile_workers :: proc(renderer: ^Renderer, registry: ^Registry, instances: int, allocator := context.allocator) {
+	when ODIN_OS == .JS {
+		if workers, ok := web_tile_workers(registry, allocator); ok {
+			renderer_set_tile_workers(renderer, workers)
+		}
+		return
+	}
 	if instances <= 0 {
 		return
 	}

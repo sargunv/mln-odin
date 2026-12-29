@@ -1,9 +1,10 @@
 // What the engine imports in a browser: as the module `mln_web` the console, the event
-// loop for its pump (web_js.odin, web_pump_js.odin) and the browser's services
-// (web_services.js), and what the style package under it imports.
+// loop for its pump (web_js.odin, web_pump_js.odin), the browser's services
+// (web_services.js) and the tile workers' Web Workers (web_tile_workers.js), and what the style package under it imports.
 
 import { styleImports } from "../style/web.js";
 import { fetchImports, glyphImports, imageImports, networkImports } from "./web_services.js";
+import { tileWorkerImports } from "./web_tile_workers.js";
 
 // For `imports` of sys/web/module.js's `start`.
 //
@@ -32,6 +33,7 @@ export function engineImports(module, options) {
       ...networkImports(module),
       ...imageImports(module),
       ...glyphImports(module),
+      ...tileWorkerImports(module),
       console_write: (level, text, size) => levels[level].call(console, module.text(text, size)),
       panic_set(text, size) {
         module.panicked = true;

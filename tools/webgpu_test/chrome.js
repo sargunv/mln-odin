@@ -11,16 +11,19 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { runInChrome, script } from "../common/chrome.js";
+import { answerer } from "../wasm_test/server.js";
 
 const [chrome, module, compare] = process.argv.slice(2);
 const scripts = [
   "backends/webgpu/webgpu.js",
   "engine/web.js",
   "engine/web_services.js",
-  "style/web.js",
-  "engine/web_services.js",
+  "engine/web_tile_workers.js",
   "style/web.js",
   "sys/web/module.js",
+  "tools/webgpu_test/module.js",
+  "tools/webgpu_test/pools.js",
+  "tools/webgpu_test/tile-worker.js",
   "tools/webgpu_test/worker.js",
 ];
 const testdata = (name) => fileURLToPath(new URL(`testdata/${name}.json`, import.meta.url));
@@ -52,7 +55,7 @@ async function mismatches(views, frames) {
 
 try {
   const views = JSON.parse(await readFile(testdata("frames"), "utf8"));
-  const served = ["frames", ...new Set(views.map(({ name }) => name))];
+  const served = ["frames", ...new Set(views.map(({ name }) => name)), "world", "streets"];
   const { lines, ran, failed, frames, agent, adapter } = await runInChrome(chrome, {
     worker: "tools/webgpu_test/worker.js",
     files: {
@@ -62,6 +65,7 @@ try {
         served.map((name) => [`/testdata/${name}.json`, ["application/json", () => readFile(testdata(name))]]),
       ),
     },
+    answer: answerer(),
   });
   for (const line of lines) console.log(line);
   console.log(`${ran - failed} checks of ${ran} passed on the WebGPU of ${agent}, whose adapter is ${adapter}`);

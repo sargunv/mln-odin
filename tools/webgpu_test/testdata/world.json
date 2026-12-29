@@ -1,0 +1,69 @@
+{
+  "version": 8,
+  "center": [0, 0],
+  "zoom": 2,
+  "sprite": "{origin}/assets/sprites/emerald",
+  "glyphs": "{origin}/assets/glyphs/{fontstack}/{range}.pbf",
+  "sources": {
+    "satellite": {
+      "type": "raster",
+      "tiles": ["{origin}/assets/tiles/{z}-{x}-{y}.satellite.png"],
+      "minzoom": 1,
+      "maxzoom": 1,
+      "tileSize": 512
+    },
+    "terrain": {
+      "type": "raster-dem",
+      "tiles": ["{origin}/assets/tiles/jaxa/{z}-{x}-{y}.terrain.webp"],
+      "minzoom": 1,
+      "maxzoom": 1,
+      "tileSize": 512
+    },
+    "countries": {
+      "type": "vector",
+      "tiles": ["{origin}/assets/tiles/{z}-{x}-{y}.mvt"],
+      "minzoom": 2,
+      "maxzoom": 2
+    },
+    "tokyo": {
+      "type": "geojson",
+      "data": {
+        "type": "Feature",
+        "properties": { "name": "東京" },
+        "geometry": { "type": "Point", "coordinates": [30, 10] }
+      }
+    }
+  },
+  "layers": [
+    { "id": "satellite", "type": "raster", "source": "satellite" },
+    { "id": "terrain", "type": "hillshade", "source": "terrain" },
+    {
+      "id": "land",
+      "type": "fill",
+      "source": "countries",
+      "source-layer": "landcover",
+      "paint": { "fill-pattern": "grass_noise" }
+    },
+    { "id": "borders", "type": "line", "source": "countries", "source-layer": "admin" },
+    {
+      "id": "countries",
+      "type": "symbol",
+      "source": "countries",
+      "source-layer": "country_label",
+      "layout": {
+        "text-field": ["get", "name_en"],
+        "text-font": ["Open Sans Semibold", "Arial Unicode MS Bold"],
+        "icon-image": "us_highway_2"
+      }
+    },
+    {
+      "id": "tokyo",
+      "type": "symbol",
+      "source": "tokyo",
+      "layout": {
+        "text-field": ["get", "name"],
+        "text-font": ["Open Sans Semibold", "Arial Unicode MS Bold"]
+      }
+    }
+  ]
+}

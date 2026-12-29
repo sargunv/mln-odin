@@ -14,7 +14,7 @@ package mln_engine
 //   `mln_wire.Payload`), both ways, which a host transfers to the other
 //   instance rather than copies. (In the browser a raster tile's decoded
 //   image travels as the `ImageBitmap` the browser decoded it into, which
-//   the map side uploads as it is; there is none on macOS.)
+//   the map side uploads as it is.)
 // - What many jobs share crosses once per instance, then by key
 //   (`mln_wire.Kind_Type`): source styles, layers, their evaluated
 //   properties and their expressions, and sets of images. A

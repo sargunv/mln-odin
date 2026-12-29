@@ -14,6 +14,8 @@ import "mln:support"
 //   queues and pools wake it, and it runs them in slices of a few milliseconds,
 //   each a task of its own, so that input, worker replies and animation frames
 //   get in between.
+// - web_tile_workers_js.odin and web_tile_worker_js.odin: the map's tiles laid out in
+//   other Web Workers, each with an instance of its own of the module.
 // - web.js: the JavaScript that the module imports as `mln_web`. sys/web/module.js
 //   instantiates a module with it.
 //

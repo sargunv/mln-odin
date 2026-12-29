@@ -99,6 +99,19 @@ test_close :: proc "c" () {
 	mln_webgpu.device_destroy(&device)
 }
 
+// Runs tile workers for a session of the module that draws, as `serveTileWorkers` asks.
+@(export, private = "file")
+test_serve_tile_worker :: proc "c" (session, data_cache_bytes: i32) {
+	context = support.thread_context(support.process_allocator())
+	mln_engine.web_tile_worker_serve(session, mln_builtins.registry(), data_cache_bytes)
+}
+
+@(export, private = "file")
+test_panic :: proc "c" () {
+	context = support.thread_context(support.process_allocator())
+	panic("the page asked for it")
+}
+
 @(private = "file")
 run :: proc(name: string, check: proc(gpu: ^mln_gfx.Gpu) -> mln_gfx.Gpu_Error) {
 	runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD()
