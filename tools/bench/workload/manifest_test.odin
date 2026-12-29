@@ -81,8 +81,23 @@ manifest__tests__the_cache_is_per_user_unless_the_variable_names_one :: proc(t: 
 	})
 	defer delete(home)
 	testing.expect_value(t, home_err, nil)
-	testing.expect_value(t, home, "/home/a/Library/Caches/mln-rs/bench-fixtures")
+	when ODIN_OS == .Windows {
+		testing.expect_value(t, home, "C:\\Local\\mln-rs\\bench-fixtures")
+	} else {
+		testing.expect_value(t, home, "/home/a/" + CACHES + "/mln-rs/bench-fixtures")
+	}
+	when ODIN_OS != .Windows && ODIN_OS != .Darwin {
+		xdg, xdg_err := cache_root_from(proc(name: string) -> (value: string, ok: bool) {
+			return var({{"HOME", "/home/a"}, {"XDG_CACHE_HOME", "/xdg"}}, name)
+		})
+		defer delete(xdg)
+		testing.expect_value(t, xdg_err, nil)
+		testing.expect_value(t, xdg, "/xdg/mln-rs/bench-fixtures")
+	}
 }
+
+// The user's caches in the home directory.
+CACHES :: "Library/Caches" when ODIN_OS == .Darwin else ".cache"
 
 // Each text gives the manifest or the error that the oracle gives.
 @(test)
@@ -148,7 +163,7 @@ port__manifest__without_a_home_there_is_no_cache :: proc(t: ^testing.T) {
 port__manifest__an_empty_variable_names_no_cache :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	if !testkit.in_child_run() {
-		run, ok := testkit.child_run(t, {#procedure}, {CACHE_VARIABLE + "=", "HOME=/home/a"})
+		run, ok := testkit.child_run(t, {#procedure}, {CACHE_VARIABLE + "=", "XDG_CACHE_HOME=", "HOME=/home/a"})
 		if !ok do return
 		testing.expectf(t, run.exited && run.exit_code == 0, "%s", run.output)
 		return
@@ -156,11 +171,11 @@ port__manifest__an_empty_variable_names_no_cache :: proc(t: ^testing.T) {
 	user, user_err := user_cache()
 	defer delete(user)
 	testing.expect_value(t, user_err, nil)
-	testing.expect_value(t, user, "/home/a/Library/Caches/mln-rs")
+	testing.expect_value(t, user, "/home/a/" + CACHES + "/mln-rs")
 	root, root_err := cache_root()
 	defer delete(root)
 	testing.expect_value(t, root_err, nil)
-	testing.expect_value(t, root, "/home/a/Library/Caches/mln-rs/bench-fixtures")
+	testing.expect_value(t, root, "/home/a/" + CACHES + "/mln-rs/bench-fixtures")
 	snapshot, err := snapshot_find()
 	defer snapshot_destroy(&snapshot)
 	testing.expectf(t, strings.contains(err.? or_else "", root), "%v", err)

@@ -48,6 +48,7 @@ unaliased_imports := [?]string {
 	"sys/icu",
 	"sys/platform",
 	"sys/sqlite3",
+	"sys/x11",
 }
 
 // The crate name of a package: the alias every import of it takes. A

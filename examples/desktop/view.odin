@@ -74,6 +74,8 @@ Launch :: struct {
 	start:          time.Tick,
 	inbox:          ^Inbox, // Strong.
 	proxy:          Event_Loop_Proxy, // Owned.
+	// The window to present to (`Window_Surfaces`).
+	window:         ^Window, // Strong; nil on macOS.
 }
 
 // The display's frame pacer, or why there is none.
@@ -99,6 +101,9 @@ launch_destroy :: proc(self: ^Launch) {
 		support.arc_release(self.inbox)
 	}
 	event_loop_proxy_destroy(&self.proxy)
+	if self.window != nil {
+		support.arc_release(self.window)
+	}
 	self^ = {}
 }
 
@@ -179,8 +184,10 @@ view__run :: proc(launch: Launch) -> (err: Maybe(string)) {
 	view.proxy, launch.proxy = launch.proxy, {}
 	view.surfaces = {
 		proxy          = event_loop_proxy_clone(&view.proxy),
+		window         = launch.window,
 		cap_frame_rate = args.benchmark == nil,
 	}
+	launch.window = nil
 
 	if path, ok := args.benchmark.?; ok {
 		view.benchmark = benchmark_make(path, args.laps.? or_else 10, allocator) or_return

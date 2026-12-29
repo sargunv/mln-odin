@@ -2,13 +2,15 @@ package mln_examples_desktop
 
 // The controls' paint, which the window's backend draws over the map
 // before presenting each frame: each backend draws the same prepared meshes
-// with its own pipeline (metal_overlay_darwin.odin).
+// with its own pipeline (metal_overlay_darwin.odin, vulkan_overlay.odin).
 
 import "base:intrinsics"
 import "base:runtime"
 import "core:math"
 import "core:math/linalg"
 import "core:slice"
+import "core:strings"
+import mln_gfx "mln:gfx"
 import "mln:support"
 import "vendor:microui"
 
@@ -255,6 +257,77 @@ mesh_texture_pixels :: proc(
 	list := make([dynamic]u8, 0, len(delta.pixels) * size_of(Color32), allocator)
 	append(&list, ..slice.to_bytes(delta.pixels[:]))
 	return {u32(w), u32(h)}, list[:], true
+}
+
+// Buffers of `gpu` with the vertices and the indexes of `frame`, which is not
+// empty; destroy them once the draws are recorded. The error lives in temp
+// memory.
+@(private, require_results)
+mesh_create_buffers :: proc(
+	gpu: ^mln_gfx.Gpu,
+	frame: ^Mesh_Prepared_Frame,
+) -> (
+	vertex, index: mln_gfx.Buffer_Id,
+	err: Maybe(string),
+) {
+	upload :: proc(
+		gpu: ^mln_gfx.Gpu,
+		usage: mln_gfx.Buffer_Usage,
+		data: []u8,
+	) -> (
+		buffer: mln_gfx.Buffer_Id,
+		err: Maybe(string),
+	) {
+		created: mln_gfx.Gpu_Error
+		buffer, created = mln_gfx.gpu_create_buffer(gpu, &{label = "controls", usage = usage, size = u64(len(data))})
+		gpu_error_text(created) or_return
+		err = gpu_error_text(mln_gfx.gpu_write_buffer(gpu, buffer, 0, data))
+		if err != nil {
+			mln_gfx.destroy_unused(gpu, {buffer})
+		}
+		return
+	}
+	vertex = upload(gpu, .Vertex, frame.vertices[:]) or_return
+	index, err = upload(gpu, .Index, frame.indices[:])
+	if err != nil {
+		mln_gfx.destroy_unused(gpu, {vertex})
+	}
+	return
+}
+
+// A texture of `gpu` for the controls, with `pixels` in it. The error lives in
+// temp memory.
+@(private, require_results)
+mesh_create_texture :: proc(
+	gpu: ^mln_gfx.Gpu,
+	size: mln_gfx.Size,
+	pixels: []u8,
+) -> (
+	texture: mln_gfx.Texture_Id,
+	err: Maybe(string),
+) {
+	created: mln_gfx.Gpu_Error
+	texture, created = mln_gfx.gpu_create_texture(
+		gpu,
+		&{label = "controls", size = size, format = .Rgba8_Unorm, usage = {sampled = true}},
+	)
+	gpu_error_text(created) or_return
+	err = gpu_error_text(mln_gfx.gpu_write_texture(gpu, texture, mln_gfx.texture_region_whole(size), pixels))
+	if err != nil {
+		mln_gfx.destroy_unused(gpu, {texture})
+	}
+	return
+}
+
+// The message of `error`, in temp memory; nil for none.
+@(private, require_results)
+gpu_error_text :: proc(error: mln_gfx.Gpu_Error) -> Maybe(string) {
+	if error == nil {
+		return nil
+	}
+	b := strings.builder_make(context.temp_allocator)
+	mln_gfx.gpu_error_format(&b, error)
+	return strings.to_string(b)
 }
 
 // Packs the visible shapes, tessellated, into contiguous vertex/index byte

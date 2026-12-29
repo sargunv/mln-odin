@@ -801,6 +801,12 @@ device_end_queue :: proc(self: ^Device, result: vk.Result) -> vk.Result {
 	return device_note_loss(self, "using its queue", result)
 }
 
+// The name of the GPU. Borrowed: valid while a clone of `self` lives.
+@(require_results)
+device_name :: proc(self: ^Device) -> string {
+	return fixed_string(&self.shared.properties.deviceName)
+}
+
 // Why the device was lost, once a call on it reported `.ERROR_DEVICE_LOST`:
 // nothing renders on it again. Borrowed: valid while a clone of `self` lives.
 @(require_results)

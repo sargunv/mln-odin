@@ -13,6 +13,7 @@ import "core:time"
 
 import mln_engine "mln:engine"
 import mln_example_common "mln:examples/common"
+import mln_gfx "mln:gfx"
 import mln_style "mln:style"
 import "mln:support"
 import "mln:support/testkit"
@@ -37,7 +38,7 @@ RED :: `{"version": 8, "name": "red", "sources": {"points": {"type": "geojson", 
 view_open :: proc(t: ^testing.T, view: ^View) -> bool {
 	view.allocator = context.allocator
 	view.inbox = inbox_create(support.process_allocator())
-	when ODIN_OS == .Darwin {
+	when ODIN_OS == .Darwin || ODIN_OS == .Linux {
 		// The window is closed, so nothing takes its events.
 		events: support.Receiver(User_Event)
 		view.proxy.sender, events = support.channel_make(User_Event, user_event_destroy, support.process_allocator())
@@ -646,7 +647,7 @@ port__view__the_gesture_test_ends_after_its_steps :: proc(t: ^testing.T) {
 port__view__the_readback_is_the_map :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	device, err := default_offscreen_device()
-	if !testkit.require_metal(t, err == nil || err.message != "No Metal device") do return
+	if !testkit.require_device(t, err == nil || err.kind != .Unsupported) do return
 	if !testing.expect_value(t, err, nil) {
 		return
 	}
@@ -686,7 +687,7 @@ port__view__the_readback_is_the_map :: proc(t: ^testing.T) {
 port__view__a_readback_that_cant_be_written_says_why :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	device, err := default_offscreen_device()
-	if !testkit.require_metal(t, err == nil || err.message != "No Metal device") do return
+	if !testkit.require_device(t, err == nil || err.kind != .Unsupported) do return
 	if !testing.expect_value(t, err, nil) {
 		return
 	}
@@ -728,7 +729,7 @@ port__view__a_readback_that_cant_be_written_says_why :: proc(t: ^testing.T) {
 port__view__frames_draw_until_everything_loaded_and_then_read_back :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	device, err := default_offscreen_device()
-	if !testkit.require_metal(t, err == nil || err.message != "No Metal device") do return
+	if !testkit.require_device(t, err == nil || err.kind != .Unsupported) do return
 	if !testing.expect_value(t, err, nil) {
 		return
 	}
@@ -869,7 +870,8 @@ serve_once :: proc(listener: net.TCP_Socket, answer: string) {
 }
 
 default_offscreen_device :: proc() -> (device: mln_engine.Target_Device, err: mln_style.Error) {
-	return mln_engine.target_device_with_backend(.Metal, mln_engine.DEVICE_OPTIONS_DEFAULT)
+	BACKEND :: mln_gfx.Type.Metal when ODIN_OS == .Darwin else mln_gfx.Type.Vulkan
+	return mln_engine.target_device_with_backend(BACKEND, mln_engine.DEVICE_OPTIONS_DEFAULT)
 }
 
 @(test)

@@ -1,11 +1,12 @@
 package mln_examples_desktop
 
-// The window's render target: Metal, picked with --backend and switched in the
-// controls where there are several. Without --backend, the map renders on the
+// The window's render target: Metal on macOS and Vulkan elsewhere, picked with
+// --backend and switched in the controls where there are several. Without --backend, the map renders on the
 // device that the library picks (`mln_engine.target_device_make`). Each backend
 // renders on a device of its own on the render thread so that the controls'
 // overlay (overlay.odin) draws over each frame on that thread. On macOS the
-// backend presents to the window's one CAMetalLayer (metal_layer_darwin.odin).
+// backend presents to the window's one CAMetalLayer (metal_layer_darwin.odin),
+// and elsewhere to a surface that it makes of the window's handles.
 
 import "core:fmt"
 import "core:slice"
@@ -13,6 +14,7 @@ import "core:strings"
 import "core:time"
 
 @(require) import mln_mtl "mln:backends/metal" // feature: metal
+@(require) import mln_vulkan "mln:backends/vulkan" // feature: vulkan
 import mln_engine "mln:engine"
 import mln_gfx "mln:gfx"
 import mln_style "mln:style"
@@ -22,24 +24,30 @@ import "mln:support"
 @(private)
 Kind :: enum {
 	Metal,
+	Vulkan,
 }
 
 // The backend of a --backend value. The error text lives in temp memory.
 @(private, require_results)
 kind_parse :: proc(name: string) -> (kind: Kind, err: Maybe(string)) {
-	switch name {
-	case "metal":
-		return .Metal, nil
+	when ODIN_OS == .Darwin {
+		if name == "metal" {
+			return .Metal, nil
+		}
+	} else {
+		if name == "vulkan" {
+			return .Vulkan, nil
+		}
 	}
-	return .Metal, fmt.tprintf("Unknown backend '%s' (available: %s)", name, KIND_NAMES)
+	return {}, fmt.tprintf("Unknown backend '%s' (available: %s)", name, KIND_NAMES)
 }
 
 @(private = "file")
-KIND_NAMES :: "metal"
+KIND_NAMES :: "metal" when ODIN_OS == .Darwin else "vulkan"
 
 // The backends this platform has.
 @(private)
-KIND_ALL :: [1]Kind{.Metal}
+KIND_ALL :: [1]Kind{.Metal when ODIN_OS == .Darwin else .Vulkan}
 
 // The backend after this one in `KIND_ALL`, around to the first.
 @(private, require_results)
@@ -55,6 +63,8 @@ kind_name :: proc(self: Kind) -> string {
 	switch self {
 	case .Metal:
 		return "Metal"
+	case .Vulkan:
+		return "Vulkan"
 	}
 	return ""
 }
@@ -75,6 +85,8 @@ kind_backend_type :: proc(self: Kind) -> mln_gfx.Type {
 	switch self {
 	case .Metal:
 		return .Metal
+	case .Vulkan:
+		return .Vulkan
 	}
 	return {}
 }
@@ -87,7 +99,12 @@ kind_overlay :: proc(self: Kind, paint: Shared_Paint, allocator := context.alloc
 	switch self {
 	case .Metal:
 		return mln_engine.Surface_Overlay_Metal(metal_overlay(paint, allocator))
+	case .Vulkan:
+		when mln_engine.HAS_VULKAN {
+			return mln_engine.Surface_Overlay_Vulkan(vulkan_overlay(paint, allocator))
+		}
 	}
+	support.arc_release(paint)
 	return {}
 }
 
@@ -120,12 +137,13 @@ default_device :: proc(
 }
 
 // Makes the window's surfaces: on macOS through the window's thread, which
-// makes the window's Metal layer.
+// makes the window's Metal layer, and elsewhere from the window's handles.
 //
 // Free it with `window_surfaces_destroy`.
 @(private)
 Window_Surfaces :: struct {
 	proxy:          Event_Loop_Proxy, // Owned.
+	window:         ^Window, // Strong; nil on macOS, whose window is its thread's.
 	// Whether the sessions present a frame per refresh of the display:
 	// off in benchmark mode, which measures frame times.
 	cap_frame_rate: bool,
@@ -134,6 +152,9 @@ Window_Surfaces :: struct {
 @(private)
 window_surfaces_destroy :: proc(self: ^Window_Surfaces) {
 	event_loop_proxy_destroy(&self.proxy)
+	if self.window != nil {
+		support.arc_release(self.window)
+	}
 	self^ = {}
 }
 
@@ -152,8 +173,14 @@ window_surfaces_surface :: proc(
 	closed :: proc() -> mln_style.Error {
 		return mln_style.error_cancelled("The window closed before it had a surface")
 	}
-	switch kind {
-	case .Metal: // What follows is Metal's.
+	when ODIN_OS != .Darwin {
+		if kind != .Metal {
+			window := window_gfx_window(self.window)
+			if window == nil {
+				return {}, closed()
+			}
+			return mln_engine.device_surface_window(window), nil
+		}
 	}
 	reply, layers := support.channel_make(Metal_Layer_Result, metal_layer_result_destroy, support.process_allocator())
 	defer support.receiver_destroy(&layers)
@@ -227,11 +254,15 @@ adapter_name :: proc(
 	paint: ^Paint,
 	allocator := context.allocator,
 ) -> string {
-	#partial switch &metal in device {
+	#partial switch &device in device {
 	case mln_engine.Target_Device_Metal:
 		when mln_engine.HAS_METAL {
-			name := mln_mtl.device_name(&metal, context.temp_allocator)
+			name := mln_mtl.device_name(&device, context.temp_allocator)
 			return fmt.aprintf("%s (Metal)", name, allocator = allocator)
+		}
+	case mln_engine.Target_Device_Vulkan:
+		when mln_engine.HAS_VULKAN {
+			return fmt.aprintf("%s (Vulkan)", mln_vulkan.device_name(&device), allocator = allocator)
 		}
 	}
 	if renderer, ok := paint.renderer.?; ok {

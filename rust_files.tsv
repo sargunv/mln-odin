@@ -1045,7 +1045,8 @@ examples/desktop/backend.odin	examples/desktop/src/backend.rs
 examples/desktop/benchmark.odin	examples/desktop/src/benchmark.rs	
 examples/desktop/host.odin	examples/desktop/src/host.rs	
 examples/desktop/host_appkit_darwin.odin	examples/desktop/src/host.rs	
-examples/desktop/host_appkit_stub.odin	examples/desktop/src/host.rs	
+examples/desktop/host_stub.odin	examples/desktop/src/host.rs	
+examples/desktop/host_x11_linux.odin	examples/desktop/src/host.rs	
 examples/desktop/main.odin	examples/desktop/src/main.rs	
 examples/desktop/metal_layer_darwin.odin	examples/desktop/src/metal_layer.rs	
 examples/desktop/metal_layer_stub.odin	examples/desktop/src/metal_layer.rs	
@@ -1059,6 +1060,7 @@ examples/desktop/tests/liberty_style_test/liberty_style_test.odin	examples/deskt
 examples/desktop/ui.odin	examples/desktop/src/ui.rs	
 examples/desktop/ui_test.odin	examples/desktop/src/ui.rs	
 examples/desktop/view.odin	examples/desktop/src/view.rs	
+examples/desktop/vulkan_overlay.odin	examples/desktop/src/vulkan_overlay.rs	
 examples/desktop/widgets.odin	examples/desktop/src/widgets.rs	
 examples/web/main_js.odin	examples/web/src/map.rs	
 facade/layer.odin	src/layer.rs	

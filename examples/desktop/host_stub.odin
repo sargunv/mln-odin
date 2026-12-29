@@ -1,12 +1,14 @@
 #+build !darwin
+#+build !linux
 package mln_examples_desktop
 
-// The window where there is no AppKit. No event loop opens, so nothing makes a
+// The window where the app has none. No event loop opens, so nothing makes a
 // window, a proxy or an active event loop: their procs answer as those of a
 // closed window.
 
 import "base:runtime"
 
+import mln_gfx "mln:gfx"
 import "mln:support"
 import raw_window_handle "mln:third_party/raw_window_handle"
 
@@ -82,6 +84,12 @@ window_window_handle :: proc(
 	err: raw_window_handle.Handle_Error,
 ) {
 	return {}, .Not_Supported
+}
+
+// Nil: there is no window.
+@(private, require_results)
+window_gfx_window :: proc(self: ^Window) -> ^mln_gfx.Window {
+	return nil
 }
 
 @(private, require_results)

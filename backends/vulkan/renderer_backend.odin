@@ -81,7 +81,7 @@ renderer_backend_device :: proc(self: ^Renderer_Backend) -> ^Device {
 // The name of the GPU. Borrowed: valid while `self` lives.
 @(require_results)
 renderer_backend_device_name :: proc(self: ^Renderer_Backend) -> string {
-	return fixed_string(&self.gpu.device.shared.properties.deviceName)
+	return device_name(&self.gpu.device)
 }
 
 // Whether the device renders on the CPU, as lavapipe does.

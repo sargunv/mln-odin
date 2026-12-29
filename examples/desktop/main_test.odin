@@ -105,7 +105,7 @@ port__main__short_flags_take_the_rest_of_their_argument_or_the_next :: proc(t: ^
 port__main__flags_name_the_network_and_the_backend :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	kinds := KIND_ALL
-	args, err := parse_args({"--network=3g", "--backend", "metal"})
+	args, err := parse_args({"--network=3g", "--backend", "metal" when ODIN_OS == .Darwin else "vulkan"})
 	testing.expect_value(t, err, nil)
 	testing.expect_value(t, args.network, Network.Three_G)
 	testing.expect_value(t, args.backend, kinds[0])

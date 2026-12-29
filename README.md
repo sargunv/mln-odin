@@ -32,13 +32,14 @@ libraries build for iOS too, where they draw with Metal, and the tests and the
 render suite run in the iOS simulator ([iOS](#ios)). The C library builds for
 Android, where it draws with Vulkan, and the tests and the suites run on its
 emulator ([Android](#android)), but nothing loads over HTTP there. On Linux and
-Windows the libraries and the C library build and their tests run, but no window
-shows a map yet. On Linux they load over HTTP with the system's libcurl, find its
-fonts with fontconfig and sort and format with its ICU. Each loads as the program
-runs. Without one the log says so, and requests fail, there are no system fonts,
-or strings compare by code point. On Windows nothing loads over HTTP yet. In a
-browser the engine loads a map with its tiles, images and glyphs, and draws it
-with WebGPU ([Browsers](#browsers)).
+Windows the libraries and the C library build and their tests run. On Linux they
+load over HTTP with the system's libcurl, find its fonts with fontconfig and sort
+and format with its ICU. Each loads as the program runs. Without one the log says
+so, and requests fail, there are no system fonts, or strings compare by code
+point. The desktop example opens its window there through X11, which a Wayland
+desktop has as XWayland. On Windows nothing loads over HTTP and no window shows a
+map yet. In a browser the engine loads a map with its tiles, images and glyphs,
+and draws it with WebGPU ([Browsers](#browsers)).
 
 ## Build and run
 
@@ -123,7 +124,7 @@ names the directory `engine`. Each Rust crate is one package.
 | `support`                                            | none                                         | What Rust's standard library does and Odin's doesn't: reference counts, closures, channels, float text, sorts, logging; `support/testkit` is for tests    |
 | `sys/platform`                                       | none                                         | What the libraries ask of the system: files, mapped memory, dynamic libraries, threads, the clock and error texts                                         |
 | `sys/darwin`, `sys/sqlite3`                          | none                                         | Bindings to macOS and to the system's SQLite                                                                                                              |
-| `sys/curl`, `sys/icu`, `sys/fontconfig`              | none                                         | Bindings to these libraries of a Linux system, which load as the program runs                                                                             |
+| `sys/curl`, `sys/icu`, `sys/fontconfig`, `sys/x11`   | none                                         | Bindings to these libraries of a Linux system, which load as the program runs                                                                             |
 | `sys/web`                                            | none                                         | The JavaScript that instantiates a WebAssembly module that Odin compiled, and the numbers of the JavaScript values that the module's code holds           |
 | `third_party/*`                                      | the dependencies in `Cargo.lock`             | The parts of those crates that mln-rs reaches, one package each                                                                                           |
 
@@ -227,7 +228,7 @@ has. Its Python is `python3` there too.
 | `mise run build exe examples/desktop`    | Builds a program, here `target/debug/desktop`                                          |
 | `mise run expression-test`               | The expression suite                                                                   |
 | `mise run render-test -- --output <dir>` | The render and query suites; add `--filter /line-dasharray/ --jobs 0` for some of them |
-| `mise run c-abi-test`                    | Rust's C ABI suite against this C library; with `MLN_RENDER_BACKEND=vulkan` on Vulkan  |
+| `mise run c-abi-test`                    | Rust's C ABI suite against this C library; `MLN_RENDER_BACKEND=vulkan`, as on Linux    |
 | `mise run wgsl-test`                     | Compiles every shader's WGSL in a headless Chrome's WebGPU                             |
 | `mise run wasm-test`                     | Runs the engine as a WebAssembly module, in Node.js and in a headless Chrome's worker  |
 | `mise run webgpu-test`                   | Runs the WebGPU backend's checks in a headless Chrome, and matches maps drawn there    |
@@ -461,8 +462,8 @@ These are deliberate:
   VM of the crate's engines. It finds the same matches, more slowly, and may
   judge a pattern near the size limit differently.
 - **The desktop example has another toolkit.** It draws its controls with
-  `vendor:microui` in an AppKit window, not with egui in winit. A comment in
-  `examples/desktop/ui.odin` lists what its widgets leave out.
+  `vendor:microui` in an AppKit or X11 window, not with egui in winit. A comment
+  in `examples/desktop/ui.odin` lists what its widgets leave out.
 - **Objective-C classes have names of their own**, so that one process can load
   this library and Rust's.
 - **Some of `third_party` is partial.** A package leaves out what mln-rs doesn't

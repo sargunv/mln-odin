@@ -64,6 +64,12 @@
     "depends_on": ["support", "sys/platform"]
   },
   {
+    "dir": "sys/x11",
+    "kind": "support",
+    "layer": 1,
+    "depends_on": ["support", "sys/platform"]
+  },
+  {
     "dir": "tools/c_abi_gen",
     "kind": "tool",
     "layer": 0,
@@ -2007,6 +2013,7 @@
     "layer": 9,
     "depends_on": [
       "backends/metal",
+      "backends/vulkan",
       "engine",
       "examples/common",
       "gfx",
@@ -2017,6 +2024,7 @@
       "support/testkit",
       "sys/darwin",
       "sys/platform",
+      "sys/x11",
       "third_party/geojson",
       "third_party/raw_window_handle",
       "third_party/raw_window_metal",

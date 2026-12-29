@@ -1,6 +1,6 @@
 package mln_examples_desktop
 
-// The window: AppKit's event loop on the main thread, and the render thread
+// The window: its event loop on the main thread, and the render thread
 // (view.odin) that drives the map and presents it.
 //
 // The main thread only turns window events into `Message`s for the render
@@ -24,8 +24,8 @@ package mln_examples_desktop
 //
 // This file holds what no platform owns: the sizes, keys and events that the
 // app reads, and the controls' input. host_appkit_darwin.odin holds the window,
-// the event loop and what else is AppKit's; host_appkit_stub.odin stands in for
-// it elsewhere.
+// the event loop and what else is AppKit's, and host_x11_linux.odin what is
+// X11's; host_stub.odin stands in for them elsewhere.
 
 import "core:fmt"
 import "core:math"
@@ -287,6 +287,7 @@ Key_Event :: struct {
 @(private)
 Window_Event :: union #no_nil {
 	Window_Event_Resized,
+	Window_Event_Redraw_Requested,
 	Window_Event_Close_Requested,
 	Window_Event_Focused,
 	Window_Event_Keyboard_Input,
@@ -305,6 +306,10 @@ Window_Event :: union #no_nil {
 @(private)
 Window_Event_Resized :: distinct Physical_Size
 
+// The window lost what it showed, as one does on X11 that another covered.
+@(private)
+Window_Event_Redraw_Requested :: struct {}
+
 @(private)
 Window_Event_Close_Requested :: struct {}
 
@@ -314,7 +319,8 @@ Window_Event_Focused :: distinct bool
 @(private)
 Window_Event_Keyboard_Input :: struct {
 	event:        Key_Event, // Owned.
-	// Made up when the focus changes; AppKit's never are.
+	// Made up when the focus changes, as X11's releases are; AppKit's never
+	// are.
 	is_synthetic: bool,
 }
 
@@ -508,7 +514,7 @@ controls_input_on_window_event :: proc(
 		if .Shift in state do self.modifiers += {.Shift}
 		if COMMAND in state do self.modifiers += {.Command}
 		self.input.modifiers = self.modifiers
-	case Window_Event_Resized, Window_Event_Close_Requested:
+	case Window_Event_Resized, Window_Event_Redraw_Requested, Window_Event_Close_Requested:
 	case Window_Event_Pinch_Gesture, Window_Event_Rotation_Gesture:
 	}
 	return {repaint = true}
@@ -1368,6 +1374,9 @@ host_resumed :: proc(self: ^Host, event_loop: ^Active_Event_Loop) {
 		inbox          = support.arc_clone(inbox),
 		proxy          = event_loop_proxy_clone(&self.proxy),
 	}
+	when ODIN_OS != .Darwin {
+		launch.window = support.arc_clone(window)
+	}
 	self.open = Open {
 		window         = window,
 		inbox          = inbox,
@@ -1553,8 +1562,10 @@ host_window_event :: proc(self: ^Host, event: Window_Event) {
 		open_trackpad(open, false, math.exp(event.delta), 0, event.phase)
 	case Window_Event_Rotation_Gesture:
 		open_trackpad(open, true, 1, -f64(event.delta), event.phase)
-	// The render thread draws when it has something new.
+	// The render thread draws when it has something new, which the controls'
+	// input is.
 	case Window_Event_Cursor_Left:
+	case Window_Event_Redraw_Requested:
 	}
 }
 

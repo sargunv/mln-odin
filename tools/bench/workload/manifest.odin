@@ -243,12 +243,26 @@ user_cache_from :: proc(
 	path: string,
 	err: Maybe(string),
 ) {
-	// macOS's cache directory, on every system.
-	home, ok := var("HOME")
-	if !ok {
-		return "", "HOME isn't set"
+	cache: string
+	when ODIN_OS == .Windows {
+		local, ok := var("LOCALAPPDATA")
+		if !ok {
+			return "", "LOCALAPPDATA isn't set"
+		}
+		cache = local
+	} else {
+		DIRECTORY :: "Library/Caches" when ODIN_OS == .Darwin else ".cache"
+		when ODIN_OS != .Darwin {
+			cache, _ = var("XDG_CACHE_HOME")
+		}
+		if cache == "" {
+			home, ok := var("HOME")
+			if !ok {
+				return "", "HOME isn't set"
+			}
+			cache = support.path_join(home, DIRECTORY, context.temp_allocator)
+		}
 	}
-	cache := support.path_join(home, "Library/Caches", context.temp_allocator)
 	return support.path_join(cache, "mln-rs", allocator), nil
 }
 
