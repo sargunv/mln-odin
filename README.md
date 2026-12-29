@@ -73,8 +73,8 @@ own. Those of a service that a system lacks are skipped, and the two that run a 
 render suite end as its row above says. The expression suite ends the same way on
 macOS, Linux, Windows and Android.
 
-What each system gives the library. On Linux and Windows its libraries load as the
-program runs:
+These are the services of each system that the library uses. On Linux and Windows
+they load as the program runs:
 
 - **Linux.** HTTP is libcurl's, fonts are found with fontconfig, and ICU sorts and
   formats. Without one of them the log says so, and requests fail, there are no

@@ -15,9 +15,10 @@ lists them. Where nothing here says otherwise, write what Odin's `core` would.
 3. Run `mise run gen` if you touched a type with a `// derive(...)` comment or
    another input of a generator.
 4. Run `mise run fmt` and `mise run lint`.
-5. Before a merge, run `mise run gate`, which takes more than an hour. It draws with
-   Metal on macOS, Vulkan on Linux. Run the tests and the render suite on the system and
-   backend that a change is for as well; [README.md](README.md#building-and-testing) says how.
+5. Before a merge, run `mise run gate`, which takes more than an hour. It draws
+   with Metal on macOS and with Vulkan on Linux. A change for another system or
+   backend needs the tests and the render suite there as well;
+   [README.md](README.md#building-and-testing) says how.
 
 Don't edit the files under `upstream/`: they are copies of mln-rs's, and
 [`upstream/README.md`](upstream/README.md) says how to refresh them.
@@ -206,31 +207,33 @@ paper can differ in the last one.
   Android has a file of its own. Java is called through `sys/jni`.
 - A test file of one system starts with `#+build <os>`, since Odin reads no
   system from a name that ends in `_test`.
-- `mise run check` type-checks the libraries for the other systems too, so a
-  procedure of `x_darwin.odin` that changes changes in every `x_*.odin`.
+- When a procedure of `x_darwin.odin` changes, change it in every other
+  `x_*.odin`: `mise run check` type-checks the libraries for the other systems too.
 - On Linux and Windows a system library loads at first use, through
-  `sys/platform`, and its bindings are a package under `sys`. Nothing links to it. A
-  machine without it still starts: the log names the library, and the feature
-  returns an error or does without.
-- In a browser, JavaScript passes numbers, and memory or typed arrays of the module.
-  What it must keep, such as a texture, is an index of `module.objects`
-  (`sys/web`). A module has no threads and can't block: what waits returns to the
-  browser's event loop, and `engine/web_pump_js.odin` goes on from there.
+  `sys/platform`, and nothing links to it. Its bindings are a package under `sys`. On a
+  machine without it the program still starts: the log names the library, and what
+  needs it returns an error or does without.
+- In a browser, only numbers and typed arrays cross to JavaScript. What stays
+  there, such as a texture, is an index of `module.objects` (`sys/web`). A module
+  has no threads and can't block: what waits returns to the browser's event loop,
+  and `engine/web_pump_js.odin` goes on from there.
 
 ## Backends and shaders
 
-- A backend is a package under `backends`, and `engine/target_backends_<name>.odin`
-  ties it to the engine. Layers and plugins don't ask which one draws: they use the
-  `Gpu` interface of `gfx`.
-- A program has its text in four languages, `x_msl.odin`, `x_wgsl.odin`, `x_glsl.odin`
-  and `x_hlsl.odin`, and the precisions of its values for OpenGL ES beside the GLSL. A
-  change of one is a change of all. `gfx/config.odin` has the defines that keep a text in a build.
-- After a change of GLSL, `mise run gen` writes the packs of Vulkan modules again. That
-  needs macOS and the Vulkan SDK's `glslc`, `spirv-opt` and `spirv-val`.
-- `mise run wgsl-test` compiles the WGSL, and the `tests/unit` package of each backend
-  its own language; those of `backends/d3d12` need Windows and of `backends/gl` EGL.
-- A pixel that differs from the expected image on one system isn't a reason to change
-  a manifest or an image: they are mln-rs's. Compare with what mln-rs draws there.
+- A backend is a package under `backends`, and
+  `engine/target_backends_<name>.odin` ties it to the engine. Layers and plugins
+  don't ask which one draws: they use the `Gpu` interface of `gfx`.
+- A program has its text in four languages, `x_msl.odin`, `x_wgsl.odin`,
+  `x_glsl.odin` and `x_hlsl.odin`, with the precisions of its values for OpenGL ES
+  beside the GLSL. A change of one is a change of all. `gfx/config.odin` has the
+  defines that keep a language in a build.
+- After a change of GLSL, `mise run gen` writes the packs of Vulkan modules again.
+  That needs macOS and the Vulkan SDK's `glslc`, `spirv-opt` and `spirv-val`.
+- `mise run wgsl-test` compiles the WGSL, and the `tests/unit` package of each
+  other backend its own language. That of `backends/d3d12` needs Windows, and that
+  of `backends/gl` EGL.
+- When a pixel differs from the expected image on one system, leave the manifest
+  and the image alone, which are mln-rs's, and compare with what mln-rs draws there.
 
 ## Threads, clocks and logging
 
