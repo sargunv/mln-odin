@@ -48,8 +48,9 @@ That is the gate on macOS. The other systems have less:
 - **iOS.** It draws with Metal. The tests and the render suite run in the
   simulator ([iOS](#ios)), and nothing has run on an iPhone.
 - **Android.** The C library draws with Vulkan. The tests and the suites run on
-  the emulator ([Android](#android)). Nothing loads over HTTP there, and there is
-  no offline database.
+  the emulator ([Android](#android)). Maps load over HTTP with Android's
+  `HttpURLConnection`, fonts are found with its font matcher, its ICU sorts and
+  formats, and the library's log goes to logcat. There is no offline database.
 - **Windows**, on x86-64. The libraries and the C library build, and their tests
   run. Vulkan is the default and Direct3D 12 is on too. The render suite with
   Direct3D 12 and the C ABI suite with Vulkan end as mln-rs's do there, test by
@@ -328,6 +329,12 @@ Building for Android needs the SDK, in its usual directory or the one that
 `target/android/amd64/debug`. It runs on Android 10 (API level 29) and later. An
 app can't load Android's SQLite, so there is no cache database, and the ambient
 cache is in memory.
+
+An app calls `mln_android_init` with its JNI environment and a `Context` before it
+makes a runtime. From then on the library reads the app's assets, follows the
+network's state and finds the system's fonts, by the app's languages. HTTP and
+the locale-sensitive expressions need only the Java VM. `HttpURLConnection` is the
+one transport: `HttpEngine`, which Android 14 has, is not used.
 
 `sh build.sh test --android [package [test...]]` runs the tests, and
 `render-test --android --output <dir>` and `expression-test --android` the

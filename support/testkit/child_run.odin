@@ -26,6 +26,19 @@ in_child_run :: proc() -> bool {
 	return os.get_env(CHILD_RUN_ENV, context.temp_allocator) != ""
 }
 
+// Whether this is the child in which the test `name`, a `child_run` selector, does
+// its work. In the parent, it runs the child, and fails the test if the child
+// fails.
+in_child_run_of :: proc(t: ^testing.T, name: string, loc := #caller_location) -> bool {
+	if in_child_run() {
+		return true
+	}
+	if run, ran := child_run(t, {name}, loc = loc); ran {
+		testing.expectf(t, run.exited && run.exit_code == 0, "%s", run.output, loc = loc)
+	}
+	return false
+}
+
 // What a child run printed and how it ended.
 Child_Run :: struct {
 	output:    string, // stdout then stderr; temp memory

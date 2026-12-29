@@ -9,10 +9,16 @@ accepts_url :: proc(url: string) -> bool {
 	return strings.has_prefix(url, FILE_PROTOCOL)
 }
 
-// The percent-decoded path after `file://`. Returns memory from `allocator`.
+// The percent-decoded path after `file://`, on Android without a query or
+// fragment. Returns memory from `allocator`.
 @(private = "file", require_results)
 path_from_file_url :: proc(url: string, allocator := context.allocator) -> []u8 {
 	path, _ := support.strip_prefix(url, FILE_PROTOCOL)
+	when ODIN_PLATFORM_SUBTARGET == .Android {
+		if end := strings.index_any(path, "?#"); end >= 0 {
+			path = path[:end]
+		}
+	}
 	return decode_url_path(path, allocator)
 }
 
@@ -24,6 +30,11 @@ file_response :: proc(resource: ^Resource, allocator := context.allocator) -> Re
 		return response_error(resource_error_make(.Other, "Invalid file URL"), allocator)
 	}
 	path := path_from_file_url(resource.url, context.temp_allocator)
+	when ODIN_PLATFORM_SUBTARGET == .Android {
+		if name, ok := app_asset_name(string(path)); ok {
+			return app_asset_response(name, resource.data_range, allocator)
+		}
+	}
 	return local_file_response(path, resource.data_range, allocator)
 }
 

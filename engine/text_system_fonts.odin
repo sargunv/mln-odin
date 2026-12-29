@@ -28,9 +28,9 @@ package mln_engine
 //   loads as it loads a style's font faces.
 //
 // It asks the platform's font matcher, for the user's preferred languages:
-// CoreText on Apple's platforms, fontconfig on Linux and DirectWrite on Windows.
-// Without one, it finds no fonts. The other platforms' matchers (`AFontMatcher`
-// and OpenHarmony's native drawing library) aren't used.
+// CoreText on Apple's platforms, fontconfig on Linux, `AFontMatcher` on Android and
+// DirectWrite on Windows. Without one, it finds no fonts. OpenHarmony's matcher
+// (its native drawing library) isn't used.
 //
 // The matcher loads once per process, on a thread of its own (`prefetch`),
 // and each font the first time a map needs it, off the render thread. A
@@ -51,7 +51,15 @@ when FEATURE_SYSTEM_FONTS {
 			proc() {
 				allocator := support.process_allocator()
 				work := support.job_from_proc(proc() {
-						_ = system()
+						when ODIN_PLATFORM_SUBTARGET != .Android {
+							_ = system()
+						} else {
+							system_ := system()
+							if fonts, ok := &system_.fonts.?; ok {
+								sync.guard(&system_.mutex)
+								font_matcher_prepare(&fonts.finder)
+							}
+						}
 					})
 				// Without a thread, the first `font_face` or lookup loads it.
 				thread, _ := builder_spawn(builder("system fonts"), work, allocator)
@@ -143,13 +151,16 @@ when FEATURE_SYSTEM_FONTS {
 	} else when ODIN_OS == .Windows {
 		@(private)
 		Finder :: Direct_Write
+	} else when ODIN_PLATFORM_SUBTARGET == .Android {
+		@(private)
+		Finder :: Font_Matcher
 	} else {
 		@(private)
 		Finder :: Core_Text
 	}
 
 	// Whether `finder_make` knows a font matcher of this system's.
-	HAS_FONT_MATCHER :: ODIN_OS == .Darwin || ODIN_OS == .Windows || HAS_FONTCONFIG
+	HAS_FONT_MATCHER :: ODIN_OS == .Darwin || ODIN_OS == .Linux || ODIN_OS == .Windows
 
 	// A font that may draw a character, and its family name, which is from the
 	// allocator of the list that holds it. Free a list with
@@ -170,6 +181,8 @@ when FEATURE_SYSTEM_FONTS {
 			return fontconfig_make()
 		} else when ODIN_OS == .Windows {
 			return direct_write_make()
+		} else when ODIN_PLATFORM_SUBTARGET == .Android {
+			return font_matcher_make()
 		} else {
 			return
 		}
@@ -224,6 +237,8 @@ when FEATURE_SYSTEM_FONTS {
 			candidates = fontconfig_candidates(self, &query_, allocator)
 		} else when ODIN_OS == .Windows {
 			candidates = direct_write_candidates(self, &query_, allocator)
+		} else when ODIN_PLATFORM_SUBTARGET == .Android {
+			candidates = font_matcher_candidates(self, &query_, allocator)
 		} else {
 			candidates = core_text_candidates(self, &query_, allocator)
 		}

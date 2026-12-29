@@ -1199,7 +1199,7 @@ port__storage__tests__http_file_source__a_large_body_arrives_whole :: proc(t: ^t
 	testing.expectf(t, ok && 498 <= seconds && seconds <= 500, "%ds", seconds)
 }
 
-// A URL that `NSURL` can't parse fails without a transfer.
+// A URL that doesn't parse fails without a transfer.
 @(test)
 port__storage__tests__http_file_source__a_url_that_doesnt_parse_fails :: proc(t: ^testing.T) {
 	testkit.begin(t)
@@ -1214,7 +1214,9 @@ port__storage__tests__http_file_source__a_url_that_doesnt_parse_fails :: proc(t:
 	error := response_error_ref(&res)
 	if testing.expect(t, error != nil, "error") {
 		testing.expect_value(t, error.reason, Reason.Other)
-		testing.expect_value(t, error.message, "Invalid URL")
+		// On Android, the words are those of `java.net.URL`.
+		message := "Invalid authority field: [" when ODIN_PLATFORM_SUBTARGET == .Android else "Invalid URL"
+		testing.expect_value(t, error.message, message)
 	}
 }
 

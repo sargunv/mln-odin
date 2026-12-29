@@ -261,6 +261,9 @@ build_resource_options :: proc(
 ) {
 	// Borrowed strings until all of the options are checked.
 	borrowed := RESOURCE_OPTIONS_DEFAULT
+	when ODIN_PLATFORM_SUBTARGET == .Android {
+		borrowed.asset_path = APP_ASSETS
+	}
 	if asset_path, ok := options.asset_path.?; ok {
 		borrowed.asset_path = utf8_(asset_path, "asset path") or_return
 	}

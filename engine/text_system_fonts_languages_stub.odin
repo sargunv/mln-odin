@@ -1,6 +1,6 @@
 #+build !darwin
+#+build !linux
 #+build !windows
-#+build !linux, linux:android
 package mln_engine
 
 // The languages of a platform that isn't asked for the user's.

@@ -15,7 +15,8 @@ import "mln:support"
 // Each platform uses its native HTTP stack, which `default_transport` in a file of
 // its own makes: `NSURLSession` on Apple platforms
 // (storage_nsurlsession_transport_darwin.odin), libcurl on Linux
-// (storage_curl_transport_linux.odin), WinHTTP on Windows
+// (storage_curl_transport_linux.odin), `HttpURLConnection` on Android
+// (storage_http_url_connection_transport_android.odin), WinHTTP on Windows
 // (storage_winhttp_transport_windows.odin) and `fetch` in the browser
 // (storage_fetch_transport_js.odin).
 //

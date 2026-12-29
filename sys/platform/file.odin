@@ -10,6 +10,7 @@ File :: os.File
 
 // What a `File` reads and writes through, in `file.stream`.
 File_Stream :: os.File_Stream
+File_Stream_Mode :: os.File_Stream_Mode
 
 // Opens a file: for reading, unless `flags` says otherwise. The caller closes it
 // with `file_close`.

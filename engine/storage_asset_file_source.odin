@@ -70,8 +70,8 @@ url_relative_path :: proc(url: string, allocator := context.allocator) -> (path:
 	return clean, nil
 }
 
-// Only an Android build reads assets this way, so only the tests need it here.
-when ODIN_TEST {
+// Only an Android build reads assets this way, and the tests check it everywhere.
+when ODIN_TEST || ODIN_PLATFORM_SUBTARGET == .Android {
 	// The path within Android's `assets/` directory when `root` names
 	// `/android_asset` or a subdirectory under it; else `ok` is false.
 	//
@@ -191,11 +191,17 @@ asset_response :: proc(root: string, resource: ^Resource, allocator := context.a
 	if message, failed := err.?; failed {
 		return error_response(.Other, message, allocator)
 	}
+	when ODIN_PLATFORM_SUBTARGET == .Android {
+		if name, ok := android_asset_name(root, relative, context.temp_allocator); ok {
+			return app_asset_response(string(name[:]), resource.data_range, allocator)
+		}
+	}
 	return read_confined(root, relative, resource.data_range, allocator)
 }
 
 // The `Asset` file source: `asset://` URLs, confined to an asset directory,
-// read on a thread pool.
+// read on a thread pool. On Android, paths under `/android_asset` read from the
+// app's `AssetManager`.
 //
 // Always shared, as `asset_file_source_create` returns it.
 // `&source.file_source` is the same object, with the same reference count.
