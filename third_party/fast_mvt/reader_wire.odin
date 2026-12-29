@@ -259,7 +259,7 @@ Layer_Item :: union #no_nil {
 @(private)
 read_layer :: proc(
 	buf: []u8,
-	item: proc(item: Layer_Item, data: $D) -> buffa.Decode_Error,
+	$item: proc(item: Layer_Item, data: $D) -> buffa.Decode_Error,
 	data: D,
 ) -> (
 	header: Layer_Header,
