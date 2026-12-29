@@ -26,7 +26,8 @@ as it does in Rust, the failures included:
 | C ABI tests                | 504: 503 pass, and one fails with both libraries           |
 
 Other graphics backends (Vulkan, Direct3D 12, OpenGL, WebGPU) and other
-platforms (Linux, Windows, iOS, Android, browsers) don't exist yet.
+platforms (Linux, Windows, iOS, Android) don't exist yet. In a browser the
+engine loads styles but doesn't draw ([Browsers](#browsers)).
 
 ## Build and run
 
@@ -94,6 +95,7 @@ names the directory `engine`. Each Rust crate is one package.
 | `tools/plugin_programs`                              | none                                         | The plugins' shader programs, for the tests and tools that compile them                                                                                   |
 | `tools/spirv`                                        | `tools/spirv`                                | The generator of the programs' Vulkan modules                                                                                                             |
 | `tools/wgsl_test`                                    | none                                         | The compilation of every shader's WGSL in a browser                                                                                                       |
+| `tools/wasm_test`                                    | none                                         | The engine as a WebAssembly module, and its checks in Node.js and a browser                                                                               |
 | `tools/image_diff`                                   | `tools/image-diff`                           | The render tests' image comparison                                                                                                                        |
 | `tools/bench`, `tools/bench_snapshot`                | `tools/bench`, `tools/bench-snapshot`        | The benchmarks, and the maker of their map data                                                                                                           |
 | `tools/c_abi_gen`, `style_codegen`, `unicode_tables` | the crates of the same names                 | Generators, below                                                                                                                                         |
@@ -104,6 +106,7 @@ names the directory `engine`. Each Rust crate is one package.
 | `support`                                            | none                                         | What Rust's standard library does and Odin's doesn't: reference counts, closures, channels, float text, sorts, logging; `support/testkit` is for tests    |
 | `sys/platform`                                       | none                                         | What the libraries ask of the system: files, mapped memory, dynamic libraries, threads, the clock and error texts                                         |
 | `sys/darwin`, `sys/sqlite3`                          | none                                         | Bindings to macOS and to its SQLite                                                                                                                       |
+| `sys/web`                                            | none                                         | The JavaScript that instantiates a WebAssembly module that Odin compiled                                                                                  |
 | `third_party/*`                                      | the dependencies in `Cargo.lock`             | The parts of those crates that mln-rs reaches, one package each                                                                                           |
 
 A package that holds code from another crate also holds that crate's license
@@ -161,20 +164,21 @@ for others:
   code that calls the system is in `_darwin.odin` files. Each has a stub with
   the same procedures. To keep the stubs complete, `build.sh check` type-checks
   the libraries for Linux on arm64 and x86-64 and, without the tools, for
-  Android and for WebAssembly in a browser (`js_wasm64p32`). Those builds aren't
-  linked or run.
+  Android and for WebAssembly in a browser (`js_wasm64p32`). Only the last is
+  also linked and run ([Browsers](#browsers)).
   Another platform replaces stubs with files of its own.
 - The C API has every function of the headers. One that is for another backend
   or platform checks its arguments and returns `MLN_STATUS_UNSUPPORTED`.
 
 Of mln-rs, this tree leaves out the other backends, but for the parts under
-`backends/`; what only browsers use (`examples/web`, `ffi/web-shaper`,
+`backends/`; most of what only browsers use (`examples/web`, `ffi/web-shaper`,
 WebAssembly plugins); `tools/binary-size` and `tools/spirv`; and the tests of
 unwinding and of what Rust's compiler refuses.
 
 ## Building and testing
 
-`mise install` installs the pinned compiler, formatter and CMake. The tests, the
+`mise install` installs the pinned compiler, formatter, CMake, and for the
+WebAssembly builds Node.js, LLVM's linker and Binaryen. The tests, the
 gate and the suites' comparisons also need Python 3, and all of it Xcode's
 command line tools. Each task runs the command of `build.sh` that has its name,
 and `sh build.sh --help` has the details. Arguments for a suite's own runner go
@@ -194,6 +198,8 @@ after `--`.
 | `mise run render-test -- --output <dir>` | The render and query suites; add `--filter /line-dasharray/ --jobs 0` for some of them |
 | `mise run c-abi-test`                    | Rust's C ABI suite against this C library                                              |
 | `mise run wgsl-test`                     | Compiles every shader's WGSL in a headless Chrome's WebGPU                             |
+| `mise run wasm-test`                     | Runs the engine as a WebAssembly module, in Node.js and in a headless Chrome's worker  |
+| `mise run wasm tools/wasm_test`          | Builds such a module and prints its sizes; `--release` optimizes it with `wasm-opt`    |
 | `mise run bench -- --filter <scenario>`  | The benchmarks; `--compare <ref>` compares this tree with another commit               |
 | `mise run gate`                          | Every check above but the benchmarks, against Rust's outcomes                          |
 
@@ -215,6 +221,29 @@ it is first configured. The benchmarks need their map data
 To call the compiler yourself, pass
 `-collection:mln=<absolute path of the repository>` and the flags at the top of
 `build.sh`.
+
+## Browsers
+
+`mise run wasm <package>` builds a program for `js_wasm64p32` into
+`target/debug/<name>.wasm`. In JavaScript, `start` of `sys/web/module.js`
+instantiates it with the imports of `engine/web.js`, in a page or a Web Worker:
+
+```js
+import { engineImports } from "./engine/web.js";
+import { start } from "./sys/web/module.js";
+
+const module = await start(fetch("app.wasm"), { imports: [engineImports] });
+```
+
+The program's `main` calls `mln_engine.web_start`, which sends the log to the
+console. The module has one thread. A context's pool and its requests run on
+that thread's event loop, in slices of some milliseconds
+(`engine/web_pump_js.odin`). Its memory isn't shared, so the page needs no
+cross-origin isolation.
+
+A map loads styles there, from JSON or through the app's own resource provider.
+It has no graphics backend, no HTTP requests, image decoding or text yet, and no
+offline database. `tools/wasm_test` is an example of a module and its page.
 
 ## The C library
 
