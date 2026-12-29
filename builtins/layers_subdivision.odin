@@ -361,6 +361,8 @@ subdivider_split_triangles :: proc(
 
 	split = make([dynamic][3]u32, allocator)
 	sources = make([dynamic]u32, allocator)
+	ring := make([dynamic]u32, allocator)
+	defer delete(ring)
 	for triangle, source in triangles {
 		corners := [3][2]f64 {
 			subdivider_position(self, triangle[0]),
@@ -375,9 +377,8 @@ subdivider_split_triangles :: proc(
 		first_row := support.saturating_cast(i32, support.floor(min_.y / self.cell_size))
 		end_row := support.saturating_cast(i32, support.ceil(max_.y / self.cell_size))
 		for row in first_row ..< end_row {
-			ring := subdivider_row_ring(self, row, &corners, triangle, allocator)
-			defer delete(ring, allocator)
-			scanline_triangulate_vertex_ring(self.vertices[:], ring, &split)
+			subdivider_row_ring(self, row, &corners, triangle, &ring)
+			scanline_triangulate_vertex_ring(self.vertices[:], ring[:], &split)
 		}
 		for len(sources) < len(split) {
 			append(&sources, u32(source))
@@ -386,25 +387,18 @@ subdivider_split_triangles :: proc(
 	return split, sources
 }
 
-// The convex ring of the part of the triangle with `corners` and
+// Makes `ring` the convex ring of the part of the triangle with `corners` and
 // vertex `indices` that lies in a row of cells, with a vertex wherever
-// its edges cross a cell boundary. Returns memory from `allocator`; free it
-// with `delete`.
-@(private = "file", require_results)
-subdivider_row_ring :: proc(
-	self: ^Subdivider,
-	row: i32,
-	corners: ^[3][2]f64,
-	indices: [3]u32,
-	allocator := context.allocator,
-) -> []u32 {
+// its edges cross a cell boundary.
+@(private = "file")
+subdivider_row_ring :: proc(self: ^Subdivider, row: i32, corners: ^[3][2]f64, indices: [3]u32, ring: ^[dynamic]u32) {
 	top := f64(row) * self.cell_size
 	bottom := top + self.cell_size
 	row := Row {
 		top    = top,
 		bottom = bottom,
 	}
-	ring := make([dynamic]u32, allocator)
+	clear(ring)
 
 	for edge in 0 ..< 3 {
 		a := corners[edge]
@@ -423,30 +417,29 @@ subdivider_row_ring :: proc(
 		if (!horizontal && (t_enter >= 1.0 || t_exit <= 0.0)) || (horizontal && (a.y < top || a.y > bottom)) {
 			// The edge misses the row.
 			if b_in_row {
-				append(&ring, b_index)
+				append(ring, b_index)
 			}
 			continue
 		}
 
 		if !horizontal && t_enter > 0.0 {
-			append(&ring, subdivider_index(self, a + dir * t_enter))
+			append(ring, subdivider_index(self, a + dir * t_enter))
 		}
 		enter_x := a.x + dir.x * support.max_num(t_enter, 0.0)
 		exit_x := a.x + dir.x * support.min_num(t_exit, 1.0)
 		if dir.x != 0.0 {
-			subdivider_add_edge_crossings(self, &ring, a, b, enter_x, exit_x)
+			subdivider_add_edge_crossings(self, ring, a, b, enter_x, exit_x)
 		}
 		if !horizontal && t_exit < 1.0 {
-			append(&ring, subdivider_index(self, a + dir * t_exit))
+			append(ring, subdivider_index(self, a + dir * t_exit))
 		}
 		if horizontal || b_in_row {
-			append(&ring, b_index)
+			append(ring, b_index)
 		}
 		if !horizontal && (b.y <= top || b.y >= bottom) {
-			subdivider_add_boundary_crossings(self, &ring, a, b, c, exit_x, row)
+			subdivider_add_boundary_crossings(self, ring, a, b, c, exit_x, row)
 		}
 	}
-	return ring[:]
 }
 
 // Adds where the edge from `a` to `b` crosses the vertical cell
