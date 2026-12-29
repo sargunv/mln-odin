@@ -5,11 +5,13 @@
 # CMakeLists.txt beside this script against it, and runs the suite through the
 # runner beside it, whose output is that of mln-rs's runner byte for byte.
 #
-# usage: run.sh [--build-dir <dir>] [--record <json>] [--compare <json>]
+# usage: run.sh [--android] [--build-dir <dir>] [--record <json>] [--compare <json>]
 #               <odin|library> [runner arguments...]
 #
 #   odin               this tree's library, built with the flags of build.sh's
 #                      `build dylib`
+#   --android          runs it all on the Android device that build.sh found, whose
+#                      c-abi-test sets the variables that this reads
 #   --build-dir <dir>  the CMake build (default <MLN_ODIN_OUT>/c-abi-test-
 #                      <backend>-<odin|custom>, MLN_ODIN_OUT defaulting to
 #                      <repo>/target); this tree's library is built there too
@@ -50,8 +52,13 @@ usage() {
 build_dir=""
 record=""
 compare=""
+SYSTEM=$(uname -s)
 while [ $# -gt 0 ]; do
 	case $1 in
+	--android)
+		SYSTEM=Android
+		shift
+		;;
 	--build-dir)
 		[ $# -ge 2 ] || die "--build-dir needs a directory"
 		build_dir=$2
@@ -81,11 +88,10 @@ done
 }
 library=$1
 shift
-SYSTEM=$(uname -s)
 EXE=""
 case $SYSTEM in
 Darwin) backend=${MLN_RENDER_BACKEND:-metal} ;;
-Linux) backend=${MLN_RENDER_BACKEND:-vulkan} ;;
+Linux | Android) backend=${MLN_RENDER_BACKEND:-vulkan} ;;
 MINGW* | MSYS*)
 	SYSTEM=Windows
 	EXE=.exe
@@ -133,6 +139,12 @@ else
 	cmake() { mise x "aqua:Kitware/CMake@$CMAKE_VERSION" -- cmake "$@"; }
 fi
 
+# The flags of a build of this tree, and the reader of a library's symbols.
+target="" nm=nm
+if [ "$SYSTEM" = Android ]; then
+	target=$ANDROID_FLAGS nm=$ANDROID_TOOLS/llvm-nm
+fi
+
 # The library.
 if [ "$label" = odin ]; then
 	echo "== odin build ffi/c -build-mode:dll"
@@ -159,12 +171,12 @@ if [ "$label" = odin ]; then
 		link="-Wl,--version-script=$T/exports.map -Wl,-soname,libmaplibre_native_c.so"
 	fi
 	# shellcheck disable=SC2086
-	"$ODIN" build "$REPO/ffi/c" $defines -build-mode:dll $how -no-rpath -o:speed -use-separate-modules \
+	"$ODIN" build "$REPO/ffi/c" $defines -build-mode:dll $how -no-rpath $target -o:speed -use-separate-modules \
 		-disable-assert "-collection:mln=$REPO" -out:"$library" \
 		-extra-linker-flags:"$link"
 	# The header functions, no more and no fewer.
 	if [ "$SYSTEM" != Windows ]; then
-		if [ "$SYSTEM" = Darwin ]; then nm -gU "$library"; else nm -D --defined-only "$library"; fi |
+		if [ "$SYSTEM" = Darwin ]; then nm -gU "$library"; else "$nm" -D --defined-only "$library"; fi |
 			awk '{print $3}' | LC_ALL=C sort >"$T/exported.txt"
 		if ! diff "$T/exports.txt" "$T/exported.txt" >"$T/exports.diff"; then
 			cat "$T/exports.diff" >&2
@@ -181,6 +193,9 @@ if [ "$SYSTEM" = Windows ]; then
 	export PATH="$(cygpath -u "$(dirname "$library")"):$PATH" CMAKE_GENERATOR=Ninja
 	# The library's C runtime.
 	configure="-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL"
+elif [ "$SYSTEM" = Android ]; then
+	configure="-DCMAKE_TOOLCHAIN_FILE=$ODIN_ANDROID_NDK/build/cmake/android.toolchain.cmake
+		-DANDROID_ABI=$ANDROID_ABI -DANDROID_PLATFORM=android-$ANDROID_MINIMUM"
 fi
 
 echo "== cmake: the suite against $library"
@@ -194,14 +209,50 @@ cmake --build "$build_dir" --parallel >"$T/build.log" 2>&1 || {
 	die "building $build_dir failed"
 }
 suite=$build_dir/mln_native_abi_tests$EXE
+exit_programs=$build_dir/exit
+
+# android_program <library>: puts a program beside the C library for run_android, with the
+# script that starts it, which has its name without the `.so`.
+android_program() {
+	cp "$1" "$T/device/$2"
+	chmod 644 "$T/device/$2/$(basename "$1")"
+	printf '#!/system/bin/sh\nLD_LIBRARY_PATH=%s exec %s/host/launcher.sh "$0.so" "$@"\n' "$at" "$ANDROID_DIR" \
+		>"$T/device/$2/$(basename "$1" .so)"
+	chmod 755 "$T/device/$2/$(basename "$1" .so)"
+}
+
+# run_android <program> [arguments]: runs one of the device's programs in its directory
+# there. ADB, ANDROID_DEVICE and ANDROID_DIR name adb, the device and the directory with
+# the copies of the test host and of the tree's files.
+run_android() {
+	line="cd $at && MLN_TEST_REPO_ROOT=$ANDROID_DIR/tree TMPDIR=$at"
+	for argument in "$@"; do
+		line="$line '$(printf %s "$argument" | sed "s/'/'\\\\''/g")'"
+	done
+	"$ADB" -s "$ANDROID_DEVICE" shell "$line" </dev/null
+}
 
 echo "== odin build tools/c_abi_test (the runner)"
 runner=$build_dir/c-abi-test$EXE
-"$ODIN" build "$REPO/tools/c_abi_test" "-collection:mln=$REPO" -out:"$runner"
+[ "$SYSTEM" != Android ] || runner=$runner.so target="$target -build-mode:dll"
+# shellcheck disable=SC2086
+"$ODIN" build "$REPO/tools/c_abi_test" $target "-collection:mln=$REPO" -out:"$runner"
+
+run=""
+if [ "$SYSTEM" = Android ]; then
+	at=$ANDROID_DIR/c-abi-$$
+	trap 'rm -rf "$T"; "$ADB" -s "$ANDROID_DEVICE" shell rm -rf "$at" </dev/null' EXIT
+	mkdir -p "$T/device/exit"
+	cp "$library" "$T/device/libmaplibre_native_c.so"
+	for program in "$suite.so" "$runner"; do android_program "$program" .; done
+	for program in "$exit_programs"/*.so; do android_program "$program" exit; done
+	"$ADB" -s "$ANDROID_DEVICE" push -q "$T/device" "$at" || die "copying the suite to $ANDROID_DEVICE failed"
+	run=run_android runner=$at/c-abi-test suite=$at/mln_native_abi_tests exit_programs=$T/device/exit
+fi
 
 echo "== the suite"
 status=0
-"$runner" "$suite" --exit-programs "$build_dir/exit" "$@" >"$T/run.log" 2>&1 || status=$?
+$run "$runner" "$suite" --exit-programs "${at:-$build_dir}/exit" "$@" >"$T/run.log" 2>&1 || status=$?
 cat "$T/run.log"
 if [ -z "$record" ] && [ -z "$compare" ]; then
 	exit "$status"
@@ -212,8 +263,8 @@ fi
 # suffix ` (N ms)` is dropped from failure messages so that runs compare.
 summary=$(grep -E '^[0-9]+ cases in [0-9]+ files: ' "$T/run.log" | tail -n 1) ||
 	die "the runner reported no summary (status $status)"
-"$suite" -l | tr -d '\r' | sed -n 's#^tests/native/\([^:]*:..*\)$#\1#p' | LC_ALL=C sort -u >"$T/cases.txt"
-for program in "$build_dir/exit"/*; do
+$run "$suite" -l | tr -d '\r' | sed -n 's#^tests/native/\([^:]*:..*\)$#\1#p' | LC_ALL=C sort -u >"$T/cases.txt"
+for program in "$exit_programs"/*; do
 	[ -f "$program" ] && [ -x "$program" ] || continue
 	# The linker writes others beside a program of Windows'.
 	[ "$SYSTEM" != Windows ] || [ "${program%.exe}" != "$program" ] || continue

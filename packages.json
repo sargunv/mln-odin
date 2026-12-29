@@ -545,6 +545,7 @@
     "layer": 2,
     "depends_on": [
       "support",
+      "support/test_host",
       "support/testkit",
       "third_party/regex",
       "tools/common"

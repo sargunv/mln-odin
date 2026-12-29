@@ -337,8 +337,8 @@ the locale-sensitive expressions need only the Java VM. `HttpURLConnection` is t
 one transport: `HttpEngine`, which Android 14 has, is not used.
 
 `sh build.sh test --android [package [test...]]` runs the tests, and
-`render-test --android --output <dir>` and `expression-test --android` the
-suites, the first with `android-vulkan.json`. Each program is a shared library
+`render-test --android --output <dir>`, `expression-test --android` and
+`c-abi-test --android` the suites, the first with `android-vulkan.json`. Each program is a shared library
 that a Java VM loads, as an app's code is (`tools/android_test_host`), and runs
 as the device's shell user. `MLN_ANDROID_DEVICE` names the device, as `adb devices` does.
 Without it they use an emulator called `mln-odin`, which the first run makes and
@@ -350,6 +350,9 @@ device, and the reports come back to `target/android`.
 The process of a Java VM ends with the first test that hangs or whose assertion
 fails, as Android ends no thread from another. The runner reports that test and
 runs the rest again, but the text of that failure is lost.
+
+In the C ABI suite the cases fail that need a cache database, and those of the
+frame pacer and of rings of hardware buffers, which are not there yet.
 
 ## Browsers
 

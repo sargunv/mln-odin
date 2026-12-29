@@ -28,6 +28,7 @@ import "core:sync"
 import "core:thread"
 import "core:time"
 import "mln:support"
+import _ "mln:support/test_host"
 import regex "mln:third_party/regex"
 import common "mln:tools/common"
 
@@ -38,10 +39,17 @@ USAGE :: `usage: c-abi-test <suite> [--exit-programs <dir>] [--jobs <n>]
 directory of the exit programs to run, and --jobs how many test files or exit
 programs to run at once (0, the default, for one per CPU).`
 
-// The suite's fixtures in upstream/, found from this file's directory.
-// `#directory` ends in a slash.
+// The suite's fixtures: in the repository that `MLN_TEST_REPO_ROOT` names, as
+// `support/testkit` finds a crate's files, else in the one this was compiled from,
+// two levels up.
 @(private = "file")
-FIXTURES :: #directory + "../../upstream/tools/c-abi-test/testdata/tests/native/fixtures"
+fixtures :: proc() -> string {
+	root := os.get_env("MLN_TEST_REPO_ROOT", context.allocator)
+	if root == "" {
+		root = #directory + "../.." // `#directory` ends in a slash.
+	}
+	return strings.concatenate({root, "/upstream/tools/c-abi-test/testdata/tests/native/fixtures"})
+}
 // The directory of the suite's test files, which its listing and results
 // name them under.
 @(private = "file")
@@ -103,7 +111,10 @@ Outcome_Ignore :: struct {}
 // Exits with status 0 when the run passed (or printed the usage), else 1.
 // Package-private, not file-private: the runtime finds the entry point in the
 // package's scope.
-@(private)
+//
+// `require`: a test build for Android calls `main` from another package, for which the
+// compiler doesn't keep it.
+@(private, require)
 main :: proc() {
 	context.allocator = support.process_allocator()
 	restore_signals()
@@ -509,7 +520,7 @@ command :: proc(program: string) -> os.Process_Desc {
 			append(&environment, entry)
 		}
 	}
-	append(&environment, FIXTURE_DIR + FIXTURES)
+	append(&environment, strings.concatenate({FIXTURE_DIR, fixtures()}))
 	return {command = slice.clone([]string{program}), env = environment[:]}
 }
 
@@ -606,7 +617,7 @@ command_output :: proc(
 	}
 	output_reader_start(&stdout_reader)
 	output_reader_start(&stderr_reader)
-	state, wait_err := os.process_wait(child.process, timeout)
+	state, wait_err := process_wait(child.process, timeout)
 	if wait_err == nil {
 		if state.signal == 0 {
 			state.exit_code = exit_status(state.exit_code)

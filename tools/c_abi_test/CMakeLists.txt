@@ -57,6 +57,8 @@ find_library(VULKAN_LOADER_LIBRARY NAMES vulkan vulkan.1 vulkan-1 REQUIRED)
 set(VULKAN_LOADER "${VULKAN_LOADER_LIBRARY}")
 if(WIN32)
   set(VULKAN_LOADER "vulkan-1.dll")
+elseif(ANDROID)
+  set(VULKAN_LOADER "libvulkan.so")
 endif()
 # The OpenGL cases make EGL contexts and GL textures of their own.
 if(MLN_C_TEST_BACKEND STREQUAL "opengl")
@@ -127,6 +129,9 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
 endif()
 if(WIN32)
   list(APPEND ACTIVE_TAGS windows icu)
+endif()
+if(ANDROID)
+  list(APPEND ACTIVE_TAGS android)
 endif()
 
 file(GLOB_RECURSE all_sources RELATIVE "${TESTS_DIR}/abi" CONFIGURE_DEPENDS
@@ -204,7 +209,20 @@ if(MLN_C_TEST_BACKEND STREQUAL "opengl")
 endif()
 target_link_libraries(mln_test_graphics_objects PUBLIC ${CMAKE_DL_LIBS})
 
-add_executable(
+# A program: on Android the library that tools/android_test_host runs in a Java
+# VM's process, whose `main` is not to be the process's.
+function(add_program name)
+  if(ANDROID)
+    add_library(${name} MODULE ${ARGN}
+                               "${CMAKE_CURRENT_SOURCE_DIR}/android_main.c")
+    set_target_properties(${name} PROPERTIES PREFIX "")
+    target_link_options(${name} PRIVATE "LINKER:-Bsymbolic")
+  else()
+    add_executable(${name} ${ARGN})
+  endif()
+endfunction()
+
+add_program(
   mln_native_abi_tests
   ${abi_sources}
   "${SUPPORT_DIR}/harness.c"
@@ -266,6 +284,10 @@ if(WIN32)
 elseif(NOT APPLE)
   target_link_options(mln_native_abi_tests PRIVATE "LINKER:--allow-shlib-undefined")
 endif()
+if(ANDROID)
+  # The Android cases' windows are of image readers.
+  target_link_libraries(mln_native_abi_tests PRIVATE android mediandk)
+endif()
 
 # The exit programs (testdata/tests/native/exit), one executable each in exit/.
 # Each makes its calls and returns from main while the library's threads are
@@ -283,13 +305,14 @@ foreach(program IN LISTS exit_programs)
     continue()
   endif()
   set(target "mln_native_exit_${stem}")
-  add_executable(${target} "${TESTS_DIR}/exit/${program}")
+  add_program(${target} "${TESTS_DIR}/exit/${program}")
   set_target_properties(
     ${target}
     PROPERTIES C_STANDARD 11
                C_STANDARD_REQUIRED YES
                OUTPUT_NAME "${stem}"
-               RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/exit")
+               RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/exit"
+               LIBRARY_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/exit")
   target_link_libraries(${target} PRIVATE maplibre_native_c
                                           mln_test_graphics_objects Threads::Threads)
   if(NOT APPLE AND NOT WIN32)

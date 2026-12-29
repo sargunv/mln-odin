@@ -2,6 +2,7 @@ package mln_tools_c_abi_test
 
 import "core:os"
 import "core:strings"
+import "core:time"
 
 // See main_unix.odin. Windows has no signals and no scripts that start as programs
 // do.
@@ -30,4 +31,9 @@ exit_status :: proc(exit_code: int) -> int {
 @(private, require_results)
 is_interruption :: proc(err: os.Error) -> bool {
 	return false
+}
+
+@(private, require_results)
+process_wait :: proc(process: os.Process, timeout: time.Duration) -> (state: os.Process_State, err: os.Error) {
+	return os.process_wait(process, timeout)
 }

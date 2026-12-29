@@ -46,8 +46,8 @@
 #   fmt [--check] [pkg...]         format with odinfmt; --check fails on changes
 #   render-test [--ios | --ios-app | --android] [--compare <json>] [arguments]
 #   expression-test [--android] [--compare <json>] [arguments]
-#   c-abi-test [--build-dir <dir>] [--record <json>] [--compare <json> | --no-compare]
-#              [runner arguments]  the suites, below
+#   c-abi-test [--android] [--build-dir <dir>] [--record <json>]
+#              [--compare <json> | --no-compare] [runner arguments]  the suites, below
 #   wgsl-test [--filter <part of a program's name>]
 #                                  compile the shaders' WGSL in Chrome, below
 #   wasm-test [--release]          run the engine as a WebAssembly module, below
@@ -107,7 +107,7 @@
 #       with MLN_RENDER_BACKEND=vulkan, compared with nothing: any failure fails it. Needs CMake
 #       3.25, a C23 and C++23 compiler, the Vulkan headers and loader (`mise
 #       bootstrap packages apply`), and the network for CMake's first configure,
-#       which fetches Unity.
+#       which fetches Unity. For Android the NDK has all but CMake.
 #
 # With --ios, test and render-test build for the iOS simulator and run there, the render
 # suite with ios-metal.json, and with --ios-app they run inside an app in its foreground, as an
@@ -117,9 +117,9 @@
 # reports go to <out>/ios. Building for iOS needs Xcode, which xcode-select or
 # DEVELOPER_DIR names, not only its command line tools.
 #
-# With --android, test, render-test and expression-test build for Android and run on a device
-# in the process of a Java VM, as an app's code does (tools/android_test_host), the render
-# suite with android-vulkan.json. MLN_ANDROID_DEVICE names the device as adb does; by default
+# With --android, test, render-test, expression-test and c-abi-test build for Android and run on
+# a device in the process of a Java VM, as an app's code does (tools/android_test_host), the render
+# suite with android-vulkan.json, and the C ABI suite on Vulkan. MLN_ANDROID_DEVICE names the device as adb does; by default
 # it is an emulator called mln-odin, which is made when it is missing and stays running. The
 # files that the tests read are copied to the device, and the reports go to <out>/android.
 # Building for Android needs the SDK of ANDROID_HOME, by default Android Studio's, with the
@@ -2129,7 +2129,15 @@ cmd_wgsl_test() {
 # Its build directory is <out>/c-abi-test-<backend>-odin.
 cmd_c_abi_test() {
 	need_odin
-	[ "$SYSTEM" != Darwin ] || require_metal_device c-abi-test
+	android=""
+	if [ "${1:-}" = --android ]; then
+		android_device c-abi-test
+		android=--android
+		ANDROID_FLAGS=$(android_flags "$ANDROID_ARCH") ANDROID_ABI=$abi MLN_RENDER_BACKEND=vulkan
+		export ADB ANDROID_DEVICE ANDROID_DIR ANDROID_TOOLS ANDROID_MINIMUM ANDROID_FLAGS ANDROID_ABI MLN_RENDER_BACKEND
+		shift
+	fi
+	[ "$SYSTEM" != Darwin ] || [ -n "$android" ] || require_metal_device c-abi-test
 	run=$COLL/tools/c_abi_test/run.sh
 	[ -f "$run" ] || not_available c-abi-test "no tools/c_abi_test/run.sh"
 	ls "$COLL/ffi/c"/*.odin >/dev/null 2>&1 || not_available c-abi-test "no ffi/c"
@@ -2138,7 +2146,7 @@ cmd_c_abi_test() {
 	[ "$SYSTEM" = Darwin ] || export MLN_RENDER_BACKEND="${MLN_RENDER_BACKEND:-vulkan}"
 	if [ "${MLN_RENDER_BACKEND:-}" = vulkan ]; then
 		compare=""
-		vulkan_env
+		[ -n "$android" ] || vulkan_env
 	fi
 	while [ $# -gt 0 ]; do
 		case $1 in
@@ -2166,7 +2174,7 @@ cmd_c_abi_test() {
 		not_available c-abi-test "no recorded outcomes $compare to compare with (or pass --no-compare)"
 	outcomes=${record:-$T/c-abi.json}
 	rm -f "$outcomes"
-	ODIN=$ODIN MLN_ODIN_OUT=$OUT sh "$run" ${build_dir:+--build-dir "$build_dir"} --record "$outcomes" \
+	ODIN=$ODIN MLN_ODIN_OUT=$OUT${android:+/android/$ANDROID_ARCH} sh "$run" $android ${build_dir:+--build-dir "$build_dir"} --record "$outcomes" \
 		${compare:+--compare "$compare"} odin "$@" || return
 	[ -z "$compare" ] || compare_outcomes c-abi-test "$compare" "$outcomes"
 }

@@ -4,6 +4,7 @@ package mln_tools_c_abi_test
 import "core:os"
 import "core:strings"
 import "core:sys/posix"
+import "core:time"
 
 // The children start with SIGPIPE at its default action: a child of
 // `os.process_start` inherits this process's.
@@ -39,4 +40,25 @@ exit_status :: proc(exit_code: int) -> int {
 @(private, require_results)
 is_interruption :: proc(err: os.Error) -> bool {
 	return err == os.Platform_Error.EINTR
+}
+
+// Waits until the process ends, or past the timeout fails with `.Timeout`.
+//
+// core:os waits on a descriptor of the process. It gets none in a Java VM's process on
+// Android, and waits then for a signal that any thread of this program can take, so
+// there this asks again and again.
+@(private, require_results)
+process_wait :: proc(process: os.Process, timeout: time.Duration) -> (state: os.Process_State, err: os.Error) {
+	when ODIN_PLATFORM_SUBTARGET == .Android {
+		start := time.tick_now()
+		// One below zero is no timeout.
+		for timeout >= 0 {
+			state, err = os.process_wait(process, 0)
+			if err != .Timeout || time.tick_since(start) >= timeout {
+				return state, err
+			}
+			time.sleep(5 * time.Millisecond)
+		}
+	}
+	return os.process_wait(process, timeout)
 }
