@@ -130,9 +130,12 @@ shared_destroy :: proc(data: rawptr) {
 @(private, require_results)
 shared_tessellator_take :: proc() -> Tessellator {
 	slot := shared_slot()
-	tessellator, ok := slot^.?
-	slot^ = nil
-	return tessellator if ok else tessellator_default(support.process_allocator())
+	held, ok := &slot^.?
+	if !ok {
+		return tessellator_default(support.process_allocator())
+	}
+	defer slot^ = nil
+	return held^
 }
 
 // Gives back what `shared_tessellator_take` returned, and leaves the zero
