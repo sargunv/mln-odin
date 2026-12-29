@@ -1536,10 +1536,11 @@ android_device() {
 		date +%s-$$ >"$T/copied"
 		# Links of the tree lead out of it, so the files go in their place.
 		on_android "rm -rf $ANDROID_DIR/tree && mkdir $ANDROID_DIR/tree"
-		# GNU's tar would link a file to its other copies, which a device's shell may not do either.
+		# GNU's tar would link a file to its other copies, which a device's shell may not do either. Nor
+		# may it give a file the owner that it has here.
 		case $(tar --version) in *GNU*) whole=--hard-dereference ;; *) whole="" ;; esac
 		# shellcheck disable=SC2086
-		(cd "$COLL" && COPYFILE_DISABLE=1 tar $whole -chf - -T "$T/tree") | on_android "tar -xf - -C $ANDROID_DIR/tree" &&
+		(cd "$COLL" && COPYFILE_DISABLE=1 tar $whole -chf - -T "$T/tree") | on_android "tar -xof - -C $ANDROID_DIR/tree" &&
 			on_android "echo $(cat "$T/copied") >$ANDROID_DIR/tree/.copied" ||
 			die "$1: the tree's files could not be copied to $ANDROID_DEVICE"
 		mv "$T/copied" "$copied"
