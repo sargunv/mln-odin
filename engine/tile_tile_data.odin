@@ -895,6 +895,36 @@ tile_data_feature_geometry :: proc(
 	return new_clone(owned, context.temp_allocator), nil
 }
 
+// As `tile_data_feature_geometry`, for a caller that keeps the geometry.
+// Returns memory from `allocator`; free it with
+// `mln_style.tile_feature_geometry_collection_destroy`. The error lives in temp
+// memory.
+@(private, require_results)
+tile_data_feature_owned_geometry :: proc(
+	self: ^Tile_Data_Feature,
+	allocator := context.allocator,
+) -> (
+	geometry: mln_style.Tile_Feature_Geometry_Collection,
+	err: Tile_Error,
+) {
+	switch &v in self.variant {
+	case Tile_Data_Feature_Mvt:
+		return mvt_feature_geometry(&v.feature, allocator)
+	case Tile_Data_Feature_Mlt:
+		return mlt_feature_geometry(&v.feature, allocator)
+	case Tile_Data_Feature_Features:
+		feature_geometry, _ := &v.feature.geometry.?
+		return mln_style.to_geometry_collection(feature_geometry, allocator), nil
+	case Tile_Data_Feature_Transformed:
+		if v.edit == nil {
+			return tile_data_feature_owned_geometry(v.feature, allocator)
+		}
+	case Tile_Data_Feature_Cut:
+	}
+	borrowed := tile_data_feature_geometry(self) or_return
+	return mln_style.tile_feature_geometry_collection_clone(borrowed, allocator), nil
+}
+
 @(private = "file", rodata)
 tile_data_feature_vtable := mln_style.Geometry_Tile_Feature_VTable {
 	feature_type   = tile_data_feature_feature_type,

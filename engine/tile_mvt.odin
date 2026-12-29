@@ -874,7 +874,8 @@ decode_geometry :: proc(
 
 	commands := commands
 	min_, max_ := f32(min(i16)), f32(max(i16))
-	result := make([dynamic]mln_style.Geometry_Coordinates, allocator)
+	// Most features have one ring.
+	result := make([dynamic]mln_style.Geometry_Coordinates, 0, 1, allocator)
 	ring := make(mln_style.Geometry_Coordinates, allocator)
 	defer if err != nil {
 		for decoded in result {

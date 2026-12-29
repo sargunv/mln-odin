@@ -588,18 +588,12 @@ engine_tile_build_cx_load_feature :: proc(
 		return {}, mln_plugin.error_nativef("failed to decode feature %d: %s", feature_index, message)
 	}
 	feature_type := from_feature_type(mln_style.geometry_tile_feature_feature_type(&feature.geometry_tile_feature))
-	// A plugin loads each of a tile's many features: the decoded geometry goes
-	// back to temp memory once it is copied. An error stays there.
-	temp := runtime.default_temp_allocator_temp_begin()
-	decoded, geometry_err := tile_data_feature_geometry(&feature)
+	geometry, geometry_err := tile_data_feature_owned_geometry(&feature, self.allocator)
 	if geometry_err != nil {
-		runtime.arena_temp_ignore(temp)
 		message := tile_error_text(geometry_err)
 		tile_data_feature_destroy(&feature)
 		return {}, mln_plugin.error_nativef("failed to decode feature %d geometry: %s", feature_index, message)
 	}
-	geometry := mln_style.tile_feature_geometry_collection_clone(decoded, self.allocator)
-	runtime.default_temp_allocator_temp_end(temp)
 	id := from_identifier(mln_style.geometry_tile_feature_id(&feature.geometry_tile_feature, allocator), allocator)
 	ring_count := len(geometry.rings)
 	if previous, ok := &self.current.?; ok {
@@ -613,8 +607,8 @@ engine_tile_build_cx_load_feature :: proc(
 	return {feature_index = feature_index, feature_type = feature_type, ring_count = ring_count, id = id}, nil
 }
 
-// In temp memory; nil without a loaded feature or out of range, never for an
-// empty ring.
+// Borrowed: valid until the next feature loads. nil without a loaded feature or
+// out of range, never for an empty ring.
 @(private = "file")
 engine_tile_build_cx_feature_ring :: proc(backend: ^mln_plugin.Tile_Build_Cx, ring_index: int) -> [][2]i16 {
 	self := container_of(backend, Engine_Tile_Build_Cx, "tile_build_cx_backend")
@@ -627,7 +621,7 @@ engine_tile_build_cx_feature_ring :: proc(backend: ^mln_plugin.Tile_Build_Cx, ri
 		empty_storage: [1][2]i16
 		return empty_storage[:0]
 	}
-	return slice.clone(ring, context.temp_allocator)
+	return ring
 }
 
 // Returns memory from `allocator`.

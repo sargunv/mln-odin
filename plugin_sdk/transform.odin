@@ -132,8 +132,8 @@ feature_transform_cx_load_feature :: proc(
 }
 
 // Ring `ring_index` of the currently loaded target feature, in tile units; false
-// when it has none, which an empty ring is not. The ring borrows `cx` or lives
-// in temp memory.
+// when it has none, which an empty ring is not. The ring is borrowed until the
+// next feature loads, or lives in temp memory.
 @(require_results)
 feature_transform_cx_feature_ring :: proc(cx: ^Feature_Transform_Cx, ring_index: int) -> (ring: [][2]i16, ok: bool) {
 	return cx->feature_ring(ring_index)
@@ -161,8 +161,8 @@ feature_transform_cx_load_aux_feature :: proc(
 }
 
 // Ring `ring_index` of the currently loaded auxiliary feature, in tile units;
-// false when it has none, which an empty ring is not. The ring borrows `cx` or
-// lives in temp memory.
+// false when it has none, which an empty ring is not. The ring is borrowed until
+// the next feature loads, or lives in temp memory.
 @(require_results)
 feature_transform_cx_aux_feature_ring :: proc(
 	cx: ^Feature_Transform_Cx,

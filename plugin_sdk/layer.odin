@@ -1518,7 +1518,8 @@ tile_build_cx_load_feature :: proc(
 }
 
 // The ring at `ring_index` of the loaded feature, in tile units (nil: none; an
-// empty one is not nil). Borrowed from the tile, or in temp memory.
+// empty one is not nil). Borrowed until the next feature loads, or in temp
+// memory.
 @(require_results)
 tile_build_cx_feature_ring :: proc(cx: ^Tile_Build_Cx, ring_index: int) -> [][2]i16 {
 	return cx->feature_ring(ring_index)

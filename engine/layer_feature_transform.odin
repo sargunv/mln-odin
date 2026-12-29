@@ -533,7 +533,7 @@ loaded_feature_load :: proc(
 		return {}, error_from_tile_error(feature_err)
 	}
 	defer tile_data_feature_destroy(&feature)
-	geometry, geometry_err := tile_data_feature_geometry(&feature)
+	geometry, geometry_err := tile_data_feature_owned_geometry(&feature, geometry_allocator)
 	if geometry_err != nil {
 		return {}, error_from_tile_error(geometry_err)
 	}
@@ -542,9 +542,9 @@ loaded_feature_load :: proc(
 		feature_type  = mln_style.geometry_tile_feature_feature_type(&feature.geometry_tile_feature),
 		ring_count    = len(geometry.rings),
 		id            = mln_style.geometry_tile_feature_id(&feature.geometry_tile_feature, allocator),
-		bounds        = geometry_bounds(geometry),
+		bounds        = geometry_bounds(&geometry),
 	}
-	loaded_feature_set(slot, mln_style.tile_feature_geometry_collection_clone(geometry, geometry_allocator))
+	loaded_feature_set(slot, geometry)
 	return meta, nil
 }
 

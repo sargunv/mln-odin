@@ -737,7 +737,7 @@ engine_transform_cx_load_feature :: proc(
 		nil
 }
 
-// The ring lives in temp memory.
+// The ring is borrowed: valid until the next feature loads.
 @(private = "file")
 engine_transform_cx_feature_ring :: proc(
 	backend: ^mln_plugin.Feature_Transform_Cx,
@@ -747,8 +747,7 @@ engine_transform_cx_feature_ring :: proc(
 	ok: bool,
 ) {
 	self := container_of(backend, Engine_Transform_Cx, "feature_transform_cx_backend")
-	points := transform_context_feature_ring(self.cx, ring_index) or_return
-	return slice.clone(points, context.temp_allocator), true
+	return transform_context_feature_ring(self.cx, ring_index)
 }
 
 @(private = "file")
@@ -782,7 +781,7 @@ engine_transform_cx_load_aux_feature :: proc(
 		nil
 }
 
-// The ring lives in temp memory.
+// The ring is borrowed: valid until the next feature loads.
 @(private = "file")
 engine_transform_cx_aux_feature_ring :: proc(
 	backend: ^mln_plugin.Feature_Transform_Cx,
@@ -792,8 +791,7 @@ engine_transform_cx_aux_feature_ring :: proc(
 	ok: bool,
 ) {
 	self := container_of(backend, Engine_Transform_Cx, "feature_transform_cx_backend")
-	points := transform_context_aux_feature_ring(self.cx, ring_index) or_return
-	return slice.clone(points, context.temp_allocator), true
+	return transform_context_aux_feature_ring(self.cx, ring_index)
 }
 
 @(private = "file")
