@@ -204,7 +204,7 @@ render_orchestrator_make :: proc(
 		allocator,
 	)
 	threads := pool_threads(pool)
-	jobs := JOBS_WITHOUT_THREADS if threads == 0 else JOBS_PER_THREAD * threads
+	jobs := JOBS_WITHOUT_THREADS if threads == 0 else support.saturating_mul(JOBS_PER_THREAD, threads)
 	pool_workers := pool_workers_make(task_group_clone(&thread_pool), jobs, allocator)
 	tile_store := tile_store_make(
 		pool_workers_create(pool_workers),

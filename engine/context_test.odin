@@ -58,6 +58,33 @@ expect_kind :: proc(t: ^testing.T, err: mln_style.Error, kind: mln_style.Error_K
 }
 
 @(test)
+context__tests__automatic_worker_limit_leaves_room_for_rendering_and_scales_with_parallelism :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	testing.expect_value(t, default_pool_threads(1), 1)
+	testing.expect_value(t, default_pool_threads(2), 1)
+	testing.expect_value(t, default_pool_threads(3), 2)
+	testing.expect_value(t, default_pool_threads(4), 2)
+	testing.expect_value(t, default_pool_threads(6), 4)
+	testing.expect_value(t, default_pool_threads(8), 6)
+	testing.expect_value(t, default_pool_threads(12), 10)
+	testing.expect_value(t, default_pool_threads(32), 30)
+}
+
+@(test)
+context__tests__explicit_worker_limit_replaces_the_automatic_limit :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	for count in ([2]int{1, 12}) {
+		options := Context_Options {
+			worker_thread_count = count,
+		}
+		context_, err := context_with_registry(&options, registry())
+		defer context_destroy(&context_)
+		testing.expect(t, err == nil, "create context")
+		testing.expect_value(t, pool_threads(context_pool(&context_)), count)
+	}
+}
+
+@(test)
 context__tests__context_validates_options :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	// Invalid user agent fails upfront.
@@ -465,8 +492,9 @@ port__context__the_last_handle_stops_what_the_context_started :: proc(t: ^testin
 	status := new_network_status()
 	defer support.arc_release(status)
 	options := Context_Options {
-		network_status = status,
-		user_agent     = "ContextApp/1.0",
+		network_status      = status,
+		user_agent          = "ContextApp/1.0",
+		worker_thread_count = 4,
 	}
 	ctx, err := context_with_registry(&options, support.arc_clone(registry_))
 	testing.expect(t, err == nil, "context")

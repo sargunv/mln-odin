@@ -7,8 +7,7 @@ import "core:sync"
 @(require) import mln_gfx "mln:gfx"
 import mln_style "mln:style"
 import "mln:support"
-// feature: sqlite-cache
-@(require) import "mln:sys/platform"
+import "mln:sys/platform"
 
 // Passive shared engine `Context`: registry, background thread pool, glyph
 // cache, font face engine, and lazily created file sources and cache database,
@@ -34,27 +33,31 @@ network_status :: proc() -> Status {
 	return network_controller_effective_status(network_controller_global())
 }
 
-// Where a `Context` keeps its assets and cache, and the network status its
-// requests follow.
+// Resources and background work shared by a `Context`'s maps.
 //
 // The zero value is the default. It holds no allocator: `context_options_clone`
 // and `context_options_destroy` take the one of its strings.
 Context_Options :: struct {
 	// The directory that `asset://` URLs load from. nil uses the working
 	// directory.
-	asset_path:     Maybe(string), // Owned.
+	asset_path:          Maybe(string), // Owned.
 	// The cache database file, which holds the ambient cache and the offline
 	// regions. Its directory must be writable. nil keeps the cache in
 	// memory.
-	cache_path:     Maybe(string), // Owned.
+	cache_path:          Maybe(string), // Owned.
 	// The network status that the context's network requests follow. nil
 	// uses the process-wide `network_controller_global` status, which by
 	// default follows OS network reachability once the context first loads
 	// a resource, and until it drops.
-	network_status: ^Network_Status, // Strong.
+	network_status:      ^Network_Status, // Strong.
 	// The `User-Agent` header of the context's HTTP requests, when the
 	// resource transform doesn't set its own. nil uses the library's default.
-	user_agent:     Maybe(string), // Owned.
+	user_agent:          Maybe(string), // Owned.
+	// The most background workers, which the context's maps share and which
+	// start on demand. 0 subtracts up to two from what the machine runs at
+	// once, keeping at least half for workers, or takes four if the system
+	// can't say how many that is. A browser build has no such workers.
+	worker_thread_count: int,
 }
 
 // Copies the strings and shares the network status. Returns memory from
@@ -72,6 +75,7 @@ context_options_clone :: proc(self: ^Context_Options, allocator := context.alloc
 	if user_agent, ok := self.user_agent.?; ok {
 		copied.user_agent = strings.clone(user_agent, allocator)
 	}
+	copied.worker_thread_count = self.worker_thread_count
 	return copied
 }
 
@@ -98,7 +102,8 @@ context_options_equal :: proc(a, b: ^Context_Options) -> bool {
 		a.asset_path == b.asset_path &&
 		a.cache_path == b.cache_path &&
 		network_status_equal(a.network_status, b.network_status) &&
-		a.user_agent == b.user_agent \
+		a.user_agent == b.user_agent &&
+		a.worker_thread_count == b.worker_thread_count \
 	)
 }
 
@@ -232,9 +237,14 @@ context_inner_destroy :: proc(self: ^Context_Inner) {
 	file_source_release(self.loader)
 }
 
-// The most worker threads of a context's default pool.
-@(private = "file")
-POOL_THREADS :: 4
+// The most worker threads of a context's pool on a machine that runs
+// `parallelism` threads at once, which is positive.
+@(private, require_results)
+default_pool_threads :: proc(parallelism: int) -> int {
+	// Leave room for the UI and render threads while keeping at least half
+	// the CPUs available for background work on small devices.
+	return parallelism - min(parallelism / 2, 2)
+}
 
 when !HAS_CACHE_DATABASE {
 	// The error of a call that needs the cache database on a build without
@@ -381,7 +391,12 @@ context_build :: proc(
 		pool_set_waker(&pool, pump_waker())
 		pool_guard = pump_add_pool(&pool)
 	} else {
-		pool = pool_make(POOL_THREADS, allocator)
+		threads := options.worker_thread_count
+		if threads <= 0 {
+			parallelism := platform.processor_count()
+			threads = default_pool_threads(parallelism) if parallelism > 0 else 4
+		}
+		pool = pool_make(threads, allocator)
 	}
 	inner := Context_Inner {
 		registry               = registry,

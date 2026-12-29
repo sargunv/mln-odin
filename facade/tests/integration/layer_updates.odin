@@ -72,8 +72,9 @@ layer_updates__a_paint_change_with_nothing_to_ease_asks_for_no_more_frames :: pr
 // fill and as a wide line, in `order`, on a background. Free it with
 // `still_map_destroy`.
 @(require_results)
-streets_map :: proc(order: [2]string) -> Still_Map {
+streets_map :: proc(order: [2]string, worker_thread_count := 0) -> Still_Map {
 	options := still_options_default()
+	options.context_options.worker_thread_count = worker_thread_count
 	options.context_options.asset_path = strings.concatenate({fixtures_root(), "/test/fixtures/api/assets"})
 	map_ := still_map_make(options)
 	water :: proc(id: string) -> string {
@@ -103,6 +104,28 @@ streets_map :: proc(order: [2]string) -> Still_Map {
 	still_map_load_json(&map_, style)
 	still_map_jump(&map_, {center = ll(37.8, -122.5), zoom = 10.0})
 	return map_
+}
+
+// Reading assets and laying out their tiles share the same pool.
+@(test)
+layer_updates__one_worker_loads_and_draws_the_same_tiles_as_twelve :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	if !testkit.require_device(t, has_device()) do return
+	render :: proc(count: int) -> mln_style.Premultiplied_Image {
+		map_ := streets_map({"fill", "line"}, count)
+		defer still_map_destroy(&map_)
+		return still_map_render(&map_)
+	}
+	single := render(1)
+	defer mln_style.bitmap_image_destroy(&single)
+	drawn := false
+	for channel in single.data {
+		drawn ||= channel != 255
+	}
+	testing.expect(t, drawn, "only the white background was drawn")
+	twelve := render(12)
+	defer mln_style.bitmap_image_destroy(&twelve)
+	assert_same(&single, &twelve)
 }
 
 // How many tiles the map started to parse after the first `from` of its

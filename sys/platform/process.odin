@@ -11,8 +11,10 @@ when ODIN_OS != .Windows {
 
 process_id :: os.get_pid
 
-// How many threads the machine runs at once.
-processor_count :: os.get_processor_core_count
+// How many threads the machine runs at once. 0 if the system can't say.
+when ODIN_OS != .Linux {
+	processor_count :: os.get_processor_core_count
+}
 
 // Ends the process as a crash does.
 abort :: libc.abort

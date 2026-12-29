@@ -127,6 +127,21 @@ release :: proc(runtime_: mln_runtime_, loc := #caller_location) {
 	fmt.assertf(released == .OK, "the runtime's release completed with %v", released, loc = loc)
 }
 
+@(test)
+runtime__tests__worker_count_must_be_positive_when_set :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	options := mln_runtime_options {
+		size   = size_of(mln_runtime_options),
+		fields = {.WORKER_THREAD_COUNT},
+	}
+	runtime_: mln_runtime_
+	testing.expect_value(t, _export_mln_runtime_create(&options, &runtime_, nil), mln_status.INVALID_ARGUMENT)
+	testing.expect_value(t, runtime_, NULL)
+	options.worker_thread_count = 1
+	testing.expect_value(t, _export_mln_runtime_create(&options, &runtime_, nil), mln_status.OK)
+	release(runtime_)
+}
+
 @(private = "file", require_results)
 network_state :: proc(loc := #caller_location) -> mln_network_state {
 	state := mln_network_state {
