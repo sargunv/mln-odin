@@ -351,10 +351,13 @@ placed_buckets_clear :: proc(buckets: ^[dynamic]Placed_Bucket) {
 // Free it with `symbols_destroy`.
 @(private)
 Symbols :: struct {
-	placements:          map[u32]Joint_Placement, // Owned.
-	opacities:           map[u32]Joint_Opacity_State, // Owned.
-	variable_offsets:    map[u32]Variable_Offset, // Owned.
-	placed_orientations: map[u32]mln_style.Text_Writing_Mode_Type, // Owned.
+	placements:             map[u32]Joint_Placement, // Owned.
+	opacities:              map[u32]Joint_Opacity_State, // Owned.
+	variable_offsets:       map[u32]Variable_Offset, // Owned.
+	placed_orientations:    map[u32]mln_style.Text_Writing_Mode_Type, // Owned.
+	// How the labels along lines last read.
+	text_line_orientations: Line_Orientations, // Owned.
+	icon_line_orientations: Line_Orientations, // Owned.
 }
 
 // No symbols. Its maps are from `allocator`; free it with `symbols_destroy`.
@@ -365,6 +368,8 @@ symbols_default :: proc(allocator := context.allocator) -> Symbols {
 		opacities = make(map[u32]Joint_Opacity_State, allocator),
 		variable_offsets = make(map[u32]Variable_Offset, allocator),
 		placed_orientations = make(map[u32]mln_style.Text_Writing_Mode_Type, allocator),
+		text_line_orientations = make(Line_Orientations, allocator),
+		icon_line_orientations = make(Line_Orientations, allocator),
 	}
 }
 
@@ -374,6 +379,8 @@ symbols_destroy :: proc(self: ^Symbols) {
 	delete(self.opacities)
 	delete(self.variable_offsets)
 	delete(self.placed_orientations)
+	delete(self.text_line_orientations)
+	delete(self.icon_line_orientations)
 	self^ = {}
 }
 
@@ -392,6 +399,8 @@ symbols_clear :: proc(self: ^Symbols) {
 	clear(&self.opacities)
 	clear(&self.variable_offsets)
 	clear(&self.placed_orientations)
+	clear(&self.text_line_orientations)
+	clear(&self.icon_line_orientations)
 }
 
 // How the symbol `id` (0: none) placed; nil when it didn't place. Borrowed:
@@ -1021,6 +1030,22 @@ symbol_placement_place :: proc(self: ^Symbol_Placement, layer: ^mln_engine.Placi
 	placer.run.seen_cross_tile_ids = seen_cross_tile_ids
 }
 
+// Keeps how the labels along lines of `prev` last read, for those whose text or
+// icon still shows.
+@(private = "file")
+symbols_keep_line_orientations :: proc(self: ^Symbols, prev: ^Symbols) {
+	for id, orientation in prev.text_line_orientations {
+		if opacity, ok := &self.opacities[id]; ok && !mln_engine.opacity_state_is_hidden(opacity.text) {
+			self.text_line_orientations[id] = orientation
+		}
+	}
+	for id, orientation in prev.icon_line_orientations {
+		if opacity, ok := &self.opacities[id]; ok && !mln_engine.opacity_state_is_hidden(opacity.icon) {
+			self.icon_line_orientations[id] = orientation
+		}
+	}
+}
+
 @(private = "file")
 symbol_placement_commit :: proc(self: ^Symbol_Placement, cx: ^mln_engine.Commit_Cx) -> mln_engine.Placed {
 	run := &self.run
@@ -1031,6 +1056,7 @@ symbol_placement_commit :: proc(self: ^Symbol_Placement, cx: ^mln_engine.Commit_
 	placed: mln_engine.Placed
 	if has_prev && cx.mode == .Continuous {
 		placed = symbols_continuous_commit(&next, &prev, cx.fade)
+		symbols_keep_line_orientations(&next, &prev)
 		// The next placement fills what this one replaced.
 		symbols_clear(&prev)
 		symbols_destroy(&run.next)
@@ -1075,6 +1101,7 @@ symbol_placement_update :: proc(self: ^Symbol_Placement, cx: ^mln_engine.Placeme
 	}
 	stamps := positions_inputs_update(&self.positions_inputs, cx.placed, cx.view, ground_id)
 	shown := Shown {
+		continuous  = cx.mode == .Continuous,
 		symbols     = &self.current,
 		ground      = cx.ground,
 		stamps      = stamps,

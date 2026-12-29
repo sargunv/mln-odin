@@ -106,6 +106,8 @@ Label_Run :: struct {
 	vertical_symbol: ^Placed_Symbol, // Borrowed: valid while the bucket is placed.
 	pools:           ^Placed_Symbol_Pools, // Borrowed: valid while the bucket is placed.
 	font_size:       f32,
+	// How the label last read; nil where it isn't known.
+	previous:        Maybe(Line_Orientation),
 }
 
 @(private = "file")
@@ -449,7 +451,9 @@ place_path_line_label :: proc(
 		label_plane = part.label_plane,
 		scratch     = line_placer,
 	}
-	path := line_placer_begin(&placer, projection_line_label_make(symbol, run.pools), font_size)
+	line := projection_line_label_make(symbol, run.pools)
+	line.previous = run.previous
+	path := line_placer_begin(&placer, line, font_size)
 	active_symbol := symbol
 	placement, unplaced := label_placer_orient(&path, part.keep_upright)
 	if unplaced == .Use_Vertical {
@@ -457,7 +461,9 @@ place_path_line_label :: proc(
 		if vertical == nil {
 			return {offscreen = true, stands_at = stands_at}
 		}
-		path = line_placer_begin(&placer, projection_line_label_make(vertical, run.pools), font_size)
+		line = projection_line_label_make(vertical, run.pools)
+		line.previous = run.previous
+		path = line_placer_begin(&placer, line, font_size)
 		active_symbol = vertical
 		placement, unplaced = label_placer_orient(&path, part.keep_upright)
 	}

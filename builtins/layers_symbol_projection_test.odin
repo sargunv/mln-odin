@@ -73,6 +73,32 @@ line_label :: proc(
 	return symbol, pools
 }
 
+@(test)
+layers__symbol__projection__tests__a_reversed_tile_copy_preserves_reading_direction_only_near_vertical :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	symbol, pools := line_label({}, {{0, 10}, {0, -10}}, {0.0})
+	defer placed_symbol_pools_destroy(&pools)
+	line := projection_line_label_make(&symbol, &pools)
+	viewport := [2]f32{800.0, 400.0}
+	near := [2]f32{0.04, 1.0}
+	testing.expect(t, !projection_line_label_needs_flip(&line, near, viewport))
+	line.previous = Line_Orientation {
+		direction = {0, 1},
+	}
+	testing.expect(t, projection_line_label_needs_flip(&line, near, viewport))
+	testing.expect(t, !projection_line_label_needs_flip(&line, {0.05, 1.0}, viewport))
+	line.previous = Line_Orientation {
+		direction = {0, -1},
+	}
+	testing.expect(t, !projection_line_label_needs_flip(&line, -near, viewport))
+	line.previous = Line_Orientation {
+		direction = {1, 0},
+	}
+	testing.expect(t, projection_line_label_needs_flip(&line, -near, viewport))
+}
+
 // A viewport-pitched label along a line away from the view's center is
 // spaced by the size its glyphs draw at, which the shaders scale by
 // 0.5 + 0.5 × the camera's distance to the center over its distance to

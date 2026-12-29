@@ -19,6 +19,8 @@ import glam "mln:third_party/glam"
 // Stack-built; never stored.
 @(private)
 Shown :: struct {
+	// Whether labels keep their orientations from frame to frame.
+	continuous:  bool,
 	symbols:     ^Symbols, // Borrowed: valid during the update.
 	// nil without terrain.
 	ground:      ^mln_engine.Terrain_Elevation, // Borrowed: valid during the update.
@@ -222,6 +224,16 @@ shown_update_bucket_opacities :: proc(
 		pair.state.all_hidden = true
 	}
 
+	if self.continuous && mln_style.evaluated_uniform(&layout.symbol_placement) != .Point {
+		if mln_style.evaluated_uniform(&layout.text_keep_upright) {
+			resize(&state.text.line_ids, len(bucket.text.placed_symbols))
+		}
+		if mln_style.evaluated_uniform(&layout.icon_keep_upright) {
+			resize(&state.icon.line_ids, len(bucket.icon.placed_symbols))
+			resize(&state.sdf_icon.line_ids, len(bucket.sdf_icon.placed_symbols))
+		}
+	}
+
 	hidden_changed := false
 	for &symbol, index in bucket.symbol_instances {
 		id := symbol_placement_state_cross_tile_id(state, index)
@@ -233,8 +245,12 @@ shown_update_bucket_opacities :: proc(
 		hidden := joint_opacity_state_is_hidden(&opacity)
 		if text, ok := &symbol.text.?; ok {
 			vertex := symbol_bucket_opacity_attributes(opacity.text.placed, opacity.text.opacity)
+			line_id := id if !mln_engine.opacity_state_is_hidden(opacity.text) else 0
 			runs := text_runs_all(&text.runs)
 			for run in text_runs_all_next(&runs) {
+				if run < len(state.text.line_ids) {
+					state.text.line_ids[run] = line_id
+				}
 				hidden_changed |= set_run_opacity(&bucket.text, &state.text, run, hidden, vertex, heights, &changes)
 			}
 		}
@@ -244,8 +260,12 @@ shown_update_bucket_opacities :: proc(
 			if icon.sdf {
 				bucket_buf, state_buf = &bucket.sdf_icon, &state.sdf_icon
 			}
+			line_id := id if !mln_engine.opacity_state_is_hidden(opacity.icon) else 0
 			runs := icon_part_runs(icon)
 			for run in icon_part_runs_next(&runs) {
+				if run < len(state_buf.line_ids) {
+					state_buf.line_ids[run] = line_id
+				}
 				hidden_changed |= set_run_opacity(bucket_buf, state_buf, run, hidden, vertex, heights, &changes)
 			}
 		}
@@ -361,6 +381,7 @@ shown_lay_out_positions :: proc(
 	same_placement: bool,
 ) -> bool {
 	text_translation, icon_translation := translations[0], translations[1]
+	_, is_follower := layer_id.?
 	layout := &bucket.layout.symbol_layout_properties
 	along_line := mln_style.evaluated_uniform(&layout.symbol_placement) != .Point
 	has_text := symbol_bucket_has_text_data(bucket)
@@ -425,17 +446,23 @@ shown_lay_out_positions :: proc(
 				}
 			}
 		}
-		positions, hidden := buffer_placement_state_positions_and_hidden(
+		positions, hidden, ids := buffer_placement_state_positions_and_hidden(
 			buf_state,
 			layer_id,
 			mln_engine.geometry_list_len(&buffer.attribute_data),
 		)
+		history := Line_History {
+			ids          = ids,
+			orientations = &self.symbols.icon_line_orientations,
+			leader       = !is_follower,
+		}
 		projection := Line_Label_Projection {
 			projector   = &tile_projector,
 			heights     = heights,
 			size_binder = &bucket.icon_size_binder,
 			translation = icon_translation,
 			alignment   = alignment,
+			history     = history if len(ids) > 0 else nil,
 		}
 		reproject_line_labels(
 			positions,
@@ -450,11 +477,16 @@ shown_lay_out_positions :: proc(
 	}
 	rotation_alignment := mln_style.evaluated_uniform(&layout.text_rotation_alignment)
 	if has_text && rotation_alignment != .Viewport && !(same_placement && text_state.all_hidden) {
-		positions, hidden := buffer_placement_state_positions_and_hidden(
+		positions, hidden, ids := buffer_placement_state_positions_and_hidden(
 			text_state,
 			layer_id,
 			mln_engine.geometry_list_len(&bucket.text.attribute_data),
 		)
+		history := Line_History {
+			ids          = ids,
+			orientations = &self.symbols.text_line_orientations,
+			leader       = !is_follower,
+		}
 		projection := Line_Label_Projection {
 			projector = &tile_projector,
 			heights = heights,
@@ -464,6 +496,7 @@ shown_lay_out_positions :: proc(
 				glyphs = label_alignment_text(layout),
 				keep_upright = mln_style.evaluated_uniform(&layout.text_keep_upright),
 			},
+			history = history if len(ids) > 0 else nil,
 		}
 		reproject_line_labels(
 			positions,
@@ -534,7 +567,7 @@ shown_lay_out_variable_anchors :: proc(
 	icon_anchors := make([][2]Maybe([2]f32), len(symbols) if fit_icons else 0, context.temp_allocator)
 	placed_any := false
 	{
-		positions, hidden := buffer_placement_state_positions_and_hidden(
+		positions, hidden, _ := buffer_placement_state_positions_and_hidden(
 			&state.text,
 			layer_id,
 			mln_engine.geometry_list_len(&bucket.text.attribute_data),
@@ -583,7 +616,7 @@ shown_lay_out_variable_anchors :: proc(
 		return
 	}
 	for pair in ([2]Buffer_And_State{{&bucket.icon, &state.icon, false}, {&bucket.sdf_icon, &state.sdf_icon, true}}) {
-		positions, hidden := buffer_placement_state_positions_and_hidden(
+		positions, hidden, _ := buffer_placement_state_positions_and_hidden(
 			pair.state,
 			layer_id,
 			mln_engine.geometry_list_len(&pair.buffer.attribute_data),
@@ -651,7 +684,7 @@ shown_lay_out_orientations :: proc(
 		}
 	}
 	{
-		positions, hidden := buffer_placement_state_positions_and_hidden(
+		positions, hidden, _ := buffer_placement_state_positions_and_hidden(
 			&state.text,
 			layer_id,
 			mln_engine.geometry_list_len(&bucket.text.attribute_data),
@@ -670,7 +703,7 @@ shown_lay_out_orientations :: proc(
 		return
 	}
 	for pair in ([2]Buffer_And_State{{&bucket.icon, &state.icon, false}, {&bucket.sdf_icon, &state.sdf_icon, true}}) {
-		positions, hidden := buffer_placement_state_positions_and_hidden(
+		positions, hidden, _ := buffer_placement_state_positions_and_hidden(
 			pair.state,
 			layer_id,
 			mln_engine.geometry_list_len(&pair.buffer.attribute_data),

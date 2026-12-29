@@ -148,12 +148,12 @@ port__layers__symbol__placement__state__follower_layers_have_their_own_positions
 	testkit.begin(t)
 	state := buffer_placement_state_make(2)
 	defer buffer_placement_state_destroy(&state)
-	leader, hidden := buffer_placement_state_positions_and_hidden(&state, nil, 4)
+	leader, hidden, _ := buffer_placement_state_positions_and_hidden(&state, nil, 4)
 	testing.expect_value(t, len(hidden), 2)
 	testing.expect(t, !hidden[0] && !hidden[1])
 	append(leader, Symbol_Dynamic_Layout_Vertex{{1.0, 0.0, 0.0, 0.0}})
 	testing.expect_value(t, len(buffer_placement_state_dynamic_attribute_data(&state, "a")), 1)
-	follower, _ := buffer_placement_state_positions_and_hidden(&state, "a", 4)
+	follower, _, _ := buffer_placement_state_positions_and_hidden(&state, "a", 4)
 	testing.expect_value(t, cap(follower), 4)
 	append(
 		follower,
@@ -167,7 +167,7 @@ port__layers__symbol__placement__state__follower_layers_have_their_own_positions
 		testing.expect_value(t, len(buffer_placement_state_dynamic_attribute_data(state_, "b")), 1)
 	}
 	// Laying them out again clears them.
-	again, _ := buffer_placement_state_positions_and_hidden(&state, "a", 4)
+	again, _, _ := buffer_placement_state_positions_and_hidden(&state, "a", 4)
 	testing.expect_value(t, len(again), 0)
 	testing.expect_value(t, len(buffer_placement_state_dynamic_attribute_data(&clone, "a")), 2)
 	state.sorted_indexes = make([dynamic]u16, 3)

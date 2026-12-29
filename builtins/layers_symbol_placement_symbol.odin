@@ -113,7 +113,7 @@ placer_place_symbol :: proc(
 	}
 	icon_result: Placed_Feature_Result
 	if has_icon {
-		icon_result = placer_place_icon(self, symbol_icon, text, ctx)
+		icon_result = placer_place_icon(self, id, symbol_icon, text, ctx)
 	}
 	placed_text, text_tried := text.? // The zero value is unplaced.
 	text_result := placed_text.result
@@ -201,6 +201,9 @@ placer_place_text :: proc(
 		vertical_symbol = vertical_symbol,
 		pools           = &bucket.text.pools,
 		font_size       = evaluate_size_for_feature(&ctx.text_size, run),
+	}
+	if prev, ok := &self.run.prev.?; ok {
+		label.previous = line_orientations_get(&prev.text_line_orientations, id)
 	}
 	env := Place_Text_Env {
 		id     = id,
@@ -454,6 +457,7 @@ placer_place_at_variable_anchors :: proc(
 @(private = "file", require_results)
 placer_place_icon :: proc(
 	self: ^Placer,
+	id: u32,
 	icon: ^Icon_Part,
 	text: Maybe(Placed_Text),
 	ctx: ^Placement_Context,
@@ -473,6 +477,9 @@ placer_place_icon :: proc(
 		symbol    = run,
 		pools     = &buffer.pools,
 		font_size = evaluate_size_for_feature(&ctx.icon_size, run),
+	}
+	if prev, ok := &self.run.prev.?; ok {
+		label.previous = line_orientations_get(&prev.icon_line_orientations, id)
 	}
 	vertical := placed_text.vertical && icon.vertical_collision != nil
 	feature := icon_part_collision(icon, vertical)

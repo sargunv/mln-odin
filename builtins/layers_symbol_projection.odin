@@ -345,6 +345,8 @@ Projection_Line_Label :: struct {
 	// In tile units, on the segment from `line[segment]`.
 	anchor:         [2]f32,
 	segment:        int,
+	// How the label last read; nil for a new one, or a still render's.
+	previous:       Maybe(Line_Orientation),
 	line:           []mln_style.Geometry_Coordinate, // Borrowed: valid until the pools change.
 	// Along the line from the anchor to each vertex, in tile units; empty
 	// for icons.
@@ -369,6 +371,53 @@ projection_line_label_make :: proc(symbol: ^Placed_Symbol, pools: ^Placed_Symbol
 		line_offset = symbol.line_offset,
 		writing_modes = symbol.writing_modes,
 	}
+}
+
+// The direction of the segment under the label, in tile coordinates; not `ok`
+// past the line's end. Copies of a tile may store a line's vertices in opposite
+// orders.
+@(private = "file", require_results)
+projection_line_label_tangent :: proc(self: ^Projection_Line_Label) -> (tangent: [2]f32, ok: bool) {
+	if self.segment + 1 >= len(self.line) {
+		return {}, false
+	}
+	return ([2]f32)(self.line[self.segment + 1]) - ([2]f32)(self.line[self.segment]), true
+}
+
+// Whether a label with both writing modes shows its vertical glyphs, on a line
+// that rises by `rise` over `run` on screen. It keeps its last mode near the
+// diagonal.
+@(private = "file", require_results)
+projection_line_label_use_vertical :: proc(self: ^Projection_Line_Label, rise: f32, run: f32) -> bool {
+	// In axes turned 45°, the difference is the distance across the
+	// diagonal and the sum is the distance along it, up to a common scale.
+	if previous, ok := self.previous.?; ok && abs(rise - run) <= TAN_MARGIN * (rise + run) {
+		return previous.vertical
+	}
+	return rise > run
+}
+
+// Whether a label that runs by `delta` in the clip space of `viewport` reads
+// upside down. It keeps its last reading direction near the boundary.
+@(private, require_results)
+projection_line_label_needs_flip :: proc(self: ^Projection_Line_Label, delta: [2]f32, viewport: [2]f32) -> bool {
+	vertical := self.writing_modes == .Vertical
+	if previous, ok := self.previous.?; ok {
+		screen := delta * viewport
+		along, across := screen.x, screen.y
+		if vertical {
+			along, across = screen.y, screen.x
+		}
+		if abs(along) <= TAN_MARGIN * abs(across) {
+			if tangent, has_tangent := projection_line_label_tangent(self); has_tangent {
+				agreement := linalg.dot(previous.direction, tangent)
+				if agreement != 0.0 {
+					return agreement < 0.0
+				}
+			}
+		}
+	}
+	return delta.y > 0.0 if vertical else delta.x < 0.0
 }
 
 // How a line label lays out along its line, before placing its middle glyphs.
@@ -825,23 +874,29 @@ label_placer_orient :: proc(
 
 // Appends the vertices of the label's glyphs, turned to follow the line
 // where `rotate_to_line`, flipping if `keep_upright` finds the unflipped
-// label upside down.
+// label upside down. Returns how the label reads now; nil without glyphs.
 @(private = "file", require_results)
 label_placer_place_glyphs :: proc(
 	self: ^Label_Placer,
 	keep_upright: bool,
 	rotate_to_line: bool,
 	vertices: ^[dynamic]Symbol_Dynamic_Layout_Vertex,
-) -> Line_Unplaced {
+) -> (
+	orientation: Maybe(Line_Orientation),
+	err: Line_Unplaced,
+) {
 	push :: proc(glyph: Placed_Glyph, rotate_to_line: bool, vertices: ^[dynamic]Symbol_Dynamic_Layout_Vertex) {
 		angle := glyph.angle if rotate_to_line else 0.0
 		add_dynamic_attributes(glyph.point, angle, glyph.height, vertices)
 	}
 	placement := label_placer_orient(self, keep_upright) or_return
+	flip: bool
 	switch placed in placement {
 	case Line_Placement_Empty:
+		return nil, .None
 	case Line_Placement_Single:
 		push(placed.glyph, rotate_to_line, vertices)
+		flip = placed.flip
 	case Line_Placement_Span:
 		push(placed.first, rotate_to_line, vertices)
 		if offsets := self.label.glyph_offsets; len(offsets) >= 2 {
@@ -856,8 +911,17 @@ label_placer_place_glyphs :: proc(
 			}
 		}
 		push(placed.last, rotate_to_line, vertices)
+		flip = placed.flip
 	}
-	return .None
+	tangent, has_tangent := projection_line_label_tangent(&self.label)
+	if !has_tangent {
+		return nil, .None
+	}
+	return Line_Orientation {
+			direction = -tangent if flip else tangent,
+			vertical = self.label.writing_modes == .Vertical,
+		},
+		.None
 }
 
 // Checks a one-glyph label's orientation against its segment's
@@ -888,21 +952,20 @@ label_placer_check_segment_upright :: proc(self: ^Label_Placer) -> Unplaced {
 
 // Checks the orientation of the label running from `first` to `last`
 // in clip space. A label that has vertical glyphs too uses them where
-// the line is steeper on screen than level. Only the horizontal version
-// decides: the two project slightly differently, so deciding each for
-// itself could show both or neither.
+// the line is steep, keeping its mode near the diagonal. Only the
+// horizontal run decides. The two project slightly differently, so deciding
+// each for itself could show both or neither.
 @(private = "file", require_results)
 label_placer_check_upright :: proc(self: ^Label_Placer, first: [2]f32, last: [2]f32) -> Unplaced {
-	writing_modes := self.label.writing_modes
-	if writing_modes == .Both {
+	if self.label.writing_modes == .Both {
 		aspect_ratio := self.label_plane.viewport.x / self.label_plane.viewport.y
 		rise := abs(last.y - first.y)
 		run := abs(last.x - first.x) * aspect_ratio
-		if rise > run {
+		if projection_line_label_use_vertical(&self.label, rise, run) {
 			return .Use_Vertical
 		}
 	}
-	upside_down := first.y < last.y if writing_modes == .Vertical else first.x > last.x
+	upside_down := projection_line_label_needs_flip(&self.label, last - first, self.label_plane.viewport)
 	return .Needs_Flipping if upside_down else .None
 }
 
@@ -969,6 +1032,41 @@ Line_Label_Alignment :: struct {
 	keep_upright: bool,
 }
 
+// The last visible run's reading direction in tile coordinates and its writing
+// mode.
+@(private)
+Line_Orientation :: struct {
+	direction: [2]f32,
+	vertical:  bool,
+}
+
+// Tangent of the five-degree margin around each orientation boundary.
+@(private = "file")
+TAN_MARGIN :: f32(0.087_488_666)
+
+// Orientations by the cross-tile ids of their symbols.
+@(private)
+Line_Orientations :: map[u32]Line_Orientation
+
+// How the label of the symbol `id` last read; nil where it isn't known.
+@(private, require_results)
+line_orientations_get :: proc(self: ^Line_Orientations, id: u32) -> Maybe(Line_Orientation) {
+	orientation, ok := self[id]
+	return orientation if ok else nil
+}
+
+// The orientations of line labels that can turn over.
+//
+// Stack-built; never stored.
+@(private)
+Line_History :: struct {
+	// Each symbol's cross-tile id; 0 for one that doesn't show.
+	ids:          []u32, // Borrowed: valid during the `reproject_line_labels` call.
+	orientations: ^Line_Orientations, // Borrowed: valid during the `reproject_line_labels` call.
+	// Whether the labels are those that own their orientations, and set them.
+	leader:       bool,
+}
+
 // How a tile's line labels project onto the label plane.
 //
 // Stack-built; never stored.
@@ -979,12 +1077,15 @@ Line_Label_Projection :: struct {
 	size_binder: ^Symbol_Size_Binder, // Borrowed: valid during the `reproject_line_labels` call.
 	translation: [2]f32,
 	alignment:   Line_Label_Alignment,
+	// nil where labels don't keep their orientations.
+	history:     Maybe(Line_History),
 }
 
 // Replaces `vertices` with those of each glyph of the line labels
 // `symbols`, placed along their lines by `projection`. A symbol whose flag in
 // `follows_line` is unset draws at its anchor; one past the flags' end follows
-// its line.
+// its line. The leader's labels leave their orientations in the projection's
+// history.
 //
 // Borrows every argument.
 @(private)
@@ -1001,6 +1102,7 @@ reproject_line_labels :: proc(
 	heights := projection.heights
 	translation := projection.translation
 	alignment := projection.alignment
+	history, _ := projection.history.? // The zero value has no ids.
 	view := tile_projector.view
 	zoom := f32(mln_engine.view_zoom(view))
 	sizes := symbol_size_binder_evaluate_for_zoom(projection.size_binder, mln_engine.view_zoom(view))
@@ -1070,8 +1172,13 @@ reproject_line_labels :: proc(
 			font_size *= f32(mln_engine.tile_projector_map_aligned_scale_at(tile_projector, &tile_anchor))
 		}
 
-		label := line_placer_begin(&placer, projection_line_label_make(&symbol, pools), font_size)
-		unplaced := label_placer_place_glyphs(
+		line := projection_line_label_make(&symbol, pools)
+		id := history.ids[index] if index < len(history.ids) else 0
+		if id != 0 {
+			line.previous = line_orientations_get(history.orientations, id)
+		}
+		label := line_placer_begin(&placer, line, font_size)
+		placed, unplaced := label_placer_place_glyphs(
 			&label,
 			alignment.keep_upright,
 			alignment.glyphs.rotation == .Map,
@@ -1080,6 +1187,12 @@ reproject_line_labels :: proc(
 		if unplaced != .None {
 			show_vertical = unplaced == .Use_Vertical
 			hide_glyphs(glyph_count, vertices)
+			continue
+		}
+		// Only the visible leader owns the orientation. Translated layers
+		// sharing this placement must not overwrite it.
+		if orientation, ok := placed.?; ok && id != 0 && history.leader {
+			history.orientations[id] = orientation
 		}
 	}
 }

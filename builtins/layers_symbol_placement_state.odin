@@ -61,6 +61,9 @@ Buffer_Placement_State :: struct {
 	elevation_attribute_data:     [dynamic]f32, // Owned.
 	// Per-placed-symbol hidden flag (parallel to `Buffer.placed_symbols`).
 	hidden:                       [dynamic]bool, // Owned.
+	// Cross-tile ids by glyph run for line labels that can turn over; 0 for
+	// one that doesn't show.
+	line_ids:                     [dynamic]u32, // Owned.
 	// Whether every placed symbol in this buffer was hidden on the last
 	// opacity update.
 	all_hidden:                   bool,
@@ -97,6 +100,7 @@ buffer_placement_state_clone :: proc(
 		opacity_attribute_data = slice.clone_to_dynamic(self.opacity_attribute_data[:], allocator),
 		elevation_attribute_data = slice.clone_to_dynamic(self.elevation_attribute_data[:], allocator),
 		hidden = slice.clone_to_dynamic(self.hidden[:], allocator),
+		line_ids = slice.clone_to_dynamic(self.line_ids[:], allocator),
 		all_hidden = self.all_hidden,
 		sorted_indexes = maybe_indexes_clone(self.sorted_indexes, allocator),
 		sorted_map_indexes = maybe_indexes_clone(self.sorted_map_indexes, allocator),
@@ -111,6 +115,7 @@ buffer_placement_state_destroy :: proc(self: ^Buffer_Placement_State) {
 	delete(self.opacity_attribute_data)
 	delete(self.elevation_attribute_data)
 	delete(self.hidden)
+	delete(self.line_ids)
 	if indexes, ok := self.sorted_indexes.?; ok {
 		delete(indexes)
 	}
@@ -141,13 +146,15 @@ buffer_placement_state_make :: proc(
 		opacity_attribute_data = make([dynamic]Symbol_Opacity_Vertex, allocator),
 		elevation_attribute_data = make([dynamic]f32, allocator),
 		hidden = make([dynamic]bool, placed_symbols_len, allocator),
+		line_ids = make([dynamic]u32, allocator),
 		allocator = allocator,
 	}
 }
 
 // Mutable leader or follower positions (cleared and pre-sized to
-// `vertex_count`) alongside the per-run hidden flags. `layer_id` nil is the
-// leader. Both are borrowed: valid until `self` next changes.
+// `vertex_count`) alongside the per-run hidden flags and cross-tile ids.
+// `layer_id` nil is the leader. All are borrowed: valid until `self` next
+// changes.
 @(private, require_results)
 buffer_placement_state_positions_and_hidden :: proc(
 	self: ^Buffer_Placement_State,
@@ -156,6 +163,7 @@ buffer_placement_state_positions_and_hidden :: proc(
 ) -> (
 	positions: ^[dynamic]Symbol_Dynamic_Layout_Vertex,
 	hidden: []bool,
+	line_ids: []u32,
 ) {
 	if id, ok := layer_id.?; ok {
 		positions = mln_style.sorted_map_get_or_insert_with(
@@ -171,7 +179,7 @@ buffer_placement_state_positions_and_hidden :: proc(
 	}
 	clear(positions)
 	reserve(positions, vertex_count)
-	return positions, self.hidden[:]
+	return positions, self.hidden[:], self.line_ids[:]
 }
 
 // The positions of the layer `layer_id`: its own, or the leader's. Borrowed:
