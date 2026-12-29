@@ -336,13 +336,7 @@ when FEATURE_BENCH {
 					key = pool_range_extend(&pools.keys, transmute([]u8)string("icon")),
 					icon = Icon_Part {
 						run = u32(i),
-						collision = {
-							boxes = pool_range_extend(&pools.collision_boxes, []Collision_Box{box_}),
-							indexed_feature = {
-								source_layer_name = support.shared_string_create("l"),
-								bucket_leader_id = support.shared_string_create("names"),
-							},
-						},
+						collision = {boxes = pool_range_extend(&pools.collision_boxes, []Collision_Box{box_})},
 						rotation = .Viewport,
 					},
 				},
@@ -361,6 +355,7 @@ when FEATURE_BENCH {
 				canonical = mln_style.canonical_tile_id_make(0, 0, 0),
 				tile_pixel_ratio = 1.0,
 				leader_id = support.shared_string_create("names"),
+				source_layer_name = support.shared_string_create("l"),
 				camera_filter = nil,
 			},
 			{},

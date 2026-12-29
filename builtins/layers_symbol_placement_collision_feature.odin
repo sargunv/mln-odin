@@ -48,30 +48,13 @@ Line_Collision_Along_Path :: struct {
 	radius: f32,
 }
 
-// Free it with `collision_feature_destroy`.
+// How a symbol's text or icon collides.
 // derive(Wire)
 @(private)
 Collision_Feature :: struct {
 	// The feature's boxes, in its bucket's `Symbol_Instance_Pools`.
-	boxes:           Pool_Range,
-	indexed_feature: mln_engine.Indexed_Subfeature, // Owned.
-	line_collision:  Line_Collision,
-}
-
-// Shares the indexed feature's names. Free it with `collision_feature_destroy`.
-@(private, require_results)
-collision_feature_clone :: proc(self: ^Collision_Feature) -> Collision_Feature {
-	return {
-		boxes = self.boxes,
-		indexed_feature = mln_engine.indexed_subfeature_clone(&self.indexed_feature),
-		line_collision = self.line_collision,
-	}
-}
-
-@(private)
-collision_feature_destroy :: proc(self: ^Collision_Feature) {
-	mln_engine.indexed_subfeature_destroy(&self.indexed_feature)
-	self^ = {}
+	boxes:          Pool_Range,
+	line_collision: Line_Collision,
 }
 
 @(private, require_results)
@@ -107,15 +90,13 @@ Along_Line :: struct {
 // The collision feature of shaped text: a box around `anchor`, or
 // circles along the line for text that follows one.
 //
-// Adds the feature's boxes to `pool`, and copies `indexed_feature`. Free the
-// feature with `collision_feature_destroy`.
+// Adds the feature's boxes to `pool`.
 @(private, require_results)
 collision_feature_make_text :: proc(
 	anchor: ^Anchor,
 	shaped_text: ^mln_engine.Shaping,
 	along_line: Maybe(Along_Line),
 	layout: ^Box_Layout,
-	indexed_feature: ^mln_engine.Indexed_Subfeature,
 	pool: ^[dynamic]Collision_Box,
 ) -> Collision_Feature {
 	bounds := shaped_text.bounds
@@ -123,7 +104,7 @@ collision_feature_make_text :: proc(
 	if box, ok := label_box_make(bounds.left, bounds.top, bounds.right, bounds.bottom); ok {
 		label = label_box_padded(label_box_scaled(box, layout.scale), &layout.padding)
 	}
-	return collision_feature_make(anchor, label, along_line, layout, indexed_feature, pool)
+	return collision_feature_make(anchor, label, along_line, layout, pool)
 }
 
 // The collision feature of a shaped icon: a box around `anchor`, also
@@ -131,14 +112,12 @@ collision_feature_make_text :: proc(
 // that most icons are close enough to square. An icon fitted to its text
 // collides with its fitted size.
 //
-// `shaped_icon` is nil without an icon. Adds the feature's boxes to `pool`, and
-// copies `indexed_feature`. Free the feature with `collision_feature_destroy`.
+// `shaped_icon` is nil without an icon. Adds the feature's boxes to `pool`.
 @(private, require_results)
 collision_feature_make_icon :: proc(
 	anchor: ^Anchor,
 	shaped_icon: ^mln_engine.Positioned_Icon,
 	layout: ^Box_Layout,
-	indexed_feature: ^mln_engine.Indexed_Subfeature,
 	pool: ^[dynamic]Collision_Box,
 ) -> Collision_Feature {
 	label: Maybe(Label_Box)
@@ -156,17 +135,15 @@ collision_feature_make_icon :: proc(
 			label = label_box_padded(label_box_padded(label_box_scaled(box, scale), &layout.padding), &padding)
 		}
 	}
-	return collision_feature_make(anchor, label, nil, layout, indexed_feature, pool)
+	return collision_feature_make(anchor, label, nil, layout, pool)
 }
 
-// Copies `indexed_feature`.
 @(private = "file")
 collision_feature_make :: proc(
 	anchor: ^Anchor,
 	label: Maybe(Label_Box),
 	along_line: Maybe(Along_Line),
 	layout: ^Box_Layout,
-	indexed_feature: ^mln_engine.Indexed_Subfeature,
 	pool: ^[dynamic]Collision_Box,
 ) -> Collision_Feature {
 	boxes := pool_range_at_end(pool[:])
@@ -206,11 +183,7 @@ collision_feature_make :: proc(
 		)
 		line_collision = Line_Collision_None{}
 	}
-	return {
-		boxes = boxes,
-		indexed_feature = mln_engine.indexed_subfeature_clone(indexed_feature),
-		line_collision = line_collision,
-	}
+	return {boxes = boxes, line_collision = line_collision}
 }
 
 // A label's box, relative to its anchor.

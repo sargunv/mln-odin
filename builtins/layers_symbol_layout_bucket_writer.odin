@@ -387,15 +387,16 @@ symbol_layout_build_bucket :: proc(
 	// The binders take `context.allocator`.
 	context.allocator = self.allocator
 	style := Symbol_Bucket_Style {
-		layout           = support.arc_clone(self.layout),
-		paint_properties = &self.layer_paint_properties,
-		text_size        = &self.text_size,
-		icon_size        = &self.icon_size,
-		zoom             = f32(self.zoom),
-		canonical        = canonical^,
-		tile_pixel_ratio = self.tile_pixel_ratio,
-		leader_id        = support.arc_clone(self.bucket_leader_id),
-		camera_filter    = self.camera_filter,
+		layout            = support.arc_clone(self.layout),
+		paint_properties  = &self.layer_paint_properties,
+		text_size         = &self.text_size,
+		icon_size         = &self.icon_size,
+		zoom              = f32(self.zoom),
+		canonical         = canonical^,
+		tile_pixel_ratio  = self.tile_pixel_ratio,
+		leader_id         = support.arc_clone(self.bucket_leader_id),
+		source_layer_name = support.arc_clone(self.source_layer_name),
+		camera_filter     = self.camera_filter,
 	}
 	self.camera_filter = nil
 	flags := Symbol_Layout_Flags {

@@ -671,6 +671,7 @@ camera_filter_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bo
 symbol_bucket_write :: proc(self: ^Symbol_Bucket, w: ^mln_wire.Writer) {
 	shared_symbol_layout_properties_write(&self.layout, w)
 	shared_string_write(&self.bucket_leader_id, w)
+	shared_string_write(&self.source_layer_name, w)
 	mln_wire.bool_write(&self.icons_need_linear, w)
 	mln_wire.bool_write(&self.sort_features_by_y, w)
 	mln_wire.bool_write(&self.icons_in_text, w)
@@ -706,6 +707,7 @@ symbol_bucket_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bo
 		value.allocator = context.allocator
 		value.layout = shared_symbol_layout_properties_read(type_of(value.layout), r) or_break read
 		value.bucket_leader_id = shared_string_read(type_of(value.bucket_leader_id), r) or_break read
+		value.source_layer_name = shared_string_read(type_of(value.source_layer_name), r) or_break read
 		value.icons_need_linear = mln_wire.bool_read(type_of(value.icons_need_linear), r) or_break read
 		value.sort_features_by_y = mln_wire.bool_read(type_of(value.sort_features_by_y), r) or_break read
 		value.icons_in_text = mln_wire.bool_read(type_of(value.icons_in_text), r) or_break read

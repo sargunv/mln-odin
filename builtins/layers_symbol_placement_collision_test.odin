@@ -38,22 +38,6 @@ steeply_pitched_view :: proc() -> (tile: mln_engine.Overscaled_Tile_ID, view: ml
 	return tile, mln_engine.view_clone(&state.view)
 }
 
-// An indexed feature with every field 0 or empty, which always overlaps, as the
-// tests' collision features have. Free it with
-// `mln_engine.indexed_subfeature_destroy`.
-always_overlapping_subfeature :: proc() -> mln_engine.Indexed_Subfeature {
-	return {
-		index = 0,
-		source_layer_name = support.shared_string_create(""),
-		bucket_leader_id = support.shared_string_create(""),
-		sort_index = 0,
-		bucket_instance_id = 0,
-		collision_group_id = 0,
-		overlap_mode = .Always,
-		stands_at = nil,
-	}
-}
-
 @(test)
 layers__symbol__placement__collision__tests__behind_camera_and_past_horizon_symbols_are_occluded :: proc(
 	t: ^testing.T,
@@ -152,11 +136,9 @@ layers__symbol__placement__collision__tests__behind_camera_and_past_horizon_symb
 			{anchor = anchor, x1 = -20.0, y1 = -10.0, x2 = 20.0, y2 = 10.0, signed_distance_from_anchor = 0.0},
 		}
 		feature := Collision_Feature {
-			boxes           = {},
-			indexed_feature = always_overlapping_subfeature(),
-			line_collision  = Line_Collision_None{},
+			boxes          = {},
+			line_collision = Line_Collision_None{},
 		}
-		defer collision_feature_destroy(&feature)
 		projected_boxes: [dynamic]Maybe(mln_engine.Shape)
 		defer delete(projected_boxes)
 		scratch := line_placer_scratch_default()
@@ -166,7 +148,6 @@ layers__symbol__placement__collision__tests__behind_camera_and_past_horizon_symb
 		testing.expectf(t, result.occluded, "%s: viewport symbol must be occluded even for Overlap::Always", label)
 		testing.expectf(t, len(projected_boxes) == 0, "%s: no collision box should be reserved", label)
 
-		// This copy borrows the names of `feature`.
 		line_feature := feature
 		line_feature.line_collision = Line_Collision_Prebuilt{}
 		line_boxes: [dynamic]Maybe(mln_engine.Shape)
@@ -287,10 +268,8 @@ layers__symbol__placement__collision__tests__along_path_circles_follow_off_centr
 	}
 	feature := Collision_Feature {
 		boxes = {},
-		indexed_feature = always_overlapping_subfeature(),
 		line_collision = Line_Collision_Along_Path{radius = 12.0 * pixels_to_tile_units},
 	}
-	defer collision_feature_destroy(&feature)
 	anchor := [2]f32{4096.0, 4096.0}
 	anchor_grid := mln_engine.project_anchor(&index, &tile_projector, anchor, 0.0).point
 

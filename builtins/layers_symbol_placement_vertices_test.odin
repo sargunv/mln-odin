@@ -30,6 +30,7 @@ bucket :: proc(along_line: bool) -> Symbol_Bucket {
 			canonical = mln_style.canonical_tile_id_make(6, 18, 24),
 			tile_pixel_ratio = 1.0,
 			leader_id = support.shared_string_create("test"),
+			source_layer_name = support.shared_string_create(""),
 			camera_filter = nil,
 		},
 		{allow_vertical_placement = true},

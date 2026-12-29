@@ -112,12 +112,10 @@ placer_place_symbol :: proc(
 		text = placer_place_text(self, id, symbol, symbol_text, ctx)
 	}
 	icon_result: Placed_Feature_Result
-	icon_vertical := false
 	if has_icon {
-		icon_result, icon_vertical = placer_place_icon(self, symbol_icon, text, ctx)
+		icon_result = placer_place_icon(self, symbol_icon, text, ctx)
 	}
 	placed_text, text_tried := text.? // The zero value is unplaced.
-	text_vertical := placed_text.vertical
 	text_result := placed_text.result
 	offscreen := (!text_tried || text_result.offscreen) && (!has_icon || icon_result.offscreen)
 
@@ -141,10 +139,10 @@ placer_place_symbol :: proc(
 		append_tested(self, self.run.icon_boxes[:], place_icon)
 	}
 
-	if place_text && has_text {
+	if place_text {
 		insert_feature(
 			self.index,
-			text_part_collision(symbol_text, text_vertical),
+			symbol,
 			self.run.text_boxes[:],
 			ctx.text_overlap_mode,
 			mln_style.evaluated_uniform(&layout.text_ignore_placement),
@@ -152,10 +150,10 @@ placer_place_symbol :: proc(
 			text_result.stands_at,
 		)
 	}
-	if place_icon && has_icon {
+	if place_icon {
 		insert_feature(
 			self.index,
-			icon_part_collision(symbol_icon, icon_vertical),
+			symbol,
 			self.run.icon_boxes[:],
 			ctx.icon_overlap_mode,
 			mln_style.evaluated_uniform(&layout.icon_ignore_placement),
@@ -453,17 +451,13 @@ placer_place_at_variable_anchors :: proc(
 
 // Places `icon` beside `text`, which it follows to its variable anchor
 // where it is fitted to it, and to its vertical box where it has one.
-// Returns where, and whether it took the vertical box.
 @(private = "file", require_results)
 placer_place_icon :: proc(
 	self: ^Placer,
 	icon: ^Icon_Part,
 	text: Maybe(Placed_Text),
 	ctx: ^Placement_Context,
-) -> (
-	result: Placed_Feature_Result,
-	vertical: bool,
-) {
+) -> Placed_Feature_Result {
 	bucket := ctx.bucket
 	placed_text, _ := text.? // The zero value is unplaced and horizontal.
 	shift: Maybe([2]f32)
@@ -472,7 +466,7 @@ placer_place_icon :: proc(
 	}
 	buffer := &bucket.sdf_icon if icon.sdf else &bucket.icon
 	if int(icon.run) >= len(buffer.placed_symbols) {
-		return {}, false
+		return {}
 	}
 	run := &buffer.placed_symbols[icon.run]
 	label := Label_Run {
@@ -480,11 +474,11 @@ placer_place_icon :: proc(
 		pools     = &buffer.pools,
 		font_size = evaluate_size_for_feature(&ctx.icon_size, run),
 	}
-	vertical = placed_text.vertical && icon.vertical_collision != nil
+	vertical := placed_text.vertical && icon.vertical_collision != nil
 	feature := icon_part_collision(icon, vertical)
 	part :=
 		placement_context_fitted_icon_collision(ctx) if shift != nil else placement_context_icon_collision(ctx, icon)
-	result = place_feature(
+	return place_feature(
 		self.index,
 		&part,
 		feature,
@@ -494,5 +488,4 @@ placer_place_icon :: proc(
 		&self.run.icon_boxes,
 		&self.run.line_placer,
 	)
-	return result, vertical
 }

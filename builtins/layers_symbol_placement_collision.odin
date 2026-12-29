@@ -552,25 +552,31 @@ place_path_line_label :: proc(
 	return {placed = in_grid, offscreen = entirely_offscreen, stands_at = stands_at}
 }
 
-// Inserts `feature`'s `projected_boxes`, placed with `overlap_`, in
+// Inserts `symbol`'s `projected_boxes`, placed with `overlap_`, in
 // `index`'s grid of the shapes later shapes collide with, or, where
 // `ignore_placement`, in that of those they don't; queries find them by
 // the instance id of `ctx`'s bucket, and skip them where the ground in
 // front of `stands_at` hides them. Copies `projected_boxes`, and shares the
-// names of the feature.
+// names of the bucket.
 @(private)
 insert_feature :: proc(
 	index: ^mln_engine.Collision_Index,
-	feature: ^Collision_Feature,
+	symbol: ^Symbol_Instance,
 	projected_boxes: []Maybe(mln_engine.Shape),
 	overlap_: mln_engine.Overlap,
 	ignore_placement: bool,
 	ctx: ^Placement_Context,
 	stands_at: Maybe(Placed_Feature_Result_Stands_At),
 ) {
-	assert(collision_feature_along_line(feature) || len(projected_boxes) <= 1)
+	// It borrows the bucket's names, which the index takes references of.
+	indexed_feature := mln_engine.Indexed_Subfeature {
+		index             = symbol.data_feature_index,
+		source_layer_name = ctx.bucket.source_layer_name,
+		bucket_leader_id  = ctx.bucket.bucket_leader_id,
+		sort_index        = symbol.sort_index,
+	}
 	item := mln_engine.Item {
-		feature          = &feature.indexed_feature,
+		feature          = &indexed_feature,
 		record           = ctx.state.bucket_instance_id,
 		overlap          = overlap_,
 		ignore_placement = ignore_placement,

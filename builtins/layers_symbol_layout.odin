@@ -219,8 +219,7 @@ evaluate_size :: proc(
 Symbol_Layout :: struct {
 	// Owned, with its ids; each value Strong.
 	layer_paint_properties:      mln_style.Sorted_Map(string, ^mln_engine.Evaluated_Layer(mln_style.Symbol)),
-	// Shared by every symbol's `mln_engine.Indexed_Subfeature`, which placement
-	// clones for each symbol it places.
+	// Shared by the bucket and the query records of its placed symbols.
 	bucket_leader_id:            ^support.Shared_String, // Strong.
 	symbols:                     [dynamic]Laid_Out_Symbol, // Owned.
 	symbol_instance_pools:       Symbol_Instance_Pools, // Owned.

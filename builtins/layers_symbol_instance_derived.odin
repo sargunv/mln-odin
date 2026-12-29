@@ -171,39 +171,35 @@ icon_part_write :: proc(self: ^Icon_Part, w: ^mln_wire.Writer) {
 
 @(private)
 icon_part_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Icon_Part {
-	read: {
-		value.run = mln_wire.u32_read(type_of(value.run), r) or_break read
-		switch mln_wire.reader_byte(r) or_break read {
-		case 0:
-		case 1:
-			p0: intrinsics.type_variant_type_of(type_of(value.vertical_run), 0)
-			value.vertical_run = p0
-			if q0, has0 := &value.vertical_run.?; has0 {
-				q0^ = mln_wire.u32_read(type_of(q0^), r) or_break read
-			}
-		case:
-			mln_wire.reader_fail(r, "invalid option")
-			break read
+	value.run = mln_wire.u32_read(type_of(value.run), r) or_return
+	switch mln_wire.reader_byte(r) or_return {
+	case 0:
+	case 1:
+		p0: intrinsics.type_variant_type_of(type_of(value.vertical_run), 0)
+		value.vertical_run = p0
+		if q0, has0 := &value.vertical_run.?; has0 {
+			q0^ = mln_wire.u32_read(type_of(q0^), r) or_return
 		}
-		value.collision = collision_feature_read(type_of(value.collision), r) or_break read
-		switch mln_wire.reader_byte(r) or_break read {
-		case 0:
-		case 1:
-			p0: intrinsics.type_variant_type_of(type_of(value.vertical_collision), 0)
-			value.vertical_collision = p0
-			if q0, has0 := &value.vertical_collision.?; has0 {
-				q0^ = collision_feature_read(type_of(q0^), r) or_break read
-			}
-		case:
-			mln_wire.reader_fail(r, "invalid option")
-			break read
-		}
-		value.sdf = mln_wire.bool_read(type_of(value.sdf), r) or_break read
-		value.rotation = alignment_read(type_of(value.rotation), r) or_break read
-		return value, true
+	case:
+		mln_wire.reader_fail(r, "invalid option")
+		return
 	}
-	icon_part_destroy(&value)
-	return {}, false
+	value.collision = collision_feature_read(type_of(value.collision), r) or_return
+	switch mln_wire.reader_byte(r) or_return {
+	case 0:
+	case 1:
+		p0: intrinsics.type_variant_type_of(type_of(value.vertical_collision), 0)
+		value.vertical_collision = p0
+		if q0, has0 := &value.vertical_collision.?; has0 {
+			q0^ = collision_feature_read(type_of(q0^), r) or_return
+		}
+	case:
+		mln_wire.reader_fail(r, "invalid option")
+		return
+	}
+	value.sdf = mln_wire.bool_read(type_of(value.sdf), r) or_return
+	value.rotation = alignment_read(type_of(value.rotation), r) or_return
+	return value, true
 }
 
 @(private)
@@ -211,6 +207,7 @@ symbol_instance_write :: proc(self: ^Symbol_Instance, w: ^mln_wire.Writer) {
 	anchor_write(&self.anchor, w)
 	pool_range_write(&self.key, w)
 	mln_wire.int_write(&self.data_feature_index, w)
+	mln_wire.int_write(&self.sort_index, w)
 	mln_wire.f32_write(&self.height_offset, w)
 	if p0, has0 := &self.text.?; has0 {
 		mln_wire.writer_push(w, 1)
@@ -232,6 +229,7 @@ symbol_instance_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: 
 		value.anchor = anchor_read(type_of(value.anchor), r) or_break read
 		value.key = pool_range_read(type_of(value.key), r) or_break read
 		value.data_feature_index = mln_wire.int_read(type_of(value.data_feature_index), r) or_break read
+		value.sort_index = mln_wire.int_read(type_of(value.sort_index), r) or_break read
 		value.height_offset = mln_wire.f32_read(type_of(value.height_offset), r) or_break read
 		switch mln_wire.reader_byte(r) or_break read {
 		case 0:

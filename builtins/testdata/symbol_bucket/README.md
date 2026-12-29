@@ -3,8 +3,9 @@ layers_symbol_bucket_test.odin reads and writes them again. Between them they ha
 filters, sort keys, format section overrides, variable anchors, vertical text and icons, and icons that turn with the map.
 
 Each file is the end of a section of a dump of the replies that the tile workers sent, from the byte where the bucket
-starts, after the layer's id and values. The Rust program that wrote the dump is not in this tree. A section's name is
-the render test, the source, the tile, the reply and the layer:
+starts, after the layer's id and values, written again in the layout that buckets have now. The Rust programs that wrote
+the dump and the files are not in this tree. A section's name is the render test, the source, the tile, the reply and
+the layer:
 
 | File | Section | From |
 |---|---|---|

@@ -7,7 +7,6 @@ import "core:slice"
 import "core:testing"
 import mln_engine "mln:engine"
 import mln_style "mln:style"
-import "mln:support"
 import "mln:support/testkit"
 
 // The collision circles of a label of length 20 and circles of diameter 10 on
@@ -124,17 +123,6 @@ layers__symbol__placement__collision_feature__tests__off_centre_or_offset_line_l
 		padding = mln_style.padding_uniform(2.0),
 		rotate  = 0.0,
 	}
-	indexed := mln_engine.Indexed_Subfeature {
-		index              = 0,
-		source_layer_name  = support.shared_string_create(""),
-		bucket_leader_id   = support.shared_string_create(""),
-		sort_index         = 0,
-		bucket_instance_id = 0,
-		collision_group_id = 0,
-		overlap_mode       = .Never,
-		stands_at          = nil,
-	}
-	defer mln_engine.indexed_subfeature_destroy(&indexed)
 	// It owns nothing.
 	shaping :: proc(left, right: f32) -> mln_engine.Shaping {
 		return {bounds = {left = left, top = -12.0, right = right, bottom = 12.0}}
@@ -184,10 +172,8 @@ layers__symbol__placement__collision_feature__tests__off_centre_or_offset_line_l
 			&shaping_,
 			Along_Line{line = line, overscaling = 1.0, offset = c.offset},
 			&layout,
-			&indexed,
 			&pool,
 		)
-		defer collision_feature_destroy(&feature)
 		if c.expect_along_path {
 			testing.expectf(
 				t,

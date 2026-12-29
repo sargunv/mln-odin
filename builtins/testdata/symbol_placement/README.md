@@ -9,8 +9,8 @@ icons shown, variable offsets and orientations it holds, and the FNV-1a hash of 
 opacity and position, as Rust's participant shows it.
 
 The Rust program that wrote these files is not in this tree. Each bucket is the end of a section of a dump of the
-replies that the tile workers sent, from the byte where the bucket starts. A section's name is the render test, the
-source, the tile, the reply and the layer:
+replies that the tile workers sent, from the byte where the bucket starts, written again in the layout that buckets have
+now. A section's name is the render test, the source, the tile, the reply and the layer:
 
 | Section | From | Symbols |
 |---|---|---|

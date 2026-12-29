@@ -712,17 +712,18 @@ shared_symbol_layout_properties_create :: proc(
 // `symbol_bucket_make` uses it up.
 @(private)
 Symbol_Bucket_Style :: struct {
-	layout:           ^Shared_Symbol_Layout_Properties, // Strong.
+	layout:            ^Shared_Symbol_Layout_Properties, // Strong.
 	// Borrowed: valid until the bucket is made, as the two sizes are.
-	paint_properties: ^mln_style.Sorted_Map(string, ^mln_engine.Evaluated_Layer(mln_style.Symbol)),
-	text_size:        ^mln_style.Property_Value(f32), // Borrowed: valid until the bucket is made.
-	icon_size:        ^mln_style.Property_Value(f32), // Borrowed: valid until the bucket is made.
-	zoom:             f32,
-	canonical:        mln_style.Canonical_Tile_ID,
-	tile_pixel_ratio: f32,
-	leader_id:        ^support.Shared_String, // Strong.
+	paint_properties:  ^mln_style.Sorted_Map(string, ^mln_engine.Evaluated_Layer(mln_style.Symbol)),
+	text_size:         ^mln_style.Property_Value(f32), // Borrowed: valid until the bucket is made.
+	icon_size:         ^mln_style.Property_Value(f32), // Borrowed: valid until the bucket is made.
+	zoom:              f32,
+	canonical:         mln_style.Canonical_Tile_ID,
+	tile_pixel_ratio:  f32,
+	leader_id:         ^support.Shared_String, // Strong.
+	source_layer_name: ^support.Shared_String, // Strong.
 	// nil without one. The box is from the bucket's allocator.
-	camera_filter:    ^Camera_Filter, // Owned.
+	camera_filter:     ^Camera_Filter, // Owned.
 }
 
 // What layout found of a bucket's symbols that drawing and placement read.
@@ -966,6 +967,7 @@ Symbol_Bucket :: struct {
 	allocator:                runtime.Allocator,
 	layout:                   ^Shared_Symbol_Layout_Properties `wire:"with=shared_symbol_layout_properties"`, // Strong.
 	bucket_leader_id:         ^support.Shared_String `wire:"with=shared_string"`, // Strong.
+	source_layer_name:        ^support.Shared_String `wire:"with=shared_string"`, // Strong.
 
 	// Flags
 	icons_need_linear:        bool,
@@ -996,7 +998,7 @@ Symbol_Bucket :: struct {
 	sdf_icon:                 Buffer, // Owned.
 }
 
-// Shares the layout and the leader's id. Returns memory from `allocator`; free
+// Shares the layout, the leader's id and the source layer's name. Returns memory from `allocator`; free
 // it with `symbol_bucket_destroy`.
 @(private, require_results)
 symbol_bucket_clone :: proc(self: ^Symbol_Bucket, allocator := context.allocator) -> Symbol_Bucket {
@@ -1008,6 +1010,7 @@ symbol_bucket_clone :: proc(self: ^Symbol_Bucket, allocator := context.allocator
 		allocator = allocator,
 		layout = support.arc_clone(self.layout),
 		bucket_leader_id = support.arc_clone(self.bucket_leader_id),
+		source_layer_name = support.arc_clone(self.source_layer_name),
 		icons_need_linear = self.icons_need_linear,
 		sort_features_by_y = self.sort_features_by_y,
 		icons_in_text = self.icons_in_text,
@@ -1042,6 +1045,7 @@ symbol_bucket_destroy :: proc(self: ^Symbol_Bucket) {
 	allocator := self.allocator if self.allocator.procedure != nil else context.allocator
 	support.arc_release(self.layout)
 	support.arc_release(self.bucket_leader_id)
+	support.arc_release(self.source_layer_name)
 	delete(self.sort_key_ranges)
 	mln_style.sorted_map_destroy(&self.paint_properties)
 	symbol_size_binder_destroy(&self.text_size_binder, allocator)
@@ -1095,6 +1099,7 @@ symbol_bucket_make :: proc(
 		allocator = allocator,
 		layout = style.layout,
 		bucket_leader_id = style.leader_id,
+		source_layer_name = style.source_layer_name,
 		icons_need_linear = flags.icons_need_linear || icon_size_data_driven_or_zoom,
 		sort_features_by_y = flags.sort_features_by_y,
 		icons_in_text = flags.icons_in_text,

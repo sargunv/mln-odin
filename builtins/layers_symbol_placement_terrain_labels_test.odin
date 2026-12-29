@@ -257,20 +257,9 @@ when mln_engine.FEATURE_BENCH {
 			every_circle    = false,
 		}
 		feature := Collision_Feature {
-			boxes = {},
-			indexed_feature = {
-				index = 0,
-				source_layer_name = support.shared_string_create(""),
-				bucket_leader_id = support.shared_string_create(""),
-				sort_index = 0,
-				bucket_instance_id = 0,
-				collision_group_id = 0,
-				overlap_mode = .Always,
-				stands_at = nil,
-			},
+			boxes          = {},
 			line_collision = Line_Collision_Prebuilt{},
 		}
-		defer collision_feature_destroy(&feature)
 		run := Label_Run {
 			symbol          = &symbol,
 			vertical_symbol = nil,

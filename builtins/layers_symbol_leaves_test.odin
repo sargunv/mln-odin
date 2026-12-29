@@ -251,13 +251,12 @@ check_collision :: proc(g: ^Golden, name: string, feature: ^Collision_Feature, p
 	}
 	golden_line(
 		g,
-		"%s %s %d %d %d %d",
+		"%s %s %d %d %d",
 		name,
 		shape,
 		int(collision_feature_along_line(feature)),
 		pool_range_len(feature.boxes),
 		len(pool),
-		feature.indexed_feature.index,
 	)
 	for b in pool_range_of(feature.boxes, pool) {
 		golden_line(
@@ -274,11 +273,7 @@ check_collision :: proc(g: ^Golden, name: string, feature: ^Collision_Feature, p
 }
 
 check_collisions :: proc(g: ^Golden, r: ^Rng) {
-	source_layer_name := support.shared_string_create("layer")
-	defer support.arc_release(source_layer_name)
-	bucket_leader_id := support.shared_string_create("leader")
-	defer support.arc_release(bucket_leader_id)
-	for case_ in 0 ..< 400 {
+	for _ in 0 ..< 400 {
 		free_all(context.temp_allocator)
 		line := drawn_line(r)
 		segment := rng_int(r, 0, max(len(line) - 2, 0))
@@ -330,12 +325,6 @@ check_collisions :: proc(g: ^Golden, r: ^Rng) {
 		if rng_one_in(r, 3) {
 			layout.rotate = 0.0
 		}
-		indexed := mln_engine.Indexed_Subfeature {
-			index             = case_,
-			source_layer_name = source_layer_name,
-			bucket_leader_id  = bucket_leader_id,
-			overlap_mode      = .Never,
-		}
 		// A box of another symbol, before this one's.
 		pool := make([dynamic]Collision_Box, 1)
 		defer delete(pool)
@@ -347,8 +336,7 @@ check_collisions :: proc(g: ^Golden, r: ^Rng) {
 				offset      = offset,
 			}
 		}
-		text := collision_feature_make_text(&anchor, &shaping, along_line, &layout, &indexed, &pool)
-		defer collision_feature_destroy(&text)
+		text := collision_feature_make_text(&anchor, &shaping, along_line, &layout, &pool)
 		check_collision(g, "text", &text, pool[:])
 
 		fits := [4]Maybe(mln_style.Text_Fit){nil, .Stretch_Only, .Stretch_Or_Shrink, .Proportional}
@@ -375,8 +363,7 @@ check_collisions :: proc(g: ^Golden, r: ^Rng) {
 			},
 		}
 		has_icon := !rng_one_in(r, 8)
-		icon := collision_feature_make_icon(&anchor, &shaped_icon if has_icon else nil, &layout, &indexed, &pool)
-		defer collision_feature_destroy(&icon)
+		icon := collision_feature_make_icon(&anchor, &shaped_icon if has_icon else nil, &layout, &pool)
 		check_collision(g, "icon", &icon, pool[:])
 	}
 }
@@ -745,6 +732,7 @@ port__layers__symbol__leaves__a_bucket_is_made_and_uploaded :: proc(t: ^testing.
 				canonical = {z = 5, x = 1, y = 2},
 				tile_pixel_ratio = 0.5,
 				leader_id = support.shared_string_create("a"),
+				source_layer_name = support.shared_string_create("b"),
 			},
 			{
 				icons_need_linear = c.linear,

@@ -11,8 +11,7 @@ import "mln:support"
 import glam "mln:third_party/glam"
 
 // What the symbols of one feature share: its shapes, and how its quads and
-// collision boxes are laid out. Stack-built; free what it owns with
-// `feature_symbols_destroy`.
+// collision boxes are laid out. Stack-built; never stored.
 @(private = "file")
 Feature_Symbols :: struct {
 	shaped:                   ^Shaped_Feature, // Borrowed: valid while the feature's symbols are added.
@@ -32,16 +31,10 @@ Feature_Symbols :: struct {
 	icon_box_scale:           f32,
 	icon_padding:             mln_style.Padding,
 	height_offset:            f32,
-	indexed_feature:          mln_engine.Indexed_Subfeature, // Owned.
+	sort_index:               int,
 	key:                      string, // Borrowed: valid while the feature's symbols are added.
 	feature_index:            int,
 	data_feature_index:       int,
-}
-
-@(private = "file")
-feature_symbols_destroy :: proc(self: ^Feature_Symbols) {
-	mln_engine.indexed_subfeature_destroy(&self.indexed_feature)
-	self^ = {}
 }
 
 // The quads of the feature's symbols along `line`, which it takes ownership
@@ -140,7 +133,7 @@ feature_symbols_symbol :: proc(
 			padding = mln_style.padding_uniform(self.text_padding),
 			rotate  = rotate,
 		}
-		return collision_feature_make_text(anchor, shaping, along_line, &layout, &self.indexed_feature, boxes)
+		return collision_feature_make_text(anchor, shaping, along_line, &layout, boxes)
 	}
 	icon_feature :: proc(
 		self: ^Feature_Symbols,
@@ -154,7 +147,7 @@ feature_symbols_symbol :: proc(
 			padding = self.icon_padding,
 			rotate  = rotate,
 		}
-		return collision_feature_make_icon(anchor, icon, &layout, &self.indexed_feature, boxes)
+		return collision_feature_make_icon(anchor, icon, &layout, boxes)
 	}
 
 	anchor := anchor
@@ -212,6 +205,7 @@ feature_symbols_symbol :: proc(
 			anchor = anchor,
 			key = pool_range_extend(&pools.keys, transmute([]u8)self.key),
 			data_feature_index = self.data_feature_index,
+			sort_index = self.sort_index,
 			height_offset = self.height_offset,
 			text = text_part,
 			icon = icon_part,
@@ -317,34 +311,27 @@ symbol_layout_add_feature :: proc(
 	defer delete(key)
 	vertical, _ := &vertical_icon.?
 	symbols := Feature_Symbols {
-		shaped = &shaped,
-		vertical_icon = vertical,
-		icons = icons,
-		text_placement = text_placement,
-		text_rotation_alignment = text_rotation_alignment,
-		text_rotate = text_rotate,
-		icon_rotate = icon_rotate,
-		icon_rotation = icon_rotation(icon_rotation_alignment, placement),
-		has_icon_text_fit = has_icon_text_fit,
+		shaped                   = &shaped,
+		vertical_icon            = vertical,
+		icons                    = icons,
+		text_placement           = text_placement,
+		text_rotation_alignment  = text_rotation_alignment,
+		text_rotate              = text_rotate,
+		icon_rotate              = icon_rotate,
+		icon_rotation            = icon_rotation(icon_rotation_alignment, placement),
+		has_icon_text_fit        = has_icon_text_fit,
 		allow_vertical_placement = self.allow_vertical_placement,
-		overscaling = self.overscaling,
-		text_box_scale = self.tile_pixel_ratio * font_scale,
-		text_padding = mln_style.evaluated_uniform(&layout.text_padding) * self.tile_pixel_ratio,
-		icon_box_scale = self.tile_pixel_ratio * shaped.icon_size,
-		icon_padding = icon_padding,
-		height_offset = height_offset,
-		indexed_feature = {
-			index = feature.index,
-			source_layer_name = support.arc_clone(self.source_layer_name),
-			bucket_leader_id = support.arc_clone(self.bucket_leader_id),
-			sort_index = len(self.symbols),
-			overlap_mode = .Never,
-		},
-		key = key,
-		feature_index = feature_index,
-		data_feature_index = feature.index,
+		overscaling              = self.overscaling,
+		text_box_scale           = self.tile_pixel_ratio * font_scale,
+		text_padding             = mln_style.evaluated_uniform(&layout.text_padding) * self.tile_pixel_ratio,
+		icon_box_scale           = self.tile_pixel_ratio * shaped.icon_size,
+		icon_padding             = icon_padding,
+		height_offset            = height_offset,
+		sort_index               = len(self.symbols),
+		key                      = key,
+		feature_index            = feature_index,
+		data_feature_index       = feature.index,
 	}
-	defer feature_symbols_destroy(&symbols)
 
 	text_shaping := &shaped.text.vertical
 	if mln_engine.shaping_is_empty(text_shaping) {

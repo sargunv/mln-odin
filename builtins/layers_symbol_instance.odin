@@ -351,8 +351,8 @@ text_runs_writing_modes :: proc(self: ^Text_Runs) -> Writing_Mode {
 @(private)
 Text_Part :: struct {
 	runs:               Text_Runs,
-	collision:          Collision_Feature, // Owned.
-	vertical_collision: Maybe(Collision_Feature), // Owned.
+	collision:          Collision_Feature,
+	vertical_collision: Maybe(Collision_Feature),
 	box_scale:          f32,
 	// The anchors placement tries, with their offsets; empty for a label
 	// at a fixed anchor.
@@ -362,14 +362,7 @@ Text_Part :: struct {
 // Returns memory from `allocator`; free it with `text_part_destroy`.
 @(private, require_results)
 text_part_clone :: proc(self: ^Text_Part, allocator := context.allocator) -> Text_Part {
-	copied := Text_Part {
-		runs      = self.runs,
-		collision = collision_feature_clone(&self.collision),
-		box_scale = self.box_scale,
-	}
-	if collision, ok := &self.vertical_collision.?; ok {
-		copied.vertical_collision = collision_feature_clone(collision)
-	}
+	copied := self^
 	if anchors, ok := &self.variable_anchors.?; ok {
 		copied.variable_anchors = mln_style.variable_anchor_offset_collection_clone(anchors, allocator)
 	}
@@ -378,10 +371,6 @@ text_part_clone :: proc(self: ^Text_Part, allocator := context.allocator) -> Tex
 
 @(private)
 text_part_destroy :: proc(self: ^Text_Part) {
-	collision_feature_destroy(&self.collision)
-	if collision, ok := &self.vertical_collision.?; ok {
-		collision_feature_destroy(collision)
-	}
 	if anchors, ok := &self.variable_anchors.?; ok {
 		mln_style.variable_anchor_offset_collection_destroy(anchors)
 	}
@@ -414,7 +403,7 @@ text_part_collision :: proc(self: ^Text_Part, vertical: bool) -> ^Collision_Feat
 	return &self.collision
 }
 
-// A symbol's icon. Free it with `icon_part_destroy`.
+// A symbol's icon.
 // derive(Wire)
 @(private)
 Icon_Part :: struct {
@@ -422,38 +411,13 @@ Icon_Part :: struct {
 	run:                u32,
 	// The run of the icon fitted to vertical text.
 	vertical_run:       Maybe(u32),
-	collision:          Collision_Feature, // Owned.
-	vertical_collision: Maybe(Collision_Feature), // Owned.
+	collision:          Collision_Feature,
+	vertical_collision: Maybe(Collision_Feature),
 	sdf:                bool,
 	// What the icon rotates with (`icon-rotation-alignment`); one that
 	// rotates with the map has its triangles in its buffer's
 	// `map_triangles`.
 	rotation:           Alignment,
-}
-
-// Shares the collision features' names. Free it with `icon_part_destroy`.
-@(private, require_results)
-icon_part_clone :: proc(self: ^Icon_Part) -> Icon_Part {
-	copied := Icon_Part {
-		run          = self.run,
-		vertical_run = self.vertical_run,
-		collision    = collision_feature_clone(&self.collision),
-		sdf          = self.sdf,
-		rotation     = self.rotation,
-	}
-	if collision, ok := &self.vertical_collision.?; ok {
-		copied.vertical_collision = collision_feature_clone(collision)
-	}
-	return copied
-}
-
-@(private)
-icon_part_destroy :: proc(self: ^Icon_Part) {
-	collision_feature_destroy(&self.collision)
-	if collision, ok := &self.vertical_collision.?; ok {
-		collision_feature_destroy(collision)
-	}
-	self^ = {}
 }
 
 // Each run, with its orientation:
@@ -509,27 +473,21 @@ Symbol_Instance :: struct {
 	key:                Pool_Range,
 	// The index of the symbol's feature in its tile's layer data.
 	data_feature_index: int,
+	// The symbol's feature order in its bucket, for query sorting.
+	sort_index:         int,
 	// `symbol-height-offset`, in meters above the ground.
 	height_offset:      f32,
 	// The text, where it has glyphs to draw.
 	text:               Maybe(Text_Part), // Owned.
-	icon:               Maybe(Icon_Part), // Owned.
+	icon:               Maybe(Icon_Part),
 }
 
 // Returns memory from `allocator`; free it with `symbol_instance_destroy`.
 @(private, require_results)
 symbol_instance_clone :: proc(self: ^Symbol_Instance, allocator := context.allocator) -> Symbol_Instance {
-	copied := Symbol_Instance {
-		anchor             = self.anchor,
-		key                = self.key,
-		data_feature_index = self.data_feature_index,
-		height_offset      = self.height_offset,
-	}
+	copied := self^
 	if text, ok := &self.text.?; ok {
 		copied.text = text_part_clone(text, allocator)
-	}
-	if icon, ok := &self.icon.?; ok {
-		copied.icon = icon_part_clone(icon)
 	}
 	return copied
 }
@@ -538,9 +496,6 @@ symbol_instance_clone :: proc(self: ^Symbol_Instance, allocator := context.alloc
 symbol_instance_destroy :: proc(self: ^Symbol_Instance) {
 	if text, ok := &self.text.?; ok {
 		text_part_destroy(text)
-	}
-	if icon, ok := &self.icon.?; ok {
-		icon_part_destroy(icon)
 	}
 	self^ = {}
 }
