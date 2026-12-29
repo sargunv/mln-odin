@@ -25,7 +25,7 @@ as it does in Rust, the failures included:
 
 | Suite                      | Outcomes equal to Rust's                                   |
 | -------------------------- | ---------------------------------------------------------- |
-| Unit and integration tests | 3,848; with the port's own, more than 10,800 pass            |
+| Unit and integration tests | 3,848; with the port's own, more than 10,800 pass          |
 | Render and query tests     | 2,335: 2,210 pass, and 125 are on mln-rs's ignore list     |
 | Expression tests           | 658: 561 pass, and 97 are failures that mln-rs expects     |
 | C ABI tests                | 504: 503 pass, and one fails with both libraries           |
@@ -44,7 +44,8 @@ That is the gate on macOS. The other systems have less:
   as XWayland. The render suite passes with Mesa's lavapipe and on an Intel GPU;
   on an AMD one, two tests of a raster's far texels and a polygon's edge go past
   their allowance, as they do with mln-rs there. The C ABI suite passes too.
-  OpenGL, through EGL, draws only offscreen targets.
+  Maps draw with OpenGL ES too, through EGL, where a program asks for it or there
+  is no Vulkan.
 - **iOS.** It draws with Metal. The tests and the render suite run in the
   simulator ([iOS](#ios)), and nothing has run on an iPhone.
 - **Android.** The C library draws with Vulkan. The tests and the suites run on
@@ -113,7 +114,7 @@ names the directory `engine`. Each Rust crate is one package.
 | `wire`                                               | `crates/core/wire`                           | The binary encoding of values that cross to workers and plugins                                                                                           |
 | `gfx`                                                | `crates/core/gfx`                            | The GPU interface that the engine draws through                                                                                                           |
 | `backends/d3d12`                                     | `crates/backends/d3d12`                      | That interface on Direct3D 12, whose HLSL DXC compiles when a program is made                                                                               |
-| `backends/gl`                                        | `crates/backends/gl`                         | That interface on OpenGL ES 3.0 and OpenGL 3.3, through EGL; surfaces and rings aren't here yet                                                          |
+| `backends/gl`                                        | `crates/backends/gl`                         | That interface on OpenGL ES 3.0 and OpenGL 3.3, through EGL, and on a browser's WebGL2                                                                   |
 | `backends/glsl`                                      | `crates/backends/glsl`                       | The compiler of the programs' Vulkan modules, which `tools/spirv` runs                                                                                    |
 | `backends/metal`                                     | `crates/backends/metal`                      | That interface on Metal                                                                                                                                   |
 | `backends/vulkan`                                    | `crates/backends/vulkan`                     | That interface on Vulkan                                                                                                                                  |
@@ -226,10 +227,9 @@ The code keeps mln-rs's seams for others:
   or platform checks its arguments and returns `MLN_STATUS_UNSUPPORTED`.
 
 Of mln-rs, this tree leaves out what [What works](#what-works) says is missing,
-OpenHarmony and FreeBSD; for browsers the workers that lay out tiles
-beside the map's own, `ffi/web-shaper`, WebAssembly plugins and the showcases on
-the page of `examples/web`; `tools/binary-size`; and the tests of unwinding and
-of what Rust's compiler refuses.
+OpenHarmony and FreeBSD; for browsers `ffi/web-shaper`, WebAssembly plugins and
+the showcases on the page of `examples/web`; `tools/binary-size`; and the tests of
+unwinding and of what Rust's compiler refuses.
 
 ## Building and testing
 
