@@ -3,6 +3,7 @@
 package mln_engine
 
 import "base:runtime"
+import "core:container/handle_map"
 import "core:slice"
 import "core:strings"
 import "core:sync"
@@ -253,7 +254,7 @@ exec__queue__tests__cancelled_deadlines_stay_bounded_by_the_waiting_tasks :: pro
 	}
 	sync.guard(&tasks.inner.mutex)
 	state := &tasks.inner.state
-	testing.expect_value(t, len(state.timed), len(kept))
+	testing.expect_value(t, int(handle_map.dynamic_len(state.timed)), len(kept))
 	testing.expect(t, len(state.deadlines.queue) <= 2 * len(kept) + CANCELLED_SLACK + 1)
 }
 

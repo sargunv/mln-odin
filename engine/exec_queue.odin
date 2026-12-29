@@ -1,6 +1,7 @@
 package mln_engine
 
 import "base:intrinsics"
+import "core:container/handle_map"
 import "core:container/priority_queue"
 import "core:container/queue"
 import "core:sync"
@@ -122,8 +123,10 @@ Weak_Queue :: struct($S: typeid) {
 
 // Names a timed task of a `Queue`, for `queue_cancel`. Each one that a queue
 // hands out names a task of its own, if any: a timed task that a closed queue
-// got, or whose deadline never comes, has a key that names nothing.
-Timed_Task :: distinct u64
+// got, or whose deadline never comes, is the zero value, which names nothing.
+Timed_Task :: struct {
+	idx, gen: u32,
+}
 
 @(private = "file")
 Inner :: struct($S: typeid) {
@@ -144,14 +147,14 @@ State :: struct($S: typeid) {
 	tasks:            queue.Queue(Entry(S)), // Owned.
 	waker:            ^Queue_Waker, // Strong; nil for none.
 	waker_generation: u64,
-	// The timed tasks that wait, by key. Owned.
-	timed:            map[u64]support.Task(^S),
+	// The timed tasks that wait. Owned.
+	timed:            handle_map.Dynamic_Handle_Map(State_Timed(S), Timed_Task),
 	// The deadlines of the timed tasks, earliest first, and of those due at
 	// once, the first posted first. A cancelled task's deadline stays until it
 	// reaches the top, or until the deadlines number more than twice the
 	// waiting tasks plus `CANCELLED_SLACK`.
 	deadlines:        priority_queue.Priority_Queue(State_Deadline),
-	// Counts the timed tasks, for their keys.
+	// Counts the timed tasks, for the order of those due at once.
 	posted:           u64,
 	// A task arrived or the queue was woken since the owner last parked.
 	signalled:        bool,
@@ -160,17 +163,25 @@ State :: struct($S: typeid) {
 	closed:           bool,
 }
 
-// The deadline and key of a timed task.
+// A timed task that waits.
+@(private = "file")
+State_Timed :: struct($S: typeid) {
+	handle: Timed_Task,
+	task:   support.Task(^S), // Owned.
+}
+
+// The deadline of a timed task.
 @(private = "file")
 State_Deadline :: struct {
-	time: time.Tick,
-	key:  u64,
+	time:   time.Tick,
+	posted: u64, // its place among the timed tasks posted
+	task:   Timed_Task,
 }
 
 // Whether `a` is due before `b`, which the heap then keeps nearer its top.
 @(private = "file")
 state_deadline_less :: proc(a, b: State_Deadline) -> bool {
-	return tick_before(a.time, b.time) || a.time == b.time && a.key < b.key
+	return tick_before(a.time, b.time) || a.time == b.time && a.posted < b.posted
 }
 
 @(private = "file")
@@ -195,9 +206,8 @@ entry_destroy :: proc(self: ^Entry($S)) {
 // `allocator`; free with `state_destroy`.
 @(private = "file")
 state_make :: proc($S: typeid, allocator := context.allocator) -> State(S) {
-	state := State(S) {
-		timed = make(map[u64]support.Task(^S), allocator),
-	}
+	state: State(S)
+	handle_map.dynamic_init(&state.timed, allocator)
 	_ = queue.init(&state.tasks, 0, allocator)
 	_ = priority_queue.init(
 		&state.deadlines,
@@ -218,21 +228,22 @@ state_destroy :: proc(self: ^State($S)) {
 	}
 	queue.destroy(&self.tasks)
 	support.arc_release(self.waker)
-	for _, &task in self.timed {
-		support.task_discard(&task)
+	timed := handle_map.dynamic_iterator_make(&self.timed)
+	for waiting, _ in handle_map.dynamic_iterate(&timed) {
+		support.task_discard(&waiting.task)
 	}
-	delete(self.timed)
+	handle_map.dynamic_destroy(&self.timed)
 	delete(self.deadlines.queue)
 	self^ = {}
 }
 
-// The deadline and key of the earliest timed task that waits, after dropping
+// The deadline and name of the earliest timed task that waits, after dropping
 // the cancelled deadlines before it.
 @(private = "file")
-state_next_timed :: proc(self: ^State($S)) -> (deadline: time.Tick, key: u64, ok: bool) {
+state_next_timed :: proc(self: ^State($S)) -> (deadline: time.Tick, task: Timed_Task, ok: bool) {
 	for next in priority_queue.peek_safe(self.deadlines) {
-		if next.key in self.timed {
-			return next.time, next.key, true
+		if handle_map.dynamic_is_valid(&self.timed, next.task) {
+			return next.time, next.task, true
 		}
 		_ = priority_queue.pop(&self.deadlines)
 	}
@@ -243,12 +254,21 @@ state_next_timed :: proc(self: ^State($S)) -> (deadline: time.Tick, key: u64, ok
 // owns it.
 @(private = "file")
 state_take_due :: proc(self: ^State($S), now: time.Tick) -> (task: support.Task(^S), ok: bool) {
-	deadline, key := state_next_timed(self) or_return
+	deadline, next := state_next_timed(self) or_return
 	if tick_before(now, deadline) {
 		return
 	}
 	_ = priority_queue.pop(&self.deadlines)
-	_, task = delete_key(&self.timed, key)
+	return state_take_timed(self, next)
+}
+
+// Takes the timed task that `name` names, if it waits. The caller owns it. Its
+// deadline stays.
+@(private = "file")
+state_take_timed :: proc(self: ^State($S), name: Timed_Task) -> (task: support.Task(^S), ok: bool) {
+	waiting := handle_map.dynamic_get(&self.timed, name) or_return
+	task = waiting.task
+	_, _ = handle_map.dynamic_remove(&self.timed, name)
 	return task, true
 }
 
@@ -337,18 +357,17 @@ queue_post_at :: proc(self: ^Queue($S), deadline: time.Tick, task: support.Task(
 	task := task
 	inner := self.inner
 	sync.mutex_lock(&inner.mutex)
-	key := inner.state.posted
-	inner.state.posted += 1
 	if inner.state.closed {
 		sync.mutex_unlock(&inner.mutex)
 		support.task_discard(&task)
-		return Timed_Task(key)
+		return {}
 	}
-	inner.state.timed[key] = task
-	_ = priority_queue.push(&inner.state.deadlines, State_Deadline{deadline, key})
+	name := handle_map.dynamic_add(&inner.state.timed, State_Timed(S){task = task})
+	_ = priority_queue.push(&inner.state.deadlines, State_Deadline{deadline, inner.state.posted, name})
+	inner.state.posted += 1
 	sync.mutex_unlock(&inner.mutex)
 	queue_wake(self)
-	return Timed_Task(key)
+	return name
 }
 
 // `queue_post_at` `delay` from now. A delay past what a `time.Tick` can hold
@@ -359,12 +378,8 @@ queue_post_after :: proc(self: ^Queue($S), delay: time.Duration, task: support.T
 		return queue_post_at(self, time.Tick{_nsec = nanoseconds}, task)
 	}
 	task := task
-	sync.mutex_lock(&self.inner.mutex)
-	key := self.inner.state.posted
-	self.inner.state.posted += 1
-	sync.mutex_unlock(&self.inner.mutex)
 	support.task_discard(&task)
-	return Timed_Task(key)
+	return {}
 }
 
 // Drops the timed task that `task` names, on this thread, unless it has begun
@@ -375,13 +390,12 @@ queue_cancel :: proc(self: ^Queue($S), task: Timed_Task) {
 	inner := self.inner
 	sync.mutex_lock(&inner.mutex)
 	state := &inner.state
-	was_waiting := u64(task) in state.timed
-	_, cancelled := delete_key(&state.timed, u64(task))
-	if len(state.deadlines.queue) > 2 * len(state.timed) + CANCELLED_SLACK {
+	cancelled, was_waiting := state_take_timed(state, task)
+	if len(state.deadlines.queue) > 2 * int(handle_map.dynamic_len(state.timed)) + CANCELLED_SLACK {
 		deadlines := state.deadlines.queue
 		kept := 0
 		for deadline in deadlines {
-			if deadline.key in state.timed {
+			if handle_map.dynamic_is_valid(&state.timed, deadline.task) {
 				deadlines[kept] = deadline
 				kept += 1
 			}
@@ -666,7 +680,7 @@ queue_close :: proc(self: ^Queue($S)) {
 	priority_queue.clear(&inner.state.deadlines)
 	waiting: State(S)
 	waiting.tasks, inner.state.tasks = inner.state.tasks, {}
-	waiting.timed, inner.state.timed = inner.state.timed, nil
+	waiting.timed, inner.state.timed = inner.state.timed, {}
 	sync.mutex_unlock(&inner.mutex)
 	// Outside the lock: a task's drop may post to the queue.
 	state_destroy(&waiting)
