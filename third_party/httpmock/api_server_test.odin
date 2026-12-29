@@ -8,11 +8,11 @@ import "core:fmt"
 import "core:net"
 import "core:strconv"
 import "core:strings"
-import "core:sys/posix"
 import "core:testing"
 import "core:time"
 
 import "mln:support/testkit"
+import "mln:sys/platform"
 
 // A raw HTTP/1.1 client connection.
 Client :: struct {
@@ -528,8 +528,8 @@ port__httpmock__a_delayed_response_waits_out_its_delay :: proc(t: ^testing.T) {
 	defer client_destroy(&c)
 	send(t, &c, "GET /slow HTTP/1.1\r\n\r\n")
 	// Nothing to read yet: the delay has just begun.
-	fds := [1]posix.pollfd{{fd = posix.FD(c.socket), events = {.IN}}}
-	testing.expect_value(t, posix.poll(raw_data(fds[:]), 1, 0), 0)
+	_, readable := waker_wait(&server.waker, c.socket, 0)
+	testing.expect(t, !readable)
 	r, read := read_response(t, &c)
 	defer response_destroy(&r)
 	testing.expect(t, read && r.body == "late")
@@ -681,10 +681,10 @@ port__start_error__is_nil_only_without_an_error :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	err: Start_Error = net.Network_Error(net.Create_Socket_Error.Network_Unreachable)
 	testing.expect(t, err != nil)
-	err = posix.Errno.EPERM
+	err = platform.Errno(1)
 	testing.expect(t, err != nil)
 	err = net.Network_Error(nil)
 	testing.expect(t, err == nil)
-	err = posix.Errno.NONE
+	err = platform.NO_ERROR
 	testing.expect(t, err == nil)
 }

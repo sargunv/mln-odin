@@ -6,10 +6,10 @@ import "core:net"
 import "core:strconv"
 import "core:strings"
 import "core:sync"
-import "core:sys/posix" // lint: system-import (a server for tests)
 import "core:time"
 
 import "mln:support"
+import "mln:sys/platform"
 
 // One accepted connection and the thread that serves it.
 @(private)
@@ -18,7 +18,7 @@ Connection :: struct {
 	// before it frees the server.
 	server:   ^Mock_Server,
 	socket:   net.TCP_Socket, // Owned; closed by the connection's thread.
-	thread:   posix.pthread_t,
+	thread:   platform.Thread,
 	closed:   bool, // guarded by server.mutex
 	// Set as the thread's last act on the connection; the accepting thread
 	// then joins and frees it.
@@ -73,18 +73,18 @@ accept_entry :: proc "c" (arg: rawptr) -> rawptr {
 @(private = "file")
 accept_loop :: proc(server: ^Mock_Server) {
 	for {
-		fds := [2]posix.pollfd{{fd = server.wake[0], events = {.IN}}, {fd = posix.FD(server.listener), events = {.IN}}}
-		if posix.poll(raw_data(fds[:]), 2, -1) <= 0 {
-			continue // interrupted
-		}
-		if fds[0].revents != {} {
+		woken, readable := waker_wait(&server.waker, server.listener, -1)
+		if woken {
 			return
+		}
+		if !readable {
+			continue // interrupted
 		}
 		client, _, err := net.accept_tcp(server.listener)
 		if err != nil {
 			continue // the client hung up before the accept
 		}
-		// An accepted socket inherits the listener's O_NONBLOCK on macOS; the
+		// An accepted socket inherits the listener's mode on macOS and Windows; the
 		// connection's thread blocks in its sends.
 		if net.set_blocking(client, true) != nil {
 			net.close(client)
@@ -109,7 +109,9 @@ connection_start :: proc(server: ^Mock_Server, client: net.TCP_Socket) {
 		server = server,
 		socket = client,
 	}
-	if posix.pthread_create(&c.thread, nil, connection_entry, c) != .NONE {
+	err: platform.Errno
+	c.thread, err = platform.thread_start(THREAD_STACK_SIZE, connection_entry, c)
+	if err != platform.NO_ERROR {
 		net.close(client)
 		free(c, server.allocator)
 		return
@@ -127,7 +129,7 @@ connections_reap :: proc(server: ^Mock_Server) {
 			i += 1
 			continue
 		}
-		posix.pthread_join(c.thread, nil)
+		_ = platform.thread_join(c.thread)
 		free(c, server.allocator)
 		unordered_remove(&server.connections, i)
 	}
@@ -225,23 +227,18 @@ wait_delay :: proc(c_: ^Connection, delay: time.Duration) -> bool {
 		}
 		// Rounded up, so the wait never ends early.
 		ms := min(i64(remaining / time.Millisecond) + 1, i64(max(i32)))
-		fds := [2]posix.pollfd{{fd = c_.server.wake[0], events = {.IN}}, {fd = posix.FD(c_.socket), events = {.IN}}}
-		count: posix.nfds_t = 2 if watch_client else 1
-		if posix.poll(raw_data(fds[:]), count, i32(ms)) <= 0 {
-			continue
-		}
-		if fds[0].revents != {} {
+		woken, readable := waker_wait(&c_.server.waker, c_.socket, i32(ms), watch_client)
+		if woken {
 			return false
 		}
-		if watch_client && fds[1].revents != {} {
-			peek: [1]u8
-			n := posix.recv(posix.FD(c_.socket), raw_data(peek[:]), 1, {.PEEK})
-			if n == 0 || (n < 0 && posix.errno() != .EINTR) {
+		if readable {
+			has_bytes, closed := socket_peek(c_.socket)
+			if closed {
 				return false
 			}
 			// A pipelined request, served after this one: stop watching the
 			// socket, which stays readable, and wait out the delay.
-			watch_client = n < 0
+			watch_client = !has_bytes
 		}
 	}
 }
@@ -416,14 +413,11 @@ read_head :: proc(c_: ^Connection, buffer: ^[dynamic]u8) -> (head_end: int, ok: 
 @(private = "file")
 read_more :: proc(c_: ^Connection, buffer: ^[dynamic]u8) -> bool {
 	for {
-		fds := [2]posix.pollfd{{fd = c_.server.wake[0], events = {.IN}}, {fd = posix.FD(c_.socket), events = {.IN}}}
-		if posix.poll(raw_data(fds[:]), 2, -1) <= 0 {
-			continue // interrupted
-		}
-		if fds[0].revents != {} {
+		woken, readable := waker_wait(&c_.server.waker, c_.socket, -1)
+		if woken {
 			return false
 		}
-		if fds[1].revents != {} {
+		if readable {
 			break
 		}
 	}

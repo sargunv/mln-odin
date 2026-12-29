@@ -25,7 +25,8 @@ import "base:runtime"
 import "core:fmt"
 import "core:net"
 import "core:sync"
-import "core:sys/posix" // lint: system-import (a server for tests)
+
+import "mln:sys/platform"
 
 // A local HTTP/1.1 server that answers from its mocks. Crosses threads: its
 // connections run on threads of their own.
@@ -33,10 +34,9 @@ Mock_Server :: struct {
 	allocator:     runtime.Allocator,
 	listener:      net.TCP_Socket, // Owned.
 	endpoint:      net.Endpoint,
-	// A pipe that `mock_server_destroy` writes one byte to and nobody reads:
-	// every thread of the server polls `wake[0]`, which then stays readable.
-	wake:          [2]posix.FD, // Owned.
-	accept_thread: posix.pthread_t,
+	// `mock_server_destroy` wakes every thread of the server with it.
+	waker:         Waker, // Owned.
+	accept_thread: platform.Thread,
 	mutex:         sync.Mutex,
 	mocks:         [dynamic]^Mock, // guarded by mutex; Owned.
 	// Every connection whose thread has not been joined yet.
@@ -44,12 +44,16 @@ Mock_Server :: struct {
 	stopping:      bool, // guarded by mutex
 }
 
-// Why a server could not start: the listening socket's error, or the errno of
-// the wake pipe or the accepting thread.
+// Why a server could not start: the listening socket's error, or the error of
+// the waker or the accepting thread.
 Start_Error :: union #shared_nil {
 	net.Network_Error,
-	posix.Errno,
+	platform.Errno,
 }
+
+// The stack of a server's threads.
+@(private)
+THREAD_STACK_SIZE :: 512 * 1024
 
 // Starts a server at 127.0.0.1, on an ephemeral port. Returns memory from
 // `allocator`, which the server's threads also use, so it must be thread-safe;
@@ -67,29 +71,29 @@ mock_server_start :: proc(allocator := context.allocator) -> (server: ^Mock_Serv
 		net.close(listener)
 		return nil, net.Network_Error(blocking_err)
 	}
-	wake: [2]posix.FD
-	if posix.pipe(&wake) != .OK {
-		errno := posix.errno()
+	waker, waker_err := waker_make()
+	if waker_err != platform.NO_ERROR {
 		net.close(listener)
-		return nil, errno
+		return nil, waker_err
 	}
 	server = new(Mock_Server, allocator)
 	server^ = Mock_Server {
 		allocator   = allocator,
 		listener    = listener,
 		endpoint    = endpoint,
-		wake        = wake,
+		waker       = waker,
 		mocks       = make([dynamic]^Mock, allocator),
 		connections = make([dynamic]^Connection, allocator),
 	}
-	if errno := posix.pthread_create(&server.accept_thread, nil, accept_entry, server); errno != .NONE {
+	thread_err: platform.Errno
+	server.accept_thread, thread_err = platform.thread_start(THREAD_STACK_SIZE, accept_entry, server)
+	if thread_err != platform.NO_ERROR {
 		net.close(listener)
-		posix.close(wake[0])
-		posix.close(wake[1])
+		waker_destroy(&server.waker)
 		delete(server.mocks)
 		delete(server.connections)
 		free(server, allocator)
-		return nil, errno
+		return nil, thread_err
 	}
 	return server, nil
 }
@@ -111,17 +115,15 @@ mock_server_destroy :: proc(server: ^Mock_Server) {
 		}
 	}
 	sync.mutex_unlock(&server.mutex)
-	signal := [1]u8{1}
-	posix.write(server.wake[1], raw_data(signal[:]), 1)
-	posix.pthread_join(server.accept_thread, nil)
+	waker_wake(&server.waker)
+	_ = platform.thread_join(server.accept_thread)
 	// The accepting thread has ended, so the list no longer changes.
 	for c in server.connections {
-		posix.pthread_join(c.thread, nil)
+		_ = platform.thread_join(c.thread)
 		free(c, allocator)
 	}
 	net.close(server.listener)
-	posix.close(server.wake[0])
-	posix.close(server.wake[1])
+	waker_destroy(&server.waker)
 	for m in server.mocks {
 		mock_destroy(m, allocator)
 	}
