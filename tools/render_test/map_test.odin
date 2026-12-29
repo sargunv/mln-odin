@@ -216,6 +216,30 @@ port__map__maps_draw_the_same_through_the_tile_worker_codec :: proc(t: ^testing.
 	expect_suite_tests(t, {"runtime/remove-feature-state/vector-source", "query/fill/default"}, codec = 2)
 }
 
+// The tests above again, in a process that draws on Vulkan, where there is one.
+@(test)
+port__map__maps_draw_the_same_on_vulkan :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	device, err := mln_engine.target_device_with_backend(.Vulkan, mln_engine.DEVICE_OPTIONS_DEFAULT)
+	if err != nil {
+		testkit.require_vulkan(t, err.kind == .Unsupported, err.message)
+		return
+	}
+	mln_engine.target_device_destroy(&device)
+	run, ok := testkit.child_run(
+		t,
+		{
+			"port__map__still_maps_draw_the_suites_images",
+			"port__map__queries_find_the_suites_features",
+			"port__map__a_style_that_fails_fails_the_next_render",
+			"port__map__only_waits_move_a_continuous_maps_clock",
+		},
+		{"MLN_RENDER_BACKEND=vulkan"},
+	)
+	if !ok do return
+	testing.expectf(t, run.exited && run.exit_code == 0, "%s", run.output)
+}
+
 // A map of `mode`, 64 by 64 pixels, without assets.
 small_map :: proc(factory_: ^Map_Factory, mode: Map_Mode) -> (map_: ^Test_Map, err: Maybe(string)) {
 	config := Map_Config {
