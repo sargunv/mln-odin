@@ -145,6 +145,29 @@ export async function checkPanic(context, view) {
   }
 }
 
+// Opens `view` in a page that isn't told what to draw with, in a browser that has no WebGPU
+// adapter. Resolves to how it failed to load again and draw, with WebGL2, the frame of a
+// page that is told to, if it did.
+export async function checkNoWebgpu(context, view) {
+  const { frame: expected, failure } = await load(context, view);
+  if (failure) return failure;
+  const tab = await open({ ...context, backend: "" }, view);
+  try {
+    // The page goes away during an evaluation when it loads again.
+    const fallen = async () => {
+      while ((await tab.evaluate("backend").catch(() => {})) !== "webgl2") await sleep(20);
+    };
+    await within(fallen(), "not drawing with WebGL2");
+    await settle(tab);
+    const frame = await read(tab);
+    return frame.base64 === expected.base64 ? undefined : "the frame differs from the one with backend=webgl2";
+  } catch (error) {
+    return firstLines(error.message);
+  } finally {
+    await tab.close();
+  }
+}
+
 // Crashes the browser's GPU process under `view`, which loses the map's device, and then
 // again. Resolves to how the page failed to load again by itself and draw the same frame,
 // and then to load again and draw with WebGL2, if it did.

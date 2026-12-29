@@ -439,7 +439,8 @@ SwiftShader, its software renderer, whose edges and shadows differ in a few pixe
 `--gpu` it draws on the machine's GPU. The page draws every view with WebGPU and then with
 WebGL2, or with `--backend` with one of them. The check also has the module panic, which
 the page must show, and with WebGPU Chrome's GPU process crash, after which the page must
-load again, and after a second crash draw with WebGL2.
+load again, and after a second crash draw with WebGL2. In a browser without a WebGPU
+adapter it must draw with WebGL2 by itself.
 
 ## The C library
 

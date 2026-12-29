@@ -8,7 +8,9 @@
 //
 // Then it has the map's module panic, and fails unless the page stops and shows that, and
 // with WebGPU crashes the browser's GPU process, and fails unless the page loads again and
-// draws the same frame, and draws with WebGL2 after a second crash.
+// draws the same frame, and draws with WebGL2 after a second crash. Without `--gpu`, the
+// browser of the WebGL2 views has no WebGPU adapter, and a page that isn't told what to
+// draw with must draw with WebGL2 there.
 //
 //   node check.js --chrome <program> --page <directory> --runner <program>
 //                 --output <directory> [options]
@@ -36,7 +38,15 @@ import { launch } from "./browser.js";
 import { openFixtures } from "./fixtures.js";
 import { refetches } from "./interactions.js";
 import { renderNative, writeTest } from "./native.js";
-import { checkLostDevice, checkPanic, firstLines, load, webgl2Renderer, webgpuAdapter } from "./page.js";
+import {
+  checkLostDevice,
+  checkNoWebgpu,
+  checkPanic,
+  firstLines,
+  load,
+  webgl2Renderer,
+  webgpuAdapter,
+} from "./page.js";
 import { startServer } from "./server.js";
 import { selectViews } from "./views.js";
 
@@ -98,12 +108,12 @@ async function run(context) {
 
   const { failures, compared, largest } = await compare(context);
   if (!options.filter) {
-    const checks = [
-      ["a panic", "the page stops and shows it", checkPanic],
-    ];
+    const checks = [["a panic", "the page stops and shows it", checkPanic]];
     if (backend === "webgpu") {
       const passes = "the page loads again and draws the same frame, and with WebGL2 after a second loss";
       checks.push(["a lost device", passes, checkLostDevice]);
+    } else if (!options.gpu) {
+      checks.push(["no WebGPU adapter", "the page draws the same frame with WebGL2", checkNoWebgpu]);
     }
     for (const [name, passes, check] of checks) {
       const failure = await check(context, views[0]);
