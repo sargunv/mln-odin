@@ -137,31 +137,23 @@ when FEATURE_PLUGINS {
 		context = entry_context()
 		scratch_guard()
 		install_logger()
-		call :: proc(
-			host_context: rawptr,
-			opcode: u32,
-			handle: u64,
-			request: mln_plugin_abi.Buffer_View,
-			payload: mln_plugin_abi.Buffer_View,
-		) -> (
-			reply: Host_Reply,
-			err: Error,
-		) {
-			if request.size != 0 && request.data == nil {
-				return {}, error_invalid_argument("request.data is null with nonzero size")
-			}
-			req_bytes := ([^]u8)(request.data)[:request.size]
-			if payload.size != 0 && payload.data == nil {
-				return {}, error_invalid_argument("payload.data is null with nonzero size")
-			}
-			payload_bytes := ([^]u8)(payload.data)[:payload.size]
-			owner := Handle_Owner(int(uintptr(host_context)))
-			return handle_host_call(owner, opcode, handle, req_bytes, payload_bytes)
-		}
-
 		// `mln_plugin_abi.Diagnostic` has identical layout to `mln_diagnostic`.
 		diagnostic := (^mln_diagnostic)(out_diagnostic)
-		outcome, err := call(host_context, opcode, handle, request, payload)
+		outcome: Host_Reply
+		err: Error
+		if request.size != 0 && request.data == nil {
+			err = error_invalid_argument("request.data is null with nonzero size")
+		} else if payload.size != 0 && payload.data == nil {
+			err = error_invalid_argument("payload.data is null with nonzero size")
+		} else {
+			outcome, err = handle_host_call(
+				Handle_Owner(int(uintptr(host_context))),
+				opcode,
+				handle,
+				([^]u8)(request.data)[:request.size],
+				([^]u8)(payload.data)[:payload.size],
+			)
+		}
 		if err != nil {
 			write(diagnostic, err.message)
 			return mln_plugin_abi.Status(error_status(err))
