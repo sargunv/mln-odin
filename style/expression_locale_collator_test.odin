@@ -83,14 +83,19 @@ expression__locale__collator__tests__resolved_locale_keeps_the_honored_extension
 	if !testkit.require_service(t, HAS_LOCALE_SERVICES, "locale services") {
 		return
 	}
+	// V8 resolves to the locale of its collation data, without the region that
+	// doesn't change the order.
+	swedish, german := "sv-SE", "de-DE-u-co-phonebk-kn"
+	when ODIN_OS == .Darwin {
+		german = "de-DE-u-kn"
+	} else when ODIN_OS == .JS {
+		swedish, german = "sv", "de-u-co-phonebk-kn"
+	}
 	default, err := locale_collator_make(false, false, nil)
 	if err != nil {
 		testing.fail_now(t, "collator")
 	}
 	defer locale_collator_destroy(&default)
-	// V8 resolves to the locale of its collation data, without the region that
-	// doesn't change the order.
-	swedish, german := "sv-SE", "de-DE-u-kn"
 	{
 		c := collator(t, "sv-SE", false, false)
 		defer locale_collator_destroy(&c)

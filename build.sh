@@ -2285,9 +2285,16 @@ cmd_gate() {
 		gate_step "render-test" render-test --compare "$RUST_OUTCOMES/render-macos-metal.json" --jobs 4 --output "$gate/render"
 		gate_step "c-abi-test" c-abi-test
 	else
-		for step in parity expression-test render-test c-abi-test; do
-			gate_skip "$step" "what it is compared with was recorded on macOS"
-		done
+		recorded="what it is compared with was recorded on macOS"
+		gate_skip parity "$recorded"
+		if [ "$SYSTEM" = Linux ]; then
+			# With the system's ICU each outcome is the recorded one.
+			gate_step "expression-test" expression-test --compare "$RUST_OUTCOMES/expression.json"
+		else
+			gate_skip expression-test "$recorded"
+		fi
+		gate_skip render-test "$recorded"
+		gate_skip c-abi-test "$recorded"
 	fi
 	if [ -n "${MLN_CHROME:-}" ] || find_chrome >/dev/null; then
 		gate_step "wgsl-test" wgsl-test

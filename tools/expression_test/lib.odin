@@ -155,10 +155,10 @@ run :: proc(
 	return stats, nil
 }
 
-// Whether the target formats numbers and compares strings with ICU4X,
-// rather than the platform's own locale support.
+// Whether the target formats numbers and compares strings with ICU4X, which lacks
+// some units, rather than the platform's own locale support. None does.
 @(private = "file")
-ICU4X :: ODIN_OS != .Darwin
+ICU4X :: false
 
 // The entries of the package's `expected_failures.txt` for this target: a
 // test's id, or one of its inputs as `<id>#<index>`, the 0-based index into its

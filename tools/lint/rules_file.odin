@@ -171,7 +171,8 @@ check_file_name :: proc(f: ^File) {
 		switch {
 		case os.is_file(join(f.pkg.abs, strings.concatenate({tested, "_.odin"}))): // for every system
 		case slice.contains(tree_systems[:], tested_os):
-			if f.build != tested_os {
+			// A further line can leave out Android, which is Linux to Odin.
+			if strings.trim_suffix(f.build, "\n!linux:android") != tested_os {
 				report(
 					f,
 					pos,

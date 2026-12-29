@@ -633,6 +633,7 @@
     "depends_on": [
       "support",
       "support/testkit",
+      "sys/icu",
       "sys/platform",
       "sys/web",
       "third_party/cheap_ruler",
@@ -799,7 +800,10 @@
       "style",
       "support",
       "support/testkit",
+      "sys/curl",
       "sys/darwin",
+      "sys/fontconfig",
+      "sys/icu",
       "sys/platform",
       "sys/sqlite3",
       "sys/web",
