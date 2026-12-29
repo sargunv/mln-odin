@@ -8,10 +8,10 @@ package mln_support
 // CHILD_ENV names the case; in an ordinary run it returns at once and passes.
 
 import "base:runtime"
+import "core:c/libc"
 import "core:mem"
 import "core:os"
 import "core:strings"
-import "core:sys/posix"
 import "core:testing"
 import "mln:support/testkit"
 
@@ -64,7 +64,8 @@ expect_aborted :: proc(t: ^testing.T, run: testkit.Child_Run, loc := #caller_loc
 
 // Writes straight to stdout: a crashing process can't allocate.
 write_stdout :: proc "contextless" (s: string) {
-	posix.write(posix.STDOUT_FILENO, raw_data(s), uint(len(s)))
+	context = runtime.default_context()
+	os.write_string(os.stdout, s)
 }
 
 fixture_hook :: proc "contextless" (prefix, message: string, loc: runtime.Source_Code_Location) {
@@ -79,9 +80,9 @@ fixture_hook :: proc "contextless" (prefix, message: string, loc: runtime.Source
 	}
 }
 
-on_abort :: proc "c" (_: posix.Signal) {
+on_abort :: proc "c" (_: libc.int) {
 	write_stdout("aborted\n")
-	posix._exit(ABORTED_STATUS)
+	libc._Exit(ABORTED_STATUS)
 }
 
 @(test)
@@ -92,7 +93,7 @@ port__context__fixture__crashes :: proc(t: ^testing.T) {
 		return
 	}
 	set_crash_hook(fixture_hook)
-	posix.signal(.SIGABRT, on_abort)
+	libc.signal(libc.SIGABRT, on_abort)
 	context = thread_context(heap_allocator())
 	switch name {
 	case "assert":

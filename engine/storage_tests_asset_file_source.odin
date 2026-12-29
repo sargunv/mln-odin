@@ -183,8 +183,8 @@ storage__tests__asset_file_source__symlinks_stay_confined_to_the_asset_directory
 	outside := support.path_join(base, "secret.txt", context.temp_allocator)
 	expect_ok(t, os.write_entire_file(inside, "inside"))
 	expect_ok(t, os.write_entire_file(outside, "secret"))
-	expect_ok(t, os.symlink("inside.txt", support.path_join(root, "ok_link", context.temp_allocator)))
-	expect_ok(t, os.symlink(outside, support.path_join(root, "escape_link", context.temp_allocator)))
+	expect_ok(t, testkit.symlink("inside.txt", support.path_join(root, "ok_link", context.temp_allocator)))
+	expect_ok(t, testkit.symlink(outside, support.path_join(root, "escape_link", context.temp_allocator)))
 
 	fs := asset_file_source_create(root, storage_tests_pool())
 	defer support.arc_release(fs)
@@ -207,7 +207,7 @@ port__storage__asset_file_source__a_symlink_to_a_sibling_with_the_same_prefix_is
 	testing.expect(t, os.make_directory_all(root) == nil)
 	testing.expect(t, os.make_directory_all(sibling) == nil)
 	testing.expect(t, os.write_entire_file(secret, "secret") == nil)
-	testing.expect(t, os.symlink(secret, support.path_join(root, "link", context.temp_allocator)) == nil)
+	testing.expect(t, testkit.symlink(secret, support.path_join(root, "link", context.temp_allocator)) == nil)
 
 	fs := asset_file_source_create(root, storage_tests_pool())
 	defer support.arc_release(fs)

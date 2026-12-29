@@ -1,9 +1,6 @@
-#+build js, windows
 package mln_sys_platform
 
-import "core:c"
-
-// A system without a file of its own here: what opens or changes a file fails.
+// There are no files: what opens or changes one fails with `UNSUPPORTED`.
 
 // A file open for positioned reads, which threads can share.
 File_Handle :: distinct int
@@ -50,10 +47,4 @@ file_map :: proc(file: ^File, size: int) -> (bytes_: []u8, err: Errno) {
 }
 
 file_unmap :: proc(bytes_: []u8) {
-}
-
-// A Unix descriptor, which only a Unix system hands over.
-FD :: distinct c.int
-
-fd_close :: proc(fd: FD) {
 }

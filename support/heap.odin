@@ -1,9 +1,9 @@
 package mln_support
 
 import "base:runtime"
-@(require) import "mln:sys/platform" // Unix
+@(require) import "mln:sys/platform" // all but js
 
-// The alignment of every block of the C heap.
+// The alignment of every block of the platform's heap.
 @(private = "file")
 HEAP_ALIGNMENT :: 2 * size_of(rawptr)
 
@@ -15,11 +15,8 @@ heap_allocator :: proc "contextless" () -> runtime.Allocator { 	// lint: static-
 	return {procedure = heap_allocator_proc}
 }
 
-// The heap as an allocator: on Unix the C heap itself, and in the browser the
-// module's own memory. Windows' C heap doesn't align, so there it is
-// `runtime.heap_allocator`'s, which does it itself: each block is larger by a
-// header, and one of a stricter alignment than a pointer's is copied whenever it
-// grows.
+// The heap as an allocator: the platform's, and in the browser the module's own
+// memory.
 @(private = "file")
 heap_allocator_proc :: proc(
 	data: rawptr,
@@ -32,13 +29,8 @@ heap_allocator_proc :: proc(
 	[]byte,
 	runtime.Allocator_Error,
 ) {
-	when ODIN_OS == .Windows || ODIN_OS == .JS {
-		when ODIN_OS == .Windows {
-			HEAP_PROC :: runtime.heap_allocator_proc
-		} else {
-			HEAP_PROC :: runtime.wasm_allocator_proc
-		}
-		bytes, err := HEAP_PROC(data, mode, size, alignment, old_memory, old_size, loc)
+	when ODIN_OS == .JS {
+		bytes, err := runtime.wasm_allocator_proc(data, mode, size, alignment, old_memory, old_size, loc)
 		if err == .Out_Of_Memory {
 			allocation_failed(size, loc)
 		}
@@ -77,7 +69,7 @@ heap_allocator_proc :: proc(
 	}
 }
 
-when ODIN_OS != .Windows && ODIN_OS != .JS {
+when ODIN_OS != .JS {
 	@(private = "file", require_results)
 	heap_alloc :: proc(size, alignment: int, zeroed: bool) -> rawptr {
 		if alignment <= HEAP_ALIGNMENT {

@@ -5,10 +5,10 @@ package mln_support
 import "base:runtime"
 import "core:mem"
 import "core:sync"
-import "core:sys/posix"
 import "core:testing"
 import "core:thread"
 import "mln:support/testkit"
+import "mln:sys/platform"
 
 @(test)
 port__thread_destructors__run_once :: proc(t: ^testing.T) {
@@ -78,13 +78,18 @@ host_thread :: proc "c" (arg: rawptr) -> rawptr {
 	return nil
 }
 
+// Runs `entry(data)` on a thread of the host's, until it ends.
+run_host_thread :: proc(t: ^testing.T, entry: proc "c" (_: rawptr) -> rawptr, data: rawptr, loc := #caller_location) {
+	th, err := platform.thread_start(1 << 20, entry, data)
+	testing.expect_value(t, err, platform.NO_ERROR, loc)
+	testing.expect_value(t, platform.thread_join(th), platform.NO_ERROR, loc)
+}
+
 @(test)
 port__thread_destructors__host_threads_run_them_at_exit :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	host := Host{}
-	th: posix.pthread_t
-	testing.expect_value(t, posix.pthread_create(&th, nil, host_thread, &host), posix.Errno.NONE)
-	testing.expect_value(t, posix.pthread_join(th, nil), posix.Errno.NONE)
+	run_host_thread(t, host_thread, &host)
 	testing.expect_value(t, sync.atomic_load(&host.runs), 11)
 }
 
@@ -136,9 +141,7 @@ port__thread_destructors__host_threads_run_them_before_thread_locals_go :: proc(
 	host := Value_Host{}
 	mem.tracking_allocator_init(&host.temp, heap_allocator(), heap_allocator())
 	defer mem.tracking_allocator_destroy(&host.temp)
-	th: posix.pthread_t
-	testing.expect_value(t, posix.pthread_create(&th, nil, value_thread, &host), posix.Errno.NONE)
-	testing.expect_value(t, posix.pthread_join(th, nil), posix.Errno.NONE)
+	run_host_thread(t, value_thread, &host)
 	testing.expect_value(t, host.read, 42)
 	testing.expect_value(t, host.late, 43)
 	testing.expect_value(t, host.temp_blocks, 1)
@@ -151,15 +154,13 @@ port__thread_destructors__host_threads_run_them_before_thread_locals_go :: proc(
 port__thread_destructors__a_thread_that_ran_them_runs_none_at_exit :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	host := Host{}
-	th: posix.pthread_t
 	entry :: proc "c" (arg: rawptr) -> rawptr {
 		host_thread(arg)
 		context = thread_context(heap_allocator())
 		run_thread_destructors()
 		return nil
 	}
-	testing.expect_value(t, posix.pthread_create(&th, nil, entry, &host), posix.Errno.NONE)
-	testing.expect_value(t, posix.pthread_join(th, nil), posix.Errno.NONE)
+	run_host_thread(t, entry, &host)
 	testing.expect_value(t, sync.atomic_load(&host.runs), 11)
 }
 

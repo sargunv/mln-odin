@@ -4,7 +4,6 @@
 package mln_sys_platform
 
 import "base:runtime"
-import "core:os"
 import "core:strings"
 import "core:sync"
 import "core:testing"
@@ -55,13 +54,46 @@ port__platform__a_file_is_made_read_mapped_and_removed :: proc(t: ^testing.T) {
 }
 
 @(test)
+port__platform__an_empty_file_maps_to_no_bytes :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	path := strings.concatenate({testkit.temp_dir(t), "/empty"}, context.temp_allocator)
+	testing.expect_value(t, path_touch(path), NO_ERROR)
+	file, _ := file_open(path)
+	defer file_close(file)
+	bytes, err := file_map(file, 0)
+	testing.expect_value(t, err, NO_ERROR)
+	testing.expect_value(t, len(bytes), 0)
+	file_unmap(bytes)
+}
+
+// Windows takes a path of more than 260 characters only in another form.
+@(test)
+port__platform__a_long_path_works_as_a_short_one :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	dir := testkit.temp_dir(t)
+	name := strings.repeat("long", 20, context.temp_allocator)
+	for _ in 0 ..< 4 {
+		dir = strings.concatenate({dir, "/", name}, context.temp_allocator)
+	}
+	testing.expect_value(t, path_make_directories(dir), nil)
+	path := strings.concatenate({dir, "/a"}, context.temp_allocator)
+	testing.expect_value(t, path_touch(path), NO_ERROR)
+	is_file, _ := path_is_file(path)
+	testing.expect(t, is_file)
+	canonical, err := path_canonical(path, context.temp_allocator)
+	testing.expect_value(t, err, NO_ERROR)
+	testing.expect(t, strings.has_suffix(canonical, path[len(path) - 4 * (len(name) + 1):]))
+	testing.expect_value(t, path_remove_file(path), NO_ERROR)
+}
+
+@(test)
 port__platform__a_canonical_path_has_no_symlinks :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	dir := testkit.temp_dir(t)
 	target := strings.concatenate({dir, "/target"}, context.temp_allocator)
 	link := strings.concatenate({dir, "/link"}, context.temp_allocator)
 	testing.expect_value(t, path_touch(target), NO_ERROR)
-	testing.expect_value(t, os.symlink(target, link), nil)
+	testing.expect_value(t, testkit.symlink(target, link), nil)
 	of_target, target_err := path_canonical(target, context.temp_allocator)
 	of_link, link_err := path_canonical(link, context.temp_allocator)
 	testing.expect(t, target_err == NO_ERROR && link_err == NO_ERROR)
@@ -80,7 +112,11 @@ port__platform__error_texts_and_codes :: proc(t: ^testing.T) {
 	testing.expect(t, error_is_not_found(General_Error.Not_Exist) && error_is_not_found(Errno(code)))
 	testing.expect(t, !error_is_not_found(nil) && !error_is_not_found(General_Error.Exist))
 	write_errno_text(&b, code)
-	testing.expect_value(t, strings.to_string(b), "No such file or directory")
+	testing.expect_value(
+		t,
+		strings.to_string(b),
+		"The system cannot find the file specified." when ODIN_OS == .Windows else "No such file or directory",
+	)
 }
 
 @(test)
@@ -91,6 +127,8 @@ port__platform__a_thread_has_its_name_and_id_and_runs_its_exit :: proc(t: ^testi
 		name:   [64]u8,
 		length: int,
 		exits:  int, // atomic
+		thread: Thread,
+		joined: Errno, // what the thread's join of itself gave
 		go:     sync.Sema,
 		ready:  sync.Sema,
 	}
@@ -106,6 +144,7 @@ port__platform__a_thread_has_its_name_and_id_and_runs_its_exit :: proc(t: ^testi
 			})
 			sync.sema_post(&seen.ready)
 			sync.sema_wait(&seen.go)
+			seen.joined = thread_join(seen.thread)
 			return nil
 		}, &seen)
 	testing.expect_value(t, err, NO_ERROR)
@@ -113,8 +152,10 @@ port__platform__a_thread_has_its_name_and_id_and_runs_its_exit :: proc(t: ^testi
 	testing.expect_value(t, thread_id(thread), seen.id)
 	testing.expect(t, seen.id != thread_current_id())
 	testing.expect_value(t, string(seen.name[:seen.length]), "mln-platform")
+	seen.thread = thread
 	sync.sema_post(&seen.go)
 	testing.expect_value(t, thread_join(thread), NO_ERROR)
+	testing.expect(t, seen.joined != NO_ERROR)
 	testing.expect_value(t, sync.atomic_load_explicit(&seen.exits, .Acquire), 1)
 }
 

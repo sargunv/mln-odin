@@ -430,10 +430,10 @@ when HAS_CACHE_DATABASE {
 		}
 		fs := mbtiles_file_source()
 		defer support.arc_release(fs)
-		testing.expect(t, os.symlink(first.path, link) == nil)
+		testing.expect(t, testkit.symlink(first.path, link) == nil)
 		expect_tile(t, &resource, fs, "first")
 		testing.expect(t, os.remove(link) == nil)
-		testing.expect(t, os.symlink(second.path, link) == nil)
+		testing.expect(t, testkit.symlink(second.path, link) == nil)
 		expect_tile(t, &resource, fs, "first")
 		other := mbtiles_file_source()
 		defer support.arc_release(other)

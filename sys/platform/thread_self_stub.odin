@@ -1,4 +1,4 @@
-#+build js, windows, freebsd, openbsd, netbsd
+#+build js, freebsd, openbsd, netbsd
 package mln_sys_platform
 
 // A system without a file of its own here: threads have no name, and every one

@@ -704,7 +704,7 @@ when HAS_CACHE_DATABASE {
 		link_dir := support.path_join(dir, "links", context.temp_allocator)
 		testing.expect(t, os.make_directory(link_dir) == nil)
 		link := support.path_join(link_dir, "cache.db", context.temp_allocator)
-		testing.expect(t, os.symlink("../cache.db", link) == nil)
+		testing.expect(t, testkit.symlink("../cache.db", link) == nil)
 		ctx := make_ctx(t, link)
 		defer context_destroy(&ctx)
 		resolved := posix.realpath(strings.clone_to_cstring(dir, context.temp_allocator))

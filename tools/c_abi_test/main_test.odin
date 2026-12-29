@@ -355,7 +355,7 @@ port__main__says_why_it_could_not_run :: proc(t: ^testing.T) {
 	other := strings.concatenate({directory, "/other"})
 	testing.expect_value(t, os.make_directory(other), nil)
 	testing.expect_value(t, os.make_directory(strings.concatenate({other, "/directory"})), nil)
-	testing.expect_value(t, os.symlink("nothing", strings.concatenate({other, "/link"})), nil)
+	testing.expect_value(t, testkit.symlink("nothing", strings.concatenate({other, "/link"})), nil)
 	testing.expect_value(t, os.write_entire_file(strings.concatenate({other, "/plain"}), ""), nil)
 	expect_main(t, {suite, "--exit-programs", other}, PASSED, message(other, " has no exit programs"), 1)
 }

@@ -1,7 +1,6 @@
-#+build js, windows
 package mln_sys_platform
 
-// A system without threads here: none starts.
+// The browser has no threads: none starts.
 
 // A thread that `thread_start` started, until it is joined or detached.
 Thread :: distinct rawptr

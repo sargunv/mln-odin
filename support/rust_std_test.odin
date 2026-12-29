@@ -6,7 +6,8 @@ import "core:os"
 import "core:slice"
 import "core:strconv"
 import "core:strings"
-import "core:sys/posix"
+@(require) import "core:sys/posix" // Unix
+@(require) import win32 "core:sys/windows" // Windows
 import "core:testing"
 import "core:time"
 import "mln:support/testkit"
@@ -359,10 +360,8 @@ port__duration__as_secs_f32_matches_rust :: proc(t: ^testing.T) {
 port__io_error__os_errors_print_as_rust_does :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	b := strings.builder_make(context.temp_allocator)
-	by_code := make(map[i32]string, context.temp_allocator)
 	for row in golden_rows(t, "os_error") {
 		code := i32(parse_dec(row[0]))
-		by_code[code] = row[1]
 		strings.builder_reset(&b)
 		write_rust_os_error(&b, code)
 		when ODIN_OS == .Darwin {
@@ -394,28 +393,41 @@ port__io_error__os_errors_print_as_rust_does :: proc(t: ^testing.T) {
 	// The errors core:os folds a code into print as that code.
 	Folded :: struct {
 		err:  os.Error,
-		code: posix.Errno,
+		code: i32,
 	}
-	folded := [?]Folded {
-		{.Exist, .EEXIST},
-		{.Not_Exist, .ENOENT},
-		{.Timeout, .ETIMEDOUT},
-		{.Broken_Pipe, .EPIPE},
-		{.Invalid_File, .EBADF},
-		{.Is_Dir, .EISDIR},
-		{.Out_Of_Memory, .ENOMEM},
-		{io.Error.Permission_Denied, .EACCES},
-		{io.Error.Unsupported, .ENOSYS},
+	when ODIN_OS == .Windows {
+		MISSING :: "The system cannot find the file specified. (os error 2)"
+		folded := [?]Folded {
+			{.Exist, i32(win32.ERROR_ALREADY_EXISTS)},
+			{.Not_Exist, i32(win32.ERROR_FILE_NOT_FOUND)},
+			{.Timeout, i32(win32.ERROR_TIMEOUT)},
+			{.Broken_Pipe, i32(win32.ERROR_BROKEN_PIPE)},
+			{.Invalid_File, i32(win32.ERROR_INVALID_HANDLE)},
+			{.Is_Dir, i32(win32.ERROR_ACCESS_DENIED)},
+			{.Out_Of_Memory, i32(win32.ERROR_NOT_ENOUGH_MEMORY)},
+			{io.Error.Permission_Denied, i32(win32.ERROR_ACCESS_DENIED)},
+			{io.Error.Unsupported, i32(win32.ERROR_NOT_SUPPORTED)},
+		}
+	} else {
+		MISSING :: "No such file or directory (os error 2)"
+		folded := [?]Folded {
+			{.Exist, i32(posix.Errno.EEXIST)},
+			{.Not_Exist, i32(posix.Errno.ENOENT)},
+			{.Timeout, i32(posix.Errno.ETIMEDOUT)},
+			{.Broken_Pipe, i32(posix.Errno.EPIPE)},
+			{.Invalid_File, i32(posix.Errno.EBADF)},
+			{.Is_Dir, i32(posix.Errno.EISDIR)},
+			{.Out_Of_Memory, i32(posix.Errno.ENOMEM)},
+			{io.Error.Permission_Denied, i32(posix.Errno.EACCES)},
+			{io.Error.Unsupported, i32(posix.Errno.ENOSYS)},
+		}
 	}
 	for f in folded {
 		strings.builder_reset(&b)
 		write_rust_io_error(&b, f.err)
 		want := strings.builder_make(context.temp_allocator)
-		write_rust_os_error(&want, i32(f.code))
+		write_rust_os_error(&want, f.code)
 		testing.expectf(t, strings.to_string(b) == strings.to_string(want), "%v: got %q", f.err, strings.to_string(b))
-	}
-	when ODIN_OS == .Darwin {
-		testing.expect_value(t, by_code[i32(posix.Errno.ENOENT)], "No such file or directory (os error 2)")
 	}
 
 	// What opening a missing file returns.
@@ -423,7 +435,7 @@ port__io_error__os_errors_print_as_rust_does :: proc(t: ^testing.T) {
 	_, err := os.open(path_join(dir, "missing", context.temp_allocator))
 	strings.builder_reset(&b)
 	write_rust_io_error(&b, err)
-	testing.expect_value(t, strings.to_string(b), by_code[i32(posix.Errno.ENOENT)])
+	testing.expect_value(t, strings.to_string(b), MISSING)
 
 	strings.builder_reset(&b)
 	write_rust_io_error(&b, nil)
