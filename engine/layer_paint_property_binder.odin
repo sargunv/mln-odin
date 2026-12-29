@@ -1081,12 +1081,12 @@ enum_paint_property_binder_populate :: proc(
 	cx: ^Populate_Context,
 ) {
 	self := container_of(base, Enum_Paint_Property_Binder, "paint_property_binder_base")
-	// The evaluated labels live in temp memory.
-	runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD(ignore = self.allocator == context.temp_allocator)
 	vertex_offset, placed := paint_property_binder_kind_vertex_offset(&self.kind)
 	if !placed {
 		return
 	}
+	// The evaluated labels live in temp memory.
+	runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD(ignore = self.allocator == context.temp_allocator)
 	vertices := support.Range(int){enum_paint_property_binder_binder_vertex_count(base, buffer), cx.length}
 	inputs := populate_inputs(cx)
 	expression: ^mln_style.Property_Expression(string)
@@ -1646,12 +1646,12 @@ paint_property_binder_vtable :: proc($T: typeid) -> ^Paint_Property_Binder_Base_
 		// `buffer` for the vertices up to `cx.length`.
 		populate = proc(base: ^Paint_Property_Binder_Base, buffer: ^Interleaved_Vertex_Buffer, cx: ^Populate_Context) {
 			self := container_of(base, Paint_Property_Binder(T), "paint_property_binder_base")
-			// The evaluated values live in temp memory.
-			runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD(ignore = self.allocator == context.temp_allocator)
 			vertex_offset, placed := paint_property_binder_kind_vertex_offset(&self.kind)
 			if !placed {
 				return
 			}
+			// The evaluated values live in temp memory.
+			runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD(ignore = self.allocator == context.temp_allocator)
 			vertices := support.Range(int){paint_property_binder_vertex_count(self, buffer), cx.length}
 			inputs := populate_inputs(cx)
 			expression: ^mln_style.Property_Expression(T)
