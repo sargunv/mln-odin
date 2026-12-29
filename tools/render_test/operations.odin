@@ -519,7 +519,11 @@ parse_operation :: proc(
 		borrowed = Operation_Idle{}
 	case "wait":
 		wait: Operation_Wait
-		if args_optional(&args, 0) != nil {
+		if argument := args_optional(&args, 0); argument != nil {
+			if text, ok := serde_json.value_as_str(argument^); ok && text == "idle" {
+				borrowed = Operation_Idle{}
+				break
+			}
 			wait.duration = args_millis(&args, 0) or_return
 		}
 		borrowed = wait

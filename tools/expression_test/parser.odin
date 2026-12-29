@@ -406,7 +406,7 @@ parse_expected :: proc(expected: serde_json.Value, data: ^Test_Data) -> (err: Ma
 
 	if outputs, has_outputs := serde_json.value_get(expected, "outputs"); has_outputs {
 		if value, ok := json_to_value(outputs, allocator); ok {
-			maybe_value_set(&data.expected.outputs, without_key_paths(value, allocator), allocator)
+			maybe_value_set(&data.expected.outputs, without_property_context(value, allocator), allocator)
 		}
 	}
 
@@ -418,14 +418,17 @@ parse_expected :: proc(expected: serde_json.Value, data: ^Test_Data) -> (err: Ma
 	return nil
 }
 
-// `outputs` with the key path that the style spec's fixtures put before each
-// evaluation error's message, such as `layers[0].paint.some-property[1]: `,
-// taken off: mln-rs's evaluation errors don't know where the expression is.
+// `outputs` with each evaluation error as an expression of its own reports it:
+// only the enclosing property knows its path, such as
+// `layers[0].paint.some-property[1]: `, and which color it falls back to.
 //
 // Takes ownership of `outputs`, whose memory came from `allocator`, and returns
 // it changed.
 @(private = "file", require_results)
-without_key_paths :: proc(outputs: mln_style.Feature_Value, allocator: runtime.Allocator) -> mln_style.Feature_Value {
+without_property_context :: proc(
+	outputs: mln_style.Feature_Value,
+	allocator: runtime.Allocator,
+) -> mln_style.Feature_Value {
 	outputs := outputs
 	array, ok := &outputs.([dynamic]mln_style.Feature_Value)
 	if !ok {
@@ -439,7 +442,8 @@ without_key_paths :: proc(outputs: mln_style.Feature_Value, allocator: runtime.A
 			continue
 		}
 		if separator := strings.index(error, ": "); separator >= 0 {
-			member^ = strings.clone(error[separator + len(": "):], allocator)
+			message := strings.trim_suffix(error[separator + len(": "):], " Falling back to rgba(0,0,0,0).")
+			member^ = strings.clone(message, allocator)
 			delete(error, allocator)
 		}
 	}

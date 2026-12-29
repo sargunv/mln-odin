@@ -598,6 +598,11 @@ tests__operations_parse :: proc(t: ^testing.T) {
 	if !testing.expect_value(t, len(operations), 11) do return
 	expect_operation(t, &operations[0], Operation_Wait{nil})
 	expect_operation(t, &operations[1], Operation_Idle{})
+	waited, waited_err := operations_of(`[["wait", "idle"]]`)
+	defer operations_destroy(&waited)
+	testing.expect_value(t, waited_err, nil)
+	if !testing.expect_value(t, len(waited), 1) do return
+	expect_operation(t, &waited[0], Operation_Idle{})
 	expect_operation(t, &operations[2], Operation_Wait{80 * time.Millisecond})
 	rest := operations[1:]
 	expect_operation(t, &rest[2], Operation_Sleep(250 * time.Millisecond))
