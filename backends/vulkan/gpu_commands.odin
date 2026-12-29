@@ -312,8 +312,11 @@ vulkan_gpu_open_window :: proc(self: ^Vulkan_Gpu) -> (window: int, err: mln_gfx.
 @(private)
 vulkan_gpu_collect_garbage :: proc(self: ^Vulkan_Gpu) {
 	vulkan := &self.device.shared.device
-	for queue.len(self.in_flight) > 0 &&
-	    vulkan.GetFenceStatus(vulkan.handle, queue.front(&self.in_flight).fence) == .SUCCESS {
+	for queue.len(self.in_flight) > 0 {
+		status := vulkan.GetFenceStatus(vulkan.handle, queue.front(&self.in_flight).fence)
+		if device_note_loss(&self.device, "checking a fence", status) != .SUCCESS {
+			break
+		}
 		submission := queue.pop_front(&self.in_flight)
 		self.finished_serial = submission.serial
 		append(&self.free_command_buffers, ..submission.command_buffers[:])
@@ -550,16 +553,20 @@ vulkan_gpu_submit_commands :: proc(
 	if free, ok := pop_safe(&self.free_fences); ok {
 		// Its submission has finished.
 		fence = free
-		result = vulkan.ResetFences(vulkan.handle, 1, &fence)
+		result = device_note_loss(&self.device, "resetting a fence", vulkan.ResetFences(vulkan.handle, 1, &fence))
 	} else {
 		info := vk.FenceCreateInfo {
 			sType = .FENCE_CREATE_INFO,
 		}
-		result = vulkan.CreateFence(vulkan.handle, &info, nil, &fence)
+		result = device_note_loss(
+			&self.device,
+			"making a fence",
+			vulkan.CreateFence(vulkan.handle, &info, nil, &fence),
+		)
 	}
 	vk_error("making a fence", result) or_return
 	for command_buffer in command_buffers {
-		result = vulkan.EndCommandBuffer(command_buffer)
+		result = device_note_loss(&self.device, "ending a command buffer", vulkan.EndCommandBuffer(command_buffer))
 		if result != .SUCCESS {
 			break
 		}

@@ -377,12 +377,19 @@ d3d12_gpu_take_readback :: proc(
 ) {
 	self := container_of(gpu, D3d12_Gpu, "gpu")
 	serial := (mln_gfx.slot_map_require(&self.readbacks, readback) or_return).serial
-	if d3d12_gpu_completed(self) < serial {
+	completed, ok := d3d12_gpu_completed(self)
+	if !ok {
+		if removed, found := mln_gfx.slot_map_remove(&self.readbacks, readback); found {
+			append(&self.garbage, Dated_Garbage{serial, removed.memory})
+		}
+		return nil, d3d12_gpu_device_removed(self, "reading back a texture")
+	}
+	if completed < serial {
 		if wait == .No {
 			return nil, nil
 		}
 		if failed := d3d12_gpu_wait_for(self, serial); failed != nil {
-			if removed, ok := mln_gfx.slot_map_remove(&self.readbacks, readback); ok {
+			if removed, found := mln_gfx.slot_map_remove(&self.readbacks, readback); found {
 				append(&self.garbage, Dated_Garbage{serial, removed.memory})
 			}
 			return nil, failed

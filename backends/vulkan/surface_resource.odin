@@ -267,6 +267,7 @@ surface_resource_init_swapchain :: proc(self: ^Surface_Resource) -> (images: []v
 		if result == .SUCCESS {
 			return nil
 		}
+		device_note_loss(&self.device, operation, result)
 		if result == .ERROR_SURFACE_LOST_KHR {
 			self.lost = true
 		}

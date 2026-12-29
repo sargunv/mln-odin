@@ -1,6 +1,7 @@
 package mln_backends_d3d12
 
 import "core:container/queue"
+import "core:fmt"
 import mln_gfx "mln:gfx"
 import "mln:support"
 import "vendor:directx/d3d12"
@@ -8,11 +9,21 @@ import "vendor:directx/d3d12"
 // The command lists of a `D3d12_Gpu`, their submits, the windows of uniform and storage
 // buffers, and what goes once the submits have finished.
 
-// The serial of the last batch that has finished.
+// The serial of the last batch that has finished. Not `ok` once the device was removed,
+// whose fences then read the largest value, though it hasn't finished what they stand for.
 @(private)
 @(require_results)
-d3d12_gpu_completed :: proc(self: ^D3d12_Gpu) -> u64 {
-	return self.fence->GetCompletedValue()
+d3d12_gpu_completed :: proc(self: ^D3d12_Gpu) -> (serial: u64, ok: bool) {
+	value := self.fence->GetCompletedValue()
+	return value, value != max(u64)
+}
+
+// The error of `what`, which the device was removed before.
+@(private)
+@(require_results)
+d3d12_gpu_device_removed :: proc(self: ^D3d12_Gpu, what: string) -> mln_gfx.Gpu_Error {
+	reason := device_removed_reason(&self.device).? or_else "the D3D12 device was removed"
+	return mln_gfx.Gpu_Error_Invalid(fmt.tprintf("%s: %s", what, reason))
 }
 
 // Room for `size` bytes of upload memory, at a multiple of `alignment`, that the batch
@@ -29,15 +40,11 @@ d3d12_gpu_stage :: proc(
 	new_upload :: proc(size: u64, self: ^D3d12_Gpu) -> (memory: Buffer_Memory, err: mln_gfx.Gpu_Error) {
 		return memory_buffer(&self.memory, .Cpu_To_Gpu, size)
 	}
-	return mln_gfx.staging_pages_take(
-		&self.upload,
-		self.serial,
-		d3d12_gpu_completed(self),
-		size,
-		alignment,
-		new_upload,
-		self,
-	)
+	completed, ok := d3d12_gpu_completed(self)
+	if !ok {
+		return nil, 0, d3d12_gpu_device_removed(self, "staging upload memory")
+	}
+	return mln_gfx.staging_pages_take(&self.upload, self.serial, completed, size, alignment, new_upload, self)
 }
 
 @(private)
@@ -79,7 +86,10 @@ d3d12_gpu_open_window :: proc(self: ^D3d12_Gpu) -> (window: int, err: mln_gfx.Gp
 // A command list to record into: a finished one's again, or a new one.
 @(private = "file")
 d3d12_gpu_recording :: proc(self: ^D3d12_Gpu) -> (recording: Recording, err: mln_gfx.Gpu_Error) {
-	completed := d3d12_gpu_completed(self)
+	completed, ok := d3d12_gpu_completed(self)
+	if !ok {
+		return {}, d3d12_gpu_device_removed(self, "starting a command list")
+	}
 	for queue.len(self.in_flight) > 0 && queue.front(&self.in_flight).serial <= completed {
 		append(&self.free_recordings, queue.pop_front(&self.in_flight).recording)
 	}
@@ -221,7 +231,11 @@ clear_fence_values :: proc(self: ^[dynamic]Fence_Value) {
 // Blocks until the batch `serial` has finished.
 @(private)
 d3d12_gpu_wait_for :: proc(self: ^D3d12_Gpu, serial: u64) -> mln_gfx.Gpu_Error {
-	if d3d12_gpu_completed(self) >= serial {
+	completed, ok := d3d12_gpu_completed(self)
+	if !ok {
+		return d3d12_gpu_device_removed(self, "waiting for the GPU")
+	}
+	if completed >= serial {
 		return nil
 	}
 	// Without an event, the call returns once the fence has reached the value.
@@ -237,7 +251,10 @@ d3d12_gpu_discard :: proc(self: ^D3d12_Gpu, garbage: Garbage) {
 // Frees what destroyed resources left behind, once their work has finished.
 @(private)
 d3d12_gpu_collect_garbage :: proc(self: ^D3d12_Gpu) {
-	completed := d3d12_gpu_completed(self)
+	completed, ok := d3d12_gpu_completed(self)
+	if !ok {
+		return
+	}
 	when FEATURE_BENCH {
 		if timer, times := &self.timer.?; times {
 			timer_finished(timer, completed)

@@ -121,16 +121,18 @@ plane_destroy :: proc(self: ^Plane, device: ^Vulkan_Device) {
 	self^ = {}
 }
 
-// The error of `what`, which returned `result`, for a frame that the device may not
-// take; nil where it succeeded. Its text lives in temp memory.
+// The error of `what`, which returned `result`, for a frame that `device` may not take;
+// nil where it succeeded. Records that the device was lost when it says so. Its text lives in temp memory.
 @(private = "file")
 @(require_results)
-import_error :: proc(what: string, result: vk.Result) -> mln_gfx.Gpu_Error {
-	#partial switch result {
+import_error :: proc(device: ^Device, what: string, result: vk.Result) -> mln_gfx.Gpu_Error {
+	#partial switch device_note_loss(device, what, result) {
 	case .SUCCESS:
 		return nil
 	case .ERROR_OUT_OF_HOST_MEMORY, .ERROR_OUT_OF_DEVICE_MEMORY:
 		return mln_gfx.Gpu_Error_Out_Of_Memory(fmt.tprintf("%s: %s", what, result_string(result)))
+	case .ERROR_DEVICE_LOST:
+		return mln_gfx.Gpu_Error_Invalid(fmt.tprintf("%s: %s", what, result_string(result)))
 	}
 	return mln_gfx.Gpu_Error_Unsupported(fmt.tprintf("%s: %s", what, result_string(result)))
 }
@@ -256,7 +258,7 @@ import_dma_buf :: proc(
 		size := mln_gfx.dma_buf_plane_format_size(formats[i], frame.size)
 		append(&imported, import_plane(self, memory_fd, &plane, formats[i], frame.modifier, size) or_return)
 	}
-	semaphores = import_sync_semaphores(&shared.device, semaphore_fd, fds, self.allocator) or_return
+	semaphores = import_sync_semaphores(&self.device, semaphore_fd, fds, self.allocator) or_return
 	return layout, imported, semaphores, nil
 }
 
@@ -291,7 +293,7 @@ distinct_plane_fds :: proc(
 // owns the list, of memory from `allocator`, and each semaphore.
 @(private = "file")
 import_sync_semaphores :: proc(
-	device: ^Vulkan_Device,
+	device: ^Device,
 	semaphore_fd: ^Semaphore_Fd_Device,
 	fds: []platform.FD,
 	allocator: runtime.Allocator,
@@ -299,11 +301,12 @@ import_sync_semaphores :: proc(
 	semaphores: [dynamic]vk.Semaphore,
 	err: mln_gfx.Gpu_Error,
 ) {
+	vulkan := &device.shared.device
 	semaphores = make([dynamic]vk.Semaphore, 0, len(fds), allocator)
 	defer if err != nil {
 		// None of these semaphores were submitted.
 		for semaphore in semaphores {
-			device.DestroySemaphore(device.handle, semaphore, nil)
+			vulkan.DestroySemaphore(vulkan.handle, semaphore, nil)
 		}
 		delete(semaphores)
 		semaphores = {}
@@ -319,16 +322,16 @@ import_sync_semaphores :: proc(
 			sType = .SEMAPHORE_CREATE_INFO,
 		}
 		semaphore: vk.Semaphore
-		result := device.CreateSemaphore(device.handle, &info, nil, &semaphore)
-		if result != .SUCCESS {
+		result := vulkan.CreateSemaphore(vulkan.handle, &info, nil, &semaphore)
+		if device_note_loss(device, "creating a video frame's semaphore", result) != .SUCCESS {
 			platform.fd_close(sync_file)
 			return semaphores, vk_error("the video frame's semaphore", result)
 		}
 		append(&semaphores, semaphore)
-		result = import_sync_file(device, semaphore_fd, semaphore, sync_file)
+		result = import_sync_file(vulkan, semaphore_fd, semaphore, sync_file)
 		if result != .SUCCESS {
 			platform.fd_close(sync_file)
-			return semaphores, import_error("importing a dmabuf sync file", result)
+			return semaphores, import_error(device, "importing a dmabuf sync file", result)
 		}
 	}
 	return semaphores, nil
@@ -416,6 +419,7 @@ import_plane :: proc(
 		pNext = &external,
 	}
 	import_error(
+		&self.device,
 		"querying the dmabuf format",
 		shared.instance.GetPhysicalDeviceImageFormatProperties2(
 			shared.physical_device,
@@ -446,6 +450,7 @@ import_plane :: proc(
 	image_info.pNext = &external_create
 	image_info.tiling = .DRM_FORMAT_MODIFIER_EXT
 	import_error(
+		&self.device,
 		"creating a dmabuf image",
 		vulkan.CreateImage(vulkan.handle, &image_info, nil, &plane.image),
 	) or_return
@@ -462,6 +467,7 @@ import_plane :: proc(
 		sType = .MEMORY_FD_PROPERTIES_KHR,
 	}
 	import_error(
+		&self.device,
 		"querying dmabuf memory types",
 		memory_fd.GetMemoryFdPropertiesKHR(vulkan.handle, {.DMA_BUF_EXT}, i32(fd), &fd_properties),
 	) or_return
@@ -488,12 +494,14 @@ import_plane :: proc(
 		memoryTypeIndex = intrinsics.count_trailing_zeros(types),
 	}
 	import_error(
+		&self.device,
 		"allocating dmabuf memory",
 		vulkan.AllocateMemory(vulkan.handle, &allocate_info, nil, &plane.memory),
 	) or_return
 	// Vulkan took it with the memory.
 	fd = -1
 	import_error(
+		&self.device,
 		"binding dmabuf memory",
 		vulkan.BindImageMemory(vulkan.handle, plane.image, plane.memory, 0),
 	) or_return
@@ -507,6 +515,7 @@ import_plane :: proc(
 		subresourceRange = mip_levels_range({.COLOR}, 0, 1),
 	}
 	import_error(
+		&self.device,
 		"creating a dmabuf image view",
 		vulkan.CreateImageView(vulkan.handle, &view_info, nil, &plane.view),
 	) or_return

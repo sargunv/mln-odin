@@ -740,7 +740,8 @@ hardware_buffer_copy_source :: proc(
 	}
 	info := image_info_2d({source.size.width, source.size.height}, HARDWARE_BUFFER_FORMAT, {.TRANSFER_SRC, .SAMPLED})
 	info.pNext = &external
-	if result := vulkan.CreateImage(vulkan.handle, &info, nil, &image.image); result != .SUCCESS {
+	result := vulkan.CreateImage(vulkan.handle, &info, nil, &image.image)
+	if device_note_loss(device, "creating a hardware buffer's image", result) != .SUCCESS {
 		return {}, mln_gfx.error_failedf("Creating a hardware buffer's image failed: %s", result_string(result))
 	}
 	if err = dedicated_image_import_hardware_buffer(&image, device, source.buffer); err != nil {
@@ -771,7 +772,7 @@ dedicated_image_import_hardware_buffer :: proc(
 		sType = .ANDROID_HARDWARE_BUFFER_PROPERTIES_ANDROID,
 	}
 	result := loader.GetAndroidHardwareBufferPropertiesANDROID(vulkan.handle, buffer, &properties)
-	if result != .SUCCESS {
+	if device_note_loss(device, "reading a hardware buffer's properties", result) != .SUCCESS {
 		return mln_gfx.error_failedf("Reading the hardware buffer's properties failed: %s", result_string(result))
 	}
 	type_index, found := memory_type(properties.memoryTypeBits, device_memory_properties(device), false)
@@ -795,11 +796,11 @@ dedicated_image_import_hardware_buffer :: proc(
 		memoryTypeIndex = type_index,
 	}
 	result = vulkan.AllocateMemory(vulkan.handle, &info, nil, &self.memory)
-	if result != .SUCCESS {
+	if device_note_loss(device, "importing a hardware buffer", result) != .SUCCESS {
 		return mln_gfx.error_failedf("Importing the hardware buffer failed: %s", result_string(result))
 	}
 	result = vulkan.BindImageMemory(vulkan.handle, self.image, self.memory, 0)
-	if result != .SUCCESS {
+	if device_note_loss(device, "binding a hardware buffer", result) != .SUCCESS {
 		return mln_gfx.error_failedf("Binding the hardware buffer failed: %s", result_string(result))
 	}
 	return nil

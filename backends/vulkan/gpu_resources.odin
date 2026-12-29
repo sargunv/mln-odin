@@ -496,11 +496,13 @@ vulkan_gpu_import_sync_fd :: proc(
 	create_info := vk.SemaphoreCreateInfo {
 		sType = .SEMAPHORE_CREATE_INFO,
 	}
+	result := vulkan.CreateSemaphore(vulkan.handle, &create_info, nil, &semaphore)
 	vk_error(
 		"creating a sync-fd semaphore",
-		vulkan.CreateSemaphore(vulkan.handle, &create_info, nil, &semaphore),
+		device_note_loss(&self.device, "creating a sync-fd semaphore", result),
 	) or_return
-	if result := import_sync_file(vulkan, semaphore_fd, semaphore, fd); result != .SUCCESS {
+	result = import_sync_file(vulkan, semaphore_fd, semaphore, fd)
+	if device_note_loss(&self.device, "importing a sync file descriptor", result) != .SUCCESS {
 		vulkan.DestroySemaphore(vulkan.handle, semaphore, nil)
 		return 0, vk_error("importing a sync file descriptor", result)
 	}

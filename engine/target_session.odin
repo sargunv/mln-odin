@@ -356,14 +356,19 @@ target_session_render_frame_rawptr :: proc(
 	}
 	handoff, handoff_err, has_handoff := local_target_render(&self.local, update.parameters)
 	defer mln_gfx.handoff_destroy(&handoff)
-	_, handoff_dropped := handoff.(mln_gfx.Handoff_Dropped)
-	dropped := has_handoff && (handoff_err != nil || (local_target_is_presenting(&self.local) && handoff_dropped))
 	events: [dynamic]Renderer_Event
 	if queued_events != nil {
 		events = event_queue_take(queued_events, allocator)
 	} else {
 		events = target_session_take_events(self, allocator)
 	}
+	// Submitting or presenting a frame can discover a lost device or context.
+	if lost := target_session_device_lost(self); lost != nil {
+		support.destroy_list(&events, renderer_event_destroy)
+		return {}, Frame_Block_Device_Lost(lost)
+	}
+	_, handoff_dropped := handoff.(mln_gfx.Handoff_Dropped)
+	dropped := has_handoff && (handoff_err != nil || (local_target_is_presenting(&self.local) && handoff_dropped))
 	outcome: Still_Outcome
 	if !still_owner {
 		outcome = .For_Demand
