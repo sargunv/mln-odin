@@ -102,6 +102,7 @@ names the directory `engine`. Each Rust crate is one package.
 | `ffi/c`                                              | `ffi/c`                                      | The C API                                                                                                                                                 |
 | `ffi/plugin_abi`, `ffi/plugin_c`                     | `ffi/plugin-abi`, `ffi/plugin-c`             | The plugin ABI's messages, and the SDK for plugins built as libraries of their own                                                                        |
 | `examples/desktop`, `examples/custom_layer`          | `examples/desktop`, `examples/custom-layer`  | A map in a window, and a layer plugin in one file                                                                                                         |
+| `examples/web`                                       | `examples/web`                               | A map in a web page                                                                                                                                       |
 | `examples/common`                                    | `examples/common`                            | The showcases that the example apps share                                                                                                                 |
 | `tools/render_test`, `tools/expression_test`         | `tools/render-test`, `tools/expression-test` | The runners of the render, query and expression suites                                                                                                    |
 | `tools/c_abi_test`                                   | `tools/c-abi-test`                           | The C ABI suite's runner and its CMake project                                                                                                            |
@@ -197,8 +198,8 @@ WebGPU under way. The code keeps mln-rs's seams for others:
   or platform checks its arguments and returns `MLN_STATUS_UNSUPPORTED`.
 
 Of mln-rs, this tree leaves out the other backends, but for the parts under
-`backends/`; most of what only browsers use (`examples/web`, `ffi/web-shaper`,
-WebAssembly plugins); `tools/binary-size` and `tools/spirv`; and the tests of
+`backends/`; most of what only browsers use (`ffi/web-shaper`,
+WebAssembly plugins, the showcases on the page of `examples/web`); `tools/binary-size` and `tools/spirv`; and the tests of
 unwinding and of what Rust's compiler refuses.
 
 ## Building and testing
@@ -231,6 +232,7 @@ has. Its Python is `python3` there too.
 | `mise run wasm-test`                     | Runs the engine as a WebAssembly module, in Node.js and in a headless Chrome's worker  |
 | `mise run webgpu-test`                   | Runs the WebGPU backend's checks in a headless Chrome, and matches maps drawn there    |
 | `mise run wasm tools/wasm_test`          | Builds such a module and prints its sizes; `--release` optimizes it with `wasm-opt`    |
+| `mise run web`                           | Builds `examples/web`, a map in a web page, into `target/debug/web`                    |
 | `mise run bench -- --filter <scenario>`  | The benchmarks; `--compare <ref>` compares this tree with another commit               |
 | `mise run gate`                          | Every check above but the benchmarks, against Rust's outcomes                          |
 
@@ -342,8 +344,20 @@ JavaScript passes as an index of `module.objects`. The browser gives a device
 only on a later turn of the event loop: `mln_engine.map_set_target_async` asks
 for it, and the app's animation frames then call `mln_engine.map_render`.
 
-There is no offline database there. `tools/wasm_test` and `tools/webgpu_test`
-are examples of modules and their pages.
+There is no offline database there.
+
+`examples/web` is a map in a page, with the gestures of `mln_engine`'s recognizer
+and a picker for the styles of the catalog. `mise run web --release` puts the page
+into `target/release/web`, static files that any server can serve:
+
+```sh
+python3 -m http.server --directory target/release/web
+```
+
+Its URL takes `style=<a key of styles.json, or a style's URL>`, `debug` to show how
+long the frames take, and the camera, `#zoom/latitude/longitude[/bearing/pitch]`. A
+browser without WebGPU gets a message instead of the map. The module runs in a Web
+Worker of its own and lays out the tiles there, between the frames.
 
 ## The C library
 

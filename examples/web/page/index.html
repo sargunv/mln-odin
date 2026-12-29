@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>mln-odin</title>
+    <meta name="description" content="An experimental port of the MapLibre map renderer to the Odin language, in the browser with WebGPU." />
+    <link rel="icon" href="favicon.svg" />
+    <link rel="stylesheet" href="page.css" />
+    <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />
+    <link rel="preload" href="styles.json" as="fetch" crossorigin />
+    <link rel="preload" href="map.wasm" as="fetch" crossorigin />
+    <script type="module" src="main.js"></script>
+  </head>
+  <body>
+    <canvas id="map" tabindex="0" aria-label="Map"></canvas>
+    <div id="box" hidden></div>
+
+    <header class="card">
+      <h1>mln-odin</h1>
+      <p>
+        MapLibre's renderer in the Odin language: an experimental port, not an official MapLibre project.
+        <a href="https://github.com/sargunv/mln-odin">Source on GitHub</a>
+      </p>
+      <label for="style">Style</label>
+      <select id="style" disabled></select>
+    </header>
+
+    <div id="buttons" class="card" role="group" aria-label="Camera" hidden>
+      <button id="zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+      <button id="zoom-out" title="Zoom out" aria-label="Zoom out">&minus;</button>
+      <button id="north" title="Reset to north" aria-label="Reset to north">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path class="north" d="M10 2 13.5 10h-7z" />
+          <path class="south" d="M10 18 6.5 10h7z" />
+        </svg>
+      </button>
+    </div>
+
+    <p id="message" class="card" role="alert" hidden></p>
+    <noscript><p class="card message">The map needs JavaScript and WebGPU.</p></noscript>
+    <p id="frames" class="card" hidden></p>
+    <footer id="attribution" hidden></footer>
+  </body>
+</html>

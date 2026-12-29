@@ -40,6 +40,8 @@
 #                                  program is a library too
 #   wasm <pkg> [--release]         build a program for browsers, below, and print its
 #                                  sizes
+#   web [--release]                build examples/web, a map in a web page, as a directory
+#                                  of static files, below
 #   fmt [--check] [pkg...]         format with odinfmt; --check fails on changes
 #   render-test [--ios | --ios-app | --android] [--compare <json>] [arguments]
 #   expression-test [--android] [--compare <json>] [arguments]
@@ -127,6 +129,10 @@
 # Homebrew's or that of a Rust toolchain. A release build leaves out assertions and goes
 # through Binaryen's wasm-opt, which must be on PATH. sys/web/module.js instantiates a
 # module, with the imports of engine/web.js.
+#
+# web puts what a server of static files needs for that page into <out>/debug/web, or with
+# --release <out>/release/web: the module of `wasm examples/web`, the page's files, the
+# scripts that the module needs, and the catalog of styles.
 #
 # wasm-test builds tools/wasm_test and runs its checks in Node.js 22 or later (MLN_NODE
 # names its program), then in a Web Worker of the headless Chrome that wgsl-test would
@@ -513,7 +519,7 @@ check_cross_target() {
 		# shellcheck disable=SC2086
 		check_roots $target $product
 	done
-	for p in "$@"; do [ "$p" != tools/wasm_test ] || product="$product $p"; done
+	for p in "$@"; do case $p in tools/wasm_test | examples/web) product="$product $p" ;; esac done
 	# shellcheck disable=SC2086
 	check_roots js_wasm64p32 $product
 }
@@ -1657,6 +1663,23 @@ wasm_sizes() {
 	echo "$(wc -c <"$1" | tr -d ' ') bytes, $(gzip -9 -c "$1" | wc -c | tr -d ' ') with gzip -9"
 }
 
+# `web [--release]` (the head of this file says more).
+cmd_web() {
+	cmd_wasm examples/web "$@"
+	page=$OUT/$profile/web
+	rm -rf "$page"
+	mkdir -p "$page"
+	cp "$COLL/examples/web/page/"* "$page"
+	cp "$UPSTREAM/examples/styles.json" "$page"
+	mv "$BUILT" "$page/map.wasm"
+	# By their paths in the collection, as they import each other by those.
+	for script in backends/webgpu/webgpu.js engine/web.js engine/web_services.js style/web.js sys/web/module.js; do
+		mkdir -p "$page/mln/$(dirname "$script")"
+		cp "$COLL/$script" "$page/mln/$script"
+	done
+	echo "$page"
+}
+
 NO_NODE="no Node.js found: put node on PATH (mise install) or name it in MLN_NODE"
 
 # `wasm-test [--release]` (the head of this file says more).
@@ -2351,6 +2374,7 @@ expression-test) cmd_expression_test "$@" ;;
 c-abi-test) cmd_c_abi_test "$@" ;;
 wgsl-test) cmd_wgsl_test "$@" ;;
 wasm) cmd_wasm "$@" ;;
+web) cmd_web "$@" ;;
 wasm-test) cmd_wasm_test "$@" ;;
 webgpu-test) cmd_webgpu_test "$@" ;;
 bench) cmd_bench "$@" ;;

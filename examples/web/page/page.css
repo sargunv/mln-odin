@@ -1,0 +1,199 @@
+/* The colors are examples/common's tokens, light and dark by the map's style. */
+:root {
+  --paper: rgb(247 248 250 / 0.94);
+  --well: #ebeef3;
+  --surface: #fff;
+  --ink: #141b24;
+  --ink-muted: #556272;
+  --rule: #d6dce5;
+  --accent: #0f5c99;
+  --signal: #c93b2b;
+  --hover: rgb(20 27 36 / 0.055);
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --paper: rgb(20 26 34 / 0.92);
+  --well: #0e131a;
+  --surface: #1d2631;
+  --ink: #eaf0f6;
+  --ink-muted: #8b9aa9;
+  --rule: #2a3544;
+  --accent: #4fa3e3;
+  --signal: #f06455;
+  --hover: rgb(234 240 246 / 0.065);
+  color-scheme: dark;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--well);
+  color: var(--ink);
+  font: 13px/1.45 system-ui, sans-serif;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 2px;
+}
+
+#map {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+}
+
+#box {
+  position: fixed;
+  box-sizing: border-box;
+  border: 1.5px solid var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  pointer-events: none;
+}
+
+.card {
+  position: fixed;
+  box-sizing: border-box;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  background: var(--paper);
+}
+
+header {
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+  width: 264px;
+  max-width: calc(100vw - 80px);
+  padding: 12px 14px 14px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+header p {
+  margin: 2px 0 10px;
+  color: var(--ink-muted);
+}
+
+label {
+  display: block;
+  margin-bottom: 4px;
+  font-weight: 500;
+}
+
+select {
+  width: 100%;
+  height: 34px;
+  padding: 0 8px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+}
+
+#buttons {
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+#buttons button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 20px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+#buttons button + button {
+  border-top: 1px solid var(--rule);
+}
+
+#buttons button:hover {
+  background: var(--hover);
+}
+
+#buttons button:focus-visible {
+  outline-offset: -3px;
+  border-radius: 9px;
+}
+
+#north svg {
+  width: 20px;
+  height: 20px;
+}
+
+#north .north {
+  fill: var(--signal);
+}
+
+#north .south {
+  fill: var(--ink-muted);
+}
+
+#message,
+.message {
+  top: 50%;
+  left: 50%;
+  width: max-content;
+  max-width: min(440px, calc(100vw - 32px));
+  margin: 0;
+  padding: 16px 18px;
+  transform: translate(-50%, -50%);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+#frames {
+  left: max(12px, env(safe-area-inset-left));
+  bottom: max(12px, env(safe-area-inset-bottom));
+  margin: 0;
+  padding: 6px 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+#attribution {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  max-width: 100vw;
+  box-sizing: border-box;
+  padding: 2px 8px calc(2px + env(safe-area-inset-bottom));
+  border-top-left-radius: 6px;
+  background: var(--paper);
+  color: var(--ink-muted);
+  font-size: 11px;
+}
+
+#attribution a {
+  color: inherit;
+}

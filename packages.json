@@ -2027,6 +2027,20 @@
     "test_only": ["support/testkit"]
   },
   {
+    "dir": "examples/web",
+    "kind": "example",
+    "layer": 9,
+    "depends_on": [
+      "builtins",
+      "engine",
+      "examples/common",
+      "plugins/projections",
+      "style",
+      "support",
+      "sys/web"
+    ]
+  },
+  {
     "dir": "examples/desktop/tests/liberty_style_test",
     "kind": "example",
     "layer": 9,

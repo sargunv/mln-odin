@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+#MISE description="Build examples/web, a map in a web page, as a directory of static files in target/"
+#USAGE flag "--release" help="Leave out assertions and optimize with wasm-opt, into target/release/web"
+# Serve the directory over HTTP: python3 -m http.server --directory target/release/web
+set -euo pipefail
+args=()
+if [[ ${usage_release:-false} == true ]]; then
+    args+=(--release)
+fi
+exec sh build.sh web ${args[@]+"${args[@]}"}

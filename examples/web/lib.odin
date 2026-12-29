@@ -1,0 +1,11 @@
+// Package examples_web is a map in a web page, as a WebAssembly module that
+// draws with the browser's WebGPU. `build.sh web` builds the module and puts it
+// beside the page in one directory of static files.
+//
+// The module runs in a Web Worker (page/map-worker.js), so the map's work never
+// holds up the page. main_js.odin is what that script calls: it starts the map
+// on the page's canvas, feeds it the page's input, which moves the camera through
+// `mln_engine`'s gesture recognizer, and draws in the worker's animation frames.
+// The page (page/main.js) has the style picker, the buttons and the camera in its
+// URL.
+package mln_examples_web

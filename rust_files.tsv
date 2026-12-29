@@ -1060,6 +1060,7 @@ examples/desktop/ui.odin	examples/desktop/src/ui.rs
 examples/desktop/ui_test.odin	examples/desktop/src/ui.rs	
 examples/desktop/view.odin	examples/desktop/src/view.rs	
 examples/desktop/widgets.odin	examples/desktop/src/widgets.rs	
+examples/web/main_js.odin	examples/web/src/map.rs	
 facade/layer.odin	src/layer.rs	
 facade/lib.odin	src/lib.rs	
 facade/lib_test.odin	src/lib.rs	
