@@ -9,7 +9,7 @@ package mln_ffi_runtime
 FEATURE_METAL :: #config(MLN_ENGINE_METAL, true)
 
 // The ambient cache, offline regions and mbtiles:// sources, in SQLite.
-FEATURE_SQLITE_CACHE :: #config(MLN_ENGINE_SQLITE_CACHE, true)
+FEATURE_SQLITE_CACHE :: #config(MLN_ENGINE_SQLITE_CACHE, ODIN_OS != .JS)
 
 // An in-memory ambient cache for native builds. Unused when `sqlite-cache` is
 // on too.
@@ -20,7 +20,7 @@ FEATURE_MEMORY_CACHE :: #config(MLN_ENGINE_MEMORY_CACHE, false)
 FEATURE_FONT_FACE_SHAPER :: #config(MLN_ENGINE_FONT_FACE_SHAPER, true) || FEATURE_SYSTEM_FONTS
 
 // Device system font fallback (CoreText).
-FEATURE_SYSTEM_FONTS :: #config(MLN_ENGINE_SYSTEM_FONTS, true)
+FEATURE_SYSTEM_FONTS :: #config(MLN_ENGINE_SYSTEM_FONTS, ODIN_OS != .JS)
 
 // Built-in `video` source type and platform video players.
 FEATURE_VIDEO :: #config(MLN_BUILTINS_VIDEO, true)

@@ -1,0 +1,126 @@
+// Instantiates a WebAssembly module that Odin's compiler built for js_wasm64p32,
+// in a page, a Web Worker or Node, and gives it what every such module imports:
+// `odin_env`, which Odin's own packages call, and `mln_math`, the functions of
+// support/math_js.odin.
+//
+// In such a module an `int` is a 64-bit integer, which JavaScript sees as a
+// `BigInt`, and a pointer a 32-bit one. So an Odin string arrives as a pointer
+// and a `BigInt`. Procedures meant for JavaScript take `i32` and `f64` instead.
+
+// An instance and its memory.
+export class Module {
+  // The module's exports, once it is instantiated.
+  exports = null;
+  #bytes = new Uint8Array(0);
+
+  // The module's memory as it is now. An array over it, this one and what
+  // `bytes` returns, is empty once the memory has grown, as it may in any call
+  // into the module: don't keep one across a call.
+  get memory() {
+    if (this.#bytes.length === 0) this.#bytes = new Uint8Array(this.exports.memory.buffer);
+    return this.#bytes;
+  }
+
+  // The `size` bytes at `pointer`.
+  bytes(pointer, size) {
+    const start = Number(pointer) >>> 0;
+    return this.memory.subarray(start, start + Number(size));
+  }
+
+  // The UTF-8 text of `size` bytes at `pointer`.
+  text(pointer, size) {
+    return new TextDecoder().decode(this.bytes(pointer, size));
+  }
+}
+
+// Compiles and instantiates the module in `source`: its bytes, a `Response`, a
+// promise of one, or a `WebAssembly.Module`. Then runs its `main`.
+//
+// Each of `imports` is a function that takes the `Module` and returns an object
+// of import modules, as engine/web.js's `engineImports`. `print` gets each line
+// that the module writes to its standard output (1) and error (2); without it,
+// the console does.
+export async function start(source, { imports = [], print = printToConsole } = {}) {
+  const module = new Module();
+  const given = Object.assign({}, odinImports(module, print), ...imports.map((made) => made(module)));
+  module.exports = (await instantiate(await source, given)).exports;
+  module.exports._start();
+  return module;
+}
+
+async function instantiate(source, imports) {
+  if (source instanceof WebAssembly.Module) return WebAssembly.instantiate(source, imports);
+  if (!(source instanceof Response)) return (await WebAssembly.instantiate(source, imports)).instance;
+  if (!source.ok) throw new Error(`${source.url}: ${source.status} ${source.statusText}`);
+  return (await WebAssembly.instantiateStreaming(source, imports)).instance;
+}
+
+function printToConsole(file, line) {
+  if (file === 2) console.error(line);
+  else console.log(line);
+}
+
+function odinImports(module, print) {
+  // For each file, what was written after its last line end.
+  const files = new Map();
+  const write = (file, pointer, size) => {
+    if (!files.has(file)) files.set(file, { decoder: new TextDecoder(), rest: "" });
+    const state = files.get(file);
+    const lines = (state.rest + state.decoder.decode(module.bytes(pointer, size), { stream: true })).split("\n");
+    state.rest = lines.pop();
+    for (const line of lines) print(file, line);
+  };
+  const { acos, asin, atan, tan, acosh, asinh, cosh, sinh, tanh, expm1, log, log10, log1p, log2, cbrt, atan2, hypot } =
+    Math;
+  return {
+    odin_env: {
+      write,
+      trap() {
+        throw new WebAssembly.RuntimeError("trap");
+      },
+      abort() {
+        throw new WebAssembly.RuntimeError("abort");
+      },
+      rand_bytes: (pointer, size) => void crypto.getRandomValues(module.bytes(pointer, size)),
+      time_now: () => BigInt(Date.now()),
+      tick_now: () => performance.now(),
+      // The event loop's thread can't sleep.
+      time_sleep() {},
+      sqrt: Math.sqrt,
+      sin: Math.sin,
+      cos: Math.cos,
+      pow,
+      fmuladd: (a, b, c) => a * b + c,
+      ln: Math.log,
+      exp: Math.exp,
+      ldexp: (x, exponent) => x * 2 ** exponent,
+    },
+    mln_math: {
+      acos,
+      asin,
+      atan,
+      tan,
+      acosh,
+      asinh,
+      cosh,
+      sinh,
+      tanh,
+      exp2: (x) => 2 ** x,
+      expm1,
+      log,
+      log10,
+      log1p,
+      log2,
+      cbrt,
+      atan2,
+      hypot,
+    },
+  };
+}
+
+// C's `pow`, which is 1 where JavaScript's `**` is NaN: 1 to the power of
+// anything, and -1 to an infinite power.
+function pow(x, power) {
+  if (x === 1 || (x === -1 && Math.abs(power) === Infinity)) return 1;
+  return x ** power;
+}

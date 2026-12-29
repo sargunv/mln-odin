@@ -17,8 +17,9 @@ FEATURE_MLT :: #config(MLN_ENGINE_MLT, true)
 // SQLite: `Offline_Database`, the database file source (the ambient cache
 // and offline regions, under `Resource_Options.cache_path`), the MBTiles
 // file source and offline downloads (`offline`). Without it there are no
-// mbtiles:// URLs, and no cache unless `memory-cache` is on.
-FEATURE_SQLITE_CACHE :: #config(MLN_ENGINE_SQLITE_CACHE, true)
+// mbtiles:// URLs, and no cache unless `memory-cache` is on. Off in the
+// browser, which caches the requests itself.
+FEATURE_SQLITE_CACHE :: #config(MLN_ENGINE_SQLITE_CACHE, ODIN_OS != .JS)
 
 // `Memory_Cache`, an in-memory ambient cache. Unused when `sqlite-cache` is
 // on too.
@@ -35,8 +36,9 @@ FEATURE_BENCH :: #config(MLN_BENCH, false)
 FEATURE_TESTING :: #config(MLN_TESTING, ODIN_TEST)
 
 // The device's fonts, found through CoreText, as font faces for the glyphs
-// that no style font has (text_system_fonts.odin).
-FEATURE_SYSTEM_FONTS :: #config(MLN_ENGINE_SYSTEM_FONTS, true)
+// that no style font has (text_system_fonts.odin). Off in the browser, which
+// has no font files to give.
+FEATURE_SYSTEM_FONTS :: #config(MLN_ENGINE_SYSTEM_FONTS, ODIN_OS != .JS)
 
 // `Stub_File_Source`, the file source that the tests of this package's
 // dependents answer requests with. This package's own tests build it without

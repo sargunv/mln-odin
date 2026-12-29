@@ -913,6 +913,9 @@ engine/video_player.odin	crates/core/engine/src/video/player.rs
 engine/video_slot.odin	crates/core/engine/src/video/slot.rs	
 engine/video_slot_test.odin	crates/core/engine/src/video/slot.rs	
 engine/video_videos.odin	crates/core/engine/src/video/videos.rs	
+engine/web_js.odin	crates/core/engine/src/web/mod.rs	
+engine/web_js.odin	examples/web/src/lib.rs	
+engine/web_pump_js.odin	crates/core/engine/src/web/pump.rs	
 engine/worker.odin	crates/core/engine/src/worker/mod.rs	
 engine/worker_job.odin	crates/core/engine/src/worker/job.rs	
 engine/worker_job_test.odin	crates/core/engine/src/worker/job_test.rs	

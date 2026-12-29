@@ -15,7 +15,7 @@ FEATURE_METAL :: #config(MLN_ENGINE_METAL, true)
 FEATURE_MLT :: #config(MLN_ENGINE_MLT, true)
 
 // SQLite ambient cache, offline regions, and mbtiles:// sources.
-FEATURE_SQLITE_CACHE :: #config(MLN_ENGINE_SQLITE_CACHE, true)
+FEATURE_SQLITE_CACHE :: #config(MLN_ENGINE_SQLITE_CACHE, ODIN_OS != .JS)
 
 // In-memory ambient cache for builds without the SQLite one.
 FEATURE_MEMORY_CACHE :: #config(MLN_ENGINE_MEMORY_CACHE, false)
@@ -25,7 +25,7 @@ FEATURE_MEMORY_CACHE :: #config(MLN_ENGINE_MEMORY_CACHE, false)
 FEATURE_FONT_FACE_SHAPER :: #config(MLN_ENGINE_FONT_FACE_SHAPER, true) || FEATURE_SYSTEM_FONTS
 
 // Device system font fallback (CoreText).
-FEATURE_SYSTEM_FONTS :: #config(MLN_ENGINE_SYSTEM_FONTS, true)
+FEATURE_SYSTEM_FONTS :: #config(MLN_ENGINE_SYSTEM_FONTS, ODIN_OS != .JS)
 
 // The ten built-in MapLibre Style Spec layer types.
 FEATURE_LAYER_BACKGROUND :: #config(MLN_BUILTINS_LAYER_BACKGROUND, true)

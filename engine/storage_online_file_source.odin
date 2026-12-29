@@ -1024,6 +1024,35 @@ online_file_source_with_core_transport :: proc(
 	return source, core
 }
 
+when ODIN_OS == .JS {
+	// A source, a strong reference, whose requests follow `network` and run in
+	// the returned core, with the returned queue, which the caller runs on this
+	// thread with `queue_run_for` until `queue_is_stopped`, then closes; it frees
+	// both. The queue's waker tells the caller when it has tasks, and
+	// `queue_next_deadline` when a retry or a revalidation is due. Takes
+	// ownership of `network`, one strong reference.
+	@(private, require_results)
+	online_file_source_local :: proc(
+		network: ^Network_Status,
+		allocator := context.allocator,
+	) -> (
+		source: ^Online_File_Source,
+		queue_: Online_Queue,
+		core: Online_Core,
+	) {
+		make_core: support.Task(^Online_Core)
+		source, make_core = online_file_source_with_core_transport(
+			network,
+			support.task_from_proc(proc(transport: ^^Http_Transport) {
+					transport^ = default_transport(USER_AGENT)
+				}),
+			allocator,
+		)
+		support.task_run(&make_core, &core)
+		return source, queue_clone(&source.queue), core
+	}
+}
+
 when ODIN_TEST || FEATURE_BENCH {
 	// A source, a strong reference, whose core the caller runs on its own
 	// thread, with the returned queue, whose transfers go to `transport` and
@@ -1101,8 +1130,13 @@ online_file_source_is_running :: proc(self: ^Online_File_Source) -> bool {
 			return true
 		}
 	}
-	sync.guard(&self.thread_mutex)
-	return self.thread != nil
+	when ODIN_OS == .JS {
+		// The page's one thread runs it (`online_file_source_local`).
+		return true
+	} else {
+		sync.guard(&self.thread_mutex)
+		return self.thread != nil
+	}
 }
 
 // Stops the source, as its last release does, for an owner that must know its

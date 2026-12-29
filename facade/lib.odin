@@ -66,7 +66,7 @@
 // `mln_gfx.set_directory` moves the directory or turns the cache off.
 //
 // The `sqlite-cache` feature (`-define:MLN_ENGINE_SQLITE_CACHE`), on by
-// default, gives a `Context` its cache database: the ambient cache, offline
+// default but in browsers, which don't have it, gives a `Context` its cache database: the ambient cache, offline
 // regions and `mbtiles://` sources. An app that doesn't need the cache database
 // can turn the feature off:
 //

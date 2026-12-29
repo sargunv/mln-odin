@@ -147,6 +147,15 @@ when HAS_MEMORY_CACHE {
 	Context_Inner_Memory_Cache :: struct {}
 }
 
+// The type of `Context_Inner.pool_guard`, which only a page's context has.
+when ODIN_OS == .JS {
+	@(private = "file")
+	Context_Inner_Pool_Guard :: Pump_Pool_Guard
+} else {
+	@(private = "file")
+	Context_Inner_Pool_Guard :: struct {}
+}
+
 // What a `Context`'s handles share. What the context makes later comes from
 // `arc.allocator` too, on whichever thread first uses it. A field that is made
 // on first use has its `sync.Once` before it, and is zero until then.
@@ -156,6 +165,7 @@ Context_Inner :: struct {
 	registry:               ^Registry, // Strong.
 	pool:                   Pool, // Owned.
 	owns_pool:              bool,
+	pool_guard:             Context_Inner_Pool_Guard, // Owned.
 	glyph_cache:            ^Glyph_Cache, // Strong.
 	font_face_engine:       ^Font_Face_Engine, // Strong.
 	resource_options:       Resource_Options, // Owned: from `arc.allocator`.
@@ -197,6 +207,9 @@ context_inner_destroy :: proc(self: ^Context_Inner) {
 	if self.owns_pool {
 		pool_shut_down(&self.pool)
 	}
+	when ODIN_OS == .JS {
+		pump_pool_guard_destroy(&self.pool_guard)
+	}
 	support.arc_release(self.registry)
 	pool_destroy(&self.pool)
 	support.arc_release(self.glyph_cache)
@@ -228,9 +241,12 @@ when !HAS_CACHE_DATABASE {
 	// one.
 	@(private)
 	no_database :: proc() -> mln_style.Error {
-		return mln_style.error_unsupported(
-			"mln-rs was built without its `sqlite-cache` feature, so it has no cache database",
-		)
+		when ODIN_OS == .JS {
+			MESSAGE :: "the browser build has no cache database: the browser caches the requests"
+		} else {
+			MESSAGE :: "mln-rs was built without its `sqlite-cache` feature, so it has no cache database"
+		}
+		return mln_style.error_unsupported(MESSAGE)
 	}
 }
 
@@ -354,10 +370,21 @@ context_build :: proc(
 	if status == nil {
 		status, follows_global_network = network_controller_global().status, true
 	}
+	pool: Pool
+	pool_guard: Context_Inner_Pool_Guard
+	when ODIN_OS == .JS {
+		// The page's one thread runs it, in the pump's slices.
+		pool = pool_local(allocator)
+		pool_set_waker(&pool, pump_waker())
+		pool_guard = pump_add_pool(&pool)
+	} else {
+		pool = pool_make(POOL_THREADS, allocator)
+	}
 	inner := Context_Inner {
 		registry               = registry,
-		pool                   = pool_make(POOL_THREADS, allocator),
+		pool                   = pool,
 		owns_pool              = true,
+		pool_guard             = pool_guard,
 		glyph_cache            = support.arc_create(glyph_cache_default(allocator), glyph_cache_destroy, allocator),
 		font_face_engine       = default_engine(allocator),
 		resource_options       = resource_options,
@@ -668,19 +695,24 @@ context_online :: proc(self: ^Context) -> ^Online_File_Source {
 					}, inner)
 			}
 			allocator := inner.arc.allocator
-			if user_agent, ok := inner.user_agent.?; ok {
-				// Validated in `context_build`.
-				online, err := online_file_source_with_user_agent(
-					support.arc_clone(inner.network_status),
-					user_agent,
-					allocator,
-				)
-				if err == nil {
-					inner.online = online
-					return
+			when ODIN_OS == .JS {
+				// The browser sends its own `User-Agent`.
+				inner.online = pump_online(support.arc_clone(inner.network_status), allocator)
+			} else {
+				if user_agent, ok := inner.user_agent.?; ok {
+					// Validated in `context_build`.
+					online, err := online_file_source_with_user_agent(
+						support.arc_clone(inner.network_status),
+						user_agent,
+						allocator,
+					)
+					if err == nil {
+						inner.online = online
+						return
+					}
 				}
+				inner.online = online_file_source_create(support.arc_clone(inner.network_status), allocator)
 			}
-			inner.online = online_file_source_create(support.arc_clone(inner.network_status), allocator)
 		},
 		self.inner,
 	)

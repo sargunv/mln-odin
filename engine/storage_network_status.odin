@@ -184,9 +184,11 @@ Start_Monitor_Fn :: support.Closure(
 
 // How long the OS monitor keeps running after its last consumer lets go, so
 // that a consumer that comes back soon reuses it instead of having the
-// operating system register a new one.
+// operating system register a new one. The browser's monitor is two event
+// listeners, and its one thread can't wait out a timeout, so it stops as soon
+// as its last consumer lets go.
 @(private = "file")
-IDLE_TIMEOUT :: 5 * time.Second
+IDLE_TIMEOUT :: 0 when ODIN_OS == .JS else 5 * time.Second
 
 @(private)
 Network_Status_Clock_System :: struct {}

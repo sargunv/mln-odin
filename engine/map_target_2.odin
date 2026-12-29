@@ -679,7 +679,9 @@ restore_waker_destroy :: proc(self: ^Restore_Waker) {
 //
 // Requires a `Map_Mode.Static` or `Map_Mode.Tile` map with an attached
 // offscreen target. Waits for asynchronous resources and tiles using a
-// condition variable until the still image finishes or fails.
+// condition variable until the still image finishes or fails. A browser's one
+// thread can't wait: there it fails as unsupported unless everything has loaded
+// already, and `map_request_still_image` serves instead.
 //
 // Returns memory from `allocator`; free it with
 // `mln_style.bitmap_image_destroy`.
@@ -697,6 +699,9 @@ map_render_still :: proc(
 	}
 	target_kind_check_readback(attached.kind) or_return
 	map_request_still_image(self) or_return
+	when ODIN_OS == .JS {
+		return map_render_still_now(self, allocator)
+	}
 
 	signal := support.arc_create(Still_Signal{}, self.allocator)
 	defer support.arc_release(signal)
@@ -752,6 +757,41 @@ map_render_still :: proc(
 			sync.cond_wait(&signal.condvar, &signal.woken_mutex)
 		}
 		signal.woken = false
+	}
+}
+
+when ODIN_OS == .JS {
+	// The still image that was requested, if one frame draws it.
+	@(private = "file")
+	map_render_still_now :: proc(
+		self: ^Map,
+		allocator := context.allocator,
+	) -> (
+		image: mln_style.Premultiplied_Image,
+		err: mln_style.Error,
+	) {
+		map_process_events(self)
+		result, render_err := map_render(self, .If_Changed)
+		frame_result_destroy(&result)
+		if render_err != nil {
+			_, _ = map_take_still_image(self)
+			return {}, render_err
+		}
+		if still_err, ended := map_take_still_image(self); ended {
+			if still_err != nil {
+				return {}, still_err
+			}
+			return map_read_pixels(self, allocator)
+		}
+		err = mln_style.error_unsupported(
+			"blocking render_still cannot wait for asynchronous resources on wasm; use request_still_image",
+		)
+		map_handle_renderer_event(
+			self,
+			Renderer_Event_Resource_Error(mln_style.error_clone(err, support.process_allocator())),
+		)
+		_, _ = map_take_still_image(self)
+		return {}, err
 	}
 }
 
