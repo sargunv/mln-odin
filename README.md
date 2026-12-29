@@ -50,8 +50,9 @@ That is the gate on macOS. The other systems have less:
   the emulator ([Android](#android)). Nothing loads over HTTP there, and there is
   no offline database.
 - **Windows**, on x86-64. The libraries and the C library build, and their tests
-  run. Vulkan is the default and Direct3D 12 is on too, whose render suite ends
-  as mln-rs's does there. No window has shown a map yet. Maps load over HTTP with
+  run. Vulkan is the default and Direct3D 12 is on too. The render suite with
+  Direct3D 12 and the C ABI suite with Vulkan end as mln-rs's do there, test by
+  test. No window has shown a map yet. Maps load over HTTP with
   WinHTTP, fonts are found with DirectWrite, and Windows' own ICU, which came
   with Windows 10 1903, sorts and formats. Each loads as the program runs, as on
   Linux.
@@ -251,7 +252,7 @@ has. Its Python is `python3` there too.
 | `mise run build exe examples/desktop`    | Builds a program, here `target/debug/desktop`                                          |
 | `mise run expression-test`               | The expression suite                                                                   |
 | `mise run render-test -- --output <dir>` | The render and query suites; add `--filter /line-dasharray/ --jobs 0` for some of them |
-| `mise run c-abi-test`                    | Rust's C ABI suite against this C library; `MLN_RENDER_BACKEND=vulkan`, as on Linux    |
+| `mise run c-abi-test`                    | Rust's C ABI suite against this C library; `MLN_RENDER_BACKEND=vulkan`, as elsewhere   |
 | `mise run wgsl-test`                     | Compiles every shader's WGSL in a headless Chrome's WebGPU                             |
 | `mise run wasm-test`                     | Runs the engine as a WebAssembly module, in Node.js and in a headless Chrome's worker  |
 | `mise run webgpu-test`                   | Runs the WebGPU backend's checks in a headless Chrome, and matches maps drawn there    |
@@ -283,8 +284,9 @@ Homebrew's `vulkan-loader` and `molten-vk`, and `vulkan-validationlayers` to
 check the calls. The C ABI suite
 needs CMake, a C23 and C++23 compiler and the Vulkan headers and loader
 (`mise bootstrap packages apply`), and downloads Unity, its test framework, when
-it is first configured. The benchmarks need their map data
-(`mise run bench:fixtures`).
+it is first configured. On Windows it needs clang-cl, which `CC` and `CXX` name,
+Ninja, `VULKAN_SDK` and the environment of Visual Studio's x64 tools. The
+benchmarks need their map data (`mise run bench:fixtures`).
 
 To call the compiler yourself, pass
 `-collection:mln=<absolute path of the repository>` and the flags at the top of

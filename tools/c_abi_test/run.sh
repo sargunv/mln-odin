@@ -1,7 +1,7 @@
 #!/bin/sh
 # Runs the C ABI suite (the cases and exit programs of upstream/tools/c-abi-test)
 # on Metal or Vulkan against one C library: this tree's (ffi/c), which it builds, or a
-# built libmaplibre_native_c.dylib or .so, such as mln-rs's. It configures and builds
+# built libmaplibre_native_c.dylib or .so, or maplibre_native_c.dll, such as mln-rs's. It configures and builds
 # CMakeLists.txt beside this script against it, and runs the suite through the
 # runner beside it, whose output is that of mln-rs's runner byte for byte.
 #
@@ -19,15 +19,18 @@
 #   runner arguments   passed on, such as `--jobs 4`
 #
 # MLN_RENDER_BACKEND names the backend, metal (macOS alone, and its default) or
-# vulkan (Linux's default), which this tree's library is then built with too. ODIN
-# names the compiler of the runner and this tree's library (default odin on PATH).
+# vulkan (Linux's and Windows' default), which this tree's library is then built with
+# too. ODIN names the compiler of the runner and this tree's library (default odin on
+# PATH).
 #
 # Without --compare, it exits non-zero when any case fails or any exit program
 # doesn't pass, as the runner does. Needs CMake 3.25 or later (cmake on PATH,
 # else mise's aqua:Kitware/CMake@4.5.1), a C23 and C++23 compiler, and the
 # Vulkan headers and loader, which the graphics fixtures include and load
 # whatever the backend (`mise bootstrap packages apply` installs them). CMake
-# fetches Unity on the first configure of a build directory.
+# fetches Unity on the first configure of a build directory. On Windows, run it in
+# the shell of Git for Windows with the environment of Visual Studio's x64 tools, with
+# Ninja on PATH, CC and CXX naming clang-cl and VULKAN_SDK the Vulkan SDK.
 set -eu
 
 HERE=$(cd "$(dirname "$0")" && pwd -P)
@@ -79,11 +82,22 @@ done
 library=$1
 shift
 SYSTEM=$(uname -s)
+EXE=""
 case $SYSTEM in
 Darwin) backend=${MLN_RENDER_BACKEND:-metal} ;;
 Linux) backend=${MLN_RENDER_BACKEND:-vulkan} ;;
-*) die "the suite runs on macOS and Linux only" ;;
+MINGW* | MSYS*)
+	SYSTEM=Windows
+	EXE=.exe
+	backend=${MLN_RENDER_BACKEND:-vulkan}
+	;;
+*) die "the suite runs on macOS, Linux and Windows only" ;;
 esac
+# A path as this system's own programs take it.
+native() {
+	if [ "$SYSTEM" = Windows ]; then cygpath -m "$1"; else printf '%s\n' "$1"; fi
+}
+REPO=$(native "$REPO")
 case $backend in
 metal)
 	[ "$SYSTEM" = Darwin ] || die "only macOS has Metal"
@@ -107,9 +121,9 @@ odin) label=$library ;;
 esac
 [ -n "$build_dir" ] || build_dir=${MLN_ODIN_OUT:-$REPO/target}/c-abi-test-$backend-$label
 mkdir -p "$build_dir"
-build_dir=$(cd "$build_dir" && pwd -P)
+build_dir=$(native "$(cd "$build_dir" && pwd -P)")
 
-T=$(mktemp -d "${TMPDIR:-/tmp}/mln-c-abi-test.XXXXXX")
+T=$(native "$(mktemp -d "${TMPDIR:-/tmp}/mln-c-abi-test.XXXXXX")")
 trap 'rm -rf "$T"' EXIT
 trap 'exit 130' INT TERM
 
@@ -125,7 +139,15 @@ if [ "$label" = odin ]; then
 	exports=$REPO/ffi/c/exports_generated.txt
 	[ -f "$exports" ] || die "no export list $exports (run the generators)"
 	mkdir -p "$build_dir/lib"
-	if [ "$SYSTEM" = Darwin ]; then
+	how=-no-entry-point
+	if [ "$SYSTEM" = Windows ]; then
+		library=$build_dir/lib/maplibre_native_c.dll
+		# The link fails for a name that the library lacks. The library keeps its entry
+		# point and takes Microsoft's linker, as in build.sh.
+		{ echo EXPORTS && sed 's/^_//' "$exports"; } >"$T/exports.def"
+		link="/DEF:$T/exports.def /IMPLIB:$library.lib"
+		how=-linker:msvc
+	elif [ "$SYSTEM" = Darwin ]; then
 		library=$build_dir/lib/libmaplibre_native_c.dylib
 		link="-Wl,-exported_symbols_list,$exports -Wl,-install_name,@rpath/libmaplibre_native_c.dylib"
 		LC_ALL=C sort "$exports" >"$T/exports.txt"
@@ -137,21 +159,33 @@ if [ "$label" = odin ]; then
 		link="-Wl,--version-script=$T/exports.map -Wl,-soname,libmaplibre_native_c.so"
 	fi
 	# shellcheck disable=SC2086
-	"$ODIN" build "$REPO/ffi/c" $defines -build-mode:dll -no-entry-point -no-rpath -o:speed -use-separate-modules \
+	"$ODIN" build "$REPO/ffi/c" $defines -build-mode:dll $how -no-rpath -o:speed -use-separate-modules \
 		-disable-assert "-collection:mln=$REPO" -out:"$library" \
 		-extra-linker-flags:"$link"
 	# The header functions, no more and no fewer.
-	if [ "$SYSTEM" = Darwin ]; then nm -gU "$library"; else nm -D --defined-only "$library"; fi |
-		awk '{print $3}' | LC_ALL=C sort >"$T/exported.txt"
-	if ! diff "$T/exports.txt" "$T/exported.txt" >"$T/exports.diff"; then
-		cat "$T/exports.diff" >&2
-		die "$library does not export exactly $exports"
+	if [ "$SYSTEM" != Windows ]; then
+		if [ "$SYSTEM" = Darwin ]; then nm -gU "$library"; else nm -D --defined-only "$library"; fi |
+			awk '{print $3}' | LC_ALL=C sort >"$T/exported.txt"
+		if ! diff "$T/exports.txt" "$T/exported.txt" >"$T/exports.diff"; then
+			cat "$T/exports.diff" >&2
+			die "$library does not export exactly $exports"
+		fi
 	fi
 fi
 [ -f "$library" ] || die "no library $library"
+library=$(native "$library")
+configure=""
+if [ "$SYSTEM" = Windows ]; then
+	# Where the suite and the exit programs find the library. CMake's default
+	# generator there writes Visual Studio's projects, which take no other compiler.
+	export PATH="$(cygpath -u "$(dirname "$library")"):$PATH" CMAKE_GENERATOR=Ninja
+	# The library's C runtime.
+	configure="-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL"
+fi
 
 echo "== cmake: the suite against $library"
-cmake -S "$HERE" -B "$build_dir" -DMLN_C_LIBRARY="$library" -DMLN_C_TEST_BACKEND="$backend" >"$T/configure.log" 2>&1 || {
+# shellcheck disable=SC2086
+cmake -S "$REPO/tools/c_abi_test" -B "$build_dir" $configure -DMLN_C_LIBRARY="$library" -DMLN_C_TEST_BACKEND="$backend" >"$T/configure.log" 2>&1 || {
 	cat "$T/configure.log" >&2
 	die "configuring $build_dir failed"
 }
@@ -159,10 +193,10 @@ cmake --build "$build_dir" --parallel >"$T/build.log" 2>&1 || {
 	cat "$T/build.log" >&2
 	die "building $build_dir failed"
 }
-suite=$build_dir/mln_native_abi_tests
+suite=$build_dir/mln_native_abi_tests$EXE
 
 echo "== odin build tools/c_abi_test (the runner)"
-runner=$build_dir/c-abi-test
+runner=$build_dir/c-abi-test$EXE
 "$ODIN" build "$REPO/tools/c_abi_test" "-collection:mln=$REPO" -out:"$runner"
 
 echo "== the suite"
@@ -178,9 +212,12 @@ fi
 # suffix ` (N ms)` is dropped from failure messages so that runs compare.
 summary=$(grep -E '^[0-9]+ cases in [0-9]+ files: ' "$T/run.log" | tail -n 1) ||
 	die "the runner reported no summary (status $status)"
-"$suite" -l | sed -n 's#^tests/native/\([^:]*:..*\)$#\1#p' | LC_ALL=C sort -u >"$T/cases.txt"
+"$suite" -l | tr -d '\r' | sed -n 's#^tests/native/\([^:]*:..*\)$#\1#p' | LC_ALL=C sort -u >"$T/cases.txt"
 for program in "$build_dir/exit"/*; do
-	[ -f "$program" ] && [ -x "$program" ] && echo "exit/$(basename "$program").c"
+	[ -f "$program" ] && [ -x "$program" ] || continue
+	# The linker writes others beside a program of Windows'.
+	[ "$SYSTEM" != Windows ] || [ "${program%.exe}" != "$program" ] || continue
+	echo "exit/$(basename "$program" "$EXE").c"
 done | LC_ALL=C sort >"$T/exit.txt"
 listed=$(wc -l <"$T/cases.txt" | tr -d ' ')
 reported=${summary%% cases in *}

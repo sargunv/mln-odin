@@ -6,6 +6,12 @@
 # beside this file builds a library, configures this with it and runs the
 # suite through this directory's runner.
 cmake_minimum_required(VERSION 3.25)
+# The shell of Git for Windows has a link of its own before Microsoft's on PATH.
+if(DEFINED ENV{VCToolsInstallDir})
+  cmake_path(SET MSVC_LINKER NORMALIZE
+             "$ENV{VCToolsInstallDir}/bin/HostX64/x64/link.exe")
+  set(CMAKE_LINKER "${MSVC_LINKER}" CACHE FILEPATH "Microsoft's linker")
+endif()
 project(mln_c_abi_test C CXX)
 
 set(MLN_C_LIBRARY "" CACHE FILEPATH "The C library's shared library")
@@ -22,6 +28,12 @@ if(NOT MLN_C_TEST_BACKEND MATCHES "^(metal|vulkan|opengl)$")
 endif()
 if(MLN_C_TEST_BACKEND STREQUAL "metal" AND NOT APPLE)
   message(FATAL_ERROR "MLN_C_TEST_BACKEND metal needs an Apple platform")
+endif()
+if(MLN_C_TEST_BACKEND STREQUAL "opengl" AND WIN32)
+  message(FATAL_ERROR "MLN_C_TEST_BACKEND opengl needs EGL")
+endif()
+if(WIN32 AND DEFINED ENV{VULKAN_SDK})
+  list(APPEND CMAKE_PREFIX_PATH "$ENV{VULKAN_SDK}")
 endif()
 
 # The files of mln-rs, whose ffi/c headers and tools/c-abi-test sources the
@@ -40,7 +52,12 @@ find_package(Threads REQUIRED)
 # The graphics fixtures include the Vulkan headers and load the Vulkan loader
 # whatever the backend.
 find_path(VULKAN_INCLUDE_DIR vulkan/vulkan_core.h REQUIRED)
-find_library(VULKAN_LOADER_LIBRARY NAMES vulkan vulkan.1 REQUIRED)
+find_library(VULKAN_LOADER_LIBRARY NAMES vulkan vulkan.1 vulkan-1 REQUIRED)
+# What the fixtures load: on Windows the library is the loader's import library.
+set(VULKAN_LOADER "${VULKAN_LOADER_LIBRARY}")
+if(WIN32)
+  set(VULKAN_LOADER "vulkan-1.dll")
+endif()
 # The OpenGL cases make EGL contexts and GL textures of their own.
 if(MLN_C_TEST_BACKEND STREQUAL "opengl")
   find_path(EGL_INCLUDE_DIR EGL/egl.h REQUIRED)
@@ -61,6 +78,7 @@ add_library(maplibre_native_c SHARED IMPORTED)
 set_target_properties(
   maplibre_native_c
   PROPERTIES IMPORTED_LOCATION "${MLN_C_LIBRARY}"
+             IMPORTED_IMPLIB "${MLN_C_LIBRARY}.lib"
              IMPORTED_NO_SONAME TRUE
              INTERFACE_INCLUDE_DIRECTORIES "${MLN_C_INCLUDE_DIR}")
 
@@ -107,6 +125,9 @@ endif()
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   list(APPEND ACTIVE_TAGS wayland linux icu)
 endif()
+if(WIN32)
+  list(APPEND ACTIVE_TAGS windows icu)
+endif()
 
 file(GLOB_RECURSE all_sources RELATIVE "${TESTS_DIR}/abi" CONFIGURE_DEPENDS
      "${TESTS_DIR}/abi/*.c")
@@ -150,6 +171,10 @@ fetchcontent_declare(
     SHA256=b41a66d45a6b99758fb3202ace6178177014d52fc524bf1f72687d93e9867292
   EXCLUDE_FROM_ALL)
 fetchcontent_makeavailable(unity)
+if(WIN32)
+  # Unity's warnings are errors, and clang-cl's -Wall is every one that it has.
+  set_property(TARGET unity PROPERTY COMPILE_OPTIONS "")
+endif()
 target_compile_definitions(unity PUBLIC UNITY_INCLUDE_CONFIG_H)
 target_include_directories(unity PUBLIC "$<BUILD_INTERFACE:${SUPPORT_DIR}>")
 
@@ -170,7 +195,7 @@ target_include_directories(mln_test_graphics_objects SYSTEM
 target_compile_definitions(
   mln_test_graphics_objects
   PRIVATE MLN_TEST_GRAPHICS_EXPORTS
-          "MLN_TEST_GRAPHICS_VULKAN_LOADER=\"${VULKAN_LOADER_LIBRARY}\"")
+          "MLN_TEST_GRAPHICS_VULKAN_LOADER=\"${VULKAN_LOADER}\"")
 if(MLN_C_TEST_BACKEND STREQUAL "opengl")
   target_compile_definitions(
     mln_test_graphics_objects
@@ -236,7 +261,9 @@ target_link_libraries(
           "${VULKAN_LOADER_LIBRARY}"
           Threads::Threads
           ${CMAKE_DL_LIBS})
-if(NOT APPLE)
+if(WIN32)
+  target_link_libraries(mln_native_abi_tests PRIVATE ws2_32 gdi32 opengl32)
+elseif(NOT APPLE)
   target_link_options(mln_native_abi_tests PRIVATE "LINKER:--allow-shlib-undefined")
 endif()
 
@@ -265,7 +292,7 @@ foreach(program IN LISTS exit_programs)
                RUNTIME_OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/exit")
   target_link_libraries(${target} PRIVATE maplibre_native_c
                                           mln_test_graphics_objects Threads::Threads)
-  if(NOT APPLE)
+  if(NOT APPLE AND NOT WIN32)
     target_link_options(${target} PRIVATE "LINKER:--allow-shlib-undefined")
   endif()
 endforeach()
