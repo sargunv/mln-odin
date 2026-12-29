@@ -1198,6 +1198,16 @@ gfx/types.odin	crates/core/gfx/src/types.rs
 gfx/util_hash.odin	crates/core/gfx/src/util_hash.rs	
 gfx/video.odin	crates/core/gfx/src/video.rs	
 gfx/video_test.odin	crates/core/gfx/src/video.rs	
+gfx/webgpu.odin	crates/core/gfx/src/webgpu/mod.rs	
+gfx/webgpu_bundles.odin	crates/core/gfx/src/webgpu/bundles.rs	
+gfx/webgpu_bundles_test.odin	crates/core/gfx/src/webgpu/bundles.rs	
+gfx/webgpu_declaration.odin	crates/core/gfx/src/webgpu/declaration.rs	
+gfx/webgpu_declaration_test.odin	crates/core/gfx/src/webgpu/declaration.rs	
+gfx/webgpu_mipmaps.odin	crates/core/gfx/src/webgpu/mipmaps.rs	
+gfx/webgpu_prelude.odin	crates/core/gfx/src/webgpu/prelude.rs	
+gfx/webgpu_test.odin	crates/core/gfx/src/webgpu/mod.rs	
+gfx/webgpu_wgsl_preprocessor.odin	crates/core/gfx/src/webgpu/wgsl_preprocessor.rs	
+gfx/webgpu_wgsl_preprocessor_test.odin	crates/core/gfx/src/webgpu/wgsl_preprocessor.rs	
 gfx/window.odin	crates/core/gfx/src/window.rs	
 plugin_sdk/backend.odin	crates/plugin-sdk/src/backend.rs	
 plugin_sdk/error.odin	crates/plugin-sdk/src/error.rs	

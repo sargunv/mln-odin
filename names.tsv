@@ -3305,9 +3305,9 @@ mln_runtime[test:integration]::video_sources::a_rejected_frame_fails_each_still_
 mln_runtime[test:integration]::video_sources::a_hidden_video_lets_a_still_finish	test	ffi/runtime/tests/integration	video_sources.odin	video_sources__a_hidden_video_lets_a_still_finish	rust
 mln_runtime[test:integration]::video_sources::a_still_image_waits_for_the_frame_that_replaces_a_refused_one	test	ffi/runtime/tests/integration	video_sources.odin	video_sources__a_still_image_waits_for_the_frame_that_replaces_a_refused_one	rust
 mln_runtime[test:integration]::video_sources::pixel_buffers::a_pixel_buffer_of_each_format_draws_in_place	test	ffi/runtime/tests/integration	video_sources.odin	video_sources__pixel_buffers__a_pixel_buffer_of_each_format_draws_in_place	rust
-mln_gfx::webgpu::declaration::a_union_stride_pads_the_block_to_it	test	gfx	-	-	dropped: in a file out of scope (dialect:wgsl)
-mln_gfx::webgpu::tests::clamp_size_to_limit_scales_proportionally_and_preserves_bounds	test	gfx	-	-	dropped: in a file out of scope (dialect:wgsl)
-mln_gfx::webgpu::wgsl_preprocessor::tests::blocks_keep_their_lines_by_the_defines	test	gfx	-	-	dropped: in a file out of scope (dialect:wgsl)
+mln_gfx::webgpu::declaration::a_union_stride_pads_the_block_to_it	test	gfx	webgpu_declaration_test.odin	webgpu__declaration__a_union_stride_pads_the_block_to_it	rust
+mln_gfx::webgpu::tests::clamp_size_to_limit_scales_proportionally_and_preserves_bounds	test	gfx	webgpu_test.odin	webgpu__tests__clamp_size_to_limit_scales_proportionally_and_preserves_bounds	rust
+mln_gfx::webgpu::wgsl_preprocessor::tests::blocks_keep_their_lines_by_the_defines	test	gfx	webgpu_wgsl_preprocessor_test.odin	webgpu__wgsl_preprocessor__tests__blocks_keep_their_lines_by_the_defines	rust
 mln_gfx::disk_cache::tests::stored_entries_load_under_their_key	test	gfx	disk_cache_test.odin	disk_cache__tests__stored_entries_load_under_their_key	rust
 mln_gfx::disk_cache::tests::a_store_replaces_the_entry	test	gfx	disk_cache_test.odin	disk_cache__tests__a_store_replaces_the_entry	rust
 mln_gfx::disk_cache::tests::missing_entries_and_other_keys_miss	test	gfx	disk_cache_test.odin	disk_cache__tests__missing_entries_and_other_keys_miss	rust

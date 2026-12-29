@@ -9,10 +9,9 @@ package mln_gfx
 // A program's shaders for each backend, and the defines of the
 // variants that the text alone tells apart.
 //
-// It is built from `SOURCES_NONE` with a setter for each language, which
-// keeps the text only where the language's feature is on. A backend
-// requires the source or modules for its own language. Every pointer and
-// slice is Borrowed: static.
+// `sources_make`, and a setter for each language, keep the text only where the
+// language's feature is on. A backend requires the source or modules for its
+// own language. Every pointer and slice is Borrowed: static.
 Sources :: struct {
 	wgsl:    ^Wgsl_Source,
 	msl:     ^Msl_Source,
@@ -42,6 +41,17 @@ SOURCES_GLSL_ES_ENABLED :: FEATURE_GLSL_ES
 
 // No text in any language.
 SOURCES_NONE :: Sources{}
+
+// The sources given, each where its language's feature is on, and `defines` as
+// the defines that the text tests.
+@(require_results)
+sources_make :: proc "contextless" (
+	wgsl: ^Wgsl_Source = nil,
+	msl: ^Msl_Source = nil,
+	defines: []string = nil,
+) -> Sources {
+	return sources_defines(sources_wgsl(sources_msl(SOURCES_NONE, msl), wgsl), defines)
+}
 
 // It, with `source` as its WGSL where the `wgsl` feature is on.
 @(require_results)
