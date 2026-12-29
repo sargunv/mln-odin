@@ -1,5 +1,6 @@
 #+build !darwin
 #+build !js
+#+build !windows
 #+build !linux, linux:android
 package mln_engine
 

@@ -6,7 +6,7 @@ import "mln:support"
 //
 // Each target watches the operating system's network path, routing table, or
 // connectivity callbacks and reports `Status.Online` or `Status.Offline` to
-// `Network_Controller`. There is one monitor, for Apple platforms.
+// `Network_Controller`. A platform without a monitor here counts as online.
 
 // A running OS network reachability monitor.
 //

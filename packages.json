@@ -827,6 +827,7 @@
       "sys/dwrite",
       "sys/fontconfig",
       "sys/icu",
+      "sys/iphlpapi",
       "sys/platform",
       "sys/sqlite3",
       "sys/web",
