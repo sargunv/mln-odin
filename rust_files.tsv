@@ -157,6 +157,8 @@ backends/vulkan/descriptor_set.odin	crates/backends/vulkan/src/descriptor_set.rs
 backends/vulkan/device.odin	crates/backends/vulkan/src/device.rs	
 backends/vulkan/device_host.odin	crates/backends/vulkan/src/device.rs	
 backends/vulkan/device_test.odin	crates/backends/vulkan/src/device.rs	
+backends/vulkan/dxgi_stub.odin	crates/backends/vulkan/src/win32.rs	
+backends/vulkan/dxgi_windows.odin	crates/backends/vulkan/src/win32.rs	
 backends/vulkan/exported_memory.odin	crates/backends/vulkan/src/exported_target.rs	
 backends/vulkan/exported_target.odin	crates/backends/vulkan/src/exported_target.rs	
 backends/vulkan/gpu.odin	crates/backends/vulkan/src/gpu.rs	

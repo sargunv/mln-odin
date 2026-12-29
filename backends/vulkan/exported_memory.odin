@@ -8,12 +8,13 @@ import "mln:support"
 import "mln:sys/platform"
 import vk "vendor:vulkan"
 
-// Images whose memory the library allocates and exports to the host: as dmabufs
-// with a DRM format modifier, or as opaque file descriptors for another API of the
-// same driver.
+// Images whose memory the library shares with the host: as dmabufs with a DRM format
+// modifier, as opaque file descriptors for another API of the same driver, or as D3D11
+// textures on Windows.
 //
 // Each image has memory of its own (a dedicated allocation), which the exported
-// file descriptor names.
+// file descriptor names, or which is that of a D3D11 texture that the device imports
+// (dxgi_windows.odin).
 
 @(private = "file")
 DMA_BUF_USAGE :: vk.ImageUsageFlags{.COLOR_ATTACHMENT, .SAMPLED}
@@ -21,6 +22,11 @@ DMA_BUF_USAGE :: vk.ImageUsageFlags{.COLOR_ATTACHMENT, .SAMPLED}
 OPAQUE_FD_USAGE :: vk.ImageUsageFlags{.COLOR_ATTACHMENT, .SAMPLED, .TRANSFER_SRC}
 @(private = "file")
 OPAQUE_FD_FORMAT :: vk.Format.R8G8B8A8_UNORM
+// The usage and format of a D3D11 texture's image, the format `DXGI_FORMAT_B8G8R8A8_UNORM`'s.
+@(private = "file")
+DXGI_USAGE :: DMA_BUF_USAGE
+@(private = "file")
+DXGI_IMAGE_FORMAT :: vk.Format.B8G8R8A8_UNORM
 // The usage of depth images.
 @(private = "file")
 DEPTH_USAGE :: vk.ImageUsageFlags{.DEPTH_STENCIL_ATTACHMENT, .SAMPLED, .TRANSFER_SRC}
@@ -35,6 +41,7 @@ dma_buf_vk_format :: proc(fourcc: u32) -> vk.Format {
 Export_Layout :: union #no_nil {
 	Export_Layout_Opaque_Fd,
 	Export_Layout_Dma_Buf,
+	Export_Layout_Dxgi,
 }
 @(private)
 Export_Layout_Opaque_Fd :: struct {}
@@ -46,6 +53,9 @@ Export_Layout_Dma_Buf :: struct {
 	modifiers:    []u64,
 	plane_counts: []u32,
 }
+// The memory of a D3D11 texture.
+@(private)
+Export_Layout_Dxgi :: struct {}
 
 @(private)
 @(require_results)
@@ -55,8 +65,30 @@ export_layout_format :: proc(self: Export_Layout) -> vk.Format {
 		return OPAQUE_FD_FORMAT
 	case Export_Layout_Dma_Buf:
 		return dma_buf_vk_format(layout.fourcc)
+	case Export_Layout_Dxgi:
+		return DXGI_IMAGE_FORMAT
 	}
 	return .UNDEFINED
+}
+
+// How the images of a layout are shared, and the usage that they all have.
+@(private = "file")
+@(require_results)
+export_layout_sharing :: proc(
+	self: Export_Layout,
+) -> (
+	handle_type: vk.ExternalMemoryHandleTypeFlag,
+	usage: vk.ImageUsageFlags,
+) {
+	switch _ in self {
+	case Export_Layout_Opaque_Fd:
+		return .OPAQUE_FD, OPAQUE_FD_USAGE
+	case Export_Layout_Dma_Buf:
+		return .DMA_BUF_EXT, DMA_BUF_USAGE
+	case Export_Layout_Dxgi:
+		return .D3D11_TEXTURE, DXGI_USAGE
+	}
+	return
 }
 
 // Every modifier that the device has for images of `format`. Temp-allocated.
@@ -96,14 +128,15 @@ device_modifiers :: proc(device: ^Device, format: vk.Format) -> []vk.DrmFormatMo
 }
 
 // Whether the device exports an image of `format` and `usage` in memory of
-// `handle_type`, with `modifier` for a dmabuf.
+// `handle_type`, with `modifier` for a dmabuf, or imports it where `feature` says so.
 @(private = "file")
-exports :: proc(
+shares :: proc(
 	device: ^Device,
 	format: vk.Format,
 	usage: vk.ImageUsageFlags,
 	handle_type: vk.ExternalMemoryHandleTypeFlag,
 	modifier: Maybe(u64) = nil,
+	feature := vk.ExternalMemoryFeatureFlag.EXPORTABLE,
 ) -> bool {
 	external_info := vk.PhysicalDeviceExternalImageFormatInfo {
 		sType      = .PHYSICAL_DEVICE_EXTERNAL_IMAGE_FORMAT_INFO,
@@ -137,7 +170,7 @@ exports :: proc(
 	}
 	shared := device.shared
 	result := shared.instance.GetPhysicalDeviceImageFormatProperties2(shared.physical_device, &info, &properties)
-	return result == .SUCCESS && .EXPORTABLE in external.externalMemoryProperties.externalMemoryFeatures
+	return result == .SUCCESS && feature in external.externalMemoryProperties.externalMemoryFeatures
 }
 
 // The layout of dmabufs that the device renders and exports, of the first fourcc
@@ -159,7 +192,7 @@ dma_buf_layout :: proc(
 		format := dma_buf_vk_format(candidate.fourcc)
 		for modifier in device_modifiers(device, format) {
 			if modifier.drmFormatModifier == candidate.modifier {
-				return exports(device, format, DMA_BUF_USAGE, .DMA_BUF_EXT, candidate.modifier)
+				return shares(device, format, DMA_BUF_USAGE, .DMA_BUF_EXT, candidate.modifier)
 			}
 		}
 		return false
@@ -183,14 +216,13 @@ dma_buf_layout :: proc(
 	return layout, true
 }
 
-// The kinds that `device` exports, found by exporting an image of each that it
-// says it exports.
+// The kinds that `device` shares its images in, found by sharing an image of each that
+// it says it shares.
 @(private)
 @(require_results)
 probe_export_kinds :: proc(device: ^Device) -> (kinds: mln_gfx.Export_Kinds) {
 	extent := vk.Extent2D{1, 1}
-	if .External_Memory_Fd in device.shared.features &&
-	   exports(device, OPAQUE_FD_FORMAT, OPAQUE_FD_USAGE, .OPAQUE_FD) {
+	if .External_Memory_Fd in device.shared.features && shares(device, OPAQUE_FD_FORMAT, OPAQUE_FD_USAGE, .OPAQUE_FD) {
 		memory, err := exported_memory_make(device, extent, Export_Layout_Opaque_Fd{})
 		if err == nil {
 			exported_memory_destroy(&memory)
@@ -223,6 +255,21 @@ probe_export_kinds :: proc(device: ^Device) -> (kinds: mln_gfx.Export_Kinds) {
 					{"error", err.message},
 				)
 			}
+		}
+	}
+	if .External_Memory_Win32 in device.shared.features &&
+	   shares(device, DXGI_IMAGE_FORMAT, DXGI_USAGE, .D3D11_TEXTURE, feature = .IMPORTABLE) {
+		memory, err := exported_memory_make(device, extent, Export_Layout_Dxgi{})
+		if err == nil {
+			exported_memory_destroy(&memory)
+			kinds += {.Dxgi_Shared_Handle}
+		} else {
+			support.log_event(
+				.Info,
+				LOG_TARGET_RENDER,
+				"The Vulkan device shares no D3D11 textures",
+				{"error", err.message},
+			)
 		}
 	}
 	return
@@ -265,7 +312,7 @@ depth_format :: proc(device: ^Device, exported: bool) -> (format: vk.Format, ok:
 		format = depth_vk_format(candidate)
 		if candidate in supported &&
 		   .SAMPLED_IMAGE in device_optimal_features(device, format) &&
-		   (!exported || exports(device, format, DEPTH_USAGE, .OPAQUE_FD)) {
+		   (!exported || shares(device, format, DEPTH_USAGE, .OPAQUE_FD)) {
 			return format, true
 		}
 	}
@@ -466,7 +513,9 @@ depth_memory_destroy :: proc(self: ^Depth_Memory) {
 @(private)
 Exported_Memory :: struct {
 	using objects: Dedicated_Image,
-	export:        mln_gfx.Exported_Image, // Owned.
+	// The D3D11 texture whose memory the image has, if it has one's.
+	texture:       Shared_Texture, // Owned.
+	export:        mln_gfx.Exported_Image, // Owned; its NT handle is `texture`'s.
 }
 
 // `extra_usage` adds to the usage that images of `layout` have.
@@ -489,7 +538,7 @@ exported_memory_make :: proc(
 	}
 	format := export_layout_format(layout)
 	dma_buf, is_dma_buf := layout.(Export_Layout_Dma_Buf)
-	handle_type: vk.ExternalMemoryHandleTypeFlag = .DMA_BUF_EXT if is_dma_buf else .OPAQUE_FD
+	handle_type, usage := export_layout_sharing(layout)
 	external := vk.ExternalMemoryImageCreateInfo {
 		sType       = .EXTERNAL_MEMORY_IMAGE_CREATE_INFO,
 		handleTypes = {handle_type},
@@ -499,7 +548,7 @@ exported_memory_make :: proc(
 		drmFormatModifierCount = u32(len(dma_buf.modifiers)),
 		pDrmFormatModifiers    = raw_data(dma_buf.modifiers),
 	}
-	info := image_info_2d(extent, format, (DMA_BUF_USAGE if is_dma_buf else OPAQUE_FD_USAGE) + extra_usage)
+	info := image_info_2d(extent, format, usage + extra_usage)
 	info.pNext = &external
 	if is_dma_buf {
 		external.pNext = &modifiers
@@ -546,6 +595,11 @@ exported_memory_make :: proc(
 
 	requirements: vk.MemoryRequirements
 	vulkan.GetImageMemoryRequirements(vulkan.handle, memory.image, &requirements)
+	if _, is_dxgi := layout.(Export_Layout_Dxgi); is_dxgi {
+		exported_memory_import_dxgi(&memory, device, extent, requirements) or_return
+		dedicated_image_create_view(&memory.objects, format, {.COLOR}, "a") or_return
+		return memory, nil
+	}
 	linear := is_dma_buf && modifier == mln_gfx.DRM_FORMAT_MOD_LINEAR
 	type_index, type_found := memory_type(requirements.memoryTypeBits, device_memory_properties(device), linear)
 	if !type_found {
@@ -592,6 +646,7 @@ exported_memory_destroy :: proc(self: ^Exported_Memory) {
 		mln_gfx.exported_image_destroy(&self.export)
 	}
 	dedicated_image_destroy(&self.objects)
+	shared_texture_destroy(&self.texture)
 	self^ = {}
 }
 

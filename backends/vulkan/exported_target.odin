@@ -167,6 +167,8 @@ vulkan_exporter_make :: proc(
 		exporter.layout = layout
 	case .Opaque_Fd:
 		exporter.layout = Export_Layout_Opaque_Fd{}
+	case .Dxgi_Shared_Handle:
+		exporter.layout = Export_Layout_Dxgi{}
 	case:
 		return {}, mln_gfx.error_unsupportedf("the Vulkan device exports no %s", mln_gfx.export_kind_debug_names[kind])
 	}

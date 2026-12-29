@@ -284,6 +284,51 @@ exported__win32__a_dxgi_ring_hands_frames_over_with_d3d12_fences :: proc(t: ^tes
 	}
 }
 
+// A device that waits for the host's D3D12 fences may signal none of its own, as
+// drivers import a fence into a timeline and export no timeline as one. Its frames
+// are finished ones, and each texture comes back with a value of the host's fence,
+// which the next frame into it waits for.
+@(test)
+port__exported__win32__a_dxgi_ring_takes_textures_back_with_the_hosts_d3d12_fence :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	context.allocator = support.process_allocator()
+	for exporting in dxgi_devices() {
+		device := exporting.device
+		plan := mln_engine.target_device_export_sync_kinds(&device)
+		if .D3d12_Fence not_in plan.consumer {
+			fmt.eprintfln("skipped: the %v device takes no D3D12 fences", mln_engine.target_device_backend(&device))
+			mln_engine.target_device_destroy(&device)
+			continue
+		}
+		host_ := host_make(exporting.luid)
+		defer host_destroy(&host_)
+		runtime_ := support_runtime_()
+		defer test_runtime_destroy(&runtime_)
+		map_ := red_map(&runtime_)
+		defer mln_runtime.map_destroy(&map_)
+		session := attach_ok(&map_, ring({.Dxgi_Shared_Handle}), device, mln_gfx.SYNC_KINDS_NONE)
+		capabilities, capabilities_err := mln_runtime.map_render_capabilities(&session)
+		expect_ok(capabilities_err)
+		testing.expect(t, .D3d12_Fence in capabilities.consumer_sync_kinds)
+		reads: ^D3d11_Fence
+		expect_call(host_.device->CreateFence(0, FENCE_SHARED, &fence_uuid, (^rawptr)(&reads)))
+		defer com_release(&reads)
+		reads_handle: win32.HANDLE
+		expect_call(reads->CreateSharedHandle(nil, win32.GENERIC_ALL, nil, &reads_handle))
+		// The detached session let go of it.
+		defer win32.CloseHandle(reads_handle)
+		for token in 1 ..= u64(2 * DEPTH) {
+			frame := render_and_acquire(&session, token)
+			testing.expect_value(t, host_pixel(t, &host_, &frame), BGRA_RED)
+			// The value comes only after the texture is given back.
+			give_back(frame, {kind = .D3d12_Fence, handle = u64(uintptr(reads_handle)), value = token})
+			expect_call(host_.context_->Signal(reads, token))
+			host_.context_->Flush()
+		}
+		detach(&session)
+	}
+}
+
 // Takes ownership of `library`.
 hands_frames_over_with_d3d12_fences :: proc(t: ^testing.T, library: mln_engine.Target_Device, luid: [8]u8) {
 	library := library

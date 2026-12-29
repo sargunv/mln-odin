@@ -15,7 +15,8 @@ port__a_device_exports_in_the_kinds_that_it_says :: proc(t: ^testing.T) {
 	defer finish_device(t, &device)
 	kinds := device_export_kinds(&device)
 	features := device.shared.features
-	testing.expect(t, .External_Memory_Fd in features || kinds == {})
+	testing.expect(t, .External_Memory_Fd in features || .Opaque_Fd not_in kinds)
+	testing.expect(t, .External_Memory_Win32 in features || .Dxgi_Shared_Handle not_in kinds)
 	testing.expect(t, .Dma_Buf in features || .Dma_Buf not_in kinds)
 	testing.expect(t, device_depth_export_kinds(&device) <= kinds)
 }

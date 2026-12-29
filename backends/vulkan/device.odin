@@ -152,6 +152,8 @@ Device_Shared :: struct {
 	memory_win32:            Maybe(Memory_Win32_Device),
 	semaphore_win32:         Maybe(Semaphore_Win32_Device),
 	metal_objects:           Maybe(Metal_Objects_Device),
+	// What makes the D3D11 textures of exported rings.
+	dxgi:                    Dxgi_Device,
 	// The extensions of the library's instance, Borrowed: valid for the life of the
 	// process. A host's instance has those whose functions it looks up.
 	instance_extensions:     Maybe([]string),
@@ -182,6 +184,7 @@ device_shared_destroy :: proc(self: ^Device_Shared) {
 	if self.owned {
 		self.device.DestroyDevice(self.device.handle, nil)
 	}
+	dxgi_device_destroy(&self.dxgi, self.allocator)
 	support.arc_release(self.queue_mutex)
 	for name in self.device_extensions {
 		delete(name, self.allocator)
