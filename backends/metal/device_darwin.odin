@@ -150,7 +150,7 @@ all_devices :: proc() -> ^NS.Array {
 			return NS.Array.alloc()->init()
 		}
 		defer device->release()
-		object := (^NS.Object)(device)
+		object := NS.id(device)
 		return NS.Array.alloc()->initWithObjects(&object, 1)
 	}
 }

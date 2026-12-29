@@ -94,7 +94,8 @@ Observer_Layer_observeValueForKeyPath :: proc(
 		if !value_contains_cg_rect(value) {
 			return
 		}
-		bounds := value->rectValue()
+		bounds: CG.Rect
+		value->getValue_size(&bounds, size_of(bounds))
 
 		// Set `bounds` and `position` so that the new layer is inside the
 		// superlayer.

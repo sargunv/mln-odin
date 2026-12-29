@@ -11,10 +11,9 @@ import "core:time"
 import mln_style "mln:style"
 import "mln:support"
 import "mln:sys/platform"
-import AK "vendor:darwin/AppKit"
 import CA "vendor:darwin/QuartzCore"
 
-// The source on macOS: a `CADisplayLink`.
+// The source on Apple's systems: a `CADisplayLink`.
 //
 // Every pacer's display link runs on one thread that the library starts for
 // them, on a run loop that runs for the rest of the process, so a pacer
@@ -431,14 +430,15 @@ display_link_target_create :: proc(vsyncs: Vsyncs) -> ^Display_Link_Target {
 	return self
 }
 
-// An `NSView` whose window's display a pacer follows.
+// An `NSView` on macOS, or a `UIView` on iOS, whose window's display a pacer
+// follows.
 @(private)
 Display_Link_View :: struct {
 	ns_view: rawptr, // Borrowed: valid during the call that makes the pacer.
 }
 
 // The view, retained (+1). Runs on the main thread.
-@(private = "file")
+@(private)
 display_link_view_retain :: proc(self: Display_Link_View) -> (object: ^NS.Object, err: mln_style.Error) {
 	// The caller's view, which `frame_pacer_for_view`'s contract makes a view.
 	view := (^NS.Object)(self.ns_view)
@@ -449,32 +449,8 @@ display_link_view_retain :: proc(self: Display_Link_View) -> (object: ^NS.Object
 	return view, nil
 }
 
-// What makes the link: the view, whose link follows its window between
-// displays, or the main `NSScreen`. Runs on the main thread, or without
-// a view, on any. Returns a +1 object: the caller releases it.
-@(private = "file")
-display_link_link_owner :: proc(view: Maybe(Display_Link_View)) -> (owner: ^NS.Object, err: mln_style.Error) {
-	if view, ok := view.?; ok {
-		return display_link_view_retain(view)
-	}
-	NO_DISPLAY :: "the system has no display for the pacer to follow"
-	// An array of screens, or nil without a window server.
-	screens := AK.Screen.screens()
-	if screens == nil {
-		return nil, mln_style.error_failed(NO_DISPLAY)
-	}
-	// The main display, or nil.
-	screen := (^NS.Object)(screens->firstObject())
-	if screen == nil {
-		return nil, mln_style.error_failed(NO_DISPLAY)
-	}
-	screen->retain()
-	return screen, nil
-}
-
-// A new display link, paused and at `limit`, that reports to `vsyncs`.
-// macOS's link calls back at its display's highest rate with the default
-// range, and follows the view's window to a display with another. Takes
+// A new display link, paused and at `limit`, that reports to `vsyncs`: one of
+// `display_link_make`, which each of Apple's systems has its own of. Takes
 // ownership of `vsyncs`; free the link with `display_link_link_destroy`.
 @(private = "file")
 display_link_link_make :: proc(
@@ -487,15 +463,7 @@ display_link_link_make :: proc(
 ) {
 	target := display_link_target_create(vsyncs)
 	defer target->release()
-	owner := display_link_link_owner(view) or_return
-	defer owner->release()
-	// macOS 14 added the method to NSView and NSScreen.
-	if !owner->respondsToSelector(intrinsics.objc_find_selector("displayLinkWithTarget:selector:")) {
-		return {}, mln_style.error_unsupported("the frame pacer needs macOS 14 or later")
-	}
-	// The owner is an NSView or an NSScreen, whose methods of this name have
-	// one signature.
-	link = (^AK.Screen)(owner)->displayLinkWithTarget(target, intrinsics.objc_find_selector("vsync:"))
+	link = display_link_make(target, intrinsics.objc_find_selector("vsync:"), view) or_return
 	if link == nil {
 		return {}, mln_style.error_failed("the system has no display for the pacer to follow")
 	}
