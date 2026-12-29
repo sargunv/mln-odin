@@ -367,7 +367,7 @@ pikevm_pike_vm_search_imp :: proc(
 		if input.earliest && hm != nil {
 			break
 		}
-		curr^, next^ = next^, curr^
+		curr, next = next, curr
 		sparse_set_clear(&next.set)
 	}
 	return hm.?

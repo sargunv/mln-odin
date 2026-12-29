@@ -227,9 +227,8 @@ regex_replacen :: proc(re: ^Regex, haystack: string, limit: int, rep: string) ->
 //
 // Returns false when `start > len(haystack)`.
 regex_is_match_at :: proc(re: ^Regex, haystack: string, start: int) -> bool {
-	input := input_span(input_earliest(input_make(haystack), true), {start, len(haystack)}) or_return
-	_, found := meta_regex_search_half(&re.meta, &input)
-	return found
+	input := input_span(input_make(haystack), {start, len(haystack)}) or_return
+	return meta_regex_is_match(&re.meta, input)
 }
 
 // Returns the same as `regex_captures`, but starts the search at the given
