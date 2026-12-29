@@ -20,7 +20,7 @@ let map; // The module's exports, once the map is there and until it fails.
 let frameRequest = 0;
 let frameTimer; // For the animation frame after a time to come.
 let measuring = false;
-let drawnAt = null; // When the animation frame before this one began, if it drew.
+let drawnAt = null; // When the animation frame right before this one began, if it drew.
 // The style's document, fetched while the module compiles, by its URL.
 const preloaded = new Map();
 
@@ -165,6 +165,7 @@ function frame(time) {
     }
     drawnAt = outcome === DRAWN ? time : null;
     schedule(map.map_next_frame());
+    if (frameRequest === 0) drawnAt = null;
   });
 }
 
