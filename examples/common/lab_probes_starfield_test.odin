@@ -55,7 +55,7 @@ parse_f32 :: proc(t: ^testing.T, text: string, loc := #caller_location) -> f32 {
 }
 
 @(test)
-lab__probes__starfield__tests__controls_edit_the_selected_population_and_keep_the_other_stars :: proc(t: ^testing.T) {
+app__demos__starfield__tests__controls_edit_the_selected_population_and_keep_the_other_stars :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	// The style names a source to request, which can outlive the test.
 	context.allocator = support.process_allocator()

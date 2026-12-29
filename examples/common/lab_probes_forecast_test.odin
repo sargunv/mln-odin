@@ -86,7 +86,7 @@ latest :: proc(t: ^testing.T, reader: ^mln_engine.Update_Reader, loc := #caller_
 }
 
 @(test)
-lab__probes__forecast__tests__forecast_publishes_dynamic_frames_without_editing_the_style :: proc(t: ^testing.T) {
+app__demos__forecast__tests__forecast_publishes_dynamic_frames_without_editing_the_style :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context_options: mln_engine.Context_Options
 	context_, context_err := mln_engine.context_with_registry(&context_options, registry())
@@ -146,9 +146,7 @@ lab__probes__forecast__tests__forecast_publishes_dynamic_frames_without_editing_
 
 when HAS_METAL || HAS_VULKAN || HAS_D3D12 {
 	@(test)
-	lab__probes__forecast__tests__a_gpu_map_draws_the_icons_and_pattern_from_one_shared_texture :: proc(
-		t: ^testing.T,
-	) {
+	app__demos__forecast__tests__a_gpu_map_draws_the_icons_and_pattern_from_one_shared_texture :: proc(t: ^testing.T) {
 		testkit.begin(t)
 		when HAS_METAL {
 			device, device_err := mln_mtl.device_make(nil)
@@ -307,7 +305,7 @@ when HAS_METAL || HAS_VULKAN || HAS_D3D12 {
 }
 
 @(test)
-lab__probes__forecast__tests__a_failed_forecast_says_so :: proc(t: ^testing.T) {
+app__demos__forecast__tests__a_failed_forecast_says_so :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context_options: mln_engine.Context_Options
 	context_, context_err := mln_engine.context_with_registry(&context_options, registry())

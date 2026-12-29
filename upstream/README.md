@@ -2,7 +2,7 @@
 
 Files copied unchanged from
 [maplibre/mln-rs](https://github.com/maplibre/mln-rs), the Rust renderer, at
-commit `179d8efe13251b27e5dc6a2ddc615056070b1410`, each at the path that it has
+commit `79a30771c740e5fb99fbc477f9f482293e55d75d`, each at the path that it has
 there. They are under mln-rs's BSD 2-Clause license, [LICENSE.md](LICENSE.md),
 but for those that a `LICENSE-*` file or a README beside them says come from
 elsewhere, under terms of their own.

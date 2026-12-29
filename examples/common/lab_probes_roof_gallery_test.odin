@@ -7,7 +7,7 @@ import "core:testing"
 import "mln:support/testkit"
 
 @(test)
-lab__probes__roof_gallery__tests__the_gallery_shows_every_roof_shape_of_the_style_spec :: proc(t: ^testing.T) {
+app__demos__roof_gallery__tests__the_gallery_shows_every_roof_shape_of_the_style_spec :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	// Sorted, each shape once.
 	shapes := make([dynamic]string, context.temp_allocator)

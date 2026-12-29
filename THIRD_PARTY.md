@@ -128,14 +128,17 @@ Database, © Unicode, Inc., under the Unicode License v3:
 
 `upstream/` is copied from mln-rs, under mln-rs's BSD 2-Clause License but for:
 
-- The fonts in `upstream/crates/core/engine/tests/fixtures` and
-  `upstream/tools/render-test/testdata/assets/glyphs`: Noto Sans, Noto Sans CJK,
-  Noto Sans Khmer, Noto Mono and the like, some of them subsets, under the SIL
-  Open Font License 1.1, as each one's `name` table says.
+- The fonts in `upstream/crates/core/engine/tests/fixtures` that have a `name`
+  table: Noto Sans, Noto Sans CJK, Noto Sans Khmer and Noto Mono, some of them
+  subsets, under the SIL Open Font License 1.1, as each one's table says. The
+  others there and those of the render tests are mln-rs's own, of simple shapes.
 - The night sky images in
   [`upstream/examples/common/assets/starfield`](upstream/examples/common/assets/starfield/README.md),
   which adapt [The Milky Way panorama](https://www.eso.org/public/images/eso0932a/)
   by ESO/S. Brunier, CC BY 4.0.
+- The roads in
+  [`upstream/examples/common/src/app/demos/elevated_streets`](upstream/examples/common/src/app/demos/elevated_streets/README.md),
+  © OpenStreetMap contributors, under the Open Database License 1.0.
 
 mln-rs records no other terms for the tiles, sprites, styles and models there.
 

@@ -61,7 +61,7 @@ lab_tools :: proc(lab: ^Lab) -> Tool_State {
 }
 
 @(test)
-lab__lod__tests__the_controls_set_the_maps_tile_settings_and_the_tile_overlays :: proc(t: ^testing.T) {
+app__lod__tests__the_controls_set_the_maps_tile_settings_and_the_tile_overlays :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context_options: mln_engine.Context_Options
 	context_, context_err := mln_engine.context_with_registry(&context_options, registry())

@@ -30,7 +30,7 @@ detents :: proc(map_: ^mln_engine.Map) -> mln_engine.Camera_Detents {
 }
 
 @(test)
-lab__camera__tests__camera_panel_tabs_configure_limits_and_per_axis_elasticity :: proc(t: ^testing.T) {
+app__camera__tests__camera_panel_tabs_configure_limits_and_per_axis_elasticity :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context_options: mln_engine.Context_Options
 	context_, context_err := mln_engine.context_with_registry(&context_options, registry())

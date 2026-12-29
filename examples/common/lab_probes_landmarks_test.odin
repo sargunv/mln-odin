@@ -77,7 +77,7 @@ specs_destroy :: proc(specs: []string) {
 }
 
 @(test)
-lab__probes__landmarks__tests__parses_assets_and_builds_liberty_layers_with_clip :: proc(t: ^testing.T) {
+app__demos__landmarks__tests__parses_assets_and_builds_liberty_layers_with_clip :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	loaded, err := parse_assets_channel(SAMPLE_ASSETS_JSON, "Open Landmarks; © OpenStreetMap contributors")
 	defer loaded_channel_destroy(&loaded)
@@ -176,7 +176,7 @@ lab__probes__landmarks__tests__parses_assets_and_builds_liberty_layers_with_clip
 }
 
 @(test)
-lab__probes__landmarks__tests__offset_ring_expands_outward_regardless_of_winding :: proc(t: ^testing.T) {
+app__demos__landmarks__tests__offset_ring_expands_outward_regardless_of_winding :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	ccw := [?][2]f64{{2.2940, 48.8580}, {2.2950, 48.8580}, {2.2950, 48.8585}, {2.2940, 48.8585}, {2.2940, 48.8580}}
 	cw := ccw

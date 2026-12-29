@@ -11,7 +11,7 @@ import "mln:support/testkit"
 // 90°W, which is -x in the globe's frame (+x points to 0°N 90°E, +y to
 // the North Pole and +z to 0°N 0°E).
 @(test)
-render__sky_pass__tests__a_viewport_light_turns_with_the_north_orientation :: proc(t: ^testing.T) {
+render__light__tests__a_viewport_light_turns_with_the_north_orientation :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	light := Evaluated_Light {
 		anchor   = mln_style.Light_Anchor_Type.Viewport,

@@ -132,6 +132,7 @@ its sizes are the ones it uses.
 | `micro/draw/heatmap/globe`                   | What does drawing a month's earthquakes over the globe as a heatmap of equal weights cost?                                                              |
 | `micro/draw/heatmap/line`                    | What does drawing the density of a city's roads along their length cost?                                                                                |
 | `micro/draw/heatmap/polygon`                 | What does drawing the density of a city's building footprints with radii set by height cost?                                                            |
+| `micro/draw/heatmap/mixed`                   | What does drawing overlapping storm swaths, tracks and landfalls as a tilted polygon-mode heatmap with data-driven radii cost?                          |
 | `micro/draw/symbol/icon`                     | What does drawing a city's points of interest as icons cost, those that collide hidden?                                                                 |
 | `micro/draw/symbol/text`                     | What does drawing a city's points of interest as haloed labels cost, those that collide hidden?                                                         |
 | `micro/draw/symbol/text-and-icon`            | What does drawing a city's points of interest as haloed labels led by their icon cost, those that collide hidden?                                       |
@@ -590,10 +591,9 @@ drives it, so that it does the same work on every run:
   GeoJSON slicing) runs on a pool without threads, as in the browser:
   `HeadlessMap::load`, `settle` and `render_still` run all of it before each
   frame, so each frame has everything the frames before it asked for, and a map
-  loads in the same steps, in the same order, on every run. A macro scenario's
-  times are therefore the sum of its work, not what a context's four workers
-  would take in parallel. The context takes the pool and the scenario's file
-  source through `mln_engine::Context::with_pool_and_file_source`.
+  loads in the same steps, in the same order, on every run. These scenarios
+  measure how long the work takes on a single thread. The context takes the pool
+  and the file source through `mln_engine::Context::with_pool_and_file_source`.
 - Frames are rendered synchronously with `Map::render(DemandMode::Force)`, at
   the frame clock's time, which `Map::hold_frame_clock` holds instead of the
   system's clock.

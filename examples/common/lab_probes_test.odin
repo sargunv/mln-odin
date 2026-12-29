@@ -102,7 +102,7 @@ sets_projection :: proc(effects: []Lab_Effect, projection: Maybe(string)) -> boo
 }
 
 @(test)
-lab__probes__tests__every_showcase_has_a_unique_id_plain_copy_and_serializable_controls :: proc(t: ^testing.T) {
+app__demos__tests__every_showcase_has_a_unique_id_plain_copy_and_serializable_controls :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	lab := lab_make()
 	defer lab_destroy(&lab)
@@ -312,14 +312,14 @@ lab__probes__tests__runtime_overlay_layers_validate_against_lab_registry :: proc
 }
 
 @(test)
-lab__probes__tests__open_now_default_timestamp_is_wednesday_afternoon :: proc(t: ^testing.T) {
+app__demos__tests__open_now_default_timestamp_is_wednesday_afternoon :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	probe := open_now_probe_default()
 	testing.expect_value(t, open_now_probe_unix_seconds(&probe), DEFAULT_OPENING_HOURS_UNIX_SECONDS)
 }
 
 @(test)
-lab__probes__tests__follow_gesture_options_anchor_zoom_and_rotate_at_camera_center :: proc(t: ^testing.T) {
+app__demos__tests__follow_gesture_options_anchor_zoom_and_rotate_at_camera_center :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	free_ := gesture_options_for_follow(false)
 	testing.expect_value(t, free_.gestures.pinch.zoom_anchor, mln_engine.Gesture_Anchor.Focal_Point)
@@ -357,7 +357,7 @@ follow_value :: proc(t: ^testing.T, lab: ^Lab, loc := #caller_location) -> strin
 }
 
 @(test)
-lab__probes__tests__live_location_ticks_smoothly_and_unlocks_on_pan :: proc(t: ^testing.T) {
+app__demos__tests__live_location_ticks_smoothly_and_unlocks_on_pan :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	context_options: mln_engine.Context_Options
 	context_, context_err := mln_engine.context_with_registry(&context_options, registry())
@@ -701,7 +701,7 @@ layer_position :: proc(
 }
 
 @(test)
-lab__probes__tests__global_atmosphere_plays_concurrent_feeds_scrubs_and_reorders_without_reopening :: proc(
+app__demos__tests__global_atmosphere_plays_concurrent_feeds_scrubs_and_reorders_without_reopening :: proc(
 	t: ^testing.T,
 ) {
 	testkit.begin(t)
@@ -774,7 +774,7 @@ has_extension :: proc(url, extension: string) -> bool {
 }
 
 @(test)
-lab__probes__tests__aerial_video_updates_coordinates_and_scrubs_without_reopening_player :: proc(t: ^testing.T) {
+app__demos__tests__aerial_video_updates_coordinates_and_scrubs_without_reopening_player :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	players := recording_players_create()
 	defer support.arc_release(players)

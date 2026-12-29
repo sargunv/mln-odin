@@ -112,8 +112,23 @@ fn plugins(root: &Path, generate: bool) -> mln_plugin::Result<()> {
         .init(&Host::from_backend(&host("crates/plugins/debug-overlays/src/shader.br")))?;
     mln_debug_overlays::TileBoundariesPlugin::new()
         .init(&Host::from_backend(&host("crates/plugins/debug-overlays/src/shader.br")))?;
-    mln_image_process::ImageProcessPlugin::new()
-        .init(&Host::from_backend(&host("crates/plugins/image-process/src/shader.br")))?;
+    mln_image_process::ImageProcessPlugin::new().init(&Host::from_backend(&PluginHost {
+        defines: &[
+            &[],
+            &["HAS_OPS"],
+            &["HAS_OPS", "HAS_NOISE"],
+            &["KERNEL_BLUR"],
+            &["KERNEL_BLUR", "HAS_OPS"],
+            &["KERNEL_BLUR", "HAS_OPS", "HAS_NOISE"],
+            &["KERNEL_CONVOLVE"],
+            &["KERNEL_CONVOLVE", "HAS_OPS"],
+            &["KERNEL_CONVOLVE", "HAS_OPS", "HAS_NOISE"],
+            &["KERNEL_MORPH"],
+            &["KERNEL_MORPH", "HAS_OPS"],
+            &["KERNEL_MORPH", "HAS_OPS", "HAS_NOISE"],
+        ],
+        ..host("crates/plugins/image-process/src/shader.br")
+    }))?;
     mln_location_puck::LocationPuckPlugin::new()
         .init(&Host::from_backend(&host("crates/plugins/location-puck/src/shader.br")))?;
     mln_ngon::NgonPlugin::new().init(&Host::from_backend(&host("crates/plugins/ngon/src/shader.br")))?;
@@ -122,7 +137,17 @@ fn plugins(root: &Path, generate: bool) -> mln_plugin::Result<()> {
     mln_space::StarfieldPlugin::default().init(&Host::from_backend(&host("crates/plugins/space/src/starfield.br")))?;
     mln_space::BackdropPlugin::default().init(&Host::from_backend(&host("crates/plugins/space/src/backdrop.br")))?;
     mln_gltf::GltfPlugin::new().init(&Host::from_backend(&PluginHost {
-        defines: &[&[], &["SHADOWS"], &["DEPTH_ONLY"]],
+        defines: &[
+            &[],
+            &["SHADOWS"],
+            &["ALPHA_MASK"],
+            &["HAS_TEXTURE"],
+            &["SHADOWS", "ALPHA_MASK"],
+            &["SHADOWS", "HAS_TEXTURE"],
+            &["ALPHA_MASK", "HAS_TEXTURE"],
+            &["SHADOWS", "ALPHA_MASK", "HAS_TEXTURE"],
+            &["DEPTH_ONLY"],
+        ],
         ..host("crates/plugins/gltf/src/shader.br")
     }))?;
     let file = "ffi/plugin-c/examples/quad.br";
@@ -131,6 +156,7 @@ fn plugins(root: &Path, generate: bool) -> mln_plugin::Result<()> {
         buffers: &[],
         paint_params: Some(mln_plugin::ShaderStages::Vertex),
         projection: mln_plugin::ProjectionUniforms::None,
+        clip_layer_depth: false,
         attributes: &[
             mln_plugin::AttributeDesc::new("pos", mln_plugin::AttributeFormat::Float2),
             mln_plugin::AttributeDesc::new("color", mln_plugin::AttributeFormat::Float4),
