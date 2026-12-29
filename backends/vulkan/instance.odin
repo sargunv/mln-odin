@@ -447,9 +447,15 @@ enumerate_physical_devices :: proc(
 	}
 }
 
+// MoltenVK fills in a physical device's families when they are first asked for, and
+// takes no lock for it, so only one thread at a time asks.
+@(private = "file")
+families_mutex: sync.Mutex
+
 // Temp-allocated.
 @(private)
 queue_families :: proc(instance: ^Vulkan_Instance, physical_device: vk.PhysicalDevice) -> []vk.QueueFamilyProperties {
+	sync.mutex_guard(&families_mutex)
 	count: u32
 	instance.GetPhysicalDeviceQueueFamilyProperties(physical_device, &count, nil)
 	families := make([]vk.QueueFamilyProperties, int(count), context.temp_allocator)
