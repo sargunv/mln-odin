@@ -24,14 +24,16 @@ strategy_create :: proc(
 	return &p.strategy, nil
 }
 
-// The one strategy there is: it runs the Pike VM on the whole haystack. Free it
-// through its `Strategy` with `strategy_destroy`.
+// The one strategy there is: it runs the Pike VM on the whole haystack, or for
+// `is_match` a DFA where that can answer. Free it through its `Strategy` with
+// `strategy_destroy`.
 @(private = "file")
 Core :: struct {
 	strategy:  Strategy,
 	info:      Regex_Info,
 	nfa:       NFA, // Strong.
 	pikevm:    Pikevm_Pike_VM, // Owned.
+	dfa:       Hybrid_DFA,
 	allocator: runtime.Allocator,
 	mutex:     sync.Mutex,
 	// The caches that no search uses, as many as ran at once. Owned.
@@ -78,7 +80,7 @@ core_make :: proc(
 		nfa_destroy(&nfa)
 		return {}, pikevm_err
 	}
-	return {info = info, nfa = nfa, pikevm = pikevm}, nil
+	return {info = info, nfa = nfa, pikevm = pikevm, dfa = hybrid_dfa_make(nfa)}, nil
 }
 
 @(private = "file")
@@ -121,6 +123,7 @@ core_group_info :: proc(s: ^Strategy) -> ^Group_Info {
 Meta_Cache :: struct {
 	capmatches: Util_Captures, // Owned.
 	pikevm:     Pike_VM_Cache, // Owned.
+	dfa:        Hybrid_Cache, // Owned.
 	next:       ^Meta_Cache, // The next of `Core.idle`.
 }
 
@@ -158,6 +161,7 @@ core_give_cache :: proc(c_: ^Core, cache: ^Meta_Cache) {
 meta_cache_destroy :: proc(cache: ^Meta_Cache) {
 	util_captures_destroy(&cache.capmatches)
 	pike_vm_cache_destroy(&cache.pikevm)
+	hybrid_cache_destroy(&cache.dfa)
 	cache^ = {}
 }
 
@@ -195,6 +199,9 @@ core_is_match :: proc(s: ^Strategy, input: ^Input) -> bool {
 	c := container_of(s, Core, "strategy")
 	cache := core_take_cache(c)
 	defer core_give_cache(c, cache)
+	if matched, ok := hybrid_dfa_is_match(&c.dfa, c.nfa, &cache.dfa, input, support.process_allocator()); ok {
+		return matched
+	}
 	return pike_vm_engine_is_match(&c.pikevm, &cache.pikevm, input)
 }
 
