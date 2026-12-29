@@ -154,6 +154,8 @@ clip_line :: proc(
 				}
 				piece.start = distance + segment * t
 			}
+		} else if len(piece.points) == 0 {
+			append(&piece.points, end(a))
 		} else {
 			append(&piece.points, a)
 		}
@@ -263,6 +265,8 @@ clip_polygon :: proc(
 @(private, require_results)
 clip_ring :: proc($AXIS: int, ring: ^Ring, k1, k2: f64, allocator := context.allocator) -> Ring {
 	points := make([dynamic]Vertex, allocator)
+	// Whether the ring comes from outside and `a` is where it meets the edge.
+	enters := false
 	source := ring.points[:]
 	if len(source) >= 2 {
 		for i in 1 ..< len(source) {
@@ -277,8 +281,9 @@ clip_ring :: proc($AXIS: int, ring: ^Ring, k1, k2: f64, allocator := context.all
 					append(&points, intersect(AXIS, a, b, k2, progress(AXIS, a, b, k2)))
 				}
 			} else {
-				append(&points, a)
+				append(&points, end(a) if enters else a)
 			}
+			enters = (ak < k1 && bk == k1) || (ak > k2 && bk == k2)
 			if bk < k1 && ak >= k1 {
 				append(&points, intersect(AXIS, a, b, k1, progress(AXIS, a, b, k1)))
 			} else if bk > k2 && ak <= k2 {
@@ -303,6 +308,13 @@ clip_ring :: proc($AXIS: int, ring: ^Ring, k1, k2: f64, allocator := context.all
 // parts: for a cut at the world's edges, which every tile there shares.
 @(private)
 NONE_WHOLE :: f64(0.0)
+
+// `v` where cutting ends a line or makes a corner of a ring, which
+// simplifying has to keep however little it mattered before.
+@(private = "file", require_results)
+end :: proc(v: Vertex) -> Vertex {
+	return {x = v.x, y = v.y, importance = 1.0}
+}
 
 // How far along the segment from `a` to `b` it crosses `k` on `AXIS`.
 @(private = "file", require_results)

@@ -162,6 +162,41 @@ shoelace :: proc(ring: [][2]i16) -> i64 {
 	return sum
 }
 
+// A vertex in the middle of a straight side, which a tile's border passes
+// through, ends the tile's part of it.
+@(test)
+sources__geojson__tile__tests__index__a_straight_side_through_a_vertex_on_a_tile_border_is_cut_there :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	features := read(
+		t,
+		`{"type": "GeometryCollection", "geometries": [
+            {"type": "LineString", "coordinates": [[-90, 66.51326], [0, 66.51326], [90, 66.51326]]},
+            {"type": "Polygon", "coordinates": [[[-90, 0], [0, 0], [90, 0], [90, 66.51326], [-90, 66.51326], [-90, 0]]]}
+        ]}`,
+	)
+	defer features_destroy(&features)
+	options := GEOJSON_TILE_OPTIONS_DEFAULT
+	options.tile.buffer = 0
+	index := geojson_tile_index_make(features[:], options)
+	defer tile_index_destroy(&index)
+
+	tile := tile_of(t, &index, 1, 1, 0)
+	defer support.arc_release(tile)
+	if !testing.expect_value(t, len(tile.geo_json_features), 2) do return
+	line, _ := &tile.geo_json_features[0].geometry.?
+	expected_line := line_i16({{0, 2048}, {2048, 2048}})
+	defer geo_types.geometry_destroy(&expected_line)
+	testing.expectf(t, geo_types.geometry_equal(line, &expected_line), "%v", line^)
+	geometry, _ := &tile.geo_json_features[1].geometry.?
+	polygon, is_polygon := &geometry.(geo_types.Polygon(i16))
+	if !testing.expectf(t, is_polygon, "%v", geometry^) do return
+	for corner in ([4][2]i16{{0, 4096}, {2048, 4096}, {2048, 2048}, {0, 2048}}) {
+		testing.expectf(t, slice.contains(polygon.exterior.coords[:], corner), "%v %v", corner, polygon^)
+	}
+}
+
 @(test)
 sources__geojson__tile__tests__index__polygon_rings_are_closed_and_rewound :: proc(t: ^testing.T) {
 	testkit.begin(t)
