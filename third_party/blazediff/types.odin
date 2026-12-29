@@ -10,7 +10,17 @@ Image :: struct {
 // A transparent black image in memory from `allocator`; free with
 // `image_destroy`.
 image_make :: proc(width, height: u32, allocator := context.allocator) -> Image {
-	return {data = make([dynamic]u8, int(width) * int(height) * 4, allocator), width = width, height = height}
+	return {data = make([dynamic]u8, rgba_len(width, height), allocator), width = width, height = height}
+}
+
+// The length of the bytes of a `width` by `height` image, or the largest `int`
+// if they are more.
+@(private)
+rgba_len :: proc "contextless" (width, height: u32) -> int {
+	if pixels := u64(width) * u64(height); pixels <= u64(max(int)) / 4 {
+		return int(pixels * 4)
+	}
+	return max(int)
 }
 
 // Frees the image's pixels.

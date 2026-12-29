@@ -164,3 +164,16 @@ port__diff__invalid_data_size_is_an_error :: proc(t: ^testing.T) {
 	_, err := diff(&img1, &img2, nil, &options)
 	testing.expect_value(t, err, Diff_Error(Diff_Error_Invalid_Data_Size{expected = 64, actual = 10}))
 }
+
+// So is a size whose bytes no buffer can hold.
+@(test)
+port__diff__size_beyond_memory_is_an_error :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	img := Image {
+		width  = max(u32),
+		height = max(u32),
+	}
+	options := DIFF_OPTIONS_DEFAULT
+	_, err := diff(&img, &img, nil, &options)
+	testing.expect_value(t, err, Diff_Error(Diff_Error_Invalid_Data_Size{expected = max(int), actual = 0}))
+}

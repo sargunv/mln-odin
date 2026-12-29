@@ -1,7 +1,7 @@
 # image_diff goldens
 
 What Rust's `image_diff::differing_pixels` (tools/image-diff) and
-`blazediff::diff` 8.0.0 (blazediff-shared 7.0.0, png 0.18.1, the versions
+`blazediff::diff` 8.1.3 (blazediff-shared 8.0.0, png 0.18.1, the versions
 mln-rs's `Cargo.lock` pins) compute on an aarch64 Mac, for every
 expected-image pair the render suite compares and for synthetic pairs. The
 tests in `../lib_corpus_test.odin` compare this package and

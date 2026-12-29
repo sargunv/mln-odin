@@ -407,7 +407,7 @@ diff_with :: proc(
 	if output != nil {
 		check_data_size(output) or_return
 		if output.width != image1.width || output.height != image1.height {
-			return {}, Diff_Error_Invalid_Data_Size{expected = int(image1.width) * int(image1.height) * 4, actual = len(output.data)}
+			return {}, Diff_Error_Invalid_Data_Size{expected = rgba_len(image1.width, image1.height), actual = len(output.data)}
 		}
 	}
 
@@ -686,7 +686,7 @@ SKIP_GROUP :: 1024
 
 @(private = "file")
 check_data_size :: proc "contextless" (image: ^Image) -> Diff_Error {
-	expected := int(image.width) * int(image.height) * 4
+	expected := rgba_len(image.width, image.height)
 	if len(image.data) != expected {
 		return Diff_Error_Invalid_Data_Size{expected = expected, actual = len(image.data)}
 	}

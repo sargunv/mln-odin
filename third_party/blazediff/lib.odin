@@ -1,4 +1,4 @@
-// Package mln_third_party_blazediff compares images as the blazediff crate 8.0.0
+// Package mln_third_party_blazediff compares images as the blazediff crate 8.1.3
 // (MIT license) does: by pixelmatch's YIQ distance, with anti-aliasing
 // detection.
 //

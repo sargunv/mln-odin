@@ -20,8 +20,8 @@ about them.
 | Package                             | Upstream crate                          | License                                                 | Repository                                            |
 | ----------------------------------- | --------------------------------------- | ------------------------------------------------------- | ----------------------------------------------------- |
 | `third_party/ab_glyph_rasterizer`   | `ab_glyph_rasterizer` 0.1.10            | Apache-2.0                                              | <https://github.com/alexheretic/ab-glyph>             |
-| `third_party/blazediff`             | `blazediff` 8.0.0                       | MIT                                                     | <https://github.com/teimurjan/blazediff>              |
-| `third_party/blazediff`             | `blazediff-shared` 7.0.0                | MIT                                                     | <https://github.com/teimurjan/blazediff>              |
+| `third_party/blazediff`             | `blazediff` 8.1.3                       | MIT                                                     | <https://github.com/teimurjan/blazediff>              |
+| `third_party/blazediff`             | `blazediff-shared` 8.0.0                | MIT                                                     | <https://github.com/teimurjan/blazediff>              |
 | `third_party/brotli_decompressor`   | `brotli-decompressor` 6.4.2             | BSD-3-Clause OR MIT                                     | <https://github.com/dropbox/rust-brotli-decompressor> |
 | `third_party/buffa`                 | `buffa` 0.9.2                           | Apache-2.0                                              | <https://github.com/anthropics/buffa>                 |
 | `third_party/cheap_ruler`           | `cheap-ruler` 0.4.0                     | ISC                                                     | <https://github.com/vipera/cheap-ruler-rs>            |
