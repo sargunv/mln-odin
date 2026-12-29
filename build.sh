@@ -216,14 +216,16 @@ DIAG="-error-pos-style:unix -terse-errors -max-error-count:10000"
 # those that are there.
 # Every command that checks, tests or builds the package passes them.
 package_defines() {
+	apple=""
+	if [ "$SYSTEM" = Darwin ] && [ -z "$ANDROID_DEVICE" ]; then apple=1; fi
 	case $1 in
 	# Their golden files name the Metal source of each program, which other systems
 	# leave out, and no other language's.
 	plugins/*/*) ;;
 	plugins/* | examples/custom_layer)
-		[ "$SYSTEM" = Darwin ] || echo "MLN_GFX_MSL=true MLN_GFX_SPIRV=false MLN_GFX_HLSL=false"
+		[ -n "$apple" ] || echo "MLN_GFX_MSL=true MLN_GFX_SPIRV=false MLN_GFX_HLSL=false"
 		;;
-	engine | builtins) [ "$SYSTEM" = Darwin ] || echo "MLN_GFX_MSL=true" ;;
+	engine | builtins) [ -n "$apple" ] || echo "MLN_GFX_MSL=true" ;;
 	tools/render_test | tools/render_test/*) echo "MLN_TESTING=true MLN_ENGINE_VULKAN=true MLN_GFX_SPIRV=true" ;;
 	tools/bench) echo "MLN_BENCH=true" ;;
 	tools/wasm_test) echo "MLN_TESTING=true" ;;
