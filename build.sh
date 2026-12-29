@@ -94,8 +94,8 @@
 #   c-abi-test       the C and C++ cases and exit programs of
 #       upstream/tools/c-abi-test against this tree's dylib on Metal, compared case
 #       by case with the Rust library's outcomes, c-abi.json beside those two: a
-#       difference fails it, a case both libraries fail does not. On Vulkan with
-#       MLN_RENDER_BACKEND=vulkan, compared with nothing: any failure fails it. Needs CMake
+#       difference fails it, a case both libraries fail does not. On Vulkan, on Linux or
+#       with MLN_RENDER_BACKEND=vulkan, compared with nothing: any failure fails it. Needs CMake
 #       3.25, a C23 and C++23 compiler, the Vulkan headers and loader (`mise
 #       bootstrap packages apply`), and the network for CMake's first configure,
 #       which fetches Unity.
@@ -2035,11 +2035,13 @@ cmd_wgsl_test() {
 # Its build directory is <out>/c-abi-test-<backend>-odin.
 cmd_c_abi_test() {
 	need_odin
-	require_metal_device c-abi-test
+	[ "$SYSTEM" != Darwin ] || require_metal_device c-abi-test
 	run=$COLL/tools/c_abi_test/run.sh
 	[ -f "$run" ] || not_available c-abi-test "no tools/c_abi_test/run.sh"
 	ls "$COLL/ffi/c"/*.odin >/dev/null 2>&1 || not_available c-abi-test "no ffi/c"
 	build_dir="" record="" compare=$RUST_OUTCOMES/c-abi.json
+	# Linux has no Metal.
+	[ "$SYSTEM" = Darwin ] || export MLN_RENDER_BACKEND="${MLN_RENDER_BACKEND:-vulkan}"
 	if [ "${MLN_RENDER_BACKEND:-}" = vulkan ]; then
 		compare=""
 		vulkan_env

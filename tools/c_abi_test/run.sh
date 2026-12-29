@@ -1,12 +1,12 @@
 #!/bin/sh
 # Runs the C ABI suite (the cases and exit programs of upstream/tools/c-abi-test)
 # on Metal or Vulkan against one C library: this tree's (ffi/c), which it builds, or a
-# built libmaplibre_native_c.dylib, such as mln-rs's. It configures and builds
+# built libmaplibre_native_c.dylib or .so, such as mln-rs's. It configures and builds
 # CMakeLists.txt beside this script against it, and runs the suite through the
 # runner beside it, whose output is that of mln-rs's runner byte for byte.
 #
 # usage: run.sh [--build-dir <dir>] [--record <json>] [--compare <json>]
-#               <odin|library.dylib> [runner arguments...]
+#               <odin|library> [runner arguments...]
 #
 #   odin               this tree's library, built with the flags of build.sh's
 #                      `build dylib`
@@ -18,9 +18,9 @@
 #                      non-zero when any differs, whatever the suite's result
 #   runner arguments   passed on, such as `--jobs 4`
 #
-# MLN_RENDER_BACKEND names the backend, metal (the default) or vulkan, which this
-# tree's library is then built with too. ODIN names the compiler of the runner and
-# this tree's library (default odin on PATH).
+# MLN_RENDER_BACKEND names the backend, metal (macOS alone, and its default) or
+# vulkan (Linux's default), which this tree's library is then built with too. ODIN
+# names the compiler of the runner and this tree's library (default odin on PATH).
 #
 # Without --compare, it exits non-zero when any case fails or any exit program
 # doesn't pass, as the runner does. Needs CMake 3.25 or later (cmake on PATH,
@@ -78,10 +78,17 @@ done
 }
 library=$1
 shift
-[ "$(uname -s)" = Darwin ] || die "the suite runs on macOS only"
-backend=${MLN_RENDER_BACKEND:-metal}
+SYSTEM=$(uname -s)
+case $SYSTEM in
+Darwin) backend=${MLN_RENDER_BACKEND:-metal} ;;
+Linux) backend=${MLN_RENDER_BACKEND:-vulkan} ;;
+*) die "the suite runs on macOS and Linux only" ;;
+esac
 case $backend in
-metal) defines="" ;;
+metal)
+	[ "$SYSTEM" = Darwin ] || die "only macOS has Metal"
+	defines=""
+	;;
 vulkan) defines="-define:MLN_ENGINE_VULKAN=true -define:MLN_GFX_SPIRV=true" ;;
 *) die "MLN_RENDER_BACKEND is $backend, and the suite runs on metal and vulkan" ;;
 esac
@@ -118,14 +125,24 @@ if [ "$label" = odin ]; then
 	exports=$REPO/ffi/c/exports_generated.txt
 	[ -f "$exports" ] || die "no export list $exports (run the generators)"
 	mkdir -p "$build_dir/lib"
-	library=$build_dir/lib/libmaplibre_native_c.dylib
+	if [ "$SYSTEM" = Darwin ]; then
+		library=$build_dir/lib/libmaplibre_native_c.dylib
+		link="-Wl,-exported_symbols_list,$exports -Wl,-install_name,@rpath/libmaplibre_native_c.dylib"
+		LC_ALL=C sort "$exports" >"$T/exports.txt"
+	else
+		# The list has macOS's names, with a `_` before each.
+		library=$build_dir/lib/libmaplibre_native_c.so
+		sed 's/^_//' "$exports" | LC_ALL=C sort >"$T/exports.txt"
+		{ echo "{ global:" && sed 's/$/;/' "$T/exports.txt" && echo "local: *; };"; } >"$T/exports.map"
+		link="-Wl,--version-script=$T/exports.map -Wl,-soname,libmaplibre_native_c.so"
+	fi
 	# shellcheck disable=SC2086
 	"$ODIN" build "$REPO/ffi/c" $defines -build-mode:dll -no-entry-point -no-rpath -o:speed -use-separate-modules \
 		-disable-assert "-collection:mln=$REPO" -out:"$library" \
-		-extra-linker-flags:"-Wl,-exported_symbols_list,$exports -Wl,-install_name,@rpath/libmaplibre_native_c.dylib"
+		-extra-linker-flags:"$link"
 	# The header functions, no more and no fewer.
-	sort "$exports" >"$T/exports.txt"
-	nm -gU "$library" | awk '{print $3}' | sort >"$T/exported.txt"
+	if [ "$SYSTEM" = Darwin ]; then nm -gU "$library"; else nm -D --defined-only "$library"; fi |
+		awk '{print $3}' | LC_ALL=C sort >"$T/exported.txt"
 	if ! diff "$T/exports.txt" "$T/exported.txt" >"$T/exports.diff"; then
 		cat "$T/exports.diff" >&2
 		die "$library does not export exactly $exports"
