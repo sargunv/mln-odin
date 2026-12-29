@@ -415,13 +415,27 @@ gz_decoder_read_to_end :: proc(
 		return nil, header_message
 	}
 
-	data := make([dynamic]u8, 0, len(bytes_) * 2, allocator)
+	data := make([dynamic]u8, allocator)
 	defer if message != "" {
 		delete(data)
 	}
-	input := r
-	ctx := compress.init_context_from_slice(&input, output = &data)
-	if err := deflate.decompress_raw_from_context(&ctx, allocator = allocator); err != nil {
+	input: []u8
+	ctx: compress.Context
+	err: compress.Error
+	// The last four bytes are the data's size, if nothing follows the member:
+	// then the data takes no more memory than it needs. Otherwise it's
+	// inflated again without a size.
+	size, _ := endian.get_u32(bytes_[len(bytes_) - 4:], .Little)
+	for expected in ([?]int{int(size), -1}) {
+		clear(&data)
+		input = r
+		ctx = compress.init_context_from_slice(&input, output = &data)
+		err = deflate.decompress_raw_from_context(&ctx, expected, allocator = allocator)
+		if err == nil {
+			break
+		}
+	}
+	if err != nil {
 		return nil, deflate_error_message(err)
 	}
 

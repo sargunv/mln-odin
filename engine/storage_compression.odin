@@ -59,6 +59,9 @@ decompress :: proc(raw: []u8, allocator := context.allocator) -> (decompressed: 
 		delete(decompressed)
 		return nil, inflate_error_message(raw, inflate_err)
 	}
+	// Tiles keep their data, and inflating starts with four times the
+	// compressed size.
+	shrink(&decompressed)
 	return decompressed, nil
 }
 
