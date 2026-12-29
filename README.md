@@ -28,8 +28,10 @@ as it does in Rust, the failures included:
 Vulkan draws offscreen, in builds that turn it on: the render suite passes on
 macOS through MoltenVK. Presenting to windows and sharing images with a host are
 Metal's alone so far. Other graphics backends (Direct3D 12, OpenGL, WebGPU) and
-other platforms (Linux, Windows, iOS, Android) don't exist yet. In a browser the
-engine loads styles but doesn't draw ([Browsers](#browsers)).
+other platforms (Windows, iOS, Android) don't exist yet. On Linux the libraries
+and the C library build and their tests run, but nothing draws or loads over
+HTTP. In a browser the engine loads styles but doesn't draw
+([Browsers](#browsers)).
 
 ## Build and run
 
@@ -49,15 +51,15 @@ package, and `mise tasks` lists all tasks.
 
 ## Layout
 
-| Directory                               | What it holds                                            |
-| --------------------------------------- | -------------------------------------------------------- |
-| `facade`, `engine`, `style`, `builtins` | The renderer: its API, the map, styles and layer types   |
-| `gfx`, `backends`                       | The GPU interface, and Metal behind it                   |
-| `plugin_sdk`, `plugins`                 | Layer, source and expression plugins                     |
-| `ffi`                                   | The C API, and the runtime under it                      |
-| `examples`, `tools`                     | Example apps; test runners, generators and the linter    |
-| `support`, `sys`, `third_party`         | Helpers, the system, and ported parts of Rust crates     |
-| `upstream`                              | Headers, test data and other files copied from mln-rs    |
+| Directory                               | What it holds                                          |
+| --------------------------------------- | ------------------------------------------------------ |
+| `facade`, `engine`, `style`, `builtins` | The renderer: its API, the map, styles and layer types |
+| `gfx`, `backends`                       | The GPU interface, and Metal behind it                 |
+| `plugin_sdk`, `plugins`                 | Layer, source and expression plugins                   |
+| `ffi`                                   | The C API, and the runtime under it                    |
+| `examples`, `tools`                     | Example apps; test runners, generators and the linter  |
+| `support`, `sys`, `third_party`         | Helpers, the system, and ported parts of Rust crates   |
+| `upstream`                              | Headers, test data and other files copied from mln-rs  |
 
 [CONTRIBUTING.md](CONTRIBUTING.md) has the conventions of the code. The rest of
 this file is the reference: the packages, how they map to the Rust crates, every
@@ -108,7 +110,7 @@ names the directory `engine`. Each Rust crate is one package.
 | `tools/common`                                       | none                                         | What the tools share: child processes, directories, error texts                                                                                           |
 | `support`                                            | none                                         | What Rust's standard library does and Odin's doesn't: reference counts, closures, channels, float text, sorts, logging; `support/testkit` is for tests    |
 | `sys/platform`                                       | none                                         | What the libraries ask of the system: files, mapped memory, dynamic libraries, threads, the clock and error texts                                         |
-| `sys/darwin`, `sys/sqlite3`                          | none                                         | Bindings to macOS and to its SQLite                                                                                                                       |
+| `sys/darwin`, `sys/sqlite3`                          | none                                         | Bindings to macOS and to the system's SQLite                                                                                                              |
 | `sys/web`                                            | none                                         | The JavaScript that instantiates a WebAssembly module that Odin compiled                                                                                  |
 | `third_party/*`                                      | the dependencies in `Cargo.lock`             | The parts of those crates that mln-rs reaches, one package each                                                                                           |
 
@@ -154,25 +156,25 @@ Rust name with `::` as `__`; `port__*` tests have no Rust counterpart.
 
 ## Scope
 
-The platform is macOS and the graphics API Metal, with Vulkan under way. The code
-keeps mln-rs's seams for others:
+The platform is macOS and the graphics API Metal, with Vulkan under way. The
+code keeps mln-rs's seams for others:
 
-- The engine draws through the `Gpu` interface of `gfx`, and only a file for each
-  backend, `engine/target_backends_metal.odin` and `_vulkan.odin`, ties it to one.
-  Defines turn them on: `MLN_ENGINE_METAL`, on by default, and
-  `MLN_ENGINE_VULKAN` with `MLN_GFX_SPIRV`. Shader programs have
-  a source for each shading language. Metal's, Vulkan's, WebGPU's and Direct3D
-  12's are filled in, and a build keeps the text of its own backends'
-  (`gfx/config.odin`).
-  Another backend is a package under `backends/`, a file like that one, its
-  sources and a define that turns it on.
+- The engine draws through the `Gpu` interface of `gfx`, and only a file for
+  each backend, `engine/target_backends_metal.odin` and `_vulkan.odin`, ties it
+  to one. Defines turn them on: `MLN_ENGINE_METAL`, on by default, and
+  `MLN_ENGINE_VULKAN` with `MLN_GFX_SPIRV`. Shader programs have a source for
+  each shading language. Metal's, Vulkan's, WebGPU's and Direct3D 12's are
+  filled in, and a build keeps the text of its own backends'
+  (`gfx/config.odin`). Another backend is a package under `backends/`, a file
+  like that one, its sources and a define that turns it on.
 - Files, threads and what else every system has are behind `sys/platform`. Other
   code that calls the system is in `_darwin.odin` files. Each has a stub with
   the same procedures. To keep the stubs complete, `build.sh check` type-checks
   the libraries for Linux on arm64 and x86-64 and, without the tools, for
-  Android and for WebAssembly in a browser (`js_wasm64p32`). Only the last is
-  also linked and run ([Browsers](#browsers)).
-  Another platform replaces stubs with files of its own.
+  Android and for WebAssembly in a browser (`js_wasm64p32`). Of those, the build
+  for Linux on x86-64 is linked and tested on such a machine, and the one for
+  browsers is linked and run ([Browsers](#browsers)). Another platform replaces
+  stubs with files of its own.
 - The C API has every function of the headers. One that is for another backend
   or platform checks its arguments and returns `MLN_STATUS_UNSUPPORTED`.
 
@@ -184,10 +186,10 @@ unwinding and of what Rust's compiler refuses.
 ## Building and testing
 
 `mise install` installs the pinned compiler, formatter, CMake, and for the
-WebAssembly builds Node.js, LLVM's linker and Binaryen. The tests, the
-gate and the suites' comparisons also need Python 3, and all of it Xcode's
-command line tools. Each task runs the command of `build.sh` that has its name,
-and `sh build.sh --help` has the details. Arguments for a suite's own runner go
+WebAssembly builds Node.js, LLVM's linker and Binaryen. The tests, the gate and
+the suites' comparisons also need Python 3, and all of it Xcode's command line
+tools. Each task runs the command of `build.sh` that has its name, and
+`sh build.sh --help` has the details. Arguments for a suite's own runner go
 after `--`.
 
 | Command                                  | What it does                                                                           |
@@ -216,12 +218,14 @@ run `mise run deps:style-spec` once.
 Builds and reports go to `target/`. Tests that draw need a Metal device and fail
 without one, unless `MLN_REQUIRE_METAL=0` is set, which passes them unrun. Tests
 of packages with threads run in a process each; `build.sh test --isolated` does
-so for any package. The render suite reads
+so for any package. On Linux a test of what the library has not there yet, such
+as Metal, an HTTP transport or locale data, is skipped, and the last lines count
+them by what they need. The render suite reads
 `upstream/tools/render-test/manifests/macos-metal.json`, or `macos-vulkan.json`
 with `MLN_RENDER_BACKEND=vulkan`, and its paths are relative to
 `upstream/tools/render-test`. On Vulkan it needs Homebrew's `vulkan-loader` and
-`molten-vk`, and `vulkan-validationlayers` to check the calls. The C ABI suite needs CMake, a C23 and
-C++23 compiler and the Vulkan headers and loader
+`molten-vk`, and `vulkan-validationlayers` to check the calls. The C ABI suite
+needs CMake, a C23 and C++23 compiler and the Vulkan headers and loader
 (`mise bootstrap packages apply`), and downloads Unity, its test framework, when
 it is first configured. The benchmarks need their map data
 (`mise run bench:fixtures`).
@@ -257,11 +261,11 @@ offline database. `tools/wasm_test` is an example of a module and its page.
 
 `mise run build dylib` builds `ffi/c` into
 `target/debug/libmaplibre_native_c.dylib`, and `lib` into the `.a` beside it;
-with `--release` both are under `target/release`. It implements the headers in
-`upstream/ffi/c/include`, the ones that the Rust crate implements, so a host can
-be linked with either. The library exports the functions of the headers and no
-other symbol: `ffi/c/exports_generated.txt` lists them, and a build whose
-symbols differ from the list fails.
+with `--release` both are under `target/release`. On Linux it is a `.so`. It
+implements the headers in `upstream/ffi/c/include`, the ones that the Rust crate
+implements, so a host can be linked with either. The library exports the
+functions of the headers and no other symbol: `ffi/c/exports_generated.txt`
+lists them, and a build whose symbols differ from the list fails.
 
 The headers are the contract, and stay as mln-rs has them. When a newer copy
 declares another function, run `mise run gen` and define it in the file of the
@@ -322,7 +326,10 @@ the change's tests as well. Three kinds of checks compare the two:
 - `port__*` tests compare what no Rust test pins. Most replay golden files in a
   `testdata/` directory: inputs with what the Rust code, or a crate it depends
   on, answered. The README beside them has the format and the versions. A small
-  Rust program wrote each set; the READMEs call it the oracle.
+  Rust program wrote each set; the READMEs call it the oracle. It ran on macOS
+  on arm64, and another C library rounds some last bits the other way, so on
+  other systems floats need only be close, and hashes of them aren't compared
+  (`support/testkit/golden.odin`).
 
 The outcomes of Rust's tests are in `tools/parity/testdata/rust`, whose README
 says how to record them again.
@@ -342,9 +349,9 @@ These are deliberate:
   assertions and keep bounds checks. Bad input is an error, not a bug: packages
   return one where a Rust dependency would panic on outside data.
 - **The system decodes more.** On macOS, WebP is decoded by ImageIO, Brotli by
-  libcompression, and the offline database is macOS's SQLite; JPEG and inflate
-  are `core:image/jpeg` and `core:compress`. A corrupt WebP or JPEG may decode
-  here and fail in Rust, or the other way round.
+  libcompression, and the offline database is the system's SQLite; JPEG and
+  inflate are `core:image/jpeg` and `core:compress`. A corrupt WebP or JPEG may
+  decode here and fail in Rust, or the other way round.
 - **Regular expressions have one engine.** `third_party/regex` has only the Pike
   VM of the crate's engines. It finds the same matches, more slowly, and may
   judge a pattern near the size limit differently.

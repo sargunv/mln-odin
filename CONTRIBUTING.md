@@ -204,9 +204,10 @@ paper can differ in the last one.
 
 ## Threads, clocks and logging
 
-- Library threads are the engine's (`engine/exec_thread.odin`). A thread's entry and every `proc "c"` set `context` first,
-  with `support.thread_context(allocator)` or, in `ffi/c`, `entry_context()`,
-  and open `support.autorelease_scope()` where they call Objective-C.
+- Library threads are the engine's (`engine/exec_thread.odin`). A thread's entry
+  and every `proc "c"` set `context` first, with
+  `support.thread_context(allocator)` or, in `ffi/c`, `entry_context()`, and
+  open `support.autorelease_scope()` where they call Objective-C.
 - A type that several threads use says `// Crosses threads.` Take values out
   under a lock, and destroy or call them after it is released. A shared object
   is reference-counted with `support.Arc`; its destroy runs on the thread that
@@ -242,5 +243,8 @@ program prints, such as a float's text, says so once, where it is defined.
 A test's name is its Rust test's, with `::` as `__`, or begins with `port__`.
 Every test starts with `testkit.begin(t)`, which ends one that hangs, and frees
 what it makes: the runner fails a test that leaks. `testkit` has the helpers for
-approximate values, golden files and seeded random input. The tests of `x.odin`
-are in `x_test.odin`.
+approximate values, golden files and seeded random input. Golden files have
+macOS's bits: compare a float that a sine or a logarithm made with
+`golden_float`, `golden_text` or `golden_hash`. A test of what the library takes
+from the system says so with `require_service`, by a constant beside the code
+that takes it. The tests of `x.odin` are in `x_test.odin`.
