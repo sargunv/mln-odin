@@ -479,7 +479,14 @@ vulkan_gpu_submit_batch :: proc(self: ^Vulkan_Gpu, recorded: vk.CommandBuffer) -
 	if uploads := self.uploads; uploads != nil {
 		self.uploads = nil
 		vulkan_gpu_record_video_barriers(self, uploads, acquires, true)
-		memory_barrier(vulkan, uploads, {.TRANSFER}, {.ALL_COMMANDS}, {.TRANSFER_WRITE}, {.MEMORY_READ, .MEMORY_WRITE})
+		memory_barrier(
+			vulkan,
+			uploads,
+			{.TRANSFER},
+			{.VERTEX_INPUT, .VERTEX_SHADER, .FRAGMENT_SHADER},
+			{.TRANSFER_WRITE},
+			{.INDEX_READ, .VERTEX_ATTRIBUTE_READ, .SHADER_READ},
+		)
 		append(&command_buffers, uploads)
 	}
 	if frame := self.frame; frame != nil {

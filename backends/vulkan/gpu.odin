@@ -150,18 +150,20 @@ Imported_Image :: struct {
 // A compiled program.
 @(private)
 Shader :: struct {
-	program:  ^mln_gfx.Program, // Borrowed: static.
-	vertex:   vk.ShaderModule, // Owned; `vulkan_gpu_destroy_shader` destroys it.
-	fragment: vk.ShaderModule, // Owned; as `vertex`.
+	program:              ^mln_gfx.Program, // Borrowed: static.
+	vertex:               vk.ShaderModule, // Owned; `vulkan_gpu_destroy_shader` destroys it.
+	fragment:             vk.ShaderModule, // Owned; as `vertex`.
 	// The bindings its stages use, by descriptor set, ordered by binding. Each
 	// Owned.
-	bindings: [mln_gfx.Descriptor_Set_Type][dynamic]Shader_Binding_Resource,
+	bindings:             [mln_gfx.Descriptor_Set_Type][dynamic]Shader_Binding_Resource,
 	// What its stages read from its bindings. Owned.
-	reads:    [dynamic]mln_gfx.Shader_Binding,
+	reads:                [dynamic]mln_gfx.Shader_Binding,
+	// The texture slots that its vertex stage reads.
+	vertex_texture_slots: bit_set[0 ..< mln_gfx.MAX_TEXTURES],
 	// Bit i selects the uniform for property i in the offline stages.
-	uniforms: Maybe(u32),
+	uniforms:             Maybe(u32),
 	// Inputs present in SPIR-V but unused by this specialization. Owned.
-	unused:   [dynamic]Shader_Unused_Input,
+	unused:               [dynamic]Shader_Unused_Input,
 }
 
 @(private)
@@ -251,10 +253,12 @@ Set_Handles :: [mln_gfx.Descriptor_Set_Type]vk.DescriptorSet
 Bindings :: struct {
 	// A share of each set that the shader reads, nil for another;
 	// `vulkan_gpu_release_sets` gives them back.
-	sets:    [mln_gfx.Descriptor_Set_Type]^Descriptor_Set,
+	sets:                  [mln_gfx.Descriptor_Set_Type]^Descriptor_Set,
 	// The sets to bind in each window. Owned.
-	handles: [dynamic]Set_Handles,
-	tags:    mln_gfx.Bindings_Tags,
+	handles:               [dynamic]Set_Handles,
+	// The render targets among the textures that the vertex stage reads.
+	vertex_render_targets: [dynamic; mln_gfx.MAX_TEXTURES]mln_gfx.Texture_Id,
+	tags:                  mln_gfx.Bindings_Tags,
 }
 
 @(private)
@@ -514,6 +518,12 @@ Vulkan_Gpu :: struct {
 	// The textures that passes since the last flush drew into, which go to another
 	// queue family after them. Owned.
 	drawn:                    [dynamic]mln_gfx.Texture_Id,
+	// The sampled render targets that passes wrote since the last barrier from the
+	// attachment stages to the vertex stage. Owned.
+	pending_vertex_sync:      [dynamic]mln_gfx.Texture_Id,
+	// The render targets that vertex stages read since the last barrier from the vertex
+	// stage to the attachment stages. Owned.
+	vertex_read_textures:     [dynamic]mln_gfx.Texture_Id,
 	video:                    Video_Sync, // Owned.
 	pass:                     Maybe(Open_Pass),
 	// The serial of the last submit known to have finished.
@@ -619,6 +629,8 @@ vulkan_gpu_with_frames :: proc(
 		// last.
 		windows = mln_gfx.window_ring_make(int(max(max_frames, 2)), allocator),
 		drawn = make([dynamic]mln_gfx.Texture_Id, allocator),
+		pending_vertex_sync = make([dynamic]mln_gfx.Texture_Id, allocator),
+		vertex_read_textures = make([dynamic]mln_gfx.Texture_Id, allocator),
 		video = video_sync_make(allocator),
 		free_command_buffers = make([dynamic]vk.CommandBuffer, allocator),
 		free_fences = make([dynamic]vk.Fence, allocator),
@@ -751,7 +763,7 @@ vulkan_gpu_with_frames :: proc(
 			new_layout = .SHADER_READ_ONLY_OPTIMAL,
 			dst_access = {.SHADER_READ},
 			src_stage = {.TOP_OF_PIPE},
-			dst_stage = {.ALL_COMMANDS},
+			dst_stage = {.VERTEX_SHADER, .FRAGMENT_SHADER},
 		},
 	)
 	return self, nil
@@ -877,6 +889,8 @@ vulkan_gpu_destroy :: proc(self: ^Vulkan_Gpu) {
 	}
 	mln_gfx.window_ring_destroy(&self.windows)
 	delete(self.drawn)
+	delete(self.pending_vertex_sync)
+	delete(self.vertex_read_textures)
 	video_sync_destroy(&self.video)
 	delete(self.waits)
 	delete(self.signals)

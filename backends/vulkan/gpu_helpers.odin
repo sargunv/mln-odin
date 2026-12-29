@@ -61,6 +61,46 @@ resting_layout :: proc(format: mln_gfx.Texture_Format, usage: mln_gfx.Texture_Us
 	return .TRANSFER_SRC_OPTIMAL
 }
 
+// The stages and accesses that may be the first to touch a texture of `format`, `usage`
+// and `mipmapped` once it is in its resting layout.
+@(private)
+@(require_results)
+texture_dst_sync :: proc(
+	format: mln_gfx.Texture_Format,
+	usage: mln_gfx.Texture_Usage,
+	mipmapped: bool,
+) -> (
+	stages: vk.PipelineStageFlags,
+	access: vk.AccessFlags,
+) {
+	is_depth := mln_gfx.texture_format_is_depth(format)
+	if usage.sampled {
+		stages += {.VERTEX_SHADER, .FRAGMENT_SHADER}
+		access += {.SHADER_READ}
+		if !is_depth {
+			stages += {.TRANSFER}
+			access += {.TRANSFER_WRITE}
+		}
+	}
+	if usage.render_target {
+		if is_depth {
+			stages += {.EARLY_FRAGMENT_TESTS, .LATE_FRAGMENT_TESTS}
+			access += {.DEPTH_STENCIL_ATTACHMENT_READ, .DEPTH_STENCIL_ATTACHMENT_WRITE}
+		} else {
+			stages += {.COLOR_ATTACHMENT_OUTPUT}
+			access += {.COLOR_ATTACHMENT_READ, .COLOR_ATTACHMENT_WRITE}
+		}
+	}
+	if usage.copy_src || mipmapped {
+		stages += {.TRANSFER}
+		access += {.TRANSFER_READ}
+		if mipmapped {
+			access += {.TRANSFER_WRITE}
+		}
+	}
+	return stages, access
+}
+
 // Of `aspect`, `level_count` mip levels from `base_mip_level`.
 @(private)
 @(require_results)

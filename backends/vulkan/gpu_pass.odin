@@ -18,12 +18,14 @@ vulkan_gpu_begin_pass :: proc(gpu: ^mln_gfx.Gpu, desc: ^mln_gfx.Pass_Desc) -> ml
 	vulkan_gpu_open_window(self) or_return
 	frame := vulkan_gpu_frame(self) or_return
 	vulkan_gpu_acquire_attachments(self, frame, desc)
+	vulkan_gpu_sync_vertex_render_targets(self, frame, desc)
 	when FEATURE_BENCH {
 		if timer, times := &self.timer.?; times {
 			timer_prepare(timer, &self.device.shared.device, frame)
 		}
 	}
 	render_pass, extent := vulkan_gpu_begin_render_pass(self, frame, desc) or_return
+	vulkan_gpu_note_pass_sampled_writes(self, desc)
 	when FEATURE_BENCH {
 		if timer, times := &self.timer.?; times {
 			timer_begin(timer, &self.device.shared.device, frame)
@@ -69,6 +71,74 @@ vulkan_gpu_acquire_attachments :: proc(self: ^Vulkan_Gpu, command_buffer: vk.Com
 		texture := mln_gfx.slot_map_get(&self.textures, use.texture)
 		if texture != nil && texture.release_to != nil && !slice.contains(self.drawn[:], use.texture) {
 			append(&self.drawn, use.texture)
+		}
+	}
+}
+
+// Synchronizes what vertex stages read of render targets, before `pass`, in
+// `command_buffer`, which is recording outside a render pass:
+//
+// - If a pass wrote a sampled render target that isn't an attachment of `pass`, the
+//   vertex stage sees the write. Bindings that read it there may be made only once
+//   `pass` is open, so this doesn't look for them.
+// - If a vertex stage read an attachment of `pass`, `pass` waits for it before drawing
+//   over the attachment.
+@(private = "file")
+vulkan_gpu_sync_vertex_render_targets :: proc(
+	self: ^Vulkan_Gpu,
+	command_buffer: vk.CommandBuffer,
+	pass: ^mln_gfx.Pass_Desc,
+) {
+	ATTACHMENT_STAGES :: vk.PipelineStageFlags{.COLOR_ATTACHMENT_OUTPUT, .EARLY_FRAGMENT_TESTS, .LATE_FRAGMENT_TESTS}
+	vulkan := &self.device.shared.device
+	attached: [dynamic; 2]mln_gfx.Texture_Id
+	if attachment, ok := pass.color.?; ok {
+		append(&attached, attachment.texture)
+	}
+	if attachment, ok := pass.depth_stencil.?; ok {
+		append(&attached, attachment.texture)
+	}
+	for id in self.pending_vertex_sync {
+		if slice.contains(attached[:], id) {
+			continue
+		}
+		memory_barrier(
+			vulkan,
+			command_buffer,
+			ATTACHMENT_STAGES,
+			{.VERTEX_SHADER},
+			{.COLOR_ATTACHMENT_WRITE, .DEPTH_STENCIL_ATTACHMENT_WRITE},
+			{.SHADER_READ},
+		)
+		clear(&self.pending_vertex_sync)
+		break
+	}
+	for id in attached {
+		if !slice.contains(self.vertex_read_textures[:], id) {
+			continue
+		}
+		// The vertex stage only read, so an execution dependency is enough.
+		image_barriers(vulkan, command_buffer, {.VERTEX_SHADER}, ATTACHMENT_STAGES, nil)
+		clear(&self.vertex_read_textures)
+		break
+	}
+}
+
+// Notes the sampled attachments that `pass` writes, so that a later pass whose vertex
+// stage reads them waits for the writes.
+@(private = "file")
+vulkan_gpu_note_pass_sampled_writes :: proc(self: ^Vulkan_Gpu, pass: ^mln_gfx.Pass_Desc) {
+	written: [dynamic; 2]mln_gfx.Texture_Id
+	if attachment, ok := pass.color.?; ok {
+		append(&written, attachment.texture)
+	}
+	if attachment, ok := pass.depth_stencil.?; ok && attachment.depth_store == .Store {
+		append(&written, attachment.texture)
+	}
+	for id in written {
+		texture := mln_gfx.slot_map_get(&self.textures, id)
+		if texture != nil && texture.usage.sampled && !slice.contains(self.pending_vertex_sync[:], id) {
+			append(&self.pending_vertex_sync, id)
 		}
 	}
 }
@@ -170,6 +240,11 @@ vulkan_gpu_draw :: proc(gpu: ^mln_gfx.Gpu, draw: ^mln_gfx.Draw) -> mln_gfx.Gpu_E
 	if widths, wide := self.line_widths.?; wide {
 		if width, ok := changes.line_width.?; ok {
 			vulkan.CmdSetLineWidth(command_buffer, clamp(width, widths.min, widths.max))
+		}
+	}
+	for id in bindings.vertex_render_targets {
+		if !slice.contains(self.vertex_read_textures[:], id) {
+			append(&self.vertex_read_textures, id)
 		}
 	}
 	vulkan.CmdDrawIndexed(
@@ -285,6 +360,7 @@ vulkan_gpu_read_texture :: proc(
 	}
 	image := image_handle(&entry.image)
 	range := mip_levels_range({.COLOR}, 0, 1)
+	dst_stage, dst_access := texture_dst_sync(entry.format, entry.usage, entry.mipmapped)
 	transition_image(
 		vulkan,
 		frame,
@@ -303,7 +379,7 @@ vulkan_gpu_read_texture :: proc(
 		frame,
 		image,
 		range,
-		{.TRANSFER_SRC_OPTIMAL, entry.layout, {}, {}, {.TRANSFER}, {.ALL_COMMANDS}},
+		{.TRANSFER_SRC_OPTIMAL, entry.layout, {}, dst_access, {.TRANSFER}, dst_stage},
 	)
 	memory_barrier(vulkan, frame, {.TRANSFER}, {.HOST}, {.TRANSFER_WRITE}, {.HOST_READ})
 	serial := self.next_serial

@@ -74,6 +74,9 @@ vulkan_gpu_load_shader :: proc(
 	}
 	textures := mln_gfx.shader_key_textures(key)
 	for slot, texture in mln_gfx.shader_key_textures_next(&textures) {
+		if mln_gfx.stages_vertex(texture.stages) {
+			shader.vertex_texture_slots += {int(slot)}
+		}
 		image := mln_gfx.Resource_Texture(slot)
 		bind(&shader, .Drawable_Image, mln_gfx.image_texture_binding(slot), image, 0)
 		if mln_gfx.program_texture_sampled(texture) {
@@ -238,20 +241,23 @@ vulkan_gpu_render_pass :: proc(
 			},
 		)
 	}
-	// Each pass waits for what the commands before it wrote, and the commands after it
-	// for what it wrote, as a pass may sample or load what an earlier one drew, or draw
-	// over what an earlier one sampled. Render passes are compatible, so that a pipeline
-	// fits each of a format's, only where their dependencies are the same.
+	// Each pass synchronizes its attachment writes with the fragment stages, attachment
+	// accesses and transfers after it. `VERTEX_SHADER` stays out of the external
+	// dependencies, so that a mobile GPU that draws in tiles can run the next pass's
+	// vertex and binning work beside this pass's fragment work. A render target that a
+	// vertex stage reads, such as the terrain's `ground_depth`, gets a barrier of its own
+	// before the pass that reads or draws over it (`vulkan_gpu_sync_vertex_render_targets`).
+	// Render passes are compatible, so that a pipeline fits each of a format's, only where
+	// their dependencies are the same.
 	ATTACHMENT_STAGES :: vk.PipelineStageFlags{.COLOR_ATTACHMENT_OUTPUT, .EARLY_FRAGMENT_TESTS, .LATE_FRAGMENT_TESTS}
 	ATTACHMENT_WRITES :: vk.AccessFlags{.COLOR_ATTACHMENT_WRITE, .DEPTH_STENCIL_ATTACHMENT_WRITE}
 	ATTACHMENT_ACCESS :: ATTACHMENT_WRITES + {.COLOR_ATTACHMENT_READ, .DEPTH_STENCIL_ATTACHMENT_READ}
-	SHADER_STAGES :: vk.PipelineStageFlags{.VERTEX_SHADER, .FRAGMENT_SHADER}
 	dependencies := [2]vk.SubpassDependency {
 		{
 			srcSubpass = vk.SUBPASS_EXTERNAL,
 			dstSubpass = 0,
-			srcStageMask = ATTACHMENT_STAGES + SHADER_STAGES + {.TRANSFER},
-			dstStageMask = ATTACHMENT_STAGES + SHADER_STAGES,
+			srcStageMask = ATTACHMENT_STAGES + {.FRAGMENT_SHADER, .TRANSFER},
+			dstStageMask = ATTACHMENT_STAGES + {.FRAGMENT_SHADER},
 			srcAccessMask = ATTACHMENT_WRITES + {.TRANSFER_WRITE},
 			dstAccessMask = ATTACHMENT_ACCESS + {.SHADER_READ},
 		},
@@ -259,7 +265,7 @@ vulkan_gpu_render_pass :: proc(
 			srcSubpass = 0,
 			dstSubpass = vk.SUBPASS_EXTERNAL,
 			srcStageMask = ATTACHMENT_STAGES,
-			dstStageMask = ATTACHMENT_STAGES + SHADER_STAGES + {.TRANSFER},
+			dstStageMask = ATTACHMENT_STAGES + {.FRAGMENT_SHADER, .TRANSFER},
 			srcAccessMask = ATTACHMENT_WRITES,
 			dstAccessMask = ATTACHMENT_ACCESS + {.SHADER_READ, .TRANSFER_READ},
 		},

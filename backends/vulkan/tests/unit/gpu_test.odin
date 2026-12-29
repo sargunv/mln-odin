@@ -5,6 +5,7 @@
 // on this backend. The others are beside the backend.
 package mln_backends_vulkan_tests_unit
 
+@(require) import "core:mem" // feature: gpu-conformance
 @(require) import "core:slice" // feature: gpu-conformance
 import "core:strings"
 @(require) import "core:sync"
@@ -12,6 +13,7 @@ import "core:testing"
 
 import mln_vulkan "mln:backends/vulkan"
 import mln_builtins "mln:builtins"
+@(require) import mln_engine "mln:engine" // feature: gpu-conformance
 import mln_gfx "mln:gfx"
 import "mln:support/testkit"
 @(require) import vk "vendor:vulkan" // feature: gpu-conformance
@@ -208,5 +210,253 @@ when mln_builtins.FEATURE_GPU_CONFORMANCE {
 			return mln_vulkan.vulkan_gpu_import_image(self, imported)
 		})
 		expect_ok(t, err, "the frames")
+	}
+
+	// What draws a quad over a target of `TEXEL_SIZE`, whose vertex stage reads the
+	// color from the first texel of a texture. Its resources are the `Gpu`'s.
+	Vertex_Texel :: struct {
+		shader:            mln_gfx.Shader_Id,
+		sampler:           mln_gfx.Sampler_Id,
+		projection_buffer: mln_gfx.Buffer_Id,
+		geometry:          mln_gfx.Geometry_Id,
+		pipeline:          mln_gfx.Pipeline_Id,
+	}
+
+	TEXEL_SIZE :: mln_gfx.Size{2, 2}
+
+	// A buffer of `usage` that holds `bytes_`.
+	buffer_of :: proc(
+		gpu: ^mln_gfx.Gpu,
+		label: string,
+		usage: mln_gfx.Buffer_Usage,
+		bytes_: []u8,
+	) -> (
+		id: mln_gfx.Buffer_Id,
+		err: mln_gfx.Gpu_Error,
+	) {
+		id = mln_gfx.gpu_create_buffer(gpu, &{label = label, size = u64(len(bytes_)), usage = usage}) or_return
+		mln_gfx.gpu_write_buffer(gpu, id, 0, bytes_) or_return
+		return id, nil
+	}
+
+	// A color target of `TEXEL_SIZE` with `usage`.
+	texel_target :: proc(
+		gpu: ^mln_gfx.Gpu,
+		label: string,
+		usage: mln_gfx.Texture_Usage,
+	) -> (
+		id: mln_gfx.Texture_Id,
+		err: mln_gfx.Gpu_Error,
+	) {
+		return mln_gfx.gpu_create_texture(
+			gpu,
+			&{label = label, size = TEXEL_SIZE, format = .Rgba8_Unorm, usage = usage},
+		)
+	}
+
+	vertex_texel_make :: proc(gpu: ^mln_gfx.Gpu) -> (made: Vertex_Texel, err: mln_gfx.Gpu_Error) {
+		program := &mln_builtins.programs_vertex_texel
+		made.shader = mln_gfx.gpu_create_shader(gpu, &{program = program}) or_return
+		made.sampler = mln_gfx.gpu_create_sampler(gpu, mln_gfx.SAMPLER_STATE_DEFAULT) or_return
+		projection: mln_gfx.Projection_UBO
+		made.projection_buffer = buffer_of(gpu, "projection", .Storage, mem.ptr_to_bytes(&projection)) or_return
+		vertices := [4][4]i16{{-1, -1, 0, 0}, {1, -1, 0, 0}, {-1, 1, 0, 0}, {1, 1, 0, 0}}
+		indices := [6]u16{0, 1, 2, 1, 2, 3}
+		vertex_buffer := buffer_of(gpu, "vertices", .Vertex, slice.to_bytes(vertices[:])) or_return
+		index_buffer := buffer_of(gpu, "indices", .Index, slice.to_bytes(indices[:])) or_return
+		attributes := make([dynamic]mln_gfx.Vertex_Attribute, context.temp_allocator)
+		append(&attributes, mln_gfx.Vertex_Attribute{location = 0, format = .Short4, offset = 0})
+		layouts := [1]mln_gfx.Vertex_Buffer_Layout{{stride = 8, step = .Vertex, attributes = attributes}}
+		made.geometry = mln_gfx.gpu_create_geometry(
+			gpu,
+			&{
+				shader = made.shader,
+				vertex_buffers = {{layout = &layouts[0], slice = {buffer = vertex_buffer}}},
+				index_buffer = index_buffer,
+			},
+		) or_return
+		disabled := mln_gfx.STENCIL_MODE_DISABLED
+		made.pipeline = mln_gfx.gpu_create_pipeline(
+			gpu,
+			&{
+				shader = made.shader,
+				vertex_buffers = layouts[:],
+				targets = {color = .Rgba8_Unorm},
+				state = {
+					primitive = .Triangles,
+					cull = mln_gfx.CULL_FACE_MODE_DISABLED,
+					blend = mln_gfx.COLOR_MODE_UNBLENDED.blend_function,
+					color_mask = mln_gfx.COLOR_MODE_UNBLENDED.mask,
+					depth = {compare = .Always},
+					stencil = mln_gfx.stencil_state_from_stencil_mode(&disabled),
+				},
+			},
+		) or_return
+		return made, nil
+	}
+
+	// Bindings that have the vertex stage read `source`.
+	vertex_texel_bind :: proc(
+		self: ^Vertex_Texel,
+		gpu: ^mln_gfx.Gpu,
+		source: mln_gfx.Texture_Id,
+	) -> (
+		id: mln_gfx.Bindings_Id,
+		err: mln_gfx.Gpu_Error,
+	) {
+		slot, _ := mln_gfx.program_texture_slot(&mln_builtins.programs_vertex_texel, "image")
+		return mln_gfx.gpu_create_bindings(
+			gpu,
+			&{
+				label = "vertex texel",
+				shader = self.shader,
+				entries = {
+					mln_gfx.Bind_Group_Entry_Texture{slot = slot, texture = source, sampler = self.sampler},
+					mln_gfx.Bind_Group_Entry_Buffer {
+						id = mln_gfx.PROJECTION_ID,
+						buffer = self.projection_buffer,
+						size = size_of(mln_gfx.Projection_UBO),
+					},
+				},
+			},
+		)
+	}
+
+	vertex_texel_draw :: proc(
+		self: ^Vertex_Texel,
+		gpu: ^mln_gfx.Gpu,
+		bindings: mln_gfx.Bindings_Id,
+	) -> mln_gfx.Gpu_Error {
+		return mln_gfx.gpu_draw(
+			gpu,
+			&{
+				pipeline = self.pipeline,
+				bindings = bindings,
+				geometry = self.geometry,
+				index_count = 6,
+				instance_count = 1,
+				dynamic_ = {
+					depth_range = {0, 1},
+					scissor = {width = TEXEL_SIZE.width, height = TEXEL_SIZE.height},
+					line_width = 1,
+				},
+			},
+		)
+	}
+
+	// Begins a pass that clears `target` to `color`.
+	begin_clear :: proc(
+		gpu: ^mln_gfx.Gpu,
+		label: string,
+		target: mln_gfx.Texture_Id,
+		color: mln_gfx.Rgba,
+	) -> mln_gfx.Gpu_Error {
+		return mln_gfx.gpu_begin_pass(
+			gpu,
+			&{label = label, color = mln_gfx.Color_Attachment{texture = target, load = color}},
+		)
+	}
+
+	expect_first_texel :: proc(
+		t: ^testing.T,
+		gpu: ^mln_gfx.Gpu,
+		target: mln_gfx.Texture_Id,
+		expected: [4]u8,
+		loc := #caller_location,
+	) {
+		region := mln_gfx.texture_region_whole(TEXEL_SIZE)
+		texels, err := mln_gfx.read_texels(gpu, target, region, context.temp_allocator)
+		if !expect_ok(t, err, "the readback", loc) do return
+		testing.expect_value(t, [4]u8{texels[0], texels[1], texels[2], texels[3]}, expected, loc)
+	}
+
+	// A vertex stage sees what a pass of the same submission drew into the render target
+	// that it reads, and a later pass that draws over the target waits for that read.
+	@(test)
+	tests__gpu_test__vertex_sampled_render_target_synchronizes_raw_and_war_across_passes :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		device, ok := vulkan_device(t)
+		if !ok do return
+		defer finish_device(t, &device)
+		backend, made_err := mln_vulkan.vulkan_gpu_make(&device)
+		if !expect_ok(t, made_err, "the Gpu") do return
+		defer mln_vulkan.vulkan_gpu_destroy(&backend)
+		gpu := &backend.gpu
+		targets: [2]mln_gfx.Texture_Id
+		frames :: proc(gpu: ^mln_gfx.Gpu, targets: ^[2]mln_gfx.Texture_Id) -> mln_gfx.Gpu_Error {
+			source := texel_target(gpu, "source", {sampled = true, render_target = true}) or_return
+			for &target in targets {
+				target = texel_target(gpu, "out", {render_target = true, copy_src = true}) or_return
+			}
+			reader := vertex_texel_make(gpu) or_return
+			bindings := vertex_texel_bind(&reader, gpu, source) or_return
+			for color, i in ([2]mln_gfx.Rgba{{1, 0, 0, 1}, {0, 1, 0, 1}}) {
+				begin_clear(gpu, "write source", source, color) or_return
+				mln_gfx.gpu_end_pass(gpu) or_return
+				begin_clear(gpu, "read source in vertex", targets[i], {0, 0, 0, 1}) or_return
+				vertex_texel_draw(&reader, gpu, bindings) or_return
+				mln_gfx.gpu_end_pass(gpu) or_return
+			}
+			return nil
+		}
+		if !expect_ok(t, frames(gpu, &targets), "the passes") do return
+		expect_first_texel(t, gpu, targets[0], {255, 0, 0, 255})
+		expect_first_texel(t, gpu, targets[1], {0, 255, 0, 255})
+	}
+
+	// Bindings of a render target to a program whose fragment stage alone reads it don't
+	// stand in for those that its vertex stage reads, which may be made once the pass
+	// that draws with them is open.
+	@(test)
+	tests__gpu_test__vertex_bindings_created_during_pass_after_fragment_bind_synchronize_raw :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		device, ok := vulkan_device(t)
+		if !ok do return
+		defer finish_device(t, &device)
+		backend, made_err := mln_vulkan.vulkan_gpu_make(&device)
+		if !expect_ok(t, made_err, "the Gpu") do return
+		defer mln_vulkan.vulkan_gpu_destroy(&backend)
+		gpu := &backend.gpu
+		target: mln_gfx.Texture_Id
+		frames :: proc(gpu: ^mln_gfx.Gpu, target: ^mln_gfx.Texture_Id) -> mln_gfx.Gpu_Error {
+			source := texel_target(gpu, "source", {sampled = true, render_target = true}) or_return
+			target^ = texel_target(gpu, "out", {render_target = true, copy_src = true}) or_return
+			reader := vertex_texel_make(gpu) or_return
+
+			program := &mln_engine.programs_video_frame
+			props := mln_engine.Video_Frame_Props_UBO {
+				size = {2, 2},
+			}
+			slot, _ := mln_gfx.program_texture_slot(program, "plane0")
+			_ = mln_gfx.gpu_create_bindings(
+				gpu,
+				&{
+					label = "fragment-only bind",
+					shader = mln_gfx.gpu_create_shader(gpu, &{program = program}) or_return,
+					entries = {
+						mln_gfx.Bind_Group_Entry_Texture{slot = slot, texture = source, sampler = reader.sampler},
+						mln_gfx.Bind_Group_Entry_Buffer {
+							id = program.buffers[0].id,
+							buffer = buffer_of(gpu, "video props", .Uniform, mem.ptr_to_bytes(&props)) or_return,
+							size = size_of(props),
+						},
+						mln_gfx.Bind_Group_Entry_Buffer {
+							id = mln_gfx.PROJECTION_ID,
+							buffer = reader.projection_buffer,
+							size = size_of(mln_gfx.Projection_UBO),
+						},
+					},
+				},
+			) or_return
+
+			begin_clear(gpu, "write source", source, {1, 0, 0, 1}) or_return
+			mln_gfx.gpu_end_pass(gpu) or_return
+			begin_clear(gpu, "read source in vertex after a lazy bind", target^, {0, 0, 0, 1}) or_return
+			bindings := vertex_texel_bind(&reader, gpu, source) or_return
+			vertex_texel_draw(&reader, gpu, bindings) or_return
+			return mln_gfx.gpu_end_pass(gpu)
+		}
+		if !expect_ok(t, frames(gpu, &target), "the passes") do return
+		expect_first_texel(t, gpu, target, {255, 0, 0, 255})
 	}
 }

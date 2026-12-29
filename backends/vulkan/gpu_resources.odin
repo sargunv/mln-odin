@@ -195,6 +195,7 @@ vulkan_gpu_create_texture :: proc(
 
 	layout := resting_layout(format, usage)
 	uploads := vulkan_gpu_uploads(self) or_return
+	dst_stage, dst_access := texture_dst_sync(format, usage, desc.mipmapped)
 	transition_image(
 		vulkan,
 		uploads,
@@ -203,9 +204,9 @@ vulkan_gpu_create_texture :: proc(
 		{
 			old_layout = .UNDEFINED,
 			new_layout = layout,
-			dst_access = {.MEMORY_READ, .MEMORY_WRITE},
+			dst_access = dst_access,
 			src_stage = {.TOP_OF_PIPE},
-			dst_stage = {.ALL_COMMANDS},
+			dst_stage = dst_stage,
 		},
 	)
 	return mln_gfx.slot_map_insert(
@@ -616,6 +617,7 @@ vulkan_gpu_generate_mipmaps :: proc(gpu: ^mln_gfx.Gpu, texture: mln_gfx.Texture_
 		{.SHADER_READ},
 	)
 	image_barriers(vulkan, frame, {.TRANSFER}, SHADER_STAGES, {last})
+	forget_texture_id(&self.pending_vertex_sync, texture)
 	return nil
 }
 
@@ -937,6 +939,15 @@ vulkan_gpu_create_bindings :: proc(
 		handles = handles,
 		tags = {shader = desc.shader, elements = elements},
 	}
+	for slot in shader.vertex_texture_slots {
+		texture, _, bound := mln_gfx.bindings_desc_texture(desc, mln_gfx.Texture_Slot(slot))
+		if !bound || slice.contains(bindings.vertex_render_targets[:], texture) {
+			continue
+		}
+		if entry := mln_gfx.slot_map_get(&self.textures, texture); entry != nil && entry.usage.render_target {
+			append(&bindings.vertex_render_targets, texture)
+		}
+	}
 	return mln_gfx.dependents_insert_bindings(&self.dependents, &self.bindings, desc, bindings), nil
 }
 
@@ -990,6 +1001,8 @@ vulkan_gpu_destroy_resource :: proc(gpu: ^mln_gfx.Gpu, resource: mln_gfx.Resourc
 			vulkan_gpu_discard(self, removed.allocation)
 		}
 	case mln_gfx.Texture_Id:
+		forget_texture_id(&self.pending_vertex_sync, id)
+		forget_texture_id(&self.vertex_read_textures, id)
 		if removed, ok := mln_gfx.slot_map_remove(&self.textures, id); ok {
 			vulkan_gpu_forget_texture(self, id, &removed)
 		}
@@ -1032,6 +1045,14 @@ vulkan_gpu_destroy_resource :: proc(gpu: ^mln_gfx.Gpu, resource: mln_gfx.Resourc
 		}
 	}
 	return nil
+}
+
+// Takes `id` out of `ids`, which has it once at most.
+@(private = "file")
+forget_texture_id :: proc(ids: ^[dynamic]mln_gfx.Texture_Id, id: mln_gfx.Texture_Id) {
+	if at, found := slice.linear_search(ids[:], id); found {
+		unordered_remove(ids, at)
+	}
 }
 
 // Destroys what `texture`, which was `id`'s, holds, and the framebuffers over it, once

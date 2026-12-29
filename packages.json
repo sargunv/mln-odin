@@ -1286,6 +1286,7 @@
       "backends/glsl",
       "backends/vulkan",
       "builtins",
+      "engine",
       "gfx",
       "support/testkit"
     ],
