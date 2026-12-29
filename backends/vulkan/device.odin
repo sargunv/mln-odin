@@ -341,6 +341,40 @@ names_clone :: proc(names: []string, allocator: runtime.Allocator) -> []string {
 	return clones
 }
 
+when ODIN_PLATFORM_SUBTARGET == .Android {
+	// Whether Android should try OpenGL ES before creating a Vulkan device.
+	//
+	// Not part of the documented API.
+	@(require_results)
+	prefers_gles :: proc(preference: mln_gfx.Power_Preference) -> bool {
+		library, library_err := library_instance()
+		if library_err != nil {
+			return false
+		}
+		gpu, _, gpu_err := choose_physical_device(&library.instance, preference)
+		if gpu_err != nil {
+			return false
+		}
+		properties: vk.PhysicalDeviceProperties
+		library.instance.GetPhysicalDeviceProperties(gpu, &properties)
+		return prefers_gles_on_android(fixed_string(&properties.deviceName))
+	}
+}
+
+// Whether the GPU named `name` can repeatedly lose the Vulkan device during
+// presentation, as Mali-G72 does. The model comes before the core count: Mali-G720 is
+// another.
+@(private)
+@(require_results)
+prefers_gles_on_android :: proc(name: string) -> bool {
+	model :: "Mali-G72"
+	if !strings.has_prefix(name, model) {
+		return false
+	}
+	rest := name[len(model):]
+	return rest == "" || rest[0] == ' ' || rest[0] == '-'
+}
+
 // The GPU that `selector` names and its graphics queue family.
 @(private = "file")
 choose_physical_device :: proc(

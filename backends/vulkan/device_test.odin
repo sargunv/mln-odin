@@ -90,6 +90,16 @@ port__a_gpu_is_found_by_index_preference_and_id :: proc(t: ^testing.T) {
 }
 
 @(test)
+device__tests__android_prefers_gles_for_mali_g72_with_or_without_a_core_count :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	testing.expect(t, prefers_gles_on_android("Mali-G72"))
+	testing.expect(t, prefers_gles_on_android("Mali-G72 MP3"))
+	testing.expect(t, !prefers_gles_on_android("Mali-G720"))
+	testing.expect(t, !prefers_gles_on_android("Mali-G76 MP10"))
+	testing.expect(t, !prefers_gles_on_android("Adreno (TM) 619"))
+}
+
+@(test)
 port__a_device_reports_what_it_enabled :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	device, has_device := test_device(t)

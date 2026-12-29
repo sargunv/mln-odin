@@ -1384,7 +1384,10 @@ target_device_abandon_keeps_graphics :: proc(self: ^Target_Device) -> bool {
 // The library's device, on the platform's native backend: Metal on
 // Apple's platforms, and Vulkan elsewhere, then D3D12 on Windows, or
 // OpenGL where there is neither, and last WebGPU (wgpu) in a build with
-// the `webgpu` feature. A backend that can't name the GPU that
+// the `webgpu` feature. With no adapter specified, Android prefers
+// OpenGL ES on GPUs known to lose the Vulkan device.
+//
+// A backend that can't name the GPU that
 // `options` names is skipped: only Vulkan names one by UUID, and only
 // Vulkan and D3D12 by LUID. OpenGL lists one GPU, the one its
 // display renders on, at index 0.
@@ -1406,7 +1409,7 @@ target_device_make :: proc(
 	err: mln_style.Error,
 ) {
 	err = mln_style.error_unsupported("this build has no backend")
-	for backend in target_device_native_order() {
+	for backend in target_device_native_order(options) {
 		made, made_err := target_device_with_backend(backend, options, allocator)
 		if made_err == nil {
 			return made, nil
@@ -1669,8 +1672,9 @@ target_device_for_exported_ring :: proc(
 	err: mln_style.Error,
 ) {
 	err = mln_style.error_unsupported("no backend of this build exports the ring's kinds of image")
-	for backend in target_device_native_order() {
-		made, made_err := target_device_with_backend(backend, DEVICE_OPTIONS_DEFAULT, allocator)
+	options := DEVICE_OPTIONS_DEFAULT
+	for backend in target_device_native_order(options) {
+		made, made_err := target_device_with_backend(backend, options, allocator)
 		if made_err != nil {
 			if missing(made_err) {
 				continue
@@ -1726,7 +1730,14 @@ target_device_presents_to :: proc(self: ^Target_Device, surface: Surface_Type) -
 // The backends `target_device_make` tries, in order. Vulkan comes before
 // D3D12 on Windows, as it renders frames faster on the GPUs measured. Static.
 @(private = "file")
-target_device_native_order :: proc() -> []mln_gfx.Type {
+target_device_native_order :: proc(options: Device_Options) -> []mln_gfx.Type {
+	when ODIN_PLATFORM_SUBTARGET == .Android && HAS_VULKAN && HAS_GL_DEVICE {
+		if options.adapter == nil && options.gl_api == .Gles && mln_vulkan.prefers_gles(options.power_preference) {
+			@(static, rodata)
+			gles_first := [?]mln_gfx.Type{.Open_GL, .Vulkan, .Web_GPU}
+			return gles_first[:]
+		}
+	}
 	when ODIN_OS == .Darwin && ODIN_PLATFORM_SUBTARGET == .Default {
 		@(static, rodata)
 		order := [?]mln_gfx.Type{.Metal, .Vulkan, .Open_GL, .Web_GPU}
