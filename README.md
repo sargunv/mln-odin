@@ -248,11 +248,15 @@ of packages with threads run in a process each; `build.sh test --isolated` does
 so for any package. Elsewhere a test of what the library has not there yet, such
 as an HTTP transport or locale data, is skipped, and the last lines count
 them by what they need. On Linux the tests need libcurl, fontconfig and ICU 62 or
-later. The render suite reads
-`upstream/tools/render-test/manifests/macos-metal.json`, or `macos-vulkan.json`
-with `MLN_RENDER_BACKEND=vulkan`, and its paths are relative to
-`upstream/tools/render-test`. On Vulkan it needs Homebrew's `vulkan-loader` and
-`molten-vk`, and `vulkan-validationlayers` to check the calls. The C ABI suite
+later, and those that draw a Vulkan device, for which Mesa's software driver,
+lavapipe, will do. The render suite reads
+`upstream/tools/render-test/manifests/macos-metal.json`, `macos-vulkan.json`
+with `MLN_RENDER_BACKEND=vulkan`, or `linux-vulkan.json` on Linux, and its paths
+are relative to `upstream/tools/render-test`. The manifest for Linux allows for
+what lavapipe draws, which `VK_DRIVER_FILES` picks; a graphics card's filtering
+and rasterization can take a test past its allowance. On Vulkan macOS needs
+Homebrew's `vulkan-loader` and `molten-vk`, and `vulkan-validationlayers` to
+check the calls. The C ABI suite
 needs CMake, a C23 and C++23 compiler and the Vulkan headers and loader
 (`mise bootstrap packages apply`), and downloads Unity, its test framework, when
 it is first configured. The benchmarks need their map data

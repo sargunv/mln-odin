@@ -55,7 +55,7 @@ EXE = ".exe" if WINDOWS else ""  # what a program's file name ends in
 STACK_FLAGS = ["-extra-linker-flags:/STACK:8388608"] if WINDOWS else []
 
 # Metal checks every call, and ends the process at the first bad one. macOS's tests draw with Metal unless
-# the environment names another backend, and other systems' with what they have.
+# the environment names another backend; for Linux's, build.sh names Vulkan.
 TEST_ENV = {"MTL_DEBUG_LAYER": "1", "MTL_DEBUG_LAYER_ERROR_MODE": "assert"}
 if SYSTEM == "darwin":
     TEST_ENV["MLN_RENDER_BACKEND"] = os.environ.get("MLN_RENDER_BACKEND") or "metal"
