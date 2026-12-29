@@ -159,9 +159,11 @@ for others:
   sources and a define that turns it on.
 - Files, threads and what else every system has are behind `sys/platform`. Other
   code that calls the system is in `_darwin.odin` files. Each has a stub with
-  the same procedures, and `build.sh check` type-checks the libraries for Linux
-  on arm64 to keep the stubs complete. That build isn't linked or run. Another
-  platform replaces stubs with files of its own.
+  the same procedures. To keep the stubs complete, `build.sh check` type-checks
+  the libraries for Linux on arm64 and x86-64 and, without the tools, for
+  Android and for WebAssembly in a browser (`js_wasm64p32`). Those builds aren't
+  linked or run.
+  Another platform replaces stubs with files of its own.
 - The C API has every function of the headers. One that is for another backend
   or platform checks its arguments and returns `MLN_STATUS_UNSUPPORTED`.
 

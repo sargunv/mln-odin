@@ -8,7 +8,12 @@
 #                                  fails when any step does
 #   check [pkg...]                 type-check each package with its tests and the
 #                                  vet flags, then each library without its tests,
-#                                  then each library for linux_arm64
+#                                  then the libraries for other systems: each with its
+#                                  tests for linux_arm64, all without tests for
+#                                  linux_amd64, and those of the C library, the
+#                                  facade and the plugins, with what they import,
+#                                  for Android on arm64 and js_wasm64p32. Those
+#                                  builds aren't linked or run
 #   check-features [--list] [set...]
 #                                  the check under each feature set (all by default)
 #   test [--gated] [--isolated] [--define NAME=VALUE]... [--run-ignored] [--verbose]
@@ -395,8 +400,8 @@ check_library() {
 	return "$rc"
 }
 
-# Checks each library among the packages for linux_arm64, which keeps the
-# non-Darwin stubs complete. `cross_failed` then lists those that failed.
+# Checks the libraries among the packages for the systems that are not this
+# machine's. `cross_failed` then lists those that failed.
 check_cross_target() {
 	: >"$T/cross.failed"
 	for p in "$@"; do
@@ -404,9 +409,73 @@ check_cross_target() {
 		echo "== $p (linux_arm64)"
 		check_one "$p" linux_arm64 || echo "$p@linux_arm64" >>"$T/cross.failed"
 	done
+	# shellcheck disable=SC2046
+	check_roots linux_amd64 $(for p in "$@"; do ! is_library_package "$p" || echo "$p"; done)
+	product=$(product_packages)
+	product=$(for p in "$@"; do ! echo "$product" | grep -qx "$p" || echo "$p"; done)
+	# shellcheck disable=SC2086
+	check_roots linux_arm64_android $product
+	# shellcheck disable=SC2086
+	check_roots js_wasm64p32 $product
 }
 
-# The packages the last check_cross_target failed, as `<pkg>@linux_arm64`.
+# `<package> <package it imports>`, from the files that are not tests.
+library_imports() {
+	for p in $(find_packages); do printf '%s\n' "$COLL/$p"/*.odin; done | xargs awk -v root="$COLL/" '
+		FNR == 1 { test = 0; p = substr(FILENAME, length(root) + 1); sub(/\/[^\/]*$/, "", p) }
+		/^#\+test/ { test = 1 }
+		!test && /^(@\(require\) )?import .*"mln:/ {
+			sub(/^.*"mln:/, ""); sub(/".*$/, "")
+			if (!((p, $0) in seen)) { seen[p, $0]; print p, $0 }
+		}
+	'
+}
+
+# The packages that a build of the C library, the facade or a plugin has.
+product_packages() {
+	library_imports | awk '
+		{ edges[$1] = edges[$1] " " $2; seen[$1]; seen[$2] }
+		function visit(p,    deps, k, i) {
+			if (p in done) return
+			done[p] = 1
+			print p
+			k = split(edges[p], deps, " ")
+			for (i = 1; i <= k; i++) visit(deps[i])
+		}
+		END { for (p in seen) if (p ~ /^(facade|ffi\/c|ffi\/plugin_c|plugins\/[^\/]*)$/) visit(p) }
+	'
+}
+
+# check_roots <target> <pkg>...: checks the packages for the target, Odin's or its
+# subtarget's as `<target>_<subtarget>`, without their tests. The check of one
+# covers those it imports, so only those that no other of the packages imports
+# are named.
+check_roots() {
+	target=$1
+	shift
+	tflags=-target:$target
+	case $target in *_android) tflags="-target:${target%_android} -subtarget:android" ;; esac
+	for p in "$@"; do echo "$p"; done >"$T/roots.of"
+	library_imports | awk -v of="$T/roots.of" '
+		BEGIN { while ((getline p < of) > 0) { order[++n] = p; asked[p] } }
+		($1 in asked) && $1 != $2 { imported[$2] }
+		END { for (i = 1; i <= n; i++) if (!(order[i] in imported)) print order[i] }
+	' >"$T/roots"
+	while read -r p; do
+		echo "== $p, with what it imports ($target)"
+		checks=$((checks + 1))
+		# For Android, Odin asks for its SDK and NDK, which a check doesn't read.
+		# shellcheck disable=SC2046,SC2086
+		if ! ODIN_ANDROID_SDK=/ ODIN_ANDROID_NDK=/ \
+			compiler_once_more "$ODIN" check "$COLL/$p" -no-entry-point $tflags "$COLLFLAG" -strict-style $DIAG \
+			$(for d in $(package_defines "$p"); do echo "-define:$d"; done) -ignore-unused-defineables >"$T/check.log" 2>&1 </dev/null; then
+			echo "$p@$target" >>"$T/cross.failed"
+		fi
+		cat "$T/check.log"
+	done <"$T/roots"
+}
+
+# The packages the last check_cross_target failed, as `<pkg>@<target>`.
 cross_failed() {
 	tr '\n' ' ' <"$T/cross.failed" | sed 's/ $//'
 }
@@ -437,7 +506,7 @@ cmd_check() {
 		return 1
 	fi
 	echo "check: $here packages clean, $libraries of them also without their tests" \
-		"and $((checks - here - libraries)) for linux_arm64"
+		"and $((checks - here - libraries)) checks for Linux, Android and js_wasm64p32"
 }
 
 # ---------------------------------------------------------------------------
@@ -470,9 +539,9 @@ feature_sets() {
 # check-features fails on a define of the tree that is neither here nor in a set.
 UNCHECKED_DEFINES="
 MLN_BUILTINS_GPU_CONFORMANCE on in a test build of every layer, off in one without a layer
-MLN_ENGINE_METAL off is what linux_arm64 builds, which has no Metal
+MLN_ENGINE_METAL off is what Linux builds, which has no Metal
 MLN_ENGINE_STUB_FILE_SOURCE its code is in every test build
-MLN_GFX_MSL off is what linux_arm64 builds
+MLN_GFX_MSL off is what Linux builds
 MLN_STYLE_DSL its code is in every test build
 MLN_BENCH_HARNESS a string that no when reads
 MLN_RUN_IGNORED a setting of a test run that no when reads
