@@ -375,15 +375,11 @@ feature_loop_format :: proc(self: ^Feature_Loop, ft: ^Symbol_Feature) -> mln_eng
 	text_context.available_images = cx.parameters.available_images
 	text_context.unavailable_images = cx.parameters.unavailable_images
 	text_context.font_faces = self.font_faces
-	formatted := mln_style.evaluated_evaluate(&layout.text_field, &text_context)
-	defer mln_style.formatted_destroy(&formatted)
+	formatted := mln_style.evaluated_evaluate(&layout.text_field, &text_context, context.temp_allocator)
 	text_transform := mln_style.evaluated_evaluate(&layout.text_transform, &feature_cx)
-	owned_font_stack: mln_engine.Font_Stack
-	defer mln_engine.font_stack_destroy(&owned_font_stack)
 	base_font_stack := mln_style.evaluated_uniform(&layout.text_font)
 	if !mln_style.evaluated_is_constant(&layout.text_font) {
-		owned_font_stack = mln_style.evaluated_evaluate(&layout.text_font, &feature_cx)
-		base_font_stack = owned_font_stack
+		base_font_stack = mln_style.evaluated_evaluate(&layout.text_font, &feature_cx, context.temp_allocator)
 	}
 
 	formatted_text := mln_engine.tagged_string_default(ft.allocator)
