@@ -26,6 +26,9 @@ LIGHT_PROPERTIES_DEFAULT_AMBIENT_COLOR: Color : COLOR_NONE
 // The default of `ambient-intensity`.
 LIGHT_PROPERTIES_DEFAULT_AMBIENT_INTENSITY: f32 : NO_NUMBER
 
+// The default of `org.maplibre.mlnrs:ground-lighting-mix`.
+LIGHT_PROPERTIES_DEFAULT_GROUND_LIGHTING_MIX: f32 : 0.0
+
 // The set's values in transition from `prior`. Takes ownership of `prior`.
 light_properties_transitioned :: proc(self: ^Light_Properties(.Transitionable), parameters: ^Transition_Parameters, prior: Light_Properties(.Transitioning)) -> (out: Light_Properties(.Transitioning)) {
 	out.anchor = transitionable_value_transition(&self.anchor, parameters, prior.anchor)
@@ -35,6 +38,7 @@ light_properties_transitioned :: proc(self: ^Light_Properties(.Transitionable), 
 	out.shadow_intensity = transitionable_value_transition(&self.shadow_intensity, parameters, prior.shadow_intensity)
 	out.ambient_color = transitionable_value_transition(&self.ambient_color, parameters, prior.ambient_color)
 	out.ambient_intensity = transitionable_value_transition(&self.ambient_intensity, parameters, prior.ambient_intensity)
+	out.ground_lighting_mix = transitionable_value_transition(&self.ground_lighting_mix, parameters, prior.ground_lighting_mix)
 	return
 }
 
@@ -47,6 +51,7 @@ light_properties_untransitioned :: proc(self: ^Light_Properties(.Transitionable)
 	out.shadow_intensity = {value = property_value_clone(&self.shadow_intensity.value)}
 	out.ambient_color = {value = property_value_clone(&self.ambient_color.value)}
 	out.ambient_intensity = {value = property_value_clone(&self.ambient_intensity.value)}
+	out.ground_lighting_mix = {value = property_value_clone(&self.ground_lighting_mix.value)}
 	return
 }
 
@@ -58,7 +63,8 @@ light_properties_has_transition :: proc(self: ^Light_Properties(.Transitioning))
 		transitioning_value_has_transition(&self.intensity) ||
 		transitioning_value_has_transition(&self.shadow_intensity) ||
 		transitioning_value_has_transition(&self.ambient_color) ||
-		transitioning_value_has_transition(&self.ambient_intensity)
+		transitioning_value_has_transition(&self.ambient_intensity) ||
+		transitioning_value_has_transition(&self.ground_lighting_mix)
 }
 
 // Evaluates each property at a zoom.
@@ -70,6 +76,7 @@ light_properties_evaluate :: proc(self: ^Light_Properties(.Transitioning), param
 	out.shadow_intensity = transitioning_value_evaluate(&self.shadow_intensity, .Plain, parameters, LIGHT_PROPERTIES_DEFAULT_SHADOW_INTENSITY)
 	out.ambient_color = transitioning_value_evaluate(&self.ambient_color, .Plain, parameters, LIGHT_PROPERTIES_DEFAULT_AMBIENT_COLOR)
 	out.ambient_intensity = transitioning_value_evaluate(&self.ambient_intensity, .Plain, parameters, LIGHT_PROPERTIES_DEFAULT_AMBIENT_INTENSITY)
+	out.ground_lighting_mix = transitioning_value_evaluate(&self.ground_lighting_mix, .Plain, parameters, LIGHT_PROPERTIES_DEFAULT_GROUND_LIGHTING_MIX)
 	return
 }
 
@@ -82,6 +89,7 @@ light_properties_evaluate_with_previous :: proc(self: ^Light_Properties(.Transit
 	out.shadow_intensity = transitioning_value_evaluate_with_previous(&self.shadow_intensity, .Plain, parameters, LIGHT_PROPERTIES_DEFAULT_SHADOW_INTENSITY, &previous.shadow_intensity)
 	out.ambient_color = transitioning_value_evaluate_with_previous(&self.ambient_color, .Plain, parameters, LIGHT_PROPERTIES_DEFAULT_AMBIENT_COLOR, &previous.ambient_color)
 	out.ambient_intensity = transitioning_value_evaluate_with_previous(&self.ambient_intensity, .Plain, parameters, LIGHT_PROPERTIES_DEFAULT_AMBIENT_INTENSITY, &previous.ambient_intensity)
+	out.ground_lighting_mix = transitioning_value_evaluate_with_previous(&self.ground_lighting_mix, .Plain, parameters, LIGHT_PROPERTIES_DEFAULT_GROUND_LIGHTING_MIX, &previous.ground_lighting_mix)
 	return
 }
 
@@ -95,6 +103,7 @@ light_properties_dependencies :: proc(self: ^Light_Properties($S)) -> (deps: Dep
 		deps |= property_value_dependencies(&self.shadow_intensity.value)
 		deps |= property_value_dependencies(&self.ambient_color.value)
 		deps |= property_value_dependencies(&self.ambient_intensity.value)
+		deps |= property_value_dependencies(&self.ground_lighting_mix.value)
 	} else {
 		deps |= evaluated_dependencies(&self.anchor)
 		deps |= evaluated_dependencies(&self.position)
@@ -103,6 +112,7 @@ light_properties_dependencies :: proc(self: ^Light_Properties($S)) -> (deps: Dep
 		deps |= evaluated_dependencies(&self.shadow_intensity)
 		deps |= evaluated_dependencies(&self.ambient_color)
 		deps |= evaluated_dependencies(&self.ambient_intensity)
+		deps |= evaluated_dependencies(&self.ground_lighting_mix)
 	}
 	return
 }
@@ -118,8 +128,9 @@ light_properties_table := Set_Table {
 		{name = "shadow-intensity", scope = .Paint, interpolated = true},
 		{name = "ambient-color", scope = .Paint, interpolated = true},
 		{name = "ambient-intensity", scope = .Paint, interpolated = true},
+		{name = "org.maplibre.mlnrs:ground-lighting-mix", scope = .Paint, interpolated = true},
 	},
-	by_name = {5, 6, 0, 2, 3, 1, 4},
+	by_name = {5, 6, 0, 2, 3, 7, 1, 4},
 }
 
 // The table of the set `T`, for code generic over it.
@@ -144,6 +155,8 @@ light_properties_field :: proc(self: ^Light_Properties(.Transitionable), slot: i
 		field, transition = transitionable_value_as_property_field(&self.ambient_color)
 	case 6:
 		field, transition = transitionable_value_as_property_field(&self.ambient_intensity)
+	case 7:
+		field, transition = transitionable_value_as_property_field(&self.ground_lighting_mix)
 	case:
 		return
 	}
@@ -160,6 +173,7 @@ light_properties_write :: proc(self: ^Light_Properties($S), w: ^mln_wire.Writer)
 		transitionable_value_write(&self.shadow_intensity, w)
 		transitionable_value_write(&self.ambient_color, w)
 		transitionable_value_write(&self.ambient_intensity, w)
+		transitionable_value_write(&self.ground_lighting_mix, w)
 	} else {
 		evaluated_write(&self.anchor, w)
 		evaluated_write(&self.position, w)
@@ -168,6 +182,7 @@ light_properties_write :: proc(self: ^Light_Properties($S), w: ^mln_wire.Writer)
 		evaluated_write(&self.shadow_intensity, w)
 		evaluated_write(&self.ambient_color, w)
 		evaluated_write(&self.ambient_intensity, w)
+		evaluated_write(&self.ground_lighting_mix, w)
 	}
 }
 
@@ -181,6 +196,7 @@ light_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok:
 			value.shadow_intensity = transitionable_value_read(type_of(value.shadow_intensity), r) or_break read
 			value.ambient_color = transitionable_value_read(type_of(value.ambient_color), r) or_break read
 			value.ambient_intensity = transitionable_value_read(type_of(value.ambient_intensity), r) or_break read
+			value.ground_lighting_mix = transitionable_value_read(type_of(value.ground_lighting_mix), r) or_break read
 		} else {
 			value.anchor = evaluated_read(type_of(value.anchor), r) or_break read
 			value.position = evaluated_read(type_of(value.position), r) or_break read
@@ -189,6 +205,7 @@ light_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok:
 			value.shadow_intensity = evaluated_read(type_of(value.shadow_intensity), r) or_break read
 			value.ambient_color = evaluated_read(type_of(value.ambient_color), r) or_break read
 			value.ambient_intensity = evaluated_read(type_of(value.ambient_intensity), r) or_break read
+			value.ground_lighting_mix = evaluated_read(type_of(value.ground_lighting_mix), r) or_break read
 		}
 		return value, true
 	}
@@ -206,6 +223,7 @@ light_properties_clone :: proc(self: ^Light_Properties($S), allocator := context
 		out.shadow_intensity = transitionable_value_clone(&self.shadow_intensity, allocator)
 		out.ambient_color = transitionable_value_clone(&self.ambient_color, allocator)
 		out.ambient_intensity = transitionable_value_clone(&self.ambient_intensity, allocator)
+		out.ground_lighting_mix = transitionable_value_clone(&self.ground_lighting_mix, allocator)
 	} else when S == .Transitioning {
 		out.anchor = transitioning_value_clone(&self.anchor, allocator)
 		out.position = transitioning_value_clone(&self.position, allocator)
@@ -214,6 +232,7 @@ light_properties_clone :: proc(self: ^Light_Properties($S), allocator := context
 		out.shadow_intensity = transitioning_value_clone(&self.shadow_intensity, allocator)
 		out.ambient_color = transitioning_value_clone(&self.ambient_color, allocator)
 		out.ambient_intensity = transitioning_value_clone(&self.ambient_intensity, allocator)
+		out.ground_lighting_mix = transitioning_value_clone(&self.ground_lighting_mix, allocator)
 	} else {
 		out.anchor = evaluated_clone(&self.anchor, allocator)
 		out.position = evaluated_clone(&self.position, allocator)
@@ -222,6 +241,7 @@ light_properties_clone :: proc(self: ^Light_Properties($S), allocator := context
 		out.shadow_intensity = evaluated_clone(&self.shadow_intensity, allocator)
 		out.ambient_color = evaluated_clone(&self.ambient_color, allocator)
 		out.ambient_intensity = evaluated_clone(&self.ambient_intensity, allocator)
+		out.ground_lighting_mix = evaluated_clone(&self.ground_lighting_mix, allocator)
 	}
 	return
 }
@@ -236,6 +256,7 @@ light_properties_destroy :: proc(self: ^Light_Properties($S), allocator := conte
 		transitionable_value_destroy(&self.shadow_intensity, allocator)
 		transitionable_value_destroy(&self.ambient_color, allocator)
 		transitionable_value_destroy(&self.ambient_intensity, allocator)
+		transitionable_value_destroy(&self.ground_lighting_mix, allocator)
 	} else when S == .Transitioning {
 		transitioning_value_destroy(&self.anchor, allocator)
 		transitioning_value_destroy(&self.position, allocator)
@@ -244,6 +265,7 @@ light_properties_destroy :: proc(self: ^Light_Properties($S), allocator := conte
 		transitioning_value_destroy(&self.shadow_intensity, allocator)
 		transitioning_value_destroy(&self.ambient_color, allocator)
 		transitioning_value_destroy(&self.ambient_intensity, allocator)
+		transitioning_value_destroy(&self.ground_lighting_mix, allocator)
 	} else {
 		evaluated_destroy(&self.anchor, allocator)
 		evaluated_destroy(&self.position, allocator)
@@ -252,5 +274,6 @@ light_properties_destroy :: proc(self: ^Light_Properties($S), allocator := conte
 		evaluated_destroy(&self.shadow_intensity, allocator)
 		evaluated_destroy(&self.ambient_color, allocator)
 		evaluated_destroy(&self.ambient_intensity, allocator)
+		evaluated_destroy(&self.ground_lighting_mix, allocator)
 	}
 }

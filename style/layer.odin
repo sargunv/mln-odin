@@ -267,6 +267,19 @@ layer_clone_ref :: proc(self: ^Layer, id: string, allocator := context.allocator
 	}
 }
 
+// Whether `name` is the lighting mix of the layer type `type_name`, or its
+// transition, and is experimental: all but the fill extrusion's are.
+@(private = "file")
+is_experimental_lighting_mix :: proc(name, type_name: string) -> bool {
+	if type_name == "fill-extrusion" {
+		return false
+	}
+	rest := strings.trim_suffix(name, "-transition")
+	rest = support.strip_prefix(rest, "org.maplibre.mlnrs:") or_return
+	rest = support.strip_suffix(rest, "-lighting-mix") or_return
+	return rest == type_name
+}
+
 // Sets the property `name` of the layer's type, or its `<name>-transition`,
 // from a style JSON value: `known` is false if the type has no such property,
 // else `err` says why it fails (nil for success; its message is in temp
@@ -281,17 +294,21 @@ layer_set_type_property :: proc(
 	err: Maybe(Convertible_Error),
 	known: bool,
 ) {
-	type_name := erased_style_layer_type_name(self.layer_type)
-	if !self.parser.experimental_style &&
-	   scope != Property_Scope.Paint &&
-	   ((name == "org.maplibre.mlnrs:symbol-collision-groups" && type_name == "symbol") ||
-			   (name == "org.maplibre.mlnrs:fill-extrusion-roof-orientation" && type_name == "fill-extrusion")) {
-		return convertible_error_makef(
-				"layer '%s': enable experimental style features to use '%s'",
-				layer_id(self),
-				name,
-			),
-			true
+	if !self.parser.experimental_style {
+		type_name := erased_style_layer_type_name(self.layer_type)
+		blocked_layout :=
+			scope != Property_Scope.Paint &&
+			((name == "org.maplibre.mlnrs:symbol-collision-groups" && type_name == "symbol") ||
+					(name == "org.maplibre.mlnrs:fill-extrusion-roof-orientation" && type_name == "fill-extrusion"))
+		blocked_paint := scope != Property_Scope.Layout && is_experimental_lighting_mix(name, type_name)
+		if blocked_layout || blocked_paint {
+			return convertible_error_makef(
+					"layer '%s': enable experimental style features to use '%s'",
+					layer_id(self),
+					name,
+				),
+				true
+		}
 	}
 	set_err := erased_style_layer_type_set_property(
 		self.layer_type,

@@ -147,6 +147,9 @@ CIRCLE_PAINT_PROPERTIES_DEFAULT_CIRCLE_TRANSLATE: [2]f32 : {0.0, 0.0}
 // The default of `circle-translate-anchor`.
 CIRCLE_PAINT_PROPERTIES_DEFAULT_CIRCLE_TRANSLATE_ANCHOR: Translate_Anchor_Type : .Map
 
+// The default of `org.maplibre.mlnrs:circle-lighting-mix`.
+CIRCLE_PAINT_PROPERTIES_DEFAULT_CIRCLE_LIGHTING_MIX: f32 : 0.0
+
 // The set's values in transition from `prior`. Takes ownership of `prior`.
 circle_paint_properties_transitioned :: proc(self: ^Circle_Paint_Properties(.Transitionable), parameters: ^Transition_Parameters, prior: Circle_Paint_Properties(.Transitioning)) -> (out: Circle_Paint_Properties(.Transitioning)) {
 	out.circle_blur = transitionable_value_transition(&self.circle_blur, parameters, prior.circle_blur)
@@ -160,6 +163,7 @@ circle_paint_properties_transitioned :: proc(self: ^Circle_Paint_Properties(.Tra
 	out.circle_stroke_width = transitionable_value_transition(&self.circle_stroke_width, parameters, prior.circle_stroke_width)
 	out.circle_translate = transitionable_value_transition(&self.circle_translate, parameters, prior.circle_translate)
 	out.circle_translate_anchor = transitionable_value_transition(&self.circle_translate_anchor, parameters, prior.circle_translate_anchor)
+	out.circle_lighting_mix = transitionable_value_transition(&self.circle_lighting_mix, parameters, prior.circle_lighting_mix)
 	return
 }
 
@@ -176,6 +180,7 @@ circle_paint_properties_untransitioned :: proc(self: ^Circle_Paint_Properties(.T
 	out.circle_stroke_width = {value = property_value_clone(&self.circle_stroke_width.value)}
 	out.circle_translate = {value = property_value_clone(&self.circle_translate.value)}
 	out.circle_translate_anchor = {value = property_value_clone(&self.circle_translate_anchor.value)}
+	out.circle_lighting_mix = {value = property_value_clone(&self.circle_lighting_mix.value)}
 	return
 }
 
@@ -191,7 +196,8 @@ circle_paint_properties_has_transition :: proc(self: ^Circle_Paint_Properties(.T
 		transitioning_value_has_transition(&self.circle_stroke_opacity) ||
 		transitioning_value_has_transition(&self.circle_stroke_width) ||
 		transitioning_value_has_transition(&self.circle_translate) ||
-		transitioning_value_has_transition(&self.circle_translate_anchor)
+		transitioning_value_has_transition(&self.circle_translate_anchor) ||
+		transitioning_value_has_transition(&self.circle_lighting_mix)
 }
 
 // Evaluates each property, or copies its value from `previous` where it can't have changed.
@@ -207,6 +213,7 @@ circle_paint_properties_evaluate_with_previous :: proc(self: ^Circle_Paint_Prope
 	out.circle_stroke_width = transitioning_value_evaluate_with_previous(&self.circle_stroke_width, .Plain, parameters, CIRCLE_PAINT_PROPERTIES_DEFAULT_CIRCLE_STROKE_WIDTH, &previous.circle_stroke_width)
 	out.circle_translate = transitioning_value_evaluate_with_previous(&self.circle_translate, .Plain, parameters, CIRCLE_PAINT_PROPERTIES_DEFAULT_CIRCLE_TRANSLATE, &previous.circle_translate)
 	out.circle_translate_anchor = transitioning_value_evaluate_with_previous(&self.circle_translate_anchor, .Plain, parameters, CIRCLE_PAINT_PROPERTIES_DEFAULT_CIRCLE_TRANSLATE_ANCHOR, &previous.circle_translate_anchor)
+	out.circle_lighting_mix = transitioning_value_evaluate_with_previous(&self.circle_lighting_mix, .Plain, parameters, CIRCLE_PAINT_PROPERTIES_DEFAULT_CIRCLE_LIGHTING_MIX, &previous.circle_lighting_mix)
 	return
 }
 
@@ -224,6 +231,7 @@ circle_paint_properties_dependencies :: proc(self: ^Circle_Paint_Properties($S))
 		deps |= property_value_dependencies(&self.circle_stroke_width.value)
 		deps |= property_value_dependencies(&self.circle_translate.value)
 		deps |= property_value_dependencies(&self.circle_translate_anchor.value)
+		deps |= property_value_dependencies(&self.circle_lighting_mix.value)
 	} else {
 		deps |= evaluated_dependencies(&self.circle_blur)
 		deps |= evaluated_dependencies(&self.circle_color)
@@ -236,6 +244,7 @@ circle_paint_properties_dependencies :: proc(self: ^Circle_Paint_Properties($S))
 		deps |= evaluated_dependencies(&self.circle_stroke_width)
 		deps |= evaluated_dependencies(&self.circle_translate)
 		deps |= evaluated_dependencies(&self.circle_translate_anchor)
+		deps |= evaluated_dependencies(&self.circle_lighting_mix)
 	}
 	return
 }
@@ -276,6 +285,9 @@ circle_paint_properties_collect_global_state_refs :: proc(self: ^Circle_Paint_Pr
 		if property_refs := property_value_global_state_refs(&self.circle_translate_anchor.value); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
+		if property_refs := property_value_global_state_refs(&self.circle_lighting_mix.value); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
 	} else {
 		if property_refs := evaluated_global_state_refs(&self.circle_blur); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
@@ -308,6 +320,9 @@ circle_paint_properties_collect_global_state_refs :: proc(self: ^Circle_Paint_Pr
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 		if property_refs := evaluated_global_state_refs(&self.circle_translate_anchor); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
+		if property_refs := evaluated_global_state_refs(&self.circle_lighting_mix); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	}
@@ -349,6 +364,9 @@ circle_paint_properties_collect_host_function_refs :: proc(self: ^Circle_Paint_P
 		if property_refs := property_value_host_function_refs(&self.circle_translate_anchor.value); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
+		if property_refs := property_value_host_function_refs(&self.circle_lighting_mix.value); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
 	} else {
 		if property_refs := evaluated_host_function_refs(&self.circle_blur); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
@@ -383,6 +401,9 @@ circle_paint_properties_collect_host_function_refs :: proc(self: ^Circle_Paint_P
 		if property_refs := evaluated_host_function_refs(&self.circle_translate_anchor); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
+		if property_refs := evaluated_host_function_refs(&self.circle_lighting_mix); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
 	}
 }
 
@@ -413,8 +434,9 @@ circle_paint_properties_table := Set_Table {
 		{name = "circle-stroke-width", scope = .Paint, data_driven = true, interpolated = true},
 		{name = "circle-translate", scope = .Paint, interpolated = true},
 		{name = "circle-translate-anchor", scope = .Paint},
+		{name = "org.maplibre.mlnrs:circle-lighting-mix", scope = .Paint, interpolated = true},
 	},
-	by_name = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10},
+	by_name = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11},
 }
 
 // The table of the set `T`, for code generic over it.
@@ -447,6 +469,8 @@ circle_paint_properties_field :: proc(self: ^Circle_Paint_Properties(.Transition
 		field, transition = transitionable_value_as_property_field(&self.circle_translate)
 	case 10:
 		field, transition = transitionable_value_as_property_field(&self.circle_translate_anchor)
+	case 11:
+		field, transition = transitionable_value_as_property_field(&self.circle_lighting_mix)
 	case:
 		return
 	}
@@ -467,6 +491,7 @@ circle_paint_properties_write :: proc(self: ^Circle_Paint_Properties($S), w: ^ml
 		transitionable_value_write(&self.circle_stroke_width, w)
 		transitionable_value_write(&self.circle_translate, w)
 		transitionable_value_write(&self.circle_translate_anchor, w)
+		transitionable_value_write(&self.circle_lighting_mix, w)
 	} else {
 		evaluated_write(&self.circle_blur, w)
 		evaluated_write(&self.circle_color, w)
@@ -479,6 +504,7 @@ circle_paint_properties_write :: proc(self: ^Circle_Paint_Properties($S), w: ^ml
 		evaluated_write(&self.circle_stroke_width, w)
 		evaluated_write(&self.circle_translate, w)
 		evaluated_write(&self.circle_translate_anchor, w)
+		evaluated_write(&self.circle_lighting_mix, w)
 	}
 }
 
@@ -496,6 +522,7 @@ circle_paint_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value:
 			value.circle_stroke_width = transitionable_value_read(type_of(value.circle_stroke_width), r) or_break read
 			value.circle_translate = transitionable_value_read(type_of(value.circle_translate), r) or_break read
 			value.circle_translate_anchor = transitionable_value_read(type_of(value.circle_translate_anchor), r) or_break read
+			value.circle_lighting_mix = transitionable_value_read(type_of(value.circle_lighting_mix), r) or_break read
 		} else {
 			value.circle_blur = evaluated_read(type_of(value.circle_blur), r) or_break read
 			value.circle_color = evaluated_read(type_of(value.circle_color), r) or_break read
@@ -508,6 +535,7 @@ circle_paint_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value:
 			value.circle_stroke_width = evaluated_read(type_of(value.circle_stroke_width), r) or_break read
 			value.circle_translate = evaluated_read(type_of(value.circle_translate), r) or_break read
 			value.circle_translate_anchor = evaluated_read(type_of(value.circle_translate_anchor), r) or_break read
+			value.circle_lighting_mix = evaluated_read(type_of(value.circle_lighting_mix), r) or_break read
 		}
 		return value, true
 	}
@@ -529,6 +557,7 @@ circle_paint_properties_clone :: proc(self: ^Circle_Paint_Properties($S), alloca
 		out.circle_stroke_width = transitionable_value_clone(&self.circle_stroke_width, allocator)
 		out.circle_translate = transitionable_value_clone(&self.circle_translate, allocator)
 		out.circle_translate_anchor = transitionable_value_clone(&self.circle_translate_anchor, allocator)
+		out.circle_lighting_mix = transitionable_value_clone(&self.circle_lighting_mix, allocator)
 	} else when S == .Transitioning {
 		out.circle_blur = transitioning_value_clone(&self.circle_blur, allocator)
 		out.circle_color = transitioning_value_clone(&self.circle_color, allocator)
@@ -541,6 +570,7 @@ circle_paint_properties_clone :: proc(self: ^Circle_Paint_Properties($S), alloca
 		out.circle_stroke_width = transitioning_value_clone(&self.circle_stroke_width, allocator)
 		out.circle_translate = transitioning_value_clone(&self.circle_translate, allocator)
 		out.circle_translate_anchor = transitioning_value_clone(&self.circle_translate_anchor, allocator)
+		out.circle_lighting_mix = transitioning_value_clone(&self.circle_lighting_mix, allocator)
 	} else {
 		out.circle_blur = evaluated_clone(&self.circle_blur, allocator)
 		out.circle_color = evaluated_clone(&self.circle_color, allocator)
@@ -553,6 +583,7 @@ circle_paint_properties_clone :: proc(self: ^Circle_Paint_Properties($S), alloca
 		out.circle_stroke_width = evaluated_clone(&self.circle_stroke_width, allocator)
 		out.circle_translate = evaluated_clone(&self.circle_translate, allocator)
 		out.circle_translate_anchor = evaluated_clone(&self.circle_translate_anchor, allocator)
+		out.circle_lighting_mix = evaluated_clone(&self.circle_lighting_mix, allocator)
 	}
 	return
 }
@@ -571,6 +602,7 @@ circle_paint_properties_destroy :: proc(self: ^Circle_Paint_Properties($S), allo
 		transitionable_value_destroy(&self.circle_stroke_width, allocator)
 		transitionable_value_destroy(&self.circle_translate, allocator)
 		transitionable_value_destroy(&self.circle_translate_anchor, allocator)
+		transitionable_value_destroy(&self.circle_lighting_mix, allocator)
 	} else when S == .Transitioning {
 		transitioning_value_destroy(&self.circle_blur, allocator)
 		transitioning_value_destroy(&self.circle_color, allocator)
@@ -583,6 +615,7 @@ circle_paint_properties_destroy :: proc(self: ^Circle_Paint_Properties($S), allo
 		transitioning_value_destroy(&self.circle_stroke_width, allocator)
 		transitioning_value_destroy(&self.circle_translate, allocator)
 		transitioning_value_destroy(&self.circle_translate_anchor, allocator)
+		transitioning_value_destroy(&self.circle_lighting_mix, allocator)
 	} else {
 		evaluated_destroy(&self.circle_blur, allocator)
 		evaluated_destroy(&self.circle_color, allocator)
@@ -595,5 +628,6 @@ circle_paint_properties_destroy :: proc(self: ^Circle_Paint_Properties($S), allo
 		evaluated_destroy(&self.circle_stroke_width, allocator)
 		evaluated_destroy(&self.circle_translate, allocator)
 		evaluated_destroy(&self.circle_translate_anchor, allocator)
+		evaluated_destroy(&self.circle_lighting_mix, allocator)
 	}
 }

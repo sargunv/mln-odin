@@ -278,6 +278,82 @@ style__json__tests__collision_groups_are_skipped_on_load_and_refused_on_edit_by_
 	}
 }
 
+@(test)
+style__json__tests__ground_lighting_mix_is_skipped_on_load_and_refused_on_edit_by_default :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	GROUND_MIX :: "org.maplibre.mlnrs:ground-lighting-mix"
+	LINE_MIX :: "org.maplibre.mlnrs:line-lighting-mix"
+	SYMBOL_MIX :: "org.maplibre.mlnrs:symbol-lighting-mix"
+
+	DOC ::
+		`{"version":8,"light":{"intensity":0.5,"` +
+		GROUND_MIX +
+		`":0.75},"sources":{"points":` +
+		EMPTY_GEOJSON_SOURCE +
+		`},"layers":[
+            {"id":"route","type":"line","source":"points","paint":{"` +
+		LINE_MIX +
+		`":0,"line-width":4}},
+            {"id":"arrows","type":"symbol","source":"points","paint":{"` +
+		SYMBOL_MIX +
+		`":1,"icon-opacity":0.9}}
+        ]}`
+
+	light_json :: proc(t: ^testing.T, style: ^Style, loc := #caller_location) -> Maybe(string) {
+		json, err := style_root_property_json(style, "light", context.temp_allocator)
+		expect_ok(t, err, loc)
+		return json
+	}
+
+	standard := style_make(style_registry_with_builtins())
+	defer style_destroy(&standard)
+	style_load_json(&standard, DOC)
+	testing.expect_value(t, light_json(t, &standard), Maybe(string)(`{"intensity":0.5}`))
+	testing.expect_value(t, property(t, &standard, "route", "line-width"), Maybe(string)("4.0"))
+	testing.expect_value(t, property(t, &standard, "route", LINE_MIX), nil)
+	testing.expect_value(t, property(t, &standard, "arrows", SYMBOL_MIX), nil)
+
+	assert_fails(
+		t,
+		style_set_root_property_json(&standard, "light", `{"` + GROUND_MIX + `":1}`),
+		.Invalid_Argument,
+		"experimental",
+	)
+	assert_fails(
+		t,
+		style_set_layer_property_json(&standard, "route", LINE_MIX, "0"),
+		.Invalid_Argument,
+		"experimental",
+	)
+	assert_fails(
+		t,
+		style_set_layer_property_json(&standard, "route", LINE_MIX + "-transition", `{"duration":100}`),
+		.Invalid_Argument,
+		"experimental",
+	)
+	assert_fails(
+		t,
+		style_set_layer_property_json(&standard, "arrows", SYMBOL_MIX, "1"),
+		.Invalid_Argument,
+		"experimental",
+	)
+
+	experimental := style_make(style_registry_experimental_builtins())
+	defer style_destroy(&experimental)
+	style_load_json(&experimental, DOC)
+	light, has_light := light_json(t, &experimental).?
+	testing.expect(t, strings.contains(expect_json(t, light, has_light), GROUND_MIX))
+	testing.expect_value(t, property(t, &experimental, "route", LINE_MIX), Maybe(string)("0.0"))
+	testing.expect_value(t, property(t, &experimental, "arrows", SYMBOL_MIX), Maybe(string)("1.0"))
+	testing.expect(t, members_is_empty(layer_members(expect_layer(t, style_layer(&experimental, "route")))))
+
+	expect_ok(t, style_set_root_property_json(&experimental, "light", `{"` + GROUND_MIX + `":0.5}`))
+	set_property(t, &experimental, "route", LINE_MIX, "0.25")
+	testing.expect_value(t, property(t, &experimental, "route", LINE_MIX), Maybe(string)("0.25"))
+	set_property(t, &experimental, "route", LINE_MIX, "null")
+	testing.expect_value(t, property(t, &experimental, "route", LINE_MIX), nil)
+}
+
 // A name of an extension's (`<namespace>:<name>`) that a layer's type has a
 // property of is that property, not a member of the layer.
 @(test)

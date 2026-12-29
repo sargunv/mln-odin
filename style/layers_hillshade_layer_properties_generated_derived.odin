@@ -36,6 +36,9 @@ hillshade_paint_properties_default_hillshade_shadow_color :: proc() -> Color_Arr
 	return color_array_make(slice.clone_to_dynamic([]Color{COLOR_BLACK}))
 }
 
+// The default of `org.maplibre.mlnrs:hillshade-lighting-mix`.
+HILLSHADE_PAINT_PROPERTIES_DEFAULT_HILLSHADE_LIGHTING_MIX: f32 : NO_NUMBER
+
 // The default of `resampling`.
 HILLSHADE_PAINT_PROPERTIES_DEFAULT_RESAMPLING: Resampling_Type : .Linear
 
@@ -49,6 +52,7 @@ hillshade_paint_properties_transitioned :: proc(self: ^Hillshade_Paint_Propertie
 	out.hillshade_illumination_direction = transitionable_value_transition(&self.hillshade_illumination_direction, parameters, prior.hillshade_illumination_direction)
 	out.hillshade_method = transitionable_value_transition(&self.hillshade_method, parameters, prior.hillshade_method)
 	out.hillshade_shadow_color = transitionable_value_transition(&self.hillshade_shadow_color, parameters, prior.hillshade_shadow_color)
+	out.hillshade_lighting_mix = transitionable_value_transition(&self.hillshade_lighting_mix, parameters, prior.hillshade_lighting_mix)
 	out.resampling = transitionable_value_transition(&self.resampling, parameters, prior.resampling)
 	return
 }
@@ -63,6 +67,7 @@ hillshade_paint_properties_untransitioned :: proc(self: ^Hillshade_Paint_Propert
 	out.hillshade_illumination_direction = {value = property_value_clone(&self.hillshade_illumination_direction.value)}
 	out.hillshade_method = {value = property_value_clone(&self.hillshade_method.value)}
 	out.hillshade_shadow_color = {value = property_value_clone(&self.hillshade_shadow_color.value)}
+	out.hillshade_lighting_mix = {value = property_value_clone(&self.hillshade_lighting_mix.value)}
 	out.resampling = {value = property_value_clone(&self.resampling.value)}
 	return
 }
@@ -77,6 +82,7 @@ hillshade_paint_properties_has_transition :: proc(self: ^Hillshade_Paint_Propert
 		transitioning_value_has_transition(&self.hillshade_illumination_direction) ||
 		transitioning_value_has_transition(&self.hillshade_method) ||
 		transitioning_value_has_transition(&self.hillshade_shadow_color) ||
+		transitioning_value_has_transition(&self.hillshade_lighting_mix) ||
 		transitioning_value_has_transition(&self.resampling)
 }
 
@@ -90,6 +96,7 @@ hillshade_paint_properties_evaluate_with_previous :: proc(self: ^Hillshade_Paint
 	out.hillshade_illumination_direction = transitioning_value_evaluate_with_previous(&self.hillshade_illumination_direction, .Plain, parameters, hillshade_paint_properties_default_hillshade_illumination_direction(), &previous.hillshade_illumination_direction)
 	out.hillshade_method = transitioning_value_evaluate_with_previous(&self.hillshade_method, .Plain, parameters, HILLSHADE_PAINT_PROPERTIES_DEFAULT_HILLSHADE_METHOD, &previous.hillshade_method)
 	out.hillshade_shadow_color = transitioning_value_evaluate_with_previous(&self.hillshade_shadow_color, .Plain, parameters, hillshade_paint_properties_default_hillshade_shadow_color(), &previous.hillshade_shadow_color)
+	out.hillshade_lighting_mix = transitioning_value_evaluate_with_previous(&self.hillshade_lighting_mix, .Plain, parameters, HILLSHADE_PAINT_PROPERTIES_DEFAULT_HILLSHADE_LIGHTING_MIX, &previous.hillshade_lighting_mix)
 	out.resampling = transitioning_value_evaluate_with_previous(&self.resampling, .Plain, parameters, HILLSHADE_PAINT_PROPERTIES_DEFAULT_RESAMPLING, &previous.resampling)
 	return
 }
@@ -105,6 +112,7 @@ hillshade_paint_properties_dependencies :: proc(self: ^Hillshade_Paint_Propertie
 		deps |= property_value_dependencies(&self.hillshade_illumination_direction.value)
 		deps |= property_value_dependencies(&self.hillshade_method.value)
 		deps |= property_value_dependencies(&self.hillshade_shadow_color.value)
+		deps |= property_value_dependencies(&self.hillshade_lighting_mix.value)
 		deps |= property_value_dependencies(&self.resampling.value)
 	} else {
 		deps |= evaluated_dependencies(&self.hillshade_accent_color)
@@ -115,6 +123,7 @@ hillshade_paint_properties_dependencies :: proc(self: ^Hillshade_Paint_Propertie
 		deps |= evaluated_dependencies(&self.hillshade_illumination_direction)
 		deps |= evaluated_dependencies(&self.hillshade_method)
 		deps |= evaluated_dependencies(&self.hillshade_shadow_color)
+		deps |= evaluated_dependencies(&self.hillshade_lighting_mix)
 		deps |= evaluated_dependencies(&self.resampling)
 	}
 	return
@@ -147,6 +156,9 @@ hillshade_paint_properties_collect_global_state_refs :: proc(self: ^Hillshade_Pa
 		if property_refs := property_value_global_state_refs(&self.hillshade_shadow_color.value); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
+		if property_refs := property_value_global_state_refs(&self.hillshade_lighting_mix.value); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
 		if property_refs := property_value_global_state_refs(&self.resampling.value); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
@@ -173,6 +185,9 @@ hillshade_paint_properties_collect_global_state_refs :: proc(self: ^Hillshade_Pa
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 		if property_refs := evaluated_global_state_refs(&self.hillshade_shadow_color); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
+		if property_refs := evaluated_global_state_refs(&self.hillshade_lighting_mix); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 		if property_refs := evaluated_global_state_refs(&self.resampling); property_refs != nil {
@@ -208,6 +223,9 @@ hillshade_paint_properties_collect_host_function_refs :: proc(self: ^Hillshade_P
 		if property_refs := property_value_host_function_refs(&self.hillshade_shadow_color.value); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
+		if property_refs := property_value_host_function_refs(&self.hillshade_lighting_mix.value); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
 		if property_refs := property_value_host_function_refs(&self.resampling.value); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
@@ -236,6 +254,9 @@ hillshade_paint_properties_collect_host_function_refs :: proc(self: ^Hillshade_P
 		if property_refs := evaluated_host_function_refs(&self.hillshade_shadow_color); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
+		if property_refs := evaluated_host_function_refs(&self.hillshade_lighting_mix); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
 		if property_refs := evaluated_host_function_refs(&self.resampling); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
@@ -259,9 +280,10 @@ hillshade_paint_properties_table := Set_Table {
 		{name = "hillshade-illumination-direction", scope = .Paint, interpolated = true},
 		{name = "hillshade-method", scope = .Paint},
 		{name = "hillshade-shadow-color", scope = .Paint, interpolated = true},
+		{name = "org.maplibre.mlnrs:hillshade-lighting-mix", scope = .Paint, interpolated = true},
 		{name = "resampling", scope = .Paint},
 	},
-	by_name = {0, 1, 2, 3, 4, 5, 6, 7, 8},
+	by_name = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9},
 }
 
 // The table of the set `T`, for code generic over it.
@@ -289,6 +311,8 @@ hillshade_paint_properties_field :: proc(self: ^Hillshade_Paint_Properties(.Tran
 	case 7:
 		field, transition = transitionable_value_as_property_field(&self.hillshade_shadow_color)
 	case 8:
+		field, transition = transitionable_value_as_property_field(&self.hillshade_lighting_mix)
+	case 9:
 		field, transition = transitionable_value_as_property_field(&self.resampling)
 	case:
 		return
@@ -307,6 +331,7 @@ hillshade_paint_properties_write :: proc(self: ^Hillshade_Paint_Properties($S), 
 		transitionable_value_write(&self.hillshade_illumination_direction, w)
 		transitionable_value_write(&self.hillshade_method, w)
 		transitionable_value_write(&self.hillshade_shadow_color, w)
+		transitionable_value_write(&self.hillshade_lighting_mix, w)
 		transitionable_value_write(&self.resampling, w)
 	} else {
 		evaluated_write(&self.hillshade_accent_color, w)
@@ -317,6 +342,7 @@ hillshade_paint_properties_write :: proc(self: ^Hillshade_Paint_Properties($S), 
 		evaluated_write(&self.hillshade_illumination_direction, w)
 		evaluated_write(&self.hillshade_method, w)
 		evaluated_write(&self.hillshade_shadow_color, w)
+		evaluated_write(&self.hillshade_lighting_mix, w)
 		evaluated_write(&self.resampling, w)
 	}
 }
@@ -332,6 +358,7 @@ hillshade_paint_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (val
 			value.hillshade_illumination_direction = transitionable_value_read(type_of(value.hillshade_illumination_direction), r) or_break read
 			value.hillshade_method = transitionable_value_read(type_of(value.hillshade_method), r) or_break read
 			value.hillshade_shadow_color = transitionable_value_read(type_of(value.hillshade_shadow_color), r) or_break read
+			value.hillshade_lighting_mix = transitionable_value_read(type_of(value.hillshade_lighting_mix), r) or_break read
 			value.resampling = transitionable_value_read(type_of(value.resampling), r) or_break read
 		} else {
 			value.hillshade_accent_color = evaluated_read(type_of(value.hillshade_accent_color), r) or_break read
@@ -342,6 +369,7 @@ hillshade_paint_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (val
 			value.hillshade_illumination_direction = evaluated_read(type_of(value.hillshade_illumination_direction), r) or_break read
 			value.hillshade_method = evaluated_read(type_of(value.hillshade_method), r) or_break read
 			value.hillshade_shadow_color = evaluated_read(type_of(value.hillshade_shadow_color), r) or_break read
+			value.hillshade_lighting_mix = evaluated_read(type_of(value.hillshade_lighting_mix), r) or_break read
 			value.resampling = evaluated_read(type_of(value.resampling), r) or_break read
 		}
 		return value, true
@@ -361,6 +389,7 @@ hillshade_paint_properties_clone :: proc(self: ^Hillshade_Paint_Properties($S), 
 		out.hillshade_illumination_direction = transitionable_value_clone(&self.hillshade_illumination_direction, allocator)
 		out.hillshade_method = transitionable_value_clone(&self.hillshade_method, allocator)
 		out.hillshade_shadow_color = transitionable_value_clone(&self.hillshade_shadow_color, allocator)
+		out.hillshade_lighting_mix = transitionable_value_clone(&self.hillshade_lighting_mix, allocator)
 		out.resampling = transitionable_value_clone(&self.resampling, allocator)
 	} else when S == .Transitioning {
 		out.hillshade_accent_color = transitioning_value_clone(&self.hillshade_accent_color, allocator)
@@ -371,6 +400,7 @@ hillshade_paint_properties_clone :: proc(self: ^Hillshade_Paint_Properties($S), 
 		out.hillshade_illumination_direction = transitioning_value_clone(&self.hillshade_illumination_direction, allocator)
 		out.hillshade_method = transitioning_value_clone(&self.hillshade_method, allocator)
 		out.hillshade_shadow_color = transitioning_value_clone(&self.hillshade_shadow_color, allocator)
+		out.hillshade_lighting_mix = transitioning_value_clone(&self.hillshade_lighting_mix, allocator)
 		out.resampling = transitioning_value_clone(&self.resampling, allocator)
 	} else {
 		out.hillshade_accent_color = evaluated_clone(&self.hillshade_accent_color, allocator)
@@ -381,6 +411,7 @@ hillshade_paint_properties_clone :: proc(self: ^Hillshade_Paint_Properties($S), 
 		out.hillshade_illumination_direction = evaluated_clone(&self.hillshade_illumination_direction, allocator)
 		out.hillshade_method = evaluated_clone(&self.hillshade_method, allocator)
 		out.hillshade_shadow_color = evaluated_clone(&self.hillshade_shadow_color, allocator)
+		out.hillshade_lighting_mix = evaluated_clone(&self.hillshade_lighting_mix, allocator)
 		out.resampling = evaluated_clone(&self.resampling, allocator)
 	}
 	return
@@ -397,6 +428,7 @@ hillshade_paint_properties_destroy :: proc(self: ^Hillshade_Paint_Properties($S)
 		transitionable_value_destroy(&self.hillshade_illumination_direction, allocator)
 		transitionable_value_destroy(&self.hillshade_method, allocator)
 		transitionable_value_destroy(&self.hillshade_shadow_color, allocator)
+		transitionable_value_destroy(&self.hillshade_lighting_mix, allocator)
 		transitionable_value_destroy(&self.resampling, allocator)
 	} else when S == .Transitioning {
 		transitioning_value_destroy(&self.hillshade_accent_color, allocator)
@@ -407,6 +439,7 @@ hillshade_paint_properties_destroy :: proc(self: ^Hillshade_Paint_Properties($S)
 		transitioning_value_destroy(&self.hillshade_illumination_direction, allocator)
 		transitioning_value_destroy(&self.hillshade_method, allocator)
 		transitioning_value_destroy(&self.hillshade_shadow_color, allocator)
+		transitioning_value_destroy(&self.hillshade_lighting_mix, allocator)
 		transitioning_value_destroy(&self.resampling, allocator)
 	} else {
 		evaluated_destroy(&self.hillshade_accent_color, allocator)
@@ -417,6 +450,7 @@ hillshade_paint_properties_destroy :: proc(self: ^Hillshade_Paint_Properties($S)
 		evaluated_destroy(&self.hillshade_illumination_direction, allocator)
 		evaluated_destroy(&self.hillshade_method, allocator)
 		evaluated_destroy(&self.hillshade_shadow_color, allocator)
+		evaluated_destroy(&self.hillshade_lighting_mix, allocator)
 		evaluated_destroy(&self.resampling, allocator)
 	}
 }

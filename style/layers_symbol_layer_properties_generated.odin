@@ -68,6 +68,7 @@ Symbol_Paint_Properties :: struct($S: Stage = .Transitionable) {
 	icon_opacity:          intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"data_driven,interpolated=true" default:"1.0"`,
 	icon_translate:        intrinsics.type_field_type(Of([2]f32), STAGE[S]) `property:"interpolated=true" default:"{0.0, 0.0}"`,
 	icon_translate_anchor: intrinsics.type_field_type(Of(Translate_Anchor_Type), STAGE[S]) `property:"interpolated=false" default:".Map"`,
+	symbol_lighting_mix:   intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"name=org.maplibre.mlnrs:symbol-lighting-mix,interpolated=true" default:"0.0"`,
 	text_color:            intrinsics.type_field_type(Of(Color), STAGE[S]) `property:"data_driven,overridable,interpolated=true" default:"COLOR_BLACK"`,
 	text_halo_blur:        intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"data_driven,interpolated=true" default:"0.0"`,
 	text_halo_color:       intrinsics.type_field_type(Of(Color), STAGE[S]) `property:"data_driven,interpolated=true" default:"Color{}"`,

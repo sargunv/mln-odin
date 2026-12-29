@@ -120,6 +120,9 @@ HEATMAP_PAINT_PROPERTIES_DEFAULT_HEATMAP_RADIUS: f32 : 30.0
 // The default of `heatmap-weight`.
 HEATMAP_PAINT_PROPERTIES_DEFAULT_HEATMAP_WEIGHT: f32 : 1.0
 
+// The default of `org.maplibre.mlnrs:heatmap-lighting-mix`.
+HEATMAP_PAINT_PROPERTIES_DEFAULT_HEATMAP_LIGHTING_MIX: f32 : 0.0
+
 // The set's values in transition from `prior`. Takes ownership of `prior`.
 heatmap_paint_properties_transitioned :: proc(self: ^Heatmap_Paint_Properties(.Transitionable), parameters: ^Transition_Parameters, prior: Heatmap_Paint_Properties(.Transitioning)) -> (out: Heatmap_Paint_Properties(.Transitioning)) {
 	out.heatmap_color = transitionable_value_transition(&self.heatmap_color, parameters, prior.heatmap_color)
@@ -127,6 +130,7 @@ heatmap_paint_properties_transitioned :: proc(self: ^Heatmap_Paint_Properties(.T
 	out.heatmap_opacity = transitionable_value_transition(&self.heatmap_opacity, parameters, prior.heatmap_opacity)
 	out.heatmap_radius = transitionable_value_transition(&self.heatmap_radius, parameters, prior.heatmap_radius)
 	out.heatmap_weight = transitionable_value_transition(&self.heatmap_weight, parameters, prior.heatmap_weight)
+	out.heatmap_lighting_mix = transitionable_value_transition(&self.heatmap_lighting_mix, parameters, prior.heatmap_lighting_mix)
 	return
 }
 
@@ -137,6 +141,7 @@ heatmap_paint_properties_untransitioned :: proc(self: ^Heatmap_Paint_Properties(
 	out.heatmap_opacity = {value = property_value_clone(&self.heatmap_opacity.value)}
 	out.heatmap_radius = {value = property_value_clone(&self.heatmap_radius.value)}
 	out.heatmap_weight = {value = property_value_clone(&self.heatmap_weight.value)}
+	out.heatmap_lighting_mix = {value = property_value_clone(&self.heatmap_lighting_mix.value)}
 	return
 }
 
@@ -146,7 +151,8 @@ heatmap_paint_properties_has_transition :: proc(self: ^Heatmap_Paint_Properties(
 		transitioning_value_has_transition(&self.heatmap_intensity) ||
 		transitioning_value_has_transition(&self.heatmap_opacity) ||
 		transitioning_value_has_transition(&self.heatmap_radius) ||
-		transitioning_value_has_transition(&self.heatmap_weight)
+		transitioning_value_has_transition(&self.heatmap_weight) ||
+		transitioning_value_has_transition(&self.heatmap_lighting_mix)
 }
 
 // Evaluates each property, or copies its value from `previous` where it can't have changed.
@@ -156,6 +162,7 @@ heatmap_paint_properties_evaluate_with_previous :: proc(self: ^Heatmap_Paint_Pro
 	out.heatmap_opacity = transitioning_value_evaluate_with_previous(&self.heatmap_opacity, .Plain, parameters, HEATMAP_PAINT_PROPERTIES_DEFAULT_HEATMAP_OPACITY, &previous.heatmap_opacity)
 	out.heatmap_radius = transitioning_value_evaluate_with_previous(&self.heatmap_radius, .Plain, parameters, HEATMAP_PAINT_PROPERTIES_DEFAULT_HEATMAP_RADIUS, &previous.heatmap_radius)
 	out.heatmap_weight = transitioning_value_evaluate_with_previous(&self.heatmap_weight, .Plain, parameters, HEATMAP_PAINT_PROPERTIES_DEFAULT_HEATMAP_WEIGHT, &previous.heatmap_weight)
+	out.heatmap_lighting_mix = transitioning_value_evaluate_with_previous(&self.heatmap_lighting_mix, .Plain, parameters, HEATMAP_PAINT_PROPERTIES_DEFAULT_HEATMAP_LIGHTING_MIX, &previous.heatmap_lighting_mix)
 	return
 }
 
@@ -167,12 +174,14 @@ heatmap_paint_properties_dependencies :: proc(self: ^Heatmap_Paint_Properties($S
 		deps |= property_value_dependencies(&self.heatmap_opacity.value)
 		deps |= property_value_dependencies(&self.heatmap_radius.value)
 		deps |= property_value_dependencies(&self.heatmap_weight.value)
+		deps |= property_value_dependencies(&self.heatmap_lighting_mix.value)
 	} else {
 		deps |= evaluated_dependencies(&self.heatmap_color)
 		deps |= evaluated_dependencies(&self.heatmap_intensity)
 		deps |= evaluated_dependencies(&self.heatmap_opacity)
 		deps |= evaluated_dependencies(&self.heatmap_radius)
 		deps |= evaluated_dependencies(&self.heatmap_weight)
+		deps |= evaluated_dependencies(&self.heatmap_lighting_mix)
 	}
 	return
 }
@@ -195,6 +204,9 @@ heatmap_paint_properties_collect_global_state_refs :: proc(self: ^Heatmap_Paint_
 		if property_refs := property_value_global_state_refs(&self.heatmap_weight.value); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
+		if property_refs := property_value_global_state_refs(&self.heatmap_lighting_mix.value); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
 	} else {
 		if property_refs := evaluated_global_state_refs(&self.heatmap_color); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
@@ -209,6 +221,9 @@ heatmap_paint_properties_collect_global_state_refs :: proc(self: ^Heatmap_Paint_
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 		if property_refs := evaluated_global_state_refs(&self.heatmap_weight); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
+		if property_refs := evaluated_global_state_refs(&self.heatmap_lighting_mix); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	}
@@ -232,6 +247,9 @@ heatmap_paint_properties_collect_host_function_refs :: proc(self: ^Heatmap_Paint
 		if property_refs := property_value_host_function_refs(&self.heatmap_weight.value); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
+		if property_refs := property_value_host_function_refs(&self.heatmap_lighting_mix.value); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
 	} else {
 		if property_refs := evaluated_host_function_refs(&self.heatmap_color); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
@@ -246,6 +264,9 @@ heatmap_paint_properties_collect_host_function_refs :: proc(self: ^Heatmap_Paint
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 		if property_refs := evaluated_host_function_refs(&self.heatmap_weight); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
+		if property_refs := evaluated_host_function_refs(&self.heatmap_lighting_mix); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	}
@@ -267,8 +288,9 @@ heatmap_paint_properties_table := Set_Table {
 		{name = "heatmap-opacity", scope = .Paint, interpolated = true},
 		{name = "heatmap-radius", scope = .Paint, data_driven = true, interpolated = true},
 		{name = "heatmap-weight", scope = .Paint, data_driven = true, interpolated = true},
+		{name = "org.maplibre.mlnrs:heatmap-lighting-mix", scope = .Paint, interpolated = true},
 	},
-	by_name = {0, 1, 2, 3, 4},
+	by_name = {0, 1, 2, 3, 4, 5},
 }
 
 // The table of the set `T`, for code generic over it.
@@ -289,6 +311,8 @@ heatmap_paint_properties_field :: proc(self: ^Heatmap_Paint_Properties(.Transiti
 		field, transition = transitionable_value_as_property_field(&self.heatmap_radius)
 	case 4:
 		field, transition = transitionable_value_as_property_field(&self.heatmap_weight)
+	case 5:
+		field, transition = transitionable_value_as_property_field(&self.heatmap_lighting_mix)
 	case:
 		return
 	}
@@ -303,12 +327,14 @@ heatmap_paint_properties_write :: proc(self: ^Heatmap_Paint_Properties($S), w: ^
 		transitionable_value_write(&self.heatmap_opacity, w)
 		transitionable_value_write(&self.heatmap_radius, w)
 		transitionable_value_write(&self.heatmap_weight, w)
+		transitionable_value_write(&self.heatmap_lighting_mix, w)
 	} else {
 		evaluated_write(&self.heatmap_color, w)
 		evaluated_write(&self.heatmap_intensity, w)
 		evaluated_write(&self.heatmap_opacity, w)
 		evaluated_write(&self.heatmap_radius, w)
 		evaluated_write(&self.heatmap_weight, w)
+		evaluated_write(&self.heatmap_lighting_mix, w)
 	}
 }
 
@@ -320,12 +346,14 @@ heatmap_paint_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value
 			value.heatmap_opacity = transitionable_value_read(type_of(value.heatmap_opacity), r) or_break read
 			value.heatmap_radius = transitionable_value_read(type_of(value.heatmap_radius), r) or_break read
 			value.heatmap_weight = transitionable_value_read(type_of(value.heatmap_weight), r) or_break read
+			value.heatmap_lighting_mix = transitionable_value_read(type_of(value.heatmap_lighting_mix), r) or_break read
 		} else {
 			value.heatmap_color = evaluated_read(type_of(value.heatmap_color), r) or_break read
 			value.heatmap_intensity = evaluated_read(type_of(value.heatmap_intensity), r) or_break read
 			value.heatmap_opacity = evaluated_read(type_of(value.heatmap_opacity), r) or_break read
 			value.heatmap_radius = evaluated_read(type_of(value.heatmap_radius), r) or_break read
 			value.heatmap_weight = evaluated_read(type_of(value.heatmap_weight), r) or_break read
+			value.heatmap_lighting_mix = evaluated_read(type_of(value.heatmap_lighting_mix), r) or_break read
 		}
 		return value, true
 	}
@@ -341,18 +369,21 @@ heatmap_paint_properties_clone :: proc(self: ^Heatmap_Paint_Properties($S), allo
 		out.heatmap_opacity = transitionable_value_clone(&self.heatmap_opacity, allocator)
 		out.heatmap_radius = transitionable_value_clone(&self.heatmap_radius, allocator)
 		out.heatmap_weight = transitionable_value_clone(&self.heatmap_weight, allocator)
+		out.heatmap_lighting_mix = transitionable_value_clone(&self.heatmap_lighting_mix, allocator)
 	} else when S == .Transitioning {
 		out.heatmap_color = transitioning_value_clone(&self.heatmap_color, allocator)
 		out.heatmap_intensity = transitioning_value_clone(&self.heatmap_intensity, allocator)
 		out.heatmap_opacity = transitioning_value_clone(&self.heatmap_opacity, allocator)
 		out.heatmap_radius = transitioning_value_clone(&self.heatmap_radius, allocator)
 		out.heatmap_weight = transitioning_value_clone(&self.heatmap_weight, allocator)
+		out.heatmap_lighting_mix = transitioning_value_clone(&self.heatmap_lighting_mix, allocator)
 	} else {
 		out.heatmap_color = evaluated_clone(&self.heatmap_color, allocator)
 		out.heatmap_intensity = evaluated_clone(&self.heatmap_intensity, allocator)
 		out.heatmap_opacity = evaluated_clone(&self.heatmap_opacity, allocator)
 		out.heatmap_radius = evaluated_clone(&self.heatmap_radius, allocator)
 		out.heatmap_weight = evaluated_clone(&self.heatmap_weight, allocator)
+		out.heatmap_lighting_mix = evaluated_clone(&self.heatmap_lighting_mix, allocator)
 	}
 	return
 }
@@ -365,17 +396,20 @@ heatmap_paint_properties_destroy :: proc(self: ^Heatmap_Paint_Properties($S), al
 		transitionable_value_destroy(&self.heatmap_opacity, allocator)
 		transitionable_value_destroy(&self.heatmap_radius, allocator)
 		transitionable_value_destroy(&self.heatmap_weight, allocator)
+		transitionable_value_destroy(&self.heatmap_lighting_mix, allocator)
 	} else when S == .Transitioning {
 		transitioning_value_destroy(&self.heatmap_color, allocator)
 		transitioning_value_destroy(&self.heatmap_intensity, allocator)
 		transitioning_value_destroy(&self.heatmap_opacity, allocator)
 		transitioning_value_destroy(&self.heatmap_radius, allocator)
 		transitioning_value_destroy(&self.heatmap_weight, allocator)
+		transitioning_value_destroy(&self.heatmap_lighting_mix, allocator)
 	} else {
 		evaluated_destroy(&self.heatmap_color, allocator)
 		evaluated_destroy(&self.heatmap_intensity, allocator)
 		evaluated_destroy(&self.heatmap_opacity, allocator)
 		evaluated_destroy(&self.heatmap_radius, allocator)
 		evaluated_destroy(&self.heatmap_weight, allocator)
+		evaluated_destroy(&self.heatmap_lighting_mix, allocator)
 	}
 }

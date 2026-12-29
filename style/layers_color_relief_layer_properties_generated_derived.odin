@@ -9,6 +9,9 @@ COLOR_RELIEF_PAINT_PROPERTIES_DEFAULT_COLOR_RELIEF_COLOR: Color : Color{}
 // The default of `color-relief-opacity`.
 COLOR_RELIEF_PAINT_PROPERTIES_DEFAULT_COLOR_RELIEF_OPACITY: f32 : 1.0
 
+// The default of `org.maplibre.mlnrs:color-relief-lighting-mix`.
+COLOR_RELIEF_PAINT_PROPERTIES_DEFAULT_COLOR_RELIEF_LIGHTING_MIX: f32 : NO_NUMBER
+
 // The default of `resampling`.
 COLOR_RELIEF_PAINT_PROPERTIES_DEFAULT_RESAMPLING: Resampling_Type : .Linear
 
@@ -16,6 +19,7 @@ COLOR_RELIEF_PAINT_PROPERTIES_DEFAULT_RESAMPLING: Resampling_Type : .Linear
 color_relief_paint_properties_transitioned :: proc(self: ^Color_Relief_Paint_Properties(.Transitionable), parameters: ^Transition_Parameters, prior: Color_Relief_Paint_Properties(.Transitioning)) -> (out: Color_Relief_Paint_Properties(.Transitioning)) {
 	out.color_relief_color = transitionable_value_transition(&self.color_relief_color, parameters, prior.color_relief_color)
 	out.color_relief_opacity = transitionable_value_transition(&self.color_relief_opacity, parameters, prior.color_relief_opacity)
+	out.color_relief_lighting_mix = transitionable_value_transition(&self.color_relief_lighting_mix, parameters, prior.color_relief_lighting_mix)
 	out.resampling = transitionable_value_transition(&self.resampling, parameters, prior.resampling)
 	return
 }
@@ -24,6 +28,7 @@ color_relief_paint_properties_transitioned :: proc(self: ^Color_Relief_Paint_Pro
 color_relief_paint_properties_untransitioned :: proc(self: ^Color_Relief_Paint_Properties(.Transitionable)) -> (out: Color_Relief_Paint_Properties(.Transitioning)) {
 	out.color_relief_color = {value = color_ramp_property_value_clone(&self.color_relief_color.value)}
 	out.color_relief_opacity = {value = property_value_clone(&self.color_relief_opacity.value)}
+	out.color_relief_lighting_mix = {value = property_value_clone(&self.color_relief_lighting_mix.value)}
 	out.resampling = {value = property_value_clone(&self.resampling.value)}
 	return
 }
@@ -32,6 +37,7 @@ color_relief_paint_properties_untransitioned :: proc(self: ^Color_Relief_Paint_P
 color_relief_paint_properties_has_transition :: proc(self: ^Color_Relief_Paint_Properties(.Transitioning)) -> bool {
 	return transitioning_value_has_transition(&self.color_relief_color) ||
 		transitioning_value_has_transition(&self.color_relief_opacity) ||
+		transitioning_value_has_transition(&self.color_relief_lighting_mix) ||
 		transitioning_value_has_transition(&self.resampling)
 }
 
@@ -39,6 +45,7 @@ color_relief_paint_properties_has_transition :: proc(self: ^Color_Relief_Paint_P
 color_relief_paint_properties_evaluate_with_previous :: proc(self: ^Color_Relief_Paint_Properties(.Transitioning), parameters: ^Property_Evaluation_Parameters, previous: ^Color_Relief_Paint_Properties(.Possibly_Evaluated)) -> (out: Color_Relief_Paint_Properties(.Possibly_Evaluated)) {
 	out.color_relief_color = transitioning_value_evaluate_with_previous(&self.color_relief_color, .Plain, parameters, COLOR_RELIEF_PAINT_PROPERTIES_DEFAULT_COLOR_RELIEF_COLOR, &previous.color_relief_color)
 	out.color_relief_opacity = transitioning_value_evaluate_with_previous(&self.color_relief_opacity, .Plain, parameters, COLOR_RELIEF_PAINT_PROPERTIES_DEFAULT_COLOR_RELIEF_OPACITY, &previous.color_relief_opacity)
+	out.color_relief_lighting_mix = transitioning_value_evaluate_with_previous(&self.color_relief_lighting_mix, .Plain, parameters, COLOR_RELIEF_PAINT_PROPERTIES_DEFAULT_COLOR_RELIEF_LIGHTING_MIX, &previous.color_relief_lighting_mix)
 	out.resampling = transitioning_value_evaluate_with_previous(&self.resampling, .Plain, parameters, COLOR_RELIEF_PAINT_PROPERTIES_DEFAULT_RESAMPLING, &previous.resampling)
 	return
 }
@@ -48,10 +55,12 @@ color_relief_paint_properties_dependencies :: proc(self: ^Color_Relief_Paint_Pro
 	when S == .Transitioning {
 		deps |= color_ramp_property_value_dependencies(&self.color_relief_color.value)
 		deps |= property_value_dependencies(&self.color_relief_opacity.value)
+		deps |= property_value_dependencies(&self.color_relief_lighting_mix.value)
 		deps |= property_value_dependencies(&self.resampling.value)
 	} else {
 		deps |= evaluated_dependencies(&self.color_relief_color)
 		deps |= evaluated_dependencies(&self.color_relief_opacity)
+		deps |= evaluated_dependencies(&self.color_relief_lighting_mix)
 		deps |= evaluated_dependencies(&self.resampling)
 	}
 	return
@@ -66,6 +75,9 @@ color_relief_paint_properties_collect_global_state_refs :: proc(self: ^Color_Rel
 		if property_refs := property_value_global_state_refs(&self.color_relief_opacity.value); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
+		if property_refs := property_value_global_state_refs(&self.color_relief_lighting_mix.value); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
 		if property_refs := property_value_global_state_refs(&self.resampling.value); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
@@ -74,6 +86,9 @@ color_relief_paint_properties_collect_global_state_refs :: proc(self: ^Color_Rel
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 		if property_refs := evaluated_global_state_refs(&self.color_relief_opacity); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
+		if property_refs := evaluated_global_state_refs(&self.color_relief_lighting_mix); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 		if property_refs := evaluated_global_state_refs(&self.resampling); property_refs != nil {
@@ -91,6 +106,9 @@ color_relief_paint_properties_collect_host_function_refs :: proc(self: ^Color_Re
 		if property_refs := property_value_host_function_refs(&self.color_relief_opacity.value); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
+		if property_refs := property_value_host_function_refs(&self.color_relief_lighting_mix.value); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
 		if property_refs := property_value_host_function_refs(&self.resampling.value); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
@@ -99,6 +117,9 @@ color_relief_paint_properties_collect_host_function_refs :: proc(self: ^Color_Re
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 		if property_refs := evaluated_host_function_refs(&self.color_relief_opacity); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
+		if property_refs := evaluated_host_function_refs(&self.color_relief_lighting_mix); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 		if property_refs := evaluated_host_function_refs(&self.resampling); property_refs != nil {
@@ -118,9 +139,10 @@ color_relief_paint_properties_table := Set_Table {
 	properties = {
 		{name = "color-relief-color", scope = .Paint, elevation = true, interpolated = true},
 		{name = "color-relief-opacity", scope = .Paint, interpolated = true},
+		{name = "org.maplibre.mlnrs:color-relief-lighting-mix", scope = .Paint, interpolated = true},
 		{name = "resampling", scope = .Paint},
 	},
-	by_name = {0, 1, 2},
+	by_name = {0, 1, 2, 3},
 }
 
 // The table of the set `T`, for code generic over it.
@@ -136,6 +158,8 @@ color_relief_paint_properties_field :: proc(self: ^Color_Relief_Paint_Properties
 	case 1:
 		field, transition = transitionable_value_as_property_field(&self.color_relief_opacity)
 	case 2:
+		field, transition = transitionable_value_as_property_field(&self.color_relief_lighting_mix)
+	case 3:
 		field, transition = transitionable_value_as_property_field(&self.resampling)
 	case:
 		return
@@ -148,10 +172,12 @@ color_relief_paint_properties_write :: proc(self: ^Color_Relief_Paint_Properties
 	when S == .Transitionable {
 		transitionable_value_write(&self.color_relief_color, w)
 		transitionable_value_write(&self.color_relief_opacity, w)
+		transitionable_value_write(&self.color_relief_lighting_mix, w)
 		transitionable_value_write(&self.resampling, w)
 	} else {
 		evaluated_write(&self.color_relief_color, w)
 		evaluated_write(&self.color_relief_opacity, w)
+		evaluated_write(&self.color_relief_lighting_mix, w)
 		evaluated_write(&self.resampling, w)
 	}
 }
@@ -161,10 +187,12 @@ color_relief_paint_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (
 		when T == Color_Relief_Paint_Properties(.Transitionable) {
 			value.color_relief_color = transitionable_value_read(type_of(value.color_relief_color), r) or_break read
 			value.color_relief_opacity = transitionable_value_read(type_of(value.color_relief_opacity), r) or_break read
+			value.color_relief_lighting_mix = transitionable_value_read(type_of(value.color_relief_lighting_mix), r) or_break read
 			value.resampling = transitionable_value_read(type_of(value.resampling), r) or_break read
 		} else {
 			value.color_relief_color = evaluated_read(type_of(value.color_relief_color), r) or_break read
 			value.color_relief_opacity = evaluated_read(type_of(value.color_relief_opacity), r) or_break read
+			value.color_relief_lighting_mix = evaluated_read(type_of(value.color_relief_lighting_mix), r) or_break read
 			value.resampling = evaluated_read(type_of(value.resampling), r) or_break read
 		}
 		return value, true
@@ -178,14 +206,17 @@ color_relief_paint_properties_clone :: proc(self: ^Color_Relief_Paint_Properties
 	when S == .Transitionable {
 		out.color_relief_color = transitionable_value_clone(&self.color_relief_color, allocator)
 		out.color_relief_opacity = transitionable_value_clone(&self.color_relief_opacity, allocator)
+		out.color_relief_lighting_mix = transitionable_value_clone(&self.color_relief_lighting_mix, allocator)
 		out.resampling = transitionable_value_clone(&self.resampling, allocator)
 	} else when S == .Transitioning {
 		out.color_relief_color = transitioning_value_clone(&self.color_relief_color, allocator)
 		out.color_relief_opacity = transitioning_value_clone(&self.color_relief_opacity, allocator)
+		out.color_relief_lighting_mix = transitioning_value_clone(&self.color_relief_lighting_mix, allocator)
 		out.resampling = transitioning_value_clone(&self.resampling, allocator)
 	} else {
 		out.color_relief_color = evaluated_clone(&self.color_relief_color, allocator)
 		out.color_relief_opacity = evaluated_clone(&self.color_relief_opacity, allocator)
+		out.color_relief_lighting_mix = evaluated_clone(&self.color_relief_lighting_mix, allocator)
 		out.resampling = evaluated_clone(&self.resampling, allocator)
 	}
 	return
@@ -196,14 +227,17 @@ color_relief_paint_properties_destroy :: proc(self: ^Color_Relief_Paint_Properti
 	when S == .Transitionable {
 		transitionable_value_destroy(&self.color_relief_color, allocator)
 		transitionable_value_destroy(&self.color_relief_opacity, allocator)
+		transitionable_value_destroy(&self.color_relief_lighting_mix, allocator)
 		transitionable_value_destroy(&self.resampling, allocator)
 	} else when S == .Transitioning {
 		transitioning_value_destroy(&self.color_relief_color, allocator)
 		transitioning_value_destroy(&self.color_relief_opacity, allocator)
+		transitioning_value_destroy(&self.color_relief_lighting_mix, allocator)
 		transitioning_value_destroy(&self.resampling, allocator)
 	} else {
 		evaluated_destroy(&self.color_relief_color, allocator)
 		evaluated_destroy(&self.color_relief_opacity, allocator)
+		evaluated_destroy(&self.color_relief_lighting_mix, allocator)
 		evaluated_destroy(&self.resampling, allocator)
 	}
 }

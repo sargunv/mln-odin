@@ -7,7 +7,8 @@ import "base:intrinsics"
 // The paint properties of a color-relief layer.
 // derive(PropertySet(paint))
 Color_Relief_Paint_Properties :: struct($S: Stage = .Transitionable) {
-	color_relief_color:   intrinsics.type_field_type(Color_Ramp, STAGE[S]) `property:"color_ramp,elevation,interpolated=true" default:"Color{}"`,
-	color_relief_opacity: intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"interpolated=true" default:"1.0"`,
-	resampling:           intrinsics.type_field_type(Of(Resampling_Type), STAGE[S]) `property:"interpolated=false" default:".Linear"`,
+	color_relief_color:        intrinsics.type_field_type(Color_Ramp, STAGE[S]) `property:"color_ramp,elevation,interpolated=true" default:"Color{}"`,
+	color_relief_opacity:      intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"interpolated=true" default:"1.0"`,
+	color_relief_lighting_mix: intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"name=org.maplibre.mlnrs:color-relief-lighting-mix,interpolated=true" default:"NO_NUMBER"`,
+	resampling:                intrinsics.type_field_type(Of(Resampling_Type), STAGE[S]) `property:"interpolated=false" default:".Linear"`,
 }

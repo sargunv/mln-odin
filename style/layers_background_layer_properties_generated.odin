@@ -7,7 +7,8 @@ import "base:intrinsics"
 // The paint properties of a background layer.
 // derive(PropertySet(paint))
 Background_Paint_Properties :: struct($S: Stage = .Transitionable) {
-	background_color:   intrinsics.type_field_type(Of(Color), STAGE[S]) `property:"interpolated=true" default:"COLOR_BLACK"`,
-	background_opacity: intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"interpolated=true" default:"1.0"`,
-	background_pattern: intrinsics.type_field_type(Of(Expression_Image), STAGE[S]) `property:"cross_faded,interpolated=false" default:"Expression_Image{}"`,
+	background_color:        intrinsics.type_field_type(Of(Color), STAGE[S]) `property:"interpolated=true" default:"COLOR_BLACK"`,
+	background_opacity:      intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"interpolated=true" default:"1.0"`,
+	background_pattern:      intrinsics.type_field_type(Of(Expression_Image), STAGE[S]) `property:"cross_faded,interpolated=false" default:"Expression_Image{}"`,
+	background_lighting_mix: intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"name=org.maplibre.mlnrs:background-lighting-mix,interpolated=true" default:"NO_NUMBER"`,
 }

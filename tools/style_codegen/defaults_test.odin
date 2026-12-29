@@ -69,7 +69,9 @@ port__spec__a_layer_s_properties_are_sorted :: proc(t: ^testing.T) {
 	if !testing.expect_value(t, len(layer.layout_properties), 2) do return
 	testing.expect_value(t, layer.layout_properties[0].name, "a-x")
 	testing.expect_value(t, layer.layout_properties[1].name, "b-x")
-	if !testing.expect_value(t, len(layer.paint_properties), 1) do return
+	// `load` adds the layer's lighting mix.
+	if !testing.expect_value(t, len(layer.paint_properties), 2) do return
+	testing.expect_value(t, layer.paint_properties[1].name, "org.maplibre.mlnrs:fill-lighting-mix")
 	expr, expr_err := default_expr(&layer.paint_properties[0])
 	testing.expect_value(t, expr_err, nil)
 	testing.expect_value(t, expr, "COLOR_BLACK")
@@ -86,7 +88,7 @@ port__lib__a_bad_spec_is_an_error :: proc(t: ^testing.T) {
 		{`{"layout_symbol": []}`, `cannot access key "org.maplibre.mlnrs:symbol-collision-groups" in JSON array`},
 		{`{}`, "spec has no layer.type.values"},
 		{`{"layer": {"type": {"values": {"fill": {}}}}}`, "spec has no layout_fill"},
-		{`{"layer": {"type": {"values": {"fill": {}}}}, "layout_fill": {}}`, "spec has no paint_fill"},
+		{`{"layer": {"type": {"values": {"fill-extrusion": {}}}}}`, "spec has no paint_fill-extrusion"},
 		{`{"layer": {"type": {"values": {"fill": {}}}}, "layout_fill": {"a": 1}}`, "layout_fill.a is not an object"},
 		{`{"layer": {"type": {"values": {"fill": {}}}}, "layout_fill": {}, "paint_fill": {"a": {}}}`, "a: no type"},
 		{
@@ -98,7 +100,7 @@ port__lib__a_bad_spec_is_an_error :: proc(t: ^testing.T) {
 				"paint_fill": {"a": {"type": "color", "default": "gren"}}}`,
 			`Could not parse CSS color "gren"`,
 		},
-		{`{"layer": {"type": {"values": {"fill": {}}}}, "layout_fill": {}, "paint_fill": {}}`, "spec has no light"},
+		{`{"layer": {"type": {"values": {"fill": {}}}}, "layout_fill": {}, "paint_fill": {}}`, "spec has no sky"},
 	}
 	for c in cases {
 		files, err := generate(c[0])

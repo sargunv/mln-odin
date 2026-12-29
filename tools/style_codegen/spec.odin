@@ -260,7 +260,47 @@ load :: proc(text: string) -> (spec: serde_json.Value, err: Maybe(string)) {
 		roof_orientation,
 	) or_return
 
+	ground_lighting_mix := lighting_mix(
+		"Default lighting mix applied to draped ground layers (0 = unlit, 1 = fully lit by ambient and directional light).",
+		u64(0),
+	)
+	set_property(&spec, "light", "org.maplibre.mlnrs:ground-lighting-mix", ground_lighting_mix) or_return
+
+	for kind in ([?]string{"background", "fill", "line", "raster", "hillshade", "color-relief"}) {
+		mix := lighting_mix(
+			"How strongly global lighting affects this layer (0 = unlit, 1 = fully lit). Inherits `light.org.maplibre.mlnrs:ground-lighting-mix` when unset.",
+			nil,
+		)
+		name := fmt.tprintf("org.maplibre.mlnrs:%s-lighting-mix", kind)
+		set_property(&spec, fmt.tprintf("paint_%s", kind), name, mix) or_return
+	}
+
+	for kind in ([?]string{"circle", "heatmap", "symbol"}) {
+		mix := lighting_mix("How strongly global lighting affects this layer (0 = unlit, 1 = fully lit).", u64(0))
+		name := fmt.tprintf("org.maplibre.mlnrs:%s-lighting-mix", kind)
+		set_property(&spec, fmt.tprintf("paint_%s", kind), name, mix) or_return
+	}
+
 	return spec, nil
+}
+
+// The spec of a property that mixes lighting in, from 0 to 1. A nil `default`
+// is none.
+@(private = "file")
+lighting_mix :: proc(doc: string, default: serde_json.Value) -> serde_json.Value {
+	property := serde_json.json_object(
+		{"type", "number"},
+		{"property-type", "data-constant"},
+		{"minimum", u64(0)},
+		{"maximum", u64(1)},
+		{"expression", serde_json.json_object({"interpolated", true}, {"parameters", serde_json.json_array("zoom")})},
+		{"transition", true},
+		{"doc", doc},
+	)
+	if object, ok := &property.(serde_json.Object); ok && default != nil {
+		serde_json.object_insert(object, strings.clone("default"), default)
+	}
+	return property
 }
 
 // The properties under `key`, in the spec's order.

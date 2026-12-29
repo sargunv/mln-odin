@@ -24,4 +24,5 @@ Circle_Paint_Properties :: struct($S: Stage = .Transitionable) {
 	circle_stroke_width:     intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"data_driven,interpolated=true" default:"0.0"`,
 	circle_translate:        intrinsics.type_field_type(Of([2]f32), STAGE[S]) `property:"interpolated=true" default:"{0.0, 0.0}"`,
 	circle_translate_anchor: intrinsics.type_field_type(Of(Translate_Anchor_Type), STAGE[S]) `property:"interpolated=false" default:".Map"`,
+	circle_lighting_mix:     intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"name=org.maplibre.mlnrs:circle-lighting-mix,interpolated=true" default:"0.0"`,
 }

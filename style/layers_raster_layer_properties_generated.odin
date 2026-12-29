@@ -7,6 +7,7 @@ import "base:intrinsics"
 // The paint properties of a raster layer.
 // derive(PropertySet(paint))
 Raster_Paint_Properties :: struct($S: Stage = .Transitionable) {
+	raster_lighting_mix:   intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"name=org.maplibre.mlnrs:raster-lighting-mix,interpolated=true" default:"NO_NUMBER"`,
 	raster_brightness_max: intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"interpolated=true" default:"1.0"`,
 	raster_brightness_min: intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"interpolated=true" default:"0.0"`,
 	raster_contrast:       intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"interpolated=true" default:"0.0"`,

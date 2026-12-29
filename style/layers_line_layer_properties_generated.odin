@@ -30,6 +30,7 @@ Line_Paint_Properties :: struct($S: Stage = .Transitionable) {
 	line_translate:        intrinsics.type_field_type(Of([2]f32), STAGE[S]) `property:"interpolated=true" default:"{0.0, 0.0}"`,
 	line_translate_anchor: intrinsics.type_field_type(Of(Translate_Anchor_Type), STAGE[S]) `property:"interpolated=false" default:".Map"`,
 	line_width:            intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"data_driven,interpolated=true" default:"1.0"`,
+	line_lighting_mix:     intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"name=org.maplibre.mlnrs:line-lighting-mix,interpolated=true" default:"NO_NUMBER"`,
 	// `line-width` at the integer zoom below.
 	line_floor_width:      intrinsics.type_field_type(Derived(f32), STAGE[S]) `property:"integer_zoom,derived_from=line_width" default:"1.0"`,
 }

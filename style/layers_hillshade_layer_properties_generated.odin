@@ -16,5 +16,6 @@ Hillshade_Paint_Properties :: struct($S: Stage = .Transitionable) {
 	hillshade_illumination_direction: intrinsics.type_field_type(Of(Number_Array), STAGE[S]) `property:"interpolated=true" default:"number_array_make(slice.clone_to_dynamic([]f32{335.0}))"`,
 	hillshade_method:                 intrinsics.type_field_type(Of(Hillshade_Method_Type), STAGE[S]) `property:"interpolated=false" default:".Standard"`,
 	hillshade_shadow_color:           intrinsics.type_field_type(Of(Color_Array), STAGE[S]) `property:"interpolated=true" default:"color_array_make(slice.clone_to_dynamic([]Color{COLOR_BLACK}))"`,
+	hillshade_lighting_mix:           intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"name=org.maplibre.mlnrs:hillshade-lighting-mix,interpolated=true" default:"NO_NUMBER"`,
 	resampling:                       intrinsics.type_field_type(Of(Resampling_Type), STAGE[S]) `property:"interpolated=false" default:".Linear"`,
 }

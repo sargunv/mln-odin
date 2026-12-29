@@ -3,6 +3,9 @@ package mln_style
 
 import mln_wire "mln:wire"
 
+// The default of `org.maplibre.mlnrs:raster-lighting-mix`.
+RASTER_PAINT_PROPERTIES_DEFAULT_RASTER_LIGHTING_MIX: f32 : NO_NUMBER
+
 // The default of `raster-brightness-max`.
 RASTER_PAINT_PROPERTIES_DEFAULT_RASTER_BRIGHTNESS_MAX: f32 : 1.0
 
@@ -35,6 +38,7 @@ RASTER_PAINT_PROPERTIES_DEFAULT_RESAMPLING: Resampling_Type : .Linear
 
 // The set's values in transition from `prior`. Takes ownership of `prior`.
 raster_paint_properties_transitioned :: proc(self: ^Raster_Paint_Properties(.Transitionable), parameters: ^Transition_Parameters, prior: Raster_Paint_Properties(.Transitioning)) -> (out: Raster_Paint_Properties(.Transitioning)) {
+	out.raster_lighting_mix = transitionable_value_transition(&self.raster_lighting_mix, parameters, prior.raster_lighting_mix)
 	out.raster_brightness_max = transitionable_value_transition(&self.raster_brightness_max, parameters, prior.raster_brightness_max)
 	out.raster_brightness_min = transitionable_value_transition(&self.raster_brightness_min, parameters, prior.raster_brightness_min)
 	out.raster_contrast = transitionable_value_transition(&self.raster_contrast, parameters, prior.raster_contrast)
@@ -50,6 +54,7 @@ raster_paint_properties_transitioned :: proc(self: ^Raster_Paint_Properties(.Tra
 
 // The set's values, with nothing to transition from.
 raster_paint_properties_untransitioned :: proc(self: ^Raster_Paint_Properties(.Transitionable)) -> (out: Raster_Paint_Properties(.Transitioning)) {
+	out.raster_lighting_mix = {value = property_value_clone(&self.raster_lighting_mix.value)}
 	out.raster_brightness_max = {value = property_value_clone(&self.raster_brightness_max.value)}
 	out.raster_brightness_min = {value = property_value_clone(&self.raster_brightness_min.value)}
 	out.raster_contrast = {value = property_value_clone(&self.raster_contrast.value)}
@@ -65,7 +70,8 @@ raster_paint_properties_untransitioned :: proc(self: ^Raster_Paint_Properties(.T
 
 // Whether a value is still in transition.
 raster_paint_properties_has_transition :: proc(self: ^Raster_Paint_Properties(.Transitioning)) -> bool {
-	return transitioning_value_has_transition(&self.raster_brightness_max) ||
+	return transitioning_value_has_transition(&self.raster_lighting_mix) ||
+		transitioning_value_has_transition(&self.raster_brightness_max) ||
 		transitioning_value_has_transition(&self.raster_brightness_min) ||
 		transitioning_value_has_transition(&self.raster_contrast) ||
 		transitioning_value_has_transition(&self.raster_fade_duration) ||
@@ -79,6 +85,7 @@ raster_paint_properties_has_transition :: proc(self: ^Raster_Paint_Properties(.T
 
 // Evaluates each property, or copies its value from `previous` where it can't have changed.
 raster_paint_properties_evaluate_with_previous :: proc(self: ^Raster_Paint_Properties(.Transitioning), parameters: ^Property_Evaluation_Parameters, previous: ^Raster_Paint_Properties(.Possibly_Evaluated)) -> (out: Raster_Paint_Properties(.Possibly_Evaluated)) {
+	out.raster_lighting_mix = transitioning_value_evaluate_with_previous(&self.raster_lighting_mix, .Plain, parameters, RASTER_PAINT_PROPERTIES_DEFAULT_RASTER_LIGHTING_MIX, &previous.raster_lighting_mix)
 	out.raster_brightness_max = transitioning_value_evaluate_with_previous(&self.raster_brightness_max, .Plain, parameters, RASTER_PAINT_PROPERTIES_DEFAULT_RASTER_BRIGHTNESS_MAX, &previous.raster_brightness_max)
 	out.raster_brightness_min = transitioning_value_evaluate_with_previous(&self.raster_brightness_min, .Plain, parameters, RASTER_PAINT_PROPERTIES_DEFAULT_RASTER_BRIGHTNESS_MIN, &previous.raster_brightness_min)
 	out.raster_contrast = transitioning_value_evaluate_with_previous(&self.raster_contrast, .Plain, parameters, RASTER_PAINT_PROPERTIES_DEFAULT_RASTER_CONTRAST, &previous.raster_contrast)
@@ -95,6 +102,7 @@ raster_paint_properties_evaluate_with_previous :: proc(self: ^Raster_Paint_Prope
 // The combined dependencies of the values.
 raster_paint_properties_dependencies :: proc(self: ^Raster_Paint_Properties($S)) -> (deps: Dependencies) where S == .Transitioning || S == .Possibly_Evaluated {
 	when S == .Transitioning {
+		deps |= property_value_dependencies(&self.raster_lighting_mix.value)
 		deps |= property_value_dependencies(&self.raster_brightness_max.value)
 		deps |= property_value_dependencies(&self.raster_brightness_min.value)
 		deps |= property_value_dependencies(&self.raster_contrast.value)
@@ -106,6 +114,7 @@ raster_paint_properties_dependencies :: proc(self: ^Raster_Paint_Properties($S))
 		deps |= property_value_dependencies(&self.raster_saturation.value)
 		deps |= property_value_dependencies(&self.resampling.value)
 	} else {
+		deps |= evaluated_dependencies(&self.raster_lighting_mix)
 		deps |= evaluated_dependencies(&self.raster_brightness_max)
 		deps |= evaluated_dependencies(&self.raster_brightness_min)
 		deps |= evaluated_dependencies(&self.raster_contrast)
@@ -123,6 +132,9 @@ raster_paint_properties_dependencies :: proc(self: ^Raster_Paint_Properties($S))
 // Adds the global-state keys that the values read to `refs`.
 raster_paint_properties_collect_global_state_refs :: proc(self: ^Raster_Paint_Properties($S), refs: ^Sorted_Set(string)) where S == .Transitioning || S == .Possibly_Evaluated {
 	when S == .Transitioning {
+		if property_refs := property_value_global_state_refs(&self.raster_lighting_mix.value); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
 		if property_refs := property_value_global_state_refs(&self.raster_brightness_max.value); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
@@ -154,6 +166,9 @@ raster_paint_properties_collect_global_state_refs :: proc(self: ^Raster_Paint_Pr
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
+		if property_refs := evaluated_global_state_refs(&self.raster_lighting_mix); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
 		if property_refs := evaluated_global_state_refs(&self.raster_brightness_max); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
@@ -190,6 +205,9 @@ raster_paint_properties_collect_global_state_refs :: proc(self: ^Raster_Paint_Pr
 // Adds the host functions that the values call to `refs`.
 raster_paint_properties_collect_host_function_refs :: proc(self: ^Raster_Paint_Properties($S), refs: ^Sorted_Set(string)) where S == .Transitioning || S == .Possibly_Evaluated {
 	when S == .Transitioning {
+		if property_refs := property_value_host_function_refs(&self.raster_lighting_mix.value); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
 		if property_refs := property_value_host_function_refs(&self.raster_brightness_max.value); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
@@ -221,6 +239,9 @@ raster_paint_properties_collect_host_function_refs :: proc(self: ^Raster_Paint_P
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	} else {
+		if property_refs := evaluated_host_function_refs(&self.raster_lighting_mix); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
 		if property_refs := evaluated_host_function_refs(&self.raster_brightness_max); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
@@ -263,6 +284,7 @@ raster_paint_properties_constants_mask :: proc(self: ^Raster_Paint_Properties(.P
 @(rodata)
 raster_paint_properties_table := Set_Table {
 	properties = {
+		{name = "org.maplibre.mlnrs:raster-lighting-mix", scope = .Paint, interpolated = true},
 		{name = "raster-brightness-max", scope = .Paint, interpolated = true},
 		{name = "raster-brightness-min", scope = .Paint, interpolated = true},
 		{name = "raster-contrast", scope = .Paint, interpolated = true},
@@ -274,7 +296,7 @@ raster_paint_properties_table := Set_Table {
 		{name = "raster-saturation", scope = .Paint, interpolated = true},
 		{name = "resampling", scope = .Paint},
 	},
-	by_name = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9},
+	by_name = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10},
 }
 
 // The table of the set `T`, for code generic over it.
@@ -286,24 +308,26 @@ raster_paint_properties_table_of :: proc($T: typeid) -> ^Set_Table where T == Ra
 raster_paint_properties_field :: proc(self: ^Raster_Paint_Properties(.Transitionable), slot: int) -> (field: Style_Value_Field, transition: ^Property_Transition, ok: bool) {
 	switch slot {
 	case 0:
-		field, transition = transitionable_value_as_property_field(&self.raster_brightness_max)
+		field, transition = transitionable_value_as_property_field(&self.raster_lighting_mix)
 	case 1:
-		field, transition = transitionable_value_as_property_field(&self.raster_brightness_min)
+		field, transition = transitionable_value_as_property_field(&self.raster_brightness_max)
 	case 2:
-		field, transition = transitionable_value_as_property_field(&self.raster_contrast)
+		field, transition = transitionable_value_as_property_field(&self.raster_brightness_min)
 	case 3:
-		field, transition = transitionable_value_as_property_field(&self.raster_fade_duration)
+		field, transition = transitionable_value_as_property_field(&self.raster_contrast)
 	case 4:
-		field, transition = transitionable_value_as_property_field(&self.raster_hue_rotate)
+		field, transition = transitionable_value_as_property_field(&self.raster_fade_duration)
 	case 5:
-		field, transition = transitionable_value_as_property_field(&self.raster_layer_blend)
+		field, transition = transitionable_value_as_property_field(&self.raster_hue_rotate)
 	case 6:
-		field, transition = transitionable_value_as_property_field(&self.raster_opacity)
+		field, transition = transitionable_value_as_property_field(&self.raster_layer_blend)
 	case 7:
-		field, transition = transitionable_value_as_property_field(&self.raster_resampling)
+		field, transition = transitionable_value_as_property_field(&self.raster_opacity)
 	case 8:
-		field, transition = transitionable_value_as_property_field(&self.raster_saturation)
+		field, transition = transitionable_value_as_property_field(&self.raster_resampling)
 	case 9:
+		field, transition = transitionable_value_as_property_field(&self.raster_saturation)
+	case 10:
 		field, transition = transitionable_value_as_property_field(&self.resampling)
 	case:
 		return
@@ -314,6 +338,7 @@ raster_paint_properties_field :: proc(self: ^Raster_Paint_Properties(.Transition
 // Writes a set of the first stage or of `.Possibly_Evaluated`: the fields in order.
 raster_paint_properties_write :: proc(self: ^Raster_Paint_Properties($S), w: ^mln_wire.Writer) where S == .Transitionable || S == .Possibly_Evaluated {
 	when S == .Transitionable {
+		transitionable_value_write(&self.raster_lighting_mix, w)
 		transitionable_value_write(&self.raster_brightness_max, w)
 		transitionable_value_write(&self.raster_brightness_min, w)
 		transitionable_value_write(&self.raster_contrast, w)
@@ -325,6 +350,7 @@ raster_paint_properties_write :: proc(self: ^Raster_Paint_Properties($S), w: ^ml
 		transitionable_value_write(&self.raster_saturation, w)
 		transitionable_value_write(&self.resampling, w)
 	} else {
+		evaluated_write(&self.raster_lighting_mix, w)
 		evaluated_write(&self.raster_brightness_max, w)
 		evaluated_write(&self.raster_brightness_min, w)
 		evaluated_write(&self.raster_contrast, w)
@@ -341,6 +367,7 @@ raster_paint_properties_write :: proc(self: ^Raster_Paint_Properties($S), w: ^ml
 raster_paint_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bool) where T == Raster_Paint_Properties(.Transitionable) || T == Raster_Paint_Properties(.Possibly_Evaluated) {
 	read: {
 		when T == Raster_Paint_Properties(.Transitionable) {
+			value.raster_lighting_mix = transitionable_value_read(type_of(value.raster_lighting_mix), r) or_break read
 			value.raster_brightness_max = transitionable_value_read(type_of(value.raster_brightness_max), r) or_break read
 			value.raster_brightness_min = transitionable_value_read(type_of(value.raster_brightness_min), r) or_break read
 			value.raster_contrast = transitionable_value_read(type_of(value.raster_contrast), r) or_break read
@@ -352,6 +379,7 @@ raster_paint_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value:
 			value.raster_saturation = transitionable_value_read(type_of(value.raster_saturation), r) or_break read
 			value.resampling = transitionable_value_read(type_of(value.resampling), r) or_break read
 		} else {
+			value.raster_lighting_mix = evaluated_read(type_of(value.raster_lighting_mix), r) or_break read
 			value.raster_brightness_max = evaluated_read(type_of(value.raster_brightness_max), r) or_break read
 			value.raster_brightness_min = evaluated_read(type_of(value.raster_brightness_min), r) or_break read
 			value.raster_contrast = evaluated_read(type_of(value.raster_contrast), r) or_break read
@@ -372,6 +400,7 @@ raster_paint_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value:
 // A deep copy, in memory from `allocator`.
 raster_paint_properties_clone :: proc(self: ^Raster_Paint_Properties($S), allocator := context.allocator) -> (out: Raster_Paint_Properties(S)) where S == .Transitionable || S == .Transitioning || S == .Possibly_Evaluated {
 	when S == .Transitionable {
+		out.raster_lighting_mix = transitionable_value_clone(&self.raster_lighting_mix, allocator)
 		out.raster_brightness_max = transitionable_value_clone(&self.raster_brightness_max, allocator)
 		out.raster_brightness_min = transitionable_value_clone(&self.raster_brightness_min, allocator)
 		out.raster_contrast = transitionable_value_clone(&self.raster_contrast, allocator)
@@ -383,6 +412,7 @@ raster_paint_properties_clone :: proc(self: ^Raster_Paint_Properties($S), alloca
 		out.raster_saturation = transitionable_value_clone(&self.raster_saturation, allocator)
 		out.resampling = transitionable_value_clone(&self.resampling, allocator)
 	} else when S == .Transitioning {
+		out.raster_lighting_mix = transitioning_value_clone(&self.raster_lighting_mix, allocator)
 		out.raster_brightness_max = transitioning_value_clone(&self.raster_brightness_max, allocator)
 		out.raster_brightness_min = transitioning_value_clone(&self.raster_brightness_min, allocator)
 		out.raster_contrast = transitioning_value_clone(&self.raster_contrast, allocator)
@@ -394,6 +424,7 @@ raster_paint_properties_clone :: proc(self: ^Raster_Paint_Properties($S), alloca
 		out.raster_saturation = transitioning_value_clone(&self.raster_saturation, allocator)
 		out.resampling = transitioning_value_clone(&self.resampling, allocator)
 	} else {
+		out.raster_lighting_mix = evaluated_clone(&self.raster_lighting_mix, allocator)
 		out.raster_brightness_max = evaluated_clone(&self.raster_brightness_max, allocator)
 		out.raster_brightness_min = evaluated_clone(&self.raster_brightness_min, allocator)
 		out.raster_contrast = evaluated_clone(&self.raster_contrast, allocator)
@@ -411,6 +442,7 @@ raster_paint_properties_clone :: proc(self: ^Raster_Paint_Properties($S), alloca
 // Frees what the values own, which came from `allocator`.
 raster_paint_properties_destroy :: proc(self: ^Raster_Paint_Properties($S), allocator := context.allocator) where S == .Transitionable || S == .Transitioning || S == .Possibly_Evaluated {
 	when S == .Transitionable {
+		transitionable_value_destroy(&self.raster_lighting_mix, allocator)
 		transitionable_value_destroy(&self.raster_brightness_max, allocator)
 		transitionable_value_destroy(&self.raster_brightness_min, allocator)
 		transitionable_value_destroy(&self.raster_contrast, allocator)
@@ -422,6 +454,7 @@ raster_paint_properties_destroy :: proc(self: ^Raster_Paint_Properties($S), allo
 		transitionable_value_destroy(&self.raster_saturation, allocator)
 		transitionable_value_destroy(&self.resampling, allocator)
 	} else when S == .Transitioning {
+		transitioning_value_destroy(&self.raster_lighting_mix, allocator)
 		transitioning_value_destroy(&self.raster_brightness_max, allocator)
 		transitioning_value_destroy(&self.raster_brightness_min, allocator)
 		transitioning_value_destroy(&self.raster_contrast, allocator)
@@ -433,6 +466,7 @@ raster_paint_properties_destroy :: proc(self: ^Raster_Paint_Properties($S), allo
 		transitioning_value_destroy(&self.raster_saturation, allocator)
 		transitioning_value_destroy(&self.resampling, allocator)
 	} else {
+		evaluated_destroy(&self.raster_lighting_mix, allocator)
 		evaluated_destroy(&self.raster_brightness_max, allocator)
 		evaluated_destroy(&self.raster_brightness_min, allocator)
 		evaluated_destroy(&self.raster_contrast, allocator)

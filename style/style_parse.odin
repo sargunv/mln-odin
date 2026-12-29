@@ -287,7 +287,8 @@ parser_parse_light :: proc(self: ^Parser, value: ^Json) {
 	error: Convertible_Error
 	defer convertible_error_destroy(&error)
 	convertible := convertible_from_t(value)
-	converted, ok := convert_light(&convertible, self.registry.parser.functions, &error)
+	parser := self.registry.parser
+	converted, ok := convert_light_with(&convertible, parser.functions, parser.experimental_style, true, &error)
 	if !ok {
 		support.log_event(.Warn, LOG_TARGET_PARSE_STYLE, "Style light is invalid", {"error", error.message})
 		return

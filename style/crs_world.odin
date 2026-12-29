@@ -38,6 +38,22 @@ ground_frame_scaled :: proc(self: Ground_Frame, factor: f64) -> Ground_Frame {
 	return {east = self.east * factor, north = self.north * factor}
 }
 
+// Grid units per ground meter along the grid's x and y axes.
+// The columns of the inverse frame give the ground displacement of
+// each grid step, even when the axes are skewed.
+@(require_results)
+ground_frame_grid_units_per_meter :: proc(self: Ground_Frame) -> (scale: [2]f64, ok: bool) {
+	e, n := self.east, self.north
+	area := abs(e.x * n.y - n.x * e.y)
+	scale = {area / support.hypot(e.y, n.y), area / support.hypot(e.x, n.x)}
+	for s in scale {
+		if !(support.is_finite(s) && s > 0.0) {
+			return {}, false
+		}
+	}
+	return scale, true
+}
+
 // Whether every component of the frame is finite.
 @(require_results)
 ground_frame_is_finite :: proc(self: Ground_Frame) -> bool {

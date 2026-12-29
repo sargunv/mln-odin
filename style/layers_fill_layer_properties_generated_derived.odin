@@ -144,6 +144,9 @@ FILL_PAINT_PROPERTIES_DEFAULT_FILL_TRANSLATE: [2]f32 : {0.0, 0.0}
 // The default of `fill-translate-anchor`.
 FILL_PAINT_PROPERTIES_DEFAULT_FILL_TRANSLATE_ANCHOR: Translate_Anchor_Type : .Map
 
+// The default of `org.maplibre.mlnrs:fill-lighting-mix`.
+FILL_PAINT_PROPERTIES_DEFAULT_FILL_LIGHTING_MIX: f32 : NO_NUMBER
+
 // The set's values in transition from `prior`. Takes ownership of `prior`.
 fill_paint_properties_transitioned :: proc(self: ^Fill_Paint_Properties(.Transitionable), parameters: ^Transition_Parameters, prior: Fill_Paint_Properties(.Transitioning)) -> (out: Fill_Paint_Properties(.Transitioning)) {
 	out.fill_antialias = transitionable_value_transition(&self.fill_antialias, parameters, prior.fill_antialias)
@@ -156,6 +159,7 @@ fill_paint_properties_transitioned :: proc(self: ^Fill_Paint_Properties(.Transit
 	out.fill_rounded_corner_distance = transitionable_value_transition(&self.fill_rounded_corner_distance, parameters, prior.fill_rounded_corner_distance)
 	out.fill_translate = transitionable_value_transition(&self.fill_translate, parameters, prior.fill_translate)
 	out.fill_translate_anchor = transitionable_value_transition(&self.fill_translate_anchor, parameters, prior.fill_translate_anchor)
+	out.fill_lighting_mix = transitionable_value_transition(&self.fill_lighting_mix, parameters, prior.fill_lighting_mix)
 	return
 }
 
@@ -171,6 +175,7 @@ fill_paint_properties_untransitioned :: proc(self: ^Fill_Paint_Properties(.Trans
 	out.fill_rounded_corner_distance = {value = property_value_clone(&self.fill_rounded_corner_distance.value)}
 	out.fill_translate = {value = property_value_clone(&self.fill_translate.value)}
 	out.fill_translate_anchor = {value = property_value_clone(&self.fill_translate_anchor.value)}
+	out.fill_lighting_mix = {value = property_value_clone(&self.fill_lighting_mix.value)}
 	return
 }
 
@@ -185,7 +190,8 @@ fill_paint_properties_has_transition :: proc(self: ^Fill_Paint_Properties(.Trans
 		transitioning_value_has_transition(&self.fill_pattern) ||
 		transitioning_value_has_transition(&self.fill_rounded_corner_distance) ||
 		transitioning_value_has_transition(&self.fill_translate) ||
-		transitioning_value_has_transition(&self.fill_translate_anchor)
+		transitioning_value_has_transition(&self.fill_translate_anchor) ||
+		transitioning_value_has_transition(&self.fill_lighting_mix)
 }
 
 // Evaluates each property, or copies its value from `previous` where it can't have changed.
@@ -200,6 +206,7 @@ fill_paint_properties_evaluate_with_previous :: proc(self: ^Fill_Paint_Propertie
 	out.fill_rounded_corner_distance = transitioning_value_evaluate_with_previous(&self.fill_rounded_corner_distance, .Plain, parameters, FILL_PAINT_PROPERTIES_DEFAULT_FILL_ROUNDED_CORNER_DISTANCE, &previous.fill_rounded_corner_distance)
 	out.fill_translate = transitioning_value_evaluate_with_previous(&self.fill_translate, .Plain, parameters, FILL_PAINT_PROPERTIES_DEFAULT_FILL_TRANSLATE, &previous.fill_translate)
 	out.fill_translate_anchor = transitioning_value_evaluate_with_previous(&self.fill_translate_anchor, .Plain, parameters, FILL_PAINT_PROPERTIES_DEFAULT_FILL_TRANSLATE_ANCHOR, &previous.fill_translate_anchor)
+	out.fill_lighting_mix = transitioning_value_evaluate_with_previous(&self.fill_lighting_mix, .Plain, parameters, FILL_PAINT_PROPERTIES_DEFAULT_FILL_LIGHTING_MIX, &previous.fill_lighting_mix)
 	return
 }
 
@@ -216,6 +223,7 @@ fill_paint_properties_dependencies :: proc(self: ^Fill_Paint_Properties($S)) -> 
 		deps |= property_value_dependencies(&self.fill_rounded_corner_distance.value)
 		deps |= property_value_dependencies(&self.fill_translate.value)
 		deps |= property_value_dependencies(&self.fill_translate_anchor.value)
+		deps |= property_value_dependencies(&self.fill_lighting_mix.value)
 	} else {
 		deps |= evaluated_dependencies(&self.fill_antialias)
 		deps |= evaluated_dependencies(&self.fill_color)
@@ -227,6 +235,7 @@ fill_paint_properties_dependencies :: proc(self: ^Fill_Paint_Properties($S)) -> 
 		deps |= evaluated_dependencies(&self.fill_rounded_corner_distance)
 		deps |= evaluated_dependencies(&self.fill_translate)
 		deps |= evaluated_dependencies(&self.fill_translate_anchor)
+		deps |= evaluated_dependencies(&self.fill_lighting_mix)
 	}
 	return
 }
@@ -264,6 +273,9 @@ fill_paint_properties_collect_global_state_refs :: proc(self: ^Fill_Paint_Proper
 		if property_refs := property_value_global_state_refs(&self.fill_translate_anchor.value); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
+		if property_refs := property_value_global_state_refs(&self.fill_lighting_mix.value); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
 	} else {
 		if property_refs := evaluated_global_state_refs(&self.fill_antialias); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
@@ -293,6 +305,9 @@ fill_paint_properties_collect_global_state_refs :: proc(self: ^Fill_Paint_Proper
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 		if property_refs := evaluated_global_state_refs(&self.fill_translate_anchor); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
+		if property_refs := evaluated_global_state_refs(&self.fill_lighting_mix); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	}
@@ -331,6 +346,9 @@ fill_paint_properties_collect_host_function_refs :: proc(self: ^Fill_Paint_Prope
 		if property_refs := property_value_host_function_refs(&self.fill_translate_anchor.value); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
+		if property_refs := property_value_host_function_refs(&self.fill_lighting_mix.value); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
 	} else {
 		if property_refs := evaluated_host_function_refs(&self.fill_antialias); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
@@ -362,6 +380,9 @@ fill_paint_properties_collect_host_function_refs :: proc(self: ^Fill_Paint_Prope
 		if property_refs := evaluated_host_function_refs(&self.fill_translate_anchor); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
+		if property_refs := evaluated_host_function_refs(&self.fill_lighting_mix); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
 	}
 }
 
@@ -388,8 +409,9 @@ fill_paint_properties_table := Set_Table {
 		{name = "fill-rounded-corner-distance", scope = .Paint, interpolated = true},
 		{name = "fill-translate", scope = .Paint, interpolated = true},
 		{name = "fill-translate-anchor", scope = .Paint},
+		{name = "org.maplibre.mlnrs:fill-lighting-mix", scope = .Paint, interpolated = true},
 	},
-	by_name = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9},
+	by_name = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10},
 }
 
 // The table of the set `T`, for code generic over it.
@@ -420,6 +442,8 @@ fill_paint_properties_field :: proc(self: ^Fill_Paint_Properties(.Transitionable
 		field, transition = transitionable_value_as_property_field(&self.fill_translate)
 	case 9:
 		field, transition = transitionable_value_as_property_field(&self.fill_translate_anchor)
+	case 10:
+		field, transition = transitionable_value_as_property_field(&self.fill_lighting_mix)
 	case:
 		return
 	}
@@ -439,6 +463,7 @@ fill_paint_properties_write :: proc(self: ^Fill_Paint_Properties($S), w: ^mln_wi
 		transitionable_value_write(&self.fill_rounded_corner_distance, w)
 		transitionable_value_write(&self.fill_translate, w)
 		transitionable_value_write(&self.fill_translate_anchor, w)
+		transitionable_value_write(&self.fill_lighting_mix, w)
 	} else {
 		evaluated_write(&self.fill_antialias, w)
 		evaluated_write(&self.fill_color, w)
@@ -450,6 +475,7 @@ fill_paint_properties_write :: proc(self: ^Fill_Paint_Properties($S), w: ^mln_wi
 		evaluated_write(&self.fill_rounded_corner_distance, w)
 		evaluated_write(&self.fill_translate, w)
 		evaluated_write(&self.fill_translate_anchor, w)
+		evaluated_write(&self.fill_lighting_mix, w)
 	}
 }
 
@@ -466,6 +492,7 @@ fill_paint_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T
 			value.fill_rounded_corner_distance = transitionable_value_read(type_of(value.fill_rounded_corner_distance), r) or_break read
 			value.fill_translate = transitionable_value_read(type_of(value.fill_translate), r) or_break read
 			value.fill_translate_anchor = transitionable_value_read(type_of(value.fill_translate_anchor), r) or_break read
+			value.fill_lighting_mix = transitionable_value_read(type_of(value.fill_lighting_mix), r) or_break read
 		} else {
 			value.fill_antialias = evaluated_read(type_of(value.fill_antialias), r) or_break read
 			value.fill_color = evaluated_read(type_of(value.fill_color), r) or_break read
@@ -477,6 +504,7 @@ fill_paint_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T
 			value.fill_rounded_corner_distance = evaluated_read(type_of(value.fill_rounded_corner_distance), r) or_break read
 			value.fill_translate = evaluated_read(type_of(value.fill_translate), r) or_break read
 			value.fill_translate_anchor = evaluated_read(type_of(value.fill_translate_anchor), r) or_break read
+			value.fill_lighting_mix = evaluated_read(type_of(value.fill_lighting_mix), r) or_break read
 		}
 		return value, true
 	}
@@ -497,6 +525,7 @@ fill_paint_properties_clone :: proc(self: ^Fill_Paint_Properties($S), allocator 
 		out.fill_rounded_corner_distance = transitionable_value_clone(&self.fill_rounded_corner_distance, allocator)
 		out.fill_translate = transitionable_value_clone(&self.fill_translate, allocator)
 		out.fill_translate_anchor = transitionable_value_clone(&self.fill_translate_anchor, allocator)
+		out.fill_lighting_mix = transitionable_value_clone(&self.fill_lighting_mix, allocator)
 	} else when S == .Transitioning {
 		out.fill_antialias = transitioning_value_clone(&self.fill_antialias, allocator)
 		out.fill_color = transitioning_value_clone(&self.fill_color, allocator)
@@ -508,6 +537,7 @@ fill_paint_properties_clone :: proc(self: ^Fill_Paint_Properties($S), allocator 
 		out.fill_rounded_corner_distance = transitioning_value_clone(&self.fill_rounded_corner_distance, allocator)
 		out.fill_translate = transitioning_value_clone(&self.fill_translate, allocator)
 		out.fill_translate_anchor = transitioning_value_clone(&self.fill_translate_anchor, allocator)
+		out.fill_lighting_mix = transitioning_value_clone(&self.fill_lighting_mix, allocator)
 	} else {
 		out.fill_antialias = evaluated_clone(&self.fill_antialias, allocator)
 		out.fill_color = evaluated_clone(&self.fill_color, allocator)
@@ -519,6 +549,7 @@ fill_paint_properties_clone :: proc(self: ^Fill_Paint_Properties($S), allocator 
 		out.fill_rounded_corner_distance = evaluated_clone(&self.fill_rounded_corner_distance, allocator)
 		out.fill_translate = evaluated_clone(&self.fill_translate, allocator)
 		out.fill_translate_anchor = evaluated_clone(&self.fill_translate_anchor, allocator)
+		out.fill_lighting_mix = evaluated_clone(&self.fill_lighting_mix, allocator)
 	}
 	return
 }
@@ -536,6 +567,7 @@ fill_paint_properties_destroy :: proc(self: ^Fill_Paint_Properties($S), allocato
 		transitionable_value_destroy(&self.fill_rounded_corner_distance, allocator)
 		transitionable_value_destroy(&self.fill_translate, allocator)
 		transitionable_value_destroy(&self.fill_translate_anchor, allocator)
+		transitionable_value_destroy(&self.fill_lighting_mix, allocator)
 	} else when S == .Transitioning {
 		transitioning_value_destroy(&self.fill_antialias, allocator)
 		transitioning_value_destroy(&self.fill_color, allocator)
@@ -547,6 +579,7 @@ fill_paint_properties_destroy :: proc(self: ^Fill_Paint_Properties($S), allocato
 		transitioning_value_destroy(&self.fill_rounded_corner_distance, allocator)
 		transitioning_value_destroy(&self.fill_translate, allocator)
 		transitioning_value_destroy(&self.fill_translate_anchor, allocator)
+		transitioning_value_destroy(&self.fill_lighting_mix, allocator)
 	} else {
 		evaluated_destroy(&self.fill_antialias, allocator)
 		evaluated_destroy(&self.fill_color, allocator)
@@ -558,5 +591,6 @@ fill_paint_properties_destroy :: proc(self: ^Fill_Paint_Properties($S), allocato
 		evaluated_destroy(&self.fill_rounded_corner_distance, allocator)
 		evaluated_destroy(&self.fill_translate, allocator)
 		evaluated_destroy(&self.fill_translate_anchor, allocator)
+		evaluated_destroy(&self.fill_lighting_mix, allocator)
 	}
 }

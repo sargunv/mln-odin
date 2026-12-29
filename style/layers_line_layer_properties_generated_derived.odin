@@ -271,6 +271,9 @@ LINE_PAINT_PROPERTIES_DEFAULT_LINE_TRANSLATE_ANCHOR: Translate_Anchor_Type : .Ma
 // The default of `line-width`.
 LINE_PAINT_PROPERTIES_DEFAULT_LINE_WIDTH: f32 : 1.0
 
+// The default of `org.maplibre.mlnrs:line-lighting-mix`.
+LINE_PAINT_PROPERTIES_DEFAULT_LINE_LIGHTING_MIX: f32 : NO_NUMBER
+
 // The default of `line-floor-width`.
 LINE_PAINT_PROPERTIES_DEFAULT_LINE_FLOOR_WIDTH: f32 : 1.0
 
@@ -289,6 +292,7 @@ line_paint_properties_transitioned :: proc(self: ^Line_Paint_Properties(.Transit
 	out.line_translate = transitionable_value_transition(&self.line_translate, parameters, prior.line_translate)
 	out.line_translate_anchor = transitionable_value_transition(&self.line_translate_anchor, parameters, prior.line_translate_anchor)
 	out.line_width = transitionable_value_transition(&self.line_width, parameters, prior.line_width)
+	out.line_lighting_mix = transitionable_value_transition(&self.line_lighting_mix, parameters, prior.line_lighting_mix)
 	out.line_floor_width = transitionable_value_transition(&self.line_width, parameters, prior.line_floor_width)
 	return
 }
@@ -308,6 +312,7 @@ line_paint_properties_untransitioned :: proc(self: ^Line_Paint_Properties(.Trans
 	out.line_translate = {value = property_value_clone(&self.line_translate.value)}
 	out.line_translate_anchor = {value = property_value_clone(&self.line_translate_anchor.value)}
 	out.line_width = {value = property_value_clone(&self.line_width.value)}
+	out.line_lighting_mix = {value = property_value_clone(&self.line_lighting_mix.value)}
 	out.line_floor_width = {value = property_value_clone(&self.line_width.value)}
 	return
 }
@@ -327,6 +332,7 @@ line_paint_properties_has_transition :: proc(self: ^Line_Paint_Properties(.Trans
 		transitioning_value_has_transition(&self.line_translate) ||
 		transitioning_value_has_transition(&self.line_translate_anchor) ||
 		transitioning_value_has_transition(&self.line_width) ||
+		transitioning_value_has_transition(&self.line_lighting_mix) ||
 		transitioning_value_has_transition(&self.line_floor_width)
 }
 
@@ -345,6 +351,7 @@ line_paint_properties_evaluate_with_previous :: proc(self: ^Line_Paint_Propertie
 	out.line_translate = transitioning_value_evaluate_with_previous(&self.line_translate, .Plain, parameters, LINE_PAINT_PROPERTIES_DEFAULT_LINE_TRANSLATE, &previous.line_translate)
 	out.line_translate_anchor = transitioning_value_evaluate_with_previous(&self.line_translate_anchor, .Plain, parameters, LINE_PAINT_PROPERTIES_DEFAULT_LINE_TRANSLATE_ANCHOR, &previous.line_translate_anchor)
 	out.line_width = transitioning_value_evaluate_with_previous(&self.line_width, .Plain, parameters, LINE_PAINT_PROPERTIES_DEFAULT_LINE_WIDTH, &previous.line_width)
+	out.line_lighting_mix = transitioning_value_evaluate_with_previous(&self.line_lighting_mix, .Plain, parameters, LINE_PAINT_PROPERTIES_DEFAULT_LINE_LIGHTING_MIX, &previous.line_lighting_mix)
 	out.line_floor_width = transitioning_value_evaluate_with_previous(&self.line_floor_width, .Integer_Zoom, parameters, LINE_PAINT_PROPERTIES_DEFAULT_LINE_FLOOR_WIDTH, &previous.line_floor_width)
 	return
 }
@@ -365,6 +372,7 @@ line_paint_properties_dependencies :: proc(self: ^Line_Paint_Properties($S)) -> 
 		deps |= property_value_dependencies(&self.line_translate.value)
 		deps |= property_value_dependencies(&self.line_translate_anchor.value)
 		deps |= property_value_dependencies(&self.line_width.value)
+		deps |= property_value_dependencies(&self.line_lighting_mix.value)
 		deps |= property_value_dependencies(&self.line_floor_width.value)
 	} else {
 		deps |= evaluated_dependencies(&self.line_blur)
@@ -380,6 +388,7 @@ line_paint_properties_dependencies :: proc(self: ^Line_Paint_Properties($S)) -> 
 		deps |= evaluated_dependencies(&self.line_translate)
 		deps |= evaluated_dependencies(&self.line_translate_anchor)
 		deps |= evaluated_dependencies(&self.line_width)
+		deps |= evaluated_dependencies(&self.line_lighting_mix)
 		deps |= evaluated_dependencies(&self.line_floor_width)
 	}
 	return
@@ -427,6 +436,9 @@ line_paint_properties_collect_global_state_refs :: proc(self: ^Line_Paint_Proper
 		if property_refs := property_value_global_state_refs(&self.line_width.value); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
+		if property_refs := property_value_global_state_refs(&self.line_lighting_mix.value); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
 		if property_refs := property_value_global_state_refs(&self.line_floor_width.value); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
@@ -468,6 +480,9 @@ line_paint_properties_collect_global_state_refs :: proc(self: ^Line_Paint_Proper
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 		if property_refs := evaluated_global_state_refs(&self.line_width); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
+		if property_refs := evaluated_global_state_refs(&self.line_lighting_mix); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 		if property_refs := evaluated_global_state_refs(&self.line_floor_width); property_refs != nil {
@@ -518,6 +533,9 @@ line_paint_properties_collect_host_function_refs :: proc(self: ^Line_Paint_Prope
 		if property_refs := property_value_host_function_refs(&self.line_width.value); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
+		if property_refs := property_value_host_function_refs(&self.line_lighting_mix.value); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
 		if property_refs := property_value_host_function_refs(&self.line_floor_width.value); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
@@ -561,6 +579,9 @@ line_paint_properties_collect_host_function_refs :: proc(self: ^Line_Paint_Prope
 		if property_refs := evaluated_host_function_refs(&self.line_width); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
+		if property_refs := evaluated_host_function_refs(&self.line_lighting_mix); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
 		if property_refs := evaluated_host_function_refs(&self.line_floor_width); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
@@ -598,8 +619,9 @@ line_paint_properties_table := Set_Table {
 		{name = "line-translate", scope = .Paint, interpolated = true},
 		{name = "line-translate-anchor", scope = .Paint},
 		{name = "line-width", scope = .Paint, data_driven = true, interpolated = true},
+		{name = "org.maplibre.mlnrs:line-lighting-mix", scope = .Paint, interpolated = true},
 	},
-	by_name = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12},
+	by_name = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13},
 }
 
 // The table of the set `T`, for code generic over it.
@@ -636,6 +658,8 @@ line_paint_properties_field :: proc(self: ^Line_Paint_Properties(.Transitionable
 		field, transition = transitionable_value_as_property_field(&self.line_translate_anchor)
 	case 12:
 		field, transition = transitionable_value_as_property_field(&self.line_width)
+	case 13:
+		field, transition = transitionable_value_as_property_field(&self.line_lighting_mix)
 	case:
 		return
 	}
@@ -658,6 +682,7 @@ line_paint_properties_write :: proc(self: ^Line_Paint_Properties($S), w: ^mln_wi
 		transitionable_value_write(&self.line_translate, w)
 		transitionable_value_write(&self.line_translate_anchor, w)
 		transitionable_value_write(&self.line_width, w)
+		transitionable_value_write(&self.line_lighting_mix, w)
 	} else {
 		evaluated_write(&self.line_blur, w)
 		evaluated_write(&self.line_color, w)
@@ -672,6 +697,7 @@ line_paint_properties_write :: proc(self: ^Line_Paint_Properties($S), w: ^mln_wi
 		evaluated_write(&self.line_translate, w)
 		evaluated_write(&self.line_translate_anchor, w)
 		evaluated_write(&self.line_width, w)
+		evaluated_write(&self.line_lighting_mix, w)
 		evaluated_write(&self.line_floor_width, w)
 	}
 }
@@ -692,6 +718,7 @@ line_paint_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T
 			value.line_translate = transitionable_value_read(type_of(value.line_translate), r) or_break read
 			value.line_translate_anchor = transitionable_value_read(type_of(value.line_translate_anchor), r) or_break read
 			value.line_width = transitionable_value_read(type_of(value.line_width), r) or_break read
+			value.line_lighting_mix = transitionable_value_read(type_of(value.line_lighting_mix), r) or_break read
 		} else {
 			value.line_blur = evaluated_read(type_of(value.line_blur), r) or_break read
 			value.line_color = evaluated_read(type_of(value.line_color), r) or_break read
@@ -706,6 +733,7 @@ line_paint_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T
 			value.line_translate = evaluated_read(type_of(value.line_translate), r) or_break read
 			value.line_translate_anchor = evaluated_read(type_of(value.line_translate_anchor), r) or_break read
 			value.line_width = evaluated_read(type_of(value.line_width), r) or_break read
+			value.line_lighting_mix = evaluated_read(type_of(value.line_lighting_mix), r) or_break read
 			value.line_floor_width = evaluated_read(type_of(value.line_floor_width), r) or_break read
 		}
 		return value, true
@@ -730,6 +758,7 @@ line_paint_properties_clone :: proc(self: ^Line_Paint_Properties($S), allocator 
 		out.line_translate = transitionable_value_clone(&self.line_translate, allocator)
 		out.line_translate_anchor = transitionable_value_clone(&self.line_translate_anchor, allocator)
 		out.line_width = transitionable_value_clone(&self.line_width, allocator)
+		out.line_lighting_mix = transitionable_value_clone(&self.line_lighting_mix, allocator)
 	} else when S == .Transitioning {
 		out.line_blur = transitioning_value_clone(&self.line_blur, allocator)
 		out.line_color = transitioning_value_clone(&self.line_color, allocator)
@@ -744,6 +773,7 @@ line_paint_properties_clone :: proc(self: ^Line_Paint_Properties($S), allocator 
 		out.line_translate = transitioning_value_clone(&self.line_translate, allocator)
 		out.line_translate_anchor = transitioning_value_clone(&self.line_translate_anchor, allocator)
 		out.line_width = transitioning_value_clone(&self.line_width, allocator)
+		out.line_lighting_mix = transitioning_value_clone(&self.line_lighting_mix, allocator)
 		out.line_floor_width = transitioning_value_clone(&self.line_floor_width, allocator)
 	} else {
 		out.line_blur = evaluated_clone(&self.line_blur, allocator)
@@ -759,6 +789,7 @@ line_paint_properties_clone :: proc(self: ^Line_Paint_Properties($S), allocator 
 		out.line_translate = evaluated_clone(&self.line_translate, allocator)
 		out.line_translate_anchor = evaluated_clone(&self.line_translate_anchor, allocator)
 		out.line_width = evaluated_clone(&self.line_width, allocator)
+		out.line_lighting_mix = evaluated_clone(&self.line_lighting_mix, allocator)
 		out.line_floor_width = evaluated_clone(&self.line_floor_width, allocator)
 	}
 	return
@@ -780,6 +811,7 @@ line_paint_properties_destroy :: proc(self: ^Line_Paint_Properties($S), allocato
 		transitionable_value_destroy(&self.line_translate, allocator)
 		transitionable_value_destroy(&self.line_translate_anchor, allocator)
 		transitionable_value_destroy(&self.line_width, allocator)
+		transitionable_value_destroy(&self.line_lighting_mix, allocator)
 	} else when S == .Transitioning {
 		transitioning_value_destroy(&self.line_blur, allocator)
 		transitioning_value_destroy(&self.line_color, allocator)
@@ -794,6 +826,7 @@ line_paint_properties_destroy :: proc(self: ^Line_Paint_Properties($S), allocato
 		transitioning_value_destroy(&self.line_translate, allocator)
 		transitioning_value_destroy(&self.line_translate_anchor, allocator)
 		transitioning_value_destroy(&self.line_width, allocator)
+		transitioning_value_destroy(&self.line_lighting_mix, allocator)
 		transitioning_value_destroy(&self.line_floor_width, allocator)
 	} else {
 		evaluated_destroy(&self.line_blur, allocator)
@@ -809,6 +842,7 @@ line_paint_properties_destroy :: proc(self: ^Line_Paint_Properties($S), allocato
 		evaluated_destroy(&self.line_translate, allocator)
 		evaluated_destroy(&self.line_translate_anchor, allocator)
 		evaluated_destroy(&self.line_width, allocator)
+		evaluated_destroy(&self.line_lighting_mix, allocator)
 		evaluated_destroy(&self.line_floor_width, allocator)
 	}
 }

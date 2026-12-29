@@ -15,11 +15,12 @@ Heatmap_Layout_Properties :: struct($S: Stage = .Unevaluated) {
 // The paint properties of a heatmap layer.
 // derive(PropertySet(paint))
 Heatmap_Paint_Properties :: struct($S: Stage = .Transitionable) {
-	heatmap_color:     intrinsics.type_field_type(Color_Ramp, STAGE[S]) `property:"color_ramp,interpolated=true" default:"Color{}"`,
-	heatmap_intensity: intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"interpolated=true" default:"1.0"`,
-	heatmap_opacity:   intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"interpolated=true" default:"1.0"`,
-	heatmap_radius:    intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"data_driven,interpolated=true" default:"30.0"`,
-	heatmap_weight:    intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"data_driven,interpolated=true" default:"1.0"`,
+	heatmap_color:        intrinsics.type_field_type(Color_Ramp, STAGE[S]) `property:"color_ramp,interpolated=true" default:"Color{}"`,
+	heatmap_intensity:    intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"interpolated=true" default:"1.0"`,
+	heatmap_opacity:      intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"interpolated=true" default:"1.0"`,
+	heatmap_radius:       intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"data_driven,interpolated=true" default:"30.0"`,
+	heatmap_weight:       intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"data_driven,interpolated=true" default:"1.0"`,
+	heatmap_lighting_mix: intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"name=org.maplibre.mlnrs:heatmap-lighting-mix,interpolated=true" default:"0.0"`,
 }
 
 // The default `heatmap-color`. Returns memory from `allocator`.

@@ -12,11 +12,15 @@ BACKGROUND_PAINT_PROPERTIES_DEFAULT_BACKGROUND_OPACITY: f32 : 1.0
 // The default of `background-pattern`.
 BACKGROUND_PAINT_PROPERTIES_DEFAULT_BACKGROUND_PATTERN: Expression_Image : Expression_Image{}
 
+// The default of `org.maplibre.mlnrs:background-lighting-mix`.
+BACKGROUND_PAINT_PROPERTIES_DEFAULT_BACKGROUND_LIGHTING_MIX: f32 : NO_NUMBER
+
 // The set's values in transition from `prior`. Takes ownership of `prior`.
 background_paint_properties_transitioned :: proc(self: ^Background_Paint_Properties(.Transitionable), parameters: ^Transition_Parameters, prior: Background_Paint_Properties(.Transitioning)) -> (out: Background_Paint_Properties(.Transitioning)) {
 	out.background_color = transitionable_value_transition(&self.background_color, parameters, prior.background_color)
 	out.background_opacity = transitionable_value_transition(&self.background_opacity, parameters, prior.background_opacity)
 	out.background_pattern = transitionable_value_transition(&self.background_pattern, parameters, prior.background_pattern)
+	out.background_lighting_mix = transitionable_value_transition(&self.background_lighting_mix, parameters, prior.background_lighting_mix)
 	return
 }
 
@@ -25,6 +29,7 @@ background_paint_properties_untransitioned :: proc(self: ^Background_Paint_Prope
 	out.background_color = {value = property_value_clone(&self.background_color.value)}
 	out.background_opacity = {value = property_value_clone(&self.background_opacity.value)}
 	out.background_pattern = {value = property_value_clone(&self.background_pattern.value)}
+	out.background_lighting_mix = {value = property_value_clone(&self.background_lighting_mix.value)}
 	return
 }
 
@@ -32,7 +37,8 @@ background_paint_properties_untransitioned :: proc(self: ^Background_Paint_Prope
 background_paint_properties_has_transition :: proc(self: ^Background_Paint_Properties(.Transitioning)) -> bool {
 	return transitioning_value_has_transition(&self.background_color) ||
 		transitioning_value_has_transition(&self.background_opacity) ||
-		transitioning_value_has_transition(&self.background_pattern)
+		transitioning_value_has_transition(&self.background_pattern) ||
+		transitioning_value_has_transition(&self.background_lighting_mix)
 }
 
 // Evaluates each property, or copies its value from `previous` where it can't have changed.
@@ -40,6 +46,7 @@ background_paint_properties_evaluate_with_previous :: proc(self: ^Background_Pai
 	out.background_color = transitioning_value_evaluate_with_previous(&self.background_color, .Plain, parameters, BACKGROUND_PAINT_PROPERTIES_DEFAULT_BACKGROUND_COLOR, &previous.background_color)
 	out.background_opacity = transitioning_value_evaluate_with_previous(&self.background_opacity, .Plain, parameters, BACKGROUND_PAINT_PROPERTIES_DEFAULT_BACKGROUND_OPACITY, &previous.background_opacity)
 	out.background_pattern = transitioning_value_evaluate_with_previous(&self.background_pattern, .Cross_Faded, parameters, BACKGROUND_PAINT_PROPERTIES_DEFAULT_BACKGROUND_PATTERN, &previous.background_pattern)
+	out.background_lighting_mix = transitioning_value_evaluate_with_previous(&self.background_lighting_mix, .Plain, parameters, BACKGROUND_PAINT_PROPERTIES_DEFAULT_BACKGROUND_LIGHTING_MIX, &previous.background_lighting_mix)
 	return
 }
 
@@ -49,10 +56,12 @@ background_paint_properties_dependencies :: proc(self: ^Background_Paint_Propert
 		deps |= property_value_dependencies(&self.background_color.value)
 		deps |= property_value_dependencies(&self.background_opacity.value)
 		deps |= property_value_dependencies(&self.background_pattern.value)
+		deps |= property_value_dependencies(&self.background_lighting_mix.value)
 	} else {
 		deps |= evaluated_dependencies(&self.background_color)
 		deps |= evaluated_dependencies(&self.background_opacity)
 		deps |= evaluated_dependencies(&self.background_pattern)
+		deps |= evaluated_dependencies(&self.background_lighting_mix)
 	}
 	return
 }
@@ -69,6 +78,9 @@ background_paint_properties_collect_global_state_refs :: proc(self: ^Background_
 		if property_refs := property_value_global_state_refs(&self.background_pattern.value); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
+		if property_refs := property_value_global_state_refs(&self.background_lighting_mix.value); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
 	} else {
 		if property_refs := evaluated_global_state_refs(&self.background_color); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
@@ -77,6 +89,9 @@ background_paint_properties_collect_global_state_refs :: proc(self: ^Background_
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 		if property_refs := evaluated_global_state_refs(&self.background_pattern); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
+		if property_refs := evaluated_global_state_refs(&self.background_lighting_mix); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	}
@@ -94,6 +109,9 @@ background_paint_properties_collect_host_function_refs :: proc(self: ^Background
 		if property_refs := property_value_host_function_refs(&self.background_pattern.value); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
+		if property_refs := property_value_host_function_refs(&self.background_lighting_mix.value); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
 	} else {
 		if property_refs := evaluated_host_function_refs(&self.background_color); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
@@ -102,6 +120,9 @@ background_paint_properties_collect_host_function_refs :: proc(self: ^Background
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 		if property_refs := evaluated_host_function_refs(&self.background_pattern); property_refs != nil {
+			sorted_set_extend(refs, sorted_set_iter(property_refs))
+		}
+		if property_refs := evaluated_host_function_refs(&self.background_lighting_mix); property_refs != nil {
 			sorted_set_extend(refs, sorted_set_iter(property_refs))
 		}
 	}
@@ -119,8 +140,9 @@ background_paint_properties_table := Set_Table {
 		{name = "background-color", scope = .Paint, interpolated = true},
 		{name = "background-opacity", scope = .Paint, interpolated = true},
 		{name = "background-pattern", scope = .Paint},
+		{name = "org.maplibre.mlnrs:background-lighting-mix", scope = .Paint, interpolated = true},
 	},
-	by_name = {0, 1, 2},
+	by_name = {0, 1, 2, 3},
 }
 
 // The table of the set `T`, for code generic over it.
@@ -137,6 +159,8 @@ background_paint_properties_field :: proc(self: ^Background_Paint_Properties(.Tr
 		field, transition = transitionable_value_as_property_field(&self.background_opacity)
 	case 2:
 		field, transition = transitionable_value_as_property_field(&self.background_pattern)
+	case 3:
+		field, transition = transitionable_value_as_property_field(&self.background_lighting_mix)
 	case:
 		return
 	}
@@ -149,10 +173,12 @@ background_paint_properties_write :: proc(self: ^Background_Paint_Properties($S)
 		transitionable_value_write(&self.background_color, w)
 		transitionable_value_write(&self.background_opacity, w)
 		transitionable_value_write(&self.background_pattern, w)
+		transitionable_value_write(&self.background_lighting_mix, w)
 	} else {
 		evaluated_write(&self.background_color, w)
 		evaluated_write(&self.background_opacity, w)
 		evaluated_write(&self.background_pattern, w)
+		evaluated_write(&self.background_lighting_mix, w)
 	}
 }
 
@@ -162,10 +188,12 @@ background_paint_properties_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (va
 			value.background_color = transitionable_value_read(type_of(value.background_color), r) or_break read
 			value.background_opacity = transitionable_value_read(type_of(value.background_opacity), r) or_break read
 			value.background_pattern = transitionable_value_read(type_of(value.background_pattern), r) or_break read
+			value.background_lighting_mix = transitionable_value_read(type_of(value.background_lighting_mix), r) or_break read
 		} else {
 			value.background_color = evaluated_read(type_of(value.background_color), r) or_break read
 			value.background_opacity = evaluated_read(type_of(value.background_opacity), r) or_break read
 			value.background_pattern = evaluated_read(type_of(value.background_pattern), r) or_break read
+			value.background_lighting_mix = evaluated_read(type_of(value.background_lighting_mix), r) or_break read
 		}
 		return value, true
 	}
@@ -179,14 +207,17 @@ background_paint_properties_clone :: proc(self: ^Background_Paint_Properties($S)
 		out.background_color = transitionable_value_clone(&self.background_color, allocator)
 		out.background_opacity = transitionable_value_clone(&self.background_opacity, allocator)
 		out.background_pattern = transitionable_value_clone(&self.background_pattern, allocator)
+		out.background_lighting_mix = transitionable_value_clone(&self.background_lighting_mix, allocator)
 	} else when S == .Transitioning {
 		out.background_color = transitioning_value_clone(&self.background_color, allocator)
 		out.background_opacity = transitioning_value_clone(&self.background_opacity, allocator)
 		out.background_pattern = transitioning_value_clone(&self.background_pattern, allocator)
+		out.background_lighting_mix = transitioning_value_clone(&self.background_lighting_mix, allocator)
 	} else {
 		out.background_color = evaluated_clone(&self.background_color, allocator)
 		out.background_opacity = evaluated_clone(&self.background_opacity, allocator)
 		out.background_pattern = evaluated_clone(&self.background_pattern, allocator)
+		out.background_lighting_mix = evaluated_clone(&self.background_lighting_mix, allocator)
 	}
 	return
 }
@@ -197,13 +228,16 @@ background_paint_properties_destroy :: proc(self: ^Background_Paint_Properties($
 		transitionable_value_destroy(&self.background_color, allocator)
 		transitionable_value_destroy(&self.background_opacity, allocator)
 		transitionable_value_destroy(&self.background_pattern, allocator)
+		transitionable_value_destroy(&self.background_lighting_mix, allocator)
 	} else when S == .Transitioning {
 		transitioning_value_destroy(&self.background_color, allocator)
 		transitioning_value_destroy(&self.background_opacity, allocator)
 		transitioning_value_destroy(&self.background_pattern, allocator)
+		transitioning_value_destroy(&self.background_lighting_mix, allocator)
 	} else {
 		evaluated_destroy(&self.background_color, allocator)
 		evaluated_destroy(&self.background_opacity, allocator)
 		evaluated_destroy(&self.background_pattern, allocator)
+		evaluated_destroy(&self.background_lighting_mix, allocator)
 	}
 }

@@ -23,4 +23,5 @@ Fill_Paint_Properties :: struct($S: Stage = .Transitionable) {
 	fill_rounded_corner_distance: intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"interpolated=true" default:"0.0"`,
 	fill_translate:               intrinsics.type_field_type(Of([2]f32), STAGE[S]) `property:"interpolated=true" default:"{0.0, 0.0}"`,
 	fill_translate_anchor:        intrinsics.type_field_type(Of(Translate_Anchor_Type), STAGE[S]) `property:"interpolated=false" default:".Map"`,
+	fill_lighting_mix:            intrinsics.type_field_type(Of(f32), STAGE[S]) `property:"name=org.maplibre.mlnrs:fill-lighting-mix,interpolated=true" default:"NO_NUMBER"`,
 }

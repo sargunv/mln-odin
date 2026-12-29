@@ -253,7 +253,15 @@ style_set_root_property_json :: proc(self: ^Style, name: string, json_: string) 
 		light: Light
 		if !is_null {
 			ok: bool
-			if light, ok = convert_light(&convertible, functions, &error, self.allocator); !ok {
+			light, ok = convert_light_with(
+				&convertible,
+				functions,
+				self.registry.parser.experimental_style,
+				false,
+				&error,
+				self.allocator,
+			)
+			if !ok {
 				return conversion_error(context_, &error)
 			}
 		}
