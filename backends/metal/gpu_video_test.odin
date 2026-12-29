@@ -189,7 +189,10 @@ port__video__a_bgra_buffer_is_one_plane_and_an_attachment_names_the_matrix :: pr
 		testing.expect(t, pixel_format(texture.format) == format, loc = loc)
 		testing.expect_value(t, int(texture.texture->width()), side, loc = loc)
 		testing.expect_value(t, int(texture.texture->height()), side, loc = loc)
-		testing.expect_value(t, int(texture.texture->iosurfacePlane()), plane, loc = loc)
+		// The iOS simulator's textures say 0 for each plane.
+		when ODIN_PLATFORM_SUBTARGET != .iPhoneSimulator {
+			testing.expect_value(t, int(texture.texture->iosurfacePlane()), plane, loc = loc)
+		}
 		testing.expect(t, texture.texture->usage() == {.ShaderRead}, loc = loc)
 		testing.expect_value(t, texture.texture->label()->odinString(), "video frame plane", loc = loc)
 	}
@@ -826,7 +829,10 @@ port__surface_target__a_frame_is_drawn_over_read_back_and_presented :: proc(t: ^
 		defer surface_target_destroy(&target)
 		testing.expect_value(t, layer->retainCount(), layers + 1)
 		testing.expect_value(t, target.size, {5, 3})
-		testing.expect(t, layer->framebufferOnly() && layer->displaySyncEnabled())
+		testing.expect(t, layer->framebufferOnly())
+		when ODIN_PLATFORM_SUBTARGET == .Default {
+			testing.expect(t, layer->displaySyncEnabled())
+		}
 		testing.expect(t, layer->device() == device.device)
 		testing.expect_value(t, layer->pixelFormat(), COLOR_FORMAT)
 		surface_target_set_overlay(&target, counting_overlay(&counts))
@@ -936,7 +942,9 @@ port__surface_target__only_a_made_layer_leaves_its_superlayer :: proc(t: ^testin
 		layer.made = made
 		target := surface_target_make(&backend, layer, {4, 4}, false)
 		testing.expect(t, sublayer->superlayer() == root)
-		testing.expect(t, !sublayer->displaySyncEnabled())
+		when ODIN_PLATFORM_SUBTARGET == .Default {
+			testing.expect(t, !sublayer->displaySyncEnabled())
+		}
 		surface_target_destroy(&target)
 		surface_target_destroy(&target)
 		testing.expect(t, sublayer->superlayer() == (nil if made else root))

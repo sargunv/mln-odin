@@ -280,10 +280,12 @@ when FEATURE_SYSTEM_FONTS {
 	@(test)
 	port__text__system_fonts__apple__a_generic_name_is_safaris_family :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		testing.expect_value(t, testkit.maybe(family("serif")), "Times")
+		MACOS :: ODIN_PLATFORM_SUBTARGET == .Default
+		serif := "Times" when MACOS else "Times New Roman"
+		testing.expect_value(t, testkit.maybe(family("serif")), serif)
 		testing.expect_value(t, testkit.maybe(family("sans-serif")), "Helvetica")
 		testing.expect_value(t, testkit.maybe(family("monospace")), "Courier")
-		testing.expect_value(t, testkit.maybe(family("cursive")), "Apple Chancery")
+		testing.expect_value(t, testkit.maybe(family("cursive")), "Apple Chancery" when MACOS else "Snell Roundhand")
 		testing.expect_value(t, testkit.maybe(family("fantasy")), "Papyrus")
 		testing.expect_value(t, testkit.maybe(family("system-ui")), nil)
 		testing.expect_value(t, testkit.maybe(family("Serif")), nil)
@@ -297,7 +299,7 @@ when FEATURE_SYSTEM_FONTS {
 		}
 		resolved_ := resolved(&asked)
 		testing.expect_value(t, resolved_.name, nil)
-		testing.expect_value(t, resolved_.family, "Times")
+		testing.expect_value(t, resolved_.family, serif)
 		testing.expect(t, resolved_.probe == 'a' && resolved_.weight == 700 && resolved_.italic)
 		asked.family = "system-ui"
 		testing.expect_value(t, resolved(&asked).name, "serif Bold")

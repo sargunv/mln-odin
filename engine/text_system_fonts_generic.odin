@@ -45,16 +45,18 @@ when FEATURE_SYSTEM_FONTS {
 	@(private, require_results)
 	family :: proc(family: string) -> (drawn: string, ok: bool) {
 		when ODIN_OS == .Darwin {
-			// Safari's defaults (WebKit's `UnifiedWebPreferences.yaml`).
+			// Safari's defaults (WebKit's `UnifiedWebPreferences.yaml`). iOS has no
+			// Times, and WebKit draws its alternate, Times New Roman.
+			MACOS :: ODIN_PLATFORM_SUBTARGET == .Default
 			switch family {
 			case "serif":
-				return "Times", true
+				return "Times" when MACOS else "Times New Roman", true
 			case "sans-serif":
 				return "Helvetica", true
 			case "monospace":
 				return "Courier", true
 			case "cursive":
-				return "Apple Chancery", true
+				return "Apple Chancery" when MACOS else "Snell Roundhand", true
 			case "fantasy":
 				return "Papyrus", true
 			}

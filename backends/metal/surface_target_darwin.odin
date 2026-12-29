@@ -186,7 +186,8 @@ Surface_Target_Depth_Stencil :: struct {
 
 // A target on `backend` that presents to `layer`, whose drawables it
 // sizes to `framebuffer_size`. With `cap_frame_rate` off, frames are
-// presented without waiting for the display. Takes ownership of `layer`.
+// presented without waiting for the display, which iOS always waits for. Takes
+// ownership of `layer`.
 //
 // The frames it reads back are memory from `allocator`; free the target with
 // `surface_target_destroy`.
@@ -202,7 +203,9 @@ surface_target_make :: proc(
 	layer.layer->setDevice(device)
 	layer.layer->setPixelFormat(COLOR_FORMAT)
 	layer.layer->setFramebufferOnly(true)
-	layer.layer->setDisplaySyncEnabled(cap_frame_rate)
+	when ODIN_PLATFORM_SUBTARGET == .Default {
+		layer.layer->setDisplaySyncEnabled(cap_frame_rate)
+	}
 	target := Surface_Target {
 		frame_target = {vtable = &surface_target_vtable},
 		device = device->retain(),
