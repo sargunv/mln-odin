@@ -14,7 +14,7 @@ package mln_builtins
 @(require) import mln_style "mln:style" // feature: video
 @(require) import "mln:support" // feature: video
 @(require) import "mln:sys/darwin"
-import "mln:sys/platform" // feature: video
+@(require) import "mln:sys/platform" // feature: video
 @(require) import AV "vendor:darwin/AVFoundation" // feature: video
 @(require) import CM "vendor:darwin/CoreMedia" // feature: video
 

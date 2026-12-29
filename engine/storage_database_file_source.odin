@@ -12,7 +12,8 @@ package mln_engine
 @(require) import "core:time"
 // feature: sqlite-cache
 @(require) import "mln:support"
-import "mln:sys/platform"
+// feature: sqlite-cache
+@(require) import "mln:sys/platform"
 
 // The database runs on a worker thread of its own ("DatabaseFileSource"),
 // which owns it and runs the tasks of its queue: requests and operations
