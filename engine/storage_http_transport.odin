@@ -37,7 +37,7 @@ import "mln:support"
 // The default `User-Agent` of network requests outside the browser: `mln-rs/`
 // and the version of the workspace's packages (Cargo.toml).
 @(private)
-USER_AGENT :: "mln-rs/0.0.27"
+USER_AGENT :: "mln-rs/0.0.28"
 
 // Checks that `value` is a non-empty HTTP `User-Agent` header value made of
 // printable ASCII or horizontal tabs (RFC 9110 §5.5, and accepted without
