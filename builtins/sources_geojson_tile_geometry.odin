@@ -310,6 +310,39 @@ geometry_clone :: proc(self: ^Geometry, allocator := context.allocator) -> Geome
 	return {}
 }
 
+// Frees the room that the lists of points, lines and rings keep for more.
+@(private)
+geometry_shrink :: proc(self: ^Geometry) {
+	shrink_list :: proc(list: ^[dynamic]$T) {
+		if cap(list) > len(list) {
+			shrink(list)
+		}
+	}
+	switch &parts in self {
+	case Geometry_Points:
+		if parts.state == .Many {
+			shrink_list(&parts.storage.many)
+		}
+	case Geometry_Lines:
+		if parts.state == .Many {
+			shrink_list(&parts.storage.many)
+		}
+		for &line_ in parts_slice(&parts) {
+			shrink_list(&line_.points)
+		}
+	case Geometry_Polygons:
+		if parts.state == .Many {
+			shrink_list(&parts.storage.many)
+		}
+		for &polygon in parts_slice(&parts) {
+			shrink_list(&polygon.rings)
+			for &ring in polygon.rings {
+				shrink_list(&ring.points)
+			}
+		}
+	}
+}
+
 @(private)
 geometry_destroy :: proc(self: ^Geometry) {
 	switch &parts in self {

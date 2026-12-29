@@ -223,7 +223,7 @@ geojson_tile_index_make :: proc(
 		tiles     = make(map[Tile_Id]^Node, allocator),
 		allocator = allocator,
 	}
-	tile_index_add(&index, converted[:], TILE_ID_ROOT, nil)
+	tile_index_add(&index, converted[:], &converted, TILE_ID_ROOT, nil)
 	return index
 }
 
@@ -322,8 +322,18 @@ feature_parts_default :: proc(allocator := context.allocator) -> ^mln_engine.Fea
 
 // Adds tile `id`, cut from `features`, and cuts the tiles below it: down
 // to `target` with one, or down to the index's limits without.
+//
+// `owned` is the list of `features`, from the index's allocator, which the tile
+// takes if it keeps them, leaving it empty; nil where they are borrowed, and
+// the tile copies them.
 @(private = "file")
-tile_index_add :: proc(self: ^Tile_Index, features: []Feature, id: Tile_Id, target: Maybe(Tile_Id)) {
+tile_index_add :: proc(
+	self: ^Tile_Index,
+	features: []Feature,
+	owned: ^[dynamic]Feature,
+	id: Tile_Id,
+	target: Maybe(Tile_Id),
+) {
 	options := &self.options
 	allocator := self.allocator
 	tolerance := f64(0.0)
@@ -348,9 +358,17 @@ tile_index_add :: proc(self: ^Tile_Index, features: []Feature, id: Tile_Id, targ
 	}
 	source: [dynamic]Feature
 	if deeper && !cut_below {
-		source = make([dynamic]Feature, 0, len(features), allocator)
-		for &feature in features {
-			append(&source, feature_clone(&feature, allocator))
+		if owned != nil {
+			source, owned^ = owned^, {}
+			shrink(&source)
+			for &feature in source {
+				geometry_shrink(&feature.geometry)
+			}
+		} else {
+			source = make([dynamic]Feature, 0, len(features), allocator)
+			for &feature in features {
+				append(&source, feature_clone(&feature, allocator))
+			}
 		}
 	}
 	parts := mln_engine.Feature_Parts {
@@ -424,7 +442,11 @@ tile_index_cut_below :: proc(self: ^Tile_Index, features: []Feature, id: Tile_Id
 				self.allocator,
 			)
 			defer feature_list_destroy(&quadrant)
-			tile_index_add(self, quadrant[:] if quadrant_owned else in_column, tile_id_child(id, dx, dy), target)
+			if quadrant_owned {
+				tile_index_add(self, quadrant[:], &quadrant, tile_id_child(id, dx, dy), target)
+			} else {
+				tile_index_add(self, in_column, nil, tile_id_child(id, dx, dy), target)
+			}
 		}
 	}
 }
