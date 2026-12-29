@@ -482,7 +482,7 @@ when FEATURE_SYSTEM_FONTS && ODIN_OS == .Darwin {
 			weight = 400,
 		}
 		found := core_text_candidates(&core_text, &query)
-		defer core_text_candidates_results_destroy(&found)
+		defer font_candidates_destroy(&found)
 		if !testing.expect(t, len(found) != 0 && found[0].family == "Helvetica") {
 			return
 		}

@@ -107,6 +107,13 @@ when FEATURE_SYSTEM_FONTS {
 				glyphs[:],
 				" moved" if moved else "",
 			)
+			when ODIN_OS == .Linux {
+				// GNU Unifont has a bitmap for each code point and rules for few scripts.
+				// A machine may have no other font for one.
+				if strings.contains(face.url, "/unifont") {
+					continue
+				}
+			}
 			testing.expectf(t, !slice.equal(glyphs[:], nominal[:]) || moved, "%s doesn't shape %s", face.url, sample)
 		}
 	}

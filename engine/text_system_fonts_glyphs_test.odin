@@ -50,8 +50,8 @@ when FEATURE_SYSTEM_FONTS {
 		return f(&fonts.finder, data)
 	}
 
-	// Free it with `core_text_candidates_results_destroy`.
-	pick :: proc(finder: ^Finder, name: string, c_: rune) -> [dynamic]Core_Text_Candidates_Result {
+	// Free it with `font_candidates_destroy`.
+	pick :: proc(finder: ^Finder, name: string, c_: rune) -> [dynamic]Font_Candidate {
 		languages := system().preferred[:] if class(c_) == max(u32) else nil
 		parsed := font_name_parse(name)
 		candidates, _ := picked_fonts(finder, name, &parsed, c_, languages)
@@ -87,7 +87,7 @@ when FEATURE_SYSTEM_FONTS {
 			proc(finder: ^Finder, t: ^testing.T) {
 				// The family the platform picks for 'a' is one the system has.
 				picked := pick(finder, "", 'a')
-				defer core_text_candidates_results_destroy(&picked)
+				defer font_candidates_destroy(&picked)
 				if len(picked) == 0 {
 					return
 				}
@@ -95,7 +95,7 @@ when FEATURE_SYSTEM_FONTS {
 				name := fmt.tprintf("%s Bold", family)
 				parsed := font_name_parse(name)
 				found, _ := named_fonts(finder, name, &parsed)
-				defer core_text_candidates_results_destroy(&found)
+				defer font_candidates_destroy(&found)
 				fmt.printfln("%s: %v", name, found[:min(len(found), 1)])
 				testing.expect(t, len(found) != 0)
 				for candidate in found {
@@ -104,7 +104,7 @@ when FEATURE_SYSTEM_FONTS {
 				missing := "No Such Font Regular"
 				missing_parsed := font_name_parse(missing)
 				none, _ := named_fonts(finder, missing, &missing_parsed)
-				defer core_text_candidates_results_destroy(&none)
+				defer font_candidates_destroy(&none)
 				testing.expect_value(t, len(none), 0)
 			},
 			t,
@@ -183,7 +183,7 @@ when FEATURE_SYSTEM_FONTS {
 		// "" for none, in temp memory.
 		pick_family :: proc(finder: ^Finder, c_: rune) -> string {
 			picked := pick(finder, "", c_)
-			defer core_text_candidates_results_destroy(&picked)
+			defer font_candidates_destroy(&picked)
 			return strings.clone(picked[0].family, context.temp_allocator) if len(picked) != 0 else ""
 		}
 		// The sum of the coverage of `c_`'s glyph for `name`; nil without one.
@@ -201,7 +201,7 @@ when FEATURE_SYSTEM_FONTS {
 			found := with_finder(proc(finder: ^Finder, name: string) -> Maybe(System_Fonts_Source) {
 					parsed := font_name_parse(name)
 					candidates, _ := named_fonts(finder, name, &parsed)
-					defer core_text_candidates_results_destroy(&candidates)
+					defer font_candidates_destroy(&candidates)
 					if len(candidates) == 0 {
 						return nil
 					}
@@ -258,12 +258,12 @@ when FEATURE_SYSTEM_FONTS {
 		testkit.begin(t)
 		with_finder(proc(finder: ^Finder, t: ^testing.T) {
 				picked := pick(finder, "", 'a')
-				defer core_text_candidates_results_destroy(&picked)
+				defer font_candidates_destroy(&picked)
 				has_fonts := len(picked) != 0
 				for name in ([]string{"serif", "sans-serif Bold", "monospace", "system-ui"}) {
 					parsed := font_name_parse(name)
 					found, _ := named_fonts(finder, name, &parsed)
-					defer core_text_candidates_results_destroy(&found)
+					defer font_candidates_destroy(&found)
 					fmt.printfln("%s: %v", name, found[:min(len(found), 1)])
 					testing.expectf(t, !has_fonts || len(found) != 0, "%s", name)
 					if named_family, ok := family(parsed.family); ok {
@@ -310,16 +310,28 @@ when FEATURE_SYSTEM_FONTS {
 		defer font_chooser_release(chooser)
 		names := stack({"No Such Font", " ", "Helvetica Bold"})
 		defer font_stack_destroy(&names)
+		// Helvetica on Apple's platforms, elsewhere the font that the machine has
+		// for Latin; and a character that no font has, where GNU Unifont has the
+		// unassigned ones.
+		latin, unassigned := "font://Helvetica-Bold", '\u0378'
+		when ODIN_OS != .Darwin {
+			latin, unassigned = chosen_url(chooser, &names, {'a'}), '\U0010ffff'
+			if latin == "" {
+				return
+			}
+		}
 		for _ in 0 ..< 2 {
 			testing.expect_value(t, chosen_url(chooser, &names, {}), "")
-			testing.expect_value(t, chosen_url(chooser, &names, {'\u0378'}), "")
-			testing.expect_value(t, chosen_url(chooser, &names, {'a'}), "font://Helvetica-Bold")
-			testing.expect_value(t, chosen_url(chooser, &names, {'a', '\u0378'}), "font://Helvetica-Bold")
-			testing.expect_value(t, chosen_url(chooser, &names, {'a', '\u0301'}), "font://Helvetica-Bold")
+			testing.expect_value(t, chosen_url(chooser, &names, {unassigned}), "")
+			testing.expect_value(t, chosen_url(chooser, &names, {'a'}), latin)
+			testing.expect_value(t, chosen_url(chooser, &names, {'a', unassigned}), latin)
+			testing.expect_value(t, chosen_url(chooser, &names, {'a', '\u0301'}), latin)
 			// The font of its own that the system picks for it is found again.
 			ideograph := chosen_url(chooser, &names, {'\u4e2d'})
-			testing.expect(t, ideograph != "" && ideograph != "font://Helvetica-Bold")
-			testing.expect_value(t, chosen_url(chooser, &names, {'\u4e2d', '\u0378'}), ideograph)
+			when ODIN_OS == .Darwin {
+				testing.expect(t, ideograph != "" && ideograph != latin)
+			}
+			testing.expect_value(t, chosen_url(chooser, &names, {'\u4e2d', unassigned}), ideograph)
 		}
 	}
 }

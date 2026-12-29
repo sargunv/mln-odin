@@ -413,15 +413,6 @@ when FEATURE_SYSTEM_FONTS {
 		self^ = {}
 	}
 
-	// A font that may draw a character, and its family name, which is from the
-	// allocator of the list that holds it. Free a list with
-	// `core_text_candidates_results_destroy`.
-	@(private)
-	Core_Text_Candidates_Result :: struct {
-		family: string, // Owned.
-		source: System_Fonts_Source, // Owned.
-	}
-
 	// Whether `font` has the character `probe`, one or two UTF-16 code units.
 	@(private = "file", require_results)
 	covers :: proc(font: CT.FontRef, probe: []u16) -> bool {
@@ -475,14 +466,14 @@ when FEATURE_SYSTEM_FONTS {
 	// its name or family, or the system UI font, then those of its cascade
 	// list that have the character, at its weight and style where they have
 	// them. Returns memory from `allocator`; free it with
-	// `core_text_candidates_results_destroy`.
+	// `font_candidates_destroy`.
 	@(private, require_results)
 	core_text_candidates :: proc(
 		self: ^Core_Text,
 		query: ^Query,
 		allocator := context.allocator,
-	) -> [dynamic]Core_Text_Candidates_Result {
-		candidates := make([dynamic]Core_Text_Candidates_Result, allocator)
+	) -> [dynamic]Font_Candidate {
+		candidates := make([dynamic]Font_Candidate, allocator)
 		units: [2]u16
 		probe := units[:utf16.encode(units[:], {query.probe})]
 		traits: CT.FontSymbolicTraits
@@ -520,7 +511,7 @@ when FEATURE_SYSTEM_FONTS {
 		if has_outlines(base) && covers(base, probe) {
 			CF.Retain(base)
 			family, font := font_and_family(base, allocator)
-			append(&candidates, Core_Text_Candidates_Result{family, font})
+			append(&candidates, Font_Candidate{family, font})
 		}
 		// Borrows the languages: an insert copies the key.
 		key := Core_Text_Cascade {
@@ -545,10 +536,7 @@ when FEATURE_SYSTEM_FONTS {
 			if covers(entry.font.font, probe) {
 				append(
 					&candidates,
-					Core_Text_Candidates_Result {
-						strings.clone(entry.family, allocator),
-						font_clone(&entry.font, allocator),
-					},
+					Font_Candidate{strings.clone(entry.family, allocator), font_clone(&entry.font, allocator)},
 				)
 			}
 		}

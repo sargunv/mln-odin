@@ -11,8 +11,8 @@ package mln_engine
 // feature: system-fonts
 @(require) import read_fonts "mln:third_party/read_fonts"
 
-// No platform but Apple's has a font matcher: `finder_make` returns nil there,
-// so nothing makes a `Font` or asks a `Core_Text` for one.
+// `finder_make` makes no `Core_Text` there, so nothing makes a `Font` or asks a
+// `Core_Text` for one.
 
 when FEATURE_SYSTEM_FONTS {
 	// A font that no platform but Apple's has.
@@ -89,25 +89,12 @@ when FEATURE_SYSTEM_FONTS {
 	@(private)
 	core_text_destroy :: proc(self: ^Core_Text) {}
 
-	// A font that may draw a character, and its family name.
-	@(private)
-	Core_Text_Candidates_Result :: struct {
-		family: string, // Owned.
-		source: System_Fonts_Source, // Owned.
-	}
-
 	@(private, require_results)
 	core_text_candidates :: proc(
 		self: ^Core_Text,
 		query: ^Query,
 		allocator := context.allocator,
-	) -> [dynamic]Core_Text_Candidates_Result {
-		return make([dynamic]Core_Text_Candidates_Result, allocator)
-	}
-
-	// No languages: only Apple's platforms are asked for the user's.
-	@(private, require_results)
-	sys_locale_get_locales :: proc(allocator := context.allocator) -> [dynamic]string {
-		return make([dynamic]string, allocator)
+	) -> [dynamic]Font_Candidate {
+		return make([dynamic]Font_Candidate, allocator)
 	}
 }

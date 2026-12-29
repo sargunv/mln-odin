@@ -35,7 +35,7 @@ when FEATURE_SYSTEM_FONTS {
 		defer core_text_destroy(&core_text)
 		query_ := query(probe, languages)
 		found := core_text_candidates(&core_text, &query_)
-		defer core_text_candidates_results_destroy(&found)
+		defer font_candidates_destroy(&found)
 		testing.expectf(t, len(found) != 0, "no font for %04X", int(probe), loc = loc) or_return
 		return system_fonts_source_clone(&found[0].source), true
 	}
@@ -48,7 +48,7 @@ when FEATURE_SYSTEM_FONTS {
 			defer core_text_destroy(&core_text)
 			query_ := query(script.probe, []string{script.language})
 			found := core_text_candidates(&core_text, &query_)
-			defer core_text_candidates_results_destroy(&found)
+			defer font_candidates_destroy(&found)
 			fmt.printfln("%04X: %v", int(script.probe), found[:min(len(found), 1)])
 			if !testing.expectf(t, len(found) != 0, "no font for %04X", int(script.probe)) do return
 			testing.expect(t, has_char(&found[0].source, script.probe))
@@ -179,7 +179,7 @@ when FEATURE_SYSTEM_FONTS {
 		query_.name = "Helvetica Bold"
 		query_.family = "Helvetica"
 		found := core_text_candidates(&core_text, &query_)
-		defer core_text_candidates_results_destroy(&found)
+		defer font_candidates_destroy(&found)
 		if !testing.expect(t, len(found) != 0) do return
 		fmt.printfln("%v", found[0])
 		testing.expect_value(t, found[0].family, "Helvetica")
@@ -204,7 +204,7 @@ when FEATURE_SYSTEM_FONTS {
 		) {
 			query := query
 			found := core_text_candidates(core_text, &query)
-			defer core_text_candidates_results_destroy(&found)
+			defer font_candidates_destroy(&found)
 			fmt.printfln(
 				"(%v, %v, %v, %v) -> %v",
 				query.name,
@@ -315,7 +315,7 @@ when FEATURE_SYSTEM_FONTS {
 		expect_first :: proc(t: ^testing.T, core_text: ^Core_Text, name, font: string, loc := #caller_location) {
 			parsed := font_name_parse(name)
 			found, weight := named_fonts(core_text, name, &parsed)
-			defer core_text_candidates_results_destroy(&found)
+			defer font_candidates_destroy(&found)
 			testing.expect_value(t, weight, parsed.weight, loc)
 			if !testing.expect(t, len(found) != 0, loc = loc) do return
 			url := system_fonts_source_url(&found[0].source, context.temp_allocator)
@@ -345,7 +345,7 @@ when FEATURE_SYSTEM_FONTS {
 			query_.family = "Papyrus"
 			query_.weight = weight
 			found := core_text_candidates(core_text, &query_)
-			defer core_text_candidates_results_destroy(&found)
+			defer font_candidates_destroy(&found)
 			if !testing.expect(t, len(found) != 0) do return ""
 			return system_fonts_source_url(&found[0].source, context.temp_allocator)
 		}

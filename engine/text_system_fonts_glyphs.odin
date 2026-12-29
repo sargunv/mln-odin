@@ -300,14 +300,14 @@ when FEATURE_SYSTEM_FONTS {
 	@(private = "file", require_results)
 	first_drawing :: proc(
 		files: ^Files,
-		candidates: [dynamic]Core_Text_Candidates_Result,
+		candidates: [dynamic]Font_Candidate,
 		cluster: []rune,
 		weight: u16,
 		italic: bool,
 		allocator := context.allocator,
 	) -> ^System_Font {
 		candidates := candidates
-		defer core_text_candidates_results_destroy(&candidates)
+		defer font_candidates_destroy(&candidates)
 		for &candidate in candidates {
 			source := &candidate.source
 			data := files_data(files, source, allocator) or_continue
@@ -363,7 +363,7 @@ when FEATURE_SYSTEM_FONTS {
 	// The fonts of the family that `name` names, if the system has it, best
 	// first as the platform orders them, with their family name and effective
 	// weight to draw at. Returns memory from `allocator`; free it with
-	// `core_text_candidates_results_destroy`.
+	// `font_candidates_destroy`.
 	@(private, require_results)
 	named_fonts :: proc(
 		finder: ^Finder,
@@ -371,7 +371,7 @@ when FEATURE_SYSTEM_FONTS {
 		parsed: ^Font_Name,
 		allocator := context.allocator,
 	) -> (
-		candidates: [dynamic]Core_Text_Candidates_Result,
+		candidates: [dynamic]Font_Candidate,
 		weight: u16,
 	) {
 		// Every font has a space, so the lookup finds the family whatever it
@@ -389,7 +389,7 @@ when FEATURE_SYSTEM_FONTS {
 	// The fonts the platform picks for `c_` in the family, weight and style of
 	// `first`, the font stack's first name, best first as the platform orders
 	// them, along with the effective weight to draw at. Returns memory from
-	// `allocator`; free it with `core_text_candidates_results_destroy`.
+	// `allocator`; free it with `font_candidates_destroy`.
 	@(private, require_results)
 	picked_fonts :: proc(
 		finder: ^Finder,
@@ -399,7 +399,7 @@ when FEATURE_SYSTEM_FONTS {
 		languages: []string,
 		allocator := context.allocator,
 	) -> (
-		candidates: [dynamic]Core_Text_Candidates_Result,
+		candidates: [dynamic]Font_Candidate,
 		weight: u16,
 	) {
 		query := Query {

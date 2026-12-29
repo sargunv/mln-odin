@@ -28,9 +28,9 @@ package mln_engine
 //   loads as it loads a style's font faces.
 //
 // It asks the platform's font matcher, for the user's preferred languages:
-// CoreText on Apple's platforms. Without one, it finds no fonts. The other
-// platforms' matchers (fontconfig, `AFontMatcher`, OpenHarmony's native drawing
-// library and DirectWrite) aren't used.
+// CoreText on Apple's platforms and fontconfig on Linux. Without one, it finds
+// no fonts. The other platforms' matchers (`AFontMatcher`, OpenHarmony's native
+// drawing library and DirectWrite) aren't used.
 //
 // The matcher loads once per process, on a thread of its own (`prefetch`),
 // and each font the first time a map needs it, off the render thread. A
@@ -132,19 +132,39 @@ when FEATURE_SYSTEM_FONTS {
 		return &loaded.system
 	}
 
-	// The platform's way to find fonts, which only Apple's platforms have.
-	@(private)
-	Finder :: Core_Text
+	@(private = "file")
+	HAS_FONTCONFIG :: ODIN_OS == .Linux && ODIN_PLATFORM_SUBTARGET != .Android
 
-	// Whether `finder_make` has a font matcher on this system.
-	HAS_FONT_MATCHER :: ODIN_OS == .Darwin
+	// The platform's way to find fonts. Without one, `Core_Text` stands in, and
+	// none is made.
+	when HAS_FONTCONFIG {
+		@(private)
+		Finder :: Fontconfig
+	} else {
+		@(private)
+		Finder :: Core_Text
+	}
+
+	// Whether `finder_make` knows a font matcher of this system's.
+	HAS_FONT_MATCHER :: ODIN_OS == .Darwin || HAS_FONTCONFIG
+
+	// A font that may draw a character, and its family name, which is from the
+	// allocator of the list that holds it. Free a list with
+	// `font_candidates_destroy`.
+	@(private)
+	Font_Candidate :: struct {
+		family: string, // Owned.
+		source: System_Fonts_Source, // Owned.
+	}
 
 	// The platform's font matcher; `ok` is false where it has none. Made in
 	// `allocator`; the process's `System` keeps it for good.
 	@(private, require_results)
 	finder_make :: proc(allocator := context.allocator) -> (finder: Finder, ok: bool) {
-		when HAS_FONT_MATCHER {
+		when ODIN_OS == .Darwin {
 			return core_text_default(allocator), true
+		} else when HAS_FONTCONFIG {
+			return fontconfig_make()
 		} else {
 			return
 		}
@@ -152,14 +172,14 @@ when FEATURE_SYSTEM_FONTS {
 
 	// The fonts that belong to `query.family`, if the system has it, with
 	// their family names and the effective weight to draw at. Returns memory
-	// from `allocator`; free it with `core_text_candidates_results_destroy`.
+	// from `allocator`; free it with `font_candidates_destroy`.
 	@(private, require_results)
 	finder_named :: proc(
 		self: ^Finder,
 		query: ^Query,
 		allocator := context.allocator,
 	) -> (
-		candidates: [dynamic]Core_Text_Candidates_Result,
+		candidates: [dynamic]Font_Candidate,
 		weight: u16,
 	) {
 		query_ := resolved(query)
@@ -173,7 +193,7 @@ when FEATURE_SYSTEM_FONTS {
 					candidates[kept] = candidate
 					kept += 1
 				} else {
-					core_text_candidates_result_destroy(&candidate, allocator)
+					font_candidate_destroy(&candidate, allocator)
 				}
 			}
 			resize(&candidates, kept)
@@ -184,26 +204,28 @@ when FEATURE_SYSTEM_FONTS {
 	// The fonts that may draw `query`'s character, best first, with their
 	// family names and the effective weight to draw at. Some may lack it.
 	// Returns memory from `allocator`; free it with
-	// `core_text_candidates_results_destroy`.
+	// `font_candidates_destroy`.
 	@(private, require_results)
 	finder_picked :: proc(
 		self: ^Finder,
 		query: ^Query,
 		allocator := context.allocator,
 	) -> (
-		candidates: [dynamic]Core_Text_Candidates_Result,
+		candidates: [dynamic]Font_Candidate,
 		weight: u16,
 	) {
 		query_ := resolved(query)
-		return core_text_candidates(self, &query_, allocator), query.weight
+		when HAS_FONTCONFIG {
+			candidates = fontconfig_candidates(self, &query_, allocator)
+		} else {
+			candidates = core_text_candidates(self, &query_, allocator)
+		}
+		return candidates, query.weight
 	}
 
 	// Frees the family name, which is from `allocator`, and the source.
 	@(private = "file")
-	core_text_candidates_result_destroy :: proc(
-		candidate: ^Core_Text_Candidates_Result,
-		allocator: runtime.Allocator,
-	) {
+	font_candidate_destroy :: proc(candidate: ^Font_Candidate, allocator: runtime.Allocator) {
 		delete(candidate.family, allocator)
 		system_fonts_source_destroy(&candidate.source)
 		candidate^ = {}
@@ -212,8 +234,8 @@ when FEATURE_SYSTEM_FONTS {
 	// Frees each family name, made in the list's allocator, and each source,
 	// then the list.
 	@(private)
-	core_text_candidates_results_destroy :: proc(candidates: ^[dynamic]Core_Text_Candidates_Result) {
-		support.destroy_all(candidates[:], core_text_candidates_result_destroy, candidates.allocator)
+	font_candidates_destroy :: proc(candidates: ^[dynamic]Font_Candidate) {
+		support.destroy_all(candidates[:], font_candidate_destroy, candidates.allocator)
 		delete(candidates^)
 		candidates^ = {}
 	}
