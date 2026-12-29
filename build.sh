@@ -679,10 +679,10 @@ feature_sets() {
 UNCHECKED_DEFINES="
 MLN_BUILTINS_GPU_CONFORMANCE on in a test build of every layer, off in one without a layer
 MLN_ENGINE_D3D12 on is what Windows builds, and only Windows has it
-MLN_ENGINE_GL on is what Linux builds, and only Linux has it
+MLN_ENGINE_GL on is what Linux and the browser with WebGL2 build, and only they have it
 MLN_ENGINE_METAL off is what Linux builds, which has no Metal
 MLN_ENGINE_STUB_FILE_SOURCE its code is in every test build
-MLN_ENGINE_WEBGPU off is what every system but a browser builds
+MLN_ENGINE_WEBGPU off is what every system builds but a browser with WebGPU
 MLN_GFX_MSL off is what Linux builds, but for the packages that package_defines names
 MLN_STYLE_DSL its code is in every test build
 MLN_BENCH_HARNESS a string that no when reads
