@@ -3,9 +3,12 @@ package mln_backends_gl
 
 import "base:runtime"
 import "core:sys/android"
+import "core:sys/linux"
 import mln_gfx "mln:gfx"
+import "mln:sys/platform"
 
-// The hardware buffers of an exported ring on Android. GL renders into memory that it
+// The hardware buffers of an exported ring on Android, and those that a host hands over as
+// an image. GL renders into memory that it
 // imports rather than exports: the ring allocates each buffer from Android, then imports it
 // with `EGL_ANDROID_image_native_buffer`.
 
@@ -127,20 +130,101 @@ memory_source_allocate :: proc(
 	err: mln_gfx.Error,
 ) {
 	memory.buffer = mln_gfx.hardware_buffer_allocate(size, layout.usage) or_return
-	defer if err != nil {
+	if image, err = hardware_buffer_image(self, images, memory.buffer); err != nil {
 		exported_memory_destroy(&memory)
 	}
-	client := self.client_buffer(memory.buffer)
+	return memory, image, err
+}
+
+// An `EGLImage` over `buffer`, which it takes a reference to. Free it with
+// `egl_images_destroy`.
+@(private = "file")
+@(require_results)
+hardware_buffer_image :: proc(
+	self: ^Memory_Source,
+	images: ^Egl_Images,
+	buffer: mln_gfx.Hardware_Buffer,
+) -> (
+	image: Egl_Image,
+	err: mln_gfx.Error,
+) {
+	client := self.client_buffer(buffer)
 	if client == nil {
-		return memory, nil, mln_gfx.error_failed("EGL has no client buffer of the hardware buffer")
+		return nil, mln_gfx.error_failed("EGL has no client buffer of the hardware buffer")
 	}
 	attributes := [?]i32{EGL_IMAGE_PRESERVED, 1, EGL_NONE}
 	image = egl_images_create(images, EGL_NATIVE_BUFFER_ANDROID, client, attributes[:])
 	if image == nil {
-		return memory, nil, mln_gfx.error_failedf(
+		return nil, mln_gfx.error_failedf(
 			"EGL can't make an image of the hardware buffer: %s",
 			egl_error_text(images.egl.GetError()),
 		)
 	}
-	return memory, image, nil
+	return image, nil
+}
+
+// A new texture over the memory of `source`, once the host's writes to it are done, on the
+// current context. The caller deletes it.
+//
+// Fails with `mln_gfx.Gpu_Error_Unsupported` where the display makes no images of hardware
+// buffers.
+@(private)
+@(require_results)
+gl_gpu_hardware_buffer_texture :: proc(
+	self: ^Gl_Gpu,
+	source: ^mln_gfx.Hardware_Buffer_Image,
+) -> (
+	texture: u32,
+	err: mln_gfx.Gpu_Error,
+) {
+	exporter := device_exporter(&self.device) if self.device.shared != nil else nil
+	if exporter == nil {
+		return 0, mln_gfx.Gpu_Error_Unsupported("this OpenGL device imports no hardware buffers")
+	}
+	gl_wait_for_sync_file(exporter, source) or_return
+	image, image_err := hardware_buffer_image(&exporter.source, &exporter.images, source.buffer)
+	if image_err != nil {
+		return 0, mln_gfx.Gpu_Error_Invalid(image_err.message)
+	}
+	// The texture keeps the memory.
+	defer egl_images_destroy(&exporter.images, image)
+	gl := &self.gl_context.gl
+	texture = gl_generate(gl.GenTextures)
+	if texture == 0 {
+		return 0, mln_gfx.Gpu_Error_Invalid("OpenGL made no texture")
+	}
+	state_activate_texture(&self.gl_context.state, gl, 0, texture)
+	exporter.images.image_target_texture(GL_TEXTURE_2D, image)
+	return texture, nil
+}
+
+// Has the current context's later commands wait for the host's writes to `source`: on the
+// GPU, or where the display has no fences for it, here.
+@(private = "file")
+gl_wait_for_sync_file :: proc(exporter: ^Exporter, source: ^mln_gfx.Hardware_Buffer_Image) -> mln_gfx.Gpu_Error {
+	fences, has_fences := &exporter.fences.?
+	if !has_fences {
+		if own, waits := source.sync_file.?; waits {
+			waiting := [1]linux.Poll_Fd{{fd = linux.Fd(own), events = {.IN}}}
+			for {
+				if _, err := linux.poll(waiting[:], -1); err != .EINTR do break
+			}
+		}
+		return nil
+	}
+	file := mln_gfx.hardware_buffer_image_sync_file(source) or_return
+	own, waits := file.?
+	if !waits {
+		return nil
+	}
+	sync_, err := native_fences_import(fences, own)
+	if err != nil {
+		platform.fd_close(own)
+		return mln_gfx.Gpu_Error_Invalid(err.message)
+	}
+	defer native_sync_destroy(&sync_)
+	if err = native_fences_wait(fences, &sync_); err != nil {
+		return mln_gfx.Gpu_Error_Invalid(err.message)
+	}
+	return nil
 }

@@ -282,7 +282,9 @@ vulkan_gpu_write_texture_from_gpu :: proc(
 	texture: mln_gfx.Texture_Id,
 	source: ^mln_gfx.Gpu_Image,
 	regions: []mln_gfx.Texture_Copy,
-) -> mln_gfx.Gpu_Error {
+) -> (
+	err: mln_gfx.Gpu_Error,
+) {
 	self := container_of(gpu, Vulkan_Gpu, "gpu")
 	if self.pass != nil {
 		return mln_gfx.open_pass("copying an image")
@@ -298,13 +300,28 @@ vulkan_gpu_write_texture_from_gpu :: proc(
 
 	// Checked before anything is recorded or imported, so that a failure leaves
 	// nothing behind.
-	src := mln_gfx.gpu_image_downcast(source, Vulkan_Image)
-	if src == nil {
-		return mln_gfx.Gpu_Error_Unsupported("expected a Vulkan image")
-	}
 	vulkan := &self.device.shared.device
-	if src.device != vulkan.handle || src.image == image || src.image == 0 {
-		return mln_gfx.Gpu_Error_Invalid("incompatible Vulkan image")
+	hardware_buffer := mln_gfx.gpu_image_downcast(source, mln_gfx.Hardware_Buffer_Image)
+	src: Vulkan_Image // Borrowed: valid while `source` is.
+	if hardware_buffer != nil {
+		// Its image is imported below, and its producer is outside the device.
+		src = {
+			size   = hardware_buffer.size,
+			layout = .GENERAL,
+			owner  = .Foreign,
+		}
+		if file, waits := hardware_buffer.sync_file.?; waits {
+			src.ready = Vulkan_Ready_Sync_Fd(file)
+		}
+	} else {
+		own := mln_gfx.gpu_image_downcast(source, Vulkan_Image)
+		if own == nil {
+			return mln_gfx.Gpu_Error_Unsupported("expected a Vulkan image or an Android hardware buffer")
+		}
+		src = own^
+		if src.device != vulkan.handle || src.image == image || src.image == 0 {
+			return mln_gfx.Gpu_Error_Invalid("incompatible Vulkan image")
+		}
 	}
 	queue_family := self.device.shared.queue_family_index
 	owner_family: Maybe(u32)
@@ -335,6 +352,21 @@ vulkan_gpu_write_texture_from_gpu :: proc(
 
 	uploads := vulkan_gpu_uploads(self) or_return
 	imported: vk.Semaphore
+	imported_image: Dedicated_Image
+	defer if err != nil && imported_image.device != nil {
+		dedicated_image_destroy(&imported_image)
+	}
+	if hardware_buffer != nil {
+		import_err: mln_gfx.Error
+		imported_image, import_err = hardware_buffer_copy_source(&self.device, hardware_buffer)
+		if import_err != nil {
+			if import_err.kind == .Unsupported {
+				return mln_gfx.Gpu_Error_Unsupported(import_err.message)
+			}
+			return mln_gfx.Gpu_Error_Invalid(import_err.message)
+		}
+		src.image = imported_image.image
+	}
 	ready_stages := vk.PipelineStageFlags{.TRANSFER} if owner_family == nil else {.ALL_COMMANDS}
 	switch ready in src.ready {
 	case Vulkan_Ready_Timeline_Semaphore:
@@ -424,16 +456,20 @@ vulkan_gpu_write_texture_from_gpu :: proc(
 	Lease :: struct {
 		source:    ^mln_gfx.Gpu_Image, // Strong.
 		semaphore: vk.Semaphore, // Owned; null for none.
+		image:     Dedicated_Image, // Owned: a hardware buffer's; zero for none.
 	}
 	end_lease :: proc(lease: ^Lease, device: ^Vulkan_Device) {
 		if lease.semaphore != 0 {
 			device.DestroySemaphore(device.handle, lease.semaphore, nil)
 		}
+		if lease.image.device != nil {
+			dedicated_image_destroy(&lease.image)
+		}
 	}
 	release_lease :: proc(lease: ^Lease) {
 		support.arc_release(lease.source)
 	}
-	lease := Lease{support.arc_clone(source), imported}
+	lease := Lease{support.arc_clone(source), imported, imported_image}
 	vulkan_gpu_destroy_later(self, support.task_make(lease, end_lease, release_lease, self.allocator))
 	return nil
 }

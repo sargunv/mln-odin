@@ -711,12 +711,61 @@ exported_memory_import_hardware_buffer :: proc(
 	extent: vk.Extent2D,
 	usage: u64,
 ) -> mln_gfx.Error {
+	self.hardware_buffer = mln_gfx.hardware_buffer_allocate({extent.width, extent.height}, usage) or_return
+	dedicated_image_import_hardware_buffer(&self.objects, device, self.hardware_buffer) or_return
+	self.export = mln_gfx.Exported_Image_Android_Hardware_Buffer {
+		buffer = u64(uintptr(self.hardware_buffer)),
+	}
+	return nil
+}
+
+// An image over `source`'s memory for one copy from it, without a view. Free it with
+// `dedicated_image_destroy` once the copy is done; the memory keeps the buffer.
+//
+// Fails as `dedicated_image_import_hardware_buffer` does.
+@(private)
+@(require_results)
+hardware_buffer_copy_source :: proc(
+	device: ^Device,
+	source: ^mln_gfx.Hardware_Buffer_Image,
+) -> (
+	image: Dedicated_Image,
+	err: mln_gfx.Error,
+) {
+	vulkan := &device.shared.device
+	image.device = vulkan
+	external := vk.ExternalMemoryImageCreateInfo {
+		sType       = .EXTERNAL_MEMORY_IMAGE_CREATE_INFO,
+		handleTypes = {.ANDROID_HARDWARE_BUFFER_ANDROID},
+	}
+	info := image_info_2d({source.size.width, source.size.height}, HARDWARE_BUFFER_FORMAT, {.TRANSFER_SRC, .SAMPLED})
+	info.pNext = &external
+	if result := vulkan.CreateImage(vulkan.handle, &info, nil, &image.image); result != .SUCCESS {
+		return {}, mln_gfx.error_failedf("Creating a hardware buffer's image failed: %s", result_string(result))
+	}
+	if err = dedicated_image_import_hardware_buffer(&image, device, source.buffer); err != nil {
+		dedicated_image_destroy(&image)
+	}
+	return image, err
+}
+
+// Binds the image of `self`, which is made for hardware buffers, to the memory of `buffer`,
+// a live one that the memory then keeps.
+//
+// Fails with `mln_gfx.Error_Kind.Unsupported` where the device imports no hardware buffers,
+// and with `mln_gfx.Error_Kind.Failed` when Vulkan can't import this one.
+@(private = "file")
+@(require_results)
+dedicated_image_import_hardware_buffer :: proc(
+	self: ^Dedicated_Image,
+	device: ^Device,
+	buffer: mln_gfx.Hardware_Buffer,
+) -> mln_gfx.Error {
 	loader, imports := &device.shared.android_hardware_buffer.?
 	if !imports {
 		return mln_gfx.error_unsupported("the Vulkan device imports no hardware buffers")
 	}
-	self.hardware_buffer = mln_gfx.hardware_buffer_allocate({extent.width, extent.height}, usage) or_return
-	buffer := (^vk.AHardwareBuffer)(self.hardware_buffer)
+	buffer := (^vk.AHardwareBuffer)(buffer)
 	vulkan := self.device
 	properties := vk.AndroidHardwareBufferPropertiesANDROID {
 		sType = .ANDROID_HARDWARE_BUFFER_PROPERTIES_ANDROID,
@@ -752,9 +801,6 @@ exported_memory_import_hardware_buffer :: proc(
 	result = vulkan.BindImageMemory(vulkan.handle, self.image, self.memory, 0)
 	if result != .SUCCESS {
 		return mln_gfx.error_failedf("Binding the hardware buffer failed: %s", result_string(result))
-	}
-	self.export = mln_gfx.Exported_Image_Android_Hardware_Buffer {
-		buffer = u64(uintptr(buffer)),
 	}
 	return nil
 }

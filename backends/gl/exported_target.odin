@@ -180,7 +180,7 @@ exported_objects_delete :: proc(self: ^Exported_Objects, gl: ^Gl, state: ^State)
 }
 
 // Deletes `texture`, unless it is 0, which it is after.
-@(private = "file")
+@(private)
 delete_texture_object :: proc(gl: ^Gl, state: ^State, texture: ^u32) {
 	if texture^ != 0 {
 		state_forget_texture(state, texture^)

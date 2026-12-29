@@ -53,8 +53,8 @@ That is the gate on macOS. The other systems have less:
   simulator ([iOS](#ios)), and nothing has run on an iPhone.
 - **Android.** Vulkan is the default, and OpenGL ES is on too. Maps draw into the
   app's window at the pace of Android's choreographer, or into hardware buffers that
-  the app takes. The tests and the suites run on the emulator
-  ([Android](#android)). Maps load over HTTP with Android's `HttpURLConnection`,
+  the app takes, and dynamic images copy from hardware buffers that it fills. The
+  tests and the suites run on the emulator ([Android](#android)). Maps load over HTTP with Android's `HttpURLConnection`,
   fonts are found with its font matcher, its ICU sorts and formats, and the
   library's log goes to logcat. There is no offline database.
 - **Windows**, on x86-64. The libraries and the C library build, and their tests
@@ -359,6 +359,10 @@ device, and the reports come back to `target/android`.
 The process of a Java VM ends with the first test that hangs or whose assertion
 fails, as Android ends no thread from another. The runner reports that test and
 runs the rest again, but the text of that failure is lost.
+
+The emulator's Vulkan driver now and then deadlocks when several threads create a
+process's first devices, buffers and images at once. The first tests of
+`backends/vulkan` then hang, and pass when the runner runs them again on their own.
 
 The emulator's OpenGL ES draws the edges of fill extrusions a pixel off in most of the
 42 render tests that fail there, as they do with mln-rs:

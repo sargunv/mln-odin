@@ -1241,6 +1241,7 @@ ffi/c/delivery_test.odin	ffi/c/src/delivery.rs
 ffi/c/diagnostic.odin	ffi/c/src/diagnostic.rs	
 ffi/c/diagnostic_test.odin	ffi/c/src/diagnostic.rs	
 ffi/c/dynamic_images.odin	ffi/c/src/dynamic_images.rs	
+ffi/c/dynamic_images_android_test.odin	ffi/c/src/dynamic_images.rs	
 ffi/c/dynamic_images_gl_test.odin	ffi/c/src/dynamic_images.rs	
 ffi/c/dynamic_images_helpers_test.odin	ffi/c/src/dynamic_images.rs	
 ffi/c/dynamic_images_test.odin	ffi/c/src/dynamic_images.rs	
@@ -1459,6 +1460,7 @@ gfx/gpu_validation.odin	crates/core/gfx/src/gpu/validation.rs
 gfx/gpu_validation_test.odin	crates/core/gfx/src/gpu/validation.rs	
 gfx/gpu_windows_.odin	crates/core/gfx/src/gpu/windows.rs	
 gfx/gpu_windows_test.odin	crates/core/gfx/src/gpu/windows.rs	
+gfx/hardware_buffer.odin	crates/core/gfx/src/gpu.rs	
 gfx/hardware_buffer_android.odin	crates/backends/vulkan/src/android_hardware_buffer.rs	
 gfx/hardware_buffer_stub.odin	crates/backends/vulkan/src/android_hardware_buffer.rs	
 gfx/lib.odin	crates/core/gfx/src/lib.rs	

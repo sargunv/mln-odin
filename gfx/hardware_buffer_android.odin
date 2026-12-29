@@ -38,6 +38,25 @@ hardware_buffer_allocate :: proc(size: Size, usage: u64) -> (buffer: Hardware_Bu
 	return buffer, nil
 }
 
+// The size of `buffer`, which is live.
+//
+// Fails with `Error_Kind.Invalid_Argument` for a buffer of another format than
+// `AHARDWAREBUFFER_FORMAT_R8G8B8A8_UNORM`.
+@(require_results)
+hardware_buffer_size :: proc(buffer: Hardware_Buffer) -> (size: Size, err: Error) {
+	desc: android.AHardwareBuffer_Desc
+	android.AHardwareBuffer_describe(buffer, &desc)
+	if desc.format != .R8G8B8A8_UNORM {
+		return {}, error_invalid_argument("expected an AHARDWAREBUFFER_FORMAT_R8G8B8A8_UNORM AHardwareBuffer")
+	}
+	return {desc.width, desc.height}, nil
+}
+
+// Takes a reference to `buffer`, which `hardware_buffer_release` lets go of.
+hardware_buffer_acquire :: proc(buffer: Hardware_Buffer) {
+	android.AHardwareBuffer_acquire(buffer)
+}
+
 // Nil is allowed.
 hardware_buffer_release :: proc(buffer: Hardware_Buffer) {
 	if buffer != nil {

@@ -308,6 +308,62 @@ when BACKEND_METAL {
 	}
 }
 
+when ODIN_OS != .Windows {
+	// Duplicates a caller-owned sync file descriptor so the caller keeps its
+	// fd; not `ok` for one that has signaled. The caller owns `fd`.
+	@(private = "file", require_results)
+	dup_sync_fd :: proc(handle: u64) -> (fd: platform.FD, ok: bool, err: Error) {
+		raw, waits := sync_file_descriptor(handle) or_return
+		if !waits {
+			return {}, false, nil
+		}
+		clone, errno := platform.fd_clone(platform.FD(raw))
+		if errno != platform.NO_ERROR {
+			return {}, false, error_invalid_argumentf("ready_sync.handle is not a valid sync file descriptor: %s", platform.error_string(errno))
+		}
+		return clone, true, nil
+	}
+}
+
+// `frame` names a live `AHardwareBuffer`, which the image takes a reference to. Returns
+// memory from `allocator`, which any thread may free to.
+@(private = "file", require_results)
+build_hardware_buffer_image :: proc(
+	frame: mln_android_hardware_buffer_image_frame,
+	ready: Maybe(mln_gpu_sync),
+	allocator := context.allocator,
+) -> (
+	source: ^mln_gfx.Gpu_Image,
+	size: mln_gfx.Size,
+	err: Error,
+) {
+	when ODIN_PLATFORM_SUBTARGET == .Android {
+		if s, waits := ready.?; waits && s.kind != .SYNC_FD {
+			return nil, {}, unsupported_sync()
+		}
+		if frame.buffer == nil {
+			return nil, {}, error_invalid_argument("missing AHardwareBuffer")
+		}
+		sync_file: Maybe(platform.FD)
+		if s, waits := ready.?; waits {
+			if file, signals := dup_sync_fd(s.handle) or_return; signals {
+				sync_file = file
+			}
+		}
+		image, image_err := mln_gfx.hardware_buffer_image_make(mln_gfx.Hardware_Buffer(frame.buffer), sync_file)
+		if image_err != nil {
+			if file, waits := sync_file.?; waits {
+				platform.fd_close(file)
+			}
+			return nil, {}, error_from_error(image_err)
+		}
+		size = image.size
+		return mln_gfx.gpu_image_create(image, mln_gfx.hardware_buffer_image_destroy, allocator), size, nil
+	} else {
+		return nil, {}, error_from_error(mln_gfx.error_unsupported("Android hardware buffer dynamic images"))
+	}
+}
+
 when BACKEND_VULKAN {
 	// What a copy from the producer's image waits for. Free it with
 	// `mln_vulkan.vulkan_ready_destroy`.
@@ -332,23 +388,6 @@ when BACKEND_VULKAN {
 			}
 		}
 		return nil, unsupported_sync()
-	}
-
-	when ODIN_OS != .Windows {
-		// Duplicates a caller-owned sync file descriptor so the caller keeps its
-		// fd; not `ok` for one that has signaled. The caller owns `fd`.
-		@(private = "file", require_results)
-		dup_sync_fd :: proc(handle: u64) -> (fd: platform.FD, ok: bool, err: Error) {
-			raw, waits := sync_file_descriptor(handle) or_return
-			if !waits {
-				return {}, false, nil
-			}
-			clone, errno := platform.fd_clone(platform.FD(raw))
-			if errno != platform.NO_ERROR {
-				return {}, false, error_invalid_argumentf("ready_sync.handle is not a valid sync file descriptor: %s", platform.error_string(errno))
-			}
-			return clone, true, nil
-		}
 	}
 
 	// `frame` names an image of its device, both live until the frame's
@@ -517,7 +556,7 @@ build_gpu_image :: proc(
 	case .WEB_GPU:
 		return {}, {}, error_from_error(mln_gfx.error_unsupported("WebGPU dynamic images"))
 	case .ANDROID_HARDWARE_BUFFER:
-		return {}, {}, error_from_error(mln_gfx.error_unsupported("Android hardware buffer dynamic images"))
+		return build_hardware_buffer_image(frame.data.android_hardware_buffer, ready, allocator)
 	case .IO_SURFACE:
 		when BACKEND_METAL {
 			// The caller's contract covers the `IOSurfaceRef`.

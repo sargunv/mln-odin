@@ -449,6 +449,22 @@ gl_gpu_write_texture_from_gpu :: proc(
 	if entry.format != .Rgba8_Unorm || !entry.usage.sampled {
 		return mln_gfx.Gpu_Error_Invalid("incompatible GL image destination")
 	}
+	when ODIN_PLATFORM_SUBTARGET == .Android {
+		if buffer := mln_gfx.gpu_image_downcast(source, mln_gfx.Hardware_Buffer_Image); buffer != nil {
+			for &region in regions {
+				mln_gfx.texture_copy_validate(&region, buffer.size, entry.size) or_return
+			}
+			if len(regions) == 0 {
+				return nil
+			}
+			gl_gpu_current(self)
+			name := gl_gpu_hardware_buffer_texture(self, buffer) or_return
+			defer delete_texture_object(&self.gl_context.gl, &self.gl_context.state, &name)
+			gl_gpu_copy_regions(self, name, destination, regions) or_return
+			append(&self.pending_images, support.arc_clone(source))
+			return nil
+		}
+	}
 	image := mln_gfx.gpu_image_downcast(source, Gl_Image)
 	if image == nil {
 		return mln_gfx.Gpu_Error_Unsupported("expected a GL image")
@@ -460,7 +476,7 @@ gl_gpu_write_texture_from_gpu :: proc(
 		return nil
 	}
 	gl_gpu_current(self)
-	gl, state := &self.gl_context.gl, &self.gl_context.state
+	gl := &self.gl_context.gl
 	when ODIN_OS == .JS {
 		name := texture_import(image.texture)
 		defer gl_delete(gl.DeleteTextures, name)
@@ -473,6 +489,22 @@ gl_gpu_write_texture_from_gpu :: proc(
 			gl.WaitSync(image.ready_fence, 0, GL_TIMEOUT_IGNORED)
 		}
 	}
+	gl_gpu_copy_regions(self, name, destination, regions) or_return
+	when ODIN_OS != .JS {
+		append(&self.pending_images, support.arc_clone(source))
+	}
+	return nil
+}
+
+// Copies `regions`, which are valid, from the top level of the texture `source` into that of
+// `destination`, on the current context.
+@(private = "file")
+gl_gpu_copy_regions :: proc(
+	self: ^Gl_Gpu,
+	source, destination: u32,
+	regions: []mln_gfx.Texture_Copy,
+) -> mln_gfx.Gpu_Error {
+	gl, state := &self.gl_context.gl, &self.gl_context.state
 	if self.copy_framebuffer == 0 {
 		self.copy_framebuffer = gl_generate(gl.GenFramebuffers)
 		if self.copy_framebuffer == 0 {
@@ -480,7 +512,7 @@ gl_gpu_write_texture_from_gpu :: proc(
 		}
 	}
 	state_bind_framebuffer(state, gl, self.copy_framebuffer)
-	gl.FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, name, 0)
+	gl.FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, source, 0)
 	state_activate_texture(state, gl, 0, destination)
 	for region in regions {
 		from := region.source
@@ -497,9 +529,6 @@ gl_gpu_write_texture_from_gpu :: proc(
 	}
 	// Detached, so that the framebuffer doesn't keep the image's texture.
 	gl.FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0)
-	when ODIN_OS != .JS {
-		append(&self.pending_images, support.arc_clone(source))
-	}
 	return nil
 }
 
