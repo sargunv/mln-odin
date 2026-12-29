@@ -1,6 +1,6 @@
 # regex-syntax HIR goldens
 
-What regex-syntax 0.8.11, the version mln-rs's `Cargo.lock` pins, builds
+What regex-syntax 0.8.12, the version mln-rs's `Cargo.lock` pins, builds
 and reports for its high-level IR, its Unicode classes and its character
 predicates, read by `syntax_hir_test.odin`
 (`port__hir__smart_constructors_match_regex_syntax`,

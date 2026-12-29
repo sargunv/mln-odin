@@ -5814,6 +5814,40 @@ replace	(\\\\N\\{[^}]+})|([{}])	hiya \\N{snowman} bye	${+1}	hiya \\N{snowman} by
 replace	(\\\\N\\{[^}]+})|([{}])	hiya \\N{snowman} bye	$01	hiya \\N{snowman} bye
 replace	(\\\\N\\{[^}]+})|([{}])	hiya \\N{snowman} bye	${9223372036854775808}	hiya  bye
 replace	(\\\\N\\{[^}]+})|([{}])	hiya \\N{snowman} bye	${18446744073709551616}	hiya  bye
+match	ab*b|ab*c	abbc		true
+replace	ab*b|ab*c	abbc	$0	abbc
+replace	ab*b|ab*c	abbc	$1	c
+replace	ab*b|ab*c	abbc	${1}x	xc
+replace	ab*b|ab*c	abbc	$1x	c
+replace	ab*b|ab*c	abbc	$name	c
+replace	ab*b|ab*c	abbc	${name}	c
+replace	ab*b|ab*c	abbc	$$	$c
+replace	ab*b|ab*c	abbc	$	$c
+replace	ab*b|ab*c	abbc	${	${c
+replace	ab*b|ab*c	abbc	$10	c
+replace	ab*b|ab*c	abbc	<>	<>c
+replace	ab*b|ab*c	abbc		c
+replace	ab*b|ab*c	abbc	${+1}	c
+replace	ab*b|ab*c	abbc	$01	c
+replace	ab*b|ab*c	abbc	${9223372036854775808}	c
+replace	ab*b|ab*c	abbc	${18446744073709551616}	c
+match	a*?b|a*?a	ab		true
+replace	a*?b|a*?a	ab	$0	ab
+replace	a*?b|a*?a	ab	$1	
+replace	a*?b|a*?a	ab	${1}x	x
+replace	a*?b|a*?a	ab	$1x	
+replace	a*?b|a*?a	ab	$name	
+replace	a*?b|a*?a	ab	${name}	
+replace	a*?b|a*?a	ab	$$	$
+replace	a*?b|a*?a	ab	$	$
+replace	a*?b|a*?a	ab	${	${
+replace	a*?b|a*?a	ab	$10	
+replace	a*?b|a*?a	ab	<>	<>
+replace	a*?b|a*?a	ab		
+replace	a*?b|a*?a	ab	${+1}	
+replace	a*?b|a*?a	ab	$01	
+replace	a*?b|a*?a	ab	${9223372036854775808}	
+replace	a*?b|a*?a	ab	${18446744073709551616}	
 match	☃	☃		true
 replace	☃	☃	$0	☃
 replace	☃	☃	$1	
@@ -12063,6 +12097,8 @@ new	\\s[A-Za-z]{0,12}ing\\s			ok
 new	.+\\b\\n			ok
 new	^[[:alnum:]./-]+$			ok
 new	(\\\\N\\{[^}]+})|([{}])			ok
+new	ab*b|ab*c			ok
+new	a*?b|a*?a			ok
 new	☃			ok
 new	☃+			ok
 new	(?i)☃+			ok

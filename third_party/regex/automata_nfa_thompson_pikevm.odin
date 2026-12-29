@@ -148,11 +148,10 @@ pikevm_pike_vm_search :: proc(vm: ^Pikevm_Pike_VM, cache: ^Pikevm_Cache, input: 
 // instead of a `Util_Captures` value. This is useful in contexts where you
 // don't want or need to allocate a `Util_Captures`.
 //
-// `slots` may have any length up to `group_info_slot_len`; more than the slot
-// table's scratch space has is a bounds failure. If the regex engine would
-// otherwise write a slot offset that doesn't fit in the provided slice, then it
-// is simply skipped. In general though, there are usually three slice lengths
-// you might want to use:
+// `slots` may have any length. If the regex engine would otherwise write a slot
+// offset that doesn't fit in the provided slice, then it is simply skipped, and
+// slots past `group_info_slot_len` keep their values. In general though, there
+// are usually three slice lengths you might want to use:
 //
 // - An empty slice, if you only care about which pattern matched.
 // - A slice with two slots a pattern, if you only care about the overall match
@@ -265,6 +264,10 @@ pikevm_pike_vm_search_imp :: proc(
 	half: Half_Match,
 	ok: bool,
 ) {
+	// The caller may provide more slots than the NFA has. Ignore the excess so
+	// that each row in the slot table stays within its bounds.
+	slots := slots
+	slots = slots[:min(len(slots), group_info_slot_len(vm.nfa.group_info))]
 	pikevm_cache_setup_search(cache, len(slots))
 	if input_is_done(input) {
 		return

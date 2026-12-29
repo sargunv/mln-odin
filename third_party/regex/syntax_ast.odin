@@ -355,10 +355,16 @@ Position :: struct {
 	column: int,
 }
 
-// Orders by offset alone.
+// Orders by offset, then by line, then by column.
 @(private)
 position_cmp :: proc(a, b: Position) -> slice.Ordering {
-	return slice.cmp(a.offset, b.offset)
+	if o := slice.cmp(a.offset, b.offset); o != .Equal {
+		return o
+	}
+	if o := slice.cmp(a.line, b.line); o != .Equal {
+		return o
+	}
+	return slice.cmp(a.column, b.column)
 }
 
 // Create a new span using the given position as the start and end.

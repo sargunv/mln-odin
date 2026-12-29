@@ -434,6 +434,8 @@
 1	.+\\b\\n	ok
 1	^[[:alnum:]./-]+$	ok
 1	(\\\\N\\{[^}]+})|([{}])	ok
+1	ab*b|ab*c	ok
+1	a*?b|a*?a	ok
 2	a	a	ok
 2	a	b	ok
 2	a|b	b|a	ok

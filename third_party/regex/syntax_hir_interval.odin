@@ -362,23 +362,18 @@ interval_set_canonicalize :: proc(self: ^Interval_Set($I)) {
 		return ord_cmp(a, b)
 	})
 
-	// Is there a way to do this in-place with constant memory? I couldn't
-	// figure out a way to do it. So just append the canonicalization to
-	// the end of this range, and then drain it before we're done.
-	drain_end := len(self.ranges)
-	for oldi in 0 ..< drain_end {
-		// If we've added at least one new range, then check if we can
-		// merge this range in the previously added range.
-		if len(self.ranges) > drain_end {
-			last := &self.ranges[len(self.ranges) - 1]
-			if merged, ok := interval_union(last^, self.ranges[oldi]); ok {
-				last^ = merged
-				continue
-			}
+	// The last of the canonical ranges, which are the first ones. Each range
+	// after them either merges into it or becomes the next one.
+	last := 0
+	for range in self.ranges[1:] {
+		if merged, ok := interval_union(self.ranges[last], range); ok {
+			self.ranges[last] = merged
+			continue
 		}
-		append(&self.ranges, self.ranges[oldi])
+		last += 1
+		self.ranges[last] = range
 	}
-	remove_range(&self.ranges, 0, drain_end)
+	resize(&self.ranges, last + 1)
 }
 
 // Returns true if and only if this class is in a canonical ordering.

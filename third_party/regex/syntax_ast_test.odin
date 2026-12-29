@@ -956,12 +956,14 @@ port__ast__class_ascii_kind_from_name_knows_every_name :: proc(t: ^testing.T) {
 }
 
 @(test)
-port__ast__spans_order_by_start_then_end_offsets :: proc(t: ^testing.T) {
+port__ast__spans_order_by_start_then_end :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	p :: proc(offset: int) -> Position {
 		return Position{offset, 9, 9}
 	}
-	testing.expect_value(t, position_cmp(Position{1, 1, 2}, Position{1, 5, 7}), slice.Ordering.Equal)
+	testing.expect_value(t, position_cmp(Position{1, 1, 2}, Position{1, 5, 1}), slice.Ordering.Less)
+	testing.expect_value(t, position_cmp(Position{1, 1, 2}, Position{1, 1, 1}), slice.Ordering.Greater)
+	testing.expect_value(t, position_cmp(p(1), p(1)), slice.Ordering.Equal)
 	testing.expect_value(t, position_cmp(p(1), p(2)), slice.Ordering.Less)
 	testing.expect_value(t, position_cmp(p(3), p(2)), slice.Ordering.Greater)
 	testing.expect_value(t, ast_span_cmp(Ast_Span{p(1), p(5)}, Ast_Span{p(2), p(3)}), slice.Ordering.Less)
@@ -969,7 +971,7 @@ port__ast__spans_order_by_start_then_end_offsets :: proc(t: ^testing.T) {
 	testing.expect_value(
 		t,
 		ast_span_cmp(Ast_Span{Position{1, 1, 1}, p(5)}, Ast_Span{Position{1, 2, 2}, p(5)}),
-		slice.Ordering.Equal,
+		slice.Ordering.Less,
 	)
 	s := Ast_Span{p(1), p(5)}
 	testing.expect_value(t, ast_span_with_start(s, p(0)), Ast_Span{p(0), p(5)})

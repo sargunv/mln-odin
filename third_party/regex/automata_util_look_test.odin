@@ -2,7 +2,7 @@
 #+private file
 package mln_third_party_regex
 
-// The answers of regex-automata 0.4.18 are in testdata/nfa, whose README says
+// The answers of regex-automata 0.4.19 are in testdata/nfa, whose README says
 // how they are made.
 
 import "base:intrinsics"

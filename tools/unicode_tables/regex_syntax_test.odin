@@ -59,7 +59,7 @@ read_regex_ucd_files :: proc(t: ^testing.T) -> (ucd: Regex_Ucd, ok: bool) {
 	return ucd, ok
 }
 
-// The tables from the pinned UCD files hold what regex-syntax 0.8.11's
+// The tables from the pinned UCD files hold what regex-syntax 0.8.12's
 // src/unicode_tables/*.rs hold (testdata/regex_syntax.txt): every table's
 // length and digest, and a sample of its entries.
 @(test)

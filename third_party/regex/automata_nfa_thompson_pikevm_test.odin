@@ -9,6 +9,7 @@ package mln_third_party_regex
 
 import "core:fmt"
 import "core:os"
+import "core:slice"
 import "core:strings"
 import "core:testing"
 
@@ -593,6 +594,9 @@ port__meta__strategy__core_matches_the_crate :: proc(t: ^testing.T) {
 
 // ---- Regressions ----
 
+// What the slots hold before a search in the tests below.
+SENTINEL :: Non_Max_Usize(124)
+
 // Tests that we can call the Pike VM with more slots than is actually in the
 // compiled regex.
 @(test)
@@ -610,12 +614,46 @@ port__nfa__thompson__pikevm__regression__too_many_slots_normal_pattern :: proc(t
 
 	cache := pikevm_cache_make(&expr)
 	defer pikevm_cache_destroy(&cache)
-	slots := make([]Non_Max_Usize, 4)
-	defer delete(slots)
-	pid := pikevm_pike_vm_search_slots(&expr, &cache, &input, slots)
-	testing.expect_value(t, pid, Maybe(Pattern_ID)(Pattern_ID(0)))
-	testing.expect_value(t, slots[0], non_max_usize_make(0))
-	testing.expect_value(t, slots[1], non_max_usize_make(3))
+	// Reuse the cache with both partial and oversized slot slices.
+	for count in ([]int{0, 1, 2, 32, 4, 2}) {
+		slots := make([]Non_Max_Usize, count, context.temp_allocator)
+		slice.fill(slots, SENTINEL)
+		pid := pikevm_pike_vm_search_slots(&expr, &cache, &input, slots)
+		testing.expect_value(t, pid, Maybe(Pattern_ID)(Pattern_ID(0)))
+		expected := [2]Non_Max_Usize{non_max_usize_make(0), non_max_usize_make(3)}
+		for slot, i in slots {
+			testing.expect_value(t, slot, expected[i] if i < len(expected) else SENTINEL)
+		}
+	}
+}
+
+// The same with an optional capture, and with a pattern that can match empty
+// strings.
+@(test)
+port__nfa__thompson__pikevm__regression__too_many_slots_capturing_pattern :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	Case :: struct {
+		haystack: string,
+		expected: [6]Non_Max_Usize,
+	}
+	n :: non_max_usize_make
+	cases := []Case{{"ab", {n(0), n(2), n(0), n(1), n(1), n(2)}}, {"a", {n(0), n(1), n(0), n(1), 0, 0}}}
+	for pattern in ([]string{`(a)(b)?`, `(a*)(b)?`}) {
+		re := pikevm_make(t, pattern) or_continue
+		defer pikevm_pike_vm_destroy(&re)
+		cache := pikevm_cache_make(&re)
+		defer pikevm_cache_destroy(&cache)
+		for c in cases {
+			slots: [32]Non_Max_Usize
+			slice.fill(slots[:], SENTINEL)
+			input := input_make(c.haystack)
+			pid := pikevm_pike_vm_search_slots(&re, &cache, &input, slots[:])
+			testing.expect_value(t, pid, Maybe(Pattern_ID)(Pattern_ID(0)))
+			for slot, i in slots {
+				testing.expect_value(t, slot, c.expected[i] if i < len(c.expected) else SENTINEL)
+			}
+		}
+	}
 }
 
 // ---- Examples ----

@@ -1,4 +1,4 @@
-# regex-syntax 0.8.11 (Unicode 16.0.0): a sample of its generated tables, written by the oracle unicode_tables.
+# regex-syntax 0.8.12 (Unicode 16.0.0): a sample of its generated tables, written by the oracle unicode_tables.
 table age.header 2
 0 ucd-generate age ucd-16.0.0 --chars
 1 16.0.0

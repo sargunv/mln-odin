@@ -2026,6 +2026,11 @@ singleton_bytes :: proc(hirs: []Hir, allocator: runtime.Allocator) -> (singleton
 // with `ok` set. Otherwise, the original given list of branches is returned
 // unmodified as `unchanged`.
 //
+// The prefix only includes literals, classes and look-around assertions, since
+// each of those can match at most one way. Lifting anything else, such as a
+// repetition, changes which branch is preferred under leftmost-first semantics:
+// 'ab*b|ab*c' matches 'abb' in 'abbc', but 'ab*(?:b|c)' matches 'abbc'.
+//
 // This is not quite as good as it could be. Right now, it requires that
 // all branches are 'Concat' expressions. It also doesn't do well with
 // literals. For example, given 'foofoo|foobar', it will not refactor it to
@@ -2050,6 +2055,14 @@ lift_common_prefix :: proc(
 	}
 	first := hirs[0].kind.(Hir_Kind_Concat) or_return
 	prefix := first[:]
+	for &h, i in prefix {
+		#partial switch _ in h.kind {
+		case Hir_Literal, Class, Look:
+			continue
+		}
+		prefix = prefix[:i]
+		break
+	}
 	for h in hirs[1:] {
 		concat := h.kind.(Hir_Kind_Concat) or_return
 		common_len := 0

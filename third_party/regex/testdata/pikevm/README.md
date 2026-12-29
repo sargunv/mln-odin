@@ -1,8 +1,8 @@
 # Pike VM and meta Core goldens
 
-These files hold regex-automata 0.4.18's results for its Pike VM and for a meta
+These files hold regex-automata 0.4.19's results for its Pike VM and for a meta
 regex over it. `automata_nfa_thompson_pikevm_test.odin` checks the Odin code
-against them. The cases are the TOML tests in regex 1.13.1's `testdata/`, minus
+against them. The cases are the TOML tests in regex 1.13.2's `testdata/`, minus
 those that don't compile, use leftmost-longest semantics or search for
 overlapping matches. A few edge cases and patterns that mln-rs uses are added to
 them.

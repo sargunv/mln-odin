@@ -65,9 +65,9 @@ about them.
 | `third_party/raw_window_handle`     | `raw-window-handle` 0.6.2               | MIT OR Apache-2.0 OR Zlib                               | <https://github.com/rust-windowing/raw-window-handle> |
 | `third_party/raw_window_metal`      | `raw-window-metal` 1.1.0                | MIT OR Apache-2.0                                       | <https://github.com/rust-windowing/raw-window-metal>  |
 | `third_party/read_fonts`            | `read-fonts` 0.47.0                     | MIT OR Apache-2.0                                       | <https://github.com/googlefonts/fontations>           |
-| `third_party/regex`                 | `regex` 1.13.1                          | MIT OR Apache-2.0                                       | <https://github.com/rust-lang/regex>                  |
-| `third_party/regex`                 | `regex-automata` 0.4.18                 | MIT OR Apache-2.0                                       | <https://github.com/rust-lang/regex>                  |
-| `third_party/regex`                 | `regex-syntax` 0.8.11                   | MIT OR Apache-2.0                                       | <https://github.com/rust-lang/regex>                  |
+| `third_party/regex`                 | `regex` 1.13.2                          | MIT OR Apache-2.0                                       | <https://github.com/rust-lang/regex>                  |
+| `third_party/regex`                 | `regex-automata` 0.4.19                 | MIT OR Apache-2.0                                       | <https://github.com/rust-lang/regex>                  |
+| `third_party/regex`                 | `regex-syntax` 0.8.12                   | MIT OR Apache-2.0                                       | <https://github.com/rust-lang/regex>                  |
 | `third_party/rusqlite`              | `rusqlite` 0.40.2                       | MIT                                                     | <https://github.com/rusqlite/rusqlite>                |
 | `third_party/serde_json`            | `serde_json` 1.0.157                    | MIT OR Apache-2.0                                       | <https://github.com/serde-rs/json>                    |
 | `third_party/serde_json`            | `serde_json_borrow` 0.9.0               | MIT                                                     | <https://github.com/PSeitz/serde_json_borrow>         |

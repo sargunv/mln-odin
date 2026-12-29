@@ -10,7 +10,7 @@ own generators wrote from the UCD:
 | `unicode_linebreak.txt` | unicode-linebreak 0.1.5 (`src/tables.rs`) | 15.0.0 | `port__unicode_linebreak__tables_equal_the_crates` |
 | `unicode_properties.txt` | unicode-properties 0.1.5 (`src/tables.rs`) | 18.0.0 | `port__unicode_properties__tables_equal_the_crates` |
 | `unicode_segmentation.txt` | unicode-segmentation 1.14.0 (`src/tables.rs`, `grapheme` and `is_incb_linker`) | 18.0.0 | `port__unicode_segmentation__tables_equal_the_crates` |
-| `regex_syntax.txt` | regex-syntax 0.8.11 (`src/unicode_tables/*.rs`, the modules regex compiles) | 16.0.0 | `port__regex_syntax__tables_equal_the_crates` |
+| `regex_syntax.txt` | regex-syntax 0.8.12 (`src/unicode_tables/*.rs`, the modules regex compiles) | 16.0.0 | `port__regex_syntax__tables_equal_the_crates` |
 | `support.txt` | Rust 1.99.1's core (`library/core/src/unicode/unicode_data.rs`) | 17.0.0 | `port__support__tables_equal_the_standard_librarys` |
 
 Each file holds sections `table <name> <count>`, where `<count>` is the number
@@ -42,7 +42,7 @@ lowercase hex (code points) or decimal (trie and pair-table values):
   `<name> <canonical>`). Its samples are every `count / 8`-th entry and the
   last, and its last table, `fnv1a`, holds every other table's digest: the
   FNV-1a 64 of its entries, each followed by a newline. regex-automata
-  0.4.18's `util/unicode_data/perl_word.rs` is the same file as
+  0.4.19's `util/unicode_data/perl_word.rs` is the same file as
   regex-syntax's `perl_word.rs` (the oracle checks it), so `perl_word.PERL_WORD`
   covers it.
 - support: `version`; for each set of characters `<set>.runs` (`<first offset>

@@ -16,7 +16,7 @@ fetch() {
 }
 # unicode-bidi 0.3.18's and the engine's tables.
 fetch "$1" 16.0.0 "" ArabicShaping,UnicodeData,BidiMirroring,BidiBrackets,ReadMe
-# regex-syntax 0.8.11's (ucd-generate 0.3.1 at Unicode 16.0.0).
+# regex-syntax 0.8.12's (ucd-generate 0.3.1 at Unicode 16.0.0).
 fetch "$1" 16.0.0 "" DerivedAge,CaseFolding,PropList,DerivedCoreProperties,PropertyAliases,PropertyValueAliases,Scripts,ScriptExtensions
 fetch "$1" 16.0.0 emoji emoji-data
 fetch "$1" 16.0.0 auxiliary GraphemeBreakProperty,WordBreakProperty,SentenceBreakProperty

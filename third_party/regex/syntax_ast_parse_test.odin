@@ -2,7 +2,7 @@
 #+private file
 package mln_third_party_regex
 
-// Every pattern of testdata/syntax_ast (the patterns of regex-syntax 0.8.11's
+// Every pattern of testdata/syntax_ast (the patterns of regex-syntax 0.8.12's
 // own parser tests with their options) and testdata/syntax_ast_parse parses to
 // that crate's tree and comments, or fails with its error kind, spans and text.
 // Each README says how its goldens are made.
@@ -666,4 +666,30 @@ port__ast__parse__failed_parse_state_is_freed_on_destroy :: proc(t: ^testing.T) 
 	testing.expect(t, len(p.stack_group) > 0)
 	testing.expect(t, len(p.stack_class) > 0)
 	testing.expect_value(t, len(p.capture_names), 1)
+}
+
+// Each parse starts anew: capture indices restart, and the names of an earlier
+// parse are no duplicates, whether it failed or not.
+@(test)
+port__ast__parse__tests__parser_can_be_reused :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	p := parse_parser_make()
+	defer parse_parser_destroy(&p)
+	first: string
+	for pattern in ([]string{"a", "a", "b+", "(a)", "(a)", "(?P<foo>a)", "(?P<foo>a)", "(?<bar>a)", "(?<bar>(["}) {
+		ast_, err := parse_parser_parse(&p, pattern)
+		defer ast_destroy(&ast_, p.allocator)
+		testing.expect_value(t, err == nil, pattern != "(?<bar>([")
+		if pattern != "(a)" {
+			continue
+		}
+		dump := make(Dump, context.temp_allocator)
+		dump_ast(&dump, &ast_)
+		text := strings.join(dump[:], " ", context.temp_allocator)
+		testing.expect_value(t, text, first if first != "" else text)
+		first = text
+	}
+	ast_, err := parse_parser_parse(&p, "(?<bar>a)")
+	defer ast_destroy(&ast_, p.allocator)
+	testing.expect(t, err == nil)
 }

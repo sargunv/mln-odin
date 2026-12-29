@@ -1,6 +1,6 @@
 # Thompson NFA goldens
 
-What regex-syntax 0.8.11 and regex-automata 0.4.18, the versions mln-rs's
+What regex-syntax 0.8.12 and regex-automata 0.4.19, the versions mln-rs's
 `Cargo.lock` pins, return for UTF-8 range sequences, look-around assertions
 and hand-built Thompson NFAs, read by `syntax_utf8_test.odin`
 (`port__utf8__sequences_match_the_crates`), `automata_util_look_test.odin`

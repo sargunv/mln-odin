@@ -1,5 +1,5 @@
 // Package regex searches text with regular expressions. It has the code of the
-// regex 1.13.1, regex-automata 0.4.18 and regex-syntax 0.8.11 crates (MIT or
+// regex 1.13.2, regex-automata 0.4.19 and regex-syntax 0.8.12 crates (MIT or
 // Apache-2.0) that one Pike VM engine and its Unicode tables need; those
 // crates' other engines, literal optimizations and regex sets are left out.
 //

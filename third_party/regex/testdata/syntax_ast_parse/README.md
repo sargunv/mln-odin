@@ -1,6 +1,6 @@
 # regex-syntax parser goldens
 
-What regex-syntax 0.8.11's AST parser, the version mln-rs's `Cargo.lock`
+What regex-syntax 0.8.12's AST parser, the version mln-rs's `Cargo.lock`
 pins, builds and reports for a corpus of patterns that reach the parser's
 paths `../syntax_ast`'s corpus leaves thin. `syntax_ast_parse_test.odin`
 (`port__ast__parse__asts_equal_the_crates` and

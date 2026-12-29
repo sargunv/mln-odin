@@ -2,7 +2,7 @@
 // PropList.txt, DerivedCoreProperties.txt, UnicodeData.txt and
 // emoji/emoji-data.txt, version 16.0.0, as
 // `ucd-generate property-bool ucd-16.0.0 --chars`
-// writes regex-syntax 0.8.11's src/unicode_tables/property_bool.rs. Do not edit.
+// writes regex-syntax 0.8.12's src/unicode_tables/property_bool.rs. Do not edit.
 package mln_third_party_regex
 
 // Each value's name and characters, sorted by name.

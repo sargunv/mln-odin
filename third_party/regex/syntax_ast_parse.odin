@@ -442,6 +442,7 @@ parse_parser_reset :: proc(self: ^Parse_Parser) {
 		line   = 1,
 		column = 1,
 	}
+	self.capture_index = 0
 	self.ignore_whitespace = self.initial_ignore_whitespace
 	support.destroy_all(self.comments[:], comment_destroy, self.allocator)
 	clear(&self.comments)
@@ -449,6 +450,9 @@ parse_parser_reset :: proc(self: ^Parse_Parser) {
 	clear(&self.stack_group)
 	support.destroy_all(self.stack_class[:], class_state_destroy, self.allocator)
 	clear(&self.stack_class)
+	support.destroy_all(self.capture_names[:], capture_name_destroy, self.allocator)
+	clear(&self.capture_names)
+	strings.builder_reset(&self.scratch)
 }
 
 // Frees the parser's state.
@@ -1091,7 +1095,7 @@ parser_i_parse :: proc(self: ^Parser_I) -> (ast_: Ast, err: Ast_Error) {
 // all of the comments found in the pattern.
 @(private = "file")
 parser_i_parse_with_comments :: proc(self: ^Parser_I) -> (wc: With_Comments, err: Ast_Error) {
-	assert(self.parser.pos.offset == 0, "parser can only be used once")
+	// Reset before reading parser state so a parser can be reused.
 	parse_parser_reset(self.parser)
 	a := self.parser.allocator
 	concat := Concat {

@@ -1,6 +1,6 @@
 # regex-syntax AST goldens
 
-What regex-syntax 0.8.11, the version mln-rs's `Cargo.lock` pins, builds
+What regex-syntax 0.8.12, the version mln-rs's `Cargo.lock` pins, builds
 and reports for a corpus of patterns, read by `syntax_ast_test.odin`:
 `port__ast__visitor__visit_traces_equal_the_crates`,
 `port__ast__error_kinds_display_as_the_crates` and
@@ -13,7 +13,7 @@ The corpus, each pattern with its parser options, once:
 | mln-rs's | The patterns of the regex plugin's tests and showcase, the bench, tools/c-abi-test and render-test filters. |
 | Hand-written | Every node, item, flag, escape, class form, set operation and repetition; whitespace mode with comments; octal and empty-min-range escapes; groups, classes and repetitions nested 1, 2, 10, 100, 249 and 250 deep (the default nest limit is 250); 120 nested set operations; a 300-way alternation, a 500-literal concatenation and a 200-item class; and malformed patterns for each parse error. |
 | regex-syntax's tests | The string literals that `src/ast/parse.rs`'s tests hand to `parser`, `parser_octal`, `parser_empty_min_range`, `parser_nest_limit` and `parser_ignore_whitespace`, with those options. |
-| regex's tests | Every `regex` of regex 1.13.1's `testdata/*.toml`. |
+| regex's tests | Every `regex` of regex 1.13.2's `testdata/*.toml`. |
 
 Formats (tab-separated; a string is `x` followed by the hex of its UTF-8
 bytes; a span is `offset,line,column-offset,line,column`; options are `-`, or

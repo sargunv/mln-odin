@@ -1,6 +1,6 @@
 # regex-syntax translator goldens
 
-What regex-syntax 0.8.11, the version mln-rs's `Cargo.lock` pins, builds or
+What regex-syntax 0.8.12, the version mln-rs's `Cargo.lock` pins, builds or
 reports when its `Parser` parses a pattern and translates it to its
 high-level IR, read by `syntax_hir_translate_test.odin`
 (`port__hir__translate__hirs_equal_the_crates`,
@@ -45,7 +45,7 @@ and repetitions under every option set, multi-line patterns for the error
 formatter (spans across lines, line number padding, `\r\n`, auxiliary spans,
 spans after a final line ending), every translator error, nest limits, huge
 counted repetitions and patterns too big to compile. Wherever the options are
-ones `regex::RegexBuilder` has, the oracle asserts that regex 1.13.1's
+ones `regex::RegexBuilder` has, the oracle asserts that regex 1.13.2's
 `Error::Syntax` text is regex-syntax's `Display`.
 
 ## Oracle

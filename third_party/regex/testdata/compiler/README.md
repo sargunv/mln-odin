@@ -1,6 +1,6 @@
 # Thompson compiler and meta builder goldens
 
-What regex-syntax 0.8.11 and regex-automata 0.4.18, the versions mln-rs's
+What regex-syntax 0.8.12 and regex-automata 0.4.19, the versions mln-rs's
 `Cargo.lock` pins, return when they compile patterns to forward Thompson NFAs
 and build meta regexes, read by `automata_nfa_thompson_compiler_test.odin`:
 `port__nfa__thompson__compiler__nfas_match_the_crates` (nfas.tsv),
@@ -44,7 +44,7 @@ lazy repetitions, literal alternations that take the literal trie path,
 classes of every UTF-8 length, looks, captures) and the patterns mln-rs
 compiles, each in every configuration; byte patterns in `b`; sets of
 patterns in `d` and `n`; size limits around what a few patterns need; then
-every test of regex 1.13.1's testdata/*.toml (its `regex`, with
+every test of regex 1.13.2's testdata/*.toml (its `regex`, with
 `case-insensitive` and `unicode = false` written as `(?i)` and `(?-u)`
 prefixes, `utf8 = false` in `b`, else `d`; `unescape` tests left out).
 Duplicate rows are written once.

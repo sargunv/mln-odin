@@ -1,6 +1,6 @@
 # regex goldens
 
-What regex 1.13.1 (with regex-syntax 0.8.11 and regex-automata 0.4.18, the
+What regex 1.13.2 (with regex-syntax 0.8.12 and regex-automata 0.4.19, the
 versions mln-rs's `Cargo.lock` pins, default features) returns, for the
 differential tests of this package.
 
@@ -39,7 +39,7 @@ The cases, in order, each once:
 
 | Cases | What they hold |
 | --- | --- |
-| regex's tests | Every test of regex 1.13.1's `testdata/*.toml` that a default `Regex` can express: one pattern; no `anchored`, `bounds`, `line-terminator` or `unescape`; `match-kind` leftmost-first and `search-kind` leftmost (or unset); not `utf8 = false` or `compiles = false`. `case-insensitive = true` and `unicode = false` become `(?i)` and `(?-u)` prefixes. |
+| regex's tests | Every test of regex 1.13.2's `testdata/*.toml` that a default `Regex` can express: one pattern; no `anchored`, `bounds`, `line-terminator` or `unescape`; `match-kind` leftmost-first and `search-kind` leftmost (or unset); not `utf8 = false` or `compiles = false`. `case-insensitive = true` and `unicode = false` become `(?i)` and `(?-u)` prefixes. |
 | mln-rs's patterns | The regex plugin's test patterns (`^I-\d+`, `Route (\d+)` with `US-$1`), the street-names probe's abbreviations (`\bStreet$` with `St`, …) over street names and its `(?i)` queries, tools/bench's `^[A-Z][a-z]+\s+(St\|Ave\|Blvd)$`, tools/c-abi-test's result-line pattern with its named groups over PASS, FAIL and IGNORE lines, and render-test filters over test ids. |
 
 Each case has a `match` row, then its `replace` rows. The templates of every

@@ -2,7 +2,7 @@
 #+private file
 package mln_third_party_regex
 
-// The results of the regex crate 1.13.1 are in testdata/replace.tsv: see
+// The results of the regex crate 1.13.2 are in testdata/replace.tsv: see
 // testdata/README.md.
 
 import "core:os"
@@ -101,7 +101,7 @@ read_rows :: proc(t: ^testing.T) -> (rows: []Row, ok: bool) {
 
 // Every replace.tsv row: `regex_is_match`, `regex_replace_all` with the
 // row's template, `regex_captures` then `captures_name` with the row's group
-// name, and `regex_make`'s result or error text, equal regex 1.13.1's results
+// name, and `regex_make`'s result or error text, equal regex 1.13.2's results
 // exactly.
 @(test)
 port__regex__string__replace_all_and_name_equal_the_crates :: proc(t: ^testing.T) {

@@ -2,7 +2,7 @@
 // ScriptExtensions.txt, Scripts.txt, PropertyAliases.txt and
 // PropertyValueAliases.txt, version 16.0.0, as
 // `ucd-generate script-extension ucd-16.0.0 --chars`
-// writes regex-syntax 0.8.11's src/unicode_tables/script_extension.rs. Do not edit.
+// writes regex-syntax 0.8.12's src/unicode_tables/script_extension.rs. Do not edit.
 package mln_third_party_regex
 
 // Each value's name and characters, sorted by name.

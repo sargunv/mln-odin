@@ -2,7 +2,7 @@
 // PropList.txt, DerivedCoreProperties.txt, UnicodeData.txt, emoji/emoji-data.txt,
 // PropertyAliases.txt and PropertyValueAliases.txt, version 16.0.0, as
 // `ucd-generate perl-word ucd-16.0.0 --chars`
-// writes regex-syntax 0.8.11's src/unicode_tables/perl_word.rs. Do not edit.
+// writes regex-syntax 0.8.12's src/unicode_tables/perl_word.rs. Do not edit.
 package mln_third_party_regex
 
 @(private, rodata)

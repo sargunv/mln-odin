@@ -224,11 +224,7 @@ core_search_slots :: proc(s: ^Strategy, input: ^Input, slots: []Non_Max_Usize) -
 		copy_match_to_slots(m, slots)
 		return m.pattern
 	}
-	// The Pike VM's slot table holds `slot_len` slots per state, so no more
-	// than that are passed. No capture state names a slot past `slot_len`, so
-	// the slots past it would keep their values in any case.
-	slot_len := group_info_slot_len(c.nfa.group_info)
-	return pike_vm_engine_search_slots(&c.pikevm, &cache.pikevm, input, slots[:min(len(slots), slot_len)])
+	return pike_vm_engine_search_slots(&c.pikevm, &cache.pikevm, input, slots)
 }
 
 // Sets the slots of the implicit group of the match's pattern to the offsets of

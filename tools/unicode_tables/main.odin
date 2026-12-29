@@ -28,7 +28,7 @@ and it writes, under the collection root <odin dir> (default: the `odin` directo
 	third_party/unicode_segmentation/tables_generated.odin     (as unicode-segmentation 1.14.0's)
 	third_party/regex/syntax_unicode_tables_generated.odin     (the types that the tables of the next share)
 	third_party/regex/syntax_unicode_tables_<module>_generated.odin
-	                                                           (as regex-syntax 0.8.11's, for each module that
+	                                                           (as regex-syntax 0.8.12's, for each module that
 	                                                           regex compiles)
 	support/unicode_tables_generated.odin                      (what support/unicode.odin looks up; the tool imports
 	                                                           `support`, so it doesn't compile without this file)
