@@ -288,7 +288,7 @@ check_imports :: proc(l: ^Lint, f: ^File) {
 			}
 		}
 		switch path {
-		case "core:os", "core:sys/posix", "core:thread", "core:dynlib":
+		case "core:os", "core:sys/posix", "core:thread", "core:dynlib", "core:c/libc":
 			if lib_code(f) &&
 			   f.pkg.key != "sys/platform" &&
 			   !strings.has_prefix(f.pkg.key, "tools/") &&

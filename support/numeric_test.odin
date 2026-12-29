@@ -3,7 +3,6 @@
 package mln_support
 
 import "base:intrinsics"
-import "core:c/libc"
 import "core:math"
 import "core:os"
 import "core:slice"
@@ -210,43 +209,43 @@ port_unary_f64 :: proc(name: string, x: f64) -> f64 {
 	case "cos":
 		return math.cos(x)
 	case "tan":
-		return libc.tan(x)
+		return tan(x)
 	case "asin":
-		return libc.asin(x)
+		return asin(x)
 	case "acos":
-		return libc.acos(x)
+		return acos(x)
 	case "atan":
-		return libc.atan(x)
+		return atan(x)
 	case "sinh":
-		return libc.sinh(x)
+		return sinh(x)
 	case "cosh":
-		return libc.cosh(x)
+		return cosh(x)
 	case "tanh":
-		return libc.tanh(x)
+		return tanh(x)
 	case "asinh":
-		return libc.asinh(x)
+		return asinh(x)
 	case "acosh":
-		return libc.acosh(x)
+		return acosh(x)
 	case "atanh":
-		return 0.5 * libc.log1p((2.0 * x) / (1.0 - x))
+		return 0.5 * log1p((2.0 * x) / (1.0 - x))
 	case "ln":
-		return libc.log(x)
+		return ln(x)
 	case "log2":
-		return libc.log2(x)
+		return log2(x)
 	case "log10":
-		return libc.log10(x)
+		return log10(x)
 	case "exp":
 		return math.exp(x)
 	case "exp2":
-		return libc.exp2(x)
+		return exp2(x)
 	case "exp_m1":
-		return libc.expm1(x)
+		return expm1(x)
 	case "ln_1p":
-		return libc.log1p(x)
+		return log1p(x)
 	case "sqrt":
 		return math.sqrt(x)
 	case "cbrt":
-		return libc.cbrt(x)
+		return cbrt(x)
 	case "floor":
 		return floor(x)
 	case "ceil":
@@ -280,43 +279,43 @@ port_unary_f32 :: proc(name: string, x: f32) -> f32 {
 	case "cos":
 		return math.cos(x)
 	case "tan":
-		return libc.tanf(x)
+		return tan(x)
 	case "asin":
-		return libc.asinf(x)
+		return asin(x)
 	case "acos":
-		return libc.acosf(x)
+		return acos(x)
 	case "atan":
-		return libc.atanf(x)
+		return atan(x)
 	case "sinh":
-		return libc.sinhf(x)
+		return sinh(x)
 	case "cosh":
-		return libc.coshf(x)
+		return cosh(x)
 	case "tanh":
-		return libc.tanhf(x)
+		return tanh(x)
 	case "asinh":
-		return libc.asinhf(x)
+		return asinh(x)
 	case "acosh":
-		return libc.acoshf(x)
+		return acosh(x)
 	case "atanh":
-		return 0.5 * libc.log1pf((2.0 * x) / (1.0 - x))
+		return 0.5 * log1p((2.0 * x) / (1.0 - x))
 	case "ln":
-		return libc.logf(x)
+		return ln(x)
 	case "log2":
-		return libc.log2f(x)
+		return log2(x)
 	case "log10":
-		return libc.log10f(x)
+		return log10(x)
 	case "exp":
 		return math.exp(x)
 	case "exp2":
-		return libc.exp2f(x)
+		return exp2(x)
 	case "exp_m1":
-		return libc.expm1f(x)
+		return expm1(x)
 	case "ln_1p":
-		return libc.log1pf(x)
+		return log1p(x)
 	case "sqrt":
 		return math.sqrt(x)
 	case "cbrt":
-		return libc.cbrtf(x)
+		return cbrt(x)
 	case "floor":
 		return floor(x)
 	case "ceil":
@@ -346,11 +345,11 @@ port_unary_f32 :: proc(name: string, x: f32) -> f32 {
 port_binary :: proc(name: string, x, y: $F) -> F {
 	switch name {
 	case "atan2":
-		when F == f64 {return libc.atan2(x, y)} else {return libc.atan2f(x, y)}
+		return atan2(x, y)
 	case "powf":
 		return math.pow(x, y)
 	case "hypot":
-		when F == f64 {return libc.hypot(x, y)} else {return libc.hypotf(x, y)}
+		return hypot(x, y)
 	case "copysign":
 		return math.copy_sign(x, y)
 	case "max":
@@ -366,13 +365,13 @@ port_binary :: proc(name: string, x, y: $F) -> F {
 	case "midpoint":
 		return midpoint(x, y)
 	case "log":
-		when F == f64 {return libc.log(x) / libc.log(y)} else {return libc.logf(x) / libc.logf(y)}
+		return ln(x) / ln(y)
 	}
 	return 0
 }
 
 // Hashes `name` over the oracle's inputs; with `core_math`, core:math's form of
-// a function that numeric.odin sends to libc.
+// a function that math.odin has.
 float_method_hash :: proc($F: typeid, name: string, core_math := false) -> (count: int, hash_: u64) {
 	ty := "f64" when F == f64 else "f32"
 	hash_ = FNV_OFFSET
@@ -478,7 +477,7 @@ float_method_hash :: proc($F: typeid, name: string, core_math := false) -> (coun
 	return
 }
 
-// core:math's own forms of the functions that numeric.odin sends to libc.
+// core:math's own forms of the functions that math.odin has.
 // lint: core-math (the test shows that these forms give other bits)
 core_math_unary :: proc(name: string, x: $F) -> F {
 	switch name {
@@ -582,8 +581,7 @@ port__numeric__float_methods_match_rust :: proc(t: ^testing.T) {
 	}
 }
 
-// Why numeric.odin sends these functions to libc: core:math's give other bits
-// on some of the same inputs.
+// Why math.odin has these functions: core:math's give other bits on some of the same inputs.
 @(test)
 port__numeric__banned_core_math_forms_differ_from_rust :: proc(t: ^testing.T) {
 	testkit.begin(t)

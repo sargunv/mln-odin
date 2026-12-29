@@ -1,6 +1,5 @@
 package mln_engine
 
-import "core:c/libc"
 import "core:math"
 import mln_style "mln:style"
 import "mln:support"
@@ -99,13 +98,13 @@ tile_zoom_function_make :: proc(
 	pitch_tile_loading_behavior :=
 		2.0 *
 		((MAX_ZOOM_LEVELS_ON_SCREEN - 1.0) /
-					libc.log2(
+					support.log2(
 						math.cos(mln_style.deg2rad(MAX_MERCATOR_HORIZON_ANGLE_DEGREES - camera_vertical_fov_degrees)) /
 						math.cos(mln_style.deg2rad(MAX_MERCATOR_HORIZON_ANGLE_DEGREES)),
 					) -
 				1.0)
 	tile_count_pitch0 := 2.0 * integral_of_cos_x_by_p(pitch_tile_loading_behavior - 1.0, 0.0, half_fov)
-	center_pitch := libc.acos(support.min_num(1.0, distance_z / distance_to_center_3d))
+	center_pitch := support.acos(support.min_num(1.0, distance_z / distance_to_center_3d))
 	highest_pitch := support.min_num(mln_style.deg2rad(MAX_MERCATOR_HORIZON_ANGLE_DEGREES), center_pitch + half_fov)
 	lowest_pitch := support.min_num(highest_pitch, center_pitch - half_fov)
 	tile_count := integral_of_cos_x_by_p(pitch_tile_loading_behavior - 1.0, lowest_pitch, highest_pitch)
@@ -116,7 +115,7 @@ tile_zoom_function_make :: proc(
 		distance_to_center_3d = distance_to_center_3d,
 		pitch_tile_loading_behavior = pitch_tile_loading_behavior,
 		fov_scale = support.max_num(0.5, math.cos(half_fov)),
-		budget = libc.log2(support.max_num(1.0, tile_count / tile_count_pitch0 / TILE_COUNT_MAX_MIN_RATIO)) / 2.0,
+		budget = support.log2(support.max_num(1.0, tile_count / tile_count_pitch0 / TILE_COUNT_MAX_MIN_RATIO)) / 2.0,
 	}
 }
 
@@ -124,8 +123,8 @@ tile_zoom_function_make :: proc(
 // the camera along the ground calls for, unrounded.
 @(private, require_results)
 tile_zoom_function_called_for :: proc(self: ^Tile_Zoom_Function, distance_to_tile_2d: f64) -> f64 {
-	this_tile_pitch := libc.atan2(distance_to_tile_2d, self.distance_z)
-	distance_to_tile_3d := libc.hypot(distance_to_tile_2d, self.distance_z)
+	this_tile_pitch := support.atan2(distance_to_tile_2d, self.distance_z)
+	distance_to_tile_3d := support.hypot(distance_to_tile_2d, self.distance_z)
 	return(
 		self.requested_center_zoom +
 		tile_zoom_function_perspective_offset(self, distance_to_tile_3d, math.cos(this_tile_pitch)) \
@@ -143,8 +142,8 @@ tile_zoom_function_perspective_offset :: proc(
 	cos_incidence: f64,
 ) -> f64 {
 	return(
-		libc.log2(self.distance_to_center_3d / distance_to_tile_3d / self.fov_scale) +
-		self.pitch_tile_loading_behavior * libc.log2(cos_incidence) / 2.0 -
+		support.log2(self.distance_to_center_3d / distance_to_tile_3d / self.fov_scale) +
+		self.pitch_tile_loading_behavior * support.log2(cos_incidence) / 2.0 -
 		self.budget \
 	)
 }

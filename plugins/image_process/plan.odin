@@ -1,6 +1,5 @@
 package mln_plugins_image_process
 
-import "core:c/libc"
 import "core:math"
 import "core:slice"
 import "core:strings"
@@ -555,7 +554,7 @@ encode_gradient :: proc(kind: Evaluated_Gradient, logical: [2]f32) -> (a, b, d: 
 		center := gradient.center
 		return {OP_GRADIENT, 0.0, 0.0, 0.0}, {per_px.x, per_px.y, 0.0, 0.0}, {center.x, center.y, 0.0, 0.0}
 	case Evaluated_Gradient_Radial:
-		farthest := libc.hypotf(half[0] + abs(gradient.center.x), half[1] + abs(gradient.center.y))
+		farthest := support.hypot(half[0] + abs(gradient.center.x), half[1] + abs(gradient.center.y))
 		extent := support.max_num(gradient.radius.? or_else farthest, math.F32_MIN)
 		center := gradient.center
 		return {OP_GRADIENT, 1.0, 0.0, 0.0}, {0.0, 0.0, 1.0 / extent, 0.0}, {center.x, center.y, 0.0, 0.0}
@@ -582,8 +581,8 @@ encode_noise :: proc(size, amount, speed: f32, anchor: Noise_Anchor, params: ^Fr
 	switch v in anchor {
 	case Noise_Anchor_Adaptive:
 		// Shader `world` is in camera-relative logical pixels at `params.zoom`.
-		scale := libc.exp2(zoom_floor - params.zoom) / feature
-		origin_scale := 512.0 * libc.exp2(zoom_floor) / feature
+		scale := support.exp2(zoom_floor - params.zoom) / feature
+		origin_scale := 512.0 * support.exp2(zoom_floor) / feature
 		origin := params.origin_world * origin_scale
 		c := wrap(origin + travel_a)
 		f := wrap(origin * 2.0 + travel_a)
@@ -594,8 +593,8 @@ encode_noise :: proc(size, amount, speed: f32, anchor: Noise_Anchor, params: ^Fr
 		f2 := wrap(origin * 2.0 + travel_b)
 		return {OP_NOISE_ADAPTIVE_MOVING, amount, fade, f32(scale)}, {c.x, c.y, f.x, f.y}, {c2.x, c2.y, f2.x, f2.y}
 	case Noise_Anchor_Map:
-		scale := libc.exp2(v.reference_zoom - params.zoom) / feature
-		origin_scale := 512.0 * libc.exp2(v.reference_zoom) / feature
+		scale := support.exp2(v.reference_zoom - params.zoom) / feature
+		origin_scale := 512.0 * support.exp2(v.reference_zoom) / feature
 		origin := params.origin_world * origin_scale
 		first := wrap(origin + travel_a)
 		second := wrap(origin + travel_b)

@@ -1,6 +1,5 @@
 package mln_engine
 
-import "core:c/libc"
 import "core:math"
 import "core:time"
 import mln_style "mln:style"
@@ -110,7 +109,7 @@ flight_solve :: proc(
 	case Ground_Path_Endpoint:
 		u1 = 0.0
 	case Ground_Path_Plane:
-		u1 = libc.hypot(ground.end.x - ground.start.x, ground.end.y - ground.start.y)
+		u1 = support.hypot(ground.end.x - ground.start.x, ground.end.y - ground.start.y)
 	case Ground_Path_Globe:
 		is_globe = true
 		u1 = surface_distance(path, state)
@@ -143,14 +142,14 @@ flight_solve :: proc(
 	rho2 := rho * rho
 	r :: proc(sign, w, w0, w1, u1, rho2: f64) -> f64 {
 		b := (w1 * w1 - w0 * w0 + sign * rho2 * rho2 * u1 * u1) / (2.0 * w * rho2 * u1)
-		return libc.log(math.sqrt(b * b + 1.0) - b)
+		return support.ln(math.sqrt(b * b + 1.0) - b)
 	}
 	r0, r1 := math.INF_F64, math.INF_F64
 	if u1 != 0.0 {
 		r0, r1 = r(1.0, w0, w0, w1, u1, rho2), r(-1.0, w1, w0, w1, u1, rho2)
 	}
 	close := abs(u1) < 1e-6 || !support.is_finite(r0) || !support.is_finite(r1)
-	total_s := abs(libc.log(w1 / w0)) / rho if close else (r1 - r0) / rho
+	total_s := abs(support.ln(w1 / w0)) / rho if close else (r1 - r0) / rho
 
 	if given, ok := animation.duration.?; ok {
 		duration = given
@@ -167,7 +166,7 @@ flight_solve :: proc(
 
 	has_arc_apex := !linear && !close && r0 < 0.0 && r1 > 0.0
 	if has_arc_apex {
-		apex_apparent_zoom = path.start_zoom + Apparent_Zoom(scale_zoom(1.0 / libc.cosh(r0)))
+		apex_apparent_zoom = path.start_zoom + Apparent_Zoom(scale_zoom(1.0 / support.cosh(r0)))
 	} else {
 		apex_apparent_zoom = support.min_num(path.start_zoom, path.end_zoom)
 	}
@@ -181,7 +180,9 @@ flight_solve :: proc(
 				abs(mln_style.wrap(path.from.bearing - locked, -math.PI, math.PI)) > 1e-6 ||
 				abs(mln_style.wrap(path.to.bearing - locked, -math.PI, math.PI)) > 1e-6
 			if rotates {
-				d := libc.acosh(support.max_num(libc.cosh(r0) / zoom_scale(f64(path.start_zoom - threshold)), 1.0))
+				d := support.acosh(
+					support.max_num(support.cosh(r0) / zoom_scale(f64(path.start_zoom - threshold)), 1.0),
+				)
 				lock = Bearing_Lock {
 					enter  = support.clamp_nan((-r0 - d) / (rho * total_s), 0.0, 1.0),
 					exit   = support.clamp_nan((-r0 + d) / (rho * total_s), 0.0, 1.0),
@@ -212,7 +213,7 @@ flight_along :: proc(self: ^Flight, t: f64) -> f64 {
 	}
 	return(
 		self.span *
-		(libc.cosh(self.r0) * libc.tanh(self.r0 + self.rho * (t * self.length)) - libc.sinh(self.r0)) /
+		(support.cosh(self.r0) * support.tanh(self.r0 + self.rho * (t * self.length)) - support.sinh(self.r0)) /
 		(self.rho * self.rho) /
 		self.distance \
 	)
@@ -281,7 +282,9 @@ path_sample :: proc(self: ^Path, state: ^Transform_State, t: f64) -> Keyframe {
 	if has_flight && !flight.linear && !flight.close {
 		apparent =
 			self.start_zoom +
-			Apparent_Zoom(scale_zoom(libc.cosh(flight.r0 + flight.rho * (t * flight.length)) / libc.cosh(flight.r0)))
+			Apparent_Zoom(
+				scale_zoom(support.cosh(flight.r0 + flight.rho * (t * flight.length)) / support.cosh(flight.r0)),
+			)
 	} else {
 		apparent = interpolate(self.start_zoom, self.end_zoom, t)
 	}

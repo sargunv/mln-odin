@@ -1,10 +1,10 @@
 package mln_builtins
 
-import "core:c/libc"
 import "core:math"
 import "core:strings"
 import mln_engine "mln:engine"
 import mln_style "mln:style"
+import "mln:support"
 import glam "mln:third_party/glam"
 
 // A bucket's vertices after a placement: each run's opacity, and where its
@@ -516,7 +516,7 @@ shown_lay_out_variable_anchors :: proc(
 		translation    = translation,
 		alignment      = alignment,
 		text_size      = symbol_size_binder_evaluate_for_zoom(&bucket.text_size_binder, mln_engine.view_zoom(view)),
-		tile_scale     = f32(libc.exp2(mln_engine.view_zoom(view) - f64(tile.overscaled_id.overscaled_z))),
+		tile_scale     = f32(support.exp2(mln_engine.view_zoom(view) - f64(tile.overscaled_id.overscaled_z))),
 		label_plane    = label_plane_projector_make(
 			tile_projector,
 			heights,
@@ -813,7 +813,7 @@ anchor_shift_of :: proc(
 		elevation := label_plane_projector_elevation(&label_plane, tile_anchor)
 		east := label_plane_projector_project_at(&label_plane, tile_anchor + {1, 0}, elevation).point
 		to_east := east - projected_anchor
-		angle := libc.atanf(to_east.y / to_east.x) + (math.PI if to_east.x < 0.0 else 0.0)
+		angle := support.atan(to_east.y / to_east.x) + (math.PI if to_east.x < 0.0 else 0.0)
 		return projected_anchor + glam.vec2_rotate(glam.vec2_from_angle(angle), shift), true
 	}
 	return projected_anchor + shift, true

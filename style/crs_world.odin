@@ -5,7 +5,6 @@ package mln_style
 // Web Mercator, or the coordinate reference system of a registered projection.
 
 import "base:runtime"
-import "core:c/libc"
 import "core:math"
 import "core:slice"
 import "core:strings"
@@ -49,7 +48,7 @@ ground_frame_is_finite :: proc(self: Ground_Frame) -> bool {
 // `self.north`.
 @(require_results)
 ground_frame_north_azimuth_deg :: proc(self: Ground_Frame) -> f64 {
-	return wrap_degrees_signed(math.to_degrees(libc.atan2(self.north[0], -self.north[1])))
+	return wrap_degrees_signed(math.to_degrees(support.atan2(self.north[0], -self.north[1])))
 }
 
 // Clockwise angle in degrees in `(-180, 180]` from world-up `(0, -1)` to
@@ -63,7 +62,7 @@ ground_frame_north_azimuth_deg :: proc(self: Ground_Frame) -> f64 {
 ground_frame_grid_azimuth_deg :: proc(self: Ground_Frame, heading_deg: f64) -> f64 {
 	sin_h, cos_h := support.sin_cos(math.to_radians(heading_deg))
 	d := self.east * sin_h + self.north * cos_h
-	return wrap_degrees_signed(math.to_degrees(libc.atan2(d.x, -d.y)))
+	return wrap_degrees_signed(math.to_degrees(support.atan2(d.x, -d.y)))
 }
 
 // The local ground frame at one point of a `World_Mapping`.
@@ -195,7 +194,7 @@ frame_from_samples :: proc(
 		}
 	case Distance_Metric_Planar:
 		unit :: proc(v: [2]f64, extent_meters: f64) -> [2]f64 {
-			return v * (1.0 / (libc.hypot(v[0], v[1]) * extent_meters))
+			return v * (1.0 / (support.hypot(v[0], v[1]) * extent_meters))
 		}
 		frame := Ground_Frame {
 			east  = unit(along_east, extent_meters),
@@ -753,7 +752,7 @@ world_mapping_ground_meters_per_world_unit :: proc(self: ^World_Mapping, coord: 
 	case Distance_Metric_Planar:
 		return world_mapping_world_extent_meters(self)
 	case Distance_Metric_Spherical:
-		length := libc.hypot(step[0], step[1])
+		length := support.hypot(step[0], step[1])
 		if !support.is_finite(length) || length == 0.0 {
 			return math.nan_f64()
 		}
@@ -1094,7 +1093,7 @@ ground_distance :: proc(a, b: Crs_Lat_Lng, radius_m: f64) -> f64 {
 		math.cos(lat_a) * math.cos(lat_b) * support.powi(math.sin(half_longitude), 2)
 	chord := math.sqrt(haversine)
 	// Rounding can take it past 1; a NaN stays NaN.
-	return 2.0 * radius_m * libc.asin(1.0 if chord > 1.0 else chord)
+	return 2.0 * radius_m * support.asin(1.0 if chord > 1.0 else chord)
 }
 
 // `latitude` within Web Mercator's limit, past which Mercator puts every
@@ -1116,14 +1115,14 @@ mercator_meters_per_world_unit :: proc(latitude: f64) -> f64 {
 // finite at the poles.
 @(private = "file")
 mercator_north :: proc(latitude: f64) -> f64 {
-	return libc.asinh(libc.tan(deg2rad(latitude)))
+	return support.asinh(support.tan(deg2rad(latitude)))
 }
 
 // The latitude in degrees that Web Mercator puts `north` of the equator, in
 // a world 2π wide: the inverse of `mercator_north`.
 @(private = "file")
 mercator_latitude_at :: proc(north: f64) -> f64 {
-	return rad2deg(libc.atan(libc.sinh(north)))
+	return rad2deg(support.atan(support.sinh(north)))
 }
 
 // Web Mercator's places of `coords` into `places`, each latitude through

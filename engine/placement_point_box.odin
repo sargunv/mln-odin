@@ -4,7 +4,6 @@ package mln_engine
 // primitives used by placement participants (`Dynamic_Placement` and built-in
 // `symbol` placement).
 
-import "core:c/libc"
 import "core:math"
 import "core:math/linalg"
 import mln_style "mln:style"
@@ -280,7 +279,7 @@ project_point_box :: proc(
 	if params.rotate_with_map && !params.pitch_with_map {
 		east := project_anchor(index, projector, {params.anchor.x + 1.0, params.anchor.y}, params.elevation)
 		d := east.point - projected_anchor.point
-		angle := libc.atan2f(d.y, d.x)
+		angle := support.atan2(d.y, d.x)
 		sin, cos := support.sin_cos(angle)
 		vec_east = {cos, sin}
 		vec_south = {-sin, cos}

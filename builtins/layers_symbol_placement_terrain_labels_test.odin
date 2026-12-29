@@ -3,8 +3,6 @@
 package mln_builtins
 
 // feature: bench
-@(require) import "core:c/libc"
-// feature: bench
 @(require) import "core:math"
 @(require) import "core:math/linalg"
 // feature: bench
@@ -247,7 +245,7 @@ when mln_engine.FEATURE_BENCH {
 			heights         = heights,
 			translation     = {},
 			pixel_ratio     = pixel_ratio,
-			scale           = f32(libc.exp2(f64(zoom) - f64(tile.overscaled_z))),
+			scale           = f32(support.exp2(f64(zoom) - f64(tile.overscaled_z))),
 			pitch_factor    = f32(
 				math.cos(mln_engine.view_pitch(&view)) * mln_engine.view_camera_to_center_distance(&view),
 			),

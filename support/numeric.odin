@@ -12,11 +12,9 @@ import "core:sys/llvm"
 // What to call for the rest:
 // - core:math has the right `sqrt`, `sin`, `cos`, `pow`, `exp`, `mod`,
 //   `to_degrees`, `to_radians` and `copy_sign`.
-// - core:c/libc has `log`, `log2`, `log10`, `exp2`, `expm1`, `log1p`, `tan`,
-//   `asin`, `acos`, `atan`, `atan2`, `sinh`, `cosh`, `tanh`, `asinh`, `acosh`,
-//   `hypot`, `cbrt` and their `f32` forms (`libc.tanf`): core:math's give other
-//   bits. A logarithm to base `b` is `libc.log(x) / libc.log(b)`, and `atanh`
-//   is `0.5 * libc.log1p((2 * x) / (1 - x))`.
+// - math.odin has the logarithms, `exp2`, `expm1`, `tan`, the inverse and
+//   hyperbolic functions, `hypot`, `cbrt` and `fmod`: core:math's give other
+//   bits.
 // - `a * b + c` with one rounding is `intrinsics.fused_mul_add`; core:math's
 //   `fmuladd` may round twice.
 // - The sine and the cosine of one argument are `sin_cos` below.

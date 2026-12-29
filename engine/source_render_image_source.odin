@@ -2,7 +2,6 @@ package mln_engine
 
 import "base:intrinsics"
 import "base:runtime"
-import "core:c/libc"
 import "core:math"
 import "core:math/linalg"
 import "core:slice"
@@ -547,7 +546,10 @@ cached_image_geometry_project :: proc(
 	// quad, as deep as a tile id goes.
 	size := ne_point - sw_point
 	d_max := support.max_num(size.x, size.y)
-	zoom := support.saturating_cast(u8, support.clamp_nan(support.floor(-libc.log2(d_max)), 0.0, f64(MAX_TILE_ZOOM)))
+	zoom := support.saturating_cast(
+		u8,
+		support.clamp_nan(support.floor(-support.log2(d_max)), 0.0, f64(MAX_TILE_ZOOM)),
+	)
 
 	return {
 		world = mln_style.world_mapping_clone(world),
@@ -881,7 +883,7 @@ render_image_source_update :: proc(
 
 	// Only enable if the long side of the image is > 2 pixels. Resulting
 	// in a display of at least 2 x 1 px image
-	self.base.enabled = projected.d_max * libc.exp2(view_zoom(view)) * mln_style.TILE_SIZE_D > 2.0
+	self.base.enabled = projected.d_max * support.exp2(view_zoom(view)) * mln_style.TILE_SIZE_D > 2.0
 	if !self.base.enabled {
 		return
 	}

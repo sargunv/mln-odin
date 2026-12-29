@@ -2,7 +2,6 @@
 #+private file
 package mln_third_party_geo_straight_skeleton
 
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:os"
@@ -11,6 +10,7 @@ import "core:strconv"
 import "core:strings"
 import "core:testing"
 
+import "mln:support"
 import "mln:support/testkit"
 
 // At most this many mismatching cases are reported per test.
@@ -928,7 +928,7 @@ road :: proc(n: int, seed: u64) -> [][2]f64 {
 		a := center[max(i - 1, 0)]
 		b := center[min(i + 1, len(center) - 1)]
 		d := b - a
-		l := libc.hypot(d[0], d[1])
+		l := support.hypot(d[0], d[1])
 		nrm := [2]f64{-d[1] / l * 1.5, d[0] / l * 1.5}
 		append(&left, center[i] + nrm)
 		append(&right, center[i] - nrm)

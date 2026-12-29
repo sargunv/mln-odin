@@ -49,13 +49,13 @@ Rules (id: what it checks, where):
 	                  receiver_recv_timeout (library and test code)
 	darwin-import     core:sys/darwin* and vendor:darwin* only in `_darwin` files,
 	                  `#+build darwin` test files and sys/darwin (all code)
-	system-import     core:os, core:sys/posix, core:thread and core:dynlib only in
-	                  sys/platform and in files of one system (library code outside tools)
+	system-import     core:os, core:sys/posix, core:thread, core:dynlib and core:c/libc only
+	                  in sys/platform and in files of one system (library code outside tools)
 	import-alias      `mln:` imports aliased to the package's crate name; support, testkit
 	                  and the sys packages unaliased (all code)
 	float-to-int      no conversion of a float to an integer type but through
 	                  support.saturating_cast; floats are recognized from literals,
-	                  declarations, conversions, core:math and libc results, and fields
+	                  declarations, conversions, core:math and support results, and fields
 	                  of values whose declared type the lint can follow (library and
 	                  test code)
 	core-math         no core:math ln, log, log2, log10, exp2, log1p, atan, atan2, tan,

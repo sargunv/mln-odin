@@ -4,7 +4,6 @@ package mln_tools_render_test
 // test's features with its expected features.
 
 import "base:runtime"
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:os"
@@ -254,7 +253,7 @@ strip_precision :: proc(n: f64) -> f64 {
 	if n == 0.0 {
 		return n
 	}
-	multiplier := math.pow(f64(10.0), support.max_num(6.0 - support.ceil(libc.log10(abs(n))), 0.0))
+	multiplier := math.pow(f64(10.0), support.max_num(6.0 - support.ceil(support.log10(abs(n))), 0.0))
 	once := support.floor(n * multiplier) / multiplier
 	return support.floor(once * multiplier) / multiplier
 }

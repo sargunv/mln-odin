@@ -1,6 +1,5 @@
 package mln_plugins_projections
 
-import "core:c/libc"
 import "core:math"
 import mln_plugin "mln:plugin_sdk"
 import "mln:support"
@@ -71,7 +70,7 @@ epsg3413_plugin_make :: proc() -> Epsg3413_Plugin {
 @(private = "file")
 snyder_t :: proc(e: f64, latitude: f64) -> f64 {
 	e_sin := e * math.sin(latitude)
-	return libc.tan(math.PI / 4 - latitude / 2.0) / math.pow((1.0 - e_sin) / (1.0 + e_sin), e / 2.0)
+	return support.tan(math.PI / 4 - latitude / 2.0) / math.pow((1.0 - e_sin) / (1.0 + e_sin), e / 2.0)
 }
 
 // The type of `Epsg3413_Plugin`, which `register` adds. It owns nothing, so
@@ -123,9 +122,9 @@ epsg3413_plugin_inverse :: proc(
 		return {}, false
 	}
 	a, b, c, d := plugin.series[0], plugin.series[1], plugin.series[2], plugin.series[3]
-	chi := math.PI / 2 - 2.0 * libc.atan(libc.hypot(point.x, point.y) / plugin.rho_per_t)
+	chi := math.PI / 2 - 2.0 * support.atan(support.hypot(point.x, point.y) / plugin.rho_per_t)
 	latitude :=
 		chi + a * math.sin(2.0 * chi) + b * math.sin(4.0 * chi) + c * math.sin(6.0 * chi) + d * math.sin(8.0 * chi)
-	longitude := CENTRAL_MERIDIAN + math.to_degrees(libc.atan2(point.x, -point.y))
+	longitude := CENTRAL_MERIDIAN + math.to_degrees(support.atan2(point.x, -point.y))
 	return mln_plugin.Lat_Lng{math.to_degrees(latitude), support.rem_euclid(longitude + 180.0, 360.0) - 180.0}, true
 }

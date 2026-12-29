@@ -2,7 +2,6 @@
 #+private file
 package mln_engine
 
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:math/linalg"
@@ -780,9 +779,9 @@ random_params :: proc(r: ^Rng, projection: View_Projection) -> View_Params {
 		pose.center_altitude = rng_f64(r, -300.0, 4000.0)
 	}
 	if rng_below(r, 2) == 0 {
-		pose.scale = libc.exp2(rng_f64(r, -1.0, 5.0))
+		pose.scale = support.exp2(rng_f64(r, -1.0, 5.0))
 	} else {
-		pose.scale = libc.exp2(rng_f64(r, -1.0, 18.0))
+		pose.scale = support.exp2(rng_f64(r, -1.0, 18.0))
 	}
 	if rng_below(r, 3) != 0 {
 		pose.bearing = rng_f64(r, -3.2, 3.2)
@@ -926,7 +925,7 @@ ask :: proc(r: ^Rng, h: ^[Function]Hash, projection: View_Projection) {
 		edge = -1.0,
 	}
 	hills.height = rng_f64(r, 0.0, 6000.0)
-	hills.waves = libc.exp2(rng_f64(r, 0.0, 12.0))
+	hills.waves = support.exp2(rng_f64(r, 0.0, 12.0))
 	if rng_below(r, 3) == 0 {
 		hills.edge = rng_f64(r, 0.0, 1.0)
 	}
@@ -1224,7 +1223,7 @@ port__camera_fit__a_box_with_under_a_pixel_of_ground_fits_nothing :: proc(t: ^te
 	view_ := view_make(params)
 	defer view_destroy(&view_)
 	frame := flat_camera_frame_from_view(&view_)
-	horizon := frame.d * libc.tan(max_mercator_horizon_angle() - 1.1) * 0.95
+	horizon := frame.d * support.tan(max_mercator_horizon_angle() - 1.1) * 0.95
 	limit := support.min_num(horizon, frame.d * (4.0 * frame.cos_p) / (4.0 * frame.sin_p + 1.0))
 	covered := [2]int{}
 	for step in 0 ..< 60 {

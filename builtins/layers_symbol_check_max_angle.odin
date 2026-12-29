@@ -1,9 +1,9 @@
 package mln_builtins
 
-import "core:c/libc"
 import queue "core:container/queue"
 import "core:math/linalg"
 import mln_style "mln:style"
+import "mln:support"
 
 // Whether a label of `label_length` centered on `anchor` fits on `line`
 // with the line turning by at most `max_angle` radians within any stretch
@@ -50,7 +50,7 @@ check_max_angle :: proc(
 			if distance >= half_length {
 				return true
 			}
-			turn := abs(libc.atan2f(linalg.cross(previous, direction), linalg.dot(previous, direction)))
+			turn := abs(support.atan2(linalg.cross(previous, direction), linalg.dot(previous, direction)))
 			queue.push_back(&corners, Corner{distance, turn})
 			window_turn += turn
 			for queue.len(corners) > 0 {

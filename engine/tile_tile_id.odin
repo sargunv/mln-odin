@@ -1,6 +1,5 @@
 package mln_engine
 
-import "core:c/libc"
 import "core:fmt"
 import "core:slice"
 import "core:strings"
@@ -280,7 +279,10 @@ unwrapped_tile_id_overscale_to :: proc(id: Unwrapped_Tile_ID, overscaled_z: u8) 
 
 @(require_results)
 unwrapped_tile_id_pixels_to_tile_units :: proc(id: Unwrapped_Tile_ID, pixel_value: f32, zoom: f32) -> f32 {
-	return pixel_value * (f32(mln_style.EXTENT) / (f32(mln_style.TILE_SIZE) * libc.exp2f(zoom - f32(id.canonical.z))))
+	return(
+		pixel_value *
+		(f32(mln_style.EXTENT) / (f32(mln_style.TILE_SIZE) * support.exp2(zoom - f32(id.canonical.z)))) \
+	)
 }
 
 // This tile shifted east by `wrap_delta` world copies.

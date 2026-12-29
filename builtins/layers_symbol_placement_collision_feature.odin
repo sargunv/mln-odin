@@ -1,6 +1,5 @@
 package mln_builtins
 
-import "core:c/libc"
 import "core:math/linalg"
 import mln_engine "mln:engine"
 import mln_style "mln:style"
@@ -277,7 +276,7 @@ line_circles :: proc(along_line: Along_Line, anchor: ^Anchor, length, diameter: 
 	// down.
 	padding_circles := support.saturating_cast(
 		i32,
-		support.floor(f32(label_circles) * (1.0 + 0.4 * libc.log2f(overscaling)) / 2.0),
+		support.floor(f32(label_circles) * (1.0 + 0.4 * support.log2(overscaling)) / 2.0),
 	)
 
 	// The circles' centers, as distances along the line from the anchor. The

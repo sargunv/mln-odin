@@ -1,6 +1,5 @@
 package mln_engine
 
-import "core:c/libc"
 import mln_style "mln:style"
 import "mln:support"
 
@@ -20,20 +19,20 @@ tile_coordinate_from_lat_lng :: proc(
 	lat_lng: ^mln_style.Lat_Lng,
 	world: ^mln_style.World_Mapping,
 ) -> Tile_Coordinate {
-	scale := libc.exp2(zoom)
+	scale := support.exp2(zoom)
 	p := mln_style.world_mapping_world_from_lat_lng(world, lat_lng)
 	return Tile_Coordinate{p = p * scale, z = zoom}
 }
 
 @(private, require_results)
 tile_coordinate_zoom_to :: proc(self: ^Tile_Coordinate, zoom: f64) -> Tile_Coordinate {
-	scale_diff := libc.exp2(zoom - self.z)
+	scale_diff := support.exp2(zoom - self.z)
 	return Tile_Coordinate{p = self.p * scale_diff, z = zoom}
 }
 
 @(require_results)
 tile_coordinate_to_geometry_coordinate :: proc(tile_id: Unwrapped_Tile_ID, point: ^Tile_Coordinate_Point) -> [2]i16 {
-	scale := libc.exp2(f64(tile_id.canonical.z))
+	scale := support.exp2(f64(tile_id.canonical.z))
 	coordinate := Tile_Coordinate {
 		p = point^,
 		z = 0.0,

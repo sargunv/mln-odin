@@ -9,12 +9,12 @@ package mln_third_party_read_fonts
 // two axis index lists (testdata/varc-01/README.md).
 
 import "base:intrinsics"
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:os"
 import "core:strings"
 import "core:testing"
+import "mln:support"
 import "mln:support/testkit"
 import font_types "mln:third_party/font_types"
 
@@ -1428,7 +1428,7 @@ port__tables__varc__tests__decomposed_skew_to_matrix :: proc(t: ^testing.T) {
 	transform.skew_y = skew_y
 	testing.expect_value(
 		t,
-		[6]f32{1.0, round6(libc.tanf(skew_y * PI)), round6(libc.tanf(-skew_x * PI)), 1.0, 0.0, 0.0},
+		[6]f32{1.0, round6(support.tan(skew_y * PI)), round6(support.tan(-skew_x * PI)), 1.0, 0.0, 0.0},
 		rounded_elements(transform),
 	)
 }

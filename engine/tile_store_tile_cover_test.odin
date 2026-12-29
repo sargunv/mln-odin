@@ -3,7 +3,6 @@
 package mln_engine
 
 import "base:intrinsics"
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:math/linalg"
@@ -357,7 +356,7 @@ tile_store__tile_cover__tests__a_cover_holds_the_tiles_that_touch_the_view_when_
 ) {
 	testkit.begin(t)
 	// Row 1's middle at zoom 2.
-	row_1 := math.to_degrees(libc.atan(libc.sinh(f64(math.PI) / 4.0)))
+	row_1 := math.to_degrees(support.atan(support.sinh(f64(math.PI) / 4.0)))
 	one_tile: [9]Overscaled_Tile_ID
 	for x in u32(0) ..< 3 {
 		for y in u32(0) ..< 3 {
@@ -1081,7 +1080,7 @@ tile_store__tile_cover__tests__the_globe_cover_of_a_source_falls_off_from_the_ma
 		covering_zoom := covering_zoom_level(case_.zoom, case_.raster, case_.tile_size)
 		ideal_zoom := u8(min(i32(case_.max_zoom), covering_zoom))
 		parameters := by_size(&transform_)
-		parameters.requested_zoom = case_.zoom + libc.log2(512.0 / f64(case_.tile_size))
+		parameters.requested_zoom = case_.zoom + support.log2(512.0 / f64(case_.tile_size))
 		parameters.round_zoom = case_.raster
 		tiles := cover_of(
 			&parameters,
@@ -1177,7 +1176,7 @@ source_cover :: proc(
 	zoom := view_zoom(&transform_.state.view)
 	desired := u8(max(covering_zoom_level(zoom, false, options.tile_size), 0))
 	parameters = by_size(transform_)
-	parameters.requested_zoom = zoom + libc.log2(512.0 / f64(options.tile_size))
+	parameters.requested_zoom = zoom + support.log2(512.0 / f64(options.tile_size))
 	range = mln_style.Range(u8) {
 		min = options.min_zoom,
 		max = options.max_zoom,

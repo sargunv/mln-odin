@@ -2,7 +2,6 @@
 #+private file
 package mln_engine
 
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:slice"
@@ -1043,7 +1042,7 @@ port__query__feature_index__tiles_that_hold_lines_match_rust :: proc(t: ^testing
 		defer free_all(context.temp_allocator)
 		longitude := rng_f64(&r, -181.0, 181.0)
 		latitude := rng_f64(&r, -86.0, 86.0)
-		reach := libc.exp2(rng_f64(&r, -14.0, 7.0))
+		reach := support.exp2(rng_f64(&r, -14.0, 7.0))
 		points := make([dynamic][2]f64, context.temp_allocator)
 		count := rng_below(&r, 4)
 		for _ in 0 ..< count {

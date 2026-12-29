@@ -6,7 +6,6 @@ package mln_plugins_projections
 // (testdata/README.md), and tests of `register` and of who owns a planar
 // plugin's name.
 
-import "core:c/libc"
 import "core:math"
 import "core:os"
 import "core:strconv"
@@ -48,12 +47,12 @@ METERS :: f64(1e-4)
 DEGREES :: f64(1e-9)
 
 meters_apart :: proc(a, b: mln_plugin.Crs_Point) -> f64 {
-	return libc.hypot(a.x - b.x, a.y - b.y)
+	return support.hypot(a.x - b.x, a.y - b.y)
 }
 
 degrees_apart :: proc(a, b: mln_plugin.Lat_Lng) -> f64 {
 	longitude := support.rem_euclid(a.longitude - b.longitude + 180.0, 360.0) - 180.0
-	return libc.hypot(longitude * math.cos(math.to_radians(a.latitude)), a.latitude - b.latitude)
+	return support.hypot(longitude * math.cos(math.to_radians(a.latitude)), a.latitude - b.latitude)
 }
 
 @(test)

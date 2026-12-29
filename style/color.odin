@@ -1,6 +1,5 @@
 package mln_style
 
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:math/linalg"
@@ -140,7 +139,7 @@ linear_to_srgb :: proc(x: f64) -> f64 {
 srgb_to_oklab :: proc(rgb: Vector3) -> Vector3 {
 	linear := Vector3{srgb_to_linear(rgb[0]), srgb_to_linear(rgb[1]), srgb_to_linear(rgb[2])}
 	lms := multiply(XYZ_TO_LMS, multiply(LINEAR_SRGB_TO_XYZ, linear))
-	return multiply(LMS_TO_OKLAB, {libc.cbrt(lms[0]), libc.cbrt(lms[1]), libc.cbrt(lms[2])})
+	return multiply(LMS_TO_OKLAB, {support.cbrt(lms[0]), support.cbrt(lms[1]), support.cbrt(lms[2])})
 }
 
 @(private = "file")
@@ -163,7 +162,7 @@ oklch_to_srgb :: proc(l, c_, h: f64) -> Vector3 {
 // the chroma.
 @(private)
 oklab_via_oklch_to_srgb :: proc(l, a, b: f64) -> Vector3 {
-	return oklch_to_srgb(l, libc.hypot(a, b), libc.atan2(b, a))
+	return oklch_to_srgb(l, support.hypot(a, b), support.atan2(b, a))
 }
 
 @(private)
@@ -288,7 +287,7 @@ to_hcl :: proc(color: Color) -> [4]f64 {
 	lab := srgb_to_lab(rgb)
 	l, a, b := expand_values(lab)
 	c := math.sqrt(a * a + b * b)
-	return {l, c, math.nan_f64() if c < HCL_POWERLESS_CHROMA else libc.atan2(b, a), alpha}
+	return {l, c, math.nan_f64() if c < HCL_POWERLESS_CHROMA else support.atan2(b, a), alpha}
 }
 
 // The style spec's LAB interpolation: lightness, a, b and alpha, straight.
@@ -323,7 +322,7 @@ to_oklch :: proc(color: Color) -> [4]f64 {
 	if c <= OKLCH_POWERLESS_CHROMA {
 		return {l, 0.0, math.nan_f64(), alpha}
 	}
-	return {l, c, libc.atan2(b, a), alpha}
+	return {l, c, support.atan2(b, a), alpha}
 }
 
 // In HCL, a missing hue takes the other color's, and so does the chroma when

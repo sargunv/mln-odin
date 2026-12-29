@@ -3,7 +3,6 @@
 package mln_builtins
 
 import "base:runtime"
-import "core:c/libc"
 import "core:math"
 import "core:strings"
 import "core:testing"
@@ -96,12 +95,15 @@ north_polar_stereographic :: proc() -> mln_style.World_Mapping {
 	R :: f64(6_378_137.0)
 	return mapping_of(mln_style.crs_make("test:north-polar", fn_converter_create(proc(lng_lat: [2]f64) -> [2]f64 {
 			lng, lat := lng_lat.x, lng_lat.y
-			lambda, rho := lng * PI / 180.0, 2.0 * R * libc.tan(PI / 4.0 - lat * PI / 360.0)
+			lambda, rho := lng * PI / 180.0, 2.0 * R * support.tan(PI / 4.0 - lat * PI / 360.0)
 			sin, cos := support.sin_cos(lambda)
 			return {rho * sin, -rho * cos}
 		}, proc(point: [2]f64) -> [2]f64 {
 			x, y := point.x, point.y
-			return {libc.atan2(x, -y) * 180.0 / PI, 90.0 - libc.atan(libc.hypot(x, y) / (2.0 * R)) * 360.0 / PI}
+			return {
+				support.atan2(x, -y) * 180.0 / PI,
+				90.0 - support.atan(support.hypot(x, y) / (2.0 * R)) * 360.0 / PI,
+			}
 		}), mln_style.Tile_Matrix_Set{mln_style.Crs_Point{-4_194_304.0, 4_194_304.0}, 8_388_608.0}, {-53.0, 90.0}))
 }
 
@@ -114,7 +116,7 @@ layers__hillshade__ground_frames__tests__a_hillshade_on_mercator_scales_by_cos_l
 	mercator_world := mln_style.World_Mapping{}
 	mercator := hillshade_ground_frames(tile, &mercator_world)
 	log2_cos :: proc(latitude: f64) -> f64 {
-		return libc.log2(math.cos(math.to_radians(latitude)))
+		return support.log2(math.cos(math.to_radians(latitude)))
 	}
 	north := -f32(log2_cos(mln_style.lat_lng_from_unwrapped_tile(3, 2, 1, 0).lat))
 	south := -f32(log2_cos(mln_style.lat_lng_from_unwrapped_tile(3, 2, 2, 0).lat))
@@ -143,8 +145,8 @@ layers__hillshade__ground_frames__tests__a_hillshade_on_mercator_scales_by_cos_l
 			max_relative = 1e-5,
 		)
 	}
-	eq_east := libc.exp2f(z0.corners[0][2] + z0.scale_curve[0])
-	eq_north := libc.exp2f(z0.corners[0][3] + z0.scale_curve[1])
+	eq_east := support.exp2(z0.corners[0][2] + z0.scale_curve[0])
+	eq_north := support.exp2(z0.corners[0][3] + z0.scale_curve[1])
 	testkit.expect_relative_eq(t, eq_east, f32(1.0), max_relative = 1e-5)
 	testkit.expect_relative_eq(t, eq_north, f32(1.0), max_relative = 1e-5)
 
@@ -168,7 +170,7 @@ layers__hillshade__ground_frames__tests__a_hillshade_in_an_equirectangular_proje
 	corners := hillshade_ground_frames(mln_style.canonical_tile_id_make(3, 2, 1), &world).map_.corners
 	top_left, top_right, bottom_left, bottom_right := corners[0], corners[1], corners[2], corners[3]
 	east :: proc(latitude: f64) -> f32 {
-		return -f32(libc.log2(math.cos(math.to_radians(latitude))))
+		return -f32(support.log2(math.cos(math.to_radians(latitude))))
 	}
 	Case :: struct {
 		frame:    [4]f32,
@@ -194,7 +196,7 @@ layers__hillshade__ground_frames__tests__a_hillshade_corner_on_a_cylindrical_pol
 	defer mln_style.world_mapping_destroy(&world)
 	corners := hillshade_ground_frames(mln_style.canonical_tile_id_make(1, 0, 0), &world).map_.corners
 	top_left, top_right, bottom_left, bottom_right := corners[0], corners[1], corners[2], corners[3]
-	center := [4]f32{0.0, -1.0, -f32(libc.log2(math.cos(math.to_radians(f64(45.0))))), 0.0}
+	center := [4]f32{0.0, -1.0, -f32(support.log2(math.cos(math.to_radians(f64(45.0))))), 0.0}
 	square := HILLSHADE_SQUARE_AXES
 	testkit.expect_relative_eq(t, top_left, center, max_relative = 1e-4, epsilon = 1e-6)
 	testkit.expect_relative_eq(t, top_right, center, max_relative = 1e-4, epsilon = 1e-6)
@@ -222,18 +224,18 @@ layers__hillshade__ground_frames__tests__a_hillshade_in_a_polar_projection_point
 		}
 		return 1.0 + math.sin(math.to_radians(lat_lng.lat))
 	}
-	stretch0 := libc.exp2(f64(frames[0][3]))
+	stretch0 := support.exp2(f64(frames[0][3]))
 	for frame, i in frames {
 		nx, ny, east, north := frame[0], frame[1], frame[2], frame[3]
 		place := places[i]
 		toward := pole - place
-		length := libc.hypot(toward[0], toward[1])
+		length := support.hypot(toward[0], toward[1])
 		testkit.expect_relative_eq(t, f64(nx), toward[0] / length, max_relative = 1e-4)
 		testkit.expect_relative_eq(t, f64(ny), toward[1] / length, max_relative = 1e-4)
 		testkit.expect_relative_eq(t, east, north, max_relative = 1e-4)
 		testkit.expect_relative_eq(
 			t,
-			libc.exp2(f64(north)) / stretch0,
+			support.exp2(f64(north)) / stretch0,
 			scale(t, &world, places[0]) / scale(t, &world, place),
 			max_relative = 1e-4,
 		)
@@ -286,7 +288,7 @@ layers__hillshade__ground_frames__tests__a_viewport_lit_hillshade_measures_a_ske
 	world := mapping_of(skewed)
 	defer mln_style.world_mapping_destroy(&world)
 	frames := hillshade_ground_frames(mln_style.canonical_tile_id_make(2, 1, 1), &world)
-	log_inv_root_three := -libc.log2f(math.sqrt(f32(3.0)))
+	log_inv_root_three := -support.log2(math.sqrt(f32(3.0)))
 	for viewport in frames.viewport.corners {
 		testkit.expect_relative_eq(
 			t,

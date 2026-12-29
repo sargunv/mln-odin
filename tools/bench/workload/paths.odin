@@ -5,7 +5,6 @@ package mln_tools_bench_workload
 // once, headless; the desktop example's benchmark mode draws it in a window,
 // lap after lap.
 
-import "core:c/libc"
 import "core:math"
 import "core:strings"
 
@@ -274,7 +273,7 @@ union_square :: proc() -> mln_style.Lat_Lng {
 tile_center :: proc(z: u8, x, y: u32) -> mln_style.Lat_Lng {
 	tiles := f64(u32(1) << z)
 	longitude := (f64(x) + 0.5) / tiles * 360.0 - 180.0
-	latitude := math.to_degrees(libc.atan(libc.sinh(math.PI * (1.0 - 2.0 * (f64(y) + 0.5) / tiles))))
+	latitude := math.to_degrees(support.atan(support.sinh(math.PI * (1.0 - 2.0 * (f64(y) + 0.5) / tiles))))
 	return lat_lng(latitude, longitude)
 }
 
@@ -284,6 +283,6 @@ tile_at :: proc(z: u8, point: mln_style.Lat_Lng) -> (x, y: u32) {
 	tiles := f64(u32(1) << z)
 	column := (point.lon + 180.0) / 360.0 * tiles
 	latitude := math.to_radians(point.lat)
-	row := (1.0 - libc.asinh(libc.tan(latitude)) / math.PI) / 2.0 * tiles
+	row := (1.0 - support.asinh(support.tan(latitude)) / math.PI) / 2.0 * tiles
 	return support.saturating_cast(u32, support.floor(column)), support.saturating_cast(u32, support.floor(row))
 }

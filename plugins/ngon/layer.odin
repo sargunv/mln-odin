@@ -1,6 +1,5 @@
 package mln_plugins_ngon
 
-import "core:c/libc"
 import "core:math"
 import "core:math/linalg"
 import "core:mem"
@@ -476,7 +475,7 @@ ngon_plugin_query_radius :: proc(
 		stroke = mln_plugin.evaluated_layer_paint_f32(evaluated, SLOT_STROKE_WIDTH) or_else 0.0
 	}
 	translate := mln_plugin.evaluated_layer_paint_vec2(evaluated, SLOT_TRANSLATE) or_else {}
-	return support.max_num(radius, 0.0) + 2.0 * support.max_num(stroke, 0.0) + libc.hypotf(translate.x, translate.y)
+	return support.max_num(radius, 0.0) + 2.0 * support.max_num(stroke, 0.0) + support.hypot(translate.x, translate.y)
 }
 
 @(private = "file")

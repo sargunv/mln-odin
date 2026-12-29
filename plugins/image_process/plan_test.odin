@@ -2,7 +2,6 @@
 #+private file
 package mln_plugins_image_process
 
-import "core:c/libc"
 import "core:slice"
 import "core:strings"
 import "core:testing"
@@ -297,7 +296,7 @@ plan__tests__no_operations_copy_the_source :: proc(t: ^testing.T) {
 plan__tests__unproject_plane_round_trips_a_tilted_turned_projection :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	// Synthetic camera-relative projection mapping normalized world (dx, dy, 0) to clip.
-	world_size := 512.0 * libc.exp2(f64(14.0))
+	world_size := 512.0 * support.exp2(f64(14.0))
 	s, c_ := support.sin_cos(f64(0.5))
 	px_to_clip := [4][4]f64 {
 		{0.004 * c_, 0.002 * s, 0.0, 0.0003},

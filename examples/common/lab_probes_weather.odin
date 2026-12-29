@@ -18,7 +18,6 @@ package mln_examples_common
 // so one effect fades out as the next fades in rather than morphing into it.
 
 import "base:runtime"
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:strings"
@@ -229,8 +228,8 @@ leaf_sdf_image :: proc(allocator := context.allocator) -> mln_style.Style_Image 
 		for x in 0 ..< DIM {
 			u := (f32(x) + 0.5) / half - 1.0
 			// Pointed leaf body: intersection of two symmetric circles.
-			d_body := support.max_num(libc.hypotf(u - 0.48, v_body) - 0.84, libc.hypotf(u + 0.48, v_body) - 0.84)
-			d_stem := libc.hypotf(u, stem_dy) - 0.055
+			d_body := support.max_num(support.hypot(u - 0.48, v_body) - 0.84, support.hypot(u + 0.48, v_body) - 0.84)
+			d_stem := support.hypot(u, stem_dy) - 0.055
 			dist_px := support.min_num(d_body, d_stem) * half
 			alpha := support.clamp_nan(0.75 - dist_px / 6.0, 0.0, 1.0)
 			a := support.saturating_cast(u8, math.round(alpha * 255.0))

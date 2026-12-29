@@ -1,7 +1,6 @@
 package mln_plugins_gltf
 
 import "base:runtime"
-import "core:c/libc"
 import "core:math"
 import "core:math/linalg"
 import "core:mem"
@@ -1542,7 +1541,7 @@ gltf_instance_hit :: proc(instance: ^Gltf_Instance, cx: ^mln_plugin.Hit_Cx) -> m
 model_instance :: proc(anchor: [2]i16, frame: mln_plugin.Ground_Frame) -> (instance: Model_Instance, ok: bool) {
 	east, north := frame.east, frame.north
 	footprint := linalg.cross(east, north)
-	lengths := libc.hypotf(east.x, east.y) * libc.hypotf(north.x, north.y)
+	lengths := support.hypot(east.x, east.y) * support.hypot(north.x, north.y)
 	if abs(footprint) > lengths * 1e-6 {
 		return {anchor = anchor, ground_frame = {east.x, east.y, north.x, north.y}}, true
 	}

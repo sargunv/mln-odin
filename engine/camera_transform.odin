@@ -2,7 +2,6 @@ package mln_engine
 
 import "base:intrinsics"
 import "base:runtime"
-import "core:c/libc"
 import "core:math"
 import "core:strings"
 import "core:sync"
@@ -775,10 +774,10 @@ transform_move_by_now :: proc(
 
 	// Flat / registered projection pan.
 	center_offset := offset^
-	pitch, distance := view_pitch(view), libc.hypot(offset.x, offset.y)
+	pitch, distance := view_pitch(view), support.hypot(offset.x, offset.y)
 	if !anchored && pitch > 0.0 && distance > 0.0 {
 		h := f64(view_size(view).height)
-		max_off := support.max_num(abs(0.5 * h / libc.tan(view_fov(view) / 2.0) / libc.tan(pitch)) * 0.75, h)
+		max_off := support.max_num(abs(0.5 * h / support.tan(view_fov(view) / 2.0) / support.tan(pitch)) * 0.75, h)
 		if max_off < distance {
 			s := max_off / distance
 			center_offset = offset^ * s

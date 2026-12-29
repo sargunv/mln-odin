@@ -2,7 +2,6 @@ package mln_engine
 
 import "base:intrinsics"
 import "base:runtime"
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:math/linalg"
@@ -1820,8 +1819,8 @@ tile_ground_visibility :: proc(self: ^Tile_Ground, view: ^View, point: [2]f64, e
 		}
 		radius, n := linalg.length(q), glam.d_vec3_normalize(q)
 		location := mln_style.lat_lng_saturating(
-			math.to_degrees(libc.asin(n.y)),
-			math.to_degrees(libc.atan2(n.x, n.z)),
+			math.to_degrees(support.asin(n.y)),
+			math.to_degrees(support.atan2(n.x, n.z)),
 			.Unwrapped,
 		)
 		p := mln_style.world_mapping_world_from_lat_lng(view_world(sight.view), &location)
@@ -1859,10 +1858,10 @@ tile_ground_visibility :: proc(self: ^Tile_Ground, view: ^View, point: [2]f64, e
 	// The tile units that a logical pixel spans at the point.
 	pixels_to_tile_units :=
 		extent /
-		(mln_style.TILE_SIZE * libc.exp2(view_zoom(view) - f64(tile.canonical.z))) *
+		(mln_style.TILE_SIZE * support.exp2(view_zoom(view) - f64(tile.canonical.z))) *
 		tile_projector_map_aligned_scale_at(&projector, &point)
 	eye, _ := at(&sight, 1.0)
-	across := libc.hypot(eye[0] - point.x, eye[1] - point.y) / pixels_to_tile_units
+	across := support.hypot(eye[0] - point.x, eye[1] - point.y) / pixels_to_tile_units
 	steps := support.saturating_cast(u32, support.clamp_nan(support.ceil(across / 4.0), 1.0, 512.0))
 	step: u32
 	for i in 1 ..= steps {

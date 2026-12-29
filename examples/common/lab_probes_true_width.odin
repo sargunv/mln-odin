@@ -11,7 +11,6 @@ package mln_examples_common
 // everywhere.
 
 import "base:runtime"
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:strings"
@@ -98,7 +97,7 @@ mercator_meters_per_pixel :: proc(latitude, zoom: f64) -> f64 {
 	lat_lng := mln_style.lat_lng_saturating(latitude, 0.0, .Unwrapped)
 	return(
 		mln_style.world_mapping_height_meters_per_world_unit(&mln_style.mercator, &lat_lng) /
-		(mln_style.TILE_SIZE_D * libc.exp2(zoom)) \
+		(mln_style.TILE_SIZE_D * support.exp2(zoom)) \
 	)
 }
 

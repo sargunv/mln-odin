@@ -1,6 +1,5 @@
 package mln_builtins
 
-import "core:c/libc"
 import "core:math"
 import "core:math/linalg"
 import "core:slice"
@@ -181,7 +180,7 @@ is_boundary_edge :: proc(a, b: [2]i16) -> bool {
 @(private, require_results)
 mercator_tile_units_per_meter :: proc(tile: mln_style.Canonical_Tile_ID) -> f64 {
 	tiles := support.powi(f64(2.0), i32(tile.z))
-	latitude := libc.atan(libc.sinh(f64(math.PI) * (1.0 - 2.0 * (f64(tile.y) + 0.5) / tiles)))
+	latitude := support.atan(support.sinh(f64(math.PI) * (1.0 - 2.0 * (f64(tile.y) + 0.5) / tiles)))
 	return f64(mln_style.EXTENT) * tiles / (math.cos(latitude) * mln_engine.M2PI * mln_style.EARTH_RADIUS_M)
 }
 

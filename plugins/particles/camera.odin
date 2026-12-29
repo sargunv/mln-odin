@@ -3,7 +3,6 @@ package mln_plugins_particles
 // Dual-octave world-locked 3D volume lattice and camera-relative clip-space
 // basis for `org.maplibre.mlnrs.plugin.particle-overlay`.
 
-import "core:c/libc"
 import "core:math"
 import mln_plugin "mln:plugin_sdk"
 import "mln:support"
@@ -127,13 +126,13 @@ volume_lattice :: proc(
 
 	m_per_world := support.max_num(meters_per_world_unit, 1e-6)
 	pool :: proc(z_anchor, zoom: f64, eye_world: [3]f64, m_per_world, box_px: f64) -> [4]f32 {
-		world_size_k := TILE_SIZE * libc.exp2(z_anchor)
+		world_size_k := TILE_SIZE * support.exp2(z_anchor)
 		box_world := support.max_num(box_px / world_size_k, 1e-12)
 		box_meters := support.max_num(box_world * m_per_world, 1e-6)
 		pe := support.rem_euclid(eye_world[0] / box_world, 1.0)
 		pn := support.rem_euclid(-eye_world[1] / box_world, 1.0)
 		pu := support.rem_euclid(eye_world[2] / box_meters, 1.0)
-		scale := libc.exp2(zoom - z_anchor)
+		scale := support.exp2(zoom - z_anchor)
 		return {f32(pe), f32(pn), f32(pu), f32(scale)}
 	}
 
@@ -183,7 +182,7 @@ overlay_camera_state :: proc(frame: ^mln_plugin.Frame) -> (basis: Camera_Basis, 
 	center_tile := mln_plugin.tile_id_unwrapped(wrap, zoom_u, cx, cy)
 
 	eye := mln_plugin.view_eye_world(view)
-	world_size := TILE_SIZE * libc.exp2(vinfo.zoom)
+	world_size := TILE_SIZE * support.exp2(vinfo.zoom)
 	m_per_world := support.max_num(mln_plugin.view_height_meters_per_world_unit(view), 1e-6)
 	meters_per_px := support.max_num(m_per_world / world_size, 1e-9)
 	box_px := support.max_num(
@@ -201,7 +200,7 @@ overlay_camera_state :: proc(frame: ^mln_plugin.Frame) -> (basis: Camera_Basis, 
 	}
 	eye_tile_x := ((center_wx + d_wx) * tiles - f64(cx)) * EXTENT
 	eye_tile_y := (eye[1] * tiles - f64(cy)) * EXTENT
-	tu_per_px := EXTENT / (TILE_SIZE * libc.exp2(vinfo.zoom - f64(zoom_u)))
+	tu_per_px := EXTENT / (TILE_SIZE * support.exp2(vinfo.zoom - f64(zoom_u)))
 
 	m := mln_plugin.frame_camera_relative_projection(frame, eye, false)
 	inv_world := f32(1.0 / world_size)

@@ -3,7 +3,6 @@ package mln_engine
 
 // The rig that the recognizer's test files share.
 
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:os"
@@ -137,7 +136,7 @@ p :: proc(x, y: f64) -> Screen_Coordinate {
 
 @(private)
 distance :: proc(a, b: Screen_Coordinate) -> f64 {
-	return libc.hypot(a.x - b.x, a.y - b.y)
+	return support.hypot(a.x - b.x, a.y - b.y)
 }
 
 @(private)
@@ -320,7 +319,7 @@ rig_pinch :: proc(self: ^Rig, scale, rotation: f64) {
 			anchor = anchor,
 			discrete = false,
 			pan = pan,
-			zoom = libc.log2(scale),
+			zoom = support.log2(scale),
 			bearing = -rotation,
 			pitch = 0.0,
 		},

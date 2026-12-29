@@ -1,6 +1,5 @@
 package mln_engine
 
-import "core:c/libc"
 import "core:math"
 import "core:math/linalg"
 import "mln:support"
@@ -256,7 +255,7 @@ frustum_from_inv_proj_matrix :: proc(
 	horizon_plane: Maybe([4]f64),
 ) -> Frustum {
 	// Not `pow(2, zoom)`: its result differs for 0.2% of zooms.
-	scale := libc.exp2(zoom)
+	scale := support.exp2(zoom)
 	corners := frustum_clip_corners(inv_proj)
 	for &corner in corners {
 		corner = corner / world_size * scale
@@ -271,7 +270,7 @@ frustum_from_inv_proj_matrix :: proc(
 @(private, require_results)
 frustum_from_inv_proj_matrix_metres :: proc(inv_proj: ^matrix[4, 4]f64, world_size, zoom: f64) -> Frustum {
 	// `exp2`, as in `frustum_from_inv_proj_matrix`.
-	scale := libc.exp2(zoom)
+	scale := support.exp2(zoom)
 	corners := frustum_clip_corners(inv_proj)
 	for &corner in corners {
 		xy := corner / world_size * scale

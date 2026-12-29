@@ -1,6 +1,5 @@
 package mln_builtins
 
-import "core:c/libc"
 import "core:math"
 import "mln:support"
 
@@ -61,11 +60,11 @@ hillshade_tile_props_ubo_make :: proc(
 standard_slope_curve :: proc(exaggeration: f32) -> (curve_rate: f32, curve_scale: f32) {
 	MAX_SLOPE :: f64(math.PI / 2)
 	base := 1.875 - 1.75 * f64(support.clamp_nan(exaggeration, 0.0, 1.0))
-	ln_base := libc.log(base)
+	ln_base := support.ln(base)
 	if math.is_nan(ln_base) || abs(ln_base) < 1e-3 {
 		return 0.0, 0.0
 	}
-	return f32(libc.log2(base)), f32(MAX_SLOPE / libc.expm1(ln_base * MAX_SLOPE))
+	return f32(support.log2(base)), f32(MAX_SLOPE / support.expm1(ln_base * MAX_SLOPE))
 }
 
 // Evaluated properties that do not depend on the tile. The

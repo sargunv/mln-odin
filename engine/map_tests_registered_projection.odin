@@ -5,7 +5,6 @@ package mln_engine
 // A map whose style names a registered projection: the map finds it in its
 // registry, and its views, conversions and camera helpers follow it.
 
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:strings"
@@ -1176,7 +1175,7 @@ map__tests__registered_projection__north_direction_and_bearing_for_heading_follo
 		testkit.expect_abs_diff_eq(t, 0.0, angle_degrees(view_converter_north_direction(&eq)), epsilon = 1e-4)
 		testkit.expect_abs_diff_eq(
 			t,
-			math.to_degrees(libc.atan2(f64(2.0), f64(1.0))),
+			math.to_degrees(support.atan2(f64(2.0), f64(1.0))),
 			number(bearing_at(&eq, ll(60.0, 0.0), 45.0)),
 			epsilon = 1e-3,
 		)

@@ -3,7 +3,6 @@ package mln_third_party_read_fonts
 // The [VARC (Variable Composite/Component)](https://github.com/harfbuzz/boring-expansion-spec/blob/main/VARC.md) table
 
 import "base:intrinsics"
-import "core:c/libc"
 import "core:math"
 import "mln:support"
 import font_types "mln:third_party/font_types"
@@ -320,7 +319,7 @@ decomposed_transform_matrix :: proc(self: ^Decomposed_Transform) -> font_types.M
 		font_types.matrix_mul_assign(
 			&transform,
 			font_types.matrix_from_elements(
-				[6]f32{1.0, libc.tanf(self.skew_y * PI), libc.tanf(-self.skew_x * PI), 1.0, 0.0, 0.0},
+				[6]f32{1.0, support.tan(self.skew_y * PI), support.tan(-self.skew_x * PI), 1.0, 0.0, 0.0},
 			),
 		)
 	}

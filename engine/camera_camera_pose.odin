@@ -1,7 +1,7 @@
 package mln_engine
 
-import "core:c/libc"
 import "core:math/linalg"
+import "mln:support"
 import glam "mln:third_party/glam"
 
 // The camera as a position and an orientation in Web Mercator space, the
@@ -27,11 +27,11 @@ orientation_from_roll_pitch_bearing :: proc(roll, pitch, bearing: f64) -> quater
 @(private = "file", require_results)
 roll_pitch_bearing :: proc(forward, right, up: [3]f64) -> (roll, pitch, bearing: f64) {
 	f01 := linalg.length(forward.xy)
-	pitch = libc.atan2(f01, -forward.z)
+	pitch = support.atan2(f01, -forward.z)
 	if f01 > 1.0e-3 {
-		bearing, roll = libc.atan2(forward.x, -forward.y), -libc.atan2(right.z, up.z)
+		bearing, roll = support.atan2(forward.x, -forward.y), -support.atan2(right.z, up.z)
 	} else {
-		bearing, roll = libc.atan2(right.y, right.x), 0.0
+		bearing, roll = support.atan2(right.y, right.x), 0.0
 	}
 	return roll, pitch, bearing
 }

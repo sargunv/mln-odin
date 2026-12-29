@@ -3,7 +3,6 @@ package mln_style
 // The style specification's expression functions.
 
 import "base:runtime"
-import "core:c/libc"
 import "core:math"
 import "core:strings"
 import "core:unicode/utf8"
@@ -520,7 +519,7 @@ div :: proc(args: []Expr, cx: ^Evaluation_Context) -> (value: f64, err: Evaluati
 rem :: proc(args: []Expr, cx: ^Evaluation_Context) -> (value: f64, err: Evaluation_Error) {
 	x := expr_eval_num(&args[0], cx) or_return
 	y := expr_eval_num(&args[1], cx) or_return
-	return libc.fmod(x, y), nil
+	return support.fmod(x, y), nil
 }
 
 @(private = "file")
@@ -541,19 +540,19 @@ sqrt :: proc(args: []Expr, cx: ^Evaluation_Context) -> (value: f64, err: Evaluat
 @(private = "file")
 log10 :: proc(args: []Expr, cx: ^Evaluation_Context) -> (value: f64, err: Evaluation_Error) {
 	x := expr_eval_num(&args[0], cx) or_return
-	return libc.log10(x), nil
+	return support.log10(x), nil
 }
 
 @(private = "file")
 ln :: proc(args: []Expr, cx: ^Evaluation_Context) -> (value: f64, err: Evaluation_Error) {
 	x := expr_eval_num(&args[0], cx) or_return
-	return libc.log(x), nil
+	return support.ln(x), nil
 }
 
 @(private = "file")
 log2 :: proc(args: []Expr, cx: ^Evaluation_Context) -> (value: f64, err: Evaluation_Error) {
 	x := expr_eval_num(&args[0], cx) or_return
-	return libc.log2(x), nil
+	return support.log2(x), nil
 }
 
 @(private = "file")
@@ -571,25 +570,25 @@ cos :: proc(args: []Expr, cx: ^Evaluation_Context) -> (value: f64, err: Evaluati
 @(private = "file")
 tan :: proc(args: []Expr, cx: ^Evaluation_Context) -> (value: f64, err: Evaluation_Error) {
 	x := expr_eval_num(&args[0], cx) or_return
-	return libc.tan(x), nil
+	return support.tan(x), nil
 }
 
 @(private = "file")
 asin :: proc(args: []Expr, cx: ^Evaluation_Context) -> (value: f64, err: Evaluation_Error) {
 	x := expr_eval_num(&args[0], cx) or_return
-	return libc.asin(x), nil
+	return support.asin(x), nil
 }
 
 @(private = "file")
 acos :: proc(args: []Expr, cx: ^Evaluation_Context) -> (value: f64, err: Evaluation_Error) {
 	x := expr_eval_num(&args[0], cx) or_return
-	return libc.acos(x), nil
+	return support.acos(x), nil
 }
 
 @(private = "file")
 atan :: proc(args: []Expr, cx: ^Evaluation_Context) -> (value: f64, err: Evaluation_Error) {
 	x := expr_eval_num(&args[0], cx) or_return
-	return libc.atan(x), nil
+	return support.atan(x), nil
 }
 
 // Rounds half away from zero, as the style spec's `round` does.

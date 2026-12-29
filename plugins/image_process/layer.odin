@@ -2,7 +2,6 @@ package mln_plugins_image_process
 
 import "base:intrinsics"
 import "base:runtime"
-import "core:c/libc"
 import "core:mem"
 import "core:slice"
 import "core:strings"
@@ -409,7 +408,7 @@ image_process_instance_prepare :: proc(
 		if world_err != nil {
 			wx, wy = 0.5, 0.5
 		}
-		world_size := 512.0 * libc.exp2(view_info.zoom)
+		world_size := 512.0 * support.exp2(view_info.zoom)
 		proj := mln_plugin.frame_camera_relative_projection(cx.frame, [3]f64{wx, wy, 0.0}, false)
 		origin_world = {wx, wy}
 		unproject = unproject_plane(&proj, world_size)

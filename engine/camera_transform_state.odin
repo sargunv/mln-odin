@@ -2,7 +2,6 @@ package mln_engine
 
 import "base:intrinsics"
 import "base:runtime"
-import "core:c/libc"
 import "core:math"
 import "core:math/linalg"
 import mln_style "mln:style"
@@ -695,7 +694,7 @@ transform_state_update_state_from_camera :: proc(self: ^Transform_State, camera:
 	dist := view_camera_to_center_distance(&self.view)
 	zoom, travel: f64
 	if dz < -1e-9 && pos.z > 1e-9 && new_pitch <= max_mercator_horizon_angle() {
-		zoom = libc.log2(dist / (pos.z / math.cos(new_pitch) * mln_style.TILE_SIZE_D))
+		zoom = support.log2(dist / (pos.z / math.cos(new_pitch) * mln_style.TILE_SIZE_D))
 		travel = -pos.z / dz
 	} else {
 		// The scale of zoom 14.
@@ -1190,13 +1189,13 @@ transform_state_raise_eye :: proc(self: ^Transform_State, lift: f64) -> bool {
 	sin_pitch, cos_pitch := support.sin_cos(view_pitch(view))
 	across := sin_pitch * distance
 	up := cos_pitch * distance + lift / transform_state_height_meters_per_pixel(view)
-	raised := libc.hypot(across, up)
+	raised := support.hypot(across, up)
 	if raised == 0.0 {
 		return false
 	}
 	pose := view_params(view).pose
 	pose.scale = view_scale(view) * (distance / raised)
-	pose.pitch = libc.atan2(across, up)
+	pose.pitch = support.atan2(across, up)
 	resolved := transform_state_resolve_pose(self, pose, {.Zoom}, AXIS_REGIMES_RESTING, nil, self.allocator)
 	desired, already_raised := self.desired.?
 	self.desired = nil

@@ -3,7 +3,6 @@
 package mln_engine
 
 import "base:runtime"
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:math/linalg"
@@ -329,8 +328,8 @@ camera__transform__tests__globe__off_globe_pixels_snap_to_the_horizon :: proc(t:
 	// The snap lands on the horizon: from a camera `d` radii out, that circle
 	// is acos(1 / d) from the center.
 	camera := view_globe_camera_position(&transform.state.view)
-	horizon := libc.acos(1.0 / linalg.length(camera))
-	angle := libc.acos(math.cos(mln_style.deg2rad(latitude)) * math.cos(mln_style.deg2rad(longitude)))
+	horizon := support.acos(1.0 / linalg.length(camera))
+	angle := support.acos(math.cos(mln_style.deg2rad(latitude)) * math.cos(mln_style.deg2rad(longitude)))
 	testkit.expect_abs_diff_eq(t, horizon, angle, epsilon = 1e-6)
 }
 
@@ -345,7 +344,7 @@ camera__transform__tests__globe__poles_are_reachable_and_zoom_follows_latitude :
 	// Moving the center towards the pole lowers the zoom by log2(cos 80),
 	// below the map's minimum zoom of 0, so the planet keeps its size on
 	// screen.
-	log2_cos80 := libc.log2(math.cos(mln_style.deg2rad(80.0)))
+	log2_cos80 := support.log2(math.cos(mln_style.deg2rad(80.0)))
 	testkit.expect_abs_diff_eq(t, log2_cos80, zoom_of(&transform), epsilon = 1e-9)
 	testkit.expect_abs_diff_eq(t, radius_at_equator, radius_of(&transform), epsilon = 1e-6)
 	transform_jump_to(&transform, &Camera_Options{center = ll(80.0, 0.0), zoom = 3.0})
@@ -432,7 +431,7 @@ camera__transform__tests__globe__min_zoom_follows_latitude :: proc(t: ^testing.T
 	testkit.expect_abs_diff_eq(t, -1.0, zoom_rest_min(&transform, 60.0), epsilon = 1e-12)
 	testkit.expect_abs_diff_eq(
 		t,
-		libc.log2(math.cos(mln_style.deg2rad(80.0))),
+		support.log2(math.cos(mln_style.deg2rad(80.0))),
 		zoom_rest_min(&transform, 80.0),
 		epsilon = 1e-12,
 	)
@@ -472,7 +471,7 @@ camera__transform__tests__globe__camera_follows_the_globe_below_the_minimum_scal
 	testkit.expect_abs_diff_eq(t, 0.75, position[0], epsilon = 1e-12)
 	testkit.expect_abs_diff_eq(
 		t,
-		0.5 - libc.log(libc.tan(f64(math.PI) / 4.0 + mln_style.deg2rad(80.0) / 2.0)) / f64(math.TAU),
+		0.5 - support.ln(support.tan(f64(math.PI) / 4.0 + mln_style.deg2rad(80.0) / 2.0)) / f64(math.TAU),
 		position[1],
 		epsilon = 1e-12,
 	)
@@ -956,7 +955,7 @@ camera__transform__tests__globe__leaving_the_globe_constrains_the_camera :: proc
 	testkit.expect_abs_diff_eq(t, 0.3, zoom_of(&transform), epsilon = 1e-9)
 
 	transform_set_projection(&transform, view_projection_mercator())
-	testkit.expect_abs_diff_eq(t, libc.log2(f64(800.0) / f64(512.0)), zoom_of(&transform), epsilon = 1e-9)
+	testkit.expect_abs_diff_eq(t, support.log2(f64(800.0) / f64(512.0)), zoom_of(&transform), epsilon = 1e-9)
 	testkit.expect_abs_diff_eq(t, -150.0, unwrapped_longitude_of(&transform), epsilon = 1e-9)
 }
 
@@ -1243,7 +1242,7 @@ camera__transform__tests__globe__meters_per_pixel_stays_constant_when_panning_to
 	p0 := view_lat_lng_to_screen_coordinate(view, &pole)
 	beside := ll(pole.lat - step_deg, pole.lon)
 	p1 := view_lat_lng_to_screen_coordinate(view, &beside)
-	px_dist := libc.hypot(p1.x - p0.x, p1.y - p0.y)
+	px_dist := support.hypot(p1.x - p0.x, p1.y - p0.y)
 	ground_m := VERTICAL_PERSPECTIVE_PROJECTION_GLOBE_RADIUS_METERS * mln_style.deg2rad(step_deg)
 	testkit.expect_relative_eq(t, ground_m / px_dist, pole_mpp, max_relative = 1e-5)
 }

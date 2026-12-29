@@ -3,7 +3,6 @@
 package mln_engine
 
 import "base:runtime"
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:math/linalg"
@@ -152,7 +151,7 @@ camera__transform_state__transform_state_test__padding_moves_the_map_s_end_with_
 		transform_state_set_padding(&state, &insets)
 		view := &state.view
 		center_row := 256.0 + (top - bottom) / 2.0
-		farthest := view_camera_to_center_distance(view) * libc.tan(mln_style.deg2rad(89.25 - 85.0))
+		farthest := view_camera_to_center_distance(view) * support.tan(mln_style.deg2rad(89.25 - 85.0))
 		up := center_row - (256.0 - view_mercator_horizon(view))
 		end_row := center_row - mln_style.clamp_f64(up, 0.0, farthest)
 		elevations := [?]Maybe(f64){nil, 0.0}
@@ -254,11 +253,11 @@ a_negative_pitch_draws_as_the_same_camera_upright :: proc(t: ^testing.T, pitch: 
 				continue
 			}
 			on_ground := view_lat_lng_to_screen_coordinate(turned, &lat_lng)
-			if libc.hypot(on_ground.x - pixel.x, on_ground.y - pixel.y) > 1e-6 {
+			if support.hypot(on_ground.x - pixel.x, on_ground.y - pixel.y) > 1e-6 {
 				continue
 			}
 			at := view_lat_lng_to_screen_coordinate(leaning, &lat_lng)
-			testing.expectf(t, libc.hypot(at.x - pixel.x, at.y - pixel.y) < 1e-6, "%v drawn at %v", pixel, at)
+			testing.expectf(t, support.hypot(at.x - pixel.x, at.y - pixel.y) < 1e-6, "%v drawn at %v", pixel, at)
 		}
 	}
 }
@@ -273,9 +272,9 @@ camera__transform_state__transform_state_test__globe_and_mercator_latitude_to_y_
 	latitudes := [?]f64{-mln_style.LATITUDE_MAX, -60.0, -1e-9, 0.0, 30.0, 80.0, mln_style.LATITUDE_MAX}
 	for latitude in latitudes {
 		phi := mln_style.deg2rad(latitude)
-		globe := libc.asinh(libc.tan(phi))
+		globe := support.asinh(support.tan(phi))
 		f := math.sin(phi)
-		mercator := 0.5 * libc.log((1.0 + f) / (1.0 - f))
+		mercator := 0.5 * support.ln((1.0 + f) / (1.0 - f))
 		testkit.expect_abs_diff_eq(t, f64(globe), f64(mercator), epsilon = 1e-12)
 	}
 }
@@ -587,7 +586,7 @@ camera__transform_state__transform_state_test__a_maximum_zoom_below_the_least_zo
 	no_zoom.max_zoom = 0.0
 	testing.expect(t, transform_state_set_limits(&state, no_zoom) != nil)
 	testing.expect(t, camera_limits_equal(&limits, &state.limits))
-	least_zoom := f64(libc.log2(libc.double(1.5)))
+	least_zoom := support.log2(f64(1.5))
 	at_least := limits
 	at_least.max_zoom = least_zoom
 	set_limits(&state, at_least)
@@ -867,7 +866,7 @@ camera__transform_state__transform_state_test__a_point_reads_the_location_its_li
 		location, err := view_screen_coordinate_to_lat_lng_at(view, &point, height, .Unwrapped)
 		testing.expect(t, err == nil)
 		drawn := drawn_at(view, &location, height)
-		testing.expectf(t, libc.hypot(drawn.x - point.x, drawn.y - point.y) < 1e-6, "%v m: %v", height, drawn)
+		testing.expectf(t, support.hypot(drawn.x - point.x, drawn.y - point.y) < 1e-6, "%v m: %v", height, drawn)
 	}
 	at_sea_level, sea_level_err := view_screen_coordinate_to_lat_lng(view, &point, .Unwrapped)
 	at_zero, zero_err := view_screen_coordinate_to_lat_lng_at(view, &point, 0.0, .Unwrapped)
@@ -898,7 +897,7 @@ camera__transform_state__transform_state_test__moving_a_location_on_a_plane_puts
 		// The center's altitude in meters draws a little higher or lower at
 		// the center's new latitude.
 		landed := drawn_at(&moved.view, &location, height)
-		testing.expectf(t, libc.hypot(landed.x - to.x, landed.y - to.y) < 1e-2, "%v m: %v", height, landed)
+		testing.expectf(t, support.hypot(landed.x - to.x, landed.y - to.y) < 1e-2, "%v m: %v", height, landed)
 		before, after := &state.view, &moved.view
 		testing.expect_value(t, view_zoom(before), view_zoom(after))
 		testing.expect_value(t, view_bearing_rad(before), view_bearing_rad(after))
@@ -1319,11 +1318,11 @@ camera__transform_state__transform_state_test__globe_conversions_at_a_height_und
 				location, err := view_screen_coordinate_to_lat_lng_at(view, &pixel, height, .Unwrapped)
 				testing.expect(t, err == nil)
 				back := view_lat_lng_to_screen_coordinate_at(view, &location, height)
-				off := libc.hypot(back.x - pixel.x, back.y - pixel.y)
+				off := support.hypot(back.x - pixel.x, back.y - pixel.y)
 				testing.expectf(t, off < 0.01, "%v m: %v comes back %v px off", height, pixel, off)
 				// At sea level the location draws elsewhere, by its height.
 				sea := view_lat_lng_to_screen_coordinate(view, &location)
-				parallax := libc.hypot(sea.x - pixel.x, sea.y - pixel.y)
+				parallax := support.hypot(sea.x - pixel.x, sea.y - pixel.y)
 				testing.expectf(
 					t,
 					parallax > 10.0,
@@ -1360,7 +1359,7 @@ camera__transform_state__transform_state_test__moving_a_location_on_a_sphere_put
 			(1.0 + height / VERTICAL_PERSPECTIVE_PROJECTION_GLOBE_RADIUS_METERS)
 		clip := glam.d_mat4_mul_vec4(view_globe_view_projection_matrix(&moved.view), homogeneous(lifted))
 		landed := [2]f64{(clip.x / clip.w + 1.0) * 256.0, (1.0 - clip.y / clip.w) * 256.0}
-		testing.expectf(t, libc.hypot(landed.x - to.x, landed.y - to.y) < 1e-2, "%v m: %v", height, landed)
+		testing.expectf(t, support.hypot(landed.x - to.x, landed.y - to.y) < 1e-2, "%v m: %v", height, landed)
 		before, after := &state.view, &moved.view
 		testing.expect_value(t, view_bearing_rad(before), view_bearing_rad(after))
 		testing.expect_value(t, view_pitch(before), view_pitch(after))
@@ -1391,7 +1390,7 @@ camera__transform_state__transform_state_test__the_globe_hands_over_to_mercator_
 				location, err := view_screen_coordinate_to_lat_lng(&mercator.view, &pixel, .Unwrapped)
 				testing.expect(t, err == nil)
 				drawn := view_lat_lng_to_screen_coordinate(&globe.view, &location)
-				farthest = support.max_num(farthest, libc.hypot(drawn.x - pixel.x, drawn.y - pixel.y))
+				farthest = support.max_num(farthest, support.hypot(drawn.x - pixel.x, drawn.y - pixel.y))
 			}
 		}
 		return farthest
@@ -1474,7 +1473,7 @@ camera__transform_state__transform_state_test__an_eye_raised_level_with_the_cent
 	testing.expectf(t, eye.z < 0.0, "%v", eye)
 	testing.expect(t, transform_state_raise_eye(&state, -eye.z))
 	testkit.expect_abs_diff_eq(t, view_pitch(&state.view), mln_style.deg2rad(90.0), epsilon = 1e-12)
-	zoom := 5.0 + f64(libc.log2(libc.double(1.0 / math.sin(mln_style.deg2rad(95.0)))))
+	zoom := 5.0 + support.log2(f64(1.0 / math.sin(mln_style.deg2rad(95.0))))
 	testkit.expect_abs_diff_eq(t, view_zoom(&state.view), zoom, epsilon = 1e-12)
 }
 
@@ -1640,11 +1639,11 @@ camera__transform_state__transform_state_test__the_globe_eye_and_near_plane_are_
 	// Looking north, the eye is south of the center, on its meridian.
 	south, up := math.sin(pitch) * eye_distance, 1.0 + 1500.0 / GLOBE_RADIUS + math.cos(pitch) * eye_distance
 	center := view_center(view, .Unwrapped)
-	under := place(center.lat - mln_style.rad2deg(f64(libc.atan2(libc.double(south), libc.double(up)))), center.lon)
+	under := place(center.lat - mln_style.rad2deg(support.atan2(f64(south), f64(up))), center.lon)
 	expected := mln_style.world_mapping_world_from_lat_lng(&mln_style.mercator, &under)
 	eye_world := view_eye_position(view)
 	testkit.expect_abs_diff_eq(t, eye_world.xy, expected, epsilon = 1e-12)
-	height := (libc.hypot(south, up) - 1.0) * GLOBE_RADIUS
+	height := (support.hypot(south, up) - 1.0) * GLOBE_RADIUS
 	testkit.expect_abs_diff_eq(t, eye_world.z, height, epsilon = 1e-6)
 
 	eye := on_sphere(eye_world)
@@ -1827,8 +1826,7 @@ visible_sea_level :: proc(state: ^Transform_State) -> []Visible_Point {
 	// line of sight: the far plane need not reach past it.
 	pitch := view_pitch(view)
 	camera_height := view_camera_to_center_distance(view) * math.cos(pitch)
-	horizon_angle :=
-		pitch + f64(libc.atan(libc.double(view_mercator_horizon(view) / view_camera_to_center_distance(view))))
+	horizon_angle := pitch + support.atan(f64(view_mercator_horizon(view) / view_camera_to_center_distance(view)))
 	horizon_depth := camera_height * math.cos(horizon_angle - pitch) / math.cos(horizon_angle)
 	ground := make([dynamic]Visible_Point, context.temp_allocator)
 	for row in -250 ..= 250 {

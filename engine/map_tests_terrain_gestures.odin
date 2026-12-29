@@ -6,7 +6,6 @@ package mln_engine
 // lifted only to keep the eye above the ground, and its end, or its momentum's,
 // comes to rest on the ground with the eye and the picture where they were.
 
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:math/linalg"
@@ -983,7 +982,7 @@ map__tests__terrain_gestures__anchored_zoom_over_terrain_at_extreme_pitch_is_bou
 	view = &map_.transform.state.view
 	after_center := view_center(view, .Unwrapped)
 	after := mln_style.world_mapping_project(view_world(view), &after_center, scale0)
-	moved := libc.hypot(after.x - before.x, after.y - before.y)
+	moved := support.hypot(after.x - before.x, after.y - before.y)
 	// Bounded by `0.5 * 1.5 * d = 576 px` instead of blowing up to thousands.
 	testing.expectf(t, moved > 100.0 && moved < 580.0, "terrain horizon zoom moved %v px", moved)
 }

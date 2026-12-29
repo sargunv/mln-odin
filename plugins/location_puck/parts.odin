@@ -3,7 +3,6 @@ package mln_plugins_location_puck
 // The parts a layer shows, from the bottom up, and where each lies on the
 // ground or in the viewport around an anchor of its position.
 
-import "core:c/libc"
 import "core:math"
 import "core:math/linalg"
 import mln_plugin "mln:plugin_sdk"
@@ -444,7 +443,7 @@ ground_square :: proc(self: ^Ground, part: ^Part) -> [3][2]f64 {
 			sin, cos = self.heading[0], self.heading[1]
 		}
 		fwd := sin * self.east + cos * self.north
-		length := libc.hypot(fwd[0], fwd[1])
+		length := support.hypot(fwd[0], fwd[1])
 		fwd_dir := [2]f64{sin, -cos}
 		if length > 0.0 && length < math.INF_F64 {
 			fwd_dir = fwd / length
@@ -504,7 +503,7 @@ ground_part_point :: proc(self: ^Ground, part: ^Part, tile: mln_plugin.Tile_Id, 
 	unit_center := [3]f64{sin_lng * cos_lat, sin_lat, cos_lng * cos_lat}
 
 	raw_east := [3]f64{unit_center[2], 0.0, -unit_center[0]}
-	east_len := libc.hypot(raw_east[0], raw_east[2])
+	east_len := support.hypot(raw_east[0], raw_east[2])
 	axis_east := [3]f64{1.0, 0.0, 0.0}
 	if east_len > 1e-6 {
 		axis_east = {raw_east[0] / east_len, 0.0, raw_east[2] / east_len}
@@ -514,7 +513,7 @@ ground_part_point :: proc(self: ^Ground, part: ^Part, tile: mln_plugin.Tile_Id, 
 	axes := ground_globe_axes(self, part)
 	ang_e := axes[0] * u + axes[2] * v
 	ang_s := axes[1] * u + axes[3] * v
-	theta := libc.hypot(ang_e, ang_s)
+	theta := support.hypot(ang_e, ang_s)
 	sinc, cos_t := f64(1.0), f64(1.0)
 	if theta > 1e-9 {
 		sinc, cos_t = support.sin_cos(theta)
@@ -523,9 +522,9 @@ ground_part_point :: proc(self: ^Ground, part: ^Part, tile: mln_plugin.Tile_Id, 
 	point := unit_center * cos_t + (axis_east * ang_e + axis_south * ang_s) * sinc
 	py := support.clamp_nan(point.y, f64(-1.0) + f64(1e-12), f64(1.0) - f64(1e-12))
 
-	raw_mx := libc.atan2(point.x, point.z) / TAU + 0.5
+	raw_mx := support.atan2(point.x, point.z) / TAU + 0.5
 	out_mx := mx + support.rem_euclid(raw_mx - mx + 0.5, 1.0) - 0.5
-	out_my := 0.5 - libc.log((1.0 + py) / (1.0 - py)) / (2.0 * TAU)
+	out_my := 0.5 - support.ln((1.0 + py) / (1.0 - py)) / (2.0 * TAU)
 	return {(out_mx * tiles - f64(tile.canonical_x)) * EXTENT, (out_my * tiles - f64(tile.canonical_y)) * EXTENT}
 }
 

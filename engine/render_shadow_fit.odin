@@ -1,6 +1,5 @@
 package mln_engine
 
-import "core:c/libc"
 import "core:math"
 import "core:math/linalg"
 import mln_gfx "mln:gfx"
@@ -263,8 +262,8 @@ shadow_fit_compute :: proc(
 	min_proj_cos := math.cos(math.to_radians(MAX_PROJECTION_POLAR_DEG))
 	shear_x, shear_y: f64
 	if cos_polar < min_proj_cos {
-		horiz_len := support.max_num(libc.hypot(unit.x, unit.y), 1e-9)
-		max_tan := libc.tan(math.to_radians(MAX_PROJECTION_POLAR_DEG))
+		horiz_len := support.max_num(support.hypot(unit.x, unit.y), 1e-9)
+		max_tan := support.tan(math.to_radians(MAX_PROJECTION_POLAR_DEG))
 		shear_x, shear_y = unit.x / horiz_len * max_tan, unit.y / horiz_len * max_tan
 	} else {
 		shear_x, shear_y = unit.x / cos_polar, unit.y / cos_polar
@@ -335,7 +334,7 @@ shadow_fit_compute :: proc(
 	raw_side := support.max_num(support.max_num(max_x - min_x, max_y - min_y), 1.0)
 	// Quantize the side length in 1/4-octave steps so minor pitch or zoom
 	// jitter keeps texel size stable.
-	quantized_side := libc.exp2(support.ceil(libc.log2(raw_side) * 4.0) / 4.0)
+	quantized_side := support.exp2(support.ceil(support.log2(raw_side) * 4.0) / 4.0)
 	texel_px := quantized_side / f64(map_size)
 	raw_center := [2]f64{support.midpoint(min_x, max_x), support.midpoint(min_y, max_y)}
 	is_globe := view_is_globe(view)

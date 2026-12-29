@@ -6,7 +6,6 @@ package mln_builtins
 // one by its features' properties (numbers within 4 ULPs) and ids, not by their
 // coordinates.
 
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:slice"
@@ -501,7 +500,7 @@ sources__geojson__tile__tests__fixtures__a_line_stays_where_it_is_down_to_zoom_2
 		for point, i in line.coords {
 			actual_lng := (8192.0 * f64(x) + f64(point.x)) * 360.0 / size - 180.0
 			projected := 180.0 - (8192.0 * f64(y) + f64(point.y)) * 360.0 / size
-			actual_lat := f64(360.0) / math.PI * libc.atan(math.exp(projected * math.PI / 180.0)) - 90.0
+			actual_lat := f64(360.0) / math.PI * support.atan(math.exp(projected * math.PI / 180.0)) - 90.0
 			testkit.expect_abs_diff_eq(t, ends[i].x, actual_lng, epsilon = tolerance)
 			testkit.expect_abs_diff_eq(t, ends[i].y, actual_lat, epsilon = tolerance)
 		}

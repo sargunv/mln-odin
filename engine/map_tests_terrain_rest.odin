@@ -8,7 +8,6 @@ package mln_engine
 // a cancel moves the center onto the ground along the view, with the eye where
 // it is.
 
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:math/linalg"
@@ -704,7 +703,7 @@ escarpment_vtable := Elevation_VTable {
 escarpment_height :: proc(at: [2]f64) -> f64 {
 	start := terrain_camera_start()
 	north := (world(&start).y - at.y) * meters()
-	return 1000.0 - 2000.0 * libc.tanh(north / 2500.0)
+	return 1000.0 - 2000.0 * support.tanh(north / 2500.0)
 }
 
 @(private = "file")
@@ -901,7 +900,7 @@ assert_within_screen_bounds :: proc(t: ^testing.T, transform: ^Transform, what: 
 	zoom := f64(planned)
 	constrained, has_center := camera.center.?
 	testing.expect(t, has_center, loc = loc)
-	moved := libc.hypot(constrained.lat - center.lat, constrained.lon - center.lon)
+	moved := support.hypot(constrained.lat - center.lat, constrained.lon - center.lon)
 	testing.expectf(
 		t,
 		moved < 1e-12 && zoom == view_zoom(view),

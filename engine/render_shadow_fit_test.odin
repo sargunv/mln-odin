@@ -2,7 +2,6 @@
 #+private file
 package mln_engine
 
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:math/linalg"
@@ -106,8 +105,8 @@ render__shadow__fit__tests__tower_top_casts_shadow_away_from_ssw_sun_to_nne_grou
 	height_m := 100.0
 	polar := math.to_radians(f64(30.0))
 	az := math.to_radians(f64(210.0) + 90.0)
-	expected_dx_px := math.cos(az) * libc.tan(polar) * height_m * ppm
-	expected_dy_px := math.sin(az) * libc.tan(polar) * height_m * ppm
+	expected_dx_px := math.cos(az) * support.tan(polar) * height_m * ppm
+	expected_dy_px := math.sin(az) * support.tan(polar) * height_m * ppm
 	testing.expect(t, expected_dx_px > 0.0 && expected_dy_px < 0.0, "shadow moves east (+x) and north (-y)")
 
 	tower_top := glam.d_mat4_mul_vec4(fit.flat_receiver_matrix, {center.x, center.y, height_m, 1.0})

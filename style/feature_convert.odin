@@ -1,7 +1,6 @@
 package mln_style
 
 import "base:runtime"
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:slice"
@@ -366,7 +365,9 @@ convert_geometry_to_tile :: proc(
 		px := support.saturating_cast(i16, x)
 
 		y :=
-			(180.0 - (libc.log(libc.tan((c_.y + 90.0) * math.PI / 360.0)) * 180.0 / math.PI)) * tile.size / 360.0 -
+			(180.0 - (support.ln(support.tan((c_.y + 90.0) * math.PI / 360.0)) * 180.0 / math.PI)) *
+				tile.size /
+				360.0 -
 			tile.y0
 		py := support.saturating_cast(i16, y)
 

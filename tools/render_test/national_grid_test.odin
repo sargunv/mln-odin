@@ -5,7 +5,6 @@ package mln_tools_render_test
 // The worked examples of Ordnance Survey's "A Guide to Coordinate Systems in
 // Great Britain", V3.6 (2020), and the registered projection's round trips.
 
-import "core:c/libc"
 import "core:math"
 import "core:os"
 import "core:strconv"
@@ -135,11 +134,11 @@ national_grid__tests__the_registered_projections_inverse_undoes_its_forward :: p
 	for position, i in positions {
 		coord, again, coord_again := coords[i], agains[i], coords_again[i]
 		at := at_text(position)
-		testing.expect(t, libc.hypot(again.x - position.x, again.y - position.y) < micrometer, at)
+		testing.expect(t, support.hypot(again.x - position.x, again.y - position.y) < micrometer, at)
 		latitude := coord.latitude * RADIANS_PER_DEGREE
 		east := (coord_again.longitude - coord.longitude) * math.cos(latitude)
 		north := coord_again.latitude - coord.latitude
-		testing.expect(t, libc.hypot(east, north) * meters_per_degree < micrometer, at)
+		testing.expect(t, support.hypot(east, north) * meters_per_degree < micrometer, at)
 	}
 }
 

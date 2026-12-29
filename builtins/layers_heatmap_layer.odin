@@ -1,7 +1,6 @@
 package mln_builtins
 
 import "base:runtime"
-import "core:c/libc"
 import "core:math"
 import mln_engine "mln:engine"
 import mln_gfx "mln:gfx"
@@ -129,9 +128,9 @@ target_scale_quantize :: proc(desired: f32, min_scale: f32, max_scale: f32) -> f
 	if desired <= min_scale {
 		return min_scale
 	}
-	// The power of `TARGET_SCALE_STEP`: `exp2f` takes it for 2 alone.
+	// The power of `TARGET_SCALE_STEP`: `exp2` takes it for 2 alone.
 	#assert(TARGET_SCALE_STEP == 2.0)
-	step := libc.exp2f(support.ceil(libc.logf(desired) / libc.logf(TARGET_SCALE_STEP)))
+	step := support.exp2(support.ceil(support.ln(desired) / support.ln(TARGET_SCALE_STEP)))
 	return support.clamp_nan(step, min_scale, max_scale)
 }
 
@@ -1175,7 +1174,7 @@ render_heatmap_layer_draw_tiles :: proc(
 			math.sqrt(
 				support.max_num(
 					-2.0 *
-					libc.logf(
+					support.ln(
 						ZERO /
 						(support.max_num(max_weight(binders, evaluated), ZERO) *
 								support.max_num(intensity, ZERO) *

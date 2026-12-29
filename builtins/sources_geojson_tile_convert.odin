@@ -1,6 +1,5 @@
 package mln_builtins
 
-import "core:c/libc"
 import mln_style "mln:style"
 import "mln:support"
 import geo_types "mln:third_party/geo_types"
@@ -131,7 +130,7 @@ converter_line :: proc(self: ^Converter, coords: [][2]f64) -> Line {
 	}
 	length := f64(0.0)
 	for i in 1 ..< len(points) {
-		length += libc.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y)
+		length += support.hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y)
 	}
 	simplify(points[:], self.tolerance)
 	return {points = points, length = length, end = length}

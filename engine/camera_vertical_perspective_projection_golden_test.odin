@@ -2,10 +2,10 @@
 #+private file
 package mln_engine
 
-import "core:c/libc"
 import "core:math"
 import "core:testing"
 import mln_style "mln:style"
+import "mln:support"
 import "mln:support/testkit"
 import glam "mln:third_party/glam"
 
@@ -403,7 +403,7 @@ hash_cameras :: proc(h: ^[Function]Hash, view: ^View, given: ^Case, r: ^Rng) {
 		hash_camera(&h[.Trackball], held)
 	}
 
-	length := libc.hypot(given.dx, given.dy)
+	length := support.hypot(given.dx, given.dy)
 	direction := Screen_Coordinate{given.dx / length, given.dy / length}
 	turn_at_point := rng_below(r, 4) != 0
 	turn, turns := vertical_perspective_projection_drag_turn(

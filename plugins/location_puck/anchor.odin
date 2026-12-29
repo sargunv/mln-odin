@@ -4,7 +4,6 @@ package mln_plugins_location_puck
 // that what draws around it can reach the view from, and where a point around
 // one shows on the screen.
 
-import "core:c/libc"
 import "core:math"
 import "core:math/linalg"
 import "core:slice"
@@ -52,7 +51,7 @@ anchors :: proc(
 	info := mln_plugin.view_info(view)
 	zoom := u32(info.integer_zoom)
 	tiles := f64(u32(1) << zoom)
-	pixels_to_tile_units := EXTENT / (TILE_SIZE * libc.exp2(info.zoom - f64(zoom)))
+	pixels_to_tile_units := EXTENT / (TILE_SIZE * support.exp2(info.zoom - f64(zoom)))
 
 	// A world copy, and the position in it.
 	Copy :: struct {
@@ -136,7 +135,7 @@ ground_axes :: proc(
 		east := ([2]f64)(frame.east)
 		north := ([2]f64)(frame.north)
 		footprint := linalg.cross(east, north)
-		lengths := libc.hypot(east[0], east[1]) * libc.hypot(north[0], north[1])
+		lengths := support.hypot(east[0], east[1]) * support.hypot(north[0], north[1])
 		if abs(footprint) > lengths * 1e-6 {
 			return {east, north}
 		}

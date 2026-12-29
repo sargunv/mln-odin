@@ -1,7 +1,6 @@
 package mln_builtins
 
 import "base:intrinsics"
-import "core:c/libc"
 import "core:math"
 import "core:slice"
 import mln_engine "mln:engine"
@@ -642,7 +641,7 @@ integral_table :: proc(allocator := context.allocator) -> mln_style.Premultiplie
 	angles: [SIDE]f64
 	for &angle, i in angles {
 		u := f64(i) * STEP
-		angle = libc.atan2(u, 1.0 - u)
+		angle = support.atan2(u, 1.0 - u)
 	}
 	intervals: [SIDE - 1][SUBSTEPS]Subinterval
 	for &subintervals, i in intervals {

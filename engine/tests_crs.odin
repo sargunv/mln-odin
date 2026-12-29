@@ -4,7 +4,6 @@ package mln_engine
 // Coordinate reference systems for the tests of registered projections.
 
 import "base:runtime"
-import "core:c/libc"
 import "core:math"
 import "core:strings"
 import "core:testing"
@@ -156,7 +155,7 @@ north_polar_stereographic :: proc(name: string, allocator := context.allocator) 
 		call = proc(env: rawptr, position: [2]f64) -> [2]f64 {
 			lng, lat := position.x, position.y
 			lambda := lng * math.PI / 180.0
-			rho := 2.0 * RADIUS * libc.tan(math.PI / 4.0 - lat * math.PI / 360.0)
+			rho := 2.0 * RADIUS * support.tan(math.PI / 4.0 - lat * math.PI / 360.0)
 			sin_, cos_ := support.sin_cos(lambda)
 			return {rho * sin_, -rho * cos_}
 		},
@@ -164,9 +163,9 @@ north_polar_stereographic :: proc(name: string, allocator := context.allocator) 
 	inverse := support.Closure(proc(env: rawptr, position: [2]f64) -> [2]f64) {
 		call = proc(env: rawptr, position: [2]f64) -> [2]f64 {
 			x, y := position.x, position.y
-			rho := libc.hypot(x, y)
-			latitude := 90.0 - libc.atan(rho / (2.0 * RADIUS)) * 360.0 / math.PI
-			return {libc.atan2(x, -y) * 180.0 / math.PI, latitude}
+			rho := support.hypot(x, y)
+			latitude := 90.0 - support.atan(rho / (2.0 * RADIUS)) * 360.0 / math.PI
+			return {support.atan2(x, -y) * 180.0 / math.PI, latitude}
 		},
 	}
 	return crs_with_latitude_range(
@@ -190,7 +189,7 @@ polar_stereographic :: proc(name: string, allocator := context.allocator) -> mln
 	scale := 6_378_137.0 * (1.0 + math.sin(f64(70.0) / DEGREES))
 	forward := support.closure_create(scale, proc(env: rawptr, position: [2]f64) -> [2]f64 {
 			lng, lat := position.x, position.y
-			rho := (^f64)(env)^ * libc.tan(math.PI / 4.0 - lat / DEGREES / 2.0)
+			rho := (^f64)(env)^ * support.tan(math.PI / 4.0 - lat / DEGREES / 2.0)
 			angle := (lng - CENTRAL_LONGITUDE) / DEGREES
 			sin_, cos_ := support.sin_cos(angle)
 			return {rho * sin_, -rho * cos_}
@@ -198,8 +197,8 @@ polar_stereographic :: proc(name: string, allocator := context.allocator) -> mln
 	inverse := support.closure_create(scale, proc(env: rawptr, position: [2]f64) -> [2]f64 {
 			x, y := position.x, position.y
 			return {
-				CENTRAL_LONGITUDE + libc.atan2(x, -y) * DEGREES,
-				90.0 - 2.0 * libc.atan(libc.hypot(x, y) / (^f64)(env)^) * DEGREES,
+				CENTRAL_LONGITUDE + support.atan2(x, -y) * DEGREES,
+				90.0 - 2.0 * support.atan(support.hypot(x, y) / (^f64)(env)^) * DEGREES,
 			}
 		}, allocator)
 	return crs_with_latitude_range(
@@ -223,7 +222,7 @@ disc :: proc(name: string, allocator := context.allocator) -> mln_style.Crs {
 	}
 	inverse := support.Closure(proc(env: rawptr, position: [2]f64) -> [2]f64) {
 		call = proc(env: rawptr, position: [2]f64) -> [2]f64 {
-			return math.nan_f64() if libc.hypot(position.x, position.y) > 90.0 else position
+			return math.nan_f64() if support.hypot(position.x, position.y) > 90.0 else position
 		},
 	}
 	return crs(name, forward, inverse, {-90.0, 90.0}, 180.0, allocator)

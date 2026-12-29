@@ -1,6 +1,5 @@
 package mln_third_party_glam
 
-import "core:c/libc"
 import "core:math/linalg"
 import "mln:support"
 
@@ -85,7 +84,7 @@ vec2_from_angle :: proc "contextless" (angle: f32) -> [2]f32 {
 // The input does not need to be a unit vector however it must be non-zero.
 @(require_results)
 vec2_to_angle :: proc "contextless" (v: [2]f32) -> f32 {
-	return libc.atan2f(v.y, v.x)
+	return support.atan2(v.y, v.x)
 }
 
 // Returns a vector that is equal to `v` rotated by 90 degrees.

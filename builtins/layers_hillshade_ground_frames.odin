@@ -1,6 +1,5 @@
 package mln_builtins
 
-import "core:c/libc"
 import mln_style "mln:style"
 import "mln:support"
 
@@ -94,7 +93,7 @@ finite_frame :: proc(nx, ny, east_stretch, north_stretch: f64) -> (frame: [4]f32
 		   support.is_finite(north_stretch)) {
 		return {}, false
 	}
-	frame = {f32(nx), f32(ny), f32(libc.log2(east_stretch)), f32(libc.log2(north_stretch))}
+	frame = {f32(nx), f32(ny), f32(support.log2(east_stretch)), f32(support.log2(north_stretch))}
 	if !support.is_finite(frame) {
 		return {}, false
 	}
@@ -104,11 +103,11 @@ finite_frame :: proc(nx, ny, east_stretch, north_stretch: f64) -> (frame: [4]f32
 @(private = "file", require_results)
 map_at :: proc(frames: ^Local_Frames, extent: f64, i: int) -> (axes: [4]f32, ok: bool) {
 	frame := mln_style.local_ground_frame_oriented_frame(frames[i]) or_return
-	north := libc.hypot(frame.north.x, frame.north.y)
+	north := support.hypot(frame.north.x, frame.north.y)
 	return finite_frame(
 		frame.north.x / north,
 		frame.north.y / north,
-		libc.hypot(frame.east.x, frame.east.y) * extent,
+		support.hypot(frame.east.x, frame.east.y) * extent,
 		north * extent,
 	)
 }
@@ -121,7 +120,7 @@ viewport_at :: proc(frames: ^Local_Frames, extent: f64, i: int) -> (axes: [4]f32
 	ex, ey := frame.east.x, frame.east.y
 	nx, ny := frame.north.x, frame.north.y
 	area := abs(ex * ny - nx * ey) * extent
-	return finite_frame(0.0, -1.0, area / libc.hypot(ey, ny), area / libc.hypot(ex, nx))
+	return finite_frame(0.0, -1.0, area / support.hypot(ey, ny), area / support.hypot(ex, nx))
 }
 
 // The frame of the tile whose corners and center `at` gives.

@@ -11,7 +11,6 @@ package mln_engine
 // continuity, collision debug shapes, and `query_rendered_features`.
 
 import "base:runtime"
-import "core:c/libc"
 import "core:math"
 import "core:slice"
 import "core:strings"
@@ -521,7 +520,7 @@ evaluate_item_box :: proc(
 
 	scale := support.max_num(params.box_scale, 0.0)
 	// `exp2f`: `math.pow` can differ in the last bits.
-	tile_zoom_scale := libc.exp2f(f32(view_zoom(view)) - f32(tile.overscaled_id.canonical.z))
+	tile_zoom_scale := support.exp2(f32(view_zoom(view)) - f32(tile.overscaled_id.canonical.z))
 	px_to_tile := f32(mln_style.EXTENT) / (512.0 * tile_zoom_scale)
 	projected_box := project_point_box(
 		index,

@@ -1,6 +1,5 @@
 package mln_engine
 
-import "core:c/libc"
 import "core:math"
 import "core:time"
 import mln_style "mln:style"
@@ -104,12 +103,12 @@ spring_peak_excursion_from_velocity :: proc(self: Spring, v0: f64) -> f64 {
 		t_peak = 1.0 / w0
 	} else if zeta < 1.0 {
 		wd := w0 * math.sqrt(1.0 - zeta * zeta)
-		t_peak = libc.acos(zeta) / wd
+		t_peak = support.acos(zeta) / wd
 	} else {
 		alpha := w0 * math.sqrt(zeta * zeta - 1.0)
 		r1 := -zeta * w0 + alpha
 		r2 := -zeta * w0 - alpha
-		t_peak = libc.log(r2 / r1) / (r1 - r2)
+		t_peak = support.ln(r2 / r1) / (r1 - r2)
 	}
 	x, _ := spring_sample(self, 0.0, speed, t_peak)
 	return abs(x)

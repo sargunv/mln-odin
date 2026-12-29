@@ -1,7 +1,6 @@
 package mln_engine
 
 import "base:runtime"
-import "core:c/libc"
 import "core:strings"
 import mln_style "mln:style"
 import "mln:support"
@@ -385,7 +384,7 @@ view_projection_world :: proc(self: ^View_Projection) -> ^mln_style.World_Mappin
 @(private = "file", require_results)
 view_projection_zoom_offset :: proc(self: ^View_Projection, latitude: f64) -> f64 {
 	if view_projection_globe_transition(self) > 0.0 {
-		return libc.log2(vertical_perspective_projection_planet_scale(latitude))
+		return support.log2(vertical_perspective_projection_planet_scale(latitude))
 	}
 	return 0.0
 }
@@ -422,7 +421,7 @@ view_projection_apparent_for_ground :: proc(self: ^View_Projection, ground: Grou
 
 @(private = "file", require_results)
 view_projection_ground_zoom_offset :: proc(self: ^View_Projection) -> f64 {
-	return libc.log2(
+	return support.log2(
 		mln_style.world_mapping_world_extent_meters(&mln_style.mercator) /
 		mln_style.world_mapping_world_extent_meters(view_projection_world(self)),
 	)

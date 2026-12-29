@@ -3,7 +3,6 @@
 package mln_engine
 
 import "base:runtime"
-import "core:c/libc"
 import "core:math"
 import "core:testing"
 import "core:time"
@@ -256,7 +255,7 @@ camera__transform__tests__constraints__width_and_height_stops_at_the_east_wall_w
 @(test)
 camera__transform__tests__constraints__a_jump_below_a_fractional_minimum_zoom_keeps_its_center :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	mercator_y := 0.5 - libc.log(libc.tan(math.PI / 4.0 + mln_style.deg2rad(10.0) / 2.0)) / (2.0 * math.PI)
+	mercator_y := 0.5 - support.ln(support.tan(math.PI / 4.0 + mln_style.deg2rad(10.0) / 2.0)) / (2.0 * math.PI)
 	for min_zoom in ([?]f64{1.525_373_023_184_723, 1.55, 3.1, 6.2}) {
 		min_zoom := min_zoom
 		transform := sized(512, 512)

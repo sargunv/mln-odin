@@ -1,6 +1,5 @@
 package mln_engine
 
-import "core:c/libc"
 import "core:slice"
 import mln_style "mln:style"
 import "mln:support"
@@ -193,7 +192,7 @@ tile_range_from_world_box_in :: proc(
 	if !(support.is_finite(min_.x) && support.is_finite(max_.x) && min_.x <= max_.x) {
 		return {}
 	}
-	max_tile := libc.exp2(f64(max_zoom))
+	max_tile := support.exp2(f64(max_zoom))
 	min_y, max_y, y_ok := axis_tile_range(min_.y, max_.y, valid_box.min.y, valid_box.max.y, max_tile, inclusive)
 	if !y_ok {
 		return {}

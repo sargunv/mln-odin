@@ -5,7 +5,6 @@
 package mln_plugins_particles_tests_render_tests
 
 import "base:intrinsics"
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:slice"
@@ -311,7 +310,7 @@ sdf_disc_image :: proc(
 		for x in 0 ..< size.width {
 			dx := f32(x) + 0.5 - 8.0
 			dy := f32(y) + 0.5 - 8.0
-			dist := libc.hypotf(dx, dy) - 5.0
+			dist := support.hypot(dx, dy) - 5.0
 			alpha := support.clamp_nan(0.75 - dist / 4.0, 0.0, 1.0)
 			a := support.saturating_cast(u8, math.round(alpha * 255.0))
 			append(&data, a, a, a, a)

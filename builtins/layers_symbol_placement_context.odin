@@ -1,9 +1,9 @@
 package mln_builtins
 
-import "core:c/libc"
 import "core:slice"
 import mln_engine "mln:engine"
 import mln_style "mln:style"
+import "mln:support"
 
 // What placing one bucket's symbols reads of the bucket, its tile and its
 // layer.
@@ -114,7 +114,7 @@ placement_context_make :: proc(
 	overscaled_id := tile.overscaled_id
 	pixels_to_tile_units := mln_engine.unwrapped_tile_id_pixels_to_tile_units(tile.id, 1.0, placement_zoom)
 	// In doubles, where the tile's overscaled zoom sits far below.
-	scale := f32(libc.exp2(f64(placement_zoom - f32(overscaled_id.overscaled_z))))
+	scale := f32(support.exp2(f64(placement_zoom - f32(overscaled_id.overscaled_z))))
 	pixel_ratio := f32(
 		mln_style.TILE_SIZE_D *
 		f64(mln_engine.overscaled_tile_id_overscale_factor(overscaled_id)) /

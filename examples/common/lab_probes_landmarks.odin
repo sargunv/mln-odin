@@ -9,7 +9,6 @@ package mln_examples_common
 // `building-3d` footprints in place with `org.maplibre.mlnrs.plugin.clip`.
 
 import "base:runtime"
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:math/linalg"
@@ -1411,7 +1410,7 @@ offset_ring :: proc(ring: [][2]f64, margin_m: f64, allocator := context.allocato
 
 	edge_normal :: proc(a, b: [2]f64, sign: f64) -> (normal: [2]f64, ok: bool) {
 		d := b - a
-		length := libc.hypot(d.x, d.y)
+		length := support.hypot(d.x, d.y)
 		if length < 1e-6 {
 			return {}, false
 		}
@@ -1429,7 +1428,7 @@ offset_ring :: proc(ring: [][2]f64, margin_m: f64, allocator := context.allocato
 		switch {
 		case has_n0 && has_n1:
 			b := n0 + n1
-			blen := libc.hypot(b.x, b.y)
+			blen := support.hypot(b.x, b.y)
 			if blen < 1e-6 {
 				offset = n0 * margin_m
 			} else {

@@ -1,6 +1,5 @@
 package mln_engine
 
-import "core:c/libc"
 import "core:math"
 import "core:math/linalg"
 import mln_style "mln:style"
@@ -35,8 +34,8 @@ PIVOT_PITCH_CENTERED_SENSITIVITY :: f64(8.0)
 @(private)
 anchor_reach_unit :: proc(view: ^View) -> f64 {
 	size := view_size(view)
-	d := 0.5 * f64(size.height) / libc.tan(view_perspective_fov(view) / 2.0)
-	return support.max_num(d, 0.5 * libc.hypot(f64(size.width), f64(size.height)))
+	d := 0.5 * f64(size.height) / support.tan(view_perspective_fov(view) / 2.0)
+	return support.max_num(d, 0.5 * support.hypot(f64(size.width), f64(size.height)))
 }
 
 // C^1 hyperbolic saturation: identity up to `exact`, approaching `max_` smoothly.
@@ -70,7 +69,7 @@ Flat_Camera_Frame :: struct {
 flat_camera_frame_from_view :: proc(view: ^View) -> Flat_Camera_Frame {
 	size := view_size(view)
 	center := view_focal_point(view)
-	d := 0.5 * f64(size.height) / libc.tan(view_perspective_fov(view) / 2.0)
+	d := 0.5 * f64(size.height) / support.tan(view_perspective_fov(view) / 2.0)
 	pitch, roll := view_upright_pitch_and_roll(view)
 	sin_psi, cos_psi := support.sin_cos(roll - view_north_orientation_angle(view))
 	sin_p, cos_p := support.sin_cos(pitch)
@@ -264,8 +263,8 @@ transform_conditioned_zoom_anchor :: proc(
 	q := flat_camera_frame_q(&frame, v)
 	unit := anchor_reach_unit(view)
 	wx, wy := frame.cos_p * u, v
-	w_len := libc.hypot(wx, wy)
-	max_v := frame.d * libc.tan(max_mercator_horizon_angle() - abs(view_pitch(view))) * 0.95
+	w_len := support.hypot(wx, wy)
+	max_v := frame.d * support.tan(max_mercator_horizon_angle() - abs(view_pitch(view))) * 0.95
 	r_exact, r_max: f64
 	if v > 0.0 {
 		if max_v <= 0.0 {
@@ -277,7 +276,7 @@ transform_conditioned_zoom_anchor :: proc(
 		if q > 0.0 {
 			dir_y, dir_len = wy, w_len
 		} else {
-			dir_y, dir_len = frame.d / frame.sin_p, libc.hypot(u, frame.d / frame.sin_p)
+			dir_y, dir_len = frame.d / frame.sin_p, support.hypot(u, frame.d / frame.sin_p)
 		}
 		r_far_ray := r_far * (dir_len / dir_y) if dir_y > 1e-12 else math.INF_F64
 		r_max = support.min_num(ZOOM_ANCHOR_MAX_REACH * unit, r_far_ray)
@@ -318,7 +317,7 @@ transform_conditioned_zoom_anchor :: proc(
 			v - frame.d * frame.cos_p / frame.sin_p,
 		)
 		hx, hy := u, frame.d / frame.sin_p
-		h_len := libc.hypot(hx, hy)
+		h_len := support.hypot(hx, hy)
 		if sky_fade <= 0.0 || h_len <= 1e-12 {
 			return {}, 0, false
 		}
@@ -368,7 +367,7 @@ transform_conditioned_flat_pivot_anchor :: proc(
 	}
 	x_g := h0 * u / q
 	y_g := h0 * (frame.d * frame.sin_p + v * frame.cos_p) / q - frame.d * frame.sin_p
-	norm_reach := libc.hypot(x_g, y_g) / anchor_reach_unit(view)
+	norm_reach := support.hypot(x_g, y_g) / anchor_reach_unit(view)
 
 	weight := f64(1.0)
 	if changes_bearing {

@@ -1,8 +1,8 @@
 package mln_engine
 
-import "core:c/libc"
 import "core:math/linalg"
 import mln_style "mln:style"
+import "mln:support"
 
 // Gestures: camera deltas and phased updates on `Transform`.
 
@@ -164,7 +164,7 @@ gesture_state_take_drag_hold_data :: proc(
 	cursor, has_cursor := from.?
 	if held.revision == revision &&
 	   has_cursor &&
-	   libc.hypot(held.cursor.x - cursor.x, held.cursor.y - cursor.y) < 1e-3 &&
+	   support.hypot(held.cursor.x - cursor.x, held.cursor.y - cursor.y) < 1e-3 &&
 	   pred(&held.grip, data) {
 		return held, true
 	}
@@ -269,7 +269,7 @@ transform_apply_camera_delta_now :: proc(self: ^Transform, cmd: Command, delta: 
 		elastic := gesture && immediate && camera_elasticity_is_enabled(self.state.limits.elasticity)
 		zoom: Maybe(f64)
 		if scales {
-			dz := filter(self, &detents, .Zoom, libc.log2(scale))
+			dz := filter(self, &detents, .Zoom, support.log2(scale))
 			zoom = transform_elastic_step_zoom(self, dz) if elastic else view_zoom(&self.state.view) + dz
 		}
 		pitch: Maybe(f64)
@@ -372,7 +372,7 @@ transform_resolve_release :: proc(
 		pan_anchor = release.pan_anchor,
 	}
 	if decay, decays := self.momentum.pan.?; release.axes.pan && decays {
-		speed := libc.hypot(release.pan.x, release.pan.y)
+		speed := support.hypot(release.pan.x, release.pan.y)
 		if !(speed == 0.0 || speed < decay.min_speed) {
 			carry := linalg.dot(release.pan, caught.pan) > 0.0
 			velocity := release.pan

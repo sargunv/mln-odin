@@ -2,7 +2,6 @@
 #+private file
 package mln_engine
 
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:math/linalg"
@@ -857,7 +856,7 @@ camera__transform__tests__globe_gestures__free_bearing_drag_keeps_the_location_u
 			cursor.y += 8.0
 			drag(&transform, sc(0.0, 8.0), cursor)
 			point := point_of(&transform, grabbed)
-			max_slip = support.max_num(max_slip, libc.hypot(point.x - cursor.x, point.y - cursor.y))
+			max_slip = support.max_num(max_slip, support.hypot(point.x - cursor.x, point.y - cursor.y))
 		}
 		if free_bearing {
 			testing.expectf(t, max_slip < 1e-6, "%v", max_slip)
@@ -883,7 +882,7 @@ camera__transform__tests__globe_gestures__bearing_held_drag_holds_its_location_u
 	defer transform_destroy(&transform)
 	slip :: proc(transform: ^Transform, location: mln_style.Lat_Lng, cursor: Screen_Coordinate) -> f64 {
 		point := point_of(transform, location)
-		return libc.hypot(point.x - cursor.x, point.y - cursor.y)
+		return support.hypot(point.x - cursor.x, point.y - cursor.y)
 	}
 	cursor := sc(300.0, 200.0)
 	grabbed := location_at_point(&transform, cursor, .Unwrapped)
@@ -922,7 +921,7 @@ camera__transform__tests__globe_gestures__free_bearing_zoom_around_the_pole_keep
 		transform_jump_to(&transform, &Camera_Options{zoom = 1.6, anchor = anchor})
 		point := point_of(&transform, location)
 		beside_point := point_of(&transform, beside)
-		turn := mln_style.rad2deg(libc.atan2(beside_point.y - point.y, beside_point.x - point.x))
+		turn := mln_style.rad2deg(support.atan2(beside_point.y - point.y, beside_point.x - point.x))
 		if free_bearing {
 			testkit.expect_abs_diff_eq(t, anchor.x, point.x, epsilon = 1e-6)
 			testkit.expect_abs_diff_eq(t, anchor.y, point.y, epsilon = 1e-6)
@@ -954,7 +953,7 @@ camera__transform__tests__globe_gestures__free_bearing_fling_carries_on_over_the
 				time.tick_add(begin, time.Duration(50 * frame) * time.Millisecond),
 			)
 			now := surface_vector(center(&transform))
-			distance := libc.acos(support.clamp_nan(linalg.dot(start, now), -1.0, 1.0))
+			distance := support.acos(support.clamp_nan(linalg.dot(start, now), -1.0, 1.0))
 			testing.expectf(t, distance >= previous - 1e-9, "frame %v", frame)
 			previous = distance
 		}
@@ -989,7 +988,7 @@ polyline :: proc(corners: []Screen_Coordinate, step: f64) -> []Screen_Coordinate
 	append(&points, corners[0])
 	for index in 0 ..< len(corners) - 1 {
 		from, to := corners[index], corners[index + 1]
-		steps := support.ceil(libc.hypot(to.x - from.x, to.y - from.y) / step)
+		steps := support.ceil(support.hypot(to.x - from.x, to.y - from.y) / step)
 		for i in 1 ..= support.saturating_cast(u32, steps) {
 			along := f64(i) / steps
 			append(&points, sc(from.x + (to.x - from.x) * along, from.y + (to.y - from.y) * along))
@@ -1056,7 +1055,7 @@ free_bearing_drag_that_returns_to_its_start_returns_the_camera :: proc(
 		from, to := path[index], path[index + 1]
 		drag(&transform, sc(to.x - from.x, to.y - from.y), to)
 		held := point_of(&transform, grabbed)
-		slip := libc.hypot(held.x - to.x, held.y - to.y)
+		slip := support.hypot(held.x - to.x, held.y - to.y)
 		testing.expectf(t, slip < 1e-6, "%v px", slip)
 		northernmost = support.max_num(northernmost, latitude_of(&transform))
 	}
@@ -1066,7 +1065,7 @@ free_bearing_drag_that_returns_to_its_start_returns_the_camera :: proc(
 	// The view is as it was: what was under a point is there again.
 	// (Over a pole only the longitude and bearing together say so.)
 	back := point_of(&transform, at_point)
-	testing.expectf(t, libc.hypot(back.x - point.x, back.y - point.y) < 1e-6, "%v", back)
+	testing.expectf(t, support.hypot(back.x - point.x, back.y - point.y) < 1e-6, "%v", back)
 	testkit.expect_abs_diff_eq(t, start.lat, latitude_of(&transform), epsilon = 1e-6)
 	testkit.expect_abs_diff_eq(t, zoom, zoom_of(&transform), epsilon = 1e-6)
 }
@@ -1101,7 +1100,7 @@ free_bearing_glide_turns_about_the_axis_of_the_drag_it_carries_on :: proc(
 	// The axis of a drag at the anchor, across a pixel in the glide's
 	// direction, and the end of it the camera sees.
 	surface :: proc(transform: ^Transform, anchor, velocity: Screen_Coordinate, dt: f64) -> [3]f64 {
-		speed := libc.hypot(velocity.x, velocity.y)
+		speed := support.hypot(velocity.x, velocity.y)
 		point := sc(anchor.x + velocity.x / speed * dt, anchor.y + velocity.y / speed * dt)
 		return vertical_perspective_projection_screen_coordinate_to_surface(&transform.state.view, &point, 0.0)
 	}
@@ -1133,7 +1132,7 @@ free_bearing_glide_turns_about_the_axis_of_the_drag_it_carries_on :: proc(
 
 	pole_after := point_of(&transform, pole)
 	moved := point_of(&transform, grabbed)
-	testing.expectf(t, libc.hypot(moved.x - anchor.x, moved.y - anchor.y) > 20.0, "%v: %v", anchor, moved)
+	testing.expectf(t, support.hypot(moved.x - anchor.x, moved.y - anchor.y) > 20.0, "%v: %v", anchor, moved)
 	testkit.expect_abs_diff_eq(t, pole_before.x, pole_after.x, epsilon = 1e-6)
 	testkit.expect_abs_diff_eq(t, pole_before.y, pole_after.y, epsilon = 1e-6)
 }
@@ -1158,7 +1157,7 @@ camera__transform__tests__globe_gestures__free_bearing_glide_carries_on_over_the
 	for frame in 1 ..= 200 {
 		transform_update_transitions(&transform, time.tick_add(begin, time.Duration(16 * frame) * time.Millisecond))
 		now := surface_vector(center(&transform))
-		distance := libc.acos(support.clamp_nan(linalg.dot(start, now), -1.0, 1.0))
+		distance := support.acos(support.clamp_nan(linalg.dot(start, now), -1.0, 1.0))
 		testing.expectf(t, distance >= previous - 1e-9, "frame %v", frame)
 		previous = distance
 	}
@@ -1237,7 +1236,7 @@ turn_in_steps :: proc(
 // The angle in degrees between two locations, seen from the planet's center.
 arc_degrees :: proc(a, b: mln_style.Lat_Lng) -> f64 {
 	dot := linalg.dot(surface_vector(a), surface_vector(b))
-	return math.to_degrees(f64(libc.acos(support.clamp_nan(dot, -1.0, 1.0))))
+	return math.to_degrees(f64(support.acos(support.clamp_nan(dot, -1.0, 1.0))))
 }
 
 // Turning or tilting around a point near the limb, or around one whose

@@ -2,7 +2,6 @@
 #+private file
 package mln_builtins
 
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:slice"
@@ -459,7 +458,7 @@ layers__symbol__placement__cross_tile_index__tests__overscaled_tile_skips_symbol
 		tile_id := mln_engine.overscaled_tile_id_with_zxy(17, 0, 14, 8192, 8192)
 		n := f64(math.PI) * (f64(1.0) - f64(2.0) * f64(8192.5) / f64(16384.0))
 		center := unwrapped_lat_lng(
-			math.to_degrees(libc.atan(libc.sinh(n))),
+			math.to_degrees(support.atan(support.sinh(n))),
 			f64(8192.5) / f64(16384.0) * f64(360.0) - f64(180.0),
 		)
 		mln_engine.transform_state_set_lat_lng_zoom(&state, &center, 17.5)

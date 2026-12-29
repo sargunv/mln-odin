@@ -27,7 +27,6 @@ package mln_examples_desktop
 // the event loop and what else is AppKit's; host_appkit_stub.odin stands in for
 // it elsewhere.
 
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:strings"
@@ -1264,7 +1263,7 @@ open_trackpad :: proc(self: ^Open, rotating: bool, scale: f64, rotation: f64, ph
 			anchor = self.cursor,
 			discrete = false,
 			pan = {},
-			zoom = libc.log2(scale),
+			zoom = support.log2(scale),
 			bearing = -rotation,
 			pitch = 0,
 		},

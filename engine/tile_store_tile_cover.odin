@@ -1,6 +1,5 @@
 package mln_engine
 
-import "core:c/libc"
 import "core:math"
 import "core:math/linalg"
 import "core:slice"
@@ -43,7 +42,7 @@ tile_cover_parameters_make :: proc(view: ^View) -> Tile_Cover_Parameters {
 // `zoom`: the nearest level if `round_zoom`, else the level below.
 @(private, require_results)
 covering_zoom_level :: proc(zoom: f64, round_zoom: bool, size: u16) -> i32 {
-	level := zoom + libc.log2(mln_style.TILE_SIZE_D / f64(size))
+	level := zoom + support.log2(mln_style.TILE_SIZE_D / f64(size))
 	return support.saturating_cast(i32, support.round(level) if round_zoom else support.floor(level))
 }
 
@@ -115,7 +114,7 @@ planar_space_make :: proc(
 	meters_per_world := view_meters_per_pixel(view) * world_size_
 	center := [3]f64{center_world.x, center_world.y, view_center_altitude(view) / meters_per_world}
 	distance_z = abs(center.z - camera.z)
-	distance_to_center_3d = libc.hypot(libc.hypot(center.x - camera.x, center.y - camera.y), distance_z)
+	distance_to_center_3d = support.hypot(support.hypot(center.x - camera.x, center.y - camera.y), distance_z)
 
 	// A tile reaches from its ground (extended down by any below-ground
 	// content) to the content standing on it. Where its ground isn't known,
@@ -568,7 +567,7 @@ globe_tile_max_cos_lat :: proc(tile: mln_style.Canonical_Tile_ID) -> f64 {
 	y_north := f64(tile.y) * scale
 	y_south := f64(u64(tile.y) + 1) * scale
 	y_eq := support.clamp_nan(0.5, y_north, y_south)
-	return 1.0 / libc.cosh(math.PI * (1.0 - 2.0 * y_eq))
+	return 1.0 / support.cosh(math.PI * (1.0 - 2.0 * y_eq))
 }
 
 // The point on `tile`'s unit-sphere patch nearest to the camera direction
@@ -576,7 +575,7 @@ globe_tile_max_cos_lat :: proc(tile: mln_style.Canonical_Tile_ID) -> f64 {
 @(private = "file")
 globe_nearest_point_on_tile_sphere :: proc(tile: mln_style.Canonical_Tile_ID, camera_dir: [3]f64) -> [3]f64 {
 	scale := 1.0 / f64(globe_tiles_per_side(tile))
-	cam_lon := libc.atan2(camera_dir.x, camera_dir.z)
+	cam_lon := support.atan2(camera_dir.x, camera_dir.z)
 	lon := cam_lon
 	if tile.z != 0 {
 		lon_west := f64(tile.x) * scale * 2.0 * math.PI - math.PI
@@ -591,15 +590,15 @@ globe_nearest_point_on_tile_sphere :: proc(tile: mln_style.Canonical_Tile_ID, ca
 
 	y_north := f64(tile.y) * scale
 	y_south := f64(u64(tile.y) + 1) * scale
-	lat_north := libc.atan(libc.sinh(math.PI * (1.0 - 2.0 * y_north)))
-	lat_south := libc.atan(libc.sinh(math.PI * (1.0 - 2.0 * y_south)))
+	lat_north := support.atan(support.sinh(math.PI * (1.0 - 2.0 * y_north)))
+	lat_south := support.atan(support.sinh(math.PI * (1.0 - 2.0 * y_south)))
 
 	cam_sin_lat := support.clamp_nan(camera_dir.y, -1.0, 1.0)
 	cam_cos_lat := linalg.length(camera_dir.xz)
 	cos_dlon := math.cos(lon - cam_lon)
 	lat: f64
 	if cos_dlon > 0.0 {
-		lat = support.clamp_nan(libc.atan2(cam_sin_lat, cam_cos_lat * cos_dlon), lat_south, lat_north)
+		lat = support.clamp_nan(support.atan2(cam_sin_lat, cam_cos_lat * cos_dlon), lat_south, lat_north)
 	} else {
 		sin_south, cos_south := support.sin_cos(lat_south)
 		sin_north, cos_north := support.sin_cos(lat_north)
@@ -653,7 +652,7 @@ globe_culling_limits :: proc(
 	}
 	shell_radius := 1.0 + elevation / VERTICAL_PERSPECTIVE_PROJECTION_GLOBE_RADIUS_METERS
 	horizon_cos := support.clamp_nan(-horizon.w / normal_length, -1.0, 1.0)
-	shell_cos := math.cos(libc.acos(horizon_cos) + libc.acos(1.0 / shell_radius))
+	shell_cos := math.cos(support.acos(horizon_cos) + support.acos(1.0 / shell_radius))
 	culling_horizon = {horizon.x, horizon.y, horizon.z, -shell_cos * normal_length}
 	return frustum_with_far_plane_pushed(frustum, math.sqrt(shell_radius * shell_radius - 1.0), camera),
 		culling_horizon
@@ -857,7 +856,7 @@ globe_globe_space_desired_zoom :: proc(
 		// zoom boundary a few ulps below the split on some frames.
 		ZOOM_EPSILON :: f64(1e-12)
 		latitude_offset =
-			(libc.log2(globe_tile_max_cos_lat(tile)) + self.equator_shift + ZOOM_EPSILON) * self.latitude_weight
+			(support.log2(globe_tile_max_cos_lat(tile)) + self.equator_shift + ZOOM_EPSILON) * self.latitude_weight
 	}
 	return tile_zoom_function_zoom_for_sphere(tile_zoom, dist_3d, cos_incidence, latitude_offset)
 }

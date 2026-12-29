@@ -5,7 +5,6 @@ package mln_plugins_debug_overlays
 
 import "base:intrinsics"
 import "base:runtime"
-import "core:c/libc"
 import "core:math"
 import "core:slice"
 import mln_plugin "mln:plugin_sdk"
@@ -63,7 +62,7 @@ quads_rect :: proc(quads: ^Quads, min_, max_: [2]f32, color: mln_plugin.Color) {
 @(private)
 quads_line :: proc(quads: ^Quads, a, b: [2]f32, width: f32, color: mln_plugin.Color) {
 	d := b - a
-	length := libc.hypotf(d.x, d.y)
+	length := support.hypot(d.x, d.y)
 	if length <= 0.0 || !support.is_finite(length) {
 		return
 	}
@@ -91,7 +90,7 @@ quads_outline :: proc(quads: ^Quads, min_, max_: [2]f32, width: f32, color: mln_
 quads_ring :: proc(quads: ^Quads, center: [2]f32, radius: f32, width: f32, color: mln_plugin.Color) {
 	// Enough segments that none strays more than a tenth of a pixel from
 	// the circle.
-	half_angle := libc.acosf(support.clamp_nan(1.0 - 0.1 / support.max_num(radius, 0.1), -1.0, 1.0))
+	half_angle := support.acos(support.clamp_nan(1.0 - 0.1 / support.max_num(radius, 0.1), -1.0, 1.0))
 	segments := support.saturating_cast(u32, support.clamp_nan(support.ceil(f32(math.PI) / half_angle), 8.0, 256.0))
 	inner, outer := support.max_num(radius - width / 2.0, 0.0), radius + width / 2.0
 	at :: proc(center: [2]f32, segments, i: u32, r: f32) -> [2]f32 {

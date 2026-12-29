@@ -1,6 +1,5 @@
 package mln_engine
 
-import "core:c/libc"
 import "core:math"
 import "core:slice"
 import "core:strings"
@@ -55,7 +54,7 @@ projected_location_direction_from :: proc(
 		return {}, false
 	}
 	direction = side * (self.point - anchor^)
-	length := libc.hypot(direction.x, direction.y)
+	length := support.hypot(direction.x, direction.y)
 	if !(support.is_finite(length) && length > 0.0) {
 		return {}, false
 	}

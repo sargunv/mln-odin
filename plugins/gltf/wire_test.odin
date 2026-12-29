@@ -2,12 +2,12 @@
 #+private file
 package mln_plugins_gltf
 
-import "core:c/libc"
 import "core:math"
 import "core:mem"
 import "core:slice"
 import "core:testing"
 import mln_plugin "mln:plugin_sdk"
+import "mln:support"
 import "mln:support/testkit"
 
 @(test)
@@ -63,7 +63,7 @@ wire__tests__model_bounds_compute_and_round_trip :: proc(t: ^testing.T) {
 	bounds := model_bounds_from_vertices(verts)
 	testing.expect_value(t, bounds.min_y, -4.0)
 	testing.expect_value(t, bounds.max_y, 120.0)
-	testing.expect(t, abs(bounds.max_radius - libc.hypotf(120.0, 5.0)) < 1e-4)
+	testing.expect(t, abs(bounds.max_radius - support.hypot(f32(120.0), 5.0)) < 1e-4)
 	decoded, ok := decode_bounds(mem.ptr_to_bytes(&bounds))
 	testing.expect(t, ok)
 	testing.expect_value(t, decoded, bounds)

@@ -1,7 +1,6 @@
 package mln_examples_desktop
 
 import "base:runtime"
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:math/linalg"
@@ -4539,7 +4538,7 @@ best_in_range :: proc(low, high: f64) -> f64 {
 		return low
 	}
 
-	low_exponent, high_exponent := libc.log10(low), libc.log10(high)
+	low_exponent, high_exponent := support.log10(low), support.log10(high)
 	if math.floor(low_exponent) != math.floor(high_exponent) {
 		// Of different orders of magnitude: the power of ten in the middle.
 		return support.powi(f64(10.0), support.saturating_cast(i32, math.round((low_exponent + high_exponent) / 2.0)))

@@ -1,6 +1,5 @@
 package mln_builtins
 
-@(require) import "core:c/libc" // feature: layer-fill-extrusion
 @(require) import "core:math" // feature: layer-fill-extrusion
 @(require) import "core:math/linalg" // feature: layer-fill-extrusion
 @(require) import "core:slice" // feature: layer-fill-extrusion
@@ -116,7 +115,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		c := ([2]f64)(corner)
 		a := ([2]f64)(previous) - c
 		b := ([2]f64)(next) - c
-		len_a, len_b := libc.hypot(a.x, a.y), libc.hypot(b.x, b.y)
+		len_a, len_b := support.hypot(a.x, a.y), support.hypot(b.x, b.y)
 		if len_a == 0.0 || len_b == 0.0 {
 			append(ring, c)
 			return
@@ -134,12 +133,12 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 
 		// The arc's center lies on the bisector, r / cos(θ/2) from the corner.
 		bisector := ua + ub
-		to_center := r / math.sqrt(support.midpoint(1.0, dot)) / libc.hypot(bisector.x, bisector.y)
+		to_center := r / math.sqrt(support.midpoint(1.0, dot)) / support.hypot(bisector.x, bisector.y)
 		center := c + bisector * to_center
 
 		// Rotates tangent A around the center onto tangent B, the short way.
 		from, to := tangent_a - center, tangent_b - center
-		sweep := libc.atan2(linalg.cross(from, to), linalg.dot(from, to))
+		sweep := support.atan2(linalg.cross(from, to), linalg.dot(from, to))
 		// The epsilon keeps rounding error from adding a step at a multiple of 30°.
 		steps := max(support.saturating_cast(i32, support.ceil(abs(sweep) / (f64(math.PI) / f64(6.0)) - 1e-6)), 2)
 		for step in 0 ..= steps {

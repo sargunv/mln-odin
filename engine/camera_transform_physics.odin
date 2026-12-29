@@ -1,6 +1,5 @@
 package mln_engine
 
-import "core:c/libc"
 import "core:math"
 import "core:time"
 import mln_style "mln:style"
@@ -42,7 +41,7 @@ glide_plan_plan :: proc(speed: f64, decay: ^Momentum_Decay) -> (plan: Glide_Plan
 			return {}, false
 		}
 		distance = (speed - model.stop_speed) / rate
-		seconds = libc.log(speed / model.stop_speed) / rate
+		seconds = support.ln(speed / model.stop_speed) / rate
 	case Momentum_Decay_Model_Curve:
 		slope := model.easing.y1 / model.easing.x1
 		secs :: proc(model: Momentum_Decay_Model_Curve, v: f64) -> f64 {
@@ -85,7 +84,7 @@ glide_plan_pan :: proc(
 	ok: bool,
 ) {
 	v := glide.velocity
-	speed := libc.hypot(v.x, v.y)
+	speed := support.hypot(v.x, v.y)
 	plan = glide_plan_plan(speed, &glide.decay) or_return
 	s := plan.distance / speed
 	return plan, v * s, true
@@ -102,7 +101,7 @@ glide_plan_progress :: proc(self: ^Glide_Plan, elapsed: time.Duration) -> f64 {
 	t, total := time.duration_seconds(elapsed), time.duration_seconds(self.duration)
 	e, eased := self.easing.?
 	if !eased {
-		return libc.expm1(-self.rate * t) / libc.expm1(-self.rate * total)
+		return support.expm1(-self.rate * t) / support.expm1(-self.rate * total)
 	}
 	ease := mln_style.unit_bezier_make(e.x1, e.y1, e.x2, e.y2)
 	return mln_style.unit_bezier_solve(&ease, t / total, 1e-6)
@@ -116,7 +115,7 @@ glide_plan_speed :: proc(self: ^Glide_Plan, elapsed: time.Duration) -> f64 {
 	t, total := time.duration_seconds(elapsed), time.duration_seconds(self.duration)
 	e, eased := self.easing.?
 	if !eased {
-		return self.rate * math.exp(-self.rate * t) / -libc.expm1(-self.rate * total)
+		return self.rate * math.exp(-self.rate * t) / -support.expm1(-self.rate * total)
 	}
 	ease := mln_style.unit_bezier_make(e.x1, e.y1, e.x2, e.y2)
 	p := support.max_num(mln_style.unit_bezier_solve_curve_x(&ease, t / total, 1e-6), 1e-6)
@@ -1149,7 +1148,7 @@ transform_step_pan :: proc(
 ) -> Step_Result(Pan_Spring_Plan) {
 	MAX_STEP :: f64(16.0)
 	MAX_STEPS :: f64(100.0)
-	distance := libc.hypot(offset.x, offset.y)
+	distance := support.hypot(offset.x, offset.y)
 	if math.is_nan(distance) || distance <= 0.0 {
 		return Step_Result_Moved{}
 	}
@@ -1195,7 +1194,7 @@ transform_glide_turn :: proc(
 	anchor: Maybe(Screen_Coordinate),
 	total: ^Screen_Coordinate,
 ) -> Maybe(Glide_Turn) {
-	len_ := libc.hypot(total.x, total.y)
+	len_ := support.hypot(total.x, total.y)
 	if !transform_globe_on_screen(self) || !transform_is_globe_trackball(self) || math.is_nan(len_) || len_ <= 0.0 {
 		return nil
 	}

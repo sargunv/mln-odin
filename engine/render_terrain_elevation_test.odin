@@ -2,7 +2,6 @@
 #+private file
 package mln_engine
 
-import "core:c/libc"
 import "core:math"
 import "core:slice"
 import "core:strings"
@@ -1006,7 +1005,7 @@ random_view :: proc(r: ^Rng, base: mln_style.Canonical_Tile_ID, flat := false) -
 	x := (f64(base.x) + rng_f64(r, 0.0, 1.0)) / tiles - 0.5
 	y := (f64(base.y) + rng_f64(r, 0.0, 1.0)) / tiles - 0.5
 	params.pose.center_point = {x, y}
-	params.pose.scale = libc.exp2(f64(base.z) + rng_f64(r, -0.5, 3.0))
+	params.pose.scale = support.exp2(f64(base.z) + rng_f64(r, -0.5, 3.0))
 	params.pose.bearing = rng_f64(r, -3.2, 3.2)
 	params.pose.pitch = rng_f64(r, 0.0, 1.3)
 	return view_make(params)

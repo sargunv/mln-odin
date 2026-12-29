@@ -8,7 +8,6 @@ package mln_examples_common
 // center and panning unlocks Follow back to Free.
 
 import "base:runtime"
-import "core:c/libc"
 import "core:math"
 import "core:strings"
 import "core:time"
@@ -390,8 +389,8 @@ live_location_probe_on_tap :: proc(self: ^Probe, tap: Tap_Event, cx: ^Probe_Cx) 
 	}
 	next := [2]f64{pos.lon, pos.lat}
 	d := next - self.position
-	if libc.hypot(d.x, d.y) > 1e-6 {
-		self.bearing = support.rem_euclid(math.to_degrees(libc.atan2(d.x, d.y)), 360.0)
+	if support.hypot(d.x, d.y) > 1e-6 {
+		self.bearing = support.rem_euclid(math.to_degrees(support.atan2(d.x, d.y)), 360.0)
 	}
 	self.position = next
 	self.playing = false
@@ -456,7 +455,7 @@ live_location_probe_tick :: proc(self: ^Probe, dt_ms: f64, cx: ^Probe_Cx) -> boo
 		b := walk[idx + 1]
 		d := b - a
 		self.position = a + d * t
-		target_bearing := support.rem_euclid(math.to_degrees(libc.atan2(d.x, d.y)), 360.0)
+		target_bearing := support.rem_euclid(math.to_degrees(support.atan2(d.x, d.y)), 360.0)
 		if self.walk_progress < prev_progress {
 			// Loop wrapped back to start of bridge: snap heading cleanly.
 			self.bearing = target_bearing

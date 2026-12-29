@@ -2,7 +2,6 @@
 #+private file
 package mln_engine
 
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:math/linalg"
@@ -1143,7 +1142,7 @@ gestures__recognizer__recognizer_test__deltas_and_notches__mixed_anchor_pinch_wi
 	v0 := p2 - p1
 	v1 := p2 - p1_next
 	scale := linalg.length(v1) / linalg.length(v0)
-	bearing := -math.to_degrees(libc.atan2(v0.x * v1.y - v0.y * v1.x, linalg.dot(v0, v1)))
+	bearing := -math.to_degrees(support.atan2(v0.x * v1.y - v0.y * v1.x, linalg.dot(v0, v1)))
 
 	// Expected: focal rotation runs before center zoom.
 	expected := rig_with(&options)

@@ -5,7 +5,6 @@ package mln_tools_bench_snapshot
 import "base:intrinsics"
 
 import "core:bytes"
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:os"
@@ -153,7 +152,7 @@ tile :: proc(lon, lat: f64, z: u8) -> (x, y: u32) {
 	n := f64(u32(1) << z)
 	phi := math.to_radians(lat)
 	column := (lon + 180.0) / 360.0 * n
-	row := (1.0 - libc.log(libc.tan(phi) + 1.0 / math.cos(phi)) / math.PI) / 2.0 * n
+	row := (1.0 - support.ln(support.tan(phi) + 1.0 / math.cos(phi)) / math.PI) / 2.0 * n
 	last := n - 1.0
 	x = support.saturating_cast(u32, support.clamp_nan(support.floor(column), 0.0, last))
 	y = support.saturating_cast(u32, support.clamp_nan(support.floor(row), 0.0, last))
@@ -165,7 +164,7 @@ tile :: proc(lon, lat: f64, z: u8) -> (x, y: u32) {
 corner :: proc(x, y: u32, z: u8) -> (lon, lat: f64) {
 	n := f64(u32(1) << z)
 	lon = f64(x) / n * 360.0 - 180.0
-	lat = math.to_degrees(libc.atan(libc.sinh(math.PI * (1.0 - 2.0 * f64(y) / n))))
+	lat = math.to_degrees(support.atan(support.sinh(math.PI * (1.0 - 2.0 * f64(y) / n))))
 	return lon, lat
 }
 

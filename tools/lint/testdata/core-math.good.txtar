@@ -1,13 +1,12 @@
-# The core:math procs that match libm, libc's, support's, rounding in tests, and programs.
+# The core:math procs that match libm, support's, rounding in tests, and programs.
 -- engine/a.odin --
 package mln_engine
 
-import "core:c/libc"
 import "core:math"
 import "mln:support"
 
 f :: proc(x, y: f64) -> f64 {
-	return math.sqrt(x) + support.floor(y) + math.pow(x, y) + libc.atan2(y, x) + math.PI
+	return math.sqrt(x) + support.floor(y) + math.pow(x, y) + support.atan2(y, x) + math.PI
 }
 -- engine/a_test.odin --
 #+test

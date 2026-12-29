@@ -1,6 +1,5 @@
 package mln_engine
 
-import "core:c/libc"
 import "core:math"
 import "core:math/linalg"
 import mln_style "mln:style"
@@ -28,7 +27,7 @@ location_with_mode :: proc(lat, lon: f64, mode: mln_style.Wrap_Mode) -> (locatio
 // The angle between two unit vectors, in radians.
 @(private = "file", require_results)
 arc_between :: proc(a, b: [3]f64) -> f64 {
-	return libc.acos(support.clamp_nan(linalg.dot(a, b), -1.0, 1.0))
+	return support.acos(support.clamp_nan(linalg.dot(a, b), -1.0, 1.0))
 }
 
 // `vertical_perspective_projection_surface_vector` with a sine and a cosine of
@@ -135,7 +134,7 @@ ray_direction_from_pixel :: proc(
 angle_to_rotate_between_vectors_2d :: proc(from, to: [2]f64) -> f64 {
 	u := from / linalg.length(from)
 	v := to / linalg.length(to)
-	angle := libc.acos(support.clamp_nan(linalg.dot(u, v), -1.0, 1.0))
+	angle := support.acos(support.clamp_nan(linalg.dot(u, v), -1.0, 1.0))
 	return angle if linalg.cross(u, v) > 0.0 else -angle
 }
 
@@ -152,7 +151,7 @@ distance_of_angles_radians :: proc(a, b: f64) -> f64 {
 integrate_secant :: proc(x: f64) -> f64 {
 	half := 0.5 * x
 	sin, cos := support.sin_cos(half)
-	return libc.log(sin + cos) - libc.log(cos - sin)
+	return support.ln(sin + cos) - support.ln(cos - sin)
 }
 
 @(private = "file")
@@ -433,12 +432,12 @@ vertical_perspective_projection_surface_vector_to_lat_lng :: proc(
 	location: mln_style.Lat_Lng,
 	ok: bool,
 ) {
-	latitude := mln_style.rad2deg(libc.asin(support.clamp_nan(surface.y, -1.0, 1.0)))
+	latitude := mln_style.rad2deg(support.asin(support.clamp_nan(surface.y, -1.0, 1.0)))
 	length_xz := linalg.length(surface.xz)
 	if length_xz <= POLE_AXIS_DISTANCE {
 		return location_with_mode(latitude, 0.0, .Unwrapped)
 	}
-	acos_z := libc.acos(support.clamp_nan(surface.z / length_xz, -1.0, 1.0))
+	acos_z := support.acos(support.clamp_nan(surface.z / length_xz, -1.0, 1.0))
 	longitude := mln_style.rad2deg(acos_z if surface.x > 0.0 else -acos_z)
 	return location_with_mode(latitude, longitude, .Wrapped)
 }
@@ -577,7 +576,7 @@ vertical_perspective_projection_conditioned_pivot_anchor :: proc(
 	// thousands of ground pixels from center. Apply the same viewport-
 	// relative ground reach / pitch sensitivity limits used on flat maps.
 	radius_px := view_globe_radius(view)
-	ground_px := libc.acos(arc_cos) * radius_px
+	ground_px := support.acos(arc_cos) * radius_px
 	norm_reach := ground_px / anchor_reach_unit(view)
 	px_weight := smoothstep(PIVOT_BEARING_CENTERED_REACH, PIVOT_BEARING_EXACT_REACH, norm_reach)
 	if changes_pitch {
@@ -823,9 +822,9 @@ vertical_perspective_projection_zoom_around_point :: proc(
 	if _, hits := ray_sphere_intersection(ray_origin, ray_direction); !hits {
 		d_origin := linalg.length(ray_origin)
 		if d_origin > 1.0 {
-			limb_angle := libc.asin(1.0 / d_origin)
+			limb_angle := support.asin(1.0 / d_origin)
 			ray_cos := linalg.dot(-ray_direction, ray_origin / d_origin)
-			ray_angle := libc.acos(support.clamp_nan(ray_cos, -1.0, 1.0))
+			ray_angle := support.acos(support.clamp_nan(ray_cos, -1.0, 1.0))
 			sky_px := support.max_num(ray_angle - limb_angle, 0.0) * view_camera_to_center_distance(view)
 			anchor_weight *= smoothstep(ZOOM_SKY_FADE_HEIGHT * f64(size.height), 0.0, sky_px)
 		}
@@ -836,7 +835,7 @@ vertical_perspective_projection_zoom_around_point :: proc(
 	radius_factor := remap_saturate(radius, SLOWING_RADIUS_START, SLOWING_RADIUS_STOP, 1.0, SLOWING_RADIUS_SLOW_FACTOR)
 	slowing_factor := support.min_num(distance_factor, 1.0 + (radius_factor - 1.0) * interpolation_factor_horizon)
 
-	factor := (1.0 - libc.exp2(-zoom_delta)) * slowing_factor
+	factor := (1.0 - support.exp2(-zoom_delta)) * slowing_factor
 	if free_bearing {
 		camera := zoom_turning_the_planet(
 			view,
@@ -1069,7 +1068,7 @@ vertical_perspective_projection_fling_camera :: proc(
 	center, offset: ^Screen_Coordinate,
 ) -> Center_And_Bearing {
 	lat_lng := view_center(view, .Unwrapped)
-	pixels := libc.hypot(offset.x, offset.y)
+	pixels := support.hypot(offset.x, offset.y)
 	if pixels == 0.0 {
 		return {center = lat_lng, bearing = mln_style.rad2deg(view_bearing_rad(view))}
 	}
@@ -1326,9 +1325,11 @@ Orientation :: struct {
 @(private = "file")
 orientation_to_lat_lng_bearing :: proc(q: quaternion256) -> Orientation {
 	return {
-		latitude = -mln_style.rad2deg(libc.asin(support.clamp_nan(2.0 * (q.w * q.y - q.z * q.x), -1.0, 1.0))),
-		longitude = -mln_style.rad2deg(libc.atan2(2.0 * (q.w * q.x + q.y * q.z), 1.0 - 2.0 * (q.x * q.x + q.y * q.y))),
-		bearing = mln_style.rad2deg(libc.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))),
+		latitude = -mln_style.rad2deg(support.asin(support.clamp_nan(2.0 * (q.w * q.y - q.z * q.x), -1.0, 1.0))),
+		longitude = -mln_style.rad2deg(
+			support.atan2(2.0 * (q.w * q.x + q.y * q.z), 1.0 - 2.0 * (q.x * q.x + q.y * q.y)),
+		),
+		bearing = mln_style.rad2deg(support.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))),
 	}
 }
 
@@ -1370,8 +1371,8 @@ pan_falloff :: proc(view: ^View, point: ^Screen_Coordinate, height: f64) -> (fal
 	if lateral_length < 1e-9 {
 		return {}, false
 	}
-	angle := libc.atan2(lateral_length, c)
-	handover_angle := libc.asin(1.0 / distance) * (1.0 - PAN_FALLOFF_BAND)
+	angle := support.atan2(lateral_length, c)
+	handover_angle := support.asin(1.0 / distance) * (1.0 - PAN_FALLOFF_BAND)
 	if !(angle >= handover_angle) {
 		return {}, false
 	}
@@ -1399,7 +1400,7 @@ pan_surface_vector :: proc(view: ^View, point: ^Screen_Coordinate, height: f64) 
 	}
 	sin_handover_angle, cos_handover_angle := support.sin_cos(falloff.handover_angle)
 	sin_handover := falloff.distance * sin_handover_angle
-	target_at_handover := libc.asin(support.clamp_nan(sin_handover, -1.0, 1.0)) - falloff.handover_angle
+	target_at_handover := support.asin(support.clamp_nan(sin_handover, -1.0, 1.0)) - falloff.handover_angle
 	slope_at_handover :=
 		falloff.distance * cos_handover_angle / math.sqrt(support.max_num(1.0 - sin_handover * sin_handover, 1e-12)) -
 		1.0
@@ -1473,8 +1474,8 @@ center_and_bearing :: proc(orientation: quaternion256, center: ^mln_style.Lat_Ln
 	// The latitude from the camera's axis by `atan2`, which unlike the
 	// `asin` of its height stays exact next to a pole.
 	axis := glam.d_quat_mul_vec3(orientation, {1, 0, 0})
-	across := libc.hypot(axis.x, axis.y)
-	latitude := mln_style.rad2deg(libc.atan2(axis.z, across))
+	across := support.hypot(axis.x, axis.y)
+	latitude := mln_style.rad2deg(support.atan2(axis.z, across))
 	longitude := center^.lon
 	if !(across < 1e-9) {
 		longitude += vertical_perspective_projection_difference_of_angles_degrees(longitude, o.longitude)
@@ -1483,7 +1484,7 @@ center_and_bearing :: proc(orientation: quaternion256, center: ^mln_style.Lat_Ln
 	// The bearing is what the orientation turns beyond that center, so the
 	// pair makes the orientation even where the longitude alone is unsure.
 	rest := glam.d_quat_mul_quat(orientation, glam.d_quat_inverse(orientation_from_lat_lng_bearing(&moved, 0.0)))
-	bearing := mln_style.wrap(mln_style.rad2deg(2.0 * libc.atan2(rest.z, rest.w)), -180.0, 180.0)
+	bearing := mln_style.wrap(mln_style.rad2deg(2.0 * support.atan2(rest.z, rest.w)), -180.0, 180.0)
 	return {center = moved, bearing = bearing}
 }
 
@@ -1618,7 +1619,7 @@ vertical_perspective_projection_map_aligned_scale_at :: proc(
 ) -> f64 {
 	scale := 1.0 / f64(u64(1) << tile_id.canonical.z)
 	mercator_y := tile_anchor.y / f64(mln_style.EXTENT) * scale + f64(tile_id.canonical.y) * scale
-	latitude := 2.0 * libc.atan(math.exp(PI - (mercator_y * PI * 2.0))) - PI * 0.5
+	latitude := 2.0 * support.atan(math.exp(PI - (mercator_y * PI * 2.0))) - PI * 0.5
 	center_latitude := view_center(view, .Unwrapped).lat
 	return mln_style.interpolate(
 		f64(1.0),

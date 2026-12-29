@@ -7,7 +7,6 @@ package mln_engine
 // a location projects at the height it was drawn at, and where neither is drawn
 // the plane through the center stands in for it.
 
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:testing"
@@ -570,7 +569,7 @@ map__tests__terrain_conversions__a_globe_view_converts_on_its_ground :: proc(t: 
 	for &pixel in pixels {
 		on_ground := converter_location(t, &raised_globe, &pixel, .Unwrapped)
 		at_sea_level := converter_location(t, &flat_globe, &pixel, .Unwrapped)
-		moved := libc.hypot(on_ground.lat - at_sea_level.lat, on_ground.lon - at_sea_level.lon)
+		moved := support.hypot(on_ground.lat - at_sea_level.lat, on_ground.lon - at_sea_level.lon)
 		testing.expectf(t, moved > 1e-4, "%v meets the ground %v degrees from sea level", pixel, moved)
 		assert_same_pixel(t, pixel, view_converter_pixel_for_lat_lng(&raised_globe, &on_ground).point, 0.01)
 	}

@@ -1,7 +1,6 @@
 package mln_plugins_space
 
 import "base:runtime"
-import "core:c/libc"
 import "core:math"
 import "core:mem"
 import mln_plugin "mln:plugin_sdk"
@@ -249,7 +248,7 @@ backdrop_draw :: proc(
 		span := 2.0 * (w * abs(sin) + h * abs(cos))
 		axis = {w * sin / span, -h * cos / span}
 	case RADIAL:
-		diagonal := libc.hypotf(w, h)
+		diagonal := support.hypot(w, h)
 		axis = {w / diagonal, h / diagonal}
 	}
 	stops := mln_plugin.evaluated_layer_paint_vec2(layer, u32(Slot.Stops)) or_return

@@ -1,7 +1,6 @@
 package mln_builtins
 
 import "base:runtime"
-import "core:c/libc"
 import mln_style "mln:style"
 import "mln:support"
 
@@ -142,7 +141,7 @@ clip_line :: proc(
 	for i in 1 ..< len(points) {
 		a, b := points[i - 1], points[i]
 		ak, bk := vertex_get(AXIS, a), vertex_get(AXIS, b)
-		segment := libc.hypot(b.x - a.x, b.y - a.y) if line_metrics else 0.0
+		segment := support.hypot(b.x - a.x, b.y - a.y) if line_metrics else 0.0
 
 		if ak < k1 || ak > k2 {
 			// Outside: the segment may enter at the edge it comes from. When

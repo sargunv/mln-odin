@@ -3,7 +3,6 @@ package mln_third_party_geo_index
 // Used only in generic bodies and parametric types, which a library check without tests does
 // not type-check; `@(require)` keeps them from reading as unused there.
 @(require) import "base:runtime"
-@(require) import "core:c/libc"
 @(require) import "core:fmt"
 @(require) import "core:math"
 @(require) import "core:slice"
@@ -148,7 +147,7 @@ select :: proc(ids: Indices, coords: []$N, k: int, left: int, right: int, axis: 
 		if right - left > 600 {
 			n := f64(right - left + 1)
 			m := f64(k - left + 1)
-			z := libc.log(n)
+			z := support.ln(n)
 			s := 0.5 * math.exp((2.0 * z) / 3.0)
 			sd := 0.5 * math.sqrt((z * s * (n - s)) / n) * (-1.0 if m - n / 2.0 < 0.0 else 1.0)
 			new_left := max(left, support.saturating_cast(int, support.floor(f64(k) - (m * s) / n + sd)))

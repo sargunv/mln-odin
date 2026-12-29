@@ -2,7 +2,6 @@ package mln_third_party_geo_straight_skeleton
 
 // Small 2D vector helpers.
 
-import "core:c/libc"
 import "core:math"
 import "core:math/linalg"
 
@@ -18,7 +17,7 @@ TAU :: f64(math.TAU)
 
 @(private)
 norm :: #force_inline proc(a: V2) -> f64 {
-	return libc.hypot(a[0], a[1])
+	return support.hypot(a[0], a[1])
 }
 
 // Rotate by `ang` radians counter-clockwise.
@@ -31,14 +30,14 @@ rot :: #force_inline proc(a: V2, ang: f64) -> V2 {
 // Angle of `a` in `[0, 2π)`.
 @(private)
 angle :: #force_inline proc(a: V2) -> f64 {
-	t := libc.atan2(a[1], a[0])
+	t := support.atan2(a[1], a[0])
 	return t + TAU if t < 0.0 else t
 }
 
 // Counter-clockwise angle from `a` to `b`, in `[0, 2π)`.
 @(private)
 ccw_angle :: #force_inline proc(a, b: V2) -> f64 {
-	t := libc.atan2(linalg.cross(a, b), linalg.dot(a, b))
+	t := support.atan2(linalg.cross(a, b), linalg.dot(a, b))
 	return t + TAU if t < 0.0 else t
 }
 

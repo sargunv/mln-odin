@@ -2,7 +2,6 @@ package mln_builtins
 
 import "base:intrinsics"
 import "base:runtime"
-import "core:c/libc"
 import "core:mem"
 import "core:slice"
 import mln_engine "mln:engine"
@@ -340,7 +339,7 @@ pack_evaluated_props :: proc(
 // `mln_style.world_mapping_world_extent_meters`.
 @(private, require_results)
 log2_world_width :: proc(world: ^mln_style.World_Mapping) -> f32 {
-	return f32(libc.log2(mln_style.world_mapping_world_extent_meters(world)))
+	return f32(support.log2(mln_style.world_mapping_world_extent_meters(world)))
 }
 
 // The mesh of a hillshade (or prepare) draw with `shader` in `color_mode`

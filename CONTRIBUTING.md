@@ -179,7 +179,8 @@ paper can differ in the last one.
   `third_party/glam`, whose results the renders expect: don't multiply matrices
   with `*`.
 - Logarithms, `exp2`, `tan` and the inverse and hyperbolic functions come from
-  `core:c/libc`, and a sine and cosine of one angle from `support.sin_cos`.
+  `support/math.odin`, and a sine and cosine of one angle from
+  `support.sin_cos`.
 - Rounding is `support.floor`, `ceil`, `trunc` and `round`, an instruction each:
   core:math's give the same results from the float's bits.
 - A float becomes an integer through `support.saturating_cast`.
@@ -192,7 +193,7 @@ paper can differ in the last one.
 - Library code reaches the operating system through `sys/platform`, which has
   files, mapped memory, dynamic libraries, threads, the clock and error codes on
   every system. Only it, and files of one system, import `core:os`,
-  `core:sys/posix`, `core:thread` or `core:dynlib`.
+  `core:sys/posix`, `core:thread`, `core:dynlib` or `core:c/libc`.
 - What one system does its own way is in a file named for it: `x_darwin.odin`,
   `x_linux.odin`, `x_windows.odin` or `x_js.odin`, which Odin builds for that
   system alone. `x_stub.odin` has the same names for the systems without such a

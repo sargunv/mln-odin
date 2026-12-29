@@ -2,7 +2,6 @@ package mln_builtins
 
 import "base:intrinsics"
 import "base:runtime"
-import "core:c/libc"
 import "core:math"
 @(require) import "core:math/linalg" // feature: layer-fill-extrusion
 import "core:slice"
@@ -437,7 +436,7 @@ shared_wall_normals :: proc(
 		b, has_b := outgoing.?
 		normal: Maybe([2]f64)
 		if has_a && has_b {
-			len_a, len_b := libc.hypot(a.x, a.y), libc.hypot(b.x, b.y)
+			len_a, len_b := support.hypot(a.x, a.y), support.hypot(b.x, b.y)
 			if linalg.dot(a, b) < math.cos(mln_style.deg2rad(35.0)) * len_a * len_b {
 				normal = nil
 			} else if len_a >= 2.0 * len_b {
@@ -505,7 +504,7 @@ fill_extrusion_bucket_layout_vertex :: proc(
 	// bit that says there is one.
 	normal: u16
 	if n, ok := shared_normal.?; ok {
-		turn := libc.atan2(n.y, n.x) / mln_engine.M2PI + 0.5
+		turn := support.atan2(n.y, n.x) / mln_engine.M2PI + 0.5
 		normal = ((support.saturating_cast(u16, support.round(turn * 16384.0)) % 16384) << 2) | 2
 	}
 	return {
@@ -620,7 +619,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 			return {}, false
 		}
 		units_per_meter := math.sqrt(linalg.length(east) * linalg.length(north))
-		height := roof.run / units_per_meter * libc.tan(math.to_radians(default_pitch(self.shape)))
+		height := roof.run / units_per_meter * support.tan(math.to_radians(default_pitch(self.shape)))
 		pitch_height_steps := support.saturating_cast(
 			u16,
 			support.clamp_nan(support.round(height * ROOF_HEIGHT_STEPS), 1.0, f64(max(u16))),

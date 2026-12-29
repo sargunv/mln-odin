@@ -37,7 +37,6 @@ package mln_engine
 //    and the surface applies the frame's fog to the shaded color.
 
 import "base:runtime"
-import "core:c/libc"
 import mln_gfx "mln:gfx"
 import mln_style "mln:style"
 import "mln:support"
@@ -51,7 +50,7 @@ skirt_length :: proc(length: Terrain_Skirt_Length, zoom: f64, world: ^mln_style.
 	if length != .Auto {
 		return nil
 	}
-	tiles_across := f64(libc.exp2(libc.double(support.max_num(zoom, 0.0))))
+	tiles_across := support.exp2(f64(support.max_num(zoom, 0.0)))
 	return mln_style.world_mapping_world_extent_meters(world) / tiles_across / 5.0
 }
 

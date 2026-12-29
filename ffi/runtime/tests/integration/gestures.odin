@@ -6,7 +6,6 @@ package mln_ffi_runtime_tests_integration
 // recognizer moves, reading the ground published beside its snapshot after a
 // rendered still image.
 
-import "core:c/libc"
 import "core:math"
 import "core:testing"
 import mln_engine "mln:engine"
@@ -119,7 +118,7 @@ gestures__a_box_zoom_over_terrain_centers_on_the_boxed_ground :: proc(t: ^testin
 	testing.expectf(t, !near(boxed.center, sea_mid, 1e-3), "%v fell back to sea level", boxed.center)
 	// The foreground terrain box covers less ground per pixel than the map
 	// center, so perspective-aware box zoom zooms deeper than flat `log2(2.56)`.
-	testing.expectf(t, boxed.zoom > 12.0 + libc.log2(2.56), "zoom=%v", boxed.zoom)
+	testing.expectf(t, boxed.zoom > 12.0 + support.log2(2.56), "zoom=%v", boxed.zoom)
 
 	wait(command(&map_, mln_runtime.map_release))
 }

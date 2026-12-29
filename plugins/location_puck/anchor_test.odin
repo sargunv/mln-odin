@@ -2,7 +2,6 @@
 #+private file
 package mln_plugins_location_puck
 
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:slice"
@@ -211,7 +210,7 @@ anchor__tests__on_the_globe_a_logical_pixel_at_an_anchor_spans_one_on_the_screen
 		if !testing.expect(t, from_shown && to_shown) {
 			return
 		}
-		length := libc.hypot(to.x - from.x, to.y - from.y)
+		length := support.hypot(to.x - from.x, to.y - from.y)
 		testkit.expect_abs_diff_eq(t, length, 10.0, epsilon = 0.1)
 	}
 }

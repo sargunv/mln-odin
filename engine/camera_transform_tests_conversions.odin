@@ -2,13 +2,13 @@
 #+private file
 package mln_engine
 
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:strings"
 import "core:testing"
 import "core:time"
 import mln_style "mln:style"
+import "mln:support"
 import "mln:support/testkit"
 import glam "mln:third_party/glam"
 
@@ -78,7 +78,7 @@ camera__transform__tests__conversions__the_direction_to_a_location_behind_the_ca
 	direction, has_direction := projected_location_direction_from(&southwest, &middle)
 	testing.expect(t, has_direction)
 	testing.expectf(t, direction.x < 0.0 && direction.y > 0.0, "%v", direction)
-	testkit.expect_relative_eq(t, 1.0, f64(libc.hypot(direction.x, direction.y)), max_relative = 1e-12)
+	testkit.expect_relative_eq(t, 1.0, f64(support.hypot(direction.x, direction.y)), max_relative = 1e-12)
 
 	due_south := projected(&transform, ll(37.99, -77.0))
 	south, has_south := projected_location_direction_from(&due_south, &middle)

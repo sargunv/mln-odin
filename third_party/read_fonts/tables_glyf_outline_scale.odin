@@ -26,8 +26,8 @@ package mln_third_party_read_fonts
 // that this package does not export.
 
 import "base:intrinsics"
-import "core:c/libc"
 import "core:slice"
+import "mln:support"
 import font_types "mln:third_party/font_types"
 
 // The axes of a composite component's offset that are rounded to the pixel
@@ -559,8 +559,8 @@ outline_scale_f32_component_offset :: proc(
 	if scale_offset {
 		// FreeType implements hypot; we can just use the one of the C library.
 		// Scale x by the magnitude of the x-basis, y by the y-basis.
-		x *= libc.hypotf(font_types.f2_dot14_to_f32(transform.xx), font_types.f2_dot14_to_f32(transform.xy))
-		y *= libc.hypotf(font_types.f2_dot14_to_f32(transform.yx), font_types.f2_dot14_to_f32(transform.yy))
+		x *= support.hypot(font_types.f2_dot14_to_f32(transform.xx), font_types.f2_dot14_to_f32(transform.xy))
+		y *= support.hypot(font_types.f2_dot14_to_f32(transform.yx), font_types.f2_dot14_to_f32(transform.yy))
 	}
 	offset := font_types.Point(f32){x, y}
 	if delta, ok := delta.?; ok {

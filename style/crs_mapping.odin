@@ -4,7 +4,6 @@ package mln_style
 // registered projection.
 
 import "base:runtime"
-import "core:c/libc"
 import "core:math"
 import "core:math/linalg"
 import "core:slice"
@@ -147,9 +146,9 @@ box_samples_make :: proc(world: [][2]f64, allocator := context.allocator) -> Box
 			start, end, middle := edge[0], edge[1], edge[2]
 			chord := end - start
 			to_middle := middle - start
-			chord_length := libc.hypot(chord[0], chord[1])
+			chord_length := support.hypot(chord[0], chord[1])
 			distance :=
-				abs(linalg.cross(chord, to_middle)) / chord_length if chord_length > 0.0 else libc.hypot(to_middle[0], to_middle[1])
+				abs(linalg.cross(chord, to_middle)) / chord_length if chord_length > 0.0 else support.hypot(to_middle[0], to_middle[1])
 			bulge = support.max_num(bulge, distance)
 		}
 	}
@@ -410,7 +409,7 @@ crs_mapping_own_answers :: proc(self: ^Crs_Mapping, world: [][2]f64, coords: []C
 	crs_converter_forward(self.crs.converter, coords, back[:])
 	tolerance := ROUND_TRIP_TOLERANCE * self.crs.tile_matrix_set.extent_at_zoom0
 	for i in 0 ..< min(len(coords), len(back)) {
-		distance := libc.hypot(back[i].x - positions[i].x, back[i].y - positions[i].y)
+		distance := support.hypot(back[i].x - positions[i].x, back[i].y - positions[i].y)
 		if math.is_nan(distance) || distance > tolerance {
 			coords[i] = CRS_LAT_LNG_INVALID
 		} else if self.crs.wraps {

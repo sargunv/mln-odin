@@ -3,7 +3,6 @@ package mln_third_party_read_fonts
 // Resolution of `COLR` paints at a location in variation space.
 
 import "base:intrinsics"
-import "core:c/libc"
 import "core:math"
 import "core:slice"
 import "mln:support"
@@ -380,8 +379,8 @@ resolved_paint_as_transform :: proc(
 		}
 		return out_transform, p.paint, true
 	case Resolved_Paint_Skew:
-		tan_x := libc.tanf(math.to_radians(p.x_skew_angle * 180.0))
-		tan_y := libc.tanf(math.to_radians(p.y_skew_angle * 180.0))
+		tan_x := support.tan(math.to_radians(p.x_skew_angle * 180.0))
+		tan_y := support.tan(math.to_radians(p.y_skew_angle * 180.0))
 		out_transform := font_types.matrix_identity(f32)
 		out_transform.xy = -tan_x
 		out_transform.yx = tan_y

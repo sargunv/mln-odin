@@ -3,7 +3,6 @@
 package mln_engine
 
 import "base:runtime"
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:testing"
@@ -224,7 +223,7 @@ camera__transform__tests__elastic__mid_bounce_catch_resumes_with_zero_jump :: pr
 	after_re_release := transform_lat_lng_to_screen_coordinate(&transform, &anchored_ground)
 	testing.expectf(
 		t,
-		libc.hypot(after_re_release.x - anchor.x, after_re_release.y - anchor.y) < 1.0,
+		support.hypot(after_re_release.x - anchor.x, after_re_release.y - anchor.y) < 1.0,
 		"caught spring lost anchor on lift: expected %v, got %v",
 		anchor,
 		after_re_release,
@@ -253,7 +252,7 @@ camera__transform__tests__elastic__mid_bounce_catch_resumes_with_zero_jump :: pr
 	landed := transform_lat_lng_to_screen_coordinate(&transform, &anchored_ground)
 	testing.expectf(
 		t,
-		libc.hypot(landed.x - anchor.x, landed.y - anchor.y) < 1.0,
+		support.hypot(landed.x - anchor.x, landed.y - anchor.y) < 1.0,
 		"resumed spring drifted from anchor: expected %v, got %v",
 		anchor,
 		landed,
@@ -721,7 +720,7 @@ camera__transform__tests__elastic__cancel_after_off_center_pull_springs_back_aro
 	landed := transform_lat_lng_to_screen_coordinate(&transform, &anchored_ground)
 	testing.expectf(
 		t,
-		libc.hypot(landed.x - anchor.x, landed.y - anchor.y) < 1.0,
+		support.hypot(landed.x - anchor.x, landed.y - anchor.y) < 1.0,
 		"cancel lost pull anchor: expected %v, got %v",
 		anchor,
 		landed,

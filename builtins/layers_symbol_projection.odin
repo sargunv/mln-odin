@@ -1,6 +1,5 @@
 package mln_builtins
 
-import "core:c/libc"
 import "core:math"
 import "core:math/linalg"
 import mln_engine "mln:engine"
@@ -732,7 +731,7 @@ label_placer_glyph_at :: proc(self: ^Label_Placer, glyph_offset: f32, flip: bool
 	glyph = {
 		point = point,
 		height = label_placer_line_height(self, along_line if forward else -along_line),
-		angle = angle_offset + libc.atan2f(direction.y, direction.x),
+		angle = angle_offset + support.atan2(direction.y, direction.x),
 		tile_distance = {
 			prev_tile_distance = prev_tile_distance,
 			last_segment_viewport_distance = support.min_num(support.max_num(along_segment, 0.0), step.segment_length),

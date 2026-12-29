@@ -2,7 +2,6 @@
 #+private file
 package mln_engine
 
-import "core:c/libc"
 import "core:math"
 import "core:slice"
 import "core:testing"
@@ -481,7 +480,7 @@ pitched_flat_map :: proc(altitude: f64) -> (transform: Transform, start: time.Ti
 // `point` (y down): the flat map's ground is the plane at sea level.
 off_by :: proc(transform: ^Transform, location: ^mln_style.Lat_Lng, point: Screen_Coordinate) -> f64 {
 	drawn := transform_lat_lng_to_screen_coordinate(transform, location)
-	return libc.hypot(drawn.x - point.x, drawn.y - point.y)
+	return support.hypot(drawn.x - point.x, drawn.y - point.y)
 }
 
 // The flat map's ground under `point` (y down).
@@ -595,7 +594,7 @@ camera__transform__tests__deltas__the_first_pan_of_a_raised_flat_map_does_not_ju
 	_, err := transform_move_by(&transform, &offset, &Animation_Options{})
 	testing.expect(t, err == nil)
 	drawn := drawn_at(&transform, &ground, 800.0)
-	off := libc.hypot(drawn.x - middle.x, drawn.y - middle.y)
+	off := support.hypot(drawn.x - middle.x, drawn.y - middle.y)
 	testing.expectf(t, off < ABOUT_A_PIXEL, "the ground at the center is %v px off", off)
 }
 
@@ -695,7 +694,7 @@ camera__transform__tests__deltas__a_pan_of_a_raised_globe_moves_the_center_as_fa
 	}
 	on_globe := pan(t, view_projection_vertical_perspective())
 	on_mercator := pan(t, view_projection_mercator())
-	off := libc.hypot(on_globe.x - on_mercator.x, on_globe.y - on_mercator.y)
+	off := support.hypot(on_globe.x - on_mercator.x, on_globe.y - on_mercator.y)
 	testing.expectf(t, off < ABOUT_A_PIXEL, "the globe's center lands at %v, Mercator's at %v", on_globe, on_mercator)
 }
 
@@ -741,7 +740,7 @@ camera__transform__tests__deltas__from_straight_above_at_sea_level_gestures_move
 	testing.expect(t, has_bearing && has_center && has_zoom)
 	transform_state_set_bearing_rad(&pinched, mln_style.deg2rad(before_bearing - 12.0))
 	unwrapped = mln_style.Unwrapped_Lat_Lng(before_center)
-	transform_state_set_lat_lng_zoom(&pinched, &unwrapped, before_zoom + f64(libc.log2(libc.double(1.3))))
+	transform_state_set_lat_lng_zoom(&pinched, &unwrapped, before_zoom + support.log2(f64(1.3)))
 	testing.expect(t, transform_state_move_lat_lng(&pinched, &location, &anchor) == nil)
 	expected, actual := transform_state_camera_options(&pinched), transform_camera_options(&transform)
 	testing.expectf(
@@ -1275,7 +1274,8 @@ camera__transform__tests__deltas__anchored_zoom_at_extreme_pitch_is_bounded_cont
 		before := world_px_at(&base, scale0)
 		horizon := horizon_row(&base)
 		true_horizon :=
-			view_focal_point(base_view).y - view_camera_to_center_distance(base_view) / libc.tan(view_pitch(base_view))
+			view_focal_point(base_view).y -
+			view_camera_to_center_distance(base_view) / support.tan(view_pitch(base_view))
 
 		// Fine sweep across the horizon band catches any discontinuity at
 		// `r_exact`, the far plane, or the geometric horizon itself (including
@@ -1358,7 +1358,7 @@ camera__transform__tests__deltas__anchored_zoom_at_extreme_pitch_is_bounded_cont
 		apply(t, &one, {scale = 2.0, anchor = near_horizon, phase = .Begin})
 		many := setup(t, pitch)
 		defer transform_destroy(&many)
-		step_scale := f64(libc.exp2(libc.double(f64(1.0) / f64(60.0))))
+		step_scale := support.exp2(f64(1.0) / f64(60.0))
 		for i in 0 ..< 60 {
 			apply(t, &many, {scale = step_scale, anchor = near_horizon, phase = .Begin if i == 0 else .Update})
 		}
@@ -1396,7 +1396,7 @@ camera__transform__tests__deltas__anchored_pivots_at_extreme_pitch_slide_smoothl
 	// How far, in the world's pixels, the center is from `before`.
 	moved_from :: proc(transform: ^Transform, before: [2]f64) -> f64 {
 		at := world_px(transform)
-		return libc.hypot(at.x - before.x, at.y - before.y)
+		return support.hypot(at.x - before.x, at.y - before.y)
 	}
 	base := setup(t)
 	defer transform_destroy(&base)

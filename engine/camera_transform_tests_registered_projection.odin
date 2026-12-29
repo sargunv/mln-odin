@@ -3,7 +3,6 @@
 package mln_engine
 
 import "base:runtime"
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:slice"
@@ -68,7 +67,7 @@ is_mercator :: proc(transform: ^Transform) -> bool {
 
 zoom_delta :: proc(levels: f64) -> Camera_Delta {
 	return {
-		scale = libc.exp2(levels),
+		scale = support.exp2(levels),
 		animation = Animation_Options{duration = 200 * time.Millisecond},
 		phase = .Begin,
 	}
@@ -248,7 +247,7 @@ camera__transform__tests__registered_projection__a_screen_floor_crossing_a_proje
 	// Its wider world needs another level to keep both edges in bounds.
 	transform_jump_to(&transform, &Camera_Options{zoom = 2.0, anchor = sc(50.0, 50.0)})
 	testing.expect(t, is_mercator(&transform))
-	testkit.expect_abs_diff_eq(t, libc.log2(f64(18.0)), zoom_of(&transform), epsilon = 1e-9)
+	testkit.expect_abs_diff_eq(t, support.log2(f64(18.0)), zoom_of(&transform), epsilon = 1e-9)
 	testkit.expect_abs_diff_eq(t, 10.0, latitude_of(&transform), epsilon = 1e-9)
 }
 

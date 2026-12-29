@@ -2,7 +2,6 @@
 #+private file
 package mln_engine
 
-import "core:c/libc"
 import "core:math"
 import "core:slice"
 import "core:testing"
@@ -365,7 +364,7 @@ gestures__recognizer__recognizer_test__pinch_and_zoom__a_pinch_whose_touches_mee
 	// 15 px that its first move apart opens. The steps into and out of the
 	// meeting have no ratio to zoom by.
 	zoom := rig_zoom(&rig)
-	testkit.expect_abs_diff_eq(t, zoom, 12.0 - 2.0 + libc.log2(10.0), epsilon = 1e-6)
+	testkit.expect_abs_diff_eq(t, zoom, 12.0 - 2.0 + support.log2(10.0), epsilon = 1e-6)
 	rig_up(&rig, 1, 250.0, 300.0)
 	rig_up(&rig, 2, 550.0, 300.0)
 	rig_settle(&rig)

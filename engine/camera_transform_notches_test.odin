@@ -3,7 +3,6 @@
 package mln_engine
 
 import "base:runtime"
-import "core:c/libc"
 import "core:math"
 import "core:slice"
 import "core:testing"
@@ -357,7 +356,7 @@ port__camera_transform__a_pivot_fades_to_the_center_near_the_horizon :: proc(t: 
 	}
 	defer transform_state_destroy(&transform.state)
 	transform_state_set_size(&transform.state, {512, 512})
-	transform_state_set_pitch(&transform.state, libc.acos(1.75 * math.cos(max_mercator_horizon_angle())))
+	transform_state_set_pitch(&transform.state, support.acos(1.75 * math.cos(max_mercator_horizon_angle())))
 	beside := Screen_Coordinate{266.0, 256.0}
 	pivot, pivots := transform_conditioned_flat_pivot_anchor(&transform, &beside, 0.0, false, true)
 	testing.expect(t, pivots)

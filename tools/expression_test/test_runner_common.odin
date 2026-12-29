@@ -1,6 +1,5 @@
 package mln_tools_expression_test
 
-import "core:c/libc"
 import "core:math"
 
 import mln_style "mln:style"
@@ -26,7 +25,7 @@ strip_number :: proc(num: f64) -> f64 {
 		return num
 	}
 
-	e := decimal_sig_figs - support.ceil(libc.log10(abs(num)))
+	e := decimal_sig_figs - support.ceil(support.log10(abs(num)))
 	multiplier := math.pow(f64(10.0), support.max_num(e, 0.0))
 
 	// We strip precision twice in a row here to avoid cases where stripping

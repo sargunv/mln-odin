@@ -6,7 +6,6 @@ package mln_style
 // cover them too.
 
 import "base:runtime"
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:os"
@@ -240,15 +239,15 @@ crs_sinusoidal_inverse :: proc(x, y: f64) -> [2]f64 {
 }
 
 crs_polar_forward :: proc(lng, lat: f64) -> [2]f64 {
-	rho := 2.0 * EARTH_RADIUS_M * libc.tan(math.PI / 4.0 - lat * math.PI / 360.0)
+	rho := 2.0 * EARTH_RADIUS_M * support.tan(math.PI / 4.0 - lat * math.PI / 360.0)
 	s, c := support.sin_cos(lng * math.PI / 180.0)
 	return {rho * s, -rho * c}
 }
 
 crs_polar_inverse :: proc(x, y: f64) -> [2]f64 {
-	rho := libc.hypot(x, y)
-	latitude := 90.0 - libc.atan(rho / (2.0 * EARTH_RADIUS_M)) * 360.0 / math.PI
-	return {libc.atan2(x, -y) * 180.0 / math.PI, latitude}
+	rho := support.hypot(x, y)
+	latitude := 90.0 - support.atan(rho / (2.0 * EARTH_RADIUS_M)) * 360.0 / math.PI
+	return {support.atan2(x, -y) * 180.0 / math.PI, latitude}
 }
 
 // Writes only the answers it has, and leaves the others as they come.
@@ -294,7 +293,7 @@ crs_golden_projection :: proc(i: int) -> Crs {
 		)
 	case 3:
 		crs = crs_each("test:disc", crs_same, proc(x, y: f64) -> [2]f64 {
-				return NOWHERE if libc.hypot(x, y) > 90.0 else {x, y}
+				return NOWHERE if support.hypot(x, y) > 90.0 else {x, y}
 			}, -90.0, 90.0, 180.0, {-90.0, 90.0})
 	case 4:
 		crs = crs_each("test:rotated", proc(x, y: f64) -> [2]f64 {
@@ -321,7 +320,7 @@ crs_golden_projection :: proc(i: int) -> Crs {
 		crs.valid_bounds = Crs_Bounds{{-100.0, -90.0}, {170.0, 80.0}}
 	case 7:
 		crs = crs_each("test:off-disc", crs_same, proc(x, y: f64) -> [2]f64 {
-				return NOWHERE if libc.hypot(x - 60.0, y - 60.0) > 20.0 else {x, y}
+				return NOWHERE if support.hypot(x - 60.0, y - 60.0) > 20.0 else {x, y}
 			}, -90.0, 90.0, 180.0, {-90.0, 90.0})
 	case 8:
 		crs = crs_each(
@@ -355,7 +354,7 @@ crs_golden_projection :: proc(i: int) -> Crs {
 	case 12:
 		// Answers only within two meters of the pole.
 		crs = crs_each("test:pinhole", crs_polar_forward, proc(x, y: f64) -> [2]f64 {
-				return NOWHERE if libc.hypot(x, y) > 2.0 else crs_polar_inverse(x, y)
+				return NOWHERE if support.hypot(x, y) > 2.0 else crs_polar_inverse(x, y)
 			}, -4_194_304.0, 4_194_304.0, 8_388_608.0, {-53.0, 90.0})
 	}
 	return crs

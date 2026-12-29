@@ -5,7 +5,6 @@ package mln_engine
 // updates carry that ground back to the renderer, which completes a frame only
 // of an update whose camera stands as it would on its newest.
 
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:testing"
@@ -818,7 +817,7 @@ map__tests__ground__a_jump_below_sea_level_before_any_ground_looks_from_sea_leve
 	testkit.expect_abs_diff_eq(t, 90.0, number(camera.pitch), epsilon = 1e-9)
 	testkit.expect_abs_diff_eq(
 		t,
-		13.0 + libc.log2(1.0 / math.sin(math.to_radians(f64(95.0)))),
+		13.0 + support.log2(1.0 / math.sin(math.to_radians(f64(95.0)))),
 		number(camera.zoom),
 		epsilon = 1e-9,
 	)

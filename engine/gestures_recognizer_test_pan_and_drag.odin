@@ -2,7 +2,6 @@
 #+private file
 package mln_engine
 
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:slice"
@@ -137,7 +136,7 @@ gestures__recognizer__recognizer_test__pan_and_drag__a_flick_that_catches_a_glid
 		defer rig_destroy(&rig)
 		fling_and_glide(&rig, 100.0, 1.0, 6)
 		again = rig_fling(&rig, 300.0, 10.0)
-		caught := 625.0 * libc.exp2(f64(-0.096) / f64(0.14))
+		caught := 625.0 * support.exp2(f64(-0.096) / f64(0.14))
 		testkit.expect_abs_diff_eq(t, again, recognizer_test_glide(625.0 + caught), epsilon = 0.01)
 	}
 
@@ -803,7 +802,7 @@ a_drag_on_the_globe_changes_how_it_holds_without_a_jump :: proc(t: ^testing.T, r
 		before := unwrapped_center(&rig.input.camera.transform)
 		radius :=
 			512.0 *
-			libc.exp2(rig_zoom(&rig)) /
+			support.exp2(rig_zoom(&rig)) /
 			math.TAU /
 			support.max_num(math.cos(math.to_radians(before.lat)), math.cos(math.to_radians(f64(85.051_129))))
 		rig_to(&rig, 1, at.x, at.y)
@@ -814,7 +813,7 @@ a_drag_on_the_globe_changes_how_it_holds_without_a_jump :: proc(t: ^testing.T, r
 		sin_a, cos_a := support.sin_cos(math.to_radians(before.lat))
 		sin_b, cos_b := support.sin_cos(math.to_radians(after.lat))
 		longitude := math.to_radians(after.lon - before.lon)
-		turn := libc.acos(support.clamp_nan(sin_a * sin_b + cos_a * cos_b * math.cos(longitude), -1.0, 1.0))
+		turn := support.acos(support.clamp_nan(sin_a * sin_b + cos_a * cos_b * math.cos(longitude), -1.0, 1.0))
 		fastest = support.max_num(fastest, turn * radius / distance(at, last))
 		last = at
 	}

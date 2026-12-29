@@ -10,7 +10,6 @@ package mln_tools_render_test
 // 6.6 for the Helmert transformation.
 
 import "base:runtime"
-import "core:c/libc"
 import "core:math"
 
 import mln_style "mln:style"
@@ -80,14 +79,14 @@ lat_lng_height_from_cartesian :: proc(ellipsoid: Ellipsoid, cartesian: [3]f64) -
 	x, y, z := expand_values(cartesian)
 	latitude_tolerance := f64(1e-6) / f64(6_378_137.0)
 	e2 := ellipsoid_e2(ellipsoid)
-	p := libc.hypot(x, y)
+	p := support.hypot(x, y)
 	nu_at :: proc(ellipsoid: Ellipsoid, e2, sin_phi: f64) -> f64 {
 		return ellipsoid.a / math.sqrt(1.0 - e2 * sin_phi * sin_phi)
 	}
-	phi := libc.atan(z / (p * (1.0 - e2)))
+	phi := support.atan(z / (p * (1.0 - e2)))
 	for {
 		sin_phi := math.sin(phi)
-		next := libc.atan((z + e2 * nu_at(ellipsoid, e2, sin_phi) * sin_phi) / p)
+		next := support.atan((z + e2 * nu_at(ellipsoid, e2, sin_phi) * sin_phi) / p)
 		change := next - phi
 		phi = next
 		if abs(change) < latitude_tolerance {
@@ -97,7 +96,7 @@ lat_lng_height_from_cartesian :: proc(ellipsoid: Ellipsoid, cartesian: [3]f64) -
 	sin_phi, cos_phi := support.sin_cos(phi)
 	return {
 		latitude = phi / RADIANS_PER_DEGREE,
-		longitude = libc.atan2(y, x) / RADIANS_PER_DEGREE,
+		longitude = support.atan2(y, x) / RADIANS_PER_DEGREE,
 		height = p / cos_phi - nu_at(ellipsoid, e2, sin_phi),
 	}
 }
@@ -167,7 +166,7 @@ Radii :: struct {
 transverse_mercator_forward :: proc(self: ^Transverse_Mercator, latitude, longitude: f64) -> [2]f64 {
 	phi := latitude * RADIANS_PER_DEGREE
 	sin_phi, cos_phi := support.sin_cos(phi)
-	tan2 := libc.tan(phi) * libc.tan(phi)
+	tan2 := support.tan(phi) * support.tan(phi)
 	nu, rho, eta2 := expand_values(transverse_mercator_radii(self, phi))
 	i := transverse_mercator_meridian_arc(self, phi) + self.false_northing
 	ii := nu / 2.0 * sin_phi * cos_phi
@@ -196,7 +195,7 @@ transverse_mercator_inverse :: proc(self: ^Transverse_Mercator, easting, northin
 		phi += residual / a_f0
 		residual = northing - self.false_northing - transverse_mercator_meridian_arc(self, phi)
 	}
-	tan_phi := libc.tan(phi)
+	tan_phi := support.tan(phi)
 	tan2 := tan_phi * tan_phi
 	_, cos_phi := support.sin_cos(phi) // merged with `transverse_mercator_radii`'s sine
 	sec_phi := 1.0 / cos_phi
@@ -300,7 +299,7 @@ wgs84_from_easting_northing :: proc(easting, northing: f64) -> [2]f64 {
 	for _ in 0 ..< max_steps {
 		reached_easting, reached_northing := expand_values(easting_northing_from_wgs84(lat_lng[0], lat_lng[1]))
 		easting_left, northing_left := easting - reached_easting, northing - reached_northing
-		if libc.hypot(easting_left, northing_left) < tolerance {
+		if support.hypot(easting_left, northing_left) < tolerance {
 			break
 		}
 		target += {easting_left, northing_left}

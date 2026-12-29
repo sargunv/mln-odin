@@ -1,7 +1,6 @@
 package mln_builtins
 
 import "base:intrinsics"
-import "core:c/libc"
 import "core:math"
 import "core:math/linalg"
 import "core:slice"
@@ -629,7 +628,7 @@ add_arc_offsets :: proc(
 	bisector := glam.d_vec2_normalize(towards_previous + towards_next)
 	center := bisector / math.sqrt(support.midpoint(1.0, cos))
 	from, to := towards_previous - center, towards_next - center
-	sweep := libc.atan2(linalg.cross(from, to), linalg.dot(from, to))
+	sweep := support.atan2(linalg.cross(from, to), linalg.dot(from, to))
 	radius := linalg.length(from) * max_cut
 	// The arc's middle lies radius·(1 / cos(sweep/2) - 1) from the corner.
 	if radius * (1.0 / math.cos(0.5 * sweep) - 1.0) <= ARC_TOLERANCE {
@@ -637,7 +636,7 @@ add_arc_offsets :: proc(
 	}
 	// A chord that turns by `step` strays radius·(1 - cos(step/2)) from
 	// the circle.
-	step := 2.0 * libc.acos(1.0 - ARC_TOLERANCE / radius) if ARC_TOLERANCE < radius else f64(math.PI)
+	step := 2.0 * support.acos(1.0 - ARC_TOLERANCE / radius) if ARC_TOLERANCE < radius else f64(math.PI)
 	// The epsilon keeps rounding error from adding a step at a multiple of
 	// the step.
 	steps := support.saturating_cast(int, support.max_num(support.ceil(abs(sweep) / step - 1e-6), 1.0))

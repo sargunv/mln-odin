@@ -2,12 +2,12 @@
 #+private file
 package mln_engine
 
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:testing"
 import "core:time"
 import mln_style "mln:style"
+import "mln:support"
 import "mln:support/testkit"
 
 // Momentum: the glides that carry a gesture on, how they decay, settle
@@ -59,7 +59,7 @@ camera__transform__tests__momentum__momentum_slows_each_part_by_friction :: proc
 	testkit.expect_abs_diff_eq(
 		t,
 		view_zoom(&transform.state.view),
-		8.0 + 1.0 / zoom_rate * -libc.expm1(-zoom_rate * 0.5),
+		8.0 + 1.0 / zoom_rate * -support.expm1(-zoom_rate * 0.5),
 		epsilon = 1e-9,
 	)
 	expect_absent(t, end_log_get(&ended, &transform))
@@ -90,7 +90,7 @@ camera__transform__tests__momentum__momentum_pans_its_distance_on_screen :: proc
 	rate := friction_rate(140 * time.Millisecond)
 
 	transform_update_transitions(&transform, time.tick_add(start, 100 * time.Millisecond))
-	moved := -libc.expm1(-rate * 0.1) / rate
+	moved := -support.expm1(-rate * 0.1) / rate
 	point := transform_lat_lng_to_screen_coordinate(&transform, &center_)
 	testkit.expect_abs_diff_eq(t, point.x, 500.0 + 1200.0 * moved, epsilon = 1e-6)
 	testkit.expect_abs_diff_eq(t, point.y, 500.0 - 500.0 * moved, epsilon = 1e-6)

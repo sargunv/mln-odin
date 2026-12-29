@@ -10,7 +10,6 @@ package mln_tools_render_test
 
 import "base:intrinsics"
 import "base:runtime"
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:os"
@@ -945,7 +944,7 @@ engine_map_reset :: proc(test_map: ^Test_Map, options: ^Test_Options, style: str
 		// Legacy suite metadata gives clip-space skews (`x_skew`, `y_skew`, y up);
 		// convert to screen pixels per pixel of height (x right, y down) at the
 		// default FOV and test viewport aspect ratio.
-		half_tan := libc.tan(mln_engine.DEFAULT_FOV * 0.5)
+		half_tan := support.tan(mln_engine.DEFAULT_FOV * 0.5)
 		aspect := f64(options.size.width) / f64(options.size.height)
 		camera_projection = mln_engine.camera_projection_oblique(
 			options.x_skew * aspect * half_tan,

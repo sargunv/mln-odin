@@ -2,7 +2,6 @@
 #+private file
 package mln_plugins_particles
 
-import "core:c/libc"
 import "core:math"
 import "core:testing"
 import "mln:support"
@@ -142,7 +141,7 @@ travel__tests__scatter_share_makes_the_widest_angle_the_spread_up_to_a_right_ang
 	testkit.begin(t)
 	for spread_deg in ([?]f64{0.0, 5.0, 18.0, 45.0, 90.0}) {
 		s := scatter_share(spread_deg)
-		testkit.expect_relative_eq(t, math.to_degrees(libc.asin(s / (1.0 - s))), spread_deg, epsilon = 1e-9)
+		testkit.expect_relative_eq(t, math.to_degrees(support.asin(s / (1.0 - s))), spread_deg, epsilon = 1e-9)
 	}
 	testing.expect_value(t, scatter_share(180.0), 1.0)
 }

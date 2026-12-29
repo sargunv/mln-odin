@@ -1,7 +1,6 @@
 package mln_engine
 
 import "base:runtime"
-import "core:c/libc"
 import "core:strings"
 import mln_style "mln:style"
 import "mln:support"
@@ -859,7 +858,7 @@ geometry_contents_query_rendered_features :: proc(
 		world         = view_world(query.view),
 	}
 	tile_size := mln_style.TILE_SIZE_D * f64(overscaled_tile_id_overscale_factor(id))
-	scale := libc.exp2(view_zoom(query.view) - f64(id.overscaled_z))
+	scale := support.exp2(view_zoom(query.view) - f64(id.overscaled_z))
 	region := Query_Region {
 		geometry             = query_geometry,
 		screen               = query.screen,

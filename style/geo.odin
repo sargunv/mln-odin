@@ -1,6 +1,5 @@
 package mln_style
 
-import "core:c/libc"
 import "core:math"
 import "mln:support"
 
@@ -28,7 +27,7 @@ PI :: f64(math.PI)
 @(private = "file")
 lat_ :: proc(z: u8, y: i64) -> f64 {
 	n := PI - f64(2.0) * PI * f64(y) / math.pow(f64(2.0), f64(z))
-	return rad2deg(libc.atan(f64(0.5) * (math.exp(n) - math.exp(-n))))
+	return rad2deg(support.atan(f64(0.5) * (math.exp(n) - math.exp(-n))))
 }
 
 @(private = "file")

@@ -2,19 +2,19 @@
 #+private file
 package mln_builtins
 
-import "core:c/libc"
 import "core:math"
 import "core:testing"
+import "mln:support"
 import "mln:support/testkit"
 
 FRAC_PI_2 :: f64(math.PI / 2)
 
 exact_scaled_slope :: proc(exaggeration, slope: f64) -> f64 {
-	ln_base := libc.log(1.875 - 1.75 * exaggeration)
+	ln_base := support.ln(1.875 - 1.75 * exaggeration)
 	if ln_base == 0.0 {
 		return slope
 	}
-	return libc.expm1(ln_base * slope) / libc.expm1(ln_base * FRAC_PI_2) * FRAC_PI_2
+	return support.expm1(ln_base * slope) / support.expm1(ln_base * FRAC_PI_2) * FRAC_PI_2
 }
 
 @(test)
@@ -27,7 +27,7 @@ layers__hillshade__ubo__tests__standard_slope_curve_follows_the_exponential_scal
 		for step in 0 ..= 32 {
 			slope := FRAC_PI_2 * f64(step) / 32.0
 			s := f32(slope)
-			scaled := s if ubo.curve_rate == 0.0 else (libc.exp2f(ubo.curve_rate * s) - 1.0) * ubo.curve_scale
+			scaled := s if ubo.curve_rate == 0.0 else (support.exp2(ubo.curve_rate * s) - 1.0) * ubo.curve_scale
 			exact := exact_scaled_slope(f64(exaggeration), slope)
 			testing.expectf(
 				t,

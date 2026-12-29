@@ -1,7 +1,6 @@
 package mln_engine
 
 import "base:runtime"
-import "core:c/libc"
 import "core:slice"
 import "core:strings"
 import "core:time"
@@ -817,7 +816,7 @@ source_tiles_compute_desired_covers :: proc(
 
 	ideal_tiles, pan_tiles: []Overscaled_Tile_ID
 
-	requested_zoom := zoom + libc.log2(mln_style.TILE_SIZE_D / f64(tile_size))
+	requested_zoom := zoom + support.log2(mln_style.TILE_SIZE_D / f64(tile_size))
 	tile_cover_parameters := tile_cover_parameters_make(parameters.view)
 	tile_cover_parameters.zoom_tolerance = parameters.tile_lod_zoom_tolerance
 	tile_cover_parameters.requested_zoom = requested_zoom

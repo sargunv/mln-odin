@@ -2,7 +2,6 @@ package mln_engine
 
 import "base:intrinsics"
 import "base:runtime"
-import "core:c/libc"
 import "core:math"
 import "core:math/linalg"
 import "core:time"
@@ -233,7 +232,7 @@ pinch_step :: proc(
 	last_dist := linalg.length(lb - la)
 	if !(axes.zoom && opts.zoom) {
 		self.zooming = false
-	} else if !self.zooming && abs(libc.log2(distance / start_dist)) >= options.metrics.pinch_zoom_threshold {
+	} else if !self.zooming && abs(support.log2(distance / start_dist)) >= options.metrics.pinch_zoom_threshold {
 		self.zooming = true
 	}
 	rotate_on := axes.bearing && opts.rotate && (opts.rotate_during_zoom || !self.zooming)
@@ -256,7 +255,7 @@ pinch_step :: proc(
 	pan := mid - last_mid if self.panning else [2]f64{}
 	// Touches that meet have no distance to take a ratio of, on the step
 	// into the meeting or the one out of it.
-	zoom := libc.log2(distance / last_dist) if self.zooming && distance > 0.0 && last_dist > 0.0 else 0.0
+	zoom := support.log2(distance / last_dist) if self.zooming && distance > 0.0 && last_dist > 0.0 else 0.0
 	bearing := -angle(lb - la, vector) if self.rotating else 0.0
 	self.last = points
 	if pan == {} && zoom == 0.0 && bearing == 0.0 {
@@ -1007,7 +1006,7 @@ gesture_recognizer_apply_parts :: proc(self: ^Gesture_Recognizer($C), parts: Anc
 			delta.offset = [2]f64{g[PAN_X], g[PAN_Y]}
 		}
 		if g[ZOOM] != 0.0 {
-			delta.scale = libc.exp2(g[ZOOM])
+			delta.scale = support.exp2(g[ZOOM])
 		}
 		if g[BEARING] != 0.0 {
 			delta.bearing = g[BEARING]
@@ -1778,5 +1777,5 @@ within_zoom_range :: proc(camera: ^Gesture_Camera, levels: f64) -> f64 {
 
 @(private = "file")
 angle :: proc(a, b: [2]f64) -> f64 {
-	return math.to_degrees(libc.atan2(linalg.cross(a, b), linalg.dot(a, b)))
+	return math.to_degrees(support.atan2(linalg.cross(a, b), linalg.dot(a, b)))
 }

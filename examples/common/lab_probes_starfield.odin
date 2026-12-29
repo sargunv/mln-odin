@@ -3,7 +3,6 @@ package mln_examples_common
 // The night sky over a globe, with two independently seeded populations.
 
 import "base:runtime"
-import "core:c/libc"
 import "core:fmt"
 import "core:strings"
 import mln_engine "mln:engine"
@@ -362,7 +361,7 @@ starfield_probe_activate :: proc(self: ^Probe, cx: ^Probe_Cx) {
 	snapshot := mln_engine.map_snapshot(cx.map_, context.temp_allocator)
 	defer mln_engine.map_snapshot_destroy(&snapshot)
 	size := snapshot.view.extent.size
-	zoom := support.max_num(libc.log2(f64(max(min(size.width, size.height), 1)) / 240.0), 0.0)
+	zoom := support.max_num(support.log2(f64(max(min(size.width, size.height), 1)) / 240.0), 0.0)
 	probe_cx_emit(cx, Lab_Effect_Set_Projection{nil})
 	probe_cx_emit(
 		cx,

@@ -15,7 +15,6 @@ package mln_engine
 // stops at has all its tiles, or the requests each tile got.
 
 import "base:runtime"
-import "core:c/libc"
 import "core:container/queue"
 import "core:fmt"
 import "core:math"
@@ -655,7 +654,7 @@ swing :: proc(seconds: f64) -> f64 {
 @(require_results)
 z14_point :: proc(x, y: f64) -> [2]f64 {
 	tiles := f64(16384.0)
-	latitude := math.to_degrees(libc.atan(libc.sinh(f64(math.PI) * (1.0 - 2.0 * y / tiles))))
+	latitude := math.to_degrees(support.atan(support.sinh(f64(math.PI) * (1.0 - 2.0 * y / tiles))))
 	return {latitude, x / tiles * 360.0 - 180.0}
 }
 

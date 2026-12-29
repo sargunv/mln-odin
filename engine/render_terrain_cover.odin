@@ -2,7 +2,6 @@ package mln_engine
 
 import "base:intrinsics"
 import "base:runtime"
-import "core:c/libc"
 import "core:math"
 import "core:strings"
 import mln_style "mln:style"
@@ -561,6 +560,6 @@ cover_tiles :: proc(
 	// The surface is as fine as each tile's size on screen calls for,
 	// whatever detail the map keeps of its sources.
 	parameters.zoom_tolerance = 0.0
-	parameters.requested_zoom = zoom + libc.log2(mln_style.TILE_SIZE_D / f64(tile_size))
+	parameters.requested_zoom = zoom + support.log2(mln_style.TILE_SIZE_D / f64(tile_size))
 	return terrain_tile_cover(&parameters, z, TERRAIN_ZOOM_RANGE, nil, ranges, allocator)
 }

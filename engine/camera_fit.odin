@@ -2,7 +2,6 @@ package mln_engine
 
 // Camera bounds fitting and visible-bounds queries for flat and globe views.
 
-import "core:c/libc"
 import "core:math"
 import "core:math/linalg"
 import mln_style "mln:style"
@@ -302,7 +301,8 @@ center_of_picture :: proc(
 	}
 	// A camera's center is as deep at every zoom, in pixels at that zoom.
 	domain := transform_state_domain(state)
-	closest := center_pixel.w / libc.exp2(axis_domain_clamp_resting(camera_domain_zoom(&domain, 0.0, false), max_zoom))
+	closest :=
+		center_pixel.w / support.exp2(axis_domain_clamp_resting(camera_domain_zoom(&domain, 0.0, false), max_zoom))
 	Limits :: struct {
 		picture:    ^Picture,
 		moved:      matrix[2, 2]f64,
@@ -593,7 +593,7 @@ drawn_scale_inside :: proc(self: ^Drawn, sides: []Side) -> f64 {
 	for side in sides {
 		room := linalg.dot(side.normal, self.center) - side.offset
 		// The farthest toward the side that the area strays from a sample.
-		stray := libc.hypot(linalg.dot(side.normal, self.bulge[0]), linalg.dot(side.normal, self.bulge[1]))
+		stray := support.hypot(linalg.dot(side.normal, self.bulge[0]), linalg.dot(side.normal, self.bulge[1]))
 		for sample in self.samples {
 			// At scale `s` a place is `room - s * approach` inside.
 			approach := stray - linalg.dot(side.normal, sample - self.center)
@@ -647,7 +647,7 @@ fit :: proc(
 		domain := transform_state_domain(state)
 		zoom = axis_domain_clamp_resting(
 			camera_domain_zoom(&domain, 0.0, false),
-			support.min_num(libc.log2(scale), max_zoom),
+			support.min_num(support.log2(scale), max_zoom),
 		)
 	} else {
 		support.log_event(
@@ -725,7 +725,7 @@ planar_bounds :: proc(
 		pole := mln_style.world_mapping_world_from_lat_lng(world, &prime)
 		another := mln_style.lat_lng_make(latitude, 90.0) or_return
 		on_another_meridian := mln_style.world_mapping_world_from_lat_lng(world, &another)
-		meridians_meet := libc.hypot(pole.x - on_another_meridian.x, pole.y - on_another_meridian.y) < 1e-9
+		meridians_meet := support.hypot(pole.x - on_another_meridian.x, pole.y - on_another_meridian.y) < 1e-9
 		if meridians_meet &&
 		   mln_style.world_mapping_has_lat_lng(world, &pole) &&
 		   view_world_point_on_screen(view, &pole) {
@@ -873,7 +873,7 @@ camera_for_box :: proc(
 		if err != nil {
 			return {}, 0.0, false
 		}
-		zoom_delta := libc.log2(support.min_num(2.0 * half[0] / (x1 - x0), 2.0 * half[1] / (y1 - y0)))
+		zoom_delta := support.log2(support.min_num(2.0 * half[0] / (x1 - x0), 2.0 * half[1] / (y1 - y0)))
 		if !support.is_finite(zoom_delta) {
 			return {}, 0.0, false
 		}
@@ -882,7 +882,7 @@ camera_for_box :: proc(
 
 	// Clip the box polygon in unrolled screen space against the visible ground
 	// below the horizon (and within `BOX_MAX_GROUND_REACH * d`).
-	v_far := d * libc.tan(max_mercator_horizon_angle() - abs(view_pitch(view))) * 0.95
+	v_far := d * support.tan(max_mercator_horizon_angle() - abs(view_pitch(view))) * 0.95
 	v_reach := d * (BOX_MAX_GROUND_REACH * cos_p) / (BOX_MAX_GROUND_REACH * sin_p + 1.0)
 	v_limit := support.min_num(v_far, v_reach)
 
@@ -988,7 +988,7 @@ camera_for_box :: proc(
 		append(&relative, [3]f64{point[0] - gx_mid, point[1] - gy_mid, 0.0})
 	}
 	fit_scale := perspective_box_scale(relative[:], half[0], half[1], d, sin_p, cos_p, sin_psi, cos_psi) or_return
-	return target_center, view_zoom(view) + libc.log2(fit_scale), true
+	return target_center, view_zoom(view) + support.log2(fit_scale), true
 }
 
 // Clips a convex polygon in `(u, v)` coordinates against `v <= v_max`.
@@ -1188,7 +1188,7 @@ camera_for_box_globe :: proc(
 	}
 
 	size := view_size(view)
-	d := 0.5 * f64(size.height) / libc.tan(view_perspective_fov(view) / 2.0)
+	d := 0.5 * f64(size.height) / support.tan(view_perspective_fov(view) / 2.0)
 	view_center_ := view_center(view, .Unwrapped)
 	view_center_vec := vertical_perspective_projection_surface_vector(&view_center_)
 	radius_px := view_globe_radius(view)
@@ -1196,7 +1196,7 @@ camera_for_box_globe :: proc(
 
 	// Pull horizon-grazing points at high zoom inside `BOX_MAX_GROUND_REACH * d`.
 	for &v in vectors {
-		angle := libc.atan2(linalg.length(linalg.cross(view_center_vec, v)), linalg.dot(view_center_vec, v))
+		angle := support.atan2(linalg.length(linalg.cross(view_center_vec, v)), linalg.dot(view_center_vec, v))
 		if angle > max_arc && angle > 1e-9 {
 			t := max_arc / angle
 			sin_a := math.sin(angle)
@@ -1236,7 +1236,7 @@ camera_for_box_globe :: proc(
 	fit_scale := perspective_box_scale(relative[:], half[0], half[1], d, sin_p, cos_p, sin_psi, cos_psi) or_return
 	target_zoom := view_projection_zoom_for_apparent(
 		&view_params(view).projection,
-		view_apparent_zoom(view) + Apparent_Zoom(libc.log2(fit_scale)),
+		view_apparent_zoom(view) + Apparent_Zoom(support.log2(fit_scale)),
 		target_center.lat,
 	)
 	return view_lat_lng_near_center(view, &target_center), f64(target_zoom), true
@@ -1266,7 +1266,7 @@ middle_on_globe :: proc(places: [][3]f64, bearing: f64) -> (middle: mln_style.La
 		delta := place - up
 		across := [2]f64{linalg.dot(delta, right), linalg.dot(delta, forward)}
 		sin := linalg.length(across)
-		point := across * (libc.atan2(sin, linalg.dot(up, place)) / sin) if sin > 0.0 else across
+		point := across * (support.atan2(sin, linalg.dot(up, place)) / sin) if sin > 0.0 else across
 		min_, max_ = glam.d_vec2_min(min_, point), glam.d_vec2_max(max_, point)
 	}
 	center := (min_ + max_) * 0.5

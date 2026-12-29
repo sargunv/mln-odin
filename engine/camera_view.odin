@@ -3,7 +3,6 @@ package mln_engine
 // One view of a map: what its camera sees, with the matrices that draw it and
 // convert between the screen and the map.
 
-import "core:c/libc"
 import "core:math"
 import "core:math/linalg"
 import "core:sync"
@@ -35,13 +34,13 @@ PI :: f64(math.PI)
 @(require_results)
 zoom_scale :: proc(zoom: f64) -> f64 {
 	// Not `math.pow`, whose last bit differs now and then.
-	return round_for_accuracy(libc.exp2(zoom))
+	return round_for_accuracy(support.exp2(zoom))
 }
 
 // The zoom of `scale`: its base-2 logarithm.
 @(require_results)
 scale_zoom :: proc(scale: f64) -> f64 {
-	return round_for_accuracy(libc.log2(scale))
+	return round_for_accuracy(support.log2(scale))
 }
 
 // How many pixels apart the places are whose ground distance gives a
@@ -514,7 +513,7 @@ view_north_direction_at :: proc(self: ^View, lat_lng: ^mln_style.Lat_Lng) -> mln
 	rot = glam.d_mat3_mul_mat3(rot, glam.d_mat3_from_rotation_x(mln_style.deg2rad(center.lat)))
 	rot = glam.d_mat3_mul_mat3(rot, glam.d_mat3_from_rotation_y(-mln_style.deg2rad(center.lon)))
 	v := glam.d_mat3_mul_vec3(rot, tangent_north)
-	length := libc.hypot(v.x, v.y)
+	length := support.hypot(v.x, v.y)
 	if !support.is_finite(length) || length < 1e-9 {
 		return mln_style.North_Direction_Unavailable{}
 	}
@@ -523,11 +522,11 @@ view_north_direction_at :: proc(self: ^View, lat_lng: ^mln_style.Lat_Lng) -> mln
 		sin_f, cos_f := support.sin_cos(mln_style.deg2rad(flat_deg))
 		bx := (1.0 - transition) * sin_f + transition * (v.x / length)
 		by := (1.0 - transition) * cos_f + transition * (v.y / length)
-		if libc.hypot(bx, by) >= 1e-9 {
-			return mln_style.wrap_degrees_signed(mln_style.rad2deg(libc.atan2(bx, by)))
+		if support.hypot(bx, by) >= 1e-9 {
+			return mln_style.wrap_degrees_signed(mln_style.rad2deg(support.atan2(bx, by)))
 		}
 	}
-	return mln_style.wrap_degrees_signed(mln_style.rad2deg(libc.atan2(v.x, v.y)))
+	return mln_style.wrap_degrees_signed(mln_style.rad2deg(support.atan2(v.x, v.y)))
 }
 
 // Returns the `Camera_Options.bearing` value in `(-180, 180]` that aligns
@@ -702,7 +701,7 @@ view_center_altitude :: proc(self: ^View) -> f64 {
 view_meters_per_pixel :: proc(self: ^View) -> f64 {
 	// At a zoom in the zoom range: the globe's zooms below it scale
 	// heights as zoom 0 does.
-	scale := libc.exp2(mln_style.clamp_f64(view_zoom(self), MIN_ZOOM, MAX_ZOOM))
+	scale := support.exp2(mln_style.clamp_f64(view_zoom(self), MIN_ZOOM, MAX_ZOOM))
 	center := view_center(self, .Unwrapped)
 	world := view_projection_world(&view_params(self).projection)
 	return mln_style.world_mapping_height_meters_per_world_unit(world, &center) / world_size(scale)
@@ -779,7 +778,7 @@ view_meters_per_pixel_at_lng_lat :: proc(self: ^View, lng_lat: [2]f64) -> f64 {
 		flat_mpp := view_ground_meters_per_world_unit_at_lng_lat(self, lng_lat) / world_size(view_scale(self))
 		return 1.0 / mln_style.interpolate(1.0 / flat_mpp, 1.0 / globe_mpp, transition)
 	}
-	scale := libc.exp2(mln_style.clamp_f64(view_zoom(self), MIN_ZOOM, MAX_ZOOM))
+	scale := support.exp2(mln_style.clamp_f64(view_zoom(self), MIN_ZOOM, MAX_ZOOM))
 	return view_ground_meters_per_world_unit_at_lng_lat(self, lng_lat) / world_size(scale)
 }
 
@@ -791,7 +790,7 @@ view_screen_x_axis_at :: proc(self: ^View, at: ^[2]f64) -> [2]f64 {
 	screen := view_world_to_pixel(self, at)
 	next := view_screen_coordinate_to_world_at(self, &Screen_Coordinate{screen.x + 1.0, screen.y}, 0.0)
 	d := next - at^
-	length := libc.hypot(d.x, d.y)
+	length := support.hypot(d.x, d.y)
 	return d / length if length > 0.0 && support.is_finite(length) else {1.0, 0.0}
 }
 
@@ -925,7 +924,7 @@ view_perspective_fov :: proc(self: ^View) -> f64 {
 // The distance from the camera to the center, in pixels.
 @(require_results)
 view_camera_to_center_distance :: proc(self: ^View) -> f64 {
-	return 0.5 * f64(view_params(self).size.height) / libc.tan(view_params(self).pose.fov / 2.0)
+	return 0.5 * f64(view_params(self).size.height) / support.tan(view_params(self).pose.fov / 2.0)
 }
 
 // How far up the map the horizon can lie from the focal point, in
@@ -933,7 +932,7 @@ view_camera_to_center_distance :: proc(self: ^View) -> f64 {
 @(private = "file")
 view_horizon_limit :: proc(self: ^View, distance: f64) -> f64 {
 	pitch, _ := view_upright_pitch_and_roll(self)
-	return distance * libc.tan(max_mercator_horizon_angle() - pitch)
+	return distance * support.tan(max_mercator_horizon_angle() - pitch)
 }
 
 // Signed distance up the map from the focal point to the viewport center.
@@ -949,7 +948,7 @@ view_focal_to_center_up :: proc(self: ^View) -> f64 {
 view_mercator_horizon :: proc(self: ^View) -> f64 {
 	pitch, _ := view_upright_pitch_and_roll(self)
 	distance := view_camera_to_center_distance(self)
-	return support.min_num(distance * (libc.tan(PI / 2.0 - pitch) * 0.85), view_horizon_limit(self, distance))
+	return support.min_num(distance * (support.tan(PI / 2.0 - pitch) * 0.85), view_horizon_limit(self, distance))
 }
 
 // How far up the map from the viewport center the sky starts, in pixels.
@@ -1209,7 +1208,7 @@ view_horizon_near_z :: proc(self: ^View) -> f64 {
 	offset := view_center_offset(self)
 	max_dx := half_width + abs(offset.x)
 	max_dy := half_height + abs(offset.y)
-	tan_corner := (libc.hypot(max_dx, max_dy) / half_height) * libc.tan(view_perspective_fov(self) / 2.0)
+	tan_corner := (support.hypot(max_dx, max_dy) / half_height) * support.tan(view_perspective_fov(self) / 2.0)
 	cos_corner := 1.0 / math.sqrt(1.0 + tan_corner * tan_corner)
 	max_near := support.max_num(support.min_num(f64(params.size.height) / 50.0, view_far_z(self) * 0.1), base)
 	return support.clamp_nan(0.5 * camera_altitude * cos_corner, base, max_near)
@@ -1298,7 +1297,7 @@ view_distance_past_center :: proc(self: ^View, plane: f64) -> f64 {
 		return math.sin(angle) * plane / math.sin(mln_style.clamp_f64(PI - ground_angle - angle, 0.01, PI - 0.01))
 	}
 	return support.min_num(
-		along(ground_angle, plane, libc.atan(view_tan_fov_above_center(self))),
+		along(ground_angle, plane, support.atan(view_tan_fov_above_center(self))),
 		along(ground_angle, plane, view_fov_center_to_horizon(self)),
 	)
 }
@@ -1307,7 +1306,7 @@ view_distance_past_center :: proc(self: ^View, plane: f64) -> f64 {
 // reaches past the horizon, where the sky starts.
 @(private, require_results)
 view_shows_horizon :: proc(self: ^View) -> bool {
-	return view_fov_center_to_horizon(self) < libc.atan(view_tan_fov_above_center(self))
+	return view_fov_center_to_horizon(self) < support.atan(view_tan_fov_above_center(self))
 }
 
 // The tangent of the angle from the focal point to the view's edge
@@ -1325,7 +1324,7 @@ view_tan_fov_above_center :: proc(self: ^View) -> f64 {
 	top, bottom := half_height + offset.y - params.frustum_offset.top, half_height - offset.y
 	up := view_up_the_map(self)
 	reach := support.max_num(up.x * right, -up.x * left) + support.max_num(up.y * top, -up.y * bottom)
-	return reach / half_height * libc.tan(params.pose.fov / 2.0)
+	return reach / half_height * support.tan(params.pose.fov / 2.0)
 }
 
 // The angle from the focal point up the map to the ground's horizon.
@@ -1335,7 +1334,7 @@ view_fov_center_to_horizon :: proc(self: ^View) -> f64 {
 	camera_to_center := view_camera_to_center_distance(self)
 	horizon := view_mercator_horizon(self)
 	min_horizon_angle := PI / 2.0 - max_mercator_horizon_angle()
-	if libc.atan(horizon / camera_to_center) <= min_horizon_angle {
+	if support.atan(horizon / camera_to_center) <= min_horizon_angle {
 		return min_horizon_angle
 	}
 	reach := mln_style.clamp_f64(
@@ -1343,7 +1342,7 @@ view_fov_center_to_horizon :: proc(self: ^View) -> f64 {
 		0.0,
 		view_horizon_limit(self, camera_to_center),
 	)
-	return libc.atan(reach / camera_to_center)
+	return support.atan(reach / camera_to_center)
 }
 
 // How far up the map from the focal point, in pixels, the view draws a

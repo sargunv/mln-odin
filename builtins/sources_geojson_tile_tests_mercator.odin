@@ -4,7 +4,6 @@ package mln_builtins
 // Web Mercator, which puts lng/lat in the unit square with y down: the world
 // square that the fixtures' expected tiles were cut in.
 
-import "core:c/libc"
 import "core:math"
 import "mln:support"
 import geo_types "mln:third_party/geo_types"
@@ -15,7 +14,7 @@ import geo_types "mln:third_party/geo_types"
 @(private = "file", require_results)
 project :: proc(lng_lat: [2]f64) -> [2]f64 {
 	sin := math.sin(lng_lat.y * math.PI / 180.0)
-	y := 0.5 - 0.25 * libc.log((1.0 + sin) / (1.0 - sin)) / math.PI
+	y := 0.5 - 0.25 * support.ln((1.0 + sin) / (1.0 - sin)) / math.PI
 	return {lng_lat.x / 360.0 + 0.5, support.clamp_nan(y, 0.0, 1.0)}
 }
 

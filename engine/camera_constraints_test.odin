@@ -2,7 +2,6 @@
 #+private file
 package mln_engine
 
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:strings"
@@ -634,7 +633,7 @@ random_pose :: proc(r: ^Rng, wild: bool) -> Pose {
 		focus = Focus{x, y},
 		center_point = {center_x, center_y},
 		center_altitude = center_altitude,
-		scale = libc.exp2(zoom),
+		scale = support.exp2(zoom),
 		bearing = bearing,
 		pitch = pitch,
 		roll = roll,

@@ -10,7 +10,6 @@ package mln_tools_bench
 // feature: bench
 @(require) import "base:runtime"
 
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 // feature: bench
@@ -722,7 +721,7 @@ marker :: proc(index: int, random: ^Random, allocator := context.allocator) -> m
 	for y in 0 ..< SIZE {
 		for x in 0 ..< SIZE {
 			center := f64(SIZE) / 2.0
-			distance := libc.hypot(f64(x) + 0.5 - center, f64(y) + 0.5 - center)
+			distance := support.hypot(f64(x) + 0.5 - center, f64(y) + 0.5 - center)
 			switch {
 			case distance <= 9.0:
 				append(&pixels, ..color_[:])

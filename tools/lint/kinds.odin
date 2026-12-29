@@ -149,42 +149,28 @@ math_float_consts := [?]string {
 @(private, rodata)
 support_rounding := [?]string{"floor", "ceil", "trunc", "round"}
 
-// core:c/libc procs that return a float (each also with its `f` form).
+// support's other procs that return a float.
 @(private, rodata)
-libc_float_procs := [?]string {
-	"floor",
-	"ceil",
-	"round",
-	"trunc",
-	"fmod",
-	"sqrt",
-	"pow",
-	"exp",
+support_float_procs := [?]string {
+	"acos",
+	"asin",
+	"atan",
+	"tan",
+	"acosh",
+	"asinh",
+	"cosh",
+	"sinh",
+	"tanh",
 	"exp2",
 	"expm1",
-	"log",
-	"log2",
+	"ln",
 	"log10",
 	"log1p",
-	"sin",
-	"cos",
-	"tan",
-	"asin",
-	"acos",
-	"atan",
-	"atan2",
-	"sinh",
-	"cosh",
-	"tanh",
-	"hypot",
+	"log2",
 	"cbrt",
-	"fabs",
-	"fma",
-	"nearbyint",
-	"rint",
-	"copysign",
-	"fmin",
-	"fmax",
+	"atan2",
+	"hypot",
+	"fmod",
 }
 
 @(private, rodata)
@@ -686,13 +672,8 @@ call_kind :: proc(w: ^Walker, n: ^ast.Call_Expr) -> Kind {
 				return .Float
 			}
 		case "mln:support":
-			if slice.contains(support_rounding[:], c.field.name) {
-				return .Float
-			}
-		case "core:c/libc":
-			name := c.field.name
-			if slice.contains(libc_float_procs[:], name) ||
-			   strings.has_suffix(name, "f") && slice.contains(libc_float_procs[:], name[:len(name) - 1]) {
+			if slice.contains(support_rounding[:], c.field.name) ||
+			   slice.contains(support_float_procs[:], c.field.name) {
 				return .Float
 			}
 		case "core:c":

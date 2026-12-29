@@ -6,7 +6,6 @@ package mln_engine
 // through its converter, where the converter has no answer too.
 
 import "base:runtime"
-import "core:c/libc"
 import "core:fmt"
 import "core:math"
 import "core:sync"
@@ -91,7 +90,7 @@ mercator_as_crs :: proc() -> mln_style.World_Mapping {
 			phi := math.to_radians(lat)
 			return {
 				math.to_radians(lng) * mln_style.EARTH_RADIUS_M,
-				mln_style.EARTH_RADIUS_M * libc.log(libc.tan(f64(math.PI) / f64(4.0) + phi / 2.0)),
+				mln_style.EARTH_RADIUS_M * support.ln(support.tan(f64(math.PI) / f64(4.0) + phi / 2.0)),
 			}
 		},
 	}
@@ -100,7 +99,7 @@ mercator_as_crs :: proc() -> mln_style.World_Mapping {
 			x, y := position.x, position.y
 			return {
 				math.to_degrees(x / mln_style.EARTH_RADIUS_M),
-				math.to_degrees(2.0 * libc.atan(math.exp(y / mln_style.EARTH_RADIUS_M)) - f64(math.PI) / f64(2.0)),
+				math.to_degrees(2.0 * support.atan(math.exp(y / mln_style.EARTH_RADIUS_M)) - f64(math.PI) / f64(2.0)),
 			}
 		},
 	}
@@ -238,7 +237,7 @@ geo__world_test__a_position_without_an_answer_uses_the_edge_toward_the_center ::
 	// last one with an answer on the line to the center is on the disc.
 	edge := lat_lng(&world, 2.0, 2.0)
 	longitude, latitude := edge.lon, edge.lat
-	testkit.expect_abs_diff_eq(t, 90.0, libc.hypot(longitude, latitude), epsilon = 1e-6)
+	testkit.expect_abs_diff_eq(t, 90.0, support.hypot(longitude, latitude), epsilon = 1e-6)
 	testkit.expect_abs_diff_eq(t, -latitude, longitude, epsilon = 1e-9)
 	// A position past the square whose clamped one has an answer uses that
 	// one.
@@ -326,7 +325,7 @@ geo__world_test__a_hole_in_a_batch_stays_while_its_neighbors_convert :: proc(t: 
 	answers: [3]mln_style.Crs_Lat_Lng = mln_style.CRS_LAT_LNG_INVALID
 	mln_style.world_mapping_lat_lngs_from_world(&world, {{0.25, 0.25}, {1.0, 1.0}, {0.75, 0.75}}, answers[:])
 	testing.expect_value(t, answers[0], mln_style.Crs_Lat_Lng{45.0, -45.0})
-	testkit.expect_abs_diff_eq(t, 90.0, libc.hypot(answers[1].longitude, answers[1].latitude), epsilon = 1e-6)
+	testkit.expect_abs_diff_eq(t, 90.0, support.hypot(answers[1].longitude, answers[1].latitude), epsilon = 1e-6)
 	testkit.expect_abs_diff_eq(t, -answers[1].latitude, answers[1].longitude, epsilon = 1e-9)
 	testing.expect_value(t, answers[2], mln_style.Crs_Lat_Lng{-45.0, 45.0})
 }
@@ -565,7 +564,7 @@ geo__world_test__mercator_wraps_and_spans_the_earth_up_to_its_latitude_limit :: 
 center_offset :: proc(center: ^mln_style.Lat_Lng, scale: f64) -> (x, y: f64) {
 	world_size := scale * mln_style.TILE_SIZE_D
 	latitude := mln_style.deg2rad(center^.lat)
-	return -center^.lon * (world_size / 360.0), world_size / M2PI * libc.asinh(libc.tan(latitude))
+	return -center^.lon * (world_size / 360.0), world_size / M2PI * support.asinh(support.tan(latitude))
 }
 
 // The center that the offset `x`, `y` puts in the middle of a view at
@@ -573,7 +572,7 @@ center_offset :: proc(center: ^mln_style.Lat_Lng, scale: f64) -> (x, y: f64) {
 center :: proc(x, y, scale: f64) -> mln_style.Lat_Lng {
 	world_size := scale * mln_style.TILE_SIZE_D
 	return mln_style.lat_lng_saturating(
-		mln_style.rad2deg(2.0 * libc.atan(math.exp(y / (world_size / M2PI))) - f64(0.5) * f64(math.PI)),
+		mln_style.rad2deg(2.0 * support.atan(math.exp(y / (world_size / M2PI))) - f64(0.5) * f64(math.PI)),
 		-x / (world_size / 360.0),
 		.Unwrapped,
 	)
@@ -584,7 +583,7 @@ center :: proc(x, y, scale: f64) -> mln_style.Lat_Lng {
 project :: proc(lat_lng: ^mln_style.Lat_Lng, scale: f64) -> (x, y: f64) {
 	latitude := mln_style.clamp_f64(lat_lng^.lat, -mln_style.LATITUDE_MAX, mln_style.LATITUDE_MAX)
 	k := scale * mln_style.TILE_SIZE_D / mln_style.DEGREES_MAX
-	north := libc.log(libc.tan(f64(math.PI) / f64(4.0) + latitude * math.PI / mln_style.DEGREES_MAX))
+	north := support.ln(support.tan(f64(math.PI) / f64(4.0) + latitude * math.PI / mln_style.DEGREES_MAX))
 	x = (mln_style.LONGITUDE_MAX + lat_lng^.lon) * k
 	y = (mln_style.LONGITUDE_MAX - mln_style.rad2deg(north)) * k
 	return x, y
@@ -596,7 +595,9 @@ unproject :: proc(x, y, scale: f64) -> (latitude, longitude: f64) {
 	world_size := scale * mln_style.TILE_SIZE_D
 	x_degrees, y_degrees := x * mln_style.DEGREES_MAX / world_size, y * mln_style.DEGREES_MAX / world_size
 	latitude =
-		libc.atan(math.exp(mln_style.deg2rad(mln_style.LONGITUDE_MAX - y_degrees))) * mln_style.DEGREES_MAX / math.PI -
+		support.atan(math.exp(mln_style.deg2rad(mln_style.LONGITUDE_MAX - y_degrees))) *
+			mln_style.DEGREES_MAX /
+			math.PI -
 		90.0
 	longitude = x_degrees - mln_style.LONGITUDE_MAX
 	return latitude, longitude
@@ -634,7 +635,7 @@ SWEEP_LONGITUDES :: [6]f64{-200.0, -122.4194, 0.0, 12.5, 151.2093, 180.0}
 sweep_scales :: proc() -> []f64 {
 	scales := make([dynamic]f64, context.temp_allocator)
 	for zoom in ([]f64{-1.5, 0.0, 1.7, 3.5, 10.0, 12.5, 22.0, 25.5}) {
-		append(&scales, libc.exp2(zoom))
+		append(&scales, support.exp2(zoom))
 	}
 	append(&scales, f64(1.0) / mln_style.TILE_SIZE_D)
 	return scales[:]
@@ -941,19 +942,19 @@ geo__world_test__a_polar_ground_frame_points_north_at_the_pole :: proc(t: ^testi
 		testkit.expect_abs_diff_eq(
 			t,
 			0.0,
-			cross / (libc.hypot(north[0], north[1]) * libc.hypot(toward_pole[0], toward_pole[1])),
+			cross / (support.hypot(north[0], north[1]) * support.hypot(toward_pole[0], toward_pole[1])),
 			epsilon = 1e-6,
 		)
 		testkit.expect_abs_diff_eq(
 			t,
 			0.0,
 			east[0] * north[0] + east[1] * north[1],
-			epsilon = 1e-6 * support.powi(libc.hypot(north[0], north[1]), 2),
+			epsilon = 1e-6 * support.powi(support.hypot(north[0], north[1]), 2),
 		)
 		testkit.expect_relative_eq(
 			t,
-			libc.hypot(east[0], east[1]),
-			libc.hypot(north[0], north[1]),
+			support.hypot(east[0], east[1]),
+			support.hypot(north[0], north[1]),
 			max_relative = 1e-6,
 		)
 		// East is a quarter turn clockwise from north on the map, with y down.
@@ -965,7 +966,7 @@ geo__world_test__a_polar_ground_frame_points_north_at_the_pole :: proc(t: ^testi
 	if !testing.expect(t, has_pole_frame) do return
 	near_pole, has_near_pole := ground_frame(&world, 89.99, 0.0)
 	if !testing.expect(t, has_near_pole) do return
-	near_scale := libc.hypot(near_pole.north[0], near_pole.north[1])
+	near_scale := support.hypot(near_pole.north[0], near_pole.north[1])
 	testkit.expect_relative_eq(t, near_scale, pole_frame.east[0], max_relative = 1e-4)
 	testkit.expect_relative_eq(t, -near_scale, pole_frame.north[1], max_relative = 1e-4)
 	testing.expect_value(t, [2]f64{pole_frame.east[1], pole_frame.north[0]}, [2]f64{0.0, 0.0})

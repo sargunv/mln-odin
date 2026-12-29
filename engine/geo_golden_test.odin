@@ -2,10 +2,10 @@
 #+private file
 package mln_engine
 
-import "core:c/libc"
 import "core:math"
 import "core:math/linalg"
 import "core:testing"
+import "mln:support"
 import "mln:support/testkit"
 import glam "mln:third_party/glam"
 
@@ -203,7 +203,7 @@ port__geo__frustums_match_rust_bit_for_bit :: proc(t: ^testing.T) {
 	r, h := Rng(0xaf251af3b0f025b5), HASH_START
 	for i in 0 ..< 4000 {
 		zoom := rng_f64(&r, 0.0, 25.0)
-		world_size_ := 512.0 * libc.exp2(zoom)
+		world_size_ := 512.0 * support.exp2(zoom)
 		fov := rng_f64(&r, 0.2, 1.5)
 		aspect := rng_f64(&r, 0.3, 3.0)
 		near := rng_f64(&r, 0.1, 10.0)

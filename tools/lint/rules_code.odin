@@ -449,9 +449,8 @@ check_selector :: proc(w: ^Walker, n: ^ast.Selector_Expr) {
 				f,
 				n.pos,
 				.Core_Math,
-				"core:math's `%s` differs from libm in the last bits; call `libc.%s` (Rust's float methods call libm)",
+				"core:math's `%s` differs from the C library's in the last bits; support/math.odin has it, or says how to write it",
 				name,
-				libc_name(name),
 			)
 		}
 		if lib && slice.contains(support_rounding[:], strip_float_suffix(name)) {
@@ -488,19 +487,6 @@ check_selector :: proc(w: ^Walker, n: ^ast.Selector_Expr) {
 			report(f, n.pos, .Stderr, "library code never writes to `%s`; log with `support.log_event`", name)
 		}
 	}
-}
-
-// The libc name of a core:math proc: `atan2_f32` → `atan2f`, `ln` → `log`.
-@(private = "file")
-libc_name :: proc(name: string) -> string {
-	base := strip_float_suffix(name)
-	if base == "ln" {
-		base = "log"
-	}
-	if strings.has_suffix(name, "_f32") || strings.has_suffix(name, "_f32le") || strings.has_suffix(name, "_f32be") {
-		return strings.concatenate({base, "f"})
-	}
-	return base
 }
 
 @(private = "file")
