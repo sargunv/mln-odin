@@ -1,6 +1,6 @@
 # File names and build tags that disagree with the file's gate; Apple-only test files
 # (tests of x_darwin.odin with no x.odin, of a crate gated as a whole) without `#+build darwin`.
-want engine/gpu_windows.odin:1 os-token
+want engine/gpu_freebsd.odin:1 os-token
 want engine/ring_arm64.odin:1 os-token
 want engine/pacer_darwin.odin:1 os-token
 want engine/pacer_darwin_test.odin:3 os-token
@@ -8,7 +8,7 @@ want engine/monitor.odin:2 os-token
 want engine/video_stub.odin:1 os-token
 want engine/surface_test.odin:3 os-token
 want gfx/misc_test.odin:3 os-token
--- engine/gpu_windows.odin --
+-- engine/gpu_freebsd.odin --
 package mln_engine
 -- engine/ring_arm64.odin --
 package mln_engine
