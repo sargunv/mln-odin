@@ -61,9 +61,11 @@
 # render-test and c-abi-test, each compared test by test with the Rust renderer's
 # outcomes, and wgsl-test, which it skips where there is no Chrome, wasm-test, which it
 # skips where there is no Node.js or no wasm-ld, and webgpu-test, which needs all three.
-# The outcomes are macOS's, so another system skips parity and the comparisons. It draws on Metal and builds into
-# <out>/gate, where nothing but another gate writes, with each step's
-# output in <out>/gate/logs/<step>.log and the test reports, made anew, in
+# The outcomes are macOS's, so another system skips parity and render-test; Linux
+# compares its expressions with them, and runs c-abi-test on Vulkan, where every case is
+# to pass. On macOS it draws on Metal. It builds into <out>/gate, where nothing but
+# another gate writes, with each step's output in <out>/gate/logs/<step>.log and the
+# test reports, made anew, in
 # <out>/gate/reports. It also fails when a file of the collection changes meanwhile,
 # as its steps then checked different trees.
 # MLN_ODIN_GATE_LOCK names a file that each step holds locked, one step at a time,
@@ -2332,7 +2334,12 @@ cmd_gate() {
 			gate_skip expression-test "$recorded"
 		fi
 		gate_skip render-test "$recorded"
-		gate_skip c-abi-test "$recorded"
+		if [ "$SYSTEM" = Linux ]; then
+			# On Vulkan, where every case passes.
+			MLN_RENDER_BACKEND=vulkan gate_step "c-abi-test" c-abi-test
+		else
+			gate_skip c-abi-test "it needs macOS or Linux"
+		fi
 	fi
 	if [ -n "${MLN_CHROME:-}" ] || find_chrome >/dev/null; then
 		gate_step "wgsl-test" wgsl-test
