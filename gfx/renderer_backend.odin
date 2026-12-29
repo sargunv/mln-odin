@@ -28,8 +28,8 @@ renderer_backend_gpu :: proc(backend: ^Renderer_Backend) -> ^Gpu {
 	return backend.vtable.gpu(backend)
 }
 
-// Ends the lend of `renderer_backend_gpu`.
-@(private)
+// Ends the lend of `renderer_backend_gpu`, or of a caller's own that is made of the
+// table's `gpu`.
 renderer_backend_gpu_end :: proc(backend: ^Renderer_Backend, gpu: ^Gpu) {
 	if backend.vtable.end_gpu != nil {
 		backend.vtable.end_gpu(backend, gpu)

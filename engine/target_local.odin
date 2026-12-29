@@ -1241,10 +1241,18 @@ gfx_renderer_or :: proc(self: ^Gfx, make_: proc(gpu: ^mln_gfx.Gpu, data: $D) -> 
 	return gfx_renderer(self)
 }
 
-// The backend's `Gpu`. Borrowed: valid as long as the backend.
+// Lends the backend's `Gpu` until the end of the caller's scope, as
+// `mln_gfx.renderer_backend_gpu` does. Borrowed: valid until then.
+@(deferred_in_out = gfx_gpu_end)
 @(private, require_results)
 gfx_gpu :: proc(self: ^Gfx) -> ^mln_gfx.Gpu {
-	return mln_gfx.renderer_backend_gpu(local_backend_renderer_backend(&self.backend))
+	backend := local_backend_renderer_backend(&self.backend)
+	return backend.vtable.gpu(backend)
+}
+
+@(private)
+gfx_gpu_end :: proc(self: ^Gfx, gpu: ^mln_gfx.Gpu) {
+	mln_gfx.renderer_backend_gpu_end(local_backend_renderer_backend(&self.backend), gpu)
 }
 
 @(private)
@@ -1863,12 +1871,24 @@ local_target_backend :: proc(self: ^Local_Target) -> Backend_Ref {
 	return local_backend_by_type(&self.gfx.backend)
 }
 
-// The backend's `Gpu`, with which the target's renderer makes, draws and frees
-// its GPU objects, and the host waits for the frames drawn so far. Borrowed:
-// valid until the target's surface is replaced or the target goes.
+// Lends the backend's `Gpu` until the end of the caller's scope: the target's
+// renderer makes, draws and frees its GPU objects with it, and the host waits for
+// the frames drawn so far. Borrowed: valid until then.
+@(deferred_in_out = local_target_gpu_end)
 @(require_results)
 local_target_gpu :: proc(self: ^Local_Target) -> ^mln_gfx.Gpu {
-	return gfx_gpu(self.gfx)
+	backend := local_target_renderer_backend(self)
+	return backend.vtable.gpu(backend)
+}
+
+@(private)
+local_target_gpu_end :: proc(self: ^Local_Target, gpu: ^mln_gfx.Gpu) {
+	mln_gfx.renderer_backend_gpu_end(local_target_renderer_backend(self), gpu)
+}
+
+@(private = "file")
+local_target_renderer_backend :: proc(self: ^Local_Target) -> ^mln_gfx.Renderer_Backend {
+	return local_backend_renderer_backend(&self.gfx.backend)
 }
 
 // The renderer that draws into the target, which `make_` makes with the
