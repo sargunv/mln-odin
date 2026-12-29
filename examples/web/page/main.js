@@ -1,9 +1,10 @@
 // The page: starts the map's Web Worker on the canvas and forwards the canvas's input
 // to it, and has the style picker, the buttons and the camera in the URL.
 //
-// The URL's parameters: `style`, a key of styles.json or the URL of a style, and
-// `debug`, which shows the frames' times. Its hash is the camera (camera-hash.js). With
-// `check`, the page is examples/web/check's to drive, through `globalThis.mln`.
+// The URL's parameters: `style`, a key of styles.json or the URL of a style, `workers`,
+// how many Web Workers lay out tiles, and `debug`, which shows the frames' times. Its
+// hash is the camera (camera-hash.js). With `check`, the page is examples/web/check's to
+// drive, through `globalThis.mln`.
 
 import { cameraFromHash, hashFromCamera } from "./camera-hash.js";
 import { wheelDelta } from "./wheel.js";
@@ -88,8 +89,9 @@ async function run() {
   const size = mapSize();
   const measure = parameters.has("debug");
   const checked = parameters.has("check");
+  const tileWorkers = parameters.has("workers") ? Number(parameters.get("workers")) : undefined;
   worker.postMessage(
-    { type: "start", compiled, canvas: offscreen, ...size, style, camera, measure, checked },
+    { type: "start", compiled, canvas: offscreen, ...size, style, camera, measure, checked, tileWorkers },
     [offscreen],
   );
   listen();
@@ -340,6 +342,10 @@ function listen() {
   element("zoom-out").addEventListener("click", () => key("-"));
   element("north").addEventListener("click", () => send({ type: "north" }));
 
+  // A browser may have stopped some of a page's Web Workers while it was hidden.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") send({ type: "visible" });
+  });
   addEventListener("resize", () => send({ type: "resize", ...mapSize() }));
   // Moving the window to another display changes the ratio, and doesn't always resize.
   const watchRatio = () =>

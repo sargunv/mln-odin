@@ -165,6 +165,13 @@ registry :: proc() -> ^mln_engine.Registry {
 	return mln_engine.registry_builder_build(builder)
 }
 
+// Runs tile workers for a session of another instance's map, as page/tile-worker.js asks.
+@(export, private = "file")
+serve_tile_worker :: proc "c" (session, data_cache_bytes: i32) {
+	context = support.thread_context(support.process_allocator())
+	mln_engine.web_tile_worker_serve(session, registry(), data_cache_bytes)
+}
+
 @(private = "file")
 log_failure :: proc(err: mln_style.Error) {
 	if err != nil {

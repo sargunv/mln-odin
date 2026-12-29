@@ -2,9 +2,13 @@
 // `OffscreenCanvas` here. The page sends a "start" and then what happens to the map,
 // each message an object with its `type`; what the map tells the page is posted the
 // same way. After a "failed" the worker is of no more use.
+//
+// The tiles are laid out in Web Workers that this one starts (tile-worker.js), or here for
+// a page that wants none.
 
 import { webgpuImports } from "./mln/backends/webgpu/webgpu.js";
 import { engineImports } from "./mln/engine/web.js";
+import { configureTileWorkers, ensureTileWorkers } from "./mln/engine/web_tile_workers.js";
 import { start } from "./mln/sys/web/module.js";
 import { Questions } from "./questions.js";
 
@@ -50,7 +54,8 @@ onmessage = ({ data }) => {
   else queue.push(data);
 };
 
-async function run({ compiled, canvas, width, height, ratio, style, camera, measure, checked }) {
+async function run(options) {
+  const { compiled, canvas, width, height, ratio, style, camera, measure, checked, tileWorkers } = options;
   measuring = measure;
   questions = new Questions(canvas, (answer, moved) => postMessage({ type: "answer", ...answer }, moved));
   if (style.url) preloaded.set(style.url, fetch(style.url));
@@ -68,6 +73,10 @@ async function run({ compiled, canvas, width, height, ratio, style, camera, meas
     return mapImports();
   };
   await start(compiled, { imports: [engine, webgpuImports, held] });
+  configureTileWorkers(module, {
+    count: tileWorkers,
+    spawn: () => new Worker(new URL("tile-worker.js", import.meta.url), { type: "module" }),
+  });
   module.exports.map_start(module.store(canvas), width, height, ratio, checked);
   const error = await attached;
   if (error) {
@@ -151,6 +160,9 @@ function handle(data) {
       break;
     case "blur":
       map.map_blur(at);
+      break;
+    case "visible":
+      ensureTileWorkers(module);
       break;
   }
   requestFrame();

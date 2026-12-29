@@ -374,6 +374,24 @@ JavaScript passes as an index of `module.objects`. The browser gives a device
 only on a later turn of the event loop: `mln_engine.map_set_target_async` asks
 for it, and the app's animation frames then call `mln_engine.map_render`.
 
+Tile workers lay out a map's tiles in Web Workers, each with an instance of the
+module and its own memory, so that the map's thread goes on drawing. The app has the
+map's module start them, before the map gets its target:
+
+```js
+import { configureTileWorkers } from "./engine/web_tile_workers.js";
+
+configureTileWorkers(module, {
+  spawn: () => new Worker(new URL("tile-worker.js", import.meta.url), { type: "module" }),
+});
+```
+
+Such a Web Worker's script calls `serveTileWorkers`, and the module exports a
+procedure for it that calls `mln_engine.web_tile_worker_serve` with the registry that
+its maps have. By default there is one fewer than the browser's logical processors, at
+most four. One that panics or stops answering is replaced, and its tiles are laid out
+again. Without them, the map's thread lays the tiles out between its frames.
+
 There is no offline database there.
 
 `examples/web` is a map in a page, with the gestures of `mln_engine`'s recognizer
@@ -385,9 +403,9 @@ python3 -m http.server --directory target/release/web
 ```
 
 Its URL takes `style=<a key of styles.json, or a style's URL>`, `debug` to show how
-long the frames take, and the camera, `#zoom/latitude/longitude[/bearing/pitch]`. A
-browser without WebGPU gets a message instead of the map. The module runs in a Web
-Worker of its own and lays out the tiles there, between the frames.
+long the frames take, `workers=<n>` for another number of tile workers, and the camera,
+`#zoom/latitude/longitude[/bearing/pitch]`. A browser without WebGPU gets a message
+instead of the map. The module runs in a Web Worker, which starts the tile workers.
 `.github/workflows/pages.yml` deploys the page to
 [GitHub Pages](https://sargunv.github.io/mln-odin/).
 
