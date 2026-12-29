@@ -1239,7 +1239,10 @@ NO_CHROME="no Chrome or Chromium found (MLN_CHROME names one)"
 # through tools/wgsl_test/main (the head of this file says more).
 cmd_wgsl_test() {
 	need_odin
-	chrome=$(find_chrome) || not_available wgsl-test "$NO_CHROME"
+	if ! chrome=$(find_chrome); then
+		[ -z "${MLN_CHROME:-}" ] || exit 1
+		not_available wgsl-test "$NO_CHROME"
+	fi
 	cmd_build exe tools/wgsl_test/main
 	"$BUILT" --chrome "$chrome" "$@"
 }
@@ -1509,7 +1512,7 @@ cmd_gate() {
 	gate_step "expression-test" expression-test --compare "$RUST_OUTCOMES/expression.json"
 	gate_step "render-test" render-test --compare "$RUST_OUTCOMES/render-macos-metal.json" --jobs 4 --output "$gate/render"
 	gate_step "c-abi-test" c-abi-test
-	if find_chrome >/dev/null; then
+	if [ -n "${MLN_CHROME:-}" ] || find_chrome >/dev/null; then
 		gate_step "wgsl-test" wgsl-test
 	else
 		printf '%-4s  %-18s %6s  %s\n' skip wgsl-test "" "$NO_CHROME"
