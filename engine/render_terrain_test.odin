@@ -503,6 +503,7 @@ port__render__terrain__draws__each_set_draws_what_its_tiles_hold :: proc(t: ^tes
 				want := want
 				want.drape, want.drape_coords = flat, WHOLE
 				want.shadows, want.lighting = false, false
+				want.color_mode = mln_gfx.Color_Mode{}
 				append(&flat_draws, want)
 				// Without the skirts.
 				want.program, want.drape = &programs_terrain_depth, nil

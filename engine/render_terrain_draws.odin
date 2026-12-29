@@ -94,7 +94,7 @@ Built_For :: struct {
 Terrain_Draws :: struct {
 	// The draws of each of the frame's stacks.
 	stacks:    [dynamic]Stack_Draws, // Owned.
-	// The draws of the surface's depth, transparent, which draw before the
+	// The draws of the surface's depth, depth-only, which draw before the
 	// frame's layers (`terrain_draws_render_depth`): the same draws as
 	// the stacks', so the same depth.
 	depth:     Maybe(Stack_Draws), // Owned.
@@ -335,7 +335,7 @@ terrain_draws_update :: proc(
 			// Where a stack draws nothing in the tile, it has no drape
 			// and no draw, but the first stack's draw writes the depth
 			// the stacks above test, so it draws transparent there. The
-			// surface depth's draws draw so everywhere.
+			// surface depth's draws write depth only.
 			drape_coords := FLAT_DRAPE_COORDS
 			stack, is_stack := set_stack(set)
 			stack_shadow := is_stack && has_shadows
@@ -357,9 +357,9 @@ terrain_draws_update :: proc(
 				}
 			} else {
 				drape, coords, draped := &dems.flat, FLAT_DRAPE_COORDS, true
-				shader := surface_shader
+				shader, color_mode := surface_shader, mln_gfx.Color_Mode{}
 				if is_stack {
-					shader = &stack_shaders[stack]
+					shader, color_mode = &stack_shaders[stack], mln_gfx.COLOR_MODE_ALPHA_BLENDED
 					texture, texture_coords, has_drape := drapes_texture(drapes, stack, tile.id)
 					if has_drape {
 						drape, coords = texture, texture_coords
@@ -379,7 +379,7 @@ terrain_draws_update :: proc(
 					entry.value^ = mesh_objects(
 						context_,
 						shader,
-						mln_gfx.COLOR_MODE_ALPHA_BLENDED,
+						color_mode,
 						&self.meshes[surface_mesh],
 						cull_face_mode,
 					)
