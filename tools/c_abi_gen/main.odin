@@ -341,7 +341,7 @@ generate_host :: proc(opts: Options, tmp: string, outputs: ^[dynamic]Output, sum
 	fmt.sbprintln(&layout, "// The C compiler's view of the headers, printed by the generator's layout probe.")
 	fmt.sbprintfln(&layout, "package %s\n", FFI_C_PACKAGE)
 	fmt.sbprintln(&layout, "import \"base:intrinsics\"\n")
-	strings.write_string(&layout, asserts)
+	write_layout(&layout, asserts)
 	summary.layout_asserts = strings.count(asserts, "#assert(")
 	append(outputs, Output{join(opts.ffi_c_dir, "abi_layout_generated.odin"), finish_file(&layout)})
 
@@ -408,9 +408,20 @@ generate_plugin :: proc(opts: Options, tmp: string, outputs: ^[dynamic]Output, s
 	asserts := probe(opts, tmp, "plugin", &abi, {PLUGIN_ABI_HEADER}) or_return
 	summary.plugin_asserts = strings.count(asserts, "#assert(")
 	fmt.sbprintln(&b, "// Layout, from the C compiler.\n")
-	strings.write_string(&b, asserts)
+	write_layout(&b, asserts)
 	append(outputs, Output{join(opts.plugin_abi_dir, "raw_generated.odin"), finish_file(&b)})
 	return nil
+}
+
+// Writes the probe's assertions. The probe is a program of a machine with 64-bit
+// pointers, so they hold for no other.
+write_layout :: proc(b: ^strings.Builder, asserts: string) {
+	fmt.sbprintln(b, "when size_of(rawptr) == 8 {")
+	text := asserts
+	for line in strings.split_lines_iterator(&text) {
+		fmt.sbprintfln(b, "\t%s", line)
+	}
+	fmt.sbprintln(b, "}")
 }
 
 // The text of `b`, ending in exactly one newline.
