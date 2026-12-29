@@ -136,7 +136,8 @@ read_text :: proc(source: Source, expected: string, allocator: runtime.Allocator
 @(require_results)
 read_number :: proc(source: Source, expected: string) -> (n: Value, err: Error) {
 	if d, streaming := source.(^Deserializer); streaming {
-		return deserializer_number(d, expected)
+		number := deserializer_number(d, expected) or_return
+		return number_value(number), nil
 	}
 	n = source_value(source)
 	if !value_is_number(n) {

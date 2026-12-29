@@ -198,8 +198,7 @@ f64_seq_to_json :: proc(s: ^serde_json.Serializer, numbers: []f64) {
 @(private)
 deserialize_f64 :: proc(d: ^serde_json.Deserializer) -> (x: f64, err: serde_json.Error) {
 	n := serde_json.deserializer_number(d, "f64") or_return
-	x, _ = serde_json.value_as_f64(n)
-	return x, nil
+	return serde_json.number_as_f64(n), nil
 }
 
 @(private)

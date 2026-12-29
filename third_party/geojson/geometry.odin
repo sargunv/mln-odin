@@ -810,12 +810,10 @@ coords_element_deserialize :: proc(
 	case '-':
 		serde_json.deserializer_eat_char(d)
 		n := serde_json.deserializer_parse_any_number(d, false) or_return
-		x, _ := serde_json.value_as_f64(n)
-		return x, nil
+		return serde_json.number_as_f64(n), nil
 	case '0' ..= '9':
 		n := serde_json.deserializer_parse_any_number(d, true) or_return
-		x, _ := serde_json.value_as_f64(n)
-		return x, nil
+		return serde_json.number_as_f64(n), nil
 	case '"':
 		serde_json.deserializer_eat_char(d)
 		s := serde_json.deserializer_parse_str(d, context.temp_allocator) or_return

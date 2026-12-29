@@ -30,6 +30,13 @@ Value :: union {
 	Object,
 }
 
+// A number as it is read, which `number_value` makes a `Value`.
+Number :: union #no_nil {
+	u64, // from 0 up
+	i64, // negative
+	f64, // any other, always finite
+}
+
 // A JSON array.
 Array :: distinct [dynamic]Value
 
@@ -322,6 +329,31 @@ value_unexpected :: proc(v: Value) -> Unexpected {
 		return Unexpected_Map{}
 	}
 	return Unexpected_Unit{}
+}
+
+number_value :: proc(n: Number) -> Value {
+	switch x in n {
+	case u64:
+		return x
+	case i64:
+		return x
+	case f64:
+		return x
+	}
+	return nil
+}
+
+// Rounded to the nearest `f64`.
+number_as_f64 :: proc(n: Number) -> f64 {
+	switch x in n {
+	case u64:
+		return f64(x)
+	case i64:
+		return f64(x)
+	case f64:
+		return x
+	}
+	return 0
 }
 
 // The number, or null when it is NaN or infinite.

@@ -162,9 +162,9 @@ parse_value :: proc(p: ^Parser) -> (value: Value, err: Error) {
 		return false, nil
 	case '-':
 		p.pos += 1
-		return parse_integer(p, false)
+		return number_value(parse_integer(p, false) or_return), nil
 	case '0' ..= '9':
-		return parse_integer(p, true)
+		return number_value(parse_integer(p, true) or_return), nil
 	case '"':
 		p.pos += 1
 		return parse_str(p) or_return, nil
@@ -355,9 +355,9 @@ overflows :: #force_inline proc(a, b, most: $T) -> bool {
 
 // A number whose sign was read.
 @(private = "file")
-parse_integer :: proc(p: ^Parser, positive: bool) -> (value: Value, err: Error) {
+parse_integer :: proc(p: ^Parser, positive: bool) -> (n: Number, err: Error) {
 	if p.pos >= len(p.text) {
-		return nil, error_here(p, .Eof_While_Parsing_Value)
+		return n, error_here(p, .Eof_While_Parsing_Value)
 	}
 	c := p.text[p.pos]
 	p.pos += 1
@@ -365,7 +365,7 @@ parse_integer :: proc(p: ^Parser, positive: bool) -> (value: Value, err: Error) 
 	case '0':
 		// There can be only one leading '0'.
 		if next := peek_or_null(p); next >= '0' && next <= '9' {
-			return nil, peek_error(p, .Invalid_Number)
+			return n, peek_error(p, .Invalid_Number)
 		}
 		return parse_number(p, positive, 0)
 	case '1' ..= '9':
@@ -384,11 +384,11 @@ parse_integer :: proc(p: ^Parser, positive: bool) -> (value: Value, err: Error) 
 			significand = significand * 10 + digit
 		}
 	}
-	return nil, error_here(p, .Invalid_Number)
+	return n, error_here(p, .Invalid_Number)
 }
 
 @(private = "file")
-parse_number :: proc(p: ^Parser, positive: bool, significand: u64) -> (value: Value, err: Error) {
+parse_number :: proc(p: ^Parser, positive: bool, significand: u64) -> (n: Number, err: Error) {
 	switch peek_or_null(p) {
 	case '.':
 		return parse_decimal(p, positive, significand, 0) or_return, nil
@@ -882,8 +882,8 @@ deserializer_parse_ident :: proc(d: ^Deserializer, ident: string) -> Error {
 	return parse_ident(&d.parser, ident)
 }
 
-// Reads a number whose sign, if any, was eaten: a `u64`, `i64` or `f64` value.
-deserializer_parse_any_number :: proc(d: ^Deserializer, positive: bool) -> (n: Value, err: Error) {
+// Reads a number whose sign, if any, was eaten.
+deserializer_parse_any_number :: proc(d: ^Deserializer, positive: bool) -> (n: Number, err: Error) {
 	return parse_integer(&d.parser, positive)
 }
 
@@ -941,10 +941,10 @@ deserializer_peek_invalid_type :: proc(d: ^Deserializer, expected: string) -> Er
 	case '-':
 		p.pos += 1
 		n := parse_integer(p, false) or_return
-		unexpected = value_unexpected(n)
+		unexpected = value_unexpected(number_value(n))
 	case '0' ..= '9':
 		n := parse_integer(p, true) or_return
-		unexpected = value_unexpected(n)
+		unexpected = value_unexpected(number_value(n))
 	case '"':
 		p.pos += 1
 		s := deserializer_parse_str(d, context.temp_allocator) or_return
@@ -1385,13 +1385,13 @@ deserializer_str :: proc(d: ^Deserializer, expected: string) -> (s: string, err:
 	return deserializer_parse_str(d, context.temp_allocator)
 }
 
-// The `u64`, `i64` or `f64` number, or an error that names what was found and
+// The number, or an error that names what was found and
 // `expected`. A caller that refuses the number gives its error a position with
 // `deserializer_fix_position`.
-deserializer_number :: proc(d: ^Deserializer, expected: string) -> (n: Value, err: Error) {
+deserializer_number :: proc(d: ^Deserializer, expected: string) -> (n: Number, err: Error) {
 	c, ok := parse_whitespace(&d.parser)
 	if !ok {
-		return nil, peek_error(&d.parser, .Eof_While_Parsing_Value)
+		return n, peek_error(&d.parser, .Eof_While_Parsing_Value)
 	}
 	switch c {
 	case '-':
@@ -1400,7 +1400,7 @@ deserializer_number :: proc(d: ^Deserializer, expected: string) -> (n: Value, er
 	case '0' ..= '9':
 		return parse_integer(&d.parser, true)
 	}
-	return nil, deserializer_fix_position(d, deserializer_peek_invalid_type(d, expected))
+	return n, deserializer_fix_position(d, deserializer_peek_invalid_type(d, expected))
 }
 
 // A `null`, or an error that names what was found and `expected`.
