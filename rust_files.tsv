@@ -1379,6 +1379,7 @@ ffi/runtime/tests/integration/actor_style.odin	ffi/runtime/tests/actor/style.rs
 ffi/runtime/tests/integration/d3d12_host_windows.odin	ffi/runtime/tests/devices.rs	
 ffi/runtime/tests/integration/devices.odin	ffi/runtime/tests/devices.rs	
 ffi/runtime/tests/integration/devices_d3d12_windows.odin	ffi/runtime/tests/devices.rs	
+ffi/runtime/tests/integration/devices_gl_linux.odin	ffi/runtime/tests/devices.rs	
 ffi/runtime/tests/integration/devices_metal_darwin.odin	ffi/runtime/tests/devices.rs	
 ffi/runtime/tests/integration/devices_vulkan.odin	ffi/runtime/tests/devices.rs	
 ffi/runtime/tests/integration/display.odin	ffi/runtime/tests/display.rs	
@@ -1389,10 +1390,13 @@ ffi/runtime/tests/integration/exported_linux.odin	ffi/runtime/tests/exported.rs
 ffi/runtime/tests/integration/exported_vulkan.odin	ffi/runtime/tests/exported.rs	
 ffi/runtime/tests/integration/exported_windows.odin	ffi/runtime/tests/exported.rs	
 ffi/runtime/tests/integration/frame_depth.odin	ffi/runtime/tests/frame_depth.rs	
+ffi/runtime/tests/integration/frame_depth_gl_linux.odin	ffi/runtime/tests/frame_depth.rs	
 ffi/runtime/tests/integration/frame_depth_vulkan.odin	ffi/runtime/tests/frame_depth.rs	
 ffi/runtime/tests/integration/gestures.odin	ffi/runtime/tests/gestures.rs	
+ffi/runtime/tests/integration/gl_host_linux.odin	ffi/runtime/tests/devices.rs	
 ffi/runtime/tests/integration/lent_commands.odin	ffi/runtime/tests/lent_commands.rs	
 ffi/runtime/tests/integration/lent_commands_d3d12_windows.odin	ffi/runtime/tests/lent_commands.rs	
+ffi/runtime/tests/integration/lent_commands_gl_linux.odin	ffi/runtime/tests/lent_commands.rs	
 ffi/runtime/tests/integration/lent_commands_metal_darwin.odin	ffi/runtime/tests/lent_commands.rs	
 ffi/runtime/tests/integration/lent_commands_vulkan.odin	ffi/runtime/tests/lent_commands.rs	
 ffi/runtime/tests/integration/main.odin	ffi/runtime/tests/main.rs	

@@ -164,5 +164,18 @@ when FEATURE_TESTING {
 			group := &device.shared.group
 			return group.display, group.config, group.root, rawptr(group.egl.GetProcAddress)
 		}
+
+		TESTING_Egl :: Egl
+
+		// `egl_library`.
+		testing_egl_library :: proc() -> (egl: ^TESTING_Egl, err: Maybe(string)) {
+			return egl_library()
+		}
+
+		// The functions of the context that is current through `egl`, for a test's host. Returns
+		// the first name that it finds none for, or "", in temp memory.
+		testing_gl_load :: proc(egl: ^TESTING_Egl) -> (gl: Gl, missing: string) {
+			return gl_load(egl, proc(egl: ^Egl, name: cstring) -> rawptr {return egl.GetProcAddress(name)})
+		}
 	}
 }

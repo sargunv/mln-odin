@@ -7,8 +7,8 @@ package mln_ffi_runtime_tests_integration
 // under a half-transparent blue one, or over both. A host that drew hears that
 // the renderer stopped through the work the layer queues for after the GPU.
 //
-// What lent_commands_metal_darwin.odin and lent_commands_vulkan.odin use of this file is
-// private to the package, the rest to the file.
+// What the files of each backend's host, lent_commands_*.odin, use of this file is private
+// to the package, the rest to the file.
 
 import "core:fmt"
 import "core:sync"
@@ -87,8 +87,8 @@ calls_render :: proc(self: ^Calls, parameters: ^Render_Parameters) {
 // on `backend`. `ok` is false where the machine has no device of `backend`.
 //
 // Takes ownership of `host_`. Free the map with `mln_runtime.map_destroy`.
-@(private = "file")
-session :: proc(
+@(private)
+lent_session :: proc(
 	runtime_: ^mln_runtime.Runtime,
 	backend: mln_gfx.Type,
 	host_: ^Lending_Host,
@@ -118,8 +118,8 @@ session :: proc(
 
 // Draws a still image of `map_`, and reads its pixels. Free them with
 // `mln_style.bitmap_image_destroy`.
-@(private = "file")
-still :: proc(map_: ^mln_runtime.Map, loc := #caller_location) -> mln_style.Premultiplied_Image {
+@(private)
+lent_still :: proc(map_: ^mln_runtime.Map, loc := #caller_location) -> mln_style.Premultiplied_Image {
 	wait(command(map_, mln_runtime.map_request_still_image), loc)
 	return wait(command(map_, mln_runtime.map_read_texture), loc)
 }
@@ -144,9 +144,9 @@ render :: proc(
 ) {
 	runtime_ := lends_runtime_(loc)
 	defer test_runtime_destroy(&runtime_)
-	map_ := session(&runtime_, backend, host_, before, loc) or_return
+	map_ := lent_session(&runtime_, backend, host_, before, loc) or_return
 	defer mln_runtime.map_destroy(&map_)
-	image = still(&map_, loc)
+	image = lent_still(&map_, loc)
 	wait(command(&map_, mln_runtime.map_release), loc)
 	return image, true
 }
@@ -223,26 +223,9 @@ ending_host_context_lost :: proc(lending_host: ^Lending_Host) {
 	calls_add(&container_of(lending_host, Ending_Host, "lending_host").losses)
 }
 
-// The backends that this platform builds.
-when mln_runtime.HAS_METAL && mln_runtime.HAS_VULKAN {
-	@(private = "file")
-	BACKENDS :: [?]mln_gfx.Type{.Metal, .Vulkan}
-} else when mln_runtime.HAS_METAL {
-	@(private = "file")
-	BACKENDS :: [?]mln_gfx.Type{.Metal}
-} else when mln_runtime.HAS_VULKAN && mln_runtime.HAS_D3D12 {
-	@(private = "file")
-	BACKENDS :: [?]mln_gfx.Type{.Vulkan, .D3_D12}
-} else when mln_runtime.HAS_VULKAN {
-	@(private = "file")
-	BACKENDS :: [?]mln_gfx.Type{.Vulkan}
-} else when mln_runtime.HAS_D3D12 {
-	@(private = "file")
-	BACKENDS :: [?]mln_gfx.Type{.D3_D12}
-} else {
-	@(private = "file")
-	BACKENDS :: [0]mln_gfx.Type{}
-}
+// The backends, of which `device_of` leaves out what this build lacks.
+@(private = "file")
+BACKENDS :: [?]mln_gfx.Type{.Web_GPU, .Metal, .Vulkan, .Open_GL, .D3_D12}
 
 // A still with the host's layer on each backend whose device the
 // machine has, then the session's data cleared, deinitializes the host
@@ -261,12 +244,12 @@ lent_commands__ending__clearing_the_data_deinitializes :: proc(t: ^testing.T) {
 			owner  = &host_.arc,
 			vtable = &ending_host_vtable,
 		}
-		map_, has_device := session(&runtime_, backend, support.arc_clone(&host_.lending_host), nil)
+		map_, has_device := lent_session(&runtime_, backend, support.arc_clone(&host_.lending_host), nil)
 		if !has_device {
 			continue
 		}
 		defer mln_runtime.map_destroy(&map_)
-		image := still(&map_)
+		image := lent_still(&map_)
 		mln_style.bitmap_image_destroy(&image)
 		wait(command(&map_, mln_runtime.map_clear_data))
 		testing.expectf(t, calls_count(&host_.deinitializations) == 1, "%v", backend)

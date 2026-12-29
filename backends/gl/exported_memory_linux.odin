@@ -3,9 +3,7 @@ package mln_backends_gl// lint: os-token (a browser has no EGL, whose images thi
 
 import "base:runtime"
 import "core:c"
-import "core:fmt"
 import "core:slice"
-import "core:strings"
 import "core:sys/linux"
 import mln_gfx "mln:gfx"
 import "mln:support"
