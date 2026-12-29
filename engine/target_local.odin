@@ -23,6 +23,7 @@ Borrowed :: union {
 	Borrowed_Metal, // Owned.
 	Borrowed_Vulkan, // Owned.
 	Borrowed_D3d12, // Owned.
+	Borrowed_Gl, // Owned.
 	Borrowed_Web_Gpu, // Owned.
 }
 
@@ -68,6 +69,13 @@ when HAS_D3D12 {
 	@(private)
 	Exported_D3d12 :: struct {} // placeholder: has_d3d12
 }
+when HAS_GL_RING {
+	@(private)
+	Borrowed_Gl :: mln_gl.Borrowed_Target
+} else {
+	@(private)
+	Borrowed_Gl :: struct {} // placeholder: has_gl
+}
 when HAS_WEBGPU {
 	@(private)
 	Borrowed_Web_Gpu :: mln_webgpu.Borrowed_Target
@@ -93,6 +101,10 @@ borrowed_frame_target :: proc(self: ^Borrowed) -> ^mln_gfx.Frame_Target {
 		when HAS_D3D12 {
 			return &target.frame_target
 		}
+	case Borrowed_Gl:
+		when HAS_GL_RING {
+			return &target.frame_target
+		}
 	case Borrowed_Web_Gpu:
 		when HAS_WEBGPU {
 			return &target.frame_target
@@ -114,6 +126,10 @@ borrowed_select :: proc(self: ^Borrowed, slot: int) {
 		}
 	case Borrowed_D3d12:
 		when HAS_D3D12 {
+			mln_gfx.borrowed_target_select(&target, slot)
+		}
+	case Borrowed_Gl:
+		when HAS_GL_RING {
 			mln_gfx.borrowed_target_select(&target, slot)
 		}
 	case Borrowed_Web_Gpu:
@@ -144,6 +160,10 @@ borrowed_release :: proc(
 		when HAS_D3D12 {
 			return mln_gfx.borrowed_target_release(&target, gpu, slot, consumer)
 		}
+	case Borrowed_Gl:
+		when HAS_GL_RING {
+			return mln_gfx.borrowed_target_release(&target, gpu, slot, consumer)
+		}
 	case Borrowed_Web_Gpu:
 		when HAS_WEBGPU {
 			return mln_gfx.borrowed_target_release(&target, gpu, slot, consumer)
@@ -165,6 +185,10 @@ borrowed_discard :: proc(self: ^Borrowed, gpu: ^mln_gfx.Gpu, slot: int) {
 		}
 	case Borrowed_D3d12:
 		when HAS_D3D12 {
+			mln_gfx.borrowed_target_discard(&target, gpu, slot)
+		}
+	case Borrowed_Gl:
+		when HAS_GL_RING {
 			mln_gfx.borrowed_target_discard(&target, gpu, slot)
 		}
 	case Borrowed_Web_Gpu:
@@ -205,6 +229,12 @@ borrowed_replace :: proc(
 				return mln_gfx.borrowed_target_replace(&target, gpu, own)
 			}
 		}
+	case Borrowed_Gl:
+		when HAS_GL_RING {
+			if own, ok := textures.(Ring_Kind_Gl); ok {
+				return mln_gfx.borrowed_target_replace(&target, gpu, own)
+			}
+		}
 	case Borrowed_Web_Gpu:
 		when HAS_WEBGPU {
 			if own, ok := textures.(Ring_Kind_Web_Gpu); ok {
@@ -241,6 +271,10 @@ borrowed_release_textures :: proc(
 		when HAS_D3D12 {
 			return mln_gfx.borrowed_target_release_textures(&target, gpu)
 		}
+	case Borrowed_Gl:
+		when HAS_GL_RING {
+			return mln_gfx.borrowed_target_release_textures(&target, gpu)
+		}
 	case Borrowed_Web_Gpu:
 		when HAS_WEBGPU {
 			return mln_gfx.borrowed_target_release_textures(&target, gpu)
@@ -263,6 +297,10 @@ borrowed_destroy :: proc(self: ^Borrowed) {
 		}
 	case Borrowed_D3d12:
 		when HAS_D3D12 {
+			mln_gfx.borrowed_target_destroy(&target)
+		}
+	case Borrowed_Gl:
+		when HAS_GL_RING {
 			mln_gfx.borrowed_target_destroy(&target)
 		}
 	case Borrowed_Web_Gpu:
@@ -585,7 +623,7 @@ when HAS_D3D12 {
 	@(private)
 	Local_Backend_D3d12 :: struct {} // placeholder: has_d3d12
 }
-when HAS_NATIVE_GL {
+when HAS_GL {
 	@(private)
 	Local_Backend_Gl :: mln_gl.Renderer_Backend
 } else {
@@ -613,7 +651,7 @@ local_backend_destroy :: proc(self: ^Local_Backend) {
 			mln_d3d12.renderer_backend_destroy(&backend)
 		}
 	case Local_Backend_Gl:
-		when HAS_NATIVE_GL {
+		when HAS_GL {
 			mln_gl.renderer_backend_destroy(&backend)
 		}
 	}
@@ -643,7 +681,7 @@ local_backend_renderer_backend :: proc(self: ^Local_Backend) -> ^mln_gfx.Rendere
 			return &backend.renderer_backend
 		}
 	case Local_Backend_Gl:
-		when HAS_NATIVE_GL {
+		when HAS_GL {
 			return &backend.renderer_backend
 		}
 	}
@@ -672,6 +710,12 @@ local_backend_ring_textures :: proc(self: ^Local_Backend, ring: Ring_Kind) -> (t
 		when HAS_D3D12 {
 			if d3d12, own := ring.(Ring_Kind_D3d12); own {
 				return d3d12, true
+			}
+		}
+	case Local_Backend_Gl:
+		when HAS_GL_RING {
+			if gl, own := ring.(Ring_Kind_Gl); own {
+				return gl, true
 			}
 		}
 	case Local_Backend_Web_Gpu:
@@ -707,7 +751,7 @@ local_backend_by_type :: proc(self: ^Local_Backend) -> Backend_Ref {
 			return Backend_Ref_D3d12(&backend)
 		}
 	case Local_Backend_Gl:
-		when HAS_NATIVE_GL {
+		when HAS_GL {
 			return Backend_Ref_Gl(&backend)
 		}
 	}
@@ -747,6 +791,12 @@ local_backend_borrowed :: proc(
 		when HAS_D3D12 {
 			if own, ok := textures.(Ring_Kind_D3d12); ok {
 				return d3d12_backend_borrowed(&backend, own, producer, allocator)
+			}
+		}
+	case Local_Backend_Gl:
+		when HAS_GL_RING {
+			if own, ok := textures.(Ring_Kind_Gl); ok {
+				return gl_backend_borrowed(&backend, own, producer, allocator)
 			}
 		}
 	case Local_Backend_Web_Gpu:
@@ -1025,6 +1075,15 @@ gfx :: proc(
 		return nil, err
 	}
 	return self, nil
+}
+
+// `backend`, and the target that was made with it, which presents. Takes
+// ownership of both. Returns memory from `allocator`; free with `gfx_destroy`.
+@(private, require_results)
+presenting :: proc(backend: Local_Backend, target: ^mln_gfx.Frame_Target, allocator: runtime.Allocator) -> ^Gfx {
+	self := new_clone(Gfx{render = gfx_draw, backend = backend, allocator = allocator}, allocator)
+	self.frames = Frames_Presenting(target)
+	return self
 }
 
 // A backend's target `F`, held by value with its interface in the field
@@ -1437,7 +1496,7 @@ local_gfx_create :: proc(
 			return d3d12_gfx_create(&device, init, allocator)
 		}
 	case Target_Device_Gl:
-		when HAS_NATIVE_GL {
+		when HAS_GL {
 			return gl_gfx_create(&device, init, allocator)
 		}
 	}
@@ -1479,8 +1538,8 @@ overlay_of :: proc(
 // `surface` with `overlay` drawn over its frames, for the backends whose
 // context or device is made for the window: Vulkan's, whose instance and
 // device take the window's surface extensions, and OpenGL ES's, whose
-// context is of the window's display. Takes ownership of `surface` and
-// `overlay`.
+// context is of the window's display, or of the canvas in a browser. Takes
+// ownership of `surface` and `overlay`.
 //
 // Returns memory from `allocator`; free with `gfx_destroy`.
 @(private = "file")
@@ -1504,6 +1563,13 @@ surface_backend :: proc(
 			#partial switch _ in surface.kind {
 			case ^mln_gfx.Window, Surface_Kind_Vulkan:
 				return vulkan_presenting_gfx_create(vulkan, init, allocator)
+			}
+		}
+	}
+	when HAS_WEBGL {
+		if gl, ok := &device.(Target_Device_Gl); ok {
+			if _, canvas := surface.kind.(Surface_Kind_Web_Canvas); canvas {
+				return gl_canvas_gfx_create(gl, init, allocator)
 			}
 		}
 	}
@@ -1540,7 +1606,7 @@ when HAS_D3D12 {
 } else {
 	Backend_Ref_D3d12 :: struct {} // placeholder: has_d3d12
 }
-when HAS_NATIVE_GL {
+when HAS_GL {
 	Backend_Ref_Gl :: ^mln_gl.Renderer_Backend
 } else {
 	Backend_Ref_Gl :: struct {} // placeholder: has_gl
@@ -1716,7 +1782,13 @@ local_target_exported :: proc(
 // restores its context, renders again. The error lives in temp memory.
 @(require_results)
 local_target_lost :: proc(self: ^Local_Target) -> mln_style.Error {
-	return target_device_lost(&self.device)
+	target_device_lost(&self.device) or_return
+	when HAS_WEBGL {
+		if backend, ok := &self.gfx.backend.(Local_Backend_Gl); ok && mln_gl.renderer_backend_context_lost(backend) {
+			return mln_style.error_target_lost("the browser lost the WebGL2 context")
+		}
+	}
+	return nil
 }
 
 // The backend the target and its renderer draw with. Borrowed: valid until the
@@ -2062,6 +2134,10 @@ default_surface_device :: proc(
 	case Surface_Kind_D3d12_Composition:
 		return target_device_with_backend(.D3_D12, DEVICE_OPTIONS_DEFAULT, allocator)
 	case Surface_Kind_Web_Canvas:
+		// A WebGPU build asked the browser for a device before the build.
+		when HAS_WEBGL {
+			return mln_gl.device_make(), nil
+		}
 		return {}, mln_style.error_invalid_state("the browser's WebGPU device isn't there yet")
 	}
 	return {}, nil

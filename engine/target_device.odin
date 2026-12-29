@@ -46,7 +46,7 @@ borrowed_ring_equal :: proc(a, b: ^Borrowed_Ring) -> bool {
 Ring_Kind :: union #no_nil {
 	Ring_Kind_Vulkan, // Owned.
 	Ring_Kind_Metal, // Owned.
-	Ring_Kind_Gl,
+	Ring_Kind_Gl, // Owned.
 	Ring_Kind_Web_Gpu, // Owned.
 	Ring_Kind_D3d12, // Owned.
 }
@@ -65,8 +65,13 @@ when HAS_METAL {
 	@(private)
 	Ring_Kind_Metal :: struct {} // placeholder: has_metal
 }
-@(private)
-Ring_Kind_Gl :: struct {} // placeholder: has_gl
+when HAS_GL_RING {
+	@(private)
+	Ring_Kind_Gl :: mln_gl.Borrowed_Textures
+} else {
+	@(private)
+	Ring_Kind_Gl :: struct {} // placeholder: has_gl
+}
 when HAS_WEBGPU {
 	@(private)
 	Ring_Kind_Web_Gpu :: mln_webgpu.Borrowed_Textures
@@ -98,6 +103,10 @@ ring_kind_clone :: proc(self: ^Ring_Kind, allocator := context.allocator) -> Rin
 		when HAS_D3D12 {
 			return mln_d3d12.borrowed_textures_clone(&textures, allocator)
 		}
+	case Ring_Kind_Gl:
+		when HAS_GL_RING {
+			return mln_gl.borrowed_textures_clone(&textures, allocator)
+		}
 	case Ring_Kind_Web_Gpu:
 		when HAS_WEBGPU {
 			return mln_webgpu.borrowed_textures_clone(&textures, allocator)
@@ -120,6 +129,10 @@ ring_kind_destroy :: proc(self: ^Ring_Kind) {
 	case Ring_Kind_D3d12:
 		when HAS_D3D12 {
 			mln_d3d12.borrowed_textures_destroy(&textures)
+		}
+	case Ring_Kind_Gl:
+		when HAS_GL_RING {
+			mln_gl.borrowed_textures_destroy(&textures)
 		}
 	case Ring_Kind_Web_Gpu:
 		when HAS_WEBGPU {
@@ -146,6 +159,11 @@ ring_kind_equal :: proc(a, b: ^Ring_Kind) -> bool {
 		when HAS_D3D12 {
 			y, ok := &b.(Ring_Kind_D3d12)
 			return ok && mln_d3d12.borrowed_textures_equal(&x, y)
+		}
+	case Ring_Kind_Gl:
+		when HAS_GL_RING {
+			y, ok := &b.(Ring_Kind_Gl)
+			return ok && mln_gl.borrowed_textures_equal(&x, y)
 		}
 	case Ring_Kind_Web_Gpu:
 		when HAS_WEBGPU {
@@ -307,6 +325,8 @@ Frame_Texture_Kind :: union #no_nil {
 	Frame_Texture_Kind_Metal,
 	// An OpenGL texture name, of a texture target.
 	Frame_Texture_Kind_Open_Gl,
+	// A `WebGLTexture` of a texture target: the host's.
+	Frame_Texture_Kind_Web_Gl, // Owned.
 	// A WebGPU texture: the host's at the frame's slot of its ring.
 	Frame_Texture_Kind_Web_Gpu,
 	// An `ID3D12Resource*` of an `ID3D12Device*`, in a `DXGI_FORMAT`, left
@@ -335,6 +355,13 @@ Frame_Texture_Kind_Open_Gl :: struct {
 	target:  u32,
 }
 
+Frame_Texture_Kind_Web_Gl :: struct {
+	texture: web.Object, // Owned.
+	target:  u32,
+	// The host's depth texture at the slot, or none.
+	depth:   web.Object, // Owned.
+}
+
 Frame_Texture_Kind_Web_Gpu :: struct {}
 
 Frame_Texture_Kind_D3d12 :: struct {
@@ -350,12 +377,27 @@ frame_texture_kind_clone :: proc(self: ^Frame_Texture_Kind, allocator := context
 	if exported, ok := &self.(mln_gfx.Exported_Image); ok {
 		return mln_gfx.exported_image_clone(exported, allocator)
 	}
+	when ODIN_OS == .JS {
+		if webgl, ok := self.(Frame_Texture_Kind_Web_Gl); ok {
+			return Frame_Texture_Kind_Web_Gl {
+				texture = web.object_clone(webgl.texture),
+				target = webgl.target,
+				depth = web.object_clone(webgl.depth),
+			}
+		}
+	}
 	return self^
 }
 
 frame_texture_kind_destroy :: proc(self: ^Frame_Texture_Kind) {
 	if exported, ok := &self.(mln_gfx.Exported_Image); ok {
 		mln_gfx.exported_image_destroy(exported)
+	}
+	when ODIN_OS == .JS {
+		if webgl, ok := &self.(Frame_Texture_Kind_Web_Gl); ok {
+			web.object_destroy(&webgl.texture)
+			web.object_destroy(&webgl.depth)
+		}
 	}
 	self^ = {}
 }
@@ -372,6 +414,16 @@ frame_texture_kind_equal :: proc(a, b: ^Frame_Texture_Kind) -> bool {
 	case Frame_Texture_Kind_Open_Gl:
 		y, ok := b.(Frame_Texture_Kind_Open_Gl)
 		return ok && x == y
+	case Frame_Texture_Kind_Web_Gl:
+		when ODIN_OS == .JS {
+			y, ok := b.(Frame_Texture_Kind_Web_Gl)
+			return(
+				ok &&
+				web.object_equal(x.texture, y.texture) &&
+				x.target == y.target &&
+				web.object_equal(x.depth, y.depth) \
+			)
+		}
 	case Frame_Texture_Kind_Web_Gpu:
 		_, ok := b.(Frame_Texture_Kind_Web_Gpu)
 		return ok
@@ -401,6 +453,10 @@ borrowed_ring_backend :: proc(self: ^Borrowed_Ring) -> mln_gfx.Type {
 		when HAS_D3D12 {
 			return .D3_D12
 		}
+	case Ring_Kind_Gl:
+		when HAS_GL_RING {
+			return .Open_GL
+		}
 	}
 	// A WebGPU ring; a build without a backend renders into none.
 	return .Web_GPU
@@ -420,6 +476,10 @@ borrowed_ring_depth :: proc(self: ^Borrowed_Ring) -> int {
 		}
 	case Ring_Kind_D3d12:
 		when HAS_D3D12 {
+			return len(textures.textures)
+		}
+	case Ring_Kind_Gl:
+		when HAS_GL_RING {
 			return len(textures.textures)
 		}
 	case Ring_Kind_Web_Gpu:
@@ -446,6 +506,10 @@ borrowed_ring_physical_size :: proc(self: ^Borrowed_Ring) -> mln_gfx.Size {
 		when HAS_D3D12 {
 			return textures.size
 		}
+	case Ring_Kind_Gl:
+		when HAS_GL_RING {
+			return textures.size
+		}
 	case Ring_Kind_Web_Gpu:
 		when HAS_WEBGPU {
 			return textures.size
@@ -460,7 +524,7 @@ borrowed_ring_physical_size :: proc(self: ^Borrowed_Ring) -> mln_gfx.Size {
 // `target_device_depth_stencil_formats`.
 @(require_results)
 borrowed_ring_takes_depth_on :: proc(self: ^Borrowed_Ring, device: ^Target_Device) -> bool {
-	if !borrowed_ring_has_depth(self) {
+	if !borrowed_ring_has_depth(self) || borrowed_ring_backend(self) == .Open_GL {
 		return true
 	}
 	format, ok := borrowed_ring_depth_stencil_format(self)
@@ -508,6 +572,10 @@ borrowed_ring_has_depth :: proc(self: ^Borrowed_Ring) -> bool {
 		when HAS_D3D12 {
 			return len(textures.depth_textures) != 0
 		}
+	case Ring_Kind_Gl:
+		when HAS_GL_RING {
+			return len(textures.depth_textures) != 0
+		}
 	case Ring_Kind_Web_Gpu:
 		when HAS_WEBGPU {
 			return len(textures.depth_textures) != 0
@@ -538,6 +606,12 @@ borrowed_ring_same_texture :: proc(self: ^Borrowed_Ring, slot: int, other: ^Borr
 		when HAS_D3D12 {
 			if others, ok := &other.kind.(Ring_Kind_D3d12); ok {
 				return d3d12_ring_same_texture(&textures, slot, others, other_slot)
+			}
+		}
+	case Ring_Kind_Gl:
+		when HAS_GL_RING {
+			if others, ok := &other.kind.(Ring_Kind_Gl); ok {
+				return gl_ring_same_texture(&textures, slot, others, other_slot)
 			}
 		}
 	case Ring_Kind_Web_Gpu:
@@ -571,6 +645,12 @@ borrowed_ring_texture :: proc(self: ^Borrowed_Ring, slot: int, device: ^Target_D
 		when HAS_D3D12 {
 			if d3d12, ok := &device.(Target_Device_D3d12); ok {
 				return d3d12_ring_texture(&textures, slot, d3d12)
+			}
+		}
+	case Ring_Kind_Gl:
+		when HAS_GL_RING {
+			if _, ok := device.(Target_Device_Gl); ok {
+				return gl_ring_texture(&textures, slot)
 			}
 		}
 	case Ring_Kind_Web_Gpu:
@@ -710,7 +790,7 @@ when HAS_D3D12 {
 	@(private)
 	Surface_Kind_D3d12_Composition :: struct {} // placeholder: has_d3d12
 }
-when HAS_WEBGPU {
+when HAS_WEBGPU || HAS_WEBGL {
 	@(private)
 	Surface_Kind_Web_Canvas :: struct {
 		canvas: web.Object, // Owned.
@@ -736,7 +816,7 @@ surface_kind_destroy :: proc(self: ^Surface_Kind) {
 			mln_d3d12.composition_destroy(&kind.composition)
 		}
 	case Surface_Kind_Web_Canvas:
-		when HAS_WEBGPU {
+		when HAS_WEBGPU || HAS_WEBGL {
 			web.object_destroy(&kind.canvas)
 		}
 	}
@@ -922,7 +1002,9 @@ Target_Device :: union #no_nil {
 	// A D3D12 device and its direct queue.
 	Target_Device_D3d12, // Owned.
 	// An OpenGL share group, or the one context that its sessions take
-	// turns in.
+	// turns in. In the browser, WebGL2: each session renders with the
+	// host's `WebGL2RenderingContext` (`target_device_web_gl`), or else with
+	// the context of its canvas.
 	Target_Device_Gl, // Owned.
 }
 
@@ -946,10 +1028,10 @@ when HAS_D3D12 {
 } else {
 	Target_Device_D3d12 :: struct {} // placeholder: has_d3d12
 }
-when HAS_NATIVE_GL {
+when HAS_GL {
 	Target_Device_Gl :: mln_gl.Device
 } else {
-	Target_Device_Gl :: struct {} // placeholder: has_native_gl
+	Target_Device_Gl :: struct {} // placeholder: has_gl
 }
 
 // Another handle of the same GPU. Free it with `target_device_destroy`.
@@ -973,7 +1055,7 @@ target_device_clone :: proc(self: ^Target_Device) -> Target_Device {
 			return mln_d3d12.device_clone(&device)
 		}
 	case Target_Device_Gl:
-		when HAS_NATIVE_GL {
+		when HAS_GL {
 			return mln_gl.device_clone(&device)
 		}
 	}
@@ -999,7 +1081,7 @@ target_device_destroy :: proc(self: ^Target_Device) {
 			mln_d3d12.device_destroy(&device)
 		}
 	case Target_Device_Gl:
-		when HAS_NATIVE_GL {
+		when HAS_GL {
 			mln_gl.device_destroy(&device)
 		}
 	}
@@ -1356,6 +1438,10 @@ target_device_with_backend :: proc(
 	case .Open_GL:
 		when HAS_GL_DEVICE {
 			return gl_create_device(options, allocator)
+		} else when HAS_WEBGL {
+			if options.adapter == nil {
+				return mln_gl.device_make(options.power_preference), nil
+			}
 		}
 	}
 	return {}, mln_style.error_unsupportedf("this build has no %s backend", mln_gfx.type_debug_names[backend])
@@ -1399,6 +1485,12 @@ target_device_borrowed_sync_kinds :: proc(
 				return webgpu_borrowed_sync_kinds(textures)
 			}
 		}
+	case Target_Device_Gl:
+		when HAS_GL_RING {
+			if _, ok := ring.kind.(Ring_Kind_Gl); ok {
+				return gl_borrowed_sync_kinds(&device)
+			}
+		}
 	}
 	err = mln_style.error_unsupportedf(
 		"a %s device renders into no ring of %s textures",
@@ -1428,6 +1520,12 @@ target_device_depth_stencil_formats :: proc(self: ^Target_Device) -> mln_gfx.Dep
 	case Target_Device_Web_Gpu:
 		when HAS_WEBGPU {
 			return mln_webgpu.borrowed_textures_depth_stencil_formats(&device)
+		}
+	case Target_Device_Gl:
+		when HAS_GL_RING {
+			if mln_gl.device_is_host(&device) {
+				return mln_gl.BORROWED_TEXTURES_DEPTH_STENCIL_FORMATS
+			}
 		}
 	}
 	return mln_gfx.DEPTH_STENCIL_FORMATS_NONE

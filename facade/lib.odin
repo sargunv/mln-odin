@@ -68,7 +68,8 @@
 // Linux and Android (`-define:MLN_ENGINE_GL` with `-define:MLN_GFX_GLSL_ES`), which draw
 // with it where there is no Vulkan. In browsers it is the WebGPU backend,
 // `mln:backends/webgpu` (`-define:MLN_ENGINE_WEBGPU`), whose device comes on a later
-// turn of the event loop: `mln_engine.map_set_target_async` waits for it.
+// turn of the event loop: `mln_engine.map_set_target_async` waits for it. A module for
+// browsers without WebGPU turns it off, and the OpenGL backend on, which is WebGL2 there.
 //
 // All but WebGPU's keep the pipelines they compile in a cache directory of
 // the user's, so that the next process doesn't compile them again.

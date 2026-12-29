@@ -17,37 +17,6 @@ when HAS_WEBGPU {
 		return {kind = textures}
 	}
 
-	// A canvas that the target presents to: an `OffscreenCanvas`, such as one
-	// that the page transferred to the module's Web Worker, or an
-	// `HTMLCanvasElement` when the module runs on the page's thread. The target
-	// makes the canvas's "webgpu" context, and sizes the canvas to the target's
-	// size at the map's scale factor. Takes ownership of `canvas` on every path.
-	//
-	// Fails with `mln_style.Error_Kind.Invalid_Argument` for anything else.
-	//
-	// The target configures the canvas with `format`, or else with the one that
-	// the browser prefers.
-	//
-	// When the browser loses the target's device, the session fails with
-	// `mln_style.Error_Kind.Target_Lost`, and once it is released, a new session
-	// can attach to the canvas. After Chromium's GPU process restarts, though, an
-	// `OffscreenCanvas` in a Web Worker shows no new frames, and the worker gets
-	// no more animation frames: the page has to load again.
-	device_surface_web_canvas :: proc(
-		canvas: web.Object,
-		format: Maybe(Canvas_Format) = nil,
-	) -> (
-		surface: Device_Surface,
-		err: mln_style.Error,
-	) {
-		if !mln_webgpu.is_canvas(canvas) {
-			canvas := canvas
-			web.object_destroy(&canvas)
-			return {}, mln_style.error_invalid_argument("a web canvas is an OffscreenCanvas or an HTMLCanvasElement")
-		}
-		return device_surface_of(Surface_Kind_Web_Canvas{canvas = canvas, format = format}), nil
-	}
-
 	// The host's `GPUDevice`, so that sessions and the host's textures share its
 	// queue. Borrows `device` for the call, and holds the `GPUDevice` itself.
 	//
@@ -104,13 +73,6 @@ when HAS_WEBGPU {
 				}, proc(done: ^Target_Device_Done) {support.closure_destroy(done)}, allocator),
 			allocator,
 		)
-	}
-
-	// Whether a target without a device presents to this surface with WebGPU.
-	@(private, require_results)
-	device_surface_presents_with_web_gpu :: proc(self: ^Device_Surface) -> bool {
-		_, ok := self.kind.(Surface_Kind_Web_Canvas)
-		return ok
 	}
 
 	@(private)

@@ -276,6 +276,10 @@ frame_texture_kind_debug_format :: proc(b: ^strings.Builder, self: ^Frame_Textur
 		)
 	case Frame_Texture_Kind_Open_Gl:
 		fmt.sbprintf(b, "OpenGl {{ texture: %d, target: %d }}", kind.texture, kind.target)
+	case Frame_Texture_Kind_Web_Gl:
+		when ODIN_OS == .JS {
+			fmt.sbprintf(b, "WebGl {{ target: %d, depth: %v }}", kind.target, kind.depth != {})
+		}
 	case Frame_Texture_Kind_Web_Gpu:
 		strings.write_string(b, "WebGpu")
 	case Frame_Texture_Kind_D3d12:

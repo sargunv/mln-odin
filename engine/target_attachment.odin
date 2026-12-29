@@ -1,9 +1,11 @@
 package mln_engine
 
 import "base:runtime"
+@(require) import mln_gl "mln:backends/gl" // feature: gl
 import mln_gfx "mln:gfx"
 import mln_style "mln:style"
 import "mln:support"
+@(require) import web "mln:sys/web" // feature: gl
 
 // Render-target planning, renderer installation and still-image reporting.
 
@@ -664,6 +666,33 @@ when HAS_WEBGPU {
 		}
 		device := device
 		target_device_destroy(&device)
+	}
+}
+
+when HAS_WEBGL {
+	// Calls `restored` once the browser restores the lost WebGL2 context of the
+	// canvas that this plan presents to with a context of the library's, which
+	// building the plan waits for. False, without a call, when there is nothing to
+	// wait for: then `restored` stays the caller's, and else it is taken.
+	// `canvas_of` gives a surface's canvas, or none.
+	@(require_results)
+	target_plan_wait_web_gl_restored :: proc(
+		self: ^Target_Plan($S),
+		canvas_of: proc(surface: ^S) -> web.Object,
+		restored: support.Closure(proc(env: rawptr)),
+		allocator := context.allocator,
+	) -> bool {
+		planned, presents := &self.kind.(Planned_Kind_Surface(S))
+		if !presents {
+			return false
+		}
+		library_context := !HAS_WEBGPU
+		if device, given := &planned.device.?; given {
+			gl, ok := device.(Target_Device_Gl)
+			library_context = ok && !mln_gl.device_is_host(&gl)
+		}
+		canvas := canvas_of(&planned.surface)
+		return library_context && canvas != {} && mln_gl.canvas_wait_restored(canvas, restored, allocator)
 	}
 }
 

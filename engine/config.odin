@@ -2,7 +2,8 @@ package mln_engine
 
 // The backends that render targets draw with, each where its platform has it:
 // Metal on Apple's, WebGPU in the browser, Vulkan everywhere else and on macOS,
-// OpenGL on Linux and Android, and D3D12 on Windows.
+// OpenGL on Linux and Android and in the browser, where it is WebGL2, and D3D12 on
+// Windows.
 FEATURE_METAL :: #config(MLN_ENGINE_METAL, true)
 // On by default where a target draws with it, so off on macOS, whose maps draw with
 // Metal. A build with it needs the shaders' modules too (`MLN_GFX_SPIRV`).
@@ -75,6 +76,11 @@ HAS_NATIVE_GL :: FEATURE_GL && ODIN_OS == .Linux
 // A device that the library makes, with contexts of its own.
 HAS_GL_DEVICE :: HAS_NATIVE_GL
 HAS_GL_WINDOW :: false
+// WebGL2, in the browser.
+HAS_WEBGL :: FEATURE_GL && ODIN_OS == .JS
+HAS_GL :: HAS_NATIVE_GL || HAS_WEBGL
+// Rings of the host's textures, which OpenGL draws into in the browser alone.
+HAS_GL_RING :: HAS_WEBGL
 // The SQLite cache database, with the ambient cache and offline regions (the
 // `sqlite-cache` feature).
 HAS_CACHE_DATABASE :: FEATURE_SQLITE_CACHE
@@ -87,4 +93,4 @@ HAS_AMBIENT_CACHE :: FEATURE_SQLITE_CACHE || FEATURE_MEMORY_CACHE
 
 // At least one graphics backend is available for this target and feature
 // set.
-HAS_ANY_BACKEND :: HAS_METAL || HAS_VULKAN || HAS_D3D12 || HAS_WEBGPU || HAS_NATIVE_GL
+HAS_ANY_BACKEND :: HAS_METAL || HAS_VULKAN || HAS_D3D12 || HAS_WEBGPU || HAS_GL
