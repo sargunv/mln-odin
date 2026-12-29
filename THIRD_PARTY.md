@@ -74,6 +74,7 @@ about them.
 | `third_party/unicode_bidi`          | `unicode-bidi` 0.3.18                   | MIT OR Apache-2.0                                       | <https://github.com/servo/unicode-bidi>               |
 | `third_party/unicode_linebreak`     | `unicode-linebreak` 0.1.5               | Apache-2.0                                              | <https://github.com/axelf4/unicode-linebreak>         |
 | `third_party/unicode_properties`    | `unicode-properties` 0.1.5              | (MIT OR Apache-2.0) AND Unicode-3.0                     | <https://github.com/unicode-rs/unicode-properties>    |
+| `third_party/unicode_segmentation`  | `unicode-segmentation` 1.14.0           | MIT OR Apache-2.0                                       | <https://github.com/unicode-rs/unicode-segmentation>  |
 | `third_party/wuff`                  | `wuff` 0.2.10                           | MIT                                                     | <https://github.com/nicoburns/wuff>                   |
 | `support`                           | `objc2` 0.6.5                           | MIT                                                     | <https://github.com/madsmtm/objc2>                    |
 | `support`                           | Rust's `core`, `alloc` and `std` 1.99.1 | MIT OR Apache-2.0, and Unicode-3.0 for core/src/unicode | <https://github.com/rust-lang/rust>                   |
@@ -95,6 +96,7 @@ about them.
 | `tools/unicode_tables`              | `unicode-bidi` 0.3.18                   | MIT OR Apache-2.0                                       | <https://github.com/servo/unicode-bidi>               |
 | `tools/unicode_tables`              | `unicode-linebreak` 0.1.5               | Apache-2.0                                              | <https://github.com/axelf4/unicode-linebreak>         |
 | `tools/unicode_tables`              | `unicode-properties` 0.1.5              | (MIT OR Apache-2.0) AND Unicode-3.0                     | <https://github.com/unicode-rs/unicode-properties>    |
+| `tools/unicode_tables`              | `unicode-segmentation` 1.14.0           | MIT OR Apache-2.0                                       | <https://github.com/unicode-rs/unicode-segmentation>  |
 
 The text of the shaders, in MSL, GLSL, WGSL and HLSL, and the Vulkan modules compiled
 from it are mln-rs's own, under its license.
@@ -119,9 +121,10 @@ dictionary, appendix A of [RFC 7932](https://www.rfc-editor.org/rfc/rfc7932), wh
 
 The tables of character properties in `engine/text_*_generated.odin`,
 `support/unicode_tables_generated.odin`, `third_party/harfrust`,
-`third_party/regex`, `third_party/unicode_bidi`, `third_party/unicode_linebreak`
-and `third_party/unicode_properties` are made from the Unicode Character
-Database, © Unicode, Inc., under the Unicode License v3:
+`third_party/regex`, `third_party/unicode_bidi`,
+`third_party/unicode_linebreak`, `third_party/unicode_properties` and
+`third_party/unicode_segmentation` are made from the Unicode Character Database,
+© Unicode, Inc., under the Unicode License v3:
 [`LICENSE-Unicode`](upstream/crates/core/engine/LICENSE-Unicode).
 
 ## Fonts, images and other test data

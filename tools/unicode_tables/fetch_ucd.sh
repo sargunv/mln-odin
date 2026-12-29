@@ -26,3 +26,7 @@ fetch "$1" 15.0.0 "" LineBreak,ReadMe
 fetch "$1" 17.0.0 "" UnicodeData,DerivedCoreProperties,PropList,SpecialCasing,ReadMe
 # unicode-properties 0.1.5's.
 fetch "$1" 18.0.0 "" UnicodeData,ReadMe
+# unicode-segmentation 1.14.0's.
+fetch "$1" 18.0.0 "" DerivedCoreProperties
+fetch "$1" 18.0.0 auxiliary GraphemeBreakProperty
+fetch "$1" 18.0.0 emoji emoji-data

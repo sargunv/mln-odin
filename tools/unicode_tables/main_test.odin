@@ -156,6 +156,7 @@ OUTPUT_PATHS :: [?]string {
 	"third_party/unicode_bidi/char_data_tables_generated.odin",
 	"third_party/unicode_linebreak/tables_generated.odin",
 	"third_party/unicode_properties/tables_generated.odin",
+	"third_party/unicode_segmentation/tables_generated.odin",
 	"third_party/regex/syntax_unicode_tables_generated.odin",
 	"third_party/regex/syntax_unicode_tables_age_generated.odin",
 	"third_party/regex/syntax_unicode_tables_case_folding_simple_generated.odin",

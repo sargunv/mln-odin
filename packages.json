@@ -332,6 +332,13 @@
     "test_only": ["support/testkit"]
   },
   {
+    "dir": "third_party/unicode_segmentation",
+    "kind": "dep",
+    "layer": 1,
+    "depends_on": ["support/testkit"],
+    "test_only": ["support/testkit"]
+  },
+  {
     "dir": "tools/common",
     "kind": "tool",
     "layer": 1,

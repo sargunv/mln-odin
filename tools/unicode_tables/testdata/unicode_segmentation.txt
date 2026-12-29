@@ -1,0 +1,131 @@
+# unicode-segmentation 1.14.0 (Unicode 18.0.0): a sample of its generated tables, written by the oracle unicode_tables.
+table version 1
+0 18.0.0
+table grapheme_cat_table 1626
+0 0 9 Control
+33 81b 823 Extend
+66 9c7 9c8 SpacingMark
+99 af9 af9 InCB_Consonant
+132 c2a c39 InCB_Consonant
+165 d57 d57 Extend
+198 102d 1030 Extend
+231 17b6 17b6 SpacingMark
+264 1a7f 1a7f Extend
+297 1ce1 1ce1 SpacingMark
+330 2614 2615 Extended_Pictographic
+363 26f7 26fa Extended_Pictographic
+396 3030 3030 Extended_Pictographic
+429 a9ba a9bb SpacingMark
+462 abe3 abe4 SpacingMark
+495 ad6c ad6c LV
+528 af2d af47 LVT
+561 b108 b108 LV
+594 b2c9 b2e3 LVT
+627 b4a4 b4a4 LV
+660 b665 b67f LVT
+693 b840 b840 LV
+726 ba01 ba1b LVT
+759 bbdc bbdc LV
+792 bd9d bdb7 LVT
+825 bf78 bf78 LV
+858 c139 c153 LVT
+891 c314 c314 LV
+924 c4d5 c4ef LVT
+957 c6b0 c6b0 LV
+990 c871 c88b LVT
+1023 ca4c ca4c LV
+1056 cc0d cc27 LVT
+1089 cde8 cde8 LV
+1122 cfa9 cfc3 LVT
+1155 d184 d184 LV
+1188 d345 d35f LVT
+1221 d520 d520 LV
+1254 d6e1 d6fb LVT
+1287 10ae5 10ae6 Extend
+1320 11182 11182 SpacingMark
+1353 1138b 1138b InCB_Consonant
+1386 115af 115af Extend
+1419 11918 1192f InCB_Consonant
+1452 11b60 11b60 Extend
+1485 11ef5 11ef6 SpacingMark
+1518 1d173 1d17a Control
+1551 1f02c 1f02f Extended_Pictographic
+1584 1f58a 1f58d Extended_Pictographic
+1617 1f947 1f9ff Extended_Pictographic
+1625 e01f0 e0fff Control
+table grapheme_cat_table_fnv1a 1
+0 d257b7ccd7e2f03c
+table grapheme_cat_lookup 1024
+0 0
+21 85
+42 225
+63 304
+84 388
+105 401
+126 401
+147 401
+168 401
+189 401
+210 401
+231 401
+252 401
+273 401
+294 401
+315 401
+336 405
+357 588
+378 780
+399 972
+420 1164
+441 1269
+462 1269
+483 1269
+504 1270
+525 1278
+546 1310
+567 1458
+588 1496
+609 1496
+630 1499
+651 1499
+672 1499
+693 1499
+714 1502
+735 1507
+756 1511
+777 1511
+798 1511
+819 1511
+840 1511
+861 1511
+882 1511
+903 1513
+924 1513
+945 1527
+966 1542
+987 1550
+1008 1607
+1023 1620
+table is_incb_linker 22
+0 94d 94d
+1 9cd 9cd
+2 acd acd
+3 b4d b4d
+4 c4d c4d
+5 d4d d4d
+6 1039 1039
+7 17d2 17d2
+8 1a60 1a60
+9 1b44 1b44
+10 1bab 1bab
+11 1cf5 1cf6
+12 a9c0 a9c0
+13 aaf6 aaf6
+14 10a3f 10a3f
+15 11133 11133
+16 113d0 113d0
+17 1193e 1193e
+18 11a3a 11a3a
+19 11a47 11a47
+20 11a99 11a99
+21 11f42 11f42

@@ -9,6 +9,7 @@ own generators wrote from the UCD:
 | `unicode_bidi.txt` | unicode-bidi 0.3.18 (`src/char_data/tables.rs`) | 16.0.0 | `port__unicode_bidi__tables_equal_the_crates` |
 | `unicode_linebreak.txt` | unicode-linebreak 0.1.5 (`src/tables.rs`) | 15.0.0 | `port__unicode_linebreak__tables_equal_the_crates` |
 | `unicode_properties.txt` | unicode-properties 0.1.5 (`src/tables.rs`) | 18.0.0 | `port__unicode_properties__tables_equal_the_crates` |
+| `unicode_segmentation.txt` | unicode-segmentation 1.14.0 (`src/tables.rs`, `grapheme` and `is_incb_linker`) | 18.0.0 | `port__unicode_segmentation__tables_equal_the_crates` |
 | `regex_syntax.txt` | regex-syntax 0.8.11 (`src/unicode_tables/*.rs`, the modules regex compiles) | 16.0.0 | `port__regex_syntax__tables_equal_the_crates` |
 | `support.txt` | Rust 1.99.1's core (`library/core/src/unicode/unicode_data.rs`) | 17.0.0 | `port__support__tables_equal_the_standard_librarys` |
 
@@ -27,6 +28,10 @@ lowercase hex (code points) or decimal (trie and pair-table values):
   every code point 0 to U+10FFFF.
 - unicode_properties: `version` and `general_category`
   (`<first> <last> <category>`).
+- unicode_segmentation: `version`, `grapheme_cat_table` (`<first> <last>
+  <category>`), `grapheme_cat_table_fnv1a` (the FNV-1a 64 of all its entries,
+  each followed by a newline), `grapheme_cat_lookup` and `is_incb_linker`
+  (`<first> <last>`).
 - regex_syntax: per module, `<module>.header` (the ucd-generate command line
   and the Unicode version its header names), then its tables by Rust name:
   `<module>.BY_NAME` (`<name> <table length> <table digest>`), each range

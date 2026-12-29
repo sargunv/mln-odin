@@ -15,7 +15,8 @@ them):
 	         auxiliary/WordBreakProperty.txt auxiliary/SentenceBreakProperty.txt
 	15.0.0/  LineBreak.txt
 	17.0.0/  UnicodeData.txt DerivedCoreProperties.txt PropList.txt SpecialCasing.txt ReadMe.txt
-	18.0.0/  UnicodeData.txt ReadMe.txt
+	18.0.0/  UnicodeData.txt ReadMe.txt DerivedCoreProperties.txt emoji/emoji-data.txt
+	         auxiliary/GraphemeBreakProperty.txt
 
 and it writes, under the collection root <odin dir> (default: the `odin` directory this tool was compiled from):
 
@@ -24,6 +25,7 @@ and it writes, under the collection root <odin dir> (default: the `odin` directo
 	third_party/unicode_bidi/char_data_tables_generated.odin   (as unicode-bidi 0.3.18's)
 	third_party/unicode_linebreak/tables_generated.odin        (as unicode-linebreak 0.1.5's)
 	third_party/unicode_properties/tables_generated.odin       (as unicode-properties 0.1.5's)
+	third_party/unicode_segmentation/tables_generated.odin     (as unicode-segmentation 1.14.0's)
 	third_party/regex/syntax_unicode_tables_generated.odin     (the types that the tables of the next share)
 	third_party/regex/syntax_unicode_tables_<module>_generated.odin
 	                                                           (as regex-syntax 0.8.11's, for each module that
@@ -34,8 +36,9 @@ and it writes, under the collection root <odin dir> (default: the `odin` directo
 Each table has a pinned Unicode version. The engine's and unicode-bidi's are at 16.0.0, so that the
 characters unicode-bidi resolves as right to left and the ones that the engine mirrors and shapes
 come from one version; regex-syntax's also at 16.0.0; unicode-linebreak's at 15.0.0;
-unicode-properties' at 18.0.0, harfrust's; `support`'s at 17.0.0. The tool rejects files of another
-version. The engine's tables store UTF-16 code units, so every character in them must be in the BMP.
+unicode-properties' at 18.0.0, harfrust's, as unicode-segmentation's; `support`'s at 17.0.0. The tool
+rejects files of another version. The engine's tables store UTF-16 code units, so every character in
+them must be in the BMP.
 
 Output is deterministic; the tool rewrites only the files whose text changed. With --check it writes
 nothing and fails, naming each file, when any is out of date.
@@ -57,6 +60,8 @@ UNICODE_BIDI_VERSION :: "16.0.0"
 UNICODE_LINEBREAK_VERSION :: "15.0.0"
 // The Unicode version of unicode-properties' tables.
 UNICODE_PROPERTIES_VERSION :: "18.0.0"
+// The Unicode version of unicode-segmentation's tables.
+UNICODE_SEGMENTATION_VERSION :: "18.0.0"
 
 @(private = "file")
 USAGE :: `usage: unicode_tables [--check] [--collection <odin dir>] --ucd <ucd dir>
@@ -66,7 +71,8 @@ directory named for the version: 16.0.0/ (ArabicShaping.txt, UnicodeData.txt,
 BidiMirroring.txt, BidiBrackets.txt, ReadMe.txt and the files of regex-syntax's
 tables), 15.0.0/ (LineBreak.txt), 17.0.0/ (UnicodeData.txt,
 DerivedCoreProperties.txt, PropList.txt, SpecialCasing.txt, ReadMe.txt) and
-18.0.0/ (UnicodeData.txt, ReadMe.txt);
+18.0.0/ (UnicodeData.txt, ReadMe.txt, DerivedCoreProperties.txt,
+emoji/emoji-data.txt, auxiliary/GraphemeBreakProperty.txt);
 tools/unicode_tables/fetch_ucd.sh downloads them.`
 
 // The command line.
@@ -177,6 +183,7 @@ generate :: proc(ucd, collection: string) -> (outputs: []Output, err: Maybe(stri
 	bidi_dir := join(ucd, UNICODE_BIDI_VERSION)
 	linebreak_dir := join(ucd, UNICODE_LINEBREAK_VERSION)
 	properties_dir := join(ucd, UNICODE_PROPERTIES_VERSION)
+	segmentation_dir := join(ucd, UNICODE_SEGMENTATION_VERSION)
 
 	unicode_data_16 := read(bidi_dir, "UnicodeData.txt") or_return
 	arabic_tables := arabic_shaping_table(read(bidi_dir, "ArabicShaping.txt") or_return, unicode_data_16) or_return
@@ -190,6 +197,11 @@ generate :: proc(ucd, collection: string) -> (outputs: []Output, err: Maybe(stri
 	properties_tables := unicode_properties_tables(
 		read(properties_dir, "ReadMe.txt") or_return,
 		read(properties_dir, "UnicodeData.txt") or_return,
+	) or_return
+	segmentation_tables := unicode_segmentation_tables(
+		read(segmentation_dir, "auxiliary/GraphemeBreakProperty.txt") or_return,
+		read(segmentation_dir, "emoji/emoji-data.txt") or_return,
+		read(segmentation_dir, "DerivedCoreProperties.txt") or_return,
 	) or_return
 	regex_dir := join(ucd, REGEX_SYNTAX_UNICODE_VERSION)
 	regex_tables := regex_syntax_tables(read_regex_ucd(regex_dir) or_return) or_return
@@ -209,6 +221,10 @@ generate :: proc(ucd, collection: string) -> (outputs: []Output, err: Maybe(stri
 	append(&list, Output{join(collection, "third_party/unicode_bidi/char_data_tables_generated.odin"), bidi_tables})
 	append(&list, Output{join(collection, "third_party/unicode_linebreak/tables_generated.odin"), linebreak_tables})
 	append(&list, Output{join(collection, "third_party/unicode_properties/tables_generated.odin"), properties_tables})
+	append(
+		&list,
+		Output{join(collection, "third_party/unicode_segmentation/tables_generated.odin"), segmentation_tables},
+	)
 	for out in regex_tables {
 		append(&list, Output{join(collection, out.path), out.text})
 	}

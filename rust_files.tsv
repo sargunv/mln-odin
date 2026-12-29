@@ -3144,6 +3144,11 @@ third_party/unicode_linebreak/lib_test.odin	unicode-linebreak 0.1.5 src/lib.rs	A
 third_party/unicode_linebreak/shared.odin	unicode-linebreak 0.1.5 src/shared.rs	Apache-2.0
 third_party/unicode_properties/lib.odin	unicode-properties 0.1.5 src/lib.rs	(MIT OR Apache-2.0) AND Unicode-3.0
 third_party/unicode_properties/lib_test.odin	unicode-properties 0.1.5 tests/general_category.rs	(MIT OR Apache-2.0) AND Unicode-3.0
+third_party/unicode_segmentation/grapheme.odin	unicode-segmentation 1.14.0 src/grapheme.rs	MIT OR Apache-2.0
+third_party/unicode_segmentation/grapheme.odin	unicode-segmentation 1.14.0 src/tables.rs	MIT OR Apache-2.0
+third_party/unicode_segmentation/grapheme_test.odin	unicode-segmentation 1.14.0 tests/test.rs	MIT OR Apache-2.0
+third_party/unicode_segmentation/grapheme_test.odin	unicode-segmentation 1.14.0 src/grapheme.rs	MIT OR Apache-2.0
+third_party/unicode_segmentation/lib.odin	unicode-segmentation 1.14.0 src/lib.rs	MIT OR Apache-2.0
 third_party/wuff/brotli.odin	wuff 0.2.10 src/brotli/mod.rs	MIT
 third_party/wuff/brotli_rust.odin	wuff 0.2.10 src/brotli/rust.rs	MIT
 third_party/wuff/decompress_woff1.odin	wuff 0.2.10 src/decompress_woff1.rs	MIT
@@ -3306,6 +3311,7 @@ tools/unicode_tables/unicode_linebreak.odin	unicode-linebreak 0.1.5 src/tables.r
 tools/unicode_tables/unicode_linebreak.odin	unicode-linebreak 0.1.5 src/shared.rs	Apache-2.0
 tools/unicode_tables/unicode_linebreak.odin	unicode-linebreak 0.1.5 gen-tables/src/main.rs	Apache-2.0
 tools/unicode_tables/unicode_properties.odin	unicode-properties 0.1.5 src/tables.rs	(MIT OR Apache-2.0) AND Unicode-3.0
+tools/unicode_tables/unicode_segmentation.odin	unicode-segmentation 1.14.0 src/tables.rs	MIT OR Apache-2.0
 wire/host_bitmap.odin	crates/core/wire/src/host_bitmap.rs	
 wire/host_bytes.odin	crates/core/wire/src/host_bytes.rs	
 wire/lib.odin	crates/core/wire/src/lib.rs	
@@ -3386,6 +3392,7 @@ ucd-generate	0.3.1	MIT OR Apache-2.0	tools/unicode_tables/licenses/ucd-generate/
 unicode-bidi	0.3.18	MIT OR Apache-2.0	third_party/unicode_bidi/COPYRIGHT third_party/unicode_bidi/LICENSE-APACHE third_party/unicode_bidi/LICENSE-MIT tools/unicode_tables/licenses/unicode-bidi/COPYRIGHT tools/unicode_tables/licenses/unicode-bidi/LICENSE-APACHE tools/unicode_tables/licenses/unicode-bidi/LICENSE-MIT	
 unicode-linebreak	0.1.5	Apache-2.0	third_party/unicode_linebreak/LICENSE tools/unicode_tables/licenses/unicode-linebreak/LICENSE	
 unicode-properties	0.1.5	(MIT OR Apache-2.0) AND Unicode-3.0	third_party/unicode_properties/COPYRIGHT third_party/unicode_properties/LICENSE-APACHE third_party/unicode_properties/LICENSE-MIT third_party/unicode_properties/LICENSE-UNICODE tools/unicode_tables/licenses/unicode-properties/COPYRIGHT tools/unicode_tables/licenses/unicode-properties/LICENSE-APACHE tools/unicode_tables/licenses/unicode-properties/LICENSE-MIT tools/unicode_tables/licenses/unicode-properties/LICENSE-UNICODE	
+unicode-segmentation	1.14.0	MIT OR Apache-2.0	third_party/unicode_segmentation/COPYRIGHT third_party/unicode_segmentation/LICENSE-APACHE third_party/unicode_segmentation/LICENSE-MIT tools/unicode_tables/licenses/unicode-segmentation/COPYRIGHT tools/unicode_tables/licenses/unicode-segmentation/LICENSE-APACHE tools/unicode_tables/licenses/unicode-segmentation/LICENSE-MIT	
 union-find	0.4.4	MIT OR Apache-2.0	third_party/mlt_core/licenses/union-find/LICENSE-APACHE third_party/mlt_core/licenses/union-find/LICENSE-MIT	
 wuff	0.2.10	MIT	third_party/wuff/LICENSE	from its repository at 0bb77cb34: the published crate has no license file
 zigzag	0.1.0	MIT	third_party/mlt_core/licenses/zigzag/LICENSE	
