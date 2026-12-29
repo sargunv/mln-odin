@@ -134,8 +134,9 @@ port__expression__locale__android__number_format_formats_as_number_formatter_doe
 	}
 }
 
-// ICU has short names for every unit of `number-format`, which on API level 29
-// has no petabyte.
+// ICU has short names for every unit of `number-format`. API level 29 hides the
+// petabyte and the percentage from an app, which gets an error, and not from the
+// device's shell.
 @(test)
 port__expression__locale__android__every_unit_formats :: proc(t: ^testing.T) {
 	testkit.begin(t)
@@ -144,8 +145,7 @@ port__expression__locale__android__every_unit_formats :: proc(t: ^testing.T) {
 		for per in ([]Maybe(string){nil, "second"}) {
 			text, err := platform_format_number(12.345, "en-US", Unit{unit = name, per = per}, {})
 			defer delete(text)
-			if level < 30 && name == "petabyte" {
-				problem := err.? or_else ""
+			if problem, failed := err.?; failed && level < 30 && (name == "petabyte" || name == "percent") {
 				testing.expectf(t, strings.has_suffix(problem, " can't be formatted on this platform"), "%s", problem)
 				continue
 			}

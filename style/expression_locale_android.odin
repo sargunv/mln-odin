@@ -23,7 +23,8 @@ import "mln:sys/jni"
 //
 // A number formats with `NumberFormatter` from API level 30. On 29 it formats
 // with `NumberFormat`, and a unit with `MeasureFormat` in its short width over
-// that, which has no `petabyte`. A unit the system's ICU lacks fails to format.
+// that, which has no `petabyte` and no percentage per another unit. A unit the
+// system's ICU lacks fails to format.
 
 // Whether this system's locale data makes collators and formats numbers.
 HAS_LOCALE_SERVICES :: true
