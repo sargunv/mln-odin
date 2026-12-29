@@ -337,7 +337,9 @@ port__target__local__an_exported_ring_resizes_releases_and_restores_its_images :
 		opaque := ring
 		opaque.kinds = {.Opaque_Fd}
 		_, made_err = target_device_for_exported_ring(&opaque)
-		expect_error(t, made_err, .Unsupported, "the Metal device exports none of the ring's kinds of image")
+		// The last backend that was tried.
+		LAST :: "Vulkan" when HAS_VULKAN else "Metal"
+		expect_error(t, made_err, .Unsupported, "the " + LAST + " device exports none of the ring's kinds of image")
 	}
 
 	{
@@ -485,7 +487,7 @@ port__target__local__a_surface_target_drops_what_it_takes_once_on_every_path :: 
 		// Another backend's overlay.
 		surface := device_surface_metal_layer(mln_mtl.layer_from_raw(layer))
 		testing.expect(t, testkit.maybe(device_surface_surface_type(&surface)) == .Metal_Layer)
-		_, err := local_target_surface(surface, Surface_Overlay_Vulkan{}, target_device_clone(&device), size)
+		_, err := local_target_surface(surface, Surface_Overlay_D3d12{}, target_device_clone(&device), size)
 		expect_error(t, err, .Unsupported, "the surface's overlay is for another backend than the session's")
 		testing.expect_value(t, layer->retainCount(), layers)
 	}
@@ -571,7 +573,14 @@ port__target__device__names_what_this_build_lacks :: proc(t: ^testing.T) {
 		_, err = target_device_with_backend(.Metal, options)
 		expect_error(t, err, .Unsupported, "Metal names no GPU by UUID or LUID")
 		_, err = target_device_make(options)
-		expect_error(t, err, .Unsupported, "this build has no WebGPU backend")
+		when HAS_VULKAN {
+			// Vulkan looks for the UUID, and no GPU has it.
+			if testing.expect(t, err != nil) {
+				testing.expect_value(t, err.kind, mln_style.Error_Kind.Not_Found)
+			}
+		} else {
+			expect_error(t, err, .Unsupported, "this build has no WebGPU backend")
+		}
 		// A GPU that isn't there is no missing backend: no other is tried.
 		options.adapter = max(int)
 		_, err = target_device_make(options)
