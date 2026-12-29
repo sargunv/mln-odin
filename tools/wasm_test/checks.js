@@ -1,6 +1,7 @@
 // The checks of the engine as a WebAssembly module, the same in Node and in a Web
 // Worker of a browser.
 
+import { webgpuImports } from "../../backends/webgpu/webgpu.js";
 import { engineImports } from "../../engine/web.js";
 import { start } from "../../sys/web/module.js";
 
@@ -400,7 +401,7 @@ class Session {
       return response;
     };
     session.module = await start(await source(), {
-      imports: [(module) => engineImports(module, { preloaded }), page],
+      imports: [(module) => engineImports(module, { preloaded }), webgpuImports, page],
       print: (_, line) => session.printed.push(line),
     });
     return session;

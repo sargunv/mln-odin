@@ -18,6 +18,8 @@ const scripts = [
   "engine/web.js",
   "engine/web_services.js",
   "style/web.js",
+  "engine/web_services.js",
+  "style/web.js",
   "sys/web/module.js",
   "tools/webgpu_test/worker.js",
 ];

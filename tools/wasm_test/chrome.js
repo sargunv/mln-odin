@@ -10,6 +10,7 @@ import { answerer } from "./server.js";
 
 const [chrome, module] = process.argv.slice(2);
 const scripts = [
+  "backends/webgpu/webgpu.js",
   "engine/web.js",
   "engine/web_services.js",
   "style/web.js",
