@@ -1413,6 +1413,7 @@ view_controls_frame :: proc(self: ^View, now: time.Tick) {
 	snapshot := mln_engine.map_snapshot(view_map(self), context.temp_allocator)
 	north_direction := snapshot.north_direction
 	mln_engine.map_snapshot_destroy(&snapshot)
+	kinds := KIND_ALL
 	shown := Shown {
 		styles                 = self.styles,
 		style                  = &self.style,
@@ -1424,6 +1425,7 @@ view_controls_frame :: proc(self: ^View, now: time.Tick) {
 		north_direction        = north_direction,
 		attributions           = self.style_info.attributions[:],
 		backend                = self.kind,
+		backends               = kinds[:],
 		network                = self.network,
 		cache_disabled         = self.cache_disabled,
 		adapter                = adapter,

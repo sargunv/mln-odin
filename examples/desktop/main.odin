@@ -8,7 +8,7 @@
 //   it to the window (backend.odin), applies the messages and draws.
 // - ui.odin: the controls, which view.odin lays out and an overlay of the
 //   window's backend paints over the map (overlay.odin,
-//   metal_overlay_darwin.odin, vulkan_overlay.odin).
+//   metal_overlay_darwin.odin, vulkan_overlay.odin, gl_overlay.odin).
 // - benchmark.odin: the benchmark mode, a camera path of the benchmarks drawn
 //   in the window, timed.
 //
@@ -16,8 +16,8 @@
 // -o/--offline, --network NETWORK, --disable-cache,
 // -s/--style URL, -c/--cache FILE, -x/--lon, -y/--lat, -a/--alt, --fov,
 // -z/--zoom, --bearing, -p/--pitch, -r/--roll,
-// -P/--maxPitch, --backend (metal on macOS, vulkan elsewhere; by default the library's pick,
-// see backend.odin), and for checking the app:
+// -P/--maxPitch, --backend (metal on macOS, vulkan elsewhere, opengl on Linux;
+// by default the library's pick, see backend.odin), and for checking the app:
 // --readback FILE.png (write the map once it is idle, without the controls,
 // see view.odin), --quit-after SECONDS, --gesture-test (scripted input through
 // the view's handlers) and --no-system-fonts: without it, the map falls back

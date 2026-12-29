@@ -165,6 +165,8 @@ Shown :: struct {
 	attributions:           []string,
 	// The backend the map renders with.
 	backend:                Kind,
+	// The backends to choose from: without a second, there is no choice to show.
+	backends:               []Kind,
 	// Native network throttling profile.
 	network:                Network,
 	// Whether the ambient disk cache is bypassed.
@@ -1084,16 +1086,15 @@ controls_tools_popover :: proc(self: ^Controls, ui: ^Ui, shown: ^Shown, palette:
 		}
 	}
 
-	if len(KIND_ALL) > 1 {
+	if len(shown.backends) > 1 {
 		hairline(content, palette.rule)
 		ui_label(content, {text = "Renderer", size = 12.0, color = palette.ink_muted})
-		kinds := KIND_ALL
-		pairs: [len(KIND_ALL)]Segmented_Bar_Option
-		for kind, i in kinds {
+		pairs := make([]Segmented_Bar_Option, len(shown.backends), context.temp_allocator)
+		for kind, i in shown.backends {
 			pairs[i] = {kind_name(kind), kind_name(kind)}
 		}
-		if chosen, ok := segmented_bar(content, pairs[:], kind_name(shown.backend), palette); ok {
-			for kind in kinds {
+		if chosen, ok := segmented_bar(content, pairs, kind_name(shown.backend), palette); ok {
+			for kind in shown.backends {
 				if kind_name(kind) == chosen {
 					append(actions, Action_Set_Backend(kind))
 					break
@@ -1161,7 +1162,7 @@ controls_telemetry_strip :: proc(
 	badge := ui_label(row, {text = kind_name(shown.backend), size = 12.0, color = palette.ink})
 	badge = ui_interact(row, badge.rect, badge.id, .Click)
 	badge = response_on_hover_cursor(badge, row, .Pointing_Hand)
-	if badge.clicked && len(KIND_ALL) > 1 {
+	if badge.clicked && len(shown.backends) > 1 {
 		append(actions, Action_Set_Backend(kind_next(shown.backend)))
 	}
 	if self.perf_open {

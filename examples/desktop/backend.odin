@@ -1,12 +1,17 @@
 package mln_examples_desktop
 
-// The window's render target: Metal on macOS and Vulkan elsewhere, picked with
-// --backend and switched in the controls where there are several. Without --backend, the map renders on the
-// device that the library picks (`mln_engine.target_device_make`). Each backend
-// renders on a device of its own on the render thread so that the controls'
-// overlay (overlay.odin) draws over each frame on that thread. On macOS the
-// backend presents to the window's one CAMetalLayer (metal_layer_darwin.odin),
-// and elsewhere to a surface that it makes of the window's handles.
+// The window's render target: Metal on macOS, Vulkan elsewhere, and OpenGL ES on
+// Linux, picked with --backend and switched in the controls where there are
+// several. Without --backend, the map renders on the device that the library picks
+// (`mln_engine.target_device_make`). Each backend renders on a device of its own
+// on the render thread so that the controls' overlay (overlay.odin) draws over
+// each frame on that thread. On macOS the backend presents to the window's one
+// CAMetalLayer (metal_layer_darwin.odin). Elsewhere each makes its own surface of
+// the window, which takes one target's frames at a time: the target that goes
+// gives it up before the next one takes it.
+//
+// OpenGL ES is Linux's only: EGL is no system library on Windows, and macOS has
+// neither it nor OpenGL ES.
 
 import "core:fmt"
 import "core:slice"
@@ -25,6 +30,7 @@ import "mln:support"
 Kind :: enum {
 	Metal,
 	Vulkan,
+	Open_Gl,
 }
 
 // The backend of a --backend value. The error text lives in temp memory.
@@ -39,15 +45,31 @@ kind_parse :: proc(name: string) -> (kind: Kind, err: Maybe(string)) {
 			return .Vulkan, nil
 		}
 	}
+	when ODIN_OS == .Linux {
+		if name == "opengl" {
+			return .Open_Gl, nil
+		}
+	}
 	return {}, fmt.tprintf("Unknown backend '%s' (available: %s)", name, KIND_NAMES)
 }
 
-@(private = "file")
-KIND_NAMES :: "metal" when ODIN_OS == .Darwin else "vulkan"
-
-// The backends this platform has.
-@(private)
-KIND_ALL :: [1]Kind{.Metal when ODIN_OS == .Darwin else .Vulkan}
+// The names of `KIND_ALL`, and the backends this platform has.
+when ODIN_OS == .Darwin {
+	@(private)
+	KIND_NAMES :: "metal"
+	@(private)
+	KIND_ALL :: [?]Kind{.Metal}
+} else when ODIN_OS == .Linux {
+	@(private)
+	KIND_NAMES :: "vulkan, opengl"
+	@(private)
+	KIND_ALL :: [?]Kind{.Vulkan, .Open_Gl}
+} else {
+	@(private)
+	KIND_NAMES :: "vulkan"
+	@(private)
+	KIND_ALL :: [?]Kind{.Vulkan}
+}
 
 // The backend after this one in `KIND_ALL`, around to the first.
 @(private, require_results)
@@ -65,6 +87,8 @@ kind_name :: proc(self: Kind) -> string {
 		return "Metal"
 	case .Vulkan:
 		return "Vulkan"
+	case .Open_Gl:
+		return "OpenGL ES"
 	}
 	return ""
 }
@@ -87,6 +111,8 @@ kind_backend_type :: proc(self: Kind) -> mln_gfx.Type {
 		return .Metal
 	case .Vulkan:
 		return .Vulkan
+	case .Open_Gl:
+		return .Open_GL
 	}
 	return {}
 }
@@ -102,6 +128,10 @@ kind_overlay :: proc(self: Kind, paint: Shared_Paint, allocator := context.alloc
 	case .Vulkan:
 		when mln_engine.HAS_VULKAN {
 			return mln_engine.Surface_Overlay_Vulkan(vulkan_overlay(paint, allocator))
+		}
+	case .Open_Gl:
+		when mln_engine.HAS_GL_WINDOW {
+			return mln_engine.Surface_Overlay_Gl(gl_overlay(paint, allocator))
 		}
 	}
 	support.arc_release(paint)

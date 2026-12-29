@@ -2,7 +2,8 @@ package mln_examples_desktop
 
 // The controls' paint, which the window's backend draws over the map
 // before presenting each frame: each backend draws the same prepared meshes
-// with its own pipeline (metal_overlay_darwin.odin, vulkan_overlay.odin).
+// with its own pipeline (metal_overlay_darwin.odin, vulkan_overlay.odin,
+// gl_overlay.odin).
 
 import "base:intrinsics"
 import "base:runtime"

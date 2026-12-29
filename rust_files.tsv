@@ -1138,6 +1138,7 @@ examples/custom_layer/main.odin	examples/custom-layer/src/main.rs
 examples/custom_layer/main_test.odin	examples/custom-layer/src/main.rs	
 examples/desktop/backend.odin	examples/desktop/src/backend.rs	
 examples/desktop/benchmark.odin	examples/desktop/src/benchmark.rs	
+examples/desktop/gl_overlay.odin	examples/desktop/src/gl_overlay.rs	
 examples/desktop/host.odin	examples/desktop/src/host.rs	
 examples/desktop/host_appkit_darwin.odin	examples/desktop/src/host.rs	
 examples/desktop/host_stub.odin	examples/desktop/src/host.rs	

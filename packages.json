@@ -2073,6 +2073,7 @@
     "kind": "example",
     "layer": 9,
     "depends_on": [
+      "backends/gl",
       "backends/metal",
       "backends/vulkan",
       "engine",

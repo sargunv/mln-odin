@@ -82,6 +82,7 @@ ui__tests__dock_sheet_expands_and_instruments_stay_compact_at_right_edge :: proc
 		north_direction        = f64(0.0),
 		attributions           = attributions,
 		backend                = kinds[0],
+		backends               = kinds[:],
 		network                = .Online,
 		cache_disabled         = false,
 		adapter                = "Test GPU",
@@ -1684,6 +1685,22 @@ port__controls__the_tools_popover_sets_tools_network_and_cache :: proc(t: ^testi
 	testing.expect_value(t, desk_click_at(t, &desk, pos - {54.0, 0.0}), "bypass cache true")
 	desk.shown.cache_disabled = true
 	testing.expect_value(t, desk_click_at(t, &desk, pos - {54.0, 0.0}), "bypass cache false")
+}
+
+@(test)
+port__controls__several_backends_are_there_to_choose_from :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	desk: Desk
+	desk_init(&desk)
+	defer desk_destroy(&desk)
+	desk.controls.tools_open = true
+	desk.shown.backend = .Vulkan
+	desk.shown.backends = {.Vulkan}
+	desk_settle(t, &desk)
+	testing.expect(t, testkit.maybe(desk_find(&desk, "Renderer")) == nil, "one is no choice")
+	desk.shown.backends = {.Vulkan, .Open_Gl}
+	desk_settle(t, &desk)
+	testing.expect_value(t, desk_click(t, &desk, "OpenGL ES"), "backend Open_Gl")
 }
 
 @(test)
