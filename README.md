@@ -27,12 +27,13 @@ as it does in Rust, the failures included:
 
 Vulkan is the default on Linux and Windows, and macOS has it in builds that turn
 it on: the render suite and the C library's tests pass there through MoltenVK.
-Other graphics backends (Direct3D 12, OpenGL, WebGPU) and Android don't exist
-yet. The libraries build for iOS too, where they draw with Metal, and the tests
-and the render suite run in the iOS simulator ([iOS](#ios)). On Linux and
+The other graphics backends (Direct3D 12, OpenGL) and Android don't exist yet.
+The libraries build for iOS too, where they draw with Metal, and the tests and
+the render suite run in the iOS simulator ([iOS](#ios)). On Linux and
 Windows the libraries and the C library build and their tests run, but no window
 shows a map yet and nothing loads over HTTP. In a browser the engine loads a
-map with its tiles, images and glyphs but doesn't draw ([Browsers](#browsers)).
+map with its tiles, images and glyphs, and draws it with WebGPU
+([Browsers](#browsers)).
 
 ## Build and run
 
@@ -103,7 +104,7 @@ names the directory `engine`. Each Rust crate is one package.
 | `tools/spirv`                                        | `tools/spirv`                                | The generator of the programs' Vulkan modules                                                                                                             |
 | `tools/wgsl_test`                                    | none                                         | The compilation of every shader's WGSL in a browser                                                                                                       |
 | `tools/wasm_test`                                    | none                                         | The engine as a WebAssembly module, and its checks in Node.js and a browser                                                                               |
-| `tools/webgpu_test`                                  | none                                         | The WebGPU backend's checks as a WebAssembly module, which run in a browser                                                                               |
+| `tools/webgpu_test`                                  | none                                         | The WebGPU backend's checks as a WebAssembly module, and frames of maps, in a browser                                                                     |
 | `tools/image_diff`                                   | `tools/image-diff`                           | The render tests' image comparison                                                                                                                        |
 | `tools/bench`, `tools/bench_snapshot`                | `tools/bench`, `tools/bench-snapshot`        | The benchmarks, and the maker of their map data                                                                                                           |
 | `tools/c_abi_gen`, `style_codegen`, `unicode_tables` | the crates of the same names                 | Generators, below                                                                                                                                         |
@@ -161,13 +162,14 @@ Rust name with `::` as `__`; `port__*` tests have no Rust counterpart.
 
 ## Scope
 
-The platforms are macOS and iOS and the graphics API Metal, with Vulkan under
-way. The code keeps mln-rs's seams for others:
+The platforms are macOS and iOS and the graphics API Metal, with Vulkan and
+WebGPU under way. The code keeps mln-rs's seams for others:
 
 - The engine draws through the `Gpu` interface of `gfx`, and only a file for
-  each backend, `engine/target_backends_metal.odin` and `_vulkan.odin`, ties it
-  to one. Defines turn them on: `MLN_ENGINE_METAL`, on by default, and
-  `MLN_ENGINE_VULKAN` with `MLN_GFX_SPIRV`, on by default on Linux and Windows.
+  each backend, `engine/target_backends_metal.odin`, `_vulkan.odin` and
+  `_webgpu_js.odin`, ties it to one. Defines turn them on: `MLN_ENGINE_METAL` and
+  `MLN_ENGINE_WEBGPU`, on by default, and `MLN_ENGINE_VULKAN` with
+  `MLN_GFX_SPIRV`, on by default on Linux and Windows.
   Shader programs have a source for each shading language. Metal's, Vulkan's, WebGPU's and Direct3D 12's are
   filled in, and a build keeps the text of its own backends'
   (`gfx/config.odin`). Another backend is a package under `backends/`, a file
@@ -219,7 +221,7 @@ has. Its Python is `python3` there too.
 | `mise run c-abi-test`                    | Rust's C ABI suite against this C library; with `MLN_RENDER_BACKEND=vulkan` on Vulkan  |
 | `mise run wgsl-test`                     | Compiles every shader's WGSL in a headless Chrome's WebGPU                             |
 | `mise run wasm-test`                     | Runs the engine as a WebAssembly module, in Node.js and in a headless Chrome's worker  |
-| `mise run webgpu-test`                   | Runs the WebGPU backend's conformance checks in a headless Chrome's worker             |
+| `mise run webgpu-test`                   | Runs the WebGPU backend's checks in a headless Chrome, and matches maps drawn there    |
 | `mise run wasm tools/wasm_test`          | Builds such a module and prints its sizes; `--release` optimizes it with `wasm-opt`    |
 | `mise run bench -- --filter <scenario>`  | The benchmarks; `--compare <ref>` compares this tree with another commit               |
 | `mise run gate`                          | Every check above but the benchmarks, against Rust's outcomes                          |
@@ -272,13 +274,17 @@ as an app can't.
 
 `mise run wasm <package>` builds a program for `js_wasm64p32` into
 `target/debug/<name>.wasm`. In JavaScript, `start` of `sys/web/module.js`
-instantiates it with the imports of `engine/web.js`, in a page or a Web Worker:
+instantiates it with the imports of `engine/web.js` and
+`backends/webgpu/webgpu.js`, in a page or a Web Worker:
 
 ```js
+import { webgpuImports } from "./backends/webgpu/webgpu.js";
 import { engineImports } from "./engine/web.js";
 import { start } from "./sys/web/module.js";
 
-const module = await start(fetch("app.wasm"), { imports: [engineImports] });
+const module = await start(fetch("app.wasm"), {
+  imports: [engineImports, webgpuImports],
+});
 ```
 
 The program's `main` calls `mln_engine.web_start`, which sends the log to the
@@ -294,8 +300,14 @@ number formats, and the page's `online` and `offline` events. With
 `(module) => engineImports(module, { preloaded })` the engine takes responses that
 the page fetched ahead. Node.js has `fetch` and `Intl` alone.
 
-There is no graphics backend and no offline database there.
-`tools/wasm_test` is an example of a module and its page.
+A map draws with WebGPU into a canvas (`mln_engine.device_surface_web_canvas`) or
+the app's own `GPUTexture`s (`mln_engine.borrowed_ring_webgpu`), which
+JavaScript passes as an index of `module.objects`. The browser gives a device
+only on a later turn of the event loop: `mln_engine.map_set_target_async` asks
+for it, and the app's animation frames then call `mln_engine.map_render`.
+
+There is no offline database there. `tools/wasm_test` and `tools/webgpu_test`
+are examples of modules and their pages.
 
 ## The C library
 

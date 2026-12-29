@@ -210,8 +210,6 @@ package_defines() {
 	tools/bench) echo "MLN_BENCH=true" ;;
 	tools/wasm_test) echo "MLN_TESTING=true" ;;
 	tools/wgsl_test | tools/wgsl_test/*) echo "MLN_GFX_WGSL=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
-	# Without Metal, the frames to match are Vulkan's.
-	tools/webgpu_test/compare) [ "$SYSTEM" = Darwin ] || echo "MLN_ENGINE_VULKAN=true MLN_GFX_SPIRV=true" ;;
 	tools/webgpu_test) echo "MLN_TESTING=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
 	backends/d3d12/tests/unit) echo "MLN_GFX_HLSL=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
 	backends/gl | backends/gl/tests/*) echo "MLN_GFX_GLSL_ES=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
@@ -632,6 +630,7 @@ UNCHECKED_DEFINES="
 MLN_BUILTINS_GPU_CONFORMANCE on in a test build of every layer, off in one without a layer
 MLN_ENGINE_METAL off is what Linux builds, which has no Metal
 MLN_ENGINE_STUB_FILE_SOURCE its code is in every test build
+MLN_ENGINE_WEBGPU off is what every system but a browser builds
 MLN_GFX_MSL off is what Linux builds, but for the packages that package_defines names
 MLN_STYLE_DSL its code is in every test build
 MLN_BENCH_HARNESS a string that no when reads
