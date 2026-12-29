@@ -12,11 +12,9 @@ import serde_json "mln:third_party/serde_json"
 
 // The fraction of a test's pixels that may differ from its expected image
 // unless the test says otherwise: the suite's default.
-@(private = "file")
 DEFAULT_ALLOWED :: f64(0.00025)
 // The color difference, from 0 to 1, past which a pixel differs unless the test
 // says otherwise: the suite's default.
-@(private = "file")
 DEFAULT_THRESHOLD :: f64(0.1285)
 
 // How the map of a test renders.

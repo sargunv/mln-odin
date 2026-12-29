@@ -1,0 +1,5 @@
+[
+  { "name": "flat", "width": 256, "height": 192, "scale": 1 },
+  { "name": "flat", "width": 256, "height": 192, "scale": 2 },
+  { "name": "pitched", "width": 256, "height": 192, "scale": 1 }
+]

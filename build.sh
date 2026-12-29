@@ -123,7 +123,9 @@
 #
 # webgpu-test builds tools/webgpu_test and runs its checks in a Web Worker of that
 # Chrome, on its WebGPU: the conformance checks that the other backends' tests run, and
-# that a backend lets go of every JavaScript value. The browser must have JavaScript
+# that a backend lets go of every JavaScript value. Then maps draw still images there, into
+# a texture and on a canvas, which must match those that this system's own backend draws,
+# within the render tests' default tolerance. The browser must have JavaScript
 # Promise Integration, as Chrome does from version 137, for the checks that wait.
 #
 # A package is a directory under the collection holding .odin files (dot
@@ -208,6 +210,8 @@ package_defines() {
 	tools/bench) echo "MLN_BENCH=true" ;;
 	tools/wasm_test) echo "MLN_TESTING=true" ;;
 	tools/wgsl_test | tools/wgsl_test/*) echo "MLN_GFX_WGSL=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
+	# Without Metal, the frames to match are Vulkan's.
+	tools/webgpu_test/compare) [ "$SYSTEM" = Darwin ] || echo "MLN_ENGINE_VULKAN=true MLN_GFX_SPIRV=true" ;;
 	tools/webgpu_test) echo "MLN_TESTING=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
 	backends/d3d12/tests/unit) echo "MLN_GFX_HLSL=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
 	backends/gl | backends/gl/tests/*) echo "MLN_GFX_GLSL_ES=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
@@ -1474,7 +1478,9 @@ cmd_webgpu_test() {
 		not_available webgpu-test "$NO_CHROME"
 	fi
 	cmd_wasm tools/webgpu_test "$@"
-	"$node" "$COLL/tools/webgpu_test/chrome.js" "$chrome" "$BUILT"
+	module=$BUILT
+	cmd_build exe tools/webgpu_test/compare
+	"$node" "$COLL/tools/webgpu_test/chrome.js" "$chrome" "$module" "$BUILT"
 }
 
 # ---------------------------------------------------------------------------

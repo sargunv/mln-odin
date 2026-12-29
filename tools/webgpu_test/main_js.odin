@@ -16,14 +16,20 @@ import web "mln:sys/web"
 
 foreign import mln_webgpu_test "mln_webgpu_test"
 
+@(private, default_calling_convention = "contextless")
+foreign mln_webgpu_test {
+	// Suspends the module for a turn of the event loop.
+	turn_wait :: proc() ---
+	// `test_frame` ended: with an error's text, or none.
+	test_ended :: proc(error: [^]u8, error_size: i32) ---
+}
+
 @(private = "file", default_calling_convention = "contextless")
 foreign mln_webgpu_test {
 	// The device is there, or why not: an error's text, or none.
 	device_ready :: proc(error: [^]u8, size: i32) ---
 	// Suspends the module until `queue` has done what was submitted.
 	queue_wait :: proc(queue: web.Object) ---
-	// Suspends the module for a turn of the event loop.
-	turn_wait :: proc() ---
 	// How a check ended: with an error's text, or none.
 	check_ended :: proc(name: [^]u8, name_size: i32, error: [^]u8, error_size: i32, milliseconds: f64) ---
 	// A new `Uint8Array` of the bytes. Owned.
@@ -31,7 +37,7 @@ foreign mln_webgpu_test {
 }
 
 // Only the module's one thread reads and writes it.
-@(private = "file")
+@(private)
 device: mln_webgpu.Device
 
 main :: proc() {
@@ -83,6 +89,13 @@ test_run :: proc "c" () {
 			},
 		)
 	})
+	run("canvas_frames", canvas_frames)
+}
+
+// Lets the device go, after every check and frame.
+@(export, private = "file")
+test_close :: proc "c" () {
+	context = support.thread_context(support.process_allocator())
 	mln_webgpu.device_destroy(&device)
 }
 

@@ -1447,7 +1447,13 @@
     "dir": "tools/webgpu_test",
     "kind": "tool",
     "layer": 8,
-    "depends_on": ["backends/webgpu", "builtins", "engine", "gfx", "support", "sys/web"]
+    "depends_on": ["backends/webgpu", "builtins", "engine", "facade", "gfx", "style", "support", "sys/web"]
+  },
+  {
+    "dir": "tools/webgpu_test/compare",
+    "kind": "tool",
+    "layer": 8,
+    "depends_on": ["engine", "facade", "style", "support", "tools/image_diff", "tools/render_test"]
   },
   {
     "dir": "backends/gl/tests/unit",

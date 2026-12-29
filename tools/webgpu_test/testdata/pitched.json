@@ -1,0 +1,60 @@
+{
+  "version": 8,
+  "center": [0.001, 0.001],
+  "zoom": 16,
+  "pitch": 50,
+  "bearing": 25,
+  "sources": {
+    "blocks": {
+      "type": "geojson",
+      "data": {
+        "type": "FeatureCollection",
+        "features": [
+          {
+            "type": "Feature",
+            "properties": { "height": 40, "color": "#c1666b" },
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [[-0.0002, 0.0002], [0.0006, 0.0002], [0.0006, 0.0008], [-0.0002, 0.0008], [-0.0002, 0.0002]]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": { "height": 90, "color": "#48a9a6" },
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [[0.0010, 0.0012], [0.0018, 0.0010], [0.0020, 0.0018], [0.0012, 0.0021], [0.0010, 0.0012]]
+              ]
+            }
+          },
+          {
+            "type": "Feature",
+            "properties": { "height": 20, "color": "#d4b483" },
+            "geometry": {
+              "type": "Polygon",
+              "coordinates": [
+                [[0.0011, -0.0002], [0.0021, -0.0002], [0.0021, 0.0005], [0.0011, 0.0005], [0.0011, -0.0002]]
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "layers": [
+    { "id": "ground", "type": "background", "paint": { "background-color": "#e4dfda" } },
+    {
+      "id": "blocks",
+      "type": "fill-extrusion",
+      "source": "blocks",
+      "paint": {
+        "fill-extrusion-color": ["get", "color"],
+        "fill-extrusion-height": ["get", "height"],
+        "fill-extrusion-opacity": 0.85
+      }
+    }
+  ]
+}

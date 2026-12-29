@@ -1,13 +1,18 @@
 // Runs the checks of tools/webgpu_test in a Web Worker of a headless Chrome, on the
-// module at the path it is given:
+// module at the path it is given, and compares the frames that the module draws there
+// with those that `compare`, the program of tools/webgpu_test/compare, draws:
 //
-//   node chrome.js <chrome> <module.wasm>
+//   node chrome.js <chrome> <module.wasm> <compare>
 
-import { readFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 import { runInChrome, script } from "../common/chrome.js";
 
-const [chrome, module] = process.argv.slice(2);
+const [chrome, module, compare] = process.argv.slice(2);
 const scripts = [
   "backends/webgpu/webgpu.js",
   "engine/web.js",
@@ -16,17 +21,50 @@ const scripts = [
   "sys/web/module.js",
   "tools/webgpu_test/worker.js",
 ];
+const testdata = (name) => fileURLToPath(new URL(`testdata/${name}.json`, import.meta.url));
+
+// How many of the frames that the worker drew of `views` are no match.
+async function mismatches(views, frames) {
+  let count = 0;
+  const directory = await mkdtemp(join(tmpdir(), "mln-frames."));
+  try {
+    for (const [index, drawn] of frames.entries()) {
+      const { name, width, height, scale } = views[index];
+      const paths = [];
+      for (const { target, texels } of drawn) {
+        const path = join(directory, `${name}@${scale}x ${target}.rgba`);
+        await writeFile(path, texels, "base64");
+        paths.push(path);
+      }
+      if (paths.length === 0) continue;
+      const size = [width, height, scale].map(String);
+      const { status, error } = spawnSync(compare, [testdata(name), ...size, ...paths], { stdio: "inherit" });
+      if (error) throw error;
+      if (status !== 0) count += 1;
+    }
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+  return count;
+}
+
 try {
-  const { lines, ran, failed, agent, adapter } = await runInChrome(chrome, {
+  const views = JSON.parse(await readFile(testdata("frames"), "utf8"));
+  const served = ["frames", ...new Set(views.map(({ name }) => name))];
+  const { lines, ran, failed, frames, agent, adapter } = await runInChrome(chrome, {
     worker: "tools/webgpu_test/worker.js",
     files: {
       "/module.wasm": ["application/wasm", () => readFile(module)],
       ...Object.fromEntries(scripts.map(script)),
+      ...Object.fromEntries(
+        served.map((name) => [`/testdata/${name}.json`, ["application/json", () => readFile(testdata(name))]]),
+      ),
     },
   });
   for (const line of lines) console.log(line);
   console.log(`${ran - failed} checks of ${ran} passed on the WebGPU of ${agent}, whose adapter is ${adapter}`);
-  process.exitCode = ran > 0 && failed === 0 ? 0 : 1;
+  const mismatched = await mismatches(views, frames);
+  process.exitCode = ran > 0 && failed === 0 && mismatched === 0 ? 0 : 1;
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;

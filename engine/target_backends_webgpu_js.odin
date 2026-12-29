@@ -43,9 +43,7 @@ when HAS_WEBGPU {
 		if !mln_webgpu.is_canvas(canvas) {
 			canvas := canvas
 			web.object_destroy(&canvas)
-			return {}, mln_style.error_invalid_argument(
-				"a web canvas is an OffscreenCanvas or an HTMLCanvasElement",
-			)
+			return {}, mln_style.error_invalid_argument("a web canvas is an OffscreenCanvas or an HTMLCanvasElement")
 		}
 		return device_surface_of(Surface_Kind_Web_Canvas{canvas = canvas, format = format}), nil
 	}
