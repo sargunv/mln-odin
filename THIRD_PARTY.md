@@ -41,7 +41,7 @@ about them.
 | `third_party/gpu_allocator`         | `gpu-allocator` 0.28.0                  | MIT OR Apache-2.0                                       | <https://github.com/Traverse-Research/gpu-allocator>  |
 | `third_party/harfrust`              | `harfrust` 0.15.0                       | MIT                                                     | <https://github.com/harfbuzz/harfrust>                |
 | `third_party/httpdate`              | `httpdate` 1.0.4                        | MIT OR Apache-2.0                                       | <https://github.com/pyfisch/httpdate>                 |
-| `third_party/httpmock`              | `httpmock` 0.9.0                        | MIT                                                     | <https://github.com/httpmock/httpmock>                |
+| `third_party/httpmock`              | `httpmock` 0.9.1                        | MIT                                                     | <https://github.com/httpmock/httpmock>                |
 | `third_party/i_float`               | `i_float` 5.1.0                         | MIT                                                     | <https://github.com/iShape-Rust/iFloat>               |
 | `third_party/i_float`               | `libm` 0.2.16                           | MIT                                                     | <https://github.com/rust-lang/compiler-builtins>      |
 | `third_party/i_key_sort`            | `i_key_sort` 0.12.0                     | MIT                                                     | <https://github.com/iShape-Rust/iKeySort>             |

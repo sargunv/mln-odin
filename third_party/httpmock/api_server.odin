@@ -1,5 +1,5 @@
 // Package httpmock has a local HTTP server for tests, with the matching rules
-// and default answers of the httpmock crate 0.9.0 (MIT). A test starts a
+// and default answers of the httpmock crate 0.9.1 (MIT). A test starts a
 // server, registers mocks (what a request must be, and the answer to give),
 // points the code under test at `mock_server_url`, and checks each mock's call
 // count.
