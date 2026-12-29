@@ -2,7 +2,6 @@ package mln_ffi_plugin_c
 
 // The memory-isolated Plugin ABI's adapter for `mln_plugin.Projection_Plugin_Type`.
 
-import "core:encoding/endian"
 import "core:slice"
 import mln_plugin_abi "mln:ffi/plugin_abi"
 import mln_plugin "mln:plugin_sdk"
@@ -88,18 +87,6 @@ proj_scratch_destroy :: proc(self: ^Proj_Scratch($T)) {
 	}
 }
 
-// The two little-endian doubles at the start of `bytes_`.
-@(private = "file")
-read_pair :: proc(bytes_: []u8) -> [2]f64 {
-	return {transmute(f64)endian.unchecked_get_u64le(bytes_), transmute(f64)endian.unchecked_get_u64le(bytes_[8:])}
-}
-
-@(private = "file")
-append_pair :: proc(out: ^mln_plugin_abi.Scratch_Buf, pair: [2]f64) {
-	bytes_ := transmute([16]u8)[2]f64le{f64le(pair[0]), f64le(pair[1])}
-	append(out, ..bytes_[:])
-}
-
 // The registration of a projection plugin, whose type the SDK's registrar has
 // erased. Crosses threads.
 @(private = "file")
@@ -145,11 +132,8 @@ proj_reg_invoke :: proc(
 		scratch_pool_register()
 		coords := proj_scratch_take(&lat_lng_scratch)
 		defer proj_scratch_destroy(&coords)
-		reserve(&coords.points, len(payload) / POINT_SIZE)
-		for at := 0; at < len(payload); at += POINT_SIZE {
-			pair := read_pair(payload[at:at + POINT_SIZE])
-			append(&coords.points, mln_plugin.Lat_Lng{pair[0], pair[1]})
-		}
+		resize(&coords.points, len(payload) / POINT_SIZE)
+		mln_plugin_abi.read_f64_pairs(payload, slice.reinterpret([][2]f64, coords.points[:]))
 		out := proj_scratch_take(&crs_point_scratch)
 		defer proj_scratch_destroy(&out)
 		resize(&out.points, len(coords.points))
@@ -162,20 +146,14 @@ proj_reg_invoke :: proc(
 			}
 		}
 		out_bytes := mln_plugin_abi.scratch_buf_take()
-		reserve(&out_bytes, len(out.points) * POINT_SIZE)
-		for pt in out.points {
-			append_pair(&out_bytes, {pt.x, pt.y})
-		}
+		mln_plugin_abi.append_f64_pairs((^[dynamic]u8)(&out_bytes), slice.reinterpret([][2]f64, out.points[:]))
 		return {payload = out_bytes}, nil
 	case .Projection_Inverse:
 		scratch_pool_register()
 		points := proj_scratch_take(&crs_point_scratch)
 		defer proj_scratch_destroy(&points)
-		reserve(&points.points, len(payload) / POINT_SIZE)
-		for at := 0; at < len(payload); at += POINT_SIZE {
-			pair := read_pair(payload[at:at + POINT_SIZE])
-			append(&points.points, mln_plugin.Crs_Point{pair[0], pair[1]})
-		}
+		resize(&points.points, len(payload) / POINT_SIZE)
+		mln_plugin_abi.read_f64_pairs(payload, slice.reinterpret([][2]f64, points.points[:]))
 		out := proj_scratch_take(&lat_lng_scratch)
 		defer proj_scratch_destroy(&out)
 		resize(&out.points, len(points.points))
@@ -188,10 +166,7 @@ proj_reg_invoke :: proc(
 			}
 		}
 		out_bytes := mln_plugin_abi.scratch_buf_take()
-		reserve(&out_bytes, len(out.points) * POINT_SIZE)
-		for ll in out.points {
-			append_pair(&out_bytes, {ll.latitude, ll.longitude})
-		}
+		mln_plugin_abi.append_f64_pairs((^[dynamic]u8)(&out_bytes), slice.reinterpret([][2]f64, out.points[:]))
 		return {payload = out_bytes}, nil
 	case:
 		return {}, mln_plugin.error_unsupported("unsupported guest opcode for ProjectionPlugin")

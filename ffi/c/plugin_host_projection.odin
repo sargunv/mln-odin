@@ -1,7 +1,6 @@
 package mln_ffi_c
 
 @(require) import "base:runtime" // feature: plugins
-@(require) import "core:encoding/endian" // feature: plugins
 @(require) import "core:slice" // feature: plugins
 @(require) import mln_engine "mln:engine" // feature: plugins
 @(require) import mln_plugin_abi "mln:ffi/plugin_abi" // feature: plugins
@@ -37,6 +36,8 @@ when FEATURE_PLUGINS {
 		free(self, self.allocator)
 	}
 
+	// Converts `input` to `out`, both coordinate pairs, through the guest's `op`,
+	// and writes `invalid` to what it doesn't answer.
 	@(private = "file")
 	plugin_projection_converter_convert_batch :: proc(
 		self: ^Plugin_Projection_Converter,
@@ -44,13 +45,11 @@ when FEATURE_PLUGINS {
 		input: []$In,
 		out: []$Out,
 		invalid: Out,
-		to_pair: proc(item: ^In) -> [2]f64,
-		from_pair: proc(a, b: f64) -> Out,
-	) {
+	) where size_of(In) == size_of([2]f64) &&
+		size_of(Out) == size_of([2]f64) {
 		Decode :: struct {
-			out:       []Out,
-			invalid:   Out,
-			from_pair: proc(a, b: f64) -> Out,
+			out:     []Out,
+			invalid: Out,
 		}
 		len_ := min(len(input), len(out))
 		if len_ == 0 {
@@ -62,15 +61,8 @@ when FEATURE_PLUGINS {
 		}
 		payload := mln_plugin_abi.scratch_buf_take()
 		defer mln_plugin_abi.scratch_buf_destroy(&payload)
-		reserve(&payload, len_ * 16)
-		for &item in input[:len_] {
-			pair := to_pair(&item)
-			bytes_: [16]u8
-			endian.unchecked_put_u64le(bytes_[:8], transmute(u64)pair[0])
-			endian.unchecked_put_u64le(bytes_[8:], transmute(u64)pair[1])
-			append(&payload, ..bytes_[:])
-		}
-		decode := Decode{out[:len_], invalid, from_pair}
+		mln_plugin_abi.append_f64_pairs((^[dynamic]u8)(&payload), slice.reinterpret([][2]f64, input[:len_]))
+		decode := Decode{out[:len_], invalid}
 		err := guest_target_invoke_isolated_with(
 			&self.target.guest_target,
 			op,
@@ -81,16 +73,8 @@ when FEATURE_PLUGINS {
 				if len(payload) % 16 != 0 {
 					return error_invalid_argument("invalid projection payload stride")
 				}
-				for &dst, i in decode.out {
-					if (i + 1) * 16 > len(payload) {
-						dst = decode.invalid
-						continue
-					}
-					pair := payload[i * 16:][:16]
-					a := transmute(f64)endian.unchecked_get_u64le(pair[:8])
-					b := transmute(f64)endian.unchecked_get_u64le(pair[8:])
-					dst = decode.from_pair(a, b)
-				}
+				count := mln_plugin_abi.read_f64_pairs(payload, slice.reinterpret([][2]f64, decode.out))
+				slice.fill(decode.out[count:], decode.invalid)
 				return nil
 			},
 			&decode,
@@ -107,15 +91,7 @@ when FEATURE_PLUGINS {
 		out: []mln_style.Crs_Point,
 	) {
 		self := container_of(converter, Plugin_Projection_Converter, "crs_converter")
-		plugin_projection_converter_convert_batch(
-			self,
-			.Projection_Forward,
-			coords,
-			out,
-			mln_style.CRS_POINT_INVALID,
-			proc(c_: ^mln_style.Crs_Lat_Lng) -> [2]f64 {return {c_.latitude, c_.longitude}},
-			proc(x, y: f64) -> mln_style.Crs_Point {return {x, y}},
-		)
+		plugin_projection_converter_convert_batch(self, .Projection_Forward, coords, out, mln_style.CRS_POINT_INVALID)
 	}
 
 	@(private = "file")
@@ -131,8 +107,6 @@ when FEATURE_PLUGINS {
 			points,
 			out,
 			mln_style.CRS_LAT_LNG_INVALID,
-			proc(p: ^mln_style.Crs_Point) -> [2]f64 {return {p.x, p.y}},
-			proc(latitude, longitude: f64) -> mln_style.Crs_Lat_Lng {return {latitude, longitude}},
 		)
 	}
 

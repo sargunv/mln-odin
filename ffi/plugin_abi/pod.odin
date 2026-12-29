@@ -81,32 +81,51 @@ decode_f32_pair :: proc(bytes_: []u8) -> (a, b: f32, err: Abi_Error) {
 	return read_f32(bytes_, 0), read_f32(bytes_, 4), nil
 }
 
-// Encodes tightly packed `[2]f64` coordinate pairs (latitudes and longitudes,
-// or projected points). Returns memory from `allocator`.
+// A coordinate pair on the wire, at any address.
+@(private = "file")
+Wire_F64_Pair :: struct #packed {
+	a, b: f64le,
+}
+
+// Appends tightly packed `[2]f64` coordinate pairs (latitudes and longitudes,
+// or projected points) to `out`.
+append_f64_pairs :: proc(out: ^[dynamic]u8, pairs: [][2]f64) {
+	start := len(out)
+	resize(out, start + len(pairs) * size_of(Wire_F64_Pair))
+	for &wire, i in slice.reinterpret([]Wire_F64_Pair, out[start:]) {
+		wire = {f64le(pairs[i][0]), f64le(pairs[i][1])}
+	}
+}
+
+// Reads as many tightly packed coordinate pairs into `out` as both have room
+// for, and returns their number.
+read_f64_pairs :: proc(bytes_: []u8, out: [][2]f64) -> int {
+	wire := slice.reinterpret([]Wire_F64_Pair, bytes_)
+	count := min(len(wire), len(out))
+	for &pair, i in out[:count] {
+		pair = {f64(wire[i].a), f64(wire[i].b)}
+	}
+	return count
+}
+
+// Encodes tightly packed `[2]f64` coordinate pairs. Returns memory from
+// `allocator`.
 @(require_results)
 encode_f64_pairs :: proc(pairs: [][2]f64, allocator := context.allocator) -> [dynamic]u8 {
-	out := make([dynamic]u8, 0, len(pairs) * 16, allocator)
-	for pair in pairs {
-		a := transmute([8]u8)f64le(pair[0])
-		b := transmute([8]u8)f64le(pair[1])
-		append(&out, ..a[:])
-		append(&out, ..b[:])
-	}
+	out := make([dynamic]u8, 0, len(pairs) * size_of(Wire_F64_Pair), allocator)
+	append_f64_pairs(&out, pairs)
 	return out
 }
 
 // Decodes tightly packed `[2]f64` coordinate pairs. Returns memory from
 // `allocator`.
 decode_f64_pairs :: proc(bytes_: []u8, allocator := context.allocator) -> (pairs: [dynamic][2]f64, err: Abi_Error) {
-	STRIDE :: 16
+	STRIDE :: size_of(Wire_F64_Pair)
 	if len(bytes_) % STRIDE != 0 {
 		return nil, Abi_Error_Invalid_Payload_Stride{stride = STRIDE, actual = len(bytes_)}
 	}
-	pairs = make([dynamic][2]f64, 0, len(bytes_) / STRIDE, allocator)
-	for start := 0; start < len(bytes_); start += STRIDE {
-		chunk := bytes_[start:start + STRIDE]
-		append(&pairs, [2]f64{read_f64(chunk, 0), read_f64(chunk, 8)})
-	}
+	pairs = make([dynamic][2]f64, len(bytes_) / STRIDE, allocator)
+	read_f64_pairs(bytes_, pairs[:])
 	return pairs, nil
 }
 
