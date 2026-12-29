@@ -70,9 +70,12 @@ async function run({ compiled, canvas, width, height, ratio, style, camera, meas
   }
   map = module.exports;
   guard(() => {
-    map.map_jump_to(...camera);
+    // The camera is held to the limits of the projection, which an inline style sets at once.
     setStyle(style);
+    map.map_jump_to(...camera);
     for (const data of queue.splice(0)) handle(data);
+    // A style without a document to fetch has no news of its own that wants a frame.
+    requestFrame();
   });
 }
 
