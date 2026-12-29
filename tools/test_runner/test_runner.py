@@ -482,8 +482,10 @@ class Unknown(Exception):
 TOKEN = re.compile(r'\s*(&&|\|\||==|!=|[!(),]|#config\b|\.?\w+(?:\.\w+)?|"[^"]*")')
 CONSTANTS = {"ODIN_TEST": True, "ODIN_OS": f".{SYSTEM.capitalize()}", "ODIN_ARCH": f".{ARCH}", "ODIN_DISABLE_ASSERT": False,
              "ODIN_DEBUG": False, "ODIN_PLATFORM_SUBTARGET": ".Default", "true": True, "false": False}
-TARGETS = [{"ODIN_OS": os_, "ODIN_ARCH": arch, "ODIN_PLATFORM_SUBTARGET": ".Default"}
-           for os_ in (".Darwin", ".Linux", ".Windows") for arch in (".arm64", ".amd64")]
+TARGETS = [{"ODIN_OS": os_, "ODIN_ARCH": arch, "ODIN_PLATFORM_SUBTARGET": subtarget}
+           for os_, subtarget in ((".Darwin", ".Default"), (".Linux", ".Default"), (".Windows", ".Default"),
+                                  (".Linux", ".Android"))
+           for arch in (".arm64", ".amd64")]
 ELSEWHERE = "elsewhere"  # the gate of a test that only another system's build has
 
 
