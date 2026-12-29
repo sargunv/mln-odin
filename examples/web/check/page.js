@@ -1,6 +1,6 @@
 // The page under test (examples/web/page), driven through its `globalThis.mln`. Each
-// function takes the check's context, `{ browser, server }`: the browser that opens the
-// page, and the server that it loads from.
+// function takes the check's context, `{ browser, server, backend }`: the browser that opens
+// the page, the server that it loads from, and what it draws with.
 
 import { interact } from "./interactions.js";
 
@@ -23,9 +23,9 @@ function within(promise, what) {
 // An error's message, without the rest of its stack.
 export const firstLines = (error) => error.split("\n").slice(0, 2).join(" ");
 
-function open({ browser, server }, view) {
+function open({ browser, server, backend }, view) {
   const { center, zoom, bearing, pitch } = view.style;
-  const parameters = new URLSearchParams({ style: server.styleUrl(view), check: "" });
+  const parameters = new URLSearchParams({ style: server.styleUrl(view), backend, check: "" });
   const camera = [zoom, center[1], center[0], bearing, pitch].join("/");
   return browser.open(`${server.origin}/?${parameters}#${camera}`, view);
 }
@@ -59,13 +59,29 @@ async function read(tab) {
 }
 
 // The name of the page's WebGPU adapter, or undefined.
-export async function webgpuAdapter({ browser, server }) {
+export const webgpuAdapter = (context) =>
+  ask(
+    context,
+    "navigator.gpu?.requestAdapter().then((a) => a ? `${a.info.vendor} ${a.info.architecture}` : undefined)",
+  );
+
+// The renderer of the page's WebGL2, as the browser names it, or undefined.
+export const webgl2Renderer = (context) =>
+  ask(
+    context,
+    `(() => {
+      const gl = new OffscreenCanvas(1, 1).getContext("webgl2");
+      const { UNMASKED_RENDERER_WEBGL: name } = gl?.getExtension("WEBGL_debug_renderer_info") ?? {};
+      return gl?.getParameter(name ?? gl.RENDERER);
+    })()`,
+  );
+
+// The value of `expression` in a page without a map.
+async function ask({ browser, server }, expression) {
   // Any page of the server will do, a file of the page's here.
   const tab = await browser.open(`${server.origin}/favicon.svg`, { width: 100, height: 100, ratio: 1 });
   try {
-    return await tab.evaluate(
-      "navigator.gpu?.requestAdapter().then((a) => a ? `${a.info.vendor} ${a.info.architecture}` : undefined)",
-    );
+    return await tab.evaluate(expression);
   } finally {
     await tab.close();
   }
@@ -131,7 +147,7 @@ export async function checkPanic(context, view) {
 
 // Crashes the browser's GPU process under `view`, which loses the map's device, and then
 // again. Resolves to how the page failed to load again by itself and draw the same frame,
-// and then to say that the map stopped, if it did.
+// and then to load again and draw with WebGL2, if it did.
 export async function checkLostDevice(context, view) {
   const tab = await open(context, view);
   // The map finds its device lost at the next frame that it draws.
@@ -158,16 +174,13 @@ export async function checkLostDevice(context, view) {
     const after = await read(tab);
     if (after.base64 !== before.base64) return "the frame differs from the one before";
 
+    loaded = tab.load();
     await crash();
-    const message = await within(
-      tab.evaluate(`(async () => {
-        const message = document.getElementById("message");
-        while (message.hidden) await new Promise((resolve) => setTimeout(resolve, 20));
-        return message.textContent;
-      })()`),
-      "no message after a second loss",
-    );
-    if (!message.startsWith("The map stopped")) return `after a second loss the page shows ${JSON.stringify(message)}`;
+    await within(loaded, "after a second loss, the page didn't load again");
+    await settle(tab);
+    await read(tab);
+    const drawing = await tab.evaluate("backend");
+    if (drawing !== "webgl2") return `after a second loss the page draws with ${drawing}`;
     return undefined;
   } catch (error) {
     return firstLines(error.message);

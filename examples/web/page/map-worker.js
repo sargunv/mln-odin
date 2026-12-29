@@ -6,12 +6,16 @@
 // The tiles are laid out in Web Workers that this one starts (tile-worker.js), or here for
 // a page that wants none.
 
-import { webgpuImports } from "./mln/backends/webgpu/webgpu.js";
 import { engineImports } from "./mln/engine/web.js";
 import { configureTileWorkers, ensureTileWorkers } from "./mln/engine/web_tile_workers.js";
 import { start } from "./mln/sys/web/module.js";
 import { Questions } from "./questions.js";
 
+// The imports of a module by what it draws with. A page loads those of its backend alone.
+const backends = {
+  webgpu: async () => (await import("./mln/backends/webgpu/webgpu.js")).webgpuImports,
+  webgl2: async () => (await import("./mln/backends/gl/webgl2.js")).webgl2Imports,
+};
 // How the module numbers what the DOM names (main_js.odin).
 const pointerKinds = { mouse: 0, touch: 1, pen: 2 };
 const keys = { Escape: 0, "+": 1, "=": 1, "-": 2, _: 2, ArrowLeft: 3, ArrowRight: 4, ArrowUp: 5, ArrowDown: 6 };
@@ -55,7 +59,7 @@ onmessage = ({ data }) => {
 };
 
 async function run(options) {
-  const { compiled, canvas, width, height, ratio, style, camera, measure, checked, tileWorkers } = options;
+  const { backend, compiled, canvas, width, height, ratio, style, camera, measure, checked, tileWorkers } = options;
   measuring = measure;
   questions = new Questions(canvas, (answer, moved) => postMessage({ type: "answer", ...answer }, moved));
   if (style.url) preloaded.set(style.url, fetch(style.url));
@@ -72,7 +76,7 @@ async function run(options) {
     module = made;
     return mapImports();
   };
-  await start(compiled, { imports: [engine, webgpuImports, held] });
+  await start(compiled, { imports: [engine, await backends[backend](), held] });
   configureTileWorkers(module, {
     count: tileWorkers,
     spawn: () => new Worker(new URL("tile-worker.js", import.meta.url), { type: "module" }),

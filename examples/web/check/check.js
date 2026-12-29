@@ -1,13 +1,14 @@
-// Checks the page of `build.sh web` in a headless Chrome, without a network: loads views
-// of the render suites' fixtures (views.js) in the page, reads each frame back in the
-// page, and compares it with the render suite's runner's render of the same view on this
-// system's backend, as the render tests compare images. The interaction views drag on
-// the map before their frame, over a slow network. It fails when a frame differs by more
-// than its view allows, or when the page, its Web Worker or the runner reports an error.
+// Checks the page of `build.sh web` in a headless Chrome, without a network, drawing with
+// WebGPU and then with WebGL2: loads views of the render suites' fixtures (views.js) in the
+// page, reads each frame back in the page, and compares it with the render suite's runner's
+// render of the same view on this system's backend, as the render tests compare images. The
+// interaction views drag on the map before their frame, over a slow network. It fails when
+// a frame differs by more than its view allows, or when the page, its Web Worker or the
+// runner reports an error.
 //
 // Then it has the map's module panic, and fails unless the page stops and shows that, and
-// crashes the browser's GPU process, and fails unless the page loads again and draws the
-// same frame.
+// with WebGPU crashes the browser's GPU process, and fails unless the page loads again and
+// draws the same frame, and draws with WebGL2 after a second crash.
 //
 //   node check.js --chrome <program> --page <directory> --runner <program>
 //                 --output <directory> [options]
@@ -15,7 +16,9 @@
 //   --page <directory>     what `build.sh web` wrote
 //   --runner <program>     the build of tools/render_test/main
 //   --output <directory>   where the views, the frames, the results and the images of
-//                          those that differ go, in place of an earlier run's
+//                          those that differ go, in a directory for each backend, in
+//                          place of an earlier run's
+//   --backend <name>       only what the page draws with webgpu, or with webgl2
 //   --filter <pattern>     only the views whose names match, and no further checks
 //   --gpu                  Chrome draws on the machine's GPU, not on SwiftShader, which it
 //                          bundles, so that the frames don't depend on the machine
@@ -33,7 +36,7 @@ import { launch } from "./browser.js";
 import { openFixtures } from "./fixtures.js";
 import { refetches } from "./interactions.js";
 import { renderNative, writeTest } from "./native.js";
-import { checkLostDevice, checkPanic, firstLines, load, webgpuAdapter } from "./page.js";
+import { checkLostDevice, checkPanic, firstLines, load, webgl2Renderer, webgpuAdapter } from "./page.js";
 import { startServer } from "./server.js";
 import { selectViews } from "./views.js";
 
@@ -43,6 +46,7 @@ const { values: options } = parseArgs({
     page: { type: "string" },
     runner: { type: "string" },
     output: { type: "string" },
+    backend: { type: "string" },
     filter: { type: "string", default: "" },
     gpu: { type: "boolean", default: false },
     verbose: { type: "boolean", default: false },
@@ -51,7 +55,11 @@ const { values: options } = parseArgs({
 for (const name of ["chrome", "page", "runner", "output"]) {
   if (!options[name]) throw new Error(`--${name} is missing (the comment at the top of check.js)`);
 }
-const output = resolve(options.output);
+const names = { webgpu: "WebGPU", webgl2: "WebGL2" };
+const backends = options.backend ? [options.backend] : Object.keys(names);
+if (!backends.every((backend) => backend in names)) {
+  throw new Error(`--backend is webgpu or webgl2, not ${options.backend}`);
+}
 
 // The render suites, whose tests the views are, and the directories of their fixtures, as
 // the suites' manifests name them.
@@ -65,31 +73,38 @@ const percent = (share) => (share === 0 ? "none" : `${(share * 100).toFixed(3)}%
 const fixtures = openFixtures(assets);
 const views = selectViews(options.filter, { suites, fixtures });
 const server = await startServer({ page: resolve(options.page), views, fixtures });
-let browser;
-try {
-  browser = await launch(options.chrome, { softwareGpu: !options.gpu, verbose: options.verbose });
-  process.exitCode = (await run({ browser, server })) ? 0 : 1;
-} catch (error) {
-  console.error(error.stack);
-  process.exitCode = 1;
-} finally {
+process.exitCode = 0;
+for (const backend of backends) {
+  let browser;
+  try {
+    browser = await launch(options.chrome, { backend, softwareGpu: !options.gpu, verbose: options.verbose });
+    const output = join(resolve(options.output), backend);
+    if (!(await run({ browser, server, backend, output }))) process.exitCode = 1;
+  } catch (error) {
+    console.error(error.stack);
+    process.exitCode = 1;
+  }
   await browser?.close();
-  server.close();
 }
+server.close();
 
 // Returns whether everything passed, after a last line that sums it up.
 async function run(context) {
-  const adapter = await webgpuAdapter(context);
-  console.log(`${browser.name}, whose WebGPU adapter is ${adapter ?? "missing"}`);
-  if (!adapter) throw new Error(`${browser.name} has no WebGPU`);
-  if (!options.gpu && !adapter.includes("swiftshader")) throw new Error("the adapter is not SwiftShader");
+  const { browser, backend } = context;
+  const gpu = await (backend === "webgpu" ? webgpuAdapter : webgl2Renderer)(context);
+  console.log(`${browser.name}, whose ${names[backend]} is ${gpu ?? "missing"}`);
+  if (!gpu) throw new Error(`${browser.name} has no ${names[backend]}`);
+  if (!options.gpu && !/swiftshader/i.test(gpu)) throw new Error("that is not SwiftShader");
 
   const { failures, compared, largest } = await compare(context);
   if (!options.filter) {
     const checks = [
       ["a panic", "the page stops and shows it", checkPanic],
-      ["a lost device", "the page loads again and draws the same frame, and stops at a second loss", checkLostDevice],
     ];
+    if (backend === "webgpu") {
+      const passes = "the page loads again and draws the same frame, and with WebGL2 after a second loss";
+      checks.push(["a lost device", passes, checkLostDevice]);
+    }
     for (const [name, passes, check] of checks) {
       const failure = await check(context, views[0]);
       console.log(`${name}: ${failure ?? passes}`);
@@ -101,7 +116,7 @@ async function run(context) {
   if (largest?.difference === 0) farthest = ", and no pixel differs";
   else if (largest) farthest = `, and at most ${percent(largest.difference)} of the pixels differ (${largest.name})`;
   console.log(
-    `${compared} views of ${views.length} compared${farthest}${failures.length > 0 ? `; ${failures.length} failures` : ""}`,
+    `${names[backend]}: ${compared} views of ${views.length} compared${farthest}${failures.length > 0 ? `; ${failures.length} failures` : ""}`,
   );
   return failures.length === 0;
 }
@@ -109,6 +124,7 @@ async function run(context) {
 // Loads every view, then compares the frames with the runner's renders. Resolves to what
 // failed, how many views were compared, and the one that differed most.
 async function compare(context) {
+  const { backend, output } = context;
   for (const directory of ["tests", "results"]) await rm(join(output, directory), { recursive: true, force: true });
   const failures = [];
   const written = [];
@@ -129,7 +145,7 @@ async function compare(context) {
       const [latitude, longitude, zoom, bearing, pitch] = camera;
       style = { ...style, center: [longitude, latitude], zoom, bearing, pitch };
     }
-    await writeTest(output, view.name, style, frame);
+    await writeTest(output, view.name, style, frame, view.allowed[backend]);
     written.push(view);
   }
   if (written.length === 0) return { failures, compared: 0 };
@@ -142,7 +158,7 @@ async function compare(context) {
   console.log(`\nthe page's frames against the runner's, in ${output}:`);
   let largest;
   let compared = 0;
-  for (const { name, allowed } of written) {
+  for (const { name, allowed: { [backend]: allowed } } of written) {
     const { status, difference, error } = results.get(name) ?? { error: "not rendered" };
     if (typeof difference !== "number") {
       console.log(`  ${name}: ${error}`);

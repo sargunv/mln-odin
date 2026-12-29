@@ -13,8 +13,9 @@ import { join } from "node:path";
 const ALLOWED = 0.001;
 
 // What a view's test, `id`, doesn't say: its `name`, where that isn't the test's
-// without its first directory, the camera and size, the share `allowed`, an `edit` of
-// the style, and the `interaction` (interactions.js) before its frame.
+// without its first directory, the camera and size, the share `allowed`, that of WebGL2's
+// frame where it is another, `allowedOnWebgl2`, an `edit` of the style, and the
+// `interaction` (interactions.js) before its frame.
 const VIEWS = [
   { id: "runtime/real-world/nepal" },
   { id: "runtime/real-world/norway" },
@@ -24,7 +25,10 @@ const VIEWS = [
   // A pass of depth alone, and a comparison sampler for the buildings' shadows.
   { id: "static/light-shadow-intensity/ground-and-roof" },
   { id: "static/raster-rotation/45" },
-  { id: "static/raster-masking/overlapping-vector" },
+  // Two edges of the fill run through the centers of a row of pixels, which SwiftShader's
+  // WebGL2 gives to the fill's other side than Metal, as OpenGL's rows go up. They are
+  // 0.27% of the pixels.
+  { id: "static/raster-masking/overlapping-vector", allowedOnWebgl2: 0.003 },
   { id: "static/hillshade-accent-color/default" },
   // SwiftShader antialiases the edges of the coastlines at zoom 1 in its own way, some
   // tenths of a percent of the pixels.
@@ -87,7 +91,7 @@ export function selectViews(filter, { suites, fixtures }) {
 const FOLLOWED = ["width", "height", "pixelRatio", "operations", "allowed", "description"];
 
 function load(entry, suites, fixtures) {
-  const { id, interaction, edit = (style) => style, allowed = ALLOWED } = entry;
+  const { id, interaction, edit = (style) => style, allowed = ALLOWED, allowedOnWebgl2 = allowed } = entry;
   const file = suites.map((suite) => join(suite, "tests", id, "style.json")).find((file) => existsSync(file));
   if (!file) throw new Error(`no suite has the test ${id}`);
   let style = JSON.parse(readFileSync(file, "utf8"));
@@ -111,7 +115,8 @@ function load(entry, suites, fixtures) {
     bearing: style.bearing ?? 0,
     pitch: style.pitch ?? 0,
     // The runner's map tilts as far as the page's (main_js.odin's `MAX_PITCH`).
-    metadata: { test: { width, height, pixelRatio: ratio, allowed, maxPitch: 85 } },
+    metadata: { test: { width, height, pixelRatio: ratio, maxPitch: 85 } },
   };
-  return { name: nameOf(entry), interaction, style, width, height, ratio, allowed };
+  const shares = { webgpu: allowed, webgl2: allowedOnWebgl2 };
+  return { name: nameOf(entry), interaction, style, width, height, ratio, allowed: shares };
 }

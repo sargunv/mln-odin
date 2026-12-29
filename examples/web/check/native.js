@@ -9,11 +9,13 @@ import { join } from "node:path";
 import { png } from "./png.js";
 
 // Writes the render test `name` into the suite `output`: `style`, and the page's frame,
-// `{ width, height, base64 }` of RGBA, as its expected image.
-export async function writeTest(output, name, style, { width, height, base64 }) {
+// `{ width, height, base64 }` of RGBA, as its expected image, of whose pixels the share
+// `allowed` may differ.
+export async function writeTest(output, name, style, { width, height, base64 }, allowed) {
   const directory = join(output, "tests", name);
   await mkdir(directory, { recursive: true });
-  await writeFile(join(directory, "style.json"), JSON.stringify(style, null, 1));
+  const test = { ...style, metadata: { test: { ...style.metadata.test, allowed } } };
+  await writeFile(join(directory, "style.json"), JSON.stringify(test, null, 1));
   await writeFile(join(directory, "expected.png"), png(width, height, Buffer.from(base64, "base64")));
 }
 

@@ -2,15 +2,18 @@
 
 import { startChrome } from "../../../tools/common/chrome.js";
 
-// Chrome on SwiftShader, which it bundles, for WebGPU and for compositing.
-const software = [
-  "--enable-unsafe-webgpu",
-  "--enable-features=Vulkan",
-  // On macOS Chrome's ANGLE has no Vulkan; Metal can present SwiftShader's frames there.
-  process.platform === "darwin" ? "--use-angle=metal" : "--use-angle=vulkan",
-  "--use-vulkan=swiftshader",
-  "--use-webgpu-adapter=swiftshader",
-];
+// Chrome on SwiftShader, which it bundles, for WebGPU or for WebGL2, and for compositing.
+const software = {
+  webgpu: [
+    "--enable-unsafe-webgpu",
+    "--enable-features=Vulkan",
+    // On macOS Chrome's ANGLE has no Vulkan; Metal can present SwiftShader's frames there.
+    process.platform === "darwin" ? "--use-angle=metal" : "--use-angle=vulkan",
+    "--use-vulkan=swiftshader",
+    "--use-webgpu-adapter=swiftshader",
+  ],
+  webgl2: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"],
+};
 // Chrome on the machine's GPU. A headless one on Linux draws with SwiftShader unless it
 // composites through Vulkan.
 const hardware = [
@@ -22,7 +25,7 @@ const hardware = [
 // rather than reaching the network.
 const offline = "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1";
 
-// Launches `chrome`, with WebGPU on SwiftShader or else on the machine's GPU, and
+// Launches `chrome`, with `backend` on SwiftShader or else on the machine's GPU, and
 // without a network. With `verbose`, prints the pages' and workers' consoles. Resolves to
 // its `name`, and
 //
@@ -31,8 +34,8 @@ const offline = "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1";
 // - `crashGpuProcess()`, after which every tab has lost its WebGPU devices and Chrome
 //   starts another process;
 // - `close()`.
-export async function launch(chrome, { softwareGpu, verbose }) {
-  const browser = await startChrome(chrome, [...(softwareGpu ? software : hardware), offline], { piped: true });
+export async function launch(chrome, { backend, softwareGpu, verbose }) {
+  const browser = await startChrome(chrome, [...(softwareGpu ? software[backend] : hardware), offline], { piped: true });
   const connection = new Connection(browser);
   try {
     const { product } = await connection.send("Browser.getVersion");

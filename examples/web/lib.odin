@@ -1,6 +1,6 @@
 // Package examples_web is a map in a web page, as a WebAssembly module that
-// draws with the browser's WebGPU. `build.sh web` builds the module and puts it
-// beside the page in one directory of static files.
+// draws with the browser's WebGPU, or in a build of its own with WebGL2. `build.sh web`
+// builds both and puts them beside the page in one directory of static files.
 //
 // The module runs in a Web Worker (page/map-worker.js), so the map's work never
 // holds up the page. main_js.odin is what that script calls: it starts the map

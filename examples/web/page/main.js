@@ -1,10 +1,13 @@
 // The page: starts the map's Web Worker on the canvas and forwards the canvas's input
 // to it, and has the style picker, the buttons and the camera in the URL.
 //
-// The URL's parameters: `style`, a key of styles.json or the URL of a style, `workers`,
-// how many Web Workers lay out tiles, and `debug`, which shows the frames' times. Its
-// hash is the camera (camera-hash.js). With `check`, the page is examples/web/check's to
-// drive, through `globalThis.mln`.
+// The URL's parameters: `style`, a key of styles.json or the URL of a style; `backend`,
+// what the map draws with, `webgpu`, the default where the browser has it, or `webgl2`;
+// `workers`, how many Web Workers lay out tiles; and `debug`, which shows the frames'
+// times. Its hash is the camera (camera-hash.js). With `check`, the page is
+// examples/web/check's to drive, through `globalThis.mln`.
+//
+// `backend` and `download`, the module's response, are index.html's.
 
 import { cameraFromHash, hashFromCamera } from "./camera-hash.js";
 import { wheelDelta } from "./wheel.js";
@@ -63,18 +66,25 @@ function stop(text) {
   unanswered.clear();
 }
 
-const NO_WEBGPU =
-  "This map draws with WebGPU, which this browser doesn't have or has turned off. " +
-  "Recent versions of Chrome, Edge, Safari and Firefox have it on most devices.";
+const NO_BACKEND =
+  "This map draws with WebGPU or WebGL2, and this browser has neither or has turned them off. " +
+  "Recent versions of Chrome, Edge, Safari and Firefox have one of them on most devices.";
 
-if (navigator.gpu && canvas.transferControlToOffscreen) {
+if (canvas.transferControlToOffscreen) {
   run().catch((error) => giveUp(`The map couldn't start: ${error.message}`));
 } else {
-  giveUp(NO_WEBGPU);
+  giveUp(NO_BACKEND);
+}
+
+// Loads the page again, to draw with WebGL2.
+function fallBack() {
+  const url = new URL(location.href);
+  url.searchParams.set("backend", "webgl2");
+  location.replace(url);
 }
 
 async function run() {
-  const compiling = WebAssembly.compileStreaming(fetch("map.wasm"));
+  const compiling = WebAssembly.compileStreaming(download);
   // Until it is awaited below, a failure of its own is not one of the page's.
   compiling.catch(() => {});
   const catalog = await (await fetch("styles.json")).json();
@@ -91,7 +101,7 @@ async function run() {
   const checked = parameters.has("check");
   const tileWorkers = parameters.has("workers") ? Number(parameters.get("workers")) : undefined;
   worker.postMessage(
-    { type: "start", compiled, canvas: offscreen, ...size, style, camera, measure, checked, tileWorkers },
+    { type: "start", backend, compiled, canvas: offscreen, ...size, style, camera, measure, checked, tileWorkers },
     [offscreen],
   );
   listen();
@@ -190,14 +200,17 @@ const received = {
   },
   failed({ reason, text }) {
     console.error(`The map failed: ${text}`);
-    if (reason === "unsupported") giveUp(`${NO_WEBGPU} (${text})`);
-    else if (reason === "lost" && firstLossInMinutes()) location.reload();
+    // A second loss counts as no working WebGPU.
+    if (reason === "lost" && firstLossInMinutes()) location.reload();
+    else if (reason !== "error" && backend === "webgpu") fallBack();
+    else if (reason === "unsupported") giveUp(`${NO_BACKEND} (${text})`);
     else giveUp(`The map stopped: ${text}`);
   },
 };
 
-// Whether the browser lost the GPU's device for the first time in a while: a page that
-// loads again then gets a new one, but one that is lost over and over is broken.
+// Whether the browser lost the WebGPU device or the WebGL2 context for the first time in a
+// while: a page that loads again then gets a new one, but one that is lost over and over is
+// broken.
 function firstLossInMinutes() {
   const last = Number(sessionStorage.getItem("lost"));
   sessionStorage.setItem("lost", Date.now());

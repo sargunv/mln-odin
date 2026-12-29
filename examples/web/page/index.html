@@ -4,12 +4,18 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>mln-odin</title>
-    <meta name="description" content="An experimental port of the MapLibre map renderer to the Odin language, in the browser with WebGPU." />
+    <meta name="description" content="An experimental port of the MapLibre map renderer to the Odin language, in the browser with WebGPU or WebGL2." />
     <link rel="icon" href="favicon.svg" />
     <link rel="stylesheet" href="page.css" />
     <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin />
     <link rel="preload" href="styles.json" as="fetch" crossorigin />
-    <link rel="preload" href="map.wasm" as="fetch" crossorigin />
+    <script>
+      // What the map draws with, and the download of the module that does, which starts
+      // here rather than once main.js has loaded.
+      const asked = new URLSearchParams(location.search).get("backend");
+      const backend = ["webgpu", "webgl2"].includes(asked) ? asked : navigator.gpu ? "webgpu" : "webgl2";
+      const download = fetch(backend === "webgpu" ? "map.wasm" : "map-webgl2.wasm");
+    </script>
     <script type="module" src="main.js"></script>
   </head>
   <body>
@@ -38,7 +44,7 @@
     </div>
 
     <p id="message" class="card" role="alert" hidden></p>
-    <noscript><p class="card message">The map needs JavaScript and WebGPU.</p></noscript>
+    <noscript><p class="card message">The map needs JavaScript, and WebGPU or WebGL2.</p></noscript>
     <p id="frames" class="card" hidden></p>
     <footer id="attribution" hidden></footer>
   </body>

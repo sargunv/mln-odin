@@ -10,6 +10,8 @@ const unused = new Proxy({}, { get: () => () => {} });
 
 serveTileWorkers(
   (compiled) =>
-    start(compiled, { imports: [engineImports, () => ({ mln_example_web: unused, mln_webgpu: unused })] }),
+    start(compiled, {
+      imports: [engineImports, () => ({ mln_example_web: unused, mln_webgpu: unused, mln_webgl2: unused })],
+    }),
   (module, session, dataCacheBytes) => module.exports.serve_tile_worker(session, dataCacheBytes),
 );

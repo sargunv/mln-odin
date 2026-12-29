@@ -10,7 +10,8 @@ isn't an official MapLibre project.
 
 **[Try it in your browser](https://sargunv.github.io/mln-odin/)**: a map with a
 choice of styles, drawn by this code as a WebAssembly module, 3 MB compressed. It
-needs WebGPU, and Chrome on a Mac is where it has been tested.
+draws with WebGPU, or with WebGL2 in a browser without it, and Chrome on a Mac is
+where it has been tested.
 
 AI coding agents (Claude) wrote the port under the owner's direction, and it is
 checked against mln-rs's own test suites.
@@ -32,9 +33,9 @@ as it does in Rust, the failures included:
 That is the gate on macOS. The other systems have less:
 
 - **Browsers.** The engine loads a map with its tiles, images and glyphs, and
-  draws it with WebGPU in a Web Worker, while others lay out its tiles. A browser
-  without WebGPU gets no map: there is no WebGL. The gate checks the WebGPU backend and some maps in a
-  headless Chrome ([Browsers](#browsers)).
+  draws it with WebGPU or WebGL2 in a Web Worker, while others lay out its tiles.
+  The gate checks both backends and some maps in a headless Chrome
+  ([Browsers](#browsers)).
 - **Linux**, on x86-64. Vulkan is the default. Maps load over HTTP with the
   system's libcurl, its fonts are found with fontconfig, and its ICU sorts and
   formats. Each loads as the program runs. Without one the log says so, and
@@ -131,6 +132,7 @@ names the directory `engine`. Each Rust crate is one package.
 | `tools/wgsl_test`                                    | none                                         | The compilation of every shader's WGSL in a browser                                                                                                       |
 | `tools/wasm_test`                                    | none                                         | The engine as a WebAssembly module, and its checks in Node.js and a browser                                                                               |
 | `tools/webgpu_test`                                  | none                                         | The WebGPU backend's checks as a WebAssembly module, and frames of maps, in a browser                                                                     |
+| `tools/webgl2_test`                                  | none                                         | The same for the OpenGL backend on a browser's WebGL2                                                                                                     |
 | `tools/image_diff`                                   | `tools/image-diff`                           | The render tests' image comparison                                                                                                                        |
 | `tools/bench`, `tools/bench_snapshot`                | `tools/bench`, `tools/bench-snapshot`        | The benchmarks, and the maker of their map data                                                                                                           |
 | `tools/c_abi_gen`, `style_codegen`, `unicode_tables` | the crates of the same names                 | Generators, below                                                                                                                                         |
@@ -197,11 +199,12 @@ The code keeps mln-rs's seams for others:
 
 - The engine draws through the `Gpu` interface of `gfx`, and only a file for
   each backend, `engine/target_backends_metal.odin`, `_vulkan.odin`, `_d3d12.odin`,
-  `_gl.odin` and `_webgpu_js.odin`, ties it to one. Defines turn them on:
+  `_gl.odin`, `_gl_js.odin` and `_webgpu_js.odin`, ties it to one. Defines turn them on:
   `MLN_ENGINE_METAL` and `MLN_ENGINE_WEBGPU`, on by default, `MLN_ENGINE_VULKAN`
   with `MLN_GFX_SPIRV`, on by default on Linux, Android and Windows,
   `MLN_ENGINE_D3D12` with `MLN_GFX_HLSL`, on by default on Windows, and
-  `MLN_ENGINE_GL` with `MLN_GFX_GLSL_ES`, on by default on Linux and Android.
+  `MLN_ENGINE_GL` with `MLN_GFX_GLSL_ES`, on by default on Linux and Android,
+  which in a browser is WebGL2.
   Shader programs have a source for each shading language. Metal's, Vulkan's,
   OpenGL's, WebGPU's and Direct3D 12's are filled in, and a build keeps the text
   of its own backends' (`gfx/config.odin`). Another backend is a package under
@@ -222,7 +225,7 @@ The code keeps mln-rs's seams for others:
   or platform checks its arguments and returns `MLN_STATUS_UNSUPPORTED`.
 
 Of mln-rs, this tree leaves out what [What works](#what-works) says is missing,
-OpenHarmony and FreeBSD; for browsers WebGL, the workers that lay out tiles
+OpenHarmony and FreeBSD; for browsers the workers that lay out tiles
 beside the map's own, `ffi/web-shaper`, WebAssembly plugins and the showcases on
 the page of `examples/web`; `tools/binary-size`; and the tests of unwinding and
 of what Rust's compiler refuses.
@@ -256,6 +259,7 @@ has. Its Python is `python3` there too.
 | `mise run wgsl-test`                     | Compiles every shader's WGSL in a headless Chrome's WebGPU                             |
 | `mise run wasm-test`                     | Runs the engine as a WebAssembly module, in Node.js and in a headless Chrome's worker  |
 | `mise run webgpu-test`                   | Runs the WebGPU backend's checks in a headless Chrome, and matches maps drawn there    |
+| `mise run webgl2-test`                   | Runs the OpenGL backend's checks on Chrome's WebGL2, and matches maps drawn there       |
 | `mise run web-check`                     | Compares maps that the web page draws there with this system's renders of them         |
 | `mise run wasm tools/wasm_test`          | Builds such a module and prints its sizes; `--release` optimizes it with `wasm-opt`    |
 | `mise run web`                           | Builds `examples/web`, a map in a web page, into `target/debug/web`                    |
@@ -357,6 +361,10 @@ const module = await start(fetch("app.wasm"), {
 });
 ```
 
+With `--webgl2` it builds `<name>-webgl2.wasm`, which draws with WebGL2 instead and
+takes the `webgl2Imports` of `backends/gl/webgl2.js`, so a browser loads the code and
+the shaders of one of the two.
+
 The program's `main` calls `mln_engine.web_start`, which sends the log to the
 console. The module has one thread. A context's pool and its requests run on
 that thread's event loop, in slices of some milliseconds
@@ -370,11 +378,12 @@ number formats, and the page's `online` and `offline` events. With
 `(module) => engineImports(module, { preloaded })` the engine takes responses that
 the page fetched ahead. Node.js has `fetch` and `Intl` alone.
 
-A map draws with WebGPU into a canvas (`mln_engine.device_surface_web_canvas`) or
-the app's own `GPUTexture`s (`mln_engine.borrowed_ring_webgpu`), which
-JavaScript passes as an index of `module.objects`. The browser gives a device
-only on a later turn of the event loop: `mln_engine.map_set_target_async` asks
-for it, and the app's animation frames then call `mln_engine.map_render`.
+A map draws into a canvas (`mln_engine.device_surface_web_canvas`) or the app's own
+`GPUTexture`s (`mln_engine.borrowed_ring_webgpu`) or `WebGLTexture`s
+(`mln_engine.borrowed_ring_gl`), which JavaScript passes as an index of
+`module.objects`. The browser gives a WebGPU device only on a later turn of the event
+loop, and restores a lost WebGL2 context on one: `mln_engine.map_set_target_async`
+waits for it, and the app's animation frames then call `mln_engine.map_render`.
 
 Tile workers lay out a map's tiles in Web Workers, each with an instance of the
 module and its own memory, so that the map's thread goes on drawing. The app has the
@@ -404,10 +413,11 @@ into `target/release/web`, static files that any server can serve:
 python3 -m http.server --directory target/release/web
 ```
 
-Its URL takes `style=<a key of styles.json, or a style's URL>`, `debug` to show how
-long the frames take, `workers=<n>` for another number of tile workers, and the camera,
-`#zoom/latitude/longitude[/bearing/pitch]`. A browser without WebGPU gets a message
-instead of the map. The module runs in a Web Worker, which starts the tile workers.
+Its URL takes `style=<a key of styles.json, or a style's URL>`, `backend=webgpu` or
+`webgl2`, `debug` to show how long the frames take, `workers=<n>` for another number of
+tile workers, and the camera, `#zoom/latitude/longitude[/bearing/pitch]`. It draws with
+WebGL2 where the browser has no WebGPU, or loses its device twice within a minute. The
+module runs in a Web Worker, which starts the tile workers.
 `.github/workflows/pages.yml` deploys the page to
 [GitHub Pages](https://sargunv.github.io/mln-odin/).
 
@@ -416,8 +426,10 @@ loads views of the render suite without a network, reads each frame back in the 
 has the suite's runner compare it with its own render: on a Mac, Chrome's WebGPU with this
 library's Metal. Two of the views drag and pinch the map first. Chrome draws with
 SwiftShader, its software renderer, whose edges and shadows differ in a few pixels; with
-`--gpu` it draws on the machine's GPU. The check also has the module panic, which the page
-must show, and Chrome's GPU process crash, after which it must load again.
+`--gpu` it draws on the machine's GPU. The page draws every view with WebGPU and then with
+WebGL2, or with `--backend` with one of them. The check also has the module panic, which
+the page must show, and with WebGPU Chrome's GPU process crash, after which the page must
+load again, and after a second crash draw with WebGL2.
 
 ## The C library
 
