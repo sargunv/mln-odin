@@ -32,6 +32,13 @@ library_symbol :: proc(library: Library, name: string) -> (address: rawptr, prob
 	return address, problem
 }
 
+// The path of the loaded library that `address` lies in, in temp memory; false
+// where it lies in none, and always on Windows.
+@(require_results)
+library_path_of :: proc(address: rawptr) -> (path: string, ok: bool) {
+	return "", false
+}
+
 @(private = "file", require_results)
 last_library_error :: proc() -> string {
 	code := i32(last_errno())

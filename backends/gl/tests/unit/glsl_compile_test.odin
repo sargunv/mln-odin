@@ -326,10 +326,11 @@ tests__glsl_compile_test__every_program_links_and_matches_its_tables_on_desktop_
 port__tests__glsl_compile_test__every_plugins_program_links_and_matches_its_tables :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	programs := plugins(t)
-	for api in Api {
+	for api in mln_gl.Api {
 		gl_context, ok := headless_context(t, api)
 		if !ok do continue
 		defer headless_context_destroy(&gl_context)
+		gl_context.gl = mln_gl.shared_context_gl(&gl_context.shared)
 		linked := 0
 		for program in programs {
 			for &variant in variants(t, program, plugin_projections()) {
@@ -340,10 +341,11 @@ port__tests__glsl_compile_test__every_plugins_program_links_and_matches_its_tabl
 	}
 }
 
-every_program_links_and_matches_its_tables :: proc(t: ^testing.T, api: Api) {
+every_program_links_and_matches_its_tables :: proc(t: ^testing.T, api: mln_gl.Api) {
 	gl_context, ok := headless_context(t, api)
 	if !ok do return
 	defer headless_context_destroy(&gl_context)
+	gl_context.gl = mln_gl.shared_context_gl(&gl_context.shared)
 	version := string(gl_context.GetString(gl.VERSION))
 	testing.expect_value(t, strings.contains(version, "OpenGL ES"), api == .Gles)
 	programs := glsl_es_programs()

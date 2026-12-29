@@ -563,7 +563,7 @@
     "kind": "backend",
     "layer": 3,
     "rust_sources": ["crates/backends/gl (mln_gl)"],
-    "depends_on": ["gfx"]
+    "depends_on": ["gfx", "support", "sys/platform"]
   },
   {
     "dir": "backends/metal",
@@ -1478,7 +1478,7 @@
     "dir": "backends/gl/tests/unit",
     "kind": "backend",
     "layer": 8,
-    "depends_on": ["backends/gl", "builtins", "engine", "gfx", "support/testkit", "tools/plugin_programs"],
+    "depends_on": ["backends/gl", "builtins", "engine", "gfx", "support", "support/testkit", "tools/plugin_programs"],
     "test_only": ["support/testkit"]
   },
   {

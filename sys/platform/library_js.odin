@@ -20,3 +20,9 @@ library_close :: proc(library: Library) {
 library_symbol :: proc(library: Library, name: string) -> (address: rawptr, problem: string) {
 	return nil, NO_LIBRARIES
 }
+
+// The path of the loaded library that `address` lies in: none in a page.
+@(require_results)
+library_path_of :: proc(address: rawptr) -> (path: string, ok: bool) {
+	return "", false
+}

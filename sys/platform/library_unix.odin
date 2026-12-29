@@ -39,6 +39,39 @@ library_symbol :: proc(library: Library, name: string) -> (address: rawptr, prob
 	return address, problem
 }
 
+// The path of the loaded library that `address` lies in, in temp memory; false
+// where it lies in none.
+@(require_results)
+library_path_of :: proc(address: rawptr) -> (path: string, ok: bool) {
+	info: Dl_Info
+	if dladdr(address, &info) == 0 || info.fname == nil {
+		return "", false
+	}
+	return strings.clone(string(info.fname), context.temp_allocator), true
+}
+
+// `Dl_info`.
+@(private = "file")
+Dl_Info :: struct {
+	fname: cstring,
+	fbase: rawptr,
+	sname: cstring,
+	saddr: rawptr,
+}
+
+when ODIN_OS == .Darwin {
+	foreign import lib "system:System"
+} else when ODIN_OS == .Linux {
+	foreign import lib "system:dl"
+} else {
+	foreign import lib "system:c"
+}
+
+@(private = "file")
+foreign lib {
+	dladdr :: proc(address: rawptr, info: ^Dl_Info) -> i32 ---
+}
+
 @(private = "file")
 last_library_error :: proc() -> string {
 	return strings.clone(string(posix.dlerror()), context.temp_allocator)
