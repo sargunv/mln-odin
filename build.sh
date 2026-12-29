@@ -223,7 +223,7 @@ package_defines() {
 	# leave out, and no other language's.
 	plugins/*/*) ;;
 	plugins/* | examples/custom_layer)
-		[ -n "$apple" ] || echo "MLN_GFX_MSL=true MLN_GFX_SPIRV=false MLN_GFX_HLSL=false"
+		[ -n "$apple" ] || echo "MLN_GFX_MSL=true MLN_GFX_SPIRV=false MLN_GFX_HLSL=false MLN_GFX_GLSL_ES=false"
 		;;
 	engine | builtins) [ -n "$apple" ] || echo "MLN_GFX_MSL=true" ;;
 	tools/render_test | tools/render_test/*) echo "MLN_TESTING=true MLN_ENGINE_VULKAN=true MLN_GFX_SPIRV=true" ;;

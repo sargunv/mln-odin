@@ -148,6 +148,9 @@ port__suite__arguments_follow_the_environment :: proc(t: ^testing.T) {
 	expect_arguments(t, "macos-wgpu.json 0", "MLN_RENDER_BACKEND=other", "MLN_RENDER_TEST_JOBS=0")
 
 	// No number of jobs.
+	if !testkit.require_service(t, testkit.HAS_THREAD_END, "the message of a panic") {
+		return
+	}
 	run, ok := testkit.child_run(
 		t,
 		{"port__suite__arguments_follow_the_environment"},
