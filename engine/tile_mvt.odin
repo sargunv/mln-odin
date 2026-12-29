@@ -785,6 +785,148 @@ mvt_feature_properties :: proc(self: ^Mvt_Feature, allocator := context.allocato
 	return properties
 }
 
+// An MVT layer's property tables, owned by the tiles cut from it. Lives only
+// behind its refcount. Crosses threads.
+@(private)
+Mvt_Dictionary :: struct {
+	using arc:          support.Arc,
+	keys:               []string, // Owned; each borrowed: valid while `texts` lives.
+	// Numbers, booleans and nulls, or strings borrowed from `texts`.
+	values:             []mln_style.Feature_Value, // Owned.
+	texts:              []u8, // Owned.
+	contents_allocator: runtime.Allocator,
+}
+
+@(private = "file")
+mvt_dictionary_destroy :: proc(self: ^Mvt_Dictionary) {
+	delete(self.keys, self.contents_allocator)
+	delete(self.values, self.contents_allocator)
+	delete(self.texts, self.contents_allocator)
+}
+
+// Copies the tables of `layer`. Returns memory from `allocator`; free it with
+// `support.arc_release`.
+@(private = "file", require_results)
+mvt_dictionary_create :: proc(layer: ^fast_mvt.Mvt_Lazy_Layer, allocator := context.allocator) -> ^Mvt_Dictionary {
+	keep :: proc(rest: ^[]u8, text: string) -> string {
+		kept := rest[:copy(rest^, text)]
+		rest^ = rest[len(kept):]
+		return string(kept)
+	}
+	size := 0
+	for key in layer.keys {
+		size += len(key)
+	}
+	for value in layer.values {
+		size += len(value.(string) or_else "")
+	}
+	dictionary := Mvt_Dictionary {
+		keys               = make([]string, len(layer.keys), allocator),
+		values             = make([]mln_style.Feature_Value, len(layer.values), allocator),
+		texts              = make([]u8, size, allocator),
+		contents_allocator = allocator,
+	}
+	rest := dictionary.texts
+	for key, i in layer.keys {
+		dictionary.keys[i] = keep(&rest, key)
+	}
+	for value, i in layer.values {
+		if text, is_text := value.(string); is_text {
+			dictionary.values[i] = keep(&rest, text)
+		} else {
+			dictionary.values[i] = mln_style.feature_value_from_value_ref(to_value_ref(value), allocator)
+		}
+	}
+	return support.arc_create(dictionary, mvt_dictionary_destroy, allocator)
+}
+
+// A feature's checked key and value indices in its layer's dictionary, in key
+// order with only the first tag for each name. Free it with `mvt_tags_destroy`.
+@(private)
+Mvt_Tags :: struct {
+	dictionary: ^Mvt_Dictionary, // Strong.
+	indices:    [][2]u32, // Owned.
+}
+
+// `allocator` is the one that made the tags.
+@(private)
+mvt_tags_destroy :: proc(self: ^Mvt_Tags, allocator := context.allocator) {
+	support.arc_release(self.dictionary)
+	delete(self.indices, allocator)
+	self^ = {}
+}
+
+// The value of `key`, or nil. Borrowed: valid while the tags live.
+@(private, require_results)
+mvt_tags_get :: proc(self: ^Mvt_Tags, key: string) -> ^mln_style.Feature_Value {
+	Search :: struct {
+		keys: []string,
+		key:  string,
+	}
+	search := Search{self.dictionary.keys, key}
+	at, found := slice.binary_search_by(self.indices, search, proc(tag: [2]u32, search: Search) -> slice.Ordering {
+		return slice.cmp(search.keys[tag[0]], search.key)
+	})
+	return &self.dictionary.values[self.indices[at][1]] if found else nil
+}
+
+// Every property. Returns memory from `allocator`; free it with
+// `mln_style.sorted_map_destroy`.
+@(private, require_results)
+mvt_tags_properties :: proc(self: ^Mvt_Tags, allocator := context.allocator) -> mln_style.Property_Map {
+	properties := mln_style.value_object_make(allocator)
+	reserve(&properties.keys, len(self.indices))
+	reserve(&properties.values, len(self.indices))
+	for tag in self.indices {
+		mln_style.sorted_map_insert(
+			&properties,
+			strings.clone(self.dictionary.keys[tag[0]], allocator),
+			mln_style.feature_value_clone(&self.dictionary.values[tag[1]], allocator),
+		)
+	}
+	return properties
+}
+
+// The tags to keep past this layer's lifetime. `dictionary` is shared by the
+// features of this layer only: nil before the first, which makes it, and the
+// caller's to release. Returns memory from `allocator`; free it with
+// `mvt_tags_destroy`.
+@(private, require_results)
+mvt_feature_owned_tags :: proc(
+	self: ^Mvt_Feature,
+	dictionary: ^^Mvt_Dictionary,
+	allocator := context.allocator,
+) -> Mvt_Tags {
+	Tag :: struct {
+		name:    string,
+		indices: [2]u32,
+	}
+	if dictionary^ == nil {
+		dictionary^ = mvt_dictionary_create(self.layer, allocator)
+	}
+	runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD(ignore = allocator == context.temp_allocator)
+	it := fast_mvt.mvt_lazy_feature_tags(&self.feature)
+	tags := make([dynamic]Tag, 0, it.remaining / 2, context.temp_allocator)
+	for key in fast_mvt.packed_u32_next(&it) {
+		value := fast_mvt.packed_u32_next(&it) or_break
+		append(&tags, Tag{dictionary^.keys[key], {key, value}})
+	}
+	// Stable, so the first of a repeated key stays first and is kept.
+	slice.sort_by(tags[:], proc(a, b: Tag) -> bool {return a.name < b.name})
+	kept := 0
+	for tag in tags {
+		if kept == 0 || tag.name != tags[kept - 1].name {
+			tags[kept] = tag
+			kept += 1
+		}
+	}
+	indices := make([][2]u32, kept, allocator)
+	for tag, i in tags[:kept] {
+		indices[i] = tag.indices
+	}
+	return {dictionary = support.arc_clone(dictionary^), indices = indices}
+}
+
 // The geometry, scaled to `mln_style.EXTENT`. Version 1 polygons go
 // through `fixup_polygons`. Returns memory from `allocator`; free it with
 // `mln_style.tile_feature_geometry_collection_destroy`.

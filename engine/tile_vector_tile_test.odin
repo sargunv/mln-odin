@@ -315,6 +315,39 @@ tile__vector_tile_test__malformed_tags_are_the_feature_error :: proc(t: ^testing
 }
 
 @(test)
+tile__vector_tile_test__a_cut_feature_keeps_the_first_tag_even_when_the_key_table_repeats_a_name :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	data := mvt_data(tile_with_keys_and_tags({"k", "k"}, {1, 1, 0, 0}))
+	cut, is_deeper := cut_of({1, 0, 0}, 0)
+	testing.expect(t, is_deeper)
+	ancestor := support.arc_create(ancestor_make(data), ancestor_destroy)
+	tile := Tile_Tile_Data(support.arc_create(cut_data_make(ancestor, cut), cut_data_destroy))
+	defer tile_tile_data_destroy(&tile)
+	layer, ok := expect_layer(t, &tile, "l")
+	defer tile_layer_destroy(&layer)
+	if !ok {
+		return
+	}
+	feature, err := tile_layer_feature(&layer, 0)
+	defer tile_data_feature_destroy(&feature)
+	if !testing.expect(t, err == nil) {
+		return
+	}
+	first := mln_style.Feature_Value("w")
+	expect_property(t, &feature, "k", "w")
+	view := &feature.geometry_tile_feature
+	value, found := mln_style.sorted_map_get(mln_style.geometry_tile_feature_properties(view), "k")
+	testing.expect(t, found && mln_style.feature_value_equal(value, &first))
+	owned := mln_style.geometry_tile_feature_own_properties(view)
+	defer mln_style.sorted_map_destroy(&owned)
+	testing.expect_value(t, mln_style.sorted_map_len(&owned), 1)
+	value, found = mln_style.sorted_map_get(&owned, "k")
+	testing.expect(t, found && mln_style.feature_value_equal(value, &first))
+}
+
+@(test)
 tile__vector_tile_test__repeated_key_keeps_its_first_value :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	data := mvt_data(tile_with_tags({0, 1, 0, 0}))

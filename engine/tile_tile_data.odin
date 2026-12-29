@@ -1022,7 +1022,11 @@ tile_data_feature_own_properties :: proc(
 		return mvt_feature_properties(&v.feature, allocator)
 	case Tile_Data_Feature_Mlt:
 		return mlt_feature_properties(&v.feature, allocator)
-	case Tile_Data_Feature_Features, Tile_Data_Feature_Cut, Tile_Data_Feature_Transformed:
+	case Tile_Data_Feature_Cut:
+		return mln_style.geometry_tile_feature_own_properties(&v.feature.geometry_tile_feature, allocator)
+	case Tile_Data_Feature_Transformed:
+		return mln_style.geometry_tile_feature_own_properties(&v.feature.geometry_tile_feature, allocator)
+	case Tile_Data_Feature_Features:
 	}
 	return mln_style.value_object_clone(tile_data_feature_properties(f), allocator)
 }

@@ -367,13 +367,80 @@ ancestor_layer_destroy :: proc(self: ^Ancestor_Layer) {
 	support.destroy_list(&self.features, ancestor_feature_destroy, self.contents_allocator)
 }
 
+// The properties of an ancestor's feature, which the features cut from it
+// share. Lives only behind its refcount. Crosses threads.
+@(private)
+Cut_Properties :: struct {
+	using arc:          support.Arc,
+	properties:         union #no_nil {
+		Mvt_Tags, // Owned.
+		mln_style.Property_Map, // Owned.
+	},
+	contents_allocator: runtime.Allocator,
+}
+
+@(private = "file")
+cut_properties_destroy :: proc(self: ^Cut_Properties) {
+	switch &properties in self.properties {
+	case Mvt_Tags:
+		mvt_tags_destroy(&properties, self.contents_allocator)
+	case mln_style.Property_Map:
+		mln_style.sorted_map_destroy(&properties)
+	}
+}
+
+// The value of `key`; not ok for none or a null value. Borrowed: valid while
+// the properties live.
+@(private = "file")
+cut_properties_value_ref :: proc(self: ^Cut_Properties, key: string) -> (value: mln_style.Value_Ref, ok: bool) {
+	property: ^mln_style.Feature_Value
+	switch &properties in self.properties {
+	case Mvt_Tags:
+		property = mvt_tags_get(&properties, key)
+	case mln_style.Property_Map:
+		property = mln_style.sorted_map_get(&properties, key) or_else nil
+	}
+	if property == nil {
+		return {}, false
+	}
+	if _, is_null := property.(mln_style.Feature_Value_Null); is_null {
+		return {}, false
+	}
+	return mln_style.value_ref_from_value(property), true
+}
+
+// Every property: borrowed, valid while `self` lives, or in temp memory.
+@(private = "file", require_results)
+cut_properties_all :: proc(self: ^Cut_Properties) -> ^mln_style.Property_Map {
+	switch &properties in self.properties {
+	case Mvt_Tags:
+		return new_clone(mvt_tags_properties(&properties, context.temp_allocator), context.temp_allocator)
+	case mln_style.Property_Map:
+		return &properties
+	}
+	return nil
+}
+
+// Every property. Returns memory from `allocator`; free it with
+// `mln_style.sorted_map_destroy`.
+@(private = "file", require_results)
+cut_properties_own_all :: proc(self: ^Cut_Properties, allocator: runtime.Allocator) -> mln_style.Property_Map {
+	switch &properties in self.properties {
+	case Mvt_Tags:
+		return mvt_tags_properties(&properties, allocator)
+	case mln_style.Property_Map:
+		return mln_style.value_object_clone(&properties, allocator)
+	}
+	return {}
+}
+
 // A feature of an ancestor's layer, and where it lies. Read it as a
 // `mln_style.Geometry_Tile_Feature`: `&feature.geometry_tile_feature`.
 Ancestor_Feature :: struct {
 	geometry_tile_feature: mln_style.Geometry_Tile_Feature,
 	kind:                  mln_style.Feature_Type,
 	id:                    mln_style.Identifier, // Owned.
-	properties:            ^mln_style.Shared_Property_Map, // Strong.
+	properties:            ^Cut_Properties, // Strong.
 	geometry:              mln_style.Tile_Feature_Geometry_Collection, // Owned.
 	// nil for a feature without points.
 	bounds:                Maybe(Cut_Bounds),
@@ -453,6 +520,7 @@ ancestor_layer_decode :: proc(
 	decode_feature :: proc(
 		layer: ^Tile_Layer,
 		index: int,
+		dictionary: ^^Mvt_Dictionary,
 		allocator: runtime.Allocator,
 	) -> (
 		decoded: Ancestor_Feature,
@@ -464,19 +532,26 @@ ancestor_layer_decode :: proc(
 		geometry := mln_style.tile_feature_geometry_collection_clone(borrowed, allocator)
 		view := &feature.geometry_tile_feature
 		bounds, has_points := cut_bounds_of(&geometry)
+		properties := Cut_Properties {
+			contents_allocator = allocator,
+		}
+		if mvt, is_mvt := &feature.variant.(Tile_Data_Feature_Mvt); is_mvt {
+			properties.properties = mvt_feature_owned_tags(&mvt.feature, dictionary, allocator)
+		} else {
+			properties.properties = mln_style.geometry_tile_feature_own_properties(view, allocator)
+		}
 		return Ancestor_Feature {
 				geometry_tile_feature = {vtable = &ancestor_feature_vtable},
 				kind = mln_style.geometry_tile_feature_feature_type(view),
 				id = mln_style.geometry_tile_feature_id(view, allocator),
-				properties = mln_style.shared_property_map_create(
-					mln_style.geometry_tile_feature_own_properties(view, allocator),
-					allocator,
-				),
+				properties = support.arc_create(properties, cut_properties_destroy, allocator),
 				bounds = bounds if has_points else nil,
 				geometry = geometry,
 			},
 			nil
 	}
+	dictionary: ^Mvt_Dictionary // Strong. nil until an MVT feature needs it.
+	defer support.arc_release(dictionary)
 	count := tile_layer_len(layer)
 	features := make([dynamic]Ancestor_Feature, 0, count, allocator)
 	for index in 0 ..< count {
@@ -486,7 +561,7 @@ ancestor_layer_decode :: proc(
 		if allocator != context.temp_allocator {
 			temp = runtime.default_temp_allocator_temp_begin()
 		}
-		feature, feature_err := decode_feature(layer, index, allocator)
+		feature, feature_err := decode_feature(layer, index, &dictionary, allocator)
 		if feature_err != nil {
 			if temp.arena != nil {
 				runtime.arena_temp_ignore(temp)
@@ -533,11 +608,12 @@ shared_ancestor_read :: proc(r: ^mln_wire.Reader) -> (value: ^Ancestor, ok: bool
 
 @(private = "file", rodata)
 ancestor_feature_vtable := mln_style.Geometry_Tile_Feature_VTable {
-	feature_type = ancestor_feature_feature_type,
-	value_ref    = ancestor_feature_value_ref,
-	properties   = ancestor_feature_properties,
-	id           = ancestor_feature_id,
-	geometries   = ancestor_feature_geometries,
+	feature_type   = ancestor_feature_feature_type,
+	value_ref      = ancestor_feature_value_ref,
+	properties     = ancestor_feature_properties,
+	own_properties = ancestor_feature_own_properties,
+	id             = ancestor_feature_id,
+	geometries     = ancestor_feature_geometries,
 }
 
 @(private = "file")
@@ -553,28 +629,20 @@ ancestor_feature_value_ref :: proc(
 	value: mln_style.Value_Ref,
 	ok: bool,
 ) {
-	return property_value_ref(container_of(f, Ancestor_Feature, "geometry_tile_feature").properties, key)
-}
-
-// The value of `key` in `properties`; not ok for none or a null value.
-@(private = "file")
-property_value_ref :: proc(
-	properties: ^mln_style.Shared_Property_Map,
-	key: string,
-) -> (
-	value: mln_style.Value_Ref,
-	ok: bool,
-) {
-	property := mln_style.sorted_map_get(&properties.property_map, key) or_return
-	if _, is_null := property.(mln_style.Feature_Value_Null); is_null {
-		return {}, false
-	}
-	return mln_style.value_ref_from_value(property), true
+	return cut_properties_value_ref(container_of(f, Ancestor_Feature, "geometry_tile_feature").properties, key)
 }
 
 @(private = "file")
 ancestor_feature_properties :: proc(f: ^mln_style.Geometry_Tile_Feature) -> ^mln_style.Property_Map {
-	return &container_of(f, Ancestor_Feature, "geometry_tile_feature").properties.property_map
+	return cut_properties_all(container_of(f, Ancestor_Feature, "geometry_tile_feature").properties)
+}
+
+@(private = "file")
+ancestor_feature_own_properties :: proc(
+	f: ^mln_style.Geometry_Tile_Feature,
+	allocator: runtime.Allocator,
+) -> mln_style.Property_Map {
+	return cut_properties_own_all(container_of(f, Ancestor_Feature, "geometry_tile_feature").properties, allocator)
 }
 
 @(private = "file")
@@ -750,7 +818,7 @@ Cut_Feature :: struct {
 	kind:                  mln_style.Feature_Type,
 	id:                    mln_style.Identifier, // Owned.
 	// Shared with the ancestor's feature.
-	properties:            ^mln_style.Shared_Property_Map, // Strong.
+	properties:            ^Cut_Properties, // Strong.
 	geometry:              mln_style.Tile_Feature_Geometry_Collection, // Owned.
 	// The feature's index in its ancestor's layer.
 	ancestor_index:        int,
@@ -768,11 +836,12 @@ cut_feature_destroy :: proc(self: ^Cut_Feature, allocator := context.allocator) 
 
 @(private = "file", rodata)
 cut_feature_vtable := mln_style.Geometry_Tile_Feature_VTable {
-	feature_type = cut_feature_feature_type,
-	value_ref    = cut_feature_value_ref,
-	properties   = cut_feature_properties,
-	id           = cut_feature_id,
-	geometries   = cut_feature_geometries,
+	feature_type   = cut_feature_feature_type,
+	value_ref      = cut_feature_value_ref,
+	properties     = cut_feature_properties,
+	own_properties = cut_feature_own_properties,
+	id             = cut_feature_id,
+	geometries     = cut_feature_geometries,
 }
 
 @(private = "file")
@@ -788,12 +857,20 @@ cut_feature_value_ref :: proc(
 	value: mln_style.Value_Ref,
 	ok: bool,
 ) {
-	return property_value_ref(container_of(f, Cut_Feature, "geometry_tile_feature").properties, key)
+	return cut_properties_value_ref(container_of(f, Cut_Feature, "geometry_tile_feature").properties, key)
 }
 
 @(private = "file")
 cut_feature_properties :: proc(f: ^mln_style.Geometry_Tile_Feature) -> ^mln_style.Property_Map {
-	return &container_of(f, Cut_Feature, "geometry_tile_feature").properties.property_map
+	return cut_properties_all(container_of(f, Cut_Feature, "geometry_tile_feature").properties)
+}
+
+@(private = "file")
+cut_feature_own_properties :: proc(
+	f: ^mln_style.Geometry_Tile_Feature,
+	allocator: runtime.Allocator,
+) -> mln_style.Property_Map {
+	return cut_properties_own_all(container_of(f, Cut_Feature, "geometry_tile_feature").properties, allocator)
 }
 
 @(private = "file")
