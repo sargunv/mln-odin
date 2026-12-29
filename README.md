@@ -79,6 +79,7 @@ names the directory `engine`. Each Rust crate is one package.
 | `wire`                                               | `crates/core/wire`                           | The binary encoding of values that cross to workers and plugins                                                                                           |
 | `gfx`                                                | `crates/core/gfx`                            | The GPU interface that the engine draws through                                                                                                           |
 | `backends/metal`                                     | `crates/backends/metal`                      | That interface on Metal                                                                                                                                   |
+| `backends/vulkan`                                    | `crates/backends/vulkan`                     | That interface on Vulkan, in progress: so far the device, its memory and images                                                                           |
 | `plugin_sdk`                                         | `crates/plugin-sdk`                          | What a plugin is written against                                                                                                                          |
 | `plugins/*`                                          | `crates/plugins/*`                           | The plugins, one package each                                                                                                                             |
 | `ffi/runtime`                                        | `ffi/runtime`                                | Maps, sessions and frame pacing behind thread-safe handles                                                                                                |
@@ -104,7 +105,7 @@ files, in `licenses/<crate>/` where it has code from more than one. The second
 table of `rust_files.tsv` lists the crates, their versions and those files.
 
 A package imports only packages below it. From the bottom: `support`, `sys` and
-`third_party`; `wire`, `gfx` and `plugin_sdk`; `style`, `backends/metal` and
+`third_party`; `wire`, `gfx` and `plugin_sdk`; `style`, `backends/*` and
 `ffi/plugin_abi`; `engine`; `builtins`; `facade` and `ffi/runtime`; `ffi/c`, the
 examples and the suites' runners. A plugin imports `plugin_sdk` and none of the
 renderer's packages, which only its tests use. [`packages.json`](packages.json)

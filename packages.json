@@ -514,6 +514,19 @@
     "test_only": ["support/testkit"]
   },
   {
+    "dir": "backends/vulkan",
+    "kind": "backend",
+    "layer": 3,
+    "rust_sources": ["crates/backends/vulkan (mln_vulkan)"],
+    "depends_on": [
+      "gfx",
+      "support",
+      "support/testkit",
+      "third_party/gpu_allocator"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
     "dir": "ffi/plugin_abi",
     "kind": "ffi",
     "layer": 3,
