@@ -9,7 +9,6 @@ import "core:bytes"
 import "core:io"
 import "core:os"
 import "core:strings"
-import "core:sys/posix"
 import "core:testing"
 import "mln:support/testkit"
 
@@ -46,9 +45,11 @@ failing_destroy :: proc(self: ^Failing) {
 // The error of a read past the first `good` bytes, whose text is `UNREADABLE`.
 // An `os.Error` carries no text of its own, so it is an error of the OS.
 @(private = "file")
-UNREADABLE_ERROR :: os.Platform_Error(posix.Errno.EIO)
+UNREADABLE_ERROR :: os.Platform_Error(1117 when ODIN_OS == .Windows else 5) // `ERROR_IO_DEVICE`, `EIO`
 @(private = "file")
-UNREADABLE :: "Input/output error (os error 5)"
+UNREADABLE ::
+	"The request could not be performed because of an I/O device error. (os error 1117)" when ODIN_OS ==
+	.Windows else "Input/output error (os error 5)"
 
 @(private = "file")
 failing_read :: proc(self: ^Failing, buffer: []u8) -> (n: int, err: os.Error) {

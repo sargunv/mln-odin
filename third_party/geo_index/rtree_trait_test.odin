@@ -8,11 +8,11 @@ import "core:os"
 import "core:slice"
 import "core:strconv"
 import "core:strings"
-import "core:sys/posix"
 import "core:testing"
 
 import "mln:support"
 import "mln:support/testkit"
+import "mln:sys/platform"
 
 @(test)
 port__rtree__builder__test__does_not_panic_length_1_tree :: proc(t: ^testing.T) {
@@ -111,10 +111,6 @@ port__rtree__index__tests__quicksort_should_not_stackoverflow_with_large_input :
 	probe := Overflow_Probe {
 		ctx = context,
 	}
-	attr: posix.pthread_attr_t
-	testing.expect_value(t, posix.pthread_attr_init(&attr), posix.Errno.NONE)
-	testing.expect_value(t, posix.pthread_attr_setstacksize(&attr, 512 * 1024), posix.Errno.NONE) // 512 KB
-	thread: posix.pthread_t
 	run :: proc "c" (arg: rawptr) -> rawptr {
 		probe := (^Overflow_Probe)(arg)
 		context = probe.ctx
@@ -140,9 +136,9 @@ port__rtree__index__tests__quicksort_should_not_stackoverflow_with_large_input :
 		delete(results, context.allocator)
 		return nil
 	}
-	testing.expect_value(t, posix.pthread_create(&thread, &attr, run, &probe), posix.Errno.NONE)
-	testing.expect_value(t, posix.pthread_join(thread), posix.Errno.NONE)
-	posix.pthread_attr_destroy(&attr)
+	thread, started := platform.thread_start(512 * 1024, run, &probe) // 512 KB
+	testing.expect_value(t, started, platform.NO_ERROR)
+	testing.expect_value(t, platform.thread_join(thread), platform.NO_ERROR)
 
 	testing.expect_value(t, probe.err, nil)
 	testing.expectf(

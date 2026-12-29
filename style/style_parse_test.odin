@@ -7,10 +7,10 @@ import "core:fmt"
 import "core:os"
 import "core:slice"
 import "core:strings"
-import "core:sys/posix"
 import "core:testing"
 import "mln:support"
 import "mln:support/testkit"
+import "mln:sys/platform"
 import serde_json "mln:third_party/serde_json"
 
 // The fixtures' directory, `testdata/style_parser` of crates/core/style. Temp
@@ -464,13 +464,9 @@ style__parse__tests__deepest_admitted_style_parses_on_a_1_mib_stack :: proc(t: ^
 		ctx  = context,
 		json = nested_style(depth),
 	}
-	attr: posix.pthread_attr_t
-	testing.expect_value(t, posix.pthread_attr_init(&attr), posix.Errno.NONE)
-	testing.expect_value(t, posix.pthread_attr_setstacksize(&attr, 1024 * 1024), posix.Errno.NONE)
-	thread: posix.pthread_t
-	testing.expect_value(t, posix.pthread_create(&thread, &attr, run, &deep), posix.Errno.NONE)
-	testing.expect_value(t, posix.pthread_join(thread), posix.Errno.NONE)
-	posix.pthread_attr_destroy(&attr)
+	thread, started := platform.thread_start(1024 * 1024, run, &deep)
+	testing.expect_value(t, started, platform.NO_ERROR)
+	testing.expect_value(t, platform.thread_join(thread), platform.NO_ERROR)
 	testing.expect(t, deep.parsed)
 	testing.expect_value(t, deep.layer_count, 1)
 }

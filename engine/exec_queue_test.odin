@@ -14,6 +14,7 @@ import "core:time"
 import mln_style "mln:style"
 import "mln:support"
 import "mln:support/testkit"
+import "mln:sys/platform"
 
 // A task that does nothing, `|()| {}`.
 noop :: proc() -> support.Task(^struct{}) {
@@ -778,7 +779,7 @@ port__exec__queue__a_worker_resets_its_temp_memory_each_turn :: proc(t: ^testing
 		}, proc(captured: ^State) {
 			queue_destroy(&captured.own)
 		}))
-	testing.expect(t, err == .NONE)
+	testing.expect(t, err == platform.NO_ERROR)
 	_ = join_handle_join(worker)
 	testing.expect_value(t, used, [2]uint{0, 0})
 }

@@ -12,7 +12,6 @@ import "core:os"
 import "core:slice"
 import "core:strings"
 import "core:sync"
-import "core:sys/posix"
 import "core:testing"
 import "core:time"
 import mln_style "mln:style"
@@ -3043,6 +3042,7 @@ port__worker__worker_codec__transport__a_thread_that_cannot_start_loses_its_lane
 		}
 		return
 	}
+	AGAIN :: 35 when ODIN_OS == .Darwin else 11 // `EAGAIN`
 	exhausted: testkit.Exhausted_Threads
 	if !testkit.threads_exhaust(t, &exhausted) {
 		return
@@ -3071,7 +3071,7 @@ port__worker__worker_codec__transport__a_thread_that_cannot_start_loses_its_lane
 			LOG_TARGET_GENERAL,
 			fmt.tprintf(
 				"A tile worker's thread didn't start instance=0 error=Resource temporarily unavailable (os error %d)",
-				i32(posix.Errno.EAGAIN),
+				AGAIN,
 			),
 		),
 		2,

@@ -27,6 +27,28 @@ Mismatches :: struct {
 // Fails the test when `got` differs from `want`, reporting the first
 // `MAX_REPORTED` mismatches.
 expect_line :: proc(t: ^testing.T, m: ^Mismatches, what: string, got, want: string, loc := #caller_location) {
+	want := want
+	when ODIN_OS == .Windows {
+		want, _ = strings.replace_all(
+			want,
+			"No such file or directory (os error 2)",
+			testkit.MISSING_FILE_TEXT,
+			context.temp_allocator,
+		)
+		want, _ = strings.replace_all(
+			want,
+			"Is a directory (os error 21)",
+			"Access is denied. (os error 5)",
+			context.temp_allocator,
+		)
+		// What seeking past the largest i64 gives.
+		want, _ = strings.replace_all(
+			want,
+			"Invalid argument (os error 22)",
+			"An attempt was made to move the file pointer before the beginning of the file. (os error 131)",
+			context.temp_allocator,
+		)
+	}
 	if got == want {
 		return
 	}

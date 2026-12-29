@@ -221,6 +221,23 @@ said :: proc(r: ^Replay, format: string, args: ..any) {
 	r.next += 1
 }
 
+// The x of the point that the next line projects, where the point is a pole
+// (`ground_part_point` clamps its latitude) and the bits are not macOS's: a pole is on
+// no meridian, and its x is what rounding left of the arctangent of two zeros.
+recorded_pole_x :: proc(r: ^Replay, tile: mln_plugin.Tile_Id, y: f64) -> (x: string, ok: bool) {
+	when testkit.GOLDEN_BITS {
+		return "", false
+	} else {
+		POLE :: 2.254 // worlds from the equator
+		world_y := (f64(tile.canonical_y) + y / EXTENT) / f64(u32(1) << tile.canonical_z)
+		if abs(abs(world_y - 0.5) - POLE) > 1e-3 || r.next == len(r.lines) {
+			return "", false
+		}
+		words := strings.fields(r.lines[r.next], context.temp_allocator)
+		return words[2] if len(words) == 5 else "", len(words) == 5
+	}
+}
+
 // Whether the host fails the call just made.
 fails :: proc(r: ^Replay) -> bool {
 	if r.failed {
@@ -916,7 +933,7 @@ fake_view_vtable := mln_plugin.View_VTable {
 			r,
 			"project_tile_point %s %s %s %s",
 			tile_text(tile),
-			double_bits(x),
+			recorded_pole_x(r, tile, y) or_else double_bits(x),
 			double_bits(y),
 			double_bits(elevation_m),
 		)

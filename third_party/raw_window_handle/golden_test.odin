@@ -127,7 +127,12 @@ expect_line :: proc(t: ^testing.T, lines: []Golden_Line, index: ^int, name, got:
 	line := lines[index^]
 	index^ += 1
 	testing.expect_value(t, line.name, name)
-	testing.expectf(t, got == line.text, "%s: got %q, the oracle printed %q", name, got, line.text)
+	text := line.text
+	when size_of(c.ulong) == 4 {
+		// The oracle's largest Xlib window is one of 64 bits.
+		text, _ = strings.replace_all(text, "18446744073709551615", "4294967295", context.temp_allocator)
+	}
+	testing.expectf(t, got == text, "%s: got %q, the oracle printed %q", name, got, text)
 }
 
 @(test)

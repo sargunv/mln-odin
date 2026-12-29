@@ -285,6 +285,23 @@ when FEATURE_PLUGINS {
 		said:   bool,
 	}
 
+	// The file of this system that stands for one of the oracle's.
+	file_here :: proc(oracle_file: string) -> string {
+		when ODIN_OS == .Windows {
+			switch oracle_file {
+			case "/usr/lib":
+				return "C:/Windows/System32"
+			case "/etc/hosts":
+				return "C:/Windows/System32/drivers/etc/hosts"
+			case "/usr/lib/libSystem.B.dylib":
+				return "C:/Windows/System32/kernel32.dll"
+			case "/usr/lib/../lib/libSystem.B.dylib":
+				return "C:/Windows/../Windows/System32/kernel32.dll"
+			}
+		}
+		return oracle_file
+	}
+
 	// Entries that fail, and modules that don't load, against what the oracle
 	// answered.
 	@(test)
@@ -293,12 +310,11 @@ when FEATURE_PLUGINS {
 		builder: mln_registry_builder
 		testing.expect_value(t, _export_mln_registry_builder_create(true, &builder, nil), mln_status.OK)
 		defer tests_dispose(builder)
-		SYSTEM :: "/usr/lib/libSystem.B.dylib"
 		no_bytes := mln_buffer_view {
 			size = 1,
 		}
 		for c in read_cases(t, true) {
-			when ODIN_OS != .Darwin {
+			when ODIN_OS != .Darwin && ODIN_OS != .Windows {
 				// The oracle's system library.
 				if strings.has_prefix(c.name, "library no ") {
 					continue
@@ -359,15 +375,16 @@ when FEATURE_PLUGINS {
 				case "missing":
 					path = lent_view("/nonexistent/a.dylib")
 				case "directory":
-					path = lent_view("/usr/lib")
+					path = lent_view(file_here("/usr/lib"))
 				case "not a library":
-					path = lent_view("/etc/hosts")
+					path = lent_view(file_here("/etc/hosts"))
 				case "no default symbol":
-					path = lent_view(SYSTEM)
+					path = lent_view(file_here("/usr/lib/libSystem.B.dylib"))
 				case "no symbol":
-					path, symbol = lent_view(SYSTEM), lent_view("nope")
+					path, symbol = lent_view(file_here("/usr/lib/libSystem.B.dylib")), lent_view("nope")
 				case "no symbol again":
-					path, symbol = lent_view("/usr/lib/../lib/libSystem.B.dylib"), lent_view("nope")
+					path = lent_view(file_here("/usr/lib/../lib/libSystem.B.dylib"))
+					symbol = lent_view("nope")
 				case:
 					testing.expectf(t, false, "%s: unknown case", c.name)
 				}
@@ -379,7 +396,13 @@ when FEATURE_PLUGINS {
 			}
 			diagnostic := EMPTY_DIAGNOSTIC
 			status_ := _export_mln_registry_builder_load_plugin(builder, &module, &diagnostic)
-			expect_answer(t, c.name, fmt.tprintf("%d %s", i32(status_), message_text(&diagnostic)), c.answer)
+			expected := c.answer
+			if _, from, found := support.split_once(c.answer, "'/"); found {
+				oracle_file, _, _ := support.split_once(from, "'")
+				oracle_file = strings.concatenate({"/", oracle_file}, context.temp_allocator)
+				expected, _ = strings.replace(expected, oracle_file, file_here(oracle_file), 1, context.temp_allocator)
+			}
+			expect_answer(t, c.name, fmt.tprintf("%d %s", i32(status_), message_text(&diagnostic)), expected)
 		}
 	}
 

@@ -3,6 +3,7 @@ package mln_backends_vulkan
 
 import "core:os"
 import "core:strings"
+@(require) import win32 "core:sys/windows"
 import "core:testing"
 import mln_gfx "mln:gfx"
 import "mln:support/testkit"
@@ -122,9 +123,26 @@ port__moltenvk_serves_without_a_drivers_manifest :: proc(t: ^testing.T) {
 	testing.expect_value(t, device_lost(&device), nil)
 }
 
+// Whether the loader reads its environment variables, which on Windows it doesn't in a
+// process that runs as administrator.
+loader_reads_the_environment :: proc() -> bool {
+	when ODIN_OS == .Windows {
+		token: win32.HANDLE
+		if !win32.OpenProcessToken(win32.GetCurrentProcess(), win32.TOKEN_QUERY, &token) do return true
+		defer win32.CloseHandle(token)
+		elevated: win32.DWORD
+		size: win32.DWORD
+		read := win32.GetTokenInformation(token, .TokenElevation, &elevated, size_of(elevated), &size)
+		return !read || elevated == 0
+	} else {
+		return true
+	}
+}
+
 @(test)
 port__a_driver_that_the_host_chose_has_no_replacement :: proc(t: ^testing.T) {
 	testkit.begin(t)
+	if !testkit.require_service(t, loader_reads_the_environment(), "a Vulkan loader that reads the environment") do return
 	if !testkit.in_child_run() {
 		run, ran := testkit.child_run(
 			t,

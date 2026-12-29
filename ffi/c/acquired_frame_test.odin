@@ -3,12 +3,13 @@
 package mln_ffi_c
 
 import "core:strings"
-import "core:sys/posix"
+@(require) import "core:sys/posix" // Unix
 import "core:testing"
 import mln_engine "mln:engine"
 import mln_gfx "mln:gfx"
 import "mln:support"
 import "mln:support/testkit"
+@(require) import "mln:sys/platform" // Windows
 
 sync_file :: proc(handle: u64) -> mln_gfx.Gpu_Sync {
 	return mln_gfx.Gpu_Sync{kind = .Sync_Fd, handle = handle, value = 0}
@@ -21,36 +22,38 @@ expect_sync :: proc(t: ^testing.T, got: mln_gfx.Gpu_Sync, expected: mln_gfx.Gpu_
 	testing.expect_value(t, got.value, expected.value, loc = loc)
 }
 
-@(test)
-acquired_frame__tests__a_sync_file_of_minus_one_is_a_finished_read :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	// -1, widened with and without its sign.
-	for handle in ([?]u64{max(u64), u64(max(u32))}) {
-		kind, err := consumer_kind(sync_file(handle))
-		testing.expect(t, err == nil)
-		expect_sync(t, kind, mln_gfx.Gpu_Sync{kind = .Cpu_Complete})
+when ODIN_OS != .Windows {
+	@(test)
+	acquired_frame__tests__a_sync_file_of_minus_one_is_a_finished_read :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		// -1, widened with and without its sign.
+		for handle in ([?]u64{max(u64), u64(max(u32))}) {
+			kind, err := consumer_kind(sync_file(handle))
+			testing.expect(t, err == nil)
+			expect_sync(t, kind, mln_gfx.Gpu_Sync{kind = .Cpu_Complete})
+		}
+		// Another negative value (the first is -2), or one that is no `int`.
+		for handle in ([?]u64{max(u64) - 1, 0x8000_0000, u64(max(u32)) - 1, 1 << 40}) {
+			_, err := consumer_kind(sync_file(handle))
+			testing.expectf(t, err != nil, "%#x", handle)
+		}
+		pipe: [2]posix.FD
+		if !testing.expect_value(t, posix.pipe(&pipe), posix.result.OK) {
+			return
+		}
+		defer posix.close(pipe[1])
+		fd := pipe[0]
+		sync_, err := consumer_kind(sync_file(u64(fd)))
+		if !testing.expect(t, err == nil) {
+			posix.close(fd)
+			return
+		}
+		expect_sync(t, sync_, sync_file(u64(fd)))
+		// The descriptor is the test's to hand over.
+		consumer := consumer_sync(sync_)
+		defer mln_gfx.consumer_sync_destroy(&consumer)
+		testing.expect_value(t, consumer.sync_file, Maybe(posix.FD)(fd))
 	}
-	// Another negative value (the first is -2), or one that is no `int`.
-	for handle in ([?]u64{max(u64) - 1, 0x8000_0000, u64(max(u32)) - 1, 1 << 40}) {
-		_, err := consumer_kind(sync_file(handle))
-		testing.expectf(t, err != nil, "%#x", handle)
-	}
-	pipe: [2]posix.FD
-	if !testing.expect_value(t, posix.pipe(&pipe), posix.result.OK) {
-		return
-	}
-	defer posix.close(pipe[1])
-	fd := pipe[0]
-	sync_, err := consumer_kind(sync_file(u64(fd)))
-	if !testing.expect(t, err == nil) {
-		posix.close(fd)
-		return
-	}
-	expect_sync(t, sync_, sync_file(u64(fd)))
-	// The descriptor is the test's to hand over.
-	consumer := consumer_sync(sync_)
-	defer mln_gfx.consumer_sync_destroy(&consumer)
-	testing.expect_value(t, consumer.sync_file, Maybe(posix.FD)(fd))
 }
 
 // The texture of `kind` that `texture` has: `texture_data` for a frame whose
@@ -218,12 +221,19 @@ port__acquired_frame__an_exported_texture_names_its_shared_memory :: proc(t: ^te
 		testing.expect_value(t, data.dxgi_shared_texture.format, 54)
 	}
 
-	pipe: [2]posix.FD
-	if !testing.expect_value(t, posix.pipe(&pipe), posix.result.OK) {
-		return
+	when ODIN_OS == .Windows {
+		// Descriptors are only numbers here.
+		plane_fd, image_fd, depth_fd := platform.FD(81), platform.FD(82), platform.FD(83)
+	} else {
+		pipe: [2]posix.FD
+		if !testing.expect_value(t, posix.pipe(&pipe), posix.result.OK) {
+			return
+		}
+		// The textures below own these and close them.
+		plane_fd, image_fd := pipe[0], pipe[1]
+		depth_fd := posix.dup(image_fd)
+		testing.expect(t, depth_fd >= 0)
 	}
-	// Each of the two takes one end of the pipe, which it closes.
-	plane_fd, image_fd := pipe[0], pipe[1]
 	{
 		planes := make([dynamic]mln_gfx.Export_Dma_Buf_Plane)
 		append(
@@ -267,10 +277,6 @@ port__acquired_frame__an_exported_texture_names_its_shared_memory :: proc(t: ^te
 		testing.expect(t, err == nil)
 		testing.expect_value(t, data.opaque_fd.depth_fd, -1)
 
-		depth_fd := posix.dup(image_fd)
-		if !testing.expect(t, depth_fd >= 0) {
-			return
-		}
 		depth.export = mln_gfx.Exported_Image_Opaque_Fd {
 			fd              = mln_gfx.shared_fd_create(depth_fd),
 			allocation_size = 74,

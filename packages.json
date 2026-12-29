@@ -129,8 +129,8 @@
     "dir": "third_party/geo_index",
     "kind": "dep",
     "layer": 1,
-    "depends_on": ["support", "support/testkit"],
-    "test_only": ["support/testkit"]
+    "depends_on": ["support", "support/testkit", "sys/platform"],
+    "test_only": ["support/testkit", "sys/platform"]
   },
   {
     "dir": "third_party/geo_straight_skeleton",
@@ -227,15 +227,15 @@
     "dir": "third_party/regex",
     "kind": "dep",
     "layer": 1,
-    "depends_on": ["support", "support/testkit"],
-    "test_only": ["support/testkit"]
+    "depends_on": ["support", "support/testkit", "sys/platform"],
+    "test_only": ["support/testkit", "sys/platform"]
   },
   {
     "dir": "third_party/rusqlite",
     "kind": "dep",
     "layer": 1,
-    "depends_on": ["support", "support/testkit", "sys/sqlite3"],
-    "test_only": ["support/testkit"]
+    "depends_on": ["support", "support/testkit", "sys/platform", "sys/sqlite3"],
+    "test_only": ["support/testkit", "sys/platform"]
   },
   {
     "dir": "third_party/serde_json",
@@ -410,6 +410,7 @@
     "depends_on": [
       "support",
       "support/testkit",
+      "sys/platform",
       "third_party/regex",
       "third_party/serde_json"
     ],
@@ -807,6 +808,7 @@
     "depends_on": [
       "support",
       "support/testkit",
+      "sys/platform",
       "third_party/fast_mvt",
       "third_party/geo_types",
       "third_party/mlt_core",
@@ -1349,6 +1351,7 @@
       "style",
       "support",
       "support/testkit",
+      "sys/platform",
       "third_party/geojson",
       "third_party/percent_encoding",
       "third_party/raw_window_handle",
@@ -1532,6 +1535,7 @@
       "style",
       "support/testkit",
       "sys/darwin",
+      "sys/platform",
       "third_party/geo_types",
       "third_party/geojson",
       "third_party/glam",
@@ -1889,6 +1893,7 @@
       "style",
       "support",
       "support/testkit",
+      "sys/platform",
       "third_party/geojson",
       "third_party/percent_encoding",
       "third_party/raw_window_handle",
@@ -1898,7 +1903,7 @@
       "tools/render_test",
       "wire"
     ],
-    "test_only": ["support/testkit"]
+    "test_only": ["support/testkit", "sys/platform"]
   },
   {
     "dir": "tools/render_test/tests/integration",
@@ -1913,6 +1918,7 @@
       "plugins/debug_overlays",
       "style",
       "support/testkit",
+      "sys/platform",
       "third_party/geojson",
       "third_party/percent_encoding",
       "third_party/raw_window_handle",
@@ -1939,6 +1945,7 @@
       "support",
       "support/testkit",
       "sys/darwin",
+      "sys/platform",
       "third_party/geojson",
       "third_party/raw_window_handle",
       "third_party/raw_window_metal",

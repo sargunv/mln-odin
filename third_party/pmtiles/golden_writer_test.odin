@@ -21,6 +21,7 @@ import "core:strings"
 import "core:testing"
 
 import "mln:support/testkit"
+import "mln:sys/platform"
 
 // At most this many mismatches are reported per test.
 MAX_REPORTED :: 20
@@ -329,7 +330,12 @@ reader_entries :: proc(reader: ^Pm_Tiles_Reader) -> (entries: []Dir_Entry, err: 
 			}
 			leaf_offsets[entry.offset] = {}
 			offset := reader.header.leaf_offset + entry.offset
-			data := file_read(reader.backend.? or_else -1, offset, int(entry.length), context.temp_allocator) or_return
+			data := file_read(
+				reader.backend.? or_else platform.FILE_HANDLE_NONE,
+				offset,
+				int(entry.length),
+				context.temp_allocator,
+			) or_return
 			decompressed := compression_decompress(
 				reader.header.internal_compression,
 				data,
@@ -354,7 +360,7 @@ reader_metadata :: proc(reader: ^Pm_Tiles_Reader) -> (metadata: string, err: Pmt
 		return "-", nil
 	}
 	data := file_read(
-		reader.backend.? or_else -1,
+		reader.backend.? or_else platform.FILE_HANDLE_NONE,
 		reader.header.metadata_offset,
 		int(reader.header.metadata_length),
 		context.temp_allocator,
@@ -367,7 +373,7 @@ reader_metadata :: proc(reader: ^Pm_Tiles_Reader) -> (metadata: string, err: Pmt
 // allocator.
 entry_tile :: proc(reader: ^Pm_Tiles_Reader, entry: Dir_Entry) -> (tile: []u8, err: Pmt_Error) {
 	data := file_read(
-		reader.backend.? or_else -1,
+		reader.backend.? or_else platform.FILE_HANDLE_NONE,
 		reader.header.data_offset + entry.offset,
 		int(entry.length),
 		context.temp_allocator,

@@ -849,7 +849,14 @@ port__lab__probes__mod__the_showcases_build_rusts_styles :: proc(t: ^testing.T) 
 	rest := read_golden(t, "styles.jsonl")
 	expect_next :: proc(t: ^testing.T, rest: ^string, actual: string, loc := #caller_location) {
 		expected, ok := strings.split_lines_iterator(rest)
-		testing.expectf(t, ok && actual == expected, "got\n%s\nexpected\n%s", actual, expected, loc = loc)
+		testing.expectf(
+			t,
+			ok && testkit.golden_text(actual, expected),
+			"got\n%s\nexpected\n%s",
+			actual,
+			expected,
+			loc = loc,
+		)
 	}
 	starfield := starfield_probe_default()
 	defer starfield_probe_destroy(&starfield)
@@ -1274,10 +1281,18 @@ port__lab__probes__mod__the_showcases_do_what_rusts_do :: proc(t: ^testing.T) {
 		}
 		actual_text := strings.join(actual[:], "\n", context.temp_allocator)
 		expected_text := strings.join(expected[:], "\n", context.temp_allocator)
-		testing.expectf(t, actual_text == expected_text, "%s\ngot\n%s\nexpected\n%s", line, actual_text, expected_text)
+		same := testkit.golden_text(actual_text, expected_text, hashes = true)
+		testing.expectf(t, same, "%s\ngot\n%s\nexpected\n%s", line, actual_text, expected_text)
 		if w[0] != "controls" {
 			style, expected_style := style_text(&map_), style_text(&expected_map)
-			testing.expectf(t, style == expected_style, "%s\ngot\n%s\nexpected\n%s", line, style, expected_style)
+			testing.expectf(
+				t,
+				testkit.golden_text(style, expected_style),
+				"%s\ngot\n%s\nexpected\n%s",
+				line,
+				style,
+				expected_style,
+			)
 		}
 		if loaded != "" {
 			load(t, maps, loaded)

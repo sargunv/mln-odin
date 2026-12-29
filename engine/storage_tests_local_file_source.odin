@@ -100,8 +100,9 @@ storage__tests__local_file_source__a_file_url_answers_with_the_files_bytes_or_an
 	percent_encoded := strings.concatenate({asset_url(""), "%6eonempty"}, context.temp_allocator)
 	// PATH_MAX on Linux.
 	too_long := asset_url(strings.repeat("x", 4096 - len(asset_url("")), context.temp_allocator))
-	// A path that isn't UTF-8 isn't found.
+	// A path that isn't UTF-8 isn't found, and on Windows is none.
 	invalid_utf8 := "file:///C:/%FF.json"
+	no_path: Reason = .Other when ODIN_OS == .Windows else .Not_Found
 	cases := [13]Case {
 		{asset_url("empty"), nil, ""},
 		{asset_url("nonempty"), nil, content},
@@ -118,7 +119,7 @@ storage__tests__local_file_source__a_file_url_answers_with_the_files_bytes_or_an
 		{directory, nil, Outcome_Error{.Not_Found, "Cannot read directory "}},
 		{"test://wrong-scheme", nil, Outcome_Error{.Other, "Invalid file URL"}},
 		{too_long, nil, Outcome_Error{.Other, ""}},
-		{invalid_utf8, nil, Outcome_Error{.Not_Found, ""}},
+		{invalid_utf8, nil, Outcome_Error{no_path, ""}},
 	}
 	fs := local_file_source()
 	defer support.arc_release(fs)
@@ -225,6 +226,18 @@ port__storage__local_file_source__sizes_and_messages_match_rust :: proc(t: ^test
 	defer support.arc_release(no_assets)
 	local, asset := &files.file_source, &asset_files.file_source
 	file := strings.concatenate({assets(), "/nonempty"}, context.temp_allocator)
+	when ODIN_OS == .Windows {
+		// What is below a file is a path that isn't found.
+		below := Reason.Not_Found
+		below_file := fmt.tprintf("Cannot find file %s/x", file)
+		below_asset := "Cannot find asset nonempty/x: " + testkit.MISSING_DIRECTORY_TEXT
+		invalid, invalid_message := Reason.Other, "Invalid UTF-8 in path"
+	} else {
+		below := Reason.Other
+		below_file := fmt.tprintf("Cannot read file %s/x: Not a directory (os error 20)", file)
+		below_asset := "Cannot find asset nonempty/x: Not a directory (os error 20)"
+		invalid, invalid_message := Reason.Not_Found, "Cannot find file /no\ufffdsuch"
+	}
 	cases := []Case {
 		{local, asset_url("nonempty"), nil, nil, .Other, ""},
 		{local, asset_url("nonempty"), [2]u64{4, 12}, 16, .Other, ""},
@@ -245,15 +258,8 @@ port__storage__local_file_source__sizes_and_messages_match_rust :: proc(t: ^test
 			.Other,
 			fmt.tprintf("Cannot read file %s: the range 12-4 is inverted", file),
 		},
-		{
-			local,
-			asset_url("nonempty/x"),
-			nil,
-			nil,
-			.Other,
-			fmt.tprintf("Cannot read file %s/x: Not a directory (os error 20)", file),
-		},
-		{local, "file:///no%ffsuch", nil, nil, .Not_Found, "Cannot find file /no\ufffdsuch"},
+		{local, asset_url("nonempty/x"), nil, nil, below, below_file},
+		{local, "file:///no%ffsuch", nil, nil, invalid, invalid_message},
 		{asset, "asset://nonempty", [2]u64{4, 12}, 16, .Other, ""},
 		{asset, "asset://nonempty#frag", nil, nil, .Other, ""},
 		{
@@ -271,9 +277,9 @@ port__storage__local_file_source__sizes_and_messages_match_rust :: proc(t: ^test
 			nil,
 			nil,
 			.Not_Found,
-			"Cannot find asset no/such: No such file or directory (os error 2)",
+			"Cannot find asset no/such: " + testkit.MISSING_DIRECTORY_TEXT,
 		},
-		{asset, "asset://nonempty/x", nil, nil, .Other, "Cannot find asset nonempty/x: Not a directory (os error 20)"},
+		{asset, "asset://nonempty/x", nil, nil, below, below_asset},
 		{asset, "asset://a/../nonempty", nil, nil, .Other, "Asset URL leaves the asset directory"},
 		{asset, "asset://nonempty%00", nil, nil, .Other, "Asset URL leaves the asset directory"},
 		{asset, "test://a", nil, nil, .Other, "Invalid asset URL"},
@@ -283,7 +289,7 @@ port__storage__local_file_source__sizes_and_messages_match_rust :: proc(t: ^test
 			nil,
 			nil,
 			.Not_Found,
-			"Cannot open asset directory /no such directory: No such file or directory (os error 2)",
+			"Cannot open asset directory /no such directory: " + testkit.MISSING_FILE_TEXT,
 		},
 	}
 	for c in cases {

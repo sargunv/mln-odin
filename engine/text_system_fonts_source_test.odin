@@ -303,7 +303,7 @@ when FEATURE_SYSTEM_FONTS {
 		testing.expect_value(t, event.target, LOG_TARGET_GLYPH)
 		testing.expect_value(t, event.message, "Couldn't open a font file")
 		testing.expect_value(t, event.fields[0].value.(string) or_else "", "/no/such/font.ttf")
-		testing.expect_value(t, event.fields[1].value.(string) or_else "", "No such file or directory (os error 2)")
+		testing.expect_value(t, event.fields[1].value.(string) or_else "", testkit.MISSING_FILE_TEXT)
 	}
 
 	// The url of a source, and the comparison of every part of a source.

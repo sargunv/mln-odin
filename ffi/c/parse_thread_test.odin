@@ -2,26 +2,13 @@
 #+private file
 package mln_ffi_c
 
-import "core:c"
 import "core:fmt"
 import "core:strings"
-import "core:sys/posix"
 import "core:testing"
 import "mln:support"
 import "mln:support/testkit"
+import "mln:sys/platform"
 import serde_json "mln:third_party/serde_json"
-
-when ODIN_OS == .Darwin {
-	foreign import pthread "system:System"
-} else {
-	foreign import pthread "system:c"
-}
-
-@(default_calling_convention = "c")
-foreign pthread {
-	// Writes the name of `thread` and a NUL to the `len` bytes at `name`.
-	pthread_getname_np :: proc(thread: posix.pthread_t, name: [^]u8, len: c.size_t) -> posix.Errno ---
-}
 
 @(test)
 parse_thread__tests__work_runs_on_one_thread_in_order :: proc(t: ^testing.T) {
@@ -41,9 +28,7 @@ parse_thread__tests__work_runs_on_one_thread_in_order :: proc(t: ^testing.T) {
 		named, err := run(support.task_make(index, proc(index: ^int, named: ^Named) {
 				named.index = index^
 				buf: [64]u8
-				if pthread_getname_np(posix.pthread_self(), &buf[0], len(buf)) == .NONE {
-					named.name = strings.clone(string(cstring(&buf[0])))
-				}
+				named.name = strings.clone(platform.thread_name(&buf))
 			}))
 		testing.expect(t, err == nil)
 		append(&names, named)

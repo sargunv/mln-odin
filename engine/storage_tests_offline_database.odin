@@ -19,6 +19,8 @@ package mln_engine
 // feature: sqlite-cache
 @(require) import "core:sys/posix"
 // feature: sqlite-cache
+@(require) import win32 "core:sys/windows"
+// feature: sqlite-cache
 @(require) import "core:testing"
 // feature: sqlite-cache
 @(require) import "core:thread"
@@ -2309,15 +2311,19 @@ when HAS_CACHE_DATABASE {
 			error, is_io := offline_database_reset_database(&db).(Database_Error_Io)
 			testing.expect(t, is_io)
 			// What unlinking a directory gives.
-			code, reason := posix.Errno.EPERM, "Operation not permitted"
-			when ODIN_OS == .Linux {
-				code, reason = .EISDIR, "Is a directory"
+			when ODIN_OS == .Windows {
+				code, reason := i32(win32.ERROR_ACCESS_DENIED), "Access is denied."
+			} else when ODIN_OS == .Linux {
+				code, reason := i32(posix.Errno.EISDIR), "Is a directory"
+			} else {
+				code, reason := i32(posix.Errno.EPERM), "Operation not permitted"
 			}
-			testing.expect_value(t, error.code, i32(code))
+			testing.expect_value(t, error.code, code)
 			want := fmt.tprintf("Could not delete file %s: %s", path.path, reason)
 			testing.expect_value(t, error.message, want)
 		}
-		{
+		// Windows doesn't delete the file while SQLite has it open.
+		if ODIN_OS != .Windows {
 			path := temp_path("offline.db")
 			defer temp_path_destroy(&path)
 			db := offline_database_make(path.path)
@@ -2326,13 +2332,33 @@ when HAS_CACHE_DATABASE {
 			expect_ok(t, offline_database_reset_database(&db))
 			assert_usable(t, &db)
 		}
-		if posix.geteuid() != 0 {
-			// A file that is no database, which opening it would replace.
+		// A file that is no database, which opening it would replace, where nobody
+		// can remove a file: root always can.
+		removable := false
+		when ODIN_OS != .Windows {
+			removable = posix.geteuid() == 0
+		}
+		if !removable {
 			path := temp_path("offline.db")
 			defer temp_path_destroy(&path)
 			write_file(t, path.path, "this is an invalid file")
-			dir := strings.clone_to_cstring(path.dir, context.temp_allocator)
-			posix.chmod(dir, {.IRUSR, .IXUSR})
+			when ODIN_OS == .Windows {
+				DENIED :: i64(win32.ERROR_SHARING_VIOLATION)
+				holder := win32.CreateFileW(
+					win32.utf8_to_wstring(path.path),
+					win32.FILE_GENERIC_READ,
+					win32.FILE_SHARE_READ | win32.FILE_SHARE_WRITE,
+					nil,
+					win32.OPEN_EXISTING,
+					win32.FILE_ATTRIBUTE_NORMAL,
+					nil,
+				)
+				testing.expect(t, holder != win32.INVALID_HANDLE_VALUE)
+			} else {
+				DENIED :: i64(posix.Errno.EACCES)
+				dir := strings.clone_to_cstring(path.dir, context.temp_allocator)
+				posix.chmod(dir, {.IRUSR, .IXUSR})
+			}
 			logs := support.capture_make(.Error)
 			defer support.capture_destroy(&logs)
 			{
@@ -2341,10 +2367,14 @@ when HAS_CACHE_DATABASE {
 				db := offline_database_make(path.path)
 				offline_database_destroy(&db)
 			}
-			posix.chmod(dir, {.IRUSR, .IWUSR, .IXUSR})
+			when ODIN_OS == .Windows {
+				win32.CloseHandle(holder)
+			} else {
+				posix.chmod(dir, {.IRUSR, .IWUSR, .IXUSR})
+			}
 			if testing.expect_value(t, len(logs.events), 2) {
 				testing.expect(t, logs.events[0].fields[0].value == i64(26), "SQLITE_NOTADB")
-				testing.expect(t, logs.events[1].fields[0].value == i64(posix.Errno.EACCES))
+				testing.expect(t, logs.events[1].fields[0].value == DENIED)
 				testing.expect(t, logs.events[1].fields[1].value == support.Str("open database"))
 			}
 			text, _ := os.read_entire_file(path.path, context.temp_allocator)

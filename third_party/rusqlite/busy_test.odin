@@ -7,11 +7,11 @@ package mln_third_party_rusqlite
 import "base:runtime"
 import "core:mem"
 import "core:sync"
-import "core:sys/posix"
 import "core:testing"
 import "core:time"
 
 import "mln:support/testkit"
+import "mln:sys/platform"
 import "mln:sys/sqlite3"
 
 open_pair :: proc(t: ^testing.T) -> (a, b: Connection) {
@@ -102,13 +102,13 @@ port__busy__a_timeout_waits_for_another_threads_commit :: proc(t: ^testing.T) {
 		conn = &b,
 		ctx  = context,
 	}
-	thread: posix.pthread_t
-	testing.expect_value(t, posix.pthread_create(&thread, nil, writer_run, &w), posix.Errno.NONE)
+	thread, started := platform.thread_start(1024 * 1024, writer_run, &w)
+	testing.expect_value(t, started, platform.NO_ERROR)
 	// The writer now waits on `a`'s lock (or, if it is slow to start, finds
 	// it released): either way its write succeeds once `a` commits.
 	sync.one_shot_event_wait(&w.started)
 	testing.expect_value(t, connection_execute_batch(&a, "COMMIT TRANSACTION"), nil)
-	testing.expect_value(t, posix.pthread_join(thread), posix.Errno.NONE)
+	testing.expect_value(t, platform.thread_join(thread), platform.NO_ERROR)
 
 	testing.expect(t, !w.failed)
 	testing.expect_value(t, w.code, sqlite3.Result.OK)

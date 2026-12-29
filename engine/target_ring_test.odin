@@ -5,13 +5,14 @@ package mln_engine
 import "core:os"
 import "core:slice"
 import "core:strings"
-import "core:sys/posix"
+@(require) import "core:sys/posix" // Unix
 import "core:testing"
 import "core:thread"
 import mln_gfx "mln:gfx"
 import mln_style "mln:style"
 import "mln:support"
 import "mln:support/testkit"
+import "mln:sys/platform"
 
 published :: proc(frame_generation: u64) -> Published_Frame {
 	return {
@@ -47,22 +48,35 @@ acquire_slot :: proc(t: ^testing.T, ring: ^Ring_State, message: string, loc := #
 	return slot
 }
 
-// A pipe's reading end, whose writing end is closed.
-make_fd :: proc(t: ^testing.T, loc := #caller_location) -> ^mln_gfx.Shared_Fd {
-	ends: [2]posix.FD
-	testing.expect(t, posix.pipe(&ends) == .OK, "pipe", loc = loc)
-	posix.close(ends[1])
-	return mln_gfx.shared_fd_create(ends[0])
-}
+when ODIN_OS == .Windows {
+	// Descriptors are only numbers here.
+	NUMBER :: platform.FD(7)
 
-// Whether `fd` is still open.
-duplicates :: proc(fd: posix.FD) -> bool {
-	duplicate := posix.dup(fd)
-	if duplicate == -1 {
-		return false
+	make_fd :: proc(t: ^testing.T, loc := #caller_location) -> ^mln_gfx.Shared_Fd {
+		return mln_gfx.shared_fd_create(NUMBER)
 	}
-	posix.close(duplicate)
-	return true
+
+	duplicates :: proc(fd: platform.FD) -> bool {
+		return fd == NUMBER
+	}
+} else {
+	// A pipe's reading end, whose writing end is closed.
+	make_fd :: proc(t: ^testing.T, loc := #caller_location) -> ^mln_gfx.Shared_Fd {
+		ends: [2]posix.FD
+		testing.expect(t, posix.pipe(&ends) == .OK, "pipe", loc = loc)
+		posix.close(ends[1])
+		return mln_gfx.shared_fd_create(ends[0])
+	}
+
+	// Whether `fd` is still open.
+	duplicates :: proc(fd: posix.FD) -> bool {
+		duplicate := posix.dup(fd)
+		if duplicate == -1 {
+			return false
+		}
+		posix.close(duplicate)
+		return true
+	}
 }
 
 // A frame that owns a descriptor is read and destroyed on another thread.
@@ -218,66 +232,68 @@ target__ring__tests__pick_slot_rotates_past_recently_released_slot :: proc(t: ^t
 	}
 }
 
-@(test)
-target__ring__tests__exported_frame_retains_unix_fds_after_owner_drops :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	plane_fd := make_fd(t)
-	sync_fd := make_fd(t)
-	depth_fd := make_fd(t)
+when ODIN_OS != .Windows {
+	@(test)
+	target__ring__tests__exported_frame_retains_unix_fds_after_owner_drops :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		plane_fd := make_fd(t)
+		sync_fd := make_fd(t)
+		depth_fd := make_fd(t)
 
-	depth := mln_gfx.Frame_Depth {
-		texture = mln_gfx.Native_Texture_Open_Gl{texture = 1, target = 0x0DE1, internal_format = 0},
-		export = mln_gfx.Exported_Image_Opaque_Fd {
-			fd = support.arc_clone(depth_fd),
-			allocation_size = 64,
-			dedicated = true,
-			format = 0,
-		},
-	}
-	planes := make([dynamic]mln_gfx.Export_Dma_Buf_Plane)
-	append(&planes, mln_gfx.Export_Dma_Buf_Plane{fd = support.arc_clone(plane_fd), offset = 0, stride = 64})
-	texture := Frame_Texture {
-		size   = {16, 16},
-		kind   = mln_gfx.Exported_Image(
-			mln_gfx.Exported_Image_Dma_Buf{fourcc = mln_gfx.DRM_FORMAT_ABGR8888, modifier = 0, planes = planes},
-		),
-		native = nil,
-		depth  = depth,
-	}
-	pub_frame := published(1)
-	pub_frame.sync = support.arc_clone(sync_fd)
-	pub_frame.texture = texture
-	frame := acquired_frame_make(1, 0, pub_frame, mln_gfx.Sync_Kinds{.Sync_Fd})
-	defer acquired_frame_destroy(&frame)
+		depth := mln_gfx.Frame_Depth {
+			texture = mln_gfx.Native_Texture_Open_Gl{texture = 1, target = 0x0DE1, internal_format = 0},
+			export = mln_gfx.Exported_Image_Opaque_Fd {
+				fd = support.arc_clone(depth_fd),
+				allocation_size = 64,
+				dedicated = true,
+				format = 0,
+			},
+		}
+		planes := make([dynamic]mln_gfx.Export_Dma_Buf_Plane)
+		append(&planes, mln_gfx.Export_Dma_Buf_Plane{fd = support.arc_clone(plane_fd), offset = 0, stride = 64})
+		texture := Frame_Texture {
+			size   = {16, 16},
+			kind   = mln_gfx.Exported_Image(
+				mln_gfx.Exported_Image_Dma_Buf{fourcc = mln_gfx.DRM_FORMAT_ABGR8888, modifier = 0, planes = planes},
+			),
+			native = nil,
+			depth  = depth,
+		}
+		pub_frame := published(1)
+		pub_frame.sync = support.arc_clone(sync_fd)
+		pub_frame.texture = texture
+		frame := acquired_frame_make(1, 0, pub_frame, mln_gfx.Sync_Kinds{.Sync_Fd})
+		defer acquired_frame_destroy(&frame)
 
-	// Dropping the target's own references leaves the frame's borrowed fds open and duplicable.
-	support.arc_release(plane_fd)
-	support.arc_release(sync_fd)
-	support.arc_release(depth_fd)
+		// Dropping the target's own references leaves the frame's borrowed fds open and duplicable.
+		support.arc_release(plane_fd)
+		support.arc_release(sync_fd)
+		support.arc_release(depth_fd)
 
-	plane, has_plane := acquired_frame_dma_buf_plane_fd(&frame, 0)
-	testing.expect(t, has_plane, "plane 0")
-	testing.expect(t, duplicates(plane))
-	producer, has_producer := acquired_frame_producer_sync_fd(&frame)
-	testing.expect(t, has_producer, "sync")
-	testing.expect(t, duplicates(producer))
-	acquired_texture := acquired_frame_texture(&frame)
-	if !testing.expect(t, acquired_texture != nil, "expected exported depth") {
-		return
+		plane, has_plane := acquired_frame_dma_buf_plane_fd(&frame, 0)
+		testing.expect(t, has_plane, "plane 0")
+		testing.expect(t, duplicates(plane))
+		producer, has_producer := acquired_frame_producer_sync_fd(&frame)
+		testing.expect(t, has_producer, "sync")
+		testing.expect(t, duplicates(producer))
+		acquired_texture := acquired_frame_texture(&frame)
+		if !testing.expect(t, acquired_texture != nil, "expected exported depth") {
+			return
+		}
+		acquired_depth, has_depth := &acquired_texture.depth.?
+		if !testing.expect(t, has_depth, "expected exported depth") {
+			return
+		}
+		export, has_export := &acquired_depth.export.?
+		if !testing.expect(t, has_export, "expected exported depth") {
+			return
+		}
+		opaque_fd, is_opaque_fd := &export.(mln_gfx.Exported_Image_Opaque_Fd)
+		if !testing.expect(t, is_opaque_fd, "expected exported depth") {
+			return
+		}
+		testing.expect(t, duplicates(opaque_fd.fd.raw))
 	}
-	acquired_depth, has_depth := &acquired_texture.depth.?
-	if !testing.expect(t, has_depth, "expected exported depth") {
-		return
-	}
-	export, has_export := &acquired_depth.export.?
-	if !testing.expect(t, has_export, "expected exported depth") {
-		return
-	}
-	opaque_fd, is_opaque_fd := &export.(mln_gfx.Exported_Image_Opaque_Fd)
-	if !testing.expect(t, is_opaque_fd, "expected exported depth") {
-		return
-	}
-	testing.expect(t, duplicates(opaque_fd.fd.raw))
 }
 
 // How many references `fd`'s descriptor has.
@@ -622,9 +638,9 @@ port__target__ring__debug_format :: proc(t: ^testing.T) {
 
 	// Numbers that no open descriptor has.
 	fds := [3]^mln_gfx.Shared_Fd {
-		mln_gfx.shared_fd_create(posix.FD(2_000_000_900)),
-		mln_gfx.shared_fd_create(posix.FD(2_000_000_901)),
-		mln_gfx.shared_fd_create(posix.FD(2_000_000_902)),
+		mln_gfx.shared_fd_create(platform.FD(2_000_000_900)),
+		mln_gfx.shared_fd_create(platform.FD(2_000_000_901)),
+		mln_gfx.shared_fd_create(platform.FD(2_000_000_902)),
 	}
 	defer for fd in fds {
 		support.arc_release(fd)

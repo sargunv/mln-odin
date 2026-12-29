@@ -914,7 +914,7 @@ port__gestures__recognizer__scripts_match_rusts :: proc(t: ^testing.T) {
 			}
 			answer := string(out.buf[:])
 			first, _, _ := strings.partition(answer, "\n")
-			if first != line {
+			if !testkit.golden_text(first, line) {
 				testing.expectf(t, false, "%s, at %v, %s:\n%s\nnot\n%s", name, session.now, op_line, first, line)
 				failed = true
 				continue

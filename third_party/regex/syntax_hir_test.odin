@@ -9,10 +9,10 @@ import "core:os"
 import "core:slice"
 import "core:strconv"
 import "core:strings"
-import "core:sys/posix"
 import "core:testing"
 
 import "mln:support/testkit"
+import "mln:sys/platform"
 
 // At most this many mismatches are reported per test.
 MAX_REPORTED :: 20
@@ -667,13 +667,9 @@ port__hir__tests__no_stack_overflow_on_drop :: proc(t: ^testing.T) {
 	probe := No_Stack_Overflow_Probe {
 		ctx = context,
 	}
-	attr: posix.pthread_attr_t
-	testing.expect_value(t, posix.pthread_attr_init(&attr), posix.Errno.NONE)
-	testing.expect_value(t, posix.pthread_attr_setstacksize(&attr, 16 << 10), posix.Errno.NONE)
-	thread: posix.pthread_t
-	testing.expect_value(t, posix.pthread_create(&thread, &attr, run, &probe), posix.Errno.NONE)
-	testing.expect_value(t, posix.pthread_join(thread), posix.Errno.NONE)
-	posix.pthread_attr_destroy(&attr)
+	thread, started := platform.thread_start(16 << 10, run, &probe)
+	testing.expect_value(t, started, platform.NO_ERROR)
+	testing.expect_value(t, platform.thread_join(thread), platform.NO_ERROR)
 	testing.expect(t, probe.not_empty)
 }
 

@@ -135,6 +135,7 @@ temp_path_counter: int // atomic
 temp_path :: proc(name: string, allocator := context.allocator) -> Temp_Path {
 	n := sync.atomic_add_explicit(&temp_path_counter, 1, .Seq_Cst)
 	temp_dir, _ := os.temp_directory(context.temp_allocator)
+	temp_dir, _ = os.replace_path_separators(temp_dir, '/', context.temp_allocator)
 	dir := support.path_join(temp_dir, fmt.tprintf("mln-storage-test-%d-%d", os.get_pid(), n), allocator)
 	// A test process that died leaves its directory, and a later one can have
 	// its id.

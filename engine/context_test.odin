@@ -15,6 +15,7 @@ import "core:testing"
 import mln_style "mln:style"
 import "mln:support"
 import "mln:support/testkit"
+import "mln:sys/platform"
 import httpmock "mln:third_party/httpmock"
 import mln_wire "mln:wire"
 
@@ -312,7 +313,8 @@ port__context__the_errors_of_the_options_name_the_path :: proc(t: ^testing.T) {
 		options: Context_Options,
 		message: string,
 	}
-	missing := "can't open the cache database /nonexistent_dir_mln_ctx_test/cache.db: No such file or directory (os error 2)"
+	missing :=
+		"can't open the cache database /nonexistent_dir_mln_ctx_test/cache.db: " + testkit.MISSING_DIRECTORY_TEXT
 	when !HAS_CACHE_DATABASE {
 		missing = "mln-rs was built without its `sqlite-cache` feature, so it has no cache database"
 	}
@@ -697,7 +699,7 @@ when HAS_CACHE_DATABASE {
 	port__context__the_gpu_caches_fall_back_beside_the_database :: proc(t: ^testing.T) {
 		testkit.begin(t)
 		if !testkit.in_child_run() {
-			run, ok := testkit.child_run(t, {#procedure}, {"HOME=none", "XDG_CACHE_HOME=none"})
+			run, ok := testkit.child_run(t, {#procedure}, {"HOME=none", "XDG_CACHE_HOME=none", "LOCALAPPDATA=none"})
 			testing.expectf(t, ok && run.exited && run.exit_code == 0, "%s", run.output)
 			return
 		}
@@ -710,12 +712,9 @@ when HAS_CACHE_DATABASE {
 		testing.expect(t, testkit.symlink("../cache.db", link) == nil)
 		ctx := make_ctx(t, link)
 		defer context_destroy(&ctx)
-		resolved := posix.realpath(strings.clone_to_cstring(dir, context.temp_allocator))
-		if !testing.expect(t, resolved != nil) {
-			return
-		}
-		defer posix.free(rawptr(resolved))
-		expected := support.path_join(string(resolved), "mln-rs-gpu", context.temp_allocator)
+		resolved, unresolved := platform.path_canonical(dir, context.temp_allocator)
+		testing.expect_value(t, unresolved, platform.NO_ERROR)
+		expected := support.path_join(resolved, "mln-rs-gpu", context.temp_allocator)
 		testing.expect_value(t, mln_gfx.directory(context.temp_allocator) or_else "", expected)
 		testing.expect(t, os.exists(support.path_join(dir, "cache.db", context.temp_allocator)))
 	}

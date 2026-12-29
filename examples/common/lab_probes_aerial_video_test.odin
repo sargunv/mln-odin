@@ -573,15 +573,17 @@ play_session :: proc(t: ^testing.T, id: string) {
 			if value, changed := serde_json.value_get(record, name); changed {
 				expected[i] = value
 			}
+			got := serde_json.to_string(actual[i], context.temp_allocator)
+			want := serde_json.to_string(expected[i], context.temp_allocator)
 			testing.expectf(
 				t,
-				serde_json.value_equal(actual[i], expected[i]),
+				serde_json.value_equal(actual[i], expected[i]) || testkit.golden_text(got, want),
 				"%s after step %d, %s\n     got %s\nexpected %s",
 				name,
 				count,
 				serde_json.to_string(step, context.temp_allocator),
-				serde_json.to_string(actual[i], context.temp_allocator),
-				serde_json.to_string(expected[i], context.temp_allocator),
+				got,
+				want,
 			)
 		}
 		count += 1

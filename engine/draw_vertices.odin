@@ -1,5 +1,6 @@
 package mln_engine
 
+import "base:intrinsics"
 import "base:runtime"
 import "core:slice"
 
@@ -98,10 +99,10 @@ copy_changes :: proc(to: []u8, from: []u8, dirty: ^Maybe(support.Range(int))) {
 	// Compared 128 bits at a time, also for unaligned bytes.
 	WORD :: size_of(u128)
 	words := len(to) / WORD
-	changed :: #force_inline proc(to: []u8, from: []u8, word: int) -> bool {
-		old := ([^][WORD]u8)(raw_data(to))[word]
-		new_ := ([^][WORD]u8)(raw_data(from))[word]
-		return transmute(u128)old != transmute(u128)new_
+	changed :: proc(to: []u8, from: []u8, word: int) -> bool {
+		old := intrinsics.unaligned_load((^u128)(raw_data(to[word * WORD:][:WORD])))
+		new_ := intrinsics.unaligned_load((^u128)(raw_data(from[word * WORD:][:WORD])))
+		return old != new_
 	}
 	tail_changed := !slice.equal(to[words * WORD:], from[words * WORD:])
 	first := 0

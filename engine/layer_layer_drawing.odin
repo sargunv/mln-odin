@@ -412,20 +412,6 @@ held_value :: proc(held: ^Maybe($T)) -> ^T {
 	return value
 }
 
-// Drops what `held` holds with `destroy_t`, nil when `T` owns nothing. Writes
-// nothing when it holds nothing: a nil `Maybe` clears all of its value's bytes.
-@(private = "file")
-held_drop :: proc(held: ^Maybe($T), destroy_t: proc(value: ^T)) {
-	value := held_value(held)
-	if value == nil {
-		return
-	}
-	if destroy_t != nil {
-		destroy_t(value)
-	}
-	held^ = nil
-}
-
 // Destroys the value and the previous one with `destroy_t`, nil when `T` owns
 // nothing, and leaves the slot empty.
 @(private = "file")
@@ -715,8 +701,14 @@ tile_entry_show :: proc(self: ^Tile_Entry($T), made_from: Maybe(Made_From)) -> b
 	if made_from == nil {
 		changed := self.state.made_from != nil || self.value^ != nil
 		self.state.made_from = nil
-		held_drop(self.value, self.destroy_t)
-		held_drop(self.previous, self.destroy_t)
+		if value := held_value(self.value); value != nil && self.destroy_t != nil {
+			self.destroy_t(value)
+		}
+		self.value^ = nil
+		if previous := held_value(self.previous); previous != nil && self.destroy_t != nil {
+			self.destroy_t(previous)
+		}
+		self.previous^ = nil
 		self.state.changes = {}
 		self.state.tile_built = false
 		return changed

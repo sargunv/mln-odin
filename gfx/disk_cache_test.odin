@@ -306,7 +306,7 @@ disk_cache__tests__the_directory_follows_set_directory :: proc(t: ^testing.T) {
 	set_directory(dir)
 	chosen, chosen_ok := directory(context.temp_allocator)
 	testing.expect(t, chosen_ok && chosen == dir)
-	sub, _ := os.join_path({dir, "sub"}, context.temp_allocator)
+	sub := support.path_join(dir, "sub", context.temp_allocator)
 	opened, opened_ok := disk_cache_open("sub")
 	testing.expect(t, opened_ok && opened.directory == sub)
 	disk_cache_destroy(&opened)

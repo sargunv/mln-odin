@@ -3,29 +3,16 @@
 package mln_engine
 
 import "base:runtime"
-import "core:c"
 import "core:fmt"
 import "core:slice"
 import "core:strings"
 import "core:sync"
-import "core:sys/posix"
 import "core:testing"
 import "core:thread"
 
 import "mln:support"
 import "mln:support/testkit"
 import "mln:sys/platform"
-
-when ODIN_OS == .Darwin {
-	foreign import pthread "system:System"
-} else {
-	foreign import pthread "system:c"
-}
-
-@(default_calling_convention = "c")
-foreign pthread {
-	pthread_getname_np :: proc(thread: posix.pthread_t, name: [^]u8, len: c.size_t) -> posix.Errno ---
-}
 
 // What a test's tasks borrow lives on its stack: the pool, whose destroy joins
 // its workers, is destroyed first.
@@ -1153,8 +1140,9 @@ port__exec__pool__a_shut_down_waits_for_another_that_joins :: proc(t: ^testing.T
 port__exec__pool__a_worker_has_its_name_and_clean_temp_memory :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	Seen :: struct {
-		name: [64]u8,
-		used: uint,
+		name:   [64]u8,
+		length: int, // The name's.
+		used:   uint,
 	}
 	seen, sees := support.channel_make(Seen)
 	defer support.receiver_destroy(&sees)
@@ -1167,7 +1155,7 @@ port__exec__pool__a_worker_has_its_name_and_clean_temp_memory :: proc(t: ^testin
 					used = runtime.global_default_temp_allocator_data.arena.total_used,
 				}
 				_ = make([]u8, 100, context.temp_allocator)
-				pthread_getname_np(posix.pthread_self(), &saw.name[0], len(saw.name))
+				saw.length = len(platform.thread_name(&saw.name))
 				_ = support.sender_send(seen^, saw)
 			}, proc(seen: ^support.Sender(Seen)) {
 				support.sender_destroy(seen)
@@ -1176,7 +1164,7 @@ port__exec__pool__a_worker_has_its_name_and_clean_temp_memory :: proc(t: ^testin
 	for _ in 0 ..< 2 {
 		saw, ok := support.receiver_recv(sees)
 		testing.expect(t, ok)
-		testing.expect_value(t, string(cstring(&saw.name[0])), "Test worker 1")
+		testing.expect_value(t, string(saw.name[:saw.length]), "Test worker 1")
 		testing.expect_value(t, saw.used, 0)
 	}
 }

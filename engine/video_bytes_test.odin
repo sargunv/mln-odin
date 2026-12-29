@@ -121,7 +121,7 @@ bytes_load :: proc(self: ^File_Source, resource: ^Resource, responder: Responder
 				response_destroy(&answer.response)
 			}),
 	)
-	assert(err == .NONE)
+	assert(err == platform.NO_ERROR)
 	sync.mutex_lock(&self.threads_mutex)
 	append(&self.threads, thread)
 	sync.mutex_unlock(&self.threads_mutex)
@@ -386,7 +386,7 @@ video__bytes__tests__cancelling_pending_reads_interrupts_the_queue_and_keeps_the
 			}, proc(captured: ^Start) {
 				byte_read_destroy(&captured.read)
 			}))
-		assert(err == .NONE)
+		assert(err == platform.NO_ERROR)
 		return thread
 	}
 	chunk :: proc(tag: string) -> Response {

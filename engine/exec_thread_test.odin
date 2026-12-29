@@ -3,11 +3,12 @@
 package mln_engine
 
 @(require) import "base:runtime" // Darwin
-import "core:c"
+@(require) import "core:c" // Darwin
 @(require) import "core:os" // Darwin
 import "core:strings"
 import "core:sync"
-import "core:sys/posix"
+@(require) import "core:sys/posix" // Unix
+@(require) import win32 "core:sys/windows"
 import "core:testing"
 
 import "mln:support"
@@ -15,25 +16,12 @@ import "mln:support/testkit"
 @(require) import "mln:sys/darwin"
 import "mln:sys/platform"
 
-when ODIN_OS == .Darwin {
-	foreign import pthread "system:System"
-} else {
-	foreign import pthread "system:c"
-}
-
-@(default_calling_convention = "c")
-foreign pthread {
-	pthread_getname_np :: proc(thread: posix.pthread_t, name: [^]u8, len: c.size_t) -> posix.Errno ---
-}
-
 @(test)
 exec__thread__tests__names_the_thread :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	thread, err := builder_spawn(builder("parse"), support.task_from_proc(proc(name: ^string) {
 			buf: [64]u8
-			if pthread_getname_np(posix.pthread_self(), &buf[0], len(buf)) == .NONE {
-				name^ = strings.clone(string(cstring(&buf[0])))
-			}
+			name^ = strings.clone(platform.thread_name(&buf))
 		}))
 	testing.expect_value(t, err, platform.NO_ERROR)
 	name := join_handle_join(thread)
@@ -133,7 +121,7 @@ display_then_normal :: proc(t: ^testing.T, read: proc() -> $P) -> (display, norm
 				normal, normal_err := spawn("normal", support.task_make(read^, proc(read: ^proc() -> P, own: ^P) {
 							own^ = read^()
 						}))
-				assert(normal_err == .NONE)
+				assert(normal_err == platform.NO_ERROR)
 				both.normal = join_handle_join(normal)
 				both.display = read^()
 			}),
@@ -200,7 +188,7 @@ port__exec__thread__work_whose_thread_cannot_start_drops :: proc(t: ^testing.T) 
 		}, proc(dropped: ^^int) {
 			dropped^^ += 1
 		}))
-	testing.expect(t, err != .NONE)
+	testing.expect(t, err != platform.NO_ERROR)
 	testing.expect_value(t, dropped, 1)
 }
 
@@ -245,7 +233,11 @@ port__exec__thread__a_destroyed_handle_detaches_its_thread :: proc(t: ^testing.T
 	join_handle_destroy(&handle)
 	join_handle_destroy(&handle)
 	// It is detached already, and still runs.
-	testing.expect_value(t, posix.pthread_detach(thread), posix.Errno.EINVAL)
+	when ODIN_OS == .Windows {
+		testing.expect(t, win32.WaitForSingleObject(thread, 0) == win32.WAIT_FAILED, "the handle is closed")
+	} else {
+		testing.expect_value(t, posix.pthread_detach(thread), posix.Errno.EINVAL)
+	}
 	testing.expect(t, !flag_is_set(ended))
 	support.sender_destroy(&open)
 }

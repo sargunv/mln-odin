@@ -131,7 +131,21 @@ expect_hash :: proc(t: ^testing.T, h, expected: Hash, loc := #caller_location) {
 		expected.fnv,
 		loc = loc,
 	)
-	testing.expect_value(t, h.counts, expected.counts, loc)
+	when testkit.GOLDEN_BITS {
+		testing.expect_value(t, h.counts, expected.counts, loc)
+	} else {
+		// A box that touches a side by no more than the last bits can fall on the other one.
+		for count, i in h.counts {
+			testing.expectf(
+				t,
+				abs(count - expected.counts[i]) <= 1,
+				"got %v, not %v",
+				h.counts,
+				expected.counts,
+				loc = loc,
+			)
+		}
+	}
 }
 
 // The expected hashes in this file are the oracle's, which draws the same

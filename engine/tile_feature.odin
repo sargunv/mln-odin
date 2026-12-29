@@ -1,7 +1,7 @@
 package mln_engine
 
 import "base:runtime"
-import "core:strconv"
+import "core:fmt"
 import "core:strings"
 import mln_style "mln:style"
 import "mln:support"
@@ -33,13 +33,9 @@ feature_id_to_string :: proc(id: ^mln_style.Identifier, allocator := context.all
 	case string:
 		return strings.clone(value, allocator), true
 	case u64:
-		// `strconv.write_uint` writes the low 32 bits only where `uint` has no more.
-		digits: [20]u8
-		text = strconv.write_bits(digits[:], value, 10, false, 64, strconv.digits, nil)
-		return strings.clone(text, allocator), true
+		return fmt.aprintf("%d", value, allocator = allocator), true
 	case i64:
-		digits: [20]u8
-		return strings.clone(strconv.write_int(digits[:], value, 10), allocator), true
+		return fmt.aprintf("%d", value, allocator = allocator), true
 	case f64:
 		digits := mln_style.to_string_double(value, context.temp_allocator)
 		if before, after, found := support.split_once(digits, "e+"); found {

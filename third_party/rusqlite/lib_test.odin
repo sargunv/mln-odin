@@ -308,20 +308,23 @@ port__lib__prepare_takes_one_statement :: proc(t: ^testing.T) {
 	testing.expect_value(t, testing_live_statements(&conn), 0)
 }
 
-@(test)
-port__lib__reports_a_deleted_database_as_moved :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	dir := testkit.temp_dir(t)
-	path := testing_join(dir, "moved.db")
-	conn, err := connection_open(path)
-	testing.expect_value(t, err, nil)
-	defer connection_destroy(&conn)
-	testing.expect_value(t, connection_execute_batch(&conn, TESTING_SCHEMA), nil)
-	testing.expect_value(t, os.remove(path), nil)
-	insert, _ := connection_prepare_cached(&conn, "INSERT INTO t (i) VALUES (?)")
-	defer cached_statement_destroy(&insert)
-	_, ierr := statement_execute(&insert, i64(1))
-	testing.expect_value(t, testing_code(ierr), sqlite3.Result.READONLY_DBMOVED)
-	// SQLite resolves symbolic links: /var is /private/var on macOS.
-	testing.expect(t, strings.has_suffix(connection_path(&conn) or_else "", "/moved.db"))
+// Windows doesn't delete a file while SQLite has it open.
+when ODIN_OS != .Windows {
+	@(test)
+	port__lib__reports_a_deleted_database_as_moved :: proc(t: ^testing.T) {
+		testkit.begin(t)
+		dir := testkit.temp_dir(t)
+		path := testing_join(dir, "moved.db")
+		conn, err := connection_open(path)
+		testing.expect_value(t, err, nil)
+		defer connection_destroy(&conn)
+		testing.expect_value(t, connection_execute_batch(&conn, TESTING_SCHEMA), nil)
+		testing.expect_value(t, os.remove(path), nil)
+		insert, _ := connection_prepare_cached(&conn, "INSERT INTO t (i) VALUES (?)")
+		defer cached_statement_destroy(&insert)
+		_, ierr := statement_execute(&insert, i64(1))
+		testing.expect_value(t, testing_code(ierr), sqlite3.Result.READONLY_DBMOVED)
+		// SQLite resolves symbolic links: /var is /private/var on macOS.
+		testing.expect(t, strings.has_suffix(connection_path(&conn) or_else "", "/moved.db"))
+	}
 }

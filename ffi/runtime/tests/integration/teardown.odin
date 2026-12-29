@@ -5,28 +5,16 @@ package mln_ffi_runtime_tests_integration
 // Dropping a runtime or a render session waits for the threads that it owns to
 // end, and a drop on one of the library's threads doesn't wait there.
 
-import "core:c"
 import "core:fmt"
 import "core:strings"
 import "core:sync"
-import "core:sys/posix"
 import "core:testing"
 import mln_engine "mln:engine"
 import mln_runtime "mln:ffi/runtime"
 import "mln:support"
 import "mln:support/testkit"
+import "mln:sys/platform"
 import httpmock "mln:third_party/httpmock"
-
-when ODIN_OS == .Darwin {
-	foreign import pthread "system:System"
-} else {
-	foreign import pthread "system:c"
-}
-
-@(default_calling_convention = "c")
-foreign pthread {
-	pthread_getname_np :: proc(thread: posix.pthread_t, name: [^]u8, len: c.size_t) -> posix.Errno ---
-}
 
 // The calling thread's name, and a flag that it sets once it has ended.
 //
@@ -58,9 +46,9 @@ ended_here :: proc() -> Ended {
 		return ended_clone(ended)
 	}
 	buffer: [64]u8
-	name := "unnamed"
-	if pthread_getname_np(posix.pthread_self(), &buffer[0], len(buffer)) == .NONE && buffer[0] != 0 {
-		name = string(cstring(&buffer[0]))
+	name := platform.thread_name(&buffer)
+	if name == "" {
+		name = "unnamed"
 	}
 	thread_ended = Ended{strings.clone(name, support.process_allocator()), count_make()}
 	support.thread_destructor_register({

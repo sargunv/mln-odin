@@ -7,8 +7,8 @@ package mln_engine
 import "base:runtime"
 import "core:strings"
 import "core:sync"
-import "core:sys/posix"
 import "core:testing"
+import "core:thread"
 import "core:time"
 import mln_style "mln:style"
 import "mln:support"
@@ -881,7 +881,7 @@ port__storage__network_status__a_returning_consumer_ends_the_wait :: proc(t: ^te
 			if !reaping {
 				break
 			}
-			posix.sched_yield()
+			thread.yield()
 		}
 	}
 	testing.expect_value(t, load(harness.starts), 1)

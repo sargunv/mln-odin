@@ -6,13 +6,13 @@ import "core:fmt"
 import "core:slice"
 import "core:strings"
 import "core:sync"
-import "core:sys/posix"
 import "core:testing"
 import "core:thread"
 import mln_engine "mln:engine"
 import mln_runtime "mln:ffi/runtime"
 import "mln:support"
 import "mln:support/testkit"
+import "mln:sys/platform"
 
 // The tests of render sessions, and the helpers that the tests of other files
 // attach and render with. A helper takes no `t`: a failure ends the test
@@ -897,16 +897,15 @@ port__render_session__a_host_thread_that_ends_lets_go_of_its_driver_works_wake :
 		wake = held,
 	}
 	// Not `core:thread`'s, which could free what a host's thread doesn't.
-	other: posix.pthread_t
-	created := posix.pthread_create(&other, nil, proc "c" (arg: rawptr) -> rawptr {
+	other, created := platform.thread_start(1024 * 1024, proc "c" (arg: rawptr) -> rawptr {
 			servicing := (^Servicing)(arg)
 			context = library_context()
 			servicing.status = driver_tests_service(servicing.map_)
 			servicing.during = int(sync.atomic_load_explicit(&servicing.wake.weak, .Acquire))
 			return nil
 		}, &servicing)
-	fmt.assertf(created == .NONE, "pthread_create(): %v", created)
-	posix.pthread_join(other, nil)
+	fmt.assertf(created == platform.NO_ERROR, "thread_start(): %v", created)
+	testing.expect_value(t, platform.thread_join(other), platform.NO_ERROR)
 	testing.expect_value(t, servicing.status, mln_status.OK)
 	testing.expect_value(t, servicing.during, int(before) + 1)
 	testing.expect_value(t, sync.atomic_load_explicit(&held.weak, .Acquire), before)

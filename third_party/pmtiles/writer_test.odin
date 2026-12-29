@@ -13,6 +13,7 @@ import "core:testing"
 
 import "mln:support"
 import "mln:support/testkit"
+import "mln:sys/platform"
 
 error_text :: proc(err: Pmt_Error) -> string {
 	b := strings.builder_make(context.temp_allocator)
@@ -73,7 +74,12 @@ reader_entries :: proc(reader: ^Pm_Tiles_Reader) -> (entries: []Dir_Entry, err: 
 			}
 			leaf_offsets[entry.offset] = {}
 			offset := reader.header.leaf_offset + entry.offset
-			data := file_read(reader.backend.? or_else -1, offset, int(entry.length), context.temp_allocator) or_return
+			data := file_read(
+				reader.backend.? or_else platform.FILE_HANDLE_NONE,
+				offset,
+				int(entry.length),
+				context.temp_allocator,
+			) or_return
 			decompressed := compression_decompress(
 				reader.header.internal_compression,
 				data,
@@ -98,7 +104,7 @@ reader_get_metadata :: proc(reader: ^Pm_Tiles_Reader) -> (metadata: string, err:
 		return "", Pmt_Error_Invalid_Header{}
 	}
 	data := file_read(
-		reader.backend.? or_else -1,
+		reader.backend.? or_else platform.FILE_HANDLE_NONE,
 		reader.header.metadata_offset,
 		int(reader.header.metadata_length),
 		context.temp_allocator,
