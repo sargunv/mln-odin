@@ -31,6 +31,9 @@ import "mln:support/testkit"
 import "mln:sys/platform"
 import render_test "mln:tools/render_test"
 
+@(private = "file")
+METAL_MANIFEST :: "macos-metal" when ODIN_PLATFORM_SUBTARGET == .Default else "ios-metal"
+
 // The manifest for macOS and the backend that `MLN_RENDER_BACKEND` names, and
 // for Vulkan whether it runs on CI. Returns memory from `allocator`.
 @(private, require_results)
@@ -42,7 +45,7 @@ manifest :: proc(allocator := context.temp_allocator) -> string {
 	name: string
 	switch backend {
 	case "metal":
-		name = "macos-metal"
+		name = METAL_MANIFEST
 	case "gl", "gl-desktop":
 		name = "linux-opengl"
 	case "vulkan":
@@ -130,8 +133,8 @@ port__suite__arguments_follow_the_environment :: proc(t: ^testing.T) {
 		if !ok do return
 		testing.expectf(t, run.exited && run.exit_code == 0, "%s", run.output, loc = loc)
 	}
-	expect_arguments(t, "macos-metal.json 0", "MLN_RENDER_BACKEND=metal", "MLN_RENDER_TEST_JOBS=0")
-	expect_arguments(t, "macos-metal.json 1", "MLN_RENDER_BACKEND=METAL", "MLN_RENDER_TEST_JOBS=1")
+	expect_arguments(t, METAL_MANIFEST + ".json 0", "MLN_RENDER_BACKEND=metal", "MLN_RENDER_TEST_JOBS=0")
+	expect_arguments(t, METAL_MANIFEST + ".json 1", "MLN_RENDER_BACKEND=METAL", "MLN_RENDER_TEST_JOBS=1")
 	expect_arguments(t, "linux-opengl.json 3", "MLN_RENDER_BACKEND=gl", "MLN_RENDER_TEST_JOBS=+3")
 	// Windows' variables are UTF-16.
 	when ODIN_OS != .Windows {

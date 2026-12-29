@@ -497,7 +497,9 @@ port__target__local__a_surface_target_drops_what_it_takes_once_on_every_path :: 
 		target, err := local_target_surface(surface, counting_overlay(&overlays), nil, size)
 		expect_ok(t, err)
 		if err != nil do return
-		testing.expect(t, !layer->displaySyncEnabled())
+		when ODIN_PLATFORM_SUBTARGET == .Default {
+			testing.expect(t, !layer->displaySyncEnabled())
+		}
 		testing.expect(t, local_target_is_presenting(&target) && !local_target_released(&target))
 		testing.expect(t, clear_frame(&target))
 		{
@@ -528,7 +530,9 @@ port__target__local__a_surface_target_drops_what_it_takes_once_on_every_path :: 
 		testing.expect(t, set_err == nil && !new_backend)
 		testing.expect_value(t, overlays, 3)
 		expect_destroyed(t, &target, color)
-		testing.expect(t, layer->displaySyncEnabled())
+		when ODIN_PLATFORM_SUBTARGET == .Default {
+			testing.expect(t, layer->displaySyncEnabled())
+		}
 
 		color = frame_color(&target)
 		_, ok, release_err := local_target_release_surface(&target)

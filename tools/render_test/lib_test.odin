@@ -1037,6 +1037,7 @@ when ODIN_OS != .Windows {
 		written := os.write_entire_file(
 			at(dir, "worker.sh"),
 			`#!/bin/sh
+PATH=/usr/bin:/bin
 [ "$1" = "--render-test-worker" ] && [ "$(uname)" != Darwin -o "$MTL_SHADER_CACHE_DISABLE" = "1" ] || exit 3
 if mkdir "$2/died" 2>/dev/null; then
   printf %s $$ > "$2/claims/0"

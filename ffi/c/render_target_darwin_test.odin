@@ -17,6 +17,10 @@ package mln_ffi_c
 @(require) import "mln:support/testkit" // feature: metal
 
 when BACKEND_METAL {
+	// Whether a drawable takes a handler of its presentation. The simulator's have no such
+	// method.
+	TELLS_OF_PRESENTS :: ODIN_PLATFORM_SUBTARGET != .iPhoneSimulator
+
 	// A layer that keeps the drawable it last handed out, whose texture can be
 	// read, and tells when one is presented.
 	@(objc_class = "MLNOdinTestLayer", objc_superclass = CA.MetalLayer, objc_implement, objc_context_provider = layer_context)
@@ -43,9 +47,13 @@ when BACKEND_METAL {
 		if drawable == nil {
 			return nil
 		}
-		drawable->addPresentedHandler(MTL.DrawablePresentedHandler(intrinsics.objc_block(proc "c" (_: ^MTL.Drawable) {
-					sync.sema_post(&recorded.presented)
-				})))
+		when TELLS_OF_PRESENTS {
+			drawable->addPresentedHandler(
+				MTL.DrawablePresentedHandler(intrinsics.objc_block(proc "c" (_: ^MTL.Drawable) {
+							sync.sema_post(&recorded.presented)
+						})),
+			)
+		}
 		sync.guard(&recorded.mutex)
 		if recorded.drawable != nil {
 			recorded.drawable->release()
@@ -123,7 +131,9 @@ when BACKEND_METAL {
 			result := wait_for_result(map_)
 			testing.expect_value(t, result.token, token)
 			testing.expect_value(t, result.disposition, mln_render_result.RENDERED)
-			sync.sema_wait(&recorded.presented)
+			when TELLS_OF_PRESENTS {
+				sync.sema_wait(&recorded.presented)
+			}
 		}
 		release_map(map_)
 		release(runtime_)
