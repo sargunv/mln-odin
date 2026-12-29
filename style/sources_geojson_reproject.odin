@@ -23,7 +23,7 @@ PARALLEL_STEP :: f64(10.0)
 TURN :: f64(360.0)
 
 // `features` with every position moved from lng/lat to its place in the
-// world square of `world`, which converts them in one batch.
+// world square of `world`. A registered projection gets them in one batch.
 //
 // The positions of lines and rings that reach past the projection's
 // latitude range move onto it first, and an edge that then runs along it
@@ -48,7 +48,7 @@ features_to_world :: proc(features: Features, world: ^World_Mapping, allocator :
 			feature.geometry = map_geometry(geometry, &range, allocator)
 		}
 	}
-	if !convert(&features, world) {
+	if !project(&features, world) {
 		finite: Finite
 		for &feature in features {
 			if geometry, ok := feature.geometry.?; ok {
@@ -60,10 +60,25 @@ features_to_world :: proc(features: Features, world: ^World_Mapping, allocator :
 }
 
 // Moves every position of `features` from lng/lat to its place in the world
-// square of `world`, which converts them in one batch. False where one has no
-// finite place.
+// square of `world`. False where one has no finite place.
 @(private = "file")
-convert :: proc(features: ^Features, world: ^World_Mapping) -> (finite: bool) {
+project :: proc(features: ^Features, world: ^World_Mapping) -> (finite: bool) {
+	if world_mapping_equal(world^, mercator) {
+		finite = true
+		for &feature in features {
+			if geometry, ok := &feature.geometry.?; ok {
+				for_each_position(geometry, proc(position: ^[2]f64, finite: ^bool) {
+						coord := [1]Crs_Lat_Lng{{position.y, position.x}}
+						place: [1][2]f64
+						world_mapping_world_from_lat_lngs(&mercator, coord[:], place[:])
+						finite^ &&= support.is_finite(place[0])
+						position^ = place[0]
+					}, &finite)
+			}
+		}
+		return finite
+	}
+
 	coords := make([dynamic]Crs_Lat_Lng)
 	defer delete(coords)
 	for &feature in features {
