@@ -14,5 +14,5 @@
 - `immediate <vertex digest> <fragment digest>`, the variant's text where `globalIndex` is immediate data, for those that
   read it
 
-The oracle is a Rust program that registers the plugins with a host which keeps their programs, as `../plugins.odin`
-does, with the `wgsl` features of the crates and `gpu-conformance` of `mln_builtins`.
+The oracle is a Rust program that registers the plugins with a host which keeps their programs, as
+`tools/plugin_programs` does, with the `wgsl` features of the crates and `gpu-conformance` of `mln_builtins`.

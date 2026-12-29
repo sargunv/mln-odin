@@ -15,6 +15,7 @@ import "core:strings"
 import mln_builtins "mln:builtins"
 import mln_engine "mln:engine"
 import mln_gfx "mln:gfx"
+import mln_tools_plugin_programs "mln:tools/plugin_programs"
 
 #assert(mln_gfx.FEATURE_WGSL, "the shaders are missing: build with -define:MLN_GFX_WGSL=true")
 
@@ -41,7 +42,7 @@ programs :: proc(allocator := context.allocator) -> (all: []Wgsl_Program, err: M
 			append(&found, Wgsl_Program{program, source, mln_builtins.projection_variants(program)})
 		}
 	}
-	plugins, plugins_err := plugin_programs(context.temp_allocator)
+	plugins, plugins_err := mln_tools_plugin_programs.plugin_programs(context.temp_allocator)
 	if message, failed := plugins_err.?; failed {
 		delete(found)
 		return nil, message
