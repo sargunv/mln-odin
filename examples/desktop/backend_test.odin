@@ -22,6 +22,7 @@ port__backend__the_command_line_names_each_backend :: proc(t: ^testing.T) {
 	testing.expect_value(t, kind_name(.Metal), "Metal")
 	testing.expect_value(t, kind_name(.Vulkan), "Vulkan")
 	testing.expect_value(t, kind_name(.Open_Gl), "OpenGL ES")
+	testing.expect_value(t, kind_name(.D3d12), "D3D12")
 	_, err := kind_parse("Metal")
 	testing.expect_value(t, err, "Unknown backend 'Metal' (available: " + KIND_NAMES + ")")
 }

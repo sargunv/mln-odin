@@ -1,7 +1,7 @@
 package mln_examples_desktop
 
-// The window's render target: Metal on macOS, Vulkan elsewhere, and OpenGL ES on
-// Linux, picked with --backend and switched in the controls where there are
+// The window's render target: Metal on macOS, Vulkan elsewhere, OpenGL ES on Linux
+// and Direct3D 12 on Windows, picked with --backend and switched in the controls where there are
 // several. Without --backend, the map renders on the device that the library picks
 // (`mln_engine.target_device_make`). Each backend renders on a device of its own
 // on the render thread so that the controls' overlay (overlay.odin) draws over
@@ -18,6 +18,7 @@ import "core:slice"
 import "core:strings"
 import "core:time"
 
+@(require) import mln_d3d12 "mln:backends/d3d12" // feature: d3d12
 @(require) import mln_mtl "mln:backends/metal" // feature: metal
 @(require) import mln_vulkan "mln:backends/vulkan" // feature: vulkan
 import mln_engine "mln:engine"
@@ -31,6 +32,7 @@ Kind :: enum {
 	Metal,
 	Vulkan,
 	Open_Gl,
+	D3d12,
 }
 
 // The backend of a --backend value. The error text lives in temp memory.
@@ -50,6 +52,11 @@ kind_parse :: proc(name: string) -> (kind: Kind, err: Maybe(string)) {
 			return .Open_Gl, nil
 		}
 	}
+	when ODIN_OS == .Windows {
+		if name == "d3d12" {
+			return .D3d12, nil
+		}
+	}
 	return {}, fmt.tprintf("Unknown backend '%s' (available: %s)", name, KIND_NAMES)
 }
 
@@ -64,6 +71,11 @@ when ODIN_OS == .Darwin {
 	KIND_NAMES :: "vulkan, opengl"
 	@(private)
 	KIND_ALL :: [?]Kind{.Vulkan, .Open_Gl}
+} else when ODIN_OS == .Windows {
+	@(private)
+	KIND_NAMES :: "vulkan, d3d12"
+	@(private)
+	KIND_ALL :: [?]Kind{.Vulkan, .D3d12}
 } else {
 	@(private)
 	KIND_NAMES :: "vulkan"
@@ -89,6 +101,8 @@ kind_name :: proc(self: Kind) -> string {
 		return "Vulkan"
 	case .Open_Gl:
 		return "OpenGL ES"
+	case .D3d12:
+		return "D3D12"
 	}
 	return ""
 }
@@ -113,6 +127,8 @@ kind_backend_type :: proc(self: Kind) -> mln_gfx.Type {
 		return .Vulkan
 	case .Open_Gl:
 		return .Open_GL
+	case .D3d12:
+		return .D3_D12
 	}
 	return {}
 }
@@ -132,6 +148,10 @@ kind_overlay :: proc(self: Kind, paint: Shared_Paint, allocator := context.alloc
 	case .Open_Gl:
 		when mln_engine.HAS_GL_WINDOW {
 			return mln_engine.Surface_Overlay_Gl(gl_overlay(paint, allocator))
+		}
+	case .D3d12:
+		when mln_engine.HAS_D3D12 {
+			return mln_engine.Surface_Overlay_D3d12(d3d12_overlay(paint, allocator))
 		}
 	}
 	support.arc_release(paint)
@@ -293,6 +313,10 @@ adapter_name :: proc(
 	case mln_engine.Target_Device_Vulkan:
 		when mln_engine.HAS_VULKAN {
 			return fmt.aprintf("%s (Vulkan)", mln_vulkan.device_name(&device), allocator = allocator)
+		}
+	case mln_engine.Target_Device_D3d12:
+		when mln_engine.HAS_D3D12 {
+			return fmt.aprintf("%s (D3D12)", mln_d3d12.device_adapter_name(&device), allocator = allocator)
 		}
 	}
 	if renderer, ok := paint.renderer.?; ok {
