@@ -38,7 +38,7 @@ RED :: `{"version": 8, "name": "red", "sources": {"points": {"type": "geojson", 
 view_open :: proc(t: ^testing.T, view: ^View) -> bool {
 	view.allocator = context.allocator
 	view.inbox = inbox_create(support.process_allocator())
-	when ODIN_OS == .Darwin || ODIN_OS == .Linux {
+	when ODIN_OS == .Darwin || ODIN_OS == .Linux || ODIN_OS == .Windows {
 		// The window is closed, so nothing takes its events.
 		events: support.Receiver(User_Event)
 		view.proxy.sender, events = support.channel_make(User_Event, user_event_destroy, support.process_allocator())
@@ -714,13 +714,15 @@ port__view__a_readback_that_cant_be_written_says_why :: proc(t: ^testing.T) {
 	view_read_back(&view)
 	lines := view_lines(&capture)
 	testing.expect_value(t, len(lines), 1)
+	// core:os has one error for a file and a directory that are missing, whose
+	// text is the file's.
 	testing.expect_value(
 		t,
 		lines[0],
 		fmt.tprintf(
 			"ERROR mln_desktop::view: Failed to write the readback path=%s error=%s",
 			path,
-			testkit.MISSING_DIRECTORY_TEXT,
+			testkit.MISSING_FILE_TEXT,
 		),
 	)
 }

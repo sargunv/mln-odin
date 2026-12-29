@@ -24,8 +24,9 @@ package mln_examples_desktop
 //
 // This file holds what no platform owns: the sizes, keys and events that the
 // app reads, and the controls' input. host_appkit_darwin.odin holds the window,
-// the event loop and what else is AppKit's, and host_x11_linux.odin what is
-// X11's; host_stub.odin stands in for them elsewhere.
+// the event loop and what else is AppKit's, host_x11_linux.odin what is X11's and
+// host_win32_windows.odin what is Win32's; host_stub.odin stands in for them
+// elsewhere.
 
 import "core:fmt"
 import "core:math"

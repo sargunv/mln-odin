@@ -1,5 +1,6 @@
 #+build !darwin
 #+build !linux
+#+build !windows
 package mln_examples_desktop
 
 // The window where the app has none. No event loop opens, so nothing makes a

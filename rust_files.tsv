@@ -1142,6 +1142,7 @@ examples/desktop/gl_overlay.odin	examples/desktop/src/gl_overlay.rs
 examples/desktop/host.odin	examples/desktop/src/host.rs	
 examples/desktop/host_appkit_darwin.odin	examples/desktop/src/host.rs	
 examples/desktop/host_stub.odin	examples/desktop/src/host.rs	
+examples/desktop/host_win32_windows.odin	examples/desktop/src/host.rs	
 examples/desktop/host_x11_linux.odin	examples/desktop/src/host.rs	
 examples/desktop/main.odin	examples/desktop/src/main.rs	
 examples/desktop/metal_layer_darwin.odin	examples/desktop/src/metal_layer.rs	
