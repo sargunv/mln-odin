@@ -1412,7 +1412,7 @@ raster_size :: proc(tiles: ^One_Tile, x: u32) -> Maybe(mln_style.Size) {
 	if !ok {
 		return nil
 	}
-	return raster.image.premultiplied_image.size
+	return raster_image_size(&raster.image)
 }
 
 // Decodes come back in any order: each tile takes only the reply of its

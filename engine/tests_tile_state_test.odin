@@ -261,7 +261,7 @@ image_size :: proc(tiles: ^One_Tile, id: Data_Tile_ID) -> Maybe(mln_style.Size) 
 	if !ok {
 		return nil
 	}
-	return raster.image.premultiplied_image.size
+	return raster_image_size(&raster.image)
 }
 
 // Checks that the tile `id` shows an image of `size` pixels on each side.

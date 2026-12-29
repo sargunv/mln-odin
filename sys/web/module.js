@@ -11,6 +11,8 @@
 export class Module {
   // The module's exports, once it is instantiated.
   exports = null;
+  // The `WebAssembly.Module` that it is an instance of, which a Web Worker can be sent.
+  compiled = null;
   // The JavaScript values that the module's code names by number, an
   // `mln_sys_web.Object` in Odin. The number 0 names none.
   objects = [null];
@@ -89,16 +91,20 @@ export class Module {
 export async function start(source, { imports = [], print = printToConsole } = {}) {
   const module = new Module();
   const given = Object.assign({}, odinImports(module, print), ...imports.map((made) => made(module)));
-  module.exports = (await instantiate(await source, given)).exports;
+  const { module: compiled, instance } = await instantiate(await source, given);
+  module.compiled = compiled;
+  module.exports = instance.exports;
   module.exports._start();
   return module;
 }
 
 async function instantiate(source, imports) {
-  if (source instanceof WebAssembly.Module) return WebAssembly.instantiate(source, imports);
-  if (!(source instanceof Response)) return (await WebAssembly.instantiate(source, imports)).instance;
+  if (source instanceof WebAssembly.Module) {
+    return { module: source, instance: await WebAssembly.instantiate(source, imports) };
+  }
+  if (!(source instanceof Response)) return WebAssembly.instantiate(source, imports);
   if (!source.ok) throw new Error(`${source.url}: ${source.status} ${source.statusText}`);
-  return (await WebAssembly.instantiateStreaming(source, imports)).instance;
+  return WebAssembly.instantiateStreaming(source, imports);
 }
 
 function printToConsole(file, line) {
@@ -165,10 +171,16 @@ function odinImports(module, print) {
       object_free: (object) => module.free(object),
       object_store_again: (object) => module.store(module.objects[object]),
       object_same: (a, b) => module.objects[a] === module.objects[b],
+      object_bytes_make: (bytes, size) => module.store(module.bytes(bytes, size).slice()),
       object_bytes_size: (bytes) => module.objects[bytes].length,
       object_bytes_copy(bytes, from, size, output) {
         module.bytes(output, size).set(module.objects[bytes].subarray(from, from + size));
       },
+      object_bitmap_size(bitmap, size) {
+        const { width, height } = module.objects[bitmap];
+        module.words(size, 2).set([width, height]);
+      },
+      object_bitmap_close: (bitmap) => module.objects[bitmap].close(),
     },
   };
 }

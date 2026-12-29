@@ -1546,7 +1546,7 @@ worker__worker_codec__tests__raster_decodes_cross :: proc(t: ^testing.T) {
 		if !testing.expect(t, direct_is && through_is, "not images") {
 			return
 		}
-		pixels := &direct_image^.premultiplied_image
+		pixels := raster_image_pixels(direct_image)
 		testing.expect(t, pixels != nil && mln_style.bitmap_image_valid(pixels))
 		testing.expect(t, raster_image_equal(through_image, direct_image))
 	}
@@ -2300,6 +2300,8 @@ expect_frame :: proc(t: ^testing.T, self: ^Frames, name: string, frame: ^Encoded
 			bytes_ = held[:]
 		case ^mln_wire.Shared_Bytes:
 			bytes_ = held.bytes[:]
+		case mln_wire.Host_Bytes, ^mln_wire.Host_Bitmap:
+			testing.expect(t, false, "a payload that only a browser has", loc = loc)
 		}
 		hashed = hash.fnv64a(bytes_, hashed)
 		fmt.sbprintf(&lengths, " %d", len(bytes_))

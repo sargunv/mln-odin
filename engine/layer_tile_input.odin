@@ -195,20 +195,21 @@ raster_tile_content :: proc(self: Raster_Tile) -> (content: Raster_Tile_Content,
 			return texture, true
 		}
 		if tile.static_image != nil {
-			return support.arc_clone(tile.static_image), true
+			return Raster_Image(support.arc_clone(tile.static_image)), true
 		}
 	}
 	return {}, false
 }
 
-// The tile's texels, where they are in memory: nil for a dynamic image source,
+// The tile's texels, where they are in memory: nil for a raster tile in a browser's
+// bitmap, unless its layers asked for the texels, and for a dynamic image source,
 // which keeps them in its uploaded texture. Borrowed: valid until the frame
 // ends.
 @(require_results)
 raster_tile_pixels :: proc(self: Raster_Tile) -> ^mln_style.Premultiplied_Image {
 	switch tile in self {
 	case ^Raster_Contents:
-		return &tile.image.premultiplied_image
+		return raster_image_pixels(&tile.image)
 	case ^Image_Tile:
 		return &tile.static_image.premultiplied_image if tile.static_image != nil else nil
 	}

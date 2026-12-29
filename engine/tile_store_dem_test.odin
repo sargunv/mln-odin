@@ -403,6 +403,7 @@ port__tile_store__raster__crosses_and_rejects_unknown_tags :: proc(t: ^testing.T
 	pixels.data[3] = 7
 	image := raster_image_from_premultiplied_image(pixels)
 	defer raster_image_destroy(&image)
+	shared := image.(^mln_style.Shared_Premultiplied_Image)
 	w := mln_wire.writer_make()
 	raster_image_write(&image, &w)
 	bytes_, write_err := mln_wire.writer_finish(w)
@@ -415,10 +416,10 @@ port__tile_store__raster__crosses_and_rejects_unknown_tags :: proc(t: ^testing.T
 	read, ok := raster_image_read(Raster_Image, &r)
 	defer raster_image_destroy(&read)
 	testing.expect(t, ok && read != image && raster_image_equal(&read, &image))
-	testing.expect_value(t, read.premultiplied_image.size, {2, 1})
-	testing.expect_value(t, read.premultiplied_image.data[3], 7)
+	testing.expect_value(t, raster_image_size(&read), mln_style.Size{2, 1})
+	testing.expect_value(t, raster_image_pixels(&read).data[3], 7)
 
-	bytes_[0] = 1
+	bytes_[0] = 2
 	bad := mln_wire.Reader {
 		bytes = bytes_[:],
 	}
@@ -426,7 +427,7 @@ port__tile_store__raster__crosses_and_rejects_unknown_tags :: proc(t: ^testing.T
 	testing.expect(t, !ok)
 
 	contents: Contents = raster_contents_make(raster_image_clone(&image))
-	testing.expect_value(t, support.arc_strong_count(image), 2)
+	testing.expect_value(t, support.arc_strong_count(shared), 2)
 	whole: Tile_Mask = Tile_Mask_Whole{}
 	empty: Tile_Mask = Tile_Mask_Empty{}
 	id := contents.(Raster_Contents).id
@@ -436,7 +437,7 @@ port__tile_store__raster__crosses_and_rejects_unknown_tags :: proc(t: ^testing.T
 	testing.expect(t, contents_geometry(&contents) == nil)
 	contents_destroy(&contents)
 	contents_destroy(&contents)
-	testing.expect_value(t, support.arc_strong_count(image), 1)
+	testing.expect_value(t, support.arc_strong_count(shared), 1)
 }
 
 // What `answer_trimmed` keeps, whose leases hold only the bins it names.

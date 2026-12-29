@@ -197,7 +197,7 @@ when FEATURE_LAYER_RASTER {
 			// Browser `ImageBitmap` tiles keep their pixels off the CPU,
 			// so we can't verify every alpha byte without a readback and
 			// treat them as translucent.
-			pixels := &held.premultiplied_image
+			pixels := mln_engine.raster_image_pixels(&held)
 			texture.opaque = pixels != nil && opaque_image(pixels)
 			texture.texture = mln_engine.resources_raster_texture(res, held, sampler, mipmapped)
 			return texture, true

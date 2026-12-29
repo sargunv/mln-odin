@@ -15,6 +15,8 @@ package mln_engine
 @(require) import "mln:support"
 // feature: testing
 @(require) import "mln:sys/platform"
+// feature: testing
+@(require) import web "mln:sys/web"
 
 // A `Gpu` that draws nothing: it keeps what it makes and checks each call
 // as a backend does, so that the engine's tests see the lifecycle of what
@@ -481,30 +483,31 @@ when FEATURE_TESTING {
 
 	@(private = "file", rodata)
 	fake_gpu_vtable := mln_gfx.Gpu_VTable {
-		caps                   = fake_gpu_caps,
-		create_buffer          = fake_gpu_create_buffer,
-		write_buffer           = fake_gpu_write_buffer,
-		create_texture         = fake_gpu_create_texture,
-		write_texture          = fake_gpu_write_texture,
-		write_texture_from_gpu = fake_gpu_write_texture_from_gpu,
-		generate_mipmaps       = fake_gpu_generate_mipmaps,
-		create_sampler         = fake_gpu_create_sampler,
-		create_shader          = fake_gpu_create_shader,
-		prepares_shaders       = fake_gpu_prepares_shaders,
-		prepares_pipelines     = fake_gpu_prepares_pipelines,
-		prepare_pipeline       = fake_gpu_prepare_pipeline,
-		prepare_shader         = fake_gpu_prepare_shader,
-		create_pipeline        = fake_gpu_create_pipeline,
-		create_bindings        = fake_gpu_create_bindings,
-		create_geometry        = fake_gpu_create_geometry,
-		destroy                = fake_gpu_destroy_resource,
-		begin_pass             = fake_gpu_begin_pass,
-		draw                   = fake_gpu_draw,
-		lend                   = fake_gpu_lend,
-		end_pass               = fake_gpu_end_pass,
-		flush                  = fake_gpu_flush,
-		read_texture           = fake_gpu_read_texture,
-		take_readback          = fake_gpu_take_readback,
+		caps                      = fake_gpu_caps,
+		create_buffer             = fake_gpu_create_buffer,
+		write_buffer              = fake_gpu_write_buffer,
+		create_texture            = fake_gpu_create_texture,
+		write_texture             = fake_gpu_write_texture,
+		write_texture_from_gpu    = fake_gpu_write_texture_from_gpu,
+		write_texture_from_bitmap = fake_gpu_write_texture_from_bitmap,
+		generate_mipmaps          = fake_gpu_generate_mipmaps,
+		create_sampler            = fake_gpu_create_sampler,
+		create_shader             = fake_gpu_create_shader,
+		prepares_shaders          = fake_gpu_prepares_shaders,
+		prepares_pipelines        = fake_gpu_prepares_pipelines,
+		prepare_pipeline          = fake_gpu_prepare_pipeline,
+		prepare_shader            = fake_gpu_prepare_shader,
+		create_pipeline           = fake_gpu_create_pipeline,
+		create_bindings           = fake_gpu_create_bindings,
+		create_geometry           = fake_gpu_create_geometry,
+		destroy                   = fake_gpu_destroy_resource,
+		begin_pass                = fake_gpu_begin_pass,
+		draw                      = fake_gpu_draw,
+		lend                      = fake_gpu_lend,
+		end_pass                  = fake_gpu_end_pass,
+		flush                     = fake_gpu_flush,
+		read_texture              = fake_gpu_read_texture,
+		take_readback             = fake_gpu_take_readback,
 	}
 
 	@(private = "file")
@@ -610,6 +613,21 @@ when FEATURE_TESTING {
 		if error := self.next_texture_write_error; error != nil {
 			self.next_texture_write_error = nil
 			return error
+		}
+		return nil
+	}
+
+	@(private = "file")
+	fake_gpu_write_texture_from_bitmap :: proc(
+		gpu: ^mln_gfx.Gpu,
+		texture: mln_gfx.Texture_Id,
+		x, y: u32,
+		bitmap: web.Object,
+	) -> mln_gfx.Gpu_Error {
+		info := fake_gpu_texture(container_of(gpu, Fake_Gpu, "gpu"), texture) or_return
+		size := web.bitmap_size(bitmap)
+		if size.x == 0 || size.y == 0 || x + size.x > info.size.width || y + size.y > info.size.height {
+			return mln_gfx.Gpu_Error_Invalid("bitmap is closed or outside the texture")
 		}
 		return nil
 	}

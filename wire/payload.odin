@@ -10,6 +10,14 @@ package mln_wire
 // for a `[dynamic]u8`, `shared_bytes` for a `^Shared_Bytes` and `pod` for a
 // `[dynamic]` of plain values (vertices, indices). Without payloads in the
 // context the arrays are written in the message.
+//
+// A `^Shared_Bytes` travels as itself, which an instance on another thread of this
+// process reads without a copy. In a browser the payloads go to another module, so each
+// array is copied out of the module's memory once, into the JavaScript array that is
+// transferred (`Host_Bytes`), and the other module reads them as the arrays they arrived
+// in. Each field copies its array into the module's memory, but for `pod_read_payload`
+// and `raw_read`, whose callers can keep it where it is. A decoded image can travel as an
+// `ImageBitmap` (`bitmap_write`), which only payloads carry.
 
 import "base:runtime"
 import "core:slice"
@@ -20,6 +28,10 @@ Payload :: union #no_nil {
 	[dynamic]u8, // Owned.
 	// Bytes that the writer shares: another thread reads them without a copy.
 	^Shared_Bytes, // Strong.
+	// A JavaScript array, outside the module's memory.
+	Host_Bytes, // Owned.
+	// A decoded image, outside the module's memory.
+	^Host_Bitmap, // Strong.
 }
 
 // A byte vector behind a reference count, such as an encoded tile or image.
@@ -47,6 +59,10 @@ payload_destroy :: proc(p: ^Payload) {
 		delete(bytes_)
 	case ^Shared_Bytes:
 		support.arc_release(bytes_)
+	case Host_Bytes:
+		host_bytes_destroy(&bytes_)
+	case ^Host_Bitmap:
+		support.arc_release(bytes_)
 	}
 	p^ = {}
 }
@@ -60,11 +76,15 @@ payload_clone :: proc(p: ^Payload, allocator := context.allocator) -> Payload {
 		return slice.clone_to_dynamic(bytes_[:], allocator)
 	case ^Shared_Bytes:
 		return support.arc_clone(bytes_)
+	case Host_Bytes:
+		return host_bytes_clone(&bytes_)
+	case ^Host_Bitmap:
+		return support.arc_clone(bytes_)
 	}
 	return {}
 }
 
-// Whether both are of the same variant, with the same bytes.
+// Whether both are of the same variant, with the same bytes, or the same bitmap.
 @(require_results)
 payload_equal :: proc(a, b: ^Payload) -> bool {
 	switch &x in a {
@@ -74,10 +94,17 @@ payload_equal :: proc(a, b: ^Payload) -> bool {
 	case ^Shared_Bytes:
 		y := b.(^Shared_Bytes) or_return
 		return slice.equal(x.bytes[:], y.bytes[:])
+	case Host_Bytes:
+		y := (&b.(Host_Bytes)) or_return
+		return host_bytes_equal(&x, y)
+	case ^Host_Bitmap:
+		y := b.(^Host_Bitmap) or_return
+		return x == y
 	}
 	return false
 }
 
+// The number of bytes: for a bitmap, of its RGBA8 texels.
 @(require_results)
 payload_len :: proc(p: ^Payload) -> int {
 	switch &bytes_ in p {
@@ -85,13 +112,17 @@ payload_len :: proc(p: ^Payload) -> int {
 		return len(bytes_)
 	case ^Shared_Bytes:
 		return len(bytes_.bytes)
+	case Host_Bytes:
+		return bytes_.len
+	case ^Host_Bitmap:
+		return 4 * int(bytes_.width) * int(bytes_.height)
 	}
 	return 0
 }
 
-// The bytes: shared bytes copied (into memory from `allocator`) unless this
-// held the last reference, whose vector is taken as it is. Takes ownership
-// of `p`.
+// The bytes in memory: a JavaScript array's, copied, and shared bytes copied (into
+// memory from `allocator`) unless this held the last reference, whose vector is taken as
+// it is. A bitmap has none. Takes ownership of `p`.
 @(require_results)
 payload_into_bytes :: proc(p: Payload, allocator := context.allocator) -> [dynamic]u8 {
 	switch bytes_ in p {
@@ -104,12 +135,20 @@ payload_into_bytes :: proc(p: Payload, allocator := context.allocator) -> [dynam
 		copied_ := slice.clone_to_dynamic(bytes_.bytes[:], allocator)
 		support.arc_release(bytes_)
 		return copied_
+	case Host_Bytes:
+		array := bytes_
+		copied_ := host_bytes_to_list(&array, u8, allocator)
+		host_bytes_destroy(&array)
+		return copied_
+	case ^Host_Bitmap:
+		support.arc_release(bytes_)
+		return make([dynamic]u8, allocator)
 	}
 	return nil
 }
 
-// The bytes, shared: owned bytes move behind a new reference count, from
-// `allocator`. Takes ownership of `p`.
+// The bytes in memory, shared: owned bytes, or a copy of a JavaScript array's, move
+// behind a new reference count, from `allocator`. A bitmap has none. Takes ownership of `p`.
 @(require_results)
 payload_into_shared :: proc(p: Payload, allocator := context.allocator) -> ^Shared_Bytes {
 	switch bytes_ in p {
@@ -117,6 +156,8 @@ payload_into_shared :: proc(p: Payload, allocator := context.allocator) -> ^Shar
 		return bytes_
 	case [dynamic]u8:
 		return shared_bytes_create(bytes_, allocator)
+	case Host_Bytes, ^Host_Bitmap:
+		return shared_bytes_create(payload_into_bytes(p, allocator), allocator)
 	}
 	return nil
 }
@@ -193,13 +234,24 @@ write_inline :: proc(bytes_: []u8, w: ^Writer) {
 	writer_extend_from_slice(w, bytes_)
 }
 
+// The payload of a copy of `bytes_`, in a browser in the array that is transferred.
+// Returns memory from `allocator`.
+@(private = "file", require_results)
+copied_payload :: proc(bytes_: []u8, allocator := context.allocator) -> Payload {
+	when ODIN_OS == .JS {
+		return host_bytes_from_slice(bytes_)
+	} else {
+		return slice.clone_to_dynamic(bytes_, allocator)
+	}
+}
+
 // Writes an array: 0 and the bytes in the message, or 1 and the index of
 // the payload it moved to.
 @(private = "file")
 write :: proc(bytes_: []u8, w: ^Writer) {
 	if len(bytes_) >= PAYLOAD_MIN {
 		if payloads, ok := context_part(w.context_, Payloads); ok {
-			write_index(payloads, slice.clone_to_dynamic(bytes_, payloads.allocator), w)
+			write_index(payloads, copied_payload(bytes_, payloads.allocator), w)
 			return
 		}
 	}
@@ -207,12 +259,16 @@ write :: proc(bytes_: []u8, w: ^Writer) {
 }
 
 // Writes a shared array as `write` does, sharing it with the payload
-// rather than copying it.
+// rather than copying it, but in a browser.
 @(private = "file")
 write_shared :: proc(bytes_: ^Shared_Bytes, w: ^Writer) {
 	if len(bytes_.bytes) >= PAYLOAD_MIN {
 		if payloads, ok := context_part(w.context_, Payloads); ok {
-			write_index(payloads, support.arc_clone(bytes_), w)
+			when ODIN_OS == .JS {
+				write_index(payloads, copied_payload(bytes_.bytes[:]), w)
+			} else {
+				write_index(payloads, support.arc_clone(bytes_), w)
+			}
 			return
 		}
 	}
@@ -244,6 +300,18 @@ read_payload :: proc(r: ^Reader) -> (payload: Payload, ok: bool) {
 	}
 }
 
+// Reads an array's bytes: not a bitmap.
+@(private = "file")
+read_bytes :: proc(r: ^Reader) -> (payload: Payload, ok: bool) {
+	payload = read_payload(r) or_return
+	if _, is_bitmap := payload.(^Host_Bitmap); is_bitmap {
+		payload_destroy(&payload)
+		reader_fail(r, "an image where bytes belong")
+		return
+	}
+	return payload, true
+}
+
 // For a `[dynamic]u8`: `wire:"with=mln_wire.bytes"`.
 bytes_write :: proc(self: ^[dynamic]u8, w: ^Writer) {
 	write(self[:], w)
@@ -251,7 +319,7 @@ bytes_write :: proc(self: ^[dynamic]u8, w: ^Writer) {
 
 // Reads into memory from `context.allocator`.
 bytes_read :: proc($T: typeid, r: ^Reader) -> (value: T, ok: bool) where T == [dynamic]u8 {
-	payload := read_payload(r) or_return
+	payload := read_bytes(r) or_return
 	return payload_into_bytes(payload), true
 }
 
@@ -262,23 +330,54 @@ shared_bytes_write :: proc(self: ^^Shared_Bytes, w: ^Writer) {
 
 // Returns a strong reference, from `context.allocator` when the bytes are new.
 shared_bytes_read :: proc($T: typeid, r: ^Reader) -> (value: T, ok: bool) where T == ^Shared_Bytes {
-	payload := read_payload(r) or_return
+	payload := read_bytes(r) or_return
 	return payload_into_shared(payload), true
 }
 
 // For an array kept as the payload it travels as, `wire:"with=mln_wire.raw"`.
-// Writes what `bytes_write` or `shared_bytes_write` writes for its variant.
+// Writes what `bytes_write` or `shared_bytes_write` writes for its variant. A JavaScript
+// array travels as another reference to it.
 raw_write :: proc(self: ^Payload, w: ^Writer) {
 	switch &bytes_ in self {
 	case [dynamic]u8:
 		write(bytes_[:], w)
 	case ^Shared_Bytes:
 		write_shared(bytes_, w)
+	case Host_Bytes:
+		if bytes_.len >= PAYLOAD_MIN {
+			if payloads, ok := context_part(w.context_, Payloads); ok {
+				write_index(payloads, host_bytes_clone(&bytes_), w)
+				return
+			}
+		}
+		write_inline(host_bytes_to_list(&bytes_, u8, context.temp_allocator)[:], w)
+	case ^Host_Bitmap:
+		writer_fail(w, "an image where bytes belong")
 	}
 }
 
 raw_read :: proc($T: typeid, r: ^Reader) -> (value: T, ok: bool) where T == Payload {
-	return read_payload(r)
+	return read_bytes(r)
+}
+
+// Writes a decoded image in an `ImageBitmap`, which only travels as a payload: without
+// payloads in the context it can't be written.
+bitmap_write :: proc(self: ^Host_Bitmap, w: ^Writer) {
+	if payloads, ok := context_part(w.context_, Payloads); ok {
+		write_index(payloads, support.arc_clone(self), w)
+	} else {
+		writer_fail(w, "an image bitmap without payloads to travel in")
+	}
+}
+
+// Reads what `bitmap_write` wrote. Returns a strong reference.
+bitmap_read :: proc(r: ^Reader) -> (bitmap: ^Host_Bitmap, ok: bool) {
+	payload := read_payload(r) or_return
+	if bitmap, ok = payload.(^Host_Bitmap); !ok {
+		payload_destroy(&payload)
+		reader_fail(r, "bytes where an image bitmap belongs")
+	}
+	return
 }
 
 // For a `[dynamic]` of plain values, without pointers or padding: as their
@@ -289,18 +388,29 @@ pod_write :: proc(self: ^[dynamic]$T, w: ^Writer) {
 
 // Reads into memory from `context.allocator`.
 pod_read :: proc($D: typeid/[dynamic]$T, r: ^Reader) -> (value: D, ok: bool) {
-	payload := pod_read_payload(T, r) or_return
-	bytes_ := payload_into_bytes(payload)
+	return payload_into_values(pod_read_payload(T, r) or_return, T), true
+}
+
+// The values whose bytes these are, a whole number of them, in memory from
+// `allocator`. Takes ownership of `p`.
+@(require_results)
+payload_into_values :: proc(p: Payload, $T: typeid, allocator := context.allocator) -> [dynamic]T {
+	p := p
+	if host, is_host := &p.(Host_Bytes); is_host {
+		defer host_bytes_destroy(host)
+		return host_bytes_to_list(host, T, allocator)
+	}
+	bytes_ := payload_into_bytes(p, allocator)
 	defer delete(bytes_)
 	// Copied, as the bytes that arrived may not have `T`'s alignment.
-	value = make(D, len(bytes_) / size_of(T))
-	copy(slice.to_bytes(value[:]), bytes_[:])
-	return value, true
+	values := make([dynamic]T, len(bytes_) / size_of(T), allocator)
+	copy(slice.to_bytes(values[:]), bytes_[:])
+	return values
 }
 
 // The values' bytes as they arrived, a whole number of `T`s.
 pod_read_payload :: proc($T: typeid, r: ^Reader) -> (payload: Payload, ok: bool) {
-	payload = read_payload(r) or_return
+	payload = read_bytes(r) or_return
 	if payload_len(&payload) % size_of(T) != 0 {
 		payload_destroy(&payload)
 		reader_fail(r, "bytes that are not a whole number of values")

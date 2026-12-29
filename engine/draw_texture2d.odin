@@ -3,6 +3,7 @@ package mln_engine
 import mln_gfx "mln:gfx"
 import mln_style "mln:style"
 import "mln:support"
+import mln_wire "mln:wire"
 
 // The renderer's textures. Each is a `Texture2_D` in the context's store,
 // which its owner and the draws that bind it hold as a `Texture`.
@@ -25,7 +26,7 @@ texture_image_size :: proc(self: ^Texture_Image) -> mln_style.Size {
 	case ^mln_style.Shared_Premultiplied_Image:
 		return image.premultiplied_image.size
 	case Texture_Image_Raster:
-		return (^Raster_Image)(&image)^.premultiplied_image.size
+		return raster_image_size((^Raster_Image)(&image))
 	}
 	return {}
 }
@@ -200,7 +201,15 @@ texture2_d_upload :: proc(self: ^Texture2_D, gpu: ^mln_gfx.Gpu, device: ^Resourc
 	case ^mln_style.Shared_Premultiplied_Image:
 		pixels = taken
 	case Texture_Image_Raster:
-		pixels = Raster_Image(taken)
+		switch image in Raster_Image(taken) {
+		case ^mln_style.Shared_Premultiplied_Image:
+			pixels = image
+		case ^mln_wire.Host_Bitmap:
+			return texture2_d_upload_bitmap(self, gpu, device, image)
+		}
+	}
+	if pixels == nil {
+		return nil
 	}
 	return texture2_d_upload_pixels(self, gpu, device, &pixels.premultiplied_image)
 }
@@ -218,6 +227,30 @@ texture2_d_upload_pixels :: proc(
 		return nil
 	}
 	return texture2_d_upload_data(self, gpu, device, image.data[:], texture_size(image.size))
+}
+
+// Writes `bitmap` to the whole texture, first making it of its size, and then its
+// mips from it if it has any. Fails for a bitmap that was transferred away.
+@(private = "file")
+texture2_d_upload_bitmap :: proc(
+	self: ^Texture2_D,
+	gpu: ^mln_gfx.Gpu,
+	device: ^Resources_Device,
+	bitmap: ^mln_wire.Host_Bitmap,
+) -> mln_gfx.Gpu_Error {
+	size := mln_gfx.Size{bitmap.width, bitmap.height}
+	texture2_d_set_size(self, size)
+	if mln_gfx.size_is_empty(size) {
+		return nil
+	}
+	texture := texture2_d_create(self, gpu, device) or_return
+	if bitmap.bitmap == {} {
+		return mln_gfx.Gpu_Error_Invalid("an image bitmap that is gone")
+	}
+	mln_gfx.gpu_write_texture_from_bitmap(gpu, texture, 0, 0, bitmap.bitmap) or_return
+	device.stats.num_texture_updates += 1
+	device.stats.texture_update_bytes += u64(size.width) * u64(size.height) * 4
+	return mln_gfx.gpu_generate_mipmaps(gpu, texture) if self.mipmapped else nil
 }
 
 // The texture a draw binds, made through `gpu` and holding its image.

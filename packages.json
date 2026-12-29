@@ -570,6 +570,7 @@
     "depends_on": [
       "support",
       "support/testkit",
+      "sys/web",
       "third_party/geo_types",
       "third_party/glam"
     ],

@@ -6,6 +6,7 @@ import "core:slice"
 
 import mln_gfx "mln:gfx"
 import "mln:support"
+import mln_wire "mln:wire"
 
 // The vertices that draws bind from the context's store: a bucket's, which
 // a tile's draws share, and those a layer makes for its draws. Draws hold
@@ -32,6 +33,9 @@ Vertex_Data :: union #no_nil {
 	// Dynamic vertices' bytes that the last upload wrote, whose storage the
 	// next update fills.
 	Vertex_Data_Written, // Owned.
+	// The bytes in the JavaScript array they arrived in, which the upload writes
+	// from there.
+	mln_wire.Host_Bytes, // Owned.
 	// Freed once in a buffer.
 	Vertex_Data_Freed,
 }
@@ -50,7 +54,7 @@ Vertex_Data_Freed :: struct {}
 
 @(private = "file")
 vertex_data_destroy :: proc(self: ^Vertex_Data) {
-	switch data in self {
+	switch &data in self {
 	case Vertex_Data_Bytes:
 		delete(data)
 	case [dynamic]u16:
@@ -63,6 +67,8 @@ vertex_data_destroy :: proc(self: ^Vertex_Data) {
 		delete(data)
 	case Vertex_Data_Written:
 		delete(data)
+	case mln_wire.Host_Bytes:
+		mln_wire.host_bytes_destroy(&data)
 	case Vertex_Data_Freed:
 	}
 	self^ = {}
@@ -172,7 +178,7 @@ vertex_data_bytes :: proc(self: ^Vertex_Data) -> (bytes_: []u8, ok: bool) {
 		return slice.reinterpret([]u8, data[:]), true
 	case Vertex_Data_Dynamic:
 		return data[:], true
-	case Vertex_Data_Written, Vertex_Data_Freed:
+	case Vertex_Data_Written, mln_wire.Host_Bytes, Vertex_Data_Freed:
 	}
 	return nil, false
 }
@@ -199,6 +205,14 @@ vertices_dynamic :: proc(vertices: []$V, allocator := context.allocator) -> Vert
 		vertex_size = size_of(V),
 		allocator = allocator,
 	}
+}
+
+// The vertices of `vertex_size` bytes each in a JavaScript array, which later updates
+// allocate from `allocator`. Takes ownership of `bytes_`; free the result with
+// `vertices_destroy`.
+@(private = "file", require_results)
+vertices_from_host :: proc(bytes_: mln_wire.Host_Bytes, vertex_size: int, allocator := context.allocator) -> Vertices {
+	return {data = bytes_, count = bytes_.len / max(vertex_size, 1), vertex_size = vertex_size, allocator = allocator}
 }
 
 @(private)
@@ -259,6 +273,7 @@ vertices_update :: proc(self: ^Vertices, bytes_: []u8) -> bool {
 	} else if data, in_memory := vertex_data_bytes(&self.data); in_memory {
 		copy(data, bytes_)
 	} else {
+		vertex_data_destroy(&self.data)
 		self.data = Vertex_Data_Bytes(slice.clone_to_dynamic(bytes_, self.allocator))
 	}
 	return true
@@ -331,12 +346,17 @@ vertices_upload :: proc(
 		vertices_written(self)
 		return {}, false, nil
 	}
-	bytes_, in_memory := vertex_data_bytes(&self.data)
-	assert(in_memory, "vertices without data or a buffer") // Only an upload that made a buffer frees them.
-	if !in_memory {
-		return {}, false, mln_gfx.Gpu_Error_Invalid("vertices without data or a buffer")
+	buffer: Buffer
+	if host, is_host := &self.data.(mln_wire.Host_Bytes); is_host {
+		buffer = resources_device_buffer_from_host(device, gpu, .Vertex, host) or_return
+	} else {
+		bytes_, in_memory := vertex_data_bytes(&self.data)
+		assert(in_memory, "vertices without data or a buffer") // Only an upload that made a buffer frees them.
+		if !in_memory {
+			return {}, false, mln_gfx.Gpu_Error_Invalid("vertices without data or a buffer")
+		}
+		buffer = resources_device_buffer(device, gpu, .Vertex, bytes_[:size]) or_return
 	}
-	buffer := resources_device_buffer(device, gpu, .Vertex, bytes_[:size]) or_return
 	self.buffer = buffer
 	vertices_written(self)
 	return buffer.id, true, nil
@@ -374,6 +394,18 @@ vertex_store_add :: proc(self: ^Vertex_Store, vertices: [dynamic]$V, queue_: ^Re
 @(private, require_results)
 vertex_store_add_dynamic :: proc(self: ^Vertex_Store, vertices: []$V, queue_: ^Release_Queue) -> Vertex_Buffer {
 	return vertex_store_insert(self, vertices_dynamic(vertices, self.allocator), queue_)
+}
+
+// Keeps the vertices of `vertex_size` bytes each in the JavaScript array `bytes_`,
+// whose ownership it takes, as `vertex_store_add` does.
+@(private, require_results)
+vertex_store_add_host :: proc(
+	self: ^Vertex_Store,
+	bytes_: mln_wire.Host_Bytes,
+	vertex_size: int,
+	queue_: ^Release_Queue,
+) -> Vertex_Buffer {
+	return vertex_store_insert(self, vertices_from_host(bytes_, vertex_size, self.allocator), queue_)
 }
 
 // Takes ownership of `vertices`.

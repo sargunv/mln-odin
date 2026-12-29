@@ -9,6 +9,7 @@ import "core:strings"
 import mln_gfx "mln:gfx"
 import mln_style "mln:style"
 import "mln:support"
+import mln_wire "mln:wire"
 
 // What the renderer makes its buffers and textures with on its backend's `Gpu`,
 // with the rendering stats that count them and the queue that they go to when
@@ -395,6 +396,30 @@ resources_device_buffer_of_size :: proc(
 		return {}, write_err
 	}
 	count_write(&self.stats, usage, len(data), false)
+	return made, nil
+}
+
+// A buffer of `usage` holding the bytes of `data`, written from the JavaScript
+// array they are in.
+@(private)
+resources_device_buffer_from_host :: proc(
+	self: ^Resources_Device,
+	gpu: ^mln_gfx.Gpu,
+	usage: mln_gfx.Buffer_Usage,
+	data: ^mln_wire.Host_Bytes,
+) -> (
+	buffer: Buffer,
+	err: mln_gfx.Gpu_Error,
+) {
+	made := resources_device_allocate(self, gpu, usage, data.len) or_return
+	when ODIN_OS == .JS {
+		if data.len > 0 {
+			if write_err := mln_gfx.gpu_write_buffer_from_host(gpu, made.id, 0, data.array); write_err != nil {
+				buffer_destroy(&made)
+				return {}, write_err
+			}
+		}
+	}
 	return made, nil
 }
 

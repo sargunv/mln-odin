@@ -6,6 +6,7 @@ import "core:strings"
 
 import mln_gfx "mln:gfx"
 import "mln:support"
+import mln_wire "mln:wire"
 
 // What the renderer keeps over its backend's `Gpu`: its caps, the caches
 // its draws share, among them the keys of the programs' variants, the
@@ -523,6 +524,17 @@ draw_context_upload_indexes :: proc(
 @(private)
 draw_context_add_vertices :: proc(self: ^Draw_Context, vertices: [dynamic]$V) -> Vertex_Buffer {
 	return vertex_store_add(&self.vertices, vertices, self.device.queue)
+}
+
+// Keeps the vertices of `vertex_size` bytes each in the JavaScript array `bytes_`,
+// whose ownership it takes, as `draw_context_add_vertices` does.
+@(private)
+draw_context_add_host_vertices :: proc(
+	self: ^Draw_Context,
+	bytes_: mln_wire.Host_Bytes,
+	vertex_size: int,
+) -> Vertex_Buffer {
+	return vertex_store_add_host(&self.vertices, bytes_, vertex_size, self.device.queue)
 }
 
 // Keeps a copy of `vertices`, as `draw_context_add_vertices`

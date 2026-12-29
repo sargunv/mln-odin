@@ -266,10 +266,10 @@ when FEATURE_LAYER_RASTER {
 				opaque, clear_ := contents(1, 255), contents(2, 128)
 				opaque_parent, clear_parent := contents(3, 255), contents(4, 128)
 				defer {
-					support.arc_release(opaque.image)
-					support.arc_release(clear_.image)
-					support.arc_release(opaque_parent.image)
-					support.arc_release(clear_parent.image)
+					mln_engine.raster_image_destroy(&opaque.image)
+					mln_engine.raster_image_destroy(&clear_.image)
+					mln_engine.raster_image_destroy(&opaque_parent.image)
+					mln_engine.raster_image_destroy(&clear_parent.image)
 				}
 
 				render_tile := mln_engine.Render_Tile {

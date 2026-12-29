@@ -1485,6 +1485,7 @@ port__draw__texture2d__a_raster_texture_shares_its_image_until_its_upload :: pro
 		pixels := mln_style.bitmap_image_make(mln_style.Premultiplied, {4, 2})
 		image := raster_image_from_premultiplied_image(pixels)
 		defer raster_image_destroy(&image)
+		shared := image.(^mln_style.Shared_Premultiplied_Image)
 		res := Resources {
 			gpu      = gpu,
 			context_ = context_,
@@ -1493,11 +1494,11 @@ port__draw__texture2d__a_raster_texture_shares_its_image_until_its_upload :: pro
 			state := mln_gfx.SAMPLER_STATE_DEFAULT
 			texture := resources_raster_texture(&res, raster_image_clone(&image), state, mipmapped)
 			defer store_shared_destroy(&texture)
-			testing.expect_value(t, support.arc_strong_count(image), 2)
+			testing.expect_value(t, support.arc_strong_count(shared), 2)
 			testing.expect_value(t, resources_texture_size(&res, &texture), mln_gfx.Size{4, 2})
 			id, _, err := draw_context_texture_binding(context_, gpu, &texture, nil)
 			testing.expectf(t, err == nil, "a binding: %v", err)
-			testing.expect_value(t, support.arc_strong_count(image), 1)
+			testing.expect_value(t, support.arc_strong_count(shared), 1)
 			generations, has_mips := fake_gpu_mip_generations(container_of(gpu, Fake_Gpu, "gpu"), id)
 			testing.expect(t, has_mips == mipmapped && generations == (1 if mipmapped else 0))
 		}
@@ -1506,6 +1507,6 @@ port__draw__texture2d__a_raster_texture_shares_its_image_until_its_upload :: pro
 		unused := resources_raster_texture(&res, raster_image_clone(&image), mln_gfx.SAMPLER_STATE_DEFAULT, false)
 		store_shared_destroy(&unused)
 		draw_context_destroy_released(context_, gpu)
-		testing.expect_value(t, support.arc_strong_count(image), 1)
+		testing.expect_value(t, support.arc_strong_count(shared), 1)
 	})
 }

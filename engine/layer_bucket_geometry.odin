@@ -15,6 +15,11 @@ import mln_wire "mln:wire"
 // data once it is in a GPU buffer, and the draws a layer builds again for
 // the same bucket reuse that buffer. Vertices that a layer makes of a
 // bucket's vector are kept there too, made before the vector moves.
+//
+// In the browser, the arrays that a bucket gets from a tile worker in another
+// module stay the JavaScript arrays they arrived in (`mln_wire.Host_Bytes`), and move
+// to the store as they are, which uploads them from there. What reads or changes
+// them first copies them into the module's memory.
 
 // A bucket's vertices or indices. The worker fills it through
 // `geometry_list_values`; the render thread can move the data out
@@ -35,6 +40,8 @@ Geometry_List :: struct($T: typeid) {
 Data :: union($T: typeid) #no_nil {
 	// In memory.
 	[dynamic]T, // Owned.
+	// In the JavaScript array it arrived in.
+	mln_wire.Host_Bytes, // Owned.
 	Data_Moved,
 }
 
@@ -62,6 +69,8 @@ data_clone :: proc(self: ^Data($T), allocator := context.allocator) -> Data(T) {
 	switch &data in self {
 	case [dynamic]T:
 		return slice.clone_to_dynamic(data[:], allocator)
+	case mln_wire.Host_Bytes:
+		return mln_wire.host_bytes_clone(&data)
 	case Data_Moved:
 		return data
 	}
@@ -70,9 +79,11 @@ data_clone :: proc(self: ^Data($T), allocator := context.allocator) -> Data(T) {
 
 @(private = "file")
 data_destroy :: proc(self: ^Data($T)) {
-	switch data in self {
+	switch &data in self {
 	case [dynamic]T:
 		delete(data)
+	case mln_wire.Host_Bytes:
+		mln_wire.host_bytes_destroy(&data)
 	case Data_Moved:
 	}
 	self^ = {}
@@ -110,6 +121,8 @@ geometry_list_len :: proc(self: ^Geometry_List($T)) -> int {
 	switch data in self.data {
 	case [dynamic]T:
 		return len(data)
+	case mln_wire.Host_Bytes:
+		return data.len / size_of(T)
 	case Data_Moved:
 		return data.len
 	}
@@ -129,8 +142,8 @@ geometry_list_is_moved :: proc(self: ^Geometry_List($T)) -> bool {
 	return moved
 }
 
-// The data, empty once it is moved out. Borrowed: valid until the data changes,
-// moves or is freed.
+// The data, empty once it is moved out; one in a JavaScript array moves into memory
+// from `context.allocator`. Borrowed: valid until the data changes, moves or is freed.
 @(require_results)
 geometry_list_data :: proc(self: ^Geometry_List($T)) -> []T {
 	return data_data(&self.data)
@@ -144,21 +157,26 @@ geometry_list_take :: proc(self: ^Geometry_List($T)) -> Data(T) {
 	return data
 }
 
-// The data, empty once it is moved out. Borrowed: valid until the data
-// changes or is freed.
+// The data, empty once it is moved out; one in a JavaScript array moves into memory
+// from `context.allocator`. Borrowed: valid until the data changes or is freed.
 @(private = "file")
 data_data :: proc(self: ^Data($T)) -> []T {
-	values, _ := self.([dynamic]T)
-	return values[:]
+	if _, moved := self.(Data_Moved); moved {
+		return nil
+	}
+	return data_values(self)[:]
 }
 
-// The data's vector, which replaces the data where it isn't in memory:
-// an empty one where it moved out. Borrowed: valid until the data moves or is
-// freed.
+// The data's vector, which replaces the data where it isn't in memory: a copy of
+// a JavaScript array's, or an empty one where it moved out. Borrowed: valid until the
+// data moves or is freed.
 @(private = "file")
 data_values :: proc(self: ^Data($T)) -> ^[dynamic]T {
 	if _, moved := self.(Data_Moved); moved {
 		self^ = make([dynamic]T)
+	} else if host, is_host := self.(mln_wire.Host_Bytes); is_host {
+		self^ = mln_wire.host_bytes_to_list(&host, T)
+		mln_wire.host_bytes_destroy(&host)
 	}
 	values, _ := &self.([dynamic]T)
 	return values
@@ -177,6 +195,8 @@ geometry_list_store_vertices :: proc(self: ^Geometry_List($T), context_: ^Draw_C
 	switch data in geometry_list_take(self) {
 	case [dynamic]T:
 		return draw_context_add_vertices(context_, data)
+	case mln_wire.Host_Bytes:
+		return draw_context_add_host_vertices(context_, data, size_of(T))
 	case Data_Moved:
 		return draw_context_add_vertices(context_, make([dynamic]T))
 	}
@@ -189,6 +209,8 @@ geometry_list_indexes :: proc(self: ^Geometry_List(u16)) -> Indexes {
 	switch data in geometry_list_take(self) {
 	case [dynamic]u16:
 		return indexes_make(data)
+	case mln_wire.Host_Bytes:
+		return indexes_from_host(data)
 	case Data_Moved:
 		return indexes_make(make([dynamic]u16))
 	}
@@ -211,15 +233,24 @@ geometry_list_equal :: proc(self, other: ^Geometry_List($T)) -> bool where intri
 // impl(Wire)
 geometry_list_write :: proc(self: ^Geometry_List($T), w: ^mln_wire.Writer) {
 	assert(!geometry_list_is_moved(self))
-	values, _ := self.data.([dynamic]T)
-	mln_wire.pod_write(&values, w)
+	mln_wire.pod_write(data_values(&self.data), w)
 }
 
 // Reads what `geometry_list_write` wrote, into memory from
-// `context.allocator`, with an identity of its own.
+// `context.allocator`, with an identity of its own. A payload that arrived in a
+// JavaScript array stays there.
 // impl(Wire)
 geometry_list_read :: proc($G: typeid/Geometry_List($T), r: ^mln_wire.Reader) -> (value: G, ok: bool) {
-	return geometry_list_make(mln_wire.pod_read([dynamic]T, r) or_return), true
+	return geometry_list_of(data_read(T, r) or_return), true
+}
+
+@(private = "file")
+data_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (data: Data(T), ok: bool) {
+	payload := mln_wire.pod_read_payload(T, r) or_return
+	if host, is_host := payload.(mln_wire.Host_Bytes); is_host {
+		return host, true
+	}
+	return mln_wire.payload_into_values(payload, T), true
 }
 
 // The geometry of a tile's buckets in the context's stores, by the key of

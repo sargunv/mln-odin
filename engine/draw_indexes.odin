@@ -3,6 +3,7 @@ package mln_engine
 import "core:slice"
 
 import mln_gfx "mln:gfx"
+import mln_wire "mln:wire"
 
 // The indexes of draws. A draw owns indexes of its own (`Indexes`), and
 // holds those it shares with other draws, such as a tile's bucket's or a
@@ -12,11 +13,21 @@ import mln_gfx "mln:gfx"
 
 // The indexes before their upload.
 @(private = "file")
-Index_Data :: [dynamic]u16
+Index_Data :: union #no_nil {
+	[dynamic]u16, // Owned.
+	// The indexes in the JavaScript array they arrived in, which the upload
+	// writes from there.
+	mln_wire.Host_Bytes, // Owned.
+}
 
 @(private = "file")
 index_data_destroy :: proc(self: ^Index_Data) {
-	delete(self^)
+	switch &data in self {
+	case [dynamic]u16:
+		delete(data)
+	case mln_wire.Host_Bytes:
+		mln_wire.host_bytes_destroy(&data)
+	}
 	self^ = {}
 }
 
@@ -58,6 +69,12 @@ indexes_make :: proc(indexes: [dynamic]u16) -> Indexes {
 	return {len = len(indexes), place = Index_Data(indexes)}
 }
 
+// Indexes holding those in a JavaScript array. Takes ownership of `indexes`.
+@(private, require_results)
+indexes_from_host :: proc(indexes: mln_wire.Host_Bytes) -> Indexes {
+	return {len = indexes.len / size_of(u16), place = Index_Data(indexes)}
+}
+
 when ODIN_TEST {
 	// Whether the CPU copy of the indexes is still there.
 	@(private, require_results)
@@ -83,7 +100,13 @@ indexes_upload :: proc(self: ^Indexes, gpu: ^mln_gfx.Gpu, device: ^Resources_Dev
 	if !ok {
 		return nil
 	}
-	buffer := resources_device_buffer(device, gpu, .Index, slice.reinterpret([]u8, data[:])) or_return
+	buffer: Buffer
+	switch &indexes in data {
+	case [dynamic]u16:
+		buffer = resources_device_buffer(device, gpu, .Index, slice.reinterpret([]u8, indexes[:])) or_return
+	case mln_wire.Host_Bytes:
+		buffer = resources_device_buffer_from_host(device, gpu, .Index, &indexes) or_return
+	}
 	place_destroy(&self.place)
 	self.place = buffer
 	return nil

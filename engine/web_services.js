@@ -98,11 +98,14 @@ export function networkImports(module) {
 
 // For image_browser_decoder_js.odin.
 export function imageImports(module) {
-  const decode = async (bytes) => {
-    const bitmap = await createImageBitmap(new Blob([bytes]), {
-      premultiplyAlpha: "none",
+  // The blob copies the bytes, as the caller keeps its own.
+  const bitmapOf = async (pointer, size, array, premultiplyAlpha) =>
+    createImageBitmap(new Blob([array === 0 ? module.bytes(pointer, size) : module.objects[array]]), {
+      premultiplyAlpha,
       colorSpaceConversion: "none",
     });
+  const failed = (id, error) => module.panicked || module.exports.mln_js_image_failed(id, module.putText(error));
+  const read = async (bitmap) => {
     try {
       const { width, height } = bitmap;
       return { width, height, texels: (await readFrame(bitmap)) ?? readCanvas(bitmap) };
@@ -111,17 +114,27 @@ export function imageImports(module) {
     }
   };
   return {
-    image_decode(id, pointer, size) {
-      // A copy, as the caller keeps its own.
-      decode(module.bytes(pointer, size).slice()).then(
-        ({ width, height, texels }) => {
-          if (module.panicked) return;
-          const memory = module.exports.mln_js_image_begin(id, width, height);
-          if (memory === 0) return;
-          module.bytes(memory, texels.length).set(texels);
-          module.exports.mln_js_image_decoded(id);
+    image_decode(id, pointer, size, array) {
+      bitmapOf(pointer, size, array, "none")
+        .then(read)
+        .then(
+          ({ width, height, texels }) => {
+            if (module.panicked) return;
+            const memory = module.exports.mln_js_image_begin(id, width, height);
+            if (memory === 0) return;
+            module.bytes(memory, texels.length).set(texels);
+            module.exports.mln_js_image_decoded(id);
+          },
+          (error) => failed(id, error),
+        );
+    },
+    image_decode_bitmap(id, pointer, size, array) {
+      bitmapOf(pointer, size, array, "premultiply").then(
+        (bitmap) => {
+          if (module.panicked) bitmap.close();
+          else module.exports.mln_js_image_bitmap(id, module.store(bitmap));
         },
-        (error) => module.panicked || module.exports.mln_js_image_failed(id, module.putText(error)),
+        (error) => failed(id, error),
       );
     },
   };

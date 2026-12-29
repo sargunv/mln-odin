@@ -3250,6 +3250,8 @@ tools/unicode_tables/unicode_linebreak.odin	unicode-linebreak 0.1.5 src/tables.r
 tools/unicode_tables/unicode_linebreak.odin	unicode-linebreak 0.1.5 src/shared.rs	Apache-2.0
 tools/unicode_tables/unicode_linebreak.odin	unicode-linebreak 0.1.5 gen-tables/src/main.rs	Apache-2.0
 tools/unicode_tables/unicode_properties.odin	unicode-properties 0.1.5 src/tables.rs	(MIT OR Apache-2.0) AND Unicode-3.0
+wire/host_bitmap.odin	crates/core/wire/src/host_bitmap.rs	
+wire/host_bytes.odin	crates/core/wire/src/host_bytes.rs	
 wire/lib.odin	crates/core/wire/src/lib.rs	
 wire/lib_test.odin	crates/core/wire/src/lib.rs	
 wire/payload.odin	crates/core/wire/src/payload.rs	
