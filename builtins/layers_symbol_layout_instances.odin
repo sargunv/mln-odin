@@ -388,28 +388,38 @@ symbol_layout_add_feature :: proc(
 				continue
 			}
 			if anchor, ok := center_anchor(line[:], &line_label, text_max_angle); ok {
-				symbol_layout_add_alone(self, &symbols, feature, anchor, line[:])
+				quads := feature_symbols_quads(
+					&symbols,
+					slice.clone_to_dynamic(line[:], self.allocator),
+					self.allocator,
+				)
+				defer support.arc_release(quads)
+				symbol_layout_add_symbol_instance(self, &symbols, feature, anchor, quads)
 			}
 		}
 	case .Point:
+		// Point labels only need their anchors. All the feature's
+		// anchors draw the same quads and none follows a line.
+		quads := feature_symbols_quads(&symbols, make(mln_style.Geometry_Coordinates, self.allocator), self.allocator)
+		defer support.arc_release(quads)
 		switch feature.feature_type {
 		case .Polygon:
 			polygons := mln_style.classify_rings(geometry)
 			defer polygons_destroy(polygons)
 			for &polygon in polygons {
 				poi := polygon_pole(&polygon) or_continue
-				symbol_layout_add_alone(self, &symbols, feature, {point = ([2]f32)(poi)}, polygon.rings[0][:])
+				symbol_layout_add_symbol_instance(self, &symbols, feature, {point = ([2]f32)(poi)}, quads)
 			}
 		case .Line_String:
 			for line in geometry.rings {
 				if len(line) > 0 {
-					symbol_layout_add_alone(self, &symbols, feature, {point = ([2]f32)(line[0])}, line[:])
+					symbol_layout_add_symbol_instance(self, &symbols, feature, {point = ([2]f32)(line[0])}, quads)
 				}
 			}
 		case .Point:
 			for points in geometry.rings {
 				for point in points {
-					symbol_layout_add_alone(self, &symbols, feature, {point = ([2]f32)(point)}, {point})
+					symbol_layout_add_symbol_instance(self, &symbols, feature, {point = ([2]f32)(point)}, quads)
 				}
 			}
 		case .Unknown:
@@ -443,21 +453,6 @@ polygon_pole :: proc(polygon: ^mln_style.Tile_Feature_Geometry_Collection) -> (p
 polygons_destroy :: proc(polygons: []mln_style.Tile_Feature_Geometry_Collection) {
 	support.destroy_all(polygons[:], mln_style.tile_feature_geometry_collection_destroy)
 	delete(polygons, context.allocator)
-}
-
-// Adds `symbols`' symbol at `anchor`, which shares its quads along `line` with
-// no other. Copies `line`.
-@(private = "file")
-symbol_layout_add_alone :: proc(
-	self: ^Symbol_Layout,
-	symbols: ^Feature_Symbols,
-	feature: ^Symbol_Feature,
-	anchor: Anchor,
-	line: []mln_style.Geometry_Coordinate,
-) {
-	quads := feature_symbols_quads(symbols, slice.clone_to_dynamic(line, self.allocator), self.allocator)
-	defer support.arc_release(quads)
-	symbol_layout_add_symbol_instance(self, symbols, feature, anchor, quads)
 }
 
 // What `symbol_layout_add_whole_feature` places a feature's symbols with.
@@ -625,11 +620,13 @@ symbol_layout_add_whole_feature :: proc(
 			poi := ([2]f32)(pole)
 			if whole_feature_kept(&whole, poi) {
 				point := whole_feature_to_tile(&whole, poi)
-				at := mln_style.Geometry_Coordinate {
-					support.saturating_cast(i16, point.x),
-					support.saturating_cast(i16, point.y),
-				}
-				symbol_layout_add_alone(self, symbols, feature, {point = point}, {at})
+				quads := feature_symbols_quads(
+					symbols,
+					make(mln_style.Geometry_Coordinates, self.allocator),
+					self.allocator,
+				)
+				defer support.arc_release(quads)
+				symbol_layout_add_symbol_instance(self, symbols, feature, {point = point}, quads)
 			}
 		}
 	}

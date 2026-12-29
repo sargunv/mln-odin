@@ -8,8 +8,8 @@ feature null 6 rank i1 size d12 width d3 name sहिन्दी icon ssdf anch
 feature 210 7 rank d0 angle d0 size d24.5 width i12 name s東_A_京|都ー長い名前の場所です。 icon swide anchor stop-right P 1 1 -1 3376
 feature 103 7 rank i2 angle u45 size d24.5 width d6.5 name s第12号(線) icon swide anchor sbottom A 1 6 6548 2065 8548 2065 8548 4065 7548 3665 6548 4065 6548 2065
 feature null 7 rank i1 angle d45 size i12 width i0 name sAV._To icon swide anchor sbottom P 1 1 5701 3519
-bucket l0 4008 05ff15bc678712ed 4
-bucket l1 3447 f355d543d61580e6 3
+bucket l0 3844 2445d61898a0b508 4
+bucket l1 3338 5739b8d3fc4f53c8 3
 case 1 point/text 16 14 9000 8191 0
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-size":["get","size"],"text-anchor":["get","anchor"]}}]}
 feature null 7 rank d3.5 angle d45 size u8 width u3 name sMain_Street icon sstretched anchor stop-right P 1 3 3889 4787 5862 3263 3720 7728
@@ -21,8 +21,8 @@ feature 210 6 rank d3.5 angle i45 size u8 width d6.5 name sab​cd-ef icon sstre
 feature null 7 rank u1 angle u0 size i8 width d6.5 name s_ icon smissing anchor sbottom P 1 1 3624 3440
 feature 138 6 rank d-1 size d16 width d3 name sx–y… icon smissing anchor stop-right P 1 1 4735 4675
 feature 83 6 angle i90 size u8 width u12 name sहिन्दी icon sstretched anchor scenter P 1 3 4896 1991 4403 1841 3571 5404
-bucket l0 11453 b3d564ef6c5b80d8 10
-bucket l1 10367 d36b755d34279af6 8
+bucket l0 11244 856432b03fa17918 10
+bucket l1 10174 20a968a904634b8e 8
 case 2 point/text 15 15 9649 12313 1
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-size":["get","size"],"text-anchor":["get","anchor"]}}]}
 feature 41 7 rank i-1 angle d-30 size d16 width i3 name sab​cd-ef icon s anchor scenter P 1 1 8045 2085
@@ -33,7 +33,7 @@ feature 193 7 rank d2 angle d90 size d24.5 width i12 name s国道、1号「東�
 feature 54 7 rank d3.5 angle u0 size i8 width i12 name sab​cd-ef icon s anchor scenter L 1 11 -3775 -730 -2962 11 -2962 11 -2962 11 -2962 11 -2932 38 -2932 38 -2156 818 -1932 1017 -1079 1711 -841 1894
 feature 223 7 rank u0 angle d-30 size i16 width u12 name s_ icon sstretched anchor sbottom-left A 1 6 7081 4670 7141 4670 7141 4730 7111 4730 7081 4730 7081 4670
 feature 210 7 rank d3.5 angle d-30 size u16 width u0 name s東京都千代田区 icon smissing anchor stop-right L 2 9 -76 4695 -76 4695 -354 3631 -632 2567 -632 2567 -708 2277 -784 1986 -794 1948 -804 1909 10 -3654 -222 -3414 -42 -3382 -18 -2503 643 -2471 667 -2231 848 -1992 1028 -1113 1690 -1081 1714 -841 1894
-bucket l0 1452 24882648f79b2eea 1
+bucket l0 1444 bad2c7f0bf14b628 1
 bucket l1 none
 case 3 point/text 16 16 19297 24625 2
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-size":["get","size"],"text-anchor":["get","anchor"]}}]}
@@ -56,7 +56,7 @@ feature 37 7 rank i-1 angle u90 size u16 width i12 name s🙂_x icon ssdf anchor
 feature null 7 rank u1 angle d-30 size d12 width d0 name s第12号(線) icon swide anchor sbottom L 1 11 8191 6203 8218 6174 8472 6014 8731 5862 8731 5862 9768 5495 9768 5495 9768 5495 10050 5392 10050 5392 10077 5363
 feature null 6 rank i1 angle i45 size d8 name s東京都千代田区 icon ssdf anchor sbottom-left A 2 6 2220 5316 6220 5316 6220 7316 4220 6516 2220 7316 2220 5316 6 2720 5816 2720 6616 3220 6616 3720 6616 3720 5816 2720 5816
 bucket l0 none
-bucket l1 1657 fb7030f31b58b505 1
+bucket l1 1649 3b52b933abc100ab 1
 case 5 point/text 3 3 0 7 0
 style {"version":8,"projection":{"type":"globe"},"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-size":["get","size"],"text-anchor":["get","anchor"]}}]}
 feature null 6 rank u1 angle d0 width u0 name sहिन्दी icon s anchor scenter L 1 11 -622 7381 362 6888 630 6754 898 6619 898 6619 934 6601 934 6601 1202 6467 1238 6449 1238 6449 2221 5956
@@ -64,7 +64,7 @@ feature 109 6 rank d1 angle d-30 size d16 width d6.5 icon smissing anchor stop-r
 feature null 5 rank u2 size d8 width d3 name s東京都千代田区 anchor sbottom-left P 1 1 6261 8073
 feature 167 5 rank d-1 angle d0 size d24.5 width d6.5 icon s A 2 6 1676 1951 3676 1951 3676 3951 2676 3951 1676 3951 1676 1951 6 1926 2201 1926 2601 2176 2601 2426 2601 2426 2201 1926 2201
 bucket l0 none
-bucket l1 1657 683027defdce9f2e 1
+bucket l1 1649 f954bcdde36282a4 1
 case 6 point/text 14 14 4824 6156 0
 style {"version":8,"projection":{"type":"globe"},"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-size":["get","size"],"text-anchor":["get","anchor"]}}]}
 feature 59 7 rank u0 angle d-30 size i16 width i0 name sمرحبا_بالعالم icon s anchor sbottom P 1 3 4785 6810 6129 7985 6959 7301
@@ -78,8 +78,8 @@ feature 147 7 rank d-1 angle d200 size d16 width d6.5 name sहिन्दी i
 feature null 6 rank u2 angle i200 size d8 width u0 name sBab_مرحبا_12 anchor scenter L 1 8 7981 7173 7979 7213 7979 7213 7940 7207 7732 7424 7732 7424 7471 7572 6378 7450
 feature 90 7 rank d1 angle u90 size d16 width d0 name sMain_Street icon ssdf anchor sbottom-left P 1 3 3581 2330 -200 3795 2075 2550
 feature 189 6 angle d90 size u12 width u12 name sBab_مرحبا_12 icon s anchor scenter A 1 6 1270 5574 3270 5574 3270 6574 2270 6174 1270 6574 1270 5574
-bucket l0 10635 e1806414a60ef64f 12
-bucket l1 5662 8af925b51c652dfe 7
+bucket l0 10467 1fd8871fb2eb39f6 12
+bucket l1 5534 e39ff2025289c3c8 7
 case 7 point/icon 14 14 4824 6156 0
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"icon-image":["get","icon"]}},{"id":"l1","type":"symbol","source":"source","layout":{"icon-image":"sdf","icon-size":["interpolate",["linear"],["zoom"],3,["get","rank"],18,2],"icon-offset":[3,-7]}},{"id":"l2","type":"symbol","source":"source","layout":{"icon-image":"wide","icon-anchor":"bottom-left","icon-rotate":["get","angle"],"icon-padding":[2,3,4,5]}}]}
 feature 181 7 rank d3.5 angle i45 size d12 width i0 name sab​cd-ef icon s anchor sleft P 1 1 772 7921
@@ -87,9 +87,9 @@ feature 114 6 rank d1 angle d0 size i12 width d0 icon swide anchor scenter P 1 1
 feature 249 7 rank i-1 angle d-30 size i12 width i3 name s🙂_x icon sstretched anchor sleft A 2 6 7378 1119 7438 1119 7438 1149 7408 1137 7378 1149 7378 1119 6 7385 1126 7385 1138 7392 1138 7400 1138 7400 1126 7385 1126
 feature 242 7 rank d2 angle u45 size u12 width i0 name sA_long_label_of_many_words,_to_wrap_over_some_lines icon swide anchor sbottom-left P 1 1 3390 1989
 feature 81 7 rank u0 angle d-30 size u16 width d12 name s_ icon smissing anchor stop-right A 2 6 2214 5702 6214 5702 6214 7702 4214 7702 2214 7702 2214 5702 6 2714 6202 2714 7002 3214 7002 3714 7002 3714 6202 2714 6202
-bucket l0 1261 3ae1bef79d4cdc20 3
-bucket l1 1940 0133efe67982e81e 5
-bucket l2 1800 6815926e0cd29ac0 5
+bucket l0 1229 878d86722a6bf3fb 3
+bucket l1 1880 23e71d1190524164 5
+bucket l2 1740 e5b09e6eb8cd3546 5
 case 8 point/icon 16 14 9000 8191 0
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"icon-image":["get","icon"]}},{"id":"l1","type":"symbol","source":"source","layout":{"icon-image":"sdf","icon-size":["interpolate",["linear"],["zoom"],3,["get","rank"],18,2],"icon-offset":[3,-7]}},{"id":"l2","type":"symbol","source":"source","layout":{"icon-image":"wide","icon-anchor":"bottom-left","icon-rotate":["get","angle"],"icon-padding":[2,3,4,5]}}]}
 feature 93 6 rank d2 angle d-30 width d0 name sBab_مرحبا_12 icon swide anchor sleft P 1 3 2245 8035 3554 1125 3943 1358
@@ -101,9 +101,9 @@ feature 162 7 rank i1 angle u45 size u16 width u3 name s🙂_x icon smissing anc
 feature null 6 rank d3.5 size d16 width d0 name sab​cd-ef icon swide anchor sbottom-left P 1 3 4870 -200 -1 6300 1164 3128
 feature 213 7 rank d1 angle u90 size d24.5 width d6.5 name sRío_Grande_del_Norte icon swide anchor stop-right P 1 1 1673 5323
 feature 130 6 rank u1 angle d200 size d16 width d6.5 icon swide anchor stop-right P 1 1 7091 543
-bucket l0 2265 789b98fafed6fcdf 7
-bucket l1 2668 f7afa7ee89e79ec3 8
-bucket l2 2528 3756794a89416e7b 8
+bucket l0 2237 65f7bad65307ff7a 7
+bucket l1 2636 909e261a2cb5078f 8
+bucket l2 2496 2c3a67a8b2af5d47 8
 case 9 point/icon 15 15 9649 12313 1
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"icon-image":["get","icon"]}},{"id":"l1","type":"symbol","source":"source","layout":{"icon-image":"sdf","icon-size":["interpolate",["linear"],["zoom"],3,["get","rank"],18,2],"icon-offset":[3,-7]}},{"id":"l2","type":"symbol","source":"source","layout":{"icon-image":"wide","icon-anchor":"bottom-left","icon-rotate":["get","angle"],"icon-padding":[2,3,4,5]}}]}
 feature null 7 rank i-1 angle d0 size d24.5 width u12 name sAV._To icon ssdf anchor scenter P 1 1 6234 3512
@@ -117,9 +117,9 @@ feature 201 7 rank u0 angle d0 size i12 width d6.5 name sMain_Street icon sstret
 feature 194 7 rank d0 angle u0 size d12 width i12 name sab​cd-ef icon sstretched anchor stop-right A 1 6 8192 4224 8692 4224 8692 4724 8442 4724 8192 4724 8192 4224
 feature 69 7 rank d-1 angle d-30 size d16 width u12 name sab​cd-ef icon sstretched anchor sbottom P 1 1 6673 6108
 feature 220 7 rank d0 angle i-30 size i12 width u12 name sمرحبا_بالعالم icon sstretched anchor stop-right L 2 12 3051 2281 3051 2321 3033 2620 3033 2660 3033 2660 3123 3756 3123 3756 3356 4832 3398 5129 3644 6201 3651 6240 3651 6240 4 5418 5005 5418 5005 5418 5005 5447 5032
-bucket l0 2114 ffd7043376f684be 6
-bucket l1 2517 b18e8244dfb53f93 7
-bucket l2 2377 3d28f055985da0c0 7
+bucket l0 1985 bd7e61febef2f2ff 6
+bucket l1 2384 d5a1f48703757a93 7
+bucket l2 2244 af2d025f61295ba2 7
 case 10 point/icon 16 16 19297 24625 2
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"icon-image":["get","icon"]}},{"id":"l1","type":"symbol","source":"source","layout":{"icon-image":"sdf","icon-size":["interpolate",["linear"],["zoom"],3,["get","rank"],18,2],"icon-offset":[3,-7]}},{"id":"l2","type":"symbol","source":"source","layout":{"icon-image":"wide","icon-anchor":"bottom-left","icon-rotate":["get","angle"],"icon-padding":[2,3,4,5]}}]}
 feature 68 7 rank d0 angle u0 size d24.5 width i3 name sa icon smissing anchor sbottom L 1 13 7059 7141 7059 7141 6802 7296 6802 7296 6811 8396 6811 8396 6811 8396 6780 8371 6780 8371 6780 8371 6780 8371 6740 8378 6707 8400
@@ -158,9 +158,9 @@ feature 43 7 rank i1 angle d45 size d24.5 width i3 name s_ icon swide anchor sce
 feature 29 7 rank d1 angle i-30 size i16 width i0 name sab​cd-ef icon sstretched anchor sleft P 1 1 832 2815
 feature null 6 rank d-1 angle d200 size i16 width u12 icon smissing anchor sbottom-left P 1 1 3704 6161
 feature 20 7 rank d3.5 angle d-30 size i12 width i0 name s東_A_京|都ー長い名前の場所です。 icon ssdf anchor scenter L 1 7 9648 4998 10747 5033 11047 5042 12147 5077 12447 5086 12487 5088 12487 5088
-bucket l0 2816 e7d0d59b54b2267d 9
-bucket l1 4309 bc9b481b3bf0caff 14
-bucket l2 4169 023e516c84bdf2f4 14
+bucket l0 2752 623aa0a964f6ed62 9
+bucket l1 4149 d721850bb8415e17 14
+bucket l2 4009 601b2f70fb4c7ca4 14
 case 13 point/icon 14 14 4824 6156 0
 style {"version":8,"projection":{"type":"globe"},"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"icon-image":["get","icon"]}},{"id":"l1","type":"symbol","source":"source","layout":{"icon-image":"sdf","icon-size":["interpolate",["linear"],["zoom"],3,["get","rank"],18,2],"icon-offset":[3,-7]}},{"id":"l2","type":"symbol","source":"source","layout":{"icon-image":"wide","icon-anchor":"bottom-left","icon-rotate":["get","angle"],"icon-padding":[2,3,4,5]}}]}
 feature null 7 rank d3.5 angle u200 size d16 width d6.5 name sone|two_and_more|3 icon s anchor sbottom-left P 1 1 5769 4325
@@ -169,9 +169,9 @@ feature 204 7 rank i1 angle i45 size i16 width u3 name sRío_Grande_del_Norte ic
 feature 186 7 rank d-1 angle i45 size u16 width d6.5 name sMain_Street icon swide anchor scenter P 1 1 824 7463
 feature 160 6 rank d1 angle d-30 size d12 width d6.5 name s国道、1号「東」 anchor scenter P 1 1 7687 2088
 feature 106 7 rank i2 angle d0 size u12 width u12 name s_ icon swide anchor stop-right P 1 1 3234 2677
-bucket l0 985 c6c8a7ce854def48 2
-bucket l1 3180 10709c0afda3bd9a 10
-bucket l2 3040 a16ebb728ebe7053 10
+bucket l0 977 f9e59150a5cf9b3c 2
+bucket l1 3140 792ce9e570eb501d 10
+bucket l2 3000 6da1b79e6659712c 10
 case 14 point/both 14 14 4824 6156 0
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"icon-optional":true,"text-optional":false}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"icon-image":["get","icon"],"text-offset":[1.5,-0.5],"text-justify":"auto","text-anchor":"top-right"}}]}
 feature null 5 rank u2 angle d200 width u0 name s東_A_京|都ー長い名前の場所です。 icon s P 1 1 6065 4665
@@ -186,8 +186,8 @@ feature 102 6 rank d1 angle d0 width u3 name s第12号(線) icon smissing anchor
 feature null 7 rank d-1 angle d200 size i16 width d6.5 name s🙂_x icon sstretched anchor sbottom-left L 1 9 8075 616 8075 616 8075 616 8051 915 8028 1214 7941 2311 7855 3407 7852 3447 7852 3447
 feature 80 7 rank d3.5 angle i200 size d24.5 width u0 name sBab_مرحبا_12 icon swide anchor stop-right P 1 1 2448 8400
 feature 2 7 rank d3.5 angle u45 size d24.5 width i0 name sx–y… icon smissing anchor sleft A 1 6 2933 -1 6933 -1 6933 1999 4933 1199 2933 1999 2933 -1
-bucket l0 17639 17c320116a065271 12
-bucket l1 20223 8ae07e1d04245421 12
+bucket l0 16960 a3f42ce1f97fc419 12
+bucket l1 19544 9cb1439b1deb3c21 12
 case 15 point/both 16 14 9000 8191 0
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"icon-optional":true,"text-optional":false}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"icon-image":["get","icon"],"text-offset":[1.5,-0.5],"text-justify":"auto","text-anchor":"top-right"}}]}
 feature 142 7 rank d2 angle i0 size i8 width u12 name sहिन्दी icon swide anchor sbottom-left L 1 5 11174 7797 10262 7180 10014 7012 9103 6395 8192 5779
@@ -204,8 +204,8 @@ feature 171 6 rank d3.5 size u8 width d3 name s第12号(線) icon sstretched anc
 feature 102 6 rank i2 angle d-30 size u16 width u0 name sहिन्दी icon s L 1 5 545 2449 568 2482 790 2684 1029 2865 1029 2865
 feature 183 7 rank d3.5 angle i200 size u16 width d0 name sمرحبا_بالعالم icon s anchor sbottom-left P 1 3 3769 8400 3433 1467 6464 7620
 feature 200 6 rank i-1 size u8 width d6.5 name s icon ssdf anchor stop-right P 1 1 2473 3802
-bucket l0 10599 6abfa09a5abeb441 12
-bucket l1 8547 8ad8be1d3a2172fb 11
+bucket l0 10147 6baa8b083d164769 12
+bucket l1 8184 d4d0e92dfddd4881 11
 case 16 point/both 15 15 9649 12313 1
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"icon-optional":true,"text-optional":false}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"icon-image":["get","icon"],"text-offset":[1.5,-0.5],"text-justify":"auto","text-anchor":"top-right"}}]}
 feature 28 5 angle d90 size i16 name sRío_Grande_del_Norte icon ssdf anchor stop-right L 1 12 2327 6861 2327 6861 3405 7078 4483 7296 4777 7355 5856 7573 6150 7632 6444 7692 6738 7751 6738 7751 7816 7969 7816 7969
@@ -215,8 +215,8 @@ feature 73 6 rank d1 size d12 width d3 name sA_long_label_of_many_words,_to_wrap
 feature 118 7 rank d-1 angle d0 size d24.5 width u12 name sAV._To icon swide anchor sbottom-left P 1 3 2712 4218 2386 2705 7607 2011
 feature null 6 rank d1 angle u200 size i12 name sA_long_label_of_many_words,_to_wrap_over_some_lines icon sstretched anchor sbottom-left A 1 6 4947 8192 6947 8192 6947 10192 5947 10192 4947 10192 4947 8192
 feature null 6 rank i1 angle d-30 width u3 name s国道、1号「東」 icon smissing anchor scenter P 1 1 2598 6823
-bucket l0 2430 8a8b609561a328f6 2
-bucket l1 1848 20571e80d6b963ed 1
+bucket l0 2410 d08fb577333f1413 2
+bucket l1 1836 059096848afc11b6 1
 case 17 point/both 16 16 19297 24625 2
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"icon-optional":true,"text-optional":false}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"icon-image":["get","icon"],"text-offset":[1.5,-0.5],"text-justify":"auto","text-anchor":"top-right"}}]}
 feature 144 7 rank d-1 angle d200 size d24.5 width i12 name s東_A_京|都ー長い名前の場所です。 icon sstretched anchor stop-right P 1 1 4205 52
@@ -243,8 +243,8 @@ feature 178 5 angle d90 width d3 name sहिन्दी icon ssdf anchor scent
 feature null 7 rank i1 angle i-30 size u8 width d6.5 name s東_A_京|都ー長い名前の場所です。 icon smissing anchor sbottom-left A 1 6 678 2422 4678 2422 4678 4422 2678 3622 678 4422 678 2422
 feature 39 4 angle d-30 width u12 name s東_A_京|都ー長い名前の場所です。 icon sstretched P 1 3 1035 7606 3509 7547 7198 6940
 feature 217 7 rank i1 angle u200 size u12 width u12 name sRío_Grande_del_Norte icon s anchor sbottom-left P 1 3 4392 5449 1385 0 3918 6375
-bucket l0 3351 e6c103fe54f5327f 2
-bucket l1 4350 3b3a327388c6faf3 2
+bucket l0 3335 cd5ead296fc22d6c 2
+bucket l1 4334 db3a9fb051432520 2
 case 19 point/both 3 3 0 7 0
 style {"version":8,"projection":{"type":"globe"},"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"icon-optional":true,"text-optional":false}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"icon-image":["get","icon"],"text-offset":[1.5,-0.5],"text-justify":"auto","text-anchor":"top-right"}}]}
 feature 1 7 rank d1 angle u0 size d24.5 width d6.5 name sRío_Grande_del_Norte icon sstretched anchor sbottom L 2 13 5528 4343 5559 4318 5589 4292 5801 4079 6001 3855 6220 3650 6220 3650 6220 3650 7090 2977 7122 2953 7156 2932 8062 2308 8094 2284 10 6041 7138 6394 6096 6394 6096 6394 6096 6405 6057 6971 5114 7754 4342 7754 4342 8030 4224 8030 4224
@@ -259,8 +259,8 @@ feature 242 7 rank d0 angle d90 size i8 width i12 name sمرحبا_بالعال�
 feature 230 5 rank d1 angle i90 width d12 name sAV._To anchor sleft P 1 1 5587 6835
 feature 188 6 angle d-30 size d24.5 width u0 name sa icon swide anchor stop-right A 2 6 6969 6994 7029 6994 7029 7054 6999 7042 6969 7054 6969 6994 6 6976 7001 6976 7013 6983 7013 6991 7013 6991 7001 6976 7001
 feature 191 7 rank i-1 angle u200 size d8 width i0 name s第12号(線) icon ssdf anchor sbottom-left A 1 6 3153 8192 5153 8192 5153 10192 4153 9792 3153 10192 3153 8192
-bucket l0 17855 a3953dd1c82c83e1 16
-bucket l1 23893 3cc53ef174e0bc0b 16
+bucket l0 17234 37df119869ee7856 16
+bucket l1 23272 294a1e507ca60312 16
 case 20 point/both 14 14 4824 6156 0
 style {"version":8,"projection":{"type":"globe"},"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"icon-optional":true,"text-optional":false}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"icon-image":["get","icon"],"text-offset":[1.5,-0.5],"text-justify":"auto","text-anchor":"top-right"}}]}
 feature null 7 rank d-1 angle u90 size u16 width u0 name sx–y… icon swide anchor stop-right L 1 7 6838 5152 6838 5152 6838 5152 6656 5390 6656 5430 6645 6530 6875 6723
@@ -276,8 +276,8 @@ feature null 7 rank d-1 angle d45 size u12 width u3 name sمرحبا_بالعا�
 feature 186 6 rank i-1 angle i200 size u16 width d12 icon sstretched anchor sbottom P 1 3 2426 7776 5345 5246 1159 5396
 feature 159 7 rank u2 angle u90 size d24.5 width i0 name s東_A_京|都ー長い名前の場所です。 icon smissing anchor scenter P 1 1 2384 6119
 feature 217 5 rank u0 angle u90 size i16 width d6.5 anchor stop-right L 1 12 3354 8639 4402 8308 4440 8323 4478 8311 4761 8212 5856 8104 5892 8088 5892 8088 6004 7809 6645 6916 6875 6723 6875 6723
-bucket l0 11611 2ce1a9b9e349212e 15
-bucket l1 21359 a7240b132110b21a 14
+bucket l0 11319 ebdeba2e645e7c91 15
+bucket l1 21115 adac9fa264b482e4 14
 case 21 point/formatted 14 14 4824 6156 0
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-font":["Noto Sans Regular"],"text-field":["format",["get","name"],{"font-scale":1.4,"text-color":"red"},"\n",{},["get","name"],{"text-font":["literal",["NotoCJK"]]},["image",["get","icon"]],{"vertical-align":"top"}]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-font":["NotoCJK"],"text-field":["format",["image",["get","icon"]],{"vertical-align":"center"},["get","name"],{"font-scale":0.7,"vertical-align":"center"}],"text-writing-mode":["vertical"]}}]}
 feature 225 6 rank d1 angle i200 width d12 name sहिन्दी icon sstretched anchor sbottom-left P 1 3 259 6283 3693 7750 6004 1737
@@ -291,8 +291,8 @@ feature 140 5 rank d3.5 angle i45 width i12 icon s anchor stop-right A 1 6 2226 
 feature 29 7 rank d3.5 angle u45 size u16 width u3 name sx–y… icon swide anchor sbottom P 1 1 -1 670
 feature 113 6 rank d3.5 angle d0 size i16 width i0 icon smissing anchor stop-right A 1 6 7933 2801 8433 2801 8433 3301 8183 3201 7933 3301 7933 2801
 feature null 6 rank i1 angle d45 size d16 name sBab_مرحبا_12 icon smissing anchor sbottom A 1 6 1375 7888 5375 7888 5375 11888 3375 11888 1375 11888 1375 7888
-bucket l0 32835 747b2db26b862aaf 7
-bucket l1 13188 ec0f45fc7575a784 7
+bucket l0 32723 f2866e8fb63b1299 7
+bucket l1 13076 6b17eb4bc68e6e22 7
 case 22 point/formatted 16 14 9000 8191 0
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-font":["Noto Sans Regular"],"text-field":["format",["get","name"],{"font-scale":1.4,"text-color":"red"},"\n",{},["get","name"],{"text-font":["literal",["NotoCJK"]]},["image",["get","icon"]],{"vertical-align":"top"}]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-font":["NotoCJK"],"text-field":["format",["image",["get","icon"]],{"vertical-align":"center"},["get","name"],{"font-scale":0.7,"vertical-align":"center"}],"text-writing-mode":["vertical"]}}]}
 feature null 7 rank u1 angle d-30 size i8 width d0 name sBab_مرحبا_12 icon smissing anchor scenter L 2 5 4491 8070 4451 8069 4451 8069 4032 9086 2957 9319 4 7889 7426 7889 7426 7889 7426 7921 7450
@@ -302,8 +302,8 @@ feature 240 7 rank d1 angle u0 size i12 width u3 name s_ icon sstretched anchor 
 feature null 7 rank i1 angle u90 size d8 width i3 name s国道、1号「東」 icon swide anchor sbottom P 1 1 7854 6593
 feature 143 6 angle d-30 size u16 width i12 name sمرحبا_بالعالم icon smissing anchor sbottom-left P 1 1 -1 6851
 feature 234 7 rank u0 angle u90 size i8 width i3 name sمرحبا_بالعالم icon s anchor sbottom L 1 2 3761 10070 2957 9319
-bucket l0 7885 e0e44e85af1dd4f7 5
-bucket l1 5486 f59b4064fd1868ae 5
+bucket l0 7755 90830ca855e5aa0a 5
+bucket l1 5356 efa75bc6fd020ea7 5
 case 23 point/formatted 15 15 9649 12313 1
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-font":["Noto Sans Regular"],"text-field":["format",["get","name"],{"font-scale":1.4,"text-color":"red"},"\n",{},["get","name"],{"text-font":["literal",["NotoCJK"]]},["image",["get","icon"]],{"vertical-align":"top"}]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-font":["NotoCJK"],"text-field":["format",["image",["get","icon"]],{"vertical-align":"center"},["get","name"],{"font-scale":0.7,"vertical-align":"center"}],"text-writing-mode":["vertical"]}}]}
 feature 152 6 rank u0 angle d45 size d24.5 width i12 name sab​cd-ef anchor stop-right A 1 6 4613 2255 6613 2255 6613 3255 5613 2855 4613 3255 4613 2255
@@ -314,8 +314,8 @@ feature 133 7 rank i1 angle d-30 size i8 width u0 name s東京都千代田区 ic
 feature 181 7 rank d1 angle d45 size d24.5 width d3 name s国道、1号「東」 icon sstretched anchor sleft L 1 9 6419 7578 6779 8617 6779 8617 6792 8655 6805 8693 6818 8731 6917 9014 6917 9014 6930 9052
 feature 43 7 rank d0 angle d200 size u12 width i12 name s第12号(線) icon s anchor sbottom A 1 6 5906 5025 5966 5025 5966 5085 5936 5085 5906 5085 5906 5025
 feature 44 7 rank u1 angle d45 size d16 width u0 name sx–y… icon swide anchor scenter P 1 1 254 1083
-bucket l0 5292 5ea8e3a4db979afc 2
-bucket l1 5569 08d0fac44164d555 2
+bucket l0 5267 6e1e0720d5fdc520 2
+bucket l1 5544 80118ac90a658955 2
 case 24 point/formatted 16 16 19297 24625 2
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-font":["Noto Sans Regular"],"text-field":["format",["get","name"],{"font-scale":1.4,"text-color":"red"},"\n",{},["get","name"],{"text-font":["literal",["NotoCJK"]]},["image",["get","icon"]],{"vertical-align":"top"}]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-font":["NotoCJK"],"text-field":["format",["image",["get","icon"]],{"vertical-align":"center"},["get","name"],{"font-scale":0.7,"vertical-align":"center"}],"text-writing-mode":["vertical"]}}]}
 feature 43 6 rank d3.5 angle d200 size d16 width d6.5 icon swide anchor stop-right P 1 1 4271 3008
@@ -328,8 +328,8 @@ feature 75 7 rank d0 angle u45 size d8 width d12 name s icon s anchor scenter L 
 feature null 6 rank d3.5 angle d-30 size d24.5 name s icon sstretched anchor sbottom P 1 3 8400 3401 4296 292 1463 8014
 feature 102 6 rank u1 angle u45 size u12 width d0 name sone|two_and_more|3 anchor sleft P 1 1 7848 0
 feature null 7 rank i-1 angle u200 size i8 width i0 name sمرحبا_بالعالم icon s anchor sbottom-left P 1 3 8191 6944 8400 8058 1364 4706
-bucket l0 928 0dd5f7acd2c463c2 1
-bucket l1 768 b6d38a6604842193 1
+bucket l0 920 22d4344787e0afc1 1
+bucket l1 760 68fee1d04a190e5c 1
 case 25 point/formatted 16 16 19298 24626 2
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-font":["Noto Sans Regular"],"text-field":["format",["get","name"],{"font-scale":1.4,"text-color":"red"},"\n",{},["get","name"],{"text-font":["literal",["NotoCJK"]]},["image",["get","icon"]],{"vertical-align":"top"}]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-font":["NotoCJK"],"text-field":["format",["image",["get","icon"]],{"vertical-align":"center"},["get","name"],{"font-scale":0.7,"vertical-align":"center"}],"text-writing-mode":["vertical"]}}]}
 feature 167 7 rank i1 angle u90 size u12 width d6.5 name s第12号(線) icon smissing anchor sbottom P 1 1 3265 1396
@@ -353,8 +353,8 @@ feature 6 6 angle u200 size d24.5 width i3 name sab​cd-ef icon sstretched anch
 feature 82 7 rank i1 angle d0 size d24.5 width d6.5 name sRío_Grande_del_Norte icon s anchor sbottom-left P 1 1 6158 5751
 feature null 7 rank d1 angle d90 size d8 width u0 name sمرحبا_بالعالم icon swide anchor sbottom-left A 2 6 5899 6216 7899 6216 7899 8216 6899 8216 5899 8216 5899 6216 6 6149 6466 6149 6866 6399 6866 6649 6866 6649 6466 6149 6466
 feature 100 6 rank d-1 angle d0 width u12 name sa icon smissing anchor sleft L 2 5 3896 4565 3608 4651 3608 4651 3608 4651 2536 4895 2 7311 6798 7311 6798
-bucket l0 35623 8b236a41362fbd7f 14
-bucket l1 19000 e8d84b2dc5e3d176 14
+bucket l0 35389 dc1f9d3083faf941 14
+bucket l1 18766 1059e0b071fe0a14 14
 case 27 point/formatted 14 14 4824 6156 0
 style {"version":8,"projection":{"type":"globe"},"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-font":["Noto Sans Regular"],"text-field":["format",["get","name"],{"font-scale":1.4,"text-color":"red"},"\n",{},["get","name"],{"text-font":["literal",["NotoCJK"]]},["image",["get","icon"]],{"vertical-align":"top"}]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-font":["NotoCJK"],"text-field":["format",["image",["get","icon"]],{"vertical-align":"center"},["get","name"],{"font-scale":0.7,"vertical-align":"center"}],"text-writing-mode":["vertical"]}}]}
 feature 28 6 rank i0 angle i90 size d24.5 name sहिन्दी icon ssdf anchor sbottom-left P 1 1 1363 2604
@@ -362,8 +362,8 @@ feature 238 6 rank i1 angle i45 width u3 name sBab_مرحبا_12 icon smissing a
 feature 29 7 rank d-1 angle d-30 size d8 width i3 name s_ icon swide anchor sbottom P 1 3 666 6060 6603 6406 4332 1020
 feature 156 6 angle i0 size u8 width i3 name sMain_Street icon sstretched anchor sbottom P 1 1 5094 228
 feature 91 5 rank u2 size d12 width d12 icon smissing anchor sbottom-left P 1 1 585 2018
-bucket l0 14502 ae92c6714df9ad7f 8
-bucket l1 5919 1f931062054de6c0 8
+bucket l0 14438 f28cadab9255dd63 8
+bucket l1 5855 38a1b5c65442a94c 8
 case 28 point/transform 14 14 4824 6156 0
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-transform":"uppercase","text-letter-spacing":0.1}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-transform":["case",[">",["get","rank"],1],"lowercase","none"],"text-max-width":["get","width"],"text-line-height":1.7}}]}
 feature 64 6 rank i1 angle d-30 size d24.5 width d0 name s国道、1号「東」 icon swide P 1 1 5332 7545
@@ -375,8 +375,8 @@ feature null 5 rank u1 angle u200 name sMain_Street icon swide anchor sleft P 1 
 feature 60 7 rank d0 angle d-30 size d24.5 width i3 name sone|two_and_more|3 icon s anchor stop-right L 2 2 1988 6577 2283 6520 5 7010 6884 7010 6884 7032 6850 7055 6817 7077 6784
 feature 250 6 rank i0 angle i90 size d24.5 width d6.5 icon s anchor sbottom-left A 2 6 5374 7201 5434 7201 5434 7231 5404 7231 5374 7231 5374 7201 6 5381 7208 5381 7220 5388 7220 5396 7220 5396 7208 5381 7208
 feature 193 6 angle d0 size u12 width u12 name sहिन्दी icon smissing anchor stop-right L 1 11 6615 14 5569 353 5569 353 5569 353 5569 353 5475 638 5475 638 5480 678 5038 1685 4995 1982 4893 2264
-bucket l0 9677 2a65c11f6273928d 7
-bucket l1 9680 049c5a4ea3be1445 6
+bucket l0 9421 725978ea777f798a 7
+bucket l1 9512 aed76c72d383d789 6
 case 29 point/transform 16 14 9000 8191 0
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-transform":"uppercase","text-letter-spacing":0.1}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-transform":["case",[">",["get","rank"],1],"lowercase","none"],"text-max-width":["get","width"],"text-line-height":1.7}}]}
 feature null 7 rank d-1 angle d200 size u16 width d0 name s🙂_x icon sstretched anchor sbottom-left P 1 3 6843 3323 4916 4404 3116 2494
@@ -391,8 +391,8 @@ feature 158 6 angle u200 size u12 width i3 name sA_long_label_of_many_words,_to_
 feature 138 6 rank d3.5 angle d-30 size d16 width i12 name sBab_مرحبا_12 anchor sbottom P 1 3 6003 7074 1924 -1 3399 7078
 feature 148 4 rank i2 size u8 name s第12号(線) anchor sbottom L 1 11 2163 3319 2603 4327 2603 4327 2603 4327 2714 4606 2714 4606 2714 4606 2714 4606 2714 4606 2729 4643 2836 4923
 feature 37 6 angle d45 size d12 width u3 name sab​cd-ef icon ssdf anchor stop-right P 1 1 5644 5043
-bucket l0 17804 276ebd076db47c9a 16
-bucket l1 14299 95f3f51e1f6eb4b6 11
+bucket l0 17524 0fd3e9d88c8ad733 16
+bucket l1 14059 5cdf7cad2f98871f 11
 case 30 point/transform 15 15 9649 12313 1
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-transform":"uppercase","text-letter-spacing":0.1}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-transform":["case",[">",["get","rank"],1],"lowercase","none"],"text-max-width":["get","width"],"text-line-height":1.7}}]}
 feature null 6 rank d0 angle d-30 width i12 name s東京都千代田区 icon s anchor stop-right L 1 9 3548 1308 3511 1322 3211 1344 2925 1433 1827 1505 738 1659 738 1659 701 1674 664 1691
@@ -400,8 +400,8 @@ feature 228 5 rank i1 size u16 width d3 name sa anchor stop-right P 1 1 5196 258
 feature 214 6 rank i1 angle d90 size u12 width i0 icon sstretched anchor sbottom-left P 1 1 1571 4453
 feature 104 7 rank d0 angle i90 size u16 width d6.5 name s第12号(線) icon s anchor stop-right P 1 1 1103 4340
 feature 163 6 rank d3.5 angle i90 size d12 name sa icon ssdf anchor stop-right P 1 3 3731 8400 7121 5625 7 1420
-bucket l0 715 31787c5fe7b1d5d1 1
-bucket l1 795 8ced35a62d896beb 1
+bucket l0 707 1dbba0f7880d053d 1
+bucket l1 787 ba759a2ebf42da67 1
 case 31 point/transform 16 16 19297 24625 2
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-transform":"uppercase","text-letter-spacing":0.1}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-transform":["case",[">",["get","rank"],1],"lowercase","none"],"text-max-width":["get","width"],"text-line-height":1.7}}]}
 feature 35 7 rank d0 angle d0 size i12 width i0 name s東京都千代田区 icon smissing anchor sbottom-left P 1 3 1925 6405 3518 8400 7380 1496
@@ -421,8 +421,8 @@ feature 112 7 rank d-1 angle d-30 size i16 width u12 name sمرحبا_بالعا
 feature 76 6 rank u2 size u12 width d6.5 name s🙂_x icon s anchor sbottom L 2 8 363 6850 363 6850 365 6890 391 7189 523 8281 525 8321 542 8620 680 9712 12 8192 652 8192 652 8176 352 8176 352 8176 352 8162 315 8162 315 8162 315 8162 315 8158 275 8158 275 8218 -19
 feature 234 7 rank d0 angle i0 size u16 width i0 name s東_A_京|都ー長い名前の場所です。 icon ssdf anchor stop-right P 1 1 7635 1418
 feature 218 5 rank u0 width i0 name sمرحبا_بالعالم icon smissing anchor sleft P 1 3 4779 5668 6902 1950 5142 7305
-bucket l0 2665 a8799f48ec52661c 2
-bucket l1 2745 15ed224f77d4820a 2
+bucket l0 2657 242f6bf378c4d660 2
+bucket l1 2737 ee5c2eadcc33c30e 2
 case 33 point/transform 3 3 0 7 0
 style {"version":8,"projection":{"type":"globe"},"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-transform":"uppercase","text-letter-spacing":0.1}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-transform":["case",[">",["get","rank"],1],"lowercase","none"],"text-max-width":["get","width"],"text-line-height":1.7}}]}
 feature 172 6 rank d3.5 size u16 width d6.5 name sRío_Grande_del_Norte icon s anchor scenter P 1 1 4754 1050
@@ -438,8 +438,8 @@ feature 190 6 rank d3.5 angle u90 size u8 name s第12号(線) icon ssdf anchor s
 feature 2 6 rank d3.5 angle i200 size d24.5 width d6.5 name sone|two_and_more|3 anchor scenter P 1 1 1975 3721
 feature 41 5 rank d1 angle d200 size u8 icon swide anchor sbottom P 1 1 5309 7252
 feature 65 7 rank d-1 angle d90 size d24.5 width i3 name sMain_Street icon ssdf anchor sleft L 2 5 6852 3720 6852 3720 6852 3720 6672 3480 6648 3448 5 9286 3661 9286 3661 9010 3543 7947 3824 6852 3720
-bucket l0 10628 8910f5022dd618ff 13
-bucket l1 21804 b00cb8135aae7a6c 13
+bucket l0 10323 b492c41d41cd79aa 13
+bucket l1 21499 fc8f80b97f9880dd 13
 case 34 point/transform 14 14 4824 6156 0
 style {"version":8,"projection":{"type":"globe"},"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-transform":"uppercase","text-letter-spacing":0.1}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-transform":["case",[">",["get","rank"],1],"lowercase","none"],"text-max-width":["get","width"],"text-line-height":1.7}}]}
 feature 95 7 rank d-1 angle i200 size u12 width u0 name sBab_مرحبا_12 icon swide anchor sbottom-left A 1 6 8157 2441 12157 2441 12157 4441 10157 4441 8157 4441 8157 2441
@@ -450,8 +450,8 @@ feature 175 7 rank d-1 angle u200 size u8 width u12 name sBab_مرحبا_12 icon
 feature null 7 rank u1 angle u0 size d16 width u0 name sx–y… icon s anchor sbottom P 1 1 8118 4
 feature 235 6 rank i1 angle d90 size d24.5 name s第12号(線) icon ssdf anchor stop-right P 1 1 0 1045
 feature null 5 rank i-1 angle i200 width d6.5 icon s anchor sbottom A 2 6 7585 6746 8085 6746 8085 7246 7835 7146 7585 7246 7585 6746 6 7647 6808 7647 6908 7709 6908 7772 6908 7772 6808 7647 6808
-bucket l0 5451 6777ea1ec3480da9 5
-bucket l1 6254 22b2975e1ece3bfb 5
+bucket l0 5266 f1472b0f9a1ade9c 5
+bucket l1 6069 16acc0e7a31ac72e 5
 case 35 point/font-by-feature 14 14 4824 6156 0
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["case",[">",["get","rank"],1],["literal",["NotoCJK"]],["literal",["Noto Sans Regular"]]],"text-justify":"left"}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":"constant","text-font":["Open Sans Semibold","Arial Unicode MS Bold"],"text-justify":"right"}}]}
 feature 219 6 rank i-1 angle d90 size i8 name s🙂_x icon swide anchor stop-right P 1 1 6977 7255
@@ -460,8 +460,8 @@ feature 7 7 rank d3.5 angle d-30 size d12 width i0 name sहिन्दी icon
 feature 109 7 rank d3.5 angle i0 size d8 width d6.5 name sone|two_and_more|3 icon smissing anchor sbottom P 1 1 2548 4017
 feature 45 7 rank u1 angle i200 size i12 width u0 name sa icon ssdf anchor scenter P 1 3 3721 1 7670 725 3996 5655
 feature 14 7 rank i1 angle d-30 size i8 width i12 name s国道、1号「東」 icon smissing anchor scenter A 1 6 7735 1506 9735 1506 9735 2506 8735 2106 7735 2506 7735 1506
-bucket l0 4120 a9bd9b0b5eb72097 6
-bucket l1 10769 3ed42b244cc9261f 8
+bucket l0 4030 22a83686146bc02b 6
+bucket l1 10663 1b70e6f9c0a1cea1 8
 case 36 point/font-by-feature 16 14 9000 8191 0
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["case",[">",["get","rank"],1],["literal",["NotoCJK"]],["literal",["Noto Sans Regular"]]],"text-justify":"left"}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":"constant","text-font":["Open Sans Semibold","Arial Unicode MS Bold"],"text-justify":"right"}}]}
 feature 43 7 rank i1 angle u200 size u8 width i0 name sa icon sstretched anchor sbottom A 1 6 1271 8131 1771 8131 1771 8631 1521 8631 1271 8631 1271 8131
@@ -470,8 +470,8 @@ feature null 6 rank d3.5 angle i45 size u16 width d6.5 name s東京都千代田�
 feature 43 7 rank u2 angle d0 size u12 width u0 name s国道、1号「東」 icon smissing anchor sbottom L 1 9 12425 6843 12127 6808 11044 6616 9962 6415 9924 6405 9627 6358 8531 6272 8232 6245 8192 6244
 feature 221 7 rank u1 angle d0 size u16 width d6.5 name sone|two_and_more|3 icon s anchor sbottom L 1 5 8192 6244 8155 6260 7878 6373 7580 6412 6486 6297
 feature null 4 rank u1 angle d0 size d24.5 width d0 P 1 1 3747 1847
-bucket l0 1700 13b00bda24cd8090 1
-bucket l1 3027 5a8504aa348ea0e1 2
+bucket l0 1692 6beecc9daff2c689 1
+bucket l1 3011 440d06f5f5a47aa3 2
 case 37 point/font-by-feature 15 15 9649 12313 1
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["case",[">",["get","rank"],1],["literal",["NotoCJK"]],["literal",["Noto Sans Regular"]]],"text-justify":"left"}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":"constant","text-font":["Open Sans Semibold","Arial Unicode MS Bold"],"text-justify":"right"}}]}
 feature 234 6 rank i0 angle i45 size i16 width u12 name s icon smissing L 1 8 2798 2486 2796 3586 2796 3586 2796 3586 2796 3586 2795 3626 2790 3926 2851 4220
@@ -483,8 +483,8 @@ feature 83 7 rank u0 angle d45 size u12 width u3 name s第12号(線) icon smissi
 feature 111 6 rank d1 angle i90 size u16 width u3 name sMain_Street icon smissing P 1 1 7769 8191
 feature null 6 angle i90 size d24.5 width d0 name sمرحبا_بالعالم icon s anchor sbottom P 1 3 7527 5987 4294 8192 4914 3741
 feature 3 7 rank d3.5 angle u0 size i16 width i3 name s東_A_京|都ー長い名前の場所です。 icon smissing anchor stop-right L 1 3 795 4159 1094 4137 1393 4114
-bucket l0 2133 c957a386c23b59f3 1
-bucket l1 3027 155cfeb132f862a3 2
+bucket l0 2125 a4862a11c6702e93 1
+bucket l1 3011 78a7a10206edfad6 2
 case 38 point/font-by-feature 16 16 19297 24625 2
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["case",[">",["get","rank"],1],["literal",["NotoCJK"]],["literal",["Noto Sans Regular"]]],"text-justify":"left"}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":"constant","text-font":["Open Sans Semibold","Arial Unicode MS Bold"],"text-justify":"right"}}]}
 feature 146 5 rank d0 size u12 width d0 icon sstretched anchor scenter P 1 3 5744 4564 2900 6719 718 2797
@@ -501,8 +501,8 @@ feature null 7 rank d3.5 angle d200 size d24.5 width u3 name sAV._To icon swide 
 feature null 6 rank d-1 angle d0 size d8 width u12 icon sstretched anchor stop-right P 1 3 5417 1355 6406 1143 7268 3824
 feature null 6 rank d1 size d16 width d6.5 name sहिन्दी icon s anchor scenter P 1 1 541 3332
 feature null 7 rank i1 angle i45 size i8 width u0 name s icon ssdf anchor stop-right P 1 1 6802 6739
-bucket l0 1408 977b54376f89513c 1
-bucket l1 1744 9ad3e09613b9504f 1
+bucket l0 1400 bc86208a0972466e 1
+bucket l1 1736 ecbafecc90183591 1
 case 39 point/font-by-feature 16 16 19298 24626 2
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["case",[">",["get","rank"],1],["literal",["NotoCJK"]],["literal",["Noto Sans Regular"]]],"text-justify":"left"}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":"constant","text-font":["Open Sans Semibold","Arial Unicode MS Bold"],"text-justify":"right"}}]}
 feature 153 7 rank i2 angle d200 size d24.5 width d3 name sone|two_and_more|3 icon swide anchor sbottom-left P 1 1 5997 6659
@@ -517,8 +517,8 @@ feature 118 7 rank d2 angle i-30 size u8 width i0 name sहिन्दी icon 
 feature null 6 rank i-1 angle i0 size d24.5 width i12 name s東_A_京|都ー長い名前の場所です。 anchor sbottom-left P 1 1 5577 867
 feature 45 7 rank i-1 angle u45 size d8 width i0 name s_ icon sstretched anchor scenter P 1 1 8191 3025
 feature 119 7 rank d0 angle d-30 size d12 width d0 name s第12号(線) icon sstretched anchor stop-right P 1 3 5173 4311 5944 3149 3325 4104
-bucket l0 1271 0ee5509432f0fc55 1
-bucket l1 1744 566756217fab978b 1
+bucket l0 1263 6b94d0afe1871244 1
+bucket l1 1736 360ce638e0fc7de6 1
 case 40 point/font-by-feature 3 3 0 7 0
 style {"version":8,"projection":{"type":"globe"},"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["case",[">",["get","rank"],1],["literal",["NotoCJK"]],["literal",["Noto Sans Regular"]]],"text-justify":"left"}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":"constant","text-font":["Open Sans Semibold","Arial Unicode MS Bold"],"text-justify":"right"}}]}
 feature 11 7 rank i1 angle d-30 size u8 width u0 name sMain_Street icon s anchor scenter A 2 6 3962 7404 4462 7404 4462 7904 4212 7804 3962 7904 3962 7404 6 4024 7466 4024 7566 4086 7566 4149 7566 4149 7466 4024 7466
@@ -529,8 +529,8 @@ feature 4 7 rank i2 angle d-30 size u12 width d6.5 name s icon sstretched anchor
 feature 209 6 rank i-1 size d24.5 width d6.5 name s_ icon ssdf anchor sleft A 1 6 6940 802 8940 802 8940 1802 7940 1802 6940 1802 6940 802
 feature 77 7 rank d3.5 angle d45 size u8 width u0 name sA_long_label_of_many_words,_to_wrap_over_some_lines icon swide anchor sbottom-left P 1 3 1511 3627 5014 7790 548 6763
 feature 229 7 rank d2 angle d0 size i12 width d6.5 name s国道、1号「東」 icon s anchor sbottom P 1 1 3927 6630
-bucket l0 27832 85df12231373971f 6
-bucket l1 12132 a6501108964df08d 9
+bucket l0 27704 1ed2eaa404d1af16 6
+bucket l1 11938 8d22e654fadf4fad 9
 case 41 point/font-by-feature 14 14 4824 6156 0
 style {"version":8,"projection":{"type":"globe"},"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["case",[">",["get","rank"],1],["literal",["NotoCJK"]],["literal",["Noto Sans Regular"]]],"text-justify":"left"}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":"constant","text-font":["Open Sans Semibold","Arial Unicode MS Bold"],"text-justify":"right"}}]}
 feature 32 7 rank u1 angle d200 size u12 width d6.5 name s🙂_x icon s anchor stop-right P 1 1 -1 6735
@@ -540,8 +540,8 @@ feature 155 7 rank i0 angle i45 size d8 width u12 name sx–y… icon smissing a
 feature 239 6 rank i-1 angle i200 width i0 name s国道、1号「東」 icon s anchor sleft P 1 1 7647 7351
 feature null 6 rank i1 angle d-30 size d12 width i3 name sRío_Grande_del_Norte anchor sbottom L 2 12 4754 4401 4353 3377 4353 3377 3952 2352 3952 2352 3952 2352 3843 2073 3442 1049 3428 1011 3318 732 3318 732 3209 453 5 4754 4401 4771 4365 4790 4329 5208 3312 5283 3021
 feature null 6 rank i1 angle d-30 size d16 name sA_long_label_of_many_words,_to_wrap_over_some_lines icon s anchor stop-right L 1 11 2449 4245 2449 4245 2727 4359 3001 4479 3001 4479 4020 4895 4020 4895 4020 4895 5089 5154 5089 5154 5383 5215
-bucket l0 14228 ce75d943e2fee295 7
-bucket l1 9722 3876ed1e8af1f7aa 7
+bucket l0 13894 c25eed0bac5423a8 7
+bucket l1 9388 ed425c7966f600b3 7
 case 42 point/variable-anchor 14 14 4824 6156 0
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-variable-anchor":["top","bottom","left","right"],"text-radial-offset":["get","rank"],"text-justify":"auto"}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"text-variable-anchor":["center","top-left","bottom-right"],"text-offset":[1,2]}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-variable-anchor-offset":["literal",["top",[0,1.5],"right",[-1,0],"bottom-left",[2,-3]]],"text-writing-mode":["horizontal","vertical"]}},{"id":"l3","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-radial-offset":1.25,"text-anchor":"bottom-right"}}]}
 feature 229 7 rank u2 angle i0 size d12 width d6.5 name sहिन्दी icon s anchor sbottom-left P 1 3 7924 2452 863 6342 1188 4596
@@ -555,10 +555,10 @@ feature 66 7 rank i2 angle d200 size u8 width i12 name sAV._To icon swide anchor
 feature null 7 rank d-1 angle i-30 size i12 width i12 name sA_long_label_of_many_words,_to_wrap_over_some_lines icon sstretched anchor sbottom L 1 9 11624 6081 11332 6010 11293 6008 10993 6029 10694 6050 10694 6050 10658 6067 10658 6067 10618 6073
 feature 77 7 rank i2 angle d90 size d24.5 width i12 name sA_long_label_of_many_words,_to_wrap_over_some_lines icon sstretched anchor sbottom-left P 1 3 2963 5678 7811 290 4572 2984
 feature 98 7 rank i1 angle d-30 size d8 width d6.5 name sAV._To icon ssdf anchor scenter A 1 6 2659 5273 6659 5273 6659 9273 4659 9273 2659 9273 2659 5273
-bucket l0 62777 8d02416d34f493c4 12
-bucket l1 29284 2a8b10a529dd3053 15
-bucket l2 36038 105188da740e0b5c 12
-bucket l3 29048 824c13a8fe799af3 12
+bucket l0 62640 2173baf6def39a1d 12
+bucket l1 29082 bcef1c4ca9b90f0e 15
+bucket l2 35901 add384a2d30601ff 12
+bucket l3 28911 4e5cac8f16d1fdc6 12
 case 43 point/variable-anchor 16 14 9000 8191 0
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-variable-anchor":["top","bottom","left","right"],"text-radial-offset":["get","rank"],"text-justify":"auto"}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"text-variable-anchor":["center","top-left","bottom-right"],"text-offset":[1,2]}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-variable-anchor-offset":["literal",["top",[0,1.5],"right",[-1,0],"bottom-left",[2,-3]]],"text-writing-mode":["horizontal","vertical"]}},{"id":"l3","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-radial-offset":1.25,"text-anchor":"bottom-right"}}]}
 feature 193 6 rank d1 angle u90 size u16 width d0 name sBab_مرحبا_12 anchor sleft A 2 6 6121 4121 6621 4121 6621 4621 6371 4621 6121 4621 6121 4121 6 6183 4183 6183 4283 6245 4283 6308 4283 6308 4183 6183 4183
@@ -568,10 +568,10 @@ feature 111 5 angle i90 size i16 name sa icon swide anchor stop-right L 1 5 8426
 feature 211 7 rank i-1 angle i200 size d24.5 width u12 name sAV._To icon s anchor sbottom-left P 1 1 7843 5994
 feature 43 5 rank d3.5 size u16 width i12 name sx–y… anchor sbottom-left P 1 3 7710 4857 5692 2077 8182 6673
 feature 221 7 rank i1 angle d200 size d24.5 width d12 name s第12号(線) icon s anchor scenter A 1 6 6289 3989 6349 3989 6349 4049 6319 4049 6289 4049 6289 3989
-bucket l0 4469 453ac47a59f23523 6
-bucket l1 4955 fee3511af9a96ffb 8
-bucket l2 6800 2745d6a1d7b4cb78 6
-bucket l3 5493 1a07190b793cc99e 6
+bucket l0 4341 0d2a25bcaf9d1c55 6
+bucket l1 4799 e4cec34f43a39428 8
+bucket l2 6672 548a6c0a04f40c6a 6
+bucket l3 5365 b25584f2a0f2a29c 6
 case 44 point/variable-anchor 15 15 9649 12313 1
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-variable-anchor":["top","bottom","left","right"],"text-radial-offset":["get","rank"],"text-justify":"auto"}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"text-variable-anchor":["center","top-left","bottom-right"],"text-offset":[1,2]}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-variable-anchor-offset":["literal",["top",[0,1.5],"right",[-1,0],"bottom-left",[2,-3]]],"text-writing-mode":["horizontal","vertical"]}},{"id":"l3","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-radial-offset":1.25,"text-anchor":"bottom-right"}}]}
 feature null 7 rank i-1 angle d0 size u8 width d6.5 name s東京都千代田区 icon sstretched anchor stop-right P 1 1 3078 4191
@@ -584,10 +584,10 @@ feature null 6 rank d0 angle d-30 size d16 name sx–y… icon smissing anchor s
 feature 15 7 rank d-1 angle i90 size u8 width d3 name sa icon s anchor sleft L 2 11 5092 953 5085 992 5024 1286 5024 1286 5024 1286 5024 1286 5213 2370 5211 2410 5220 2449 5323 2731 5428 3826 8 5428 3826 5412 3863 5412 3863 5398 3900 5398 3900 5398 3900 5313 4997 5223 5283
 feature 108 5 rank d-1 angle i45 width d3 icon s anchor sbottom-left P 1 1 6509 2935
 feature null 5 rank i2 angle d90 width d6.5 name s国道、1号「東」 icon s P 1 1 1605 8189
-bucket l0 934 20598c9359f19cf6 1
-bucket l1 922 7f9a95696957f208 1
-bucket l2 1205 b5d00f891fd950c0 1
-bucket l3 1144 e07b104845ec27f0 1
+bucket l0 926 380422cb7c91f1eb 1
+bucket l1 914 36b40c1bba3eb8b1 1
+bucket l2 1197 6ba735e42d03e869 1
+bucket l3 1136 cb8551eb739d0979 1
 case 45 point/variable-anchor 16 16 19297 24625 2
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-variable-anchor":["top","bottom","left","right"],"text-radial-offset":["get","rank"],"text-justify":"auto"}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"text-variable-anchor":["center","top-left","bottom-right"],"text-offset":[1,2]}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-variable-anchor-offset":["literal",["top",[0,1.5],"right",[-1,0],"bottom-left",[2,-3]]],"text-writing-mode":["horizontal","vertical"]}},{"id":"l3","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-radial-offset":1.25,"text-anchor":"bottom-right"}}]}
 feature 212 7 rank u1 angle i0 size u16 width d6.5 name sone|two_and_more|3 icon ssdf anchor stop-right P 1 1 1643 7719
@@ -621,10 +621,10 @@ feature 209 7 rank d2 angle d0 size d24.5 width u3 name s第12号(線) icon sstr
 feature null 7 rank d-1 angle d0 size u16 width i12 name s_ icon swide anchor stop-right A 2 6 2836 5338 3336 5338 3336 5838 3086 5838 2836 5838 2836 5338 6 2898 5400 2898 5500 2960 5500 3023 5500 3023 5400 2898 5400
 feature 26 7 rank d0 angle u200 size u16 width u12 name s東京都千代田区 icon s anchor sbottom P 1 1 7034 0
 feature 105 6 rank d1 angle d200 size i16 width i3 icon s anchor scenter P 1 1 2858 7578
-bucket l0 5088 1e84b1aa103de165 6
-bucket l1 6018 9ac16f9c9dd3c1d4 6
-bucket l2 8080 36ab7413e6e4f0ea 6
-bucket l3 5679 0cbc3dfbba8777a1 6
+bucket l0 4911 86c5bd9fe121beb3 6
+bucket l1 5781 c4ea6893a9d97b31 6
+bucket l2 7903 1169d7f712ec73f0 6
+bucket l3 5502 5d835413998d36f7 6
 case 47 point/variable-anchor 3 3 0 7 0
 style {"version":8,"projection":{"type":"globe"},"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-variable-anchor":["top","bottom","left","right"],"text-radial-offset":["get","rank"],"text-justify":"auto"}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"text-variable-anchor":["center","top-left","bottom-right"],"text-offset":[1,2]}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-variable-anchor-offset":["literal",["top",[0,1.5],"right",[-1,0],"bottom-left",[2,-3]]],"text-writing-mode":["horizontal","vertical"]}},{"id":"l3","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-radial-offset":1.25,"text-anchor":"bottom-right"}}]}
 feature 226 7 rank d3.5 angle i-30 size i16 width d3 name sMain_Street icon swide anchor scenter A 1 6 3022 8071 3082 8071 3082 8101 3052 8089 3022 8101 3022 8071
@@ -641,10 +641,10 @@ feature 128 6 rank i1 size i8 width i3 name sA_long_label_of_many_words,_to_wrap
 feature 74 6 rank d-1 size d24.5 width i3 name s icon s anchor sbottom-left P 1 1 3400 2653
 feature 45 6 angle i-30 size d24.5 width i12 name s🙂_x icon smissing anchor scenter P 1 3 4525 344 3437 3156 7291 1252
 feature 50 7 rank u2 angle u45 size i16 width d3 name sa icon s anchor sleft P 1 1 2412 1485
-bucket l0 54710 216bf45f6d9fefca 16
-bucket l1 28164 a31420d68bd5a6b5 16
-bucket l2 29459 a313e7fee5e31a1d 15
-bucket l3 26833 26617b21f0591008 15
+bucket l0 54468 01262a8ead979ecd 16
+bucket l1 27842 b15e136c39f49603 16
+bucket l2 29225 2bb2266a98fabf39 15
+bucket l3 26599 74772c7740c7692c 15
 case 48 point/variable-anchor 14 14 4824 6156 0
 style {"version":8,"projection":{"type":"globe"},"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-variable-anchor":["top","bottom","left","right"],"text-radial-offset":["get","rank"],"text-justify":"auto"}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"text-variable-anchor":["center","top-left","bottom-right"],"text-offset":[1,2]}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-variable-anchor-offset":["literal",["top",[0,1.5],"right",[-1,0],"bottom-left",[2,-3]]],"text-writing-mode":["horizontal","vertical"]}},{"id":"l3","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-radial-offset":1.25,"text-anchor":"bottom-right"}}]}
 feature 51 7 rank i1 angle d0 size d24.5 width d6.5 name sहिन्दी icon sstretched anchor scenter A 2 6 7109 5499 9109 5499 9109 6499 8109 6099 7109 6499 7109 5499 6 7359 5749 7359 6149 7609 6149 7859 6149 7859 5749 7359 5749
@@ -659,10 +659,10 @@ feature 9 6 rank i1 size d24.5 width u3 name sab​cd-ef icon sstretched anchor 
 feature 136 7 rank i2 angle i-30 size d24.5 width d6.5 name s東京都千代田区 icon swide anchor stop-right P 1 1 -200 7815
 feature null 7 rank i0 angle i90 size i16 width i0 name sab​cd-ef icon s anchor stop-right L 1 4 8072 2272 8040 2248 8040 2248 8011 2221
 feature null 6 rank d3.5 angle d-30 size d12 width d0 icon ssdf anchor stop-right A 2 6 1564 -200 1624 -200 1624 -140 1594 -152 1564 -140 1564 -200 6 1571 -193 1571 -181 1578 -181 1586 -181 1586 -193 1571 -193
-bucket l0 27167 20dc48ba5f96e55a 9
-bucket l1 15949 f14432469731ed93 9
-bucket l2 17692 36d51c4ad6914beb 9
-bucket l3 16159 edccbf6e864c48e3 9
+bucket l0 26931 ade1e4673fd594b1 9
+bucket l1 15629 077ce9a60b363e3e 9
+bucket l2 17456 18927b4d22f05d08 9
+bucket l3 15923 7bbefc002008d528 9
 case 49 point/writing-mode 14 14 4824 6156 0
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-writing-mode":["vertical"]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"icon-image":["get","icon"],"text-writing-mode":["horizontal","vertical","horizontal"],"icon-text-fit":"both","text-anchor":"left"}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-writing-mode":["vertical","horizontal"],"text-variable-anchor":["top","left"]}}]}
 feature 83 7 rank d1 angle i0 size u12 width d6.5 name s🙂_x icon ssdf anchor sleft L 2 2 3301 -24 3600 0 4 8051 7231 8038 7269 7464 8207 7436 8235
@@ -678,9 +678,9 @@ feature 238 6 rank u1 angle u45 size i12 width i0 name s第12号(線) icon s L 1
 feature 169 7 rank d0 angle d90 size d16 width i12 name sBab_مرحبا_12 icon swide anchor stop-right P 1 3 6957 6418 4299 1637 2137 7550
 feature 203 5 rank d3.5 angle i0 size d16 width i0 icon smissing L 2 11 4539 2376 4506 2674 4506 2674 4506 2674 4503 2974 4583 4071 4583 4071 4621 4369 4676 4663 4684 4703 4813 5795 5 912 1903 816 2188 786 2215 487 2207 196 2281
 feature null 7 rank i-1 angle u200 size d24.5 width i0 name sx–y… icon smissing anchor scenter A 1 6 2297 8077 6297 8077 6297 12077 4297 12077 2297 12077 2297 8077
-bucket l0 15697 200da1ef1b53a718 16
-bucket l1 19028 70e5b5c99bda27d0 17
-bucket l2 16037 b8c18a3f9e7ee25a 16
+bucket l0 15384 1d6062f98728636d 16
+bucket l1 18665 dee805ceb5d404b2 17
+bucket l2 15724 c81156b25c3872cb 16
 case 50 point/writing-mode 16 14 9000 8191 0
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-writing-mode":["vertical"]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"icon-image":["get","icon"],"text-writing-mode":["horizontal","vertical","horizontal"],"icon-text-fit":"both","text-anchor":"left"}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-writing-mode":["vertical","horizontal"],"text-variable-anchor":["top","left"]}}]}
 feature 128 6 rank i-1 angle d200 size i12 width d12 name sMain_Street icon ssdf L 2 4 496 2787 496 2787 1407 3404 1854 4409 4 1427 8406 1726 8420 2802 8191 2802 8191
@@ -693,9 +693,9 @@ feature 73 4 angle u200 width i12 name sRío_Grande_del_Norte icon sstretched L 
 feature 57 6 rank i2 angle d200 size i12 width d6.5 icon sstretched anchor stop-right P 1 1 2703 6707
 feature null 6 rank d0 angle d0 size d24.5 name sहिन्दी icon s anchor sleft P 1 1 7623 1058
 feature 230 7 rank d3.5 angle d200 size i12 width i12 name sمرحبا_بالعالم icon ssdf anchor sbottom P 1 1 3157 3610
-bucket l0 12974 38cbfb01e898f655 8
-bucket l1 20116 3624a844b7645a7a 9
-bucket l2 13123 28ca990539457130 8
+bucket l0 12678 e714df9c3ca20136 8
+bucket l1 19643 04a5f2f880dde26a 9
+bucket l2 12827 80dd04ce4263564b 8
 case 51 point/writing-mode 15 15 9649 12313 1
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-writing-mode":["vertical"]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"icon-image":["get","icon"],"text-writing-mode":["horizontal","vertical","horizontal"],"icon-text-fit":"both","text-anchor":"left"}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-writing-mode":["vertical","horizontal"],"text-variable-anchor":["top","left"]}}]}
 feature null 7 rank u1 angle d0 size u12 width d6.5 name s国道、1号「東」 icon ssdf anchor sbottom-left P 1 3 1477 6327 1104 6392 6458 1021
@@ -709,9 +709,9 @@ feature 77 7 rank i-1 angle d0 size d8 width u3 name sRío_Grande_del_Norte icon
 feature 79 6 rank i1 angle i45 size i8 width d12 name s icon s A 2 6 8191 7000 12191 7000 12191 11000 10191 10200 8191 11000 8191 7000 6 8691 7500 8691 8300 9191 8300 9691 8300 9691 7500 8691 7500
 feature 182 7 rank i2 angle d0 size u12 width d6.5 name s国道、1号「東」 icon smissing anchor sbottom A 2 6 2230 3015 2730 3015 2730 3515 2480 3515 2230 3515 2230 3015 6 2292 3077 2292 3177 2354 3177 2417 3177 2417 3077 2292 3077
 feature 92 7 rank u1 angle u200 size i16 width d3 name s東_A_京|都ー長い名前の場所です。 icon swide anchor sbottom-left P 1 1 6979 992
-bucket l0 2681 44feae0620b52aba 1
-bucket l1 3180 bf87f58f00f97519 1
-bucket l2 2706 68ba195df643be39 1
+bucket l0 2673 ab5c1359152e9bff 1
+bucket l1 3164 46f1a390c2d3c537 1
+bucket l2 2698 bfe83f3023b15778 1
 case 52 point/writing-mode 16 16 19297 24625 2
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-writing-mode":["vertical"]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"icon-image":["get","icon"],"text-writing-mode":["horizontal","vertical","horizontal"],"icon-text-fit":"both","text-anchor":"left"}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-writing-mode":["vertical","horizontal"],"text-variable-anchor":["top","left"]}}]}
 feature 142 6 rank d3.5 size d8 width d12 name s🙂_x icon swide anchor sbottom-left P 1 3 3106 2654 7843 165 1451 6498
@@ -719,9 +719,9 @@ feature 118 7 rank d-1 angle i0 size d16 width i12 name sA_long_label_of_many_wo
 feature 42 6 rank d0 angle d45 size d12 width i3 name sRío_Grande_del_Norte anchor sbottom L 1 13 8852 5073 8555 5030 7824 4209 7762 3111 7573 2878 7573 2878 7593 2843 7798 2624 7798 2624 7881 2336 7533 1292 7533 1292 7533 1292
 feature 94 6 rank i2 angle d45 size u8 width i12 icon smissing anchor scenter P 1 1 -1 5199
 feature null 5 rank i1 size i8 width i0 name s東京都千代田区 anchor sbottom-left L 1 2 6752 8400 6719 8423
-bucket l0 712 53691c752dbb90a9 1
-bucket l1 982 fe9339c6c715c64f 1
-bucket l2 737 976edc6a1875a2da 1
+bucket l0 704 312afb23c318896b 1
+bucket l1 970 35a40229feed6bb0 1
+bucket l2 729 c15e3c222fb4860c 1
 case 53 point/writing-mode 16 16 19298 24626 2
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-writing-mode":["vertical"]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"icon-image":["get","icon"],"text-writing-mode":["horizontal","vertical","horizontal"],"icon-text-fit":"both","text-anchor":"left"}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-writing-mode":["vertical","horizontal"],"text-variable-anchor":["top","left"]}}]}
 feature 126 7 rank d-1 angle d-30 size u16 width d0 name sمرحبا_بالعالم icon smissing anchor sbottom-left A 1 6 6901 620 8901 620 8901 1620 7901 1620 6901 1620 6901 620
@@ -751,9 +751,9 @@ feature 60 7 rank i0 angle u45 size u16 width d0 name sa icon sstretched anchor 
 feature null 6 rank i0 angle i45 size i12 width u0 name s東_A_京|都ー長い名前の場所です。 icon sstretched P 1 1 5354 4667
 feature 137 4 rank u0 angle i-30 width d6.5 name s第12号(線) L 2 8 2479 2705 2471 2744 2463 2783 2463 2783 2455 2822 2236 3900 2236 3900 2017 4978 13 6060 1505 6086 1535 6086 1535 6283 1762 7204 2363 7204 2363 7387 2600 7387 2600 8145 3398 8145 3398 8163 3434 8550 4463 8550 4463
 feature 52 6 rank i2 angle d45 size u16 width i12 name sBab_مرحبا_12 anchor scenter P 1 1 7355 4439
-bucket l0 23839 7a99a998f6eab0ec 10
-bucket l1 29236 d6f7f953f8c4d1cb 10
-bucket l2 24049 7ab09d9296bb2a84 10
+bucket l0 23528 756e140e4d0d79d0 10
+bucket l1 28854 dd07e8ab048b64fe 10
+bucket l2 23738 18997170f543d858 10
 case 55 point/writing-mode 14 14 4824 6156 0
 style {"version":8,"projection":{"type":"globe"},"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-writing-mode":["vertical"]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"icon-image":["get","icon"],"text-writing-mode":["horizontal","vertical","horizontal"],"icon-text-fit":"both","text-anchor":"left"}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-writing-mode":["vertical","horizontal"],"text-variable-anchor":["top","left"]}}]}
 feature null 7 rank d-1 angle u200 size d8 width u3 name s東京都千代田区 icon s anchor scenter P 1 1 2479 315
@@ -761,9 +761,9 @@ feature 120 6 rank i0 size i12 width i3 name s東京都千代田区 icon sstretc
 feature null 6 rank u0 angle d90 width i3 name s東_A_京|都ー長い名前の場所です。 icon ssdf anchor scenter P 1 3 249 2694 2002 6405 4940 6424
 feature 104 5 rank u1 angle d45 width d6.5 icon smissing anchor stop-right L 1 11 5422 -2515 5194 -2320 5194 -2320 4358 -1605 3522 -891 3294 -696 2458 19 2229 214 2229 214 2199 240 1363 955
 feature 101 7 rank d1 angle d-30 size d16 width d0 name sहिन्दी icon sstretched anchor sbottom P 1 3 156 7816 0 7674 6707 1078
-bucket l0 18663 2b574a592363af8a 5
-bucket l1 27173 97e83f267b876374 8
-bucket l2 18766 eac732f052fa95c3 5
+bucket l0 18599 90512a2b1caaaef2 5
+bucket l1 27042 9bd9f0ed35e46c07 8
+bucket l2 18702 9e6e84f30db76d03 5
 case 56 point/text-fit 14 14 4824 6156 0
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"icon-text-fit":"both","icon-text-fit-padding":[1,2,3,4]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"icon-text-fit":"width","text-size":["interpolate",["linear"],["zoom"],2,8,16,20]}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"icon-text-fit":"height","text-variable-anchor":["top","bottom"],"text-radial-offset":0.5}},{"id":"l3","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":"stretched","icon-text-fit":"both","text-justify":"auto","text-variable-anchor":["left","right"]}}]}
 feature 34 7 rank d-1 angle d0 size d24.5 width u12 name sA_long_label_of_many_words,_to_wrap_over_some_lines icon swide anchor stop-right P 1 1 3166 3300
@@ -772,10 +772,10 @@ feature 126 6 angle d-30 size d24.5 width d12 name s icon smissing anchor sbotto
 feature null 7 rank d3.5 angle u45 size i8 width u3 name sBab_مرحبا_12 icon ssdf anchor sbottom P 1 3 437 317 1588 3586 2062 6341
 feature 161 6 rank u0 angle u45 width d6.5 name s🙂_x icon s anchor sbottom-left L 1 4 7400 385 7400 385 7371 412 7191 652
 feature 139 6 rank u1 angle i-30 width d6.5 name sa icon sstretched anchor sbottom-left L 1 9 -2169 6607 -1114 6916 -44 7174 1027 7424 1066 7433 1351 7527 2387 7897 2424 7911 3488 8191
-bucket l0 10462 6959b8013248710a 6
-bucket l1 10557 3d559032a239f492 6
-bucket l2 10567 89cc89215e27e507 6
-bucket l3 25323 9f12d39ecd81de15 7
+bucket l0 10382 2aa81d47be9e9d4e 6
+bucket l1 10477 cf421621a2ddc462 6
+bucket l2 10487 06dd6cc2959f91a3 6
+bucket l3 25199 b0c068865314b96e 7
 case 57 point/text-fit 16 14 9000 8191 0
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"icon-text-fit":"both","icon-text-fit-padding":[1,2,3,4]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"icon-text-fit":"width","text-size":["interpolate",["linear"],["zoom"],2,8,16,20]}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"icon-text-fit":"height","text-variable-anchor":["top","bottom"],"text-radial-offset":0.5}},{"id":"l3","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":"stretched","icon-text-fit":"both","text-justify":"auto","text-variable-anchor":["left","right"]}}]}
 feature 107 5 rank u0 angle d90 size u16 name s国道、1号「東」 anchor sbottom P 1 1 5405 6868
@@ -788,10 +788,10 @@ feature 209 6 rank i-1 angle d-30 size u16 width i3 name s_ icon s A 2 6 6198 17
 feature 155 6 rank d2 angle u45 size d12 width d6.5 icon sstretched anchor sbottom-left P 1 1 4420 954
 feature null 5 angle i45 size u12 width u3 icon s anchor sbottom-left P 1 3 3783 1601 251 4038 4877 3404
 feature 180 6 rank d-1 angle u45 size i16 width i12 name s第12号(線) icon ssdf L 1 6 5509 3150 5509 3150 5803 3213 5803 3213 5845 3510 5845 3510
-bucket l0 14035 9c923ed0cee75bef 7
-bucket l1 14130 11462062b7438944 7
-bucket l2 14163 2ee050e11bce7c4d 7
-bucket l3 27970 312ef425dddfba66 13
+bucket l0 13743 ed95989617d9b9fc 7
+bucket l1 13838 395864f1d6132777 7
+bucket l2 13871 e7211d5d1eb726a2 7
+bucket l3 27578 3c2c6a02a60e5994 13
 case 58 point/text-fit 15 15 9649 12313 1
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"icon-text-fit":"both","icon-text-fit-padding":[1,2,3,4]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"icon-text-fit":"width","text-size":["interpolate",["linear"],["zoom"],2,8,16,20]}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"icon-text-fit":"height","text-variable-anchor":["top","bottom"],"text-radial-offset":0.5}},{"id":"l3","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":"stretched","icon-text-fit":"both","text-justify":"auto","text-variable-anchor":["left","right"]}}]}
 feature 202 7 rank d3.5 angle d0 size u8 width u12 name sMain_Street icon swide anchor sbottom-left A 1 6 989 6123 1049 6123 1049 6183 1019 6183 989 6183 989 6123
@@ -806,10 +806,10 @@ feature 9 6 rank i2 size u8 width i0 name sx–y… icon s anchor stop-right P 1
 feature null 7 rank d1 angle i90 size d24.5 width d3 name sAV._To icon swide anchor sbottom P 1 1 2782 4817
 feature 1 6 angle d0 size d16 width d6.5 name sRío_Grande_del_Norte icon sstretched anchor sbottom L 1 13 10069 -462 10051 -426 10034 -390 9565 605 9565 605 9437 876 9437 876 8968 1871 8840 2143 8712 2414 8695 2450 8226 3445 8226 3445
 feature 147 7 rank d3.5 angle u90 size d24.5 width d12 name s icon ssdf anchor sbottom-left A 1 6 5916 2135 6416 2135 6416 2635 6166 2535 5916 2635 5916 2135
-bucket l0 982 e8f295102c3e4ce5 1
-bucket l1 1077 0ab472a05216ce5c 1
-bucket l2 1005 0c0dc451c4a39458 1
-bucket l3 2143 f252bee68008cab0 1
+bucket l0 970 e238b7ec89e99426 1
+bucket l1 1065 b9a7cccecbe0a203 1
+bucket l2 993 ba9dd45764673d17 1
+bucket l3 2131 2780821f894295f7 1
 case 59 point/text-fit 16 16 19297 24625 2
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"icon-text-fit":"both","icon-text-fit-padding":[1,2,3,4]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"icon-text-fit":"width","text-size":["interpolate",["linear"],["zoom"],2,8,16,20]}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"icon-text-fit":"height","text-variable-anchor":["top","bottom"],"text-radial-offset":0.5}},{"id":"l3","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":"stretched","icon-text-fit":"both","text-justify":"auto","text-variable-anchor":["left","right"]}}]}
 feature 93 7 rank i1 angle i200 size d24.5 width d6.5 name sx–y… icon s anchor scenter P 1 3 0 2463 5797 667 190 4953
@@ -821,10 +821,10 @@ feature 18 6 rank u1 angle d200 size i16 width d6.5 name sBab_مرحبا_12 anch
 feature 229 7 rank d3.5 angle i-30 size i16 width u3 name sab​cd-ef icon ssdf anchor sbottom P 1 1 7940 2128
 feature 130 5 rank i1 angle i-30 width d6.5 name sمرحبا_بالعالم icon s P 1 3 491 7229 2155 914 4314 2862
 feature 123 7 rank i0 angle i-30 size d24.5 width d3 name sa icon s anchor stop-right L 2 2 11641 5187 11649 4087 7 11641 5187 11641 5187 11463 5429 11463 5429 11128 6476 11090 6774 10665 7789
-bucket l0 889 48ebd02352590ce6 1
-bucket l1 986 fa20fc2a95c84eab 1
-bucket l2 912 a7eccc9c9a5af55b 1
-bucket l3 2294 a015ee3953e7a7ab 1
+bucket l0 881 a0673873d5f37ded 1
+bucket l1 978 9f9977dbf90f19bc 1
+bucket l2 904 2119d686e40f012c 1
+bucket l3 2282 b122f2dc5532bff4 1
 case 60 point/text-fit 16 16 19298 24626 2
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"icon-text-fit":"both","icon-text-fit-padding":[1,2,3,4]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"icon-text-fit":"width","text-size":["interpolate",["linear"],["zoom"],2,8,16,20]}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"icon-text-fit":"height","text-variable-anchor":["top","bottom"],"text-radial-offset":0.5}},{"id":"l3","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":"stretched","icon-text-fit":"both","text-justify":"auto","text-variable-anchor":["left","right"]}}]}
 feature 240 7 rank u0 angle d200 size d24.5 width u12 name sBab_مرحبا_12 icon swide anchor sbottom P 1 1 818 4893
@@ -851,20 +851,20 @@ feature 201 6 rank i0 angle i-30 size u8 width d6.5 name s東_A_京|都ー長い
 feature 77 5 angle u0 size d8 width d0 name sمرحبا_بالعالم icon smissing L 2 12 5656 2973 6071 1954 6184 1677 6298 1399 6298 1399 6713 380 6713 380 6826 102 6841 65 6856 28 6856 28 6856 28 4 5537 2972 5739 2750 5739 2750 5739 2750
 feature null 7 rank d1 angle i-30 size d16 width u3 name sمرحبا_بالعالم icon sstretched anchor sbottom-left L 1 8 6798 10163 6528 10031 5550 9529 5280 9397 5006 9276 4014 8800 3044 8282 2785 8130
 feature 114 6 rank d1 angle i200 size i8 width d12 icon smissing anchor sbottom-left P 1 1 1558 4933
-bucket l0 4801 bfdede75916a347d 5
-bucket l1 4894 769f439b097ca973 5
-bucket l2 4866 02f81cc659cb46c7 5
-bucket l3 10490 272d649ee262c64e 6
+bucket l0 4737 dc655bfec84c5d71 5
+bucket l1 4830 83853e0923d85ec7 5
+bucket l2 4802 649441cd25427b23 5
+bucket l3 10341 548f7bbbbb8738a2 6
 case 62 point/text-fit 14 14 4824 6156 0
 style {"version":8,"projection":{"type":"globe"},"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"icon-text-fit":"both","icon-text-fit-padding":[1,2,3,4]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"icon-text-fit":"width","text-size":["interpolate",["linear"],["zoom"],2,8,16,20]}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"icon-text-fit":"height","text-variable-anchor":["top","bottom"],"text-radial-offset":0.5}},{"id":"l3","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":"stretched","icon-text-fit":"both","text-justify":"auto","text-variable-anchor":["left","right"]}}]}
 feature 114 6 rank i1 angle u200 size d12 width i0 name sMain_Street anchor stop-right A 1 6 3905 6601 5905 6601 5905 7601 4905 7601 3905 7601 3905 6601
 feature 102 7 rank i1 angle i45 size d16 width d3 name sab​cd-ef icon sstretched anchor stop-right A 2 6 417 1645 477 1645 477 1675 447 1663 417 1675 417 1645 6 424 1652 424 1664 431 1664 439 1664 439 1652 424 1652
 feature 49 5 angle i0 width d6.5 name s第12号(線) icon swide anchor scenter P 1 1 300 6190
 feature 199 7 rank u1 angle i90 size i8 width d6.5 name sمرحبا_بالعالم icon sstretched anchor sbottom P 1 1 3275 7485
-bucket l0 7071 2f8ed53de37ebc85 4
-bucket l1 7166 a1dae1167d5c61d6 4
-bucket l2 7136 db767f01220d6b28 4
-bucket l3 9683 be5b3464545f434a 4
+bucket l0 6935 96ecfef129ae47ec 4
+bucket l1 7030 d5c13d35d47ee9db 4
+bucket l2 7000 b2793b5126f71275 4
+bucket l3 9523 59944b7db2a20f51 4
 case 63 point/order 14 14 4824 6156 0
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"symbol-sort-key":["get","rank"]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"symbol-sort-key":["-",["get","rank"]],"symbol-z-order":"source","icon-allow-overlap":true}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"symbol-z-order":"viewport-y","text-overlap":"cooperative"}},{"id":"l3","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"symbol-avoid-edges":true,"icon-ignore-placement":true}}]}
 feature 136 7 rank u1 angle u45 size i16 width d0 name sBab_مرحبا_12 icon ssdf anchor stop-right A 1 6 2855 6965 2915 6965 2915 6995 2885 6983 2855 6995 2855 6965
@@ -880,20 +880,20 @@ feature null 7 rank u1 angle u45 size d12 width i3 name sA_long_label_of_many_wo
 feature null 7 rank u1 angle u45 size u16 width d12 name s東_A_京|都ー長い名前の場所です。 icon ssdf anchor stop-right A 2 6 182 93 242 93 242 123 212 123 182 123 182 93 6 189 100 189 112 196 112 204 112 204 100 189 100
 feature 83 7 rank d1 angle u200 size u12 width u0 name sone|two_and_more|3 icon ssdf anchor sbottom-left A 1 6 5894 3957 6394 3957 6394 4207 6144 4207 5894 4207 5894 3957
 feature 217 6 rank u1 angle d-30 size d24.5 width d12 icon smissing anchor sbottom-left P 1 1 8191 3150
-bucket l0 8547 8027137a5ce37077 7
-bucket l1 8554 cf20d3937a2b8cea 7
-bucket l2 8447 af14035e5a0a0476 7
-bucket l3 8447 25dcd7010eb77050 7
+bucket l0 8287 5d1cb6d429f77483 7
+bucket l1 8294 5aa25fb45bd856ea 7
+bucket l2 8187 8e74573708f05a62 7
+bucket l3 8187 f5f164a96da9bc68 7
 case 64 point/order 16 14 9000 8191 0
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"symbol-sort-key":["get","rank"]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"symbol-sort-key":["-",["get","rank"]],"symbol-z-order":"source","icon-allow-overlap":true}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"symbol-z-order":"viewport-y","text-overlap":"cooperative"}},{"id":"l3","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"symbol-avoid-edges":true,"icon-ignore-placement":true}}]}
 feature 225 6 rank d1 angle d-30 size i8 width d3 icon swide anchor sbottom L 1 13 6180 2023 6423 1847 6455 1824 6455 1824 6488 1800 7379 1155 7622 980 7655 956 7898 780 7930 757 7962 733 7962 733 7995 710
 feature null 6 rank u2 angle d90 size u8 width d6.5 name sx–y… anchor sbottom L 2 3 7995 710 7995 710 7838 455 6 7606 4370 7308 4401 7308 4401 7268 4406 7268 4406 7268 4406
 feature 57 7 rank i2 angle d200 size i12 width i3 name sहिन्दी icon smissing anchor sleft P 1 1 7434 8192
 feature 150 6 rank d3.5 angle i200 width d0 name sx–y… icon smissing anchor sbottom-left P 1 1 2781 7612
-bucket l0 2149 6590181691b5e65b 4
-bucket l1 2154 0f6863fea79e14db 4
-bucket l2 2096 5d4fed18337fe1b7 4
-bucket l3 2096 4293482a5b1818b5 4
+bucket l0 2017 d401622e9c69fd12 4
+bucket l1 2022 d6efde509a2df21e 4
+bucket l2 1964 dba80e261d45b176 4
+bucket l3 1964 0a63a415caeb1c80 4
 case 65 point/order 15 15 9649 12313 1
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"symbol-sort-key":["get","rank"]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"symbol-sort-key":["-",["get","rank"]],"symbol-z-order":"source","icon-allow-overlap":true}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"symbol-z-order":"viewport-y","text-overlap":"cooperative"}},{"id":"l3","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"symbol-avoid-edges":true,"icon-ignore-placement":true}}]}
 feature 3 7 rank d1 angle u90 size d8 width d6.5 name s第12号(線) icon sstretched anchor sbottom-left L 1 6 1472 7335 1500 7306 1500 7306 2065 6363 2065 6363 2065 6363
@@ -910,10 +910,10 @@ feature 78 7 rank i1 angle d-30 size d24.5 width u0 name s_ icon sstretched anch
 feature 97 7 rank d1 angle u200 size d24.5 width d3 name sمرحبا_بالعالم icon ssdf anchor sbottom-left P 1 1 5548 8192
 feature 125 5 rank d-1 angle d0 width d6.5 name s国道、1号「東」 icon sstretched P 1 1 5282 5176
 feature 187 6 rank i2 angle d0 width u12 name sx–y… icon swide anchor sleft P 1 1 5275 -1
-bucket l0 2510 afab6047fdfe88b1 4
-bucket l1 2515 a7fc6b21f0977e57 4
-bucket l2 2411 1eeca21cd3abfac5 4
-bucket l3 2411 362a318dfcbfb9eb 4
+bucket l0 2470 7951be0cfeccc365 4
+bucket l1 2475 b6589ac4da99711b 4
+bucket l2 2371 15a3f28bba590dc5 4
+bucket l3 2371 3a7d38d14765dd23 4
 case 66 point/order 16 16 19297 24625 2
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"symbol-sort-key":["get","rank"]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"symbol-sort-key":["-",["get","rank"]],"symbol-z-order":"source","icon-allow-overlap":true}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"symbol-z-order":"viewport-y","text-overlap":"cooperative"}},{"id":"l3","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"symbol-avoid-edges":true,"icon-ignore-placement":true}}]}
 feature 73 6 angle u45 size i16 width d3 name s🙂_x icon sstretched anchor scenter A 2 6 5055 7828 9055 7828 9055 11828 7055 11028 5055 11828 5055 7828 6 5555 8328 5555 9128 6055 9128 6555 9128 6555 8328 5555 8328
@@ -945,10 +945,10 @@ feature 75 4 width u3 name sone|two_and_more|3 icon swide anchor sleft P 1 3 289
 feature 221 5 angle u45 width d3 name s東京都千代田区 icon swide anchor sleft P 1 1 82 8192
 feature 239 7 rank i-1 angle u45 size i12 width d3 name sMain_Street icon swide anchor scenter P 1 1 0 8191
 feature 215 7 rank d0 angle i90 size d16 width u12 name sहिन्दी icon s anchor sbottom-left A 2 6 8192 6740 8692 6740 8692 7240 8442 7240 8192 7240 8192 6740 6 8254 6802 8254 6902 8316 6902 8379 6902 8379 6802 8254 6802
-bucket l0 1606 1aff08b05cbf35ed 1
-bucket l1 1611 29564ccb7a63c993 1
-bucket l2 1575 3351a6b5b0cfc2f3 1
-bucket l3 1575 9fb63386e9c59ff9 1
+bucket l0 1582 f71364593a95878b 1
+bucket l1 1587 6870359e95a173dd 1
+bucket l2 1551 d3b7f8ab1129307d 1
+bucket l3 1551 3cae5d1962192317 1
 case 68 point/order 3 3 0 7 0
 style {"version":8,"projection":{"type":"globe"},"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"symbol-sort-key":["get","rank"]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"symbol-sort-key":["-",["get","rank"]],"symbol-z-order":"source","icon-allow-overlap":true}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"symbol-z-order":"viewport-y","text-overlap":"cooperative"}},{"id":"l3","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"symbol-avoid-edges":true,"icon-ignore-placement":true}}]}
 feature 199 7 rank i2 angle d0 size i8 width u3 name sa icon sstretched anchor sleft P 1 3 -1 5787 3177 1586 3110 3011
@@ -958,10 +958,10 @@ feature 64 7 rank i0 angle i0 size i16 width d12 name sx–y… icon smissing an
 feature 74 5 rank d0 angle i90 width u12 name sRío_Grande_del_Norte anchor scenter A 1 6 3623 0 4123 0 4123 250 3873 250 3623 250 3623 0
 feature 24 6 rank d1 angle i90 size d24.5 width i12 name sA_long_label_of_many_words,_to_wrap_over_some_lines icon swide L 2 5 9200 4743 8578 3836 8385 3606 8385 3606 7809 2669 13 6040 732 5759 839 5347 1859 5347 1859 5384 1874 5684 1883 5704 1917 6617 2531 6655 2518 6683 2490 7770 2660 7809 2669 7809 2669
 feature 135 7 rank i1 angle u45 size d24.5 width d12 name sRío_Grande_del_Norte icon swide anchor stop-right P 1 3 2814 5684 6785 6541 8192 3543
-bucket l0 17386 2e9c189b4ba4a889 8
-bucket l1 17391 f69996dcd5468fb3 8
-bucket l2 17286 566b557e826a1ffe 8
-bucket l3 17286 acfaead79556d0f4 8
+bucket l0 17016 8e206e73722ef1b1 8
+bucket l1 17021 f05f318d7a4ac948 8
+bucket l2 16916 99cd2becc5b6b6d1 8
+bucket l3 16916 3e39abeaf3ac2483 8
 case 69 point/order 14 14 4824 6156 0
 style {"version":8,"projection":{"type":"globe"},"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"symbol-sort-key":["get","rank"]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"symbol-sort-key":["-",["get","rank"]],"symbol-z-order":"source","icon-allow-overlap":true}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"symbol-z-order":"viewport-y","text-overlap":"cooperative"}},{"id":"l3","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"symbol-avoid-edges":true,"icon-ignore-placement":true}}]}
 feature 60 6 angle i0 size u12 width i3 name sone|two_and_more|3 icon ssdf anchor stop-right P 1 3 7881 3164 5758 6822 -200 6591
@@ -970,10 +970,10 @@ feature 187 5 rank i1 angle u90 size d24.5 width u3 name sMain_Street P 1 3 6664
 feature 155 6 rank u2 angle i90 size i16 width u3 icon swide anchor sbottom L 1 10 3309 -3007 3268 -2710 3118 -1620 3077 -1323 3071 -1283 3071 -1283 3071 -1283 3030 -986 2989 -689 2839 401
 feature null 5 rank d1 angle d90 size d24.5 name s東_A_京|都ー長い名前の場所です。 icon s A 2 6 0 2050 60 2050 60 2080 30 2068 0 2080 0 2050 6 7 2057 7 2069 14 2069 22 2069 22 2057 7 2057
 feature 203 6 rank i1 angle u0 size u8 width u3 name sمرحبا_بالعالم icon swide P 1 1 7270 4377
-bucket l0 10999 b353e1d8356b6782 8
-bucket l1 11003 24e22afcc77c84fb 8
-bucket l2 10952 355773f77bc974f6 8
-bucket l3 10952 d989c20564649468 8
+bucket l0 10881 ff6823f0a8e05cc5 8
+bucket l1 10885 9a5ec3d94c719498 8
+bucket l2 10834 772f88cf20b719ce 8
+bucket l3 10834 c98da72a02fb6820 8
 case 70 point/alignment 14 14 4824 6156 0
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"text-rotation-alignment":"map","icon-rotation-alignment":"map","text-rotate":["get","angle"]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"text-pitch-alignment":"map","icon-pitch-alignment":"viewport","text-keep-upright":false}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"symbol-height-offset":["get","rank"],"text-padding":["get","rank"]}}]}
 feature 186 7 rank u1 angle u90 size u12 width u0 name s東京都千代田区 icon ssdf anchor sbottom P 1 1 1318 -200
@@ -984,9 +984,9 @@ feature 38 7 rank d-1 angle i0 size i8 width i0 name sone|two_and_more|3 icon ss
 feature 227 5 angle d-30 size i16 width d6.5 icon smissing anchor sleft A 2 6 1559 94 2059 94 2059 594 1809 494 1559 594 1559 94 6 1621 156 1621 256 1683 256 1746 256 1746 156 1621 156
 feature 45 7 rank u1 angle u90 size d8 width d0 name sAV._To icon swide anchor scenter L 2 10 2991 974 4071 1183 5114 1531 5114 1531 5143 1559 5162 1595 5331 1842 5331 1842 5358 2141 5435 3238 11 1342 4615 1319 4648 695 5554 525 5801 -99 6706 -122 6739 -292 6986 -292 6986 -462 7233 -1087 8139 -1109 8172
 feature 244 7 rank u1 angle u0 size d16 width u0 name s国道、1号「東」 icon s anchor sbottom-left A 1 6 356 4524 4356 4524 4356 6524 2356 6524 356 6524 356 4524
-bucket l0 11686 9abe1723ba23a71b 8
-bucket l1 11660 c71a08a2b072a4cf 8
-bucket l2 11685 cfd08f701102d636 8
+bucket l0 11221 83130eef5b897bc8 8
+bucket l1 11195 97f5d8cde3525da8 8
+bucket l2 11220 d63a3817d3f20507 8
 case 71 point/alignment 16 14 9000 8191 0
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"text-rotation-alignment":"map","icon-rotation-alignment":"map","text-rotate":["get","angle"]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"text-pitch-alignment":"map","icon-pitch-alignment":"viewport","text-keep-upright":false}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"symbol-height-offset":["get","rank"],"text-padding":["get","rank"]}}]}
 feature 60 6 rank d3.5 angle i0 size d24.5 width i3 name sRío_Grande_del_Norte icon ssdf A 2 6 973 2617 2973 2617 2973 4617 1973 4617 973 4617 973 2617 6 1223 2867 1223 3267 1473 3267 1723 3267 1723 2867 1223 2867
@@ -997,9 +997,9 @@ feature null 6 rank u1 angle d200 size d24.5 width u0 name sx–y… anchor slef
 feature 23 6 rank d0 angle i200 size d24.5 width i12 name sمرحبا_بالعالم icon swide P 1 1 7421 6418
 feature 22 6 rank u1 angle d0 size d8 width u3 icon sstretched anchor sbottom-left P 1 1 3742 5131
 feature 59 7 rank d0 angle i-30 size i12 width d6.5 name sa icon sstretched anchor sbottom L 1 10 5347 6140 5273 5849 5272 5809 5350 5520 5349 5480 5263 5192 5263 5192 4528 4374 4494 4353 4237 4198
-bucket l0 11080 1bd332901209a61d 10
-bucket l1 11054 33b4b02086c105e6 10
-bucket l2 11079 c15aabda35fb4f05 10
+bucket l0 10754 e3f6db4645b94753 10
+bucket l1 10728 578e0302f8f7dc78 10
+bucket l2 10753 035f6bef5bd31247 10
 case 72 point/alignment 15 15 9649 12313 1
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"text-rotation-alignment":"map","icon-rotation-alignment":"map","text-rotate":["get","angle"]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"text-pitch-alignment":"map","icon-pitch-alignment":"viewport","text-keep-upright":false}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"symbol-height-offset":["get","rank"],"text-padding":["get","rank"]}}]}
 feature 97 7 rank d1 angle d-30 size u8 width i0 name sMain_Street icon s anchor sleft L 1 5 2003 1207 2025 1240 2025 1240 2169 1503 2191 1537
@@ -1039,9 +1039,9 @@ feature 83 7 rank d-1 angle i-30 size d24.5 width d12 name s東京都千代田�
 feature 226 7 rank u1 angle d200 size u8 width d3 name sab​cd-ef icon s anchor sbottom-left P 1 1 6406 6646
 feature 246 7 rank i1 angle i0 size d24.5 width u3 name sहिन्दी icon s anchor sleft P 1 1 4226 7117
 feature 236 6 angle u0 size i8 width i3 name sA_long_label_of_many_words,_to_wrap_over_some_lines icon ssdf anchor sbottom A 1 6 7659 6695 8159 6695 8159 7195 7909 7195 7659 7195 7659 6695
-bucket l0 757 da984f0d364300af 1
-bucket l1 731 144d5996c092643b 1
-bucket l2 756 e4341c2170742a80 1
+bucket l0 750 278383ed1f623acd 1
+bucket l1 724 3add5f271ac39149 1
+bucket l2 749 cfaef8b28b407ed0 1
 case 75 point/alignment 3 3 0 7 0
 style {"version":8,"projection":{"type":"globe"},"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"text-rotation-alignment":"map","icon-rotation-alignment":"map","text-rotate":["get","angle"]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"text-pitch-alignment":"map","icon-pitch-alignment":"viewport","text-keep-upright":false}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"symbol-height-offset":["get","rank"],"text-padding":["get","rank"]}}]}
 feature 183 5 rank d3.5 size i12 width i0 name s第12号(線) icon smissing P 1 1 5870 5157
@@ -1051,9 +1051,9 @@ feature null 5 angle i45 size d16 width d6.5 name s東_A_京|都ー長い名前�
 feature null 7 rank d3.5 angle i200 size i12 width d6.5 name sab​cd-ef icon ssdf anchor sbottom-left P 1 1 5444 6349
 feature 73 7 rank d0 angle d90 size u8 width i12 name sمرحبا_بالعالم icon sstretched anchor scenter L 1 4 669 5093 373 5044 208 4794 329 3701
 feature 132 5 angle d-30 width d6.5 name sहिन्दी icon smissing anchor scenter A 2 6 7088 8191 7148 8191 7148 8251 7118 8251 7088 8251 7088 8191 6 7095 8198 7095 8210 7102 8210 7110 8210 7110 8198 7095 8198
-bucket l0 10121 b581bc59e205bed4 6
-bucket l1 10095 1baf218737303b4f 6
-bucket l2 10120 dec2db18acafedb0 6
+bucket l0 9993 a6f8eca88f0b1885 6
+bucket l1 9967 ca3fb97228ecf422 6
+bucket l2 9992 866a9b8021364d41 6
 case 76 point/alignment 14 14 4824 6156 0
 style {"version":8,"projection":{"type":"globe"},"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"text-rotation-alignment":"map","icon-rotation-alignment":"map","text-rotate":["get","angle"]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"text-pitch-alignment":"map","icon-pitch-alignment":"viewport","text-keep-upright":false}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"symbol-height-offset":["get","rank"],"text-padding":["get","rank"]}}]}
 feature null 6 angle u200 size i16 width i3 name sone|two_and_more|3 icon ssdf anchor scenter P 1 1 8162 6884
@@ -1070,9 +1070,9 @@ feature 15 7 rank i2 angle i-30 size d8 width d3 name sx–y… icon s anchor sc
 feature null 7 rank d3.5 angle i200 size i16 width u0 name sa icon sstretched anchor sleft P 1 1 6858 3979
 feature 97 7 rank d2 angle i0 size d8 width d6.5 name sA_long_label_of_many_words,_to_wrap_over_some_lines icon smissing anchor sleft P 1 3 2196 3277 2393 1461 2952 6813
 feature 240 6 rank d0 angle u45 size d8 width i0 name s東_A_京|都ー長い名前の場所です。 icon swide P 1 1 4366 7870
-bucket l0 34602 14a5a9e9503558ce 18
-bucket l1 34576 d644903475af367b 18
-bucket l2 34601 46f9cdd47749f8e6 18
+bucket l0 34292 dec81adbad4be7ee 18
+bucket l1 34266 51fc350df0c8c387 18
+bucket l2 34291 32532824a41a3a72 18
 case 77 point/filtered 14 14 4824 6156 0
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"]},"filter":["all",[">",["get","rank"],0],["<",["pitch"],45]]},{"id":"l1","type":"symbol","source":"source","layout":{"icon-image":["get","icon"]},"filter":["any",["==",["geometry-type"],"Polygon"],["<",["pitch"],30]]}]}
 feature 114 7 rank u1 angle u90 size i16 width u12 name sab​cd-ef icon ssdf anchor sbottom-left P 1 1 1193 4768
@@ -1085,8 +1085,8 @@ feature 64 6 rank i0 angle u0 width u12 name s東京都千代田区 icon smissin
 feature 60 6 angle i200 size d8 width i3 name sمرحبا_بالعالم icon smissing anchor sbottom P 1 1 6309 7987
 feature 52 5 rank d1 angle i45 width i0 name sMain_Street anchor stop-right A 1 6 253 -200 2253 -200 2253 1800 1253 1800 253 1800 253 -200
 feature null 7 rank d0 angle u200 size i12 width d3 name s国道、1号「東」 icon swide anchor sbottom-left A 1 6 2798 7367 3298 7367 3298 7617 3048 7517 2798 7617 2798 7367
-bucket l0 10311 9a42701fd9c5eadf 4
-bucket l1 1336 8951aa39c1277c2a 3
+bucket l0 10143 fc4084f362aaf1ae 4
+bucket l1 1304 c376fc6683b81eeb 3
 case 78 point/filtered 16 14 9000 8191 0
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"]},"filter":["all",[">",["get","rank"],0],["<",["pitch"],45]]},{"id":"l1","type":"symbol","source":"source","layout":{"icon-image":["get","icon"]},"filter":["any",["==",["geometry-type"],"Polygon"],["<",["pitch"],30]]}]}
 feature 106 6 rank d0 size d16 width i3 name s第12号(線) icon sstretched anchor sleft A 1 6 413 8115 473 8115 473 8175 443 8175 413 8175 413 8115
@@ -1099,8 +1099,8 @@ feature 41 7 rank d2 angle u200 size i8 width d6.5 name sRío_Grande_del_Norte i
 feature 163 5 rank i1 angle u200 size d8 name s🙂_x icon ssdf P 1 3 6798 7464 3097 7133 3247 0
 feature 192 7 rank d1 angle i0 size d12 width u3 name s東_A_京|都ー長い名前の場所です。 icon sstretched anchor scenter P 1 3 6647 6016 5911 5192 841 1183
 feature null 5 rank u2 size d8 width i3 name s東_A_京|都ー長い名前の場所です。 anchor sbottom-left P 1 3 6939 1369 -1 2857 3643 773
-bucket l0 6881 52ac8849b16782dc 12
-bucket l1 2615 1434aac5bca6750b 8
+bucket l0 6787 54d625b5b3af5bac 12
+bucket l1 2564 0ed1e2888f73e16c 8
 case 79 point/filtered 15 15 9649 12313 1
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"]},"filter":["all",[">",["get","rank"],0],["<",["pitch"],45]]},{"id":"l1","type":"symbol","source":"source","layout":{"icon-image":["get","icon"]},"filter":["any",["==",["geometry-type"],"Polygon"],["<",["pitch"],30]]}]}
 feature 179 6 rank u1 angle d-30 size u12 width d6.5 icon ssdf anchor scenter P 1 3 1221 8191 4615 2636 8192 2249
@@ -1115,8 +1115,8 @@ feature 55 7 rank i2 angle d0 size d16 width u12 name sa icon ssdf anchor sleft 
 feature 231 6 rank d-1 angle d90 size d8 width u0 icon swide anchor stop-right P 1 1 5096 3090
 feature 54 7 rank i-1 angle d200 size u16 width u12 name s東京都千代田区 icon s anchor sleft P 1 3 4656 -200 1275 260 7394 6357
 feature 226 6 rank d2 angle u200 size d12 width i12 icon sstretched anchor scenter P 1 3 7637 1090 5752 1517 3 5039
-bucket l0 3913 54a17b8f965c49ca 4
-bucket l1 1049 5ed9920cecd61be6 2
+bucket l0 3881 e2e6a9dc079956c8 4
+bucket l1 1041 87b4340f57cb4e54 2
 case 80 point/filtered 16 16 19297 24625 2
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"]},"filter":["all",[">",["get","rank"],0],["<",["pitch"],45]]},{"id":"l1","type":"symbol","source":"source","layout":{"icon-image":["get","icon"]},"filter":["any",["==",["geometry-type"],"Polygon"],["<",["pitch"],30]]}]}
 feature 201 7 rank i0 angle i200 size u12 width i3 name s東_A_京|都ー長い名前の場所です。 icon sstretched anchor stop-right L 1 5 8203 8644 8203 8644 8205 8604 8235 7504 8191 6405
@@ -1150,8 +1150,8 @@ feature 225 7 rank d-1 angle u0 size u8 width d6.5 name sAV._To icon sstretched 
 feature 201 6 rank d0 angle i0 size d16 width d3 icon s anchor sleft L 1 9 5851 -1 5191 879 4100 1020 3232 1695 2331 2326 2272 3424 2272 3424 2107 3675 2068 3678
 feature 135 5 rank i-1 angle i200 size d16 width d6.5 name s_ L 1 8 7768 4154 7883 3060 8226 2015 8419 932 8424 892 8424 892 8424 892 8400 593
 feature 239 7 rank u1 angle d0 size d12 width i0 name sA_long_label_of_many_words,_to_wrap_over_some_lines icon s anchor sleft L 1 13 5625 1893 4780 1189 4699 900 4675 868 4675 868 4649 837 4649 837 4649 837 4649 837 4389 988 4355 1008 4316 998 4276 997
-bucket l0 7111 699c9527b1aa8ede 2
-bucket l1 793 78c7827f97706119 1
+bucket l0 6999 25eec75881069489 2
+bucket l1 789 6078c56e04502a21 1
 case 83 point/filtered 14 14 4824 6156 0
 style {"version":8,"projection":{"type":"globe"},"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"]},"filter":["all",[">",["get","rank"],0],["<",["pitch"],45]]},{"id":"l1","type":"symbol","source":"source","layout":{"icon-image":["get","icon"]},"filter":["any",["==",["geometry-type"],"Polygon"],["<",["pitch"],30]]}]}
 feature 6 7 rank i1 angle i200 size i8 width d6.5 name sx–y… icon s anchor stop-right L 1 8 3559 1015 2707 320 2673 298 2417 143 2139 28 2139 28 2139 28 2112 -1
@@ -1164,8 +1164,8 @@ feature 222 7 rank i0 angle i200 size d8 width d12 name sab​cd-ef icon swide a
 feature 125 7 rank d-1 angle i-30 size u8 width u12 name sone|two_and_more|3 icon ssdf anchor scenter P 1 1 2728 5151
 feature 185 6 rank u1 angle u45 width u12 name sab​cd-ef icon s anchor sbottom-left P 1 1 6954 2563
 feature 250 7 rank d-1 angle d-30 size i16 width d6.5 name s_ icon ssdf anchor stop-right P 1 3 4577 2730 4742 8191 4209 3583
-bucket l0 3030 c68b915634e908b2 3
-bucket l1 2872 5ced699f70fd6935 9
+bucket l0 2914 c30e315484b3b1fb 3
+bucket l1 2816 32f1821df4c8e216 9
 case 84 line/text 14 14 4824 6156 0
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"symbol-placement":"line","symbol-spacing":60}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"symbol-placement":"line","symbol-spacing":90,"text-size":["get","size"],"text-max-angle":80}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"symbol-placement":"line-center"}}]}
 feature null 7 rank i0 angle d45 size u12 width i3 name s東_A_京|都ー長い名前の場所です。 icon ssdf anchor sbottom-left L 1 11 2192 1919 2192 1919 1575 2829 615 3368 521 4464 521 4464 -496 4883 -682 5119 -865 5357 -1164 5334 -1421 5490
@@ -1576,11 +1576,11 @@ shape 1002 1 1 NotoCJK 東 1 1560 0 0 24 + 240 744 14 16 8 10 0 0 6 1
 shape 1002 1 1 NotoCJK 東京12丁目 6 1560 0 0 24 + 240 744 14 16 8 10 0 0 6 1 1201 0 0 24 + 24 576 15 17 9 11 1 -1 11 0 1050 0 0 24 + 0 504 20 16 14 10 2 0 16 1 1051 0 0 24 - 1051 0 0 24 - 1030 0 0 24 + 720 480 24 16 18 10 2 -4 9 0
 shape 1002 1 1 NotoCJK 東京都千代田区 6 1560 0 0 24 + 240 744 14 16 8 10 0 0 6 1 1201 0 0 24 + 24 576 15 17 9 11 1 -1 11 0 1379 0 0 24 + 696 648 25 25 19 19 3 -5 7 0 1256 0 0 24 + 144 600 22 22 16 16 0 -2 14 0 1091 0 0 24 + 984 504 25 17 19 11 3 -5 18 0 1370 0 0 24 -
 shape 1002 1 1 NotoCJK 第( 2 1626 0 0 24 + 624 768 20 22 14 16 2 0 7 1 1041 0 0 24 + 984 480 23 17 17 11 1 -3 7 1
-bucket l0 8649 16466a5b2afc2c25 5
-bucket l1 18908 d5e49bf8fa1514e6 5
-bucket l2 15878 275fa4e7b78425fc 5
-bucket l3 43846 54b84aa22ad56784 4
-bucket l4 10625 57e812727e097ddc 5
+bucket l0 8432 037b34f78942810c 5
+bucket l1 18691 7c7176fcc57ec2c1 5
+bucket l2 15580 8457538430a222e3 5
+bucket l3 43637 82dbfea8b4a1b8ab 4
+bucket l4 10408 b87ef5e7ccfecfff 5
 case 113 faces/point 16 14 9000 8191 0
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","font-faces":{"Noto Sans Regular":[{"url":"local://deva","unicode-range":["U+900-97F"]},{"url":"local://digits","unicode-range":["U+30-39","U+600-6FF"]}],"NotoCJK":"local://cjk"},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-size":["get","size"]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-writing-mode":["horizontal","vertical"],"text-variable-anchor":["top","left"],"text-justify":"auto"}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"text-writing-mode":["vertical"],"text-transform":"uppercase","text-letter-spacing":0.1}},{"id":"l3","type":"symbol","source":"source","layout":{"text-font":["Noto Sans Regular"],"text-writing-mode":["vertical","horizontal"],"text-field":["format",["get","name"],{"font-scale":1.4,"text-color":"red"},"東",{"text-color":"blue"},["get","name"],{"text-font":["literal",["NotoCJK"]],"text-color":["case",[">",["get","rank"],1],"green","black"]},["image",["get","icon"]],{"vertical-align":"top"},"हि",{"vertical-align":"center"}]}},{"id":"l4","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["case",[">",["get","rank"],1],["literal",["NotoCJK"]],["literal",["Noto Sans Regular","NotoCJK"]]],"text-max-width":["get","width"]}}]}
 feature null 5 angle i0 size i12 name sがき、東︀京 icon sstretched anchor sbottom P 1 3 5231 2579 7966 4924 -200 2623
@@ -1649,11 +1649,11 @@ shape 1002 1 1 NotoCJK がき、東︀京 6 1400 0 0 24 + 0 672 22 16 16 10 0
 shape 1002 1 1 NotoCJK 東 1 1560 0 0 24 + 240 744 14 16 8 10 0 0 6 1
 shape 1002 1 1 NotoCJK 東京都千代田区 6 1560 0 0 24 + 240 744 14 16 8 10 0 0 6 1 1201 0 0 24 + 24 576 15 17 9 11 1 -1 11 0 1379 0 0 24 + 696 648 25 25 19 19 3 -5 7 0 1256 0 0 24 + 144 600 22 22 16 16 0 -2 14 0 1091 0 0 24 + 984 504 25 17 19 11 3 -5 18 0 1370 0 0 24 -
 shape 1002 1 1 NotoCJK 第( 2 1626 0 0 24 + 624 768 20 22 14 16 2 0 7 1 1041 0 0 24 + 984 480 23 17 17 11 1 -3 7 1
-bucket l0 16219 f61a157cd2a0e2ed 10
-bucket l1 35767 b258abc6d0bd064f 13
-bucket l2 26976 c7ace508b83c4ab5 13
-bucket l3 95939 7bcbf6b70e89c806 11
-bucket l4 18455 7f551f236ec8a66c 10
+bucket l0 15917 a34a4cd30921ac92 10
+bucket l1 35441 177aa8227191c8f4 13
+bucket l2 26554 f08b4bfc0426818d 13
+bucket l3 95605 cdc97ad56e743090 11
+bucket l4 18193 15d7d07a2c2c85be 10
 case 114 faces/point 15 15 9649 12313 1
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","font-faces":{"Noto Sans Regular":[{"url":"local://deva","unicode-range":["U+900-97F"]},{"url":"local://digits","unicode-range":["U+30-39","U+600-6FF"]}],"NotoCJK":"local://cjk"},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-size":["get","size"]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-writing-mode":["horizontal","vertical"],"text-variable-anchor":["top","left"],"text-justify":"auto"}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"text-writing-mode":["vertical"],"text-transform":"uppercase","text-letter-spacing":0.1}},{"id":"l3","type":"symbol","source":"source","layout":{"text-font":["Noto Sans Regular"],"text-writing-mode":["vertical","horizontal"],"text-field":["format",["get","name"],{"font-scale":1.4,"text-color":"red"},"東",{"text-color":"blue"},["get","name"],{"text-font":["literal",["NotoCJK"]],"text-color":["case",[">",["get","rank"],1],"green","black"]},["image",["get","icon"]],{"vertical-align":"top"},"हि",{"vertical-align":"center"}]}},{"id":"l4","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["case",[">",["get","rank"],1],["literal",["NotoCJK"]],["literal",["Noto Sans Regular","NotoCJK"]]],"text-max-width":["get","width"]}}]}
 feature null 7 rank i2 angle u90 size d24.5 width i12 name s第(१२)号_हि「線」 icon sstretched anchor stop-right A 2 6 1915 4666 5915 4666 5915 8666 3915 8666 1915 8666 1915 4666 6 2415 5166 2415 5966 2915 5966 3415 5966 3415 5166 2415 5166
@@ -1682,11 +1682,11 @@ shape 1002 1 1 NotoCJK A 1 1066 0 0 24 + 384 504 24 22 18 16 2 -4 6 0
 shape 1002 1 1 NotoCJK 「線」 3 1337 0 0 24 + 0 0 0 0 0 0 1 -5 17 0 1315 0 0 24 + 360 624 21 21 15 15 3 -1 8 0 1338 0 0 24 + 912 624 20 24 14 18 2 0 18 1
 shape 1002 1 1 NotoCJK 東 1 1560 0 0 24 + 240 744 14 16 8 10 0 0 6 1
 shape 1002 1 1 NotoCJK 第( 2 1626 0 0 24 + 624 768 20 22 14 16 2 0 7 1 1041 0 0 24 + 984 480 23 17 17 11 1 -3 7 1
-bucket l0 3081 a854aa34c4316272 2
-bucket l1 5030 25c175ae36be250a 2
-bucket l2 3964 ea6661eb7f533ce1 2
-bucket l3 8696 e0a47502bf83daa2 1
-bucket l4 2332 2f744b4d38f612c5 1
+bucket l0 3065 7eb05312f1582886 2
+bucket l1 5014 38bd52f889db53a6 2
+bucket l2 3944 aa37aaf169950383 2
+bucket l3 8688 495cecbd99b7f8b1 1
+bucket l4 2324 acf8fd940f0c3a9c 1
 case 115 faces/point 16 16 19297 24625 2
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","font-faces":{"Noto Sans Regular":[{"url":"local://deva","unicode-range":["U+900-97F"]},{"url":"local://digits","unicode-range":["U+30-39","U+600-6FF"]}],"NotoCJK":"local://cjk"},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-size":["get","size"]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-writing-mode":["horizontal","vertical"],"text-variable-anchor":["top","left"],"text-justify":"auto"}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"text-writing-mode":["vertical"],"text-transform":"uppercase","text-letter-spacing":0.1}},{"id":"l3","type":"symbol","source":"source","layout":{"text-font":["Noto Sans Regular"],"text-writing-mode":["vertical","horizontal"],"text-field":["format",["get","name"],{"font-scale":1.4,"text-color":"red"},"東",{"text-color":"blue"},["get","name"],{"text-font":["literal",["NotoCJK"]],"text-color":["case",[">",["get","rank"],1],"green","black"]},["image",["get","icon"]],{"vertical-align":"top"},"हि",{"vertical-align":"center"}]}},{"id":"l4","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["case",[">",["get","rank"],1],["literal",["NotoCJK"]],["literal",["Noto Sans Regular","NotoCJK"]]],"text-max-width":["get","width"]}}]}
 feature 207 7 rank d1 angle d90 size d24.5 width u3 name s12|34_हि|東京 icon sstretched anchor sbottom-left L 1 7 3782 7415 3791 7376 3791 7376 4171 6344 4573 5320 4589 5283 5062 4290
@@ -1768,11 +1768,11 @@ shape 1002 1 1 NotoCJK 34 1 1052 0 0 24 + 48 504 22 18 16 12 0 -2 18 0
 shape 1002 1 1 NotoCJK 東 1 1560 0 0 24 + 240 744 14 16 8 10 0 0 6 1
 shape 1002 1 1 NotoCJK 東京 2 1560 0 0 24 + 240 744 14 16 8 10 0 0 6 1 1201 0 0 24 + 24 576 15 17 9 11 1 -1 11 0
 shape 1002 1 1 NotoCJK 東京12丁目 6 1560 0 0 24 + 240 744 14 16 8 10 0 0 6 1 1201 0 0 24 + 24 576 15 17 9 11 1 -1 11 0 1050 0 0 24 + 0 504 20 16 14 10 2 0 16 1 1051 0 0 24 - 1051 0 0 24 - 1030 0 0 24 + 720 480 24 16 18 10 2 -4 9 0
-bucket l0 11949 9a159145e7c24845 9
-bucket l1 17829 80d08d627bef92cb 9
-bucket l2 15299 ef3340c5b5cdb3aa 10
-bucket l3 62009 4fea6322107ea563 9
-bucket l4 12180 fda4222e21e9dee2 8
+bucket l0 11838 a5006ee38b0d04d2 9
+bucket l1 17718 c13daa7250fbb1da 9
+bucket l2 15148 900f40e88853b3d7 10
+bucket l3 61862 3ed67fa913e24c67 9
+bucket l4 12077 7652b7d672c43667 8
 case 118 faces/point 14 14 4824 6156 0
 style {"version":8,"projection":{"type":"globe"},"glyphs":"local://glyphs/{fontstack}/{range}.pbf","font-faces":{"Noto Sans Regular":[{"url":"local://deva","unicode-range":["U+900-97F"]},{"url":"local://digits","unicode-range":["U+30-39","U+600-6FF"]}],"NotoCJK":"local://cjk"},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-size":["get","size"]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"text-writing-mode":["horizontal","vertical"],"text-variable-anchor":["top","left"],"text-justify":"auto"}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"text-writing-mode":["vertical"],"text-transform":"uppercase","text-letter-spacing":0.1}},{"id":"l3","type":"symbol","source":"source","layout":{"text-font":["Noto Sans Regular"],"text-writing-mode":["vertical","horizontal"],"text-field":["format",["get","name"],{"font-scale":1.4,"text-color":"red"},"東",{"text-color":"blue"},["get","name"],{"text-font":["literal",["NotoCJK"]],"text-color":["case",[">",["get","rank"],1],"green","black"]},["image",["get","icon"]],{"vertical-align":"top"},"हि",{"vertical-align":"center"}]}},{"id":"l4","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["case",[">",["get","rank"],1],["literal",["NotoCJK"]],["literal",["Noto Sans Regular","NotoCJK"]]],"text-max-width":["get","width"]}}]}
 feature 168 6 angle d90 size d24.5 width u0 name s東_हि_A_ខ្មែរ_12 icon swide anchor sbottom P 1 1 39 7086
@@ -1823,11 +1823,11 @@ shape 1002 1 1 NotoCJK がき、東︀京 6 1400 0 0 24 + 0 672 22 16 16 10 0
 shape 1002 1 1 NotoCJK 東 1 1560 0 0 24 + 240 744 14 16 8 10 0 0 6 1
 shape 1002 1 1 NotoCJK 東京12丁目 6 1560 0 0 24 + 240 744 14 16 8 10 0 0 6 1 1201 0 0 24 + 24 576 15 17 9 11 1 -1 11 0 1050 0 0 24 + 0 504 20 16 14 10 2 0 16 1 1051 0 0 24 - 1051 0 0 24 - 1030 0 0 24 + 720 480 24 16 18 10 2 -4 9 0
 shape 1002 1 1 NotoCJK 第( 2 1626 0 0 24 + 624 768 20 22 14 16 2 0 7 1 1041 0 0 24 + 984 480 23 17 17 11 1 -3 7 1
-bucket l0 8030 6ac502e8afdb0587 7
-bucket l1 19188 338fa7e0d4eda367 8
-bucket l2 13057 0998f76529a2af9b 8
-bucket l3 32747 04217cec618473c5 6
-bucket l4 8065 21555966d0d3017a 6
+bucket l0 7929 0104dfbe5aaf99f0 7
+bucket l1 18984 100f207abfe8463c 8
+bucket l2 12903 b44a20803751c410 8
+bucket l3 32534 99e691b56e1f95e6 6
+bucket l4 7876 93760e75d42d7575 6
 case 119 faces/line 14 14 4824 6156 0
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","font-faces":{"Noto Sans Regular":[{"url":"local://deva","unicode-range":["U+900-97F"]},{"url":"local://digits","unicode-range":["U+30-39","U+600-6FF"]}],"NotoCJK":"local://cjk"},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"symbol-placement":"line","symbol-spacing":60}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"symbol-placement":"line","symbol-spacing":90,"text-size":["get","size"],"text-max-angle":80}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"icon-image":["get","icon"],"symbol-placement":"line-center","text-rotation-alignment":"viewport"}},{"id":"l3","type":"symbol","source":"source","layout":{"symbol-placement":"line","symbol-spacing":120,"text-font":["Noto Sans Regular"],"text-field":["format","東京",{"text-color":"blue"},["get","name"],{"text-color":"red"},"号",{"text-font":["literal",["NotoCJK"]],"font-scale":0.8}]}}]}
 feature null 7 rank i1 angle d-30 size i12 width u0 name sMain_Street icon s anchor stop-right A 2 6 7572 4670 11572 4670 11572 8670 9572 7870 7572 8670 7572 4670 6 8072 5170 8072 5970 8572 5970 9072 5970 9072 5170 8072 5170
@@ -2077,8 +2077,8 @@ shape 1003 0 1 Noto_Sans_Regular ខ្មែរ 5 36 0.25 0 14.25 - 117 0.25 0.
 shape 1003 0 1 Open_Sans_Semibold ខ្មែរ 5 36 0.25 0 14.25 - 117 0.25 0.25 6.75 + 408 48 23 23 17 17 1 -3 6 1 59 -0.75 -0.5 12 + 216 24 25 25 19 19 3 -5 13 0 101 0.75 0 14.25 + 24 48 19 17 13 11 1 -5 16 0 61 -0.25 0 13.5 + 264 24 15 17 9 11 1 -1 15 0
 shape 65535 0 1 Open_Sans_Semibold हि 2 368 -0.25 -0.25 12 + 432 168 22 24 16 18 0 -2 10 0 374 -1 0 6.75 + 576 168 16 20 10 14 2 -2 16 0
 shape 65535 0 1 Open_Sans_Semibold हिन्दी 7 368 -0.25 -0.25 12 + 432 168 22 24 16 18 0 -2 10 0 374 -1 0 6.75 + 576 168 16 20 10 14 2 -2 16 0 351 0 0.5 9 + 24 168 17 17 11 11 3 -3 6 1 388 0.25 -0.25 7.5 + 912 168 18 24 12 18 0 -4 17 0 389 -3.25 5.5 0 + 936 168 19 25 13 19 1 -5 18 0 349 -0.5 0 7.5 + 1176 144 15 25 9 19 1 -1 17 0 375 -0.75 0.25 7.5 + 600 168 17 21 11 15 3 -3 17 1
-bucket l0 13687 6a2f1c1984cd9a66 3
-bucket l1 2752 e24d9e97fa046ffa 2
+bucket l0 13544 1209ce469e6b83d9 3
+bucket l1 2696 c582f54cf2b53aa1 2
 case 127 fallback/point 16 14 9000 8191 0
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","font-faces":{"Noto Sans Regular":[{"url":"local://deva","unicode-range":["U+900-97F"]},{"url":"local://digits","unicode-range":["U+30-39","U+600-6FF"]}],"NotoCJK":"local://cjk","a":[{"url":"local://fallback","unicode-range":["U+1780-17FF"]}],"b":[{"url":"local://system","unicode-range":["U+0-10FFFF"]}]},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-writing-mode":["horizontal","vertical"]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Open Sans Semibold"],"text-size":["get","size"]}}]}
 feature null 6 rank d1 angle u90 size u16 name sمرحبا_12_東 icon smissing anchor sbottom A 1 6 6296 7692 8296 7692 8296 8692 7296 8692 6296 8692 6296 7692
@@ -2103,8 +2103,8 @@ shape 1003 0 1 Open_Sans_Semibold ខ្មែរ 5 36 0.25 0 14.25 - 117 0.25 0
 shape 65535 0 1 Open_Sans_Semibold हि 2 368 -0.25 -0.25 12 + 432 168 22 24 16 18 0 -2 10 0 374 -1 0 6.75 + 576 168 16 20 10 14 2 -2 16 0
 shape 65535 0 1 Open_Sans_Semibold हिन्दी 7 368 -0.25 -0.25 12 + 432 168 22 24 16 18 0 -2 10 0 374 -1 0 6.75 + 576 168 16 20 10 14 2 -2 16 0 351 0 0.5 9 + 24 168 17 17 11 11 3 -3 6 1 388 0.25 -0.25 7.5 + 912 168 18 24 12 18 0 -4 17 0 389 -3.25 5.5 0 + 936 168 19 25 13 19 1 -5 18 0 349 -0.5 0 7.5 + 1176 144 15 25 9 19 1 -1 17 0 375 -0.75 0.25 7.5 + 600 168 17 21 11 15 3 -3 17 1
 shape 65535 0 1 Open_Sans_Semibold が 2 400 0.5 0.25 6 + 0 192 18 16 12 10 0 -4 16 0 478 -0.25 -0.25 6 + 672 216 24 24 18 18 2 -4 16 0
-bucket l0 20518 ddd250079247b2d8 10
-bucket l1 8335 b9c0de8373edaf90 9
+bucket l0 20199 d4cad1fea548a062 10
+bucket l1 8101 b7f244965c8a8506 9
 case 128 fallback/point 15 15 9649 12313 1
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","font-faces":{"Noto Sans Regular":[{"url":"local://deva","unicode-range":["U+900-97F"]},{"url":"local://digits","unicode-range":["U+30-39","U+600-6FF"]}],"NotoCJK":"local://cjk","a":[{"url":"local://fallback","unicode-range":["U+1780-17FF"]}],"b":[{"url":"local://system","unicode-range":["U+0-10FFFF"]}]},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-writing-mode":["horizontal","vertical"]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Open Sans Semibold"],"text-size":["get","size"]}}]}
 feature 5 7 rank i0 angle i90 size d24.5 width d6.5 name sがき、東︀京 icon swide anchor sbottom-left P 1 1 3784 2017
@@ -2127,8 +2127,8 @@ feature 119 7 rank i0 angle d-30 size d12 width d6.5 name sé_étude icon ssdf 
 feature 49 5 rank d3.5 angle i45 size i12 name s東京12丁目 icon ssdf L 2 10 48 4236 95 3940 95 3940 86 3640 96 3601 110 3564 110 3564 163 2465 536 1430 551 1393 4 4639 3164 4639 3164 5592 2614 5852 2464
 shape 65535 0 1 Noto_Sans_Regular é 2 102 -0.5 -0.25 13.5 + 48 48 20 18 14 12 2 0 17 1 770 0 0.5 7.5 + 480 360 16 16 10 10 2 -2 9 0
 shape 65535 0 1 Open_Sans_Semibold é 2 102 -0.5 -0.25 13.5 + 48 48 20 18 14 12 2 0 17 1 770 0 0.5 7.5 + 480 360 16 16 10 10 2 -2 9 0
-bucket l0 1592 ce44017c06a5ee40 1
-bucket l1 912 7b135eac64ce22eb 1
+bucket l0 1584 9dc68f0c7324928d 1
+bucket l1 904 578a3a65a55dcca2 1
 case 130 fallback/point 16 16 19298 24626 2
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","font-faces":{"Noto Sans Regular":[{"url":"local://deva","unicode-range":["U+900-97F"]},{"url":"local://digits","unicode-range":["U+30-39","U+600-6FF"]}],"NotoCJK":"local://cjk","a":[{"url":"local://fallback","unicode-range":["U+1780-17FF"]}],"b":[{"url":"local://system","unicode-range":["U+0-10FFFF"]}]},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-writing-mode":["horizontal","vertical"]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Open Sans Semibold"],"text-size":["get","size"]}}]}
 feature 184 7 rank i0 angle d-30 size d24.5 width i12 name s東京12丁目 icon smissing anchor sbottom P 1 1 1398 4344
@@ -2140,8 +2140,8 @@ feature 60 7 rank d3.5 angle u0 size u8 width u0 name sé_étude icon s anchor 
 feature 156 7 rank u2 angle u45 size d16 width i12 name sनमस्ते_दुनिया icon smissing anchor sbottom-left L 1 12 721 8958 1422 8111 1422 8111 1606 7874 2461 7181 3123 6303 3527 5280 3549 5246 3573 5214 3587 5177 3847 4108 3938 3822
 shape 1000 0 1 Noto_Sans_Regular हिन्दी 7 368 -0.25 -0.25 12 + 432 168 22 24 16 18 0 -2 10 0 374 -1 0 6.75 + 576 168 16 20 10 14 2 -2 16 0 351 0 0.5 9 + 24 168 17 17 11 11 3 -3 6 1 388 0.25 -0.25 7.5 + 912 168 18 24 12 18 0 -4 17 0 389 -3.25 5.5 0 + 936 168 19 25 13 19 1 -5 18 0 349 -0.5 0 7.5 + 1176 144 15 25 9 19 1 -1 17 0 375 -0.75 0.25 7.5 + 600 168 17 21 11 15 3 -3 17 1
 shape 65535 0 1 Open_Sans_Semibold हिन्दी 7 368 -0.25 -0.25 12 + 432 168 22 24 16 18 0 -2 10 0 374 -1 0 6.75 + 576 168 16 20 10 14 2 -2 16 0 351 0 0.5 9 + 24 168 17 17 11 11 3 -3 6 1 388 0.25 -0.25 7.5 + 912 168 18 24 12 18 0 -4 17 0 389 -3.25 5.5 0 + 936 168 19 25 13 19 1 -5 18 0 349 -0.5 0 7.5 + 1176 144 15 25 9 19 1 -1 17 0 375 -0.75 0.25 7.5 + 600 168 17 21 11 15 3 -3 17 1
-bucket l0 9949 e4c3095f872e3d8b 1
-bucket l1 1694 c4f8eca2c4c743aa 1
+bucket l0 9941 d8953904a649e3ed 1
+bucket l1 1686 1785883921bb2350 1
 case 131 fallback/point 3 3 0 7 0
 style {"version":8,"projection":{"type":"globe"},"glyphs":"local://glyphs/{fontstack}/{range}.pbf","font-faces":{"Noto Sans Regular":[{"url":"local://deva","unicode-range":["U+900-97F"]},{"url":"local://digits","unicode-range":["U+30-39","U+600-6FF"]}],"NotoCJK":"local://cjk","a":[{"url":"local://fallback","unicode-range":["U+1780-17FF"]}],"b":[{"url":"local://system","unicode-range":["U+0-10FFFF"]}]},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-writing-mode":["horizontal","vertical"]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Open Sans Semibold"],"text-size":["get","size"]}}]}
 feature 29 5 size d12 width u12 name s東京12丁目 icon s anchor sleft L 1 10 2376 6606 2424 6902 2433 6941 2485 7237 2489 7276 2490 7316 2490 7316 2490 7316 2481 7616 2411 8714
@@ -2155,8 +2155,8 @@ shape 1001 0 1 Noto_Sans_Regular مرحبا 4 609 -0.25 -0.5 10.5 + 216 288 23 2
 shape 1001 1 1 Noto_Sans_Regular 12 3 1050 0 0 24 + 0 504 20 16 14 10 2 0 16 1 1051 0 0 24 - 1051 0 0 24 -
 shape 65535 0 1 Open_Sans_Semibold हि 2 368 -0.25 -0.25 12 + 432 168 22 24 16 18 0 -2 10 0 374 -1 0 6.75 + 576 168 16 20 10 14 2 -2 16 0
 shape 65535 0 1 Open_Sans_Semibold १२ 2 414 0 0 7.5 + 336 192 20 20 14 14 2 0 17 1 415 0.25 0.25 8.25 + 360 192 21 21 15 15 3 -1 18 0
-bucket l0 8292 3238fd28592dfa89 5
-bucket l1 2677 f3420685f449c11e 3
+bucket l0 8179 af1ed7890b563065 5
+bucket l1 2653 22aa8cca7b0052e5 3
 case 132 fallback/point 14 14 4824 6156 0
 style {"version":8,"projection":{"type":"globe"},"glyphs":"local://glyphs/{fontstack}/{range}.pbf","font-faces":{"Noto Sans Regular":[{"url":"local://deva","unicode-range":["U+900-97F"]},{"url":"local://digits","unicode-range":["U+30-39","U+600-6FF"]}],"NotoCJK":"local://cjk","a":[{"url":"local://fallback","unicode-range":["U+1780-17FF"]}],"b":[{"url":"local://system","unicode-range":["U+0-10FFFF"]}]},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-writing-mode":["horizontal","vertical"]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Open Sans Semibold"],"text-size":["get","size"]}}]}
 feature 198 7 rank d3.5 angle i90 size u16 width u12 name s12|34_हि|東京 icon sstretched anchor scenter L 1 13 1607 4272 1607 4272 1607 4272 1607 4272 1604 4312 1585 4611 1565 4911 1545 5210 1545 5210 1473 6308 1400 7405 1398 7445 1395 7485
@@ -2189,8 +2189,8 @@ shape 65535 0 1 Open_Sans_Semibold नमस्ते 7 351 0 0.5 9 + 24 168 17 
 shape 65535 0 1 Open_Sans_Semibold हि 2 368 -0.25 -0.25 12 + 432 168 22 24 16 18 0 -2 10 0 374 -1 0 6.75 + 576 168 16 20 10 14 2 -2 16 0
 shape 65535 0 1 Open_Sans_Semibold हिन्दी 7 368 -0.25 -0.25 12 + 432 168 22 24 16 18 0 -2 10 0 374 -1 0 6.75 + 576 168 16 20 10 14 2 -2 16 0 351 0 0.5 9 + 24 168 17 17 11 11 3 -3 6 1 388 0.25 -0.25 7.5 + 912 168 18 24 12 18 0 -4 17 0 389 -3.25 5.5 0 + 936 168 19 25 13 19 1 -5 18 0 349 -0.5 0 7.5 + 1176 144 15 25 9 19 1 -1 17 0 375 -0.75 0.25 7.5 + 600 168 17 21 11 15 3 -3 17 1
 shape 65535 0 1 Open_Sans_Semibold が 2 400 0.5 0.25 6 + 0 192 18 16 12 10 0 -4 16 0 478 -0.25 -0.25 6 + 672 216 24 24 18 18 2 -4 16 0
-bucket l0 25145 764bf6e11b845f58 15
-bucket l1 7621 0305e91a3e6ac855 8
+bucket l0 24785 60ce6ee2dc76ad7a 15
+bucket l1 7357 af3b1833ea7bacaf 8
 case 133 fallback/line 14 14 4824 6156 0
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","font-faces":{"Noto Sans Regular":[{"url":"local://deva","unicode-range":["U+900-97F"]},{"url":"local://digits","unicode-range":["U+30-39","U+600-6FF"]}],"NotoCJK":"local://cjk","a":[{"url":"local://fallback","unicode-range":["U+1780-17FF"]}],"b":[{"url":"local://system","unicode-range":["U+0-10FFFF"]}]},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"symbol-placement":"line","symbol-spacing":70}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["NotoCJK"],"symbol-placement":"line","symbol-spacing":80,"text-rotation-alignment":"viewport-glyph"}}]}
 feature 227 6 rank d-1 angle d-30 width d3 name sनमस्ते_दुनिया icon ssdf anchor sbottom L 1 6 4829 6078 5071 5902 5111 5899 5111 5899 5600 6885 5600 6885
@@ -2409,8 +2409,8 @@ shape 65535 0 1 Open_Sans_Semibold हिन्दी 7 368 -0.25 -0.25 12 + 432
 shape 65535 0 1 Open_Sans_Semibold ខ្មែរ 5 36 0.25 0 14.25 - 117 0.25 0.25 6.75 + 408 48 23 23 17 17 1 -3 6 1 59 -0.75 -0.5 12 + 216 24 25 25 19 19 3 -5 13 0 101 0.75 0 14.25 + 24 48 19 17 13 11 1 -5 16 0 61 -0.25 0 13.5 + 264 24 15 17 9 11 1 -1 15 0
 shape 65535 0 1 Open_Sans_Semibold が 2 400 0.5 0.25 6 + 0 192 18 16 12 10 0 -4 16 0 478 -0.25 -0.25 6 + 672 216 24 24 18 18 2 -4 16 0
 shape 65535 0 1 Open_Sans_Semibold 🙂हि 3 963 0 0.25 12 + 312 456 17 19 11 13 3 -3 7 1 368 -0.25 -0.25 12 + 432 168 22 24 16 18 0 -2 10 0 374 -1 0 6.75 + 576 168 16 20 10 14 2 -2 16 0
-bucket l0 13383 62647d2ac534372b 11
-bucket l1 12640 e33d9f7d1f439860 11
+bucket l0 13223 8987082489448001 11
+bucket l1 12480 553b21de642f8b5e 11
 case 141 device/point 16 14 9000 8191 0
 style {"version":8,"font-faces":{"Noto Sans Regular":[{"url":"local://deva","unicode-range":["U+900-97F"]},{"url":"local://digits","unicode-range":["U+30-39","U+600-6FF"]}],"NotoCJK":"local://cjk","b":[{"url":"local://system","unicode-range":["U+0-10FFFF"]}]},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-writing-mode":["horizontal","vertical"],"text-letter-spacing":0.2}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Open Sans Semibold"]}}]}
 feature 70 6 angle i-30 size d16 width u0 name sé_étude icon ssdf anchor sbottom P 1 1 5941 178
@@ -2446,8 +2446,8 @@ shape 65535 0 1 Open_Sans_Semibold नमस्ते 7 351 0 0.5 9 + 24 168 17 
 shape 65535 0 1 Open_Sans_Semibold हि 2 368 -0.25 -0.25 12 + 432 168 22 24 16 18 0 -2 10 0 374 -1 0 6.75 + 576 168 16 20 10 14 2 -2 16 0
 shape 65535 0 1 Open_Sans_Semibold हिन्दी 7 368 -0.25 -0.25 12 + 432 168 22 24 16 18 0 -2 10 0 374 -1 0 6.75 + 576 168 16 20 10 14 2 -2 16 0 351 0 0.5 9 + 24 168 17 17 11 11 3 -3 6 1 388 0.25 -0.25 7.5 + 912 168 18 24 12 18 0 -4 17 0 389 -3.25 5.5 0 + 936 168 19 25 13 19 1 -5 18 0 349 -0.5 0 7.5 + 1176 144 15 25 9 19 1 -1 17 0 375 -0.75 0.25 7.5 + 600 168 17 21 11 15 3 -3 17 1
 shape 65535 0 1 Open_Sans_Semibold 🙂हि 3 963 0 0.25 12 + 312 456 17 19 11 13 3 -3 7 1 368 -0.25 -0.25 12 + 432 168 22 24 16 18 0 -2 10 0 374 -1 0 6.75 + 576 168 16 20 10 14 2 -2 16 0
-bucket l0 9044 443b3497a02526ae 8
-bucket l1 7933 d3270b4679460ddb 8
+bucket l0 8941 4f264856f395bba7 8
+bucket l1 7830 c5cd5ccd7f98f04c 8
 case 142 device/point 15 15 9649 12313 1
 style {"version":8,"font-faces":{"Noto Sans Regular":[{"url":"local://deva","unicode-range":["U+900-97F"]},{"url":"local://digits","unicode-range":["U+30-39","U+600-6FF"]}],"NotoCJK":"local://cjk","b":[{"url":"local://system","unicode-range":["U+0-10FFFF"]}]},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-writing-mode":["horizontal","vertical"],"text-letter-spacing":0.2}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Open Sans Semibold"]}}]}
 feature 50 7 rank i1 angle i-30 size d12 width d6.5 name s🙂हि icon swide anchor sleft P 1 1 8191 6359
@@ -2466,8 +2466,8 @@ shape 1001 1 1 Noto_Sans_Regular 12 3 1050 0 0 24 + 0 504 20 16 14 10 2 0 16 1 1
 shape 65535 0 1 Noto_Sans_Regular 🙂 1 963 0 0.25 12 + 312 456 17 19 11 13 3 -3 7 1
 shape 65535 0 1 Open_Sans_Semibold 12 3 50 0 0.5 13.5 + 0 24 16 16 10 10 2 -2 17 0 51 -3.25 5.5 0 + 24 24 17 17 11 11 3 -3 18 1 51 0.25 -0.5 14.25 + 24 24 17 17 11 11 3 -3 18 1
 shape 65535 0 1 Open_Sans_Semibold 🙂हि 3 963 0 0.25 12 + 312 456 17 19 11 13 3 -3 7 1 368 -0.25 -0.25 12 + 432 168 22 24 16 18 0 -2 10 0 374 -1 0 6.75 + 576 168 16 20 10 14 2 -2 16 0
-bucket l0 1809 01c7820530144338 2
-bucket l1 1581 6581884c4165b69b 2
+bucket l0 1793 4147799e2edb32af 2
+bucket l1 1565 103c45ba77946260 2
 case 143 device/point 16 16 19297 24625 2
 style {"version":8,"font-faces":{"Noto Sans Regular":[{"url":"local://deva","unicode-range":["U+900-97F"]},{"url":"local://digits","unicode-range":["U+30-39","U+600-6FF"]}],"NotoCJK":"local://cjk","b":[{"url":"local://system","unicode-range":["U+0-10FFFF"]}]},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-writing-mode":["horizontal","vertical"],"text-letter-spacing":0.2}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Open Sans Semibold"]}}]}
 feature 43 7 rank d1 angle d-30 size u16 width d0 name sहिन्दी icon s anchor stop-right P 1 1 7140 4403
@@ -2510,8 +2510,8 @@ shape 1001 1 1 Noto_Sans_Regular 34 1 1052 0 0 24 + 48 504 22 18 16 12 0 -2 18 0
 shape 65535 0 1 Open_Sans_Semibold 12 3 50 0 0.5 13.5 + 0 24 16 16 10 10 2 -2 17 0 51 -3.25 5.5 0 + 24 24 17 17 11 11 3 -3 18 1 51 0.25 -0.5 14.25 + 24 24 17 17 11 11 3 -3 18 1
 shape 65535 0 1 Open_Sans_Semibold 34 1 52 0.5 -0.25 15 + 48 24 18 18 12 12 0 -4 6 0
 shape 65535 0 1 Open_Sans_Semibold हि 2 368 -0.25 -0.25 12 + 432 168 22 24 16 18 0 -2 10 0 374 -1 0 6.75 + 576 168 16 20 10 14 2 -2 16 0
-bucket l0 2114 329268b165db2dbe 1
-bucket l1 1454 ab86bde99d6d4400 1
+bucket l0 2106 38857dece51a46b5 1
+bucket l1 1446 6368281dfc7a13d7 1
 case 145 device/point 3 3 0 7 0
 style {"version":8,"projection":{"type":"globe"},"font-faces":{"Noto Sans Regular":[{"url":"local://deva","unicode-range":["U+900-97F"]},{"url":"local://digits","unicode-range":["U+30-39","U+600-6FF"]}],"NotoCJK":"local://cjk","b":[{"url":"local://system","unicode-range":["U+0-10FFFF"]}]},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-writing-mode":["horizontal","vertical"],"text-letter-spacing":0.2}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Open Sans Semibold"]}}]}
 feature 73 6 rank d1 angle i200 size d24.5 name sMain_Street icon s anchor scenter L 1 5 2804 2000 2569 3074 2498 4172 2644 4434 2388 5504
@@ -2540,8 +2540,8 @@ shape 65535 0 1 Open_Sans_Semibold हि 2 368 -0.25 -0.25 12 + 432 168 22 24 1
 shape 65535 0 1 Open_Sans_Semibold १२ 2 414 0 0 7.5 + 336 192 20 20 14 14 2 0 17 1 415 0.25 0.25 8.25 + 360 192 21 21 15 15 3 -1 18 0
 shape 65535 0 1 Open_Sans_Semibold が 2 400 0.5 0.25 6 + 0 192 18 16 12 10 0 -4 16 0 478 -0.25 -0.25 6 + 672 216 24 24 18 18 2 -4 16 0
 shape 65535 0 1 Open_Sans_Semibold 🙂हि 3 963 0 0.25 12 + 312 456 17 19 11 13 3 -3 7 1 368 -0.25 -0.25 12 + 432 168 22 24 16 18 0 -2 10 0 374 -1 0 6.75 + 576 168 16 20 10 14 2 -2 16 0
-bucket l0 10422 8c1d3e29670ca5c7 9
-bucket l1 9679 452543a52510596b 9
+bucket l0 10148 16aa2f9cf6f56f36 9
+bucket l1 9405 f84a5507aae0b44a 9
 case 146 device/point 14 14 4824 6156 0
 style {"version":8,"projection":{"type":"globe"},"font-faces":{"Noto Sans Regular":[{"url":"local://deva","unicode-range":["U+900-97F"]},{"url":"local://digits","unicode-range":["U+30-39","U+600-6FF"]}],"NotoCJK":"local://cjk","b":[{"url":"local://system","unicode-range":["U+0-10FFFF"]}]},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"text-writing-mode":["horizontal","vertical"],"text-letter-spacing":0.2}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Open Sans Semibold"]}}]}
 feature 89 7 rank i1 angle d90 size i12 width u3 name sMain_Street icon smissing anchor sleft A 1 6 3291 7040 3351 7040 3351 7070 3321 7058 3291 7070 3291 7040
@@ -2575,8 +2575,8 @@ shape 65535 0 1 Open_Sans_Semibold १२ 2 414 0 0 7.5 + 336 192 20 20 14 14 2 
 shape 65535 0 1 Open_Sans_Semibold ខ្មែរ 5 36 0.25 0 14.25 - 117 0.25 0.25 6.75 + 408 48 23 23 17 17 1 -3 6 1 59 -0.75 -0.5 12 + 216 24 25 25 19 19 3 -5 13 0 101 0.75 0 14.25 + 24 48 19 17 13 11 1 -5 16 0 61 -0.25 0 13.5 + 264 24 15 17 9 11 1 -1 15 0
 shape 65535 0 1 Open_Sans_Semibold が 2 400 0.5 0.25 6 + 0 192 18 16 12 10 0 -4 16 0 478 -0.25 -0.25 6 + 672 216 24 24 18 18 2 -4 16 0
 shape 65535 0 1 Open_Sans_Semibold 🙂हि 3 963 0 0.25 12 + 312 456 17 19 11 13 3 -3 7 1 368 -0.25 -0.25 12 + 432 168 22 24 16 18 0 -2 10 0 374 -1 0 6.75 + 576 168 16 20 10 14 2 -2 16 0
-bucket l0 11532 7d20ed7ef3988b6e 11
-bucket l1 8959 b09075123931449a 11
+bucket l0 11259 2d50ca27fc1d0d4f 11
+bucket l1 8686 776c18280f5568b7 11
 case 147 device/line 14 14 4824 6156 0
 style {"version":8,"font-faces":{"Noto Sans Regular":[{"url":"local://deva","unicode-range":["U+900-97F"]},{"url":"local://digits","unicode-range":["U+30-39","U+600-6FF"]}],"NotoCJK":"local://cjk","b":[{"url":"local://system","unicode-range":["U+0-10FFFF"]}]},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"symbol-placement":"line","symbol-spacing":70}}]}
 feature 184 7 rank d0 angle i45 size d24.5 width d6.5 name s東京12丁目 icon ssdf anchor scenter P 1 1 6215 6382
@@ -2742,9 +2742,9 @@ feature 137 7 rank d3.5 angle u0 size d24.5 width i0 name sBab_مرحبا_12 ico
 feature 117 7 rank d0 angle i0 size d24.5 width i3 name sa icon ssdf anchor stop-right P 1 1 6898 2199
 feature null 6 angle u45 size u12 width d0 name sBab_مرحبا_12 icon s anchor sbottom P 1 1 2501 669
 feature null 7 rank d3.5 angle u0 size i12 width d3 name sa icon swide anchor sleft P 1 1 6849 915
-bucket l0 19174 3c759b2bf777087e 10
-bucket l1 20749 894993b9c96903c6 11
-bucket l2 18804 17a10ec679745670 10
+bucket l0 19014 16165e486b094646 10
+bucket l1 20521 59618c0aa168ebe7 11
+bucket l2 18644 7c76a19535cd86c4 10
 case 155 state/point 16 14 9000 8191 0
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","state":{"size":{"default":18},"on":{"default":true},"offset":{"default":1.5},"field":{"default":"name"},"spacing":{"default":70}},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-font":["Noto Sans Regular"],"text-field":["get",["global-state","field"]],"text-size":["case",[">",["get","rank"],1],["global-state","size"],12],"text-variable-anchor":["top","left"],"text-radial-offset":["*",["global-state","offset"],["get","rank"]]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"icon-size":["*",["get","rank"],["/",["global-state","size"],9]],"text-variable-anchor-offset":["case",["global-state","on"],["literal",["top",[0,1.5],"left",[1,0]]],["literal",["bottom",[0,-1]]]]}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"symbol-sort-key":["*",["global-state","offset"],["get","rank"]]},"filter":["all",["global-state","on"],["<",["pitch"],["*",["global-state","size"],2]]]}]}
 feature 113 6 rank i-1 angle d-30 width i3 name sمرحبا_بالعالم icon smissing anchor scenter P 1 3 5460 6787 4376 6765 5208 8141
@@ -2761,9 +2761,9 @@ feature null 6 rank u1 angle i200 size d24.5 width d6.5 icon smissing anchor sle
 feature 148 6 rank d0 angle u45 size u12 name s第12号(線) icon sstretched anchor scenter P 1 1 8036 6405
 feature 25 7 rank d0 angle i45 size d24.5 width u3 name sRío_Grande_del_Norte icon sstretched anchor sbottom P 1 3 7977 6279 3218 1814 3093 2295
 feature 176 7 rank d3.5 angle d200 size d24.5 width d6.5 name s_ icon ssdf anchor sleft P 1 1 629 7785
-bucket l0 21077 79d7e5a6bf07c29d 13
-bucket l1 23423 24198550df5d0c93 16
-bucket l2 20746 9de4e7cb3959f992 13
+bucket l0 20957 507b81f733c48cd6 13
+bucket l1 23181 9d5146fff8fe1d69 16
+bucket l2 20626 a6e35ad184f7e489 13
 case 156 state/point 15 15 9649 12313 1
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","state":{"size":{"default":18},"on":{"default":true},"offset":{"default":1.5},"field":{"default":"name"},"spacing":{"default":70}},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-font":["Noto Sans Regular"],"text-field":["get",["global-state","field"]],"text-size":["case",[">",["get","rank"],1],["global-state","size"],12],"text-variable-anchor":["top","left"],"text-radial-offset":["*",["global-state","offset"],["get","rank"]]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"icon-size":["*",["get","rank"],["/",["global-state","size"],9]],"text-variable-anchor-offset":["case",["global-state","on"],["literal",["top",[0,1.5],"left",[1,0]]],["literal",["bottom",[0,-1]]]]}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"symbol-sort-key":["*",["global-state","offset"],["get","rank"]]},"filter":["all",["global-state","on"],["<",["pitch"],["*",["global-state","size"],2]]]}]}
 feature 114 7 rank u2 angle d90 size i12 width u12 name sمرحبا_بالعالم icon smissing anchor scenter P 1 1 6853 4094
@@ -2778,9 +2778,9 @@ feature 214 7 rank d3.5 angle d200 size u12 width d3 name sA_long_label_of_many_
 feature 36 6 rank d-1 angle d45 size i8 width d6.5 icon swide anchor sleft P 1 1 3590 -1
 feature 150 5 angle i90 size d16 width u0 name sBab_مرحبا_12 icon ssdf P 1 1 4792 2085
 feature 195 6 rank d1 angle d200 size i12 name sمرحبا_بالعالم icon sstretched anchor scenter L 1 12 7586 6395 7586 6395 7803 6602 7803 6602 8708 7227 9630 7827 10492 8511 10744 8674 10779 8692 11799 9105 11799 9105 12058 9256
-bucket l0 2041 6a3cddb6795167d3 3
-bucket l1 2373 b592e4716317bbee 3
-bucket l2 1839 cf5f98961dffa81e 3
+bucket l0 2033 85c68a5689e75c06 3
+bucket l1 2340 c08e469f08f8288a 3
+bucket l2 1831 de7876a5e02c98db 3
 case 157 state/point 16 16 19297 24625 2
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","state":{"size":{"default":18},"on":{"default":true},"offset":{"default":1.5},"field":{"default":"name"},"spacing":{"default":70}},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-font":["Noto Sans Regular"],"text-field":["get",["global-state","field"]],"text-size":["case",[">",["get","rank"],1],["global-state","size"],12],"text-variable-anchor":["top","left"],"text-radial-offset":["*",["global-state","offset"],["get","rank"]]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"icon-size":["*",["get","rank"],["/",["global-state","size"],9]],"text-variable-anchor-offset":["case",["global-state","on"],["literal",["top",[0,1.5],"left",[1,0]]],["literal",["bottom",[0,-1]]]]}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"symbol-sort-key":["*",["global-state","offset"],["get","rank"]]},"filter":["all",["global-state","on"],["<",["pitch"],["*",["global-state","size"],2]]]}]}
 feature 52 6 rank i1 angle d45 width u12 name sRío_Grande_del_Norte icon swide anchor sbottom-left P 1 1 2461 5750
@@ -2800,7 +2800,7 @@ feature 6 7 rank i-1 angle i200 size d8 width u3 name sMain_Street icon swide an
 feature 60 7 rank i1 angle d200 size d24.5 width d12 name s_ icon swide anchor sbottom L 1 3 8533 8148 8518 8111 8400 7835
 feature 85 7 rank d-1 angle i-30 size u16 width i0 name sRío_Grande_del_Norte icon smissing anchor sbottom-left P 1 1 3850 581
 bucket l0 none
-bucket l1 990 3a612d0400f402a0 1
+bucket l1 986 7a351aeab6b01e41 1
 bucket l2 none
 case 159 state/point 3 3 0 7 0
 style {"version":8,"projection":{"type":"globe"},"glyphs":"local://glyphs/{fontstack}/{range}.pbf","state":{"size":{"default":18},"on":{"default":true},"offset":{"default":1.5},"field":{"default":"name"},"spacing":{"default":70}},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-font":["Noto Sans Regular"],"text-field":["get",["global-state","field"]],"text-size":["case",[">",["get","rank"],1],["global-state","size"],12],"text-variable-anchor":["top","left"],"text-radial-offset":["*",["global-state","offset"],["get","rank"]]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"icon-size":["*",["get","rank"],["/",["global-state","size"],9]],"text-variable-anchor-offset":["case",["global-state","on"],["literal",["top",[0,1.5],"left",[1,0]]],["literal",["bottom",[0,-1]]]]}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"symbol-sort-key":["*",["global-state","offset"],["get","rank"]]},"filter":["all",["global-state","on"],["<",["pitch"],["*",["global-state","size"],2]]]}]}
@@ -2815,18 +2815,18 @@ feature 161 7 rank i2 angle d45 size d24.5 width d6.5 name sAV._To icon ssdf anc
 feature null 6 rank d-1 angle i90 size i8 width u12 name sمرحبا_بالعالم anchor sbottom L 1 12 3291 1565 3472 1326 3661 1093 3689 1064 3689 1064 4484 304 4511 275 5261 -530 5479 -736 5708 -930 5941 -1119 5971 -1145
 feature null 7 rank d3.5 angle u0 size u16 width d3 name sx–y… icon sstretched anchor sbottom-left P 1 1 4861 1719
 feature 73 7 rank d3.5 angle u200 size i16 width d3 name sहिन्दी icon s anchor sbottom-left P 1 3 1569 1898 814 2083 8151 6470
-bucket l0 17069 4aea4847523f48a2 16
-bucket l1 18605 55b359d8e814ab91 16
-bucket l2 16613 c5ee6826fd952cfe 16
+bucket l0 16860 5937b5e2e4e081bb 16
+bucket l1 18323 a22e5d925f66b9cc 16
+bucket l2 16404 50d3b3a954b8d21d 16
 case 160 state/point 14 14 4824 6156 0
 style {"version":8,"projection":{"type":"globe"},"glyphs":"local://glyphs/{fontstack}/{range}.pbf","state":{"size":{"default":18},"on":{"default":true},"offset":{"default":1.5},"field":{"default":"name"},"spacing":{"default":70}},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-font":["Noto Sans Regular"],"text-field":["get",["global-state","field"]],"text-size":["case",[">",["get","rank"],1],["global-state","size"],12],"text-variable-anchor":["top","left"],"text-radial-offset":["*",["global-state","offset"],["get","rank"]]}},{"id":"l1","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"icon-size":["*",["get","rank"],["/",["global-state","size"],9]],"text-variable-anchor-offset":["case",["global-state","on"],["literal",["top",[0,1.5],"left",[1,0]]],["literal",["bottom",[0,-1]]]]}},{"id":"l2","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"symbol-sort-key":["*",["global-state","offset"],["get","rank"]]},"filter":["all",["global-state","on"],["<",["pitch"],["*",["global-state","size"],2]]]}]}
 feature null 7 rank u0 angle d-30 size i8 width d6.5 name sहिन्दी icon ssdf anchor sbottom-left A 2 6 6464 4805 8464 4805 8464 5805 7464 5805 6464 5805 6464 4805 6 6714 5055 6714 5455 6964 5455 7214 5455 7214 5055 6714 5055
 feature 44 5 angle d90 size d24.5 width i3 name s東_A_京|都ー長い名前の場所です。 icon s P 1 1 2804 4882
 feature 233 6 rank i1 angle d-30 size i16 width i12 icon sstretched anchor sbottom-left L 1 10 7159 3422 8181 3830 8465 3927 8465 3927 8500 3946 8536 3964 9557 4371 10566 4811 10836 4941 11796 5477
 feature 122 6 angle u0 size d24.5 width u12 name sab​cd-ef icon ssdf anchor sleft P 1 1 7468 397
-bucket l0 3456 4575f31a6dd120d1 3
-bucket l1 4104 543b227e3fb34d3f 4
-bucket l2 3208 064e06daf637cc6c 3
+bucket l0 3390 66f95746d0bb4c50 3
+bucket l1 3960 e8e1dc526f45a01b 4
+bucket l2 3142 da4e77878195f87d 3
 case 161 state/line 14 14 4824 6156 0
 style {"version":8,"glyphs":"local://glyphs/{fontstack}/{range}.pbf","state":{"size":{"default":18},"on":{"default":true},"offset":{"default":1.5},"field":{"default":"name"},"spacing":{"default":70}},"sources":{"source":{"type":"vector","tiles":["tiles"]}},"layers":[{"id":"l0","type":"symbol","source":"source","layout":{"text-field":["get","name"],"text-font":["Noto Sans Regular"],"icon-image":["get","icon"],"symbol-placement":"line","symbol-spacing":["global-state","spacing"],"text-size":["interpolate",["linear"],["zoom"],3,["global-state","size"],17,["get","size"]],"icon-size":["interpolate",["linear"],["zoom"],2,["/",["global-state","size"],20],18,2]}}]}
 feature 117 6 rank i-1 angle d200 size i12 width d6.5 icon smissing anchor stop-right P 1 1 7160 2022
