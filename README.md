@@ -68,9 +68,10 @@ The backend in bold is the system's default.
 - (g) The page of `examples/web` draws them, and at most 0.3% of an image's pixels
   differ from this library's render with Metal ([Browsers](#browsers)).
 
-The unit tests run on all of these systems but browsers, which have checks of their
-own, and those of a service that a system lacks are skipped. The expression suite
-ends the same way on macOS, Linux, Windows and Android.
+The unit tests pass on all of these systems but browsers, which have checks of their
+own. Those of a service that a system lacks are skipped, and the two that run a whole
+render suite end as its row above says. The expression suite ends the same way on
+macOS, Linux, Windows and Android.
 
 What each system gives the library. On Linux and Windows its libraries load as the
 program runs:
@@ -108,6 +109,11 @@ These parts of mln-rs are missing:
 - In a browser, the C API, WebAssembly plugins, `ffi/web-shaper` and the
   showcases of the example apps.
 - `tools/binary-size` and `tools/device-farm`.
+
+Known problems, whose causes haven't been found: on Android's emulator and, rarely,
+on Windows a test of work that a closed map leaves on another thread reports leaked
+memory, and once on Windows it crashed; and on a loaded Mac a test of a paused video
+can hang.
 
 Measured with mln-rs's benchmarks on a Mac, the port runs 1.2 times the
 instructions of the Rust code and makes 0.6 times its allocations, as geometric
@@ -326,7 +332,8 @@ is set, which passes them unrun. On other systems a test of what the library or
 the machine lacks, such as Android's cache database or a graphics device, is
 skipped, and the last lines count them by what they need. On Linux the tests need
 libcurl, fontconfig and ICU 62 or later, and those that draw a Vulkan device, for
-which Mesa's software driver, lavapipe, will do. The render suite reads
+which Mesa's software driver, lavapipe, will do. On Windows they draw with Direct3D
+12, unless `MLN_RENDER_BACKEND` names another backend. The render suite reads
 `upstream/tools/render-test/manifests/macos-metal.json`, `macos-vulkan.json`
 with `MLN_RENDER_BACKEND=vulkan`, `linux-vulkan.json` on Linux, or
 `windows-d3d12.json` on Windows, and its paths are relative to
