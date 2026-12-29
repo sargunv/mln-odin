@@ -892,20 +892,41 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 
 		vertices := mln_engine.geometry_list_values(&self.vertices)
 		surface_first := len(vertices)
-		for vertex in built.vertices {
-			append(vertices, roof_vertex(vertex.at))
+		// A flattened fan would cover recesses. At zero height draw the
+		// triangulated footprint from the outline instead. Pitched walls have no
+		// shared normal, leaving bits 2–4 of the first of `a2` for the flat cap,
+		// the bulb and the underside respectively.
+		onion := len(built.downward) > 0
+		if onion {
+			for &vertex in vertices[first:surface_first] {
+				vertex.a2[0] |= 4
+			}
+			for vertex, i in built.vertices {
+				append(
+					vertices,
+					Fill_Extrusion_Layout_Vertex{a1 = vertex.at, a2 = {1 | 8 | u16(built.downward[i]) << 4, 0}},
+				)
+			}
+		} else {
+			for vertex in built.vertices {
+				append(vertices, roof_vertex(vertex.at))
+			}
 		}
 		for vertex in built.vertices {
 			gradient := ([2]f64)(vertex.gradient)
 			append(roofs, fill_extrusion_roof_vertex_surface(vertex.fraction, height, gradient * height_units))
 		}
-		mesh := skipping(built.triangles[:], u32(surface_first - first))
+		mesh := make([dynamic][3]u32, 0, len(built.triangles) + len(built.flat_cap))
 		defer delete(mesh)
+		for triangle in built.triangles {
+			append(&mesh, triangle + u32(surface_first - first))
+		}
+		append(&mesh, ..built.flat_cap[:])
 		triangles := Indexed {
 			indexes  = mln_engine.geometry_list_values(&self.triangles),
 			segments = &self.triangle_segments,
 		}
-		indexed_add(&triangles, vertices, first, mesh)
+		indexed_add(&triangles, vertices, first, mesh[:])
 		return true
 	}
 }
@@ -1148,6 +1169,24 @@ fill_extrusion_layout_spec_add_feature :: proc(
 		)
 	}
 	length := mln_engine.geometry_list_len(&bucket.vertices)
+	overhangs := false
+	when FEATURE_LAYER_FILL_EXTRUSION {
+		overhangs = roof.shape == .Onion
+	}
+	if overhangs {
+		// A line of sight can hit the bulge without reaching a wall.
+		positions := make(mln_style.Geometry_Coordinates, 0, length - first, context.temp_allocator)
+		for vertex in mln_engine.geometry_list_data(&bucket.vertices)[first:length] {
+			append(&positions, vertex.a1)
+		}
+		drawn := mln_style.Tile_Feature_Geometry_Collection {
+			rings = make([dynamic]mln_style.Geometry_Coordinates, 0, 1, context.temp_allocator),
+		}
+		append(&drawn.rings, positions)
+		mln_engine.build_cx_index(cx, index, &drawn)
+	} else {
+		mln_engine.build_cx_index(cx, index, geometry)
+	}
 	mln_engine.build_cx_populate(
 		cx,
 		&bucket.paint_property_binders,

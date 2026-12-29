@@ -633,19 +633,23 @@ ROOF_HEIGHT :: `
 // A roof vertex's `topValue`, how high it is, and `normal`, which way its
 // surface faces: at the extrusion's height and up, or on a roof that isn't
 // flat, as far down from there as the vertex is from the roof's top, on a
-// surface with the vertex's slope. The normal leans the way the roof rises,
-// into the extrusion, as the walls' normals point: the light's x and y
-// point away from the light.
+// surface with the vertex's slope. The underside of an overhang reverses
+// the normal. At zero roof height the outline replaces the bulb.
 @(private = "file")
 ROOF_SURFACE ::
 	`
+    var roofPos = vec2<f32>(in.pos);
 #ifdef PITCHED_ROOFS
 ` +
 	ROOF_HEIGHT +
 	`
     let topValue = heightValue - roofHeight * (1.0 - f32(in.roof.x) / 65535.0);
     let roofSlope = (vec2<f32>(in.roof.zw) - 32768.0) * (roofHeight / (1024.0 * max(roofPitchHeight, 0.0625)));
-    let normal = normalize(vec3<f32>(roofSlope, 1.0));
+    let down = (in.decimals_ed.x & 16u) != 0u && roofHeight > 0.0;
+    let normal = normalize(vec3<f32>(roofSlope, 1.0)) * select(1.0, -1.0, down);
+    if (in.roof.y != 0u && (in.decimals_ed.x & select(4u, 8u, roofHeight == 0.0)) != 0u) {
+        roofPos = vec2<f32>(0.0);
+    }
 #else
     let topValue = heightValue;
     let normal = vec3<f32>(0.0, 0.0, 1.0);
@@ -790,7 +794,7 @@ fn main(in: VertexInput) -> VertexOutput {
     var out: VertexOutput;
     let drawable = drawableVector[globalIndex.value];
 ` + BASE_AND_HEIGHT + OPACITY + ROOF_SURFACE + STAND_START + "in.ground_height" + STAND_END + `
-    out.position = projectTileFor3D(vec2<f32>(in.pos), heightZ, projectionVector[globalIndex.value]);
+    out.position = projectTileFor3D(roofPos, heightZ, projectionVector[globalIndex.value]);
 
     // The walls' color, which a roof without one of its own has.
 #ifdef ELEVATION_COLOR
@@ -818,8 +822,8 @@ fn main(in: VertexInput) -> VertexOutput {
     }
 #endif
     let projection = projectionVector[globalIndex.value];
-    let light = light_at(vec2<f32>(in.pos), projection);
-    set_color(&out, color, normal, light, 1.0, baseValue, heightValue, opacity, topValue, drawable.color_t, vec2<f32>(in.pos), heightZ, drawable, projection);
+    let light = light_at(roofPos, projection);
+    set_color(&out, color, normal, light, 1.0, baseValue, heightValue, opacity, topValue, drawable.color_t, roofPos, heightZ, drawable, projection);
 #ifdef WALL_OCCLUSION
     out.wall_height = 1.0e9;
 #endif
@@ -981,10 +985,10 @@ fn main(in: VertexInput) -> VertexOutput {
     var out: VertexOutput;
     let drawable = drawableVector[globalIndex.value];
 ` + BASE_AND_HEIGHT + OPACITY + PATTERNS + ROOF_SURFACE + STAND_START + "in.ground_height" + STAND_END + `
-    out.position = projectTileFor3D(vec2<f32>(in.pos), heightZ, projectionVector[globalIndex.value]);
+    out.position = projectTileFor3D(roofPos, heightZ, projectionVector[globalIndex.value]);
 
     let projection = projectionVector[globalIndex.value];
-    let light = light_at(vec2<f32>(in.pos), projection);
+    let light = light_at(roofPos, projection);
     out.lighting = lighting_of(normal, light, 1.0, baseValue, heightValue, opacity);
 #ifdef WALL_OCCLUSION
     out.wall_height = 1.0e9;
@@ -993,9 +997,9 @@ fn main(in: VertexInput) -> VertexOutput {
 #ifndef WALL_OCCLUSION
     out.shadow_lighting = lighting_of(normal, vec3<f32>(0.0), 1.0, baseValue, heightValue, opacity);
 #endif
-    out.shadow_coord = extrusion_shadow_coord(vec2<f32>(in.pos), heightZ, normal, clamp(dot(normal, light), 0.0, 1.0), drawable, projection);
+    out.shadow_coord = extrusion_shadow_coord(roofPos, heightZ, normal, clamp(dot(normal, light), 0.0, 1.0), drawable, projection);
 #endif
-    set_pattern(&out, drawable, patternFrom, patternTo, patternPixelRatios, vec2<f32>(in.pos));
+    set_pattern(&out, drawable, patternFrom, patternTo, patternPixelRatios, roofPos);
     return out;
 }
 `,

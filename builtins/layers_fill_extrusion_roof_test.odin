@@ -171,7 +171,8 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		)
 	}
 
-	// The area of `roof`'s surface as seen from above.
+	// The signed area of `roof`'s surface as seen from above. The underside of
+	// an overhang cancels the part of the upper surface beyond the walls.
 	area :: proc(roof_: ^Roof) -> f64 {
 		at :: proc(roof_: ^Roof, i: u32) -> [2]f64 {
 			p := roof_.vertices[i].at
@@ -180,7 +181,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		sum := 0.0
 		for triangle in roof_.triangles {
 			a, b, c := at(roof_, triangle[0]), at(roof_, triangle[1]), at(roof_, triangle[2])
-			sum += abs(linalg.cross(b - a, c - a)) / 2.0
+			sum += linalg.cross(c - a, b - a) / 2.0
 		}
 		return sum
 	}
@@ -312,7 +313,8 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		built := expect_roof(t, roof(rings[:], shape, facing), fmt.tprintf("%s: no roof", label))
 		defer roof_destroy(&built)
 		assert_closed(t, &built, label)
-		// It covers the polygon and no more.
+		// The projected area, counting the underside with its sign, matches the
+		// walls.
 		ring_area :: proc(points: mln_style.Geometry_Coordinates) -> f64 {
 			sum: i64
 			for i in 0 ..< len(points) - 1 {
@@ -2148,7 +2150,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	@(test)
 	port__layers_fill_extrusion_roof__replay_roof_build :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		replay_corpus(t, "testdata/replay/roof_build.jsonl", 189, replay_roof)
+		replay_corpus(t, "testdata/replay/roof_build.jsonl", 216, replay_roof)
 	}
 
 	// Roofs that the render suite doesn't draw, of every shape, over random polygons
@@ -2156,7 +2158,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	@(test)
 	port__layers_fill_extrusion_roof__roofs_equal_the_golden :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		replay_corpus(t, "testdata/layers_fill_extrusion/roofs.jsonl", 200, replay_roof, {189})
+		replay_corpus(t, "testdata/layers_fill_extrusion/roofs.jsonl", 320, replay_roof, {189})
 	}
 
 	// Roofs over polygons whose points line up, coincide, cross or nearly do
@@ -2164,7 +2166,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	@(test)
 	port__layers_fill_extrusion_roof__roofs_over_edge_cases_equal_the_golden :: proc(t: ^testing.T) {
 		testkit.begin(t)
-		replay_corpus(t, "testdata/layers_fill_extrusion/roof_edges.jsonl", 14, replay_roof)
+		replay_corpus(t, "testdata/layers_fill_extrusion/roof_edges.jsonl", 98, replay_roof)
 	}
 
 	// A polygon of more than `MAX_VERTICES` points has the roof over its frame,
@@ -2301,16 +2303,55 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 			}
 		}
 		for triangle, i in roof_.triangles {
-			expected: [3]u32
-			for index, k in replay_array(triangles[i])[:3] {
-				value, _ := serde_json.value_as_i64(index)
-				expected[k] = u32(value)
-			}
-			if triangle != expected {
+			if expected := replay_triangle(triangles[i]); triangle != expected {
 				return testing.expectf(
 					t,
 					false,
 					"line %d (%s), triangle %d: %v, not %v",
+					line_number,
+					test,
+					i,
+					triangle,
+					expected,
+				)
+			}
+		}
+		// Only an overhanging roof has these.
+		downward := replay_array(replay_member(output, "downward"))
+		if len(roof_.downward) != len(downward) {
+			return testing.expectf(
+				t,
+				false,
+				"line %d (%s): %d of the normals, not %d, say whether they point down",
+				line_number,
+				test,
+				len(roof_.downward),
+				len(downward),
+			)
+		}
+		for down, i in roof_.downward {
+			if value, _ := downward[i].(bool); down != value {
+				return testing.expectf(t, false, "line %d (%s): normal %d points down: %t", line_number, test, i, down)
+			}
+		}
+		flat_cap := replay_array(replay_member(output, "flat_cap"))
+		if len(roof_.flat_cap) != len(flat_cap) {
+			return testing.expectf(
+				t,
+				false,
+				"line %d (%s): a flat cap of %d triangles, not %d",
+				line_number,
+				test,
+				len(roof_.flat_cap),
+				len(flat_cap),
+			)
+		}
+		for triangle, i in roof_.flat_cap {
+			if expected := replay_triangle(flat_cap[i]); triangle != expected {
+				return testing.expectf(
+					t,
+					false,
+					"line %d (%s), the flat cap's triangle %d: %v, not %v",
 					line_number,
 					test,
 					i,
@@ -2340,6 +2381,15 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	replay_float :: proc(v: serde_json.Value) -> f64 {
 		f, _ := serde_json.value_as_f64(v)
 		return f
+	}
+
+	replay_triangle :: proc(v: serde_json.Value) -> [3]u32 {
+		triangle: [3]u32
+		for index, k in replay_array(v)[:3] {
+			value, _ := serde_json.value_as_i64(index)
+			triangle[k] = u32(value)
+		}
+		return triangle
 	}
 
 	replay_point :: proc(v: serde_json.Value) -> [2]i16 {
@@ -2428,6 +2478,8 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 			outline = outline,
 			rises = slice.clone_to_dynamic(self.rises[:], allocator),
 			vertices = slice.clone_to_dynamic(self.vertices[:], allocator),
+			downward = slice.clone_to_dynamic(self.downward[:], allocator),
+			flat_cap = slice.clone_to_dynamic(self.flat_cap[:], allocator),
 			triangles = slice.clone_to_dynamic(self.triangles[:], allocator),
 			run = self.run,
 		}
@@ -2446,6 +2498,9 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 			return false
 		}
 		if len(a.vertices) != len(b.vertices) {
+			return false
+		}
+		if !slice.equal(a.downward[:], b.downward[:]) || !slice.equal(a.flat_cap[:], b.flat_cap[:]) {
 			return false
 		}
 		for i in 0 ..< len(a.vertices) {

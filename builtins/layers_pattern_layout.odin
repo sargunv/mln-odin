@@ -92,9 +92,8 @@ pattern_feature_destroy :: proc(self: ^Pattern_Feature) {
 //   `context.allocator`.
 // - `pattern_layout_spec_add_feature(S, bucket: ^B, cx, index: int, feature,
 //   geometry: ^mln_style.Tile_Feature_Geometry_Collection, patterns:
-//   ^mln_engine.Pattern_Layer_Map, tessellator: ^Tessellator)`: adds `feature`,
-//   the feature at `index`, with its `geometry` and the patterns of its layers,
-//   to `bucket`.
+//   ^mln_engine.Pattern_Layer_Map, tessellator: ^Tessellator)`: adds `feature`
+//   to `bucket` and indexes the geometry it draws for queries.
 // - `pattern_layout_spec_has_data(S, bucket: ^B) -> bool`: whether `bucket` has
 //   anything to draw.
 // - `pattern_layout_spec_record_sdf_pattern(S, bucket: ^B, layer_id: string, sdf:
@@ -408,7 +407,6 @@ pattern_layout_build_feature :: proc(
 		record_sdf_pattern(S, bucket, pattern_positions, layer_id, pattern.max)
 	}
 
-	mln_engine.build_cx_index(cx, i, geometries)
 	pattern_layout_spec_add_feature(
 		S,
 		bucket,
@@ -548,6 +546,7 @@ fill_layout_spec_add_feature :: proc(
 	tessellator: ^Tessellator,
 ) where S ==
 	Fill_Layout_Spec {
+	mln_engine.build_cx_index(cx, index, geometry)
 	fill_bucket_add_geometry(bucket, geometry, cx.parameters.tile_id.canonical, tessellator)
 	length := mln_engine.geometry_list_len(&bucket.vertices)
 	mln_engine.build_cx_populate(
@@ -695,6 +694,7 @@ line_layout_spec_add_feature :: proc(
 	tessellator: ^Tessellator,
 ) where S ==
 	Line_Layout_Spec {
+	mln_engine.build_cx_index(cx, index, geometry)
 	line_bucket_add_geometry(
 		bucket,
 		geometry.rings[:],

@@ -145,6 +145,10 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		) or_return
 		roof_height := laid_out_roof_pitch_height(&laid_out) if extrusion.roof_height < 0.0 else extrusion.roof_height
 		roof_height = support.min_num(roof_height, support.max_num(extrusion.height - extrusion.base, 0.0))
+		// At zero height an overhanging roof is its flat footprint.
+		if roof_height == 0.0 && len(laid_out.roof.downward) > 0 {
+			return 0, false
+		}
 		// The elevation of the roof `fraction` of the way up to its top.
 		elevation_at :: proc(ridge, roof_height: f64, fraction: f32) -> f64 {
 			return ridge - roof_height * (1.0 - f64(fraction))

@@ -65,7 +65,7 @@ define PITCHED_ROOFS
 define WALL_OCCLUSION
 define SHADOWS
 source define WALL_OCCLUSION
-msl vertexMain fragmentMain true 15389 abbf3954fb61e3d3
+msl vertexMain fragmentMain true 15634 0b8967497b52cb43
 PROGRAM FillExtrusionInstancedShader
 buffer 2 false drawableVector vertex All
  storage 96 FillExtrusionDrawableUBO 96
@@ -340,7 +340,7 @@ define PITCHED_ROOFS
 define WALL_OCCLUSION
 define SHADOWS
 source define WALL_OCCLUSION
-msl vertexMain fragmentMain true 13254 de0132faa8df82bd
+msl vertexMain fragmentMain true 13508 1d98792c33a2114e
 PROGRAM FillExtrusionPatternInstancedShader
 buffer 2 false drawableVector vertex All
  storage 96 FillExtrusionDrawableUBO 96

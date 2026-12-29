@@ -80,8 +80,8 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		shape: mln_style.Fill_Extrusion_Roof_Shape_Type,
 		allocator := context.allocator,
 	) -> []Radial_Step {
-		// A steep flank rounds into a shoulder, then sweeps up to the tip.
-		// Each ring is inside the previous one, even at the widest part.
+		// A clipped onion needs one height at each inset to meet the walls.
+		// Keep its profile inside the frame.
 		@(static, rodata)
 		onion := [?]Radial_Step {
 			{0.0, 0.0, 6.0},
@@ -148,7 +148,8 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 
 	// Builds the roof of `shape` over `footprint` into `surface`: a side from
 	// each edge to the top, over the middle of its frame. `false` for a polygon
-	// with holes, and for one whose edges don't all face that point.
+	// with holes, and for one whose edges don't all face that point unless the
+	// roof can overhang a recess.
 	@(private, require_results)
 	radial_build :: proc(
 		footprint: ^Footprint,
@@ -164,6 +165,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 			a, b: u32,
 		}
 
+		// Scaling a courtyard to the apex would seal it.
 		if len(footprint.ring_ends) != 1 {
 			return false
 		}
@@ -172,17 +174,26 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		frame_ := frame_of(ring, Direction_Along{}, &work.hull, &work.sorted) or_return
 		top := frame_.center
 		run := margin(edges_[:], top)
-		if run <= MIN_MARGIN {
+		if run <= MIN_MARGIN && shape != .Onion {
 			return false
+		}
+
+		roof_level_outline(surface.roof, footprint.polygon)
+		// An onion sweeps scaled copies of the outline toward the apex.
+		// Where the center is outside an edge, use the frame for the pitch.
+		surface.roof.run = run if run > MIN_MARGIN else frame_half_span(&frame_)
+		if shape == .Onion {
+			build_onion(edges_[:], top, surface)
+			return true
 		}
 
 		steps := radial_profile(shape, context.temp_allocator)
 		for edge, i in edges_ {
-			// Smooth the light across each shared spoke, except at the tip
+			// Smooth the cone across each shared spoke, except at the tip
 			// where each sector keeps its own slope.
 			face := edge_gradient(edge, top)
 			gradient_a, gradient_b := face, face
-			if shape == .Cone || shape == .Onion {
+			if shape == .Cone {
 				n := len(edges_)
 				gradient_a = (edge_gradient(edges_[(i + n - 1) % n], top) + face) * 0.5
 				gradient_b = (face + edge_gradient(edges_[(i + 1) % n], top)) * 0.5
@@ -212,8 +223,96 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 				previous = high
 			}
 		}
-		roof_level_outline(surface.roof, footprint.polygon)
-		surface.roof.run = run
 		return true
+	}
+
+	// The onion's meridian. The lower rings flare out beyond the eaves, then
+	// the shoulder turns back in, so the insets and slopes are signed. The two
+	// rings either side of the vertical tangent have finite slopes.
+	@(private = "file", rodata)
+	onion_meridian := [?]Radial_Step {
+		{0.0, 0.0, -0.82},
+		{-0.064, 0.065, -1.2},
+		{-0.110, 0.130, -1.85},
+		{-0.135, 0.195, -4.0},
+		{-0.140, 0.235, -16.0},
+		{-0.139, 0.270, 9.0},
+		{-0.120, 0.335, 2.2},
+		{-0.074, 0.402, 1.15},
+		{0.0, 0.470, 0.78},
+		{0.110, 0.545, 0.57},
+		{0.245, 0.615, 0.46},
+		{0.460, 0.705, 0.44},
+		{0.680, 0.806, 0.52},
+		{0.855, 0.904, 0.61},
+		{1.0, 1.0, 0.72},
+	}
+
+	// How fast a side rises in from its edge, with the slope 1, and whether the
+	// apex is on the outer side of that edge.
+	@(private = "file")
+	Side :: struct {
+		gradient: [2]f64,
+		reversed: bool,
+	}
+
+	// The side of an edge through `from` whose unit vector into the ring is
+	// `inward`.
+	@(private = "file", require_results)
+	side_of :: proc(from, top, inward: [2]f64) -> Side {
+		run := linalg.dot(top - from, inward)
+		return {
+			gradient = inward / math.copy_sign(support.max_num(abs(run), MIN_MARGIN), run),
+			reversed = math.sign_bit(run),
+		}
+	}
+
+	// Sweeps `onion_meridian` around the ring of `edges_` toward `top`, into
+	// `surface`. The signed distance to the edge decides which side of the bulb
+	// faces down. On a recessed edge it can be the side above the shoulder.
+	@(private = "file")
+	build_onion :: proc(edges_: []Edges_Edge, top: [2]f64, surface: ^Surface) {
+		RINGS :: len(onion_meridian)
+		count := len(edges_)
+		for edge, i in edges_ {
+			before := edges_[(i + count - 1) % count]
+			previous := side_of(before.start, top, before.inward)
+			current := side_of(edge.start, top, edge.inward)
+			tip := current if linalg.cross(edge.end - edge.start, edge.inward) > 0.0 else previous
+			// Average normals with the same vertical direction. At a turn from
+			// facing up to facing down, use the corner's bisector.
+			spoke: Side
+			if previous.reversed == current.reversed {
+				spoke = {(previous.gradient + current.gradient) * 0.5, current.reversed}
+			} else {
+				bisector, turns := glam.d_vec2_try_normalize(before.inward + edge.inward)
+				spoke = side_of(edge.start, top, bisector if turns else edge.inward)
+			}
+			for step in onion_meridian {
+				side := tip if step.fraction == 1.0 else spoke
+				surface_push_vertex(
+					surface,
+					linalg.lerp(edge.start, top, step.inset),
+					step.fraction,
+					side.gradient * step.slope,
+				)
+				append(&surface.roof.downward, (step.slope < 0.0) != side.reversed)
+			}
+		}
+		// Follow the eave's winding through the turn of the profile. Sorting
+		// each triangle in plan would turn the underside inside out.
+		for edge, i in edges_ {
+			left, right := u32(i * RINGS), u32((i + 1) % count * RINGS)
+			if linalg.cross(edge.end - edge.start, edge.inward) > 0.0 {
+				left, right = right, left
+			}
+			for step in 0 ..< u32(RINGS - 1) {
+				a, b := left + step, right + step
+				append(&surface.roof.triangles, [3]u32{a, b, b + 1})
+				if step + 2 < u32(RINGS) {
+					append(&surface.roof.triangles, [3]u32{a, b + 1, a + 1})
+				}
+			}
+		}
 	}
 }

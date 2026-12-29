@@ -52,8 +52,11 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		// after ring.
 		rises:     [dynamic]f32, // Owned.
 		vertices:  [dynamic]Surface_Vertex, // Owned.
-		// The surface's triangles, counter-clockwise in tile space, but for
-		// those that stand upright, which face both ways.
+		// Which surface normals point down. Empty for roofs without overhangs.
+		downward:  [dynamic]bool, // Owned.
+		// The flat cap of an overhanging roof, indexed into the outline.
+		flat_cap:  [dynamic][3]u32, // Owned.
+		// The surface's triangles face outwards, including under overhangs.
 		triangles: [dynamic][3]u32, // Owned.
 		// The distance in tile units that the roof rises over: its height is
 		// this times the tangent of its pitch.
@@ -68,6 +71,8 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 			outline = make([dynamic]mln_style.Geometry_Coordinates, allocator),
 			rises = make([dynamic]f32, allocator),
 			vertices = make([dynamic]Surface_Vertex, allocator),
+			downward = make([dynamic]bool, allocator),
+			flat_cap = make([dynamic][3]u32, allocator),
 			triangles = make([dynamic][3]u32, allocator),
 		}
 	}
@@ -80,6 +85,8 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		delete(self.outline)
 		delete(self.rises)
 		delete(self.vertices)
+		delete(self.downward)
+		delete(self.flat_cap)
 		delete(self.triangles)
 		self^ = {}
 	}
@@ -129,6 +136,8 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		}
 		clear(&self.rises)
 		clear(&self.vertices)
+		clear(&self.downward)
+		clear(&self.flat_cap)
 		clear(&self.triangles)
 		self.run = 0.0
 	}
@@ -235,7 +244,13 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		if !roof_scratch_build(&tessellator.roof, polygon, shape, direction, tessellator) {
 			return nil
 		}
-		return &tessellator.roof.roof
+		roof := &tessellator.roof.roof
+		if len(roof.downward) > 0 {
+			for triangle in tessellator_triangulate(tessellator, polygon) {
+				append(&roof.flat_cap, triangle.xzy)
+			}
+		}
+		return roof
 	}
 
 	// What building a roof keeps for the next: the roof, which `roof_build`
