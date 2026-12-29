@@ -15,7 +15,8 @@ import "core:testing"
 import mln_style "mln:style"
 import "mln:support"
 import "mln:support/testkit"
-import "mln:sys/platform"
+// feature: sqlite-cache
+@(require) import "mln:sys/platform"
 import httpmock "mln:third_party/httpmock"
 import mln_wire "mln:wire"
 

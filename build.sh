@@ -234,9 +234,9 @@ DIAG="-error-pos-style:unix -terse-errors -max-error-count:10000"
 # Metal, tools/bench its `bench`.
 # tools/wgsl_test compiles the programs' WGSL and the tests of backends/d3d12 their
 # HLSL and of backends/gl their GLSL ES, those of the conformance layer types too, which
-# other builds for this system leave out. The tests of the Vulkan modules read them and
-# the GLSL that they compile from, and tools/spirv compiles them, so it doesn't load
-# those that are there.
+# other builds for this system leave out. The tests of the Vulkan modules, those layer
+# types' too, read them and the GLSL that they compile from, and tools/spirv compiles
+# them, so it doesn't load those that are there.
 # Every command that checks, tests or builds the package passes them.
 package_defines() {
 	apple=""
@@ -257,7 +257,8 @@ package_defines() {
 	backends/d3d12/tests/unit) echo "MLN_GFX_HLSL=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
 	backends/gl) echo "MLN_GFX_GLSL_ES=true" ;;
 	backends/gl/tests/*) echo "MLN_GFX_GLSL_ES=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
-	backends/glsl/tests/* | backends/vulkan/tests/*) echo "MLN_GFX_GLSL=true MLN_GFX_SPIRV=true" ;;
+	backends/glsl/tests/*) echo "MLN_GFX_GLSL=true MLN_GFX_SPIRV=true" ;;
+	backends/vulkan/tests/*) echo "MLN_GFX_GLSL=true MLN_GFX_SPIRV=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
 	tools/spirv) echo "MLN_GFX_GLSL=true MLN_GFX_GLSL_ES=true MLN_GFX_SPIRV=false MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
 	esac
 }
