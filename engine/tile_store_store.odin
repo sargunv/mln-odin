@@ -1,7 +1,9 @@
 package mln_engine
 
 import "base:runtime"
+import "core:container/queue"
 import "core:strings"
+import "core:time"
 import mln_style "mln:style"
 import "mln:support"
 
@@ -38,6 +40,46 @@ resolved_aux_tiles_destroy :: proc(tiles: ^[dynamic]Resolved_Aux_Tile) {
 	support.destroy_all(tiles[:], resolved_aux_tile_destroy)
 	delete(tiles^)
 	tiles^ = nil
+}
+
+// What the replies that a frame takes in while the map moves may cost, of which it
+// takes one at least: the time to decode them and show their tiles, and their upload
+// units (`Tile_Update.upload_units`).
+@(private = "file")
+INGEST_TIME :: 2 * time.Millisecond
+@(private = "file")
+INGEST_UPLOAD_UNITS :: 32
+
+// What of a frame's budget for replies is spent.
+@(private)
+Ingest_Budget :: struct {
+	// Whether there is one. Otherwise every reply is taken as it arrives.
+	enabled:          bool,
+	replies:          int,
+	upload_units:     int,
+	elapsed:          time.Duration,
+	// Whether an update took replies with it. The next one has a new budget, as no
+	// frame may come of an update.
+	used_in_update:   bool,
+	// Whether the store reported the replies that are left as a change.
+	notified_backlog: bool,
+}
+
+// Makes the budget whole again: a frame ended, or an update that no frame came of.
+@(private)
+ingest_budget_reset :: proc(self: ^Ingest_Budget) {
+	self^ = {
+		enabled = self.enabled,
+	}
+}
+
+@(private = "file", require_results)
+ingest_budget_is_exhausted :: proc(self: ^Ingest_Budget) -> bool {
+	return(
+		self.enabled &&
+		self.replies > 0 &&
+		(self.elapsed >= INGEST_TIME || self.upload_units >= INGEST_UPLOAD_UNITS) \
+	)
 }
 
 // What the store reports to the renderer. An event owns what it holds, from the
@@ -421,15 +463,19 @@ find :: proc(sources: ^map[Source_Key]Source_Tiles, key: Job_Tile_Key) -> (sourc
 Tile_Store :: struct {
 	// The interface through which a placement reads the buckets of the tiles'
 	// layouts.
-	laid_buckets:  Laid_Buckets,
-	sources:       map[Source_Key]Source_Tiles, // Owned.
+	laid_buckets:    Laid_Buckets,
+	sources:         map[Source_Key]Source_Tiles, // Owned.
 	// The sources in the style's order, which orders the tiles' jobs within
 	// a load order.
-	order:         [dynamic]Source_Key, // Owned.
-	next_source:   u64,
-	cache_enabled: bool,
-	inbox:         Inbox, // Owned.
-	ctx:           Store_Context, // Owned.
+	order:           [dynamic]Source_Key, // Owned.
+	next_source:     u64,
+	cache_enabled:   bool,
+	inbox:           Inbox, // Owned.
+	// The replies to tiles' jobs that no frame had the budget for yet, in the
+	// order they came.
+	pending_replies: queue.Queue(Tile_Event_Reply), // Owned, with the bodies.
+	ingest_budget:   Ingest_Budget,
+	ctx:             Store_Context, // Owned.
 }
 
 // A store whose jobs run on `workers`, which frees on `pool` and calls `wake`
@@ -461,12 +507,15 @@ tile_store_make :: proc(
 		resource_events = make([dynamic]Renderer_Event, allocator),
 		allocator       = allocator,
 	}
+	pending_replies: queue.Queue(Tile_Event_Reply)
+	queue.init(&pending_replies, 0, allocator)
 	return {
 		laid_buckets = {vtable = &tile_store_laid_buckets_vtable},
 		sources = make(map[Source_Key]Source_Tiles, allocator),
 		order = make([dynamic]Source_Key, allocator),
 		cache_enabled = true,
 		inbox = inbox,
+		pending_replies = pending_replies,
 		ctx = ctx,
 	}
 }
@@ -481,6 +530,11 @@ tile_store_destroy :: proc(self: ^Tile_Store) {
 	delete(self.sources)
 	delete(self.order)
 	inbox_destroy(&self.inbox)
+	for reply in queue.pop_front_safe(&self.pending_replies) {
+		reply := reply
+		reply_body_destroy(&reply.body)
+	}
+	queue.destroy(&self.pending_replies)
 	store_context_destroy(&self.ctx)
 	self^ = {}
 }
@@ -509,6 +563,7 @@ tile_store_set_file_source :: proc(self: ^Tile_Store, file_source: ^File_Source)
 // ownership of `workers`.
 @(private)
 tile_store_set_workers :: proc(self: ^Tile_Store, workers: ^Tile_Workers) {
+	tile_store_drop_pending_replies(self)
 	jobs_set_workers(&self.ctx.jobs, workers, &self.ctx.inbox)
 	layer_resource_store_workers_replaced(&self.ctx.layer_resources)
 	for _, &source in self.sources {
@@ -551,6 +606,7 @@ tile_store_remove_source :: proc(self: ^Tile_Store, key: Source_Key) {
 
 @(private)
 tile_store_clear :: proc(self: ^Tile_Store) {
+	tile_store_drop_pending_replies(self)
 	order := take_all(&self.order)
 	defer delete(order)
 	for key in order {
@@ -597,13 +653,54 @@ tile_store_take_resource_events :: proc(self: ^Tile_Store) -> [dynamic]Renderer_
 	return take_all(&self.ctx.resource_events)
 }
 
-// Takes in what arrived for the tiles.
+// Begins to take in the replies of an update: with the budget of a frame if
+// `budgeted`, of which `tile_store_receive` calls since the last frame spent some, and
+// else all of them.
+@(private)
+tile_store_begin_update_ingest :: proc(self: ^Tile_Store, budgeted: bool) {
+	self.ingest_budget.enabled = budgeted
+	if !budgeted || self.ingest_budget.used_in_update {
+		ingest_budget_reset(&self.ingest_budget)
+	}
+}
+
+// Whether there are replies that wait for a frame's budget.
+@(private, require_results)
+tile_store_has_pending_replies :: proc(self: ^Tile_Store) -> bool {
+	return queue.len(self.pending_replies) > 0
+}
+
+@(private = "file")
+tile_store_drop_pending_replies :: proc(self: ^Tile_Store) {
+	for reply in queue.pop_front_safe(&self.pending_replies) {
+		reply := reply
+		jobs_replied(&self.ctx.jobs, &reply.id, reply.times)
+		destroy_on_workers(&self.ctx.pool, reply.body, reply_body_destroy)
+	}
+}
+
+// Takes in what arrived for the tiles, as far as the budget for their replies goes.
 @(private)
 tile_store_receive :: proc(self: ^Tile_Store) {
 	glyph_store_update(&self.ctx.glyphs)
 	store_context_collect_resource_events(&self.ctx)
 	for event in inbox_next(&self.inbox) {
 		tile_store_take(self, event)
+	}
+	for !ingest_budget_is_exhausted(&self.ingest_budget) {
+		reply := queue.pop_front_safe(&self.pending_replies) or_break
+		tile_store_take_tile_reply(self, reply, self.ingest_budget.enabled)
+	}
+	if tile_store_has_pending_replies(self) && !self.ingest_budget.notified_backlog {
+		self.ingest_budget.notified_backlog = true
+		changed := false
+		for event in self.ctx.events {
+			_, is_change := event.(Store_Event_Changed)
+			changed ||= is_change
+		}
+		if !changed {
+			store_context_changed(&self.ctx)
+		}
 	}
 	layer_resource_store_sweep(&self.ctx.layer_resources)
 	tile_store_glyphs_recovered(self)
@@ -665,7 +762,18 @@ tile_store_take :: proc(self: ^Tile_Store, event: Tile_Event) {
 			}
 		}
 	case Tile_Event_Reply:
-		tile_store_take_reply(self, &event)
+		reply := event
+		event.body = {}
+		switch id in reply.id {
+		case Job_Id_Tile:
+			if reply_body_is_failure(reply.body) {
+				tile_store_take_tile_reply(self, reply, false)
+			} else {
+				queue.push_back(&self.pending_replies, reply)
+			}
+		case u64:
+			tile_store_take_resource_reply(self, id, reply)
+		}
 	case Tile_Workers_Lane:
 		jobs_lost(&self.ctx.jobs, event)
 		layer_resource_store_lane_lost(&self.ctx.layer_resources, event)
@@ -704,44 +812,68 @@ tile_store_take :: proc(self: ^Tile_Store, event: Tile_Event) {
 	}
 }
 
-// Applies a job's reply. Takes the reply's body out of `event`.
+@(private = "file", require_results)
+reply_body_is_failure :: proc(body: Reply_Body) -> bool {
+	result, decoded := body.(^Job_Result)
+	if !decoded || result == nil {
+		return false
+	}
+	_, failed := result.(Job_Result_Failed)
+	return failed
+}
+
+// Applies the reply to a tile's job, whose cost the budget counts if `budgeted`. Takes
+// ownership of `reply`.
 @(private = "file")
-tile_store_take_reply :: proc(self: ^Tile_Store, event: ^Tile_Event_Reply) {
-	body := event.body
-	event.body = {}
-	if !jobs_replied(&self.ctx.jobs, &event.id, event.times) {
-		destroy_on_workers(&self.ctx.pool, body, reply_body_destroy)
+tile_store_take_tile_reply :: proc(self: ^Tile_Store, reply: Tile_Event_Reply, budgeted: bool) {
+	reply := reply
+	id, is_tile := job_id_tile(reply.id)
+	if !jobs_replied(&self.ctx.jobs, &reply.id, reply.times) || !is_tile {
+		destroy_on_workers(&self.ctx.pool, reply.body, reply_body_destroy)
 		return
 	}
-	switch id in event.id {
-	case Job_Id_Tile:
-		source, asked := find(&self.sources, id.tile)
-		job := pipeline_in_flight(&asked.pipeline) if asked != nil else nil
-		if job == nil || job.id != event.id {
-			destroy_on_workers(&self.ctx.pool, body, reply_body_destroy)
-			return
-		}
-		in_cover := source_tiles_is_in_cover(source, id.tile.id)
-		tile, updates := source_tiles_begin_update(source, id.tile.id, &self.ctx)
-		if !updates {
-			reply_body_destroy(&body)
-			return
-		}
-		defer source_tiles_end_update(source, &tile)
-		tile_update_apply_reply(&tile, event.lane, event.id, body)
-		if in_cover && !pipeline_is_active(&tile.tile.pipeline) {
-			tile_update_refresh_if_stale(&tile)
-		}
-	case u64:
-		result, decoded := jobs_decode(&self.ctx.jobs, event.lane, body, self.ctx.allocator)
-		if !decoded {
-			return
-		}
-		settled := layer_resource_store_take_decoded(&self.ctx.layer_resources, id, result)
-		store_context_collect_resource_events(&self.ctx)
-		if settled {
-			store_context_changed(&self.ctx)
-		}
+	source, asked := find(&self.sources, id)
+	job := pipeline_in_flight(&asked.pipeline) if asked != nil else nil
+	if job == nil || job.id != reply.id {
+		destroy_on_workers(&self.ctx.pool, reply.body, reply_body_destroy)
+		return
+	}
+	in_cover := source_tiles_is_in_cover(source, id.id)
+	started := mln_style.clock_now(nil) if budgeted else time.Tick{}
+	tile, updates := source_tiles_begin_update(source, id.id, &self.ctx)
+	if !updates {
+		reply_body_destroy(&reply.body)
+		return
+	}
+	tile_update_apply_reply(&tile, reply.lane, reply.id, reply.body)
+	if in_cover && !pipeline_is_active(&tile.tile.pipeline) {
+		tile_update_refresh_if_stale(&tile)
+	}
+	source_tiles_end_update(source, &tile)
+	if budgeted {
+		budget := &self.ingest_budget
+		budget.replies += 1
+		budget.elapsed += time.tick_diff(started, mln_style.clock_now(nil))
+		budget.upload_units += tile.upload_units
+	}
+}
+
+// Applies the reply to the layer resource store's job `id`. Takes ownership of `reply`.
+@(private = "file")
+tile_store_take_resource_reply :: proc(self: ^Tile_Store, id: u64, reply: Tile_Event_Reply) {
+	reply := reply
+	if !jobs_replied(&self.ctx.jobs, &reply.id, reply.times) {
+		destroy_on_workers(&self.ctx.pool, reply.body, reply_body_destroy)
+		return
+	}
+	result, decoded := jobs_decode(&self.ctx.jobs, reply.lane, reply.body, self.ctx.allocator)
+	if !decoded {
+		return
+	}
+	settled := layer_resource_store_take_decoded(&self.ctx.layer_resources, id, result)
+	store_context_collect_resource_events(&self.ctx)
+	if settled {
+		store_context_changed(&self.ctx)
 	}
 }
 
@@ -1075,7 +1207,7 @@ tile_store_dump_debug_logs :: proc(self: ^Tile_Store) {
 when ODIN_TEST {
 	@(private, require_results)
 	tile_store_is_idle :: proc(self: ^Tile_Store) -> bool {
-		return jobs_is_idle(&self.ctx.jobs)
+		return jobs_is_idle(&self.ctx.jobs) && !tile_store_has_pending_replies(self)
 	}
 }
 

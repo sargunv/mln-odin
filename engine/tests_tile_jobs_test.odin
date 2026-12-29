@@ -1510,6 +1510,74 @@ raster_size :: proc(tiles: ^One_Tile, x: u32) -> Maybe(mln_style.Size) {
 	return raster_image_size(&raster.image)
 }
 
+// While the map moves, a frame takes in at least one of the replies that came and
+// no more than its budget has room for, four images, and the frames after it take the
+// rest. Without a budget every reply applies at once.
+@(test)
+port__tile_jobs_test__a_frame_takes_in_the_replies_of_its_budget :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	threads := pool()
+	defer pool_destroy(&threads)
+	pool_ := task_group_make(&threads)
+	defer task_group_destroy(&pool_)
+	ids: [6]Data_Tile_ID
+	for &id, i in ids {
+		id = data_tile_id_from_zxy(3, u32(i), 0)
+	}
+	store := tile_store(&pool_, inline_workers_create())
+	tiles := one_tile_make(store, .Raster, ids[0], .Continuous)
+	defer one_tile_destroy(&tiles)
+	for id in ids[1:] {
+		one_tile_add(&tiles, id)
+	}
+	// Starts the decodes of new images, whose replies come at once.
+	decode :: proc(tiles: ^One_Tile, ids: []Data_Tile_ID, size: u32) {
+		for id in ids {
+			one_tile_set_image(tiles, id, png_(size, size))
+		}
+		tile_store_drive(&tiles.store)
+	}
+	shown :: proc(tiles: ^One_Tile, ids: []Data_Tile_ID, size: u32) -> (count: int) {
+		for id in ids {
+			contents := tile_contents(one_tile_tile_at(tiles, id))
+			if contents == nil {
+				continue
+			}
+			raster := (&contents.(Raster_Contents)) or_continue
+			count += int(raster_image_size(&raster.image) == mln_style.Size{size, size})
+		}
+		return count
+	}
+
+	decode(&tiles, ids[:], 8)
+	tile_store_begin_update_ingest(&tiles.store, true)
+	tile_store_receive(&tiles.store)
+	first := shown(&tiles, ids[:], 8)
+	testing.expectf(t, 1 <= first && first <= 4, "%d images in the first frame", first)
+	testing.expect(t, tile_store_has_pending_replies(&tiles.store))
+	tile_store_receive(&tiles.store)
+	testing.expect_value(t, shown(&tiles, ids[:], 8), first)
+	for frames := 1; tile_store_has_pending_replies(&tiles.store); frames += 1 {
+		if !testing.expect(t, frames < len(ids), "each frame takes one at least") {
+			return
+		}
+		ingest_budget_reset(&tiles.store.ingest_budget)
+		tile_store_receive(&tiles.store)
+	}
+	testing.expect_value(t, shown(&tiles, ids[:], 8), len(ids))
+
+	decode(&tiles, ids[:], 16)
+	tile_store_begin_update_ingest(&tiles.store, false)
+	tile_store_receive(&tiles.store)
+	testing.expect_value(t, shown(&tiles, ids[:], 16), len(ids))
+
+	// The store frees the replies that are left when it ends.
+	decode(&tiles, ids[:], 8)
+	tile_store_begin_update_ingest(&tiles.store, true)
+	tile_store_receive(&tiles.store)
+	testing.expect(t, tile_store_has_pending_replies(&tiles.store))
+}
+
 // Decodes come back in any order: each tile takes only the reply of its
 // current generation, and one whose data changed while it decoded decodes
 // its newest data next and never shows the stale image.

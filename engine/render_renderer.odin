@@ -443,6 +443,7 @@ renderer_finish_frame :: proc(
 	if frame.still_image != 0 {
 		render_orchestrator_wait_for_destroys(&self.orchestrator)
 	}
+	ingest_budget_reset(&self.orchestrator.tile_store.ingest_budget)
 	encoder_finish(
 		&self.encoder,
 		gpu,

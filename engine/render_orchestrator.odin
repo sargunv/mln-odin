@@ -100,6 +100,9 @@ Render_Orchestrator :: struct {
 	// The center's longitude at the last update, which tells a wrap jump.
 	longitude:                  f32,
 	tile_cache_enabled:         bool,
+	// Whether a frame of the current style was complete, after which the tiles'
+	// replies have a budget in each frame.
+	initial_load_complete:      bool,
 	filtered_layers_for_source: [dynamic]^Erased_Evaluated_Layer, // Owned; each Strong.
 	// The indexes in `layers` of each source's layers, by the source's
 	// place in `sources_by_id`, as the last update sorted them out.
@@ -295,6 +298,8 @@ render_orchestrator_update :: proc(
 	tile_projections_destroy(&frame.transform.tile_projections)
 	frame.transform.tile_projections = self.tile_projections
 	self.tile_projections = tile_projections_default(self.allocator)
+	last_camera, had_camera := self.last_camera.?
+	camera_changed := had_camera && last_camera != view_camera_context(&update_parameters.view)
 	clock := render_orchestrator_advance_clock(self, update_parameters)
 	defer style_frame_clock_destroy(&clock)
 	style := &update_parameters.style.style
@@ -305,7 +310,13 @@ render_orchestrator_update :: proc(
 
 	// What arrived for the tiles before the sources update, so that a
 	// tile laid out since the last update renders in this one.
+	budget_ingest :=
+		clock.continuous &&
+		update_parameters.still_image == 0 &&
+		(self.initial_load_complete || update_parameters.camera_moving || camera_changed)
+	tile_store_begin_update_ingest(&self.tile_store, budget_ingest)
 	render_orchestrator_receive_tiles(self)
+	self.tile_store.ingest_budget.used_in_update = true
 
 	render_orchestrator_update_light_and_sky(self, style, &clock)
 	frame.light = mln_style.light_properties_clone(&self.render_light.evaluated)
@@ -482,9 +493,13 @@ render_orchestrator_update :: proc(
 	frame.loaded =
 		update_parameters.style_loaded &&
 		!answered &&
+		!tile_store_has_pending_replies(&self.tile_store) &&
 		grounded &&
 		paint_resources_settled &&
 		render_orchestrator_is_loaded(self)
+	if frame.loaded {
+		self.initial_load_complete = true
+	}
 	if !clock.continuous && !frame.loaded {
 		render_frame_destroy(&frame)
 		return {}, false
@@ -577,6 +592,7 @@ render_orchestrator_clear_data :: proc(self: ^Render_Orchestrator) {
 	style := self.style
 	self.style = nil
 	support.arc_release(style)
+	self.initial_load_complete = false
 	clear_sources_by_id(self)
 	routing_destroy(&self.routing)
 	transform_planning_destroy(&self.transform_plan)

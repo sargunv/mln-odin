@@ -1234,7 +1234,8 @@ render_orchestrator_place :: proc(
 	frame.placement_changed = placed.changed
 	frame.symbol_fade_change = placed.fade
 	if update_parameters.mode == .Continuous {
-		if render_orchestrator_has_transitions(self, update_parameters.time_point) {
+		if render_orchestrator_has_transitions(self, update_parameters.time_point) ||
+		   tile_store_has_pending_replies(&self.tile_store) {
 			frame.repaint = Repaint_Now{}
 		} else {
 			placement_repaint: Repaint = Repaint_Idle{}

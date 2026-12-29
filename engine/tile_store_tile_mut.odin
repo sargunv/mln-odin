@@ -16,14 +16,21 @@ import mln_wire "mln:wire"
 // stack by `tile_update_make`; never stored past it.
 @(private)
 Tile_Update :: struct {
-	source:     ^Source_Info, // Borrowed: valid for the transition.
-	tile:       ^Tile, // Borrowed: valid for the transition.
-	store:      ^Store_Context, // Borrowed: valid for the transition.
+	source:       ^Source_Info, // Borrowed: valid for the transition.
+	tile:         ^Tile, // Borrowed: valid for the transition.
+	store:        ^Store_Context, // Borrowed: valid for the transition.
 	// Whether the tile's pipeline was active when its parse events last said so.
-	was_active: bool,
+	was_active:   bool,
 	// The tile showed new contents.
-	installed:  bool,
+	installed:    bool,
+	// About how much the contents shown during the transition have to upload to the
+	// GPU: a geometry tile's buckets, or `RASTER_UPLOAD_UNITS`.
+	upload_units: int,
 }
+
+// The upload units of one decoded raster or DEM tile.
+@(private = "file")
+RASTER_UPLOAD_UNITS :: 8
 
 // Begins a transition of `tile`. End it with `tile_update_report`, after which
 // `installed` says whether the tile showed new contents.
@@ -739,7 +746,15 @@ tile_update_report :: proc(self: ^Tile_Update) {
 tile_update_install :: proc(self: ^Tile_Update, contents: Maybe(Contents)) {
 	contents := contents
 	shown: Maybe(Shown)
+	upload_units := 0
 	if contents, ok := &contents.?; ok {
+		switch data in contents {
+		case ^Geometry_Contents:
+			upload_units = len(data.result.layer_render_data.buckets)
+		case Contents_Empty:
+		case Raster_Contents, Dem_Contents:
+			upload_units = RASTER_UPLOAD_UNITS
+		}
 		store_context_hold_contents_resources(self.store, contents)
 		version: u64
 		if geometry := contents_geometry(contents); geometry != nil {
@@ -764,6 +779,7 @@ tile_update_install :: proc(self: ^Tile_Update, contents: Maybe(Contents)) {
 	tile_update_action(self, .End_Parse)
 	self.was_active = pipeline_is_active(&self.tile.pipeline)
 	self.installed = true
+	self.upload_units += upload_units
 	store_context_changed(self.store)
 }
 
