@@ -924,7 +924,7 @@ port__storage__network_monitor__the_first_path_is_no_change :: proc(t: ^testing.
 		sync.cond_broadcast(&first.observed)
 	})
 	monitor := network_monitor_start(callback, context.allocator)
-	when ODIN_OS == .Darwin {
+	when ODIN_OS == .Darwin || ODIN_OS == .Linux {
 		if !testing.expect(t, monitor != nil) {
 			return
 		}

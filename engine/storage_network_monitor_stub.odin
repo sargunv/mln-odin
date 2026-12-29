@@ -1,5 +1,6 @@
 #+build !darwin
 #+build !js
+#+build !linux
 package mln_engine
 
 // The network monitor of a platform without one.
