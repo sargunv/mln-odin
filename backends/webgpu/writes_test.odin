@@ -1,3 +1,5 @@
+#+test
+#+private file
 package mln_backends_webgpu
 
 import "core:slice"

@@ -931,6 +931,7 @@
       "support/testkit",
       "sys/darwin",
       "sys/platform",
+      "sys/web",
       "third_party/earcut",
       "third_party/fast_mvt",
       "third_party/geo_index",
@@ -1419,6 +1420,12 @@
     "kind": "tool",
     "layer": 8,
     "depends_on": ["engine", "facade", "style", "support", "wire"]
+  },
+  {
+    "dir": "tools/webgpu_test",
+    "kind": "tool",
+    "layer": 8,
+    "depends_on": ["backends/webgpu", "builtins", "engine", "gfx", "support", "sys/web"]
   },
   {
     "dir": "backends/gl/tests/unit",

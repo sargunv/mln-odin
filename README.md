@@ -103,6 +103,7 @@ names the directory `engine`. Each Rust crate is one package.
 | `tools/spirv`                                        | `tools/spirv`                                | The generator of the programs' Vulkan modules                                                                                                             |
 | `tools/wgsl_test`                                    | none                                         | The compilation of every shader's WGSL in a browser                                                                                                       |
 | `tools/wasm_test`                                    | none                                         | The engine as a WebAssembly module, and its checks in Node.js and a browser                                                                               |
+| `tools/webgpu_test`                                  | none                                         | The WebGPU backend's checks as a WebAssembly module, which run in a browser                                                                               |
 | `tools/image_diff`                                   | `tools/image-diff`                           | The render tests' image comparison                                                                                                                        |
 | `tools/bench`, `tools/bench_snapshot`                | `tools/bench`, `tools/bench-snapshot`        | The benchmarks, and the maker of their map data                                                                                                           |
 | `tools/c_abi_gen`, `style_codegen`, `unicode_tables` | the crates of the same names                 | Generators, below                                                                                                                                         |
@@ -217,6 +218,7 @@ has. Its Python is `python3` there too.
 | `mise run c-abi-test`                    | Rust's C ABI suite against this C library                                              |
 | `mise run wgsl-test`                     | Compiles every shader's WGSL in a headless Chrome's WebGPU                             |
 | `mise run wasm-test`                     | Runs the engine as a WebAssembly module, in Node.js and in a headless Chrome's worker  |
+| `mise run webgpu-test`                   | Runs the WebGPU backend's conformance checks in a headless Chrome's worker             |
 | `mise run wasm tools/wasm_test`          | Builds such a module and prints its sizes; `--release` optimizes it with `wasm-opt`    |
 | `mise run bench -- --filter <scenario>`  | The benchmarks; `--compare <ref>` compares this tree with another commit               |
 | `mise run gate`                          | Every check above but the benchmarks, against Rust's outcomes                          |

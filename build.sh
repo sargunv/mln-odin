@@ -45,6 +45,7 @@
 #   wgsl-test [--filter <part of a program's name>]
 #                                  compile the shaders' WGSL in Chrome, below
 #   wasm-test [--release]          run the engine as a WebAssembly module, below
+#   webgpu-test [--release]        run the WebGPU backend's checks in Chrome, below
 #   bench --build [--layout-probe] build tools/bench and print its path
 #   bench [--layout-probe] [--compare <ref>] [arguments]
 #                                  build it, then run its `run` (or `compare`)
@@ -53,9 +54,9 @@
 # gate runs, whatever fails on the way: check, check-features, gen --check, lint,
 # fmt --check, test, test --gated, parity --complete, and expression-test,
 # render-test and c-abi-test, each compared test by test with the Rust renderer's
-# outcomes, and wgsl-test, which it skips where there is no Chrome, and wasm-test, which
-# it skips where there is no Node.js or no wasm-ld. The outcomes are macOS's, so another
-# system skips parity and the comparisons. It draws on Metal and builds into
+# outcomes, and wgsl-test, which it skips where there is no Chrome, wasm-test, which it
+# skips where there is no Node.js or no wasm-ld, and webgpu-test, which needs all three.
+# The outcomes are macOS's, so another system skips parity and the comparisons. It draws on Metal and builds into
 # <out>/gate, where nothing but another gate writes, with each step's
 # output in <out>/gate/logs/<step>.log and the test reports, made anew, in
 # <out>/gate/reports. It also fails when a file of the collection changes meanwhile,
@@ -118,6 +119,11 @@
 # wasm-test builds tools/wasm_test and runs its checks in Node.js 22 or later (MLN_NODE
 # names its program), then in a Web Worker of the headless Chrome that wgsl-test would
 # use, which it skips where there is none.
+#
+# webgpu-test builds tools/webgpu_test and runs its checks in a Web Worker of that
+# Chrome, on its WebGPU: the conformance checks that the other backends' tests run, and
+# that a backend lets go of every JavaScript value. The browser must have JavaScript
+# Promise Integration, as Chrome does from version 137, for the checks that wait.
 #
 # A package is a directory under the collection holding .odin files (dot
 # directories, testdata/, target/ and upstream/ are skipped), named by its path
@@ -200,6 +206,7 @@ package_defines() {
 	tools/render_test | tools/render_test/*) echo "MLN_TESTING=true MLN_ENGINE_VULKAN=true MLN_GFX_SPIRV=true" ;;
 	tools/bench) echo "MLN_BENCH=true" ;;
 	tools/wgsl_test | tools/wgsl_test/*) echo "MLN_GFX_WGSL=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
+	tools/webgpu_test) echo "MLN_TESTING=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
 	backends/d3d12/tests/unit) echo "MLN_GFX_HLSL=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
 	backends/gl | backends/gl/tests/*) echo "MLN_GFX_GLSL_ES=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
 	backends/glsl/tests/* | backends/vulkan/tests/*) echo "MLN_GFX_GLSL=true MLN_GFX_SPIRV=true" ;;
@@ -1449,6 +1456,18 @@ cmd_wasm_test() {
 	fi
 }
 
+# `webgpu-test [--release]` (the head of this file says more).
+cmd_webgpu_test() {
+	node=${MLN_NODE:-node}
+	command -v "$node" >/dev/null 2>&1 || not_available webgpu-test "$NO_NODE"
+	if ! chrome=$(find_chrome); then
+		[ -z "${MLN_CHROME:-}" ] || exit 1
+		not_available webgpu-test "$NO_CHROME"
+	fi
+	cmd_wasm tools/webgpu_test "$@"
+	"$node" "$COLL/tools/webgpu_test/chrome.js" "$chrome" "$BUILT"
+}
+
 # ---------------------------------------------------------------------------
 # fmt
 
@@ -2031,10 +2050,17 @@ cmd_gate() {
 	fi
 	if ! command -v "${MLN_NODE:-node}" >/dev/null 2>&1; then
 		gate_skip wasm-test "$NO_NODE"
+		gate_skip webgpu-test "$NO_NODE"
 	elif [ -z "${MLN_WASM_LD:-}" ] && ! find_wasm_ld >/dev/null; then
 		gate_skip wasm-test "$NO_WASM_LD"
+		gate_skip webgpu-test "$NO_WASM_LD"
 	else
 		gate_step "wasm-test" wasm-test
+		if [ -n "${MLN_CHROME:-}" ] || find_chrome >/dev/null; then
+			gate_step "webgpu-test" webgpu-test
+		else
+			gate_skip webgpu-test "$NO_CHROME"
+		fi
 	fi
 	tree_files >"$T/tree.after"
 	if ! diff "$T/tree.before" "$T/tree.after" >"$gate/logs/tree.log"; then
@@ -2073,6 +2099,7 @@ c-abi-test) cmd_c_abi_test "$@" ;;
 wgsl-test) cmd_wgsl_test "$@" ;;
 wasm) cmd_wasm "$@" ;;
 wasm-test) cmd_wasm_test "$@" ;;
+webgpu-test) cmd_webgpu_test "$@" ;;
 bench) cmd_bench "$@" ;;
 packages) all_packages ;;
 __bench-harness) need_odin && bench_harness_id ;;

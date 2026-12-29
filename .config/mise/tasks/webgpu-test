@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+#MISE description="Run the WebGPU backend's checks in a Web Worker of a headless Chrome"
+#USAGE flag "--release" help="Test the optimized module"
+# MLN_CHROME names the browser; without it, one that is installed is used.
+set -euo pipefail
+args=()
+if [[ ${usage_release:-false} == true ]]; then
+    args+=(--release)
+fi
+exec sh build.sh webgpu-test ${args[@]+"${args[@]}"}

@@ -3,7 +3,8 @@
 #MISE depends=["deps:style-spec"]
 # build.sh gate: check, check-features, gen --check, lint, fmt --check, test,
 # test --gated, parity --complete, expression-test, render-test, c-abi-test,
-# wgsl-test and wasm-test, the last two where what they need is installed.
+# wgsl-test, wasm-test and webgpu-test, the last three where what they need is
+# installed.
 # Every step runs, whatever fails before it, with its output in
 # target/gate/logs/<step>.log. The task fails when a step does, or when a
 # file that the steps read changes meanwhile.

@@ -383,7 +383,7 @@ web_gpu_begin_pass :: proc(gpu: ^mln_gfx.Gpu, desc: ^mln_gfx.Pass_Desc) -> mln_g
 // Replaces the transient `texture` with one that passes can store and load, as a
 // composite does that suspends the main pass. The passes before discarded what
 // they drew, so there is nothing to copy.
-@(private = "file")
+@(private)
 web_gpu_give_memory :: proc(self: ^Web_Gpu, texture: ^Texture) {
 	append(&self.deferred, texture.texture)
 	web.object_destroy(&texture.view)

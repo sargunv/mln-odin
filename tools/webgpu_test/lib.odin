@@ -1,0 +1,8 @@
+// Package webgpu_test is the WebGPU backend's checks as a WebAssembly module,
+// which `build.sh webgpu-test` runs in a Web Worker of a headless Chrome: the
+// conformance checks of `mln_builtins`, and what a backend's own tests check
+// elsewhere. worker.js runs them through what main_js.odin exports.
+//
+// A check reads texels back in one call, which a browser's event loop answers on a
+// later turn: the module suspends its call for it (JavaScript Promise Integration).
+package mln_tools_webgpu_test
