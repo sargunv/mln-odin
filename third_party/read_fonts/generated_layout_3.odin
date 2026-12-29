@@ -113,12 +113,12 @@ device_start_size_byte_range :: proc(self: ^Device) -> Range(int) {
 
 device_end_size_byte_range :: proc(self: ^Device) -> Range(int) {
 	start := device_start_size_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 device_delta_format_byte_range :: proc(self: ^Device) -> Range(int) {
 	start := device_end_size_byte_range(self).end
-	return {start, start + size_of(Delta_Format)}
+	return {start, usize_saturating_add(start, size_of(Delta_Format))}
 }
 
 device_delta_value_byte_range :: proc(self: ^Device) -> Range(int) {
@@ -126,7 +126,10 @@ device_delta_value_byte_range :: proc(self: ^Device) -> Range(int) {
 	start_size := device_start_size(self)
 	end_size := device_end_size(self)
 	start := device_delta_format_byte_range(self).end
-	end := start + usize_saturating_mul(delta_format_value_count(delta_format, start_size, end_size), size_of(u16))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(delta_format_value_count(delta_format, start_size, end_size), size_of(u16)),
+	)
 	return {start, end}
 }
 
@@ -198,12 +201,12 @@ variation_index_delta_set_outer_index_byte_range :: proc(self: ^Variation_Index)
 
 variation_index_delta_set_inner_index_byte_range :: proc(self: ^Variation_Index) -> Range(int) {
 	start := variation_index_delta_set_outer_index_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 variation_index_delta_format_byte_range :: proc(self: ^Variation_Index) -> Range(int) {
 	start := variation_index_delta_set_inner_index_byte_range(self).end
-	return {start, start + size_of(Delta_Format)}
+	return {start, usize_saturating_add(start, size_of(Delta_Format))}
 }
 
 #assert(VARIATION_INDEX_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)
@@ -315,21 +318,23 @@ feature_variations_version_byte_range :: proc(self: ^Feature_Variations) -> Rang
 
 feature_variations_feature_variation_record_count_byte_range :: proc(self: ^Feature_Variations) -> Range(int) {
 	start := feature_variations_version_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 feature_variations_feature_variation_records_byte_range :: proc(self: ^Feature_Variations) -> Range(int) {
 	feature_variation_record_count := feature_variations_feature_variation_record_count(self)
 	start := feature_variations_feature_variation_record_count_byte_range(self).end
-	end :=
-		start + usize_saturating_mul(try_into_usize(feature_variation_record_count), size_of(Feature_Variation_Record))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(feature_variation_record_count), size_of(Feature_Variation_Record)),
+	)
 	return {start, end}
 }
 
 feature_variations_lookup_variation_record_count_byte_range :: proc(self: ^Feature_Variations) -> Range(int) {
 	start := feature_variations_feature_variation_records_byte_range(self).end
 	end :=
-		(start + size_of(u32)) if font_types.major_minor_compatible_tuple2(feature_variations_version(self), 1, 1) else start
+		usize_saturating_add(start, size_of(u32)) if font_types.major_minor_compatible_tuple2(feature_variations_version(self), 1, 1) else start
 	return {start, end}
 }
 
@@ -511,18 +516,21 @@ feature_lookups_version_byte_range :: proc(self: ^Feature_Lookups) -> Range(int)
 
 feature_lookups_flags_byte_range :: proc(self: ^Feature_Lookups) -> Range(int) {
 	start := feature_lookups_version_byte_range(self).end
-	return {start, start + size_of(Feature_Lookups_Flags)}
+	return {start, usize_saturating_add(start, size_of(Feature_Lookups_Flags))}
 }
 
 feature_lookups_lookup_condition_count_byte_range :: proc(self: ^Feature_Lookups) -> Range(int) {
 	start := feature_lookups_flags_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 feature_lookups_lookup_condition_records_byte_range :: proc(self: ^Feature_Lookups) -> Range(int) {
 	lookup_condition_count := feature_lookups_lookup_condition_count(self)
 	start := feature_lookups_lookup_condition_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(lookup_condition_count), size_of(Lookup_Condition_Record))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(lookup_condition_count), size_of(Lookup_Condition_Record)),
+	)
 	return {start, end}
 }
 
@@ -683,7 +691,7 @@ lookup_index_list_lookup_index_count_byte_range :: proc(self: ^Lookup_Index_List
 lookup_index_list_lookup_indices_byte_range :: proc(self: ^Lookup_Index_List) -> Range(int) {
 	lookup_index_count := lookup_index_list_lookup_index_count(self)
 	start := lookup_index_list_lookup_index_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(lookup_index_count), size_of(u16))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(lookup_index_count), size_of(u16)))
 	return {start, end}
 }
 
@@ -759,7 +767,10 @@ condition_set_condition_count_byte_range :: proc(self: ^Condition_Set) -> Range(
 condition_set_condition_offsets_byte_range :: proc(self: ^Condition_Set) -> Range(int) {
 	condition_count := condition_set_condition_count(self)
 	start := condition_set_condition_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(condition_count), size_of(font_types.Offset32))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(condition_count), size_of(font_types.Offset32)),
+	)
 	return {start, end}
 }
 
@@ -935,17 +946,17 @@ condition_format1_format_byte_range :: proc(self: ^Condition_Format1) -> Range(i
 
 condition_format1_axis_index_byte_range :: proc(self: ^Condition_Format1) -> Range(int) {
 	start := condition_format1_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 condition_format1_filter_range_min_value_byte_range :: proc(self: ^Condition_Format1) -> Range(int) {
 	start := condition_format1_axis_index_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 condition_format1_filter_range_max_value_byte_range :: proc(self: ^Condition_Format1) -> Range(int) {
 	start := condition_format1_filter_range_min_value_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 #assert(CONDITION_FORMAT1_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)
@@ -1027,12 +1038,12 @@ condition_format2_format_byte_range :: proc(self: ^Condition_Format2) -> Range(i
 
 condition_format2_default_value_byte_range :: proc(self: ^Condition_Format2) -> Range(int) {
 	start := condition_format2_format_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 condition_format2_var_index_byte_range :: proc(self: ^Condition_Format2) -> Range(int) {
 	start := condition_format2_default_value_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 CONDITION_FORMAT3_FORMAT :: u16(3)
@@ -1113,13 +1124,16 @@ condition_format3_format_byte_range :: proc(self: ^Condition_Format3) -> Range(i
 
 condition_format3_condition_count_byte_range :: proc(self: ^Condition_Format3) -> Range(int) {
 	start := condition_format3_format_byte_range(self).end
-	return {start, start + size_of(u8)}
+	return {start, usize_saturating_add(start, size_of(u8))}
 }
 
 condition_format3_condition_offsets_byte_range :: proc(self: ^Condition_Format3) -> Range(int) {
 	condition_count := condition_format3_condition_count(self)
 	start := condition_format3_condition_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(condition_count), size_of(font_types.Offset24))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(condition_count), size_of(font_types.Offset24)),
+	)
 	return {start, end}
 }
 
@@ -1201,13 +1215,16 @@ condition_format4_format_byte_range :: proc(self: ^Condition_Format4) -> Range(i
 
 condition_format4_condition_count_byte_range :: proc(self: ^Condition_Format4) -> Range(int) {
 	start := condition_format4_format_byte_range(self).end
-	return {start, start + size_of(u8)}
+	return {start, usize_saturating_add(start, size_of(u8))}
 }
 
 condition_format4_condition_offsets_byte_range :: proc(self: ^Condition_Format4) -> Range(int) {
 	condition_count := condition_format4_condition_count(self)
 	start := condition_format4_condition_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(condition_count), size_of(font_types.Offset24))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(condition_count), size_of(font_types.Offset24)),
+	)
 	return {start, end}
 }
 
@@ -1279,7 +1296,7 @@ condition_format5_format_byte_range :: proc(self: ^Condition_Format5) -> Range(i
 
 condition_format5_condition_offset_byte_range :: proc(self: ^Condition_Format5) -> Range(int) {
 	start := condition_format5_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 feature_table_substitution_min_byte_range :: proc(self: ^Feature_Table_Substitution) -> Range(int) {
@@ -1358,13 +1375,16 @@ feature_table_substitution_version_byte_range :: proc(self: ^Feature_Table_Subst
 
 feature_table_substitution_substitution_count_byte_range :: proc(self: ^Feature_Table_Substitution) -> Range(int) {
 	start := feature_table_substitution_version_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 feature_table_substitution_substitutions_byte_range :: proc(self: ^Feature_Table_Substitution) -> Range(int) {
 	substitution_count := feature_table_substitution_substitution_count(self)
 	start := feature_table_substitution_substitution_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(substitution_count), size_of(Feature_Table_Substitution_Record))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(substitution_count), size_of(Feature_Table_Substitution_Record)),
+	)
 	return {start, end}
 }
 
@@ -1437,8 +1457,11 @@ feature_variations_index_for_coords_with_delta :: proc(
 	return nil
 }
 
-// The alternate
-// feature table, whose tag reads as `NULL`.
+// The alternate feature table.
+//
+// The table is read with a placeholder tag, so its feature parameters can't be
+// resolved; use `feature_table_substitution_record_alternate_feature_with_tag`
+// when they are needed.
 feature_table_substitution_record_alternate_feature :: proc(
 	self: Feature_Table_Substitution_Record,
 	data: Font_Data,
@@ -1451,6 +1474,28 @@ feature_table_substitution_record_alternate_feature :: proc(
 		Layout_Feature,
 		data,
 		font_types.Tag{'N', 'U', 'L', 'L'},
+	)
+}
+
+// The alternate feature table, read with `feature_tag`: the tag of the feature
+// it replaces, i.e. the feature at the record's feature index in the
+// `Feature_List`.
+//
+// The format of a feature's parameters depends on its tag, so the tag is needed
+// to resolve the alternate feature's.
+feature_table_substitution_record_alternate_feature_with_tag :: proc(
+	self: Feature_Table_Substitution_Record,
+	data: Font_Data,
+	feature_tag: font_types.Tag,
+) -> (
+	value: Layout_Feature,
+	err: Read_Error,
+) {
+	return offset_resolve_with_args(
+		feature_table_substitution_record_alternate_feature_offset(self),
+		Layout_Feature,
+		data,
+		feature_tag,
 	)
 }
 

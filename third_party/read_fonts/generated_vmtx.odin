@@ -67,7 +67,10 @@ vmtx_v_metrics_byte_range :: proc(self: ^Vmtx) -> Range(int) {
 
 vmtx_top_side_bearings_byte_range :: proc(self: ^Vmtx) -> Range(int) {
 	start := vmtx_v_metrics_byte_range(self).end
-	end := start + usize_saturating_sub(len(vmtx_offset_data(self).bytes), start) / size_of(i16) * size_of(i16)
+	end := usize_saturating_add(
+		start,
+		usize_saturating_sub(len(vmtx_offset_data(self).bytes), start) / size_of(i16) * size_of(i16),
+	)
 	return {start, end}
 }
 
@@ -149,8 +152,10 @@ vmtx_extended_v_metrics_byte_range :: proc(self: ^Vmtx_Extended) -> Range(int) {
 
 vmtx_extended_top_side_bearings_byte_range :: proc(self: ^Vmtx_Extended) -> Range(int) {
 	start := vmtx_extended_v_metrics_byte_range(self).end
-	end :=
-		start + usize_saturating_sub(len(vmtx_extended_offset_data(self).bytes), start) / size_of(i16) * size_of(i16)
+	end := usize_saturating_add(
+		start,
+		usize_saturating_sub(len(vmtx_extended_offset_data(self).bytes), start) / size_of(i16) * size_of(i16),
+	)
 	return {start, end}
 }
 

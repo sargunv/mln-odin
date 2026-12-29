@@ -603,6 +603,10 @@ tables_colr :: proc(self: ^Tables) -> (value: Colr, err: Read_Error) {
 	return tables_load_table(self, Colr, tables_state(self, .Colr))
 }
 
+tables_cpal :: proc(self: ^Tables) -> (value: Cpal, err: Read_Error) {
+	return tables_load_table(self, Cpal, tables_state(self, .Cpal))
+}
+
 tables_cblc :: proc(self: ^Tables) -> (value: Cblc, err: Read_Error) {
 	return tables_load_table(self, Cblc, tables_state(self, .Cblc))
 }

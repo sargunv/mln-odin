@@ -2980,6 +2980,53 @@ port__model__metrics__glyph__tests__a_type1_width_is_mapped_by_the_font_matrix :
 }
 
 @(test)
+port__model__metrics__glyph__tests__a_type1_matrix_can_make_advances_negative :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	FROM :: "/FontMatrix [0.001 0 0 0.001 0 0 ]"
+	TO :: "/FontMatrix [-0.001 0 0 0.001 0 0 ]"
+	original, original_ok := read_testdata(t, NOTO_SERIF_REGULAR_SUBSET_PFA)
+	if !original_ok {
+		return
+	}
+	defer delete(original)
+	at := strings.index(string(original), FROM)
+	if !testing.expect(t, at >= 0) {
+		return
+	}
+	to := TO
+	data := slice.concatenate([][]u8{original[:at], transmute([]u8)to, original[at + len(FROM):]})
+	defer delete(data)
+	direct, direct_err := type1_font_make(data)
+	testing.expect_value(t, direct_err, Error.None)
+	defer type1_font_destroy(&direct)
+	model, model_ok := font_from(t, data)
+	if !model_ok {
+		return
+	}
+	defer font_destroy(&model)
+	plain, plain_ok := font_from(t, original)
+	if !plain_ok {
+		return
+	}
+	defer font_destroy(&plain)
+	metrics, plain_metrics := font_glyph_metrics(&model), font_glyph_metrics(&plain)
+	negative := false
+	for gid in glyph_ids(font_num_glyphs(&model)) {
+		expected := -glyph_metrics_h_advance(&plain_metrics, gid)
+		expect_glyph(t, gid, glyph_metrics_h_advance(&metrics, gid), expected)
+		advance, advance_err := type1_font_advance(&direct, gid, nil)
+		testing.expect_value(t, advance_err, Error.None)
+		testing.expect_value(t, advance, Maybe(f32)(expected))
+		sink := path_null_sink_make()
+		drawn, draw_err := type1_font_draw(&direct, gid, nil, &sink.path_sink)
+		testing.expect_value(t, draw_err, Error.None)
+		testing.expect_value(t, drawn, Maybe(f32)(expected))
+		negative |= expected < 0
+	}
+	testing.expect(t, negative)
+}
+
+@(test)
 port__model__metrics__glyph__tests__a_type1_advance_is_what_drawing_the_glyph_reports :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	// `type1_font_draw` is the reference: it maps the charstring's own space
@@ -3716,7 +3763,7 @@ port__model__metrics__glyph__tests__a_version_0_color_glyph_measures_by_its_laye
 	}
 	defer font_destroy(&font)
 	colors := font_color_glyphs(&font)
-	testing.expect_value(t, testkit.maybe(color_glyphs_version(colors)), Maybe(u16)(0))
+	testing.expect_value(t, testkit.maybe(color_glyphs_version(colors)), Maybe(Color_Version)(.V0))
 	metrics := font_glyph_metrics(&font)
 	outlines_only := glyph_metrics_with_extents_source_order(metrics, GLYPH_SOURCE_ORDER_OUTLINES)
 	glyph := map_char(t, &font, COLORED_CIRCLES_V0[0])

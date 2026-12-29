@@ -109,22 +109,22 @@ hvar_version_byte_range :: proc(self: ^Hvar) -> Range(int) {
 
 hvar_item_variation_store_offset_byte_range :: proc(self: ^Hvar) -> Range(int) {
 	start := hvar_version_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 hvar_advance_width_mapping_offset_byte_range :: proc(self: ^Hvar) -> Range(int) {
 	start := hvar_item_variation_store_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 hvar_lsb_mapping_offset_byte_range :: proc(self: ^Hvar) -> Range(int) {
 	start := hvar_advance_width_mapping_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 hvar_rsb_mapping_offset_byte_range :: proc(self: ^Hvar) -> Range(int) {
 	start := hvar_lsb_mapping_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 #assert(HVAR_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)

@@ -72,12 +72,12 @@ mort_version_byte_range :: proc(self: ^Mort) -> Range(int) {
 
 mort_unused_byte_range :: proc(self: ^Mort) -> Range(int) {
 	start := mort_version_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 mort_n_chains_byte_range :: proc(self: ^Mort) -> Range(int) {
 	start := mort_unused_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 mort_chains_byte_range :: proc(self: ^Mort) -> Range(int) {
@@ -85,7 +85,7 @@ mort_chains_byte_range :: proc(self: ^Mort) -> Range(int) {
 	start := mort_n_chains_byte_range(self).end
 	data, _ := font_data_split_off(mort_offset_data(self), start)
 	total := var_size_total_len_for_count(Mort_Chain, data, try_into_usize(n_chains)) or_else 0
-	end := start + total
+	end := usize_saturating_add(start, total)
 	return {start, end}
 }
 
@@ -185,23 +185,23 @@ mort_chain_default_flags_byte_range :: proc(self: ^Mort_Chain) -> Range(int) {
 
 mort_chain_chain_length_byte_range :: proc(self: ^Mort_Chain) -> Range(int) {
 	start := mort_chain_default_flags_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 mort_chain_n_feature_entries_byte_range :: proc(self: ^Mort_Chain) -> Range(int) {
 	start := mort_chain_chain_length_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 mort_chain_n_subtables_byte_range :: proc(self: ^Mort_Chain) -> Range(int) {
 	start := mort_chain_n_feature_entries_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 mort_chain_features_byte_range :: proc(self: ^Mort_Chain) -> Range(int) {
 	n_feature_entries := mort_chain_n_feature_entries(self)
 	start := mort_chain_n_subtables_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(n_feature_entries), size_of(Mort_Feature))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(n_feature_entries), size_of(Mort_Feature)))
 	return {start, end}
 }
 
@@ -210,7 +210,7 @@ mort_chain_subtables_byte_range :: proc(self: ^Mort_Chain) -> Range(int) {
 	start := mort_chain_features_byte_range(self).end
 	data, _ := font_data_split_off(mort_chain_offset_data(self), start)
 	total := var_size_total_len_for_count(Mort_Subtable, data, try_into_usize(n_subtables)) or_else 0
-	end := start + total
+	end := usize_saturating_add(start, total)
 	return {start, end}
 }
 
@@ -324,17 +324,20 @@ mort_subtable_length_byte_range :: proc(self: ^Mort_Subtable) -> Range(int) {
 
 mort_subtable_coverage_byte_range :: proc(self: ^Mort_Subtable) -> Range(int) {
 	start := mort_subtable_length_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 mort_subtable_sub_feature_flags_byte_range :: proc(self: ^Mort_Subtable) -> Range(int) {
 	start := mort_subtable_coverage_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 mort_subtable_data_byte_range :: proc(self: ^Mort_Subtable) -> Range(int) {
 	start := mort_subtable_sub_feature_flags_byte_range(self).end
-	end := start + usize_saturating_sub(len(mort_subtable_offset_data(self).bytes), start) / size_of(u8) * size_of(u8)
+	end := usize_saturating_add(
+		start,
+		usize_saturating_sub(len(mort_subtable_offset_data(self).bytes), start) / size_of(u8) * size_of(u8),
+	)
 	return {start, end}
 }
 

@@ -78,18 +78,21 @@ vorg_version_byte_range :: proc(self: ^Vorg) -> Range(int) {
 
 vorg_default_vert_origin_y_byte_range :: proc(self: ^Vorg) -> Range(int) {
 	start := vorg_version_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 vorg_num_vert_origin_y_metrics_byte_range :: proc(self: ^Vorg) -> Range(int) {
 	start := vorg_default_vert_origin_y_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 vorg_vert_origin_y_metrics_byte_range :: proc(self: ^Vorg) -> Range(int) {
 	num_vert_origin_y_metrics := vorg_num_vert_origin_y_metrics(self)
 	start := vorg_num_vert_origin_y_metrics_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(num_vert_origin_y_metrics), size_of(Vert_Origin_Y_Metrics))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(num_vert_origin_y_metrics), size_of(Vert_Origin_Y_Metrics)),
+	)
 	return {start, end}
 }
 

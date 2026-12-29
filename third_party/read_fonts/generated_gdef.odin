@@ -212,70 +212,70 @@ gdef_version_byte_range :: proc(self: ^Gdef) -> Range(int) {
 
 gdef_glyph_class_def_offset_byte_range :: proc(self: ^Gdef) -> Range(int) {
 	start := gdef_version_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 gdef_attach_list_offset_byte_range :: proc(self: ^Gdef) -> Range(int) {
 	start := gdef_glyph_class_def_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 gdef_lig_caret_list_offset_byte_range :: proc(self: ^Gdef) -> Range(int) {
 	start := gdef_attach_list_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 gdef_mark_attach_class_def_offset_byte_range :: proc(self: ^Gdef) -> Range(int) {
 	start := gdef_lig_caret_list_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 gdef_mark_glyph_sets_def_offset_byte_range :: proc(self: ^Gdef) -> Range(int) {
 	start := gdef_mark_attach_class_def_offset_byte_range(self).end
 	end :=
-		(start + size_of(font_types.Offset16)) if font_types.major_minor_compatible_tuple2(gdef_version(self), 1, 2) else start
+		usize_saturating_add(start, size_of(font_types.Offset16)) if font_types.major_minor_compatible_tuple2(gdef_version(self), 1, 2) else start
 	return {start, end}
 }
 
 gdef_item_var_store_offset_byte_range :: proc(self: ^Gdef) -> Range(int) {
 	start := gdef_mark_glyph_sets_def_offset_byte_range(self).end
 	end :=
-		(start + size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(gdef_version(self), 1, 3) else start
+		usize_saturating_add(start, size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(gdef_version(self), 1, 3) else start
 	return {start, end}
 }
 
 gdef_glyph_class_def2_offset_byte_range :: proc(self: ^Gdef) -> Range(int) {
 	start := gdef_item_var_store_offset_byte_range(self).end
 	end :=
-		(start + size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(gdef_version(self), 1, 4) else start
+		usize_saturating_add(start, size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(gdef_version(self), 1, 4) else start
 	return {start, end}
 }
 
 gdef_attach_list2_offset_byte_range :: proc(self: ^Gdef) -> Range(int) {
 	start := gdef_glyph_class_def2_offset_byte_range(self).end
 	end :=
-		(start + size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(gdef_version(self), 1, 4) else start
+		usize_saturating_add(start, size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(gdef_version(self), 1, 4) else start
 	return {start, end}
 }
 
 gdef_lig_caret_list2_offset_byte_range :: proc(self: ^Gdef) -> Range(int) {
 	start := gdef_attach_list2_offset_byte_range(self).end
 	end :=
-		(start + size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(gdef_version(self), 1, 4) else start
+		usize_saturating_add(start, size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(gdef_version(self), 1, 4) else start
 	return {start, end}
 }
 
 gdef_mark_attach_class_def2_offset_byte_range :: proc(self: ^Gdef) -> Range(int) {
 	start := gdef_lig_caret_list2_offset_byte_range(self).end
 	end :=
-		(start + size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(gdef_version(self), 1, 4) else start
+		usize_saturating_add(start, size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(gdef_version(self), 1, 4) else start
 	return {start, end}
 }
 
 gdef_mark_glyph_sets_def2_offset_byte_range :: proc(self: ^Gdef) -> Range(int) {
 	start := gdef_mark_attach_class_def2_offset_byte_range(self).end
 	end :=
-		(start + size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(gdef_version(self), 1, 4) else start
+		usize_saturating_add(start, size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(gdef_version(self), 1, 4) else start
 	return {start, end}
 }
 
@@ -391,14 +391,16 @@ attach_list_coverage_offset_byte_range :: proc(self: ^Attach_List) -> Range(int)
 
 attach_list_glyph_count_byte_range :: proc(self: ^Attach_List) -> Range(int) {
 	start := attach_list_coverage_offset_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 attach_list_attach_point_offsets_byte_range :: proc(self: ^Attach_List) -> Range(int) {
 	glyph_count := attach_list_glyph_count(self)
 	start := attach_list_glyph_count_byte_range(self).end
-	end :=
-		start + usize_saturating_mul(try_into_usize(glyph_count), size_of(font_types.Big_Endian(font_types.Offset16)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(glyph_count), size_of(font_types.Big_Endian(font_types.Offset16))),
+	)
 	return {start, end}
 }
 
@@ -460,7 +462,10 @@ attach_point_point_count_byte_range :: proc(self: ^Attach_Point) -> Range(int) {
 attach_point_point_indices_byte_range :: proc(self: ^Attach_Point) -> Range(int) {
 	point_count := attach_point_point_count(self)
 	start := attach_point_point_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(point_count), size_of(font_types.Big_Endian(u16)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(point_count), size_of(font_types.Big_Endian(u16))),
+	)
 	return {start, end}
 }
 
@@ -540,15 +545,16 @@ lig_caret_list_coverage_offset_byte_range :: proc(self: ^Lig_Caret_List) -> Rang
 
 lig_caret_list_lig_glyph_count_byte_range :: proc(self: ^Lig_Caret_List) -> Range(int) {
 	start := lig_caret_list_coverage_offset_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 lig_caret_list_lig_glyph_offsets_byte_range :: proc(self: ^Lig_Caret_List) -> Range(int) {
 	lig_glyph_count := lig_caret_list_lig_glyph_count(self)
 	start := lig_caret_list_lig_glyph_count_byte_range(self).end
-	end :=
-		start +
-		usize_saturating_mul(try_into_usize(lig_glyph_count), size_of(font_types.Big_Endian(font_types.Offset16)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(lig_glyph_count), size_of(font_types.Big_Endian(font_types.Offset16))),
+	)
 	return {start, end}
 }
 
@@ -619,8 +625,10 @@ lig_glyph_caret_count_byte_range :: proc(self: ^Lig_Glyph) -> Range(int) {
 lig_glyph_caret_value_offsets_byte_range :: proc(self: ^Lig_Glyph) -> Range(int) {
 	caret_count := lig_glyph_caret_count(self)
 	start := lig_glyph_caret_count_byte_range(self).end
-	end :=
-		start + usize_saturating_mul(try_into_usize(caret_count), size_of(font_types.Big_Endian(font_types.Offset16)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(caret_count), size_of(font_types.Big_Endian(font_types.Offset16))),
+	)
 	return {start, end}
 }
 
@@ -736,7 +744,7 @@ caret_value_format1_caret_value_format_byte_range :: proc(self: ^Caret_Value_For
 
 caret_value_format1_coordinate_byte_range :: proc(self: ^Caret_Value_Format1) -> Range(int) {
 	start := caret_value_format1_caret_value_format_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 #assert(CARET_VALUE_FORMAT1_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)
@@ -793,7 +801,7 @@ caret_value_format2_caret_value_format_byte_range :: proc(self: ^Caret_Value_For
 
 caret_value_format2_caret_value_point_index_byte_range :: proc(self: ^Caret_Value_Format2) -> Range(int) {
 	start := caret_value_format2_caret_value_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 #assert(CARET_VALUE_FORMAT2_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)
@@ -869,12 +877,12 @@ caret_value_format3_caret_value_format_byte_range :: proc(self: ^Caret_Value_For
 
 caret_value_format3_coordinate_byte_range :: proc(self: ^Caret_Value_Format3) -> Range(int) {
 	start := caret_value_format3_caret_value_format_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 caret_value_format3_device_offset_byte_range :: proc(self: ^Caret_Value_Format3) -> Range(int) {
 	start := caret_value_format3_coordinate_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 #assert(CARET_VALUE_FORMAT3_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)
@@ -956,15 +964,19 @@ mark_glyph_sets_format_byte_range :: proc(self: ^Mark_Glyph_Sets) -> Range(int) 
 
 mark_glyph_sets_mark_glyph_set_count_byte_range :: proc(self: ^Mark_Glyph_Sets) -> Range(int) {
 	start := mark_glyph_sets_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 mark_glyph_sets_coverage_offsets_byte_range :: proc(self: ^Mark_Glyph_Sets) -> Range(int) {
 	mark_glyph_set_count := mark_glyph_sets_mark_glyph_set_count(self)
 	start := mark_glyph_sets_mark_glyph_set_count_byte_range(self).end
-	end :=
-		start +
-		usize_saturating_mul(try_into_usize(mark_glyph_set_count), size_of(font_types.Big_Endian(font_types.Offset32)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(
+			try_into_usize(mark_glyph_set_count),
+			size_of(font_types.Big_Endian(font_types.Offset32)),
+		),
+	)
 	return {start, end}
 }
 
@@ -1044,18 +1056,19 @@ lig_caret_list2_coverage_offset_byte_range :: proc(self: ^Lig_Caret_List2) -> Ra
 
 lig_caret_list2_lig_glyph_count_byte_range :: proc(self: ^Lig_Caret_List2) -> Range(int) {
 	start := lig_caret_list2_coverage_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Uint24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Uint24))}
 }
 
 lig_caret_list2_lig_glyph_offsets_byte_range :: proc(self: ^Lig_Caret_List2) -> Range(int) {
 	lig_glyph_count := lig_caret_list2_lig_glyph_count(self)
 	start := lig_caret_list2_lig_glyph_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(font_types.uint24_to_u32(lig_glyph_count)),
 			size_of(font_types.Big_Endian(font_types.Offset24)),
-		)
+		),
+	)
 	return {start, end}
 }
 

@@ -123,6 +123,42 @@ bit_page_iter_ranges :: proc "contextless" (self: ^Bit_Page) -> Bitpage_Range_It
 	return {page = self}
 }
 
+// Returns the smallest member of this page that is `>= (value % page width)`, if any.
+@(private)
+bit_page_first_from :: proc "contextless" (self: ^Bit_Page, value: u32) -> (first: u32, ok: bool) {
+	return bit_page_first_set_bit_from(self, value, 0)
+}
+
+// Returns the smallest value `>= (value % page width)` that is not a member of this page,
+// if any.
+@(private)
+bit_page_first_absent_from :: proc "contextless" (self: ^Bit_Page, value: u32) -> (first: u32, ok: bool) {
+	return bit_page_first_set_bit_from(self, value, max(Element))
+}
+
+// Returns the index of the first set bit at or after `(value % page width)` in the
+// elements of this page, each of them xored with `flip`.
+@(private = "file")
+bit_page_first_set_bit_from :: #force_inline proc "contextless" (
+	self: ^Bit_Page,
+	value: u32,
+	flip: Element,
+) -> (
+	first: u32,
+	ok: bool,
+) {
+	// Clears the bits below `value` in its element.
+	mask := max(Element) << (value & ELEM_MASK)
+	for i in bit_page_element_index(value) ..< len(self.storage) {
+		masked := (self.storage[i] ~ flip) & mask
+		if masked != 0 {
+			return u32(i) * ELEM_BITS + u32(intrinsics.count_trailing_zeros(masked)), true
+		}
+		mask = max(Element)
+	}
+	return 0, false
+}
+
 // Marks `(val % page width)` a member of this set and returns `true` if it is newly added.
 @(private)
 bit_page_insert :: #force_inline proc "contextless" (self: ^Bit_Page, val: u32) -> bool {
@@ -144,6 +180,7 @@ bit_page_insert_range :: proc "contextless" (self: ^Bit_Page, first: u32, last: 
 	first_elem_idx := first / ELEM_BITS
 	last_elem_idx := last / ELEM_BITS
 
+	added: u32
 	for elem_idx in first_elem_idx ..= last_elem_idx {
 		elem_start := max(first, elem_idx * ELEM_BITS) & ELEM_MASK
 		elem_last := min(last, ((elem_idx + 1) * ELEM_BITS) - 1) & ELEM_MASK
@@ -152,10 +189,12 @@ bit_page_insert_range :: proc "contextless" (self: ^Bit_Page, first: u32, last: 
 		mask := max(u64) << (elem_start + end_shift)
 		mask = mask >> end_shift
 
-		self.storage[elem_idx] |= mask
+		elem := &self.storage[elem_idx]
+		added += u32(intrinsics.count_ones(mask & ~elem^))
+		elem^ |= mask
 	}
 
-	bit_page_recompute_length(self)
+	self.length += added
 }
 
 // Marks all values `[first, last]` as not members of this set.

@@ -70,13 +70,13 @@ gasp_version_byte_range :: proc(self: ^Gasp) -> Range(int) {
 
 gasp_num_ranges_byte_range :: proc(self: ^Gasp) -> Range(int) {
 	start := gasp_version_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 gasp_gasp_ranges_byte_range :: proc(self: ^Gasp) -> Range(int) {
 	num_ranges := gasp_num_ranges(self)
 	start := gasp_num_ranges_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(num_ranges), size_of(Gasp_Range))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(num_ranges), size_of(Gasp_Range)))
 	return {start, end}
 }
 

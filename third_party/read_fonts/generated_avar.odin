@@ -110,12 +110,12 @@ avar_version_byte_range :: proc(self: ^Avar) -> Range(int) {
 
 avar__reserved_byte_range :: proc(self: ^Avar) -> Range(int) {
 	start := avar_version_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 avar_axis_count_byte_range :: proc(self: ^Avar) -> Range(int) {
 	start := avar__reserved_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 avar_axis_segment_maps_byte_range :: proc(self: ^Avar) -> Range(int) {
@@ -123,21 +123,21 @@ avar_axis_segment_maps_byte_range :: proc(self: ^Avar) -> Range(int) {
 	start := avar_axis_count_byte_range(self).end
 	data := font_data_split_off(avar_offset_data(self), start) or_else {}
 	total := var_size_total_len_for_count(Segment_Maps, data, try_into_usize(axis_count)) or_else 0
-	end := start + total
+	end := usize_saturating_add(start, total)
 	return {start, end}
 }
 
 avar_axis_index_map_offset_byte_range :: proc(self: ^Avar) -> Range(int) {
 	start := avar_axis_segment_maps_byte_range(self).end
 	end :=
-		(start + size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(avar_version(self), 2, 0) else start
+		usize_saturating_add(start, size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(avar_version(self), 2, 0) else start
 	return {start, end}
 }
 
 avar_var_store_offset_byte_range :: proc(self: ^Avar) -> Range(int) {
 	start := avar_axis_index_map_offset_byte_range(self).end
 	end :=
-		(start + size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(avar_version(self), 2, 0) else start
+		usize_saturating_add(start, size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(avar_version(self), 2, 0) else start
 	return {start, end}
 }
 

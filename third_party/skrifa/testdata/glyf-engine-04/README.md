@@ -1,9 +1,10 @@
 # skrifa goldens: glyf-engine-04 (the geometric TrueType instructions and the TrueType hinter)
 
-What skrifa 0.49.0 (with read-fonts 0.46.0 and overflow checks off, as in
+What skrifa 0.50.0 (with read-fonts 0.47.0 and overflow checks off, as in
 mln-rs's release builds) computes in `src/outline/glyf/hint/engine/graphics.rs`,
 `src/outline/glyf/hint/engine/outline.rs` and `src/scaler/truetype.rs`. The
-tests compare exactly.
+tests compare exactly. The lines of `engine.txt` that are not `MIRP`'s are
+skrifa 0.49.0's (with read-fonts 0.46.0).
 
 ## Files
 

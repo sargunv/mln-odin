@@ -1,0 +1,34 @@
+%!PS-Adobe-3.0 Resource-CIDFont
+/CIDInit /ProcSet findresource begin
+20 dict begin
+/CIDFontName /TwoDicts def
+/CIDFontType 0 def
+/CIDSystemInfo 3 dict dup begin
+/Registry (Adobe) def /Ordering (Identity) def /Supplement 0 def
+end def
+/FontBBox [0 0 200 100] def
+/FontInfo 2 dict dup begin /FamilyName (Two Dicts) def /Weight (Regular) def end def
+/CIDCount 4 def
+/CIDMapOffset 0 def /FDBytes 1 def /GDBytes 4 def
+/FDArray 2 array
+dup 0
+%ADOBeginFontDict
+5 dict dup begin
+/FontType 1 def /FontMatrix [0.001 0 0 0.001 0 0] def
+/Private 4 dict dup begin
+/lenIV 4 def /SubrMapOffset 25 def /SDBytes 4 def /SubrCount 1 def
+end def end put
+%ADOEndFontDict
+dup 1
+%ADOBeginFontDict
+5 dict dup begin
+/FontType 1 def /FontMatrix [0.002 0 0.0005 0.001 0.01 0.02] def
+/Private 4 dict dup begin
+/lenIV -1 def /SubrMapOffset 33 def /SDBytes 4 def /SubrCount 1 def
+end def end put
+%ADOEndFontDict
+def
+(Hex) 83 StartData 000000003B0100000049FF00000053000000005300000000530000002900000034000000340000003B10BF31706D089D9CF6A69BB38B058BBD050B10BF317079C84B92DEF5105A0FC78BF8EC0D8B8B158B0A0E>
+%%EndData
+end
+end

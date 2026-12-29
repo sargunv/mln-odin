@@ -450,14 +450,14 @@ port__model__font__cache__reads_find_their_tables :: proc(t: ^testing.T) {
 	Font_Case :: struct {
 		rel:                                          string,
 		glyf_loca, hvar, vvar, gvar, cff2, cff, vorg: bool,
-		colr, sbix, cbdt, ebdt:                       bool,
+		colr, cpal, sbix, cbdt, ebdt:                 bool,
 	}
 	cases := [?]Font_Case {
 		{rel = VAZIRMATN_VAR, glyf_loca = true, hvar = true, gvar = true},
 		{rel = AHEM, glyf_loca = true},
 		{rel = CANTARELL_VF_TRIMMED, hvar = true, cff2 = true},
 		{rel = MATERIAL_ICONS_SUBSET, cff = true},
-		{rel = "colr-01/colr_1.ttf", glyf_loca = true, colr = true},
+		{rel = "colr-01/colr_1.ttf", glyf_loca = true, colr = true, cpal = true},
 		{rel = "cff-02/NotoSansJP-Regular.subset.otf", cff = true, vorg = true},
 		{rel = "axis-tables-01/standin-cff2-vvar.ttf", vvar = true},
 		{rel = "bitmap-01/fonts/standin-cbdt.ttf", cbdt = true},
@@ -485,6 +485,8 @@ port__model__font__cache__reads_find_their_tables :: proc(t: ^testing.T) {
 		testing.expectf(t, vorg == c.vorg, "%s: vorg %v", c.rel, vorg)
 		_, colr := colr_tables_read(&tables)
 		testing.expectf(t, colr == c.colr, "%s: colr %v", c.rel, colr)
+		_, cpal := cpal_table_read(&tables)
+		testing.expectf(t, cpal == c.cpal, "%s: cpal %v", c.rel, cpal)
 		_, sbix := sbix_table_read(&tables)
 		testing.expectf(t, sbix == c.sbix, "%s: sbix %v", c.rel, sbix)
 		_, cbdt := cbdt_tables_read(&tables)

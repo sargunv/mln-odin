@@ -76,17 +76,17 @@ ankr_version_byte_range :: proc(self: ^Ankr) -> Range(int) {
 
 ankr_flags_byte_range :: proc(self: ^Ankr) -> Range(int) {
 	start := ankr_version_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 ankr_lookup_table_offset_byte_range :: proc(self: ^Ankr) -> Range(int) {
 	start := ankr_flags_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 ankr_glyph_data_table_offset_byte_range :: proc(self: ^Ankr) -> Range(int) {
 	start := ankr_lookup_table_offset_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 #assert(ANKR_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)
@@ -142,7 +142,7 @@ glyph_data_entry_num_points_byte_range :: proc(self: ^Glyph_Data_Entry) -> Range
 glyph_data_entry_anchor_points_byte_range :: proc(self: ^Glyph_Data_Entry) -> Range(int) {
 	num_points := glyph_data_entry_num_points(self)
 	start := glyph_data_entry_num_points_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(num_points), size_of(Ankr_Anchor_Point))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(num_points), size_of(Ankr_Anchor_Point)))
 	return {start, end}
 }
 

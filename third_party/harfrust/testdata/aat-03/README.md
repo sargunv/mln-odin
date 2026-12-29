@@ -9,6 +9,10 @@ overwritten bytes. The tests of `../../shape_test.odin` named
 tables through this package and compare every row exactly. Whole fonts are
 covered by the shaping goldens one directory up.
 
+`apply.tsv` is from harfrust over read-fonts 0.47.0, which takes the class values
+of a `kerx` format 2 subtable as byte offsets. A legacy state table's transition
+to a state before the first is an error there, as over read-fonts 0.46.0.
+
 ## Rows
 
 `-` is a missing table or an empty list. A font's name begins with its table's tag.

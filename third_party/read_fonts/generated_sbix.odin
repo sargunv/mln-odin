@@ -143,18 +143,18 @@ sbix_version_byte_range :: proc(self: ^Sbix) -> Range(int) {
 
 sbix_flags_byte_range :: proc(self: ^Sbix) -> Range(int) {
 	start := sbix_version_byte_range(self).end
-	return {start, start + size_of(Header_Flags)}
+	return {start, usize_saturating_add(start, size_of(Header_Flags))}
 }
 
 sbix_num_strikes_byte_range :: proc(self: ^Sbix) -> Range(int) {
 	start := sbix_flags_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 sbix_strike_offsets_byte_range :: proc(self: ^Sbix) -> Range(int) {
 	num_strikes := sbix_num_strikes(self)
 	start := sbix_num_strikes_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(num_strikes), size_of(font_types.Offset32))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(num_strikes), size_of(font_types.Offset32)))
 	return {start, end}
 }
 
@@ -227,12 +227,12 @@ sbix_strike_ppem_byte_range :: proc(self: ^Sbix_Strike) -> Range(int) {
 
 sbix_strike_ppi_byte_range :: proc(self: ^Sbix_Strike) -> Range(int) {
 	start := sbix_strike_ppem_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 sbix_strike_glyph_data_offsets_byte_range :: proc(self: ^Sbix_Strike) -> Range(int) {
 	start := sbix_strike_ppi_byte_range(self).end
-	end := start + usize_saturating_mul(transforms_add(self.num_glyphs, int(1)), size_of(u32))
+	end := usize_saturating_add(start, usize_saturating_mul(transforms_add(self.num_glyphs, int(1)), size_of(u32)))
 	return {start, end}
 }
 
@@ -310,17 +310,20 @@ glyph_data_origin_offset_x_byte_range :: proc(self: ^Glyph_Data) -> Range(int) {
 
 glyph_data_origin_offset_y_byte_range :: proc(self: ^Glyph_Data) -> Range(int) {
 	start := glyph_data_origin_offset_x_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 glyph_data_graphic_type_byte_range :: proc(self: ^Glyph_Data) -> Range(int) {
 	start := glyph_data_origin_offset_y_byte_range(self).end
-	return {start, start + size_of(font_types.Tag)}
+	return {start, usize_saturating_add(start, size_of(font_types.Tag))}
 }
 
 glyph_data_data_byte_range :: proc(self: ^Glyph_Data) -> Range(int) {
 	start := glyph_data_graphic_type_byte_range(self).end
-	end := start + usize_saturating_sub(len(glyph_data_offset_data(self).bytes), start) / size_of(u8) * size_of(u8)
+	end := usize_saturating_add(
+		start,
+		usize_saturating_sub(len(glyph_data_offset_data(self).bytes), start) / size_of(u8) * size_of(u8),
+	)
 	return {start, end}
 }
 

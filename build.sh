@@ -668,11 +668,11 @@ feature_sets() {
 	for l in $layers; do
 		echo "no-layer-$(echo "$l" | tr 'A-Z_' 'a-z-') MLN_BUILTINS_LAYER_$l=false"
 	done
-	# With the other defines that are off by default: the benchmarks' and the shading
-	# languages of the other backends.
+	# With the other defines that are off by default: the benchmarks', the shading
+	# languages of the other backends and Type 1 fonts.
 	printf 'testing-bench MLN_TESTING=true MLN_BENCH=true MLN_BENCH_FIXED_HASH=true MLN_BENCH_LAYOUT_PROBE=true'
 	for l in GLSL GLSL_ES HLSL SPIRV WGSL; do printf ' MLN_GFX_%s=true' "$l"; done
-	echo
+	printf ' MLN_READ_FONTS_TYPE1=true\n'
 }
 
 # The defines that no feature set gives, and why nothing is unchecked for it.

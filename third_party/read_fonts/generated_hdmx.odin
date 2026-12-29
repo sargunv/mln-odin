@@ -80,12 +80,12 @@ hdmx_version_byte_range :: proc(self: ^Hdmx) -> Range(int) {
 
 hdmx_num_records_byte_range :: proc(self: ^Hdmx) -> Range(int) {
 	start := hdmx_version_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 hdmx_size_device_record_byte_range :: proc(self: ^Hdmx) -> Range(int) {
 	start := hdmx_num_records_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 hdmx_records_byte_range :: proc(self: ^Hdmx) -> Range(int) {
@@ -93,7 +93,7 @@ hdmx_records_byte_range :: proc(self: ^Hdmx) -> Range(int) {
 	start := hdmx_size_device_record_byte_range(self).end
 	item_size :=
 		compute_size(Device_Record, Device_Record_Args{self.num_glyphs, hdmx_size_device_record(self)}) or_else 0
-	end := start + usize_saturating_mul(try_into_usize(num_records), item_size)
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(num_records), item_size))
 	return {start, end}
 }
 

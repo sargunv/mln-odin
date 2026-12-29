@@ -236,7 +236,7 @@ metrics_from_type1 :: proc(font: ^Type1_Font) -> Metrics {
 		x_max = font_types.fixed_to_f48dot16(bbox.x_max),
 		y_max = font_types.fixed_to_f48dot16(bbox.y_max),
 	}
-	raw_units_per_em := u16(clamp(font.matrix_.scale, 0, i32(max(u16))))
+	raw_units_per_em := u16(clamp(font.upem, 0, i32(max(u16))))
 	return {
 		units_per_em = global_units_per_em(raw_units_per_em),
 		raw_units_per_em = raw_units_per_em,

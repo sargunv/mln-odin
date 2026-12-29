@@ -66,13 +66,13 @@ cmap_version_byte_range :: proc(self: ^Cmap) -> Range(int) {
 
 cmap_num_tables_byte_range :: proc(self: ^Cmap) -> Range(int) {
 	start := cmap_version_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 cmap_encoding_records_byte_range :: proc(self: ^Cmap) -> Range(int) {
 	num_tables := cmap_num_tables(self)
 	start := cmap_num_tables_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(num_tables), size_of(Encoding_Record))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(num_tables), size_of(Encoding_Record)))
 	return {start, end}
 }
 
@@ -442,17 +442,17 @@ cmap0_format_byte_range :: proc(self: ^Cmap0) -> Range(int) {
 
 cmap0_length_byte_range :: proc(self: ^Cmap0) -> Range(int) {
 	start := cmap0_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 cmap0_language_byte_range :: proc(self: ^Cmap0) -> Range(int) {
 	start := cmap0_length_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 cmap0_glyph_id_array_byte_range :: proc(self: ^Cmap0) -> Range(int) {
 	start := cmap0_language_byte_range(self).end
-	end := start + usize_saturating_mul(256, size_of(u8))
+	end := usize_saturating_add(start, usize_saturating_mul(256, size_of(u8)))
 	return {start, end}
 }
 
@@ -522,17 +522,17 @@ cmap2_format_byte_range :: proc(self: ^Cmap2) -> Range(int) {
 
 cmap2_length_byte_range :: proc(self: ^Cmap2) -> Range(int) {
 	start := cmap2_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 cmap2_language_byte_range :: proc(self: ^Cmap2) -> Range(int) {
 	start := cmap2_length_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 cmap2_sub_header_keys_byte_range :: proc(self: ^Cmap2) -> Range(int) {
 	start := cmap2_language_byte_range(self).end
-	end := start + usize_saturating_mul(256, size_of(u16))
+	end := usize_saturating_add(start, usize_saturating_mul(256, size_of(u16)))
 	return {start, end}
 }
 
@@ -647,70 +647,73 @@ cmap4_format_byte_range :: proc(self: ^Cmap4) -> Range(int) {
 
 cmap4_length_byte_range :: proc(self: ^Cmap4) -> Range(int) {
 	start := cmap4_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 cmap4_language_byte_range :: proc(self: ^Cmap4) -> Range(int) {
 	start := cmap4_length_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 cmap4_seg_count_x2_byte_range :: proc(self: ^Cmap4) -> Range(int) {
 	start := cmap4_language_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 cmap4_search_range_byte_range :: proc(self: ^Cmap4) -> Range(int) {
 	start := cmap4_seg_count_x2_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 cmap4_entry_selector_byte_range :: proc(self: ^Cmap4) -> Range(int) {
 	start := cmap4_search_range_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 cmap4_range_shift_byte_range :: proc(self: ^Cmap4) -> Range(int) {
 	start := cmap4_entry_selector_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 cmap4_end_code_byte_range :: proc(self: ^Cmap4) -> Range(int) {
 	seg_count_x2 := cmap4_seg_count_x2(self)
 	start := cmap4_range_shift_byte_range(self).end
-	end := start + usize_saturating_mul(transforms_half(seg_count_x2), size_of(u16))
+	end := usize_saturating_add(start, usize_saturating_mul(transforms_half(seg_count_x2), size_of(u16)))
 	return {start, end}
 }
 
 cmap4_reserved_pad_byte_range :: proc(self: ^Cmap4) -> Range(int) {
 	start := cmap4_end_code_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 cmap4_start_code_byte_range :: proc(self: ^Cmap4) -> Range(int) {
 	seg_count_x2 := cmap4_seg_count_x2(self)
 	start := cmap4_reserved_pad_byte_range(self).end
-	end := start + usize_saturating_mul(transforms_half(seg_count_x2), size_of(u16))
+	end := usize_saturating_add(start, usize_saturating_mul(transforms_half(seg_count_x2), size_of(u16)))
 	return {start, end}
 }
 
 cmap4_id_delta_byte_range :: proc(self: ^Cmap4) -> Range(int) {
 	seg_count_x2 := cmap4_seg_count_x2(self)
 	start := cmap4_start_code_byte_range(self).end
-	end := start + usize_saturating_mul(transforms_half(seg_count_x2), size_of(i16))
+	end := usize_saturating_add(start, usize_saturating_mul(transforms_half(seg_count_x2), size_of(i16)))
 	return {start, end}
 }
 
 cmap4_id_range_offsets_byte_range :: proc(self: ^Cmap4) -> Range(int) {
 	seg_count_x2 := cmap4_seg_count_x2(self)
 	start := cmap4_id_delta_byte_range(self).end
-	end := start + usize_saturating_mul(transforms_half(seg_count_x2), size_of(u16))
+	end := usize_saturating_add(start, usize_saturating_mul(transforms_half(seg_count_x2), size_of(u16)))
 	return {start, end}
 }
 
 cmap4_glyph_id_array_byte_range :: proc(self: ^Cmap4) -> Range(int) {
 	start := cmap4_id_range_offsets_byte_range(self).end
-	end := start + usize_saturating_sub(len(cmap4_offset_data(self).bytes), start) / size_of(u16) * size_of(u16)
+	end := usize_saturating_add(
+		start,
+		usize_saturating_sub(len(cmap4_offset_data(self).bytes), start) / size_of(u16) * size_of(u16),
+	)
 	return {start, end}
 }
 
@@ -796,28 +799,28 @@ cmap6_format_byte_range :: proc(self: ^Cmap6) -> Range(int) {
 
 cmap6_length_byte_range :: proc(self: ^Cmap6) -> Range(int) {
 	start := cmap6_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 cmap6_language_byte_range :: proc(self: ^Cmap6) -> Range(int) {
 	start := cmap6_length_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 cmap6_first_code_byte_range :: proc(self: ^Cmap6) -> Range(int) {
 	start := cmap6_language_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 cmap6_entry_count_byte_range :: proc(self: ^Cmap6) -> Range(int) {
 	start := cmap6_first_code_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 cmap6_glyph_id_array_byte_range :: proc(self: ^Cmap6) -> Range(int) {
 	entry_count := cmap6_entry_count(self)
 	start := cmap6_entry_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(entry_count), size_of(u16))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(entry_count), size_of(u16)))
 	return {start, end}
 }
 
@@ -886,34 +889,34 @@ cmap8_format_byte_range :: proc(self: ^Cmap8) -> Range(int) {
 
 cmap8_reserved_byte_range :: proc(self: ^Cmap8) -> Range(int) {
 	start := cmap8_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 cmap8_length_byte_range :: proc(self: ^Cmap8) -> Range(int) {
 	start := cmap8_reserved_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 cmap8_language_byte_range :: proc(self: ^Cmap8) -> Range(int) {
 	start := cmap8_length_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 cmap8_is32_byte_range :: proc(self: ^Cmap8) -> Range(int) {
 	start := cmap8_language_byte_range(self).end
-	end := start + usize_saturating_mul(8192, size_of(u8))
+	end := usize_saturating_add(start, usize_saturating_mul(8192, size_of(u8)))
 	return {start, end}
 }
 
 cmap8_num_groups_byte_range :: proc(self: ^Cmap8) -> Range(int) {
 	start := cmap8_is32_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 cmap8_groups_byte_range :: proc(self: ^Cmap8) -> Range(int) {
 	num_groups := cmap8_num_groups(self)
 	start := cmap8_num_groups_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(num_groups), size_of(Sequential_Map_Group))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(num_groups), size_of(Sequential_Map_Group)))
 	return {start, end}
 }
 
@@ -1037,33 +1040,33 @@ cmap10_format_byte_range :: proc(self: ^Cmap10) -> Range(int) {
 
 cmap10_reserved_byte_range :: proc(self: ^Cmap10) -> Range(int) {
 	start := cmap10_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 cmap10_length_byte_range :: proc(self: ^Cmap10) -> Range(int) {
 	start := cmap10_reserved_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 cmap10_language_byte_range :: proc(self: ^Cmap10) -> Range(int) {
 	start := cmap10_length_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 cmap10_start_char_code_byte_range :: proc(self: ^Cmap10) -> Range(int) {
 	start := cmap10_language_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 cmap10_num_chars_byte_range :: proc(self: ^Cmap10) -> Range(int) {
 	start := cmap10_start_char_code_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 cmap10_glyph_id_array_byte_range :: proc(self: ^Cmap10) -> Range(int) {
 	num_chars := cmap10_num_chars(self)
 	start := cmap10_num_chars_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(num_chars), size_of(u16))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(num_chars), size_of(u16)))
 	return {start, end}
 }
 
@@ -1144,28 +1147,28 @@ cmap12_format_byte_range :: proc(self: ^Cmap12) -> Range(int) {
 
 cmap12_reserved_byte_range :: proc(self: ^Cmap12) -> Range(int) {
 	start := cmap12_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 cmap12_length_byte_range :: proc(self: ^Cmap12) -> Range(int) {
 	start := cmap12_reserved_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 cmap12_language_byte_range :: proc(self: ^Cmap12) -> Range(int) {
 	start := cmap12_length_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 cmap12_num_groups_byte_range :: proc(self: ^Cmap12) -> Range(int) {
 	start := cmap12_language_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 cmap12_groups_byte_range :: proc(self: ^Cmap12) -> Range(int) {
 	num_groups := cmap12_num_groups(self)
 	start := cmap12_num_groups_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(num_groups), size_of(Sequential_Map_Group))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(num_groups), size_of(Sequential_Map_Group)))
 	return {start, end}
 }
 
@@ -1246,28 +1249,28 @@ cmap13_format_byte_range :: proc(self: ^Cmap13) -> Range(int) {
 
 cmap13_reserved_byte_range :: proc(self: ^Cmap13) -> Range(int) {
 	start := cmap13_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 cmap13_length_byte_range :: proc(self: ^Cmap13) -> Range(int) {
 	start := cmap13_reserved_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 cmap13_language_byte_range :: proc(self: ^Cmap13) -> Range(int) {
 	start := cmap13_length_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 cmap13_num_groups_byte_range :: proc(self: ^Cmap13) -> Range(int) {
 	start := cmap13_language_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 cmap13_groups_byte_range :: proc(self: ^Cmap13) -> Range(int) {
 	num_groups := cmap13_num_groups(self)
 	start := cmap13_num_groups_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(num_groups), size_of(Constant_Map_Group))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(num_groups), size_of(Constant_Map_Group)))
 	return {start, end}
 }
 
@@ -1371,18 +1374,21 @@ cmap14_format_byte_range :: proc(self: ^Cmap14) -> Range(int) {
 
 cmap14_length_byte_range :: proc(self: ^Cmap14) -> Range(int) {
 	start := cmap14_format_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 cmap14_num_var_selector_records_byte_range :: proc(self: ^Cmap14) -> Range(int) {
 	start := cmap14_length_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 cmap14_var_selector_byte_range :: proc(self: ^Cmap14) -> Range(int) {
 	num_var_selector_records := cmap14_num_var_selector_records(self)
 	start := cmap14_num_var_selector_records_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(num_var_selector_records), size_of(Variation_Selector))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(num_var_selector_records), size_of(Variation_Selector)),
+	)
 	return {start, end}
 }
 
@@ -1459,18 +1465,21 @@ cmap15_format_byte_range :: proc(self: ^Cmap15) -> Range(int) {
 
 cmap15_length_byte_range :: proc(self: ^Cmap15) -> Range(int) {
 	start := cmap15_format_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 cmap15_num_var_selector_records_byte_range :: proc(self: ^Cmap15) -> Range(int) {
 	start := cmap15_length_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 cmap15_var_selector_byte_range :: proc(self: ^Cmap15) -> Range(int) {
 	num_var_selector_records := cmap15_num_var_selector_records(self)
 	start := cmap15_num_var_selector_records_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(num_var_selector_records), size_of(Variation_Selector15))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(num_var_selector_records), size_of(Variation_Selector15)),
+	)
 	return {start, end}
 }
 
@@ -1616,7 +1625,10 @@ default_uvs_num_unicode_value_ranges_byte_range :: proc(self: ^Default_Uvs) -> R
 default_uvs_ranges_byte_range :: proc(self: ^Default_Uvs) -> Range(int) {
 	num_unicode_value_ranges := default_uvs_num_unicode_value_ranges(self)
 	start := default_uvs_num_unicode_value_ranges_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(num_unicode_value_ranges), size_of(Unicode_Range))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(num_unicode_value_ranges), size_of(Unicode_Range)),
+	)
 	return {start, end}
 }
 
@@ -1672,7 +1684,7 @@ non_default_uvs24_num_uvs_mappings_byte_range :: proc(self: ^Non_Default_Uvs24) 
 non_default_uvs24_uvs_mapping_byte_range :: proc(self: ^Non_Default_Uvs24) -> Range(int) {
 	num_uvs_mappings := non_default_uvs24_num_uvs_mappings(self)
 	start := non_default_uvs24_num_uvs_mappings_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(num_uvs_mappings), size_of(Uvs_Mapping24))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(num_uvs_mappings), size_of(Uvs_Mapping24)))
 	return {start, end}
 }
 

@@ -350,7 +350,10 @@ index_subtable_list_index_subtable_records :: proc(self: ^Index_Subtable_List) -
 index_subtable_list_index_subtable_records_byte_range :: proc(self: ^Index_Subtable_List) -> Range(int) {
 	number_of_index_subtables := self.number_of_index_subtables
 	start := 0
-	end := start + usize_saturating_mul(try_into_usize(number_of_index_subtables), size_of(Index_Subtable_Record))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(number_of_index_subtables), size_of(Index_Subtable_Record)),
+	)
 	return {start, end}
 }
 
@@ -491,19 +494,22 @@ index_subtable1_index_format_byte_range :: proc(self: ^Index_Subtable1) -> Range
 
 index_subtable1_image_format_byte_range :: proc(self: ^Index_Subtable1) -> Range(int) {
 	start := index_subtable1_index_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 index_subtable1_image_data_offset_byte_range :: proc(self: ^Index_Subtable1) -> Range(int) {
 	start := index_subtable1_image_format_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 index_subtable1_sbit_offsets_byte_range :: proc(self: ^Index_Subtable1) -> Range(int) {
 	last_glyph_index := self.last_glyph_index
 	first_glyph_index := self.first_glyph_index
 	start := index_subtable1_image_data_offset_byte_range(self).end
-	end := start + usize_saturating_mul(transforms_subtract_add_two(last_glyph_index, first_glyph_index), size_of(u32))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(transforms_subtract_add_two(last_glyph_index, first_glyph_index), size_of(u32)),
+	)
 	return {start, end}
 }
 
@@ -589,22 +595,22 @@ index_subtable2_index_format_byte_range :: proc(self: ^Index_Subtable2) -> Range
 
 index_subtable2_image_format_byte_range :: proc(self: ^Index_Subtable2) -> Range(int) {
 	start := index_subtable2_index_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 index_subtable2_image_data_offset_byte_range :: proc(self: ^Index_Subtable2) -> Range(int) {
 	start := index_subtable2_image_format_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 index_subtable2_image_size_byte_range :: proc(self: ^Index_Subtable2) -> Range(int) {
 	start := index_subtable2_image_data_offset_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 index_subtable2_big_metrics_byte_range :: proc(self: ^Index_Subtable2) -> Range(int) {
 	start := index_subtable2_image_size_byte_range(self).end
-	return {start, start + size_of(Big_Glyph_Metrics)}
+	return {start, usize_saturating_add(start, size_of(Big_Glyph_Metrics))}
 }
 
 INDEX_SUBTABLE3_FORMAT :: u16(3)
@@ -683,19 +689,22 @@ index_subtable3_index_format_byte_range :: proc(self: ^Index_Subtable3) -> Range
 
 index_subtable3_image_format_byte_range :: proc(self: ^Index_Subtable3) -> Range(int) {
 	start := index_subtable3_index_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 index_subtable3_image_data_offset_byte_range :: proc(self: ^Index_Subtable3) -> Range(int) {
 	start := index_subtable3_image_format_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 index_subtable3_sbit_offsets_byte_range :: proc(self: ^Index_Subtable3) -> Range(int) {
 	last_glyph_index := self.last_glyph_index
 	first_glyph_index := self.first_glyph_index
 	start := index_subtable3_image_data_offset_byte_range(self).end
-	end := start + usize_saturating_mul(transforms_subtract_add_two(last_glyph_index, first_glyph_index), size_of(u16))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(transforms_subtract_add_two(last_glyph_index, first_glyph_index), size_of(u16)),
+	)
 	return {start, end}
 }
 
@@ -779,23 +788,26 @@ index_subtable4_index_format_byte_range :: proc(self: ^Index_Subtable4) -> Range
 
 index_subtable4_image_format_byte_range :: proc(self: ^Index_Subtable4) -> Range(int) {
 	start := index_subtable4_index_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 index_subtable4_image_data_offset_byte_range :: proc(self: ^Index_Subtable4) -> Range(int) {
 	start := index_subtable4_image_format_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 index_subtable4_num_glyphs_byte_range :: proc(self: ^Index_Subtable4) -> Range(int) {
 	start := index_subtable4_image_data_offset_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 index_subtable4_glyph_array_byte_range :: proc(self: ^Index_Subtable4) -> Range(int) {
 	num_glyphs := index_subtable4_num_glyphs(self)
 	start := index_subtable4_num_glyphs_byte_range(self).end
-	end := start + usize_saturating_mul(transforms_add(num_glyphs, int(1)), size_of(Glyph_Id_Offset_Pair))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(transforms_add(num_glyphs, int(1)), size_of(Glyph_Id_Offset_Pair)),
+	)
 	return {start, end}
 }
 
@@ -915,33 +927,36 @@ index_subtable5_index_format_byte_range :: proc(self: ^Index_Subtable5) -> Range
 
 index_subtable5_image_format_byte_range :: proc(self: ^Index_Subtable5) -> Range(int) {
 	start := index_subtable5_index_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 index_subtable5_image_data_offset_byte_range :: proc(self: ^Index_Subtable5) -> Range(int) {
 	start := index_subtable5_image_format_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 index_subtable5_image_size_byte_range :: proc(self: ^Index_Subtable5) -> Range(int) {
 	start := index_subtable5_image_data_offset_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 index_subtable5_big_metrics_byte_range :: proc(self: ^Index_Subtable5) -> Range(int) {
 	start := index_subtable5_image_size_byte_range(self).end
-	return {start, start + size_of(Big_Glyph_Metrics)}
+	return {start, usize_saturating_add(start, size_of(Big_Glyph_Metrics))}
 }
 
 index_subtable5_num_glyphs_byte_range :: proc(self: ^Index_Subtable5) -> Range(int) {
 	start := index_subtable5_big_metrics_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 index_subtable5_glyph_array_byte_range :: proc(self: ^Index_Subtable5) -> Range(int) {
 	num_glyphs := index_subtable5_num_glyphs(self)
 	start := index_subtable5_num_glyphs_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(num_glyphs), size_of(font_types.Glyph_Id16))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(num_glyphs), size_of(font_types.Glyph_Id16)),
+	)
 	return {start, end}
 }
 

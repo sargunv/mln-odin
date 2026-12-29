@@ -465,6 +465,31 @@ port__outline__glyf__hint__engine__outline__tests__mirp_round :: proc(t: ^testin
 	expect_glyph_point(t, &engine, 2, {147, -223})
 }
 
+// MIRP into the twilight zone places the point's original position
+// at the CVT distance along the (2.14) freedom vector.
+@(test)
+port__outline__glyf__hint__engine__outline__tests__mirp_twilight :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	mock := MOCK_ENGINE
+	engine := mock_engine_engine(&mock)
+	engine.graphics.backward_compatibility = false
+	engine.graphics.zp0 = .Twilight
+	engine.graphics.zp1 = .Twilight
+	expect_ok(t, engine_op_svtca(&engine, 0))
+	expect_ok(t, cvt_set(&engine.cvt, 1, font_types.F26_Dot6(128)))
+	expect_ok(t, engine_op_rtg(&engine))
+	push(t, &engine, 1)
+	push(t, &engine, 1)
+	expect_ok(t, engine_op_mirp(&engine, u8(read_fonts.Opcode.MIRP00100)))
+	twilight := &engine.graphics.zones[.Twilight]
+	original, original_err := zone_original(twilight, 1)
+	expect_ok(t, original_err)
+	testing.expect_value(t, original^, font_types.Point(font_types.F26_Dot6){0, 128})
+	point, point_err := zone_point(twilight, 1)
+	expect_ok(t, point_err)
+	testing.expect_value(t, point^, font_types.Point(font_types.F26_Dot6){0, 128})
+}
+
 @(test)
 port__outline__glyf__hint__engine__outline__tests__mirp_does_not_panic_with_overflow :: proc(t: ^testing.T) {
 	testkit.begin(t)

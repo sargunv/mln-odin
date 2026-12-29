@@ -73,18 +73,18 @@ cblc_major_version_byte_range :: proc(self: ^Cblc) -> Range(int) {
 
 cblc_minor_version_byte_range :: proc(self: ^Cblc) -> Range(int) {
 	start := cblc_major_version_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 cblc_num_sizes_byte_range :: proc(self: ^Cblc) -> Range(int) {
 	start := cblc_minor_version_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 cblc_bitmap_sizes_byte_range :: proc(self: ^Cblc) -> Range(int) {
 	num_sizes := cblc_num_sizes(self)
 	start := cblc_num_sizes_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(num_sizes), size_of(Bitmap_Size))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(num_sizes), size_of(Bitmap_Size)))
 	return {start, end}
 }
 

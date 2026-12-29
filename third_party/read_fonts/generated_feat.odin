@@ -65,23 +65,23 @@ feat_version_byte_range :: proc(self: ^Feat) -> Range(int) {
 
 feat_feature_name_count_byte_range :: proc(self: ^Feat) -> Range(int) {
 	start := feat_version_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 feat__reserved1_byte_range :: proc(self: ^Feat) -> Range(int) {
 	start := feat_feature_name_count_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 feat__reserved2_byte_range :: proc(self: ^Feat) -> Range(int) {
 	start := feat__reserved1_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 feat_names_byte_range :: proc(self: ^Feat) -> Range(int) {
 	feature_name_count := feat_feature_name_count(self)
 	start := feat__reserved2_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(feature_name_count), size_of(Feature_Name))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(feature_name_count), size_of(Feature_Name)))
 	return {start, end}
 }
 
@@ -197,7 +197,7 @@ setting_name_array_settings :: proc(self: ^Setting_Name_Array) -> []Setting_Name
 setting_name_array_settings_byte_range :: proc(self: ^Setting_Name_Array) -> Range(int) {
 	n_settings := self.n_settings
 	start := 0
-	end := start + usize_saturating_mul(try_into_usize(n_settings), size_of(Setting_Name))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(n_settings), size_of(Setting_Name)))
 	return {start, end}
 }
 

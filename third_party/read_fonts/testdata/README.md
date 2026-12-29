@@ -4,7 +4,8 @@ What read-fonts 0.46.0 (default features, as mln-rs's `Cargo.lock` builds it),
 built with overflow checks off as in mln-rs's release builds, reads from a
 corpus of font files. Each directory's golden test builds the same text through
 this package and compares it exactly (`golden_expect` in `../golden.odin`, which
-reports the first line that differs).
+reports the first line that differs). A directory whose results differ with
+read-fonts 0.47.0 has those of 0.47.0, and its README says which.
 
 ## Corpus
 

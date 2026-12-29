@@ -25,8 +25,8 @@ PAGE_BITS_LOG_2: u32 : 9
 //
 // Make one with `u32_set_empty`; free it with `u32_set_destroy`. The zero value
 // is also an empty set, allocating from `context.allocator` once something is
-// inserted. `u32_set_contains` updates a page cache through a `^U32_Set` it
-// otherwise only reads; the cache is atomic, so concurrent readers stay
+// inserted. `u32_set_contains` and the `u32_set_next_*` procedures update a page
+// cache through a `^U32_Set` they otherwise only read; the cache is atomic, so concurrent readers stay
 // correct, but a set is not changed while another thread reads it. Crosses
 // threads.
 U32_Set :: struct {
@@ -34,8 +34,7 @@ U32_Set :: struct {
 	pages:               [dynamic]Bit_Page, // Owned.
 	page_map:            [dynamic]Page_Info, // Owned.
 	length:              u64,
-	// The index in `page_map` of the page `contains` last looked at; -1 when
-	// none.
+	// The index in `page_map` of the page last looked up; -1 when none.
 	last_page_map_index: int, // atomic
 }
 
@@ -101,7 +100,7 @@ u32_set_insert_range :: proc(self: ^U32_Set, start: u32, end: u32) {
 	for major in major_start ..= major_end {
 		page_start := max(start, u32_set_major_start(major))
 		page_end := min(end, u32_set_major_start(major) + (PAGE_BITS - 1))
-		page := u32_set_ensure_page_for_major(self, major)
+		page := u32_set_ensure_page_for_major_cached(self, major)
 		pre_len := page.length
 		bit_page_insert_range(page, page_start, page_end)
 		delta_len := page.length - pre_len
@@ -402,6 +401,96 @@ u32_set_iter_from :: proc(self: ^U32_Set, value: u32) -> U32_Set_Iter_From_Iter 
 // moved.
 u32_set_iter_ranges :: proc(self: ^U32_Set) -> U32_Set_Range_Iter {
 	return {set = self, page_iter = u32_set_range_iter_page_iter(self, 0)}
+}
+
+// Returns the smallest member of this set that is greater than `value`, if any.
+//
+// Equivalent to the first item of `u32_set_iter_from(self, value + 1)` but
+// without constructing an iterator.
+u32_set_next_after :: proc(self: ^U32_Set, value: u32) -> (next: u32, ok: bool) {
+	major_value := u32_set_get_major_value(value)
+	page_map_index := u32_set_page_map_index_for_major_or_next(self, major_value)
+	if page_map_index >= len(self.page_map) {
+		return 0, false
+	}
+
+	info := self.page_map[page_map_index]
+	if info.major_value == major_value {
+		// The next member is in the same page, unless `value` is the last value of its page.
+		candidate, overflow := intrinsics.overflow_add(value, 1)
+		if !overflow && u32_set_get_major_value(candidate) == major_value && int(info.index) < len(self.pages) {
+			if v, found := bit_page_first_from(&self.pages[info.index], candidate); found {
+				u32_set_store_last_page_map_index(self, page_map_index)
+				return u32_set_major_start(major_value) + v, true
+			}
+		}
+		page_map_index += 1
+	}
+
+	// Later pages are searched from their first value.
+	for i in page_map_index ..< len(self.page_map) {
+		major, page := u32_set_page_at(self, i) or_continue
+		if v, found := bit_page_first_from(page, 0); found {
+			u32_set_store_last_page_map_index(self, i)
+			return u32_set_major_start(major) + v, true
+		}
+	}
+	return 0, false
+}
+
+// Returns the smallest value greater than `value` that is not a member of this set, if any.
+//
+// This finds the end of the run of members that follows `value`, like
+// `hb_bit_set_invertible_t::next()` does with `hb_bit_set_t::next_range()` for inverted sets:
+// <https://github.com/harfbuzz/harfbuzz/blob/a69b43c1f/src/hb-bit-set-invertible.hh#L292>
+u32_set_next_absent_after :: proc(self: ^U32_Set, value: u32) -> (next: u32, ok: bool) {
+	candidate, overflow := intrinsics.overflow_add(value, 1)
+	if overflow {
+		return 0, false
+	}
+	major_value := u32_set_get_major_value(candidate)
+	page_map_index := u32_set_page_map_index_for_major_or_next(self, major_value)
+	for {
+		if page_map_index >= len(self.page_map) || self.page_map[page_map_index].major_value != major_value {
+			// There's no page for `candidate`, so it isn't a member.
+			return candidate, true
+		}
+		u32_set_store_last_page_map_index(self, page_map_index)
+		_, page, has_page := u32_set_page_at(self, page_map_index)
+		if !has_page {
+			return candidate, true
+		}
+		if v, found := bit_page_first_absent_from(page, candidate); found {
+			return u32_set_major_start(major_value) + v, true
+		}
+		// Every value from `candidate` to the end of this page is a member, so continue
+		// from the start of the next page.
+		candidate, overflow = intrinsics.overflow_add(u32_set_major_start(major_value), PAGE_BITS)
+		if overflow {
+			return 0, false
+		}
+		major_value += 1
+		page_map_index += 1
+	}
+}
+
+// Returns the index in `page_map` of the page for `major_value` if it exists, otherwise the
+// index of the first page after it.
+//
+// Checks the last looked up page before searching, like harfbuzz's `last_page_lookup`.
+@(private = "file")
+u32_set_page_map_index_for_major_or_next :: proc(self: ^U32_Set, major_value: u32) -> int {
+	last := intrinsics.atomic_load_explicit(&self.last_page_map_index, .Relaxed)
+	if last >= 0 && last < len(self.page_map) && self.page_map[last].major_value == major_value {
+		return last
+	}
+	index, _ := u32_set_page_map_index_for_major(self, major_value)
+	return index
+}
+
+@(private = "file")
+u32_set_store_last_page_map_index :: #force_inline proc(self: ^U32_Set, page_map_index: int) {
+	intrinsics.atomic_store_explicit(&self.last_page_map_index, page_map_index, .Relaxed)
 }
 
 // The `(major, page)` of `page_map[i]`, when the page exists.
@@ -717,6 +806,23 @@ u32_set_ensure_page_for :: #force_inline proc(self: ^U32_Set, value: u32) -> ^Bi
 u32_set_ensure_page_for_major :: #force_inline proc(self: ^U32_Set, major_value: u32) -> ^Bit_Page {
 	page_index := u32_set_ensure_page_index_for_major(self, major_value)
 	return &self.pages[page_index]
+}
+
+// Like `u32_set_ensure_page_for_major`, but first checks the page
+// found by the previous lookup, which makes runs of calls on the same
+// page (for example, inserting sorted ranges) skip the page_map search.
+@(private = "file")
+u32_set_ensure_page_for_major_cached :: proc(self: ^U32_Set, major_value: u32) -> ^Bit_Page {
+	map_index := intrinsics.atomic_load_explicit(&self.last_page_map_index, .Relaxed)
+	if map_index < 0 || map_index >= len(self.page_map) || self.page_map[map_index].major_value != major_value {
+		found: bool
+		map_index, found = u32_set_page_map_index_for_major(self, major_value)
+		if !found {
+			u32_set_insert_page_for_major(self, map_index, major_value)
+		}
+		u32_set_store_last_page_map_index(self, map_index)
+	}
+	return &self.pages[self.page_map[map_index].index]
 }
 
 // Return the mutable page at a given index

@@ -119,7 +119,7 @@ charset_glyph_id_unbounded :: proc(self: ^Charset, string_id: Sid) -> (glyph_id:
 	case Custom_Charset:
 		switch &fmt in kind {
 		case Charset_Format0:
-			return charset_format0_glyph_id(&fmt, string_id)
+			return charset_format0_glyph_id(&fmt, string_id, self.num_glyphs)
 		case Charset_Format1:
 			return charset_format1_glyph_id(&fmt, string_id)
 		case Charset_Format2:
@@ -171,13 +171,25 @@ charset_format0_string_id :: proc(self: ^Charset_Format0, glyph_id: font_types.G
 }
 
 @(private = "file")
-charset_format0_glyph_id :: proc(self: ^Charset_Format0, string_id: Sid) -> (glyph_id: font_types.Glyph_Id, ok: bool) {
+charset_format0_glyph_id :: proc(
+	self: ^Charset_Format0,
+	string_id: Sid,
+	num_glyphs: u32,
+) -> (
+	glyph_id: font_types.Glyph_Id,
+	ok: bool,
+) {
 	if u16(string_id) == 0 {
 		return font_types.GLYPH_ID_NOTDEF, true
 	}
+	// The array holds one string id per glyph after notdef, and the data
+	// past them is the rest of the CFF.
 	for n, pos in charset_format0_glyph(self) {
+		if u32(pos) + 1 >= num_glyphs {
+			break
+		}
 		if font_types.big_endian_get(n) == u16(string_id) {
-			return font_types.Glyph_Id(u32(intrinsics.saturating_add(u16(pos), 1))), true
+			return font_types.Glyph_Id(u32(pos) + 1), true
 		}
 	}
 	return

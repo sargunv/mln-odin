@@ -126,84 +126,97 @@ maxp_version_byte_range :: proc(self: ^Maxp) -> Range(int) {
 
 maxp_num_glyphs_byte_range :: proc(self: ^Maxp) -> Range(int) {
 	start := maxp_version_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 maxp_max_points_byte_range :: proc(self: ^Maxp) -> Range(int) {
 	start := maxp_num_glyphs_byte_range(self).end
-	end := (start + size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_version(self), 1, 0) else start
+	end :=
+		usize_saturating_add(start, size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_version(self), 1, 0) else start
 	return {start, end}
 }
 
 maxp_max_contours_byte_range :: proc(self: ^Maxp) -> Range(int) {
 	start := maxp_max_points_byte_range(self).end
-	end := (start + size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_version(self), 1, 0) else start
+	end :=
+		usize_saturating_add(start, size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_version(self), 1, 0) else start
 	return {start, end}
 }
 
 maxp_max_composite_points_byte_range :: proc(self: ^Maxp) -> Range(int) {
 	start := maxp_max_contours_byte_range(self).end
-	end := (start + size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_version(self), 1, 0) else start
+	end :=
+		usize_saturating_add(start, size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_version(self), 1, 0) else start
 	return {start, end}
 }
 
 maxp_max_composite_contours_byte_range :: proc(self: ^Maxp) -> Range(int) {
 	start := maxp_max_composite_points_byte_range(self).end
-	end := (start + size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_version(self), 1, 0) else start
+	end :=
+		usize_saturating_add(start, size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_version(self), 1, 0) else start
 	return {start, end}
 }
 
 maxp_max_zones_byte_range :: proc(self: ^Maxp) -> Range(int) {
 	start := maxp_max_composite_contours_byte_range(self).end
-	end := (start + size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_version(self), 1, 0) else start
+	end :=
+		usize_saturating_add(start, size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_version(self), 1, 0) else start
 	return {start, end}
 }
 
 maxp_max_twilight_points_byte_range :: proc(self: ^Maxp) -> Range(int) {
 	start := maxp_max_zones_byte_range(self).end
-	end := (start + size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_version(self), 1, 0) else start
+	end :=
+		usize_saturating_add(start, size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_version(self), 1, 0) else start
 	return {start, end}
 }
 
 maxp_max_storage_byte_range :: proc(self: ^Maxp) -> Range(int) {
 	start := maxp_max_twilight_points_byte_range(self).end
-	end := (start + size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_version(self), 1, 0) else start
+	end :=
+		usize_saturating_add(start, size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_version(self), 1, 0) else start
 	return {start, end}
 }
 
 maxp_max_function_defs_byte_range :: proc(self: ^Maxp) -> Range(int) {
 	start := maxp_max_storage_byte_range(self).end
-	end := (start + size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_version(self), 1, 0) else start
+	end :=
+		usize_saturating_add(start, size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_version(self), 1, 0) else start
 	return {start, end}
 }
 
 maxp_max_instruction_defs_byte_range :: proc(self: ^Maxp) -> Range(int) {
 	start := maxp_max_function_defs_byte_range(self).end
-	end := (start + size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_version(self), 1, 0) else start
+	end :=
+		usize_saturating_add(start, size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_version(self), 1, 0) else start
 	return {start, end}
 }
 
 maxp_max_stack_elements_byte_range :: proc(self: ^Maxp) -> Range(int) {
 	start := maxp_max_instruction_defs_byte_range(self).end
-	end := (start + size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_version(self), 1, 0) else start
+	end :=
+		usize_saturating_add(start, size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_version(self), 1, 0) else start
 	return {start, end}
 }
 
 maxp_max_size_of_instructions_byte_range :: proc(self: ^Maxp) -> Range(int) {
 	start := maxp_max_stack_elements_byte_range(self).end
-	end := (start + size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_version(self), 1, 0) else start
+	end :=
+		usize_saturating_add(start, size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_version(self), 1, 0) else start
 	return {start, end}
 }
 
 maxp_max_component_elements_byte_range :: proc(self: ^Maxp) -> Range(int) {
 	start := maxp_max_size_of_instructions_byte_range(self).end
-	end := (start + size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_version(self), 1, 0) else start
+	end :=
+		usize_saturating_add(start, size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_version(self), 1, 0) else start
 	return {start, end}
 }
 
 maxp_max_component_depth_byte_range :: proc(self: ^Maxp) -> Range(int) {
 	start := maxp_max_component_elements_byte_range(self).end
-	end := (start + size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_version(self), 1, 0) else start
+	end :=
+		usize_saturating_add(start, size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_version(self), 1, 0) else start
 	return {start, end}
 }
 
@@ -372,97 +385,97 @@ maxp_extended_version_byte_range :: proc(self: ^Maxp_Extended) -> Range(int) {
 
 maxp_extended_num_glyphs_byte_range :: proc(self: ^Maxp_Extended) -> Range(int) {
 	start := maxp_extended_version_byte_range(self).end
-	return {start, start + size_of(font_types.Uint24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Uint24))}
 }
 
 maxp_extended_max_points_byte_range :: proc(self: ^Maxp_Extended) -> Range(int) {
 	start := maxp_extended_num_glyphs_byte_range(self).end
 	end :=
-		(start + size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_extended_version(self), 1, 0) else start
+		usize_saturating_add(start, size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_extended_version(self), 1, 0) else start
 	return {start, end}
 }
 
 maxp_extended_max_contours_byte_range :: proc(self: ^Maxp_Extended) -> Range(int) {
 	start := maxp_extended_max_points_byte_range(self).end
 	end :=
-		(start + size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_extended_version(self), 1, 0) else start
+		usize_saturating_add(start, size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_extended_version(self), 1, 0) else start
 	return {start, end}
 }
 
 maxp_extended_max_composite_points_byte_range :: proc(self: ^Maxp_Extended) -> Range(int) {
 	start := maxp_extended_max_contours_byte_range(self).end
 	end :=
-		(start + size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_extended_version(self), 1, 0) else start
+		usize_saturating_add(start, size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_extended_version(self), 1, 0) else start
 	return {start, end}
 }
 
 maxp_extended_max_composite_contours_byte_range :: proc(self: ^Maxp_Extended) -> Range(int) {
 	start := maxp_extended_max_composite_points_byte_range(self).end
 	end :=
-		(start + size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_extended_version(self), 1, 0) else start
+		usize_saturating_add(start, size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_extended_version(self), 1, 0) else start
 	return {start, end}
 }
 
 maxp_extended_max_zones_byte_range :: proc(self: ^Maxp_Extended) -> Range(int) {
 	start := maxp_extended_max_composite_contours_byte_range(self).end
 	end :=
-		(start + size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_extended_version(self), 1, 0) else start
+		usize_saturating_add(start, size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_extended_version(self), 1, 0) else start
 	return {start, end}
 }
 
 maxp_extended_max_twilight_points_byte_range :: proc(self: ^Maxp_Extended) -> Range(int) {
 	start := maxp_extended_max_zones_byte_range(self).end
 	end :=
-		(start + size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_extended_version(self), 1, 0) else start
+		usize_saturating_add(start, size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_extended_version(self), 1, 0) else start
 	return {start, end}
 }
 
 maxp_extended_max_storage_byte_range :: proc(self: ^Maxp_Extended) -> Range(int) {
 	start := maxp_extended_max_twilight_points_byte_range(self).end
 	end :=
-		(start + size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_extended_version(self), 1, 0) else start
+		usize_saturating_add(start, size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_extended_version(self), 1, 0) else start
 	return {start, end}
 }
 
 maxp_extended_max_function_defs_byte_range :: proc(self: ^Maxp_Extended) -> Range(int) {
 	start := maxp_extended_max_storage_byte_range(self).end
 	end :=
-		(start + size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_extended_version(self), 1, 0) else start
+		usize_saturating_add(start, size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_extended_version(self), 1, 0) else start
 	return {start, end}
 }
 
 maxp_extended_max_instruction_defs_byte_range :: proc(self: ^Maxp_Extended) -> Range(int) {
 	start := maxp_extended_max_function_defs_byte_range(self).end
 	end :=
-		(start + size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_extended_version(self), 1, 0) else start
+		usize_saturating_add(start, size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_extended_version(self), 1, 0) else start
 	return {start, end}
 }
 
 maxp_extended_max_stack_elements_byte_range :: proc(self: ^Maxp_Extended) -> Range(int) {
 	start := maxp_extended_max_instruction_defs_byte_range(self).end
 	end :=
-		(start + size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_extended_version(self), 1, 0) else start
+		usize_saturating_add(start, size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_extended_version(self), 1, 0) else start
 	return {start, end}
 }
 
 maxp_extended_max_size_of_instructions_byte_range :: proc(self: ^Maxp_Extended) -> Range(int) {
 	start := maxp_extended_max_stack_elements_byte_range(self).end
 	end :=
-		(start + size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_extended_version(self), 1, 0) else start
+		usize_saturating_add(start, size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_extended_version(self), 1, 0) else start
 	return {start, end}
 }
 
 maxp_extended_max_component_elements_byte_range :: proc(self: ^Maxp_Extended) -> Range(int) {
 	start := maxp_extended_max_size_of_instructions_byte_range(self).end
 	end :=
-		(start + size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_extended_version(self), 1, 0) else start
+		usize_saturating_add(start, size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_extended_version(self), 1, 0) else start
 	return {start, end}
 }
 
 maxp_extended_max_component_depth_byte_range :: proc(self: ^Maxp_Extended) -> Range(int) {
 	start := maxp_extended_max_component_elements_byte_range(self).end
 	end :=
-		(start + size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_extended_version(self), 1, 0) else start
+		usize_saturating_add(start, size_of(u16)) if font_types.version16_dot16_compatible_tuple2(maxp_extended_version(self), 1, 0) else start
 	return {start, end}
 }
 

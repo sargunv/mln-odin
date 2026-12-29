@@ -575,6 +575,42 @@ port__ps__type1__tests__parse_fixed :: proc(t: ^testing.T) {
 }
 
 @(test)
+port__ps__type1__tests__parse_fixed_double_sign :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// Only a single sign is allowed; FreeType reads these as zero
+	for source in ([?]string{"--100", "--1.5", "+-5", "-+5", "--32768", "--30000e1"}) {
+		value, ok := decode_fixed(type1_test_bytes(source), 0)
+		testing.expectf(t, ok && value == font_types.FIXED_ZERO, "%s: %v %v", source, value, ok)
+	}
+	value, ok := decode_fixed(type1_test_bytes("--32768"), 3)
+	testing.expect(t, ok)
+	testing.expect_value(t, value, font_types.FIXED_ZERO)
+}
+
+@(test)
+port__ps__type1__tests__font_bbox_double_sign :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	source, source_ok := type1_test_read(t, NOTO_SERIF_REGULAR_SUBSET_PFA)
+	if !source_ok {
+		return
+	}
+	defer delete(source)
+	BBOX :: "{5 0 989 775 }"
+	pos := strings.index(string(source), BBOX)
+	if !testing.expect(t, pos >= 0) {
+		return
+	}
+	data := slice.concatenate([][]u8{source[:pos], type1_test_bytes("{5 --32768 989 775 }"), source[pos + len(BBOX):]})
+	defer delete(data)
+	font, err := type1_font_make(data)
+	if !testing.expect_value(t, err, Error.None) {
+		return
+	}
+	defer type1_font_destroy(&font)
+	testing.expect_value(t, font.bbox.y_min, font_types.FIXED_ZERO)
+}
+
+@(test)
 port__ps__type1__tests__parse_font_matrix :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	// Standard matrix for 1000 upem
@@ -738,11 +774,11 @@ port__ps__type1__tests__parse_subrs_duplicate_def :: proc(t: ^testing.T) {
 		return
 	}
 	defer type1_font_destroy(&font)
-	if !testing.expect_value(t, len(font.subrs.index), 2) {
+	if !testing.expect_value(t, len(font.subfonts[0].subrs.index), 2) {
 		return
 	}
-	testing.expect_value(t, font.subrs.index[0].number, 5)
-	testing.expect_value(t, font.subrs.index[1].number, 42)
+	testing.expect_value(t, font.subfonts[0].subrs.index[0].number, 5)
+	testing.expect_value(t, font.subfonts[0].subrs.index[1].number, 42)
 }
 
 @(test)
@@ -977,13 +1013,10 @@ check_type1_font :: proc(t: ^testing.T, font: ^Type1_Font, loc := #caller_locati
 		loc = loc,
 	)
 	testing.expect_value(t, type1_font_num_glyphs(font), 9, loc = loc)
-	testing.expect_value(t, len(font.subrs.index), 5, loc = loc)
-	testing.expect_value(
-		t,
-		font.matrix_,
-		Scaled_Font_Matrix{matrix_ = font_types.matrix_identity(Fixed), scale = 1000},
-		loc = loc,
-	)
+	testing.expect_value(t, len(font.subfonts[0].subrs.index), 5, loc = loc)
+	testing.expect_value(t, font.upem, 1000, loc = loc)
+	testing.expect_value(t, type1_font_subfont(font, 0).matrix_, font_types.matrix_identity(Fixed), loc = loc)
+	testing.expect_value(t, len(font.subfonts), 1, loc = loc)
 	names := make([dynamic]string, context.temp_allocator)
 	it := type1_font_glyph_names(font)
 	for len(names) < 4 {
@@ -1220,9 +1253,9 @@ port__ps__type1__tests__csctx_subrs :: proc(t: ^testing.T) {
 		return
 	}
 	defer type1_font_destroy(&font)
-	testing.expect(t, len(font.subrs.index) != 0)
-	for subr_idx in 0 ..< len(font.subrs.index) {
-		expected, expected_ok := subrs_get(&font.subrs, u32(subr_idx))
+	testing.expect(t, len(font.subfonts[0].subrs.index) != 0)
+	for subr_idx in 0 ..< len(font.subfonts[0].subrs.index) {
+		expected, expected_ok := subrs_get(&font.subfonts[0].subrs, u32(subr_idx))
 		actual, err := charstring_context_subr(&font.charstring_context, i32(subr_idx))
 		testing.expect(t, expected_ok)
 		testing.expect_value(t, err, Error.None)
@@ -1271,6 +1304,30 @@ port__ps__type1__tests__encoding_mapping :: proc(t: ^testing.T) {
 width_only_tests_fonts := [2]string{NOTO_SERIF_REGULAR_SUBSET_PFA, NOTO_SERIF_REGULAR_SUBSET_PFB}
 
 @(test)
+port__ps__type1__width_only_tests__ordinary_type1_preserves_signed_advances :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// 0 -600 hsbw endchar, with an unencrypted charstring.
+	PRIVATE :: "/lenIV -1 def /CharStrings 1 dict dup begin /.notdef 5 RD \x8b\xfc\xec\x0d\x0e ND end"
+	font, ok := type1_font_from_dicts(nil, type1_test_bytes(PRIVATE))
+	if !testing.expect(t, ok) {
+		return
+	}
+	defer type1_font_destroy(&font)
+	width, width_err := type1_font_evaluate_width(&font, font_types.GLYPH_ID_NOTDEF)
+	testing.expect_value(t, width_err, Error.None)
+	testing.expect_value(t, width, Maybe(Fixed)(font_types.fixed_from_i32(-600)))
+	for ppem in ([3]Maybe(f32){nil, 16.0, 72.0}) {
+		advance, advance_err := type1_font_advance(&font, font_types.GLYPH_ID_NOTDEF, ppem)
+		testing.expect_value(t, advance_err, Error.None)
+		testing.expect(t, (advance.? or_else 0) < 0)
+		sink := path_null_sink_make()
+		drawn, draw_err := type1_font_draw(&font, font_types.GLYPH_ID_NOTDEF, ppem, &sink.path_sink)
+		testing.expect_value(t, draw_err, Error.None)
+		testing.expect_value(t, drawn, advance)
+	}
+}
+
+@(test)
 port__ps__type1__width_only_tests__the_quick_width_is_what_a_full_run_reports :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	for data in width_only_tests_fonts {
@@ -1283,7 +1340,7 @@ port__ps__type1__width_only_tests__the_quick_width_is_what_a_full_run_reports ::
 		// other unchanged in these fonts, so what this pins is the width
 		// rather than the mapping; the CFF side has a font where the two
 		// spaces differ.
-		transform := type1_font_transform(&font, nil)
+		transform := type1_subfont_transform(type1_font_subfont(&font, 0), nil, font.upem)
 		for g in 0 ..< type1_font_num_glyphs(&font) {
 			gid := font_types.Glyph_Id(g)
 			null_sink := charstring_null_sink_make()
@@ -1498,7 +1555,7 @@ port__ps__type1__extents_tests__a_size_scales_the_box :: proc(t: ^testing.T) {
 		if !testing.expect(t, scaled_has) {
 			continue
 		}
-		factor := 16.0 / f32(font.matrix_.scale)
+		factor := 16.0 / f32(font.upem)
 		for i in 0 ..< 4 {
 			a, b := scaled[i], unscaled[i]
 			testing.expectf(t, abs(a - b * factor) < 0.05, "glyph %d: %v against %v", g, a, b * factor)
@@ -2302,14 +2359,14 @@ type1_dump_parsed :: proc(d: ^Golden_Dump, font: ^Type1_Font) {
 	golden_line(d, "underline_thickness %d", font.underline_thickness)
 	golden_line(d, "bbox %s", type1_bbox_fixed(font.bbox))
 	golden_line(d, "num_glyphs %d", type1_font_num_glyphs(font))
-	golden_line(d, "upem %d", font.matrix_.scale)
+	golden_line(d, "upem %d", font.upem)
 	{
-		m := font.matrix_.matrix_
+		m := type1_font_subfont(font, 0).matrix_
 		elements := font_types.matrix_elements(&m)
 		golden_line(d, "matrix %s", type1_fixeds(elements[:]))
 	}
 	for ppem in type1_ppems {
-		tr := type1_font_transform(font, ppem)
+		tr := type1_subfont_transform(type1_font_subfont(font, 0), ppem, font.upem)
 		elements := font_types.matrix_elements(&tr.matrix_)
 		golden_line(d, "transform %s %s %s", type1_opt_f32(ppem), type1_fixeds(elements[:]), type1_opt_fixed(tr.scale))
 	}

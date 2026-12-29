@@ -27,7 +27,7 @@ config 41100000 1 0101 ok enabled=true unhinted_ppem=none ppem=41100000 hdmx=non
 4 in 0 [the glyph needs 6041 bytes of memory but 0 were supplied]
 5 6014 ok 40800000 00000000 false Smart 872 17e616461c09944c
 6 5814 ok 40a00000 00000000 false Smart 714 30e9aa14a4a6d74a
-config 41480000 0 1100 ok enabled=true unhinted_ppem=none ppem=41500000 hdmx=34..41 scratch=739;361;47;20
+config 41480000 0 1100 ok enabled=true unhinted_ppem=none ppem=41500000 hdmx=none scratch=739;361;47;20
 0 5028 ok 41200000 00000000 false Smart 0 cbf29ce484222325
 0 in 5028 ok 41200000 00000000 false Smart 0 cbf29ce484222325
 0 in 2514 [the glyph needs 5028 bytes of memory but 2514 were supplied]
@@ -1787,7 +1787,7 @@ config 41100000 1 0101 ok enabled=true unhinted_ppem=none ppem=41100000 hdmx=non
 4 in 0 [the glyph needs 6041 bytes of memory but 0 were supplied]
 5 6014 [glyf[5]@66:POP: value stack underflow]
 6 5814 ok 40a00000 00000000 false Smart 714 30e9aa14a4a6d74a
-config 41480000 0 1100 ok enabled=true unhinted_ppem=none ppem=41500000 hdmx=34..41 scratch=739;361;47;20
+config 41480000 0 1100 ok enabled=true unhinted_ppem=none ppem=41500000 hdmx=none scratch=739;361;47;20
 0 5028 ok 41200000 00000000 false Smart 0 cbf29ce484222325
 0 in 5028 ok 41200000 00000000 false Smart 0 cbf29ce484222325
 0 in 2514 [the glyph needs 5028 bytes of memory but 2514 were supplied]
@@ -1900,7 +1900,7 @@ config 41100000 1 0101 ok enabled=true unhinted_ppem=none ppem=41100000 hdmx=non
 4 in 0 [the glyph needs 6041 bytes of memory but 0 were supplied]
 5 6014 ok 40800000 00000000 false Smart 872 17e616461c09944c
 6 5814 ok 40a00000 00000000 false Smart 714 30e9aa14a4a6d74a
-config 41480000 0 1100 ok enabled=true unhinted_ppem=none ppem=41500000 hdmx=34..41 scratch=739;361;47;20
+config 41480000 0 1100 ok enabled=true unhinted_ppem=none ppem=41500000 hdmx=none scratch=739;361;47;20
 0 5028 ok 41200000 00000000 false Smart 0 cbf29ce484222325
 0 in 5028 ok 41200000 00000000 false Smart 0 cbf29ce484222325
 0 in 2514 [the glyph needs 5028 bytes of memory but 2514 were supplied]
@@ -1984,9 +1984,9 @@ config 41200000 2 1010 ok enabled=true unhinted_ppem=none ppem=41200000 hdmx=non
 4 in 0 [the glyph needs 6041 bytes of memory but 0 were supplied]
 5 6014 ok 40800000 00000000 false Smart 872 060eec6221f366f6
 6 5814 ok 40a00000 00000000 false Smart 714 8a97841ced70e0d9
-font system-geneva sha256:d728157165d47aa16dea2bd6fa04baf4de6ed46536b4c1801ff59468b2fa99f8
-font system-arial sha256:c9968e880624dfb4e2c2dbf8fae84032b3d0386771007f81b65e880434c29779
-font system-tahoma sha256:4b5bf42f4d3df3804845e83972bc8541c2910fc4d12a01b17d9360fe82b73462
+font system-geneva sha256:79ce81828f0946e803f6b3022739052e73cd57f2e36599d6d287017dc750c890
+font system-arial sha256:2d9a87a03014b26e4e428bb70b8fda4f26f3ee68a4d7be0215aaba7cb3a641df
+font system-tahoma sha256:f1bf85ff837140dd9eff7da49a118186a9f0b92bb9227a6309d07894db7a67fd
 font synth-programs prefer=true fpgm=16 prep=36 cvt=4 cvar=false functions=1 instructions=1 twilight=8 stack=96 storage=3 axes=0
 config 41c00000 1 0100 ok enabled=true unhinted_ppem=none ppem=41c00000 hdmx=none scratch=96;4;3;8
 0 648 ok 41600000 bfb80000 false Ignore 0 cbf29ce484222325

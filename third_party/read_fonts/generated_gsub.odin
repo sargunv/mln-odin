@@ -150,44 +150,44 @@ gsub_version_byte_range :: proc(self: ^Gsub) -> Range(int) {
 
 gsub_script_list_offset_byte_range :: proc(self: ^Gsub) -> Range(int) {
 	start := gsub_version_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 gsub_feature_list_offset_byte_range :: proc(self: ^Gsub) -> Range(int) {
 	start := gsub_script_list_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 gsub_lookup_list_offset_byte_range :: proc(self: ^Gsub) -> Range(int) {
 	start := gsub_feature_list_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 gsub_feature_variations_offset_byte_range :: proc(self: ^Gsub) -> Range(int) {
 	start := gsub_lookup_list_offset_byte_range(self).end
 	end :=
-		(start + size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(gsub_version(self), 1, 1) else start
+		usize_saturating_add(start, size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(gsub_version(self), 1, 1) else start
 	return {start, end}
 }
 
 gsub_script_list2_offset_byte_range :: proc(self: ^Gsub) -> Range(int) {
 	start := gsub_feature_variations_offset_byte_range(self).end
 	end :=
-		(start + size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(gsub_version(self), 1, 2) else start
+		usize_saturating_add(start, size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(gsub_version(self), 1, 2) else start
 	return {start, end}
 }
 
 gsub_feature_list2_offset_byte_range :: proc(self: ^Gsub) -> Range(int) {
 	start := gsub_script_list2_offset_byte_range(self).end
 	end :=
-		(start + size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(gsub_version(self), 1, 2) else start
+		usize_saturating_add(start, size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(gsub_version(self), 1, 2) else start
 	return {start, end}
 }
 
 gsub_lookup_list2_offset_byte_range :: proc(self: ^Gsub) -> Range(int) {
 	start := gsub_feature_list2_offset_byte_range(self).end
 	end :=
-		(start + size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(gsub_version(self), 1, 2) else start
+		usize_saturating_add(start, size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(gsub_version(self), 1, 2) else start
 	return {start, end}
 }
 
@@ -472,12 +472,12 @@ single_subst_format1_subst_format_byte_range :: proc(self: ^Single_Subst_Format1
 
 single_subst_format1_coverage_offset_byte_range :: proc(self: ^Single_Subst_Format1) -> Range(int) {
 	start := single_subst_format1_subst_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 single_subst_format1_delta_glyph_id_byte_range :: proc(self: ^Single_Subst_Format1) -> Range(int) {
 	start := single_subst_format1_coverage_offset_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 #assert(SINGLE_SUBST_FORMAT1_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)
@@ -575,20 +575,21 @@ single_subst_format2_subst_format_byte_range :: proc(self: ^Single_Subst_Format2
 
 single_subst_format2_coverage_offset_byte_range :: proc(self: ^Single_Subst_Format2) -> Range(int) {
 	start := single_subst_format2_subst_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 single_subst_format2_glyph_count_byte_range :: proc(self: ^Single_Subst_Format2) -> Range(int) {
 	start := single_subst_format2_coverage_offset_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 single_subst_format2_substitute_glyph_ids_byte_range :: proc(self: ^Single_Subst_Format2) -> Range(int) {
 	glyph_count := single_subst_format2_glyph_count(self)
 	start := single_subst_format2_glyph_count_byte_range(self).end
-	end :=
-		start +
-		usize_saturating_mul(try_into_usize(glyph_count), size_of(font_types.Big_Endian(font_types.Glyph_Id16)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(glyph_count), size_of(font_types.Big_Endian(font_types.Glyph_Id16))),
+	)
 	return {start, end}
 }
 
@@ -686,20 +687,21 @@ multiple_subst_format1_subst_format_byte_range :: proc(self: ^Multiple_Subst_For
 
 multiple_subst_format1_coverage_offset_byte_range :: proc(self: ^Multiple_Subst_Format1) -> Range(int) {
 	start := multiple_subst_format1_subst_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 multiple_subst_format1_sequence_count_byte_range :: proc(self: ^Multiple_Subst_Format1) -> Range(int) {
 	start := multiple_subst_format1_coverage_offset_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 multiple_subst_format1_sequence_offsets_byte_range :: proc(self: ^Multiple_Subst_Format1) -> Range(int) {
 	sequence_count := multiple_subst_format1_sequence_count(self)
 	start := multiple_subst_format1_sequence_count_byte_range(self).end
-	end :=
-		start +
-		usize_saturating_mul(try_into_usize(sequence_count), size_of(font_types.Big_Endian(font_types.Offset16)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(sequence_count), size_of(font_types.Big_Endian(font_types.Offset16))),
+	)
 	return {start, end}
 }
 
@@ -777,9 +779,10 @@ sequence_glyph_count_byte_range :: proc(self: ^Sequence) -> Range(int) {
 sequence_substitute_glyph_ids_byte_range :: proc(self: ^Sequence) -> Range(int) {
 	glyph_count := sequence_glyph_count(self)
 	start := sequence_glyph_count_byte_range(self).end
-	end :=
-		start +
-		usize_saturating_mul(try_into_usize(glyph_count), size_of(font_types.Big_Endian(font_types.Glyph_Id16)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(glyph_count), size_of(font_types.Big_Endian(font_types.Glyph_Id16))),
+	)
 	return {start, end}
 }
 
@@ -889,20 +892,21 @@ alternate_subst_format1_subst_format_byte_range :: proc(self: ^Alternate_Subst_F
 
 alternate_subst_format1_coverage_offset_byte_range :: proc(self: ^Alternate_Subst_Format1) -> Range(int) {
 	start := alternate_subst_format1_subst_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 alternate_subst_format1_alternate_set_count_byte_range :: proc(self: ^Alternate_Subst_Format1) -> Range(int) {
 	start := alternate_subst_format1_coverage_offset_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 alternate_subst_format1_alternate_set_offsets_byte_range :: proc(self: ^Alternate_Subst_Format1) -> Range(int) {
 	alternate_set_count := alternate_subst_format1_alternate_set_count(self)
 	start := alternate_subst_format1_alternate_set_count_byte_range(self).end
-	end :=
-		start +
-		usize_saturating_mul(try_into_usize(alternate_set_count), size_of(font_types.Big_Endian(font_types.Offset16)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(alternate_set_count), size_of(font_types.Big_Endian(font_types.Offset16))),
+	)
 	return {start, end}
 }
 
@@ -979,9 +983,10 @@ alternate_set_glyph_count_byte_range :: proc(self: ^Alternate_Set) -> Range(int)
 alternate_set_alternate_glyph_ids_byte_range :: proc(self: ^Alternate_Set) -> Range(int) {
 	glyph_count := alternate_set_glyph_count(self)
 	start := alternate_set_glyph_count_byte_range(self).end
-	end :=
-		start +
-		usize_saturating_mul(try_into_usize(glyph_count), size_of(font_types.Big_Endian(font_types.Glyph_Id16)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(glyph_count), size_of(font_types.Big_Endian(font_types.Glyph_Id16))),
+	)
 	return {start, end}
 }
 
@@ -1087,20 +1092,21 @@ ligature_subst_format1_subst_format_byte_range :: proc(self: ^Ligature_Subst_For
 
 ligature_subst_format1_coverage_offset_byte_range :: proc(self: ^Ligature_Subst_Format1) -> Range(int) {
 	start := ligature_subst_format1_subst_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 ligature_subst_format1_ligature_set_count_byte_range :: proc(self: ^Ligature_Subst_Format1) -> Range(int) {
 	start := ligature_subst_format1_coverage_offset_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 ligature_subst_format1_ligature_set_offsets_byte_range :: proc(self: ^Ligature_Subst_Format1) -> Range(int) {
 	ligature_set_count := ligature_subst_format1_ligature_set_count(self)
 	start := ligature_subst_format1_ligature_set_count_byte_range(self).end
-	end :=
-		start +
-		usize_saturating_mul(try_into_usize(ligature_set_count), size_of(font_types.Big_Endian(font_types.Offset16)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(ligature_set_count), size_of(font_types.Big_Endian(font_types.Offset16))),
+	)
 	return {start, end}
 }
 
@@ -1185,9 +1191,10 @@ ligature_set_ligature_count_byte_range :: proc(self: ^Ligature_Set) -> Range(int
 ligature_set_ligature_offsets_byte_range :: proc(self: ^Ligature_Set) -> Range(int) {
 	ligature_count := ligature_set_ligature_count(self)
 	start := ligature_set_ligature_count_byte_range(self).end
-	end :=
-		start +
-		usize_saturating_mul(try_into_usize(ligature_count), size_of(font_types.Big_Endian(font_types.Offset16)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(ligature_count), size_of(font_types.Big_Endian(font_types.Offset16))),
+	)
 	return {start, end}
 }
 
@@ -1267,18 +1274,19 @@ ligature_ligature_glyph_byte_range :: proc(self: ^Ligature) -> Range(int) {
 
 ligature_component_count_byte_range :: proc(self: ^Ligature) -> Range(int) {
 	start := ligature_ligature_glyph_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 ligature_component_glyph_ids_byte_range :: proc(self: ^Ligature) -> Range(int) {
 	component_count := ligature_component_count(self)
 	start := ligature_component_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			transforms_subtract(component_count, 1),
 			size_of(font_types.Big_Endian(font_types.Glyph_Id16)),
-		)
+		),
+	)
 	return {start, end}
 }
 
@@ -1378,12 +1386,12 @@ extension_subst_format1_subst_format_byte_range :: proc(self: ^Extension_Subst_F
 
 extension_subst_format1_extension_lookup_type_byte_range :: proc(self: ^Extension_Subst_Format1($T)) -> Range(int) {
 	start := extension_subst_format1_subst_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 extension_subst_format1_extension_offset_byte_range :: proc(self: ^Extension_Subst_Format1($T)) -> Range(int) {
 	start := extension_subst_format1_extension_lookup_type_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 #assert(EXTENSION_SUBST_FORMAT1_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)
@@ -1599,14 +1607,14 @@ reverse_chain_single_subst_format1_coverage_offset_byte_range :: proc(
 	self: ^Reverse_Chain_Single_Subst_Format1,
 ) -> Range(int) {
 	start := reverse_chain_single_subst_format1_subst_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 reverse_chain_single_subst_format1_backtrack_glyph_count_byte_range :: proc(
 	self: ^Reverse_Chain_Single_Subst_Format1,
 ) -> Range(int) {
 	start := reverse_chain_single_subst_format1_coverage_offset_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 reverse_chain_single_subst_format1_backtrack_coverage_offsets_byte_range :: proc(
@@ -1614,12 +1622,13 @@ reverse_chain_single_subst_format1_backtrack_coverage_offsets_byte_range :: proc
 ) -> Range(int) {
 	backtrack_glyph_count := reverse_chain_single_subst_format1_backtrack_glyph_count(self)
 	start := reverse_chain_single_subst_format1_backtrack_glyph_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(backtrack_glyph_count),
 			size_of(font_types.Big_Endian(font_types.Offset16)),
-		)
+		),
+	)
 	return {start, end}
 }
 
@@ -1627,7 +1636,7 @@ reverse_chain_single_subst_format1_lookahead_glyph_count_byte_range :: proc(
 	self: ^Reverse_Chain_Single_Subst_Format1,
 ) -> Range(int) {
 	start := reverse_chain_single_subst_format1_backtrack_coverage_offsets_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 reverse_chain_single_subst_format1_lookahead_coverage_offsets_byte_range :: proc(
@@ -1635,12 +1644,13 @@ reverse_chain_single_subst_format1_lookahead_coverage_offsets_byte_range :: proc
 ) -> Range(int) {
 	lookahead_glyph_count := reverse_chain_single_subst_format1_lookahead_glyph_count(self)
 	start := reverse_chain_single_subst_format1_lookahead_glyph_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(lookahead_glyph_count),
 			size_of(font_types.Big_Endian(font_types.Offset16)),
-		)
+		),
+	)
 	return {start, end}
 }
 
@@ -1648,7 +1658,7 @@ reverse_chain_single_subst_format1_glyph_count_byte_range :: proc(
 	self: ^Reverse_Chain_Single_Subst_Format1,
 ) -> Range(int) {
 	start := reverse_chain_single_subst_format1_lookahead_coverage_offsets_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 reverse_chain_single_subst_format1_substitute_glyph_ids_byte_range :: proc(
@@ -1656,9 +1666,10 @@ reverse_chain_single_subst_format1_substitute_glyph_ids_byte_range :: proc(
 ) -> Range(int) {
 	glyph_count := reverse_chain_single_subst_format1_glyph_count(self)
 	start := reverse_chain_single_subst_format1_glyph_count_byte_range(self).end
-	end :=
-		start +
-		usize_saturating_mul(try_into_usize(glyph_count), size_of(font_types.Big_Endian(font_types.Glyph_Id16)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(glyph_count), size_of(font_types.Big_Endian(font_types.Glyph_Id16))),
+	)
 	return {start, end}
 }
 
@@ -1748,12 +1759,12 @@ single_subst_format3_subst_format_byte_range :: proc(self: ^Single_Subst_Format3
 
 single_subst_format3_coverage_offset_byte_range :: proc(self: ^Single_Subst_Format3) -> Range(int) {
 	start := single_subst_format3_subst_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 single_subst_format3_delta_glyph_id_byte_range :: proc(self: ^Single_Subst_Format3) -> Range(int) {
 	start := single_subst_format3_coverage_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Int24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Int24))}
 }
 
 SINGLE_SUBST_FORMAT4_FORMAT :: u16(4)
@@ -1840,23 +1851,24 @@ single_subst_format4_subst_format_byte_range :: proc(self: ^Single_Subst_Format4
 
 single_subst_format4_coverage_offset_byte_range :: proc(self: ^Single_Subst_Format4) -> Range(int) {
 	start := single_subst_format4_subst_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 single_subst_format4_glyph_count_byte_range :: proc(self: ^Single_Subst_Format4) -> Range(int) {
 	start := single_subst_format4_coverage_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Uint24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Uint24))}
 }
 
 single_subst_format4_substitute_glyph_ids_byte_range :: proc(self: ^Single_Subst_Format4) -> Range(int) {
 	glyph_count := single_subst_format4_glyph_count(self)
 	start := single_subst_format4_glyph_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(font_types.uint24_to_u32(glyph_count)),
 			size_of(font_types.Big_Endian(font_types.Glyph_Id24)),
-		)
+		),
+	)
 	return {start, end}
 }
 
@@ -1954,23 +1966,24 @@ multiple_subst_format2_subst_format_byte_range :: proc(self: ^Multiple_Subst_For
 
 multiple_subst_format2_coverage_offset_byte_range :: proc(self: ^Multiple_Subst_Format2) -> Range(int) {
 	start := multiple_subst_format2_subst_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 multiple_subst_format2_sequence_count_byte_range :: proc(self: ^Multiple_Subst_Format2) -> Range(int) {
 	start := multiple_subst_format2_coverage_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Uint24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Uint24))}
 }
 
 multiple_subst_format2_sequence_offsets_byte_range :: proc(self: ^Multiple_Subst_Format2) -> Range(int) {
 	sequence_count := multiple_subst_format2_sequence_count(self)
 	start := multiple_subst_format2_sequence_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(font_types.uint24_to_u32(sequence_count)),
 			size_of(font_types.Big_Endian(font_types.Offset24)),
-		)
+		),
+	)
 	return {start, end}
 }
 
@@ -2072,23 +2085,24 @@ alternate_subst_format2_subst_format_byte_range :: proc(self: ^Alternate_Subst_F
 
 alternate_subst_format2_coverage_offset_byte_range :: proc(self: ^Alternate_Subst_Format2) -> Range(int) {
 	start := alternate_subst_format2_subst_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 alternate_subst_format2_alternate_set_count_byte_range :: proc(self: ^Alternate_Subst_Format2) -> Range(int) {
 	start := alternate_subst_format2_coverage_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Uint24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Uint24))}
 }
 
 alternate_subst_format2_alternate_set_offsets_byte_range :: proc(self: ^Alternate_Subst_Format2) -> Range(int) {
 	alternate_set_count := alternate_subst_format2_alternate_set_count(self)
 	start := alternate_subst_format2_alternate_set_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(font_types.uint24_to_u32(alternate_set_count)),
 			size_of(font_types.Big_Endian(font_types.Offset24)),
-		)
+		),
+	)
 	return {start, end}
 }
 
@@ -2186,23 +2200,24 @@ ligature_subst_format2_subst_format_byte_range :: proc(self: ^Ligature_Subst_For
 
 ligature_subst_format2_coverage_offset_byte_range :: proc(self: ^Ligature_Subst_Format2) -> Range(int) {
 	start := ligature_subst_format2_subst_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 ligature_subst_format2_ligature_set_count_byte_range :: proc(self: ^Ligature_Subst_Format2) -> Range(int) {
 	start := ligature_subst_format2_coverage_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Uint24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Uint24))}
 }
 
 ligature_subst_format2_ligature_set_offsets_byte_range :: proc(self: ^Ligature_Subst_Format2) -> Range(int) {
 	ligature_set_count := ligature_subst_format2_ligature_set_count(self)
 	start := ligature_subst_format2_ligature_set_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(font_types.uint24_to_u32(ligature_set_count)),
 			size_of(font_types.Big_Endian(font_types.Offset24)),
-		)
+		),
+	)
 	return {start, end}
 }
 
@@ -2364,14 +2379,14 @@ reverse_chain_single_subst_format2_coverage_offset_byte_range :: proc(
 	self: ^Reverse_Chain_Single_Subst_Format2,
 ) -> Range(int) {
 	start := reverse_chain_single_subst_format2_subst_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 reverse_chain_single_subst_format2_backtrack_glyph_count_byte_range :: proc(
 	self: ^Reverse_Chain_Single_Subst_Format2,
 ) -> Range(int) {
 	start := reverse_chain_single_subst_format2_coverage_offset_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 reverse_chain_single_subst_format2_backtrack_coverage_offsets_byte_range :: proc(
@@ -2379,12 +2394,13 @@ reverse_chain_single_subst_format2_backtrack_coverage_offsets_byte_range :: proc
 ) -> Range(int) {
 	backtrack_glyph_count := reverse_chain_single_subst_format2_backtrack_glyph_count(self)
 	start := reverse_chain_single_subst_format2_backtrack_glyph_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(backtrack_glyph_count),
 			size_of(font_types.Big_Endian(font_types.Offset24)),
-		)
+		),
+	)
 	return {start, end}
 }
 
@@ -2392,7 +2408,7 @@ reverse_chain_single_subst_format2_lookahead_glyph_count_byte_range :: proc(
 	self: ^Reverse_Chain_Single_Subst_Format2,
 ) -> Range(int) {
 	start := reverse_chain_single_subst_format2_backtrack_coverage_offsets_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 reverse_chain_single_subst_format2_lookahead_coverage_offsets_byte_range :: proc(
@@ -2400,12 +2416,13 @@ reverse_chain_single_subst_format2_lookahead_coverage_offsets_byte_range :: proc
 ) -> Range(int) {
 	lookahead_glyph_count := reverse_chain_single_subst_format2_lookahead_glyph_count(self)
 	start := reverse_chain_single_subst_format2_lookahead_glyph_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(lookahead_glyph_count),
 			size_of(font_types.Big_Endian(font_types.Offset24)),
-		)
+		),
+	)
 	return {start, end}
 }
 
@@ -2413,7 +2430,7 @@ reverse_chain_single_subst_format2_glyph_count_byte_range :: proc(
 	self: ^Reverse_Chain_Single_Subst_Format2,
 ) -> Range(int) {
 	start := reverse_chain_single_subst_format2_lookahead_coverage_offsets_byte_range(self).end
-	return {start, start + size_of(font_types.Uint24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Uint24))}
 }
 
 reverse_chain_single_subst_format2_substitute_glyph_ids_byte_range :: proc(
@@ -2421,12 +2438,13 @@ reverse_chain_single_subst_format2_substitute_glyph_ids_byte_range :: proc(
 ) -> Range(int) {
 	glyph_count := reverse_chain_single_subst_format2_glyph_count(self)
 	start := reverse_chain_single_subst_format2_glyph_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(font_types.uint24_to_u32(glyph_count)),
 			size_of(font_types.Big_Endian(font_types.Glyph_Id24)),
-		)
+		),
+	)
 	return {start, end}
 }
 
@@ -2493,9 +2511,10 @@ sequence2_glyph_count_byte_range :: proc(self: ^Sequence2) -> Range(int) {
 sequence2_substitute_glyph_ids_byte_range :: proc(self: ^Sequence2) -> Range(int) {
 	glyph_count := sequence2_glyph_count(self)
 	start := sequence2_glyph_count_byte_range(self).end
-	end :=
-		start +
-		usize_saturating_mul(try_into_usize(glyph_count), size_of(font_types.Big_Endian(font_types.Glyph_Id24)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(glyph_count), size_of(font_types.Big_Endian(font_types.Glyph_Id24))),
+	)
 	return {start, end}
 }
 
@@ -2569,9 +2588,10 @@ alternate_set2_glyph_count_byte_range :: proc(self: ^Alternate_Set2) -> Range(in
 alternate_set2_alternate_glyph_ids_byte_range :: proc(self: ^Alternate_Set2) -> Range(int) {
 	glyph_count := alternate_set2_glyph_count(self)
 	start := alternate_set2_glyph_count_byte_range(self).end
-	end :=
-		start +
-		usize_saturating_mul(try_into_usize(glyph_count), size_of(font_types.Big_Endian(font_types.Glyph_Id24)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(glyph_count), size_of(font_types.Big_Endian(font_types.Glyph_Id24))),
+	)
 	return {start, end}
 }
 
@@ -2653,9 +2673,10 @@ ligature_set2_ligature_count_byte_range :: proc(self: ^Ligature_Set2) -> Range(i
 ligature_set2_ligature_offsets_byte_range :: proc(self: ^Ligature_Set2) -> Range(int) {
 	ligature_count := ligature_set2_ligature_count(self)
 	start := ligature_set2_ligature_count_byte_range(self).end
-	end :=
-		start +
-		usize_saturating_mul(try_into_usize(ligature_count), size_of(font_types.Big_Endian(font_types.Offset24)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(ligature_count), size_of(font_types.Big_Endian(font_types.Offset24))),
+	)
 	return {start, end}
 }
 
@@ -2735,18 +2756,19 @@ ligature2_ligature_glyph_byte_range :: proc(self: ^Ligature2) -> Range(int) {
 
 ligature2_component_count_byte_range :: proc(self: ^Ligature2) -> Range(int) {
 	start := ligature2_ligature_glyph_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 ligature2_component_glyph_ids_byte_range :: proc(self: ^Ligature2) -> Range(int) {
 	component_count := ligature2_component_count(self)
 	start := ligature2_component_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			transforms_subtract(component_count, 1),
 			size_of(font_types.Big_Endian(font_types.Glyph_Id24)),
-		)
+		),
+	)
 	return {start, end}
 }
 

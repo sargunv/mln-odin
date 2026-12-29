@@ -84,28 +84,28 @@ table_directory_sfnt_version_byte_range :: proc(self: ^Table_Directory) -> Range
 
 table_directory_num_tables_byte_range :: proc(self: ^Table_Directory) -> Range(int) {
 	start := table_directory_sfnt_version_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 table_directory_search_range_byte_range :: proc(self: ^Table_Directory) -> Range(int) {
 	start := table_directory_num_tables_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 table_directory_entry_selector_byte_range :: proc(self: ^Table_Directory) -> Range(int) {
 	start := table_directory_search_range_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 table_directory_range_shift_byte_range :: proc(self: ^Table_Directory) -> Range(int) {
 	start := table_directory_entry_selector_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 table_directory_table_records_byte_range :: proc(self: ^Table_Directory) -> Range(int) {
 	num_tables := table_directory_num_tables(self)
 	start := table_directory_range_shift_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(num_tables), size_of(Table_Record))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(num_tables), size_of(Table_Record)))
 	return {start, end}
 }
 
@@ -225,39 +225,39 @@ ttc_header_ttc_tag_byte_range :: proc(self: ^TTC_Header) -> Range(int) {
 
 ttc_header_version_byte_range :: proc(self: ^TTC_Header) -> Range(int) {
 	start := ttc_header_ttc_tag_byte_range(self).end
-	return {start, start + size_of(font_types.Major_Minor)}
+	return {start, usize_saturating_add(start, size_of(font_types.Major_Minor))}
 }
 
 ttc_header_num_fonts_byte_range :: proc(self: ^TTC_Header) -> Range(int) {
 	start := ttc_header_version_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 ttc_header_table_directory_offsets_byte_range :: proc(self: ^TTC_Header) -> Range(int) {
 	num_fonts := ttc_header_num_fonts(self)
 	start := ttc_header_num_fonts_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(num_fonts), size_of(u32))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(num_fonts), size_of(u32)))
 	return {start, end}
 }
 
 ttc_header_dsig_tag_byte_range :: proc(self: ^TTC_Header) -> Range(int) {
 	start := ttc_header_table_directory_offsets_byte_range(self).end
 	end :=
-		(start + size_of(u32)) if font_types.major_minor_compatible_tuple2(ttc_header_version(self), 2, 0) else start
+		usize_saturating_add(start, size_of(u32)) if font_types.major_minor_compatible_tuple2(ttc_header_version(self), 2, 0) else start
 	return {start, end}
 }
 
 ttc_header_dsig_length_byte_range :: proc(self: ^TTC_Header) -> Range(int) {
 	start := ttc_header_dsig_tag_byte_range(self).end
 	end :=
-		(start + size_of(u32)) if font_types.major_minor_compatible_tuple2(ttc_header_version(self), 2, 0) else start
+		usize_saturating_add(start, size_of(u32)) if font_types.major_minor_compatible_tuple2(ttc_header_version(self), 2, 0) else start
 	return {start, end}
 }
 
 ttc_header_dsig_offset_byte_range :: proc(self: ^TTC_Header) -> Range(int) {
 	start := ttc_header_dsig_length_byte_range(self).end
 	end :=
-		(start + size_of(u32)) if font_types.major_minor_compatible_tuple2(ttc_header_version(self), 2, 0) else start
+		usize_saturating_add(start, size_of(u32)) if font_types.major_minor_compatible_tuple2(ttc_header_version(self), 2, 0) else start
 	return {start, end}
 }
 

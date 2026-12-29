@@ -59,12 +59,15 @@ ot_kern_version_byte_range :: proc(self: ^Ot_Kern) -> Range(int) {
 
 ot_kern_n_tables_byte_range :: proc(self: ^Ot_Kern) -> Range(int) {
 	start := ot_kern_version_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 ot_kern_subtable_data_byte_range :: proc(self: ^Ot_Kern) -> Range(int) {
 	start := ot_kern_n_tables_byte_range(self).end
-	end := start + usize_saturating_sub(len(ot_kern_offset_data(self).bytes), start) / size_of(u8) * size_of(u8)
+	end := usize_saturating_add(
+		start,
+		usize_saturating_sub(len(ot_kern_offset_data(self).bytes), start) / size_of(u8) * size_of(u8),
+	)
 	return {start, end}
 }
 
@@ -127,12 +130,15 @@ aat_kern_version_byte_range :: proc(self: ^Aat_Kern) -> Range(int) {
 
 aat_kern_n_tables_byte_range :: proc(self: ^Aat_Kern) -> Range(int) {
 	start := aat_kern_version_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 aat_kern_subtable_data_byte_range :: proc(self: ^Aat_Kern) -> Range(int) {
 	start := aat_kern_n_tables_byte_range(self).end
-	end := start + usize_saturating_sub(len(aat_kern_offset_data(self).bytes), start) / size_of(u8) * size_of(u8)
+	end := usize_saturating_add(
+		start,
+		usize_saturating_sub(len(aat_kern_offset_data(self).bytes), start) / size_of(u8) * size_of(u8),
+	)
 	return {start, end}
 }
 
@@ -201,17 +207,20 @@ ot_subtable_version_byte_range :: proc(self: ^Ot_Subtable) -> Range(int) {
 
 ot_subtable_length_byte_range :: proc(self: ^Ot_Subtable) -> Range(int) {
 	start := ot_subtable_version_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 ot_subtable_coverage_byte_range :: proc(self: ^Ot_Subtable) -> Range(int) {
 	start := ot_subtable_length_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 ot_subtable_data_byte_range :: proc(self: ^Ot_Subtable) -> Range(int) {
 	start := ot_subtable_coverage_byte_range(self).end
-	end := start + usize_saturating_sub(len(ot_subtable_offset_data(self).bytes), start) / size_of(u8) * size_of(u8)
+	end := usize_saturating_add(
+		start,
+		usize_saturating_sub(len(ot_subtable_offset_data(self).bytes), start) / size_of(u8) * size_of(u8),
+	)
 	return {start, end}
 }
 
@@ -280,17 +289,20 @@ aat_subtable_length_byte_range :: proc(self: ^Aat_Subtable) -> Range(int) {
 
 aat_subtable_coverage_byte_range :: proc(self: ^Aat_Subtable) -> Range(int) {
 	start := aat_subtable_length_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 aat_subtable_tuple_index_byte_range :: proc(self: ^Aat_Subtable) -> Range(int) {
 	start := aat_subtable_coverage_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 aat_subtable_data_byte_range :: proc(self: ^Aat_Subtable) -> Range(int) {
 	start := aat_subtable_tuple_index_byte_range(self).end
-	end := start + usize_saturating_sub(len(aat_subtable_offset_data(self).bytes), start) / size_of(u8) * size_of(u8)
+	end := usize_saturating_add(
+		start,
+		usize_saturating_sub(len(aat_subtable_offset_data(self).bytes), start) / size_of(u8) * size_of(u8),
+	)
 	return {start, end}
 }
 
@@ -365,23 +377,23 @@ kern_subtable0_n_pairs_byte_range :: proc(self: ^Kern_Subtable0) -> Range(int) {
 
 kern_subtable0_search_range_byte_range :: proc(self: ^Kern_Subtable0) -> Range(int) {
 	start := kern_subtable0_n_pairs_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 kern_subtable0_entry_selector_byte_range :: proc(self: ^Kern_Subtable0) -> Range(int) {
 	start := kern_subtable0_search_range_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 kern_subtable0_range_shift_byte_range :: proc(self: ^Kern_Subtable0) -> Range(int) {
 	start := kern_subtable0_entry_selector_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 kern_subtable0_pairs_byte_range :: proc(self: ^Kern_Subtable0) -> Range(int) {
 	n_pairs := kern_subtable0_n_pairs(self)
 	start := kern_subtable0_range_shift_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(n_pairs), size_of(Subtable0_Pair))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(n_pairs), size_of(Subtable0_Pair)))
 	return {start, end}
 }
 
@@ -444,13 +456,13 @@ subtable2_class_table_first_glyph_byte_range :: proc(self: ^Subtable2_Class_Tabl
 
 subtable2_class_table_n_glyphs_byte_range :: proc(self: ^Subtable2_Class_Table) -> Range(int) {
 	start := subtable2_class_table_first_glyph_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 subtable2_class_table_offsets_byte_range :: proc(self: ^Subtable2_Class_Table) -> Range(int) {
 	n_glyphs := subtable2_class_table_n_glyphs(self)
 	start := subtable2_class_table_n_glyphs_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(n_glyphs), size_of(u16))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(n_glyphs), size_of(u16)))
 	return {start, end}
 }
 
@@ -549,42 +561,42 @@ subtable3_glyph_count_byte_range :: proc(self: ^Subtable3) -> Range(int) {
 
 subtable3_kern_value_count_byte_range :: proc(self: ^Subtable3) -> Range(int) {
 	start := subtable3_glyph_count_byte_range(self).end
-	return {start, start + size_of(u8)}
+	return {start, usize_saturating_add(start, size_of(u8))}
 }
 
 subtable3_left_class_count_byte_range :: proc(self: ^Subtable3) -> Range(int) {
 	start := subtable3_kern_value_count_byte_range(self).end
-	return {start, start + size_of(u8)}
+	return {start, usize_saturating_add(start, size_of(u8))}
 }
 
 subtable3_right_class_count_byte_range :: proc(self: ^Subtable3) -> Range(int) {
 	start := subtable3_left_class_count_byte_range(self).end
-	return {start, start + size_of(u8)}
+	return {start, usize_saturating_add(start, size_of(u8))}
 }
 
 subtable3_flags_byte_range :: proc(self: ^Subtable3) -> Range(int) {
 	start := subtable3_right_class_count_byte_range(self).end
-	return {start, start + size_of(u8)}
+	return {start, usize_saturating_add(start, size_of(u8))}
 }
 
 subtable3_kern_value_byte_range :: proc(self: ^Subtable3) -> Range(int) {
 	kern_value_count := subtable3_kern_value_count(self)
 	start := subtable3_flags_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(kern_value_count), size_of(i16))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(kern_value_count), size_of(i16)))
 	return {start, end}
 }
 
 subtable3_left_class_byte_range :: proc(self: ^Subtable3) -> Range(int) {
 	glyph_count := subtable3_glyph_count(self)
 	start := subtable3_kern_value_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(glyph_count), size_of(u8))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(glyph_count), size_of(u8)))
 	return {start, end}
 }
 
 subtable3_right_class_byte_range :: proc(self: ^Subtable3) -> Range(int) {
 	glyph_count := subtable3_glyph_count(self)
 	start := subtable3_left_class_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(glyph_count), size_of(u8))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(glyph_count), size_of(u8)))
 	return {start, end}
 }
 
@@ -592,7 +604,10 @@ subtable3_kern_index_byte_range :: proc(self: ^Subtable3) -> Range(int) {
 	left_class_count := subtable3_left_class_count(self)
 	right_class_count := subtable3_right_class_count(self)
 	start := subtable3_right_class_byte_range(self).end
-	end := start + usize_saturating_mul(transforms_add_multiply(left_class_count, 0, right_class_count), size_of(u8))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(transforms_add_multiply(left_class_count, 0, right_class_count), size_of(u8)),
+	)
 	return {start, end}
 }
 

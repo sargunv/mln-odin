@@ -482,11 +482,11 @@ state payload=0 n_classes=4 first_glyph=0 classes=0103 states=6
     1: 3
     2..=65534: error An offset was out of bounds
     65535: 2
-  state 0: 0/1/- !An offset was out of bounds 16380/3/- !An offset was out of bounds !An offset was out of bounds
-  state 1: !An offset was out of bounds 16380/3/- !An offset was out of bounds 0/1/- 16380/3/-
-  state 2: 0/1/- !An offset was out of bounds 0/1/- !An offset was out of bounds !An offset was out of bounds
+  state 0: 0/1/- -1/2/- 16380/3/- -3/4/- -1/2/-
+  state 1: -3/4/- 16380/3/- -1/2/- 0/1/- 16380/3/-
+  state 2: 0/1/- !An offset was out of bounds 0/1/- -1/2/- !An offset was out of bounds
   state 3: 0/1/- !An offset was out of bounds 0/1/- 16380/3/- !An offset was out of bounds
-  state 4: !An offset was out of bounds !An offset was out of bounds 0/1/- !An offset was out of bounds !An offset was out of bounds
+  state 4: !An offset was out of bounds !An offset was out of bounds 0/1/- -3/4/- !An offset was out of bounds
   state 5: 0/1/- 0/1/- 0/1/- !An offset was out of bounds 0/1/-
   state 6: !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds
 read_value 0:4 1:1024 2:8 36:4 37:!An offset was out of bounds 38:!An offset was out of bounds

@@ -1171,6 +1171,28 @@ port__ps__charstring__tests__roll_leaves_the_values_below_alone :: proc(t: ^test
 }
 
 @(test)
+port__ps__charstring__tests__roll_by_the_most_negative_shift :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// A Type 1 charstring can push any 32-bit integer, so the shift can
+	// be min(i32): 1 2, roll 2 by min(i32), a whole number of turns
+	cs := cs_of(
+	n(1),
+	n(2),
+	n(2),
+	{255, 0x80, 0, 0, 0},
+	esc(30),
+	{21}, // rmoveto
+	{14}, // endchar
+	)
+	commands := capture_command_sink_default(context.temp_allocator)
+	null_context := null_context_make(.Type1)
+	_, err := evaluate(&null_context.charstring_context, nil, cs, &commands.command_sink)
+	testing.expect_value(t, err, Error.None)
+	x, y := first_move(t, commands.commands[:])
+	testing.expect(t, x == i32_fixed(1) && y == i32_fixed(2))
+}
+
+@(test)
 port__ps__charstring__tests__the_transient_array_remembers_between_operators :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	// 0, then 42 into slot 3, then read it back

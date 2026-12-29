@@ -435,9 +435,9 @@ port__tables__aat__tests__state_table :: proc(t: ^testing.T) {
 	}
 	// (state, class) -> (new_state, flags)
 	Case :: struct {
-		state:     u16,
+		state:     i32,
 		class:     u8,
-		new_state: u16,
+		new_state: i32,
 		flags:     u16,
 	}
 	cases := [?]Case{{0, 4, 2, 0x8112}, {2, 1, 2, 0x8114}, {1, 3, 0, 0x0000}, {2, 5, 0, 0x8116}}
@@ -466,6 +466,61 @@ port__tables__aat__tests__state_table :: proc(t: ^testing.T) {
 			entry.flags,
 		)
 	}
+}
+
+// A legacy ('kern'/'mort') entry whose newState byte offset points before
+// the state array resolves to a negative state index (Apple's
+// pre-initial-state rows) and must be returned, not rejected.
+@(test)
+port__tables__aat__tests__legacy_negative_new_state :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	header := [?]u16 {
+		7, // number of classes
+		10, // byte offset to class table
+		18, // byte offset to state array
+		40, // byte offset to entry array
+		64, // byte offset to value array (unused here)
+	}
+	class_table := [?]u16 {
+		3, // first glyph
+		4, // number of glyphs
+	}
+	classes := [?]u8{1, 2, 3, 4}
+	// odinfmt: disable
+	state_array := [22]u8 {
+		2, 0, 0, 2, 1, 0, 0,
+		2, 0, 0, 2, 1, 0, 0,
+		2, 3, 3, 2, 3, 4, 5,
+		5, // state 3, class 0 -> entry index 5 (the negative entry below)
+	}
+	entry_table := [12]u16 {
+		18, 0x8112,
+		32, 0x8112,
+		18, 0x0000,
+		32, 0x8114,
+		18, 0x8116,
+		11, 0x0000, // newStateOffset 11 < stateArrayOffset 18: (11-18)/7 = -1
+	}
+	// odinfmt: enable
+	buf: [dynamic]u8
+	defer delete(buf)
+	be_u16s(&buf, ..header[:])
+	be_u16s(&buf, ..class_table[:])
+	be_bytes(&buf, ..classes[:])
+	be_bytes(&buf, ..state_array[:])
+	be_u16s(&buf, ..entry_table[:])
+	table, err := font_read_read(State_Table(No_Payload), Font_Data{buf[:]})
+	if !testing.expect_value(t, err, nil) {
+		return
+	}
+	entry, entry_err := state_table_entry(&table, 3, 0)
+	testing.expect_value(t, entry_err, nil)
+	testing.expect_value(t, entry.new_state, -1)
+	// The row before the state array is the class table's and the header's bytes.
+	_, entry_err = state_table_entry(&table, -1, 0)
+	testing.expect_value(t, entry_err, nil)
+	_, entry_err = state_table_entry(&table, -3, 0)
+	testing.expect_value(t, entry_err, Read_Error(Read_Error_Out_Of_Bounds{}))
 }
 
 // ---- ankr ----
@@ -1358,7 +1413,7 @@ golden_aat_dump_stx :: proc(
 	for state in 0 ..= n_states {
 		strings.builder_reset(&line)
 		for class in 0 ..= n_classes {
-			entry, entry_err := extended_state_table_entry(&table, u16(state), u16(class))
+			entry, entry_err := extended_state_table_entry(&table, i32(state), u16(class))
 			if entry_err == nil {
 				payload := golden_aat_payload_bytes(&entry.payload)
 				for i := 0; i + 2 <= len(payload); i += 2 {
@@ -1383,8 +1438,8 @@ golden_aat_dump_stx :: proc(
 			same := rebuilt.n_classes == table.n_classes
 			for state in 0 ..= n_states {
 				for class in 0 ..= n_classes {
-					a, a_err := extended_state_table_entry(&rebuilt, u16(state), u16(class))
-					b, b_err := extended_state_table_entry(&table, u16(state), u16(class))
+					a, a_err := extended_state_table_entry(&rebuilt, i32(state), u16(class))
+					b, b_err := extended_state_table_entry(&table, i32(state), u16(class))
 					same &= golden_aat_entry_string(a, a_err) == golden_aat_entry_string(b, b_err)
 				}
 			}
@@ -1462,7 +1517,7 @@ golden_aat_dump_state :: proc(d: ^Golden_Dump, $P: typeid, indent: string, bytes
 			if class > 0 {
 				strings.write_byte(&line, ' ')
 			}
-			entry, entry_err := state_table_entry(&table, u16(state), u8(class))
+			entry, entry_err := state_table_entry(&table, i32(state), u8(class))
 			golden_aat_entry_text(&line, &entry, entry_err)
 		}
 		golden_line(d, "%s  state %d: %s", indent, state, strings.to_string(line))
@@ -1486,8 +1541,8 @@ golden_aat_dump_state :: proc(d: ^Golden_Dump, $P: typeid, indent: string, bytes
 				rebuilt.n_classes == table.n_classes && rebuilt_first == first && slice.equal(rebuilt_classes, classes)
 			for state in 0 ..= n_states {
 				for class in 0 ..= n_classes {
-					a, a_err := state_table_entry(&rebuilt, u16(state), u8(class))
-					b, b_err := state_table_entry(&table, u16(state), u8(class))
+					a, a_err := state_table_entry(&rebuilt, i32(state), u8(class))
+					b, b_err := state_table_entry(&table, i32(state), u8(class))
 					same &= golden_aat_entry_string(a, a_err) == golden_aat_entry_string(b, b_err)
 				}
 			}

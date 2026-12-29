@@ -2107,18 +2107,22 @@ format_two_six_build_subtable :: proc(self: Format_Two_Six) -> []u8 {
 		be_u16s(&buf, u16(row_count))
 		be_u16s(&buf, u16(column_count))
 	} else {
-		// rowWidth
-		be_u32s(&buf, row_count)
+		// rowWidth, in bytes
+		be_u32s(&buf, column_count * 2)
 	}
 	// Map 4 glyphs
 	// 0 => row 0, column 0
 	// 1 => row 2, column 1
 	// 2 => row 1, column 2
 	// 3 => row 2, column 0
-	// values in the row table are pre-multiplied by column count
-	row_table := build_lookup({0 * column_count, 2 * column_count, 1 * column_count, 2 * column_count}, is_long)
+	// values in the row table are pre-multiplied by column count;
+	// format 2 stores both tables as byte offsets, so its values are
+	// also multiplied by the size of a kerning value
+	value_size := u32(1) if format_two_six_is_six(self) else 2
+	row_width := column_count * value_size
+	row_table := build_lookup({0 * row_width, 2 * row_width, 1 * row_width, 2 * row_width}, is_long)
 	defer delete(row_table, context.allocator)
-	column_table := build_lookup({0, 1, 2, 0}, is_long)
+	column_table := build_lookup({0, value_size, 2 * value_size, 0}, is_long)
 	defer delete(column_table, context.allocator)
 	// 3x3 kerning matrix
 	kerning_array := [?]i32{0, 10, 20, 30, -10, -20, 8, 4, -2}
@@ -2434,7 +2438,7 @@ golden_kern_dump_legacy_state :: proc(d: ^Golden_Dump, table: ^State_Table(No_Pa
 	for state in 0 ..< STATES {
 		strings.builder_reset(&b)
 		for class in 0 ..< n_classes {
-			entry, err := state_table_entry(table, u16(state), u8(class))
+			entry, err := state_table_entry(table, i32(state), u8(class))
 			if err == nil {
 				fmt.sbprintf(&b, " %d/%d", entry.new_state, entry.flags)
 			} else {
@@ -2468,7 +2472,7 @@ golden_kern_dump_stx :: proc(d: ^Golden_Dump, table: ^Extended_State_Table(font_
 	for state in 0 ..< STATES {
 		strings.builder_reset(&b)
 		for class in 0 ..< n_classes {
-			entry, err := extended_state_table_entry(table, u16(state), u16(class))
+			entry, err := extended_state_table_entry(table, i32(state), u16(class))
 			if err == nil {
 				fmt.sbprintf(&b, " %d/%d/%d", entry.new_state, entry.flags, font_types.big_endian_get(entry.payload))
 			} else {

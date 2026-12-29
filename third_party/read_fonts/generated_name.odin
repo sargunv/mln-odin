@@ -91,24 +91,24 @@ name_version_byte_range :: proc(self: ^Name) -> Range(int) {
 
 name_count_byte_range :: proc(self: ^Name) -> Range(int) {
 	start := name_version_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 name_storage_offset_byte_range :: proc(self: ^Name) -> Range(int) {
 	start := name_count_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 name_name_record_byte_range :: proc(self: ^Name) -> Range(int) {
 	count := name_count(self)
 	start := name_storage_offset_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(count), size_of(Name_Record))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(count), size_of(Name_Record)))
 	return {start, end}
 }
 
 name_lang_tag_count_byte_range :: proc(self: ^Name) -> Range(int) {
 	start := name_name_record_byte_range(self).end
-	end := (start + size_of(u16)) if font_types.u16_compatible(name_version(self), 1) else start
+	end := usize_saturating_add(start, size_of(u16)) if font_types.u16_compatible(name_version(self), 1) else start
 	return {start, end}
 }
 
@@ -116,7 +116,7 @@ name_lang_tag_record_byte_range :: proc(self: ^Name) -> Range(int) {
 	lang_tag_count := name_lang_tag_count(self) or_else 0
 	start := name_lang_tag_count_byte_range(self).end
 	end :=
-		(start + usize_saturating_mul(try_into_usize(lang_tag_count), size_of(Lang_Tag_Record))) if font_types.u16_compatible(name_version(self), 1) else start
+		usize_saturating_add(start, usize_saturating_mul(try_into_usize(lang_tag_count), size_of(Lang_Tag_Record))) if font_types.u16_compatible(name_version(self), 1) else start
 	return {start, end}
 }
 

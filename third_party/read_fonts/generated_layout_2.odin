@@ -143,23 +143,24 @@ sequence_context_format1_format_byte_range :: proc(self: ^Sequence_Context_Forma
 
 sequence_context_format1_coverage_offset_byte_range :: proc(self: ^Sequence_Context_Format1) -> Range(int) {
 	start := sequence_context_format1_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 sequence_context_format1_seq_rule_set_count_byte_range :: proc(self: ^Sequence_Context_Format1) -> Range(int) {
 	start := sequence_context_format1_coverage_offset_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 sequence_context_format1_seq_rule_set_offsets_byte_range :: proc(self: ^Sequence_Context_Format1) -> Range(int) {
 	seq_rule_set_count := sequence_context_format1_seq_rule_set_count(self)
 	start := sequence_context_format1_seq_rule_set_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(seq_rule_set_count),
 			size_of(font_types.Big_Endian(font_types.Nullable(font_types.Offset16))),
-		)
+		),
+	)
 	return {start, end}
 }
 
@@ -246,9 +247,10 @@ sequence_rule_set_seq_rule_count_byte_range :: proc(self: ^Sequence_Rule_Set) ->
 sequence_rule_set_seq_rule_offsets_byte_range :: proc(self: ^Sequence_Rule_Set) -> Range(int) {
 	seq_rule_count := sequence_rule_set_seq_rule_count(self)
 	start := sequence_rule_set_seq_rule_count_byte_range(self).end
-	end :=
-		start +
-		usize_saturating_mul(try_into_usize(seq_rule_count), size_of(font_types.Big_Endian(font_types.Offset16)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(seq_rule_count), size_of(font_types.Big_Endian(font_types.Offset16))),
+	)
 	return {start, end}
 }
 
@@ -333,25 +335,29 @@ sequence_rule_glyph_count_byte_range :: proc(self: ^Sequence_Rule) -> Range(int)
 
 sequence_rule_seq_lookup_count_byte_range :: proc(self: ^Sequence_Rule) -> Range(int) {
 	start := sequence_rule_glyph_count_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 sequence_rule_input_sequence_byte_range :: proc(self: ^Sequence_Rule) -> Range(int) {
 	glyph_count := sequence_rule_glyph_count(self)
 	start := sequence_rule_seq_lookup_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			transforms_subtract(glyph_count, 1),
 			size_of(font_types.Big_Endian(font_types.Glyph_Id16)),
-		)
+		),
+	)
 	return {start, end}
 }
 
 sequence_rule_seq_lookup_records_byte_range :: proc(self: ^Sequence_Rule) -> Range(int) {
 	seq_lookup_count := sequence_rule_seq_lookup_count(self)
 	start := sequence_rule_input_sequence_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(seq_lookup_count), size_of(Sequence_Lookup_Record))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(seq_lookup_count), size_of(Sequence_Lookup_Record)),
+	)
 	return {start, end}
 }
 
@@ -484,28 +490,29 @@ sequence_context_format2_format_byte_range :: proc(self: ^Sequence_Context_Forma
 
 sequence_context_format2_coverage_offset_byte_range :: proc(self: ^Sequence_Context_Format2) -> Range(int) {
 	start := sequence_context_format2_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 sequence_context_format2_class_def_offset_byte_range :: proc(self: ^Sequence_Context_Format2) -> Range(int) {
 	start := sequence_context_format2_coverage_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 sequence_context_format2_class_seq_rule_set_count_byte_range :: proc(self: ^Sequence_Context_Format2) -> Range(int) {
 	start := sequence_context_format2_class_def_offset_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 sequence_context_format2_class_seq_rule_set_offsets_byte_range :: proc(self: ^Sequence_Context_Format2) -> Range(int) {
 	class_seq_rule_set_count := sequence_context_format2_class_seq_rule_set_count(self)
 	start := sequence_context_format2_class_seq_rule_set_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(class_seq_rule_set_count),
 			size_of(font_types.Big_Endian(font_types.Nullable(font_types.Offset16))),
-		)
+		),
+	)
 	return {start, end}
 }
 
@@ -587,9 +594,13 @@ class_sequence_rule_set_class_seq_rule_count_byte_range :: proc(self: ^Class_Seq
 class_sequence_rule_set_class_seq_rule_offsets_byte_range :: proc(self: ^Class_Sequence_Rule_Set) -> Range(int) {
 	class_seq_rule_count := class_sequence_rule_set_class_seq_rule_count(self)
 	start := class_sequence_rule_set_class_seq_rule_count_byte_range(self).end
-	end :=
-		start +
-		usize_saturating_mul(try_into_usize(class_seq_rule_count), size_of(font_types.Big_Endian(font_types.Offset16)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(
+			try_into_usize(class_seq_rule_count),
+			size_of(font_types.Big_Endian(font_types.Offset16)),
+		),
+	)
 	return {start, end}
 }
 
@@ -677,20 +688,26 @@ class_sequence_rule_glyph_count_byte_range :: proc(self: ^Class_Sequence_Rule) -
 
 class_sequence_rule_seq_lookup_count_byte_range :: proc(self: ^Class_Sequence_Rule) -> Range(int) {
 	start := class_sequence_rule_glyph_count_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 class_sequence_rule_input_sequence_byte_range :: proc(self: ^Class_Sequence_Rule) -> Range(int) {
 	glyph_count := class_sequence_rule_glyph_count(self)
 	start := class_sequence_rule_seq_lookup_count_byte_range(self).end
-	end := start + usize_saturating_mul(transforms_subtract(glyph_count, 1), size_of(font_types.Big_Endian(u16)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(transforms_subtract(glyph_count, 1), size_of(font_types.Big_Endian(u16))),
+	)
 	return {start, end}
 }
 
 class_sequence_rule_seq_lookup_records_byte_range :: proc(self: ^Class_Sequence_Rule) -> Range(int) {
 	seq_lookup_count := class_sequence_rule_seq_lookup_count(self)
 	start := class_sequence_rule_input_sequence_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(seq_lookup_count), size_of(Sequence_Lookup_Record))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(seq_lookup_count), size_of(Sequence_Lookup_Record)),
+	)
 	return {start, end}
 }
 
@@ -805,26 +822,31 @@ sequence_context_format3_format_byte_range :: proc(self: ^Sequence_Context_Forma
 
 sequence_context_format3_glyph_count_byte_range :: proc(self: ^Sequence_Context_Format3) -> Range(int) {
 	start := sequence_context_format3_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 sequence_context_format3_seq_lookup_count_byte_range :: proc(self: ^Sequence_Context_Format3) -> Range(int) {
 	start := sequence_context_format3_glyph_count_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 sequence_context_format3_coverage_offsets_byte_range :: proc(self: ^Sequence_Context_Format3) -> Range(int) {
 	glyph_count := sequence_context_format3_glyph_count(self)
 	start := sequence_context_format3_seq_lookup_count_byte_range(self).end
-	end :=
-		start + usize_saturating_mul(try_into_usize(glyph_count), size_of(font_types.Big_Endian(font_types.Offset16)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(glyph_count), size_of(font_types.Big_Endian(font_types.Offset16))),
+	)
 	return {start, end}
 }
 
 sequence_context_format3_seq_lookup_records_byte_range :: proc(self: ^Sequence_Context_Format3) -> Range(int) {
 	seq_lookup_count := sequence_context_format3_seq_lookup_count(self)
 	start := sequence_context_format3_coverage_offsets_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(seq_lookup_count), size_of(Sequence_Lookup_Record))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(seq_lookup_count), size_of(Sequence_Lookup_Record)),
+	)
 	return {start, end}
 }
 
@@ -1059,14 +1081,14 @@ chained_sequence_context_format1_coverage_offset_byte_range :: proc(
 	self: ^Chained_Sequence_Context_Format1,
 ) -> Range(int) {
 	start := chained_sequence_context_format1_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 chained_sequence_context_format1_chained_seq_rule_set_count_byte_range :: proc(
 	self: ^Chained_Sequence_Context_Format1,
 ) -> Range(int) {
 	start := chained_sequence_context_format1_coverage_offset_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 chained_sequence_context_format1_chained_seq_rule_set_offsets_byte_range :: proc(
@@ -1074,12 +1096,13 @@ chained_sequence_context_format1_chained_seq_rule_set_offsets_byte_range :: proc
 ) -> Range(int) {
 	chained_seq_rule_set_count := chained_sequence_context_format1_chained_seq_rule_set_count(self)
 	start := chained_sequence_context_format1_chained_seq_rule_set_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(chained_seq_rule_set_count),
 			size_of(font_types.Big_Endian(font_types.Nullable(font_types.Offset16))),
-		)
+		),
+	)
 	return {start, end}
 }
 
@@ -1175,12 +1198,13 @@ chained_sequence_rule_set_chained_seq_rule_count_byte_range :: proc(self: ^Chain
 chained_sequence_rule_set_chained_seq_rule_offsets_byte_range :: proc(self: ^Chained_Sequence_Rule_Set) -> Range(int) {
 	chained_seq_rule_count := chained_sequence_rule_set_chained_seq_rule_count(self)
 	start := chained_sequence_rule_set_chained_seq_rule_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(chained_seq_rule_count),
 			size_of(font_types.Big_Endian(font_types.Offset16)),
-		)
+		),
+	)
 	return {start, end}
 }
 
@@ -1301,58 +1325,64 @@ chained_sequence_rule_backtrack_glyph_count_byte_range :: proc(self: ^Chained_Se
 chained_sequence_rule_backtrack_sequence_byte_range :: proc(self: ^Chained_Sequence_Rule) -> Range(int) {
 	backtrack_glyph_count := chained_sequence_rule_backtrack_glyph_count(self)
 	start := chained_sequence_rule_backtrack_glyph_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(backtrack_glyph_count),
 			size_of(font_types.Big_Endian(font_types.Glyph_Id16)),
-		)
+		),
+	)
 	return {start, end}
 }
 
 chained_sequence_rule_input_glyph_count_byte_range :: proc(self: ^Chained_Sequence_Rule) -> Range(int) {
 	start := chained_sequence_rule_backtrack_sequence_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 chained_sequence_rule_input_sequence_byte_range :: proc(self: ^Chained_Sequence_Rule) -> Range(int) {
 	input_glyph_count := chained_sequence_rule_input_glyph_count(self)
 	start := chained_sequence_rule_input_glyph_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			transforms_subtract(input_glyph_count, 1),
 			size_of(font_types.Big_Endian(font_types.Glyph_Id16)),
-		)
+		),
+	)
 	return {start, end}
 }
 
 chained_sequence_rule_lookahead_glyph_count_byte_range :: proc(self: ^Chained_Sequence_Rule) -> Range(int) {
 	start := chained_sequence_rule_input_sequence_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 chained_sequence_rule_lookahead_sequence_byte_range :: proc(self: ^Chained_Sequence_Rule) -> Range(int) {
 	lookahead_glyph_count := chained_sequence_rule_lookahead_glyph_count(self)
 	start := chained_sequence_rule_lookahead_glyph_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(lookahead_glyph_count),
 			size_of(font_types.Big_Endian(font_types.Glyph_Id16)),
-		)
+		),
+	)
 	return {start, end}
 }
 
 chained_sequence_rule_seq_lookup_count_byte_range :: proc(self: ^Chained_Sequence_Rule) -> Range(int) {
 	start := chained_sequence_rule_lookahead_sequence_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 chained_sequence_rule_seq_lookup_records_byte_range :: proc(self: ^Chained_Sequence_Rule) -> Range(int) {
 	seq_lookup_count := chained_sequence_rule_seq_lookup_count(self)
 	start := chained_sequence_rule_seq_lookup_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(seq_lookup_count), size_of(Sequence_Lookup_Record))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(seq_lookup_count), size_of(Sequence_Lookup_Record)),
+	)
 	return {start, end}
 }
 
@@ -1548,35 +1578,35 @@ chained_sequence_context_format2_coverage_offset_byte_range :: proc(
 	self: ^Chained_Sequence_Context_Format2,
 ) -> Range(int) {
 	start := chained_sequence_context_format2_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 chained_sequence_context_format2_backtrack_class_def_offset_byte_range :: proc(
 	self: ^Chained_Sequence_Context_Format2,
 ) -> Range(int) {
 	start := chained_sequence_context_format2_coverage_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 chained_sequence_context_format2_input_class_def_offset_byte_range :: proc(
 	self: ^Chained_Sequence_Context_Format2,
 ) -> Range(int) {
 	start := chained_sequence_context_format2_backtrack_class_def_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 chained_sequence_context_format2_lookahead_class_def_offset_byte_range :: proc(
 	self: ^Chained_Sequence_Context_Format2,
 ) -> Range(int) {
 	start := chained_sequence_context_format2_input_class_def_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 chained_sequence_context_format2_chained_class_seq_rule_set_count_byte_range :: proc(
 	self: ^Chained_Sequence_Context_Format2,
 ) -> Range(int) {
 	start := chained_sequence_context_format2_lookahead_class_def_offset_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 chained_sequence_context_format2_chained_class_seq_rule_set_offsets_byte_range :: proc(
@@ -1584,12 +1614,13 @@ chained_sequence_context_format2_chained_class_seq_rule_set_offsets_byte_range :
 ) -> Range(int) {
 	chained_class_seq_rule_set_count := chained_sequence_context_format2_chained_class_seq_rule_set_count(self)
 	start := chained_sequence_context_format2_chained_class_seq_rule_set_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(chained_class_seq_rule_set_count),
 			size_of(font_types.Big_Endian(font_types.Nullable(font_types.Offset16))),
-		)
+		),
+	)
 	return {start, end}
 }
 
@@ -1680,12 +1711,13 @@ chained_class_sequence_rule_set_chained_class_seq_rule_offsets_byte_range :: pro
 ) -> Range(int) {
 	chained_class_seq_rule_count := chained_class_sequence_rule_set_chained_class_seq_rule_count(self)
 	start := chained_class_sequence_rule_set_chained_class_seq_rule_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(chained_class_seq_rule_count),
 			size_of(font_types.Big_Endian(font_types.Offset16)),
-		)
+		),
+	)
 	return {start, end}
 }
 
@@ -1819,19 +1851,25 @@ chained_class_sequence_rule_backtrack_glyph_count_byte_range :: proc(
 chained_class_sequence_rule_backtrack_sequence_byte_range :: proc(self: ^Chained_Class_Sequence_Rule) -> Range(int) {
 	backtrack_glyph_count := chained_class_sequence_rule_backtrack_glyph_count(self)
 	start := chained_class_sequence_rule_backtrack_glyph_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(backtrack_glyph_count), size_of(font_types.Big_Endian(u16)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(backtrack_glyph_count), size_of(font_types.Big_Endian(u16))),
+	)
 	return {start, end}
 }
 
 chained_class_sequence_rule_input_glyph_count_byte_range :: proc(self: ^Chained_Class_Sequence_Rule) -> Range(int) {
 	start := chained_class_sequence_rule_backtrack_sequence_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 chained_class_sequence_rule_input_sequence_byte_range :: proc(self: ^Chained_Class_Sequence_Rule) -> Range(int) {
 	input_glyph_count := chained_class_sequence_rule_input_glyph_count(self)
 	start := chained_class_sequence_rule_input_glyph_count_byte_range(self).end
-	end := start + usize_saturating_mul(transforms_subtract(input_glyph_count, 1), size_of(font_types.Big_Endian(u16)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(transforms_subtract(input_glyph_count, 1), size_of(font_types.Big_Endian(u16))),
+	)
 	return {start, end}
 }
 
@@ -1839,25 +1877,31 @@ chained_class_sequence_rule_lookahead_glyph_count_byte_range :: proc(
 	self: ^Chained_Class_Sequence_Rule,
 ) -> Range(int) {
 	start := chained_class_sequence_rule_input_sequence_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 chained_class_sequence_rule_lookahead_sequence_byte_range :: proc(self: ^Chained_Class_Sequence_Rule) -> Range(int) {
 	lookahead_glyph_count := chained_class_sequence_rule_lookahead_glyph_count(self)
 	start := chained_class_sequence_rule_lookahead_glyph_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(lookahead_glyph_count), size_of(font_types.Big_Endian(u16)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(lookahead_glyph_count), size_of(font_types.Big_Endian(u16))),
+	)
 	return {start, end}
 }
 
 chained_class_sequence_rule_seq_lookup_count_byte_range :: proc(self: ^Chained_Class_Sequence_Rule) -> Range(int) {
 	start := chained_class_sequence_rule_lookahead_sequence_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 chained_class_sequence_rule_seq_lookup_records_byte_range :: proc(self: ^Chained_Class_Sequence_Rule) -> Range(int) {
 	seq_lookup_count := chained_class_sequence_rule_seq_lookup_count(self)
 	start := chained_class_sequence_rule_seq_lookup_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(seq_lookup_count), size_of(Sequence_Lookup_Record))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(seq_lookup_count), size_of(Sequence_Lookup_Record)),
+	)
 	return {start, end}
 }
 
@@ -2026,7 +2070,7 @@ chained_sequence_context_format3_backtrack_glyph_count_byte_range :: proc(
 	self: ^Chained_Sequence_Context_Format3,
 ) -> Range(int) {
 	start := chained_sequence_context_format3_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 chained_sequence_context_format3_backtrack_coverage_offsets_byte_range :: proc(
@@ -2034,12 +2078,13 @@ chained_sequence_context_format3_backtrack_coverage_offsets_byte_range :: proc(
 ) -> Range(int) {
 	backtrack_glyph_count := chained_sequence_context_format3_backtrack_glyph_count(self)
 	start := chained_sequence_context_format3_backtrack_glyph_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(backtrack_glyph_count),
 			size_of(font_types.Big_Endian(font_types.Offset16)),
-		)
+		),
+	)
 	return {start, end}
 }
 
@@ -2047,7 +2092,7 @@ chained_sequence_context_format3_input_glyph_count_byte_range :: proc(
 	self: ^Chained_Sequence_Context_Format3,
 ) -> Range(int) {
 	start := chained_sequence_context_format3_backtrack_coverage_offsets_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 chained_sequence_context_format3_input_coverage_offsets_byte_range :: proc(
@@ -2055,9 +2100,10 @@ chained_sequence_context_format3_input_coverage_offsets_byte_range :: proc(
 ) -> Range(int) {
 	input_glyph_count := chained_sequence_context_format3_input_glyph_count(self)
 	start := chained_sequence_context_format3_input_glyph_count_byte_range(self).end
-	end :=
-		start +
-		usize_saturating_mul(try_into_usize(input_glyph_count), size_of(font_types.Big_Endian(font_types.Offset16)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(input_glyph_count), size_of(font_types.Big_Endian(font_types.Offset16))),
+	)
 	return {start, end}
 }
 
@@ -2065,7 +2111,7 @@ chained_sequence_context_format3_lookahead_glyph_count_byte_range :: proc(
 	self: ^Chained_Sequence_Context_Format3,
 ) -> Range(int) {
 	start := chained_sequence_context_format3_input_coverage_offsets_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 chained_sequence_context_format3_lookahead_coverage_offsets_byte_range :: proc(
@@ -2073,12 +2119,13 @@ chained_sequence_context_format3_lookahead_coverage_offsets_byte_range :: proc(
 ) -> Range(int) {
 	lookahead_glyph_count := chained_sequence_context_format3_lookahead_glyph_count(self)
 	start := chained_sequence_context_format3_lookahead_glyph_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(lookahead_glyph_count),
 			size_of(font_types.Big_Endian(font_types.Offset16)),
-		)
+		),
+	)
 	return {start, end}
 }
 
@@ -2086,7 +2133,7 @@ chained_sequence_context_format3_seq_lookup_count_byte_range :: proc(
 	self: ^Chained_Sequence_Context_Format3,
 ) -> Range(int) {
 	start := chained_sequence_context_format3_lookahead_coverage_offsets_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 chained_sequence_context_format3_seq_lookup_records_byte_range :: proc(
@@ -2094,7 +2141,10 @@ chained_sequence_context_format3_seq_lookup_records_byte_range :: proc(
 ) -> Range(int) {
 	seq_lookup_count := chained_sequence_context_format3_seq_lookup_count(self)
 	start := chained_sequence_context_format3_seq_lookup_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(seq_lookup_count), size_of(Sequence_Lookup_Record))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(seq_lookup_count), size_of(Sequence_Lookup_Record)),
+	)
 	return {start, end}
 }
 
@@ -2314,23 +2364,24 @@ sequence_context_format4_format_byte_range :: proc(self: ^Sequence_Context_Forma
 
 sequence_context_format4_coverage_offset_byte_range :: proc(self: ^Sequence_Context_Format4) -> Range(int) {
 	start := sequence_context_format4_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 sequence_context_format4_seq_rule_set_count_byte_range :: proc(self: ^Sequence_Context_Format4) -> Range(int) {
 	start := sequence_context_format4_coverage_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Uint24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Uint24))}
 }
 
 sequence_context_format4_seq_rule_set_offsets_byte_range :: proc(self: ^Sequence_Context_Format4) -> Range(int) {
 	seq_rule_set_count := sequence_context_format4_seq_rule_set_count(self)
 	start := sequence_context_format4_seq_rule_set_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(font_types.uint24_to_u32(seq_rule_set_count)),
 			size_of(font_types.Big_Endian(font_types.Nullable(font_types.Offset24))),
-		)
+		),
+	)
 	return {start, end}
 }
 
@@ -2408,9 +2459,10 @@ sequence_rule_set2_seq_rule_count_byte_range :: proc(self: ^Sequence_Rule_Set2) 
 sequence_rule_set2_seq_rule_offsets_byte_range :: proc(self: ^Sequence_Rule_Set2) -> Range(int) {
 	seq_rule_count := sequence_rule_set2_seq_rule_count(self)
 	start := sequence_rule_set2_seq_rule_count_byte_range(self).end
-	end :=
-		start +
-		usize_saturating_mul(try_into_usize(seq_rule_count), size_of(font_types.Big_Endian(font_types.Offset16)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(seq_rule_count), size_of(font_types.Big_Endian(font_types.Offset16))),
+	)
 	return {start, end}
 }
 
@@ -2495,25 +2547,29 @@ sequence_rule2_glyph_count_byte_range :: proc(self: ^Sequence_Rule2) -> Range(in
 
 sequence_rule2_seq_lookup_count_byte_range :: proc(self: ^Sequence_Rule2) -> Range(int) {
 	start := sequence_rule2_glyph_count_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 sequence_rule2_input_sequence_byte_range :: proc(self: ^Sequence_Rule2) -> Range(int) {
 	glyph_count := sequence_rule2_glyph_count(self)
 	start := sequence_rule2_seq_lookup_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			transforms_subtract(glyph_count, 1),
 			size_of(font_types.Big_Endian(font_types.Glyph_Id24)),
-		)
+		),
+	)
 	return {start, end}
 }
 
 sequence_rule2_seq_lookup_records_byte_range :: proc(self: ^Sequence_Rule2) -> Range(int) {
 	seq_lookup_count := sequence_rule2_seq_lookup_count(self)
 	start := sequence_rule2_input_sequence_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(seq_lookup_count), size_of(Sequence_Lookup_Record))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(seq_lookup_count), size_of(Sequence_Lookup_Record)),
+	)
 	return {start, end}
 }
 
@@ -2646,28 +2702,29 @@ sequence_context_format5_format_byte_range :: proc(self: ^Sequence_Context_Forma
 
 sequence_context_format5_coverage_offset_byte_range :: proc(self: ^Sequence_Context_Format5) -> Range(int) {
 	start := sequence_context_format5_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 sequence_context_format5_class_def_offset_byte_range :: proc(self: ^Sequence_Context_Format5) -> Range(int) {
 	start := sequence_context_format5_coverage_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 sequence_context_format5_class_seq_rule_set_count_byte_range :: proc(self: ^Sequence_Context_Format5) -> Range(int) {
 	start := sequence_context_format5_class_def_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Uint24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Uint24))}
 }
 
 sequence_context_format5_class_seq_rule_set_offsets_byte_range :: proc(self: ^Sequence_Context_Format5) -> Range(int) {
 	class_seq_rule_set_count := sequence_context_format5_class_seq_rule_set_count(self)
 	start := sequence_context_format5_class_seq_rule_set_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(font_types.uint24_to_u32(class_seq_rule_set_count)),
 			size_of(font_types.Big_Endian(font_types.Nullable(font_types.Offset24))),
-		)
+		),
+	)
 	return {start, end}
 }
 
@@ -2752,9 +2809,13 @@ class_sequence_rule_set2_class_seq_rule_count_byte_range :: proc(self: ^Class_Se
 class_sequence_rule_set2_class_seq_rule_offsets_byte_range :: proc(self: ^Class_Sequence_Rule_Set2) -> Range(int) {
 	class_seq_rule_count := class_sequence_rule_set2_class_seq_rule_count(self)
 	start := class_sequence_rule_set2_class_seq_rule_count_byte_range(self).end
-	end :=
-		start +
-		usize_saturating_mul(try_into_usize(class_seq_rule_count), size_of(font_types.Big_Endian(font_types.Offset24)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(
+			try_into_usize(class_seq_rule_count),
+			size_of(font_types.Big_Endian(font_types.Offset24)),
+		),
+	)
 	return {start, end}
 }
 
@@ -2869,26 +2930,31 @@ sequence_context_format6_format_byte_range :: proc(self: ^Sequence_Context_Forma
 
 sequence_context_format6_glyph_count_byte_range :: proc(self: ^Sequence_Context_Format6) -> Range(int) {
 	start := sequence_context_format6_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 sequence_context_format6_seq_lookup_count_byte_range :: proc(self: ^Sequence_Context_Format6) -> Range(int) {
 	start := sequence_context_format6_glyph_count_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 sequence_context_format6_coverage_offsets_byte_range :: proc(self: ^Sequence_Context_Format6) -> Range(int) {
 	glyph_count := sequence_context_format6_glyph_count(self)
 	start := sequence_context_format6_seq_lookup_count_byte_range(self).end
-	end :=
-		start + usize_saturating_mul(try_into_usize(glyph_count), size_of(font_types.Big_Endian(font_types.Offset24)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(glyph_count), size_of(font_types.Big_Endian(font_types.Offset24))),
+	)
 	return {start, end}
 }
 
 sequence_context_format6_seq_lookup_records_byte_range :: proc(self: ^Sequence_Context_Format6) -> Range(int) {
 	seq_lookup_count := sequence_context_format6_seq_lookup_count(self)
 	start := sequence_context_format6_coverage_offsets_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(seq_lookup_count), size_of(Sequence_Lookup_Record))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(seq_lookup_count), size_of(Sequence_Lookup_Record)),
+	)
 	return {start, end}
 }
 
@@ -3007,14 +3073,14 @@ chained_sequence_context_format4_coverage_offset_byte_range :: proc(
 	self: ^Chained_Sequence_Context_Format4,
 ) -> Range(int) {
 	start := chained_sequence_context_format4_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 chained_sequence_context_format4_chained_seq_rule_set_count_byte_range :: proc(
 	self: ^Chained_Sequence_Context_Format4,
 ) -> Range(int) {
 	start := chained_sequence_context_format4_coverage_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Uint24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Uint24))}
 }
 
 chained_sequence_context_format4_chained_seq_rule_set_offsets_byte_range :: proc(
@@ -3022,12 +3088,13 @@ chained_sequence_context_format4_chained_seq_rule_set_offsets_byte_range :: proc
 ) -> Range(int) {
 	chained_seq_rule_set_count := chained_sequence_context_format4_chained_seq_rule_set_count(self)
 	start := chained_sequence_context_format4_chained_seq_rule_set_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(font_types.uint24_to_u32(chained_seq_rule_set_count)),
 			size_of(font_types.Big_Endian(font_types.Nullable(font_types.Offset24))),
-		)
+		),
+	)
 	return {start, end}
 }
 
@@ -3114,12 +3181,13 @@ chained_sequence_rule_set2_chained_seq_rule_offsets_byte_range :: proc(
 ) -> Range(int) {
 	chained_seq_rule_count := chained_sequence_rule_set2_chained_seq_rule_count(self)
 	start := chained_sequence_rule_set2_chained_seq_rule_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(chained_seq_rule_count),
 			size_of(font_types.Big_Endian(font_types.Offset24)),
-		)
+		),
+	)
 	return {start, end}
 }
 
@@ -3240,58 +3308,64 @@ chained_sequence_rule2_backtrack_glyph_count_byte_range :: proc(self: ^Chained_S
 chained_sequence_rule2_backtrack_sequence_byte_range :: proc(self: ^Chained_Sequence_Rule2) -> Range(int) {
 	backtrack_glyph_count := chained_sequence_rule2_backtrack_glyph_count(self)
 	start := chained_sequence_rule2_backtrack_glyph_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(backtrack_glyph_count),
 			size_of(font_types.Big_Endian(font_types.Glyph_Id24)),
-		)
+		),
+	)
 	return {start, end}
 }
 
 chained_sequence_rule2_input_glyph_count_byte_range :: proc(self: ^Chained_Sequence_Rule2) -> Range(int) {
 	start := chained_sequence_rule2_backtrack_sequence_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 chained_sequence_rule2_input_sequence_byte_range :: proc(self: ^Chained_Sequence_Rule2) -> Range(int) {
 	input_glyph_count := chained_sequence_rule2_input_glyph_count(self)
 	start := chained_sequence_rule2_input_glyph_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			transforms_subtract(input_glyph_count, 1),
 			size_of(font_types.Big_Endian(font_types.Glyph_Id24)),
-		)
+		),
+	)
 	return {start, end}
 }
 
 chained_sequence_rule2_lookahead_glyph_count_byte_range :: proc(self: ^Chained_Sequence_Rule2) -> Range(int) {
 	start := chained_sequence_rule2_input_sequence_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 chained_sequence_rule2_lookahead_sequence_byte_range :: proc(self: ^Chained_Sequence_Rule2) -> Range(int) {
 	lookahead_glyph_count := chained_sequence_rule2_lookahead_glyph_count(self)
 	start := chained_sequence_rule2_lookahead_glyph_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(lookahead_glyph_count),
 			size_of(font_types.Big_Endian(font_types.Glyph_Id24)),
-		)
+		),
+	)
 	return {start, end}
 }
 
 chained_sequence_rule2_seq_lookup_count_byte_range :: proc(self: ^Chained_Sequence_Rule2) -> Range(int) {
 	start := chained_sequence_rule2_lookahead_sequence_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 chained_sequence_rule2_seq_lookup_records_byte_range :: proc(self: ^Chained_Sequence_Rule2) -> Range(int) {
 	seq_lookup_count := chained_sequence_rule2_seq_lookup_count(self)
 	start := chained_sequence_rule2_seq_lookup_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(seq_lookup_count), size_of(Sequence_Lookup_Record))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(seq_lookup_count), size_of(Sequence_Lookup_Record)),
+	)
 	return {start, end}
 }
 
@@ -3487,35 +3561,35 @@ chained_sequence_context_format5_coverage_offset_byte_range :: proc(
 	self: ^Chained_Sequence_Context_Format5,
 ) -> Range(int) {
 	start := chained_sequence_context_format5_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 chained_sequence_context_format5_backtrack_class_def_offset_byte_range :: proc(
 	self: ^Chained_Sequence_Context_Format5,
 ) -> Range(int) {
 	start := chained_sequence_context_format5_coverage_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 chained_sequence_context_format5_input_class_def_offset_byte_range :: proc(
 	self: ^Chained_Sequence_Context_Format5,
 ) -> Range(int) {
 	start := chained_sequence_context_format5_backtrack_class_def_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 chained_sequence_context_format5_lookahead_class_def_offset_byte_range :: proc(
 	self: ^Chained_Sequence_Context_Format5,
 ) -> Range(int) {
 	start := chained_sequence_context_format5_input_class_def_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 chained_sequence_context_format5_chained_class_seq_rule_set_count_byte_range :: proc(
 	self: ^Chained_Sequence_Context_Format5,
 ) -> Range(int) {
 	start := chained_sequence_context_format5_lookahead_class_def_offset_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 chained_sequence_context_format5_chained_class_seq_rule_set_offsets_byte_range :: proc(
@@ -3523,12 +3597,13 @@ chained_sequence_context_format5_chained_class_seq_rule_set_offsets_byte_range :
 ) -> Range(int) {
 	chained_class_seq_rule_set_count := chained_sequence_context_format5_chained_class_seq_rule_set_count(self)
 	start := chained_sequence_context_format5_chained_class_seq_rule_set_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(chained_class_seq_rule_set_count),
 			size_of(font_types.Big_Endian(font_types.Nullable(font_types.Offset24))),
-		)
+		),
+	)
 	return {start, end}
 }
 
@@ -3619,12 +3694,13 @@ chained_class_sequence_rule_set2_chained_class_seq_rule_offsets_byte_range :: pr
 ) -> Range(int) {
 	chained_class_seq_rule_count := chained_class_sequence_rule_set2_chained_class_seq_rule_count(self)
 	start := chained_class_sequence_rule_set2_chained_class_seq_rule_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(chained_class_seq_rule_count),
 			size_of(font_types.Big_Endian(font_types.Offset24)),
-		)
+		),
+	)
 	return {start, end}
 }
 

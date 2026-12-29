@@ -3330,8 +3330,8 @@ case mort-contextual-as-0 mort-kind 64
     2..=5: 4
     6..=23: !An offset was out of bounds
     65535: 2
-   state 0: 0/0/- 0/0/- 0/0/- 0/0/- !An offset was out of bounds 0/0/-
-   state 1: 0/0/- 0/0/- 0/0/- 1/8000/- !An offset was out of bounds 0/0/-
+   state 0: 0/0/- 0/0/- 0/0/- 0/0/- -3/0/- 0/0/-
+   state 1: 0/0/- 0/0/- 0/0/- 1/8000/- -3/0/- 0/0/-
    state 2: 0/0/- !An offset was out of bounds 0/0/- 0/0/- 0/0/- !An offset was out of bounds
    parts format=0 n_classes=5 class_table_offset=10 state_array_offset=18 entry_table_offset=28 extra=0,0,0
    from_parts same=true
@@ -3372,8 +3372,8 @@ case mort-contextual-as-2 mort-kind 64
     2..=5: 4
     6..=23: !An offset was out of bounds
     65535: 2
-   state 0: 0/0/- 0/0/- 0/0/- 0/0/- !An offset was out of bounds 0/0/-
-   state 1: 0/0/- 0/0/- 0/0/- 1/8000/- !An offset was out of bounds 0/0/-
+   state 0: 0/0/- 0/0/- 0/0/- 0/0/- -3/0/- 0/0/-
+   state 1: 0/0/- 0/0/- 0/0/- 1/8000/- -3/0/- 0/0/-
    state 2: 0/0/- !An offset was out of bounds 0/0/- 0/0/- 0/0/- !An offset was out of bounds
    ligature_action 52:1e001f 56:200021 60:!An offset was out of bounds 64:!An offset was out of bounds 68:!An offset was out of bounds 72:!An offset was out of bounds 76:!An offset was out of bounds 80:!An offset was out of bounds 58:210028 59:!An offset was out of bounds 62:!An offset was out of bounds 1062:!An offset was out of bounds
    component 1:10 2:18 3:28 4:52 5:2 6:4 7:1028 8:1028 -1:!An offset was out of bounds -2147483648:!An offset was out of bounds 2147483647:!An offset was out of bounds 31:!An offset was out of bounds
@@ -3540,8 +3540,8 @@ case mort-contextual-cut-61-as-0 mort-kind 63
     2..=5: 4
     6..=23: !An offset was out of bounds
     65535: 2
-   state 0: 0/0/- 0/0/- 0/0/- 0/0/- !An offset was out of bounds 0/0/-
-   state 1: 0/0/- 0/0/- 0/0/- 1/8000/- !An offset was out of bounds 0/0/-
+   state 0: 0/0/- 0/0/- 0/0/- 0/0/- -3/0/- 0/0/-
+   state 1: 0/0/- 0/0/- 0/0/- 1/8000/- -3/0/- 0/0/-
    state 2: 0/0/- !An offset was out of bounds 0/0/- 0/0/- 0/0/- !An offset was out of bounds
    parts format=0 n_classes=5 class_table_offset=10 state_array_offset=18 entry_table_offset=28 extra=0,0,0
    from_parts same=true
@@ -3580,8 +3580,8 @@ case mort-contextual-cut-61-as-2 mort-kind 63
     2..=5: 4
     6..=23: !An offset was out of bounds
     65535: 2
-   state 0: 0/0/- 0/0/- 0/0/- 0/0/- !An offset was out of bounds 0/0/-
-   state 1: 0/0/- 0/0/- 0/0/- 1/8000/- !An offset was out of bounds 0/0/-
+   state 0: 0/0/- 0/0/- 0/0/- 0/0/- -3/0/- 0/0/-
+   state 1: 0/0/- 0/0/- 0/0/- 1/8000/- -3/0/- 0/0/-
    state 2: 0/0/- !An offset was out of bounds 0/0/- 0/0/- 0/0/- !An offset was out of bounds
    ligature_action 52:1e001f 56:200021 60:!An offset was out of bounds 64:!An offset was out of bounds 68:!An offset was out of bounds 72:!An offset was out of bounds 76:!An offset was out of bounds 80:!An offset was out of bounds 57:20002100 58:!An offset was out of bounds 61:!An offset was out of bounds 1061:!An offset was out of bounds
    component 1:10 2:18 3:28 4:52 5:2 6:4 7:1028 8:1028 -1:!An offset was out of bounds -2147483648:!An offset was out of bounds 2147483647:!An offset was out of bounds 30:!An offset was out of bounds
@@ -4588,11 +4588,98 @@ case mort-contextual-raw-states mort-kind 60
     3: 1
     4..=23: !An offset was out of bounds
     65535: 2
-   state 0: !An offset was out of bounds !An offset was out of bounds 16379/0/-32768,32767 !An offset was out of bounds !An offset was out of bounds
-   state 1: !An offset was out of bounds 16379/0/-32768,32767 !An offset was out of bounds !An offset was out of bounds 16379/0/-32768,32767
-   state 2: !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds !An offset was out of bounds
+   state 0: -4/0/0,0 -4/4000/-2,1 16379/0/-32768,32767 -2/0/3,-1 -4/4000/-2,1
+   state 1: -2/0/3,-1 16379/0/-32768,32767 -4/4000/-2,1 -4/0/0,0 16379/0/-32768,32767
+   state 2: -4/0/0,0 -4/0/0,0 -4/0/0,0 -4/0/0,0 -4/0/0,0
    substitution -32768
     0..=23: error An offset was out of bounds
+    65535: error An offset was out of bounds
+   substitution -2
+    0..=1: error An offset was out of bounds
+    2: 4
+    3: 10
+    4: 18
+    5: 26
+    6..=7: 0
+    8: 4
+    9: 258
+    10: 769
+    11: 1
+    12: 515
+    13: 770
+    14: 256
+    15..=18: 0
+    19: 1
+    20: 16384
+    21: 65534
+    22: 1
+    23: 65535
+    65535: error An offset was out of bounds
+   substitution -1
+    0: error An offset was out of bounds
+    1: 4
+    2: 10
+    3: 18
+    4: 26
+    5..=6: 0
+    7: 4
+    8: 258
+    9: 769
+    10: 1
+    11: 515
+    12: 770
+    13: 256
+    14..=17: 0
+    18: 1
+    19: 16384
+    20: 65534
+    21: 1
+    22: 65535
+    23: 0
+    65535: error An offset was out of bounds
+   substitution 1
+    0: 10
+    1: 18
+    2: 26
+    3..=4: 0
+    5: 4
+    6: 258
+    7: 769
+    8: 1
+    9: 515
+    10: 770
+    11: 256
+    12..=15: 0
+    16: 1
+    17: 16384
+    18: 65534
+    19: 1
+    20: 65535
+    21: 0
+    22: 32768
+    23: 32767
+    65535: error An offset was out of bounds
+   substitution 3
+    0: 26
+    1..=2: 0
+    3: 4
+    4: 258
+    5: 769
+    6: 1
+    7: 515
+    8: 770
+    9: 256
+    10..=13: 0
+    14: 1
+    15: 16384
+    16: 65534
+    17: 1
+    18: 65535
+    19: 0
+    20: 32768
+    21: 32767
+    22: 7
+    23: 0
     65535: error An offset was out of bounds
    substitution 32767
     0..=23: error An offset was out of bounds

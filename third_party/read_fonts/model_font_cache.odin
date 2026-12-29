@@ -193,6 +193,13 @@ colr_tables_make :: proc(colr: Colr) -> Colr_Tables {
 	return self
 }
 
+// Color palettes in `CPAL`.
+@(private)
+cpal_table_read :: proc(tables: ^Tables) -> (cpal: Cpal, ok: bool) {
+	table, err := table_provider_cpal(tables)
+	return table, err == nil
+}
+
 // PNG bitmaps in `sbix`.
 @(private)
 sbix_table_read :: proc(tables: ^Tables) -> (sbix: Sbix, ok: bool) {

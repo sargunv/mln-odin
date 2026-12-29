@@ -188,9 +188,11 @@ outlines_make :: proc(varc: Varc, units_per_em: u16, axis_count: int) -> (outlin
 		lists := lists
 		list_count = int(v2_index_count(&lists))
 	}
+	// An INDEX can declare a huge count without enough offset data.
+	// Stop at the first unreadable entry so initialization stays bounded.
 	index_count := 0
 	for nth in 0 ..< list_count {
-		list := varc_axis_indices(&varc, nth) or_continue
+		list := varc_axis_indices(&varc, nth) or_return
 		index_count = max(index_count, packed_deltas_count_or_compute(&list))
 	}
 	return {

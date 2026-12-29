@@ -1,6 +1,6 @@
 # read_fonts goldens: collections-01 (`U32Set`)
 
-`u32set.txt` is what read-fonts 0.46.0's `collections::int_set::U32Set`
+`u32set.txt` is what read-fonts 0.47.0's `collections::int_set::U32Set`
 (default features, overflow checks off) does over 40 seeded cases of 60
 operations each. Every case keeps two sets, `A` and `B`, and draws its
 operations from SplitMix64 seeded with `0x5EED0000 + case`:

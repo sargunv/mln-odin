@@ -325,82 +325,82 @@ head_version_byte_range :: proc(self: ^Head) -> Range(int) {
 
 head_font_revision_byte_range :: proc(self: ^Head) -> Range(int) {
 	start := head_version_byte_range(self).end
-	return {start, start + size_of(font_types.Fixed)}
+	return {start, usize_saturating_add(start, size_of(font_types.Fixed))}
 }
 
 head_checksum_adjustment_byte_range :: proc(self: ^Head) -> Range(int) {
 	start := head_font_revision_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 head_magic_number_byte_range :: proc(self: ^Head) -> Range(int) {
 	start := head_checksum_adjustment_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 head_flags_byte_range :: proc(self: ^Head) -> Range(int) {
 	start := head_magic_number_byte_range(self).end
-	return {start, start + size_of(Flags)}
+	return {start, usize_saturating_add(start, size_of(Flags))}
 }
 
 head_units_per_em_byte_range :: proc(self: ^Head) -> Range(int) {
 	start := head_flags_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 head_created_byte_range :: proc(self: ^Head) -> Range(int) {
 	start := head_units_per_em_byte_range(self).end
-	return {start, start + size_of(font_types.Long_Date_Time)}
+	return {start, usize_saturating_add(start, size_of(font_types.Long_Date_Time))}
 }
 
 head_modified_byte_range :: proc(self: ^Head) -> Range(int) {
 	start := head_created_byte_range(self).end
-	return {start, start + size_of(font_types.Long_Date_Time)}
+	return {start, usize_saturating_add(start, size_of(font_types.Long_Date_Time))}
 }
 
 head_x_min_byte_range :: proc(self: ^Head) -> Range(int) {
 	start := head_modified_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 head_y_min_byte_range :: proc(self: ^Head) -> Range(int) {
 	start := head_x_min_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 head_x_max_byte_range :: proc(self: ^Head) -> Range(int) {
 	start := head_y_min_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 head_y_max_byte_range :: proc(self: ^Head) -> Range(int) {
 	start := head_x_max_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 head_mac_style_byte_range :: proc(self: ^Head) -> Range(int) {
 	start := head_y_max_byte_range(self).end
-	return {start, start + size_of(Mac_Style)}
+	return {start, usize_saturating_add(start, size_of(Mac_Style))}
 }
 
 head_lowest_rec_ppem_byte_range :: proc(self: ^Head) -> Range(int) {
 	start := head_mac_style_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 head_font_direction_hint_byte_range :: proc(self: ^Head) -> Range(int) {
 	start := head_lowest_rec_ppem_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 head_index_to_loc_format_byte_range :: proc(self: ^Head) -> Range(int) {
 	start := head_font_direction_hint_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 head_glyph_data_format_byte_range :: proc(self: ^Head) -> Range(int) {
 	start := head_index_to_loc_format_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 #assert(HEAD_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)

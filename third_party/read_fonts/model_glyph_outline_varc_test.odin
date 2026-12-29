@@ -1006,6 +1006,39 @@ port__model__glyph__outline__varc__tests__measuring_respects_total_edge_budget :
 	testing.expect(t, walk.truncated)
 }
 
+@(test)
+port__model__glyph__outline__varc__tests__malformed_axis_index_lists_fail_initialization :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	cases := [?][]u8 {
+		// Truncated offset array.
+		{0, 0, 0, 2, 1, 1},
+		// Fuzzer regression: over two billion entries with off_size = 0.
+		{0x85, 0x85, 0x85, 0x85, 0, 0x62, 0},
+		// A huge count with a valid off_size but no offsets.
+		{0xFF, 0xFF, 0xFF, 0xFF, 1},
+		// Invalid off_size.
+		{0, 0, 0, 1, 5},
+		// A backwards offset after a valid list.
+		{0, 0, 0, 3, 1, 1, 2, 1, 2, 0x80},
+		// An object extending past the end of the data.
+		{0, 0, 0, 1, 1, 1, 3, 0x80},
+	}
+	for index in cases {
+		// version, coverage offset, axis index lists offset
+		bytes := make([dynamic]u8, 24, context.temp_allocator)
+		bytes[1], bytes[7], bytes[19] = 1, 24, 28
+		append(&bytes, 0, 1, 0, 0) // empty coverage
+		append(&bytes, ..index)
+		varc, varc_err := font_read_read(Varc, Font_Data{bytes[:]})
+		if !testing.expect_value(t, varc_err, nil) {
+			continue
+		}
+		_, err := outlines_make(varc, 1000, 0)
+		_, out_of_bounds := err.(Read_Error_Out_Of_Bounds)
+		testing.expectf(t, out_of_bounds, "INDEX bytes %v: %v", index, err)
+	}
+}
+
 // The index scratch holds the longest list in the table, which may be
 // longer than the axis count when a list repeats an axis.
 @(test)

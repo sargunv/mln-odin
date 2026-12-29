@@ -173,7 +173,7 @@ traverse_with_callbacks :: proc(
 		}
 		cycle_guard, enter_err := decycler_enter(decycler, base_glyph_paint_id)
 		error_from_decycler_error(enter_err) or_return
-		draw_result := paint_sink_paint_cached_color_glyph(state.sink, glyph) or_return
+		draw_result := paint_sink_paint_cached(state.sink, glyph) or_return
 		switch draw_result {
 		case .Ok:
 		case .Unimplemented:

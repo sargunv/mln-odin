@@ -1,6 +1,6 @@
 package mln_third_party_read_fonts
 
-// Type1 fonts, as PFA or PFB data.
+// Type1 fonts, as PFA or PFB data, or as CID-keyed resources (ps_type1_cid.odin).
 //
 // A font's Unicode charmap would need the Adobe Glyph List, which this package
 // doesn't have: `Type1_Font.unicode_charmap` stays empty.
@@ -16,7 +16,7 @@ import font_types "mln:third_party/font_types"
 @(private = "file")
 Fixed :: font_types.Fixed
 
-// A Type1 font.
+// An ordinary or CID-keyed Type 1 font.
 //
 // Owns its strings and tables, from `allocator`; free with
 // `type1_font_destroy`. Its charstring context (`charstring_context`) and
@@ -35,9 +35,13 @@ Type1_Font :: struct {
 	is_fixed_pitch:      bool,
 	underline_position:  i32,
 	underline_thickness: i32,
-	matrix_:             Scaled_Font_Matrix `debug:"matrix"`,
+	// The units per em.
+	upem:                i32,
 	charstrings:         Charstrings, // Owned.
-	subrs:               Subrs, // Owned.
+	// The font dictionaries, of which an ordinary font has one.
+	subfonts:            [dynamic]Type1_Subfont, // Owned.
+	// The glyphs of a CID-keyed font.
+	cid:                 Maybe(Cid_Data), // Owned.
 	encoding:            Maybe(Raw_Encoding), // Owned.
 	// The default blend of a multiple master font, empty for any other.
 	weight_vector:       [dynamic]font_types.Fixed, // Owned.
@@ -52,19 +56,28 @@ Type1_Font :: struct {
 
 // Creates a new Type1 font from the given data.
 //
+// Returns an error when `FEATURE_TYPE1` is off.
+//
 // The font copies what it keeps out of `data`. Returns memory from
 // `allocator`; free with `type1_font_destroy`.
 type1_font_make :: proc(data: []u8, allocator := context.allocator) -> (font: Type1_Font, err: Error) {
-	// any failure to parse is simply malformed data
-	parsed, ok := type1_font_make_impl(data, allocator)
-	if !ok {
+	when FEATURE_TYPE1 {
+		// any failure to parse is simply malformed data
+		parsed, ok := type1_font_make_impl(data, allocator)
+		if !ok {
+			return {}, .Malformed
+		}
+		return parsed, .None
+	} else {
 		return {}, .Malformed
 	}
-	return parsed, .None
 }
 
 @(private = "file")
 type1_font_make_impl :: proc(data: []u8, allocator: runtime.Allocator) -> (font: Type1_Font, ok: bool) {
+	if is_cid(data) {
+		return cid_load(data, allocator)
+	}
 	raw_dicts := raw_dicts_make(data, allocator) or_return
 	defer raw_dicts_destroy(&raw_dicts)
 	return type1_font_from_dicts(raw_dicts.base, raw_dicts.private[:], allocator)
@@ -79,7 +92,10 @@ type1_font_destroy :: proc(self: ^Type1_Font) {
 	delete(self.version.? or_else "", self.allocator)
 	delete(self.notice.? or_else "", self.allocator)
 	charstrings_destroy(&self.charstrings)
-	subrs_destroy(&self.subrs)
+	type1_subfonts_destroy(&self.subfonts)
+	if cid, ok := &self.cid.?; ok {
+		cid_data_destroy(cid)
+	}
 	if encoding, ok := &self.encoding.?; ok {
 		raw_encoding_destroy(encoding)
 	}
@@ -94,11 +110,13 @@ type1_font_destroy :: proc(self: ^Type1_Font) {
 // A font with nothing read into it.
 @(private)
 type1_font_empty :: proc(allocator := context.allocator) -> Type1_Font {
+	subfonts := make([dynamic]Type1_Subfont, 0, 1, allocator)
+	append(&subfonts, type1_subfont_default(allocator))
 	return {
 		charstring_context = {vtable = &type1_font_charstring_context_vtable},
-		matrix_ = {matrix_ = font_types.matrix_identity(Fixed), scale = 1000},
+		upem = 1000,
 		charstrings = charstrings_default(allocator),
-		subrs = subrs_default(allocator),
+		subfonts = subfonts,
 		weight_vector = make([dynamic]Fixed, allocator),
 		allocator = allocator,
 	}
@@ -169,7 +187,9 @@ type1_font_from_dicts :: proc(
 				}
 			}
 		case "FontMatrix":
-			font.matrix_ = type1_parser_read_font_matrix(&parser) or_return
+			scaled := type1_parser_read_font_matrix(&parser) or_return
+			font.subfonts[0].matrix_ = scaled.matrix_
+			font.upem = scaled.scale
 		// Simply save the encoding offset. We'll parse it after
 		// we have read charstrings so we have an accurate mapping
 		// if we've synthesized or remapped a notdef glyph
@@ -221,10 +241,10 @@ type1_font_from_dicts :: proc(
 			// With synthetic fonts, it's possible to read subroutines
 			// twice. FreeType ignores the second copy.
 			// <https://gitlab.freedesktop.org/freetype/freetype/-/blob/80a507a6b8e3d2906ad2c8ba69329bd2fb2a85ef/src/type1/t1load.c#L1855>
-			if len(font.subrs.index) == 0 {
+			if len(font.subfonts[0].subrs.index) == 0 {
 				subrs := type1_parser_read_subrs(&parser, len_iv, allocator) or_return
-				subrs_destroy(&font.subrs)
-				font.subrs = subrs
+				subrs_destroy(&font.subfonts[0].subrs)
+				font.subfonts[0].subrs = subrs
 			}
 		case "CharStrings":
 			// Some non-standard fonts provide multiple copies of
@@ -256,18 +276,76 @@ type1_font_from_dicts :: proc(
 
 // Returns the number of glyphs in the Type1 font.
 type1_font_num_glyphs :: proc(self: ^Type1_Font) -> u32 {
+	if cid, ok := &self.cid.?; ok {
+		return u32(len(cid.glyphs))
+	}
 	return charstrings_num_glyphs(&self.charstrings)
 }
 
-// Returns the appropriate transform for adjusting points and metrics.
-type1_font_transform :: proc(self: ^Type1_Font, ppem: Maybe(f32)) -> Ps_Transform {
-	transform := Ps_Transform {
-		matrix_ = self.matrix_.matrix_,
+// Returns true for a CID-keyed Type 1 font.
+type1_font_is_cid_keyed :: proc(self: ^Type1_Font) -> bool {
+	return self.cid != nil
+}
+
+// Returns the largest addressable CID, including missing glyph slots; `ok` is
+// false for a font that is not CID-keyed or has no slots.
+type1_font_max_cid :: proc(self: ^Type1_Font) -> (max_cid: u32, ok: bool) {
+	cid := (&self.cid.?) or_return
+	if len(cid.glyphs) == 0 {
+		return
 	}
-	if p, ok := ppem.?; ok {
-		transform.scale = ps_transform_compute_scale(p, self.matrix_.scale)
+	return u32(len(cid.glyphs) - 1), true
+}
+
+// Returns the glyph for a CID; `ok` is false for a missing or invalid entry.
+//
+// Glyph IDs in a CID-keyed Type 1 font are CIDs.
+type1_font_glyph_by_cid :: proc(self: ^Type1_Font, cid: u32) -> (gid: font_types.Glyph_Id, ok: bool) {
+	_ = type1_font_cid_glyph(self, cid) or_return
+	return font_types.Glyph_Id(cid), true
+}
+
+// The entry of a CID-keyed font for `cid`, which borrows the font.
+@(private = "file")
+type1_font_cid_glyph :: proc(self: ^Type1_Font, cid: u32) -> (glyph: ^Cid_Glyph, ok: bool) {
+	data := (&self.cid.?) or_return
+	if int(cid) >= len(data.glyphs) {
+		return
 	}
-	return transform
+	glyph = (&data.glyphs[cid].?) or_return
+	return glyph, true
+}
+
+// Returns the subfont selected by a glyph.
+type1_font_subfont_index :: proc(self: ^Type1_Font, glyph: font_types.Glyph_Id) -> (index: u32, ok: bool) {
+	if type1_font_is_cid_keyed(self) {
+		entry := type1_font_cid_glyph(self, u32(glyph)) or_return
+		return entry.subfont, true
+	}
+	return 0, u32(glyph) < type1_font_num_glyphs(self)
+}
+
+// Returns the font dictionary at `index`, or nil. It borrows the font.
+type1_font_subfont :: proc(self: ^Type1_Font, index: u32) -> ^Type1_Subfont {
+	if int(index) >= len(self.subfonts) {
+		return nil
+	}
+	return &self.subfonts[index]
+}
+
+// The font dictionary selected by a glyph, or `.Malformed`. It borrows the font.
+@(private = "file")
+type1_font_glyph_subfont :: proc(
+	self: ^Type1_Font,
+	glyph: font_types.Glyph_Id,
+) -> (
+	subfont: ^Type1_Subfont,
+	err: Error,
+) {
+	if index, ok := type1_font_subfont_index(self, glyph); ok {
+		subfont = type1_font_subfont(self, index)
+	}
+	return subfont, .Malformed if subfont == nil else .None
 }
 
 // Returns the character encoding. It borrows the font.
@@ -346,7 +424,7 @@ type1_font_multiple_master :: proc(self: ^Type1_Font) -> ^Multiple_Master {
 // position in the blend space. The instance borrows the font and the
 // weights.
 type1_font_instance :: proc(self: ^Type1_Font, weights: []font_types.Fixed) -> Type1_Instance {
-	return {charstring_context = {vtable = &type1_instance_charstring_context_vtable}, font = self, weights = weights}
+	return {font = self, weights = weights}
 }
 
 // Returns the font drawn with its own default blend.
@@ -402,6 +480,7 @@ type1_font_evaluate_charstring :: proc(
 //
 // This is the width `type1_font_draw` reports, arrived at without
 // the drawing.
+// Advances can be negative.
 type1_font_advance :: proc(
 	self: ^Type1_Font,
 	gid: font_types.Glyph_Id,
@@ -485,14 +564,36 @@ type1_font_draw :: proc(
 	return type1_instance_draw(&instance, gid, ppem, sink)
 }
 
-// The charstring of glyph `gid`, or `.Malformed`.
+// The charstring of glyph `gid`, or `.Malformed`. It borrows the font.
 @(private = "file")
-type1_instance_charstring :: proc(self: ^Type1_Instance, gid: font_types.Glyph_Id) -> (data: []u8, err: Error) {
-	charstring, ok := charstrings_get(&self.font.charstrings, u32(gid))
+type1_font_charstring :: proc(self: ^Type1_Font, gid: font_types.Glyph_Id) -> (data: []u8, err: Error) {
+	charstring: []u8
+	ok: bool
+	if cid, is_cid_keyed := &self.cid.?; is_cid_keyed {
+		if glyph, has_glyph := type1_font_cid_glyph(self, u32(gid)); has_glyph {
+			charstring, ok = get_range(cid.data[:], glyph.data.start, glyph.data.end)
+		}
+	} else {
+		charstring, ok = charstrings_get(&self.charstrings, u32(gid))
+	}
 	if !ok {
 		return nil, .Malformed
 	}
 	return charstring, .None
+}
+
+// The transform for adjusting the points and the metrics of a glyph.
+@(private = "file")
+type1_font_glyph_transform :: proc(
+	self: ^Type1_Font,
+	gid: font_types.Glyph_Id,
+	ppem: Maybe(f32),
+) -> (
+	transform: Ps_Transform,
+	err: Error,
+) {
+	subfont := type1_font_glyph_subfont(self, gid) or_return
+	return type1_subfont_transform(subfont, ppem, self.upem), .None
 }
 
 // As `type1_font_evaluate_width`, with this instance's blend.
@@ -503,9 +604,10 @@ type1_instance_evaluate_width :: proc(
 	width: Maybe(font_types.Fixed),
 	err: Error,
 ) {
-	charstring_data := type1_instance_charstring(self, gid) or_return
-	transform := type1_font_transform(self.font, nil)
-	w := evaluate_width(&self.charstring_context, nil, charstring_data) or_return
+	charstring_data := type1_font_charstring(self.font, gid) or_return
+	transform := type1_font_glyph_transform(self.font, gid, nil) or_return
+	ctx := type1_instance_context(self, gid) or_return
+	w := evaluate_width(&ctx.charstring_context, nil, charstring_data) or_return
 	if w, ok := w.?; ok {
 		return ps_transform_h_metric(&transform, w), .None
 	}
@@ -521,8 +623,9 @@ type1_instance_evaluate_charstring :: proc(
 	width: Maybe(font_types.Fixed),
 	err: Error,
 ) {
-	charstring_data := type1_instance_charstring(self, gid) or_return
-	return evaluate(&self.charstring_context, nil, charstring_data, sink)
+	charstring_data := type1_font_charstring(self.font, gid) or_return
+	ctx := type1_instance_context(self, gid) or_return
+	return evaluate(&ctx.charstring_context, nil, charstring_data, sink)
 }
 
 // As `type1_font_advance`, with this instance's blend.
@@ -534,11 +637,12 @@ type1_instance_advance :: proc(
 	advance: Maybe(f32),
 	err: Error,
 ) {
-	charstring_data := type1_instance_charstring(self, gid) or_return
-	transform := type1_font_transform(self.font, ppem)
-	w := evaluate_width(&self.charstring_context, nil, charstring_data) or_return
+	charstring_data := type1_font_charstring(self.font, gid) or_return
+	transform := type1_font_glyph_transform(self.font, gid, ppem) or_return
+	ctx := type1_instance_context(self, gid) or_return
+	w := evaluate_width(&ctx.charstring_context, nil, charstring_data) or_return
 	if width, ok := w.?; ok {
-		return max(font_types.fixed_to_f32(ps_transform_h_metric(&transform, width)), 0), .None
+		return font_types.fixed_to_f32(ps_transform_h_metric(&transform, width)), .None
 	}
 	return nil, .None
 }
@@ -553,7 +657,7 @@ type1_instance_evaluate_extents :: proc(
 ) {
 	bounds := charstring_control_bounds_sink_make()
 	nop_filter := nop_filter_sink_make(&bounds.command_sink)
-	transform := type1_font_transform(self.font, nil)
+	transform := type1_font_glyph_transform(self.font, gid, nil) or_return
 	transformer := charstring_transform_sink_make(&nop_filter.command_sink, transform)
 	type1_instance_evaluate_charstring(self, gid, &transformer.command_sink) or_return
 	return bounds.bounds, .None
@@ -570,7 +674,7 @@ type1_instance_extents :: proc(
 ) {
 	bounds := charstring_control_bounds_sink_make()
 	nop_filter := nop_filter_sink_make(&bounds.command_sink)
-	transform := type1_font_transform(self.font, ppem)
+	transform := type1_font_glyph_transform(self.font, gid, ppem) or_return
 	transformer := charstring_transform_sink_make(&nop_filter.command_sink, transform)
 	type1_instance_evaluate_charstring(self, gid, &transformer.command_sink) or_return
 	if b, ok := bounds.bounds.?; ok {
@@ -597,13 +701,74 @@ type1_instance_draw :: proc(
 ) {
 	path_sink := path_command_sink_make(sink)
 	nop_filter := nop_filter_sink_make(&path_sink.command_sink)
-	transform := type1_font_transform(self.font, ppem)
+	transform := type1_font_glyph_transform(self.font, gid, ppem) or_return
 	transformer := charstring_transform_sink_make(&nop_filter.command_sink, transform)
 	width := type1_instance_evaluate_charstring(self, gid, &transformer.command_sink) or_return
 	if w, ok := width.?; ok {
-		return max(font_types.fixed_to_f32(ps_transform_h_metric(&transform, w)), 0), .None
+		return font_types.fixed_to_f32(ps_transform_h_metric(&transform, w)), .None
 	}
 	return nil, .None
+}
+
+// The charstring context of glyph `gid`, or `.Malformed`. It borrows what the
+// instance does.
+@(private = "file")
+type1_instance_context :: proc(
+	self: ^Type1_Instance,
+	gid: font_types.Glyph_Id,
+) -> (
+	ctx: Type1_Glyph_Context,
+	err: Error,
+) {
+	subfont := type1_font_glyph_subfont(self.font, gid) or_return
+	return {charstring_context = {vtable = &type1_glyph_context_vtable}, instance = self^, subfont = subfont}, .None
+}
+
+// A Type 1 font dictionary and its local subroutines.
+//
+// Ordinary Type 1 fonts have one subfont. In CID-keyed fonts, the CID map
+// selects a subfont for each glyph.
+//
+// The font frees it.
+Type1_Subfont :: struct {
+	// The normalized font matrix, with offsets in integer font units
+	// stored in the raw bits of the fixed-point fields.
+	matrix_: Font_Matrix `debug:"matrix"`,
+	subrs:   Subrs, // Owned.
+}
+
+@(private)
+type1_subfont_default :: proc(allocator := context.allocator) -> Type1_Subfont {
+	return {matrix_ = font_types.matrix_identity(Fixed), subrs = subrs_default(allocator)}
+}
+
+@(private)
+type1_subfonts_destroy :: proc(subfonts: ^[dynamic]Type1_Subfont) {
+	for &subfont in subfonts {
+		subrs_destroy(&subfont.subrs)
+	}
+	delete(subfonts^)
+	subfonts^ = nil
+}
+
+// Returns the transform for this subfont at `ppem`, using the face's UPEM.
+type1_subfont_transform :: proc(self: ^Type1_Subfont, ppem: Maybe(f32), upem: i32) -> Ps_Transform {
+	transform := Ps_Transform {
+		matrix_ = self.matrix_,
+	}
+	if p, ok := ppem.?; ok {
+		transform.scale = ps_transform_compute_scale(p, upem)
+	}
+	return transform
+}
+
+// What a glyph's charstring runs with: the instance, and the subroutines of the
+// subfont that the glyph selects.
+@(private = "file")
+Type1_Glyph_Context :: struct {
+	charstring_context: Charstring_Context,
+	instance:           Type1_Instance,
+	subfont:            ^Type1_Subfont, // Borrowed: valid while the font lives unchanged.
 }
 
 @(private = "file", rodata)
@@ -646,6 +811,9 @@ type1_font_seac_components :: proc(
 	err: Error,
 ) {
 	self := container_of(ctx, Type1_Font, "charstring_context")
+	if type1_font_is_cid_keyed(self) {
+		return {}, .Invalid_Operation
+	}
 	base := type1_font_seac_decode(self, base_code) or_return
 	accent := type1_font_seac_decode(self, accent_code) or_return
 	return {base, accent}, .None
@@ -654,6 +822,14 @@ type1_font_seac_components :: proc(
 @(private = "file")
 type1_font_subr :: proc(ctx: ^Charstring_Context, index: i32) -> (charstring: []u8, err: Error) {
 	self := container_of(ctx, Type1_Font, "charstring_context")
+	if type1_font_is_cid_keyed(self) {
+		return nil, .Invalid_Operation
+	}
+	return type1_subfont_subr(&self.subfonts[0], index)
+}
+
+@(private = "file")
+type1_subfont_subr :: proc(self: ^Type1_Subfont, index: i32) -> (charstring: []u8, err: Error) {
 	data, ok := subrs_get(&self.subrs, u32(index))
 	if !ok {
 		return nil, .Malformed
@@ -680,17 +856,17 @@ type1_font_build_char_len :: proc(ctx: ^Charstring_Context) -> int {
 }
 
 @(private = "file", rodata)
-type1_instance_charstring_context_vtable := Charstring_Context_VTable {
+type1_glyph_context_vtable := Charstring_Context_VTable {
 	kind            = type1_charstring_kind,
-	seac_components = type1_instance_seac_components,
+	seac_components = type1_glyph_context_seac_components,
 	global_subr     = type1_global_subr,
-	subr            = type1_instance_subr,
-	weight_vector   = type1_instance_weight_vector,
-	build_char_len  = type1_instance_build_char_len,
+	subr            = type1_glyph_context_subr,
+	weight_vector   = type1_glyph_context_weight_vector,
+	build_char_len  = type1_glyph_context_build_char_len,
 }
 
 @(private = "file")
-type1_instance_seac_components :: proc(
+type1_glyph_context_seac_components :: proc(
 	ctx: ^Charstring_Context,
 	base_code: i32,
 	accent_code: i32,
@@ -698,26 +874,26 @@ type1_instance_seac_components :: proc(
 	components: [2][]u8,
 	err: Error,
 ) {
-	self := container_of(ctx, Type1_Instance, "charstring_context")
-	return type1_font_seac_components(&self.font.charstring_context, base_code, accent_code)
+	self := container_of(ctx, Type1_Glyph_Context, "charstring_context")
+	return type1_font_seac_components(&self.instance.font.charstring_context, base_code, accent_code)
 }
 
 @(private = "file")
-type1_instance_subr :: proc(ctx: ^Charstring_Context, index: i32) -> (charstring: []u8, err: Error) {
-	self := container_of(ctx, Type1_Instance, "charstring_context")
-	return type1_font_subr(&self.font.charstring_context, index)
+type1_glyph_context_subr :: proc(ctx: ^Charstring_Context, index: i32) -> (charstring: []u8, err: Error) {
+	self := container_of(ctx, Type1_Glyph_Context, "charstring_context")
+	return type1_subfont_subr(self.subfont, index)
 }
 
 @(private = "file")
-type1_instance_weight_vector :: proc(ctx: ^Charstring_Context) -> []font_types.Fixed {
-	self := container_of(ctx, Type1_Instance, "charstring_context")
-	return self.weights
+type1_glyph_context_weight_vector :: proc(ctx: ^Charstring_Context) -> []font_types.Fixed {
+	self := container_of(ctx, Type1_Glyph_Context, "charstring_context")
+	return self.instance.weights
 }
 
 @(private = "file")
-type1_instance_build_char_len :: proc(ctx: ^Charstring_Context) -> int {
-	self := container_of(ctx, Type1_Instance, "charstring_context")
-	return self.font.build_char_len
+type1_glyph_context_build_char_len :: proc(ctx: ^Charstring_Context) -> int {
+	self := container_of(ctx, Type1_Glyph_Context, "charstring_context")
+	return self.instance.font.build_char_len
 }
 
 // The most axes a multiple master font can have.
@@ -1210,9 +1386,8 @@ multiple_master_design_to_blend :: proc(
 //
 // It borrows the font and the weights.
 Type1_Instance :: struct {
-	charstring_context: Charstring_Context,
-	font:               ^Type1_Font, // Borrowed: valid while the instance is used.
-	weights:            []font_types.Fixed, // Borrowed: valid while the instance is used.
+	font:    ^Type1_Font, // Borrowed: valid while the instance is used.
+	weights: []font_types.Fixed, // Borrowed: valid while the instance is used.
 }
 
 // Associates character codes with glyph names and ids. It borrows the font.
@@ -1548,7 +1723,7 @@ decrypt_next :: proc(it: ^Decrypt_Iter) -> (byte: u8, ok: bool) {
 	return decrypt_step(&it.seed, b), true
 }
 
-@(private = "file")
+@(private)
 is_whitespace :: proc "contextless" (c_: u8) -> bool {
 	switch c_ {
 	case ' ', '\n', '\r', '\t', 0, 0x0C:
@@ -1579,13 +1754,13 @@ is_ascii_digit :: #force_inline proc "contextless" (c_: u8) -> bool {
 	return c_ >= '0' && c_ <= '9'
 }
 
-@(private = "file")
+@(private)
 is_ascii_hexdigit :: #force_inline proc "contextless" (c_: u8) -> bool {
 	return is_ascii_digit(c_) || (c_ >= 'a' && c_ <= 'f') || (c_ >= 'A' && c_ <= 'F')
 }
 
 // `ok` is false unless `0 <= start <= end <= len(data)`.
-@(private = "file")
+@(private)
 get_range :: #force_inline proc "contextless" (data: []u8, start, end: int) -> (sub: []u8, ok: bool) {
 	if start < 0 || start > end || end > len(data) {
 		return nil, false
@@ -1615,6 +1790,8 @@ decode_name :: proc(bytes_: []u8) -> string {
 // A PostScript token. `type1_token_equal` compares two.
 @(private)
 Type1_Token :: union #no_nil {
+	// A line comment, when explicitly requested by the CID parser.
+	Type1_Token_Comment,
 	// Integers
 	i64,
 	// Literal strings, delimited by ()
@@ -1631,6 +1808,8 @@ Type1_Token :: union #no_nil {
 	Type1_Token_Raw,
 }
 @(private)
+Type1_Token_Comment :: distinct []u8
+@(private)
 Type1_Token_Lit_String :: distinct []u8
 @(private)
 Type1_Token_Hex_String :: distinct []u8
@@ -1646,6 +1825,8 @@ Type1_Token_Raw :: distinct []u8
 @(private)
 type1_token_equal :: proc(a, b: Type1_Token) -> bool {
 	switch x in a {
+	case Type1_Token_Comment:
+		return string(x) == string(b.(Type1_Token_Comment) or_return)
 	case i64:
 		return x == (b.(i64) or_return)
 	case Type1_Token_Lit_String:
@@ -1665,7 +1846,7 @@ type1_token_equal :: proc(a, b: Type1_Token) -> bool {
 }
 
 // Whether `token` is the raw token `raw`.
-@(private = "file")
+@(private)
 type1_token_is_raw :: proc(token: Type1_Token, raw: string) -> bool {
 	r, ok := token.(Type1_Token_Raw)
 	return ok && string(r) == raw
@@ -1814,7 +1995,7 @@ charstrings_push :: proc(self: ^Charstrings, name: []u8, data: []u8, len_iv: i64
 
 // Appends a charstring's or subroutine's bytes, decrypted and without their
 // first `len_iv` bytes, or as they are if `len_iv` is negative.
-@(private = "file")
+@(private)
 append_charstring :: proc(out: ^[dynamic]u8, data: []u8, len_iv: i64) {
 	if len_iv < 0 {
 		append(out, ..data)
@@ -1880,6 +2061,12 @@ Type1_Parser :: struct {
 // where the data is malformed.
 @(private)
 type1_parser_next :: proc(self: ^Type1_Parser) -> (token: Type1_Token, ok: bool) {
+	return type1_parser_next_token(self, false)
+}
+
+// `type1_parser_next`, which gives line comments too if `comments` is true.
+@(private)
+type1_parser_next_token :: proc(self: ^Type1_Parser, comments: bool) -> (token: Type1_Token, ok: bool) {
 	// Roughly follows the logic of ps_parser_skip_PS_token
 	// <https://gitlab.freedesktop.org/freetype/freetype/-/blob/80a507a6b8e3d2906ad2c8ba69329bd2fb2a85ef/src/psaux/psobjs.c#L482>
 	for {
@@ -1890,6 +2077,9 @@ type1_parser_next :: proc(self: ^Type1_Parser) -> (token: Type1_Token, ok: bool)
 		// Line comment
 		case '%':
 			type1_parser_skip_line(self)
+			if comments {
+				return Type1_Token_Comment(self.data[start:self.pos]), true
+			}
 		// Procedures
 		case '{':
 			return type1_parser_read_proc(self, start)
@@ -1986,19 +2176,19 @@ type1_parser_accept :: proc(self: ^Type1_Parser, token: Type1_Token) -> bool {
 	return true
 }
 
-@(private = "file")
+@(private)
 type1_parser_expect :: proc(self: ^Type1_Parser, token: Type1_Token) -> bool {
 	next := type1_parser_next(self) or_return
 	return type1_token_equal(next, token)
 }
 
 // The raw token `raw`, borrowing the constant.
-@(private = "file")
+@(private)
 raw_token :: #force_inline proc(raw: string) -> Type1_Token {
 	return Type1_Token_Raw(transmute([]u8)raw)
 }
 
-@(private = "file")
+@(private)
 type1_parser_next_byte :: proc(self: ^Type1_Parser) -> (byte: u8, ok: bool) {
 	b := type1_parser_peek_byte(self) or_return
 	self.pos += 1
@@ -2159,7 +2349,12 @@ type1_parser_read_num_as_int :: proc(self: ^Type1_Parser) -> (value: i32, ok: bo
 	case Type1_Token_Raw:
 		n, _ := decode_int_prefix(([]u8)(t), 0) or_return
 		return i32(n), true
-	case Type1_Token_Lit_String, Type1_Token_Hex_String, Type1_Token_Proc, Type1_Token_Binary, Type1_Token_Name:
+	case Type1_Token_Lit_String,
+	     Type1_Token_Hex_String,
+	     Type1_Token_Proc,
+	     Type1_Token_Binary,
+	     Type1_Token_Name,
+	     Type1_Token_Comment:
 		return
 	}
 	return
@@ -2176,7 +2371,7 @@ type1_parser_read_string :: proc(self: ^Type1_Parser, allocator := context.alloc
 		return strings.clone(decode_name(([]u8)(t)), allocator), true
 	case Type1_Token_Lit_String:
 		return strings.clone(decode_name(([]u8)(t)), allocator), true
-	case i64, Type1_Token_Hex_String, Type1_Token_Proc, Type1_Token_Binary, Type1_Token_Raw:
+	case i64, Type1_Token_Hex_String, Type1_Token_Proc, Type1_Token_Binary, Type1_Token_Raw, Type1_Token_Comment:
 		return
 	}
 	return
@@ -2184,7 +2379,7 @@ type1_parser_read_string :: proc(self: ^Type1_Parser, allocator := context.alloc
 
 // Reads a string into `dst` and frees the one it held. If there is no string to
 // read, `dst` becomes nil.
-@(private = "file")
+@(private)
 type1_parser_replace_string :: proc(self: ^Type1_Parser, dst: ^Maybe(string), allocator: runtime.Allocator) {
 	delete(dst.? or_else "", allocator)
 	value, ok := type1_parser_read_string(self, allocator)
@@ -2200,14 +2395,36 @@ type1_parser_replace_string :: proc(self: ^Type1_Parser, dst: ^Maybe(string), al
 // See <https://gitlab.freedesktop.org/freetype/freetype/-/blob/80a507a6b8e3d2906ad2c8ba69329bd2fb2a85ef/src/type1/t1load.c#L1403>
 @(private)
 type1_parser_read_font_matrix :: proc(self: ^Type1_Parser) -> (value: Scaled_Font_Matrix, ok: bool) {
+	value, _ = type1_parser_read_font_matrix_with_scale(self) or_return
+	return value, true
+}
+
+// `type1_parser_read_font_matrix`, which also tells whether the matrix changes
+// the UPEM.
+//
+// CID fonts update their face UPEM only for non-default yy values,
+// including values whose normalized UPEM rounds back to 1000.
+@(private)
+type1_parser_read_font_matrix_with_scale :: proc(
+	self: ^Type1_Parser,
+) -> (
+	value: Scaled_Font_Matrix,
+	changes_upem: bool,
+	ok: bool,
+) {
 	components: [6]Fixed
 	// accept [ or { to match FreeType
-	if !type1_parser_accept(self, raw_token("[")) {
-		type1_parser_expect(self, raw_token("{")) or_return
+	inner: Type1_Parser
+	parser := self
+	bracketed := type1_parser_accept(self, raw_token("["))
+	if !bracketed {
+		token := type1_parser_next(self) or_return
+		inner.data = ([]u8)(token.(Type1_Token_Proc) or_return)
+		parser = &inner
 	}
 	// read all components
 	for &component in components {
-		token := type1_parser_next(self) or_return
+		token := type1_parser_next(parser) or_return
 		switch t in token {
 		case i64:
 			v, overflow := intrinsics.overflow_mul(i32(t), 1000)
@@ -2217,12 +2434,19 @@ type1_parser_read_font_matrix :: proc(self: ^Type1_Parser) -> (value: Scaled_Fon
 			component = font_types.fixed_from_i32(v)
 		case Type1_Token_Raw:
 			component = decode_fixed(([]u8)(t), 3) or_return
-		case Type1_Token_Lit_String, Type1_Token_Hex_String, Type1_Token_Proc, Type1_Token_Binary, Type1_Token_Name:
+		case Type1_Token_Lit_String,
+		     Type1_Token_Hex_String,
+		     Type1_Token_Proc,
+		     Type1_Token_Binary,
+		     Type1_Token_Name,
+		     Type1_Token_Comment:
 			return
 		}
 	}
 	// FreeType doesn't validate the closing delimiter, so just skip
-	_ = type1_parser_next(self) or_return
+	if bracketed {
+		_ = type1_parser_next(parser) or_return
+	}
 	temp_scale := font_types.fixed_abs(components[3])
 	if temp_scale == font_types.FIXED_ZERO {
 		return
@@ -2247,7 +2471,7 @@ type1_parser_read_font_matrix :: proc(self: ^Type1_Parser) -> (value: Scaled_Fon
 	if is_degenerate(&matrix_) {
 		return
 	}
-	return {matrix_ = matrix_, scale = upem}, true
+	return {matrix_ = matrix_, scale = upem}, temp_scale != font_types.FIXED_ONE, true
 }
 
 // Parse the set of subroutines.
@@ -2284,7 +2508,12 @@ type1_parser_read_subrs :: proc(
 		if t < 0 {
 			return
 		}
-	case Type1_Token_Lit_String, Type1_Token_Hex_String, Type1_Token_Proc, Type1_Token_Binary, Type1_Token_Name:
+	case Type1_Token_Lit_String,
+	     Type1_Token_Hex_String,
+	     Type1_Token_Proc,
+	     Type1_Token_Binary,
+	     Type1_Token_Name,
+	     Type1_Token_Comment:
 		return
 	}
 	type1_parser_expect(self, raw_token("array")) or_return
@@ -2368,7 +2597,12 @@ type1_parser_read_charstrings :: proc(
 			continue
 		case Type1_Token_Name:
 			name = ([]u8)(t)
-		case i64, Type1_Token_Lit_String, Type1_Token_Hex_String, Type1_Token_Proc, Type1_Token_Binary:
+		case i64,
+		     Type1_Token_Lit_String,
+		     Type1_Token_Hex_String,
+		     Type1_Token_Proc,
+		     Type1_Token_Binary,
+		     Type1_Token_Comment:
 			continue
 		}
 		if string(name) == ".notdef" {
@@ -2440,7 +2674,7 @@ type1_parser_read_font_bbox :: proc(self: ^Type1_Parser) -> (bbox: [4]font_types
 			}
 		case i64:
 			value = font_types.fixed_from_i32(i32(t))
-		case Type1_Token_Lit_String, Type1_Token_Hex_String, Type1_Token_Binary, Type1_Token_Name:
+		case Type1_Token_Lit_String, Type1_Token_Hex_String, Type1_Token_Binary, Type1_Token_Name, Type1_Token_Comment:
 			return
 		}
 		component = round_fixed(value)
@@ -2473,7 +2707,12 @@ type1_parser_read_weight_vector :: proc(
 			append(&weights, weight)
 		case i64:
 			append(&weights, font_types.fixed_from_i32(i32(t)))
-		case Type1_Token_Lit_String, Type1_Token_Hex_String, Type1_Token_Proc, Type1_Token_Binary, Type1_Token_Name:
+		case Type1_Token_Lit_String,
+		     Type1_Token_Hex_String,
+		     Type1_Token_Proc,
+		     Type1_Token_Binary,
+		     Type1_Token_Name,
+		     Type1_Token_Comment:
 			return
 		}
 	}
@@ -2489,7 +2728,12 @@ type1_parser_read_fixed :: proc(self: ^Type1_Parser) -> (value: font_types.Fixed
 		return font_types.fixed_from_i32(i32(t)), true
 	case Type1_Token_Raw:
 		return decode_fixed(([]u8)(t), 0)
-	case Type1_Token_Lit_String, Type1_Token_Hex_String, Type1_Token_Proc, Type1_Token_Binary, Type1_Token_Name:
+	case Type1_Token_Lit_String,
+	     Type1_Token_Hex_String,
+	     Type1_Token_Proc,
+	     Type1_Token_Binary,
+	     Type1_Token_Name,
+	     Type1_Token_Comment:
 		return
 	}
 	return
@@ -2689,7 +2933,12 @@ type1_parser_read_encoding :: proc(
 		env := Read_Encoding_Env{&map_, charstrings}
 		type1_parser_read_sparse_encoding(self, read_encoding_set, &env)
 		return map_, true
-	case Type1_Token_Lit_String, Type1_Token_Hex_String, Type1_Token_Proc, Type1_Token_Binary, Type1_Token_Name:
+	case Type1_Token_Lit_String,
+	     Type1_Token_Hex_String,
+	     Type1_Token_Proc,
+	     Type1_Token_Binary,
+	     Type1_Token_Name,
+	     Type1_Token_Comment:
 		return
 	}
 	return
@@ -2721,7 +2970,12 @@ type1_parser_read_dense_encoding :: proc(
 			code := idx
 			idx += 1
 			f(code, decode_name(([]u8)(t)), data)
-		case i64, Type1_Token_Lit_String, Type1_Token_Hex_String, Type1_Token_Proc, Type1_Token_Binary:
+		case i64,
+		     Type1_Token_Lit_String,
+		     Type1_Token_Hex_String,
+		     Type1_Token_Proc,
+		     Type1_Token_Binary,
+		     Type1_Token_Comment:
 			// FreeType fails if missing a literal name here
 			return false
 		}
@@ -2749,7 +3003,12 @@ type1_parser_read_sparse_encoding :: proc(
 			next := type1_parser_next(self) or_continue
 			name := next.(Type1_Token_Name) or_continue
 			f(t, decode_name(([]u8)(name)), data)
-		case Type1_Token_Lit_String, Type1_Token_Hex_String, Type1_Token_Proc, Type1_Token_Binary, Type1_Token_Name:
+		case Type1_Token_Lit_String,
+		     Type1_Token_Hex_String,
+		     Type1_Token_Proc,
+		     Type1_Token_Binary,
+		     Type1_Token_Name,
+		     Type1_Token_Comment:
 		}
 	}
 	return true
@@ -2879,6 +3138,10 @@ decode_fixed :: proc(bytes_: []u8, power_ten: i32) -> (value: font_types.Fixed, 
 		idx += 1
 	case '+':
 		idx += 1
+	}
+	// Only a single sign is allowed. FreeType returns zero here.
+	if idx == 1 && len(bytes_) > 1 && (bytes_[1] == '-' || bytes_[1] == '+') {
+		return font_types.FIXED_ZERO, true
 	}
 	overflow := font_types.Fixed(0x7FFFFFFF * sign)
 	integral := i32(0)

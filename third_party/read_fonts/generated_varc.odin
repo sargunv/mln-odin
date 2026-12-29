@@ -121,27 +121,27 @@ varc_version_byte_range :: proc(self: ^Varc) -> Range(int) {
 
 varc_coverage_offset_byte_range :: proc(self: ^Varc) -> Range(int) {
 	start := varc_version_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 varc_multi_var_store_offset_byte_range :: proc(self: ^Varc) -> Range(int) {
 	start := varc_coverage_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 varc_condition_list_offset_byte_range :: proc(self: ^Varc) -> Range(int) {
 	start := varc_multi_var_store_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 varc_axis_indices_list_offset_byte_range :: proc(self: ^Varc) -> Range(int) {
 	start := varc_condition_list_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 varc_var_composite_glyphs_offset_byte_range :: proc(self: ^Varc) -> Range(int) {
 	start := varc_axis_indices_list_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 #assert(VARC_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)
@@ -237,18 +237,21 @@ multi_item_variation_store_format_byte_range :: proc(self: ^Multi_Item_Variation
 
 multi_item_variation_store_region_list_offset_byte_range :: proc(self: ^Multi_Item_Variation_Store) -> Range(int) {
 	start := multi_item_variation_store_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 multi_item_variation_store_variation_data_count_byte_range :: proc(self: ^Multi_Item_Variation_Store) -> Range(int) {
 	start := multi_item_variation_store_region_list_offset_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 multi_item_variation_store_variation_data_offsets_byte_range :: proc(self: ^Multi_Item_Variation_Store) -> Range(int) {
 	variation_data_count := multi_item_variation_store_variation_data_count(self)
 	start := multi_item_variation_store_variation_data_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(variation_data_count), size_of(font_types.Offset32))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(variation_data_count), size_of(font_types.Offset32)),
+	)
 	return {start, end}
 }
 
@@ -323,7 +326,10 @@ sparse_variation_region_list_region_count_byte_range :: proc(self: ^Sparse_Varia
 sparse_variation_region_list_region_offsets_byte_range :: proc(self: ^Sparse_Variation_Region_List) -> Range(int) {
 	region_count := sparse_variation_region_list_region_count(self)
 	start := sparse_variation_region_list_region_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(region_count), size_of(font_types.Offset32))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(region_count), size_of(font_types.Offset32)),
+	)
 	return {start, end}
 }
 
@@ -394,7 +400,10 @@ sparse_variation_region_region_axis_count_byte_range :: proc(self: ^Sparse_Varia
 sparse_variation_region_axis_coordinate_offsets_byte_range :: proc(self: ^Sparse_Variation_Region) -> Range(int) {
 	region_axis_count := sparse_variation_region_region_axis_count(self)
 	start := sparse_variation_region_region_axis_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(region_axis_count), size_of(font_types.Offset32))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(region_axis_count), size_of(font_types.Offset32)),
+	)
 	return {start, end}
 }
 
@@ -528,19 +537,19 @@ multi_item_variation_data_format_byte_range :: proc(self: ^Multi_Item_Variation_
 
 multi_item_variation_data_region_index_count_byte_range :: proc(self: ^Multi_Item_Variation_Data) -> Range(int) {
 	start := multi_item_variation_data_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 multi_item_variation_data_region_indices_byte_range :: proc(self: ^Multi_Item_Variation_Data) -> Range(int) {
 	region_index_count := multi_item_variation_data_region_index_count(self)
 	start := multi_item_variation_data_region_index_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(region_index_count), size_of(u16))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(region_index_count), size_of(u16)))
 	return {start, end}
 }
 
 multi_item_variation_data_delta_sets_offset_byte_range :: proc(self: ^Multi_Item_Variation_Data) -> Range(int) {
 	start := multi_item_variation_data_region_indices_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 #assert(MULTI_ITEM_VARIATION_DATA_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)
@@ -608,7 +617,10 @@ condition_list_condition_count_byte_range :: proc(self: ^Condition_List) -> Rang
 condition_list_condition_offsets_byte_range :: proc(self: ^Condition_List) -> Range(int) {
 	condition_count := condition_list_condition_count(self)
 	start := condition_list_condition_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(condition_count), size_of(font_types.Offset32))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(condition_count), size_of(font_types.Offset32)),
+	)
 	return {start, end}
 }
 

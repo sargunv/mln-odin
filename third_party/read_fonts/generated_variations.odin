@@ -75,33 +75,36 @@ tuple_variation_header_variation_data_size_byte_range :: proc(self: ^Tuple_Varia
 
 tuple_variation_header_tuple_index_byte_range :: proc(self: ^Tuple_Variation_Header) -> Range(int) {
 	start := tuple_variation_header_variation_data_size_byte_range(self).end
-	return {start, start + size_of(Tuple_Index)}
+	return {start, usize_saturating_add(start, size_of(Tuple_Index))}
 }
 
 tuple_variation_header_peak_tuple_byte_range :: proc(self: ^Tuple_Variation_Header) -> Range(int) {
 	tuple_index := tuple_variation_header_tuple_index(self)
 	start := tuple_variation_header_tuple_index_byte_range(self).end
-	end :=
-		start +
-		usize_saturating_mul(tuple_index_tuple_len(tuple_index, self.axis_count, 0), size_of(font_types.F2_Dot14))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(tuple_index_tuple_len(tuple_index, self.axis_count, 0), size_of(font_types.F2_Dot14)),
+	)
 	return {start, end}
 }
 
 tuple_variation_header_intermediate_start_tuple_byte_range :: proc(self: ^Tuple_Variation_Header) -> Range(int) {
 	tuple_index := tuple_variation_header_tuple_index(self)
 	start := tuple_variation_header_peak_tuple_byte_range(self).end
-	end :=
-		start +
-		usize_saturating_mul(tuple_index_tuple_len(tuple_index, self.axis_count, 1), size_of(font_types.F2_Dot14))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(tuple_index_tuple_len(tuple_index, self.axis_count, 1), size_of(font_types.F2_Dot14)),
+	)
 	return {start, end}
 }
 
 tuple_variation_header_intermediate_end_tuple_byte_range :: proc(self: ^Tuple_Variation_Header) -> Range(int) {
 	tuple_index := tuple_variation_header_tuple_index(self)
 	start := tuple_variation_header_intermediate_start_tuple_byte_range(self).end
-	end :=
-		start +
-		usize_saturating_mul(tuple_index_tuple_len(tuple_index, self.axis_count, 1), size_of(font_types.F2_Dot14))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(tuple_index_tuple_len(tuple_index, self.axis_count, 1), size_of(font_types.F2_Dot14)),
+	)
 	return {start, end}
 }
 
@@ -229,19 +232,22 @@ delta_set_index_map_format0_format_byte_range :: proc(self: ^Delta_Set_Index_Map
 
 delta_set_index_map_format0_entry_format_byte_range :: proc(self: ^Delta_Set_Index_Map_Format0) -> Range(int) {
 	start := delta_set_index_map_format0_format_byte_range(self).end
-	return {start, start + size_of(Entry_Format)}
+	return {start, usize_saturating_add(start, size_of(Entry_Format))}
 }
 
 delta_set_index_map_format0_map_count_byte_range :: proc(self: ^Delta_Set_Index_Map_Format0) -> Range(int) {
 	start := delta_set_index_map_format0_entry_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 delta_set_index_map_format0_map_data_byte_range :: proc(self: ^Delta_Set_Index_Map_Format0) -> Range(int) {
 	entry_format := delta_set_index_map_format0_entry_format(self)
 	map_count := delta_set_index_map_format0_map_count(self)
 	start := delta_set_index_map_format0_map_count_byte_range(self).end
-	end := start + usize_saturating_mul(entry_format_map_size(entry_format, map_count), size_of(u8))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(entry_format_map_size(entry_format, map_count), size_of(u8)),
+	)
 	return {start, end}
 }
 
@@ -323,19 +329,22 @@ delta_set_index_map_format1_format_byte_range :: proc(self: ^Delta_Set_Index_Map
 
 delta_set_index_map_format1_entry_format_byte_range :: proc(self: ^Delta_Set_Index_Map_Format1) -> Range(int) {
 	start := delta_set_index_map_format1_format_byte_range(self).end
-	return {start, start + size_of(Entry_Format)}
+	return {start, usize_saturating_add(start, size_of(Entry_Format))}
 }
 
 delta_set_index_map_format1_map_count_byte_range :: proc(self: ^Delta_Set_Index_Map_Format1) -> Range(int) {
 	start := delta_set_index_map_format1_entry_format_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 delta_set_index_map_format1_map_data_byte_range :: proc(self: ^Delta_Set_Index_Map_Format1) -> Range(int) {
 	entry_format := delta_set_index_map_format1_entry_format(self)
 	map_count := delta_set_index_map_format1_map_count(self)
 	start := delta_set_index_map_format1_map_count_byte_range(self).end
-	end := start + usize_saturating_mul(entry_format_map_size(entry_format, map_count), size_of(u8))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(entry_format_map_size(entry_format, map_count), size_of(u8)),
+	)
 	return {start, end}
 }
 
@@ -526,14 +535,14 @@ variation_region_list_axis_count_byte_range :: proc(self: ^Variation_Region_List
 
 variation_region_list_region_count_byte_range :: proc(self: ^Variation_Region_List) -> Range(int) {
 	start := variation_region_list_axis_count_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 variation_region_list_variation_regions_byte_range :: proc(self: ^Variation_Region_List) -> Range(int) {
 	region_count := variation_region_list_region_count(self)
 	start := variation_region_list_region_count_byte_range(self).end
 	region_size := variation_region_compute_size(Variation_Region, variation_region_list_axis_count(self)) or_else 0
-	end := start + usize_saturating_mul(try_into_usize(region_count), region_size)
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(region_count), region_size))
 	return {start, end}
 }
 
@@ -717,18 +726,21 @@ item_variation_store_format_byte_range :: proc(self: ^Item_Variation_Store) -> R
 
 item_variation_store_variation_region_list_offset_byte_range :: proc(self: ^Item_Variation_Store) -> Range(int) {
 	start := item_variation_store_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 item_variation_store_item_variation_data_count_byte_range :: proc(self: ^Item_Variation_Store) -> Range(int) {
 	start := item_variation_store_variation_region_list_offset_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 item_variation_store_item_variation_data_offsets_byte_range :: proc(self: ^Item_Variation_Store) -> Range(int) {
 	item_variation_data_count := item_variation_store_item_variation_data_count(self)
 	start := item_variation_store_item_variation_data_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(item_variation_data_count), size_of(font_types.Offset32))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(item_variation_data_count), size_of(font_types.Offset32)),
+	)
 	return {start, end}
 }
 
@@ -804,18 +816,18 @@ item_variation_data_item_count_byte_range :: proc(self: ^Item_Variation_Data) ->
 
 item_variation_data_word_delta_count_byte_range :: proc(self: ^Item_Variation_Data) -> Range(int) {
 	start := item_variation_data_item_count_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 item_variation_data_region_index_count_byte_range :: proc(self: ^Item_Variation_Data) -> Range(int) {
 	start := item_variation_data_word_delta_count_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 item_variation_data_region_indexes_byte_range :: proc(self: ^Item_Variation_Data) -> Range(int) {
 	region_index_count := item_variation_data_region_index_count(self)
 	start := item_variation_data_region_index_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(region_index_count), size_of(u16))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(region_index_count), size_of(u16)))
 	return {start, end}
 }
 
@@ -824,12 +836,13 @@ item_variation_data_delta_sets_byte_range :: proc(self: ^Item_Variation_Data) ->
 	word_delta_count := item_variation_data_word_delta_count(self)
 	region_index_count := item_variation_data_region_index_count(self)
 	start := item_variation_data_region_indexes_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			item_variation_data_delta_sets_len(item_count, word_delta_count, region_index_count),
 			size_of(u8),
-		)
+		),
+	)
 	return {start, end}
 }
 

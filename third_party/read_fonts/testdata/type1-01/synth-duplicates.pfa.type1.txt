@@ -345,7 +345,7 @@ g 0
    finish
   = 014d0000
   width 814c0000
-  advance - 0x00000000
+  advance - 0xc6fd6800
   advance 0x41800000 0x44046600
   advance 0x42900000 0x4514f340
   advance 0x41180000 0x439d3a00
@@ -355,7 +355,7 @@ g 0
   ext 0x42900000 -
   ext 0x41180000 -
   draw -
-  = 0x00000000
+  = 0xc6fd6800
   draw 0x41800000
   = 0x44046600
 g 1
@@ -365,7 +365,7 @@ g 1
    finish
   = 02580000
   width 82570000
-  advance - 0x00000000
+  advance - 0xc6fb5200
   advance 0x41800000 0x44057800
   advance 0x42900000 0x451626c0
   advance 0x41180000 0x439e7e00
@@ -375,7 +375,7 @@ g 1
   ext 0x42900000 -
   ext 0x41180000 -
   draw -
-  = 0x00000000
+  = 0xc6fb5200
   draw 0x41800000
   = 0x44057800
 g 2
@@ -386,7 +386,7 @@ g 2
    finish
   = 02580000
   width 82570000
-  advance - 0x00000000
+  advance - 0xc6fb5200
   advance 0x41800000 0x44057800
   advance 0x42900000 0x451626c0
   advance 0x41180000 0x439e7e00
@@ -399,7 +399,7 @@ g 2
    pm 0x46fffe00 0xc7000000
    pl 0xc6ff3a00 0xc6ff3800
    pz
-  = 0x00000000
+  = 0xc6fb5200
   draw 0x41800000
    pm 0x44031100 0xc4031300
    pl 0x44037800 0xc402ac00
@@ -431,7 +431,7 @@ inst 0 g 0 weights []
   eext -
   ext -
   draw
-  = 0x00000000
+  = 0xc6fd6800
 inst 0 g 1 weights []
   raw
    m 00000000 00000000
@@ -443,7 +443,7 @@ inst 0 g 1 weights []
   eext -
   ext -
   draw
-  = 0x00000000
+  = 0xc6fb5200
 inst 0 g 2 weights []
   raw
    m 00000000 00000000
@@ -459,7 +459,7 @@ inst 0 g 2 weights []
    pm 0x46fffe00 0xc7000000
    pl 0xc6ff3a00 0xc6ff3800
    pz
-  = 0x00000000
+  = 0xc6fb5200
 inst 1 g 0 weights [00010000 00000000]
   raw
    finish
@@ -469,7 +469,7 @@ inst 1 g 0 weights [00010000 00000000]
   eext -
   ext -
   draw
-  = 0x00000000
+  = 0xc6fd6800
 inst 1 g 1 weights [00010000 00000000]
   raw
    m 00000000 00000000
@@ -481,7 +481,7 @@ inst 1 g 1 weights [00010000 00000000]
   eext -
   ext -
   draw
-  = 0x00000000
+  = 0xc6fb5200
 inst 1 g 2 weights [00010000 00000000]
   raw
    m 00000000 00000000
@@ -497,7 +497,7 @@ inst 1 g 2 weights [00010000 00000000]
    pm 0x46fffe00 0xc7000000
    pl 0xc6ff3a00 0xc6ff3800
    pz
-  = 0x00000000
+  = 0xc6fb5200
 inst 2 g 0 weights [00000000 00010000]
   raw
    finish
@@ -507,7 +507,7 @@ inst 2 g 0 weights [00000000 00010000]
   eext -
   ext -
   draw
-  = 0x00000000
+  = 0xc6fd6800
 inst 2 g 1 weights [00000000 00010000]
   raw
    m 00000000 00000000
@@ -519,7 +519,7 @@ inst 2 g 1 weights [00000000 00010000]
   eext -
   ext -
   draw
-  = 0x00000000
+  = 0xc6fb5200
 inst 2 g 2 weights [00000000 00010000]
   raw
    m 00000000 00000000
@@ -535,7 +535,7 @@ inst 2 g 2 weights [00000000 00010000]
    pm 0x46fffe00 0xc7000000
    pl 0xc6ff3a00 0xc6ff3800
    pz
-  = 0x00000000
+  = 0xc6fb5200
 inst 3 g 0 weights [00004000 0000c000]
   raw
    finish
@@ -545,7 +545,7 @@ inst 3 g 0 weights [00004000 0000c000]
   eext -
   ext -
   draw
-  = 0x00000000
+  = 0xc6fd6800
 inst 3 g 1 weights [00004000 0000c000]
   raw
    m 00000000 00000000
@@ -557,7 +557,7 @@ inst 3 g 1 weights [00004000 0000c000]
   eext -
   ext -
   draw
-  = 0x00000000
+  = 0xc6fb5200
 inst 3 g 2 weights [00004000 0000c000]
   raw
    m 00000000 00000000
@@ -573,7 +573,7 @@ inst 3 g 2 weights [00004000 0000c000]
    pm 0x46fffe00 0xc7000000
    pl 0xc6ff3a00 0xc6ff3800
    pz
-  = 0x00000000
+  = 0xc6fb5200
 inst 4 g 0 weights [00004000 00004000 00004000 00004000]
   raw
    finish
@@ -583,7 +583,7 @@ inst 4 g 0 weights [00004000 00004000 00004000 00004000]
   eext -
   ext -
   draw
-  = 0x00000000
+  = 0xc6fd6800
 inst 4 g 1 weights [00004000 00004000 00004000 00004000]
   raw
    m 00000000 00000000
@@ -595,7 +595,7 @@ inst 4 g 1 weights [00004000 00004000 00004000 00004000]
   eext -
   ext -
   draw
-  = 0x00000000
+  = 0xc6fb5200
 inst 4 g 2 weights [00004000 00004000 00004000 00004000]
   raw
    m 00000000 00000000
@@ -611,7 +611,7 @@ inst 4 g 2 weights [00004000 00004000 00004000 00004000]
    pm 0x46fffe00 0xc7000000
    pl 0xc6ff3a00 0xc6ff3800
    pz
-  = 0x00000000
+  = 0xc6fb5200
 inst 5 g 0 weights [ffff8000 00018000]
   raw
    finish
@@ -621,7 +621,7 @@ inst 5 g 0 weights [ffff8000 00018000]
   eext -
   ext -
   draw
-  = 0x00000000
+  = 0xc6fd6800
 inst 5 g 1 weights [ffff8000 00018000]
   raw
    m 00000000 00000000
@@ -633,7 +633,7 @@ inst 5 g 1 weights [ffff8000 00018000]
   eext -
   ext -
   draw
-  = 0x00000000
+  = 0xc6fb5200
 inst 5 g 2 weights [ffff8000 00018000]
   raw
    m 00000000 00000000
@@ -649,7 +649,7 @@ inst 5 g 2 weights [ffff8000 00018000]
    pm 0x46fffe00 0xc7000000
    pl 0xc6ff3a00 0xc6ff3800
    pz
-  = 0x00000000
+  = 0xc6fb5200
 cut 0 err Malformed
 cut 11 err Malformed
 cut 22 err Malformed

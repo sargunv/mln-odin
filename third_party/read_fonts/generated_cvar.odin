@@ -71,17 +71,17 @@ cvar_version_byte_range :: proc(self: ^Cvar) -> Range(int) {
 
 cvar_tuple_variation_count_byte_range :: proc(self: ^Cvar) -> Range(int) {
 	start := cvar_version_byte_range(self).end
-	return {start, start + size_of(Tuple_Variation_Count)}
+	return {start, usize_saturating_add(start, size_of(Tuple_Variation_Count))}
 }
 
 cvar_data_offset_byte_range :: proc(self: ^Cvar) -> Range(int) {
 	start := cvar_tuple_variation_count_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 cvar_tuple_variation_headers_byte_range :: proc(self: ^Cvar) -> Range(int) {
 	start := cvar_data_offset_byte_range(self).end
-	end := start + usize_saturating_sub(len(cvar_offset_data(self).bytes), start)
+	end := usize_saturating_add(start, usize_saturating_sub(len(cvar_offset_data(self).bytes), start))
 	return {start, end}
 }
 

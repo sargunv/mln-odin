@@ -69,18 +69,18 @@ ltag_version_byte_range :: proc(self: ^Ltag) -> Range(int) {
 
 ltag_flags_byte_range :: proc(self: ^Ltag) -> Range(int) {
 	start := ltag_version_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 ltag_num_tags_byte_range :: proc(self: ^Ltag) -> Range(int) {
 	start := ltag_flags_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 ltag_tag_ranges_byte_range :: proc(self: ^Ltag) -> Range(int) {
 	num_tags := ltag_num_tags(self)
 	start := ltag_num_tags_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(num_tags), size_of(FT_String_Range))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(num_tags), size_of(FT_String_Range)))
 	return {start, end}
 }
 

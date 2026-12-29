@@ -337,6 +337,150 @@ port__collections__int_set__bitset__test__iter_from :: proc(t: ^testing.T) {
 	testing.expect(t, len(collect_set_from(&bitset, 513)) == 0)
 }
 
+// The value that a search found, or `want` nil for none.
+expect_found :: proc(t: ^testing.T, value: u32, ok: bool, want: Maybe(u32), loc := #caller_location) -> bool {
+	got: Maybe(u32)
+	if ok {
+		got = value
+	}
+	return testing.expect_value(t, got, want, loc)
+}
+
+expect_next_after :: proc(t: ^testing.T, set: ^U32_Set, value: u32, want: Maybe(u32), loc := #caller_location) {
+	next, ok := u32_set_next_after(set, value)
+	expect_found(t, next, ok, want, loc)
+}
+
+expect_next_absent_after :: proc(t: ^testing.T, set: ^U32_Set, value: u32, want: Maybe(u32), loc := #caller_location) {
+	next, ok := u32_set_next_absent_after(set, value)
+	expect_found(t, next, ok, want, loc)
+}
+
+@(test)
+port__collections__int_set__bitset__test__next_after :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	bitset := u32_set_empty()
+	defer u32_set_destroy(&bitset)
+	expect_next_after(t, &bitset, 0, nil)
+	expect_next_after(t, &bitset, max(u32), nil)
+
+	u32_set_extend(&bitset, {5, 7, 10, 63, 64, 511, 512, 1250, 1300, 3001})
+	expect_next_after(t, &bitset, 0, 5)
+	expect_next_after(t, &bitset, 4, 5)
+	expect_next_after(t, &bitset, 5, 7)
+	expect_next_after(t, &bitset, 10, 63)
+	// across element boundaries within a page
+	expect_next_after(t, &bitset, 63, 64)
+	expect_next_after(t, &bitset, 64, 511)
+	// across page boundaries
+	expect_next_after(t, &bitset, 511, 512)
+	expect_next_after(t, &bitset, 512, 1250)
+	expect_next_after(t, &bitset, 700, 1250)
+	expect_next_after(t, &bitset, 1300, 3001)
+	expect_next_after(t, &bitset, 3001, nil)
+	expect_next_after(t, &bitset, max(u32), nil)
+
+	u32_set_insert(&bitset, max(u32))
+	expect_next_after(t, &bitset, 3001, max(u32))
+	expect_next_after(t, &bitset, max(u32) - 1, max(u32))
+	expect_next_after(t, &bitset, max(u32), nil)
+
+	// Pages emptied by removal are skipped.
+	u32_set_remove_range(&bitset, 512, 3001)
+	expect_next_after(t, &bitset, 64, 511)
+	expect_next_after(t, &bitset, 511, max(u32))
+}
+
+@(test)
+port__collections__int_set__bitset__test__next_after_matches_iter_from :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	bitset := u32_set_empty()
+	defer u32_set_destroy(&bitset)
+	u32_set_extend(&bitset, {0, 1, 62, 63, 64, 127, 128, 500, 511, 512, 1023, 1024, 2000})
+	for value in u32(0) ..= 2100 {
+		it := u32_set_iter_from(&bitset, value + 1)
+		want, want_ok := u32_set_iter_from_iter_next(&it)
+		next, ok := u32_set_next_after(&bitset, value)
+		testing.expectf(t, next == want && ok == want_ok, "value %d", value)
+	}
+}
+
+@(test)
+port__collections__int_set__bitset__test__next_after_with_stale_page_lookup :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	bitset := u32_set_empty()
+	defer u32_set_destroy(&bitset)
+	u32_set_extend(&bitset, {1000, 1100})
+	// Caches the page map index of the page holding 1000 and 1100.
+	expect_next_after(t, &bitset, 1000, 1100)
+	expect_next_absent_after(t, &bitset, 999, 1001)
+
+	// Inserting an earlier page shifts the page map indices.
+	u32_set_insert(&bitset, 5)
+	expect_next_after(t, &bitset, 1000, 1100)
+	expect_next_after(t, &bitset, 0, 5)
+	expect_next_after(t, &bitset, 5, 1000)
+	expect_next_absent_after(t, &bitset, 999, 1001)
+	expect_next_absent_after(t, &bitset, 4, 6)
+}
+
+@(test)
+port__collections__int_set__bitset__test__next_absent_after :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	{
+		bitset := u32_set_empty()
+		defer u32_set_destroy(&bitset)
+		expect_next_absent_after(t, &bitset, 0, 1)
+		expect_next_absent_after(t, &bitset, max(u32) - 1, max(u32))
+		expect_next_absent_after(t, &bitset, max(u32), nil)
+
+		u32_set_extend(&bitset, {5, 6, 7, 63, 64})
+		expect_next_absent_after(t, &bitset, 3, 4)
+		expect_next_absent_after(t, &bitset, 4, 8)
+		expect_next_absent_after(t, &bitset, 7, 8)
+		// across element boundaries within a page
+		expect_next_absent_after(t, &bitset, 62, 65)
+
+		// Full pages are skipped, whether or not the next page exists.
+		u32_set_insert_range(&bitset, 1000, 2047)
+		expect_next_absent_after(t, &bitset, 999, 2048)
+		u32_set_insert_range(&bitset, 2048, 2500)
+		expect_next_absent_after(t, &bitset, 999, 2501)
+		expect_next_absent_after(t, &bitset, 2500, 2501)
+
+		// Pages emptied by removal hold no members.
+		u32_set_remove_range(&bitset, 1000, 2500)
+		expect_next_absent_after(t, &bitset, 999, 1000)
+	}
+
+	// Every value up to max(u32) is a member.
+	bitset := u32_set_empty()
+	defer u32_set_destroy(&bitset)
+	u32_set_insert_range(&bitset, max(u32) - 1000, max(u32))
+	expect_next_absent_after(t, &bitset, max(u32) - 2000, max(u32) - 1999)
+	expect_next_absent_after(t, &bitset, max(u32) - 1002, max(u32) - 1001)
+	expect_next_absent_after(t, &bitset, max(u32) - 1001, nil)
+	expect_next_absent_after(t, &bitset, max(u32) - 1, nil)
+}
+
+@(test)
+port__collections__int_set__bitset__test__next_absent_after_matches_contains :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	bitset := u32_set_empty()
+	defer u32_set_destroy(&bitset)
+	u32_set_extend(&bitset, {0, 1, 2, 62, 63, 64, 127, 128, 500, 511, 512, 513})
+	u32_set_insert_range(&bitset, 1024, 1535)
+	u32_set_insert_range(&bitset, 1600, 2100)
+	for value in u32(0) ..= 2200 {
+		want := value + 1
+		for u32_set_contains(&bitset, want) {
+			want += 1
+		}
+		next, ok := u32_set_next_absent_after(&bitset, value)
+		testing.expectf(t, ok && next == want, "value %d", value)
+	}
+}
+
 @(test)
 port__collections__int_set__bitset__test__extend :: proc(t: ^testing.T) {
 	testkit.begin(t)
@@ -1025,6 +1169,74 @@ port__collections__int_set__bitpage__test__test_iter_bit_indices_backwards :: pr
 		testing.expect(t, ok && v == 32)
 		_, ok = bitpage_iter_next_back(&it)
 		testing.expect(t, !ok)
+	}
+}
+
+expect_first_from :: proc(t: ^testing.T, page: ^Bit_Page, value: u32, want: Maybe(u32), loc := #caller_location) {
+	first, ok := bit_page_first_from(page, value)
+	expect_found(t, first, ok, want, loc)
+}
+
+expect_first_absent_from :: proc(
+	t: ^testing.T,
+	page: ^Bit_Page,
+	value: u32,
+	want: Maybe(u32),
+	loc := #caller_location,
+) {
+	first, ok := bit_page_first_absent_from(page, value)
+	expect_found(t, first, ok, want, loc)
+}
+
+@(test)
+port__collections__int_set__bitpage__test__first_from :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	page: Bit_Page
+	expect_first_from(t, &page, 0, nil)
+	expect_first_from(t, &page, 511, nil)
+
+	page = bit_page_from_iter({3, 63, 64, 200, 511})
+	expect_first_from(t, &page, 0, 3)
+	expect_first_from(t, &page, 3, 3)
+	expect_first_from(t, &page, 4, 63)
+	expect_first_from(t, &page, 63, 63)
+	expect_first_from(t, &page, 64, 64)
+	expect_first_from(t, &page, 65, 200)
+	expect_first_from(t, &page, 201, 511)
+	expect_first_from(t, &page, 511, 511)
+	// values are taken modulo the page width
+	expect_first_from(t, &page, 512 + 4, 63)
+
+	page = bit_page_make_ones()
+	for value in 0 ..< PAGE_BITS {
+		expect_first_from(t, &page, value, value)
+	}
+}
+
+@(test)
+port__collections__int_set__bitpage__test__first_absent_from :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	page := bit_page_make_ones()
+	expect_first_absent_from(t, &page, 0, nil)
+	expect_first_absent_from(t, &page, 511, nil)
+
+	for v in ([]u32{3, 63, 64, 200, 511}) {
+		bit_page_remove(&page, v)
+	}
+	expect_first_absent_from(t, &page, 0, 3)
+	expect_first_absent_from(t, &page, 3, 3)
+	expect_first_absent_from(t, &page, 4, 63)
+	expect_first_absent_from(t, &page, 63, 63)
+	expect_first_absent_from(t, &page, 64, 64)
+	expect_first_absent_from(t, &page, 65, 200)
+	expect_first_absent_from(t, &page, 201, 511)
+	expect_first_absent_from(t, &page, 511, 511)
+	// values are taken modulo the page width
+	expect_first_absent_from(t, &page, 512 + 4, 63)
+
+	page = {}
+	for value in 0 ..< PAGE_BITS {
+		expect_first_absent_from(t, &page, value, value)
 	}
 }
 

@@ -155,44 +155,44 @@ gpos_version_byte_range :: proc(self: ^Gpos) -> Range(int) {
 
 gpos_script_list_offset_byte_range :: proc(self: ^Gpos) -> Range(int) {
 	start := gpos_version_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 gpos_feature_list_offset_byte_range :: proc(self: ^Gpos) -> Range(int) {
 	start := gpos_script_list_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 gpos_lookup_list_offset_byte_range :: proc(self: ^Gpos) -> Range(int) {
 	start := gpos_feature_list_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 gpos_feature_variations_offset_byte_range :: proc(self: ^Gpos) -> Range(int) {
 	start := gpos_lookup_list_offset_byte_range(self).end
 	end :=
-		(start + size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(gpos_version(self), 1, 1) else start
+		usize_saturating_add(start, size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(gpos_version(self), 1, 1) else start
 	return {start, end}
 }
 
 gpos_script_list2_offset_byte_range :: proc(self: ^Gpos) -> Range(int) {
 	start := gpos_feature_variations_offset_byte_range(self).end
 	end :=
-		(start + size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(gpos_version(self), 1, 2) else start
+		usize_saturating_add(start, size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(gpos_version(self), 1, 2) else start
 	return {start, end}
 }
 
 gpos_feature_list2_offset_byte_range :: proc(self: ^Gpos) -> Range(int) {
 	start := gpos_script_list2_offset_byte_range(self).end
 	end :=
-		(start + size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(gpos_version(self), 1, 2) else start
+		usize_saturating_add(start, size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(gpos_version(self), 1, 2) else start
 	return {start, end}
 }
 
 gpos_lookup_list2_offset_byte_range :: proc(self: ^Gpos) -> Range(int) {
 	start := gpos_feature_list2_offset_byte_range(self).end
 	end :=
-		(start + size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(gpos_version(self), 1, 2) else start
+		usize_saturating_add(start, size_of(font_types.Offset32)) if font_types.major_minor_compatible_tuple2(gpos_version(self), 1, 2) else start
 	return {start, end}
 }
 
@@ -527,12 +527,12 @@ anchor_format1_anchor_format_byte_range :: proc(self: ^Anchor_Format1) -> Range(
 
 anchor_format1_x_coordinate_byte_range :: proc(self: ^Anchor_Format1) -> Range(int) {
 	start := anchor_format1_anchor_format_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 anchor_format1_y_coordinate_byte_range :: proc(self: ^Anchor_Format1) -> Range(int) {
 	start := anchor_format1_x_coordinate_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 #assert(ANCHOR_FORMAT1_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)
@@ -601,17 +601,17 @@ anchor_format2_anchor_format_byte_range :: proc(self: ^Anchor_Format2) -> Range(
 
 anchor_format2_x_coordinate_byte_range :: proc(self: ^Anchor_Format2) -> Range(int) {
 	start := anchor_format2_anchor_format_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 anchor_format2_y_coordinate_byte_range :: proc(self: ^Anchor_Format2) -> Range(int) {
 	start := anchor_format2_x_coordinate_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 anchor_format2_anchor_point_byte_range :: proc(self: ^Anchor_Format2) -> Range(int) {
 	start := anchor_format2_y_coordinate_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 #assert(ANCHOR_FORMAT2_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)
@@ -724,22 +724,22 @@ anchor_format3_anchor_format_byte_range :: proc(self: ^Anchor_Format3) -> Range(
 
 anchor_format3_x_coordinate_byte_range :: proc(self: ^Anchor_Format3) -> Range(int) {
 	start := anchor_format3_anchor_format_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 anchor_format3_y_coordinate_byte_range :: proc(self: ^Anchor_Format3) -> Range(int) {
 	start := anchor_format3_x_coordinate_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 anchor_format3_x_device_offset_byte_range :: proc(self: ^Anchor_Format3) -> Range(int) {
 	start := anchor_format3_y_coordinate_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 anchor_format3_y_device_offset_byte_range :: proc(self: ^Anchor_Format3) -> Range(int) {
 	start := anchor_format3_x_device_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 #assert(ANCHOR_FORMAT3_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)
@@ -806,7 +806,7 @@ mark_array_mark_count_byte_range :: proc(self: ^Mark_Array) -> Range(int) {
 mark_array_mark_records_byte_range :: proc(self: ^Mark_Array) -> Range(int) {
 	mark_count := mark_array_mark_count(self)
 	start := mark_array_mark_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(mark_count), size_of(Mark_Record))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(mark_count), size_of(Mark_Record)))
 	return {start, end}
 }
 
@@ -1035,18 +1035,18 @@ single_pos_format1_pos_format_byte_range :: proc(self: ^Single_Pos_Format1) -> R
 
 single_pos_format1_coverage_offset_byte_range :: proc(self: ^Single_Pos_Format1) -> Range(int) {
 	start := single_pos_format1_pos_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 single_pos_format1_value_format_byte_range :: proc(self: ^Single_Pos_Format1) -> Range(int) {
 	start := single_pos_format1_coverage_offset_byte_range(self).end
-	return {start, start + size_of(Value_Format)}
+	return {start, usize_saturating_add(start, size_of(Value_Format))}
 }
 
 single_pos_format1_value_record_byte_range :: proc(self: ^Single_Pos_Format1) -> Range(int) {
 	start := single_pos_format1_value_format_byte_range(self).end
 	item_size := compute_size(Value_Record, single_pos_format1_value_format(self)) or_else 0
-	end := start + item_size
+	end := usize_saturating_add(start, item_size)
 	return {start, end}
 }
 
@@ -1149,24 +1149,24 @@ single_pos_format2_pos_format_byte_range :: proc(self: ^Single_Pos_Format2) -> R
 
 single_pos_format2_coverage_offset_byte_range :: proc(self: ^Single_Pos_Format2) -> Range(int) {
 	start := single_pos_format2_pos_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 single_pos_format2_value_format_byte_range :: proc(self: ^Single_Pos_Format2) -> Range(int) {
 	start := single_pos_format2_coverage_offset_byte_range(self).end
-	return {start, start + size_of(Value_Format)}
+	return {start, usize_saturating_add(start, size_of(Value_Format))}
 }
 
 single_pos_format2_value_count_byte_range :: proc(self: ^Single_Pos_Format2) -> Range(int) {
 	start := single_pos_format2_value_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 single_pos_format2_value_records_byte_range :: proc(self: ^Single_Pos_Format2) -> Range(int) {
 	value_count := single_pos_format2_value_count(self)
 	start := single_pos_format2_value_count_byte_range(self).end
 	item_size := compute_size(Value_Record, single_pos_format2_value_format(self)) or_else 0
-	end := start + usize_saturating_mul(try_into_usize(value_count), item_size)
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(value_count), item_size))
 	return {start, end}
 }
 
@@ -1406,30 +1406,31 @@ pair_pos_format1_pos_format_byte_range :: proc(self: ^Pair_Pos_Format1) -> Range
 
 pair_pos_format1_coverage_offset_byte_range :: proc(self: ^Pair_Pos_Format1) -> Range(int) {
 	start := pair_pos_format1_pos_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 pair_pos_format1_value_format1_byte_range :: proc(self: ^Pair_Pos_Format1) -> Range(int) {
 	start := pair_pos_format1_coverage_offset_byte_range(self).end
-	return {start, start + size_of(Value_Format)}
+	return {start, usize_saturating_add(start, size_of(Value_Format))}
 }
 
 pair_pos_format1_value_format2_byte_range :: proc(self: ^Pair_Pos_Format1) -> Range(int) {
 	start := pair_pos_format1_value_format1_byte_range(self).end
-	return {start, start + size_of(Value_Format)}
+	return {start, usize_saturating_add(start, size_of(Value_Format))}
 }
 
 pair_pos_format1_pair_set_count_byte_range :: proc(self: ^Pair_Pos_Format1) -> Range(int) {
 	start := pair_pos_format1_value_format2_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 pair_pos_format1_pair_set_offsets_byte_range :: proc(self: ^Pair_Pos_Format1) -> Range(int) {
 	pair_set_count := pair_pos_format1_pair_set_count(self)
 	start := pair_pos_format1_pair_set_count_byte_range(self).end
-	end :=
-		start +
-		usize_saturating_mul(try_into_usize(pair_set_count), size_of(font_types.Big_Endian(font_types.Offset16)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(pair_set_count), size_of(font_types.Big_Endian(font_types.Offset16))),
+	)
 	return {start, end}
 }
 
@@ -1503,7 +1504,7 @@ pair_set_pair_value_records_byte_range :: proc(self: ^Pair_Set) -> Range(int) {
 	start := pair_set_pair_value_count_byte_range(self).end
 	item_size :=
 		compute_size(Pair_Value_Record, Pair_Value_Record_Args{self.value_format1, self.value_format2}) or_else 0
-	end := start + usize_saturating_mul(try_into_usize(pair_value_count), item_size)
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(pair_value_count), item_size))
 	return {start, end}
 }
 
@@ -1725,37 +1726,37 @@ pair_pos_format2_pos_format_byte_range :: proc(self: ^Pair_Pos_Format2) -> Range
 
 pair_pos_format2_coverage_offset_byte_range :: proc(self: ^Pair_Pos_Format2) -> Range(int) {
 	start := pair_pos_format2_pos_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 pair_pos_format2_value_format1_byte_range :: proc(self: ^Pair_Pos_Format2) -> Range(int) {
 	start := pair_pos_format2_coverage_offset_byte_range(self).end
-	return {start, start + size_of(Value_Format)}
+	return {start, usize_saturating_add(start, size_of(Value_Format))}
 }
 
 pair_pos_format2_value_format2_byte_range :: proc(self: ^Pair_Pos_Format2) -> Range(int) {
 	start := pair_pos_format2_value_format1_byte_range(self).end
-	return {start, start + size_of(Value_Format)}
+	return {start, usize_saturating_add(start, size_of(Value_Format))}
 }
 
 pair_pos_format2_class_def1_offset_byte_range :: proc(self: ^Pair_Pos_Format2) -> Range(int) {
 	start := pair_pos_format2_value_format2_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 pair_pos_format2_class_def2_offset_byte_range :: proc(self: ^Pair_Pos_Format2) -> Range(int) {
 	start := pair_pos_format2_class_def1_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 pair_pos_format2_class1_count_byte_range :: proc(self: ^Pair_Pos_Format2) -> Range(int) {
 	start := pair_pos_format2_class_def2_offset_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 pair_pos_format2_class2_count_byte_range :: proc(self: ^Pair_Pos_Format2) -> Range(int) {
 	start := pair_pos_format2_class1_count_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 pair_pos_format2_class1_records_byte_range :: proc(self: ^Pair_Pos_Format2) -> Range(int) {
@@ -1770,7 +1771,7 @@ pair_pos_format2_class1_records_byte_range :: proc(self: ^Pair_Pos_Format2) -> R
 				pair_pos_format2_value_format2(self),
 			},
 		) or_else 0
-	end := start + usize_saturating_mul(try_into_usize(class1_count), item_size)
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(class1_count), item_size))
 	return {start, end}
 }
 
@@ -1960,18 +1961,21 @@ cursive_pos_format1_pos_format_byte_range :: proc(self: ^Cursive_Pos_Format1) ->
 
 cursive_pos_format1_coverage_offset_byte_range :: proc(self: ^Cursive_Pos_Format1) -> Range(int) {
 	start := cursive_pos_format1_pos_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 cursive_pos_format1_entry_exit_count_byte_range :: proc(self: ^Cursive_Pos_Format1) -> Range(int) {
 	start := cursive_pos_format1_coverage_offset_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 cursive_pos_format1_entry_exit_record_byte_range :: proc(self: ^Cursive_Pos_Format1) -> Range(int) {
 	entry_exit_count := cursive_pos_format1_entry_exit_count(self)
 	start := cursive_pos_format1_entry_exit_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(entry_exit_count), size_of(Entry_Exit_Record))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(entry_exit_count), size_of(Entry_Exit_Record)),
+	)
 	return {start, end}
 }
 
@@ -2121,18 +2125,18 @@ single_pos_format3_pos_format_byte_range :: proc(self: ^Single_Pos_Format3) -> R
 
 single_pos_format3_coverage_offset_byte_range :: proc(self: ^Single_Pos_Format3) -> Range(int) {
 	start := single_pos_format3_pos_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 single_pos_format3_value_format_byte_range :: proc(self: ^Single_Pos_Format3) -> Range(int) {
 	start := single_pos_format3_coverage_offset_byte_range(self).end
-	return {start, start + size_of(Value_Format)}
+	return {start, usize_saturating_add(start, size_of(Value_Format))}
 }
 
 single_pos_format3_value_record_byte_range :: proc(self: ^Single_Pos_Format3) -> Range(int) {
 	start := single_pos_format3_value_format_byte_range(self).end
 	item_size := compute_size(Value_Record, single_pos_format3_value_format(self)) or_else 0
-	end := start + item_size
+	end := usize_saturating_add(start, item_size)
 	return {start, end}
 }
 
@@ -2227,24 +2231,27 @@ single_pos_format4_pos_format_byte_range :: proc(self: ^Single_Pos_Format4) -> R
 
 single_pos_format4_coverage_offset_byte_range :: proc(self: ^Single_Pos_Format4) -> Range(int) {
 	start := single_pos_format4_pos_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 single_pos_format4_value_format_byte_range :: proc(self: ^Single_Pos_Format4) -> Range(int) {
 	start := single_pos_format4_coverage_offset_byte_range(self).end
-	return {start, start + size_of(Value_Format)}
+	return {start, usize_saturating_add(start, size_of(Value_Format))}
 }
 
 single_pos_format4_value_count_byte_range :: proc(self: ^Single_Pos_Format4) -> Range(int) {
 	start := single_pos_format4_value_format_byte_range(self).end
-	return {start, start + size_of(font_types.Uint24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Uint24))}
 }
 
 single_pos_format4_value_records_byte_range :: proc(self: ^Single_Pos_Format4) -> Range(int) {
 	value_count := single_pos_format4_value_count(self)
 	start := single_pos_format4_value_count_byte_range(self).end
 	item_size := compute_size(Value_Record, single_pos_format4_value_format(self)) or_else 0
-	end := start + usize_saturating_mul(try_into_usize(font_types.uint24_to_u32(value_count)), item_size)
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(font_types.uint24_to_u32(value_count)), item_size),
+	)
 	return {start, end}
 }
 
@@ -2365,33 +2372,34 @@ pair_pos_format3_pos_format_byte_range :: proc(self: ^Pair_Pos_Format3) -> Range
 
 pair_pos_format3_coverage_offset_byte_range :: proc(self: ^Pair_Pos_Format3) -> Range(int) {
 	start := pair_pos_format3_pos_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 pair_pos_format3_value_format1_byte_range :: proc(self: ^Pair_Pos_Format3) -> Range(int) {
 	start := pair_pos_format3_coverage_offset_byte_range(self).end
-	return {start, start + size_of(Value_Format)}
+	return {start, usize_saturating_add(start, size_of(Value_Format))}
 }
 
 pair_pos_format3_value_format2_byte_range :: proc(self: ^Pair_Pos_Format3) -> Range(int) {
 	start := pair_pos_format3_value_format1_byte_range(self).end
-	return {start, start + size_of(Value_Format)}
+	return {start, usize_saturating_add(start, size_of(Value_Format))}
 }
 
 pair_pos_format3_pair_set_count_byte_range :: proc(self: ^Pair_Pos_Format3) -> Range(int) {
 	start := pair_pos_format3_value_format2_byte_range(self).end
-	return {start, start + size_of(font_types.Uint24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Uint24))}
 }
 
 pair_pos_format3_pair_set_offsets_byte_range :: proc(self: ^Pair_Pos_Format3) -> Range(int) {
 	pair_set_count := pair_pos_format3_pair_set_count(self)
 	start := pair_pos_format3_pair_set_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(font_types.uint24_to_u32(pair_set_count)),
 			size_of(font_types.Big_Endian(font_types.Offset24)),
-		)
+		),
+	)
 	return {start, end}
 }
 
@@ -2465,7 +2473,10 @@ pair_set2_pair_value_records_byte_range :: proc(self: ^Pair_Set2) -> Range(int) 
 	start := pair_set2_pair_value_count_byte_range(self).end
 	item_size :=
 		compute_size(Pair_Value_Record2, Pair_Value_Record2_Args{self.value_format1, self.value_format2}) or_else 0
-	end := start + usize_saturating_mul(try_into_usize(font_types.uint24_to_u32(pair_value_count)), item_size)
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(font_types.uint24_to_u32(pair_value_count)), item_size),
+	)
 	return {start, end}
 }
 
@@ -2687,37 +2698,37 @@ pair_pos_format4_pos_format_byte_range :: proc(self: ^Pair_Pos_Format4) -> Range
 
 pair_pos_format4_coverage_offset_byte_range :: proc(self: ^Pair_Pos_Format4) -> Range(int) {
 	start := pair_pos_format4_pos_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 pair_pos_format4_value_format1_byte_range :: proc(self: ^Pair_Pos_Format4) -> Range(int) {
 	start := pair_pos_format4_coverage_offset_byte_range(self).end
-	return {start, start + size_of(Value_Format)}
+	return {start, usize_saturating_add(start, size_of(Value_Format))}
 }
 
 pair_pos_format4_value_format2_byte_range :: proc(self: ^Pair_Pos_Format4) -> Range(int) {
 	start := pair_pos_format4_value_format1_byte_range(self).end
-	return {start, start + size_of(Value_Format)}
+	return {start, usize_saturating_add(start, size_of(Value_Format))}
 }
 
 pair_pos_format4_class_def1_offset_byte_range :: proc(self: ^Pair_Pos_Format4) -> Range(int) {
 	start := pair_pos_format4_value_format2_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 pair_pos_format4_class_def2_offset_byte_range :: proc(self: ^Pair_Pos_Format4) -> Range(int) {
 	start := pair_pos_format4_class_def1_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 pair_pos_format4_class1_count_byte_range :: proc(self: ^Pair_Pos_Format4) -> Range(int) {
 	start := pair_pos_format4_class_def2_offset_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 pair_pos_format4_class2_count_byte_range :: proc(self: ^Pair_Pos_Format4) -> Range(int) {
 	start := pair_pos_format4_class1_count_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 pair_pos_format4_class1_records_byte_range :: proc(self: ^Pair_Pos_Format4) -> Range(int) {
@@ -2732,7 +2743,7 @@ pair_pos_format4_class1_records_byte_range :: proc(self: ^Pair_Pos_Format4) -> R
 				pair_pos_format4_value_format2(self),
 			},
 		) or_else 0
-	end := start + usize_saturating_mul(try_into_usize(class1_count), item_size)
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(class1_count), item_size))
 	return {start, end}
 }
 
@@ -2818,20 +2829,21 @@ cursive_pos_format2_pos_format_byte_range :: proc(self: ^Cursive_Pos_Format2) ->
 
 cursive_pos_format2_coverage_offset_byte_range :: proc(self: ^Cursive_Pos_Format2) -> Range(int) {
 	start := cursive_pos_format2_pos_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 cursive_pos_format2_entry_exit_count_byte_range :: proc(self: ^Cursive_Pos_Format2) -> Range(int) {
 	start := cursive_pos_format2_coverage_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Uint24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Uint24))}
 }
 
 cursive_pos_format2_entry_exit_record_byte_range :: proc(self: ^Cursive_Pos_Format2) -> Range(int) {
 	entry_exit_count := cursive_pos_format2_entry_exit_count(self)
 	start := cursive_pos_format2_entry_exit_count_byte_range(self).end
-	end :=
-		start +
-		usize_saturating_mul(try_into_usize(font_types.uint24_to_u32(entry_exit_count)), size_of(Entry_Exit_Record2))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(font_types.uint24_to_u32(entry_exit_count)), size_of(Entry_Exit_Record2)),
+	)
 	return {start, end}
 }
 

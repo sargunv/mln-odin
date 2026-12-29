@@ -83,6 +83,7 @@ true_type_hinter_reconfigure :: proc(
 	if head, err := read_fonts.table_provider_head(tables); err == nil {
 		fractional_sizes = .Force_Integer_Ppem not_in read_fonts.head_flags(&head)
 	}
+	requested_ppem := ppem
 	ppem := ppem
 	if !fractional_sizes {
 		ppem = font_types.f26_dot6_to_f32(font_types.f26_dot6_round(font_types.f26_dot6_from_f64(f64(ppem))))
@@ -112,15 +113,26 @@ true_type_hinter_reconfigure :: proc(
 	self.scale = scale
 	self.ppem = ppem
 	self.pedantic = hinting.pedantic
-	// FreeType never takes advances from `hdmx` for a fixed pitch font.
-	// <https://gitlab.freedesktop.org/freetype/freetype/-/blob/a5877f48fff8dd6cf8d53c505ce055499376aee2/src/truetype/ttgload.c#L2324>
-	fixed_pitch := false
-	if post, err := read_fonts.table_provider_post(tables); err == nil {
-		fixed_pitch = read_fonts.post_is_fixed_pitch(&post) != 0
-	}
 	self.hdmx_widths = nil
-	if !fixed_pitch {
-		if widths, ok := hdmx_widths(tables, rounded_ppem); ok {
+	reads_hdmx := true
+	hdmx_ppem := rounded_ppem
+	if hinting.classic_cleartype {
+		// The classic behavior takes advances from `hdmx` only at a
+		// requested size that is a whole number of pixels, for a fixed
+		// pitch font too.
+		size := support.saturating_cast(u8, requested_ppem)
+		reads_hdmx = f32(size) == requested_ppem
+		hdmx_ppem = i32(size)
+	} else {
+		// FreeType never takes advances from `hdmx` for a fixed pitch
+		// font.
+		// <https://gitlab.freedesktop.org/freetype/freetype/-/blob/a5877f48fff8dd6cf8d53c505ce055499376aee2/src/truetype/ttgload.c#L2324>
+		if post, err := read_fonts.table_provider_post(tables); err == nil {
+			reads_hdmx = read_fonts.post_is_fixed_pitch(&post) == 0
+		}
+	}
+	if reads_hdmx {
+		if widths, ok := hdmx_widths(tables, hdmx_ppem); ok {
 			self.hdmx_widths = widths
 		}
 	}

@@ -64,14 +64,14 @@ about them.
 | `third_party/pmtiles`               | `pmtiles` 0.28.1                        | MIT OR Apache-2.0                                       | <https://github.com/stadiamaps/pmtiles-rs>            |
 | `third_party/raw_window_handle`     | `raw-window-handle` 0.6.2               | MIT OR Apache-2.0 OR Zlib                               | <https://github.com/rust-windowing/raw-window-handle> |
 | `third_party/raw_window_metal`      | `raw-window-metal` 1.1.0                | MIT OR Apache-2.0                                       | <https://github.com/rust-windowing/raw-window-metal>  |
-| `third_party/read_fonts`            | `read-fonts` 0.46.0                     | MIT OR Apache-2.0                                       | <https://github.com/googlefonts/fontations>           |
+| `third_party/read_fonts`            | `read-fonts` 0.47.0                     | MIT OR Apache-2.0                                       | <https://github.com/googlefonts/fontations>           |
 | `third_party/regex`                 | `regex` 1.13.1                          | MIT OR Apache-2.0                                       | <https://github.com/rust-lang/regex>                  |
 | `third_party/regex`                 | `regex-automata` 0.4.18                 | MIT OR Apache-2.0                                       | <https://github.com/rust-lang/regex>                  |
 | `third_party/regex`                 | `regex-syntax` 0.8.11                   | MIT OR Apache-2.0                                       | <https://github.com/rust-lang/regex>                  |
 | `third_party/rusqlite`              | `rusqlite` 0.40.2                       | MIT                                                     | <https://github.com/rusqlite/rusqlite>                |
 | `third_party/serde_json`            | `serde_json` 1.0.154                    | MIT OR Apache-2.0                                       | <https://github.com/serde-rs/json>                    |
 | `third_party/serde_json`            | `serde_json_borrow` 0.9.0               | MIT                                                     | <https://github.com/PSeitz/serde_json_borrow>         |
-| `third_party/skrifa`                | `skrifa` 0.49.0                         | MIT OR Apache-2.0                                       | <https://github.com/googlefonts/fontations>           |
+| `third_party/skrifa`                | `skrifa` 0.50.0                         | MIT OR Apache-2.0                                       | <https://github.com/googlefonts/fontations>           |
 | `third_party/unicode_bidi`          | `unicode-bidi` 0.3.18                   | MIT OR Apache-2.0                                       | <https://github.com/servo/unicode-bidi>               |
 | `third_party/unicode_linebreak`     | `unicode-linebreak` 0.1.5               | Apache-2.0                                              | <https://github.com/axelf4/unicode-linebreak>         |
 | `third_party/unicode_properties`    | `unicode-properties` 0.1.5              | (MIT OR Apache-2.0) AND Unicode-3.0                     | <https://github.com/unicode-rs/unicode-properties>    |

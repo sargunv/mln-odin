@@ -1019,6 +1019,31 @@ port__ps__cff__charset__tests__custom_mapping_format0 :: proc(t: ^testing.T) {
 	}
 }
 
+// Format 0 holds one string id per glyph after notdef, and the data
+// after them is the rest of the CFF. A match out there is not a glyph,
+// not even where the array position wraps back into the glyph count.
+@(test)
+port__ps__cff__charset__tests__format0_glyph_id_stops_at_the_glyph_count :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	data: [dynamic]u8
+	defer delete(data)
+	resize(&data, 4)
+	// format 0: glyph 1 has sid 1000
+	be_u8(&data, 0)
+	be_u16(&data, 1000)
+	// sid 2000 at array position 65536, which truncates to glyph 1
+	resize(&data, 5 + 2 * 65536)
+	be_u16(&data, 2000)
+	charset, charset_ok := charset_make(Font_Data{data[:]}, 4, 2)
+	if !testing.expect(t, charset_ok) {
+		return
+	}
+	gid, ok := charset_glyph_id(&charset, 1000)
+	testing.expect(t, ok && gid == 1)
+	_, ok = charset_glyph_id(&charset, 2000)
+	testing.expect(t, !ok)
+}
+
 charset_iter_count :: proc(charset: ^Charset) -> u32 {
 	it := charset_iter(charset)
 	n := u32(0)

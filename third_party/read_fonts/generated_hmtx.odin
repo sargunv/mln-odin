@@ -68,7 +68,10 @@ hmtx_h_metrics_byte_range :: proc(self: ^Hmtx) -> Range(int) {
 
 hmtx_left_side_bearings_byte_range :: proc(self: ^Hmtx) -> Range(int) {
 	start := hmtx_h_metrics_byte_range(self).end
-	end := start + usize_saturating_sub(len(hmtx_offset_data(self).bytes), start) / size_of(i16) * size_of(i16)
+	end := usize_saturating_add(
+		start,
+		usize_saturating_sub(len(hmtx_offset_data(self).bytes), start) / size_of(i16) * size_of(i16),
+	)
 	return {start, end}
 }
 
@@ -143,8 +146,10 @@ hmtx_extended_h_metrics_byte_range :: proc(self: ^Hmtx_Extended) -> Range(int) {
 
 hmtx_extended_left_side_bearings_byte_range :: proc(self: ^Hmtx_Extended) -> Range(int) {
 	start := hmtx_extended_h_metrics_byte_range(self).end
-	end :=
-		start + usize_saturating_sub(len(hmtx_extended_offset_data(self).bytes), start) / size_of(i16) * size_of(i16)
+	end := usize_saturating_add(
+		start,
+		usize_saturating_sub(len(hmtx_extended_offset_data(self).bytes), start) / size_of(i16) * size_of(i16),
+	)
 	return {start, end}
 }
 

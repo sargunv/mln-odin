@@ -76,9 +76,16 @@ mvar_item_variation_store :: proc(self: ^Mvar) -> (value: Item_Variation_Store, 
 }
 
 // Array of value records that identify target items and the associated delta-set index for each. The valueTag records must be in binary order of their valueTag field.
-mvar_value_records :: proc(self: ^Mvar) -> []Mvar_Value_Record {
+mvar_value_records :: proc(self: ^Mvar) -> Computed_Array(Mvar_Value_Record, u16) {
 	range := mvar_value_records_byte_range(self)
-	return font_data_read_array(mvar_offset_data(self), Mvar_Value_Record, range) or_else nil
+	return(
+		computed_array_make(
+			Mvar_Value_Record,
+			mvar_offset_data(self),
+			range,
+			mvar_value_record_size(self),
+		) or_else {} \
+	)
 }
 
 mvar_version_byte_range :: proc(self: ^Mvar) -> Range(int) {
@@ -87,28 +94,29 @@ mvar_version_byte_range :: proc(self: ^Mvar) -> Range(int) {
 
 mvar__reserved_byte_range :: proc(self: ^Mvar) -> Range(int) {
 	start := mvar_version_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 mvar_value_record_size_byte_range :: proc(self: ^Mvar) -> Range(int) {
 	start := mvar__reserved_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 mvar_value_record_count_byte_range :: proc(self: ^Mvar) -> Range(int) {
 	start := mvar_value_record_size_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 mvar_item_variation_store_offset_byte_range :: proc(self: ^Mvar) -> Range(int) {
 	start := mvar_value_record_count_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 mvar_value_records_byte_range :: proc(self: ^Mvar) -> Range(int) {
 	value_record_count := mvar_value_record_count(self)
 	start := mvar_item_variation_store_offset_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(value_record_count), size_of(Mvar_Value_Record))
+	item_size := compute_size(Mvar_Value_Record, mvar_value_record_size(self)) or_else 0
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(value_record_count), item_size))
 	return {start, end}
 }
 

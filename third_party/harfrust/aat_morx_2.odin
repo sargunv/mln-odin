@@ -326,7 +326,7 @@ extended_state_table_entry :: proc(
 	entry: read_fonts.State_Entry(T),
 	err: read_fonts.Read_Error,
 ) {
-	return read_fonts.extended_state_table_entry(self, state, class)
+	return read_fonts.extended_state_table_entry(self, i32(state), class)
 }
 
 // Inserts each glyph whose class is in `classes` into `glyphs`, as
@@ -382,7 +382,7 @@ state_table_entry :: proc(
 	err: read_fonts.Read_Error,
 ) {
 	legacy := u8(class) if class <= u16(max(u8)) else read_fonts.CLASS_OUT_OF_BOUNDS
-	return read_fonts.state_table_entry(self, state, legacy)
+	return legacy_state_entry(self, state, legacy)
 }
 
 // impl(MorphStateTable)
@@ -436,7 +436,7 @@ collect_initial_glyphs :: proc($Ctx: typeid, machine: ^$M, glyphs: ^read_fonts.U
 
 	for i in 0 ..< machine.n_classes {
 		if entry, err := morph_state_table_entry(machine, START_OF_TEXT, u16(i)); err == nil {
-			if entry.new_state == START_OF_TEXT &&
+			if u16(entry.new_state) == START_OF_TEXT &&
 			   !driver_context_is_action_initiable(Ctx, &entry) &&
 			   !driver_context_is_actionable(Ctx, &entry) {
 				continue
@@ -535,7 +535,7 @@ drive :: proc(machine: ^$M, c_: ^$Ctx, ac: ^Aat_Apply_Context) -> (ok: bool) {
 			break drive
 		}
 
-		next_state := entry.new_state
+		next_state := u16(entry.new_state)
 
 		// Fast path for when transitioning from start-state to start-state with
 		// no action and advancing. Do so as long as the class remains the same.

@@ -14,7 +14,7 @@ Format :: union #no_nil {
 	// The field contains the number of available fonts. This is always 1 for
 	// .ttf and .otf files and usually greater than 1 for .ttc and .otc files.
 	Format_Sfnt,
-	// A Type 1 font.
+	// An ordinary or CID-keyed Type 1 font.
 	Format_Type1,
 	// A standalone CFF font.
 	//
@@ -83,7 +83,11 @@ format_debug_format :: proc(b: ^strings.Builder, self: Format) {
 @(private = "file")
 check_type1 :: proc(data: []u8) -> bool {
 	check :: proc(data: []u8) -> bool {
-		return strings.has_prefix(string(data), "%!PS-AdobeFont") || strings.has_prefix(string(data), "%!FontType")
+		return(
+			strings.has_prefix(string(data), "%!PS-AdobeFont") ||
+			strings.has_prefix(string(data), "%!FontType") ||
+			strings.has_prefix(string(data), "%!PS-Adobe-3.0 Resource-CIDFont") \
+		)
 	}
 	// The text follows a six byte segment header in a PFB file.
 	return check(data) || (len(data) >= 6 && check(data[6:]))

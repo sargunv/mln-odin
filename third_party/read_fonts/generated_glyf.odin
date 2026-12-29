@@ -143,46 +143,49 @@ simple_glyph_number_of_contours_byte_range :: proc(self: ^Simple_Glyph) -> Range
 
 simple_glyph_x_min_byte_range :: proc(self: ^Simple_Glyph) -> Range(int) {
 	start := simple_glyph_number_of_contours_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 simple_glyph_y_min_byte_range :: proc(self: ^Simple_Glyph) -> Range(int) {
 	start := simple_glyph_x_min_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 simple_glyph_x_max_byte_range :: proc(self: ^Simple_Glyph) -> Range(int) {
 	start := simple_glyph_y_min_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 simple_glyph_y_max_byte_range :: proc(self: ^Simple_Glyph) -> Range(int) {
 	start := simple_glyph_x_max_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 simple_glyph_end_pts_of_contours_byte_range :: proc(self: ^Simple_Glyph) -> Range(int) {
 	number_of_contours := simple_glyph_number_of_contours(self)
 	start := simple_glyph_y_max_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(number_of_contours), size_of(u16))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(number_of_contours), size_of(u16)))
 	return {start, end}
 }
 
 simple_glyph_instruction_length_byte_range :: proc(self: ^Simple_Glyph) -> Range(int) {
 	start := simple_glyph_end_pts_of_contours_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 simple_glyph_instructions_byte_range :: proc(self: ^Simple_Glyph) -> Range(int) {
 	instruction_length := simple_glyph_instruction_length(self)
 	start := simple_glyph_instruction_length_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(instruction_length), size_of(u8))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(instruction_length), size_of(u8)))
 	return {start, end}
 }
 
 simple_glyph_glyph_data_byte_range :: proc(self: ^Simple_Glyph) -> Range(int) {
 	start := simple_glyph_instructions_byte_range(self).end
-	end := start + usize_saturating_sub(len(simple_glyph_offset_data(self).bytes), start) / size_of(u8) * size_of(u8)
+	end := usize_saturating_add(
+		start,
+		usize_saturating_sub(len(simple_glyph_offset_data(self).bytes), start) / size_of(u8) * size_of(u8),
+	)
 	return {start, end}
 }
 
@@ -410,28 +413,30 @@ composite_glyph_number_of_contours_byte_range :: proc(self: ^Composite_Glyph) ->
 
 composite_glyph_x_min_byte_range :: proc(self: ^Composite_Glyph) -> Range(int) {
 	start := composite_glyph_number_of_contours_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 composite_glyph_y_min_byte_range :: proc(self: ^Composite_Glyph) -> Range(int) {
 	start := composite_glyph_x_min_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 composite_glyph_x_max_byte_range :: proc(self: ^Composite_Glyph) -> Range(int) {
 	start := composite_glyph_y_min_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 composite_glyph_y_max_byte_range :: proc(self: ^Composite_Glyph) -> Range(int) {
 	start := composite_glyph_x_max_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 composite_glyph_component_data_byte_range :: proc(self: ^Composite_Glyph) -> Range(int) {
 	start := composite_glyph_y_max_byte_range(self).end
-	end :=
-		start + usize_saturating_sub(len(composite_glyph_offset_data(self).bytes), start) / size_of(u8) * size_of(u8)
+	end := usize_saturating_add(
+		start,
+		usize_saturating_sub(len(composite_glyph_offset_data(self).bytes), start) / size_of(u8) * size_of(u8),
+	)
 	return {start, end}
 }
 

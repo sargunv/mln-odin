@@ -92,22 +92,22 @@ trak_version_byte_range :: proc(self: ^Trak) -> Range(int) {
 
 trak_format_byte_range :: proc(self: ^Trak) -> Range(int) {
 	start := trak_version_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 trak_horiz_offset_byte_range :: proc(self: ^Trak) -> Range(int) {
 	start := trak_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 trak_vert_offset_byte_range :: proc(self: ^Trak) -> Range(int) {
 	start := trak_horiz_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 trak_reserved_byte_range :: proc(self: ^Trak) -> Range(int) {
 	start := trak_vert_offset_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 #assert(TRAK_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)
@@ -179,18 +179,18 @@ track_data_n_tracks_byte_range :: proc(self: ^Track_Data) -> Range(int) {
 
 track_data_n_sizes_byte_range :: proc(self: ^Track_Data) -> Range(int) {
 	start := track_data_n_tracks_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 track_data_size_table_offset_byte_range :: proc(self: ^Track_Data) -> Range(int) {
 	start := track_data_n_sizes_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 track_data_track_table_byte_range :: proc(self: ^Track_Data) -> Range(int) {
 	n_tracks := track_data_n_tracks(self)
 	start := track_data_size_table_offset_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(n_tracks), size_of(Track_Table_Entry))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(n_tracks), size_of(Track_Table_Entry)))
 	return {start, end}
 }
 

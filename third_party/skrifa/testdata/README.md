@@ -38,7 +38,8 @@ a random size and weight. Each row is the FNV-1a 64 of what skrifa then makes of
 the font: characters it maps, advances through `MetadataProvider`, the hint
 engine and outline source, and per glyph the linear advance and what drawing it
 hinted (and for three glyphs unhinted) reports. The `damage_*` procs of the test
-mirror the oracle, a Rust program, which prints the text behind a hash.
+mirror the oracle, a Rust program, which prints the text behind a hash. The rows
+are those of skrifa 0.50.0 with read-fonts 0.47.0.
 
 ## Parity goldens
 

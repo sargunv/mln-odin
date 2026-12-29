@@ -61,7 +61,7 @@ ebdt_major_version_byte_range :: proc(self: ^Ebdt) -> Range(int) {
 
 ebdt_minor_version_byte_range :: proc(self: ^Ebdt) -> Range(int) {
 	start := ebdt_major_version_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 #assert(EBDT_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)

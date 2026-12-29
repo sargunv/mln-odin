@@ -4,8 +4,6 @@ package mln_third_party_read_fonts
 //
 // The generated part is generated_mvar.odin.
 
-import "core:slice"
-import "mln:support"
 import font_types "mln:third_party/font_types"
 
 // ---- tags: Four-byte tags used to represent particular metric or other values. ----
@@ -62,6 +60,83 @@ TAGS_UNDS :: font_types.Tag{'u', 'n', 'd', 's'}
 // Underline offset.
 TAGS_UNDO :: font_types.Tag{'u', 'n', 'd', 'o'}
 
+// The size of each record, which the table states: it may reserve trailing bytes
+// for future fields.
+//
+// impl(ComputeSize)
+mvar_value_record_compute_size :: proc(
+	$T: typeid,
+	value_record_size: u16,
+) -> (
+	size: int,
+	err: Read_Error,
+) where T ==
+	Mvar_Value_Record {
+	size = int(value_record_size)
+	if size < size_of(Mvar_Value_Record) {
+		return 0, Read_Error_Malformed_Data("MVAR value record size is too small")
+	}
+	return size, nil
+}
+
+// impl(FontReadAt)
+mvar_value_record_read_at :: proc(
+	$T: typeid,
+	data: Font_Data,
+	offset: int,
+	value_record_size: u16,
+) -> (
+	value: T,
+	err: Read_Error,
+) where T ==
+	Mvar_Value_Record {
+	return impl_font_read_at(T, data, offset, value_record_size)
+}
+
+// impl(FontRead)
+mvar_value_record_read_with_args :: proc(
+	$T: typeid,
+	data: Font_Data,
+	value_record_size: u16,
+) -> (
+	value: T,
+	err: Read_Error,
+) where T ==
+	Mvar_Value_Record {
+	size := compute_size(T, value_record_size) or_return
+	record := require_in_bounds(font_data_slice(data, {0, size})) or_return
+	return (font_data_read_ref_at(record, T, 0) or_return)^, nil
+}
+
+// Binary searches the records, which are in binary order of their tag.
+@(private = "file")
+mvar_value_record_for_tag :: proc(
+	records: ^Computed_Array(Mvar_Value_Record, u16),
+	tag: font_types.Tag,
+) -> (
+	record: Mvar_Value_Record,
+	ok: bool,
+) {
+	lo := 0
+	hi := records.len
+	for lo < hi {
+		mid := lo + (hi - lo) / 2
+		candidate, err := computed_array_get(records, mid)
+		if err != nil {
+			return {}, false
+		}
+		switch font_types.tag_cmp(tag, mvar_value_record_value_tag(candidate)) {
+		case .Less:
+			hi = mid
+		case .Greater:
+			lo = mid + 1
+		case .Equal:
+			return candidate, true
+		}
+	}
+	return {}, false
+}
+
 // `MVAR` at one location, with the variation store resolved once.
 //
 // Prefer this over `mvar_metric_delta` when reading more than one metric;
@@ -70,7 +145,7 @@ TAGS_UNDO :: font_types.Tag{'u', 'n', 'd', 'o'}
 // Borrowed: `records` and the store point into the font data, and `coords`
 // is the caller's; valid while both are.
 Mvar_Instance :: struct {
-	records: []Mvar_Value_Record,
+	records: Computed_Array(Mvar_Value_Record, u16),
 	ivs:     Item_Variation_Store,
 	coords:  []font_types.F2_Dot14,
 }
@@ -97,14 +172,7 @@ mvar_at :: proc(self: ^Mvar, coords: []font_types.F2_Dot14) -> (instance: Mvar_I
 // value the metric's own table holds, and left unrounded so a caller can round
 // it its own way.
 mvar_instance_get :: proc(self: ^Mvar_Instance, tag: font_types.Tag) -> (delta: font_types.F48_Dot16, ok: bool) {
-	index := support.binary_search_by(
-		self.records,
-		tag,
-		proc(record: Mvar_Value_Record, tag: font_types.Tag) -> slice.Ordering {
-			return font_types.tag_cmp(mvar_value_record_value_tag(record), tag)
-		},
-	) or_return
-	record := self.records[index]
+	record := mvar_value_record_for_tag(&self.records, tag) or_return
 	return item_variation_store_compute_delta(
 		&self.ivs,
 		{
@@ -129,31 +197,18 @@ mvar_metric_delta :: proc(
 	ok: bool,
 ) {
 	records := mvar_value_records(self)
-	lo := 0
-	hi := len(records)
-	for lo < hi {
-		i := (lo + hi) / 2
-		record := records[i]
-		switch font_types.tag_cmp(tag, mvar_value_record_value_tag(record)) {
-		case .Less:
-			hi = i
-		case .Greater:
-			lo = i + 1
-		case .Equal:
-			ivs, err := mvar_item_variation_store(self) or_return
-			if err != nil {
-				return {}, false
-			}
-			value := item_variation_store_compute_delta(
-				&ivs,
-				{
-					outer = mvar_value_record_delta_set_outer_index(record),
-					inner = mvar_value_record_delta_set_inner_index(record),
-				},
-				coords,
-			) or_return
-			return font_types.fixed_from_i32(font_types.f48_dot16_to_i32(value)), true
-		}
+	record := mvar_value_record_for_tag(&records, tag) or_return
+	ivs, err := mvar_item_variation_store(self) or_return
+	if err != nil {
+		return {}, false
 	}
-	return {}, false
+	value := item_variation_store_compute_delta(
+		&ivs,
+		{
+			outer = mvar_value_record_delta_set_outer_index(record),
+			inner = mvar_value_record_delta_set_inner_index(record),
+		},
+		coords,
+	) or_return
+	return font_types.fixed_from_i32(font_types.f48_dot16_to_i32(value)), true
 }

@@ -6,6 +6,9 @@ matches `../README.md`: default features, with overflow checks off. The
 golden tests in `../../tables_morx_test.odin` build the same text through
 this package and compare it exactly, using `golden_expect`.
 
+read-fonts 0.47.0, whose legacy states are signed, wrote the `mort` state table
+cases of `synth-cases.morx.txt`.
+
 | File | What it holds | Test |
 | --- | --- | --- |
 | `standin-morx-*.ttf` | Stand-ins for the `font-test-data` fonts read-fonts' morx tests read (`morx::ONE`, `FOUR`, `EIGHTEEN`, `THIRTY_FOUR` and `FORTY_ONE`; that crate is not on crates.io). Each is a font of one `morx` chain (default flags 1, one feature `(4, 0, 1, 0xFFFFFFFF)`) holding one subtable of the kind its test reads: noncontextual, rearrangement, contextual, insertion and ligature, carrying what those tests assert on, plus a `maxp` of 12 glyphs. The oracle runs the tests' assertions against them through the real crate before it writes anything else. | `port__tables__morx__tests__*` |

@@ -61,7 +61,7 @@ cbdt_major_version_byte_range :: proc(self: ^Cbdt) -> Range(int) {
 
 cbdt_minor_version_byte_range :: proc(self: ^Cbdt) -> Range(int) {
 	start := cbdt_major_version_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 #assert(CBDT_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)

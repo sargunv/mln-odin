@@ -229,9 +229,12 @@ kerx_subtable2_kerning :: proc(self: ^Kerx_Subtable2, left, right: font_types.Gl
 	if u32(left) > u32(max(u16)) || u32(right) > u32(max(u16)) {
 		return
 	}
-	left_idx := int(typed_lookup_value(&self.left_offset_table, u16(left)) or_else 0)
-	right_idx := int(typed_lookup_value(&self.right_offset_table, u16(right)) or_else 0)
-	idx := left_idx + right_idx
+	// The class values are byte offsets into the kerning array: the left
+	// values are pre-multiplied by the row width and the right values by
+	// the size of a kerning value (two).
+	left_offset := int(typed_lookup_value(&self.left_offset_table, u16(left)) or_else 0)
+	right_offset := int(typed_lookup_value(&self.right_offset_table, u16(right)) or_else 0)
+	idx := (left_offset + right_offset) / 2
 	if idx >= len(self.array) {
 		return
 	}

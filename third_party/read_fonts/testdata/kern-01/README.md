@@ -7,6 +7,10 @@ default features, with overflow checks off. The golden tests in
 `../../tables_kern_test.odin` build the same text through this package and
 compare it exactly, using `golden_expect`.
 
+read-fonts 0.47.0, which takes the class values of a `kerx` format 2 subtable as
+byte offsets, wrote the cases of `synth-cases.kern.txt` with such a subtable and
+the digests of the two macOS fonts that have one.
+
 | File | What it holds | Test |
 | --- | --- | --- |
 | `<font>.kern.txt` | For each font of each corpus file, and of eight macOS fonts with `kern` or `kerx` tables (Arial Narrow, Geeza Pro, Apple Chancery, Skia, Hoefler Text, Arial Hebrew, Malayalam MN and Kannada MN, used only when their SHA-256 matches): the font's `kern` and `kerx` tables. Each table lists its header and every subtable's header, coverage flags and kind. Format 0 subtables list their pairs, grouped by left glyph, with the `kerning` result where it differs from the pair's value. State-table subtables (formats 1 and 4) list the entries of their first states, and extended state tables also list their class lookup's values for a set of probe glyphs. Format 4 subtables list their action kind and first values. Every subtable with a `kerning` method is kerned for each pair of glyphs from 0 to 511, plus 0xFFFF, 0x10000 and `u32::MAX`: the dump lists the non-zero results, then counts the non-zero, zero and missing results. Errors are read-fonts' Display text. | `port__tables__kern__corpus_matches_read_fonts`, `port__tables__kern__kern_fonts_match_read_fonts` |

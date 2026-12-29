@@ -339,9 +339,9 @@ safe_to_break_accel_build_extended :: #force_no_inline proc(
 	reserve(&self.wouldbe, wouldbe_start + wouldbe_len)
 	for class in 0 ..< wouldbe_len {
 		word := WOULDBE_NONE
-		entry, err := read_fonts.extended_state_table_entry(machine, START_OF_TEXT, u16(class))
+		entry, err := read_fonts.extended_state_table_entry(machine, i32(START_OF_TEXT), u16(class))
 		if err == nil && !is_actionable(&entry) {
-			word = pack_wouldbe(entry.new_state, can_advance(&entry))
+			word = pack_wouldbe(u16(entry.new_state), can_advance(&entry))
 		}
 		append(&self.wouldbe, word)
 	}
@@ -360,7 +360,7 @@ safe_to_break_accel_build_extended :: #force_no_inline proc(
 				for state in 64 ..< n_rows {
 					entry, entry_err := read_fonts.extended_state_table_entry(
 						machine,
-						u16(state),
+						i32(state),
 						u16(read_fonts.CLASS_END_OF_TEXT),
 					)
 					if entry_err == nil && !is_actionable(&entry) {
@@ -381,6 +381,24 @@ safe_to_break_accel_build_extended :: #force_no_inline proc(
 	)
 }
 
+// The entry of a legacy table for a state and class. The drivers count states
+// from 0, so a transition to a row before the initial state is an error.
+@(private)
+legacy_state_entry :: #force_inline proc(
+	machine: ^read_fonts.State_Table($T),
+	state: u16,
+	class: u8,
+) -> (
+	entry: read_fonts.State_Entry(T),
+	err: read_fonts.Read_Error,
+) {
+	entry = read_fonts.state_table_entry(machine, i32(state), class) or_return
+	if entry.new_state < 0 {
+		return {}, read_fonts.Read_Error_Out_Of_Bounds{}
+	}
+	return entry, nil
+}
+
 // The legacy (`kern` Format1) counterpart of
 // `safe_to_break_accel_build_extended`: one-byte state cells and u8 classes.
 @(private)
@@ -398,9 +416,9 @@ safe_to_break_accel_build_legacy :: #force_no_inline proc(
 	reserve(&self.wouldbe, wouldbe_start + wouldbe_len)
 	for class in 0 ..< wouldbe_len {
 		word := WOULDBE_NONE
-		entry, err := read_fonts.state_table_entry(machine, START_OF_TEXT, u8(class))
+		entry, err := legacy_state_entry(machine, START_OF_TEXT, u8(class))
 		if err == nil && !is_actionable(&entry) {
-			word = pack_wouldbe(entry.new_state, can_advance(&entry))
+			word = pack_wouldbe(u16(entry.new_state), can_advance(&entry))
 		}
 		append(&self.wouldbe, word)
 	}
@@ -413,7 +431,7 @@ safe_to_break_accel_build_legacy :: #force_no_inline proc(
 				tail_start := len(self.eot_tail)
 				resize(&self.eot_tail, tail_start + (n_rows - 64 + 63) / 64)
 				for state in 64 ..< n_rows {
-					entry, entry_err := read_fonts.state_table_entry(machine, u16(state), read_fonts.CLASS_END_OF_TEXT)
+					entry, entry_err := legacy_state_entry(machine, u16(state), read_fonts.CLASS_END_OF_TEXT)
 					if entry_err == nil && !is_actionable(&entry) {
 						ix := state - 64
 						self.eot_tail[tail_start + ix / 64] |= u64(1) << uint(ix % 64)

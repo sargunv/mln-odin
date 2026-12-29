@@ -434,201 +434,201 @@ os2_version_byte_range :: proc(self: ^Os2) -> Range(int) {
 
 os2_x_avg_char_width_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_version_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 os2_us_weight_class_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_x_avg_char_width_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 os2_us_width_class_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_us_weight_class_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 os2_fs_type_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_us_width_class_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 os2_y_subscript_x_size_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_fs_type_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 os2_y_subscript_y_size_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_y_subscript_x_size_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 os2_y_subscript_x_offset_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_y_subscript_y_size_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 os2_y_subscript_y_offset_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_y_subscript_x_offset_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 os2_y_superscript_x_size_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_y_subscript_y_offset_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 os2_y_superscript_y_size_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_y_superscript_x_size_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 os2_y_superscript_x_offset_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_y_superscript_y_size_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 os2_y_superscript_y_offset_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_y_superscript_x_offset_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 os2_y_strikeout_size_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_y_superscript_y_offset_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 os2_y_strikeout_position_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_y_strikeout_size_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 os2_s_family_class_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_y_strikeout_position_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 os2_panose_10_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_s_family_class_byte_range(self).end
-	end := start + usize_saturating_mul(10, size_of(u8))
+	end := usize_saturating_add(start, usize_saturating_mul(10, size_of(u8)))
 	return {start, end}
 }
 
 os2_ul_unicode_range_1_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_panose_10_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 os2_ul_unicode_range_2_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_ul_unicode_range_1_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 os2_ul_unicode_range_3_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_ul_unicode_range_2_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 os2_ul_unicode_range_4_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_ul_unicode_range_3_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 os2_ach_vend_id_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_ul_unicode_range_4_byte_range(self).end
-	return {start, start + size_of(font_types.Tag)}
+	return {start, usize_saturating_add(start, size_of(font_types.Tag))}
 }
 
 os2_fs_selection_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_ach_vend_id_byte_range(self).end
-	return {start, start + size_of(Selection_Flags)}
+	return {start, usize_saturating_add(start, size_of(Selection_Flags))}
 }
 
 os2_us_first_char_index_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_fs_selection_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 os2_us_last_char_index_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_us_first_char_index_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 os2_s_typo_ascender_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_us_last_char_index_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 os2_s_typo_descender_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_s_typo_ascender_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 os2_s_typo_line_gap_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_s_typo_descender_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 os2_us_win_ascent_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_s_typo_line_gap_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 os2_us_win_descent_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_us_win_ascent_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 os2_ul_code_page_range_1_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_us_win_descent_byte_range(self).end
-	end := (start + size_of(u32)) if font_types.u16_compatible(os2_version(self), 1) else start
+	end := usize_saturating_add(start, size_of(u32)) if font_types.u16_compatible(os2_version(self), 1) else start
 	return {start, end}
 }
 
 os2_ul_code_page_range_2_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_ul_code_page_range_1_byte_range(self).end
-	end := (start + size_of(u32)) if font_types.u16_compatible(os2_version(self), 1) else start
+	end := usize_saturating_add(start, size_of(u32)) if font_types.u16_compatible(os2_version(self), 1) else start
 	return {start, end}
 }
 
 os2_sx_height_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_ul_code_page_range_2_byte_range(self).end
-	end := (start + size_of(i16)) if font_types.u16_compatible(os2_version(self), 2) else start
+	end := usize_saturating_add(start, size_of(i16)) if font_types.u16_compatible(os2_version(self), 2) else start
 	return {start, end}
 }
 
 os2_s_cap_height_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_sx_height_byte_range(self).end
-	end := (start + size_of(i16)) if font_types.u16_compatible(os2_version(self), 2) else start
+	end := usize_saturating_add(start, size_of(i16)) if font_types.u16_compatible(os2_version(self), 2) else start
 	return {start, end}
 }
 
 os2_us_default_char_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_s_cap_height_byte_range(self).end
-	end := (start + size_of(u16)) if font_types.u16_compatible(os2_version(self), 2) else start
+	end := usize_saturating_add(start, size_of(u16)) if font_types.u16_compatible(os2_version(self), 2) else start
 	return {start, end}
 }
 
 os2_us_break_char_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_us_default_char_byte_range(self).end
-	end := (start + size_of(u16)) if font_types.u16_compatible(os2_version(self), 2) else start
+	end := usize_saturating_add(start, size_of(u16)) if font_types.u16_compatible(os2_version(self), 2) else start
 	return {start, end}
 }
 
 os2_us_max_context_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_us_break_char_byte_range(self).end
-	end := (start + size_of(u16)) if font_types.u16_compatible(os2_version(self), 2) else start
+	end := usize_saturating_add(start, size_of(u16)) if font_types.u16_compatible(os2_version(self), 2) else start
 	return {start, end}
 }
 
 os2_us_lower_optical_point_size_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_us_max_context_byte_range(self).end
-	end := (start + size_of(u16)) if font_types.u16_compatible(os2_version(self), 5) else start
+	end := usize_saturating_add(start, size_of(u16)) if font_types.u16_compatible(os2_version(self), 5) else start
 	return {start, end}
 }
 
 os2_us_upper_optical_point_size_byte_range :: proc(self: ^Os2) -> Range(int) {
 	start := os2_us_lower_optical_point_size_byte_range(self).end
-	end := (start + size_of(u16)) if font_types.u16_compatible(os2_version(self), 5) else start
+	end := usize_saturating_add(start, size_of(u16)) if font_types.u16_compatible(os2_version(self), 5) else start
 	return {start, end}
 }
 

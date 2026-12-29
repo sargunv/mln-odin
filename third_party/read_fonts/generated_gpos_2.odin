@@ -127,27 +127,27 @@ mark_base_pos_format1_pos_format_byte_range :: proc(self: ^Mark_Base_Pos_Format1
 
 mark_base_pos_format1_mark_coverage_offset_byte_range :: proc(self: ^Mark_Base_Pos_Format1) -> Range(int) {
 	start := mark_base_pos_format1_pos_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 mark_base_pos_format1_base_coverage_offset_byte_range :: proc(self: ^Mark_Base_Pos_Format1) -> Range(int) {
 	start := mark_base_pos_format1_mark_coverage_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 mark_base_pos_format1_mark_class_count_byte_range :: proc(self: ^Mark_Base_Pos_Format1) -> Range(int) {
 	start := mark_base_pos_format1_base_coverage_offset_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 mark_base_pos_format1_mark_array_offset_byte_range :: proc(self: ^Mark_Base_Pos_Format1) -> Range(int) {
 	start := mark_base_pos_format1_mark_class_count_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 mark_base_pos_format1_base_array_offset_byte_range :: proc(self: ^Mark_Base_Pos_Format1) -> Range(int) {
 	start := mark_base_pos_format1_mark_array_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 #assert(MARK_BASE_POS_FORMAT1_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)
@@ -224,7 +224,7 @@ base_array_base_records_byte_range :: proc(self: ^Base_Array) -> Range(int) {
 	base_count := base_array_base_count(self)
 	start := base_array_base_count_byte_range(self).end
 	item_size := compute_size(Base_Record, self.mark_class_count) or_else 0
-	end := start + usize_saturating_mul(try_into_usize(base_count), item_size)
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(base_count), item_size))
 	return {start, end}
 }
 
@@ -434,27 +434,27 @@ mark_lig_pos_format1_pos_format_byte_range :: proc(self: ^Mark_Lig_Pos_Format1) 
 
 mark_lig_pos_format1_mark_coverage_offset_byte_range :: proc(self: ^Mark_Lig_Pos_Format1) -> Range(int) {
 	start := mark_lig_pos_format1_pos_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 mark_lig_pos_format1_ligature_coverage_offset_byte_range :: proc(self: ^Mark_Lig_Pos_Format1) -> Range(int) {
 	start := mark_lig_pos_format1_mark_coverage_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 mark_lig_pos_format1_mark_class_count_byte_range :: proc(self: ^Mark_Lig_Pos_Format1) -> Range(int) {
 	start := mark_lig_pos_format1_ligature_coverage_offset_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 mark_lig_pos_format1_mark_array_offset_byte_range :: proc(self: ^Mark_Lig_Pos_Format1) -> Range(int) {
 	start := mark_lig_pos_format1_mark_class_count_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 mark_lig_pos_format1_ligature_array_offset_byte_range :: proc(self: ^Mark_Lig_Pos_Format1) -> Range(int) {
 	start := mark_lig_pos_format1_mark_array_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 #assert(MARK_LIG_POS_FORMAT1_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)
@@ -543,9 +543,10 @@ ligature_array_ligature_count_byte_range :: proc(self: ^Ligature_Array) -> Range
 ligature_array_ligature_attach_offsets_byte_range :: proc(self: ^Ligature_Array) -> Range(int) {
 	ligature_count := ligature_array_ligature_count(self)
 	start := ligature_array_ligature_count_byte_range(self).end
-	end :=
-		start +
-		usize_saturating_mul(try_into_usize(ligature_count), size_of(font_types.Big_Endian(font_types.Offset16)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(ligature_count), size_of(font_types.Big_Endian(font_types.Offset16))),
+	)
 	return {start, end}
 }
 
@@ -621,7 +622,7 @@ ligature_attach_component_records_byte_range :: proc(self: ^Ligature_Attach) -> 
 	component_count := ligature_attach_component_count(self)
 	start := ligature_attach_component_count_byte_range(self).end
 	item_size := compute_size(Component_Record, self.mark_class_count) or_else 0
-	end := start + usize_saturating_mul(try_into_usize(component_count), item_size)
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(component_count), item_size))
 	return {start, end}
 }
 
@@ -847,27 +848,27 @@ mark_mark_pos_format1_pos_format_byte_range :: proc(self: ^Mark_Mark_Pos_Format1
 
 mark_mark_pos_format1_mark1_coverage_offset_byte_range :: proc(self: ^Mark_Mark_Pos_Format1) -> Range(int) {
 	start := mark_mark_pos_format1_pos_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 mark_mark_pos_format1_mark2_coverage_offset_byte_range :: proc(self: ^Mark_Mark_Pos_Format1) -> Range(int) {
 	start := mark_mark_pos_format1_mark1_coverage_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 mark_mark_pos_format1_mark_class_count_byte_range :: proc(self: ^Mark_Mark_Pos_Format1) -> Range(int) {
 	start := mark_mark_pos_format1_mark2_coverage_offset_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 mark_mark_pos_format1_mark1_array_offset_byte_range :: proc(self: ^Mark_Mark_Pos_Format1) -> Range(int) {
 	start := mark_mark_pos_format1_mark_class_count_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 mark_mark_pos_format1_mark2_array_offset_byte_range :: proc(self: ^Mark_Mark_Pos_Format1) -> Range(int) {
 	start := mark_mark_pos_format1_mark1_array_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 #assert(MARK_MARK_POS_FORMAT1_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)
@@ -944,7 +945,7 @@ mark2_array_mark2_records_byte_range :: proc(self: ^Mark2_Array) -> Range(int) {
 	mark2_count := mark2_array_mark2_count(self)
 	start := mark2_array_mark2_count_byte_range(self).end
 	item_size := compute_size(Mark2_Record, self.mark_class_count) or_else 0
-	end := start + usize_saturating_mul(try_into_usize(mark2_count), item_size)
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(mark2_count), item_size))
 	return {start, end}
 }
 
@@ -1113,12 +1114,12 @@ extension_pos_format1_pos_format_byte_range :: proc(self: ^Extension_Pos_Format1
 
 extension_pos_format1_extension_lookup_type_byte_range :: proc(self: ^Extension_Pos_Format1($T)) -> Range(int) {
 	start := extension_pos_format1_pos_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 extension_pos_format1_extension_offset_byte_range :: proc(self: ^Extension_Pos_Format1($T)) -> Range(int) {
 	start := extension_pos_format1_extension_lookup_type_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 #assert(EXTENSION_POS_FORMAT1_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)
@@ -1307,27 +1308,27 @@ mark_base_pos_format2_pos_format_byte_range :: proc(self: ^Mark_Base_Pos_Format2
 
 mark_base_pos_format2_mark_coverage_offset_byte_range :: proc(self: ^Mark_Base_Pos_Format2) -> Range(int) {
 	start := mark_base_pos_format2_pos_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 mark_base_pos_format2_base_coverage_offset_byte_range :: proc(self: ^Mark_Base_Pos_Format2) -> Range(int) {
 	start := mark_base_pos_format2_mark_coverage_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 mark_base_pos_format2_mark_class_count_byte_range :: proc(self: ^Mark_Base_Pos_Format2) -> Range(int) {
 	start := mark_base_pos_format2_base_coverage_offset_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 mark_base_pos_format2_mark_array_offset_byte_range :: proc(self: ^Mark_Base_Pos_Format2) -> Range(int) {
 	start := mark_base_pos_format2_mark_class_count_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 mark_base_pos_format2_base_array_offset_byte_range :: proc(self: ^Mark_Base_Pos_Format2) -> Range(int) {
 	start := mark_base_pos_format2_mark_array_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 base_array2_min_byte_range :: proc(self: ^Base_Array2) -> Range(int) {
@@ -1393,7 +1394,10 @@ base_array2_base_records_byte_range :: proc(self: ^Base_Array2) -> Range(int) {
 	base_count := base_array2_base_count(self)
 	start := base_array2_base_count_byte_range(self).end
 	item_size := compute_size(Base_Record2, self.mark_class_count) or_else 0
-	end := start + usize_saturating_mul(try_into_usize(font_types.uint24_to_u32(base_count)), item_size)
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(font_types.uint24_to_u32(base_count)), item_size),
+	)
 	return {start, end}
 }
 
@@ -1603,27 +1607,27 @@ mark_lig_pos_format2_pos_format_byte_range :: proc(self: ^Mark_Lig_Pos_Format2) 
 
 mark_lig_pos_format2_mark_coverage_offset_byte_range :: proc(self: ^Mark_Lig_Pos_Format2) -> Range(int) {
 	start := mark_lig_pos_format2_pos_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 mark_lig_pos_format2_ligature_coverage_offset_byte_range :: proc(self: ^Mark_Lig_Pos_Format2) -> Range(int) {
 	start := mark_lig_pos_format2_mark_coverage_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 mark_lig_pos_format2_mark_class_count_byte_range :: proc(self: ^Mark_Lig_Pos_Format2) -> Range(int) {
 	start := mark_lig_pos_format2_ligature_coverage_offset_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 mark_lig_pos_format2_mark_array_offset_byte_range :: proc(self: ^Mark_Lig_Pos_Format2) -> Range(int) {
 	start := mark_lig_pos_format2_mark_class_count_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 mark_lig_pos_format2_ligature_array_offset_byte_range :: proc(self: ^Mark_Lig_Pos_Format2) -> Range(int) {
 	start := mark_lig_pos_format2_mark_array_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 ligature_array2_min_byte_range :: proc(self: ^Ligature_Array2) -> Range(int) {
@@ -1703,12 +1707,13 @@ ligature_array2_ligature_count_byte_range :: proc(self: ^Ligature_Array2) -> Ran
 ligature_array2_ligature_attach_offsets_byte_range :: proc(self: ^Ligature_Array2) -> Range(int) {
 	ligature_count := ligature_array2_ligature_count(self)
 	start := ligature_array2_ligature_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(font_types.uint24_to_u32(ligature_count)),
 			size_of(font_types.Big_Endian(font_types.Offset24)),
-		)
+		),
+	)
 	return {start, end}
 }
 
@@ -1784,7 +1789,7 @@ ligature_attach2_component_records_byte_range :: proc(self: ^Ligature_Attach2) -
 	component_count := ligature_attach2_component_count(self)
 	start := ligature_attach2_component_count_byte_range(self).end
 	item_size := compute_size(Component_Record2, self.mark_class_count) or_else 0
-	end := start + usize_saturating_mul(try_into_usize(component_count), item_size)
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(component_count), item_size))
 	return {start, end}
 }
 
@@ -2010,27 +2015,27 @@ mark_mark_pos_format2_pos_format_byte_range :: proc(self: ^Mark_Mark_Pos_Format2
 
 mark_mark_pos_format2_mark1_coverage_offset_byte_range :: proc(self: ^Mark_Mark_Pos_Format2) -> Range(int) {
 	start := mark_mark_pos_format2_pos_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 mark_mark_pos_format2_mark2_coverage_offset_byte_range :: proc(self: ^Mark_Mark_Pos_Format2) -> Range(int) {
 	start := mark_mark_pos_format2_mark1_coverage_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 mark_mark_pos_format2_mark_class_count_byte_range :: proc(self: ^Mark_Mark_Pos_Format2) -> Range(int) {
 	start := mark_mark_pos_format2_mark2_coverage_offset_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 mark_mark_pos_format2_mark1_array_offset_byte_range :: proc(self: ^Mark_Mark_Pos_Format2) -> Range(int) {
 	start := mark_mark_pos_format2_mark_class_count_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 mark_mark_pos_format2_mark2_array_offset_byte_range :: proc(self: ^Mark_Mark_Pos_Format2) -> Range(int) {
 	start := mark_mark_pos_format2_mark1_array_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 mark2_array2_min_byte_range :: proc(self: ^Mark2_Array2) -> Range(int) {
@@ -2096,7 +2101,7 @@ mark2_array2_mark2_records_byte_range :: proc(self: ^Mark2_Array2) -> Range(int)
 	mark2_count := mark2_array2_mark2_count(self)
 	start := mark2_array2_mark2_count_byte_range(self).end
 	item_size := compute_size(Mark2_Record2, self.mark_class_count) or_else 0
-	end := start + usize_saturating_mul(try_into_usize(mark2_count), item_size)
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(mark2_count), item_size))
 	return {start, end}
 }
 
@@ -2242,7 +2247,10 @@ mark_array2_mark_count_byte_range :: proc(self: ^Mark_Array2) -> Range(int) {
 mark_array2_mark_records_byte_range :: proc(self: ^Mark_Array2) -> Range(int) {
 	mark_count := mark_array2_mark_count(self)
 	start := mark_array2_mark_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(font_types.uint24_to_u32(mark_count)), size_of(Mark_Record2))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(font_types.uint24_to_u32(mark_count)), size_of(Mark_Record2)),
+	)
 	return {start, end}
 }
 

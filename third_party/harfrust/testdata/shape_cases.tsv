@@ -87,7 +87,7 @@ thai-sara-am	ayuthaya	400	0	ltr	Thai	-	e19 e49 e33 20 e01 e48 e33 20 e1b e31 e48
 lao	lao-sangam	400	0	ltr	Laoo	-	eaa eb0 e9a eb2 e8d e94 eb5 20 e99 ec9 eb3	sha256:97c9f5d5883926cdda9f01dd49a0ab509666f73a566466a886cdfc3fe51a53d5
 bengali	kohinoor-bangla	400	0	ltr	Beng	-	9ac 9be 982 9b2 9be 20 9ad 9be 9b7 9be 20 995 9cd 9b7 20 9b0 9cd 995	sha256:207455a8979fd28f1b76761c198f722a4054f7fc75dfb1b6fee4b438485f9e38
 tamil	tamil-sangam	400	0	ltr	Taml	-	ba4 bae bbf bb4 bcd 20 b95 bca 20 b95 bcb 20 b95 bcd bb7	sha256:327bc2a416206510cfe4fe5f1eb2e5c063217fa7fa78cb00f63699c0e0b278b2
-malayalam	malayalam-sangam	400	0	ltr	Mlym	-	d2e d32 d2f d3e d33 d02 20 d15 d4d d15 20 d28 d4d 200d	sha256:921a7e9a73d9449894f39ae9640ee894045ef4bbcc4e5a6ca3c893c71e1e6b07
+malayalam	malayalam-sangam	400	0	ltr	Mlym	-	d2e d32 d2f d3e d33 d02 20 d15 d4d d15 20 d28 d4d 200d	sha256:c1599a3d54b101cc4c0604bc4b7184ed05fd5176db1559f811bd9a9ff6d49742
 sinhala	sinhala-sangam	400	0	ltr	Sinh	-	dc3 dd2 d82 dc4 dbd 20 dc1 dca 200d dbb dd3	sha256:1169e581bca52a3614c1ada326503d6eed575a358e99c376d3f74446d32ab63a
 myanmar-system	noto-myanmar	400	0	ltr	Mymr	-	1019 103c 1014 103a 1019 102c 1005 102c 20 1000 103b 103d 1014 103a 102f 1015 103a	sha256:83eed76f54647528e0be23ec0b2fc3847255b5e0713490fb33f0a7256df41d28
 javanese	noto-javanese	400	0	ltr	Java	-	a9b2 a98f a9c0 a9b1 a9ab a997 a9ae	sha256:c38c3b009bea467946fa169c0133c22e4271003dd416468cfd9445ae93a6acc4

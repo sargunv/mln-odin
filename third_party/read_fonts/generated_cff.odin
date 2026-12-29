@@ -84,29 +84,32 @@ cff_header_major_byte_range :: proc(self: ^Cff_Header) -> Range(int) {
 
 cff_header_minor_byte_range :: proc(self: ^Cff_Header) -> Range(int) {
 	start := cff_header_major_byte_range(self).end
-	return {start, start + size_of(u8)}
+	return {start, usize_saturating_add(start, size_of(u8))}
 }
 
 cff_header_hdr_size_byte_range :: proc(self: ^Cff_Header) -> Range(int) {
 	start := cff_header_minor_byte_range(self).end
-	return {start, start + size_of(u8)}
+	return {start, usize_saturating_add(start, size_of(u8))}
 }
 
 cff_header_off_size_byte_range :: proc(self: ^Cff_Header) -> Range(int) {
 	start := cff_header_hdr_size_byte_range(self).end
-	return {start, start + size_of(u8)}
+	return {start, usize_saturating_add(start, size_of(u8))}
 }
 
 cff_header__padding_byte_range :: proc(self: ^Cff_Header) -> Range(int) {
 	hdr_size := cff_header_hdr_size(self)
 	start := cff_header_off_size_byte_range(self).end
-	end := start + usize_saturating_mul(transforms_subtract(hdr_size, 4), size_of(u8))
+	end := usize_saturating_add(start, usize_saturating_mul(transforms_subtract(hdr_size, 4), size_of(u8)))
 	return {start, end}
 }
 
 cff_header_trailing_data_byte_range :: proc(self: ^Cff_Header) -> Range(int) {
 	start := cff_header__padding_byte_range(self).end
-	end := start + usize_saturating_sub(len(cff_header_offset_data(self).bytes), start) / size_of(u8) * size_of(u8)
+	end := usize_saturating_add(
+		start,
+		usize_saturating_sub(len(cff_header_offset_data(self).bytes), start) / size_of(u8) * size_of(u8),
+	)
 	return {start, end}
 }
 
@@ -179,20 +182,23 @@ v1_index_count_byte_range :: proc(self: ^V1_Index) -> Range(int) {
 
 v1_index_off_size_byte_range :: proc(self: ^V1_Index) -> Range(int) {
 	start := v1_index_count_byte_range(self).end
-	return {start, start + size_of(u8)}
+	return {start, usize_saturating_add(start, size_of(u8))}
 }
 
 v1_index_offsets_byte_range :: proc(self: ^V1_Index) -> Range(int) {
 	count := v1_index_count(self)
 	off_size := v1_index_off_size(self)
 	start := v1_index_off_size_byte_range(self).end
-	end := start + usize_saturating_mul(transforms_add_multiply(count, 1, off_size), size_of(u8))
+	end := usize_saturating_add(start, usize_saturating_mul(transforms_add_multiply(count, 1, off_size), size_of(u8)))
 	return {start, end}
 }
 
 v1_index_data_byte_range :: proc(self: ^V1_Index) -> Range(int) {
 	start := v1_index_offsets_byte_range(self).end
-	end := start + usize_saturating_sub(len(v1_index_offset_data(self).bytes), start) / size_of(u8) * size_of(u8)
+	end := usize_saturating_add(
+		start,
+		usize_saturating_sub(len(v1_index_offset_data(self).bytes), start) / size_of(u8) * size_of(u8),
+	)
 	return {start, end}
 }
 
@@ -300,8 +306,10 @@ fd_select_format0_format_byte_range :: proc(self: ^Fd_Select_Format0) -> Range(i
 
 fd_select_format0_fds_byte_range :: proc(self: ^Fd_Select_Format0) -> Range(int) {
 	start := fd_select_format0_format_byte_range(self).end
-	end :=
-		start + usize_saturating_sub(len(fd_select_format0_offset_data(self).bytes), start) / size_of(u8) * size_of(u8)
+	end := usize_saturating_add(
+		start,
+		usize_saturating_sub(len(fd_select_format0_offset_data(self).bytes), start) / size_of(u8) * size_of(u8),
+	)
 	return {start, end}
 }
 
@@ -376,19 +384,19 @@ fd_select_format3_format_byte_range :: proc(self: ^Fd_Select_Format3) -> Range(i
 
 fd_select_format3_n_ranges_byte_range :: proc(self: ^Fd_Select_Format3) -> Range(int) {
 	start := fd_select_format3_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 fd_select_format3_ranges_byte_range :: proc(self: ^Fd_Select_Format3) -> Range(int) {
 	n_ranges := fd_select_format3_n_ranges(self)
 	start := fd_select_format3_n_ranges_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(n_ranges), size_of(Fd_Select_Range3))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(n_ranges), size_of(Fd_Select_Range3)))
 	return {start, end}
 }
 
 fd_select_format3_sentinel_byte_range :: proc(self: ^Fd_Select_Format3) -> Range(int) {
 	start := fd_select_format3_ranges_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 // Range struct for FdSelect format 3.
@@ -477,19 +485,19 @@ fd_select_format4_format_byte_range :: proc(self: ^Fd_Select_Format4) -> Range(i
 
 fd_select_format4_n_ranges_byte_range :: proc(self: ^Fd_Select_Format4) -> Range(int) {
 	start := fd_select_format4_format_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 fd_select_format4_ranges_byte_range :: proc(self: ^Fd_Select_Format4) -> Range(int) {
 	n_ranges := fd_select_format4_n_ranges(self)
 	start := fd_select_format4_n_ranges_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(n_ranges), size_of(Fd_Select_Range4))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(n_ranges), size_of(Fd_Select_Range4)))
 	return {start, end}
 }
 
 fd_select_format4_sentinel_byte_range :: proc(self: ^Fd_Select_Format4) -> Range(int) {
 	start := fd_select_format4_ranges_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 // Range struct for FdSelect format 4.
@@ -595,8 +603,10 @@ charset_format0_format_byte_range :: proc(self: ^Charset_Format0) -> Range(int) 
 
 charset_format0_glyph_byte_range :: proc(self: ^Charset_Format0) -> Range(int) {
 	start := charset_format0_format_byte_range(self).end
-	end :=
-		start + usize_saturating_sub(len(charset_format0_offset_data(self).bytes), start) / size_of(u16) * size_of(u16)
+	end := usize_saturating_add(
+		start,
+		usize_saturating_sub(len(charset_format0_offset_data(self).bytes), start) / size_of(u16) * size_of(u16),
+	)
 	return {start, end}
 }
 
@@ -650,11 +660,12 @@ charset_format1_format_byte_range :: proc(self: ^Charset_Format1) -> Range(int) 
 
 charset_format1_ranges_byte_range :: proc(self: ^Charset_Format1) -> Range(int) {
 	start := charset_format1_format_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_sub(len(charset_format1_offset_data(self).bytes), start) /
-			size_of(Charset_Range1) *
-			size_of(Charset_Range1)
+		size_of(Charset_Range1) *
+		size_of(Charset_Range1),
+	)
 	return {start, end}
 }
 
@@ -720,11 +731,12 @@ charset_format2_format_byte_range :: proc(self: ^Charset_Format2) -> Range(int) 
 
 charset_format2_ranges_byte_range :: proc(self: ^Charset_Format2) -> Range(int) {
 	start := charset_format2_format_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_sub(len(charset_format2_offset_data(self).bytes), start) /
-			size_of(Charset_Range2) *
-			size_of(Charset_Range2)
+		size_of(Charset_Range2) *
+		size_of(Charset_Range2),
+	)
 	return {start, end}
 }
 

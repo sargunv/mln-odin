@@ -61,8 +61,8 @@ at 11469 scalars 0 []
   rsb hash e4bc4fd9252be94f [none,none]
 plain advance 0 lsb 0 rsb 0
 VVAR: An offset was out of bounds
-MVAR version 1.0 record_size 6 count 2 store_offset 0 store none min 0..28
-records [hasc:0:0,hdsc:0:1]
+MVAR version 1.0 record_size 6 count 2 store_offset 0 store none min 0..12
+records []
 at  instance none 
 at  instance none 
 at  instance none 

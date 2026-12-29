@@ -167,6 +167,8 @@ glyph_metrics_h_advance :: proc(self: ^Glyph_Metrics, glyph: font_types.Glyph_Id
 // `hmtx` contains whole units and variations can add a fraction, so the
 // result may not be a whole number. A varied advance below zero is
 // clamped to zero before scaling. The caller decides how to round it.
+// Type 1 charstring advances retain their sign, including after applying
+// the font dictionary's matrix.
 glyph_metrics_h_advance_exact :: proc(self: ^Glyph_Metrics, glyph: font_types.Glyph_Id) -> font_types.F48_Dot16 {
 	glyphs := [1]font_types.Glyph_Id{glyph}
 	width := [1]font_types.F48_Dot16{font_types.F48_DOT16_ZERO}
@@ -1205,20 +1207,6 @@ glyph_metrics_h_advance_batched_standalone_cff :: #force_no_inline proc(
 	}
 }
 
-// The width is all that is wanted, so the outline is discarded.
-@(private = "file")
-Width_Only :: struct {
-	command_sink: Command_Sink,
-}
-
-@(private = "file", rodata)
-width_only_vtable := Command_Sink_VTable {
-	move_to = proc(sink: ^Command_Sink, _x, _y: font_types.Fixed) {},
-	line_to = proc(sink: ^Command_Sink, _x, _y: font_types.Fixed) {},
-	curve_to = proc(sink: ^Command_Sink, _cx0, _cy0, _cx1, _cy1, _x, _y: font_types.Fixed) {},
-	close = proc(sink: ^Command_Sink) {},
-}
-
 // The Type 1 half of `glyph_metrics_h_advance_batched`.
 //
 // A Type 1 charstring states its own width, so reading one means
@@ -1233,24 +1221,17 @@ glyph_metrics_h_advance_batched_type1 :: #force_no_inline proc(
 	next: proc(glyphs: ^I) -> (glyph: font_types.Glyph_Id, out: ^V, ok: bool),
 	data: D,
 ) {
-	// A charstring states its width in its own space, which the font
-	// matrix maps to design units. No size is applied: that is the
-	// caller's to do.
-	transform := type1_font_transform(font.font, nil)
+	// Width evaluation applies the glyph's own font dictionary matrix.
 	it := glyphs
 	for gid, out in next(&it) {
 		// A charstring states its width before it draws anything, so one
 		// that states none is malformed and measures as nothing.
 		width := font_types.F48_DOT16_ZERO
-		sink := Width_Only {
-			command_sink = {vtable = &width_only_vtable},
-		}
-		if stated, err := type1_instance_evaluate_charstring(font, gid, &sink.command_sink); err == .None {
+		if stated, err := type1_instance_evaluate_width(font, gid); err == .None {
 			if w, ok := stated.?; ok {
-				width = font_types.fixed_to_f48dot16(ps_transform_h_metric(&transform, w))
+				width = font_types.fixed_to_f48dot16(w)
 			}
 		}
-		width = max(width, font_types.F48_DOT16_ZERO)
 		out^ = convert(width, data)
 	}
 }

@@ -148,47 +148,48 @@ post_version_byte_range :: proc(self: ^Post) -> Range(int) {
 
 post_italic_angle_byte_range :: proc(self: ^Post) -> Range(int) {
 	start := post_version_byte_range(self).end
-	return {start, start + size_of(font_types.Fixed)}
+	return {start, usize_saturating_add(start, size_of(font_types.Fixed))}
 }
 
 post_underline_position_byte_range :: proc(self: ^Post) -> Range(int) {
 	start := post_italic_angle_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 post_underline_thickness_byte_range :: proc(self: ^Post) -> Range(int) {
 	start := post_underline_position_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 post_is_fixed_pitch_byte_range :: proc(self: ^Post) -> Range(int) {
 	start := post_underline_thickness_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 post_min_mem_type42_byte_range :: proc(self: ^Post) -> Range(int) {
 	start := post_is_fixed_pitch_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 post_max_mem_type42_byte_range :: proc(self: ^Post) -> Range(int) {
 	start := post_min_mem_type42_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 post_min_mem_type1_byte_range :: proc(self: ^Post) -> Range(int) {
 	start := post_max_mem_type42_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 post_max_mem_type1_byte_range :: proc(self: ^Post) -> Range(int) {
 	start := post_min_mem_type1_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 post_num_glyphs_byte_range :: proc(self: ^Post) -> Range(int) {
 	start := post_max_mem_type1_byte_range(self).end
-	end := (start + size_of(u16)) if font_types.version16_dot16_compatible_tuple2(post_version(self), 2, 0) else start
+	end :=
+		usize_saturating_add(start, size_of(u16)) if font_types.version16_dot16_compatible_tuple2(post_version(self), 2, 0) else start
 	return {start, end}
 }
 
@@ -196,14 +197,14 @@ post_glyph_name_index_byte_range :: proc(self: ^Post) -> Range(int) {
 	num_glyphs := post_num_glyphs(self) or_else 0
 	start := post_num_glyphs_byte_range(self).end
 	end :=
-		(start + usize_saturating_mul(try_into_usize(num_glyphs), size_of(u16))) if font_types.version16_dot16_compatible_tuple2(post_version(self), 2, 0) else start
+		usize_saturating_add(start, usize_saturating_mul(try_into_usize(num_glyphs), size_of(u16))) if font_types.version16_dot16_compatible_tuple2(post_version(self), 2, 0) else start
 	return {start, end}
 }
 
 post_string_data_byte_range :: proc(self: ^Post) -> Range(int) {
 	start := post_glyph_name_index_byte_range(self).end
 	end :=
-		(start + usize_saturating_sub(len(post_offset_data(self).bytes), start)) if font_types.version16_dot16_compatible_tuple2(post_version(self), 2, 0) else start
+		usize_saturating_add(start, usize_saturating_sub(len(post_offset_data(self).bytes), start)) if font_types.version16_dot16_compatible_tuple2(post_version(self), 2, 0) else start
 	return {start, end}
 }
 

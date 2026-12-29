@@ -8,7 +8,7 @@ hebrew-sf	sf-hebrew	rtl	Hebr	-	6	591-5c7,5d0-5ea,20-20	12	50	ea6fc060a8495ce5 c8
 devanagari	noto-sans-devanagari.ttf	ltr	Deva	-	7	900-97f,200c-200d,25cc-25cc	12	50	c318ecc658d3aaeb ced4f6f48b82a604 544f9629fb21c2ae 03a004eadfa284cf
 bengali-range	noto-sans-devanagari.ttf	ltr	Beng	-	8	980-9ff,200c-200d	12	50	fc835d821ce25779 07cdd4a735302b6f 772181b8c2f03967 32082416087570b8
 bengali-kohinoor	kohinoor-bangla	ltr	Beng	-	9	980-9ff,200c-200d	12	50	4d9768a6ca59fdb0 fa1581c4c13e1b0d 28c0e59c0e26f403 598c8bf48e182b52
-malayalam-range	malayalam-sangam	ltr	Mlym	-	10	d00-d7f,200c-200d	12	50	40b974aade28d196 9c333776d4c90994 0eae8198ceff5131 28519993e0235c1f
+malayalam-range	malayalam-sangam	ltr	Mlym	-	10	d00-d7f,200c-200d	12	50	abbf569d8e2e6495 029166842313f08a 5eb6bde1356d0ab0 8179e291504bf410
 tamil	tamil-sangam	ltr	Taml	-	11	b80-bff	12	50	8fdd1a30b6e1d77d 906b1dc4133cd68b 2d2d4420fd79da97 0a985dc3f0241ad2
 khmer	khmer.ttf	ltr	Khmr	-	12	1780-17ff,200c-200d	12	50	a412eaf262f51504 23b504a051d7b0fa 91485a523a37e6b1 899a3255f3a41b02
 khmer-noto	noto-sans-khmer.ttf	ltr	Khmr	-	13	1780-17ff,200c-200d	12	50	0d6cf4536f6226db bd8ee08513b689b2 a58a9a1ba241ca82 df948aca1dfe6979

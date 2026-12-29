@@ -7,6 +7,9 @@ read, and synthesized edge cases.
 `port__tables__axis_tables_match_read_fonts` (`../../tables_fvar_test.odin`)
 builds the same text through this package and compares it exactly.
 
+read-fonts 0.47.0, which steps through MVAR's records by the size the table
+states, wrote the MVAR parts of `synth-axes-*.ttf.axes.txt`.
+
 ## Files
 
 | File | What it holds |

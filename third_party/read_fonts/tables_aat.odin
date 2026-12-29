@@ -276,7 +276,11 @@ No_Payload :: struct {}
 // Entry in an (extended) state table.
 State_Entry :: struct($T: typeid) {
 	// Index of the next state.
-	new_state: u16,
+	//
+	// Signed because legacy ('kern'/'mort') state tables number the rows before the
+	// initial state negatively (Apple's pre-initial-state layout); extended tables only
+	// ever resolve to non-negative indices.
+	new_state: i32,
 	// Flag values are table specific.
 	flags:     u16,
 	// Payload is table specific.
@@ -293,7 +297,10 @@ state_entry_read_with_args :: proc(
 	err: Read_Error,
 ) {
 	cursor := font_data_cursor(data)
-	new_state := cursor_read(&cursor, u16) or_return
+	// The field in the font is an unsigned 16-bit value (a byte offset for legacy
+	// tables, a state index for extended ones); `state_table_entry` resolves it to the
+	// signed state index that consumers read.
+	new_state := i32(cursor_read(&cursor, u16) or_return)
 	flags := cursor_read(&cursor, u16) or_return
 	remaining := require_in_bounds(cursor_remaining(cursor)) or_return
 	payload: P
@@ -353,7 +360,7 @@ state_table_class :: proc(self: ^State_Table($T), glyph_id: font_types.Glyph_Id1
 // Returns the entry for the given state and class.
 state_table_entry :: #force_inline proc(
 	self: ^State_Table($T),
-	state: u16,
+	state: i32,
 	class: u8,
 ) -> (
 	entry: State_Entry(T),
@@ -363,34 +370,44 @@ state_table_entry :: #force_inline proc(
 	if class >= self.n_classes {
 		class = int(CLASS_OUT_OF_BOUNDS)
 	}
-	state_ix := int(state) * self.n_classes + class
-	if state_ix >= len(self.state_array) {
-		return {}, Read_Error_Out_Of_Bounds{}
+	// `state` may be negative: legacy state arrays number the rows before the
+	// state array's offset negatively (Apple's pre-initial-state layout). The
+	// non-negative rows lie in the forward `state_array` slice (the hot path);
+	// negative rows are read from the table's base so the bytes before the slice are
+	// reachable, still bounds-checked.
+	entry_ix: int
+	if state >= 0 {
+		state_ix := int(state) * self.n_classes + class
+		if state_ix >= len(self.state_array) {
+			return {}, Read_Error_Out_Of_Bounds{}
+		}
+		entry_ix = int(self.state_array[state_ix])
+	} else {
+		cell := i64(u32(state_header_state_array_offset(&self.header))) + i64(state) * i64(self.n_classes) + i64(class)
+		bytes := state_header_offset_data(&self.header).bytes
+		if cell < 0 || cell >= i64(len(bytes)) {
+			return {}, Read_Error_Out_Of_Bounds{}
+		}
+		entry_ix = int(bytes[cell])
 	}
-	entry_ix := int(self.state_array[state_ix])
 	entry_offset := entry_ix * state_entry_raw_byte_len(T)
 	if entry_offset > len(self.entry_table) {
 		return {}, Read_Error_Out_Of_Bounds{}
 	}
 	entry_data := self.entry_table[entry_offset:]
 	entry = font_read_read(State_Entry(T), Font_Data{entry_data}) or_return
-	// For legacy state tables, the newState is a byte offset into
-	// the state array. Convert this to an index for consistency.
+	// For legacy state tables, the newState is a byte offset into the
+	// state array. Convert it to a (possibly negative) state index.
 	offset := i32(u32(state_header_state_array_offset(&self.header)))
-	diff := i32(entry.new_state) - offset
-	new_state: i32
+	diff := entry.new_state - offset
 	if diff >= 0 {
 		// Multiply by the precomputed reciprocal instead of dividing;
 		// exact for all dividends below 2^16, and this is the per-
 		// transition hot path of legacy state machines.
-		new_state = i32((u64(diff) * self.n_classes_magic) >> 32)
+		entry.new_state = i32((u64(diff) * self.n_classes_magic) >> 32)
 	} else {
-		new_state = diff / i32(self.n_classes)
+		entry.new_state = diff / i32(self.n_classes)
 	}
-	if new_state < 0 || new_state > i32(max(u16)) {
-		return {}, Read_Error_Out_Of_Bounds{}
-	}
-	entry.new_state = u16(new_state)
 	return entry, nil
 }
 
@@ -539,7 +556,7 @@ extended_state_table_class :: #force_inline proc(
 // Returns the entry for the given state and class.
 extended_state_table_entry :: #force_inline proc(
 	self: ^Extended_State_Table($T),
-	state: u16,
+	state: i32,
 	class: u16,
 ) -> (
 	entry: State_Entry(T),
@@ -548,6 +565,11 @@ extended_state_table_entry :: #force_inline proc(
 	class := int(class)
 	if class >= self.n_classes {
 		class = int(CLASS_OUT_OF_BOUNDS)
+	}
+	// Extended tables never resolve to a negative state; a negative here
+	// is out of range rather than a pre-initial row.
+	if state < 0 {
+		return {}, Read_Error_Out_Of_Bounds{}
 	}
 	state_ix := int(state) * self.n_classes + class
 	if state_ix < 0 || state_ix >= len(self.state_array) {

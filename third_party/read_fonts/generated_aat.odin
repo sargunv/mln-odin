@@ -188,7 +188,10 @@ lookup0_format_byte_range :: proc(self: ^Lookup0) -> Range(int) {
 
 lookup0_values_data_byte_range :: proc(self: ^Lookup0) -> Range(int) {
 	start := lookup0_format_byte_range(self).end
-	end := start + usize_saturating_sub(len(lookup0_offset_data(self).bytes), start) / size_of(u8) * size_of(u8)
+	end := usize_saturating_add(
+		start,
+		usize_saturating_sub(len(lookup0_offset_data(self).bytes), start) / size_of(u8) * size_of(u8),
+	)
 	return {start, end}
 }
 
@@ -288,34 +291,37 @@ lookup2_format_byte_range :: proc(self: ^Lookup2) -> Range(int) {
 
 lookup2_unit_size_byte_range :: proc(self: ^Lookup2) -> Range(int) {
 	start := lookup2_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 lookup2_n_units_byte_range :: proc(self: ^Lookup2) -> Range(int) {
 	start := lookup2_unit_size_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 lookup2_search_range_byte_range :: proc(self: ^Lookup2) -> Range(int) {
 	start := lookup2_n_units_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 lookup2_entry_selector_byte_range :: proc(self: ^Lookup2) -> Range(int) {
 	start := lookup2_search_range_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 lookup2_range_shift_byte_range :: proc(self: ^Lookup2) -> Range(int) {
 	start := lookup2_entry_selector_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 lookup2_segments_data_byte_range :: proc(self: ^Lookup2) -> Range(int) {
 	unit_size := lookup2_unit_size(self)
 	n_units := lookup2_n_units(self)
 	start := lookup2_range_shift_byte_range(self).end
-	end := start + usize_saturating_mul(transforms_add_multiply(unit_size, 0, n_units), size_of(u8))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(transforms_add_multiply(unit_size, 0, n_units), size_of(u8)),
+	)
 	return {start, end}
 }
 
@@ -413,33 +419,33 @@ lookup4_format_byte_range :: proc(self: ^Lookup4) -> Range(int) {
 
 lookup4_unit_size_byte_range :: proc(self: ^Lookup4) -> Range(int) {
 	start := lookup4_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 lookup4_n_units_byte_range :: proc(self: ^Lookup4) -> Range(int) {
 	start := lookup4_unit_size_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 lookup4_search_range_byte_range :: proc(self: ^Lookup4) -> Range(int) {
 	start := lookup4_n_units_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 lookup4_entry_selector_byte_range :: proc(self: ^Lookup4) -> Range(int) {
 	start := lookup4_search_range_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 lookup4_range_shift_byte_range :: proc(self: ^Lookup4) -> Range(int) {
 	start := lookup4_entry_selector_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 lookup4_segments_byte_range :: proc(self: ^Lookup4) -> Range(int) {
 	n_units := lookup4_n_units(self)
 	start := lookup4_range_shift_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(n_units), size_of(Lookup_Segment4))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(n_units), size_of(Lookup_Segment4)))
 	return {start, end}
 }
 
@@ -564,34 +570,37 @@ lookup6_format_byte_range :: proc(self: ^Lookup6) -> Range(int) {
 
 lookup6_unit_size_byte_range :: proc(self: ^Lookup6) -> Range(int) {
 	start := lookup6_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 lookup6_n_units_byte_range :: proc(self: ^Lookup6) -> Range(int) {
 	start := lookup6_unit_size_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 lookup6_search_range_byte_range :: proc(self: ^Lookup6) -> Range(int) {
 	start := lookup6_n_units_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 lookup6_entry_selector_byte_range :: proc(self: ^Lookup6) -> Range(int) {
 	start := lookup6_search_range_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 lookup6_range_shift_byte_range :: proc(self: ^Lookup6) -> Range(int) {
 	start := lookup6_entry_selector_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 lookup6_entries_data_byte_range :: proc(self: ^Lookup6) -> Range(int) {
 	unit_size := lookup6_unit_size(self)
 	n_units := lookup6_n_units(self)
 	start := lookup6_range_shift_byte_range(self).end
-	end := start + usize_saturating_mul(transforms_add_multiply(unit_size, 0, n_units), size_of(u8))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(transforms_add_multiply(unit_size, 0, n_units), size_of(u8)),
+	)
 	return {start, end}
 }
 
@@ -672,18 +681,21 @@ lookup8_format_byte_range :: proc(self: ^Lookup8) -> Range(int) {
 
 lookup8_first_glyph_byte_range :: proc(self: ^Lookup8) -> Range(int) {
 	start := lookup8_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 lookup8_glyph_count_byte_range :: proc(self: ^Lookup8) -> Range(int) {
 	start := lookup8_first_glyph_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 lookup8_value_array_byte_range :: proc(self: ^Lookup8) -> Range(int) {
 	glyph_count := lookup8_glyph_count(self)
 	start := lookup8_glyph_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(glyph_count), size_of(font_types.Big_Endian(u16)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(glyph_count), size_of(font_types.Big_Endian(u16))),
+	)
 	return {start, end}
 }
 
@@ -771,24 +783,27 @@ lookup10_format_byte_range :: proc(self: ^Lookup10) -> Range(int) {
 
 lookup10_unit_size_byte_range :: proc(self: ^Lookup10) -> Range(int) {
 	start := lookup10_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 lookup10_first_glyph_byte_range :: proc(self: ^Lookup10) -> Range(int) {
 	start := lookup10_unit_size_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 lookup10_glyph_count_byte_range :: proc(self: ^Lookup10) -> Range(int) {
 	start := lookup10_first_glyph_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 lookup10_values_data_byte_range :: proc(self: ^Lookup10) -> Range(int) {
 	glyph_count := lookup10_glyph_count(self)
 	unit_size := lookup10_unit_size(self)
 	start := lookup10_glyph_count_byte_range(self).end
-	end := start + usize_saturating_mul(transforms_add_multiply(glyph_count, 0, unit_size), size_of(u8))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(transforms_add_multiply(glyph_count, 0, unit_size), size_of(u8)),
+	)
 	return {start, end}
 }
 
@@ -929,13 +944,13 @@ class_subtable_first_glyph_byte_range :: proc(self: ^Class_Subtable) -> Range(in
 
 class_subtable_n_glyphs_byte_range :: proc(self: ^Class_Subtable) -> Range(int) {
 	start := class_subtable_first_glyph_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 class_subtable_class_array_byte_range :: proc(self: ^Class_Subtable) -> Range(int) {
 	n_glyphs := class_subtable_n_glyphs(self)
 	start := class_subtable_n_glyphs_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(n_glyphs), size_of(u8))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(n_glyphs), size_of(u8)))
 	return {start, end}
 }
 
@@ -980,7 +995,10 @@ raw_bytes_data :: proc(self: ^Raw_Bytes) -> []u8 {
 
 raw_bytes_data_byte_range :: proc(self: ^Raw_Bytes) -> Range(int) {
 	start := 0
-	end := start + usize_saturating_sub(len(raw_bytes_offset_data(self).bytes), start) / size_of(u8) * size_of(u8)
+	end := usize_saturating_add(
+		start,
+		usize_saturating_sub(len(raw_bytes_offset_data(self).bytes), start) / size_of(u8) * size_of(u8),
+	)
 	return {start, end}
 }
 
@@ -1103,11 +1121,12 @@ raw_words_data :: proc(self: ^Raw_Words) -> []font_types.Big_Endian(u16) {
 
 raw_words_data_byte_range :: proc(self: ^Raw_Words) -> Range(int) {
 	start := 0
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_sub(len(raw_words_offset_data(self).bytes), start) /
-			size_of(font_types.Big_Endian(u16)) *
-			size_of(font_types.Big_Endian(u16))
+		size_of(font_types.Big_Endian(u16)) *
+		size_of(font_types.Big_Endian(u16)),
+	)
 	return {start, end}
 }
 

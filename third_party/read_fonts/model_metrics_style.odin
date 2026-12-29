@@ -114,7 +114,7 @@ style_metrics_from_type1 :: proc(font: ^Type1_Font) -> Style_Metrics {
 		font_types.f48_dot16_from_i32(font.underline_position) +
 		font_types.F48_Dot16(i64(font.underline_thickness) << 15)
 	return {
-		units_per_em = global_units_per_em(u16(clamp(font.matrix_.scale, 0, i32(max(u16))))),
+		units_per_em = global_units_per_em(u16(clamp(font.upem, 0, i32(max(u16))))),
 		underline = Decoration(font_types.F48_Dot16) {
 			position = underline_top,
 			thickness = font_types.f48_dot16_from_i32(font.underline_thickness),

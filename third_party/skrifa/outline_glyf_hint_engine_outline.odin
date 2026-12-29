@@ -560,8 +560,8 @@ engine_op_mirp :: proc(self: ^Engine, opcode: u8) -> read_fonts.Hint_Error_Kind 
 		d := i32(cvt_distance)
 		p2 := (zone_original(graphics_state_zp0(gs), gs.rp0) or_return)^
 		p1 := zone_original(graphics_state_zp1(gs), p) or_return
-		p1.x = p2.x + font_types.F26_Dot6(mul(d, fv.x))
-		p1.y = p2.y + font_types.F26_Dot6(mul(d, fv.y))
+		p1.x = p2.x + font_types.F26_Dot6(mul14(d, fv.x))
+		p1.y = p2.y + font_types.F26_Dot6(mul14(d, fv.y))
 		point := zone_point(graphics_state_zp1(gs), p) or_return
 		point^ = p1^
 	}

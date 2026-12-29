@@ -72,12 +72,12 @@ morx_version_byte_range :: proc(self: ^Morx) -> Range(int) {
 
 morx_unused_byte_range :: proc(self: ^Morx) -> Range(int) {
 	start := morx_version_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 morx_n_chains_byte_range :: proc(self: ^Morx) -> Range(int) {
 	start := morx_unused_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 morx_chains_byte_range :: proc(self: ^Morx) -> Range(int) {
@@ -85,7 +85,7 @@ morx_chains_byte_range :: proc(self: ^Morx) -> Range(int) {
 	start := morx_n_chains_byte_range(self).end
 	data, _ := font_data_split_off(morx_offset_data(self), start)
 	total := var_size_total_len_for_count(Morx_Chain, data, try_into_usize(n_chains)) or_else 0
-	end := start + total
+	end := usize_saturating_add(start, total)
 	return {start, end}
 }
 
@@ -185,23 +185,23 @@ morx_chain_default_flags_byte_range :: proc(self: ^Morx_Chain) -> Range(int) {
 
 morx_chain_chain_length_byte_range :: proc(self: ^Morx_Chain) -> Range(int) {
 	start := morx_chain_default_flags_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 morx_chain_n_feature_entries_byte_range :: proc(self: ^Morx_Chain) -> Range(int) {
 	start := morx_chain_chain_length_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 morx_chain_n_subtables_byte_range :: proc(self: ^Morx_Chain) -> Range(int) {
 	start := morx_chain_n_feature_entries_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 morx_chain_features_byte_range :: proc(self: ^Morx_Chain) -> Range(int) {
 	n_feature_entries := morx_chain_n_feature_entries(self)
 	start := morx_chain_n_subtables_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(n_feature_entries), size_of(Morx_Feature))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(n_feature_entries), size_of(Morx_Feature)))
 	return {start, end}
 }
 
@@ -210,7 +210,7 @@ morx_chain_subtables_byte_range :: proc(self: ^Morx_Chain) -> Range(int) {
 	start := morx_chain_features_byte_range(self).end
 	data, _ := font_data_split_off(morx_chain_offset_data(self), start)
 	total := var_size_total_len_for_count(Morx_Subtable, data, try_into_usize(n_subtables)) or_else 0
-	end := start + total
+	end := usize_saturating_add(start, total)
 	return {start, end}
 }
 
@@ -324,17 +324,20 @@ morx_subtable_length_byte_range :: proc(self: ^Morx_Subtable) -> Range(int) {
 
 morx_subtable_coverage_byte_range :: proc(self: ^Morx_Subtable) -> Range(int) {
 	start := morx_subtable_length_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 morx_subtable_sub_feature_flags_byte_range :: proc(self: ^Morx_Subtable) -> Range(int) {
 	start := morx_subtable_coverage_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 morx_subtable_data_byte_range :: proc(self: ^Morx_Subtable) -> Range(int) {
 	start := morx_subtable_sub_feature_flags_byte_range(self).end
-	end := start + usize_saturating_sub(len(morx_subtable_offset_data(self).bytes), start) / size_of(u8) * size_of(u8)
+	end := usize_saturating_add(
+		start,
+		usize_saturating_sub(len(morx_subtable_offset_data(self).bytes), start) / size_of(u8) * size_of(u8),
+	)
 	return {start, end}
 }
 

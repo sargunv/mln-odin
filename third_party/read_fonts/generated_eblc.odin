@@ -73,18 +73,18 @@ eblc_major_version_byte_range :: proc(self: ^Eblc) -> Range(int) {
 
 eblc_minor_version_byte_range :: proc(self: ^Eblc) -> Range(int) {
 	start := eblc_major_version_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 eblc_num_sizes_byte_range :: proc(self: ^Eblc) -> Range(int) {
 	start := eblc_minor_version_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 eblc_bitmap_sizes_byte_range :: proc(self: ^Eblc) -> Range(int) {
 	num_sizes := eblc_num_sizes(self)
 	start := eblc_num_sizes_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(num_sizes), size_of(Bitmap_Size))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(num_sizes), size_of(Bitmap_Size)))
 	return {start, end}
 }
 

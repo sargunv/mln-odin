@@ -1,5 +1,5 @@
 // Package skrifa scales and hints glyph outlines and reads advance widths. It
-// has the code of the skrifa crate 0.49.0 (MIT or Apache-2.0) that a map's text
+// has the code of the skrifa crate 0.50.0 (MIT or Apache-2.0) that a map's text
 // needs.
 //
 // A read_fonts `Font` is a font at a location in its variation space. A

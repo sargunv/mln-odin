@@ -144,82 +144,82 @@ vhea_version_byte_range :: proc(self: ^Vhea) -> Range(int) {
 
 vhea_ascender_byte_range :: proc(self: ^Vhea) -> Range(int) {
 	start := vhea_version_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 vhea_descender_byte_range :: proc(self: ^Vhea) -> Range(int) {
 	start := vhea_ascender_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 vhea_line_gap_byte_range :: proc(self: ^Vhea) -> Range(int) {
 	start := vhea_descender_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 vhea_advance_height_max_byte_range :: proc(self: ^Vhea) -> Range(int) {
 	start := vhea_line_gap_byte_range(self).end
-	return {start, start + size_of(font_types.Uf_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.Uf_Word))}
 }
 
 vhea_min_top_side_bearing_byte_range :: proc(self: ^Vhea) -> Range(int) {
 	start := vhea_advance_height_max_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 vhea_min_bottom_side_bearing_byte_range :: proc(self: ^Vhea) -> Range(int) {
 	start := vhea_min_top_side_bearing_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 vhea_y_max_extent_byte_range :: proc(self: ^Vhea) -> Range(int) {
 	start := vhea_min_bottom_side_bearing_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 vhea_caret_slope_rise_byte_range :: proc(self: ^Vhea) -> Range(int) {
 	start := vhea_y_max_extent_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 vhea_caret_slope_run_byte_range :: proc(self: ^Vhea) -> Range(int) {
 	start := vhea_caret_slope_rise_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 vhea_caret_offset_byte_range :: proc(self: ^Vhea) -> Range(int) {
 	start := vhea_caret_slope_run_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 vhea_reserved1_byte_range :: proc(self: ^Vhea) -> Range(int) {
 	start := vhea_caret_offset_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 vhea_reserved2_byte_range :: proc(self: ^Vhea) -> Range(int) {
 	start := vhea_reserved1_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 vhea_reserved3_byte_range :: proc(self: ^Vhea) -> Range(int) {
 	start := vhea_reserved2_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 vhea_reserved4_byte_range :: proc(self: ^Vhea) -> Range(int) {
 	start := vhea_reserved3_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 vhea_metric_data_format_byte_range :: proc(self: ^Vhea) -> Range(int) {
 	start := vhea_reserved4_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 vhea_number_of_long_ver_metrics_byte_range :: proc(self: ^Vhea) -> Range(int) {
 	start := vhea_metric_data_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 #assert(VHEA_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)
@@ -357,82 +357,82 @@ vhea_extended_version_byte_range :: proc(self: ^Vhea_Extended) -> Range(int) {
 
 vhea_extended_ascender_byte_range :: proc(self: ^Vhea_Extended) -> Range(int) {
 	start := vhea_extended_version_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 vhea_extended_descender_byte_range :: proc(self: ^Vhea_Extended) -> Range(int) {
 	start := vhea_extended_ascender_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 vhea_extended_line_gap_byte_range :: proc(self: ^Vhea_Extended) -> Range(int) {
 	start := vhea_extended_descender_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 vhea_extended_advance_height_max_byte_range :: proc(self: ^Vhea_Extended) -> Range(int) {
 	start := vhea_extended_line_gap_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 vhea_extended_min_top_side_bearing_byte_range :: proc(self: ^Vhea_Extended) -> Range(int) {
 	start := vhea_extended_advance_height_max_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 vhea_extended_min_bottom_side_bearing_byte_range :: proc(self: ^Vhea_Extended) -> Range(int) {
 	start := vhea_extended_min_top_side_bearing_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 vhea_extended_y_max_extent_byte_range :: proc(self: ^Vhea_Extended) -> Range(int) {
 	start := vhea_extended_min_bottom_side_bearing_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 vhea_extended_caret_slope_rise_byte_range :: proc(self: ^Vhea_Extended) -> Range(int) {
 	start := vhea_extended_y_max_extent_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 vhea_extended_caret_slope_run_byte_range :: proc(self: ^Vhea_Extended) -> Range(int) {
 	start := vhea_extended_caret_slope_rise_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 vhea_extended_caret_offset_byte_range :: proc(self: ^Vhea_Extended) -> Range(int) {
 	start := vhea_extended_caret_slope_run_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 vhea_extended_reserved1_byte_range :: proc(self: ^Vhea_Extended) -> Range(int) {
 	start := vhea_extended_caret_offset_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 vhea_extended_reserved2_byte_range :: proc(self: ^Vhea_Extended) -> Range(int) {
 	start := vhea_extended_reserved1_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 vhea_extended_reserved3_byte_range :: proc(self: ^Vhea_Extended) -> Range(int) {
 	start := vhea_extended_reserved2_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 vhea_extended_reserved4_byte_range :: proc(self: ^Vhea_Extended) -> Range(int) {
 	start := vhea_extended_reserved3_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 vhea_extended_metric_data_format_byte_range :: proc(self: ^Vhea_Extended) -> Range(int) {
 	start := vhea_extended_reserved4_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 vhea_extended_number_of_long_ver_metrics_byte_range :: proc(self: ^Vhea_Extended) -> Range(int) {
 	start := vhea_extended_metric_data_format_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 #assert(VHEA_EXTENDED_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)

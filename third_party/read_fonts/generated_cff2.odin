@@ -89,36 +89,39 @@ cff2_header_major_version_byte_range :: proc(self: ^Cff2_Header) -> Range(int) {
 
 cff2_header_minor_version_byte_range :: proc(self: ^Cff2_Header) -> Range(int) {
 	start := cff2_header_major_version_byte_range(self).end
-	return {start, start + size_of(u8)}
+	return {start, usize_saturating_add(start, size_of(u8))}
 }
 
 cff2_header_header_size_byte_range :: proc(self: ^Cff2_Header) -> Range(int) {
 	start := cff2_header_minor_version_byte_range(self).end
-	return {start, start + size_of(u8)}
+	return {start, usize_saturating_add(start, size_of(u8))}
 }
 
 cff2_header_top_dict_length_byte_range :: proc(self: ^Cff2_Header) -> Range(int) {
 	start := cff2_header_header_size_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 cff2_header__padding_byte_range :: proc(self: ^Cff2_Header) -> Range(int) {
 	header_size := cff2_header_header_size(self)
 	start := cff2_header_top_dict_length_byte_range(self).end
-	end := start + usize_saturating_mul(transforms_subtract(header_size, 5), size_of(u8))
+	end := usize_saturating_add(start, usize_saturating_mul(transforms_subtract(header_size, 5), size_of(u8)))
 	return {start, end}
 }
 
 cff2_header_top_dict_data_byte_range :: proc(self: ^Cff2_Header) -> Range(int) {
 	top_dict_length := cff2_header_top_dict_length(self)
 	start := cff2_header__padding_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(top_dict_length), size_of(u8))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(top_dict_length), size_of(u8)))
 	return {start, end}
 }
 
 cff2_header_trailing_data_byte_range :: proc(self: ^Cff2_Header) -> Range(int) {
 	start := cff2_header_top_dict_data_byte_range(self).end
-	end := start + usize_saturating_sub(len(cff2_header_offset_data(self).bytes), start) / size_of(u8) * size_of(u8)
+	end := usize_saturating_add(
+		start,
+		usize_saturating_sub(len(cff2_header_offset_data(self).bytes), start) / size_of(u8) * size_of(u8),
+	)
 	return {start, end}
 }
 
@@ -191,20 +194,23 @@ v2_index_count_byte_range :: proc(self: ^V2_Index) -> Range(int) {
 
 v2_index_off_size_byte_range :: proc(self: ^V2_Index) -> Range(int) {
 	start := v2_index_count_byte_range(self).end
-	return {start, start + size_of(u8)}
+	return {start, usize_saturating_add(start, size_of(u8))}
 }
 
 v2_index_offsets_byte_range :: proc(self: ^V2_Index) -> Range(int) {
 	count := v2_index_count(self)
 	off_size := v2_index_off_size(self)
 	start := v2_index_off_size_byte_range(self).end
-	end := start + usize_saturating_mul(transforms_add_multiply(count, 1, off_size), size_of(u8))
+	end := usize_saturating_add(start, usize_saturating_mul(transforms_add_multiply(count, 1, off_size), size_of(u8)))
 	return {start, end}
 }
 
 v2_index_data_byte_range :: proc(self: ^V2_Index) -> Range(int) {
 	start := v2_index_offsets_byte_range(self).end
-	end := start + usize_saturating_sub(len(v2_index_offset_data(self).bytes), start) / size_of(u8) * size_of(u8)
+	end := usize_saturating_add(
+		start,
+		usize_saturating_sub(len(v2_index_offset_data(self).bytes), start) / size_of(u8) * size_of(u8),
+	)
 	return {start, end}
 }
 

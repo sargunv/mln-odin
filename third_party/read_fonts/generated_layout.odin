@@ -64,7 +64,7 @@ script_list_script_count_byte_range :: proc(self: ^Script_List) -> Range(int) {
 script_list_script_records_byte_range :: proc(self: ^Script_List) -> Range(int) {
 	script_count := script_list_script_count(self)
 	start := script_list_script_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(script_count), size_of(Script_Record))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(script_count), size_of(Script_Record)))
 	return {start, end}
 }
 
@@ -158,13 +158,13 @@ script_default_lang_sys_offset_byte_range :: proc(self: ^Script) -> Range(int) {
 
 script_lang_sys_count_byte_range :: proc(self: ^Script) -> Range(int) {
 	start := script_default_lang_sys_offset_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 script_lang_sys_records_byte_range :: proc(self: ^Script) -> Range(int) {
 	lang_sys_count := script_lang_sys_count(self)
 	start := script_lang_sys_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(lang_sys_count), size_of(Lang_Sys_Record))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(lang_sys_count), size_of(Lang_Sys_Record)))
 	return {start, end}
 }
 
@@ -266,18 +266,21 @@ lang_sys_lookup_order_offset_byte_range :: proc(self: ^Lang_Sys) -> Range(int) {
 
 lang_sys_required_feature_index_byte_range :: proc(self: ^Lang_Sys) -> Range(int) {
 	start := lang_sys_lookup_order_offset_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 lang_sys_feature_index_count_byte_range :: proc(self: ^Lang_Sys) -> Range(int) {
 	start := lang_sys_required_feature_index_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 lang_sys_feature_indices_byte_range :: proc(self: ^Lang_Sys) -> Range(int) {
 	feature_index_count := lang_sys_feature_index_count(self)
 	start := lang_sys_feature_index_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(feature_index_count), size_of(font_types.Big_Endian(u16)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(feature_index_count), size_of(font_types.Big_Endian(u16))),
+	)
 	return {start, end}
 }
 
@@ -340,7 +343,7 @@ feature_list_feature_count_byte_range :: proc(self: ^Feature_List) -> Range(int)
 feature_list_feature_records_byte_range :: proc(self: ^Feature_List) -> Range(int) {
 	feature_count := feature_list_feature_count(self)
 	start := feature_list_feature_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(feature_count), size_of(Feature_Record))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(feature_count), size_of(Feature_Record)))
 	return {start, end}
 }
 
@@ -443,13 +446,16 @@ layout_feature_feature_params_offset_byte_range :: proc(self: ^Layout_Feature) -
 
 layout_feature_lookup_index_count_byte_range :: proc(self: ^Layout_Feature) -> Range(int) {
 	start := layout_feature_feature_params_offset_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 layout_feature_lookup_list_indices_byte_range :: proc(self: ^Layout_Feature) -> Range(int) {
 	lookup_index_count := layout_feature_lookup_index_count(self)
 	start := layout_feature_lookup_index_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(lookup_index_count), size_of(font_types.Big_Endian(u16)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(lookup_index_count), size_of(font_types.Big_Endian(u16))),
+	)
 	return {start, end}
 }
 
@@ -526,8 +532,10 @@ lookup_list_lookup_count_byte_range :: proc(self: ^Lookup_List) -> Range(int) {
 lookup_list_lookup_offsets_byte_range :: proc(self: ^Lookup_List) -> Range(int) {
 	lookup_count := lookup_list_lookup_count(self)
 	start := lookup_list_lookup_count_byte_range(self).end
-	end :=
-		start + usize_saturating_mul(try_into_usize(lookup_count), size_of(font_types.Big_Endian(font_types.Offset16)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(lookup_count), size_of(font_types.Big_Endian(font_types.Offset16))),
+	)
 	return {start, end}
 }
 
@@ -634,27 +642,28 @@ layout_lookup_lookup_type_byte_range :: proc(self: ^Layout_Lookup) -> Range(int)
 
 layout_lookup_lookup_flag_byte_range :: proc(self: ^Layout_Lookup) -> Range(int) {
 	start := layout_lookup_lookup_type_byte_range(self).end
-	return {start, start + size_of(Lookup_Flag)}
+	return {start, usize_saturating_add(start, size_of(Lookup_Flag))}
 }
 
 layout_lookup_sub_table_count_byte_range :: proc(self: ^Layout_Lookup) -> Range(int) {
 	start := layout_lookup_lookup_flag_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 layout_lookup_subtable_offsets_byte_range :: proc(self: ^Layout_Lookup) -> Range(int) {
 	sub_table_count := layout_lookup_sub_table_count(self)
 	start := layout_lookup_sub_table_count_byte_range(self).end
-	end :=
-		start +
-		usize_saturating_mul(try_into_usize(sub_table_count), size_of(font_types.Big_Endian(font_types.Offset16)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(sub_table_count), size_of(font_types.Big_Endian(font_types.Offset16))),
+	)
 	return {start, end}
 }
 
 layout_lookup_mark_filtering_set_byte_range :: proc(self: ^Layout_Lookup) -> Range(int) {
 	start := layout_lookup_subtable_offsets_byte_range(self).end
 	end :=
-		(start + size_of(u16)) if lookup_flag_contains(layout_lookup_lookup_flag(self), LOOKUP_FLAG_USE_MARK_FILTERING_SET) else start
+		usize_saturating_add(start, size_of(u16)) if lookup_flag_contains(layout_lookup_lookup_flag(self), LOOKUP_FLAG_USE_MARK_FILTERING_SET) else start
 	return {start, end}
 }
 
@@ -735,15 +744,16 @@ coverage_format1_coverage_format_byte_range :: proc(self: ^Coverage_Format1) -> 
 
 coverage_format1_glyph_count_byte_range :: proc(self: ^Coverage_Format1) -> Range(int) {
 	start := coverage_format1_coverage_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 coverage_format1_glyph_array_byte_range :: proc(self: ^Coverage_Format1) -> Range(int) {
 	glyph_count := coverage_format1_glyph_count(self)
 	start := coverage_format1_glyph_count_byte_range(self).end
-	end :=
-		start +
-		usize_saturating_mul(try_into_usize(glyph_count), size_of(font_types.Big_Endian(font_types.Glyph_Id16)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(glyph_count), size_of(font_types.Big_Endian(font_types.Glyph_Id16))),
+	)
 	return {start, end}
 }
 
@@ -826,13 +836,13 @@ coverage_format2_coverage_format_byte_range :: proc(self: ^Coverage_Format2) -> 
 
 coverage_format2_range_count_byte_range :: proc(self: ^Coverage_Format2) -> Range(int) {
 	start := coverage_format2_coverage_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 coverage_format2_range_records_byte_range :: proc(self: ^Coverage_Format2) -> Range(int) {
 	range_count := coverage_format2_range_count(self)
 	start := coverage_format2_range_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(range_count), size_of(Range_Record))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(range_count), size_of(Range_Record)))
 	return {start, end}
 }
 
@@ -1022,18 +1032,21 @@ class_def_format1_class_format_byte_range :: proc(self: ^Class_Def_Format1) -> R
 
 class_def_format1_start_glyph_id_byte_range :: proc(self: ^Class_Def_Format1) -> Range(int) {
 	start := class_def_format1_class_format_byte_range(self).end
-	return {start, start + size_of(font_types.Glyph_Id16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Glyph_Id16))}
 }
 
 class_def_format1_glyph_count_byte_range :: proc(self: ^Class_Def_Format1) -> Range(int) {
 	start := class_def_format1_start_glyph_id_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 class_def_format1_class_value_array_byte_range :: proc(self: ^Class_Def_Format1) -> Range(int) {
 	glyph_count := class_def_format1_glyph_count(self)
 	start := class_def_format1_glyph_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(glyph_count), size_of(font_types.Big_Endian(u16)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(glyph_count), size_of(font_types.Big_Endian(u16))),
+	)
 	return {start, end}
 }
 
@@ -1116,13 +1129,16 @@ class_def_format2_class_format_byte_range :: proc(self: ^Class_Def_Format2) -> R
 
 class_def_format2_class_range_count_byte_range :: proc(self: ^Class_Def_Format2) -> Range(int) {
 	start := class_def_format2_class_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 class_def_format2_class_range_records_byte_range :: proc(self: ^Class_Def_Format2) -> Range(int) {
 	class_range_count := class_def_format2_class_range_count(self)
 	start := class_def_format2_class_range_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(class_range_count), size_of(Class_Range_Record))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(class_range_count), size_of(Class_Range_Record)),
+	)
 	return {start, end}
 }
 
@@ -1308,18 +1324,19 @@ coverage_format3_coverage_format_byte_range :: proc(self: ^Coverage_Format3) -> 
 
 coverage_format3_glyph_count_byte_range :: proc(self: ^Coverage_Format3) -> Range(int) {
 	start := coverage_format3_coverage_format_byte_range(self).end
-	return {start, start + size_of(font_types.Uint24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Uint24))}
 }
 
 coverage_format3_glyph_array_byte_range :: proc(self: ^Coverage_Format3) -> Range(int) {
 	glyph_count := coverage_format3_glyph_count(self)
 	start := coverage_format3_glyph_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(font_types.uint24_to_u32(glyph_count)),
 			size_of(font_types.Big_Endian(font_types.Glyph_Id24)),
-		)
+		),
+	)
 	return {start, end}
 }
 
@@ -1391,13 +1408,16 @@ coverage_format4_coverage_format_byte_range :: proc(self: ^Coverage_Format4) -> 
 
 coverage_format4_range_count_byte_range :: proc(self: ^Coverage_Format4) -> Range(int) {
 	start := coverage_format4_coverage_format_byte_range(self).end
-	return {start, start + size_of(font_types.Uint24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Uint24))}
 }
 
 coverage_format4_range_records_byte_range :: proc(self: ^Coverage_Format4) -> Range(int) {
 	range_count := coverage_format4_range_count(self)
 	start := coverage_format4_range_count_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(font_types.uint24_to_u32(range_count)), size_of(Range_Record2))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(font_types.uint24_to_u32(range_count)), size_of(Range_Record2)),
+	)
 	return {start, end}
 }
 
@@ -1508,23 +1528,24 @@ class_def_format3_class_format_byte_range :: proc(self: ^Class_Def_Format3) -> R
 
 class_def_format3_start_glyph_id_byte_range :: proc(self: ^Class_Def_Format3) -> Range(int) {
 	start := class_def_format3_class_format_byte_range(self).end
-	return {start, start + size_of(font_types.Glyph_Id24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Glyph_Id24))}
 }
 
 class_def_format3_glyph_count_byte_range :: proc(self: ^Class_Def_Format3) -> Range(int) {
 	start := class_def_format3_start_glyph_id_byte_range(self).end
-	return {start, start + size_of(font_types.Uint24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Uint24))}
 }
 
 class_def_format3_class_value_array_byte_range :: proc(self: ^Class_Def_Format3) -> Range(int) {
 	glyph_count := class_def_format3_glyph_count(self)
 	start := class_def_format3_glyph_count_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			try_into_usize(font_types.uint24_to_u32(glyph_count)),
 			size_of(font_types.Big_Endian(font_types.Uint24)),
-		)
+		),
+	)
 	return {start, end}
 }
 
@@ -1596,15 +1617,19 @@ class_def_format4_class_format_byte_range :: proc(self: ^Class_Def_Format4) -> R
 
 class_def_format4_class_range_count_byte_range :: proc(self: ^Class_Def_Format4) -> Range(int) {
 	start := class_def_format4_class_format_byte_range(self).end
-	return {start, start + size_of(font_types.Uint24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Uint24))}
 }
 
 class_def_format4_class_range_records_byte_range :: proc(self: ^Class_Def_Format4) -> Range(int) {
 	class_range_count := class_def_format4_class_range_count(self)
 	start := class_def_format4_class_range_count_byte_range(self).end
-	end :=
-		start +
-		usize_saturating_mul(try_into_usize(font_types.uint24_to_u32(class_range_count)), size_of(Class_Range_Record2))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(
+			try_into_usize(font_types.uint24_to_u32(class_range_count)),
+			size_of(Class_Range_Record2),
+		),
+	)
 	return {start, end}
 }
 
@@ -1708,8 +1733,10 @@ lookup_list2_lookup_count_byte_range :: proc(self: ^Lookup_List2) -> Range(int) 
 lookup_list2_lookup_offsets_byte_range :: proc(self: ^Lookup_List2) -> Range(int) {
 	lookup_count := lookup_list2_lookup_count(self)
 	start := lookup_list2_lookup_count_byte_range(self).end
-	end :=
-		start + usize_saturating_mul(try_into_usize(lookup_count), size_of(font_types.Big_Endian(font_types.Offset32)))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(lookup_count), size_of(font_types.Big_Endian(font_types.Offset32))),
+	)
 	return {start, end}
 }
 

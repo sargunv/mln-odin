@@ -198,51 +198,56 @@ colr_version_byte_range :: proc(self: ^Colr) -> Range(int) {
 
 colr_num_base_glyph_records_byte_range :: proc(self: ^Colr) -> Range(int) {
 	start := colr_version_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 colr_base_glyph_records_offset_byte_range :: proc(self: ^Colr) -> Range(int) {
 	start := colr_num_base_glyph_records_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 colr_layer_records_offset_byte_range :: proc(self: ^Colr) -> Range(int) {
 	start := colr_base_glyph_records_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 colr_num_layer_records_byte_range :: proc(self: ^Colr) -> Range(int) {
 	start := colr_layer_records_offset_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 colr_base_glyph_list_offset_byte_range :: proc(self: ^Colr) -> Range(int) {
 	start := colr_num_layer_records_byte_range(self).end
-	end := (start + size_of(font_types.Offset32)) if font_types.u16_compatible(colr_version(self), 1) else start
+	end :=
+		usize_saturating_add(start, size_of(font_types.Offset32)) if font_types.u16_compatible(colr_version(self), 1) else start
 	return {start, end}
 }
 
 colr_layer_list_offset_byte_range :: proc(self: ^Colr) -> Range(int) {
 	start := colr_base_glyph_list_offset_byte_range(self).end
-	end := (start + size_of(font_types.Offset32)) if font_types.u16_compatible(colr_version(self), 1) else start
+	end :=
+		usize_saturating_add(start, size_of(font_types.Offset32)) if font_types.u16_compatible(colr_version(self), 1) else start
 	return {start, end}
 }
 
 colr_clip_list_offset_byte_range :: proc(self: ^Colr) -> Range(int) {
 	start := colr_layer_list_offset_byte_range(self).end
-	end := (start + size_of(font_types.Offset32)) if font_types.u16_compatible(colr_version(self), 1) else start
+	end :=
+		usize_saturating_add(start, size_of(font_types.Offset32)) if font_types.u16_compatible(colr_version(self), 1) else start
 	return {start, end}
 }
 
 colr_var_index_map_offset_byte_range :: proc(self: ^Colr) -> Range(int) {
 	start := colr_clip_list_offset_byte_range(self).end
-	end := (start + size_of(font_types.Offset32)) if font_types.u16_compatible(colr_version(self), 1) else start
+	end :=
+		usize_saturating_add(start, size_of(font_types.Offset32)) if font_types.u16_compatible(colr_version(self), 1) else start
 	return {start, end}
 }
 
 colr_item_variation_store_offset_byte_range :: proc(self: ^Colr) -> Range(int) {
 	start := colr_var_index_map_offset_byte_range(self).end
-	end := (start + size_of(font_types.Offset32)) if font_types.u16_compatible(colr_version(self), 1) else start
+	end :=
+		usize_saturating_add(start, size_of(font_types.Offset32)) if font_types.u16_compatible(colr_version(self), 1) else start
 	return {start, end}
 }
 
@@ -364,7 +369,10 @@ base_glyph_list_num_base_glyph_paint_records_byte_range :: proc(self: ^Base_Glyp
 base_glyph_list_base_glyph_paint_records_byte_range :: proc(self: ^Base_Glyph_List) -> Range(int) {
 	num_base_glyph_paint_records := base_glyph_list_num_base_glyph_paint_records(self)
 	start := base_glyph_list_num_base_glyph_paint_records_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(num_base_glyph_paint_records), size_of(Base_Glyph_Paint))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(num_base_glyph_paint_records), size_of(Base_Glyph_Paint)),
+	)
 	return {start, end}
 }
 
@@ -473,7 +481,7 @@ layer_list_num_layers_byte_range :: proc(self: ^Layer_List) -> Range(int) {
 layer_list_paint_offsets_byte_range :: proc(self: ^Layer_List) -> Range(int) {
 	num_layers := layer_list_num_layers(self)
 	start := layer_list_num_layers_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(num_layers), size_of(font_types.Offset32))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(num_layers), size_of(font_types.Offset32)))
 	return {start, end}
 }
 
@@ -551,13 +559,13 @@ clip_list_format_byte_range :: proc(self: ^Clip_List) -> Range(int) {
 
 clip_list_num_clips_byte_range :: proc(self: ^Clip_List) -> Range(int) {
 	start := clip_list_format_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 clip_list_clips_byte_range :: proc(self: ^Clip_List) -> Range(int) {
 	num_clips := clip_list_num_clips(self)
 	start := clip_list_num_clips_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(num_clips), size_of(Clip))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(num_clips), size_of(Clip)))
 	return {start, end}
 }
 
@@ -803,22 +811,22 @@ clip_box_format1_format_byte_range :: proc(self: ^Clip_Box_Format1) -> Range(int
 
 clip_box_format1_x_min_byte_range :: proc(self: ^Clip_Box_Format1) -> Range(int) {
 	start := clip_box_format1_format_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 clip_box_format1_y_min_byte_range :: proc(self: ^Clip_Box_Format1) -> Range(int) {
 	start := clip_box_format1_x_min_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 clip_box_format1_x_max_byte_range :: proc(self: ^Clip_Box_Format1) -> Range(int) {
 	start := clip_box_format1_y_min_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 clip_box_format1_y_max_byte_range :: proc(self: ^Clip_Box_Format1) -> Range(int) {
 	start := clip_box_format1_x_max_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 #assert(CLIP_BOX_FORMAT1_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)
@@ -924,27 +932,27 @@ clip_box_format2_format_byte_range :: proc(self: ^Clip_Box_Format2) -> Range(int
 
 clip_box_format2_x_min_byte_range :: proc(self: ^Clip_Box_Format2) -> Range(int) {
 	start := clip_box_format2_format_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 clip_box_format2_y_min_byte_range :: proc(self: ^Clip_Box_Format2) -> Range(int) {
 	start := clip_box_format2_x_min_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 clip_box_format2_x_max_byte_range :: proc(self: ^Clip_Box_Format2) -> Range(int) {
 	start := clip_box_format2_y_min_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 clip_box_format2_y_max_byte_range :: proc(self: ^Clip_Box_Format2) -> Range(int) {
 	start := clip_box_format2_x_max_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 clip_box_format2_var_index_base_byte_range :: proc(self: ^Clip_Box_Format2) -> Range(int) {
 	start := clip_box_format2_y_max_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 // [ColorStop](https://learn.microsoft.com/en-us/typography/opentype/spec/colr#color-references-colorstop-and-colorline) record
@@ -1082,13 +1090,13 @@ color_line_extend_byte_range :: proc(self: ^Color_Line) -> Range(int) {
 
 color_line_num_stops_byte_range :: proc(self: ^Color_Line) -> Range(int) {
 	start := color_line_extend_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 color_line_color_stops_byte_range :: proc(self: ^Color_Line) -> Range(int) {
 	num_stops := color_line_num_stops(self)
 	start := color_line_num_stops_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(num_stops), size_of(Colr_Color_Stop))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(num_stops), size_of(Colr_Color_Stop)))
 	return {start, end}
 }
 
@@ -1168,13 +1176,13 @@ var_color_line_extend_byte_range :: proc(self: ^Var_Color_Line) -> Range(int) {
 
 var_color_line_num_stops_byte_range :: proc(self: ^Var_Color_Line) -> Range(int) {
 	start := var_color_line_extend_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 var_color_line_color_stops_byte_range :: proc(self: ^Var_Color_Line) -> Range(int) {
 	num_stops := var_color_line_num_stops(self)
 	start := var_color_line_num_stops_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(num_stops), size_of(Var_Color_Stop))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(num_stops), size_of(Var_Color_Stop)))
 	return {start, end}
 }
 
@@ -1186,11 +1194,20 @@ var_color_line_default :: proc() -> Var_Color_Line {
 	return {data = table_data}
 }
 
-// [Extend](https://learn.microsoft.com/en-us/typography/opentype/spec/colr#color-references-colorstop-and-colorline) enumeration
+// How a gradient's color line extends beyond its minimum and maximum stop offsets.
+//
+// The interval is determined by the color stops, and is not necessarily [0, 1].
+// Extension applies in both directions along the color line.
+//
+// See the [OpenType specification](https://learn.microsoft.com/en-us/typography/opentype/spec/colr#color-references-colorstop-and-colorline).
+//
 // derive(Debug)
 Extend :: enum u8 {
+	// Use the nearest endpoint's color outside the interval.
 	Pad = 0,
+	// Repeat the color line at intervals equal to the distance between its endpoints.
 	Repeat = 1,
+	// Repeat the color line, reversing its direction in each successive interval.
 	Reflect = 2,
 	// A value that the format doesn't define.
 	Unknown,
@@ -1733,12 +1750,12 @@ paint_colr_layers_format_byte_range :: proc(self: ^Paint_Colr_Layers) -> Range(i
 
 paint_colr_layers_num_layers_byte_range :: proc(self: ^Paint_Colr_Layers) -> Range(int) {
 	start := paint_colr_layers_format_byte_range(self).end
-	return {start, start + size_of(u8)}
+	return {start, usize_saturating_add(start, size_of(u8))}
 }
 
 paint_colr_layers_first_layer_index_byte_range :: proc(self: ^Paint_Colr_Layers) -> Range(int) {
 	start := paint_colr_layers_num_layers_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 #assert(PAINT_COLR_LAYERS_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)
@@ -1820,12 +1837,12 @@ paint_solid_format_byte_range :: proc(self: ^Paint_Solid) -> Range(int) {
 
 paint_solid_palette_index_byte_range :: proc(self: ^Paint_Solid) -> Range(int) {
 	start := paint_solid_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 paint_solid_alpha_byte_range :: proc(self: ^Paint_Solid) -> Range(int) {
 	start := paint_solid_palette_index_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 PAINT_VAR_SOLID_FORMAT :: u8(3)
@@ -1902,17 +1919,17 @@ paint_var_solid_format_byte_range :: proc(self: ^Paint_Var_Solid) -> Range(int) 
 
 paint_var_solid_palette_index_byte_range :: proc(self: ^Paint_Var_Solid) -> Range(int) {
 	start := paint_var_solid_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 paint_var_solid_alpha_byte_range :: proc(self: ^Paint_Var_Solid) -> Range(int) {
 	start := paint_var_solid_palette_index_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 paint_var_solid_var_index_base_byte_range :: proc(self: ^Paint_Var_Solid) -> Range(int) {
 	start := paint_var_solid_alpha_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 PAINT_LINEAR_GRADIENT_FORMAT :: u8(4)
@@ -2027,37 +2044,37 @@ paint_linear_gradient_format_byte_range :: proc(self: ^Paint_Linear_Gradient) ->
 
 paint_linear_gradient_color_line_offset_byte_range :: proc(self: ^Paint_Linear_Gradient) -> Range(int) {
 	start := paint_linear_gradient_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 paint_linear_gradient_x0_byte_range :: proc(self: ^Paint_Linear_Gradient) -> Range(int) {
 	start := paint_linear_gradient_color_line_offset_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_linear_gradient_y0_byte_range :: proc(self: ^Paint_Linear_Gradient) -> Range(int) {
 	start := paint_linear_gradient_x0_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_linear_gradient_x1_byte_range :: proc(self: ^Paint_Linear_Gradient) -> Range(int) {
 	start := paint_linear_gradient_y0_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_linear_gradient_y1_byte_range :: proc(self: ^Paint_Linear_Gradient) -> Range(int) {
 	start := paint_linear_gradient_x1_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_linear_gradient_x2_byte_range :: proc(self: ^Paint_Linear_Gradient) -> Range(int) {
 	start := paint_linear_gradient_y1_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_linear_gradient_y2_byte_range :: proc(self: ^Paint_Linear_Gradient) -> Range(int) {
 	start := paint_linear_gradient_x2_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 PAINT_VAR_LINEAR_GRADIENT_FORMAT :: u8(5)
@@ -2197,42 +2214,42 @@ paint_var_linear_gradient_format_byte_range :: proc(self: ^Paint_Var_Linear_Grad
 
 paint_var_linear_gradient_color_line_offset_byte_range :: proc(self: ^Paint_Var_Linear_Gradient) -> Range(int) {
 	start := paint_var_linear_gradient_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 paint_var_linear_gradient_x0_byte_range :: proc(self: ^Paint_Var_Linear_Gradient) -> Range(int) {
 	start := paint_var_linear_gradient_color_line_offset_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_var_linear_gradient_y0_byte_range :: proc(self: ^Paint_Var_Linear_Gradient) -> Range(int) {
 	start := paint_var_linear_gradient_x0_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_var_linear_gradient_x1_byte_range :: proc(self: ^Paint_Var_Linear_Gradient) -> Range(int) {
 	start := paint_var_linear_gradient_y0_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_var_linear_gradient_y1_byte_range :: proc(self: ^Paint_Var_Linear_Gradient) -> Range(int) {
 	start := paint_var_linear_gradient_x1_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_var_linear_gradient_x2_byte_range :: proc(self: ^Paint_Var_Linear_Gradient) -> Range(int) {
 	start := paint_var_linear_gradient_y1_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_var_linear_gradient_y2_byte_range :: proc(self: ^Paint_Var_Linear_Gradient) -> Range(int) {
 	start := paint_var_linear_gradient_x2_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_var_linear_gradient_var_index_base_byte_range :: proc(self: ^Paint_Var_Linear_Gradient) -> Range(int) {
 	start := paint_var_linear_gradient_y2_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 PAINT_RADIAL_GRADIENT_FORMAT :: u8(6)
@@ -2347,37 +2364,37 @@ paint_radial_gradient_format_byte_range :: proc(self: ^Paint_Radial_Gradient) ->
 
 paint_radial_gradient_color_line_offset_byte_range :: proc(self: ^Paint_Radial_Gradient) -> Range(int) {
 	start := paint_radial_gradient_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 paint_radial_gradient_x0_byte_range :: proc(self: ^Paint_Radial_Gradient) -> Range(int) {
 	start := paint_radial_gradient_color_line_offset_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_radial_gradient_y0_byte_range :: proc(self: ^Paint_Radial_Gradient) -> Range(int) {
 	start := paint_radial_gradient_x0_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_radial_gradient_radius0_byte_range :: proc(self: ^Paint_Radial_Gradient) -> Range(int) {
 	start := paint_radial_gradient_y0_byte_range(self).end
-	return {start, start + size_of(font_types.Uf_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.Uf_Word))}
 }
 
 paint_radial_gradient_x1_byte_range :: proc(self: ^Paint_Radial_Gradient) -> Range(int) {
 	start := paint_radial_gradient_radius0_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_radial_gradient_y1_byte_range :: proc(self: ^Paint_Radial_Gradient) -> Range(int) {
 	start := paint_radial_gradient_x1_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_radial_gradient_radius1_byte_range :: proc(self: ^Paint_Radial_Gradient) -> Range(int) {
 	start := paint_radial_gradient_y1_byte_range(self).end
-	return {start, start + size_of(font_types.Uf_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.Uf_Word))}
 }
 
 PAINT_VAR_RADIAL_GRADIENT_FORMAT :: u8(7)
@@ -2515,42 +2532,42 @@ paint_var_radial_gradient_format_byte_range :: proc(self: ^Paint_Var_Radial_Grad
 
 paint_var_radial_gradient_color_line_offset_byte_range :: proc(self: ^Paint_Var_Radial_Gradient) -> Range(int) {
 	start := paint_var_radial_gradient_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 paint_var_radial_gradient_x0_byte_range :: proc(self: ^Paint_Var_Radial_Gradient) -> Range(int) {
 	start := paint_var_radial_gradient_color_line_offset_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_var_radial_gradient_y0_byte_range :: proc(self: ^Paint_Var_Radial_Gradient) -> Range(int) {
 	start := paint_var_radial_gradient_x0_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_var_radial_gradient_radius0_byte_range :: proc(self: ^Paint_Var_Radial_Gradient) -> Range(int) {
 	start := paint_var_radial_gradient_y0_byte_range(self).end
-	return {start, start + size_of(font_types.Uf_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.Uf_Word))}
 }
 
 paint_var_radial_gradient_x1_byte_range :: proc(self: ^Paint_Var_Radial_Gradient) -> Range(int) {
 	start := paint_var_radial_gradient_radius0_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_var_radial_gradient_y1_byte_range :: proc(self: ^Paint_Var_Radial_Gradient) -> Range(int) {
 	start := paint_var_radial_gradient_x1_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_var_radial_gradient_radius1_byte_range :: proc(self: ^Paint_Var_Radial_Gradient) -> Range(int) {
 	start := paint_var_radial_gradient_y1_byte_range(self).end
-	return {start, start + size_of(font_types.Uf_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.Uf_Word))}
 }
 
 paint_var_radial_gradient_var_index_base_byte_range :: proc(self: ^Paint_Var_Radial_Gradient) -> Range(int) {
 	start := paint_var_radial_gradient_radius1_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 PAINT_SWEEP_GRADIENT_FORMAT :: u8(8)
@@ -2653,27 +2670,27 @@ paint_sweep_gradient_format_byte_range :: proc(self: ^Paint_Sweep_Gradient) -> R
 
 paint_sweep_gradient_color_line_offset_byte_range :: proc(self: ^Paint_Sweep_Gradient) -> Range(int) {
 	start := paint_sweep_gradient_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 paint_sweep_gradient_center_x_byte_range :: proc(self: ^Paint_Sweep_Gradient) -> Range(int) {
 	start := paint_sweep_gradient_color_line_offset_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_sweep_gradient_center_y_byte_range :: proc(self: ^Paint_Sweep_Gradient) -> Range(int) {
 	start := paint_sweep_gradient_center_x_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_sweep_gradient_start_angle_byte_range :: proc(self: ^Paint_Sweep_Gradient) -> Range(int) {
 	start := paint_sweep_gradient_center_y_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 paint_sweep_gradient_end_angle_byte_range :: proc(self: ^Paint_Sweep_Gradient) -> Range(int) {
 	start := paint_sweep_gradient_start_angle_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 PAINT_VAR_SWEEP_GRADIENT_FORMAT :: u8(9)
@@ -2797,30 +2814,30 @@ paint_var_sweep_gradient_format_byte_range :: proc(self: ^Paint_Var_Sweep_Gradie
 
 paint_var_sweep_gradient_color_line_offset_byte_range :: proc(self: ^Paint_Var_Sweep_Gradient) -> Range(int) {
 	start := paint_var_sweep_gradient_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 paint_var_sweep_gradient_center_x_byte_range :: proc(self: ^Paint_Var_Sweep_Gradient) -> Range(int) {
 	start := paint_var_sweep_gradient_color_line_offset_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_var_sweep_gradient_center_y_byte_range :: proc(self: ^Paint_Var_Sweep_Gradient) -> Range(int) {
 	start := paint_var_sweep_gradient_center_x_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_var_sweep_gradient_start_angle_byte_range :: proc(self: ^Paint_Var_Sweep_Gradient) -> Range(int) {
 	start := paint_var_sweep_gradient_center_y_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 paint_var_sweep_gradient_end_angle_byte_range :: proc(self: ^Paint_Var_Sweep_Gradient) -> Range(int) {
 	start := paint_var_sweep_gradient_start_angle_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 paint_var_sweep_gradient_var_index_base_byte_range :: proc(self: ^Paint_Var_Sweep_Gradient) -> Range(int) {
 	start := paint_var_sweep_gradient_end_angle_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }

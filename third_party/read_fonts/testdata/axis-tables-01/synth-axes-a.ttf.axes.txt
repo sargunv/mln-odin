@@ -261,29 +261,29 @@ VVAR: the VVAR table is missing
 MVAR version 1.0 record_size 8 count 7 store_offset 68 store format 1 min 0..68
 records [hasc:0:1,cpht:0:2,xhgt:0:3,xhgt:2:1,undo:1:0,unds:7:0,zzzz:0:40]
 at  instance none xhgt=-/0 cpht=-/0 zzzz=-/0
-at -16384,-16384,-16384,-16384,-16384 instance some xhgt=none/0 cpht=-131072/-131072 zzzz=0/0
-at -8192,-8192,-8192,-8192,-8192 instance some xhgt=none/0 cpht=-65536/-65536 zzzz=0/0
-at 0,0,0,0,0 instance some xhgt=none/0 cpht=0/0 zzzz=0/0
-at 4915,4915,4915,4915,4915 instance some xhgt=none/65536 cpht=-19660/0 zzzz=0/0
-at 16384,16384,16384,16384,16384 instance some xhgt=none/262144 cpht=-65536/-65536 zzzz=0/0
-at -16384,0,0,0,0 instance some xhgt=none/0 cpht=-131072/-131072 zzzz=0/0
-at -6062,0,0,0,0 instance some xhgt=none/0 cpht=-48496/-65536 zzzz=0/0
-at 9994,0,0,0,0 instance some xhgt=none/131072 cpht=-39976/-65536 zzzz=0/0
-at 16384,0,0,0,0 instance some xhgt=none/262144 cpht=-65536/-65536 zzzz=0/0
-at 0,-16384,0,0,0 instance some xhgt=none/0 cpht=0/0 zzzz=0/0
-at 0,-6062,0,0,0 instance some xhgt=none/0 cpht=0/0 zzzz=0/0
-at 0,9994,0,0,0 instance some xhgt=none/0 cpht=0/0 zzzz=0/0
-at 0,16384,0,0,0 instance some xhgt=none/0 cpht=0/0 zzzz=0/0
-at 0,0,-16384,0,0 instance some xhgt=none/0 cpht=0/0 zzzz=0/0
-at 0,0,-6062,0,0 instance some xhgt=none/0 cpht=0/0 zzzz=0/0
-at 0,0,9994,0,0 instance some xhgt=none/0 cpht=0/0 zzzz=0/0
-at 0,0,16384,0,0 instance some xhgt=none/0 cpht=0/0 zzzz=0/0
-at 0,0,0,-16384,0 instance some xhgt=none/0 cpht=0/0 zzzz=0/0
-at 0,0,0,-6062,0 instance some xhgt=none/0 cpht=0/0 zzzz=0/0
-at 0,0,0,9994,0 instance some xhgt=none/0 cpht=0/0 zzzz=0/0
-at 0,0,0,16384,0 instance some xhgt=none/0 cpht=0/0 zzzz=0/0
-at -16384,-8192,0,4915,16384 instance some xhgt=none/0 cpht=-131072/-131072 zzzz=0/0
-at 11469 instance some xhgt=none/196608 cpht=-45876/-65536 zzzz=0/0
+at -16384,-16384,-16384,-16384,-16384 instance some xhgt=0/0 cpht=-131072/-131072 zzzz=0/0
+at -8192,-8192,-8192,-8192,-8192 instance some xhgt=0/0 cpht=-65536/-65536 zzzz=0/0
+at 0,0,0,0,0 instance some xhgt=0/0 cpht=0/0 zzzz=0/0
+at 4915,4915,4915,4915,4915 instance some xhgt=78640/65536 cpht=-19660/0 zzzz=0/0
+at 16384,16384,16384,16384,16384 instance some xhgt=262144/262144 cpht=-65536/-65536 zzzz=0/0
+at -16384,0,0,0,0 instance some xhgt=0/0 cpht=-131072/-131072 zzzz=0/0
+at -6062,0,0,0,0 instance some xhgt=0/0 cpht=-48496/-65536 zzzz=0/0
+at 9994,0,0,0,0 instance some xhgt=159904/131072 cpht=-39976/-65536 zzzz=0/0
+at 16384,0,0,0,0 instance some xhgt=262144/262144 cpht=-65536/-65536 zzzz=0/0
+at 0,-16384,0,0,0 instance some xhgt=0/0 cpht=0/0 zzzz=0/0
+at 0,-6062,0,0,0 instance some xhgt=0/0 cpht=0/0 zzzz=0/0
+at 0,9994,0,0,0 instance some xhgt=0/0 cpht=0/0 zzzz=0/0
+at 0,16384,0,0,0 instance some xhgt=0/0 cpht=0/0 zzzz=0/0
+at 0,0,-16384,0,0 instance some xhgt=0/0 cpht=0/0 zzzz=0/0
+at 0,0,-6062,0,0 instance some xhgt=0/0 cpht=0/0 zzzz=0/0
+at 0,0,9994,0,0 instance some xhgt=0/0 cpht=0/0 zzzz=0/0
+at 0,0,16384,0,0 instance some xhgt=0/0 cpht=0/0 zzzz=0/0
+at 0,0,0,-16384,0 instance some xhgt=0/0 cpht=0/0 zzzz=0/0
+at 0,0,0,-6062,0 instance some xhgt=0/0 cpht=0/0 zzzz=0/0
+at 0,0,0,9994,0 instance some xhgt=0/0 cpht=0/0 zzzz=0/0
+at 0,0,0,16384,0 instance some xhgt=0/0 cpht=0/0 zzzz=0/0
+at -16384,-8192,0,4915,16384 instance some xhgt=0/0 cpht=-131072/-131072 zzzz=0/0
+at 11469 instance some xhgt=183504/196608 cpht=-45876/-65536 zzzz=0/0
 cvar version 1.0 count 3 shared false data_offset 70 data 34 headers 8..104 min 0..104
 variation_data 5
 tuple 0 peak [16384,0,0,0,0] inter none deltas [0:10,3:-20,7:300,300:4]

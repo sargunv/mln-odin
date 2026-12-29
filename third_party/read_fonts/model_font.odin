@@ -35,7 +35,7 @@ Font :: union #no_nil {
 //   of one font.
 //
 // Returns `ok = false` if the source holds no font in a supported format, or
-// none at `index`.
+// none at `index`. Type 1 fonts require `FEATURE_TYPE1`.
 //
 // Takes ownership of `source`, also when it fails. Returns memory from
 // `allocator`, which the caches of the font and its instances use too; free
@@ -174,22 +174,29 @@ font_is_hint_reliant :: proc(self: ^Font) -> bool {
 	return state > KNOWN
 }
 
-// Returns `true` if the font is a standalone CID-keyed CFF font, whose
+// Returns `true` if the font is a CID-keyed Type 1 or standalone CFF font, whose
 // glyphs are identified by CID.
 //
 // A `CFF` table in an SFNT font may be CID-keyed too, but its glyphs
 // are identified by glyph index, as in any SFNT font.
 font_is_cid_keyed :: proc(self: ^Font) -> bool {
+	if type1, is_type1 := font_kind(self).(^Type1_Font); is_type1 {
+		return type1_font_is_cid_keyed(type1)
+	}
 	cff := shared_font_standalone_cff(font_shared(self))
 	return cff != nil && cff_font_is_cid(cff)
 }
 
-// Returns the largest CID that a CID-keyed font maps to a glyph.
+// Returns the largest addressable CID in a CID-keyed font.
 //
 // Glyphs in a CID-keyed font can be addressed by CID, so one more than
 // this value is the number of addressable glyph IDs. `ok` is false if the
 // font is not CID-keyed.
+// For CID-keyed Type 1, this includes missing slots through `CIDCount - 1`.
 font_max_cid :: proc(self: ^Font) -> (cid: u32, ok: bool) {
+	if type1, is_type1 := font_kind(self).(^Type1_Font); is_type1 {
+		return type1_font_max_cid(type1)
+	}
 	glyphs := shared_font_cid_glyphs(font_shared(self)) or_return
 	return u32(len(glyphs)) - 1, true // never empty: CID zero has a slot
 }
@@ -199,8 +206,12 @@ font_max_cid :: proc(self: ^Font) -> (cid: u32, ok: bool) {
 // Where several glyphs have the same CID, the first is returned. Returns
 // `ok = false` if the font is not CID-keyed or no glyph has `cid`.
 //
-// The first call builds a table from each CID to its glyph.
+// For CFF, the first call builds a table from each CID to its glyph.
+// CID-keyed Type 1 fonts use CIDs directly as glyph IDs.
 font_glyph_by_cid :: proc(self: ^Font, cid: u32) -> (glyph: font_types.Glyph_Id, ok: bool) {
+	if type1, is_type1 := font_kind(self).(^Type1_Font); is_type1 {
+		return type1_font_glyph_by_cid(type1, cid)
+	}
 	glyphs := shared_font_cid_glyphs(font_shared(self)) or_return
 	if int(cid) >= len(glyphs) {
 		return {}, false
@@ -299,6 +310,11 @@ font_bitmap_strikes_with :: proc(self: ^Font, order: Glyph_Source_Order) -> Bitm
 // Returns the font's color glyphs.
 font_color_glyphs :: proc(self: ^Font) -> Color_Glyphs {
 	return {font = self, tables = font_colr_tables(self)}
+}
+
+// Returns the font's color palettes.
+font_palettes :: proc(self: ^Font) -> Palettes {
+	return {cpal = font_cpal(self)}
 }
 
 // Returns the underlying source of font data.
@@ -731,6 +747,12 @@ font_varc_outlines :: proc(self: ^Font) -> ^Outlines {
 @(private)
 font_colr_tables :: proc(self: ^Font) -> ^Colr_Tables {
 	return shared_font_colr_tables(font_shared(self))
+}
+
+// Returns `CPAL`, read once for the font, or nil without it.
+@(private)
+font_cpal :: proc(self: ^Font) -> ^Cpal {
+	return shared_font_cpal(font_shared(self))
 }
 
 // Returns `sbix`, read once for the font, or nil without it.
@@ -1637,6 +1659,16 @@ shared_font_colr_tables :: proc(self: ^Shared_Font) -> ^Colr_Tables {
 	return owned_table_cell_find(&sfnt.colr, sfnt.tables, self.contents_allocator, colr_tables_read)
 }
 
+// Returns `CPAL`, read once for the font.
+@(private = "file")
+shared_font_cpal :: proc(self: ^Shared_Font) -> ^Cpal {
+	sfnt := shared_font_sfnt(self)
+	if sfnt == nil {
+		return nil
+	}
+	return owned_table_cell_find(&sfnt.cpal, sfnt.tables, self.contents_allocator, cpal_table_read)
+}
+
 // Returns `sbix`, read once for the font.
 @(private = "file")
 shared_font_sbix :: proc(self: ^Shared_Font) -> ^Sbix {
@@ -1887,6 +1919,7 @@ Sfnt_Caches :: struct {
 	// for that way. Boxed, so a font without them pays a pointer each.
 	varc:             Once(^Table_Cache(Maybe(Outlines))), // Owned.
 	colr:             Once(^Table_Cache(Maybe(Colr_Tables))), // Owned.
+	cpal:             Once(^Table_Cache(Maybe(Cpal))), // Owned.
 	sbix:             Once(^Table_Cache(Maybe(Sbix))), // Owned.
 	cbdt:             Once(^Table_Cache(Maybe(Cbdt_Tables))), // Owned.
 	ebdt:             Once(^Table_Cache(Maybe(Ebdt_Tables))), // Owned.
@@ -1913,6 +1946,7 @@ sfnt_caches_destroy :: proc(self: ^Sfnt_Caches, allocator: runtime.Allocator) {
 	table_cell_destroy(&self.cff)
 	owned_table_cell_destroy(&self.varc, allocator)
 	owned_table_cell_destroy(&self.colr, allocator)
+	owned_table_cell_destroy(&self.cpal, allocator)
 	owned_table_cell_destroy(&self.sbix, allocator)
 	owned_table_cell_destroy(&self.cbdt, allocator)
 	owned_table_cell_destroy(&self.ebdt, allocator)

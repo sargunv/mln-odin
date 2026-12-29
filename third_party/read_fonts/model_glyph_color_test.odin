@@ -22,6 +22,8 @@ COLRV0V1_VARIABLE :: "model-color-01/fonts/test_glyphs-glyf_colr_1_variable.ttf"
 @(private = "file")
 COLRV1_NO_CLIPLIST :: "model-color-01/fonts/test_glyphs-glyf_colr_1_no_cliplist.subset.ttf"
 @(private = "file")
+COLR_GRADIENT_RECT :: "model-color-01/fonts/linear_gradient_rect_colr_1.ttf"
+@(private = "file")
 NOTO_COLOR_EMOJI_FLAGS :: "model-charmap-01/fonts/noto_color_emoji_flags.ttf"
 @(private = "file")
 VAZIRMATN_VAR :: "model-font-01/fonts/vazirmatn_var_trimmed.ttf"
@@ -374,6 +376,46 @@ paint_glyph2_colr :: proc() -> []u8 {
 }
 
 // ---------------------------------------------------------------------------
+// tables/cpal.rs
+// ---------------------------------------------------------------------------
+
+@(test)
+port__tables__cpal__tests__read_sample :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	data, data_ok := read_testdata(t, COLR_GRADIENT_RECT)
+	if !data_ok {
+		return
+	}
+	defer delete(data)
+	font, font_err := font_ref_make(data)
+	if !testing.expect_value(t, font_err, nil) {
+		return
+	}
+	table, err := table_provider_cpal(&font)
+	if !testing.expect_value(t, err, nil) {
+		return
+	}
+	testing.expect_value(t, cpal_version(&table), 0)
+	testing.expect_value(t, cpal_num_palette_entries(&table), 2)
+	testing.expect_value(t, cpal_num_palettes(&table), 2)
+	testing.expect_value(t, cpal_num_color_records(&table), 4)
+
+	color_records, records_err, has_records := cpal_color_records_array(&table)
+	testing.expect_value(t, records_err, nil)
+	testing.expect(t, has_records)
+	expected := [?]Color_Record {
+		{red = 0x00, green = 0x00, blue = 0xFF, alpha = 0xFF},
+		{red = 0x00, green = 0xFF, blue = 0xFF, alpha = 0xFF},
+		{red = 0xAA, green = 0x00, blue = 0xFF, alpha = 0xFF},
+		{red = 0xAA, green = 0xFF, blue = 0xFF, alpha = 0xFF},
+	}
+	testing.expectf(t, slice.equal(color_records, expected[:]), "color records %v", color_records)
+	// A version 0 table has no palette types.
+	_, _, has_types := cpal_palette_types_array(&table)
+	testing.expect(t, !has_types)
+}
+
+// ---------------------------------------------------------------------------
 // color.rs
 // ---------------------------------------------------------------------------
 
@@ -386,15 +428,15 @@ port__model__glyph__color__tests__has_colrv1_glyph :: proc(t: ^testing.T) {
 	}
 	defer test_font_destroy(&font)
 	glyphs := font_color_glyphs(&font.font)
-	testing.expect_value(t, testkit.maybe(color_glyphs_version(glyphs)), Maybe(u16)(1))
+	testing.expect_value(t, testkit.maybe(color_glyphs_version(glyphs)), Maybe(Color_Version)(.V1))
 	circles_v0 := map_char(t, &font.font, COLORED_CIRCLES_V0[0])
-	_, v0_has_v1 := color_glyphs_get_with_version(glyphs, circles_v0, .Colr_V1)
+	_, v0_has_v1 := color_glyphs_get_with_version(glyphs, circles_v0, .V1)
 	testing.expect(t, !v0_has_v1)
-	_, v1_has_v1 := color_glyphs_get_with_version(glyphs, map_char(t, &font.font, COLORED_CIRCLES_V1[0]), .Colr_V1)
+	_, v1_has_v1 := color_glyphs_get_with_version(glyphs, map_char(t, &font.font, COLORED_CIRCLES_V1[0]), .V1)
 	testing.expect(t, v1_has_v1)
 	glyph, found := color_glyphs_get(glyphs, circles_v0)
 	testing.expect(t, found)
-	testing.expect_value(t, color_glyph_version(&glyph), Color_Glyph_Version.Colr_V0)
+	testing.expect_value(t, color_glyph_version(&glyph), Color_Version.V0)
 }
 
 @(test)
@@ -423,7 +465,7 @@ port__model__glyph__color__tests__paintcolrglyph_cycle_fails :: proc(t: ^testing
 	glyph, found := color_glyphs_get_with_version(
 		font_color_glyphs(&font.font),
 		map_char(t, &font.font, PAINTCOLRGLYPH_CYCLE[0]),
-		.Colr_V1,
+		.V1,
 	)
 	if !testing.expect(t, found) {
 		return
@@ -507,9 +549,9 @@ port__model__glyph__color__tests__paint_glyph2_preserves_boundary_glyph_ids :: p
 		}
 		defer test_font_destroy(&font)
 		colors := font_color_glyphs(&font.font)
-		glyph, found := color_glyphs_get_with_version(colors, font_types.Glyph_Id(42), .Colr_V1)
+		glyph, found := color_glyphs_get_with_version(colors, font_types.Glyph_Id(42), .V1)
 		testing.expect(t, found)
-		_, next_found := color_glyphs_get_with_version(colors, font_types.Glyph_Id(43), .Colr_V1)
+		_, next_found := color_glyphs_get_with_version(colors, font_types.Glyph_Id(43), .V1)
 		testing.expect(t, !next_found)
 		sink := Sink {
 			paint_sink = {vtable = &vtable},
@@ -535,7 +577,7 @@ port__model__glyph__color__tests__no_cliplist_paints :: proc(t: ^testing.T) {
 		return
 	}
 	defer test_font_destroy(&font)
-	glyph, found := color_glyphs_get_with_version(font_color_glyphs(&font.font), font_types.Glyph_Id(1), .Colr_V1)
+	glyph, found := color_glyphs_get_with_version(font_color_glyphs(&font.font), font_types.Glyph_Id(1), .V1)
 	if !testing.expect(t, found) {
 		return
 	}
@@ -552,7 +594,7 @@ port__model__glyph__color__tests__colrv0_glyph_has_no_clip_box :: proc(t: ^testi
 		return
 	}
 	defer test_font_destroy(&font)
-	glyph, found := color_glyphs_get_with_version(font_color_glyphs(&font.font), font_types.Glyph_Id(168), .Colr_V0)
+	glyph, found := color_glyphs_get_with_version(font_color_glyphs(&font.font), font_types.Glyph_Id(168), .V0)
 	if !testing.expect(t, found) {
 		return
 	}
@@ -597,7 +639,7 @@ port__model__glyph__color__tests__extents_of_layered_outlines_are_their_union ::
 	if !testing.expect(t, found) {
 		return
 	}
-	testing.expect_value(t, color_glyph_version(&glyph), Color_Glyph_Version.Colr_V0)
+	testing.expect_value(t, color_glyph_version(&glyph), Color_Version.V0)
 	// The same union, taken by hand from the layers' outlines.
 	colr, colr_ok := read_colr(t, font.data)
 	if !colr_ok {
@@ -676,6 +718,66 @@ port__model__glyph__color__tests__version_0_glyphs_have_extents :: proc(t: ^test
 	testing.expect(t, testkit.maybe(color_glyphs_extents(glyphs, font_types.Glyph_Id(0), outlines)) == nil)
 }
 
+@(test)
+port__model__glyph__color__tests__palettes :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	font, ok := test_font_read(t, COLRV0V1)
+	if !ok {
+		return
+	}
+	defer test_font_destroy(&font)
+	palettes := font_palettes(&font.font)
+	testing.expect_value(t, palettes_len(palettes), 3)
+	testing.expect(t, !palettes_is_empty(palettes))
+	next: u32
+	for expected in u32(0) ..< 3 {
+		palette, has_palette := palettes_iter_next(palettes, &next)
+		testing.expect(t, has_palette)
+		testing.expect_value(t, palette_index(palette), expected)
+	}
+	_, has_more := palettes_iter_next(palettes, &next)
+	testing.expect(t, !has_more)
+
+	Case :: struct {
+		first_color: Color,
+		type:        Palette_Type,
+	}
+	cases := [?]Case {
+		{{blue = 0, green = 0, red = 255, alpha = 255}, {}},
+		{{blue = 74, green = 41, red = 42, alpha = 255}, {.Usable_With_Dark_Background}},
+		{{blue = 24, green = 113, red = 252, alpha = 255}, {.Usable_With_Light_Background}},
+	}
+	for c, index in cases {
+		palette, has_palette := palettes_get(palettes, u32(index))
+		testing.expect(t, has_palette)
+		if !testing.expect_value(t, len(palette_colors(palette)), 14) {
+			continue
+		}
+		testing.expect_value(t, palette_colors(palette)[0], c.first_color)
+		testing.expect_value(t, testkit.maybe(palette_palette_type(palette)), Maybe(Palette_Type)(c.type))
+		testing.expect_value(t, palette_index(palette), u32(index))
+	}
+
+	_, has_fourth := palettes_get(palettes, 3)
+	testing.expect(t, !has_fourth)
+}
+
+@(test)
+port__model__glyph__color__tests__a_font_without_cpal_has_no_palettes :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	font, ok := test_font_read(t, VAZIRMATN_VAR)
+	if !ok {
+		return
+	}
+	defer test_font_destroy(&font)
+	palettes := font_palettes(&font.font)
+	testing.expect(t, palettes_is_empty(palettes))
+	_, found := palettes_get(palettes, 0)
+	testing.expect(t, !found)
+	_, has_label := palettes_color_label(palettes, 0)
+	testing.expect(t, !has_label)
+}
+
 // The Ecuador and El Salvador flags in Noto Color Emoji have the most
 // complex paint graphs, visiting about 6700 paints. Painting them checks
 // that the traversal budget is large enough.
@@ -698,7 +800,7 @@ port__model__glyph__color__tests__paint_flags_requiring_increased_node_budget ::
 	testing.expect(t, len(records) > 0)
 	for record in records {
 		gid := font_types.Glyph_Id(u16(base_glyph_paint_glyph_id(record)))
-		glyph, found := color_glyphs_get_with_version(font_color_glyphs(&font.font), gid, .Colr_V1)
+		glyph, found := color_glyphs_get_with_version(font_color_glyphs(&font.font), gid, .V1)
 		if !testing.expectf(t, found, "no COLRv1 glyph for %d", gid) {
 			continue
 		}
@@ -1259,11 +1361,7 @@ port__model__glyph__color__traversal__tests__no_panic_on_empty_colorline :: proc
 		return
 	}
 	defer test_font_destroy(&model)
-	color_glyph, found := color_glyphs_get_with_version(
-		font_color_glyphs(&model.font),
-		font_types.Glyph_Id(8447),
-		.Colr_V1,
-	)
+	color_glyph, found := color_glyphs_get_with_version(font_color_glyphs(&model.font), font_types.Glyph_Id(8447), .V1)
 	if !testing.expect(t, found) {
 		return
 	}
@@ -1947,7 +2045,7 @@ defaults_vtable := Paint_Sink_VTable {
 	},
 }
 
-// Keeps every default but `paint_cached_color_glyph`, whose answer depends
+// Keeps every default but `paint_cached`, whose answer depends
 // on the glyph.
 @(private = "file", rodata)
 caching_vtable := Paint_Sink_VTable {
@@ -1958,13 +2056,7 @@ caching_vtable := Paint_Sink_VTable {
 	pop_clip = golden_pop_clip,
 	fill = golden_fill,
 	push_layer = golden_push_layer,
-	paint_cached_color_glyph = proc(
-		sink: ^Paint_Sink,
-		glyph: font_types.Glyph_Id,
-	) -> (
-		painted: Paint_Cached_Color_Glyph,
-		err: Error,
-	) {
+	paint_cached = proc(sink: ^Paint_Sink, glyph: font_types.Glyph_Id) -> (painted: Paint_Cached, err: Error) {
 		gid := u32(glyph)
 		fmt.sbprintf(golden_op(sink), "paint_cached_color_glyph %d\n", gid)
 		switch gid % 4 {
@@ -1978,8 +2070,8 @@ caching_vtable := Paint_Sink_VTable {
 }
 
 @(private = "file")
-version_text :: proc(version: Color_Glyph_Version) -> string {
-	return "v0" if version == .Colr_V0 else "v1"
+version_text :: proc(version: Color_Version) -> string {
+	return "v0" if version == .V0 else "v1"
 }
 
 // Every glyph below `count` that has a color glyph, at `font`'s location.
@@ -1988,7 +2080,7 @@ dump_font :: proc(d: ^Golden_Dump, font: ^Font, count: u32, brief: bool) {
 	glyphs := font_color_glyphs(font)
 	empty := color_glyphs_is_empty(glyphs)
 	if version, has_version := color_glyphs_version(glyphs); has_version {
-		golden_line(d, "version %d empty %t", version, empty)
+		golden_line(d, "version %d empty %t", u8(version), empty)
 	} else {
 		golden_line(d, "version none empty %t", empty)
 	}
@@ -1998,7 +2090,7 @@ dump_font :: proc(d: ^Golden_Dump, font: ^Font, count: u32, brief: bool) {
 		default := color_glyphs_get(glyphs, gid) or_continue
 		found += 1
 		golden_line(d, "glyph %d %s", u32(default.glyph), version_text(color_glyph_version(&default)))
-		for version in Color_Glyph_Version {
+		for version in Color_Version {
 			glyph := color_glyphs_get_with_version(glyphs, gid, version) or_continue
 			golden_line(d, " %s", version_text(version))
 			dump_glyph(d, &glyph, brief)
@@ -2218,7 +2310,7 @@ port__model__glyph__color__variable_font_locations_match_read_fonts :: proc(t: ^
 	d := golden_dump_make()
 	defer golden_dump_destroy(&d)
 	for traversal in traversal_cases {
-		version: Color_Glyph_Version = .Colr_V0 if traversal.set == "COLORED_CIRCLES_V0" else .Colr_V1
+		version: Color_Version = .V0 if traversal.set == "COLORED_CIRCLES_V0" else .V1
 		variations := make([]Variation, len(traversal.settings))
 		defer delete(variations)
 		strings.write_string(&d.text, "set ")

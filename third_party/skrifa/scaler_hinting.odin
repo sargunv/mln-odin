@@ -50,6 +50,18 @@ Engine_Request :: enum u8 {
 Hint_Options :: struct {
 	engine:                  Engine_Request,
 	target:                  Raster_Target,
+	// Whether the interpreter keeps the classic behavior rather than the
+	// enhanced one. With it, every glyph is grid fitted, the symmetric rendering
+	// bit of `GETINFO` follows `symmetric_rendering` alone, and horizontal moves
+	// round to whole pixels.
+	//
+	// The setting also chooses when an advance comes from the `hdmx` table.
+	// By default, as in FreeType, the table is read at the size rounded to
+	// a whole pixel and ignored for a font that `post` marks as fixed
+	// pitch. With the classic behavior, it is read only at a whole pixel
+	// size, for any font.
+	//
+	// See <https://github.com/googlefonts/fontations/issues/2112>.
 	classic_cleartype:       bool,
 	symmetric_rendering:     bool,
 	preserve_linear_metrics: bool,

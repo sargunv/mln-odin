@@ -1,8 +1,8 @@
 # read_fonts font metrics goldens
 
-What read-fonts 0.46.0's font metrics (`model::metrics`: `Metrics`, `StyleMetrics`, `GlyphMetrics`,
+What read-fonts 0.47.0's font metrics (`model::metrics`: `Metrics`, `StyleMetrics`, `GlyphMetrics`,
 their scaled views and the scales `ScaleF32` and `Scale26Dot6`) measure, built as `../README.md` says
-(default features, overflow checks off). The golden tests in `../../model_metrics_glyph_test.odin` build
+(default features and `type1`, overflow checks off; 0.46.0 for `system-fonts.sha256` and `scales.txt`). The golden tests in `../../model_metrics_glyph_test.odin` build
 the same text through this package and compare it exactly.
 
 Fixed-point values are the decimal of their bits, `f32` values the hex of theirs (`NaN` for any NaN), and

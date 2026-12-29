@@ -85,12 +85,12 @@ paint_glyph_format_byte_range :: proc(self: ^Paint_Glyph) -> Range(int) {
 
 paint_glyph_paint_offset_byte_range :: proc(self: ^Paint_Glyph) -> Range(int) {
 	start := paint_glyph_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 paint_glyph_glyph_id_byte_range :: proc(self: ^Paint_Glyph) -> Range(int) {
 	start := paint_glyph_paint_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Glyph_Id16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Glyph_Id16))}
 }
 
 PAINT_GLYPH2_FORMAT :: u8(33)
@@ -172,12 +172,12 @@ paint_glyph2_format_byte_range :: proc(self: ^Paint_Glyph2) -> Range(int) {
 
 paint_glyph2_paint_offset_byte_range :: proc(self: ^Paint_Glyph2) -> Range(int) {
 	start := paint_glyph2_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 paint_glyph2_glyph_id_byte_range :: proc(self: ^Paint_Glyph2) -> Range(int) {
 	start := paint_glyph2_paint_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Glyph_Id24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Glyph_Id24))}
 }
 
 PAINT_COLR_GLYPH_FORMAT :: u8(11)
@@ -254,7 +254,7 @@ paint_colr_glyph_format_byte_range :: proc(self: ^Paint_Colr_Glyph) -> Range(int
 
 paint_colr_glyph_glyph_id_byte_range :: proc(self: ^Paint_Colr_Glyph) -> Range(int) {
 	start := paint_colr_glyph_format_byte_range(self).end
-	return {start, start + size_of(font_types.Glyph_Id16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Glyph_Id16))}
 }
 
 PAINT_TRANSFORM_FORMAT :: u8(12)
@@ -342,12 +342,12 @@ paint_transform_format_byte_range :: proc(self: ^Paint_Transform) -> Range(int) 
 
 paint_transform_paint_offset_byte_range :: proc(self: ^Paint_Transform) -> Range(int) {
 	start := paint_transform_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 paint_transform_transform_offset_byte_range :: proc(self: ^Paint_Transform) -> Range(int) {
 	start := paint_transform_paint_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 PAINT_VAR_TRANSFORM_FORMAT :: u8(13)
@@ -442,12 +442,12 @@ paint_var_transform_format_byte_range :: proc(self: ^Paint_Var_Transform) -> Ran
 
 paint_var_transform_paint_offset_byte_range :: proc(self: ^Paint_Var_Transform) -> Range(int) {
 	start := paint_var_transform_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 paint_var_transform_transform_offset_byte_range :: proc(self: ^Paint_Var_Transform) -> Range(int) {
 	start := paint_var_transform_paint_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 affine2x3_min_byte_range :: proc(self: ^Affine2x3) -> Range(int) {
@@ -545,27 +545,27 @@ affine2x3_xx_byte_range :: proc(self: ^Affine2x3) -> Range(int) {
 
 affine2x3_yx_byte_range :: proc(self: ^Affine2x3) -> Range(int) {
 	start := affine2x3_xx_byte_range(self).end
-	return {start, start + size_of(font_types.Fixed)}
+	return {start, usize_saturating_add(start, size_of(font_types.Fixed))}
 }
 
 affine2x3_xy_byte_range :: proc(self: ^Affine2x3) -> Range(int) {
 	start := affine2x3_yx_byte_range(self).end
-	return {start, start + size_of(font_types.Fixed)}
+	return {start, usize_saturating_add(start, size_of(font_types.Fixed))}
 }
 
 affine2x3_yy_byte_range :: proc(self: ^Affine2x3) -> Range(int) {
 	start := affine2x3_xy_byte_range(self).end
-	return {start, start + size_of(font_types.Fixed)}
+	return {start, usize_saturating_add(start, size_of(font_types.Fixed))}
 }
 
 affine2x3_dx_byte_range :: proc(self: ^Affine2x3) -> Range(int) {
 	start := affine2x3_yy_byte_range(self).end
-	return {start, start + size_of(font_types.Fixed)}
+	return {start, usize_saturating_add(start, size_of(font_types.Fixed))}
 }
 
 affine2x3_dy_byte_range :: proc(self: ^Affine2x3) -> Range(int) {
 	start := affine2x3_dx_byte_range(self).end
-	return {start, start + size_of(font_types.Fixed)}
+	return {start, usize_saturating_add(start, size_of(font_types.Fixed))}
 }
 
 #assert(AFFINE2X3_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)
@@ -682,32 +682,32 @@ var_affine2x3_xx_byte_range :: proc(self: ^Var_Affine2x3) -> Range(int) {
 
 var_affine2x3_yx_byte_range :: proc(self: ^Var_Affine2x3) -> Range(int) {
 	start := var_affine2x3_xx_byte_range(self).end
-	return {start, start + size_of(font_types.Fixed)}
+	return {start, usize_saturating_add(start, size_of(font_types.Fixed))}
 }
 
 var_affine2x3_xy_byte_range :: proc(self: ^Var_Affine2x3) -> Range(int) {
 	start := var_affine2x3_yx_byte_range(self).end
-	return {start, start + size_of(font_types.Fixed)}
+	return {start, usize_saturating_add(start, size_of(font_types.Fixed))}
 }
 
 var_affine2x3_yy_byte_range :: proc(self: ^Var_Affine2x3) -> Range(int) {
 	start := var_affine2x3_xy_byte_range(self).end
-	return {start, start + size_of(font_types.Fixed)}
+	return {start, usize_saturating_add(start, size_of(font_types.Fixed))}
 }
 
 var_affine2x3_dx_byte_range :: proc(self: ^Var_Affine2x3) -> Range(int) {
 	start := var_affine2x3_yy_byte_range(self).end
-	return {start, start + size_of(font_types.Fixed)}
+	return {start, usize_saturating_add(start, size_of(font_types.Fixed))}
 }
 
 var_affine2x3_dy_byte_range :: proc(self: ^Var_Affine2x3) -> Range(int) {
 	start := var_affine2x3_dx_byte_range(self).end
-	return {start, start + size_of(font_types.Fixed)}
+	return {start, usize_saturating_add(start, size_of(font_types.Fixed))}
 }
 
 var_affine2x3_var_index_base_byte_range :: proc(self: ^Var_Affine2x3) -> Range(int) {
 	start := var_affine2x3_dy_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 #assert(VAR_AFFINE2X3_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)
@@ -804,17 +804,17 @@ paint_translate_format_byte_range :: proc(self: ^Paint_Translate) -> Range(int) 
 
 paint_translate_paint_offset_byte_range :: proc(self: ^Paint_Translate) -> Range(int) {
 	start := paint_translate_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 paint_translate_dx_byte_range :: proc(self: ^Paint_Translate) -> Range(int) {
 	start := paint_translate_paint_offset_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_translate_dy_byte_range :: proc(self: ^Paint_Translate) -> Range(int) {
 	start := paint_translate_dx_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 PAINT_VAR_TRANSLATE_FORMAT :: u8(15)
@@ -916,22 +916,22 @@ paint_var_translate_format_byte_range :: proc(self: ^Paint_Var_Translate) -> Ran
 
 paint_var_translate_paint_offset_byte_range :: proc(self: ^Paint_Var_Translate) -> Range(int) {
 	start := paint_var_translate_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 paint_var_translate_dx_byte_range :: proc(self: ^Paint_Var_Translate) -> Range(int) {
 	start := paint_var_translate_paint_offset_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_var_translate_dy_byte_range :: proc(self: ^Paint_Var_Translate) -> Range(int) {
 	start := paint_var_translate_dx_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_var_translate_var_index_base_byte_range :: proc(self: ^Paint_Var_Translate) -> Range(int) {
 	start := paint_var_translate_dy_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 PAINT_SCALE_FORMAT :: u8(16)
@@ -1020,17 +1020,17 @@ paint_scale_format_byte_range :: proc(self: ^Paint_Scale) -> Range(int) {
 
 paint_scale_paint_offset_byte_range :: proc(self: ^Paint_Scale) -> Range(int) {
 	start := paint_scale_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 paint_scale_scale_x_byte_range :: proc(self: ^Paint_Scale) -> Range(int) {
 	start := paint_scale_paint_offset_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 paint_scale_scale_y_byte_range :: proc(self: ^Paint_Scale) -> Range(int) {
 	start := paint_scale_scale_x_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 PAINT_VAR_SCALE_FORMAT :: u8(17)
@@ -1131,22 +1131,22 @@ paint_var_scale_format_byte_range :: proc(self: ^Paint_Var_Scale) -> Range(int) 
 
 paint_var_scale_paint_offset_byte_range :: proc(self: ^Paint_Var_Scale) -> Range(int) {
 	start := paint_var_scale_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 paint_var_scale_scale_x_byte_range :: proc(self: ^Paint_Var_Scale) -> Range(int) {
 	start := paint_var_scale_paint_offset_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 paint_var_scale_scale_y_byte_range :: proc(self: ^Paint_Var_Scale) -> Range(int) {
 	start := paint_var_scale_scale_x_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 paint_var_scale_var_index_base_byte_range :: proc(self: ^Paint_Var_Scale) -> Range(int) {
 	start := paint_var_scale_scale_y_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 PAINT_SCALE_AROUND_CENTER_FORMAT :: u8(18)
@@ -1266,27 +1266,27 @@ paint_scale_around_center_format_byte_range :: proc(self: ^Paint_Scale_Around_Ce
 
 paint_scale_around_center_paint_offset_byte_range :: proc(self: ^Paint_Scale_Around_Center) -> Range(int) {
 	start := paint_scale_around_center_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 paint_scale_around_center_scale_x_byte_range :: proc(self: ^Paint_Scale_Around_Center) -> Range(int) {
 	start := paint_scale_around_center_paint_offset_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 paint_scale_around_center_scale_y_byte_range :: proc(self: ^Paint_Scale_Around_Center) -> Range(int) {
 	start := paint_scale_around_center_scale_x_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 paint_scale_around_center_center_x_byte_range :: proc(self: ^Paint_Scale_Around_Center) -> Range(int) {
 	start := paint_scale_around_center_scale_y_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_scale_around_center_center_y_byte_range :: proc(self: ^Paint_Scale_Around_Center) -> Range(int) {
 	start := paint_scale_around_center_center_x_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 PAINT_VAR_SCALE_AROUND_CENTER_FORMAT :: u8(19)
@@ -1417,32 +1417,32 @@ paint_var_scale_around_center_format_byte_range :: proc(self: ^Paint_Var_Scale_A
 
 paint_var_scale_around_center_paint_offset_byte_range :: proc(self: ^Paint_Var_Scale_Around_Center) -> Range(int) {
 	start := paint_var_scale_around_center_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 paint_var_scale_around_center_scale_x_byte_range :: proc(self: ^Paint_Var_Scale_Around_Center) -> Range(int) {
 	start := paint_var_scale_around_center_paint_offset_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 paint_var_scale_around_center_scale_y_byte_range :: proc(self: ^Paint_Var_Scale_Around_Center) -> Range(int) {
 	start := paint_var_scale_around_center_scale_x_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 paint_var_scale_around_center_center_x_byte_range :: proc(self: ^Paint_Var_Scale_Around_Center) -> Range(int) {
 	start := paint_var_scale_around_center_scale_y_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_var_scale_around_center_center_y_byte_range :: proc(self: ^Paint_Var_Scale_Around_Center) -> Range(int) {
 	start := paint_var_scale_around_center_center_x_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_var_scale_around_center_var_index_base_byte_range :: proc(self: ^Paint_Var_Scale_Around_Center) -> Range(int) {
 	start := paint_var_scale_around_center_center_y_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 PAINT_SCALE_UNIFORM_FORMAT :: u8(20)
@@ -1531,12 +1531,12 @@ paint_scale_uniform_format_byte_range :: proc(self: ^Paint_Scale_Uniform) -> Ran
 
 paint_scale_uniform_paint_offset_byte_range :: proc(self: ^Paint_Scale_Uniform) -> Range(int) {
 	start := paint_scale_uniform_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 paint_scale_uniform_scale_byte_range :: proc(self: ^Paint_Scale_Uniform) -> Range(int) {
 	start := paint_scale_uniform_paint_offset_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 PAINT_VAR_SCALE_UNIFORM_FORMAT :: u8(21)
@@ -1637,17 +1637,17 @@ paint_var_scale_uniform_format_byte_range :: proc(self: ^Paint_Var_Scale_Uniform
 
 paint_var_scale_uniform_paint_offset_byte_range :: proc(self: ^Paint_Var_Scale_Uniform) -> Range(int) {
 	start := paint_var_scale_uniform_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 paint_var_scale_uniform_scale_byte_range :: proc(self: ^Paint_Var_Scale_Uniform) -> Range(int) {
 	start := paint_var_scale_uniform_paint_offset_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 paint_var_scale_uniform_var_index_base_byte_range :: proc(self: ^Paint_Var_Scale_Uniform) -> Range(int) {
 	start := paint_var_scale_uniform_scale_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 PAINT_SCALE_UNIFORM_AROUND_CENTER_FORMAT :: u8(22)
@@ -1771,22 +1771,22 @@ paint_scale_uniform_around_center_paint_offset_byte_range :: proc(
 	self: ^Paint_Scale_Uniform_Around_Center,
 ) -> Range(int) {
 	start := paint_scale_uniform_around_center_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 paint_scale_uniform_around_center_scale_byte_range :: proc(self: ^Paint_Scale_Uniform_Around_Center) -> Range(int) {
 	start := paint_scale_uniform_around_center_paint_offset_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 paint_scale_uniform_around_center_center_x_byte_range :: proc(self: ^Paint_Scale_Uniform_Around_Center) -> Range(int) {
 	start := paint_scale_uniform_around_center_scale_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_scale_uniform_around_center_center_y_byte_range :: proc(self: ^Paint_Scale_Uniform_Around_Center) -> Range(int) {
 	start := paint_scale_uniform_around_center_center_x_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 PAINT_VAR_SCALE_UNIFORM_AROUND_CENTER_FORMAT :: u8(23)
@@ -1930,35 +1930,35 @@ paint_var_scale_uniform_around_center_paint_offset_byte_range :: proc(
 	self: ^Paint_Var_Scale_Uniform_Around_Center,
 ) -> Range(int) {
 	start := paint_var_scale_uniform_around_center_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 paint_var_scale_uniform_around_center_scale_byte_range :: proc(
 	self: ^Paint_Var_Scale_Uniform_Around_Center,
 ) -> Range(int) {
 	start := paint_var_scale_uniform_around_center_paint_offset_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 paint_var_scale_uniform_around_center_center_x_byte_range :: proc(
 	self: ^Paint_Var_Scale_Uniform_Around_Center,
 ) -> Range(int) {
 	start := paint_var_scale_uniform_around_center_scale_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_var_scale_uniform_around_center_center_y_byte_range :: proc(
 	self: ^Paint_Var_Scale_Uniform_Around_Center,
 ) -> Range(int) {
 	start := paint_var_scale_uniform_around_center_center_x_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_var_scale_uniform_around_center_var_index_base_byte_range :: proc(
 	self: ^Paint_Var_Scale_Uniform_Around_Center,
 ) -> Range(int) {
 	start := paint_var_scale_uniform_around_center_center_y_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 PAINT_ROTATE_FORMAT :: u8(24)
@@ -2041,12 +2041,12 @@ paint_rotate_format_byte_range :: proc(self: ^Paint_Rotate) -> Range(int) {
 
 paint_rotate_paint_offset_byte_range :: proc(self: ^Paint_Rotate) -> Range(int) {
 	start := paint_rotate_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 paint_rotate_angle_byte_range :: proc(self: ^Paint_Rotate) -> Range(int) {
 	start := paint_rotate_paint_offset_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 PAINT_VAR_ROTATE_FORMAT :: u8(25)
@@ -2142,17 +2142,17 @@ paint_var_rotate_format_byte_range :: proc(self: ^Paint_Var_Rotate) -> Range(int
 
 paint_var_rotate_paint_offset_byte_range :: proc(self: ^Paint_Var_Rotate) -> Range(int) {
 	start := paint_var_rotate_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 paint_var_rotate_angle_byte_range :: proc(self: ^Paint_Var_Rotate) -> Range(int) {
 	start := paint_var_rotate_paint_offset_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 paint_var_rotate_var_index_base_byte_range :: proc(self: ^Paint_Var_Rotate) -> Range(int) {
 	start := paint_var_rotate_angle_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 PAINT_ROTATE_AROUND_CENTER_FORMAT :: u8(26)
@@ -2266,22 +2266,22 @@ paint_rotate_around_center_format_byte_range :: proc(self: ^Paint_Rotate_Around_
 
 paint_rotate_around_center_paint_offset_byte_range :: proc(self: ^Paint_Rotate_Around_Center) -> Range(int) {
 	start := paint_rotate_around_center_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 paint_rotate_around_center_angle_byte_range :: proc(self: ^Paint_Rotate_Around_Center) -> Range(int) {
 	start := paint_rotate_around_center_paint_offset_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 paint_rotate_around_center_center_x_byte_range :: proc(self: ^Paint_Rotate_Around_Center) -> Range(int) {
 	start := paint_rotate_around_center_angle_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_rotate_around_center_center_y_byte_range :: proc(self: ^Paint_Rotate_Around_Center) -> Range(int) {
 	start := paint_rotate_around_center_center_x_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 PAINT_VAR_ROTATE_AROUND_CENTER_FORMAT :: u8(27)
@@ -2409,27 +2409,27 @@ paint_var_rotate_around_center_format_byte_range :: proc(self: ^Paint_Var_Rotate
 
 paint_var_rotate_around_center_paint_offset_byte_range :: proc(self: ^Paint_Var_Rotate_Around_Center) -> Range(int) {
 	start := paint_var_rotate_around_center_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 paint_var_rotate_around_center_angle_byte_range :: proc(self: ^Paint_Var_Rotate_Around_Center) -> Range(int) {
 	start := paint_var_rotate_around_center_paint_offset_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 paint_var_rotate_around_center_center_x_byte_range :: proc(self: ^Paint_Var_Rotate_Around_Center) -> Range(int) {
 	start := paint_var_rotate_around_center_angle_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_var_rotate_around_center_center_y_byte_range :: proc(self: ^Paint_Var_Rotate_Around_Center) -> Range(int) {
 	start := paint_var_rotate_around_center_center_x_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_var_rotate_around_center_var_index_base_byte_range :: proc(self: ^Paint_Var_Rotate_Around_Center) -> Range(int) {
 	start := paint_var_rotate_around_center_center_y_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 PAINT_SKEW_FORMAT :: u8(28)
@@ -2520,17 +2520,17 @@ paint_skew_format_byte_range :: proc(self: ^Paint_Skew) -> Range(int) {
 
 paint_skew_paint_offset_byte_range :: proc(self: ^Paint_Skew) -> Range(int) {
 	start := paint_skew_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 paint_skew_x_skew_angle_byte_range :: proc(self: ^Paint_Skew) -> Range(int) {
 	start := paint_skew_paint_offset_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 paint_skew_y_skew_angle_byte_range :: proc(self: ^Paint_Skew) -> Range(int) {
 	start := paint_skew_x_skew_angle_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 PAINT_VAR_SKEW_FORMAT :: u8(29)
@@ -2633,22 +2633,22 @@ paint_var_skew_format_byte_range :: proc(self: ^Paint_Var_Skew) -> Range(int) {
 
 paint_var_skew_paint_offset_byte_range :: proc(self: ^Paint_Var_Skew) -> Range(int) {
 	start := paint_var_skew_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 paint_var_skew_x_skew_angle_byte_range :: proc(self: ^Paint_Var_Skew) -> Range(int) {
 	start := paint_var_skew_paint_offset_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 paint_var_skew_y_skew_angle_byte_range :: proc(self: ^Paint_Var_Skew) -> Range(int) {
 	start := paint_var_skew_x_skew_angle_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 paint_var_skew_var_index_base_byte_range :: proc(self: ^Paint_Var_Skew) -> Range(int) {
 	start := paint_var_skew_y_skew_angle_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 PAINT_SKEW_AROUND_CENTER_FORMAT :: u8(30)
@@ -2770,27 +2770,27 @@ paint_skew_around_center_format_byte_range :: proc(self: ^Paint_Skew_Around_Cent
 
 paint_skew_around_center_paint_offset_byte_range :: proc(self: ^Paint_Skew_Around_Center) -> Range(int) {
 	start := paint_skew_around_center_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 paint_skew_around_center_x_skew_angle_byte_range :: proc(self: ^Paint_Skew_Around_Center) -> Range(int) {
 	start := paint_skew_around_center_paint_offset_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 paint_skew_around_center_y_skew_angle_byte_range :: proc(self: ^Paint_Skew_Around_Center) -> Range(int) {
 	start := paint_skew_around_center_x_skew_angle_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 paint_skew_around_center_center_x_byte_range :: proc(self: ^Paint_Skew_Around_Center) -> Range(int) {
 	start := paint_skew_around_center_y_skew_angle_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_skew_around_center_center_y_byte_range :: proc(self: ^Paint_Skew_Around_Center) -> Range(int) {
 	start := paint_skew_around_center_center_x_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 PAINT_VAR_SKEW_AROUND_CENTER_FORMAT :: u8(31)
@@ -2923,32 +2923,32 @@ paint_var_skew_around_center_format_byte_range :: proc(self: ^Paint_Var_Skew_Aro
 
 paint_var_skew_around_center_paint_offset_byte_range :: proc(self: ^Paint_Var_Skew_Around_Center) -> Range(int) {
 	start := paint_var_skew_around_center_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 paint_var_skew_around_center_x_skew_angle_byte_range :: proc(self: ^Paint_Var_Skew_Around_Center) -> Range(int) {
 	start := paint_var_skew_around_center_paint_offset_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 paint_var_skew_around_center_y_skew_angle_byte_range :: proc(self: ^Paint_Var_Skew_Around_Center) -> Range(int) {
 	start := paint_var_skew_around_center_x_skew_angle_byte_range(self).end
-	return {start, start + size_of(font_types.F2_Dot14)}
+	return {start, usize_saturating_add(start, size_of(font_types.F2_Dot14))}
 }
 
 paint_var_skew_around_center_center_x_byte_range :: proc(self: ^Paint_Var_Skew_Around_Center) -> Range(int) {
 	start := paint_var_skew_around_center_y_skew_angle_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_var_skew_around_center_center_y_byte_range :: proc(self: ^Paint_Var_Skew_Around_Center) -> Range(int) {
 	start := paint_var_skew_around_center_center_x_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 paint_var_skew_around_center_var_index_base_byte_range :: proc(self: ^Paint_Var_Skew_Around_Center) -> Range(int) {
 	start := paint_var_skew_around_center_center_y_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 PAINT_COMPOSITE_FORMAT :: u8(32)
@@ -3045,51 +3045,89 @@ paint_composite_format_byte_range :: proc(self: ^Paint_Composite) -> Range(int) 
 
 paint_composite_source_paint_offset_byte_range :: proc(self: ^Paint_Composite) -> Range(int) {
 	start := paint_composite_format_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 paint_composite_composite_mode_byte_range :: proc(self: ^Paint_Composite) -> Range(int) {
 	start := paint_composite_source_paint_offset_byte_range(self).end
-	return {start, start + size_of(Composite_Mode)}
+	return {start, usize_saturating_add(start, size_of(Composite_Mode))}
 }
 
 paint_composite_backdrop_paint_offset_byte_range :: proc(self: ^Paint_Composite) -> Range(int) {
 	start := paint_composite_composite_mode_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
-// [CompositeMode](https://learn.microsoft.com/en-us/typography/opentype/spec/colr#format-32-paintcomposite) enumeration
+// How a composite paint combines its source and backdrop paint graphs.
+//
+// `Src` refers to the source; `Dest` refers to the backdrop (destination).
+// Porter-Duff modes control their contributions using alpha coverage. Blend
+// modes combine their colors, then use source-over compositing. Separable blend
+// modes operate on each RGB component; the HSL modes combine hue, saturation,
+// and luminosity from the two colors.
+//
+// See the [OpenType specification](https://learn.microsoft.com/en-us/typography/opentype/spec/colr#format-32-paintcomposite)
+// and [Compositing and Blending Level 1](https://www.w3.org/TR/compositing-1/)
+// for the compositing and blending formulas.
 //
 // Its default is `COMPOSITE_MODE_DEFAULT`, `.Src_Over`, not the zero value.
 // derive(Debug)
 Composite_Mode :: enum u8 {
+	// Produce transparent black, discarding both inputs.
 	Clear = 0,
+	// Keep only the source.
 	Src = 1,
+	// Keep only the backdrop.
 	Dest = 2,
+	// Draw the source over the backdrop using ordinary alpha compositing.
 	Src_Over = 3,
+	// Draw the backdrop over the source using ordinary alpha compositing.
 	Dest_Over = 4,
+	// Keep the source, masked by the backdrop's alpha.
 	Src_In = 5,
+	// Keep the backdrop, masked by the source's alpha.
 	Dest_In = 6,
+	// Keep the source, masked by the inverse of the backdrop's alpha.
 	Src_Out = 7,
+	// Keep the backdrop, masked by the inverse of the source's alpha.
 	Dest_Out = 8,
+	// Draw the source over the backdrop, retaining the backdrop's alpha coverage.
 	Src_Atop = 9,
+	// Draw the backdrop over the source, retaining the source's alpha coverage.
 	Dest_Atop = 10,
+	// Combine each input masked by the inverse of the other input's alpha.
 	Xor = 11,
+	// Add the premultiplied colors and alpha values of both inputs.
 	Plus = 12,
+	// Multiply the inverted color components, then invert the result.
 	Screen = 13,
+	// Multiply or screen depending on the backdrop component's brightness.
 	Overlay = 14,
+	// Select the smaller of each pair of color components.
 	Darken = 15,
+	// Select the larger of each pair of color components.
 	Lighten = 16,
+	// Brighten the backdrop according to the source, with black leaving it unchanged.
 	Color_Dodge = 17,
+	// Darken the backdrop according to the source, with white leaving it unchanged.
 	Color_Burn = 18,
+	// Multiply or screen depending on the source component's brightness.
 	Hard_Light = 19,
+	// Gently darken or brighten the backdrop according to the source.
 	Soft_Light = 20,
+	// Take the absolute difference between corresponding color components.
 	Difference = 21,
+	// Produce an effect similar to difference, with lower contrast.
 	Exclusion = 22,
+	// Multiply corresponding color components.
 	Multiply = 23,
+	// Use the source hue with the backdrop saturation and luminosity.
 	Hsl_Hue = 24,
+	// Use the source saturation with the backdrop hue and luminosity.
 	Hsl_Saturation = 25,
+	// Use the source hue and saturation with the backdrop luminosity.
 	Hsl_Color = 26,
+	// Use the source luminosity with the backdrop hue and saturation.
 	Hsl_Luminosity = 27,
 	// A value that the format doesn't define.
 	Unknown,

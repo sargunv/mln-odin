@@ -1036,7 +1036,10 @@ port__tables__mvar__tests__an_instance_agrees_with_the_single_metric_accessor ::
 		return
 	}
 	varied := 0
-	for record in mvar_value_records(&mvar) {
+	records := mvar_value_records(&mvar)
+	it := computed_array_iter(&records)
+	for record, record_err in computed_array_iter_next(&it) {
+		testing.expect_value(t, record_err, nil)
 		tag := mvar_value_record_value_tag(record)
 		exact, exact_ok := mvar_instance_get(&instance, tag)
 		if !testing.expect(t, exact_ok, "a tag the table states") {
@@ -1094,7 +1097,10 @@ port__tables__mvar__tests__an_instance_keeps_a_fraction_the_single_accessor_drop
 		return
 	}
 	fractional := false
-	for record in mvar_value_records(&mvar) {
+	records := mvar_value_records(&mvar)
+	it := computed_array_iter(&records)
+	for record, record_err in computed_array_iter_next(&it) {
+		testing.expect_value(t, record_err, nil)
 		delta := mvar_instance_get(&instance, mvar_value_record_value_tag(record)) or_continue
 		if i64(delta) & 0xFFFF != 0 {
 			fractional = true
@@ -1102,6 +1108,186 @@ port__tables__mvar__tests__an_instance_keeps_a_fraction_the_single_accessor_drop
 		}
 	}
 	testing.expect(t, fractional, "no metric delta carried a fraction")
+}
+
+// Builds an `MVAR` with three value records (`hasc`, `hdsc`, `hlgp`, in
+// binary tag order) whose stride is `value_record_size`. The spec lets
+// that exceed the eight bytes the record defines; the trailing bytes here
+// are a nonzero sentinel, so a read that strides by the fixed record size
+// instead of `valueRecordSize` lands on them and sees an invalid tag.
+//
+// The item variation store has one axis and one region peaking at 1.0,
+// with one delta per record: 100, -50 and 25. At the far end of the axis
+// each metric's delta is therefore its own stored value.
+//
+// The bytes are in temp memory.
+@(private = "file")
+mvar_with_stride :: proc(value_record_size: u16) -> []u8 {
+	stride := int(value_record_size)
+	assert(stride >= size_of(Mvar_Value_Record))
+	pad := stride - size_of(Mvar_Value_Record)
+	// The fixed header is 12 bytes; the store follows the record array.
+	store_offset := 12 + 3 * stride
+
+	buf := make([dynamic]u8, context.temp_allocator)
+	be_u32(&buf, 0x0001_0000) // version
+	be_u16(&buf, 0) // reserved
+	be_u16(&buf, value_record_size)
+	be_u16(&buf, 3) // value record count
+	be_u16(&buf, u16(store_offset)) // item variation store offset
+
+	for tag, inner in mvar_stride_tags {
+		tag := tag
+		append(&buf, ..tag[:])
+		be_u16(&buf, 0) // delta-set outer index
+		be_u16(&buf, u16(inner)) // delta-set inner index
+		for _ in 0 ..< pad {
+			append(&buf, 0xFF)
+		}
+	}
+
+	be_u16(&buf, 1) // item variation store format
+	be_u32(&buf, 12) // region list offset
+	be_u16(&buf, 1) // variation data count
+	be_u32(&buf, 22) // variation data offset
+	be_u16(&buf, 1) // axis count
+	be_u16(&buf, 1) // region count
+	// start/peak/end
+	be_f2_dot14(&buf, f2(0))
+	be_f2_dot14(&buf, f2(1))
+	be_f2_dot14(&buf, f2(1))
+	be_u16(&buf, 3) // item count
+	be_u16(&buf, 1) // word delta count
+	be_u16(&buf, 1) // region index count
+	be_u16(&buf, 0) // region index
+	for delta in mvar_stride_deltas {
+		be_u16(&buf, u16(i16(delta)))
+	}
+	return buf[:]
+}
+
+@(private = "file", rodata)
+mvar_stride_tags := [3]font_types.Tag{TAGS_HASC, TAGS_HDSC, TAGS_HLGP}
+
+@(private = "file", rodata)
+mvar_stride_deltas := [3]i32{100, -50, 25}
+
+@(test)
+port__tables__mvar__tests__value_records_honor_the_declared_stride :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	for stride in ([?]u16{8, 9, 12, 32}) {
+		mvar, mvar_err := font_read_read(Mvar, Font_Data{mvar_with_stride(stride)})
+		if !testing.expect_value(t, mvar_err, nil) {
+			return
+		}
+		records := mvar_value_records(&mvar)
+		testing.expect_value(t, records.len, 3)
+		testing.expect_value(t, mvar_value_records_byte_range(&mvar), Range(int){12, 12 + 3 * int(stride)})
+
+		iterated := make([dynamic]Mvar_Value_Record, context.temp_allocator)
+		it := computed_array_iter(&records)
+		for record, record_err in computed_array_iter_next(&it) {
+			testing.expect_value(t, record_err, nil)
+			append(&iterated, record)
+		}
+		if !testing.expect_value(t, len(iterated), 3) {
+			return
+		}
+		for tag, i in mvar_stride_tags {
+			record, record_err := computed_array_get(&records, i)
+			testing.expect_value(t, record_err, nil)
+			testing.expect_value(t, mvar_value_record_value_tag(record), tag)
+			testing.expect_value(t, mvar_value_record_delta_set_outer_index(record), 0)
+			testing.expect_value(t, mvar_value_record_delta_set_inner_index(record), u16(i))
+			testing.expect_value(t, iterated[i], record)
+		}
+		_, past_err := computed_array_get(&records, 3)
+		testing.expect(t, past_err != nil)
+	}
+}
+
+// Each metric's delta at the far end of the axis, by both accessors.
+@(private = "file")
+expect_mvar_deltas :: proc(t: ^testing.T, stride: u16, loc := #caller_location) {
+	mvar, mvar_err := font_read_read(Mvar, Font_Data{mvar_with_stride(stride)})
+	if !testing.expect_value(t, mvar_err, nil, loc = loc) {
+		return
+	}
+	testing.expect_value(t, mvar_value_record_size(&mvar), stride, loc = loc)
+	coords := [?]font_types.F2_Dot14{f2(1)}
+	instance, instance_ok := mvar_at(&mvar, coords[:])
+	if !testing.expect(t, instance_ok, "a location away from the default", loc = loc) {
+		return
+	}
+	for tag, i in mvar_stride_tags {
+		rounded, rounded_ok := mvar_metric_delta(&mvar, tag, coords[:])
+		testing.expect(t, rounded_ok, loc = loc)
+		testing.expect_value(t, font_types.fixed_to_i32(rounded), mvar_stride_deltas[i], loc = loc)
+		exact, exact_ok := mvar_instance_get(&instance, tag)
+		testing.expect(t, exact_ok, loc = loc)
+		testing.expect_value(t, font_types.f48_dot16_to_i32(exact), mvar_stride_deltas[i], loc = loc)
+	}
+}
+
+@(test)
+port__tables__mvar__tests__a_wide_value_record_size_still_finds_every_record :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// Striding by the fixed record size rather than `valueRecordSize`
+	// would read every record after the first at the wrong offset and
+	// drop its delta.
+	expect_mvar_deltas(t, 12)
+}
+
+@(test)
+port__tables__mvar__tests__the_common_eight_byte_stride_agrees :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// The same records at the spec's usual stride, through the same code.
+	expect_mvar_deltas(t, 8)
+}
+
+@(test)
+port__tables__mvar__tests__a_value_record_size_below_the_record_is_malformed :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// `valueRecordSize` must be at least the defined record size; a smaller
+	// one is rejected without reading past the array or panicking.
+	bytes := mvar_with_stride(12)
+	for size in u16(0) ..< 8 {
+		bytes[6], bytes[7] = 0, u8(size)
+		mvar, mvar_err := font_read_read(Mvar, Font_Data{bytes})
+		if !testing.expect_value(t, mvar_err, nil) {
+			return
+		}
+		testing.expect_value(t, mvar_value_record_size(&mvar), size)
+		records := mvar_value_records(&mvar)
+		testing.expect(t, computed_array_is_empty(&records))
+		_, record_err := computed_array_get(&records, 0)
+		testing.expect(t, record_err != nil)
+		it := computed_array_iter(&records)
+		_, _, more := computed_array_iter_next(&it)
+		testing.expect(t, !more)
+		coords := [?]font_types.F2_Dot14{f2(1)}
+		_, delta_ok := mvar_metric_delta(&mvar, TAGS_HASC, coords[:])
+		testing.expect(t, !delta_ok)
+		instance, instance_ok := mvar_at(&mvar, coords[:])
+		testing.expect(t, instance_ok)
+		_, exact_ok := mvar_instance_get(&instance, TAGS_HASC)
+		testing.expect(t, !exact_ok)
+	}
+}
+
+@(test)
+port__tables__mvar__tests__truncated_value_records_are_not_read :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	// All defined fields are present, but the last record's padding is cut off.
+	mvar, mvar_err := font_read_read(Mvar, Font_Data{mvar_with_stride(12)[:12 + 3 * 12 - 1]})
+	if !testing.expect_value(t, mvar_err, nil) {
+		return
+	}
+	records := mvar_value_records(&mvar)
+	testing.expect(t, computed_array_is_empty(&records))
+	coords := [?]font_types.F2_Dot14{f2(1)}
+	_, ok := mvar_metric_delta(&mvar, TAGS_HASC, coords[:])
+	testing.expect(t, !ok)
 }
 
 // ---- cvar::tests ----
@@ -2069,7 +2255,9 @@ dump_mvar :: proc(d: ^Golden_Dump, font: ^Font_Ref, sets: [][]font_types.F2_Dot1
 		range_text(mvar_min_byte_range(&mvar)),
 	)
 	records := strings.builder_make(context.temp_allocator)
-	for r, i in mvar_value_records(&mvar) {
+	value_records := mvar_value_records(&mvar)
+	for i in 0 ..< value_records.len {
+		r := computed_array_get(&value_records, i) or_continue
 		if i > 0 {
 			strings.write_byte(&records, ',')
 		}

@@ -1,5 +1,5 @@
 // Package read_fonts reads OpenType, Type 1 and CFF fonts. It has the code of
-// the read-fonts crate 0.46.0 (MIT or Apache-2.0).
+// the read-fonts crate 0.47.0 (MIT or Apache-2.0).
 //
 // There are two levels. A table type, such as `Cmap` or `Glyf`, gives raw
 // access to the data as the OpenType specification
@@ -59,6 +59,12 @@ range_len :: proc "contextless" (r: Range($T)) -> T {
 @(private)
 usize_saturating_sub :: #force_inline proc "contextless" (a, b: int) -> int {
 	return a - b if a > b else 0
+}
+
+// `a + b`, or `max(int)` when it overflows.
+@(private)
+usize_saturating_add :: #force_inline proc "contextless" (a, b: int) -> int {
+	return intrinsics.saturating_add(a, b)
 }
 
 // `a * b`, or `max(int)` when it overflows.

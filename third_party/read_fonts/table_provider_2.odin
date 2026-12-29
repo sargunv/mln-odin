@@ -488,6 +488,13 @@ table_provider_colr :: proc(self: ^$P) -> (value: Colr, err: Read_Error) {
 	return table_provider_expect_table(self, Colr)
 }
 
+table_provider_cpal :: proc(self: ^$P) -> (value: Cpal, err: Read_Error) {
+	when P == Tables {
+		return tables_cpal(self)
+	}
+	return table_provider_expect_table(self, Cpal)
+}
+
 table_provider_cblc :: proc(self: ^$P) -> (value: Cblc, err: Read_Error) {
 	when P == Tables {
 		return tables_cblc(self)

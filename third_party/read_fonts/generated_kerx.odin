@@ -62,12 +62,12 @@ kerx_version_byte_range :: proc(self: ^Kerx) -> Range(int) {
 
 kerx_padding_byte_range :: proc(self: ^Kerx) -> Range(int) {
 	start := kerx_version_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 kerx_n_tables_byte_range :: proc(self: ^Kerx) -> Range(int) {
 	start := kerx_padding_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 kerx_subtables_byte_range :: proc(self: ^Kerx) -> Range(int) {
@@ -75,7 +75,7 @@ kerx_subtables_byte_range :: proc(self: ^Kerx) -> Range(int) {
 	start := kerx_n_tables_byte_range(self).end
 	data := font_data_split_off(kerx_offset_data(self), start) or_else {}
 	total := var_size_total_len_for_count(Kerx_Subtable, data, try_into_usize(n_tables)) or_else 0
-	end := start + total
+	end := usize_saturating_add(start, total)
 	return {start, end}
 }
 
@@ -144,17 +144,20 @@ kerx_subtable_length_byte_range :: proc(self: ^Kerx_Subtable) -> Range(int) {
 
 kerx_subtable_coverage_byte_range :: proc(self: ^Kerx_Subtable) -> Range(int) {
 	start := kerx_subtable_length_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 kerx_subtable_tuple_count_byte_range :: proc(self: ^Kerx_Subtable) -> Range(int) {
 	start := kerx_subtable_coverage_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 kerx_subtable_data_byte_range :: proc(self: ^Kerx_Subtable) -> Range(int) {
 	start := kerx_subtable_tuple_count_byte_range(self).end
-	end := start + usize_saturating_sub(len(kerx_subtable_offset_data(self).bytes), start) / size_of(u8) * size_of(u8)
+	end := usize_saturating_add(
+		start,
+		usize_saturating_sub(len(kerx_subtable_offset_data(self).bytes), start) / size_of(u8) * size_of(u8),
+	)
 	return {start, end}
 }
 
@@ -229,23 +232,23 @@ kerx_subtable0_n_pairs_byte_range :: proc(self: ^Kerx_Subtable0) -> Range(int) {
 
 kerx_subtable0_search_range_byte_range :: proc(self: ^Kerx_Subtable0) -> Range(int) {
 	start := kerx_subtable0_n_pairs_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 kerx_subtable0_entry_selector_byte_range :: proc(self: ^Kerx_Subtable0) -> Range(int) {
 	start := kerx_subtable0_search_range_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 kerx_subtable0_range_shift_byte_range :: proc(self: ^Kerx_Subtable0) -> Range(int) {
 	start := kerx_subtable0_entry_selector_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 kerx_subtable0_pairs_byte_range :: proc(self: ^Kerx_Subtable0) -> Range(int) {
 	n_pairs := kerx_subtable0_n_pairs(self)
 	start := kerx_subtable0_range_shift_byte_range(self).end
-	end := start + usize_saturating_mul(try_into_usize(n_pairs), size_of(Subtable0_Pair))
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(n_pairs), size_of(Subtable0_Pair)))
 	return {start, end}
 }
 

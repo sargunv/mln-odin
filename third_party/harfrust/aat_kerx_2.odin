@@ -355,8 +355,8 @@ collect_initial_glyphs :: proc(machine: ^Kerx_State_Table, glyphs: ^read_fonts.U
 	classes := read_fonts.u32_set_empty(context.temp_allocator)
 
 	for i in 0 ..< machine.n_classes {
-		if entry, err := read_fonts.extended_state_table_entry(machine, START_OF_TEXT, u16(i)); err == nil {
-			if entry.new_state == START_OF_TEXT &&
+		if entry, err := read_fonts.extended_state_table_entry(machine, i32(START_OF_TEXT), u16(i)); err == nil {
+			if u16(entry.new_state) == START_OF_TEXT &&
 			   !kerx_state_entry_is_action_initiable(&entry) &&
 			   !kerx_state_entry_is_actionable(&entry) {
 				continue
@@ -380,7 +380,7 @@ collect_initial_glyphs :: proc(machine: ^Kerx_State_Table, glyphs: ^read_fonts.U
 collect_start_end_safe_to_break :: proc(machine: ^Kerx_State_Table) -> u64 {
 	result := u64(0)
 	for state in u16(0) ..< 64 {
-		entry, err := read_fonts.extended_state_table_entry(machine, state, u16(read_fonts.CLASS_END_OF_TEXT))
+		entry, err := read_fonts.extended_state_table_entry(machine, i32(state), u16(read_fonts.CLASS_END_OF_TEXT))
 		if err != nil || !kerx_state_entry_is_actionable(&entry) {
 			result |= 1 << state
 		}
@@ -416,12 +416,12 @@ apply_state_machine_kerning :: proc(
 			class = get_class(state_table, glyph_info_as_glyph(info), c_.machine_class_cache)
 		}
 
-		entry, err := read_fonts.extended_state_table_entry(state_table, state, class)
+		entry, err := read_fonts.extended_state_table_entry(state_table, i32(state), class)
 		if err != nil {
 			break
 		}
 
-		next_state := entry.new_state
+		next_state := u16(entry.new_state)
 
 		// Fast path for when transitioning from start-state to start-state with
 		// no action and advancing. Do so as long as the class remains the same.

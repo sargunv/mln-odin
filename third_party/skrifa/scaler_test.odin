@@ -220,6 +220,7 @@ MATERIAL_ICONS_SUBSET_MATRIX :: "../read_fonts/testdata/cff-02/material_icons_su
 NOTO_SANS_JP_CFF :: "../read_fonts/testdata/cff-02/NotoSansJP-Regular.subset.otf"
 CJK_6868 :: "../read_fonts/testdata/model-varc-01/fonts/varc-6868.ttf"
 NOTO_SERIF_REGULAR_SUBSET_PFA :: "../read_fonts/testdata/type1-01/notoserif-regular.subset.pfa"
+CID_FONT :: "../read_fonts/testdata/type1-01/cid-font-binary.cid"
 COUSINE_HINT_SUBSET :: "testdata/fonts/cousine_hint_subset.ttf"
 TTHINT_SUBSET :: "testdata/fonts/tthint_subset.ttf"
 CVAR :: "testdata/fonts/cvar.ttf"
@@ -1031,27 +1032,6 @@ first_hdmx_record :: proc(t: ^testing.T, data: []u8) -> read_fonts.Device_Record
 	return record
 }
 
-// FreeType looks a glyph's `hdmx` advance up by the size rounded to a whole
-// pixel, so a fractional size still takes the device width.
-@(test)
-port__scaler__tests__hdmx_is_looked_up_by_the_rounded_size :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	data := read_test_font(t, TINOS_SUBSET) or_else nil
-	defer delete(data)
-	record := first_hdmx_record(t, data)
-	size := f32(record.pixel_size)
-	// A bilevel target applies the device widths; a smooth one draws in
-	// backward compatibility mode, which leaves them alone.
-	scaler := scaler_font_hinted(font_make(t, data), size - 0.25, interpreter(.Mono, classic = true))
-	defer scaler_font_destroy(&scaler)
-	testing.expect(t, is_hinted(&scaler))
-	for width, gid in record.widths {
-		metrics, err := draw(&scaler, font_types.Glyph_Id(u32(gid)))
-		testing.expectf(t, err == nil, "gid %d: %v", gid, err)
-		testing.expectf(t, metrics.h_advance == f32(width), "gid %d", gid)
-	}
-}
-
 // The bytes of table `tag` of the font in `data`, copied, or `ok = false`.
 table_copy :: proc(data: []u8, tag: font_types.Tag) -> (table: [dynamic]u8, ok: bool) {
 	font, err := read_fonts.font_ref_make(data)
@@ -1076,31 +1056,33 @@ font_from_table_fn :: proc(
 	return font
 }
 
-// FreeType takes no advance from `hdmx` for a font whose `post` table says
-// it is fixed pitch.
-@(test)
-port__scaler__tests__hdmx_is_ignored_for_a_fixed_pitch_font :: proc(t: ^testing.T) {
-	testkit.begin(t)
-	data := read_test_font(t, TINOS_SUBSET) or_else nil
-	defer delete(data)
+// What `widened_tinos` does to the tables of Tinos.
+Tinos_Edit :: struct {
+	data:         []u8, // Borrowed: the test's.
+	num_widths:   int,
+	fixed_pitch:  bool,
+	// Leaves `hdmx` out.
+	without_hdmx: bool,
+}
+
+// Returns Tinos, in `data`, with each width in its first `hdmx` record widened
+// by a pixel, and optionally marked fixed pitch in `post`.
+//
+// Tinos's device widths are its hinted advances, so widening them tells an
+// advance taken from `hdmx` apart from a hinted one.
+widened_tinos :: proc(t: ^testing.T, data: []u8, fixed_pitch: bool, without_hdmx := false) -> read_fonts.Font {
 	record := first_hdmx_record(t, data)
-	widths := record.widths
-	Env :: struct {
-		data:        []u8, // Borrowed: the test's.
-		num_widths:  int,
-		fixed_pitch: bool,
-	}
-	// Tinos's device widths are its hinted advances, so each is widened by
-	// a pixel to tell them apart.
-	tinos :: proc(t: ^testing.T, data: []u8, record: read_fonts.Device_Record, fixed_pitch: bool) -> Scaler_Font {
-		env := Env{data, len(record.widths), fixed_pitch}
-		font := font_from_table_fn(
+	return font_from_table_fn(
 		t,
-		env,
+		Tinos_Edit{data, len(record.widths), fixed_pitch, without_hdmx},
 		proc(env: rawptr, tag: font_types.Tag) -> (blob: read_fonts.Blob, ok: bool) {
-			env := (^Env)(env)
+			env := (^Tinos_Edit)(env)
+			is_hdmx := tag == {'h', 'd', 'm', 'x'}
+			if is_hdmx && env.without_hdmx {
+				return {}, false
+			}
 			table := table_copy(env.data, tag) or_return
-			if tag == {'h', 'd', 'm', 'x'} {
+			if is_hdmx {
 				// The header, then the first record's size and maximum.
 				for &width in table[10:10 + env.num_widths] {
 					width += 1
@@ -1111,21 +1093,69 @@ port__scaler__tests__hdmx_is_ignored_for_a_fixed_pitch_font :: proc(t: ^testing.
 			}
 			return read_fonts.blob_from_dynamic(table), true
 		},
-		)
-		return scaler_font_hinted(font, f32(record.pixel_size), interpreter(.Mono, classic = true))
+	)
+}
+
+// The advance that `scaler` draws `gid` with.
+drawn_advance :: proc(t: ^testing.T, scaler: ^Scaler_Font, gid: int, loc := #caller_location) -> Maybe(f32) {
+	metrics, err := draw(scaler, font_types.Glyph_Id(u32(gid)))
+	testing.expectf(t, err == nil, "gid %d: %v", gid, err, loc = loc)
+	return metrics.h_advance
+}
+
+// FreeType looks a glyph's `hdmx` advance up by the size rounded to a whole
+// pixel, so a fractional size still takes the device width. The classic
+// behavior reads `hdmx` only at a whole size.
+@(test)
+port__scaler__tests__hdmx_is_looked_up_by_the_rounded_size :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	data := read_test_font(t, TINOS_SUBSET) or_else nil
+	defer delete(data)
+	record := first_hdmx_record(t, data)
+	size := f32(record.pixel_size) - 0.25
+	// A bilevel target reads `hdmx`; a smooth one draws in backward
+	// compatibility mode, which leaves it alone.
+	enhanced := scaler_font_hinted(widened_tinos(t, data, false), size, interpreter(.Mono))
+	defer scaler_font_destroy(&enhanced)
+	classic := scaler_font_hinted(widened_tinos(t, data, false), size, interpreter(.Mono, classic = true))
+	defer scaler_font_destroy(&classic)
+	hinted := scaler_font_hinted(
+		widened_tinos(t, data, false, without_hdmx = true),
+		size,
+		interpreter(.Mono, classic = true),
+	)
+	defer scaler_font_destroy(&hinted)
+	testing.expect(t, is_hinted(&enhanced))
+	testing.expect(t, is_hinted(&classic))
+	for width, gid in record.widths {
+		device_width := Maybe(f32)(f32(width) + 1.0)
+		testing.expectf(t, drawn_advance(t, &enhanced, gid) == device_width, "gid %d", gid)
+		advance := drawn_advance(t, &classic, gid)
+		testing.expectf(t, advance == drawn_advance(t, &hinted, gid), "gid %d", gid)
+		testing.expectf(t, advance != device_width, "gid %d", gid)
 	}
-	proportional := tinos(t, data, record, false)
+}
+
+// FreeType takes no advance from `hdmx` for a font whose `post` table says
+// it is fixed pitch. The classic behavior does.
+@(test)
+port__scaler__tests__hdmx_is_ignored_for_a_fixed_pitch_font :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	data := read_test_font(t, TINOS_SUBSET) or_else nil
+	defer delete(data)
+	record := first_hdmx_record(t, data)
+	size := f32(record.pixel_size)
+	proportional := scaler_font_hinted(widened_tinos(t, data, false), size, interpreter(.Mono))
 	defer scaler_font_destroy(&proportional)
-	fixed_pitch := tinos(t, data, record, true)
+	fixed_pitch := scaler_font_hinted(widened_tinos(t, data, true), size, interpreter(.Mono))
 	defer scaler_font_destroy(&fixed_pitch)
-	for width, i in widths {
-		gid := font_types.Glyph_Id(u32(i))
-		ours, err := draw(&proportional, gid)
-		testing.expectf(t, err == nil, "gid %d: %v", i, err)
-		testing.expectf(t, ours.h_advance == f32(width) + 1.0, "gid %d", i)
-		fixed, fixed_err := draw(&fixed_pitch, gid)
-		testing.expectf(t, fixed_err == nil, "gid %d: %v", i, fixed_err)
-		testing.expectf(t, fixed.h_advance == f32(width), "gid %d", i)
+	classic := scaler_font_hinted(widened_tinos(t, data, true), size, interpreter(.Mono, classic = true))
+	defer scaler_font_destroy(&classic)
+	for width, gid in record.widths {
+		width := f32(width)
+		testing.expectf(t, drawn_advance(t, &proportional, gid) == width + 1.0, "gid %d", gid)
+		testing.expectf(t, drawn_advance(t, &fixed_pitch, gid) == width, "gid %d", gid)
+		testing.expectf(t, drawn_advance(t, &classic, gid) == width + 1.0, "gid %d", gid)
 	}
 }
 
@@ -1148,6 +1178,35 @@ port__scaler__tests__a_type1_font_draws_unhinted :: proc(t: ^testing.T) {
 		count += 1
 	}
 	testing.expect(t, count > 0)
+}
+
+@(test)
+port__scaler__tests__cid_type1_selects_the_dictionary_for_outlines_and_metrics :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	data := read_test_font(t, CID_FONT) or_else nil
+	defer delete(data)
+	scaler := force_unhinted(scaler_source_from_font(font_make(t, data)), nil)
+	defer scaler_font_destroy(&scaler)
+	Case :: struct {
+		cid:   u32,
+		width: f32,
+	}
+	for c in ([2]Case{{0, 600.0}, {1, 1210.0}}) {
+		gid, ok := read_fonts.font_glyph_by_cid(scaler.font, c.cid)
+		testing.expect(t, ok)
+		metrics, err := draw(&scaler, gid)
+		testing.expect(t, err == nil)
+		testing.expect_value(t, metrics.h_advance, Maybe(f32)(c.width))
+	}
+	_, has_missing := read_fonts.font_glyph_by_cid(scaler.font, 2)
+	testing.expect(t, !has_missing)
+	_, missing_err := draw(&scaler, 2)
+	testing.expect(t, missing_err != nil)
+	hinted := scaler_font_hinted(font_make(t, data), 16.0, interpreter())
+	defer scaler_font_destroy(&hinted)
+	testing.expect(t, !is_hinted(&hinted))
+	_, hinted_err := draw(&hinted, 1)
+	testing.expect(t, hinted_err == nil)
 }
 
 @(test)

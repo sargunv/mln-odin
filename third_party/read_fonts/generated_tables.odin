@@ -3,7 +3,7 @@ package mln_third_party_read_fonts
 // The tables of a font: a slot for each one, and the state and data that a
 // `Tables` has for it.
 //
-// `BASE`, `CPAL`, `IFT `, `IFTX`, `JSTF`, `MATH`, `meta` and `SVG ` have no
+// `BASE`, `IFT `, `IFTX`, `JSTF`, `MATH`, `meta` and `SVG ` have no
 // slot, so `Tables` never looks them up.
 
 import "mln:support"
@@ -26,6 +26,8 @@ Table_Slot :: enum u8 {
 	Cblc,
 	// Color table.
 	Colr,
+	// Color palette table.
+	Cpal,
 	// Character to glyph mapping table.
 	Cmap,
 	// CVT variations table.
@@ -136,6 +138,7 @@ table_slot_tags := [Table_Slot]font_types.Tag {
 	.Cbdt          = {'C', 'B', 'D', 'T'},
 	.Cblc          = {'C', 'B', 'L', 'C'},
 	.Colr          = {'C', 'O', 'L', 'R'},
+	.Cpal          = {'C', 'P', 'A', 'L'},
 	.Cmap          = {'c', 'm', 'a', 'p'},
 	.Cvar          = {'c', 'v', 'a', 'r'},
 	.Cvt           = {'c', 'v', 't', ' '},
@@ -286,6 +289,15 @@ tables_cblc_data :: proc(self: ^Tables) -> (data: []u8, ok: bool) {
 // `ok` is false when the font has no such table; an empty table is `ok`.
 tables_colr_data :: proc(self: ^Tables) -> (data: []u8, ok: bool) {
 	return tables_data(self, .Colr)
+}
+
+// Color palette table data.
+//
+// See the [CPAL](https://learn.microsoft.com/en-us/typography/opentype/spec/cpal) specification.
+//
+// `ok` is false when the font has no such table; an empty table is `ok`.
+tables_cpal_data :: proc(self: ^Tables) -> (data: []u8, ok: bool) {
+	return tables_data(self, .Cpal)
 }
 
 // Character to glyph mapping table data.

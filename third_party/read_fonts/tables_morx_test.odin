@@ -591,7 +591,7 @@ stx_text :: proc(b: ^strings.Builder, table: ^Extended_State_Table($P), data: Fo
 			if class > 0 {
 				strings.write_byte(b, ' ')
 			}
-			entry, err := extended_state_table_entry(table, u16(state), u16(class))
+			entry, err := extended_state_table_entry(table, i32(state), u16(class))
 			entry_text(b, entry, err)
 		}
 		strings.write_byte(b, '\n')
@@ -599,7 +599,7 @@ stx_text :: proc(b: ^strings.Builder, table: ^Extended_State_Table($P), data: Fo
 	values := make([dynamic]i32, context.temp_allocator)
 	for state in 0 ..< min(states, SCAN_STATES) {
 		for class in 0 ..< min(table.n_classes, SCAN_CLASSES) {
-			if entry, err := extended_state_table_entry(table, u16(state), u16(class)); err == nil {
+			if entry, err := extended_state_table_entry(table, i32(state), u16(class)); err == nil {
 				payload_values(&values, entry.payload)
 			}
 		}
@@ -882,7 +882,7 @@ state_text :: proc(b: ^strings.Builder, table: ^State_Table($P), data: Font_Data
 			if class > 0 {
 				strings.write_byte(b, ' ')
 			}
-			entry, err := state_table_entry(table, u16(state), u8(class))
+			entry, err := state_table_entry(table, i32(state), u8(class))
 			entry_text(b, entry, err)
 		}
 		strings.write_byte(b, '\n')
@@ -890,7 +890,7 @@ state_text :: proc(b: ^strings.Builder, table: ^State_Table($P), data: Font_Data
 	values := make([dynamic]i32, context.temp_allocator)
 	for state in 0 ..< min(states, SCAN_STATES) {
 		for class in 0 ..< min(table.n_classes, 255) {
-			if entry, err := state_table_entry(table, u16(state), u8(class)); err == nil {
+			if entry, err := state_table_entry(table, i32(state), u8(class)); err == nil {
 				payload_values(&values, entry.payload)
 			}
 		}

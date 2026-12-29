@@ -335,6 +335,25 @@ port__model__font__tests__new_uses_the_index_as_documented :: proc(t: ^testing.T
 	testing.expect(t, !opens(cff, 1))
 }
 
+@(test)
+port__model__font__tests__type1_loading_requires_feature :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	for rel in ([?]string{NOTO_SERIF_REGULAR_SUBSET_PFA, "type1-01/notoserif-regular.subset.pfb", "type1-01/cid-font-binary.cid"}) {
+		data := read_testdata(t, rel) or_continue
+		defer delete(data)
+		font, font_ok := font_make(source_from_blob(Blob(data)), 0)
+		testing.expectf(t, font_ok == FEATURE_TYPE1, "%s: %v", rel, font_ok)
+		if font_ok {
+			font_destroy(&font)
+		}
+		type1, type1_err := type1_font_make(data)
+		testing.expectf(t, (type1_err == .None) == FEATURE_TYPE1, "%s: %v", rel, type1_err)
+		if type1_err == .None {
+			type1_font_destroy(&type1)
+		}
+	}
+}
+
 // A standalone CID-keyed font finds each glyph by the CID its charset
 // gives it.
 @(test)
@@ -1634,6 +1653,7 @@ fill_caches :: proc(font: ^Font) {
 	}
 	_ = font_varc_outlines(font)
 	_ = font_colr_tables(font)
+	_ = font_cpal(font)
 	_ = font_sbix(font)
 	_ = font_cbdt(font)
 	_ = font_ebdt(font)

@@ -8,9 +8,13 @@ package mln_third_party_read_fonts
 // compositing. `color_glyph_paint` paints both versions in font units at
 // the font's location.
 //
-// `CPAL` palettes are not read here: a brush names its colors by palette index.
+// A brush names its colors by their index in a palette of the `CPAL` table,
+// which `font_palettes` reads.
 
 import font_types "mln:third_party/font_types"
+
+// A color of a palette.
+Color :: Color_Record
 
 // A color stop of a gradient.
 //
@@ -87,9 +91,9 @@ Brush_Sweep_Gradient :: struct {
 
 // Whether a sink painted a nested color glyph from its own cache.
 //
-// Returned from `paint_sink_paint_cached_color_glyph` when one color
+// Returned from `paint_sink_paint_cached` when one color
 // glyph paints another.
-Paint_Cached_Color_Glyph :: enum u8 {
+Paint_Cached :: enum u8 {
 	// The sink painted the glyph itself.
 	Ok,
 	// The sink has no cached copy, so the paint graph of the glyph is
@@ -111,25 +115,25 @@ Paint_Sink :: struct {
 
 Paint_Sink_VTable :: struct {
 	// Concatenates `transform` to the current transformation matrix.
-	push_transform:           proc(sink: ^Paint_Sink, transform: font_types.Matrix(f32)),
+	push_transform:      proc(sink: ^Paint_Sink, transform: font_types.Matrix(f32)),
 	// Restores the transformation matrix from before the last
 	// `push_transform`.
-	pop_transform:            proc(sink: ^Paint_Sink),
+	pop_transform:       proc(sink: ^Paint_Sink),
 	// Clips to the outline of `glyph`.
-	push_clip_glyph:          proc(sink: ^Paint_Sink, glyph: font_types.Glyph_Id),
+	push_clip_glyph:     proc(sink: ^Paint_Sink, glyph: font_types.Glyph_Id),
 	// Clips to `clip_box`.
-	push_clip_box:            proc(sink: ^Paint_Sink, clip_box: font_types.Bounding_Box(f32)),
+	push_clip_box:       proc(sink: ^Paint_Sink, clip_box: font_types.Bounding_Box(f32)),
 	// Restores the clip from before the last `push_clip_glyph` or
 	// `push_clip_box`.
-	pop_clip:                 proc(sink: ^Paint_Sink),
+	pop_clip:            proc(sink: ^Paint_Sink),
 	// Fills the current clip with `brush`.
-	fill:                     proc(sink: ^Paint_Sink, brush: Brush),
+	fill:                proc(sink: ^Paint_Sink, brush: Brush),
 	// Clips to the outline of `glyph` and fills it with `brush`, with
 	// `brush_transform` applied to the brush alone.
 	//
 	// The default implementation (nil) uses the other callbacks. Override it
 	// if the graphics library can fill a path in one call.
-	fill_glyph:               proc(
+	fill_glyph:          proc(
 		sink: ^Paint_Sink,
 		glyph: font_types.Glyph_Id,
 		brush_transform: Maybe(font_types.Matrix(f32)),
@@ -140,25 +144,19 @@ Paint_Sink_VTable :: struct {
 	// The glyph is painted unscaled under the current transformation
 	// matrix. The default implementation (nil) has no cache, so the paint
 	// graph of the glyph is traversed.
-	paint_cached_color_glyph: proc(
-		sink: ^Paint_Sink,
-		glyph: font_types.Glyph_Id,
-	) -> (
-		painted: Paint_Cached_Color_Glyph,
-		err: Error,
-	),
+	paint_cached:        proc(sink: ^Paint_Sink, glyph: font_types.Glyph_Id) -> (painted: Paint_Cached, err: Error),
 	// Pushes a new layer that `pop_layer` composites onto the layer below
 	// with `composite_mode`.
-	push_layer:               proc(sink: ^Paint_Sink, composite_mode: Composite_Mode),
+	push_layer:          proc(sink: ^Paint_Sink, composite_mode: Composite_Mode),
 	// Composites the last layer onto the layer below, using the mode passed
 	// to the matching `push_layer`. The default (nil) does nothing.
-	pop_layer:                proc(sink: ^Paint_Sink),
+	pop_layer:           proc(sink: ^Paint_Sink),
 	// Same as `pop_layer`, but also receives the composite mode.
 	//
 	// Use this for a graphics library that needs the mode when the layer is
 	// popped. Only one of the two methods needs an implementation. The
 	// default (nil) calls `pop_layer`.
-	pop_layer_with_mode:      proc(sink: ^Paint_Sink, composite_mode: Composite_Mode),
+	pop_layer_with_mode: proc(sink: ^Paint_Sink, composite_mode: Composite_Mode),
 }
 
 // Concatenates `transform` to the current transformation matrix.
@@ -224,15 +222,9 @@ paint_sink_fill_glyph :: proc(
 // The glyph is painted unscaled under the current transformation matrix.
 // Without an override there is no cache, and the result is `.Unimplemented`:
 // the paint graph of the glyph is traversed.
-paint_sink_paint_cached_color_glyph :: proc(
-	sink: ^Paint_Sink,
-	glyph: font_types.Glyph_Id,
-) -> (
-	painted: Paint_Cached_Color_Glyph,
-	err: Error,
-) {
-	if sink.vtable.paint_cached_color_glyph != nil {
-		return sink.vtable.paint_cached_color_glyph(sink, glyph)
+paint_sink_paint_cached :: proc(sink: ^Paint_Sink, glyph: font_types.Glyph_Id) -> (painted: Paint_Cached, err: Error) {
+	if sink.vtable.paint_cached != nil {
+		return sink.vtable.paint_cached(sink, glyph)
 	}
 	return .Unimplemented, .None
 }
@@ -262,12 +254,12 @@ paint_sink_pop_layer_with_mode :: proc(sink: ^Paint_Sink, composite_mode: Compos
 	paint_sink_pop_layer(sink)
 }
 
-// The version of `COLR` that defines a glyph.
-Color_Glyph_Version :: enum u8 {
+// The version of the `COLR` table.
+Color_Version :: enum u8 {
 	// Layered outlines, each filled with a solid color.
-	Colr_V0,
+	V0,
 	// A paint graph.
-	Colr_V1,
+	V1,
 }
 
 // Provides access to the color glyphs in a font.
@@ -286,12 +278,18 @@ color_glyphs_is_empty :: proc(self: Color_Glyphs) -> bool {
 }
 
 // Returns the version of the `COLR` table. `ok` is false if the font has
-// no `COLR` table.
-color_glyphs_version :: proc(self: Color_Glyphs) -> (version: u16, ok: bool) {
+// no `COLR` table, or one of a version that the format doesn't define.
+color_glyphs_version :: proc(self: Color_Glyphs) -> (version: Color_Version, ok: bool) {
 	if self.tables == nil {
 		return {}, false
 	}
-	return colr_version(&self.tables.colr), true
+	switch colr_version(&self.tables.colr) {
+	case 0:
+		return .V0, true
+	case 1:
+		return .V1, true
+	}
+	return {}, false
 }
 
 // Returns the color glyph for `glyph` painted with the given `version`
@@ -299,7 +297,7 @@ color_glyphs_version :: proc(self: Color_Glyphs) -> (version: u16, ok: bool) {
 color_glyphs_get_with_version :: proc(
 	self: Color_Glyphs,
 	glyph: font_types.Glyph_Id,
-	version: Color_Glyph_Version,
+	version: Color_Version,
 ) -> (
 	color_glyph: Color_Glyph,
 	ok: bool,
@@ -310,9 +308,9 @@ color_glyphs_get_with_version :: proc(
 	colr := &self.tables.colr
 	root: Root
 	switch version {
-	case .Colr_V0:
+	case .V0:
 		root = colr_v0_base_glyph(colr, glyph) or_return
-	case .Colr_V1:
+	case .V1:
 		paint, paint_id := colr_v1_base_glyph(colr, glyph) or_return
 		root = Root_V1{paint, paint_id}
 	}
@@ -324,9 +322,9 @@ color_glyphs_get_with_version :: proc(
 // Uses version 1 of the table if it has the glyph, and version 0
 // otherwise.
 color_glyphs_get :: proc(self: Color_Glyphs, glyph: font_types.Glyph_Id) -> (color_glyph: Color_Glyph, ok: bool) {
-	color_glyph, ok = color_glyphs_get_with_version(self, glyph, .Colr_V1)
+	color_glyph, ok = color_glyphs_get_with_version(self, glyph, .V1)
 	if !ok {
-		color_glyph, ok = color_glyphs_get_with_version(self, glyph, .Colr_V0)
+		color_glyph, ok = color_glyphs_get_with_version(self, glyph, .V0)
 	}
 	return color_glyph, ok
 }
@@ -389,12 +387,12 @@ Root_V1 :: struct {
 }
 
 // Returns the `COLR` version used to paint this glyph.
-color_glyph_version :: proc(self: ^Color_Glyph) -> Color_Glyph_Version {
+color_glyph_version :: proc(self: ^Color_Glyph) -> Color_Version {
 	switch _ in self.root {
 	case Range(int):
-		return .Colr_V0
+		return .V0
 	case Root_V1:
-		return .Colr_V1
+		return .V1
 	}
 	return {}
 }
@@ -476,4 +474,127 @@ color_glyph_extents_with :: proc(
 	sink := bounds_sink_make(outlines)
 	color_glyph_paint(self, &sink.paint_sink) or_return
 	return glyph_extents_from_bounding_box(bounds_sink_bounds(&sink)), .None
+}
+
+// A single color palette.
+Palette :: struct {
+	cpal:   ^Cpal, // Borrowed: valid until the font is destroyed.
+	// The color records for this palette.
+	colors: []Color, // Borrowed: valid until the font is destroyed.
+	// The palette index in the table.
+	index:  u32,
+}
+
+// Returns the colors in the palette. They borrow the font.
+palette_colors :: proc(self: Palette) -> []Color {
+	return self.colors
+}
+
+// Returns whether the palette is meant for a light or dark background,
+// if the table provides this.
+palette_palette_type :: proc(self: Palette) -> (type: Palette_Type, ok: bool) {
+	types, err := cpal_palette_types_array(self.cpal) or_return
+	if err != nil || int(self.index) >= len(types) {
+		return {}, false
+	}
+	return palette_type_from_raw(Palette_Type, types[self.index].raw), true
+}
+
+// Returns the name ID for the palette label, if the table has one.
+palette_label :: proc(self: Palette) -> (name_id: font_types.Name_Id, ok: bool) {
+	labels, err := cpal_palette_labels_array(self.cpal) or_return
+	if err != nil {
+		return {}, false
+	}
+	return palette_name_id(labels, self.index)
+}
+
+// Returns the palette index in the table.
+palette_index :: proc(self: Palette) -> u32 {
+	return self.index
+}
+
+// The name ID at `index` of a `CPAL` table's label array, unless it is the one
+// that stands for no label.
+@(private = "file")
+palette_name_id :: proc(
+	labels: []font_types.Big_Endian(font_types.Name_Id),
+	index: u32,
+) -> (
+	name_id: font_types.Name_Id,
+	ok: bool,
+) {
+	if int(index) >= len(labels) {
+		return {}, false
+	}
+	name_id = font_types.big_endian_get(labels[index])
+	if u16(name_id) == 0xFFFF {
+		return {}, false
+	}
+	return name_id, true
+}
+
+// Provides access to the color palettes in a font.
+Palettes :: struct {
+	cpal: ^Cpal, // Borrowed: valid until the font is destroyed; nil for none.
+}
+
+// Returns the number of palettes, or zero if the font has no `CPAL`
+// table.
+palettes_len :: proc(self: Palettes) -> u32 {
+	if self.cpal == nil {
+		return 0
+	}
+	return u32(cpal_num_palettes(self.cpal))
+}
+
+// Returns true if there are no palettes.
+palettes_is_empty :: proc(self: Palettes) -> bool {
+	return palettes_len(self) == 0
+}
+
+// Returns the palette at `index`. Index zero is the default palette.
+palettes_get :: proc(self: Palettes, index: u32) -> (palette: Palette, ok: bool) {
+	if self.cpal == nil {
+		return {}, false
+	}
+	indices := cpal_color_record_indices(self.cpal)
+	if int(index) >= len(indices) {
+		return {}, false
+	}
+	start := int(font_types.big_endian_get(indices[index]))
+	end := start + int(cpal_num_palette_entries(self.cpal))
+	colors, err := cpal_color_records_array(self.cpal) or_return
+	if err != nil || end > len(colors) {
+		return {}, false
+	}
+	return {cpal = self.cpal, colors = colors[start:end], index = index}, true
+}
+
+// Returns the next palette at or after `index`, in index order, and moves
+// `index` past it. Skips a palette whose colors the table does not hold.
+palettes_iter_next :: proc(self: Palettes, index: ^u32) -> (palette: Palette, ok: bool) {
+	for index^ < palettes_len(self) {
+		palette, ok = palettes_get(self, index^)
+		index^ += 1
+		if ok {
+			return palette, true
+		}
+	}
+	return {}, false
+}
+
+// Returns the name ID for the label of the color at `color_index`, if
+// the table has one.
+//
+// The label applies to that color in every palette.
+palettes_color_label :: proc(self: Palettes, color_index: u32) -> (name_id: font_types.Name_Id, ok: bool) {
+	if self.cpal == nil {
+		return {}, false
+	}
+	labels, err := cpal_palette_entry_labels_array(self.cpal) or_return
+	if err != nil {
+		return {}, false
+	}
+	return palette_name_id(labels, color_index)
 }

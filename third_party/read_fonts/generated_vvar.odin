@@ -125,27 +125,27 @@ vvar_version_byte_range :: proc(self: ^Vvar) -> Range(int) {
 
 vvar_item_variation_store_offset_byte_range :: proc(self: ^Vvar) -> Range(int) {
 	start := vvar_version_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 vvar_advance_height_mapping_offset_byte_range :: proc(self: ^Vvar) -> Range(int) {
 	start := vvar_item_variation_store_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 vvar_tsb_mapping_offset_byte_range :: proc(self: ^Vvar) -> Range(int) {
 	start := vvar_advance_height_mapping_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 vvar_bsb_mapping_offset_byte_range :: proc(self: ^Vvar) -> Range(int) {
 	start := vvar_tsb_mapping_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 vvar_v_org_mapping_offset_byte_range :: proc(self: ^Vvar) -> Range(int) {
 	start := vvar_bsb_mapping_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 #assert(VVAR_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)

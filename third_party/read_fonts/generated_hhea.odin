@@ -144,82 +144,82 @@ hhea_version_byte_range :: proc(self: ^Hhea) -> Range(int) {
 
 hhea_ascender_byte_range :: proc(self: ^Hhea) -> Range(int) {
 	start := hhea_version_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 hhea_descender_byte_range :: proc(self: ^Hhea) -> Range(int) {
 	start := hhea_ascender_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 hhea_line_gap_byte_range :: proc(self: ^Hhea) -> Range(int) {
 	start := hhea_descender_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 hhea_advance_width_max_byte_range :: proc(self: ^Hhea) -> Range(int) {
 	start := hhea_line_gap_byte_range(self).end
-	return {start, start + size_of(font_types.Uf_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.Uf_Word))}
 }
 
 hhea_min_left_side_bearing_byte_range :: proc(self: ^Hhea) -> Range(int) {
 	start := hhea_advance_width_max_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 hhea_min_right_side_bearing_byte_range :: proc(self: ^Hhea) -> Range(int) {
 	start := hhea_min_left_side_bearing_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 hhea_x_max_extent_byte_range :: proc(self: ^Hhea) -> Range(int) {
 	start := hhea_min_right_side_bearing_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 hhea_caret_slope_rise_byte_range :: proc(self: ^Hhea) -> Range(int) {
 	start := hhea_x_max_extent_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 hhea_caret_slope_run_byte_range :: proc(self: ^Hhea) -> Range(int) {
 	start := hhea_caret_slope_rise_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 hhea_caret_offset_byte_range :: proc(self: ^Hhea) -> Range(int) {
 	start := hhea_caret_slope_run_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 hhea_reserved1_byte_range :: proc(self: ^Hhea) -> Range(int) {
 	start := hhea_caret_offset_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 hhea_reserved2_byte_range :: proc(self: ^Hhea) -> Range(int) {
 	start := hhea_reserved1_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 hhea_reserved3_byte_range :: proc(self: ^Hhea) -> Range(int) {
 	start := hhea_reserved2_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 hhea_reserved4_byte_range :: proc(self: ^Hhea) -> Range(int) {
 	start := hhea_reserved3_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 hhea_metric_data_format_byte_range :: proc(self: ^Hhea) -> Range(int) {
 	start := hhea_reserved4_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 hhea_number_of_h_metrics_byte_range :: proc(self: ^Hhea) -> Range(int) {
 	start := hhea_metric_data_format_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 #assert(HHEA_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)
@@ -356,82 +356,82 @@ hhea_extended_version_byte_range :: proc(self: ^Hhea_Extended) -> Range(int) {
 
 hhea_extended_ascender_byte_range :: proc(self: ^Hhea_Extended) -> Range(int) {
 	start := hhea_extended_version_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 hhea_extended_descender_byte_range :: proc(self: ^Hhea_Extended) -> Range(int) {
 	start := hhea_extended_ascender_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 hhea_extended_line_gap_byte_range :: proc(self: ^Hhea_Extended) -> Range(int) {
 	start := hhea_extended_descender_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 hhea_extended_advance_width_max_byte_range :: proc(self: ^Hhea_Extended) -> Range(int) {
 	start := hhea_extended_line_gap_byte_range(self).end
-	return {start, start + size_of(font_types.Uf_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.Uf_Word))}
 }
 
 hhea_extended_min_left_side_bearing_byte_range :: proc(self: ^Hhea_Extended) -> Range(int) {
 	start := hhea_extended_advance_width_max_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 hhea_extended_min_right_side_bearing_byte_range :: proc(self: ^Hhea_Extended) -> Range(int) {
 	start := hhea_extended_min_left_side_bearing_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 hhea_extended_x_max_extent_byte_range :: proc(self: ^Hhea_Extended) -> Range(int) {
 	start := hhea_extended_min_right_side_bearing_byte_range(self).end
-	return {start, start + size_of(font_types.F_Word)}
+	return {start, usize_saturating_add(start, size_of(font_types.F_Word))}
 }
 
 hhea_extended_caret_slope_rise_byte_range :: proc(self: ^Hhea_Extended) -> Range(int) {
 	start := hhea_extended_x_max_extent_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 hhea_extended_caret_slope_run_byte_range :: proc(self: ^Hhea_Extended) -> Range(int) {
 	start := hhea_extended_caret_slope_rise_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 hhea_extended_caret_offset_byte_range :: proc(self: ^Hhea_Extended) -> Range(int) {
 	start := hhea_extended_caret_slope_run_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 hhea_extended_reserved1_byte_range :: proc(self: ^Hhea_Extended) -> Range(int) {
 	start := hhea_extended_caret_offset_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 hhea_extended_reserved2_byte_range :: proc(self: ^Hhea_Extended) -> Range(int) {
 	start := hhea_extended_reserved1_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 hhea_extended_reserved3_byte_range :: proc(self: ^Hhea_Extended) -> Range(int) {
 	start := hhea_extended_reserved2_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 hhea_extended_reserved4_byte_range :: proc(self: ^Hhea_Extended) -> Range(int) {
 	start := hhea_extended_reserved3_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 hhea_extended_metric_data_format_byte_range :: proc(self: ^Hhea_Extended) -> Range(int) {
 	start := hhea_extended_reserved4_byte_range(self).end
-	return {start, start + size_of(i16)}
+	return {start, usize_saturating_add(start, size_of(i16))}
 }
 
 hhea_extended_number_of_h_metrics_byte_range :: proc(self: ^Hhea_Extended) -> Range(int) {
 	start := hhea_extended_metric_data_format_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 #assert(HHEA_EXTENDED_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)

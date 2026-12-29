@@ -7,6 +7,9 @@ default features, with overflow checks off. The golden tests in
 `../../tables_aat_test.odin` build the same text through this package and
 compare it exactly, using `golden_expect`.
 
+read-fonts 0.47.0, whose states are signed, wrote the state table cases of
+`synth-cases.aat.txt`.
+
 | File | What it holds | Test |
 | --- | --- | --- |
 | `<font>.aat.txt` | For each font of each corpus file, and of five macOS fonts with AAT tables (Geeza Pro, Hoefler Text, Kailasa, Skia and Myanmar MN, used only when their SHA-256 matches): the font's `maxp` glyph count, then its `ankr`, `trak`, `feat`, `ltag` and `morx` tables (a table shared with an earlier member is named once). `ankr`, `trak`, `feat` and `ltag` are dumped field by field, with every anchor point list, track, per-size value list, feature name, setting and language tag. The `morx` header is walked by hand (the `morx` table belongs to another unit) to reach each subtable's extended state table (its class lookup, class probes and every entry of up to 128 states) or lookup (format 4 subtables, and the substitution lookups of contextual subtables). Every lookup lists its fields and its value for each glyph from 0 to 0xFFFF, as runs of equal results. Errors are read-fonts' Display text. | `port__tables__aat__corpus_matches_read_fonts`, `port__tables__aat__aat_fonts_match_read_fonts` |

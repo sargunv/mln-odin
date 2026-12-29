@@ -100,43 +100,44 @@ gvar_version_byte_range :: proc(self: ^Gvar) -> Range(int) {
 
 gvar_axis_count_byte_range :: proc(self: ^Gvar) -> Range(int) {
 	start := gvar_version_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 gvar_shared_tuple_count_byte_range :: proc(self: ^Gvar) -> Range(int) {
 	start := gvar_axis_count_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 gvar_shared_tuples_offset_byte_range :: proc(self: ^Gvar) -> Range(int) {
 	start := gvar_shared_tuple_count_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 gvar_glyph_count_byte_range :: proc(self: ^Gvar) -> Range(int) {
 	start := gvar_shared_tuples_offset_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 gvar_flags_byte_range :: proc(self: ^Gvar) -> Range(int) {
 	start := gvar_glyph_count_byte_range(self).end
-	return {start, start + size_of(Gvar_Flags)}
+	return {start, usize_saturating_add(start, size_of(Gvar_Flags))}
 }
 
 gvar_glyph_variation_data_array_offset_byte_range :: proc(self: ^Gvar) -> Range(int) {
 	start := gvar_flags_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 gvar_glyph_variation_data_offsets_byte_range :: proc(self: ^Gvar) -> Range(int) {
 	glyph_count := gvar_glyph_count(self)
 	start := gvar_glyph_variation_data_array_offset_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			transforms_add(glyph_count, 1),
 			u16_or32_compute_size(U16_Or32, gvar_flags(self)) or_else 0,
-		)
+		),
+	)
 	return {start, end}
 }
 
@@ -230,43 +231,44 @@ gvar_extended_version_byte_range :: proc(self: ^Gvar_Extended) -> Range(int) {
 
 gvar_extended_axis_count_byte_range :: proc(self: ^Gvar_Extended) -> Range(int) {
 	start := gvar_extended_version_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 gvar_extended_shared_tuple_count_byte_range :: proc(self: ^Gvar_Extended) -> Range(int) {
 	start := gvar_extended_axis_count_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 gvar_extended_shared_tuples_offset_byte_range :: proc(self: ^Gvar_Extended) -> Range(int) {
 	start := gvar_extended_shared_tuple_count_byte_range(self).end
-	return {start, start + size_of(font_types.Offset32)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset32))}
 }
 
 gvar_extended_glyph_count_byte_range :: proc(self: ^Gvar_Extended) -> Range(int) {
 	start := gvar_extended_shared_tuples_offset_byte_range(self).end
-	return {start, start + size_of(font_types.Uint24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Uint24))}
 }
 
 gvar_extended_flags_byte_range :: proc(self: ^Gvar_Extended) -> Range(int) {
 	start := gvar_extended_glyph_count_byte_range(self).end
-	return {start, start + size_of(Gvar_Flags)}
+	return {start, usize_saturating_add(start, size_of(Gvar_Flags))}
 }
 
 gvar_extended_glyph_variation_data_array_offset_byte_range :: proc(self: ^Gvar_Extended) -> Range(int) {
 	start := gvar_extended_flags_byte_range(self).end
-	return {start, start + size_of(u32)}
+	return {start, usize_saturating_add(start, size_of(u32))}
 }
 
 gvar_extended_glyph_variation_data_offsets_byte_range :: proc(self: ^Gvar_Extended) -> Range(int) {
 	glyph_count := gvar_extended_glyph_count(self)
 	start := gvar_extended_glyph_variation_data_array_offset_byte_range(self).end
-	end :=
-		start +
+	end := usize_saturating_add(
+		start,
 		usize_saturating_mul(
 			transforms_add(font_types.uint24_to_u32(glyph_count), 1),
 			u16_or32_compute_size(U16_Or32, gvar_extended_flags(self)) or_else 0,
-		)
+		),
+	)
 	return {start, end}
 }
 
@@ -432,14 +434,17 @@ glyph_variation_data_header_serialized_data_offset_byte_range :: proc(
 	self: ^Glyph_Variation_Data_Header,
 ) -> Range(int) {
 	start := glyph_variation_data_header_tuple_variation_count_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 glyph_variation_data_header_tuple_variation_headers_byte_range :: proc(
 	self: ^Glyph_Variation_Data_Header,
 ) -> Range(int) {
 	start := glyph_variation_data_header_serialized_data_offset_byte_range(self).end
-	end := start + usize_saturating_sub(len(glyph_variation_data_header_offset_data(self).bytes), start)
+	end := usize_saturating_add(
+		start,
+		usize_saturating_sub(len(glyph_variation_data_header_offset_data(self).bytes), start),
+	)
 	return {start, end}
 }
 
@@ -521,14 +526,17 @@ glyph_variation_data_header_extended_serialized_data_offset_byte_range :: proc(
 	self: ^Glyph_Variation_Data_Header_Extended,
 ) -> Range(int) {
 	start := glyph_variation_data_header_extended_tuple_variation_count_byte_range(self).end
-	return {start, start + size_of(font_types.Offset24)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset24))}
 }
 
 glyph_variation_data_header_extended_tuple_variation_headers_byte_range :: proc(
 	self: ^Glyph_Variation_Data_Header_Extended,
 ) -> Range(int) {
 	start := glyph_variation_data_header_extended_serialized_data_offset_byte_range(self).end
-	end := start + usize_saturating_sub(len(glyph_variation_data_header_extended_offset_data(self).bytes), start)
+	end := usize_saturating_add(
+		start,
+		usize_saturating_sub(len(glyph_variation_data_header_extended_offset_data(self).bytes), start),
+	)
 	return {start, end}
 }
 

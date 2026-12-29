@@ -107,32 +107,32 @@ fvar_version_byte_range :: proc(self: ^Fvar) -> Range(int) {
 
 fvar_axis_instance_arrays_offset_byte_range :: proc(self: ^Fvar) -> Range(int) {
 	start := fvar_version_byte_range(self).end
-	return {start, start + size_of(font_types.Offset16)}
+	return {start, usize_saturating_add(start, size_of(font_types.Offset16))}
 }
 
 fvar__reserved_byte_range :: proc(self: ^Fvar) -> Range(int) {
 	start := fvar_axis_instance_arrays_offset_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 fvar_axis_count_byte_range :: proc(self: ^Fvar) -> Range(int) {
 	start := fvar__reserved_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 fvar_axis_size_byte_range :: proc(self: ^Fvar) -> Range(int) {
 	start := fvar_axis_count_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 fvar_instance_count_byte_range :: proc(self: ^Fvar) -> Range(int) {
 	start := fvar_axis_size_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 fvar_instance_size_byte_range :: proc(self: ^Fvar) -> Range(int) {
 	start := fvar_instance_count_byte_range(self).end
-	return {start, start + size_of(u16)}
+	return {start, usize_saturating_add(start, size_of(u16))}
 }
 
 #assert(FVAR_MIN_SIZE <= FONT_DATA_NULL_POOL_SIZE)
@@ -207,7 +207,10 @@ axis_instance_arrays_instances :: proc(
 axis_instance_arrays_axes_byte_range :: proc(self: ^Axis_Instance_Arrays) -> Range(int) {
 	axis_count := self.axis_count
 	start := 0
-	end := start + usize_saturating_mul(try_into_usize(axis_count), size_of(Variation_Axis_Record))
+	end := usize_saturating_add(
+		start,
+		usize_saturating_mul(try_into_usize(axis_count), size_of(Variation_Axis_Record)),
+	)
 	return {start, end}
 }
 
@@ -215,7 +218,7 @@ axis_instance_arrays_instances_byte_range :: proc(self: ^Axis_Instance_Arrays) -
 	instance_count := self.instance_count
 	start := axis_instance_arrays_axes_byte_range(self).end
 	item_size := compute_size(Instance_Record, Instance_Record_Args{self.axis_count, self.instance_size}) or_else 0
-	end := start + usize_saturating_mul(try_into_usize(instance_count), item_size)
+	end := usize_saturating_add(start, usize_saturating_mul(try_into_usize(instance_count), item_size))
 	return {start, end}
 }
 
