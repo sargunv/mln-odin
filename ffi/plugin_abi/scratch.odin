@@ -10,13 +10,17 @@ MAX_RETAINED_SCRATCH :: 64 * 1024
 @(private)
 INLINE_REPLY_CAP :: 96
 
-// The calling thread's pooled buffers, on `support.heap_allocator()`: the
-// primary one and the secondary one. Whatever fills one calls
-// `scratch_pool_register` first, which has them freed when the thread ends.
+// How many buffers the pool keeps. A host call has up to four in use at once:
+// its request, the host's reply and payload, and the guest's copy of the
+// payload.
+@(private)
+SCRATCH_POOL_SIZE :: 4
+
+// The calling thread's pooled buffers, on `support.heap_allocator()`. Whatever
+// fills one calls `scratch_pool_register` first, which has them freed when the
+// thread ends.
 @(private = "file", thread_local)
-scratch_a: [dynamic]u8
-@(private = "file", thread_local)
-scratch_b: [dynamic]u8
+scratch_pool: [SCRATCH_POOL_SIZE][dynamic]u8
 
 // Whether this thread's pool is registered to be freed when the thread ends;
 // `scratch_release_pool` clears it.
@@ -33,21 +37,13 @@ scratch_pool_register :: proc() {
 	support.thread_destructor_register({run = scratch_release_pool})
 }
 
-// Takes the buffer out of `slot`, leaving an empty one.
-@(private = "file")
-scratch_slot_take :: proc(slot: ^[dynamic]u8) -> [dynamic]u8 {
-	buf := slot^
-	slot^ = {}
-	return buf
-}
-
 // Frees the calling thread's pooled buffers and clears its registration.
 @(private = "file")
 scratch_release_pool :: proc(data: rawptr) {
-	delete(scratch_a)
-	scratch_a = {}
-	delete(scratch_b)
-	scratch_b = {}
+	for &slot in scratch_pool {
+		delete(slot)
+		slot = {}
+	}
 	scratch_pool_registered = false
 }
 
@@ -55,38 +51,38 @@ scratch_release_pool :: proc(data: rawptr) {
 // `support.heap_allocator()`.
 Scratch_Buf :: distinct [dynamic]u8
 
-// Takes an empty buffer from the calling thread's pool, or a new one when
-// nested calls hold the pool's two. Return it with `scratch_buf_destroy`.
+// Takes an empty buffer from the calling thread's pool, or a new one when all
+// of the pool's are in use. Return it with `scratch_buf_destroy`.
 @(require_results)
 scratch_buf_take :: proc() -> Scratch_Buf {
-	scratch_pool_register()
-	buf := scratch_slot_take(&scratch_a)
-	if cap(buf) == 0 {
-		buf = scratch_slot_take(&scratch_b)
+	for &slot in scratch_pool {
+		if cap(slot) != 0 {
+			buf := Scratch_Buf(slot)
+			slot = {}
+			clear(&buf)
+			return buf
+		}
 	}
-	if cap(buf) == 0 {
-		// Allocates when it is first written.
-		buf = make([dynamic]u8, support.heap_allocator())
-	}
-	clear(&buf)
-	return Scratch_Buf(buf)
+	// Allocates when it is first written.
+	return make(Scratch_Buf, support.heap_allocator())
 }
 
-// Returns the buffer to the calling thread's pool, keeping the two largest
-// buffers of at most `MAX_RETAINED_SCRATCH` bytes and freeing the rest.
+// Returns the buffer to the calling thread's pool, or frees it when the pool
+// is full or the buffer takes more than `MAX_RETAINED_SCRATCH` bytes.
 scratch_buf_destroy :: proc(self: ^Scratch_Buf) {
-	buf := scratch_slot_take((^[dynamic]u8)(self))
-	if cap(buf) == 0 || cap(buf) > MAX_RETAINED_SCRATCH {
-		delete(buf)
+	buf := ([dynamic]u8)(self^)
+	self^ = {}
+	if cap(buf) == 0 {
 		return
 	}
-	clear(&buf)
-	scratch_pool_register()
-	if cap(buf) >= cap(scratch_a) {
-		buf, scratch_a = scratch_a, buf
-	}
-	if cap(buf) >= cap(scratch_b) {
-		buf, scratch_b = scratch_b, buf
+	if cap(buf) <= MAX_RETAINED_SCRATCH {
+		for &slot in scratch_pool {
+			if cap(slot) == 0 {
+				scratch_pool_register()
+				slot = buf
+				return
+			}
+		}
 	}
 	delete(buf)
 }

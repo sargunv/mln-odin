@@ -162,7 +162,8 @@ host_call_property_value :: proc(
 @(private)
 host_call_feature_ring :: proc(host: Host_Client, op: mln_plugin_abi.Host_Op, handle: u64, index: int) -> [][2]i16 {
 	Ring :: struct {
-		points:  [dynamic][2]i16, // Owned.
+		// `decode` can't leave the points in temp memory.
+		payload: mln_plugin_abi.Scratch_Buf, // Owned.
 		present: bool,
 	}
 	idx, fits := support.try_int_cast(u32, index)
@@ -177,7 +178,10 @@ host_call_feature_ring :: proc(host: Host_Client, op: mln_plugin_abi.Host_Op, ha
 	if mln_plugin_abi.encode_wire_into(&req, (^[dynamic]u8)(&req_buf)) != nil {
 		return nil
 	}
-	ring: Ring
+	ring := Ring {
+		payload = mln_plugin_abi.scratch_buf_take(),
+	}
+	defer mln_plugin_abi.scratch_buf_destroy(&ring.payload)
 	err := host_client_call_with(
 		host,
 		op,
@@ -187,24 +191,24 @@ host_call_feature_ring :: proc(host: Host_Client, op: mln_plugin_abi.Host_Op, ha
 		proc(reply, payload: []u8, out: ^Ring) -> mln_plugin.Error {
 			present, abi_error := mln_plugin_abi.decode_wire(mln_plugin_abi.Bool_Reply, reply)
 			abi_err(abi_error) or_return
-			if present.value {
-				out.points, abi_error = mln_plugin_abi.decode_i16_pairs(payload)
-				abi_err(abi_error) or_return
-				out.present = true
-			}
+			out.present = present.value
+			append(&out.payload, ..payload)
 			return nil
 		},
 		&ring,
 	)
-	defer delete(ring.points)
 	if err != nil || !ring.present {
 		return nil
 	}
-	// `decode` can't leave the points in temp memory. An empty ring gets room
-	// for one point, so that it isn't nil.
-	points := make([][2]i16, max(len(ring.points), 1), context.temp_allocator)
-	copy(points, ring.points[:])
-	return points[:len(ring.points)]
+	points, abi_error := mln_plugin_abi.decode_i16_pairs(ring.payload[:], context.temp_allocator)
+	if abi_error != nil {
+		return nil
+	}
+	if len(points) == 0 {
+		// Room for one point, so that the empty ring isn't nil.
+		return make([][2]i16, 1, context.temp_allocator)[:0]
+	}
+	return points[:]
 }
 
 // `value` as the host takes it, or an error that says which argument is too

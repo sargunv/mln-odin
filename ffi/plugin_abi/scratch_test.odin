@@ -98,66 +98,42 @@ port__scratch__replies_release_what_they_hold :: proc(t: ^testing.T) {
 	testing.expect_value(t, len(reply_bytes_as_slice(&owned)), 0)
 }
 
-// The pool keeps the two largest buffers it is given, the later of two equal
-// ones first, and hands them out cleared, largest first.
+// The pool keeps as many buffers as it has room for and hands them out cleared.
 @(test)
-port__scratch__the_pool_keeps_the_two_largest_buffers :: proc(t: ^testing.T) {
+port__scratch__the_pool_keeps_what_it_has_room_for :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	defer support.run_thread_destructors()
-	buffer :: proc(capacity: int) -> Scratch_Buf {
-		buf := make([dynamic]u8, 1, capacity, support.heap_allocator())
-		return Scratch_Buf(buf)
+	bufs: [SCRATCH_POOL_SIZE + 1]Scratch_Buf
+	data: [SCRATCH_POOL_SIZE + 1]rawptr
+	for &buf, i in bufs {
+		buf = scratch_buf_take()
+		testing.expect_value(t, cap(buf), 0)
+		append(&buf, u8(i))
+		data[i] = raw_data(buf)
 	}
-	expect_pool :: proc(t: ^testing.T, first, second: rawptr, loc := #caller_location) {
-		a := scratch_buf_take()
-		defer scratch_buf_destroy(&a)
-		b := scratch_buf_take()
-		defer scratch_buf_destroy(&b)
-		testing.expect(t, raw_data(a) == first && raw_data(b) == second, loc = loc)
-		testing.expect(t, len(a) == 0 && len(b) == 0, loc = loc)
-		c_ := scratch_buf_take()
-		testing.expect(t, cap(c_) == 0, "the pool has a third buffer", loc = loc)
+	support.destroy_all(bufs[:], scratch_buf_destroy)
+	for &buf, i in bufs {
+		buf = scratch_buf_take()
+		testing.expect_value(t, len(buf), 0)
+		testing.expect(t, raw_data(buf) == (data[i] if i < SCRATCH_POOL_SIZE else nil))
 	}
-
-	small, middle, large := buffer(100), buffer(200), buffer(300)
-	small_data, middle_data, large_data := raw_data(small), raw_data(middle), raw_data(large)
-	scratch_buf_destroy(&small)
-	expect_pool(t, small_data, nil)
-	scratch_buf_destroy(&large)
-	expect_pool(t, large_data, small_data)
-	// Displaces the small one, not the large one.
-	scratch_buf_destroy(&middle)
-	expect_pool(t, large_data, middle_data)
-	// As large as the second, which it displaces.
-	middle = buffer(200)
-	middle_data = raw_data(middle)
-	scratch_buf_destroy(&middle)
-	expect_pool(t, large_data, middle_data)
-	// Smaller than both.
-	small = buffer(100)
-	scratch_buf_destroy(&small)
-	expect_pool(t, large_data, middle_data)
-	// As large as the first, which it displaces.
-	equal := buffer(300)
-	equal_data := raw_data(equal)
-	scratch_buf_destroy(&equal)
-	a, b := scratch_buf_take(), scratch_buf_take()
-	testing.expect(t, raw_data(a) == equal_data && raw_data(b) == large_data)
-	scratch_buf_destroy(&a)
-	scratch_buf_destroy(&b)
+	support.destroy_all(bufs[:], scratch_buf_destroy)
+	support.run_thread_destructors()
 
 	// The largest capacity that is kept, and the first that is not.
-	limit, over := buffer(MAX_RETAINED_SCRATCH), buffer(MAX_RETAINED_SCRATCH + 1)
+	limit := Scratch_Buf(make([dynamic]u8, MAX_RETAINED_SCRATCH, support.heap_allocator()))
+	over := Scratch_Buf(make([dynamic]u8, MAX_RETAINED_SCRATCH + 1, support.heap_allocator()))
 	limit_data := raw_data(limit)
-	scratch_buf_destroy(&limit)
 	scratch_buf_destroy(&over)
-	first := scratch_buf_take()
-	testing.expect(t, raw_data(first) == limit_data)
+	scratch_buf_destroy(&limit)
+	first, second := scratch_buf_take(), scratch_buf_take()
+	testing.expect(t, raw_data(first) == limit_data && cap(second) == 0)
 	scratch_buf_destroy(&first)
 
 	// A thread that ends leaves an empty pool.
 	support.run_thread_destructors()
-	expect_pool(t, nil, nil)
+	last := scratch_buf_take()
+	testing.expect_value(t, cap(last), 0)
 }
 
 // A reply of up to 96 bytes is stored in place.
@@ -197,8 +173,8 @@ when ODIN_OS == .Darwin {
 	}
 }
 
-// Every path that frees a buffer frees it: an oversized one, one that both slots
-// displace, and the pool of a thread that ends. The test counts the blocks of a
+// Every path that frees a buffer frees it: an oversized one, one that a full
+// pool has no room for, and the pool of a thread that ends. The test counts the blocks of a
 // process of its own, as other tests allocate too.
 @(test)
 port__scratch__no_buffer_leaks :: proc(t: ^testing.T) {
@@ -214,15 +190,12 @@ port__scratch__no_buffer_leaks :: proc(t: ^testing.T) {
 			oversized := scratch_buf_take()
 			resize(&oversized, MAX_RETAINED_SCRATCH + 1)
 			scratch_buf_destroy(&oversized)
-			// Each is larger than the pool's, then smaller.
-			for sizes in ([2][3]int{{100, 200, 300}, {900, 800, 700}}) {
-				bufs: [3]Scratch_Buf
-				for &buf, i in bufs {
-					buf = scratch_buf_take()
-					resize(&buf, sizes[i])
-				}
-				support.destroy_all(bufs[:], scratch_buf_destroy)
+			bufs: [SCRATCH_POOL_SIZE + 1]Scratch_Buf
+			for &buf in bufs {
+				buf = scratch_buf_take()
+				resize(&buf, 100)
 			}
+			support.destroy_all(bufs[:], scratch_buf_destroy)
 			support.run_thread_destructors()
 		}
 		ROUNDS :: 1000
