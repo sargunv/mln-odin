@@ -1,3 +1,4 @@
+#+build linux, windows
 #+build !linux:android
 package mln_style
 
@@ -7,16 +8,16 @@ import "core:slice"
 import "core:strconv"
 import "core:strings"
 import "core:sync"
-import "core:sys/posix"
 import "core:unicode"
 import "core:unicode/utf16"
 import "core:unicode/utf8"
 
 import "mln:support"
 import "mln:sys/icu"
+import "mln:sys/platform"
 
-// The locale services on Linux: the system's ICU, with its locale data. The
-// default locale comes from the POSIX environment.
+// The locale services on Linux and Windows: the system's ICU, with its locale
+// data. The default locale comes from the POSIX environment, on Windows as well.
 //
 // Case without diacritics is ICU's primary strength with the case level on. The
 // `co` extension counts as honored only when ICU has that collation type for the
@@ -62,7 +63,7 @@ Locale_Category :: enum {
 }
 
 @(private, rodata)
-locale_category_variables := [Locale_Category]cstring {
+locale_category_variables := [Locale_Category]string {
 	.Collate = "LC_COLLATE",
 	.Numeric = "LC_NUMERIC",
 }
@@ -99,8 +100,8 @@ category_default_locale :: proc(api: ^icu.Api, category: Locale_Category) -> cst
 				id, supported = supported_locale(api, tag, allocator)
 			}
 			if !supported {
-				id = environment_locale(api, locale_category_variables[category], proc(name: cstring) -> string {
-						return string(posix.getenv(name))
+				id = environment_locale(api, locale_category_variables[category], proc(name: string) -> string {
+						return platform.environment_lookup(name, context.temp_allocator) or_else ""
 					}, allocator)
 			}
 			default_locales[category].id = id
@@ -115,12 +116,12 @@ category_default_locale :: proc(api: ^icu.Api, category: Locale_Category) -> cst
 @(private, require_results)
 environment_locale :: proc(
 	api: ^icu.Api,
-	category: cstring,
-	variable: proc(name: cstring) -> string,
+	category: string,
+	variable: proc(name: string) -> string,
 	allocator := context.allocator,
 ) -> cstring {
 	value: string
-	for candidate in ([?]cstring{"LC_ALL", category, "LANG"}) {
+	for candidate in ([?]string{"LC_ALL", category, "LANG"}) {
 		if value = variable(candidate); value != "" {
 			break
 		}

@@ -1633,8 +1633,9 @@ style/expression_locale_android_test.odin	crates/core/style/src/expression/local
 style/expression_locale_apple_darwin.odin	crates/core/style/src/expression/locale/apple.rs	
 style/expression_locale_collator.odin	crates/core/style/src/expression/locale/collator.rs	
 style/expression_locale_collator_test.odin	crates/core/style/src/expression/locale/collator.rs	
-style/expression_locale_icu_linux.odin	crates/core/style/src/expression/locale/icu4x.rs	
+style/expression_locale_icu.odin	crates/core/style/src/expression/locale/icu4x.rs	
 style/expression_locale_icu_linux_test.odin	crates/core/style/src/expression/locale/icu4x.rs	
+style/expression_locale_icu_test.odin	crates/core/style/src/expression/locale/icu4x.rs	
 style/expression_locale_js.odin	crates/core/style/src/expression/locale/web.rs	
 style/expression_locale_keywords.odin	crates/core/style/src/expression/locale/keywords.rs	
 style/expression_locale_keywords_test.odin	crates/core/style/src/expression/locale/keywords.rs	

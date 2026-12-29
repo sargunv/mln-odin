@@ -1,3 +1,4 @@
+#+build linux, windows
 package mln_sys_icu
 
 import "core:strings"

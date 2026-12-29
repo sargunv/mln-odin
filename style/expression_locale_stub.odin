@@ -1,12 +1,13 @@
 #+build !darwin
 #+build !js
 #+build !linux
+#+build !windows
 package mln_style
 
 import "core:slice"
 import "mln:support"
 
-// There are no locale services off Apple platforms, so making a collator and
+// There are no locale services on other systems, so making a collator and
 // formatting a number fail.
 
 // Whether this system's locale data makes collators and formats numbers.

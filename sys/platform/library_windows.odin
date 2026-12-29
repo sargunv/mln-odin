@@ -17,6 +17,17 @@ library_open :: proc(path: string) -> (library: Library, problem: string) {
 	return library, problem
 }
 
+// Loads the library `name` of the system itself, never another of that name beside
+// the program. Its results are those of `library_open`.
+@(require_results)
+library_open_system :: proc(name: string) -> (library: Library, problem: string) {
+	library = win32.LoadLibraryExW(wide_path(name), nil, {.LOAD_LIBRARY_SEARCH_SYSTEM32})
+	if library == nil {
+		problem = last_library_error()
+	}
+	return library, problem
+}
+
 library_close :: proc(library: Library) {
 	win32.FreeLibrary(library)
 }
