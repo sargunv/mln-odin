@@ -808,7 +808,6 @@ engine/storage_compression.odin	crates/core/engine/src/storage/compression.rs
 engine/storage_compression_test.odin	crates/core/engine/src/storage/compression.rs	
 engine/storage_constants.odin	crates/core/engine/src/storage/constants.rs	
 engine/storage_curl_transport_linux.odin	crates/core/engine/src/storage/ureq_transport.rs	
-engine/storage_curl_transport_linux_test.odin	crates/core/engine/src/storage/ureq_transport.rs	
 engine/storage_database_file_source.odin	crates/core/engine/src/storage/database_file_source.rs	
 engine/storage_database_file_source_test.odin	crates/core/engine/src/storage/database_file_source.rs	
 engine/storage_fetch_transport_js.odin	crates/core/engine/src/storage/fetch_transport.rs	
@@ -873,8 +872,11 @@ engine/storage_tests_network.odin	crates/core/engine/src/storage/tests/network.r
 engine/storage_tests_offline_database.odin	crates/core/engine/src/storage/tests/offline_database.rs	
 engine/storage_tests_online_file_source.odin	crates/core/engine/src/storage/tests/online_file_source.rs	
 engine/storage_tests_pmtiles_file_source.odin	crates/core/engine/src/storage/tests/pmtiles_file_source.rs	
+engine/storage_threaded_transport.odin	crates/core/engine/src/storage/ureq_transport.rs	
+engine/storage_threaded_transport_test.odin	crates/core/engine/src/storage/ureq_transport.rs	
 engine/storage_token.odin	crates/core/engine/src/storage/token.rs	
 engine/storage_token_test.odin	crates/core/engine/src/storage/token.rs	
+engine/storage_winhttp_transport_windows.odin	crates/core/engine/src/storage/ureq_transport.rs	
 engine/target.odin	crates/core/engine/src/target/mod.rs	
 engine/target_attachment.odin	crates/core/engine/src/target/attachment.rs	
 engine/target_attachment_test.odin	crates/core/engine/src/target/attachment.rs	

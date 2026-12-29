@@ -563,21 +563,6 @@ active_task_reject :: proc(self: ^Active_Task, err: Resource_Error) {
 	self.rejected = resource_error_clone(err, allocator)
 }
 
-// Makes room for `additional` more bytes; false when there is no memory for
-// them.
-@(private = "file", require_results)
-body_try_reserve :: proc(body: ^[dynamic]u8, additional: int) -> bool {
-	needed, overflow := intrinsics.overflow_add(len(body), additional)
-	if overflow {
-		return false
-	}
-	if needed <= cap(body) {
-		return true
-	}
-	support.fallible_scope()
-	return reserve(body, max(needed, intrinsics.saturating_add(cap(body), cap(body)))) == nil
-}
-
 // Takes the task out of the map. The caller owns it, and destroys it without
 // the lock.
 @(private = "file", require_results)

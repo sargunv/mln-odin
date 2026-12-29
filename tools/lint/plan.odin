@@ -51,6 +51,7 @@ unaliased_imports := [?]string {
 	"sys/jni",
 	"sys/platform",
 	"sys/sqlite3",
+	"sys/winhttp",
 	"sys/x11",
 }
 

@@ -1,7 +1,6 @@
 #+build !linux:android
 package mln_engine
 
-import "base:intrinsics"
 import "base:runtime"
 import "core:c"
 import "core:fmt"
@@ -9,35 +8,21 @@ import "core:slice"
 import "core:strings"
 import "core:sync"
 import "core:sys/posix"
-import "core:time"
 
 import "mln:support"
 import "mln:sys/curl"
-import "mln:sys/platform"
 
 // The system's libcurl as the `Http_Transport` on Linux: its TLS library with
 // the system's certificates, a proxy from the environment (`HTTPS_PROXY`,
 // `ALL_PROXY`, `NO_PROXY`, ...), HTTP/2, and connections that race a host's
 // addresses (Happy Eyeballs).
 //
-// One thread runs all transfers of a transport, through libcurl's multi
-// interface, and calls `transfer_request_finish`. The first request starts it,
-// and it loads libcurl: without one, each request fails with what is missing.
-// `curl_multi_wakeup` tells it of a new request, of one that was dropped, whose
-// transfer it ends at once, and of its own end.
+// The transport's thread runs all its transfers, through libcurl's multi
+// interface, and calls `transfer_request_finish`. `curl_multi_wakeup` wakes it.
 //
 // It follows redirects itself, building each request anew
 // (`build_request_headers`), and without the host's headers
 // (`Transfer_Request.headers`) once a redirect leaves their origin.
-
-// Whether the library makes HTTP requests with this system's own transport.
-HAS_HTTP_TRANSPORT :: true
-
-// How long a transfer may go without receiving data, or a connection may take,
-// before it fails with a timeout: bounds a stalled connection or handshake
-// without capping a slow download that still progresses.
-@(private = "file")
-IDLE_TIMEOUT_SECONDS :: 30
 
 // The most connections at once, and the most that stay open for later requests:
 // as many as the online file source's default maximum of concurrent requests, so
@@ -45,210 +30,16 @@ IDLE_TIMEOUT_SECONDS :: 30
 @(private = "file")
 MAXIMUM_CONNECTIONS :: DEFAULT_MAXIMUM_CONCURRENT_REQUESTS
 
-@(private = "file")
-MAXIMUM_REDIRECTS :: 10
-
-// How long destroying the transport waits for its thread, which only a
-// callback, or a name lookup in an older libcurl, can hold up.
-@(private = "file")
-STOP_TIMEOUT :: 1 * time.Second
-
 // How long the thread sleeps when libcurl has nothing to wait for.
 @(private = "file")
 POLL_TIMEOUT_MS :: 60 * 60 * 1000
-
-// A request for the thread to start.
-@(private = "file")
-Queued :: struct {
-	id:      u64,
-	request: Transfer_Request, // Owned.
-}
-
-// What the transport, its thread and the cancel handlers of its requests share.
-// Crosses threads.
-@(private = "file")
-Curl_Shared :: struct {
-	using arc:  support.Arc,
-	user_agent: string, // Owned.
-	mutex:      sync.Mutex,
-	changed:    sync.Cond, // Signalled when `ended` is set.
-	queue:      [dynamic]Queued, // guarded by mutex. Owned.
-	// The ids of the dropped requests, whose transfers may have ended.
-	cancelled:  [dynamic]u64, // guarded by mutex. Owned.
-	next_id:    u64, // guarded by mutex
-	// The thread's, to wake it with; nil before it has one and after it ended.
-	multi:      ^curl.Multi, // guarded by mutex
-	api:        ^curl.Api, // guarded by mutex; set with `multi`
-	started:    bool, // guarded by mutex
-	stopping:   bool, // guarded by mutex
-	ended:      bool, // guarded by mutex. The thread takes no more requests.
-	// Why no request can be made, "" while they can. Owned.
-	problem:    string, // guarded by mutex
-}
-
-@(private = "file")
-curl_shared_destroy :: proc(self: ^Curl_Shared) {
-	delete(self.user_agent, self.allocator)
-	delete(self.problem, self.allocator)
-	for &queued in self.queue {
-		transfer_request_destroy(&queued.request)
-	}
-	delete(self.queue)
-	delete(self.cancelled)
-}
-
-// Wakes the thread. The caller holds `self.mutex`.
-@(private = "file")
-curl_shared_wake :: proc(self: ^Curl_Shared) {
-	if self.multi != nil {
-		self.api.multi_wakeup(self.multi)
-	}
-}
-
-// The transport. Destroying it ends its transfers, whose requests get no
-// response, and waits up to `STOP_TIMEOUT` for its thread.
-//
-// Always behind an Arc, whose one count its interface,
-// `&transport.http_transport`, shares. Crosses threads.
-@(private = "file")
-Curl_Transport :: struct {
-	using arc:      support.Arc,
-	http_transport: Http_Transport,
-	shared:         ^Curl_Shared, // Strong.
-	thread:         Join_Handle(struct {}), // guarded by shared.mutex. Owned.
-}
-
-@(private = "file", rodata)
-curl_transport_vtable := Http_Transport_VTable {
-	start = curl_transport_start,
-}
 
 // The platform's transport, whose requests send `user_agent`, which it copies,
 // by default: a strong reference to memory from `support.process_allocator()`, to
 // release with `http_transport_release`.
 @(private, require_results)
 default_transport :: proc(user_agent: string) -> ^Http_Transport {
-	allocator := support.process_allocator()
-	self := support.arc_create(
-		Curl_Transport {
-			shared = support.arc_create(
-				Curl_Shared {
-					user_agent = strings.clone(user_agent, allocator),
-					queue = make([dynamic]Queued, allocator),
-					cancelled = make([dynamic]u64, allocator),
-				},
-				curl_shared_destroy,
-				allocator,
-			),
-		},
-		curl_transport_destroy,
-		allocator,
-	)
-	self.http_transport = {
-		owner  = &self.arc,
-		vtable = &curl_transport_vtable,
-	}
-	return &self.http_transport
-}
-
-@(private = "file")
-curl_transport_destroy :: proc(self: ^Curl_Transport) {
-	shared := self.shared
-	sync.mutex_lock(&shared.mutex)
-	shared.stopping = true
-	curl_shared_wake(shared)
-	// A callback of a response can release the last reference, on the thread
-	// itself.
-	own := join_handle_thread_id(&self.thread) == platform.thread_current_id()
-	deadline := time.Duration(STOP_TIMEOUT)
-	for shared.started && !shared.ended && !own {
-		sync.cond_wait_with_timeout(&shared.changed, &shared.mutex, deadline) or_break
-	}
-	ended := shared.ended
-	sync.mutex_unlock(&shared.mutex)
-	if ended && !own {
-		join_handle_join(self.thread)
-	} else {
-		join_handle_destroy(&self.thread)
-	}
-	support.arc_release(shared)
-}
-
-// `Http_Transport_VTable.start` of a `Curl_Transport`. Takes ownership of
-// `request`.
-@(private = "file")
-curl_transport_start :: proc(http_transport: ^Http_Transport, request: Transfer_Request) {
-	self := container_of(http_transport, Curl_Transport, "http_transport")
-	request := request
-	if transfer_request_is_cancelled(&request) {
-		transfer_request_destroy(&request)
-		return
-	}
-	allocator := support.process_allocator()
-	shared := self.shared
-
-	Dropped :: struct {
-		shared: ^Curl_Shared, // Strong.
-		id:     u64,
-	}
-	dropped := Dropped {
-		shared = support.arc_clone(shared),
-	}
-	{
-		sync.guard(&shared.mutex)
-		dropped.id = shared.next_id
-		shared.next_id += 1
-	}
-	// Set before the thread can finish the request. It can run at once.
-	transfer_request_set_cancel_handler(&request, support.job_make(dropped, proc(dropped: ^Dropped) {
-				shared := dropped.shared
-				{
-					sync.guard(&shared.mutex)
-					if !shared.ended {
-						append(&shared.cancelled, dropped.id)
-						curl_shared_wake(shared)
-					}
-				}
-			}, proc(dropped: ^Dropped) {
-				support.arc_release(dropped.shared)
-			}, allocator))
-
-	// The error of a request that no thread takes, in temp memory.
-	problem: string
-	{
-		sync.guard(&shared.mutex)
-		if !shared.started && shared.problem == "" {
-			thread, err := spawn(
-				"HTTPTransport",
-				support.job_make(support.arc_clone(shared), proc(shared: ^^Curl_Shared) {
-						transfers_run(shared^)
-					}, proc(shared: ^^Curl_Shared) {
-						support.arc_release(shared^)
-					}, allocator),
-				allocator,
-			)
-			if err == platform.NO_ERROR {
-				self.thread = thread
-				shared.started = true
-			} else {
-				text := strings.builder_make(context.temp_allocator)
-				strings.write_string(&text, "HTTP transport thread failed to start: ")
-				support.write_rust_os_error(&text, i32(err))
-				problem = strings.to_string(text)
-			}
-		}
-		if problem == "" {
-			problem = strings.clone(shared.problem, context.temp_allocator)
-		}
-		if problem == "" {
-			append(&shared.queue, Queued{dropped.id, request})
-			request = {}
-			curl_shared_wake(shared)
-		}
-	}
-	if problem != "" {
-		transfer_request_finish(request, {err = resource_error_make(.Other, problem)}, allocator)
-	}
+	return threaded_transport_create(user_agent, transfers_run)
 }
 
 // One request's transfer. Only the thread uses it.
@@ -276,7 +67,7 @@ Curl_Transfer :: struct {
 // The transfers of the thread.
 @(private = "file")
 Curl_Transfers :: struct {
-	shared: ^Curl_Shared, // Borrowed: valid while the thread runs.
+	shared: ^Transfer_Queue, // Borrowed: valid while the thread runs.
 	api:    ^curl.Api,
 	multi:  ^curl.Multi, // Owned.
 	active: map[u64]^Curl_Transfer, // Owned, with the transfers.
@@ -310,12 +101,7 @@ curl_transfer_free :: proc(self: ^Curl_Transfers, transfer: ^Curl_Transfer) {
 
 // The thread: runs the requests of `shared` until its transport is destroyed.
 @(private = "file")
-transfers_run :: proc(shared: ^Curl_Shared) {
-	context.allocator = support.process_allocator()
-	// Of its own, as `curl_transfers_step` frees it: what a callback runs gets it.
-	temp: runtime.Arena
-	defer runtime.arena_destroy(&temp)
-	context.temp_allocator = runtime.arena_allocator(&temp)
+transfers_run :: proc(shared: ^Transfer_Queue) {
 	// A connection that its server closed must not end the process. With
 	// `NOSIGNAL`, libcurl leaves the signal to its caller.
 	signals: posix.sigset_t
@@ -343,33 +129,16 @@ transfers_run :: proc(shared: ^Curl_Shared) {
 		limit := c.long(MAXIMUM_CONNECTIONS)
 		self.api.multi_setopt(self.multi, .MAXCONNECTS, limit)
 		self.api.multi_setopt(self.multi, .MAX_TOTAL_CONNECTIONS, limit)
-		{
-			sync.guard(&shared.mutex)
-			shared.api, shared.multi = self.api, self.multi
-		}
+		transfer_queue_set_waker(shared, proc(waker: rawptr) {
+				self := (^Curl_Transfers)(waker)
+				self.api.multi_wakeup(self.multi)
+			}, &self)
 		for curl_transfers_step(&self) {
 			free_all(context.temp_allocator)
 		}
 	}
 
-	// What is left of the requests. They end without the lock: a callback that is
-	// dropped can use the transport.
-	queue: [dynamic]Queued
-	{
-		sync.guard(&shared.mutex)
-		shared.multi, shared.api = nil, nil
-		shared.problem = strings.clone(problem if problem != "" else "The HTTP transport is stopping")
-		queue = shared.queue
-		shared.queue = {}
-	}
-	for &queued in queue {
-		if problem != "" {
-			transfer_request_finish(queued.request, {err = resource_error_make(.Other, problem)})
-		} else {
-			transfer_request_destroy(&queued.request)
-		}
-	}
-	delete(queue)
+	transfer_queue_refuse(shared, problem)
 	for transfer in curl_transfers_all(&self) {
 		curl_transfer_free(&self, transfer)
 	}
@@ -377,30 +146,23 @@ transfers_run :: proc(shared: ^Curl_Shared) {
 	if self.multi != nil {
 		self.api.multi_cleanup(self.multi)
 	}
-	sync.mutex_lock(&shared.mutex)
-	shared.ended = true
-	sync.mutex_unlock(&shared.mutex)
-	sync.cond_broadcast(&shared.changed)
+	transfer_queue_end(shared)
 }
 
 // Takes what changed, runs the transfers as far as they get and waits for more.
 // Returns false once the transport is destroyed.
 @(private = "file", require_results)
 curl_transfers_step :: proc(self: ^Curl_Transfers) -> (more: bool) {
-	queue: []Queued
+	requests: []Queued_Transfer
 	cancelled: []u64
 	{
-		shared := self.shared
-		sync.guard(&shared.mutex)
-		if shared.stopping {
+		sync.guard(&self.shared.mutex)
+		if self.shared.stopping {
 			return false
 		}
-		queue = slice.clone(shared.queue[:], context.temp_allocator)
-		clear(&shared.queue)
-		cancelled = slice.clone(shared.cancelled[:], context.temp_allocator)
-		clear(&shared.cancelled)
+		requests, cancelled = transfer_queue_take(self.shared)
 	}
-	for &queued in queue {
+	for &queued in requests {
 		if transfer_request_is_cancelled(&queued.request) {
 			transfer_request_destroy(&queued.request)
 		} else {
@@ -517,39 +279,6 @@ curl_transfer_send :: proc(self: ^Curl_Transfers, transfer: ^Curl_Transfer) {
 	}
 }
 
-// Whether libcurl sends the header as it is: it writes any bytes, and a line
-// break would start another header.
-@(private = "file", require_results)
-header_is_sendable :: proc(header: Http_Headers_Header) -> bool {
-	for byte_ in transmute([]u8)header.name {
-		if byte_ <= ' ' || byte_ >= 0x7F || byte_ == ':' || byte_ == ';' {
-			return false
-		}
-	}
-	for byte_ in transmute([]u8)header.value {
-		if byte_ < ' ' && byte_ != '\t' || byte_ == 0x7F {
-			return false
-		}
-	}
-	return header.name != ""
-}
-
-// `url` with the bytes that a URL can't hold, spaces and what isn't ASCII,
-// percent-encoded, in temp memory.
-@(private, require_results)
-sendable_url :: proc(url: string) -> cstring {
-	encoded := strings.builder_make(0, len(url) + 1, context.temp_allocator)
-	for byte_ in transmute([]u8)url {
-		if byte_ <= ' ' || byte_ >= 0x7F {
-			fmt.sbprintf(&encoded, "%%%2X", byte_)
-		} else {
-			strings.write_byte(&encoded, byte_)
-		}
-	}
-	text, _ := strings.to_cstring(&encoded)
-	return text
-}
-
 // Takes one line of a response's head: its status line, a header or its end.
 @(private = "file")
 curl_transfer_take_header :: proc "c" (data: [^]u8, size, nmemb: c.size_t, user: rawptr) -> c.size_t {
@@ -605,21 +334,6 @@ curl_transfer_take_body :: proc "c" (data: [^]u8, size, nmemb: c.size_t, user: r
 	return length
 }
 
-// Makes room for `additional` more bytes; false when there is no memory for
-// them.
-@(private = "file", require_results)
-body_try_reserve :: proc(body: ^[dynamic]u8, additional: int) -> bool {
-	needed, overflow := intrinsics.overflow_add(len(body), additional)
-	if overflow {
-		return false
-	}
-	if needed <= cap(body) {
-		return true
-	}
-	support.fallible_scope()
-	return reserve(body, max(needed, intrinsics.saturating_add(cap(body), cap(body)))) == nil
-}
-
 // Ends the transfer with an error, which is borrowed.
 @(private = "file")
 curl_transfer_fail :: proc(self: ^Curl_Transfers, transfer: ^Curl_Transfer, err: Resource_Error) {
@@ -644,7 +358,7 @@ curl_transfer_done :: proc(self: ^Curl_Transfers, transfer: ^Curl_Transfer, code
 		curl_transfer_fail(self, transfer, transfer_error(self.api, transfer, code))
 		return
 	}
-	if next, ok := redirect_target(transfer); ok {
+	if next, ok := redirect_target(transfer.url, transfer.status, transfer.headers[:]); ok {
 		if transfer.redirects == MAXIMUM_REDIRECTS {
 			curl_transfer_fail(self, transfer, resource_error_make(.Other, "Too many redirects"))
 			return
@@ -671,20 +385,6 @@ curl_transfer_done :: proc(self: ^Curl_Transfers, transfer: ^Curl_Transfer, code
 	transfer.headers, transfer.body, transfer.request = {}, {}, {}
 	curl_transfer_free(self, transfer)
 	transfer_request_finish(request, {value = response})
-}
-
-// Where the response redirects to, in temp memory; not ok when it doesn't.
-@(private = "file", require_results)
-redirect_target :: proc(transfer: ^Curl_Transfer) -> (url: string, ok: bool) {
-	switch transfer.status {
-	case 301, 302, 303, 307, 308:
-		for header in transfer.headers {
-			if support.eq_ignore_ascii_case(header.name, "location") {
-				return redirect_url(transfer.url, header.value, context.temp_allocator)
-			}
-		}
-	}
-	return
 }
 
 // The error of a transfer that ended with `code`, in temp memory.

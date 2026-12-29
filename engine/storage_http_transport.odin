@@ -4,6 +4,7 @@ import "core:fmt"
 import "core:strings"
 import mln_wire "mln:wire"
 
+import "base:intrinsics"
 import "base:runtime"
 import mln_style "mln:style"
 import "mln:support"
@@ -13,7 +14,9 @@ import "mln:support"
 //
 // Each platform uses its native HTTP stack, which `default_transport` in a file of
 // its own makes: `NSURLSession` on Apple platforms
-// (storage_nsurlsession_transport_darwin.odin) and `fetch` in the browser
+// (storage_nsurlsession_transport_darwin.odin), libcurl on Linux
+// (storage_curl_transport_linux.odin), WinHTTP on Windows
+// (storage_winhttp_transport_windows.odin) and `fetch` in the browser
 // (storage_fetch_transport_js.odin).
 //
 // Request headers: `Range` for byte ranges (paired with
@@ -527,6 +530,21 @@ build_response :: proc(
 	}
 }
 
+// Makes room for `additional` more bytes in a response's `body`; false when there is
+// no memory for them.
+@(private, require_results)
+body_try_reserve :: proc(body: ^[dynamic]u8, additional: int) -> bool {
+	needed, overflow := intrinsics.overflow_add(len(body), additional)
+	if overflow {
+		return false
+	}
+	if needed <= cap(body) {
+		return true
+	}
+	support.fallible_scope()
+	return reserve(body, max(needed, intrinsics.saturating_add(cap(body), cap(body)))) == nil
+}
+
 // Whether a response with `status` to `resource` ignored its `Range`
 // header (a 200 to a ranged request), so the transport must stop before
 // reading the body.
@@ -643,15 +661,15 @@ warn_of_other_vector_format :: proc(resource: ^Resource, content_type: string) {
 // letter case. False when either isn't such a URL.
 @(private, require_results)
 same_origin :: proc(left, right: string) -> bool {
-	left_scheme, left_host, left_port, left_ok := origin(left)
-	right_scheme, right_host, right_port, right_ok := origin(right)
+	left_scheme, left_host, left_port, left_ok := url_origin(left)
+	right_scheme, right_host, right_port, right_ok := url_origin(right)
 	return left_ok && right_ok && left_scheme == right_scheme && left_host == right_host && left_port == right_port
 }
 
 // The lowercased scheme and host, and the port, of an `http` or `https` URL.
 // The strings are from `allocator`.
-@(private = "file", require_results)
-origin :: proc(
+@(private, require_results)
+url_origin :: proc(
 	url: string,
 	allocator := context.temp_allocator,
 ) -> (

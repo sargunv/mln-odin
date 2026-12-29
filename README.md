@@ -51,7 +51,9 @@ That is the gate on macOS. The other systems have less:
   no offline database.
 - **Windows**, on x86-64. The libraries and the C library build, and their tests
   run. Direct3D 12 and Vulkan are on by default, the first only for offscreen
-  targets. Nothing loads over HTTP, and no window shows a map.
+  targets, and no window shows a map. Maps load over HTTP with WinHTTP, fonts
+  are found with DirectWrite, and Windows' own ICU, which came with Windows 10
+  1903, sorts and formats. Each loads as the program runs, as on Linux.
 
 macOS has Vulkan as well, in builds that turn it on: the render suite and the C
 library's tests pass there through MoltenVK.
@@ -139,7 +141,9 @@ names the directory `engine`. Each Rust crate is one package.
 | `support`                                            | none                                         | What Rust's standard library does and Odin's doesn't: reference counts, closures, channels, float text, sorts, logging; `support/testkit` is for tests    |
 | `sys/platform`                                       | none                                         | What the libraries ask of the system: files, mapped memory, dynamic libraries, threads, the clock and error texts                                         |
 | `sys/darwin`, `sys/sqlite3`                          | none                                         | Bindings to macOS and to the system's SQLite                                                                                                              |
-| `sys/curl`, `sys/icu`, `sys/fontconfig`, `sys/x11`   | none                                         | Bindings to these libraries of a Linux system, which load as the program runs                                                                             |
+| `sys/curl`, `sys/fontconfig`, `sys/x11`              | none                                         | Bindings to these libraries of a Linux system, which load as the program runs                                                                             |
+| `sys/winhttp`, `sys/dwrite`, `sys/iphlpapi`          | none                                         | Bindings to WinHTTP, DirectWrite and IP Helper on Windows, which load as the program runs                                                                 |
+| `sys/icu`                                            | none                                         | Bindings to the ICU of a Linux system or of Windows, which loads as the program runs                                                                      |
 | `sys/jni`                                            | none                                         | Calls to Java on Android, by names and signatures                                                                                                         |
 | `sys/web`                                            | none                                         | The JavaScript that instantiates a WebAssembly module that Odin compiled, and the numbers of the JavaScript values that the module's code holds           |
 | `third_party/*`                                      | the dependencies in `Cargo.lock`             | The parts of those crates that mln-rs reaches, one package each                                                                                           |
@@ -489,9 +493,10 @@ These are deliberate:
   libcompression, and the offline database is the system's SQLite; JPEG and
   inflate are `core:image/jpeg` and `core:compress`. A corrupt WebP or JPEG may
   decode here and fail in Rust, or the other way round.
-- **On Linux the system's libraries do more.** HTTP is libcurl's, and locale data
-  is that of the system's ICU, not of ICU4X, so `number-format` has every unit
-  and a text may differ with ICU's version.
+- **On Linux and Windows the system's libraries do more.** HTTP is libcurl's or
+  WinHTTP's, which has no SOCKS proxies, and locale data is that of the system's
+  ICU, not of ICU4X, so `number-format` has every unit and a text may differ with
+  ICU's version.
 - **Regular expressions have one engine.** `third_party/regex` has only the Pike
   VM of the crate's engines. It finds the same matches, more slowly, and may
   judge a pattern near the size limit differently.

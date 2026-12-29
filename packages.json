@@ -70,10 +70,22 @@
     "depends_on": ["support", "sys/platform"]
   },
   {
+    "dir": "sys/iphlpapi",
+    "kind": "support",
+    "layer": 1,
+    "depends_on": ["support", "sys/platform"]
+  },
+  {
     "dir": "sys/jni",
     "kind": "support",
     "layer": 1,
     "depends_on": ["sys/platform"]
+  },
+  {
+    "dir": "sys/winhttp",
+    "kind": "support",
+    "layer": 1,
+    "depends_on": ["support", "sys/platform"]
   },
   {
     "dir": "sys/x11",
@@ -831,6 +843,7 @@
       "sys/platform",
       "sys/sqlite3",
       "sys/web",
+      "sys/winhttp",
       "third_party/ab_glyph_rasterizer",
       "third_party/buffa",
       "third_party/etagere",

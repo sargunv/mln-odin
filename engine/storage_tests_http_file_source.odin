@@ -1117,9 +1117,9 @@ port__storage__tests__http_file_source__a_dropped_request_closes_its_connection 
 	testing.expect(t, !answered)
 }
 
-// Dropping the platform's transport lets the transfers in flight finish. That on
-// libcurl ends them (storage_curl_transport_linux_test.odin).
-when ODIN_OS != .Linux {
+// Dropping the platform's transport lets the transfers in flight finish. Those on
+// libcurl and WinHTTP end them (storage_threaded_transport_test.odin).
+when ODIN_OS != .Linux && ODIN_OS != .Windows {
 	@(test)
 	port__storage__tests__http_file_source__a_dropped_transport_finishes_its_transfers :: proc(t: ^testing.T) {
 		testkit.begin(t)
