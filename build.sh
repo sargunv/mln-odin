@@ -89,7 +89,8 @@
 #   c-abi-test       the C and C++ cases and exit programs of
 #       upstream/tools/c-abi-test against this tree's dylib on Metal, compared case
 #       by case with the Rust library's outcomes, c-abi.json beside those two: a
-#       difference fails it, a case both libraries fail does not. Needs CMake
+#       difference fails it, a case both libraries fail does not. On Vulkan with
+#       MLN_RENDER_BACKEND=vulkan, compared with nothing: any failure fails it. Needs CMake
 #       3.25, a C23 and C++23 compiler, the Vulkan headers and loader (`mise
 #       bootstrap packages apply`), and the network for CMake's first configure,
 #       which fetches Unity.
@@ -807,6 +808,7 @@ is_harness_package() {
 cmd_test() {
 	need_odin
 	require_metal test
+	[ "${MLN_RENDER_BACKEND:-}" != vulkan ] || vulkan_env
 	flags="" DEFINES="" reports=$OUT/reports
 	while [ $# -gt 0 ]; do
 		case $1 in
@@ -1552,7 +1554,7 @@ vulkan_env() {
 	if [ -n "${VK_LAYER_PATH:-}" ] || [ -f "$layer" ]; then
 		export MLN_VULKAN_VALIDATION="${MLN_VULKAN_VALIDATION:-abort}"
 	else
-		echo "render-test: no Vulkan validation layer, so nothing checks the calls" >&2
+		echo "note: no Vulkan validation layer, so nothing checks the calls" >&2
 	fi
 }
 
@@ -1764,10 +1766,11 @@ cmd_wgsl_test() {
 }
 
 # The C ABI suite (upstream/tools/c-abi-test's cases and exit programs) under the
-# Metal CMake build, against this tree's library: tools/c_abi_test/run.sh, which builds
-# the library, the suite and its runner, compared by default with the Rust
-# library's recorded outcomes, RUST_OUTCOMES/c-abi.json.
-# Its build directory is <out>/c-abi-test-metal-odin.
+# CMake build of Metal, or of the backend that MLN_RENDER_BACKEND names, against this
+# tree's library: tools/c_abi_test/run.sh, which builds the library, the suite and its
+# runner, compared by default with the Rust
+# library's recorded outcomes on Metal, RUST_OUTCOMES/c-abi.json.
+# Its build directory is <out>/c-abi-test-<backend>-odin.
 cmd_c_abi_test() {
 	need_odin
 	require_metal_device c-abi-test
@@ -1775,6 +1778,10 @@ cmd_c_abi_test() {
 	[ -f "$run" ] || not_available c-abi-test "no tools/c_abi_test/run.sh"
 	ls "$COLL/ffi/c"/*.odin >/dev/null 2>&1 || not_available c-abi-test "no ffi/c"
 	build_dir="" record="" compare=$RUST_OUTCOMES/c-abi.json
+	if [ "${MLN_RENDER_BACKEND:-}" = vulkan ]; then
+		compare=""
+		vulkan_env
+	fi
 	while [ $# -gt 0 ]; do
 		case $1 in
 		--build-dir | --record | --compare)

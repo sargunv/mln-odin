@@ -53,8 +53,11 @@ EXE = ".exe" if WINDOWS else ""  # what a program's file name ends in
 # The stack of a program's threads, elsewhere 8 MiB for the first thread and core:thread's others.
 STACK_FLAGS = ["-extra-linker-flags:/STACK:8388608"] if WINDOWS else []
 
-# Metal checks every call, and ends the process at the first bad one.
+# Metal checks every call, and ends the process at the first bad one. macOS's tests draw with Metal unless
+# the environment names another backend, and other systems' with what they have.
 TEST_ENV = {"MTL_DEBUG_LAYER": "1", "MTL_DEBUG_LAYER_ERROR_MODE": "assert"}
+if SYSTEM == "darwin":
+    TEST_ENV["MLN_RENDER_BACKEND"] = os.environ.get("MLN_RENDER_BACKEND") or "metal"
 
 # Defines of every build: leaks and bad frees fail a test, and core:testing's output is plain lines.
 RUNNER_DEFINES = ("ODIN_TEST_FAIL_ON_BAD_MEMORY=true", "ODIN_TEST_FANCY=false")
@@ -788,7 +791,7 @@ class Runner:
                     result.tests[n] = Test("not run", "its build did not finish") if result.not_run \
                         else Test("fail", "test build failed")
                 return
-            env = {**os.environ, **TEST_ENV, "MLN_RENDER_BACKEND": os.environ.get("MLN_RENDER_BACKEND") or "metal", **env}
+            env = {**os.environ, **TEST_ENV, **env}
             if program:
                 result.tests, result.unmatched = self.run_program(binary, patterns, root, env)
                 return

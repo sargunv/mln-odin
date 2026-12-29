@@ -1,6 +1,6 @@
 #!/bin/sh
 # Runs the C ABI suite (the cases and exit programs of upstream/tools/c-abi-test)
-# on Metal against one C library: this tree's (ffi/c), which it builds, or a
+# on Metal or Vulkan against one C library: this tree's (ffi/c), which it builds, or a
 # built libmaplibre_native_c.dylib, such as mln-rs's. It configures and builds
 # CMakeLists.txt beside this script against it, and runs the suite through the
 # runner beside it, whose output is that of mln-rs's runner byte for byte.
@@ -10,16 +10,17 @@
 #
 #   odin               this tree's library, built with the flags of build.sh's
 #                      `build dylib`
-#   --build-dir <dir>  the CMake build (default <MLN_ODIN_OUT>/c-abi-test-metal-
-#                      <odin|custom>, MLN_ODIN_OUT defaulting to
+#   --build-dir <dir>  the CMake build (default <MLN_ODIN_OUT>/c-abi-test-
+#                      <backend>-<odin|custom>, MLN_ODIN_OUT defaulting to
 #                      <repo>/target); this tree's library is built there too
 #   --record <json>    writes every case's and exit program's outcome
 #   --compare <json>   compares the outcomes with a recorded run's, and exits
 #                      non-zero when any differs, whatever the suite's result
 #   runner arguments   passed on, such as `--jobs 4`
 #
-# ODIN names the compiler of the runner and this tree's library (default odin on
-# PATH).
+# MLN_RENDER_BACKEND names the backend, metal (the default) or vulkan, which this
+# tree's library is then built with too. ODIN names the compiler of the runner and
+# this tree's library (default odin on PATH).
 #
 # Without --compare, it exits non-zero when any case fails or any exit program
 # doesn't pass, as the runner does. Needs CMake 3.25 or later (cmake on PATH,
@@ -77,7 +78,13 @@ done
 }
 library=$1
 shift
-[ "$(uname -s)" = Darwin ] || die "the Metal suite runs on macOS only"
+[ "$(uname -s)" = Darwin ] || die "the suite runs on macOS only"
+backend=${MLN_RENDER_BACKEND:-metal}
+case $backend in
+metal) defines="" ;;
+vulkan) defines="-define:MLN_ENGINE_VULKAN=true -define:MLN_GFX_SPIRV=true" ;;
+*) die "MLN_RENDER_BACKEND is $backend, and the suite runs on metal and vulkan" ;;
+esac
 if [ -n "$compare" ]; then
 	[ -f "$compare" ] || die "no recorded run $compare"
 	compare=$(cd "$(dirname "$compare")" && pwd -P)/$(basename "$compare")
@@ -91,7 +98,7 @@ odin) label=$library ;;
 	library=$(cd "$(dirname "$library")" && pwd -P)/$(basename "$library")
 	;;
 esac
-[ -n "$build_dir" ] || build_dir=${MLN_ODIN_OUT:-$REPO/target}/c-abi-test-metal-$label
+[ -n "$build_dir" ] || build_dir=${MLN_ODIN_OUT:-$REPO/target}/c-abi-test-$backend-$label
 mkdir -p "$build_dir"
 build_dir=$(cd "$build_dir" && pwd -P)
 
@@ -112,7 +119,8 @@ if [ "$label" = odin ]; then
 	[ -f "$exports" ] || die "no export list $exports (run the generators)"
 	mkdir -p "$build_dir/lib"
 	library=$build_dir/lib/libmaplibre_native_c.dylib
-	"$ODIN" build "$REPO/ffi/c" -build-mode:dll -no-entry-point -no-rpath -o:speed -use-separate-modules \
+	# shellcheck disable=SC2086
+	"$ODIN" build "$REPO/ffi/c" $defines -build-mode:dll -no-entry-point -no-rpath -o:speed -use-separate-modules \
 		-disable-assert "-collection:mln=$REPO" -out:"$library" \
 		-extra-linker-flags:"-Wl,-exported_symbols_list,$exports -Wl,-install_name,@rpath/libmaplibre_native_c.dylib"
 	# The header functions, no more and no fewer.
@@ -126,7 +134,7 @@ fi
 [ -f "$library" ] || die "no library $library"
 
 echo "== cmake: the suite against $library"
-cmake -S "$HERE" -B "$build_dir" -DMLN_C_LIBRARY="$library" -DMLN_C_TEST_BACKEND=metal >"$T/configure.log" 2>&1 || {
+cmake -S "$HERE" -B "$build_dir" -DMLN_C_LIBRARY="$library" -DMLN_C_TEST_BACKEND="$backend" >"$T/configure.log" 2>&1 || {
 	cat "$T/configure.log" >&2
 	die "configuring $build_dir failed"
 }
@@ -163,7 +171,7 @@ reported=${summary%% cases in *}
 ignored=$(echo "$summary" | sed -n 's/.* \([0-9][0-9]*\) ignored$/\1/p')
 [ "${ignored:-0}" = 0 ] || die "the runner ignored $ignored cases, which it does not name"
 
-awk -v cases="$T/cases.txt" -v exits="$T/exit.txt" -v library="$label" '
+awk -v cases="$T/cases.txt" -v exits="$T/exit.txt" -v library="$label" -v backend="$backend" '
 function escape(s) {
 	gsub(/\\/, "\\\\", s)
 	gsub(/"/, "\\\"", s)
@@ -206,7 +214,7 @@ END {
 	for (i = 1; i <= m; i++) if (programs[i] in failed) exit_failures++
 	print "{"
 	print "  \"suite\": \"tools/c-abi-test\","
-	print "  \"backend\": \"metal\","
+	print "  \"backend\": \"" backend "\","
 	print "  \"library\": \"" library "\","
 	print "  \"cases_total\": " n ","
 	print "  \"cases_passed\": " (n - case_failures) ","
