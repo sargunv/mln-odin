@@ -64,7 +64,7 @@ fake_host_call :: proc "c" (
 	if payload.size == size_of(host.callbacks) {
 		runtime.mem_copy(&host.callbacks, payload.data, size_of(host.callbacks))
 	}
-	if host.reply != nil {
+	if host.reply != nil && out_reply != nil {
 		return out_reply.write(out_reply.context_, view_of(host.reply), {})
 	}
 	return .Ok

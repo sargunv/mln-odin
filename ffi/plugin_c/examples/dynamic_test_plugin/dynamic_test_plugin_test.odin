@@ -796,6 +796,9 @@ abi_host_call :: proc "c" (
 		host.callbacks[host.accepted] = (^mln_plugin_abi.Registration_Callbacks)(payload.data)^
 		host.accepted += 1
 	}
+	if out_reply == nil {
+		return .Ok
+	}
 	// A program's or a registration's handle.
 	id := u64le(1)
 	return out_reply.write(out_reply.context_, {data = &id, size = size_of(id)}, {})

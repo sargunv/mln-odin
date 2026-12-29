@@ -231,8 +231,8 @@ host_client_call_ignoring_reply :: proc(
 	return host_client_call_erased(self, op, handle, request, payload, nil, nil)
 }
 
-// The body of `host_client_call_with`, compiled once. `decode` nil: ignores the
-// reply.
+// The body of `host_client_call_with`, compiled once. `decode` nil: the host is
+// not asked for its reply.
 @(private = "file")
 host_client_call_erased :: proc(
 	self: Host_Client,
@@ -266,10 +266,8 @@ host_client_call_erased :: proc(
 		runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD()
 		if !slot.decoded {
 			slot.decoded = true
-			if slot.decode != nil {
-				err := slot.decode(buffer_view_to_slice(reply), buffer_view_to_slice(payload), slot.out)
-				slot.err = mln_plugin.error_clone(err, support.process_allocator())
-			}
+			err := slot.decode(buffer_view_to_slice(reply), buffer_view_to_slice(payload), slot.out)
+			slot.err = mln_plugin.error_clone(err, support.process_allocator())
 		}
 		return .Ok
 	}
@@ -295,7 +293,7 @@ host_client_call_erased :: proc(
 		handle,
 		mln_plugin_abi.buffer_view_from_slice(request),
 		mln_plugin_abi.buffer_view_from_slice(payload),
-		&writer,
+		&writer if decode != nil else nil,
 		&diag,
 	)
 	if status != .Ok {

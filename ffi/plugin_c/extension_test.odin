@@ -252,11 +252,17 @@ view_of :: proc(bytes_: []u8) -> mln_plugin_abi.Buffer_View {
 }
 
 reply_u64 :: proc(out_reply: ^mln_plugin_abi.Reply_Writer, value: u64) -> mln_plugin_abi.Status {
+	if out_reply == nil {
+		return .Ok
+	}
 	bytes_ := mln_plugin_abi.encode_u64(value)
 	return out_reply.write(out_reply.context_, view_of(bytes_[:]), {})
 }
 
 reply_wire :: proc(out_reply: ^mln_plugin_abi.Reply_Writer, value: $T, payload: []u8 = nil) -> mln_plugin_abi.Status {
+	if out_reply == nil {
+		return .Ok
+	}
 	value := value
 	bytes_, err := mln_plugin_abi.encode_wire(&value, context.temp_allocator)
 	if err != nil {
@@ -1312,7 +1318,7 @@ replay_host_call :: proc "c" (
 		n := copy(out_diagnostic.message[:], fields[9])
 		out_diagnostic.message[n] = 0
 	}
-	if fields[7] != "~" {
+	if fields[7] != "~" && out_reply != nil {
 		written := out_reply.write(
 			out_reply.context_,
 			view_of(replay_bytes(r, fields[7])),
