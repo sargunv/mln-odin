@@ -78,8 +78,8 @@
 # The suites, and what each needs. A run in which no test ran fails. With
 # --compare, expression-test and render-test instead pass exactly when every test
 # has its outcome in a recorded run of Rust's: expression.json, and
-# render-macos-metal.json, render-macos-vulkan.json or render-linux-vulkan.json, in
-# <collection>/tools/parity/testdata/rust.
+# render-macos-metal.json, render-macos-vulkan.json, render-linux-vulkan.json or
+# render-windows-d3d12.json, in <collection>/tools/parity/testdata/rust.
 #   expression-test  the style spec's and mln-rs's expression tests through
 #       tools/expression_test/main; passes when every failure is in
 #       upstream/tools/expression-test/expected_failures.txt. Needs the style

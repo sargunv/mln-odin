@@ -6,15 +6,16 @@ the same of this tree. Recorded from commit `179d8efe1` with Rust 1.99.1 on an
 Apple M6 with macOS 27.0.1. The style spec's tests are those of
 `mise run deps:style-spec`.
 
-| File                       | Holds                                                                                                                                             | Read by                              |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| `nextest/<crate>.json`     | Unit and integration tests: 3873, of which 3861 pass, 5 are ignored and 7 are skipped                                                             | `tools/parity`                       |
-| `render-macos-metal.json`  | The render and query tests: 2335, of which 2210 pass and 125 are ignored. `difference` is the share of pixels that differ from the expected image | `build.sh render-test --compare`     |
-| `render-macos-vulkan.json` | The same tests drawn with Vulkan, through MoltenVK: 2213 pass and 122 are ignored                                                                 | `build.sh render-test --compare`     |
-| `render-linux-vulkan.json` | The same on Linux with lavapipe, Mesa's software driver: 2214 pass and 121 are ignored                                                            | `build.sh render-test --compare`     |
-| `render-varying.json`      | Those whose `difference` changes from run to run, though they pass each time                                                                      | the same                             |
-| `expression.json`          | The expression tests: 658, of which 97 fail                                                                                                       | `build.sh expression-test --compare` |
-| `c-abi.json`               | The C ABI suite's 500 cases, of which one fails, and its four exit programs                                                                       | `build.sh c-abi-test`                |
+| File                        | Holds                                                                                                                                             | Read by                              |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| `nextest/<crate>.json`      | Unit and integration tests: 3873, of which 3861 pass, 5 are ignored and 7 are skipped                                                             | `tools/parity`                       |
+| `render-macos-metal.json`   | The render and query tests: 2335, of which 2210 pass and 125 are ignored. `difference` is the share of pixels that differ from the expected image | `build.sh render-test --compare`     |
+| `render-macos-vulkan.json`  | The same tests drawn with Vulkan, through MoltenVK: 2213 pass and 122 are ignored                                                                 | `build.sh render-test --compare`     |
+| `render-linux-vulkan.json`  | The same on Linux with lavapipe, Mesa's software driver: 2214 pass and 121 are ignored                                                            | `build.sh render-test --compare`     |
+| `render-windows-d3d12.json` | The same on Windows with WARP, Direct3D 12's software adapter: 2212 pass, 122 are ignored and one fails                                           | `build.sh render-test --compare`     |
+| `render-varying.json`       | Those whose `difference` changes from run to run, though they pass each time                                                                      | the same                             |
+| `expression.json`           | The expression tests: 658, of which 97 fail                                                                                                       | `build.sh expression-test --compare` |
+| `c-abi.json`                | The C ABI suite's 500 cases, of which one fails, and its four exit programs                                                                       | `build.sh c-abi-test`                |
 
 ## Changing them
 
@@ -41,6 +42,14 @@ from one run with Homebrew's MoltenVK 1.4.2 and validation layer 1.4.363.0, and
 `render-linux-vulkan.json`, on x86-64, from one with lavapipe of Mesa 26.2.4 and
 validation layer 1.4.341. Another Mesa can draw some tests' ignored or allowed
 pixels differently.
+
+With Direct3D 12, `d3d12` stands in place of `metal`. A device takes WARP only
+where there is no other adapter; `render-windows-d3d12.json` was recorded from
+one run on x64 Windows 11 whose devices were made on WARP. There
+`static/within/within-feature-geojson` differs by a pixel more than its
+allowance. On a graphics card, an AMD Radeon, it passes and
+`static/raster-npot-mipmap/pitch-60` fails, whose image shows how the card picks
+mip levels.
 
 The expression suite:
 
