@@ -1,26 +1,61 @@
 package mln_ffi_c
 
+@(require) import "core:strings" // system: Android
+@(require) import "core:sys/android" // system: Android
+
+@(require) import mln_engine "mln:engine" // system: Android
 @(require) import mln_gfx "mln:gfx" // system: Android
 @(require) import "mln:support" // system: Android
 @(require) import raw_window_handle "mln:third_party/raw_window_handle" // system: Android
 
-// `platform/android.h`: the library's setup in an Android app, which it doesn't
-// support, and the Android windows that window targets present to.
+// `platform/android.h`: the library's setup in an Android app, the Android
+// windows that window targets present to, and Android's log.
 
-// Refuses null arguments, and fails as unsupported with any others.
+// What the library needs of the app is the Java VM, whose `HttpURLConnection`
+// fetches HTTP(S) and whose `android.icu` formats numbers and compares strings for
+// the locale-sensitive expressions, the context's assets, which `asset://` URLs
+// load when the runtime has no asset path, its connectivity, and the app's
+// languages, which the system fonts are looked up for.
+//
+// Refuses null arguments, and on other systems fails as unsupported with any
+// others.
 @(private)
 mln_android_init :: proc(jni_env: rawptr, context_: rawptr) -> Error {
 	if jni_env == nil || context_ == nil {
 		return error_invalid_argument("jni_env and context must not be null")
 	}
-	return error_make(.Unsupported, "Android initialization is not supported")
+	when ODIN_PLATFORM_SUBTARGET == .Android {
+		when mln_engine.FEATURE_SYSTEM_FONTS {
+			mln_engine.system_fonts_android_init(jni_env)
+		}
+		return error_from_error(mln_engine.android_init(jni_env, context_))
+	} else {
+		return error_make(.Unsupported, "Android initialization is not supported")
+	}
 }
 
 when ODIN_PLATFORM_SUBTARGET == .Android {
-	foreign import android "system:android"
+	// Writes a line to Android's log (logcat), under the library's tag.
+	@(private)
+	android_log_write :: proc(level: support.Level, line: string) {
+		priority: android.android_LogPriority
+		switch level {
+		case .Error:
+			priority = .ERROR
+		case .Warn:
+			priority = .WARN
+		case .Info:
+			priority = .INFO
+		case .Debug, .Trace:
+			priority = .DEBUG
+		}
+		android.__android_log_write(priority, "mln", strings.clone_to_cstring(line, context.temp_allocator))
+	}
+
+	foreign import libandroid "system:android"
 
 	@(default_calling_convention = "c", private = "file")
-	foreign android {
+	foreign libandroid {
 		ANativeWindow_acquire :: proc(window: rawptr) ---
 		ANativeWindow_release :: proc(window: rawptr) ---
 	}

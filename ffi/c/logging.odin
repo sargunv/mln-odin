@@ -269,10 +269,14 @@ forward :: proc(severity_: mln_log_severity, event: mln_log_event, code: Maybe(i
 	return !to_platform_log
 }
 
-// Writes a record to the platform's log, stderr.
+// Writes a record to the platform's log: stderr, which an Android app doesn't
+// have, and there Android's log too.
 @(private = "file")
 platform_record :: proc(level: support.Level, event: string, code: Maybe(i64), message: string) {
 	line := platform_line(level, event, code, message, context.temp_allocator)
+	when ODIN_PLATFORM_SUBTARGET == .Android {
+		android_log_write(level, line)
+	}
 	// One write, so that a line another thread logs doesn't end up inside it.
 	text := strings.concatenate({line, "\n"}, context.temp_allocator)
 	platform.stderr_write(text)
