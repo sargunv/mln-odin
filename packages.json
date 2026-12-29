@@ -798,6 +798,7 @@
     "layer": 5,
     "rust_sources": ["crates/core/engine (mln_engine)"],
     "depends_on": [
+      "backends/gl",
       "backends/metal",
       "backends/vulkan",
       "backends/webgpu",
@@ -2107,6 +2108,7 @@
     "kind": "tool",
     "layer": 9,
     "depends_on": [
+      "backends/gl",
       "backends/metal",
       "builtins",
       "engine",

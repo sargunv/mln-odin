@@ -1,5 +1,6 @@
 package mln_engine
 
+@(require) import mln_gl "mln:backends/gl" // feature: gl
 @(require) import mln_mtl "mln:backends/metal" // feature: metal
 @(require) import mln_vulkan "mln:backends/vulkan" // feature: vulkan
 @(require) import mln_webgpu "mln:backends/webgpu" // feature: webgpu
@@ -841,7 +842,7 @@ Target_Device :: union #no_nil {
 	Target_Device_D3d12,
 	// An OpenGL share group, or the one context that its sessions take
 	// turns in.
-	Target_Device_Gl,
+	Target_Device_Gl, // Owned.
 }
 
 when HAS_WEBGPU {
@@ -860,7 +861,11 @@ when HAS_VULKAN {
 	Target_Device_Vulkan :: struct {} // placeholder: has_vulkan
 }
 Target_Device_D3d12 :: struct {} // placeholder: has_d3d12
-Target_Device_Gl :: struct {} // placeholder: has_native_gl
+when HAS_NATIVE_GL {
+	Target_Device_Gl :: mln_gl.Device
+} else {
+	Target_Device_Gl :: struct {} // placeholder: has_native_gl
+}
 
 // Another handle of the same GPU. Free it with `target_device_destroy`.
 @(require_results)
@@ -877,6 +882,10 @@ target_device_clone :: proc(self: ^Target_Device) -> Target_Device {
 	case Target_Device_Web_Gpu:
 		when HAS_WEBGPU {
 			return mln_webgpu.device_clone(&device)
+		}
+	case Target_Device_Gl:
+		when HAS_NATIVE_GL {
+			return mln_gl.device_clone(&device)
 		}
 	}
 	return self^
@@ -895,6 +904,10 @@ target_device_destroy :: proc(self: ^Target_Device) {
 	case Target_Device_Web_Gpu:
 		when HAS_WEBGPU {
 			mln_webgpu.device_destroy(&device)
+		}
+	case Target_Device_Gl:
+		when HAS_NATIVE_GL {
+			mln_gl.device_destroy(&device)
 		}
 	}
 	self^ = {}
@@ -1237,6 +1250,10 @@ target_device_with_backend :: proc(
 		when HAS_VULKAN {
 			return vulkan_create_device(options.adapter, options.power_preference, allocator)
 		}
+	case .Open_GL:
+		when HAS_GL_DEVICE {
+			return gl_create_device(options, allocator)
+		}
 	}
 	return {}, mln_style.error_unsupportedf("this build has no %s backend", mln_gfx.type_debug_names[backend])
 }
@@ -1429,6 +1446,10 @@ target_device_presents_to_host_surfaces :: proc(self: ^Target_Device) -> bool {
 	case Target_Device_Vulkan:
 		when HAS_VULKAN {
 			return mln_vulkan.device_presents(&device)
+		}
+	case Target_Device_Gl:
+		when HAS_NATIVE_GL {
+			return mln_gl.device_is_host(&device)
 		}
 	}
 	return false

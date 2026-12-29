@@ -12,6 +12,8 @@ import "core:os"
 @(require) import "core:time"
 
 // feature: bench
+@(require) import mln_gl "mln:backends/gl"
+// feature: bench
 @(require) import mln_mtl "mln:backends/metal"
 // feature: bench
 @(require) import mln_builtins "mln:builtins"
@@ -144,12 +146,23 @@ when ODIN_TEST || mln_engine.FEATURE_BENCH {
 		expect_engine(err, "a target")
 		defer mln_engine.local_target_destroy(&target)
 		backend := mln_engine.local_target_backend(&target)
-		#partial switch metal in backend {
+		#partial switch it in backend {
 		case mln_engine.Backend_Ref_Metal:
 			when mln_engine.HAS_METAL {
+				return {name = mln_mtl.device_name(&it.device, allocator), backend = strings.clone("Metal", allocator)}
+			}
+		case mln_engine.Backend_Ref_Gl:
+			when mln_engine.HAS_NATIVE_GL {
+				name := mln_gl.renderer_backend_renderer_name(it)
+				lower := strings.to_lower(name, context.temp_allocator)
+				software := false
+				for rasterizer in ([?]string{"llvmpipe", "softpipe", "swiftshader"}) {
+					software ||= strings.contains(lower, rasterizer)
+				}
 				return {
-					name = mln_mtl.device_name(&metal.device, allocator),
-					backend = strings.clone("Metal", allocator),
+					name = strings.clone(name, allocator),
+					backend = strings.clone("OpenGL", allocator),
+					software = software,
 				}
 			}
 		case:

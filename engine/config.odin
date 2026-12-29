@@ -1,13 +1,17 @@
 package mln_engine
 
 // The backends that render targets draw with, each where its platform has it:
-// Metal on Apple's, WebGPU in the browser, and Vulkan everywhere else and on macOS.
+// Metal on Apple's, WebGPU in the browser, Vulkan everywhere else and on macOS, and
+// OpenGL on Linux and Android.
 FEATURE_METAL :: #config(MLN_ENGINE_METAL, true)
 // On by default where a target draws with it, so off on macOS, whose maps draw with
 // Metal. A build with it needs the shaders' modules too (`MLN_GFX_SPIRV`).
 FEATURE_VULKAN :: #config(MLN_ENGINE_VULKAN, ODIN_OS == .Linux || ODIN_OS == .Windows)
 // In the browser.
 FEATURE_WEBGPU :: #config(MLN_ENGINE_WEBGPU, true)
+// On by default where a target draws with it. A build with it needs the shaders' GLSL ES
+// too (`MLN_GFX_GLSL_ES`).
+FEATURE_GL :: #config(MLN_ENGINE_GL, ODIN_OS == .Linux)
 
 // The style's font faces shaped in-process with `Shaper` (harfrust), the
 // default `Font_Face_Engine` (text_font_face_engine.odin).
@@ -52,7 +56,7 @@ FEATURE_SYSTEM_FONTS :: #config(MLN_ENGINE_SYSTEM_FONTS, ODIN_OS != .JS)
 FEATURE_STUB_FILE_SOURCE :: #config(MLN_ENGINE_STUB_FILE_SOURCE, false)
 
 // The backends that the target platform has and this package's features enable.
-// Metal, Vulkan and the browser's WebGPU have an implementation.
+// Metal, Vulkan, OpenGL and the browser's WebGPU have an implementation.
 
 // Metal, on Apple platforms.
 HAS_METAL :: FEATURE_METAL && ODIN_OS == .Darwin
@@ -63,7 +67,10 @@ HAS_VULKAN :: FEATURE_VULKAN && ODIN_OS != .JS && (ODIN_OS != .Darwin || ODIN_PL
 HAS_WEBGPU :: FEATURE_WEBGPU && ODIN_OS == .JS
 HAS_D3D12 :: false
 HAS_NATIVE_WEBGPU :: false
-HAS_GL_DEVICE :: false
+// OpenGL, through EGL.
+HAS_NATIVE_GL :: FEATURE_GL && ODIN_OS == .Linux
+// A device that the library makes, with contexts of its own.
+HAS_GL_DEVICE :: HAS_NATIVE_GL
 HAS_GL_WINDOW :: false
 // The SQLite cache database, with the ambient cache and offline regions (the
 // `sqlite-cache` feature).
@@ -77,4 +84,4 @@ HAS_AMBIENT_CACHE :: FEATURE_SQLITE_CACHE || FEATURE_MEMORY_CACHE
 
 // At least one graphics backend is available for this target and feature
 // set.
-HAS_ANY_BACKEND :: HAS_METAL || HAS_VULKAN || HAS_WEBGPU
+HAS_ANY_BACKEND :: HAS_METAL || HAS_VULKAN || HAS_WEBGPU || HAS_NATIVE_GL

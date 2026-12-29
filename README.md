@@ -27,19 +27,20 @@ as it does in Rust, the failures included:
 
 Vulkan is the default on Linux and Windows, and macOS has it in builds that turn
 it on: the render suite and the C library's tests pass there through MoltenVK.
-The other graphics backends (Direct3D 12, OpenGL) don't exist yet. The
-libraries build for iOS too, where they draw with Metal, and the tests and the
-render suite run in the iOS simulator ([iOS](#ios)). The C library builds for
-Android, where it draws with Vulkan, and the tests and the suites run on its
-emulator ([Android](#android)), but nothing loads over HTTP there. On Linux and
-Windows the libraries and the C library build and their tests run. On Linux they
-load over HTTP with the system's libcurl, find its fonts with fontconfig and sort
-and format with its ICU. Each loads as the program runs. Without one the log says
-so, and requests fail, there are no system fonts, or strings compare by code
-point. The desktop example opens its window there through X11, which a Wayland
-desktop has as XWayland. On Windows nothing loads over HTTP and no window shows a
-map yet. In a browser the engine loads a map with its tiles, images and glyphs,
-and draws it with WebGPU ([Browsers](#browsers)).
+Linux has OpenGL too, through EGL, so far only for offscreen targets. Direct3D
+12 doesn't exist yet. The libraries build for iOS too, where they draw with
+Metal, and the tests and the render suite run in the iOS simulator
+([iOS](#ios)). The C library builds for Android, where it draws with Vulkan, and
+the tests and the suites run on its emulator ([Android](#android)), but nothing
+loads over HTTP there. On Linux and Windows the libraries and the C library
+build and their tests run. On Linux they load over HTTP with the system's
+libcurl, find its fonts with fontconfig and sort and format with its ICU. Each
+loads as the program runs. Without one the log says so, and requests fail, there
+are no system fonts, or strings compare by code point. The desktop example opens
+its window there through X11, which a Wayland desktop has as XWayland. On
+Windows nothing loads over HTTP and no window shows a map yet. In a browser the
+engine loads a map with its tiles, images and glyphs, and draws it with WebGPU
+([Browsers](#browsers)).
 
 ## Build and run
 
@@ -92,7 +93,7 @@ names the directory `engine`. Each Rust crate is one package.
 | `wire`                                               | `crates/core/wire`                           | The binary encoding of values that cross to workers and plugins                                                                                           |
 | `gfx`                                                | `crates/core/gfx`                            | The GPU interface that the engine draws through                                                                                                           |
 | `backends/d3d12`                                     | `crates/backends/d3d12`                      | The programs' HLSL for Direct3D 12, and its compilation to DXIL with DXC; the rest of the backend isn't here yet                                          |
-| `backends/gl`                                        | `crates/backends/gl`                         | The programs' GLSL ES 3.00, and as GLSL 3.30, for OpenGL; the rest of the backend isn't here yet                                                          |
+| `backends/gl`                                        | `crates/backends/gl`                         | That interface on OpenGL ES 3.0 and OpenGL 3.3, through EGL; surfaces and rings aren't here yet                                                          |
 | `backends/glsl`                                      | `crates/backends/glsl`                       | The compiler of the programs' Vulkan modules, which `tools/spirv` runs                                                                                    |
 | `backends/metal`                                     | `crates/backends/metal`                      | That interface on Metal                                                                                                                                   |
 | `backends/vulkan`                                    | `crates/backends/vulkan`                     | That interface on Vulkan                                                                                                                                  |
@@ -170,19 +171,19 @@ Rust name with `::` as `__`; `port__*` tests have no Rust counterpart.
 
 ## Scope
 
-The platforms are macOS and iOS and the graphics API Metal, with Vulkan and
-WebGPU under way. The code keeps mln-rs's seams for others:
+The platforms are macOS and iOS and the graphics API Metal, with Vulkan, OpenGL
+and WebGPU under way. The code keeps mln-rs's seams for others:
 
 - The engine draws through the `Gpu` interface of `gfx`, and only a file for
-  each backend, `engine/target_backends_metal.odin`, `_vulkan.odin` and
-  `_webgpu_js.odin`, ties it to one. Defines turn them on: `MLN_ENGINE_METAL` and
-  `MLN_ENGINE_WEBGPU`, on by default, and `MLN_ENGINE_VULKAN` with
-  `MLN_GFX_SPIRV`, on by default on Linux, Android and
-  Windows.
-  Shader programs have a source for each shading language. Metal's, Vulkan's, WebGPU's and Direct3D 12's are
-  filled in, and a build keeps the text of its own backends'
-  (`gfx/config.odin`). Another backend is a package under `backends/`, a file
-  like that one, its sources and a define that turns it on.
+  each backend, `engine/target_backends_metal.odin`, `_vulkan.odin`, `_gl.odin`
+  and `_webgpu_js.odin`, ties it to one. Defines turn them on:
+  `MLN_ENGINE_METAL` and `MLN_ENGINE_WEBGPU`, on by default, `MLN_ENGINE_VULKAN`
+  with `MLN_GFX_SPIRV`, on by default on Linux, Android and Windows, and
+  `MLN_ENGINE_GL` with `MLN_GFX_GLSL_ES`, on by default on Linux and Android.
+  Shader programs have a source for each shading language. Metal's, Vulkan's,
+  OpenGL's, WebGPU's and Direct3D 12's are filled in, and a build keeps the text
+  of its own backends' (`gfx/config.odin`). Another backend is a package under
+  `backends/`, a file like that one, its sources and a define that turns it on.
 - Files, threads and what else every system has are behind `sys/platform`. Other
   code that calls the system is in `_darwin.odin` files. Each has a stub with
   the same procedures. Where macOS and iOS differ, there is a `when` over

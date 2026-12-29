@@ -21,4 +21,4 @@ FEATURE_SPIRV :: #config(MLN_GFX_SPIRV, ODIN_OS == .Linux || ODIN_OS == .Windows
 // Whether a plugin gives a program its GLSL (`Program_Desc.glsl_es`), as a host
 // that draws with OpenGL needs, and the tool that compiles the Vulkan modules
 // from it. It is the define that has the host keep that text.
-FEATURE_GLSL_ES :: #config(MLN_GFX_GLSL_ES, false)
+FEATURE_GLSL_ES :: #config(MLN_GFX_GLSL_ES, ODIN_OS == .Linux)

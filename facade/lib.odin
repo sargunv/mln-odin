@@ -61,11 +61,13 @@
 // Apple platforms (`-define:MLN_ENGINE_METAL`), and that package is empty
 // elsewhere. The Vulkan backend, `mln:backends/vulkan`, is on by default on Linux,
 // Android and Windows and optional on macOS (`-define:MLN_ENGINE_VULKAN` with
-// `-define:MLN_GFX_SPIRV`). In browsers it is the WebGPU backend,
+// `-define:MLN_GFX_SPIRV`). The OpenGL backend, `mln:backends/gl`, is on by default on
+// Linux and Android (`-define:MLN_ENGINE_GL` with `-define:MLN_GFX_GLSL_ES`), which draw
+// with it where there is no Vulkan. In browsers it is the WebGPU backend,
 // `mln:backends/webgpu` (`-define:MLN_ENGINE_WEBGPU`), whose device comes on a later
 // turn of the event loop: `mln_engine.map_set_target_async` waits for it.
 //
-// Metal's and Vulkan's keep the pipelines they compile in a cache directory of
+// All but WebGPU's keep the pipelines they compile in a cache directory of
 // the user's, so that the next process doesn't compile them again.
 // `mln_gfx.set_directory` moves the directory or turns the cache off.
 //

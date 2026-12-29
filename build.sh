@@ -80,7 +80,8 @@
 #       spec's data (`mise run deps:style-spec`, which the mise task runs first).
 #       Arguments: [--filter <substring>] [--verbose].
 #   render-test      the render and query tests on the backend MLN_RENDER_BACKEND
-#       names, metal (macOS's default) or vulkan (elsewhere's), through
+#       names, metal (macOS's default), vulkan (elsewhere's), or gl or gl-desktop
+#       (OpenGL ES or OpenGL, on Linux), through
 #       tools/render_test/main with <system>-<backend>.json of
 #       upstream/tools/render-test/manifests unless --manifest names another. Needs
 #       the style spec's data, a device of the backend, and `--output <dir>`. Vulkan
@@ -645,6 +646,7 @@ feature_sets() {
 # check-features fails on a define of the tree that is neither here nor in a set.
 UNCHECKED_DEFINES="
 MLN_BUILTINS_GPU_CONFORMANCE on in a test build of every layer, off in one without a layer
+MLN_ENGINE_GL on is what Linux builds, and only Linux has it
 MLN_ENGINE_METAL off is what Linux builds, which has no Metal
 MLN_ENGINE_STUB_FILE_SOURCE its code is in every test build
 MLN_ENGINE_WEBGPU off is what every system but a browser builds
@@ -1923,7 +1925,10 @@ cmd_render_test() {
 		[ "$system" != darwin ] || system=macos
 		[ -z "$IOS_DEVICE" ] || system=ios
 		[ -z "$ANDROID_DEVICE" ] || system=android
-		set -- --manifest "manifests/$system-$MLN_RENDER_BACKEND.json" "$@"
+		case $MLN_RENDER_BACKEND in
+		gl | gl-desktop) set -- --manifest "manifests/$system-opengl.json" "$@" ;;
+		*) set -- --manifest "manifests/$system-$MLN_RENDER_BACKEND.json" "$@" ;;
+		esac
 		;;
 	esac
 	case " $* " in
