@@ -6,6 +6,7 @@
 #USAGE flag "--define <define>" var=#true help="A define for the build, such as `MLN_ENGINE_MEMORY_CACHE=true`"
 #USAGE flag "--run-ignored" help="Run the `#[ignore]` tests too, which are otherwise SKIPPED (-define:MLN_RUN_IGNORED=true)"
 #USAGE flag "--verbose" help="List every test, not only those that fail"
+#USAGE flag "--ios" help="Build for the iOS simulator and run there, in the one that MLN_IOS_SIMULATOR names"
 #USAGE arg "[package]" help="The package, such as `style`; every package by default"
 #USAGE arg "[tests]..." var=#true help="Tests of that package to run, by name or glob; all by default"
 # Builds each test binary once and selects tests at run time. A test that a
@@ -26,6 +27,9 @@ if [[ ${usage_run_ignored:-false} == true ]]; then
 fi
 if [[ ${usage_verbose:-false} == true ]]; then
     args+=(--verbose)
+fi
+if [[ ${usage_ios:-false} == true ]]; then
+    args+=(--ios)
 fi
 eval "set -- ${usage_define:-}"
 for define in "$@"; do

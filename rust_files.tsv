@@ -468,6 +468,7 @@ engine/exec_thread_test.odin	crates/core/engine/src/exec/thread.rs
 engine/exec_thread_windows.odin	crates/core/engine/src/exec/thread.rs	
 engine/frame_pacer.odin	crates/core/engine/src/frame_pacer/mod.rs	
 engine/frame_pacer_apple_darwin.odin	crates/core/engine/src/frame_pacer/apple.rs	
+engine/frame_pacer_apple_rate_darwin.odin	crates/core/engine/src/frame_pacer/apple.rs	
 engine/frame_pacer_apple_stub.odin	crates/core/engine/src/frame_pacer/apple.rs	
 engine/frame_pacer_apple_test.odin	crates/core/engine/src/frame_pacer/apple.rs	
 engine/frame_pacer_appkit_darwin.odin	crates/core/engine/src/frame_pacer/apple.rs	
@@ -3052,6 +3053,7 @@ tools/expression_test/tests/corpus_test/corpus_test.odin	tools/expression-test/s
 tools/image_diff/lib.odin	tools/image-diff/src/lib.rs	
 tools/image_diff/lib_corpus_test.odin	tools/image-diff/src/lib.rs	
 tools/image_diff/lib_test.odin	tools/image-diff/src/lib.rs	
+tools/ios_test_host/app_uikit_darwin.odin	tools/ios-test-host/main.m	
 tools/render_test/cli.odin	tools/render-test/src/cli.rs	
 tools/render_test/compare.odin	tools/render-test/src/compare.rs	
 tools/render_test/compare_test.odin	tools/render-test/src/compare.rs	

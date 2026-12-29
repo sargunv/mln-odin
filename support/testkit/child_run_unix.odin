@@ -12,7 +12,8 @@ import "core:sys/posix"
 // The child starts through `posix_spawn` of `/bin/sh`, which redirects its
 // output to files and execs the binary: no code of this process runs in a
 // forked copy of it, where ThreadSanitizer's runtime can deadlock on a lock
-// another test thread held at the fork.
+// another test thread held at the fork. In an iOS simulator that shell is macOS's,
+// which gets no DYLD_ variable, and a program of the simulator needs one.
 @(require_results)
 child_wait :: proc(
 	exe: string,
@@ -25,7 +26,13 @@ child_wait :: proc(
 	problem: string,
 ) {
 	argv := make([dynamic]cstring, context.temp_allocator)
-	append(&argv, "/bin/sh", "-c", `cd "$1" && out=$2 err=$3 && shift 3 && exec "$0" "$@" >"$out" 2>"$err"`)
+	append(
+		&argv,
+		"/bin/sh",
+		"-c",
+		`[ -z "$SIMULATOR_ROOT" ] || export DYLD_ROOT_PATH="$SIMULATOR_ROOT"
+		cd "$1" && out=$2 err=$3 && shift 3 && exec "$0" "$@" >"$out" 2>"$err"`,
+	)
 	for path in ([]string{exe, work_path, stdout_path, stderr_path}) {
 		append(&argv, strings.clone_to_cstring(path, context.temp_allocator))
 	}

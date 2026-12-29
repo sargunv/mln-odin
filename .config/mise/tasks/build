@@ -3,6 +3,8 @@
 #USAGE arg "<kind>" help="`dylib` or `lib` for libmaplibre_native_c, or `exe` for a program"
 #USAGE arg "[package]" help="For `exe`: the program's package, such as `examples/desktop`"
 #USAGE flag "--release" help="Optimize (-o:speed, no asserts) into target/release"
+#USAGE flag "--ios" help="Build for iPhones, into target/ios/iphoneos"
+#USAGE flag "--ios-simulator" help="Build for the iOS simulator, into target/ios/iphonesimulator"
 # A dev build (-o:minimal) goes to target/debug. The libraries export
 # exactly the C API's functions (ffi/c/exports_generated.txt).
 set -euo pipefail
@@ -12,5 +14,11 @@ if [[ -n ${usage_package:-} ]]; then
 fi
 if [[ ${usage_release:-false} == true ]]; then
     args+=(--release)
+fi
+if [[ ${usage_ios:-false} == true ]]; then
+    args+=(--ios)
+fi
+if [[ ${usage_ios_simulator:-false} == true ]]; then
+    args+=(--ios-simulator)
 fi
 exec sh build.sh build "${args[@]}"

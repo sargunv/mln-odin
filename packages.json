@@ -54,6 +54,12 @@
     "test_only": ["support/testkit"]
   },
   {
+    "dir": "tools/ios_test_host",
+    "kind": "tool",
+    "layer": 0,
+    "depends_on": []
+  },
+  {
     "dir": "tools/lint",
     "kind": "tool",
     "layer": 0,

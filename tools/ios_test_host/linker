@@ -1,0 +1,30 @@
+#!/bin/sh
+# The linker of the programs built for iOS, which ODIN_CLANG_PATH names to the
+# compiler. It calls Xcode's clang for the SDK that MLN_IOS_SDK names,
+# iphonesimulator or iphoneos, with the compiler's arguments but for those that
+# only macOS's take: System is a framework in none of the SDKs, and the directories
+# of Homebrew have macOS's libraries.
+#
+# With MLN_IOS_LIBRARY=1 it links a program as a library that exports only its
+# `main`, which the test host's app loads and calls (main.odin). A link with
+# -dynamiclib already makes a library, and goes through as it is.
+set -eu
+library=${MLN_IOS_LIBRARY:-}
+for argument; do
+	[ "$argument" != -dynamiclib ] || library=""
+done
+previous=""
+for argument; do
+	shift
+	case $previous$argument in
+	-framework) previous=-framework && continue ;;
+	-frameworkSystem | -L/usr/local/lib | -L/opt/homebrew/lib) previous="" && continue ;;
+	-e) [ -z "$library" ] || { previous=-e && continue; } ;;
+	-e_main) previous="" && continue ;;
+	esac
+	[ -z "$previous" ] || set -- "$@" "$previous"
+	previous=""
+	set -- "$@" "$argument"
+done
+[ -z "$library" ] || set -- "$@" -dynamiclib -Wl,-exported_symbol,_main
+exec xcrun --sdk "${MLN_IOS_SDK:-iphonesimulator}" clang "$@"

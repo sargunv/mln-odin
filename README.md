@@ -28,10 +28,11 @@ as it does in Rust, the failures included:
 Vulkan draws offscreen, in builds that turn it on: the render suite passes on
 macOS through MoltenVK. Presenting to windows and sharing images with a host are
 Metal's alone so far. Other graphics backends (Direct3D 12, OpenGL, WebGPU) and
-other platforms (iOS, Android) don't exist yet. On Linux and Windows the
-libraries and the C library build and their tests run, but nothing draws or
-loads over HTTP. In a browser the engine loads styles but doesn't draw
-([Browsers](#browsers)).
+Android don't exist yet. The libraries build for iOS too, where they draw with
+Metal, and the tests and the render suite run in the iOS simulator
+([iOS](#ios)). On Linux and Windows the libraries and the C library build and
+their tests run, but nothing draws or loads over HTTP. In a browser the engine
+loads styles but doesn't draw ([Browsers](#browsers)).
 
 ## Build and run
 
@@ -107,6 +108,7 @@ names the directory `engine`. Each Rust crate is one package.
 | `tools/c_abi_gen`, `style_codegen`, `unicode_tables` | the crates of the same names                 | Generators, below                                                                                                                                         |
 | `tools/derive_gen`                                   | `crates/core/style-derive`, `wire-derive`    | A generator in place of the derive macros and `macro_rules!`                                                                                              |
 | `tools/lint`, `tools/parity`                         | none                                         | The linter, and the comparison of test outcomes with Rust's                                                                                               |
+| `tools/ios_test_host`                                | `tools/ios-test-host`                        | What starts a test program in the iOS simulator, in its directory or inside an app                                                                        |
 | `tools/test_runner`                                  | none                                         | What `build.sh test` runs, in Python: it builds each package's tests, runs them and reports                                                               |
 | `tools/common`                                       | none                                         | What the tools share: child processes, directories, error texts                                                                                           |
 | `support`                                            | none                                         | What Rust's standard library does and Odin's doesn't: reference counts, closures, channels, float text, sorts, logging; `support/testkit` is for tests    |
@@ -157,8 +159,8 @@ Rust name with `::` as `__`; `port__*` tests have no Rust counterpart.
 
 ## Scope
 
-The platform is macOS and the graphics API Metal, with Vulkan under way. The
-code keeps mln-rs's seams for others:
+The platforms are macOS and iOS and the graphics API Metal, with Vulkan under
+way. The code keeps mln-rs's seams for others:
 
 - The engine draws through the `Gpu` interface of `gfx`, and only a file for
   each backend, `engine/target_backends_metal.odin` and `_vulkan.odin`, ties it
@@ -170,13 +172,15 @@ code keeps mln-rs's seams for others:
   like that one, its sources and a define that turns it on.
 - Files, threads and what else every system has are behind `sys/platform`. Other
   code that calls the system is in `_darwin.odin` files. Each has a stub with
-  the same procedures. To keep the stubs complete, `build.sh check` type-checks
-  the libraries for Windows, for Linux on arm64 and x86-64 and, without the
-  tools, for Android and for WebAssembly in a browser (`js_wasm64p32`). Of
-  those, the builds for x86-64, Windows' and Linux's, are linked and tested on
-  such machines, and the one for browsers is linked and run
-  ([Browsers](#browsers)). Another platform replaces stubs with files of its
-  own.
+  the same procedures. Where macOS and iOS differ, there is a `when` over
+  `ODIN_PLATFORM_SUBTARGET`, or a pair of files such as
+  `engine/frame_pacer_appkit_darwin.odin` and `_uikit_darwin.odin`. To keep the
+  stubs complete, `build.sh check` type-checks the libraries for Windows, for
+  Linux on arm64 and x86-64 and, without the tools, for Android and for
+  WebAssembly in a browser (`js_wasm64p32`). Of those, the builds for x86-64,
+  Windows' and Linux's, are linked and tested on such machines, and the one for
+  browsers is linked and run ([Browsers](#browsers)). Another platform replaces
+  stubs with files of its own.
 - The C API has every function of the headers. One that is for another backend
   or platform checks its arguments and returns `MLN_STATUS_UNSUPPORTED`.
 
@@ -239,6 +243,27 @@ it is first configured. The benchmarks need their map data
 To call the compiler yourself, pass
 `-collection:mln=<absolute path of the repository>` and the flags at the top of
 `build.sh`.
+
+## iOS
+
+Building for iOS needs Xcode with its iOS platform, not only the command line
+tools. `sh build.sh build lib --ios` builds the static C library for iPhones
+into `target/ios/iphoneos/debug`, and `--ios-simulator` the one for the
+simulator into `target/ios/iphonesimulator/debug`; `dylib` and `--release` work
+as they do for macOS. The oldest iOS that they run on is 17.4.
+
+`sh build.sh test --ios [package [test...]]` builds the libraries' tests for the
+simulator and runs them there, and
+`sh build.sh render-test --ios --output <dir>` the render suite with
+`ios-metal.json`. `MLN_IOS_SIMULATOR` names the simulator, by its name or its
+identifier. Without it they use one called `mln-odin`, which the first run makes
+and boots. A simulator reads and writes the Mac's files, so the reports are
+under `target/ios` and the suite's output is where it is asked for.
+
+With `--ios-app` in place of `--ios`, each program runs inside an app in the
+simulator's foreground (`tools/ios_test_host`), as an iPhone would run it.
+UIKit has the main thread then, and the tests that start another program fail,
+as an app can't.
 
 ## Browsers
 

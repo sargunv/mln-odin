@@ -4,7 +4,8 @@ output mean (`build.sh --help`, and the comment of `cmd_test`).
 A package's test binary is built once and picks its tests at run time. It runs them all in one process, or each in a
 process of its own for the packages of ISOLATED. Each process starts in an empty directory. The run is laid out as Cargo
 lays one out: the binary in deps/, the crate's examples as dylibs in examples/, and the programs that the tests start,
-which they find through MLN_BIN_EXE_<NAME>.
+which they find through MLN_BIN_EXE_<NAME>. With --ios the binaries are built for iOS and run in a simulator, through
+tools/ios_test_host.
 
 What the build must hold is read from the sources. A test that is missing from the binary fails, unless a file-scope
 `when` over feature defines leaves it out: that one is gated, and the defines that build it are worked out.
@@ -78,12 +79,14 @@ class Terminated(BaseException):
     """A signal ended the run: the children are killed and the temporary files removed on the way out."""
 
 
-live = {}  # pid -> Popen
+live = {}  # pid -> Popen, whose `end` ends what is no child of it
 live_lock = threading.Lock()
 
 
 def kill_group(process):
     """Ends the process and those that it started."""
+    if process.end:
+        process.end()
     if WINDOWS:
         # Its id is not another's while `process` holds its handle.
         subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)], stdout=subprocess.DEVNULL,
@@ -101,15 +104,17 @@ def on_signal(signum, _):
     raise Terminated(signum)
 
 
-def run(argv, cwd, limit, env=None, progress=None):
-    """Runs argv; returns (exit status, negative for a signal or an exception, stdout, stderr, None or why it was stopped: "timeout", or "idle" when no line
-    of its stderr matched `progress` for IDLE_LIMIT seconds). A child leads a process group, which ends with it."""
+def run(argv, cwd, limit, env=None, progress=None, end=None):
+    """Runs argv; returns (exit status, negative for a signal or an exception, stdout, stderr, None or why it was
+    stopped: "timeout", or "idle" when no line of its stderr matched `progress` for IDLE_LIMIT seconds). A child leads a
+    process group, which ends with it. `end` ends what the child has others run."""
     # Below the desktop's priority: compiles take every core.
     if WINDOWS:
         how = {"creationflags": subprocess.BELOW_NORMAL_PRIORITY_CLASS | subprocess.CREATE_NEW_PROCESS_GROUP}
     else:
         argv, how = ["/usr/bin/nice", "-n", "10", *argv], {"start_new_session": True}
     p = subprocess.Popen(argv, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, **how)
+    p.end = end
     with live_lock:
         live[p.pid] = p
     stopped = None
@@ -175,6 +180,47 @@ def describe_exit(status):
             return f"{signal.Signals(-status).name} (signal {-status})"
         return f"signal {-status}"
     return f"exit {status}"
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# The iOS simulator
+
+
+class Simulator:
+    """A booted iOS simulator, and tools/ios_test_host in it, which gives a program its directory: a simulator shares
+    the machine's files, but starts programs in a directory of its own. The host starts the program as a process of its
+    own, or its app loads the program, whose process is then an app's."""
+
+    APP = "mln-odin.test-host"  # Info.plist's
+
+    def __init__(self, device, host, linker, app):
+        self.device, self.host, self.app = device, host, app
+        self.build_env = {**os.environ, "ODIN_CLANG_PATH": linker, "MLN_IOS_SDK": "iphonesimulator",
+                          "MLN_IOS_LIBRARY": "1" if app else ""}
+
+    def command(self, argv, cwd, env):
+        """What runs argv in the directory, and its environment: a program in the simulator gets no variable of this
+        machine's but those that say how to test."""
+        env = {**os.environ, "SIMCTL_CHILD_MLN_IOS_PID_FILE": f"{cwd}.pid",
+               **{f"SIMCTL_CHILD_{name}": value for name, value in env.items()
+                  if name.startswith(("MLN_", "MTL_")) or os.environ.get(name) != value}}
+        if self.app:
+            return ["xcrun", "simctl", "launch", "--console", "--terminate-running-process", self.device, self.APP, cwd,
+                    *argv], env
+        return ["xcrun", "simctl", "spawn", self.device, self.host, "--exec", cwd, *argv], env
+
+    def end(self, argv, cwd):
+        """Ends the program that `command` started, which is no child of simctl's."""
+        if self.app:
+            subprocess.run(["xcrun", "simctl", "terminate", self.device, self.APP], capture_output=True, timeout=30)
+            return
+        with contextlib.suppress(OSError, ValueError, subprocess.SubprocessError):
+            with open(f"{cwd}.pid", encoding="utf-8") as f:
+                pid = int(f.read())
+            command = subprocess.run(["ps", "-ww", "-o", "command=", "-p", str(pid)], capture_output=True, text=True,
+                                     timeout=30).stdout
+            if argv[0] in command:
+                os.kill(pid, signal.SIGKILL)
 
 
 # ---------------------------------------------------------------------------------------------------------------------
@@ -274,8 +320,13 @@ def is_test(proc):
     return re.search(r"[(,]\s*test\s*[,)]", proc.attributes) is not None
 
 
-def builds_here(name, src):
-    """Whether the compiler takes the file on this system: what its name and its `#+build` lines say."""
+# What holds in the `#+build` lines of this build, of those that the tree uses.
+HERE_TAGS = {SYSTEM, f"{SYSTEM}:default", ARCH}
+IOS_TAGS = {"darwin", "darwin:ios", "arm64"}
+
+
+def builds_here(name, src, tags):
+    """Whether the compiler takes the file for the target: what its name and its `#+build` lines say."""
     parts = name.removesuffix(".odin").split("_")
     if len(parts) > 1 and parts[-1] in {"darwin", "windows", "linux", "freebsd", "js", "wasi"} - {SYSTEM}:
         return False
@@ -284,7 +335,7 @@ def builds_here(name, src):
             break
         if line.startswith("#+build"):
             alternatives = [a.split() for a in line.removeprefix("#+build").split(",")]
-            if not any(a and all((t.lstrip("!") in (SYSTEM, ARCH)) != t.startswith("!") for t in a)
+            if not any(a and all((t.lstrip("!") in tags) != t.startswith("!") for t in a)
                        for a in alternatives):
                 return False
     return True
@@ -293,8 +344,8 @@ def builds_here(name, src):
 class Sources:
     """The files of the collection's packages, read once."""
 
-    def __init__(self, coll):
-        self.coll = coll
+    def __init__(self, coll, tags):
+        self.coll, self.tags = coll, tags
         self.packages = {}
 
     def files(self, pkg):
@@ -318,8 +369,8 @@ class Sources:
 
     def tests(self, pkg):
         """{test: (its file, its Proc)} for the `@(test)` procs of the files that build here."""
-        return {p.name: (name, p) for name, src in self.files(pkg).items() if "test" in src and builds_here(name, src)
-                for p in procs(src) if is_test(p)}
+        return {p.name: (name, p) for name, src in self.files(pkg).items()
+                if "test" in src and builds_here(name, src, self.tags) for p in procs(src) if is_test(p)}
 
     def is_program(self, pkg):
         """Whether the package runs its tests itself, on the main thread, say: one under tests/ with a `main` and without
@@ -345,7 +396,8 @@ class Unknown(Exception):
 TOKEN = re.compile(r'\s*(&&|\|\||==|!=|[!(),]|#config\b|\.?\w+(?:\.\w+)?|"[^"]*")')
 CONSTANTS = {"ODIN_TEST": True, "ODIN_OS": f".{SYSTEM.capitalize()}", "ODIN_ARCH": f".{ARCH}", "ODIN_DISABLE_ASSERT": False,
              "ODIN_DEBUG": False, "ODIN_PLATFORM_SUBTARGET": ".Default", "true": True, "false": False}
-TARGETS = [{"ODIN_OS": os_, "ODIN_ARCH": arch} for os_ in (".Darwin", ".Linux", ".Windows") for arch in (".arm64", ".amd64")]
+TARGETS = [{"ODIN_OS": os_, "ODIN_ARCH": arch, "ODIN_PLATFORM_SUBTARGET": ".Default"}
+           for os_ in (".Darwin", ".Linux", ".Windows") for arch in (".arm64", ".amd64")]
 ELSEWHERE = "elsewhere"  # the gate of a test that only another system's build has
 
 
@@ -353,8 +405,8 @@ class Gates:
     """Evaluates a package's file-scope `when` conditions over the `#config` constants that they name, there or in a
     package that it imports, and finds the defines that build what a condition leaves out."""
 
-    def __init__(self, sources, pkg, defines):
-        self.sources, self.pkg = sources, pkg
+    def __init__(self, sources, pkg, defines, constants):
+        self.sources, self.pkg, self.constants = sources, pkg, constants
         self.given = dict(d.split("=", 1) for d in defines)
         self.code = {}  # package -> its files' texts without comments
         self.read = {}  # boolean define -> its value in this build, for those that the last evaluations read
@@ -368,8 +420,8 @@ class Gates:
     def constant(self, pkg, name, over, busy):
         if name in self.target:
             return self.target[name]
-        if name in CONSTANTS:
-            return CONSTANTS[name]
+        if name in self.constants:
+            return self.constants[name]
         if name.startswith("."):
             return name
         if (pkg, name) in busy:
@@ -532,10 +584,16 @@ class Result:
 class Runner:
     def __init__(self, args):
         self.args = args
-        self.sources = Sources(args.coll)
+        self.simulator = None
+        self.target, self.constants = [], CONSTANTS
+        if args.ios:
+            self.simulator = Simulator(args.ios, args.ios_host, args.ios_linker, args.ios_app)
+            self.target = ["-target:darwin_arm64", "-subtarget:iphonesimulator"]
+            self.constants = CONSTANTS | {"ODIN_ARCH": ".arm64", "ODIN_PLATFORM_SUBTARGET": ".iPhoneSimulator"}
+        self.sources = Sources(args.coll, IOS_TAGS if args.ios else HERE_TAGS)
         self.package_defines = {p: ds.split(",")
                                 for p, ds in (x.split(":", 1) for x in args.package_defines.split())}
-        self.jobs = args.jobs or JOBS
+        self.jobs = 1 if args.ios_app else args.jobs or JOBS
         self.said = []  # lines in which tests say that they left something out ("skipped: no Metal device")
         self.missing = {}  # {test's proc: what it needs that this system has not}
 
@@ -545,11 +603,13 @@ class Runner:
 
     def compile(self, pkg, out, flags, defines):
         """Builds a package. Returns (the compiler's errors, "" when it built; why there is no result, or "")."""
-        argv = [self.args.odin, "build", os.path.join(self.args.coll, pkg), f"-collection:mln={self.args.coll}", *flags,
+        argv = [self.args.odin, "build", os.path.join(self.args.coll, pkg), f"-collection:mln={self.args.coll}",
+                *self.target, *flags,
                 *(f"-define:{n}={v}" for n, v in defines.items()), "-ignore-unused-defineables",
                 "-error-pos-style:unix", "-terse-errors", f"-out:{out}"]
         for attempt in (1, 2, 3):
-            status, stdout, stderr, stopped = run(argv, self.args.work, COMPILE_LIMIT)
+            status, stdout, stderr, stopped = run(argv, self.args.work, COMPILE_LIMIT,
+                                                  self.simulator and self.simulator.build_env)
             if status == 0 and not stopped:
                 return "", ""
             lines = [l for l in (stderr + stdout).splitlines() if l.strip()]
@@ -621,7 +681,16 @@ class Runner:
         """Runs a test binary in an empty directory. Returns (exit status, stderr, stdout, why it was stopped, the
         tests of its report by name or None)."""
         cwd = tempfile.mkdtemp(prefix="run-", dir=root)
-        status, out, err, stopped = run(argv, cwd, limit, env, progress)
+        end = None
+        if simulator := self.simulator:
+            program = argv
+            argv, env = simulator.command(program, cwd, env)
+            end = lambda: simulator.end(program, cwd)
+        for _ in range(3):
+            status, out, err, stopped = run(argv, cwd, limit, env, progress, end)
+            # simctl fails when it launches no app, as it may while the one before still ends, and not when the app does.
+            if not self.args.ios_app or status == 0 or stopped:
+                break
         self.said += [line.strip() for text in (out, err)
                       for line in re.findall(r"(?m)(?:^|\s)(skipp(?:ed:|ing) .*)$", text)]
         self.missing |= re.findall(rf"(?m):(\w+)\(\)\] {NOT_HERE}(.*)$", out + err)
@@ -771,7 +840,7 @@ class Runner:
     def gates(self, pkg, defines):
         """{test: the defines that build it} for the tests that a build with `defines` leaves out."""
         gates = Gates(self.sources, pkg, [f"{n}={v}" for n, v in
-                                          self.defines(pkg, [*RUNNER_DEFINES, *defines]).items()])
+                                          self.defines(pkg, [*RUNNER_DEFINES, *defines]).items()], self.constants)
         found = {n: gates.gate(file, p.when) for n, (file, p) in self.sources.tests(pkg).items() if p.when}
         return {n: need for n, need in found.items() if need is not None}
 
@@ -931,7 +1000,10 @@ def main():
     ap.add_argument("--defines", type=shlex.split, default=[])  # NAME=VALUE ...
     ap.add_argument("--package-defines", default="")  # <package>:NAME=VALUE,... ...
     ap.add_argument("--jobs", type=lambda n: int(n or 0), default=0)
-    for name in ("--isolated", "--gated", "--run-ignored", "--verbose"):
+    ap.add_argument("--ios")  # the simulator to run in, with the test host for it and the linker of its programs
+    ap.add_argument("--ios-host")
+    ap.add_argument("--ios-linker")
+    for name in ("--ios-app", "--isolated", "--gated", "--run-ignored", "--verbose"):
         ap.add_argument(name, action="store_true")
     ap.add_argument("patterns", nargs="*")
     args = ap.parse_args()

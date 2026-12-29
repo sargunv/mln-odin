@@ -18,7 +18,8 @@
 #   check-features [--list] [set...]
 #                                  the check under each feature set (all by default)
 #   test [--gated] [--isolated] [--define NAME=VALUE]... [--run-ignored] [--verbose]
-#        [pkg [test...]]           run the tests of one package, or of every one:
+#        [--ios | --ios-app] [pkg [test...]]
+#                                  run the tests of one package, or of every one:
 #                                  PASS or FAIL per package. A test that a feature
 #                                  define compiles out is GATED and an `#[ignore]`
 #                                  one SKIPPED, neither a failure; --gated runs the
@@ -31,12 +32,13 @@
 #                                  too
 #   gen [--check]                  run the generators; --check fails on stale files
 #   lint [pkg...]                  run tools/lint
-#   build dylib|lib|exe <pkg> [--release] [--exports <file>]
-#                                  build the C library or a program
+#   build dylib|lib|exe <pkg> [--release] [--exports <file>] [--ios | --ios-simulator]
+#                                  build the C library or a program, for iPhones or
+#                                  their simulator into a directory of its own
 #   wasm <pkg> [--release]         build a program for browsers, below, and print its
 #                                  sizes
 #   fmt [--check] [pkg...]         format with odinfmt; --check fails on changes
-#   render-test [--compare <json>] [arguments]
+#   render-test [--ios | --ios-app] [--compare <json>] [arguments]
 #   expression-test [--compare <json>] [arguments]
 #   c-abi-test [--build-dir <dir>] [--record <json>] [--compare <json> | --no-compare]
 #              [runner arguments]  the suites, below
@@ -90,6 +92,14 @@
 #       3.25, a C23 and C++23 compiler, the Vulkan headers and loader (`mise
 #       bootstrap packages apply`), and the network for CMake's first configure,
 #       which fetches Unity.
+#
+# With --ios, test and render-test build for the iOS simulator and run there, the render
+# suite with ios-metal.json, and with --ios-app they run inside an app in its foreground, as an
+# iPhone would have them, one program at a time (tools/ios_test_host/main_darwin.odin); that app has no
+# program that a test or the suite could start again. MLN_IOS_SIMULATOR names the simulator, by
+# default one called mln-odin, which is made when it is missing and stays booted. The
+# reports go to <out>/ios. Building for iOS needs Xcode, which xcode-select or
+# DEVELOPER_DIR names, not only its command line tools.
 #
 # wgsl-test compiles the WGSL of every program, the engine's, the built-in layers'
 # and the plugins', in each variant that a layer draws with, and makes a pipeline
@@ -790,10 +800,14 @@ is_harness_package() {
 cmd_test() {
 	need_odin
 	require_metal test
-	flags="" DEFINES=""
+	flags="" DEFINES="" reports=$OUT/reports
 	while [ $# -gt 0 ]; do
 		case $1 in
 		--gated | --isolated | --run-ignored | --verbose) flags="$flags $1" ;;
+		--ios | --ios-app)
+			ios_simulator test "$1"
+			reports=$OUT/ios/reports
+			;;
 		-v) flags="$flags --verbose" ;;
 		--define)
 			[ $# -ge 2 ] || die "--define needs NAME=VALUE"
@@ -817,6 +831,7 @@ cmd_test() {
 	else
 		pkgs="" untested=""
 		for p in $(all_packages); do
+			[ -z "$IOS_DEVICE" ] || is_device_package "$p" || continue
 			if has_tests "$p" || is_harness_package "$p"; then
 				pkgs="$pkgs $p"
 			else
@@ -843,9 +858,14 @@ cmd_test() {
 		[ -z "$d" ] || table="$table $p:$(echo "$d" | tr ' ' ',')"
 	done
 	mkdir -p "$T/test"
+	if [ -n "$IOS_DEVICE" ]; then
+		set -- --ios-host="$IOS_HOST" --ios-linker="$IOS_LINKER" --ios="$IOS_DEVICE" $IOS_APP -- "$@"
+	else
+		set -- -- "$@"
+	fi
 	# shellcheck disable=SC2086
-	python3 -I -X utf8 "$runner" --coll "$COLL" --odin "$odin_bin" --reports "$OUT/reports" --work "$T/test" \
-		--defines="$DEFINES" --package-defines="$table" --packages="$pkgs" --jobs="${MLN_ODIN_TEST_JOBS:-}" $flags -- "$@"
+	python3 -I -X utf8 "$runner" --coll "$COLL" --odin "$odin_bin" --reports "$reports" --work "$T/test" \
+		--defines="$DEFINES" --package-defines="$table" --packages="$pkgs" --jobs="${MLN_ODIN_TEST_JOBS:-}" $flags "$@"
 }
 
 # ---------------------------------------------------------------------------
@@ -1161,6 +1181,7 @@ cmd_build() {
 	fi
 	profile=debug
 	opt=-o:minimal
+	sdk="" target_flags=""
 	exports=$COLL/ffi/c/exports_generated.txt
 	while [ $# -gt 0 ]; do
 		case $1 in
@@ -1173,11 +1194,21 @@ cmd_build() {
 			exports=$2
 			shift
 			;;
+		--ios) sdk=iphoneos ;;
+		--ios-simulator) sdk=iphonesimulator ;;
 		*) die "build: unknown argument $1" ;;
 		esac
 		shift
 	done
 	dest=$OUT/$profile
+	if [ -n "$sdk" ]; then
+		need_ios_sdk build $sdk
+		target_flags=$(ios_flags $sdk)
+		dest=$OUT/ios/$sdk/$profile
+		# The iPhones of the oldest iOS have an A12 or later.
+		[ $sdk != iphoneos ] || opt=$(echo "$opt" | sed 's/apple-m1/apple-a12/')
+		export ODIN_CLANG_PATH="$IOS_LINKER" MLN_IOS_SDK=$sdk
+	fi
 	mkdir -p "$dest"
 	case $kind in
 	dylib)
@@ -1197,7 +1228,7 @@ cmd_build() {
 		# With the compiler's rpath, the library's own directory, dlopen would
 		# find a plugin there that the host names without a directory.
 		# shellcheck disable=SC2086
-		"$ODIN" build "$COLL/ffi/c" -build-mode:dll -no-entry-point -no-rpath $opt "$COLLFLAG" \
+		"$ODIN" build "$COLL/ffi/c" -build-mode:dll -no-entry-point -no-rpath $opt $target_flags "$COLLFLAG" \
 			-extra-linker-flags:"$link" -out:"$lib"
 		check_exports "$lib" "$exports"
 		;;
@@ -1219,14 +1250,14 @@ cmd_build() {
 		# The compiler adds to an existing archive instead of replacing it.
 		rm -f "$T/raw.a" "$lib"
 		# shellcheck disable=SC2086
-		"$ODIN" build "$COLL/ffi/c" -build-mode:lib -no-entry-point $opt "$COLLFLAG" -out:"$T/raw.a"
+		"$ODIN" build "$COLL/ffi/c" -build-mode:lib -no-entry-point $opt $target_flags "$COLLFLAG" -out:"$T/raw.a"
 		# One relocatable object whose only globals are the exports, so the
 		# runtime's symbols cannot clash with another Odin library's.
 		mkdir "$T/objects"
 		(
 			cd "$T/objects" && ar x ../raw.a || exit
 			if [ "$SYSTEM" = Darwin ]; then
-				ld -r -exported_symbols_list "$exports" ./*.o -o ../merged.o
+				${sdk:+xcrun --sdk $sdk} ld -r -exported_symbols_list "$exports" ./*.o -o ../merged.o
 			else
 				exported_names "$exports" >../exports.names
 				ld -r ./*.o -o ../merged.o && objcopy --keep-global-symbols=../exports.names ../merged.o
@@ -1239,12 +1270,87 @@ cmd_build() {
 		pkg=$(resolve_package "$target")
 		name=$(basename "${pkg%/main}")
 		# shellcheck disable=SC2046,SC2086
-		"$ODIN" build "$COLL/$pkg" $opt $STACK_FLAG $(package_define_flags "$pkg") "$COLLFLAG" -out:"$dest/$name$EXE"
+		"$ODIN" build "$COLL/$pkg" $opt $STACK_FLAG $target_flags $(package_define_flags "$pkg") "$COLLFLAG" -out:"$dest/$name$EXE"
 		BUILT=$dest/$name$EXE
 		echo "$BUILT"
 		;;
 	*) die "build: unknown kind $kind (dylib, lib or exe <pkg>)" ;;
 	esac
+}
+
+# ---------------------------------------------------------------------------
+# iOS
+
+IOS_LINKER=$COLL/tools/ios_test_host/linker
+# The oldest iOS that the libraries and programs run on, the compiler's default.
+IOS_MINIMUM=17.4
+
+# Fails when Xcode's SDK for iOS that $2 names is missing.
+need_ios_sdk() {
+	xcrun --sdk "$2" --show-sdk-path >/dev/null 2>&1 ||
+		not_available "$1" "no $2 SDK: install Xcode, and name it in DEVELOPER_DIR when xcode-select names other tools"
+}
+
+# The flags of a build for the SDK iphoneos or iphonesimulator.
+ios_flags() {
+	case $1 in
+	iphoneos) echo "-target:darwin_arm64 -subtarget:iphone -minimum-os-version:$IOS_MINIMUM" ;;
+	*) echo "-target:darwin_arm64 -subtarget:iphonesimulator -minimum-os-version:$IOS_MINIMUM" ;;
+	esac
+}
+
+# Whether the package's tests run on a device: the libraries' and the suites' runners', and not
+# those of the examples and of the tools that run on the machine that builds.
+is_device_package() {
+	case $1 in
+	tools/expression_test | tools/expression_test/* | tools/render_test | tools/render_test/* | tools/image_diff) return 0 ;;
+	# The renderer has no Vulkan on iOS.
+	tools/* | examples/* | backends/vulkan) return 1 ;;
+	esac
+	return 0
+}
+
+# Set by ios_simulator: the simulator, tools/ios_test_host built for it, and `--ios-app` or nothing.
+IOS_DEVICE="" IOS_HOST="" IOS_APP=""
+
+# ios_simulator <command> --ios|--ios-app: boots the simulator that programs are to run in,
+# and builds the test host, with --ios-app into the app, which it installs.
+ios_simulator() {
+	need_ios_sdk "$1" iphonesimulator
+	[ "$2" != --ios-app ] || IOS_APP=$2
+	IOS_DEVICE=${MLN_IOS_SIMULATOR:-mln-odin}
+	if ! xcrun simctl list devices available | grep -qF -e " $IOS_DEVICE (" -e "($IOS_DEVICE)"; then
+		[ -z "${MLN_IOS_SIMULATOR:-}" ] || die "$1: no simulator $IOS_DEVICE (xcrun simctl list devices)"
+		IOS_DEVICE=$(xcrun simctl create mln-odin "iPhone 17") || die "$1: no simulator: name one in MLN_IOS_SIMULATOR"
+	fi
+	xcrun simctl bootstatus "$IOS_DEVICE" -b >"$T/bootstatus" || die "$1: the simulator $IOS_DEVICE doesn't boot"
+	mkdir -p "$OUT/ios"
+	IOS_HOST=$OUT/ios/MlnOdinTestHost.app/MlnOdinTestHost
+	mkdir -p "$(dirname "$IOS_HOST")"
+	# shellcheck disable=SC2046
+	ODIN_CLANG_PATH=$IOS_LINKER MLN_IOS_SDK=iphonesimulator "$ODIN" build "$COLL/tools/ios_test_host" \
+		$(ios_flags iphonesimulator) "$COLLFLAG" -out:"$IOS_HOST" || die "$1: tools/ios_test_host does not build"
+	[ -n "$IOS_APP" ] || return 0
+	app=$(dirname "$IOS_HOST")
+	cp "$COLL/tools/ios_test_host/Info.plist" "$app/Info.plist"
+	plutil -replace MinimumOSVersion -string "$IOS_MINIMUM" "$app/Info.plist"
+	codesign --force --sign - "$app" 2>"$T/codesign" || die "$1: $(cat "$T/codesign")"
+	xcrun simctl install "$IOS_DEVICE" "$app"
+}
+
+# ios_run <directory> <program> [arguments]: runs the program there, in the simulator, with this
+# shell's MLN_ and MTL_ variables. Fails with the program's status, which that of an app isn't known.
+ios_run() {
+	dir=$1
+	shift
+	for variable in $(env | sed -nE 's/^((MLN|MTL)_[A-Z0-9_]*)=.*/\1/p'); do
+		eval "export SIMCTL_CHILD_$variable=\"\$$variable\""
+	done
+	if [ -n "$IOS_APP" ]; then
+		xcrun simctl launch --console --terminate-running-process "$IOS_DEVICE" mln-odin.test-host "$dir" "$@"
+	else
+		xcrun simctl spawn "$IOS_DEVICE" "$IOS_HOST" --exec "$dir" "$@"
+	fi
 }
 
 # ---------------------------------------------------------------------------
@@ -1439,7 +1545,11 @@ run_suite() {
 	shift 2
 	{
 		rc=0
-		(cd "$dir" && "$@") || rc=$?
+		if [ -n "$IOS_DEVICE" ]; then
+			ios_run "$dir" "$@" || rc=$?
+		else
+			(cd "$dir" && "$@") || rc=$?
+		fi
 		echo "$rc" >"$T/suite.status"
 	} | tee "$T/suite.log"
 	rc=$(cat "$T/suite.status")
@@ -1512,12 +1622,23 @@ compare_argument() {
 # `render-test [--compare <json>] [arguments]` (--help says what it needs).
 cmd_render_test() {
 	need_odin
+	case ${1:-} in
+	--ios | --ios-app)
+		ios_simulator render-test "$1"
+		shift
+		;;
+	esac
 	compare=$(compare_argument "$@")
 	[ -z "$compare" ] || shift 2
 	ls "$COLL/tools/render_test/main"/*.odin >/dev/null 2>&1 ||
 		not_available render-test "no tools/render_test"
 	need_style_spec render-test tools/render-test
-	cmd_build exe tools/render_test/main
+	if [ -n "$IOS_DEVICE" ]; then
+		[ -z "$IOS_APP" ] || export MLN_IOS_LIBRARY=1
+		cmd_build exe tools/render_test/main --ios-simulator
+	else
+		cmd_build exe tools/render_test/main
+	fi
 	bin=$BUILT
 	render_env
 	case " $* " in
@@ -1525,6 +1646,7 @@ cmd_render_test() {
 	*)
 		system=$(uname -s | tr 'A-Z' 'a-z')
 		[ "$system" != darwin ] || system=macos
+		[ -z "$IOS_DEVICE" ] || system=ios
 		set -- --manifest "manifests/$system-$MLN_RENDER_BACKEND.json" "$@"
 		;;
 	esac
