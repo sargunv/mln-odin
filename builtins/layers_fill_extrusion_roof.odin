@@ -277,6 +277,8 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		sorted:      [dynamic][2]f64, // Owned.
 		// Where a wall's top bends.
 		stops:       [dynamic][2]f64, // Owned.
+		// What is left of a triangle, and of that, as lines cut it by turns.
+		pieces:      [2]Piece, // Owned.
 		// What a roof over a skeleton is worked out in.
 		skeleton:    Scratch, // Owned.
 	}
@@ -290,6 +292,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 			hull = make([dynamic][2]f64, allocator),
 			sorted = make([dynamic][2]f64, allocator),
 			stops = make([dynamic][2]f64, allocator),
+			pieces = {make(Piece, allocator), make(Piece, allocator)},
 			skeleton = scratch_default(allocator),
 		}
 	}
@@ -301,6 +304,8 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		delete(self.hull)
 		delete(self.sorted)
 		delete(self.stops)
+		delete(self.pieces[0])
+		delete(self.pieces[1])
 		scratch_destroy(&self.skeleton)
 		self^ = {}
 	}
@@ -562,30 +567,27 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 	@(private)
 	Piece :: [dynamic][2]f64
 
-	// The part of the convex polygon `points` where `normal · p <= offset`.
-	// Empty if less than a triangle is left.
+	// The part of the convex polygon `points` where `normal · p <= offset`, in
+	// `kept`, which mustn't hold `points`. Empty if less than a triangle is left.
 	@(private, require_results)
-	roof_clip :: proc(points: [][2]f64, normal: [2]f64, offset: f64, allocator := context.temp_allocator) -> Piece {
-		kept := make(Piece, 0, 8, allocator)
+	roof_clip :: proc(points: [][2]f64, normal: [2]f64, offset: f64, kept: ^Piece) -> [][2]f64 {
+		clear(kept)
 		if len(points) == 0 {
-			return kept
+			return nil
 		}
 		previous := points[len(points) - 1]
 		previous_at := linalg.dot(normal, previous) - offset
 		for point in points {
 			at := linalg.dot(normal, point) - offset
 			if (previous_at < 0.0 && at > 0.0) || (previous_at > 0.0 && at < 0.0) {
-				append(&kept, crossing(previous, point, normal, offset))
+				append(kept, crossing(previous, point, normal, offset))
 			}
 			if at <= 0.0 {
-				append(&kept, point)
+				append(kept, point)
 			}
 			previous, previous_at = point, at
 		}
-		if len(kept) < 3 {
-			clear(&kept)
-		}
-		return kept
+		return kept[:] if len(kept) >= 3 else nil
 	}
 
 	// The vertices of the face of a roof's surface that is being built, which
@@ -618,13 +620,12 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		at := snap(point, self.origin)
 		fraction_ := f32(support.clamp_nan(fraction, 0.0, 1.0))
 		key := Face_Vertices_Key{at.x, at.y, support.saturating_cast(u16, support.round(fraction_ * f32(max(u16))))}
-		if index, ok := self.face[key]; ok {
-			return index
+		_, index, added, _ := map_entry(self.face, key)
+		if added {
+			index^ = u32(len(self.roof.vertices))
+			append(&self.roof.vertices, Surface_Vertex{at = at, fraction = fraction_, gradient = ([2]f32)(gradient)})
 		}
-		index := u32(len(self.roof.vertices))
-		append(&self.roof.vertices, Surface_Vertex{at = at, fraction = fraction_, gradient = ([2]f32)(gradient)})
-		self.face[key] = index
-		return index
+		return index^
 	}
 
 	// A corner of a triangle of `surface_triangle`.

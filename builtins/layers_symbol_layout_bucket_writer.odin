@@ -361,7 +361,10 @@ add_quad :: proc(buffer: ^Buffer, run: ^Run_Info, quad: ^Symbol_Quad) -> int {
 	vertices := mln_engine.geometry_list_values(&buffer.attribute_data)
 	first := len(vertices)
 	for corner in corners {
-		append(vertices, symbol_bucket_layout_vertex(run.anchor.point, quad, corner, run.size, run.height_offset))
+		non_zero_append(
+			vertices,
+			symbol_bucket_layout_vertex(run.anchor.point, quad, corner, run.size, run.height_offset),
+		)
 	}
 	// The icons that turn with the map and the rest draw the same vertices
 	// with triangles of their own. A segment ends where the other's quads

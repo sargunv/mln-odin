@@ -2,7 +2,6 @@ package mln_builtins
 
 @(require) import "core:math" // feature: layer-fill-extrusion
 @(require) import "core:math/linalg" // feature: layer-fill-extrusion
-@(require) import "core:mem" // feature: layer-fill-extrusion
 @(require) import "core:slice" // feature: layer-fill-extrusion
 @(require) import mln_style "mln:style" // feature: layer-fill-extrusion
 @(require) import "mln:support" // feature: layer-fill-extrusion
@@ -111,37 +110,43 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		return low + (high - low) * support.clamp_nan((level - depth_low) / span, 0.0, 1.0)
 	}
 
-	// The corners of a piece of a skeleton's face, each with how far in from
-	// the eaves it is.
-	@(private = "file")
-	Corners :: [dynamic]Surface_Polygon_Point
-
-	// The part of the convex polygon `points`, each with how far in from the
-	// eaves it is, that is between `from` and `to` in.
+	// The part of `triangle`, whose corners each have how far in from the eaves
+	// they are, that is between `from` and `to` in: a convex polygon, in `kept`.
 	@(private = "file", require_results)
-	band :: proc(points: []Surface_Polygon_Point, from, to: f64, allocator := context.temp_allocator) -> Corners {
-		cut :: proc(points: []Surface_Polygon_Point, level: f64, above: bool, allocator: mem.Allocator) -> Corners {
-			kept := make(Corners, 0, 8, allocator)
+	band :: proc(
+		triangle: ^[3]Surface_Polygon_Point,
+		from, to: f64,
+		kept: ^[12]Surface_Polygon_Point,
+	) -> []Surface_Polygon_Point {
+		// Keeps two points in `kept` for each of `points` at most.
+		cut :: proc(
+			points: []Surface_Polygon_Point,
+			level: f64,
+			above: bool,
+			kept: []Surface_Polygon_Point,
+		) -> []Surface_Polygon_Point {
 			if len(points) == 0 {
-				return kept
+				return nil
 			}
+			count := 0
 			previous := points[len(points) - 1]
 			for point in points {
 				if (previous.level < level && point.level > level) || (previous.level > level && point.level < level) {
 					at := level_crossing(previous.point, previous.level, point.point, point.level, level)
-					append(&kept, Surface_Polygon_Point{at, level})
+					kept[count] = {at, level}
+					count += 1
 				}
 				inside := point.level >= level if above else point.level <= level
 				if inside {
-					append(&kept, point)
+					kept[count] = point
+					count += 1
 				}
 				previous = point
 			}
-			return kept
+			return kept[:count]
 		}
-		above := cut(points, from, true, allocator)
-		defer delete(above)
-		return cut(above[:], to, false, allocator)
+		above: [6]Surface_Polygon_Point = ---
+		return cut(cut(triangle[:], from, true, above[:]), to, false, kept[:])
 	}
 
 	// Whether `p` is along a wall from `a` to `b`: between them, and no more
@@ -640,7 +645,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 
 		// A face is what one edge's slope covers: how far in a point of it
 		// is, is how far it is from the edge.
-		corners := make(Corners, 0, 8, context.temp_allocator)
+		corners := make([dynamic]Surface_Polygon_Point, 0, 8, context.temp_allocator)
 		start := 0
 		for face, k in skeleton.faces {
 			end := self.face_ends[k]
@@ -688,8 +693,9 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 						corners[triangle[2]],
 					}
 					piece := points[:]
+					banded: [12]Surface_Polygon_Point = ---
 					if len(slopes) != 1 {
-						piece = band(piece, slope.from, level)[:]
+						piece = band(&points, slope.from, level, &banded)
 					}
 					for &point in piece {
 						point.level = slope.fraction + (point.level - slope.from) * slope.slope

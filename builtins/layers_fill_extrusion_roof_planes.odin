@@ -166,12 +166,13 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		faces:  [dynamic]Face, // Owned.
 	}
 
-	// The roof of `shape` over `frame`. Returns memory from `allocator`; free it
-	// with `planes_destroy`.
+	// The roof of `shape` over `frame`, worked out in `pieces`. Returns memory
+	// from `allocator`; free it with `planes_destroy`.
 	@(private = "file", require_results)
 	planes_make :: proc(
 		shape: mln_style.Fill_Extrusion_Roof_Shape_Type,
 		frame: ^Frame,
+		pieces: ^[2]Piece,
 		allocator := context.allocator,
 	) -> Planes {
 		// From the frame's axes to the polygon's.
@@ -190,6 +191,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		each_plane: for plane, k in planes {
 			// Where each other plane is as low as this one: `normal · p = offset`.
 			region := around[:]
+			cuts := 0
 			for other, j in planes {
 				if j == k {
 					continue
@@ -203,7 +205,8 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 					}
 					continue
 				}
-				region = roof_clip(region, normal, offset)[:]
+				region = roof_clip(region, normal, offset, &pieces[cuts % 2])
+				cuts += 1
 			}
 			if len(region) < 3 {
 				continue
@@ -312,7 +315,7 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 		tessellator: ^Tessellator,
 	) -> bool {
 		frame_ := frame_of(footprint_outer(footprint), direction, &work.hull, &work.sorted) or_return
-		planes := planes_make(shape, &frame_, context.temp_allocator)
+		planes := planes_make(shape, &frame_, &work.pieces, context.temp_allocator)
 		defer planes_destroy(&planes)
 		if len(planes.faces) == 0 {
 			return false
@@ -332,8 +335,8 @@ when FEATURE_LAYER_FILL_EXTRUSION {
 					footprint.points[triangle[2]],
 				}
 				piece := points[:]
-				for edge in face.edges {
-					piece = roof_clip(piece, edge.normal, edge.offset)[:]
+				for edge, i in face.edges {
+					piece = roof_clip(piece, edge.normal, edge.offset, &work.pieces[i % 2])
 				}
 				clear(&corners)
 				for p in piece {
