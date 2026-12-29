@@ -176,6 +176,7 @@ Producer_Sync :: union #no_nil {
 	Producer_Sync_Open_Gl_Fence,
 	Producer_Sync_Vulkan_Timeline,
 	Producer_Sync_Metal_Shared_Event,
+	Producer_Sync_D3d12_Fence,
 	^Shared_Fd, // Strong.
 }
 
@@ -197,6 +198,12 @@ Producer_Sync_Vulkan_Timeline :: struct {
 // An `MTLSharedEvent` pointer, and the value that the frame signals.
 Producer_Sync_Metal_Shared_Event :: struct {
 	handle: u64,
+	value:  u64,
+}
+
+// A shared handle to an `ID3D12Fence`, and the value that the frame signals.
+Producer_Sync_D3d12_Fence :: struct {
+	handle: Shared_Handle,
 	value:  u64,
 }
 
@@ -239,6 +246,8 @@ producer_sync_gpu_sync :: proc(s: ^Producer_Sync) -> Gpu_Sync {
 		return Gpu_Sync{kind = .Vulkan_Timeline_Semaphore, handle = k.handle, value = k.value}
 	case Producer_Sync_Metal_Shared_Event:
 		return Gpu_Sync{kind = .Metal_Shared_Event, handle = k.handle, value = k.value}
+	case Producer_Sync_D3d12_Fence:
+		return Gpu_Sync{kind = .D3d12_Fence, handle = u64(k.handle), value = k.value}
 	case ^Shared_Fd:
 		// The descriptor sign-extended.
 		return Gpu_Sync{kind = .Sync_Fd, handle = u64(i64(k.raw))}

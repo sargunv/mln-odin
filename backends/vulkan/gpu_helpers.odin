@@ -27,6 +27,15 @@ vk_error :: proc(what: string, result: vk.Result) -> mln_gfx.Gpu_Error {
 	return mln_gfx.Gpu_Error_Invalid(fmt.tprintf("%s: %s", what, result_string(result)))
 }
 
+// What `err` says. In temp memory.
+@(private)
+@(require_results)
+gpu_error_text :: proc(err: mln_gfx.Gpu_Error) -> string {
+	b := strings.builder_make(context.temp_allocator)
+	mln_gfx.gpu_error_format(&b, err)
+	return strings.to_string(b)
+}
+
 @(private)
 @(require_results)
 format_aspect :: proc(format: mln_gfx.Texture_Format) -> vk.ImageAspectFlags {

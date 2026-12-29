@@ -21,7 +21,7 @@ set_up: sync.Once
 // The machine's first Vulkan device, watched by the validation layer where it is
 // installed. False ends the test, which passes only where there is no Vulkan. Free the
 // device with `finish_device`.
-@(require_results)
+@(private = "package", require_results)
 vulkan_device :: proc(t: ^testing.T, loc := #caller_location) -> (device: mln_vulkan.Device, ok: bool) {
 	sync.once_do(&set_up, proc() {
 		mln_gfx.set_directory(nil)
@@ -38,6 +38,7 @@ vulkan_device :: proc(t: ^testing.T, loc := #caller_location) -> (device: mln_vu
 
 // Destroys `device` and fails the test when the validation layer has said anything since
 // the process started.
+@(private = "package")
 finish_device :: proc(t: ^testing.T, device: ^mln_vulkan.Device, loc := #caller_location) {
 	testing.expect_value(t, mln_vulkan.device_lost(device), nil, loc)
 	mln_vulkan.device_destroy(device)
@@ -47,6 +48,7 @@ finish_device :: proc(t: ^testing.T, device: ^mln_vulkan.Device, loc := #caller_
 }
 
 // Fails the test, saying `what`, when `err` isn't nil.
+@(private = "package")
 expect_ok :: proc(t: ^testing.T, err: mln_gfx.Gpu_Error, what: string, loc := #caller_location) -> bool {
 	if err == nil do return true
 	b := strings.builder_make(context.temp_allocator)

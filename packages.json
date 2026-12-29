@@ -561,7 +561,8 @@
       "support/testkit",
       "sys/platform",
       "third_party/brotli_decompressor",
-      "third_party/gpu_allocator"
+      "third_party/gpu_allocator",
+      "third_party/raw_window_handle"
     ],
     "test_only": ["support/testkit"]
   },
@@ -1528,6 +1529,7 @@
     "rust_sources": ["ffi/c/src (maplibre_native_c)"],
     "depends_on": [
       "backends/metal",
+      "backends/vulkan",
       "builtins",
       "engine",
       "ffi/plugin_abi",
@@ -1555,6 +1557,7 @@
     "depends_on": [
       "support",
       "backends/metal",
+      "backends/vulkan",
       "builtins",
       "engine",
       "ffi/runtime",

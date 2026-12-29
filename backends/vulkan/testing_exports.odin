@@ -101,6 +101,47 @@ when FEATURE_TESTING {
 		return vulkan_gpu_as_imported(self, texture)
 	}
 
+	TESTING_Surface_Provider :: Surface_Provider
+
+	// `surface_target_from_provider`. Takes ownership of `provider`.
+	testing_surface_target_from_provider :: proc(
+		backend: ^Renderer_Backend,
+		provider: TESTING_Surface_Provider,
+		framebuffer_size: mln_gfx.Size,
+		cap_frame_rate: bool,
+	) -> (
+		target: Surface_Target,
+		err: mln_gfx.Error,
+	) {
+		return surface_target_from_provider(backend, provider, framebuffer_size, cap_frame_rate)
+	}
+
+	// Whether surfaces of no window can be made: the instance of `device` has
+	// `VK_EXT_headless_surface`, and `device` presents.
+	testing_presents_headless :: proc(device: ^Device) -> bool {
+		return device_presents_through(device, vk.EXT_HEADLESS_SURFACE_EXTENSION_NAME)
+	}
+
+	// A surface that no window system shows.
+	testing_headless_surface :: proc(device: ^Device) -> (surface: vk.SurfaceKHR, err: mln_gfx.Error) {
+		instance := device.shared.instance.handle
+		create := vk.ProcCreateHeadlessSurfaceEXT(
+			device.shared.entry.GetInstanceProcAddr(instance, "vkCreateHeadlessSurfaceEXT"),
+		)
+		info := vk.HeadlessSurfaceCreateInfoEXT {
+			sType = .HEADLESS_SURFACE_CREATE_INFO_EXT,
+		}
+		if result := create(instance, &info, nil, &surface); result != .SUCCESS {
+			return 0, mln_gfx.error_failedf("Failed to create a headless surface: %s", result_string(result))
+		}
+		return surface, nil
+	}
+
+	// `vulkan_gpu_last_serial`.
+	testing_vulkan_gpu_last_serial :: proc(self: ^Vulkan_Gpu) -> u64 {
+		return vulkan_gpu_last_serial(self)
+	}
+
 	// The properties of `device`'s GPU, and its driver, if it says which.
 	testing_device_driver :: proc(
 		device: ^Device,

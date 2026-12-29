@@ -47,7 +47,8 @@ Export_Layout_Dma_Buf :: struct {
 	plane_counts: []u32,
 }
 
-@(private = "file")
+@(private)
+@(require_results)
 export_layout_format :: proc(self: Export_Layout) -> vk.Format {
 	switch layout in self {
 	case Export_Layout_Opaque_Fd:
