@@ -8,6 +8,7 @@ import "core:strings"
 import "core:testing"
 import "mln:support"
 import "mln:support/testkit"
+import "mln:sys/platform"
 
 // A `file://` URL for `path`, percent-encoding everything but unreserved
 // characters, '/' and ':'. In temp memory.
@@ -162,7 +163,7 @@ storage__tests__local_file_source__a_path_of_any_script_loads :: proc(t: ^testin
 	temp := temp_path("non-ascii")
 	defer temp_path_destroy(&temp)
 	directory := support.path_join(temp.path, "ké 地図", context.temp_allocator)
-	made := os.make_directory_all(directory)
+	made := platform.path_make_directories(directory)
 	testing.expect(t, made == nil)
 	file := support.path_join(directory, "スタイル.json", context.temp_allocator)
 	written := os.write_entire_file(file, "content is here\n")

@@ -11,6 +11,7 @@ import "core:thread"
 import "core:unicode/utf8"
 import "mln:support"
 import "mln:support/testkit"
+import "mln:sys/platform"
 
 // The caller releases it.
 asset_file_source :: proc() -> ^Asset_File_Source {
@@ -121,7 +122,7 @@ storage__tests__asset_file_source__nested_encoded_resource_paths_load_and_missin
 	for path in paths {
 		rel, body := path[0], path[1]
 		full := support.path_join(root, rel, context.temp_allocator)
-		made := os.make_directory_all(full[:strings.last_index_byte(full, '/')])
+		made := platform.path_make_directories(full[:strings.last_index_byte(full, '/')])
 		testing.expectf(t, made == nil, "%s: %v", full, made)
 		written := os.write_entire_file(full, body)
 		testing.expectf(t, written == nil, "%s: %v", full, written)
@@ -178,7 +179,7 @@ storage__tests__asset_file_source__symlinks_stay_confined_to_the_asset_directory
 	defer temp_path_destroy(&temp)
 	base := temp.path
 	root := support.path_join(base, "assets", context.temp_allocator)
-	expect_ok(t, os.make_directory_all(root))
+	expect_ok(t, platform.path_make_directories(root))
 	inside := support.path_join(root, "inside.txt", context.temp_allocator)
 	outside := support.path_join(base, "secret.txt", context.temp_allocator)
 	expect_ok(t, os.write_entire_file(inside, "inside"))
@@ -204,8 +205,8 @@ port__storage__asset_file_source__a_symlink_to_a_sibling_with_the_same_prefix_is
 	root := support.path_join(temp.path, "assets", context.temp_allocator)
 	sibling := support.path_join(temp.path, "assets-private", context.temp_allocator)
 	secret := support.path_join(sibling, "secret.txt", context.temp_allocator)
-	testing.expect(t, os.make_directory_all(root) == nil)
-	testing.expect(t, os.make_directory_all(sibling) == nil)
+	testing.expect(t, platform.path_make_directories(root) == nil)
+	testing.expect(t, platform.path_make_directories(sibling) == nil)
 	testing.expect(t, os.write_entire_file(secret, "secret") == nil)
 	testing.expect(t, testkit.symlink(secret, support.path_join(root, "link", context.temp_allocator)) == nil)
 

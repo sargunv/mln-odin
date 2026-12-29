@@ -8,6 +8,7 @@ import "core:strings"
 import "core:testing"
 
 import "mln:support/testkit"
+import "mln:sys/platform"
 
 USAGE :: "Usage: expression-test [--filter <substring of test ids>] [--verbose]\n"
 
@@ -36,7 +37,7 @@ repository :: proc(t: ^testing.T) -> string {
 	package_ := strings.concatenate({root, "/upstream/tools/expression-test/"}, context.temp_allocator)
 	write :: proc(t: ^testing.T, package_, path, text: string) {
 		full := strings.concatenate({package_, path}, context.temp_allocator)
-		dir_err := os.make_directory_all(os.dir(full))
+		dir_err := platform.path_make_directories(os.dir(full))
 		testing.expect(t, dir_err == nil || dir_err == .Exist, os.error_string(dir_err))
 		testing.expect_value(t, os.write_entire_file(full, text), nil)
 	}

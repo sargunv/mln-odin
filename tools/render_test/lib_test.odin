@@ -16,6 +16,7 @@ import mln_engine "mln:engine"
 import mln_style "mln:style"
 import "mln:support"
 import "mln:support/testkit"
+import "mln:sys/platform"
 import serde_json "mln:third_party/serde_json"
 import common "mln:tools/common"
 
@@ -41,7 +42,7 @@ solid_png :: proc(size: mln_style.Size, rgba: [4]u8) -> string {
 
 write :: proc(path, contents: string, loc := #caller_location) {
 	dir := os.dir(path)
-	made := os.make_directory_all(dir)
+	made := platform.path_make_directories(dir)
 	fmt.assertf(made == nil || os.is_dir(dir), "%s: %v", dir, made, loc = loc)
 	written := os.write_entire_file(path, contents)
 	fmt.assertf(written == nil, "%s: %v", path, written, loc = loc)

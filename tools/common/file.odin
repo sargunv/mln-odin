@@ -6,6 +6,7 @@ import "core:os"
 import "core:strings"
 
 import "mln:support"
+import "mln:sys/platform"
 
 // The text of `err`, "" for nil: `No such file or directory (os error 2)`. In
 // temp memory.
@@ -26,14 +27,14 @@ path_error :: proc(what: string, err: os.Error) -> Maybe(string) {
 	return strings.concatenate({what, ": ", io_error_text(err)}, context.temp_allocator)
 }
 
-// `os.make_directory_all`, for which a directory that is there already, and the
+// `platform.path_make_directories`, for which a directory that is there already, and the
 // empty path, the working directory, are no error.
 @(require_results)
 make_directories :: proc(path: string) -> os.Error {
 	if path == "" {
 		return nil
 	}
-	err := os.make_directory_all(path)
+	err := platform.path_make_directories(path)
 	if err == .Exist && os.is_directory(path) {
 		return nil
 	}

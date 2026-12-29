@@ -11,6 +11,7 @@ import "core:sync"
 import "core:testing"
 import "mln:support"
 import "mln:support/testkit"
+import "mln:sys/platform"
 import mln_wire "mln:wire"
 
 // The path of a fixture in the package's testdata/test/fixtures. In memory from
@@ -140,7 +141,7 @@ temp_path :: proc(name: string, allocator := context.allocator) -> Temp_Path {
 	// A test process that died leaves its directory, and a later one can have
 	// its id.
 	_ = os.remove_all(dir)
-	if err := os.make_directory_all(dir); err != nil && err != .Exist {
+	if err := platform.path_make_directories(dir); err != nil && err != .Exist {
 		b := strings.builder_make(context.temp_allocator)
 		support.write_rust_io_error(&b, err)
 		fmt.panicf("Cannot create %s: %s", dir, strings.to_string(b))
@@ -846,6 +847,9 @@ expect_stub_panics :: proc(t: ^testing.T, name, message: string, body: proc(stub
 		stub := stub_file_source_create(.Synchronous)
 		defer support.arc_release(stub)
 		body(stub)
+		return
+	}
+	if !testkit.require_service(t, testkit.HAS_THREAD_END, "the message of a panic") {
 		return
 	}
 	run, ok := testkit.child_run(t, {name})

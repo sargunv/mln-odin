@@ -11,6 +11,7 @@ import "core:testing"
 import "core:thread"
 import "mln:support"
 import "mln:support/testkit"
+import "mln:sys/platform"
 
 // The directory lives until the test ends, when testkit removes it; the test
 // destroys the cache.
@@ -159,7 +160,7 @@ disk_cache__tests__oversized_entries_are_neither_stored_nor_read :: proc(t: ^tes
 	testing.expect(t, !ok)
 	delete(loaded, context.allocator)
 
-	expect_no_os_error(t, os.make_directory_all(cache.directory))
+	expect_no_os_error(t, platform.path_make_directories(cache.directory))
 	b_path, _ := os.join_path({cache.directory, "b.bin"}, context.allocator)
 	defer delete(b_path)
 	file, create_err := os.create(b_path)

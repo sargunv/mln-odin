@@ -41,5 +41,8 @@ path_rename :: os.rename
 // Removes a file or an empty directory.
 path_remove :: os.remove
 path_is_directory :: os.is_directory
-// Makes a directory and its parents; `.Exist` where it is there.
-path_make_directories :: os.make_directory_all
+
+when ODIN_OS != .Linux { 	// file_linux.odin
+	// Makes a directory and its parents; `.Exist` where it is there.
+	path_make_directories :: os.make_directory_all
+}

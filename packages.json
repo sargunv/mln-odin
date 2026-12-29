@@ -7,10 +7,16 @@
     "test_only": ["support/testkit"]
   },
   {
-    "dir": "support/testkit",
+    "dir": "support/test_host",
     "kind": "support",
     "layer": 0,
     "depends_on": []
+  },
+  {
+    "dir": "support/testkit",
+    "kind": "support",
+    "layer": 0,
+    "depends_on": ["support/test_host"]
   },
   {
     "dir": "sys/darwin",
@@ -299,7 +305,7 @@
     "dir": "tools/common",
     "kind": "tool",
     "layer": 1,
-    "depends_on": ["support", "support/testkit"],
+    "depends_on": ["support", "support/testkit", "sys/platform"],
     "test_only": ["support/testkit"]
   },
   {
@@ -868,7 +874,9 @@
     "depends_on": [
       "style",
       "support",
+      "support/test_host",
       "support/testkit",
+      "sys/platform",
       "third_party/geo_types",
       "third_party/geojson",
       "third_party/serde_json",
@@ -1394,6 +1402,7 @@
       "plugins/debug_overlays",
       "style",
       "support",
+      "support/test_host",
       "support/testkit",
       "sys/platform",
       "third_party/geojson",
@@ -2042,6 +2051,7 @@
     "layer": 9,
     "depends_on": [
       "support",
+      "support/test_host",
       "engine",
       "ffi/c",
       "ffi/plugin_abi",
