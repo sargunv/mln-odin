@@ -24,6 +24,8 @@ import read_fonts "mln:third_party/read_fonts"
 @(private)
 SHARED_LOOKUP_COST :: 120
 @(private)
+LOOKUP_CACHE_SLOT_COST :: 16
+@(private)
 CACHED_SUBTABLE_COST :: 216
 @(private)
 MARK_POS1_COST :: 96 // of each of the three mark kinds
@@ -45,7 +47,8 @@ lookup_cache_make :: proc(
 	allocator := context.allocator,
 ) -> Lookup_Cache {
 	count := 0 if tables == nil else int(lookup_count(tables, is_subst))
-	if budget_work(&budget.budget, count) != .None || budget_alloc(&budget.budget, Lookup_Cache_Slot, count) != .None {
+	if budget_work(&budget.budget, count) != .None ||
+	   budget_alloc(&budget.budget, [LOOKUP_CACHE_SLOT_COST]u8, count) != .None {
 		support.arc_release(tables)
 		support.arc_release(budget)
 		return LOOKUP_CACHE_EMPTY
