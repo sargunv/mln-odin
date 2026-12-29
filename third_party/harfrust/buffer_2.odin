@@ -1166,16 +1166,14 @@ buffer_enlarge :: proc(self: ^Buffer, size: int) -> bool {
 		return false
 	}
 
-	// `resize` alone allocates exactly `size`, which would copy the arrays for
-	// every glyph pushed.
-	if size > cap(self.info) {
-		reserve(&self.info, max(size, 2 * cap(self.info)))
+	// `resize` alone allocates exactly `size`, and calls `memset` for each glyph
+	// pushed.
+	for len(self.info) < size {
+		append(&self.info, Glyph_Info{})
 	}
-	if size > cap(self.pos) {
-		reserve(&self.pos, max(size, 2 * cap(self.pos)))
+	for len(self.pos) < size {
+		append(&self.pos, Glyph_Position{})
 	}
-	resize(&self.info, size)
-	resize(&self.pos, size)
 	return true
 }
 

@@ -93,24 +93,27 @@ shaped_text_equal :: proc(a, b: ^Shaped_Text) -> bool {
 
 when FEATURE_FONT_FACE_SHAPER {
 	@(private = "file", thread_local)
-	thread_buffer: harfrust.Buffer
+	thread_buffer: ^harfrust.Buffer // Owned; nil until the thread's first use.
 
 	// Reusable HarfRust buffer so shaping avoids per-run allocations.
 	//
 	// The calling thread's buffer. It lives on `support.process_allocator()`;
 	// the first use on a thread makes it and registers its destructor
-	// (`support.thread_destructor_register`).
+	// (`support.thread_destructor_register`). The variable is a pointer, as the
+	// address of a thread-local buffer is looked up again at each use of it.
 	@(private = "file")
 	shape_buffer :: proc() -> ^harfrust.Buffer {
-		if thread_buffer.allocator.procedure == nil {
-			thread_buffer = harfrust.buffer_make(support.process_allocator())
+		if thread_buffer == nil {
+			thread_buffer = new_clone(harfrust.buffer_make(support.process_allocator()), support.process_allocator())
 			support.thread_destructor_register({
 				run = proc(data: rawptr) {
-					harfrust.buffer_destroy(&thread_buffer)
+					harfrust.buffer_destroy(thread_buffer)
+					free(thread_buffer, support.process_allocator())
+					thread_buffer = nil
 				},
 			})
 		}
-		return &thread_buffer
+		return thread_buffer
 	}
 
 	// The script of `c_`, as an ISO 15924 tag. Combining marks inherit the
@@ -410,12 +413,12 @@ when FEATURE_FONT_FACE_SHAPER {
 			glyph_info := harfrust.buffer_glyph_infos(buffer)
 			glyph_pos := harfrust.buffer_glyph_positions(buffer)
 			// `reserve` alone would grow the lists by just this run, for every
-			// run.
+			// run; many runs are of a character or two.
 			if needed := len(shaped.glyphs) + len(glyph_info); needed > cap(shaped.glyphs) {
-				reserve(&shaped.glyphs, max(needed, 2 * cap(shaped.glyphs)))
+				reserve(&shaped.glyphs, max(needed, 2 * cap(shaped.glyphs), 4))
 			}
 			if needed := len(shaped.adjusts) + len(glyph_info); needed > cap(shaped.adjusts) {
-				reserve(&shaped.adjusts, max(needed, 2 * cap(shaped.adjusts)))
+				reserve(&shaped.adjusts, max(needed, 2 * cap(shaped.adjusts), 4))
 			}
 			for i in 0 ..< min(len(glyph_info), len(glyph_pos)) {
 				pos := glyph_pos[i]
