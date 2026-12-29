@@ -135,7 +135,9 @@ render_target__tests__targets_check_their_kind_size_and_objects :: proc(t: ^test
 		}
 		return target(.ANDROID_WINDOW, data)
 	}
-	expect_unsupported(t, android(fake), nil)
+	when ODIN_PLATFORM_SUBTARGET != .Android {
+		expect_unsupported(t, android(fake), nil)
+	}
 	expect_invalid_argument(t, android(nil), nil)
 
 	// Reading a layer target leaves the layer alone: the call retains it
@@ -296,6 +298,7 @@ port__render_target__other_backends_targets_are_checked_then_unsupported :: proc
 	}
 	for c in supported_by_others {
 		if ODIN_OS == .Windows && c.kind == .WIN32_WINDOW do continue
+		if ODIN_PLATFORM_SUBTARGET == .Android && c.kind == .ANDROID_WINDOW do continue
 		value, err := read(target(c.kind, c.data), 1.0)
 		defer target_destroy(&value)
 		message, is_unsupported := value.(string)
