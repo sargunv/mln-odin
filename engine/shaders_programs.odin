@@ -18,6 +18,7 @@ programs_clipping_mask := mln_gfx.Program {
 		msl = &msl_clipping_mask,
 		hlsl = &hlsl_clipping_mask,
 		glsl = &glsl_clipping_mask,
+		glsl_es = &glsl_clipping_mask_es,
 		spirv = #load("spirv/ClippingMaskProgram.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
@@ -34,6 +35,7 @@ programs_globe_depth := mln_gfx.Program {
 		msl = &msl_globe_depth,
 		hlsl = &hlsl_globe_depth,
 		glsl = &glsl_globe_depth,
+		glsl_es = &glsl_globe_depth_es,
 		spirv = #load("spirv/GlobeDepthShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
@@ -53,6 +55,7 @@ programs_sky := mln_gfx.Program {
 		msl = &msl_sky,
 		hlsl = &hlsl_sky,
 		glsl = &glsl_sky,
+		glsl_es = &glsl_sky_es,
 		spirv = #load("spirv/SkyShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
@@ -72,6 +75,7 @@ programs_atmosphere := mln_gfx.Program {
 		msl = &msl_atmosphere,
 		hlsl = &hlsl_atmosphere,
 		glsl = &glsl_atmosphere,
+		glsl_es = &glsl_atmosphere_es,
 		spirv = #load("spirv/AtmosphereShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
@@ -95,6 +99,7 @@ programs_layer_composite := mln_gfx.Program {
 		msl = &msl_layer_composite,
 		hlsl = &hlsl_layer_composite,
 		glsl = &glsl_layer_composite,
+		glsl_es = &glsl_layer_composite_es,
 		spirv = #load("spirv/LayerCompositeShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
@@ -126,6 +131,7 @@ programs_video_frame := mln_gfx.Program {
 		msl = &msl_video_frame,
 		hlsl = &hlsl_video_frame,
 		glsl = &glsl_video_frame,
+		glsl_es = &glsl_video_frame_es,
 		spirv = #load("spirv/VideoFrameShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }

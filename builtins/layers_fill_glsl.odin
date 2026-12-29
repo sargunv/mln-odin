@@ -5,6 +5,19 @@ package mln_builtins
 
 import mln_gfx "mln:gfx"
 
+// The precisions of the fills' values. Not written after start.
+@(private = "file")
+glsl_fill_declarations := mln_gfx.Glsl_Es_Declarations {
+	attributes = {{.Low, {"opacity"}}},
+}
+
+// The precisions of the pattern fills' values. Not written after start.
+@(private = "file")
+glsl_fill_pattern_declarations := mln_gfx.Glsl_Es_Declarations {
+	members    = {{&fill_pattern_tile_props_ubo_block, .Low, {"sdf"}}},
+	attributes = {{.Low, {"opacity"}}},
+}
+
 when FEATURE_LAYER_FILL {
 	@(private = "file")
 	PATTERN_POS :: GLSL_PATTERN_POS
@@ -267,6 +280,10 @@ void main() {
 `,
 }
 
+// Not written after start.
+@(private)
+glsl_fill_es := mln_gfx.glsl_source_es(&glsl_fill, &glsl_fill_declarations)
+
 @(private = "file")
 FILL_OUTLINE_FRAGMENT :: `
 
@@ -344,12 +361,19 @@ void main() {
 	fragment = FILL_OUTLINE_FRAGMENT,
 }
 
+// Not written after start.
+@(private)
+glsl_fill_outline_es := mln_gfx.glsl_source_es(&glsl_fill_outline, &glsl_fill_declarations)
 
 @(private, rodata)
 glsl_fill_pattern := mln_gfx.Glsl_Source {
 	vertex   = FILL_PATTERN_VERTEX_START + PATTERN_VARYINGS_OUT + FILL_PATTERN_VERTEX_AFTER_VARYINGS + FILL_PATTERN_VERTEX_END,
 	fragment = FILL_PATTERN_FRAGMENT_START + PATTERN_VARYINGS_IN + FILL_PATTERN_FRAGMENT_AFTER_VARYINGS + FILL_PATTERN_FRAGMENT_AFTER_FRAGMENT_ALPHA + FILL_PATTERN_FRAGMENT_AFTER_ALPHA_MUL + FILL_PATTERN_FRAGMENT_END,
 }
+
+// Not written after start.
+@(private)
+glsl_fill_pattern_es := mln_gfx.glsl_source_es(&glsl_fill_pattern, &glsl_fill_pattern_declarations)
 
 @(private = "file")
 FILL_OUTLINE_PATTERN_FRAGMENT ::
@@ -379,6 +403,10 @@ glsl_fill_outline_pattern := mln_gfx.Glsl_Source {
 ` + FILL_PATTERN_VERTEX_END,
 	fragment = FILL_OUTLINE_PATTERN_FRAGMENT,
 }
+
+// Not written after start.
+@(private)
+glsl_fill_outline_pattern_es := mln_gfx.glsl_source_es(&glsl_fill_outline_pattern, &glsl_fill_pattern_declarations)
 
 // `outline_corner`, the corner of an instanced outline's quad, in OpenGL's
 // clip space.
@@ -487,6 +515,9 @@ void main() {
 	fragment = FILL_OUTLINE_FRAGMENT,
 }
 
+// Not written after start.
+@(private)
+glsl_fill_outline_instanced_es := mln_gfx.glsl_source_es(&glsl_fill_outline_instanced, &glsl_fill_declarations)
 
 @(private, rodata)
 glsl_fill_outline_pattern_instanced := mln_gfx.Glsl_Source {
@@ -520,6 +551,13 @@ glsl_fill_outline_pattern_instanced := mln_gfx.Glsl_Source {
 `,
 	fragment = FILL_OUTLINE_PATTERN_FRAGMENT,
 }
+
+// Not written after start.
+@(private)
+glsl_fill_outline_pattern_instanced_es := mln_gfx.glsl_source_es(
+	&glsl_fill_outline_pattern_instanced,
+	&glsl_fill_pattern_declarations,
+)
 
 // The outlines of the instanced outlines as quads without vertex
 // inputs. A vertex reads its segment's ends and paint values from storage

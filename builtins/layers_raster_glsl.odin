@@ -87,3 +87,7 @@ void main() {
 }
 `,
 }
+
+// Not written after start.
+@(private)
+glsl_raster_es := mln_gfx.glsl_source_es(&glsl_raster, &mln_gfx.glsl_es_declarations_default)

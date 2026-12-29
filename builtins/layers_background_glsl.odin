@@ -28,6 +28,9 @@ void main() {
 `,
 }
 
+// Not written after start.
+@(private)
+glsl_background_es := mln_gfx.glsl_source_es(&glsl_background, &mln_gfx.glsl_es_declarations_default)
 
 @(private, rodata)
 glsl_background_pattern := mln_gfx.Glsl_Source {
@@ -74,3 +77,7 @@ void main() {
 }
 `,
 }
+
+// Not written after start.
+@(private)
+glsl_background_pattern_es := mln_gfx.glsl_source_es(&glsl_background_pattern, &mln_gfx.glsl_es_declarations_default)

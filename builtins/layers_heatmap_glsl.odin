@@ -6,6 +6,18 @@ package mln_builtins
 import mln_gfx "mln:gfx"
 import mln_plugin "mln:plugin_sdk"
 
+// The precisions of the heatmaps' values. Not written after start.
+@(private = "file")
+glsl_heatmap_declarations := mln_gfx.Glsl_Es_Declarations {
+	members    = {{&heatmap_drawable_ubo_block, .Low, {"weight_t", "radius_t"}}},
+	attributes = {{.Medium, {"radius"}}},
+}
+
+// The ground's depth, which GL ES samples at `highp`. Not written after start.
+@(private = "file")
+glsl_heatmap_texture_declarations := mln_gfx.Glsl_Es_Declarations {
+	highp_samplers = {"ground_depth"},
+}
 
 @(private = "file")
 HEATMAP_VERTEX_START :: `
@@ -130,6 +142,9 @@ glsl_heatmap := mln_gfx.Glsl_Source {
 	fragment = HEATMAP_FRAGMENT,
 }
 
+// Not written after start.
+@(private)
+glsl_heatmap_es := mln_gfx.glsl_source_es(&glsl_heatmap, &glsl_heatmap_declarations)
 
 @(private, rodata)
 glsl_heatmap_grid := mln_gfx.Glsl_Source {
@@ -137,6 +152,9 @@ glsl_heatmap_grid := mln_gfx.Glsl_Source {
 	fragment = HEATMAP_FRAGMENT,
 }
 
+// Not written after start.
+@(private)
+glsl_heatmap_grid_es := mln_gfx.glsl_source_es(&glsl_heatmap_grid, &glsl_heatmap_declarations)
 
 @(private, rodata)
 glsl_heatmap_texture := mln_gfx.Glsl_Source {
@@ -201,6 +219,9 @@ void main() {
 `,
 }
 
+// Not written after start.
+@(private)
+glsl_heatmap_texture_es := mln_gfx.glsl_source_es(&glsl_heatmap_texture, &glsl_heatmap_texture_declarations)
 
 @(private, rodata)
 glsl_heatmap_shape := mln_gfx.Glsl_Source {
@@ -407,3 +428,7 @@ void main() {
 }
 `,
 }
+
+// Not written after start.
+@(private)
+glsl_heatmap_shape_es := mln_gfx.glsl_source_es(&glsl_heatmap_shape, &glsl_heatmap_declarations)

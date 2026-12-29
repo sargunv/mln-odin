@@ -16,6 +16,14 @@ backends/d3d12/tests/unit/dxil_test.odin	crates/backends/d3d12/src/tests/dxil_te
 backends/d3d12/tests/unit/dxil_test.odin	crates/backends/d3d12/src/shaders/mod.rs	
 backends/d3d12/tests/unit/dxil_test.odin	crates/backends/d3d12/src/shaders/dxc.rs	
 backends/d3d12/tests/unit/shaders_hlsl_test.odin	crates/backends/d3d12/src/shaders/hlsl.rs	
+backends/gl/enums.odin	crates/backends/gl/src/enums.rs	
+backends/gl/lib.odin	crates/backends/gl/src/lib.rs	
+backends/gl/shaders_declarations.odin	crates/backends/gl/src/shaders/declarations.rs	
+backends/gl/shaders_precision.odin	crates/backends/gl/src/shaders/precision.rs	
+backends/gl/shaders_prelude.odin	crates/backends/gl/src/shaders/prelude.rs	
+backends/gl/shaders_shader_source.odin	crates/backends/gl/src/shaders/shader_source.rs	
+backends/gl/tests/unit/glsl_compile_test.odin	crates/backends/gl/src/tests/glsl_compile_test.rs	
+backends/gl/tests/unit/shaders_precision_test.odin	crates/backends/gl/src/shaders/precision.rs	
 backends/glsl/compiler.odin	crates/backends/glsl/src/compiler.rs	
 backends/glsl/declarations.odin	crates/backends/glsl/src/declarations.rs	
 backends/glsl/lib.odin	crates/backends/glsl/src/lib.rs	

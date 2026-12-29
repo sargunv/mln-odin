@@ -179,6 +179,7 @@ programs_line := mln_gfx.Program {
 		msl = &msl_line,
 		hlsl = &hlsl_line,
 		glsl = &glsl_line,
+		glsl_es = &glsl_line_es,
 		spirv = #load("spirv/LineShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
@@ -222,6 +223,7 @@ programs_line_pattern := mln_gfx.Program {
 		msl = &msl_line_pattern,
 		hlsl = &hlsl_line_pattern,
 		glsl = &glsl_line_pattern,
+		glsl_es = &glsl_line_pattern_es,
 		spirv = #load("spirv/LinePatternShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
@@ -268,6 +270,7 @@ programs_line_sdf := mln_gfx.Program {
 		msl = &msl_line_sdf,
 		hlsl = &hlsl_line_sdf,
 		glsl = &glsl_line_sdf,
+		glsl_es = &glsl_line_sdf_es,
 		spirv = #load("spirv/LineSDFShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }

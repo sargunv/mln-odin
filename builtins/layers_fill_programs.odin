@@ -211,6 +211,7 @@ programs_fill := mln_gfx.Program {
 		msl = &msl_fill,
 		hlsl = &hlsl_fill,
 		glsl = &glsl_fill,
+		glsl_es = &glsl_fill_es,
 		spirv = #load("spirv/FillShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
@@ -231,6 +232,7 @@ programs_fill_outline := mln_gfx.Program {
 		wgsl = &wgsl_fill_outline,
 		hlsl = &hlsl_fill_outline,
 		glsl = &glsl_fill_outline,
+		glsl_es = &glsl_fill_outline_es,
 		spirv = #load("spirv/FillOutlineShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
@@ -259,6 +261,7 @@ programs_fill_pattern := mln_gfx.Program {
 		msl = &msl_fill_pattern,
 		hlsl = &hlsl_fill_pattern,
 		glsl = &glsl_fill_pattern,
+		glsl_es = &glsl_fill_pattern_es,
 		spirv = #load("spirv/FillPatternShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
@@ -287,6 +290,7 @@ programs_fill_outline_pattern := mln_gfx.Program {
 		wgsl = &wgsl_fill_outline_pattern,
 		hlsl = &hlsl_fill_outline_pattern,
 		glsl = &glsl_fill_outline_pattern,
+		glsl_es = &glsl_fill_outline_pattern_es,
 		spirv = #load("spirv/FillOutlinePatternShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
@@ -314,6 +318,7 @@ programs_fill_outline_instanced := mln_gfx.Program {
 		msl = &msl_fill_outline_instanced,
 		hlsl = &hlsl_fill_outline_instanced,
 		glsl = &glsl_fill_outline_instanced,
+		glsl_es = &glsl_fill_outline_instanced_es,
 		spirv = #load("spirv/FillOutlineInstancedShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
@@ -375,6 +380,7 @@ programs_fill_outline_pattern_instanced := mln_gfx.Program {
 		msl = &msl_fill_outline_pattern_instanced,
 		hlsl = &hlsl_fill_outline_pattern_instanced,
 		glsl = &glsl_fill_outline_pattern_instanced,
+		glsl_es = &glsl_fill_outline_pattern_instanced_es,
 		spirv = #load("spirv/FillOutlinePatternInstancedShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }

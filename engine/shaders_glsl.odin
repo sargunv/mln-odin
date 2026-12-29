@@ -20,6 +20,9 @@ void main() {
 `,
 }
 
+// Not written after start.
+@(private)
+glsl_clipping_mask_es := mln_gfx.glsl_source_es(&glsl_clipping_mask, &mln_gfx.glsl_es_declarations_default)
 
 @(private, rodata)
 glsl_globe_depth := mln_gfx.Glsl_Source {
@@ -35,6 +38,10 @@ void main() {
 }
 `,
 }
+
+// Not written after start.
+@(private)
+glsl_globe_depth_es := mln_gfx.glsl_source_es(&glsl_globe_depth, &mln_gfx.glsl_es_declarations_default)
 
 // A layer's texture, the size of the frame, composited onto it
 // texel for texel, with its opacity and, for the blend modes that no blend
@@ -142,6 +149,9 @@ void main() {
 `,
 }
 
+// Not written after start.
+@(private)
+glsl_layer_composite_es := mln_gfx.glsl_source_es(&glsl_layer_composite, &mln_gfx.glsl_es_declarations_default)
 
 @(private, rodata)
 glsl_sky := mln_gfx.Glsl_Source {
@@ -202,6 +212,9 @@ void main() {
 `,
 }
 
+// Not written after start.
+@(private)
+glsl_sky_es := mln_gfx.glsl_source_es(&glsl_sky, &mln_gfx.glsl_es_declarations_default)
 
 @(private, rodata)
 glsl_atmosphere := mln_gfx.Glsl_Source {
@@ -313,6 +326,10 @@ void main() {
 `,
 }
 
+// Not written after start.
+@(private)
+glsl_atmosphere_es := mln_gfx.glsl_source_es(&glsl_atmosphere, &mln_gfx.glsl_es_declarations_default)
+
 // A video frame's planes, drawn into a texture of the frame's size: each
 // fragment samples the planes where its texel is, and turns a YUV sample
 // into RGB.
@@ -348,3 +365,7 @@ void main() {
 }
 `,
 }
+
+// Not written after start.
+@(private)
+glsl_video_frame_es := mln_gfx.glsl_source_es(&glsl_video_frame, &mln_gfx.glsl_es_declarations_default)

@@ -6,6 +6,11 @@ package mln_builtins
 import mln_engine "mln:engine"
 import mln_gfx "mln:gfx"
 
+// The DEM, which GL ES samples at `highp`. Not written after start.
+@(private = "file")
+glsl_hillshade_prepare_declarations := mln_gfx.Glsl_Es_Declarations {
+	highp_samplers = {"image"},
+}
 
 // `shade`, the light of the hillshade's methods on a slope.
 @(private = "file")
@@ -237,6 +242,9 @@ void main() {
 `,
 }
 
+// Not written after start.
+@(private)
+glsl_hillshade_es := mln_gfx.glsl_source_es(&glsl_hillshade, &mln_gfx.glsl_es_declarations_default)
 
 @(private, rodata)
 glsl_hillshade_prepare := mln_gfx.Glsl_Source {
@@ -322,6 +330,9 @@ void main() {
 `,
 }
 
+// Not written after start.
+@(private)
+glsl_hillshade_prepare_es := mln_gfx.glsl_source_es(&glsl_hillshade_prepare, &glsl_hillshade_prepare_declarations)
 
 // How the terrain's surface shades a pixel of a drape of slopes: the `SHADE` of
 // `mln_engine.terrain_glsl_surface`.
@@ -355,3 +366,7 @@ TERRAIN_HILLSHADE_SHADE :: `
 glsl_terrain_hillshade :: proc "contextless" () -> ^mln_gfx.Glsl_Source {
 	return mln_engine.terrain_glsl_surface(HILLSHADE_SHADING, TERRAIN_HILLSHADE_SHADE)
 }
+
+// Not written after start.
+@(private)
+glsl_terrain_hillshade_es := mln_gfx.glsl_source_es(glsl_terrain_hillshade(), &mln_engine.terrain_glsl_declarations)

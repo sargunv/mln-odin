@@ -468,6 +468,10 @@ void main() {
 	fragment = PLAIN_FRAGMENT,
 }
 
+// Not written after start.
+@(private)
+glsl_fill_extrusion_es := mln_gfx.glsl_source_es(&glsl_fill_extrusion, &mln_gfx.glsl_es_declarations_default)
+
 // The body of the fill extrusion walls' vertex stages around the
 // text that gives the wall's `top` (`WALL_TOP`), which read their
 // wall's corner, outline vertices and paint values from `a_pos`,
@@ -567,6 +571,13 @@ void main() {
 ` + FILL_EXTRUSION_WALL_MAIN_START + WALL_TOP + FILL_EXTRUSION_WALL_MAIN_END + "}\n",
 	fragment = PLAIN_FRAGMENT,
 }
+
+// Not written after start.
+@(private)
+glsl_fill_extrusion_instanced_es := mln_gfx.glsl_source_es(
+	&glsl_fill_extrusion_instanced,
+	&mln_gfx.glsl_es_declarations_default,
+)
 
 // The walls of the instanced walls as quads without vertex
 // inputs. A vertex reads its wall's outline vertices and paint values from
@@ -862,6 +873,12 @@ void main() {
 	fragment = PATTERN_FRAGMENT,
 }
 
+// Not written after start.
+@(private)
+glsl_fill_extrusion_pattern_es := mln_gfx.glsl_source_es(
+	&glsl_fill_extrusion_pattern,
+	&mln_gfx.glsl_es_declarations_default,
+)
 
 @(private, rodata)
 glsl_fill_extrusion_pattern_instanced := mln_gfx.Glsl_Source {
@@ -1037,6 +1054,13 @@ void main() {
 	fragment = PATTERN_FRAGMENT,
 }
 
+// Not written after start.
+@(private)
+glsl_fill_extrusion_pattern_instanced_es := mln_gfx.glsl_source_es(
+	&glsl_fill_extrusion_pattern_instanced,
+	&mln_gfx.glsl_es_declarations_default,
+)
+
 // The ground's occlusion around the walls: an instance is a wall, as the
 // instanced walls', and draws a quad that lies on the ground and reaches
 // the ground occlusion's radius past the wall, on both sides and beyond
@@ -1134,3 +1158,10 @@ void main() {
 }
 `,
 }
+
+// Not written after start.
+@(private)
+glsl_fill_extrusion_ground_occlusion_es := mln_gfx.glsl_source_es(
+	&glsl_fill_extrusion_ground_occlusion,
+	&mln_gfx.glsl_es_declarations_default,
+)

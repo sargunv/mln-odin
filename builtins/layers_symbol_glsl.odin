@@ -6,6 +6,20 @@ package mln_builtins
 import mln_gfx "mln:gfx"
 import mln_plugin "mln:plugin_sdk"
 
+// The precisions of the icons' values. Not written after start.
+@(private = "file")
+glsl_symbol_icon_declarations := mln_gfx.Glsl_Es_Declarations {
+	attributes     = {{.Low, {"opacity"}}},
+	highp_samplers = {"ground_depth"},
+}
+
+// The precisions of the text's values. Not written after start.
+@(private = "file")
+glsl_symbol_sdf_declarations := mln_gfx.Glsl_Es_Declarations {
+	attributes     = {{.Low, {"halo_blur", "halo_width", "opacity"}}},
+	highp_samplers = {"ground_depth"},
+}
+
 // `unpack_opacity`, a symbol's fade opacity from its packed attribute.
 @(private = "file")
 UNPACK_OPACITY :: `
@@ -388,6 +402,9 @@ void main() {
 `,
 }
 
+// Not written after start.
+@(private)
+glsl_symbol_icon_es := mln_gfx.glsl_source_es(&glsl_symbol_icon, &glsl_symbol_icon_declarations)
 
 @(private, rodata)
 glsl_symbol_sdf := mln_gfx.Glsl_Source {
@@ -395,9 +412,16 @@ glsl_symbol_sdf := mln_gfx.Glsl_Source {
 	fragment = SYMBOL_SDF_FRAGMENT_START + SYMBOL_SDF_VARYINGS_IN + SYMBOL_SDF_FRAGMENT_AFTER_DECLS + SYMBOL_SDF_FRAGMENT_END,
 }
 
+// Not written after start.
+@(private)
+glsl_symbol_sdf_es := mln_gfx.glsl_source_es(&glsl_symbol_sdf, &glsl_symbol_sdf_declarations)
 
 @(private, rodata)
 glsl_symbol_text_and_icon := mln_gfx.Glsl_Source {
 	vertex   = SYMBOL_VERTEX_START + "#define SDF_PX 8.0\n" + SYMBOL_SDF_VARYINGS_OUT + "MLN_LOC(10) flat out lowp int v_is_icon;\n" + SYMBOL_VERTEX_AFTER_DECLS + TEXT_AND_ICON_CULL + SYMBOL_VERTEX_AFTER_EARLY_CULL + "a_offset / 32.0 * fontScale" + SYMBOL_VERTEX_AFTER_POS_OFFSET + "is_icon ? MLN_ELEM(drawableVector).texsize_icon : MLN_ELEM(drawableVector).texsize" + SYMBOL_VERTEX_AFTER_TEXSIZE + SYMBOL_SDF_VERTEX_TAIL + "    v_is_icon = int(is_icon);\n" + SYMBOL_VERTEX_END,
 	fragment = SYMBOL_SDF_FRAGMENT_START + SYMBOL_SDF_VARYINGS_IN + "MLN_LOC(10) flat in lowp int v_is_icon;\n" + SYMBOL_SDF_FRAGMENT_AFTER_DECLS + TEXT_AND_ICON_BRANCH + SYMBOL_SDF_FRAGMENT_END,
 }
+
+// Not written after start.
+@(private)
+glsl_symbol_text_and_icon_es := mln_gfx.glsl_source_es(&glsl_symbol_text_and_icon, &glsl_symbol_sdf_declarations)

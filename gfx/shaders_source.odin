@@ -50,6 +50,7 @@ sources_make :: proc "contextless" (
 	msl: ^Msl_Source = nil,
 	hlsl: ^Hlsl_Source = nil,
 	glsl: ^Glsl_Source = nil,
+	glsl_es: ^Glsl_Es_Source = nil,
 	spirv: []u8 = nil,
 	defines: []string = nil,
 ) -> Sources {
@@ -57,6 +58,7 @@ sources_make :: proc "contextless" (
 	sources = sources_msl(sources, msl)
 	sources = sources_hlsl(sources, hlsl)
 	sources = sources_glsl(sources, glsl)
+	sources = sources_glsl_es(sources, glsl_es)
 	sources = sources_spirv(sources, spirv)
 	return sources_defines(sources, defines)
 }
@@ -189,10 +191,15 @@ Glsl_Source :: struct {
 	fragment: string,
 }
 
-// This GLSL as a `Glsl_Es_Source` with `declarations`.
+// This GLSL as a `Glsl_Es_Source` with `declarations`, where the `glsl-es`
+// feature is on: elsewhere a zero value, which keeps the text out of the build.
 @(require_results)
 glsl_source_es :: proc "contextless" (self: ^Glsl_Source, declarations: ^Glsl_Es_Declarations) -> Glsl_Es_Source {
-	return Glsl_Es_Source{vertex = self.vertex, fragment = self.fragment, declarations = declarations}
+	when FEATURE_GLSL_ES {
+		return Glsl_Es_Source{vertex = self.vertex, fragment = self.fragment, declarations = declarations}
+	} else {
+		return {}
+	}
 }
 
 // A program's GLSL ES 3.00, for OpenGL ES, and as GLSL 3.30 for desktop
@@ -220,6 +227,10 @@ Glsl_Es_Declarations :: struct {
 	// texels encode heights in their bytes.
 	highp_samplers: []string, // Borrowed: static.
 }
+
+// The declarations that name nothing.
+@(rodata)
+glsl_es_declarations_default := Glsl_Es_Declarations{}
 
 // Members of a block that GL ES reads at a precision, by name.
 @(private = "file")

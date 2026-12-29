@@ -5,6 +5,60 @@ package mln_builtins
 
 import mln_gfx "mln:gfx"
 
+// The precisions of the plain and gradient lines' values. Not written after start.
+@(private = "file")
+glsl_line_declarations := mln_gfx.Glsl_Es_Declarations {
+	members    = {
+		{&line_drawable_ubo_block, .Medium, {"ratio"}},
+		{&line_drawable_ubo_block, .Low, {"color_t", "blur_t", "opacity_t", "gapwidth_t", "offset_t", "width_t"}},
+		{&line_evaluated_props_ubo_block, .Medium, {"gapwidth", "width"}},
+		{&line_evaluated_props_ubo_block, .Low, {"blur", "opacity", "offset", "floorwidth"}},
+	},
+	attributes = {{.Medium, {"gapwidth", "width"}}, {.Low, {"blur", "offset", "opacity"}}},
+}
+
+// The precisions of the pattern lines' values. Not written after start.
+@(private = "file")
+glsl_line_pattern_declarations := mln_gfx.Glsl_Es_Declarations {
+	members    = {
+		{&line_pattern_drawable_ubo_block, .Medium, {"ratio"}},
+		{
+			&line_pattern_drawable_ubo_block,
+			.Low,
+			{
+				"blur_t",
+				"opacity_t",
+				"gapwidth_t",
+				"offset_t",
+				"width_t",
+				"pattern_from_t",
+				"pattern_to_t",
+				"floorwidth_t",
+			},
+		},
+		{&line_pattern_tile_props_ubo_block, .Medium, {"scale"}},
+		{&line_evaluated_props_ubo_block, .Medium, {"gapwidth", "width"}},
+		{&line_evaluated_props_ubo_block, .Low, {"blur", "opacity", "offset", "floorwidth"}},
+	},
+	attributes = {{.Medium, {"gapwidth", "width"}}, {.Low, {"blur", "offset", "opacity"}}},
+}
+
+// The precisions of the dashed and dashed-gradient lines' values. Not written after start.
+@(private = "file")
+glsl_line_sdf_declarations := mln_gfx.Glsl_Es_Declarations {
+	members    = {
+		{&line_sdf_drawable_ubo_block, .Medium, {"ratio"}},
+		{
+			&line_sdf_drawable_ubo_block,
+			.Low,
+			{"color_t", "blur_t", "opacity_t", "gapwidth_t", "offset_t", "width_t", "floorwidth_t"},
+		},
+		{&line_evaluated_props_ubo_block, .Medium, {"gapwidth", "width"}},
+		{&line_evaluated_props_ubo_block, .Low, {"blur", "opacity", "offset", "floorwidth"}},
+	},
+	attributes = {{.Medium, {"gapwidth", "width"}}, {.Low, {"blur", "floorwidth", "offset", "opacity"}}},
+}
+
 // The line programs' `LINE_NORMAL_SCALE`.
 @(private = "file")
 LINE_CONSTANTS :: `
@@ -206,6 +260,9 @@ void main() {
 `,
 }
 
+// Not written after start.
+@(private)
+glsl_line_es := mln_gfx.glsl_source_es(&glsl_line, &glsl_line_declarations)
 
 @(private, rodata)
 glsl_line_pattern := mln_gfx.Glsl_Source {
@@ -421,6 +478,9 @@ void main() {
 `,
 }
 
+// Not written after start.
+@(private)
+glsl_line_pattern_es := mln_gfx.glsl_source_es(&glsl_line_pattern, &glsl_line_pattern_declarations)
 
 @(private, rodata)
 glsl_line_sdf := mln_gfx.Glsl_Source {
@@ -644,3 +704,7 @@ void main() {
 }
 `,
 }
+
+// Not written after start.
+@(private)
+glsl_line_sdf_es := mln_gfx.glsl_source_es(&glsl_line_sdf, &glsl_line_sdf_declarations)

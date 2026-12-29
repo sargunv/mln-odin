@@ -6,6 +6,21 @@ package mln_builtins
 import mln_gfx "mln:gfx"
 import mln_plugin "mln:plugin_sdk"
 
+// The precisions of the circles' values. Not written after start.
+@(private = "file")
+glsl_circle_declarations := mln_gfx.Glsl_Es_Declarations {
+	members        = {
+		{
+			&circle_drawable_ubo_block,
+			.Low,
+			{"color_t", "radius_t", "blur_t", "opacity_t", "stroke_color_t", "stroke_width_t", "stroke_opacity_t"},
+		},
+		{&circle_evaluated_props_ubo_block, .Medium, {"radius", "stroke_width"}},
+		{&circle_evaluated_props_ubo_block, .Low, {"blur", "opacity", "stroke_opacity"}},
+	},
+	attributes     = {{.Medium, {"radius", "stroke_width"}}, {.Low, {"blur", "opacity", "stroke_opacity"}}},
+	highp_samplers = {"ground_depth"},
+}
 
 @(private = "file")
 CIRCLE_VERTEX_START ::
@@ -281,9 +296,16 @@ glsl_circle := mln_gfx.Glsl_Source {
 	fragment = CIRCLE_FRAGMENT,
 }
 
+// Not written after start.
+@(private)
+glsl_circle_es := mln_gfx.glsl_source_es(&glsl_circle, &glsl_circle_declarations)
 
 @(private, rodata)
 glsl_circle_grid := mln_gfx.Glsl_Source {
 	vertex   = CIRCLE_VERTEX_START + "    vec2 extrude = a_extrude;" + CIRCLE_VERTEX_END,
 	fragment = CIRCLE_FRAGMENT,
 }
+
+// Not written after start.
+@(private)
+glsl_circle_grid_es := mln_gfx.glsl_source_es(&glsl_circle_grid, &glsl_circle_declarations)

@@ -143,6 +143,7 @@ programs_symbol_icon := mln_gfx.Program {
 		msl = &msl_symbol_icon,
 		hlsl = &hlsl_symbol_icon,
 		glsl = &glsl_symbol_icon,
+		glsl_es = &glsl_symbol_icon_es,
 		spirv = #load("spirv/SymbolIconShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
@@ -179,6 +180,7 @@ programs_symbol_sdf := mln_gfx.Program {
 		msl = &msl_symbol_sdf,
 		hlsl = &hlsl_symbol_sdf,
 		glsl = &glsl_symbol_sdf,
+		glsl_es = &glsl_symbol_sdf_es,
 		spirv = #load("spirv/SymbolSDFShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
@@ -214,6 +216,7 @@ programs_symbol_text_and_icon := mln_gfx.Program {
 		msl = &msl_symbol_text_and_icon,
 		hlsl = &hlsl_symbol_text_and_icon,
 		glsl = &glsl_symbol_text_and_icon,
+		glsl_es = &glsl_symbol_text_and_icon_es,
 		spirv = #load("spirv/SymbolTextAndIconShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }

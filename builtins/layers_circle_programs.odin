@@ -57,6 +57,7 @@ programs_circle := mln_gfx.Program {
 		msl = &msl_circle,
 		hlsl = &hlsl_circle,
 		glsl = &glsl_circle,
+		glsl_es = &glsl_circle_es,
 		spirv = #load("spirv/CircleShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
@@ -80,6 +81,7 @@ programs_circle_grid := mln_gfx.Program {
 		msl = &msl_circle_grid,
 		hlsl = &hlsl_circle_grid,
 		glsl = &glsl_circle_grid,
+		glsl_es = &glsl_circle_grid_es,
 		spirv = #load("spirv/CircleGridShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }

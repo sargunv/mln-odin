@@ -23,6 +23,7 @@ when FEATURE_LAYER_RASTER {
 			msl = &msl_raster,
 			hlsl = &hlsl_raster,
 			glsl = &glsl_raster,
+			glsl_es = &glsl_raster_es,
 			spirv = #load("spirv/RasterShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 		),
 	}

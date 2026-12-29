@@ -37,6 +37,7 @@ programs_heatmap := mln_gfx.Program {
 		msl = &msl_heatmap,
 		hlsl = &hlsl_heatmap,
 		glsl = &glsl_heatmap,
+		glsl_es = &glsl_heatmap_es,
 		spirv = #load("spirv/HeatmapShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
@@ -57,6 +58,7 @@ programs_heatmap_grid := mln_gfx.Program {
 		msl = &msl_heatmap_grid,
 		hlsl = &hlsl_heatmap_grid,
 		glsl = &glsl_heatmap_grid,
+		glsl_es = &glsl_heatmap_grid_es,
 		spirv = #load("spirv/HeatmapGridShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
@@ -108,6 +110,7 @@ programs_heatmap_texture := mln_gfx.Program {
 		msl = &msl_heatmap_texture,
 		hlsl = &hlsl_heatmap_texture,
 		glsl = &glsl_heatmap_texture,
+		glsl_es = &glsl_heatmap_texture_es,
 		spirv = #load("spirv/HeatmapTextureShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 		defines = []string{SHAPES_DEFINE},
 	),
@@ -150,6 +153,7 @@ programs_heatmap_shape := mln_gfx.Program {
 		msl = &msl_heatmap_shape,
 		hlsl = &hlsl_heatmap_shape,
 		glsl = &glsl_heatmap_shape,
+		glsl_es = &glsl_heatmap_shape_es,
 		spirv = #load("spirv/HeatmapShapeShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }

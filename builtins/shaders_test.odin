@@ -217,6 +217,19 @@ shaders__tests__every_program_honors_the_same_defines_across_all_shader_targets 
 		when mln_gfx.FEATURE_HLSL {
 			testing.expectf(t, program.sources.hlsl != nil, "%s is missing HLSL", program.name)
 		}
+		when mln_gfx.FEATURE_GLSL_ES {
+			pulls_vertices := false
+			for buffer in program.buffers {
+				_, vertices := buffer.kind.(mln_gfx.Vertex_Word)
+				pulls_vertices ||= vertices
+			}
+			testing.expectf(
+				t,
+				(program.sources.glsl_es != nil) != pulls_vertices,
+				"%s: GLSL ES should be omitted iff the program pulls vertices from storage buffers",
+				program.name,
+			)
+		}
 		targets := target_defines(program)
 		// The Metal backend draws with the instanced or pulled forms of these
 		// four, which have no MSL.

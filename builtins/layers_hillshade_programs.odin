@@ -20,6 +20,7 @@ programs_hillshade := mln_gfx.Program {
 		msl = &msl_hillshade,
 		hlsl = &hlsl_hillshade,
 		glsl = &glsl_hillshade,
+		glsl_es = &glsl_hillshade_es,
 		spirv = #load("spirv/HillshadeShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
@@ -39,6 +40,7 @@ programs_hillshade_prepare := mln_gfx.Program {
 		msl = &msl_hillshade_prepare,
 		hlsl = &hlsl_hillshade_prepare,
 		glsl = &glsl_hillshade_prepare,
+		glsl_es = &glsl_hillshade_prepare_es,
 		spirv = #load("spirv/HillshadePrepareShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
@@ -64,6 +66,7 @@ programs_terrain_hillshade := mln_gfx.Program {
 		msl = msl_terrain_hillshade(),
 		hlsl = &hlsl_terrain_hillshade,
 		glsl = glsl_terrain_hillshade(),
+		glsl_es = &glsl_terrain_hillshade_es,
 		spirv = #load("spirv/TerrainHillshadeShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }

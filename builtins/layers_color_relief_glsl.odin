@@ -5,6 +5,12 @@ package mln_builtins
 
 import mln_gfx "mln:gfx"
 
+// The DEM and the color relief's elevations, which GL ES samples at
+// `highp`. Not written after start.
+@(private = "file")
+glsl_color_relief_declarations := mln_gfx.Glsl_Es_Declarations {
+	highp_samplers = {"image", "elevation_stops"},
+}
 
 @(private, rodata)
 glsl_color_relief := mln_gfx.Glsl_Source {
@@ -72,3 +78,7 @@ void main() {
 }
 `,
 }
+
+// Not written after start.
+@(private)
+glsl_color_relief_es := mln_gfx.glsl_source_es(&glsl_color_relief, &glsl_color_relief_declarations)

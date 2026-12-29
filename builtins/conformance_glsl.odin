@@ -6,6 +6,18 @@ package mln_builtins
 import mln_engine "mln:engine"
 import mln_gfx "mln:gfx"
 
+// The DEM, which GL ES samples at `highp`. Not written after start.
+@(private = "file")
+glsl_terrain_probe_declarations := mln_gfx.Glsl_Es_Declarations {
+	highp_samplers = {"ground_dem"},
+}
+
+// The texture, which GL ES samples at `highp`. Not written after start.
+@(private = "file")
+glsl_vertex_texel_declarations := mln_gfx.Glsl_Es_Declarations {
+	highp_samplers = {"image"},
+}
+
 // For the backend conformance cases: quads at clip positions,
 // each vertex colored by the texel of `u_image` it names, which the vertex
 // stage fetches without a sampler.
@@ -29,6 +41,10 @@ void main() {
 }
 `,
 }
+
+// Not written after start.
+@(private)
+glsl_vertex_texel_es := mln_gfx.glsl_source_es(&glsl_vertex_texel, &glsl_vertex_texel_declarations)
 
 // For the backend conformance cases: probes of the terrain's
 // height rule. Each probe is a quad at clip positions whose vertices read
@@ -59,6 +75,10 @@ void main() {
 `,
 }
 
+// Not written after start.
+@(private)
+glsl_terrain_probe_es := mln_gfx.glsl_source_es(&glsl_terrain_probe, &glsl_terrain_probe_declarations)
+
 // For the backend conformance cases: samples `u_shadow` with a hardware
 // comparison sampler at reference depth 0.5.
 @(private, rodata)
@@ -82,3 +102,7 @@ void main() {
 }
 `,
 }
+
+// Not written after start.
+@(private)
+glsl_depth_compare_es := mln_gfx.glsl_source_es(&glsl_depth_compare, &mln_gfx.glsl_es_declarations_default)

@@ -5,6 +5,11 @@ package mln_engine
 
 import mln_gfx "mln:gfx"
 
+// The DEM, which GL ES samples at `highp`. Not written after start.
+terrain_glsl_declarations := mln_gfx.Glsl_Es_Declarations {
+	highp_samplers = {"ground_dem"},
+}
+
 // The height rule of tile_dem.odin, over the DEM tile a draw reads: its
 // RGBA8 texels behind a two-texel border, decoded by the terrain's uniform
 // block, `terrain`.
@@ -142,6 +147,10 @@ void main() {
 	return &source
 }
 
+// The GLSL ES of the plain drapes. Not written after start.
+@(private)
+glsl_terrain_es := mln_gfx.glsl_source_es(terrain_glsl_surface("", ""), &terrain_glsl_declarations)
+
 // The ground's depth: the surface's grid, raised and projected as
 // `terrain_glsl_surface` does, writing each pixel's eye distance, an `f32`'s bits,
 // least significant byte first, as the texel's channels.
@@ -171,3 +180,7 @@ void main() {
 }
 `,
 }
+
+// Not written after start.
+@(private)
+glsl_terrain_depth_es := mln_gfx.glsl_source_es(&glsl_terrain_depth, &terrain_glsl_declarations)

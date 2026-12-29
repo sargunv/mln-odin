@@ -83,3 +83,7 @@ void main() {
 }
 `,
 }
+
+// Not written after start.
+@(private)
+glsl_ground_shadow_es := mln_gfx.glsl_source_es(&glsl_ground_shadow, &mln_gfx.glsl_es_declarations_default)

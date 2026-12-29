@@ -71,6 +71,7 @@ programs_terrain := mln_gfx.Program {
 		msl = terrain_msl_surface("", ""),
 		hlsl = &hlsl_terrain,
 		glsl = terrain_glsl_surface("", ""),
+		glsl_es = &glsl_terrain_es,
 		spirv = #load("spirv/TerrainShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
@@ -95,6 +96,7 @@ programs_terrain_depth := mln_gfx.Program {
 		msl = &msl_terrain_depth,
 		hlsl = &hlsl_terrain_depth,
 		glsl = &glsl_terrain_depth,
+		glsl_es = &glsl_terrain_depth_es,
 		spirv = #load("spirv/TerrainDepthShader.br") when mln_gfx.FEATURE_SPIRV else nil,
 	),
 }
