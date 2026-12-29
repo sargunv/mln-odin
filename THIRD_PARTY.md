@@ -103,7 +103,8 @@ mln-rs itself has code from projects that aren't crates, and so does its port:
 
 | Package    | From                                                                                                                   | License                                                                                      |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| `builtins` | Mapbox's polylabel, geojson-vt and supercluster                                                                        | ISC, [`LICENSE-ISC`](upstream/crates/core/builtins/LICENSE-ISC)                              |
+| `builtins` | Mapbox's polylabel                                                                                                     | ISC, [`LICENSE-ISC-polylabel`](upstream/crates/core/builtins/LICENSE-ISC-polylabel)          |
+| `builtins` | Mapbox's geojson-vt and supercluster                                                                                   | ISC, [`LICENSE-ISC-geojson-vt`](upstream/crates/core/builtins/LICENSE-ISC-geojson-vt)        |
 | `style`    | Mapbox's geometry.hpp and feature.hpp                                                                                  | ISC, [`LICENSE-ISC`](upstream/crates/core/style/LICENSE-ISC)                                 |
 | `style`    | Apple's `UnitBezier`                                                                                                   | BSD 2-Clause, in [`unitbezier.odin`](style/unitbezier.odin)                                  |
 | `style`    | The [style spec](https://github.com/maplibre/maplibre-style-spec)'s `v8.json`, which its properties are generated from | BSD 3-Clause, [`LICENSE.txt`](third_party/mlt_core/licenses/maplibre-style-spec/LICENSE.txt) |
