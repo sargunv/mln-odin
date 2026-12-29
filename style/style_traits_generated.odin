@@ -433,7 +433,6 @@ tileset_kind_info :: proc {
 }
 
 value_converter_evaluate :: proc {
-	apple_collator_evaluate,
 	array_evaluate,
 	bool_evaluate,
 	color_array_evaluate,
@@ -446,6 +445,7 @@ value_converter_evaluate :: proc {
 	feature_value_evaluate,
 	formatted_evaluate,
 	lat_lng_evaluate,
+	locale_collator_evaluate,
 	number_array_evaluate,
 	object_type_evaluate,
 	padding_evaluate,
@@ -458,7 +458,6 @@ value_converter_evaluate :: proc {
 }
 
 value_converter_expression_type :: proc {
-	apple_collator_expression_type,
 	array_expression_type,
 	bool_expression_type,
 	color_array_expression_type,
@@ -471,6 +470,7 @@ value_converter_expression_type :: proc {
 	feature_value_expression_type,
 	formatted_expression_type,
 	lat_lng_expression_type,
+	locale_collator_expression_type,
 	number_array_expression_type,
 	object_type_expression_type,
 	padding_expression_type,
@@ -483,7 +483,6 @@ value_converter_expression_type :: proc {
 }
 
 value_converter_from_expression_value :: proc {
-	apple_collator_from_expression_value,
 	array_from_expression_value,
 	bool_from_expression_value,
 	color_array_from_expression_value,
@@ -496,6 +495,7 @@ value_converter_from_expression_value :: proc {
 	feature_value_from_expression_value,
 	formatted_from_expression_value,
 	lat_lng_from_expression_value,
+	locale_collator_from_expression_value,
 	number_array_from_expression_value,
 	object_type_from_expression_value,
 	padding_from_expression_value,
@@ -508,7 +508,6 @@ value_converter_from_expression_value :: proc {
 }
 
 value_converter_interpolated :: proc {
-	apple_collator_interpolated,
 	array_interpolated,
 	bool_interpolated,
 	color_array_interpolated,
@@ -521,6 +520,7 @@ value_converter_interpolated :: proc {
 	feature_value_interpolated,
 	formatted_interpolated,
 	lat_lng_interpolated,
+	locale_collator_interpolated,
 	number_array_interpolated,
 	object_type_interpolated,
 	padding_interpolated,
@@ -533,7 +533,6 @@ value_converter_interpolated :: proc {
 }
 
 value_converter_to_expression_value :: proc {
-	apple_collator_to_expression_value,
 	array_to_expression_value,
 	bool_to_expression_value,
 	color_array_to_expression_value,
@@ -546,6 +545,7 @@ value_converter_to_expression_value :: proc {
 	feature_value_to_expression_value,
 	formatted_to_expression_value,
 	lat_lng_to_expression_value,
+	locale_collator_to_expression_value,
 	number_array_to_expression_value,
 	object_type_to_expression_value,
 	padding_to_expression_value,

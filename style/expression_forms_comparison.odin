@@ -257,7 +257,7 @@ comparison_eval_bool :: proc(self: ^Comparison, params: ^Evaluation_Context) -> 
 			expected := Type(Type_Collator{})
 			return false, evaluation_error_type_mismatch(&expected, &collator)
 		}
-		return cmp_op_holds(self.op, apple_collator_compare(collator_value.collator, a_string, b_string)), nil
+		return cmp_op_holds(self.op, platform_collator_compare(collator_value.collator, a_string, b_string)), nil
 	}
 	return false, nil
 }

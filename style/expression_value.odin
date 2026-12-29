@@ -1521,17 +1521,21 @@ variable_anchor_offset_collection_from_expression_value :: proc(
 }
 
 // impl(ValueConverter, interpolated)
-apple_collator_interpolated :: proc($T: typeid) -> bool where T == Locale_Collator {
+locale_collator_interpolated :: proc($T: typeid) -> bool where T == Locale_Collator {
 	return false
 }
 
 // impl(ValueConverter, expression_type)
-apple_collator_expression_type :: proc($T: typeid, allocator := context.allocator) -> Type where T == Locale_Collator {
+locale_collator_expression_type :: proc(
+	$T: typeid,
+	allocator := context.allocator,
+) -> Type where T ==
+	Locale_Collator {
 	return Type_Collator{}
 }
 
 // impl(ValueConverter, evaluate)
-apple_collator_evaluate :: proc(
+locale_collator_evaluate :: proc(
 	$T: typeid,
 	expression: ^Expr,
 	context_: ^Evaluation_Context,
@@ -1545,7 +1549,7 @@ apple_collator_evaluate :: proc(
 }
 
 // impl(ValueConverter, to_expression_value)
-apple_collator_to_expression_value :: proc(
+locale_collator_to_expression_value :: proc(
 	self: ^Locale_Collator,
 	allocator := context.allocator,
 ) -> Expression_Value {
@@ -1553,7 +1557,7 @@ apple_collator_to_expression_value :: proc(
 }
 
 // impl(ValueConverter, from_expression_value)
-apple_collator_from_expression_value :: proc(
+locale_collator_from_expression_value :: proc(
 	$T: typeid,
 	value: ^Expression_Value,
 	allocator := context.allocator,

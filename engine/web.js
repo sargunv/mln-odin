@@ -1,6 +1,8 @@
 // What the engine imports in a browser, as the module `mln_web`: the console, and
 // the event loop for its pump (web_js.odin, web_pump_js.odin).
 
+import { styleImports } from "../style/web.js";
+
 // For `imports` of sys/web/module.js's `start`.
 export function engineImports(module) {
   // support.Level: trace, debug, info, warn, error.
@@ -16,6 +18,7 @@ export function engineImports(module) {
     channel = null;
   };
   return {
+    ...styleImports(module),
     mln_web: {
       console_write: (level, text, size) => levels[level].call(console, module.text(text, size)),
       panic_set(text, size) {

@@ -38,17 +38,17 @@ expression__locale__collator__tests__sensitivity_selects_what_tells_strings_apar
 		defer locale_collator_destroy(&c)
 		testing.expectf(
 			t,
-			(apple_collator_compare(c.collator, "A", "a") == .Equal) == !s.case_sensitive,
+			(platform_collator_compare(c.collator, "A", "a") == .Equal) == !s.case_sensitive,
 			"%s",
 			debug_text(&c),
 		)
 		testing.expectf(
 			t,
-			(apple_collator_compare(c.collator, "é", "e") == .Equal) == !s.diacritic_sensitive,
+			(platform_collator_compare(c.collator, "é", "e") == .Equal) == !s.diacritic_sensitive,
 			"%s",
 			debug_text(&c),
 		)
-		testing.expectf(t, apple_collator_compare(c.collator, "a", "b") == .Less, "%s", debug_text(&c))
+		testing.expectf(t, platform_collator_compare(c.collator, "a", "b") == .Less, "%s", debug_text(&c))
 	}
 }
 
@@ -73,7 +73,7 @@ expression__locale__collator__tests__locale_and_extensions_select_the_order :: p
 	for c in cases {
 		collator_ := collator(t, c.locale, false, false)
 		defer locale_collator_destroy(&collator_)
-		testing.expectf(t, apple_collator_compare(collator_.collator, c.a, c.b) == c.expected, "%v", c)
+		testing.expectf(t, platform_collator_compare(collator_.collator, c.a, c.b) == c.expected, "%v", c)
 	}
 }
 

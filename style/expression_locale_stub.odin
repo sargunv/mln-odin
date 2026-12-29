@@ -1,4 +1,5 @@
 #+build !darwin
+#+build !js
 package mln_style
 
 import "core:slice"
@@ -14,21 +15,21 @@ HAS_LOCALE_SERVICES :: false
 @(private = "file")
 UNSUPPORTED :: "locale services are unsupported on this platform"
 
-// A collator that is never made: `apple_collator_make` fails.
+// A collator that is never made: `platform_collator_make` fails.
 @(private)
-Apple_Collator :: struct {
+Platform_Collator :: struct {
 	using arc:       support.Arc,
 	resolved_locale: string, // Owned by `arc.allocator`.
 }
 
 // Fails: the platform has no locale services.
 @(private)
-apple_collator_make :: proc(
+platform_collator_make :: proc(
 	tag: string,
 	sensitivity: Sensitivity,
 	allocator := context.allocator,
 ) -> (
-	collator: Apple_Collator,
+	collator: Platform_Collator,
 	err: Maybe(string),
 ) {
 	return {}, UNSUPPORTED
@@ -36,18 +37,18 @@ apple_collator_make :: proc(
 
 // Every string is equal: no collator is ever made.
 @(private)
-apple_collator_compare :: proc(self: ^Apple_Collator, lhs, rhs: string) -> slice.Ordering {
+platform_collator_compare :: proc(self: ^Platform_Collator, lhs, rhs: string) -> slice.Ordering {
 	return .Equal
 }
 
 @(private)
-apple_collator_destroy :: proc(self: ^Apple_Collator) {
+platform_collator_destroy :: proc(self: ^Platform_Collator) {
 	delete(self.resolved_locale, self.allocator)
 }
 
 // Fails: the platform has no locale services.
 @(private)
-apple_format_number :: proc(
+platform_format_number :: proc(
 	number: f64,
 	tag: string,
 	style: Locale_Style,

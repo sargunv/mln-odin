@@ -127,7 +127,7 @@ base_tag :: proc(locale: ^NS.Locale, allocator := context.allocator) -> string {
 // A Foundation collator: a locale without keywords and the comparison's
 // options. `Locale_Collator.collator` shares it. Crosses threads.
 @(private)
-Apple_Collator :: struct {
+Platform_Collator :: struct {
 	using arc:       support.Arc,
 	locale:          ^NS.Locale, // Strong (+1).
 	options:         NS.StringCompareOptions,
@@ -136,14 +136,14 @@ Apple_Collator :: struct {
 
 // A collator for `tag` at `sensitivity`. Never fails here, but it does where
 // there is no Foundation. Returns memory from `allocator`, which must be that
-// of the block it goes into; free it with `apple_collator_destroy`.
+// of the block it goes into; free it with `platform_collator_destroy`.
 @(private)
-apple_collator_make :: proc(
+platform_collator_make :: proc(
 	tag: string,
 	sensitivity: Sensitivity,
 	allocator := context.allocator,
 ) -> (
-	collator: Apple_Collator,
+	collator: Platform_Collator,
 	err: Maybe(string),
 ) {
 	language: string
@@ -174,7 +174,7 @@ apple_collator_make :: proc(
 	honored := Collation_Keywords {
 		numeric = numeric,
 	}
-	return Apple_Collator {
+	return Platform_Collator {
 			arc = {allocator = allocator},
 			locale = locale,
 			options = options,
@@ -184,7 +184,7 @@ apple_collator_make :: proc(
 }
 
 @(private)
-apple_collator_compare :: proc(self: ^Apple_Collator, lhs, rhs: string) -> slice.Ordering {
+platform_collator_compare :: proc(self: ^Platform_Collator, lhs, rhs: string) -> slice.Ordering {
 	support.autorelease_scope()
 	left := string_from_str(lhs)
 	defer left->release()
@@ -204,7 +204,7 @@ apple_collator_compare :: proc(self: ^Apple_Collator, lhs, rhs: string) -> slice
 
 // Releases `locale` and frees `resolved_locale`.
 @(private)
-apple_collator_destroy :: proc(self: ^Apple_Collator) {
+platform_collator_destroy :: proc(self: ^Platform_Collator) {
 	self.locale->release()
 	delete(self.resolved_locale, self.allocator)
 }
@@ -471,7 +471,7 @@ format_unit :: proc(
 // system's locale data. Returns memory from `allocator`; the error text
 // lives in temp memory.
 @(private)
-apple_format_number :: proc(
+platform_format_number :: proc(
 	number: f64,
 	tag: string,
 	style: Locale_Style,

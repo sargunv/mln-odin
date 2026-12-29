@@ -179,7 +179,7 @@ when ODIN_OS == .Darwin {
 			if named, ok := unit.?; ok {
 				style = named
 			}
-			text, err := apple_format_number(12.345, "en-US", style, {})
+			text, err := platform_format_number(12.345, "en-US", style, {})
 			defer delete(text)
 			testing.expectf(t, (err == nil) == c.ok, "%s: %v", c.unit, err)
 			testing.expectf(t, (text if c.ok else err.? or_else "") == c.text, "%s: %s %v", c.unit, text, err)
@@ -215,7 +215,7 @@ when ODIN_OS == .Darwin {
 			if c.currency != "" {
 				style = c.currency
 			}
-			text, err := apple_format_number(c.number, c.tag, style, digits)
+			text, err := platform_format_number(c.number, c.tag, style, digits)
 			defer delete(text)
 			testing.expectf(t, err == nil && text == c.text, "%v %s %s: %s", c.number, c.tag, c.currency, text)
 		}
@@ -228,7 +228,7 @@ when ODIN_OS == .Darwin {
 		testkit.begin(t)
 		inf := math.inf_f64(1)
 		for style in ([]Locale_Style{Locale_Style_Decimal{}, "USD", Unit{unit = "meter"}}) {
-			text, err := apple_format_number(inf, "th-TH-u-nu-thai", style, {})
+			text, err := platform_format_number(inf, "th-TH-u-nu-thai", style, {})
 			defer delete(text)
 			if message, failed := err.?; failed {
 				testing.expect_value(t, message, "Foundation formatted no string for inf")

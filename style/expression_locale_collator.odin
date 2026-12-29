@@ -9,7 +9,7 @@ import "mln:support"
 // `locale_collator_clone` shares the platform collator; free each copy with
 // `locale_collator_destroy`. Crosses threads.
 Locale_Collator :: struct {
-	collator:            ^Apple_Collator, // Strong.
+	collator:            ^Platform_Collator, // Strong.
 	case_sensitive:      bool,
 	diacritic_sensitive: bool,
 }
@@ -35,8 +35,8 @@ locale_collator_make :: proc(
 		case_      = case_sensitive,
 		diacritics = diacritic_sensitive,
 	}
-	inner := apple_collator_make(locale.? or_else "", sensitivity, allocator) or_return
-	shared := support.arc_create(inner, apple_collator_destroy, allocator)
+	inner := platform_collator_make(locale.? or_else "", sensitivity, allocator) or_return
+	shared := support.arc_create(inner, platform_collator_destroy, allocator)
 	return Locale_Collator {
 			collator = shared,
 			case_sensitive = case_sensitive,

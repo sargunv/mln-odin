@@ -53,7 +53,7 @@ number_format_format_number :: proc(
 		style = unit_
 	}
 	digits := fraction_digits_make(min_, max_) or_return
-	return apple_format_number(number, locale, style, digits, allocator)
+	return platform_format_number(number, locale, style, digits, allocator)
 }
 
 // `["number-format", number, options]`.

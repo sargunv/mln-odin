@@ -610,6 +610,7 @@
       "support",
       "support/testkit",
       "sys/platform",
+      "sys/web",
       "third_party/cheap_ruler",
       "third_party/geo_types",
       "third_party/geojson",

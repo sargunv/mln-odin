@@ -6,10 +6,11 @@ import "core:sync"
 import "mln:support"
 
 // The locale services of the locale-sensitive expressions (`collator`,
-// `resolved-locale` and `number-format`), which are the platform's. On Apple
-// platforms `Apple_Collator` and `apple_format_number` use Foundation
-// (expression_locale_apple_darwin.odin); the other platforms have none, and
-// there the same names return an error (expression_locale_apple_stub.odin).
+// `resolved-locale` and `number-format`), which are the platform's:
+// `Platform_Collator` and `platform_format_number`. On Apple platforms they use
+// Foundation (expression_locale_apple_darwin.odin), and in the browser `Intl`
+// (expression_locale_js.odin). The other platforms have none, and there they
+// return an error (expression_locale_stub.odin).
 //
 // Their contract, documented on the backend where it falls short:
 //
