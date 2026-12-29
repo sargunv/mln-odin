@@ -1,0 +1,12 @@
+{
+"package": "mln-rs-engine",
+"binaries": [
+ {"binary_id":"mln-rs-engine","binary_name":"mln_engine","cargo_kind":"lib"}
+],
+"tests": [
+ {"binary_id":"mln-rs-engine","path":"tile::mlt::tests::version_two::a_truncated_v2_stream_does_not_hide_other_layers","result":"pass"},
+ {"binary_id":"mln-rs-engine","path":"tile::mlt::tests::version_two::each_layer_reads_its_own_vertical_scale_and_reference","result":"pass"},
+ {"binary_id":"mln-rs-engine","path":"tile::mlt::tests::version_two::polygon_closure_repeats_the_height_and_keeps_the_triangle_indices","result":"pass"},
+ {"binary_id":"mln-rs-engine","path":"tile::mlt::tests::version_two::tile_layout_discovers_heights_only_for_the_source_layer_that_has_them","result":"pass"}
+]
+}

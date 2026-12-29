@@ -1,0 +1,10 @@
+{
+"package": "mln-rs-wire-derive",
+"binaries": [
+ {"binary_id":"mln-rs-wire-derive","binary_name":"mln_wire_derive","cargo_kind":"proc-macro"}
+],
+"tests": [
+ {"binary_id":"mln-rs-wire-derive","path":"tests::field_attributes_without_an_effect_are_errors","result":"pass"},
+ {"binary_id":"mln-rs-wire-derive","path":"tests::repeated_field_attributes_are_errors","result":"pass"}
+]
+}
