@@ -588,7 +588,7 @@
     "kind": "backend",
     "layer": 3,
     "rust_sources": ["crates/backends/gl (mln_gl)"],
-    "depends_on": ["gfx", "support", "sys/platform"]
+    "depends_on": ["gfx", "support", "sys/platform", "third_party/raw_window_handle"]
   },
   {
     "dir": "backends/metal",

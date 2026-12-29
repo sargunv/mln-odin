@@ -37,6 +37,12 @@ Egl_Functions :: struct {
 		attributes: [^]i32,
 	) -> Egl_Handle,
 	CreatePbufferSurface: proc "c" (display: Egl_Display, config: Egl_Config, attributes: [^]i32) -> Egl_Surface,
+	CreateWindowSurface:  proc "c" (
+		display: Egl_Display,
+		config: Egl_Config,
+		window: rawptr,
+		attributes: [^]i32,
+	) -> Egl_Surface,
 	DestroyContext:       proc "c" (display: Egl_Display, handle: Egl_Handle) -> b32,
 	DestroySurface:       proc "c" (display: Egl_Display, surface: Egl_Surface) -> b32,
 	GetConfigAttrib:      proc "c" (display: Egl_Display, config: Egl_Config, attribute: i32, value: ^i32) -> b32,
@@ -51,6 +57,9 @@ Egl_Functions :: struct {
 	QueryAPI:             proc "c" () -> u32,
 	QueryContext:         proc "c" (display: Egl_Display, handle: Egl_Handle, attribute: i32, value: ^i32) -> b32,
 	QueryString:          proc "c" (display: Egl_Display, name: i32) -> cstring,
+	SwapBuffers:          proc "c" (display: Egl_Display, surface: Egl_Surface) -> b32,
+	SwapInterval:         proc "c" (display: Egl_Display, interval: i32) -> b32,
+	Terminate:            proc "c" (display: Egl_Display) -> b32,
 }
 
 // An EGL library, which stays loaded for the life of the process, and may be called
@@ -79,15 +88,25 @@ EGL_BLUE_SIZE :: 0x3022
 @(private)
 EGL_ALPHA_SIZE :: 0x3021
 @(private)
+EGL_DEPTH_SIZE :: 0x3025
+@(private)
+EGL_STENCIL_SIZE :: 0x3026
+@(private)
+EGL_NATIVE_VISUAL_ID :: 0x302E
+@(private)
 EGL_SURFACE_TYPE :: 0x3033
 @(private)
 EGL_PBUFFER_BIT :: 0x0001
+@(private)
+EGL_WINDOW_BIT :: 0x0004
 @(private)
 EGL_RENDERABLE_TYPE :: 0x3040
 @(private)
 EGL_OPENGL_ES3_BIT :: 0x0040
 @(private)
 EGL_OPENGL_BIT :: 0x0008
+@(private)
+EGL_VENDOR :: 0x3053
 @(private)
 EGL_EXTENSIONS :: 0x3055
 @(private)
@@ -115,6 +134,10 @@ EGL_CONTEXT_OPENGL_CORE_PROFILE_BIT :: 0x0001
 // `EGL_MESA_platform_surfaceless`.
 @(private)
 EGL_PLATFORM_SURFACELESS_MESA :: 0x31DD
+@(private)
+EGL_PLATFORM_X11_KHR :: 0x31D5
+@(private)
+EGL_PLATFORM_WAYLAND_KHR :: 0x31D8
 
 // The libraries that loaded, by the path each was loaded from.
 @(private = "file")

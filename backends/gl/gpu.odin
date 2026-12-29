@@ -114,7 +114,8 @@ Framebuffer :: struct {
 // texture of 8-bit red or RGBA texels, which GL reads as RGBA.
 Gl_Gpu :: struct {
 	gpu:                    mln_gfx.Gpu,
-	// The share group, whose retired textures the backend deletes.
+	// The share group, whose retired textures the backend deletes; the zero value for a
+	// window's context, which shares with none.
 	device:                 Device, // Owned.
 	gl_context:             Gl_Context, // Owned.
 	// `GL_RENDERER`: the name of the GL implementation.
@@ -206,9 +207,25 @@ gl_gpu_log_renderer :: proc(self: ^Gl_Gpu) {
 @(require_results)
 gl_gpu_make :: proc(device: ^Device, allocator := context.allocator) -> (self: Gl_Gpu, err: mln_gfx.Error) {
 	functions, platform := device_create_context(device, allocator) or_return
+	return gl_gpu_on(device, functions, platform, allocator), nil
+}
+
+// A `Gpu` on `platform_`'s context, which `functions` call: a context of the share group of
+// `device`, which it clones, or of none where that is nil. Takes ownership of `platform_`.
+// Returns memory from `allocator`; free it with `gl_gpu_destroy`.
+@(private)
+@(require_results)
+gl_gpu_on :: proc(
+	device: ^Device,
+	functions: Gl,
+	platform_: ^Platform_Context,
+	allocator := context.allocator,
+) -> (
+	self: Gl_Gpu,
+) {
 	self.gl_context = {
 		gl       = functions,
-		platform = platform,
+		platform = platform_,
 	}
 	gl_context_make_current(&self.gl_context)
 	gl := &self.gl_context.gl
@@ -266,7 +283,9 @@ gl_gpu_make :: proc(device: ^Device, allocator := context.allocator) -> (self: G
 	self.gpu = {
 		vtable = &gl_gpu_vtable,
 	}
-	self.device = device_clone(device)
+	if device != nil {
+		self.device = device_clone(device)
+	}
 	self.buffers = mln_gfx.slot_map_make(mln_gfx.Buffer_Id, Buffer, buffer_destroy, allocator)
 	self.elements = mln_gfx.slot_map_make(Elements_Id, Elements, elements_destroy, allocator)
 	self.spaced = make([dynamic]u8, allocator)
@@ -284,7 +303,7 @@ gl_gpu_make :: proc(device: ^Device, allocator := context.allocator) -> (self: G
 	self.pending_images = make([dynamic]^mln_gfx.Gpu_Image, allocator)
 	self.in_flight_images = make([dynamic]Image_Batch, allocator)
 	self.allocator = allocator
-	return self, nil
+	return self
 }
 
 @(private = "file")

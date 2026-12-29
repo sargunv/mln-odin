@@ -364,6 +364,13 @@ Device_Shared :: struct {
 		mutex:    sync.Mutex,
 		textures: [dynamic]u32, // Owned. guarded by mutex
 	},
+	// What renders into the display's shared images, found once, when first asked.
+	exports:   struct {
+		mutex:    sync.Mutex,
+		probed:   bool, // guarded by mutex
+		// nil where nothing does.
+		exporter: Maybe(Exporter), // Owned. guarded by mutex; once probed, it stays
+	},
 }
 
 // A GL share group that renderers on any thread render in: the library's, or the host's,
@@ -392,6 +399,9 @@ device_of :: proc(
 @(private = "file")
 device_shared_destroy :: proc(self: ^Device_Shared) {
 	group := &self.group
+	if exporter, exports := &self.exports.exporter.?; exports {
+		exporter_destroy(exporter)
+	}
 	// Each renderer holds the device, so none has a context or a turn any more.
 	surface_free(group.egl, group.display, self.single.surface)
 	if self.single.handle != nil {
@@ -532,6 +542,23 @@ device_display :: proc(self: ^Device) -> (egl: ^Egl, display: Egl_Display) {
 	return self.shared.group.egl, self.shared.group.display
 }
 
+// What renders into the display's shared images, or nil where nothing does. Borrowed: valid
+// while the device lives.
+@(private)
+@(require_results)
+device_exporter :: proc(self: ^Device) -> ^Exporter {
+	exports := &self.shared.exports
+	sync.mutex_guard(&exports.mutex)
+	if !exports.probed {
+		exports.probed = true
+		if exporter, probed := exporter_probe(device_display(self)); probed {
+			exports.exporter = exporter
+		}
+	}
+	exporter, _ := &exports.exporter.?
+	return exporter
+}
+
 // Has the next context of the share group that is current delete `texture`.
 @(private)
 device_retire_texture :: proc(self: ^Device, texture: u32) {
@@ -540,9 +567,13 @@ device_retire_texture :: proc(self: ^Device, texture: u32) {
 	append(&retired.textures, texture)
 }
 
-// Deletes the retired textures. `gl`'s context is current, and of the share group.
+// Deletes the retired textures. `gl`'s context is current, and of the share group. A zero
+// device has none.
 @(private)
 device_drain_retired_textures :: proc(self: ^Device, gl: ^Gl) {
+	if self.shared == nil {
+		return
+	}
 	retired := &self.shared.retired
 	sync.mutex_guard(&retired.mutex)
 	if len(retired.textures) > 0 {
@@ -624,10 +655,42 @@ device_create_context :: proc(
 		platform_ = &turns.platform_context
 	} else {
 		failure: Maybe(string)
-		platform_, failure = egl_context_create(self, allocator)
+		platform_, failure = egl_context_create(self, nil, allocator)
 		if message, failed := failure.?; failed {
 			return {}, nil, mln_gfx.error_failed(message)
 		}
+	}
+	gl, err = context_functions(&self.shared.group, platform_)
+	if err != nil {
+		platform_context_destroy(platform_)
+		return {}, nil, err
+	}
+	return gl, platform_, nil
+}
+
+// A context in the host's share group, current on the host's `surface` around a backend's
+// frames, which it presents to, and the GL functions it calls. Free the context with
+// `platform_context_destroy`.
+//
+// Fails as `device_create_context` does, and with `Error_Kind.Unsupported` on a device of the
+// library's.
+@(private)
+device_create_surface_context :: proc(
+	self: ^Device,
+	surface: Egl_Surface,
+	allocator := context.allocator,
+) -> (
+	gl: Gl,
+	platform_: ^Platform_Context,
+	err: mln_gfx.Error,
+) {
+	if !self.shared.group.host {
+		return {}, nil, mln_gfx.error_unsupported("only a device of the host's context presents to the host's surfaces")
+	}
+	failure: Maybe(string)
+	platform_, failure = egl_context_create(self, surface, allocator)
+	if message, failed := failure.?; failed {
+		return {}, nil, mln_gfx.error_failed(message)
 	}
 	gl, err = context_functions(&self.shared.group, platform_)
 	if err != nil {
@@ -741,13 +804,15 @@ context_turns_destroy :: proc(platform_: ^Platform_Context) {
 	free(self, self.allocator)
 }
 
-// A context of a device's share group, and the 1x1 pbuffer it is current on, or none.
+// A context of a device's share group, and the 1x1 pbuffer it is current on, or the host's
+// surface that it presents to, or none.
 @(private = "file")
 Egl_Context :: struct {
 	platform_context: Platform_Context,
 	device:           Device, // Owned.
 	handle:           Egl_Handle, // Owned.
-	surface:          Egl_Surface, // Owned.
+	surface:          Egl_Surface, // Owned when `owns_surface`, else the host's.
+	owns_surface:     bool,
 	// What the thread had current, which it gets back when the context is done.
 	previous:         Previous,
 	allocator:        runtime.Allocator,
@@ -760,10 +825,12 @@ egl_context_vtable := Platform_Context_VTable {
 	destroy      = egl_context_destroy,
 }
 
-// The error is in temp memory.
+// A context that is current on `presents_to`, the host's, or where that is nil on a pbuffer
+// of its own or none. The error is in temp memory.
 @(private = "file")
 egl_context_create :: proc(
 	device: ^Device,
+	presents_to: Egl_Surface,
 	allocator: runtime.Allocator,
 ) -> (
 	platform_: ^Platform_Context,
@@ -785,8 +852,9 @@ egl_context_create :: proc(
 		}
 		return nil, message
 	}
-	surface: Egl_Surface
-	if !group.surfaceless {
+	surface := presents_to
+	owns_surface := presents_to == nil && !group.surfaceless
+	if owns_surface {
 		surface, failure = pbuffer_create(egl, display, config)
 		if failure != nil {
 			context_free(egl, display, handle)
@@ -799,6 +867,7 @@ egl_context_create :: proc(
 		device = device_clone(device),
 		handle = handle,
 		surface = surface,
+		owns_surface = owns_surface,
 		allocator = allocator,
 	}
 	return &made.platform_context, nil
@@ -824,7 +893,9 @@ egl_context_destroy :: proc(platform_: ^Platform_Context) {
 	self := container_of(platform_, Egl_Context, "platform_context")
 	group := &self.device.shared.group
 	context_free(group.egl, group.display, self.handle)
-	surface_free(group.egl, group.display, self.surface)
+	if self.owns_surface {
+		surface_free(group.egl, group.display, self.surface)
+	}
 	device_destroy(&self.device)
 	free(self, self.allocator)
 }

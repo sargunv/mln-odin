@@ -7,6 +7,7 @@ package mln_backends_gl
 
 import "base:runtime"
 import "core:fmt"
+import "core:slice"
 
 import mln_gfx "mln:gfx"
 import "mln:support"
@@ -20,101 +21,34 @@ IMPORTS_DMA_BUF :: (ODIN_OS == .Linux || ODIN_OS == .FreeBSD) && ODIN_PLATFORM_S
 @(private = "file")
 DRM_FORMAT_MOD_INVALID :: u64(0x00ff_ffff_ffff_ffff)
 
-// `EGL_KHR_image_base`, `EGL_EXT_image_dma_buf_import` and its `_modifiers`.
-@(private = "file")
-EGL_IMAGE_PRESERVED :: 0x30D2
-@(private = "file")
-EGL_LINUX_DMA_BUF :: 0x3270
-@(private = "file")
-EGL_LINUX_DRM_FOURCC :: 0x3271
-@(private = "file")
-EGL_DMA_BUF_PLANE0_FD :: 0x3272
-@(private = "file")
-EGL_DMA_BUF_PLANE0_OFFSET :: 0x3273
-@(private = "file")
-EGL_DMA_BUF_PLANE0_PITCH :: 0x3274
-@(private = "file")
-EGL_DMA_BUF_PLANE0_MODIFIER_LO :: 0x3443
-@(private = "file")
-EGL_DMA_BUF_PLANE0_MODIFIER_HI :: 0x3444
-
-@(private = "file")
-Egl_Image :: distinct rawptr
-
-@(private = "file")
-Dma_Buf_Functions :: struct {
-	CreateImageKHR:  proc "c" (
-		display: Egl_Display,
-		handle: Egl_Handle,
-		target: u32,
-		buffer: rawptr,
-		attributes: [^]i32,
-	) -> Egl_Image,
-	DestroyImageKHR: proc "c" (display: Egl_Display, image: Egl_Image) -> b32,
-}
-
-// A display's `EGLImage`s of dmabufs.
-@(private)
-Dma_Buf_Images :: struct {
-	egl:                  ^Egl, // Borrowed: valid for the life of the process.
-	display:              Egl_Display,
-	using functions:      Dma_Buf_Functions,
-	image_target_texture: proc "c" (target: u32, image: Egl_Image),
-	// `eglQueryDmaBufModifiersEXT` with `EGL_EXT_image_dma_buf_import_modifiers`; nil where
-	// the display takes only layouts that the driver knows.
-	query_modifiers:      proc "c" (
-		display: Egl_Display,
-		format: i32,
-		size: i32,
-		modifiers: [^]u64,
-		external_only: [^]b32,
-		count: ^i32,
-	) -> b32,
-}
-
 // What a backend knows of its display's imports of dmabufs.
 @(private)
 Dma_Buf_Imports :: struct {
 	loaded: bool,
 	// nil where the display imports none, or before `loaded`.
-	images: Maybe(Dma_Buf_Images),
+	images: Maybe(Egl_Images),
 }
 
 // The dmabuf imports of `device`'s display, where `gl`'s context, which is current, samples
 // `EGLImage`s; false for none.
 @(private)
 @(require_results)
-dma_buf_images_load :: proc(gl: ^Gl, device: ^Device) -> (images: Dma_Buf_Images, ok: bool) {
-	if !gl_has_extension(gl, "OES_EGL_image") {
+dma_buf_images_load :: proc(gl: ^Gl, device: ^Device) -> (images: Egl_Images, ok: bool) {
+	if device.shared == nil || !gl_has_extension(gl, "OES_EGL_image") {
 		return {}, false
 	}
-	images.egl, images.display = device_display(device)
-	egl := images.egl
-	extensions := egl_string(egl, images.display, EGL_EXTENSIONS)
-	if !has_name(extensions, "EGL_KHR_image_base") || !has_name(extensions, "EGL_EXT_image_dma_buf_import") {
+	egl, display := device_display(device)
+	if !has_name(egl_string(egl, display, EGL_EXTENSIONS), "EGL_EXT_image_dma_buf_import") {
 		return {}, false
 	}
-	missing := functions_fill(&images.functions, type_info_of(Dma_Buf_Functions), "egl", egl, egl_find)
-	images.image_target_texture = auto_cast egl.GetProcAddress("glEGLImageTargetTexture2DOES")
-	if missing != "" || images.image_target_texture == nil {
-		return {}, false
-	}
-	if has_name(extensions, "EGL_EXT_image_dma_buf_import_modifiers") {
-		images.query_modifiers = auto_cast egl.GetProcAddress("eglQueryDmaBufModifiersEXT")
-	}
-	return images, true
-}
-
-@(private = "file")
-egl_find :: proc(egl: rawptr, name: cstring) -> rawptr {
-	return (^Egl)(egl).GetProcAddress(name)
+	return egl_images_load(egl, display)
 }
 
 // Whether every plane format of `fourcc` can be imported with `modifier` and bound to
 // `GL_TEXTURE_2D`, rather than only to an external texture.
 @(private)
 @(require_results)
-dma_buf_images_support :: proc(self: ^Dma_Buf_Images, fourcc: u32, modifier: u64) -> bool {
+dma_buf_images_support :: proc(self: ^Egl_Images, fourcc: u32, modifier: u64) -> bool {
 	_, formats := mln_gfx.dma_buf_plane_formats(fourcc) or_return
 	if modifier == DRM_FORMAT_MOD_INVALID {
 		return true
@@ -123,27 +57,7 @@ dma_buf_images_support :: proc(self: ^Dma_Buf_Images, fourcc: u32, modifier: u64
 		return false
 	}
 	for format in formats {
-		count, written: i32
-		if !self.query_modifiers(self.display, i32(format.fourcc), 0, nil, nil, &count) || count <= 0 {
-			return false
-		}
-		modifiers := make([]u64, int(count), context.temp_allocator)
-		external_only := make([]b32, int(count), context.temp_allocator)
-		if !self.query_modifiers(
-			self.display,
-			i32(format.fourcc),
-			count,
-			raw_data(modifiers),
-			raw_data(external_only),
-			&written,
-		) {
-			return false
-		}
-		found := false
-		for i in 0 ..< clamp(int(written), 0, len(modifiers)) {
-			found ||= modifiers[i] == modifier && !external_only[i]
-		}
-		if !found {
+		if !slice.contains(egl_images_modifiers(self, format.fourcc), modifier) {
 			return false
 		}
 	}
@@ -156,7 +70,7 @@ dma_buf_images_support :: proc(self: ^Dma_Buf_Images, fourcc: u32, modifier: u64
 @(private = "file")
 @(require_results)
 dma_buf_images_create :: proc(
-	self: ^Dma_Buf_Images,
+	self: ^Egl_Images,
 	plane: mln_gfx.Video_Dma_Buf_Plane,
 	format: u32,
 	modifier: u64,
@@ -195,7 +109,7 @@ dma_buf_images_create :: proc(
 		attributes[16] = EGL_DMA_BUF_PLANE0_MODIFIER_HI
 		attributes[17] = i32(u32(modifier >> 32))
 	}
-	image = self.CreateImageKHR(self.display, nil, EGL_LINUX_DMA_BUF, nil, raw_data(attributes[:]))
+	image = egl_images_create(self, EGL_LINUX_DMA_BUF, nil, attributes[:])
 	if image == nil {
 		code := self.egl.GetError()
 		message := fmt.tprintf(
@@ -291,7 +205,7 @@ gl_gpu_import_dma_buf :: proc(
 	for format, i in formats {
 		size := mln_gfx.dma_buf_plane_format_size(format, frame.size)
 		image := dma_buf_images_create(images, frame.planes[i], format.fourcc, frame.modifier, size) or_return
-		defer images.DestroyImageKHR(images.display, image)
+		defer egl_images_destroy(images, image)
 		log_gl_errors(gl, "OpenGL error before importing a video frame")
 		names[i] = gl_generate(gl.GenTextures)
 		if names[i] != 0 {

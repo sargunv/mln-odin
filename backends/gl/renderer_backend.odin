@@ -119,8 +119,21 @@ renderer_backend_make :: proc(
 	backend: Renderer_Backend,
 	err: mln_gfx.Error,
 ) {
-	gpu := gl_gpu_make(device, allocator) or_return
-	return {renderer_backend = {vtable = &renderer_backend_vtable}, gpu = gpu}, nil
+	gl, platform := device_create_context(device, allocator) or_return
+	return renderer_backend_on(device, gl, platform, allocator), nil
+}
+
+// A backend on `platform_`'s context, as `gl_gpu_on` makes its `Gpu`: `device` is nil for a
+// context of no share group, such as a window's.
+@(private)
+@(require_results)
+renderer_backend_on :: proc(
+	device: ^Device,
+	gl: Gl,
+	platform_: ^Platform_Context,
+	allocator := context.allocator,
+) -> Renderer_Backend {
+	return {renderer_backend = {vtable = &renderer_backend_vtable}, gpu = gl_gpu_on(device, gl, platform_, allocator)}
 }
 
 renderer_backend_destroy :: proc(self: ^Renderer_Backend) {
@@ -128,7 +141,8 @@ renderer_backend_destroy :: proc(self: ^Renderer_Backend) {
 	self^ = {}
 }
 
-// The device the backend renders on. Borrowed: valid while `self` lives.
+// The device the backend renders on, the zero value for a window's context
+// (`surface_target_make`). Borrowed: valid while `self` lives.
 @(require_results)
 renderer_backend_device :: proc(self: ^Renderer_Backend) -> ^Device {
 	return &self.gpu.device

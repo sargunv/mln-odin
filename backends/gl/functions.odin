@@ -28,6 +28,10 @@ Gl_Functions :: struct {
 	BindTexture:               proc "c" (target, texture: u32),
 	BindVertexArray:           proc "c" (vertex_array: u32),
 	BeginQuery:                proc "c" (target, query: u32),
+	BlitFramebuffer:           proc "c" (
+		from_x0, from_y0, from_x1, from_y1, to_x0, to_y0, to_x1, to_y1: i32,
+		mask, filter: u32,
+	),
 	BlendColor:                proc "c" (r, g, b, a: f32),
 	BlendEquation:             proc "c" (mode: u32),
 	BlendFunc:                 proc "c" (source, destination: u32),
