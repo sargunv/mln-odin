@@ -5,7 +5,9 @@
 // The module runs in a Web Worker (page/map-worker.js), so the map's work never
 // holds up the page. main_js.odin is what that script calls: it starts the map
 // on the page's canvas, feeds it the page's input, which moves the camera through
-// `mln_engine`'s gesture recognizer, and draws in the worker's animation frames.
+// `mln_engine`'s gesture recognizer, and draws in the worker's animation frames. The
+// tiles are laid out by further instances of the module, each in a Web Worker of its own
+// (page/tile-worker.js).
 // The page (page/main.js) has the style picker, the buttons and the camera in its
 // URL. check/ compares the page's frames with this system's renders of the same views
 // (`build.sh web-check`).

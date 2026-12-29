@@ -32,8 +32,8 @@ as it does in Rust, the failures included:
 That is the gate on macOS. The other systems have less:
 
 - **Browsers.** The engine loads a map with its tiles, images and glyphs, and
-  draws it with WebGPU in a Web Worker. A browser without WebGPU gets no map:
-  there is no WebGL. The gate checks the WebGPU backend and some maps in a
+  draws it with WebGPU in a Web Worker, while others lay out its tiles. A browser
+  without WebGPU gets no map: there is no WebGL. The gate checks the WebGPU backend and some maps in a
   headless Chrome ([Browsers](#browsers)).
 - **Linux**, on x86-64. Vulkan is the default. Maps load over HTTP with the
   system's libcurl, its fonts are found with fontconfig, and its ICU sorts and
