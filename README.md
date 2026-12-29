@@ -55,9 +55,12 @@ That is the gate on macOS. The other systems have less:
 - **Windows**, on x86-64. The libraries and the C library build, and their tests
   run. Vulkan is the default and Direct3D 12 is on too. The render suite with
   Direct3D 12 and the C ABI suite with Vulkan end as mln-rs's do there, test by
-  test. No window has shown a map yet. Maps load over HTTP with
-  WinHTTP, fonts are found with DirectWrite, and Windows' own ICU, which came
-  with Windows 10 1903, sorts and formats. Each loads as the program runs, as on
+  test. With Vulkan, on an AMD GPU, the render suite fails the two tests that it
+  fails on such a GPU on Linux. The desktop example opens a Win32 window, draws
+  in it with Vulkan or Direct3D 12, and switches between them as it runs. Either
+  backend shares its frames as DXGI textures. Maps load over HTTP with WinHTTP,
+  fonts are found with DirectWrite, and Windows' own ICU, which came with
+  Windows 10 1903, sorts and formats. Each loads as the program runs, as on
   Linux.
 
 macOS has Vulkan as well, in builds that turn it on: the render suite and the C
@@ -545,8 +548,8 @@ These are deliberate:
   VM of the crate's engines. It finds the same matches, more slowly, and may
   judge a pattern near the size limit differently.
 - **The desktop example has another toolkit.** It draws its controls with
-  `vendor:microui` in an AppKit or X11 window, not with egui in winit. A comment
-  in `examples/desktop/ui.odin` lists what its widgets leave out.
+  `vendor:microui` in an AppKit, X11 or Win32 window, not with egui in winit. A
+  comment in `examples/desktop/ui.odin` lists what its widgets leave out.
 - **Objective-C classes have names of their own**, so that one process can load
   this library and Rust's.
 - **Some of `third_party` is partial.** A package leaves out what mln-rs doesn't
