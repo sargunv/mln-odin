@@ -25,14 +25,14 @@ as it does in Rust, the failures included:
 | Expression tests           | 658: 561 pass, and 97 are failures that mln-rs expects     |
 | C ABI tests                | 504: 503 pass, and one fails with both libraries           |
 
-Vulkan draws offscreen, in builds that turn it on: the render suite passes on
-macOS through MoltenVK. Presenting to windows and sharing images with a host are
-Metal's alone so far. Other graphics backends (Direct3D 12, OpenGL, WebGPU) and
-Android don't exist yet. The libraries build for iOS too, where they draw with
-Metal, and the tests and the render suite run in the iOS simulator
-([iOS](#ios)). On Linux and Windows the libraries and the C library build and
-their tests run, but nothing draws or loads over HTTP. In a browser the engine
-loads styles but doesn't draw ([Browsers](#browsers)).
+Vulkan is the default on Linux and Windows, and macOS has it in builds that turn
+it on: the render suite and the C library's tests pass there through MoltenVK.
+Other graphics backends (Direct3D 12, OpenGL, WebGPU) and Android don't exist
+yet. The libraries build for iOS too, where they draw with Metal, and the tests
+and the render suite run in the iOS simulator ([iOS](#ios)). On Linux and
+Windows the libraries and the C library build and their tests run, but no window
+shows a map yet and nothing loads over HTTP. In a browser the engine loads styles
+but doesn't draw ([Browsers](#browsers)).
 
 ## Build and run
 
@@ -88,7 +88,7 @@ names the directory `engine`. Each Rust crate is one package.
 | `backends/gl`                                        | `crates/backends/gl`                         | The programs' GLSL ES 3.00, and as GLSL 3.30, for OpenGL; the rest of the backend isn't here yet                                                          |
 | `backends/glsl`                                      | `crates/backends/glsl`                       | The compiler of the programs' Vulkan modules, which `tools/spirv` runs                                                                                    |
 | `backends/metal`                                     | `crates/backends/metal`                      | That interface on Metal                                                                                                                                   |
-| `backends/vulkan`                                    | `crates/backends/vulkan`                     | That interface on Vulkan, offscreen so far                                                                                                                |
+| `backends/vulkan`                                    | `crates/backends/vulkan`                     | That interface on Vulkan                                                                                                                                  |
 | `backends/webgpu`                                    | `crates/backends/webgpu`                     | That interface on a browser's WebGPU                                                                                                                      |
 | `plugin_sdk`                                         | `crates/plugin-sdk`                          | What a plugin is written against                                                                                                                          |
 | `plugins/*`                                          | `crates/plugins/*`                           | The plugins, one package each                                                                                                                             |
@@ -166,8 +166,8 @@ way. The code keeps mln-rs's seams for others:
 - The engine draws through the `Gpu` interface of `gfx`, and only a file for
   each backend, `engine/target_backends_metal.odin` and `_vulkan.odin`, ties it
   to one. Defines turn them on: `MLN_ENGINE_METAL`, on by default, and
-  `MLN_ENGINE_VULKAN` with `MLN_GFX_SPIRV`. Shader programs have a source for
-  each shading language. Metal's, Vulkan's, WebGPU's and Direct3D 12's are
+  `MLN_ENGINE_VULKAN` with `MLN_GFX_SPIRV`, on by default on Linux and Windows.
+  Shader programs have a source for each shading language. Metal's, Vulkan's, WebGPU's and Direct3D 12's are
   filled in, and a build keeps the text of its own backends'
   (`gfx/config.odin`). Another backend is a package under `backends/`, a file
   like that one, its sources and a define that turns it on.
@@ -215,7 +215,7 @@ has. Its Python is `python3` there too.
 | `mise run build exe examples/desktop`    | Builds a program, here `target/debug/desktop`                                          |
 | `mise run expression-test`               | The expression suite                                                                   |
 | `mise run render-test -- --output <dir>` | The render and query suites; add `--filter /line-dasharray/ --jobs 0` for some of them |
-| `mise run c-abi-test`                    | Rust's C ABI suite against this C library                                              |
+| `mise run c-abi-test`                    | Rust's C ABI suite against this C library; with `MLN_RENDER_BACKEND=vulkan` on Vulkan  |
 | `mise run wgsl-test`                     | Compiles every shader's WGSL in a headless Chrome's WebGPU                             |
 | `mise run wasm-test`                     | Runs the engine as a WebAssembly module, in Node.js and in a headless Chrome's worker  |
 | `mise run webgpu-test`                   | Runs the WebGPU backend's conformance checks in a headless Chrome's worker             |
@@ -231,7 +231,7 @@ Builds and reports go to `target/`. Tests that draw need a Metal device and fail
 without one, unless `MLN_REQUIRE_METAL=0` is set, which passes them unrun. Tests
 of packages with threads run in a process each; `build.sh test --isolated` does
 so for any package. Elsewhere a test of what the library has not there yet, such
-as Metal, an HTTP transport or locale data, is skipped, and the last lines count
+as an HTTP transport or locale data, is skipped, and the last lines count
 them by what they need. The render suite reads
 `upstream/tools/render-test/manifests/macos-metal.json`, or `macos-vulkan.json`
 with `MLN_RENDER_BACKEND=vulkan`, and its paths are relative to

@@ -59,9 +59,11 @@
 //
 // The Metal backend, `mln_mtl` (`mln:backends/metal`), is on by default on
 // Apple platforms (`-define:MLN_ENGINE_METAL`), and that package is empty
-// elsewhere.
+// elsewhere. The Vulkan backend, `mln:backends/vulkan`, is on by default on Linux,
+// Android and Windows and optional on macOS (`-define:MLN_ENGINE_VULKAN` with
+// `-define:MLN_GFX_SPIRV`).
 //
-// The Metal backend keeps the pipelines it compiles in a cache directory of
+// Both keep the pipelines they compile in a cache directory of
 // the user's, so that the next process doesn't compile them again.
 // `mln_gfx.set_directory` moves the directory or turns the cache off.
 //

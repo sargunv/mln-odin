@@ -3,10 +3,9 @@ package mln_engine
 // The backends that render targets draw with, each where its platform has it:
 // Metal on Apple's, and Vulkan everywhere but on Apple's phones and in the browser.
 FEATURE_METAL :: #config(MLN_ENGINE_METAL, true)
-// Off by default: a Vulkan target draws offscreen, and presents to no surface and
-// renders into no ring yet. A build with it needs the shaders' modules too
-// (`MLN_GFX_SPIRV`).
-FEATURE_VULKAN :: #config(MLN_ENGINE_VULKAN, false)
+// On by default where a target draws with it, so off on macOS, whose maps draw with
+// Metal. A build with it needs the shaders' modules too (`MLN_GFX_SPIRV`).
+FEATURE_VULKAN :: #config(MLN_ENGINE_VULKAN, ODIN_OS == .Linux || ODIN_OS == .Windows)
 
 // The style's font faces shaped in-process with `Shaper` (harfrust), the
 // default `Font_Face_Engine` (text_font_face_engine.odin).
