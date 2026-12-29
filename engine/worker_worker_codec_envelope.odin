@@ -127,6 +127,15 @@ read_job_id :: proc(bytes_: []u8) -> (id: Job_Id, rest: []u8, ok: bool) {
 	return
 }
 
+// Reads a job frame's header: its id, and the bytes it takes, which are borrowed
+// from `bytes_`.
+@(private)
+job_header :: proc(bytes_: []u8) -> (id: Job_Id, header: []u8, ok: bool) {
+	rest: []u8
+	id, rest = read_job_id(bytes_) or_return
+	return id, bytes_[:len(bytes_) - len(rest)], true
+}
+
 // Appends a reply's header: the job's id and how long its stages took.
 @(private)
 write_reply_header :: proc(bytes_: ^[dynamic]u8, id: ^Job_Id, times: ^Job_Times) {

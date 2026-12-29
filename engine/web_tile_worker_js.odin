@@ -23,6 +23,10 @@ foreign mln_js_tile_worker {
 	// the map side.
 	tile_replies_post :: proc(session: i32) -> b32 ---
 	tile_worker_pong :: proc(token: i32) ---
+	// The job whose header (`job_header`) this is runs until `tile_job_ended`. If the module
+	// panics meanwhile, it is the job that the map side is told of.
+	tile_job_began :: proc(session: i32, header: [^]u8, size: i32) ---
+	tile_job_ended :: proc() ---
 }
 
 // The tile workers of one session. It holds a `Tile_Worker_Host`, so it must not move.
@@ -118,7 +122,14 @@ mln_js_tile_worker_request :: proc "c" (
 	context = support.thread_context(support.process_allocator())
 	request := web_frame_take(bytes_, size, payloads, count)
 	if self, is_open := host_sessions[session]; is_open {
+		_, header, is_job := job_header(request.bytes[:])
+		if is_job {
+			tile_job_began(session, raw_data(header), i32(len(header)))
+		}
 		tile_worker_host_handle(&self.host, request)
+		if is_job {
+			tile_job_ended()
+		}
 	} else {
 		encoded_destroy(&request)
 	}

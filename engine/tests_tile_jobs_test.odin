@@ -1174,6 +1174,29 @@ instances_kill :: proc(self: ^Instances, instance: int) {
 	reply_sink_lost(sink, instance)
 }
 
+// Ends `instance` while it runs the oldest frame that waits for it, and reports
+// that `error` ended it in that frame's job, whose id it returns.
+@(private = "file")
+instances_kill_on_first_job :: proc(self: ^Instances, instance: int, error: string) -> Job_Id {
+	state := self.state
+	frame, waits := queue.pop_front_safe(&state.queued[instance])
+	assert(waits, "a queued job")
+	defer encoded_destroy(&frame)
+	id, header, ok := job_header(frame.bytes[:])
+	assert(ok, "a job header")
+	read, rest, is_header := read_job_id(header)
+	assert(is_header && read == id && len(rest) == 0, "the header alone has the job's id")
+	if host, live := &state.hosts[instance].?; live {
+		tile_worker_host_destroy(host)
+	}
+	state.hosts[instance] = nil
+	clear_queued(&state.queued[instance])
+	sink, has_sink := &state.sink.?
+	assert(has_sink, "a sink")
+	reply_sink_lost_on_job(sink, instance, id, error)
+	return id
+}
+
 @(private = "file")
 instances_queued :: proc(self: ^Instances, instance: int) -> int {
 	return queue.len(self.state.queued[instance])
@@ -1265,6 +1288,78 @@ tests__tile_jobs_test__a_job_whose_worker_is_lost_runs_again_on_a_new_worker :: 
 		instances_step(&instances, 0)
 		test_update(&test)
 	}
+	testing.expect(t, test_shows_layout(&test) && test_is_complete(&test))
+}
+
+// When a worker traps while it runs a tile's job, only that tile fails instead
+// of its job crashing one worker after the other, while another tile's on the
+// same lane runs again and completes on the worker that takes its place.
+@(test)
+tests__tile_jobs_test__a_worker_trap_fails_only_the_attributed_tile_and_retries_its_sibling :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	instances := instances_make(1)
+	defer instances_destroy(&instances)
+	test := test_make(instances_workers(&instances), {})
+	defer test_destroy(&test)
+	other := data_tile_id_from_zxy(1, 1, 0)
+	one_tile_add(&test.tile, other)
+	dots := tile_test_style(tile_test_layer(`{"id": "dots", "type": "circle"}`))
+	defer support.arc_release(dots)
+	params := one_tile_tile_params(&test.tile)
+	one_tile_set_style(&test.tile, dots)
+	one_tile_set_data(&test.tile, points())
+	{
+		tile, source := one_tile_begin_at(&test.tile, other)
+		defer source_tiles_end_update(source, &tile)
+		tile_update_set_style(&tile, dots, params.pixel_ratio, params.subdivision_granularity)
+		tile_update_take_data(&tile, points())
+	}
+	test_update(&test)
+	expect_queued(t, &instances, 0, 2, "both tiles wait on lane 0")
+
+	crashed, is_tile := job_id_tile(instances_kill_on_first_job(&instances, 0, "worker trapped"))
+	if !testing.expect(t, is_tile, "expected a tile job") {
+		return
+	}
+	survivor := other if crashed.id == test.tile.id else test.tile.id
+	test_update(&test)
+	testing.expect(t, instances.state.started == 2, "a worker took its place")
+	expect_queued(t, &instances, 0, 1, "only the sibling tile's job runs again")
+	testing.expect(t, !tile_has_work(one_tile_tile_at(&test.tile, crashed.id)), "the crashing tile gets no job")
+
+	instances_step(&instances, 0)
+	test_update(&test)
+	testing.expect(t, tile_contents(one_tile_tile_at(&test.tile, survivor)) != nil, "the sibling tile completed")
+	testing.expect(
+		t,
+		tile_contents(one_tile_tile_at(&test.tile, crashed.id)) == nil,
+		"the crashing tile stayed failed",
+	)
+	expect_queued(t, &instances, 0, 0, "the crashing tile's job isn't sent again")
+	errors := one_tile_errors(&test.tile, context.temp_allocator)
+	testing.expect(t, slice.equal(errors, []string{"worker trapped"}), "the tile's error")
+}
+
+// If a worker traps in a job that a newer generation has replaced, the newer
+// one still runs on the worker that takes its place.
+@(test)
+tests__tile_jobs_test__a_worker_trap_on_a_superseded_job_still_runs_the_newer_generation :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	instances := instances_make(1)
+	defer instances_destroy(&instances)
+	test := test_make(instances_workers(&instances), {})
+	defer test_destroy(&test)
+	test_load(&test, tile_test_layer(`{"id": "dots", "type": "circle"}`))
+	test_update(&test)
+	expect_queued(t, &instances, 0, 1)
+
+	// Fresh data replaces the job in flight before the worker traps.
+	one_tile_set_data(&test.tile, points())
+	instances_kill_on_first_job(&instances, 0, "stale trap")
+	test_update(&test)
+	expect_queued(t, &instances, 0, 1, "the newer generation runs on the new worker")
+	instances_step(&instances, 0)
+	test_update(&test)
 	testing.expect(t, test_shows_layout(&test) && test_is_complete(&test))
 }
 

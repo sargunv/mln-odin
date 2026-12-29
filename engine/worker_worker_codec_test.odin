@@ -2028,7 +2028,11 @@ port__worker__worker_codec__transport__thread_instances_end_when_destroyed :: pr
 		event := inbox_next(&inbox) or_break
 		defer tile_event_destroy(&event)
 		remote, is_remote := &event.(Remote_Event)
-		if !testing.expect(t, is_remote && remote.reply != nil, "a reply") {
+		is_reply := false
+		if is_remote {
+			_, is_reply = remote.payload.(Encoded)
+		}
+		if !testing.expect(t, is_reply, "a reply") {
 			continue
 		}
 		replies[remote.lane] += 1
@@ -3023,7 +3027,7 @@ port__worker__worker_codec__transport__thread_instances_replace :: proc(t: ^test
 		if !testing.expect(t, arrived && is_remote && arrival.lane == 1) {
 			return
 		}
-		reply, has_reply := &arrival.reply.?
+		reply, has_reply := &arrival.payload.(Encoded)
 		if !testing.expect(t, has_reply) {
 			return
 		}

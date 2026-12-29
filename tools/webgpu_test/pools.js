@@ -1,11 +1,12 @@
 // Draws views whose tiles tile workers lay out, in pools of several sizes and with
-// faults, each of which must give the pixels that the module draws by itself.
+// faults. Each must give the pixels that the module draws by itself, but for a tile whose job
+// panics each time, with which the still image fails.
 
 import { configureTileWorkers, ensureTileWorkers } from "../../engine/web_tile_workers.js";
 
 const VIEWS = [
   { name: "world", width: 512, height: 512, scale: 1 },
-  { name: "streets", width: 512, height: 384, scale: 2 },
+  { name: "streets", width: 512, height: 384, scale: 2, crashing: "15/17605/10749" },
 ];
 const COUNTS = [1, 4];
 // What befalls the first Web Worker of a pool, and how many start for its map then.
@@ -23,7 +24,7 @@ const FAULTS = [
 // runs a check by its name.
 export async function checkPools(module, draw, check) {
   for (const view of VIEWS) {
-    const { name, scale } = view;
+    const { name, scale, crashing } = view;
     let expected;
     await check(`draws ${name}@${scale}x on its own thread`, async () => {
       const { texels } = await drawWith(module, draw, view, { count: 0 });
@@ -48,17 +49,34 @@ export async function checkPools(module, draw, check) {
         if (workers.length !== started) throw new Error(`${workers.length} Web Workers started`);
       });
     }
+    if (!crashing) continue;
+    for (const count of [1, 3]) {
+      // The still image fails with its first tile, and the panic takes one Web Worker of the
+      // pool, not one after the other.
+      await check(`fails ${name}@${scale}x for a tile that panics ${count} tile workers`, async () => {
+        const workers = [];
+        const drawn = drawWith(module, draw, view, { count, fault: `crash:${crashing}`, workers });
+        const error = await drawn.then(
+          () => "none",
+          ({ message }) => message,
+        );
+        if (!error.includes(`tile ${crashing}`) || !error.includes("the page asked for it")) {
+          throw new Error(`its error is: ${error}`);
+        }
+        if (workers.length !== count + 1) throw new Error(`${workers.length} Web Workers started`);
+      });
+    }
   }
   configureTileWorkers(module);
 }
 
-// The texels, and the Web Workers that started, with the messages that each replied.
-async function drawWith(module, draw, view, { count, fault, ensure }) {
-  const workers = [];
+// The texels, and the Web Workers that started, with the messages that each replied, which
+// are added to `workers`.
+async function drawWith(module, draw, view, { count, fault, ensure, workers = [] }) {
   configureTileWorkers(module, {
     count,
     spawn() {
-      const faulty = fault !== undefined && workers.length === 0;
+      const faulty = fault !== undefined && (workers.length === 0 || fault.startsWith("crash:"));
       const url = new URL(faulty && fault === "missing" ? "none.js" : "tile-worker.js", import.meta.url);
       if (faulty) url.hash = fault;
       const worker = new Worker(url, { type: "module" });

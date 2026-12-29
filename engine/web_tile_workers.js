@@ -7,8 +7,8 @@
 // dataCacheBytes }`, sends its jobs as `[session, frame]`, ends it with
 // `[session, null]`, and asks whether the Web Worker is alive with `{ ping }`. A Web
 // Worker answers with `[session, [frame, ...]]` and `{ pong }`. One whose module panicked
-// sends `{ fatal }`, and one whose module didn't start `{ setupError }`, and nothing after
-// that.
+// sends `{ fatal }`, with the `job` that it panicked in, if one ran, and one whose module
+// didn't start `{ setupError }`, and nothing after that.
 //
 // A frame is an array: a `Uint8Array` of its bytes, then its payloads, each a
 // `Uint8Array` or an `ImageBitmap`, all transferred. A message of another shape, or one
@@ -43,6 +43,10 @@ export function ensureTileWorkers(module, timeout = 500) {
   return poolOf(module).ensure(timeout);
 }
 
+// What `tile_job_began` told of the job that runs in this Web Worker: its `session` and its
+// `header`. A panic leaves it here.
+let job;
+
 // Runs tile workers in this Web Worker. `start(compiled)` resolves to the `Module` of the
 // `WebAssembly.Module` that the map runs, and `serve(module, session, dataCacheBytes)`
 // calls the export of its that calls `web_tile_worker_serve`.
@@ -57,7 +61,7 @@ export function serveTileWorkers(start, serve) {
     queue.length = 0;
     postMessage(message);
   };
-  const fatal = (error) => end({ fatal: globalThis.mlnPanic ?? String(error) });
+  const fatal = (error) => end({ fatal: globalThis.mlnPanic ?? String(error), job });
 
   const handle = (data) => {
     if (dead) return;
@@ -158,6 +162,8 @@ export function tileWorkerImports(module) {
       return 0;
     },
     tile_worker_pong: (token) => globalThis.postMessage({ pong: token }),
+    tile_job_began: (session, header, size) => (job = { session, header: module.bytes(header, size).slice() }),
+    tile_job_ended: () => (job = undefined),
   };
 }
 
@@ -184,7 +190,7 @@ class TileWorkers {
       });
     listen("message", ({ data }) => this.#receive(handle, entry, data));
     // The script didn't load: errors in it are its own to report.
-    listen("error", (event) => this.#fail(handle, entry, event.message || "its script didn't load", true));
+    listen("error", (event) => this.#fail(handle, entry, { message: event.message || "its script didn't load", atStart: true }));
     this.#watch();
   }
 
@@ -200,7 +206,7 @@ class TileWorkers {
     const entry = this.workers.get(handle);
     entry.worker.postMessage({ session, compiled: this.#module.compiled, dataCacheBytes });
     // One that ended before says so again, once this call into the module is over.
-    if (entry.end) queueMicrotask(() => this.#fail(handle, entry, entry.end.message, entry.end.atStart));
+    if (entry.end) queueMicrotask(() => this.#fail(handle, entry, entry.end));
   }
 
   #receive(handle, entry, data) {
@@ -214,14 +220,19 @@ class TileWorkers {
         this.#module.exports.mln_js_tile_worker_reply(handle, session, ...put(this.#module, frame));
       }
     } else if ("pong" in data) entry.pings.get(data.pong)?.(true);
-    else if ("setupError" in data) this.#fail(handle, entry, data.setupError, true);
-    else if ("fatal" in data) this.#fail(handle, entry, data.fatal, false);
+    else if ("setupError" in data) this.#fail(handle, entry, { message: data.setupError, atStart: true });
+    else if ("fatal" in data) this.#fail(handle, entry, { message: data.fatal, atStart: false, job: data.job });
   }
 
-  #fail(handle, entry, message, atStart) {
-    entry.end = { message, atStart };
-    if (this.#module.panicked || this.workers.get(handle) !== entry) return;
-    this.#module.exports.mln_js_tile_worker_failed(handle, this.#module.putText(message), atStart);
+  // `end` says how the Web Worker ended: its `message`, whether that was `atStart`, before
+  // its module ran, and the `job` that it ran.
+  #fail(handle, entry, end) {
+    entry.end = end;
+    const module = this.#module;
+    if (module.panicked || this.workers.get(handle) !== entry) return;
+    const { session, header } = end.job ?? { session: 0, header: new Uint8Array(0) };
+    const message = module.putText(end.message);
+    module.exports.mln_js_tile_worker_failed(handle, message, end.atStart, session, module.put(header), header.length);
   }
 
   // Calls that come while one runs share it.

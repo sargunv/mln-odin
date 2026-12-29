@@ -19,7 +19,9 @@ import mln_wire "mln:wire"
 // An instance is lost when it reports its own death (a Web Worker's `error`
 // event) or sends a frame whose header can't be read. Its lane's tables then
 // start afresh on both sides, with a new instance in its place if the
-// `Worker_Instances` can make one, and its tiles submit their jobs again.
+// `Worker_Instances` can make one, and its tiles submit their jobs again. The
+// job that it died of, if that is known, fails instead, as it would be the end
+// of the next instance too.
 //
 // In the browser each instance is a Web Worker with its own wasm instance
 // and memory. `Thread_Worker_Instances` runs the instances on threads of this
@@ -109,16 +111,26 @@ reply_sink_send :: proc(self: ^Reply_Sink, instance: int, reply: Encoded) {
 
 // Reports that instance `instance` is gone, with every job it had.
 reply_sink_lost :: proc(self: ^Reply_Sink, instance: int) {
-	reply_sink_deliver(self, instance, nil)
+	reply_sink_deliver(self, instance, Remote_Lost{})
 }
 
-// Takes ownership of `reply`; nil reports the loss.
+// Reports that instance `instance` died of `error` while it ran `job`. That job
+// fails, unless a newer one took its place, and every other job of the instance
+// runs again on the one that takes its place.
+@(private)
+reply_sink_lost_on_job :: proc(self: ^Reply_Sink, instance: int, job: Job_Id, error: string) {
+	result := job_result_failed(mln_style.error_failed(error), support.process_allocator())
+	reply_sink_deliver(self, instance, Remote_Failure{job = job, body = reply_body_result(result)})
+	reply_sink_lost(self, instance)
+}
+
+// Takes ownership of `payload`.
 @(private = "file")
-reply_sink_deliver :: proc(self: ^Reply_Sink, instance: int, reply: Maybe(Encoded)) {
+reply_sink_deliver :: proc(self: ^Reply_Sink, instance: int, payload: Remote_Payload) {
 	event := Remote_Event {
-		origin = support.arc_clone(self.origin),
-		lane   = Tile_Workers_Lane(instance),
-		reply  = reply,
+		origin  = support.arc_clone(self.origin),
+		lane    = Tile_Workers_Lane(instance),
+		payload = payload,
 	}
 	inbox_sender_send(&self.inbox, event)
 }
@@ -132,20 +144,42 @@ Origin :: struct {
 	using arc: support.Arc,
 }
 
-// What a worker instance sent its `Remote_Workers`: a reply, or nil when the
-// instance is lost. Free it with `remote_event_destroy`. Crosses threads.
+// What a worker instance sent its `Remote_Workers`. Free it with
+// `remote_event_destroy`. Crosses threads.
 @(private)
 Remote_Event :: struct {
-	origin: ^Origin, // Strong.
-	lane:   Tile_Workers_Lane,
-	reply:  Maybe(Encoded), // Owned.
+	origin:  ^Origin, // Strong.
+	lane:    Tile_Workers_Lane,
+	payload: Remote_Payload, // Owned.
 }
+
+@(private)
+Remote_Payload :: union #no_nil {
+	Encoded, // A reply.
+	Remote_Failure,
+	Remote_Lost,
+}
+
+// The job that the instance died of.
+@(private)
+Remote_Failure :: struct {
+	job:  Job_Id,
+	body: Reply_Body, // Owned. A `Job_Result_Failed`.
+}
+
+// The instance is gone, with every job it had.
+@(private)
+Remote_Lost :: struct {}
 
 @(private)
 remote_event_destroy :: proc(self: ^Remote_Event) {
 	support.arc_release(self.origin)
-	if reply, ok := &self.reply.?; ok {
-		encoded_destroy(reply)
+	switch &payload in self.payload {
+	case Encoded:
+		encoded_destroy(&payload)
+	case Remote_Failure:
+		reply_body_destroy(&payload.body)
+	case Remote_Lost:
 	}
 	self^ = {}
 }
@@ -409,16 +443,28 @@ remote_workers_receive :: proc(self: ^Tile_Workers, event: Remote_Event) -> (mad
 		return {}, false
 	}
 	lane := event.lane
-	reply, has_reply := event.reply.?
-	if !has_reply {
+	switch &payload in event.payload {
+	case Encoded:
+		id, times, body, read := read_reply_header(payload.bytes[:])
+		if !read {
+			return remote_workers_lose(workers, lane)
+		}
+		reply := payload
+		payload = {}
+		return remote_workers_job_reply(workers, lane, id, times, reply, len(reply.bytes) - len(body))
+	case Remote_Failure:
+		remote := remote_workers_lane(workers, lane)
+		if remote == nil || payload.job not_in remote.in_flight {
+			return {}, false
+		}
+		delete_key(&remote.in_flight, payload.job)
+		body := payload.body
+		payload.body = {}
+		return Tile_Event_Reply{lane = lane, id = payload.job, body = body}, true
+	case Remote_Lost:
 		return remote_workers_lose(workers, lane)
 	}
-	id, times, body, read := read_reply_header(reply.bytes[:])
-	if !read {
-		return remote_workers_lose(workers, lane)
-	}
-	event.reply = nil
-	return remote_workers_job_reply(workers, lane, id, times, reply, len(reply.bytes) - len(body))
+	return {}, false
 }
 
 @(private = "file")

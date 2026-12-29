@@ -1,6 +1,7 @@
 package mln_engine// lint: os-token (only a browser has Web Workers)
 
 import "base:runtime"
+import "core:strings"
 
 import "mln:support"
 import web "mln:sys/web"
@@ -13,7 +14,7 @@ import web "mln:sys/web"
 // session of its own with every Web Worker, so that each has its own shared tables and
 // data cache there. A Web Worker whose module panicked is lost, as is one that sends what
 // can't be read, or that a request can't be posted to: its jobs run again on the one that
-// takes its place.
+// takes its place, except for the job that the module panicked in, which fails.
 
 foreign import mln_js_tile_workers "mln_web"
 
@@ -281,6 +282,15 @@ worker_session_lose :: proc(self: ^Worker_Session) {
 	}
 }
 
+// Reports the instance lost as it ran `job`, which `error` ended.
+@(private = "file")
+worker_session_lose_on_job :: proc(self: ^Worker_Session, job: Job_Id, error: string) {
+	if !self.lost {
+		self.lost = true
+		reply_sink_lost_on_job(self.replies, self.instance, job, error)
+	}
+}
+
 @(private = "file", rodata)
 session_instances_vtable := Worker_Instances_VTable {
 	count   = session_instances_count,
@@ -406,24 +416,51 @@ mln_js_tile_worker_reply :: proc "c" (
 	reply_sink_send(session.replies, session.instance, reply)
 }
 
-// The Web Worker ended by itself, with `message`, which it takes ownership of: if
-// `at_start`, before its module ran, and otherwise as the module panicked.
+// The Web Worker ended by itself, with `message`: if `at_start`, before its module ran,
+// and otherwise as the module panicked. `header` is what `tile_job_began` had for the job of
+// `job_session` that it panicked in, and has no bytes if it ran none. Takes ownership of
+// `message` and `header`.
 @(export, private = "file")
-mln_js_tile_worker_failed :: proc "c" (worker: ^Worker_Handle, message: cstring, at_start: b32) {
+mln_js_tile_worker_failed :: proc "c" (
+	worker: ^Worker_Handle,
+	message: cstring,
+	at_start: b32,
+	job_session: i32,
+	header: [^]u8,
+	header_size: i32,
+) {
 	context = support.thread_context(support.process_allocator())
 	error, _ := support.js_text_take(message)
 	defer delete(error)
+	header_bytes := support.js_bytes_take(header, header_size)
+	defer delete(header_bytes)
+	job, rest, has_job := read_job_id(header_bytes[:])
+	has_job &&= len(rest) == 0
+	detail := error
+	if tile, is_tile := job_id_tile(job); has_job && is_tile {
+		b := strings.builder_make(context.temp_allocator)
+		strings.write_string(&b, "tile ")
+		data_tile_id_format(&b, tile.id)
+		strings.write_string(&b, ": ")
+		strings.write_string(&b, error)
+		detail = strings.to_string(b)
+	}
 	support.log_event(
 		.Error,
 		LOG_TARGET_GENERAL,
 		"A tile worker failed",
 		{"instance", u64(worker.instance)},
-		{"error", error},
+		{"error", detail},
 	)
-	for _, session in worker.sessions {
+	for id, session in worker.sessions {
 		session.replaceable = !at_start
+		if has_job && id == job_session {
+			worker_session_lose_on_job(session, job, detail)
+		} else {
+			worker_session_lose(session)
+		}
 	}
-	worker_handle_lose_sessions(worker)
+	free_all(context.temp_allocator)
 }
 
 @(export, private = "file")
