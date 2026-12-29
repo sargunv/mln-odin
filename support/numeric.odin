@@ -57,24 +57,27 @@ when ODIN_ARCH == .wasm32 || ODIN_ARCH == .wasm64p32 {
 	}
 }
 
+@(private = "file", default_calling_convention = "none")
+foreign _ {
+	@(link_name = "llvm.fptosi.sat.i64.f64")
+	saturating_i64 :: proc(x: f64) -> i64 ---
+	@(link_name = "llvm.fptoui.sat.i64.f64")
+	saturating_u64 :: proc(x: f64) -> u64 ---
+}
+
 // The integer `x`, truncated toward zero, or the bound of `T` that it is past;
 // 0 for NaN. An Odin conversion of a float that doesn't fit is undefined.
 @(require_results)
 saturating_cast :: proc "contextless" ($T: typeid, x: $F) -> T where intrinsics.type_is_integer(T),
+	size_of(T) <= size_of(i64),
 	intrinsics.type_is_float(F) {
-	if x != x {
-		return 0
+	when size_of(T) < size_of(i64) {
+		return T(clamp(saturating_i64(f64(x)), i64(min(T)), i64(max(T))))
+	} else when intrinsics.type_is_unsigned(T) {
+		return T(saturating_u64(f64(x)))
+	} else {
+		return T(saturating_i64(f64(x)))
 	}
-	// `F(min(T))` is exact (zero or a negative power of two); `F(max(T))`
-	// rounds up to a power of two, so the comparison catches every float
-	// that does not fit.
-	if x <= F(min(T)) {
-		return min(T)
-	}
-	if x >= F(max(T)) {
-		return max(T)
-	}
-	return T(x)
 }
 
 // The product, or the bound of `T` on the side the true product lies
@@ -161,6 +164,9 @@ clamp_nan :: proc "contextless" (x, lo, hi: $F) -> F where intrinsics.type_is_fl
 // `0.0`. The builtin `max` agrees except on a signaling NaN (only ever made
 // from raw bits, such as a tile's float field): at run time it returns NaN, and
 // constant folding may return the other operand.
+//
+// Not LLVM's `maximumnum`: its optimizer makes infinity of the least of some
+// numbers that a loop finds starting from infinity.
 @(require_results)
 max_num :: proc "contextless" (x, y: $F) -> F where intrinsics.type_is_float(F) {
 	if x != x {
