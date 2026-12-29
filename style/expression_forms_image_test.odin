@@ -216,9 +216,9 @@ port__expression__forms__format_section_override__a_section_goes_before_the_defa
 			zoom = 0,
 		}
 		for with_section in ([]bool{false, true}) {
-			section := Expression_Value(object_type_make())
+			section := expression_value_from_object(object_type_make())
 			defer expression_value_destroy(&section)
-			sorted_map_insert(&section.(Object_Type), strings.clone("other"), Expression_Value(COLOR_BLACK))
+			sorted_map_insert(section.(^Object_Type), strings.clone("other"), Expression_Value(COLOR_BLACK))
 			if with_section {
 				cx.formatted_section = &section
 			}
@@ -231,13 +231,13 @@ port__expression__forms__format_section_override__a_section_goes_before_the_defa
 			testing.expectf(t, err == nil && color == (COLOR_GREEN if i > 2 else expected), "%d: %v", i, color)
 		}
 		name := expr_as_format_section_override(&e.expr).property_name
-		section := Expression_Value(object_type_make())
+		section := expression_value_from_object(object_type_make())
 		defer expression_value_destroy(&section)
-		sorted_map_insert(&section.(Object_Type), strings.clone(name), Expression_Value(COLOR_BLACK))
+		sorted_map_insert(section.(^Object_Type), strings.clone(name), Expression_Value(COLOR_BLACK))
 		cx.formatted_section = &section
 		color, err := expr_eval_color(&read.expr, &cx)
 		testing.expectf(t, err == nil && color == COLOR_BLACK, "%d: %v", i, color)
-		hit, _ := sorted_map_get(&section.(Object_Type), name)
+		hit, _ := sorted_map_get(section.(^Object_Type), name)
 		hit^ = true
 		_, err = expr_eval_color(&read.expr, &cx)
 		testing.expect_value(

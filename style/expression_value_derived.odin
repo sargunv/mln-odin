@@ -49,9 +49,9 @@ expression_value_write :: proc(self: ^Expression_Value, w: ^mln_wire.Writer) {
 		for &item0 in v {
 			expression_value_write(&item0, w)
 		}
-	case Object_Type:
+	case ^Object_Type:
 		mln_wire.write_tag(w, 14)
-		sorted_map_write(&v, w)
+		sorted_map_write(v, w)
 	}
 }
 
@@ -144,11 +144,9 @@ expression_value_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok:
 				}
 			}
 		case 14:
-			variant: Object_Type
+			variant := new(Object_Type)
 			value = variant
-			if v, is := &value.(Object_Type); is {
-				v^ = sorted_map_read(type_of(v^), r) or_break read
-			}
+			variant^ = sorted_map_read(type_of(variant^), r) or_break read
 		case:
 			mln_wire.reader_fail_tag(r)
 			break read

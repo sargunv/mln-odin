@@ -216,7 +216,7 @@ value_to_arg :: proc(val: mln_style.Expression_Value) -> mln_plugin.Expr_Arg {
 		return mln_plugin.Expr_Arg_Null{}
 	case [dynamic]mln_style.Expression_Value, mln_style.Number_Array, mln_style.Color_Array:
 		return mln_plugin.Expr_Arg_Array_Json(value_to_json(&val))
-	case mln_style.Object_Type:
+	case ^mln_style.Object_Type:
 		return mln_plugin.Expr_Arg_Object_Json(value_to_json(&val))
 	}
 	json_ := value_to_json(&val)
@@ -301,14 +301,13 @@ json_to_value :: proc(
 		for &member in json_value {
 			converted, member_err := json_to_value(&member.value, allocator)
 			if member_err != nil {
-				value = out
-				mln_style.expression_value_destroy(&value, allocator)
+				mln_style.sorted_map_destroy(&out)
 				return {}, member_err
 			}
 			// `from_str` keeps one member per key, so none replaces another.
 			_, _ = mln_style.sorted_map_insert(&out, strings.clone(member.key, allocator), converted)
 		}
-		value = out
+		value = mln_style.expression_value_from_object(out, allocator)
 	}
 	return value, nil
 }

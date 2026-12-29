@@ -188,7 +188,7 @@ format_section_override_eval_color :: proc(
 	err: Evaluation_Error,
 ) {
 	if context_.formatted_section != nil {
-		if section, ok := &context_.formatted_section.(Object_Type); ok {
+		if section, ok := context_.formatted_section.(^Object_Type); ok {
 			if hit, found := sorted_map_get(section, self.property_name); found {
 				return output_from_value(
 					Color,

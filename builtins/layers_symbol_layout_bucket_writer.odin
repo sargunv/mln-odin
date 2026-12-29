@@ -7,13 +7,12 @@ import mln_engine "mln:engine"
 import mln_style "mln:style"
 import "mln:support"
 
-// Returns memory from `allocator`; free it with
-// `mln_style.expression_value_destroy`.
+// Returns memory from `allocator`; free it with `mln_style.sorted_map_destroy`.
 @(private = "file", require_results)
-section_options_to_value :: proc(
+section_options_to_object :: proc(
 	section: ^mln_engine.Section,
 	allocator := context.allocator,
-) -> mln_style.Expression_Value {
+) -> mln_style.Object_Type {
 	result := mln_style.object_type_make(allocator)
 	// TODO: Data driven properties that can be overridden on per section
 	// basis. TextOpacity TextHaloColor TextHaloWidth TextHaloBlur
@@ -120,13 +119,9 @@ Text_Writer :: struct {
 // `section`, or without one (nil).
 @(private = "file")
 text_writer_populate_section :: proc(self: ^Text_Writer, section: ^mln_engine.Section, length: int) {
-	value: mln_style.Expression_Value
-	if section != nil {
-		value = section_options_to_value(section)
-	} else {
-		value = mln_style.object_type_make()
-	}
-	defer mln_style.expression_value_destroy(&value)
+	object := section_options_to_object(section) if section != nil else mln_style.object_type_make()
+	defer mln_style.sorted_map_destroy(&object)
+	value := mln_style.Expression_Value(&object)
 	positions: mln_engine.Image_Positions
 	cx := mln_engine.Populate_Context {
 		feature           = &self.feature.geometry_tile_feature,

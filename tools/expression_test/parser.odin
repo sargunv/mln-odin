@@ -902,9 +902,9 @@ expression_value_to_value :: proc(
 			append(&array, mln_style.to_feature_value(&item, allocator))
 		}
 		return array
-	case mln_style.Object_Type:
+	case ^mln_style.Object_Type:
 		object := value_object_make(allocator)
-		it := mln_style.sorted_map_iter(&v)
+		it := mln_style.sorted_map_iter(v)
 		for key, member in mln_style.sorted_map_iter_next(&it) {
 			value_object_set(&object, key, mln_style.to_feature_value(member, allocator))
 		}

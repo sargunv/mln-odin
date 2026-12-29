@@ -47,11 +47,13 @@ expression__value__tests__to_string_formats_numbers_as_javascript :: proc(t: ^te
 	array: Expression_Value = slice.clone_to_dynamic([]Expression_Value{n(1.0), n(0.5), n(1e10), n(math.inf_f64(1))})
 	defer expression_value_destroy(&array)
 	testing.expect_value(t, to_string(array), "[1,0.5,10000000000,null]")
-	object: Expression_Value = sorted_map_from_slices(
-		[]string{strings.clone("a\n")},
-		[]Expression_Value{n(math.copy_sign(0.0, -1.0))}, // -0.0, which a constant would fold to 0.0
-		destroy_string,
-		destroy_value,
+	object := expression_value_from_object(
+		sorted_map_from_slices(
+			[]string{strings.clone("a\n")},
+			[]Expression_Value{n(math.copy_sign(0.0, -1.0))}, // -0.0, which a constant would fold to 0.0
+			destroy_string,
+			destroy_value,
+		),
 	)
 	defer expression_value_destroy(&object)
 	testing.expect_value(t, to_string(object), `{"a\n":0}`)
@@ -98,7 +100,7 @@ golden_values :: proc() -> []Expression_Value {
 	object := object_type_make()
 	sorted_map_insert(&object, strings.clone("b"), 1.0)
 	sorted_map_insert(&object, strings.clone("a"), Expression_Value_Null{})
-	append(&values, object)
+	append(&values, expression_value_from_object(object))
 
 	font_stack := make([dynamic]string)
 	append(&font_stack, strings.clone("Noto Sans"), strings.clone("Arial"))
@@ -312,7 +314,7 @@ port__expression__value__an_object_crosses_the_wire :: proc(t: ^testing.T) {
 	testkit.begin(t)
 	object := object_type_make()
 	sorted_map_insert(&object, strings.clone("a"), strings.clone("x"))
-	value: Expression_Value = object
+	value := expression_value_from_object(object)
 	defer expression_value_destroy(&value)
 	w := mln_wire.writer_make()
 	expression_value_write(&value, &w)

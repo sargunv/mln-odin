@@ -448,7 +448,7 @@ port__layer__paint_property_binder__a_section_overrides_its_color :: proc(t: ^te
 	section := mln_style.sorted_map_make(string, mln_style.Expression_Value, nil, nil)
 	defer mln_style.sorted_map_destroy(&section)
 	mln_style.sorted_map_insert(&section, "text-color", blue)
-	cx.section = section
+	cx.section = &section
 	populate({base}, &buffer, &cx, 1, 2, f64(1))
 	expect_floats(t, &buffer, {65280, 255, 0, 0, 0, 65535, 0, 0})
 }

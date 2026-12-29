@@ -78,11 +78,13 @@ tests__text_color_overrides__a_section_overrides_the_layers_text_color :: proc(t
 	testkit.begin(t)
 	red_feature := stub_geometry_tile_feature_make(property_map({{"color", Feature_Value("red")}}))
 	defer stub_geometry_tile_feature_destroy(&red_feature)
-	blue_section: Expression_Value = sorted_map_from_slices(
-		[]string{strings.clone("text-color")},
-		[]Expression_Value{COLOR_BLUE},
-		destroy_string,
-		destroy_expression_value,
+	blue_section := expression_value_from_object(
+		sorted_map_from_slices(
+			[]string{strings.clone("text-color")},
+			[]Expression_Value{COLOR_BLUE},
+			destroy_string,
+			destroy_expression_value,
+		),
 	)
 	defer expression_value_destroy(&blue_section)
 	plain := Evaluation_Context {

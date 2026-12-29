@@ -276,7 +276,7 @@ feature_value_eq :: proc(value: Maybe(Value_Ref), other: ^Expression_Value) -> b
 			return expression_value_equal(&converted, other)
 		}
 	case ^Value_Object:
-		if _, same := other^.(Object_Type); same {
+		if _, same := other^.(^Object_Type); same {
 			converted := from_feature_value_ref(ref, context.temp_allocator)
 			return expression_value_equal(&converted, other)
 		}
@@ -333,7 +333,7 @@ value_type_name :: proc(value: ^Expression_Value) -> string {
 		return "projectionDefinition"
 	case Variable_Anchor_Offset_Collection:
 		return "variableAnchorOffsetCollection"
-	case Object_Type:
+	case ^Object_Type:
 		return "object"
 	case Locale_Collator:
 		return "collator"
@@ -638,7 +638,7 @@ has_object :: proc(args: []Expr, cx: ^Evaluation_Context) -> (value: bool, err: 
 	key := expr_eval_str(&args[0], cx) or_return
 	object := expr_evaluate_ref(&args[1], cx) or_return
 	defer expr_evaluate_ref_destroy(&args[1], &object)
-	members, ok := &object.(Object_Type)
+	members, ok := object.(^Object_Type)
 	if !ok {
 		expected := Type(Type_Object{})
 		return false, evaluation_error_type_mismatch(&expected, &object)
@@ -874,7 +874,7 @@ get_object :: proc(
 		object = &evaluated
 	}
 	defer expression_value_destroy(&evaluated, allocator)
-	members, ok := &object.(Object_Type)
+	members, ok := object.(^Object_Type)
 	if !ok {
 		expected := Type(Type_Object{})
 		return {}, evaluation_error_type_mismatch(&expected, object)
@@ -900,7 +900,7 @@ properties :: proc(
 	for k, v in sorted_map_iter_next(&it) {
 		sorted_map_insert(&result, strings.clone(k, allocator), from_feature_value(v, allocator))
 	}
-	return result, nil
+	return expression_value_from_object(result, allocator), nil
 }
 
 @(private = "file")

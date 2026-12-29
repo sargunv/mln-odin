@@ -64,8 +64,8 @@ each_shared :: proc(
 		for &item in x {
 			each_shared(&item, allocator, visit)
 		}
-	case Object_Type:
-		for &member in sorted_map_values(&x) {
+	case ^Object_Type:
+		for &member in sorted_map_values(x) {
 			each_shared(&member, allocator, visit)
 		}
 	}
@@ -105,7 +105,7 @@ parse_value :: proc(
 			// A key given twice keeps its first value.
 			entry_or_insert(sorted_map_entry(&object, strings.clone(k, allocator)), member_value)
 		}
-		return object, true
+		return expression_value_from_object(object, allocator), true
 	}
 
 	if convertible_is_array(value) {

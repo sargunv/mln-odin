@@ -31,7 +31,7 @@ Expression_Value :: union #no_nil {
 	Padding,
 	Projection_Definition,
 	[dynamic]Expression_Value,
-	Object_Type,
+	^Object_Type, // Owned. Never nil. A box, as each value has the size of the largest variant.
 }
 Expression_Value_Null :: struct {}
 
@@ -62,6 +62,13 @@ object_type_destroy_key :: proc(key: ^string) {
 @(private = "file")
 object_type_destroy_value :: proc(value: ^Expression_Value) {
 	expression_value_destroy(value)
+}
+
+// The value of `object`, which it takes ownership of and whose memory came from
+// `allocator`. Free it with `expression_value_destroy`.
+@(require_results)
+expression_value_from_object :: proc(object: Object_Type, allocator := context.allocator) -> Expression_Value {
+	return new_clone(object, allocator)
 }
 
 // A deep copy. It has the drop procs that `object_type_make` sets, which an
@@ -124,8 +131,8 @@ expression_value_clone :: proc(v: ^Expression_Value, allocator := context.alloca
 			append(&items, expression_value_clone(&item, allocator))
 		}
 		return items
-	case Object_Type:
-		return object_type_clone(&x, allocator)
+	case ^Object_Type:
+		return expression_value_from_object(object_type_clone(x, allocator), allocator)
 	}
 	return {}
 }
@@ -152,8 +159,9 @@ expression_value_destroy :: proc(v: ^Expression_Value, allocator := context.allo
 		projection_definition_destroy(&x)
 	case [dynamic]Expression_Value:
 		support.destroy_list(&x, expression_value_destroy, allocator)
-	case Object_Type:
-		object_type_destroy(&x, allocator)
+	case ^Object_Type:
+		object_type_destroy(x, allocator)
+		free(x, allocator)
 	}
 	v^ = {}
 }
@@ -210,9 +218,9 @@ expression_value_equal :: proc(a, b: ^Expression_Value) -> bool {
 			expression_value_equal(&item, &y[i]) or_return
 		}
 		return true
-	case Object_Type:
-		y, ok := &b.(Object_Type)
-		return ok && sorted_map_equal(&x, y, expression_value_equal)
+	case ^Object_Type:
+		y, ok := b.(^Object_Type)
+		return ok && sorted_map_equal(x, y, expression_value_equal)
 	}
 	return false
 }
@@ -289,9 +297,9 @@ expression_value_debug_format :: proc(b: ^strings.Builder, v: ^Expression_Value)
 		strings.write_string(b, "Array(")
 		write_list_debug(b, x[:], write_value_debug)
 		strings.write_string(b, ")")
-	case Object_Type:
+	case ^Object_Type:
 		strings.write_string(b, "Object({")
-		it := sorted_map_iter(&x)
+		it := sorted_map_iter(x)
 		for key, member in sorted_map_iter_next(&it) {
 			if it.index > 1 {
 				strings.write_string(b, ", ")
@@ -453,7 +461,7 @@ expression_value_variant_index :: proc(value: ^Expression_Value) -> u64 {
 		return 12
 	case [dynamic]Expression_Value:
 		return 13
-	case Object_Type:
+	case ^Object_Type:
 		return 14
 	}
 	return 0
@@ -513,7 +521,7 @@ type_of_ :: proc(value: ^Expression_Value, allocator := context.allocator) -> Ty
 		return Type_Image{}
 	case Expression_Value_Null:
 		return Type_Null{}
-	case Object_Type:
+	case ^Object_Type:
 		return Type_Object{}
 	case [dynamic]Expression_Value:
 		item_type: Maybe(Type)
@@ -623,9 +631,9 @@ to_json :: proc(value: ^Expression_Value, allocator := context.allocator) -> ser
 			append(&array, to_json(&item, allocator))
 		}
 		return array
-	case Object_Type:
-		object := make(serde_json.Object, 0, sorted_map_len(&x), allocator)
-		it := sorted_map_iter(&x)
+	case ^Object_Type:
+		object := make(serde_json.Object, 0, sorted_map_len(x), allocator)
+		it := sorted_map_iter(x)
 		for k, v in sorted_map_iter_next(&it) {
 			// The map has each key once, so no member replaces another.
 			append(&object, serde_json.Member{strings.clone(k, allocator), to_json(v, allocator)})
@@ -678,7 +686,7 @@ from_feature_value_ref :: proc(value: Value_Ref, allocator := context.allocator)
 		for key, member in sorted_map_iter_next(&it) {
 			sorted_map_insert(&object, strings.clone(key, allocator), from_feature_value(member, allocator))
 		}
-		return object
+		return expression_value_from_object(object, allocator)
 	case string:
 		return strings.clone(v, allocator)
 	case bool:
@@ -787,9 +795,9 @@ to_feature_value :: proc(value: ^Expression_Value, allocator := context.allocato
 			append(&items, to_feature_value(&item, allocator))
 		}
 		return items
-	case Object_Type:
+	case ^Object_Type:
 		object := value_object_make(allocator)
-		it := sorted_map_iter(&x)
+		it := sorted_map_iter(x)
 		for k, v in sorted_map_iter_next(&it) {
 			sorted_map_insert(&object, strings.clone(k, allocator), to_feature_value(v, allocator))
 		}
@@ -1677,7 +1685,7 @@ object_type_evaluate :: proc(
 
 // impl(ValueConverter)
 object_type_to_expression_value :: proc(self: ^Object_Type, allocator := context.allocator) -> Expression_Value {
-	return object_type_clone(self, allocator)
+	return expression_value_from_object(object_type_clone(self, allocator), allocator)
 }
 
 // impl(ValueConverter)
@@ -1690,8 +1698,8 @@ object_type_from_expression_value :: proc(
 	ok: bool,
 ) where T ==
 	Object_Type {
-	v := value.(Object_Type) or_return
-	return object_type_clone(&v, allocator), true
+	v := value.(^Object_Type) or_return
+	return object_type_clone(v, allocator), true
 }
 
 // Lists.
