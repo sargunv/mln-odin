@@ -130,3 +130,30 @@ FD :: posix.FD
 fd_close :: proc(fd: FD) {
 	posix.close(fd)
 }
+
+// Which file a descriptor is of: the same for each descriptor of one file.
+FD_Identity :: struct {
+	device: u64,
+	inode:  u64,
+}
+
+// Another descriptor of the same open file, which the caller closes with `fd_close`
+// and a process that this one starts doesn't inherit.
+@(require_results)
+fd_clone :: proc(fd: FD) -> (clone: FD, err: Errno) {
+	clone = FD(posix.fcntl(fd, .DUPFD_CLOEXEC, 3))
+	if clone < 0 {
+		return -1, last_errno()
+	}
+	return clone, NO_ERROR
+}
+
+// Which file `fd` is a descriptor of.
+@(require_results)
+fd_identity :: proc(fd: FD) -> (identity: FD_Identity, err: Errno) {
+	status: posix.stat_t
+	if posix.fstat(fd, &status) != .OK {
+		return {}, last_errno()
+	}
+	return {device = u64(status.st_dev), inode = u64(status.st_ino)}, NO_ERROR
+}

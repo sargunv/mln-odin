@@ -58,10 +58,9 @@ export_layout_format :: proc(self: Export_Layout) -> vk.Format {
 	return .UNDEFINED
 }
 
-// The modifiers of `format` that the device renders into and samples, in at most
-// as many memory planes as a dmabuf has. Temp-allocated.
-@(private = "file")
-device_modifiers :: proc(device: ^Device, format: vk.Format) -> []vk.DrmFormatModifierPropertiesEXT {
+// Every modifier that the device has for images of `format`. Temp-allocated.
+@(private)
+device_format_modifiers :: proc(device: ^Device, format: vk.Format) -> []vk.DrmFormatModifierPropertiesEXT {
 	instance, physical_device := &device.shared.instance, device.shared.physical_device
 	list := vk.DrmFormatModifierPropertiesListEXT {
 		sType = .DRM_FORMAT_MODIFIER_PROPERTIES_LIST_EXT,
@@ -74,8 +73,16 @@ device_modifiers :: proc(device: ^Device, format: vk.Format) -> []vk.DrmFormatMo
 	modifiers := make([]vk.DrmFormatModifierPropertiesEXT, int(list.drmFormatModifierCount), context.temp_allocator)
 	list.pDrmFormatModifierProperties = raw_data(modifiers)
 	instance.GetPhysicalDeviceFormatProperties2(physical_device, format, &properties)
+	return modifiers[:list.drmFormatModifierCount]
+}
+
+// The modifiers of `format` that the device renders into and samples, in at most
+// as many memory planes as a dmabuf has. Temp-allocated.
+@(private = "file")
+device_modifiers :: proc(device: ^Device, format: vk.Format) -> []vk.DrmFormatModifierPropertiesEXT {
+	modifiers := device_format_modifiers(device, format)
 	kept := 0
-	for modifier in modifiers[:list.drmFormatModifierCount] {
+	for modifier in modifiers {
 		planes := modifier.drmFormatModifierPlaneCount
 		if planes >= 1 &&
 		   planes <= mln_gfx.DMA_BUF_MAX_PLANES &&
