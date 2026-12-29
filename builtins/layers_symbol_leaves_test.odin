@@ -799,43 +799,38 @@ port__layers__symbol__leaves__a_reload_shows_once :: proc(t: ^testing.T) {
 	testing.expect(t, just_reloaded_get(&clone))
 }
 
-// A symbol's feature keeps its own geometry whatever is laid out for it, and
-// its clone and the feature free apart.
+// A line that joins a tile's shows its attributes to expressions, and no
+// geometry, which isn't in the tile's units.
 @(test)
-port__layers__symbol__leaves__a_symbols_feature_keeps_its_own_geometry :: proc(t: ^testing.T) {
+port__layers__symbol__leaves__a_joining_line_has_no_geometry :: proc(t: ^testing.T) {
 	testkit.begin(t)
-	// The first x of the feature's own geometry and of the one to lay out.
-	expect_geometries :: proc(t: ^testing.T, f: ^Symbol_Feature, own, laid_out: i16, loc := #caller_location) {
-		geometries, err := mln_style.geometry_tile_feature_geometries(&f.geometry_tile_feature)
-		testing.expect(t, err == nil, loc = loc)
-		testing.expect_value(t, geometries.rings[0][0].x, own, loc = loc)
-		testing.expect_value(t, f.geometry.rings[0][0].x, laid_out, loc = loc)
-	}
-	line := collection({{{1, 1}, {2, 2}}})
-	defer mln_style.tile_feature_geometry_collection_destroy(&line)
-	source := test_feature_make(.Line_String, &line)
+	geometry := collection({{{1, 1}, {2, 2}}})
+	defer mln_style.tile_feature_geometry_collection_destroy(&geometry)
+	source := test_feature_make(.Line_String, &geometry)
 	defer test_feature_destroy(&source)
-
-	feature := symbol_feature_make(&source.geometry_tile_feature, collection({{{3, 3}, {4, 4}}}))
-	defer symbol_feature_destroy(&feature)
 	mln_style.sorted_map_insert(
-		&feature.properties,
-		strings.clone("name", feature.properties.allocator),
-		mln_style.Feature_Value(strings.clone("a", feature.properties.allocator)),
+		&source.properties,
+		strings.clone("name", source.properties.allocator),
+		mln_style.Feature_Value(strings.clone("a", source.properties.allocator)),
 	)
-	testing.expect_value(
-		t,
-		mln_style.geometry_tile_feature_feature_type(&feature.geometry_tile_feature),
-		mln_style.Feature_Type.Line_String,
-	)
-	expect_geometries(t, &feature, 3, 3)
-	symbol_feature_geometry_to_edit(&feature).rings[0][0].x = 5
-	expect_geometries(t, &feature, 3, 5)
-	symbol_feature_set_geometry(&feature, collection({{{6, 6}}}))
-	expect_geometries(t, &feature, 3, 6)
-	symbol_feature_geometry_to_edit(&feature).rings[0][0].x = 7
-	expect_geometries(t, &feature, 3, 7)
+	line := joining_line_make(&source.geometry_tile_feature)
+	feature := &line.geometry_tile_feature
+	testing.expect_value(t, mln_style.geometry_tile_feature_feature_type(feature), mln_style.Feature_Type.Line_String)
+	value, found := mln_style.geometry_tile_feature_value_ref(feature, "name")
+	name, is_string := value.(string)
+	testing.expect(t, found && is_string && name == "a")
+	_, found = mln_style.geometry_tile_feature_value_ref(feature, "none")
+	testing.expect(t, !found)
+	geometries, err := mln_style.geometry_tile_feature_geometries(feature)
+	testing.expect(t, err == nil && len(geometries.rings) == 0)
+}
 
+// A symbol's feature and its clone change and free apart.
+@(test)
+port__layers__symbol__leaves__a_symbols_feature_clones_apart :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	feature := symbol_feature_make(.Line_String, collection({{{7, 7}, {4, 4}}}))
+	defer symbol_feature_destroy(&feature)
 	upright := make([dynamic]bool)
 	append(&upright, true, false)
 	feature.vertical_text = new_clone(Vertical_Text(upright))
@@ -844,21 +839,12 @@ port__layers__symbol__leaves__a_symbols_feature_keeps_its_own_geometry :: proc(t
 	feature.in_ancestor_units = true
 	clone := symbol_feature_clone(&feature)
 	defer symbol_feature_destroy(&clone)
-	symbol_feature_geometry_to_edit(&feature).rings[0][0].x = 8
-	expect_geometries(t, &clone, 3, 7)
+	feature.geometry.rings[0][0].x = 8
+	testing.expect_value(t, clone.geometry.rings[0][0].x, 7)
+	testing.expect_value(t, clone.feature_type, mln_style.Feature_Type.Line_String)
 	testing.expect(t, clone.sort_key == 2.0 && clone.index == 9 && clone.in_ancestor_units)
 	upright_clone, is_upright := &clone.vertical_text.([dynamic]bool)
 	testing.expect(t, is_upright && slice.equal(upright_clone[:], []bool{true, false}))
-	_, found := mln_style.geometry_tile_feature_value_ref(&clone.geometry_tile_feature, "name")
-	testing.expect(t, found)
-	_, found = mln_style.geometry_tile_feature_value_ref(&clone.geometry_tile_feature, "none")
-	testing.expect(t, !found)
-
-	// Another geometry before any change: the feature's own is the one it had.
-	other := symbol_feature_make(&source.geometry_tile_feature, collection({{{1, 0}}}))
-	defer symbol_feature_destroy(&other)
-	symbol_feature_set_geometry(&other, collection({{{2, 0}}}))
-	expect_geometries(t, &other, 1, 2)
 }
 
 // The bucket as the oracle writes it: `SymbolBucket { bucket_leader_id: "..",

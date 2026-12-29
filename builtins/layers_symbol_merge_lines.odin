@@ -45,7 +45,7 @@ text_ids :: proc(features: []Symbol_Feature, allocator := context.allocator) -> 
 // changes.
 @(private = "file", require_results)
 first_line :: proc(features: []Symbol_Feature, index: int) -> ^mln_style.Geometry_Coordinates {
-	return &symbol_feature_geometry_to_edit(&features[index]).rings[0]
+	return &features[index].geometry.rings[0]
 }
 
 // Takes the first line of `features[index]`, which it leaves empty. The caller

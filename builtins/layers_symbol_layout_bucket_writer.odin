@@ -1,5 +1,6 @@
 package mln_builtins
 
+import "base:runtime"
 import "core:math"
 import "core:math/linalg"
 import "core:strings"
@@ -106,13 +107,16 @@ run_info_in :: proc(base: ^Run_Info, allow_vertical_placement: bool, writing_mod
 // Adds a text's runs. Stack-built; never stored.
 @(private = "file")
 Text_Writer :: struct {
-	writer:   ^Bucket_Writer, // Borrowed: valid while the text is added, as every pointer here is.
-	feature:  ^Symbol_Feature, // Borrowed: valid while the text is added.
-	base:     Run_Info,
+	writer:       ^Bucket_Writer, // Borrowed: valid while the text is added, as every pointer here is.
+	// The tile's feature, which the paint values are of.
+	tile_feature: ^mln_style.Geometry_Tile_Feature, // Borrowed: valid while the text is added.
+	// The index of the feature in the tile's layer.
+	index:        int,
+	base:         Run_Info,
 	// The sections of the run being added.
-	sections: []mln_engine.Section, // Borrowed: valid while the text is added.
+	sections:     []mln_engine.Section, // Borrowed: valid while the text is added.
 	// The section of the last quad added; nil before the first.
-	section:  ^mln_engine.Section, // Borrowed: valid while the text is added.
+	section:      ^mln_engine.Section, // Borrowed: valid while the text is added.
 }
 
 // Writes the text's paint values up to the buffer's vertex `length`, in
@@ -124,9 +128,9 @@ text_writer_populate_section :: proc(self: ^Text_Writer, section: ^mln_engine.Se
 	value := mln_style.Expression_Value(&object)
 	positions: mln_engine.Image_Positions
 	cx := mln_engine.Populate_Context {
-		feature           = &self.feature.geometry_tile_feature,
+		feature           = self.tile_feature,
 		length            = length,
-		index             = self.feature.index,
+		index             = self.index,
 		pattern_positions = &positions,
 		canonical         = self.writer.canonical,
 		world             = self.writer.world,
@@ -166,13 +170,15 @@ text_writer_enter_section :: proc(self: ^Text_Writer, section_index: int, length
 	self.section = current
 }
 
-// Adds `laid_out`'s runs, and returns its symbol with them set. Takes
+// Adds the runs of `laid_out`, a symbol of `feature`, whose sizes and paint
+// values are of `tile_feature`, and returns its symbol with them set. Takes
 // ownership of `laid_out`; free the symbol with `symbol_instance_destroy`.
 @(private = "file", require_results)
 bucket_writer_add :: proc(
 	self: ^Bucket_Writer,
 	laid_out: Laid_Out_Symbol,
 	feature: ^Symbol_Feature,
+	tile_feature: ^mln_style.Geometry_Tile_Feature,
 ) -> Symbol_Instance {
 	symbol, quads := laid_out.symbol, laid_out.quads
 	defer support.arc_release(quads)
@@ -198,11 +204,7 @@ bucket_writer_add :: proc(
 		}
 
 		icon_base := base
-		icon_base.size = symbol_size_binder_vertex_size_data(
-			self.icon_size,
-			&feature.geometry_tile_feature,
-			self.canonical,
-		)
+		icon_base.size = symbol_size_binder_vertex_size_data(self.icon_size, tile_feature, self.canonical)
 		icon_base.offset = laid_out.icon_offset
 		icon_base.map_aligned = icon.rotation == .Map
 		buffer := self.sdf_icon if icon.sdf else self.icon
@@ -216,7 +218,7 @@ bucket_writer_add :: proc(
 		positions: mln_engine.Image_Positions
 		null: mln_style.Expression_Value
 		cx := mln_engine.Populate_Context {
-			feature           = &feature.geometry_tile_feature,
+			feature           = tile_feature,
 			length            = mln_engine.geometry_list_len(&buffer.attribute_data),
 			index             = symbol.data_feature_index,
 			pattern_positions = &positions,
@@ -234,15 +236,12 @@ bucket_writer_add :: proc(
 	if has_text && has_formatted_text {
 		buffer := self.text
 		writer := Text_Writer {
-			writer  = self,
-			feature = feature,
-			base    = base,
+			writer       = self,
+			tile_feature = tile_feature,
+			index        = feature.index,
+			base         = base,
 		}
-		writer.base.size = symbol_size_binder_vertex_size_data(
-			self.text_size,
-			&feature.geometry_tile_feature,
-			self.canonical,
-		)
+		writer.base.size = symbol_size_binder_vertex_size_data(self.text_size, tile_feature, self.canonical)
 		writer.base.offset = laid_out.text_offset
 		// The text's runs share its line and the distances along it.
 		distances := tile_distances(quads.line[:], &symbol.anchor)
@@ -376,14 +375,19 @@ add_quad :: proc(buffer: ^Buffer, run: ^Run_Info, quad: ^Symbol_Quad) -> int {
 // The bucket of the layout's symbols, which it moves there with their pools,
 // sort key ranges, placement modes and camera filter: the bucket's memory is
 // from the layout's own allocator, as the filter's box is. Free it with
-// `symbol_bucket_destroy`.
+// `symbol_bucket_destroy`. Sizes and paint values are of the features of
+// `source_layer`, the tile's. The error lives in temp memory.
 @(private, require_results)
 symbol_layout_build_bucket :: proc(
 	self: ^Symbol_Layout,
+	source_layer: ^mln_engine.Tile_Layer,
 	first_load: bool,
 	canonical: ^mln_style.Canonical_Tile_ID,
 	world: ^mln_style.World_Mapping,
-) -> Symbol_Bucket {
+) -> (
+	bucket: Symbol_Bucket,
+	err: mln_style.Error,
+) {
 	// The binders take `context.allocator`.
 	context.allocator = self.allocator
 	style := Symbol_Bucket_Style {
@@ -411,7 +415,7 @@ symbol_layout_build_bucket :: proc(
 	self.symbol_instance_pools = symbol_instance_pools_default()
 	sort_key_ranges := self.sort_key_ranges
 	self.sort_key_ranges = make([dynamic]Sort_Key_Range)
-	bucket := symbol_bucket_make(style, flags, make([dynamic]Symbol_Instance), pools, sort_key_ranges)
+	bucket = symbol_bucket_make(style, flags, make([dynamic]Symbol_Instance), pools, sort_key_ranges)
 	writer := Bucket_Writer {
 		text                     = &bucket.text,
 		icon                     = &bucket.icon,
@@ -424,15 +428,33 @@ symbol_layout_build_bucket :: proc(
 		canonical                = canonical,
 		world                    = world,
 	}
-	symbols := make([dynamic]Symbol_Instance, 0, len(self.symbols))
-	for laid_out in self.symbols {
-		append(&symbols, bucket_writer_add(&writer, laid_out, &self.features[laid_out.feature]))
+	symbols := &bucket.symbol_instances
+	reserve(symbols, len(self.symbols))
+	for laid_out, i in self.symbols {
+		feature := &self.features[laid_out.feature]
+		// Reading a feature takes temp memory: given back after each, but for
+		// an error, which lives there.
+		temp: runtime.Arena_Temp
+		if self.allocator != context.temp_allocator {
+			temp = runtime.default_temp_allocator_temp_begin()
+		}
+		tile_feature, feature_err := mln_engine.tile_layer_feature(source_layer, feature.index)
+		if feature_err != nil {
+			if temp.arena != nil {
+				runtime.arena_temp_ignore(temp)
+			}
+			// The writer took the symbols before this one.
+			remove_range(&self.symbols, 0, i)
+			symbol_bucket_destroy(&bucket)
+			return {}, mln_engine.error_from_tile_error(feature_err)
+		}
+		defer runtime.default_temp_allocator_temp_end(temp)
+		defer mln_engine.tile_data_feature_destroy(&tile_feature)
+		append(symbols, bucket_writer_add(&writer, laid_out, feature, &tile_feature.geometry_tile_feature))
 	}
 	// The writer took their symbols.
 	clear(&self.symbols)
 	bucket.max_height_offset = max_height_offset(symbols[:])
-	delete(bucket.symbol_instances)
-	bucket.symbol_instances = symbols
 	bucket.just_reloaded = just_reloaded_make(!first_load)
-	return bucket
+	return bucket, nil
 }

@@ -218,12 +218,14 @@ feature_symbols_symbol :: proc(
 }
 
 // Adds the symbols of `feature`, the layout's feature `feature_index`,
-// at each of its anchors. Takes ownership of `shaped`.
+// at each of its anchors. Expressions read `tile_feature`. Takes ownership of
+// `shaped`.
 @(private)
 symbol_layout_add_feature :: proc(
 	self: ^Symbol_Layout,
 	feature_index: int,
 	feature: ^Symbol_Feature,
+	tile_feature: ^mln_style.Geometry_Tile_Feature,
 	shaped: Shaped_Feature,
 	icons: ^mln_engine.Image_Positions,
 ) {
@@ -231,11 +233,11 @@ symbol_layout_add_feature :: proc(
 	shaped := shaped
 	defer shaped_feature_destroy(&shaped)
 	layout := &self.layout.symbol_layout_properties
-	cx := feature_context(self.zoom, feature, &self.canonical_id, &self.world)
+	cx := feature_context(self.zoom, tile_feature, &self.canonical_id, &self.world)
 
 	// A text size from a high zoom level, the same for every zoom, so
 	// that labels keep their anchors as the map zooms.
-	high_zoom := feature_context(18.0, feature, &self.canonical_id, &self.world)
+	high_zoom := feature_context(18.0, tile_feature, &self.canonical_id, &self.world)
 	text_max_size := evaluate_size(&self.text_size, &high_zoom, mln_style.SYMBOL_LAYOUT_PROPERTIES_DEFAULT_TEXT_SIZE)
 	text_max_box_scale := self.tile_pixel_ratio * text_max_size / GLYPH_SIZE
 	symbol_spacing := self.tile_pixel_ratio * support.max_num(mln_style.evaluated_uniform(&layout.symbol_spacing), 1.0)

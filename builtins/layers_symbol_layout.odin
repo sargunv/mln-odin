@@ -7,8 +7,8 @@ import mln_engine "mln:engine"
 import mln_style "mln:style"
 import "mln:support"
 
-// The layout keeps owned `Symbol_Feature`s (see layers_symbol_feature.odin), not
-// the tile's layer, so it can wait for glyphs and images across worker messages.
+// The layout keeps `Symbol_Feature`s (see layers_symbol_feature.odin), not the
+// tile's layer, so it can wait for glyphs and images across worker messages.
 
 // How a cut tile's ancestor's units map to the tile's.
 @(private)
@@ -188,11 +188,11 @@ create_layout :: proc(
 @(private, require_results)
 feature_context :: proc(
 	zoom: f64,
-	feature: ^Symbol_Feature,
+	feature: ^mln_style.Geometry_Tile_Feature,
 	canonical: ^mln_style.Canonical_Tile_ID,
 	world: ^mln_style.World_Mapping,
 ) -> mln_style.Evaluation_Context {
-	return {zoom = zoom, feature = &feature.geometry_tile_feature, canonical = canonical, world = world}
+	return {zoom = zoom, feature = feature, canonical = canonical, world = world}
 }
 
 @(private, require_results)
@@ -316,15 +316,20 @@ Feature_Loop :: struct {
 
 // The body of the loop of `symbol_layout_lay_out` over the features: evaluates
 // the text and the icon of `ft`, asks for their glyphs and images, and keeps
-// `ft` if it has either. `joins`: `ft` only joins the lines of the features in
-// the tile. Takes ownership of `ft`.
+// `ft` if it has either. Expressions read `feature`. `joins`: `ft` only joins
+// the lines of the features in the tile. Takes ownership of `ft`.
 @(private = "file")
-feature_loop_add :: proc(self: ^Feature_Loop, ft: Symbol_Feature, joins: bool) {
+feature_loop_add :: proc(
+	self: ^Feature_Loop,
+	ft: Symbol_Feature,
+	feature: ^mln_style.Geometry_Tile_Feature,
+	joins: bool,
+) {
 	ft := ft
 	this, cx := self.self, self.cx
 	layout := &this.layout.symbol_layout_properties
 	if self.has_text {
-		ft.formatted_text = feature_loop_format(self, &ft)
+		ft.formatted_text = feature_loop_format(self, &ft, feature)
 	}
 
 	if joins {
@@ -337,7 +342,7 @@ feature_loop_add :: proc(self: ^Feature_Loop, ft: Symbol_Feature, joins: bool) {
 	}
 
 	if self.has_icon {
-		icon_context := feature_context(this.zoom, &ft, &this.canonical_id, &this.world)
+		icon_context := feature_context(this.zoom, feature, &this.canonical_id, &this.world)
 		icon_context.available_images = cx.parameters.available_images
 		icon_context.unavailable_images = cx.parameters.unavailable_images
 		icon := mln_style.evaluated_evaluate(&layout.icon_image, &icon_context, ft.allocator)
@@ -356,20 +361,24 @@ feature_loop_add :: proc(self: ^Feature_Loop, ft: Symbol_Feature, joins: bool) {
 		return
 	}
 	if this.sort_features_by_key {
-		feature_cx := feature_context(this.zoom, &ft, &this.canonical_id, &this.world)
+		feature_cx := feature_context(this.zoom, feature, &this.canonical_id, &this.world)
 		ft.sort_key = mln_style.evaluated_evaluate(&layout.symbol_sort_key, &feature_cx)
 	}
 	append(&this.features, ft)
 }
 
-// Lays out the text of `ft`: evaluates it, asks for its glyphs, shapings and
-// images, and sets the feature's vertical text. Returns memory from the
-// feature's allocator; free it with `mln_engine.tagged_string_destroy`.
+// Lays out the text of `ft`: evaluates it for `feature`, asks for its glyphs,
+// shapings and images, and sets the vertical text of `ft`. Returns memory from
+// the allocator of `ft`; free it with `mln_engine.tagged_string_destroy`.
 @(private = "file", require_results)
-feature_loop_format :: proc(self: ^Feature_Loop, ft: ^Symbol_Feature) -> mln_engine.Tagged_String {
+feature_loop_format :: proc(
+	self: ^Feature_Loop,
+	ft: ^Symbol_Feature,
+	feature: ^mln_style.Geometry_Tile_Feature,
+) -> mln_engine.Tagged_String {
 	this, cx := self.self, self.cx
 	layout := &this.layout.symbol_layout_properties
-	feature_cx := feature_context(this.zoom, ft, &this.canonical_id, &this.world)
+	feature_cx := feature_context(this.zoom, feature, &this.canonical_id, &this.world)
 	text_context := feature_cx
 	text_context.available_images = cx.parameters.available_images
 	text_context.unavailable_images = cx.parameters.unavailable_images
@@ -773,28 +782,36 @@ symbol_layout_lay_out :: proc(
 		if context.allocator != context.temp_allocator {
 			temp = runtime.default_temp_allocator_temp_begin()
 		}
-		geometry, geometry_err := mln_engine.tile_data_feature_owned_geometry(&feature)
-		if geometry_err != nil {
-			if temp.arena != nil {
-				runtime.arena_temp_ignore(temp)
-			}
-			return {}, mln_engine.error_from_tile_error(geometry_err)
-		}
 		defer runtime.default_temp_allocator_temp_end(temp)
-		ft := symbol_feature_make(&feature.geometry_tile_feature, geometry)
-		ft.index = i
+		feature_type := mln_style.geometry_tile_feature_feature_type(&feature.geometry_tile_feature)
 		// A cut tile lays labels out along its unedited lines, and in its
 		// unedited polygons, whole: in the ancestor's units. Features
-		// edited by a transform stay in the cut tile's units.
+		// edited by a transform stay in the cut tile's units. Expressions
+		// still read the tile's feature.
+		whole: ^mln_style.Tile_Feature_Geometry_Collection
 		if has_uncut &&
 		   !mln_engine.tile_layer_is_feature_edited(&geometry_layer, i) &&
-		   (placement != .Point || ft.feature_type == .Polygon) {
-			if whole := mln_engine.uncut_geometry(uncut, i); whole != nil {
-				symbol_feature_set_geometry(&ft, mln_style.tile_feature_geometry_collection_clone(whole))
-				ft.in_ancestor_units = true
-			}
+		   (placement != .Point || feature_type == .Polygon) {
+			whole = mln_engine.uncut_geometry(uncut, i)
 		}
-		feature_loop_add(&loop, ft, false)
+		geometry: mln_style.Tile_Feature_Geometry_Collection
+		if whole != nil {
+			geometry = mln_style.tile_feature_geometry_collection_clone(whole)
+		} else {
+			owned, geometry_err := mln_engine.tile_data_feature_owned_geometry(&feature)
+			if geometry_err != nil {
+				if temp.arena != nil {
+					runtime.arena_temp_ignore(temp)
+					temp = {}
+				}
+				return {}, mln_engine.error_from_tile_error(geometry_err)
+			}
+			geometry = owned
+		}
+		ft := symbol_feature_make(feature_type, geometry)
+		ft.index = i
+		ft.in_ancestor_units = whole != nil
+		feature_loop_add(&loop, ft, &feature.geometry_tile_feature, false)
 	}
 	if has_uncut && placement == .Line {
 		nearby := joinable(
@@ -809,18 +826,20 @@ symbol_layout_lay_out :: proc(
 			if !mln_engine.selection_evaluates(&selection, &feature.geometry_tile_feature) {
 				continue
 			}
-			ft := symbol_feature_make(
-				&feature.geometry_tile_feature,
-				mln_style.tile_feature_geometry_collection_make(),
-			)
+			geometry: mln_style.Tile_Feature_Geometry_Collection
 			whole, whole_err := mln_style.geometry_tile_feature_geometries(&feature.geometry_tile_feature)
 			if whole_err == nil {
-				symbol_feature_set_geometry(&ft, mln_style.tile_feature_geometry_collection_clone(whole))
+				geometry = mln_style.tile_feature_geometry_collection_clone(whole)
 			} else {
-				symbol_feature_set_geometry(&ft, mln_style.tile_feature_geometry_collection_make())
+				geometry = mln_style.tile_feature_geometry_collection_make()
 			}
+			ft := symbol_feature_make(
+				mln_style.geometry_tile_feature_feature_type(&feature.geometry_tile_feature),
+				geometry,
+			)
 			ft.in_ancestor_units = true
-			feature_loop_add(&loop, ft, true)
+			line := joining_line_make(&feature.geometry_tile_feature)
+			feature_loop_add(&loop, ft, &line.geometry_tile_feature, true)
 		}
 	}
 
@@ -859,7 +878,7 @@ symbol_layout_needs_resources :: proc(group: []^mln_engine.Evaluated_Layer(mln_s
 // is false without symbols.
 //
 // Takes ownership of `self` on every path. The bucket's memory is from the
-// layout's allocator.
+// layout's allocator. The error lives in temp memory.
 @(private = "file")
 symbol_layout_build :: proc(
 	self: Symbol_Layout,
@@ -872,16 +891,27 @@ symbol_layout_build :: proc(
 	context.allocator = self.allocator
 	self := self
 	defer symbol_layout_destroy(&self)
+	if len(self.features) == 0 {
+		return {}, false, nil
+	}
+	source_layer := mln_engine.build_cx_source_layer(cx) or_return
+	defer mln_engine.tile_layer_destroy(&source_layer)
 	if resolved := cx.resolved; resolved != nil {
 		if self.has_font_text {
 			symbol_layout_finalize_symbols(&self, &resolved.shaping)
 		}
-		symbol_layout_prepare_symbols(&self, &resolved.glyphs, &resolved.icons)
+		symbol_layout_prepare_symbols(&self, &source_layer, &resolved.glyphs, &resolved.icons) or_return
 		if len(self.symbols) == 0 {
 			return {}, false, nil
 		}
 	}
-	built := symbol_layout_build_bucket(&self, cx.first_load, &cx.parameters.tile_id.canonical, &cx.parameters.world)
+	built := symbol_layout_build_bucket(
+		&self,
+		&source_layer,
+		cx.first_load,
+		&cx.parameters.tile_id.canonical,
+		&cx.parameters.world,
+	) or_return
 	if !symbol_bucket_has_data(&built) {
 		symbol_bucket_destroy(&built)
 		return {}, false, nil

@@ -1,5 +1,6 @@
 package mln_builtins
 
+import "base:runtime"
 import "core:math"
 import "core:math/linalg"
 import "core:slice"
@@ -116,7 +117,7 @@ shaped_feature_destroy :: proc(self: ^Shaped_Feature) {
 @(private = "file", require_results)
 symbol_layout_text_variable_anchor_offset :: proc(
 	self: ^Symbol_Layout,
-	feature: ^Symbol_Feature,
+	feature: ^mln_style.Geometry_Tile_Feature,
 	allocator := context.allocator,
 ) -> Maybe(mln_style.Variable_Anchor_Offset_Collection) {
 	ONE_EM :: mln_engine.ONE_EM
@@ -224,13 +225,16 @@ symbol_layout_finalize_symbols :: proc(self: ^Symbol_Layout, results: ^mln_engin
 	self.has_font_text = false
 }
 
-// Prepares the symbols once their glyphs and images are available.
+// Prepares the symbols once their glyphs and images are available. Expressions
+// read the features of `source_layer`, the tile's. The error lives in temp
+// memory.
 @(private)
 symbol_layout_prepare_symbols :: proc(
 	self: ^Symbol_Layout,
+	source_layer: ^mln_engine.Tile_Layer,
 	glyphs: ^mln_engine.Glyph_Positions,
 	icons: ^mln_engine.Image_Positions,
-) {
+) -> mln_style.Error {
 	ONE_EM :: mln_engine.ONE_EM
 	// `text` shaped with `options` for one writing mode, anchor and
 	// justification.
@@ -267,10 +271,26 @@ symbol_layout_prepare_symbols :: proc(
 	is_point_placement := mln_style.evaluated_uniform(&layout.symbol_placement) == .Point
 	text_along_line := mln_style.evaluated_uniform(&layout.text_rotation_alignment) != .Viewport && !is_point_placement
 
-	for &feature, feature_index in self.features {
-		if len(feature.geometry.rings) == 0 {
+	for &layout_feature, feature_index in self.features {
+		if len(layout_feature.geometry.rings) == 0 {
 			continue
 		}
+		// Reading a feature takes temp memory: given back after each, but for
+		// an error, which lives there.
+		temp: runtime.Arena_Temp
+		if self.allocator != context.temp_allocator {
+			temp = runtime.default_temp_allocator_temp_begin()
+		}
+		tile_feature, feature_err := mln_engine.tile_layer_feature(source_layer, layout_feature.index)
+		if feature_err != nil {
+			if temp.arena != nil {
+				runtime.arena_temp_ignore(temp)
+			}
+			return mln_engine.error_from_tile_error(feature_err)
+		}
+		defer runtime.default_temp_allocator_temp_end(temp)
+		defer mln_engine.tile_data_feature_destroy(&tile_feature)
+		feature := &tile_feature.geometry_tile_feature
 
 		shaped_text_orientations: Shaped_Text_Orientations
 		shaped_icon: Maybe(mln_engine.Positioned_Icon)
@@ -279,8 +299,8 @@ symbol_layout_prepare_symbols :: proc(
 		variable_anchors: Maybe(mln_style.Variable_Anchor_Offset_Collection)
 		// The contexts a zoom level up, which sizes evaluate in, and at the
 		// layout's zoom.
-		next_zoom := feature_context(self.zoom + 1.0, &feature, &self.canonical_id, &self.world)
-		cx := feature_context(self.zoom, &feature, &self.canonical_id, &self.world)
+		next_zoom := feature_context(self.zoom + 1.0, feature, &self.canonical_id, &self.world)
+		cx := feature_context(self.zoom, feature, &self.canonical_id, &self.world)
 		layout_text_size := evaluate_size(
 			&self.text_size,
 			&next_zoom,
@@ -300,7 +320,7 @@ symbol_layout_prepare_symbols :: proc(
 		shaping_bucket_text_size :=
 			layout_text_size_at_bucket_zoom_level if layout_text_size_at_bucket_zoom_level > 0.0 else shaping_text_size
 
-		if formatted_text, ok := &feature.formatted_text.?; ok && shaping_text_size > 0.0 {
+		if formatted_text, ok := &layout_feature.formatted_text.?; ok && shaping_text_size > 0.0 {
 			line_height := mln_style.evaluated_uniform(&layout.text_line_height) * ONE_EM
 			spacing: f32
 			if mln_style.allows_letter_spacing(mln_engine.tagged_string_logical_text(formatted_text)) {
@@ -312,7 +332,7 @@ symbol_layout_prepare_symbols :: proc(
 				max_width = mln_style.evaluated_evaluate(&layout.text_max_width, &cx) * ONE_EM
 			}
 
-			variable_anchors = symbol_layout_text_variable_anchor_offset(self, &feature)
+			variable_anchors = symbol_layout_text_variable_anchor_offset(self, feature)
 			text_anchor := mln_style.evaluated_evaluate(&layout.text_anchor, &cx)
 			variable_anchor_offsets, has_variable_anchors := &variable_anchors.?
 			has_variable_anchors &&= !mln_style.variable_anchor_offset_collection_is_empty(variable_anchor_offsets)
@@ -412,7 +432,7 @@ symbol_layout_prepare_symbols :: proc(
 
 				// Verticalized line label.
 				if text_along_line && mln_engine.tagged_string_allows_vertical_writing_mode(formatted_text) {
-					vertical_text := text_to_verticalize(&feature, formatted_text)
+					vertical_text := text_to_verticalize(&layout_feature, formatted_text)
 					mln_engine.tagged_string_verticalize_punctuation(vertical_text)
 					shaped_text_orientations.vertical = apply_shaping(
 						vertical_text,
@@ -430,7 +450,7 @@ symbol_layout_prepare_symbols :: proc(
 			// placement. Vertical POI label placement targets vertical
 			// scripts, so Left justification is used.
 			if self.allow_vertical_placement && mln_engine.tagged_string_allows_vertical_writing_mode(formatted_text) {
-				vertical_text := text_to_verticalize(&feature, formatted_text)
+				vertical_text := text_to_verticalize(&layout_feature, formatted_text)
 				mln_engine.tagged_string_verticalize_punctuation(vertical_text)
 				mln_engine.shaping_destroy(&shaped_text_orientations.vertical)
 				shaped_text_orientations.vertical = apply_shaping(
@@ -445,7 +465,7 @@ symbol_layout_prepare_symbols :: proc(
 			}
 		}
 
-		if icon, ok := &feature.icon.?; ok {
+		if icon, ok := &layout_feature.icon.?; ok {
 			if image, found := &icons[icon.image_id]; found {
 				icon_offset = mln_style.evaluated_evaluate(&layout.icon_offset, &cx)
 				shaped_icon = mln_engine.positioned_icon_make(
@@ -472,13 +492,14 @@ symbol_layout_prepare_symbols :: proc(
 		text := shaped_text_orientations_any_horizontal(&shaped.text)
 		self.icons_in_text ||= text != nil && text.icons_in_text
 		if text != nil || shaped.icon != nil {
-			symbol_layout_add_feature(self, feature_index, &feature, shaped, icons)
+			symbol_layout_add_feature(self, feature_index, &layout_feature, feature, shaped, icons)
 		} else {
 			shaped_feature_destroy(&shaped)
 		}
 	}
 
 	mln_style.sorted_map_clear(&self.compare_text)
+	return nil
 }
 
 // The runs of `text` in one section each, by character range:

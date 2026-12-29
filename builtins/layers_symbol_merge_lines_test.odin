@@ -13,10 +13,7 @@ import "mln:support/testkit"
 // A line feature of `geometry`, which it takes ownership of, labeled `text`.
 // Free it with `symbol_feature_destroy`.
 labeled :: proc(geometry: mln_style.Tile_Feature_Geometry_Collection, text: string) -> Symbol_Feature {
-	geometry := geometry
-	test_feature := test_feature_make(.Line_String, &geometry)
-	defer test_feature_destroy(&test_feature)
-	feature := symbol_feature_make(&test_feature.geometry_tile_feature, geometry)
+	feature := symbol_feature_make(.Line_String, geometry)
 	options := mln_engine.section_options_make(1.0, make(mln_engine.Font_Stack), mln_engine.Glyph_Font_Font_PBF, nil)
 	chars := slice.clone_to_dynamic(utf8.string_to_runes(text, context.temp_allocator))
 	feature.formatted_text = mln_engine.tagged_string_make(chars, options)
