@@ -1272,6 +1272,35 @@
     "test_only": ["support/testkit"]
   },
   {
+    "dir": "tools/wgsl_test",
+    "kind": "tool",
+    "layer": 7,
+    "depends_on": [
+      "builtins",
+      "engine",
+      "gfx",
+      "plugin_sdk",
+      "plugins/debug_overlays",
+      "plugins/gltf",
+      "plugins/image_process",
+      "plugins/location_puck",
+      "plugins/ngon",
+      "plugins/particles",
+      "plugins/space",
+      "support",
+      "support/testkit",
+      "tools/common"
+    ],
+    "test_only": ["support/testkit"]
+  },
+  {
+    "dir": "tools/wgsl_test/main",
+    "kind": "tool",
+    "layer": 8,
+    "depends_on": ["support", "support/testkit", "tools/wgsl_test"],
+    "test_only": ["support/testkit"]
+  },
+  {
     "dir": "examples/common",
     "kind": "example",
     "layer": 8,

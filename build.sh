@@ -32,6 +32,8 @@
 #   expression-test [--compare <json>] [arguments]
 #   c-abi-test [--build-dir <dir>] [--record <json>] [--compare <json> | --no-compare]
 #              [runner arguments]  the suites, below
+#   wgsl-test [--filter <part of a program's name>]
+#                                  compile the shaders' WGSL in Chrome, below
 #   bench --build [--layout-probe] build tools/bench and print its path
 #   bench [--layout-probe] [--compare <ref>] [arguments]
 #                                  build it, then run its `run` (or `compare`)
@@ -40,10 +42,11 @@
 # gate runs, whatever fails on the way: check, check-features, gen --check, lint,
 # fmt --check, test, test --gated, parity --complete, and expression-test,
 # render-test and c-abi-test, each compared test by test with the Rust renderer's
-# outcomes. It draws on Metal and builds into <out>/gate, where nothing but another
-# gate writes, with each step's output in <out>/gate/logs/<step>.log and the test
-# reports, made anew, in <out>/gate/reports. It also fails when a file of the
-# collection changes meanwhile, as its steps then checked different trees.
+# outcomes, and wgsl-test, which it skips where there is no Chrome. It draws on Metal
+# and builds into <out>/gate, where nothing but another gate writes, with each step's
+# output in <out>/gate/logs/<step>.log and the test reports, made anew, in
+# <out>/gate/reports. It also fails when a file of the collection changes meanwhile,
+# as its steps then checked different trees.
 # MLN_ODIN_GATE_LOCK names a file that each step holds locked, one step at a time,
 # on a machine that others build on.
 #
@@ -70,6 +73,13 @@
 #       3.25, a C23 and C++23 compiler, the Vulkan headers and loader (`mise
 #       bootstrap packages apply`), and the network for CMake's first configure,
 #       which fetches Unity.
+#
+# wgsl-test compiles the WGSL of every program, the engine's, the built-in layers'
+# and the plugins', in each variant that a layer draws with, and makes a pipeline
+# of it, in the WebGPU of a headless Chrome or Chromium, through
+# tools/wgsl_test/main. Any message of the compiler fails it. MLN_CHROME names the
+# browser's program; without it, one that is installed or that Playwright
+# downloaded is used.
 #
 # A package is a directory under the collection holding .odin files (dot
 # directories, testdata/, target/ and upstream/ are skipped), named by its path
@@ -109,18 +119,22 @@ DIAG="-error-pos-style:unix -terse-errors -max-error-count:10000"
 
 # The defines that a package's own Cargo.toml fixes for every build of it:
 # tools/render-test turns on mln_engine's `testing`, tools/bench its `bench`.
+# tools/wgsl_test compiles the programs' WGSL, those of the conformance layer types
+# too, both of which other builds for this system leave out.
 # Every command that checks, tests or builds the package passes them.
 package_defines() {
 	case $1 in
 	tools/render_test | tools/render_test/*) echo "MLN_TESTING=true" ;;
 	tools/bench) echo "MLN_BENCH=true" ;;
+	tools/wgsl_test | tools/wgsl_test/*) echo "MLN_GFX_WGSL=true MLN_BUILTINS_GPU_CONFORMANCE=true" ;;
 	esac
 }
 
 # The same as `-define:` flags for a build of the package, whose program may read
 # only some of them.
 package_define_flags() {
-	for d in $(package_defines "$1"); do printf ' -define:%s -ignore-unused-defineables' "$d"; done
+	[ -z "$(package_defines "$1")" ] || printf ' -ignore-unused-defineables'
+	for d in $(package_defines "$1"); do printf ' -define:%s' "$d"; done
 }
 
 # The Rust renderer's recorded outcomes (README.md there).
@@ -1187,6 +1201,47 @@ cmd_expression_test() {
 	compare_outcomes expression-test "$compare" "$T/suite.log"
 }
 
+# Prints the path of a Chrome or Chromium: MLN_CHROME's, else an installed one,
+# else the newest that Playwright keeps. Fails without one.
+find_chrome() {
+	if [ -n "${MLN_CHROME:-}" ]; then
+		[ -x "$MLN_CHROME" ] || die "MLN_CHROME names no program: $MLN_CHROME"
+		echo "$MLN_CHROME"
+		return
+	fi
+	for app in "Google Chrome" "Google Chrome Beta" "Google Chrome Dev" "Google Chrome Canary" \
+		"Google Chrome for Testing" Chromium; do
+		for bin in "/Applications/$app.app/Contents/MacOS/$app" "$HOME/Applications/$app.app/Contents/MacOS/$app"; do
+			[ ! -x "$bin" ] || {
+				echo "$bin"
+				return
+			}
+		done
+	done
+	for name in google-chrome-stable google-chrome chromium chromium-browser; do
+		! command -v "$name" || return 0
+	done
+	newest=""
+	for bin in "$HOME/Library/Caches/ms-playwright"/chromium-*/chrome-mac*/*.app/Contents/MacOS/* \
+		"$HOME/.cache/ms-playwright"/chromium-*/chrome-linux*/chrome; do
+		[ ! -x "$bin" ] || newest=$bin
+	done
+	[ -n "$newest" ] || return 1
+	echo "$newest"
+}
+
+# Why the WGSL does not run in a browser here.
+NO_CHROME="no Chrome or Chromium found (MLN_CHROME names one)"
+
+# `wgsl-test [arguments]`: compiles the programs' WGSL in a headless Chrome's WebGPU,
+# through tools/wgsl_test/main (the head of this file says more).
+cmd_wgsl_test() {
+	need_odin
+	chrome=$(find_chrome) || not_available wgsl-test "$NO_CHROME"
+	cmd_build exe tools/wgsl_test/main
+	"$BUILT" --chrome "$chrome" "$@"
+}
+
 # The C ABI suite (upstream/tools/c-abi-test's cases and exit programs) under the
 # Metal CMake build, against this tree's library: tools/c_abi_test/run.sh, which builds
 # the library, the suite and its runner, compared by default with the Rust
@@ -1452,6 +1507,11 @@ cmd_gate() {
 	gate_step "expression-test" expression-test --compare "$RUST_OUTCOMES/expression.json"
 	gate_step "render-test" render-test --compare "$RUST_OUTCOMES/render-macos-metal.json" --jobs 4 --output "$gate/render"
 	gate_step "c-abi-test" c-abi-test
+	if find_chrome >/dev/null; then
+		gate_step "wgsl-test" wgsl-test
+	else
+		printf '%-4s  %-18s %6s  %s\n' skip wgsl-test "" "$NO_CHROME"
+	fi
 	tree_files >"$T/tree.after"
 	if ! diff "$T/tree.before" "$T/tree.after" >"$gate/logs/tree.log"; then
 		gate_failed="$gate_failed, tree"
@@ -1486,6 +1546,7 @@ fmt) cmd_fmt "$@" ;;
 render-test) cmd_render_test "$@" ;;
 expression-test) cmd_expression_test "$@" ;;
 c-abi-test) cmd_c_abi_test "$@" ;;
+wgsl-test) cmd_wgsl_test "$@" ;;
 bench) cmd_bench "$@" ;;
 packages) all_packages ;;
 __bench-harness) need_odin && bench_harness_id ;;

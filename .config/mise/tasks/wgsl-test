@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+#MISE description="Compile every shader's WGSL in a headless Chrome's WebGPU"
+#USAGE arg "[args]..." var=#true help="Arguments to the tool, such as `--filter Fill`"
+# MLN_CHROME names the browser; without it, one that is installed is used.
+set -euo pipefail
+eval "set -- ${usage_args:-}"
+exec sh build.sh wgsl-test "$@"

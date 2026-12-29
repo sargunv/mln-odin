@@ -89,6 +89,7 @@ names the directory `engine`. Each Rust crate is one package.
 | `examples/common`                                    | `examples/common`                            | The showcases that the example apps share                                                                                                                 |
 | `tools/render_test`, `tools/expression_test`         | `tools/render-test`, `tools/expression-test` | The runners of the render, query and expression suites                                                                                                    |
 | `tools/c_abi_test`                                   | `tools/c-abi-test`                           | The C ABI suite's runner and its CMake project                                                                                                            |
+| `tools/wgsl_test`                                    | none                                         | The compilation of every shader's WGSL in a browser                                                                                                       |
 | `tools/image_diff`                                   | `tools/image-diff`                           | The render tests' image comparison                                                                                                                        |
 | `tools/bench`, `tools/bench_snapshot`                | `tools/bench`, `tools/bench-snapshot`        | The benchmarks, and the maker of their map data                                                                                                           |
 | `tools/c_abi_gen`, `style_codegen`, `unicode_tables` | the crates of the same names                 | Generators, below                                                                                                                                         |
@@ -147,7 +148,8 @@ for others:
 
 - The engine draws through the `Gpu` interface of `gfx`, and only
   `engine/target_backends_metal.odin` ties it to a backend. Shader programs have
-  a source for each shading language; only Metal's is filled in. Another backend
+  a source for each shading language. Metal's and WebGPU's are filled in, and a
+  build keeps the text of its own backends' (`gfx/config.odin`). Another backend
   is a package under `backends/`, a file like that one, its sources and a define
   that turns it on.
 - Code that calls the system is in `_darwin.odin` files. Each has a stub with
@@ -182,6 +184,7 @@ after `--`.
 | `mise run expression-test`               | The expression suite                                                                   |
 | `mise run render-test -- --output <dir>` | The render and query suites; add `--filter /line-dasharray/ --jobs 0` for some of them |
 | `mise run c-abi-test`                    | Rust's C ABI suite against this C library                                              |
+| `mise run wgsl-test`                     | Compiles every shader's WGSL in a headless Chrome's WebGPU                             |
 | `mise run bench -- --filter <scenario>`  | The benchmarks; `--compare <ref>` compares this tree with another commit               |
 | `mise run gate`                          | Every check above but the benchmarks, against Rust's outcomes                          |
 
