@@ -40,6 +40,24 @@
     "test_only": ["support/testkit"]
   },
   {
+    "dir": "sys/curl",
+    "kind": "support",
+    "layer": 1,
+    "depends_on": ["support", "sys/platform"]
+  },
+  {
+    "dir": "sys/fontconfig",
+    "kind": "support",
+    "layer": 1,
+    "depends_on": ["support", "sys/platform"]
+  },
+  {
+    "dir": "sys/icu",
+    "kind": "support",
+    "layer": 1,
+    "depends_on": ["support", "sys/platform"]
+  },
+  {
     "dir": "tools/c_abi_gen",
     "kind": "tool",
     "layer": 0,
