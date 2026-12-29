@@ -1,5 +1,6 @@
 package mln_engine
 
+@(require) import mln_d3d12 "mln:backends/d3d12" // feature: d3d12
 @(require) import mln_gl "mln:backends/gl" // feature: gl
 @(require) import mln_mtl "mln:backends/metal" // feature: metal
 @(require) import mln_vulkan "mln:backends/vulkan" // feature: vulkan
@@ -839,7 +840,7 @@ Target_Device :: union #no_nil {
 	// A Vulkan GPU.
 	Target_Device_Vulkan, // Owned.
 	// A D3D12 device and its direct queue.
-	Target_Device_D3d12,
+	Target_Device_D3d12, // Owned.
 	// An OpenGL share group, or the one context that its sessions take
 	// turns in.
 	Target_Device_Gl, // Owned.
@@ -860,7 +861,11 @@ when HAS_VULKAN {
 } else {
 	Target_Device_Vulkan :: struct {} // placeholder: has_vulkan
 }
-Target_Device_D3d12 :: struct {} // placeholder: has_d3d12
+when HAS_D3D12 {
+	Target_Device_D3d12 :: mln_d3d12.Device
+} else {
+	Target_Device_D3d12 :: struct {} // placeholder: has_d3d12
+}
 when HAS_NATIVE_GL {
 	Target_Device_Gl :: mln_gl.Device
 } else {
@@ -883,6 +888,10 @@ target_device_clone :: proc(self: ^Target_Device) -> Target_Device {
 		when HAS_WEBGPU {
 			return mln_webgpu.device_clone(&device)
 		}
+	case Target_Device_D3d12:
+		when HAS_D3D12 {
+			return mln_d3d12.device_clone(&device)
+		}
 	case Target_Device_Gl:
 		when HAS_NATIVE_GL {
 			return mln_gl.device_clone(&device)
@@ -904,6 +913,10 @@ target_device_destroy :: proc(self: ^Target_Device) {
 	case Target_Device_Web_Gpu:
 		when HAS_WEBGPU {
 			mln_webgpu.device_destroy(&device)
+		}
+	case Target_Device_D3d12:
+		when HAS_D3D12 {
+			mln_d3d12.device_destroy(&device)
 		}
 	case Target_Device_Gl:
 		when HAS_NATIVE_GL {
@@ -1158,6 +1171,12 @@ target_device_lost :: proc(self: ^Target_Device) -> mln_style.Error {
 				return mln_style.error_target_lost(message)
 			}
 		}
+	case Target_Device_D3d12:
+		when HAS_D3D12 {
+			if reason, removed := mln_d3d12.device_removed_reason(&device).?; removed {
+				return mln_style.error_target_lost(reason)
+			}
+		}
 	case Target_Device_Web_Gpu:
 		when HAS_WEBGPU {
 			if reason, lost := mln_webgpu.device_lost(&device); lost {
@@ -1249,6 +1268,10 @@ target_device_with_backend :: proc(
 	case .Vulkan:
 		when HAS_VULKAN {
 			return vulkan_create_device(options.adapter, options.power_preference, allocator)
+		}
+	case .D3_D12:
+		when HAS_D3D12 {
+			return d3d12_create_device(options.adapter, options.power_preference, allocator)
 		}
 	case .Open_GL:
 		when HAS_GL_DEVICE {

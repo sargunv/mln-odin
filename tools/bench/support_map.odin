@@ -12,6 +12,8 @@ import "core:os"
 @(require) import "core:time"
 
 // feature: bench
+@(require) import mln_d3d12 "mln:backends/d3d12"
+// feature: bench
 @(require) import mln_gl "mln:backends/gl"
 // feature: bench
 @(require) import mln_mtl "mln:backends/metal"
@@ -150,6 +152,15 @@ when ODIN_TEST || mln_engine.FEATURE_BENCH {
 		case mln_engine.Backend_Ref_Metal:
 			when mln_engine.HAS_METAL {
 				return {name = mln_mtl.device_name(&it.device, allocator), backend = strings.clone("Metal", allocator)}
+			}
+		case mln_engine.Backend_Ref_D3d12:
+			when mln_engine.HAS_D3D12 {
+				device := mln_d3d12.renderer_backend_device(it)
+				return {
+					name = strings.clone(mln_d3d12.device_adapter_name(device), allocator),
+					backend = strings.clone("D3D12", allocator),
+					software = mln_d3d12.device_is_software(device),
+				}
 			}
 		case mln_engine.Backend_Ref_Gl:
 			when mln_engine.HAS_NATIVE_GL {

@@ -15,7 +15,8 @@ FEATURE_LAYOUT_PROBE :: #config(MLN_BENCH_LAYOUT_PROBE, false)
 // is empty in a build that isn't the driver's.
 MLN_BENCH_HARNESS :: #config(MLN_BENCH_HARNESS, "")
 
-// Whether the Metal backend's `bench` file, which times the GPU's work
+// Whether the `bench` file of a backend, which times the GPU's work
 // (`gpu_time`), is built: where the libraries' `bench` feature is on, as the
 // build driver turns it on for this package.
 MLN_BENCH_MTL :: #config(MLN_BENCH, false) && ODIN_OS == .Darwin
+MLN_BENCH_D3D12 :: #config(MLN_BENCH, false) && ODIN_OS == .Windows

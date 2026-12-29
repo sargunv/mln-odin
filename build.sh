@@ -83,8 +83,8 @@
 #       spec's data (`mise run deps:style-spec`, which the mise task runs first).
 #       Arguments: [--filter <substring>] [--verbose].
 #   render-test      the render and query tests on the backend MLN_RENDER_BACKEND
-#       names, metal (macOS's default), vulkan (elsewhere's), or gl or gl-desktop
-#       (OpenGL ES or OpenGL, on Linux), through
+#       names, metal (macOS's default), d3d12 (Windows'), vulkan (elsewhere's), or gl
+#       or gl-desktop (OpenGL ES or OpenGL, on Linux), through
 #       tools/render_test/main with <system>-<backend>.json of
 #       upstream/tools/render-test/manifests unless --manifest names another. Needs
 #       the style spec's data, a device of the backend, and `--output <dir>`. Vulkan
@@ -651,6 +651,7 @@ feature_sets() {
 # check-features fails on a define of the tree that is neither here nor in a set.
 UNCHECKED_DEFINES="
 MLN_BUILTINS_GPU_CONFORMANCE on in a test build of every layer, off in one without a layer
+MLN_ENGINE_D3D12 on is what Windows builds, and only Windows has it
 MLN_ENGINE_GL on is what Linux builds, and only Linux has it
 MLN_ENGINE_METAL off is what Linux builds, which has no Metal
 MLN_ENGINE_STUB_FILE_SOURCE its code is in every test build
@@ -1778,15 +1779,17 @@ cmd_fmt() {
 # Suites
 
 # Rust's render runs use this environment (mln-rs's .config/mise/tasks/ci/test): on
-# macOS the Metal backend, under Metal's API validation, and elsewhere or on request
-# Vulkan, under its validation layer. Either aborts on an error.
+# macOS the Metal backend, under Metal's API validation, on Windows Direct3D 12, and
+# elsewhere or on request Vulkan, under its validation layer. Metal's and Vulkan's
+# checks abort on an error.
 render_env() {
 	if [ -n "$ANDROID_DEVICE" ]; then
 		export MLN_RENDER_BACKEND="${MLN_RENDER_BACKEND:-vulkan}"
 		return
 	fi
-	case $(uname -s) in
+	case $SYSTEM in
 	Darwin) export MLN_RENDER_BACKEND="${MLN_RENDER_BACKEND:-metal}" ;;
+	Windows) export MLN_RENDER_BACKEND="${MLN_RENDER_BACKEND:-d3d12}" ;;
 	*) export MLN_RENDER_BACKEND="${MLN_RENDER_BACKEND:-vulkan}" ;;
 	esac
 	export MTL_DEBUG_LAYER="${MTL_DEBUG_LAYER:-1}" MTL_DEBUG_LAYER_ERROR_MODE="${MTL_DEBUG_LAYER_ERROR_MODE:-assert}"
@@ -1934,7 +1937,7 @@ cmd_render_test() {
 	case " $* " in
 	*" --manifest "* | *" --manifest="*) ;;
 	*)
-		system=$(uname -s | tr 'A-Z' 'a-z')
+		system=$(echo "$SYSTEM" | tr 'A-Z' 'a-z')
 		[ "$system" != darwin ] || system=macos
 		[ -z "$IOS_DEVICE" ] || system=ios
 		[ -z "$ANDROID_DEVICE" ] || system=android

@@ -1,8 +1,8 @@
 package mln_engine
 
 // The backends that render targets draw with, each where its platform has it:
-// Metal on Apple's, WebGPU in the browser, Vulkan everywhere else and on macOS, and
-// OpenGL on Linux and Android.
+// Metal on Apple's, WebGPU in the browser, Vulkan everywhere else and on macOS,
+// OpenGL on Linux and Android, and D3D12 on Windows.
 FEATURE_METAL :: #config(MLN_ENGINE_METAL, true)
 // On by default where a target draws with it, so off on macOS, whose maps draw with
 // Metal. A build with it needs the shaders' modules too (`MLN_GFX_SPIRV`).
@@ -12,6 +12,8 @@ FEATURE_WEBGPU :: #config(MLN_ENGINE_WEBGPU, true)
 // On by default where a target draws with it. A build with it needs the shaders' GLSL ES
 // too (`MLN_GFX_GLSL_ES`).
 FEATURE_GL :: #config(MLN_ENGINE_GL, ODIN_OS == .Linux)
+// On Windows. A build with it needs the shaders' HLSL too (`MLN_GFX_HLSL`).
+FEATURE_D3D12 :: #config(MLN_ENGINE_D3D12, ODIN_OS == .Windows)
 
 // The style's font faces shaped in-process with `Shaper` (harfrust), the
 // default `Font_Face_Engine` (text_font_face_engine.odin).
@@ -56,7 +58,7 @@ FEATURE_SYSTEM_FONTS :: #config(MLN_ENGINE_SYSTEM_FONTS, ODIN_OS != .JS)
 FEATURE_STUB_FILE_SOURCE :: #config(MLN_ENGINE_STUB_FILE_SOURCE, false)
 
 // The backends that the target platform has and this package's features enable.
-// Metal, Vulkan, OpenGL and the browser's WebGPU have an implementation.
+// Metal, Vulkan, D3D12, OpenGL and the browser's WebGPU have an implementation.
 
 // Metal, on Apple platforms.
 HAS_METAL :: FEATURE_METAL && ODIN_OS == .Darwin
@@ -65,7 +67,8 @@ HAS_METAL :: FEATURE_METAL && ODIN_OS == .Darwin
 HAS_VULKAN :: FEATURE_VULKAN && ODIN_OS != .JS && (ODIN_OS != .Darwin || ODIN_PLATFORM_SUBTARGET == .Default)
 // The browser's WebGPU.
 HAS_WEBGPU :: FEATURE_WEBGPU && ODIN_OS == .JS
-HAS_D3D12 :: false
+// D3D12, on Windows.
+HAS_D3D12 :: FEATURE_D3D12 && ODIN_OS == .Windows
 HAS_NATIVE_WEBGPU :: false
 // OpenGL, through EGL.
 HAS_NATIVE_GL :: FEATURE_GL && ODIN_OS == .Linux
@@ -84,4 +87,4 @@ HAS_AMBIENT_CACHE :: FEATURE_SQLITE_CACHE || FEATURE_MEMORY_CACHE
 
 // At least one graphics backend is available for this target and feature
 // set.
-HAS_ANY_BACKEND :: HAS_METAL || HAS_VULKAN || HAS_WEBGPU || HAS_NATIVE_GL
+HAS_ANY_BACKEND :: HAS_METAL || HAS_VULKAN || HAS_D3D12 || HAS_WEBGPU || HAS_NATIVE_GL

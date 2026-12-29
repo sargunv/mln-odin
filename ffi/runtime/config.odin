@@ -12,6 +12,9 @@ FEATURE_METAL :: #config(MLN_ENGINE_METAL, true)
 // Windows.
 FEATURE_VULKAN :: #config(MLN_ENGINE_VULKAN, ODIN_OS == .Linux || ODIN_OS == .Windows)
 
+// The Direct3D 12 backend, on by default where sessions render with it: Windows.
+FEATURE_D3D12 :: #config(MLN_ENGINE_D3D12, ODIN_OS == .Windows)
+
 // The OpenGL backend, on by default where sessions render with it: Linux and Android.
 FEATURE_GL :: #config(MLN_ENGINE_GL, ODIN_OS == .Linux)
 
@@ -42,6 +45,8 @@ FEATURE_TESTING :: #config(MLN_TESTING, ODIN_TEST)
 HAS_METAL :: FEATURE_METAL && ODIN_OS == .Darwin
 // Vulkan, on every native platform but Apple's phones and headsets.
 HAS_VULKAN :: FEATURE_VULKAN && ODIN_OS != .JS && (ODIN_OS != .Darwin || ODIN_PLATFORM_SUBTARGET == .Default)
+// Direct3D 12, on Windows.
+HAS_D3D12 :: FEATURE_D3D12 && ODIN_OS == .Windows
 // OpenGL, through EGL.
 HAS_NATIVE_GL :: FEATURE_GL && ODIN_OS == .Linux
 // The SQLite cache database, with the ambient cache and offline regions (the
@@ -52,4 +57,4 @@ HAS_CACHE_DATABASE :: FEATURE_SQLITE_CACHE
 HAS_MEMORY_CACHE :: FEATURE_MEMORY_CACHE && !FEATURE_SQLITE_CACHE
 
 // At least one backend that sessions can render with.
-HAS_ANY_BACKEND :: HAS_METAL || HAS_VULKAN || HAS_NATIVE_GL
+HAS_ANY_BACKEND :: HAS_METAL || HAS_VULKAN || HAS_D3D12 || HAS_NATIVE_GL

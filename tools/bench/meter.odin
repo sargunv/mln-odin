@@ -13,6 +13,7 @@ import "core:sync"
 @(require) import win32 "core:sys/windows"
 import "core:time"
 
+@(require) import mln_d3d12 "mln:backends/d3d12" // feature: bench
 @(require) import mln_mtl "mln:backends/metal" // feature: bench
 @(require) import "mln:sys/darwin"
 
@@ -244,6 +245,9 @@ measure_render_passes :: proc() {
 	when MLN_BENCH_MTL {
 		mln_mtl.measure_render_passes()
 	}
+	when MLN_BENCH_D3D12 {
+		mln_d3d12.measure_render_passes()
+	}
 }
 
 // Leaves the render passes of the devices made from now on untimed, for a
@@ -253,6 +257,9 @@ measure_render_passes :: proc() {
 leave_gpu_untimed :: proc() {
 	when MLN_BENCH_MTL {
 		mln_mtl.leave_render_passes_untimed()
+	}
+	when MLN_BENCH_D3D12 {
+		mln_d3d12.leave_render_passes_untimed()
 	}
 }
 
@@ -267,7 +274,8 @@ gpu_time_total: struct {
 
 // The time the GPU has spent in the render passes of the process's frames so
 // far, from timestamp queries, and not ok until a device that has them is made:
-// those of the Metal backend, where the libraries time them (`MLN_BENCH_MTL`).
+// those of the Metal and Direct3D 12 backends, where the libraries time them
+// (`MLN_BENCH_MTL`, `MLN_BENCH_D3D12`).
 // A frame counts once the GPU has finished it and the backend has waited for
 // it, which waiting for a frame does: a frame's time comes in the reading after
 // that wait. Not ok either once a backend that timed its passes has lost track
@@ -277,8 +285,13 @@ gpu_time :: proc() -> (elapsed: time.Duration, ok: bool) {
 	total := &gpu_time_total
 	sync.mutex_lock(&total.mutex)
 	defer sync.mutex_unlock(&total.mutex)
-	when MLN_BENCH_MTL {
-		if taken, timed := mln_mtl.take_gpu_time().?; timed {
+	when MLN_BENCH_MTL || MLN_BENCH_D3D12 {
+		when MLN_BENCH_MTL {
+			pass_time := mln_mtl.take_gpu_time()
+		} else {
+			pass_time := mln_d3d12.take_gpu_time()
+		}
+		if taken, timed := pass_time.?; timed {
 			total.total = (total.total.? or_else 0) + taken
 		} else if total.total != nil {
 			// A backend that timed its passes gives no time once it lost

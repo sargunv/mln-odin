@@ -1,6 +1,7 @@
 package mln_engine
 
 import "base:runtime"
+@(require) import mln_d3d12 "mln:backends/d3d12" // feature: d3d12
 @(require) import mln_gl "mln:backends/gl" // feature: gl
 @(require) import mln_mtl "mln:backends/metal" // feature: metal
 @(require) import mln_vulkan "mln:backends/vulkan" // feature: vulkan
@@ -469,7 +470,7 @@ Local_Backend :: union #no_nil {
 	Local_Backend_Web_Gpu, // Owned.
 	Local_Backend_Metal, // Owned.
 	Local_Backend_Vulkan, // Owned.
-	Local_Backend_D3d12,
+	Local_Backend_D3d12, // Owned.
 	Local_Backend_Gl, // Owned.
 }
 
@@ -494,8 +495,13 @@ when HAS_VULKAN {
 	@(private)
 	Local_Backend_Vulkan :: struct {} // placeholder: has_vulkan
 }
-@(private)
-Local_Backend_D3d12 :: struct {} // placeholder: has_d3d12
+when HAS_D3D12 {
+	@(private)
+	Local_Backend_D3d12 :: mln_d3d12.Renderer_Backend
+} else {
+	@(private)
+	Local_Backend_D3d12 :: struct {} // placeholder: has_d3d12
+}
 when HAS_NATIVE_GL {
 	@(private)
 	Local_Backend_Gl :: mln_gl.Renderer_Backend
@@ -518,6 +524,10 @@ local_backend_destroy :: proc(self: ^Local_Backend) {
 	case Local_Backend_Web_Gpu:
 		when HAS_WEBGPU {
 			mln_webgpu.renderer_backend_destroy(&backend)
+		}
+	case Local_Backend_D3d12:
+		when HAS_D3D12 {
+			mln_d3d12.renderer_backend_destroy(&backend)
 		}
 	case Local_Backend_Gl:
 		when HAS_NATIVE_GL {
@@ -543,6 +553,10 @@ local_backend_renderer_backend :: proc(self: ^Local_Backend) -> ^mln_gfx.Rendere
 		}
 	case Local_Backend_Web_Gpu:
 		when HAS_WEBGPU {
+			return &backend.renderer_backend
+		}
+	case Local_Backend_D3d12:
+		when HAS_D3D12 {
 			return &backend.renderer_backend
 		}
 	case Local_Backend_Gl:
@@ -600,7 +614,9 @@ local_backend_by_type :: proc(self: ^Local_Backend) -> Backend_Ref {
 			return Backend_Ref_Vulkan(&backend)
 		}
 	case Local_Backend_D3d12:
-		return Backend_Ref_D3d12{}
+		when HAS_D3D12 {
+			return Backend_Ref_D3d12(&backend)
+		}
 	case Local_Backend_Gl:
 		when HAS_NATIVE_GL {
 			return Backend_Ref_Gl(&backend)
@@ -1313,6 +1329,10 @@ local_gfx_create :: proc(
 		when HAS_WEBGPU {
 			return webgpu_gfx_create(&device, init, allocator)
 		}
+	case Target_Device_D3d12:
+		when HAS_D3D12 {
+			return d3d12_gfx_create(&device, init, allocator)
+		}
 	case Target_Device_Gl:
 		when HAS_NATIVE_GL {
 			return gl_gfx_create(&device, init, allocator)
@@ -1393,7 +1413,7 @@ Backend_Ref :: union #no_nil {
 	Backend_Ref_Web_Gpu, // Borrowed: as Metal's.
 	Backend_Ref_Metal, // Borrowed: valid while the target has the backend.
 	Backend_Ref_Vulkan, // Borrowed: as Metal's.
-	Backend_Ref_D3d12,
+	Backend_Ref_D3d12, // Borrowed: as Metal's.
 	Backend_Ref_Gl, // Borrowed: as Metal's.
 }
 
@@ -1412,7 +1432,11 @@ when HAS_VULKAN {
 } else {
 	Backend_Ref_Vulkan :: struct {} // placeholder: has_vulkan
 }
-Backend_Ref_D3d12 :: struct {} // placeholder: has_d3d12
+when HAS_D3D12 {
+	Backend_Ref_D3d12 :: ^mln_d3d12.Renderer_Backend
+} else {
+	Backend_Ref_D3d12 :: struct {} // placeholder: has_d3d12
+}
 when HAS_NATIVE_GL {
 	Backend_Ref_Gl :: ^mln_gl.Renderer_Backend
 } else {

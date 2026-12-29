@@ -61,7 +61,10 @@
 // Apple platforms (`-define:MLN_ENGINE_METAL`), and that package is empty
 // elsewhere. The Vulkan backend, `mln:backends/vulkan`, is on by default on Linux,
 // Android and Windows and optional on macOS (`-define:MLN_ENGINE_VULKAN` with
-// `-define:MLN_GFX_SPIRV`). The OpenGL backend, `mln:backends/gl`, is on by default on
+// `-define:MLN_GFX_SPIRV`). The Direct3D 12 backend, `mln:backends/d3d12`, is on by
+// default on Windows (`-define:MLN_ENGINE_D3D12` with `-define:MLN_GFX_HLSL`) and
+// compiles its shaders with DXC's `dxcompiler.dll`, which a program ships beside it. The
+// OpenGL backend, `mln:backends/gl`, is on by default on
 // Linux and Android (`-define:MLN_ENGINE_GL` with `-define:MLN_GFX_GLSL_ES`), which draw
 // with it where there is no Vulkan. In browsers it is the WebGPU backend,
 // `mln:backends/webgpu` (`-define:MLN_ENGINE_WEBGPU`), whose device comes on a later

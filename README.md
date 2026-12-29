@@ -27,8 +27,8 @@ as it does in Rust, the failures included:
 
 Vulkan is the default on Linux and Windows, and macOS has it in builds that turn
 it on: the render suite and the C library's tests pass there through MoltenVK.
-Linux has OpenGL too, through EGL, so far only for offscreen targets. Direct3D
-12 doesn't exist yet. The libraries build for iOS too, where they draw with
+Linux has OpenGL too, through EGL, and Windows Direct3D 12, both so far only for
+offscreen targets. The libraries build for iOS too, where they draw with
 Metal, and the tests and the render suite run in the iOS simulator
 ([iOS](#ios)). The C library builds for Android, where it draws with Vulkan, and
 the tests and the suites run on its emulator ([Android](#android)), but nothing
@@ -92,7 +92,7 @@ names the directory `engine`. Each Rust crate is one package.
 | `style`                                              | `crates/core/style`                          | Style documents: parsing, layers, sources, properties, expressions, transitions                                                                           |
 | `wire`                                               | `crates/core/wire`                           | The binary encoding of values that cross to workers and plugins                                                                                           |
 | `gfx`                                                | `crates/core/gfx`                            | The GPU interface that the engine draws through                                                                                                           |
-| `backends/d3d12`                                     | `crates/backends/d3d12`                      | The programs' HLSL for Direct3D 12, and its compilation to DXIL with DXC; the rest of the backend isn't here yet                                          |
+| `backends/d3d12`                                     | `crates/backends/d3d12`                      | That interface on Direct3D 12, whose HLSL DXC compiles when a program is made; surfaces and rings aren't here yet                                         |
 | `backends/gl`                                        | `crates/backends/gl`                         | That interface on OpenGL ES 3.0 and OpenGL 3.3, through EGL; surfaces and rings aren't here yet                                                          |
 | `backends/glsl`                                      | `crates/backends/glsl`                       | The compiler of the programs' Vulkan modules, which `tools/spirv` runs                                                                                    |
 | `backends/metal`                                     | `crates/backends/metal`                      | That interface on Metal                                                                                                                                   |
@@ -171,14 +171,15 @@ Rust name with `::` as `__`; `port__*` tests have no Rust counterpart.
 
 ## Scope
 
-The platforms are macOS and iOS and the graphics API Metal, with Vulkan, OpenGL
-and WebGPU under way. The code keeps mln-rs's seams for others:
+The platforms are macOS and iOS and the graphics API Metal, with Vulkan, Direct3D 12,
+OpenGL and WebGPU under way. The code keeps mln-rs's seams for others:
 
 - The engine draws through the `Gpu` interface of `gfx`, and only a file for
-  each backend, `engine/target_backends_metal.odin`, `_vulkan.odin`, `_gl.odin`
-  and `_webgpu_js.odin`, ties it to one. Defines turn them on:
+  each backend, `engine/target_backends_metal.odin`, `_vulkan.odin`, `_d3d12.odin`,
+  `_gl.odin` and `_webgpu_js.odin`, ties it to one. Defines turn them on:
   `MLN_ENGINE_METAL` and `MLN_ENGINE_WEBGPU`, on by default, `MLN_ENGINE_VULKAN`
-  with `MLN_GFX_SPIRV`, on by default on Linux, Android and Windows, and
+  with `MLN_GFX_SPIRV`, on by default on Linux, Android and Windows,
+  `MLN_ENGINE_D3D12` with `MLN_GFX_HLSL`, on by default on Windows, and
   `MLN_ENGINE_GL` with `MLN_GFX_GLSL_ES`, on by default on Linux and Android.
   Shader programs have a source for each shading language. Metal's, Vulkan's,
   OpenGL's, WebGPU's and Direct3D 12's are filled in, and a build keeps the text
@@ -251,8 +252,9 @@ them by what they need. On Linux the tests need libcurl, fontconfig and ICU 62 o
 later, and those that draw a Vulkan device, for which Mesa's software driver,
 lavapipe, will do. The render suite reads
 `upstream/tools/render-test/manifests/macos-metal.json`, `macos-vulkan.json`
-with `MLN_RENDER_BACKEND=vulkan`, or `linux-vulkan.json` on Linux, and its paths
-are relative to `upstream/tools/render-test`. The manifest for Linux allows for
+with `MLN_RENDER_BACKEND=vulkan`, `linux-vulkan.json` on Linux, or
+`windows-d3d12.json` on Windows, and its paths are relative to
+`upstream/tools/render-test`. The manifest for Linux allows for
 what lavapipe draws, which `VK_DRIVER_FILES` picks; a graphics card's filtering
 and rasterization can take a test past its allowance. On Vulkan macOS needs
 Homebrew's `vulkan-loader` and `molten-vk`, and `vulkan-validationlayers` to
