@@ -68,8 +68,8 @@ Ngon_Evaluated_Props_Ubo :: struct {
 #assert(offset_of(Ngon_Evaluated_Props_Ubo, pad3) == 76)
 
 // Registers the polygons' program with `host`: its drawable and evaluated-props
-// blocks, attributes, `ground_depth` texture and, on Apple platforms, its MSL,
-// the only dialect the package has. Free the result with
+// blocks, attributes, `ground_depth` texture, its WGSL where WebGPU can draw
+// it, and its MSL on Apple platforms. Free the result with
 // `mln_plugin.program_destroy`.
 @(private)
 create_program :: proc(host: ^mln_plugin.Host) -> (program: ^mln_plugin.Program, err: mln_plugin.Error) {
@@ -188,6 +188,13 @@ create_program :: proc(host: ^mln_plugin.Host) -> (program: ^mln_plugin.Program,
 		attributes   = attributes[:],
 		textures     = textures[:],
 		properties   = properties[:],
+	}
+	when mln_plugin.FEATURE_WGSL {
+		desc.wgsl = mln_plugin.Wgsl_Source {
+			vertex   = mln_plugin.GROUND_VISIBILITY_WGSL + WGSL_VERTEX,
+			fragment = WGSL_FRAGMENT,
+			prelude  = WGSL_PRELUDE,
+		}
 	}
 	when ODIN_OS == .Darwin {
 		desc.msl = mln_plugin.Msl_Source {

@@ -29,8 +29,8 @@ Part_Draw :: struct {
 #assert(offset_of(Part_Draw, pad1) == 104)
 #assert(offset_of(Part_Draw, pad2) == 108)
 
-// Registers the parts' program with `host`, with its MSL, the only dialect the
-// package has, on Apple platforms. Free the result with
+// Registers the parts' program with `host`, with its WGSL where WebGPU can
+// draw it and its MSL on Apple platforms. Free the result with
 // `mln_plugin.program_destroy`.
 @(private)
 create_program :: proc(host: ^mln_plugin.Host) -> (program: ^mln_plugin.Program, err: mln_plugin.Error) {
@@ -70,6 +70,13 @@ create_program :: proc(host: ^mln_plugin.Host) -> (program: ^mln_plugin.Program,
 		projection   = .Per_Draw,
 		attributes   = attributes[:],
 		textures     = textures[:],
+	}
+	when mln_plugin.FEATURE_WGSL {
+		desc.wgsl = mln_plugin.Wgsl_Source {
+			vertex   = mln_plugin.GROUND_VISIBILITY_WGSL + WGSL_VERTEX,
+			fragment = WGSL_FRAGMENT,
+			prelude  = WGSL_PRELUDE,
+		}
 	}
 	when ODIN_OS == .Darwin {
 		desc.msl = mln_plugin.Msl_Source {

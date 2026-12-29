@@ -1267,6 +1267,7 @@ plugins/gltf/msl_darwin.odin	crates/plugins/gltf/src/msl.rs
 plugins/gltf/msl_stub.odin	crates/plugins/gltf/src/msl.rs	
 plugins/gltf/program.odin	crates/plugins/gltf/src/program.rs	
 plugins/gltf/tests/render_tests/render_tests.odin	crates/plugins/gltf/tests/render_tests.rs	
+plugins/gltf/wgsl.odin	crates/plugins/gltf/src/wgsl.rs	
 plugins/gltf/wire.odin	crates/plugins/gltf/src/wire.rs	
 plugins/gltf/wire_test.odin	crates/plugins/gltf/src/wire.rs	
 plugins/image_process/layer.odin	crates/plugins/image-process/src/layer.rs	
@@ -1282,6 +1283,7 @@ plugins/image_process/tests/animated_noise/animated_noise.odin	crates/plugins/im
 plugins/image_process/tests/render_tests/render_tests.odin	crates/plugins/image-process/tests/render_tests.rs	
 plugins/image_process/tests/target_scale/target_scale.odin	crates/plugins/image-process/tests/target_scale.rs	
 plugins/image_process/tests/without_the_crate/without_the_crate.odin	crates/plugins/image-process/tests/without_the_crate.rs	
+plugins/image_process/wgsl.odin	crates/plugins/image-process/src/wgsl.rs	
 plugins/location_puck/anchor.odin	crates/plugins/location-puck/src/anchor.rs	
 plugins/location_puck/anchor_test.odin	crates/plugins/location-puck/src/anchor.rs	
 plugins/location_puck/layer.odin	crates/plugins/location-puck/src/layer.rs	
@@ -1295,6 +1297,7 @@ plugins/location_puck/sprite.odin	crates/plugins/location-puck/src/sprite.rs
 plugins/location_puck/tests/images/images.odin	crates/plugins/location-puck/tests/images.rs	
 plugins/location_puck/tests/queries/queries.odin	crates/plugins/location-puck/tests/queries.rs	
 plugins/location_puck/tests/render_tests/render_tests.odin	crates/plugins/location-puck/tests/render_tests.rs	
+plugins/location_puck/wgsl.odin	crates/plugins/location-puck/src/wgsl.rs	
 plugins/ngon/layer.odin	crates/plugins/ngon/src/layer.rs	
 plugins/ngon/layer_test.odin	crates/plugins/ngon/src/layer.rs	
 plugins/ngon/lib.odin	crates/plugins/ngon/src/lib.rs	
@@ -1302,6 +1305,7 @@ plugins/ngon/msl_darwin.odin	crates/plugins/ngon/src/msl.rs
 plugins/ngon/msl_stub.odin	crates/plugins/ngon/src/msl.rs	
 plugins/ngon/program.odin	crates/plugins/ngon/src/program.rs	
 plugins/ngon/tests/render_tests/render_tests.odin	crates/plugins/ngon/tests/render_tests.rs	
+plugins/ngon/wgsl.odin	crates/plugins/ngon/src/wgsl.rs	
 plugins/opening_hours/lib.odin	crates/plugins/opening-hours/src/lib.rs	
 plugins/opening_hours/tests/integration/integration.odin	crates/plugins/opening-hours/tests/integration.rs	
 plugins/particles/camera.odin	crates/plugins/particles/src/camera.rs	
@@ -1318,6 +1322,7 @@ plugins/particles/sprite.odin	crates/plugins/particles/src/sprite.rs
 plugins/particles/tests/render_tests/render_tests.odin	crates/plugins/particles/tests/render_tests.rs	
 plugins/particles/travel.odin	crates/plugins/particles/src/travel.rs	
 plugins/particles/travel_test.odin	crates/plugins/particles/src/travel.rs	
+plugins/particles/wgsl.odin	crates/plugins/particles/src/wgsl.rs	
 plugins/projections/epsg3413.odin	crates/plugins/projections/src/epsg3413.rs	
 plugins/projections/epsg3413_test.odin	crates/plugins/projections/src/epsg3413.rs	
 plugins/projections/epsg4326.odin	crates/plugins/projections/src/epsg4326.rs	

@@ -5,9 +5,45 @@ package mln_plugins_debug_overlays
 
 import mln_plugin "mln:plugin_sdk"
 
+// The WGSL's and the MSL's comments quote names in backticks, which a raw
+// string cannot hold, so those are joined in.
+
+@(private = "file")
+WGSL_VERTEX ::
+	`
+struct VertexOutput {
+    @builtin(position) position: vec4<f32>,
+    @location(0) color: vec4<f32>,
+};
+
+@vertex
+fn main(in: VertexInput) -> VertexOutput {
+    var out: VertexOutput;
+    // ` +
+	"`" +
+	`units_to_pixels` +
+	"`" +
+	` is half the view's size in logical pixels, its y
+    // negated: down the view is down clip space.
+    out.position = vec4<f32>(in.pos / paintParams.units_to_pixels + vec2<f32>(-1.0, 1.0), 0.0, 1.0);
+    out.color = in.color;
+    return out;
+}
+`
+
+@(private = "file")
+WGSL_FRAGMENT :: `
+struct FragmentInput {
+    @location(0) color: vec4<f32>,
+};
+
+@fragment
+fn main(in: FragmentInput) -> @location(0) vec4<f32> {
+    return in.color;
+}
+`
+
 when ODIN_OS == .Darwin {
-	// A raw string cannot hold a backtick, so those of the comment are joined
-	// in.
 	@(private = "file")
 	MSL ::
 		`
@@ -43,6 +79,12 @@ create_program :: proc(host: ^mln_plugin.Host, name: string) -> (program: ^mln_p
 		paint_params = mln_plugin.Shader_Stages.Vertex,
 		projection   = .None,
 		attributes   = attributes[:],
+	}
+	when mln_plugin.FEATURE_WGSL {
+		desc.wgsl = mln_plugin.Wgsl_Source {
+			vertex   = WGSL_VERTEX,
+			fragment = WGSL_FRAGMENT,
+		}
 	}
 	when ODIN_OS == .Darwin {
 		desc.msl = mln_plugin.Msl_Source {
