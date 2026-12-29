@@ -41,6 +41,8 @@ Probe :: struct {
 	inner:           ^Render_Layer, // Owned.
 	scene:           ^Scene, // Borrowed: outlives the probe.
 	groups:          [dynamic]Group, // Owned.
+	// The shadow it casts, of one draw.
+	shadow:          Group, // Owned.
 	terrain:         On_Terrain,
 	volume:          bool,
 	lends:           bool,
@@ -192,8 +194,9 @@ probe_vtable := Render_Layer_VTable {
 	main_group = proc(self: ^Render_Layer) -> ^Group {return render_layer_main_group(inner(self))},
 	draw_groups = proc(self: ^Render_Layer) -> []Group {return probe_of(self).groups[:]},
 	shadow_group = proc(self: ^Render_Layer) -> ^Group {
-		note(probe_of(self).scene, "shadow group %s", render_layer_id(self))
-		return nil
+		probe := probe_of(self)
+		note(probe.scene, "shadow group %s", render_layer_id(self))
+		return &probe.shadow if probe.casts_shadow && !probe.not_renderable else nil
 	},
 	upload = proc(
 		self: ^Render_Layer,
@@ -275,6 +278,7 @@ probe_vtable := Render_Layer_VTable {
 		probe := probe_of(self)
 		render_layer_destroy(probe.inner)
 		support.destroy_list(&probe.groups, group_destroy)
+		group_destroy(&probe.shadow)
 		free(probe, probe.allocator)
 	},
 }
@@ -387,6 +391,12 @@ scene_open :: proc(scene: ^Scene, style: string, view: View, mode := Map_Mode.Co
 			allocator = context.allocator,
 		}
 		append(&probe.groups, group_default())
+		probe.shadow = group_default()
+		context_ := &scene.renderer.renderer.encoder.context_
+		mesh := ground_test_mesh(context_)
+		defer objects_mesh_destroy(&mesh)
+		group_push(&probe.shadow, &mesh, DRAW_DEFAULT)
+		group_finish(&probe.shadow, &scene.renderer.gpu.gpu, context_, nil, nil)
 		append(&scene.probes, probe)
 		layer = &probe.render_layer
 	}
@@ -668,6 +678,9 @@ port__render__renderer__shadows_draw_first_and_on_the_ground_under_the_first_cas
 		only(scene_frame(&scene), "before", "pass", "shadow", "Translucent", "1"),
 		"shadow group a",
 		"shadow group b",
+		"shadow group c", // The first that casts one.
+		"shadow group a",
+		"shadow group b",
 		"shadow group c",
 		"shadow group d",
 		"before a",
@@ -881,8 +894,9 @@ port__render__renderer__each_stacks_surface_draws_under_its_first_layer :: proc(
 	dems := &scene.renderer.renderer.orchestrator.terrain.dems.?
 	testing.expect_value(t, len(dems.textures), 4)
 	ground := scene.epochs.ground
-	// The drapes that nothing changed draw no more, and the ground stays.
-	testing.expect_value(t, only(scene_frame(&scene), "pass"), "pass ground depth\npass main buffer")
+	// The drapes that nothing changed draw no more, and the ground and its depth
+	// stay.
+	testing.expect_value(t, only(scene_frame(&scene), "pass"), "pass main buffer")
 	testing.expect_value(t, scene.epochs.ground, ground)
 	c.terrain = Render_Layer_Ground_Depth.None
 	testing.expect_value(t, only(scene_frame(&scene), "pass"), "pass main buffer")

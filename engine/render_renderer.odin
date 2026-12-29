@@ -1046,6 +1046,9 @@ encoder_finish :: proc(
 		render_terrain_redraw_drapes(&orchestrator.terrain)
 		render_orchestrator_invalidate_layer_draws(orchestrator)
 	}
+	if !submitted_ok || error != nil {
+		render_orchestrator_invalidate_cached_passes(orchestrator)
+	}
 	counters := &context_.device.stats
 	// The frame read back counts as a framebuffer, as an offscreen
 	// texture does.
@@ -1158,7 +1161,7 @@ draw :: proc(
 ) -> mln_gfx.Gpu_Error {
 	// The ground's depth, which the layers that stand on terrain hide
 	// behind, in a pass of its own.
-	render_terrain_render_ground(&orchestrator.terrain, gpu, parameters, depth_layout)
+	render_terrain_render_ground(&orchestrator.terrain, gpu, parameters)
 
 	// The layers' targets and the shared targets, which the passes sample,
 	// and what the layers do with the frame's commands before its passes;

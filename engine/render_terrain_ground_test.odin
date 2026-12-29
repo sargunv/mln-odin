@@ -78,6 +78,88 @@ render__terrain__ground__tests__heights_stay_valid_when_an_unrelated_terrain_til
 	})
 }
 
+@(test)
+render__terrain__ground__tests__ground_depth_cache_skips_stationary_and_invalidates_on_change :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	with_context(
+		t,
+		proc(t: ^testing.T, _: ^mln_gfx.Gpu, context_: ^Draw_Context) {
+			// Free the view with `view_destroy`.
+			make_view :: proc(pitch: f64) -> View {
+				state := transform_state_default()
+				defer transform_state_destroy(&state)
+				transform_state_set_size(&state, {512, 512})
+				transform_state_set_pitch(&state, pitch)
+				return view_clone(&state.view)
+			}
+			make_texture :: proc(ground_depth: ^Ground_Ground_Depth, context_: ^Draw_Context, size: mln_gfx.Size) {
+				texture := ground_ground_depth_texture(ground_depth, context_, size)
+				store_shared_destroy(&texture) // The ground's depth holds the other handle.
+			}
+			size := mln_gfx.Size{512, 512}
+			scissor := mln_gfx.scissor_whole({256, 256})
+			view, other_view := make_view(0.5), make_view(0.6)
+			defer view_destroy(&view)
+			defer view_destroy(&other_view)
+			ground, other_ground := frame_ground_of({flat_tile(2, 0, 0)}), frame_ground_of({flat_tile(2, 0, 0)})
+			defer frame_ground_destroy(&ground)
+			defer frame_ground_destroy(&other_ground)
+			elevation := ground.elevation
+			surface := Terrain_Surface {
+				props = {exaggeration = 1.0, skirt_length = 100.0},
+				skirts = true,
+			}
+
+			ground_depth: Ground_Ground_Depth
+			defer ground_ground_depth_destroy(&ground_depth)
+			make_texture(&ground_depth, context_, size)
+			testing.expect(t, !ground_ground_depth_is_current(&ground_depth, &view, size, scissor, elevation, surface))
+
+			// Stationary repaint hits the cache.
+			ground_ground_depth_mark_rendered(&ground_depth, &view, size, scissor, elevation, surface)
+			testing.expect(t, ground_ground_depth_is_current(&ground_depth, &view, size, scissor, elevation, surface))
+
+			// Any input change misses the cache.
+			testing.expect(
+				t,
+				!ground_ground_depth_is_current(&ground_depth, &other_view, size, scissor, elevation, surface),
+				"view",
+			)
+			testing.expect(
+				t,
+				!ground_ground_depth_is_current(&ground_depth, &view, {511, 512}, scissor, elevation, surface),
+				"size",
+			)
+			testing.expect(
+				t,
+				!ground_ground_depth_is_current(&ground_depth, &view, size, {1, 0, 255, 256}, elevation, surface),
+				"scissor",
+			)
+			testing.expect(
+				t,
+				!ground_ground_depth_is_current(&ground_depth, &view, size, scissor, other_ground.elevation, surface),
+				"another ground",
+			)
+			raised := surface
+			raised.props.exaggeration = 2.0
+			testing.expect(
+				t,
+				!ground_ground_depth_is_current(&ground_depth, &view, size, scissor, elevation, raised),
+				"surface",
+			)
+
+			// Failed submit invalidation misses until re-rendered.
+			ground_ground_depth_invalidate(&ground_depth)
+			testing.expect(t, !ground_ground_depth_is_current(&ground_depth, &view, size, scissor, elevation, surface))
+
+			// Resizing the target texture clears the cache too.
+			ground_ground_depth_mark_rendered(&ground_depth, &view, size, scissor, elevation, surface)
+			make_texture(&ground_depth, context_, {1024, 1024})
+			testing.expect(t, !ground_ground_depth_is_current(&ground_depth, &view, size, scissor, elevation, surface))
+		},
+	)
+}
+
 // A ground that drew nothing over a DEM of the world, whose heights rise east.
 // Free it with `frame_ground_destroy`.
 rising_ground :: proc() -> Frame_Ground {

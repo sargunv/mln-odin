@@ -557,6 +557,14 @@ render_terrain_redraw_drapes :: proc(self: ^Render_Terrain) {
 render_terrain_handle_wrap_jump :: proc(self: ^Render_Terrain) {
 	drapes_destroy(&self.drapes)
 	self.drapes = drapes_default(self.allocator)
+	ground_ground_depth_invalidate(&self.ground_depth)
+}
+
+// Forces the ground-depth texture to re-render on the next frame (e.g.
+// after a failed render or submission).
+@(private)
+render_terrain_invalidate_ground_depth :: proc(self: ^Render_Terrain) {
+	ground_ground_depth_invalidate(&self.ground_depth)
 }
 
 // Uploads the GPU objects of the frame's draws.
@@ -595,34 +603,54 @@ render_terrain_render :: proc(self: ^Render_Terrain, stack: int, gpu: ^mln_gfx.G
 
 // Draws the ground's depth, where the frame has a ground whose depth a
 // layer reads (`render_terrain_update_ground`), in a pass of its own before the
-// frame's passes, into its texture.
+// frame's passes, into its texture. Skips the pass when the cached
+// texture already matches the current view, target, elevation, and
+// surface.
 @(private)
-render_terrain_render_ground :: proc(
-	self: ^Render_Terrain,
-	gpu: ^mln_gfx.Gpu,
-	parameters: ^Paint_Parameters,
-	depth_layout: Layer_Depth_Layout,
-) {
+render_terrain_render_ground :: proc(self: ^Render_Terrain, gpu: ^mln_gfx.Gpu, parameters: ^Paint_Parameters) {
 	if !terrain_draws_draws_ground(&self.draws) {
+		return
+	}
+	size, has_texture := ground_ground_depth_size(&self.ground_depth)
+	if !has_texture {
+		return
+	}
+	scissor := paint_parameters_frame_scissor_in(parameters, size)
+	view := &parameters.transform_params.view
+	if self.elevation != nil &&
+	   ground_ground_depth_is_current(
+		   &self.ground_depth,
+		   view,
+		   parameters.renderable_size,
+		   scissor,
+		   self.elevation,
+		   self.surface,
+	   ) {
 		return
 	}
 	pass, ok := ground_ground_depth_pass(&self.ground_depth, gpu, parameters.context_)
 	if !ok {
+		ground_ground_depth_invalidate(&self.ground_depth)
 		return
 	}
-	state := pass_state_make(
-		.Translucent,
-		depth_layout,
-		paint_parameters_frame_scissor_in(parameters, pass.size),
-		self.allocator,
-	)
+	state := pass_state_make(.Translucent, LAYER_DEPTH_LAYOUT_DEFAULT, scissor, self.allocator)
 	outer, err := paint_parameters_enter_pass(parameters, gpu, pass, state)
 	if err == nil {
 		terrain_draws_render_ground(&self.draws, gpu, parameters)
 		err = paint_parameters_leave_pass(parameters, gpu, outer)
 	}
 	if err != nil {
+		ground_ground_depth_invalidate(&self.ground_depth)
 		draw_context_fail(parameters.context_, draw_error_message("Rendering the ground's pass failed", err))
+	} else if self.elevation != nil {
+		ground_ground_depth_mark_rendered(
+			&self.ground_depth,
+			view,
+			parameters.renderable_size,
+			scissor,
+			self.elevation,
+			self.surface,
+		)
 	}
 }
 

@@ -309,6 +309,68 @@ port__render__globe__depth_pass__eviction_drops_the_meshes :: proc(t: ^testing.T
 	testing.expect_value(t, mln_style.sorted_map_keys(&meshes)[0], Depth_Pass_Mesh_Key{3, false, false})
 }
 
+@(test)
+render__shadow__pass__tests__empty_shadow_pass_clears_once_and_skips_until_casters_or_invalidation :: proc(
+	t: ^testing.T,
+) {
+	testkit.begin(t)
+	gpu := fake_gpu_default()
+	defer fake_gpu_destroy(&gpu)
+	context_ := draw_context_make(mln_gfx.gpu_caps(&gpu.gpu)^)
+	defer draw_context_destroy(&context_)
+	pass: Shadow_Pass
+	defer shadow_pass_destroy(&pass)
+	light := eval_light(0.6, 1.0)
+	defer mln_style.light_properties_destroy(&light)
+	view_sm, proj_sm := test_view(256, 256)
+	defer view_destroy(&view_sm)
+	view_lg, proj_lg := test_view(1024, 768)
+	defer view_destroy(&view_lg)
+
+	// Updates `pass` for a frame, with casters if `casts`, and expects its pass
+	// to begin if `begins`, which then ends.
+	frame :: proc(
+		t: ^testing.T,
+		pass: ^Shadow_Pass,
+		gpu: ^mln_gfx.Gpu,
+		context_: ^Draw_Context,
+		light: ^Evaluated_Light,
+		view: ^View,
+		proj: ^matrix[4, 4]f64,
+		size: mln_gfx.Size,
+		casts, begins: bool,
+		what: string,
+		loc := #caller_location,
+	) {
+		shadow := shadow_pass_update(pass, context_, view, light, proj, size, nil, {0.0, 30.0}, true)
+		defer support.arc_release(shadow)
+		testing.expect(t, shadow != nil, what, loc = loc)
+		shadow_pass_set_has_casters(pass, casts)
+		_, targets := shadow_pass_targets(pass)
+		testing.expect_value(t, targets, casts, loc = loc)
+		_, begun := shadow_pass_pass(pass, gpu, context_)
+		testing.expect(t, begun == begins, what, loc = loc)
+		if begun {
+			shadow_pass_finish_pass(pass)
+		}
+	}
+	small, large := mln_gfx.Size{256, 256}, mln_gfx.Size{1024, 768}
+	fake := &gpu.gpu
+	frame(t, &pass, fake, &context_, &light, &view_sm, &proj_sm, small, false, true, "a new texture clears")
+	frame(t, &pass, fake, &context_, &light, &view_sm, &proj_sm, small, false, false, "then nothing draws")
+	frame(t, &pass, fake, &context_, &light, &view_lg, &proj_lg, large, false, true, "a new size clears")
+	frame(t, &pass, fake, &context_, &light, &view_lg, &proj_lg, large, false, false, "then nothing draws")
+	// A failed submission may have dropped the cleared depth.
+	shadow_pass_invalidate(&pass)
+	frame(t, &pass, fake, &context_, &light, &view_lg, &proj_lg, large, false, true, "after a failure")
+	// Casters leave their depth for the next empty frame to clear.
+	frame(t, &pass, fake, &context_, &light, &view_lg, &proj_lg, large, true, true, "casters draw")
+	frame(t, &pass, fake, &context_, &light, &view_lg, &proj_lg, large, false, true, "after casters")
+	frame(t, &pass, fake, &context_, &light, &view_lg, &proj_lg, large, false, false, "then nothing draws")
+
+	draw_context_tear_down(&context_, &gpu.gpu)
+}
+
 // Updates `ground` with `shadow`, over `terrain` if set, under a layer that
 // draws in 3D.
 update_ground :: proc(

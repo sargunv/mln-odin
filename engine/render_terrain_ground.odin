@@ -286,9 +286,30 @@ standing_draw_stand :: proc(
 // The zero value has no texture. Free it with `ground_ground_depth_destroy`.
 @(private)
 Ground_Ground_Depth :: struct {
-	texture: Maybe(Ground_Ground_Depth_Texture), // Owned.
+	texture:  Maybe(Ground_Ground_Depth_Texture), // Owned.
 	// The depth the pass tests, made with it, of the texture's size.
-	depth:   Maybe(Gpu_Texture), // Owned.
+	depth:    Maybe(Gpu_Texture), // Owned.
+	// Inputs whose ground depth already sits in `texture`, cleared on texture
+	// recreation/drop or a failed render/submission.
+	rendered: Maybe(Ground_Depth_Key), // Owned.
+}
+
+// The inputs that produced the current contents of `Ground_Ground_Depth`'s
+// texture. Free it with `ground_depth_key_destroy`.
+@(private)
+Ground_Depth_Key :: struct {
+	view:      View, // Owned.
+	size:      mln_gfx.Size,
+	scissor:   mln_gfx.Scissor,
+	elevation: support.Weak(Terrain_Elevation), // Owned.
+	surface:   Terrain_Surface,
+}
+
+@(private)
+ground_depth_key_destroy :: proc(self: ^Ground_Depth_Key) {
+	view_destroy(&self.view)
+	support.weak_release(&self.elevation)
+	self^ = {}
 }
 
 // The texture and its size.
@@ -306,6 +327,7 @@ ground_ground_depth_destroy :: proc(self: ^Ground_Ground_Depth) {
 	if depth, ok := &self.depth.?; ok {
 		gpu_texture_destroy(depth)
 	}
+	ground_ground_depth_invalidate(self)
 	self^ = {}
 }
 
@@ -333,11 +355,74 @@ ground_ground_depth_texture :: proc(
 		gpu_texture_destroy(depth)
 	}
 	self.depth = nil
+	ground_ground_depth_invalidate(self)
 	if replaced, ok := &self.texture.?; ok {
 		store_shared_destroy(&replaced.texture)
 	}
 	self.texture = Ground_Ground_Depth_Texture{texture, half}
 	return store_shared_clone(&texture)
+}
+
+// The size of the allocated ground-depth texture; `ok` is false without one.
+@(private, require_results)
+ground_ground_depth_size :: proc(self: ^Ground_Ground_Depth) -> (size: mln_gfx.Size, ok: bool) {
+	made := self.texture.? or_return
+	return made.size, true
+}
+
+// Whether the texture already holds valid ground depth for these inputs.
+@(private, require_results)
+ground_ground_depth_is_current :: proc(
+	self: ^Ground_Ground_Depth,
+	view: ^View,
+	size: mln_gfx.Size,
+	scissor: mln_gfx.Scissor,
+	elevation: ^Terrain_Elevation,
+	surface: Terrain_Surface,
+) -> bool {
+	key, rendered := &self.rendered.?
+	if self.texture == nil ||
+	   !rendered ||
+	   key.size != size ||
+	   key.scissor != scissor ||
+	   key.surface != surface ||
+	   !view_equal(&key.view, view) {
+		return false
+	}
+	held := support.weak_upgrade(key.elevation)
+	defer support.arc_release(held)
+	return held != nil && held == elevation
+}
+
+// Records that the texture now holds valid ground depth for these inputs.
+// Copies `view`, and holds `elevation` weakly.
+@(private)
+ground_ground_depth_mark_rendered :: proc(
+	self: ^Ground_Ground_Depth,
+	view: ^View,
+	size: mln_gfx.Size,
+	scissor: mln_gfx.Scissor,
+	elevation: ^Terrain_Elevation,
+	surface: Terrain_Surface,
+) {
+	ground_ground_depth_invalidate(self)
+	self.rendered = Ground_Depth_Key {
+		view      = view_clone(view),
+		size      = size,
+		scissor   = scissor,
+		elevation = support.arc_downgrade(elevation),
+		surface   = surface,
+	}
+}
+
+// Forces the next ground-depth pass to re-render (e.g. after a failed
+// render or submission).
+@(private)
+ground_ground_depth_invalidate :: proc(self: ^Ground_Ground_Depth) {
+	if key, ok := &self.rendered.?; ok {
+		ground_depth_key_destroy(key)
+	}
+	self.rendered = nil
 }
 
 // The pass that draws the ground into the texture, cleared to no

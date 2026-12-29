@@ -292,7 +292,10 @@ render_orchestrator_render_shadows :: proc(
 		err = paint_parameters_leave_pass(parameters, gpu, outer)
 	}
 	if err != nil {
+		shadow_pass_invalidate(&self.shadow_pass)
 		draw_context_fail(parameters.context_, draw_error_message("Rendering the shadow map pass failed", err))
+	} else {
+		shadow_pass_finish_pass(&self.shadow_pass)
 	}
 }
 
@@ -693,6 +696,21 @@ render_orchestrator_update_layer_draws :: proc(
 	}
 	if routes {
 		shared_targets_finish_frame(&self.shared)
+	}
+	if paint_parameters.shadow != nil {
+		has_shadow_casters := false
+		for layer in self.layers {
+			group := render_layer_shadow_group(layer)
+			if group != nil && group_draws(group) {
+				has_shadow_casters = true
+				break
+			}
+		}
+		shadow_pass_set_has_casters(&self.shadow_pass, has_shadow_casters)
+		if !has_shadow_casters {
+			support.arc_release(paint_parameters.shadow)
+			paint_parameters.shadow = nil
+		}
 	}
 	stacks: Drape_Stacks
 	if frame.terrain {

@@ -488,7 +488,18 @@ port__render__terrain__draws__each_set_draws_what_its_tiles_hold :: proc(t: ^tes
 			// The first stack draws in every tile, transparent where it has no drape.
 			first := []Expected_Draw {
 				{ids[0], plain_program, dem, DEM_COORDS, &textures[0], WHOLE, true, true, blended, GRID + SKIRTS},
-				{ids[1], plain_program, flat, {}, &textures[1], {0.5, 0.0, 0.5, 0.0}, true, true, blended, GRID + SKIRTS},
+				{
+					ids[1],
+					plain_program,
+					flat,
+					{},
+					&textures[1],
+					{0.5, 0.0, 0.5, 0.0},
+					true,
+					true,
+					blended,
+					GRID + SKIRTS,
+				},
 				{ids[2], plain_program, flat, {}, flat, WHOLE, true, true, blended, GRID + SKIRTS},
 			}
 			expect_draws(t, gpu, parameters, &draws.stacks[0].frame, shadow, first)
@@ -641,7 +652,7 @@ port__render__terrain__draws__each_set_draws_what_its_tiles_hold :: proc(t: ^tes
 			render_terrain_upload(&terrain, gpu, context_)
 			texture := ground_ground_depth_texture(&terrain.ground_depth, context_, parameters.renderable_size)
 			store_shared_destroy(&texture) // The terrain holds the other handle.
-			render_terrain_render_ground(&terrain, gpu, parameters, LAYER_DEPTH_LAYOUT_DEFAULT)
+			render_terrain_render_ground(&terrain, gpu, parameters)
 			testing.expect_value(t, len(fake.passes), 1)
 			testing.expect_value(t, fake.passes[0].label, "ground depth")
 			testing.expect_value(t, len(fake.scissors), 3)
@@ -663,8 +674,9 @@ port__render__terrain__draws__each_set_draws_what_its_tiles_hold :: proc(t: ^tes
 			expect_no_failure(t, context_)
 			// A pass that doesn't begin fails the frame.
 			fake.in_pass = true
-			render_terrain_render_ground(&terrain, gpu, parameters, LAYER_DEPTH_LAYOUT_DEFAULT)
+			render_terrain_render_ground(&terrain, gpu, parameters)
 			fake.in_pass = false
+			testing.expect(t, terrain.ground_depth.rendered == nil)
 			failure, _ := resources_device_take_failure(&context_.device).?
 			testing.expectf(
 				t,
@@ -685,7 +697,7 @@ port__render__terrain__draws__each_set_draws_what_its_tiles_hold :: proc(t: ^tes
 			render_terrain_update_draws(&terrain, gpu, parameters, &stacks, layers[:], false, false)
 			testing.expect(t, draws.depth == nil && draws.ground == nil)
 			passes := len(fake.passes)
-			render_terrain_render_ground(&terrain, gpu, parameters, LAYER_DEPTH_LAYOUT_DEFAULT)
+			render_terrain_render_ground(&terrain, gpu, parameters)
 			testing.expect_value(t, len(fake.passes), passes)
 			expect_no_failure(t, context_)
 
