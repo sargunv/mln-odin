@@ -5,6 +5,10 @@ package mln_plugin_sdk
 // text.
 FEATURE_WGSL :: #config(MLN_GFX_WGSL, ODIN_OS == .JS)
 
+// Whether a plugin gives a program its MSL (`Program_Desc.msl`), as a host that
+// draws with Metal needs. It is the define that has the host keep that text.
+FEATURE_MSL :: #config(MLN_GFX_MSL, ODIN_OS == .Darwin)
+
 // Whether a plugin gives a program its HLSL (`Program_Desc.hlsl`), as a host that
 // draws with D3D12 needs. It is the define that has the host keep that text.
 FEATURE_HLSL :: #config(MLN_GFX_HLSL, ODIN_OS == .Windows)

@@ -118,7 +118,7 @@ create_program :: proc(host: ^mln_plugin.Host) -> (program: ^mln_plugin.Program,
 			highp_samplers = {"image", "other", "original"},
 		}
 	}
-	when ODIN_OS == .Darwin {
+	when mln_plugin.FEATURE_MSL {
 		desc.msl = IMAGE_PROCESS
 	}
 	return mln_plugin.host_create_program(host, &desc)

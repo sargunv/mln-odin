@@ -259,7 +259,7 @@ create_programs :: proc(host: ^mln_plugin.Host) -> (programs: Gltf_Programs, err
 			fragment = mln_plugin.SHADOW_SAMPLE_GLSL + GLSL_FRAGMENT,
 		}
 	}
-	when ODIN_OS == .Darwin {
+	when mln_plugin.FEATURE_MSL {
 		desc.msl = mln_plugin.Msl_Source {
 			vertex_main_function   = "vertexMain",
 			fragment_main_function = "fragmentMain",

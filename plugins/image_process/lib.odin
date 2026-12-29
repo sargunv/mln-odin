@@ -4,7 +4,7 @@
 //
 // An image-process layer plans its operations into passes (plan.odin) and draws
 // each pass but the last into a scratch target of its own (layer.odin), with
-// its program (program.odin, with its text in msl_darwin.odin).
+// its program (program.odin, with its text in msl.odin).
 package mln_plugins_image_process
 
 import mln_plugin "mln:plugin_sdk"

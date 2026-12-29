@@ -69,10 +69,8 @@ void main() {
 }
 `
 
-when ODIN_OS == .Darwin {
-	@(private = "file")
-	MSL ::
-		`
+@(private = "file")
+MSL :: `
 struct FragmentStage {
     float4 position [[position, invariant]];
     float4 color;
@@ -95,7 +93,6 @@ half4 fragment fragmentMain(FragmentStage in [[stage_in]] MLN_FRAGMENT_BINDINGS)
     return half4(in.color);
 }
 `
-}
 
 @(private)
 create_program :: proc(host: ^mln_plugin.Host, name: string) -> (program: ^mln_plugin.Program, err: mln_plugin.Error) {
@@ -128,7 +125,7 @@ create_program :: proc(host: ^mln_plugin.Host, name: string) -> (program: ^mln_p
 			fragment = GLSL_FRAGMENT,
 		}
 	}
-	when ODIN_OS == .Darwin {
+	when mln_plugin.FEATURE_MSL {
 		desc.msl = mln_plugin.Msl_Source {
 			vertex_main_function   = "vertexMain",
 			fragment_main_function = "fragmentMain",

@@ -139,7 +139,7 @@ create :: proc(
 	when mln_plugin.FEATURE_HLSL {
 		desc.hlsl = shaders.hlsl
 	}
-	when ODIN_OS == .Darwin {
+	when mln_plugin.FEATURE_MSL {
 		desc.msl = mln_plugin.Msl_Source {
 			vertex_main_function   = "vertexMain",
 			fragment_main_function = "fragmentMain",

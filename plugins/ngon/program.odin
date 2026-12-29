@@ -212,7 +212,7 @@ create_program :: proc(host: ^mln_plugin.Host) -> (program: ^mln_plugin.Program,
 			highp_samplers = {"ground_depth"},
 		}
 	}
-	when ODIN_OS == .Darwin {
+	when mln_plugin.FEATURE_MSL {
 		desc.msl = mln_plugin.Msl_Source {
 			vertex_main_function   = "vertexMain",
 			fragment_main_function = "fragmentMain",
