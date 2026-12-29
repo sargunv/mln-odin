@@ -145,15 +145,14 @@ attach_canvas :: proc(map_: ^mln_engine.Map, canvas: web.Object, size: mln_style
 		err:  mln_style.Error, // Owned.
 	}
 	attached: Attached
-	mln_engine.map_set_target_async(
-		map_,
-		mln_engine.Map_Target_Surface{size = size, surface = surface},
-		{call = proc(env: rawptr, err: mln_style.Error) {
-				attached := (^Attached)(env)
-				attached.done = true
-				attached.err = mln_style.error_clone(err)
-			}, env = &attached},
-	)
+	mln_engine.map_set_target_async(map_, mln_engine.Map_Target_Surface{size = size, surface = surface}, {
+		call = proc(env: rawptr, err: mln_style.Error) {
+			attached := (^Attached)(env)
+			attached.done = true
+			attached.err = mln_style.error_clone(err)
+		},
+		env = &attached,
+	})
 	for !attached.done {
 		turn_wait()
 	}
