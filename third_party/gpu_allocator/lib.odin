@@ -5,6 +5,8 @@
 //
 // - `Allocator`: the blocks of a Vulkan device's memory types, which grow with
 //   what is allocated (vulkan.odin).
+// - `D3d12_Allocator`: the heaps of a D3D12 device, on Windows
+//   (d3d12_windows.odin).
 // - `Free_List_Allocator`: the parts of one block (free_list.odin). It knows no
 //   graphics API.
 //
