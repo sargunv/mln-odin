@@ -22,7 +22,7 @@ about them.
 | `third_party/ab_glyph_rasterizer`   | `ab_glyph_rasterizer` 0.1.10            | Apache-2.0                                              | <https://github.com/alexheretic/ab-glyph>             |
 | `third_party/blazediff`             | `blazediff` 8.0.0                       | MIT                                                     | <https://github.com/teimurjan/blazediff>              |
 | `third_party/blazediff`             | `blazediff-shared` 7.0.0                | MIT                                                     | <https://github.com/teimurjan/blazediff>              |
-| `third_party/brotli_decompressor`   | `brotli-decompressor` 6.3.1             | BSD-3-Clause OR MIT                                     | <https://github.com/dropbox/rust-brotli-decompressor> |
+| `third_party/brotli_decompressor`   | `brotli-decompressor` 6.4.2             | BSD-3-Clause OR MIT                                     | <https://github.com/dropbox/rust-brotli-decompressor> |
 | `third_party/buffa`                 | `buffa` 0.9.2                           | Apache-2.0                                              | <https://github.com/anthropics/buffa>                 |
 | `third_party/cheap_ruler`           | `cheap-ruler` 0.4.0                     | ISC                                                     | <https://github.com/vipera/cheap-ruler-rs>            |
 | `third_party/earcut`                | `earcut` 0.4.13                         | MIT OR Apache-2.0                                       | <https://github.com/georust/earcut>                   |
@@ -88,7 +88,7 @@ about them.
 | `support/testkit`                   | `approx` 0.5.1                          | Apache-2.0                                              | <https://github.com/brendanzab/approx>                |
 | `support/testkit`                   | `proptest` 1.12.0                       | MIT OR Apache-2.0                                       | <https://github.com/proptest-rs/proptest>             |
 | `support/testkit`                   | `tempfile` 3.27.0                       | MIT OR Apache-2.0                                       | <https://github.com/Stebalien/tempfile>               |
-| `sys/darwin`                        | `brotli-decompressor` 6.3.1             | BSD-3-Clause OR MIT                                     | <https://github.com/dropbox/rust-brotli-decompressor> |
+| `sys/darwin`                        | `brotli-decompressor` 6.4.2             | BSD-3-Clause OR MIT                                     | <https://github.com/dropbox/rust-brotli-decompressor> |
 | `sys/darwin`                        | `dispatch2` 0.3.1                       | Zlib OR Apache-2.0 OR MIT                               | <https://github.com/madsmtm/objc2>                    |
 | `sys/darwin`                        | `libc` 0.2.191                          | MIT OR Apache-2.0                                       | <https://github.com/rust-lang/libc>                   |
 | `sys/darwin`                        | `objc2` 0.6.5                           | MIT                                                     | <https://github.com/madsmtm/objc2>                    |

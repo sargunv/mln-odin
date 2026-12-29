@@ -1,6 +1,6 @@
 # brotli_decompressor goldens
 
-What brotli-decompressor 6.3.1, the version mln-rs's `Cargo.lock` pins,
+What brotli-decompressor 6.4.2, the version mln-rs's `Cargo.lock` pins,
 returns for one `BrotliDecompressStream` call over a whole input into an
 output buffer of a given size, from a fresh decoder, driven as wuff 0.2.10's
 `brotli/rust.rs` drives it (its `HeapAlloc` allocator included). The tests

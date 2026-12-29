@@ -1,7 +1,7 @@
 # wuff goldens
 
 What wuff 0.2.10, built as mln-rs builds it (`brotli` on, `z` off, with the
-brotli-decompressor 6.3.1 and bytes 1.12.1 that mln-rs's `Cargo.lock` pins),
+brotli-decompressor 6.4.2 and bytes 1.12.2 that mln-rs's `Cargo.lock` pins),
 returns for each WOFF and WOFF2 input of a corpus. `decompress_woff2_test.odin`
 decodes each input with the decoder its line names and compares the result,
 the output's length and its SHA-256 with these: the `woff1` cases with

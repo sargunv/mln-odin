@@ -274,9 +274,10 @@ read_block_splits :: proc(self: ^Decoder) -> (err: Decode_Error) {
 	for &blocks in self.blocks {
 		blocks.type_ = 0
 		blocks.previous_type = 1
-		// The one block of a category with one type is as long as a metablock
-		// can be.
-		blocks.length = 1 << 24
+		// The one block of a category with one type never ends. A metablock may
+		// have more commands than bytes, as some words of the dictionary are
+		// empty.
+		blocks.length = max(int)
 		blocks.num_types = read_count(reader) or_return
 		if blocks.num_types > 1 {
 			read_huffman_code(reader, blocks.num_types + 2, blocks.num_types + 2, blocks.type_table[:]) or_return
@@ -301,9 +302,6 @@ read_block_length :: proc(reader: ^Bit_Reader, table: []Huffman_Code) -> (length
 // Begins the category's next block, whose type and length the stream has.
 @(private = "file")
 switch_block :: proc(blocks: ^Block_Split, reader: ^Bit_Reader) -> (err: Decode_Error) {
-	if blocks.num_types == 1 {
-		return .Corrupt
-	}
 	// 0 is the type of the block before, 1 the type after the current one, and
 	// others are the type itself plus 2.
 	type := bit_reader_symbol(reader, blocks.type_table[:]) or_return
@@ -464,7 +462,8 @@ read_context_map :: proc(reader: ^Bit_Reader, context_map: []u8) -> (num_trees: 
 
 // Makes the ring buffer large enough for the metablock that begins, keeping
 // what it has: the smallest power of two that holds all that is decoded then,
-// and at most the window.
+// and at most the window. A stream that goes on past a quarter of the window is
+// long, so its ring buffer grows to the window rather than to half of it first.
 @(private = "file")
 ring_reserve :: proc(self: ^Decoder, is_uncompressed: bool) -> (err: Decode_Error) {
 	if self.ring_size == self.window_size {
@@ -486,6 +485,9 @@ ring_reserve :: proc(self: ^Decoder, is_uncompressed: bool) -> (err: Decode_Erro
 	size := self.window_size
 	for size >> 1 >= min_size {
 		size >>= 1
+	}
+	if self.ring != nil && !self.is_last && size >= self.window_size >> 1 {
+		size = self.window_size
 	}
 	if size == self.ring_size {
 		return nil

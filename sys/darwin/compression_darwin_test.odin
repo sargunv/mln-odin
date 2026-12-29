@@ -12,7 +12,7 @@ import "mln:support/testkit"
 STREAM_OFFSET :: 91
 STREAM_SIZE :: 1655
 DECODED_SIZE :: 3330
-// The FNV-1a of what the oracle, brotli-decompressor 6.3.1, decodes the stream
+// The FNV-1a of what the oracle, brotli-decompressor 6.4.2, decodes the stream
 // to.
 DECODED_FNV :: 0x58da17027d0c1cee
 

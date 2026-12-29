@@ -1,5 +1,5 @@
 // Package brotli_decompressor decodes a whole Brotli stream (RFC 7932) in one
-// call, with the results of the brotli-decompressor crate 6.3.1 (BSD-3-Clause
+// call, with the results of the brotli-decompressor crate 6.4.2 (BSD-3-Clause
 // OR MIT). WOFF2 fonts and shader packs need it, and both declare the size of
 // what they hold, so the caller brings an output buffer of that size.
 //
