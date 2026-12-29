@@ -19,18 +19,8 @@ vulkan_gpu_begin_pass :: proc(gpu: ^mln_gfx.Gpu, desc: ^mln_gfx.Pass_Desc) -> ml
 	frame := vulkan_gpu_frame(self) or_return
 	vulkan_gpu_acquire_attachments(self, frame, desc)
 	vulkan_gpu_sync_vertex_render_targets(self, frame, desc)
-	when FEATURE_BENCH {
-		if timer, times := &self.timer.?; times {
-			timer_prepare(timer, &self.device.shared.device, frame)
-		}
-	}
 	render_pass, extent := vulkan_gpu_begin_render_pass(self, frame, desc) or_return
 	vulkan_gpu_note_pass_sampled_writes(self, desc)
-	when FEATURE_BENCH {
-		if timer, times := &self.timer.?; times {
-			timer_begin(timer, &self.device.shared.device, frame)
-		}
-	}
 	open := Open_Pass {
 		state = {target = target},
 		render_pass = render_pass,

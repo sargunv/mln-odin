@@ -434,6 +434,12 @@ vulkan_gpu_begin_render_pass :: proc(
 		clearValueCount = u32(len(clear_values)),
 		pClearValues = raw_data(clear_values[:]),
 	}
+	when FEATURE_BENCH {
+		// On a tiled GPU a timestamp inside the pass can miss most of the rendering work.
+		if timer, times := &self.timer.?; times {
+			timer_begin(timer, &self.device.shared.device, command_buffer)
+		}
+	}
 	device_begin_debug_label(&self.device, command_buffer, pass.label, {})
 	self.device.shared.device.CmdBeginRenderPass(command_buffer, &begin_info, .INLINE)
 	return render_pass, extent, nil

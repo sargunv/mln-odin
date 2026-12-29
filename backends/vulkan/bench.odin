@@ -118,7 +118,7 @@ when FEATURE_BENCH {
 
 	// Readies the pool of the batch being recorded in `command_buffer`, which is outside a
 	// pass, taking one if the batch has none.
-	@(private)
+	@(private = "file")
 	timer_prepare :: proc(self: ^Timer, device: ^Vulkan_Device, command_buffer: vk.CommandBuffer) {
 		if self.recording != nil {
 			return
@@ -139,10 +139,10 @@ when FEATURE_BENCH {
 		self.recording = Timer_Recording{pool, 0}
 	}
 
-	// Writes the beginning of the pass that `command_buffer` began last, after
-	// `timer_prepare` while it was outside the pass.
+	// Writes the start timestamp just before the render pass begins.
 	@(private)
 	timer_begin :: proc(self: ^Timer, device: ^Vulkan_Device, command_buffer: vk.CommandBuffer) {
+		timer_prepare(self, device, command_buffer)
 		if recording, ok := self.recording.?; ok && recording.passes < PASSES {
 			device.CmdWriteTimestamp(command_buffer, {.TOP_OF_PIPE}, recording.pool, 2 * recording.passes)
 		}
