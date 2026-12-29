@@ -1,8 +1,13 @@
 package mln_examples_common
 
+import mln_engine "mln:engine"
+
 // The Metal backend, which the engine implements: this reads the engine's
 // define, so one define sets it in both packages.
 FEATURE_METAL :: #config(MLN_ENGINE_METAL, true)
 
 // Whether this build draws with Metal.
 HAS_METAL :: FEATURE_METAL && ODIN_OS == .Darwin
+
+// Whether this build draws with Vulkan: the engine's maps do.
+HAS_VULKAN :: mln_engine.HAS_VULKAN

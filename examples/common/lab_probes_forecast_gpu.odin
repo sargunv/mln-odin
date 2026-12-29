@@ -1,8 +1,7 @@
 package mln_examples_common
 
 // Renders all 18 animated weather icons plus a seamlessly tileable ocean wave
-// pattern into one shared GPU texture sheet. Metal is the only backend with a
-// painter.
+// pattern into one shared GPU texture sheet. Metal and Vulkan have a painter.
 
 import "base:runtime"
 import mln_engine "mln:engine"
@@ -44,7 +43,7 @@ Backend_Painter :: union #no_nil {
 	Backend_Painter_Metal, // Owned.
 	Backend_Painter_Wgpu,
 	Backend_Painter_Gl,
-	Backend_Painter_Vulkan,
+	Backend_Painter_Vulkan, // Owned.
 	Backend_Painter_D3d12,
 	// The only one of a build without backends.
 	Backend_Painter_Disabled,
@@ -61,8 +60,13 @@ when HAS_METAL {
 Backend_Painter_Wgpu :: struct {} // placeholder: webgpu
 @(private = "file")
 Backend_Painter_Gl :: struct {} // placeholder: gl
-@(private = "file")
-Backend_Painter_Vulkan :: struct {} // placeholder: vulkan
+when HAS_VULKAN {
+	@(private = "file")
+	Backend_Painter_Vulkan :: ^Vulkan_Painter
+} else {
+	@(private = "file")
+	Backend_Painter_Vulkan :: struct {} // placeholder: vulkan
+}
 @(private = "file")
 Backend_Painter_D3d12 :: struct {} // placeholder: d3d12
 @(private = "file")
@@ -77,7 +81,12 @@ backend_painter_destroy :: proc(self: ^Backend_Painter, allocator := context.all
 			metal_painter_destroy(painter)
 			free(painter, allocator)
 		}
-	case Backend_Painter_Wgpu, Backend_Painter_Gl, Backend_Painter_Vulkan, Backend_Painter_D3d12:
+	case Backend_Painter_Vulkan:
+		when HAS_VULKAN {
+			vulkan_painter_destroy(painter)
+			free(painter, allocator)
+		}
+	case Backend_Painter_Wgpu, Backend_Painter_Gl, Backend_Painter_D3d12:
 	case Backend_Painter_Disabled:
 	}
 	self^ = {}
@@ -101,6 +110,11 @@ gpu_painter_make :: proc(map_: ^mln_engine.Map, allocator := context.allocator) 
 			made := metal_painter_make(&dev, allocator) or_return
 			return {inner = new_clone(made, allocator), allocator = allocator}, true
 		}
+	case mln_engine.Target_Device_Vulkan:
+		when HAS_VULKAN {
+			made := vulkan_painter_make(&dev, allocator) or_return
+			return {inner = new_clone(made, allocator), allocator = allocator}, true
+		}
 	}
 	return {}, false
 }
@@ -116,6 +130,12 @@ gpu_painter_matches :: proc(self: ^Gpu_Painter, map_: ^mln_engine.Map) -> bool {
 		when HAS_METAL {
 			if dev, ok := &device.(mln_engine.Target_Device_Metal); ok {
 				return metal_painter_matches(painter, dev)
+			}
+		}
+	case Backend_Painter_Vulkan:
+		when HAS_VULKAN {
+			if dev, ok := &device.(mln_engine.Target_Device_Vulkan); ok {
+				return vulkan_painter_matches(painter, dev)
 			}
 		}
 	}
@@ -138,7 +158,11 @@ gpu_painter_render_source :: proc(
 		when HAS_METAL {
 			return metal_painter_render(painter, seconds)
 		}
-	case Backend_Painter_Wgpu, Backend_Painter_Gl, Backend_Painter_Vulkan, Backend_Painter_D3d12:
+	case Backend_Painter_Vulkan:
+		when HAS_VULKAN {
+			return vulkan_painter_render(painter, seconds)
+		}
+	case Backend_Painter_Wgpu, Backend_Painter_Gl, Backend_Painter_D3d12:
 	case Backend_Painter_Disabled:
 	}
 	return {}, false

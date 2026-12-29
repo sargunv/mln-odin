@@ -1058,6 +1058,8 @@ examples/common/lab_probes_forecast.odin	examples/common/src/lab/probes/forecast
 examples/common/lab_probes_forecast_gpu.odin	examples/common/src/lab/probes/forecast/gpu.rs	
 examples/common/lab_probes_forecast_gpu_metal_darwin.odin	examples/common/src/lab/probes/forecast/gpu/metal.rs	
 examples/common/lab_probes_forecast_gpu_metal_stub.odin	examples/common/src/lab/probes/forecast/gpu/metal.rs	
+examples/common/lab_probes_forecast_gpu_vulkan.odin	examples/common/src/lab/probes/forecast/gpu/vulkan.rs	
+examples/common/lab_probes_forecast_gpu_vulkan_test.odin	examples/common/src/lab/probes/forecast/gpu/vulkan.rs	
 examples/common/lab_probes_forecast_test.odin	examples/common/src/lab/probes/forecast.rs	
 examples/common/lab_probes_global_atmosphere.odin	examples/common/src/lab/probes/global_atmosphere.rs	
 examples/common/lab_probes_heat_spread.odin	examples/common/src/lab/probes/heat_spread.rs	

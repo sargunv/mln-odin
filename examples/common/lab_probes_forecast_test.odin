@@ -2,12 +2,13 @@
 #+private file
 package mln_examples_common
 
-@(require) import "core:slice" // feature: metal
+@(require) import "core:fmt" // feature: metal, vulkan
+@(require) import "core:slice" // feature: metal, vulkan
 import "core:strings"
 import "core:testing"
 @(require) import mln_mtl "mln:backends/metal" // feature: metal
 import mln_engine "mln:engine"
-@(require) import mln_gfx "mln:gfx" // feature: metal
+@(require) import mln_gfx "mln:gfx" // feature: metal, vulkan
 import mln_style "mln:style"
 import "mln:support/testkit"
 
@@ -142,22 +143,35 @@ lab__probes__forecast__tests__forecast_publishes_dynamic_frames_without_editing_
 	testing.expect_value(t, len(next_hour.parameters.image_frames.image_frames), len(ICONS) + 1)
 }
 
-when HAS_METAL {
+when HAS_METAL || HAS_VULKAN {
 	@(test)
 	lab__probes__forecast__tests__a_gpu_map_draws_the_icons_and_pattern_from_one_shared_texture :: proc(
 		t: ^testing.T,
 	) {
 		testkit.begin(t)
-		size := mln_style.Size{256, 256}
-		backend :: "metal"
-		device, device_err := mln_mtl.device_make(nil)
-		// Only a machine without a GPU skips the test.
-		has_device := device_err == nil || device_err.message != "No Metal device"
-		if !testkit.require_metal(t, has_device) do return
-		if device_err != nil {
-			testing.fail_now(t, "expected at least one GPU backend")
+		when HAS_METAL {
+			device, device_err := mln_mtl.device_make(nil)
+			// Only a machine without a GPU skips the backend.
+			has_device := device_err == nil || device_err.message != "No Metal device"
+			if testkit.require_metal(t, has_device) {
+				if device_err != nil {
+					testing.fail_now(t, "expected a Metal device")
+				}
+				expect_one_animated_texture(t, "metal", device)
+			}
 		}
+		when HAS_VULKAN {
+			if vulkan_device, has_vulkan := vulkan_test_device(t); has_vulkan {
+				expect_one_animated_texture(t, "vulkan", vulkan_device)
+				expect_no_validation_messages(t)
+			}
+		}
+	}
 
+	// Draws the forecast on a map of `device`, which it takes, and expects its icons and
+	// its pattern to be the cells of one texture, whose pattern moves with time.
+	expect_one_animated_texture :: proc(t: ^testing.T, backend: string, device: mln_engine.Target_Device) {
+		size := mln_style.Size{256, 256}
 		context_options: mln_engine.Context_Options
 		context_, context_err := mln_engine.context_with_registry(&context_options, registry())
 		defer mln_engine.context_destroy(&context_)
@@ -170,10 +184,7 @@ when HAS_METAL {
 		expect_success(t, map_err)
 		expect_success(
 			t,
-			mln_engine.map_set_target(
-				&map_,
-				mln_engine.Map_Target_Offscreen{size = size, device = mln_engine.Target_Device(device)},
-			),
+			mln_engine.map_set_target(&map_, mln_engine.Map_Target_Offscreen{size = size, device = device}),
 		)
 		set_style_json(
 			t,
@@ -260,7 +271,7 @@ when HAS_METAL {
 			}
 		}
 		if len(sources) == 0 || sources[0] == nil {
-			testing.fail_now(t, backend + ": expected GPU texture frame")
+			testing.fail_now(t, fmt.tprintf("%s: expected GPU texture frame", backend))
 		}
 		head := sources[0]
 		shared := true

@@ -4,8 +4,8 @@ package mln_examples_common
 // weather icons and a shimmering animated ocean pattern.
 //
 // Each weather condition and the ocean fill-pattern are dynamic style images
-// rendered on the GPU into one shared RGBA8 texture sheet per frame. Only a map
-// on Metal has a painter for it; on another backend the images stay empty.
+// rendered on the GPU into one shared RGBA8 texture sheet per frame. A map on
+// Metal or Vulkan has a painter for it; on another backend the images stay empty.
 // Cities (Natural Earth) and forecast data (Open-Meteo) are fetched at runtime
 // when the showcase opens.
 

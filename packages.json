@@ -1497,6 +1497,7 @@
     "rust_sources": ["examples/common (mln_example_common)"],
     "depends_on": [
       "backends/metal",
+      "backends/vulkan",
       "builtins",
       "engine",
       "gfx",
