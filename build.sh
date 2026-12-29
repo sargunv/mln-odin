@@ -6,17 +6,17 @@
 #
 #   gate                           every check of the tree, below, a line per step;
 #                                  fails when any step does
-#   check [pkg...]                 type-check each package with its tests and the
-#                                  vet flags, then each library without its tests,
-#                                  then the libraries for other systems: each with its
-#                                  tests for linux_arm64 and windows_amd64, all
-#                                  without tests for linux_amd64, and those of the C
-#                                  library, the facade and the plugins, with what they
-#                                  import, for Android on arm64, iPhones, their
-#                                  simulator and js_wasm64p32. Those builds
-#                                  aren't linked or run
+#   check [pkg...]                 type-check the packages with their tests and the
+#                                  vet flags, then without their tests, then for other
+#                                  systems: with their tests for linux_arm64 and
+#                                  windows_amd64, without them for linux_amd64, and
+#                                  those of the C library, the facade and the plugins,
+#                                  with what they import, for Android on arm64,
+#                                  iPhones, their simulator and js_wasm64p32. Those
+#                                  builds aren't linked or run
 #   check-features [--list] [set...]
-#                                  the check under each feature set (all by default)
+#                                  the check with their tests and without under each
+#                                  feature set (all by default)
 #   test [--gated] [--isolated] [--define NAME=VALUE]... [--run-ignored] [--verbose]
 #        [--ios | --ios-app | --android] [pkg [test...]]
 #                                  run the tests of one package, or of every one:
@@ -76,6 +76,9 @@
 # as its steps then checked different trees.
 # MLN_ODIN_GATE_LOCK names a file that each step holds locked, one step at a time,
 # on a machine that others build on.
+#
+# MLN_ODIN_BUILD_JOBS is how many compilers run at once, for check and check-features: by
+# default one for each core, but no more than one for each 8 GB of memory.
 #
 # The suites, and what each needs. A run in which no test ran fails. With
 # --compare, expression-test and render-test instead pass exactly when every test
@@ -423,13 +426,6 @@ is_test_package() {
 # ---------------------------------------------------------------------------
 # check
 
-# A library: a package outside tests/, examples/ and main/ directories
-# (tools/lint has the same definition).
-is_library_package() {
-	case /$1/ in */tests/* | */examples/* | */main/*) return 1 ;; esac
-	return 0
-}
-
 # Runs the compiler, and once more if a signal ended it: this compiler now and then crashes in its
 # parser threads on sources it accepts the next time.
 compiler_once_more() {
@@ -440,121 +436,144 @@ compiler_once_more() {
 	"$@"
 }
 
-# check_one <pkg> <target> [-define:...]...: the check of one package,
-# for <target> (`linux_arm64`) or, with "", this machine: the test-mode build
-# with the vet flags, which type-checks the library and its #+test files
-# without codegen. A package with no @(test) proc for that target, which the
-# test-mode build refuses, is checked with `odin check -no-entry-point`: with
-# the vet flags here, with -strict-style alone cross-target. That check does not
-# read the package's #+test files, so a define only they reach is not an error
-# there. Adds the package's own defines (package_defines) that the arguments do not
-# set. Prints the diagnostics; fails when there are any.
-check_one() {
-	pkg=$1 target=$2
-	shift 2
-	checks=$((checks + 1))
-	for d in $(package_defines "$pkg"); do
-		case " $* " in
-		*" -define:${d%%=*}="*) ;;
-		*) set -- "$@" "-define:$d" ;;
-		esac
-	done
-	clause=$(package_clause "$pkg")
-	tflag=""
-	[ -z "$target" ] || tflag=-target:$target
-	# A build for Windows takes the directory of its SDK, which only linking looks into.
-	sdk=""
-	[ "$target" != windows_amd64 ] || sdk=-windows-sdk-root:$T
-	mode="test"
-	has_tests "$pkg" || mode="check"
-	if [ $mode = test ]; then
-		# shellcheck disable=SC2086
-		if compiler_once_more "$ODIN" build "$COLL/$pkg" -build-mode:test -internal-ignore-llvm-build $tflag $sdk "$COLLFLAG" $VET \
-			-vet-packages:"$clause" $DIAG "$@" -out:"$T/check" >"$T/check.log" 2>&1; then
-			rc=0
-		elif grep -q 'no procedures with @(test) attribute found' "$T/check.log"; then
-			# Every test is in files this target does not build.
-			mode="check"
-		else
-			rc=1
-		fi
-	fi
-	if [ $mode = check ]; then
-		case " $* " in
-		*" -ignore-unused-defineables "*) ;;
-		*) set -- "$@" -ignore-unused-defineables ;;
-		esac
-		flags="$VET -vet-packages:$clause"
-		[ -z "$target" ] || flags=-strict-style
-		# shellcheck disable=SC2086
-		if compiler_once_more "$ODIN" check "$COLL/$pkg" -no-entry-point $tflag "$COLLFLAG" $flags $DIAG \
-			"$@" >"$T/check.log" 2>&1; then
-			rc=0
-		else
-			rc=1
-		fi
-	fi
-	grep -v 'LLVM object generation has been ignored' "$T/check.log" || true
-	return "$rc"
+# A run of the compiler checks a package and all that it imports, in a test build with the
+# `#+test` files of each. So the runs are of files that import the packages, as many as one
+# program can have.
+# There are two kinds of run, which ODIN_TEST tells apart too. LIBRARIES, without the tests,
+# finds a name that only a `when ODIN_TEST` block declares, and a branch that only other builds
+# take.
+TESTS="build -build-mode:test -internal-ignore-llvm-build -ignore-unused-defineables $VET"
+LIBRARIES="check -no-entry-point -ignore-unused-defineables"
+# An import that only a generic proc uses reads as unused without the tests, so -vet's other
+# parts stand in for it.
+LIBRARIES_VET=$(echo "$VET" | sed 's/^-vet /-vet-cast -vet-shadowing -vet-unused-variables -vet-using-stmt -vet-when-shadowing /')
+
+runs=0 # how many are queued
+
+# queue_runs <title> <mark> <defines> <flags>: queues the runs that check the packages of
+# standard input, `<package> <its name in Odin> <its own defines>...` (package_table), with the
+# defines, which prevail over a package's own, and the flags, TESTS or LIBRARIES and more. The
+# mark is how the list of failures names a package, `%s@linux_arm64` say.
+# The packages that have defines of their own (package_defines) share a run, with all that any
+# of them turns on, unless `exactly` is set: then those with the same ones do, and with no other.
+exactly=""
+queue_runs() {
+	mkdir -p "$T/runs"
+	runs=$(awk -v title="$1" -v mark="$2" -v defines=" $3" -v flags="$4" -v dir="$T/runs/" -v n="$runs" \
+		-v exactly="$exactly" '
+		function put(run, what, text) {
+			print text >(dir run "." what)
+			close(dir run "." what)
+		}
+		{
+			own = ""
+			for (i = 3; i <= NF; i++) {
+				name = $i; sub(/=.*/, "=", name)
+				if (index(defines, " " name) || (!exactly && $i !~ /=true$/)) continue
+				own = own " " $i
+				if (!exactly && !($i in on)) { on[$i]; every = every " " $i }
+			}
+			# Its tests import packages of its testdata/ with the names of the tree'\''s own,
+			# and a program has one package of a name.
+			key = $1 == "tools/derive_gen" ? $1 : exactly ? own : own != ""
+			if (!(key in run)) { run[key] = ++n; given[n] = own }
+			r = run[key]
+			size[r]++; last[r] = $1
+			imports[r] = imports[r] "import _ \"mln:" $1 "\"\n"
+			names[r] = names[r] "," $2
+		}
+		END {
+			# A test build has to have a test in the package that it is of.
+			if (flags ~ /-build-mode:test/) test = "import \"core:testing\"\n@(test) none :: proc(_: ^testing.T) {}"
+			for (r in given) {
+				if (!exactly && given[r] != "") given[r] = every
+				put(r, "odin", "package check_root\n" imports[r] test)
+				all = ""
+				k = split(defines given[r], each, " ")
+				for (i = 1; i <= k; i++) all = all " -define:" each[i]
+				put(r, "flags", flags all " -vet-packages:" substr(names[r], 2))
+				put(r, "title", "== " title ": " (size[r] == 1 ? last[r] : size[r] " packages") \
+					(given[r] == "" ? "" : " with" given[r]))
+				put(r, "mark", mark)
+			}
+			print n + 0
+		}
+	')
 }
 
-checks=0 # how many times check_one and check_library compiled
-
-# Whether the package has a file that is not a `#+test` one.
-has_library_file() {
-	for f in "$COLL/$1"/*.odin; do
-		sed -n '/^package /q;/^#+test/p' "$f" | grep -q . || return 0
-	done
-	return 1
+# `<package> <its name in Odin> <its own defines>...` for each package.
+package_table() {
+	for p in "$@"; do echo "$p $(package_clause "$p") $(package_defines "$p")"; done
 }
 
-# Checks the package as the packages that import it build it, without its tests and
-# ODIN_TEST: check_one's test mode does not show a name that only a `when ODIN_TEST`
-# block declares, or a branch that only a library build takes. An import that only
-# a generic proc uses reads as unused there, so -vet's other parts stand in for it.
-check_library() {
-	checks=$((checks + 1))
-	flags=$(echo "$VET" |
-		sed 's/^-vet /-vet-cast -vet-shadowing -vet-unused-variables -vet-using-stmt -vet-when-shadowing /')
-	for d in $(package_defines "$1"); do
-		flags="$flags -define:$d"
-	done
+# check_run <n>: runs a queued one, for its diagnostics in <n>.log and its status in <n>.status.
+check_run() {
+	run=$T/runs/$1
+	# shellcheck disable=SC2046
+	set -- $(cat "$run.flags")
+	kind=$1
+	shift
+	[ "$kind" = check ] || set -- "$@" "-out:$run.out"
 	rc=0
+	# For Android, Odin asks for its SDK and NDK, which a check doesn't read.
 	# shellcheck disable=SC2086
-	"$ODIN" check "$COLL/$1" -no-entry-point "$COLLFLAG" $flags -vet-packages:"$(package_clause "$1")" $DIAG \
-		-ignore-unused-defineables >"$T/check.log" 2>&1 || rc=1
-	cat "$T/check.log"
-	return "$rc"
+	ODIN_ANDROID_SDK=/ ODIN_ANDROID_NDK=/ \
+		compiler_once_more "$ODIN" "$kind" "$run.odin" -file "$COLLFLAG" $DIAG "$@" >"$run.log" 2>&1 || rc=$?
+	echo "$rc" >"$run.status"
 }
 
-# Checks the libraries among the packages for the systems that are not this
-# machine's. `cross_failed` then lists those that failed.
-check_cross_target() {
-	: >"$T/cross.failed"
-	for target in linux_arm64 windows_amd64; do
-		# This machine's own.
-		[ "$target" != windows_amd64 ] || [ "$SYSTEM" != Windows ] || continue
-		for p in "$@"; do
-			is_library_package "$p" || continue
-			echo "== $p ($target)"
-			check_one "$p" "$target" || echo "$p@$target" >>"$T/cross.failed"
+# Runs what is queued, prints the diagnostics in the queue's order and adds the packages that
+# have an error to `failed`.
+check_queued() {
+	in_parallel "$(build_jobs)" "$runs" check_run
+	n=0
+	while [ "$n" -lt "$runs" ]; do
+		n=$((n + 1))
+		cat "$T/runs/$n.title"
+		grep -v 'LLVM object generation has been ignored' "$T/runs/$n.log" || true
+		[ "$(cat "$T/runs/$n.status")" != 0 ] || continue
+		at=$(sed -n "s#^$COLL/\(.*\)/[^/]*:[0-9]*:[0-9]*: .*#\1#p" "$T/runs/$n.log" | sort -u)
+		for p in ${at:-(no-package)}; do
+			p=$(sed "s#%s#$p#" "$T/runs/$n.mark")
+			case " $failed " in *" $p "*) ;; *) failed="$failed $p" ;; esac
 		done
 	done
-	# shellcheck disable=SC2046
-	check_roots linux_amd64 $(for p in "$@"; do ! is_library_package "$p" || echo "$p"; done)
-	product=$(product_packages)
-	product=$(for p in "$@"; do ! echo "$product" | grep -qx "$p" || echo "$p"; done)
-	for target in linux_arm64_android darwin_arm64_iphone darwin_arm64_iphonesimulator; do
-		# shellcheck disable=SC2086
-		check_roots $target $product
+}
+
+# How many compilers run at once (MLN_ODIN_BUILD_JOBS above). One that checks everything takes
+# those 8 GB.
+build_jobs() {
+	if [ -n "${MLN_ODIN_BUILD_JOBS:-}" ]; then
+		echo "$MLN_ODIN_BUILD_JOBS"
+		return
+	fi
+	{
+		getconf _NPROCESSORS_ONLN
+		if [ "$SYSTEM" = Darwin ]; then
+			echo $(($(sysctl -n hw.memsize) / 8000000000))
+		else
+			awk '$1 == "MemTotal:" { print int($2 / 8000000) }' /proc/meminfo
+		fi
+	} | awk 'NR == 1 || $1 < jobs { jobs = $1 } END { print (jobs < 1 ? 1 : jobs) }'
+}
+
+# in_parallel <jobs> <n> <command>...: runs `<command> 1` to `<command> <n>`, so many at a time.
+in_parallel() {
+	jobs=$1 of=$2
+	shift 2
+	rm -rf "$T/taken"
+	mkdir "$T/taken"
+	while [ "$jobs" -gt 0 ]; do
+		jobs=$((jobs - 1))
+		(
+			n=0
+			while [ "$n" -lt "$of" ]; do
+				n=$((n + 1))
+				! mkdir "$T/taken/$n" 2>/dev/null || "$@" "$n"
+			done
+		) &
 	done
-	for p in "$@"; do case $p in tools/wasm_test | examples/web) product="$product $p" ;; esac done
-	# shellcheck disable=SC2086
-	check_roots js_wasm64p32 $product
-	# The browser's builds draw with one of its two backends.
-	more_defines=$WEBGL2_DEFINES
-	for p in "$@"; do case $p in examples/web) check_roots js_wasm64p32 "$p" ;; esac done
-	more_defines=""
+	wait
 }
 
 # `<package> <package it imports>`, from the files that are not tests.
@@ -584,39 +603,34 @@ product_packages() {
 	'
 }
 
-# check_roots <target> <pkg>...: checks the packages for the target, Odin's or its
-# subtarget's as `<target>_<subtarget>`, without their tests. The check of one
-# covers those it imports, so only those that no other of the packages imports
-# are named. The checks pass `more_defines` too, the defines of another build.
-more_defines=""
-check_roots() {
-	target=$1
+# queue_check <prefix> <pkg>...: queues the check of the packages for this machine and for the
+# systems that are not its own. The prefix begins each mark.
+queue_check() {
+	prefix=$1
 	shift
-	tflags=-target:$target
-	case $target in *_*_*) tflags="-target:${target%_*} -subtarget:${target##*_}" ;; esac
-	for p in "$@"; do echo "$p"; done >"$T/roots.of"
-	library_imports | awk -v of="$T/roots.of" '
-		BEGIN { while ((getline p < of) > 0) { order[++n] = p; asked[p] } }
-		($1 in asked) && $1 != $2 { imported[$2] }
-		END { for (i = 1; i <= n; i++) if (!(order[i] in imported)) print order[i] }
-	' >"$T/roots"
-	while read -r p; do
-		echo "== $p, with what it imports ($target${more_defines:+, $more_defines})"
-		checks=$((checks + 1))
-		# For Android, Odin asks for its SDK and NDK, which a check doesn't read.
-		# shellcheck disable=SC2046,SC2086
-		if ! ODIN_ANDROID_SDK=/ ODIN_ANDROID_NDK=/ \
-			compiler_once_more "$ODIN" check "$COLL/$p" -no-entry-point $tflags "$COLLFLAG" -strict-style $DIAG \
-			$(for d in $(package_defines "$p") $more_defines; do echo "-define:$d"; done) -ignore-unused-defineables >"$T/check.log" 2>&1 </dev/null; then
-			echo "$p@$target" >>"$T/cross.failed"
-		fi
-		cat "$T/check.log"
-	done <"$T/roots"
-}
-
-# The packages the last check_cross_target failed, as `<pkg>@<target>`.
-cross_failed() {
-	tr '\n' ' ' <"$T/cross.failed" | sed 's/ $//'
+	package_table "$@" >"$T/packages"
+	exactly=1
+	queue_runs "with tests" "$prefix%s" "" "$TESTS" <"$T/packages"
+	exactly=""
+	queue_runs "without tests" "$prefix%s(library)" "" "$LIBRARIES $LIBRARIES_VET" <"$T/packages"
+	queue_runs "linux_arm64, with tests" "$prefix%s@linux_arm64" "" "$TESTS -target:linux_arm64" <"$T/packages"
+	# A build for Windows takes the directory of its SDK, which only linking looks into.
+	[ "$SYSTEM" = Windows ] ||
+		queue_runs "windows_amd64, with tests" "$prefix%s@windows_amd64" "" \
+			"$TESTS -target:windows_amd64 -windows-sdk-root:/" <"$T/packages"
+	queue_runs linux_amd64 "$prefix%s@linux_amd64" "" "$LIBRARIES -strict-style -target:linux_amd64" <"$T/packages"
+	product_packages >"$T/product"
+	awk 'NR == FNR { product[$1]; next } $1 in product' "$T/product" "$T/packages" >"$T/products"
+	for target in linux_arm64_android darwin_arm64_iphone darwin_arm64_iphonesimulator; do
+		queue_runs "$target" "$prefix%s@$target" "" \
+			"$LIBRARIES -strict-style -target:${target%_*} -subtarget:${target##*_}" <"$T/products"
+	done
+	grep '^tools/wasm_test \|^examples/web ' "$T/packages" >>"$T/products" || true
+	queue_runs js_wasm64p32 "$prefix%s@js_wasm64p32" "" "$LIBRARIES -strict-style -target:js_wasm64p32" <"$T/products"
+	# The browser's builds draw with one of its two backends.
+	grep '^examples/web ' "$T/packages" >"$T/products" || true
+	queue_runs "js_wasm64p32 with WebGL2" "$prefix%s@js_wasm64p32" "$WEBGL2_DEFINES" \
+		"$LIBRARIES -strict-style -target:js_wasm64p32" <"$T/products"
 }
 
 cmd_check() {
@@ -624,28 +638,15 @@ cmd_check() {
 	pkgs=$(packages_from_args "$@")
 	[ -n "$pkgs" ] || die "check: no packages under $COLL"
 	failed=""
-	for p in $pkgs; do
-		echo "== $p"
-		check_one "$p" "" || failed="$failed $p"
-	done
-	here=$checks
-	for p in $pkgs; do
-		# One without tests has had this check, and a test package has no importers.
-		! is_test_package "$p" && has_tests "$p" && has_library_file "$p" || continue
-		echo "== $p (without its tests)"
-		check_library "$p" || failed="$failed $p(library)"
-	done
-	libraries=$((checks - here))
 	# shellcheck disable=SC2086
-	check_cross_target $pkgs
-	cross=$(cross_failed)
-	[ -z "$cross" ] || failed="$failed $cross"
+	queue_check "" $pkgs
+	check_queued
 	if [ -n "$failed" ]; then
 		echo "check failed:$failed" >&2
 		return 1
 	fi
-	echo "check: $here packages clean, $libraries of them also without their tests" \
-		"and $((checks - here - libraries)) checks for Linux, Windows, Android, iOS and js_wasm64p32"
+	echo "check: $(echo "$pkgs" | wc -l | tr -d ' ') packages clean, with their tests and without," \
+		"and for Linux, Windows, Android, iOS and js_wasm64p32, in $runs runs of the compiler"
 }
 
 # ---------------------------------------------------------------------------
@@ -693,56 +694,15 @@ MLN_TEST_HANG_SECONDS a setting of a test run that no when reads
 MLN_TEST_HOST_MAIN on in the test programs that run on Android, and in nothing else
 "
 
-# `<package> <define>` for each MLN_* define that a package's program reads: those that
-# a `#config` of its files, or of a file that builds into them, names. It is read from
-# the sources: `odin -show-defineables` writes into the middle of its own lines when its
-# output goes to a file, which hides a define or glues it to a path.
-defines_read() {
-	for p in "$@"; do
-		printf '%s\n' "$COLL/$p"/*.odin
-	done >"$T/defines.files"
-	awk -v coll="$COLL/" '
-		{ files[++n_files] = $0 }
-		END {
-			for (i = 1; i <= n_files; i++) read_file(files[i])
-			for (p in pkg) {
-				split("", seen); split("", reads)
-				seen[p] = 1
-				visit(p, "library"); visit(p, "test")
-				for (d in reads) print p, d
-			}
-		}
-		function add(p, kind, what, name) { rows[p, kind] = rows[p, kind] " " what name }
-		function read_file(path,    p, kind, line, head) {
-			p = substr(path, length(coll) + 1); sub(/\/[^\/]*$/, "", p)
-			pkg[p] = 1; kind = "library"; head = 1
-			while ((getline line < path) > 0) {
-				if (head && line ~ /^#\+test/) kind = "test"
-				if (line ~ /^package /) head = 0
-				if (line ~ /^[ \t]*\/\//) continue
-				if (line ~ /^[^"]*import .*"mln:[^"]*"/) {
-					sub(/^[^"]*"mln:/, "", line); sub(/".*/, "", line)
-					add(p, kind, "+", line)
-					continue
-				}
-				while (match(line, /#config\([ \t]*MLN_[A-Z0-9_]*/)) {
-					name = substr(line, RSTART, RLENGTH); sub(/^.*[ \t(]/, "", name)
-					add(p, kind, "=", name)
-					line = substr(line, RSTART + RLENGTH)
-				}
-			}
-			close(path)
-		}
-		# Of the packages imported, only the files outside their tests build.
-		function visit(p, kind,    n, i, part, name) {
-			n = split(rows[p, kind], part, " ")
-			for (i = 1; i <= n; i++) {
-				name = substr(part[i], 2)
-				if (part[i] ~ /^=/) reads[name] = 1
-				else if (!(name in seen)) { seen[name] = 1; visit(name, "library") }
-			}
-		}
-	' "$T/defines.files" | sort
+# expect_read <name> <define>...: the defines of that name must be among $T/defines.
+expect_read() {
+	name=$1
+	shift
+	for d in "$@"; do
+		! grep -qx "${d%%=*}" "$T/defines" || continue
+		echo "$name: no package reads $d"
+		failed="$failed $name:(unread-defines)"
+	done
 }
 
 cmd_check_features() {
@@ -760,65 +720,45 @@ cmd_check_features() {
 	fi
 	pkgs=$(all_packages)
 	[ -n "$pkgs" ] || die "check-features: no packages under $COLL"
-	# shellcheck disable=SC2086
-	defines_read $pkgs >"$T/defines"
+	# The MLN_* defines that a `#config` of the tree reads, from the sources:
+	# `odin -show-defineables` writes into the middle of its own lines when its output goes
+	# to a file, which hides a define or glues it to a path.
+	for p in $pkgs; do cat "$COLL/$p"/*.odin; done | grep -v '^[[:space:]]*//' |
+		grep -o '#config([[:space:]]*MLN_[A-Z0-9_]*' | sed 's/.*[([:space:]]//' | sort -u >"$T/defines"
 	failed=""
-	for d in $(awk '{ print $2 }' "$T/defines" | sort -u); do
+	while read -r d; do
 		! echo "$sets" | grep -q " $d=" || continue
 		why=$(echo "$UNCHECKED_DEFINES" | sed -n "s/^$d //p")
 		echo "in no feature set: $d (${why:-add it to one, or to UNCHECKED_DEFINES with the reason})"
 		[ -n "$why" ] || failed="$failed (no-set):$d"
-	done
+	done <"$T/defines"
+	# shellcheck disable=SC2086
+	package_table $pkgs >"$T/packages"
+	# shellcheck disable=SC2046
+	expect_read package_defines $(cut -d ' ' -f 3- "$T/packages")
 	echo "$sets" >"$T/sets"
 	n_sets=0
 	while read -r name defines; do
 		if [ $# -gt 0 ]; then
 			case " $* " in *" $name "*) ;; *) continue ;; esac
 		fi
-		echo "=== feature set $name"
 		n_sets=$((n_sets + 1))
-		before=$checks
 		if [ "$name" = default ]; then
-			for p in $pkgs; do
-				echo "== $p"
-				check_one "$p" "" || failed="$failed $name:$p"
-			done
 			# shellcheck disable=SC2086
-			check_cross_target $pkgs
-			for p in $(cross_failed); do
-				failed="$failed $name:$p"
-			done
-			echo "$name: $((checks - before)) checks"
+			queue_check "$name:" $pkgs
 			continue
 		fi
-		read_by_none=" $defines "
-		for p in $pkgs; do
-			# A package that reads none of the set's defines checks as in the
-			# default set. A read in a file that this target leaves out, or in a
-			# `when` not taken, is no error.
-			flags=""
-			for d in $defines; do
-				if grep -qx "$p ${d%%=*}" "$T/defines"; then
-					flags="$flags -define:$d"
-					read_by_none=$(echo "$read_by_none" | sed "s/ $d / /")
-				fi
-			done
-			[ -n "$flags" ] || continue
-			echo "== $p:$flags"
-			# shellcheck disable=SC2086
-			check_one "$p" "" $flags -ignore-unused-defineables || failed="$failed $name:$p"
-		done
-		if [ -n "${read_by_none# }" ]; then
-			echo "no package reads the set's defines:$read_by_none"
-			failed="$failed $name:(unread-defines)"
-		fi
-		echo "$name: $((checks - before)) packages read its defines"
+		# shellcheck disable=SC2086
+		expect_read "$name" $defines
+		queue_runs "$name, with tests" "$name:%s" "$defines" "$TESTS" <"$T/packages"
+		queue_runs "$name, without tests" "$name:%s(library)" "$defines" "$LIBRARIES $LIBRARIES_VET" <"$T/packages"
 	done <"$T/sets"
+	check_queued
 	if [ -n "$failed" ]; then
 		echo "check-features failed:$failed" >&2
 		return 1
 	fi
-	echo "check-features: $n_sets feature sets clean, $checks checks"
+	echo "check-features: $n_sets feature sets clean, in $runs runs of the compiler"
 }
 
 # ---------------------------------------------------------------------------
