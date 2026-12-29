@@ -13,7 +13,7 @@ when FEATURE_GPU_CONFORMANCE {
 		projection = .None,
 		attributes = []mln_gfx.Attribute{{name = "pos_texel", format = .Short4}},
 		textures   = []mln_gfx.Program_Texture{{name = "image", read = .Texels, stages = .Vertex}},
-		sources    = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_vertex_texel),
+		sources    = mln_gfx.sources_make(wgsl = &wgsl_vertex_texel, msl = &msl_vertex_texel),
 	}
 
 	// For the backend conformance cases: probes whose vertex stage reads a
@@ -37,7 +37,7 @@ when FEATURE_GPU_CONFORMANCE {
 			mln_gfx.PROGRAM_TEXTURE_UNUSED,
 			mln_engine.GROUND_DEM,
 		},
-		sources    = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_terrain_probe),
+		sources    = mln_gfx.sources_make(wgsl = &wgsl_terrain_probe, msl = &msl_terrain_probe),
 	}
 
 	// For the backend conformance cases: samples a depth texture with a hardware
@@ -50,7 +50,7 @@ when FEATURE_GPU_CONFORMANCE {
 			{name = "pos_uv", format = .Float4},
 		},
 		textures   = []mln_gfx.Program_Texture{{name = "shadow", read = .Depth_Compare, stages = .Fragment}},
-		sources    = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_depth_compare),
+		sources    = mln_gfx.sources_make(wgsl = &wgsl_depth_compare, msl = &msl_depth_compare),
 	}
 
 }

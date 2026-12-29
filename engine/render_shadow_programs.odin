@@ -32,5 +32,5 @@ programs_ground_shadow := mln_gfx.Program {
 	attributes          = []mln_gfx.Attribute{POS},
 	instance_attributes = {},
 	textures            = []mln_gfx.Program_Texture{{name = "shadow_map", read = .Depth_Compare, stages = .Fragment}},
-	sources             = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_ground_shadow),
+	sources             = mln_gfx.sources_make(wgsl = &wgsl_ground_shadow, msl = &msl_ground_shadow),
 }

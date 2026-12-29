@@ -52,7 +52,7 @@ programs_circle := mln_gfx.Program {
 	attributes       = circle_attributes[:],
 	textures         = circle_textures[:],
 	properties       = circle_properties[:],
-	sources          = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_circle),
+	sources          = mln_gfx.sources_make(wgsl = &wgsl_circle, msl = &msl_circle),
 }
 
 // Draws each circle as an instanced 3 by 3 grid whose per-vertex `extrude`
@@ -69,5 +69,5 @@ programs_circle_grid := mln_gfx.Program {
 	instance_attributes = circle_attributes[:],
 	textures            = circle_textures[:],
 	properties          = circle_properties[:],
-	sources             = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_circle_grid),
+	sources             = mln_gfx.sources_make(wgsl = &wgsl_circle_grid, msl = &msl_circle_grid),
 }

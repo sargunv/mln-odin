@@ -13,7 +13,7 @@ programs_clipping_mask := mln_gfx.Program {
 	attributes          = []mln_gfx.Attribute{POS},
 	instance_attributes = {},
 	textures            = {},
-	sources             = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_clipping_mask),
+	sources             = mln_gfx.sources_make(wgsl = &wgsl_clipping_mask, msl = &msl_clipping_mask),
 }
 
 // Not written after start.
@@ -23,7 +23,7 @@ programs_globe_depth := mln_gfx.Program {
 	attributes          = []mln_gfx.Attribute{POS},
 	instance_attributes = {},
 	textures            = {},
-	sources             = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_globe_depth),
+	sources             = mln_gfx.sources_make(wgsl = &wgsl_globe_depth, msl = &msl_globe_depth),
 }
 
 // Not written after start.
@@ -36,7 +36,7 @@ programs_sky := mln_gfx.Program {
 	attributes          = []mln_gfx.Attribute{POS},
 	instance_attributes = {},
 	textures            = {},
-	sources             = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_sky),
+	sources             = mln_gfx.sources_make(wgsl = &wgsl_sky, msl = &msl_sky),
 }
 
 // Not written after start.
@@ -49,7 +49,7 @@ programs_atmosphere := mln_gfx.Program {
 	attributes          = []mln_gfx.Attribute{POS},
 	instance_attributes = {},
 	textures            = {},
-	sources             = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_atmosphere),
+	sources             = mln_gfx.sources_make(wgsl = &wgsl_atmosphere, msl = &msl_atmosphere),
 }
 
 // A layer drawn into a texture, composited onto the frame. Not written after
@@ -66,7 +66,7 @@ programs_layer_composite := mln_gfx.Program {
 		{name = "image", read = .Texels, stages = .Fragment},
 		{name = "backdrop", read = .Texels, stages = .Fragment},
 	},
-	sources             = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_layer_composite),
+	sources             = mln_gfx.sources_make(wgsl = &wgsl_layer_composite, msl = &msl_layer_composite),
 }
 
 // A video frame's planes, in memory or imported from the GPU, drawn into
@@ -91,5 +91,5 @@ programs_video_frame := mln_gfx.Program {
 	// `samplerExternalOES` without adding variants to the offline Vulkan SPIR-V
 	// pack.
 	defines             = []string{"VIDEO_CHROMA", "VIDEO_CR", "EXTERNAL_u_plane0"},
-	sources             = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_video_frame),
+	sources             = mln_gfx.sources_make(wgsl = &wgsl_video_frame, msl = &msl_video_frame),
 }

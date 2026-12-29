@@ -15,7 +15,7 @@ programs_hillshade := mln_gfx.Program {
 	clip_layer_depth = true,
 	attributes       = []mln_gfx.Attribute{mln_engine.POS, TEXTURE_POS},
 	textures         = []mln_gfx.Program_Texture{IMAGE},
-	sources          = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_hillshade),
+	sources          = mln_gfx.sources_make(wgsl = &wgsl_hillshade, msl = &msl_hillshade),
 }
 
 // Not written after start.
@@ -28,7 +28,7 @@ programs_hillshade_prepare := mln_gfx.Program {
 	projection = .None,
 	attributes = []mln_gfx.Attribute{mln_engine.POS, TEXTURE_POS},
 	textures   = []mln_gfx.Program_Texture{IMAGE},
-	sources    = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_hillshade_prepare),
+	sources    = mln_gfx.sources_make(wgsl = &wgsl_hillshade_prepare, msl = &msl_hillshade_prepare),
 }
 
 // Terrain surface shader that shades a viewport-lit hillshade drape holding
@@ -47,5 +47,5 @@ programs_terrain_hillshade := mln_gfx.Program {
 	attributes   = mln_engine.programs_terrain.attributes,
 	textures     = mln_engine.programs_terrain.textures,
 	defines      = mln_engine.programs_terrain.defines,
-	sources      = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, msl_terrain_hillshade()),
+	sources      = mln_gfx.sources_make(wgsl = wgsl_terrain_hillshade(), msl = msl_terrain_hillshade()),
 }

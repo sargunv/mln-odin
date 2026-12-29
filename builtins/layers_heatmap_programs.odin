@@ -32,7 +32,7 @@ programs_heatmap := mln_gfx.Program {
 	projection = .Per_Draw,
 	attributes = heatmap_attributes[:],
 	properties = heatmap_properties[:],
-	sources    = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_heatmap),
+	sources    = mln_gfx.sources_make(wgsl = &wgsl_heatmap, msl = &msl_heatmap),
 }
 
 // Draws each heatmap kernel as an instanced 3 by 3 grid whose per-vertex
@@ -46,7 +46,7 @@ programs_heatmap_grid := mln_gfx.Program {
 	attributes          = []mln_gfx.Attribute{EXTRUDE},
 	instance_attributes = heatmap_attributes[:],
 	properties          = heatmap_properties[:],
-	sources             = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_heatmap_grid),
+	sources             = mln_gfx.sources_make(wgsl = &wgsl_heatmap_grid, msl = &msl_heatmap_grid),
 }
 
 @(private = "file")
@@ -91,9 +91,10 @@ programs_heatmap_texture := mln_gfx.Program {
 		},
 	},
 	defines      = []string{SHAPES_DEFINE},
-	sources      = mln_gfx.sources_defines(
-		mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_heatmap_texture),
-		[]string{SHAPES_DEFINE},
+	sources      = mln_gfx.sources_make(
+		wgsl = &wgsl_heatmap_texture,
+		msl = &msl_heatmap_texture,
+		defines = []string{SHAPES_DEFINE},
 	),
 }
 
@@ -129,5 +130,5 @@ programs_heatmap_shape := mln_gfx.Program {
 	},
 	properties          = heatmap_properties[:],
 	defines             = []string{POLYGON_DEFINE},
-	sources             = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_heatmap_shape),
+	sources             = mln_gfx.sources_make(wgsl = &wgsl_heatmap_shape, msl = &msl_heatmap_shape),
 }

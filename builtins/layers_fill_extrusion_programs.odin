@@ -288,9 +288,10 @@ programs_fill_extrusion := mln_gfx.Program {
 	textures     = []mln_gfx.Program_Texture{ELEVATION_COLORS, mln_engine.SHADOW_MAP},
 	properties   = fill_extrusion_roof_properties[:],
 	defines      = fill_extrusion_color_defines[:],
-	sources      = mln_gfx.sources_defines(
-		mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_fill_extrusion),
-		fill_extrusion_defines[:],
+	sources      = mln_gfx.sources_make(
+		wgsl = &wgsl_fill_extrusion,
+		msl = &msl_fill_extrusion,
+		defines = fill_extrusion_defines[:],
 	),
 }
 
@@ -317,9 +318,10 @@ programs_fill_extrusion_instanced := mln_gfx.Program {
 	textures            = []mln_gfx.Program_Texture{ELEVATION_COLORS, mln_engine.SHADOW_MAP},
 	properties          = fill_extrusion_properties[:],
 	defines             = fill_extrusion_color_defines[:],
-	sources             = mln_gfx.sources_defines(
-		mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_fill_extrusion_instanced),
-		fill_extrusion_defines[:],
+	sources             = mln_gfx.sources_make(
+		wgsl = &wgsl_fill_extrusion_instanced,
+		msl = &msl_fill_extrusion_instanced,
+		defines = fill_extrusion_defines[:],
 	),
 }
 
@@ -350,7 +352,7 @@ programs_fill_extrusion_wall := mln_gfx.Program {
 	defines      = fill_extrusion_color_defines[:],
 	// The instanced walls' text with every attribute per vertex. No MSL:
 	// Metal leaves out the walls of devices that rasterize on the CPU.
-	sources      = mln_gfx.sources_defines(mln_gfx.SOURCES_NONE, fill_extrusion_defines[:]),
+	sources      = mln_gfx.sources_make(wgsl = &wgsl_fill_extrusion_instanced, defines = fill_extrusion_defines[:]),
 }
 
 // The walls of `programs_fill_extrusion_instanced` as quads without vertex
@@ -378,9 +380,10 @@ programs_fill_extrusion_pulled := mln_gfx.Program {
 	properties   = fill_extrusion_pulled_properties[:],
 	defines      = fill_extrusion_pulled_defines[:],
 	// No GL ES, whose vertex stages read no storage buffers.
-	sources      = mln_gfx.sources_defines(
-		mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_fill_extrusion_pulled),
-		fill_extrusion_defines[:],
+	sources      = mln_gfx.sources_make(
+		wgsl = &wgsl_fill_extrusion_pulled,
+		msl = &msl_fill_extrusion_pulled,
+		defines = fill_extrusion_defines[:],
 	),
 }
 
@@ -406,9 +409,10 @@ programs_fill_extrusion_pattern := mln_gfx.Program {
 	textures     = []mln_gfx.Program_Texture{IMAGE, mln_engine.SHADOW_MAP},
 	properties   = fill_extrusion_pattern_properties[:],
 	defines      = fill_extrusion_pattern_defines[:],
-	sources      = mln_gfx.sources_defines(
-		mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_fill_extrusion_pattern),
-		fill_extrusion_defines[:],
+	sources      = mln_gfx.sources_make(
+		wgsl = &wgsl_fill_extrusion_pattern,
+		msl = &msl_fill_extrusion_pattern,
+		defines = fill_extrusion_defines[:],
 	),
 }
 
@@ -437,9 +441,10 @@ programs_fill_extrusion_pattern_instanced := mln_gfx.Program {
 	textures            = []mln_gfx.Program_Texture{IMAGE, mln_engine.SHADOW_MAP},
 	properties          = fill_extrusion_pattern_properties[:],
 	defines             = fill_extrusion_pattern_defines[:],
-	sources             = mln_gfx.sources_defines(
-		mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_fill_extrusion_pattern_instanced),
-		fill_extrusion_defines[:],
+	sources             = mln_gfx.sources_make(
+		wgsl = &wgsl_fill_extrusion_pattern_instanced,
+		msl = &msl_fill_extrusion_pattern_instanced,
+		defines = fill_extrusion_defines[:],
 	),
 }
 
@@ -469,7 +474,10 @@ programs_fill_extrusion_pattern_wall := mln_gfx.Program {
 	properties   = fill_extrusion_pattern_properties[:],
 	defines      = fill_extrusion_pattern_defines[:],
 	// No MSL, as for `programs_fill_extrusion_wall`.
-	sources      = mln_gfx.sources_defines(mln_gfx.SOURCES_NONE, fill_extrusion_defines[:]),
+	sources      = mln_gfx.sources_make(
+		wgsl = &wgsl_fill_extrusion_pattern_instanced,
+		defines = fill_extrusion_defines[:],
+	),
 }
 
 // The ground's occlusion around the walls of `programs_fill_extrusion_instanced`:
@@ -495,5 +503,8 @@ programs_fill_extrusion_ground_occlusion := mln_gfx.Program {
 	textures            = []mln_gfx.Program_Texture{GROUND_OCCLUSION},
 	properties          = []mln_gfx.Property{"base", "height", "opacity"},
 	defines             = []string{OCCLUSION_RESOLVE_DEFINE},
-	sources             = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_fill_extrusion_ground_occlusion),
+	sources             = mln_gfx.sources_make(
+		wgsl = &wgsl_fill_extrusion_ground_occlusion,
+		msl = &msl_fill_extrusion_ground_occlusion,
+	),
 }

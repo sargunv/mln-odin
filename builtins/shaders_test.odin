@@ -112,6 +112,15 @@ Target_Defines_Result :: struct {
 // The defines that the program's text tests, for each language it has.
 target_defines :: proc(program: ^mln_gfx.Program) -> []Target_Defines_Result {
 	targets := make([dynamic]Target_Defines_Result, context.temp_allocator)
+	if wgsl := program.sources.wgsl; wgsl != nil {
+		defines := make([dynamic]string, context.temp_allocator)
+		for text in ([?]Maybe(string){wgsl.prelude, wgsl.vertex, wgsl.fragment}) {
+			for define in tested_defines(text.? or_else "") {
+				set_insert(&defines, define)
+			}
+		}
+		append(&targets, Target_Defines_Result{"wgsl", defines[:]})
+	}
 	if msl := program.sources.msl; msl != nil {
 		append(&targets, Target_Defines_Result{"msl", tested_defines(msl.source)})
 	}
@@ -183,7 +192,7 @@ shaders__tests__every_program_honors_the_same_defines_across_all_shader_targets 
 
 		targets := target_defines(program)
 		// The Metal backend draws with the instanced or pulled forms of these
-		// four, which have no text of their own.
+		// four, which have no MSL.
 		if len(targets) == 0 {
 			testing.expectf(
 				t,

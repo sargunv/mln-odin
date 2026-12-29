@@ -1,0 +1,99 @@
+package mln_engine
+
+// WGSL snippets and shaders for shadow projection, sampling, and ground shadow
+// rendering.
+
+import mln_gfx "mln:gfx"
+import mln_plugin "mln:plugin_sdk"
+
+// Vertex-stage WGSL helper `shadow_coord_3d`, which projects a point of a
+// tile and its elevation into the shadow map's `(u, v, depth)` with the
+// per-tile and per-frame affine maps.
+SHADOW_WGSL_PROJECT_BODY :: `
+fn shadow_coord_3d(
+    pos: vec2<f32>,
+    elevation: f32,
+    shadow_flat: vec4<f32>,
+    shadow_flat_z: vec4<f32>,
+    shadow_globe_origin: vec3<f32>,
+    shadow_globe_r0: vec3<f32>,
+    shadow_globe_r1: vec3<f32>,
+    shadow_globe_r2: vec3<f32>,
+    projection: ProjectionUBO,
+) -> vec3<f32> {
+#ifdef PROJECTION_GLOBE
+    let sphere_offset = projectToSphere(pos + projection.translate, pos, projection);
+    let elevated_offset = globeElevate(sphere_offset, elevation, projection);
+    let globe_pos = shadow_globe_origin + vec3<f32>(
+        dot(shadow_globe_r0, elevated_offset),
+        dot(shadow_globe_r1, elevated_offset),
+        dot(shadow_globe_r2, elevated_offset),
+    );
+    if (projection.projection_transition > 0.999) {
+        return globe_pos;
+    }
+    let flat_pos = vec3<f32>(
+        shadow_flat.xy + pos * shadow_flat.zw + shadow_flat_z.xy * elevation,
+        shadow_flat_z.w + shadow_flat_z.z * elevation,
+    );
+    return mix(flat_pos, globe_pos, projection.projection_transition);
+#else
+    return vec3<f32>(
+        shadow_flat.xy + pos * shadow_flat.zw + shadow_flat_z.xy * elevation,
+        shadow_flat_z.w + shadow_flat_z.z * elevation,
+    );
+#endif
+}
+`
+
+// Vertex-stage WGSL helper `shadow_coord_3d` guarded by `#ifdef SHADOWS`.
+SHADOW_WGSL_PROJECT :: `
+#ifdef SHADOWS` + SHADOW_WGSL_PROJECT_BODY + "#endif\n"
+
+// Fragment-stage WGSL helper `shadow_occluded` guarded by `#ifdef SHADOWS`.
+SHADOW_WGSL_SAMPLE :: `
+#ifdef SHADOWS` + mln_plugin.SHADOW_SAMPLE_WGSL_BODY + "#endif\n"
+
+// Engine ground-shadow pass over flat Mercator and globe surfaces.
+@(private, rodata)
+wgsl_ground_shadow := mln_gfx.Wgsl_Source {
+	vertex   = SHADOW_WGSL_PROJECT_BODY + `
+struct VertexOutput {
+    @builtin(position) position: vec4<f32>,
+    @location(0) shadow_coord: vec3<f32>,
+};
+
+@vertex
+fn main(in: VertexInput) -> VertexOutput {
+    let drawable = drawableVector[globalIndex.value];
+    let projection = projectionVector[globalIndex.value];
+    let pos = vec2<f32>(in.pos);
+    var out: VertexOutput;
+    out.position = projectTileFor3D(pos, 0.0, projection);
+    out.shadow_coord = shadow_coord_3d(
+        pos,
+        0.0,
+        drawable.shadow_flat,
+        props.shadow_flat_z,
+        drawable.shadow_globe.xyz,
+        props.shadow_globe_row0.xyz,
+        props.shadow_globe_row1.xyz,
+        props.shadow_globe_row2.xyz,
+        projection,
+    );
+    return out;
+}
+`,
+	fragment = mln_plugin.SHADOW_SAMPLE_WGSL_BODY + `
+struct FragmentInput {
+    @location(0) shadow_coord: vec3<f32>,
+};
+
+@fragment
+fn main(in: FragmentInput) -> @location(0) vec4<f32> {
+    let occluded = shadow_occluded(in.shadow_coord, props.shadow_params.y);
+    let factor = 1.0 - props.shadow_params.x * occluded;
+    return vec4<f32>(factor, factor, factor, 1.0);
+}
+`,
+}

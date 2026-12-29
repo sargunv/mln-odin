@@ -206,7 +206,7 @@ programs_fill := mln_gfx.Program {
 	attributes       = []mln_gfx.Attribute{mln_engine.POS, FILL_COLOR, FILL_OPACITY, FILL_ARC},
 	properties       = fill_properties[:],
 	defines          = tile_clip_defines[:],
-	sources          = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_fill),
+	sources          = mln_gfx.sources_make(wgsl = &wgsl_fill, msl = &msl_fill),
 }
 
 // Not written after start.
@@ -221,7 +221,7 @@ programs_fill_outline := mln_gfx.Program {
 	defines          = tile_clip_defines[:],
 	// No MSL: Metal draws no lines wider than 1 px, so it draws every
 	// outline as quads.
-	sources          = mln_gfx.SOURCES_NONE,
+	sources          = mln_gfx.sources_make(wgsl = &wgsl_fill_outline),
 }
 
 // Not written after start.
@@ -243,7 +243,7 @@ programs_fill_pattern := mln_gfx.Program {
 	textures         = []mln_gfx.Program_Texture{IMAGE},
 	properties       = fill_pattern_properties[:],
 	defines          = tile_clip_defines[:],
-	sources          = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_fill_pattern),
+	sources          = mln_gfx.sources_make(wgsl = &wgsl_fill_pattern, msl = &msl_fill_pattern),
 }
 
 // Not written after start.
@@ -266,7 +266,7 @@ programs_fill_outline_pattern := mln_gfx.Program {
 	properties       = fill_pattern_properties[:],
 	defines          = tile_clip_defines[:],
 	// No MSL, as for `programs_fill_outline`.
-	sources          = mln_gfx.SOURCES_NONE,
+	sources          = mln_gfx.sources_make(wgsl = &wgsl_fill_outline_pattern),
 }
 
 // Not written after start.
@@ -287,7 +287,7 @@ programs_fill_outline_instanced := mln_gfx.Program {
 	},
 	properties          = fill_outline_instanced_properties[:],
 	defines             = tile_clip_defines[:],
-	sources             = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_fill_outline_instanced),
+	sources             = mln_gfx.sources_make(wgsl = &wgsl_fill_outline_instanced, msl = &msl_fill_outline_instanced),
 }
 
 // The outlines of `programs_fill_outline_instanced` as quads without vertex
@@ -311,7 +311,7 @@ programs_fill_outline_pulled := mln_gfx.Program {
 	properties       = fill_outline_pulled_properties[:],
 	defines          = tile_clip_defines[:],
 	// No GL ES, whose vertex stages read no storage buffers.
-	sources          = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_fill_outline_pulled),
+	sources          = mln_gfx.sources_make(wgsl = &wgsl_fill_outline_pulled, msl = &msl_fill_outline_pulled),
 }
 
 // Not written after start.
@@ -336,5 +336,8 @@ programs_fill_outline_pattern_instanced := mln_gfx.Program {
 	textures            = []mln_gfx.Program_Texture{IMAGE},
 	properties          = fill_outline_pattern_instanced_properties[:],
 	defines             = tile_clip_defines[:],
-	sources             = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_fill_outline_pattern_instanced),
+	sources             = mln_gfx.sources_make(
+		wgsl = &wgsl_fill_outline_pattern_instanced,
+		msl = &msl_fill_outline_pattern_instanced,
+	),
 }

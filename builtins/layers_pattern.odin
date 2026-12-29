@@ -27,7 +27,20 @@ when FEATURE_LAYER_BACKGROUND || FEATURE_LAYER_FILL || FEATURE_LAYER_FILL_EXTRUS
 	}
 
 	// `get_pattern_pos`, the position in a pattern of a point in a tile, for
-	// the programs that draw a pattern, in MSL.
+	// the programs that draw a pattern, in WGSL.
+	@(private)
+	WGSL_PATTERN_POS :: `
+// Get pattern position for texture atlas lookups
+fn get_pattern_pos(pixel_coord_upper: vec2<f32>, pixel_coord_lower: vec2<f32>,
+                   pattern_size: vec2<f32>, tile_units_to_pixels: f32, pos: vec2<f32>) -> vec2<f32> {
+    let offset_a = gl_mod(pixel_coord_upper, pattern_size) * 256.0;
+    let offset_b = gl_mod(offset_a, pattern_size) * 256.0 + pixel_coord_lower;
+    let offset = gl_mod(offset_b, pattern_size);
+    return (tile_units_to_pixels * pos + offset) / pattern_size;
+}
+`
+
+	// `get_pattern_pos` in MSL.
 	@(private)
 	MSL_PATTERN_POS :: `
 // Unpack pattern position

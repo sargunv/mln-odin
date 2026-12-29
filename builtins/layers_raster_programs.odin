@@ -18,6 +18,6 @@ when FEATURE_LAYER_RASTER {
 			{name = "image0", stages = .Fragment},
 			{name = "image1", stages = .Fragment},
 		},
-		sources          = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_raster),
+		sources          = mln_gfx.sources_make(wgsl = &wgsl_raster, msl = &msl_raster),
 	}
 }

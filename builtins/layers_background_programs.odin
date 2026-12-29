@@ -26,7 +26,7 @@ when FEATURE_LAYER_BACKGROUND {
 		projection       = .Per_Draw,
 		clip_layer_depth = true,
 		attributes       = []mln_gfx.Attribute{mln_engine.POS},
-		sources          = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_background),
+		sources          = mln_gfx.sources_make(wgsl = &wgsl_background, msl = &msl_background),
 	}
 
 	programs_background_pattern := mln_gfx.Program {
@@ -37,7 +37,7 @@ when FEATURE_LAYER_BACKGROUND {
 		clip_layer_depth = true,
 		attributes       = []mln_gfx.Attribute{mln_engine.POS},
 		textures         = []mln_gfx.Program_Texture{IMAGE},
-		sources          = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_background_pattern),
+		sources          = mln_gfx.sources_make(wgsl = &wgsl_background_pattern, msl = &msl_background_pattern),
 	}
 
 }

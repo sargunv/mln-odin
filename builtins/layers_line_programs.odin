@@ -174,7 +174,7 @@ programs_line := mln_gfx.Program {
 	textures         = []mln_gfx.Program_Texture{LINE_COLOR_RAMP},
 	properties       = []mln_gfx.Property{"color", "blur", "opacity", "gapwidth", "offset", "width"},
 	defines          = line_gradient_defines[:],
-	sources          = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_line),
+	sources          = mln_gfx.sources_make(wgsl = &wgsl_line, msl = &msl_line),
 }
 
 // Not written after start.
@@ -211,7 +211,7 @@ programs_line_pattern := mln_gfx.Program {
 		"pattern_to",
 	},
 	defines          = tile_clip_defines[:],
-	sources          = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_line_pattern),
+	sources          = mln_gfx.sources_make(wgsl = &wgsl_line_pattern, msl = &msl_line_pattern),
 }
 
 // Not written after start.
@@ -251,5 +251,5 @@ programs_line_sdf := mln_gfx.Program {
 		"dasharray",
 	},
 	defines          = line_gradient_defines[:],
-	sources          = mln_gfx.sources_msl(mln_gfx.SOURCES_NONE, &msl_line_sdf),
+	sources          = mln_gfx.sources_make(wgsl = &wgsl_line_sdf, msl = &msl_line_sdf),
 }

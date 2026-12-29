@@ -60,6 +60,7 @@ builtins/conformance_logs_test.odin	crates/core/builtins/src/conformance/logs.rs
 builtins/conformance_msl.odin	crates/core/builtins/src/conformance/msl.rs	
 builtins/conformance_programs.odin	crates/core/builtins/src/conformance/programs.rs	
 builtins/conformance_terrain.odin	crates/core/builtins/src/conformance/terrain.rs	
+builtins/conformance_wgsl.odin	crates/core/builtins/src/conformance/wgsl.rs	
 builtins/layers.odin	crates/core/builtins/src/layers/mod.rs	
 builtins/layers_atlas_binding.odin	crates/core/builtins/src/layers/atlas_binding.rs	
 builtins/layers_background.odin	crates/core/builtins/src/layers/background/mod.rs	
@@ -68,6 +69,7 @@ builtins/layers_background_layer_test.odin	crates/core/builtins/src/layers/backg
 builtins/layers_background_msl.odin	crates/core/builtins/src/layers/background/msl.rs	
 builtins/layers_background_programs.odin	crates/core/builtins/src/layers/background/programs.rs	
 builtins/layers_background_ubo.odin	crates/core/builtins/src/layers/background/ubo.rs	
+builtins/layers_background_wgsl.odin	crates/core/builtins/src/layers/background/wgsl.rs	
 builtins/layers_circle.odin	crates/core/builtins/src/layers/circle/mod.rs	
 builtins/layers_circle_bucket.odin	crates/core/builtins/src/layers/circle/bucket.rs	
 builtins/layers_circle_layer.odin	crates/core/builtins/src/layers/circle/layer.rs	
@@ -76,6 +78,7 @@ builtins/layers_circle_layout_test.odin	crates/core/builtins/src/layers/circle/l
 builtins/layers_circle_msl.odin	crates/core/builtins/src/layers/circle/msl.rs	
 builtins/layers_circle_programs.odin	crates/core/builtins/src/layers/circle/programs.rs	
 builtins/layers_circle_ubo.odin	crates/core/builtins/src/layers/circle/ubo.rs	
+builtins/layers_circle_wgsl.odin	crates/core/builtins/src/layers/circle/wgsl.rs	
 builtins/layers_clip_lines.odin	crates/core/builtins/src/layers/clip_lines.rs	
 builtins/layers_clip_lines_test.odin	crates/core/builtins/src/layers/clip_lines.rs	
 builtins/layers_color_ramp.odin	crates/core/builtins/src/layers/color_ramp.rs	
@@ -85,6 +88,7 @@ builtins/layers_color_relief_layer_test.odin	crates/core/builtins/src/layers/col
 builtins/layers_color_relief_msl.odin	crates/core/builtins/src/layers/color_relief/msl.rs	
 builtins/layers_color_relief_programs.odin	crates/core/builtins/src/layers/color_relief/programs.rs	
 builtins/layers_color_relief_ubo.odin	crates/core/builtins/src/layers/color_relief/ubo.rs	
+builtins/layers_color_relief_wgsl.odin	crates/core/builtins/src/layers/color_relief/wgsl.rs	
 builtins/layers_fill.odin	crates/core/builtins/src/layers/fill/mod.rs	
 builtins/layers_fill_bucket.odin	crates/core/builtins/src/layers/fill/bucket.rs	
 builtins/layers_fill_bucket_test.odin	crates/core/builtins/src/layers/fill/bucket_test.rs	
@@ -110,6 +114,7 @@ builtins/layers_fill_extrusion_roof_radial.odin	crates/core/builtins/src/layers/
 builtins/layers_fill_extrusion_roof_skeleton.odin	crates/core/builtins/src/layers/fill_extrusion/roof/skeleton.rs	
 builtins/layers_fill_extrusion_roof_test.odin	crates/core/builtins/src/layers/fill_extrusion/roof/tests.rs	
 builtins/layers_fill_extrusion_ubo.odin	crates/core/builtins/src/layers/fill_extrusion/ubo.rs	
+builtins/layers_fill_extrusion_wgsl.odin	crates/core/builtins/src/layers/fill_extrusion/wgsl.rs	
 builtins/layers_fill_layer.odin	crates/core/builtins/src/layers/fill/layer.rs	
 builtins/layers_fill_layer_test.odin	crates/core/builtins/src/layers/fill/layer.rs	
 builtins/layers_fill_mesh.odin	crates/core/builtins/src/layers/fill/mesh.rs	
@@ -117,6 +122,7 @@ builtins/layers_fill_mesh_test.odin	crates/core/builtins/src/layers/fill/mesh_te
 builtins/layers_fill_msl.odin	crates/core/builtins/src/layers/fill/msl.rs	
 builtins/layers_fill_programs.odin	crates/core/builtins/src/layers/fill/programs.rs	
 builtins/layers_fill_ubo.odin	crates/core/builtins/src/layers/fill/ubo.rs	
+builtins/layers_fill_wgsl.odin	crates/core/builtins/src/layers/fill/wgsl.rs	
 builtins/layers_heatmap.odin	crates/core/builtins/src/layers/heatmap/mod.rs	
 builtins/layers_heatmap_bucket.odin	crates/core/builtins/src/layers/heatmap/bucket.rs	
 builtins/layers_heatmap_bucket_test.odin	crates/core/builtins/src/layers/heatmap/bucket.rs	
@@ -128,6 +134,7 @@ builtins/layers_heatmap_msl.odin	crates/core/builtins/src/layers/heatmap/msl.rs
 builtins/layers_heatmap_programs.odin	crates/core/builtins/src/layers/heatmap/programs.rs	
 builtins/layers_heatmap_shape.odin	crates/core/builtins/src/layers/heatmap/shape.rs	
 builtins/layers_heatmap_ubo.odin	crates/core/builtins/src/layers/heatmap/ubo.rs	
+builtins/layers_heatmap_wgsl.odin	crates/core/builtins/src/layers/heatmap/wgsl.rs	
 builtins/layers_hillshade.odin	crates/core/builtins/src/layers/hillshade/mod.rs	
 builtins/layers_hillshade_ground_frames.odin	crates/core/builtins/src/layers/hillshade/ground_frames.rs	
 builtins/layers_hillshade_ground_frames_test.odin	crates/core/builtins/src/layers/hillshade/ground_frames.rs	
@@ -137,6 +144,7 @@ builtins/layers_hillshade_msl.odin	crates/core/builtins/src/layers/hillshade/msl
 builtins/layers_hillshade_programs.odin	crates/core/builtins/src/layers/hillshade/programs.rs	
 builtins/layers_hillshade_ubo.odin	crates/core/builtins/src/layers/hillshade/ubo.rs	
 builtins/layers_hillshade_ubo_test.odin	crates/core/builtins/src/layers/hillshade/ubo.rs	
+builtins/layers_hillshade_wgsl.odin	crates/core/builtins/src/layers/hillshade/wgsl.rs	
 builtins/layers_line.odin	crates/core/builtins/src/layers/line/mod.rs	
 builtins/layers_line_bucket.odin	crates/core/builtins/src/layers/line/bucket.rs	
 builtins/layers_line_bucket_test.odin	crates/core/builtins/src/layers/line/bucket_test.rs	
@@ -149,6 +157,7 @@ builtins/layers_line_mesh_test.odin	crates/core/builtins/src/layers/line/mesh.rs
 builtins/layers_line_msl.odin	crates/core/builtins/src/layers/line/msl.rs	
 builtins/layers_line_programs.odin	crates/core/builtins/src/layers/line/programs.rs	
 builtins/layers_line_ubo.odin	crates/core/builtins/src/layers/line/ubo.rs	
+builtins/layers_line_wgsl.odin	crates/core/builtins/src/layers/line/wgsl.rs	
 builtins/layers_pattern.odin	crates/core/builtins/src/layers/pattern.rs	
 builtins/layers_pattern_layout.odin	crates/core/builtins/src/layers/pattern_layout.rs	
 builtins/layers_pattern_test.odin	crates/core/builtins/src/layers/pattern.rs	
@@ -161,6 +170,7 @@ builtins/layers_raster_layer.odin	crates/core/builtins/src/layers/raster/layer.r
 builtins/layers_raster_msl.odin	crates/core/builtins/src/layers/raster/msl.rs	
 builtins/layers_raster_programs.odin	crates/core/builtins/src/layers/raster/programs.rs	
 builtins/layers_raster_ubo.odin	crates/core/builtins/src/layers/raster/ubo.rs	
+builtins/layers_raster_wgsl.odin	crates/core/builtins/src/layers/raster/wgsl.rs	
 builtins/layers_segments.odin	crates/core/builtins/src/layers/segments.rs	
 builtins/layers_segments_test.odin	crates/core/builtins/src/layers/segments.rs	
 builtins/layers_subdivision.odin	crates/core/builtins/src/layers/subdivision.rs	
@@ -217,6 +227,7 @@ builtins/layers_symbol_projection_test.odin	crates/core/builtins/src/layers/symb
 builtins/layers_symbol_quads.odin	crates/core/builtins/src/layers/symbol/quads.rs	
 builtins/layers_symbol_quads_test.odin	crates/core/builtins/src/layers/symbol/quads.rs	
 builtins/layers_symbol_ubo.odin	crates/core/builtins/src/layers/symbol/ubo.rs	
+builtins/layers_symbol_wgsl.odin	crates/core/builtins/src/layers/symbol/wgsl.rs	
 builtins/layers_tessellator.odin	crates/core/builtins/src/layers/tessellator.rs	
 builtins/layers_tessellator_test.odin	crates/core/builtins/src/layers/tessellator.rs	
 builtins/layers_test.odin	crates/core/builtins/src/layers/mod.rs	
@@ -557,6 +568,7 @@ engine/render_shadow_pass.odin	crates/core/engine/src/render/shadow/pass.rs
 engine/render_shadow_pass_test.odin	crates/core/engine/src/render/shadow/pass.rs	
 engine/render_shadow_programs.odin	crates/core/engine/src/render/shadow/programs.rs	
 engine/render_shadow_ubo.odin	crates/core/engine/src/render/shadow/ubo.rs	
+engine/render_shadow_wgsl.odin	crates/core/engine/src/render/shadow/wgsl.rs	
 engine/render_shared_targets.odin	crates/core/engine/src/render/shared_targets.rs	
 engine/render_shared_targets_test.odin	crates/core/engine/src/render/shared_targets.rs	
 engine/render_sky.odin	crates/core/engine/src/render/sky.rs	
@@ -584,6 +596,7 @@ engine/render_terrain_stacks.odin	crates/core/engine/src/render/terrain/stacks.r
 engine/render_terrain_stacks_test.odin	crates/core/engine/src/render/terrain/stacks.rs	
 engine/render_terrain_test.odin	crates/core/engine/src/render/terrain/mod.rs	
 engine/render_terrain_ubo.odin	crates/core/engine/src/render/terrain/ubo.rs	
+engine/render_terrain_wgsl.odin	crates/core/engine/src/render/terrain/wgsl.rs	
 engine/render_test.odin	crates/core/engine/src/render/tests/mod.rs	
 engine/render_tests_crossfade.odin	crates/core/engine/src/render/tests/crossfade.rs	
 engine/render_tests_drape_redraws.odin	crates/core/engine/src/render/tests/drape_redraws.rs	
@@ -610,6 +623,7 @@ engine/shaders.odin	crates/core/engine/src/shaders/mod.rs
 engine/shaders_msl.odin	crates/core/engine/src/shaders/msl.rs	
 engine/shaders_programs.odin	crates/core/engine/src/shaders/programs.rs	
 engine/shaders_ubo.odin	crates/core/engine/src/shaders/ubo.rs	
+engine/shaders_wgsl.odin	crates/core/engine/src/shaders/wgsl.rs	
 engine/source.odin	crates/core/engine/src/source/mod.rs	
 engine/source_custom.odin	crates/core/engine/src/source/custom.rs	
 engine/source_erased.odin	crates/core/engine/src/source/erased.rs	
