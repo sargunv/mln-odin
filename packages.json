@@ -52,6 +52,12 @@
     "depends_on": ["support", "sys/platform"]
   },
   {
+    "dir": "sys/dwrite",
+    "kind": "support",
+    "layer": 1,
+    "depends_on": ["support", "sys/platform"]
+  },
+  {
     "dir": "sys/fontconfig",
     "kind": "support",
     "layer": 1,
@@ -818,6 +824,7 @@
       "support/testkit",
       "sys/curl",
       "sys/darwin",
+      "sys/dwrite",
       "sys/fontconfig",
       "sys/icu",
       "sys/platform",

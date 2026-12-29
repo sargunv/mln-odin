@@ -8,8 +8,8 @@ package mln_engine
 // `cursive`, `fantasy` and `system-ui`.
 //
 // Each name draws in the font that the platform's main browser draws it in.
-// CoreText doesn't know the names, so they map to the families that Safari
-// uses by default.
+// fontconfig knows the names itself. CoreText and DirectWrite don't, so they map
+// to the families that Safari and Edge use by default.
 
 when FEATURE_SYSTEM_FONTS {
 	// The generic names.
@@ -59,6 +59,22 @@ when FEATURE_SYSTEM_FONTS {
 				return "Apple Chancery" when MACOS else "Snell Roundhand", true
 			case "fantasy":
 				return "Papyrus", true
+			}
+		} else when ODIN_OS == .Windows {
+			// Edge's defaults, which Chrome and Firefox share.
+			switch family {
+			case "serif":
+				return "Times New Roman", true
+			case "sans-serif":
+				return "Arial", true
+			case "monospace":
+				return "Consolas", true
+			case "cursive":
+				return "Comic Sans MS", true
+			case "fantasy":
+				return "Impact", true
+			case "system-ui":
+				return "Segoe UI", true
 			}
 		}
 		return

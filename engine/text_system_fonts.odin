@@ -28,9 +28,9 @@ package mln_engine
 //   loads as it loads a style's font faces.
 //
 // It asks the platform's font matcher, for the user's preferred languages:
-// CoreText on Apple's platforms and fontconfig on Linux. Without one, it finds
-// no fonts. The other platforms' matchers (`AFontMatcher`, OpenHarmony's native
-// drawing library and DirectWrite) aren't used.
+// CoreText on Apple's platforms, fontconfig on Linux and DirectWrite on Windows.
+// Without one, it finds no fonts. The other platforms' matchers (`AFontMatcher`
+// and OpenHarmony's native drawing library) aren't used.
 //
 // The matcher loads once per process, on a thread of its own (`prefetch`),
 // and each font the first time a map needs it, off the render thread. A
@@ -140,13 +140,16 @@ when FEATURE_SYSTEM_FONTS {
 	when HAS_FONTCONFIG {
 		@(private)
 		Finder :: Fontconfig
+	} else when ODIN_OS == .Windows {
+		@(private)
+		Finder :: Direct_Write
 	} else {
 		@(private)
 		Finder :: Core_Text
 	}
 
 	// Whether `finder_make` knows a font matcher of this system's.
-	HAS_FONT_MATCHER :: ODIN_OS == .Darwin || HAS_FONTCONFIG
+	HAS_FONT_MATCHER :: ODIN_OS == .Darwin || ODIN_OS == .Windows || HAS_FONTCONFIG
 
 	// A font that may draw a character, and its family name, which is from the
 	// allocator of the list that holds it. Free a list with
@@ -165,6 +168,8 @@ when FEATURE_SYSTEM_FONTS {
 			return core_text_default(allocator), true
 		} else when HAS_FONTCONFIG {
 			return fontconfig_make()
+		} else when ODIN_OS == .Windows {
+			return direct_write_make()
 		} else {
 			return
 		}
@@ -217,6 +222,8 @@ when FEATURE_SYSTEM_FONTS {
 		query_ := resolved(query)
 		when HAS_FONTCONFIG {
 			candidates = fontconfig_candidates(self, &query_, allocator)
+		} else when ODIN_OS == .Windows {
+			candidates = direct_write_candidates(self, &query_, allocator)
 		} else {
 			candidates = core_text_candidates(self, &query_, allocator)
 		}

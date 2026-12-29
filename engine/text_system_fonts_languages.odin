@@ -1,7 +1,8 @@
 package mln_engine
 
-// The user's languages. CoreText takes them whole; fontconfig takes one, which
-// the scripts that they write choose (text_system_fonts_languages_linux.odin).
+// The user's languages. CoreText takes them whole; fontconfig and DirectWrite take
+// one, which the scripts that they write choose
+// (text_system_fonts_languages_icu.odin).
 
 when FEATURE_SYSTEM_FONTS {
 	// The user's preferred languages, most preferred first, as BCP 47 tags.

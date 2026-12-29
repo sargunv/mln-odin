@@ -44,6 +44,7 @@ unaliased_imports := [?]string {
 	"support/testkit",
 	"sys/curl",
 	"sys/darwin",
+	"sys/dwrite",
 	"sys/fontconfig",
 	"sys/icu",
 	"sys/jni",
