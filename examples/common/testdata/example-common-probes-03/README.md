@@ -15,3 +15,8 @@ gallery and the Mercator scales of true-width come from).
   on the showcase's context, and for `controls` the ones that differ from those
   shown before. `load_style` has the style's length and FNV-1a hash. The images
   of 1x1 are stand-ins for ones that starfield decodes.
+
+The starfield's `gradient` and `angle` controls in `replay.txt`, and the colors of an
+unknown gradient, follow
+`upstream/examples/common/src/app/demos/starfield.rs`: they were edited, not
+written by that program.

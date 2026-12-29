@@ -13,3 +13,8 @@ Written by a Rust program.
   on one with an empty style. A line `> <call>` is a call on the Lab; the lines
   after it are the events it logged, with how many equal ones followed each
   other.
+
+Two things were edited, not written by that program: the values of the
+starfield's `gradient` in `rejected.txt`, which are the ones the control offers,
+and the sky of `liberty-3d` in `root.jsonl`, which is the one of
+`upstream/examples/styles.json`.
