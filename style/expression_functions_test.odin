@@ -888,7 +888,7 @@ golden_number :: proc(row: serde_json.Value, name: string) -> Maybe(f64) {
 golden_object :: proc(row: serde_json.Value, name: string) -> (object: Value_Object, ok: bool) {
 	member := serde_json.value_index(row, name)
 	convertible := convertible_from_t(&member)
-	return convertible_clone_value(&convertible).(Value_Object)
+	return feature_value_into_object(convertible_clone_value(&convertible))
 }
 
 // What an evaluation gave: `value ` and its text, or `error ` and its message.

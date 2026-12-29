@@ -738,7 +738,7 @@ to_feature_value :: proc(value: ^Expression_Value, allocator := context.allocato
 				if sorted_map_is_empty(&options) {
 					sorted_map_destroy(&options)
 				} else {
-					append(&serialized, options)
+					append(&serialized, feature_value_from_object(options, allocator))
 				}
 				continue
 			}
@@ -776,7 +776,7 @@ to_feature_value :: proc(value: ^Expression_Value, allocator := context.allocato
 				)
 			}
 
-			append(&serialized, options)
+			append(&serialized, feature_value_from_object(options, allocator))
 		}
 		return serialized
 	case Expression_Image:
@@ -793,7 +793,7 @@ to_feature_value :: proc(value: ^Expression_Value, allocator := context.allocato
 		for k, v in sorted_map_iter_next(&it) {
 			sorted_map_insert(&object, strings.clone(k, allocator), to_feature_value(v, allocator))
 		}
-		return object
+		return feature_value_from_object(object, allocator)
 	case Expression_Value_Null:
 		return Feature_Value_Null{}
 	case bool:

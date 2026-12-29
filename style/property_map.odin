@@ -142,7 +142,11 @@ property_map_value_style_property :: proc(
 		}
 		sorted_map_insert(&obj, strings.clone(key, allocator), feature_value_clone(&prop.value, allocator))
 	}
-	return Style_Property{value = obj, kind = .Expression if has_expression else .Constant, allocator = allocator}
+	return Style_Property {
+		value = feature_value_from_object(obj, allocator),
+		kind = .Expression if has_expression else .Constant,
+		allocator = allocator,
+	}
 }
 
 @(require_results)

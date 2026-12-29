@@ -58,7 +58,7 @@ expression_image_to_value :: proc(self: ^Expression_Image, allocator := context.
 		Feature_Value(strings.clone(self.image_id, allocator)),
 	)
 	sorted_map_insert(&object, strings.clone("available", allocator), Feature_Value(self.available))
-	return object
+	return feature_value_from_object(object, allocator)
 }
 
 @(require_results)

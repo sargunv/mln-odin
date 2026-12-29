@@ -245,7 +245,7 @@ json_to_value :: proc(
 			entry := mln_style.sorted_map_entry(&value_map, strings.clone(member.key, allocator))
 			mln_style.entry_or_insert(entry, member_value)
 		}
-		return value_map, true
+		return mln_style.feature_value_from_object(value_map, allocator), true
 	}
 	scalar := jsvalue
 	convertible := mln_style.convertible_from_t(&scalar)
@@ -391,7 +391,7 @@ parse_compiled :: proc(compiled: serde_json.Value, data: ^Test_Data) -> (err: Ma
 			error_map := value_object_make(expected.allocator)
 			value_object_set(&error_map, "key", mln_style.feature_value_from_string(key, expected.allocator))
 			value_object_set(&error_map, "error", mln_style.feature_value_from_string(error, expected.allocator))
-			append(&expected.errors, error_map)
+			append(&expected.errors, mln_style.feature_value_from_object(error_map, expected.allocator))
 		}
 	}
 	return nil
@@ -432,7 +432,7 @@ without_key_paths :: proc(outputs: mln_style.Feature_Value, allocator: runtime.A
 		return outputs
 	}
 	for &output in array {
-		object := (&output.(mln_style.Value_Object)) or_continue
+		object := (output.(^mln_style.Value_Object)) or_continue
 		member := mln_style.sorted_map_get(object, "error") or_continue
 		error := member.(string) or_continue
 		if !strings.has_prefix(error, "layers[0].") {
@@ -631,7 +631,7 @@ json_to_object :: proc(
 		return
 	}
 	value := json_to_value(json_, allocator) or_return
-	return value.(mln_style.Value_Object)
+	return mln_style.feature_value_into_object(value, allocator)
 }
 
 // Fills `data.inputs`, from `data.allocator`. Fails on a geometry that doesn't
@@ -731,9 +731,9 @@ to_display_json :: proc(value: ^mln_style.Feature_Value, allocator := context.al
 			append(&array, to_display_json(&element, allocator))
 		}
 		return array
-	case mln_style.Value_Object:
-		object := make(serde_json.Object, 0, mln_style.sorted_map_len(&v), allocator)
-		it := mln_style.sorted_map_iter(&v)
+	case ^mln_style.Value_Object:
+		object := make(serde_json.Object, 0, mln_style.sorted_map_len(v), allocator)
+		it := mln_style.sorted_map_iter(v)
 		for key, member in mln_style.sorted_map_iter_next(&it) {
 			append(
 				&object,
@@ -788,7 +788,7 @@ compiled_to_value :: proc(compiled: ^Compiled, allocator := context.allocator) -
 		}
 		value_object_set(&compiled_object, "errors", errors)
 	}
-	return compiled_object
+	return mln_style.feature_value_from_object(compiled_object, allocator)
 }
 
 // A color as the fixtures hold it: `color`'s premultiplied channels by name.
@@ -799,7 +799,7 @@ color_to_object :: proc(color: mln_style.Color, allocator: runtime.Allocator) ->
 	for name, i in ([4]string{"r", "g", "b", "a"}) {
 		value_object_set(&object, name, f64(channels[i]))
 	}
-	return object
+	return mln_style.feature_value_from_object(object, allocator)
 }
 
 // `{"values": values}`. Takes ownership of `values`, which came from
@@ -808,7 +808,7 @@ color_to_object :: proc(color: mln_style.Color, allocator: runtime.Allocator) ->
 values_object :: proc(values: mln_style.Feature_Value, allocator: runtime.Allocator) -> mln_style.Feature_Value {
 	object := value_object_make(allocator)
 	value_object_set(&object, "values", values)
-	return object
+	return mln_style.feature_value_from_object(object, allocator)
 }
 
 // A formatted value as the tests expect it, with colors as their premultiplied
@@ -848,11 +848,11 @@ formatted_to_value :: proc(
 			vertical_align = mln_style.feature_value_from_string(mln_style.style_enum_name(align), allocator)
 		}
 		value_object_set(&object, "verticalAlign", vertical_align)
-		append(&sections, object)
+		append(&sections, mln_style.feature_value_from_object(object, allocator))
 	}
 	result := value_object_make(allocator)
 	value_object_set(&result, "sections", sections)
-	return result
+	return mln_style.feature_value_from_object(result, allocator)
 }
 
 // Serializes an expression value to the JS format the tests expect; colors
@@ -885,7 +885,7 @@ expression_value_to_value :: proc(
 			value_object_set(&object, key, parts[i])
 		}
 		delete(parts)
-		return object
+		return mln_style.feature_value_from_object(object, allocator)
 	case mln_style.Variable_Anchor_Offset_Collection:
 		return values_object(mln_style.variable_anchor_offset_collection_serialize(&v, allocator), allocator)
 	case mln_style.Number_Array:
@@ -908,7 +908,7 @@ expression_value_to_value :: proc(
 		for key, member in mln_style.sorted_map_iter_next(&it) {
 			value_object_set(&object, key, mln_style.to_feature_value(member, allocator))
 		}
-		return object
+		return mln_style.feature_value_from_object(object, allocator)
 	}
 	return mln_style.to_feature_value(expr_value, allocator)
 }
@@ -923,7 +923,7 @@ collect_errors :: proc(ctx: ^mln_style.Parsing_Context, result: ^Test_Result) {
 		error_map := value_object_make(allocator)
 		value_object_set(&error_map, "key", mln_style.feature_value_from_string(parsing_error.key, allocator))
 		value_object_set(&error_map, "error", mln_style.feature_value_from_string(parsing_error.message, allocator))
-		append(&result.compiled.errors, error_map)
+		append(&result.compiled.errors, mln_style.feature_value_from_object(error_map, allocator))
 	}
 }
 

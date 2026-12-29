@@ -1056,12 +1056,12 @@ state_values_equal :: proc(a, b: ^Feature_Value) -> bool {
 			}
 			return true
 		}
-	case Value_Object:
-		if y, ok := &b.(Value_Object); ok {
-			if sorted_map_len(&x) != sorted_map_len(y) {
+	case ^Value_Object:
+		if y, ok := b.(^Value_Object); ok {
+			if sorted_map_len(x) != sorted_map_len(y) {
 				return false
 			}
-			it := sorted_map_iter(&x)
+			it := sorted_map_iter(x)
 			for key, value in sorted_map_iter_next(&it) {
 				other := sorted_map_get(y, key) or_return
 				state_values_equal(value, other) or_return

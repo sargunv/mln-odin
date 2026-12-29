@@ -345,7 +345,7 @@ recover_layer :: proc(t: ^testing.T, style: ^Style, id: string) -> ^Dynamic_Laye
 // The member `key` of `object` when it is an object. Borrows `object`.
 object_member :: proc(object: ^Value_Object, key: string) -> (member: ^Value_Object, ok: bool) {
 	value := sorted_map_get(object, key) or_return
-	member, ok = &value^.(Value_Object)
+	member, ok = value^.(^Value_Object)
 	return
 }
 
@@ -1139,7 +1139,7 @@ layer__dynamic__tests__map_property_serialization_omits_null_entries :: proc(t: 
 	defer style_property_destroy(&prop)
 	testing.expect_value(t, prop.kind, Kind.Expression)
 	value := &prop.value
-	obj, ok := &value.(Value_Object)
+	obj, ok := value.(^Value_Object)
 	if !ok {
 		testing.fail_now(t, "expected object StyleProperty")
 	}
@@ -1757,9 +1757,9 @@ port__layer_dynamic__values_print_as_rust_prints_them :: proc(t: ^testing.T) {
 		state_json := parse_json(`{"w":2,"name":"blue"}`)
 		defer serde_json.value_destroy(&state_json)
 		state_convertible := convertible_from_t(&state_json)
-		state := convertible_clone_value(&state_convertible)
+		state, _ := feature_value_into_object(convertible_clone_value(&state_convertible))
 		parameters.global_state = support.arc_create(
-			Shared_Global_State_Map{global_state_map = state.(Value_Object)},
+			Shared_Global_State_Map{global_state_map = state},
 			shared_global_state_map_destroy,
 		)
 		evaluated := dynamic_transitioning_paint_evaluate_with_previous(

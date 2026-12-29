@@ -928,8 +928,9 @@ mln_map_get_feature_state :: proc(
 		map_,
 		completion,
 		proc(state: mln_engine.Feature_State) -> Completion_Value {
-			object := mln_style.Feature_Value(state)
-			defer mln_style.feature_value_destroy(&object)
+			state := state
+			defer mln_style.value_object_destroy(&state)
+			object := mln_style.Feature_Value(&state)
 			json_ := mln_style.value_to_json(&object)
 			defer serde_json.value_destroy(&json_)
 			text := serde_json.to_string(json_)

@@ -71,13 +71,13 @@ feature_value_array_member :: proc(value: ^Conversion_Traits, i: int) -> Convert
 
 @(private = "file")
 feature_value_is_object :: proc(value: ^Conversion_Traits) -> bool {
-	_, ok := (^Feature_Value)(value.data).(Value_Object)
+	_, ok := (^Feature_Value)(value.data).(^Value_Object)
 	return ok
 }
 
 @(private = "file")
 feature_value_object_member :: proc(value: ^Conversion_Traits, name: string) -> (member: Convertible, ok: bool) {
-	object, is_object := &(^Feature_Value)(value.data).(Value_Object)
+	object, is_object := (^Feature_Value)(value.data).(^Value_Object)
 	if !is_object {
 		return
 	}
@@ -87,7 +87,7 @@ feature_value_object_member :: proc(value: ^Conversion_Traits, name: string) -> 
 
 @(private = "file")
 feature_value_members :: proc(value: ^Conversion_Traits) -> Convertible_Members_Cursor {
-	object, ok := &(^Feature_Value)(value.data).(Value_Object)
+	object, ok := (^Feature_Value)(value.data).(^Value_Object)
 	if !ok {
 		return nil
 	}
@@ -136,7 +136,7 @@ feature_value_to_value :: proc(
 	switch _ in feature_value {
 	case Feature_Value_Null, bool, u64, i64, f64, string:
 		return feature_value_clone(feature_value, allocator), true
-	case [dynamic]Feature_Value, Value_Object:
+	case [dynamic]Feature_Value, ^Value_Object:
 	}
 	return
 }
@@ -185,9 +185,9 @@ value_to_json :: proc(value: ^Feature_Value, allocator := context.allocator) -> 
 			append(&array, value_to_json(&element, allocator))
 		}
 		return array
-	case Value_Object:
-		object := make(serde_json.Object, 0, sorted_map_len(&x), allocator)
-		it := sorted_map_iter(&x)
+	case ^Value_Object:
+		object := make(serde_json.Object, 0, sorted_map_len(x), allocator)
+		it := sorted_map_iter(x)
 		for key, member in sorted_map_iter_next(&it) {
 			// The map has each key once, so no member replaces another.
 			append(&object, serde_json.Member{strings.clone(key, allocator), value_to_json(member, allocator)})
@@ -238,7 +238,7 @@ json_to_value :: proc(json_: ^serde_json.Value, allocator := context.allocator) 
 				feature_value_destroy(&old, allocator)
 			}
 		}
-		return object
+		return feature_value_from_object(object, allocator)
 	}
 	return Feature_Value_Null{}
 }

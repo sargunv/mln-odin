@@ -327,9 +327,9 @@ feature_value_debug_format :: proc(b: ^strings.Builder, value: ^Feature_Value) {
 			feature_value_debug_format(b, &item)
 		}
 		strings.write_string(b, "])")
-	case Value_Object:
+	case ^Value_Object:
 		strings.write_string(b, "Object({")
-		it := sorted_map_iter(&v)
+		it := sorted_map_iter(v)
 		for key, member in sorted_map_iter_next(&it) {
 			if it.index > 1 {
 				strings.write_string(b, ", ")

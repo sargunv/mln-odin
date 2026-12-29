@@ -482,7 +482,8 @@ golden_state :: proc(json_: string) -> Global_State_Map {
 	json := parse_json(json_)
 	defer serde_json.value_destroy(&json)
 	convertible := convertible_from_t(&json)
-	return convertible_clone_value(&convertible).(Value_Object)
+	state, _ := feature_value_into_object(convertible_clone_value(&convertible))
+	return state
 }
 
 // What tile workers, the tile store and the map read of a layer.

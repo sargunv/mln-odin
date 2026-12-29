@@ -28,9 +28,9 @@ feature_value_write :: proc(self: ^Feature_Value, w: ^mln_wire.Writer) {
 		for &item0 in v {
 			feature_value_write(&item0, w)
 		}
-	case Value_Object:
+	case ^Value_Object:
 		mln_wire.write_tag(w, 7)
-		sorted_map_write(&v, w)
+		sorted_map_write(v, w)
 	}
 }
 
@@ -81,11 +81,9 @@ feature_value_read :: proc($T: typeid, r: ^mln_wire.Reader) -> (value: T, ok: bo
 				}
 			}
 		case 7:
-			variant: Value_Object
+			variant := new(Value_Object)
 			value = variant
-			if v, is := &value.(Value_Object); is {
-				v^ = sorted_map_read(type_of(v^), r) or_break read
-			}
+			variant^ = sorted_map_read(type_of(variant^), r) or_break read
 		case:
 			mln_wire.reader_fail_tag(r)
 			break read

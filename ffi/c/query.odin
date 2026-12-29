@@ -285,7 +285,7 @@ rendered_features_make :: proc(
 		state: Lent_Text
 		if !mln_style.sorted_map_is_empty(&feature.state) {
 			// Borrows the state: only its text is kept.
-			state_ := mln_style.Feature_Value(feature.state)
+			state_ := mln_style.Feature_Value(&feature.state)
 			document := mln_style.value_to_json(&state_, allocator)
 			defer serde_json.value_destroy(&document, allocator)
 			text := serde_json.to_string(document, allocator)

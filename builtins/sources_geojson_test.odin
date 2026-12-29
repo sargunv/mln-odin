@@ -102,8 +102,8 @@ write_value :: proc(b: ^strings.Builder, value: ^mln_style.Feature_Value) {
 			strings.write_byte(b, ' ')
 		}
 		strings.write_byte(b, ']')
-	case mln_style.Value_Object:
-		write_properties(b, &v)
+	case ^mln_style.Value_Object:
+		write_properties(b, v)
 	}
 }
 

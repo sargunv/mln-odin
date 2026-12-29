@@ -91,23 +91,13 @@ tile_feature_destroy :: proc(self: ^Tile_Feature) {
 	if geometry, ok := &self.geometry.?; ok {
 		geo_types.geometry_destroy(geometry)
 	}
-	destroy_property_map(&self.properties, self.allocator)
+	mln_style.value_object_destroy(&self.properties, self.allocator)
 	mln_style.identifier_destroy(&self.id, self.allocator)
 	delete(self.source, self.allocator)
 	delete(self.source_layer, self.allocator)
 	delete(self.layer, self.allocator)
-	destroy_property_map(&self.state, self.allocator)
+	mln_style.value_object_destroy(&self.state, self.allocator)
 	self^ = {}
-}
-
-// Frees `properties` with its keys and values, which came from `allocator`. A
-// `Property_Map` read from the wire has no destroy procs of its own, so it goes
-// as the value it is (`mln_style.feature_value_destroy`).
-@(private = "file")
-destroy_property_map :: proc(properties: ^mln_style.Property_Map, allocator: runtime.Allocator) {
-	value := mln_style.Feature_Value(properties^)
-	mln_style.feature_value_destroy(&value, allocator)
-	properties^ = {}
 }
 
 // The `destroy_p` of a `mln_style.Feature` that holds its properties by value.

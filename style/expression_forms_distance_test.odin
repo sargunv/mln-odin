@@ -280,7 +280,7 @@ expression__forms__distance__tests__serializes_its_geojson :: proc(t: ^testing.T
 	}
 	operator, is_string := serialized[0].(string)
 	testing.expect(t, is_string && operator == "distance")
-	geojson_object, is_object := &serialized[1].(Value_Object)
+	geojson_object, is_object := serialized[1].(^Value_Object)
 	if !is_object {
 		testing.fail_now(t, "not an object")
 	}

@@ -808,7 +808,7 @@ coercion_serialize :: proc(self: ^Coercion, allocator := context.allocator) -> F
 		serialized := make([dynamic]Feature_Value, 0, 3, allocator)
 		append(&serialized, feature_value_from_string("format", allocator))
 		append(&serialized, expr_serialize(&self.inputs[0], allocator))
-		append(&serialized, value_object_make(allocator))
+		append(&serialized, feature_value_from_object(value_object_make(allocator), allocator))
 		return serialized
 	case Type_Image:
 		// There is no "to-image" either, and `["image", input]` would

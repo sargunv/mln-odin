@@ -53,13 +53,13 @@ strip_precision :: proc(value: ^mln_style.Feature_Value, allocator := context.al
 			append(&array, strip_precision(&item, allocator))
 		}
 		return array
-	case mln_style.Value_Object:
+	case ^mln_style.Value_Object:
 		object := value_object_make(allocator)
-		it := mln_style.sorted_map_iter(&v)
+		it := mln_style.sorted_map_iter(v)
 		for key, member in mln_style.sorted_map_iter_next(&it) {
 			value_object_set(&object, key, strip_precision(member, allocator))
 		}
-		return object
+		return mln_style.feature_value_from_object(object, allocator)
 	}
 	return mln_style.feature_value_clone(value, allocator)
 }
@@ -81,7 +81,7 @@ kind :: proc(v: ^mln_style.Feature_Value) -> int {
 		return 5
 	case [dynamic]mln_style.Feature_Value:
 		return 6
-	case mln_style.Value_Object:
+	case ^mln_style.Value_Object:
 		return 7
 	}
 	return 0
@@ -114,8 +114,8 @@ deep_equal :: proc(a, b: ^mln_style.Feature_Value) -> bool {
 		return true
 	}
 
-	amap, a_is_object := &a.(mln_style.Value_Object)
-	bmap, b_is_object := &b.(mln_style.Value_Object)
+	amap, a_is_object := a.(^mln_style.Value_Object)
+	bmap, b_is_object := b.(^mln_style.Value_Object)
 	if a_is_object && b_is_object {
 		if mln_style.sorted_map_len(amap) != mln_style.sorted_map_len(bmap) {
 			return false
@@ -159,8 +159,8 @@ color_output_equal :: proc(a, b: ^mln_style.Feature_Value) -> bool {
 		}
 		return true
 	}
-	amap, a_is_object := &a.(mln_style.Value_Object)
-	bmap, b_is_object := &b.(mln_style.Value_Object)
+	amap, a_is_object := a.(^mln_style.Value_Object)
+	bmap, b_is_object := b.(^mln_style.Value_Object)
 	if a_is_object && b_is_object {
 		if mln_style.sorted_map_len(amap) != mln_style.sorted_map_len(bmap) {
 			return false

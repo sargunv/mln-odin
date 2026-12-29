@@ -57,7 +57,7 @@ property_transition_serialize :: proc(self: ^Property_Transition, allocator := c
 	if delay, ok := self.delay.?; ok {
 		sorted_map_insert(&result, strings.clone("delay", allocator), millis(delay))
 	}
-	return result
+	return feature_value_from_object(result, allocator)
 }
 
 // How the style's transitions run, as the host sets it. A style can't set

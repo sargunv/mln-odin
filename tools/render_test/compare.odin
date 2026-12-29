@@ -150,7 +150,7 @@ features_json :: proc(features: []mln_engine.Tile_Feature, allocator := context.
 		if feature.source_layer != "" {
 			insert(&json_, "sourceLayer", serde_json.value_from_str(feature.source_layer, allocator), allocator)
 		}
-		state := mln_style.Feature_Value(feature.state) // Borrowed.
+		state := mln_style.Feature_Value(&feature.state) // Borrowed.
 		insert(&json_, "state", mln_style.json_from_value(&state, allocator), allocator)
 		append(&array, json_)
 	}
@@ -277,12 +277,12 @@ deep_equal :: proc(a, b: ^mln_style.Feature_Value) -> bool {
 			}
 			return true
 		}
-	case mln_style.Value_Object:
-		if y, ok := &b.(mln_style.Value_Object); ok {
-			if mln_style.sorted_map_len(&x) != mln_style.sorted_map_len(y) {
+	case ^mln_style.Value_Object:
+		if y, ok := b.(^mln_style.Value_Object); ok {
+			if mln_style.sorted_map_len(x) != mln_style.sorted_map_len(y) {
 				return false
 			}
-			it := mln_style.sorted_map_iter(&x)
+			it := mln_style.sorted_map_iter(x)
 			for key, value in mln_style.sorted_map_iter_next(&it) {
 				other := mln_style.sorted_map_get(y, key) or_return
 				deep_equal(value, other) or_return

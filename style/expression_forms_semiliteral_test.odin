@@ -395,9 +395,8 @@ port__expression__forms__parse_and_evaluate_as_rust :: proc(t: ^testing.T) {
 	defer support.arc_release(functions)
 	states := make([dynamic]Feature_State)
 	defer {
-		for state in states {
-			value := Feature_Value(state)
-			feature_value_destroy(&value)
+		for &state in states {
+			value_object_destroy(&state)
 		}
 		delete(states)
 	}
@@ -424,7 +423,7 @@ port__expression__forms__parse_and_evaluate_as_rust :: proc(t: ^testing.T) {
 		list, _ := serde_json.value_index(row, "states").(serde_json.Array)
 		for &state in list {
 			convertible := convertible_from_t(&state)
-			owned, _ := convertible_clone_value(&convertible).(Value_Object)
+			owned, _ := feature_value_into_object(convertible_clone_value(&convertible))
 			append(&states, owned)
 		}
 	}

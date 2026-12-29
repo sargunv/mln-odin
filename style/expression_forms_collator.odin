@@ -224,6 +224,10 @@ collator_expression_serialize :: proc(self: ^Collator_Expression, allocator := c
 	)
 	value_object_insert_option(&options, "locale", &self.locale, allocator)
 	serialized := make([dynamic]Feature_Value, allocator)
-	append(&serialized, feature_value_from_string("collator", allocator), options)
+	append(
+		&serialized,
+		feature_value_from_string("collator", allocator),
+		feature_value_from_object(options, allocator),
+	)
 	return serialized
 }

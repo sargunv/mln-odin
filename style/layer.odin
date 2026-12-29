@@ -205,12 +205,12 @@ layer_serialize :: proc(self: ^Layer, allocator := context.allocator) -> Feature
 	if visibility, ok := layer_visibility_value(self, allocator).?; ok {
 		layout := value_object_make(allocator)
 		insert(&layout, "visibility", visibility)
-		insert(&result, "layout", layout)
+		insert(&result, "layout", feature_value_from_object(layout, allocator))
 	}
 
 	erased_layer_style_serialize_properties(self.style, &result)
 	members_serialize(&erased_layer_style_base(self.style).members, &result)
-	return result
+	return feature_value_from_object(result, allocator)
 }
 
 // The layer's extension members. Borrowed: valid while the layer's style

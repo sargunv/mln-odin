@@ -83,7 +83,7 @@ feature__geojson__tests__properties_keep_unsigned_signed_and_double_numbers_apar
 		destroy_string,
 		destroy_feature_value,
 	)
-	nested := Feature_Value(slice.clone_to_dynamic([]Feature_Value{u64(5), object}))
+	nested := Feature_Value(slice.clone_to_dynamic([]Feature_Value{u64(5), feature_value_from_object(object)}))
 	defer feature_value_destroy(&nested)
 	expect_property(t, p, "nested", nested)
 }
@@ -274,7 +274,9 @@ port__feature__value__a_value_crosses_the_wire :: proc(t: ^testing.T) {
 		destroy_string,
 		destroy_feature_value,
 	)
-	value := Feature_Value(slice.clone_to_dynamic([]Feature_Value{u64(1), i64(1), f64(1), true, object}))
+	value := Feature_Value(
+		slice.clone_to_dynamic([]Feature_Value{u64(1), i64(1), f64(1), true, feature_value_from_object(object)}),
+	)
 	defer feature_value_destroy(&value)
 	w := mln_wire.writer_make()
 	defer mln_wire.writer_destroy(&w)
@@ -308,7 +310,7 @@ port__feature__item__an_id_is_promoted_from_a_property :: proc(t: ^testing.T) {
 		value: Feature_Value,
 		id:    Identifier,
 	}
-	for c in ([]Case{{"a", "a"}, {u64(3), u64(3)}, {i64(-3), i64(-3)}, {f64(0.5), f64(0.5)}, {true, u64(1)}, {false, u64(0)}, {Feature_Value_Null{}, Identifier_Null{}}, {[dynamic]Feature_Value{}, Identifier_Null{}}, {Value_Object{}, Identifier_Null{}}}) {
+	for c in ([]Case{{"a", "a"}, {u64(3), u64(3)}, {i64(-3), i64(-3)}, {f64(0.5), f64(0.5)}, {true, u64(1)}, {false, u64(0)}, {Feature_Value_Null{}, Identifier_Null{}}, {[dynamic]Feature_Value{}, Identifier_Null{}}, {&Value_Object{}, Identifier_Null{}}}) {
 		value, want := c.value, c.id
 		id := identifier_promoted(&value)
 		defer identifier_destroy(&id)

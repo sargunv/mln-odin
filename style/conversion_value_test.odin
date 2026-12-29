@@ -19,18 +19,20 @@ conversion__value__tests__reads_as_its_json :: proc(t: ^testing.T) {
 		{"b", serde_json.json_object({"c", u64(1)})},
 	)
 	defer serde_json.value_destroy(&json)
-	value := Feature_Value(
+	value := feature_value_from_object(
 		sorted_map_from_slices(
 			[]string{strings.clone("a"), strings.clone("b")},
 			[]Feature_Value {
 				slice.clone_to_dynamic(
 					[]Feature_Value{u64(1), i64(-2), f64(3.5), strings.clone("s"), true, Feature_Value_Null{}},
 				),
-				sorted_map_from_slices(
-					[]string{strings.clone("c")},
-					[]Feature_Value{u64(1)},
-					destroy_string,
-					destroy_feature_value,
+				feature_value_from_object(
+					sorted_map_from_slices(
+						[]string{strings.clone("c")},
+						[]Feature_Value{u64(1)},
+						destroy_string,
+						destroy_feature_value,
+					),
 				),
 			},
 			destroy_string,

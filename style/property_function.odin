@@ -56,7 +56,7 @@ function_get :: proc(key: string, allocator := context.allocator) -> Feature_Val
 @(require_results)
 function_literal :: proc(value: Feature_Value, allocator := context.allocator) -> Feature_Value {
 	#partial switch _ in value {
-	case [dynamic]Feature_Value, Value_Object:
+	case [dynamic]Feature_Value, ^Value_Object:
 		return op("literal", {value}, allocator)
 	}
 	return value
@@ -700,7 +700,7 @@ function_expression :: proc(
 		default  = stop_default,
 	}
 
-	if _, is_object := function_stops[0].input.(Value_Object); !is_object {
+	if _, is_object := function_stops[0].input.(^Value_Object); !is_object {
 		moved := function_stops
 		function_stops = {}
 		return property_function_expression(&by_property, moved, error, allocator)
@@ -715,7 +715,7 @@ function_expression :: proc(
 		delete(zooms)
 	}
 	for &stop in function_stops {
-		input, is_object := &stop.input.(Value_Object)
+		input, is_object := stop.input.(^Value_Object)
 		if !is_object {
 			return fail(Feature_Value, error, "stop input must be an object")
 		}

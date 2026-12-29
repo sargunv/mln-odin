@@ -109,7 +109,7 @@ port__feature__value__each_value_equals_only_itself :: proc(t: ^testing.T) {
 	object :: proc(key: string, value: Feature_Value) -> Feature_Value {
 		object := value_object_make()
 		sorted_map_insert(&object, strings.clone(key), value)
-		return object
+		return feature_value_from_object(object)
 	}
 	array :: proc(items: ..Feature_Value) -> Feature_Value {
 		return slice.clone_to_dynamic(items)
@@ -129,7 +129,7 @@ port__feature__value__each_value_equals_only_itself :: proc(t: ^testing.T) {
 		array(u64(1), u64(2)),
 		array(u64(1), u64(3)),
 		array(u64(1)),
-		value_object_make(),
+		feature_value_from_object(value_object_make()),
 		object("a", u64(1)),
 		object("a", u64(2)),
 		object("b", u64(1)),
@@ -173,7 +173,7 @@ port__feature__item__a_promoted_id_is_a_number_or_a_string :: proc(t: ^testing.T
 		{f64(1.5), 6},
 		{"a", 8},
 		{[dynamic]Feature_Value{}, 0},
-		{Value_Object{}, 0},
+		{&Value_Object{}, 0},
 	}
 	for &c, i in cases {
 		id := identifier_promoted(&c.value)

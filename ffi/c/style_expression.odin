@@ -435,7 +435,7 @@ parse_object :: proc(
 	}
 	value := mln_style.feature_value_from_json(document, allocator)
 	is_object: bool
-	object, is_object = value.(mln_style.Value_Object)
+	object, is_object = mln_style.feature_value_into_object(value, allocator)
 	if !is_object {
 		mln_style.feature_value_destroy(&value, allocator)
 		return {}, false, error_invalid_argumentf("%s must contain a JSON object", name)

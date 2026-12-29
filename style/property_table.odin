@@ -907,7 +907,7 @@ insert_properties :: proc(defined: []Defined_Properties_Result, out: ^Value_Obje
 		key := "paint" if item.scope == .Paint else "layout"
 		existing: ^Value_Object
 		if value, found := sorted_map_get(out, key); found {
-			existing, _ = &value.(Value_Object)
+			existing, _ = value.(^Value_Object)
 		}
 		if existing != nil {
 			switch entry in sorted_map_entry(existing, item.name) {
@@ -919,7 +919,11 @@ insert_properties :: proc(defined: []Defined_Properties_Result, out: ^Value_Obje
 		} else {
 			inner := value_object_make(allocator)
 			sorted_map_insert(&inner, item.name, item.property.value)
-			if old, replaced := sorted_map_insert(out, strings.clone(key, allocator), Feature_Value(inner)); replaced {
+			if old, replaced := sorted_map_insert(
+				out,
+				strings.clone(key, allocator),
+				feature_value_from_object(inner, allocator),
+			); replaced {
 				feature_value_destroy(&old, allocator)
 			}
 		}

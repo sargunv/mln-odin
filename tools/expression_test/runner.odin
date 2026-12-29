@@ -237,7 +237,7 @@ evaluate_expression :: proc(
 			error := value_object_make(allocator)
 			message := mln_style.evaluation_error_message(evaluation_result.err)
 			value_object_set(&error, "error", mln_style.feature_value_from_string(message, allocator))
-			append(&outputs, error)
+			append(&outputs, mln_style.feature_value_from_object(error, allocator))
 		} else {
 			append(&outputs, expression_value_to_value(&evaluation_result.value, allocator))
 		}

@@ -301,7 +301,7 @@ number_format_serialize :: proc(self: ^Number_Format, allocator := context.alloc
 		&serialized,
 		feature_value_from_string("number-format", allocator),
 		expr_serialize(&self.number, allocator),
-		options,
+		feature_value_from_object(options, allocator),
 	)
 	return serialized
 }

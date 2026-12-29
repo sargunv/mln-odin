@@ -310,7 +310,7 @@ borrowed_json_to_value :: proc(json_: ^Json, allocator := context.allocator) -> 
 			// `members` names each key once, so this replaces nothing.
 			_, _ = sorted_map_insert(&object, strings.clone(key, allocator), borrowed_json_to_value(member, allocator))
 		}
-		return object
+		return feature_value_from_object(object, allocator)
 	}
 	return Feature_Value_Null{}
 }

@@ -126,7 +126,9 @@ round_trip :: proc(t: ^testing.T, layer: ^Layer) -> Feature_Value {
 	defer feature_value_destroy(&again)
 	// NaN is no value in JSON, so a NaN serializes to null, which converts
 	// back to no value.
-	if !strings.contains(fmt.tprintf("%v", serialized), "NaN") {
+	text := strings.builder_make(context.temp_allocator)
+	feature_value_debug_format(&text, &serialized)
+	if !strings.contains(strings.to_string(text), "NaN") {
 		testing.expectf(t, feature_value_equal(&serialized, &again), "%v", serialized)
 	}
 	return serialized
@@ -147,7 +149,7 @@ layer :: proc(t: ^testing.T, kind, section, properties: string) -> Layer {
 // The JSON of property `name` in `section` of a serialized layer. Free it
 // with `serde_json.value_destroy`.
 property :: proc(t: ^testing.T, serialized: ^Feature_Value, section, name: string) -> serde_json.Value {
-	layer_object, ok := &serialized.(Value_Object)
+	layer_object, ok := serialized.(^Value_Object)
 	if !ok {
 		testing.fail_now(t, "not an object")
 	}
@@ -155,7 +157,7 @@ property :: proc(t: ^testing.T, serialized: ^Feature_Value, section, name: strin
 	if !has_section {
 		testing.fail_now(t, fmt.tprintf("no %s", section))
 	}
-	properties, section_is_object := &section_value.(Value_Object)
+	properties, section_is_object := section_value.(^Value_Object)
 	if !section_is_object {
 		testing.fail_now(t, fmt.tprintf("no %s", section))
 	}

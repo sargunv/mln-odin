@@ -221,10 +221,7 @@ edit_destroy :: proc(e: ^Edit, allocator := context.allocator) {
 		delete(v.name, allocator)
 		feature_value_destroy(&v.value, allocator)
 	case Global_State_Map:
-		// Destroyed as a value, which frees the keys and values of a map
-		// without drop procs too.
-		state := Feature_Value(v)
-		feature_value_destroy(&state, allocator)
+		value_object_destroy(&v, allocator)
 	case ^Style_Image:
 		support.arc_release(v)
 	case Edit_Remove_Image:

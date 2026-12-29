@@ -40,7 +40,7 @@ identifier_promoted :: proc(value: ^Feature_Value, allocator := context.allocato
 		return v
 	case bool:
 		return u64(v)
-	case Feature_Value_Null, [dynamic]Feature_Value, Value_Object:
+	case Feature_Value_Null, [dynamic]Feature_Value, ^Value_Object:
 		return Identifier_Null{}
 	}
 	return {}

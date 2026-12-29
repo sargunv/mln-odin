@@ -21,7 +21,7 @@ Feature_Value :: union #no_nil {
 	f64,
 	string,
 	[dynamic]Feature_Value,
-	Value_Object,
+	^Value_Object, // Owned. Never nil. A box, as each value has the size of the largest variant.
 }
 
 Feature_Value_Null :: struct {}
@@ -68,8 +68,8 @@ value_ref_from_value :: proc(value: ^Feature_Value) -> Value_Ref {
 		return v
 	case [dynamic]Feature_Value:
 		return v[:]
-	case Value_Object:
-		return &v
+	case ^Value_Object:
+		return v
 	}
 	return {}
 }
@@ -94,7 +94,7 @@ feature_value_from_value_ref :: proc(value: Value_Ref, allocator := context.allo
 	case []Feature_Value:
 		return array_clone(v, allocator)
 	case ^Value_Object:
-		return value_object_clone(v, allocator)
+		return feature_value_from_object(value_object_clone(v, allocator), allocator)
 	}
 	return {}
 }
@@ -105,6 +105,29 @@ feature_value_from_value_ref :: proc(value: Value_Ref, allocator := context.allo
 @(require_results)
 feature_value_from_string :: proc(v: string, allocator := context.allocator) -> Feature_Value {
 	return strings.clone(v, allocator)
+}
+
+// The value of `object`, which it takes ownership of and whose memory came from
+// `allocator`. Free it with `feature_value_destroy`.
+@(require_results)
+feature_value_from_object :: proc(object: Value_Object, allocator := context.allocator) -> Feature_Value {
+	return new_clone(object, allocator)
+}
+
+// The object that `value` is, for the caller to free with `sorted_map_destroy`;
+// not ok, and `value` the caller's still, when it is something else. Takes
+// ownership of `value`, whose memory came from `allocator`.
+@(require_results)
+feature_value_into_object :: proc(
+	value: Feature_Value,
+	allocator := context.allocator,
+) -> (
+	object: Value_Object,
+	ok: bool,
+) {
+	box := value.(^Value_Object) or_return
+	defer free(box, allocator)
+	return box^, true
 }
 
 // A deep copy of `v`. Returns memory from `allocator`; free it with
@@ -118,8 +141,8 @@ feature_value_clone :: proc(v: ^Feature_Value, allocator := context.allocator) -
 		return strings.clone(x, allocator)
 	case [dynamic]Feature_Value:
 		return array_clone(x[:], allocator)
-	case Value_Object:
-		return value_object_clone(&x, allocator)
+	case ^Value_Object:
+		return feature_value_from_object(value_object_clone(x, allocator), allocator)
 	}
 	return {}
 }
@@ -144,6 +167,14 @@ value_object_clone :: proc(object: ^Value_Object, allocator: runtime.Allocator) 
 	return copied
 }
 
+// Frees the object's keys and values, which came from `allocator`, also those of
+// a map without destroy procs, as one read from the wire.
+value_object_destroy :: proc(object: ^Value_Object, allocator := context.allocator) {
+	object.destroy_k = value_object_destroy_key
+	object.destroy_v = value_object_destroy_value
+	sorted_map_destroy(object, allocator)
+}
+
 // Frees what `v` owns, which came from `allocator`. Nil is allowed.
 feature_value_destroy :: proc(v: ^Feature_Value, allocator := context.allocator) {
 	if v == nil {
@@ -155,12 +186,9 @@ feature_value_destroy :: proc(v: ^Feature_Value, allocator := context.allocator)
 		delete(x, allocator)
 	case [dynamic]Feature_Value:
 		support.destroy_list(&x, feature_value_destroy, allocator)
-	case Value_Object:
-		// A value owns its object's keys and values, also those of a map
-		// without destroy procs, as one read from the wire.
-		x.destroy_k = value_object_destroy_key
-		x.destroy_v = value_object_destroy_value
-		sorted_map_destroy(&x, allocator)
+	case ^Value_Object:
+		value_object_destroy(x, allocator)
+		free(x, allocator)
 	}
 	v^ = Feature_Value_Null{}
 }
@@ -197,9 +225,9 @@ feature_value_equal :: proc(a, b: ^Feature_Value) -> bool {
 			feature_value_equal(&element, &y[i]) or_return
 		}
 		return true
-	case Value_Object:
-		y, ok := &b.(Value_Object)
-		return ok && sorted_map_equal(&x, y, feature_value_equal)
+	case ^Value_Object:
+		y, ok := b.(^Value_Object)
+		return ok && sorted_map_equal(x, y, feature_value_equal)
 	}
 	return false
 }

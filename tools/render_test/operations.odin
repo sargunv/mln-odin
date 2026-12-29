@@ -347,8 +347,7 @@ operation_destroy :: proc(self: ^Operation, allocator := context.allocator) {
 		serde_json.value_destroy(&x.value, allocator)
 	case Operation_Set_Feature_State:
 		feature_selector_destroy(&x.feature, allocator)
-		state := mln_style.Feature_Value(x.state)
-		mln_style.feature_value_destroy(&state, allocator)
+		mln_style.value_object_destroy(&x.state, allocator)
 	case Operation_Get_Feature_State:
 		feature_selector_destroy(&x.feature, allocator)
 	case Operation_Remove_Feature_State:
@@ -688,7 +687,7 @@ parse_operation :: proc(
 		copied := serde_json.value_clone(argument^, context.temp_allocator)
 		converted := mln_style.feature_value_from_json(copied, context.temp_allocator)
 		// An object's value is one.
-		state, _ := converted.(mln_style.Property_Map)
+		state, _ := mln_style.feature_value_into_object(converted, context.temp_allocator)
 		borrowed = Operation_Set_Feature_State {
 			feature = args_feature(&args, 0, context.temp_allocator) or_return,
 			state   = state,

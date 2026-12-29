@@ -38,7 +38,7 @@ symbol :: proc(layout: string) -> string {
 // The sorted keys of the object `value`. Borrows `value`'s keys; the slice
 // is from `context.temp_allocator`.
 keys :: proc(t: ^testing.T, value: ^Feature_Value) -> []string {
-	object, ok := &value.(Value_Object)
+	object, ok := value.(^Value_Object)
 	if !ok {
 		testing.fail_now(t, fmt.tprintf("%v isn't an object", value^))
 	}
@@ -212,7 +212,7 @@ layer__convert__tests__a_layer_serializes_only_the_members_it_sets :: proc(t: ^t
 			[]string{"filter", "id", "layout", "maxzoom", "minzoom", "paint", "source", "source-layer", "type"},
 		),
 	)
-	object := &serialized.(Value_Object)
+	object := serialized.(^Value_Object)
 	layout, has_layout := sorted_map_get(object, "layout")
 	testing.expect(t, has_layout)
 	if has_layout {

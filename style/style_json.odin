@@ -436,7 +436,7 @@ style_set_global_state_property_json :: proc(self: ^Style, name: string, json_: 
 @(require_results)
 style_global_state_json :: proc(self: ^Style, allocator := context.allocator) -> string {
 	// A view of the style's map, which `value` doesn't own.
-	value := Feature_Value(self.global_state.global_state_map)
+	value := Feature_Value(&self.global_state.global_state_map)
 	return json_text(&value, allocator)
 }
 

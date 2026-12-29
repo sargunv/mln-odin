@@ -276,7 +276,7 @@ feature_value_from_json :: proc(json_: serde_json.Value, allocator := context.al
 		delete(v)
 		return array
 	case serde_json.Object:
-		return property_map(v, allocator)
+		return feature_value_from_object(property_map(v, allocator), allocator)
 	}
 	return {}
 }
@@ -304,8 +304,8 @@ json_from_value :: proc(value: ^Feature_Value, allocator := context.allocator) -
 			append(&array, json_from_value(&element, allocator))
 		}
 		return array
-	case Value_Object:
-		return json_object(&v, allocator)
+	case ^Value_Object:
+		return json_object(v, allocator)
 	}
 	return {}
 }

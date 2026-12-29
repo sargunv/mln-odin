@@ -948,8 +948,8 @@ format_value :: proc(value: ^mln_style.Feature_Value, allocator := context.alloc
 		return strings.clone(v, allocator)
 	case [dynamic]mln_style.Feature_Value:
 		return fmt.aprintf("%d items", len(v), allocator = allocator)
-	case mln_style.Value_Object:
-		return fmt.aprintf("%d fields", mln_style.sorted_map_len(&v), allocator = allocator)
+	case ^mln_style.Value_Object:
+		return fmt.aprintf("%d fields", mln_style.sorted_map_len(v), allocator = allocator)
 	}
 	return ""
 }

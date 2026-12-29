@@ -383,7 +383,7 @@ format_expression_serialize :: proc(self: ^Format_Expression, allocator := conte
 		value_object_insert_option(&options, K_FORMATTED_SECTION_TEXT_FONT, &section.text_font, allocator)
 		value_object_insert_option(&options, K_FORMATTED_SECTION_TEXT_COLOR, &section.text_color, allocator)
 		value_object_insert_option(&options, K_FORMATTED_SECTION_VERTICAL_ALIGN, &section.vertical_align, allocator)
-		append(&serialized, options)
+		append(&serialized, feature_value_from_object(options, allocator))
 	}
 	return serialized
 }
