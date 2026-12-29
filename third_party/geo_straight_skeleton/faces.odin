@@ -43,19 +43,10 @@ canon_of :: #force_inline proc(canon: []u32, n: u32) -> u32 {
 	return canon[n] if int(n) < len(canon) else n
 }
 
-@(private)
-node_faces_destroy :: proc(faces: ^[dynamic][dynamic]u32) {
-	for face in faces {
-		delete(face)
-	}
-	delete(faces^)
-	faces^ = {}
-}
-
 // Faces of the computed edges, as node sequences `[end, ...skeleton nodes..., start]`.
 // `canon` maps every node to a representative: input vertices at the same position (rings that
 // touch) share one. On failure `err` is the face that could not be assembled and nothing is
-// returned. Returns memory from `allocator`; free with `node_faces_destroy`.
+// returned. Returns memory from `allocator`, an arena: nothing here frees it.
 @(private)
 assemble :: proc(
 	nodes: []Node,
@@ -70,7 +61,6 @@ assemble :: proc(
 	n_faces := len(edge_nodes)
 	// directed half-arcs per face: (face, from, to)
 	half := make([dynamic]Half_Arc, 0, len(arcs) * 2, allocator)
-	defer delete(half)
 	for a in arcs {
 		na, nb := canon_of(canon, a.a), canon_of(canon, a.b)
 		if na == nb {
@@ -81,7 +71,6 @@ assemble :: proc(
 	support.sort_unstable_by_cmp(half[:], half_arc_cmp)
 	resize(&half, len(slice.unique(half[:])))
 	first := make([]int, n_faces + 1, allocator)
-	defer delete(first, allocator)
 	for h in half {
 		first[int(h.face) + 1] += 1
 	}
@@ -89,7 +78,6 @@ assemble :: proc(
 		first[f + 1] += first[f]
 	}
 	used := make([]bool, len(half), allocator)
-	defer delete(used, allocator)
 	faces = make([dynamic][dynamic]u32, 0, n_faces, allocator)
 	for en, f in edge_nodes {
 		start, end := canon_of(canon, en.start), canon_of(canon, en.end)
@@ -104,8 +92,6 @@ assemble :: proc(
 		for cur != start {
 			steps += 1
 			if steps > len(hs) + 1 {
-				delete(out)
-				node_faces_destroy(&faces)
 				return nil, f
 			}
 			// candidates leaving `cur`: the first arc whose `from` is not below
@@ -130,8 +116,6 @@ assemble :: proc(
 			}
 			best_k, found := best.?
 			if !found {
-				delete(out)
-				node_faces_destroy(&faces)
 				return nil, f
 			}
 			used[lo + best_k] = true

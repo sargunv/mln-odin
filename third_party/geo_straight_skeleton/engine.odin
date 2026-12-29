@@ -122,15 +122,8 @@ Arc :: struct {
 
 @(private)
 Output :: struct {
-	nodes: [dynamic]Node, // Owned.
-	arcs:  [dynamic]Arc, // Owned.
-}
-
-@(private)
-output_destroy :: proc(self: ^Output) {
-	delete(self.nodes)
-	delete(self.arcs)
-	self^ = {}
+	nodes: [dynamic]Node,
+	arcs:  [dynamic]Arc,
 }
 
 // Why the propagation failed; `.None` is success.
@@ -167,25 +160,14 @@ Plan_Pair :: struct {
 @(private = "file")
 Plan :: struct {
 	st:           u32,
-	vs:           [dynamic]u32, // Owned.
-	es:           [dynamic]u32, // Owned.
-	passes:       [dynamic]Pass, // Owned.
-	pairs:        [dynamic]Plan_Pair, // Owned.
-	dead_verts:   [dynamic]u32, // Owned.
-	dead_pieces:  [dynamic]u32, // Owned.
+	vs:           [dynamic]u32,
+	es:           [dynamic]u32,
+	passes:       [dynamic]Pass,
+	pairs:        [dynamic]Plan_Pair,
+	dead_verts:   [dynamic]u32,
+	dead_pieces:  [dynamic]u32,
 	whole_cycles: bool,
 	consistent:   bool,
-}
-
-@(private = "file")
-plan_destroy :: proc(self: ^Plan) {
-	delete(self.vs)
-	delete(self.es)
-	delete(self.passes)
-	delete(self.pairs)
-	delete(self.dead_verts)
-	delete(self.dead_pieces)
-	self^ = {}
 }
 
 // Every pair joins a lone vertex's pass back to itself.
@@ -262,33 +244,33 @@ Hit_Nothing :: struct {}
 
 @(private)
 Engine :: struct {
-	lines:          [dynamic]Line, // Owned.
-	verts:          [dynamic]Vert, // Owned.
-	pieces:         [dynamic]Piece, // Owned.
-	line_pieces:    [dynamic][dynamic]u32, // Owned.
-	alive_verts:    [dynamic]u32, // Owned.
-	alive_pieces:   [dynamic]u32, // Owned.
+	lines:          [dynamic]Line,
+	verts:          [dynamic]Vert,
+	pieces:         [dynamic]Piece,
+	line_pieces:    [dynamic][dynamic]u32,
+	alive_verts:    [dynamic]u32,
+	alive_pieces:   [dynamic]u32,
 	// kinematics of each live vertex (pos.x, pos.y, vel.x, vel.y, t0), parallel to `alive_verts`
-	alive_kin:      [dynamic][5]f64, // Owned.
+	alive_kin:      [dynamic][5]f64,
 	// line of each live piece (n.x, n.y, c), parallel to `alive_pieces`
-	alive_piece_nc: [dynamic][3]f64, // Owned.
-	reflex:         [dynamic]u32, // Owned.
+	alive_piece_nc: [dynamic][3]f64,
+	reflex:         [dynamic]u32,
 	// kinematics of each reflex vertex (pos.x, pos.y, vel.x, vel.y, t0), parallel to `reflex`
-	reflex_kin:     [dynamic][5]f64, // Owned.
+	reflex_kin:     [dynamic][5]f64,
 	// current split time of each reflex vertex, parallel to `reflex`
-	reflex_best:    [dynamic]f64, // Owned.
-	queue:          Event_Queue, // Owned.
-	nodes:          [dynamic]Node, // Owned.
+	reflex_best:    [dynamic]f64,
+	queue:          Event_Queue,
+	nodes:          [dynamic]Node,
 	n_input:        int,
-	arcs:           [dynamic]Arc, // Owned.
+	arcs:           [dynamic]Arc,
 	now:            f64,
 	stamp:          u32,
-	zips:           [dynamic]u32, // Owned.
-	modified:       [dynamic]u32, // Owned.
-	new_verts:      [dynamic]u32, // Owned.
+	zips:           [dynamic]u32,
+	modified:       [dynamic]u32,
+	new_verts:      [dynamic]u32,
 	// node to use for the next surgery instead of looking one up (rings touching at time 0)
 	node_override:  u32,
-	allocator:      mem.Allocator,
+	allocator:      mem.Allocator, // everything's, an arena
 }
 
 // Queue slots: even = edge event of a piece, odd = split event of a vertex. At equal times the
@@ -304,7 +286,7 @@ sslot :: #force_inline proc(v: u32) -> u32 {
 }
 
 // The wavefront of `rings` at time 0. Returns memory from `allocator`, which the engine keeps for
-// everything it allocates later; `engine_run` consumes it, else free it with `engine_destroy`.
+// everything it allocates later and never frees.
 @(private)
 engine_make :: proc(rings: [][dynamic]V2, allocator := context.allocator) -> Engine {
 	total := 0
@@ -363,31 +345,6 @@ engine_make :: proc(rings: [][dynamic]V2, allocator := context.allocator) -> Eng
 		}
 	}
 	return e
-}
-
-@(private)
-engine_destroy :: proc(self: ^Engine) {
-	delete(self.lines)
-	delete(self.verts)
-	delete(self.pieces)
-	for pieces in self.line_pieces {
-		delete(pieces)
-	}
-	delete(self.line_pieces)
-	delete(self.alive_verts)
-	delete(self.alive_pieces)
-	delete(self.alive_kin)
-	delete(self.alive_piece_nc)
-	delete(self.reflex)
-	delete(self.reflex_kin)
-	delete(self.reflex_best)
-	event_queue_destroy(&self.queue)
-	delete(self.nodes)
-	delete(self.arcs)
-	delete(self.zips)
-	delete(self.modified)
-	delete(self.new_verts)
-	self^ = {}
 }
 
 @(private = "file")
@@ -834,7 +791,7 @@ engine_pair_sector :: proc(self: ^Engine, a, b: ^Pass) -> f64 {
 
 // Collect everything at `p` at time `t` within `radius`, and work out how to reconnect it.
 // Nothing is modified (apart from marks). `ok` is false when no vertex is there. Returns memory
-// from the engine's allocator; free with `plan_destroy`.
+// from the engine's allocator.
 @(private = "file")
 engine_plan :: proc(
 	self: ^Engine,
@@ -898,8 +855,6 @@ engine_plan :: proc(
 		}
 	}
 	if len(vs) == 0 {
-		delete(vs)
-		delete(es)
 		return
 	}
 
@@ -1001,7 +956,6 @@ engine_plan :: proc(
 	pairs := make([dynamic]Plan_Pair, self.allocator)
 	if len(passes) != 0 {
 		rays := make([dynamic]Ray, 0, 2 * len(passes), self.allocator)
-		defer delete(rays)
 		for &ps, k in passes {
 			din := engine_line_of(self, ps.in_p).d
 			dout := din if ps.split else engine_line_of(self, ps.out_p).d
@@ -1043,9 +997,7 @@ engine_plan :: proc(
 			}
 		}
 		stack := make([dynamic]int, self.allocator)
-		defer delete(stack)
 		lone_in := make([dynamic]int, self.allocator)
-		defer delete(lone_in)
 		for r, i in rays {
 			if r.is_in {
 				if o, has_out := pop_safe(&stack); has_out {
@@ -1065,7 +1017,6 @@ engine_plan :: proc(
 		// ordered by the middle of their exterior gaps.
 		if !whole_cycles && len(passes) >= 2 && all_single(pairs[:], passes[:]) {
 			order := make([dynamic]Order, 0, len(passes), self.allocator)
-			defer delete(order)
 			for &ps, k in passes {
 				alpha := angle(-engine_line_of(self, ps.in_p).d)
 				mid := alpha + 0.5 * (TAU - ps.sigma)
@@ -1123,17 +1074,14 @@ engine_plan :: proc(
 engine_surgery :: proc(self: ^Engine, t: f64, p: V2, forced: []u32, forced_piece: u32) -> bool {
 	radius := EPS_P
 	plan: Plan
-	defer plan_destroy(&plan)
 	has_prev := false
 	for {
 		next := engine_plan(self, t, p, forced, forced_piece, radius) or_return
 		// widening until nothing changes does not resolve an inconsistency: keep the last plan
 		// that does something (its inverted slivers are closed below)
 		if has_prev && plan_is_noop(&next) {
-			plan_destroy(&next)
 			break
 		}
-		plan_destroy(&plan)
 		plan = next
 		if plan.consistent || radius >= EPS_P_MAX {
 			break
@@ -1271,18 +1219,14 @@ engine_drain_zips :: proc(self: ^Engine) {
 // (rings touching at a vertex); they are reconnected at time 0, at the node of
 // the group's first vertex.
 //
-// Takes ownership of `self` on every path. Returns memory from the engine's
-// allocator; free with `output_destroy`. Nothing is returned with an error.
+// Returns memory from the engine's allocator. Nothing is returned with an error.
 //
 // The budget counts events only. A very few polygons with holes a rounding
 // error apart never end: a chain walk of `engine_plan` circles without meeting
 // its end, or every zip makes another one.
 @(private)
-engine_run :: proc(self: Engine, touch_groups: [][dynamic]int) -> (output: Output, err: Engine_Error) {
-	self := self
-	defer engine_destroy(&self)
+engine_run :: proc(self: ^Engine, touch_groups: [][dynamic]int) -> (output: Output, err: Engine_Error) {
 	ids := make([dynamic]u32, self.allocator)
-	defer delete(ids)
 	for g in touch_groups {
 		clear(&ids)
 		for v in g {
@@ -1291,22 +1235,22 @@ engine_run :: proc(self: Engine, touch_groups: [][dynamic]int) -> (output: Outpu
 		canon := ids[0]
 		p := self.verts[canon].pos
 		self.node_override = canon
-		engine_surgery(&self, 0.0, p, ids[:], NONE)
+		engine_surgery(self, 0.0, p, ids[:], NONE)
 		self.node_override = NONE
 	}
 	// initial events
 	for p in self.alive_pieces {
-		engine_update_edge_event(&self, p)
+		engine_update_edge_event(self, p)
 	}
 	for r in self.reflex {
-		engine_rescan(&self, r)
+		engine_rescan(self, r)
 	}
 	for v in self.alive_verts {
 		if self.verts[v].zip {
 			append(&self.zips, v)
 		}
 	}
-	engine_drain_zips(&self)
+	engine_drain_zips(self)
 	budget := 200 * u64(self.n_input) + 10_000
 	iters: u64
 	for {
@@ -1320,8 +1264,8 @@ engine_run :: proc(self: Engine, touch_groups: [][dynamic]int) -> (output: Outpu
 		if slot & 1 == 0 {
 			p := slot >> 1
 			u, w := self.pieces[p].start, self.pieces[p].end
-			q, _ := engine_edge_collapse(&self, p, t)
-			engine_surgery(&self, t, q, {u, w}, NONE)
+			q, _ := engine_edge_collapse(self, p, t)
+			engine_surgery(self, t, q, {u, w}, NONE)
 		} else {
 			r := slot >> 1
 			line := self.verts[r].split_line
@@ -1330,25 +1274,23 @@ engine_run :: proc(self: Engine, touch_groups: [][dynamic]int) -> (output: Outpu
 			if ri != NONE {
 				self.reflex_best[ri] = math.INF_F64
 			}
-			q, _ := engine_split_point(&self, r, line, t)
+			q, _ := engine_split_point(self, r, line, t)
 			changed := false
-			switch hit in engine_find_on_line(&self, line, r, q, t) {
+			switch hit in engine_find_on_line(self, line, r, q, t) {
 			case Hit_Interior:
-				changed = engine_surgery(&self, t, q, {r}, u32(hit))
+				changed = engine_surgery(self, t, q, {r}, u32(hit))
 			case Hit_Vertex:
-				changed = engine_surgery(&self, t, q, {r, u32(hit)}, NONE)
+				changed = engine_surgery(self, t, q, {r, u32(hit)}, NONE)
 			case Hit_Nothing:
 			}
 			if !changed && self.verts[r].alive {
-				engine_rescan(&self, r)
+				engine_rescan(self, r)
 			}
 		}
-		engine_drain_zips(&self)
+		engine_drain_zips(self)
 	}
 	if len(self.alive_verts) != 0 {
 		return {}, .Unfinished
 	}
-	output = {self.nodes, self.arcs}
-	self.nodes, self.arcs = {}, {}
-	return output, .None
+	return {self.nodes, self.arcs}, .None
 }

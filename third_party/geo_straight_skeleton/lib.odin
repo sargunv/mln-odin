@@ -8,6 +8,7 @@
 // y}`; a skeleton vertex is `[3]f64{x, y, time}`.
 package mln_third_party_geo_straight_skeleton
 
+import "base:runtime"
 import "core:mem"
 import "core:slice"
 
@@ -138,8 +139,8 @@ skeleton_destroy :: proc(self: ^Skeleton) {
 // own face, separated from its neighbour by a skeleton arc perpendicular to the edge (CGAL does
 // the same).
 //
-// Returns memory from `allocator` (also used for scratch); free with `skeleton_destroy`. Nothing
-// is allocated when an error is returned.
+// Returns memory from `allocator`; free with `skeleton_destroy`. Nothing is allocated from it when
+// an error is returned.
 skeleton_build :: proc(
 	rings: [][dynamic][2]f64,
 	allocator := context.allocator,
@@ -147,19 +148,18 @@ skeleton_build :: proc(
 	skeleton: Skeleton,
 	err: Skeleton_Error,
 ) {
-	prep := prepare(rings, allocator) or_return
-	defer prepared_destroy(&prep)
-	eng := engine_make(prep.rings[:], allocator)
-	out, eng_err := engine_run(eng, prep.touch_groups[:])
-	defer output_destroy(&out)
+	// The scratch of a skeleton is many small arrays, which temp memory frees at once.
+	runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD(ignore = allocator == context.temp_allocator)
+	scratch := context.temp_allocator
+	prep := prepare(rings, scratch) or_return
+	eng := engine_make(prep.rings[:], scratch)
+	out, eng_err := engine_run(&eng, prep.touch_groups[:])
 	if eng_err != .None {
 		return {}, Skeleton_Error_Numerical{}
 	}
 	// computed edge -> (start node, end node)
-	edge_nodes := make([dynamic]Assemble_Edge_Node, allocator)
-	defer delete(edge_nodes)
-	comp_edges := make([dynamic]Comp_Edge, allocator)
-	defer delete(comp_edges)
+	edge_nodes := make([dynamic]Assemble_Edge_Node, scratch)
+	comp_edges := make([dynamic]Comp_Edge, scratch)
 	base: u32
 	for ring, r in prep.rings {
 		n := u32(len(ring))
@@ -177,8 +177,7 @@ skeleton_build :: proc(
 		ring_areas += ring_area2(r[:])
 	}
 	polygon_area := ring_areas * 0.5
-	canon := make([]u32, n_input_nodes, allocator)
-	defer delete(canon, allocator)
+	canon := make([]u32, n_input_nodes, scratch)
 	for &c, i in canon {
 		c = u32(i)
 	}
@@ -187,19 +186,17 @@ skeleton_build :: proc(
 			canon[v] = u32(g[0])
 		}
 	}
-	node_faces, face_err := assemble(out.nodes[:], out.arcs[:], edge_nodes[:], canon, allocator)
+	node_faces, face_err := assemble(out.nodes[:], out.arcs[:], edge_nodes[:], canon, scratch)
 	if face_err != nil {
 		return {}, Skeleton_Error_Numerical{}
 	}
-	defer node_faces_destroy(&node_faces)
 	faces_area := -0.0
 	for f in node_faces {
-		pts := make([dynamic]V2, 0, len(f), allocator)
+		pts := make([dynamic]V2, 0, len(f), scratch)
 		for n in f {
 			append(&pts, out.nodes[n].pos)
 		}
 		faces_area += ring_area2(pts[:]) * 0.5
-		delete(pts)
 	}
 	if !support.is_finite(faces_area) || abs(faces_area - polygon_area) > 1e-7 * abs(polygon_area) + 1e-14 {
 		return {}, Skeleton_Error_Numerical{}
@@ -211,14 +208,12 @@ skeleton_build :: proc(
 		append(&vertices, [3]f64{p[0], p[1], 0.0})
 	}
 	// input nodes: computed vertex k is the start of computed edge k
-	node_out := make([]int, len(out.nodes), allocator)
-	defer delete(node_out, allocator)
+	node_out := make([]int, len(out.nodes), scratch)
 	slice.fill(node_out, NO_VERTEX)
 	for ce, k in comp_edges {
 		node_out[k] = ce.start
 	}
-	faces_out := make([]Maybe(Face), n_pts, allocator)
-	defer delete(faces_out, allocator)
+	faces_out := make([]Maybe(Face), n_pts, scratch)
 	for nf, k in node_faces {
 		ce := comp_edges[k]
 		vs := make([dynamic]int, 0, len(nf), allocator)
@@ -269,8 +264,7 @@ skeleton_build :: proc(
 		slot = nil
 	}
 	// identity of input points: duplicate runs and vertices where rings touch are one point
-	parent := make([]int, len(vertices), allocator)
-	defer delete(parent, allocator)
+	parent := make([]int, len(vertices), scratch)
 	for &p, i in parent {
 		p = i
 	}

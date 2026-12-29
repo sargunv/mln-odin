@@ -41,16 +41,16 @@ Comp_Edge :: struct {
 @(private)
 Prepared :: struct {
 	// Cleaned, oriented rings in normalised coordinates. Ring 0 is counter-clockwise, holes clockwise.
-	rings:        [dynamic][dynamic]V2, // Owned.
+	rings:        [dynamic][dynamic]V2,
 	// `edges[r][j]` is the edge from `rings[r][j]` to `rings[r][j + 1]`.
-	edges:        [dynamic][dynamic]Comp_Edge, // Owned.
+	edges:        [dynamic][dynamic]Comp_Edge,
 	// Input edges of zero length: (global edge index, start vertex, end vertex).
-	zero_edges:   [dynamic]Prepared_Zero_Edge, // Owned.
+	zero_edges:   [dynamic]Prepared_Zero_Edge,
 	// All input points (closing points removed), in input order.
-	points:       [dynamic][2]f64, // Owned.
+	points:       [dynamic][2]f64,
 	// Groups of computed vertices (indices into the concatenated `rings`) at the same position:
 	// rings that touch at a vertex.
-	touch_groups: [dynamic][dynamic]int, // Owned.
+	touch_groups: [dynamic][dynamic]int,
 	center:       V2,
 	scale:        f64,
 	allocator:    mem.Allocator,
@@ -62,25 +62,6 @@ Prepared_Zero_Edge :: struct {
 	edge:  int,
 	start: int,
 	end:   int,
-}
-
-@(private)
-prepared_destroy :: proc(self: ^Prepared) {
-	for ring in self.rings {
-		delete(ring)
-	}
-	delete(self.rings)
-	for edges in self.edges {
-		delete(edges)
-	}
-	delete(self.edges)
-	delete(self.zero_edges)
-	delete(self.points)
-	for g in self.touch_groups {
-		delete(g)
-	}
-	delete(self.touch_groups)
-	self^ = {}
 }
 
 @(private)
@@ -108,20 +89,14 @@ same_point :: proc(pts: []V2, a, b: int) -> bool {
 	return linalg.length2(pts[a] - pts[b]) <= DUP_EPS * DUP_EPS
 }
 
-// Returns memory from `allocator`; free with `prepared_destroy`. Nothing is
-// allocated when an error is returned.
+// Returns memory from `allocator`, an arena: nothing here frees it.
 @(private)
 prepare :: proc(rings: [][dynamic][2]f64, allocator := context.allocator) -> (prep: Prepared, err: Skeleton_Error) {
 	if len(rings) == 0 {
 		return {}, Skeleton_Error_Empty_Input{}
 	}
 	prep.allocator = allocator
-	err = prepare_rings(&prep, rings)
-	if err != nil {
-		prepared_destroy(&prep)
-		return {}, err
-	}
-	return prep, nil
+	return prep, prepare_rings(&prep, rings)
 }
 
 // `prepare` from its first numbered step on: fills `prep`, whose allocator is
@@ -132,7 +107,6 @@ prepare_rings :: proc(prep: ^Prepared, rings: [][dynamic][2]f64) -> Skeleton_Err
 	// 1. closing points, finiteness, flattened point list
 	prep.points = make([dynamic][2]f64, allocator)
 	raw := make([dynamic]Raw_Ring, 0, len(rings), allocator)
-	defer delete(raw)
 	for ring, ri in rings {
 		len_ := len(ring)
 		if len_ > 1 && ring[0] == ring[len_ - 1] {
@@ -169,10 +143,8 @@ prepare_rings :: proc(prep: ^Prepared, rings: [][dynamic][2]f64) -> Skeleton_Err
 	prep.edges = make([dynamic][dynamic]Comp_Edge, 0, len(raw), allocator)
 	prep.zero_edges = make([dynamic]Prepared_Zero_Edge, allocator)
 	zero_area_rings := make([dynamic]int, allocator)
-	defer delete(zero_area_rings)
 	for rr, ri in raw {
 		pts := make([dynamic]V2, 0, rr.len, allocator)
-		defer delete(pts)
 		for p in prep.points[rr.offset:][:rr.len] {
 			append(&pts, (p - center) * inv)
 		}
@@ -189,7 +161,6 @@ prepare_rings :: proc(prep: ^Prepared, rings: [][dynamic][2]f64) -> Skeleton_Err
 			return Skeleton_Error_Too_Few_Vertices{ring = ri}
 		}
 		runs := make([dynamic]Run, allocator)
-		defer delete(runs)
 		for k in 0 ..< m {
 			i := (start + k) % m
 			if k > 0 && same_point(pts[:], i, (i + m - 1) % m) {
@@ -210,7 +181,6 @@ prepare_rings :: proc(prep: ^Prepared, rings: [][dynamic][2]f64) -> Skeleton_Err
 		if abs(area2) * 0.5 <= AREA_EPS {
 			// a figure-eight has zero signed area too: report it as a self-intersection
 			if all_collinear(cleaned[:]) {
-				delete(cleaned)
 				return Skeleton_Error_Zero_Area{ring = ri}
 			}
 			append(&zero_area_rings, ri)
@@ -245,10 +215,8 @@ prepare_rings :: proc(prep: ^Prepared, rings: [][dynamic][2]f64) -> Skeleton_Err
 			}
 			ring = cleaned
 		} else {
-			delete(cleaned)
 			// computed ring = runs in reverse order
 			rev := make([dynamic]Run, 0, n, allocator)
-			defer delete(rev)
 			#reverse for r in runs {
 				append(&rev, r)
 			}
@@ -272,7 +240,6 @@ prepare_rings :: proc(prep: ^Prepared, rings: [][dynamic][2]f64) -> Skeleton_Err
 	}
 
 	group_of, touch_groups := find_touches(prep.rings[:], allocator)
-	defer delete(group_of)
 	prep.touch_groups = touch_groups
 	check_simple(prep.rings[:], prep.edges[:], raw[:], group_of[:], allocator) or_return
 	if len(zero_area_rings) > 0 {
@@ -304,7 +271,6 @@ find_touches :: proc(
 	groups: [dynamic][dynamic]int,
 ) {
 	all := make([dynamic]Touch_Point, allocator)
-	defer delete(all)
 	for ring in rings {
 		for p in ring {
 			id := len(all)
@@ -313,7 +279,6 @@ find_touches :: proc(
 	}
 	n := len(all)
 	order := make([dynamic]int, 0, n, allocator)
-	defer delete(order)
 	for i in 0 ..< n {
 		append(&order, i)
 	}
@@ -355,7 +320,6 @@ find_touches :: proc(
 						group_of[m] = g
 					}
 					append(&groups[g], ..moved[:])
-					delete(moved)
 				}
 			}
 		}
@@ -365,8 +329,6 @@ find_touches :: proc(
 		if len(g) > 0 {
 			groups[kept] = g
 			kept += 1
-		} else {
-			delete(g)
 		}
 	}
 	resize(&groups, kept)
@@ -406,7 +368,6 @@ check_touch_wedges :: proc(
 	allocator := context.allocator,
 ) -> Skeleton_Error {
 	loc := make([dynamic]Vertex_Loc, allocator)
-	defer delete(loc)
 	for ring, r in rings {
 		for j in 0 ..< len(ring) {
 			append(&loc, Vertex_Loc{r, j})
@@ -415,7 +376,6 @@ check_touch_wedges :: proc(
 	for g in groups {
 		// rays: (angle, is_in, member)
 		rays := make([dynamic]Touch_Ray, allocator)
-		defer delete(rays)
 		for v, k in g {
 			r, j := loc[v].ring, loc[v].index
 			ring := rings[r]
@@ -539,7 +499,6 @@ check_simple :: proc(
 	allocator := context.allocator,
 ) -> Skeleton_Error {
 	segs := make([dynamic]Seg, allocator)
-	defer delete(segs)
 	base := 0
 	for ring, r in rings {
 		n := len(ring)
