@@ -1,4 +1,3 @@
-#+build !js
 package mln_backends_gl
 
 // The `mln_gfx.Gpu` of OpenGL: what it holds, its submissions and its readbacks. Its
@@ -166,7 +165,8 @@ Gl_Gpu :: struct {
 	// The texels each readback read.
 	readbacks:              mln_gfx.Slot_Map(mln_gfx.Readback_Id, [dynamic]u8), // Owned.
 	// Whether uniform blocks hold windows of a storage buffer's elements packed as `std140`
-	// lays them out, rather than one element each. Native OpenGL binds one at a time.
+	// lays them out, rather than one element each. WebGL2 binds windows, as each bind is a
+	// call into the browser; native OpenGL binds one element at a time.
 	packed_storage_windows: bool,
 	quirks:                 Gl_Quirks,
 	// The images that the work since the last flush reads, which one fence for all of them
@@ -302,6 +302,7 @@ gl_gpu_on :: proc(
 	self.readbacks = mln_gfx.slot_map_make(mln_gfx.Readback_Id, [dynamic]u8, readback_destroy, allocator)
 	self.pending_images = make([dynamic]^mln_gfx.Gpu_Image, allocator)
 	self.in_flight_images = make([dynamic]Image_Batch, allocator)
+	self.packed_storage_windows = ODIN_OS == .JS
 	self.allocator = allocator
 	return self
 }
@@ -510,7 +511,7 @@ gl_gpu_caps :: proc(gpu: ^mln_gfx.Gpu) -> ^mln_gfx.Caps {
 }
 
 // A native window can supply an RGB default framebuffer even though the backend describes its
-// color as RGBA. Its destination alpha always reads as one.
+// color as RGBA. Its destination alpha always reads as one. A canvas's has alpha.
 @(private = "file")
 gl_gpu_preserves_alpha :: proc(gpu: ^mln_gfx.Gpu, color: mln_gfx.Texture_Id) -> bool {
 	self := container_of(gpu, Gl_Gpu, "gpu")
@@ -519,7 +520,7 @@ gl_gpu_preserves_alpha :: proc(gpu: ^mln_gfx.Gpu, color: mln_gfx.Texture_Id) -> 
 		return true
 	}
 	framebuffer, is_framebuffer := texture.object.(Object_Framebuffer)
-	return !is_framebuffer || framebuffer != 0
+	return !is_framebuffer || framebuffer != 0 || ODIN_OS == .JS
 }
 
 // Has GL run the commands so far, which with `Wait.Until_Done` blocks until it has.
@@ -668,31 +669,34 @@ gl_gpu_take_readback :: proc(
 }
 
 // Optional slots it leaves out: the pipelines' compiles ahead of time, which OpenGL doesn't
-// have, `clear_stencil`, and a browser's.
-@(private = "file", rodata)
+// have, `clear_stencil`, those that only a browser calls elsewhere, and the video frames'
+// planes in one. Not written after start.
+@(private = "file")
 gl_gpu_vtable := mln_gfx.Gpu_VTable {
-	caps                   = gl_gpu_caps,
-	preserves_alpha        = gl_gpu_preserves_alpha,
-	create_buffer          = gl_gpu_create_buffer,
-	write_buffer           = gl_gpu_write_buffer,
-	create_texture         = gl_gpu_create_texture,
-	write_texture          = gl_gpu_write_texture,
-	write_texture_from_gpu = gl_gpu_write_texture_from_gpu,
-	generate_mipmaps       = gl_gpu_generate_mipmaps,
-	create_sampler         = gl_gpu_create_sampler,
-	create_shader          = gl_gpu_create_shader,
-	prepare_shader         = gl_gpu_prepare_shader,
-	prepares_shaders       = gl_gpu_prepares_shaders,
-	create_pipeline        = gl_gpu_create_pipeline,
-	create_bindings        = gl_gpu_create_bindings,
-	create_geometry        = gl_gpu_create_geometry,
-	import_sampled_planes  = gl_gpu_import_sampled_planes,
-	destroy                = gl_gpu_destroy_resource,
-	begin_pass             = gl_gpu_begin_pass,
-	draw                   = gl_gpu_draw,
-	lend                   = gl_gpu_lend,
-	end_pass               = gl_gpu_end_pass,
-	flush                  = gl_gpu_flush,
-	read_texture           = gl_gpu_read_texture,
-	take_readback          = gl_gpu_take_readback,
+	caps                      = gl_gpu_caps,
+	preserves_alpha           = gl_gpu_preserves_alpha,
+	create_buffer             = gl_gpu_create_buffer,
+	write_buffer              = gl_gpu_write_buffer,
+	write_buffer_from_host    = gl_gpu_write_buffer_from_host when ODIN_OS == .JS else nil,
+	create_texture            = gl_gpu_create_texture,
+	write_texture             = gl_gpu_write_texture,
+	write_texture_from_gpu    = gl_gpu_write_texture_from_gpu,
+	write_texture_from_bitmap = gl_gpu_write_texture_from_bitmap when ODIN_OS == .JS else nil,
+	generate_mipmaps          = gl_gpu_generate_mipmaps,
+	create_sampler            = gl_gpu_create_sampler,
+	create_shader             = gl_gpu_create_shader,
+	prepare_shader            = gl_gpu_prepare_shader,
+	prepares_shaders          = gl_gpu_prepares_shaders,
+	create_pipeline           = gl_gpu_create_pipeline,
+	create_bindings           = gl_gpu_create_bindings,
+	create_geometry           = gl_gpu_create_geometry,
+	import_sampled_planes     = gl_gpu_import_sampled_planes when ODIN_OS != .JS else nil,
+	destroy                   = gl_gpu_destroy_resource,
+	begin_pass                = gl_gpu_begin_pass,
+	draw                      = gl_gpu_draw,
+	lend                      = gl_gpu_lend,
+	end_pass                  = gl_gpu_end_pass,
+	flush                     = gl_gpu_flush,
+	read_texture              = gl_gpu_read_texture,
+	take_readback             = gl_gpu_take_readback,
 }

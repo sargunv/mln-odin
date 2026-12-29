@@ -1,4 +1,3 @@
-#+build !js
 package mln_backends_gl
 
 // The programs of a `Gl_Gpu`: how GL builds them, and what they read.

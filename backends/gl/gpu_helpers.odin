@@ -1,4 +1,3 @@
-#+build !js
 package mln_backends_gl
 
 // Conversions, errors, deletions and the reading of pixels that the backend's `Gl_Gpu`

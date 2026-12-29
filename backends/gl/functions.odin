@@ -1,7 +1,6 @@
-#+build !js
 package mln_backends_gl
 
-// OpenGL's functions, looked up at run time for each context: those of OpenGL ES
+// OpenGL's functions, looked up at run time for each context outside a browser: those of OpenGL ES
 // 3.0 that desktop OpenGL 3.3 has too, and the few that differ between them.
 //
 // A process can have contexts of both, and of several libraries, whose functions

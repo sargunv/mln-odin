@@ -4,6 +4,7 @@ package mln_backends_gl
 
 // feature: testing
 @(require) import mln_gfx "mln:gfx"
+@(require) import web "mln:sys/web"
 
 when FEATURE_TESTING {
 	TESTING_Uniform_Block_Info :: Uniform_Block_Info
@@ -40,6 +41,28 @@ when FEATURE_TESTING {
 	// `element_array_is_window`.
 	testing_is_window :: proc(info: TESTING_Uniform_Block_Info) -> bool {
 		return element_array_is_window(info.elements)
+	}
+
+	// An import of the GL texture of `texture`, which `self` made; false for another.
+	testing_gl_gpu_import_again :: proc(
+		self: ^Gl_Gpu,
+		texture: mln_gfx.Texture_Id,
+	) -> (
+		imported: mln_gfx.Texture_Id,
+		ok: bool,
+	) {
+		entry := mln_gfx.slot_map_get(&self.textures, texture)
+		if entry == nil || texture_object_name(entry.object) == 0 {
+			return {}, false
+		}
+		desc := mln_gfx.Texture_Desc{"imported", entry.size, entry.format, entry.usage, entry.mipmapped}
+		when ODIN_OS == .JS {
+			object := object_of(texture_object_name(entry.object))
+			defer web.object_destroy(&object)
+			return gl_gpu_import_web_texture(self, object, &desc), true
+		} else {
+			return gl_gpu_import_texture(self, texture_object_name(entry.object), &desc), true
+		}
 	}
 
 	when ODIN_OS != .JS {
@@ -96,22 +119,6 @@ when FEATURE_TESTING {
 				mln_gfx.pass_state_forget(&pass.state)
 			}
 			gl_context_done_current(&self.gl_context)
-		}
-
-		// An import of the GL texture of `texture`, which `self` made; false for another.
-		testing_gl_gpu_import_again :: proc(
-			self: ^Gl_Gpu,
-			texture: mln_gfx.Texture_Id,
-		) -> (
-			imported: mln_gfx.Texture_Id,
-			ok: bool,
-		) {
-			entry := mln_gfx.slot_map_get(&self.textures, texture)
-			if entry == nil || texture_object_name(entry.object) == 0 {
-				return {}, false
-			}
-			desc := mln_gfx.Texture_Desc{"imported", entry.size, entry.format, entry.usage, entry.mipmapped}
-			return gl_gpu_import_texture(self, texture_object_name(entry.object), &desc), true
 		}
 
 		// `gl_gpu_import_framebuffer`.

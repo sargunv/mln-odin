@@ -31,10 +31,14 @@ Custom_Layer_Pass :: struct {
 	size:        mln_gfx.Size,
 }
 
-// Readies the current context for a custom layer's host, which expects vertex array 0 and no
-// sampler objects. Forget `state` once the host is done with it.
+// Lends the current context to `f`.
 @(private)
-lend_begin :: proc(gl: ^Gl, state: ^State) {
-	state_bind_vertex_array(state, gl, 0)
-	state_unbind_samplers(state, gl)
+lend_encoder :: proc(gl_context: ^Gl_Context, f: Lend) {
+	f.call(f.env, Custom_Layer_Encoder{&gl_context.gl})
+}
+
+// Lends the current context to `f`, with `framebuffer` bound, of `size` pixels.
+@(private)
+lend_pass :: proc(gl_context: ^Gl_Context, framebuffer: u32, size: mln_gfx.Size, f: Lend) {
+	f.call(f.env, Custom_Layer_Pass{gl = &gl_context.gl, framebuffer = framebuffer, size = size})
 }

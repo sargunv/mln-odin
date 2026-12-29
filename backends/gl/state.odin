@@ -1,4 +1,3 @@
-#+build !js
 package mln_backends_gl
 
 // The GL state that the backend sets, each piece with the value it last set, so

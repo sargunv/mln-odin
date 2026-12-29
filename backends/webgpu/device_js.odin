@@ -114,32 +114,36 @@ device_request :: proc(preference: mln_gfx.Power_Preference, done: Device_Done, 
 	device_start_request(i32(preference), request)
 }
 
-// Where webgpu.js puts what it says of the device that answers `request`.
-@(export, private = "file")
-mln_js_webgpu_request_info :: proc "c" (request: ^Device_Request) -> ^Device_Info {
-	return &request.info
-}
-
-// Answers `request`: with the device of its info, with an error whose text is
-// left for `text_take`, or, for neither, that there is no adapter.
-@(export, private = "file")
-mln_js_webgpu_requested :: proc "c" (request: ^Device_Request, made: b32, error_size: i32) {
-	context = support.thread_context(support.process_allocator())
-	runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD()
-	answered := request^
-	free(request, answered.allocator)
-	defer support.closure_destroy(&answered.done)
-	device: Device
-	err: mln_gfx.Error
-	switch {
-	case bool(made):
-		device = device_from_info(answered.info, answered.allocator)
-	case error_size != 0:
-		err = mln_gfx.error_failedf("requesting a WebGPU device: %s", take_text(error_size))
-	case:
-		err = mln_gfx.error_unsupported("the browser has no WebGPU adapter")
+// A module has every exported proc, called or not, so one that draws with WebGL2 alone
+// leaves these out, and what they import.
+when mln_gfx.FEATURE_WGSL {
+	// Where webgpu.js puts what it says of the device that answers `request`.
+	@(export, private = "file")
+	mln_js_webgpu_request_info :: proc "c" (request: ^Device_Request) -> ^Device_Info {
+		return &request.info
 	}
-	answered.done.call(answered.done.env, device, err)
+
+	// Answers `request`: with the device of its info, with an error whose text is
+	// left for `text_take`, or, for neither, that there is no adapter.
+	@(export, private = "file")
+	mln_js_webgpu_requested :: proc "c" (request: ^Device_Request, made: b32, error_size: i32) {
+		context = support.thread_context(support.process_allocator())
+		runtime.DEFAULT_TEMP_ALLOCATOR_TEMP_GUARD()
+		answered := request^
+		free(request, answered.allocator)
+		defer support.closure_destroy(&answered.done)
+		device: Device
+		err: mln_gfx.Error
+		switch {
+		case bool(made):
+			device = device_from_info(answered.info, answered.allocator)
+		case error_size != 0:
+			err = mln_gfx.error_failedf("requesting a WebGPU device: %s", take_text(error_size))
+		case:
+			err = mln_gfx.error_unsupported("the browser has no WebGPU adapter")
+		}
+		answered.done.call(answered.done.env, device, err)
+	}
 }
 
 // The host's `GPUDevice`, so that renderers and the host's textures share its

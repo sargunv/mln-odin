@@ -1,4 +1,3 @@
-#+build !js
 package mln_backends_gl
 
 // The passes of a `Gl_Gpu` and their draws.
@@ -345,17 +344,29 @@ gl_gpu_bind_vertex_array :: proc(
 	return nil
 }
 
+// What `gl_gpu_lend` calls with a `Custom_Layer_Encoder` or a `Custom_Layer_Pass`.
+@(private)
+Lend :: support.Closure(proc(env: rawptr, value: any))
+
+// Readies the current context for a custom layer's host, which expects vertex array 0 and no
+// sampler objects. Forget `state` once the host is done with it.
+@(private)
+lend_begin :: proc(gl: ^Gl, state: ^State) {
+	state_bind_vertex_array(state, gl, 0)
+	state_unbind_samplers(state, gl)
+}
+
 // Lends the current context: inside a pass, with its framebuffer bound and the viewport
 // covering it.
 @(private)
-gl_gpu_lend :: proc(gpu: ^mln_gfx.Gpu, f: support.Closure(proc(env: rawptr, value: any))) -> mln_gfx.Gpu_Error {
+gl_gpu_lend :: proc(gpu: ^mln_gfx.Gpu, f: Lend) -> mln_gfx.Gpu_Error {
 	self := container_of(gpu, Gl_Gpu, "gpu")
 	gl, state := &self.gl_context.gl, &self.gl_context.state
 	pass, is_open := &self.pass.?
 	if !is_open {
 		gl_gpu_current(self)
 		lend_begin(gl, state)
-		f.call(f.env, Custom_Layer_Encoder{gl})
+		lend_encoder(&self.gl_context, f)
 		state^ = {}
 		return nil
 	}
@@ -363,7 +374,7 @@ gl_gpu_lend :: proc(gpu: ^mln_gfx.Gpu, f: support.Closure(proc(env: rawptr, valu
 	gl_gpu_bind_pass(self, pass)
 	state_set_scissor(state, gl, nil)
 	lend_begin(gl, state)
-	f.call(f.env, Custom_Layer_Pass{gl = gl, framebuffer = pass.framebuffer, size = pass.state.target.size})
+	lend_pass(&self.gl_context, pass.framebuffer, pass.state.target.size, f)
 	state^ = {}
 	gl_gpu_bind_pass(self, pass)
 	mln_gfx.pass_state_forget(&pass.state)

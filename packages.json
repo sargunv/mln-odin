@@ -596,7 +596,15 @@
     "kind": "backend",
     "layer": 3,
     "rust_sources": ["crates/backends/gl (mln_gl)"],
-    "depends_on": ["gfx", "support", "sys/platform", "third_party/raw_window_handle"]
+    "depends_on": [
+      "gfx",
+      "support",
+      "support/testkit",
+      "sys/platform",
+      "sys/web",
+      "third_party/raw_window_handle"
+    ],
+    "test_only": ["support/testkit"]
   },
   {
     "dir": "backends/metal",
@@ -1506,6 +1514,12 @@
     "kind": "tool",
     "layer": 8,
     "depends_on": ["backends/webgpu", "builtins", "engine", "facade", "gfx", "style", "support", "sys/web"]
+  },
+  {
+    "dir": "tools/webgl2_test",
+    "kind": "tool",
+    "layer": 8,
+    "depends_on": ["backends/gl", "builtins", "engine", "facade", "gfx", "style", "support", "sys/web"]
   },
   {
     "dir": "tools/webgpu_test/compare",

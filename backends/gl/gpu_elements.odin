@@ -1,4 +1,3 @@
-#+build !js
 package mln_backends_gl
 
 // The windows of storage buffers' elements, and which of a uniform buffer's bytes GL has.

@@ -1,4 +1,3 @@
-#+build !js
 package mln_backends_gl
 
 // The resources of a `Gl_Gpu`: how it makes, writes and destroys them.
@@ -333,7 +332,7 @@ gl_gpu_create_texture :: proc(
 	return gl_gpu_insert_texture(self, Object_Texture{name, true}, desc), nil
 }
 
-@(private = "file")
+@(private)
 gl_gpu_insert_texture :: proc(
 	self: ^Gl_Gpu,
 	object: Texture_Object,
@@ -462,11 +461,17 @@ gl_gpu_write_texture_from_gpu :: proc(
 	}
 	gl_gpu_current(self)
 	gl, state := &self.gl_context.gl, &self.gl_context.state
-	if image.texture == destination || !gl.IsTexture(image.texture) {
-		return mln_gfx.Gpu_Error_Invalid("invalid GL image")
-	}
-	if image.ready_fence != nil {
-		gl.WaitSync(image.ready_fence, 0, GL_TIMEOUT_IGNORED)
+	when ODIN_OS == .JS {
+		name := texture_import(image.texture)
+		defer gl_delete(gl.DeleteTextures, name)
+	} else {
+		name := image.texture
+		if name == destination || !gl.IsTexture(name) {
+			return mln_gfx.Gpu_Error_Invalid("invalid GL image")
+		}
+		if image.ready_fence != nil {
+			gl.WaitSync(image.ready_fence, 0, GL_TIMEOUT_IGNORED)
+		}
 	}
 	if self.copy_framebuffer == 0 {
 		self.copy_framebuffer = gl_generate(gl.GenFramebuffers)
@@ -475,7 +480,7 @@ gl_gpu_write_texture_from_gpu :: proc(
 		}
 	}
 	state_bind_framebuffer(state, gl, self.copy_framebuffer)
-	gl.FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, image.texture, 0)
+	gl.FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, name, 0)
 	state_activate_texture(state, gl, 0, destination)
 	for region in regions {
 		from := region.source
@@ -492,7 +497,9 @@ gl_gpu_write_texture_from_gpu :: proc(
 	}
 	// Detached, so that the framebuffer doesn't keep the image's texture.
 	gl.FramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, 0, 0)
-	append(&self.pending_images, support.arc_clone(source))
+	when ODIN_OS != .JS {
+		append(&self.pending_images, support.arc_clone(source))
+	}
 	return nil
 }
 

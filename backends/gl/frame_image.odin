@@ -1,8 +1,8 @@
-#+build !js
 package mln_backends_gl
 
 import "core:strings"
 import mln_gfx "mln:gfx"
+import "mln:support"
 
 // The textures that the GL targets' frames draw into, imported into the backend's `Gl_Gpu`
 // for a frame.
@@ -72,4 +72,27 @@ gpu_error_text :: proc(err: mln_gfx.Gpu_Error) -> string {
 	b := strings.builder_make(context.temp_allocator)
 	mln_gfx.gpu_error_format(&b, err)
 	return strings.to_string(b)
+}
+
+// Scales `size` down, keeping its proportions, so that it is at most `max_width` by
+// `max_height`, and at least one pixel each way. Returns `size` where it fits, or where a side
+// or a limit is 0.
+@(private)
+@(require_results)
+clamp_size_to_limits :: proc(size: mln_gfx.Size, max_width, max_height: u32) -> mln_gfx.Size {
+	if mln_gfx.size_is_empty(size) || max_width == 0 || max_height == 0 {
+		return size
+	}
+	if size.width <= max_width && size.height <= max_height {
+		return size
+	}
+	scale_x := f64(max_width) / f64(size.width)
+	scale_y := f64(max_height) / f64(size.height)
+	if scale_x <= scale_y {
+		return {
+			max_width,
+			clamp(support.saturating_cast(u32, support.round(f64(size.height) * scale_x)), 1, max_height),
+		}
+	}
+	return {clamp(support.saturating_cast(u32, support.round(f64(size.width) * scale_y)), 1, max_width), max_height}
 }
