@@ -82,15 +82,15 @@ about them.
 | `third_party/wuff`                  | `wuff` 0.2.10                           | MIT                                                     | <https://github.com/nicoburns/wuff>                   |
 | `support`                           | `objc2` 0.6.5                           | MIT                                                     | <https://github.com/madsmtm/objc2>                    |
 | `support`                           | Rust's `core`, `alloc` and `std` 1.99.1 | MIT OR Apache-2.0, and Unicode-3.0 for core/src/unicode | <https://github.com/rust-lang/rust>                   |
-| `support`                           | `tracing` 0.1.44                        | MIT                                                     | <https://github.com/tokio-rs/tracing>                 |
-| `support`                           | `tracing-core` 0.1.36                   | MIT                                                     | <https://github.com/tokio-rs/tracing>                 |
-| `support`                           | `tracing-subscriber` 0.3.23             | MIT                                                     | <https://github.com/tokio-rs/tracing>                 |
+| `support`                           | `tracing` 0.1.45                        | MIT                                                     | <https://github.com/tokio-rs/tracing>                 |
+| `support`                           | `tracing-core` 0.1.37                   | MIT                                                     | <https://github.com/tokio-rs/tracing>                 |
+| `support`                           | `tracing-subscriber` 0.3.24             | MIT                                                     | <https://github.com/tokio-rs/tracing>                 |
 | `support/testkit`                   | `approx` 0.5.1                          | Apache-2.0                                              | <https://github.com/brendanzab/approx>                |
 | `support/testkit`                   | `proptest` 1.12.0                       | MIT OR Apache-2.0                                       | <https://github.com/proptest-rs/proptest>             |
 | `support/testkit`                   | `tempfile` 3.27.0                       | MIT OR Apache-2.0                                       | <https://github.com/Stebalien/tempfile>               |
 | `sys/darwin`                        | `brotli-decompressor` 6.4.2             | BSD-3-Clause OR MIT                                     | <https://github.com/dropbox/rust-brotli-decompressor> |
 | `sys/darwin`                        | `dispatch2` 0.3.1                       | Zlib OR Apache-2.0 OR MIT                               | <https://github.com/madsmtm/objc2>                    |
-| `sys/darwin`                        | `libc` 0.2.191                          | MIT OR Apache-2.0                                       | <https://github.com/rust-lang/libc>                   |
+| `sys/darwin`                        | `libc` 0.2.192                          | MIT OR Apache-2.0                                       | <https://github.com/rust-lang/libc>                   |
 | `sys/darwin`                        | `objc2` 0.6.5                           | MIT                                                     | <https://github.com/madsmtm/objc2>                    |
 | `sys/darwin`                        | `objc2-core-video` 0.3.2                | Zlib OR Apache-2.0 OR MIT                               | <https://github.com/madsmtm/objc2>                    |
 | `sys/darwin`                        | `objc2-io-surface` 0.3.2                | Zlib OR Apache-2.0 OR MIT                               | <https://github.com/madsmtm/objc2>                    |
