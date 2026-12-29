@@ -5,6 +5,8 @@
 // - `require_ignored`: a test that needs more than the repository runs only
 //   when asked to.
 // - `require_metal`: skips a GPU test where the machine has no device.
+// - `vulkan_environment`, `require_vulkan`: Vulkan's driver and validation layer for
+//   the tests that draw with it, which skip where there is none (vulkan.odin).
 // - `bin_exe`: the path of a program that a test runs.
 // - `child_run`, `in_child_run`: a test reruns itself in a fresh process with
 //   its own environment (child_run.odin).

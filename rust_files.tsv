@@ -67,6 +67,7 @@ backends/vulkan/gpu_helpers.odin	crates/backends/vulkan/src/gpu/helpers.rs
 backends/vulkan/gpu_pass.odin	crates/backends/vulkan/src/gpu.rs	
 backends/vulkan/gpu_pipeline.odin	crates/backends/vulkan/src/gpu/pipeline.rs	
 backends/vulkan/gpu_resources.odin	crates/backends/vulkan/src/gpu.rs	
+backends/vulkan/gpu_test.odin	crates/backends/vulkan/src/tests/gpu_test.rs	
 backends/vulkan/image.odin	crates/backends/vulkan/src/image.rs	
 backends/vulkan/image.odin	crates/backends/vulkan/src/borrowed_target.rs	
 backends/vulkan/instance.odin	crates/backends/vulkan/src/device.rs	
@@ -83,9 +84,11 @@ backends/vulkan/queue_lock.odin	crates/backends/vulkan/src/device.rs
 backends/vulkan/renderer_backend.odin	crates/backends/vulkan/src/renderer_backend.rs	
 backends/vulkan/testing_exports.odin	crates/backends/vulkan/src/lib.rs	
 backends/vulkan/testing_test.odin	crates/backends/vulkan/src/tests/mod.rs	
+backends/vulkan/tests/unit/gpu_test.odin	crates/backends/vulkan/src/tests/gpu_test.rs	
 backends/vulkan/tests/unit/spirv_test.odin	crates/backends/vulkan/src/offline.rs	
 backends/vulkan/tests/unit/spirv_test.odin	crates/backends/vulkan/src/tests/spirv_test.rs	
 backends/vulkan/video_import.odin	crates/backends/vulkan/src/video_import.rs	
+backends/vulkan/video_import_test.odin	crates/backends/vulkan/src/video_import.rs	
 backends/vulkan/vk_state.odin	crates/backends/vulkan/src/vk_state.rs	
 builtins/bench.odin	crates/core/builtins/src/bench.rs	
 builtins/bench_test.odin	crates/core/builtins/src/bench.rs	
@@ -787,6 +790,7 @@ engine/target_attachment.odin	crates/core/engine/src/target/attachment.rs
 engine/target_attachment_test.odin	crates/core/engine/src/target/attachment.rs	
 engine/target_backends.odin	crates/core/engine/src/target/backends/mod.rs	
 engine/target_backends_metal.odin	crates/core/engine/src/target/backends/metal.rs	
+engine/target_backends_vulkan.odin	crates/core/engine/src/target/backends/vulkan.rs	
 engine/target_device.odin	crates/core/engine/src/target/device.rs	
 engine/target_frame.odin	crates/core/engine/src/target/frame.rs	
 engine/target_local.odin	crates/core/engine/src/target/local.rs	

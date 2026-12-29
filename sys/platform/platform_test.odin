@@ -173,3 +173,26 @@ port__platform__the_clock_never_goes_back :: proc(t: ^testing.T) {
 	second := clock_now()
 	testing.expect(t, first._nsec > 0 && second._nsec >= first._nsec)
 }
+
+// A clone of a descriptor is of the same file, and outlives the descriptor.
+@(test)
+port__platform__a_cloned_descriptor_is_of_the_same_file :: proc(t: ^testing.T) {
+	testkit.begin(t)
+	when ODIN_OS != .Windows {
+		path := strings.concatenate({testkit.temp_dir(t), "/file"}, context.temp_allocator)
+		testing.expect(t, os.write_entire_file(path, "x") == nil)
+		file, open_err := os.open(path)
+		if !testing.expect_value(t, open_err, nil) do return
+		fd := FD(os.fd(file))
+		clone, err := fd_clone(fd)
+		if !testing.expect_value(t, err, NO_ERROR) do return
+		of_fd, _ := fd_identity(fd)
+		os.close(file)
+		of_clone, clone_err := fd_identity(clone)
+		testing.expect_value(t, clone_err, NO_ERROR)
+		testing.expect_value(t, of_clone, of_fd)
+		fd_close(clone)
+		_, clone_err = fd_identity(clone)
+		testing.expect(t, clone_err != NO_ERROR)
+	}
+}

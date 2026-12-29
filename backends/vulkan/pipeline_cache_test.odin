@@ -37,15 +37,6 @@ save_to :: proc(properties: ^vk.PhysicalDeviceProperties, data: string, disk: ^m
 	pipeline_cache_save_to(properties, transmute([]u8)data, disk)
 }
 
-// The disk cache's data for the GPU of `properties`. Temp-allocated.
-@(private = "file")
-stored :: proc(properties: ^vk.PhysicalDeviceProperties) -> (data: string, ok: bool) {
-	key := pipeline_cache_key(properties)
-	disk := mln_gfx.disk_cache_open("vulkan", context.temp_allocator) or_return
-	bytes := mln_gfx.disk_cache_load(&disk, pipeline_cache_entry_name(key), key[:], context.temp_allocator) or_return
-	return string(bytes), true
-}
-
 @(private = "file")
 entry_path :: proc(directory: string, properties: ^vk.PhysicalDeviceProperties) -> string {
 	name := pipeline_cache_entry_name(pipeline_cache_key(properties))
@@ -139,7 +130,7 @@ pipeline_cache__tests__data_saved_while_the_disk_cache_was_off_is_written_once_i
 	mln_gfx.set_directory(testkit.temp_dir(t))
 	defer mln_gfx.set_directory(nil)
 	pipeline_cache_save(&gpu, transmute([]u8)pipelines)
-	data, ok := stored(&gpu)
+	data, ok := testing_stored_pipelines(&gpu)
 	testing.expect(t, ok)
 	testing.expect_value(t, data, "pipelines")
 	forget(&gpu)

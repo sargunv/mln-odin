@@ -47,9 +47,9 @@ port__a_misuse_is_logged_when_the_validation_layer_is_on :: proc(t: ^testing.T) 
 	if !has_device do return
 	defer device_destroy(&device)
 	if !is_validated(&device) do return
-	testing.expect_value(t, len(validation_messages()), 0)
+	testing.expect_value(t, len(testing_validation_messages()), 0)
 	misuse(&device)
-	messages := validation_messages()
+	messages := testing_validation_messages()
 	testing.expect_value(t, len(messages), 1)
 	for message in messages {
 		testing.expectf(t, strings.contains(message, "VkBufferCreateInfo"), "%s", message)
