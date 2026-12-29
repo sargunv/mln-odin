@@ -58,8 +58,10 @@ with_win32_hinstance :: proc(window: ^Window) -> ^Window {
 // API reports it, says the rest.
 @(require_results)
 has_area :: proc(window: ^Window) -> bool {
-	// Not implemented for Windows. Every other handle, and an error, counts as
-	// a window that has an area.
-	_, _ = window.vtable.window_handle((^raw_window_handle.Has_Window_Handle)(window))
+	// An error counts as a window that has an area.
+	borrowed, err := window.vtable.window_handle((^raw_window_handle.Has_Window_Handle)(window))
+	if handle, is_win32 := borrowed.raw.(raw_window_handle.Win32_Window_Handle); err == .None && is_win32 {
+		return win32_has_area(handle)
+	}
 	return true
 }

@@ -85,20 +85,23 @@ Pipeline_State :: struct {
 // What the clones of a device share. Crosses threads.
 @(private)
 Device_Shared :: struct {
-	using arc:       support.Arc,
-	device:          ^d3d12.IDevice, // Owned: one reference.
-	queue:           ^d3d12.ICommandQueue, // Owned: one reference.
+	using arc:         support.Arc,
+	device:            ^d3d12.IDevice, // Owned: one reference.
+	queue:             ^d3d12.ICommandQueue, // Owned: one reference.
 	// The factory that found the adapter, which makes swap chains. Owned: one reference.
-	factory:         ^dxgi.IFactory4,
+	factory:           ^dxgi.IFactory4,
 	// The adapter's name and whether it rasterizes on the CPU, as WARP does.
-	name:            string, // Owned.
-	software:        bool,
+	name:              string, // Owned.
+	software:          bool,
 	// The root signature of every pipeline on the device. Owned: one reference.
-	root_signature:  ^d3d12.IRootSignature,
+	root_signature:    ^d3d12.IRootSignature,
 	// The pipeline states that the device's backends made, by the hash of their key, which
 	// the next backend to need one takes: a renderer for each map makes the same.
-	pipelines:       map[u64]^Pipeline_State, // Owned, each too. guarded by pipelines_mutex
-	pipelines_mutex: sync.Mutex,
+	pipelines:         map[u64]^Pipeline_State, // Owned, each too. guarded by pipelines_mutex
+	pipelines_mutex:   sync.Mutex,
+	// The kinds of image that the device exports, probed on first use.
+	export_kinds:      mln_gfx.Export_Kinds, // guarded by export_kinds_once
+	export_kinds_once: sync.Once,
 }
 
 @(private = "file")
@@ -388,6 +391,24 @@ device_adapter_name :: proc(self: ^Device) -> string {
 @(require_results)
 device_adapter_luid :: proc(self: ^Device) -> Adapter_Luid {
 	return transmute(Adapter_Luid)d3d_adapter_luid(self.shared.device)
+}
+
+// The kinds of exported ring that sessions on the device share their textures in: DXGI
+// shared handles, once the device has shared a texture.
+@(require_results)
+device_export_kinds :: proc(self: ^Device) -> mln_gfx.Export_Kinds {
+	sync.once_do_with_data(&self.shared.export_kinds_once, proc(data: rawptr) {
+			shared := (^Device_Shared)(data)
+			shared.export_kinds = probe_export_kinds(shared.device)
+		}, self.shared)
+	return self.shared.export_kinds
+}
+
+// The factory that found the adapter. Borrowed: valid while a clone of `self` lives.
+@(private)
+@(require_results)
+device_factory :: proc(self: ^Device) -> ^dxgi.IFactory4 {
+	return self.shared.factory
 }
 
 // Whether the adapter rasterizes on the CPU, as WARP does.

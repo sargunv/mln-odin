@@ -5,7 +5,8 @@
 // each program's HLSL variants to DXIL.
 //
 // A `Renderer_Backend` renders on a `Device`, which backends on any thread
-// share, into an `Offscreen_Target`.
+// share, into an `Offscreen_Target`, a `Surface_Target`, a `Borrowed_Target` or an
+// `Exported_Target` built on it.
 //
 // D3D12 and DXC exist on Windows only; elsewhere this package has just the
 // text that they compile.

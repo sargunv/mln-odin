@@ -50,10 +50,11 @@ That is the gate on macOS. The other systems have less:
   the emulator ([Android](#android)). Nothing loads over HTTP there, and there is
   no offline database.
 - **Windows**, on x86-64. The libraries and the C library build, and their tests
-  run. Direct3D 12 and Vulkan are on by default, the first only for offscreen
-  targets, and no window shows a map. Maps load over HTTP with WinHTTP, fonts
-  are found with DirectWrite, and Windows' own ICU, which came with Windows 10
-  1903, sorts and formats. Each loads as the program runs, as on Linux.
+  run. Vulkan is the default and Direct3D 12 is on too, whose render suite ends
+  as mln-rs's does there. No window has shown a map yet. Maps load over HTTP with
+  WinHTTP, fonts are found with DirectWrite, and Windows' own ICU, which came
+  with Windows 10 1903, sorts and formats. Each loads as the program runs, as on
+  Linux.
 
 macOS has Vulkan as well, in builds that turn it on: the render suite and the C
 library's tests pass there through MoltenVK.
@@ -108,7 +109,7 @@ names the directory `engine`. Each Rust crate is one package.
 | `style`                                              | `crates/core/style`                          | Style documents: parsing, layers, sources, properties, expressions, transitions                                                                           |
 | `wire`                                               | `crates/core/wire`                           | The binary encoding of values that cross to workers and plugins                                                                                           |
 | `gfx`                                                | `crates/core/gfx`                            | The GPU interface that the engine draws through                                                                                                           |
-| `backends/d3d12`                                     | `crates/backends/d3d12`                      | That interface on Direct3D 12, whose HLSL DXC compiles when a program is made; surfaces and rings aren't here yet                                         |
+| `backends/d3d12`                                     | `crates/backends/d3d12`                      | That interface on Direct3D 12, whose HLSL DXC compiles when a program is made                                                                               |
 | `backends/gl`                                        | `crates/backends/gl`                         | That interface on OpenGL ES 3.0 and OpenGL 3.3, through EGL; surfaces and rings aren't here yet                                                          |
 | `backends/glsl`                                      | `crates/backends/glsl`                       | The compiler of the programs' Vulkan modules, which `tools/spirv` runs                                                                                    |
 | `backends/metal`                                     | `crates/backends/metal`                      | That interface on Metal                                                                                                                                   |

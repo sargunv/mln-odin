@@ -22,12 +22,14 @@ engine/target_backends_webgpu_js.odin	crates/core/engine/src/target/backends/web
 gfx/gpu_js.odin	crates/core/gfx/src/gpu.rs	
 odin_file	source	license
 backends/d3d12/bench_windows.odin	crates/backends/d3d12/src/bench.rs	
+backends/d3d12/borrowed_target_windows.odin	crates/backends/d3d12/src/borrowed_target.rs	
 backends/d3d12/com_windows.odin	crates/backends/d3d12/src/gpu.rs	
 backends/d3d12/config.odin	crates/backends/d3d12/Cargo.toml	
 backends/d3d12/conv_windows.odin	crates/backends/d3d12/src/conv.rs	
 backends/d3d12/custom_layer_windows.odin	crates/backends/d3d12/src/custom_layer.rs	
 backends/d3d12/d3d12_stub.odin	crates/backends/d3d12/src/lib.rs	
 backends/d3d12/device_windows.odin	crates/backends/d3d12/src/device.rs	
+backends/d3d12/exported_target_windows.odin	crates/backends/d3d12/src/exported_target.rs	
 backends/d3d12/gpu_commands_windows.odin	crates/backends/d3d12/src/gpu.rs	
 backends/d3d12/gpu_pass_windows.odin	crates/backends/d3d12/src/gpu.rs	
 backends/d3d12/gpu_pipeline_windows.odin	crates/backends/d3d12/src/gpu.rs	
@@ -49,6 +51,7 @@ backends/d3d12/shaders_dxc_windows.odin	crates/backends/d3d12/src/shaders/dxc.rs
 backends/d3d12/shaders_hlsl.odin	crates/backends/d3d12/src/shaders/hlsl.rs	
 backends/d3d12/shaders_prelude.odin	crates/backends/d3d12/src/shaders/prelude.rs	
 backends/d3d12/shaders_windows.odin	crates/backends/d3d12/src/shaders/mod.rs	
+backends/d3d12/surface_target_windows.odin	crates/backends/d3d12/src/surface_target.rs	
 backends/d3d12/testing_exports.odin	crates/backends/d3d12/src/lib.rs	
 backends/d3d12/tests/unit/dxil_test.odin	crates/backends/d3d12/src/shaders/mod.rs	
 backends/d3d12/tests/unit/dxil_test.odin	crates/backends/d3d12/src/shaders/dxc.rs	
@@ -1339,7 +1342,9 @@ ffi/runtime/tests/integration/actor_events.odin	ffi/runtime/tests/actor/events.r
 ffi/runtime/tests/integration/actor_gestures.odin	ffi/runtime/tests/actor/gestures.rs	
 ffi/runtime/tests/integration/actor_resources.odin	ffi/runtime/tests/actor/resources.rs	
 ffi/runtime/tests/integration/actor_style.odin	ffi/runtime/tests/actor/style.rs	
+ffi/runtime/tests/integration/d3d12_host_windows.odin	ffi/runtime/tests/devices.rs	
 ffi/runtime/tests/integration/devices.odin	ffi/runtime/tests/devices.rs	
+ffi/runtime/tests/integration/devices_d3d12_windows.odin	ffi/runtime/tests/devices.rs	
 ffi/runtime/tests/integration/devices_metal_darwin.odin	ffi/runtime/tests/devices.rs	
 ffi/runtime/tests/integration/devices_vulkan.odin	ffi/runtime/tests/devices.rs	
 ffi/runtime/tests/integration/display.odin	ffi/runtime/tests/display.rs	
@@ -1348,10 +1353,12 @@ ffi/runtime/tests/integration/exported.odin	ffi/runtime/tests/exported.rs
 ffi/runtime/tests/integration/exported_apple_darwin.odin	ffi/runtime/tests/exported.rs	
 ffi/runtime/tests/integration/exported_linux.odin	ffi/runtime/tests/exported.rs	
 ffi/runtime/tests/integration/exported_vulkan.odin	ffi/runtime/tests/exported.rs	
+ffi/runtime/tests/integration/exported_windows.odin	ffi/runtime/tests/exported.rs	
 ffi/runtime/tests/integration/frame_depth.odin	ffi/runtime/tests/frame_depth.rs	
 ffi/runtime/tests/integration/frame_depth_vulkan.odin	ffi/runtime/tests/frame_depth.rs	
 ffi/runtime/tests/integration/gestures.odin	ffi/runtime/tests/gestures.rs	
 ffi/runtime/tests/integration/lent_commands.odin	ffi/runtime/tests/lent_commands.rs	
+ffi/runtime/tests/integration/lent_commands_d3d12_windows.odin	ffi/runtime/tests/lent_commands.rs	
 ffi/runtime/tests/integration/lent_commands_metal_darwin.odin	ffi/runtime/tests/lent_commands.rs	
 ffi/runtime/tests/integration/lent_commands_vulkan.odin	ffi/runtime/tests/lent_commands.rs	
 ffi/runtime/tests/integration/main.odin	ffi/runtime/tests/main.rs	
@@ -1361,6 +1368,7 @@ ffi/runtime/tests/integration/sessions.odin	ffi/runtime/tests/sessions.rs
 ffi/runtime/tests/integration/support.odin	ffi/runtime/tests/support/mod.rs	
 ffi/runtime/tests/integration/support_lends.odin	ffi/runtime/tests/support/lends.rs	
 ffi/runtime/tests/integration/surfaces.odin	ffi/runtime/tests/surfaces.rs	
+ffi/runtime/tests/integration/surfaces_win32_windows.odin	ffi/runtime/tests/surfaces_win32.rs	
 ffi/runtime/tests/integration/teardown.odin	ffi/runtime/tests/teardown.rs	
 ffi/runtime/tests/integration/video_sources.odin	ffi/runtime/tests/video_sources.rs	
 ffi/runtime/tests/integration/video_sources_linux.odin	ffi/runtime/tests/video_sources/linux.rs	
@@ -1436,6 +1444,8 @@ gfx/webgpu_test.odin	crates/core/gfx/src/webgpu/mod.rs
 gfx/webgpu_wgsl_preprocessor.odin	crates/core/gfx/src/webgpu/wgsl_preprocessor.rs	
 gfx/webgpu_wgsl_preprocessor_test.odin	crates/core/gfx/src/webgpu/wgsl_preprocessor.rs	
 gfx/window.odin	crates/core/gfx/src/window.rs	
+gfx/window_stub.odin	crates/core/gfx/src/window.rs	
+gfx/window_windows.odin	crates/core/gfx/src/window.rs	
 plugin_sdk/backend.odin	crates/plugin-sdk/src/backend.rs	
 plugin_sdk/error.odin	crates/plugin-sdk/src/error.rs	
 plugin_sdk/expression.odin	crates/plugin-sdk/src/expression.rs	
