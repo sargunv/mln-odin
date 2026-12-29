@@ -282,6 +282,11 @@ export function webgpuImports(module) {
       },
 
       canvas_format_preferred: () => formats.indexOf(navigator.gpu.getPreferredCanvasFormat()),
+      canvas_is(value) {
+        // A Web Worker has no elements.
+        const kinds = [globalThis.OffscreenCanvas, globalThis.HTMLCanvasElement];
+        return kinds.some((kind) => kind !== undefined && objects[value] instanceof kind) ? 1 : 0;
+      },
       canvas_context(canvas, made) {
         return attempt(() => {
           const context = objects[canvas].getContext("webgpu");

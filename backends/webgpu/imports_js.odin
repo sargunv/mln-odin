@@ -128,6 +128,8 @@ foreign mln_webgpu {
 
 	// The number of a `mln_gfx.Texture_Format`.
 	canvas_format_preferred :: proc() -> i32 ---
+	// Whether `value` is an `OffscreenCanvas` or an `HTMLCanvasElement`.
+	canvas_is :: proc(value: Object) -> b32 ---
 	// Makes the canvas's WebGPU context, the zero one where it has none. Returns
 	// an error's size.
 	canvas_context :: proc(canvas: Object, made: ^Object) -> i32 ---

@@ -26,7 +26,7 @@ map_set_target :: proc(self: ^Map, target: Map_Target) -> (err: mln_style.Error)
 }
 
 // Takes ownership of `plan` on every path.
-@(private = "file")
+@(private)
 map_attach_planned_target :: proc(self: ^Map, plan: Target_Plan(Device_Surface)) -> (err: mln_style.Error) {
 	plan := plan
 	defer target_plan_destroy(&plan)

@@ -787,6 +787,7 @@
     "depends_on": [
       "backends/metal",
       "backends/vulkan",
+      "backends/webgpu",
       "gfx",
       "plugin_sdk",
       "style",
@@ -795,6 +796,7 @@
       "sys/darwin",
       "sys/platform",
       "sys/sqlite3",
+      "sys/web",
       "third_party/ab_glyph_rasterizer",
       "third_party/buffa",
       "third_party/etagere",

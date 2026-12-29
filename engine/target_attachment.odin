@@ -629,6 +629,44 @@ target_plan_lease_devices :: proc(self: Target_Plan($S)) -> (plan: Target_Plan(S
 	}
 }
 
+when HAS_WEBGPU {
+	// Whether building this plan needs a device that the browser gives on a later
+	// turn of the event loop. `presents_with_web_gpu` says it of a surface without
+	// a device.
+	@(require_results)
+	target_plan_needs_web_gpu_device :: proc(
+		self: ^Target_Plan($S),
+		presents_with_web_gpu: proc(surface: ^S) -> bool,
+	) -> bool {
+		#partial switch &planned in self.kind {
+		case Planned_Kind_Offscreen:
+			return planned.device == nil
+		case Planned_Kind_Surface(S):
+			return planned.device == nil && presents_with_web_gpu(&planned.surface)
+		}
+		return false
+	}
+
+	// Gives the plan the device that `target_plan_needs_web_gpu_device` says it
+	// needs. Takes ownership of `device`.
+	target_plan_set_web_gpu_device :: proc(self: ^Target_Plan($S), device: Target_Device) {
+		#partial switch &planned in self.kind {
+		case Planned_Kind_Offscreen:
+			if planned.device == nil {
+				planned.device = device
+				return
+			}
+		case Planned_Kind_Surface(S):
+			if planned.device == nil {
+				planned.device = device
+				return
+			}
+		}
+		device := device
+		target_device_destroy(&device)
+	}
+}
+
 // Builds the thread-local GPU target for this plan at `physical` pixels.
 //
 // Takes ownership of `self` and `overlay` on every path. Returns memory from

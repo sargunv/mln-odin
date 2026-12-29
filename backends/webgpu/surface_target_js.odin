@@ -76,6 +76,13 @@ Surface_Target :: struct {
 	allocator:            runtime.Allocator,
 }
 
+// Whether `value` is an `OffscreenCanvas` or an `HTMLCanvasElement`. Borrows it
+// for the call.
+@(require_results)
+is_canvas :: proc(value: web.Object) -> bool {
+	return bool(canvas_is(value))
+}
+
 // A target on `backend` that presents frames of `framebuffer_size` physical
 // pixels to `canvas`, in `format`, or the browser's preferred one for nil.
 // Borrows `canvas` for the call, and holds its context.

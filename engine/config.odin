@@ -1,11 +1,13 @@
 package mln_engine
 
 // The backends that render targets draw with, each where its platform has it:
-// Metal on Apple's, and Vulkan everywhere but on Apple's phones and in the browser.
+// Metal on Apple's, WebGPU in the browser, and Vulkan everywhere else and on macOS.
 FEATURE_METAL :: #config(MLN_ENGINE_METAL, true)
 // On by default where a target draws with it, so off on macOS, whose maps draw with
 // Metal. A build with it needs the shaders' modules too (`MLN_GFX_SPIRV`).
 FEATURE_VULKAN :: #config(MLN_ENGINE_VULKAN, ODIN_OS == .Linux || ODIN_OS == .Windows)
+// In the browser.
+FEATURE_WEBGPU :: #config(MLN_ENGINE_WEBGPU, true)
 
 // The style's font faces shaped in-process with `Shaper` (harfrust), the
 // default `Font_Face_Engine` (text_font_face_engine.odin).
@@ -49,13 +51,15 @@ FEATURE_SYSTEM_FONTS :: #config(MLN_ENGINE_SYSTEM_FONTS, ODIN_OS != .JS)
 FEATURE_STUB_FILE_SOURCE :: #config(MLN_ENGINE_STUB_FILE_SOURCE, false)
 
 // The backends that the target platform has and this package's features enable.
-// Metal and Vulkan have an implementation.
+// Metal, Vulkan and the browser's WebGPU have an implementation.
 
 // Metal, on Apple platforms.
 HAS_METAL :: FEATURE_METAL && ODIN_OS == .Darwin
 // Vulkan, on every native platform but Apple's phones and headsets. On macOS it is
 // MoltenVK's.
 HAS_VULKAN :: FEATURE_VULKAN && ODIN_OS != .JS && (ODIN_OS != .Darwin || ODIN_PLATFORM_SUBTARGET == .Default)
+// The browser's WebGPU.
+HAS_WEBGPU :: FEATURE_WEBGPU && ODIN_OS == .JS
 HAS_D3D12 :: false
 HAS_NATIVE_WEBGPU :: false
 HAS_GL_DEVICE :: false
@@ -72,4 +76,4 @@ HAS_AMBIENT_CACHE :: FEATURE_SQLITE_CACHE || FEATURE_MEMORY_CACHE
 
 // At least one graphics backend is available for this target and feature
 // set.
-HAS_ANY_BACKEND :: HAS_METAL || HAS_VULKAN
+HAS_ANY_BACKEND :: HAS_METAL || HAS_VULKAN || HAS_WEBGPU

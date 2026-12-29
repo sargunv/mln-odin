@@ -3,6 +3,7 @@ package mln_engine
 import "base:runtime"
 @(require) import mln_mtl "mln:backends/metal" // feature: metal
 @(require) import mln_vulkan "mln:backends/vulkan" // feature: vulkan
+@(require) import mln_webgpu "mln:backends/webgpu" // feature: webgpu
 import mln_gfx "mln:gfx"
 import mln_style "mln:style"
 
@@ -19,6 +20,7 @@ import mln_style "mln:style"
 Borrowed :: union {
 	Borrowed_Metal, // Owned.
 	Borrowed_Vulkan, // Owned.
+	Borrowed_Web_Gpu, // Owned.
 }
 
 // Frames queued for the host: a ring of the target's own images, which it
@@ -51,6 +53,13 @@ when HAS_VULKAN {
 	@(private)
 	Exported_Vulkan :: struct {} // placeholder: has_vulkan
 }
+when HAS_WEBGPU {
+	@(private)
+	Borrowed_Web_Gpu :: mln_webgpu.Borrowed_Target
+} else {
+	@(private)
+	Borrowed_Web_Gpu :: struct {} // placeholder: webgpu
+}
 
 // What draws the ring's frames. Borrowed: valid while `self` lives and stays in
 // place.
@@ -63,6 +72,10 @@ borrowed_frame_target :: proc(self: ^Borrowed) -> ^mln_gfx.Frame_Target {
 		}
 	case Borrowed_Vulkan:
 		when HAS_VULKAN {
+			return &target.frame_target
+		}
+	case Borrowed_Web_Gpu:
+		when HAS_WEBGPU {
 			return &target.frame_target
 		}
 	}
@@ -78,6 +91,10 @@ borrowed_select :: proc(self: ^Borrowed, slot: int) {
 		}
 	case Borrowed_Vulkan:
 		when HAS_VULKAN {
+			mln_gfx.borrowed_target_select(&target, slot)
+		}
+	case Borrowed_Web_Gpu:
+		when HAS_WEBGPU {
 			mln_gfx.borrowed_target_select(&target, slot)
 		}
 	}
@@ -100,6 +117,10 @@ borrowed_release :: proc(
 		when HAS_VULKAN {
 			return mln_gfx.borrowed_target_release(&target, gpu, slot, consumer)
 		}
+	case Borrowed_Web_Gpu:
+		when HAS_WEBGPU {
+			return mln_gfx.borrowed_target_release(&target, gpu, slot, consumer)
+		}
 	}
 	return nil
 }
@@ -113,6 +134,10 @@ borrowed_discard :: proc(self: ^Borrowed, gpu: ^mln_gfx.Gpu, slot: int) {
 		}
 	case Borrowed_Vulkan:
 		when HAS_VULKAN {
+			mln_gfx.borrowed_target_discard(&target, gpu, slot)
+		}
+	case Borrowed_Web_Gpu:
+		when HAS_WEBGPU {
 			mln_gfx.borrowed_target_discard(&target, gpu, slot)
 		}
 	}
@@ -143,6 +168,12 @@ borrowed_replace :: proc(
 				return mln_gfx.borrowed_target_replace(&target, gpu, own)
 			}
 		}
+	case Borrowed_Web_Gpu:
+		when HAS_WEBGPU {
+			if own, ok := textures.(Ring_Kind_Web_Gpu); ok {
+				return mln_gfx.borrowed_target_replace(&target, gpu, own)
+			}
+		}
 	}
 	textures := textures
 	ring_kind_destroy(&textures)
@@ -169,6 +200,10 @@ borrowed_release_textures :: proc(
 		when HAS_VULKAN {
 			return mln_gfx.borrowed_target_release_textures(&target, gpu)
 		}
+	case Borrowed_Web_Gpu:
+		when HAS_WEBGPU {
+			return mln_gfx.borrowed_target_release_textures(&target, gpu)
+		}
 	}
 	return
 }
@@ -183,6 +218,10 @@ borrowed_destroy :: proc(self: ^Borrowed) {
 		}
 	case Borrowed_Vulkan:
 		when HAS_VULKAN {
+			mln_gfx.borrowed_target_destroy(&target)
+		}
+	case Borrowed_Web_Gpu:
+		when HAS_WEBGPU {
 			mln_gfx.borrowed_target_destroy(&target)
 		}
 	}
@@ -426,15 +465,20 @@ no_surface :: proc() -> mln_style.Error {
 // in its box.
 @(private)
 Local_Backend :: union #no_nil {
-	Local_Backend_Web_Gpu,
+	Local_Backend_Web_Gpu, // Owned.
 	Local_Backend_Metal, // Owned.
 	Local_Backend_Vulkan, // Owned.
 	Local_Backend_D3d12,
 	Local_Backend_Gl,
 }
 
-@(private)
-Local_Backend_Web_Gpu :: struct {} // placeholder: webgpu
+when HAS_WEBGPU {
+	@(private)
+	Local_Backend_Web_Gpu :: mln_webgpu.Renderer_Backend
+} else {
+	@(private)
+	Local_Backend_Web_Gpu :: struct {} // placeholder: webgpu
+}
 when HAS_METAL {
 	@(private)
 	Local_Backend_Metal :: mln_mtl.Renderer_Backend
@@ -465,6 +509,10 @@ local_backend_destroy :: proc(self: ^Local_Backend) {
 		when HAS_VULKAN {
 			mln_vulkan.renderer_backend_destroy(&backend)
 		}
+	case Local_Backend_Web_Gpu:
+		when HAS_WEBGPU {
+			mln_webgpu.renderer_backend_destroy(&backend)
+		}
 	}
 	self^ = {}
 }
@@ -481,6 +529,10 @@ local_backend_renderer_backend :: proc(self: ^Local_Backend) -> ^mln_gfx.Rendere
 		}
 	case Local_Backend_Vulkan:
 		when HAS_VULKAN {
+			return &backend.renderer_backend
+		}
+	case Local_Backend_Web_Gpu:
+		when HAS_WEBGPU {
 			return &backend.renderer_backend
 		}
 	}
@@ -505,6 +557,12 @@ local_backend_ring_textures :: proc(self: ^Local_Backend, ring: Ring_Kind) -> (t
 				return vulkan, true
 			}
 		}
+	case Local_Backend_Web_Gpu:
+		when HAS_WEBGPU {
+			if webgpu, own := ring.(Ring_Kind_Web_Gpu); own {
+				return webgpu, true
+			}
+		}
 	}
 	ring := ring
 	ring_kind_destroy(&ring)
@@ -516,7 +574,9 @@ local_backend_ring_textures :: proc(self: ^Local_Backend, ring: Ring_Kind) -> (t
 local_backend_by_type :: proc(self: ^Local_Backend) -> Backend_Ref {
 	switch &backend in self {
 	case Local_Backend_Web_Gpu:
-		return Backend_Ref_Web_Gpu{}
+		when HAS_WEBGPU {
+			return Backend_Ref_Web_Gpu(&backend)
+		}
 	case Local_Backend_Metal:
 		when HAS_METAL {
 			return renderer_backend_by_type(&backend)
@@ -560,6 +620,12 @@ local_backend_borrowed :: proc(
 		when HAS_VULKAN {
 			if own, ok := textures.(Ring_Kind_Vulkan); ok {
 				return vulkan_backend_borrowed(&backend, own, producer, allocator)
+			}
+		}
+	case Local_Backend_Web_Gpu:
+		when HAS_WEBGPU {
+			if own, ok := textures.(Ring_Kind_Web_Gpu); ok {
+				return webgpu_backend_borrowed(&backend, own, producer, allocator)
 			}
 		}
 	}
@@ -623,6 +689,10 @@ local_backend_surface :: proc(
 	case Local_Backend_Vulkan:
 		when HAS_VULKAN {
 			return vulkan_backend_surface(&backend, surface, overlay, size, allocator)
+		}
+	case Local_Backend_Web_Gpu:
+		when HAS_WEBGPU {
+			return webgpu_backend_surface(&backend, surface, overlay, size, allocator)
 		}
 	}
 	surface := surface
@@ -1223,6 +1293,10 @@ local_gfx_create :: proc(
 		when HAS_VULKAN {
 			return vulkan_gfx_create(&device, init, allocator)
 		}
+	case Target_Device_Web_Gpu:
+		when HAS_WEBGPU {
+			return webgpu_gfx_create(&device, init, allocator)
+		}
 	}
 	// A device of a backend that this build lacks, which is never made.
 	init := init
@@ -1296,14 +1370,18 @@ surface_backend :: proc(
 // A target's backend, by its type, for a host that reads what the backend
 // tells of its device.
 Backend_Ref :: union #no_nil {
-	Backend_Ref_Web_Gpu,
+	Backend_Ref_Web_Gpu, // Borrowed: as Metal's.
 	Backend_Ref_Metal, // Borrowed: valid while the target has the backend.
 	Backend_Ref_Vulkan, // Borrowed: as Metal's.
 	Backend_Ref_D3d12,
 	Backend_Ref_Gl,
 }
 
-Backend_Ref_Web_Gpu :: struct {} // placeholder: webgpu
+when HAS_WEBGPU {
+	Backend_Ref_Web_Gpu :: ^mln_webgpu.Renderer_Backend
+} else {
+	Backend_Ref_Web_Gpu :: struct {} // placeholder: webgpu
+}
 when HAS_METAL {
 	Backend_Ref_Metal :: ^mln_mtl.Renderer_Backend
 } else {
@@ -1832,6 +1910,8 @@ default_surface_device :: proc(
 		return {}, mln_style.error_invalid_argument("a surface that the host made needs the host's device")
 	case Surface_Kind_D3d12_Composition:
 		return target_device_with_backend(.D3_D12, DEVICE_OPTIONS_DEFAULT, allocator)
+	case Surface_Kind_Web_Canvas:
+		return {}, mln_style.error_invalid_state("the browser's WebGPU device isn't there yet")
 	}
 	return {}, nil
 }

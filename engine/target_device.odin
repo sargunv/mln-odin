@@ -2,10 +2,12 @@ package mln_engine
 
 @(require) import mln_mtl "mln:backends/metal" // feature: metal
 @(require) import mln_vulkan "mln:backends/vulkan" // feature: vulkan
+@(require) import mln_webgpu "mln:backends/webgpu" // feature: webgpu
 import mln_gfx "mln:gfx"
 import mln_style "mln:style"
 @(require) import "mln:support" // feature: metal
 import "mln:sys/platform"
+@(require) import web "mln:sys/web" // feature: webgpu
 import raw_window_handle "mln:third_party/raw_window_handle"
 
 // GPU devices, surfaces, and texture rings for rendering targets.
@@ -43,7 +45,7 @@ Ring_Kind :: union #no_nil {
 	Ring_Kind_Vulkan, // Owned.
 	Ring_Kind_Metal, // Owned.
 	Ring_Kind_Gl,
-	Ring_Kind_Web_Gpu,
+	Ring_Kind_Web_Gpu, // Owned.
 	Ring_Kind_D3d12,
 }
 
@@ -63,8 +65,13 @@ when HAS_METAL {
 }
 @(private)
 Ring_Kind_Gl :: struct {} // placeholder: has_gl
-@(private)
-Ring_Kind_Web_Gpu :: struct {} // placeholder: webgpu
+when HAS_WEBGPU {
+	@(private)
+	Ring_Kind_Web_Gpu :: mln_webgpu.Borrowed_Textures
+} else {
+	@(private)
+	Ring_Kind_Web_Gpu :: struct {} // placeholder: webgpu
+}
 @(private)
 Ring_Kind_D3d12 :: struct {} // placeholder: has_d3d12
 
@@ -80,6 +87,10 @@ ring_kind_clone :: proc(self: ^Ring_Kind, allocator := context.allocator) -> Rin
 		when HAS_VULKAN {
 			return mln_vulkan.borrowed_images_clone(&textures, allocator)
 		}
+	case Ring_Kind_Web_Gpu:
+		when HAS_WEBGPU {
+			return mln_webgpu.borrowed_textures_clone(&textures, allocator)
+		}
 	}
 	return self^
 }
@@ -94,6 +105,10 @@ ring_kind_destroy :: proc(self: ^Ring_Kind) {
 	case Ring_Kind_Vulkan:
 		when HAS_VULKAN {
 			mln_vulkan.borrowed_images_destroy(&textures)
+		}
+	case Ring_Kind_Web_Gpu:
+		when HAS_WEBGPU {
+			mln_webgpu.borrowed_textures_destroy(&textures)
 		}
 	}
 	self^ = {}
@@ -111,6 +126,11 @@ ring_kind_equal :: proc(a, b: ^Ring_Kind) -> bool {
 		when HAS_VULKAN {
 			y, ok := &b.(Ring_Kind_Vulkan)
 			return ok && mln_vulkan.borrowed_images_equal(&x, y)
+		}
+	case Ring_Kind_Web_Gpu:
+		when HAS_WEBGPU {
+			y, ok := &b.(Ring_Kind_Web_Gpu)
+			return ok && mln_webgpu.borrowed_textures_equal(&x, y)
 		}
 	}
 	return false
@@ -352,7 +372,7 @@ borrowed_ring_backend :: proc(self: ^Borrowed_Ring) -> mln_gfx.Type {
 			return .Vulkan
 		}
 	}
-	// A build without a backend renders into no ring.
+	// A WebGPU ring; a build without a backend renders into none.
 	return .Web_GPU
 }
 
@@ -368,6 +388,10 @@ borrowed_ring_depth :: proc(self: ^Borrowed_Ring) -> int {
 		when HAS_VULKAN {
 			return len(textures.images)
 		}
+	case Ring_Kind_Web_Gpu:
+		when HAS_WEBGPU {
+			return len(textures.textures)
+		}
 	}
 	return 0
 }
@@ -382,6 +406,10 @@ borrowed_ring_physical_size :: proc(self: ^Borrowed_Ring) -> mln_gfx.Size {
 		}
 	case Ring_Kind_Vulkan:
 		when HAS_VULKAN {
+			return textures.size
+		}
+	case Ring_Kind_Web_Gpu:
+		when HAS_WEBGPU {
 			return textures.size
 		}
 	}
@@ -414,6 +442,10 @@ borrowed_ring_depth_stencil_format :: proc(self: ^Borrowed_Ring) -> (format: mln
 		when HAS_VULKAN {
 			return vulkan_ring_depth_stencil_format(&textures)
 		}
+	case Ring_Kind_Web_Gpu:
+		when HAS_WEBGPU {
+			return webgpu_ring_depth_stencil_format(&textures)
+		}
 	}
 	return
 }
@@ -429,6 +461,10 @@ borrowed_ring_has_depth :: proc(self: ^Borrowed_Ring) -> bool {
 	case Ring_Kind_Vulkan:
 		when HAS_VULKAN {
 			return textures.depth != nil
+		}
+	case Ring_Kind_Web_Gpu:
+		when HAS_WEBGPU {
+			return len(textures.depth_textures) != 0
 		}
 	}
 	return false
@@ -452,6 +488,12 @@ borrowed_ring_same_texture :: proc(self: ^Borrowed_Ring, slot: int, other: ^Borr
 				return vulkan_ring_same_texture(&textures, slot, others, other_slot)
 			}
 		}
+	case Ring_Kind_Web_Gpu:
+		when HAS_WEBGPU {
+			if others, ok := &other.kind.(Ring_Kind_Web_Gpu); ok {
+				return webgpu_ring_same_texture(&textures, slot, others, other_slot)
+			}
+		}
 	}
 	return false
 }
@@ -471,6 +513,12 @@ borrowed_ring_texture :: proc(self: ^Borrowed_Ring, slot: int, device: ^Target_D
 		when HAS_VULKAN {
 			if vulkan, ok := &device.(Target_Device_Vulkan); ok {
 				return vulkan_ring_texture(&textures, slot, vulkan)
+			}
+		}
+	case Ring_Kind_Web_Gpu:
+		when HAS_WEBGPU {
+			if _, ok := device.(Target_Device_Web_Gpu); ok {
+				return webgpu_ring_texture(&textures, slot)
 			}
 		}
 	}
@@ -498,14 +546,18 @@ device_surface_destroy :: proc(self: ^Device_Surface) {
 //
 // Free it with `surface_overlay_destroy`. Crosses threads.
 Surface_Overlay :: union #no_nil {
-	Surface_Overlay_Web_Gpu,
+	Surface_Overlay_Web_Gpu, // Owned.
 	Surface_Overlay_Metal, // Owned.
 	Surface_Overlay_Vulkan, // Owned.
 	Surface_Overlay_D3d12,
 	Surface_Overlay_Gl,
 }
 
-Surface_Overlay_Web_Gpu :: struct {} // placeholder: webgpu
+when HAS_WEBGPU {
+	Surface_Overlay_Web_Gpu :: mln_webgpu.Overlay
+} else {
+	Surface_Overlay_Web_Gpu :: struct {} // placeholder: webgpu
+}
 when HAS_METAL {
 	Surface_Overlay_Metal :: mln_mtl.Overlay
 } else {
@@ -528,6 +580,10 @@ surface_overlay_destroy :: proc(self: ^Surface_Overlay) {
 	case Surface_Overlay_Vulkan:
 		when HAS_VULKAN {
 			overlay.vtable.destroy(overlay, nil)
+		}
+	case Surface_Overlay_Web_Gpu:
+		when HAS_WEBGPU {
+			support.closure_destroy(&overlay)
 		}
 	}
 	self^ = {}
@@ -556,6 +612,8 @@ Surface_Kind :: union #no_nil {
 	// visual or a XAML `SwapChainPanel`, and the thread that made the
 	// surface, which a `SwapChainPanel` takes its swap chain on.
 	Surface_Kind_D3d12_Composition,
+	// In the browser, an `OffscreenCanvas` or an `HTMLCanvasElement`.
+	Surface_Kind_Web_Canvas, // Owned.
 }
 
 when HAS_METAL {
@@ -578,6 +636,17 @@ when HAS_VULKAN {
 Surface_Kind_Gl :: struct {} // placeholder: has_native_gl
 @(private)
 Surface_Kind_D3d12_Composition :: struct {} // placeholder: has_d3d12
+when HAS_WEBGPU {
+	@(private)
+	Surface_Kind_Web_Canvas :: struct {
+		canvas: web.Object, // Owned.
+		// nil for the format that the browser prefers.
+		format: Maybe(Canvas_Format),
+	}
+} else {
+	@(private)
+	Surface_Kind_Web_Canvas :: struct {} // placeholder: webgpu
+}
 
 @(private)
 surface_kind_destroy :: proc(self: ^Surface_Kind) {
@@ -587,6 +656,10 @@ surface_kind_destroy :: proc(self: ^Surface_Kind) {
 	case Surface_Kind_Metal_Layer:
 		when HAS_METAL {
 			mln_mtl.layer_destroy(&kind)
+		}
+	case Surface_Kind_Web_Canvas:
+		when HAS_WEBGPU {
+			web.object_destroy(&kind.canvas)
 		}
 	}
 	self^ = {}
@@ -743,7 +816,7 @@ device_surface_host_window :: proc(self: ^Device_Surface) -> ^mln_gfx.Window {
 @(require_results)
 device_surface_needs_no_device :: proc(self: ^Device_Surface) -> bool {
 	switch _ in self.kind {
-	case ^mln_gfx.Window, Surface_Kind_Metal_Layer, Surface_Kind_D3d12_Composition:
+	case ^mln_gfx.Window, Surface_Kind_Metal_Layer, Surface_Kind_D3d12_Composition, Surface_Kind_Web_Canvas:
 		return true
 	case Surface_Kind_Wgpu, Surface_Kind_Vulkan, Surface_Kind_Gl:
 	}
@@ -759,7 +832,7 @@ device_surface_needs_no_device :: proc(self: ^Device_Surface) -> bool {
 Target_Device :: union #no_nil {
 	// A WebGPU device: the library's or the host's. In the browser, the
 	// browser's.
-	Target_Device_Web_Gpu,
+	Target_Device_Web_Gpu, // Owned.
 	// A Metal device and command queue.
 	Target_Device_Metal, // Owned.
 	// A Vulkan GPU.
@@ -771,7 +844,11 @@ Target_Device :: union #no_nil {
 	Target_Device_Gl,
 }
 
-Target_Device_Web_Gpu :: struct {} // placeholder: webgpu
+when HAS_WEBGPU {
+	Target_Device_Web_Gpu :: mln_webgpu.Device
+} else {
+	Target_Device_Web_Gpu :: struct {} // placeholder: webgpu
+}
 when HAS_METAL {
 	Target_Device_Metal :: mln_mtl.Device
 } else {
@@ -797,6 +874,10 @@ target_device_clone :: proc(self: ^Target_Device) -> Target_Device {
 		when HAS_VULKAN {
 			return mln_vulkan.device_clone(&device)
 		}
+	case Target_Device_Web_Gpu:
+		when HAS_WEBGPU {
+			return mln_webgpu.device_clone(&device)
+		}
 	}
 	return self^
 }
@@ -810,6 +891,10 @@ target_device_destroy :: proc(self: ^Target_Device) {
 	case Target_Device_Vulkan:
 		when HAS_VULKAN {
 			mln_vulkan.device_destroy(&device)
+		}
+	case Target_Device_Web_Gpu:
+		when HAS_WEBGPU {
+			mln_webgpu.device_destroy(&device)
 		}
 	}
 	self^ = {}
@@ -1060,6 +1145,12 @@ target_device_lost :: proc(self: ^Target_Device) -> mln_style.Error {
 				return mln_style.error_target_lost(message)
 			}
 		}
+	case Target_Device_Web_Gpu:
+		when HAS_WEBGPU {
+			if reason, lost := mln_webgpu.device_lost(&device); lost {
+				return mln_style.error_target_lost(reason)
+			}
+		}
 	}
 	return nil
 }
@@ -1176,6 +1267,12 @@ target_device_borrowed_sync_kinds :: proc(
 				return vulkan_borrowed_sync_kinds(&device, images)
 			}
 		}
+	case Target_Device_Web_Gpu:
+		when HAS_WEBGPU {
+			if textures, ok := &ring.kind.(Ring_Kind_Web_Gpu); ok {
+				return webgpu_borrowed_sync_kinds(textures)
+			}
+		}
 	}
 	err = mln_style.error_unsupportedf(
 		"a %s device renders into no ring of %s textures",
@@ -1197,6 +1294,10 @@ target_device_depth_stencil_formats :: proc(self: ^Target_Device) -> mln_gfx.Dep
 	case Target_Device_Vulkan:
 		when HAS_VULKAN {
 			return mln_vulkan.device_depth_stencil_formats(&device)
+		}
+	case Target_Device_Web_Gpu:
+		when HAS_WEBGPU {
+			return mln_webgpu.borrowed_textures_depth_stencil_formats(&device)
 		}
 	}
 	return mln_gfx.DEPTH_STENCIL_FORMATS_NONE

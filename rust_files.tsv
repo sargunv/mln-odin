@@ -17,6 +17,8 @@ backends/webgpu/writes.odin	crates/backends/webgpu/src/writes.rs
 backends/webgpu/writes_js.odin	crates/backends/webgpu/src/writes.rs	
 backends/webgpu/writes_test.odin	crates/backends/webgpu/src/writes.rs	
 builtins/conformance_host_js.odin	crates/core/builtins/src/conformance/cases.rs	
+engine/map_target_js.odin	crates/core/engine/src/map/target.rs	
+engine/target_backends_webgpu_js.odin	crates/core/engine/src/target/backends/webgpu.rs	
 gfx/gpu_js.odin	crates/core/gfx/src/gpu.rs	
 odin_file	source	license
 backends/d3d12/config.odin	crates/backends/d3d12/Cargo.toml	
