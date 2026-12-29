@@ -619,7 +619,7 @@ tile_index_make :: proc(
 	slice.sort_by_cmp_with_data(symbols[:], proc(a, b: Indexed_Symbol, data: rawptr) -> slice.Ordering {
 			a, b := a, b
 			keys := (^[]u8)(data)^
-			return slice.cmp(string(key_of(keys, &a)), string(key_of(keys, &b)))
+			return support.string_cmp(string(key_of(keys, &a)), string(key_of(keys, &b)))
 		}, &key_bytes_)
 	return {
 		tile = tile,

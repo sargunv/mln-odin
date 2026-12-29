@@ -1,11 +1,19 @@
 package mln_support
 
 import "base:intrinsics"
+import "base:runtime"
 import "core:fmt"
 import "core:math"
+import "core:slice"
 import "core:strconv"
 import "core:strings"
 import "core:unicode/utf8"
+
+// The order of two strings, by their bytes. `slice.cmp` compares them twice.
+@(require_results)
+string_cmp :: proc(a, b: string) -> slice.Ordering {
+	return slice.Ordering(runtime.string_cmp(a, b))
+}
 
 // Why bytes are not UTF-8.
 Utf8_Error :: struct {

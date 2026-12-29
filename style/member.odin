@@ -426,7 +426,7 @@ members_serialize :: proc(m: ^Members, out: ^Value_Object) {
 @(private = "file")
 members_find :: proc(m: ^Members, name: string) -> (index: int, found: bool) {
 	return support.binary_search_by(m.entries[:], name, proc(entry: Entry, name: string) -> slice.Ordering {
-		return slice.cmp(entry.name, name)
+		return support.string_cmp(entry.name, name)
 	})
 }
 

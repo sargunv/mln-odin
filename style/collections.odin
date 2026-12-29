@@ -23,12 +23,16 @@ import mln_wire "mln:wire"
 // destroy each item it removes, with `context.allocator` set to the
 // container's allocator, so an item that owns memory owns it from there.
 
-// `cmp`, or `slice.cmp` for nil.
+// `cmp`, or for nil the order of `<`.
 @(private = "file")
 order_of :: proc(cmp: proc(a, b: $T) -> slice.Ordering) -> proc(a, b: T) -> slice.Ordering {
 	when intrinsics.type_is_ordered(T) {
 		if cmp == nil {
-			return proc(a, b: T) -> slice.Ordering {return slice.cmp(a, b)}
+			when intrinsics.type_is_string(T) {
+				return support.string_cmp
+			} else {
+				return proc(a, b: T) -> slice.Ordering {return slice.cmp(a, b)}
+			}
 		}
 	} else {
 		assert(cmp != nil, "items that Odin does not order need the container's `cmp`")

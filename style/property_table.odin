@@ -139,7 +139,7 @@ set_table_find :: proc(self: ^Set_Table, name: string) -> (slot: int, ok: bool) 
 		self.by_name,
 		Key{self.properties, name},
 		proc(slot: u8, key: Key) -> slice.Ordering {
-			return slice.cmp(key.properties[slot].name, key.name)
+			return support.string_cmp(key.properties[slot].name, key.name)
 		},
 	) or_return
 	return int(self.by_name[index]), true

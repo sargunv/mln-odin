@@ -36,7 +36,11 @@ binary_search_by :: proc(s: []$T, key: $K, f: proc(item: T, key: K) -> slice.Ord
 // `binary_search_by` with the order of `<`.
 @(require_results)
 binary_search :: proc(s: []$T, x: T) -> (index: int, found: bool) where intrinsics.type_is_ordered(T) {
-	return binary_search_by(s, x, proc(item, x: T) -> slice.Ordering {return slice.cmp(item, x)})
+	when intrinsics.type_is_string(T) {
+		return binary_search_by(s, x, string_cmp)
+	} else {
+		return binary_search_by(s, x, proc(item, x: T) -> slice.Ordering {return slice.cmp(item, x)})
+	}
 }
 
 // `binary_search_by` that compares `f(item)` with `key` by `<`.

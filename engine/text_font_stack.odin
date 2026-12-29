@@ -2,6 +2,7 @@ package mln_engine
 
 import "core:slice"
 import "core:strings"
+import "mln:support"
 
 // An ordered list of font names. An owner of one frees it with
 // `font_stack_destroy`: its names come from the list's own allocator.
@@ -38,7 +39,7 @@ font_stack_equal :: proc(a, b: ^Font_Stack) -> bool {
 @(require_results)
 font_stack_cmp :: proc(a, b: Font_Stack) -> slice.Ordering {
 	for name, i in a[:min(len(a), len(b))] {
-		if ordering := slice.cmp(name, b[i]); ordering != .Equal {
+		if ordering := support.string_cmp(name, b[i]); ordering != .Equal {
 			return ordering
 		}
 	}
